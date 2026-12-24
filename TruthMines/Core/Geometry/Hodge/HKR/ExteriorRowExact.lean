@@ -1,21 +1,45 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.HKR.ComplexSchemeHKRSplitting
+public import TruthMines.Core.Geometry.Hodge.HKR.SplitHorizontalTotal
 public import TruthMines.Core.Geometry.Hodge.HKR.BundleSheafTrace
-public import TruthMines.Core.Geometry.Hodge.HKR.ComplexHodgeRows
 
-/-! # Exactness of the genuine sheaf coefficient in each Hodge row
+/-! # Exterior Row Exact
 
-Taking affine sections is not an exact functor on arbitrary sheaves. The
-composite which first takes sections, tensors with exterior forms and
-then sheafifies nevertheless is exact: it is naturally tensor by a
-bundle, which has both adjoints. -/
+The zero-horizontal-differential HKR rows are tensor by actual sheaves of exterior forms; the bundle adjunctions give exactness on ordinary sheaf coefficients. -/
 @[expose] public noncomputable section
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory HomologicalComplex
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open GlobalHKR ZariskiHKR
+open CategoryTheory CategoryTheory.Limits HomologicalComplex MonoidalCategory AlgebraicGeometry GlobalHKR ZariskiHKR
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+section ComplexHodgeRows
+open DerivedCategory
+attribute [local instance] HasDerivedCategory.standard
+variable {X S : Scheme.{u}} (f : X ⟶ S) [Fact (IsField (baseGlobalSections S))]
+variable [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f]
+
+abbrev siteExteriorTensorDouble (N : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteRings X)) ℤ) :=
+  (((curriedTensor (PresheafOfModulesOfCommRing.{u} (siteRings X))).mapBifunctorHomologicalComplex upZ upZ).obj
+    ((siteExteriorComplex f).extend ComplexShape.embeddingDownNat)).obj N
+
+omit [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f] in
+theorem exteriorTensorDouble_horizontal_zero
+    (N : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteRings X)) ℤ) (a b : ℤ) :
+    (siteExteriorTensorDouble f N).d a b = 0 := by
+  have h := ResolvedCap.extend_d_zero (siteExteriorComplex f) ComplexShape.embeddingDownNat (fun _ _ => rfl) a b
+  ext j : 1
+  change (((siteExteriorComplex f).extend ComplexShape.embeddingDownNat).d a b ▷ N.X j) = 0
+  rw [h]
+  exact (tensorRight (N.X j)).map_zero _ _
+
+abbrev geometricHodgeRow (M : CochainComplex X.Modules ℤ) (p : ℤ) :=
+  ((ordinaryModuleSheafification X).mapHomologicalComplex upZ).obj
+    (horizontalRow (siteExteriorTensorDouble f (complexChartCoefficient M)) p)
+end ComplexHodgeRows
+
+section ExteriorRowExact
 variable {X S : Scheme.{u}}
 
 abbrev sectionTensorAction (P : PresheafOfModulesOfCommRing.{u} (siteRings X)) : X.Modules ⥤ X.Modules :=
@@ -65,5 +89,6 @@ def ordinaryExteriorActionValue (q : ℕ) (M : X.Modules) :
   letI (U : X.AffineZariskiSiteᵒᵖ) : Module.Finite ((siteCommRingSheaf X).obj.obj U) ((basisSections P).obj U) := (siteFormsFiniteProjective f U.unop q).1
   letI (U : X.AffineZariskiSiteᵒᵖ) : Module.Projective ((siteCommRingSheaf X).obj.obj U) ((basisSections P).obj U) := (siteFormsFiniteProjective f U.unop q).2
   exact (sectionBundleActionIso P (fun {_ _} e => h e)).app M ≪≫ bundleTensorPresentation P (fun {_ _} e => h e) M
+end ExteriorRowExact
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

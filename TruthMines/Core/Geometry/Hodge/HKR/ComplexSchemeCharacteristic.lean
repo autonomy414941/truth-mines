@@ -1,22 +1,57 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.PointKernelTotal
+public import TruthMines.Core.Geometry.Hodge.HKR.UnboundedBarUnit
+public import TruthMines.Core.Geometry.Hodge.HKR.ZeroRowTotal
+public import TruthMines.Core.Geometry.Hodge.HKR.DerivedCoefficientCharacter
 
-/-! # The unbounded geometric Hochschild characteristic morphism
+/-! # Complex Scheme Characteristic
 
-Given any complex of ordinary module sheaves, construct the canonical
-two-legged characteristic roof on the actual scheme. No local choice of
-bundle representatives is used. This construction alone does not assert
-a trace identity for perfect complexes or invariance of the reduced
-target under arbitrary derived equivalences. -/
+The point kernel collapses to the ordinary coefficient complex. Its canonical augmentation gives the actual two-legged Hochschild characteristic in the derived category of the scheme. -/
 @[expose] public noncomputable section
-open CategoryTheory HomologicalComplex DerivedCategory MonoidalCategory AlgebraicGeometry
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory MonoidalCategory HomologicalComplex AlgebraicGeometry GlobalHKR ZariskiHKR Atiyah
 universe u
-attribute [local instance] HasDerivedCategory.standard
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+section PointKernelTotal
+open CategoryTheory.Limits
+variable {X S : Scheme.{u}} (f : X ⟶ S)
+
+abbrev pointKernelSingleIso := extendSingleIso ComplexShape.embeddingDownNat
+  (diagramBimoduleAugmented (siteChartDiagram f)).right (0 : ℕ) (0 : ℤ) (by rfl)
+
+def pointKernelCoeffUnit :
+    (coefficientActionBifunctor (siteEnvelopeLeft f) (siteEnvelopeRight f)).flip.obj
+      (diagramBimoduleAugmented (siteChartDiagram f)).right ≅ 𝟭 _ := by
+  apply Iso.symm
+  apply NatIso.ofComponents (fun M => (coefficientAugmentedUnit f M).symm)
+
+def zeroKernelCoeffUnit :
+    (coefficientActionBifunctor (siteEnvelopeLeft f) (siteEnvelopeRight f)).flip.obj
+      ((sitePointKernel f).X 0) ≅ 𝟭 _ :=
+  (coefficientActionBifunctor _ _).flip.mapIso
+    (HomologicalComplex.Hom.isoApp (pointKernelSingleIso f) 0 ≪≫ singleObjXSelf upZ 0 _) ≪≫ pointKernelCoeffUnit f
+
+variable (M : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteRings X)) ℤ)
+
+abbrev rawPointDouble := kernelDouble (siteEnvelopeLeft f) (siteEnvelopeRight f) (sitePointKernel f) M
+
+theorem pointRowOnly (p : ℤ) (hp : p ≠ 0) (q : ℤ) : IsZero (((rawPointDouble f M).X p).X q) := by
+  let z := (isZero_single_obj_X upZ 0 (diagramBimoduleAugmented (siteChartDiagram f)).right p hp).of_iso
+    (HomologicalComplex.Hom.isoApp (pointKernelSingleIso f) p)
+  exact (siteUnreduced f (M.X q)).map_isZero z
+
+def pointKernelTotalIso :
+    (rawPointDouble f M).total upZ ≅ M := by
+  exact (zeroRowTotalIso _ (pointRowOnly f M)).symm ≪≫ HomologicalComplex.Hom.isoOfComponents
+    (fun n => (zeroKernelCoeffUnit f).app (M.X n))
+    (fun i j _ => ((zeroKernelCoeffUnit f).hom.naturality (M.d i j)).symm)
+end PointKernelTotal
+
+section ComplexSchemeCharacteristic
+open DerivedCategory
+attribute [local instance] HasDerivedCategory.standard
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 instance ordinaryChartSections_additive (Y : Scheme.{u}) : (ordinaryChartSections Y).Additive := by
@@ -68,5 +103,6 @@ def complexSchemeCharacteristic (M : CochainComplex X.Modules ℤ) : Q.obj M ⟶
     (((ordinaryModuleSheafification X).mapHomologicalComplex upZ).map
       (coefficientTotalUnit (siteEnvelopeLeft f) (siteEnvelopeRight f) (siteFoldRings f)
         (envelopeLeft_fold f) (envelopeRight_fold f) upZ (siteBarKernel f) (complexChartCoefficient M)))
+end ComplexSchemeCharacteristic
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

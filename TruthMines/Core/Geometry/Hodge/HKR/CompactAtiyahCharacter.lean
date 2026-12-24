@@ -1,21 +1,69 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.CompactHodgeInclusions
+public import TruthMines.Core.Geometry.Hodge.HKR.SplitHorizontalTotal
+public import TruthMines.Core.Geometry.Hodge.HKR.UnboundedCharacteristicComponents
 public import TruthMines.Core.Geometry.Hodge.HKR.IntrinsicHochschildCharacter
 
-/-! # Complete finite exponential on a quasi-compact smooth scheme
+/-! # Compact Atiyah Character
 
-The exterior bound follows from the scheme itself. The coefficient
-may be unbounded. The equality is of global derived morphisms to
-the actual HKR total, not only of their separate projections. -/
+The signed row projections and ordinary inclusions form a finite partition of the identity for a quasi-compact smooth scheme. This proves the full exponential globally for arbitrary unbounded coefficients. -/
 @[expose] public noncomputable section
-open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits CategoryTheory.Preadditive AlgebraicGeometry DerivedCategory HomologicalComplex MonoidalCategory
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive HomologicalComplex AlgebraicGeometry DerivedCategory GlobalHKR ZariskiHKR Atiyah
 universe u
-attribute [local instance] HasDerivedCategory.standard
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+section CompactHodgeInclusions
+open CochainComplex.HomComplex
+universe v
+variable {X S : Scheme.{u}} (f : X ⟶ S) (M : CochainComplex X.Modules ℤ)
+variable [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f]
+
+theorem ordinaryExteriorDouble_zero (p q : ℤ) : (ordinaryExteriorDouble f M).d p q = 0 := by
+  let V := (ordinaryModuleSheafification X).mapHomologicalComplex upZ
+  change V.map ((siteExteriorTensorDouble f (complexChartCoefficient M)).d p q) = 0
+  rw [exteriorTensorDouble_horizontal_zero, V.map_zero]
+
+instance ordinaryRowToForms_isIso (n : ℕ) : IsIso (ordinaryRowToForms f M n) := by
+  let e := NatIso.mapHomologicalComplex ((MonoidalCategory.curriedTensor _).mapIso (exteriorRowIso f n)) upZ
+  exact ((ordinaryModuleSheafification X).mapHomologicalComplex upZ).map_isIso (e.hom.app (complexChartCoefficient M))
+
+abbrev hodgeProjection (n : ℕ) := Cocycle.equivHomShift.symm
+  (rowCocycle (n : ℤ) (ordinaryRowToForms f M n) (rowToForms_closed f M n))
+
+abbrev hodgeRowIn (p : ℤ) := rowToTotal (ordinaryExteriorDouble f M) (ordinaryExteriorDouble_zero f M) p
+
+theorem hodgeRowIn_other (a : ℤ) (n : ℕ) (h : a ≠ -(n : ℤ)) :
+    hodgeRowIn f M a ≫ hodgeProjection f M n = 0 := by
+  ext i : 1
+  change _ ≫ (Cocycle.equivHomShift.symm _).f i = 0
+  rw [ResolvedYoneda.cocycleToShift_f]
+  exact ι_rowCochain_other (n : ℤ) (ordinaryRowToForms f M n) h (i + -a) i _ (rowIndex a i) rfl
+
+abbrev hodgeRowIdentification (n : ℕ) := hodgeRowIn f M (-(n : ℤ)) ≫ hodgeProjection f M n
+
+instance hodgeRowIdentification_isIso (n : ℕ) : IsIso (hodgeRowIdentification f M n) := by
+  suffices h : ∀ i, IsIso ((hodgeRowIdentification f M n).f i) by
+    letI := h
+    exact HomologicalComplex.Hom.isIso_of_components _
+  intro i
+  let u := ordinaryRowToForms f M n
+  let P := ((ordinaryExteriorAction f n).mapHomologicalComplex upZ).obj M
+  have hi : i + - -(n : ℤ) = i + (n : ℤ) := by omega
+  have h : (hodgeRowIdentification f M n).f i = u.f (i + - -(n : ℤ)) ≫ (P.XIsoOfEq hi).hom := by
+    change _ ≫ (Cocycle.equivHomShift.symm _).f i = _
+    rw [ResolvedYoneda.cocycleToShift_f]
+    exact ι_rowCochain_same (n : ℤ) u _ i _ _ rfl
+  rw [h]
+  infer_instance
+
+abbrev hodgeInclusion (n : ℕ) := inv (hodgeRowIdentification f M n) ≫ hodgeRowIn f M (-(n : ℤ))
+end CompactHodgeInclusions
+
+section CompactAtiyahCharacter
+open CategoryTheory.Functor MonoidalCategory
+attribute [local instance] HasDerivedCategory.standard
 variable {X S : Scheme.{u}} (f : X ⟶ S) (M : CochainComplex X.Modules ℤ)
 variable [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f] [CompactSpace X]
 
@@ -92,5 +140,6 @@ theorem geometricHKR_eq_AtiyahExponential :
   simp_rw [← hochschildCharacter_eq_originalAtiyah, hs]
   rw [← Preadditive.comp_sum, ← Preadditive.sum_comp, ← Q.map_sum,
     hodgeIdentity_partition, Q.map_id, Category.id_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+end CompactAtiyahCharacter
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

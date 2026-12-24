@@ -1,22 +1,131 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.SingleCoefficientUnit
+public import TruthMines.Core.Geometry.Hodge.HKR.ComplexSchemeCharacteristic
+public import Mathlib.Algebra.Homology.TotalComplexSymmetry
 public import TruthMines.Core.Geometry.Hodge.HKR.SchemeAtiyahCharacter
 public import TruthMines.Core.Geometry.Hodge.HKR.KernelUnitRow
 
-/-! # The geometric characteristic restricts to the ordinary sheaf characteristic
+/-! # Single Scheme Characteristic
 
-The comparisons are built from the unique surviving column of the same
-bar bicomplex. Both legs are compared before passing to the derived
-category; the coefficient is identified by the ordinary sheaf counit. -/
+The unique surviving coefficient column identifies the unbounded two-ended diagonal bar unit with the existing ordinary-sheaf characteristic, before HKR or trace. Both legs are compared on complexes. -/
 @[expose] public noncomputable section
-open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicGeometry DerivedCategory MonoidalCategory
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicGeometry DerivedCategory MonoidalCategory GlobalHKR ZariskiHKR Atiyah
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] HasDerivedCategory.standard
+
+section SingleCoefficientKernel
+universe v
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{0} C]
+variable (K : HomologicalComplex₂ C upZ upZ) (hK : ∀ j : ℤ, j ≠ 0 → ∀ i, IsZero ((K.X i).X j))
+
+def singleColumnInclusion : K.flip.X 0 ≅ K.total upZ :=
+  zeroRowTotalIso K.flip hK ≪≫ K.totalFlipIso upZ
+
+theorem singleColumnInclusion_f (i : ℤ) :
+    (singleColumnInclusion K hK).hom.f i = K.ιTotal upZ i 0 i (show i + 0 = i from add_zero i) := by
+  change K.flip.ιTotal upZ 0 i i (zeroPlusDegree i) ≫ (K.totalFlipIso upZ).hom.f i = _
+  rw [HomologicalComplex₂.ιTotal_totalFlipIso_f_hom]
+  change (i * 0).negOnePow • _ = _
+  simp
+
+variable {X S : Scheme.{u}} (f : X ⟶ S) (P : X.Modules)
+
+abbrev sheafInZero := (single X.Modules upZ 0).obj P
+abbrev singleSite := complexChartCoefficient (sheafInZero P)
+abbrev atZeroCoeffIso : (singleSite P).X 0 ≅ (ordinaryChartSections X).obj P :=
+  (ordinaryChartSections X).mapIso (singleObjXSelf upZ 0 P)
+
+variable (F : PresheafOfModulesOfCommRing.{u} (siteRings X) ⥤
+    PresheafOfModulesOfCommRing.{u} (siteTensorEnvelope f) ⥤
+      PresheafOfModulesOfCommRing.{u} (siteRings X))
+  [F.PreservesZeroMorphisms] [∀ A, (F.obj A).PreservesZeroMorphisms]
+  [∀ B, (F.flip.obj B).PreservesZeroMorphisms]
+variable (T : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteTensorEnvelope f)) ℤ)
+
+abbrev singleKernelDouble := ((F.flip.mapBifunctorHomologicalComplex upZ upZ).obj T).obj (singleSite P)
+
+theorem singleKernel_columnOnly (j : ℤ) (hj : j ≠ 0) (i : ℤ) :
+    IsZero (((singleKernelDouble f P F T).X i).X j) :=
+  (F.flip.obj (T.X i)).map_isZero ((ordinaryChartSections X).map_isZero (isZero_single_obj_X upZ 0 P j hj))
+
+def kernelAtSingleIso :
+    ((F.obj ((ordinaryChartSections X).obj P)).mapHomologicalComplex upZ).obj T ≅
+      (singleKernelDouble f P F T).total upZ :=
+  (NatIso.mapHomologicalComplex (F.mapIso (atZeroCoeffIso P).symm) upZ).app T ≪≫
+    singleColumnInclusion _ (singleKernel_columnOnly f P F T)
+
+theorem kernelAtSingleIso_hom_f (i : ℤ) :
+    (kernelAtSingleIso f P F T).hom.f i = (F.map (atZeroCoeffIso P).inv).app (T.X i) ≫
+      (singleKernelDouble f P F T).ιTotal upZ i 0 i (show i+0=i from add_zero i) := by
+  change (F.map (atZeroCoeffIso P).inv).app (T.X i) ≫
+    (singleColumnInclusion (singleKernelDouble f P F T) (singleKernel_columnOnly f P F T)).hom.f i = _
+  rw [singleColumnInclusion_f]
+end SingleCoefficientKernel
+
+section SingleCoefficientUnit
+variable {X S : Scheme.{u}} (f : X ⟶ S) (P : X.Modules)
+
+abbrev unreducedKernelF := coefficientActionBifunctor (siteEnvelopeLeft f) (siteEnvelopeRight f)
+abbrev reducedKernelF := reducedActionBifunctor (siteFoldRings f)
+abbrev fixedDiagonalUnit := coefficientDiagonalUnit (siteEnvelopeLeft f) (siteEnvelopeRight f)
+  (siteFoldRings f) (envelopeLeft_fold f) (envelopeRight_fold f) ((ordinaryChartSections X).obj P)
+
+theorem singleCoefficient_diagonalUnit
+    (T : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteTensorEnvelope f)) ℤ) :
+    (kernelAtSingleIso f P (unreducedKernelF f) T).hom ≫
+        coefficientTotalUnit _ _ _ (envelopeLeft_fold f) (envelopeRight_fold f) upZ T (singleSite P) =
+      ((fixedDiagonalUnit f P).mapHomologicalComplex upZ).app T ≫
+        (kernelAtSingleIso f P (reducedKernelF f) T).hom := by
+  ext i : 1
+  simp only [HomologicalComplex.comp_f, kernelAtSingleIso_hom_f, coefficientTotalUnit,
+    Category.assoc, HomologicalComplex₂.ιTotal_map, NatTrans.mapHomologicalComplex_app_f]
+  have hn := coefficientDiagonalUnit_natural_coefficient _ _ _ (envelopeLeft_fold f)
+    (envelopeRight_fold f) (atZeroCoeffIso P).inv (T.X i)
+  exact (reassoc_of% hn) _
+
+/-- Extension by zero commutes with a transformation of additive functors;
+this is naturality in the functor rather than the chain complex. -/
+theorem pointedExtendNat {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    {F G : C ⥤ D} [F.Additive] [G.Additive] (t : F ⟶ G) (B : ChainComplex C ℕ) :
+    (t.mapHomologicalComplex upZ).app (B.extend ComplexShape.embeddingDownNat) ≫
+        (ResolvedCap.mapExtendIso G ComplexShape.embeddingDownNat B).hom =
+      (ResolvedCap.mapExtendIso F ComplexShape.embeddingDownNat B).hom ≫
+        extendMap ((t.mapHomologicalComplex (.down ℕ)).app B) ComplexShape.embeddingDownNat := by
+  let e := ComplexShape.embeddingDownNat
+  ext j : 1
+  by_cases hj : ∃ n, e.f n = j
+  · obtain ⟨n,hn⟩ := hj
+    change t.app _ ≫ (ResolvedCap.mapExtendIso G e B).hom.f j =
+      (ResolvedCap.mapExtendIso F e B).hom.f j ≫ (extendMap _ e).f j
+    rw [ResolvedCap.mapExtendIso_at G e B hn, ResolvedCap.mapExtendIso_at F e B hn, extendMap_f _ e hn]
+    simp only [Functor.mapIso_hom, Category.assoc, Iso.inv_hom_id_assoc,
+      NatTrans.mapHomologicalComplex_app_f]
+    have ht := (t.naturality (B.extendXIso e hn).hom).symm
+    exact (reassoc_of% ht) _
+  · exact (F.map_isZero (B.isZero_extend_X e j (fun n h => hj ⟨n,h⟩))).eq_of_src _ _
+
+variable (F : PresheafOfModulesOfCommRing.{u} (siteRings X) ⥤
+    PresheafOfModulesOfCommRing.{u} (siteTensorEnvelope f) ⥤
+      PresheafOfModulesOfCommRing.{u} (siteRings X))
+  [F.PreservesZeroMorphisms] [∀ A, (F.obj A).Additive] [∀ B, (F.flip.obj B).PreservesZeroMorphisms]
+
+/-- On the scheme, the single-supported total of a kernel is the extension
+of the old single-sheaf coefficient action, via the actual surviving column. -/
+def singleSheafKernelIso (B : ChainComplex (PresheafOfModulesOfCommRing.{u} (siteTensorEnvelope f)) ℕ) :
+    (((F.obj ((ordinaryChartSections X).obj P) ⋙ ordinaryModuleSheafification X).mapHomologicalComplex
+      (.down ℕ)).obj B).extend ComplexShape.embeddingDownNat ≅
+      ((ordinaryModuleSheafification X).mapHomologicalComplex upZ).obj
+        ((singleKernelDouble f P F (B.extend ComplexShape.embeddingDownNat)).total upZ) :=
+  (ResolvedCap.mapExtendIso (F.obj ((ordinaryChartSections X).obj P) ⋙ ordinaryModuleSheafification X)
+    ComplexShape.embeddingDownNat B).symm ≪≫
+      ((ordinaryModuleSheafification X).mapHomologicalComplex upZ).mapIso
+        (kernelAtSingleIso f P F (B.extend ComplexShape.embeddingDownNat))
+end SingleCoefficientUnit
+
+section SingleSchemeCharacteristic
 variable {X S : Scheme.{u}} (f : X ⟶ S) (P : X.Modules)
 
 local instance (A : PresheafOfModulesOfCommRing.{u} (siteRings X)) :
@@ -198,5 +307,6 @@ theorem singleCharacteristic_inBundleCoordinates (n : ℕ) :
   change geometricCharacteristic f P ≫ e.hom ≫ e.inv ≫ _ = _
   rw [e.hom_inv_id_assoc]
   exact (CategoryTheory.Abelian.Ext.homEquiv.apply_symm_apply _).symm
+end SingleSchemeCharacteristic
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

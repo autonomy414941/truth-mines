@@ -1,24 +1,38 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.OrdinaryHodgeRows
+public import TruthMines.Core.Geometry.Hodge.HKR.ExteriorRowExact
 public import TruthMines.Core.Geometry.Hodge.HKR.HodgeSumFunctorial
 public import TruthMines.Core.Geometry.Hodge.HKR.ComplexHKRNaturality
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 
-/-! # The geometric Hochschild action preserves arbitrary coefficient quasi-isomorphisms
+/-! # Derived Coefficient Descent
 
-One must not claim exactness of affine sections on arbitrary sheaves.
-After comparison with HKR the individual sheafified rows are exact and
-their actual direct sum preserves quasi-isomorphisms by AB4. Thus the
-target of the independent kernel characteristic really descends to the
-unbounded derived category. -/
+Split Hodge rows show that the exterior functor preserves quasi-isomorphisms; independent HKR then proves the same for the geometric reduced bar action. -/
 @[expose] public noncomputable section
-open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits HomologicalComplex MonoidalCategory AlgebraicGeometry
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open GlobalHKR ZariskiHKR
+open CategoryTheory CategoryTheory.Limits MonoidalCategory AlgebraicGeometry HomologicalComplex GlobalHKR ZariskiHKR
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+section OrdinaryHodgeRows
+variable {X S : Scheme.{u}} (f : X ⟶ S) [Fact (IsField (baseGlobalSections S))]
+variable [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f]
+
+omit [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f] in
+theorem geometricHodgeRow_isZero {p : ℤ} (hp : 0 < p) (M : CochainComplex X.Modules ℤ) :
+    IsZero (geometricHodgeRow f M p) := by
+  have h := (siteExteriorComplex f).isZero_extend_X ComplexShape.embeddingDownNat p (fun q he => by
+    change -(q : ℤ) = p at he
+    omega)
+  apply (IsZero.iff_id_eq_zero _).mpr
+  ext n : 1
+  exact ((ordinaryModuleSheafification X).map_isZero
+    ((tensorRight ((complexChartCoefficient M).X (n + -p))).map_isZero h)).eq_of_src _ _
+end OrdinaryHodgeRows
+
+section DerivedCoefficientDescent
+open CategoryTheory.Functor
 variable {X S : Scheme.{u}}
 variable {M N : CochainComplex X.Modules ℤ} (g : M ⟶ N) [QuasiIso g]
 
@@ -83,5 +97,6 @@ theorem schemeReducedAction_quasiIso : QuasiIso ((schemeReducedAction f).map g) 
   have h : QuasiIso (u.app M ≫ (schemeExteriorAction f).map g) := inferInstance
   rw [← u.naturality g] at h
   exact quasiIso_of_comp_right (hφφ' := h)
+end DerivedCoefficientDescent
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
