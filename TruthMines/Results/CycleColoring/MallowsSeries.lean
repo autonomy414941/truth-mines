@@ -608,7 +608,7 @@ private theorem Wmal_diff {q : ℕ} (p : Tuning q) :
       have hfac : qFac p.t n ≠ 0 := (qFac_pos p.pos n).ne'
       have hapow : p.a⁻¹ ^ n ≠ 0 := pow_ne_zero n hainv
       field_simp [hfac, hapow, hq1, han, hainv]
-      linear_combination (qFac p.t n * p.a⁻¹ ^ n * S2) * ha_id
+      linear_combination (- S2) * ha_id
     rw [hdiv]
     calc (p.a * S1 - p.t * S2) / qInt (n + 1) p.t -
             p.t ^ (n + 1) * ((p.a * S1 - p.t * S2) / qInt (n + 1) p.t)
@@ -708,7 +708,8 @@ theorem solves_Cmal {q : ℕ} (p : Tuning q) : p.Solves letter (Cmal p) := by
         field_simp [p.tn]
       rwa [hpt] at h
     rw [Lt_sub, hsc', hLt_U, map_sub]
-    module
+    simp only [sub_mul, mul_sub, one_mul, smul_mul_assoc]
+    abel
   have hLt_T (i : Fin q) :
       Lt p (Tuning.term (letter i) S) =
         (p.t⁻¹ • (1 : Series (Fin q)) - (p.s * p.a) • Yall q) *
@@ -739,12 +740,14 @@ theorem solves_Cmal {q : ℕ} (p : Tuning q) : p.Solves letter (Cmal p) := by
         rw [Lt_add, Lt_one, zero_add, Lt_mul]
       rw [h1, Lt_letter, Lt_shift_Cmal]
       dsimp only [S, Tuning.shift]
+      simp only [add_mul, mul_add, mul_sub, smul_mul_assoc, mul_smul_comm,
+        neg_mul, mul_one, mul_assoc, smul_add, smul_neg, smul_smul]
       module
     have hprod : Lt p A * scale p.t T =
         Lt p (letter i) + (p.s * p.a) • (A * (Yall q * scale p.t T)) -
           p.s • (A * (T * scale p.t W * scale p.t T)) := by
       have hAT_W : letter i * scale p.t W * scale p.t T = A * (T * scale p.t W * scale p.t T) := by
-        rw [← mul_assoc A T, ← mul_assoc (A * T), hAT]
+        rw [← hAT]; simp only [mul_assoc]
       rw [hLtA, add_mul]
       have hleft :
           (- ((p.s * p.a) • (Yall q * letter i)) + p.s • (letter i * letter i)) * p.shift S *
@@ -755,23 +758,28 @@ theorem solves_Cmal {q : ℕ} (p : Tuning q) : p.Solves letter (Cmal p) := by
                 scale p.t T
             = - ((p.s * p.a) • (Yall q * (letter i * p.shift S * scale p.t T))) +
                 p.s • (letter i * (letter i * p.shift S * scale p.t T)) := by
-              module
+              simp only [add_mul, smul_mul_assoc, neg_mul, mul_assoc]
           _ = - ((p.s * p.a) • (Yall q * (p.t • letter i - scale p.t T))) +
                 p.s • (letter i * (p.t • letter i - scale p.t T)) := by
               rw [hshT]
           _ = Lt p (letter i) + (p.s * p.a) • (Yall q * scale p.t T) -
                 p.s • (letter i * scale p.t T) := by
-              rw [Lt_letter]; module
+              rw [Lt_letter]
+              simp only [mul_sub, mul_smul_comm, smul_sub, smul_smul, mul_assoc]
+              module
       rw [hleft]
       have hright :
           letter i * (p.s • (1 : Series (Fin q)) - p.s • scale p.t W +
               (p.s * p.a) • (S * Yall q)) * scale p.t T =
             p.s • (letter i * scale p.t T) - p.s • (A * (T * scale p.t W * scale p.t T)) +
               (p.s * p.a) • ((letter i * S) * (Yall q * scale p.t T)) := by
-        rw [← hAT_W]; module
+        rw [← hAT_W]
+        simp only [mul_add, mul_sub, add_mul, sub_mul, mul_smul_comm, smul_mul_assoc,
+          mul_one, mul_assoc]
       rw [hright]
       dsimp only [A]
-      module
+      simp only [add_mul, one_mul, mul_assoc, smul_add]
+      abel
     have heq0 : Lt p (letter i) = Lt p A * scale p.t T + A * Lt p T := by
       conv_lhs => rw [← hAT]
       exact Lt_mul p A T
@@ -793,7 +801,8 @@ theorem solves_Cmal {q : ℕ} (p : Tuning q) : p.Solves letter (Cmal p) := by
             p.s • (A * (T * scale p.t W * scale p.t T)) := by abel
         _ = A * (- ((p.s * p.a) • (Yall q * scale p.t T)) +
               p.s • (T * scale p.t W * scale p.t T)) := by
-            rw [hcancel]; module
+            rw [hcancel]
+            simp only [zero_sub, mul_add, mul_neg, mul_smul_comm]
     have hLtT1 : Lt p T =
         - ((p.s * p.a) • (Yall q * scale p.t T)) + p.s • (T * scale p.t W * scale p.t T) := by
       have h := congrArg (fun z => A⁻¹ * z) hA_Lt
@@ -809,32 +818,39 @@ theorem solves_Cmal {q : ℕ} (p : Tuning q) : p.Solves letter (Cmal p) := by
         rw [hpt]
       calc p.s • (T * scale p.t W * scale p.t T)
           = A⁻¹ * (p.s • (letter i * scale p.t W)) * scale p.t T := by
-              dsimp only [T, Tuning.term]; module
+              dsimp only [T, Tuning.term, A]
+              simp only [mul_smul_comm, smul_mul_assoc, mul_assoc]
         _ = p.t⁻¹ • (A⁻¹ * (A - (1 + letter i * p.shift S)) * scale p.t T) := by
-              rw [hiW]; module
+              rw [hiW]
+              simp only [mul_smul_comm, smul_mul_assoc, mul_assoc]
         _ = p.t⁻¹ • (A⁻¹ * (A * scale p.t T) -
               A⁻¹ * ((1 + letter i * p.shift S) * scale p.t T)) := by
-              module
+              simp only [mul_sub, sub_mul, mul_assoc]
         _ = p.t⁻¹ • scale p.t T - T := by
               rw [inv_mul_cancel hA0, hscAT, mul_smul_comm, smul_sub, smul_smul,
                 inv_mul_cancel₀ p.tn, one_smul]
               rfl
     rw [hLtT1, hTWT]
-    module
+    simp only [sub_mul, one_mul, smul_mul_assoc]
+    abel
   set E := (scale p.t U - U) - (p.s * p.a) • ∑ i : Fin q, Tuning.term (letter i) S
   suffices hE0 : E = 0 by
-    have h := sub_eq_zero.mp hE0
-    have hU_nil : cf U [] = 1 := cf_inv_nil hW0
+    have h : scale p.t U - U = (p.s * p.a) • ∑ i : Fin q, Tuning.term (letter i) S :=
+      sub_eq_zero.mp hE0
     rw [← scale_inv p.t hW0]
-    exact eq_add_of_sub_eq h
+    calc scale p.t U
+        = (scale p.t U - U) + U := by abel
+      _ = U + (p.s * p.a) • ∑ i : Fin q, Tuning.term (letter i) S := by
+            rw [h, add_comm]
   have hLt_E :
       Lt p E =
         (p.t⁻¹ • (1 : Series (Fin q)) - (p.s * p.a) • Yall q) * scale p.t E - E := by
     dsimp only [E]
     rw [Lt_sub, Lt_smul, Lt_sum, hLt_dU]
     simp_rw [hLt_T]
-    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← map_sum, map_sub, scale_smul, map_sum]
-    module
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← map_sum]
+    simp only [map_sub, scale_smul, map_sum, mul_sub, mul_smul_comm, smul_sub]
+    abel
   have hE_nil : cf E [] = 0 := by
     have hU_nil : cf U [] = 1 := cf_inv_nil hW0
     simp [E, hU_nil]
@@ -877,7 +893,7 @@ theorem solves_Cmal {q : ℕ} (p : Tuning q) : p.Solves letter (Cmal p) := by
         · have hv : v.length = d + 1 := by simpa using hw
           have hEv : cf E v = 0 := ih v hv
           have hYE : cf (Yall q * scale p.t E) (a :: v) = 0 := by
-            rw [cf_mul_cons, cf_Yall_nil, mul_zero, zero_add, tail_Yall, one_mul,
+            rw [cf_mul_cons, cf_Yall_nil, zero_mul, zero_add, tail_Yall, one_mul,
               cf_scale, hEv, mul_zero]
           have h1E : cf ((p.t⁻¹ • (1 : Series (Fin q))) * scale p.t E) (a :: v) =
               p.t ^ (d + 1) * cf E (a :: v) := by
@@ -885,7 +901,7 @@ theorem solves_Cmal {q : ℕ} (p : Tuning q) : p.Solves letter (Cmal p) := by
             field_simp [p.tn]
           have hcalc : cf ((p.t⁻¹ • (1 : Series (Fin q)) - (p.s * p.a) • Yall q) *
               scale p.t E - E) (a :: v) = (p.t ^ (d + 1) - 1) * cf E (a :: v) := by
-            rw [sub_mul, smul_mul_assoc, cf_sub, cf_sub, h1E, cf_smul, hYE, mul_zero, sub_zero]
+            rw [sub_mul, cf_sub, cf_sub, h1E, smul_mul_assoc, cf_smul, hYE, mul_zero, sub_zero]
             ring
           rw [hcalc] at hLt0
           have hne : p.t ^ (d + 1) - 1 ≠ 0 :=
@@ -1162,6 +1178,17 @@ theorem Chat_eq_sub {q : ℕ} (C : Series (Fin q)) :
   conv_lhs => rw [h]
   noncomm_ring
 
+private def αChatAux {q : ℕ} (k : ℕ) (t : ℝ) (C : Series (Fin q)) (L b : ℕ) (a : ℕ) : ℝ :=
+  phi k t (a + L + b) -
+    (∑ m : Fin a,
+      have : a - 1 - m.val < a := by
+        have := m.isLt
+        omega
+      phi k t m.val * αChatAux k t C L b (a - 1 - m.val)) -
+    (∑ r ∈ Finset.range b,
+      phi k t (a + L + r) * cf (Chat C) (List.replicate (b - 1 - r) none))
+termination_by a
+
 /-- **Property C2**: on any single-block word `none^a ++ u.map some ++ none^b`, `cf (Chat C)` is
 proportional to `mallowsColoring q p.t u` with a coefficient depending only on `(a, |u|, b)`. -/
 theorem Chat_single_block {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
@@ -1172,17 +1199,7 @@ theorem Chat_single_block {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
       ∀ (a b : ℕ) (u : List (Fin q)),
         cf (Chat C) (List.replicate a none ++ u.map some ++ List.replicate b none) =
           αChat a u.length b * mallowsColoring q p.t u := by
-  let rec αAux (L b : ℕ) (a : ℕ) : ℝ :=
-    phi k p.t (a + L + b) -
-      (∑ m : Fin a,
-        have : a - 1 - m.val < a := by
-          have := m.isLt
-          omega
-        phi k p.t m.val * αAux L b (a - 1 - m.val)) -
-      (∑ r ∈ Finset.range b,
-        phi k p.t (a + L + r) * cf (Chat C) (List.replicate (b - 1 - r) none))
-  termination_by a
-  refine ⟨fun a L b => αAux L b a, fun a b u => ?_⟩
+  refine ⟨fun a L b => αChatAux k p.t C L b a, fun a b u => ?_⟩
   induction a using Nat.strong_induction_on with
   | h a ih =>
     set L := u.length
@@ -1199,27 +1216,29 @@ theorem Chat_single_block {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
     rw [cf_sub, hexpW, cf_mul, hWlen, Finset.sum_range_succ]
     have hlast0 : cf (expand C) (W.take (a + L + b)) *
         cf (letter none * Chat C) (W.drop (a + L + b)) = 0 := by
-      rw [ ← hWlen, List.drop_length]
+      rw [← hWlen, List.drop_length]
       simp
     rw [hlast0, add_zero, Finset.sum_range_add, Finset.sum_range_add]
     have hs1 :
         ∑ m ∈ Finset.range a,
           cf (expand C) (W.take m) * cf (letter none * Chat C) (W.drop m) =
-        (∑ m : Fin a, phi k p.t m.val * αAux L b (a - 1 - m.val)) *
+        (∑ m : Fin a, phi k p.t m.val * αChatAux k p.t C L b (a - 1 - m.val)) *
           mallowsColoring q p.t u := by
       rw [← Fin.sum_univ_eq_sum_range
         (fun m => cf (expand C) (W.take m) * cf (letter none * Chat C) (W.drop m)),
         Finset.sum_mul]
       refine Finset.sum_congr rfl fun m _ => ?_
       have hmlt : m.val < a := m.isLt
+      have hle_m : m.val ≤ (List.replicate a (none : Option (Fin q))).length := by
+        rw [List.length_replicate]; exact hmlt.le
       have htake : W.take m.val = List.replicate m.val none := by
         dsimp only [W]
-        rw [List.append_assoc, List.take_append_of_le_length (by simp; omega),
+        rw [List.append_assoc, List.take_append_of_le_length hle_m,
           List.take_replicate, Nat.min_eq_left hmlt.le]
       have hdrop : W.drop m.val =
           none :: (List.replicate (a - 1 - m.val) none ++ u.map some ++ List.replicate b none) := by
         dsimp only [W]
-        rw [List.append_assoc, List.drop_append_of_le_length (by simp; omega),
+        rw [List.append_assoc, List.drop_append_of_le_length hle_m,
           List.drop_replicate]
         have hrep : a - m.val = (a - 1 - m.val) + 1 := by omega
         rw [hrep, List.replicate_succ, List.cons_append, List.append_assoc]
@@ -1237,14 +1256,15 @@ theorem Chat_single_block {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
           cf (expand C) (W.take (a + j)) * cf (letter none * Chat C) (W.drop (a + j)) = 0 := by
       refine Finset.sum_eq_zero fun j hj => ?_
       have hjlt : j < u.length := Finset.mem_range.mp hj
+      have hge_a : (List.replicate a (none : Option (Fin q))).length ≤ a + j := by
+        rw [List.length_replicate]; omega
+      have hle_j : j ≤ (u.map some).length := by rw [List.length_map]; exact hjlt.le
       have hdrop : W.drop (a + j) =
           some (u[j]'hjlt) :: ((u.drop (j + 1)).map some ++ List.replicate b none) := by
         dsimp only [W]
-        rw [List.append_assoc,
-          List.drop_append_of_ge_length (by simp),
+        rw [List.append_assoc, List.drop_append, List.drop_eq_nil_of_le hge_a, List.nil_append,
           show a + j - (List.replicate a (none : Option (Fin q))).length = j by simp,
-          List.drop_append_of_le_length (by simp; omega),
-          ← List.map_drop]
+          List.drop_append_of_le_length hle_j, ← List.map_drop]
         have hu_cons : u.drop j = u[j]'hjlt :: u.drop (j + 1) :=
           List.drop_eq_getElem_cons hjlt
         rw [hu_cons, List.map_cons, List.cons_append]
@@ -1260,20 +1280,21 @@ theorem Chat_single_block {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
       rw [Finset.sum_mul]
       refine Finset.sum_congr rfl fun r hr => ?_
       have hrlt : r < b := Finset.mem_range.mp hr
+      have hge_au : (List.replicate a (none : Option (Fin q)) ++ u.map some).length ≤
+          a + L + r := by
+        simp only [List.length_append, List.length_replicate, List.length_map]; omega
+      have hsub_au :
+          a + L + r - (List.replicate a (none : Option (Fin q)) ++ u.map some).length = r := by
+        simp only [List.length_append, List.length_replicate, List.length_map]; omega
       have htake : W.take (a + L + r) =
           List.replicate a none ++ u.map some ++ List.replicate r none := by
         dsimp only [W]
-        rw [List.take_append_of_ge_length (by simp [L]),
-          show a + L + r - (List.replicate a (none : Option (Fin q)) ++ u.map some).length = r by
-            simp [L],
+        rw [List.take_append, List.take_of_length_le hge_au, hsub_au,
           List.take_replicate, Nat.min_eq_left hrlt.le]
       have hdrop : W.drop (a + L + r) = none :: List.replicate (b - 1 - r) none := by
         dsimp only [W]
-        rw [List.drop_append_of_ge_length (by simp [L]),
-          show a + L + r - (List.replicate a (none : Option (Fin q)) ++ u.map some).length = r by
-            simp [L],
-          List.drop_replicate,
-          show b - r = (b - 1 - r) + 1 by omega, List.replicate_succ]
+        rw [List.drop_append, List.drop_eq_nil_of_le hge_au, List.nil_append, hsub_au,
+          List.drop_replicate, show b - r = (b - 1 - r) + 1 by omega, List.replicate_succ]
       have hexp_r : cf (expand C) (List.replicate a none ++ u.map some ++ List.replicate r none) =
           phi k p.t (a + L + r) * mallowsColoring q p.t u := by
         rw [cf_expand_solves_mallows hk hq p htune hc]
@@ -1288,7 +1309,7 @@ theorem Chat_single_block {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
       simp only [↓reduceIte]
       ring
     rw [hs1, hs2, add_zero, hs3]
-    conv_rhs => rw [αAux]
+    conv_rhs => unfold αChatAux
     ring
 
 private def polyProd (k : ℕ) (t : ℝ) : ℕ → ℕ → ℝ
@@ -1447,7 +1468,7 @@ private theorem polyProd_conv_gSeq {k : ℕ} (hk : 1 ≤ k) {t : ℝ} (ht0 : 0 <
               refine Finset.sum_congr rfl fun j _ => by ring
     rw [add_comm, hlhs]
     simp_rw [hstep_g, gSeq_zero_right]
-    rw [Finset.sum_range_succ, Nat.sub_self, gSeq_zero_right]
+    conv_rhs => rw [Finset.sum_range_succ, Nat.sub_self, gSeq_zero_right]
     congr 1
     refine Finset.sum_congr rfl fun j hj => ?_
     have := Finset.mem_range.mp hj
@@ -1490,7 +1511,6 @@ private theorem stepFalse_iter {k : ℕ} :
     change (if h : i.val + 1 < k then (stepFalse^[m] x) ⟨i.val + 1, h⟩ else 0) = _
     by_cases h1 : i.val + 1 < k
     · simp only [h1, ↓reduceDIte, stepFalse_iter m x ⟨i.val + 1, h1⟩]
-      dsimp only
       by_cases h2 : i.val + 1 + m < k
       · have h2' : i.val + (m + 1) < k := by omega
         simp only [h2, h2', ↓reduceDIte]
@@ -1527,7 +1547,7 @@ private theorem vecTrue_formula {k : ℕ} (hk : 1 ≤ k) (t : ℝ) :
     by_cases h1 : i.val + 1 < k
     · simp only [h1, ↓reduceDIte, vecTrue_formula hk t n ⟨i.val + 1, h1⟩]
       rw [Finset.sum_range_succ']
-      simp only [add_zero, Nat.add_sub_cancel]
+      simp only [add_zero, Nat.add_sub_cancel, Nat.sub_zero]
       have hsum_eq :
           ∑ r ∈ Finset.range n,
             polyProd k t k ((i.val + 1) + 1 + r) * vecTrue hk t (n - 1 - r) ⟨0, hk⟩ =
@@ -1554,13 +1574,14 @@ private theorem vecTrue_zero_eq_phi {k : ℕ} (hk : 1 ≤ k) {t : ℝ} (ht0 : 0 
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rw [vecTrue_formula hk t n ⟨0, hk⟩, phi_rec_polyProd hk ht0 n]
-    simp only [zero_add]
+    dsimp only
+    rw [show 0 + 1 + n = n + 1 by omega]
     have hsum :
-        ∑ r ∈ Finset.range n, polyProd k t k (r + 1) * vecTrue hk t (n - 1 - r) ⟨0, hk⟩ =
+        ∑ r ∈ Finset.range n, polyProd k t k (0 + 1 + r) * vecTrue hk t (n - 1 - r) ⟨0, hk⟩ =
           ∑ r ∈ Finset.range n, polyProd k t k (r + 1) * phi k t (n - 1 - r) := by
       refine Finset.sum_congr rfl fun r hr => ?_
       have hrlt : r < n := Finset.mem_range.mp hr
-      rw [ih (n - 1 - r) (by omega)]
+      rw [show 0 + 1 + r = r + 1 by omega, ih (n - 1 - r) (by omega)]
     rw [hsum]
 
 /-- **Property C1**: `Chat C` vanishes on every word containing `k` consecutive `none` letters. -/
@@ -1651,14 +1672,16 @@ theorem Chat_vanish_none_k {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
       rfl
     rw [hchat_w]
     unfold stepFalse
-    split_ifs <;> simp only [cf_sub] <;> ring
+    split_ifs with h1
+    · simp only [cf_sub]; ring
+    · ring
   have hV_nil_iter :
       ∀ (m : ℕ) (w : List (Option (Fin q))) (i : Fin k),
         cf (V [] i) (List.replicate m none ++ w) =
           (stepFalse^[m] (fun j => cf (V [] j) w)) i := by
     intro m
     induction m with
-    | zero => intro w i; simp
+    | zero => intro w i; rfl
     | succ m ih =>
       intro w i
       rw [List.replicate_succ, List.cons_append, hV_nil_none, Function.iterate_succ_apply']
@@ -1677,7 +1700,8 @@ theorem Chat_vanish_none_k {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
       have hPu : cf (expand (mPref q p.t x)) u =
           mallowsColoring q p.t x * cf (expand (make (mallowsColoring q p.t))) u := by
         rcases hu with rfl | ⟨m, _, rfl⟩
-        · exact expand_mPref_k_gap_left hk hq p.pos p.lt htune x v₂
+        · rw [expand_mPref_k_gap_left hk hq p.pos p.lt htune x v₂,
+            cf_expand_mallows_replicate_left hq p.pos p.lt k v₂]
         · by_cases hmk : m < k
           · have htake : (List.replicate k (none : Option (Fin q)) ++ v₂).take m =
                 List.replicate m none := by
@@ -1687,11 +1711,13 @@ theorem Chat_vanish_none_k {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
             have hm1 : cf (expand (make (mallowsColoring q p.t))) (List.replicate m none) = 1 := by
               simpa [expand] using cf_expand_mallows_replicate_left hq p.pos p.lt m []
             rw [hm1, mul_one]
-          · have htake : (List.replicate k (none : Option (Fin q)) ++ v₂).take m =
+          · have hge_k : (List.replicate k (none : Option (Fin q))).length ≤ m := by
+              simp; omega
+            have htake : (List.replicate k (none : Option (Fin q)) ++ v₂).take m =
                 List.replicate k none ++ v₂.take (m - k) := by
-              rw [List.take_append_of_ge_length (by simp; omega),
-                List.length_replicate]
-            rw [htake, expand_mPref_k_gap_left hk hq p.pos p.lt htune x (v₂.take (m - k))]
+              rw [List.take_append, List.take_of_length_le hge_k, List.length_replicate]
+            rw [htake, expand_mPref_k_gap_left hk hq p.pos p.lt htune x (v₂.take (m - k)),
+              cf_expand_mallows_replicate_left hq p.pos p.lt k (v₂.take (m - k))]
       simp only [E, degrees, cf_make, mPref_nil, hPu]
       ring
     have hV_scale :
@@ -1725,14 +1751,14 @@ theorem Chat_vanish_none_k {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
     rw [hEw, hsplit, sub_mul, smul_mul_assoc, cf_sub, cf_smul,
       hmul_stepFalse (E (x ++ [c])) (letter none * Chat C) i w]
     unfold stepFalse
-    split_ifs <;> simp only [cf_sub] <;> ring
+    split_ifs <;> simp only [cf_make, cf_sub] <;> ring
   have hV_none (x : List (Fin q)) (i : Fin k) (w : List (Option (Fin q))) :
       cf (V x i) (none :: w) =
         polyProd k p.t k (i.val + 1) * mallowsColoring q p.t x * cf (V [] ⟨0, hk⟩) w +
           ∑ c : Fin q,
             (stepFalse (fun j => cf (V (x ++ [c]) j) w) i -
               polyProd k p.t k (i.val + 1) * cf (V (x ++ [c]) ⟨0, hk⟩) w) := by
-    dsimp only [V]
+    conv_lhs => dsimp only [V]
     rw [cf_sub, cf_mul_cons, hE_nil x i, cf_letter_mul]
     simp only [↓reduceIte]
     rw [hV_zero]
@@ -1747,7 +1773,7 @@ theorem Chat_vanish_none_k {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
     change cf (tail none (E x i)) w -
       (- polyProd k p.t k (i.val + 1) * mallowsColoring q p.t x * cf (Chat C) w +
         cf (tail none (E x i) * (letter none * Chat C)) w) = _
-    rw [hEw, hsplit, Finset.sum_mul, cf_sum]
+    rw [hEw, hsplit, Finset.sum_mul, cf_sum, cf_sum]
     simp only [cf_make]
     have hsum_diff :
         (∑ c : Fin q,
@@ -1766,7 +1792,10 @@ theorem Chat_vanish_none_k {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
       rw [sub_mul, smul_mul_assoc, cf_sub, cf_smul,
         hmul_stepFalse (E (x ++ [c])) (letter none * Chat C) i w]
       unfold stepFalse
-      split_ifs <;> simp only [cf_sub] <;> ring
+      split_ifs with h1
+      · simp only [cf_sub]; ring
+      · simp only [cf_sub]; ring
+    dsimp only [V]
     linarith [hsum_diff]
   suffices hall : ∀ (u : List (Option (Fin q))) (x : List (Fin q)) (i : Fin k),
       cf (V x i) (u ++ List.replicate k none ++ v₂) = 0 by
