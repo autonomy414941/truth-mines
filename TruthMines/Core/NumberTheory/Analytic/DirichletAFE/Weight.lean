@@ -48,7 +48,7 @@ theorem smoothWeight_eq_mellinInv (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) 
   rw [one_div]
   congr 1
   apply integral_congr_ae
-  exact Eventually.of_forall fun t=>by rw [smul_eq_mul]; ring
+  exact Eventually.of_forall fun t=>by simp only [smul_eq_mul]; ring
 
 theorem weightKernel_zero (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:0<s.re) (k:ℕ) (x:ℝ) :
     weightKernel χ s k x 0=1 := by
