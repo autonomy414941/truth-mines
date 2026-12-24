@@ -175,8 +175,8 @@ theorem geometricCyclotomicCharacter_continuous :
 lemma geometricCyclotomicCharacter_spec [IsSepClosure K Ω] [NeZero (l : Ω)]
     (σ : Ω ≃ₐ[K] Ω) {n : ℕ} (ζ : Ω) (hζ : ζ ^ l ^ n = 1) :
     σ ζ = ζ ^ ((geometricCyclotomicCharacter K Ω l σ).val.toZModPow n).val := by
-  letI : IsSepClosed Ω := IsSepClosure.sep_closed K
-  letI : ∀ i : ℕ, HasEnoughRootsOfUnity Ω (l ^ i) :=
+  have : IsSepClosed Ω := IsSepClosure.sep_closed K
+  have : ∀ i : ℕ, HasEnoughRootsOfUnity Ω (l ^ i) :=
     fun i => IsSepClosed.hasEnoughRootsOfUnity_pow Ω l i
   exact cyclotomicCharacter.spec l σ.toRingEquiv ζ hζ
 

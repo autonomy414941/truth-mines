@@ -50,7 +50,9 @@ for all scheme morphisms. It is a classical infrastructure result.
   equivalence. Contravariant pullback gives the left algebraic Galois
   representation `geometricCohomologyRepresentation`, in every degree
   and for every K-scheme. For Ω a separable closure and l nonzero in Ω,
-  the genuine cyclotomic character acts on l-power roots of unity.
+  the genuine cyclotomic character acts on l-power roots of unity and
+  is continuous for the Krull topology (without asserting continuity of
+  higher cohomology representations).
   `twistedGeometricCohomology` is the representation model of the Tate
   twist (using the scalar cyclotomic character); `geometricTateInvariants`
   is its invariant submodule.
