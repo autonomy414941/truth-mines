@@ -794,8 +794,9 @@ Fourier theory:
   proves the **regular semisimple unit-element unramified cyclic
   fundamental lemma** for
   the actual finite-place `GL_n` groups (Kottwitz, *Base change for unit
-  elements of Hecke algebras*, Compositio Math. 60 (1986); Arthur–Clozel,
-  Chapter I §4, p. 32, with the orbital normalization of §3).
+  elements of Hecke algebras*, Compositio Math. 60 (1986), p. 239 (which
+  cites the already-known GL case via Kottwitz's earlier Lemma 8.8);
+  Arthur–Clozel, Chapter I §4, p. 32, with the orbital normalization of §3).
   For every unramified extension of the chosen completions, every
   generator of its decomposition group, and every regular semisimple
   rational norm class, `unit_fundamental_lemma_complex_for_compatible_transport` identifies the

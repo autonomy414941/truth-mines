@@ -79,7 +79,7 @@ def supportDoubleCosetEquiv (φ : B →* G) (C : Subgroup B) (H : Subgroup G)
       DoubleCoset.mk (C.map φ) H (φ a.out) := by
     calc
       f a = f (DoubleCoset.mk C (H.comap φ) a.out) := congrArg f (DoubleCoset.out_eq' a).symm
-      _ = _ := rfl
+      _ = _ := mapDoubleCoset_mk φ C H a.out
   let e : supportDoubleCoset C (H.comap φ) P → supportDoubleCoset (C.map φ) H Q :=
     fun a => ⟨f a.val,(hQ _ _ ((DoubleCoset.out_eq' (f a.val)).trans (hf a.val))).mpr
       ((hPQ _).mpr a.prop)⟩
@@ -117,7 +117,7 @@ open scoped Classical ENNReal
 open Set Function MeasureTheory MeasureTheory.Measure Topology
 open TruthMines.Core.MeasureTheory.CompactOpenWeil
 open TruthMines.Core.MeasureTheory.InverseCoset
-open TruthMines.Core.MeasureTheory.CompactOpenWeil TruthMines.Core.MeasureTheory.Weil
+open TruthMines.Core.MeasureTheory.Weil
 
 namespace TruthMines.Core.MeasureTheory.Weil
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -207,7 +207,8 @@ theorem matched_lintegral (μ₀ : Measure B) [IsMulLeftInvariant μ₀]
   have hw (q : supportDoubleCoset C (H.comap φ) P) :
       DoubleCoset.mk (C.map φ) H (φ q.val.out) = DoubleCoset.mk (C.map φ) H (E q).val.out := by
     calc
-      _ = mapDoubleCoset φ C H (DoubleCoset.mk C (H.comap φ) q.val.out) := rfl
+      _ = mapDoubleCoset φ C H (DoubleCoset.mk C (H.comap φ) q.val.out) :=
+        (mapDoubleCoset_mk φ C H q.val.out).symm
       _ = mapDoubleCoset φ C H q.val := congrArg (mapDoubleCoset φ C H) (DoubleCoset.out_eq' q.val)
       _ = (E q).val := (supportDoubleCosetEquiv_val _ _ _ _ _ _ _ _ _ q).symm
       _ = _ := (DoubleCoset.out_eq' (E q).val).symm

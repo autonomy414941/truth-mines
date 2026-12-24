@@ -133,8 +133,10 @@ theorem exists_normalizedCutoff (η : Measure H) [η.IsHaarMeasure]
   rw [lintegral_const_mul _ hfg]
   exact ENNReal.inv_mul_cancel (hA0 g) ((hAb g).trans_lt ENNReal.one_lt_top).ne
 
-/-- The canonical invariant measure on an actual quotient by a closed
-unimodular subgroup in a locally compact second-countable group. -/
+/-- The quotient measure induced by the ambient measure and normalized
+subgroup cutoff. The ambient measure is arbitrary here; left invariance
+is required for the Weil formula below, and right invariance of the
+ambient measure for the invariant quotient normalization. -/
 def quotientMeasureLCSC (μ : Measure G) (η : Measure H) [η.IsHaarMeasure]
     [IsMulRightInvariant η] (hH : IsClosed (H : Set G)) : Measure (G ⧸ H) :=
   (μ.withDensity (exists_normalizedCutoff H η hH).choose).map (inverseCoset H)

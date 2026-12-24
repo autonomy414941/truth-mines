@@ -296,10 +296,7 @@ theorem matrix_twistedCentralizer_stabilizer (σ : Gal(E/K)) (n : ℕ)
     (δ : GeneralLinearGroup (Fin n) E) :
     twistedCentralizer σ n δ =
     @MulAction.stabilizer _ _ _ (frobTwistAction (glCoefficients n σ)) δ := by
-  ext g
-  rw [mem_twistedCentralizer_iff]
-  change δ * glCoefficients n σ g = g * δ ↔ g * δ * (glCoefficients n σ g)⁻¹ = δ
-  rw [mul_inv_eq_iff_eq_mul, eq_comm]
+  rw [twistedCentralizer_eq_fixedGroup, stabilizer_frobTwistAction]
 
 /-- The quotient by the actual twisted centralizer, not a parametrizing
 surrogate, mapped to the genuine matrix orbit. -/

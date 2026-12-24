@@ -231,7 +231,8 @@ theorem twistedUnitOrbital_conj (s : D) (δ δ₀ t : G)
   let C₀ := twistedCentralizer (Place.stabilizerEquiv hw s) n δ₀
   let C := twistedCentralizer (Place.stabilizerEquiv hw s) n δ
   let e := twistedConjugateTransport hw s δ δ₀ t ht
-  have he (c : C₀) : (e c : G)=t*c.val*t⁻¹ := rfl
+  have he (c : C₀) : (e c : G)=t*c.val*t⁻¹ := by
+    exact restrictedTransport_apply _ (twistedCentralizer_conj_mem hw s δ δ₀ t ht) c
   let η := η₀.map e
   let μ := finitePlaceSphericalHaar n w
   have hC₀ : IsClosed (C₀ : Set G) := twistedCentralizer_isClosed hw s δ₀
