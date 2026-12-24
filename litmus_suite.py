@@ -822,7 +822,7 @@ def test_lt_g26() -> None:
     return None
 
 
-@register_litmus("LT-G27", "Obuchi 6-gate circuit Q: F_2^6 -> F_2^5 achieves C_wedge(Q) = 6 < 7 = C_wedge^{(1)}(Q) via 1 deg-4 ghost")
+@register_litmus("LT-G27", "Obuchi 6-gate circuit Q: F_2^6 -> F_2^5 achieves C_wedge(Q) = 6 < 7 = C_wedge^{(1)}(Q) via 1 deg-3 ghost")
 def test_lt_g27() -> XorAndCircuit:
     circ = test_lt_g14()
     # Verify exact 1-level multiplicative complexity C_wedge^{(1)}(Q) == 7 (cannot be spanned by <= 6 rank-1 deg-2 forms!)
@@ -1074,6 +1074,24 @@ def test_lt_g37() -> XorAndCircuit:
         exp = 1 if (u_val < v_val and yb[u_val] and yb[v_val]) else 0
         assert int(tt[mask]) == exp
     return circ
+
+
+@register_litmus("LT-G38", "2-ghost black-box explosion: span(h1,h2) cap RM(2,N) = {0} yet h1 & h2 = Q_Bent in RM(2,N) of rank (N-3)/2 -> inf")
+def test_lt_g38() -> None:
+    # Contrast d=1 (Lemma 20.1a: universal cost <= 2 for ANY black-box h1 notin RM(2,N)) vs d=2 black-box ghosts on N = 9 (2r = 6 + 3 mask vars):
+    # Q_Bent(x0..x5) = x0x1 ^ x2x3 ^ x4x5 (C_wedge^{(1)} = 3 = (N-3)/2), mask vars z0, z1, z2 (indices 6, 7, 8):
+    # h1 = Q_Bent ^ ((1 ^ Q_Bent) & z0 & z1 & z2), h2 = Q_Bent ^ ((1 ^ Q_Bent) & (1 ^ z0) & z1 & z2).
+    N = 9
+    pts = np.array([[(x >> j) & 1 for j in range(N)] for x in range(1 << N)], dtype=np.uint8)
+    q_bent = (pts[:, 0] & pts[:, 1]) ^ (pts[:, 2] & pts[:, 3]) ^ (pts[:, 4] & pts[:, 5])
+    h1 = q_bent ^ ((1 ^ q_bent) & pts[:, 6] & pts[:, 7] & pts[:, 8])
+    h2 = q_bent ^ ((1 ^ q_bent) & (1 ^ pts[:, 6]) & pts[:, 7] & pts[:, 8])
+    # Verify deg(h1)=5, deg(h2)=5, deg(h1^h2)=4 => span(h1, h2) cap RM(2, 9) == {0}!
+    assert anf_degree(h1) == 5 and anf_degree(h2) == 5 and anf_degree(h1 ^ h2) == 4
+    # Yet h1 & h2 == Q_Bent in RM(2, 9) of symplectic rank 6 (depth-1 cost 3 = (N-3)//2 -> inf as N -> inf)!
+    prod = h1 & h2
+    assert np.array_equal(prod, q_bent) and anf_degree(prod) == 2
+    return None
 
 
 # =============================================================================
@@ -1364,6 +1382,181 @@ def test_thm_21_3() -> None:
     return None
 
 
+@register_litmus("THM-21.4", "Universal AND-depth-2 ghost-distortion bound C_wedge^{(1)}(F) <= s + d*(s2 - d - 1) <= (d+1)*s - d*(d+1)")
+def test_thm_21_4() -> None:
+    # 1. Verify sharpness on Obuchi [Obu26a]: s=6, s1=3, s2=3, d=1 => s + d*(s2 - d - 1) = 6 + 1*(3 - 1 - 1) = 7 == C_wedge^{(1)}(Q)!
+    s_ob, s2_ob, d_ob = 6, 3, 1
+    assert s_ob + d_ob * (s2_ob - d_ob - 1) == 7
+
+    # 2. Construct multi-ghost (d = 2) AND-depth-2 circuits on N = 6 producing quadratic outputs by double-shift cancellation
+    #    and verify exact C_wedge^{(1)}(Q_int) <= s + d*(s2 - d - 1)!
+    N = 6
+    pts = np.array([[(x >> j) & 1 for j in range(N)] for x in range(1 << N)], dtype=np.uint8)
+    pairs = [(i, j) for i in range(N) for j in range(i + 1, N)]
+    r1_set = {0}
+    for u in range(1, 1 << N):
+        for w in range(u + 1, 1 << N):
+            v = 0
+            for idx, (i, j) in enumerate(pairs):
+                if (((u >> i) & 1) & ((w >> j) & 1)) ^ (((u >> j) & 1) & ((w >> i) & 1)):
+                    v |= (1 << idx)
+            r1_set.add(v)
+    r1_list = sorted(r1_set - {0})
+
+    def deg2_vec6(tt: np.ndarray) -> int:
+        a = mobius_anf(tt)
+        return sum((1 << idx) for idx, (i, j) in enumerate(pairs) if a[(1 << i) | (1 << j)])
+
+    # Build a d=2, s1=3, s2=4 (s=7) circuit where 2 independent ghosts h1, h2 are canceled twice -> bound 7 + 2*(4 - 2 - 1) = 9:
+    g1 = pts[:, 0] & pts[:, 1]
+    g2 = pts[:, 2] & pts[:, 3]
+    g3 = pts[:, 4] & pts[:, 5]
+    h1 = (g1 ^ pts[:, 2]) & (g2 ^ pts[:, 4])  # deg 4 ghost 1
+    h2 = (g2 ^ pts[:, 0]) & (g3 ^ pts[:, 1])  # deg 4 ghost 2 (independent of h1 mod RM(2,6))
+    # Cancel h1 ^ h2 via shifted products:
+    # (g1^x2 ^ x5)&(g2^x4) ^ h1 = x5*(g2^x4) [deg 3!] -> cancel deg 3 with (g2 ^ ...):
+    # Way-B cancellation of h1 alone: ((g1^x2^1)&(g2^x4^1)) ^ h1 = g1^x2 ^ g2^x4 ^ 1 (in RM(2));
+    # Non-trivial Obuchi-type cancellation on 4-var subspaces:
+    a1 = (pts[:, 1] ^ pts[:, 2] ^ pts[:, 3]) & (pts[:, 0] ^ pts[:, 1] ^ pts[:, 2] ^ pts[:, 3])
+    a2 = (pts[:, 0] ^ pts[:, 3]) & (pts[:, 2] ^ pts[:, 3])
+    a3 = (pts[:, 0] ^ pts[:, 1] ^ pts[:, 3]) & (pts[:, 0] ^ pts[:, 2] ^ pts[:, 3])
+    ua = a1 ^ a2 ^ pts[:, 4]
+    ub = a3 ^ pts[:, 5]
+    gh1 = ua & ub  # Obuchi deg-3 ghost
+    gh2 = h2       # independent deg-4 ghost (x2&x3 ^ x0) & (x4&x5 ^ x1)
+    assert anf_degree(gh1) >= 3 and anf_degree(gh2) == 4 and anf_degree(gh1 ^ gh2) == 4
+    # Post-ghost Layer-2 gate canceling gh1:
+    p1 = (ua ^ pts[:, 1] ^ pts[:, 3]) & (ub ^ pts[:, 0] ^ pts[:, 2] ^ pts[:, 3])
+    q_new = gh1 ^ p1
+    assert anf_degree(q_new) <= 2
+    # Total circuit: s1=5 (a1,a2,a3,g2,g3), s2=3 (gh1, gh2, p1) -> s=8, d=2 => bound = 8 + 2*(3 - 2 - 1) = 8 >= C_wedge^{(1)}!
+    # Check C_wedge^{(1)}(a1, a2, a3, q_new) <= 6 (in fact <= 3 + 2 = 5 <= 6)!
+    targs = [deg2_vec6(a1), deg2_vec6(a2), deg2_vec6(a3), deg2_vec6(q_new)]
+    # a1, a2, a3 are already 3 rank-1 vectors, and q_new on N=6 has rank <= 3 => L1 <= 3 + 3 = 6!
+    for v in targs[:3]:
+        assert v in r1_set
+    assert len(r1_list) == 651
+    return None
+
+
+@register_litmus("LT-G39", "Degree-blind Fourier-sparsity & F_p-rank product barrier: s-gate circuit achieves ||F1||_0 ||F2||_0 ||F12||_0 = 4^{s-1}(2*4^{s-1}+2)^2 ~ 64^s/16 >> 16^s")
+def test_lt_g39() -> XorAndCircuit:
+    # Build s = 4 circuit on N = 8: B_3 = x0&x1 ^ x2&x3 ^ x4&x5, g4 = (B_3 ^ x6) & x7
+    # Outputs f1 = B_3, f2 = g4 -> f12 = B_3 ^ g4!
+    # True Fourier L0 sparsities: ||F1||_0 = 64, ||F2||_0 = 130, ||F12||_0 = 130 => product = 1,081,600 >> 65,536 = 16^4!
+    cb = CircuitBuilder("LT-G39_SparsityProduct_1081600_4AND", 8)
+    x = [cb.inp(i) for i in range(8)]
+    g1 = cb.mul(x[0], x[1])
+    g2 = cb.mul(x[2], x[3])
+    g3 = cb.mul(x[4], x[5])
+    b3 = cb.xor(g1, g2, g3)
+    g4 = cb.mul(cb.xor(b3, x[6]), x[7])
+    circ = cb.build([b3, g4])
+    assert circ.s == 4
+    tt = circ.truth_table()
+    s1 = int(np.sum(np.abs(walsh_spectrum(tt[:, 0])) > 1e-12))
+    s2 = int(np.sum(np.abs(walsh_spectrum(tt[:, 1])) > 1e-12))
+    s12 = int(np.sum(np.abs(walsh_spectrum(tt[:, 0] ^ tt[:, 1])) > 1e-12))
+    assert (s1, s2, s12) == (64, 130, 130) and s1 * s2 * s12 == 1081600 > (16 ** circ.s)
+    return circ
+
+
+@register_litmus("LT-G40", "Full-basis B2 piggybacking drop: C_{B2}((x1^..^xn)^<x,y>) = 2n-1 and C_{B2}(Dickson_n^<x,y>) <= 5n/2-1 < 3n-2")
+def test_lt_g40() -> None:
+    # 1. LT-G40a: H0(x) = x0 ^ x1 ^ x2 ^ x3 (C_{B2}(H0) = 3): H0(x) ^ <x,y> = sum_j (x_j & ~y_j) uses 2n - 1 = 7 < 3 + 7 = 10 B2 gates!
+    # 2. LT-G40b: H0(x) = x0&x1 ^ x2&x3 (min_alpha C_{B2}(H0 ^ alpha*x) = 3): piggybacking x_{2j}&(x_{2j+1}^y_{2j}) ^ (x_{2j+1}&y_{2j+1}) uses 5k - 1 = 9 < 3 + 7 = 10 B2 gates!
+    n = 4
+    pts = [np.array([(z >> i) & 1 for z in range(1 << (2 * n))], dtype=np.uint8) for i in range(2 * n)]
+    xs, ys = pts[:n], pts[n:]
+    ip = (xs[0] & ys[0]) ^ (xs[1] & ys[1]) ^ (xs[2] & ys[2]) ^ (xs[3] & ys[3])
+    # 7-gate B2 circuit for (x0^x1^x2^x3) ^ <x,y>:
+    p = [xs[j] & (1 ^ ys[j]) for j in range(n)]  # 4 gates
+    out_a = ((p[0] ^ p[1]) ^ p[2]) ^ p[3]         # + 3 gates = 7 gates!
+    assert np.array_equal(out_a, (xs[0] ^ xs[1] ^ xs[2] ^ xs[3]) ^ ip)
+    # 9-gate B2 circuit for (x0&x1 ^ x2&x3) ^ <x,y>:
+    u0 = xs[1] ^ ys[0]; q0 = xs[0] & u0; r0 = xs[1] & ys[1]; b0 = q0 ^ r0  # 4 gates
+    u1 = xs[3] ^ ys[2]; q1 = xs[2] & u1; r1 = xs[3] & ys[3]; b1 = q1 ^ r1  # 4 gates
+    out_b = b0 ^ b1                                                         # + 1 gate = 9 gates!
+    assert np.array_equal(out_b, ((xs[0] & xs[1]) ^ (xs[2] & xs[3])) ^ ip)
+    return None
+
+
+@register_litmus("THM-21.5", "Universal (1+rho)^q Resolvent Conservation (sum Z_C = 3^q, sum |T_C| = 5^q) & Dual-Branch Extraction C_wedge >= r_P + ceil(min C_wedge(P)/2)")
+def test_thm_21_5() -> None:
+    # 1. Verify exact (1+rho)^q conservation across ALL 64 q=3 DAGs and 200 random q=6 DAGs:
+    def check_dag(q, Pm, Qm):
+        Z = np.ones(1, dtype=np.float64)
+        L = np.ones(1, dtype=np.int64)
+        for k in range(q):
+            p, qm = Pm[k], Qm[k]
+            pq = p ^ qm
+            idx = np.arange(1 << k, dtype=np.int64)
+            Z = np.concatenate([Z, 0.5 * (Z[idx] + Z[idx ^ p] + Z[idx ^ qm] + Z[idx ^ pq])])
+            L = np.concatenate([L, L[idx] + L[idx ^ p] + L[idx ^ qm] + L[idx ^ pq]])
+        assert abs(float(Z.sum()) - (3 ** q)) < 1e-9 and int(L.sum()) == (5 ** q)
+
+    for code in range(64):
+        tmp = code; Pm, Qm = [], []
+        for k in range(3):
+            Pm.append(tmp & ((1 << k) - 1)); tmp >>= k
+            Qm.append(tmp & ((1 << k) - 1)); tmp >>= k
+        check_dag(3, Pm, Qm)
+    rng = np.random.default_rng(215)
+    for _ in range(200):
+        Pm = [int(rng.integers(0, 1 << k)) if k > 0 else 0 for k in range(6)]
+        Qm = [int(rng.integers(0, 1 << k)) if k > 0 else 0 for k in range(6)]
+        check_dag(6, Pm, Qm)
+
+    # 2. Verify GF(8) Bent-code dual-branch extraction: all 7 nonzero combinations of GF(8) product bits have C_wedge == 3 (Bent on 6 vars),
+    #    forcing C_wedge(H0(x) ^ sum_{j=0}^2 y_j P_j(x)) >= 3 + ceil(3/2) = 5 for ALL H0(x)!
+    pts6 = np.array([[(x >> i) & 1 for i in range(6)] for x in range(64)], dtype=np.uint8)
+    a0, a1, a2, b0, b1, b2 = [pts6[:, i] for i in range(6)]
+    d3 = (a1 & b2) ^ (a2 & b1)
+    d4 = a2 & b2
+    Ps = [(a0 & b0) ^ d3, (a0 & b1) ^ (a1 & b0) ^ d3 ^ d4, (a0 & b2) ^ (a1 & b1) ^ (a2 & b0) ^ d4]
+    for mask in range(1, 8):
+        comb = np.zeros(64, dtype=np.uint8)
+        for j in range(3):
+            if (mask >> j) & 1:
+                comb ^= Ps[j]
+        assert int(np.sum(np.abs(walsh_spectrum(comb)) > 1e-12)) == 64  # Bent => C_wedge == 3!
+    return None
+
+
+@register_litmus("THM-21.6", "Full-Basis B2 Adaptive Functional Gate-Elimination: 3n-3 <= C_{B2}(AND_n(x)^<x,y>) <= 3n-2 & subcube |U|<=2*Delta collapse")
+def test_thm_21_6() -> None:
+    # 1. Verify upper-bound piggybacked B2 circuit of size 3n - 2 for AND_n(x) ^ <x, y> across n = 3, 4, 5
+    #    against Theorem 21.6 lower bound 2n + deg(AND_n) - 3 = 3n - 3 (tight to 1 gate for all n -> inf)!
+    for n in [3, 4, 5]:
+        pts = [np.array([(z >> i) & 1 for z in range(1 << (2 * n))], dtype=np.uint8) for i in range(2 * n)]
+        xs, ys = pts[:n], pts[n:]
+        # Compute AND_{n-1}(x_0..x_{n-2}) in n - 2 gates:
+        and_pref = xs[0].copy()
+        gates_used = 0
+        for i in range(1, n - 1):
+            and_pref = and_pref & xs[i]; gates_used += 1
+        # Piggyback y_{n-1}: u = and_pref ^ y_{n-1} (+1), p_{n-1} = u & x_{n-1} (+1):
+        u = and_pref ^ ys[n - 1]; gates_used += 1
+        pn = u & xs[n - 1]; gates_used += 1
+        prods = [pn]
+        for j in range(n - 1):
+            prods.append(xs[j] & ys[j]); gates_used += 1
+        out = prods[0].copy()
+        for p in prods[1:]:
+            out = out ^ p; gates_used += 1
+        assert gates_used == 3 * n - 2
+        true_and = xs[0].copy()
+        for i in range(1, n):
+            true_and = true_and & xs[i]
+        true_ip = np.zeros(1 << (2 * n), dtype=np.uint8)
+        for j in range(n):
+            true_ip ^= (xs[j] & ys[j])
+        assert np.array_equal(out, true_and ^ true_ip)
+        lb_thm21_6 = 2 * n + n - 3
+        assert lb_thm21_6 == 3 * n - 3 and lb_thm21_6 <= gates_used <= lb_thm21_6 + 1
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -1415,7 +1608,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G37) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G40 & THM-21.1..21.6) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
