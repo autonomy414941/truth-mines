@@ -103,8 +103,18 @@ structure Letters (X : Fin q → Series α) : Prop where
 
 variable {X : Fin q → Series α}
 
-/-- Elementary rational factor `(1 + x * c)⁻¹ * x` entering the interval equation. -/
+/-- The two equivalent placements of the letter `x` match under word reversal. -/
 def term (x c : Series α) : Series α := (1 + x * c)⁻¹ * x
+
+theorem term_alt {x : Series α} (hx : cf x [] = 0) (c : Series α) :
+    term x c = x * (1 + c * x)⁻¹ := by
+  have h : (1 + x * c) * x = x * (1 + c * x) := by
+    simp [add_mul, mul_add, mul_assoc]
+  have hc : cf (1 + x * c) [] = 1 := by simp [hx]
+  have hc' : cf (1 + c * x) [] = 1 := by simp [hx]
+  unfold term
+  conv_rhs => rw [← inv_mul_cancel hc (x * _), ← mul_assoc (1 + x * c), h,
+    mul_assoc x, mul_inv hc', mul_one]
 
 @[simp] theorem term_nil {x : Series α} (hx : cf x [] = 0) (c : Series α) :
     cf (term x c) [] = 0 := by simp [term, hx]

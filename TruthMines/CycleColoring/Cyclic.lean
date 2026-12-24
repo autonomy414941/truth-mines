@@ -280,6 +280,109 @@ theorem cyc_elog_inv {u : Series α} (hu : cf u [] = 1) (w : List α) :
   rw [cyc_elog_mul hu (cf_inv_nil hu)] at h1
   linarith
 
+/-- Word-reversal anti-automorphism on formal series. -/
+def rev : Series α →ₗ[ℝ] Series α where
+  toFun f := make fun w => cf f w.reverse
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+@[simp] theorem cf_rev (f : Series α) (w : List α) : cf (rev f) w = cf f w.reverse := rfl
+
+@[simp] theorem rev_one : rev (1 : Series α) = 1 := by
+  ext w; simp [List.reverse_eq_nil_iff]
+
+theorem rev_mul (f g : Series α) : rev (f * g) = rev g * rev f := by
+  ext w
+  simp only [cf_rev, cf_mul, List.length_reverse]
+  rw [← Finset.sum_range_reflect]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  have hsub : w.length - (w.length + 1 - 1 - j) = j := by
+    have := Finset.mem_range.mp hj
+    omega
+  rw [List.take_reverse, List.drop_reverse, hsub, mul_comm]
+
+theorem rev_scale (t : ℝ) (f : Series α) : rev (scale t f) = scale t (rev f) := by
+  ext w; simp
+
+theorem rev_inv {u : Series α} (hu : cf u [] = 1) : rev u⁻¹ = (rev u)⁻¹ := by
+  symm
+  apply inv_eq (by simp [hu])
+  rw [← rev_mul, inv_mul hu, rev_one]
+
+theorem rev_letter (i : α) : rev (letter i) = letter i := by
+  classical
+  ext w
+  simp only [cf_rev, cf_letter]
+  by_cases h : w = [i]
+  · subst h; simp
+  · have hr : w.reverse ≠ [i] := by
+      intro heq
+      apply h
+      simpa using List.reverse_eq_iff.mp heq
+    simp [h, hr]
+
+theorem rev_euler (f : Series α) : rev (euler f) = euler (rev f) := by
+  ext w; simp
+
+theorem cyc_rev (f : Series α) (w : List α) : cyc (rev f) w = cyc f w.reverse := by
+  by_cases hw : w = []
+  · subst hw; simp
+  set n : ℕ := w.length
+  have hn : 0 < n := List.length_pos_iff.mpr hw
+  unfold cyc
+  rw [List.length_reverse]
+  change (∑ k ∈ Finset.range n, cf f (rot k w).reverse) =
+    ∑ j ∈ Finset.range n, cf f (rot j w.reverse)
+  refine Finset.sum_bij (fun k _ => (n - k) % n) ?_ ?_ ?_ ?_
+  · intro k _
+    exact Finset.mem_range.mpr (Nat.mod_lt _ hn)
+  · intro k₁ hk₁ k₂ hk₂ heq
+    have h1 := Finset.mem_range.mp hk₁
+    have h2 := Finset.mem_range.mp hk₂
+    rcases eq_or_ne k₁ 0 with rfl | hk₁0
+    · simp only [Nat.sub_zero, Nat.mod_self] at heq
+      rcases eq_or_ne k₂ 0 with rfl | hk₂0
+      · rfl
+      · have : (n - k₂) % n = n - k₂ := Nat.mod_eq_of_lt (by omega)
+        omega
+    · have hm1 : (n - k₁) % n = n - k₁ := Nat.mod_eq_of_lt (by omega)
+      rcases eq_or_ne k₂ 0 with rfl | hk₂0
+      · simp only [Nat.sub_zero, Nat.mod_self] at heq
+        omega
+      · have hm2 : (n - k₂) % n = n - k₂ := Nat.mod_eq_of_lt (by omega)
+        omega
+  · intro j hj
+    have hjl := Finset.mem_range.mp hj
+    refine ⟨(n - j) % n, Finset.mem_range.mpr (Nat.mod_lt _ hn), ?_⟩
+    rcases eq_or_ne j 0 with rfl | hj0
+    · simp
+    · have hm : (n - j) % n = n - j := Nat.mod_eq_of_lt (by omega)
+      rw [hm, show n - (n - j) = j by omega, Nat.mod_eq_of_lt hjl]
+  · intro k hk
+    have hkl : k ≤ w.length := (Finset.mem_range.mp hk).le
+    set u := w.take k
+    set v := w.drop k
+    have hu : u.length = k := by simp [u, Nat.min_eq_left hkl]
+    have hv : v.reverse.length = n - k := by simp [v, n]
+    have hw_eq : u ++ v = w := List.take_append_drop k w
+    have hrot_k : rot k w = v ++ u := by
+      rw [← hu, ← hw_eq]
+      exact rot_append_length u v
+    have hw_rev : w.reverse = v.reverse ++ u.reverse := by
+      rw [← hw_eq, List.reverse_append]
+    calc cf f (rot k w).reverse
+        = cf f (u.reverse ++ v.reverse) := by rw [hrot_k, List.reverse_append]
+      _ = cf f (rot (n - k) w.reverse) := by
+            rw [hw_rev, ← hv, rot_append_length]
+      _ = cf f (rot ((n - k) % n) w.reverse) := by
+            have hmod : rot ((n - k) % w.reverse.length) w.reverse = rot (n - k) w.reverse :=
+              rot_mod (n - k) w.reverse
+            simpa [List.length_reverse, n] using congrArg (cf f) hmod.symm
+
+theorem cyc_rev_elog {u : Series α} (hu : cf u [] = 1) (w : List α) :
+    cyc (rev (elog u)) w = cyc (elog (rev u)) w := by
+  rw [elog, rev_mul, rev_euler, rev_inv hu, cyc_mul_comm, elog]
+
 end Series
 
 namespace Tuning
@@ -661,6 +764,50 @@ theorem sum_cyc_cyclicSeries {C : Series (Fin q)} (hc : p.Solves letter C)
   have hti : p.t ^ (u.length + 1) * p.t⁻¹ ^ (u.length + 1) = 1 := by
     rw [← mul_pow, mul_inv_cancel₀ p.tn, one_pow]
   linear_combination (((u.length + 1 : ℕ) : ℝ) * cf C u) * hti
+
+theorem rev_eq {C : Series (Fin q)} (hc : p.Solves letter C) : rev C = C := by
+  have hrev_shift : rev (p.shift C) = p.shift (rev C) := by
+    simp [shift, rev_scale]
+  have hrev_D : rev (p.D C) = p.D (rev C) := by
+    simp [D, map_sub, hrev_shift]
+  have hD0 : cf (p.D C) [] = 1 := p.D_nil hc.one
+  have hDt : cf (scale p.t (p.D C)) [] = 1 := by simp [hD0]
+  have heq := congrArg rev hc.eqn
+  rw [rev_inv hDt, rev_scale, hrev_D, map_add, rev_inv hD0, hrev_D, map_smul, map_sum] at heq
+  have hterm (i : Fin q) :
+      rev (term (letter i) (p.shift C)) = term (letter i) (p.shift (rev C)) := by
+    have h1 : cf (1 + letter i * p.shift C) [] = 1 := by simp
+    unfold term
+    rw [rev_mul, rev_letter, rev_inv h1, map_add, rev_one, rev_mul, rev_letter, hrev_shift]
+    exact (term_alt (letter_nil i) (p.shift (rev C))).symm
+  simp_rw [hterm] at heq
+  exact p.unique p.alphabet ⟨by simp [hc.one], heq⟩ hc
+
+theorem cyc_cyclicSeries_reverse {C : Series (Fin q)} (hc : p.Solves letter C)
+    (w : List (Fin q)) :
+    cyc (p.cyclicSeries C) w.reverse = cyc (p.cyclicSeries C) w := by
+  rw [← cyc_rev]
+  have hC : rev C = C := p.rev_eq hc
+  have hS : rev (p.shift C) = p.shift C := by simp [shift, rev_scale, hC]
+  have hD : rev (p.D C) = p.D C := by simp [D, map_sub, hC, hS]
+  have h1 : cf (scale p.t⁻¹ (p.D C)) [] = 1 := by simp [p.D_nil hc.one]
+  have h2 : cf (scale p.t (p.D C)) [] = 1 := by simp [p.D_nil hc.one]
+  have h3 (i : Fin q) : cf (1 + letter i * C) [] = 1 := by simp
+  have h4 (i : Fin q) : cf (1 + letter i * p.shift C) [] = 1 := by simp
+  unfold cyclicSeries
+  simp only [map_sub, map_sum, cyc_sub, cyc_sum]
+  rw [cyc_rev_elog h1, cyc_rev_elog h2, rev_scale, rev_scale, hD]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [cyc_rev_elog (h3 i), cyc_rev_elog (h4 i), map_add, map_add, rev_one,
+    rev_mul, rev_mul, rev_letter, hC, hS]
+  have hb1 : 1 + C * letter i = br (-C) (letter i) := by unfold br; noncomm_ring
+  have hb2 : 1 + letter i * C = br (letter i) (-C) := by unfold br; noncomm_ring
+  have hb3 : 1 + p.shift C * letter i = br (-p.shift C) (letter i) := by unfold br; noncomm_ring
+  have hb4 : 1 + letter i * p.shift C = br (letter i) (-p.shift C) := by unfold br; noncomm_ring
+  rw [hb1, hb2, hb3, hb4,
+    cyc_elog_br_comm (-C) (letter i) (letter_nil i) w,
+    cyc_elog_br_comm (-p.shift C) (letter i) (letter_nil i) w]
 
 end HoleExtraction
 

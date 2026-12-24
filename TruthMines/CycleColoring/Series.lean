@@ -3,7 +3,6 @@ module
 public import TruthMines.CycleColoring.Statement
 public import Mathlib.Algebra.Algebra.Pi
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-public import Mathlib.Data.List.Rotate
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FieldSimp

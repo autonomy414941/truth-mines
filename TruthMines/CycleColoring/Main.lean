@@ -7,7 +7,7 @@ import TruthMines.CycleColoring.Positivity
 # The one-dependent case of the cycle coloring problem
 
 An affirmative answer for (1,q), every q ≥ 5, in Holroyd, Hutchcroft and
-Levy, *Finitely dependent cycle coloring*, §6(i), arXiv:1707.09374.
+Levy, *Finitely dependent cycle coloring*, §6(i), Electron. Commun. Probab. 23 (2018), Paper No. 64, arXiv:1707.09374.
 -/
 
 public section
@@ -16,7 +16,7 @@ namespace TruthMines.CycleColoring
 
 open Series
 
-/-- For every q ≥ 5 there are color-symmetric stationary one-dependent
+/-- For every q ≥ 5 there are dihedral- and color-symmetric one-dependent
 proper q-colorings of all cycles, with common interval marginals. -/
 theorem one_dependent_cycles (q : ℕ) (hq : 5 ≤ q) :
     ∃ p c : List (Fin q) → ℝ, CycleLaws p c := by
@@ -35,6 +35,8 @@ theorem one_dependent_cycles (q : ℕ) (hq : 5 ≤ q) :
       rotate := fun i w => by
         have hlen : (w ++ [i]).length = w.length + 1 := by simp
         simp only [p_law, List.length_cons, hlen, cyc_rotate_one]
+      reverse := fun w => by
+        simp only [p_law, List.length_reverse, t.cyc_cyclicSeries_reverse hc w]
       proper := fun i w => by
         have h2 : 2 ≤ (i :: i :: w).length := by simp
         simp only [p_law, h2, ↓reduceIte, t.cyc_cyclicSeries_proper hc i w, zero_div]
