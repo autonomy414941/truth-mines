@@ -96,12 +96,24 @@ continuous Galois set site equipped with jointly surjective covers.
 The finite Galois refinements and automorphisms from FieldCohomology are
 compatible with this geometric fibre.
 
+## Adic cohomology and geometric Galois actions
+
+The next stage, described in [AdicCohomology.md](AdicCohomology.md), provides
+the exact inverse image of abelian sheaves on the native small pro-étale
+sites, its canonical constant and topological coefficient comparisons,
+and the functorial linear pullback in every degree. The integral
+cohomology specializes definitionally to Mathlib's
+`Scheme.EllAdicCohomology`; rational cohomology uses the actual sheaf of
+continuous functions into the adic field. The geometric Galois action
+comes from the actual base-change scheme, with a cyclotomic twist and
+invariant submodule at the representation level.
+
 ## What is not yet included
 
-Later Track 12.2 PRs will build `ℤ_ℓ` / `ℚ_ℓ` coefficients (complementing
-Mathlib's pro-étale `AlgebraicGeometry.Scheme.EllAdicCohomology`), proper and
-smooth base change, Poincaré duality for smooth projective varieties, and the
-`ℓ`-adic cycle-class map.
+The classical finite-level inverse-system comparison, rationalization,
+proper and smooth base change, Poincaré duality for smooth projective
+varieties, continuity of higher geometric Galois actions, and the
+l-adic cycle-class map remain separate goals.
 
 ## References
 
