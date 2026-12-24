@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.ChartIndex
+public import TruthMines.Core.Geometry.Lorentzian.ChartGramPosDef
 public import TruthMines.Core.Geometry.Lorentzian.LeviCivitaChart
 public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Algebra
 public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
@@ -126,6 +126,15 @@ theorem chartGram_isSymm (g : PseudoRiemannianMetric I M) (e : OpenPartialHomeom
     (y : Euc) : (chartGram g e y).IsSymm := by
   ext i j
   exact g.symmetric _ _ _
+
+/-- Positivity of the existing coordinate Gram matrix is inherited from
+positive definiteness in its actual tangent basis, for all models with corners. -/
+theorem chartGram_posDef_of_positive (g : PseudoRiemannianMetric I M)
+    (h : ∀ p : M, ∀ v : TangentSpace I p, v ≠ 0 → 0 < g.form p v v)
+    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I ∞ M)
+    {y : Euc} (hy : y ∈ (e.extend I).target) : (chartGram g e y).PosDef := by
+  rw [chartGram_eq_gram g he hy]
+  exact ChartMetricGram.gram_posDef g _ _ (h _)
 
 /-- Invertibility of the coordinate Gram matrix, inherited from `ChartMetricGram.gram_unit`. -/
 theorem chartGram_isUnit (g : PseudoRiemannianMetric I M) {e : OpenPartialHomeomorph M H}

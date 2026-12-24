@@ -444,6 +444,26 @@ specialized to flat compact complex tori. No projectivity or integral
 polarization hypothesis, sheaf comparison, or extension to general
 compact Kähler manifolds is claimed.
 
+## First principal parts and relative first-order differential operators
+
+Import [`TruthMines.Core.Geometry.Hodge.PrincipalParts`](PrincipalParts.lean).
+For a separated scheme over an affine base and any two sheaves of modules
+`E,F`, `existsUnique_firstPrincipalLift` says that a first-order relative
+operator factors uniquely through the universal jet by a left-linear
+map. The operator is an additive map on every open whose scalar
+commutator is linear; it is linear over all local base sections. The
+representing object uses the nonreduced diagonal cut out by its squared
+ideal: pull coefficients back by the right projection and act by the left.
+No vector-bundle, quasi-coherence, or flatness assumption is imposed on
+the coefficients. For smooth morphisms, `geometricFirstSequence_shortExact`
+identifies the kernel with the ordinary sheaf tensor of relative one-forms
+and `E`. For structure-sheaf coefficients, `ambientScalarPrincipalSquares`
+compares both arrows with the genuine ambient conormal sequence on the
+affine basis, with sign `da ↦ a ⊗ 1 − 1 ⊗ a`. This is the order-one
+geometric case of the [representing theorem](https://stacks.math.columbia.edu/tag/0G3S)
+and [principal-parts exact sequence](https://stacks.math.columbia.edu/tag/0G3V);
+higher-order operators and the exponential/Chern-character identity are not claimed.
+
 ## Polynomial Hochschild–Kostant–Rosenberg
 
 Import `TruthMines.Core.Geometry.Hodge.HKR.PolynomialComparison`.

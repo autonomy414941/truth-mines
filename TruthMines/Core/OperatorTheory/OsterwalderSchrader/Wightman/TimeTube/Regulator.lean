@@ -132,7 +132,7 @@ theorem Regulator.value_continuous {k : ℕ} (K : Regulator k E) {z : Fin k → 
   exact K.joint_cont.comp (continuous_const.prodMk continuous_id).continuousOn
     (fun x _ => ⟨hz, mem_univ x⟩)
 
-private theorem Regulator.uniform_bound {k : ℕ} (K : Regulator k E)
+theorem Regulator.uniform_bound {k : ℕ} (K : Regulator k E)
     {z : Fin k → ℂ} {d R : ℝ} (hd : 0<d) (hR : ‖z‖≤R)
     (hlo : ∀ i, d ≤ (z i).re) (x : E) :
     ‖K.value z x‖ ≤ (K.coefficient*(1+R)^K.timeOrder*

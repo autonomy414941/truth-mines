@@ -222,6 +222,60 @@ averaging of a nonzero vector cannot vanish there. This conclusion does
 not assert that the representation is automorphic, or that equality of
 its parameters almost everywhere determines the global representation.
 
+## Intrinsic twists and smooth contragredients
+
+For every number field and positive rank,
+[IntrinsicSatakeTwist](Global/IntrinsicSatakeTwist.lean) identifies the Hecke
+action on the actual finite-order idele class determinant twist. If the
+original action has a parameter and the character is unramified, the twist
+has a parameter at that same place, obtained by multiplying each root by
+the local character. No irreducibility, unitarity, or prior parameter on
+the twist is required. The same twist preserves rational left invariance
+and the vanishing of every proper rational parabolic constant term and carries the actual global Whittaker periods in
+[HeckeDeterminantTwist](Global/HeckeDeterminantTwist.lean).
+
+[UnitarySatakeRoots](Global/UnitarySatakeRoots.lean) proves that where a
+unitary adelic action **already has a Satake parameter** (a single scalar
+Hecke character on its whole nonzero hyperspecial-fixed space), its
+complex-conjugated and reciprocal root multisets coincide, with
+multiplicity. Nonzero fixed vectors alone do not imply a parameter: a
+direct sum can have two different Hecke characters. For an irreducible,
+strongly continuous unitary action on a nonzero Hilbert space, the original
+and its global Hilbert contragredient have reciprocal parameters at almost
+every finite place. No Ramanujan bound or local admissibility is assumed.
+This does not construct a cuspidal representation, continue its global
+Euler product, or prove strong multiplicity one.
+
+[LocalContragredientParameter](Global/LocalContragredientParameter.lean)
+proves the reciprocal-root theorem for **arbitrary smooth local
+representations** with a native spherical parameter; unitarity is not
+needed. [HilbertContragredient](Global/HilbertContragredient.lean) instead
+constructs one global bounded action on the continuous dual, by inverse
+precomposition. Its parameter is unique in the original
+`IsAdelicSatakeParameter` interface. [CompareContragredients](Global/CompareContragredients.lean)
+identifies the continuous dual fixed space with the continuous dual of
+the original fixed space and embeds it into the full smooth algebraic dual.
+This embedding is onto when the fixed space is finite dimensional, but we
+do not assert surjectivity otherwise.
+
+[RepresentedHermitian](RankinSelberg/RepresentedHermitian.lean) uses the
+Satake parameters of any finite family of true unitary adelic actions and
+their independently specified global Hilbert duals to prove positivity
+of the corresponding local Rankin–Selberg coefficient matrices, in all
+prime-power degrees and for varying ranks. The complex-conjugate
+multisets arise as a conclusion from those input actions, not an
+assumption on separately supplied Euler factors.
+
+The proof identifies the compact-open fixed smooth dual with the full
+algebraic dual of the fixed vectors, as in
+[Casselman, *Introduction to the Theory of Admissible Representations
+of p-adic Reductive Groups*, §2](https://www.math.utah.edu/~ptrapa/math-library/casselman/casselman-p-adic-book.pdf#page=22).
+It compares actual inverse double cosets with Hilbert adjoints and proves
+the complementary minuscule and determinant identities inside the native
+convolution algebra. For the local dual-factor convention, see
+[Rudnick and Sarnak, *Zeros of Principal L-functions and Random Matrix
+Theory*, §2](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/rudnick-sarnak.pdf#page=9).
+
 ## Unramified Casselman–Shalika
 
 [Casselman–Shalika](Whittaker/Spherical/CasselmanShalika.lean) proves the
@@ -463,11 +517,47 @@ projection formula `induce_baseChange_eq_finsetDirectSum_twists` with local
 `rankinSelberg_eulerDen_baseChange_prod_above_eq_prod_twists`. As in
 `Spherical.lean` and `HeckeInduction.lean`, these results cover the unramified
 local `SatakeParameter` side and global finite-order `CFT.Hecke`
-principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations
-(beyond the continuous global cuspidal-function space, parabolic constant-term,
-and rank-two Whittaker periodization infrastructure in `Global/` below), Strong
+principal-series fibers. The Petersson realization below constructs the actual
+cuspidal Hilbert space and its unramified parameters on irreducible closed
+subrepresentations. Discrete spectral decomposition, Strong
 Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
 lift remain separate work.
+
+## The global cuspidal Petersson realization
+
+[Global/CuspidalSummand.lean](Global/CuspidalSummand.lean) uses the actual
+norm-one adelic automorphic quotient, not a prescribed Hilbert model.
+[NormOne](Global/NormOne.lean) splits the determinant-module sequence by
+the same positive scalar at every infinite place, with no choice of place.
+[CuspidalQuotient](Global/CuspidalQuotient.lean)
+constructs its counting-fiber Weil measure from the original left Haar measure.
+[AdelicUnimodular](Global/AdelicUnimodular.lean) proves that both the full
+adelic general linear group and the determinant-module-one subgroup are
+unimodular, so the same normalization is also right invariant. The quotient
+measure is locally finite, is invariant under right translations, and has
+full support. [CuspidalPetersson](Global/CuspidalPetersson.lean) identifies
+the Petersson pairing of square-integrable continuous cuspidal functions
+with their quotient integral. Their defining periods vanish along **every**
+proper rational parabolic. [CuspidalFixedCharacter](Global/CuspidalFixedCharacter.lean)
+identifies the image for any continuous unitary character of the diagonal
+real central splitting: restricting to norm one is injective at fixed character
+and gives the same image before completion. The whole adelic group acts
+strongly continuously and unitarily on the resulting closed cusp space.
+
+In rank one this space is all of the norm-one quotient L², and a nonzero
+compactly supported quotient vector exists at every such character. In arbitrary
+positive rank each **nonzero irreducible closed subrepresentation**, when
+given, has an intrinsic unramified Satake parameter at almost every finite
+place; its actual Hilbert contragredient has the reciprocal parameter.
+Integrability is not inferred for arbitrary continuous cuspidal functions.
+This is the classical Hilbert realization underlying Borel–Jacquet,
+*Automorphic forms and automorphic representations* (1979), using the
+invariant quotient-measure construction of Folland, *A Course in Abstract
+Harmonic Analysis*, 2nd ed., §2.6. The closure here is defined from continuous cuspidal functions, not
+identified with an independently defined almost-everywhere kernel. The
+result is not reduction theory, finite
+covolume, discrete spectral decomposition, strong multiplicity one or
+analytic continuation of Rankin–Selberg integrals.
 
 ## The finite residue Shintani norm
 

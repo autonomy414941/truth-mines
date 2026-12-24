@@ -30,41 +30,48 @@ local notation "End" => (X →L[ℝ] X)
 local notation "ConnS" => CovariantDerivative Iₛ X (TangentSpace Iₛ : S → Type _)
 local notation "FieldS" => PseudoRiemannianMetric.TangentField Iₛ S
 
-namespace SpacelikeMarking
+namespace PseudoRiemannianMetric
 
 /-- The existing shape operation regarded as a native continuous endomorphism. -/
-def shapeCLM (m : SpacelikeMarking G X S)
+def shapeCLM (g : PseudoRiemannianMetric Iₛ S)
     (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ) (s : S) : TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s :=
-  (m.inducedMetric.form s).inverse.comp (K s)
+  (g.form s).inverse.comp (K s)
+
+omit [CompleteSpace X] in
+/-- Raising one index by the actual metric recovers the original pairing. -/
+theorem shapeCLM_pair (g : PseudoRiemannianMetric Iₛ S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
+    (s : S) (u v : TangentSpace Iₛ s) : g.form s (g.shapeCLM K s u) v = K s u v := by
+  exact congrArg (fun L : TangentSpace Iₛ s →L[ℝ] ℝ => L v)
+    ((g.form_isInvertible s).self_apply_inverse (K s u))
 
 /-- The genuine, basis-independent scalar trace of the second form. -/
-def meanCurvature (m : SpacelikeMarking G X S)
-    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ) (s : S) : ℝ := LinearMap.trace ℝ (TangentSpace Iₛ s) (m.shapeCLM K s).toLinearMap
+def meanCurvature (g : PseudoRiemannianMetric Iₛ S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ) (s : S) : ℝ := LinearMap.trace ℝ (TangentSpace Iₛ s) (g.shapeCLM K s).toLinearMap
 
-omit [CompleteSpace V] [FiniteDimensional ℝ V] in
-theorem meanCurvature_eq_sum (m : SpacelikeMarking G X S)
+omit [CompleteSpace X] in
+theorem meanCurvature_eq_sum (g : PseudoRiemannianMetric Iₛ S)
     (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (s : S)
     (b : Module.Basis ι ℝ (TangentSpace Iₛ s))
-    (gram : ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0) :
-    m.meanCurvature K s = ∑ i : ι, K s (b i) (b i) := by
+    (gram : ∀ i j, g.form s (b i) (b j) = if i = j then 1 else 0) :
+    g.meanCurvature K s = ∑ i : ι, K s (b i) (b i) := by
   let gf : TangentSpace Iₛ s →ₗ[ℝ] TangentSpace Iₛ s →ₗ[ℝ] ℝ :=
-    { toFun := fun x => (m.inducedMetric.form s x).toLinearMap
+    { toFun := fun x => (g.form s x).toLinearMap
       map_add' := by intro x y; ext z; simp
       map_smul' := by intro r x; ext z; simp }
-  have h := trace_signedBasis gf b (fun _ => 1) (by simp) gram (m.shapeCLM K s).toLinearMap
-  change m.meanCurvature K s =
-    ∑ i, (1:ℝ) * m.inducedMetric.form s (m.shape K s (b i)) (b i) at h
-  simpa only [one_mul,m.shape_pair K] using h
+  have h := trace_signedBasis gf b (fun _ => 1) (by simp) gram (g.shapeCLM K s).toLinearMap
+  change g.meanCurvature K s =
+    ∑ i, (1:ℝ) * g.form s (g.shapeCLM K s (b i)) (b i) at h
+  simpa only [one_mul,g.shapeCLM_pair K] using h
 
-omit [CompleteSpace V] [FiniteDimensional ℝ V] in
-private theorem shapeCLM_smooth (m : SpacelikeMarking G X S)
+private theorem shapeCLM_smooth (g : PseudoRiemannianMetric Iₛ S)
     (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
     (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
       (fun s => TotalSpace.mk' Bilin s (K s))) :
     ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,End)) ∞
       (fun s => TotalSpace.mk' End
-        (E := fun r : S => TangentSpace Iₛ r →L[ℝ] TangentSpace Iₛ r) s (m.shapeCLM K s)) := by
+        (E := fun r : S => TangentSpace Iₛ r →L[ℝ] TangentSpace Iₛ r) s (g.shapeCLM K s)) := by
   intro s
   rw [Bundle.contMDiffAt_section]
   let c := chartAt X s
@@ -75,11 +82,11 @@ private theorem shapeCLM_smooth (m : SpacelikeMarking G X S)
   let te := trivializationAt End
     (fun q : S => TangentSpace Iₛ q →L[ℝ] TangentSpace Iₛ q) s
   let t := trivializationAt X (TangentSpace Iₛ) s
-  let bg (q : S) : Bilin := (tg ⟨q,m.inducedMetric.form q⟩).2
+  let bg (q : S) : Bilin := (tg ⟨q,g.form q⟩).2
   let bk (q : S) : Bilin := (tg ⟨q,K q⟩).2
-  let bs (q : S) : End := (te ⟨q,m.shapeCLM K q⟩).2
+  let bs (q : S) : End := (te ⟨q,g.shapeCLM K q⟩).2
   have hbg : ContMDiffAt Iₛ 𝓘(ℝ,Bilin) ∞ bg s :=
-    (Bundle.contMDiffAt_section s).mp (m.inducedMetric.smooth_form s)
+    (Bundle.contMDiffAt_section s).mp (g.smooth_form s)
   have hbk : ContMDiffAt Iₛ 𝓘(ℝ,Bilin) ∞ bk s :=
     (Bundle.contMDiffAt_section s).mp (smoothK s)
   have base (q : S) (hq : q ∈ c.source) : q ∈ t.baseSet :=
@@ -99,16 +106,16 @@ private theorem shapeCLM_smooth (m : SpacelikeMarking G X S)
       (show q ∈ (trivializationAt ℝ (fun _ : S => ℝ) s).baseSet from trivial)]
     simp [t]
   have bgChart (q : S) (hq : q ∈ c.source) :
-      bg q = AtlasChart.metricInChart m.inducedMetric c (c q) := by
+      bg q = AtlasChart.metricInChart g c (c q) := by
     ext x y
-    change (tg ⟨q,m.inducedMetric.form q⟩).2 x y = _
+    change (tg ⟨q,g.form q⟩).2 x y = _
     rw [coord _ q hq x y,fieldEq q hq,fieldEq q hq,AtlasChart.metricInChart]
-    change _ = m.inducedMetric.form (c.symm (c q)) _ _
+    change _ = g.form (c.symm (c q)) _ _
     rw [c.left_inv hq]
     rfl
   have hi (q : S) (hq : q ∈ c.source) : (bg q).IsInvertible := by
     rw [bgChart q hq]
-    exact AtlasChart.metricInChart_invertible m.inducedMetric c hc (c.map_source hq)
+    exact AtlasChart.metricInChart_invertible g c hc (c.map_source hq)
   have invSm : ContMDiffAt Iₛ 𝓘(ℝ,(X →L[ℝ] ℝ) →L[ℝ] X) ∞
       (fun q => (bg q).inverse) s :=
     ((hi s sc).contDiffAt_map_inverse.contMDiffAt).comp s hbg
@@ -123,9 +130,9 @@ private theorem shapeCLM_smooth (m : SpacelikeMarking G X S)
     change ((t.continuousLinearEquivAt ℝ q (base q hq)).symm : X → TangentSpace Iₛ q) x = _
     rw [Trivialization.symm_continuousLinearEquivAt_eq]
     exact Trivialization.symmL_apply (R := ℝ) _ (base q hq) x
-  have coordEnd (x : X) : bs q x = J (m.shapeCLM K q (J.symm x)) := by
+  have coordEnd (x : X) : bs q x = J (g.shapeCLM K q (J.symm x)) := by
     change ContinuousLinearMap.inCoordinates X (TangentSpace Iₛ) X (TangentSpace Iₛ)
-      s q s q (m.shapeCLM K q) x = _
+      s q s q (g.shapeCLM K q) x = _
     rw [inCoordinates_eq (base q hq) (base q hq)]
     rfl
   apply ContinuousLinearMap.ext
@@ -134,28 +141,27 @@ private theorem shapeCLM_smooth (m : SpacelikeMarking G X S)
   change bg q ((bg q).inverse (bk q x)) = bg q (bs q x)
   rw [(hi q hq).self_apply_inverse]
   ext z
-  change (tg ⟨q,K q⟩).2 x z = (tg ⟨q,m.inducedMetric.form q⟩).2 (bs q x) z
+  change (tg ⟨q,K q⟩).2 x z = (tg ⟨q,g.form q⟩).2 (bs q x) z
   rw [coord _ q hq,coord _ q hq]
   simp only [← Jsymm,coordEnd,J.symm_apply_apply]
-  exact (m.shape_pair K q (J.symm x) (J.symm z)).symm
+  exact (g.shapeCLM_pair K q (J.symm x) (J.symm z)).symm
 
-omit [CompleteSpace V] [FiniteDimensional ℝ V] in
 /-- Metric compatibility turns the trace of the covariant second-form
 derivative into the actual manifold differential of the scalar trace. -/
-theorem meanCurvature_rate (m : SpacelikeMarking G X S)
+theorem meanCurvature_rate (g : PseudoRiemannianMetric Iₛ S)
     (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
-    (C : ConnS) (smet : m.inducedMetric.Compatible C)
+    (C : ConnS) (smet : g.Compatible C)
     (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
       (fun s => TotalSpace.mk' Bilin s (K s)))
     (s : S) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι ℝ (TangentSpace Iₛ s))
-    (gram : ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0)
+    (gram : ∀ i j, g.form s (b i) (b j) = if i = j then 1 else 0)
     (v : TangentSpace Iₛ s) :
-    MDiffAt (m.meanCurvature K) s ∧
-    mvfderiv Iₛ (m.meanCurvature K) s v =
-      ∑ i, covariantSecondFormAt C K s v (b i) (b i) := by
-  let A := m.shapeCLM K
-  have smoothA := (m.shapeCLM_smooth K smoothK s).of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
+    MDiffAt (g.meanCurvature K) s ∧
+    mvfderiv Iₛ (g.meanCurvature K) s v =
+      ∑ i, SpacelikeMarking.covariantSecondFormAt C K s v (b i) (b i) := by
+  let A := g.shapeCLM K
+  have smoothA := (g.shapeCLM_smooth K smoothK s).of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
   have hd (Y : FieldS) (hY : MDiffAt (T% Y) s) :
       MDiffAt (T% (fun q => A q (Y q))) s :=
     (smoothA.mdifferentiableAt one_ne_zero).clm_bundle_apply hY
@@ -186,15 +192,15 @@ theorem meanCurvature_rate (m : SpacelikeMarking G X S)
   have ht := NullOptics.intrinsic_trace_rate C v A smoothA L hL
   refine ⟨ht.1,?_⟩
   have tr := ht.2
-  change mvfderiv Iₛ (m.meanCurvature K) s v = LinearMap.trace ℝ (TangentSpace Iₛ s) L at tr
+  change mvfderiv Iₛ (g.meanCurvature K) s v = LinearMap.trace ℝ (TangentSpace Iₛ s) L at tr
   rw [tr]
   let gf : TangentSpace Iₛ s →ₗ[ℝ] TangentSpace Iₛ s →ₗ[ℝ] ℝ :=
-    { toFun := fun x => (m.inducedMetric.form s x).toLinearMap
+    { toFun := fun x => (g.form s x).toLinearMap
       map_add' := by intro x y; ext z; simp
       map_smul' := by intro r x; ext z; simp }
   have trb := trace_signedBasis gf b (fun _ => 1) (by simp) gram L
   change LinearMap.trace ℝ (TangentSpace Iₛ s) L =
-    ∑ i, (1:ℝ) * m.inducedMetric.form s (L (b i)) (b i) at trb
+    ∑ i, (1:ℝ) * g.form s (L (b i)) (b i) at trb
   rw [trb]
   simp only [one_mul]
   apply Finset.sum_congr rfl
@@ -203,30 +209,69 @@ theorem meanCurvature_rate (m : SpacelikeMarking G X S)
   have hy : MDiffAt (T% Y) s := FiberBundle.mdifferentiableAt_extend Iₛ X (b i)
   have ys : Y s = b i := FiberBundle.extend_apply_self ..
   have hm := smet s (fun q => A q (Y q)) Y (hd Y hy) hy v
-  have eq : m.inducedMetric.pairField (fun q => A q (Y q)) Y =
-      fun q => K q (Y q) (Y q) := funext fun q => m.shape_pair K q _ _
+  have eq : g.pairField (fun q => A q (Y q)) Y =
+      fun q => K q (Y q) (Y q) := funext fun q => g.shapeCLM_pair K q _ _
   rw [eq] at hm
   have pair :
-      m.inducedMetric.form s (C Y s v) (A s (Y s)) = K s (Y s) (C Y s v) := by
-    rw [m.inducedMetric.symmetric]
-    exact m.shape_pair K s _ _
+      g.form s (C Y s v) (A s (Y s)) = K s (Y s) (C Y s v) := by
+    rw [g.symmetric]
+    exact g.shapeCLM_pair K s _ _
   rw [pair] at hm
   change mvfderiv Iₛ (fun q => K q (Y q) (Y q)) s v =
-    m.inducedMetric.form s (C (fun q => A q (Y q)) s v) (Y s) + K s (Y s) (C Y s v) at hm
-  have cov : covariantSecondFormAt C K s v (b i) (b i) =
+    g.form s (C (fun q => A q (Y q)) s v) (Y s) + K s (Y s) (C Y s v) at hm
+  have cov : SpacelikeMarking.covariantSecondFormAt C K s v (b i) (b i) =
       mvfderiv Iₛ (fun q => K q (Y q) (Y q)) s v -
         K s (C Y s v) (Y s) - K s (Y s) (C Y s v) := by
-    unfold covariantSecondFormAt covariantSecondFormAlong
+    unfold SpacelikeMarking.covariantSecondFormAt SpacelikeMarking.covariantSecondFormAlong
     simp only [FiberBundle.extend_apply_self]
     rw [ys]
   calc
-    _ = m.inducedMetric.form s (C (fun q => A q (Y q)) s v - A s (C Y s v)) (Y s) := by
+    _ = g.form s (C (fun q => A q (Y q)) s v - A s (C Y s v)) (Y s) := by
       rw [← ys,hL Y hy]
-    _ = m.inducedMetric.form s (C (fun q => A q (Y q)) s v) (Y s) - K s (C Y s v) (Y s) := by
+    _ = g.form s (C (fun q => A q (Y q)) s v) (Y s) - K s (C Y s v) (Y s) := by
       simp only [map_sub,sub_apply]
-      change _ - m.inducedMetric.form s (m.shape K s (C Y s v)) (Y s) = _
-      rw [m.shape_pair]
-    _ = covariantSecondFormAt C K s v (b i) (b i) := by rw [cov]; linarith
+      change _ - g.form s (g.shapeCLM K s (C Y s v)) (Y s) = _
+      rw [g.shapeCLM_pair]
+    _ = SpacelikeMarking.covariantSecondFormAt C K s v (b i) (b i) := by rw [cov]; linarith
+
+end PseudoRiemannianMetric
+
+namespace SpacelikeMarking
+
+/-- The native shape operation with the induced metric. -/
+def shapeCLM (m : SpacelikeMarking G X S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
+    (s : S) : TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s :=
+  m.inducedMetric.shapeCLM K s
+
+/-- The scalar trace of the second form with the induced metric. -/
+def meanCurvature (m : SpacelikeMarking G X S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
+    (s : S) : ℝ := LinearMap.trace ℝ (TangentSpace Iₛ s) (m.shapeCLM K s).toLinearMap
+
+omit [CompleteSpace V] [FiniteDimensional ℝ V] in
+theorem meanCurvature_eq_sum (m : SpacelikeMarking G X S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (s : S)
+    (b : Module.Basis ι ℝ (TangentSpace Iₛ s))
+    (gram : ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0) :
+    m.meanCurvature K s = ∑ i : ι, K s (b i) (b i) :=
+  m.inducedMetric.meanCurvature_eq_sum K s b gram
+
+omit [CompleteSpace V] [FiniteDimensional ℝ V] in
+theorem meanCurvature_rate (m : SpacelikeMarking G X S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
+    (C : ConnS) (smet : m.inducedMetric.Compatible C)
+    (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
+      (fun s => TotalSpace.mk' Bilin s (K s)))
+    (s : S) {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Module.Basis ι ℝ (TangentSpace Iₛ s))
+    (gram : ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0)
+    (v : TangentSpace Iₛ s) :
+    MDiffAt (m.meanCurvature K) s ∧
+    mvfderiv Iₛ (m.meanCurvature K) s v =
+      ∑ i, covariantSecondFormAt C K s v (b i) (b i) :=
+  m.inducedMetric.meanCurvature_rate K C smet smoothK s b gram v
 
 end SpacelikeMarking
 end TruthMines.Core.Geometry.Lorentzian

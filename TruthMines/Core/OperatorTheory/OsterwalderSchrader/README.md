@@ -275,3 +275,47 @@ relativistic forward-cone, covariance, positivity, locality and cluster
 axioms required for the adopted scalar Wightman reconstruction. It
 does not establish a Wilson continuum limit, nontriviality or a
 physical Yang--Mills mass gap.
+
+## Relativistic covariance and full suffix spectrum of the time-tube boundary
+
+[Wightman/RelativisticSpectrum.lean](Wightman/RelativisticSpectrum.lean)
+proves `TimeTube.relativistic_time_tube_boundary`: the relativistic
+boundary step of
+[Osterwalder--Schrader, Axioms for Euclidean Green's Functions I (1973),
+Section 4.2](https://doi.org/10.1007/BF01645738), retained in the corrected
+[OS II (1975), Section IV.2](https://doi.org/10.1007/BF01608978).
+In addition to the actual jointly holomorphic time tube and the proved
+Vladimirov boundary estimate above, the input `EuclideanTrace` requires
+the genuine Euclidean rotations on compact collision-free Schwartz tests
+and the real chronological integral representation of the same tube.
+Neither Lorentz covariance nor any spectral assumption is part of this
+input. The constant nonzero density gives a compatible example.
+
+* [EuclideanWard](Wightman/EuclideanWard.lean),
+  [WickLine](Wightman/WickLine.lean), and
+  [WickWard](Wightman/WickWard.lean) derive the rotation Ward identity
+  in the actual absolute Schwartz variables, continue its affine
+  real chronological chart through a connected vertical strip, and
+  remove the cutoff-linear term in the genuine joint boundary limit.
+* [RelativisticCovariance](Wightman/RelativisticCovariance.lean)
+  integrates the boost equation on all Schwartz tests, continues
+  spatial rotations, and uses gap-translation invariance and the
+  actual proper orthochronous Lorentz decomposition. The conclusion
+  is precisely the covariance field of `Wightman.Axioms`.
+* [SuffixRegulator](Wightman/SuffixRegulator.lean)
+  freezes the other positive time cutoffs at an arbitrary real
+  chronological cut and proves exclusion of every compact strictly
+  negative time-momentum packet in the full four-dimensional suffix
+  translation. Uniform growth passes the exclusion to the full
+  joint limit. Exact volume-preserving Fourier reparametrization in
+  symmetric Lorentz frames and the common finite linear-halfspace
+  localization theorem then yield the literal
+  `Wightman.DistributionSpectrum` on **every** suffix and every
+  Schwartz test outside the closed Minkowski forward cone.
+
+The theorem identifies a unique genuine joint tempered boundary
+with both properties; the zero-point normalization is already part
+of its Fourier--Laplace boundary. It does not construct the
+analytic tube from primitive Euclidean axioms, establish the remaining
+positivity, locality, or cluster axioms, or assert a continuum
+construction or mass gap.
