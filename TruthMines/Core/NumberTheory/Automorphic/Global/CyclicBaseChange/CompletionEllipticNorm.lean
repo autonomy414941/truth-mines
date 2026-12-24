@@ -103,6 +103,21 @@ theorem completionGenerator {v : Place K} {w : Place L}
   rw [← MonoidHom.map_zpowers e.toMonoidHom σ,hσ]
   exact Subgroup.map_top_of_surjective e.toMonoidHom e.surjective
 
+/-- The actual coefficient action on completed matrices is the local
+place Galois action, via the decomposition-group identification. -/
+theorem completionCoefficients_eq_placeGalois {v : Place K} {w : Place L}
+    (h : w.comap (algebraMap K L) = v)
+    (σ : MulAction.stabilizer Gal(L/K) w) (n : ℕ) :
+    letI := Place.mapAlgebra (algebraMap K L) h
+    glCoefficients n (Place.stabilizerEquiv h σ) =
+      placeGalois σ.val n w (Place.stabilizer_comap σ) := by
+  let := Place.mapAlgebra (algebraMap K L) h
+  apply MulEquiv.ext
+  intro g
+  apply Units.ext
+  ext i j
+  exact Place.stabilizerEquiv_apply h σ (g i j)
+
 /-- The field norm on actual completion matrices is precisely the ordered
 product of the local action already used by adelic evaluation. -/
 theorem completionCyclicNorm_eq_placeNorm {v : Place K} {w : Place L}
@@ -112,13 +127,7 @@ theorem completionCyclicNorm_eq_placeNorm {v : Place K} {w : Place L}
     cyclicNorm (Place.stabilizerEquiv h σ) n a =
       twistedNorm (placeGalois σ.val n w (Place.stabilizer_comap σ)) (orderOf σ) a := by
   let := Place.mapAlgebra (algebraMap K L) h
-  have he : glCoefficients n (Place.stabilizerEquiv h σ) =
-      placeGalois σ.val n w (Place.stabilizer_comap σ) := by
-    apply MulEquiv.ext
-    intro g
-    apply Units.ext
-    ext i j
-    exact Place.stabilizerEquiv_apply h σ (g i j)
+  have he := completionCoefficients_eq_placeGalois h σ n
   rw [cyclicNorm,(Place.stabilizerEquiv h).orderOf_eq,he]
 
 /-- Lemma 1.4 at every finite place of a cyclic number-field extension,

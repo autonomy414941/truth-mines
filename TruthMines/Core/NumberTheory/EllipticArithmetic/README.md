@@ -6,11 +6,16 @@ No new open-problem result is claimed.
 ## First interface: arithmetic descent
 
 - **ContinuousCohomology.lean** proves inflation–restriction on Mathlib's
-  native `continuousCohomology 1`, with its native induced maps. Its internal
-  comparison evaluates homogeneous cocycles at `(1, g)`, identifies boundaries,
-  and identifies the image with locally constant classes in abstract Mathlib
-  H¹. This lets the proof reuse Mathlib's abstract exact sequence without
-  exposing a separate continuous-cohomology model.
+  native `continuousCohomology 1`, with its native induced maps. The public
+  `topologicalCocycles`, `topologicalClasses`, and `topologicalH1Comparison`
+  compare native H¹ with inhomogeneous classes continuous for the actual
+  coefficient topology, under joint continuity of the action on the product
+  of the group and coefficient module. For discrete coefficients, locally
+  constant orbit maps imply this hypothesis, and the original comparison reuses
+  Mathlib's abstract exact sequence. `mapTopological` respects the native
+  induced maps; `underlyingHom` forgets the topology of the equivariant
+  coefficient map after restriction. Native continuous cohomology remains
+  the cohomology group used by the arithmetic statements.
   `nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
   locally constant cocycle representing it.
 - **GaloisPoints.lean** supplies the discrete coefficient module of
@@ -1053,6 +1058,42 @@ exactly the cylinder masses of the existing ordinary-symbol measure on
 the units. This is a comparison of a finite group ring and a p-adic
 measure of the same eigensymbol. There is no comparison to complex
 periods or claim about a Selmer group.
+
+### Fricke functional equation
+
+[ModularSymbols/Fricke.lean](ModularSymbols/Fricke.lean) descends the
+integral matrix $W_N = \left(\begin{smallmatrix}0&-1\\N&0\end{smallmatrix}\right)$
+to an involution on the same weight-two cusp-divisor coinvariants.
+The primitive-twist module and the two existing Sprung reciprocity arguments
+share its integral determinant-one witness, residue lift, and reciprocal
+residue unit.
+
+For every positive conductor $m$ coprime to the positive level $N$,
+[LFunction/MazurTateFricke.lean](LFunction/MazurTateFricke.lean) identifies
+the transformed edge as the negative of the edge at the reciprocal
+residue $(-Nu)^{-1}$. On the full finite group ring this gives
+$\Theta_m(\varphi\circ W_N)=-[(-N)^{-1}]\iota(\Theta_m(\varphi))$,
+where $\iota$ inverts group elements. It holds for every integral
+symbol functional over any commutative coefficient ring. The same
+identity holds for each member of the unit-root stabilized family,
+since reciprocal residues commute with reduction. The classical
+comparison is [Ota, §2.3, (2.4) and Proposition 2.5](https://numdam.org/item/10.5802/aif.3557.pdf#page=10).
+There is no comparison between complex and p-adic periods or claim
+about the rank of a Selmer group.
+
+### Augmentation-filtration parity
+
+[LFunction/MazurTateParity.lean](LFunction/MazurTateParity.lean) uses the
+kernel of the usual augmentation of Mathlib's group algebra as the
+augmentation ideal $I$. Inversion acts on $I^j/I^{j+1}$ by $(-1)^j$,
+and multiplication by a basis unit acts as the identity. If 2 is
+invertible and the symbol has Fricke eigenvalue $(-1)^j$, the theta
+element in $I^j$ has zero image in this layer, because its functional
+equation has the opposite sign. This applies to arbitrary abelian
+group quotients, with the filtration hypothesis on the image, and to
+the stabilized elements at every positive level. It is the algebraic
+step in [Ota, §7.2](https://numdam.org/item/10.5802/aif.3557.pdf#page=45),
+not a Selmer rank or parity theorem.
 
 ## Primary elliptic Selmer comparison
 

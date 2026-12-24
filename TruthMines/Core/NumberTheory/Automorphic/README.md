@@ -821,6 +821,35 @@ Fourier theory:
   spherical base-change fundamental lemma (Arthur–Clozel I Theorem 4.5),
   and global automorphic-induction/base-change existence remain open in
   this development. No new or first formalization claim is made.
+- [Global/CyclicBaseChange/NonInertTransport.lean](Global/CyclicBaseChange/NonInertTransport.lean)
+  proves Arthur–Clozel I §5, pp. 48–50, the actual non-inert cyclic
+  orbital-integral reduction (equations (5.1)–(5.2)). The first-return
+  block of the cyclic place action is exactly the set of all places
+  above the base place. The established completed-tensor extension
+  decomposes as their actual completion product, and scalar transport
+  intertwines coefficient action with a cyclic shift and its return
+  automorphism. `tensorTwistedConj_iff_chainNorm` identifies actual
+  twisted classes and `ProductOrbital.cycleTwistedConj_normalForm`
+  supplies the corresponding one-component normal representative.
+  The centralizers, Haar factors (normalized hyperspecial
+  at finite places, existing real Haar, a common complex Haar), and
+  canonical Weil quotient measures are transported without assumed
+  measure compatibility. [ProductOrbital](Global/CyclicBaseChange/ProductOrbital.lean)
+  identifies the product-group orbital integral of a tensor of tests
+  with the one-component orbital integral of their ordered convolution.
+  Its complex identity includes the exact absolute-integrability
+  criterion. [Global.CyclicBaseChange.integral_aboveOrbitalCompact](Global/CyclicBaseChange/NonInertTransport.lean)
+  gives both absolute convergences and exact equality for continuous
+  compactly supported tensor tests and true semisimple return norm,
+  using a separable annihilator of that norm and the prescribed
+  bi-invariant centralizer Haar. For a regular semisimple return norm,
+  `integral_aboveOrbitalCompact_regular` derives the right invariance
+  of any chosen left Haar from actual centralizer commutativity,
+  so no right-invariance hypothesis remains. The result is on the genuine
+  completion groups and actual above-place product, not a finite-level
+  group or merely a formal orbital label. It does not assert transfer
+  for arbitrary nonfactorizable tests, inert full spherical matching,
+  or global spectral trace and automorphic-induction existence.
 - [Global/CyclicBaseChange/AmbientOrbitalTrace.lean](Global/CyclicBaseChange/AmbientOrbitalTrace.lean)
   proves the norm-one regular-elliptic geometric diagonal identity
   underlying Arthur–Clozel I §2, Lemma 2.6 (p. 15), on actual cyclic
