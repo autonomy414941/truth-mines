@@ -20,7 +20,7 @@ causal diamonds, or future one-connectedness of `(M, g)`:
    on which `N_lapse` and `A_sp` satisfy uniform two-sided positive-definite bounds, sub-ballistic
    exponent gap `α_i(x) - q(x) ≤ 1 - δ₀ < 1`, total causal drift `≤ R_star / 16`, and multiplicative
    log-Lipschitz spatial quadratic perturbation control.
-3. Box confinement and local causal diamond compactness (`collarBox_future_curve_confined`,
+3. Box confinement and local causal diamond compactness (`collarBox_future_curve_confined4`,
    `homotopy_stays_in_openBox4`): every smooth `g`-future-directed timelike curve starting in
    `B.innerBox` stays inside `(0, T₁) × closedBall x_star (9 R_star / 16)` (`C.hboundary_collar`
    forbids `τ → 0` inside `M`), trapping fixed-endpoint timelike homotopies in compact collar boxes.

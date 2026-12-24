@@ -23,27 +23,47 @@ spacetime, or any causality/horismos hypothesis on the putative `C⁰` extension
 
 ## Mathematical Context and Closest Prior Art
 
-* **Chruściel & Klinger** (*The Annoying Null Boundaries*, `arXiv:1801.06037v1`, Definition 1.1,
-  Theorem 1.2, Proposition 1.4, p. 2 & §6.1) studied continuous extensions of globally hyperbolic
-  spacetimes with *globally expanding singularities* (Definition 1.1: the intrinsic Riemannian
-  diameter of `{t_i} × A` diverges as `i → ∞`, without any curvature or Kretschmann hypothesis).
-  Theorem 1.2 proves only that in every continuous extension the boundary is null at all its
-  differentiability points, and Proposition 1.4 excludes continuous extensions with *compact*
-  boundary (applied in §6.1 to symmetry-free inhomogeneous AVTD vacuum metrics on compact spatial
-  manifolds), while p. 2 explicitly leaves open excluding the null-boundary case in general
+* **Chruściel & Klinger** (*The Annoying Null Boundaries*, `arXiv:1801.06037v1`, Definitions 1.1 &
+  2.3, Theorems 1.2, 3.3 & 3.5, Proposition 1.4, p. 2 & §6.1) studied globally hyperbolic
+  spacetimes with Cauchy time function `t ∈ (0, ∞)` and *globally expanding singularities towards
+  the past* (`t → 0`, Definition 1.1: the intrinsic Riemannian diameter of `{t_i} × A` diverges as
+  `t_i ↓ 0`, without any curvature or Kretschmann hypothesis). Theorem 1.2 applies only to
+  continuous **past** extensions (defined in Definition 2.3 as continuous extensions with **empty
+  future boundary** `∂⁺ι(M) = ∅`), proving that `∂ι(M)` is null at all its differentiability points;
+  Theorems 3.3 and 3.5 treat general extensions (allowing `∂⁺ι(M) ≠ ∅`) under additional global
+  hypotheses (a compact Cauchy surface `S` in Theorem 3.3, or bounded-diameter / precompact
+  future-past sets `W ⊂ S` in Theorem 3.5, where nullness is obtained on the futuremost part of
+  `∂⁻ι(M)` in local neighborhoods); and Proposition 1.4 excludes continuous extensions with
+  *compact* boundary (applied in §6.1 to symmetry-free inhomogeneous AVTD vacuum metrics on compact
+  spatial manifolds), while p. 2 leaves open excluding non-compact null boundaries in general
   (*"We suspect that null extensions cannot occur either ... but we have not been able to
-  establish this in general"*). Our local obstruction excludes all boundary points—including null
-  and non-smooth Lipschitz boundary configurations—for the inhomogeneous sub-ballistic Kasner-like
-  collar class without requiring global hyperbolicity or boundary compactness.
-* **Miethke** (`arXiv:2408.05257v1`, Theorem 4.2) proved `C⁰`-inextendibility for spatially
-  homogeneous Kasner spacetimes using spatial homogeneity and global future-one-connectedness;
-  **Gunara** (*Future Completeness, `C⁰`-Inextendibility and Cauchy Horizons in Homogeneous
-  Einstein Spacetimes*, `arXiv:2609.11979`, Definition 3.1 & Lemma 3.2) treated homogeneous and
-  quotient Einstein cosmologies using spatial Lie-group symmetries and a weaker tail-filling
-  property on quotients; and **Mosani, Sämann & Solanki** (*`C⁰`-inextendibility of a class of
-  Vaidya spacetimes*, `arXiv:2611.02133`, Proposition 2.9 & proof of Theorem 1.2) established
-  `C⁰`-inextendibility for spherically symmetric (`SO(3)`-invariant, non-vacuum null-dust) Vaidya
-  spacetimes via diverging intrinsic Cauchy-slice distances.
+  establish this in general"*). In our future-crushing orientation (`τ ↓ 0` along future-directed
+  causal curves), Part 1 (`kasnerCrushingFutureBoundary4_eq_empty`) applies to **every** proper `C⁰`
+  extension of a local collar `(0, T₀) × U_sp` (without assuming empty past boundary `∂⁻ι(M) = ∅`,
+  global hyperbolicity, Cauchy-surface compactness, or boundary compactness) and excludes all
+  **crushing future boundary points** (future-timelike endpoints approaching `{0} × U_sp`,
+  including null and non-smooth Lipschitz crushing boundaries, as opposed to non-crushing boundary
+  points away from `{0} × U_sp`), while Part 2 (`not_isFutureC0Extendible4_of_globalAsymptoticallyKasner`)
+  excludes **all** future boundary points (`futureBoundary4 g T g_ext ι = ∅`) globally on
+  `(0, T₀) × ℝ³` under integrable coordinate speed envelopes.
+* **Miethke** (`arXiv:2408.05257v1`, Theorems 4.2 & 4.3) established **past** `C⁰`-inextendibility
+  across `{t = 0}` (Theorem 4.2) and two-sided `C⁰`-inextendibility on `(0, ∞) × ℝ^d` (Theorem 4.3,
+  combining Theorem 4.2 with future timelike completeness at `t → ∞`) for spatially homogeneous
+  Kasner spacetimes **with a negative exponent** (the flat Kasner case `(1, 0, …, 0)` is smoothly
+  extendible), using spatial homogeneity and global future-one-connectedness; **Gunara** (*Warped
+  Spacelike Singularities and the `C⁰`-Inextendibility of Birmingham-Kottler Spacetimes*,
+  `arXiv:2607.14741v1`, Theorems A & B) proved a local future `C⁰` boundary obstruction at `r ↓ 0`
+  for warped products `-a(r)² dr² + b(r)² dt² + c(r)² γ_Σ` with closed connected fiber `Σ` (without
+  fiber symmetry, using `t`-translation invariance and `r`-only warp factors) and global
+  `C⁰`-inextendibility of one-horizon Birmingham–Kottler spacetimes, and in `arXiv:2609.11979`
+  (Definition 3.1 & Lemma 3.2) treated homogeneous and quotient Einstein cosmologies via spatial
+  Lie-group symmetries and a weaker tail-filling property on quotients; and **Mosani, Sämann &
+  Solanki** (*`C⁰`-inextendibility of a class of Vaidya spacetimes*, `arXiv:2611.02133v1`, Theorem
+  1.2 & Proposition 2.9) proved **future** `C⁰`-inextendibility for spherically symmetric
+  (`SO(3)`-invariant, non-vacuum null-dust) **ingoing Vaidya** spacetimes `I × (0, ∞) × S²` (`m > 0`)
+  under the weak energy condition `m'(v) ≥ 0` and mass-integral divergence `∫_a^{sup I} m(v) dv = ∞`
+  (which allows smooth past extensions, e.g. `m(v) = 1 + v` on `(0, ∞)` extending to `v > -1/2`),
+  via diverging intrinsic Cauchy-slice distances.
 * **Fournodavlos & Luk** (*Amer. J. Math.* **145** (2023), 1183–1272, `arXiv:2003.13591v2`,
   Theorems 1.1 & 1.10) constructed symmetry-free vacuum solutions with synchronous collars
   `(1.4)`–`(1.5)` on `(0, T₀] × 𝕋³`, and **Athanasiou & Fournodavlos** (`arXiv:2412.16630`) gave a

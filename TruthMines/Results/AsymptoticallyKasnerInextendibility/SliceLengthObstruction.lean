@@ -18,14 +18,15 @@ spacetimes:
 1. **Pointwise 1D Implicit-Graph Slice-Velocity Obstruction (`kasnerCrushingFutureBoundary4_eq_empty`):**
    Combining `exists_firstExitBoxGraph4` and `exists_collarCylinder_in_underGraph4`, every point
    `p_ext ∈ kasnerCrushingFutureBoundary4 g T C g_ext ι` admits a small collar cylinder
-   `(0, τ_cyl] × closedBall x_star δ_cyl` mapped under `G.c_al ∘ ι` into the open under-graph
-   region `{-G.h₀ / 4 < y₀ < G.f(z)}`. Along the straight spatial chord connecting the `G.c_al`-images
-   of `(ε, x_star - δ_x e₀)` and `(ε, x_star + δ_x e₀)` (`0 < ε ≪ τ_cyl`), strict monotonicity of
-   `y₀ ↦ τ(y₀, z)` yields a `C¹` implicit level-set curve `α_slice : [0, 1] → {-G.h₀ / 4 < y₀ < G.f(z)}`
-   on `{τ = ε}`. By the 1D Mean Value Theorem (`exists_hasDerivAt_eq_slope`), at some single point
-   `s_* ∈ (0, 1)` the expanding `0`-th collar velocity component equals `2 δ_x`, forcing
-   `g(σ'(s_*), σ'(s_*)) ≥ 4 δ_x² B.lam_min ε^{2 B.α_neg_max}` while the `(1 / 500)`-nearly-Minkowski
-   boundary chart bounds `g(σ'(s_*), σ'(s_*)) ≤ 2 G.r_sp²`, contradicting `ε^{2 B.α_neg_max} → +∞`
+   `(0, τ_cyl] × closedBall x_center δ_cyl` mapped under `G.c_al ∘ ι` into the open under-graph
+   region `{-G.h₀ / 5 < y₀ < G.f(z)}` (contained in `Ω = {-G.h₀ / 4 < y₀ < G.f(z), ‖z‖ < G.r_sp}`).
+   Along the straight spatial chord `z_line` connecting the `G.c_al`-images of `(ε, x_center - δ_x e₀)`
+   and `(ε, x_center + δ_x e₀)` (`0 < ε ≪ τ_cyl`), strict monotonicity of `y₀ ↦ τ(y₀, z)` yields a
+   `C¹` implicit level-set curve `s ↦ (φ s, z_line s)` in `Ω` on `{τ = ε}`. By the 1D Mean Value
+   Theorem (`exists_deriv_eq_slope`), at some single point `s_star ∈ (0, 1)` the induced tangent
+   vector `v_star` has `τ`-velocity `0` and expanding `0`-th spatial collar velocity `2 δ_x`, forcing
+   `g(v_star, v_star) ≥ 4 δ_x² B.lam_min ε^{2 B.α_neg_max}` while the `(1 / 500)`-nearly-Minkowski
+   boundary chart bounds `g(v_star, v_star) ≤ 2 G.r_sp²`, contradicting `ε^{2 B.α_neg_max} → +∞`
    as `ε → 0⁺` without needing Cauchy hypersurfaces, spatial isometries, or exponent block-commutation.
 2. **Global Non-Compact `(0, T₀) × ℝ³` `C⁰`-Inextendibility
    (`not_isFutureC0Extendible4_of_globalAsymptoticallyKasner`):**
