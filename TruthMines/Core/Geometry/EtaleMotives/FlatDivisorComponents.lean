@@ -17,7 +17,7 @@ open scoped Classical
 namespace TruthMines.Core.Geometry.EtaleMotives
 variable {A B : Type*} [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B]
     [Algebra A B] [IsLocalHom (algebraMap A B)] [Module.Flat A B]
-    [IsNoetherianRing A] [IsNoetherianRing B] [Ring.KrullDimLE 1 A] [Ring.KrullDimLE 1 B]
+    [IsNoetherianRing B] [Ring.KrullDimLE 1 B]
 local instance : Fintype (minimalPrimes B) := (minimalPrimes.finite_of_isNoetherianRing B).fintype
 
 /-- Flat pullback of a regular equation, computed at the complete possibly

@@ -21,7 +21,6 @@ universe u v w
 variable {R : Type u} [CommRing R] [IsNoetherianRing R]
 local instance : Fintype (minimalPrimes R) := (minimalPrimes.finite_of_isNoetherianRing R).fintype
 
-abbrev componentPrime (p : minimalPrimes R) : PrimeSpectrum R := ⟨p.1,p.2.isPrime⟩
 
 private def componentSum (a : R) (M : Type v) [AddCommGroup M] [Module R M] : ℤ :=
   ∑ p : minimalPrimes R, ((localComponentLength (componentPrime p) M).toNat : ℤ) *

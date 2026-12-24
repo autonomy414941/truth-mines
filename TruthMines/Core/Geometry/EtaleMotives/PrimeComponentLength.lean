@@ -24,6 +24,9 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u v w t
 variable {R : Type u} [CommRing R]
 
+/-- Use a ring's minimal ideal prime as a point of its actual spectrum. -/
+abbrev componentPrime (p : minimalPrimes R) : PrimeSpectrum R := ⟨p.1,p.2.isPrime⟩
+
 /-- Length over the actual local ring at a prime, not over its residue field. -/
 def localComponentLength (p : PrimeSpectrum R) (M : Type v) [AddCommGroup M] [Module R M] : ℕ∞ :=
   length (Localization.AtPrime p.asIdeal) ((Localization.AtPrime p.asIdeal) ⊗[R] M)
