@@ -4,7 +4,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.Tam
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic.ProductGauge
 public import TruthMines.Core.NumberTheory.Arith.Place.AdicCompletionComparison
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.RationalEuler
-import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 
 /-!
 # Compare elliptic Haar volume with the adic Tamagawa indices
@@ -30,6 +30,7 @@ set_option autoImplicit false
 open NumberField WeierstrassCurve IsLocalRing Set
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 open TruthMines.Core.NumberTheory.EllipticArithmetic.RationalEuler
 open scoped Classical ENNReal BigOperators
@@ -37,26 +38,6 @@ open scoped Classical ENNReal BigOperators
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic
 
 variable {K : Type*} [Field K] [NumberField K]
-
-/-- The already defined field-equivalence point map respects actual addition. -/
-private def pointAddEquivOfFieldEquiv {F L : Type*} [Field F] [Field L]
-    (e : F ≃+* L) (V : WeierstrassCurve F) :
-    V.toAffine.Point ≃+ (V.map e.toRingHom).toAffine.Point where
-  __ := weierstrassPointEquivOfRingEquiv e V
-  map_add' P Q := by
-    let : Algebra F L := e.toRingHom.toAlgebra
-    have hm (R : V.toAffine.Point) :
-        weierstrassPointEquivOfRingEquiv e V R = baseChangePointHom L V R := by
-      cases R with
-      | zero => exact (map_zero (baseChangePointHom L V)).symm
-      | some x y h =>
-        obtain ⟨h', he⟩ := baseChangePointHom_some L V h
-        rw [he]
-        rfl
-    change weierstrassPointEquivOfRingEquiv e V (P + Q) =
-      weierstrassPointEquivOfRingEquiv e V P + weierstrassPointEquivOfRingEquiv e V Q
-    simp only [hm, map_add]
-    rfl
 
 variable {p : ℕ} [Fact p.Prime] (v : PPlace K p)
 local notation "F" => v.place.Completion

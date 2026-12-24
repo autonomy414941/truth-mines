@@ -401,7 +401,7 @@ private theorem pplace_finite_quotient_nsmul_integral
     (fun c _ => Set.mem_iUnion.mpr ⟨c, Metric.mem_ball_self hδ_pos⟩)
   let pick (c : K) : E₁ :=
     if hc : ∃ Q : E₁, ‖nativeZ W Q.val - c‖ < δ then hc.choose else 0
-  let F : Finset (W.toAffine.Point ⧸ Hn) := insert 0 (S.image fun c => π (pick c).val)
+  let F : Finset (W.toAffine.Point ⧸ Hn) := S.image fun c => π (pick c).val
   have hK₀_sub : (K₀ : Set (W.toAffine.Point ⧸ Hn)) ⊆ (F : Set (W.toAffine.Point ⧸ Hn)) := by
     rintro _ ⟨P, hP, rfl⟩
     have hz_mem : nativeZ W P ∈ Metric.closedBall (0 : K) 1 := by
@@ -435,7 +435,7 @@ private theorem pplace_finite_quotient_nsmul_integral
       rw [← sub_eq_zero, ← map_sub]
       exact (QuotientAddGroup.eq_zero_iff _).mpr hmem_Hn
     rw [hπ_eq]
-    exact Finset.mem_coe.mpr (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hcS))
+    exact Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hcS)
   have _ : Finite K₀ := (F.finite_toSet.subset hK₀_sub).to_subtype
   have _ : Finite (W.toAffine.Point ⧸ E₁) :=
     nativeInftyCoset_finiteQuotient W E₁ (fun _ h => h)

@@ -1120,14 +1120,10 @@ private theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
     (absPointRep_locallyConstant L w.Completion (W.baseChange L))
     (pointH1Conj hFL W g₁ y) z₁ hz₁_cls]
   have cEq_w' : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w'.Completion)) =
-      (W.toAffine ⁄ (AlgebraicClosure w'.Completion)) := by ext <;> rfl
-  have cEq_w : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)) =
-      (W.toAffine ⁄ (AlgebraicClosure w.Completion)) := by ext <;> rfl
-  let T_pt : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w'.Completion)).Point →+
-      ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)).Point :=
-    (affineCurveEqPointEquiv cEq_w.symm).toAddMonoidHom.comp
-      ((Point.map (W' := W.toAffine) Etil_F.toAlgHom).comp
-        (affineCurveEqPointEquiv cEq_w').toAddMonoidHom)
+      (W.baseChange (AlgebraicClosure w'.Completion)).toAffine := by ext <;> rfl
+  have cEq_w : (W.baseChange (AlgebraicClosure w.Completion)).toAffine =
+      ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)) := by ext <;> rfl
+  let T_pt := baseChangeAlgEquivPointEquiv W Etil_F cEq_w' cEq_w
   refine ⟨T_pt b', fun τ => ?_⟩
   let τ_aut : AlgebraicClosure w.Completion ≃ₐ[w.Completion] AlgebraicClosure w.Completion := τ
   obtain ⟨τ', hτ_Etil⟩ := exists_conjAbsGalois e_comp Etil_F hEtil_base τ
@@ -1176,15 +1172,6 @@ private theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
     Point.map (W' := (W.baseChange L).toAffine) (absAutOver L w.Completion τ).toAlgHom (T_pt b') -
       T_pt b'
   rw [hz₁_eval, hgk_eq]
-  have hT_pt_some {x y : AlgebraicClosure w'.Completion}
-      (h : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w'.Completion)).Nonsingular x y) :
-      ∃ h', T_pt (.some x y h) = .some (Etil_F x) (Etil_F y) h' := by
-    change ∃ h', affineCurveEqPointEquiv cEq_w.symm
-      (Point.map (W' := W.toAffine) Etil_F.toAlgHom
-        (affineCurveEqPointEquiv cEq_w' (.some x y h))) = _
-    obtain ⟨h₁, heq₁⟩ := affineCurveEqPointEquiv_some cEq_w' h
-    rw [heq₁, Point.map_some]
-    exact affineCurveEqPointEquiv_some cEq_w.symm _
   have hmap_pt (P : GeometricPoints (W.baseChange L)) :
       Point.map (W' := (W.baseChange L).toAffine) (placeQbarMap L w)
         ((geomPointEquiv hFL W).symm ((pointRep W).ρ g₁ (geomPointEquiv hFL W P))) =
@@ -1198,7 +1185,7 @@ private theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
       rw [hρ]
       obtain ⟨h₃, heq₃⟩ := geomPointEquiv_symm_some hFL W h₂
       rw [heq₃, Point.map_some, Point.map_some]
-      obtain ⟨h₄, hT₄⟩ := hT_pt_some _
+      obtain ⟨h₄, hT₄⟩ := baseChangeAlgEquivPointEquiv_some W Etil_F cEq_w' cEq_w _
       rw [hT₄]
       exact (Point.some.injEq _ _ _ _ _ _).mpr ⟨hqbar_g₁ x, hqbar_g₁ y⟩
   let P₀ : GeometricPoints (W.baseChange L) := z (gkPlaceRestriction L w' τ')
@@ -1212,14 +1199,9 @@ private theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
       (T_pt b'_pt) - T_pt b'_pt
   rw [hmap_pt P₀, hb'', map_sub]
   congr 1
-  cases b'_pt with
-  | zero => rfl
-  | some x y h =>
-    obtain ⟨h₁, hT₁⟩ := hT_pt_some h
-    rw [hT₁, Point.map_some, Point.map_some]
-    obtain ⟨h₂, hT₂⟩ := hT_pt_some _
-    rw [hT₂]
-    exact (Point.some.injEq _ _ _ _ _ _).mpr ⟨hτ_Etil x, hτ_Etil y⟩
+  exact baseChangeAlgEquivPointEquiv_comm_map W Etil_F cEq_w' cEq_w
+    (absAutOver L w'.Completion τ').toAlgHom (absAutOver L w.Completion τ).toAlgHom
+    hτ_Etil b'_pt
 
 private theorem primaryH1Conj_mem_pointPrimarySelmer {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
@@ -1391,6 +1373,58 @@ private theorem exists_placeClosureCompat
     σ₀_aut (placeQbarMap F v ((u : GQ) x)) at hc₀
   rw [hc₁, hc₀, hΨ_σ, hΨ_u]
 
+private def placeClosurePointEquiv {F L : IntermediateField ℚ ℂ}
+    [NumberField F] [NumberField L] (hFL : F ≤ L) (W : WeierstrassCurve F)
+    {v : Place F} {w : Place L}
+    (Ψ_F : letI := incAlg hFL;
+      letI : Algebra F (AlgebraicClosure w.Completion) :=
+        ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra;
+      AlgebraicClosure v.Completion ≃ₐ[F] AlgebraicClosure w.Completion) :
+    letI := incAlg hFL
+    (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Point ≃+
+      ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)).Point :=
+  letI := incAlg hFL
+  letI : Algebra F (AlgebraicClosure w.Completion) :=
+    ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra
+  baseChangeAlgEquivPointEquiv W Ψ_F rfl (by ext <;> rfl)
+
+private theorem placeClosurePointEquiv_placeQbarMap {F L : IntermediateField ℚ ℂ}
+    [NumberField F] [NumberField L] (hFL : F ≤ L) (W : WeierstrassCurve F)
+    {v : Place F} {w : Place L}
+    (Ψ_F : letI := incAlg hFL;
+      letI : Algebra F (AlgebraicClosure w.Completion) :=
+        ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra;
+      AlgebraicClosure v.Completion ≃ₐ[F] AlgebraicClosure w.Completion)
+    (u : GK F)
+    (hΨ_u : letI := incAlg hFL;
+      ∀ x : qbar, Ψ_F (placeQbarMap F v ((u : GQ) x)) = placeQbarMap L w x)
+    (P : GeometricPoints W) :
+    letI := incAlg hFL
+    Point.map (W' := (W.baseChange L).toAffine) (placeQbarMap L w)
+        ((geomPointEquiv hFL W).symm P) =
+      placeClosurePointEquiv hFL W Ψ_F
+        (Point.map (W' := W.toAffine) (placeQbarMap F v) ((pointRep W).ρ u P)) := by
+  let := incAlg hFL
+  let : Algebra F (AlgebraicClosure w.Completion) :=
+    ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra
+  cases P with
+  | zero => rfl
+  | some x y h =>
+    obtain ⟨h₁, heq₁⟩ := geomPointEquiv_symm_some hFL W h
+    obtain ⟨h₂, hρ⟩ := pointRep_rho_some W u h
+    rw [heq₁, hρ, Point.map_some, Point.map_some]
+    dsimp only [placeClosurePointEquiv]
+    obtain ⟨h₃, hT₃⟩ :=
+      baseChangeAlgEquivPointEquiv_some W Ψ_F
+        (rfl : (W.toAffine ⁄ (AlgebraicClosure v.Completion)) =
+          (W.baseChange (AlgebraicClosure v.Completion)).toAffine)
+        (by ext <;> rfl :
+          (W.baseChange (AlgebraicClosure w.Completion)).toAffine =
+            ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)))
+        (x := placeQbarMap F v ((u : GQ) x)) (y := placeQbarMap F v ((u : GQ) y)) _
+    rw [hT₃]
+    exact (Point.some.injEq _ _ _ _ _ _).mpr ⟨(hΨ_u x).symm, (hΨ_u y).symm⟩
+
 set_option maxHeartbeats 600000 in
 /-- If a global class `y ∈ H¹(F, W)` vanishes locally at `v = w.comap (inc hFL)`, then its
 restriction `fullH1Restrict hFL W y ∈ H¹(L, W_L)` vanishes locally at `w`. -/
@@ -1419,12 +1453,7 @@ private theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
   rw [nativeH1_map_eq_zero_iff (gkPlaceRestriction L w) (placePointCoeff L w (W.baseChange L))
     hL_lc (absPointRep_locallyConstant L w.Completion (W.baseChange L))
     (fullH1Restrict hFL W y) zL hzL_cls]
-  have cEq_w : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)) =
-      (W.toAffine ⁄ (AlgebraicClosure w.Completion)) := by ext <;> rfl
-  let T_pt : (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Point →+
-      ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)).Point :=
-    (affineCurveEqPointEquiv cEq_w.symm).toAddMonoidHom.comp
-      (Point.map (W' := W.toAffine) Ψ_F.toAlgHom)
+  let T_pt := placeClosurePointEquiv hFL W Ψ_F
   let b₀_pt : (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Point := b₀
   let zu_pt : (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Point :=
     Point.map (W' := W.toAffine) (placeQbarMap F v) (show GeometricPoints W from z u)
@@ -1450,38 +1479,14 @@ private theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
         = ((pointRep W).ρ u (z gL) + z u) - z u := by abel
       _ = ((pointRep W).ρ gF (z u) + z gF) - z u := by rw [← heq]
       _ = z gF + ((pointRep W).ρ gF (z u) - z u) := by abel
-  have hT_pt_some {x y : AlgebraicClosure v.Completion}
-      (h : (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Nonsingular x y) :
-      ∃ h', T_pt (.some x y h) = .some (Ψ_F x) (Ψ_F y) h' := by
-    change ∃ h', affineCurveEqPointEquiv cEq_w.symm
-      (Point.map (W' := W.toAffine) Ψ_F.toAlgHom (.some x y h)) = _
-    rw [Point.map_some]
-    exact affineCurveEqPointEquiv_some cEq_w.symm _
-  have hmap_u (P : GeometricPoints W) :
-      Point.map (W' := (W.baseChange L).toAffine) (placeQbarMap L w)
-        ((geomPointEquiv hFL W).symm P) =
-      T_pt (Point.map (W' := W.toAffine) (placeQbarMap F v) ((pointRep W).ρ u P)) := by
-    cases P with
-    | zero => rfl
-    | some x y h =>
-      obtain ⟨h₁, heq₁⟩ := geomPointEquiv_symm_some hFL W h
-      obtain ⟨h₂, hρ⟩ := pointRep_rho_some W u h
-      rw [heq₁, hρ, Point.map_some, Point.map_some]
-      obtain ⟨h₃, hT₃⟩ := hT_pt_some _
-      rw [hT₃]
-      exact (Point.some.injEq _ _ _ _ _ _).mpr ⟨(hΨ_u x).symm, (hΨ_u y).symm⟩
+  have hmap_u := placeClosurePointEquiv_placeQbarMap hFL W Ψ_F u hΨ_u
   have hT_aut (Q : (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Point) :
       T_pt (Point.map (W' := W.toAffine) (absAutOver F v.Completion σ₀).toAlgHom Q) =
         Point.map (W' := (W.baseChange L).toAffine) (absAutOver L w.Completion σ₁).toAlgHom
-          (T_pt Q) := by
-    cases Q with
-    | zero => rfl
-    | some x y h =>
-      rw [Point.map_some]
-      obtain ⟨h₁, hT₁⟩ := hT_pt_some _
-      obtain ⟨h₂, hT₂⟩ := hT_pt_some h
-      rw [hT₁, hT₂, Point.map_some]
-      exact (Point.some.injEq _ _ _ _ _ _).mpr ⟨hΨ_σ x, hΨ_σ y⟩
+          (T_pt Q) :=
+    baseChangeAlgEquivPointEquiv_comm_map W Ψ_F rfl (by ext <;> rfl)
+      (absAutOver F v.Completion σ₀).toAlgHom
+      (absAutOver L w.Completion σ₁).toAlgHom hΨ_σ Q
   change Point.map (W' := (W.baseChange L).toAffine) (placeQbarMap L w)
       (zL (gkPlaceRestriction L w σ₁)) =
     Point.map (W' := (W.baseChange L).toAffine) (absAutOver L w.Completion σ₁).toAlgHom b₁ - b₁
@@ -1572,12 +1577,8 @@ private theorem nativeRestriction_localFixingHom_eq_zero_of_fullH1Restrict
     rw [← hz, H1π_comp_map_apply]
   rw [nativeRestriction_eq_zero_iff (absPointRep F v.Completion W) hv_lc N₀
     (placePointH1Map F v W y) zv hzv_cls]
-  have cEq_w : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)) =
-      (W.toAffine ⁄ (AlgebraicClosure w.Completion)) := by ext <;> rfl
-  let T_inv : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)).Point →+
-      (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Point :=
-    (Point.map (W' := W.toAffine) Ψ_F.symm.toAlgHom).comp
-      (affineCurveEqPointEquiv cEq_w).toAddMonoidHom
+  let T_pt := placeClosurePointEquiv hFL W Ψ_F
+  let T_inv := T_pt.symm
   let b₁_pt : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)).Point := b₁
   let zu_pt : (W.toAffine ⁄ (AlgebraicClosure v.Completion)).Point :=
     Point.map (W' := W.toAffine) (placeQbarMap F v) (show GeometricPoints W from z u)
@@ -1597,10 +1598,6 @@ private theorem nativeRestriction_localFixingHom_eq_zero_of_fullH1Restrict
     change localClosureEquiv (n_aut ω) =
       localClosureEquiv (n_aut (localClosureEquiv.symm (localClosureEquiv ω)))
     rw [AlgEquiv.symm_apply_apply]
-  have hΨ_symm_σ (ω : AlgebraicClosure w.Completion) :
-      Ψ_F.symm (σ₁_aut ω) = n_aut (Ψ_F.symm ω) := by
-    apply Ψ_F.injective
-    rw [AlgEquiv.apply_symm_apply, hΨ_n (Ψ_F.symm ω), AlgEquiv.apply_symm_apply]
   let gL : GK F := (gkRelHomeo hFL (gkPlaceRestriction L w σ₁)).val
   let gF : GK F := gkPlaceRestriction F v n.val
   have hconj_g : u * gL = gF * u := hconj_u n.val σ₁ hΨ_n
@@ -1614,41 +1611,23 @@ private theorem nativeRestriction_localFixingHom_eq_zero_of_fullH1Restrict
         = ((pointRep W).ρ gF (z u) + z gF) - (pointRep W).ρ gF (z u) := by abel
       _ = ((pointRep W).ρ u (z gL) + z u) - (pointRep W).ρ gF (z u) := by rw [← heq]
       _ = (pointRep W).ρ u (z gL) - ((pointRep W).ρ gF (z u) - z u) := by abel
-  have hT_inv_some (x y : AlgebraicClosure w.Completion)
-      (h : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)).Nonsingular x y) :
-      ∃ h', T_inv (.some x y h) = .some (Ψ_F.symm x) (Ψ_F.symm y) h' := by
-    change ∃ h', Point.map (W' := W.toAffine) Ψ_F.symm.toAlgHom
-      (affineCurveEqPointEquiv cEq_w (.some x y h)) = _
-    obtain ⟨h₁, heq₁⟩ := affineCurveEqPointEquiv_some cEq_w h
-    rw [heq₁, Point.map_some]
-    exact ⟨_, rfl⟩
   have hmap_u_inv (P : GeometricPoints W) :
       Point.map (W' := W.toAffine) (placeQbarMap F v) ((pointRep W).ρ u P) =
         T_inv (Point.map (W' := (W.baseChange L).toAffine) (placeQbarMap L w)
           ((geomPointEquiv hFL W).symm P)) := by
-    cases P with
-    | zero => rfl
-    | some x y h =>
-      obtain ⟨h₁, hρ⟩ := pointRep_rho_some W u h
-      obtain ⟨h₂, heq₂⟩ := geomPointEquiv_symm_some hFL W h
-      rw [hρ, heq₂, Point.map_some, Point.map_some]
-      obtain ⟨h₃, hT₃⟩ := hT_inv_some (placeQbarMap L w x) (placeQbarMap L w y) _
-      rw [hT₃]
-      refine (Point.some.injEq _ _ _ _ _ _).mpr ⟨?_, ?_⟩
-      · apply Ψ_F.injective; rw [AlgEquiv.apply_symm_apply]; exact hΨ_u x
-      · apply Ψ_F.injective; rw [AlgEquiv.apply_symm_apply]; exact hΨ_u y
+    apply T_pt.injective
+    rw [T_pt.apply_symm_apply]
+    exact (placeClosurePointEquiv_placeQbarMap hFL W Ψ_F u hΨ_u P).symm
   have hT_inv_aut (Q : ((W.baseChange L).toAffine ⁄ (AlgebraicClosure w.Completion)).Point) :
       T_inv (Point.map (W' := (W.baseChange L).toAffine) (absAutOver L w.Completion σ₁).toAlgHom Q) =
         Point.map (W' := W.toAffine) (absAutOver F v.Completion n.val).toAlgHom (T_inv Q) := by
-    cases Q with
-    | zero => rfl
-    | some x y h =>
-      rw [Point.map_some]
-      obtain ⟨h₁, hT₁⟩ := hT_inv_some ((absAutOver L w.Completion σ₁).toAlgHom x)
-        ((absAutOver L w.Completion σ₁).toAlgHom y) _
-      obtain ⟨h₂, hT₂⟩ := hT_inv_some x y h
-      rw [hT₁, hT₂, Point.map_some]
-      exact (Point.some.injEq _ _ _ _ _ _).mpr ⟨hΨ_symm_σ x, hΨ_symm_σ y⟩
+    apply T_pt.injective
+    rw [T_pt.apply_symm_apply]
+    exact (congrArg (Point.map (W' := (W.baseChange L).toAffine)
+      (absAutOver L w.Completion σ₁).toAlgHom) (T_pt.apply_symm_apply Q)).symm.trans
+      (baseChangeAlgEquivPointEquiv_comm_map W Ψ_F rfl (by ext <;> rfl)
+        (absAutOver F v.Completion n.val).toAlgHom
+        (absAutOver L w.Completion σ₁).toAlgHom hΨ_n (T_inv Q)).symm
   let PgL : GeometricPoints W := z gL
   let PgF : GeometricPoints W := z gF
   let Pzu : GeometricPoints W := z u
@@ -1738,30 +1717,18 @@ private theorem nonempty_localKerEquivH1 {F L : IntermediateField ℚ ℂ}
       (localFixingHom_surjective (E₀ := E₀) (E₁ := E₁))
   let Ψ := localClosureEquiv (E₀ := E₀) (E₁ := E₁)
   let V₀ : WeierstrassCurve E₀ := W.baseChange E₀
-  have cEq₀ : (W.toAffine ⁄ (AlgebraicClosure E₀)) = (V₀.toAffine ⁄ (AlgebraicClosure E₀)) := by
+  have cEq₀ : (W.toAffine ⁄ (AlgebraicClosure E₀)) =
+      (V₀.baseChange (AlgebraicClosure E₀)).toAffine := by
     ext <;> rfl
-  let T_to : (W.toAffine ⁄ (AlgebraicClosure E₀)).Point →+
-      (V₀.toAffine ⁄ (AlgebraicClosure E₁)).Point :=
-    (Point.map (W' := V₀.toAffine) Ψ.toAlgHom).comp
-      (affineCurveEqPointEquiv cEq₀).toAddMonoidHom
-  let T_from : (V₀.toAffine ⁄ (AlgebraicClosure E₁)).Point →+
-      (W.toAffine ⁄ (AlgebraicClosure E₀)).Point :=
-    (affineCurveEqPointEquiv cEq₀.symm).toAddMonoidHom.comp
-      (Point.map (W' := V₀.toAffine) Ψ.symm.toAlgHom)
-  have hT_left (P : (W.toAffine ⁄ (AlgebraicClosure E₀)).Point) : T_from (T_to P) = P := by
-    cases P with
-    | zero => rfl
-    | some a b h =>
-      dsimp [T_to, T_from, affineCurveEqPointEquiv]
-      simp only [Point.map_some, Point.some.injEq]
-      exact ⟨Ψ.symm_apply_apply a, Ψ.symm_apply_apply b⟩
-  have hT_right (P : (V₀.toAffine ⁄ (AlgebraicClosure E₁)).Point) : T_to (T_from P) = P := by
-    cases P with
-    | zero => rfl
-    | some a b h =>
-      dsimp [T_to, T_from, affineCurveEqPointEquiv]
-      simp only [Point.map_some, Point.some.injEq]
-      exact ⟨Ψ.apply_symm_apply a, Ψ.apply_symm_apply b⟩
+  have cEq₁ : (V₀.baseChange (AlgebraicClosure E₁)).toAffine =
+      (V₀.toAffine ⁄ (AlgebraicClosure E₁)) := rfl
+  let T_equiv := baseChangeAlgEquivPointEquiv V₀ Ψ cEq₀ cEq₁
+  let T_to := T_equiv.toAddMonoidHom
+  let T_from := T_equiv.symm.toAddMonoidHom
+  have hT_left (P : (W.toAffine ⁄ (AlgebraicClosure E₀)).Point) : T_from (T_to P) = P :=
+    T_equiv.symm_apply_apply P
+  have hT_right (P : (V₀.toAffine ⁄ (AlgebraicClosure E₁)).Point) : T_to (T_from P) = P :=
+    T_equiv.apply_symm_apply P
   have h_absRes_mem_N₀ (σ₁ : Field.absoluteGaloisGroup E₁) :
       absRestrict E₀ E₁ σ₁ ∈ N₀ := by
     let σ₁_aut : AlgebraicClosure E₁ ≃ₐ[E₁] AlgebraicClosure E₁ := σ₁
@@ -1792,14 +1759,10 @@ private theorem nonempty_localKerEquivH1 {F L : IntermediateField ℚ ℂ}
     let P₀ : (W.toAffine ⁄ (AlgebraicClosure E₀)).Point := x.val
     change Point.map (W' := V₀.toAffine) (absAutOver E₀ E₁ σ₁).toAlgHom (T_to P₀) = T_to P₀
     have hcomm_pt : Point.map (W' := V₀.toAffine) (absAutOver E₀ E₁ σ₁).toAlgHom (T_to P₀) =
-        T_to (Point.map (W' := W.toAffine) (absAutOver F E₀ n₀.val).toAlgHom P₀) := by
-      cases P₀ with
-      | zero => rfl
-      | some a b h =>
-        dsimp [T_to, affineCurveEqPointEquiv]
-        simp only [Point.map_some, Point.some.injEq]
-        exact ⟨(absRestrict_closureEmbedding E₀ E₁ σ₁ a).symm,
-          (absRestrict_closureEmbedding E₀ E₁ σ₁ b).symm⟩
+        T_to (Point.map (W' := W.toAffine) (absAutOver F E₀ n₀.val).toAlgHom P₀) :=
+      (baseChangeAlgEquivPointEquiv_comm_map V₀ Ψ cEq₀ cEq₁
+        (absAutOver F E₀ n₀.val).toAlgHom (absAutOver E₀ E₁ σ₁).toAlgHom
+        (absRestrict_closureEmbedding E₀ E₁ σ₁) P₀).symm
     rw [hcomm_pt]
     exact congrArg T_to hx₀
   let invToBase (x : A₀.quotientToInvariants N₀) : (V₀.toAffine ⁄ E₁).Point :=
@@ -1812,26 +1775,25 @@ private theorem nonempty_localKerEquivH1 {F L : IntermediateField ℚ ℂ}
       (absBasePointsEquivInvariants E₀ E₁ V₀ Q).val
     refine ⟨T_from P₁, fun n => ?_⟩
     let n_aut : AlgebraicClosure E₀ ≃ₐ[E₀] AlgebraicClosure E₀ := n.val
-    change Point.map (W' := W.toAffine) (absAutOver F E₀ n.val).toAlgHom
-        (T_from ((absBasePointsEquivInvariants E₀ E₁ V₀ Q).val)) =
-      T_from ((absBasePointsEquivInvariants E₀ E₁ V₀ Q).val)
-    rw [habs_val Q]
-    cases Q with
-    | zero => rfl
-    | some a b h =>
-      dsimp [T_from, affineCurveEqPointEquiv, Point.baseChange]
-      simp only [Point.map_some, Point.some.injEq, Algebra.ofId_apply]
-      refine ⟨?_, ?_⟩
-      · apply Ψ.injective
-        change Ψ (n_aut (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) a))) =
-          Ψ (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) a))
-        rw [AlgEquiv.apply_symm_apply]
-        exact localFixingHom_ker_fixes_base (E₀ := E₀) (E₁ := E₁) n a
-      · apply Ψ.injective
-        change Ψ (n_aut (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) b))) =
-          Ψ (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) b))
-        rw [AlgEquiv.apply_symm_apply]
-        exact localFixingHom_ker_fixes_base (E₀ := E₀) (E₁ := E₁) n b
+    let τ₁ : AlgebraicClosure E₁ ≃ₐ[E₀] AlgebraicClosure E₁ := conjugateKrull Ψ n.val
+    let σ₁ : Field.absoluteGaloisGroup E₁ :=
+      AlgEquiv.ofRingEquiv (f := τ₁.toRingEquiv)
+        (localFixingHom_ker_fixes_base (E₀ := E₀) (E₁ := E₁) n)
+    have hΨ_n (ω : AlgebraicClosure E₀) :
+        Ψ ((absAutOver F E₀ n.val).toAlgHom ω) = (absAutOver E₀ E₁ σ₁).toAlgHom (Ψ ω) := by
+      change Ψ (n_aut ω) = Ψ (n_aut (Ψ.symm (Ψ ω)))
+      rw [AlgEquiv.symm_apply_apply]
+    apply T_equiv.injective
+    have hcomm' : T_equiv (Point.map (W' := W.toAffine) (absAutOver F E₀ n.val).toAlgHom
+        (T_equiv.symm P₁)) =
+      Point.map (W' := V₀.toAffine) (absAutOver E₀ E₁ σ₁).toAlgHom (T_equiv (T_equiv.symm P₁)) :=
+      baseChangeAlgEquivPointEquiv_comm_map V₀ Ψ cEq₀ cEq₁
+        (absAutOver F E₀ n.val).toAlgHom (absAutOver E₀ E₁ σ₁).toAlgHom hΨ_n (T_equiv.symm P₁)
+    change T_equiv (Point.map (W' := W.toAffine) (absAutOver F E₀ n.val).toAlgHom
+        (T_equiv.symm P₁)) =
+      T_equiv (T_equiv.symm P₁)
+    rw [hcomm', T_equiv.apply_symm_apply]
+    exact (absBasePointsEquivInvariants E₀ E₁ V₀ Q).prop σ₁
   have h_left_mod (x : A₀.quotientToInvariants N₀) : baseToInv (invToBase x) = x := by
     apply Subtype.ext
     have hsymm := (absBasePointsEquivInvariants E₀ E₁ V₀).apply_symm_apply
@@ -1875,26 +1837,37 @@ private theorem nonempty_localKerEquivH1 {F L : IntermediateField ℚ ℂ}
     apply e_mod.symm.injective
     rw [AddEquiv.symm_apply_apply]
     apply Subtype.ext
-    cases (show (V₀.toAffine ⁄ E₁).Point from Q) with
+    let g_aut : AlgebraicClosure E₀ ≃ₐ[E₀] AlgebraicClosure E₀ := g
+    let τ_g : AlgebraicClosure E₁ ≃ₐ[E₀] AlgebraicClosure E₁ := conjugateKrull Ψ g
+    have hΨ_g (ω : AlgebraicClosure E₀) :
+        Ψ ((absAutOver F E₀ g).toAlgHom ω) = τ_g.toAlgHom (Ψ ω) := by
+      change Ψ (g_aut ω) = Ψ (g_aut (Ψ.symm (Ψ ω)))
+      rw [AlgEquiv.symm_apply_apply]
+    apply T_equiv.injective
+    let Q₀ : (V₀.toAffine ⁄ E₁).Point := Q
+    let P_Q : (V₀.toAffine ⁄ (AlgebraicClosure E₁)).Point :=
+      (absBasePointsEquivInvariants E₀ E₁ V₀ Q₀).val
+    let P_gQ : (V₀.toAffine ⁄ (AlgebraicClosure E₁)).Point :=
+      (absBasePointsEquivInvariants E₀ E₁ V₀
+        (Point.map (W' := V₀.toAffine)
+          (localFixingHom (E₀ := E₀) (E₁ := E₁) g).toAlgHom Q₀)).val
+    have hcomm' : T_equiv (Point.map (W' := W.toAffine) (absAutOver F E₀ g).toAlgHom
+        (T_equiv.symm P_Q)) =
+      Point.map (W' := V₀.toAffine) τ_g.toAlgHom (T_equiv (T_equiv.symm P_Q)) :=
+      baseChangeAlgEquivPointEquiv_comm_map V₀ Ψ cEq₀ cEq₁
+        (absAutOver F E₀ g).toAlgHom τ_g.toAlgHom hΨ_g (T_equiv.symm P_Q)
+    change T_equiv (Point.map (W' := W.toAffine) (absAutOver F E₀ g).toAlgHom
+        (T_equiv.symm P_Q)) =
+      T_equiv (T_equiv.symm P_gQ)
+    rw [hcomm', T_equiv.apply_symm_apply, T_equiv.apply_symm_apply]
+    dsimp only [P_Q, P_gQ]
+    rw [habs_val Q₀, habs_val]
+    cases Q₀ with
     | zero => rfl
     | some a b h =>
-      let g_aut : AlgebraicClosure E₀ ≃ₐ[E₀] AlgebraicClosure E₀ := g
-      change Point.map (W' := W.toAffine) (absAutOver F E₀ g).toAlgHom
-          (T_from ((absBasePointsEquivInvariants E₀ E₁ V₀ (.some a b h)).val)) =
-        T_from ((absBasePointsEquivInvariants E₀ E₁ V₀
-          (Point.map (W' := V₀.toAffine)
-            (localFixingHom (E₀ := E₀) (E₁ := E₁) g).toAlgHom (.some a b h))).val)
-      rw [habs_val (.some a b h), habs_val]
-      dsimp [T_from, affineCurveEqPointEquiv, Point.baseChange]
-      simp only [Point.map_some, Point.some.injEq, Algebra.ofId_apply]
-      have hcoord (c : E₁) :
-          g_aut (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) c)) =
-            Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁)
-              (localFixingHom (E₀ := E₀) (E₁ := E₁) g c)) := by
-        apply Ψ.injective
-        rw [AlgEquiv.apply_symm_apply]
-        exact (AlgEquiv.restrictNormal_commutes (conjugateKrull Ψ g) E₁ c).symm
-      exact ⟨hcoord a, hcoord b⟩
+      simp only [Point.baseChange, Point.map_some, Point.some.injEq, Algebra.ofId_apply]
+      exact ⟨(AlgEquiv.restrictNormal_commutes τ_g E₁ a).symm,
+        (AlgEquiv.restrictNormal_commutes τ_g E₁ b).symm⟩
   exact ⟨e₁.trans (e₂.trans
     (groupCohomology.mapIso φ_gal e_mod.toIntLinearEquiv
       (fun g => LinearMap.ext (he_mod_inter g)) 1).toLinearEquiv.toAddEquiv)⟩
