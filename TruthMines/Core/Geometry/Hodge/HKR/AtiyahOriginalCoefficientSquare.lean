@@ -58,12 +58,10 @@ theorem originalCoefficientChange_hom (M : X.Modules) :
     simp only [F, G, V, L, H, CochainComplex.single₀, Functor.comp_obj, Iso.inv_hom_id_assoc,
       Iso.inv_hom_id_map_assoc, Iso.hom_inv_id_map_assoc, Category.assoc]
     have hn := (geometricCoefficientSectionsIso f).hom.naturality ((singleObjXSelf (.up ℕ) 0 M).inv)
-    simpa only [Functor.comp_map, Category.assoc, diagonalCoefficientSections, envelopeRestriction,
-      CochainComplex.single₀, Functor.mapHomologicalComplex_obj_X, ComplexShape.Embedding.extendFunctor_obj] using
-      congrArg (fun t => (geometricEnvelopeSections f).map
-        (singleObjXSelf (.up ℤ) 0 ((envelopeRestriction f).obj M)).hom ≫ t ≫
-        ((((diagonalCoefficientSections f).mapHomologicalComplex (.up ℕ)).obj
-          ((CochainComplex.single₀ X.Modules).obj M)).extendXIso e i0).inv) hn
+    have hn' : G.map (F.map (singleObjXSelf (.up ℕ) 0 M).inv) ≫
+        (geometricCoefficientSectionsIso f).hom.app (((single X.Modules (.up ℕ) 0).obj M).X 0) =
+      (geometricCoefficientSectionsIso f).hom.app M ≫ V.map (singleObjXSelf (.up ℕ) 0 M).inv := hn
+    rw [reassoc_of% hn']
   · exact (G.map_isZero (isZero_single_obj_X (.up ℤ) 0 (F.obj M) p hp)).eq_of_src _ _
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah

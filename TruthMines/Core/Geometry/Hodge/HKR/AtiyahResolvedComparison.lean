@@ -15,6 +15,7 @@ set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] HasDerivedCategory.standard
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
+set_option maxHeartbeats 1500000 in
 /-- Equality of two raw representatives under the original adjunctions
 suffices for equality under the resolved adjunctions with their independent
 coefficient resolutions. Projectivity is needed only at the source in the
@@ -49,7 +50,7 @@ theorem resolvedComparisons_onCompatibleOriginals (hk : IsField (Γ(S, ⊤))) (M
     exact congrArg (fun z => ShiftedHom.map (Cocycle.equivHomShift.symm z) Q) h
   rw [resolvedAdjunction_onOriginalCocycle, resolvedAdjunction_onOriginalCocycle]
   change (ShiftedHom.map (Cocycle.equivHomShift.symm A) Q ≫ (Q.map j)⟦n⟧') ≫ t⟦n⟧' = _
-  rw [Category.assoc, ← (shiftFunctor _ n).map_comp, ha, (shiftFunctor _ n).map_comp,
+  rw [Category.assoc, ← (CategoryTheory.shiftFunctor _ n).map_comp, ha, (CategoryTheory.shiftFunctor _ n).map_comp,
     ← Category.assoc, hb]
 
 /-- For two single-target representatives the comparison hypothesis is
@@ -86,13 +87,16 @@ theorem transposedOriginals_of_singleSquare (M : X.Modules)
     apply Subtype.ext
     exact congrArg (fun m => Cochain.toSingleMk m h) s
   apply Cocycle.equivHomShift.symm.injective
-  apply (cancel_mono ((shiftFunctor _ n).map eV.hom)).mp
+  apply (cancel_mono ((CategoryTheory.shiftFunctor _ n).map eV.hom)).mp
   have hc : (ordinaryCoefficientComplexIso f M).hom ≫ eV.hom =
       eG.hom ≫ (CochainComplex.singleFunctor _ 0).map k := by
-    simp only [ordinaryCoefficientComplexIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
-      Category.assoc, Iso.inv_hom_id, Category.comp_id, eV, eG, k, Iso.app_hom]
+    change (eG.hom ≫ (CochainComplex.singleFunctor _ 0).map k ≫ eV.inv) ≫ eV.hom = _
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   have he := congrArg (fun z => Cocycle.equivHomShift.symm z) hs
   simp only [Cocycle.equivHomShift_symm_postcomp, Category.assoc, ← Functor.map_comp] at he ⊢
-  simpa only [hc] using he
+  rw [hc]
+  change (Cocycle.equivHomShift.symm A ≫
+    (CategoryTheory.shiftFunctor _ n).map (eG.hom ≫ (CochainComplex.singleFunctor _ 0).map k)) = _
+  exact he
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah
