@@ -114,14 +114,7 @@ theorem exists_gluedGaussianPatches (m : SpacelikeMarking G X S)
     rw [eq]
     exact (isClosed_singleton.preimage continuous_fst).isLocallyClosed
   have cm := NeighborhoodGluing.locallyClosed_range_of_locallyCompact m.embedded.isEmbedding.toIsInducing
-  have localPatch (s : S) : ∃ A : GaussianPatch m D, s ∈ A.domain := by
-    let u := chartAt X s
-    have hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S := IsManifold.chart_mem_maximalAtlas _
-    have su : s ∈ u.source := mem_chart_source X _
-    obtain ⟨e,δ,W,hδ,qp,et,H,hgeo,hG⟩ :=
-      m.gaussianCoordinatesOn_of_compatible_torsionFree dim u hu su D hmet htor
-    exact ⟨⟨u,hu,e,δ,W,hδ,et,H,hgeo,hG⟩,⟨su,qp⟩⟩
-  choose A hA using localPatch
+  choose A hA using m.exists_gaussianPatch dim D hmet htor
   choose Q oQ hQ using fun i : S =>
     m.embedded.isEmbedding.toIsInducing.isOpen_iff.1 (A i).open_domain
   let u (i : S) := (A i).φ.source
