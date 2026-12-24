@@ -60,5 +60,7 @@ X.4.2(b)). [KummerBound.lean](KummerBound.lean),
 [TwoSelmerBound.lean](TwoSelmerBound.lean) bound `#Sel_n(W/F)` and
 `#Ш(W/F)[n]` explicitly when `F` contains the `n`-th roots of unity and every
 geometric `n`-torsion point is rational, and in particular `#Sel_2(W/F)` and
-`#Ш(W/F)[2]` for curves with full rational two-torsion; see the
-[package README](../README.md).
+`#Ш(W/F)[2]` for curves with full rational two-torsion.
+[DivisionFieldBound.lean](DivisionFieldBound.lean) bounds `#Sel_n(W/F)` for
+every elliptic curve and every `n` in terms of a number field that
+trivializes `W[n]`; see the [package README](../README.md).
