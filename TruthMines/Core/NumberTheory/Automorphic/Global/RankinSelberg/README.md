@@ -31,6 +31,10 @@ This is a theorem about the global integral, not an Euler factorization.
   Schwartz–Bruhat test, its Fourier value at zero and this inner product
   decide whether the pole is present. A nonzero diagonal Petersson vector
   with the standard test has a simple pole. Orthogonal pairs are entire.
+* [DeterminantTwistPole](DeterminantTwistPole.lean) uses the actual character
+  of the adelic determinant. A common finite-order twist of both forms
+  preserves the whole normalized integral; a twist of just one form gives
+  the pole criterion in terms of its twisted Petersson inner product.
 * [CuspPoleCriterion](CuspPoleCriterion.lean) shows that a pole for vectors
   in actual irreducible cuspidal constituents forces unitary equivalence
   intertwining the adelic action. The converse is not asserted for arbitrary
