@@ -6,13 +6,13 @@ public import Mathlib.Algebra.BigOperators.Fin
 /-! # Finite residue-class sums
 
 The finite-residue enumeration identity is shared by arithmetic and periodic-chain
-arguments. Its original public qualified name is retained when moving the proof
-out of the many-body package; this module has only lightweight algebra imports.
+arguments. The established many-body interface exports this same proof; this
+module has only lightweight algebra imports.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Core.OperatorTheory.ManyBody.FiniteSizeGap.GossetMozgunov
+namespace TruthMines.Core.Algebra
 
 variable {m : ℕ} [NeZero m]
 
@@ -31,4 +31,4 @@ theorem sum_zmod_eq_sum_range {M : Type*} [AddCommMonoid M] (f : ZMod m → M) :
       simpa only [hn] using Equiv.sum_comp (ZMod.finEquiv m).toEquiv f
     _ = _ := Fin.sum_univ_eq_sum_range (fun j : ℕ => f (j : ZMod m)) m
 
-end TruthMines.Core.OperatorTheory.ManyBody.FiniteSizeGap.GossetMozgunov
+end TruthMines.Core.Algebra

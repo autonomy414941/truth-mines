@@ -18,7 +18,7 @@ large sieve.
 namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve
 
 open Finset Complex DirichletCharacter
-open TruthMines.Core.OperatorTheory.ManyBody.FiniteSizeGap.GossetMozgunov (sum_zmod_eq_sum_range)
+open TruthMines.Core.Algebra (sum_zmod_eq_sum_range)
 
 private theorem lift_prime_apply_nat {q p : ℕ} (hp : p.Prime)
     (χ : DirichletCharacter ℂ q) (n : ℕ) :

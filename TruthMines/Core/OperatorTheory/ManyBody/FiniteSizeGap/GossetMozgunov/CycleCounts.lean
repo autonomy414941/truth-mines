@@ -12,6 +12,9 @@ open TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson
 
 namespace TruthMines.Core.OperatorTheory.ManyBody.FiniteSizeGap.GossetMozgunov
 
+-- The existing public name refers to the single shared algebra theorem.
+export TruthMines.Core.Algebra (sum_zmod_eq_sum_range)
+
 variable {m d : ℕ} [NeZero m]
 
 /-- Extend the quadratic weight by zero to the big cyclic ring. -/
@@ -25,7 +28,7 @@ noncomputable def cycleOverlap (ℓ : ℕ) (k : ZMod m) : ℝ :=
 theorem weightedWindow_as_cycle_sum (P : PeriodicProjectorChain m d) (i : ZMod m)
     {ℓ : ℕ} (hℓ : ℓ ≤ m) :
     P.weightedWindow i ℓ = ∑ x : ZMod m, cycleProfile ℓ x • P.edge (i + x) := by
-  rw [sum_zmod_eq_sum_range]
+  rw [TruthMines.Core.Algebra.sum_zmod_eq_sum_range]
   have he (j : ℕ) (hj : j ∈ Finset.range m) :
       cycleProfile ℓ (j : ZMod m) • P.edge (i + (j : ZMod m)) =
         if j < ℓ then weight ℓ j • P.edge (i + (j : ZMod m)) else 0 := by
@@ -43,7 +46,7 @@ theorem weightedWindow_as_cycle_sum (P : PeriodicProjectorChain m d) (i : ZMod m
 the window length has the ordinary non-wrapping overlap coefficient. -/
 theorem cycleOverlap_nat {ℓ k : ℕ} (hm : 2 * ℓ < m) (hk : k < ℓ) :
     cycleOverlap ℓ (k : ZMod m) = overlap ℓ k := by
-  rw [cycleOverlap, sum_zmod_eq_sum_range]
+  rw [cycleOverlap, TruthMines.Core.Algebra.sum_zmod_eq_sum_range]
   have he (j : ℕ) (hj : j ∈ Finset.range m) :
       cycleProfile ℓ (j : ZMod m) * cycleProfile ℓ ((j : ZMod m) + (k : ZMod m)) =
         if j + k < ℓ then weight ℓ j * weight ℓ (j + k) else 0 := by
