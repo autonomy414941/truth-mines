@@ -24,14 +24,16 @@ spacetime, or any causality/horismos hypothesis on the putative `C⁰` extension
 ## Mathematical Context and Closest Prior Art
 
 * **Chruściel & Klinger** (*The Annoying Null Boundaries*, `arXiv:1801.06037v1`, Definitions 1.1 &
-  2.3, Theorems 1.2, 3.3 & 3.5, Proposition 1.4, p. 2 & §6.1) studied globally hyperbolic
-  spacetimes with Cauchy time function `t ∈ (0, ∞)` and *globally expanding singularities towards
-  the past* (`t → 0`, Definition 1.1: the intrinsic Riemannian diameter of `{t_i} × A` diverges as
-  `t_i ↓ 0`, without any curvature or Kretschmann hypothesis). Theorem 1.2 applies only to
-  continuous **past** extensions (defined in Definition 2.3 as continuous extensions with **empty
-  future boundary** `∂⁺ι(M) = ∅`), proving that `∂ι(M)` is null at all its differentiability points;
-  Theorems 3.3 and 3.5 treat general extensions (allowing `∂⁺ι(M) ≠ ∅`) under additional global
-  hypotheses (a compact Cauchy surface `S` in Theorem 3.3, or bounded-diameter / precompact
+  2.3, equation `(2.1)`, Theorems 1.2, 3.3 & 3.5, Proposition 1.4, p. 2 & §6.1) studied globally
+  hyperbolic spacetimes `M = (0, ∞) × S` with Cauchy time function `t ∈ (0, ∞)` and *globally
+  expanding singularities towards the past* (`t → 0`, Definition 1.1 & `(2.1)`: for every open set
+  `A ⊂ S` there exists a sequence `t_i ↓ 0` such that the Riemannian diameter
+  `diam({t_i} × A, {t_i} × S)` of `{t_i} × A` measured within the ambient slice `{t_i} × S` tends
+  to infinity as `t_i ↓ 0`, without any curvature or Kretschmann hypothesis). Theorem 1.2 applies
+  only to continuous **past** extensions (defined in Definition 2.3 as continuous extensions with
+  **empty future boundary** `∂⁺ι(M) = ∅`), proving that `∂ι(M)` is null at all its differentiability
+  points; Theorems 3.3 and 3.5 treat general extensions (allowing `∂⁺ι(M) ≠ ∅`) under additional
+  global hypotheses (a compact Cauchy surface `S` in Theorem 3.3, or bounded-diameter / precompact
   future-past sets `W ⊂ S` in Theorem 3.5, where nullness is obtained on the futuremost part of
   `∂⁻ι(M)` in local neighborhoods); and Proposition 1.4 excludes continuous extensions with
   *compact* boundary (applied in §6.1 to symmetry-free inhomogeneous AVTD vacuum metrics on compact
@@ -50,51 +52,57 @@ spacetime, or any causality/horismos hypothesis on the putative `C⁰` extension
   across `{t = 0}` (Theorem 4.2) and two-sided `C⁰`-inextendibility on `(0, ∞) × ℝ^d` (Theorem 4.3,
   combining Theorem 4.2 with future timelike completeness at `t → ∞`) for spatially homogeneous
   Kasner spacetimes **with a negative exponent** (the flat Kasner case `(1, 0, …, 0)` is smoothly
-  extendible), using spatial homogeneity and global future-one-connectedness; **Gunara** (*Warped
-  Spacelike Singularities and the `C⁰`-Inextendibility of Birmingham-Kottler Spacetimes*,
+  extendible), using spatial homogeneity and global future-one-connectedness; **Mosani**
+  (*`C⁰`-inextendibility of a class of warped-product black hole spacetimes*, `arXiv:2606.25755v1`,
+  Theorems 2 & 4) treated warped-product black holes with static exteriors, closed connected
+  homogeneous orientable fiber, and an interior Killing field; **Gunara** (*Warped Spacelike
+  Singularities and the `C⁰`-Inextendibility of Birmingham-Kottler Spacetimes*,
   `arXiv:2607.14741v1`, Theorems A & B) proved a local future `C⁰` boundary obstruction at `r ↓ 0`
   for warped products `-a(r)² dr² + b(r)² dt² + c(r)² γ_Σ` with closed connected fiber `Σ` (without
   fiber symmetry, using `t`-translation invariance and `r`-only warp factors) and global
-  `C⁰`-inextendibility of one-horizon Birmingham–Kottler spacetimes, and in `arXiv:2609.11979`
-  (Definition 3.1 & Lemma 3.2) treated homogeneous and quotient Einstein cosmologies via spatial
-  Lie-group symmetries and a weaker tail-filling property on quotients; and **Mosani, Sämann &
-  Solanki** (*`C⁰`-inextendibility of a class of Vaidya spacetimes*, `arXiv:2611.02133v1`, Theorem
-  1.2 & Proposition 2.9) proved **future** `C⁰`-inextendibility for spherically symmetric
-  (`SO(3)`-invariant, non-vacuum null-dust) **ingoing Vaidya** spacetimes `I × (0, ∞) × S²` (`m > 0`)
-  under the weak energy condition `m'(v) ≥ 0` and mass-integral divergence `∫_a^{sup I} m(v) dv = ∞`
-  (which allows smooth past extensions, e.g. `m(v) = 1 + v` on `(0, ∞)` extending to `v > -1/2`),
-  via diverging intrinsic Cauchy-slice distances.
+  `C⁰`-inextendibility of one-horizon Birmingham–Kottler spacetimes, in `arXiv:2609.11979`
+  (Definition 3.1 & Lemma 3.2, Proposition 4.7) treated homogeneous and quotient Einstein
+  cosmologies via spatial Lie-group symmetries and a weaker tail-filling property on quotients, and
+  in `arXiv:2610.35012v1` and `arXiv:2612.08523v1` treated ring singularities of full Kerr and
+  charged Kerr–Newman deformations; and **Mosani, Sämann & Solanki** (*`C⁰`-inextendibility of a
+  class of Vaidya spacetimes*, `arXiv:2611.02133v1`, Theorem 1.2 & Proposition 2.9) proved
+  **future** `C⁰`-inextendibility for spherically symmetric (`SO(3)`-invariant, non-vacuum
+  null-dust) **ingoing Vaidya** spacetimes `I × (0, ∞) × S²` (`m > 0`) under the weak energy
+  condition `m'(v) ≥ 0` and mass-integral divergence `∫_a^{sup I} m(v) dv = ∞` (which allows smooth
+  past extensions, e.g. `m(v) = 1 + v` on `(0, ∞)` extending to `v > -1/2`), via diverging
+  intrinsic Cauchy-slice distances.
 * **Fournodavlos & Luk** (*Amer. J. Math.* **145** (2023), 1183–1272, `arXiv:2003.13591v2`,
   Theorems 1.1 & 1.10) constructed symmetry-free vacuum solutions with synchronous collars
-  `(1.4)`–`(1.5)` on `(0, T₀] × 𝕋³`, and **Athanasiou & Fournodavlos** (`arXiv:2412.16630`) gave a
-  localized spatial construction of vacuum Kasner-like singularities without spatial periodicity.
+  `(1.4)`–`(1.5)` on `(0, T₀] × 𝕋³` (Theorem 1.10 establishing generic Kretschmann blow-up), and
+  **Athanasiou & Fournodavlos** (`arXiv:2412.16630`) gave a localized spatial construction of
+  vacuum Kasner-like singularities without spatial periodicity.
   *(Informal motivating remark, not formalized in Lean: passing to the `ℤ³`-periodic universal
   cover lifts a smooth `(0, T₀] × 𝕋³` Fournodavlos–Luk solution to `(0, T₀') × ℝ³` satisfying
   `IsGlobalFournodavlosLukSpacetime4` after shrinking `0 < T₀' ≤ T₀` by `𝕋³`-compactness and strict
   exponent ordering.)*
 * **Search scope & remaining unchecked gaps:** Checked arXiv/zbMATH/InspireHEP literature on `C⁰`
-  inextendibility of Kasner, AVTD, Gowdy, Vaidya, and Fournodavlos–Luk singularities through
-  December 2026. Remaining open regimes outside this collar class include non-zero shift collars,
-  degenerate/borderline ballistic `p₃(x) = 1` points (flat Kasner `(0, 0, 1)`), oscillatory BKL /
-  Mixmaster regimes without convergent exponents, and PDE construction of global asymptotically
-  flat initial data developing such collars alongside Cauchy horizons.
+  inextendibility of Kasner, AVTD, Gowdy, warped-product, Birmingham–Kottler, Vaidya, Kerr /
+  Kerr–Newman, and Fournodavlos–Luk singularities through December 2026. Remaining open regimes
+  outside this collar class include non-zero shift collars, degenerate/borderline ballistic
+  `p₃(x) = 1` points (flat Kasner `(0, 0, 1)`), oscillatory BKL / Mixmaster regimes without
+  convergent exponents, and PDE construction of global asymptotically flat initial data developing
+  such collars alongside Cauchy horizons.
 
-This module specifies:
+This module specifies the five conjuncts of `Claim.asymptotically_kasner_c0_inextendibility`:
 1. Local `C⁰` crushing-boundary emptiness (`kasnerCrushingFutureBoundary4 g T C g_ext ι = ∅`)
    for any four-dimensional inhomogeneous anisotropic-lapse collar `AsymptoticallyKasnerCollar4`.
 2. Global future `C⁰`-inextendibility (`¬ IsFutureC0Extendible4 g T`) on `(0, T₀) × ℝ³` under
    integrable spatial speed envelopes (`IsGlobalAsymptoticallyKasnerSpacetime4`).
 3. Direct specialization to local and global synchronous non-diagonal `FournodavlosLukCollar4`
    spacetimes in both future-crushing and big-bang time orientations.
-4. Unconditional four-dimensional pure Einstein vacuum (`g.IsVacuum`, `Ric(g) = 0`) satisfiability
-   witnesses on connected non-compact `(0, T₀) × ℝ³`, including (a) an inhomogeneous-exponent
-   polarized Gowdy vacuum spacetime whose normalized Kasner exponents vary across space (exhibiting
-   axis-exponent level crossing from `(-2/7, 3/7, 6/7)` at `θ = 0` to `(-6/19, 15/19, 10/19)` at
-   `θ = 2`) with non-special Lorentz holonomy (`HasNonspecialHolonomyAt4`), and (b) an explicit
-   pure-vacuum inhabitedness witness for `IsGlobalFournodavlosLukSpacetime4` given by exact
-   spatially homogeneous Kasner `(-2/7, 3/7, 6/7)` written in sheared non-diagonal coordinates
-   (realizing the residual gauge freedom `(1.9)` of Fournodavlos–Luk Remark 1.5 with nonzero
-   off-diagonal limits `c₀(x)_{0,2}, c₀(x)_{1,2}`).
+4. An inhomogeneous-exponent polarized Gowdy four-dimensional pure Einstein vacuum
+   (`g.IsVacuum`, `Ric(g) = 0`) witness on connected non-compact `(0, T₀) × ℝ³` whose normalized
+   Kasner exponents vary across space (crossing from `(-2/7, 3/7, 6/7)` at `θ = 0` to
+   `(-6/19, 15/19, 10/19)` at `θ = 2`) with non-special Lorentz holonomy (`HasNonspecialHolonomyAt4`).
+5. An explicit four-dimensional pure-vacuum (`g_FL.IsVacuum`) inhabitedness witness for
+   `IsGlobalFournodavlosLukSpacetime4` given by exact spatially homogeneous Kasner `(-2/7, 3/7, 6/7)`
+   written in sheared non-diagonal coordinates (realizing the residual gauge freedom `(1.9)` of
+   Fournodavlos–Luk Remark 1.5 with nonzero off-diagonal limits `c₀(x)_{0,2}, c₀(x)_{1,2}`).
 -/
 
 @[expose] public section
@@ -503,14 +511,15 @@ Kasner-Like and Fournodavlos–Luk Spacetimes with Four-Dimensional Einstein Vac
    and every global `(0, T₀) × ℝ³` collar (`IsGlobalFournodavlosLukSpacetime4 F`) is globally future
    `C⁰`-inextendible under `g(T, -∂_t) < 0` and globally past `C⁰`-inextendible under big-bang
    orientation `g(T_past, ∂_t) < 0`.
-4. **Unconditional 4D pure Einstein vacuum (`Ric(g) = 0`) satisfiability witnesses:**
-   (a) There exists a connected, non-compact smooth 4D pure Einstein vacuum spacetime `(M, g, T)`
+4. **Inhomogeneous-exponent 4D pure Einstein vacuum (`Ric(g) = 0`) witness:**
+   There exists a connected, non-compact smooth 4D pure Einstein vacuum spacetime `(M, g, T)`
    (`g.IsVacuum`) carrying a global `C : AsymptoticallyKasnerCollar4 g T`
    (`IsGlobalAsymptoticallyKasnerSpacetime4 C`) with `1 + q(x) > 0`, spatially varying normalized
    vacuum Kasner exponents `p_i(x) = α_i(x) / (1 + q(x))` (`∑ p_i(x) = 1`, `∑ p_i(x)² = 1`,
    `p₁(x) < 0`, `0 < p₂(x) < 1`, `0 < p₃(x) < 1`, `∃ x y, p₁(x) ≠ p₁(y)`), non-special Lorentz
-   holonomy (`HasNonspecialHolonomyAt4 g p₀`), and `¬ IsFutureC0Extendible4 g T`;
-   (b) `IsGlobalFournodavlosLukSpacetime4` is inhabited by a connected, non-compact smooth 4D pure
+   holonomy (`HasNonspecialHolonomyAt4 g p₀`), and `¬ IsFutureC0Extendible4 g T`.
+5. **Non-diagonal Fournodavlos–Luk 4D pure Einstein vacuum (`Ric(g) = 0`) witness:**
+   `IsGlobalFournodavlosLukSpacetime4` is inhabited by a connected, non-compact smooth 4D pure
    Einstein vacuum spacetime `(M_FL, g_FL, T_FL)` (`g_FL.IsVacuum`) with nonzero off-diagonal
    limiting coefficients `c₀(x)_{0,2}, c₀(x)_{1,2}`, realized by exact spatially homogeneous Kasner
    `(-2/7, 3/7, 6/7)` in sheared non-diagonal coordinates (exhibiting the residual gauge freedom

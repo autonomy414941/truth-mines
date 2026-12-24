@@ -1069,10 +1069,8 @@ lemma tendsto_coord_of_integrable_speed_envelope
   exact cauchy_map_iff_exists_tendsto.mp hg_cauchy
 
 set_option maxHeartbeats 600000 in
-/-- **Part 2 of the Headline Theorem (`not_isFutureC0Extendible4_of_globalAsymptoticallyKasner`):**
-Every smooth 4D time-oriented Lorentzian manifold `(M, g, T)` carrying a global non-compact
-asymptotically Kasner-like structure `IsGlobalAsymptoticallyKasnerSpacetime4 C` on `(0, T₀) × ℝ³`
-is globally future `C⁰`-inextendible (`¬ IsFutureC0Extendible4 g T`). -/
+/-- Helper showing that `futureBoundary4 g T g_ext ι` cannot be nonempty for any proper `C⁰`
+extension `ι` of a global `IsGlobalAsymptoticallyKasnerSpacetime4 C`. -/
 lemma not_nonempty_futureBoundary4_of_globalAsymptoticallyKasner
     {M : Type*} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -1420,6 +1418,10 @@ lemma not_nonempty_futureBoundary4_of_globalAsymptoticallyKasner
   rw [hempty] at hp_k
   exact Set.notMem_empty p_ext hp_k
 
+/-- **Part 2 of the Headline Theorem (`not_isFutureC0Extendible4_of_globalAsymptoticallyKasner`):**
+Every smooth 4D time-oriented Lorentzian manifold `(M, g, T)` carrying a global non-compact
+asymptotically Kasner-like structure `IsGlobalAsymptoticallyKasnerSpacetime4 C` on `(0, T₀) × ℝ³`
+is globally future `C⁰`-inextendible (`¬ IsFutureC0Extendible4 g T`). -/
 theorem not_isFutureC0Extendible4_of_globalAsymptoticallyKasner
     {M : Type*} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]

@@ -181,14 +181,8 @@ def kasnerDiagData : DiagCollarData4 where
     kasnerDiagData.f μ τ θ = kasnerLogWeight μ * Real.log τ := rfl
 @[simp] lemma kasnerDiagData_df_τ (μ : Fin 4) (τ θ : ℝ) :
     kasnerDiagData.df_τ μ τ θ = kasnerLogWeight μ * τ⁻¹ := rfl
-@[simp] lemma kasnerDiagData_df_θ (μ : Fin 4) (τ θ : ℝ) :
-    kasnerDiagData.df_θ μ τ θ = 0 := rfl
 @[simp] lemma kasnerDiagData_d2f_ττ (μ : Fin 4) (τ θ : ℝ) :
     kasnerDiagData.d2f_ττ μ τ θ = -(kasnerLogWeight μ / τ ^ 2) := rfl
-@[simp] lemma kasnerDiagData_d2f_τθ (μ : Fin 4) (τ θ : ℝ) :
-    kasnerDiagData.d2f_τθ μ τ θ = 0 := rfl
-@[simp] lemma kasnerDiagData_d2f_θθ (μ : Fin 4) (τ θ : ℝ) :
-    kasnerDiagData.d2f_θθ μ τ θ = 0 := rfl
 
 private abbrev f4_0 : Fin 4 := ⟨0, Nat.zero_lt_succ 3⟩
 private abbrev f4_1 : Fin 4 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 2)⟩
@@ -1802,7 +1796,6 @@ def gowdyDiagData : DiagCollarData4 where
     · simp only [Fin.reduceFinMk, Fin.isValue, gowdyDfθ, gowdyD2fθθ, Fin.reduceEq, ↓reduceIte]
       exact (((hasDerivAt_id' θ).div_const 2).mul_const (Real.log τ)).congr_deriv (by ring)
 
-@[simp] lemma gowdyDiagData_T₀ : gowdyDiagData.T₀ = 2 := rfl
 @[simp] lemma gowdyDiagData_f : gowdyDiagData.f = gowdyF := rfl
 @[simp] lemma gowdyDiagData_df_τ : gowdyDiagData.df_τ = gowdyDfτ := rfl
 @[simp] lemma gowdyDiagData_df_θ : gowdyDiagData.df_θ = gowdyDfθ := rfl
