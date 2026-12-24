@@ -1,0 +1,119 @@
+module
+
+public import TruthMines.Results.RamifiedKS.Proof.ElevenTwist.TraceForms
+public import TruthMines.Results.RamifiedKS.Proof.MixedRamification.PlanePolarization
+public import TruthMines.Results.RamifiedKS.Proof.ElevenTwist.Reversal
+
+/-!
+# Inverse real multiplication scalings on the two rational forms
+-/
+
+@[expose] public section
+
+namespace TruthMines.ElevenTwist
+
+noncomputable section
+
+open TruthMines.MixedRamification TruthMines.MixedRamification.KS
+open scoped TensorProduct
+open Matrix
+open scoped Matrix
+
+
+
+def D := action root
+
+def up : Sq 6 := (4 : ℤ) • 1 + (1 : ℤ) • root
+def down : Sq 6 := (4 : ℤ) • 1 + (-1 : ℤ) • root
+
+def C : Module.End ℚ Six := (11 : ℚ)⁻¹ • action down
+def B : Module.End ℚ Six := action up
+
+private theorem five (z : Six) : D (D z) = (5 : ℚ) • z := by
+  have e : root * root = (5 : ℤ) • (1 : Sq 6) := by
+    apply Entries.ext
+    rw [Entries.product_eval]
+    decide +kernel
+  rw [D,← action_mul,e,action,mulVecLin_apply,scalar_z,TruthMines.MixedRamification.scalar,map_one,smul_mulVec,one_mulVec]
+  norm_cast
+
+private theorem acts {A : Sq 6} (e : rootᵀ * A * root = (5 : ℤ) • A) :
+    RM (form ℚ A) D 5 := by
+  refine ⟨by norm_num,fun x => ?_,fun x => ?_⟩
+  · rw [five]
+  · rw [D,form_transformed,e,form_scale,Int.cast_ofNat]
+
+theorem twists_of_equations {a b : Sq 6}
+    (ha : rootᵀ * a * root = (5 : ℤ) • a)
+    (hb' : rootᵀ * b * root = (5 : ℤ) • b)
+    (l : downᵀ * b = (11 : ℤ) • a) (r : b * down = (11 : ℤ) • a)
+    (l' : upᵀ * a = (1 : ℤ) • b) (r' : a * up = (1 : ℤ) • b) :
+    Twists (form ℚ a) (form ℚ b) D C B 5 := by
+  have h := acts ha
+  have k := acts hb'
+  have hc (z : Six) : C z = (4/11 : ℚ) • z + (-1/11 : ℚ) • D z := by
+    rw [C,LinearMap.smul_apply,down,action_expansion,D,smul_add,smul_smul,smul_smul]
+    norm_num
+  have hb (z : Six) : B z = (4 : ℚ) • z + (1 : ℚ) • D z := by
+    rw [B,up,action_expansion,D]
+    norm_num
+  refine ⟨⟨h,k,⟨_,_,hc⟩,?_⟩,⟨k,h,⟨_,_,hb⟩,?_⟩,?_,?_,⟨_,_,hc,?_⟩,⟨_,_,hb,?_⟩⟩
+  · intro z
+    rw [C,LinearMap.smul_apply,← QuadraticMap.polarBilin_apply_apply,map_smul,
+      LinearMap.smul_apply,QuadraticMap.polarBilin_apply_apply,matrix_polar l r,smul_eq_mul]
+    push_cast
+    ring
+  · intro z
+    rw [B,matrix_polar l' r',Int.cast_one,mul_one]
+  · intro z
+    rw [hb,hc,map_add,map_smul,map_smul,five]
+    module
+  · intro z
+    rw [hc,hb,map_add,map_smul,map_smul,five]
+    module
+  · intro t ht
+    norm_num at ht ⊢
+    nlinarith
+  · intro t ht
+    norm_num at ht ⊢
+    nlinarith
+
+theorem trace_twists : Twists (form ℚ initial) (form ℚ target) D C B 5 := by
+  apply twists_of_equations <;> apply Entries.ext <;>
+    simp only [Entries.product_eval] <;> decide +kernel
+
+theorem signature_of_normal {a : Sq 6} {m n : ℤ}
+    (hm : 0 < m) (hn : n < 0)
+    (he : Nonempty ((form ℚ (normal m n)).IsometryEquiv (form ℚ a))) :
+    Nonempty (SignatureBasis (form ℚ a)) := by
+  obtain ⟨e⟩ := he
+  let b := (Pi.basisFun ℚ (Fin 6)).map e.toLinearEquiv
+  have hb (i : Fin 6) : form ℚ a (b i) =
+      (![1,1,-2,-(m : ℚ),(n : ℚ),-1] : Fin 6 → ℚ) i := by
+    change form ℚ a (e (Pi.basisFun ℚ (Fin 6) i)) = _
+    rw [e.map_app,normal,form_diagonal]
+    fin_cases i <;> norm_num [Pi.basisFun_apply,Pi.single_apply,Fin.sum_univ_succ]
+  refine ⟨⟨b,hb 0,hb 1,?_,?_⟩⟩
+  · intro i hi hj
+    rw [hb]
+    fin_cases i <;> norm_num at * <;> assumption
+  · intro i j h
+    let c := Pi.basisFun ℚ (Fin 6)
+    rw [QuadraticMap.polarBilin_apply_apply,QuadraticMap.polar]
+    change form ℚ a (e (c i) + e (c j)) - form ℚ a (e (c i)) -
+      form ℚ a (e (c j)) = 0
+    rw [← map_add,e.map_app,e.map_app,e.map_app,normal,form_diagonal,form_diagonal,
+      form_diagonal,← Finset.sum_sub_distrib,← Finset.sum_sub_distrib]
+    apply Finset.sum_eq_zero
+    intro k _
+    by_cases he : k = i
+    · subst k
+      simp [c,h]
+    · simp [c,Pi.single_apply,he]
+
+theorem initial_basis : Nonempty (SignatureBasis (form ℚ initial)) :=
+  signature_of_normal (by norm_num) (by norm_num) (diagonalize ℚ)
+
+end
+
+end TruthMines.ElevenTwist
