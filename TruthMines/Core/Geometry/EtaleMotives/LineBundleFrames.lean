@@ -140,4 +140,55 @@ theorem openFrameTransition_mul (e₁ : OpenModuleFrame M U₁) (e₂ : OpenModu
       openFrameTransition e₁ e₃ h₁ h₃ :=
   basisTransitionUnit_mul _ _ _
 
+section IsoInvariance
+
+variable {N : X.Modules}
+
+/-- An actual isomorphism of scheme modules transports any local frame. -/
+def openFramePostcompose (e : M ≅ N) (b : OpenModuleFrame M U) : OpenModuleFrame N U :=
+  b ≪≫ (SheafOfModules.overFunctor X.ringCatSheaf U).mapIso
+    (show (M : SheafOfModules X.ringCatSheaf) ≅ (N : SheafOfModules X.ringCatSheaf) from e)
+
+/-- Actual evaluation of an isomorphism of scheme modules. -/
+def schemeModuleIsoEquiv (e : M ≅ N) (V : X.Opens) :
+    Γ(M,V) ≃ₗ[Γ(X,V)] Γ(N,V) :=
+  ((SheafOfModules.evaluation (R := X.ringCatSheaf) (op V)).mapIso
+    (show (M : SheafOfModules X.ringCatSheaf) ≅ (N : SheafOfModules X.ringCatSheaf) from e)).toLinearEquiv
+
+theorem openFrameEquiv_postcompose (e : M ≅ N) (b : OpenModuleFrame M U) (h : V ≤ U) :
+    openFrameEquiv (openFramePostcompose e b) h =
+      (openFrameEquiv b h).trans (schemeModuleIsoEquiv e V) := by
+  ext a
+  rfl
+
+theorem openFrameTransition_postcompose (e : M ≅ N) (b₁ : OpenModuleFrame M U₁)
+    (b₂ : OpenModuleFrame M U₂) (h₁ : V ≤ U₁) (h₂ : V ≤ U₂) :
+    openFrameTransition (openFramePostcompose e b₁) (openFramePostcompose e b₂) h₁ h₂ =
+      openFrameTransition b₁ b₂ h₁ h₂ := by
+  unfold openFrameTransition
+  rw [openFrameEquiv_postcompose, openFrameEquiv_postcompose]
+  apply Units.ext
+  change (openFrameEquiv b₁ h₁).symm ((schemeModuleIsoEquiv e V).symm
+      ((schemeModuleIsoEquiv e V) (openFrameEquiv b₂ h₂ 1))) = _
+  rw [LinearEquiv.symm_apply_apply]
+  rfl
+
+theorem isRankOneSchemeModule_iso (e : M ≅ N) (hM : IsRankOneSchemeModule M) :
+    IsRankOneSchemeModule N := by
+  intro x
+  obtain ⟨V,hV,⟨b⟩⟩ := hM x
+  exact ⟨V,hV,⟨openFramePostcompose e b⟩⟩
+
+/-- An actual global trivialization restricts to a frame on every open. -/
+def restrictGlobalModuleFrame (e : SheafOfModules.unit X.ringCatSheaf ≅
+    (M : SheafOfModules X.ringCatSheaf)) (U : X.Opens) : OpenModuleFrame M U :=
+  (SheafOfModules.overFunctor X.ringCatSheaf U).mapIso e
+
+theorem isRankOneSchemeModule_of_globalFrame
+    (e : SheafOfModules.unit X.ringCatSheaf ≅ (M : SheafOfModules X.ringCatSheaf)) :
+    IsRankOneSchemeModule M :=
+  fun _ => ⟨⊤, trivial, ⟨restrictGlobalModuleFrame e ⊤⟩⟩
+
+end IsoInvariance
+
 end TruthMines.Core.Geometry.EtaleMotives
