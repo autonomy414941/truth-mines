@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.DiagonalEnvelopeStalkLocalization
 public import Mathlib.RingTheory.RingHom.Flat
+public import Mathlib.Algebra.Category.Ring.Instances
 
 /-!
 # Flatness of the canonical tensor-envelope comparison
@@ -27,9 +28,11 @@ set_option backward.isDefEq.respectTransparency.types false
 
 /-- Every stalk of the actual sheaf comparison to the geometric
 diagonal is flat over the tensor-envelope stalk. -/
-theorem geometricEnvelope_stalk_flat {X S : Scheme.{u}} (R : CommRingCat.{u})
+theorem geometricEnvelope_stalk_flat_epi {X S : Scheme.{u}} (R : CommRingCat.{u})
     (e : Spec R ≅ S) (f : X ⟶ S) (x : X) :
-    ((stalkFunctor CommRingCat.{u} x).map (envelopeToDiagonalGerms f).hom).hom.Flat := by
+    let α := (stalkFunctor CommRingCat.{u} x).map (envelopeToDiagonalGerms f).hom
+    α.hom.Flat ∧ Epi α := by
+  dsimp only
   obtain ⟨A, j, hi, p, rfl⟩ := Scheme.exists_Spec_apply_eq x
   let v : Spec A ⟶ Spec R := (j ≫ f) ≫ e.inv
   let k : R ⟶ A := (Scheme.Spec.preimage (X := op A) (Y := op R) v).unop
@@ -40,12 +43,14 @@ theorem geometricEnvelope_stalk_flat {X S : Scheme.{u}} (R : CommRingCat.{u})
     rw [hk]
     simp [v]
   let P : PrimeSpectrum A := p
-  apply (RingHom.Flat.respectsIso.arrow_mk_iso_iff (geometricEnvelopeArrowIso R A f e j hj P)).2
+  let a := geometricEnvelopeArrowIso R A f e j hj P
   let B := Localization.AtPrime P.asIdeal
   let D := Localization.AtPrime (diagonalPrime R A P).asIdeal
   let : Algebra (Envelope R B) D := (chartEnvelopeToLocalRing R A P).toAlgebra
   let q := (IsLocalRing.maximalIdeal B).comap (multiplication R B)
   have : IsLocalization.AtPrime D q := chartEnvelopeToLocalRing_isLocalization R A P
-  exact IsLocalization.flat D q.primeCompl
+  exact ⟨(RingHom.Flat.respectsIso.arrow_mk_iso_iff a).2 (IsLocalization.flat D q.primeCompl),
+    ((MorphismProperty.epimorphisms CommRingCat).arrow_mk_iso_iff a).2
+      (IsLocalization.epi q.primeCompl D)⟩
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR

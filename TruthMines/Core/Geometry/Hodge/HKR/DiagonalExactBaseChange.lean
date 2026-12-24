@@ -45,7 +45,7 @@ theorem geometricEnvelopeScalarExtension_exact {X S : Scheme.{u}} (R : CommRingC
   apply flatModulePullback_preservesHomology
   intro x
   rw [coefficientStalkMap_id]
-  exact geometricEnvelope_stalk_flat R e f x
+  exact (geometricEnvelope_stalk_flat_epi R e f x).1
 
 /-- Restricting from a scheme to its inverse-image structure ring
 is an exact functor on all module sheaves. -/
