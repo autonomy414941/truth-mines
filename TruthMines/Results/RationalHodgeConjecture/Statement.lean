@@ -14,12 +14,18 @@ public import TruthMines.Core.Geometry.Hodge.ChernWeil.HodgeCircleType
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.HolomorphicBundleCharts
 
 /-!
-# Result Statement: The Rational Hodge Conjecture
+# Result Statement: The Rational Hodge Conjecture (Zariski-Support Formulation)
 
 Formalizes the unconditional **Rational Hodge Conjecture** (Pierre Deligne, *The Hodge Conjecture*,
 Clay Mathematics Institute, 2000 / rev. 2006; reprinted in *The Millennium Prize Problems*, Clay
-Math. Inst. / Amer. Math. Soc., 2006, pp. 45–53, Section 1, p. 2) directly atop `TruthMines.Core`
-and `Mathlib`.
+Math. Inst. / Amer. Math. Soc., 2006, pp. 45–53, Section 1, p. 2) in its classical codimension-`≥ p`
+Zariski-support formulation atop `TruthMines.Core` and `Mathlib`:
+
+> "On a projective non-singular algebraic variety over $\mathbb{C}$, any Hodge class is a rational
+> linear combination of classes $\operatorname{cl}(Z)$ of algebraic cycles."
+> — P. Deligne, *The Hodge Conjecture*, Clay Mathematics Institute (2000 / rev. 2006), §1, p. 2
+> (where a Hodge class in degree $2p$ is defined on the same page as a class in $H^{2p}(X, \mathbb{Q})$
+> whose image in $H^{2p}(X, \mathbb{C})$ has Hodge type $(p, p)$).
 
 ## Clauses Formalized
 
@@ -51,35 +57,47 @@ and `Mathlib`.
      representatives are simultaneously `d`-closed and of pure bidegree `(p, p)`, so this equals
      `H^{p, p}(X) ⊆ H^{2p}_dR(X(ℂ), ℂ)`.
 
-3. **Algebraic Cycle Classes via Codimension-`≥ p` Zariski-Closed Support**:
+3. **Rational Classes Supported in Codimension `≥ p` (`IsRationalSupportedInCodimension`)**:
    - `HasCodimensionAtLeast X Z p`: `Z ⊆ X` is a projective algebraic set every nonempty
      irreducible projective subvariety `W ⊆ Z` of which admits a strict chain
      `W = V₀ ⊂ V₁ ⊂ … ⊂ V_p ⊆ X` of irreducible projective subvarieties of `X` (catenary projective
      codimension `codim_X(W) ≥ p`).
-   - `IsAlgebraicDeRhamClass X n p γ`: there exists a projective algebraic subset `Z ⊆ X` of
-     codimension at least `p` in `X` such that `γ` restricts to zero in the smooth de Rham
-     cohomology of the open complement `X \ Z` (`IsExactOnOpen (complementOpen X Z _) (2 * p)`).
+   - `IsRationalSupportedInCodimension X n p γ`: `γ` is rational (`IsRationalDeRhamClass X n p γ`)
+     and there exists a projective algebraic subset `Z ⊆ X` of codimension at least `p` in `X`
+     such that `γ` restricts to zero in the smooth de Rham cohomology of the open complement
+     `X \ Z` (`IsExactOnOpen (complementOpen X Z _) (2 * p)`). Building `IsRationalDeRhamClass`
+     into the predicate ensures it is genuinely `ℚ`-linear even at `p = 0`.
 
-## Equivalence & Scope Note
+## Equivalence & Classical Bridge Note
 
 - **Connected Components**: Every smooth projective algebraic variety over `ℂ` decomposes into
   finitely many connected smooth projective components `X₁ ⊔ … ⊔ X_m ⊆ ℙ^N(ℂ)` of pure dimensions
   `n₁, …, n_m`, and both `H^{2p}(-, ℚ) ∩ H^{p, p}(-)` and codimension-`p` algebraic cycles split
   as direct sums across components; quantifying over all `(N, n)` and connected `X ⊆ ℙ^N(ℂ)` is
   therefore equivalent to quantifying over arbitrary smooth projective varieties over `ℂ`.
-- **Cycle-Class Span vs. Zariski-Complement Restriction (Deligne, Clay §1, p. 2 & *Hodge II*,
-  Cor. 4.2.9)**: For a rational class `γ ∈ H^{2p}(X(ℂ), ℚ)`, Poincaré–Lefschetz duality on the
-  oriented real `2n`-manifold `X(ℂ)` gives the exact sequence
-  `H^{2p}_Z(X, ℚ) → H^{2p}(X, ℚ) → H^{2p}(X \ Z, ℚ)` with
-  `H^{2p}_Z(X, ℚ) ≅ H^{BM}_{2n - 2p}(Z, ℚ) = ⨁_{codim_X Z_i = p} ℚ · [Z_i]`, while universal
-  coefficients over characteristic-zero fields (`Ext¹_ℤ(-, ℚ) = 0`) and de Rham's theorem on the
-  paracompact open smooth manifold `U = X(ℂ) \ Z(ℂ)` make
-  `H^{2p}(U, ℚ) ↪ H^{2p}(U, ℂ) ≅ H^{2p}_dR(U, ℂ)` injective. Hence a rational Hodge class `γ` lies
-  in `Span_ℚ { cl(Z_i) : codim_X Z_i = p }` if and only if `γ|_{X \ Z} = 0` in `H^{2p}_dR(X \ Z, ℂ)`
-  for some Zariski-closed `Z ⊆ X` of codimension at least `p`.
-- **Companion Sanity Module**: Positive satisfiability witnesses (`ℙ⁰(ℂ)` and embedded points in
-  `ℙ^N(ℂ)`), `∂² = 0` on smooth singular chains, irrational-period exclusion, and compatibility
-  with `Core`'s `nativeHolomorphicChernTypes` are machine-checked in `Witness.lean`.
+- **Classical Bridge Between Cycle-Class `ℚ`-Span and Codimension-`≥ p` Zariski Support**
+  (unformalized classical comparison step; see P. Deligne, *Théorie de Hodge, III*, Publ. Math.
+  IHÉS 44, 1974, Corollary 8.2.8, p. 40, and C. Voisin, *Hodge Theory and Complex Algebraic
+  Geometry, I*, §11.1.2): On the oriented real `2n`-manifold `X(ℂ)`, the localization sequence in
+  singular cohomology with supports
+  `H^{2p}_Z(X, ℚ) → H^{2p}(X, ℚ) → H^{2p}(X \ Z, ℚ)` is exact, and Poincaré–Lefschetz duality
+  identifies `H^{2p}_Z(X, ℚ) ≅ H^{BM}_{2n - 2p}(Z, ℚ)`. Resolving the irreducible components of `Z`
+  (or stratify-filtering `Z` by dimension; cf. *Théorie de Hodge, III*, Cor. 8.2.8), components
+  `Z_i ⊆ Z` of codimension `codim_X(Z_i) = p` (`dim_ℂ Z_i = n - p`) contribute
+  `H^{BM}_{2n - 2p}(Z_i, ℚ) ≅ ℚ · [Z_i]` (mapping to the fundamental cycle classes `cl(Z_i)`),
+  while components of codimension `> p` (`dim_ℝ < 2n - 2p`) contribute zero in degree `2n - 2p`.
+  Universal coefficients over `ℚ` and de Rham's theorem on the paracompact smooth open manifold
+  `U = X(ℂ) \ Z(ℂ)` make `H^{2p}(U, ℚ) ↪ H^{2p}(U, ℂ) ≅ H^{2p}_dR(U, ℂ)` injective, so a rational
+  class `γ ∈ H^{2p}(X(ℂ), ℚ)` lies in `Span_ℚ { cl(Z_i) : codim_X Z_i = p }` if and only if
+  `IsRationalSupportedInCodimension X n p γ` holds.
+- **Companion Sanity Module (`Witness.lean`)**: Machine-checks `∂² = 0` on smooth singular chains,
+  a chain-map bridge `smoothToBettiChain` to `Core`'s singular chain complex
+  `TruthMines.Core.NumberTheory.Transcendence.Betti.chain`, extension-independence of
+  `simplexIntegral`, 1D Stokes sign calibration (`chainIntegral c (dη) = chainIntegral (∂c) η` for
+  `0`-forms `η` and `1`-chains `c`), compatibility with `Core`'s `nativeHolomorphicChernTypes`,
+  `0`-dimensional non-vacuity and irrational-period exclusion on `ℙ⁰(ℂ)`, and a
+  positive-dimensional (`n = 1, p = 1`) witness on `ℙ¹(ℂ)` with a nonzero `(1, 1)` cohomology class
+  carrying a nonzero rational period (`1 ∈ ℚ`) and vanishing outside a codimension-`1` point.
 -/
 
 @[expose] public noncomputable section
@@ -380,27 +398,29 @@ def IsExactOnOpen {N n : ℕ} {X : Set (ComplexProjectiveSpace N)}
           (α.field u.1).compContinuousLinearMap
             (mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) (Subtype.val : U → ↥X) u)
 
-/-- `γ ∈ H^{2p}_dR(X(ℂ), ℂ)` is supported on a Zariski-closed subset `Z ⊆ X` of codimension at
-least `p` (vanishes in `H^{2p}_dR(X \ Z, ℂ)`; for rational classes `γ ∈ H^{2p}(X(ℂ), ℚ)`,
-equivalent by Poincaré–Lefschetz duality and de Rham's theorem to lying in the `ℚ`-span of
-cohomology classes of codimension-`p` algebraic subvarieties of `X`). -/
-def IsAlgebraicDeRhamClass {N : ℕ} (X : Set (ComplexProjectiveSpace N)) (n p : ℕ)
+/-- `γ ∈ H^{2p}_dR(X(ℂ), ℂ)` is a rational class (`IsRationalDeRhamClass X n p γ`) supported on a
+Zariski-closed subset `Z ⊆ X` of codimension at least `p` (vanishes in `H^{2p}_dR(X \ Z, ℂ)`; by
+Poincaré–Lefschetz duality, Deligne *Théorie de Hodge, III* Cor. 8.2.8, and de Rham's theorem,
+equivalent to lying in the `ℚ`-span of cohomology classes of codimension-`p` algebraic
+subvarieties of `X`). -/
+def IsRationalSupportedInCodimension {N : ℕ} (X : Set (ComplexProjectiveSpace N)) (n p : ℕ)
     [ChartedSpace (Fin n → ℂ) ↥X] [IsManifold 𝓘(ℂ, Fin n → ℂ) ∞ ↥X]
     (γ : VarietyDeRhamCohomology X n (2 * p)) : Prop :=
   letI : IsManifold 𝓘(ℝ, Fin n → ℂ) ∞ ↥X := isManifold_real_of_complex
-  ∃ (Z : Set (ComplexProjectiveSpace N)) (hcodim : HasCodimensionAtLeast X Z p)
-    (α : ↥(closedForms (E := Fin n → ℂ) (M := ↥X) (2 * p))),
-    deRhamClass α = γ ∧ IsExactOnOpen (complementOpen X Z hcodim.1) (2 * p) α.val
+  IsRationalDeRhamClass X n p γ ∧
+    ∃ (Z : Set (ComplexProjectiveSpace N)) (hcodim : HasCodimensionAtLeast X Z p)
+      (α : ↥(closedForms (E := Fin n → ℂ) (M := ↥X) (2 * p))),
+      deRhamClass α = γ ∧ IsExactOnOpen (complementOpen X Z hcodim.1) (2 * p) α.val
 
 /-! ## 4. Canonical Argument-Free `Claim.*` Proposition -/
 
 namespace Claim
 
 /-- **The Rational Hodge Conjecture** (Deligne, Clay Mathematics Institute, 2000 / rev. 2006, §1,
-p. 2): on every smooth projective complex algebraic variety `X ⊆ ℙ^N(ℂ)` and for every codimension
-`p ≥ 0`, every rational de Rham cohomology class `γ ∈ H^{2p}(X(ℂ), ℚ) ∩ H^{p, p}(X)` is supported
-on a Zariski-closed algebraic subset of codimension at least `p` in `X` (equivalently, is a
-`ℚ`-linear combination of cohomology classes of codimension-`p` algebraic subvarieties of `X`). -/
+p. 2, Zariski-support formulation): on every smooth projective complex algebraic variety
+`X ⊆ ℙ^N(ℂ)` and for every codimension `p ≥ 0`, every rational de Rham cohomology class
+`γ ∈ H^{2p}(X(ℂ), ℚ) ∩ H^{p, p}(X)` is supported on a Zariski-closed algebraic subset of
+codimension at least `p` in `X` (`IsRationalSupportedInCodimension X n p γ`). -/
 def rationalHodgeConjecture : Prop :=
   ∀ (N n p : ℕ) (X : Set (ComplexProjectiveSpace N))
     [ChartedSpace (Fin n → ℂ) ↥X] [IsManifold 𝓘(ℂ, Fin n → ℂ) ∞ ↥X],
@@ -408,7 +428,7 @@ def rationalHodgeConjecture : Prop :=
     ∀ γ : VarietyDeRhamCohomology X n (2 * p),
       IsRationalDeRhamClass X n p γ →
       IsHodgePPClass X n p γ →
-      IsAlgebraicDeRhamClass X n p γ
+      IsRationalSupportedInCodimension X n p γ
 
 end Claim
 end TruthMines.Results.RationalHodgeConjecture
