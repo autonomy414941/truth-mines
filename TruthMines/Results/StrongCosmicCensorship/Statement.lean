@@ -18,47 +18,51 @@ public import TruthMines.Core.Geometry.Lorentzian.SpacelikeMarking
 public import TruthMines.Core.Geometry.Lorentzian.Vacuum
 
 /-!
-# The Strong Cosmic Censorship Conjecture for 4D Asymptotically Flat Vacuum General Relativity
+# The Future Strong Cosmic Censorship Conjecture for 4D All-Order Weighted Smooth Vacuum Data
 
-This module gives the standalone formal statement of Christodoulou's formulation of the
-four-dimensional Einstein vacuum ($\operatorname{Ric}(g) = 0$) **Strong Cosmic Censorship
-Conjecture** on the space of smooth, geodesically complete, asymptotically flat vacuum initial
-data sets $(S, \bar{g}, K)$, built solely on `Mathlib` and `TruthMines.Core`.
+This module gives the standalone formal specification of the **future, all-order symbol-bounded
+weighted smooth Baire-category formulation** of the four-dimensional Einstein vacuum
+($\operatorname{Ric}(g) = 0$) **Strong Cosmic Censorship Conjecture** on the space of smooth,
+complete, asymptotically flat vacuum initial data sets $(S, \bar{g}, K)$, built solely on
+`Mathlib` and `TruthMines.Core`.
 
-## Mathematical Formulation and References
+## Mathematical Formulation, Attributions, and Conventions
 
-* **Christodoulou (*The Formation of Black Holes in General Relativity*, EMS Monographs in
-  Mathematics, 2009, Prologue / Chapter 1, pp. 7–11)** and **Dafermos–Luk (*The interior of
-  dynamical vacuum black holes I: The $C^0$-stability of the Kerr Cauchy horizon*, *Ann. of Math.*
-  **202** (2025))**: Because the Kerr Cauchy horizon is $C^0$-stable under small exterior
-  perturbations, the naive $C^0$ formulation of Strong Cosmic Censorship fails, whereas weak
-  distributional solutions to the Einstein vacuum equations require locally square-integrable
-  Christoffel symbols ($\Gamma \in L^2_{\mathrm{loc}}$, equivalently weak first partial derivatives
-  of the continuous nondegenerate metric in $L^2_{\mathrm{loc}}$, i.e.,
-  $g_{\mathrm{ext}} \in C^0 \cap W^{1,2}_{\mathrm{loc}}$). Christodoulou's Strong Cosmic Censorship
-  Conjecture asserts that, generically in the space of smooth complete asymptotically flat 4D
-  Einstein vacuum initial data, the Maximal Globally Hyperbolic Development (MGHD) is
-  future-inextendible as a $C^0 \cap W^{1,2}_{\mathrm{loc}}$ Lorentzian manifold (with no symmetry
-  and no field equation imposed on the candidate extension).
-* **Asymptotically flat 3D vacuum initial data and weighted smooth topology**:
-  An asymptotically flat 3-manifold $(S, E)$ (`AsymptoticallyFlatStructure3 S`) consists of a
-  smooth connected Hausdorff second-countable 3-manifold $S$ decomposed outside a compact core
-  into $N \ge 1$ pairwise-disjoint exterior ends diffeomorphic to
-  $\{x \in \mathbb{R}^3 : \|x\| > R_0\}$ (covering both one-ended gravitational collapse
-  $S \cong \mathbb{R}^3$ and two-ended black-hole bridges $S \cong \mathbb{R} \times S^2$,
-  as well as multi-end topologies). Smooth complete vacuum initial data
-  (`AsymptoticallyFlatVacuumData3 E`) extend `TruthMines.Core.Geometry.Lorentzian.VacuumInitialData`
-  (intrinsic Riemannian metric $\bar{g}$ and smooth symmetric second fundamental form $K$ solving
-  the exact 3D vacuum Hamiltonian and momentum constraint equations
-  $R[\bar{g}] + (\operatorname{tr}_{\bar{g}} K)^2 - |K|_{\bar{g}}^2 = 0$ and
-  $\operatorname{div}_{\bar{g}} K - d(\operatorname{tr}_{\bar{g}} K) = 0$) with Riemannian geodesic
-  completeness (`IsGeodesicallyComplete3`) and symbol-bounded asymptotically flat decay
-  $\|D^m(\bar{g} - \delta)(x)\| = O(\|x\|^{-1-m})$, $\|D^m K(x)\| = O(\|x\|^{-2-m})$ for all
-  $m \in \mathbb{N}$ on every end. Endowed with the weighted smooth Fréchet subspace topology
-  (`weightedSmoothTopology3 E`) testing $C^m$ seminorms on compact chart subsets and weighted symbol
-  seminorms of every finite order $m \in \mathbb{N}$ on each end, generic future inextendibility is
-  formulated in the Baire category sense (`IsGδ G ∧ Dense G`, equivalently Baire-meagre complement,
-  matching the weighted smooth genericity convention in the near-Kerr literature).
+* **Regularity threshold ($C^0 \cap W^{1,2}_{\mathrm{loc}}$) and extension scope**:
+  **Christodoulou** (*The Formation of Black Holes in General Relativity*, EMS Monographs in
+  Mathematics, 2009, Prologue, pp. 7–11 / `arXiv:0805.3880`, pp. 12–13) motivated local square-
+  integrability of the connection ($\Gamma \in L^2_{\mathrm{loc}}$) as the minimal regularity for
+  weak distributional solutions of the Einstein vacuum equations, in response to the $C^0$-stability
+  of the Kerr Cauchy horizon established conditionally on quantitative exterior Kerr decay by
+  **Dafermos & Luk** (*arXiv:1710.01722*; *Ann. of Math.* **202** (2025)). Following
+  **Dafermos & Luk, Conjecture 3** (`arXiv:1710.01722`, p. 21), we forbid any proper
+  $C^0 \cap W^{1,2}_{\mathrm{loc}}$ Lorentzian extension (equivalently weak first partial chart
+  derivatives of the continuous nondegenerate metric in $L^2_{\mathrm{loc}}$) without imposing any
+  symmetry, time-orientability, or field equation on the candidate extension $(M_{\mathrm{ext}}, g_{\mathrm{ext}})$.
+* **Future vs. two-sided inextendibility and sign of $K$**:
+  We formalize **future** inextendibility (`¬ IsFutureC0W12LocExtendible4 g T`), matching the
+  one-sided formulation in the near-Kerr literature (`doi:10.83295/42jj-ered`, Sept 2026); two-sided
+  inextendibility is related generically via time-reversal $K \mapsto -K$, intersection of two
+  dense $G_\delta$ sets in a Baire space, and the boundary dichotomy of **Galloway & Ling**
+  (`arXiv:1610.03008`, Proposition 2.3). Here `second_form_eq` uses `SpacelikeMarking.HasSecondForm`,
+  which adopts the sign convention $K(v, W) = g(n, \nabla_v Y) = -g(\nabla_v n, Y)$ for the
+  future-directed unit normal $n$.
+* **All-order symbol-bounded initial data and Baire-category genericity**:
+  An asymptotically flat 3-manifold $(S, E)$ (`AsymptoticallyFlatStructure3 S`) is a smooth
+  connected Hausdorff second-countable 3-manifold decomposed outside a compact core into $N \ge 1$
+  pairwise-disjoint exterior ends $\{x \in \mathbb{R}^3 : \|x\| > R_0\}$ with proper cocompact
+  escape (already excluding punctures and inverted ends, and covering one-ended $S \cong \mathbb{R}^3$
+  and two-ended $S \cong \mathbb{R} \times S^2$ topologies). `AsymptoticallyFlatVacuumData3 E`
+  extends `VacuumInitialData Vec3 S` with all-order symbol decay
+  $\|D^m(\bar{g} - \delta)(x)\| = O(\|x\|^{-1-m})$ and $\|D^m K(x)\| = O(\|x\|^{-2-m})$ for every
+  $m \in \mathbb{N}$ (note that finite-order Bieri / Christodoulou–Klainerman classes permit
+  high-order radial oscillations outside this all-order symbol class; Riemannian geodesic
+  completeness `IsGeodesicallyComplete3` is included explicitly for readability, though on paper it
+  also follows from the compact core and $m = 0$ Euclidean equivalence on ends). Following the
+  near-Kerr literature (`doi:10.83295/42jj-ered`, Definition 1.1 & Theorem 1.2)—as Christodoulou
+  and Dafermos–Luk leave "generic" informal—we formalize genericity as containing a dense $G_\delta$
+  subset (`IsGδ G ∧ Dense G`, which unconditionally implies meagre complement) in
+  `weightedSmoothTopology3 E`.
 -/
 
 @[expose] public noncomputable section
@@ -387,16 +391,17 @@ def HasC0W12InextendibleMaximalVacuumDevelopment4
         IsMaximalGloballyHyperbolicVacuumDevelopment4 D g T m →
           ¬ IsFutureC0W12LocExtendible4 g T)
 
-/-- **Christodoulou's 4D Asymptotically Flat Vacuum Strong Cosmic Censorship Conjecture**:
+/-- **4D Asymptotically Flat Vacuum Future Strong Cosmic Censorship Conjecture (All-Order Weighted
+Smooth Dense-$G_\delta$ Formulation)**:
 For every smooth connected Hausdorff second-countable asymptotically flat 3-manifold $(S, E)$,
-a generic (dense $G_\delta$, hence Baire-comeagre) subset of the space of smooth, geodesically
-complete, symbol-bounded asymptotically flat 4D Einstein vacuum initial data sets in the weighted
-smooth topology admits a Maximal Globally Hyperbolic 4D Einstein Vacuum Development
+a dense $G_\delta$ (hence meagre-complement) subset of the space of smooth, geodesically complete,
+all-order symbol-bounded asymptotically flat 4D Einstein vacuum initial data sets in
+`weightedSmoothTopology3 E` admits a Maximal Globally Hyperbolic 4D Einstein Vacuum Development
 ($\operatorname{Ric}(g) = 0$) that is future-inextendible as a $C^0 \cap W^{1,2}_{\mathrm{loc}}$
 Lorentzian manifold. -/
 def Claim.strong_cosmic_censorship_4d_vacuum : Prop :=
   ∀ (S : Type) [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
-    [ConnectedSpace S] [Nonempty S] [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
+    [ConnectedSpace S] [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ, Vec3) ∞ S]
     (E : AsymptoticallyFlatStructure3 S),
     letI : TopologicalSpace (AsymptoticallyFlatVacuumData3 E) := weightedSmoothTopology3 E
     ∃ G : Set (AsymptoticallyFlatVacuumData3 E),
