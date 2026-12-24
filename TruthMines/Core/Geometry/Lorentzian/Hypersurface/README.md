@@ -62,6 +62,10 @@ inverse-Gram contractions and chart covariant derivatives with their actual
 tangent versions. The generalized mean curvature is the same trace and
 trace differentiation theorem as above, not a new coordinate proxy.
 [InitialDataChart](../../../../VacuumTrappedSurfaces/InitialDataChart.lean)
-proves that all actual three-dimensional atlas charts satisfy the existing
-Einstein PDE constraints. The converse whole-slice evolution result is
+uses the existing marked-development `formCoordinates` for both initial
+tensors and identifies its metric entries with `ManifoldDivergence.chartGram`
+on every boundaryless chart. [ChartGramPosDef](../ChartGramPosDef.lean) gives
+the shared basis positivity proof used by both the established boundary
+geometry and the initial-data bridge. This proves that all actual
+three-dimensional atlas charts satisfy the existing Einstein PDE constraints. The converse whole-slice evolution result is
 [WholeInitialCauchyDevelopment](../../../../VacuumTrappedSurfaces/WholeInitialCauchyDevelopment.lean).

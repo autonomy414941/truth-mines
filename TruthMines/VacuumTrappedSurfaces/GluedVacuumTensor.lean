@@ -95,8 +95,7 @@ set has a genuine local vacuum tensor representative. -/
 theorem exists_glued_vacuum_tensor (a : VacuumInitialData Vec3 S) :
     ∃ (P : S → GaussianInitialPatch a) (N : TopologicalSpace.Opens (ℝ × S)) (B : (ℝ × S) → Bilin),
       (∀ s, ((0:ℝ),s)∈N) ∧
-      (∀ z∈N, ∃ i, z∈(P i).domain ∧ B =ᶠ[𝓝 z] (P i).form) ∧
-      (∀ s i, ((0:ℝ),s)∈(P i).domain → B =ᶠ[𝓝 ((0:ℝ),s)] (P i).form) := by
+      (∀ z∈N, ∃ i, z∈(P i).domain ∧ B =ᶠ[𝓝 z] (P i).form) := by
   classical
   let : LocallyCompactSpace S := ChartedSpace.locallyCompactSpace Vec3 S
   choose P hP using fun s : S => GaussianInitialPatch.exists_patch a s
@@ -111,9 +110,9 @@ theorem exists_glued_vacuum_tensor (a : VacuumInitialData Vec3 S) :
   have cover : A ⊆ ⋃ i, (P i).domain := by
     rintro z ⟨s,rfl⟩
     exact Set.mem_iUnion_of_mem s (hP s)
-  obtain ⟨N,B,oN,subN,loc,agrees⟩ := NeighborhoodGluing.glue_near_closed hA
+  obtain ⟨N,B,oN,subN,loc,_⟩ := NeighborhoodGluing.glue_near_closed hA
     (fun i => (P i).domain) (fun i => (P i).open_domain) cover (fun i => (P i).form)
       (fun z ⟨s,hs⟩ i hi j hj => hs ▸ (P i).form_agree (P j) s (hs ▸ hi) (hs ▸ hj))
-  exact ⟨P,⟨N,oN⟩,B,fun s => subN (mem_range_self s),loc,fun s i h => agrees _ (mem_range_self s) i h⟩
+  exact ⟨P,⟨N,oN⟩,B,fun s => subN (mem_range_self s),loc⟩
 
 end TruthMines.VacuumTrappedSurfaces.CoordinateGaussian

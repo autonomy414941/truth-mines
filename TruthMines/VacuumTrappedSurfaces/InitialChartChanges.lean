@@ -12,6 +12,7 @@ open TruthMines.Core.Geometry.Lorentzian TruthMines.BlackHoleUniqueness
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
 open TruthMines.VacuumTrappedSurfaces.GaussianData
+open TruthMines.VacuumTrappedSurfaces.EmbeddedDevelopment
 open TruthMines.VacuumTrappedSurfaces.WaveCoordinates
 open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
 open TruthMines.BlackHoleUniqueness.ManifoldVacuum
@@ -65,34 +66,13 @@ theorem initialTransition_injective (c d : OpenPartialHomeomorph S Vec3)
   rw [AtlasChart.push_field c hc v (c.map_target hy.1),AtlasChart.push_field c hc w (c.map_target hy.1)] at P
   exact P
 
-/-- A native covariant two-tensor represented in genuine spatial chart
-coordinates. -/
-def tensorMatrix (K : ∀ s : S,TangentSpace I₃ s →L[ℝ] TangentSpace I₃ s →L[ℝ] ℝ)
-    (c : OpenPartialHomeomorph S Vec3) (y : Vec3) : Mat3 :=
-  fun i j => AtlasChart.formInChart c K y (basisVec3 i) (basisVec3 j)
-
-@[simp] theorem tensorMatrix_metric (a : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3) :
-    tensorMatrix a.metric.form c = InitialDataChart.metric a c := by
-  funext y; ext i j
-  unfold tensorMatrix InitialDataChart.metric AtlasChart.chartGram
-  rw [show InitialDataChart.basis3 i = basisVec3 i from EuclideanSpace.basisFun_apply (Fin 3) ℝ i,
-    show InitialDataChart.basis3 j = basisVec3 j from EuclideanSpace.basisFun_apply (Fin 3) ℝ j]
-  rfl
-
-@[simp] theorem tensorMatrix_second (a : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3) :
-    tensorMatrix a.second c = InitialDataChart.second a c := by
-  funext y; ext i j
-  unfold tensorMatrix InitialDataChart.second
-  rw [show InitialDataChart.basis3 i = basisVec3 i from EuclideanSpace.basisFun_apply (Fin 3) ℝ i,
-    show InitialDataChart.basis3 j = basisVec3 j from EuclideanSpace.basisFun_apply (Fin 3) ℝ j]
-
 /-- Native initial tensors transform with the true spatial Jacobian,
 without a condition on the original coordinates or metric components. -/
 theorem initialTransition_tensor (K : ∀ s : S,TangentSpace I₃ s →L[ℝ] TangentSpace I₃ s →L[ℝ] ℝ)
     (c d : OpenPartialHomeomorph S Vec3)
     (hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S) (hd : d ∈ IsManifold.maximalAtlas I₃ ∞ S)
     {y : Vec3} (hy : y∈(c.symm.trans d).source) (i j : Fin 3) :
-    tensorMatrix K c y i j = ∑ a : Fin 3,∑ b : Fin 3,tensorMatrix K d (c.symm.trans d y) a b *
+    formCoordinates c K y i j = ∑ a : Fin 3,∑ b : Fin 3,formCoordinates d K (c.symm.trans d y) a b *
       (fderiv ℝ (c.symm.trans d : Vec3 → Vec3) y (basisVec3 i)) a *
       (fderiv ℝ (c.symm.trans d : Vec3 → Vec3) y (basisVec3 j)) b := by
   let p := c.symm y
@@ -111,7 +91,7 @@ theorem initialTransition_tensor (K : ∀ s : S,TangentSpace I₃ s →L[ℝ] Ta
     change (mfderiv I₃ I₃ d p).inverse (∑ a : Fin 3,v a • basisVec3 a) =
       ∑ a : Fin 3,v a • (mfderiv I₃ I₃ d p).inverse (basisVec3 a)
     simp only [map_sum,map_smul]
-  unfold tensorMatrix AtlasChart.formInChart
+  unfold formCoordinates
   rw [same,same,mapp,mapp,pb]
   change K p (∑ a : Fin 3,(L (basisVec3 i)) a • F (basisVec3 a))
     (∑ b : Fin 3,(L (basisVec3 j)) b • F (basisVec3 b)) = _

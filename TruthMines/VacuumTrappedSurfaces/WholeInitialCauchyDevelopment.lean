@@ -7,7 +7,7 @@ public import TruthMines.VacuumTrappedSurfaces.WholeSliceForms
 This is the existence part of the classical smooth Einstein Cauchy problem
 in dimension 3+1 (Fourès-Bruhat; Sbierski, Theorem 2.6). The intrinsic
 constrained initial data are arbitrary smooth data on a Hausdorff,
-second-countable connected three-manifold. Construct actual spacetime
+second-countable three-manifold. Construct actual spacetime
 charts, a vacuum Lorentzian metric, its marked first and second forms,
 a time orientation and a whole-slice Cauchy neighborhood in the existing
 smooth timelike-curve sense. No common spacetime, compactness, global
@@ -74,8 +74,7 @@ theorem second_coordinate_pair (D : Conn) (hm : A.G.toPseudoRiemannianMetric.Com
     metricGerm_of_local P A.N A.nonempty A.B A.G A.metric_eq (p := p) ip eq
   obtain ⟨U,eqU,oU,pU⟩ := mem_nhds_iff.mp rep
   rw [christoffel4_congr_open oU eqU pU,cp,(P.initial _ cs.2).2 j k]
-  rw [←tensorMatrix_second]
-  unfold tensorMatrix AtlasChart.formInChart
+  unfold InitialDataChart.second EmbeddedDevelopment.formCoordinates
   rw [P.c.left_inv cs.1]
 
 /-- The second form is the prescribed native bilinear field, tested against
@@ -122,7 +121,7 @@ variable [T2Space S] [SecondCountableTopology S]
 /-- Construct the complete intrinsic vacuum realization over the whole
 initial manifold. -/
 theorem exists_wholeSliceRealization (a : VacuumInitialData Vec3 S) : Nonempty (WholeSliceRealization a) := by
-  obtain ⟨P,N,B,covers,loc,_⟩ := exists_glued_vacuum_tensor a
+  obtain ⟨P,N,B,covers,loc⟩ := exists_glued_vacuum_tensor a
   have hn : Nonempty N := ⟨wholeSlice N covers (Classical.choice inferInstance)⟩
   obtain ⟨G,eq,vac⟩ := realize_glued_vacuum P N hn B loc
   exact ⟨⟨P,N,covers,B,loc,G,eq,vac⟩⟩
@@ -137,11 +136,12 @@ theorem vacuumInitialData_has_cauchy_development (a : VacuumInitialData Vec3 S) 
       (m : SpacelikeMarking G Vec3 S) (T : TimeOrientation G) (U : Set N),
       G.IsVacuum ∧ (∀ s : S,(m.map s).val = (0,s)) ∧
       (∀ s u v,G.sliceFlat I₃ m.map s u v = a.metric.form s u v) ∧ m.HasSecondForm a.second ∧
+      ContMDiff I₄ (I₄).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (T.field q)) ∧
       (∀ s,G.form (m.map s) (T.field (m.map s)) (m.normal s) < 0) ∧
       IsOpen U ∧ range m.map ⊆ U ∧ (ConnectedSpace S → IsConnected U) ∧ T.IsCauchyOn (range m.map) U := by
   obtain ⟨A⟩ := exists_wholeSliceRealization a
   obtain ⟨U,oU,subU,_,conn,cauchy⟩ := A.marking.exists_cauchy_neighborhood A.timeOrientation
     splitChart.symm.toLinearEquiv.finrank_eq A.oriented isOpen_univ (subset_univ _)
-  exact ⟨A.N,A.G,A.marking,A.timeOrientation,U,A.vacuum,fun _ => rfl,A.first_form,A.second_form,A.oriented,oU,subU,conn,cauchy⟩
+  exact ⟨A.N,A.G,A.marking,A.timeOrientation,U,A.vacuum,fun _ => rfl,A.first_form,A.second_form,wholeTime_smooth A.N A.nonempty,A.oriented,oU,subU,conn,cauchy⟩
 
 end TruthMines.VacuumTrappedSurfaces.CoordinateGaussian

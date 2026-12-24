@@ -161,8 +161,7 @@ theorem first_form (s : S) (u v : TangentSpace I₃ s) :
       rfl
     rw [ax,ax,matrixPair4_on_basis,cp,((A.P i).initial _ cs.2).1]
     change InitialDataChart.metric a c (c s) j k = _
-    rw [←tensorMatrix_metric]
-    unfold tensorMatrix AtlasChart.formInChart
+    unfold InitialDataChart.metric EmbeddedDevelopment.formCoordinates
     rw [c.left_inv cs.1]
   change B u v = _
   rw [E]

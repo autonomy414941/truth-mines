@@ -183,12 +183,12 @@ theorem coordinate_agree (P Q : GaussianInitialPatch a) (s : S)
       · change pullbackSym2_4 (liftSpatial e) Q.h (initialSlice y) i.succ j.succ = _
         rw [liftSpatial_pullback_spatial dz,split_initial,liftSpatial_slice,iy.1]
         simp only [border_ss]
-        simpa only [tensorMatrix_metric] using (initialTransition_tensor a.metric.form P.c Q.c hc hd hy.1.1 i j).symm
+        simpa only [InitialDataChart.metric] using (initialTransition_tensor a.metric.form P.c Q.c hc hd hy.1.1 i j).symm
     · intro i j
       change -christoffel4 (pullbackSym2_4 (liftSpatial e) Q.h) (initialSlice y) 0 i.succ j.succ = _
       rw [liftSpatial_second Q.vacuum oO maps smO zy dz (isUnit_iff_ne_zero.2 (jd _ zy)),split_initial,liftSpatial_slice]
       simp_rw [iy.2]
-      simpa only [tensorMatrix_second] using (initialTransition_tensor a.second P.c Q.c hc hd hy.1.1 i j).symm
+      simpa only [InitialDataChart.second] using (initialTransition_tensor a.second P.c Q.c hc hd hy.1.1 i j).symm
 
 end GaussianInitialPatch
 end TruthMines.VacuumTrappedSurfaces.CoordinateGaussian

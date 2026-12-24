@@ -47,8 +47,11 @@ def acceleration (h : Sym2Field4) (x v : Vec4) : Vec4 :=
     acceleration h x v k = -(∑ i : Fin 4,∑ j : Fin 4,christoffel4 h x k i j * v i * v j) := by
   simp [acceleration,PiLp.neg_apply,basisVec4_apply,mul_ite]
 
-/-- The second-order geodesic equation is a smooth first-order system on
-the position--velocity domain. -/
+/-- The coordinate component expression of `GeodesicExponential.spray`:
+the second-order geodesic equation is a smooth first-order system on
+the position--velocity domain. Here the input is the established
+four-dimensional PDE Christoffel array, rather than a bundled connection
+symbol; uniqueness uses the shared first-order ODE theorem. -/
 def geodesicField (h : Sym2Field4) (q : ℝ × (Vec4 × Vec4)) : Vec4 × Vec4 :=
   (q.2.2,acceleration h q.2.1 q.2.2)
 

@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.ChartData
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.CovariantSecondTensor
 public import TruthMines.VacuumTrappedSurfaces.GaussianConstraints
+public import TruthMines.VacuumTrappedSurfaces.EmbeddedInitialForms
+public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.ChartGeometry
 
 /-! # From true intrinsic initial data to the established local Einstein PDE
 
@@ -17,6 +19,7 @@ set_option autoImplicit false
 open Set Filter Finset Bundle
 open scoped ContDiff Manifold Topology BigOperators Matrix
 open TruthMines.Core.Geometry.Lorentzian
+open TruthMines.VacuumTrappedSurfaces.EmbeddedDevelopment
 namespace TruthMines.VacuumTrappedSurfaces.InitialDataChart
 variable {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold 𝓘(ℝ,Vec3) ∞ S]
 local notation "I₃" => 𝓘(ℝ,Vec3)
@@ -29,18 +32,44 @@ private theorem basis_apply (i : Fin 3) : β i = basisVec3 i :=
 
 /-- The metric of the genuine initial data on a real manifold atlas chart. -/
 def metric (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3) : Sym2Field3 :=
-  AtlasChart.chartGram β d.metric c
+  formCoordinates c d.metric.form
 
 /-- The second form of the same data on the same chart. -/
 def second (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3) : Sym2Field3 :=
-  fun y i j => AtlasChart.formInChart c d.second y (β i) (β j)
+  formCoordinates c d.second
+
+/-- On a boundaryless chart, the pre-existing marked-development coordinate
+form is exactly the pre-existing divergence Gram matrix. This connects the
+same metric interface to both the Einstein and divergence APIs. -/
+theorem metric_eq_divergenceGram (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3)
+    (hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S) {y : Vec3} (hy : y∈c.target) :
+    metric d c y = ManifoldDivergence.chartGram d.metric c y := by
+  ext i j
+  have E : ((c.extend I₃).symm : Vec3 → S) = c.symm := by
+    rw [c.extend_coe_symm,modelWithCornersSelf_coe_symm,Function.comp_id]
+  have der (k : Fin 3) : mfderivWithin I₃ I₃ (c.extend I₃).symm (range I₃) y (EuclideanSpace.single k 1) =
+      AtlasChart.field c (basisVec3 k) (c.symm y) := by
+    rw [E,show range I₃ = univ by simp,mfderivWithin_univ]
+    exact (AtlasChart.field_eq_inverse_derivative c hc hy (basisVec3 k)).symm
+  unfold metric formCoordinates ManifoldDivergence.chartGram
+  rw [der,der]
+  rfl
+
+omit [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S] in
+private theorem extendTarget (c : OpenPartialHomeomorph S Vec3) : (c.extend I₃).target = c.target := by
+  rw [c.extend_target',modelWithCornersSelf_coe,Set.image_id]
 
 theorem chart_smooth (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3)
     (hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S) :
     (∀ i j, ContDiffOn ℝ ∞ (fun y => metric d c y i j) c.target) ∧
-    ∀ i j, ContDiffOn ℝ ∞ (fun y => second d c y i j) c.target :=
-  ⟨fun i j => AtlasChart.chartGram_smooth β d.metric c hc i j,
-    fun i j => AtlasChart.formInChart_smooth c hc d.second d.second_smooth (β i) (β j)⟩
+    ∀ i j, ContDiffOn ℝ ∞ (fun y => second d c y i j) c.target := by
+  constructor
+  · intro i j
+    have R := ManifoldDivergence.chartGram_contDiffOn d.metric hc i j
+    rw [extendTarget] at R
+    exact R.congr (fun y hy => congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M i j) (metric_eq_divergenceGram d c hc hy))
+  · intro i j
+    exact AtlasChart.formInChart_smooth c hc d.second d.second_smooth (basisVec3 i) (basisVec3 j)
 
 private theorem metricSymm (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3) (y : Vec3) :
     (metric d c y).IsSymm := by
@@ -51,15 +80,17 @@ private theorem metricSymm (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeom
 private theorem metricEq (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3)
     (p : S) (hp : p ∈ c.source) (B : Module.Basis (Fin 3) ℝ (TangentSpace I₃ p))
     (hB : ∀ i, B i = AtlasChart.field c (β i) p) :
-    metric d c (c p) = ChartMetricGram.gram d.metric p B :=
-  AtlasChart.chartGram_eq_gram β d.metric c p hp B hB
+    metric d c (c p) = ChartMetricGram.gram d.metric p B := by
+  ext i j
+  unfold metric formCoordinates ChartMetricGram.gram
+  rw [←basis_apply i,←basis_apply j,c.left_inv hp,hB,hB]
 
 private theorem secondEq (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3)
     (p : S) (hp : p ∈ c.source) (B : Module.Basis (Fin 3) ℝ (TangentSpace I₃ p))
     (hB : ∀ i, B i = AtlasChart.field c (β i) p) (i j : Fin 3) :
     second d c (c p) i j = d.second p (B i) (B j) := by
-  unfold second AtlasChart.formInChart
-  rw [c.left_inv hp,hB,hB]
+  unfold second formCoordinates
+  rw [←basis_apply i,←basis_apply j,c.left_inv hp,hB,hB]
 
 private theorem coeffEq (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3)
     (hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S)
@@ -68,7 +99,8 @@ private theorem coeffEq (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorp
     AtlasChart.connectionCoefficient β c C p k i j =
       christoffel3 (metric d c) (c p) k i j := by
   rw [AtlasChart.connectionCoefficient_eq_gram β d.metric c C hmet ht hc p hp k i j]
-  simp only [christoffel3,pderiv3,metric,basis_apply]
+  simp only [christoffel3,pderiv3,metric,formCoordinates,basis_apply]
+  rfl
 
 private theorem ricciEq (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomorph S Vec3)
     (hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S)
@@ -135,12 +167,18 @@ private theorem covariantEq (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeo
     rw [← basis3.sum_repr v]
     simp only [map_sum,map_smul,rep]
   have sec (j k : Fin 3) : d.second p (E j) (E k) = second d c (c p) j k := by
-    unfold second AtlasChart.formInChart
+    unfold second formCoordinates
     rw [c.left_inv hp]
+    simp only [E,basis_apply]
   rw [← SpacelikeMarking.covariantSecondForm_eqAt c hc d.second C d.second_smooth p hp _ _ _
     (AtlasChart.field_mdifferentiable c hc (β b) hp) (AtlasChart.field_mdifferentiable c hc (β i) hp),
     SpacelikeMarking.covariantSecondForm_chart c hc d.second C p hp (β a) (β b) (β i),
     symbol a b,symbol a i]
+  have secfun : (fun y => AtlasChart.formInChart c d.second y (β b) (β i)) = fun y => second d c y b i := by
+    funext y
+    rw [basis_apply,basis_apply]
+    rfl
+  rw [secfun]
   change fderiv ℝ (fun y => second d c y b i) (c p) (β a) -
     d.second p (∑ k, Γ k a b • E k) (E i) -
     d.second p (E b) (∑ k, Γ k a i • E k) = _
@@ -169,13 +207,10 @@ theorem chart_constraints (d : VacuumInitialData Vec3 S) (c : OpenPartialHomeomo
     (hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S) :
     SatisfiesVacuumConstraints3 (metric d c) (second d c) c.target := by
   obtain ⟨C,ht,hs,hmet,H⟩ := d.constraints
-  have pos (y : Vec3) (hy : y ∈ c.target) : (metric d c y).PosDef := by
-    let p := c.symm y
-    have hp : p ∈ c.source := c.map_target hy
-    obtain ⟨B,hB,_⟩ := AtlasChart.tangentBasis_of_chart β c hc hp
-    have h := ChartMetricGram.gram_posDef d.metric p B (d.positive p)
-    rw [← metricEq d c p hp B hB,c.right_inv hy] at h
-    exact h
+  have pos (y : Vec3) (hy : y∈c.target) : (metric d c y).PosDef := by
+    rw [metric_eq_divergenceGram d c hc hy]
+    exact ManifoldDivergence.chartGram_posDef_of_positive d.metric d.positive hc (extendTarget c ▸ hy)
+
   have sym (y : Vec3) (_ : y ∈ c.target) : (second d c y).IsSymm := by
     ext i j
     change second d c y j i = second d c y i j
