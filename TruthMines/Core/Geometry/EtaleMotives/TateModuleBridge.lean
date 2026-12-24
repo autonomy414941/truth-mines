@@ -104,37 +104,14 @@ def muTateGlobal (X : Scheme.{u}) (p : ℕ) :
 
 /-! ### Identification with `ker (untilt : (R♭)ˣ →* Rˣ)` -/
 
-/-- Ring-isomorphism equivalence between `rootsOfUnity n R` and global sections of `μ_n` on
-`Spec R`, via `Scheme.ΓSpecIso (.of R)`. -/
+/-- Additive equivalence between `rootsOfUnity n R` and global sections of `μ_n` on `Spec R`,
+obtained from `Scheme.ΓSpecIso (.of R)` via `MulEquiv.restrictRootsOfUnity`. -/
 noncomputable def rootsOfUnityEquivMuGlobal (R : Type u) [CommRing R] (n : ℕ) :
     Additive (rootsOfUnity n R) ≃+
       (muSheaf (Spec (.of R)) n).obj.obj (op (terminalEtale (Spec (.of R)))) :=
-  let iso : CommRingCat.of R ≅ Γ(Spec (.of R), ⊤) := (Scheme.ΓSpecIso (CommRingCat.of R)).symm
-  { toFun := fun ζ ↦
-      Additive.ofMul (restrictRootsOfUnity iso.hom.hom n (Additive.toMul ζ))
-    invFun := fun s ↦
-      Additive.ofMul (restrictRootsOfUnity iso.inv.hom n (Additive.toMul s))
-    left_inv := fun ζ ↦ by
-      apply Additive.toMul.injective
-      apply Subtype.ext
-      apply Units.ext
-      change (iso.hom ≫ iso.inv).hom
-        (((Additive.toMul ζ : rootsOfUnity n R) : Rˣ) : R) = _
-      simp
-    right_inv := fun s ↦ by
-      apply Additive.toMul.injective
-      apply Subtype.ext
-      apply Units.ext
-      change (iso.inv ≫ iso.hom).hom
-        (((Additive.toMul (s : Additive (rootsOfUnity n Γ(Spec (.of R), ⊤))) :
-          rootsOfUnity n Γ(Spec (.of R), ⊤)) : Γ(Spec (.of R), ⊤)ˣ) : _) = _
-      rw [iso.inv_hom_id]
-      rfl
-    map_add' := fun x y ↦ by
-      apply Additive.toMul.injective
-      apply Subtype.ext
-      apply Units.ext
-      exact map_mul iso.hom.hom _ _ }
+  (MulEquiv.toAdditive
+    ((Scheme.ΓSpecIso (CommRingCat.of R)).symm.commRingCatIsoToRingEquiv.toMulEquiv.restrictRootsOfUnity n) :
+    Additive (rootsOfUnity n R) ≃+ Additive (rootsOfUnity n Γ(Spec (.of R), ⊤)))
 
 private lemma rootsOfUnityEquivMuGlobal_val (R : Type u) [CommRing R] (n : ℕ)
     (ζ : Additive (rootsOfUnity n R)) :
@@ -279,6 +256,7 @@ noncomputable def unitOfUntiltEqOne {ε : PreTilt R p} (hε : ε.untilt = 1) :
     exact (untiltRoot_pow n ε).trans hε
   ⟨⟨ε, δ, hmul, by rw [mul_comm, hmul]⟩, Units.ext hε⟩
 
+/-- Extract the `n`-th `p ^ n`-th root of unity in `R` from an element of `ker (unitsUntilt R p)`. -/
 noncomputable def tiltToRoot (ε : (unitsUntilt R p).ker) (n : ℕ) :
     rootsOfUnity (p ^ n) R :=
   let u : Rˣ := Units.map (untiltRoot n : PreTilt R p →* R) (ε.1 : (PreTilt R p)ˣ)
@@ -288,6 +266,8 @@ noncomputable def tiltToRoot (ε : (unitsUntilt R p).ker) (n : ℕ) :
     rw [untiltRoot_pow]
     exact congrArg Units.val ε.2⟩
 
+/-- The underlying additive homomorphism from `ker (unitsUntilt R p)` into
+`muTateGlobal (Spec (.of R)) p`. -/
 noncomputable def tiltRootsToMuTateGlobal (R : Type u) [CommRing R] (p : ℕ)
     [Fact p.Prime] [Fact ¬IsUnit (p : R)] [IsAdicComplete (Ideal.span {(p : R)}) R] :
     Additive (unitsUntilt R p).ker →+ muTateGlobal (Spec (.of R)) p where
@@ -409,11 +389,13 @@ end TiltBridge
 
 /-! ### Generic-fiber instantiation over complete algebraically closed extensions of `ℚ_[p]` -/
 
-/-- Over any complete algebraically closed ultrametric extension `C` of `ℚ_[p]`, the Kummer
-sequence for `p ^ n` is short exact on `Spec C`, and `PadicHodge.exists_isTateGenerator` produces
-a compatible system `s ∈ lim_n H⁰_ét(Spec C, μ_{p^n})` (pushed forward from `Spec (integers C)`
-via `tiltRootsEquivMuTateGlobal`) whose `n`-th component is a primitive `p ^ n`-th root of unity
-in `C` and maps into `ker (kummerConnecting)`. -/
+/-- Over any complete algebraically closed ultrametric extension `C` of `ℚ_[p]`,
+`PadicHodge.exists_isTateGenerator` produces a compatible system
+`s ∈ lim_n H⁰_ét(Spec C, μ_{p^n})` (pushed forward from `Spec (integers C)` via
+`tiltRootsEquivMuTateGlobal`) whose `n`-th component is a primitive `p ^ n`-th root of unity in
+`C`. For each `n`, the Kummer sequence for `p ^ n` is also short exact on `Spec C` and the image of
+`s.1 n` vanishes under `kummerConnecting` (both hold automatically since `p ^ n ≠ 0` in `C` and
+`H¹_ét(Spec C, μ_{p^n}) = 0` over the algebraically closed field `C`). -/
 theorem exists_compatible_primitive_mu_sections_genericFiber
     (p : ℕ) [Fact p.Prime] (C : Type*) [NormedField C] [IsUltrametricDist C]
     [NormedAlgebra ℚ_[p] C] [CompleteSpace C] [IsAlgClosed C] :

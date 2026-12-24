@@ -56,12 +56,8 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 /-- A finite separable field extension `L/k` gives an étale `k`-algebra. -/
 lemma algebraEtale_of_finite_isSeparable (k L : Type u) [Field k] [Field L] [Algebra k L]
     [Module.Finite k L] [Algebra.IsSeparable k L] : Algebra.Etale k L :=
-  (Algebra.Etale.iff_exists_algEquiv_prod (K := k) (A := L)).mpr
-    ⟨PUnit.{u + 1}, inferInstance, fun _ ↦ L, fun _ ↦ inferInstance, fun _ ↦ inferInstance,
-      { toFun := fun x _ ↦ x, invFun := fun f ↦ f PUnit.unit, left_inv := fun _ ↦ rfl,
-        right_inv := fun _ ↦ funext fun _ ↦ rfl, map_mul' := fun _ _ ↦ rfl,
-        map_add' := fun _ _ ↦ rfl, commutes' := fun _ ↦ rfl },
-      fun _ ↦ ⟨inferInstance, inferInstance⟩⟩
+  ⟨Algebra.FormallyEtale.of_isSeparable k L,
+    Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩
 
 /-- For a finite separable field extension `L/k`, `Spec L ⟶ Spec k` is étale. -/
 lemma etale_spec_of_finite_isSeparable (k L : Type u) [Field k] [Field L] [Algebra k L]
@@ -349,42 +345,6 @@ lemma galoisTensorEquivPi_tmul (k L : Type u) [Field k] [Field L] [Algebra k L]
     (fun _ _ ↦ Commute.all _ _) (a ⊗ₜ[k] b)) σ = a * σ b
   simp [Algebra.TensorProduct.lift_tmul]
 
-/-- The morphisms `Spec L ⟶ Spec (Gal(L/k) → L)` induced by evaluation at each `σ ∈ Gal(L/k)`
-are jointly surjective. -/
-private lemma spec_pi_eval_surjective (k L : Type u) [Field k] [Field L] [Algebra k L]
-    [FiniteDimensional k L] [IsGalois k L] :
-    ⋃ σ : Gal(L/k), Set.range (Spec.map (CommRingCat.ofHom
-      (Pi.evalRingHom (fun _ : Gal(L/k) ↦ L) σ))) = Set.univ := by
-  classical
-  ext p
-  simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
-  let p' : PrimeSpectrum (Gal(L/k) → L) := p
-  have hprod : (∏ σ : Gal(L/k), (1 - Pi.single σ (1 : L))) ∈ p'.asIdeal := by
-    have hz : (∏ σ : Gal(L/k), (1 - Pi.single σ (1 : L)) : Gal(L/k) → L) = 0 := by
-      ext τ
-      rw [Finset.prod_apply]
-      refine Finset.prod_eq_zero (Finset.mem_univ τ) ?_
-      simp
-    rw [hz]
-    exact p'.asIdeal.zero_mem
-  obtain ⟨σ, _, hσ⟩ := p'.isPrime.prod_mem_iff.mp hprod
-  refine ⟨σ, (default : Spec (.of L)), ?_⟩
-  apply PrimeSpectrum.ext
-  have hker : RingHom.ker (Pi.evalRingHom (fun _ : Gal(L/k) ↦ L) σ) ≤ p'.asIdeal := by
-    intro x hx
-    have hxσ : x σ = 0 := hx
-    have hmul : x = x * (1 - Pi.single σ (1 : L)) := by
-      ext τ
-      by_cases h : τ = σ
-      · subst h; simp [hxσ]
-      · simp [Pi.single_eq_of_ne h]
-    rw [hmul]
-    exact p'.asIdeal.mul_mem_left x hσ
-  have hmax : (RingHom.ker (Pi.evalRingHom (fun _ : Gal(L/k) ↦ L) σ)).IsMaximal :=
-    RingHom.ker_isMaximal_of_surjective _ (Function.surjective_eval σ)
-  change RingHom.ker (Pi.evalRingHom (fun _ : Gal(L/k) ↦ L) σ) = p'.asIdeal
-  exact hmax.eq_of_le p'.isPrime.ne_top hker
-
 private lemma spec_eval_comp_tensorEquiv_includeLeft (k L : Type u) [Field k] [Field L]
     [Algebra k L] [FiniteDimensional k L] [IsGalois k L] (σ : Gal(L/k)) :
     Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun _ : Gal(L/k) ↦ L) σ)) ≫
@@ -492,16 +452,16 @@ theorem galois_descent_existsUnique (k L : Type u) [Field k] [Field L] [Algebra 
                 ((congrArg (· ≫ π.left) (hfst σ)).trans (Category.id_comp π.left))))))
     have hι_cov : Sieve.ofArrows (fun _ : Gal(L/k) ↦ Z) ι ∈ X.smallEtaleTopology P := by
       rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
-      have hsurj := spec_pi_eval_surjective k L
       ext w
       simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
-      have hw : hP_iso.hom w ∈ Set.univ := Set.mem_univ _
-      rw [← hsurj, Set.mem_iUnion] at hw
-      obtain ⟨σ, z, hz⟩ := hw
+      obtain ⟨σ, z, hz⟩ := PrimeSpectrum.exists_comap_evalRingHom_eq
+        (hP_iso.hom w : PrimeSpectrum (Gal(L/k) → L))
       refine ⟨σ, z, ?_⟩
       change hP_iso.inv (Spec.map (CommRingCat.ofHom
         (Pi.evalRingHom (fun _ : Gal(L/k) ↦ L) σ)) z) = w
-      rw [hz]
+      have hz' : Spec.map (CommRingCat.ofHom
+          (Pi.evalRingHom (fun _ : Gal(L/k) ↦ L) σ)) z = hP_iso.hom w := hz
+      rw [hz']
       change (hP_iso.hom ≫ hP_iso.inv) w = w
       simp
     apply (hF_type.isSeparated _ hι_cov).ext
@@ -602,19 +562,8 @@ theorem subsingleton_etaleH1_gm_spec_field (k : Type u) [Field k] :
   have hf_inj : Function.Injective (S.f.hom.app (op Z)) := by
     have : Mono (S.f.hom.app (op Z)) := Limits.mono_of_isLimit_fork hker_fork
     exact (AddCommGrpCat.mono_iff_injective _).mp this
-  let isoL : CommRingCat.of L ≅ Γ(Z.left, ⊤) := (Scheme.ΓSpecIso (CommRingCat.of L)).symm
   let unitEquivL : Lˣ ≃* (Γ(Z.left, ⊤))ˣ :=
-    { toFun := Units.map isoL.hom.hom.toMonoidHom
-      invFun := Units.map isoL.inv.hom.toMonoidHom
-      left_inv := fun u ↦ by
-        apply Units.ext
-        change (isoL.hom ≫ isoL.inv).hom (u : L) = (u : L)
-        simp
-      right_inv := fun u ↦ by
-        apply Units.ext
-        change (isoL.inv ≫ isoL.hom).hom (u : Γ(Z.left, ⊤)) = (u : Γ(Z.left, ⊤))
-        simp
-      map_mul' := map_mul _ }
+    Units.mapEquiv (Scheme.ΓSpecIso (CommRingCat.of L)).symm.commRingCatIsoToRingEquiv.toMulEquiv
   have hunitEquivL_nat : ∀ (σ : Gal(L/k)) (u : Lˣ),
       Units.map (galoisAutMor k L σ).left.appTop.hom.toMonoidHom (unitEquivL u) =
         unitEquivL (σ • u) := by
@@ -785,19 +734,7 @@ noncomputable def kummerFieldEquiv (k : Type u) [Field k] (n : ℕ) (hn : (n : k
   let X := Spec (.of k)
   let hnX := isUnit_spec_natCast k n hn
   let isoΓ : kˣ ≃* (Γ(X, ⊤))ˣ :=
-    { toFun := Units.map (Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom.toMonoidHom
-      invFun := Units.map (Scheme.ΓSpecIso (CommRingCat.of k)).hom.hom.toMonoidHom
-      left_inv := fun u ↦ by
-        apply Units.ext
-        change ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫
-          (Scheme.ΓSpecIso (CommRingCat.of k)).hom).hom (u : k) = (u : k)
-        simp
-      right_inv := fun u ↦ by
-        apply Units.ext
-        change ((Scheme.ΓSpecIso (CommRingCat.of k)).hom ≫
-          (Scheme.ΓSpecIso (CommRingCat.of k)).inv).hom (u : Γ(X, ⊤)) = (u : Γ(X, ⊤))
-        simp
-      map_mul' := map_mul _ }
+    Units.mapEquiv (Scheme.ΓSpecIso (CommRingCat.of k)).symm.commRingCatIsoToRingEquiv.toMulEquiv
   let φ : kˣ →* Multiplicative (etaleH X (muSheaf X n) 1) :=
     (AddMonoidHom.toMultiplicative (kummerConnecting X n hnX)).comp isoΓ.toMonoidHom
   have hker : φ.ker = (powMonoidHom n : kˣ →* kˣ).range := by
