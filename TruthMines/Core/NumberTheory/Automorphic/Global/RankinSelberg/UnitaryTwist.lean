@@ -27,6 +27,12 @@ def globalRankinSelbergUnitary (Φ : (Fin n → Adele K) → ℂ) (ω : CFT.Heck
     (f h : GlobalRapidInput μ) (s : ℂ) : ℂ :=
   globalRankinSelberg Φ ω f h (s + mirabolicUnitaryShift n τ)
 
+@[simp] theorem globalRankinSelbergUnitary_zero (Φ : (Fin n → Adele K) → ℂ)
+    (ω : CFT.Hecke K) (f h : GlobalRapidInput μ) :
+    globalRankinSelbergUnitary Φ ω 0 f h = globalRankinSelberg Φ ω f h := by
+  funext z
+  simp [globalRankinSelbergUnitary,mirabolicUnitaryShift]
+
 /-- The shifted meromorphic function is the ordinary integral of the actual twisted
 Eisenstein kernel off its possible translated poles. -/
 theorem globalRankinSelbergUnitary_eq_integral (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ}
@@ -196,11 +202,11 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     apply MonoidHom.ext
     intro x
     apply Subtype.ext
-    simpa only [hω,hτ,splitCenterCharacterFactor_one_zero,one_mul] using hchars x.toAdd
+    simpa only [hω,hτ,splitCenterCharacterFactor_one_zero,one_mul,Multiplicative.ofAdd_toAdd] using hchars x.toAdd
   subst χ₂
   have h0 : ¬ AnalyticAt ℂ (globalRankinSelberg Φ 1
     (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1 := by
-    simpa [globalRankinSelbergUnitary,hω,hτ,mirabolicUnitaryShift] using hp
+    simpa only [hω,hτ,globalRankinSelbergUnitary_zero] using hp
   exact ⟨hω,hτ,rfl,(cuspPair_not_analytic_implies_equivalent hn χ₁ S T hS hT hIrS hIrT
     hΦ 1 f h hf hh x y hx hy h0).2.2⟩
 
