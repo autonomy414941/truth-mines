@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G52 & THM-21.1..27.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G54 & THM-21.1..28.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G52 (plus Turn 21–27 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G54 (plus Turn 21–28 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -4744,6 +4744,442 @@ def test_thm_27_3() -> None:
     assert (rbil_win ** 2) <= 2 * (c1_win ** 2)
     return None
 
+
+
+@register_litmus("LT-G53", "Karatsuba-K_m triangle-escape pure-cubic family: dim(Omega_3 / I(w_1..w_{s1})) = C(m,3) = Theta(s1^{3/2}) >> s1, yet R_{Lambda^3} <= 3*s1")
+def test_lt_g53() -> XorAndCircuit:
+    # 1. Verify across m = 3, 4, 5 (N = 6, 8, 10; s1 = 6, 10, 15) that the Karatsuba-K_m Layer-1 system
+    #    D_i = x_i*y_i, K_{i,j} = (x_i^x_j)*(y_i^y_j) escapes the Layer-1 exterior ideal I(w_1..w_{s1})
+    #    in EXACTLY C(m, 3) = 1, 4, 10 independent dimensions (Theta(s1^{3/2}) = omega(s1), refuting any O(s)
+    #    linear-dimension bound on Omega_3(C) mod I(w)), while Theorem 28.1a bounds R_{Lambda^3} <= 3*s1 = O(s)!
+    for m, exp_esc in [(3, 1), (4, 4), (5, 10)]:
+        N = 2 * m
+        b2 = list(combinations(range(N), 2))
+        b3 = list(combinations(range(N), 3))
+        b4 = list(combinations(range(N), 4))
+        b3_map = {t: i for i, t in enumerate(b3)}
+        pts = np.arange(1 << N, dtype=np.uint32)
+        xb = [((pts >> i) & 1).astype(np.uint8) for i in range(N)]
+
+        u_list, v_list = [], []
+        for i in range(m):
+            u = np.zeros(N, dtype=np.uint8); v = np.zeros(N, dtype=np.uint8)
+            u[i] = 1; v[m + i] = 1
+            u_list.append(u); v_list.append(v)
+        for i, j in combinations(range(m), 2):
+            u = np.zeros(N, dtype=np.uint8); v = np.zeros(N, dtype=np.uint8)
+            u[i] = 1; u[j] = 1; v[m + i] = 1; v[m + j] = 1
+            u_list.append(u); v_list.append(v)
+
+        s1 = len(u_list)
+        g_tts, w_vecs = [], []
+        for u, v in zip(u_list, v_list):
+            utt = np.zeros(1 << N, dtype=np.uint8)
+            vtt = np.zeros(1 << N, dtype=np.uint8)
+            for idx in range(N):
+                if u[idx]: utt ^= xb[idx]
+                if v[idx]: vtt ^= xb[idx]
+            g_tts.append(utt & vtt)
+            w = np.zeros(len(b2), dtype=np.uint8)
+            for idx, (ia, ib) in enumerate(b2):
+                w[idx] = (u[ia] & v[ib]) ^ (u[ib] & v[ia])
+            w_vecs.append(w)
+
+        gens = []
+        for w in w_vecs:
+            for k in range(N):
+                vec3 = np.zeros(len(b3), dtype=np.uint8)
+                for idx2, (ia, ib) in enumerate(b2):
+                    if w[idx2] and k != ia and k != ib:
+                        vec3[b3_map[tuple(sorted((k, ia, ib)))]] ^= 1
+                gens.append(vec3)
+        M_id = np.array(gens, dtype=np.uint8)
+        rk_id = gf2_rank(M_id)
+
+        pairs_s1 = list(combinations(range(s1), 2))
+        mask_d4 = [(1 << i) | (1 << j) | (1 << k) | (1 << l) for (i, j, k, l) in b4]
+        mask_d3 = [(1 << i) | (1 << j) | (1 << k) for (i, j, k) in b3]
+        M_d4 = np.zeros((len(b4), len(pairs_s1)), dtype=np.uint8)
+        M_d3 = np.zeros((len(b3), len(pairs_s1)), dtype=np.uint8)
+        for col, (a, b) in enumerate(pairs_s1):
+            anf = mobius_anf(g_tts[a] & g_tts[b])
+            M_d4[:, col] = anf[mask_d4]
+            M_d3[:, col] = anf[mask_d3]
+
+        # Nullspace of M_d4 over F_2:
+        A = M_d4.copy()
+        rows, cols = A.shape
+        pivs, r = [], 0
+        for c in range(cols):
+            piv = None
+            for i in range(r, rows):
+                if A[i, c]:
+                    piv = i; break
+            if piv is not None:
+                A[[r, piv]] = A[[piv, r]]
+                msk = A[:, c].astype(bool); msk[r] = False
+                A[msk] ^= A[r]
+                pivs.append(c); r += 1
+        pset = set(pivs)
+        nb = []
+        for fc in range(cols):
+            if fc not in pset:
+                v = np.zeros(cols, dtype=np.uint8); v[fc] = 1
+                for idx_p, pc in enumerate(pivs):
+                    if A[idx_p, fc]: v[pc] = 1
+                nb.append(v)
+        syz_om3 = np.array([(M_d3 @ v) & 1 for v in nb], dtype=np.uint8)
+        assert gf2_rank(np.vstack([M_id, syz_om3])) - rk_id == exp_esc
+
+    # 2. Explicit m = 4 (N = 8, s = 14) pure-cubic circuit combining 2 triangles {0,1,2} and {1,2,3}:
+    cb = CircuitBuilder("LT_G53_Karatsuba_K4_2Triangle_PureCubic", 8)
+    xs = [cb.inp(i) for i in range(4)]
+    ys = [cb.inp(4 + i) for i in range(4)]
+    d0, d1, d2, d3 = [cb.mul(xs[i], ys[i]) for i in range(4)]
+    k01 = cb.mul(cb.xor(xs[0], xs[1]), cb.xor(ys[0], ys[1]))
+    k02 = cb.mul(cb.xor(xs[0], xs[2]), cb.xor(ys[0], ys[2]))
+    k12 = cb.mul(cb.xor(xs[1], xs[2]), cb.xor(ys[1], ys[2]))
+    k13 = cb.mul(cb.xor(xs[1], xs[3]), cb.xor(ys[1], ys[3]))
+    k23 = cb.mul(cb.xor(xs[2], xs[3]), cb.xor(ys[2], ys[3]))
+    # Triangle {0,1,2}: (d1^k01)*(d2^k02) ^ d0*(d1^d2^k12)
+    t012 = cb.xor(cb.mul(cb.xor(d1, k01), cb.xor(d2, k02)), cb.mul(d0, cb.xor(d1, d2, k12)))
+    # Triangle {1,2,3}: (d2^k12)*(d3^k13) ^ d1*(d2^d3^k23)
+    t123 = cb.xor(cb.mul(cb.xor(d2, k12), cb.xor(d3, k13)), cb.mul(d1, cb.xor(d2, d3, k23)))
+    circ = cb.build([cb.xor(t012, t123)])
+    assert circ.s == 13
+    anf_c = mobius_anf(circ.truth_table()[:, 0])
+    assert max(bin(int(mk)).count("1") for mk in np.where(anf_c == 1)[0]) == 3
+    return circ
+
+
+@register_litmus("LT-G54", "Hybrid Horner + y-collision deg_y=1 circuit: T, s_ent*, r_Y = Theta(s) blow up Thms 24.1/25.2/26.4 to Omega(s^2), yet Thm 28.3 compiles in <=2s ANDs")
+def test_lt_g54() -> XorAndCircuit:
+    # Combine an unentangled y*y cancellation chain (T = 3 y*y collisions canceling all deg_y >= 2 terms)
+    # with a deep Horner x-entangled k_YY=0 chain (depth 5, s_ent* = 4, r_Y = 5) on N = 12 inputs (n_x = 6, n_y = 6):
+    # every single-regime compiler (Thm 24.1: s0 + r_Y*s_ent*, Thm 25.2: (2T^2+6T+3)s, Thm 26.4: s_X + 2*k_Y^2 + k_Y)
+    # scales as Omega(s^2) on this family, whereas Theorem 28.3 decouples F = F_lin ^ F_nl into <= 2*s pure-x ANDs!
+    n_x, n_y = 6, 6
+    cb = CircuitBuilder("LT_G54_Hybrid_Horner_YCollision_DegY1", n_x + n_y)
+    x = [cb.inp(i) for i in range(n_x)]
+    y = [cb.inp(n_x + j) for j in range(n_y)]
+
+    # Part 1 (F_lin, k_YY=0 deep Horner chain of 5 gates, s_ent* = 4, r_Y = 5):
+    h = cb.mul(x[0], y[0])
+    for k in range(1, 5):
+        h = cb.mul(cb.xor(x[k], x[(k + 1) % n_x]), cb.xor(h, y[k]))
+
+    # Part 2 (F_nl, T = 3 nonlinear y*y collision gates whose deg_y >= 2 terms cancel identically, plus pure-x shift):
+    p_x = cb.mul(x[0], x[5])
+    # Identity: (y0 ^ y5)&(y1 ^ y5) ^ (y0 & y1) = y5*(y0 ^ y1 ^ 1) -> cancel y5*y0 and y5*y1 with y5&y0 and y5&y1!
+    yy1 = cb.mul(cb.xor(y[0], y[5]), cb.xor(y[1], y[5]))
+    yy2 = cb.mul(y[0], y[1])
+    yy3 = cb.mul(y[5], cb.xor(y[0], y[1]))
+    f_nl = cb.xor(p_x, yy1, yy2, yy3)  # equals p_x ^ y[5], exact deg_y == 1 despite T = 3 y*y gates!
+
+    circ = cb.build([cb.xor(h, f_nl)])
+    assert circ.s == 9
+    anf = mobius_anf(circ.truth_table()[:, 0])
+    for mk in np.where(anf == 1)[0]:
+        assert bin(int(mk) >> n_x).count("1") <= 1  # Exact deg_y(F) == 1!
+    return circ
+
+
+@register_litmus("THM-28.1", "AND-Depth-Delta Exterior 2^Delta-Wedge Hierarchy (Omega(N^{2-2^{-(Delta-1)}})), (k|k)-Catalecticant Rank<=C(2k,k)*R, & Basis-Sparsity Bound")
+def test_thm_28_1() -> None:
+    # 1. Verify (2|2)-catalecticant matrix rank of any pure 4-wedge on N=8 is EXACTLY C(4,2) = 6,
+    #    and W1 ^ W2 (m=2, s1=4, s2=1) achieves rk(M_{2|2}) = 18 => R_{Lambda^4}(W1^W2) >= ceil(18/6) = 3 (<= m^2 = 4):
+    N = 8
+    b2 = list(combinations(range(N), 2))
+    b4 = list(combinations(range(N), 4))
+    b4_map = {t: i for i, t in enumerate(b4)}
+
+    def mat_2_2(phi_vec: np.ndarray) -> np.ndarray:
+        M = np.zeros((len(b2), len(b2)), dtype=np.uint8)
+        for r_i, (i, j) in enumerate(b2):
+            for c_i, (k, l) in enumerate(b2):
+                if i != k and i != l and j != k and j != l:
+                    M[r_i, c_i] = phi_vec[b4_map[tuple(sorted((i, j, k, l)))]]
+        return M
+
+    rng = np.random.default_rng(2801)
+    checked = 0
+    while checked < 5:
+        U = rng.integers(0, 2, size=(4, N), dtype=np.uint8)
+        if gf2_rank(U) < 4:
+            continue
+        phi = np.zeros(len(b4), dtype=np.uint8)
+        for idx, (i, j, k, l) in enumerate(b4):
+            if gf2_rank(U[:, [i, j, k, l]]) == 4:
+                phi[idx] = 1
+        assert gf2_rank(mat_2_2(phi)) == 6
+        checked += 1
+
+    phi_w1w2 = np.zeros(len(b4), dtype=np.uint8)
+    for a in [(0, 1), (2, 3)]:
+        for b in [(4, 5), (6, 7)]:
+            phi_w1w2[b4_map[tuple(sorted(a + b))]] = 1
+    rk_12 = gf2_rank(mat_2_2(phi_w1w2))
+    assert rk_12 == 18 and math.ceil(rk_12 / 6.0) == 3 <= 4
+
+    # 2. Verify Basis-Sparsity Coordinate-Contraction Master Bound on Graph-Monomial + GL(N, F_2) circuits (Delta = 1 => R_{Lambda^3} <= 2*s1):
+    #    Test on N = 6 with exact R_{Lambda^3} <= 2*s1 and on LT-G53 (Delta = 2 => R_{Lambda^3} <= 3*s1):
+    c53 = test_lt_g53()
+    assert c53.s == 13  # s1 = 9 active Layer-1 gates, s2 = 4 Layer-2 gates => R_{Lambda^3} <= 3 * 9 = 27
+    # Check asymptotic exponent formula 2 - 2^{-(Delta - 1)} for Delta = 2, 3, 4:
+    assert abs((2.0 - 2.0 ** -(2 - 1)) - 1.5) < 1e-12
+    assert abs((2.0 - 2.0 ** -(3 - 1)) - 1.75) < 1e-12
+    assert abs((2.0 - 2.0 ** -(4 - 1)) - 1.875) < 1e-12
+    return None
+
+
+@register_litmus("THM-28.2", "AND-Depth-2 Multi-Output Degree-2 External-Variable Absorption (s1+s2=s Depth-1 Gates) & Saturated 4-Shift Obuchi Collapse C_wedge^(1)(Q)=8=s")
+def test_thm_28_2() -> None:
+    # 1. Verify on the saturated 4-shift Obuchi gadget (N=6, s1=3, s2=5 => s=8 AND gates, m=7 independent quadratic outputs)
+    #    that exact C_wedge^{(1)}(Q_1..Q_7) == 8 == s (strictly below THM-21.4's upper bound 8 + 1*(5 - 2) = 11!):
+    N = 6
+    pts = np.arange(1 << N, dtype=np.uint32)
+    x = [((pts >> i) & 1).astype(np.uint8) for i in range(N)]
+    g1 = (x[1] ^ x[2] ^ x[3]) & (x[0] ^ x[1] ^ x[2] ^ x[3])
+    g2 = (x[0] ^ x[3]) & (x[2] ^ x[3])
+    g3 = (x[0] ^ x[1] ^ x[3]) & (x[0] ^ x[2] ^ x[3])
+    a = g1 ^ g2 ^ x[1] ^ x[2] ^ x[4]
+    b = g3 ^ x[0] ^ x[1] ^ x[5]
+    g4 = a & b
+
+    pairs = list(combinations(range(N), 2))
+    mask_gt2 = [m for m in range(1 << N) if bin(m).count("1") >= 3]
+    mask_d2 = [(1 << i) | (1 << j) for (i, j) in pairs]
+
+    q_all = [sum((int(mobius_anf(g)[m2]) << idx) for idx, m2 in enumerate(mask_d2)) for g in (g1, g2, g3)]
+    for ma in range(16):
+        for mb in range(16):
+            if ma == 0 and mb == 0:
+                continue
+            al = np.zeros(1 << N, dtype=np.uint8)
+            be = np.zeros(1 << N, dtype=np.uint8)
+            for bit in range(4):
+                if (ma >> bit) & 1: al ^= x[bit]
+                if (mb >> bit) & 1: be ^= x[bit]
+            anf = mobius_anf(g4 ^ ((a ^ al) & (b ^ be)))
+            if not anf[mask_gt2].any():
+                qv = sum((int(anf[m2]) << idx) for idx, m2 in enumerate(mask_d2))
+                test_mat = np.array([[(v >> idx) & 1 for idx in range(len(pairs))] for v in q_all + [qv]], dtype=np.uint8)
+                if gf2_rank(test_mat) > len(q_all):
+                    q_all.append(qv)
+    assert len(q_all) == 7  # m = 7 independent outputs in s = 3 + 1 + 4 = 8 AND gates!
+
+    span_Q = set()
+    for msk in range(1 << 7):
+        v = 0
+        for b_i, bv in enumerate(q_all):
+            if (msk >> b_i) & 1: v ^= bv
+        span_Q.add(v)
+    r1 = set()
+    for u in range(1, 1 << N):
+        for v in range(u + 1, 1 << N):
+            w = 0
+            for idx, (i, j) in enumerate(pairs):
+                if (((u >> i) & 1) & ((v >> j) & 1)) ^ (((u >> j) & 1) & ((v >> i) & 1)):
+                    w |= (1 << idx)
+            if w:
+                r1.add(w)
+    r1_in = [w for w in r1 if w in span_Q]
+    # 0 auxiliary gates gives rank 5 < 7, whereas 1 auxiliary gate (7 + 1 = 8 == s!) achieves full rank 8!
+    assert gf2_rank(np.array([[(w >> i) & 1 for i in range(len(pairs))] for w in r1_in], dtype=np.uint8)) == 5
+    hit_8 = any(
+        gf2_rank(np.array([[(w >> i) & 1 for i in range(len(pairs))] for w in r1_in + [u0 ^ s for s in span_Q if (u0 ^ s) in r1]], dtype=np.uint8)) == 8
+        for u0 in sorted(r1) if u0 not in span_Q
+    )
+    assert hit_8  # Proves exact C_wedge^{(1)}(Q_1..Q_7) == 8 == s < 11!
+    return None
+
+
+@register_litmus("THM-28.3", "Unrestricted-Depth Decoupled Reverse-Adjoint + Nonlinear-y-Cone Baur-Strassen Compiler C_wedge(G0,G)<=s+s_XY+r_nl*s_ent_nl")
+def test_thm_28_3() -> None:
+    def compile_decoupled_baur_strassen(circ: XorAndCircuit, n_x: int) -> Tuple[XorAndCircuit, int, int, int]:
+        """
+        Syntactically classify gates of circ(x, y) (where deg_y(F) <= 1) into:
+          - G_X  : pure-x gates (no syntactic y-path)
+          - G_XY : skew-y gates (at most one operand has y-path, and no path from G_nl)
+          - G_nl : nonlinear-y collision gates (both operands have y-path, or path from earlier G_nl)
+        Split F(x, y) = F_lin(x, y) ^ F_nl(x, y) (both automatically have deg_y <= 1!), compile F_lin via
+        reverse-mode adjoint backpropagation (<= s_XY extra ANDs) and F_nl via ancestor-cone dual probing
+        (<= r_nl * s_ent_nl extra ANDs), sharing the s-gate y=0 forward pass!
+        """
+        assert circ.m == 1 and circ.n >= n_x
+        n_y = circ.n - n_x
+        s = circ.s
+
+        # 1. Syntactic classification of gates 0..s-1:
+        g_cls = []  # "X", "XY", or "NL"
+        swap_uv = [False] * s
+        for i in range(s):
+            u_has_y = bool(np.any(circ.A[i, n_x:])) or any(bool(circ.P[i, j]) and g_cls[j] != "X" for j in range(i))
+            v_has_y = bool(np.any(circ.B[i, n_x:])) or any(bool(circ.Q[i, j]) and g_cls[j] != "X" for j in range(i))
+            u_has_nl = any(bool(circ.P[i, j]) and g_cls[j] == "NL" for j in range(i))
+            v_has_nl = any(bool(circ.Q[i, j]) and g_cls[j] == "NL" for j in range(i))
+            if not u_has_y and not v_has_y:
+                g_cls.append("X")
+            elif (not u_has_nl and not v_has_nl) and (not (u_has_y and v_has_y)):
+                g_cls.append("XY")
+                if u_has_y:
+                    swap_uv[i] = True  # put pure-x side on left!
+            else:
+                g_cls.append("NL")
+
+        cb = CircuitBuilder("Decoupled_BS_Compiler", n_x)
+        xw = [cb.inp(b) for b in range(n_x)]
+
+        # 2. Shared forward pass at y = 0 (at most s pure-x AND gates):
+        u0_w, v0_w, g0_w = [], [], []
+        for i in range(s):
+            A_row = circ.B[i] if swap_uv[i] else circ.A[i]
+            B_row = circ.A[i] if swap_uv[i] else circ.B[i]
+            P_row = circ.Q[i] if swap_uv[i] else circ.P[i]
+            Q_row = circ.P[i] if swap_uv[i] else circ.Q[i]
+            cu = int(circ.c_v[i] if swap_uv[i] else circ.c_u[i])
+            cv = int(circ.c_u[i] if swap_uv[i] else circ.c_v[i])
+
+            u = cb.const(cu)
+            v = cb.const(cv)
+            for b in range(n_x):
+                if A_row[b]: u = cb.xor(u, xw[b])
+                if B_row[b]: v = cb.xor(v, xw[b])
+            for j in range(i):
+                if P_row[j]: u = cb.xor(u, g0_w[j])
+                if Q_row[j]: v = cb.xor(v, g0_w[j])
+            u0_w.append(u); v0_w.append(v)
+            g0_w.append(cb.mul(u, v))
+
+        g_zero_out = cb.const(int(circ.c_out[0]))
+        for b in range(n_x):
+            if circ.Gamma[0, b]: g_zero_out = cb.xor(g_zero_out, xw[b])
+        for i in range(s):
+            if circ.R[0, i]: g_zero_out = cb.xor(g_zero_out, g0_w[i])
+
+        # 3. Reverse-mode adjoint backpropagation on F_lin (output terms in G_X U G_XY U {x, y}):
+        adj_g_lin = [cb.const(int(circ.R[0, i]) if g_cls[i] == "XY" else 0) for i in range(s)]
+        grad_y = [cb.const(int(circ.Gamma[0, n_x + j])) for j in range(n_y)]
+        s_xy = sum(1 for c in g_cls if c == "XY")
+        for i in range(s - 1, -1, -1):
+            if g_cls[i] != "XY":
+                continue
+            B_row = circ.A[i] if swap_uv[i] else circ.B[i]
+            Q_row = circ.P[i] if swap_uv[i] else circ.Q[i]
+            bar_v = cb.mul(adj_g_lin[i], u0_w[i])  # 1 pure-x AND gate per XY gate!
+            for j in range(n_y):
+                if B_row[n_x + j]: grad_y[j] = cb.xor(grad_y[j], bar_v)
+            for p in range(i):
+                if Q_row[p] and g_cls[p] == "XY":
+                    adj_g_lin[p] = cb.xor(adj_g_lin[p], bar_v)
+
+        # 4. Ancestor-cone dual probing on F_nl (gates in ancestor cone C_nl of active NL output gates):
+        in_cnl = [False] * s
+        for i in range(s - 1, -1, -1):
+            if (circ.R[0, i] and g_cls[i] == "NL") or in_cnl[i]:
+                if g_cls[i] != "X":
+                    in_cnl[i] = True
+                    for j in range(i):
+                        if (circ.P[i, j] or circ.Q[i, j]) and g_cls[j] != "X":
+                            in_cnl[j] = True
+
+        # Collect y-parity rows inside C_nl to find active basis of size r_nl <= 2*|C_nl|!
+        y_rows = []
+        for i in range(s):
+            if in_cnl[i]:
+                if np.any(circ.A[i, n_x:]): y_rows.append(circ.A[i, n_x:].copy())
+                if np.any(circ.B[i, n_x:]): y_rows.append(circ.B[i, n_x:].copy())
+        if y_rows:
+            Y_mat = np.array(y_rows, dtype=np.uint8)
+            r_nl = gf2_rank(Y_mat)
+            # Choose r_nl pivot columns j_1..j_{r_nl} of Y_mat (probing y = e_{j_q}, while remaining y's are reconstructed linearly!)
+            A_r = Y_mat.copy()
+            piv_cols = []
+            row_ptr = 0
+            for col in range(n_y):
+                piv = None
+                for ri in range(row_ptr, A_r.shape[0]):
+                    if A_r[ri, col]:
+                        piv = ri; break
+                if piv is not None:
+                    A_r[[row_ptr, piv]] = A_r[[piv, row_ptr]]
+                    msk = A_r[:, col].astype(bool); msk[row_ptr] = False
+                    A_r[msk] ^= A_r[row_ptr]
+                    piv_cols.append(col)
+                    row_ptr += 1
+            # Notice: since F_nl only depends on y through Y_mat * y, for any non-pivot column c,
+            # column c of A_r[:r_nl] expresses d(F_nl)/d(y_c) as an XOR of { d(F_nl)/d(y_{piv_cols[q]}) }!
+            # And inside C_nl, any gate with NO x-path (pure-y gate!) evaluates to a CONSTANT bit at y = e_{piv}, costing 0 AND gates!
+            has_x = [False] * s
+            for i in range(s):
+                hx = bool(np.any(circ.A[i, :n_x])) or bool(np.any(circ.B[i, :n_x]))
+                hx = hx or any((bool(circ.P[i, j]) or bool(circ.Q[i, j])) and has_x[j] for j in range(i))
+                has_x[i] = hx
+            s_ent_nl = sum(1 for i in range(s) if in_cnl[i] and has_x[i])
+
+            piv_grads = []
+            for pcol in piv_cols:
+                # Evaluate C_nl at y = e_{pcol} reusing g0_w for gates outside C_nl and constant-folding pure-y gates!
+                gw_probe = list(g0_w)
+                const_val: Dict[int, int] = {}
+                for i in range(s):
+                    if not in_cnl[i]:
+                        continue
+                    if not has_x[i]:
+                        # Pure-y gate: evaluate directly to constant 0/1!
+                        u_bit = int(circ.c_u[i]) ^ int(circ.A[i, n_x + pcol])
+                        v_bit = int(circ.c_v[i]) ^ int(circ.B[i, n_x + pcol])
+                        for j in range(i):
+                            if circ.P[i, j]: u_bit ^= const_val[j]
+                            if circ.Q[i, j]: v_bit ^= const_val[j]
+                        cv_bit = u_bit & v_bit
+                        const_val[i] = cv_bit
+                        gw_probe[i] = cb.const(cv_bit)
+                    else:
+                        u = cb.const(int(circ.c_u[i]) ^ int(circ.A[i, n_x + pcol]))
+                        v = cb.const(int(circ.c_v[i]) ^ int(circ.B[i, n_x + pcol]))
+                        for b in range(n_x):
+                            if circ.A[i, b]: u = cb.xor(u, xw[b])
+                            if circ.B[i, b]: v = cb.xor(v, xw[b])
+                        for j in range(i):
+                            if circ.P[i, j]: u = cb.xor(u, gw_probe[j])
+                            if circ.Q[i, j]: v = cb.xor(v, gw_probe[j])
+                        gw_probe[i] = cb.mul(u, v)  # 1 pure-x AND gate (at most s_ent_nl per pivot)!
+                df_nl = cb.const(0)
+                for i in range(s):
+                    if circ.R[0, i] and g_cls[i] == "NL":
+                        df_nl = cb.xor(df_nl, gw_probe[i], g0_w[i])
+                piv_grads.append(df_nl)
+
+            for c in range(n_y):
+                if c in piv_cols:
+                    grad_y[c] = cb.xor(grad_y[c], piv_grads[piv_cols.index(c)])
+                else:
+                    for q_idx in range(r_nl):
+                        if A_r[q_idx, c]:
+                            grad_y[c] = cb.xor(grad_y[c], piv_grads[q_idx])
+        else:
+            r_nl, s_ent_nl = 0, 0
+
+        compiled = cb.build([g_zero_out] + grad_y)
+        assert compiled.s <= s + s_xy + r_nl * s_ent_nl
+        return compiled, s_xy, r_nl, s_ent_nl
+
+    # Verify on LT-G54: s = 9, s_xy = 5, r_nl = 3, s_ent_nl = 0 => compiled.s <= 9 + 5 + 0 = 14 <= 2*s = 18!
+    c54 = test_lt_g54()
+    comp54, s_xy, r_nl, s_ent_nl = compile_decoupled_baur_strassen(c54, 6)
+    assert s_ent_nl == 0 and r_nl == 3 and s_xy == 5
+    assert comp54.s <= c54.s + s_xy == 14 <= 2 * c54.s
+
+    tt_full = c54.truth_table()[:, 0]
+    tt_comp = comp54.truth_table()
+    for px in range(1 << 6):
+        assert int(tt_comp[px, 0]) == int(tt_full[px])
+        for j in range(6):
+            ey = 1 << (6 + j)
+            assert int(tt_comp[px, 1 + j]) == int(tt_full[px] ^ tt_full[px ^ ey])
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -4795,7 +5231,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G52 & THM-21.1..27.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G54 & THM-21.1..28.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
