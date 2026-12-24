@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
 public import TruthMines.Core.Geometry.TorusSpectralDual
+public import TruthMines.Core.Analysis.FiniteProductSum
 
 @[expose] public section
 
@@ -436,28 +437,9 @@ private theorem intWeight_summable : Summable intWeight := by
   linarith [abs_add_le (n:ℝ) (1/2:ℝ), show |(1/2:ℝ)|=1/2 by norm_num]
 
 private theorem gridWeight_summable (d : ℕ) :
-    Summable (fun n : KVec d => ∏ i, intWeight (n i)) := by
-  induction d with
-  | zero => exact (hasSum_fintype _).summable
-  | succ d ih =>
-    let e := Fin.consEquiv (fun _ : Fin (d+1) => ℤ)
-    let w : KVec d → ℝ := fun n => ∏ i, intWeight (n i)
-    apply e.summable_iff.mp
-    have he : (fun p : ℤ × KVec d => ∏ i, intWeight (e p i)) =
-        (fun p => intWeight p.1 * w p.2) := by
-      funext p
-      rw [Fin.prod_univ_succ]
-      rfl
-    change Summable (fun p : ℤ × KVec d => ∏ i, intWeight (e p i))
-    rw [he]
-    have hnn (p : ℤ × KVec d) : 0 ≤ intWeight p.1 * w p.2 := by
-      dsimp only [w, intWeight]
-      positivity
-    refine (summable_prod_of_nonneg hnn).mpr ⟨fun x => ih.mul_left (intWeight x), ?_⟩
-    have hh (x : ℤ) : (∑' y : KVec d, intWeight x * w y) = intWeight x * ∑' y : KVec d, w y :=
-      tsum_mul_left
-    simp_rw [hh]
-    exact intWeight_summable.mul_right _
+    Summable (fun n : KVec d => ∏ i, intWeight (n i)) :=
+  (TruthMines.Core.Analysis.summable_norm_prod_and_tsum (fun _ : Fin d => intWeight)
+    (fun _ => intWeight_summable.norm)).1.of_norm
 
 /-- The fixed polynomially weighted order-zero Fourier-transform
 seminorms controlling every quantized mode on a compact physical cut. -/
