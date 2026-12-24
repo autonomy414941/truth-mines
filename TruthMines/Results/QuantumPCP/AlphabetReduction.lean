@@ -39,6 +39,15 @@ alphabet/locality-reduction pipelines targeting
    `energy H (encode Ψ) ≤ |L| * energy H (encode (eprVec L)) * ‖Ψ‖²` across **all** logical
    bipartite states `Ψ : L × L → ℂ`, and vanishes identically whenever the encoded EPR consistency
    state has zero energy.
+4. **Single-Sided Marginal Invariance and Non-Expanding General-Unitary Bipartite EPR Ceiling**
+   (`epr_leftMul_overlap`, `epr_leftMul_eq_rightTranspose`,
+   `nonexpanding_unitary_bipartite_epr_exists_le`):
+   For any local dimension `d ≥ 2`, block width `R ≥ 1`, **arbitrary non-stabilizer unitaries**
+   `V_u, V_v ∈ U(d^R)`, unit-norm ancilla state `χ : β → ℂ`, and weighted `k₀`-local contraction
+   sum `H = ∑ i ∈ I, w_i • h_i` (`0 ≼ h_i ≼ 1`) across the `2 R` physical qudits of `W_u × W_v`
+   coupled arbitrarily to `β`, there always exists a unit-norm logical state `Ψ` strictly
+   orthogonal to `eprVec (QuditBasis d R)` (`overlap (eprVec _) Ψ = 0`) whose physical energy
+   exceeds that of the encoded `R`-qudit EPR state by at most `(k₀ / (2 R)) * (∑ i ∈ I, w_i)`.
 -/
 
 @[expose] public section
@@ -1169,5 +1178,598 @@ theorem bipartite_knillLaflamme_epr_energy_eq_zero
     rw [Matrix.sum_mulVec, dotProduct_sum, Complex.re_sum]
     exact Finset.sum_nonneg fun i hi => energy_nonneg_of_posSemidef (hPSD i hi) _
   linarith
+
+/-! ### Part 5: Non-Expanding General-Unitary Bipartite EPR Ceiling (`≤ ε_YES + k₀ / (2 R)`) -/
+
+/-- Overlap between `eprVec L` and `((K ⊗ₖ 1) *ᵥ eprVec L)` equals `|L|⁻¹ * trace K`. -/
+lemma epr_leftMul_overlap {L : Type*} [Fintype L] [DecidableEq L] [Nonempty L]
+    (K : Matrix L L ℂ) :
+    Kitaev.overlap (eprVec L) (((K ⊗ₖ (1 : Matrix L L ℂ)) *ᵥ eprVec L)) =
+      (((1 / (Fintype.card L : ℝ)) : ℝ) : ℂ) * Matrix.trace K := by
+  unfold Kitaev.overlap eprVec Matrix.trace
+  simp only [dotProduct, Matrix.mulVec, Matrix.kroneckerMap_apply, Matrix.one_apply,
+    Fintype.sum_prod_type, Pi.star_apply, Matrix.diag_apply]
+  have hPos : (0 : ℝ) < (Fintype.card L : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  let c : ℂ := ((1 / Real.sqrt (Fintype.card L) : ℝ) : ℂ)
+  have hcStar : star c = c := by
+    dsimp only [c]; exact Complex.conj_ofReal _
+  have hcSq : c * c = (((1 / (Fintype.card L : ℝ)) : ℝ) : ℂ) := by
+    dsimp only [c]
+    rw [← Complex.ofReal_mul, div_mul_div_comm, one_mul, Real.mul_self_sqrt (le_of_lt hPos)]
+  have hOuter : ∀ x : L,
+      (∑ y : L, star (if x = y then c else 0) *
+        ∑ a : L, ∑ b : L, K x a * (if y = b then (1 : ℂ) else 0) * (if a = b then c else 0)) =
+        (c * c) * K x x := by
+    intro x
+    rw [Finset.sum_eq_single x]
+    · simp only [↓reduceIte, hcStar]
+      have hInner : (∑ a : L, ∑ b : L, K x a * (if x = b then (1 : ℂ) else 0) *
+          (if a = b then c else 0)) = K x x * c := by
+        rw [Finset.sum_eq_single x]
+        · rw [Finset.sum_eq_single x]
+          · simp
+          · intro b _ hb; simp [hb.symm]
+          · intro hm; exact False.elim (hm (Finset.mem_univ x))
+        · intro a _ ha
+          refine Finset.sum_eq_zero fun b _ => ?_
+          by_cases hxb : x = b
+          · subst hxb; simp [ha]
+          · simp [hxb]
+        · intro hm; exact False.elim (hm (Finset.mem_univ x))
+      rw [hInner]; ring
+    · intro y _ hy; simp [hy.symm]
+    · intro hm; exact False.elim (hm (Finset.mem_univ x))
+  change (∑ x : L, ∑ y : L, star (if x = y then c else 0) *
+      ∑ a : L, ∑ b : L, K x a * (if y = b then (1 : ℂ) else 0) * (if a = b then c else 0)) = _
+  simp_rw [hOuter, ← Finset.mul_sum, hcSq]
+
+/-- **EPR Transpose Trick**: `((K ⊗ₖ 1) *ᵥ eprVec L) = ((1 ⊗ₖ Kᵀ) *ᵥ eprVec L)`. -/
+lemma epr_leftMul_eq_rightTranspose {L : Type*} [Fintype L] [DecidableEq L]
+    (K : Matrix L L ℂ) :
+    ((K ⊗ₖ (1 : Matrix L L ℂ)) *ᵥ eprVec L) = (((1 : Matrix L L ℂ) ⊗ₖ Kᵀ) *ᵥ eprVec L) := by
+  funext ⟨x, y⟩
+  unfold eprVec
+  simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Matrix.one_apply,
+    Matrix.transpose_apply, Fintype.sum_prod_type]
+  let c : ℂ := ((1 / Real.sqrt (Fintype.card L) : ℝ) : ℂ)
+  have hL : (∑ a : L, ∑ b : L, K x a * (if y = b then (1 : ℂ) else 0) *
+      (if a = b then c else 0)) = K x y * c := by
+    rw [Finset.sum_eq_single y]
+    · rw [Finset.sum_eq_single y]
+      · simp
+      · intro b _ hb; simp [hb.symm]
+      · intro hm; exact False.elim (hm (Finset.mem_univ y))
+    · intro a _ ha
+      refine Finset.sum_eq_zero fun b _ => ?_
+      by_cases hyb : y = b
+      · subst hyb; simp [ha]
+      · simp [hyb]
+    · intro hm; exact False.elim (hm (Finset.mem_univ y))
+  have hR : (∑ a : L, ∑ b : L, (if x = a then (1 : ℂ) else 0) * K b y *
+      (if a = b then c else 0)) = K x y * c := by
+    rw [Finset.sum_eq_single x]
+    · rw [Finset.sum_eq_single x]
+      · simp
+      · intro b _ hb; simp [hb.symm]
+      · intro hm; exact False.elim (hm (Finset.mem_univ x))
+    · intro a _ ha; simp [ha.symm]
+    · intro hm; exact False.elim (hm (Finset.mem_univ x))
+  exact hL.trans hR.symm
+
+/-- Overlap between `eprVec L` and `((1 ⊗ₖ K) *ᵥ eprVec L)` equals `|L|⁻¹ * trace K`. -/
+lemma epr_rightMul_overlap {L : Type*} [Fintype L] [DecidableEq L] [Nonempty L]
+    (K : Matrix L L ℂ) :
+    Kitaev.overlap (eprVec L) (((1 : Matrix L L ℂ) ⊗ₖ K) *ᵥ eprVec L) =
+      (((1 / (Fintype.card L : ℝ)) : ℝ) : ℂ) * Matrix.trace K := by
+  have hTr : ((1 : Matrix L L ℂ) ⊗ₖ K) *ᵥ eprVec L =
+      ((Kᵀ ⊗ₖ (1 : Matrix L L ℂ)) *ᵥ eprVec L) := by
+    simpa using (epr_leftMul_eq_rightTranspose (Kᵀ)).symm
+  rw [hTr, epr_leftMul_overlap, Matrix.trace_transpose]
+
+/-- Any isometric matrix `W` (`Wᴴ * W = 1`) preserves `Kitaev.vectorNormSq`. -/
+private lemma vectorNormSq_mulVec_of_isometry {α γ : Type*} [Fintype α] [Fintype γ] [DecidableEq γ]
+    {W : Matrix α γ ℂ} (hW : Wᴴ * W = 1) (v : γ → ℂ) :
+    Kitaev.vectorNormSq (W *ᵥ v) = Kitaev.vectorNormSq v := by
+  have hDot : star (W *ᵥ v) ⬝ᵥ (W *ᵥ v) = star v ⬝ᵥ v := by
+    calc
+      star (W *ᵥ v) ⬝ᵥ (W *ᵥ v)
+        = star ((Wᴴ)ᴴ *ᵥ v) ⬝ᵥ (W *ᵥ v) := by rw [Matrix.conjTranspose_conjTranspose]
+      _ = star v ⬝ᵥ (Wᴴ *ᵥ (W *ᵥ v)) := (star_dot_mulVec _ _ _).symm
+      _ = star v ⬝ᵥ ((Wᴴ * W) *ᵥ v) := by rw [Matrix.mulVec_mulVec]
+      _ = star v ⬝ᵥ v := by rw [hW, Matrix.one_mulVec]
+  have hRe := congrArg Complex.re hDot
+  change (Kitaev.overlap (W *ᵥ v) (W *ᵥ v)).re = (Kitaev.overlap v v).re at hRe
+  simpa [overlap_self_eq_vectorNormSq] using hRe
+
+/-- Canonical equivalence splitting `2 * R` (`R + R`) qudits into left `R` qudits (`W_u`) and right
+`R` qudits (`W_v`). -/
+def bipartiteQuditEquiv (d R : ℕ) :
+    QuditBasis d R × QuditBasis d R ≃ QuditBasis d (R + R) where
+  toFun p j :=
+    if h : j.val < R then p.1 ⟨j.val, h⟩
+    else p.2 ⟨j.val - R, by omega⟩
+  invFun w :=
+    (fun i => w ⟨i.val, by omega⟩, fun i => w ⟨R + i.val, by omega⟩)
+  left_inv p := by
+    rcases p with ⟨u, v⟩
+    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+    · dsimp only
+      split_ifs with h
+      · rfl
+      · exact False.elim (h i.isLt)
+    · dsimp only
+      split_ifs with h
+      · omega
+      · exact congrArg v (Fin.ext (Nat.add_sub_cancel_left R i.val))
+  right_inv w := by
+    funext j
+    dsimp only
+    split_ifs with h
+    · rfl
+    · exact congrArg w (Fin.ext (by change R + (j.val - R) = j.val; omega))
+
+private lemma kronecker_isometry {L : Type*} [Fintype L] [DecidableEq L]
+    {A B : Matrix L L ℂ} (hA : Aᴴ * A = 1) (hB : Bᴴ * B = 1) :
+    (A ⊗ₖ B)ᴴ * (A ⊗ₖ B) = 1 := by
+  ext ⟨x₁, y₁⟩ ⟨x₂, y₂⟩
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
+    Fintype.sum_prod_type, star_mul', Matrix.one_apply, Prod.mk.injEq]
+  have hFactor :
+      (∑ a : L, ∑ b : L, (star (A a x₁) * star (B b y₁)) * (A a x₂ * B b y₂)) =
+        (∑ a : L, star (A a x₁) * A a x₂) * (∑ b : L, star (B b y₁) * B b y₂) := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b _ => by ring
+  rw [hFactor]
+  have hAe := congrFun (congrFun hA x₁) x₂
+  have hBe := congrFun (congrFun hB y₁) y₂
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] at hAe hBe
+  rw [hAe, hBe]
+  by_cases hx : x₁ = x₂ <;> by_cases hy : y₁ = y₂ <;> simp [hx, hy]
+
+private lemma kronecker_mulVec_mul {L : Type*} [Fintype L]
+    (A₁ B₁ A₂ B₂ : Matrix L L ℂ) (v : L × L → ℂ) :
+    (A₁ ⊗ₖ B₁) *ᵥ ((A₂ ⊗ₖ B₂) *ᵥ v) = ((A₁ * A₂) ⊗ₖ (B₁ * B₂)) *ᵥ v := by
+  rw [Matrix.mulVec_mulVec, Matrix.mul_kronecker_mul]
+
+/-- Physical state on `QuditBasis d (R + R) × β` obtained by encoding logical bipartite state `Ψ`
+under `(V_u ⊗ₖ V_v)` and tensoring with ancilla state `χ : β → ℂ`. -/
+def bipartitePhysicalState {d R : ℕ} {β : Type*}
+    (V_u V_v : Matrix (QuditBasis d R) (QuditBasis d R) ℂ) (χ : β → ℂ)
+    (Ψ : QuditBasis d R × QuditBasis d R → ℂ) :
+    QuditBasis d (R + R) × β → ℂ :=
+  fun wb => ((V_u ⊗ₖ V_v) *ᵥ Ψ) ((bipartiteQuditEquiv d R).symm wb.1) * χ wb.2
+
+lemma vectorNormSq_bipartitePhysicalState {d R : ℕ} {β : Type*} [Fintype β]
+    {V_u V_v : Matrix (QuditBasis d R) (QuditBasis d R) ℂ}
+    (hVu : V_uᴴ * V_u = 1) (hVv : V_vᴴ * V_v = 1)
+    {χ : β → ℂ} (hχ : Kitaev.vectorNormSq χ = 1)
+    (Ψ : QuditBasis d R × QuditBasis d R → ℂ) :
+    Kitaev.vectorNormSq (bipartitePhysicalState V_u V_v χ Ψ) = Kitaev.vectorNormSq Ψ := by
+  have hKronIso : (V_u ⊗ₖ V_v)ᴴ * (V_u ⊗ₖ V_v) = 1 := kronecker_isometry hVu hVv
+  have hLHS :
+      Kitaev.vectorNormSq (bipartitePhysicalState V_u V_v χ Ψ) =
+        Kitaev.vectorNormSq ((V_u ⊗ₖ V_v) *ᵥ Ψ) := by
+    unfold Kitaev.vectorNormSq bipartitePhysicalState
+    rw [Fintype.sum_prod_type]
+    simp_rw [norm_mul, mul_pow, ← Finset.mul_sum]
+    have hChiSum : (∑ b : β, ‖χ b‖ ^ 2) = 1 := hχ
+    simp_rw [hChiSum, mul_one]
+    exact Equiv.sum_comp (bipartiteQuditEquiv d R).symm
+      (fun p => ‖((V_u ⊗ₖ V_v) *ᵥ Ψ) p‖ ^ 2)
+  rw [hLHS]
+  exact vectorNormSq_mulVec_of_isometry hKronIso Ψ
+
+private lemma add_one_mod_inj {d x y : ℕ} (hx : x < d) (hy : y < d)
+    (h : (x + 1) % d = (y + 1) % d) : x = y := by
+  by_cases hxd : x + 1 < d
+  · by_cases hyd : y + 1 < d
+    · rw [Nat.mod_eq_of_lt hxd, Nat.mod_eq_of_lt hyd] at h
+      omega
+    · have hyEq : y + 1 = d := by omega
+      rw [Nat.mod_eq_of_lt hxd, hyEq, Nat.mod_self] at h
+      omega
+  · have hxEq : x + 1 = d := by omega
+    by_cases hyd : y + 1 < d
+    · rw [hxEq, Nat.mod_self, Nat.mod_eq_of_lt hyd] at h
+      omega
+    · omega
+
+private lemma ne_add_one_mod {d x : ℕ} (hd : 2 ≤ d) (hx : x < d) :
+    x ≠ (x + 1) % d := by
+  by_cases hxd : x + 1 < d
+  · rw [Nat.mod_eq_of_lt hxd]; omega
+  · have hxEq : x + 1 = d := by omega
+    rw [hxEq, Nat.mod_self]; omega
+
+private def singleSiteShiftLocal (d : ℕ) {M : ℕ} (s : Fin M) :
+    Matrix (OnQudits d ({s} : Finset (Fin M))) (OnQudits d ({s} : Finset (Fin M))) ℂ :=
+  fun a₁ a₂ =>
+    if (a₁ ⟨s, Finset.mem_singleton_self s⟩).val =
+        ((a₂ ⟨s, Finset.mem_singleton_self s⟩).val + 1) % d then 1 else 0
+
+private lemma singleSiteShiftLocal_unitary {d M : ℕ} (hd : 1 ≤ d) (s : Fin M) :
+    (singleSiteShiftLocal d s)ᴴ * (singleSiteShiftLocal d s) = 1 := by
+  have hdPos : 0 < d := by omega
+  let sMem : ({s} : Finset (Fin M)) := ⟨s, Finset.mem_singleton_self s⟩
+  ext a₁ a₂
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, singleSiteShiftLocal, Matrix.one_apply]
+  let aTarget : OnQudits d ({s} : Finset (Fin M)) :=
+    fun _ => ⟨((a₁ sMem).val + 1) % d, Nat.mod_lt _ hdPos⟩
+  rw [Finset.sum_eq_single aTarget]
+  · have h1 : (aTarget ⟨s, Finset.mem_singleton_self s⟩).val =
+        ((a₁ ⟨s, Finset.mem_singleton_self s⟩).val + 1) % d := rfl
+    rw [ite_eq_left_iff.mpr (fun hNot => False.elim (hNot h1)), star_one, one_mul]
+    by_cases hEq : a₁ = a₂
+    · subst hEq
+      rw [ite_eq_left_iff.mpr (fun hNot => False.elim (hNot h1)),
+        ite_eq_left_iff.mpr (fun hNot => False.elim (hNot rfl))]
+    · have hNot2 : (aTarget ⟨s, Finset.mem_singleton_self s⟩).val ≠
+          ((a₂ ⟨s, Finset.mem_singleton_self s⟩).val + 1) % d := by
+        intro hM
+        apply hEq; funext ⟨j, hj⟩
+        have hjs : j = s := Finset.mem_singleton.mp hj
+        subst hjs
+        exact Fin.ext (add_one_mod_inj (a₁ sMem).isLt (a₂ sMem).isLt hM)
+      rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNot2 hY)),
+        ite_eq_right_iff.mpr (fun hY => False.elim (hEq hY))]
+  · intro a _ haNe
+    have hNot : (a ⟨s, Finset.mem_singleton_self s⟩).val ≠
+        ((a₁ ⟨s, Finset.mem_singleton_self s⟩).val + 1) % d := by
+      intro hV; apply haNe; funext ⟨j, hj⟩
+      have hjs : j = s := Finset.mem_singleton.mp hj
+      subst hjs; exact Fin.ext hV
+    rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNot hY)), star_zero, zero_mul]
+  · intro hm; exact False.elim (hm (Finset.mem_univ aTarget))
+
+private def blockSiteShift (d R : ℕ) (p : Fin R) :
+    Matrix (QuditBasis d R) (QuditBasis d R) ℂ :=
+  fun u₁ u₂ =>
+    if (∀ i : Fin R, i ≠ p → u₁ i = u₂ i) ∧ (u₁ p).val = ((u₂ p).val + 1) % d then 1 else 0
+
+private lemma blockSiteShift_unitary {d R : ℕ} (hd : 1 ≤ d) (p : Fin R) :
+    (blockSiteShift d R p)ᴴ * (blockSiteShift d R p) = 1 := by
+  have hdPos : 0 < d := by omega
+  ext u₁ u₂
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, blockSiteShift, Matrix.one_apply]
+  let uTarget : QuditBasis d R :=
+    fun i => if i = p then ⟨((u₁ p).val + 1) % d, Nat.mod_lt _ hdPos⟩ else u₁ i
+  rw [Finset.sum_eq_single uTarget]
+  · have h1 : (∀ i : Fin R, i ≠ p → uTarget i = u₁ i) ∧ (uTarget p).val = ((u₁ p).val + 1) % d :=
+      ⟨fun i hi => by simp [uTarget, hi], by simp [uTarget]⟩
+    rw [ite_eq_left_iff.mpr (fun hNot => False.elim (hNot h1)), star_one, one_mul]
+    by_cases hEq : u₁ = u₂
+    · subst hEq
+      rw [ite_eq_left_iff.mpr (fun hNot => False.elim (hNot h1)),
+        ite_eq_left_iff.mpr (fun hNot => False.elim (hNot rfl))]
+    · have hNot2 : ¬ ((∀ i : Fin R, i ≠ p → uTarget i = u₂ i) ∧
+          (uTarget p).val = ((u₂ p).val + 1) % d) := by
+        rintro ⟨hOut, hAtP⟩
+        apply hEq; funext i
+        by_cases hip : i = p
+        · subst hip
+          have hMod : ((u₁ i).val + 1) % d = ((u₂ i).val + 1) % d := by
+            simpa [uTarget] using hAtP
+          exact Fin.ext (add_one_mod_inj (u₁ i).isLt (u₂ i).isLt hMod)
+        · have := hOut i hip
+          simpa [uTarget, hip] using this
+      rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNot2 hY)),
+        ite_eq_right_iff.mpr (fun hY => False.elim (hEq hY))]
+  · intro u _ huNe
+    have hNot : ¬ ((∀ i : Fin R, i ≠ p → u i = u₁ i) ∧ (u p).val = ((u₁ p).val + 1) % d) := by
+      rintro ⟨hOut, hAtP⟩
+      apply huNe; funext i
+      by_cases hip : i = p
+      · subst hip; exact Fin.ext (by simpa [uTarget] using hAtP)
+      · simpa [uTarget, hip] using hOut i hip
+    rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNot hY)), star_zero, zero_mul]
+  · intro hm; exact False.elim (hm (Finset.mem_univ uTarget))
+
+private lemma blockSiteShift_trace_eq_zero {d R : ℕ} (hd : 2 ≤ d) (p : Fin R) :
+    Matrix.trace (blockSiteShift d R p) = 0 := by
+  change (∑ u : QuditBasis d R, blockSiteShift d R p u u) = 0
+  refine Finset.sum_eq_zero fun u _ => ?_
+  dsimp only [blockSiteShift]
+  have hNe : (u p).val ≠ ((u p).val + 1) % d := ne_add_one_mod hd (u p).isLt
+  exact ite_eq_right_iff.mpr fun hY => False.elim (hNe hY.2)
+
+private lemma trace_conj_of_mul_conjTranspose_one {L : Type*} [Fintype L] [DecidableEq L]
+    {V : Matrix L L ℂ} (hV : V * Vᴴ = 1) (A : Matrix L L ℂ) :
+    Matrix.trace (Vᴴ * A * V) = Matrix.trace A := by
+  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul]
+
+/-- **Obstruction 7b (Non-Expanding General-Unitary Bipartite EPR Ceiling)**:
+For any local dimension `d ≥ 2`, block width `R ≥ 1`, **arbitrary non-stabilizer unitaries**
+`V_u, V_v : Matrix (QuditBasis d R) (QuditBasis d R) ℂ` (`V_uᴴ * V_u = 1`, `V_u * V_uᴴ = 1`,
+`V_vᴴ * V_v = 1`, `V_v * V_vᴴ = 1`), any unit-norm ancilla state `χ : β → ℂ`, and any weighted sum
+`H = ∑ i ∈ I, (w i : ℂ) • h i` of `k₀`-`W`-local contractions (`0 ≼ h i ≼ 1`, `|(S i)| ≤ k₀`)
+across the `R + R` physical qudits of `W_u × W_v` coupled arbitrarily to `β`, there exists a
+unit-norm logical state `Ψ : QuditBasis d R × QuditBasis d R → ℂ` strictly orthogonal to
+`eprVec (QuditBasis d R)` (`Kitaev.overlap (eprVec _) Ψ = 0`) whose physical energy exceeds that
+of the encoded `R`-qudit EPR state by at most `(k₀ / (2 * R)) * (∑ i ∈ I, w i)`. -/
+theorem nonexpanding_unitary_bipartite_epr_exists_le
+    {d R k₀ : ℕ} (hd : 2 ≤ d) (hR : 1 ≤ R)
+    {β ι : Type*} [Fintype β] [DecidableEq β]
+    (I : Finset ι) (w : ι → ℝ) (hw : ∀ i ∈ I, 0 ≤ w i)
+    (S : ι → Finset (Fin (R + R))) (hScard : ∀ i ∈ I, (S i).card ≤ k₀)
+    (h : ι → Matrix (QuditBasis d (R + R) × β) (QuditBasis d (R + R) × β) ℂ)
+    (h0 : ∀ i ∈ I, (h i).PosSemidef) (h1 : ∀ i ∈ I, (1 - h i).PosSemidef)
+    (hAct : ∀ i ∈ I, ActsOnlyOnW (S i) (h i))
+    (V_u V_v : Matrix (QuditBasis d R) (QuditBasis d R) ℂ)
+    (hVu₁ : V_uᴴ * V_u = 1) (hVu₂ : V_u * V_uᴴ = 1)
+    (hVv₁ : V_vᴴ * V_v = 1) (hVv₂ : V_v * V_vᴴ = 1)
+    (χ : β → ℂ) (hχ : Kitaev.vectorNormSq χ = 1) :
+    ∃ Ψ : QuditBasis d R × QuditBasis d R → ℂ,
+      Kitaev.vectorNormSq Ψ = 1 ∧
+      Kitaev.overlap (eprVec (QuditBasis d R)) Ψ = 0 ∧
+      Kitaev.energy (∑ i ∈ I, (w i : ℂ) • h i) (bipartitePhysicalState V_u V_v χ Ψ) ≤
+        Kitaev.energy (∑ i ∈ I, (w i : ℂ) • h i)
+            (bipartitePhysicalState V_u V_v χ (eprVec (QuditBasis d R))) +
+          ((k₀ : ℝ) / ((2 * R : ℕ) : ℝ)) * (∑ i ∈ I, w i) := by
+  have hd₁ : 1 ≤ d := by omega
+  have h2R : 1 ≤ R + R := by omega
+  let _ : Nonempty (QuditBasis d R) := ⟨fun _ => ⟨0, by omega⟩⟩
+  let Φ₀ := bipartitePhysicalState V_u V_v χ (eprVec (QuditBasis d R))
+  have hNormΦ₀ : Kitaev.vectorNormSq Φ₀ = 1 := by
+    dsimp only [Φ₀]
+    rw [vectorNormSq_bipartitePhysicalState hVu₁ hVv₁ hχ, vectorNormSq_eprVec]
+  obtain ⟨s, hsEnergy⟩ := local_unitary_family_min_energy_le
+    (d := d) (M := R + R) (R := R + R) (k₀ := k₀)
+    h2R I w hw S hScard h h0 h1 hAct
+    (fun s : Fin (R + R) => ({s} : Finset (Fin (R + R))))
+    (fun s₁ s₂ hne => Finset.disjoint_singleton.mpr hne)
+    (fun s => singleSiteShiftLocal d s)
+    (fun s => singleSiteShiftLocal_unitary hd₁ s)
+    Φ₀
+  have hdPos : 0 < d := by omega
+  have hPrevModOf : ∀ w₁ : QuditBasis d (R + R),
+      (((w₁ s).val + (d - 1)) % d + 1) % d = (w₁ s).val := by
+    intro w₁
+    have hw := (w₁ s).isLt
+    calc
+      (((w₁ s).val + (d - 1)) % d + 1) % d
+        = ((w₁ s).val + (d - 1) + 1) % d := Nat.mod_add_mod _ _ _
+      _ = ((w₁ s).val + d) % d := by congr 1; omega
+      _ = (w₁ s).val % d := Nat.add_mod_right _ _
+      _ = (w₁ s).val := Nat.mod_eq_of_lt hw
+  have hLiftEval : ∀ (w₁ : QuditBasis d (R + R)) (b₁ : β),
+      (liftOnQuditsW β ({s} : Finset (Fin (R + R))) (singleSiteShiftLocal d s) *ᵥ Φ₀) (w₁, b₁) =
+        Φ₀ ((fun j => if j = s then ⟨((w₁ s).val + (d - 1)) % d, Nat.mod_lt _ hdPos⟩ else w₁ j),
+          b₁) := by
+    intro w₁ b₁
+    let prevDigit : Fin d := ⟨((w₁ s).val + (d - 1)) % d, Nat.mod_lt _ hdPos⟩
+    let wPrev : QuditBasis d (R + R) := fun j => if j = s then prevDigit else w₁ j
+    change (liftOnQuditsW β ({s} : Finset (Fin (R + R))) (singleSiteShiftLocal d s) *ᵥ Φ₀) (w₁, b₁) =
+      Φ₀ (wPrev, b₁)
+    simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, liftOnQuditsW,
+      singleSiteShiftLocal, Finset.mem_singleton]
+    rw [Finset.sum_eq_single wPrev]
+    · rw [Finset.sum_eq_single b₁]
+      · have hCond1 : b₁ = b₁ ∧ ∀ j, j ≠ s → w₁ j = wPrev j :=
+          ⟨rfl, fun j hj => by simp [wPrev, hj]⟩
+        have hCond2 : (w₁ s).val = ((wPrev s).val + 1) % d := by
+          simpa [wPrev, prevDigit] using (hPrevModOf w₁).symm
+        rw [ite_eq_left_iff.mpr (fun hN => False.elim (hN hCond1)),
+          ite_eq_left_iff.mpr (fun hN => False.elim (hN hCond2)), one_mul]
+      · intro b _ hb
+        have hN : ¬ (b₁ = b ∧ ∀ j, j ≠ s → w₁ j = wPrev j) := fun hC => hb hC.1.symm
+        rw [ite_eq_right_iff.mpr (fun hC => False.elim (hN hC)), zero_mul]
+      · intro hm; exact False.elim (hm (Finset.mem_univ b₁))
+    · intro x _ hxNe
+      refine Finset.sum_eq_zero fun b _ => ?_
+      by_cases hC : b₁ = b ∧ ∀ j, j ≠ s → w₁ j = x j
+      · have hNotS : (w₁ s).val ≠ ((x s).val + 1) % d := by
+          intro hMod; apply hxNe; funext j
+          by_cases hjs : j = s
+          · subst hjs
+            have hEqM : ((x j).val + 1) % d = (prevDigit.val + 1) % d :=
+              hMod.symm.trans (hPrevModOf w₁).symm
+            have hFinEq : x j = prevDigit :=
+              Fin.ext (add_one_mod_inj (x j).isLt prevDigit.isLt hEqM)
+            simpa [wPrev] using hFinEq
+          · simpa [wPrev, hjs] using (hC.2 j hjs).symm
+        rw [ite_eq_left_iff.mpr (fun hN => False.elim (hN hC)),
+          ite_eq_right_iff.mpr (fun hY => False.elim (hNotS hY)), zero_mul]
+      · rw [ite_eq_right_iff.mpr (fun hY => False.elim (hC hY)), zero_mul]
+    · intro hm; exact False.elim (hm (Finset.mem_univ wPrev))
+  by_cases hsLeft : s.val < R
+  · let p : Fin R := ⟨s.val, hsLeft⟩
+    let K_u : Matrix (QuditBasis d R) (QuditBasis d R) ℂ := V_uᴴ * blockSiteShift d R p * V_u
+    let Ψ_s : QuditBasis d R × QuditBasis d R → ℂ :=
+      ((K_u ⊗ₖ (1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ)) *ᵥ eprVec (QuditBasis d R))
+    have hKuIso : K_uᴴ * K_u = 1 := by
+      dsimp only [K_u]
+      calc
+        (V_uᴴ * blockSiteShift d R p * V_u)ᴴ * (V_uᴴ * blockSiteShift d R p * V_u)
+          = V_uᴴ * (blockSiteShift d R p)ᴴ * (V_u * V_uᴴ) * blockSiteShift d R p * V_u := by
+              simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+        _ = V_uᴴ * ((blockSiteShift d R p)ᴴ * blockSiteShift d R p) * V_u := by
+              rw [hVu₂]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+        _ = 1 := by rw [blockSiteShift_unitary hd₁ p, Matrix.mul_one, hVu₁]
+    have hOneIso : (1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ)ᴴ * 1 = 1 := by
+      rw [Matrix.conjTranspose_one, Matrix.mul_one]
+    have hNormΨ : Kitaev.vectorNormSq Ψ_s = 1 := by
+      dsimp only [Ψ_s]
+      rw [vectorNormSq_mulVec_of_isometry (kronecker_isometry hKuIso hOneIso), vectorNormSq_eprVec]
+    have hOrthoΨ : Kitaev.overlap (eprVec (QuditBasis d R)) Ψ_s = 0 := by
+      dsimp only [Ψ_s]
+      rw [epr_leftMul_overlap, trace_conj_of_mul_conjTranspose_one hVu₂,
+        blockSiteShift_trace_eq_zero hd p, mul_zero]
+    have hStateEq :
+        liftOnQuditsW β ({s} : Finset (Fin (R + R))) (singleSiteShiftLocal d s) *ᵥ Φ₀ =
+          bipartitePhysicalState V_u V_v χ Ψ_s := by
+      have hVuMul : V_u * K_u = blockSiteShift d R p * V_u := by
+        dsimp only [K_u]
+        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hVu₂, Matrix.one_mul]
+      have hKronMul :
+          (V_u ⊗ₖ V_v) *ᵥ Ψ_s =
+            ((blockSiteShift d R p ⊗ₖ (1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ)) *ᵥ
+              ((V_u ⊗ₖ V_v) *ᵥ eprVec (QuditBasis d R))) := by
+        dsimp only [Ψ_s]
+        rw [kronecker_mulVec_mul, kronecker_mulVec_mul, hVuMul, Matrix.mul_one, Matrix.one_mul]
+      funext ⟨w₁, b₁⟩
+      rw [hLiftEval w₁ b₁]
+      let prevDigit : Fin d := ⟨((w₁ s).val + (d - 1)) % d, Nat.mod_lt _ hdPos⟩
+      let wPrev : QuditBasis d (R + R) := fun j => if j = s then prevDigit else w₁ j
+      change Φ₀ (wPrev, b₁) = bipartitePhysicalState V_u V_v χ Ψ_s (w₁, b₁)
+      simp only [Φ₀, bipartitePhysicalState, hKronMul]
+      congr 1
+      let uv₁ := (bipartiteQuditEquiv d R).symm w₁
+      let uvPrev := (bipartiteQuditEquiv d R).symm wPrev
+      change ((V_u ⊗ₖ V_v) *ᵥ eprVec (QuditBasis d R)) uvPrev =
+        ((blockSiteShift d R p ⊗ₖ (1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ)) *ᵥ
+          ((V_u ⊗ₖ V_v) *ᵥ eprVec (QuditBasis d R))) uv₁
+      symm
+      simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
+        Matrix.one_apply, blockSiteShift]
+      have hVeq : uv₁.2 = uvPrev.2 := by
+        funext i
+        have hNe : (⟨R + i.val, by omega⟩ : Fin (R + R)) ≠ s := by
+          intro hEqF; have := congrArg Fin.val hEqF; dsimp at this; omega
+        simp [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, hNe]
+      rw [Finset.sum_eq_single uvPrev.1]
+      · rw [Finset.sum_eq_single uvPrev.2]
+        · have hUout : ∀ i : Fin R, i ≠ p → uv₁.1 i = uvPrev.1 i := by
+            intro i hip
+            have hNe : (⟨i.val, by omega⟩ : Fin (R + R)) ≠ s := by
+              intro hEqF; exact hip (Fin.ext (congrArg Fin.val hEqF : i.val = s.val))
+            simp [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, hNe]
+          have hUat : (uv₁.1 p).val = ((uvPrev.1 p).val + 1) % d := by
+            have hEqS : (⟨p.val, by omega⟩ : Fin (R + R)) = s := Fin.ext rfl
+            simpa [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, prevDigit, hEqS] using (hPrevModOf w₁).symm
+          rw [ite_eq_left_iff.mpr (fun hN => False.elim (hN ⟨hUout, hUat⟩)),
+            ite_eq_left_iff.mpr (fun hN => False.elim (hN hVeq)), one_mul, one_mul]
+        · intro v _ hvNe
+          have hNv : uv₁.2 ≠ v := fun hEq => hvNe (hEq.symm.trans hVeq)
+          rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNv hY)), mul_zero, zero_mul]
+        · intro hm; exact False.elim (hm (Finset.mem_univ uvPrev.2))
+      · intro u _ huNe
+        refine Finset.sum_eq_zero fun v _ => ?_
+        have hNotU : ¬ ((∀ i : Fin R, i ≠ p → uv₁.1 i = u i) ∧
+            (uv₁.1 p).val = ((u p).val + 1) % d) := by
+          rintro ⟨hOut, hAt⟩
+          apply huNe; funext i
+          by_cases hip : i = p
+          · subst hip
+            have hEqS : (⟨p.val, by omega⟩ : Fin (R + R)) = s := Fin.ext rfl
+            have h1 : (w₁ s).val = ((u p).val + 1) % d := by
+              simpa [uv₁, bipartiteQuditEquiv, hEqS] using hAt
+            have hEqM : ((u p).val + 1) % d = (prevDigit.val + 1) % d :=
+              h1.symm.trans (hPrevModOf w₁).symm
+            have hFinEq : u p = prevDigit :=
+              Fin.ext (add_one_mod_inj (u p).isLt prevDigit.isLt hEqM)
+            simpa [uvPrev, bipartiteQuditEquiv, wPrev, hEqS] using hFinEq
+          · have hNe : (⟨i.val, by omega⟩ : Fin (R + R)) ≠ s := by
+              intro hEqF; exact hip (Fin.ext (congrArg Fin.val hEqF : i.val = s.val))
+            have hPrevI : uvPrev.1 i = uv₁.1 i := by
+              simp [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, hNe]
+            exact (hOut i hip).symm.trans hPrevI.symm
+        rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNotU hY)), zero_mul, zero_mul]
+      · intro hm; exact False.elim (hm (Finset.mem_univ uvPrev.1))
+    refine ⟨Ψ_s, hNormΨ, hOrthoΨ, ?_⟩
+    rw [hStateEq, hNormΦ₀, mul_one] at hsEnergy
+    have h2REq : ((R + R : ℕ) : ℝ) = ((2 * R : ℕ) : ℝ) := by push_cast; ring
+    simpa only [Φ₀, h2REq] using hsEnergy
+  · let q : Fin R := ⟨s.val - R, by omega⟩
+    let K_v : Matrix (QuditBasis d R) (QuditBasis d R) ℂ := V_vᴴ * blockSiteShift d R q * V_v
+    let Ψ_s : QuditBasis d R × QuditBasis d R → ℂ :=
+      (((1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ) ⊗ₖ K_v) *ᵥ eprVec (QuditBasis d R))
+    have hKvIso : K_vᴴ * K_v = 1 := by
+      dsimp only [K_v]
+      calc
+        (V_vᴴ * blockSiteShift d R q * V_v)ᴴ * (V_vᴴ * blockSiteShift d R q * V_v)
+          = V_vᴴ * (blockSiteShift d R q)ᴴ * (V_v * V_vᴴ) * blockSiteShift d R q * V_v := by
+              simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+        _ = V_vᴴ * ((blockSiteShift d R q)ᴴ * blockSiteShift d R q) * V_v := by
+              rw [hVv₂]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+        _ = 1 := by rw [blockSiteShift_unitary hd₁ q, Matrix.mul_one, hVv₁]
+    have hOneIso : (1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ)ᴴ * 1 = 1 := by
+      rw [Matrix.conjTranspose_one, Matrix.mul_one]
+    have hNormΨ : Kitaev.vectorNormSq Ψ_s = 1 := by
+      dsimp only [Ψ_s]
+      rw [vectorNormSq_mulVec_of_isometry (kronecker_isometry hOneIso hKvIso), vectorNormSq_eprVec]
+    have hOrthoΨ : Kitaev.overlap (eprVec (QuditBasis d R)) Ψ_s = 0 := by
+      dsimp only [Ψ_s]
+      rw [epr_rightMul_overlap, trace_conj_of_mul_conjTranspose_one hVv₂,
+        blockSiteShift_trace_eq_zero hd q, mul_zero]
+    have hStateEq :
+        liftOnQuditsW β ({s} : Finset (Fin (R + R))) (singleSiteShiftLocal d s) *ᵥ Φ₀ =
+          bipartitePhysicalState V_u V_v χ Ψ_s := by
+      have hVvMul : V_v * K_v = blockSiteShift d R q * V_v := by
+        dsimp only [K_v]
+        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hVv₂, Matrix.one_mul]
+      have hKronMul :
+          (V_u ⊗ₖ V_v) *ᵥ Ψ_s =
+            (((1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ) ⊗ₖ blockSiteShift d R q) *ᵥ
+              ((V_u ⊗ₖ V_v) *ᵥ eprVec (QuditBasis d R))) := by
+        dsimp only [Ψ_s]
+        rw [kronecker_mulVec_mul, kronecker_mulVec_mul, hVvMul, Matrix.mul_one, Matrix.one_mul]
+      funext ⟨w₁, b₁⟩
+      rw [hLiftEval w₁ b₁]
+      let prevDigit : Fin d := ⟨((w₁ s).val + (d - 1)) % d, Nat.mod_lt _ hdPos⟩
+      let wPrev : QuditBasis d (R + R) := fun j => if j = s then prevDigit else w₁ j
+      change Φ₀ (wPrev, b₁) = bipartitePhysicalState V_u V_v χ Ψ_s (w₁, b₁)
+      simp only [Φ₀, bipartitePhysicalState, hKronMul]
+      congr 1
+      let uv₁ := (bipartiteQuditEquiv d R).symm w₁
+      let uvPrev := (bipartiteQuditEquiv d R).symm wPrev
+      change ((V_u ⊗ₖ V_v) *ᵥ eprVec (QuditBasis d R)) uvPrev =
+        (((1 : Matrix (QuditBasis d R) (QuditBasis d R) ℂ) ⊗ₖ blockSiteShift d R q) *ᵥ
+          ((V_u ⊗ₖ V_v) *ᵥ eprVec (QuditBasis d R))) uv₁
+      symm
+      simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
+        Matrix.one_apply, blockSiteShift]
+      have hRqEq : (⟨R + q.val, by omega⟩ : Fin (R + R)) = s := by
+        apply Fin.ext; dsimp [q]; omega
+      have hUeq : uv₁.1 = uvPrev.1 := by
+        funext i
+        have hNe : (⟨i.val, by omega⟩ : Fin (R + R)) ≠ s := by
+          intro hEqF; have := congrArg Fin.val hEqF; dsimp at this; omega
+        simp [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, hNe]
+      rw [Finset.sum_eq_single uvPrev.1]
+      · rw [Finset.sum_eq_single uvPrev.2]
+        · have hVout : ∀ i : Fin R, i ≠ q → uv₁.2 i = uvPrev.2 i := by
+            intro i hiq
+            have hNe : (⟨R + i.val, by omega⟩ : Fin (R + R)) ≠ s := by
+              intro hEqF; apply hiq; apply Fin.ext
+              have := congrArg Fin.val hEqF; dsimp [q] at this ⊢; omega
+            simp [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, hNe]
+          have hVat : (uv₁.2 q).val = ((uvPrev.2 q).val + 1) % d := by
+            simpa [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, prevDigit, hRqEq] using
+              (hPrevModOf w₁).symm
+          rw [ite_eq_left_iff.mpr (fun hN => False.elim (hN hUeq)),
+            ite_eq_left_iff.mpr (fun hN => False.elim (hN ⟨hVout, hVat⟩)), one_mul, one_mul]
+        · intro v _ hvNe
+          have hNotV : ¬ ((∀ i : Fin R, i ≠ q → uv₁.2 i = v i) ∧
+              (uv₁.2 q).val = ((v q).val + 1) % d) := by
+            rintro ⟨hOut, hAt⟩
+            apply hvNe; funext i
+            by_cases hiq : i = q
+            · subst hiq
+              have h1 : (w₁ s).val = ((v q).val + 1) % d := by
+                simpa [uv₁, bipartiteQuditEquiv, hRqEq] using hAt
+              have hEqM : ((v q).val + 1) % d = (prevDigit.val + 1) % d :=
+                h1.symm.trans (hPrevModOf w₁).symm
+              have hFinEq : v q = prevDigit :=
+                Fin.ext (add_one_mod_inj (v q).isLt prevDigit.isLt hEqM)
+              simpa [uvPrev, bipartiteQuditEquiv, wPrev, hRqEq] using hFinEq
+            · have hNe : (⟨R + i.val, by omega⟩ : Fin (R + R)) ≠ s := by
+                intro hEqF; apply hiq; apply Fin.ext
+                have := congrArg Fin.val hEqF; dsimp [q] at this ⊢; omega
+              have hPrevI : uvPrev.2 i = uv₁.2 i := by
+                simp [uv₁, uvPrev, bipartiteQuditEquiv, wPrev, hNe]
+              exact (hOut i hiq).symm.trans hPrevI.symm
+          rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNotV hY)), mul_zero, zero_mul]
+        · intro hm; exact False.elim (hm (Finset.mem_univ uvPrev.2))
+      · intro u _ huNe
+        refine Finset.sum_eq_zero fun v _ => ?_
+        have hNu : uv₁.1 ≠ u := fun hEq => huNe (hEq.symm.trans hUeq)
+        rw [ite_eq_right_iff.mpr (fun hY => False.elim (hNu hY)), zero_mul, zero_mul]
+      · intro hm; exact False.elim (hm (Finset.mem_univ uvPrev.1))
+    refine ⟨Ψ_s, hNormΨ, hOrthoΨ, ?_⟩
+    rw [hStateEq, hNormΦ₀, mul_one] at hsEnergy
+    have h2REq : ((R + R : ℕ) : ℝ) = ((2 * R : ℕ) : ℝ) := by push_cast; ring
+    simpa only [Φ₀, h2REq] using hsEnergy
 
 end TruthMines.Results.QuantumPCP

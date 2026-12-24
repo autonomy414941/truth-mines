@@ -1647,4 +1647,37 @@ theorem projector_energy_split_ge {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [hEnergyNorm (x + y), Matrix.mulVec_add, hEnergyNorm x]
   linarith
 
+/-- **Dense Hermitian Entry-Approximation Energy Stability**:
+Whenever two `n`-qudit (or general finite-dimensional) Hamiltonians `H` and `H'` satisfy the
+two-sided Loewner operator-norm bound `|⟨ψ, (H - H') ψ⟩| ≤ η ‖ψ‖²` encoded by
+`(η • 1 - (H - H')).PosSemidef` and `(η • 1 - (H' - H)).PosSemidef`, their Rayleigh energies differ
+by at most `η * vectorNormSq ψ` on every vector `ψ`. In particular, at any constant promise gap
+`b - a = Δ > 0` and fixed `(d, k)`, rounding arbitrary complex Hermitian `k`-local terms
+`0 ≼ h_i ≼ 1` to dense `ℚ(i) ⊂ ℚ(i, √2)` entries within `η < Δ / 4` preserves YES/NO separation
+for `PromiseInNP` and `PromiseInQCMA` containment. -/
+theorem psd_perturbation_energy_abs_sub_le {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (H H' : Matrix ι ι ℂ) (η : ℝ)
+    (hUpper : ((η : ℂ) • (1 : Matrix ι ι ℂ) - (H - H')).PosSemidef)
+    (hLower : ((η : ℂ) • (1 : Matrix ι ι ℂ) - (H' - H)).PosSemidef)
+    (ψ : ι → ℂ) :
+    |Kitaev.energy H ψ - Kitaev.energy H' ψ| ≤ η * Kitaev.vectorNormSq ψ := by
+  have hDiff : ∀ A B : Matrix ι ι ℂ,
+      Kitaev.energy (A - B) ψ = Kitaev.energy A ψ - Kitaev.energy B ψ := by
+    intro A B
+    unfold Kitaev.energy Kitaev.overlap
+    rw [Matrix.sub_mulVec, dotProduct_sub, Complex.sub_re]
+  have hScaleOne : Kitaev.energy ((η : ℂ) • (1 : Matrix ι ι ℂ)) ψ =
+      η * Kitaev.vectorNormSq ψ := by
+    unfold Kitaev.energy Kitaev.overlap
+    rw [Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul,
+      ← Kitaev.overlap, overlap_self_eq_vectorNormSq, Complex.mul_re,
+      Complex.ofReal_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+  have h1 : 0 ≤ Kitaev.energy ((η : ℂ) • (1 : Matrix ι ι ℂ) - (H - H')) ψ :=
+    (Complex.nonneg_iff.mp (hUpper.dotProduct_mulVec_nonneg ψ)).1
+  have h2 : 0 ≤ Kitaev.energy ((η : ℂ) • (1 : Matrix ι ι ℂ) - (H' - H)) ψ :=
+    (Complex.nonneg_iff.mp (hLower.dotProduct_mulVec_nonneg ψ)).1
+  rw [hDiff, hDiff H H', hScaleOne] at h1
+  rw [hDiff, hDiff H' H, hScaleOne] at h2
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
 end TruthMines.Results.QuantumPCP

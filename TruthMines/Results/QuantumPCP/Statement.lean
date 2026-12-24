@@ -159,7 +159,12 @@ def encodeUnivGate {N : ℕ} (g : UnivGate N) : List CircuitSym :=
 
 /-! ## 2. Qudit `k`-Local Hamiltonians `H = m⁻¹ ∑_{i=1}^m h_i` (`0 ≼ h_i ≼ I`) -/
 
-/-- Exact matrix entry `(r₀ + r₁ √2) + i (s₀ + s₁ √2) ∈ ℚ(i, √2) ⊂ ℂ`. -/
+/-- Exact matrix entry `(r₀ + r₁ √2) + i (s₀ + s₁ √2) ∈ ℚ(i, √2) ⊂ ℂ`.
+In the affirmative (`QMA`-hardness) direction, restricting target local-term entries to `ℚ(i, √2)`
+makes `Claim.QuantumPCPConjecture` at least as strong as formulations over general polynomial-bit
+algebraic or complex entries (while directly covering Clifford+T and Feynman–Kitaev terms); for
+dense rational/dyadic approximation stability of constant-gap containment statements across general
+complex Hermitian terms, see `psd_perturbation_energy_abs_sub_le` in `Bridges.lean`. -/
 abbrev AlgEntry : Type := ℚ × ℚ × ℚ × ℚ
 
 /-- Complex evaluation of an `AlgEntry`. -/
