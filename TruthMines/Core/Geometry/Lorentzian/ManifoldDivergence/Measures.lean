@@ -633,8 +633,6 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
     (hX : ContMDiff I I.tangent 1 (T% X))
     {p : M} (hp₁ : p ∈ e₁.source) (hp₂ : p ∈ e₂.source) :
     chartDivergence g e₁ X p = chartDivergence g e₂ X p := by
-  by_cases hn : n = 0
-  · subst hn; simp [chartDivergence]
   have hint_eq : ∀ q : M, q ∈ e₁.source → q ∈ e₂.source → I.IsInteriorPoint q →
       chartDivergence g e₁ X q = chartDivergence g e₂ X q := by
     intro q hq₁ hq₂ hq_int
@@ -660,7 +658,6 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
       let K_M : Set M := tsupport φ
       have hK_W : K_M ⊆ W := hφ_tsupp_W
       have hK_comp : IsCompact K_M := φ.hasCompactSupport
-      have hφ_tsupp : tsupport φ ⊆ K_M := Subset.rfl
       have hφ_smooth : ContMDiff I 𝓘(ℝ, ℝ) ∞ φ := φ.contMDiff
       have hdiv_zero : ∀ (ec : OpenPartialHomeomorph M H)
           (hec : ec ∈ IsManifold.maximalAtlas I ∞ M) (hKM_ec : K_M ⊆ ec.source),
@@ -687,7 +684,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
                   (by dsimp only; rw [h0, zero_smul])).trans (map_zero _)
               change (if y ∈ (ec.extend I).target then _ else 0) = 0
               rw [ite_eq_left hyt, hcv, smul_zero]
-            exact ⟨(ec.extend I).symm y, hφ_tsupp (subset_tsupport _ hφne),
+            exact ⟨(ec.extend I).symm y, (subset_tsupport _ hφne),
               (ec.extend I).right_inv hyt⟩
           · exfalso; exact hy (ite_eq_right hyt)
         have hF_open_sub : (ec.extend I) '' K_M ⊆ (ec.extend I).target ∩ interior (range I) := by
@@ -729,17 +726,16 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             (subset_closure.trans hF_tsupp)
         have hvan := integral_divergence_eq_zero_of_hasCompactSupport F hF_c1 hF_comp
         rw [← hvan]
+        have hdiv_zero_of_notMem : ∀ y, y ∉ tsupport F →
+            ∑ i : Fin n, fderiv ℝ (fun z => F z i) y (EuclideanSpace.single i 1) = 0 :=
+          fun y hnt => Finset.sum_eq_zero fun i _ => by
+            rw [fderiv_of_notMem_tsupport ℝ
+              (f := fun z => (F z).ofLp i)
+              (fun h => hnt (tsupport_comp_subset (g := fun w : Euc => w.ofLp i) rfl F h)),
+              zero_apply]
         have hzero_out : ∀ y ∉ (ec.extend I).target,
-            ∑ i : Fin n, fderiv ℝ (fun z => F z i) y (EuclideanSpace.single i 1) = 0 := by
-          intro y hyt
-          have hnt : y ∉ tsupport F := fun hts => hyt (hF_open_sub (hF_tsupp hts)).1
-          have hfev : F =ᶠ[𝓝 y] 0 := by
-            filter_upwards [(isClosed_tsupport F).isOpen_compl.mem_nhds hnt] with z hz
-            exact image_eq_zero_of_notMem_tsupport hz
-          refine Finset.sum_eq_zero fun i _ => ?_
-          have hfi : (fun z => F z i) =ᶠ[𝓝 y] 0 := hfev.mono fun z hz => by simp [hz]
-          rw [(hasFDerivAt_const (0 : ℝ) y |>.congr_of_eventuallyEq hfi).fderiv]
-          simp
+            ∑ i : Fin n, fderiv ℝ (fun z => F z i) y (EuclideanSpace.single i 1) = 0 :=
+          fun y hyt => hdiv_zero_of_notMem y (fun hts => hyt (hF_open_sub (hF_tsupp hts)).1)
         rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hzero_out]
         refine setIntegral_congr_fun (measurableSet_extend_target ec) fun y hy => ?_
         by_cases hy_int : y ∈ interior (range I)
@@ -767,18 +763,13 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
           have hnt : y ∉ tsupport F := fun hts => hy_int (hF_open_sub (hF_tsupp hts)).2
           have hnt_φ : φ ((ec.extend I).symm y) = 0 := by
             by_contra hφne
-            exact hy_int (hF_open_sub ⟨(ec.extend I).symm y, hφ_tsupp (subset_tsupport _ hφne),
+            exact hy_int (hF_open_sub ⟨(ec.extend I).symm y, (subset_tsupport _ hφne),
               (ec.extend I).right_inv hy⟩).2
-          have hfev : F =ᶠ[𝓝 y] 0 := by
-            filter_upwards [(isClosed_tsupport F).isOpen_compl.mem_nhds hnt] with z hz
-            exact image_eq_zero_of_notMem_tsupport hz
           have hrhs : ∑ i : Fin n, fderiv ℝ (fun z => F z i) y (EuclideanSpace.single i 1) = 0 :=
-            Finset.sum_eq_zero fun i _ => by
-              have hfi : (fun z => F z i) =ᶠ[𝓝 y] 0 := hfev.mono fun z hz => by simp [hz]
-              rw [(hasFDerivAt_const (0 : ℝ) y |>.congr_of_eventuallyEq hfi).fderiv]; simp
+            hdiv_zero_of_notMem y hnt
           have hφ_ev : φ =ᶠ[𝓝 ((ec.extend I).symm y)] 0 := by
             have hntm : (ec.extend I).symm y ∉ tsupport φ := fun hts =>
-              hy_int (hF_open_sub ⟨(ec.extend I).symm y, hφ_tsupp hts, (ec.extend I).right_inv hy⟩).2
+              hy_int (hF_open_sub ⟨(ec.extend I).symm y, hts, (ec.extend I).right_inv hy⟩).2
             filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hntm] with z hz
             exact image_eq_zero_of_notMem_tsupport hz
           have hdiv0 : chartDivergence g ec (fun x => φ x • X x) ((ec.extend I).symm y) = 0 := by
@@ -823,7 +814,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             (measurableSet_extend_target ec) fun y hy => ?_
           obtain ⟨hyt, hnot⟩ := hy
           have hφ0 : φ ((ec.extend I).symm y) = 0 := by
-            by_contra hne; exact hnot ⟨(ec.extend I).symm y, hφ_tsupp (subset_tsupport _ hne),
+            by_contra hne; exact hnot ⟨(ec.extend I).symm y, (subset_tsupport _ hne),
               (ec.extend I).right_inv hyt⟩
           rw [hφ0, zero_mul, mul_zero]
         have hint2 : IntegrableOn (fun y => chartVolumeDensity g ec y *
@@ -838,7 +829,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             (measurableSet_extend_target ec) fun y hy => ?_
           obtain ⟨hyt, hnot⟩ := hy
           have hnt : (ec.extend I).symm y ∉ tsupport φ := fun hts =>
-            hnot ⟨(ec.extend I).symm y, hφ_tsupp hts, (ec.extend I).right_inv hyt⟩
+            hnot ⟨(ec.extend I).symm y, hts, (ec.extend I).right_inv hyt⟩
           have hfev : φ =ᶠ[𝓝 ((ec.extend I).symm y)] (fun _ => (0 : ℝ)) := by
             filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnt] with z hz
             exact image_eq_zero_of_notMem_tsupport hz
@@ -894,7 +885,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnt] with z hz
               exact image_eq_zero_of_notMem_tsupport hz
             exact hx (by change mfderiv I 𝓘(ℝ, ℝ) φ x (X x) = 0; rw [hfev.mfderiv_eq, mfderiv_const]; rfl)
-          exact (hK_W (hφ_tsupp hts)).1.1
+          exact (hK_W (hts)).1.1
       have hswap_div :
           ∫ y in (eb.extend I).target,
             chartVolumeDensity g eb y * (φ ((eb.extend I).symm y) *
@@ -905,7 +896,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
         chartIntegral_eq_of_support_subset hadm g heb hea
           (f := fun x => φ x * chartDivergence g eb X x) fun x hx => by
           have hφne : φ x ≠ 0 := left_ne_zero_of_mul hx
-          exact (hK_W (hφ_tsupp (subset_tsupport _ hφne))).1.1.symm
+          exact (hK_W ((subset_tsupport _ hφne))).1.1.symm
       rw [hswap_div, ← hswap_dφ] at h2
       have hmk_ea : ∀ (d : M → ℝ), ContinuousOn d K_M →
           IntegrableOn (fun y => chartVolumeDensity g ea y * (φ ((ea.extend I).symm y) *
@@ -928,7 +919,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
           (measurableSet_extend_target ea) fun y hy => ?_
         obtain ⟨hyt, hnot⟩ := hy
         have hφ0 : φ ((ea.extend I).symm y) = 0 := by
-          by_contra hne; exact hnot ⟨(ea.extend I).symm y, hφ_tsupp (subset_tsupport _ hne),
+          by_contra hne; exact hnot ⟨(ea.extend I).symm y, (subset_tsupport _ hne),
             (ea.extend I).right_inv hyt⟩
         rw [hφ0, zero_mul, mul_zero]
       have hdiff_zero :
@@ -961,7 +952,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
                 chartDivergence g eb X ((ea.extend I).symm y))) := fun y hy => by
           by_cases hφ0 : φ ((ea.extend I).symm y) = 0
           · rw [hφ0, zero_mul, mul_zero]
-          · have hxW := hK_W (hφ_tsupp (subset_tsupport _ hφ0))
+          · have hxW := hK_W ((subset_tsupport _ hφ0))
             exact mul_nonneg (chartVolumeDensity_nonneg g ea y)
               (mul_nonneg φ.nonneg (le_of_lt hxW.1.2))
         rw [setIntegral_pos_iff_support_of_nonneg_ae

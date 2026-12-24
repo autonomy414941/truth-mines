@@ -20,24 +20,30 @@ parallel metric proxies or re-implemented partitions of unity:
   (derivation counterpart of `hasFDerivWithinAt_det`).
 * Mathlib's `ModelWithCorners` (including the half-space model `𝓡∂ (m + 1)` and
   boundaryless model `𝓘(ℝ, EuclideanSpace ℝ (Fin n))`),
-  `ModelWithCorners.extendCoordChange` (and `contDiffOn_extendCoordChange`,
-  `extendCoordChange_source_mem_nhdsWithin`,
-  `isInvertible_fderivWithin_extendCoordChange`), `isInvertible_mfderiv_extend`,
+  `ModelWithCorners.extendCoordChange` (`extendCoordChange_source_mem_nhdsWithin`,
+  `isInvertible_fderivWithin_extendCoordChange`,
+  `ModelWithCorners.contDiffWithinAt_extendCoordChange`),
+  `isInvertible_mfderiv_extend`, `IsLocalDiffeomorphAt.isBoundaryPoint_iff`,
+  `PartialDiffeomorph.isLocalDiffeomorphAt`, `contMDiffOn_of_mem_maximalAtlas`,
+  `contMDiffOn_symm_of_mem_maximalAtlas`,
+  `frontier_range_modelWithCornersEuclideanHalfSpace`,
+  `LinearMap.BilinForm.toMatrix_comp`,
+  `LinearMap.BilinForm.apply_eq_dotProduct_toMatrix_mulVec`,
+  `ContinuousLinearMap.toBilinForm`, `Matrix.IsSymm.dotProduct_mulVec_comm`,
+  `fderiv_of_notMem_tsupport`, `tsupport_comp_subset`,
   `SmoothPartitionOfUnity`, `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
   `MeasureTheory.IntegrableOn.of_forall_sdiff_eq_zero`,
   `ContinuousOn.measurable_piecewise`, `Continuous.matrix_det`,
   `LinearEquiv.isUnit_det'`, `WithLp.ofLp_sum`, `Convex.addHaar_frontier` /
   `ModelWithCorners.convex_range`, `range_mem_nhds_isInteriorPoint`,
   `ModelWithCorners.interior_eq_univ`, `BoundarylessManifold.isInteriorPoint`,
-  `ModelWithCorners.uniqueDiffOn_preimage`,
-  `ModelWithCorners.contDiffWithinAt_extendCoordChange`, `ContDiffOn.abs` /
+  `ModelWithCorners.uniqueDiffOn_preimage`, `ContDiffOn.abs` /
   `ContDiffOn.sqrt`, `HasFDerivWithinAt.abs_of_neg` / `abs_of_pos`,
   `TangentBundle.symmL_trivializationAt` /
   `TangentBundle.symmL_trivializationAt_eq_core` / `hom_trivializationAt_apply`,
   `SmoothBumpFunction.nhds_basis_tsupport`, `ContMDiff.continuous_tangentMap`,
   `extChartAt_target_subset_closure_interior`, `continuousAt_extChartAt_symm`,
   `ModelWithCorners.isInteriorPoint_iff_of_mem_atlas`,
-  `DifferentiableAt.mem_interior_convex_of_surjective_fderiv`,
   `OpenPartialHomeomorph.interior_extend_target_subset_interior_range`,
   `fderivWithin_extChartAt_comp_extChartAt_symm_range`,
   `modelWithCornersEuclideanHalfSpace_symm_apply_of_le`,

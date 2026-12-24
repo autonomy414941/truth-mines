@@ -11,6 +11,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.LinearAlgebra.Determinant
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
 
 /-!
 # Coordinate-chart metric density, vector components, and divergence
@@ -240,59 +241,40 @@ theorem chartGram_transform (g : PseudoRiemannianMetric I M)
       (transitionJac I e₁ e₂ y)ᵀ *
         chartGram g e₂ (I.extendCoordChange e₁ e₂ y) *
         transitionJac I e₁ e₂ y := by
-  have hbase : (e₁.extend I).symm y = (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) := by
+  let z : Euc := I.extendCoordChange e₁ e₂ y
+  have hbase : (e₁.extend I).symm y = (e₂.extend I).symm z := by
     change (e₁.extend I).symm y = (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y))
     exact ((e₂.extend I).left_inv hy.2).symm
-  have hbasis_exp : ∀ a : Fin n,
-      fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y (EuclideanSpace.single a 1) =
-      ∑ k : Fin n, transitionJac I e₁ e₂ y k a • EuclideanSpace.single k (1 : ℝ) := by
-    intro a
-    ext k
-    simp [transitionJac_apply, EuclideanSpace.single, Pi.single_apply]
-  ext a b
-  simp only [chartGram, Matrix.mul_apply, Matrix.transpose_apply]
-  have ha := mfderivWithin_extend_symm_eq_comp_transition he₁ he₂ hy (EuclideanSpace.single a 1)
-  have hb := mfderivWithin_extend_symm_eq_comp_transition he₁ he₂ hy (EuclideanSpace.single b 1)
-  rw [ha, hb, hbasis_exp a, hbasis_exp b]
-  have hbil : ∀ (p : M) (z : Euc)
-      (L : TangentSpace 𝓘(ℝ, Euc) z →L[ℝ] TangentSpace I p)
-      (f₁ f₂ : Fin n → ℝ) (u₁ u₂ : Fin n → TangentSpace 𝓘(ℝ, Euc) z),
-      g.form p (L (∑ k : Fin n, f₁ k • u₁ k)) (L (∑ l : Fin n, f₂ l • u₂ l)) =
-        ∑ k : Fin n, ∑ l : Fin n, f₁ k * (f₂ l * g.form p (L (u₁ k)) (L (u₂ l))) := by
-    intro p z L f₁ f₂ u₁ u₂
-    have hL : ∀ (f : Fin n → ℝ) (u : Fin n → TangentSpace 𝓘(ℝ, Euc) z),
-        L (∑ k : Fin n, f k • u k) = ∑ k : Fin n, f k • L (u k) := fun f u => by
-      rw [map_sum]; exact Finset.sum_congr rfl fun k _ => map_smul L _ _
-    rw [hL, hL, map_sum (g.form p), _root_.sum_apply]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [map_smul (g.form p), _root_.smul_apply, smul_eq_mul, map_sum, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun l _ => by rw [map_smul, smul_eq_mul]
-  have hstep :
-      g.form ((e₁.extend I).symm y)
-        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
-          (∑ k : Fin n, transitionJac I e₁ e₂ y k a • EuclideanSpace.single k 1))
-        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
-          (∑ l : Fin n, transitionJac I e₁ e₂ y l b • EuclideanSpace.single l 1)) =
-      g.form ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
-        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
-          (∑ k : Fin n, transitionJac I e₁ e₂ y k a • EuclideanSpace.single k 1))
-        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
-          (∑ l : Fin n, transitionJac I e₁ e₂ y l b • EuclideanSpace.single l 1)) := by
-    have : ∀ (p₁ p₂ : M) (h : p₁ = p₂) (u v : Euc),
-        g.form p₁ u v = g.form p₂ u v := by
-      rintro p _ rfl u v; rfl
-    exact this _ _ hbase _ _
-  refine hstep.trans ?_
-  have hres := hbil ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
-    (I.extendCoordChange e₁ e₂ y)
-    (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
-    (fun k => transitionJac I e₁ e₂ y k a) (fun l => transitionJac I e₁ e₂ y l b)
-    (fun k => EuclideanSpace.single k 1) (fun l => EuclideanSpace.single l 1)
-  refine (Eq.trans ?_ hres).trans ?_
-  · rfl
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+  let bE : Module.Basis (Fin n) ℝ Euc := (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
+  let L₁ : Euc →ₗ[ℝ] Euc := (mfderiv[range I] (e₁.extend I).symm y).toLinearMap
+  let L₂ : Euc →ₗ[ℝ] Euc := (mfderiv[range I] (e₂.extend I).symm z).toLinearMap
+  let T : Euc →ₗ[ℝ] Euc := (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y).toLinearMap
+  have hL : L₁ = L₂.comp T :=
+    LinearMap.ext fun v => mfderivWithin_extend_symm_eq_comp_transition he₁ he₂ hy v
+  let B₁ : LinearMap.BilinForm ℝ Euc := ContinuousLinearMap.toBilinForm (g.form ((e₁.extend I).symm y))
+  let B₂ : LinearMap.BilinForm ℝ Euc := ContinuousLinearMap.toBilinForm (g.form ((e₂.extend I).symm z))
+  have hgram₁ : chartGram g e₁ y = LinearMap.BilinForm.toMatrix bE (B₁.comp L₁ L₁) := by
+    ext a b
+    simp [chartGram, B₁, L₁, bE, LinearMap.BilinForm.toMatrix_apply, EuclideanSpace.basisFun_apply]
+    rfl
+  have hgram₂ : chartGram g e₂ z = LinearMap.BilinForm.toMatrix bE (B₂.comp L₂ L₂) := by
+    ext a b
+    simp [chartGram, B₂, L₂, bE, LinearMap.BilinForm.toMatrix_apply, EuclideanSpace.basisFun_apply]
+    rfl
+  have hB : B₁.comp L₁ L₁ = (B₂.comp L₂ L₂).comp T T := by
+    have hform : B₁ = B₂ := by
+      have : ∀ (p₁ p₂ : M) (_ : p₁ = p₂),
+          (ContinuousLinearMap.toBilinForm (g.form p₁) : LinearMap.BilinForm ℝ Euc) =
+            ContinuousLinearMap.toBilinForm (g.form p₂) := by
+        rintro p _ rfl; rfl
+      exact this _ _ hbase
+    rw [hL, hform]
+    rfl
+  have hT : LinearMap.toMatrix bE bE T = transitionJac I e₁ e₂ y := by
+    ext k a
+    simp [LinearMap.toMatrix_apply, T, bE, transitionJac_apply,
+      EuclideanSpace.basisFun_apply, EuclideanSpace.basisFun_repr]
+  rw [hgram₁, hB, LinearMap.BilinForm.toMatrix_comp bE bE (B₂.comp L₂ L₂) T T, hgram₂, hT]
 
 /-- Transformation law for the volume density `√|det g|` under any smooth chart transition
 (orientation-preserving or orientation-reversing). -/
