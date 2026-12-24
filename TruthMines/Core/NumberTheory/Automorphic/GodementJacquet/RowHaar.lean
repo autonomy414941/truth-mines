@@ -5,8 +5,6 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RowVolume
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.LocalRowJacobian
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.IntegralMatrix
 
-import Mathlib.MeasureTheory.Group.LIntegral
-
 /-! The Haar multiplier of a linear automorphism of a finite-place row. -/
 
 @[expose] public noncomputable section

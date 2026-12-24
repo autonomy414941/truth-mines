@@ -238,7 +238,8 @@ theorem mirabolicEisensteinUnitaryTwist_eq_integral {n : ℕ} {K : Type*}
   have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hD : ((determinantModulus n K g : ℝ) : ℂ) ≠ 0 :=
     Complex.ofReal_ne_zero.mpr (determinantModulus_pos g).ne'
-  have hRe : 1 < (s + mirabolicUnitaryShift n τ).re := by simpa using hs
+  have hRe : 1 < (s + mirabolicUnitaryShift n τ).re := by
+    simpa only [Complex.add_re, mirabolicUnitaryShift_re, add_zero] using hs
   have hz : (n : ℂ)*(s + mirabolicUnitaryShift n τ) = n*s + (τ:ℂ)*Complex.I := by
     unfold mirabolicUnitaryShift
     field_simp
@@ -275,6 +276,15 @@ theorem mirabolicEisensteinUnitaryTwist_fe {n : ℕ} {K : Type*} [Field K] [Numb
     mirabolicReal_cpow_eq_exp (inv_pos.mpr (determinantModulus_pos g)), Real.log_inv, Complex.ofReal_neg]
   congr 2 <;> ring
 
+/-- The rank-one unnormalized integrand comparison, independent of the auxiliary idele
+or regularity of the test. Both scalar normalization theorems use this same identity. -/
+theorem mirabolicRaw_rankOne_eq_tate {K : Type*} [Field K] [NumberField K]
+    (Φ : (Fin 1 → Adele K) → ℂ) (χ : CFT.Hecke K) (a : Idele K) :
+    mirabolicRaw Φ χ 1 a = Thesis.Tate.raw (mirabolicTheta Φ 1) χ a := by
+  funext z
+  simp [mirabolicRaw, mirabolicCompletedNum, mirabolicZeta, mirabolicCentered, Thesis.Tate.centeredWeight, mirabolicDenom,
+      Thesis.Tate.raw, Thesis.Tate.centered, Thesis.Tate.denom]
+
 /-- In rank one and at the identity the normalized continuation is exactly the existing
 scalar Tate continuation.  In particular the Haar normalization is not an independent one. -/
 theorem mirabolicEisenstein_rankOne_eq_tate {K : Type*} [Field K] [NumberField K]
@@ -282,10 +292,7 @@ theorem mirabolicEisenstein_rankOne_eq_tate {K : Type*} [Field K] [NumberField K
     mirabolicEisenstein Φ χ 1 = Thesis.Tate.completed (mirabolicTheta Φ 1) χ := by
   let a : Idele K := (Thesis.Tate.exists_mc_ne K).choose
   have ha : Idele.moduleCharacter a ≠ 1 := (Thesis.Tate.exists_mc_ne K).choose_spec
-  have hraw : mirabolicRaw Φ χ 1 a = Thesis.Tate.raw (mirabolicTheta Φ 1) χ a := by
-    funext z
-    simp [mirabolicRaw, mirabolicCompletedNum, mirabolicZeta, mirabolicCentered, Thesis.Tate.centeredWeight, mirabolicDenom,
-      Thesis.Tate.raw, Thesis.Tate.centered, Thesis.Tate.denom]
+  have hraw := mirabolicRaw_rankOne_eq_tate Φ χ a
   have hm := meromorphicOn_mirabolicRaw hΦ χ (1 : AdelicGL 1 K) a
   rw [hraw] at hm
   apply Thesis.meroNF_ext (mirabolicEisenstein_meromorphicNFOn Φ χ 1)

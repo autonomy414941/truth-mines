@@ -112,14 +112,6 @@ private lemma Pair.toCenteredPair (hp : Pair f g 0 0) : CenteredPair 1 f g := by
   intro t
   simpa only [add_zero, pow_one] using hp t
 
-lemma twist_invert (s) (t) :
-    ψ⁻¹.zetaTwist (1-s) t⁻¹ = (moduleCharacter t : ℂ)⁻¹ * ψ.zetaTwist s t := by
-  simpa only [Nat.cast_one, pow_one] using twist_invert_weight ψ 1 s t
-
-lemma Pair.center_twist (hp : Pair f g 0 0) (s) :
-    twist f ψ s = fun t => twist g ψ⁻¹ (1-s) t⁻¹ := by
-  simpa only [Nat.cast_one] using hp.toCenteredPair.twist_eq ψ s
-
 lemma Pair.center_zeta (hp : Pair f g 0 0) (hg : Regular g) (s) :
     zeta f ψ s = zeta g ψ⁻¹ (1-s) := by
   simpa only [Nat.cast_one] using hp.toCenteredPair.zeta_eq ψ hg.periodic s
@@ -181,10 +173,6 @@ lemma Regular.diff (hf : Regular f) (a : Idele K) (k : ℂ) : Regular (diff f a 
     unfold Tate.diff
     rw [← mul_assoc, hf.periodic, hf.periodic]
   int φ _ hs := (zeta_diff_of_integrable φ hf.periodic (hf.int φ hs) a k).1
-
-lemma Regular.zeta_diff (hf : Regular f) (a : Idele K) (k : ℂ) {s : ℂ} (hs : 1 < s.re) :
-    zeta (Tate.diff f a k) ψ s = (1 - k * ψ.zetaTwist s a⁻¹) * zeta f ψ s :=
-  (zeta_diff_of_integrable ψ hf.periodic (hf.int ψ hs) a k).2
 
 def centered (f : Idele K → ℂ) (a : Idele K) :=
   diff (diff f a 1) a (moduleCharacter a)
@@ -373,10 +361,6 @@ lemma delta_shift_weight (w : ℕ) (a : Idele K) (z : ℂ) :
     Complex.cpow_sub _ _ (mc_ne _), Complex.cpow_natCast, map_inv moduleCharacter,
     Complex.ofReal_inv, inv_pow, div_inv_eq_mul]
   ring
-
-lemma delta_shift (a : Idele K) (z : ℂ) :
-    delta ψ a (z-1) = 1 - moduleCharacter a * ψ.zetaTwist z a⁻¹ := by
-  simpa only [Nat.cast_one, pow_one] using delta_shift_weight ψ 1 a z
 
 lemma denomWeight_dual (w : ℕ) (a : Idele K) (s : ℂ) :
     denomWeight ψ⁻¹ w a⁻¹ (1-s) = denomWeight ψ w a s := by

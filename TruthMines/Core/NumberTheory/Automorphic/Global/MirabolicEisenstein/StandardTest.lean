@@ -26,38 +26,9 @@ theorem compactLocallyConstant_basicVec (n : ℕ) {K : Type*} [Field K] [NumberF
   have heq : basicVec (Fin n) w = fun x : FiniteVector (Fin n) w =>
       ∏ i : Fin n, (Place.fin w).basic (x i) := funext (basicVec_eq w)
   rw [heq]
-  refine CompactLocallyConstant.product (Place.fin w) fun _ => ?_
-  have hopen : IsOpen ((Place.fin w).subring : Set (Place.fin w).Completion) :=
-    Place.isOpen_subring _
-  have hcomp : IsCompact ((Place.fin w).subring : Set (Place.fin w).Completion) :=
-    Place.isCompact_subring _ (Place.not_isInf_fin w)
-  have hclosed : IsClosed ((Place.fin w).subring : Set (Place.fin w).Completion) :=
-    hcomp.isClosed
-  have hbas : (Place.fin w).basic =
-      ((Place.fin w).subring : Set (Place.fin w).Completion).indicator (fun _ => (1 : ℂ)) := by
-    funext x
-    unfold Place.basic
-    have hset : {a : (Place.fin w).Completion | ‖a‖ ≤ 1} = ((Place.fin w).subring : Set _) := by
-      ext a
-      exact (Place.mem_subring_fin w a).symm
-    rw [hset]
-  refine ⟨?_, ?_⟩
-  · rw [hbas, IsLocallyConstant.iff_eventually_eq]
-    intro x
-    by_cases hx : x ∈ (Place.fin w).subring
-    · filter_upwards [hopen.mem_nhds hx] with y hy
-      rw [Set.indicator_of_mem hy, Set.indicator_of_mem hx]
-    · filter_upwards [hclosed.isOpen_compl.mem_nhds hx] with y hy
-      rw [Set.indicator_of_notMem hy, Set.indicator_of_notMem hx]
-  · rw [hbas]
-    refine HasCompactSupport.of_support_subset_isCompact hcomp fun x hx => ?_
-    by_contra hnot
-    exact hx (Set.indicator_of_notMem hnot _)
+  exact CompactLocallyConstant.product (Place.fin w) fun _ => Place.test_basic w
 
-/-- Canonical Schwartz–Bruhat witness `standardVectorTest n K : RestrictedTest (Fin n) K`
-constructed as the global Fourier transform of a compactly supported smooth bump at `∞`
-tensored with the standard integral lattice indicators at all finite places, guaranteeing
-`vecFourier (Fin n) K (standardVectorTest n K).eval 0 = 1`. -/
+/-- The archimedean smooth bump tensored with the standard finite lattice indicators. -/
 def standardPreVectorTest (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     RestrictedTest (Fin n) K :=
   let b : ContDiffBump (0 : ArchVector (Fin n) K) := ⟨1, 2, zero_lt_one, one_lt_two⟩
@@ -70,6 +41,10 @@ def standardPreVectorTest (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     finite_test := fun w => compactLocallyConstant_basicVec n w
     standard := .of_forall fun _ => rfl }
 
+/-- Canonical Schwartz–Bruhat witness `standardVectorTest n K : RestrictedTest (Fin n) K`
+constructed as the global Fourier transform of a compactly supported smooth bump at `∞`
+tensored with the standard integral lattice indicators at all finite places, guaranteeing
+`vecFourier (Fin n) K (standardVectorTest n K).eval 0 = 1`. -/
 def standardVectorTest (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     RestrictedTest (Fin n) K :=
   (standardPreVectorTest n K).hat
@@ -137,9 +112,7 @@ theorem mirabolicEisenstein_scalarTensor_eq_Z {K : Type*} [Field K] [NumberField
   let a := mirabolicBaseIdele K
   have hraw : mirabolicRaw (fun x : Fin 1 → Adele K => Thesis.tensor f (x 0)) χ 1 a =
       Thesis.Tate.raw (Thesis.thetaStar f) χ a := by
-    funext z
-    simp [mirabolicRaw, mirabolicCompletedNum, mirabolicZeta, mirabolicCentered, Thesis.Tate.centeredWeight, mirabolicDenom,
-      Thesis.Tate.raw, Thesis.Tate.centered, Thesis.Tate.denom, mirabolicTheta_scalarTensor]
+    rw [mirabolicRaw_rankOne_eq_tate,mirabolicTheta_scalarTensor]
   rw [mirabolicEisenstein_eq_nf]
   change toMeromorphicNFOn (mirabolicRaw _ χ 1 a) Set.univ = _
   rw [hraw]
