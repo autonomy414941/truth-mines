@@ -696,7 +696,42 @@ one-variable Laplace transforms.
   joint tempered Fourier–Laplace distribution family, Poincaré covariance
   and the full suffix four-momentum spectral condition.
 
-The transfers of Wightman positivity, locality and clustering from the
-primitive Euclidean hypotheses remain separate steps. This is the
-classical analytic reconstruction stage; it does not construct
-Yang–Mills continuum data or prove a physical mass gap.
+* [FullNativePackets](Wightman/EuclideanAnalytic/BochnerTube/FullNativePackets.lean)
+  uses the actual native real packets and the constructed full time tube
+  to obtain joint complex-time OS vectors at all positive anchor
+  heights. The mixed two-block Gram allows arbitrary independent
+  spatial anchors and a complex central gap, by the same anchored
+  semigroup and its analytic identity; no common spatial origin is
+  imposed on the two words.
+* [RegulatedMinkowskiPoints](Wightman/EuclideanAnalytic/BochnerTube/RegulatedMinkowskiPoints.lean)
+  gives the original Hilbert vectors at the Minkowski time arguments
+  and positive cutoff, with the exact reversed-left absolute slot
+  order. Its mixed regulator has left gaps $e$, right gaps $d$, and the
+  central gap $(e+d)/2$. [RegulatedPointGrowth](Wightman/EuclideanAnalytic/BochnerTube/RegulatedPointGrowth.lean)
+  supplies joint strong continuity and polynomial bounds. Then
+  [RegulatedSchwartzGram](Wightman/EuclideanAnalytic/BochnerTube/RegulatedSchwartzGram.lean)
+  Bochner-integrates full joint Schwartz tests (not just separated
+  products) and proves the exact mixed Gram by the measure-preserving
+  reversal and joining of the absolute variables.
+* [AdjointTimeTube](Wightman/EuclideanAnalytic/BochnerTube/AdjointTimeTube.lean)
+  proves genuine conjugate reversal by swapping the two native Hilbert
+  halves; the one-insertion coefficient is real directly by primitive
+  Euclidean Hermiticity and a normalized positive mask.
+  [RegulatedSchwartzAdjoint](Wightman/EuclideanAnalytic/BochnerTube/RegulatedSchwartzAdjoint.lean)
+  therefore supplies both actual vacuum coefficients, including the
+  reverse order with a reflected-adjoint full Schwartz test.
+* [SchwartzBoundaryGram](Wightman/EuclideanAnalytic/BochnerTube/SchwartzBoundaryGram.lean)
+  proves `primitive_OS_wightman_positive`: the full joint
+  Fourier--Laplace boundary of the original primitive Euclidean input
+  has Wightman positivity. Every full Schwartz word, including the
+  empty word, is a strong limit in the **original** OS Hilbert space,
+  and the actual two-height Gram limit is the Wightman kernel.
+  Extension over arbitrary finite polynomial families gives its
+  standard normalized positive form. This is the positivity stage of
+  Osterwalder and Schrader, *Axioms for Euclidean Green's Functions II*,
+  Commun. Math. Phys. **42** (1975), 281--305, Section 4.
+
+Locality and clustering from the primitive Euclidean hypotheses remain
+separate steps. This is the classical analytic reconstruction stage;
+it does not construct Yang–Mills continuum data or prove a physical
+mass gap.

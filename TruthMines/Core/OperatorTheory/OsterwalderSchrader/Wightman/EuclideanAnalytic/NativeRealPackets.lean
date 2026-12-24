@@ -107,7 +107,7 @@ private theorem scalarFamily_reindex {m n : ℕ} (F : ScalarFamily) (e : m=n)
   ext x
   simpa only [Fin.cast_eq_self] using h x
 
-private theorem intrinsicVacuum_maskVector {F : ScalarFamily} (h : ReflectedOSTimeData F)
+theorem intrinsicVacuum_maskVector {F : ScalarFamily} (h : ReflectedOSTimeData F)
     {n : ℕ} {x : Tuples n} (A : PointMasks x) (j : ℕ) :
     inner ℂ (intrinsicVacuum_reflected h) (maskVector h A j)=F n (fun _ => PUnit.unit) (A.test j) := by
   let v := Schwinger.vacuumWord PUnit
@@ -128,6 +128,26 @@ private theorem intrinsicVacuum_maskVector {F : ScalarFamily} (h : ReflectedOSTi
   apply Fin.ext
   simp
 
+
+/-- The reverse vacuum coefficient of an actual positive test mask
+is its genuine reflected-adjoint Schwinger evaluation. -/
+theorem maskVector_intrinsicVacuum {F : ScalarFamily} (h : ReflectedOSTimeData F)
+    {n : ℕ} {x : Tuples n} (A : PointMasks x) (j : ℕ) :
+    inner ℂ (maskVector h A j) (intrinsicVacuum_reflected h)=
+      F n (fun _ => PUnit.unit) (reflectedAdjoint timeFlip (A.test j)) := by
+  let v := Schwinger.vacuumWord PUnit
+  have hV : PositiveOrdered (Schwinger.vacuumTest : Test 0) := v.future
+  have hv : makeWord Schwinger.vacuumTest hV=v := by
+    simp only [makeWord,v,Schwinger.vacuumWord]
+  have e := quantize_word_pair h (A.test j) vacuumTest (A.forward j) hV
+  change inner ℂ (maskVector h A j)
+    (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord Schwinger.vacuumTest hV)))=_ at e
+  rw [hv] at e
+  refine e.trans ?_
+  apply scalarFamily_reindex F (Nat.add_zero n)
+  intro y
+  rw [reflectedTestPair_apply,Schwinger.vacuumTest_apply,mul_one,reflectedAdjoint_apply]
+  congr 2
 
 private theorem one_mask_tendsto {d : ℕ} (x : Eucl d) (g : Eucl d→ℂ) (hg : Continuous g)
     (a : ℕ→𝓢(Eucl d,ℂ)) (r : ℕ→ℝ) (hr : Tendsto r atTop (𝓝 0))
