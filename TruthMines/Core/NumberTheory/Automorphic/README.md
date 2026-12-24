@@ -976,3 +976,11 @@ of automorphic representations I*](https://www.math.columbia.edu/~hj/On%20Euler%
 and Jacquet's [classical Gaussian Epstein zeta integral](https://mathweb.tifr.res.in/Documents/Publications/Studies/SM_10-Automorphi-Forms-Representation-Theory-and-Arithmetic.pdf#page=188).
 The analytic proof is adapted from the
 [MIT-licensed source](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/MirabolicEisenstein.lean).
+
+## Global Rankin–Selberg integral and its two Petersson residues
+
+[Global/RankinSelberg](Global/RankinSelberg/README.md) treats the equal-rank
+global integral on the actual quotient by rational matrices and the adelic
+center, its functional equation and both residues for rationally invariant inputs
+continuous on the norm-one group and with all square height moments. Cuspidal corollaries in higher rank explicitly assume
+decay; this does not identify a completed Euler product.
