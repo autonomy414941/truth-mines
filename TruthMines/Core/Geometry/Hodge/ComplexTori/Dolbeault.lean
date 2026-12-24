@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDifferential
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierSynthesis
 import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
 public import Mathlib.LinearAlgebra.Quotient.Basic
 
@@ -88,6 +89,12 @@ public abbrev TorusDolbeaultCohomology (p q : ℕ) :=
 public def torusPureCovectors (p q : ℕ) : Submodule ℂ (Alt (p+q) E) :=
   (K - weight (p+q) p • LinearMap.id).ker
 
+omit [IsScalarTower ℝ ℂ E] in
+/-- The natural additive group of pure translation-invariant covectors. -/
+public instance torusPureCovectorsAddCommGroup (p q : ℕ) :
+    AddCommGroup (torusPureCovectors (E := E) p q) :=
+  (torusPureCovectors (E := E) p q).addCommGroup
+
 /-- The constant covector condition uses the previously defined Hodge weight. -/
 public theorem mem_torusPureCovectors_iff (p q : ℕ) (c : Alt (p+q) E) :
     c ∈ torusPureCovectors p q ↔ K c = weight (p+q) p • c := by
@@ -143,7 +150,7 @@ private theorem wedge_zero_frequency {k : ℕ} (c : Alt k E) :
     Finset.sum_const_zero]
   rfl
 
-private theorem exact_zero_coefficient {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
+public theorem exact_zero_coefficient {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
     (p q : ℕ) (a : torusDolbeaultClosed L p q) (ha : a ∈ torusDolbeaultExact L p q) :
     formCoeff L b a.val 0 = 0 := by
   cases q with

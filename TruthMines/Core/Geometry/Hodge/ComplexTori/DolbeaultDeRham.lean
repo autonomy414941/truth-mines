@@ -80,26 +80,6 @@ public theorem constant_pureCovector_mem_dolbeaultClosed (p q : ℕ)
 
 variable [FiniteDimensional ℝ E] [IsZLattice ℝ L]
 
-private theorem formCoeff_dolbeaultExact_zero {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
-    (p q : ℕ) (a : torusDolbeaultClosed L p q) (ha : a ∈ torusDolbeaultExact L p q) :
-    TorusFourierSynthesis.formCoeff L b a.val (0 : ι → ℤ) = 0 := by
-  cases q with
-  | zero =>
-    rw [torusDolbeaultExact_zero] at ha
-    have h0 : a = 0 := (Submodule.mem_bot ℂ).1 ha
-    rw [h0]
-    exact TorusDolbeaultFourier.formCoeff_zero L b 0
-  | succ q =>
-    obtain ⟨β, hβ⟩ := (mem_torusDolbeaultExact_succ_iff L p q a).1 ha
-    rw [← hβ,
-      TorusDolbeaultFourier.coeff_dbar L b p (Nat.le_add_right p q) β.val β.property,
-      TorusDolbeaultModes.etaMode_zero]
-    apply ContinuousAlternatingMap.ext
-    intro v
-    rw [TorusDolbeaultSymbols.leftWedge_apply]
-    simp only [_root_.zero_apply, zero_mul, zsmul_eq_mul, mul_zero, Finset.sum_const_zero]
-    rfl
-
 private theorem torusDolbeaultEquiv_symm_eq_formCoeff_zero
     {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L) (p q : ℕ)
     (a : torusDolbeaultClosed L p q) :
@@ -115,7 +95,7 @@ private theorem torusDolbeaultEquiv_symm_eq_formCoeff_zero
     have hc : (torusDolbeaultExact L p q).mkQ c_closed = torusDolbeaultEquiv L p q c := by
       rw [torusDolbeaultEquiv_apply, torusDolbeaultClass_eq_mkQ_constant L p q c hc_mem]
     rw [hc, LinearEquiv.apply_symm_apply, sub_self]
-  have hf := formCoeff_dolbeaultExact_zero L b p q (a - c_closed) hdiff
+  have hf := exact_zero_coefficient L b p q (a - c_closed) hdiff
   have hsub_val : (a - c_closed).val = a.val - TorusSmoothForm.constant L (p + q) c.val := rfl
   rw [hsub_val, TorusIntegration.formCoeff_mean_sub, TorusDolbeaultFourier.formCoeff_constant_zero] at hf
   exact (sub_eq_zero.1 hf).symm
@@ -245,32 +225,13 @@ public theorem pureClassesCastEquiv_val {k₁ k₂ : ℕ} (hk : k₁ = k₂) (p 
   subst hk
   rfl
 
-private def directSumCongrEquiv {ι : Type*} [DecidableEq ι]
-    {M N : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module ℂ (M i)]
-    [∀ i, AddCommMonoid (N i)] [∀ i, Module ℂ (N i)]
-    (e : ∀ i, M i ≃ₗ[ℂ] N i) : (⨁ i, M i) ≃ₗ[ℂ] (⨁ i, N i) :=
-  LinearEquiv.ofLinearMap
-    (DirectSum.toModule ℂ ι (⨁ i, N i) fun i => (DirectSum.lof ℂ ι N i).comp (e i).toLinearMap)
-    (DirectSum.toModule ℂ ι (⨁ i, M i) fun i =>
-      (DirectSum.lof ℂ ι M i).comp (e i).symm.toLinearMap)
-    (by
-      apply DirectSum.linearMap_ext ℂ
-      intro i
-      ext x
-      simp)
-    (by
-      apply DirectSum.linearMap_ext ℂ
-      intro i
-      ext x
-      simp)
-
 /-- **All-bidegree Dolbeault–de Rham Hodge decomposition** on a compact complex torus
 `ComplexTorus L = E ⧸ L`:
 `⨁_{p = 0}^k H^{p, k - p}_{\bar\partial}(E ⧸ L) ≃ₗ[ℂ] H^k_{\mathrm{dR}}(E ⧸ L)`. -/
 public def torusDolbeaultHodgeDecomposition (k : ℕ) :
     (⨁ p : Fin (k + 1), TorusDolbeaultCohomology L p.val (k - p.val)) ≃ₗ[ℂ]
       TorusDeRhamCohomology L k :=
-  (directSumCongrEquiv fun p : Fin (k + 1) =>
+  (DirectSum.congrLinearEquiv fun p : Fin (k + 1) =>
     (torusDolbeaultDeRhamEquiv L p.val (k - p.val)).trans
       (pureClassesCastEquiv L (Nat.add_sub_of_le (Nat.le_of_lt_succ p.isLt)) p.val)).trans
     (torusHodgeDecomposition L k)
@@ -285,16 +246,8 @@ public theorem torusDolbeaultHodgeDecomposition_lof (k : ℕ) (p : Fin (k + 1))
       (pureClassesCastEquiv L (Nat.add_sub_of_le (Nat.le_of_lt_succ p.isLt)) p.val
         (torusDolbeaultDeRhamEquiv L p.val (k - p.val) α)).val := by
   unfold torusDolbeaultHodgeDecomposition
-  change (torusHodgeDecomposition L k)
-    ((DirectSum.toModule ℂ (Fin (k + 1))
-      (⨁ i : Fin (k + 1), ↥(torusPureClasses (k := k) L i.val)) fun i =>
-        (DirectSum.lof ℂ (Fin (k + 1))
-          (fun j : Fin (k + 1) => ↥(torusPureClasses (k := k) L j.val)) i).comp
-          ((torusDolbeaultDeRhamEquiv L i.val (k - i.val)).trans
-            (pureClassesCastEquiv L (Nat.add_sub_of_le (Nat.le_of_lt_succ i.isLt)) i.val)).toLinearMap)
-      (DirectSum.lof ℂ (Fin (k + 1))
-        (fun j : Fin (k + 1) => TorusDolbeaultCohomology L j.val (k - j.val)) p α)) = _
-  rw [DirectSum.toModule_lof, LinearMap.comp_apply, LinearEquiv.coe_coe]
+  rw [LinearEquiv.trans_apply, DirectSum.coe_congrLinearEquiv, DirectSum.lmap_lof,
+    LinearEquiv.coe_coe]
   exact torusHodgeDecomposition_lof L k p _
 
 /-- Evaluation of `torusDolbeaultHodgeDecomposition` directly on a `d`-closed smooth pure
@@ -332,6 +285,17 @@ public theorem TorusSmoothForm.lift_castForm_apply {k₁ k₂ : ℕ} (h : k₁ =
     (a : TorusSmoothForm L k₁) (x : E) (v : Fin k₂ → E) :
     (TorusSmoothForm.castForm L h a).lift x v = a.lift x (v ∘ finCongr h) := by
   cases h
+  rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+@[simp]
+public theorem TorusSmoothForm.castForm_rfl {k : ℕ} (a : TorusSmoothForm L k) :
+    TorusSmoothForm.castForm L rfl a = a := by
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  rw [TorusSmoothForm.lift_castForm_apply]
   rfl
 
 public theorem TorusSmoothForm.formWeightPart_castForm {k₁ k₂ : ℕ} (h : k₁ = k₂) (p : ℕ)
@@ -495,17 +459,6 @@ public theorem TorusSmoothForm.smoothEquiv_wedge {k l : ℕ}
   rw [TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_apply,
     TorusSmoothForm.lift_apply, TorusSmoothForm.lift_apply]
   exact SmoothForm.wedge_field a b (QuotientAddGroup.mk x)
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-/-- Inverse form of `TorusSmoothForm.smoothEquiv_wedge`. -/
-public theorem TorusSmoothForm.smoothEquiv_symm_wedge {k l : ℕ}
-    (a : TorusSmoothForm L k) (b : TorusSmoothForm L l) :
-    ((Semiregularity.Torus.smoothEquiv L k).symm a).wedge
-        ((Semiregularity.Torus.smoothEquiv L l).symm b) =
-      (Semiregularity.Torus.smoothEquiv L (k + l)).symm (TorusSmoothForm.wedge L a b) := by
-  apply (Semiregularity.Torus.smoothEquiv L (k + l)).injective
-  rw [AddEquiv.apply_symm_apply, TorusSmoothForm.smoothEquiv_wedge,
-    AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
 
 end SmoothEquivBridge
 

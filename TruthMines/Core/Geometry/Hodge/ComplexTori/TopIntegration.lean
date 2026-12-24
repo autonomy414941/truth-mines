@@ -86,7 +86,7 @@ theorem exteriorD_formCoeff {k : ℕ} (a : TorusSmoothForm L k) (m : ι → ℤ)
   rw [← hre, hs, coeff_synthesize]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem exact_zero_mode {k : ℕ} (a : TorusSmoothForm L k) :
+private theorem exact_zero_mode {k : ℕ} (a : TorusSmoothForm L k) :
     formCoeff L b (TorusSmoothForm.exteriorD L k a) (0 : ι → ℤ) = 0 := by
   rw [exteriorD_formCoeff, modeLinear_zero]
   ext v

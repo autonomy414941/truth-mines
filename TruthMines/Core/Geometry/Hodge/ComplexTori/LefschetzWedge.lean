@@ -247,7 +247,7 @@ def cohomWedgePairs (k : ℕ) :
     (exact_wedgePairs L ξ η k)
 
 omit [FiniteDimensional ℝ E] in
-private theorem wedgeOne_constant (k : ℕ) (ζ : E →L[ℝ] ℂ) (c : Alt k E) :
+theorem wedgeOne_constant (k : ℕ) (ζ : E →L[ℝ] ℂ) (c : Alt k E) :
     wedgeOneForm L ζ (TorusSmoothForm.constant L k c) =
       TorusSmoothForm.constant L (k+1) (leftWedge ζ c) := by
   apply TorusSmoothForm.ext_of_lift

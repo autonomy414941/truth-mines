@@ -369,48 +369,6 @@ public theorem holomorphicInterior_leftWedge_holo {k : ℕ}
       rw [Complex.I_sq]
       ring
 
-private def castAltLinear {k₁ k₂ : ℕ} (h : k₁ = k₂) : Alt k₁ E →ₗ[ℂ] Alt k₂ E := by
-  subst h
-  exact LinearMap.id
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem castAltLinear_apply {k₁ k₂ : ℕ} (h : k₁ = k₂) (a : Alt k₁ E) (v : Fin k₂ → E) :
-    castAltLinear h a v = a (v ∘ finCongr h) := by
-  cases h
-  rfl
-
-private theorem castAltLinear_weight {k₁ k₂ : ℕ} (h : k₁ = k₂) (p : ℕ) (a : Alt k₁ E)
-    (ha : K a = weight k₁ p • a) :
-    K (castAltLinear h a) = weight k₂ p • castAltLinear h a := by
-  cases h
-  exact ha
-
-private theorem pureCovectorInterior_mem (p q : ℕ) (z : E)
-    (c : torusPureCovectors (E := E) (p + 1) q) :
-    holomorphicInterior z (castAltLinear (Nat.add_right_comm p 1 q) c.val) ∈
-      torusPureCovectors (E := E) p q :=
-  (mem_torusPureCovectors_iff p q _).2
-    (holomorphicInterior_weight _ p
-      (castAltLinear_weight (Nat.add_right_comm p 1 q) (p + 1) c.val
-        ((mem_torusPureCovectors_iff (p + 1) q c.val).1 c.property)) z)
-
-/-- Pure `(p + 1, q)`-covectors map to pure `(p, q)`-covectors under `holomorphicInterior z`. -/
-public def pureCovectorInterior (p q : ℕ) (z : E) :
-    torusPureCovectors (E := E) (p + 1) q →ₗ[ℂ] torusPureCovectors (E := E) p q where
-  toFun c :=
-    ⟨holomorphicInterior z (castAltLinear (Nat.add_right_comm p 1 q) c.val),
-      pureCovectorInterior_mem p q z c⟩
-  map_add' c₁ c₂ := by
-    apply Subtype.ext
-    change holomorphicInterior z (castAltLinear _ (c₁.val + c₂.val)) = _
-    rw [map_add, holomorphicInterior_add_form]
-    rfl
-  map_smul' r c := by
-    apply Subtype.ext
-    change holomorphicInterior z (castAltLinear _ (r • c.val)) = _
-    rw [map_smul, holomorphicInterior_smul_form]
-    rfl
-
 end CovectorContraction
 
 section SmoothFormContraction
@@ -458,14 +416,6 @@ public theorem lift_holomorphicInteriorForm {k : ℕ} (z : E) (a : TorusSmoothFo
     (x : E) :
     (holomorphicInteriorForm L z a).lift x = holomorphicInterior z (a.lift x) :=
   congrFun (lift_holomorphicInteriorRaw L z a) x
-
-@[simp]
-public theorem holomorphicInteriorForm_constant {k : ℕ} (z : E) (c : Alt (k + 1) E) :
-    holomorphicInteriorForm L z (TorusSmoothForm.constant L (k + 1) c) =
-      TorusSmoothForm.constant L k (holomorphicInterior z c) := by
-  apply TorusSmoothForm.ext_of_lift
-  funext x
-  rw [lift_holomorphicInteriorForm, TorusSmoothForm.lift_constant, TorusSmoothForm.lift_constant]
 
 public theorem holomorphicInteriorForm_add_vec {k : ℕ} (z₁ z₂ : E)
     (a : TorusSmoothForm L (k + 1)) :
@@ -525,30 +475,20 @@ public theorem holomorphicInteriorForm_zero_of_pure_zero {k : ℕ} (z : E)
   exact holomorphicInterior_antiholomorphic_zero (η.lift x) (hη x) z
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem castForm_rfl {k : ℕ} (a : TorusSmoothForm L k) :
-    TorusSmoothForm.castForm L rfl a = a := by
-  apply TorusSmoothForm.ext_of_lift
-  funext x
-  apply ContinuousAlternatingMap.ext
-  intro v
-  rw [TorusSmoothForm.lift_castForm_apply]
-  rfl
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 private theorem castForm_castForm {k₁ k₂ k₃ : ℕ} (h₁ : k₁ = k₂) (h₂ : k₂ = k₃)
     (a : TorusSmoothForm L k₁) :
     TorusSmoothForm.castForm L h₂ (TorusSmoothForm.castForm L h₁ a) =
       TorusSmoothForm.castForm L (h₁.trans h₂) a := by
   cases h₁
   cases h₂
-  simp only [castForm_rfl]
+  simp only [TorusSmoothForm.castForm_rfl]
 
 private theorem castForm_holomorphicInteriorForm {k₁ k₂ : ℕ} (h : k₁ = k₂) (z : E)
     (a : TorusSmoothForm L (k₁ + 1)) :
     TorusSmoothForm.castForm L h (holomorphicInteriorForm L z a) =
       holomorphicInteriorForm L z (TorusSmoothForm.castForm L (congrArg (· + 1) h) a) := by
   cases h
-  simp only [castForm_rfl]
+  simp only [TorusSmoothForm.castForm_rfl]
 
 section CartanAndDolbeault
 
@@ -741,7 +681,7 @@ private theorem castForm_wedgeOneForm {k₁ k₂ : ℕ} (h : k₁ = k₂) (l : E
     TorusSmoothForm.castForm L (congrArg (· + 1) h) (wedgeOneForm L l a) =
       wedgeOneForm L l (TorusSmoothForm.castForm L h a) := by
   cases h
-  simp only [castForm_rfl]
+  simp only [TorusSmoothForm.castForm_rfl]
 
 private theorem closedInterior_mem (p q : ℕ) (z : E)
     (a : torusDolbeaultClosed L (p + 1) q) :
@@ -839,32 +779,6 @@ public theorem torusDolbeaultInterior_mkQ (p q : ℕ) (z : E)
       (torusDolbeaultExact L p q).mkQ (torusDolbeaultClosedInterior L p q z a) := by
   unfold torusDolbeaultInterior
   rfl
-
-/-- `torusDolbeaultInterior` agrees on translation-invariant classes with `pureCovectorInterior`. -/
-@[simp]
-public theorem torusDolbeaultInterior_class (p q : ℕ) (z : E)
-    (c : torusPureCovectors (E := E) (p + 1) q) :
-    torusDolbeaultInterior L p q z (torusDolbeaultClass L (p + 1) q c) =
-      torusDolbeaultClass L p q (pureCovectorInterior p q z c) := by
-  rw [torusDolbeaultClass_eq_mkQ_constant L (p + 1) q c
-      (constant_pureCovector_mem_dolbeaultClosed L (p + 1) q c),
-    torusDolbeaultClass_eq_mkQ_constant L p q _
-      (constant_pureCovector_mem_dolbeaultClosed L p q (pureCovectorInterior p q z c)),
-    torusDolbeaultInterior_mkQ]
-  congr 1
-  apply Subtype.ext
-  apply TorusSmoothForm.ext_of_lift
-  funext x
-  change (holomorphicInteriorForm L z
-      (TorusSmoothForm.castForm L (Nat.add_right_comm p 1 q)
-        (TorusSmoothForm.constant L ((p + 1) + q) c.val))).lift x =
-    (TorusSmoothForm.constant L (p + q)
-      (holomorphicInterior z (castAltLinear (Nat.add_right_comm p 1 q) c.val))).lift x
-  rw [lift_holomorphicInteriorForm, TorusSmoothForm.lift_constant]
-  congr 1
-  apply ContinuousAlternatingMap.ext
-  intro v
-  rw [TorusSmoothForm.lift_castForm_apply, TorusSmoothForm.lift_constant, castAltLinear_apply]
 
 public theorem torusDolbeaultInterior_add_vec (p q : ℕ) (z₁ z₂ : E)
     (α : TorusDolbeaultCohomology L (p + 1) q) :
@@ -1554,7 +1468,7 @@ public theorem torusDolbeaultInterior_holoWedge_zero (q : ℕ) (z : E)
         (TorusSmoothForm.castForm L (Nat.add_right_comm 0 1 q).symm
           (wedgeOneForm L l a.val))) =
     (l z) • a.val
-  rw [castForm_castForm, castForm_rfl]
+  rw [castForm_castForm, TorusSmoothForm.castForm_rfl]
   obtain ⟨ha_pure, _⟩ := (mem_torusDolbeaultClosed_iff L 0 q a.val).1 a.property
   cases q with
   | zero =>
@@ -1600,7 +1514,7 @@ public theorem torusDolbeaultInterior_holoWedge_succ (p q : ℕ) (z : E)
   let a' : TorusSmoothForm L ((p + q) + 1) := TorusSmoothForm.castForm L hdeg a.val
   have ha_back : TorusSmoothForm.castForm L hdeg.symm a' = a.val := by
     dsimp only [a']
-    rw [castForm_castForm, castForm_rfl]
+    rw [castForm_castForm, TorusSmoothForm.castForm_rfl]
   change holomorphicInteriorForm L z
       (TorusSmoothForm.castForm L (Nat.add_right_comm (p + 1) 1 q)
         (TorusSmoothForm.castForm L (Nat.add_right_comm (p + 1) 1 q).symm
@@ -1608,7 +1522,7 @@ public theorem torusDolbeaultInterior_holoWedge_succ (p q : ℕ) (z : E)
     TorusSmoothForm.castForm L hdeg.symm
       (wedgeOneForm L l (holomorphicInteriorForm L z a')) =
     (l z) • a.val
-  rw [castForm_castForm, castForm_rfl]
+  rw [castForm_castForm, TorusSmoothForm.castForm_rfl]
   have hterm1 :
       holomorphicInteriorForm L z (wedgeOneForm L l a.val) =
         TorusSmoothForm.castForm L hdeg.symm
