@@ -176,6 +176,38 @@ class SelectionTests(SharedLibraryFixture):
         targets = self.select(["TruthMines/Cycle/A.lean"])
         self.assertEqual(targets.downstream, ("TruthMines/Cycle/B.lean",))
 
+    def test_results_packages_use_results_pkg_name_and_build_groups(self) -> None:
+        self.assertEqual(
+            lean_targets.package_name("TruthMines/Results/PkgA/Statement.lean"),
+            "Results/PkgA",
+        )
+        self.assertEqual(
+            lean_targets.package_name("TruthMines/Results/PkgB/Solution.lean"),
+            "Results/PkgB",
+        )
+        stmt_a = self.module("TruthMines/Results/PkgA/Statement.lean", "TruthMines.Core.Shared")
+        sol_a = self.module("TruthMines/Results/PkgA/Solution.lean", "TruthMines.Results.PkgA.Statement")
+        stmt_b = self.module("TruthMines/Results/PkgB/Statement.lean", "TruthMines.Results.PkgA.Statement")
+        sol_b = self.module("TruthMines/Results/PkgB/Solution.lean", "TruthMines.Results.PkgB.Statement")
+
+        graph = lean_targets.local_import_graph(self.root)
+        shared = lean_targets.shared_modules(graph)
+        # Cross-package Results/PkgA -> Results/PkgB import marks PkgA/Statement as shared,
+        # while intra-package PkgB/Solution -> PkgB/Statement does not mark PkgB/Statement shared.
+        self.assertIn(stmt_a, shared)
+        self.assertNotIn(sol_a, shared)
+        self.assertNotIn(stmt_b, shared)
+        self.assertNotIn(sol_b, shared)
+
+        targets = self.select([stmt_a, sol_a, stmt_b, sol_b])
+        self.assertEqual(
+            targets.build_groups(),
+            [
+                ("TruthMines/Results/PkgA", ["TruthMines.Results.PkgA.Solution", "TruthMines.Results.PkgA.Statement"]),
+                ("TruthMines/Results/PkgB", ["TruthMines.Results.PkgB.Solution", "TruthMines.Results.PkgB.Statement"]),
+            ],
+        )
+
 
 class SmokeTests(_RepoTestCase):
     def setUp(self) -> None:

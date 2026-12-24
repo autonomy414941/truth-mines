@@ -38,6 +38,33 @@ def covariantSecondFormAlong
   mvfderiv Iₛ (fun q => K q (Y q) (Z q)) s (U s) -
     K s (C Y s (U s)) (Z s) - K s (Y s) (C Z s (U s))
 
+/-- The covariant second-form derivative in a genuine chart field is the
+ordinary derivative of its transported scalar coefficient minus the
+two genuine induced connection-symbol terms. -/
+theorem covariantSecondForm_chart (c : OpenPartialHomeomorph S X)
+    (hc : c ∈ IsManifold.maximalAtlas Iₛ ∞ S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
+    (C : ConnS) (s : S) (hs : s ∈ c.source) (a b w : X) :
+    covariantSecondFormAlong C K (AtlasChart.field c a) (AtlasChart.field c b)
+      (AtlasChart.field c w) s =
+      fderiv ℝ (fun y => AtlasChart.formInChart c K y b w) (c s) a -
+      K s (AtlasChart.field c (AtlasChart.connectionSymbol (Module.finBasis ℝ X) c C s b a) s)
+        (AtlasChart.field c w s) -
+      K s (AtlasChart.field c b s)
+        (AtlasChart.field c (AtlasChart.connectionSymbol (Module.finBasis ℝ X) c C s w a) s) := by
+  unfold covariantSecondFormAlong
+  have rate : mvfderiv Iₛ (fun q => K q (AtlasChart.field c b q) (AtlasChart.field c w q)) s
+      (AtlasChart.field c a s) = fderiv ℝ (fun y => AtlasChart.formInChart c K y b w) (c s) a :=
+    AtlasChart.rate c hc hs _ a
+  rw [rate]
+  have fieldEq (v w : X) :
+      C (AtlasChart.field c v) s (AtlasChart.field c w s) =
+        AtlasChart.field c (AtlasChart.connectionSymbol (Module.finBasis ℝ X) c C s v w) s := by
+    apply (AtlasChart.deriv_invertible c hc hs).injective
+    rw [AtlasChart.push_field c hc _ hs]
+    exact (AtlasChart.connectionSymbol_apply (Module.finBasis ℝ X) c hc C hs v w).symm
+  rw [fieldEq,fieldEq]
+
 namespace GaussianPatch
 variable {m : SpacelikeMarking G X S}
   {D : CovariantDerivative 𝓘(ℝ,V) V (TangentSpace 𝓘(ℝ,V) : M → Type _)}
@@ -62,19 +89,8 @@ theorem covariantSecondForm_chart (s : S) (hs : s ∈ A.domain) (a b w : X) :
       K s (AtlasChart.field A.u (AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s b a) s)
         (AtlasChart.field A.u w s) -
       K s (AtlasChart.field A.u b s)
-        (AtlasChart.field A.u (AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s w a) s) := by
-  unfold covariantSecondFormAlong
-  have rate : mvfderiv Iₛ (fun q => K q (AtlasChart.field A.u b q) (AtlasChart.field A.u w q)) s
-      (AtlasChart.field A.u a s) = fderiv ℝ (fun y => A.formInChart K y b w) (A.u s) a :=
-    AtlasChart.rate A.u A.u_atlas hs.1 _ a
-  rw [rate]
-  have fieldEq (v w : X) :
-      C (AtlasChart.field A.u v) s (AtlasChart.field A.u w s) =
-        AtlasChart.field A.u (AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s v w) s := by
-    apply (AtlasChart.deriv_invertible A.u A.u_atlas hs.1).injective
-    rw [AtlasChart.push_field A.u A.u_atlas _ hs.1]
-    exact (AtlasChart.connectionSymbol_apply (Module.finBasis ℝ X) A.u A.u_atlas C hs.1 v w).symm
-  rw [fieldEq,fieldEq]
+        (AtlasChart.field A.u (AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s w a) s) :=
+  SpacelikeMarking.covariantSecondForm_chart A.u A.u_atlas K C s hs.1 a b w
 
 /-- The uncontracted Gauss relation, as an identity of the actual lowered
 Riemann tensors for **all** tangent vectors on the hypersurface. -/

@@ -9,6 +9,45 @@ Read [AGENTS.md](AGENTS.md) for the mission, significance bar, consolidation, an
 - **Layout and globs.** `lakefile.toml` discovers `TruthMines/` modules automatically via globs. Keep temporary scratch files outside `TruthMines/` and never commit `.lake/` build artifacts.
 - **Trust-boundary files.** Fork PRs may not modify Lean configuration files (`lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `lake-manifest.json`), and edits to governance, verification, or workflow files (`AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md`, `TruthMines/Core/FOUNDATIONS.md`, `tools/`, `.github/`) require maintainer review rather than automated merge.
 
+## Result package layout (`TruthMines/Results/<Pkg>/`)
+
+Shared classical infrastructure lives under `TruthMines/Core/<Subject>/`. Every **new** result package lives under `TruthMines/Results/<Pkg>/` (existing legacy packages under `TruthMines/<LegacyPkg>/` remain untouched, while creating new top-level packages outside `Core/` and `Results/` is blocked by `tools/check_submission.py`).
+
+Every package under `TruthMines/Results/<Pkg>/` separates its formal specification from its proof:
+
+- **`Statement.lean` (required):** must begin with `module`, use `@[expose] public section` (so `module` proof files can unfold claims), and declare one or more public, transparent, closed claim definitions `def TruthMines.Results.<Pkg>.Claim.<name> : Prop := ...`. It may define problem-specific vocabulary and helper theorems referenced by the claims, with **no line-count cap**, **no `opaque` declarations**, and **no unreachable source-written `theorem`/`lemma` declarations**. Its direct and transitive local imports are restricted to `TruthMines.Core.*`, its own 1-level `TruthMines.Results.<Pkg>.Statement.<Name>` submodules, and other `TruthMines.Results.<OtherPkg>.Statement*` modules (never proof/solution modules or legacy top-level packages).
+- **`Statement/<Name>.lean` (optional, max 1 level deep):** vocabulary submodules following the same `module`, import, no-`opaque`, and no-unreachable-theorem rules, transitively imported by `Statement.lean`. All `Claim.*` declarations live in `Statement.lean`.
+- **`Solution.lean` (required):** directly imports `TruthMines.Results.<Pkg>.Statement` (plus any internal proof modules) and proves public theorems `TruthMines.Results.<Pkg>.<name> : Claim.<name>` in exact 1-to-1 bijection with `Claim.<name>` (exact structural constant with exact universe parameters; no extra public theorems).
+- **Monotonic `module` adoption:** `Solution.lean` and proof helper files under `TruthMines/Results/<Pkg>/` must begin with `module` unless their transitive local imports include a pre-existing legacy non-`module` file outside `TruthMines/Core/` and `TruthMines/Results/` (permitted with a warning). Once any non-Core Lean file adopts `module`, removing `module` in a later PR is rejected.
+
+Minimal Lean 4.35 template:
+
+```lean
+-- TruthMines/Results/MyResult/Statement.lean
+module
+public import Mathlib.Data.Nat.Basic
+
+@[expose] public section
+
+namespace TruthMines.Results.MyResult
+
+def Claim.main : Prop := ∀ n : ℕ, n + 0 = n
+
+end TruthMines.Results.MyResult
+```
+
+```lean
+-- TruthMines/Results/MyResult/Solution.lean
+module
+public import TruthMines.Results.MyResult.Statement
+
+namespace TruthMines.Results.MyResult
+
+public theorem main : Claim.main := fun n => Nat.add_zero n
+
+end TruthMines.Results.MyResult
+```
+
 ## External prior-art check
 
 Before investing heavily in an external problem, and again before marking a PR Ready, check primary literature, open and recent PRs (`gh pr list --state all --limit 50`), and the relevant live registries for your topic:
@@ -34,7 +73,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) enforces
    python3 -E -B tools/lean_targets.py --base upstream/main
    lake build <selected-modules>
    ```
-2. **Audit compiled Lean artifacts and axioms** for selected files under `TruthMines/` (helper-only modules pass by default; use narrow `Mathlib.*` imports):
+2. **Audit compiled Lean artifacts and axioms** for selected files under `TruthMines/` (helper-only modules pass by default; use narrow `Mathlib.*` imports). For `TruthMines/Results/<Pkg>/` packages, this also checks the `Statement.lean` / `Solution.lean` contract and prints the auto-expanded `claim_bodies`, `claim_definitions`, and `external_claim_deps` view:
    ```sh
    python3 -E -B tools/verify_lean.py --compiled --require-compiled <files>
    ```

@@ -23,6 +23,26 @@ section Algebra
 
 variable {T ι : Type*} [AddCommGroup T] [Module ℝ T] [Fintype ι] [DecidableEq ι]
 
+/-- Coordinates in an actual signed orthonormal basis are the signed
+metric pairings. -/
+theorem repr_signedBasis (g : T →ₗ[ℝ] T →ₗ[ℝ] ℝ)
+    (b : Module.Basis ι ℝ T) (ε : ι → ℝ) (he : ∀ i, ε i * ε i = 1)
+    (gram : ∀ i j, g (b i) (b j) = if i = j then ε i else 0)
+    (v : T) (i : ι) : b.repr v i = ε i * g v (b i) := by
+  classical
+  have hh : g v (b i) = b.repr v i * ε i := by
+    calc
+      _ = g (∑ j, b.repr v j • b j) (b i) :=
+        congrArg (fun w => g w (b i)) (b.sum_repr v).symm
+      _ = ∑ j, b.repr v j * (if j = i then ε j else 0) := by
+        simp only [map_sum,map_smul,LinearMap.sum_apply,LinearMap.smul_apply,smul_eq_mul,gram]
+      _ = _ := by simp [mul_ite]
+  rw [hh]
+  calc
+    _ = b.repr v i * 1 := (mul_one _).symm
+    _ = b.repr v i * (ε i * ε i) := by rw [he]
+    _ = _ := by ring
+
 /-- The ordinary trace in a signed orthonormal basis is the signed sum of
 the genuine lowered diagonal coefficients. -/
 theorem trace_signedBasis (g : T →ₗ[ℝ] T →ₗ[ℝ] ℝ)
@@ -32,19 +52,8 @@ theorem trace_signedBasis (g : T →ₗ[ℝ] T →ₗ[ℝ] ℝ)
     LinearMap.trace ℝ T F = ∑ i, ε i * g (F (b i)) (b i) := by
   classical
   have : FiniteDimensional ℝ T := b.finiteDimensional_of_finite
-  have repr (v : T) (i : ι) : b.repr v i = ε i * g v (b i) := by
-    have hh : g v (b i) = b.repr v i * ε i := by
-      calc
-        _ = g (∑ j, b.repr v j • b j) (b i) :=
-          congrArg (fun w => g w (b i)) (b.sum_repr v).symm
-        _ = ∑ j, b.repr v j * (if j = i then ε j else 0) := by
-          simp only [map_sum,map_smul,LinearMap.sum_apply,LinearMap.smul_apply,smul_eq_mul,gram]
-        _ = _ := by simp [mul_ite]
-    rw [hh]
-    calc
-      _ = b.repr v i * 1 := (mul_one _).symm
-      _ = b.repr v i * (ε i * ε i) := by rw [he]
-      _ = _ := by ring
+  have repr (v : T) (i : ι) : b.repr v i = ε i * g v (b i) :=
+    repr_signedBasis g b ε he gram v i
   rw [LinearMap.trace_eq_matrix_trace ℝ b]
   apply Finset.sum_congr rfl
   intro i _
@@ -64,31 +73,31 @@ local notation "Iₘ" => 𝓘(ℝ,V)
 local notation "ConnS" => CovariantDerivative Iₛ X (TangentSpace Iₛ : S → Type _)
 local notation "Conn" => CovariantDerivative Iₘ V (TangentSpace Iₘ : M → Type _)
 
-namespace SpacelikeMarking
-variable (m : SpacelikeMarking G X S)
+namespace PseudoRiemannianMetric
 
-omit [CompleteSpace V] [FiniteDimensional ℝ V] in
-/-- The positive induced form has an actual finite orthonormal basis in
+omit [CompleteSpace X] in
+/-- A positive metric form has an actual finite orthonormal basis in
 each tangent space. Only the auxiliary inner-product norm is local to
 this algebraic construction. -/
-theorem exists_induced_orthonormalBasis (s : S) :
+theorem exists_orthonormalBasis_of_positive (g : PseudoRiemannianMetric Iₛ S)
+    (positive : ∀ s : S, ∀ v : TangentSpace Iₛ s, v ≠ 0 → 0 < g.form s v v) (s : S) :
     ∃ b : Module.Basis (Fin (Module.finrank ℝ (TangentSpace Iₛ s))) ℝ (TangentSpace Iₛ s),
-      ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0 := by
+      ∀ i j, g.form s (b i) (b j) = if i = j then 1 else 0 := by
   classical
   let T := TangentSpace Iₛ s
   let C : InnerProductSpace.Core ℝ T :=
-    { inner := fun u v => m.inducedMetric.form s u v
-      conj_inner_symm := fun u v => by simp [m.inducedMetric.symmetric s u v]
+    { inner := fun u v => g.form s u v
+      conj_inner_symm := fun u v => by simp [g.symmetric s u v]
       re_inner_nonneg := fun v => by
-        change 0 ≤ m.inducedMetric.form s v v
+        change 0 ≤ g.form s v v
         by_cases h : v = 0
         · simp [h]
-        · exact (m.inducedForm_positive s v h).le
+        · exact (positive s v h).le
       add_left := fun u v w => by simp
       smul_left := fun u v r => by simp
       definite := fun v h => by
         by_contra hv
-        exact (m.inducedForm_positive s v hv).ne' h }
+        exact (positive s v hv).ne' h }
   let _ : InnerProductSpace.Core ℝ T := C
   let _ : NormedAddCommGroup T := C.toNormedAddCommGroup
   let _ : InnerProductSpace ℝ T := InnerProductSpace.ofCore (inferInstance : PreInnerProductSpace.Core ℝ T)
@@ -96,8 +105,20 @@ theorem exists_induced_orthonormalBasis (s : S) :
   refine ⟨B.toBasis,?_⟩
   intro i j
   have hh := (orthonormal_iff_ite.mp B.orthonormal) i j
-  change m.inducedMetric.form s (B.toBasis i) (B.toBasis j) = _ at hh
+  change g.form s (B.toBasis i) (B.toBasis j) = _ at hh
   exact hh
+
+end PseudoRiemannianMetric
+
+namespace SpacelikeMarking
+variable (m : SpacelikeMarking G X S)
+
+omit [CompleteSpace V] [FiniteDimensional ℝ V] in
+/-- The induced positive metric has an actual orthonormal tangent basis. -/
+theorem exists_induced_orthonormalBasis (s : S) :
+    ∃ b : Module.Basis (Fin (Module.finrank ℝ (TangentSpace Iₛ s))) ℝ (TangentSpace Iₛ s),
+      ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0 :=
+  m.inducedMetric.exists_orthonormalBasis_of_positive m.inducedForm_positive s
 
 namespace GaussianPatch
 variable {m : SpacelikeMarking G X S}
