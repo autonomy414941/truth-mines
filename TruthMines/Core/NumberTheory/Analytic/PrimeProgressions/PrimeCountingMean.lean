@@ -30,17 +30,6 @@ private noncomputable def thetaSummand {q:ℕ} (a:ZMod q) (n:ℕ) : ℝ :=
 private noncomputable def thetaCentered {q:ℕ} (a:ZMod q) (y:ℕ) : ℝ :=
   thetaResidueClass a y-Chebyshev.theta y/q.totient
 
-private theorem primesLE_eq_filter_Ioc (y:ℕ) :
-    y.primesLE=(Ioc 0 y).filter Nat.Prime := by
-  rw [Nat.primesLE_eq_filter_Icc_zero]
-  ext n
-  simp only [mem_filter,mem_Icc,mem_Ioc,true_and,Nat.zero_le]
-  constructor
-  · intro h
-    exact ⟨⟨h.2.pos,h.1⟩,h.2⟩
-  · intro h
-    exact ⟨h.1.2,h.2⟩
-
 private theorem abs_residueCoeff_le {q:ℕ} (hq:0 < q) (a:ZMod q) (n:ℕ) :
     |residueCoeff a n|≤1 := by
   have hφ : (0:ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.mpr hq
@@ -53,7 +42,7 @@ private theorem abs_residueCoeff_le {q:ℕ} (hq:0 < q) (a:ZMod q) (n:ℕ) :
 private theorem thetaCentered_eq_sum {q:ℕ} (a:ZMod q) (y:ℕ) :
     thetaCentered a y=∑ n∈Ioc 0 y, thetaSummand a n := by
   rw [thetaCentered,thetaResidueClass,Chebyshev.theta_eq_sum_primesLE_log,
-    Nat.floor_natCast,div_eq_mul_inv,sum_mul,← sum_sub_distrib,primesLE_eq_filter_Ioc,sum_filter]
+    Nat.floor_natCast,div_eq_mul_inv,sum_mul,← sum_sub_distrib,Nat.primesLE_eq_filter_Ioc_zero,sum_filter]
   refine sum_congr rfl fun n _=>?_
   by_cases hp : n.Prime
   · simp only [hp,ite_true,thetaSummand,residueCoeff]
@@ -71,7 +60,7 @@ private theorem primeCountingResidueClass_centered_eq_sum {q:ℕ} (a:ZMod q) (y:
   have hg : (y.primeCounting:ℝ)/q.totient =
       ∑ _n∈y.primesLE, (q.totient:ℝ)⁻¹ := by
     rw [← Nat.primesLE_card_eq_primeCounting,sum_const,nsmul_eq_mul,div_eq_mul_inv]
-  rw [hc,hg,← sum_sub_distrib,primesLE_eq_filter_Ioc,sum_filter]
+  rw [hc,hg,← sum_sub_distrib,Nat.primesLE_eq_filter_Ioc_zero,sum_filter]
   rfl
 
 private theorem centeredTheta_le {q:ℕ} (hq:0 < q) (a:ZMod q) (y:ℕ) :

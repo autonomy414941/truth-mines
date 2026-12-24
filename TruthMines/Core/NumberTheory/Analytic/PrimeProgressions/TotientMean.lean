@@ -96,19 +96,6 @@ private theorem totient_ratio_le_sum_divisors {n : ℕ} (hn : 0 < n) :
       rw [← hD u hu, ← hD v hv, h]
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg hsubset fun _ _ _ => by positivity
 
-private theorem sum_inv_sq_le_two (N : ℕ) :
-    ∑ n ∈ Ioc 0 N, ((n:ℝ)^2)⁻¹ ≤ 2 := by
-  by_cases hN : 1 ≤ N
-  · rw [← Ioc_union_Ioc_eq_Ioc (show 0≤1 by omega) hN,
-      sum_union (Ioc_disjoint_Ioc_of_le le_rfl)]
-    have h := sum_Ioc_inv_sq_le_sub (α:=ℝ) (k:=1) (by norm_num) hN
-    have hsingle : Ioc 0 1 = ({1} : Finset ℕ) := by decide
-    rw [hsingle,sum_singleton]
-    norm_num at h ⊢
-    linarith [show 0≤(N:ℝ)⁻¹ by positivity]
-  · have : N=0 := by omega
-    simp [this]
-
 private theorem weighted_totient_ratio_le (n k : ℕ) (hn : 0 < n) :
     ((n:ℝ)^k)⁻¹*((n:ℝ)/n.totient) ≤
       ∑ d ∈ n.divisors, ((d:ℝ)^k*d.totient)⁻¹*(((n/d:ℕ):ℝ)^k)⁻¹ := by
@@ -130,6 +117,8 @@ private theorem reciprocal_totient_weight_sum_le_four (N : ℕ) :
     ∑ n ∈ Ioc 0 N, ((n:ℝ)*n.totient)⁻¹ ≤ 4 := by
   let a (n:ℕ) := ((n:ℝ)^2*n.totient)⁻¹
   let b (n:ℕ) := ((n:ℝ)^2)⁻¹
+  have hSq (m : ℕ) : ∑ n ∈ Ioc 0 m, ((n:ℝ)^2)⁻¹ ≤ 2 := by
+    simpa [Finset.Ioo_add_one_right_eq_Ioc] using (sum_Ioo_inv_sq_le (α:=ℝ) 0 (m+1))
   have hA (n:ℕ) (hn : 0<n) : a n ≤ b n := by
     have h : (1:ℝ)≤n.totient := by exact_mod_cast Nat.totient_pos.mpr hn
     dsimp [a,b]
@@ -148,10 +137,10 @@ private theorem reciprocal_totient_weight_sum_le_four (N : ℕ) :
       sum_divisor_products_eq a b (by simp [a]) (by simp [b]) N
     _ ≤ ∑ d ∈ Ioc 0 N, b d * 2 := by
       refine sum_le_sum fun d hd => ?_
-      exact mul_le_mul (hA d (mem_Ioc.mp hd).1) (sum_inv_sq_le_two _) (by positivity) (by positivity)
+      exact mul_le_mul (hA d (mem_Ioc.mp hd).1) (hSq _) (by positivity) (by positivity)
     _ ≤ _ := by
       rw [← sum_mul]
-      linarith [sum_inv_sq_le_two N]
+      linarith [hSq N]
 
 /-- The standard reciprocal Euler totient bound, with logarithmic rather than
 quadratic logarithmic loss in the conductor averaging argument. -/
