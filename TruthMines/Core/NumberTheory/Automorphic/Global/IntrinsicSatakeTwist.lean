@@ -225,4 +225,3 @@ theorem eventually_detTwist_adelicSatakeParameter [CompleteSpace E] [Nontrivial 
   exact ⟨hv,a,⟨ha,ha.detTwist η hv⟩,fun c h => unique c h.1⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Spherical
-

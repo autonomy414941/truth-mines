@@ -181,4 +181,3 @@ def smoothContragredientFixedEquiv (ρ : Representation ℂ G V) (hρ : IsSmooth
 
 
 end TruthMines.Core.NumberTheory.Automorphic.Spherical
-
