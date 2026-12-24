@@ -643,7 +643,60 @@ the positive real anchor or the spatial packet parameters.
   The mixed-Gram continuity argument is shared directly with the
   native real packet theorem.
 
-The subsequent angular induction to the full joint time tube and the
-remaining Wightman axiom transfer still belong to later stages. These
-results do not construct Yang–Mills continuum data or prove a physical
-mass gap.
+The subsequent angular induction is completed below.
+
+## Full joint time tube and its relativistic tempered boundary (OS II)
+
+[BochnerTube/](Wightman/EuclideanAnalytic/BochnerTube) now establishes the
+joint continuation and all-arity polynomial bound of the corrected
+[Osterwalder–Schrader II (1975), Theorem 4.3, (4.6), and V.2–VI](https://doi.org/10.1007/BF01608978)
+from the same primitive collision-flat Schwinger data. It uses the actual
+native Hilbert vectors at every step, not a family of unrelated
+one-variable Laplace transforms.
+
+* [AngularStages](Wightman/EuclideanAnalytic/BochnerTube/AngularStages.lean)
+  constructs the recursively convexified open solid angular bases and
+  their genuine reflected diagonal and mixed cuts. All coordinates stay
+  strictly inside the right-half-plane angles.
+  [AngularExhaustion](Wightman/EuclideanAnalytic/BochnerTube/AngularExhaustion.lean)
+  proves quantitative coverage of the entire joint positive-real-part
+  tube using a common positive cutoff and the strict reflected cut
+  recurrence. The estimate controls the stage number in terms of the
+  arity and the product of the norm and inverse-real-time sums.
+* [CutEnvelope](Wightman/EuclideanAnalytic/BochnerTube/CutEnvelope.lean)
+  transports the actual common-cutoff analytic coefficients to the open
+  convex hull of all cut angle domains by the existing bounded
+  Malgrange–Zerner continuation in logarithmic coordinates.
+* [NativeStages](Wightman/EuclideanAnalytic/BochnerTube/NativeStages.lean)
+  reconstructs the same real Hilbert vectors at every angular stage,
+  sharing the actual P1 Taylor construction, mixed Gram, vertical
+  identity and semigroup advance. Continuity only requires the actual
+  mixed-cut neighborhoods of the diagonal.
+  [NativeCut](Wightman/EuclideanAnalytic/BochnerTube/NativeCut.lean) uses
+  jointly holomorphic coefficients in both internal time blocks and the
+  true complex central semigroup, with conjugation compensated by the
+  Hilbert inner product.
+  [NativeCutBounds](Wightman/EuclideanAnalytic/BochnerTube/NativeCutBounds.lean)
+  obtains the new scalar stage bound from the two genuine shifted
+  diagonal Hilbert norms and the existing reflected-cut weighted
+  arithmetic/geometric mean estimate.
+* [StageInduction](Wightman/EuclideanAnalytic/BochnerTube/StageInduction.lean)
+  proves the simultaneous scalar and Hilbert induction over all
+  positive arities. [TubeGrowth](Wightman/EuclideanAnalytic/BochnerTube/TubeGrowth.lean)
+  combines the exponential stage-number estimate with the regulator
+  growth, giving the precise required polynomial order linear in arity
+  and an exponential coefficient quadratic in arity.
+* [FullTube](Wightman/EuclideanAnalytic/BochnerTube/FullTube.lean)
+  proves `primitive_OS_full_time_tube`: glue all actual stages by their
+  common real trace, construct the existing `TimeTubeFamily` with the
+  genuine joint holomorphy (including the strong `AnalyticOnNhd` interface
+  needed for subsequent native-packet positivity) and uniform growth, and prove its
+  `EuclideanTrace` for the original tempered Schwinger extension.
+  The existing relativistic boundary theorem then gives the unique
+  joint tempered Fourier–Laplace distribution family, Poincaré covariance
+  and the full suffix four-momentum spectral condition.
+
+The transfers of Wightman positivity, locality and clustering from the
+primitive Euclidean hypotheses remain separate steps. This is the
+classical analytic reconstruction stage; it does not construct
+Yang–Mills continuum data or prove a physical mass gap.

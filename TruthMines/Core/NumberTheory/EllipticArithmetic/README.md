@@ -983,6 +983,49 @@ The ordinary p-adic modules use the same rational cusp embedding. No
 algebraic period comparison, modularity, or p-adic interpolation of
 complex values is asserted here.
 
+### Unramified Hecke action and complex periods
+
+[WeightTwoHeckePeriods.lean](LFunction/WeightTwoHeckePeriods.lean)
+constructs the classical `T_n` on Mathlib weight-two cusp forms for
+every `n > 0` coprime to the positive Gamma0 level. It uses exactly the
+same normalized Hermite representatives as the integral modular-symbol
+operator. The complex period map intertwines the cusp-form action with
+precomposition on the integral symbols. In particular this compares the
+two actions on every rational oriented edge with its analytically
+continued endpoint values, not just on formal or approximate integrals.
+
+By injectivity it also identifies the native cusp-form product
+`T_m T_n = ∑_{d ∣ gcd(m,n)} d T_{mn/d²}`, including the identity
+operator and commutativity, without repeating the integral-symbol
+double-coset proof. The classical references are
+[Stein, Theorem 1.42](https://www.wstein.org/books/modform/modform/modular_symbols.html)
+for period equivariance and
+[Voight, Proposition 40.5.10](https://jvoight.github.io/quat-book.pdf)
+for the multiplication formula. The ramified operator and algebraic
+period normalization are not part of this result.
+
+### Classical weight-two p-stabilization
+
+[WeightTwoPStabilization.lean](LFunction/WeightTwoPStabilization.lean)
+uses the native weight-two cusp forms at levels N and Np. The second
+degeneracy map is `f ↦ p f(pz)` in the weight-two differential
+normalization. The ramified `U_p` uses exactly the p
+upper-triangular prime representatives. If `T_p f = a f` and
+`α² − aα + p = 0`, then `f_α = f − α⁻¹ p f(pz)` is
+nonzero when `f` is nonzero, satisfies `U_p f_α = α f_α`,
+and keeps the Hecke eigenvalues away from the raised level. The sparse
+q-expansion formula includes preservation of the first coefficient.
+
+For every rational r its additive central value is the original value at r
+minus `α⁻¹` times the original value at pr. The matching integral
+modular-symbol evaluation and p-fold distribution relation are proved with
+the same rational cusp action. This is the classical construction in
+[Pollack, §§3.7 and 5.1](https://swc-math.github.io/aws/2011/2011PollackNotes.pdf).
+It identifies the complex analogue of the correction in
+[OrdinarySymbolMeasure.lean](LFunction/OrdinarySymbolMeasure.lean), not a
+comparison between complex numbers and the p-adic measure. Algebraic period
+normalization remains separate.
+
 ## Mazur–Tate elements over the full finite unit groups
 
 [MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native

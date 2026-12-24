@@ -186,6 +186,136 @@ def polynomialEvalOfAnnihilator {B : Type*} [Ring B] [Algebra S B] (Y : B)
     polynomialEvalOfAnnihilator Y p hp (AdjoinRoot.root p) = Y := by
   rw [AdjoinRoot.root, polynomialEvalOfAnnihilator_mk, Polynomial.aeval_X]
 
+end MatrixEvaluation
+
+section PowerBasisEvaluation
+variable {R : Type*} [CommRing R] (n : ℕ)
+
+/-- Evaluation with the actual power-basis coefficients, in the
+centralizing polynomial algebra of a given matrix. -/
+def coeffEval (M : Matrix (Fin n) (Fin n) R) (c : Fin n → R) :
+    Matrix (Fin n) (Fin n) R :=
+  ∑ i : Fin n, c i • M^i.val
+
+
+variable {S : Type*} [CommRing S]
+
+theorem map_coeffEval (q : R →+* S) (M : Matrix (Fin n) (Fin n) R)
+    (c : Fin n → R) :
+    (coeffEval n M c).map q = coeffEval n (M.map q) (q ∘ c) := by
+  change q.mapMatrix (∑ i : Fin n,c i • M^i.val) = _
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  change (c i • M^i.val).map q = _
+  rw [Matrix.map_smul' _ _ _ (map_mul q)]
+  change q (c i) • q.mapMatrix (M^i.val) = _
+  rw [map_pow]
+  rfl
+
+
+end PowerBasisEvaluation
+
+section PolynomialCommutativity
+variable {A : Type*} [CommRing A] {n : ℕ}
+
+/-- A matrix commuting with the generating matrix commutes with
+each actual polynomial in its powers. -/
+theorem commute_coeffEval_right (M C : Matrix (Fin n) (Fin n) A)
+    (c : Fin n → A) (h : Commute C M) : Commute C (coeffEval n M c) :=
+  Commute.sum_right _ _ _ (fun i _ => (h.pow_right i.val).smul_right (c i))
+
+theorem commute_coeffEval (M : Matrix (Fin n) (Fin n) A) (c b : Fin n → A) :
+    Commute (coeffEval n M c) (coeffEval n M b) :=
+  commute_coeffEval_right M _ b (commute_coeffEval_right M M c (Commute.refl M)).symm
+
+
+end PolynomialCommutativity
+
+section FiniteNormCoefficients
+open Polynomial
+variable {S T : Type*} [CommRing S] [CommRing T] [Algebra S T] [Nontrivial T]
+
+/-- The finite-depth norm preimage and its inverse have controlled
+power-basis coefficients. This is the actual construction behind the
+existing central polynomial norm lemma. -/
+theorem normRoot_with_coefficients (n : ℕ) (σ : T ≃ₐ[S] T) (d : ℕ)
+    (hN : ∀ (p : T[X]), p.Monic → ∀ (hp : p.map σ.toRingHom = p) (u : (AdjoinRoot p)ˣ),
+      monicUnitAut σ.toRingEquiv p hp u = u →
+      ∃ b : (AdjoinRoot p)ˣ, twistedNorm (monicUnitAut σ.toRingEquiv p hp) d b = u)
+    (A : GeneralLinearGroup (Fin n) S) :
+    ∃ B : GeneralLinearGroup (Fin n) T,
+      twistedNorm (glCoefficients n σ) d B = GeneralLinearGroup.map (algebraMap S T) A ∧
+      (∃ c : Fin n → T, B.val = coeffEval n (A.val.map (algebraMap S T)) c) ∧
+      (∃ b : Fin n → T, B.inv = coeffEval n (A.val.map (algebraMap S T)) b) := by
+  let p₀ := A.val.charpoly
+  let p := p₀.map (algebraMap S T)
+  have hσp : p.map σ.toRingHom = p :=
+    map_monicBase_fixed (algebraMap S T) σ.toRingEquiv σ.commutes p₀
+  let Y := GeneralLinearGroup.map (algebraMap S T) A
+  let M : Matrix (Fin n) (Fin n) T := Y.val
+  have hM : aeval M p = 0 := by
+    change aeval (A.val.map (algebraMap S T)) p = 0
+    dsimp only [p,p₀]
+    rw [← Matrix.charpoly_map A.val (algebraMap S T)]
+    exact Matrix.aeval_self_charpoly _
+  let eval := polynomialEvalOfAnnihilator M p hM
+  let e := Units.map eval.toMonoidHom
+  have hMfix : σ.toRingHom.mapMatrix M = M := by
+    ext i j
+    exact σ.commutes (A i j)
+  have he (z : (AdjoinRoot p)ˣ) : e (monicUnitAut σ.toRingEquiv p hσp z) =
+      glCoefficients n σ (e z) := by
+    apply Units.ext
+    change eval (monicCoefficientAut σ.toRingEquiv p hσp z.val) = σ.toRingHom.mapMatrix (eval z.val)
+    obtain ⟨q,hq⟩ := AdjoinRoot.mk_surjective z.val
+    rw [←hq,monicCoefficientAut_mk,polynomialEvalOfAnnihilator_mk,
+      polynomialEvalOfAnnihilator_mk,Polynomial.map_aeval_eq_aeval_map
+        (matrixScalar_aut_comp (n:=n) σ.toRingEquiv),hMfix]
+  let hU := isUnit_adjoinRoot_of_charpoly_gl A
+  let u := monicUnitMap (algebraMap S T) p₀ hU.unit
+  have hu : monicUnitAut σ.toRingEquiv p hσp u = u := by
+    apply Units.ext
+    exact monicCoefficientAut_apply_base (algebraMap S T) σ.toRingEquiv σ.commutes p₀ hU.unit.val
+  have heU : e u = Y := by
+    apply Units.ext
+    change eval (monicScalarMap (algebraMap S T) p₀ hU.unit.val) = M
+    rw [hU.unit_spec,monicScalarMap_root,polynomialEvalOfAnnihilator_root]
+  have hp : p.Monic := (Matrix.charpoly_monic A.val).map _
+  obtain ⟨b,hb⟩ := hN p hp hσp u hu
+  have hdeg : p.natDegree=n := by
+    change (A.val.charpoly.map (algebraMap S T)).natDegree=n
+    rw [←Matrix.charpoly_map A.val (algebraMap S T),Matrix.charpoly_natDegree_eq_dim]
+    simp
+  have hEval (z : AdjoinRoot p) : ∃ c : Fin n → T, eval z = coeffEval n M c := by
+    let pb := AdjoinRoot.powerBasis' hp
+    let B := pb.basis.reindex (finCongr hdeg)
+    let c : Fin n → T := fun i => B.repr z i
+    refine ⟨c,?_⟩
+    have hB (i : Fin n) : B i = (AdjoinRoot.root p)^i.val := by
+      rw [Module.Basis.reindex_apply,pb.basis_eq_pow]
+      rfl
+    have hs := congrArg eval (B.sum_repr z)
+    rw [map_sum] at hs
+    rw [←hs]
+    unfold coeffEval
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [hB,Algebra.smul_def]
+    change eval (algebraMap T (AdjoinRoot p) (c i) * (AdjoinRoot.root p)^i.val) = _
+    rw [map_mul,map_pow,polynomialEvalOfAnnihilator_root]
+    have hscalar : eval (algebraMap T (AdjoinRoot p) (c i)) = algebraMap T _ (c i) := by
+      change eval (AdjoinRoot.mk p (Polynomial.C (c i))) = _
+      rw [polynomialEvalOfAnnihilator_mk,Polynomial.aeval_C]
+    rw [hscalar,Algebra.smul_def]
+  refine ⟨e b,?_,hEval b.val,hEval b.inv⟩
+  rw [←twistedNorm_map_intertwining e _ _ he,hb,heU]
+
+end FiniteNormCoefficients
+
+section MatrixEvaluationOriginal
+variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
+
 /-- Each base matrix has a genuine norm preimage that is polynomial in
 that matrix and hence commutes with its whole ambient centralizer. -/
 theorem central_matrix_norm_of_monicNorm {n : ℕ} (σ : S ≃ₐ[R] S) (d : ℕ)
@@ -197,51 +327,18 @@ theorem central_matrix_norm_of_monicNorm {n : ℕ} (σ : S ≃ₐ[R] S) (d : ℕ
       twistedNorm (glCoefficients n σ) d B = GeneralLinearGroup.map (algebraMap R S) A ∧
       ∀ C : GeneralLinearGroup (Fin n) S,
         Commute (GeneralLinearGroup.map (algebraMap R S) A) C → Commute B C := by
-  let f := (A : Matrix (Fin n) (Fin n) R).charpoly
-  let p := f.map (algebraMap R S)
-  have hσp : p.map σ.toRingHom = p := map_monicBase_fixed (algebraMap R S) σ.toRingEquiv σ.commutes f
-  let Y := GeneralLinearGroup.map (algebraMap R S) A
-  let M : Matrix (Fin n) (Fin n) S := Y
-  have hM : aeval M p = 0 := by
-    change aeval ((A : Matrix (Fin n) (Fin n) R).map (algebraMap R S)) p = 0
-    dsimp only [p, f]
-    rw [← Matrix.charpoly_map (A : Matrix (Fin n) (Fin n) R) (algebraMap R S)]
-    exact Matrix.aeval_self_charpoly _
-  let eval := polynomialEvalOfAnnihilator M p hM
-  let e := Units.map eval.toMonoidHom
-  have hMfix : σ.toRingHom.mapMatrix M = M := by
-    ext i j
-    exact σ.commutes (A i j)
-  have he (z : (AdjoinRoot p)ˣ) : e (monicUnitAut σ.toRingEquiv p hσp z) =
-      glCoefficients n σ (e z) := by
+  by_cases h : Nontrivial S
+  · let := h
+    obtain ⟨B,hB,⟨c,hc⟩,_⟩ := normRoot_with_coefficients n σ d hN A
+    refine ⟨B,hB,fun Z hZ => ?_⟩
     apply Units.ext
-    change eval (monicCoefficientAut σ.toRingEquiv p hσp z.val) = σ.toRingHom.mapMatrix (eval z.val)
-    obtain ⟨q, hq⟩ := AdjoinRoot.mk_surjective z.val
-    rw [← hq, monicCoefficientAut_mk, polynomialEvalOfAnnihilator_mk,
-      polynomialEvalOfAnnihilator_mk, Polynomial.map_aeval_eq_aeval_map
-        (matrixScalar_aut_comp (n := n) σ.toRingEquiv), hMfix]
-  let hU := isUnit_adjoinRoot_of_charpoly_gl A
-  let u := monicUnitMap (algebraMap R S) f hU.unit
-  have hu : monicUnitAut σ.toRingEquiv p hσp u = u := by
-    apply Units.ext
-    exact monicCoefficientAut_apply_base (algebraMap R S) σ.toRingEquiv σ.commutes f hU.unit.val
-  have heU : e u = Y := by
-    apply Units.ext
-    change eval (monicScalarMap (algebraMap R S) f hU.unit.val) = M
-    rw [hU.unit_spec, monicScalarMap_root, polynomialEvalOfAnnihilator_root]
-  obtain ⟨b,hb⟩ := hN p ((Matrix.charpoly_monic _).map _) hσp u hu
-  refine ⟨e b, ?_, ?_⟩
-  · rw [← twistedNorm_map_intertwining e _ _ he, hb, heU]
-  · intro Z hZ
-    have hz : Commute M (Z : Matrix (Fin n) (Fin n) S) := congrArg Units.val hZ.eq
-    obtain ⟨q,hq⟩ := AdjoinRoot.mk_surjective b.val
-    apply Units.ext
-    change eval b.val * (Z : Matrix (Fin n) (Fin n) S) = _ * eval b.val
-    rw [← hq, polynomialEvalOfAnnihilator_mk]
-    have hm : aeval M q ∈ Algebra.adjoin S ({M} : Set (Matrix (Fin n) (Fin n) S)) :=
-      Polynomial.aeval_mem_adjoin_singleton S M
-    exact (Algebra.commute_of_mem_adjoin_singleton_of_commute hm hz.symm).symm.eq
+    change B.val * Z.val = Z.val * B.val
+    rw [hc]
+    exact (commute_coeffEval_right _ _ _ (congrArg Units.val hZ.eq.symm)).symm.eq
+  · let : Subsingleton S := not_nontrivial_iff_subsingleton.mp h
+    exact ⟨1,Subsingleton.elim _ _,fun Z _ => Subsingleton.elim _ _⟩
 
-end MatrixEvaluation
+end MatrixEvaluationOriginal
+
 
 end TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
