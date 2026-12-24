@@ -242,6 +242,14 @@ private theorem orbit_apply_sum (H : Subgroup G) (ρ : Representation R G V)
     orbitIntertwiner H ρ w u = ∑ c ∈ u.coeff.support, u.coeff c • ρ (Quotient.out c) w.val :=
   rfl
 
+/-- The represented action is the sum of genuine translates weighted by its coset symbol. -/
+theorem fixedAction_apply_symbol (H : Subgroup G) (ρ : Representation R G V)
+    (t : NativeHecke R H) (w : Representation.invariants (ρ.comp H.subtype)) :
+    (fixedAction H ρ t w).val =
+      ∑ c ∈ (symbol H t).val.coeff.support, (symbol H t).val.coeff c • ρ (Quotient.out c) w.val := by
+  change orbitIntertwiner H ρ w (symbol H t).val = _
+  exact orbit_apply_sum H ρ w (symbol H t).val
+
 theorem symbol_mul_coeff (H : Subgroup G) (s t : NativeHecke R H) (d : G ⧸ H) :
     (symbol H (s*t)).val.coeff d =
       ∑ c ∈ (symbol H s).val.coeff.support,

@@ -186,6 +186,25 @@ of the transform at the existing unramified inducing values with the
 action of **every** convolution operator on the normalized
 principal-series fixed line, not just the minuscule generators.
 
+[Spherical/AdelicParameter.lean](Spherical/AdelicParameter.lean) supplies
+`Spherical.existsUnique_adelicSatakeParameter`. In an irreducible unitary
+Hilbert representation of the actual adelic group, every finite place with
+nonzero hyperspecial-fixed space has a unique unordered Core
+`SatakeParameter`. The normalized transform evaluated on that multiset is
+the eigenvalue of **every** spherical Hecke operator on the **entire**
+fixed space. See [Gross, §6, (6.1)–(6.4)](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=11).
+
+Restriction to one place is not assumed irreducible. Orthogonal compression
+identifies a double-coset sum with the number of its right cosets times
+the compressed translate. The complementary places commute with the local
+action, so the operator is scalar by Hilbert-space irreducibility, even
+when the single-place fixed space is infinite dimensional. The symmetric
+Laurent character determines the nonzero roots with multiplicities;
+repeated roots need no genericity assumption. This is a theorem at each
+unramified place. It does not establish that an arbitrary representation
+is automorphic or unramified almost everywhere, or that equality of parameters
+almost everywhere determines a global representation.
+
 ## Unramified Casselman–Shalika
 
 [Casselman–Shalika](Whittaker/Spherical/CasselmanShalika.lean) proves the
