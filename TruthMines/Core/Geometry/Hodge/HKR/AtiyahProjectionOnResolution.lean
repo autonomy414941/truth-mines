@@ -28,6 +28,7 @@ theorem chosenExteriorComparison_map (P : siteEnvelopeResolution f) :
     (geometricResolutionExteriorIso f P).hom = Q.map (chosenExteriorComparison f P) := by
   change Q.map _ ≫ Q.map _ = Q.map (_ ≫ _)
   rw [Q.map_comp]
+  rfl
 
 def chosenExteriorComponent (P : siteEnvelopeResolution f) (n : ℕ) :=
   (diagonalCoefficientExtension f).map (P.cochainComplexXIso (-(n : ℤ)) n rfl).hom ≫
@@ -58,7 +59,12 @@ theorem exteriorProjection_onResolution (P : siteEnvelopeResolution f) (n : ℕ)
   have h := Cocycle.toSingleMk_precomp v (neg_add_cancel (n : ℤ)) (-(n : ℤ)-1) (by omega) hv g
   dsimp only [v, g] at h
   simp only [chosenExteriorComparison_at] at h
-  refine ⟨_, ?_⟩
+  have hc : (((diagonalCoefficientExtension f).mapHomologicalComplex _).obj P.cochainComplex).d
+      (-(n : ℤ)-1) (-(n : ℤ)) ≫ chosenExteriorComponent f P n = 0 := by
+    rw [← chosenExteriorComparison_at]
+    change _ ≫ g.f (-(n : ℤ)) ≫ v = _
+    rw [← Category.assoc, ← g.comm, Category.assoc, hv, comp_zero]
+  refine ⟨hc, ?_⟩
   rw [chosenExteriorComparison_map, derivedExteriorProjection, ← Category.assoc]
   apply congrArg (fun t => t ≫ _)
   change Q.map g ≫ (Q.map _ ≫ _) = Q.map _ ≫ _
