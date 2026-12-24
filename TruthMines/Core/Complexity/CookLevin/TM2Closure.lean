@@ -1804,7 +1804,7 @@ noncomputable def guardOptFinStackTM2 {αΓ : Type} [Fintype αΓ] [Inhabited α
       hV.stkAlphabetFin }
 
 /-- `InNP` is closed under polynomial-time many-one reductions (`L₁ ≤_p L₂` and `L₂ ∈ NP`
-imply `L₁ ∈ NP`). -/
+imply `L₁ ∈ NP`). Stated for `Language Bool`, matching this package's `NP`-hardness convention. -/
 theorem InNP.of_reducible {L₁ L₂ : Language Bool}
     (hred : PolyTimeReducible L₁ L₂) (hNP : InNP L₂) : InNP L₁ := by
   rcases hred with ⟨f, hf_iff, ⟨hf_tm⟩⟩

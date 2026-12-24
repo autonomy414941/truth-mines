@@ -956,14 +956,6 @@ lemma satVer_clr_evals (exact3 : Bool) (v : SatVerState) (S : ∀ k, List (satVe
         c5) c6) c7) c8) c9) c10) c11) hemit) hhalt
   exact ⟨_, by omega, hrun⟩
 
-abbrev fmInl : Bool ⊕ Bool → Option Bool
-  | .inl b => some b
-  | .inr _ => none
-
-abbrev fmInr : Bool ⊕ Bool → Option Bool
-  | .inl _ => none
-  | .inr b => some b
-
 lemma satVer_split_evals (exact3 : Bool) :
     ∀ (xs : List (Bool ⊕ Bool)) (v : SatVerState) (S : ∀ k, List (satVerΓ k)),
       v.p = none → S .inp = xs →
@@ -972,8 +964,8 @@ lemma satVer_split_evals (exact3 : Bool) :
         some ⟨some .revS, v,
           Function.update
             (Function.update (Function.update S .inp []) .sRev
-              ((xs.filterMap fmInl).reverse ++ S .sRev))
-            .wRev ((xs.filterMap fmInr).reverse ++ S .wRev)⟩ := by
+              ((xs.filterMap Sum.getLeft?).reverse ++ S .sRev))
+            .wRev ((xs.filterMap Sum.getRight?).reverse ++ S .wRev)⟩ := by
   intro xs; induction xs with
   | nil =>
       intro v S hp h0
@@ -1000,7 +992,7 @@ lemma satVer_split_evals (exact3 : Bool) :
             congr 2
             · cases v; simp_all
           rw [hstep, ih v S' hp rfl]; congr 2; funext k
-          cases k <;> simp [S', Function.update, List.reverse_cons, List.append_assoc]
+          cases k <;> simp [S', Function.update, List.reverse_cons, List.append_assoc, List.filterMap, Sum.getLeft?, Sum.getRight?]
       | inr b =>
           let S' := Function.update (Function.update S .inp rest) .wRev (b :: S .wRev)
           have hstep : Turing.TM2.step (satVerFinTM2 exact3).m ⟨some .split, v, S⟩ =
@@ -1011,7 +1003,7 @@ lemma satVer_split_evals (exact3 : Bool) :
             congr 2
             · cases v; simp_all
           rw [hstep, ih v S' hp rfl]; congr 2; funext k
-          cases k <;> simp [S', Function.update, List.reverse_cons, List.append_assoc]
+          cases k <;> simp [S', Function.update, List.reverse_cons, List.append_assoc, List.filterMap, Sum.getLeft?, Sum.getRight?]
 
 lemma satVer_dec_evals (exact3 : Bool) :
     ∀ (s : List Bool) (v : SatVerState) (S : ∀ k, List (satVerΓ k)),
@@ -2272,10 +2264,12 @@ lemma satVer_evals_in_time (exact3 : Bool) (s w : List Bool) :
             (initList M (inp.map (Equiv.refl (Bool ⊕ Bool)).invFun)).stk k = [] := fun k hk =>
           initList_stk_ne M _ hk
         have hp_split := satVer_split_evals exact3 inp satVerInit _ rfl h0
-        have hs_fm : inp.filterMap fmInl = s := by
-          simp [inp, encodingProd, encodingList, List.filterMap_append, List.filterMap_map, fmInl]
-        have hw_fm : inp.filterMap fmInr = w := by
-          simp [inp, encodingProd, encodingList, List.filterMap_append, List.filterMap_map, fmInr]
+        have hs_fm : inp.filterMap Sum.getLeft? = s := by
+          simp [inp, encodingProd, encodingList, List.filterMap_append, List.filterMap_map,
+            Function.comp_def, Sum.getLeft?]
+        have hw_fm : inp.filterMap Sum.getRight? = w := by
+          simp [inp, encodingProd, encodingList, List.filterMap_append, List.filterMap_map,
+            Function.comp_def, Sum.getRight?]
         rw [hs_fm, hw_fm, hS0 .sRev (by intro h; cases h), hS0 .wRev (by intro h; cases h),
           List.append_nil, List.append_nil] at hp_split
         let S1 := Function.update

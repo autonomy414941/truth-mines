@@ -878,9 +878,11 @@ private lemma eval_evalProgTmpl_true (α : ℕ → Bool) (B : ℕ)
       ∀ ct ∈ pt, (evalClauseTmpl B tBits t1Bits jBits j1Bits ct).eval α = true := by
   simp [evalProgTmpl, CNF.eval, List.all_eq_true]
 
-/-- Main characterization of `tableauCNF`: when `2 ^ B` exceeds `x.length + P + T_m + 1`,
-`tableauCNF B P x` is satisfiable iff there exists a witness `w` with `w.length ≤ P` such that
-`microStep` reaches a halted accepting configuration (output `[true]`) within `2 ^ B - 1` steps. -/
+/-- Main characterization of `tableauCNF`: assuming `1 ≤ B`, `x.length + P < 2 ^ B`, and that
+every accepting run on input `(x, w)` with `w.length ≤ P` has an accepting run completing within
+`2 ^ B - 1` micro-steps with all stack lengths `< 2 ^ B` (`haccept_time`), `tableauCNF B P x` is
+satisfiable iff there exists `w` with `w.length ≤ P` such that `spec.tm.step` reaches a halted
+accepting configuration (output `[spec.e₁.symm true]`). -/
 theorem tableauCNF_satisfiable_iff (B P : ℕ) (x : List Bool)
     (hB : 1 ≤ B) (hXP : x.length + P < 2 ^ B)
     (haccept_time : ∀ w : List Bool, w.length ≤ P →
