@@ -821,14 +821,16 @@ $$
 Both sides are ordinary Ext of sheaves of modules. The finite bound is
 obtained from quasi-compactness, and negative degrees are zero.
 The proof identifies the stalks of the inverse-image envelope with actual
-localizations at the diagonal prime. It then compares a projective bar
-resolution on the affine site with an injective coefficient resolution
-before applying the global exterior splitting. Merely sheafifying a
-projective module does not imply projectivity.
+localizations at the diagonal prime. On the affine site it takes a projective
+resolution of the diagonal module in the presheaf category and compares
+that resolution with the two-sided bar. The bar terms are proved projective
+after evaluation on each chart, not as presheaves. An injective resolution
+of the coefficients then computes derived Hom before the global exterior
+splitting. Sheafification need not preserve projectivity.
 
 This is the additive exterior-Ext formulation of the decomposition in
 [Yekutieli, *The Continuous Hochschild Cochain Complex of a Scheme*,
-§§2, 4](https://arxiv.org/abs/math/0111094). The explicit identification of
+Corollary 2.9 and Theorem 4.5](https://arxiv.org/abs/math/0111094). The explicit identification of
 the summands with cohomology of polyvector fields tensored with `M`,
 naturality in `M`, multiplicative structure and Todd corrections are not
 asserted here.

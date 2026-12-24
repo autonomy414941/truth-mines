@@ -197,9 +197,8 @@ index formula with the Core exact sequence
 - `pow_finrank_mul_card_ker_le_card_pointSelmerN`: if `Sel_n(W/F)` is
   finite, then `n^r · #W(F)[n] ≤ #Sel_n(W/F)`.
 
-Cardinalities are `Nat.card`, which is `0` for an infinite type. Finiteness
-of `Sel_n(W/F)` (Silverman X.4.2(b)) is not proved for the Core Selmer group,
-so the count reads `0 = 0` if both groups are infinite.
+Cardinalities are `Nat.card`, which is `0` for an infinite type. Both
+groups are finite by [Selmer/Unramified.lean](Selmer/Unramified.lean) below.
 [Tau Ceti](https://github.com/TauCetiProject/TauCeti) documents a proof of
 that finiteness for its own Selmer group; it is not a dependency and no
 comparison with it is made.
@@ -228,13 +227,40 @@ elliptic curves. The geometric `n`-torsion module is finite by
 [Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean), and
 [LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
 proves the local fact behind unramifiedness at places of good reduction prime
-to `n`. That the classes of `Sel_n(W/F)` are unramified outside a finite set
-is not proved, so the finiteness of `Sel_n(W/F)` is still not proved.
+to `n`.
 
-No computation of generators or of the torsion subgroup, no rank bound for
-curves without full rational two-torsion, no rank bound in terms of the
-places of bad reduction, no finiteness of the Core Selmer and
-Tate–Shafarevich groups, and no identification of the descent image of
+[Selmer/Unramified.lean](Selmer/Unramified.lean) assembles these inputs and
+proves that the Core `n`-Selmer group is finite (Silverman, Theorem X.4.2(b)).
+For `n ≠ 0`:
+
+- `nativeRestriction_inertiaAt_eq_zero`: let `ι : ℚ̄ → ℚ̄_p` be an embedding
+  with `p ∤ n` such that the given equation has integral coefficients and
+  unit discriminant at the place of `F` defined by `ι`. Every class of
+  `Sel_n(W/F)` restricts to zero on the inertia subgroup at `ι` (Silverman,
+  Corollary X.4.4 and the proof of Theorem X.4.2(b); Proposition VIII.1.5(b)
+  is the analogous argument for the points of `[n]⁻¹ W(F)`);
+- `pointSelmerN_le_unramifiedOutside`: `Sel_n(W/F)` lies in
+  `unramifiedOutside (WTorsion W n) s` for every `s` that contains the prime
+  divisors of `n` and the primes below the places where the equation is not
+  integral with unit discriminant;
+- `finite_pointSelmerN` and `finite_pointShaN`: `Sel_n(W/F)` and
+  `Ш(W/F)[n]` are finite;
+- `pow_finrank_mul_card_ker_le_card_pointSelmerN_of_ne_zero` and
+  `pow_finrank_le_card_pointSelmerN`: `n^r · #W(F)[n] ≤ #Sel_n(W/F)` and
+  `n^r ≤ #Sel_n(W/F)`, with no finiteness hypothesis.
+
+The local condition of the Selmer package lives on an abstract algebraic
+closure of the completion `F_v`, while `unramifiedOutside` uses the embeddings
+`ι`. The proof extends `F → ℚ̄_p` isometrically to `F_v`, so that `ℚ̄_p` is
+an algebraic closure of `F_v`. An element of `G_F` relates `ι` to the
+Selmer package's embedding of `ℚ̄`, and conjugation by it turns the local
+coboundary into one for the inertia element. The inertia lemma of
+`FormalDiscTorsion.lean` then applies.
+
+No computation of generators or of the torsion subgroup, no explicit rank
+bound for curves without full rational two-torsion, no rank bound in terms of
+the places of bad reduction, no finiteness of the whole Tate–Shafarevich
+group, and no identification of the descent image of
 `MordellWeil/SplitModel.lean` with the Core 2-Selmer group is claimed.
 
 ## Néron–Tate heights and regulator lattices

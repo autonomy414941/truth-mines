@@ -32,19 +32,6 @@ variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 def diagonalPrime (p : PrimeSpectrum A) : PrimeSpectrum (Envelope R A) :=
   PrimeSpectrum.comap (multiplication R A) p
 
-/-- Under Mathlib's actual scheme fiber-square isomorphism, the affine
-diagonal at a prime is exactly the tensor-envelope prime over multiplication. -/
-theorem geometric_diagonal_prime (p : PrimeSpectrum A) :
-    (AlgebraicGeometry.pullbackSpecIso R A A).hom
-      (pullback.diagonal (Spec.map (CommRingCat.ofHom (algebraMap R A))) p) =
-        diagonalPrime R A p := by
-  rw [AlgebraicGeometry.diagonal_SpecMap]
-  change (((AlgebraicGeometry.pullbackSpecIso R A A).inv ≫
-    (AlgebraicGeometry.pullbackSpecIso R A A).hom)
-      ((Spec.map (CommRingCat.ofHom (multiplication R A))) p)) = _
-  simp only [Iso.inv_hom_id]
-  rfl
-
 variable (p : PrimeSpectrum A)
 local notation "Aₚ" => Localization.AtPrime p.asIdeal
 
@@ -143,32 +130,6 @@ def geometricDiagonalStalkIso [IsOpenImmersion j] (p : PrimeSpectrum A) :
   (pullback f f).presheaf.stalkCongr (.of_eq (diagonalSquareChart_point R A f e j hj p).symm) ≪≫
     asIso ((diagonalSquareChart R A f e j hj).stalkMap (diagonalPrime R A p)) ≪≫
     Spec.stalkIso (.of (Envelope R A)) (diagonalPrime R A p)
-
-/-- Restricting a scheme morphism to two compatible open charts
-identifies its stalk arrow with the original one. -/
-private def chartStalkArrowIso {U V X Y : Scheme.{u}} (g : X ⟶ Y) (b : U ⟶ V)
-    (i : U ⟶ X) (j : V ⟶ Y) [IsOpenImmersion i] [IsOpenImmersion j]
-    (h : i ≫ g = b ≫ j) (x : U) :
-    Arrow.mk (g.stalkMap (i x)) ≅ Arrow.mk (b.stalkMap x) := by
-  have hp : g (i x) = j (b x) := congrArg (fun (k : U ⟶ Y) => k x) h
-  refine Arrow.isoMk
-    (Y.presheaf.stalkCongr (.of_eq hp) ≪≫ asIso (j.stalkMap (b x))) (asIso (i.stalkMap x)) ?_
-  have e := Scheme.Hom.stalkMap_congr_hom _ _ h x
-  simpa only [Scheme.Hom.stalkMap_comp, Arrow.mk_hom, Iso.trans_hom, asIso_hom,
-    Category.assoc] using e.symm
-
-/-- The scheme-theoretic diagonal map on stalks on an arbitrary scheme,
-expressed as a morphism of rings, is the localization of affine
-multiplication. In particular both endpoints and the map between them
-are identified, not just the isomorphism types of the rings. -/
-@[no_expose]
-def geometricDiagonalStalkArrowIso [IsOpenImmersion j] (p : PrimeSpectrum A) :
-    Arrow.mk ((pullback.diagonal f).stalkMap (j p)) ≅
-      Arrow.mk (CommRingCat.ofHom (Localization.localRingHom
-        (diagonalPrime R A p).asIdeal p.asIdeal (multiplication R A) rfl)) :=
-  chartStalkArrowIso (pullback.diagonal f) (Spec.map (CommRingCat.ofHom (multiplication R A)))
-    j (diagonalSquareChart R A f e j hj) (diagonalSquareChart_comm R A f e j hj).symm p ≪≫
-    Scheme.arrowStalkMapSpecIso (CommRingCat.ofHom (multiplication R A)) p
 
 end OpenChart
 

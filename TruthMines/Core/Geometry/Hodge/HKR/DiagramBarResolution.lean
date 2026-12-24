@@ -95,12 +95,6 @@ def diagramBimoduleAugmented : SimplicialObject.Augmented
   ((SimplicialObject.Augmented.whiskering _ _).obj (diagramUnderModules
       (A ⋙ tensorEnvelopeFunctor))).obj (diagramBarUnderAugmented A)
 
-/-- Evaluation is exactly the original two-sided augmented bar, already
-as a simplicial module and not merely on degreewise homology. -/
-theorem diagramBimodule_evaluation (U : Cᵒᵖ) :
-    ((SimplicialObject.Augmented.whiskering _ _).obj (PresheafOfModules.evaluation _ U)).obj
-        (diagramBimoduleAugmented A) = barBimoduleAugmented (A.obj U) := rfl
-
 /-- The actual chain resolution before applying the diagonal fold on scalars. -/
 def diagramBarComplex := (alternatingFaceMapComplex _).obj (diagramBimoduleAugmented A).left
 

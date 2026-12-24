@@ -111,24 +111,6 @@ def groundStructureStalk (x : X) : Γ(S, ⊤) ⟶ X.presheaf.stalk x :=
   (constantRingStalkIso X x (Γ(S, ⊤))).hom ≫
     (TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map (groundStructure f).hom
 
-/-- The stalk of the sheaf tensor envelope is the algebraic tensor product
-of the two local rings over the genuine ground ring. -/
-def envelopeStalkTensorIso (x : X) :
-    letI : Algebra (Γ(S, ⊤)) (X.presheaf.stalk x) := (groundStructureStalk f x).hom.toAlgebra
-    TopCat.Presheaf.stalk (X := (X : TopCat)) (diagonalEnvelopeSheaf f).obj x ≅
-      CommRingCat.of (Envelope (Γ(S, ⊤)) (X.presheaf.stalk x)) := by
-  let k := Γ(S, ⊤)
-  let A := X.presheaf.stalk x
-  letI : Algebra k A := (groundStructureStalk f x).hom.toAlgebra
-  let T := TopCat.Sheaf.forget CommRingCat.{u} X ⋙ TopCat.Presheaf.stalkFunctor CommRingCat.{u} x
-  let i : A ⟶ T.obj (diagonalEnvelopeSheaf f) := T.map (pushout.inl (groundStructure f) (groundStructure f))
-  let j : A ⟶ T.obj (diagonalEnvelopeSheaf f) := T.map (pushout.inr (groundStructure f) (groundStructure f))
-  have h : IsPushout (groundStructureStalk f x) (groundStructureStalk f x) i j :=
-    (envelopeStalk_isPushout f x).of_iso' (constantRingStalkIso X x k)
-      (Iso.refl _) (Iso.refl _) (Iso.refl _) (by rw [Iso.refl_hom, Category.comp_id]; rfl)
-      (by rw [Iso.refl_hom, Category.comp_id]; rfl) (by simp [i, T]) (by simp [j, T])
-  exact h.isColimit.coconePointUniqueUpToIso (CommRingCat.pushoutCoconeIsColimit k A A)
-
 /-- In an affine chart of the source over an affine base, the stalk of
 the *inverse-image ring itself* is the localization at the geometric
 diagonal prime. This uses the open immersion of squares, not a claim
