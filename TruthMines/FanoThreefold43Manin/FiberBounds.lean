@@ -110,37 +110,6 @@ theorem sQuad_div_gcd_mul_sq_maxNorm2_right_le {x y z : ℤ × ℤ}
       _ = e * (2 * chartHeightNat x y z) := by rw [← hnum_eq]; ring
   exact Nat.le_of_mul_le_mul_left hmul he_pos
 
-theorem sq_maxNorm2_right_le_two_chartHeightNat {x y z : ℤ × ℤ}
-    (hx : Int.gcd x.1 x.2 = 1) (hy : Int.gcd y.1 y.2 = 1)
-    (hF1 : F1Int x y ≠ 0) (hsx : sQuad z x ≠ 0) :
-    (MaxNorm2 y) ^ 2 * MaxNorm2 z ≤ 2 * chartHeightNat x y z := by
-  set e := Int.gcd (F1Int x y) (F2Int x y z)
-  have he_pos : 0 < e := Nat.pos_of_ne_zero fun h0 =>
-    hF1 (Int.natAbs_eq_zero.mp (Nat.gcd_eq_zero_iff.mp h0).1)
-  have he_dvd_s : e ∣ (sQuad z x).natAbs := by
-    have hgcd := gcd_F1Int_F2Int_eq_sQuad_left (z := z) hx hy
-    change e = Int.gcd (F1Int x y) (sQuad z x) at hgcd
-    rw [hgcd]
-    exact Nat.gcd_dvd_right _ _
-  have hs_pos : 0 < (sQuad z x).natAbs := Int.natAbs_pos.mpr hsx
-  have hdiv_pos : 1 ≤ (sQuad z x).natAbs / e :=
-    Nat.div_pos (Nat.le_of_dvd hs_pos he_dvd_s) he_pos
-  calc (MaxNorm2 y) ^ 2 * MaxNorm2 z
-      = 1 * (MaxNorm2 y) ^ 2 * MaxNorm2 z := by ring
-    _ ≤ ((sQuad z x).natAbs / e) * (MaxNorm2 y) ^ 2 * MaxNorm2 z :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hdiv_pos)
-    _ ≤ 2 * chartHeightNat x y z :=
-        sQuad_div_gcd_mul_sq_maxNorm2_right_le hx hy hF1
-
-theorem sq_maxNorm2_left_le_two_chartHeightNat {x y z : ℤ × ℤ}
-    (hx : Int.gcd x.1 x.2 = 1) (hy : Int.gcd y.1 y.2 = 1)
-    (hF1 : F1Int x y ≠ 0) (hsy : sQuad z y ≠ 0) :
-    (MaxNorm2 x) ^ 2 * MaxNorm2 z ≤ 2 * chartHeightNat x y z := by
-  have hF1' : F1Int y x ≠ 0 := by
-    rw [F1Int_swap]; exact neg_ne_zero.mpr hF1
-  rw [← chartHeightNat_swap]
-  exact sq_maxNorm2_right_le_two_chartHeightNat hy hx hF1' hsy
-
 /-- Unreduced Bézout vector `(-gcdB x₀ x₁, gcdA x₀ x₁)`. -/
 
 def bezoutRaw (x : ℤ × ℤ) : ℤ × ℤ :=

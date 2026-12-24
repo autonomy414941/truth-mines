@@ -1361,9 +1361,6 @@ theorem sum_filter_dvd_sQuad_eq_sum_quadSublats {z : ℤ × ℤ}
   dsimp [F]
   rw [List.sum_toFinset _ hnodup]
 
-lemma quadSublatWeight_nonneg (z : ℤ × ℤ) (m : ℕ) : 0 ≤ quadSublatWeight z m :=
-  quadSublatListWeight_nonneg _
-
 lemma quadSublatWeight_one (z : ℤ × ℤ) : quadSublatWeight z 1 = 1 := by
   unfold quadSublatWeight quadSublats
   simp [quadSublatsAux, quadSublatListWeight]
@@ -1795,14 +1792,6 @@ lemma intModNat_natCast_of_lt {Q n : ℕ} (hlt : n < Q) :
   have hmod : (n : ℤ) % (Q : ℤ) = (n : ℤ) :=
     Int.emod_eq_of_lt (Nat.cast_nonneg n) (by exact_mod_cast hlt)
   rw [hmod, Int.toNat_natCast]
-
-lemma intModNat_dvd_trans {d Q : ℕ} (hd : 1 ≤ d) (hQ : 1 ≤ Q) (hdvd : d ∣ Q) (x : ℤ) :
-    intModNat d (intModNat Q x : ℤ) = intModNat d x := by
-  refine intModNat_eq_of_dvd_sub hd ?_
-  have h1 : (d : ℤ) ∣ (Q : ℤ) := Int.ofNat_dvd.mpr hdvd
-  have h2 : (d : ℤ) ∣ (x - (intModNat Q x : ℤ)) := h1.trans (dvd_sub_intModNat hQ x)
-  have := dvd_neg.mpr h2
-  simpa using this
 
 /-- Local primitivity at prime `p` on `ℕ × ℕ`: not both coordinates divisible by `p`. -/
 def isPPPrimNat (p : ℕ) (u : ℕ × ℕ) : Prop :=

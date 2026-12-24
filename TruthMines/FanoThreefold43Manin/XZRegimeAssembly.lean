@@ -1123,41 +1123,6 @@ lemma divisors_card_pow4_le_q4_reg {n : ℕ} (hn : 1 ≤ n) :
       _ = (divisorsPow16Const * q) ^ 4 := by ring
   exact le_of_pow_le_pow_left₀ (by omega : 4 ≠ 0) (by positivity) hp4
 
-lemma sum_Icc_inv_sqrt_le (N : ℕ) :
-    (∑ r ∈ Finset.Icc 1 N, (1 : ℝ) / Real.sqrt (r : ℝ)) ≤ 2 * Real.sqrt (N : ℝ) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    have hsplit : Finset.Icc 1 (N + 1) = insert (N + 1) (Finset.Icc 1 N) := by
-      ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-    have hnot : (N + 1) ∉ Finset.Icc 1 N := by simp
-    rw [hsplit, Finset.sum_insert hnot]
-    have hpos : (0 : ℝ) < ((N + 1 : ℕ) : ℝ) := by positivity
-    have hsd : 0 < Real.sqrt ((N + 1 : ℕ) : ℝ) := Real.sqrt_pos.mpr hpos
-    have hstep : (1 : ℝ) / Real.sqrt ((N + 1 : ℕ) : ℝ) ≤
-        2 * Real.sqrt ((N + 1 : ℕ) : ℝ) - 2 * Real.sqrt (N : ℝ) := by
-      have hle_s : Real.sqrt (N : ℝ) ≤ Real.sqrt ((N + 1 : ℕ) : ℝ) :=
-        Real.sqrt_le_sqrt (by exact_mod_cast (Nat.le_succ N))
-      have hconj : (Real.sqrt ((N + 1 : ℕ) : ℝ) - Real.sqrt (N : ℝ)) *
-          (Real.sqrt ((N + 1 : ℕ) : ℝ) + Real.sqrt (N : ℝ)) = 1 := by
-        calc (Real.sqrt ((N + 1 : ℕ) : ℝ) - Real.sqrt (N : ℝ)) *
-              (Real.sqrt ((N + 1 : ℕ) : ℝ) + Real.sqrt (N : ℝ))
-            = (Real.sqrt ((N + 1 : ℕ) : ℝ)) ^ 2 - (Real.sqrt (N : ℝ)) ^ 2 := by ring
-          _ = ((N + 1 : ℕ) : ℝ) - (N : ℝ) := by
-              rw [Real.sq_sqrt hpos.le, Real.sq_sqrt (Nat.cast_nonneg N)]
-          _ = 1 := by push_cast; ring
-      have hsum_le : Real.sqrt ((N + 1 : ℕ) : ℝ) + Real.sqrt (N : ℝ) ≤
-          2 * Real.sqrt ((N + 1 : ℕ) : ℝ) := by linarith
-      rw [div_le_iff₀ hsd]
-      calc (1 : ℝ) = (Real.sqrt ((N + 1 : ℕ) : ℝ) - Real.sqrt (N : ℝ)) *
-              (Real.sqrt ((N + 1 : ℕ) : ℝ) + Real.sqrt (N : ℝ)) := hconj.symm
-        _ ≤ (Real.sqrt ((N + 1 : ℕ) : ℝ) - Real.sqrt (N : ℝ)) *
-              (2 * Real.sqrt ((N + 1 : ℕ) : ℝ)) :=
-            mul_le_mul_of_nonneg_left hsum_le (by linarith)
-        _ = (2 * Real.sqrt ((N + 1 : ℕ) : ℝ) - 2 * Real.sqrt (N : ℝ)) *
-              Real.sqrt ((N + 1 : ℕ) : ℝ) := by ring
-    linarith
-
 /-- Positive-upper-half-plane primitive normalization `p / gcd(p₁, p₂)` for `0 < p.2`. -/
 def posPrimVec2 (p : ℤ × ℤ) : ℤ × ℤ :=
   (p.1 / (Int.gcd p.1 p.2 : ℤ), p.2 / (Int.gcd p.1 p.2 : ℤ))

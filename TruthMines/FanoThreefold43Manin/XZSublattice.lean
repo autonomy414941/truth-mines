@@ -85,21 +85,10 @@ def sQuadReal (ζ ξ : ℝ × ℝ) : ℝ :=
 @[simp] lemma F2RealVec_intCast2 (x z : ℤ × ℤ) (η : ℝ × ℝ) :
     F2RealVec (intCast2 x) (intCast2 z) η = F2Real x z η := rfl
 
-lemma F1RealVec_both_intCast2 (x y : ℤ × ℤ) :
-    F1RealVec (intCast2 x) (intCast2 y) = (F1Int x y : ℝ) := by
-  unfold F1RealVec intCast2 F1Int
-  push_cast
-  ring
-
 lemma sQuadReal_intCast2 (z x : ℤ × ℤ) :
     sQuadReal (intCast2 z) (intCast2 x) = (sQuad z x : ℝ) := by
   unfold sQuadReal intCast2 sQuad
   push_cast
-  ring
-
-lemma sQuadReal_eq_F1RealVec_sq (ζ ξ : ℝ × ℝ) :
-    sQuadReal ζ ξ = F1RealVec (ξ.1 ^ 2, ξ.2 ^ 2) ζ := by
-  unfold sQuadReal F1RealVec
   ring
 
 lemma abs_F1RealVec_le (ξ η : ℝ × ℝ) :
@@ -219,37 +208,6 @@ lemma measurableSet_contParamYSet (R_y R_f H E : ℝ) (ξ ζ : ℝ × ℝ) :
     (isOpen_lt (continuous_const : Continuous fun _ : ℝ × ℝ => R_f) hc_f1).measurableSet).inter
     (isClosed_le hc_h (continuous_const : Continuous fun _ : ℝ × ℝ => E * H)).measurableSet
 
-lemma contShavedYSet_eq_empty_of_E_le_zero {B H E : ℝ} (hE : E ≤ 0) (hH : 0 < H)
-    (ξ : ℝ × ℝ) {ζ : ℝ × ℝ} (hζ : 0 < realNorm2 ζ) :
-    contShavedYSet B H E ξ ζ = ∅ := by
-  rw [Set.eq_empty_iff_forall_notMem]
-  intro η ⟨h1, h2, h3⟩
-  have hξ_nn := realNorm2_nonneg ξ
-  have hη_pos : 0 < realNorm2 η :=
-    lt_of_le_of_lt (mul_nonneg (Nat.cast_nonneg _) hξ_nn) h1
-  have hrhs_le : E * H ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hE hH.le
-  have hf1_pos : 0 < |F1RealVec ξ η| := by
-    rcases eq_or_lt_of_le hE with rfl | hE_neg
-    · simpa using h2
-    · have hlhs_nn :
-          0 ≤ realNorm2 ξ * realNorm2 η * realNorm2 ζ *
-            max (|F1RealVec ξ η| * realNorm2 ζ) |F2RealVec ξ ζ η| :=
-        mul_nonneg (mul_nonneg (mul_nonneg hξ_nn hη_pos.le) hζ.le)
-          (le_trans (abs_nonneg _) (le_max_right _ _))
-      linarith [mul_neg_of_neg_of_pos hE_neg hH]
-  have hξ_pos : 0 < realNorm2 ξ := by
-    by_contra hle
-    have h0 : realNorm2 ξ = 0 := le_antisymm (le_of_not_gt hle) hξ_nn
-    have hle_f1 := abs_F1RealVec_le ξ η
-    rw [h0] at hle_f1
-    linarith
-  have hpos : 0 < realNorm2 ξ * realNorm2 η * realNorm2 ζ *
-      (|F1RealVec ξ η| * realNorm2 ζ) :=
-    mul_pos (mul_pos (mul_pos hξ_pos hη_pos) hζ) (mul_pos hf1_pos hζ)
-  have hle := (mul_le_mul_of_nonneg_left (le_max_left _ _)
-    (mul_nonneg (mul_nonneg hξ_nn hη_pos.le) hζ.le)).trans h3
-  linarith
-
 private lemma K_w_ge_one_xz {B : ℝ} (hB : Real.exp 32 ≤ B) : 1 ≤ K_w B := by
   unfold K_w
   refine Nat.floor_pos.mpr ?_
@@ -337,40 +295,6 @@ lemma shavedYArea_eq_zero_of_gt_floor {B : ℝ} (hB : Real.exp 32 ≤ B)
     rw [realNorm2_intCast2]; exact_mod_cast hz
   have hEH : (Nat.floor B : ℝ) ≤ (e : ℝ) := by exact_mod_cast he.le
   exact contShavedYArea_eq_zero_of_E_ge_H hB hfl_pos hEH hξ_pos hζ_ge2
-
-/-- Whenever `B ≥ exp 32`, `0 < E`, `1 ≤ realNorm2 ξ`, `1 ≤ realNorm2 ζ`, and
-`H ≤ (realNorm2 ξ)^2 * (realNorm2 ζ)^2`, `contShavedYSet B H E ξ ζ` is empty. -/
-lemma contShavedYSet_eq_empty_of_sq_mul_ge_H {B H E : ℝ} (hB : Real.exp 32 ≤ B)
-    (hE : 0 < E) {ξ ζ : ℝ × ℝ}
-    (hξ : 0 < realNorm2 ξ) (hζ : 0 < realNorm2 ζ)
-    (hH_le : H ≤ (realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) :
-    contShavedYSet B H E ξ ζ = ∅ := by
-  rw [Set.eq_empty_iff_forall_notMem]
-  intro η ⟨h1, h2, h3⟩
-  have hKd1 : (1 : ℝ) ≤ (K_diag B : ℝ) := by exact_mod_cast K_diag_ge_one_xz hB
-  have hKw1 : (1 : ℝ) ≤ (K_w B : ℝ) := by exact_mod_cast K_w_ge_one_xz hB
-  have hη_gt : realNorm2 ξ < realNorm2 η :=
-    lt_of_le_of_lt (le_mul_of_one_le_left hξ.le hKd1) h1
-  have hf1_gt : E < |F1RealVec ξ η| :=
-    lt_of_le_of_lt (le_mul_of_one_le_left hE.le hKw1) h2
-  have hstrict :
-      E * ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) < E * H := by
-    calc E * ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2)
-        = realNorm2 ξ * realNorm2 ξ * realNorm2 ζ * (E * realNorm2 ζ) := by ring
-      _ < realNorm2 ξ * realNorm2 η * realNorm2 ζ * (|F1RealVec ξ η| * realNorm2 ζ) :=
-          mul_lt_mul
-            (mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hη_gt hξ) hζ)
-            (mul_le_mul_of_nonneg_right hf1_gt.le hζ.le)
-            (mul_pos hE hζ)
-            (mul_nonneg (mul_nonneg hξ.le (lt_trans hξ hη_gt).le) hζ.le)
-      _ ≤ realNorm2 ξ * realNorm2 η * realNorm2 ζ *
-            max (|F1RealVec ξ η| * realNorm2 ζ) |F2RealVec ξ ζ η| :=
-          mul_le_mul_of_nonneg_left (le_max_left _ _)
-            (mul_nonneg (mul_nonneg hξ.le (lt_trans hξ hη_gt).le) hζ.le)
-      _ ≤ E * H := h3
-  have hEH : E * H ≤ E * ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) :=
-    mul_le_mul_of_nonneg_left hH_le hE.le
-  linarith only [hstrict, hEH]
 
 private lemma abs_F1RealVec_smul {r : ℝ} (hr : 0 ≤ r) (ξ η : ℝ × ℝ) :
     |F1RealVec ξ (r • η)| = r * |F1RealVec ξ η| := by

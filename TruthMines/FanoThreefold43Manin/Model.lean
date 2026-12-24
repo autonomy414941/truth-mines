@@ -717,27 +717,6 @@ def anticanonicalHeight (P : Fano43Point) : ℝ :=
 
 /-! ### Exceptional Divisor `E_C`, Higher-`a` Locus `Z_a(X)`, and Thin Set `Z_LST(X)` -/
 
-/-- Coordinate predicate for the blow-up exceptional divisor `E_C = π⁻¹(C) ⊂ X`. -/
-def InExceptionalDivisorCoord (a : Fano43Coord) : Prop :=
-  F1Rat a.x a.y = 0 ∧ F2Rat a.x a.y a.z = 0
-
-lemma inExceptionalDivisorCoord_congr {a b : Fano43Coord} (h : Fano43Rel a b) :
-    InExceptionalDivisorCoord a ↔ InExceptionalDivisorCoord b := by
-  rcases h with ⟨lx, ly, lz, _, hx, hy, hz, _⟩
-  have hlx : (lx : ℚ) ≠ 0 := Units.ne_zero lx
-  have hly : (ly : ℚ) ≠ 0 := Units.ne_zero ly
-  have hlz : (lz : ℚ) ≠ 0 := Units.ne_zero lz
-  have h1 : F1Rat b.x b.y = ((lx : ℚ) * (ly : ℚ)) * F1Rat a.x a.y := by
-    simp only [F1Rat, hx, hy]; ring
-  have h2 : F2Rat b.x b.y b.z = ((lx : ℚ) * (ly : ℚ) * (lz : ℚ)) * F2Rat a.x a.y a.z := by
-    simp only [F2Rat, hx, hy, hz]; ring
-  simp only [InExceptionalDivisorCoord, h1, h2, mul_eq_zero, hlx, hly, hlz, false_or]
-
-/-- Membership in the exceptional divisor `E_C ⊂ X`. -/
-def InExceptionalDivisor : Fano43Point → Prop :=
-  Quotient.lift InExceptionalDivisorCoord
-    (fun _ _ h => propext (inExceptionalDivisorCoord_congr h))
-
 /-- Coordinate predicate for the higher-`a` accumulating line locus
 `Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (note `E_C ⊆ {x₀ y₁ - x₁ y₀ = 0}`). -/
 def InHigherALocusCoord (a : Fano43Coord) : Prop :=
@@ -762,17 +741,6 @@ lemma inHigherALocusCoord_congr {a b : Fano43Coord} (h : Fano43Rel a b) :
   have hlx2 : (lx : ℚ) ^ 2 ≠ 0 := pow_ne_zero 2 hlx
   have hly2 : (ly : ℚ) ^ 2 ≠ 0 := pow_ne_zero 2 hly
   simp only [InHigherALocusCoord, h1, h2, h3, mul_eq_zero, hlx, hly, hlz, hlx2, hly2, false_or]
-
-/-- Membership in the higher-`a` line locus `Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (containing every
-`-K_X`-line on `X_ℚ̄`). -/
-def InHigherALocus : Fano43Point → Prop :=
-  Quotient.lift InHigherALocusCoord (fun _ _ h => propext (inHigherALocusCoord_congr h))
-
-/-- Every point of the exceptional divisor `E_C` lies in `Z_a(X)`. -/
-lemma inHigherALocus_of_inExceptionalDivisor {P : Fano43Point} (h : InExceptionalDivisor P) :
-    InHigherALocus P := by
-  refine Quotient.inductionOn P (fun a ha => ?_) h
-  exact Or.inl ha.1
 
 /-- Coordinate predicate for the Lehmann–Sengupta–Tanimoto thin geometric exceptional set
 `Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (Gao, `arXiv:2610.23024v1`, Table 1 and

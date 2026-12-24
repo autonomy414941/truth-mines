@@ -41,14 +41,6 @@ private lemma eAdd_add (m : ℕ) (a b : ℤ) :
   push_cast
   ring
 
-private lemma eAdd_neg (m : ℕ) (a : ℤ) :
-    eAdd m (-a) = (eAdd m a)⁻¹ := by
-  unfold eAdd
-  rw [← Complex.exp_neg]
-  congr 1
-  push_cast
-  ring
-
 private lemma conj_eAdd (m : ℕ) (a : ℤ) :
     starRingEnd ℂ (eAdd m a) = eAdd m (-a) := by
   unfold eAdd
@@ -1098,37 +1090,6 @@ theorem abs_sum_jacobiSym_prog_odd_sqfree_le {k : ℕ} (hk : 2 ≤ k)
       rfl
     rw [hcast, Complex.norm_real, Real.norm_eq_abs]
   rwa [hnorm_eq] at hbound
-
-theorem abs_sum_jacobiSym_Icc_odd_sqfree_le {k : ℕ} (hk : 2 ≤ k)
-    (hodd : Odd k) (hsqf : Squarefree k) (A B_hi : ℤ) :
-    |(∑ n ∈ Finset.Icc A B_hi, (jacobiSym n k : ℝ))| ≤
-      Real.sqrt (k : ℝ) * (1 + Real.log (k : ℝ)) := by
-  by_cases hAB : A ≤ B_hi
-  · set L_len : ℕ := (B_hi - A + 1).toNat
-    have hL_eq : (L_len : ℤ) = B_hi - A + 1 := Int.toNat_of_nonneg (by omega)
-    let φ : ℕ → ℤ := fun j => A + 1 * (j : ℤ)
-    have hφ_inj : Set.InjOn φ (Finset.range L_len : Set ℕ) := by
-      intro j₁ _ j₂ _ heq
-      dsimp [φ] at heq
-      omega
-    have hφ_img : (Finset.range L_len).image φ = Finset.Icc A B_hi := by
-      ext n
-      simp only [Finset.mem_image, Finset.mem_range, Finset.mem_Icc, φ]
-      constructor
-      · rintro ⟨j, hj, rfl⟩
-        omega
-      · rintro ⟨h1, h2⟩
-        refine ⟨(n - A).toNat, ?_, ?_⟩
-        · have : ((n - A).toNat : ℤ) = n - A := Int.toNat_of_nonneg (by omega)
-          omega
-        · have : ((n - A).toNat : ℤ) = n - A := Int.toNat_of_nonneg (by omega)
-          omega
-    rw [← hφ_img, Finset.sum_image hφ_inj]
-    exact abs_sum_jacobiSym_prog_odd_sqfree_le hk hodd hsqf A 1 (by simp) L_len
-  · rw [Finset.Icc_eq_empty hAB, Finset.sum_empty, abs_zero]
-    have hk_ge1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast (by omega : 1 ≤ k)
-    have hlog_nn : 0 ≤ Real.log (k : ℝ) := Real.log_nonneg hk_ge1
-    exact mul_nonneg (Real.sqrt_nonneg _) (by linarith)
 
 lemma chiZ_eq_zero_of_even (D : ℤ) {k : ℕ} (hk : ¬ Odd k) :
     chiZ D k = 0 := by

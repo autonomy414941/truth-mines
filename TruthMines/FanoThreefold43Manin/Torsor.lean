@@ -6,7 +6,7 @@ public import Mathlib.Data.Nat.GCD.BigOperators
 public import TruthMines.FanoThreefold43Manin.Model
 
 /-!
-# Universal Torsor Bijection, `20`-Section `ℤ`-Saturation, and Cramer Syzygy for No. 4-3
+# Universal Torsor Bijection and `20`-Section `ℤ`-Saturation for Smooth Fano Threefold No. 4-3
 
 For smooth Mori–Mukai Fano threefold **No. 4-3** `X = Bl_C(ℙ¹_ℚ × ℙ¹_ℚ × ℙ¹_ℚ)`, this module
 establishes:
@@ -21,11 +21,12 @@ establishes:
    `e = Int.gcd (F₁(x, y)) (F₂(x, y, z))` and supremum
    `‖x‖_∞ ‖y‖_∞ ‖z‖_∞ max(|F₁(x, y)| ‖z‖_∞, |F₂(x, y, z)|)`, matching `chartHeightNat x y z`
    both on `X(ℚ) \ Z_LST(X)` and on split square fibers `S_{[a² : b²]}`.
-3. **Bézout GCD interchange and Cramer syzygy (`gcd_F1Int_F2Int_eq_sQuad_right`, `cramer_syzygy`)**:
+3. **Bézout GCD interchange (`gcd_F1Int_F2Int_eq_sQuad_right`, `gcd_F1Int_F2Int_eq_sQuad_left`)**:
    For primitive `x, y ∈ ℤ²`, `Int.gcd (F₁(x, y)) (F₂(x, y, z)) = Int.gcd (F₁(x, y)) (z₁ y₀² - z₀ y₁²)`
-   (`= Int.gcd (F₁(x, y)) (z₁ x₀² - z₀ x₁²)`), and
-   `F₂(x, y, z)² - z₀ z₁ F₁(x, y)² = (z₁ x₀² - z₀ x₁²)(z₁ y₀² - z₀ y₁²)`.
-4. **Exact finite torsor bijection (`ncard_thinComplementBoundedHeight_eq`)**:
+   (`= Int.gcd (F₁(x, y)) (z₁ x₀² - z₀ x₁²)`).
+4. **Global Northcott finiteness and exact finite torsor bijection
+   (`northcott_finite`, `ncard_thinComplementBoundedHeight_eq`)**:
+   `{ P : Fano43Point | anticanonicalHeight P ≤ B }` is finite and
    `#(thinComplementBoundedHeight B) = #(openTriplesFinset B)` for every `B : ℝ`.
 -/
 
@@ -298,12 +299,6 @@ lemma bezout_elim_y1 (x y z : ℤ × ℤ) :
 
 lemma bezout_elim_y2 (x y z : ℤ × ℤ) :
     x.2 * F2Int x y z + z.2 * x.1 * F1Int x y = y.2 * sQuad z x := by
-  unfold F1Int F2Int sQuad; ring
-
-/-- **Cramer Syzygy**:
-`F₂(x, y, z)² - z₀ z₁ F₁(x, y)² = (z₁ x₀² - z₀ x₁²)(z₁ y₀² - z₀ y₁²)`. -/
-theorem cramer_syzygy (x y z : ℤ × ℤ) :
-    F2Int x y z ^ 2 - z.1 * z.2 * F1Int x y ^ 2 = sQuad z x * sQuad z y := by
   unfold F1Int F2Int sQuad; ring
 
 private lemma int_dvd_of_coprime_mul {a b m d : ℤ} (hcop : Int.gcd a b = 1)

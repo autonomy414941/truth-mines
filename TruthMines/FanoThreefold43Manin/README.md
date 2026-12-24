@@ -36,7 +36,7 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
   geometrically by Runxuan Gao (*The geometric exceptional set for Fano threefolds*,
   `arXiv:2610.23024v1`, Table 1 and Theorem 6.4), the Lehmann–Sengupta–Tanimoto exceptional set is
   `Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (`InThinLST`), where
-  `Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (`InHigherALocus`) contains every `-K_X`-line on `X_ℚ̄`.
+  `Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (`InHigherALocusCoord`) contains every `-K_X`-line on `X_ℚ̄`.
 
 ## Prior Literature and Novelty
 
@@ -48,8 +48,9 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
    Blomer–Brüdern–Derenthal, *Selecta Math.* **30** (2024), Art. 31, and *Forum Math. Sigma* **12**
    (2024); `arXiv:2203.14841`, covering e.g. spherical threefolds such as No. 3-24 and No. 4-8). By
    contrast, **No. 4-3** has `dim Aut⁰(X_ℚ̄) = 1 < 3` (complexity `2`, non-spherical) and a
-   genuinely non-Zariski-closed thin exceptional set `Z_LST(X)`.
-2. **Comparison with Gao (`arXiv:2610.23024`, October 2026)**:
+   genuinely non-Zariski-closed thin exceptional set `Z_LST(X)` (Lehmann–Tanimoto, *Duke Math. J.*
+   **166** (2017), 2907–2966; Lehmann–Sengupta–Tanimoto, *Invent. Math.* **227** (2022), 1065–1105).
+2. **Comparison with Gao (`arXiv:2610.23024v1`, October 2026)**:
    Gao determines the geometric exceptional set `Z_LST(X)` for smooth Fano threefolds (including
    No. 4-3 in Table 1 and Theorem 6.4) via birational geometry of del Pezzo fibrations, without
    proving any rational point counting asymptotic on No. 4-3. Here we establish both the exact
@@ -71,9 +72,16 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
 
 | Module | Role |
 | :--- | :--- |
-| `Model.lean` | Global Koszul blow-up quotient `Fano43Point`, `20`-section closed embedding `anticanonicalEmbedding` (`anticanonicalEmbedding_injective`), projective `ℓ_∞` Weil height `anticanonicalHeight`, `InHigherALocus`, `InThinLST`, `IsNonemptyZariskiOpen`, and `peyreConstant`. |
-| `Torsor.lean` | Canonical primitive pairs `IsCanon2`, `20`-section `ℤ`-saturation `anticanonicalHeightNat_coordOfIntTriple`, Bézout GCD interchange `gcd_F1Int_F2Int_eq_sQuad_right`, Cramer syzygy `cramer_syzygy`, global Northcott finiteness `northcott_finite`, and exact torsor bijection `ncard_thinComplementBoundedHeight_eq`. |
-| `PeyreConstant.lean` | Integrability and positivity `0 < omegaInfty`, exact `3D` effective-cone polytope volume `5 / 144 = α(X) / 3!`, squarefree perturbation `w̃ = 1 * h` (`h(p^r) = 0` for `r ≥ 2`, `h(p) = -(2p+1)/(p(p+2))`), Euler-product convergence `0 < eulerProductAdic`, and `peyreConstant_pos`. |
-| `ThinFibers.lean` | Elementary `O(B (log B)² (log log B)²)` non-square small-`z` slab bound via Abel partial summation on `L(1, χ_d)`, `O(B / (log B)³)` square-fiber tail bound, divisor bound on `V(G ∘ Ψ) \ Z_LST`, and toric `e = e_+ e_-` lower bound `≥ c_U B (log B)³` on split square fibers `S_{[a² : b²]} ∩ U`. |
-| `LatticeCount.lean` | Averaged reciprocal first-minimum bound `∑_{α < m} λ₁(α, m)⁻¹ ≪ √m τ(m) log(2m)`, `4`-strategy dyadic boundary-sliver upper bound `O(B (log B)² log log B)`, and symmetry-folded `2D` lattice asymptotic on `C_good^±(B, (log B)⁶)` yielding `c_Peyre(X) B (log B)³ + O(B (log B)² log log B)`. |
+| `Model.lean` | Global Koszul blow-up quotient `Fano43Point`, `20`-section closed embedding `anticanonicalEmbedding` (`anticanonicalEmbedding_injective`), projective `ℓ_∞` Weil height `anticanonicalHeight`, `InHigherALocusCoord`, `InThinLST`, `IsNonemptyZariskiOpen`, and `peyreConstant`. |
+| `Torsor.lean` | Canonical primitive pairs `IsCanon2`, `20`-section `ℤ`-saturation `anticanonicalHeightNat_coordOfIntTriple`, Bézout GCD interchange `gcd_F1Int_F2Int_eq_sQuad_right`, global Northcott finiteness `northcott_finite`, and exact torsor bijection `ncard_thinComplementBoundedHeight_eq`. |
+| `PeyreConstant.lean` | Integrability and positivity `0 < omegaInfty`, exact `3D` folded effective-cone polytope volume `5 / 144 = α(X) / 3!` (`foldedConeIntegral_eq_alphaPeyre_div_six`), Euler-product convergence `0 < eulerProductAdic`, and `peyreConstant_pos_impl`. |
+| `ThinFibers.lean` | Toric `e = e_+ e_-` lower bound `≥ c_U B (log B)³` (`thin_split_fiber_zariski_open_lower_bound`) on split square fibers `S_{[a² : b²]} ∩ U` for every non-empty Zariski-open `U ⊆ X(ℚ)`. |
+| `ZariskiComplement.lean` | Upper bound `O(B (log B)² (log log B)²)` (`thinComplement_zariskiClosed_le`) on `(X(ℚ) \ Z_LST(X)) \ U` for any non-empty Zariski-open `U ⊆ X(ℚ)`. |
+| `PolyaVinogradov.lean`, `FiberBounds.lean`, `SmallZSlab.lean` | Pólya–Vinogradov quadratic character bounds, reciprocal first-minimum sublattice bounds, and `O(B (log B)² (log log B)²)` control of the non-square small-`z` slab `‖z‖_∞ ≤ Z_cut(B)`. |
+| `LatticeShaving.lean`, `ShavingAssembly.lean`, `MobiusReduction.lean` | Shaving of near-diagonal, near-parabola, small-`x`, and large-GCD boundary slivers (`X_cut`, `Z_cut`, `K_diag`, `K_w`, `E_max`, `K_mob`), `(x, y)` symmetry folding, and truncated Möbius inversion. |
+| `YFiberIntegral.lean` | `SL₂(ℤ)` lattice-to-integral comparison along the `y`-fiber, replacing discrete `y`-lattice counts by continuous shaved `y`-area `contShavedYArea` weighted by `ySieveTruncFactor`. |
+| `XZSublattice.lean`, `XZQuadPartition.lean`, `XZHyperbola.lean` | Continuous `(x, z)` scale integral `yScaleIntegral`, exact quadratic congruence sublattice partition (`quadSublats`, `quadSublatWeight`), and hyperbolic boundary-variation geometry. |
+| `XZRegimeAssembly.lean`, `XZRegime2Inner.lean`, `XZRegime2Assembly.lean`, `XZRegime2Main.lean` | Two-regime `(x, z)` lattice-to-integral asymptotic (`m ≤ M_cut` direct sublattice geometry of numbers and `m > M_cut` quadratic character cancellation in `z` over non-square discriminants). |
+| `XZLatticeCount.lean` | `8`-state `(v_p(x), v_p(z), v_p(y))` prime-by-prime local density factorization recovering `eulerProductAdic * shavedConeIntegral B + O(B (log B)² (log log B)²)`. |
+| `ConeAssembly.lean` | `7D` Tonelli half-plane polar coordinate transformation, exact `(Z, E)` scale integration, `5`-piece `O(1 / log B)` parameter tail bound, logarithmic cone evaluation `(α(X) / 6) ω_∞ B (log B)³`, and extension to all `B ≥ 3` (`fano43_thin_manin_peyre_error_impl`). |
 | `Main.lean` | Final assembly of `peyreConstant_pos`, `fano43_thin_manin_peyre_error`, `fano43_thin_manin_peyre_asymptotic`, and `fano43_zariski_open_peyre_excess`. |

@@ -138,8 +138,6 @@ private lemma continuous_polarVec : Continuous fun p : ℝ × ℝ => polarVec p.
     continuous_snd.div hU hU_ne
   exact Continuous.prodMk (hq.mul continuous_fst) hq
 
-private lemma polarVec_snd_pos {u X : ℝ} (hX : 0 < X) : 0 < (polarVec u X).2 :=
-  div_pos hX (lt_of_lt_of_le zero_lt_one (le_max_right |u| 1))
 
 private lemma realNorm2_polarVec {u X : ℝ} (hX : 0 < X) : realNorm2 (polarVec u X) = X := by
   unfold realNorm2 polarVec

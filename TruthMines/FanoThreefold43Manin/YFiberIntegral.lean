@@ -648,11 +648,6 @@ def ySieveSeriesTerm (m ℓ : ℕ) : ℝ :=
 def ySieveTruncFactor (B : ℝ) (m : ℕ) : ℝ :=
   (1 / (m : ℝ)) * ∑ ℓ ∈ Finset.Icc 1 (L_y B), ySieveSeriesTerm m ℓ
 
-/-- Convergent `y`-primitivity arithmetic density
-`(1 / m) * ∑'_{ℓ ≥ 1} μ(ℓ) gcd(m, ℓ) / ℓ² = (1 / m) * (6 / π²) * ∏_{p ∣ m} (p / (p + 1))`. -/
-def ySieveFactor (m : ℕ) : ℝ :=
-  (1 / (m : ℝ)) * ∑' ℓ : ℕ, ySieveSeriesTerm m ℓ
-
 /-- Shaved canonical `(x, z)` base finset at congruence modulus `m`:
 `IsCanon2 x`, `IsCanon2 z`, `¬ IsSquare (z₁ z₂)`, `Z_cut B < ‖z‖_∞`, `X_cut B < ‖x‖_∞`,
 and `m ∣ sQuad z x`. -/
@@ -5667,91 +5662,6 @@ private lemma abs_shavedYPrimFinset_sub_ySieveTruncArea_le {B : ℝ} (hB : Real.
 
 
 /-! ### Subsection 3.4: `ySieveFactor` Convergence, Tail Bound & Global `y`-Area Assembly -/
-
-/-- `ySieveSeriesTerm m` is absolutely summable for every `m ≥ 1`. -/
-theorem summable_ySieveSeriesTerm {m : ℕ} (hm : 1 ≤ m) :
-    Summable (ySieveSeriesTerm m) := by
-  have hp2 : Summable fun ℓ : ℕ => (m : ℝ) * (((ℓ : ℝ) ^ 2)⁻¹) :=
-    (Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2)).mul_left (m : ℝ)
-  refine Summable.of_norm_bounded hp2 fun ℓ => ?_
-  rw [Real.norm_eq_abs]
-  unfold ySieveSeriesTerm
-  by_cases h0 : ℓ = 0
-  · simp [h0]
-  · simp only [h0, ↓reduceIte, abs_div, abs_mul, abs_pow,
-      abs_of_nonneg (Nat.cast_nonneg (α := ℝ) ℓ),
-      abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (Nat.gcd m ℓ))]
-    have hmoeb : |(ArithmeticFunction.moebius ℓ : ℝ)| ≤ 1 := abs_moebius_cast_le_one ℓ
-    have hgcd : (Nat.gcd m ℓ : ℝ) ≤ (m : ℝ) := by exact_mod_cast Nat.gcd_le_left ℓ hm
-    calc (|(ArithmeticFunction.moebius ℓ : ℝ)| * (Nat.gcd m ℓ : ℝ)) / ((ℓ : ℝ) ^ 2)
-        ≤ (1 * (m : ℝ)) / ((ℓ : ℝ) ^ 2) :=
-          div_le_div_of_nonneg_right
-            (mul_le_mul hmoeb hgcd (Nat.cast_nonneg _) zero_le_one) (by positivity)
-      _ = (m : ℝ) * (((ℓ : ℝ) ^ 2)⁻¹) := by ring
-
-/-- Explicit tail bound between `ySieveFactor m` and `ySieveTruncFactor B m`. -/
-theorem abs_ySieveFactor_sub_ySieveTruncFactor_le {B : ℝ} (hB : Real.exp 32 ≤ B)
-    {m : ℕ} (hm : 1 ≤ m) :
-    |ySieveFactor m - ySieveTruncFactor B m| ≤
-      (2 * (m.divisors.card : ℝ)) / ((m : ℝ) * (L_y B : ℝ)) := by
-  have hL : 32 ≤ Real.log B := by
-    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
-  have hLy1 : 1 ≤ L_y B :=
-    Nat.floor_pos.mpr (one_le_pow₀ (by linarith : (1 : ℝ) ≤ Real.log B))
-  let L_cut := L_y B
-  let S_L := ∑ ℓ ∈ Finset.Icc 1 L_cut, ySieveSeriesTerm m ℓ
-  have hSL_range : S_L = ∑ ℓ ∈ Finset.range (L_cut + 1), ySieveSeriesTerm m ℓ := by
-    have hr_eq : Finset.range (L_cut + 1) = insert 0 (Finset.Icc 1 L_cut) := by
-      ext ℓ; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega
-    rw [hr_eq, Finset.sum_insert (by simp)]
-    have h0 : ySieveSeriesTerm m 0 = 0 := by simp [ySieveSeriesTerm]
-    rw [h0, zero_add]
-  have hsum_tendsto :=
-    ((summable_ySieveSeriesTerm hm).hasSum.tendsto_sum_nat).comp (Filter.tendsto_add_atTop_nat 1)
-  have hf_tendsto :=
-    (continuous_abs.tendsto ((∑' ℓ : ℕ, ySieveSeriesTerm m ℓ) - S_L)).comp
-      (hsum_tendsto.sub tendsto_const_nhds)
-  have hev : ∀ᶠ N in Filter.atTop,
-      |(∑ ℓ ∈ Finset.range (N + 1), ySieveSeriesTerm m ℓ) - S_L| ≤
-        (2 * (m.divisors.card : ℝ)) / (L_cut : ℝ) := by
-    refine Filter.eventually_atTop.mpr ⟨L_cut, fun N hNL => ?_⟩
-    have hunion : Finset.range (N + 1) = Finset.range (L_cut + 1) ∪ Finset.Ioc L_cut N := by
-      ext ℓ; simp only [Finset.mem_range, Finset.mem_union, Finset.mem_Ioc]; omega
-    have hdisj : Disjoint (Finset.range (L_cut + 1)) (Finset.Ioc L_cut N) := by
-      rw [Finset.disjoint_left]
-      intro ℓ h1 h2
-      have a := Finset.mem_range.mp h1
-      have b := (Finset.mem_Ioc.mp h2).1
-      omega
-    rw [hunion, Finset.sum_union hdisj, ← hSL_range, add_sub_cancel_left]
-    have hpt : ∀ ℓ ∈ Finset.Ioc L_cut N,
-        |ySieveSeriesTerm m ℓ| ≤ (Nat.gcd m ℓ : ℝ) / ((ℓ : ℝ) ^ 2) := by
-      intro ℓ hℓ
-      have hℓ_gt := (Finset.mem_Ioc.mp hℓ).1
-      have h0 : ℓ ≠ 0 := by omega
-      unfold ySieveSeriesTerm
-      simp only [h0, ↓reduceIte, abs_div, abs_mul, abs_pow,
-        abs_of_nonneg (Nat.cast_nonneg (α := ℝ) ℓ),
-        abs_of_nonneg (Nat.cast_nonneg (α := ℝ) (Nat.gcd m ℓ))]
-      have hmoeb : |(ArithmeticFunction.moebius ℓ : ℝ)| ≤ 1 := abs_moebius_cast_le_one ℓ
-      calc (|(ArithmeticFunction.moebius ℓ : ℝ)| * (Nat.gcd m ℓ : ℝ)) / ((ℓ : ℝ) ^ 2)
-          ≤ (1 * (Nat.gcd m ℓ : ℝ)) / ((ℓ : ℝ) ^ 2) :=
-            div_le_div_of_nonneg_right
-              (mul_le_mul_of_nonneg_right hmoeb (Nat.cast_nonneg _)) (by positivity)
-        _ = (Nat.gcd m ℓ : ℝ) / ((ℓ : ℝ) ^ 2) := by rw [one_mul]
-    exact (Finset.abs_sum_le_sum_abs _ _).trans
-      ((Finset.sum_le_sum hpt).trans (sum_gcd_div_sq_Ioc_le hm hLy1))
-  have htail : |(∑' ℓ : ℕ, ySieveSeriesTerm m ℓ) - S_L| ≤
-      (2 * (m.divisors.card : ℝ)) / (L_cut : ℝ) :=
-    le_of_tendsto hf_tendsto hev
-  unfold ySieveFactor ySieveTruncFactor
-  change |(1 / (m : ℝ)) * (∑' ℓ : ℕ, ySieveSeriesTerm m ℓ) - (1 / (m : ℝ)) * S_L| ≤ _
-  have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
-  rw [← mul_sub, abs_mul, abs_of_pos (by positivity : 0 < 1 / (m : ℝ))]
-  calc (1 / (m : ℝ)) * |(∑' ℓ : ℕ, ySieveSeriesTerm m ℓ) - S_L|
-      ≤ (1 / (m : ℝ)) * ((2 * (m.divisors.card : ℝ)) / (L_cut : ℝ)) :=
-        mul_le_mul_of_nonneg_left htail (by positivity)
-    _ = (2 * (m.divisors.card : ℝ)) / ((m : ℝ) * (L_cut : ℝ)) := by ring
 
 private lemma sum_divisors_div_Icc_le {M : ℕ} (hM : 1 ≤ M) :
     (∑ k ∈ Finset.Icc 1 M, (k.divisors.card : ℝ) / (k : ℝ)) ≤
