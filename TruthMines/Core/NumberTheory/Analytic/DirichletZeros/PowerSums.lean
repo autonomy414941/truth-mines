@@ -403,9 +403,10 @@ private theorem turanNormalized {ι : Type*} [Fintype ι] (u : ι → ℂ)
 
 
 /-- A relaxed Turán second power-sum theorem in the range used for zero detection:
-if the largest modulus is at least one third, some power sum in the next block
-of length equal to the number of terms is at least exponentially large in the starting
-index. The bound is uniform in the placement and multiplicities of the terms. -/
+if the largest modulus is at least one third and the starting index `M` is at least
+the number of terms, some power sum in the next block of length equal to that number
+has modulus at least `exp(-13M)`. This exponentially decaying lower bound is uniform
+in the placement and multiplicities of the terms. -/
 theorem turan_power_sum {ι : Type*} [Fintype ι] (u : ι → ℂ)
     (hmax : ∃ i, 1/3 ≤ ‖u i‖)
     (M : ℕ) (hM : Fintype.card ι ≤ M) :
