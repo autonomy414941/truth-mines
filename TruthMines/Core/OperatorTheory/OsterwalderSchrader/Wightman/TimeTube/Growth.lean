@@ -99,20 +99,10 @@ private theorem derivative_norm_osWeight_bound {n s b : ℕ} (f : Test n) (hb : 
   field_simp
 
 private theorem norm_pow_le_osWeight {n a s : ℕ} (h : a ≤ s) (x : Fin n→Euclidean4) :
-    ‖x‖^a ≤ osWeight s x := by
-  let y := Real.sqrt (1+∑ i : Fin n,‖x i‖^2)
-  have hy : 1 ≤ y := by
-    dsimp [y]
-    apply (Real.le_sqrt zero_le_one (by positivity)).2
-    nlinarith [Finset.sum_nonneg (fun i (_:i∈Finset.univ)=>(sq_nonneg ‖x i‖))]
-  have hB : ‖x‖ ≤ y := by
-    apply (pi_norm_le_iff_of_nonneg (zero_le_one.trans hy)).2
-    intro i
-    dsimp [y]
-    apply (Real.le_sqrt (norm_nonneg _) (by positivity)).2
-    linarith [Finset.single_le_sum (f:=fun i : Fin n=>‖x i‖^2)
-      (fun j _=>sq_nonneg ‖x j‖) (Finset.mem_univ i)]
-  exact (pow_le_pow_left₀ (norm_nonneg _) hB a).trans (pow_le_pow_right₀ hy h)
+    ‖x‖^a ≤ osWeight s x :=
+  ((pow_le_pow_left₀ (norm_nonneg _) (le_max_right 1 ‖x‖) a).trans
+    (pow_le_pow_right₀ (le_max_left 1 ‖x‖) h)).trans
+    (max_one_norm_pow_le_osWeight s x)
 
 private theorem schwartz_seminorm_from_os_growth {n s a b : ℕ} (ha : a ≤ s) (hb : b ≤ s) (f : Test n) :
     SchwartzMap.seminorm ℂ a b f ≤ (4*(n:ℝ))^b*osGrowthNorm s f := by
@@ -215,10 +205,7 @@ private theorem absolute_radial_weight_bound (n : ℕ) (hn : 0 < n) :
         (8*(n:ℝ))*((volume : Measure Euclidean4).real (ball 0 1))^n := by
   let E := Fin n→Euclidean4
   haveI : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
-  letI : (volume : Measure Euclidean4).IsAddHaarMeasure := by
-    rw [←(EuclideanSpace.basisFun (Fin 4) ℝ).addHaar_eq_volume]
-    infer_instance
-  letI : (volume : Measure E).IsAddHaarMeasure := Measure.pi.isAddHaarMeasure _
+  letI : (volume : Measure E).IsAddHaarMeasure := absolute_volume_haar n
   have hdim : Module.finrank ℝ E=4*n := by
     dsimp [E]
     rw [Module.finrank_pi_fintype]
@@ -277,19 +264,6 @@ private theorem iteratedTimeTests_seminorm_le {k : ℕ} (K : Regulator k E) (f :
     rw [show b+1+j=b+(j+1) by omega,pow_succ,←mul_assoc,mul_comm ‖K.lift (fun _=>1)‖]
 
 end DerivativeBounds
-private theorem weightedSchwartz_point_bound {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (f : 𝓢(E,ℂ)) (r : ℕ) (x : E) :
-    (1+‖x‖)^r*‖f x‖ ≤ 2^r*(SchwartzMap.seminorm ℂ 0 0 f+SchwartzMap.seminorm ℂ r 0 f) := by
-  have hX : 1+‖x‖ ≤ 2*max 1 ‖x‖ := by linarith [le_max_left (1:ℝ) ‖x‖,le_max_right (1:ℝ) ‖x‖]
-  refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hX r) (norm_nonneg _)).trans ?_
-  rw [mul_pow,mul_assoc]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  by_cases h : ‖x‖ ≤ 1
-  · rw [max_eq_left h,one_pow,one_mul]
-    exact (SchwartzMap.norm_le_seminorm ℂ f x).trans (le_add_of_nonneg_right (apply_nonneg _ _))
-  · rw [max_eq_right (le_of_not_ge h)]
-    exact (SchwartzMap.norm_pow_mul_le_seminorm ℂ f r x).trans (le_add_of_nonneg_left (apply_nonneg _ _))
-
 private def blockBallMass : ℝ := (volume : Measure Euclidean4).real (ball 0 1)
 
 private def wickCoordinateCost (k : ℕ) : ℝ := (1+(k:ℝ))*(4*((k+1:ℕ):ℝ))
@@ -483,10 +457,7 @@ theorem absolute_uniform_growth (F : TimeTubeFamily) :
   intro k f s hs
   let J := weightedWickCost F.order k * osGrowthNorm ((k+1)*(2*F.order+5)) f
   have hJ : 0≤J := by dsimp [J,weightedWickCost,wickCoordinateCost]; positivity [osGrowthNorm_nonneg ((k+1)*(2*F.order+5)) f]
-  letI : (volume : Measure Euclidean4).IsAddHaarMeasure := by
-    rw [← (EuclideanSpace.basisFun (Fin 4) ℝ).addHaar_eq_volume]
-    infer_instance
-  letI : (volume : Measure (AbsoluteTuple (k+1))).IsAddHaarMeasure := Measure.pi.isAddHaarMeasure _
+  letI : (volume : Measure (AbsoluteTuple (k+1))).IsAddHaarMeasure := absolute_volume_haar (k+1)
   refine (cube_bound_of_weights (absoluteRegulator F k) f hJ
     (fun j hj => by
       change (∫ x, (1+‖x‖)^(2*(F.order*k))*‖iteratedTimeTests (absoluteRegulator F k) f j x‖) ≤ J

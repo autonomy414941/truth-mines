@@ -1,10 +1,10 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickModel
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.HolomorphicIntegral
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.Analysis.Complex.HasPrimitives
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -153,116 +153,6 @@ private theorem Regulator.uniform_bound {k : ℕ} (K : Regulator k E)
   gcongr <;> positivity
 
 
-section IntegratedHolomorphy
-variable {Y : Type*} [TopologicalSpace Y] [SecondCountableTopology Y]
-  [MeasurableSpace Y] [BorelSpace Y] {μ : Measure Y} [SigmaFinite μ]
-
-private theorem interval_integral_test_commute {A : Set ℂ}
-    (F : ℂ→Y→ℂ)
-    (hJ : ContinuousOn (fun w : ℂ×Y => F w.1 w.2) (A×ˢ (univ : Set Y)))
-    (G : Y→ℝ) (hG : Integrable G μ) (hB : ∀ z∈A,∀ w,‖F z w‖≤G w)
-    {a b : ℝ} {γ : ℝ→ℂ} (hγ : Continuous γ) (hM : MapsTo γ (uIcc a b) A) :
-    (∫ t in a..b, ∫ w, F (γ t) w ∂μ) =
-      ∫ w, (∫ t in a..b, F (γ t) w) ∂μ ∧
-    Integrable (fun w => ∫ t in a..b, F (γ t) w) μ := by
-  let I := Ι a b
-  let ν := (volume : Measure ℝ).restrict I
-  let J (p : ℝ×Y) := (γ p.1,p.2)
-  have hJC : Continuous J := (hγ.comp continuous_fst).prodMk continuous_snd
-  have hC : ContinuousOn (fun p : ℝ×Y => F (γ p.1) p.2) (I×ˢ (univ : Set Y)) :=
-    hJ.comp hJC.continuousOn (fun w hw => ⟨hM (uIoc_subset_uIcc hw.1),mem_univ _⟩)
-  have hMeas : AEStronglyMeasurable (fun p : ℝ×Y => F (γ p.1) p.2) (ν.prod μ) := by
-    have h := hC.aestronglyMeasurable (μ:= (volume : Measure ℝ).prod μ)
-      (measurableSet_uIoc.prod MeasurableSet.univ)
-    rw [←Measure.prod_restrict,Measure.restrict_univ] at h
-    exact h
-  have hOne : Integrable (fun _ : ℝ => (1:ℝ)) ν :=
-    intervalIntegrable_iff.mp (intervalIntegrable_const (c:=(1:ℝ)))
-  have hIntB : Integrable (fun p : ℝ×Y => G p.2) (ν.prod μ) := by
-    simpa only [one_smul] using hOne.smul_prod hG
-  have hPairMem : ∀ᵐ p ∂ν.prod μ,p.1∈I := by
-    have h₁ : ∀ᵐ p ∂((volume : Measure ℝ).prod μ).restrict (I×ˢ (univ : Set Y)),
-        p∈I×ˢ (univ : Set Y) := self_mem_ae_restrict (measurableSet_uIoc.prod MeasurableSet.univ)
-    rw [←Measure.prod_restrict,Measure.restrict_univ] at h₁
-    exact h₁.mono fun _ hp => hp.1
-  have hInt : Integrable (fun p : ℝ×Y => F (γ p.1) p.2) (ν.prod μ) :=
-    hIntB.mono' hMeas (hPairMem.mono (fun p hp => hB _ (hM (uIoc_subset_uIcc hp)) p.2))
-  refine ⟨intervalIntegral_integral_swap hInt,?_⟩
-  have hSk := hInt.integral_prod_right
-  rcases le_total a b with h|h
-  · simpa only [intervalIntegral.integral_of_le h,ν,I,uIoc_of_le h] using hSk
-  · have hI : Integrable (fun y => ∫ t in Ioc b a,F (γ t) y) μ := by
-      simpa only [ν,I,uIoc_of_ge h] using hSk
-    have e : (fun x => ∫ t in a..b,F (γ t) x) = -fun x => ∫ t in Ioc b a,F (γ t) x := by
-      funext x
-      rw [intervalIntegral.integral_of_ge h]
-      rfl
-    rw [e]
-    exact hI.neg
-
-private theorem wedge_integrated {A : Set ℂ} (F : ℂ→Y→ℂ)
-    (hJ : ContinuousOn (fun w : ℂ×Y => F w.1 w.2) (A×ˢ (univ : Set Y)))
-    (G : Y→ℝ) (hG : Integrable G μ) (hB : ∀ z∈A,∀ w,‖F z w‖≤G w)
-    (z w : ℂ) (hR : Rectangle z w ⊆ A) :
-    wedgeIntegral z w (fun c => ∫ y,F c y ∂μ) =
-      ∫ y, wedgeIntegral z w (fun c => F c y) ∂μ := by
-  have h₁ : MapsTo (fun x : ℝ => x+z.im*I) (uIcc z.re w.re) A := by
-    intro x hx
-    apply hR
-    simpa [Complex.Rectangle,Complex.mem_reProdIm,Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im]
-      using (show x∈uIcc z.re w.re ∧ z.im∈uIcc z.im w.im from ⟨hx,left_mem_uIcc⟩)
-  have h₂ : MapsTo (fun y : ℝ => w.re+y*I) (uIcc z.im w.im) A := by
-    intro y hy
-    apply hR
-    simpa [Complex.Rectangle,Complex.mem_reProdIm,Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im]
-      using (show w.re∈uIcc z.re w.re ∧ y∈uIcc z.im w.im from ⟨right_mem_uIcc,hy⟩)
-  obtain ⟨hA,ha⟩ := interval_integral_test_commute F hJ G hG hB (by fun_prop) h₁
-  obtain ⟨hB',hb⟩ := interval_integral_test_commute F hJ G hG hB (by fun_prop) h₂
-  unfold wedgeIntegral
-  rw [hA,hB']
-  simpa only [Pi.smul_apply,integral_smul] using (integral_add ha (hb.smul I)).symm
-
-/-- Applying the tested regularized function, holomorphic in the
-physical common cutoff for each space-time point, remains
-holomorphic after Schwartz integration, using only an integrable
-bound, joint continuity and Morera on physical rectangles. -/
-private theorem holomorphic_integrated_family_of_local_uniform_bound {A : Set ℂ} (hA : IsOpen A)
-    (F : ℂ→Y→ℂ)
-    (hJ : ContinuousOn (fun w : ℂ×Y => F w.1 w.2) (A×ˢ (univ : Set Y)))
-    (hH : ∀ y,DifferentiableOn ℂ (fun z => F z y) A)
-    (G : Y→ℝ) (hG : Integrable G μ) (hB : ∀ z∈A,∀ w,‖F z w‖≤G w) :
-    DifferentiableOn ℂ (fun z => ∫ y,F z y ∂μ) A := by
-  apply (Complex.isConservativeOn_and_continuousOn_iff_isDifferentiableOn hA).mp
-  refine ⟨?_,?_⟩
-  · intro z w hR
-    have hR' : Rectangle w z⊆A := by
-      have he : Rectangle w z=Rectangle z w := by
-        unfold Rectangle
-        rw [uIcc_comm w.re z.re,uIcc_comm w.im z.im]
-      rwa [he]
-    rw [wedge_integrated F hJ G hG hB z w hR,wedge_integrated F hJ G hG hB w z hR',
-      ←integral_neg]
-    apply integral_congr_ae
-    exact Eventually.of_forall (fun y => (hH y).isConservativeOn z w hR)
-  · intro z hz
-    let l : Filter ℂ := 𝓝[A] z
-    have hE : ∀ᶠ w in l,w∈A := self_mem_nhdsWithin
-    have hM : ∀ᶠ w in l,AEStronglyMeasurable (F w) μ := by
-      filter_upwards [hE] with w hw
-      have hp : Continuous (fun y : Y => (w,y)) := continuous_const.prodMk continuous_id
-      exact (continuousOn_univ.mp (hJ.comp hp.continuousOn (fun y _ => ⟨hw,mem_univ _⟩))).aestronglyMeasurable
-    have hB' : ∀ᶠ w in l,∀ᵐ y∂μ,‖F w y‖≤G y := hE.mono fun w hw => Eventually.of_forall (hB w hw)
-    have hT : ∀ᵐ y∂μ,Tendsto (fun w => F w y) l (𝓝 (F z y)) := by
-      apply Eventually.of_forall
-      intro y
-      have hp : Continuous (fun w : ℂ => (w,y)) := continuous_id.prodMk continuous_const
-      exact (hJ.comp hp.continuousOn (fun w hw => ⟨hw,mem_univ _⟩) z hz).tendsto
-    exact tendsto_integral_filter_of_dominated_convergence G hM hB' hG hT
-
-
-end IntegratedHolomorphy
-
-
 theorem weightedSchwartz_integrable (p : ℕ) (f : 𝓢(E,ℂ)) :
     Integrable (fun x => (1+‖x‖)^p*‖f x‖) := by
   have h₀ : Integrable (fun x => ‖f x‖) := f.integrable.norm
@@ -351,18 +241,20 @@ theorem testedPair_hol {k : ℕ} (K : Regulator k E) (f : 𝓢(E,ℂ))
   have hD : Integrable D := (weightedSchwartz_integrable K.spaceOrder f).const_mul C
   have hMaps : MapsTo (rayCutoff b v) A (positiveProductTube k) :=
     fun w hw i => hd.trans_le ((hrB hw).1 i)
-  have hJ : ContinuousOn (fun p : ℂ×E => U p.1 p.2) (A ×ˢ (univ : Set E)) :=
-    (K.joint_cont.comp (((rayCutoff_continuous b v).comp continuous_fst).prodMk continuous_snd).continuousOn
-      (fun p hp => ⟨hMaps hp.1,hp.2⟩)).mul (f.continuous.comp continuous_snd).continuousOn
   have hH (x : E) : DifferentiableOn ℂ (fun w => U w x) A :=
     ((K.ray_hol x b v).mono hMaps).mul (differentiableOn_const _)
   have hBd (w : ℂ) (hw : w ∈ A) (x : E) : ‖U w x‖ ≤ D x := by
     unfold U D
     rw [norm_mul, ←mul_assoc]
     exact mul_le_mul_of_nonneg_right (K.uniform_bound hd (hrB hw).2 (hrB hw).1 x) (norm_nonneg _)
-  have hW := holomorphic_integrated_family_of_local_uniform_bound Metric.isOpen_ball U hJ hH D hD hBd
-  exact ((hW z (Metric.mem_ball_self hr)).differentiableAt
-    (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hr))).differentiableWithinAt
+  apply DifferentiableAt.differentiableWithinAt
+  apply TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.HolomorphicIntegral.differentiableAt_integral
+    (Metric.ball_mem_nhds z hr) (f:=U) (b:=D)
+  · intro w hw
+    exact (((K.value_continuous (hMaps hw)).mul f.continuous)).aestronglyMeasurable
+  · exact hD
+  · exact Eventually.of_forall (fun x w hw =>
+      ⟨(hH x w hw).differentiableAt (Metric.isOpen_ball.mem_nhds hw),hBd w hw x⟩)
 
 theorem testedPair_imag_advance {k : ℕ} (K : Regulator k E) (f : 𝓢(E,ℂ))
     (b : Fin k → ℂ) (v : Fin k → ℝ) (s : ℝ) :
@@ -406,14 +298,27 @@ private theorem translated_rapid_weight {E : Type*} [NormedAddCommGroup E] [Norm
   rw [Real.rpow_neg hB.le,Real.rpow_neg hA.le,Real.rpow_natCast,Real.rpow_natCast]
   simpa only [inv_pow,mul_pow] using hP
 
+theorem weightedSchwartz_point_bound {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (f : 𝓢(E,ℂ)) (r : ℕ) (x : E) :
+    (1+‖x‖)^r*‖f x‖ ≤ 2^r*(SchwartzMap.seminorm ℂ 0 0 f+SchwartzMap.seminorm ℂ r 0 f) := by
+  have hX : 1+‖x‖ ≤ 2*max 1 ‖x‖ := by linarith [le_max_left (1:ℝ) ‖x‖,le_max_right (1:ℝ) ‖x‖]
+  refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hX r) (norm_nonneg _)).trans ?_
+  rw [mul_pow,mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  by_cases h : ‖x‖ ≤ 1
+  · rw [max_eq_left h,one_pow,one_mul]
+    exact (SchwartzMap.norm_le_seminorm ℂ f x).trans (le_add_of_nonneg_right (apply_nonneg _ _))
+  · rw [max_eq_right (le_of_not_ge h)]
+    exact (SchwartzMap.norm_pow_mul_le_seminorm ℂ f r x).trans (le_add_of_nonneg_left (apply_nonneg _ _))
+
 private theorem schwartz_rapid_constant (g : 𝓢(E,ℂ)) (r : ℕ) :
     ∃ A : ℝ,0≤A ∧ ∀ w,‖g w‖≤A*(1+‖w‖)^(-(r:ℝ)) := by
   let A := (2:ℝ)^r*(SchwartzMap.seminorm ℂ 0 0 g+SchwartzMap.seminorm ℂ r 0 g)
   refine ⟨A,by dsimp [A]; positivity,?_⟩
   intro w
-  have h := pow_mul_le_of_le_of_pow_mul_le (k:=0) (l:=r) (norm_nonneg w) (norm_nonneg (g w))
-    (SchwartzMap.norm_le_seminorm ℂ g w) (by simpa using SchwartzMap.norm_pow_mul_le_seminorm ℂ g r w)
-  simpa only [pow_zero,one_mul,A] using h
+  rw [Real.rpow_neg (by positivity : 0≤1+‖w‖),Real.rpow_natCast,←div_eq_mul_inv]
+  exact (le_div_iff₀ (by positivity : 0<(1+‖w‖)^r)).2
+    (by simpa only [mul_comm ‖g w‖,A] using weightedSchwartz_point_bound g r w)
 
 abbrev timeGradient (d : E) :
     𝓢(E,ℂ)→L[ℂ]𝓢(E,ℂ) :=

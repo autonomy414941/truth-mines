@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube.Boundary
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Algebra
 public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # The actual absolute spacetime chart for the OS II time tube
@@ -29,6 +30,11 @@ open Schwinger
 
 abbrev SpatialGap := EuclideanSpace ℝ (Fin 3)
 abbrev AbsoluteTuple (n : ℕ) := Fin n → Euclidean4
+theorem absolute_volume_haar (n : ℕ) :
+    (volume : Measure (AbsoluteTuple n)).IsAddHaarMeasure := by
+  change (Measure.pi (fun _ : Fin n => (volume : Measure Euclidean4))).IsAddHaarMeasure
+  infer_instance
+
 abbrev RelativeVariables (k : ℕ) := (Fin k → ℝ) × (Fin k → SpatialGap)
 
 def timeGaps {k : ℕ} (x : AbsoluteTuple (k+1)) : Fin k → ℂ :=
@@ -54,36 +60,20 @@ structure TimeTubeFamily where
     ‖eval k z x‖ ≤ amplitude * Real.exp (rate*(k:ℝ)^2) *
       (((1+‖x‖) * (1+∑ j, ‖z j‖) * (1+∑ j, (z j).re⁻¹))^(order*k))
 
-def liftPrefix {k : ℕ} (v : Fin k→ℝ) (j : Fin (k+1)) : ℝ :=
-  ∑ i ∈ Finset.univ.filter (fun i : Fin k => i.val < j.val),v i
-
-private theorem liftPrefix_succ {k : ℕ} (v : Fin k→ℝ) (i : Fin k) :
-    liftPrefix v i.succ=liftPrefix v i.castSucc+v i := by
-  classical
-  have h : (Finset.univ.filter (fun j : Fin k => j.val < (i.succ).val)) =
-      insert i (Finset.univ.filter (fun j : Fin k => j.val < (i.castSucc).val)) := by
-    ext j
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert,Fin.val_succ,
-      Fin.val_castSucc,← Fin.val_eq_val]
-    omega
-  unfold liftPrefix
-  rw [h,Finset.sum_insert (by simp)]
-  ring
-
 def absoluteGapLift (k : ℕ) : (Fin k→ℝ)→ₗ[ℝ]AbsoluteTuple (k+1) where
-  toFun := fun v j => WithLp.toLp 2 (Fin.cons (-liftPrefix v j) (0:Fin 3→ℝ))
+  toFun := fun v j => WithLp.toLp 2 (Fin.cons (-Fin.partialSum v j) (0:Fin 3→ℝ))
   map_add' v w := by
     funext j
     ext i
     refine Fin.cases ?_ (fun s => ?_) i
-    · simp only [Pi.add_apply,PiLp.add_apply,WithLp.ofLp_toLp,Fin.cons_zero,liftPrefix,Finset.sum_add_distrib]
+    · simp only [Pi.add_apply,PiLp.add_apply,WithLp.ofLp_toLp,Fin.cons_zero,Fin.partialSum,List.sum_take_ofFn,Finset.sum_add_distrib]
       ring
     · simp only [Pi.add_apply,PiLp.add_apply,WithLp.ofLp_toLp,Fin.cons_succ,Pi.zero_apply,add_zero]
   map_smul' c v := by
     funext j
     ext i
     refine Fin.cases ?_ (fun s => ?_) i
-    · simp only [Pi.smul_apply,PiLp.smul_apply,WithLp.ofLp_toLp,Fin.cons_zero,liftPrefix,smul_eq_mul,
+    · simp only [Pi.smul_apply,PiLp.smul_apply,WithLp.ofLp_toLp,Fin.cons_zero,Fin.partialSum,List.sum_take_ofFn,smul_eq_mul,
         RingHom.id_apply]
       rw [mul_neg,Finset.mul_sum]
     · simp only [Pi.smul_apply,PiLp.smul_apply,WithLp.ofLp_toLp,Fin.cons_succ,Pi.zero_apply,smul_zero]
@@ -121,8 +111,8 @@ theorem absolute_read_lift (k : ℕ) (v : Fin k→ℝ) :
     absoluteRead k (absoluteTimeLift k v)=(v,0) := by
   apply Prod.ext
   · funext i
-    change -(-liftPrefix v i.succ-(-liftPrefix v i.castSucc))=v i
-    rw [liftPrefix_succ]
+    change -(-Fin.partialSum v i.succ-(-Fin.partialSum v i.castSucc))=v i
+    rw [Fin.partialSum_succ]
     ring
   · funext i
     ext j
@@ -156,15 +146,15 @@ theorem absolute_constant_gap_lift_norm (k : ℕ) :
     ‖absoluteTimeLift k (fun _=>1)‖ ≤ (k:ℝ) := by
   apply (pi_norm_le_iff_of_nonneg (by positivity)).2
   intro j
-  let a := liftPrefix (fun _ : Fin k=>(1:ℝ)) j
+  let a := Fin.partialSum (fun _ : Fin k=>(1:ℝ)) j
   change ‖(WithLp.toLp 2 (Fin.cons (-a) (0 : Fin 3→ℝ)) : Euclidean4)‖ ≤ _
-  have ha0 : 0 ≤ a := by dsimp [a,liftPrefix]; positivity
+  have ha0 : 0 ≤ a := by simp [a,Fin.partialSum]
   have hNorm : ‖(WithLp.toLp 2 (Fin.cons (-a) (0 : Fin 3→ℝ)) : Euclidean4)‖=a := by
     apply (sq_eq_sq₀ (norm_nonneg _) ha0).mp
     rw [PiLp.norm_sq_eq_of_L2,Fin.sum_univ_succ]
     simp [abs_of_nonneg ha0]
   rw [hNorm]
-  simpa [a,liftPrefix] using
+  simpa [a,Fin.partialSum,List.sum_take_ofFn] using
     (show (((Finset.univ : Finset (Fin k)).filter fun i=>i.val<j.val).card:ℝ) ≤ (k:ℝ) from
       by exact_mod_cast ((Finset.card_filter_le _ _).trans_eq (Finset.card_univ.trans (Fintype.card_fin _))))
 

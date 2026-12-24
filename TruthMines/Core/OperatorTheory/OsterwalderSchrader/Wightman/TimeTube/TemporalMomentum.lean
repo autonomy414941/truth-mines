@@ -27,11 +27,6 @@ open Schwinger
 
 abbrev TemporalMomentum (k : ℕ) := EuclideanSpace ℝ (Fin k)
 
-theorem absolute_volume_haar (n : ℕ) :
-    (volume : Measure (AbsoluteTuple n)).IsAddHaarMeasure := by
-  change (Measure.pi (fun _ : Fin n => (volume : Measure Euclidean4))).IsAddHaarMeasure
-  infer_instance
-
 attribute [local instance] absolute_volume_haar
 
 def jointCutoff {k : ℕ} (z : Fin k→ℂ) (a : TemporalMomentum k) : Fin k→ℂ :=
