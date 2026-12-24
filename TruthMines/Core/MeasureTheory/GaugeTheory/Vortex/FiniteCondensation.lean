@@ -32,10 +32,14 @@ private noncomputable def rootEquiv (d : Fin 4) (hd : d ≠ 0) :
   left_inv := by
     classical
     rintro ⟨⟨⟨x,μ,ν⟩,hmn⟩,hp⟩
-    obtain ⟨rfl,rfl,h0,hv⟩ := of_decide_eq_true hp
+    have he : μ = 0 ∧ ν = d ∧ x 0 = 0 ∧ x d = 0 := of_decide_eq_true hp
+    obtain ⟨hμ,hν,h0,hv⟩ := he
+    subst μ
+    subst ν
     apply Subtype.ext
     apply Subtype.ext
-    apply Prod.ext _ rfl
+    refine Prod.ext ?_ rfl
+    change (fun i => if i ≠ 0 ∧ i ≠ d then x i else 0) = x
     funext i
     by_cases hi : i = 0
     · subst i; simpa using h0.symm

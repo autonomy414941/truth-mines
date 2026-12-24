@@ -88,8 +88,9 @@ theorem halfRectangle_eventually_area (d : Fin 4) (hd : d ≠ 0) {β η : ℝ} (
   have hp : (transverseArea (Λ n) d : ℝ) ≤ (k n : ℝ)^p := by exact_mod_cast hn
   have hnp : 0 < η^(k n) := pow_pos hη0 _
   have hc : (32*(k n : ℝ)^p)*ρ^(k n) ≤ η^(k n) := by
-    apply (div_le_iff₀ hnp).mp
-    simpa only [div_pow, mul_div_assoc, mul_assoc, one_mul] using hh
+    have scaled : (32*(k n : ℝ)^p*ρ^(k n))/η^(k n) ≤ 1 := by
+      simpa only [div_pow, mul_div_assoc, mul_assoc] using hh
+    simpa using (div_le_iff₀ hnp).mp scaled
   exact hw.trans ((mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hp (by norm_num : (0:ℝ)≤32)) (pow_nonneg hρ _)).trans hc)
 

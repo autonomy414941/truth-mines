@@ -30,7 +30,7 @@ theorem wilsonRectangle_strongCoupling {d : Fin 4} (hd : d ≠ 0) {H M : ℕ}
         (576*(Real.exp (2*β)-1))^((2*H)*(2*M)))^(I*J) := by
   have h := wilsonRectangle_electricFlux hd ht hs hβ x I J hI hJ
   have he := electricFlux_le_area_rate hβ d hd (0 : ZMod (L d))
-  rw [ht,hs] at he
+  rw [show L d*L 0 = (2*H)*(2*M) by rw [ht,hs]] at he
   apply h.trans
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   apply pow_le_pow_left₀ (mul_nonneg (by norm_num) (electricFlux_nonneg_even hs β d hd 0))
@@ -54,11 +54,10 @@ theorem halfRectangle_area_law {d : Fin 4} (hd : d ≠ 0) {H M : ℕ}
   have hh : (|rectangleMean β x d 0 H M|^4)^(H*M) ≤ (32*B)^(H*M) := by
     rw [← pow_mul, show 4*(H*M) = (2*H)*(2*M) by ring]
     convert he using 1
-    change (32*B)^(H*M) = _
     rw [show (32:ℝ)*B = 4^2*(2*B) by ring, mul_pow, ← pow_mul,
       show 2*(H*M)=H*(2*M) by ring]
     simp only [B, mul_assoc]
-  have h := le_of_pow_le_pow_left₀ (by positivity : 0 ≤ 32*B) (Nat.mul_ne_zero hH hM) hh
+  have h := le_of_pow_le_pow_left₀ (Nat.mul_ne_zero hH hM) (by positivity : 0 ≤ 32*B) hh
   simpa only [B, mul_assoc] using h
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex
