@@ -37,7 +37,7 @@ instance normOneIdeles_secondCountable : SecondCountableTopology (Idele.moduleCh
 
 instance normOneIdeleClassBorel : BorelSpace (normOneIdeleClass K) := by
   have hclosed : IsClosed (((Idele.moduleCharacter (K := K)).ker : Subgroup _) : Set (Idele K)) :=
-    isClosed_eq Idele.continuous_moduleCharacter continuous_const
+    isClosed_ideleNormOne K
   let : LocallyCompactSpace ((Idele.moduleCharacter (K := K)).ker) := hclosed.locallyCompactSpace
   let : PolishSpace ((Idele.moduleCharacter (K := K)).ker) := polish_of_lcsc_group _
   exact CosetSpace.borelSpace
@@ -65,10 +65,6 @@ def compactCenterTranslate (n : ℕ) (c : normOneIdeleClass K)
         exact (rationalNormOneGL n K).range.inv_mem hpr
     have hv : v = u * diagNormOne K a := by rw [ha,mul_inv_cancel_left]
     rw [hv,map_mul,mul_smul,hfix])
-
-@[simp] theorem compactCenterTranslate_mk (t : (Idele.moduleCharacter (K := K)).ker)
-    (q : normOneAutomorphicQuotient n K) :
-    compactCenterTranslate n (QuotientGroup.mk t) q = unitIdeleScalar n t • q := rfl
 
 theorem continuous_compactCenterTranslate :
     Continuous (fun p : normOneIdeleClass K × normOneAutomorphicQuotient n K =>

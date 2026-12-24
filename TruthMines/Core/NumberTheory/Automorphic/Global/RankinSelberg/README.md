@@ -1,6 +1,6 @@
 # The global equal-rank integral and its poles
 
-**Theorem.** Over every number field and in every positive rank, the equal-rank integral of two rationally invariant functions with all square height moments continues meromorphically, satisfies the Fourier functional equation, and has explicit signed residues at zero and one. It is not an Euler factorization.
+**Theorem.** Over every number field and in every positive rank, the equal-rank integral of two rationally invariant functions, continuous on the norm-one group and with all square height moments, continues meromorphically, satisfies the Fourier functional equation, and has explicit signed residues at zero and one. It is not an Euler factorization.
 
 **Reference.** H. Jacquet and J. A. Shalika, [On Euler products and the classification of automorphic representations I, §4, (4.1)–(4.4)](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf#page=51): the Eisenstein kernel at one, the full-center integral, and its Petersson pole criterion in the right half-plane. The two-sided continuation, functional equation and residue at zero here follow from adelic Poisson summation for that kernel. We treat finite-order characters times imaginary powers of the norm, not every unitary Hecke character.
 

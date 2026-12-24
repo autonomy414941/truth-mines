@@ -199,18 +199,6 @@ variable (K : Type*) [Field K] [NumberField K]
 def ideleDet (n : ℕ) : AdelicGL n K →* Idele K :=
   Idele.unitsEquiv.symm.toMonoidHom.comp GeneralLinearGroup.det
 
-@[simp] theorem ideleDet_rational (n : ℕ) (γ : GeneralLinearGroup (Fin n) K) :
-    ideleDet K n (rationalGL n K γ) = Idele.diag (GeneralLinearGroup.det γ) := by
-  change Idele.unitsEquiv.symm (GeneralLinearGroup.det _) = _
-  rw [rationalGL, GeneralLinearGroup.map_det]
-  rfl
-
-@[simp] theorem ideleDet_scalar_rankOne (t : Idele K) :
-    ideleDet K 1 (scalarAdelicGL 1 t) = t := by
-  change Idele.unitsEquiv.symm (GeneralLinearGroup.det (GeneralLinearGroup.scalar (Fin 1) _)) = t
-  rw [GeneralLinearGroup.det_scalar]
-  simp
-
 def normOneIdeleDet (n : ℕ) :
     normOneGL n K →* (Idele.moduleCharacter (K := K)).ker where
   toFun g := ⟨ideleDet K n g.val, g.property⟩
@@ -234,8 +222,8 @@ theorem scalar_ideleDet_rankOne (g : AdelicGL 1 K) :
   subst i; subst j
   simp [GeneralLinearGroup.coe_scalar,GeneralLinearGroup.val_det_apply]
 
-/-- In rank one actual determinant and scalar are inverse even on the rational
-quotients. Compactness follows from the shared norm-one idele class theorem. -/
+/-- In rank one every rational quotient class has a scalar representative, obtained
+from the determinant. Compactness follows from the shared norm-one idele class theorem. -/
 instance compactSpace_normOneAutomorphicQuotient_one : CompactSpace (normOneAutomorphicQuotient 1 K) := by
   let J := (rationalNormOneGL 1 K).range
   have hP : principalNormOne K ≤ J.comap (unitIdeleScalar 1) := by

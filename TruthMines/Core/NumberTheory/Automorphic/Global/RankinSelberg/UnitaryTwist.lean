@@ -26,12 +26,6 @@ def globalRankinSelbergUnitary (Φ : (Fin n → Adele K) → ℂ) (ω : CFT.Heck
     (f h : GlobalRapidInput μ) (s : ℂ) : ℂ :=
   globalRankinSelberg Φ ω f h (s + mirabolicUnitaryShift n τ)
 
-@[simp] theorem globalRankinSelbergUnitary_zero (Φ : (Fin n → Adele K) → ℂ)
-    (ω : CFT.Hecke K) (f h : GlobalRapidInput μ) :
-    globalRankinSelbergUnitary Φ ω 0 f h = globalRankinSelberg Φ ω f h := by
-  funext z
-  simp [globalRankinSelbergUnitary,mirabolicUnitaryShift]
-
 /-- The shifted meromorphic function is the ordinary integral of the actual twisted
 Eisenstein kernel off its possible translated poles. -/
 theorem globalRankinSelbergUnitary_eq_integral (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ}

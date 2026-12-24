@@ -950,6 +950,6 @@ The analytic proof is adapted from the
 
 [Global/RankinSelberg](Global/RankinSelberg/README.md) treats the equal-rank
 global integral on the actual quotient by rational matrices and the adelic
-center, its functional equation and both residues for rapidly decreasing
-automorphic inputs. Cuspidal corollaries in higher rank explicitly assume
+center, its functional equation and both residues for rationally invariant inputs
+continuous on the norm-one group and with all square height moments. Cuspidal corollaries in higher rank explicitly assume
 decay; this does not identify a completed Euler product.
