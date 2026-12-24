@@ -45,9 +45,7 @@ def mapMat {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B]
     (n : ℕ) (φ : A →⋆ₐ[ℂ] B) : Mat n A →⋆ₐ[ℂ] Mat n B :=
   { AlgHom.mapMatrix φ.toAlgHom with
-    map_star' := fun M => by
-      ext i j
-      simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, map_star] }
+    map_star' := fun _ => Matrix.conjTranspose_map φ (map_star φ) }
 
 @[simp]
 lemma mapMat_apply {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
@@ -67,20 +65,22 @@ lemma mapMat_injective {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     Function.Injective (mapMat n φ) :=
   Matrix.map_injective hφ
 
-/-- Entrywise application of a non-unital `⋆`-homomorphism to matrices. -/
+/-- Entrywise application of a non-unital `⋆`-homomorphism to matrices, adapted from Mathlib's
+`CStarMatrix.mapₙₐ`. -/
 def mapMatNU {A B : Type*} [NonUnitalRing A] [StarRing A] [Module ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B]
-    (n : ℕ) (φ : A →⋆ₙₐ[ℂ] B) : Mat n A →⋆ₙₐ[ℂ] Mat n B where
-  toFun M := M.map φ
-  map_mul' M N := by
-    ext i j
-    simp [Matrix.mul_apply, map_sum, map_mul]
-  map_zero' := by ext i j; simp
-  map_add' M N := by ext i j; simp [map_add]
-  map_smul' c M := by ext i j; simp [map_smul]
-  map_star' M := by
-    ext i j
-    simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, map_star]
+    (n : ℕ) (φ : A →⋆ₙₐ[ℂ] B) : Mat n A →⋆ₙₐ[ℂ] Mat n B :=
+  let f := CStarMatrix.mapₙₐ (n := Fin n) φ
+  { toFun := fun M => CStarMatrix.ofMatrix.symm (f (CStarMatrix.ofMatrix M))
+    map_mul' := fun M N => congrArg CStarMatrix.ofMatrix.symm
+      (map_mul f (CStarMatrix.ofMatrix M) (CStarMatrix.ofMatrix N))
+    map_zero' := congrArg CStarMatrix.ofMatrix.symm (map_zero f)
+    map_add' := fun M N => congrArg CStarMatrix.ofMatrix.symm
+      (map_add f (CStarMatrix.ofMatrix M) (CStarMatrix.ofMatrix N))
+    map_smul' := fun c M => congrArg CStarMatrix.ofMatrix.symm
+      (map_smul f c (CStarMatrix.ofMatrix M))
+    map_star' := fun M => congrArg CStarMatrix.ofMatrix.symm
+      (map_star f (CStarMatrix.ofMatrix M)) }
 
 @[simp]
 lemma mapMatNU_apply {A B : Type*} [NonUnitalRing A] [StarRing A] [Module ℂ A]

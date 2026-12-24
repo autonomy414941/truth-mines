@@ -279,14 +279,8 @@ def mapNonUnital (φ : A →⋆ₙₐ[ℂ] B) : VMonoid A →+ VMonoid B where
   toFun := Quotient.lift
     (fun p => mk (mapMatNU p.1 φ p.2.1) (IsStarProjection.map p.2.2 (mapMatNU p.1 φ)))
     fun p q ⟨v, hv1, hv2⟩ => Quotient.sound ⟨v.map φ,
-      by
-        have h : (v.map φ)ᴴ * v.map φ = (vᴴ * v).map φ := by
-          ext i j; simp [Matrix.mul_apply, Matrix.conjTranspose_apply, map_sum, map_mul, map_star]
-        rw [h, hv1]; rfl,
-      by
-        have h : v.map φ * (v.map φ)ᴴ = (v * vᴴ).map φ := by
-          ext i j; simp [Matrix.mul_apply, Matrix.conjTranspose_apply, map_sum, map_mul, map_star]
-        rw [h, hv2]; rfl⟩
+      by rw [← Matrix.conjTranspose_map φ (map_star φ), ← Matrix.map_mul, hv1]; rfl,
+      by rw [← Matrix.conjTranspose_map φ (map_star φ), ← Matrix.map_mul, hv2]; rfl⟩
   map_zero' := by
     change mk (mapMatNU 0 φ 0) _ = 0
     have h0 : mapMatNU 0 φ 0 = 0 := map_zero _

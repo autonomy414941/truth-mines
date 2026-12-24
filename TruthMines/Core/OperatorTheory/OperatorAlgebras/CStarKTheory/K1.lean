@@ -1035,27 +1035,78 @@ def unitaryProdInl {D E : Type*} [Ring D] [StarRing D] [Ring E] [StarRing E]
       · change (∑ x, (u.1 i x, (1 : Mat n E) i x) * star (u.1 j x, (1 : Mat n E) j x)).2 = _
         rw [Prod.snd_sum]; by_cases hij : i = j <;> simp [Matrix.one_apply, hij, eq_comm]⟩
 
-/-- Helper embedding `U_n(B) → U_n(A × B)` via `v ↦ (1, v)`. -/
+/-- Helper embedding `U_n(B) → U_n(A × B)` via `v ↦ (1, v)`, obtained by swapping factors
+in `unitaryProdInl`. -/
 def unitaryProdInr {D E : Type*} [Ring D] [StarRing D] [Ring E] [StarRing E]
     {n : ℕ} (v : unitary (Mat n E)) : unitary (Mat n (D × E)) :=
-  ⟨Matrix.of fun i j => ((1 : Mat n D) i j, v.1 i j), by
-    refine Unitary.mem_iff.mpr ⟨?_, ?_⟩
-    · ext i j
-      · change (∑ x, star ((1 : Mat n D) x i, v.1 x i) * ((1 : Mat n D) x j, v.1 x j)).1 = _
-        rw [Prod.fst_sum]; by_cases hij : i = j <;> simp [Matrix.one_apply, hij, eq_comm]
-      · have h := congrFun (congrFun (Unitary.mem_iff.mp v.2).1 i) j
-        rw [Matrix.mul_apply] at h
-        change (∑ x, star ((1 : Mat n D) x i, v.1 x i) * ((1 : Mat n D) x j, v.1 x j)).2 = _
-        rw [Prod.snd_sum]
-        by_cases hij : i = j <;> simpa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, Matrix.one_apply, hij] using h
-    · ext i j
-      · change (∑ x, ((1 : Mat n D) i x, v.1 i x) * star ((1 : Mat n D) j x, v.1 j x)).1 = _
-        rw [Prod.fst_sum]; by_cases hij : i = j <;> simp [Matrix.one_apply, hij, eq_comm]
-      · have h := congrFun (congrFun (Unitary.mem_iff.mp v.2).2 i) j
-        rw [Matrix.mul_apply] at h
-        change (∑ x, ((1 : Mat n D) i x, v.1 i x) * star ((1 : Mat n D) j x, v.1 j x)).2 = _
-        rw [Prod.snd_sum]
-        by_cases hij : i = j <;> simpa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, Matrix.one_apply, hij] using h⟩
+  let s : E × D →+* D × E := (RingHom.snd E D).prod (RingHom.fst E D)
+  let swapHom : Mat n (E × D) →+* Mat n (D × E) := s.mapMatrix
+  have hswap : Function.Semiconj swapHom star star := fun _ =>
+    Matrix.conjTranspose_map s (fun _ => rfl)
+  ⟨swapHom (unitaryProdInl (D := E) (E := D) v).1, by
+    rw [Unitary.mem_iff]
+    have hv := Unitary.mem_iff.mp (unitaryProdInl (D := E) (E := D) v).2
+    exact ⟨by rw [← hswap, ← map_mul, hv.1, map_one],
+           by rw [← hswap, ← map_mul, hv.2, map_one]⟩⟩
+
+def prodInlHom (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A] [StarModule ℂ A]
+    [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A] [ContinuousSMul ℂ A]
+    [Ring B] [StarRing B] [Algebra ℂ B] [StarModule ℂ B]
+    [TopologicalSpace B] [IsTopologicalRing B] [ContinuousStar B] [ContinuousSMul ℂ B] :
+    K1Unital A →+ K1Unital (A × B) where
+  toFun := Quotient.lift (fun u => classOf (unitaryProdInl (D := A) (E := B) u.2))
+    fun u v ⟨k, hu, hv, hj⟩ => by
+      refine Quotient.sound ⟨k, hu, hv, ?_⟩
+      have hcomm : ∀ {m : ℕ} (hm : m ≤ k) (w : unitary (Mat m A)),
+          unitaryEmbedTo hm (unitaryProdInl (D := A) (E := B) w) =
+            unitaryProdInl (D := A) (E := B) (unitaryEmbedTo hm w) := fun {m} hm w => by
+        apply Subtype.ext; ext i j
+        · change ((unitaryEmbedTo hm (unitaryProdInl (D := A) (E := B) w)).1 i j).1 =
+            (unitaryEmbedTo hm w).1 i j
+          rw [coe_unitaryEmbedTo_apply, coe_unitaryEmbedTo_apply]
+          by_cases h1 : i.val < m <;> by_cases h2 : j.val < m <;>
+            by_cases h3 : i = j <;> simp [h1, h2, h3, unitaryProdInl]
+        · change ((unitaryEmbedTo hm (unitaryProdInl (D := A) (E := B) w)).1 i j).2 = (1 : Mat k B) i j
+          rw [coe_unitaryEmbedTo_apply]
+          by_cases h1 : i.val < m <;> by_cases h2 : j.val < m <;> (
+            by_cases h3 : i = j
+            · subst h3; simp [h1, unitaryProdInl, Matrix.one_apply]
+            · have hv : i.val ≠ j.val := fun hv => h3 (Fin.ext hv)
+              simp [h1, h2, h3, hv, unitaryProdInl, Matrix.one_apply])
+      rw [hcomm hu u.2, hcomm hv v.2]
+      obtain ⟨γ⟩ := hj
+      exact ⟨{
+        toFun := fun t => unitaryProdInl (D := A) (E := B) (γ t)
+        continuous_toFun := Continuous.subtype_mk
+          (continuous_pi fun i => continuous_pi fun j =>
+            ((continuous_apply j).comp ((continuous_apply i).comp
+              γ.continuous.subtype_val)).prodMk continuous_const) _
+        source' := by simp [γ.source]
+        target' := by simp [γ.target] }⟩
+  map_zero' := by
+    change classOf (unitaryProdInl (D := A) (E := B) (1 : unitary (Mat 0 A))) = 0
+    have : unitaryProdInl (D := A) (E := B) (1 : unitary (Mat 0 A)) = 1 :=
+      Subtype.ext (by ext i j <;> exact Fin.elim0 i)
+    rw [this, classOf_one]
+  map_add' := Quotient.ind fun u => Quotient.ind fun v => by
+    change classOf (unitaryProdInl (D := A) (E := B) (unitaryDiagSum u.2 v.2)) =
+      classOf (unitaryDiagSum (unitaryProdInl (D := A) (E := B) u.2) (unitaryProdInl (D := A) (E := B) v.2))
+    congr 1; apply Subtype.ext; ext i j
+    · change diagSum u.2.1 v.2.1 i j = (diagSum (unitaryProdInl (D := A) (E := B) u.2).1 (unitaryProdInl (D := A) (E := B) v.2).1 i j).1
+      rw [diagSum_apply_if, diagSum_apply_if]; split_ifs <;> rfl
+    · change (1 : Mat (u.1 + v.1) B) i j =
+        (diagSum (unitaryProdInl (D := A) (E := B) u.2).1 (unitaryProdInl (D := A) (E := B) v.2).1 i j).2
+      rw [diagSum_apply_if]
+      by_cases h1 : i.val < u.1 <;> by_cases h2 : j.val < u.1
+      · simp [h1, h2, unitaryProdInl, Matrix.one_apply, Fin.ext_iff]
+      · simp [h1, h2, show i ≠ j from fun h => h2 (h ▸ h1)]
+      · simp [h1, h2, show i ≠ j from fun h => h1 (h ▸ h2)]
+      · simp only [h1, h2, ↓reduceDIte, unitaryProdInl, Matrix.one_apply]
+        have : (⟨i.val - u.1, by omega⟩ : Fin v.1) = ⟨j.val - u.1, by omega⟩ ↔ i = j := by
+          constructor
+          · intro h; exact Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)
+          · intro h; exact Fin.ext (by subst h; rfl)
+        by_cases hij : i = j <;> simp [hij, this]
 
 /-- `K1Unital` preserves finite products: `K1Unital (A × B) ≃+ K1Unital A × K1Unital B`. -/
 def prodEquiv (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A] [StarModule ℂ A]
@@ -1065,114 +1116,10 @@ def prodEquiv (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A] [StarModule �
     K1Unital (A × B) ≃+ K1Unital A × K1Unital B :=
   let toF : K1Unital (A × B) →+ K1Unital A × K1Unital B :=
     (map (StarAlgHom.fst ℂ A B) continuous_fst).prod (map (StarAlgHom.snd ℂ A B) continuous_snd)
-  let invA : K1Unital A →+ K1Unital (A × B) :=
-    { toFun := Quotient.lift (fun u => classOf (unitaryProdInl (D := A) (E := B) u.2))
-        fun u v ⟨k, hu, hv, hj⟩ => by
-          refine Quotient.sound ⟨k, hu, hv, ?_⟩
-          have hcomm : ∀ {m : ℕ} (hm : m ≤ k) (w : unitary (Mat m A)),
-              unitaryEmbedTo hm (unitaryProdInl (D := A) (E := B) w) =
-                unitaryProdInl (D := A) (E := B) (unitaryEmbedTo hm w) := fun {m} hm w => by
-            apply Subtype.ext; ext i j
-            · change ((unitaryEmbedTo hm (unitaryProdInl (D := A) (E := B) w)).1 i j).1 =
-                (unitaryEmbedTo hm w).1 i j
-              rw [coe_unitaryEmbedTo_apply, coe_unitaryEmbedTo_apply]
-              by_cases h1 : i.val < m <;> by_cases h2 : j.val < m <;>
-                by_cases h3 : i = j <;> simp [h1, h2, h3, unitaryProdInl]
-            · change ((unitaryEmbedTo hm (unitaryProdInl (D := A) (E := B) w)).1 i j).2 = (1 : Mat k B) i j
-              rw [coe_unitaryEmbedTo_apply]
-              by_cases h1 : i.val < m <;> by_cases h2 : j.val < m <;> (
-                by_cases h3 : i = j
-                · subst h3; simp [h1, unitaryProdInl, Matrix.one_apply]
-                · have hv : i.val ≠ j.val := fun hv => h3 (Fin.ext hv)
-                  simp [h1, h2, h3, hv, unitaryProdInl, Matrix.one_apply])
-          rw [hcomm hu u.2, hcomm hv v.2]
-          obtain ⟨γ⟩ := hj
-          exact ⟨{
-            toFun := fun t => unitaryProdInl (D := A) (E := B) (γ t)
-            continuous_toFun := Continuous.subtype_mk
-              (continuous_pi fun i => continuous_pi fun j =>
-                ((continuous_apply j).comp ((continuous_apply i).comp
-                  γ.continuous.subtype_val)).prodMk continuous_const) _
-            source' := by simp [γ.source]
-            target' := by simp [γ.target] }⟩
-      map_zero' := by
-        change classOf (unitaryProdInl (D := A) (E := B) (1 : unitary (Mat 0 A))) = 0
-        have : unitaryProdInl (D := A) (E := B) (1 : unitary (Mat 0 A)) = 1 :=
-          Subtype.ext (by ext i j <;> exact Fin.elim0 i)
-        rw [this, classOf_one]
-      map_add' := Quotient.ind fun u => Quotient.ind fun v => by
-        change classOf (unitaryProdInl (D := A) (E := B) (unitaryDiagSum u.2 v.2)) =
-          classOf (unitaryDiagSum (unitaryProdInl (D := A) (E := B) u.2) (unitaryProdInl (D := A) (E := B) v.2))
-        congr 1; apply Subtype.ext; ext i j
-        · change diagSum u.2.1 v.2.1 i j = (diagSum (unitaryProdInl (D := A) (E := B) u.2).1 (unitaryProdInl (D := A) (E := B) v.2).1 i j).1
-          rw [diagSum_apply_if, diagSum_apply_if]; split_ifs <;> rfl
-        · change (1 : Mat (u.1 + v.1) B) i j =
-            (diagSum (unitaryProdInl (D := A) (E := B) u.2).1 (unitaryProdInl (D := A) (E := B) v.2).1 i j).2
-          rw [diagSum_apply_if]
-          by_cases h1 : i.val < u.1 <;> by_cases h2 : j.val < u.1
-          · simp [h1, h2, unitaryProdInl, Matrix.one_apply, Fin.ext_iff]
-          · simp [h1, h2, show i ≠ j from fun h => h2 (h ▸ h1)]
-          · simp [h1, h2, show i ≠ j from fun h => h1 (h ▸ h2)]
-          · simp only [h1, h2, ↓reduceDIte, unitaryProdInl, Matrix.one_apply]
-            have : (⟨i.val - u.1, by omega⟩ : Fin v.1) = ⟨j.val - u.1, by omega⟩ ↔ i = j := by
-              constructor
-              · intro h; exact Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)
-              · intro h; exact Fin.ext (by subst h; rfl)
-            by_cases hij : i = j <;> simp [hij, this] }
+  let invA : K1Unital A →+ K1Unital (A × B) := prodInlHom A B
+  let swapHom : B × A →⋆ₐ[ℂ] A × B := (StarAlgHom.snd ℂ B A).prod (StarAlgHom.fst ℂ B A)
   let invB : K1Unital B →+ K1Unital (A × B) :=
-    { toFun := Quotient.lift (fun v => classOf (unitaryProdInr (D := A) (E := B) v.2))
-        fun u v ⟨k, hu, hv, hj⟩ => by
-          refine Quotient.sound ⟨k, hu, hv, ?_⟩
-          have hcomm : ∀ {m : ℕ} (hm : m ≤ k) (w : unitary (Mat m B)),
-              unitaryEmbedTo hm (unitaryProdInr (D := A) (E := B) w) =
-                unitaryProdInr (D := A) (E := B) (unitaryEmbedTo hm w) := fun {m} hm w => by
-            apply Subtype.ext; ext i j
-            · change ((unitaryEmbedTo hm (unitaryProdInr (D := A) (E := B) w)).1 i j).1 = (1 : Mat k A) i j
-              rw [coe_unitaryEmbedTo_apply]
-              by_cases h1 : i.val < m <;> by_cases h2 : j.val < m <;> (
-                by_cases h3 : i = j
-                · subst h3; simp [h1, unitaryProdInr, Matrix.one_apply]
-                · have hv : i.val ≠ j.val := fun hv => h3 (Fin.ext hv)
-                  simp [h1, h2, h3, hv, unitaryProdInr, Matrix.one_apply])
-            · change ((unitaryEmbedTo hm (unitaryProdInr (D := A) (E := B) w)).1 i j).2 =
-                (unitaryEmbedTo hm w).1 i j
-              rw [coe_unitaryEmbedTo_apply, coe_unitaryEmbedTo_apply]
-              by_cases h1 : i.val < m <;> by_cases h2 : j.val < m <;>
-                by_cases h3 : i = j <;> simp [h1, h2, h3, unitaryProdInr]
-          rw [hcomm hu u.2, hcomm hv v.2]
-          obtain ⟨γ⟩ := hj
-          exact ⟨{
-            toFun := fun t => unitaryProdInr (D := A) (E := B) (γ t)
-            continuous_toFun := Continuous.subtype_mk
-              (continuous_pi fun i => continuous_pi fun j =>
-                continuous_const.prodMk ((continuous_apply j).comp ((continuous_apply i).comp
-                  γ.continuous.subtype_val))) _
-            source' := by simp [γ.source]
-            target' := by simp [γ.target] }⟩
-      map_zero' := by
-        change classOf (unitaryProdInr (D := A) (E := B) (1 : unitary (Mat 0 B))) = 0
-        have : unitaryProdInr (D := A) (E := B) (1 : unitary (Mat 0 B)) = 1 :=
-          Subtype.ext (by ext i j <;> exact Fin.elim0 i)
-        rw [this, classOf_one]
-      map_add' := Quotient.ind fun u => Quotient.ind fun v => by
-        change classOf (unitaryProdInr (D := A) (E := B) (unitaryDiagSum u.2 v.2)) =
-          classOf (unitaryDiagSum (unitaryProdInr (D := A) (E := B) u.2) (unitaryProdInr (D := A) (E := B) v.2))
-        congr 1; apply Subtype.ext; ext i j
-        · change (1 : Mat (u.1 + v.1) A) i j =
-            (diagSum (unitaryProdInr (D := A) (E := B) u.2).1 (unitaryProdInr (D := A) (E := B) v.2).1 i j).1
-          rw [diagSum_apply_if]
-          by_cases h1 : i.val < u.1 <;> by_cases h2 : j.val < u.1
-          · simp [h1, h2, unitaryProdInr, Matrix.one_apply, Fin.ext_iff]
-          · simp [h1, h2, show i ≠ j from fun h => h2 (h ▸ h1)]
-          · simp [h1, h2, show i ≠ j from fun h => h1 (h ▸ h2)]
-          · simp only [h1, h2, ↓reduceDIte, unitaryProdInr, Matrix.one_apply]
-            have : (⟨i.val - u.1, by omega⟩ : Fin v.1) = ⟨j.val - u.1, by omega⟩ ↔ i = j := by
-              constructor
-              · intro h; exact Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)
-              · intro h; exact Fin.ext (by subst h; rfl)
-            by_cases hij : i = j <;> simp [hij, this]
-        · change diagSum u.2.1 v.2.1 i j = (diagSum (unitaryProdInr (D := A) (E := B) u.2).1 (unitaryProdInr (D := A) (E := B) v.2).1 i j).2
-          rw [diagSum_apply_if, diagSum_apply_if]; split_ifs <;> rfl }
+    (map swapHom (continuous_snd.prodMk continuous_fst)).comp (prodInlHom B A)
   AddMonoidHom.toAddEquiv toF (invA.coprod invB)
     (by
       apply AddMonoidHom.ext

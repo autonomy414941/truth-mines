@@ -879,7 +879,7 @@ section K1Stability
 
 variable {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
 
-/-- Any permutation conjugation of a unitary matrix over a C*-algebra is joined to itself
+/-- Any permutation conjugation of a unitary matrix over a C*-algebra is joined to the original unitary `u`
 by a continuous path (using `unitary_complex_joined_one`). -/
 private lemma joined_perm_conj {C : Type*} [CStarAlgebra C] {k : ℕ} (e : Fin k ≃ Fin k)
     (u : unitary (Mat k C)) :
@@ -1088,6 +1088,65 @@ def k1StabToU {C : Type*} [Ring C] [StarRing C] [Algebra ℂ C] (n m : ℕ) :
     unitary (Mat m (Mat n C)) →* unitary (Mat (m * n) C) :=
   (Unitary.mapEquiv { (matMulEquiv (A := C) m n).toMulEquiv with map_star' := map_star (matMulEquiv (A := C) m n) }).toMonoidHom
 
+private lemma k1StabToU_embedTo {C : Type*} [Ring C] [StarRing C] [Algebra ℂ C]
+    (n : ℕ) (hn : 0 < n) {m k : ℕ} (hm : m ≤ k) (w : unitary (Mat m (Mat n C))) :
+    unitaryEmbedTo (A := C) (Nat.mul_le_mul_right n hm) (k1StabToU (C := C) n m w) =
+      k1StabToU (C := C) n k (unitaryEmbedTo (A := Mat n C) hm w) := by
+  apply Subtype.ext; ext i j
+  have hi : finProdFinEquiv.symm i =
+      (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩, ⟨i.val % n, Nat.mod_lt _ hn⟩) := by
+    simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+  have hj : finProdFinEquiv.symm j =
+      (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩, ⟨j.val % n, Nat.mod_lt _ hn⟩) := by
+    simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+  rw [coe_unitaryEmbedTo_apply]
+  change _ = (unitaryEmbedTo hm w).1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+    (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
+  rw [coe_unitaryEmbedTo_apply]
+  have hlt_i : i.val < m * n ↔ i.val / n < m := (Nat.div_lt_iff_lt_mul hn).symm
+  have hlt_j : j.val < m * n ↔ j.val / n < m := (Nat.div_lt_iff_lt_mul hn).symm
+  have hdiv_eq : i.divNat = j.divNat ↔ i.val / n = j.val / n := by
+    simp [Fin.ext_iff, Fin.divNat]
+  by_cases hi' : i.val < m * n <;> by_cases hj' : j.val < m * n
+  · have hi1 : i.val / n < m := hlt_i.mp hi'
+    have hj1 : j.val / n < m := hlt_j.mp hj'
+    rw [dite_eq_left hi', dite_eq_left hj', hi, hj]
+    simp only [hi1, hj1, ↓reduceDIte]
+    rfl
+  · have hi1 : i.val / n < m := hlt_i.mp hi'
+    have hj1 : ¬ j.val / n < m := mt hlt_j.mpr hj'
+    rw [dite_eq_left hi', dite_eq_right hj', hi, hj]
+    simp only [hi1, hj1, ↓reduceDIte]; rfl
+  · have hi1 : ¬ i.val / n < m := mt hlt_i.mpr hi'
+    have hj1 : j.val / n < m := hlt_j.mp hj'
+    have hij : i ≠ j := fun h => hi' (h ▸ hj')
+    have hne : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) ≠
+        ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := fun h => by
+      have hv : i.val / n = j.val / n := congrArg Fin.val h
+      exact hi1 (hv ▸ hj1)
+    rw [dite_eq_right hi', ite_eq_right hij, hi, hj]
+    simp only [hi1, hne, ↓reduceDIte, ↓reduceIte]; rfl
+  · have hi1 : ¬ i.val / n < m := mt hlt_i.mpr hi'
+    rw [dite_eq_right hi', hi, hj]
+    by_cases hij : i = j
+    · subst hij
+      simp only [hi1, ↓reduceDIte, ↓reduceIte]
+      exact (Matrix.one_apply_eq _).symm
+    · by_cases hd : i.divNat = j.divNat
+      · have hdv : i.val / n = j.val / n := hdiv_eq.mp hd
+        have hfeq : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) =
+            ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := Fin.ext hdv
+        have hm' : (⟨i.val % n, Nat.mod_lt _ hn⟩ : Fin n) ≠ ⟨j.val % n, Nat.mod_lt _ hn⟩ :=
+          fun hmod => hij (finProdFinEquiv.symm.injective (by
+            rw [hi, hj]
+            exact Prod.ext (Fin.ext hdv) hmod))
+        simp only [hij, hi1, hfeq, ↓reduceDIte, ↓reduceIte]
+        exact (Matrix.one_apply_ne hm').symm
+      · have hne : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) ≠
+            ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := fun h =>
+          hd (hdiv_eq.mpr (congrArg Fin.val h))
+        simp only [hij, hi1, hne, ↓reduceDIte, ↓reduceIte]; rfl
+
 /-- The forward stabilization map `K₁(Mat n C) →+ K₁(C)`. -/
 noncomputable def k1StabToF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
     K1Unital (Mat n C) →+ K1Unital C :=
@@ -1095,66 +1154,7 @@ noncomputable def k1StabToF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) 
   { toFun := Quotient.lift (fun u => K1Unital.classOf (toU u.1 u.2))
         fun u v ⟨k, hu, hv, hj⟩ => by
           refine Quotient.sound ⟨k * n, Nat.mul_le_mul_right n hu, Nat.mul_le_mul_right n hv, ?_⟩
-          have hcomm : ∀ {m : ℕ} (hm : m ≤ k) (w : unitary (Mat m (Mat n C))),
-              unitaryEmbedTo (Nat.mul_le_mul_right n hm) (toU m w) =
-                toU k (unitaryEmbedTo hm w) := fun {m} hm w => by
-            apply Subtype.ext; ext i j
-            have hi : finProdFinEquiv.symm i =
-                (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩, ⟨i.val % n, Nat.mod_lt _ hn⟩) := by
-              simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
-            have hj : finProdFinEquiv.symm j =
-                (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩, ⟨j.val % n, Nat.mod_lt _ hn⟩) := by
-              simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
-            rw [coe_unitaryEmbedTo_apply]
-            change _ = (unitaryEmbedTo hm w).1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
-              (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
-            rw [coe_unitaryEmbedTo_apply]
-            have hlt_i : i.val < m * n ↔ i.val / n < m := (Nat.div_lt_iff_lt_mul hn).symm
-            have hlt_j : j.val < m * n ↔ j.val / n < m := (Nat.div_lt_iff_lt_mul hn).symm
-            have hdiv_eq : i.divNat = j.divNat ↔ i.val / n = j.val / n := by
-              simp [Fin.ext_iff, Fin.divNat]
-            have hmod_eq : i.modNat = j.modNat ↔ i.val % n = j.val % n := by
-              simp [Fin.ext_iff, Fin.modNat]
-            by_cases hi' : i.val < m * n <;> by_cases hj' : j.val < m * n
-            · have hi1 : i.val / n < m := hlt_i.mp hi'
-              have hj1 : j.val / n < m := hlt_j.mp hj'
-              rw [dite_eq_left hi', dite_eq_left hj', hi, hj]
-              simp only [hi1, hj1, ↓reduceDIte, toU]
-              rfl
-            · have hi1 : i.val / n < m := hlt_i.mp hi'
-              have hj1 : ¬ j.val / n < m := mt hlt_j.mpr hj'
-              rw [dite_eq_left hi', dite_eq_right hj', hi, hj]
-              simp only [hi1, hj1, ↓reduceDIte]; rfl
-            · have hi1 : ¬ i.val / n < m := mt hlt_i.mpr hi'
-              have hj1 : j.val / n < m := hlt_j.mp hj'
-              have hij : i ≠ j := fun h => hi' (h ▸ hj')
-              have hne : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) ≠
-                  ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := fun h => by
-                have hv : i.val / n = j.val / n := congrArg Fin.val h
-                exact hi1 (hv ▸ hj1)
-              rw [dite_eq_right hi', ite_eq_right hij, hi, hj]
-              simp only [hi1, hne, ↓reduceDIte, ↓reduceIte]; rfl
-            · have hi1 : ¬ i.val / n < m := mt hlt_i.mpr hi'
-              rw [dite_eq_right hi', hi, hj]
-              by_cases hij : i = j
-              · subst hij
-                simp only [hi1, ↓reduceDIte, ↓reduceIte]
-                exact (Matrix.one_apply_eq _).symm
-              · by_cases hd : i.divNat = j.divNat
-                · have hdv : i.val / n = j.val / n := hdiv_eq.mp hd
-                  have hfeq : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) =
-                      ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := Fin.ext hdv
-                  have hm' : (⟨i.val % n, Nat.mod_lt _ hn⟩ : Fin n) ≠ ⟨j.val % n, Nat.mod_lt _ hn⟩ :=
-                    fun hmod => hij (finProdFinEquiv.symm.injective (by
-                      rw [hi, hj]
-                      exact Prod.ext (Fin.ext hdv) hmod))
-                  simp only [hij, hi1, hfeq, ↓reduceDIte, ↓reduceIte]
-                  exact (Matrix.one_apply_ne hm').symm
-                · have hne : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) ≠
-                      ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := fun h =>
-                    hd (hdiv_eq.mpr (congrArg Fin.val h))
-                  simp only [hij, hi1, hne, ↓reduceDIte, ↓reduceIte]; rfl
-          rw [hcomm hu u.2, hcomm hv v.2]
+          rw [k1StabToU_embedTo n hn hu u.2, k1StabToU_embedTo n hn hv v.2]
           obtain ⟨γ⟩ := hj
           exact ⟨γ.map (Continuous.subtype_mk
             ((continuous_matMulEquiv k n).comp continuous_subtype_val) _)⟩
@@ -1253,200 +1253,11 @@ noncomputable def k1StabInvF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n)
     map_add' := Quotient.ind fun u => Quotient.ind fun v => by
       exact congrArg K1Unital.classOf (Subtype.ext (cornerUnitaryMap_diagSum n hn u.2 v.2)) }
 
-lemma k1Stab_invF_toF_perm_joined {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n)
-    (m : ℕ) (u : unitary (Mat m (Mat n C))) :
-    Joined (k1StabToU (C := C) n (m * n) (cornerUnitaryMap n hn (m * n) (k1StabToU n m u)))
-      (k1StabToU n (m * n) (unitaryEmbedTo (Nat.le_mul_of_pos_right m hn) u)) := by
+private lemma k1StabToU_corner_joined_embed {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n)
+    {m : ℕ} (u : unitary (Mat m C)) :
+    Joined (k1StabToU (C := C) n m (cornerUnitaryMap n hn m u))
+      (unitaryEmbedTo (Nat.le_mul_of_pos_right m hn) u) := by
   let toU := k1StabToU (C := C) n
-  have hm_le : m ≤ m * n := Nat.le_mul_of_pos_right m hn
-  -- Map both sides to U_{(m*n)*n}(C) via `toU (m * n)` and apply `joined_perm_conj`.
-  let lhs := toU (m * n) (cornerUnitaryMap n hn (m * n) (toU m u))
-  let rhs := toU (m * n) (unitaryEmbedTo hm_le u)
-  let S₁ : Finset (Fin ((m * n) * n)) :=
-    Finset.univ.filter fun k => (finProdFinEquiv.symm k).2 = ⟨0, hn⟩
-  let S₂ : Finset (Fin ((m * n) * n)) :=
-    Finset.univ.filter fun k => (finProdFinEquiv.symm k).1.val < m
-  let f₁₂ : {k // k ∈ S₁} ≃ {k // k ∈ S₂} :=
-    { toFun := fun ⟨k, hk⟩ =>
-        let p := finProdFinEquiv.symm (finProdFinEquiv.symm k).1
-        ⟨finProdFinEquiv (⟨p.1.val, by omega⟩, p.2), by
-          simp only [S₂, Finset.mem_filter, Finset.mem_univ, true_and, Equiv.symm_apply_apply]
-          exact p.1.isLt⟩
-      invFun := fun ⟨k, hk⟩ =>
-        let q := finProdFinEquiv.symm k
-        have hq : q.1.val < m := (Finset.mem_filter.mp hk).2
-        ⟨finProdFinEquiv (finProdFinEquiv (⟨q.1.val, hq⟩, q.2), ⟨0, hn⟩), by
-          simp only [S₁, Finset.mem_filter, Finset.mem_univ, true_and, Equiv.symm_apply_apply]⟩
-      left_inv := fun ⟨k, hk⟩ => by
-        apply Subtype.ext
-        have hk2 : (finProdFinEquiv.symm k).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hk).2
-        simp only [Equiv.symm_apply_apply, Fin.eta, Prod.mk.eta, Equiv.apply_symm_apply]
-        conv_rhs => rw [← finProdFinEquiv.apply_symm_apply k,
-          ← Prod.mk.eta (p := finProdFinEquiv.symm k), hk2]
-      right_inv := fun ⟨k, hk⟩ => by
-        apply Subtype.ext
-        simp only [Equiv.symm_apply_apply, Fin.eta, Prod.mk.eta, Equiv.apply_symm_apply] }
-  let e : Fin ((m * n) * n) ≃ Fin ((m * n) * n) := f₁₂.extendSubtype
-  have he_eq : ∀ i j, rhs.1 (e i) (e j) = lhs.1 i j := by
-    intro i j
-    by_cases hi : i ∈ S₁ <;> by_cases hj : j ∈ S₁
-    · have hi2 : (finProdFinEquiv.symm i).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hi).2
-      have hj2 : (finProdFinEquiv.symm j).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hj).2
-      have hei : e i = (f₁₂ ⟨i, hi⟩).1 := f₁₂.extendSubtype_apply_of_mem i hi
-      have hej : e j = (f₁₂ ⟨j, hj⟩).1 := f₁₂.extendSubtype_apply_of_mem j hj
-      rw [hei, hej]
-      change (unitaryEmbedTo hm_le u).1
-          (finProdFinEquiv.symm (f₁₂ ⟨i, hi⟩).1).1
-          (finProdFinEquiv.symm (f₁₂ ⟨j, hj⟩).1).1
-          (finProdFinEquiv.symm (f₁₂ ⟨i, hi⟩).1).2
-          (finProdFinEquiv.symm (f₁₂ ⟨j, hj⟩).1).2 =
-        (cornerUnitaryMap n hn (m * n) (toU m u)).1
-          (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
-          (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
-      rw [coe_unitaryEmbedTo_apply]
-      have hi_lt : (finProdFinEquiv.symm (f₁₂ ⟨i, hi⟩).1).1.val < m := by
-        simp only [f₁₂, Equiv.coe_fn_mk, Equiv.symm_apply_apply]
-        exact (finProdFinEquiv.symm (finProdFinEquiv.symm i).1).1.isLt
-      have hj_lt : (finProdFinEquiv.symm (f₁₂ ⟨j, hj⟩).1).1.val < m := by
-        simp only [f₁₂, Equiv.coe_fn_mk, Equiv.symm_apply_apply]
-        exact (finProdFinEquiv.symm (finProdFinEquiv.symm j).1).1.isLt
-      simp only [f₁₂, Equiv.coe_fn_mk, Equiv.symm_apply_apply,
-        (finProdFinEquiv.symm (finProdFinEquiv.symm i).1).1.isLt,
-        (finProdFinEquiv.symm (finProdFinEquiv.symm j).1).1.isLt,
-        dite_true, cornerUnitaryMap, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.of_apply,
-        hi2, hj2, and_self, ite_true, toU, k1StabToU, Fin.eta]; rfl
-    · have hi2 : (finProdFinEquiv.symm i).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hi).2
-      have hj2 : (finProdFinEquiv.symm j).2 ≠ ⟨0, hn⟩ := by simpa [S₁] using hj
-      have hei_m : (finProdFinEquiv.symm (e i)).1.val < m :=
-        (Finset.mem_filter.mp (f₁₂.extendSubtype_mem i hi)).2
-      have hej_m : ¬ (finProdFinEquiv.symm (e j)).1.val < m := by
-        simpa [S₂] using f₁₂.extendSubtype_not_mem j hj
-      change (unitaryEmbedTo hm_le u).1
-          (finProdFinEquiv.symm (e i)).1 (finProdFinEquiv.symm (e j)).1
-          (finProdFinEquiv.symm (e i)).2 (finProdFinEquiv.symm (e j)).2 =
-        (cornerUnitaryMap n hn (m * n) (toU m u)).1
-          (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
-          (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
-      rw [coe_unitaryEmbedTo_apply]
-      have h1 : (e i).val / n < m := by simpa [finProdFinEquiv_symm_apply] using hei_m
-      have h2 : ¬ (e j).val / n < m := by simpa [finProdFinEquiv_symm_apply] using hej_m
-      have hjm : j.modNat ≠ ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hj2
-      have hne_m : i.modNat ≠ j.modNat := by
-        rw [show i.modNat = ⟨0, hn⟩ by simpa [finProdFinEquiv_symm_apply] using hi2]
-        exact Ne.symm hjm
-      simp [h1, h2, hjm, hne_m, cornerUnitaryMap]
-    · have hi2 : (finProdFinEquiv.symm i).2 ≠ ⟨0, hn⟩ := by simpa [S₁] using hi
-      have hj2 : (finProdFinEquiv.symm j).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hj).2
-      have hei_m : ¬ (finProdFinEquiv.symm (e i)).1.val < m := by
-        simpa [S₂] using f₁₂.extendSubtype_not_mem i hi
-      have hej_m : (finProdFinEquiv.symm (e j)).1.val < m :=
-        (Finset.mem_filter.mp (f₁₂.extendSubtype_mem j hj)).2
-      change (unitaryEmbedTo hm_le u).1
-          (finProdFinEquiv.symm (e i)).1 (finProdFinEquiv.symm (e j)).1
-          (finProdFinEquiv.symm (e i)).2 (finProdFinEquiv.symm (e j)).2 =
-        (cornerUnitaryMap n hn (m * n) (toU m u)).1
-          (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
-          (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
-      have hne_ei_ej : (finProdFinEquiv.symm (e i)).1 ≠ (finProdFinEquiv.symm (e j)).1 :=
-        fun h => hei_m (h ▸ hej_m)
-      have hne_2 : (finProdFinEquiv.symm i).2 ≠ (finProdFinEquiv.symm j).2 := by
-        rw [hj2]; exact hi2
-      rw [coe_unitaryEmbedTo_apply]
-      have h1 : ¬ (e i).val / n < m := by simpa [finProdFinEquiv_symm_apply] using hei_m
-      have hne_d : (e i).divNat ≠ (e j).divNat := by simpa [finProdFinEquiv_symm_apply] using hne_ei_ej
-      have him : i.modNat ≠ ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hi2
-      have hne_m : i.modNat ≠ j.modNat := by simpa [finProdFinEquiv_symm_apply] using hne_2
-      simp [h1, hne_d, him, hne_m, cornerUnitaryMap]
-    · have hi2 : (finProdFinEquiv.symm i).2 ≠ ⟨0, hn⟩ := by simpa [S₁] using hi
-      have hj2 : (finProdFinEquiv.symm j).2 ≠ ⟨0, hn⟩ := by simpa [S₁] using hj
-      have hei_m : ¬ (finProdFinEquiv.symm (e i)).1.val < m := by
-        simpa [S₂] using f₁₂.extendSubtype_not_mem i hi
-      have hej_m : ¬ (finProdFinEquiv.symm (e j)).1.val < m := by
-        simpa [S₂] using f₁₂.extendSubtype_not_mem j hj
-      change (unitaryEmbedTo hm_le u).1
-          (finProdFinEquiv.symm (e i)).1 (finProdFinEquiv.symm (e j)).1
-          (finProdFinEquiv.symm (e i)).2 (finProdFinEquiv.symm (e j)).2 =
-        (cornerUnitaryMap n hn (m * n) (toU m u)).1
-          (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
-          (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
-      rw [coe_unitaryEmbedTo_apply]
-      simp only [cornerUnitaryMap, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.of_apply,
-        hi2, false_and, ite_false, hei_m, dite_false]
-      have hiff : ((finProdFinEquiv.symm (e i)).1 = (finProdFinEquiv.symm (e j)).1 ∧
-            (finProdFinEquiv.symm (e i)).2 = (finProdFinEquiv.symm (e j)).2) ↔
-          ((finProdFinEquiv.symm i).1 = (finProdFinEquiv.symm j).1 ∧
-            (finProdFinEquiv.symm i).2 = (finProdFinEquiv.symm j).2) := by
-        rw [← Prod.ext_iff, ← Prod.ext_iff,
-          finProdFinEquiv.symm.injective.eq_iff,
-          finProdFinEquiv.symm.injective.eq_iff,
-          e.injective.eq_iff]
-      by_cases h1 : (finProdFinEquiv.symm (e i)).1 = (finProdFinEquiv.symm (e j)).1 <;>
-      by_cases h2 : (finProdFinEquiv.symm (e i)).2 = (finProdFinEquiv.symm (e j)).2 <;>
-      by_cases h3 : (finProdFinEquiv.symm i).1 = (finProdFinEquiv.symm j).1 <;>
-      by_cases h4 : (finProdFinEquiv.symm i).2 = (finProdFinEquiv.symm j).2 <;>
-      simp_all [Matrix.one_apply]
-  have := joined_perm_conj e.symm rhs
-  convert this using 1
-  apply Subtype.ext; ext i j
-  exact (he_eq i j).symm
-
-lemma joined_of_joined_k1StabToU {C : Type*} [CStarAlgebra C] (n k : ℕ)
-    {a b : unitary (Mat k (Mat n C))}
-    (hj : Joined (k1StabToU (C := C) n k a) (k1StabToU n k b)) :
-    Joined a b := by
-  let eMat := matMulEquiv k n (A := C)
-  obtain ⟨γ⟩ := hj
-  have hmem : ∀ t, eMat.symm (γ t).1 ∈ unitary (Mat k (Mat n C)) := fun t => Unitary.map_mem eMat.symm (γ t).2
-  exact ⟨{
-    toFun := fun t => ⟨eMat.symm (γ t).1, hmem t⟩
-    continuous_toFun := Continuous.subtype_mk
-      ((continuous_matMulEquiv_symm k n).comp γ.continuous.subtype_val) hmem
-    source' := Subtype.ext ((congrArg (fun w : unitary (Mat (k * n) C) => eMat.symm w.1) γ.source).trans
-      (eMat.symm_apply_apply a.1))
-    target' := Subtype.ext ((congrArg (fun w : unitary (Mat (k * n) C) => eMat.symm w.1) γ.target).trans
-      (eMat.symm_apply_apply b.1)) }⟩
-
-lemma k1StabToF_classOf {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
-    (u : unitary (Mat m (Mat n C))) :
-    k1StabToF n hn (K1Unital.classOf u) = K1Unital.classOf (k1StabToU n m u) := rfl
-
-lemma k1StabInvF_classOf {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
-    (u : unitary (Mat m C)) :
-    k1StabInvF n hn (K1Unital.classOf u) =
-      K1Unital.classOf (cornerUnitaryMap (A := C) n hn m u) := by
-  have h : Quotient.lift (s := uOneSetoid C)
-      (fun v : UInf C => K1Unital.classOf (cornerUnitaryMap (A := C) n hn v.1 v.2))
-      (k1StabInvF_wellDef n hn) (Quotient.mk (uOneSetoid C) ⟨m, u⟩) =
-      K1Unital.classOf (cornerUnitaryMap (A := C) n hn m u) :=
-    Quotient.lift_mk (s := uOneSetoid C) _ _ ⟨m, u⟩
-  exact h
-
-lemma k1Stab_invF_toF_apply {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
-    (u : unitary (Mat m (Mat n C))) :
-    k1StabInvF n hn (k1StabToF n hn (K1Unital.classOf u)) = K1Unital.classOf u := by
-  rw [k1StabToF_classOf, k1StabInvF_classOf]
-  have hm_le : m ≤ m * n := Nat.le_mul_of_pos_right m hn
-  have hjM : Joined (cornerUnitaryMap (A := C) n hn (m * n) (k1StabToU (C := C) n m u))
-      (unitaryEmbedTo hm_le u) :=
-    joined_of_joined_k1StabToU n (m * n) (k1Stab_invF_toF_perm_joined n hn m u)
-  have hq : K1Unital.classOf (cornerUnitaryMap (A := C) n hn (m * n) (k1StabToU (C := C) n m u)) =
-      K1Unital.classOf (unitaryEmbedTo hm_le u) :=
-    Quotient.sound (UOneEq.of_joined hjM)
-  exact hq.trans (K1Unital.classOf_embedTo hm_le u)
-
-lemma k1Stab_invF_toF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
-    (k1StabInvF (C := C) n hn).comp (k1StabToF n hn) = AddMonoidHom.id _ := by
-  apply AddMonoidHom.ext
-  intro x
-  refine Quotient.inductionOn x fun ⟨m, u⟩ => ?_
-  exact k1Stab_invF_toF_apply n hn u
-
-lemma k1Stab_toF_invF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
-    (k1StabToF (C := C) n hn).comp (k1StabInvF n hn) = AddMonoidHom.id _ := by
-  let toU := k1StabToU (C := C) n
-  ext x
-  refine Quotient.inductionOn x fun ⟨m, u⟩ => ?_
-  change K1Unital.classOf (toU m (cornerUnitaryMap n hn m u)) = K1Unital.classOf u
   have hm_le : m ≤ m * n := Nat.le_mul_of_pos_right m hn
   let S₁ : Finset (Fin (m * n)) :=
     Finset.univ.filter fun k => (finProdFinEquiv.symm k).2 = ⟨0, hn⟩
@@ -1516,9 +1327,73 @@ lemma k1Stab_toF_invF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
           rw [e.injective.eq_iff, ← Prod.ext_iff, finProdFinEquiv.symm.injective.eq_iff]
         simpa [finProdFinEquiv_symm_apply] using h
       simp [hei, him, hij_eq]
-  have hj' : Joined (toU m (cornerUnitaryMap n hn m u)) (unitaryEmbedTo hm_le u) := by
-    rwa [heq] at hj
-  exact (Quotient.sound (UOneEq.of_joined hj')).trans (K1Unital.classOf_embedTo hm_le u)
+  rwa [heq] at hj
+
+lemma k1Stab_invF_toF_perm_joined {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n)
+    (m : ℕ) (u : unitary (Mat m (Mat n C))) :
+    Joined (k1StabToU (C := C) n (m * n) (cornerUnitaryMap n hn (m * n) (k1StabToU n m u)))
+      (k1StabToU n (m * n) (unitaryEmbedTo (Nat.le_mul_of_pos_right m hn) u)) := by
+  have hj := k1StabToU_corner_joined_embed n hn (k1StabToU (C := C) n m u)
+  rwa [k1StabToU_embedTo n hn (Nat.le_mul_of_pos_right m hn) u] at hj
+
+lemma joined_of_joined_k1StabToU {C : Type*} [CStarAlgebra C] (n k : ℕ)
+    {a b : unitary (Mat k (Mat n C))}
+    (hj : Joined (k1StabToU (C := C) n k a) (k1StabToU n k b)) :
+    Joined a b := by
+  let eMat := matMulEquiv k n (A := C)
+  obtain ⟨γ⟩ := hj
+  have hmem : ∀ t, eMat.symm (γ t).1 ∈ unitary (Mat k (Mat n C)) := fun t => Unitary.map_mem eMat.symm (γ t).2
+  exact ⟨{
+    toFun := fun t => ⟨eMat.symm (γ t).1, hmem t⟩
+    continuous_toFun := Continuous.subtype_mk
+      ((continuous_matMulEquiv_symm k n).comp γ.continuous.subtype_val) hmem
+    source' := Subtype.ext ((congrArg (fun w : unitary (Mat (k * n) C) => eMat.symm w.1) γ.source).trans
+      (eMat.symm_apply_apply a.1))
+    target' := Subtype.ext ((congrArg (fun w : unitary (Mat (k * n) C) => eMat.symm w.1) γ.target).trans
+      (eMat.symm_apply_apply b.1)) }⟩
+
+lemma k1StabToF_classOf {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
+    (u : unitary (Mat m (Mat n C))) :
+    k1StabToF n hn (K1Unital.classOf u) = K1Unital.classOf (k1StabToU n m u) := rfl
+
+lemma k1StabInvF_classOf {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
+    (u : unitary (Mat m C)) :
+    k1StabInvF n hn (K1Unital.classOf u) =
+      K1Unital.classOf (cornerUnitaryMap (A := C) n hn m u) := by
+  have h : Quotient.lift (s := uOneSetoid C)
+      (fun v : UInf C => K1Unital.classOf (cornerUnitaryMap (A := C) n hn v.1 v.2))
+      (k1StabInvF_wellDef n hn) (Quotient.mk (uOneSetoid C) ⟨m, u⟩) =
+      K1Unital.classOf (cornerUnitaryMap (A := C) n hn m u) :=
+    Quotient.lift_mk (s := uOneSetoid C) _ _ ⟨m, u⟩
+  exact h
+
+lemma k1Stab_invF_toF_apply {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
+    (u : unitary (Mat m (Mat n C))) :
+    k1StabInvF n hn (k1StabToF n hn (K1Unital.classOf u)) = K1Unital.classOf u := by
+  rw [k1StabToF_classOf, k1StabInvF_classOf]
+  have hm_le : m ≤ m * n := Nat.le_mul_of_pos_right m hn
+  have hjM : Joined (cornerUnitaryMap (A := C) n hn (m * n) (k1StabToU (C := C) n m u))
+      (unitaryEmbedTo hm_le u) :=
+    joined_of_joined_k1StabToU n (m * n) (k1Stab_invF_toF_perm_joined n hn m u)
+  have hq : K1Unital.classOf (cornerUnitaryMap (A := C) n hn (m * n) (k1StabToU (C := C) n m u)) =
+      K1Unital.classOf (unitaryEmbedTo hm_le u) :=
+    Quotient.sound (UOneEq.of_joined hjM)
+  exact hq.trans (K1Unital.classOf_embedTo hm_le u)
+
+lemma k1Stab_invF_toF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    (k1StabInvF (C := C) n hn).comp (k1StabToF n hn) = AddMonoidHom.id _ := by
+  apply AddMonoidHom.ext
+  intro x
+  refine Quotient.inductionOn x fun ⟨m, u⟩ => ?_
+  exact k1Stab_invF_toF_apply n hn u
+
+lemma k1Stab_toF_invF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    (k1StabToF (C := C) n hn).comp (k1StabInvF n hn) = AddMonoidHom.id _ := by
+  ext x
+  refine Quotient.inductionOn x fun ⟨m, u⟩ => ?_
+  change K1Unital.classOf (k1StabToU n m (cornerUnitaryMap n hn m u)) = K1Unital.classOf u
+  exact (Quotient.sound (UOneEq.of_joined (k1StabToU_corner_joined_embed n hn u))).trans
+    (K1Unital.classOf_embedTo (Nat.le_mul_of_pos_right m hn) u)
 
 /-- **Matrix stability of `K₁` for unital C*-algebras** (Rørdam Section 8.2):
 `K1Unital (Mat n A) ≃+ K1Unital A` for every `n > 0`. -/
