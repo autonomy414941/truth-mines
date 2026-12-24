@@ -32,8 +32,10 @@ variable {F E : Type*} [Field F] [Field E] [NumberField F] [NumberField E]
 
 local instance (n : ℕ) (w : Place E) : SecondCountableTopology (PlaceGL n w) :=
   generalLinearGroup_secondCountable n
-local instance (n : ℕ) (w : Place E) : LocallyCompactSpace (PlaceGL n w) :=
-  generalLinearGroup_locallyCompact n
+local instance (n : ℕ) (w : Place E) : LocallyCompactSpace (PlaceGL n w) := by
+  let : LocallyCompactSpace (Matrix (Fin n) (Fin n) w.Completion) :=
+    inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → w.Completion))
+  exact inferInstanceAs (LocallyCompactSpace (Matrix (Fin n) (Fin n) w.Completion)ˣ)
 
 /-- The genuine GL product indexed by all places over v, with each
 native completion retained rather than replacing them by a common model. -/
@@ -270,10 +272,10 @@ theorem aboveCentralizerMeasure_right (a : AboveGL (E:=E) v n)
     (aboveCentralizer_transport σ n m v w hw hσ hfix hno a)
   let ν := cycleCentralizerMeasure m (placeGalois (σ^(m+1)) n w hfix)
     (aboveReturnTransport σ n m v w hw hσ hfix hno a) η
-  let M := e.toHomeomorph.toMeasurableEquiv
-  change IsMulRightInvariant (ν.map (⇑e.symm))
-  rw [show (⇑e.symm) = ⇑M.symm from rfl, M.map_symm]
-  exact IsMulRightInvariant.comap ν (f:=e.toMulEquiv.toMonoidHom) M.measurableEmbedding
+  let : ν.IsMulRightInvariant := inferInstanceAs
+    ((cycleCentralizerMeasure m (placeGalois (σ^(m+1)) n w hfix)
+      (aboveReturnTransport σ n m v w hw hσ hfix hno a) η).IsMulRightInvariant)
+  exact UnramifiedUnit.map_isMulRightInvariant e.symm ν
 
 
 /-- A regular return norm makes the actual return centralizer commutative.
@@ -302,12 +304,8 @@ theorem regularReturnCentralizer_haar_rightInvariant (a : AdelicGL n E)
   let := Place.mapAlgebra (algebraMap F E) hw
   let : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite _ hw
   let θ := Place.stabilizerEquiv hw D
-  have hθ : glCoefficients n θ = τ := by
-    apply MulEquiv.ext
-    intro g
-    apply Units.ext
-    ext i j
-    exact Place.stabilizerEquiv_apply hw D (g i j)
+  have hθ : glCoefficients n θ = τ :=
+    completionCoefficients_eq_placeGalois hw D n
   have horder : orderOf θ = r :=
     ((Place.stabilizerEquiv hw).orderOf_eq D).trans (Subgroup.orderOf_coe D).symm
   have hperiod : τ^r = 1 := by rw [← hθ,← horder,← map_pow,pow_orderOf_eq_one,map_one]
@@ -402,12 +400,11 @@ theorem integral_aboveOrbitalCompact (a : AdelicGL n E)
       returnBlockEval_chainNorm]
     exact hsemi
   have hc := isClosed_placeTwistedOrbit (σ^(m+1)) n v w hw hfix (chainNorm m δ) P hP hp
-  have hI := integrable_cycleOrbitalCompact m τ ht δ hc μ η fT hfT hfsT
-  have hI' : Integrable (cycleOrbitalFunction m τ δ fT) Q' := hI
-  have hred := integral_cycleOrbitalComplex m τ ht δ μ η fT (fun i => (hfT i).measurable) hI
+  have hred := integral_cycleOrbitalCompact m τ ht δ hc μ η fT hfT hfsT
+  have hI' : Integrable (cycleOrbitalFunction m τ δ fT) Q' := hred.1
   have heF : aboveOrbitalFunction σ n v α f = (cycleOrbitalFunction m τ δ fT) ∘ qT :=
     aboveOrbitalFunction_transport σ n m v w hw hσ hfix hno α f
-  refine ⟨?_,hred.1,?_⟩
+  refine ⟨?_,hred.2.1,?_⟩
   · rw [heF]
     exact hQ.integrable_comp_of_integrable hI'
   · rw [heF]
@@ -416,7 +413,7 @@ theorem integral_aboveOrbitalCompact (a : AdelicGL n E)
         rw [← hQ.map_eq]
         exact (integral_map hQ.measurable.aemeasurable
           (hQ.map_eq.symm ▸ hI'.aestronglyMeasurable)).symm
-      _ = _ := hred.2
+      _ = _ := hred.2.2
 
 /-- Complete regular semisimple transfer with any chosen left Haar on
 the actual return centralizer; right invariance is derived. -/

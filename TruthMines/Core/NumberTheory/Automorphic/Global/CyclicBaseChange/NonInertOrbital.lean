@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ProductOrbitalConvergence
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.CompletionEllipticNorm
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ScalarMatrixNorm
-public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasureTopology
+public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Local
 
 /-! # Orbital reduction at non-inert places
@@ -174,8 +174,10 @@ theorem returnBlockEval_surjective (σ : Gal(E/F)) (n m : ℕ) (w : Place E)
 open scoped Matrix.Norms.Operator
 local instance (n : ℕ) (w : Place E) : SecondCountableTopology (PlaceGL n w) :=
   generalLinearGroup_secondCountable n
-local instance (n : ℕ) (w : Place E) : LocallyCompactSpace (PlaceGL n w) :=
-  generalLinearGroup_locallyCompact n
+local instance (n : ℕ) (w : Place E) : LocallyCompactSpace (PlaceGL n w) := by
+  let : LocallyCompactSpace (Matrix (Fin n) (Fin n) w.Completion) :=
+    inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → w.Completion))
+  exact inferInstanceAs (LocallyCompactSpace (Matrix (Fin n) (Fin n) w.Completion)ˣ)
 
 theorem continuous_placeGalois_actual (σ : Gal(E/F)) (n : ℕ) (w : Place E)
     (h : w.comap σ.toRingHom = w) : Continuous (placeGalois σ n w h) := by
@@ -401,12 +403,8 @@ theorem isClosed_placeTwistedOrbit (σ : Gal(E/F)) (n : ℕ)
   let : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite _ hw
   let θ := Place.stabilizerEquiv hw D
   have hθ : Continuous θ := Place.continuous_map _ (Place.stabilizer_comap D)
-  have hτ : glCoefficients n θ = placeGalois σ n w hfix := by
-    apply MulEquiv.ext
-    intro g
-    apply Units.ext
-    ext i j
-    exact Place.stabilizerEquiv_apply hw D (g i j)
+  have hτ : glCoefficients n θ = placeGalois σ n w hfix :=
+    completionCoefficients_eq_placeGalois hw D n
   have horder : orderOf D = orderOf σ := (Subgroup.orderOf_coe D).symm
   have hp : aeval (cyclicNorm θ n a).val P = 0 := by
     rw [completionCyclicNorm_eq_placeNorm hw D,horder]

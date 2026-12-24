@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.WeilProductTransport
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.GroupLayer
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.UnramifiedUnitOrbital
 public import Mathlib.Analysis.LConvolution
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.MeasureTheory.Integral.Pi
@@ -528,18 +529,7 @@ instance cycleCentralizerMeasure_haar (m : ℕ) (τ : MulAut G) (δ : Fin (m+1) 
 instance cycleCentralizerMeasure_right (m : ℕ) (τ : MulAut G) (δ : Fin (m+1) → G)
     (η : Measure (chainCentralizer m τ δ)) [η.IsMulRightInvariant] :
     (cycleCentralizerMeasure m τ δ η).IsMulRightInvariant := by
-  constructor
-  intro u
-  let e := cycleCentralizerHomeomorph m τ δ
-  change Measure.map (·*u) (η.map e.symm) = η.map e.symm
-  have hm : Measurable (⇑e.symm : chainCentralizer m τ δ → cycleCentralizer m τ δ) :=
-    e.symm.continuous.measurable
-  rw [Measure.map_map (measurable_mul_const u) hm]
-  have he : ((·*u) ∘ e.symm) = e.symm ∘ (·*e u) := by
-    funext v
-    simp
-  rw [he,← Measure.map_map hm (measurable_mul_const (e u)),
-    map_mul_right_eq_self]
+  exact UnramifiedUnit.map_isMulRightInvariant (cycleCentralizerHomeomorph m τ δ).symm η
 
 
 omit [MeasurableInv G] [LocallyCompactSpace G] [T2Space G] in

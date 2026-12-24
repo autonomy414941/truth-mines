@@ -835,7 +835,7 @@ Fourier theory:
   identifies the product-group orbital integral of a tensor of tests
   with the one-component orbital integral of their ordered convolution.
   Its complex identity includes the exact absolute-integrability
-  criterion. [NonInertTransport.integral_aboveOrbitalCompact](Global/CyclicBaseChange/NonInertTransport.lean)
+  criterion. [Global.CyclicBaseChange.integral_aboveOrbitalCompact](Global/CyclicBaseChange/NonInertTransport.lean)
   gives both absolute convergences and exact equality for continuous
   compactly supported tensor tests and true semisimple return norm,
   using a separable annihilator of that norm and the prescribed

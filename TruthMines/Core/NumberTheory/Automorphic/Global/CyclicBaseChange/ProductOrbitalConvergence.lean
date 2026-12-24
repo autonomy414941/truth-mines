@@ -159,6 +159,9 @@ theorem integral_cycleOrbitalCompact (m : ℕ) (τ : MulAut G) (hτ : Continuous
     (η : Measure (chainCentralizer m τ δ)) [η.IsHaarMeasure] [η.IsMulRightInvariant]
     (f : Fin (m+1) → G → ℂ) (hf : ∀ i, Continuous (f i))
     (hfs : ∀ i, HasCompactSupport (f i)) :
+    Integrable (cycleOrbitalFunction m τ δ f) (quotientMeasureLCSC
+      (cycleCentralizer m τ δ) (Measure.pi fun _ : Fin (m+1) => μ)
+      (cycleCentralizerMeasure m τ δ η) (cycleCentralizer_closed m τ hτ δ)) ∧
     Integrable (chainOrbitalComplex m τ δ μ f) (quotientMeasureLCSC
       (chainCentralizer m τ δ) μ η (chainCentralizer_closed m τ hτ δ)) ∧
     (∫ q, cycleOrbitalFunction m τ δ f q ∂quotientMeasureLCSC
@@ -167,6 +170,6 @@ theorem integral_cycleOrbitalCompact (m : ℕ) (τ : MulAut G) (hτ : Continuous
       ∫ q, chainOrbitalComplex m τ δ μ f q ∂quotientMeasureLCSC
       (chainCentralizer m τ δ) μ η (chainCentralizer_closed m τ hτ δ) := by
   have hI := integrable_cycleOrbitalCompact m τ hτ δ hc μ η f hf hfs
-  exact integral_cycleOrbitalComplex m τ hτ δ μ η f (fun i => (hf i).measurable) hI
+  exact ⟨hI,integral_cycleOrbitalComplex m τ hτ δ μ η f (fun i => (hf i).measurable) hI⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ProductOrbital
