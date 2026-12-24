@@ -12,19 +12,17 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
-section
-
-open Matrix Set Topology Filter
-
-
-open LinearAlgebra.GeneralLinear Arith Arith.Thesis Intertwining Whittaker.Exhaustion
-open Whittaker.Genericity Whittaker.StandardCharacter
+open Matrix Set Topology Filter LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K) {n : ℕ}
 local notation "Fv" => Place.Completion (Place.fin v)
 local notation "π" => (v.uniformizer : Fv)
 local notation "L" => Fin.revPerm (n := n)
 local notation "Nv" => inversionUnipotent Fv L
+
+section
+
+open Arith.Thesis Whittaker.Exhaustion Whittaker.StandardCharacter
 
 private theorem conductorScaleData (a : Fvˣ)
     (h : Place.dualBall (Place.fin v) = Metric.closedBall 0 ‖(a : Fv)‖) :
@@ -84,34 +82,15 @@ theorem exists_conductorZero_character : ∃ ψ : Nv →* ℂˣ, IsConductorZero
   obtain ⟨a,ha⟩ := Place.exists_dual_radius v
   exact ⟨_,conductorScaledCharacter_isConductorZero v a ha⟩
 
-/-- The arithmetic Whittaker character has conductor zero cofinitely. -/
-theorem eventually_standardGenericCharacter_conductorZero :
-    ∀ᶠ w : FinPlace K in Filter.cofinite,
-      IsConductorZero w (standardGenericCharacter (n := n) w) := by
-  filter_upwards [Place.eventually_dualBall (K := K)] with w hw
-  have he : conductorScaledCharacter (n := n) w 1 = standardGenericCharacter w :=
-    MonoidHom.ext (fun u => Units.ext (by simp [conductorScaledCharacter, standardGenericCharacter, genericCharacterOfAddChar]))
-  rw [← he]
-  exact conductorScaledCharacter_isConductorZero w 1 (by simpa using hw)
-
 end
 
 section
 
-open Matrix Set Topology Filter Representation
+open Representation RankinSelberg
 
-
-open RankinSelberg
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity
-
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "π" => (v.uniformizer : Fv)
 local notation "Gv" => FinitePlaceGL n v
 local notation "Kv" => finitePlaceIntegralSubgroup n v
-local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
 def sphericalWhittaker (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (g : Gv) : ℂ :=
   whittakerFunctional v α ψ hψ

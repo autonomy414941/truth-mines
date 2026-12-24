@@ -17,9 +17,9 @@ set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
-open RankinSelberg
-
-open LinearAlgebra.GeneralLinear Arith Intertwining
+open Matrix Topology _root_.MeasureTheory _root_.MeasureTheory.Measure
+open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth RankinSelberg
+open Whittaker.Genericity Whittaker.Witness Whittaker.HaarIntegral
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -34,11 +34,12 @@ local notation "O" => Place.subring (Place.fin v)
 local notation "w₀" => Gn.perm Fv L
 local notation "q" => (v.asIdeal.absNorm : ℂ)
 
+variable (α : Fin n → ℂˣ) {i j : Fin n}
+local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
+local notation "r" => ((α i : ℂ)/(α j : ℂ))
+local notation "s" => Equiv.swap i j
+
 section SimpleCell
-
-open Matrix
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
 
 section Algebra
 
@@ -82,17 +83,7 @@ private theorem lower_mul_longest {i j : Fin n} (h : IsSimpleRoot i j) (x : F) :
       congrArg (fun g => g*P) hc.symm
     _ = _ := by dsimp [P,w]; group
 
-private theorem upperUnipotentRoot_val_mul {i j : Fin n} (h : i < j) (x y : F) :
-    (upperUnipotentRoot h x).val * (upperUnipotentRoot h y).val =
-      (upperUnipotentRoot h (x+y)).val := by
-  apply Units.ext
-  change Matrix.transvection i j x * Matrix.transvection i j y = Matrix.transvection i j (x+y)
-  exact Matrix.transvection_mul_transvection_same i j h.ne x y
-
 end Algebra
-
-variable (α : Fin n → ℂˣ)
-local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
 
 /-- The simple-root shift in longest-cell coordinates. -/
 theorem fullSimpleKernel_longest_chart {i j : Fin n} (h : IsSimpleRoot i j)
@@ -111,19 +102,15 @@ theorem fullSimpleKernel_longest_chart {i j : Fin n} (h : IsSimpleRoot i j)
   calc
     _ = (T*w₀)*N t*z := by group
     _ = w₀*(N x.val⁻¹*N t)*z := by rw [hT,mul_assoc w₀]
-    _ = _ := by rw [upperUnipotentRoot_val_mul]
+    _ = _ := by
+      let e := inversionSimpleSection (F := Fv) (rev_simple_root h) 1
+        (by change j.rev < i.rev; exact (rev_simple_root h).lt)
+      exact congrArg (fun u : inversionUnipotent Fv _ => w₀ * u.val * z)
+        (e.map_mul (Multiplicative.ofAdd x.val⁻¹) (Multiplicative.ofAdd t)).symm
 
 end SimpleCell
 
 section LongestSplit
-
-open Matrix _root_.MeasureTheory _root_.MeasureTheory.Measure Topology
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
-open Whittaker.HaarIntegral Whittaker.Witness
-
-variable (α : Fin n → ℂˣ)
-local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
 
 def removeSimple (i j : Fin n) : Equiv.Perm (Fin n) := Equiv.swap i j * L
 
@@ -262,9 +249,7 @@ end LongestSplit
 
 section LongestCutoff
 
-open Matrix
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Genericity
+open Whittaker.Exhaustion
 
 local notation "π" => (v.uniformizer : Fv)
 
@@ -331,15 +316,7 @@ end LongestCutoff
 
 section Functional
 
-open Matrix _root_.MeasureTheory _root_.MeasureTheory.Measure Topology Representation
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
-open Whittaker.HaarIntegral Whittaker.Witness
-
-variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
-local notation "s" => Equiv.swap i j
-local notation "r" => ((α i : ℂ)/(α j : ℂ))
+open Representation
 
 theorem whittakerFunctional_seed_eq_one (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv))
     (hψ : IsConductorZero v ψ) :
@@ -406,26 +383,21 @@ end Functional
 
 section SeedIntegral
 
-open Matrix _root_.MeasureTheory _root_.MeasureTheory.Measure Topology Filter
+open Filter Whittaker.Exhaustion
 open scoped Classical
 
-open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Exhaustion
-open Whittaker.Genericity Whittaker.Witness
-
-variable (α : Fin n → ℂˣ) {i j : Fin n}
 local notation "μ" => unitAdditiveHaar v
-local notation "r" => ((α i : ℂ)/(α j : ℂ))
 
 def simpleRootToLongest {a b : Fin n} (h : IsSimpleRoot a b) : Multiplicative Fv →* Nv :=
-  (Subgroup.inclusion (show InvN (Equiv.swap a b * Spherical.removeSimple a b) ≤
-      Nv by rw [Spherical.removeSimple_mul])).comp
-    (inversionSimpleSection h _ (Spherical.removeSimple_ascent h))
+  (Subgroup.inclusion (show InvN (Equiv.swap a b * removeSimple a b) ≤
+      Nv by rw [removeSimple_mul])).comp
+    (inversionSimpleSection h _ (removeSimple_ascent h))
 
 def lowerRootCharacter (ψ : Nv →* ℂˣ) (h : IsSimpleRoot i j) : Multiplicative Fv →* ℂˣ :=
   ψ.comp (simpleRootToLongest v (rev_simple_root h))
 
 theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
-    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : Spherical.IsConductorZero v ψ)
+    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : IsConductorZero v ψ)
     (m : ℕ)
     (hc : Continuous (charVal v (lowerRootCharacter v ψ h))) :
     (∫ u in ((unipotentLevel v m : OpenSubgroup Nv) : Set Nv),
@@ -435,11 +407,11 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
       ∫ x, simpleRawWeight v r x *
         (rootCutoff v m : Set Fv).indicator (charVal v (lowerRootCharacter v ψ h)) x⁻¹ ∂μ := by
   let h' := rev_simple_root h
-  let w := Spherical.removeSimple (Fin.rev j) (Fin.rev i)
+  let w := removeSimple (Fin.rev j) (Fin.rev i)
   let Z := InvN w
   let OOld : Set Z := InvInt w
   let ν := haarN w
-  let e := Spherical.longSplit v h'
+  let e := longSplit v h'
   let χ := lowerRootCharacter v ψ h
   let R := simpleRawWeight v r
   let f := (seedVector v α ψ hopen).val
@@ -453,32 +425,22 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
   have hvalue (t : Fv) (z : Z) : M.val.val (w₀*(e (t,z)).val⁻¹) =
       if z ∈ OOld then ∫ x, R x * rootWindow v x⁻¹ t ∂μ else 0 := by
     change (∫ x, fullSimpleKernel v α h f (w₀*(e (t,z)).val⁻¹) x ∂μ) = _
-    by_cases hz : z ∈ OOld
-    · rw [ite_eq_left hz]
-      apply integral_congr_ae
+    have hsplit : (fun x => fullSimpleKernel v α h f (w₀*(e (t,z)).val⁻¹) x) =ᵐ[μ]
+        (fun x => if z ∈ OOld then R x * rootWindow v x⁻¹ t else 0) := by
       filter_upwards [Measure.ae_ne μ (0 : Fv)] with x hx
       let a : Fvˣ := Units.mk0 x hx
-      have hk := Spherical.simpleKernel_seed_longSplit v α h ψ hopen hψ t z a
+      have hk := simpleKernel_seed_longSplit v α h ψ hopen hψ t z a
       change fullSimpleKernel v α h f (w₀*(e (t,z)).val⁻¹) x =
-        (q^v.ord a*r^(-v.ord a)) *
-          (if t-x⁻¹∈O ∧ z∈OOld then 1 else 0) at hk
-      rw [hk,show R x = q^v.ord a*r^(-v.ord a) from simpleRawWeight_unit v r a]
+        (q^v.ord a*r^(-v.ord a)) * (if t-x⁻¹∈O ∧ z∈OOld then 1 else 0) at hk
+      rw [hk, show R x = q^v.ord a*r^(-v.ord a) from simpleRawWeight_unit v r a]
       have he : t-x⁻¹ ∈ O ↔ t-x⁻¹ ∈ (rootCutoff v 0 : Set Fv) := by
         change t-x⁻¹ ∈ O ↔ t-x⁻¹ ∈ rootCutoff v 0
         rw [mem_rootCutoff_iff v 0 (t-x⁻¹),pow_zero]
         exact Local.mem_integers
-      by_cases hh : t-x⁻¹ ∈ O
-      · rw [ite_eq_left ⟨hh,hz⟩,rootWindow,Set.indicator_of_mem (he.mp hh)]
-      · rw [ite_eq_right (fun h => hh h.1),rootWindow,Set.indicator_of_notMem (fun h => hh (he.mpr h))]
-    · rw [ite_eq_right hz,← integral_zero _ _]
-      apply integral_congr_ae
-      filter_upwards [Measure.ae_ne μ (0 : Fv)] with x hx
-      let a : Fvˣ := Units.mk0 x hx
-      have hk := Spherical.simpleKernel_seed_longSplit v α h ψ hopen hψ t z a
-      change fullSimpleKernel v α h f (w₀*(e (t,z)).val⁻¹) x =
-        (q^v.ord a*r^(-v.ord a)) *
-          (if t-x⁻¹∈O ∧ z∈OOld then 1 else 0) at hk
-      rw [hk,ite_eq_right (fun h => hz h.2),mul_zero]
+      by_cases hz : z ∈ OOld <;> by_cases ht : t-x⁻¹ ∈ O <;>
+        simp [rootWindow, hz, ht, ← he]
+    rw [integral_congr_ae hsplit]
+    by_cases hz : z ∈ OOld <;> simp [hz]
 
   let H : Nv → ℂ := J.indicator (fun u => (ψ u : ℂ) * M.val.val (w₀*u.val⁻¹))
   let Ht : Fv → ℂ := B.indicator (fun t => charVal v χ t * ∫ x, R x * rootWindow v x⁻¹ t ∂μ)
@@ -490,9 +452,9 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
         longSplit_level_iff_of_integral_base v h' t z hz m
       have hchar : (ψ (e (t,z)) : ℂ) = charVal v χ t := by
         have hmul : e (t,z) = e (0,z) * upperUnipotentRoot h'.lt t :=
-          Spherical.longSplit_zero_mul_root v h' t z
+          longSplit_zero_mul_root v h' t z
         have hI : e (0,z) ∈ InvInt L :=
-          (Spherical.longSplit_integral_iff v h' 0 z).mpr ⟨(Place.fin v).subring.zero_mem,hz⟩
+          (longSplit_integral_iff v h' 0 z).mpr ⟨(Place.fin v).subring.zero_mem,hz⟩
         rw [hmul,map_mul,hψ.trivial_integral _ hI,one_mul]
         rfl
       by_cases ht : t∈B
@@ -514,7 +476,7 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
       (InvInt w : Set Z) = 1 := inversionUnipotentHaar_integers v w
     exact congrArg (fun l : ENNReal => l.toReal • (1 : ℂ)) hmass |>.trans (by simp)
   have heμ : MeasurePreserving e (Measure.prod μ ν) (haarN L) :=
-    Spherical.longSplit_measurePreserving v h'
+    longSplit_measurePreserving v h'
   change (∫ u in J, (ψ u : ℂ)*M.val.val (w₀*u.val⁻¹) ∂haarN L) = _
   rw [← integral_indicator hJ]
   change (∫ u, H u ∂haarN L) = _
@@ -534,15 +496,8 @@ end SeedIntegral
 
 section Exact
 
-open Matrix Set Topology Filter _root_.MeasureTheory Representation
+open Set Filter Representation
 open scoped Classical
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
-open Whittaker.Witness
-
-variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "r" => ((α i : ℂ)/(α j : ℂ))
-local notation "s" => Equiv.swap i j
 
 private theorem lowerChar_continuous (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv))
     (h : IsSimpleRoot i j) : Continuous (charVal v (lowerRootCharacter v ψ h)) := by
@@ -554,7 +509,7 @@ private theorem lowerChar_continuous (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ke
   exact Units.continuous_val.comp (ch.comp hn)
 
 theorem simpleSeed_exact_partialIntegral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
-    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : Spherical.IsConductorZero v ψ)
+    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : IsConductorZero v ψ)
     (m : ℕ) (hm : 1 ≤ m) :
     TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet.partialIntegral v (weylTwist s α) ψ hopen m
       (fullSimpleIntertwiningMap v α h hr (seedVector v α ψ hopen).val) =
@@ -571,7 +526,7 @@ theorem simpleSeed_exact_partialIntegral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
       ((integral_radial_cutoff v α h hr χ hc hO ha hχ m).trans (ite_eq_right (by omega)))
 
 theorem simpleSeed_exact_whittakerFunctional (h : IsSimpleRoot i j) (hr : ‖r‖<1)
-    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : Spherical.IsConductorZero v ψ) :
+    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : IsConductorZero v ψ) :
     whittakerFunctional v (weylTwist s α) ψ hψ.smoothGeneric
       (fullSimpleIntertwiningMap v α h hr (seedVector v α ψ hopen).val) =
       (1-q⁻¹*r⁻¹)/(1-r) := by
@@ -583,13 +538,13 @@ theorem simpleSeed_exact_whittakerFunctional (h : IsSimpleRoot i j) (hr : ‖r�
 
 /-- The adjacent Weyl relation in the convergence chamber. -/
 theorem simpleWeyl_exact_functional_relation (h : IsSimpleRoot i j) (hr : ‖r‖<1)
-    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : Spherical.IsConductorZero v ψ) :
-    (1-q⁻¹*r) * Spherical.sphericalWhittaker v (weylTwist s α) ψ hψ.smoothGeneric 1 =
-      (1-q⁻¹*r⁻¹) * Spherical.sphericalWhittaker v α ψ hψ.smoothGeneric 1 := by
-  have he := Spherical.simpleFunctional_comparison v α h hr ψ hopen hψ
+    (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : IsConductorZero v ψ) :
+    (1-q⁻¹*r) * sphericalWhittaker v (weylTwist s α) ψ hψ.smoothGeneric 1 =
+      (1-q⁻¹*r⁻¹) * sphericalWhittaker v α ψ hψ.smoothGeneric 1 := by
+  have he := simpleFunctional_comparison v α h hr ψ hopen hψ
   rw [simpleSeed_exact_whittakerFunctional v α h hr ψ hopen hψ] at he
-  let A := Spherical.sphericalWhittaker v (weylTwist s α) ψ hψ.smoothGeneric 1
-  let B := Spherical.sphericalWhittaker v α ψ hψ.smoothGeneric 1
+  let A := sphericalWhittaker v (weylTwist s α) ψ hψ.smoothGeneric 1
+  let B := sphericalWhittaker v α ψ hψ.smoothGeneric 1
   have hne : r ≠ 1 := fun hh => by rw [hh,norm_one] at hr; exact (lt_irrefl _ hr).elim
   have hden : 1-r ≠ 0 := sub_ne_zero.mpr hne.symm
   let C := gindikinKarpelevichFactor v r

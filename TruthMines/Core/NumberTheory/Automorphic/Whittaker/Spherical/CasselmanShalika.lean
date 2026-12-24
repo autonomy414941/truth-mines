@@ -21,7 +21,9 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion
+open Matrix Set Topology LinearAlgebra.GeneralLinear Arith Intertwining RankinSelberg
+open Whittaker.Exhaustion Whittaker.Spherical.CasselmanAlgebra
+open scoped BigOperators
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -33,11 +35,6 @@ local notation "Nv" => inversionUnipotent Fv L
 local notation "w₀" => Gn.perm Fv L
 
 section TailMinorsPart
-
-open Matrix
-open scoped BigOperators
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion
 
 variable {r : ℕ}
 local notation "Bv" => upperBorel (F := Fv) n
@@ -173,10 +170,9 @@ theorem longest_unipotent_det_one (u : Nv) : Matrix.GeneralLinearGroup.det u.val
 
 private theorem longest_integral_of_integral_entries (u : Nv)
     (hc : ∀ i j, u.val.val i j ∈ O) : u ∈ inversionUnipotentIntegers v L := by
-  change u.val ∈ Kv
-  apply (GodementJacquet.mem_integralGroup_iff_cube_order v u.val).mpr
-  exact ⟨(GodementJacquet.mem_matrixUnitCube_iff v _).mpr hc, by
-    rw [longest_unipotent_det_one v u, v.ord_one]⟩
+  refine mem_finitePlaceIntegralSubgroup_of_norm_det_eq_one v u.val
+    (fun i j => Local.mem_integers.mp (hc i j)) ?_
+  exact (congrArg (fun a : Fvˣ => ‖(a : Fv)‖) (longest_unipotent_det_one v u)).trans norm_one
 
 /-- Zero pivot orders characterize the integral unipotents. -/
 theorem zeroIwasawa_exponents_iff_integral (u : Nv) (b : Bv) (k : Kv)
@@ -203,11 +199,9 @@ end TailMinorsPart
 
 section IwasawaExponentsPart
 
-open Matrix Set Topology Filter
-open scoped BigOperators
+open Filter
 
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Support
-open Whittaker.Spherical.CasselmanAlgebra
+open Whittaker.Support
 
 local notation "Bv" => finitePlaceBorel n v
 
@@ -344,11 +338,10 @@ end IwasawaExponentsPart
 
 section
 
-open Filter Matrix Set Topology _root_.MeasureTheory
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet TruthMines.Core.NumberTheory.Automorphic.Whittaker.UniformJacquet
+open Filter _root_.MeasureTheory
+open Whittaker.StableJacquet Whittaker.UniformJacquet
 
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Genericity
-open Whittaker.Support Whittaker.Spherical.CasselmanAlgebra
+open Whittaker.Genericity Whittaker.Support
 
 private theorem integral_eq_sum_over_finite_fibers
     {Ω T : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (J : Set Ω) (hJ : MeasurableSet J)
@@ -468,24 +461,17 @@ end
 
 section
 
-open Matrix Set Topology
-open scoped BigOperators
-
-open RankinSelberg
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity Whittaker.Support
+open Whittaker.Genericity Whittaker.Support
 
 def centralMonomial (α : Fin n → ℂˣ) (z : ℤ) : ℂ :=
   ∏ i, (α i : ℂ)^z
 
 private theorem diagonalUniform_commute (z : ℤ) (g : Gv) :
     g * iwasawaDiagonal v (fun _ => z) = iwasawaDiagonal v (fun _ => z) * g := by
-  apply Units.ext
-  change g.val * Matrix.diagonal (fun _ : Fin n => ((v.uniformizer^z : Fvˣ) : Fv)) =
-    Matrix.diagonal (fun _ : Fin n => ((v.uniformizer^z : Fvˣ) : Fv)) * g.val
-  ext i j
-  rw [Matrix.diagonal_mul,Matrix.mul_diagonal]
-  exact mul_comm _ _
+  have h : iwasawaDiagonal v (fun _ : Fin n => z) = Gn.scalar n (v.uniformizer ^ z) :=
+    Units.ext rfl
+  rw [h]
+  exact (Matrix.GeneralLinearGroup.scalar_commute _ g).symm
 
 private theorem positiveRootOrderSum_uniform (m : Fin n → ℤ) (z : ℤ) :
     positiveRootOrderSum (m + fun _ => z) = positiveRootOrderSum m := by
@@ -557,12 +543,7 @@ end
 
 section
 
-open Matrix Set Topology
-
-open RankinSelberg
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity
-open Whittaker.Spherical.CasselmanAlgebra
+open Whittaker.Genericity
 
 local notation "q" => (v.asIdeal.absNorm : ℂ)
 

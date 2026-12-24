@@ -15,8 +15,10 @@ noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
 open Arith Intertwining Whittaker.Exhaustion
+open scoped BigOperators
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
+variable (α : Fin n → ℂˣ)
 local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
@@ -24,14 +26,11 @@ section
 
 open Matrix Set Topology Filter Representation
 
-open scoped BigOperators
-
 open RankinSelberg
 
 open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Exhaustion
 open Whittaker.Genericity
 
-variable (α : Fin n → ℂˣ)
 local notation "π" => (v.uniformizer : Fv)
 local notation "Gv" => FinitePlaceGL n v
 local notation "Kv" => finitePlaceIntegralSubgroup n v
@@ -152,13 +151,9 @@ section
 
 open Matrix Set Topology Filter Representation
 
-open scoped BigOperators
-
 open RankinSelberg
 
 open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Genericity
-
-variable (α : Fin n → ℂˣ)
 
 def torusHalf (m : Fin n → ℤ) : ℂ :=
   (borelHalfModulus v n (diagonalInBorel (torusUnits v m)) : ℂ)
@@ -267,9 +262,6 @@ end
 section
 
 section SchurTriangularPart
-
-open scoped BigOperators
-
 
 def schurRows (shape : Fin n → ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun i => 0 < shape i
@@ -401,8 +393,6 @@ end SchurTriangularPart
 
 section SchurCharacterPart
 
-open scoped BigOperators
-
 variable (x : Fin n → ℂ)
 
 /-- Uniqueness of the vertical-strip recurrence. -/
@@ -476,9 +466,6 @@ section AlternantPart
 
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
 open Matrix
-open scoped BigOperators
-
-variable (α : Fin n → ℂˣ)
 
 def alternantMatrix (m : Fin n → ℤ) : Matrix (Fin n) (Fin n) ℂ :=
   fun i j => (α i : ℂ) ^ m j
@@ -585,11 +572,9 @@ end AlternantPart
 section SchurShapePart
 
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
-open scoped BigOperators
 
 open Arith Intertwining Whittaker.Genericity Matrix CasselmanAlgebra
 
-variable (α : Fin n → ℂˣ)
 local notation "ev" => MvPolynomial.eval (fun i => (α i : ℂ))
 
 def castShape (p : Fin n → ℕ) (i : Fin n) : ℤ := p i

@@ -98,14 +98,6 @@ theorem jacquetIntegrand_smul (ψ : Nv →* ℂˣ) (c : ℂ) (f : Vπ) :
   simp only [jacquetIntegrand, map_smul, Pi.smul_apply, smul_eq_mul]
   ring
 
-theorem jacquetIntegrand_translate (ψ : Nv →* ℂˣ) (a u : Nv) (f : Vπ) :
-    jacquetIntegrand v α ψ (twistedSeries v α ψ a f) u =
-      jacquetIntegrand v α ψ f (a⁻¹ * u) := by
-  unfold jacquetIntegrand
-  rw [twistedSeries_value, map_mul, map_inv, Units.val_mul, Subgroup.coe_mul, Subgroup.coe_inv,
-    _root_.mul_inv_rev, inv_inv, mul_assoc]
-  ring
-
 /-- Pull a compact set contained in the open cell back through the
 actual longest-orbit homeomorphism. -/
 theorem longestOrbit_compact_preimage {S : Set Xv} (hS : IsCompact S) (hSC : S ⊆ C) :
@@ -170,6 +162,14 @@ def jacquetIntegral (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) : ↥(
       c • (∫ u, jacquetIntegrand v α ψ f.val u ∂μ)
     rw [jacquetIntegrand_smul]
     exact integral_smul c _
+
+theorem jacquetIntegrand_translate (ψ : Nv →* ℂˣ) (a u : Nv) (f : Vπ) :
+    jacquetIntegrand v α ψ (twistedSeries v α ψ a f) u =
+      jacquetIntegrand v α ψ f (a⁻¹ * u) := by
+  unfold jacquetIntegrand
+  rw [twistedSeries_value,map_mul,map_inv,Units.val_mul,Subgroup.coe_mul,Subgroup.coe_inv,
+    _root_.mul_inv_rev,inv_inv,mul_assoc]
+  ring
 
 theorem jacquetIntegral_invariant (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) (a : Nv) (f : ↥(openCellSpace v α)) :
     jacquetIntegral v α ψ hψ (openCellSeries v α ψ a f) = jacquetIntegral v α ψ hψ f := by

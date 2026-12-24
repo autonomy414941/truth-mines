@@ -169,9 +169,15 @@ section
 
 namespace UniformJacquet
 
-section UniformSupportPart
+open Arith Matrix Set Topology Filter Representation
 
-open Matrix Set Topology Filter Representation
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
+local notation "Fv" => Place.Completion (Place.fin v)
+local notation "Gv" => FinitePlaceGL n v
+local notation "Kv" => finitePlaceIntegralSubgroup n v
+local notation "X" => Whittaker.FlagGeometry.Flag n Fv
+
+section UniformSupportPart
 
 open LinearAlgebra.GeneralLinear Arith Whittaker.Support Whittaker.FlagGeometry
 
@@ -200,12 +206,6 @@ theorem exists_openSubgroup_conjugate_inside (H : OpenSubgroup G) (C : Set G) (h
   exact ⟨⟨S,hopen⟩,fun x hx => (hS x).mp hx⟩
 
 end CompactConjugation
-
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Gv" => FinitePlaceGL n v
-local notation "Kv" => finitePlaceIntegralSubgroup n v
-local notation "X" => Flag n Fv
 
 variable {I : Type*} (a : I → (Fin n → ℂˣ)) (f : ∀ i, UnramifiedPrincipalSeriesSpace v (a i))
 
@@ -263,18 +263,11 @@ end UniformSupportPart
 
 section UniformBruhatPart
 
-open Matrix Set Topology Representation
-
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.DoubleCells
 open Whittaker.FlagGeometry Whittaker.FlagOrbits Whittaker.Genericity Whittaker.Support
 open Whittaker.SupportFiltration Whittaker.SmoothAveraging
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Gv" => FinitePlaceGL n v
-local notation "Kv" => finitePlaceIntegralSubgroup n v
 local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
-local notation "X" => Flag n Fv
 
 variable {I : Type*} (a : I → (Fin n → ℂˣ))
 
@@ -384,18 +377,14 @@ end UniformBruhatPart
 
 section UniformStabilityPart
 
-open Filter Matrix Set Topology Representation MeasureTheory
+open MeasureTheory
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.DoubleCells Whittaker.Exhaustion
 open Whittaker.FlagGeometry Whittaker.FlagOrbits Whittaker.FreeOpenOrbit Whittaker.Genericity
 open Whittaker.Support Whittaker.SupportFiltration Whittaker.StableJacquet Whittaker.HaarIntegral
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Gv" => FinitePlaceGL n v
 local notation "L" => (Fin.revPerm (n := n))
 local notation "Nv" => inversionUnipotent Fv L
-local notation "Xv" => Flag n Fv
 local notation "Cv" => flagCell (F := Fv) L
 local notation "μ" => inversionUnipotentHaar v L
 local notation "w₀" => Gn.perm Fv L
@@ -428,7 +417,7 @@ theorem uniform_stabilization (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
             (unipotentLevel_monotone v h₁ g.property) x)
       exact hp.trans (hzq m h₀ i)
   obtain ⟨m₀,z,hz,hzs,hzq⟩ := hRank (reverseScore n) le_rfl
-  let S : Set Xv := ⋃ i, flagSupport v (a i) (z i)
+  let S : Set X := ⋃ i, flagSupport v (a i) (z i)
   have hSc : IsCompact S := uniform_family_support_compact v a z hz
   have hSC : S ⊆ Cv := by
     intro q hq

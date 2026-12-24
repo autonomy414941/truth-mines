@@ -84,6 +84,26 @@ def simpleRootCell : ℕ → Set Fv
   | 0 => closedBall 0 1
   | k + 1 => sphere 0 (v.step ^ (k + 1))
 
+theorem simpleRootCell_norm_succ (k : ℕ) {x : Fv}
+    (hx : x ∈ simpleRootCell v (k+1)) : ‖x‖ = v.step ^ (k+1) := by
+  simpa only [simpleRootCell, mem_sphere, dist_zero_right] using hx
+
+theorem simpleRootCell_one_lt_norm (k : ℕ) {x : Fv}
+    (hx : x ∈ simpleRootCell v (k+1)) : 1 < ‖x‖ := by
+  rw [simpleRootCell_norm_succ v k hx]
+  have hmono : StrictMono (fun j : ℕ => v.step ^ j) := pow_right_strictMono₀ v.one_lt_step
+  simpa only [pow_zero] using hmono (Nat.zero_lt_succ k)
+
+theorem simpleRootCell_ne_zero (k : ℕ) {x : Fv}
+    (hx : x ∈ simpleRootCell v (k+1)) : x ≠ 0 := by
+  rintro rfl
+  exact (not_lt_of_ge zero_le_one) ((norm_zero (E := Fv)) ▸ simpleRootCell_one_lt_norm v k hx)
+
+theorem simpleRootCell_ord_mk0 (k : ℕ) {x : Fv} (hx : x ∈ simpleRootCell v (k+1))
+    (hn : x ≠ 0) : v.ord (Units.mk0 x hn) = -((k+1 : ℕ) : ℤ) := by
+  rw [v.ord_eq_iff, neg_neg, zpow_natCast]
+  exact simpleRootCell_norm_succ v k hx
+
 theorem simpleRootCell_measurable (k : ℕ) : MeasurableSet (simpleRootCell v k) := by
   cases k <;> simp only [simpleRootCell]
   · exact measurableSet_closedBall
