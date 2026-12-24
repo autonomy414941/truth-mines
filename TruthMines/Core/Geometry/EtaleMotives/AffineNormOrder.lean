@@ -23,6 +23,11 @@ variable {A : CommRingCat.{u}} [IsDomain A] [IsNoetherianRing A]
 
 set_option backward.isDefEq.respectTransparency false
 
+/-- A rational function on the affine scheme in its native generic stalk. -/
+abbrev affineRatFunction (A : CommRingCat.{u}) [IsDomain A] (z : FractionRing A) :
+    (Spec A).functionField :=
+  (FractionRing.algEquiv A (Spec A).functionField) z
+
 omit [IsNoetherianRing A] in
 private theorem stalk_fraction_tower (p : Spec A) (a : A) :
     algebraMap ((Spec A).presheaf.stalk p) (Spec A).functionField
