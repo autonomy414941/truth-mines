@@ -8,6 +8,9 @@ public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Topology.Connected.PathConnected
 
+import Mathlib.Topology.Algebra.Star.Unitary
+import Mathlib.Topology.Instances.Matrix
+
 /-!
 # Matrix algebras, block sums, rotations, and star-homomorphism continuity
 
@@ -58,6 +61,12 @@ lemma mapMat_comp {A B C : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     mapMat n (ψ.comp φ) = (mapMat n ψ).comp (mapMat n φ) := by
   ext M i j; rfl
 
+lemma mapMat_injective {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+    [Ring B] [StarRing B] [Algebra ℂ B]
+    (n : ℕ) {φ : A →⋆ₐ[ℂ] B} (hφ : Function.Injective φ) :
+    Function.Injective (mapMat n φ) :=
+  Matrix.map_injective hφ
+
 /-- Entrywise application of a non-unital `⋆`-homomorphism to matrices. -/
 def mapMatNU {A B : Type*} [NonUnitalRing A] [StarRing A] [Module ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B]
@@ -106,9 +115,8 @@ lemma castMat_apply {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ
     castMat h M i j = M (finCongr h.symm i) (finCongr h.symm j) := rfl
 
 lemma continuous_castMat {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] [TopologicalSpace A]
-    {m n : ℕ} (h : m = n) : Continuous (castMat (A := A) h) := by
-  refine continuous_pi fun i => continuous_pi fun j => ?_
-  exact (continuous_apply (finCongr h.symm j)).comp (continuous_apply (finCongr h.symm i))
+    {m n : ℕ} (h : m = n) : Continuous (castMat (A := A) h) :=
+  continuous_id.matrix_reindex (finCongr h) (finCongr h)
 
 /-- Reindexing along `finSumFinEquiv` preserves matrix multiplication. -/
 lemma reindex_finSumFinEquiv_mul {A : Type*} [NonUnitalNonAssocSemiring A] {m n : ℕ}
@@ -213,33 +221,9 @@ lemma diagSum_mem_unitary {m n : ℕ} {u : Mat m A} {v : Mat n A}
 
 omit [StarRing A] [Algebra ℂ A] in
 lemma continuous_diagSum [TopologicalSpace A] {m n : ℕ} :
-    Continuous fun p : Mat m A × Mat n A => diagSum p.1 p.2 := by
-  refine continuous_pi fun i => continuous_pi fun j => ?_
-  cases h1 : finSumFinEquiv.symm i with
-  | inl i₁ =>
-    cases h2 : finSumFinEquiv.symm j with
-    | inl j₁ =>
-      have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun p => p.1 i₁ j₁ := by
-        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
-      rw [this]
-      exact ((continuous_apply j₁).comp (continuous_apply i₁)).comp
-        (continuous_fst : Continuous fun p : Mat m A × Mat n A => p.1)
-    | inr j₂ =>
-      have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun _ => 0 := by
-        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
-      rw [this]; exact continuous_const
-  | inr i₂ =>
-    cases h2 : finSumFinEquiv.symm j with
-    | inl j₁ =>
-      have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun _ => 0 := by
-        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
-      rw [this]; exact continuous_const
-    | inr j₂ =>
-      have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun p => p.2 i₂ j₂ := by
-        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
-      rw [this]
-      exact ((continuous_apply j₂).comp (continuous_apply i₂)).comp
-        (continuous_snd : Continuous fun p : Mat m A × Mat n A => p.2)
+    Continuous fun p : Mat m A × Mat n A => diagSum p.1 p.2 :=
+  (continuous_fst.matrix_fromBlocks continuous_const continuous_const continuous_snd).matrix_reindex
+    finSumFinEquiv finSumFinEquiv
 
 /-- Unitary direct sum `u ⊕ v` in `unitary (Mat (m + n) A)`. -/
 def unitaryDiagSum {m n : ℕ} (u : unitary (Mat m A)) (v : unitary (Mat n A)) :
@@ -531,8 +515,6 @@ lemma rotPath_one_conj_diagSum {n : ℕ} (a b : Mat n A) :
 
 lemma continuous_rotPath [TopologicalSpace A] [ContinuousSMul ℂ A] [ContinuousNeg A] (n : ℕ) :
     Continuous (rotPath (A := A) n) := by
-  refine Continuous.subtype_mk ?_ _
-  refine continuous_pi fun i => continuous_pi fun j => ?_
   have hc : Continuous fun t : unitInterval =>
       ((Real.cos (Real.pi / 2 * (t : ℝ)) : ℝ) : ℂ) :=
     Complex.continuous_ofReal.comp
@@ -541,31 +523,18 @@ lemma continuous_rotPath [TopologicalSpace A] [ContinuousSMul ℂ A] [Continuous
       ((Real.sin (Real.pi / 2 * (t : ℝ)) : ℝ) : ℂ) :=
     Complex.continuous_ofReal.comp
       (Real.continuous_sin.comp (continuous_const.mul continuous_subtype_val))
-  cases h1 : finSumFinEquiv.symm i with
-  | inl i₁ =>
-    cases h2 : finSumFinEquiv.symm j with
-    | inl j₁ =>
-      exact (hc.smul (continuous_const (y := (1 : Mat n A) i₁ j₁))).congr fun t => by
-        simp [rotMat, Matrix.reindex_apply, h1, h2]
-    | inr j₂ =>
-      exact ((hs.smul (continuous_const (y := (1 : Mat n A) i₁ j₂))).neg).congr fun t => by
-        simp [rotMat, Matrix.reindex_apply, h1, h2]
-  | inr i₂ =>
-    cases h2 : finSumFinEquiv.symm j with
-    | inl j₁ =>
-      exact (hs.smul (continuous_const (y := (1 : Mat n A) i₂ j₁))).congr fun t => by
-        simp [rotMat, Matrix.reindex_apply, h1, h2]
-    | inr j₂ =>
-      exact (hc.smul (continuous_const (y := (1 : Mat n A) i₂ j₂))).congr fun t => by
-        simp [rotMat, Matrix.reindex_apply, h1, h2]
+  exact Continuous.subtype_mk
+    (((hc.smul continuous_const).matrix_fromBlocks
+      (hs.smul continuous_const).neg
+      (hs.smul continuous_const)
+      (hc.smul continuous_const)).matrix_reindex finSumFinEquiv finSumFinEquiv) _
 
 /-- Whitehead's lemma: `u ⊕ u⁻¹` lies in the path component of `1` in `unitary (Mat (n + n) A)`. -/
 theorem whitehead_joined [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
     [ContinuousSMul ℂ A] {n : ℕ} (u : unitary (Mat n A)) :
     Joined (unitaryDiagSum u u⁻¹) (1 : unitary (Mat (n + n) A)) := by
   have hcont_inv : Continuous (fun t : unitInterval => (rotPath (A := A) n t)⁻¹) :=
-    Continuous.subtype_mk
-      (continuous_star.comp (continuous_subtype_val.comp (continuous_rotPath n))) _
+    (continuous_rotPath n).inv
   refine ⟨{
     toFun := fun t => unitaryDiagSum u 1 * rotPath n t * unitaryDiagSum 1 u⁻¹ * (rotPath n t)⁻¹
     continuous_toFun :=
@@ -589,8 +558,7 @@ theorem unitaryDiagSum_comm_joined [TopologicalSpace A] [IsTopologicalRing A] [C
     [ContinuousSMul ℂ A] {n : ℕ} (u v : unitary (Mat n A)) :
     Joined (unitaryDiagSum u v) (unitaryDiagSum v u) := by
   have hcont_inv : Continuous (fun t : unitInterval => (rotPath (A := A) n t)⁻¹) :=
-    Continuous.subtype_mk
-      (continuous_star.comp (continuous_subtype_val.comp (continuous_rotPath n))) _
+    (continuous_rotPath n).inv
   refine ⟨{
     toFun := fun t => rotPath n t * unitaryDiagSum u v * (rotPath n t)⁻¹
     continuous_toFun := ((continuous_rotPath n).mul continuous_const).mul hcont_inv

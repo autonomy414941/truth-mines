@@ -719,8 +719,7 @@ theorem halfExact {I A B : Type*}
       exact hQs.symm
     obtain ⟨R₀, hR₀_map⟩ := lift_mat_of_exact hex R hψR_eq_sR
     have hφM_inj : Function.Injective (mapMat M (Unitization.starMap φ)) :=
-      fun _ _ hXY => Matrix.ext fun i j =>
-        Unitization.starMap_injective hφ (congrFun (congrFun hXY i) j)
+      mapMat_injective M (Unitization.starMap_injective hφ)
     have hR₀ : IsStarProjection R₀ := by
       rw [isStarProjection_iff]
       constructor
@@ -898,8 +897,7 @@ theorem map_injective_of_splitExact {I A B : Type*}
     exact Matrix.ext fun i j => by simp [Unitization.algebraMap_eq_inl, Unitization.fst_inl]
   obtain ⟨v₀, hv₀⟩ := lift_mat_of_exact hex v' hψv'
   have hφM_inj : Function.Injective (mapMat N (Unitization.starMap φ)) :=
-    fun _ _ hXY => Matrix.ext fun i j =>
-      Unitization.starMap_injective hφ (congrFun (congrFun hXY i) j)
+    mapMat_injective N (Unitization.starMap_injective hφ)
   have hmv : MvNEq P Q := ⟨v₀,
     hφM_inj (by
       change mapMat N (Unitization.starMap φ) (star v₀ * v₀) = _

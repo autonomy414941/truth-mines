@@ -5,6 +5,7 @@ public import Mathlib.Analysis.CStarAlgebra.Projection
 public import Mathlib.Topology.Compactness.Compact
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.MatrixBasic
 
+import Mathlib.Algebra.Star.UnitaryStarAlgAut
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 /-!
@@ -78,17 +79,7 @@ lemma UnitaryEq.mvNEq [Monoid B] [StarMul B] {p q : B}
 
 lemma isStarProjection_conj_unitary [Ring B] [StarRing B] {p : B} (hp : IsStarProjection p)
     (u : unitary B) : IsStarProjection ((u : B) * p * star (u : B)) := by
-  rw [isStarProjection_iff]
-  have h1 : star (u : B) * (u : B) = 1 := (Unitary.mem_iff.mp u.2).1
-  refine ⟨?_, ?_⟩
-  · show ((u : B) * p * star (u : B)) * ((u : B) * p * star (u : B)) =
-      (u : B) * p * star (u : B)
-    calc ((u : B) * p * star (u : B)) * ((u : B) * p * star (u : B))
-        = (u : B) * p * (star (u : B) * (u : B)) * (p * star (u : B)) := by simp only [mul_assoc]
-      _ = (u : B) * (p * p) * star (u : B) := by rw [h1, mul_one]; simp only [mul_assoc]
-      _ = (u : B) * p * star (u : B) := by rw [hp.isIdempotentElem.eq]
-  · show star ((u : B) * p * star (u : B)) = (u : B) * p * star (u : B)
-    rw [star_mul, star_mul, star_star, hp.isSelfAdjoint.star_eq, mul_assoc]
+  simpa [Unitary.conjStarAlgAut_apply] using hp.map (Unitary.conjStarAlgAut ℤ B u)
 
 lemma norm_one_sub_two_mul_proj_le_one [CStarAlgebra B] {p : B} (hp : IsStarProjection p) :
     ‖(1 - 2 * p : B)‖ ≤ 1 := by
@@ -170,18 +161,13 @@ theorem exists_unitary_pathComponentOne_conj_of_norm_sub_lt_one [CStarAlgebra B]
     Ring.inverse_mul_cancel _ (hst_unit t)
   have hst_mul_stInv : ∀ t : unitInterval, st t * stInv t = 1 := fun t =>
     Ring.mul_inverse_cancel _ (hst_unit t)
-  have hstInv_sa : ∀ t : unitInterval, IsSelfAdjoint (stInv t) := by
-    intro t
-    show star (stInv t) = stInv t
-    have h1 : star (stInv t) * st t = 1 := by
-      rw [← (hst_sa t).star_eq, ← star_mul, hst_mul_stInv t, star_one]
-    exact (hst_unit t).mul_right_cancel (by rw [h1, hstInv_mul_st t])
+  have hstInv_sa : ∀ t : unitInterval, IsSelfAdjoint (stInv t) := fun t =>
+    (hst_sa t).ringInverse
   have hstInv_unit : ∀ t : unitInterval, IsUnit (stInv t) := fun t =>
-    ⟨⟨stInv t, st t, hstInv_mul_st t, hst_mul_stInv t⟩, rfl⟩
+    (hst_unit t).ringInverse
   let ut_val : unitInterval → B := fun t => zt t * stInv t
   have hut_mem : ∀ t : unitInterval, ut_val t ∈ unitary B := by
     intro t
-    rw [Unitary.mem_iff]
     have hsu : star (ut_val t) * ut_val t = 1 := by
       calc star (zt t * stInv t) * (zt t * stInv t)
           = stInv t * (star (zt t) * zt t) * stInv t := by
@@ -189,12 +175,7 @@ theorem exists_unitary_pathComponentOne_conj_of_norm_sub_lt_one [CStarAlgebra B]
         _ = stInv t * (st t * st t) * stInv t := by rw [hst_sq t]
         _ = (stInv t * st t) * (st t * stInv t) := by simp [mul_assoc]
         _ = 1 := by rw [hstInv_mul_st t, hst_mul_stInv t, one_mul]
-    have hunit_ut : IsUnit (ut_val t) := (hzt_unit t).mul (hstInv_unit t)
-    refine ⟨hsu, ?_⟩
-    obtain ⟨w, hw⟩ := hunit_ut
-    have hw_star : star (ut_val t) = ↑w⁻¹ :=
-      w.isUnit.mul_right_cancel (by rw [hw, hsu, ← hw, Units.inv_mul])
-    rw [hw_star, ← hw, Units.mul_inv]
+    exact ((hzt_unit t).mul (hstInv_unit t)).mem_unitary_of_star_mul_self hsu
   let ut : unitInterval → unitary B := fun t => ⟨ut_val t, hut_mem t⟩
   have hut_cont : Continuous ut :=
     Continuous.subtype_mk (hzt_cont.mul hstInv_cont) _
@@ -340,10 +321,7 @@ lemma mul_star_mul_self_eq_self {C : Type*} [NonUnitalCStarAlgebra C] {v : C}
       noncomm_ring
     rw [h1, hp2, hp2]
     abel
-  have hx0 : x = 0 := by
-    have hsq := CStarRing.norm_star_mul_self (x := x)
-    rw [hx, norm_zero] at hsq
-    exact norm_eq_zero.mp (by nlinarith [norm_nonneg x])
+  have hx0 : x = 0 := star_mul_self_eq_zero.mp hx
   exact (sub_eq_zero.mp hx0).symm
 
 end GeneralCStar

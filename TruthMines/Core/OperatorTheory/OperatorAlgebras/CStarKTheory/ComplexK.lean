@@ -10,6 +10,7 @@ public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K1
 
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # K-theory of `ℂ` and path-connectedness of `U(n, ℂ)`
@@ -255,15 +256,10 @@ theorem unitary_complex_joined_one {n : ℕ} (u : unitary (Mat n ℂ)) : Joined 
     continuous_toFun := by
       refine Continuous.subtype_mk ?_ _
       have hcd : Continuous (fun t : unitInterval => (diagPath t).1) :=
-        continuous_pi fun i => continuous_pi fun j => by
-          by_cases h : i = j
-          · subst h
-            simp only [diagPath, Matrix.diagonal_apply_eq]
-            exact Complex.continuous_exp.comp
-              (continuous_const.mul (Complex.continuous_ofReal.comp
-                ((continuous_const.sub continuous_subtype_val).mul continuous_const)))
-          · simp only [diagPath, Matrix.diagonal_apply_ne _ h]
-            exact continuous_const
+        Continuous.matrix_diagonal (continuous_pi fun i =>
+          Complex.continuous_exp.comp
+            (continuous_const.mul (Complex.continuous_ofReal.comp
+              ((continuous_const.sub continuous_subtype_val).mul continuous_const))))
       exact (continuous_const.mul hcd).mul continuous_const
     source' := by
       apply Subtype.ext
@@ -305,7 +301,6 @@ lemma proj_complex_trace_eq_rank {n : ℕ} {p : Mat n ℂ} (hp : IsStarProjectio
   have hproj : LinearMap.IsProj (LinearMap.range (Matrix.toLin' p)) (Matrix.toLin' p) :=
     ⟨fun x => LinearMap.mem_range_self _ x, by rintro _ ⟨x, rfl⟩; exact LinearMap.congr_fun he x⟩
   rw [← Matrix.trace_toLin'_eq p, LinearMap.IsProj.trace hproj]; rfl
-
 
 lemma rank_diagSum_complex {m n : ℕ} {p : Mat m ℂ} {q : Mat n ℂ}
     (hp : IsStarProjection p) (hq : IsStarProjection q) :

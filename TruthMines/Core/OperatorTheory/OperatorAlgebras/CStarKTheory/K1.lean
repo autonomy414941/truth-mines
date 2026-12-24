@@ -2,6 +2,9 @@ module
 
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K0
 
+import Mathlib.Topology.Algebra.Star.Unitary
+import Mathlib.Topology.Instances.Matrix
+
 /-!
 # The `K₁` group of a C*-algebra
 
@@ -721,11 +724,7 @@ lemma unitaryDiagSum_comm_joined_gen [TopologicalSpace A] [IsTopologicalRing A]
       change _ * star (S j' y) = 0
       simp [S, monomialMat, hy]
   obtain ⟨γ⟩ := shiftSwap_joined_one (A := A) m n
-  have hstar_cont : Continuous (fun t : unitInterval => star (γ t)) :=
-    Continuous.subtype_mk
-      (continuous_pi fun i => continuous_pi fun j =>
-        continuous_star.comp ((continuous_apply i).comp ((continuous_apply j).comp
-          (γ.continuous.subtype_val)))) _
+  have hstar_cont : Continuous (fun t : unitInterval => star (γ t)) := γ.continuous.star
   refine ⟨{
     toFun := fun t => unitaryCast (Nat.add_comm m n) (γ t * unitaryDiagSum u v * star (γ t))
     continuous_toFun := (continuous_unitaryCast _).comp
@@ -854,36 +853,9 @@ instance [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A] [Continuo
 instance [TopologicalSpace A] [ContinuousStar A] : Neg (K1Unital A) where
   neg := Quotient.lift
     (fun u => Quotient.mk (uOneSetoid A) ⟨u.1, star u.2⟩)
-    fun u v ⟨k, hu, hv, hj⟩ => by
-      refine Quotient.sound ⟨k, hu, hv, ?_⟩
-      obtain ⟨γ⟩ := hj
-      have hstar : ∀ {m : ℕ} (hm : m ≤ k) (w : unitary (Mat m A)),
-          unitaryEmbedTo hm (star w) = star (unitaryEmbedTo hm w) := fun {m} hm w => by
-        apply Subtype.ext; ext i j
-        change (unitaryEmbedTo hm (star w) : Mat k A) i j =
-          star ((unitaryEmbedTo hm w : Mat k A) j i)
-        rw [coe_unitaryEmbedTo_apply, coe_unitaryEmbedTo_apply]
-        by_cases hi : i.val < m
-        · by_cases hj : j.val < m
-          · simp [hi, hj]
-          · have hne : j ≠ i := fun h => hj (h ▸ hi)
-            simp [hi, hj, hne]
-        · by_cases hj : j.val < m
-          · have hne : i ≠ j := fun h => hi (h ▸ hj)
-            simp [hi, hj, hne]
-          · by_cases hij : i = j
-            · subst hij; simp [hi]
-            · simp [hi, hj, hij, Ne.symm hij]
-      rw [hstar hu u.2, hstar hv v.2]
-      exact ⟨{
-        toFun := fun t => star (γ t)
-        continuous_toFun := by
-          refine Continuous.subtype_mk ?_ _
-          exact continuous_pi fun i => continuous_pi fun j =>
-            continuous_star.comp ((continuous_apply i).comp ((continuous_apply j).comp
-              (γ.continuous.subtype_val)))
-        source' := by simp [γ.source]
-        target' := by simp [γ.target] }⟩
+    fun u v ⟨k, hu, hv, hj⟩ => Quotient.sound ⟨k, hu, hv, by
+      rw [Unitary.star_eq_inv, Unitary.star_eq_inv, map_inv, map_inv]
+      exact hj.inv⟩
 
 lemma classOf_one [TopologicalSpace A] (n : ℕ) :
     classOf (1 : unitary (Mat n A)) = 0 :=
@@ -977,10 +949,8 @@ def map [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A] [Continuou
       refine Quotient.sound ⟨k, hu, hv, ?_⟩
       rw [← unitaryMapMat_unitaryEmbedTo hu φ u.2, ← unitaryMapMat_unitaryEmbedTo hv φ v.2]
       obtain ⟨γ⟩ := hj
-      have hcont : Continuous (unitaryMapMat (n := k) φ) := by
-        refine Continuous.subtype_mk ?_ _
-        exact continuous_pi fun i => continuous_pi fun j =>
-          hφ.comp ((continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val))
+      have hcont : Continuous (unitaryMapMat (n := k) φ) :=
+        Continuous.subtype_mk (continuous_subtype_val.matrix_map hφ) _
       exact ⟨γ.map hcont⟩
   map_zero' := by
     change classOf (unitaryMapMat φ (1 : unitary (Mat 0 A))) = 0

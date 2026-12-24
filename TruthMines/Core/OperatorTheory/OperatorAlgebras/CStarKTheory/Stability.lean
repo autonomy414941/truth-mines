@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.ComplexK
 
+import Mathlib.Topology.Instances.Matrix
+
 /-!
 # Matrix stability of `K₀` and `K₁`
 
@@ -607,8 +609,7 @@ lemma k0StabMap_surjective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn :
       by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
         simp [P, hij, hrs, hit]
     · by_cases hrs : r' = s' <;> simp [P, hrs, Unitization.snd_inl]
-  have hιd_inj : Function.Injective (mapMat d ι) := fun X Y hXY => by
-    apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
+  have hιd_inj : Function.Injective (mapMat d ι) := mapMat_injective d hι_inj
   have hP : IsStarProjection P :=
     ⟨hιd_inj (by rw [map_mul, hιP, hP_mat.isIdempotentElem.eq]),
      hιd_inj (by rw [map_star, hιP, hP_mat.isSelfAdjoint.star_eq])⟩
@@ -858,8 +859,7 @@ lemma k0StabMap_injective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn : 
         · by_cases hrs : r' = s' <;> simp [v', hid, hrs]
       · by_cases hrs : r' = s' <;> simp [v', hij, hrs]
     · by_cases hrs : r' = s' <;> simp [v', hrs, Unitization.snd_inl]
-  have hιdk_inj : Function.Injective (mapMat (d + k) ι) := fun X Y hXY => by
-    apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
+  have hιdk_inj : Function.Injective (mapMat (d + k) ι) := mapMat_injective (d + k) hι_inj
   have hσE : mapMat (d + k) σ E = diagSum (mapMat d ι Q₀) (1 : Mat k (Mat n (Unitization ℂ C))) := by
     change mapMat (d + k) σ (diagSum (mapMat d α (stdProjℂ d t)) 1) = _
     rw [diagSum_mapMat, map_one]
@@ -945,10 +945,8 @@ private lemma joined_perm_conj {C : Type*} [CStarAlgebra C] {k : ℕ} (e : Fin k
   obtain ⟨γ⟩ := unitary_complex_joined_one (permUnitary e)
   have hcont : Continuous (unitaryMapMat (n := k) (StarAlgHom.ofId ℂ C)) :=
     Continuous.subtype_mk
-      (continuous_pi fun i => continuous_pi fun j =>
-        (map_continuous (StarAlgHom.ofId ℂ C)).comp
-          ((continuous_apply j).comp ((continuous_apply i).comp
-            (continuous_subtype_val : Continuous (Subtype.val : unitary (Mat k ℂ) → Mat k ℂ))))) _
+      ((continuous_subtype_val : Continuous (Subtype.val : unitary (Mat k ℂ) → Mat k ℂ)).matrix_map
+        (map_continuous (StarAlgHom.ofId ℂ C))) _
   refine ⟨{
     toFun := fun t => unitaryMapMat (StarAlgHom.ofId ℂ C) (γ t) * u *
       star (unitaryMapMat (StarAlgHom.ofId ℂ C) (γ t))
@@ -1639,8 +1637,8 @@ private def unitizationMatInclLift {C : Type*} [NonUnitalCStarAlgebra C] [Partia
 
 private lemma mapMat_unitizationMatIncl_injective {C : Type*} [NonUnitalCStarAlgebra C]
     [PartialOrder C] [StarOrderedRing C] {n : ℕ} (hn : 0 < n) (k : ℕ) :
-    Function.Injective (mapMat k (unitizationMatIncl (C := C) n)) := fun _ _ hXY =>
-  Matrix.ext fun i j => unitizationMatIncl_injective hn (congrFun (congrFun hXY i) j)
+    Function.Injective (mapMat k (unitizationMatIncl (C := C) n)) :=
+  mapMat_injective k (unitizationMatIncl_injective hn)
 
 private lemma mapMat_unitizationMatIncl_lift {C : Type*} [NonUnitalCStarAlgebra C]
     [PartialOrder C] [StarOrderedRing C] (n k : ℕ) (X : Mat k (Mat n (Unitization ℂ C)))
