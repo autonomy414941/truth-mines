@@ -47,6 +47,15 @@ omit [∀ n, Module ℤ (M n)] in
 theorem adicStage_smul_eq (n : ℕ) (a : ℤ_[ℓ]) (x : M n) :
     a • x = (PadicInt.toZModPow n a) • x := rfl
 
+omit [∀ n, Module ℤ (M n)] in
+/-- A finite stage is scaled by the natural representative of the residue. -/
+theorem adicStage_smul_nsmul (n : ℕ) (a : ℤ_[ℓ]) (x : M n) :
+    a • x = (PadicInt.toZModPow n a).val • x := by
+  let : NeZero (ℓ^n) := ⟨pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero⟩
+  let r := PadicInt.toZModPow n a
+  exact (congrArg (fun t : ZMod (ℓ^n) => t • x) (ZMod.natCast_zmod_val r).symm).trans
+    (Nat.cast_smul_eq_nsmul (ZMod (ℓ^n)) r.val x)
+
 theorem adicStage_transition (n : ℕ) (a : ℤ_[ℓ]) (x : M (n+1)) :
     q n (a • x) = a • q n x := by
   let : NeZero (ℓ^(n+1)) := ⟨pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero⟩
@@ -54,12 +63,9 @@ theorem adicStage_transition (n : ℕ) (a : ℤ_[ℓ]) (x : M (n+1)) :
   have hr : (r.val : ZMod (ℓ^n)) = PadicInt.toZModPow n a := by
     rw [ZMod.natCast_val]
     exact PadicInt.cast_toZModPow n (n+1) (Nat.le_succ n) a
-  rw [adicStage_smul_eq ℓ M (n+1), adicStage_smul_eq ℓ M n, ← hr]
-  change q n (r • x) = (r.val : ZMod (ℓ^n)) • q n x
-  have hupper : r • x = r.val • x :=
-    (congrArg (fun t : ZMod (ℓ^(n+1)) => t • x) (ZMod.natCast_zmod_val r).symm).trans
-      (Nat.cast_smul_eq_nsmul (ZMod (ℓ^(n+1))) r.val x)
-  rw [hupper, Nat.cast_smul_eq_nsmul]
+  rw [adicStage_smul_nsmul ℓ M (n+1), adicStage_smul_eq ℓ M n, ← hr]
+  change q n (r.val • x) = (r.val : ZMod (ℓ^n)) • q n x
+  rw [Nat.cast_smul_eq_nsmul]
   exact map_nsmul (q n) r.val x
 
 /-- The canonical module on compatible sequences of ℓ-power torsion groups. -/

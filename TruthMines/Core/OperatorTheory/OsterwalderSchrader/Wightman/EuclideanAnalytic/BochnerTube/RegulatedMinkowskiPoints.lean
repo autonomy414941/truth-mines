@@ -27,10 +27,8 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube
 
-def firstSpace (v : Euclidean4) : SpatialGap := WithLp.toLp 2 (fun i : Fin 3 => v i.succ)
-
 def absoluteNativeSpace {k : ℕ} (x : AbsoluteTuple (k+1)) : PacketSpace k :=
-  (firstSpace (x 0),spaceGaps x)
+  (spatialPart (x 0),spaceGaps x)
 
 def absoluteNativeTime {k : ℕ} (e : ℝ) (x : AbsoluteTuple (k+1)) : Fin k→ℂ :=
   shiftedTimes (realVectorCutoff (fun _ => e)) (absoluteRead k x)
@@ -91,7 +89,7 @@ theorem mixedRealCutoffs_pos {m n : ℕ} {e d : ℝ} (he : 0<e) (hd : 0<d) :
 
 private theorem joined_space_gaps {m n : ℕ} (x : AbsoluteTuple (m+1)) (y : AbsoluteTuple (n+1)) :
     spaceGaps (normalizedJoinedSlots x y)=
-      independentCutSpace (spaceGaps x) (firstSpace (y 0)-firstSpace (x 0)) (spaceGaps y) := by
+      independentCutSpace (spaceGaps x) (spatialPart (y 0)-spatialPart (x 0)) (spaceGaps y) := by
   have h := normalized_joined_all_increments x y
   dsimp only at h
   funext j
@@ -100,7 +98,7 @@ private theorem joined_space_gaps {m n : ℕ} (x : AbsoluteTuple (m+1)) (y : Abs
   · simpa [spaceGaps,independentCutSpace,Fin.append_left,PiLp.neg_apply] using
       congrArg (fun v : Euclidean4=>v i.succ) (congrFun h (Fin.castAdd (n+1) j))
   · refine Fin.cases ?_ (fun j => ?_) j
-    · simpa [spaceGaps,independentCutSpace,Fin.append_right,Fin.cons_zero,firstSpace] using
+    · simpa [spaceGaps,independentCutSpace,Fin.append_right,Fin.cons_zero,spatialPart] using
         congrArg (fun v : Euclidean4=>v i.succ) (congrFun h (Fin.natAdd m (0 : Fin (n+1))))
     · simpa [spaceGaps,independentCutSpace,Fin.append_right,Fin.cons_succ] using
         congrArg (fun v : Euclidean4=>v i.succ) (congrFun h (Fin.natAdd m j.succ))

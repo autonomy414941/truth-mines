@@ -93,12 +93,15 @@ structure FullNativePacketsData {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
 Hilbert vectors with all positive internal real parts. The real
 trace is the original density, and identifies both the true cut
 coefficient and the one-sided vacuum coefficient. -/
-theorem full_native_packets_from_time_tube {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+theorem full_native_packets_with_real_trace {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
     (T : TimeTubeFamily)
     (hTa : ∀ k x,AnalyticOnNhd ℂ (fun z=>T.eval k z x) (positiveProductTube k))
     (hTr : ∀ k x t,(∀ i,0<t i) → T.eval k (realVectorCutoff t) x=actualRealSchwinger h t x) :
-    ∃ W,FullNativePacketsData h T W := by
+    ∃ W,FullNativePacketsData h T W ∧
+      (∀ m a,0<a → ∀ p,DifferentiableOn ℂ (W m a p) (positiveProductTube m)) ∧
+      (∀ m a p t,0<a → (∀ i,0<t i) →
+        W m a p (realVectorCutoff t)=realSharpPacket h V a p t) := by
   let J (k : ℕ) (x : Fin k→SpatialGap) (z : Fin k→ℂ) := T.eval k z x
   have hJa (k : ℕ) (_ : 0<k) (x : Fin k→SpatialGap) :
       AnalyticOnNhd ℂ (J k x) (rightArgumentDomain (fullAngleBase k)) := by
@@ -109,7 +112,7 @@ theorem full_native_packets_from_time_tube {F : ScalarFamily} (h : ScalarOSAnaly
     rw [full_argument_domain]
     exact (T.joint_cont k).comp continuous_swap.continuousOn (fun w hw=>⟨hw.2,hw.1⟩)
   obtain ⟨W,hW⟩ := native_stage_from_trace h hV full_angle_props hJa hJc (fun k _=>hTr k)
-  refine ⟨W,⟨?_,?_,?_,?_,?_⟩⟩
+  refine ⟨W,⟨?_,?_,?_,?_,?_⟩,?_,?_⟩
   · intro m
     rw [←full_state_domain]
     exact hW.joint m
@@ -170,5 +173,21 @@ theorem full_native_packets_from_time_tube {F : ScalarFamily} (h : ScalarOSAnaly
       (fun _ hx _ hy=>(full_angle_props m).solid hx hy) (J m)
       (fun x=>by rw [full_argument_domain]; exact T.time_hol m x) (hTr m)
       ha p hWa (fun t ht=>hW.real m a p t ha ht) (full_argument_domain m ▸ hz)
+
+  · intro m a ha p
+    rw [←full_state_domain]
+    exact hW.holomorphic m a ha p
+  · exact hW.real
+
+/-- The existing scalar-tube interface is the projection of the same
+actual complex-packet construction with its native real trace. -/
+theorem full_native_packets_from_time_tube {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
+    (T : TimeTubeFamily)
+    (hTa : ∀ k x,AnalyticOnNhd ℂ (fun z=>T.eval k z x) (positiveProductTube k))
+    (hTr : ∀ k x t,(∀ i,0<t i) → T.eval k (realVectorCutoff t) x=actualRealSchwinger h t x) :
+    ∃ W,FullNativePacketsData h T W := by
+  obtain ⟨W,hW,_,_⟩ := full_native_packets_with_real_trace h hV T hTa hTr
+  exact ⟨W,hW⟩
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube

@@ -252,6 +252,73 @@ Reference: Mumford, *Abelian Varieties*, Ch. I, §1(E), pp. 4–8 (the
 Fourier proof credited there to C. P. Ramanujam); see also
 [Schnell, *Lecture 3*, Lemma 3.2](https://www.math.stonybrook.edu/~cschnell/mat615/lectures/lecture3.pdf#page=2).
 
+## Torus forms in the Chern–Weil complex
+
+At the form level, `Semiregularity/TorusComparison.lean` already identifies
+the periodic smooth forms of `ComplexTori/DeRhamForms.lean` with the smooth
+forms of the shared Chern–Weil development on the same quotient atlas via
+`Semiregularity.Torus.smoothEquiv`, intertwines their exterior derivatives
+(`Semiregularity.Torus.exteriorD`), and constructs closed constant forms
+(`Semiregularity.Torus.invariant`, `invariant_field`, `invariant_closed`).
+
+Built on that existing equivalence, `ComplexTori/ChernWeilDeRham.lean`
+adds the quotient-level comparison: real-scalar compatibility, preservation
+of closed and exact forms (`toChernWeil_exact_iff`), and, combined with
+`torusDeRhamEquiv`, `torusSmoothDeRhamEquiv`: every class of
+`SmoothDeRhamCohomology` on a compact torus has exactly one constant
+representative. Chern–Weil characteristic classes of bundles on tori are
+therefore represented by constant forms.
+
+Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://www.math.utoronto.ca/mein/teaching/LectureNotes/action.pdf#page=41).
+
+## Appell–Humbert line bundles and Lefschetz (1,1)
+
+`ComplexTori/AppellHumbert.lean` takes a real alternating form `E` of
+Hodge type `(1,1)` that is integral on the lattice, together with an
+integral bilinear form `B` on the lattice with `B - Bᵀ = E`. From these
+data it glues the native
+holomorphic line bundle `L(H, α)` on `V ⧸ L`. The cocycle is the classical
+factor of automorphy `exp (π H(v, λ) + π/2 H(λ, λ) + π i B(λ, λ))`, where
+`H(u, v) = E(iu, v) + i E(u, v)`. A splitting always exists
+(`exists_splitting`).
+
+The form data are those of a `RiemannForm` without its positivity
+`E(v, iv) > 0`; `IntegralHodgeForm.ofRiemannForm` forgets positivity to
+feed a polarized torus directly into `appellHumbert_firstChern`
+(`exists_appellHumbert_firstChern_ofRiemannForm`). The Hermitian form differs from the one in
+`ComplexTori/Hermitian.lean`, which is `E(u, iv) + i E(u, v)`: the real
+parts are opposite. For a Riemann form `E`, the form `H` used here is
+therefore negative definite, and `L(H, α)` is the negative bundle.
+
+`ComplexTori/AppellHumbertChern.lean` computes the Chern–Weil first Chern
+character of this bundle: `appellHumbert_firstChern` says
+`ch₁ (L(H, α)) = [E]`. The left side is the existing
+`bundleChernCharacterComponent`, computed from an arbitrary weighted chart
+presentation. The proof compares its Gram function with the
+Appell–Humbert metric `exp (-π H(v, v))`. Their ratio is a positive
+function on the torus, and its logarithmic `(1,0)`-derivative is a
+global smooth one-form. The metric has constant curvature `2πi E`.
+
+This uses Karoubi's normalization `1/(2πi)` of the shared Chern
+character. The more common normalization `i/(2π)` has the opposite sign,
+so in that convention the first Chern class of `L(H, α)` is `-[Im H]`.
+
+Consequences, in the Chern–Weil de Rham quotient:
+
+- `lefschetz_oneOne`: a class in `H²` whose invariant representative is
+  of type `(1,1)` and integral on the lattice is the first Chern class
+  of a holomorphic line bundle (Lefschetz `(1,1)` for tori, existence
+  part). Realness is not a hypothesis: it follows from integrality,
+  because the lattice spans `V`.
+- `exists_appellHumbert_firstChern_eq_nsmul` and its class-level form
+  `rational_lefschetz_oneOne`: if the representative is only rational on
+  the lattice, a positive integer multiple of the class is such a first
+  Chern class.
+
+Singular cohomology, the converse direction, and the Picard group are not
+addressed. Reference: Birkenhake–Lange, *Complex Abelian Varieties*,
+§2.1–2.2 (2nd ed.).
+
 ## Hard Lefschetz for flat Hermitian metrics
 
 [ComplexTori/Lefschetz.lean](ComplexTori/Lefschetz.lean) proves Hard Lefschetz on the same smooth complex

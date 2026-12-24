@@ -98,7 +98,7 @@ compatible with this geometric fibre.
 
 ## Continuous absolute Galois comparison for Kummer coefficients
 
-[GaloisKummerComparison.lean](GaloisKummerComparison.lean) compares the existing field Kummer isomorphism with the native continuous-cohomology isomorphism for the actual Galois action on roots of unity, using the same quotient by powers. It sends the existing étale connecting class to the Galois connecting class. At integral coefficient level [GaloisTateComparison.lean](GaloisTateComparison.lean) identifies the compatible roots representation with muTateGlobal over the separable closure, respecting automorphisms via muTateGlobalMap. See [the continuous Galois Kummer package](../../NumberTheory/PadicHodge/README.md#continuous-galois-kummer-theory-track-122) for the integral continuous H¹ theorem. These are Kummer-coefficient comparisons, not a general comparison theorem for all sheaves.
+[GaloisKummerComparison.lean](GaloisKummerComparison.lean) compares the existing field Kummer isomorphism with the native continuous-cohomology isomorphism for the actual Galois action on roots of unity, using the same quotient by powers. It sends the existing étale connecting class to the Galois connecting class. At integral coefficient level [GaloisTateComparison.lean](GaloisTateComparison.lean) identifies the compatible roots representation with muTateGlobal over the separable closure, respecting automorphisms via muTateGlobalMap. See [the continuous Galois Kummer package](../../NumberTheory/PadicHodge/README.md#continuous-galois-kummer-theory-track-122) for the integral continuous H¹ theorem. The continuous Galois package also proves the actual rank-one integral Tate module and rational Tate tensor localization of continuous H¹. The absolute cyclotomic character used by both the Galois and geometric representations is defined in [AbsoluteCyclotomicCharacter.lean](AbsoluteCyclotomicCharacter.lean), re-exported by the existing geometric module. These are Kummer-coefficient comparisons, not a general comparison theorem for all sheaves.
 
 ## Adic cohomology and geometric Galois actions
 
@@ -111,6 +111,29 @@ cohomology specializes definitionally to Mathlib's
 continuous functions into the adic field. The geometric Galois action
 comes from the actual base-change scheme, with a cyclotomic twist and
 invariant submodule at the representation level.
+
+## Actual discrete and adic coefficient sheaf comparison
+
+[AdicCoefficientComparison.md](AdicCoefficientComparison.md) gives the
+canonical identification of discrete constant sheaves with actual continuous
+coefficient sheaves, the limit of the finite constant coefficient layers
+as the integral adic coefficient sheaf, and the rational coefficient
+sheaf as the sheaf colimit under multiplication by the prime. The comparison
+respects the actual residue transitions and rational denominator maps.
+These are sheaf-level theorems in the same coefficient category used by
+the native adic cohomology, not a claim that higher cohomology commutes
+with those limits or colimits.
+
+## Genuine geometric Tate coefficients and the cyclotomic comparison
+
+[GeometricTateCoefficients.md](GeometricTateCoefficients.md) identifies
+the actual roots-of-unity kernels with finite geometric constant sheaves,
+and their true inverse limit and rationalized sheaf with integral and
+rational adic coefficients using a compatible primitive root basis.
+The geometric scheme pullback on the actual roots has the native
+cyclotomic factor. The resulting comparison identifies the
+cohomology of the true rational Tate sheaf in every degree with the
+existing scalar-twisted model for twist one, including fixed classes.
 
 ## What is not yet included
 
