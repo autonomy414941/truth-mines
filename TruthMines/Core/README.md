@@ -62,6 +62,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Geometry
 
+* [EtaleMotives/](Geometry/EtaleMotives/README.md) — Kummer exactness and field étale cohomology, finite étale Galois equivalence over arbitrary fields, native étale sites and jointly surjective covers
 * [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](Geometry/Hodge/HKR/AtiyahPowerProjection.lean), and the [scheme Hochschild character of a bundle](Geometry/Hodge/HKR/SchemeAtiyahCharacter.lean)
 * [Lorentzian/](Geometry/Lorentzian/README.md) — Lorentzian metrics, Levi-Civita, Riemann/Ricci/Bianchi, Killing, Bel–Robinson, Ernst reduction
 * **Spherical harmonic & periodic geometry**: [SphericalRotationalAverage](Geometry/SphericalRotationalAverage.lean) (`sphericalOmega`), [SphericalBesselProfiles](Geometry/SphericalBesselProfiles.lean), [TorusSpectralDual](Geometry/TorusSpectralDual.lean) (Parseval, planar hypermetric cuts), [EuclideanPeriodization](Geometry/EuclideanPeriodization.lean)
