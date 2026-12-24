@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MorreyAnisotropicDM.AlgebraicFoundations
+public import TruthMines.Results.MorreyAnisotropicDM.AlgebraicFoundations
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.FinCases
@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Strict Separation from `GL(2) × GL(2)`-Transformed Isotropic Quartics Plus Polyconvex Functions
 
-This module proves `not_in_biGL2_isotropic_plus_polyconvex_cone`: for every non-zero anisotropy
+This module proves `not_in_biGL2_isotropic_plus_polyconvex_cone_proof`: for every non-zero anisotropy
 `α ∈ (-1, 1) \ {0}`, at the sharp boundary `γ = sharpGammaPlus α`, `anisoDM α γ` cannot be written
 as `∑ k, isotropicQuartic (c₁ k) (c₂ k) (c₃ k) (L k * X * R k) + g X` for any finite family of
 rank-one convex `SO(2) × SO(2)`-invariant homogeneous quartics, arbitrary matrices
@@ -31,8 +31,9 @@ rank-one convex `SO(2) × SO(2)`-invariant homogeneous quartics, arbitrary matri
    lines forces every summand `f_k(X) = q_k(L_k X R_k)` to have vanishing rank-one second
    derivative along `(A_u, H_u)` for all `u ∈ ℝ`. Orthogonally splitting the rank-one Hessian of an
    isotropic quartic into `B₁ + B₂` forces singular `(L_k, R_k)` summands to vanish identically and
-   nonsingular summands to satisfy `L_kᵀ L_k = a_k I₂`, `R_k R_kᵀ = b_k I₂`, and
-   `f_k(X) = λ_k · anisoBoundaryIso α γ X` with `λ_k ≥ 0`.
+   nonzero summands with nonsingular `(L_k, R_k)` to satisfy `L_kᵀ L_k = a_k I₂`,
+   `R_k R_kᵀ = b_k I₂`, and `f_k(X) = λ_k · anisoBoundaryIso α γ X` with `λ_k ≥ 0`
+   (identically zero summands satisfy the latter trivially with `λ_k = 0`).
 3. **Three-Case Contradiction on `Λ = ∑_k λ_k ≥ 0`:**
    * `Λ < 1`: on `{divTrace X = 0}`, `g = (1 - Λ) · anisoDM α γ`, violating polyconvexity via
      `rot90` and `diagRefl`.
@@ -48,7 +49,7 @@ noncomputable section
 
 open Matrix Set
 
-namespace TruthMines.MorreyAnisotropicDM
+namespace TruthMines.Results.MorreyAnisotropicDM
 
 /-- The `SO(2) × SO(2)`-invariant homogeneous quartic `P_iso(α, γ)` matching `anisoDM α γ` on all
 trace-free matrices `{divTrace X = 0}`. -/
@@ -757,7 +758,7 @@ private lemma isotropicQuartic_comp_eq_smul_boundaryIso {α γ c₁ c₂ c₃ : 
 `α ∈ (-1, 1) \ {0}`, the sharp boundary energy `anisoDM α (sharpGammaPlus α)` cannot be written as
 any finite sum of arbitrary `2 × 2`-transformed rank-one convex `SO(2) × SO(2)`-invariant
 homogeneous quartics plus a polyconvex function `g : ℝ^{2×2} → ℝ`. -/
-theorem not_in_biGL2_isotropic_plus_polyconvex_cone {α : ℝ} (hα : |α| < 1) (hα0 : α ≠ 0) :
+theorem not_in_biGL2_isotropic_plus_polyconvex_cone_proof {α : ℝ} (hα : |α| < 1) (hα0 : α ≠ 0) :
     ¬ ∃ (m : ℕ) (c₁ c₂ c₃ : Fin m → ℝ) (L R : Fin m → Mat2) (g : Mat2 → ℝ),
       (∀ k : Fin m, RankOneConvex (isotropicQuartic (c₁ k) (c₂ k) (c₃ k))) ∧
       Polyconvex g ∧
@@ -1052,4 +1053,4 @@ theorem not_in_biGL2_isotropic_plus_polyconvex_cone {α : ℝ} (hα : |α| < 1) 
     have h2mb : 0 < (2 - β) ^ 2 := sq_pos_of_pos (by linarith)
     nlinarith
 
-end TruthMines.MorreyAnisotropicDM
+end TruthMines.Results.MorreyAnisotropicDM

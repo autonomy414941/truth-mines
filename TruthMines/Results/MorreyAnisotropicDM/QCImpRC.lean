@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MorreyAnisotropicDM.Basic
+public import TruthMines.Results.MorreyAnisotropicDM.Basic
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -43,7 +43,7 @@ noncomputable section
 open Filter Function Matrix MeasureTheory Set Topology
 open scoped Interval
 
-namespace TruthMines.MorreyAnisotropicDM
+namespace TruthMines.Results.MorreyAnisotropicDM
 
 /-! ### 1. Continuous midpoint-convex functions on `ℝ` are `ConvexOn ℝ Set.univ` -/
 
@@ -1075,4 +1075,4 @@ theorem Quasiconvex.rankOneConvex {f : Mat2 → ℝ} (hf_cont : Continuous f) (h
   exact le_of_tendsto_of_tendsto tendsto_const_nhds hlim_full
     (Eventually.of_forall fun n => phase_avg_wave_le hf_cont hf_qc A a b hf_le_M (hδ_pos n) (hδ_lt1 n))
 
-end TruthMines.MorreyAnisotropicDM
+end TruthMines.Results.MorreyAnisotropicDM

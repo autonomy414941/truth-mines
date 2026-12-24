@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.MorreyAnisotropicDM.Basic
-public import TruthMines.MorreyAnisotropicDM.PutinarCertificate
+public import TruthMines.Results.MorreyAnisotropicDM.Basic
+public import TruthMines.Results.MorreyAnisotropicDM.SchmudgenCertificate
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -36,7 +36,7 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 # Periodic Heat-Semigroup Monotonicity and Sufficient Condition for Morrey Quasiconvexity
 
 This module closes the sufficient implication (`threshold → Quasiconvex`) for the two-parameter
-anisotropic chiral Dacorogna–Marcellini quartic family `anisoDM α γ` on `ℝ^{2×2}`:
+divergence/curl-anisotropic Dacorogna–Marcellini quartic family `anisoDM α γ` on `ℝ^{2×2}`:
 
 * For `0 ≤ α ≤ 1` and `3 γ² + 2 α γ + 4 α - 4 ≤ 0`, evolving any finite 2D trigonometric-polynomial
   Jacobian perturbation `jacTrigPoly t L` along the periodic heat semigroup `∂_t = Δ` yields
@@ -57,7 +57,7 @@ noncomputable section
 open Filter Function Matrix MeasureTheory Set Topology
 open scoped Interval
 
-namespace TruthMines.MorreyAnisotropicDM
+namespace TruthMines.Results.MorreyAnisotropicDM
 
 /-! ### 1. Unit-square iterated integral bridge and 1-periodic derivative vanishing -/
 
@@ -2615,4 +2615,4 @@ theorem threshold_imp_quasiconvex_anisoDM
     dsimp only
     rw [jac_rotMap90_eq hφ x, ← Matrix.mul_add, ← anisoDM_neg_alpha β γ (A + jac φ x)]
 
-end TruthMines.MorreyAnisotropicDM
+end TruthMines.Results.MorreyAnisotropicDM

@@ -1,14 +1,7 @@
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Convex.Function
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import TruthMines.Results.MorreyAnisotropicDM.Statement
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.MeasureTheory.Constructions.Pi
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -16,19 +9,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Core Definitions and Structural Identities for the Two-Parameter Anisotropic Chiral Dacorogna–Marcellini Energy on `ℝ^{2×2}`
+# Witness Matrices, Sign-Flip Duality, and Non-Polyconvexity Bounds for `anisoDM`
 
-This module defines Morrey quasiconvexity (`Quasiconvex`), rank-one convexity (`RankOneConvex`),
-Ball polyconvexity (`Polyconvex`), the physical-`O(2)`-isotropic chiral/divergence-curl anisotropic
-Dacorogna–Marcellini quartic family `anisoDM α γ` on `ℝ^{2×2}`, and the three-dimensional
-`SO(2) × SO(2)`-invariant quartic space `isotropicQuartic c₁ c₂ c₃`.
-
-It also proves the foundational symmetry and non-polyconvexity properties:
-* `anisoDM_zero`: at `α = 0`, `anisoDM 0 γ` reduces to `‖X‖_F² (‖X‖_F² - 2 γ det X)`.
-* `anisoDM_neg_alpha`: chiral sign duality `anisoDM (-α) γ X = anisoDM α γ (rot90 * X)`.
-* `anisoDM_conj_orthogonal`: planar `O(2)` frame-conjugation invariance `X ↦ Q X Qᵀ`.
-* `not_polyconvex_anisoDM`: sufficient condition (`1 - |α| < γ` or `γ < -1`) for non-polyconvexity.
-* `one_sub_abs_lt_sharpGammaPlus`: strict gap `1 - |α| < sharpGammaPlus α` for all `|α| < 1`.
+This module provides internal witness matrices (`rot90`, `idMat`, `diagRefl`), the sign-flip
+duality `anisoDM_neg_alpha`, the non-polyconvexity proof `not_polyconvex_anisoDM`, and the boundary
+inequality `one_sub_abs_lt_sharpGammaPlus`.
 -/
 
 @[expose] public section
@@ -36,65 +21,7 @@ noncomputable section
 
 open Matrix MeasureTheory Set
 
-namespace TruthMines.MorreyAnisotropicDM
-
-/-- Real `2 × 2` matrices `ℝ^{2×2}`. -/
-abbrev Mat2 : Type := Matrix (Fin 2) (Fin 2) ℝ
-
-/-- The open unit square `(0, 1)² ⊆ ℝ²`. -/
-def unitSquare : Set (Fin 2 → ℝ) := Set.pi Set.univ fun _ => Set.Ioo (0 : ℝ) 1
-
-/-- Spatial Jacobian matrix `(∂ⱼ φᵢ(x))` of a planar map `φ : ℝ² → ℝ²`. -/
-def jac (φ : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) : Mat2 :=
-  Matrix.of fun i j => fderiv ℝ φ x (Pi.single j 1) i
-
-/-- Rank-one matrix `a ⊗ b` with `(i, j)`-entry `a i * b j`. -/
-def rankOne (a b : Fin 2 → ℝ) : Mat2 :=
-  Matrix.of fun i j => a i * b j
-
-/-- Morrey quasiconvexity on `ℝ^{2×2}`, tested against `C¹` maps `φ : ℝ² → ℝ²` whose topological
-support lies in `(0, 1)²` (note `tsupport φ ⊆ unitSquare` implies compact support). -/
-def Quasiconvex (f : Mat2 → ℝ) : Prop :=
-  ∀ (A : Mat2) (φ : (Fin 2 → ℝ) → (Fin 2 → ℝ)),
-    ContDiff ℝ 1 φ → tsupport φ ⊆ unitSquare →
-      f A ≤ ∫ x in unitSquare, f (A + jac φ x)
-
-/-- Rank-one convexity on `ℝ^{2×2}`: convexity along every rank-one line `t ↦ A + t (a ⊗ b)`. -/
-def RankOneConvex (f : Mat2 → ℝ) : Prop :=
-  ∀ (A : Mat2) (a b : Fin 2 → ℝ),
-    ConvexOn ℝ Set.univ (fun t : ℝ => f (A + t • rankOne a b))
-
-/-- Ball polyconvexity on `ℝ^{2×2}`: representation as a convex function of `(X, det X)` on
-`ℝ^{2×2} × ℝ` (note `conv {(X, det X)} = ℝ^{2×2} × ℝ`). -/
-def Polyconvex (f : Mat2 → ℝ) : Prop :=
-  ∃ g : Mat2 × ℝ → ℝ, ConvexOn ℝ Set.univ g ∧ ∀ X : Mat2, f X = g (X, X.det)
-
-/-- Planar divergence coordinate `d(X) = Tr X = X₀₀ + X₁₁`. -/
-def divTrace (X : Mat2) : ℝ := X 0 0 + X 1 1
-
-/-- Planar curl coordinate `ω(X) = X₁₀ - X₀₁`. -/
-def curlSkew (X : Mat2) : ℝ := X 1 0 - X 0 1
-
-/-- Traceless symmetric shear squared norm `|ζ(X)|² = (X₀₀ - X₁₁)² + (X₀₁ + X₁₀)²`. -/
-def shearNormSq (X : Mat2) : ℝ := (X 0 0 - X 1 1) ^ 2 + (X 0 1 + X 1 0) ^ 2
-
-/-- Squared Frobenius norm `‖X‖_F² = ∑_{i, j} X_{i j}²`. -/
-def frobNormSq (X : Mat2) : ℝ := X 0 0 ^ 2 + X 0 1 ^ 2 + X 1 0 ^ 2 + X 1 1 ^ 2
-
-/-- Anisotropic physical-`O(2)`-invariant quadratic form
-`Q_α(X) = (1 + α) d(X)² + (1 - α) ω(X)² + |ζ(X)|²`. -/
-def anisoQuad (α : ℝ) (X : Mat2) : ℝ :=
-  (1 + α) * divTrace X ^ 2 + (1 - α) * curlSkew X ^ 2 + shearNormSq X
-
-/-- The two-parameter anisotropic chiral Dacorogna–Marcellini quartic energy on `ℝ^{2×2}`:
-`P_{α, γ}(X) = (1 / 4) Q_α(X) (Q_α(X) - 4 γ det X)`. -/
-def anisoDM (α γ : ℝ) (X : Mat2) : ℝ :=
-  (1 / 4 : ℝ) * anisoQuad α X * (anisoQuad α X - 4 * γ * X.det)
-
-/-- Sharp upper rank-one convexity and quasiconvexity threshold
-`γ_RC⁺(α) = (-|α| + √(α² - 12 |α| + 12)) / 3` for `|α| ≤ 1`. -/
-def sharpGammaPlus (α : ℝ) : ℝ :=
-  (-|α| + Real.sqrt (α ^ 2 - 12 * |α| + 12)) / 3
+namespace TruthMines.Results.MorreyAnisotropicDM
 
 /-- Quarter-turn planar rotation matrix `J ∈ SO(2)`. -/
 def rot90 : Mat2 := !![(0 : ℝ), -1; 1, 0]
@@ -105,14 +32,7 @@ def idMat : Mat2 := !![(1 : ℝ), 0; 0, 1]
 /-- Traceless reflection matrix `diag(1, -1)`. -/
 def diagRefl : Mat2 := !![(1 : ℝ), 0; 0, -1]
 
-/-- At `α = 0`, `anisoDM 0 γ` coincides identically with the classical isotropic
-Dacorogna–Marcellini energy `‖X‖_F² (‖X‖_F² - 2 γ det X)`. -/
-theorem anisoDM_zero (γ : ℝ) (X : Mat2) :
-    anisoDM 0 γ X = frobNormSq X * (frobNormSq X - 2 * γ * X.det) := by
-  simp only [anisoDM, anisoQuad, divTrace, curlSkew, shearNormSq, frobNormSq, Matrix.det_fin_two]
-  ring
-
-/-- Exact chiral duality: flipping `α ↦ -α` is induced by left multiplication by `rot90 ∈ SO(2)`,
+/-- Sign-flip duality: sending `α ↦ -α` is induced by left multiplication by `rot90 ∈ SO(2)`,
 which swaps `divTrace` and `curlSkew` while preserving `det`. -/
 theorem anisoDM_neg_alpha (α γ : ℝ) (X : Mat2) :
     anisoDM (-α) γ X = anisoDM α γ (rot90 * X) := by
@@ -120,83 +40,6 @@ theorem anisoDM_neg_alpha (α γ : ℝ) (X : Mat2) :
     Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one]
   ring
-
-/-- Physical planar `O(2)`-isotropy: for every orthogonal matrix `Q ∈ O(2)`, `anisoDM α γ` is
-invariant under simultaneous frame conjugation `X ↦ Q X Qᵀ`. -/
-theorem anisoDM_conj_orthogonal (α γ : ℝ) (Q X : Mat2)
-    (hQ₁ : Q * Q.transpose = 1) (hQ₂ : Q.transpose * Q = 1) :
-    anisoDM α γ (Q * X * Q.transpose) = anisoDM α γ X := by
-  have h1 : Q 0 0 ^ 2 + Q 0 1 ^ 2 = 1 := by
-    have h := congr_fun (congr_fun hQ₁ 0) 0
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
-  have h2 : Q 1 0 ^ 2 + Q 1 1 ^ 2 = 1 := by
-    have h := congr_fun (congr_fun hQ₁ 1) 1
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
-  have h3 : Q 0 0 * Q 1 0 + Q 0 1 * Q 1 1 = 0 := by
-    have h := congr_fun (congr_fun hQ₁ 0) 1
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
-  have h4 : Q 0 0 ^ 2 + Q 1 0 ^ 2 = 1 := by
-    have h := congr_fun (congr_fun hQ₂ 0) 0
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
-  have h5 : Q 0 1 ^ 2 + Q 1 1 ^ 2 = 1 := by
-    have h := congr_fun (congr_fun hQ₂ 1) 1
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
-  have h6 : Q 0 0 * Q 0 1 + Q 1 0 * Q 1 1 = 0 := by
-    have h := congr_fun (congr_fun hQ₂ 0) 1
-    simp [Matrix.mul_apply, Fin.sum_univ_two] at h; linarith
-  have hdet : (Q 0 0 * Q 1 1 - Q 0 1 * Q 1 0) ^ 2 = 1 := by
-    calc (Q 0 0 * Q 1 1 - Q 0 1 * Q 1 0) ^ 2
-        = (Q 0 0 ^ 2 + Q 0 1 ^ 2) * (Q 1 0 ^ 2 + Q 1 1 ^ 2) -
-            (Q 0 0 * Q 1 0 + Q 0 1 * Q 1 1) ^ 2 := by ring
-      _ = 1 := by rw [h1, h2, h3]; ring
-  have hd : divTrace (Q * X * Q.transpose) = divTrace X := by
-    simp only [divTrace, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
-    linear_combination (X 0 0) * h4 + (X 1 1) * h5 + (X 0 1 + X 1 0) * h6
-  have hw : curlSkew (Q * X * Q.transpose) ^ 2 = curlSkew X ^ 2 := by
-    have hcw : curlSkew (Q * X * Q.transpose) =
-        (Q 0 0 * Q 1 1 - Q 0 1 * Q 1 0) * curlSkew X := by
-      simp only [curlSkew, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]; ring
-    rw [hcw, mul_pow, hdet, one_mul]
-  have hfl : ∀ Y : Mat2, frobNormSq (Q * Y) = frobNormSq Y := by
-    intro Y
-    simp only [frobNormSq, Matrix.mul_apply, Fin.sum_univ_two]
-    linear_combination (Y 0 0 ^ 2 + Y 0 1 ^ 2) * h4 + (Y 1 0 ^ 2 + Y 1 1 ^ 2) * h5 +
-      2 * (Y 0 0 * Y 1 0 + Y 0 1 * Y 1 1) * h6
-  have hfr : ∀ Z : Mat2, frobNormSq (Z * Q.transpose) = frobNormSq Z := by
-    intro Z
-    simp only [frobNormSq, Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]
-    linear_combination (Z 0 0 ^ 2 + Z 1 0 ^ 2) * h4 + (Z 0 1 ^ 2 + Z 1 1 ^ 2) * h5 +
-      2 * (Z 0 0 * Z 0 1 + Z 1 0 * Z 1 1) * h6
-  have hdecomp : ∀ M : Mat2,
-      divTrace M ^ 2 + curlSkew M ^ 2 + shearNormSq M = 2 * frobNormSq M := by
-    intro M; simp only [divTrace, curlSkew, shearNormSq, frobNormSq]; ring
-  have hs : shearNormSq (Q * X * Q.transpose) = shearNormSq X := by
-    have hfn : frobNormSq (Q * X * Q.transpose) = frobNormSq X :=
-      (hfr (Q * X)).trans (hfl X)
-    linarith [hdecomp (Q * X * Q.transpose), hdecomp X, congrArg (· ^ 2) hd, hw, hfn]
-  have hdt : (Q * X * Q.transpose).det = X.det := by
-    have hqd : Q.det ^ 2 = 1 := by simpa [Matrix.det_fin_two] using hdet
-    calc (Q * X * Q.transpose).det
-        = Q.det * X.det * Q.transpose.det := by rw [Matrix.det_mul, Matrix.det_mul]
-      _ = Q.det ^ 2 * X.det := by rw [Matrix.det_transpose]; ring
-      _ = X.det := by rw [hqd]; ring
-  simp only [anisoDM, anisoQuad, hd, hw, hs, hdt]
-
-/-- For every `α ≠ 0` and every `γ ∈ ℝ`, `anisoDM α γ` strictly breaks two-sided
-`SO(2) × SO(2)` invariance (witnessed at the rank-one matrix `E₀₀` under left multiplication by
-`rot90 ∈ SO(2)`). -/
-lemma anisoDM_not_biSO2_invariant {α : ℝ} (hα : α ≠ 0) (γ : ℝ) :
-    ∃ X : Mat2, anisoDM α γ (rot90 * X) ≠ anisoDM α γ X := by
-  refine ⟨!![(1 : ℝ), 0; 0, 0], ?_⟩
-  intro h
-  have hdiff : anisoDM α γ (rot90 * !![(1 : ℝ), 0; 0, 0]) -
-      anisoDM α γ !![(1 : ℝ), 0; 0, 0] = -2 * α := by
-    simp only [anisoDM, anisoQuad, divTrace, curlSkew, shearNormSq, rot90, Matrix.det_fin_two,
-      Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_fin_one]
-    ring
-  rw [h, sub_self] at hdiff
-  exact hα (by linarith)
 
 /-- Sufficient condition for non-polyconvexity: whenever `|α| ≤ 1` and either `1 - |α| < γ` or
 `γ < -1`, `anisoDM α γ` is not polyconvex on `ℝ^{2×2}`. -/
@@ -386,7 +229,7 @@ theorem not_polyconvex_anisoDM {α γ : ℝ} (hα : |α| ≤ 1)
     nlinarith [hc, hfZp, h1, h2, sq_pos_of_pos hs, hfZn]
 
 /-- For every `α ∈ (-1, 1)`, the sharp upper rank-one convexity threshold `sharpGammaPlus α` lies
-strictly above the polyconvexity cutoff `1 - |α|` and satisfies the sharp boundary equation
+strictly above the sufficient non-polyconvexity bound `1 - |α|` from `not_polyconvex_anisoDM` and satisfies the sharp boundary equation
 `3 γ² + 2 |α| γ + 4 |α| - 4 = 0`. -/
 theorem one_sub_abs_lt_sharpGammaPlus {α : ℝ} (hα : |α| < 1) :
     1 - |α| < sharpGammaPlus α ∧
@@ -407,10 +250,4 @@ theorem one_sub_abs_lt_sharpGammaPlus {α : ℝ} (hα : |α| < 1) :
       Real.sq_sqrt hdisc_nonneg
     nlinarith [hsq_rt, hsq]
 
-/-- An `SO(2) × SO(2)`-invariant homogeneous quartic polynomial on `ℝ^{2×2}`:
-`c₁ ‖X‖_F⁴ + c₂ ‖X‖_F² det X + c₃ (det X)²` (the three-dimensional isotropic space of
-`arXiv:2608.06367`, Theorem 2). -/
-def isotropicQuartic (c₁ c₂ c₃ : ℝ) (X : Mat2) : ℝ :=
-  c₁ * frobNormSq X ^ 2 + c₂ * frobNormSq X * X.det + c₃ * X.det ^ 2
-
-end TruthMines.MorreyAnisotropicDM
+end TruthMines.Results.MorreyAnisotropicDM

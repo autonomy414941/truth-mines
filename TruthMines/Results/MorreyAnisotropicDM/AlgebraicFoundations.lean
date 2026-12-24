@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MorreyAnisotropicDM.Basic
+public import TruthMines.Results.MorreyAnisotropicDM.Basic
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 # Algebraic Foundations: Univariate Quartic Convexity, `Polyconvex → RankOneConvex`, and Sharp Rank-One Necessity
 
 This module establishes purely algebraic, calculus-free foundations for
-`TruthMines.MorreyAnisotropicDM`:
+`TruthMines.Results.MorreyAnisotropicDM`:
 
 1. `quartic_convexOn_univ_iff`: exact characterization of global convexity of a real univariate
    quartic `p(t) = c₄ t⁴ + c₃ t³ + c₂ t² + c₁ t + c₀` via nonnegativity of its half-Hessian
@@ -29,7 +29,7 @@ noncomputable section
 
 open Matrix Set
 
-namespace TruthMines.MorreyAnisotropicDM
+namespace TruthMines.Results.MorreyAnisotropicDM
 
 /-- Exact rational Radau identity expressing Jensen's convexity gap of a univariate quartic as a
 positive-weight combination of three values of `q(t) = 6 c₄ t² + 3 c₃ t + c₂`. -/
@@ -112,89 +112,6 @@ theorem quartic_convexOn_univ_iff (c₄ c₃ c₂ c₁ c₀ : ℝ) :
       rw [hid]
       exact mul_nonneg hprod hinner
     linarith
-
-/-- If a univariate quartic polynomial `p(t) = c₄ t⁴ + c₃ t³ + c₂ t² + c₁ t + c₀` is nonnegative
-for all `t ∈ ℝ` and satisfies `p(0) = 0`, then `c₁ = 0` and `0 ≤ c₂`. -/
-lemma quartic_nonneg_zero_at_origin {c₄ c₃ c₂ c₁ c₀ : ℝ}
-    (h0 : c₀ = 0) (hnn : ∀ t : ℝ, 0 ≤ c₄ * t ^ 4 + c₃ * t ^ 3 + c₂ * t ^ 2 + c₁ * t + c₀) :
-    c₁ = 0 ∧ 0 ≤ c₂ := by
-  subst h0
-  have hc₁ : c₁ = 0 := by
-    by_contra hne
-    set M : ℝ := |c₄| + |c₃| + |c₂| + 1
-    have hMp : 0 < M := by dsimp [M]; positivity
-    set ε : ℝ := min 1 (|c₁| / (2 * M))
-    have hεp : 0 < ε := lt_min zero_lt_one (div_pos (abs_pos.mpr hne) (by positivity))
-    have hε1 : ε ≤ 1 := min_le_left _ _
-    have hε2 : ε ≤ |c₁| / (2 * M) := min_le_right _ _
-    have hrem : ∀ s : ℝ, |s| = ε → |c₄ * s ^ 4 + c₃ * s ^ 3 + c₂ * s ^ 2| ≤ M * ε ^ 2 := by
-      intro s hs
-      have hs2 : s ^ 2 = ε ^ 2 := by rw [← sq_abs s, hs]
-      have hs3 : |s ^ 3| ≤ ε ^ 2 := by
-        rw [abs_pow, hs]
-        have : ε * ε ^ 2 ≤ 1 * ε ^ 2 := mul_le_mul_of_nonneg_right hε1 (by positivity)
-        linarith
-      have hs4 : |s ^ 4| ≤ ε ^ 2 := by
-        rw [abs_pow, hs]
-        have h21 : ε ^ 2 ≤ 1 := by nlinarith
-        have : ε ^ 2 * ε ^ 2 ≤ 1 * ε ^ 2 := mul_le_mul_of_nonneg_right h21 (by positivity)
-        linarith
-      calc |c₄ * s ^ 4 + c₃ * s ^ 3 + c₂ * s ^ 2|
-          ≤ |c₄ * s ^ 4 + c₃ * s ^ 3| + |c₂ * s ^ 2| := abs_add_le _ _
-        _ ≤ |c₄ * s ^ 4| + |c₃ * s ^ 3| + |c₂ * s ^ 2| := by
-            linarith [abs_add_le (c₄ * s ^ 4) (c₃ * s ^ 3)]
-        _ = |c₄| * |s ^ 4| + |c₃| * |s ^ 3| + |c₂| * s ^ 2 := by
-            rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (sq_nonneg s)]
-        _ ≤ |c₄| * ε ^ 2 + |c₃| * ε ^ 2 + |c₂| * ε ^ 2 := by
-            rw [hs2]
-            nlinarith [abs_nonneg c₄, abs_nonneg c₃, hs4, hs3]
-        _ ≤ M * ε ^ 2 := by dsimp [M]; nlinarith [sq_nonneg ε]
-    have hMe : M * ε ≤ |c₁| / 2 := by
-      have hmul := mul_le_mul_of_nonneg_left hε2 (le_of_lt hMp)
-      have hsimp : M * (|c₁| / (2 * M)) = |c₁| / 2 := by
-        have hMne : M ≠ 0 := ne_of_gt hMp
-        field_simp
-      linarith
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have hval := hnn ε
-      have hr := (abs_le.mp (hrem ε (abs_of_pos hεp))).2
-      have hc1abs : |c₁| = -c₁ := abs_of_neg hlt
-      nlinarith
-    · have hval := hnn (-ε)
-      have hr := (abs_le.mp (hrem (-ε) (by rw [abs_neg, abs_of_pos hεp]))).2
-      have hc1abs : |c₁| = c₁ := abs_of_pos hgt
-      nlinarith
-  refine ⟨hc₁, ?_⟩
-  subst hc₁
-  by_contra hc2_not
-  have hc2_neg : c₂ < 0 := lt_of_not_ge hc2_not
-  set M : ℝ := |c₄| + |c₃| + 1
-  have hMp : 0 < M := by dsimp [M]; positivity
-  set ε : ℝ := min 1 (-c₂ / (2 * M))
-  have hεp : 0 < ε := lt_min zero_lt_one (div_pos (by linarith) (by positivity))
-  have hε1 : ε ≤ 1 := min_le_left _ _
-  have hε2 : ε ≤ -c₂ / (2 * M) := min_le_right _ _
-  have hval := hnn ε
-  have hs4 : ε ^ 4 ≤ ε ^ 3 := by
-    have : ε * ε ^ 3 ≤ 1 * ε ^ 3 := mul_le_mul_of_nonneg_right hε1 (by positivity)
-    linarith
-  have htri : |c₄ * ε ^ 4 + c₃ * ε ^ 3| ≤ (|c₄| + |c₃|) * ε ^ 3 := by
-    calc |c₄ * ε ^ 4 + c₃ * ε ^ 3|
-        ≤ |c₄ * ε ^ 4| + |c₃ * ε ^ 3| := abs_add_le _ _
-      _ = |c₄| * ε ^ 4 + |c₃| * ε ^ 3 := by
-          rw [abs_mul, abs_mul, abs_of_pos (pow_pos hεp 4), abs_of_pos (pow_pos hεp 3)]
-      _ ≤ |c₄| * ε ^ 3 + |c₃| * ε ^ 3 := by nlinarith [abs_nonneg c₄]
-      _ = (|c₄| + |c₃|) * ε ^ 3 := by ring
-  have hr := (abs_le.mp htri).2
-  have hMe : M * ε ≤ -c₂ / 2 := by
-    have hmul := mul_le_mul_of_nonneg_left hε2 (le_of_lt hMp)
-    have hsimp : M * (-c₂ / (2 * M)) = -c₂ / 2 := by
-      have hMne : M ≠ 0 := ne_of_gt hMp
-      field_simp
-    linarith
-  have hbd : (|c₄| + |c₃|) * ε ^ 3 ≤ M * ε * ε ^ 2 := by
-    dsimp [M]; nlinarith [pow_pos hεp 3]
-  nlinarith [sq_pos_of_pos hεp]
 
 /-- Exact affine expansion of `det (A + t • rankOne a b)` in `t ∈ ℝ`. -/
 lemma det_add_smul_rankOne (A : Mat2) (a b : Fin 2 → ℝ) (t : ℝ) :
@@ -334,4 +251,4 @@ theorem rankOneConvex_anisoDM_imp_threshold {α γ : ℝ} (hα : |α| ≤ 1)
       mul_neg_of_pos_of_neg hb2 hden_lt
     nlinarith
 
-end TruthMines.MorreyAnisotropicDM
+end TruthMines.Results.MorreyAnisotropicDM

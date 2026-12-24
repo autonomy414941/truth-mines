@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.MorreyAnisotropicDM.Basic
-public import TruthMines.MorreyAnisotropicDM.PutinarCertificateData
+public import TruthMines.Results.MorreyAnisotropicDM.Basic
+public import TruthMines.Results.MorreyAnisotropicDM.CertificateData
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Intervals
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 # Soundness of the 14-Block Preordering SOS Certificate and Full-4D Calibrated Heat Dissipation
 
 This module bridges the zero-import pure-kernel integer checkers `CertData.all14PSD_ok` and
-`CertData.identity660_ok` (`TruthMines.MorreyAnisotropicDM.PutinarCertificateData`) to the full
+`CertData.identity660_ok` (`TruthMines.Results.MorreyAnisotropicDM.CertificateData`) to the full
 `ℝ^{2×2}` curl-free 2-jet space:
 
 1. **Trie Evaluation Bridge (`evalTrie`)**: interprets `CertData.IntTrie` structurally over `ℝ`
@@ -39,9 +39,9 @@ This module bridges the zero-import pure-kernel integer checkers `CertData.all14
 noncomputable section
 
 open Finset Matrix
-open TruthMines.MorreyAnisotropicDM.CertData
+open TruthMines.Results.MorreyAnisotropicDM.CertData
 
-namespace TruthMines.MorreyAnisotropicDM
+namespace TruthMines.Results.MorreyAnisotropicDM
 
 /-! ### 1. Second directional derivative and 7 planar scalar-Jacobian null Lagrangians -/
 
@@ -134,83 +134,6 @@ def anisoNullPair : Fin 11 → NullJacPair
   | ⟨9, _⟩ => ⟨fun X => divTrace X * curlSkew X ^ 2, d_d_w2, curlSkew, fun _ V => curlSkew V⟩
   | ⟨10, _⟩ => ⟨fun X => divTrace X * (shearDiag X ^ 2 + shearOff X ^ 2), d_d_z2,
       curlSkew, fun _ V => curlSkew V⟩
-
-/-- Exact first-order Taylor expansion certifying that `(anisoNullPair r).dΦ X V` and
-`(anisoNullPair r).dΨ X V` are the directional derivatives of `Φ` and `Ψ` at `X` along `V`:
-specifically, `(d/dt)|_{t=0} Φ(X + t V) = dΦ X V` and `(d/dt)|_{t=0} Ψ(X + t V) = dΨ X V` via
-explicit polynomial remainders `Φ(X + t V) - Φ(X) - t dΦ(X, V) = t² R(X, V, t)`. -/
-lemma anisoNullPair_taylor (r : Fin 11) (X V : Mat2) :
-    (∃ R₁ R₂ : ℝ, ∀ t : ℝ,
-      (anisoNullPair r).Φ (X + t • V) =
-        (anisoNullPair r).Φ X + t * (anisoNullPair r).dΦ X V + t ^ 2 * R₁ + t ^ 3 * R₂) ∧
-    (∀ t : ℝ, (anisoNullPair r).Ψ (X + t • V) =
-      (anisoNullPair r).Ψ X + t * (anisoNullPair r).dΨ X V) := by
-  fin_cases r
-  · refine ⟨⟨2 * shearDiag V * divTrace X * divTrace V + shearDiag X * divTrace V ^ 2,
-      shearDiag V * divTrace V ^ 2, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zr_d2, shearDiag, shearOff, divTrace, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨2 * shearOff V * divTrace X * divTrace V + shearOff X * divTrace V ^ 2,
-      shearOff V * divTrace V ^ 2, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zi_d2, shearDiag, shearOff, divTrace, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨2 * shearDiag V * curlSkew X * curlSkew V + shearDiag X * curlSkew V ^ 2,
-      shearDiag V * curlSkew V ^ 2, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zr_w2, shearDiag, shearOff, curlSkew, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨2 * shearOff V * curlSkew X * curlSkew V + shearOff X * curlSkew V ^ 2,
-      shearOff V * curlSkew V ^ 2, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zi_w2, shearDiag, shearOff, curlSkew, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨3 * shearDiag X * shearDiag V ^ 2 + shearDiag X * shearOff V ^ 2 +
-        2 * shearDiag V * shearOff X * shearOff V,
-      shearDiag V * (shearDiag V ^ 2 + shearOff V ^ 2), fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zr_z2, shearDiag, shearOff, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨shearOff X * shearDiag V ^ 2 + 3 * shearOff X * shearOff V ^ 2 +
-        2 * shearDiag X * shearDiag V * shearOff V,
-      shearOff V * (shearDiag V ^ 2 + shearOff V ^ 2), fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zi_z2, shearDiag, shearOff, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨shearDiag V * divTrace V * curlSkew X + shearDiag V * divTrace X * curlSkew V +
-        shearDiag X * divTrace V * curlSkew V,
-      shearDiag V * divTrace V * curlSkew V, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zr_dw, shearDiag, divTrace, curlSkew, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨shearOff V * divTrace V * curlSkew X + shearOff V * divTrace X * curlSkew V +
-        shearOff X * divTrace V * curlSkew V,
-      shearOff V * divTrace V * curlSkew V, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_zi_dw, shearOff, divTrace, curlSkew, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨3 * divTrace X * divTrace V ^ 2, divTrace V ^ 3, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_d3, divTrace, curlSkew, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨2 * divTrace V * curlSkew X * curlSkew V + divTrace X * curlSkew V ^ 2,
-      divTrace V * curlSkew V ^ 2, fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_d_w2, divTrace, curlSkew, Matrix.add_apply,
-      Matrix.smul_apply, smul_eq_mul]; ring)
-  · refine ⟨⟨2 * divTrace V * (shearDiag X * shearDiag V + shearOff X * shearOff V) +
-        divTrace X * (shearDiag V ^ 2 + shearOff V ^ 2),
-      divTrace V * (shearDiag V ^ 2 + shearOff V ^ 2), fun t => ?_⟩, fun t => ?_⟩ <;>
-    (simp only [anisoNullPair, d_d_z2, divTrace, curlSkew, shearDiag, shearOff,
-      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring)
-
-/-- Exact quartic Taylor expansion of `anisoDM α γ (X + t • V)` showing that the `t²` coefficient is
-`(1 / 2) * anisoDMHessQuad α γ X V`. -/
-lemma anisoDM_taylor (α γ : ℝ) (X V : Mat2) :
-    ∃ c₁ c₃ c₄ : ℝ, ∀ t : ℝ,
-      anisoDM α γ (X + t • V) =
-        anisoDM α γ X + c₁ * t + (1 / 2 : ℝ) * anisoDMHessQuad α γ X V * t ^ 2 +
-          c₃ * t ^ 3 + c₄ * t ^ 4 := by
-  refine ⟨anisoQuadBilin α X V * (anisoQuad α X - 2 * γ * X.det) -
-      γ * anisoQuad α X * detBilin X V,
-    anisoQuadBilin α X V * (anisoQuad α V - 2 * γ * V.det) -
-      γ * anisoQuad α V * detBilin X V,
-    anisoDM α γ V, fun t => ?_⟩
-  simp only [anisoDM, anisoDMHessQuad, anisoQuad, anisoQuadBilin, detBilin, divTrace, curlSkew,
-    shearNormSq, shearDiag, shearOff, Matrix.det_fin_two, Matrix.add_apply, Matrix.smul_apply,
-    smul_eq_mul]
-  ring
 
 /-- The 7 `SO(2)`-invariant curl-free null-Lagrangian generators `D₀, …, D₆`. -/
 def nullGen (j : Fin 7) (X D₁ D₂ : Mat2) : ℝ :=
@@ -462,19 +385,6 @@ private lemma evalTrie_trieSingleMK (α γ dv wv zr m1r p1r p3r m1i p1i p3i : �
 
 private def quadMat (r : Nat) (mRows : List (List Int)) (y : Nat → ℝ) : ℝ :=
   ∑ i ∈ range r, ∑ j ∈ range r, (getAtInt (getAtList mRows i) j : ℝ) * y i * y j
-
-private lemma getAtInt_lt_of_all {xs : List Int} {P : Int → Bool} :
-    xs.all P = true → ∀ k < xs.length, P (getAtInt xs k) = true := by
-  induction xs with
-  | nil => intro _ k hk; simp at hk
-  | cons x rest ih =>
-    intro hall k hk
-    simp only [List.all_cons, Bool.and_eq_true] at hall
-    cases k with
-    | zero => exact hall.1
-    | succ k' =>
-      simp only [List.length_cons] at hk
-      exact ih hall.2 k' (by omega)
 
 private lemma checkSymmPair_sound (i : Nat) (allMRows : List (List Int)) :
     ∀ (row : List Int) (j : Nat),
@@ -838,8 +748,6 @@ private def bOddVec (dv wv zr m1r p1r p3r m1i p1i p3i : ℝ) (i : Nat) : ℝ :=
     [dv * m1i, dv * p1i, dv * p3i, zr * m1i, zr * p1i, zr * p3i, wv * m1r, wv * p1r, wv * p3r]
     i
 
-private lemma bEvMon_lt66 : ∀ r ∈ bEvMon, ∀ k ∈ r, k < 66 := by decide
-private lemma bOdMon_lt66 : ∀ r ∈ bOdMon, ∀ k ∈ r, k < 66 := by decide
 
 private lemma bEvMon_entry_lt66 {i1 i2 : Nat} (h1 : i1 < 9) (h2 : i2 < 9) :
     getAtNat (getAtNatList bEvMon i1) i2 < 66 := by
@@ -1213,28 +1121,6 @@ private lemma evalTrie_groups1Tries (α γ dv wv zr m1r p1r p3r m1i p1i p3i : �
       simp only [getAtGrp, show m1 + (k + 1) = m1 + 1 + k by omega]
     rw [htail, getAtGrp]
     ring
-
-private lemma all_list_getAtGrp {α' : Type} (P : α' → Bool) (d : α') :
-    ∀ (xs : List α'), xs.all P = true →
-      ∀ k < xs.length, P (match xs, k with
-        | [], _ => d
-        | x :: _, 0 => x
-        | _ :: rest, n + 1 => (List.getD rest n d)) = true := by
-  intro xs
-  induction xs with
-  | nil => intro _ k hk; simp at hk
-  | cons x rest ih =>
-    intro hall k hk
-    simp only [List.all_cons, Bool.and_eq_true] at hall
-    cases k with
-    | zero => exact hall.1
-    | succ n =>
-      simp only [List.length_cons] at hk
-      have h := ih hall.2 n (by omega)
-      cases rest with
-      | nil => simp at hk
-      | cons y ys =>
-        cases n <;> simpa [List.getD] using h
 
 private lemma list_all_at_grp :
     ∀ (grps : List (List (List Int))) (P : List (List Int) → Bool),
@@ -2126,4 +2012,4 @@ theorem pointwise_calibrated_dissipation_nonneg
   rw [hgens, ← mul_add] at hslice
   exact nonneg_of_mul_nonneg_right hslice (pow_pos hcs_pos 5)
 
-end TruthMines.MorreyAnisotropicDM
+end TruthMines.Results.MorreyAnisotropicDM
