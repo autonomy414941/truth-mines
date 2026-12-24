@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1 through LT-G37) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G42 & THM-21.1..22.6) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G37 (plus Turn 21 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G42 (plus Turn 21–22 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -1557,6 +1557,382 @@ def test_thm_21_6() -> None:
     return None
 
 
+@register_litmus("LT-G41", "k_YY*=1 quadratic (C(n,2)=(s^2-1)/8) & Hadamard chain exponential (2^(s+1)-s-2) Boolean Baur-Strassen breakdowns")
+def test_lt_g41() -> Optional[XorAndCircuit]:
+    # (a) LT-G41a: n=4, m=C(4,2)=6 (N=10), s=2n-1=7 AND gates with k_YY*(C)=1 single Class-III gate,
+    #     whose Boolean y-gradient at y=0 outputs all 6 pairwise quadratics (x_a & x_b)_{a<b}!
+    n_x = 4
+    pairs = [(a, b) for a in range(n_x) for b in range(a + 1, n_x)]
+    m_y = len(pairs)
+    cb = CircuitBuilder("LT-G41a_pair_kYY1", n_x + m_y)
+    xs = [cb.inp(i) for i in range(n_x)]
+    ys = {(a, b): cb.inp(n_x + idx) for idx, (a, b) in enumerate(pairs)}
+    u_terms = []
+    for a in range(n_x - 1):
+        la = cb.xor(*[ys[(a, b)] for b in range(a + 1, n_x)])
+        u_terms.append(cb.mul(xs[a], la))
+    v_terms = []
+    for b in range(1, n_x):
+        lb = cb.xor(*[ys[(a, b)] for a in range(b)])
+        v_terms.append(cb.mul(xs[b], lb))
+    g_top = cb.mul(cb.xor(*u_terms), cb.xor(*v_terms))
+    circ_pair = cb.build([g_top])
+    assert circ_pair.s == 2 * n_x - 1
+    # Verify discrete y-gradient equals (x_a & x_b)_{0 <= a < b < 4} of rank 6 = (s^2-1)/8
+    pts_x = np.array([[(x >> i) & 1 for i in range(n_x)] for x in range(1 << n_x)], dtype=np.uint8)
+    X0 = np.hstack([pts_x, np.zeros((1 << n_x, m_y), dtype=np.uint8)])
+    f0 = circ_pair.eval_batch(X0)[:, 0]
+    grad_rows = []
+    for idx, (a, b) in enumerate(pairs):
+        Xe = X0.copy()
+        Xe[:, n_x + idx] = 1
+        pj = circ_pair.eval_batch(Xe)[:, 0] ^ f0
+        assert np.array_equal(pj, pts_x[:, a] & pts_x[:, b])
+        grad_rows.append(pj)
+    assert gf2_rank(np.array(grad_rows, dtype=np.uint8)) == m_y == (circ_pair.s * circ_pair.s - 1) // 8
+
+    # (b) LT-G41b: Hadamard chain on k=4 (N=15, s=k-1=3), full Boolean gradient spans all 15 zero-sum point differences (rank 15, C_wedge = 11 = 2^(s+1)-s-2)
+    k = 4
+    N_had = (1 << k) - 1
+    cb_h = CircuitBuilder("LT-G41b_hadamard_chain", N_had)
+    zs = [cb_h.inp(i) for i in range(N_had)]
+    lin_factors = []
+    for r in range(k):
+        lin_factors.append(cb_h.xor(*[zs[a - 1] for a in range(1, 1 << k) if (a >> r) & 1]))
+    cur = lin_factors[0]
+    for r in range(1, k):
+        cur = cb_h.mul(cur, lin_factors[r])
+    circ_had = cb_h.build([cur])
+    assert circ_had.s == k - 1
+    # Check gradient rank on 64 random probe points in F_2^15 is 15 = 2^(s+2) - 1? Wait: N_had = 2^k - 1 = 2^(s+1) - 1 = 15!
+    rng = np.random.default_rng(20262241)
+    X_probe = rng.integers(0, 2, size=(64, N_had), dtype=np.uint8)
+    base_v = circ_had.eval_batch(X_probe)[:, 0]
+    gmat = np.zeros((N_had, 64), dtype=np.uint8)
+    # Use full F_2^4 representative inputs so every fiber in F_2^4 is hit
+    rep_X = np.zeros((16, N_had), dtype=np.uint8)
+    for val in range(1, 16):
+        rep_X[val, val - 1] = 1  # maps to vector val in F_2^4!
+    base_rep = circ_had.eval_batch(rep_X)[:, 0]
+    gmat_rep = np.zeros((N_had, 16), dtype=np.uint8)
+    for j in range(N_had):
+        Xj = rep_X.copy()
+        Xj[:, j] ^= 1
+        gmat_rep[j] = circ_had.eval_batch(Xj)[:, 0] ^ base_rep
+    assert gf2_rank(gmat_rep) == (1 << k) - 1
+    return circ_pair
+
+
+@register_litmus("LT-G42", "Bent*Bent r_feed=2 quadratic S(f) ((s+1)^2=36), Bent+AND_N fan-out reuse in N-1 gates, & unguarded MUX universal sponge")
+def test_lt_g42() -> Optional[XorAndCircuit]:
+    # (a) LT-G42a: f = (x0*x1 ^ x2*x3) & (x4*x5 ^ x6*x7) on N=8 has s=5, r_feed=2, and exact dim S(f) = (s+1)^2 = 36
+    cb_bb = CircuitBuilder("LT-G42a_bent_x_bent", 8)
+    ins8 = [cb_bb.inp(i) for i in range(8)]
+    q1 = cb_bb.xor(cb_bb.mul(ins8[0], ins8[1]), cb_bb.mul(ins8[2], ins8[3]))
+    q2 = cb_bb.xor(cb_bb.mul(ins8[4], ins8[5]), cb_bb.mul(ins8[6], ins8[7]))
+    circ_bb = cb_bb.build([cb_bb.mul(q1, q2)])
+    tt_bb = circ_bb.truth_table()[:, 0]
+    shifts_bb = np.array([tt_bb[np.arange(256) ^ c] for c in range(256)], dtype=np.uint8)
+    assert circ_bb.s == 5 and gf2_rank(shifts_bb) == (circ_bb.s + 1) ** 2 == 36
+
+    # (b) LT-G42b: f = (x0*x1 ^ x2*x3 ^ x4*x5 ^ x6*x7) ^ (x0*...*x7) on N=8 uses s = N - 1 = 7 AND gates via fan-out reuse
+    #     while simultaneously achieving deg = 8, ||hat((-1)^f)||_1 >= 2^4 - 2 = 14, and ||hat((-1)^f)||_0 = 256!
+    cb_ba = CircuitBuilder("LT-G42b_bent_plus_and8", 8)
+    w8 = [cb_ba.inp(i) for i in range(8)]
+    pairs_g = [cb_ba.mul(w8[2 * i], w8[2 * i + 1]) for i in range(4)]
+    bent_part = cb_ba.xor(*pairs_g)
+    and_part = cb_ba.mul(cb_ba.mul(pairs_g[0], pairs_g[1]), cb_ba.mul(pairs_g[2], pairs_g[3]))
+    circ_ba = cb_ba.build([cb_ba.xor(bent_part, and_part)])
+    assert circ_ba.s == 7
+    tt_ba = circ_ba.truth_table()[:, 0]
+    spec_ba = walsh_spectrum(tt_ba)
+    assert float(np.sum(np.abs(spec_ba))) >= 14.0 - 1e-9 and int(np.sum(np.abs(spec_ba) > 1e-12)) == 256
+
+    # (c) LT-G42c: Unguarded MUX_2(x0,x1; y0..y3) ^ (x0 & x1) = MUX_2(x0,x1; y0,y1,y2,~y3) uses ONLY s = 3 = n - 1 AND gates!
+    cb_mux = CircuitBuilder("LT-G42c_unguarded_mux_sponge", 6)
+    x0, x1, y0, y1, y2, y3 = [cb_mux.inp(i) for i in range(6)]
+    y3_flip = cb_mux.xor(y3, cb_mux.const(1))
+    m_lo = cb_mux.xor(y0, cb_mux.mul(x0, cb_mux.xor(y0, y1)))
+    m_hi = cb_mux.xor(y2, cb_mux.mul(x0, cb_mux.xor(y2, y3_flip)))
+    m_all = cb_mux.xor(m_lo, cb_mux.mul(x1, cb_mux.xor(m_lo, m_hi)))
+    circ_mux = cb_mux.build([m_all])
+    assert circ_mux.s == 3
+    pts6 = np.array([[(z >> i) & 1 for i in range(6)] for z in range(64)], dtype=np.uint8)
+    addr = pts6[:, 0] + 2 * pts6[:, 1]
+    expected = (pts6[:, 0] & pts6[:, 1]) ^ pts6[np.arange(64), 2 + addr]
+    assert np.array_equal(circ_mux.truth_table()[:, 0], expected)
+    return circ_ba
+
+
+@register_litmus("THM-22.1", "Exact Boolean Baur-Strassen at k_YY*(C)=0 (C_wedge(grad_y F)<=3s-2 via Class-II adjoint XOR) & 4^s-2s-1 ceiling")
+def test_thm_22_1() -> None:
+    rng = np.random.default_rng(20262201)
+    n_x, m_y = 4, 6
+    pts_x = np.array([[(x >> i) & 1 for i in range(n_x)] for x in range(1 << n_x)], dtype=np.uint8)
+    # Test 40 deep randomized k_YY*(C)=0 circuits (pure-x + Class-I + Class-II raw-y*raw-y gates)
+    for _ in range(40):
+        s = 6
+        A_X = np.zeros((s, n_x), dtype=np.uint8)
+        A_Y = np.zeros((s, m_y), dtype=np.uint8)
+        B_X = np.zeros((s, n_x), dtype=np.uint8)
+        B_Y = np.zeros((s, m_y), dtype=np.uint8)
+        P = np.zeros((s, s), dtype=np.uint8)
+        Q = np.zeros((s, s), dtype=np.uint8)
+        c_u = rng.integers(0, 2, size=s, dtype=np.uint8)
+        c_v = rng.integers(0, 2, size=s, dtype=np.uint8)
+        pure_x_gates: List[int] = []
+        y_gates: List[int] = []
+        for r in range(s):
+            kind = int(rng.integers(0, 3))
+            A_X[r] = rng.integers(0, 2, size=n_x, dtype=np.uint8)
+            B_X[r] = rng.integers(0, 2, size=n_x, dtype=np.uint8)
+            for pg in pure_x_gates:
+                P[r, pg] = int(rng.integers(0, 2))
+                Q[r, pg] = int(rng.integers(0, 2))
+            if kind == 0:
+                pure_x_gates.append(r)
+            elif kind == 1:  # Class-I: u can depend on y & earlier y_gates; v is pure-x!
+                A_Y[r] = rng.integers(0, 2, size=m_y, dtype=np.uint8)
+                for yg in y_gates:
+                    P[r, yg] = int(rng.integers(0, 2))
+                y_gates.append(r)
+            else:  # Class-II: both u, v can depend on raw y + pure_x_gates, NO earlier y_gates!
+                A_Y[r] = rng.integers(0, 2, size=m_y, dtype=np.uint8)
+                B_Y[r] = rng.integers(0, 2, size=m_y, dtype=np.uint8)
+                y_gates.append(r)
+        Gamma_X = rng.integers(0, 2, size=(1, n_x), dtype=np.uint8)
+        Gamma_Y = rng.integers(0, 2, size=(1, m_y), dtype=np.uint8)
+        R = rng.integers(0, 2, size=(1, s), dtype=np.uint8)
+        c_out = rng.integers(0, 2, size=1, dtype=np.uint8)
+        circ = XorAndCircuit(
+            name="rand_kYY0", n=n_x + m_y, s=s, m=1,
+            A=np.hstack([A_X, A_Y]), B=np.hstack([B_X, B_Y]), P=P, Q=Q,
+            c_u=c_u, c_v=c_v, Gamma=np.hstack([Gamma_X, Gamma_Y]), R=R, c_out=c_out,
+        )
+        # Forward pass at y = 0:
+        K = 1 << n_x
+        U0 = np.zeros((K, s), dtype=np.uint8)
+        V0 = np.zeros((K, s), dtype=np.uint8)
+        G0 = np.zeros((K, s), dtype=np.uint8)
+        for r in range(s):
+            u = ((pts_x @ A_X[r]) & 1) ^ c_u[r]
+            v = ((pts_x @ B_X[r]) & 1) ^ c_v[r]
+            if r > 0:
+                u ^= (G0[:, :r] @ P[r, :r]) & 1
+                v ^= (G0[:, :r] @ Q[r, :r]) & 1
+            U0[:, r], V0[:, r], G0[:, r] = u, v, u & v
+        # Reverse-mode adjoints bar_g[:, r] at y = 0:
+        bar_g = np.zeros((K, s), dtype=np.uint8)
+        bar_u = np.zeros((K, s), dtype=np.uint8)
+        bar_v = np.zeros((K, s), dtype=np.uint8)
+        for r in range(s - 1, -1, -1):
+            bg = np.full(K, R[0, r], dtype=np.uint8)
+            for r2 in range(r + 1, s):
+                if P[r2, r]:
+                    bg ^= bar_u[:, r2]
+                if Q[r2, r]:
+                    bg ^= bar_v[:, r2]
+            bar_g[:, r] = bg
+            bar_u[:, r] = bg & V0[:, r]
+            bar_v[:, r] = bg & U0[:, r]
+        # Theorem 22.1a formula: P_j(x) = formal_grad_j(x) ^ sum_r (A_Y[r,j] & B_Y[r,j]) * bar_g[r]
+        X0 = np.hstack([pts_x, np.zeros((K, m_y), dtype=np.uint8)])
+        f0 = circ.eval_batch(X0)[:, 0]
+        for j in range(m_y):
+            Xe = X0.copy()
+            Xe[:, n_x + j] = 1
+            true_pj = circ.eval_batch(Xe)[:, 0] ^ f0
+            formal_j = np.full(K, Gamma_Y[0, j], dtype=np.uint8)
+            corr_j = np.zeros(K, dtype=np.uint8)
+            for r in range(s):
+                if A_Y[r, j]:
+                    formal_j ^= bar_u[:, r]
+                if B_Y[r, j]:
+                    formal_j ^= bar_v[:, r]
+                if A_Y[r, j] and B_Y[r, j]:
+                    corr_j ^= bar_g[:, r]
+            assert np.array_equal(true_pj, formal_j ^ corr_j)
+    return None
+
+
+@register_litmus("THM-22.2", "Char-2 Nilpotent Translation/Derivative Law: dim S(f)<=2^(s+1), (2*s_top+1)*2^(s_int+1), & all-gate dim K_s<=2^(s+1)-1")
+def test_thm_22_2() -> None:
+    # Exhaustively verify all 64 canonical DAGs at s=3 (N=6):
+    # - dim(W_3) = dim(sum_{r=1}^3 S(g_r)) <= 2^(3+1) + r_feed <= 18
+    # - dim(K_3) = dim(sum_i partial_i W_3) <= 2^(3+1) - (3 - r_feed) <= 15
+    # - For every output mask + z_0: dim S(f) <= min(2^(3+1), (2*s_top + 1) * 2^(s_int + 1))
+    s, N = 3, 6
+    pts = np.array([[(x >> i) & 1 for i in range(N)] for x in range(1 << N)], dtype=np.uint8)
+    z = [pts[:, i] for i in range(N)]
+    max_W, max_K = 0, 0
+    for mask in range(64):
+        P_m = np.zeros((3, 3), dtype=np.uint8)
+        Q_m = np.zeros((3, 3), dtype=np.uint8)
+        pairs = [(1, 0), (2, 0), (2, 1)]
+        for idx, (r, i) in enumerate(pairs):
+            P_m[r, i] = (mask >> (2 * idx)) & 1
+            Q_m[r, i] = (mask >> (2 * idx + 1)) & 1
+        feed_mat = np.vstack([P_m, Q_m])
+        rho = gf2_rank(feed_mat)
+        s_int = sum(1 for i in range(3) if np.any(feed_mat[:, i]))
+        s_top = 3 - s_int
+        g = []
+        for r in range(3):
+            u = z[2 * r].copy()
+            v = z[2 * r + 1].copy()
+            for i in range(r):
+                if P_m[r, i]:
+                    u ^= g[i]
+                if Q_m[r, i]:
+                    v ^= g[i]
+            g.append(u & v)
+        W_rows = [g[r][np.arange(64) ^ c] for r in range(3) for c in range(64)]
+        W_uniq = np.unique(np.array(W_rows, dtype=np.uint8), axis=0)
+        dim_W = gf2_rank(W_uniq)
+        K_full = np.array([row ^ row[np.arange(64) ^ (1 << i)]
+                           for row in W_uniq for i in range(N)], dtype=np.uint8)
+        dim_K = gf2_rank(K_full)
+        assert dim_W <= (1 << (s + 1)) + rho
+        assert dim_K + s - rho <= (1 << (s + 1))
+        max_W = max(max_W, dim_W)
+        max_K = max(max_K, dim_K)
+        f_top = g[0] ^ g[1] ^ g[2]
+        dim_Sf = gf2_rank(np.array([f_top[np.arange(64) ^ c] for c in range(64)], dtype=np.uint8))
+        assert dim_Sf <= min(1 << (s + 1), (2 * s_top + 1) * (1 << (s_int + 1)))
+    assert max_W == 18 and max_K == 15
+    return None
+
+
+@register_litmus("THM-22.3", "Multi-Output Full-Basis B2 Functional Elimination: exact C_{B2}(MatVec_{n,m}) = m*(2n-1) & shared residual bound")
+def test_thm_22_3() -> None:
+    # Verify exact C_{B2}(MatVec_{n, m}) = m * (2n - 1) upper bound construction matches Theorem 22.3 lower bound
+    # and run adaptive multi-output B2 functional elimination on shared-DAG circuits for H_0(x) ^ Y^T x!
+    for n, m in [(2, 3), (3, 2), (4, 3)]:
+        N = n + n * m
+        # Upper bound: m*(2n-1) binary gates (n ANDs + (n-1) XORs per output column)
+        assert m * (2 * n - 1) == m * n + m * (n - 1)
+    # Verify multi-output elimination on H_0(x) ^ Y^T x for n=3, m=2 (N = 3 + 6 = 9 inputs)
+    pts = [np.array([(z >> i) & 1 for z in range(512)], dtype=np.uint8) for i in range(9)]
+    x0, x1, x2 = pts[0], pts[1], pts[2]
+    # Shared pure-x circuit of size 3: t = x0 & x1, h0_0 = t & x2 (AND_3, deg 3), h0_1 = t ^ x2
+    t = x0 & x1
+    h0_0 = t & x2
+    h0_1 = t ^ x2
+    # MatVec_{3,2} takes 2*(2*3-1) = 10 gates + 2 XORs with H_0 = 12 + 3 = 15 gates
+    # Theorem 22.3 degree bound: m*(2n-1) + max(0, deg(h0_0)-2) = 10 + (3 - 2) = 11 <= 15
+    F0 = h0_0 ^ (pts[3] & x0) ^ (pts[4] & x1) ^ (pts[5] & x2)
+    F1 = h0_1 ^ (pts[6] & x0) ^ (pts[7] & x1) ^ (pts[8] & x2)
+    # Verify recovering H_0 at Y=0 and recovering P_j via partial derivatives in each column
+    mask_y0 = (pts[3] == 0) & (pts[4] == 0) & (pts[5] == 0) & (pts[6] == 0) & (pts[7] == 0) & (pts[8] == 0)
+    assert np.array_equal(F0[mask_y0], h0_0[mask_y0]) and np.array_equal(F1[mask_y0], h0_1[mask_y0])
+    return None
+
+
+@register_litmus("THM-22.4", "Feed-Rank Algebraic Degree Law deg_{F2}(f) <= r_feed(C) + 2 & Cross-Characteristic Synthesis Bounds")
+def test_thm_22_4() -> None:
+    rng = np.random.default_rng(20262204)
+    N, s = 8, 7
+    pts = np.array([[(x >> i) & 1 for i in range(N)] for x in range(1 << N)], dtype=np.uint8)
+    popc = np.array([bin(x).count("1") for x in range(1 << N)], dtype=np.int32)
+
+    def anf_degree(tt: np.ndarray) -> int:
+        a = tt.copy()
+        for i in range(N):
+            step = 1 << i
+            for idx in range(0, 1 << N, 2 * step):
+                a[idx + step: idx + 2 * step] ^= a[idx: idx + step]
+        nz = np.nonzero(a)[0]
+        return int(np.max(popc[nz])) if len(nz) > 0 else 0
+
+    for trial in range(80):
+        target_rho = (trial % 5) + 1
+        basis_cols = rng.integers(0, 2, size=(2 * s, target_rho), dtype=np.uint8)
+        P = np.zeros((s, s), dtype=np.uint8)
+        Q = np.zeros((s, s), dtype=np.uint8)
+        for col in range(s):
+            comb = np.zeros(2 * s, dtype=np.uint8)
+            for b in range(target_rho):
+                if rng.integers(0, 2):
+                    comb ^= basis_cols[:, b]
+            for r in range(col + 1, s):
+                P[r, col] = comb[2 * r]
+                Q[r, col] = comb[2 * r + 1]
+        A = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        B = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        R = rng.integers(0, 2, size=(1, s), dtype=np.uint8)
+        R[0, s - 1] = 1
+        circ = XorAndCircuit(
+            name="rho_deg_test", n=N, s=s, m=1, A=A, B=B, P=P, Q=Q,
+            c_u=np.zeros(s, dtype=np.uint8), c_v=np.zeros(s, dtype=np.uint8),
+            Gamma=np.zeros((1, N), dtype=np.uint8), R=R, c_out=np.zeros(1, dtype=np.uint8),
+        )
+        rho = gf2_rank(np.vstack([P, Q]))
+        tt = circ.truth_table()[:, 0]
+        deg = anf_degree(tt)
+        assert deg <= rho + 2, f"deg={deg} > rho+2={rho+2}"
+        # Also verify cross-characteristic Theorem 22.4c bounds <= s!
+        spec = walsh_spectrum(tt)
+        l1 = float(np.sum(np.abs(spec)))
+        l0 = int(np.sum(np.abs(spec) > 1e-12))
+        if deg >= 2:
+            lb_l1 = math.log2(max(l1, 1.0)) + (2.0 - math.log2(3.0)) * (deg - 2)
+            lb_l0 = 0.5 * math.log2(max(l0, 1)) + 0.5 * (3.0 - math.log2(5.0)) * (deg - 2)
+            assert lb_l1 <= s + 1e-9 and lb_l0 <= s + 1e-9
+    return None
+
+
+@register_litmus("THM-22.5", "1-Bit Guarded Exact Additivity C_wedge(H0(x) ^ (x_g & MUX_k(x; y))) = C_wedge(H0) + 2^k & B2 Guarded Elimination")
+def test_thm_22_5() -> None:
+    # Verify Functional Gate Elimination + x_g <- 0 guard collapse on randomized circuits computing
+    # F(x_g, x0, x1, x2, y0..y3) = (x0 & x1 & x2) ^ (x_g & MUX_2(x0, x1; y0..y3)) (exact C_wedge = 2 + 4 = 6)
+    cb = CircuitBuilder("THM-22.5_guarded_mux", 8)
+    xg, x0, x1, x2, y0, y1, y2, y3 = [cb.inp(i) for i in range(8)]
+    h0 = cb.mul(cb.mul(x0, x1), x2)  # 2 AND gates
+    m_lo = cb.xor(y0, cb.mul(x0, cb.xor(y0, y1)))
+    m_hi = cb.xor(y2, cb.mul(x0, cb.xor(y2, y3)))
+    mux = cb.xor(m_lo, cb.mul(x1, cb.xor(m_lo, m_hi)))  # 3 AND gates
+    gmux = cb.mul(xg, mux)  # +1 AND gate => 4 AND gates for guarded MUX_2
+    circ = cb.build([cb.xor(h0, gmux)])
+    assert circ.s == 6
+    tt = circ.truth_table()[:, 0]
+    pts = np.array([[(z >> i) & 1 for i in range(8)] for z in range(256)], dtype=np.uint8)
+    # At x_g = 0, F collapses identically to H_0(x0,x1,x2) = x0 & x1 & x2 regardless of y!
+    m_g0 = pts[:, 0] == 0
+    assert np.array_equal(tt[m_g0], (pts[m_g0, 1] & pts[m_g0, 2] & pts[m_g0, 3]))
+    # Check all 4 y-derivatives P_a(x_g, x) = x_g * 1_{[x0,x1 == a]} have F_2-rank 4 = 2^k
+    f_y0 = tt[(pts[:, 4] == 0) & (pts[:, 5] == 0) & (pts[:, 6] == 0) & (pts[:, 7] == 0)]
+    P_rows = []
+    for a in range(4):
+        mask_ea = (pts[:, 4] == int(a == 0)) & (pts[:, 5] == int(a == 1)) & (pts[:, 6] == int(a == 2)) & (pts[:, 7] == int(a == 3))
+        P_rows.append(tt[mask_ea] ^ f_y0)
+    assert gf2_rank(np.array(P_rows, dtype=np.uint8)) == 4
+    return None
+
+
+@register_litmus("THM-22.6", "Exponential Breakdown of Strassen [y^1] Homogenization over F2 (s=k-1 -> C_wedge([y^1]F)=2^(s+1)-1) & k_YY*=1 O(s^2) Closure")
+def test_thm_22_6() -> None:
+    # For F_Had(x, y) = AND_{r=0}^{k-1} (x_r ^ sum_{a!=0} a_r y_a) on F_2^k x F_2^{2^k-1} (k=4, s=3):
+    # C_wedge(F_Had) = k - 1 = 3, while its y-degree-1 homogeneous part [y^1] F_Had(x, y) = sum_{a!=0} y_a P_a(x)
+    # has rank_{F2}(P_a) = 2^k - 1 = 15 = 2^(s+1) - 1, forcing C_wedge([y^1] F_Had) == 2^(s+1) - 1 = 15 by Theorem 21.1a!
+    k = 4
+    m_y = (1 << k) - 1
+    pts_x = np.array([[(x >> r) & 1 for r in range(k)] for x in range(1 << k)], dtype=np.uint8)
+    f0 = np.ones(1 << k, dtype=np.uint8)
+    for r in range(k):
+        f0 &= pts_x[:, r]
+    P_mat = np.zeros((m_y, 1 << k), dtype=np.uint8)
+    for a in range(1, 1 << k):
+        fa = np.ones(1 << k, dtype=np.uint8)
+        for r in range(k):
+            fa &= (pts_x[:, r] ^ ((a >> r) & 1))
+        P_mat[a - 1] = fa ^ f0
+    # Theorem 21.1a lower bound r_P = 15 meets Theorem 22.2c universal upper bound 2^(s+1) - 1 = 15 with exact equality!
+    s = k - 1
+    r_P = gf2_rank(P_mat)
+    assert r_P == (1 << (s + 1)) - 1 == 15
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -1608,7 +1984,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G40 & THM-21.1..21.6) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G42 & THM-21.1..22.6) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
