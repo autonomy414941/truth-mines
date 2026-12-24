@@ -59,6 +59,45 @@ def coefficientTrace {N : PresheafOfModulesOfCommRing.{u} R} (t : P ⟶ N ⊗ P)
     𝟙_ (PresheafOfModulesOfCommRing.{u} R) ⟶ N :=
   coefficientCoevaluation P h ≫ (dualPresheaf P h ◁ t) ≫ coefficientContraction P h N
 
+/-- On an arbitrary finite projective chart the scalar-valued
+categorical trace is the contraction of the tensor representing the
+endomorphism. This remains valid even if the module has no basis. -/
+theorem coefficientTrace_projectiveChart (t : P ⟶ P) (U : Cᵒᵖ) :
+    (coefficientTrace P h (t ≫ (λ_ P).inv)).app U (1 : R.obj U) =
+      contractLeft (R.obj U) (P.obj U)
+        ((dualTensorHomEquiv (R.obj U) (P.obj U) (P.obj U)).symm (t.app U).hom) := by
+  let O := R.obj U
+  let V := P.obj U
+  let u : Module.Dual O V ⊗[O] V := (coefficientCoevaluation P h).app U (1 : O)
+  let v := (t.app U).hom
+  have idu : dualTensorHom O V V u = LinearMap.id := coefficientCoevaluation_one P h U
+  have hv : v.lTensor (Module.Dual O V) u = (dualTensorHomEquiv O V V).symm v := by
+    apply (dualTensorHomEquiv O V V).injective
+    rw [LinearEquiv.apply_symm_apply]
+    change dualTensorHom O V V (v.lTensor _ u) = v
+    have z := DFunLike.congr_fun (dualTensorHom_comp_lTensor (R := O) (M := V) v) u
+    change dualTensorHom O V V (v.lTensor _ u) = v.comp (dualTensorHom O V V u) at z
+    rw [idu, LinearMap.comp_id] at z
+    exact z
+  rw [← hv]
+  change (coefficientContraction P h _).app U
+    (((dualPresheaf P h ◁ (t ≫ (λ_ P).inv)).app U) u) = _
+  induction u using TensorProduct.inductionOn with
+  | add x y hx hy => simp only [map_add, hx, hy]
+  | tmul φ p =>
+    change φ (v p) • (1 : O) = φ (v p)
+    exact mul_one _
+
+/-- On each free chart the preceding projective trace is literally
+the standard linear trace; freeness is needed only for this Mathlib
+identification and is not an assumption on the entire bundle. -/
+theorem coefficientTrace_freeChart (t : P ⟶ P) (U : Cᵒᵖ)
+    [Module.Free (R.obj U) (P.obj U)] :
+    (coefficientTrace P h (t ≫ (λ_ P).inv)).app U (1 : R.obj U) =
+      LinearMap.trace (R.obj U) (P.obj U) (t.app U).hom := by
+  rw [coefficientTrace_projectiveChart, LinearMap.trace_eq_contract']
+  rfl
+
 omit [∀ U, Module.Finite (R.obj U) (P.obj U)] [∀ U, Module.Projective (R.obj U) (P.obj U)] in
 /-- The trace contraction commutes with all morphisms of value
 presheaves; this allows its application to complexes of values. -/

@@ -47,21 +47,22 @@ instance (M : PresheafOfModulesOfCommRing.{u} R) :
     ((reducedActionBifunctor μ).obj M).PreservesZeroMorphisms :=
   inferInstanceAs (diagramExtension μ ⋙ tensorRight M).PreservesZeroMorphisms
 
-/-- Even before boundedness/flatness is needed for a derived roof, the
-independent Hochschild action is a map of genuine total complexes for
-arbitrary complexes of coefficient presheaves and arbitrary kernels. -/
+/-- The total indices follow the physical tensor order: kernel first,
+coefficient second. Its second differential therefore has the native
+Koszul sign of the kernel degree, with no implicit unsigned flip. -/
 def coefficientTotalUnit {I₁ I₂ J : Type*} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
     (c : ComplexShape J) [TotalComplexShape c₁ c₂ c] [DecidableEq J]
-    (M : HomologicalComplex (PresheafOfModulesOfCommRing.{u} R) c₁)
-    (P : HomologicalComplex (PresheafOfModulesOfCommRing.{u} E) c₂)
-    [HasMapBifunctor M P (coefficientActionBifunctor l r) c]
-    [HasMapBifunctor M P (reducedActionBifunctor μ) c] :
-    mapBifunctor M P (coefficientActionBifunctor l r) c ⟶ mapBifunctor M P (reducedActionBifunctor μ) c :=
+    (P : HomologicalComplex (PresheafOfModulesOfCommRing.{u} E) c₁)
+    (M : HomologicalComplex (PresheafOfModulesOfCommRing.{u} R) c₂)
+    [HasMapBifunctor P M (coefficientActionBifunctor l r).flip c]
+    [HasMapBifunctor P M (reducedActionBifunctor μ).flip c] :
+    mapBifunctor P M (coefficientActionBifunctor l r).flip c ⟶
+      mapBifunctor P M (reducedActionBifunctor μ).flip c :=
   HomologicalComplex₂.total.map (HomologicalComplex₂.homMk
-    (K := ((((coefficientActionBifunctor l r).mapBifunctorHomologicalComplex c₁ c₂).obj M).obj P))
-    (L := ((((reducedActionBifunctor μ).mapBifunctorHomologicalComplex c₁ c₂).obj M).obj P))
-    (fun i => (coefficientDiagonalUnit l r μ hl hr (M.X i.1)).app (P.X i.2))
-    (fun i i' j _ => (coefficientDiagonalUnit_natural_coefficient l r μ hl hr (M.d i i') (P.X j)).symm)
-    (fun i j j' _ => ((coefficientDiagonalUnit l r μ hl hr (M.X i)).naturality (P.d j j')).symm)) c
+    (K := (((coefficientActionBifunctor l r).flip.mapBifunctorHomologicalComplex c₁ c₂).obj P |>.obj M))
+    (L := (((reducedActionBifunctor μ).flip.mapBifunctorHomologicalComplex c₁ c₂).obj P |>.obj M))
+    (fun i => (coefficientDiagonalUnit l r μ hl hr (M.X i.2)).app (P.X i.1))
+    (fun i i' j _ => ((coefficientDiagonalUnit l r μ hl hr (M.X j)).naturality (P.d i i')).symm)
+    (fun i j j' _ => (coefficientDiagonalUnit_natural_coefficient l r μ hl hr (M.d j j') (P.X i)).symm)) c
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
