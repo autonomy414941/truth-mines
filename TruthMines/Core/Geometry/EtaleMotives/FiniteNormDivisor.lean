@@ -227,6 +227,30 @@ theorem norm_order (z : L) (hz : z ≠ 0) :
     norm_order_integral_product (K := K) b hb',map_div₀]
   simp only [AlgEquiv.commutes,finprod_eq_prod_of_fintype,map_div₀,div_pow,Finset.prod_div_distrib]
 
+private theorem log_finset_prod {ι : Type*} (s : Finset ι)
+    (a : ι → WithZero (Multiplicative ℤ)) (h : ∀ i, a i ≠ 0) :
+    WithZero.log (∏ i ∈ s, a i) = ∑ i ∈ s, WithZero.log (a i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s hi hs =>
+    rw [Finset.prod_insert hi,Finset.sum_insert hi,WithZero.log_mul (h i)
+      (Finset.prod_ne_zero_iff.mpr (fun j _ ↦ h j)),hs]
+
+/-- Signed additive form, using the logarithm of the native multiplicative
+order. Negative orders at poles are included. -/
+theorem norm_order_additive (z : L) (hz : z ≠ 0) :
+    WithZero.log (Ring.ordFrac R (Algebra.norm K z)) =
+      ∑ᶠ q : MaximalSpectrum B, (branchDegree (A := R) q : ℤ) *
+        WithZero.log (branchOrder (R := R) q ((FractionRing.algEquiv B L).symm z)) := by
+  classical
+  let : Finite (MaximalSpectrum B) := finite_maximalSpectrum (A := R)
+  let := Fintype.ofFinite (MaximalSpectrum B)
+  rw [norm_order (R := R) (B := B) z hz,finprod_eq_prod_of_fintype,finsum_eq_sum_of_fintype,
+    log_finset_prod _ _ (fun q ↦ pow_ne_zero _ ((map_ne_zero (branchOrder (R := R) q)).mpr
+      ((map_ne_zero (FractionRing.algEquiv B L).symm).mpr hz)))]
+  simp only [WithZero.log_pow,nsmul_eq_mul]
+
 end Branches
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush
