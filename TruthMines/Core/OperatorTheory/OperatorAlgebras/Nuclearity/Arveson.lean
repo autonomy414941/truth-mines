@@ -28,8 +28,9 @@ operators on an arbitrary (possibly infinite-dimensional) complex Hilbert space 
 4. **General Arveson Extension Theorem** (`arveson_extension`): for every complex Hilbert space `H`,
    every CP map `φ : S →ₗ[ℂ] (H →L[ℂ] H)` extends to `Φ : A →CP (H →L[ℂ] H)` with `Φ 1 = φ 1`
    (preserving both UCP and CPC), via finite-dimensional compressions,
-   `arveson_extension_matrix`, Tychonoff compactness (`exists_clusterPt_of_compactSpace`), Riesz
-   representation (`InnerProductSpace.toDual`), and `isCompletelyPositive_iff_sum_inner_nonneg`.
+   `arveson_extension_matrix`, Tychonoff compactness (`exists_clusterPt_of_compactSpace`),
+   sesquilinear-form Riesz representation (`LinearMap.mkContinuous₂`,
+   `InnerProductSpace.continuousLinearMapOfBilin`), and `isCompletelyPositive_iff_sum_inner_nonneg`.
 
 ## References
 
@@ -207,12 +208,7 @@ private theorem norm_map_le_of_isPositiveOnSystem {S : OperatorSystem A}
         change ‖θ • (x : A)‖ = ‖(x : A)‖
         rw [norm_smul, hθ_norm, one_mul]
       change ‖(realPart (y : A) : A)‖ ≤ ‖(x : A)‖
-      rw [realPart_apply_coe, norm_smul, Real.norm_of_nonneg (by positivity)]
-      calc (2⁻¹ : ℝ) * ‖(y : A) + star (y : A)‖
-          ≤ (2⁻¹ : ℝ) * (‖(y : A)‖ + ‖star (y : A)‖) :=
-            mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
-        _ = (2⁻¹ : ℝ) * (‖(x : A)‖ + ‖(x : A)‖) := by rw [norm_star, hy_norm]
-        _ = ‖(x : A)‖ := by ring
+      simpa [hy_norm] using realPart.norm_le (y : A)
     have hbd := (isPositiveOnSystem_selfAdjoint_real hf h hh_sa).2
     rw [hfh, Complex.ofReal_re, abs_of_nonneg hpos.le] at hbd
     exact hbd.trans (mul_le_mul_of_nonneg_left hh_norm

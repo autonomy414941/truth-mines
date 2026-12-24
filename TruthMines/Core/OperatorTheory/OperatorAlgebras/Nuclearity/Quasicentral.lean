@@ -99,7 +99,6 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
     change (a : ℂ) * φ₁ x + (b : ℂ) * φ₂ x =
       (a • StrongDual.toWeakDual φ₁ + b • StrongDual.toWeakDual φ₂) x
     rfl
-  have hS_ne : S.Nonempty := (stateSet_nonempty (A := B)).image _
   let T : Set (ℝ × ℝ) := {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1}
   have hT_comp : IsCompact T := by
     refine IsCompact.of_isClosed_subset
@@ -130,7 +129,6 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
   have hK_conv : Convex ℝ K := by
     rintro _ ⟨⟨⟨s₁, t₁⟩, ⟨φ₁, ψ₁⟩⟩, ⟨⟨hs₁, ht₁, hst₁⟩, ⟨hφ₁, hψ₁⟩⟩, rfl⟩
       _ ⟨⟨⟨s₂, t₂⟩, ⟨φ₂, ψ₂⟩⟩, ⟨⟨hs₂, ht₂, hst₂⟩, ⟨hφ₂, hψ₂⟩⟩, rfl⟩ α β hα hβ hαβ
-    obtain ⟨φ₀, hφ₀⟩ := hS_ne
     let s : ℝ := α * s₁ + β * s₂
     let t : ℝ := α * t₁ + β * t₂
     have hs : 0 ≤ s := by positivity
@@ -138,39 +136,25 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
     have hst : s + t ≤ 1 := by
       have : s + t = α * (s₁ + t₁) + β * (s₂ + t₂) := by ring
       nlinarith
-    have h1 : ∃ φ ∈ S, ∀ b : B, (s : ℂ) * φ b = ((α * s₁ : ℝ) : ℂ) * φ₁ b + ((β * s₂ : ℝ) : ℂ) * φ₂ b := by
-      by_cases hs0 : s = 0
-      · refine ⟨φ₀, hφ₀, fun b => ?_⟩
-        simp [hs0, show α * s₁ = 0 by nlinarith, show β * s₂ = 0 by nlinarith]
-      · have hs_pos : 0 < s := lt_of_le_of_ne hs (Ne.symm hs0)
-        refine ⟨(α * s₁ / s) • φ₁ + (β * s₂ / s) • φ₂,
-          hS_conv hφ₁ hφ₂ (by positivity) (by positivity) (by field_simp; ring), fun b => ?_⟩
-        change (s : ℂ) * (((α * s₁ / s : ℝ) : ℂ) * φ₁ b + ((β * s₂ / s : ℝ) : ℂ) * φ₂ b) =
-          ((α * s₁ : ℝ) : ℂ) * φ₁ b + ((β * s₂ : ℝ) : ℂ) * φ₂ b
-        push_cast
-        have hsc : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs0
-        field_simp
-    have h2 : ∃ ψ ∈ S, ∀ b : B, (t : ℂ) * ψ b = ((α * t₁ : ℝ) : ℂ) * ψ₁ b + ((β * t₂ : ℝ) : ℂ) * ψ₂ b := by
-      by_cases ht0 : t = 0
-      · refine ⟨φ₀, hφ₀, fun b => ?_⟩
-        simp [ht0, show α * t₁ = 0 by nlinarith, show β * t₂ = 0 by nlinarith]
-      · have ht_pos : 0 < t := lt_of_le_of_ne ht (Ne.symm ht0)
-        refine ⟨(α * t₁ / t) • ψ₁ + (β * t₂ / t) • ψ₂,
-          hS_conv hψ₁ hψ₂ (by positivity) (by positivity) (by field_simp; ring), fun b => ?_⟩
-        change (t : ℂ) * (((α * t₁ / t : ℝ) : ℂ) * ψ₁ b + ((β * t₂ / t : ℝ) : ℂ) * ψ₂ b) =
-          ((α * t₁ : ℝ) : ℂ) * ψ₁ b + ((β * t₂ : ℝ) : ℂ) * ψ₂ b
-        push_cast
-        have htc : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht0
-        field_simp
-    obtain ⟨φ, hφ, hφ_eq⟩ := h1
-    obtain ⟨ψ, hψ, hψ_eq⟩ := h2
+    obtain ⟨φ, hφ, hφ_eq⟩ := hS_conv.exists_mem_add_smul_eq hφ₁ hφ₂
+      (mul_nonneg hα hs₁) (mul_nonneg hβ hs₂)
+    obtain ⟨ψ, hψ, hψ_eq⟩ := hS_conv.exists_mem_add_smul_eq hψ₁ hψ₂
+      (mul_nonneg hα ht₁) (mul_nonneg hβ ht₂)
     refine ⟨⟨(s, t), (φ, ψ)⟩, ⟨⟨hs, ht, hst⟩, ⟨hφ, hψ⟩⟩, ?_⟩
     apply ContinuousLinearMap.ext
     intro b
+    have hφb : (s : ℂ) * φ b = ((α * s₁ : ℝ) : ℂ) * φ₁ b + ((β * s₂ : ℝ) : ℂ) * φ₂ b := by
+      have h := congr_arg (fun L : WeakDual ℂ B => L b) hφ_eq
+      change (s : ℂ) * φ b = ((α * s₁ : ℝ) : ℂ) * φ₁ b + ((β * s₂ : ℝ) : ℂ) * φ₂ b at h
+      exact h
+    have hψb : (t : ℂ) * ψ b = ((α * t₁ : ℝ) : ℂ) * ψ₁ b + ((β * t₂ : ℝ) : ℂ) * ψ₂ b := by
+      have h := congr_arg (fun L : WeakDual ℂ B => L b) hψ_eq
+      change (t : ℂ) * ψ b = ((α * t₁ : ℝ) : ℂ) * ψ₁ b + ((β * t₂ : ℝ) : ℂ) * ψ₂ b at h
+      exact h
     change (s : ℂ) * φ b - (t : ℂ) * ψ b =
       (α : ℂ) * ((s₁ : ℂ) * φ₁ b - (t₁ : ℂ) * ψ₁ b) +
       (β : ℂ) * ((s₂ : ℂ) * φ₂ b - (t₂ : ℂ) * ψ₂ b)
-    rw [hφ_eq b, hψ_eq b]
+    rw [hφb, hψb]
     push_cast
     ring
   have hcontSMulC : ContinuousSMul ℂ (WeakDual ℂ B) := inferInstance

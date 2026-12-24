@@ -105,7 +105,8 @@ All modules build directly on Mathlib's `CStarAlgebra`, `CStarMatrix`, `Complete
     `NonUnitalStarAlgebra.mem_bot`, `Matrix.singleLinearMap`, `LinearMap.mkContinuous₂`,
     `InnerProductSpace.continuousLinearMapOfBilin`, `Pi.single_star`,
     `exists_extension_norm_eq`, `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one`,
-    `exists_clusterPt_of_compactSpace`, `InnerProductSpace.toDual`,
+    `exists_clusterPt_of_compactSpace`, `Convex.exists_mem_add_smul_eq`,
+    `PartitionOfUnity.finsum_smul_mem_convex`, `realPart.norm_le`,
     `isCompletelyPositive_iff_sum_inner_nonneg`, `PartitionOfUnity.exists_isSubordinate`,
     `exists_polynomial_near_of_continuousOn`, and `WeakDual.characterSpace` (Gelfand duality).
 

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousMap
 public import Mathlib.Analysis.CStarAlgebra.GelfandDuality
+public import Mathlib.Analysis.Convex.PartitionOfUnity
 public import Mathlib.Topology.PartitionOfUnity
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.Arveson
 
@@ -638,30 +639,18 @@ theorem hasCPAP_continuousMap_of_hasCPAP (X : Type*) [TopologicalSpace X] [Compa
   have h2 : ‖liftCP (evHom f) - f‖ ≤ ε / 4 := by
     rw [ContinuousMap.norm_le _ (by positivity)]
     intro y
+    have hmem : (∑ᶠ i : Fin m, ρ i y • f (e i).1) ∈ Metric.closedBall (f y) (ε / 4) :=
+      ρ.finsum_smul_mem_convex (g := fun i _ => f (e i).1) (Set.mem_univ y)
+        (fun i hne => by
+          have hyU : y ∈ U (e i).1 := hρ_sub i (subset_tsupport _ (Function.mem_support.mpr hne))
+          rw [Metric.mem_closedBall, dist_eq_norm, norm_sub_rev]
+          exact (hyU f hf).le)
+        (convex_closedBall _ _)
+    rw [Metric.mem_closedBall, dist_eq_norm, finsum_eq_sum_of_fintype] at hmem
     change ‖(∑ i : Fin m, (ρ i y : ℂ) • f (e i).1) - f y‖ ≤ ε / 4
-    have hsum1 : ∑ i : Fin m, ρ i y = 1 := by
-      rw [← finsum_eq_sum_of_fintype]
-      exact ρ.sum_eq_one (Set.mem_univ y)
-    have hsum1c : ∑ i : Fin m, (ρ i y : ℂ) = 1 := by exact_mod_cast hsum1
-    have hrew : (∑ i : Fin m, (ρ i y : ℂ) • f (e i).1) - f y =
-        ∑ i : Fin m, (ρ i y : ℂ) • (f (e i).1 - f y) := by
-      simp_rw [smul_sub, Finset.sum_sub_distrib, ← Finset.sum_smul, hsum1c, one_smul]
-    rw [hrew]
-    calc ‖∑ i : Fin m, (ρ i y : ℂ) • (f (e i).1 - f y)‖
-        ≤ ∑ i : Fin m, ‖(ρ i y : ℂ) • (f (e i).1 - f y)‖ := norm_sum_le _ _
-      _ = ∑ i : Fin m, ρ i y * ‖f (e i).1 - f y‖ := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (ρ.nonneg i y)]
-      _ ≤ ∑ i : Fin m, ρ i y * (ε / 4) := by
-          refine Finset.sum_le_sum fun i _ => ?_
-          by_cases hpos : ρ i y = 0
-          · simp [hpos]
-          · have hmem : y ∈ U (e i).1 := hρ_sub i (subset_tsupport _ (Function.mem_support.mpr hpos))
-            have hlt : ‖f y - f (e i).1‖ < ε / 4 := hmem f hf
-            rw [norm_sub_rev] at hlt
-            exact mul_le_mul_of_nonneg_left hlt.le (ρ.nonneg i y)
-      _ = (∑ i : Fin m, ρ i y) * (ε / 4) := (Finset.sum_mul _ _ _).symm
-      _ = ε / 4 := by rw [hsum1, one_mul]
+    rw [show (∑ i : Fin m, (ρ i y : ℂ) • f (e i).1) = ∑ i : Fin m, ρ i y • f (e i).1 from
+      Finset.sum_congr rfl fun i _ => by rw [← Complex.coe_algebraMap, algebraMap_smul]]
+    exact hmem
   have htri : ‖liftCP (ψ (φ (evHom f))) - f‖ ≤
       ‖liftCP (ψ (φ (evHom f))) - liftCP (evHom f)‖ + ‖liftCP (evHom f) - f‖ := by
     have : liftCP (ψ (φ (evHom f))) - f =
