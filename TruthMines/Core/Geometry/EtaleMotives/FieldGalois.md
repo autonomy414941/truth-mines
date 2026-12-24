@@ -67,9 +67,12 @@ field inside an algebraic closure. Empty finite étale schemes and empty
 finite Galois sets are admitted.
 
 The correspondence of covers and sheaf categories supplies the site-level
-input for the comparison of étale sheaves with discrete Galois modules.
-The package does not yet claim that module comparison, higher cohomology
-of fields, smooth/proper base change, Poincaré duality, or cycle-class maps.
+input for [the abelian Galois module equivalence](FieldGaloisModules.md):
+the actual separable-closure stalk gives an arbitrary discrete continuous
+integral Galois representation, with the inverse given by equivariant
+sections. The latter package also identifies global sections with
+invariants. Neither package claims the general positive-degree cohomology
+comparison, smooth/proper base change, Poincaré duality, or cycle-class maps.
 
 ## References
 
