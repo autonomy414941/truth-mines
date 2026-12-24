@@ -19,6 +19,9 @@ diagonal local ring.
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open scoped TensorProduct
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
 namespace TruthMines.Core.Geometry.Hodge.Hochschild
 
 universe u
@@ -63,19 +66,18 @@ ring of the tensor envelope at the affine diagonal prime. -/
 theorem chartDiagonalLocalRing_isLocalization :
     letI : Algebra (Envelope R A) (Envelope R Aₚ) := envelopeExtension R A Aₚ
     let q := (IsLocalRing.maximalIdeal Aₚ).comap (multiplication R Aₚ)
-    letI : Algebra (Envelope R A) (Localization.AtPrime q) :=
-      ((algebraMap _ (Localization.AtPrime q)).comp
-        (envelopeMap R A Aₚ).toRingHom).toAlgebra
     IsLocalization.AtPrime (Localization.AtPrime q) (diagonalPrime R A p).asIdeal := by
   letI : Algebra (Envelope R A) (Envelope R Aₚ) := envelopeExtension R A Aₚ
   let q := (IsLocalRing.maximalIdeal Aₚ).comap (multiplication R Aₚ)
   let T := Localization.AtPrime q
-  letI : Algebra (Envelope R A) T :=
-    ((algebraMap (Envelope R Aₚ) T).comp (envelopeMap R A Aₚ).toRingHom).toAlgebra
-  have : IsScalarTower (Envelope R A) (Envelope R Aₚ) T :=
-    IsScalarTower.of_algebraMap_eq' rfl
   have := envelope_isLocalization_submonoid R A Aₚ p.asIdeal.primeCompl
-  rw [← diagonalPrime_localization_comap R A p]
+  have he : (q.comap (algebraMap (Envelope R A) (Envelope R Aₚ))).primeCompl =
+      (diagonalPrime R A p).asIdeal.primeCompl := by
+    ext z
+    change z ∉ q.comap (envelopeMap R A Aₚ).toRingHom ↔ z ∉ (diagonalPrime R A p).asIdeal
+    rw [diagonalPrime_localization_comap R A p]
+  change IsLocalization (diagonalPrime R A p).asIdeal.primeCompl T
+  rw [← he]
   exact IsLocalization.isLocalization_isLocalization_atPrime_isLocalization
     (p.asIdeal.primeCompl.map (envelopeDenominator R A)) T q
 
@@ -103,7 +105,8 @@ theorem diagonalSquareChart_comm :
       pullback.map _ _ f f j j (𝟙 _) (by simpa using hj.symm) (by simpa using hj.symm) =
         j ≫ pullback.diagonal f := by
     apply pullback.hom_ext <;> simp
-  simpa only [AlgebraicGeometry.diagonal_SpecMap, Category.assoc, diagonalSquareChart] using h
+  rw [AlgebraicGeometry.diagonal_SpecMap, Category.assoc] at h
+  exact h
 
 /-- Equality of the points in the actual geometric square, not just contracted ideals. -/
 theorem diagonalSquareChart_point (p : PrimeSpectrum A) :
@@ -111,6 +114,10 @@ theorem diagonalSquareChart_point (p : PrimeSpectrum A) :
       pullback.diagonal f (j p) := by
   exact congrArg (fun (g : Spec (.of A) ⟶ pullback f f) => g p)
     (diagonalSquareChart_comm R A f j hj)
+
+local instance openChart_stalkMap_isIso {U V : Scheme.{u}}
+    (g : U ⟶ V) [hg : IsOpenImmersion g] (z : U) : IsIso (g.stalkMap z) :=
+  (IsOpenImmersion.iff_isIso_stalkMap.mp hg).2 z
 
 /-- The structure stalk on the global fiber square at a diagonal point is
 the localization of the tensor envelope of any affine chart there. -/
@@ -121,24 +128,30 @@ def geometricDiagonalStalkIso [IsOpenImmersion j] (p : PrimeSpectrum A) :
     asIso ((diagonalSquareChart R A f j hj).stalkMap (diagonalPrime R A p)) ≪≫
     Spec.stalkIso (.of (Envelope R A)) (diagonalPrime R A p)
 
+/-- Restricting a scheme morphism to two compatible open charts
+identifies its stalk arrow with the original one. -/
+private def chartStalkArrowIso {U V X Y : Scheme.{u}} (g : X ⟶ Y) (b : U ⟶ V)
+    (i : U ⟶ X) (j : V ⟶ Y) [IsOpenImmersion i] [IsOpenImmersion j]
+    (h : i ≫ g = b ≫ j) (x : U) :
+    Arrow.mk (g.stalkMap (i x)) ≅ Arrow.mk (b.stalkMap x) := by
+  have hp : g (i x) = j (b x) := congrArg (fun (k : U ⟶ Y) => k x) h
+  refine Arrow.isoMk
+    (Y.presheaf.stalkCongr (.of_eq hp) ≪≫ asIso (j.stalkMap (b x))) (asIso (i.stalkMap x)) ?_
+  have e := Scheme.Hom.stalkMap_congr_hom _ _ h x
+  simpa only [Scheme.Hom.stalkMap_comp, Arrow.mk_hom, Iso.trans_hom, asIso_hom,
+    Category.assoc] using e.symm
+
 /-- The scheme-theoretic diagonal map on stalks on an arbitrary scheme,
 expressed as a morphism of rings, is the localization of affine
 multiplication. In particular both endpoints and the map between them
 are identified, not just the isomorphism types of the rings. -/
+@[no_expose]
 def geometricDiagonalStalkArrowIso [IsOpenImmersion j] (p : PrimeSpectrum A) :
     Arrow.mk ((pullback.diagonal f).stalkMap (j p)) ≅
       Arrow.mk (CommRingCat.ofHom (Localization.localRingHom
         (diagonalPrime R A p).asIdeal p.asIdeal (multiplication R A) rfl)) :=
-  (Arrow.isoMk
-    ((pullback f f).presheaf.stalkCongr (.of_eq (diagonalSquareChart_point R A f j hj p).symm) ≪≫
-      asIso ((diagonalSquareChart R A f j hj).stalkMap (diagonalPrime R A p)))
-    (asIso (j.stalkMap p))
-    (by
-      have h := Scheme.Hom.stalkMap_congr_hom _ _ (diagonalSquareChart_comm R A f j hj).symm p
-      simp only [Scheme.Hom.stalkMap_comp] at h
-      simpa only [Iso.trans_hom, asIso_hom, Category.assoc] using h) :
-      Arrow.mk ((pullback.diagonal f).stalkMap (j p)) ≅
-        Arrow.mk ((Spec.map (CommRingCat.ofHom (multiplication R A))).stalkMap p)) ≪≫
+  chartStalkArrowIso (pullback.diagonal f) (Spec.map (CommRingCat.ofHom (multiplication R A)))
+    j (diagonalSquareChart R A f j hj) (diagonalSquareChart_comm R A f j hj).symm p ≪≫
     Scheme.arrowStalkMapSpecIso (CommRingCat.ofHom (multiplication R A)) p
 
 end OpenChart

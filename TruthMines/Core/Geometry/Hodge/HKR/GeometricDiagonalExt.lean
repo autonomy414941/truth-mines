@@ -35,8 +35,8 @@ private theorem restriction_iso_of_eq (s : X ⟶ Y) (M : X.Modules)
     IsIso (((pushforward s).obj M).presheaf.map i.op) := by
   rw [pushforward_obj_presheaf_map]
   have eq : (Opens.map s.base).map i = eqToHom h := Subsingleton.elim _ _
-  rw [eq, eqToHom_op, eqToHom_map]
-  infer_instance
+  rw [eq, eqToHom_op]
+  exact (M.presheaf.mapIso (eqToIso (congrArg Opposite.op h.symm))).isIso_hom
 
 private theorem section_detects (s : X ⟶ Y) (r : Y ⟶ X) (e : s ≫ r = 𝟙 X)
     {M N : X.Modules} {a b : (pushforward s).obj M ⟶ (pushforward s).obj N}
