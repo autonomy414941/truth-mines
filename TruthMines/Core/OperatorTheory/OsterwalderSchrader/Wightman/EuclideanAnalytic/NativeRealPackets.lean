@@ -47,10 +47,10 @@ theorem realSharpPacket_joint_continuous {F : ScalarFamily} (h : ScalarOSAnalyti
         actualRealSchwinger h (Fin.append (fun i : Fin m => t i.rev) (Fin.cons ((a:ℝ)+b) u))
           (Fin.append (fun i : Fin m => -p.2 i.rev) (Fin.cons (q.1-p.1) q.2))) :
     ContinuousOn (fun w : ℝ≥0×PacketSpace m×(Fin m→ℝ) => realSharpPacket h V w.1 w.2.1 w.2.2)
-      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ strictRelativeTimes m)) := by
+      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ positiveRealCutoffs m)) := by
   let H := FormDomain.PhysicalHilbert (schwingerForm F h.reflected)
   let P := ℝ≥0 × PacketSpace m × (Fin m→ℝ)
-  let S : Set P := Ioi (0:ℝ≥0) ×ˢ (univ ×ˢ strictRelativeTimes m)
+  let S : Set P := Ioi (0:ℝ≥0) ×ˢ (univ ×ˢ positiveRealCutoffs m)
   let I (w : P×P) : (Fin (m+(m+1))→ℝ)×(Fin (m+(m+1))→SpatialGap) :=
     (Fin.append (fun i : Fin m => w.1.2.2 i.rev) (Fin.cons ((w.1.1:ℝ)+w.2.1) w.2.2.2),
       Fin.append (fun i : Fin m => -w.1.2.1.2 i.rev)
@@ -78,7 +78,7 @@ theorem realSharpPacket_joint_continuous {F : ScalarFamily} (h : ScalarOSAnalyti
           fun_prop
         · simp only [Fin.append_right,Fin.cons_succ]
           fun_prop
-  have hIm : MapsTo I (S×ˢ S) (strictRelativeTimes (m+(m+1)) ×ˢ univ) := by
+  have hIm : MapsTo I (S×ˢ S) (positiveRealCutoffs (m+(m+1)) ×ˢ univ) := by
     intro u hu
     refine ⟨?_,mem_univ _⟩
     intro i
@@ -290,12 +290,12 @@ structure NativeRealPacketsData {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
           (Fin.append (fun i : Fin m => -p.2 i.rev) (Fin.cons (q.1-p.1) q.2))
   joint_cont : ∀ (m : ℕ),
     ContinuousOn (fun w : ℝ≥0×PacketSpace m×(Fin m→ℝ) => realSharpPacket h V w.1 w.2.1 w.2.2)
-      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ strictRelativeTimes m))
+      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ positiveRealCutoffs m))
 
 /-- Construct the actual OS P0 real packet data without a further point-state hypothesis. -/
 theorem corrected_OS_native_real_packets {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
     ∃ V : PointWord → Hilb h.reflectedTimeData, NativeRealPacketsData h V := by
-  obtain ⟨V,_,hMask,hAdvance,hGram⟩ := corrected_OS_native_advance_and_relative_gram h
+  obtain ⟨V,hMask,hAdvance,hGram⟩ := corrected_OS_native_advance_and_relative_gram h
   have hg {m n : ℕ} (a b : ℝ≥0) (p : PacketSpace m) (q : PacketSpace n)
       (t : Fin m→ℝ) (u : Fin n→ℝ) (ha : 0<a) (hb : 0<b)
       (ht : ∀ i,0<t i) (hu : ∀ i,0<u i) :

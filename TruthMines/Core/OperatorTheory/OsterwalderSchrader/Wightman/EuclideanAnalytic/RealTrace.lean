@@ -248,9 +248,9 @@ structure PrimitiveOSRealSliceData (S : FlatScalarFamily) {F : ScalarFamily}
   extension : ∀ n w (f : collisionFlatSpace n), F n w f.val = S n f
   analytic : ∀ k, AnalyticOnNhd ℝ
     (fun w : (Fin k→ℝ)×(Fin k→SpatialGap) => actualRealSchwinger h w.1 w.2)
-    (strictRelativeTimes k ×ˢ (univ : Set (Fin k→SpatialGap)))
+    (positiveRealCutoffs k ×ˢ (univ : Set (Fin k→SpatialGap)))
   zero : ∀ k (t : Fin k→ℝ) (x : Fin k→SpatialGap),
-    t ∉ strictRelativeTimes k → actualRealSchwinger h t x = 0
+    t ∉ positiveRealCutoffs k → actualRealSchwinger h t x = 0
   trace : ∀ (k : ℕ) (f : Test (k+1)) (hf : ChronologicalFlat f),
     Integrable (fun X : Tuples (k+1) => actualRealSchwinger h (relativeTimes X) (spaceGaps X)*f X) ∧
     S (k+1) ⟨f,hf.collisionFlat⟩ =

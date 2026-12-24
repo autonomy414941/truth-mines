@@ -492,8 +492,9 @@ or ambient extension.
   of the physical exponent on the degree or configuration remains.
 
 The compact-test form of (4.4) is now accompanied by the full TE0
-pointwise estimate, used by the following exact real representation
-and native point-state theorem.
+pointwise estimate, used by the following full noncompact real
+representation. The native point-state theorem uses the canonical
+real density and local analytic germs instead.
 
 ## Full real chronological trace and native real packets (A0/P0)
 
@@ -541,6 +542,7 @@ and flat collision boundaries.
   spatial packet data. `primitive_OS_native_real_stage` constructs the
   canonical trace (including uniqueness) and all these packet data
   from one primitive family, with the same Schwinger kernel throughout.
+  The positive real chamber uses the existing `TimeTube.positiveRealCutoffs`.
   The normalized complex bump and
   cut-volume isometry are shared with the existing distribution
   tensor-testing and canonical Fourier-cut machinery.

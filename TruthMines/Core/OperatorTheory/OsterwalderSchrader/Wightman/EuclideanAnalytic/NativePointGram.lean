@@ -310,9 +310,9 @@ theorem reflected_kernel_integral_tendsto {m n : ℕ} (X : Tuples m) (Y : Tuples
       (𝓝 (g (flat (m+n) (gluedPoint X Y)))) := by
   let u (i : ℕ × ℕ) := realCutKernel (a i.1) (b i.2)
   have hL : Continuous (cutL (m := m) (n := n)) :=
-    continuous_pi fun i => timeFlip.continuous.comp (continuous_apply (Fin.castAdd n i.rev))
+    cutL_cont
   have hR : Continuous (cutR (m := m) (n := n)) :=
-    continuous_pi fun i => continuous_apply (Fin.natAdd m i)
+    cutR_cont
   have hC (i : ℕ × ℕ) : Continuous (u i) := by
     dsimp [u,realCutKernel]
     exact (Complex.continuous_re.comp ((a i.1).continuous.comp (hL.comp
@@ -361,29 +361,6 @@ def flatSchwinger (F : Family PUnit) (n : ℕ) : 𝓢(Flat n,ℂ) →L[ℂ] ℂ 
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.PointGramGeometry
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.PointGramGeometry
-
-theorem quantize_word_pair {F : Family PUnit} (h : ReflectedOSTimeData F)
-    {m n : ℕ} (a : Test m) (b : Test n) (ha : PositiveOrdered a) (hb : PositiveOrdered b) :
-    inner ℂ (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord a ha)))
-      (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord b hb))) =
-      F (m+n) (fun _ => PUnit.unit) (reflectedTestPair timeFlip a b) := by
-  rw [FormDomain.inner_quantize]
-  change schwingerPair F (wordPolynomial (makeWord a ha)) (wordPolynomial (makeWord b hb)) = _
-  have hp := jointAdvance_word (F := F) a b ha hb 0
-  have hz : shiftSecondBlock m n (0:ℝ) = 0 := by
-    funext i
-    refine Fin.addCases ?_ ?_ i
-    · intro j
-      simp [shiftSecondBlock]
-    · intro j
-      ext k
-      simp [shiftSecondBlock,timeVector,EuclideanSpace.single]
-  have h0 : jointAdvance m n 0 (reflectedTestPair timeFlip a b) = reflectedTestPair timeFlip a b := by
-    ext y
-    change (SchwartzMap.compSubConstCLM ℂ (shiftSecondBlock m n (0:ℝ)) (reflectedTestPair timeFlip a b)) y = _
-    rw [hz,SchwartzMap.compSubConstCLM_apply,sub_zero]
-  rw [h0,advancePolynomial_zero] at hp
-  exact hp.symm
 
 private theorem reflected_pair_flat_real {m n : ℕ} (a : Test m) (b : Test n)
     (ha : ∀ u : Flat m, (a ((flat m).symm u)).im = 0)

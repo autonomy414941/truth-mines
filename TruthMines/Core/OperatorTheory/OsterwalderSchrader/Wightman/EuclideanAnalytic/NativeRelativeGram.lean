@@ -207,7 +207,6 @@ private theorem density_cast_arity {F : ScalarFamily} (h : ScalarOSAnalyticInput
 the time-advance identity required by the complex state construction. -/
 theorem corrected_OS_native_advance_and_relative_gram {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
     ∃ V : PointWord → FormDomain.PhysicalHilbert (schwingerForm F h.reflected),
-      (∀ w t,intrinsicT_reflected h.reflectedTimeData t (V w)=V (w.advance t)) ∧
       (∀ w (B : PointMasks w.config), Tendsto (maskVector h.reflectedTimeData B) atTop (𝓝 (V w))) ∧
       (∀ {k : ℕ} (a s : ℝ≥0) (p : SpatialGap)
         (t : Fin k→ℝ) (x : Fin k→SpatialGap)
@@ -223,7 +222,7 @@ theorem corrected_OS_native_advance_and_relative_gram {F : ScalarFamily} (h : Sc
           actualRealSchwinger h (Fin.append (fun i : Fin m => tL i.rev) (Fin.cons (a+b) tR))
             (Fin.append (fun i : Fin m => -xL i.rev) (Fin.cons (q-p) xR)) := by
   obtain ⟨V,hV,hMask,hCov⟩ := corrected_OS_advance_covariant_real_point_states h
-  refine ⟨V,hCov,hMask,?_,?_⟩
+  refine ⟨V,hMask,?_,?_⟩
   · intro k a s p t x ha ht
     dsimp only
     rw [hCov,positiveRelativePointWord_advance a s p t x ha ht]
