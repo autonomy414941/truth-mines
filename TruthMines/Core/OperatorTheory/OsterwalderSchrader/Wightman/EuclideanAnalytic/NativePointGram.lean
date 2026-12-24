@@ -191,18 +191,6 @@ theorem shrinking_kernel_evaluation {E : Type*} [NormedAddCommGroup E] [Measurab
 def gluedPoint {m n : ℕ} (x : Tuples m) (y : Tuples n) : Tuples (m+n) :=
   (joined (m := m) (n := n)).symm (WithLp.toLp 2 (flat m x,flat n y))
 
-@[simp] theorem cutL_gluedPoint {m n : ℕ} (x : Tuples m) (y : Tuples n) :
-    cutL (gluedPoint x y) = x := by
-  change (flat m).symm ((joined (gluedPoint x y)).fst) = x
-  simp only [gluedPoint,ContinuousLinearEquiv.apply_symm_apply,WithLp.toLp_fst,
-    ContinuousLinearEquiv.symm_apply_apply]
-
-@[simp] theorem cutR_gluedPoint {m n : ℕ} (x : Tuples m) (y : Tuples n) :
-    cutR (gluedPoint x y) = y := by
-  change (flat n).symm ((joined (gluedPoint x y)).snd) = y
-  simp only [gluedPoint,ContinuousLinearEquiv.apply_symm_apply,WithLp.toLp_snd,
-    ContinuousLinearEquiv.symm_apply_apply]
-
 theorem gluedPoint_left_eval {m n : ℕ} (x : Tuples m) (y : Tuples n) (i : Fin m) :
     gluedPoint x y (Fin.castAdd n i)=timeFlip (x i.rev) := by
   change Fin.append (fun k => timeFlip ((flat m).symm (flat m x) k.rev))
@@ -589,7 +577,7 @@ theorem corrected_OS_advance_covariant_real_point_states {F : ScalarFamily} (h :
       dsimp only [y]
       rw [ContinuousLinearEquiv.symm_apply_apply]
       exact gluedPoint_chronological w.2.property v.2.property
-    obtain ⟨U,g,hU,hX,hG,hAnal,hEval⟩ := canonical_OS_analytic_germ h (show 0<n by dsimp [n]; omega) y hy
+    obtain ⟨U,g,hU,hX,hG,_,hEval⟩ := canonical_OS_analytic_germ h (show 0<n by dsimp [n]; omega) y hy
     have hEq := canonicalRealDensity_eq_local h hU hG.continuousOn hEval
     let E : Flat n ≃ₗᵢ[ℝ] Eucl (n*4) := cutCoordIsometry n
     let b : Flat n → ℂ := g ∘ E

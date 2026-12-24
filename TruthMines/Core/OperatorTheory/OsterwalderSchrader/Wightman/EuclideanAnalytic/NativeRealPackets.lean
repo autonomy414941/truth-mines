@@ -330,7 +330,7 @@ theorem corrected_OS_native_real_packets {F : ScalarFamily} (h : ScalarOSAnalyti
       ∀ (m : ℕ) (a : ℝ≥0) (ha : 0<a),
         ContinuousOn (fun w : (PacketSpace m)×(Fin m→ℝ) => realSharpPacket h V a w.1 w.2)
           ((univ : Set (PacketSpace m))×ˢ strictRelativeTimes m) := by
-  obtain ⟨V,hCov,hMask,hAdvance,hGram⟩ := corrected_OS_native_advance_and_relative_gram h
+  obtain ⟨V,_,hMask,hAdvance,hGram⟩ := corrected_OS_native_advance_and_relative_gram h
   have hg {m n : ℕ} (a b : ℝ≥0) (p : PacketSpace m) (q : PacketSpace n)
       (t : Fin m→ℝ) (u : Fin n→ℝ) (ha : 0<a) (hb : 0<b)
       (ht : ∀ i,0<t i) (hu : ∀ i,0<u i) :
