@@ -181,6 +181,21 @@ def twistedConjugateTransport (s : D) (δ δ₀ t : G)
   exact restrictedTransport e (twistedCentralizer_conj_mem hw s δ δ₀ t ht)
 
 
+private theorem norm_eq_conj_of_twisted (s : D) (δ δ₀ t : G)
+    (ht : t⁻¹*δ*localGLAction hw s t=δ₀) :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    cyclicNorm (Place.stabilizerEquiv hw s) n δ =
+      t * cyclicNorm (Place.stabilizerEquiv hw s) n δ₀ * t⁻¹ := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  let σ := Place.stabilizerEquiv hw s
+  have h := orderedNorm_twisted_conjugate (glCoefficients n σ) t δ (orderOf σ)
+  rw [show t⁻¹*δ*glCoefficients n σ t=δ₀ from ht,
+    ←map_pow,pow_orderOf_eq_one,map_one,MulAut.one_apply] at h
+  change cyclicNorm σ n δ₀ = t⁻¹ * cyclicNorm σ n δ * t at h
+  change cyclicNorm σ n δ = t * cyclicNorm σ n δ₀ * t⁻¹
+  rw [h]
+  group
+
 private theorem twistedUnitTest_leftInvariant (s : D) (δ : G) :
     letI := Place.mapAlgebra (algebraMap K L) hw
     ∀ (c : twistedCentralizer (Place.stabilizerEquiv hw s) n δ) (g : G),
@@ -291,35 +306,7 @@ theorem regularCentralizer_eq_baseMap (s : D) (hs : Subgroup.zpowers s=⊤)
     apply Units.ext
     exact (commute_matrix_of_charpoly_separable U.val g.val δ.val hReg
       (congrArg Units.val hg.eq) (congrArg Units.val hδ.eq)).eq
-  have hinj : Function.Injective (φ : B → G) := (baseGLMap_isEmbedding hw).injective
-  apply Subgroup.ext
-  intro g
-  rw [mem_twistedCentralizer_iff,Subgroup.mem_map]
-  change (δ*glCoefficients n σ g=g*δ) ↔ _
-  constructor
-  · intro hg
-    have ht : g⁻¹*δ*glCoefficients n σ g=δ := by rw [mul_assoc,hg,←mul_assoc,inv_mul_cancel,one_mul]
-    have hn := orderedNorm_twisted_conjugate (glCoefficients n σ) g δ (orderOf σ)
-    rw [ht,←map_pow,pow_orderOf_eq_one,map_one,MulAut.one_apply] at hn
-    change cyclicNorm σ n δ=g⁻¹*cyclicNorm σ n δ*g at hn
-    rw [hN'] at hn
-    have hgU : Commute g U := by
-      change g*U=U*g
-      calc
-        g*U = g*(g⁻¹*U*g) := congrArg (g*·) hn
-        _ = _ := by group
-    have hgd := hcom g hgU
-    have hfix : localGLAction hw s g=g := mul_left_cancel (hg.trans hgd.eq)
-    obtain ⟨a,ha⟩ := fixedGL_descends hw s hs g hfix
-    refine ⟨a,Subgroup.mem_centralizer_singleton_iff.mpr ?_,ha⟩
-    apply hinj
-    rw [map_mul,map_mul,ha]
-    exact hgU.eq
-  · rintro ⟨a,ha,rfl⟩
-    have hgU : Commute (φ a) U := (show Commute a u from Subgroup.mem_centralizer_singleton_iff.mp ha).map φ
-    have hf : glCoefficients n σ (φ a)=φ a := baseGLAction_fixed hw s a
-    rw [hf]
-    exact (hcom _ hgU).eq.symm
+  exact twistedCentralizer_eq_baseMap_of_commutes hw s hs u δ hN hcom
 
 /-- Haar of a regular centralizer is bi-invariant, because the actual
 matrix centralizer is a commutative group. -/
@@ -351,7 +338,9 @@ theorem unit_fundamental_lemma_of_norm (he : w.relE (algebraMap K L) = 1)
       IsConj (cyclicNorm (Place.stabilizerEquiv hw s) n δ) (φ u))
     (η₀ : Measure (Subgroup.centralizer ({u}:Set B))) [IsHaarMeasure η₀] :
     letI := Place.mapAlgebra (algebraMap K L) hw
-    ∃ e : (Subgroup.centralizer ({u}:Set B)) ≃ₜ* twistedCentralizer (Place.stabilizerEquiv hw s) n δ,
+    ∃ (t : G) (e : (Subgroup.centralizer ({u}:Set B)) ≃ₜ* twistedCentralizer (Place.stabilizerEquiv hw s) n δ),
+      cyclicNorm (Place.stabilizerEquiv hw s) n δ = t * φ u * t⁻¹ ∧
+      (∀ c, (e c : G) = t * φ c.val * t⁻¹) ∧
       ordinaryUnitOrbital u η₀ = twistedUnitOrbital hw s δ (η₀.map e) := by
   let := Place.mapAlgebra (algebraMap K L) hw
   let : FiniteDimensional F E := Place.mapAlgebra_finite _ hw
@@ -368,7 +357,11 @@ theorem unit_fundamental_lemma_of_norm (he : w.relE (algebraMap K L) = 1)
     let η₁ := η₀.map e₀
     let : IsHaarMeasure η₁ := e₀.isHaarMeasure_map η₀
     let : IsMulRightInvariant η₁ := map_isMulRightInvariant e₀ η₀
-    refine ⟨e₀.trans e₁,?_⟩
+    refine ⟨t,e₀.trans e₁,?_,?_,?_⟩
+    · exact (norm_eq_conj_of_twisted hw s δ δ₀ t ht).trans (by rw [hN₀'])
+    · intro c
+      change t * (e₀ c : G) * t⁻¹ = _
+      rw [polynomialCentralizerTransport_apply hw s hs u δ₀ hN₀ hpol c]
     calc
       _ = twistedUnitOrbital hw s δ₀ η₁ :=
         unitOrbital_eq_for_polynomialRoot hw he s hs u δ₀ hN₀ hpol hpolInv η₀
@@ -391,7 +384,200 @@ theorem unit_fundamental_lemma_of_norm (he : w.relE (algebraMap K L) = 1)
     let e₀ : C₀ ≃ₜ* twistedCentralizer σ n δ₀ :=
       heq.symm ▸ subgroupImageContinuousMulEquiv φ (baseGLMap_isEmbedding hw) C₀
     let e₁ := twistedConjugateTransport hw s δ δ₀ z ht₀
-    refine ⟨e₀.trans e₁,?_⟩
+    refine ⟨z,e₀.trans e₁,?_,?_,?_⟩
+    · exact (norm_eq_conj_of_twisted hw s δ δ₀ z ht₀).trans (by rw [hN₀])
+    · intro c
+      change z * (e₀ c : G) * z⁻¹ = _
+      exact congrArg (fun g => z*g*z⁻¹) (subgroupImageContinuousMulEquiv_cast_apply φ
+        (baseGLMap_isEmbedding hw) _ C₀ heq.symm c)
     rw [ordinaryUnitOrbital_zero u η₀ hu,twistedUnitOrbital_zero_of_no_integral_conj hw he s u δ hN _ hu]
+
+
+section Convergence
+
+open SemisimpleOrbital
+
+/-- Compact-open unit tests have absolutely convergent orbital integrals
+on the genuine twisted centralizer quotient, by closedness of the
+semisimple orbit and the exact compact-open/general Weil comparison. -/
+private theorem integrable_compactOpenTwistedUnit {F₁ E₁ : Type*} [Field F₁]
+    [NormedField E₁] [Algebra F₁ E₁] [FiniteDimensional F₁ E₁] [Infinite F₁]
+    {n : ℕ} (σ : Gal(E₁/F₁)) (hσ : Continuous σ)
+    [LocallyCompactSpace (GeneralLinearGroup (Fin n) E₁)]
+    [SecondCountableTopology (GeneralLinearGroup (Fin n) E₁)]
+    [MeasurableSpace (GeneralLinearGroup (Fin n) E₁)]
+    [BorelSpace (GeneralLinearGroup (Fin n) E₁)]
+    (δ : GeneralLinearGroup (Fin n) E₁) (hreg : (cyclicNorm σ n δ).val.charpoly.Separable)
+    (H₁ C : Subgroup (GeneralLinearGroup (Fin n) E₁))
+    (hH : IsOpen (H₁ : Set (GeneralLinearGroup (Fin n) E₁)))
+    (hHc : IsCompact (H₁ : Set (GeneralLinearGroup (Fin n) E₁)))
+    (hC : twistedCentralizer σ n δ = C)
+    (μ : Measure (GeneralLinearGroup (Fin n) E₁)) [IsHaarMeasure μ]
+    (η : Measure C) [IsHaarMeasure η] [IsMulRightInvariant η] :
+    Integrable (fun q : GeneralLinearGroup (Fin n) E₁ ⧸ C =>
+      if q.out⁻¹⁻¹ * δ * glCoefficients n σ q.out⁻¹ ∈ H₁ then (1 : ℂ) else 0)
+      (quotientMeasure C H₁ μ η) := by
+  subst C
+  let C := twistedCentralizer σ n δ
+  have hC : IsClosed (C : Set (GeneralLinearGroup (Fin n) E₁)) :=
+    isClosed_matrix_twistedCentralizer σ n hσ δ
+  let : LocallyCompactSpace C := hC.isClosedEmbedding_subtypeVal.locallyCompactSpace
+  let : SecondCountableTopology C :=
+    (Topology.IsInducing.subtypeVal : Topology.IsInducing
+      (Subtype.val : C → GeneralLinearGroup (Fin n) E₁)).secondCountableTopology
+  let f : GeneralLinearGroup (Fin n) E₁ → ℂ := (H₁ : Set _).indicator (fun _ => 1)
+  have hc : IsClopen (H₁ : Set (GeneralLinearGroup (Fin n) E₁)) := ⟨hHc.isClosed,hH⟩
+  have hf : Continuous f := by
+    dsimp only [f]
+    exact hc.continuous_indicator (continuous_const : Continuous
+      (fun _ : GeneralLinearGroup (Fin n) E₁ => (1 : ℂ)))
+  have hfs : HasCompactSupport f := HasCompactSupport.of_support_subset_isCompact hHc (by
+    intro g hg
+    by_contra h
+    exact hg (Set.indicator_of_notMem h _))
+  have hi := integrable_semisimple_matrixTwistedOrbital σ n hσ δ _ hreg
+    (Matrix.aeval_self_charpoly _) μ η hf hfs
+  rw [quotientMeasureLCSC_eq_compactOpen C H₁ μ η hC hH hHc] at hi
+  convert hi using 1
+  funext q
+  have he := matrixTwistedOrbitMap_inverseCoset σ n δ q.out⁻¹
+  rw [inverseCoset_out_inv C q] at he
+  simp only [Function.comp_apply,he,f,Set.indicator_apply]
+  rfl
+
+/-- The ordinary normalized hyperspecial orbital integral is absolutely
+convergent at each regular semisimple matrix. -/
+theorem ordinaryUnitOrbital_integrable (u : B) (hreg : u.val.charpoly.Separable)
+    (η : Measure (Subgroup.centralizer ({u} : Set B))) [IsHaarMeasure η] :
+    Integrable (fun q : B ⧸ Subgroup.centralizer ({u} : Set B) =>
+      if q.out⁻¹⁻¹*u*q.out⁻¹∈H₀ then (1:ℂ) else 0)
+      (quotientMeasure _ H₀ (finitePlaceSphericalHaar n v) η) := by
+  let : LocallyCompactSpace B := (finitePlaceIntegralPositiveCompact n v).locallyCompactSpace_of_group
+  let : SecondCountableTopology B := generalLinearGroup_secondCountable n
+  let : IsMulRightInvariant η := regularCentralizer_haar_rightInvariant u hreg η
+  let σ : Gal(F/F) := 1
+  have hσ : Continuous σ := continuous_id
+  have hC : twistedCentralizer σ n u = Subgroup.centralizer ({u} : Set B) := by
+    ext g
+    rw [mem_twistedCentralizer_iff,Subgroup.mem_centralizer_singleton_iff]
+    simp [σ,eq_comm]
+  have hn : cyclicNorm σ n u=u := by simp [σ,cyclicNorm,twistedNorm]
+  have hi := integrable_compactOpenTwistedUnit σ hσ u (hn.symm ▸ hreg) H₀ _
+    (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v)
+    hC (finitePlaceSphericalHaar n v) η
+  simpa [σ] using hi
+
+/-- The actual twisted unit test is absolutely integrable whenever the
+norm is regular semisimple and the Haar on the actual stabilizer is
+unimodular. -/
+theorem twistedUnitOrbital_integrable (s : D) (δ : G)
+    (hreg : letI := Place.mapAlgebra (algebraMap K L) hw
+      (cyclicNorm (Place.stabilizerEquiv hw s) n δ).val.charpoly.Separable)
+    (η : letI := Place.mapAlgebra (algebraMap K L) hw
+      Measure (twistedCentralizer (Place.stabilizerEquiv hw s) n δ)) :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    ∀ [IsHaarMeasure η] [IsMulRightInvariant η],
+    Integrable (fun q : G ⧸ twistedCentralizer (Place.stabilizerEquiv hw s) n δ =>
+      if q.out⁻¹⁻¹*δ*localGLAction hw s q.out⁻¹∈H then (1:ℂ) else 0)
+      (quotientMeasure _ H (finitePlaceSphericalHaar n w) η) := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  intro _ _
+  let : FiniteDimensional F E := Place.mapAlgebra_finite _ hw
+  let : LocallyCompactSpace G := (finitePlaceIntegralPositiveCompact n w).locallyCompactSpace_of_group
+  let : SecondCountableTopology G := generalLinearGroup_secondCountable n
+  exact integrable_compactOpenTwistedUnit _
+    (Place.map_isometry s.val.toRingHom (Place.stabilizer_comap s)).continuous δ hreg H _
+    (finitePlaceIntegralSubgroup_isOpen n w) (finitePlaceIntegralSubgroup_isCompact n w)
+    rfl (finitePlaceSphericalHaar n w) η
+
+private theorem unitTest_integral_eq_lintegral {X : Type*} [MeasurableSpace X]
+    (μ : Measure X) (P : X → Prop) [DecidablePred P]
+    (hi : Integrable (fun x => if P x then (1 : ℂ) else 0) μ) :
+    (∫ x, (if P x then (1 : ℂ) else 0) ∂μ) =
+      ((∫⁻ x, (if P x then 1 else 0 : ℝ≥0∞) ∂μ).toReal : ℂ) := by
+  have hr : Integrable (fun x => if P x then (1 : ℝ) else 0) μ := by
+    convert hi.norm using 1
+    funext x
+    split <;> simp_all
+  have hnn : 0 ≤ᵐ[μ] fun x => if P x then (1 : ℝ) else 0 :=
+    Filter.Eventually.of_forall fun x => by
+      change 0 ≤ (if P x then (1 : ℝ) else 0)
+      split <;> norm_num
+  let r : X → ℝ := fun x => if P x then 1 else 0
+  have he : (fun x => if P x then (1 : ℂ) else 0) =
+      fun x => Complex.ofReal (r x) := by funext x; dsimp only [r]; split <;> simp_all
+  calc
+    _ = ∫ x, Complex.ofReal (r x) ∂μ := congrArg (fun f : X → ℂ => ∫ x, f x ∂μ) he
+    _ = Complex.ofReal (∫ x, r x ∂μ) := integral_complex_ofReal (f := r) (μ := μ)
+    _ = _ := by
+      apply congrArg Complex.ofReal
+      rw [show (∫ x, r x ∂μ) = ∫ x, (if P x then (1:ℝ) else 0) ∂μ from rfl,
+        integral_eq_lintegral_of_nonneg_ae hnn hr.aestronglyMeasurable]
+      congr 1
+      apply lintegral_congr
+      intro x
+      split <;> simp_all
+
+/-- The normalized unit matching is an equality of absolutely convergent
+Bochner orbital integrals, not merely a formal identity of possibly
+infinite nonnegative integrals. The Haar transport is the actual
+continuous centralizer isomorphism. -/
+theorem unit_fundamental_lemma_complex (he : w.relE (algebraMap K L) = 1)
+    (s : D) (hs : Subgroup.zpowers s=⊤) (u : B) (δ : G) (hreg : u.val.charpoly.Separable)
+    (hN : letI := Place.mapAlgebra (algebraMap K L) hw
+      IsConj (cyclicNorm (Place.stabilizerEquiv hw s) n δ) (φ u))
+    (η₀ : Measure (Subgroup.centralizer ({u} : Set B))) [IsHaarMeasure η₀] :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    ∃ (t : G) (e : (Subgroup.centralizer ({u}:Set B)) ≃ₜ* twistedCentralizer (Place.stabilizerEquiv hw s) n δ),
+      cyclicNorm (Place.stabilizerEquiv hw s) n δ = t * φ u * t⁻¹ ∧
+      (∀ c, (e c : G) = t * φ c.val * t⁻¹) ∧
+      (let f := fun q : B ⧸ Subgroup.centralizer ({u} : Set B) =>
+        if q.out⁻¹⁻¹*u*q.out⁻¹∈H₀ then (1:ℂ) else 0
+       let g := fun q : G ⧸ twistedCentralizer (Place.stabilizerEquiv hw s) n δ =>
+        if q.out⁻¹⁻¹*δ*localGLAction hw s q.out⁻¹∈H then (1:ℂ) else 0
+       let μ := quotientMeasure _ H₀ (finitePlaceSphericalHaar n v) η₀
+       let ν := quotientMeasure _ H (finitePlaceSphericalHaar n w) (η₀.map e)
+       Integrable f μ ∧ Integrable g ν ∧ (∫ q, f q ∂μ) = ∫ q, g q ∂ν) := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  let σ := Place.stabilizerEquiv hw s
+  have hrc : (cyclicNorm σ n δ).val.charpoly.Separable := by
+    obtain ⟨t,ht⟩ := isConj_iff.mp hN
+    have hchar : (cyclicNorm σ n δ).val.charpoly=(φ u).val.charpoly := by
+      rw [←ht]
+      simpa only [Units.val_mul,GeneralLinearGroup.coe_inv] using
+        (Matrix.charpoly_units_conj t (cyclicNorm σ n δ).val).symm
+    rw [hchar]
+    change (u.val.map (algebraMap F E)).charpoly.Separable
+    rw [Matrix.charpoly_map]
+    exact hreg.map
+  obtain ⟨t,e,ht,hcompat,h⟩ := unit_fundamental_lemma_of_norm hw he s hs u δ hreg hN η₀
+  let : IsMulRightInvariant η₀ := regularCentralizer_haar_rightInvariant u hreg η₀
+  let : IsHaarMeasure (η₀.map e) := e.isHaarMeasure_map η₀
+  let : IsMulRightInvariant (η₀.map e) := map_isMulRightInvariant e η₀
+  have hf := ordinaryUnitOrbital_integrable u hreg η₀
+  have hg := twistedUnitOrbital_integrable hw s δ hrc (η₀.map e)
+  refine ⟨t,e,ht,hcompat,hf,hg,?_⟩
+  rw [unitTest_integral_eq_lintegral _ _ hf,unitTest_integral_eq_lintegral _ _ hg]
+  exact congrArg (fun x : ℝ≥0∞ => (x.toReal : ℂ)) h
+
+/-- The other matching clause, absolute convergence and zero ordinary
+Bochner orbital integral for any regular semisimple nonnorm. -/
+theorem ordinaryUnitOrbital_complex_zero_of_not_norm (he : w.relE (algebraMap K L) = 1)
+    (s : D) (hs : Subgroup.zpowers s=⊤) (u : B) (hreg : u.val.charpoly.Separable)
+    (η : Measure (Subgroup.centralizer ({u} : Set B))) [IsHaarMeasure η]
+    (h : letI := Place.mapAlgebra (algebraMap K L) hw
+      ¬∃ δ : G, IsConj (cyclicNorm (Place.stabilizerEquiv hw s) n δ) (φ u)) :
+    let f := fun q : B ⧸ Subgroup.centralizer ({u} : Set B) =>
+      if q.out⁻¹⁻¹*u*q.out⁻¹∈H₀ then (1:ℂ) else 0
+    let μ := quotientMeasure _ H₀ (finitePlaceSphericalHaar n v) η
+    Integrable f μ ∧ (∫ q, f q ∂μ) = 0 := by
+  have hi := ordinaryUnitOrbital_integrable u hreg η
+  refine ⟨hi,?_⟩
+  rw [unitTest_integral_eq_lintegral _ _ hi]
+  change Complex.ofReal (ordinaryUnitOrbital u η).toReal = 0
+  rw [ordinaryUnitOrbital_zero_of_not_norm hw he s hs u η h]
+  simp
+
+end Convergence
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.UnramifiedUnit

@@ -204,15 +204,15 @@ theorem fixedGL_descends (s : D) (hs : Subgroup.zpowers s=⊤)
     apply hentry
     exact congrArg (fun x : G => x.val i j) hginv
 
-/-- The true twisted stabilizer of an integral polynomial norm root
-is precisely the embedded ordinary centralizer of its rational norm. -/
-theorem polynomialRoot_centralizer (s : D) (hs : Subgroup.zpowers s=⊤)
+/-- Twisted stabilizer membership descends to the ordinary centralizer
+whenever the norm root commutes with its norm centralizer. -/
+private theorem normRoot_centralizer_of_commutes (s : D) (hs : Subgroup.zpowers s=⊤)
     (u : B) (δ g : G)
     (hN : letI := Place.mapAlgebra (algebraMap K L) hw
        cyclicNorm (Place.stabilizerEquiv hw s) n δ =
         GeneralLinearGroup.map (algebraMap F E) u)
-    (hpol : ∃ c : Fin n → W, δ.val = coeffEval n
-      (GeneralLinearGroup.map (Place.map (algebraMap K L) hw) u).val (fun i => (c i:E))) :
+    (hcommδ : ∀ x : G, Commute x
+      (GeneralLinearGroup.map (Place.map (algebraMap K L) hw) u) → Commute x δ) :
     g⁻¹ * δ * localGLAction hw s g = δ ↔
       ∃ a : B, GeneralLinearGroup.map (Place.map (algebraMap K L) hw) a = g ∧ Commute a u := by
   let := Place.mapAlgebra (algebraMap K L) hw
@@ -220,12 +220,6 @@ theorem polynomialRoot_centralizer (s : D) (hs : Subgroup.zpowers s=⊤)
   let φ : B →* G := GeneralLinearGroup.map (algebraMap F E)
   let U := φ u
   have hN' : cyclicNorm σ n δ=U := hN
-  have hcommδ (x : G) (hx : Commute x U) : Commute x δ := by
-    obtain ⟨c,hc⟩ := hpol
-    apply Units.ext
-    change x.val * δ.val = δ.val * x.val
-    rw [hc]
-    exact (commute_coeffEval_right _ _ _ (congrArg Units.val hx.eq)).eq
   have hinj : Function.Injective φ := by
     intro a b hab
     apply Units.ext
@@ -262,13 +256,13 @@ theorem polynomialRoot_centralizer (s : D) (hs : Subgroup.zpowers s=⊤)
       exact baseGLAction_fixed hw s a
     rw [hf,mul_assoc,←(hcommδ g hg).eq,←mul_assoc,inv_mul_cancel,one_mul]
 
-theorem twistedCentralizer_eq_baseMap (s : D) (hs : Subgroup.zpowers s=⊤)
+theorem twistedCentralizer_eq_baseMap_of_commutes (s : D) (hs : Subgroup.zpowers s=⊤)
     (u : B) (δ : G)
     (hN : letI := Place.mapAlgebra (algebraMap K L) hw
        cyclicNorm (Place.stabilizerEquiv hw s) n δ =
         GeneralLinearGroup.map (algebraMap F E) u)
-    (hpol : ∃ c : Fin n → W, δ.val = coeffEval n
-      (GeneralLinearGroup.map (Place.map (algebraMap K L) hw) u).val (fun i => (c i:E))) :
+    (hcommδ : ∀ x : G, Commute x
+      (GeneralLinearGroup.map (Place.map (algebraMap K L) hw) u) → Commute x δ) :
     letI := Place.mapAlgebra (algebraMap K L) hw
     twistedCentralizer (Place.stabilizerEquiv hw s) n δ =
       (Subgroup.centralizer ({u} : Set B)).map (GeneralLinearGroup.map (algebraMap F E)) := by
@@ -280,12 +274,33 @@ theorem twistedCentralizer_eq_baseMap (s : D) (hs : Subgroup.zpowers s=⊤)
     rw [mul_assoc]
     exact inv_mul_eq_iff_eq_mul.symm
   change (δ*localGLAction hw s g=g*δ) ↔ _
-  rw [ht,polynomialRoot_centralizer hw s hs u δ g hN hpol]
+  rw [ht,normRoot_centralizer_of_commutes hw s hs u δ g hN hcommδ]
   constructor
   · rintro ⟨a,ha,hc⟩
     exact ⟨a,Subgroup.mem_centralizer_singleton_iff.mpr hc.eq,ha⟩
   · rintro ⟨a,ha,hc⟩
     exact ⟨a,hc,Subgroup.mem_centralizer_singleton_iff.mp ha⟩
+
+/-- The stabilizer of an integral polynomial norm root is the actual
+embedded centralizer of its ordinary norm. -/
+theorem twistedCentralizer_eq_baseMap (s : D) (hs : Subgroup.zpowers s=⊤)
+    (u : B) (δ : G)
+    (hN : letI := Place.mapAlgebra (algebraMap K L) hw
+       cyclicNorm (Place.stabilizerEquiv hw s) n δ =
+        GeneralLinearGroup.map (algebraMap F E) u)
+    (hpol : ∃ c : Fin n → W, δ.val = coeffEval n
+      (GeneralLinearGroup.map (Place.map (algebraMap K L) hw) u).val (fun i => (c i:E))) :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    twistedCentralizer (Place.stabilizerEquiv hw s) n δ =
+      (Subgroup.centralizer ({u} : Set B)).map (GeneralLinearGroup.map (algebraMap F E)) := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  apply twistedCentralizer_eq_baseMap_of_commutes hw s hs u δ hN
+  intro x hx
+  obtain ⟨c,hc⟩ := hpol
+  apply Units.ext
+  change x.val * δ.val = δ.val * x.val
+  rw [hc]
+  exact (commute_coeffEval_right _ _ _ (congrArg Units.val hx.eq)).eq
 
 theorem baseMap_support_iff (s : D) (u b : B) (δ : G)
     (hN : letI := Place.mapAlgebra (algebraMap K L) hw

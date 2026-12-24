@@ -47,6 +47,15 @@ def subgroupImageContinuousMulEquiv (φ : B →* G) (hφ : IsEmbedding φ) (C : 
     (C : Subgroup B) (c : C) :
     ((subgroupImageContinuousMulEquiv φ hφ C) c : G) = φ c.val := rfl
 
+/-- Transporting an image subgroup along its actual equality does not
+change the ambient embedding. -/
+theorem subgroupImageContinuousMulEquiv_cast_apply (φ : B →* G) (hφ : IsEmbedding φ)
+    (C' : Subgroup G) (D : Subgroup B) (hC : D.map φ = C')
+    (d : D) :
+    ((show D ≃ₜ* C' from hC ▸ subgroupImageContinuousMulEquiv φ hφ D) d : G) = φ d.val := by
+  subst C'
+  rfl
+
 end TopologicalImage
 
 section Transport
@@ -145,6 +154,18 @@ def polynomialCentralizerTransport (s : D) (hs : Subgroup.zpowers s=⊤)
   change twistedCentralizer (Place.stabilizerEquiv hw s) n δ =
     (Subgroup.centralizer ({u}:Set B)).map φ at hc
   exact hc.symm ▸ subgroupImageContinuousMulEquiv φ (baseGLMap_isEmbedding hw) _
+
+@[simp] theorem polynomialCentralizerTransport_apply (s : D) (hs : Subgroup.zpowers s=⊤)
+    (u : B) (δ : G)
+    (hN : letI := Place.mapAlgebra (algebraMap K L) hw
+      cyclicNorm (Place.stabilizerEquiv hw s) n δ=GeneralLinearGroup.map (algebraMap F E) u)
+    (hpol : ∃ c : Fin n → W, δ.val = coeffEval n (φ u).val (fun i => (c i:E)))
+    (c : Subgroup.centralizer ({u}:Set B)) :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    ((polynomialCentralizerTransport hw s hs u δ hN hpol) c : G) = φ c.val := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  exact subgroupImageContinuousMulEquiv_cast_apply φ (baseGLMap_isEmbedding hw) _ _
+    (twistedCentralizer_eq_baseMap hw s hs u δ hN hpol).symm c
 
 /-- The actual unramified hyperspecial unit identity for a polynomial
 norm root, including the full sum over the ambient centralizer quotient
