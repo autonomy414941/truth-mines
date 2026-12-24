@@ -888,3 +888,26 @@ and its kernel is canonically identified with compact induction of the
 actual theta-coinvariants, naturally in the representation. This neither adds a second local field or
 representation model nor assumes the GL-to-mirabolic restriction
 injectivity theorem.
+
+## Global mirabolic Eisenstein series
+
+[The global functional equation](Global/MirabolicEisenstein/FunctionalEquation.lean)
+identifies the adelic Eisenstein series with that of the Fourier-transformed
+vector test on the transpose inverse, inverse character, and complementary
+parameter. It agrees on the initial half-plane with the actual Mellin
+integral of the nonzero-rational-vector theta series. This holds for all
+number fields, positive ranks and finite-order Hecke characters. The
+[constant residue](Global/MirabolicEisenstein/Residue.lean) at the trivial
+character is independent of the adelic matrix; an [explicit standard
+test](Global/MirabolicEisenstein/StandardTest.lean) gives a simple pole
+at one. The underlying [matrix Fourier covariance](Global/MirabolicEisenstein/RowFourier.lean)
+and [theta transformation and rapid decay](Global/MirabolicEisenstein/Theta.lean)
+use the shared self-dual vector measure and determinant modulus. This
+Eisenstein result is analytic input for an integral pairing; it is not yet
+the completed Euler product of a pair of cuspidal representations.
+
+References: [Jacquet and Shalika, *On Euler products and the classification
+of automorphic representations I*](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf)
+and Jacquet's [adelic Epstein/Eisenstein integral](https://mathweb.tifr.res.in/Documents/Publications/Studies/SM_10-Automorphi-Forms-Representation-Theory-and-Arithmetic.pdf#page=188).
+The analytic proof is adapted from the
+[MIT-licensed source](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/MirabolicEisenstein.lean).
