@@ -30,12 +30,11 @@ This module proves:
    `#(thinComplementBoundedHeight B) / (B (log B)³) → c_Peyre(X)` as `B → ∞`.
 4. **Failure of Zariski-open Manin–Peyre with Peyre's constant (`fano43_zariski_open_peyre_excess`)**:
    For **every** subset `U ⊆ X(ℚ)` containing a non-empty principal projective open
-   (`ContainsNonemptyZariskiOpen U`), there exists `c_U > 0` such that eventually
-   `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³`. Because the smooth split fibers
-   have Picard rank `4 = ρ(X)` (contributing the same `B (log B)³` order once accumulating `-K_X`-lines
-   are removed, rather than an extra power of `log B`), this refutes the Zariski-open Manin–Peyre
-   prediction with Peyre's leading constant `c_Peyre(X)` without contradicting the `B (log B)³`
-   order of growth on line-free open subsets.
+   (`ContainsNonemptyZariskiOpen U`), selecting a smooth split square fiber `S_{[a² : 1]}` (`a ≥ 1`)
+   on which the witnessing homogeneous polynomial is not identically zero yields `c_U > 0` such that
+   eventually `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³`, refuting the
+   Zariski-open Manin–Peyre prediction with Peyre's leading constant `c_Peyre(X)` (an aggregate upper
+   bound across infinitely many split square fibers on line-free open subsets is not proved here).
 -/
 
 open Filter
@@ -118,10 +117,11 @@ theorem fano43_thin_manin_peyre_asymptotic :
 /-- **Failure of Zariski-Open Manin–Peyre with Peyre's Constant on Smooth Fano Threefold No. 4-3**:
 For every subset `U ⊆ X(ℚ)` containing a non-empty principal projective open
 (`ContainsNonemptyZariskiOpen U`), selecting one smooth split square fiber `S_{[a² : 1]}` (`a ≥ 1`,
-where `[a² : 1] ∉ {[1 : 0], [0 : 1]}`) meeting `U \ E_C` (`thin_split_fiber_zariski_open_lower_bound`)
-yields `≥ 2 c_U B (log B)³` thin points in `U ∩ InThinLST` off the accumulating `-K_X`-lines,
-forcing `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³` eventually and refuting
-the Zariski-open Manin–Peyre prediction with Peyre's constant `c_Peyre(X)`. -/
+where `[a² : 1] ∉ {[1 : 0], [0 : 1]}`) on which the witnessing homogeneous polynomial does not vanish
+identically (`thin_split_fiber_zariski_open_lower_bound`) yields `≥ 2 c_U B (log B)³` thin points in
+`U ∩ InThinLST` off the accumulating `-K_X`-lines, forcing
+`#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³` eventually and refuting the
+Zariski-open Manin–Peyre prediction with Peyre's constant `c_Peyre(X)`. -/
 theorem fano43_zariski_open_peyre_excess :
     ∀ {U : Set Fano43Point}, ContainsNonemptyZariskiOpen U →
       ∃ c_U : ℝ, 0 < c_U ∧
