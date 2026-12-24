@@ -62,7 +62,7 @@ Here we formalize the uniform family
 $$G(a, m) := K_a \vee (a + 1)\, K_{1, m}$$
 
 on `a + (a + 1)(m + 1)` vertices (`VossVert a m` and `vossGraph a m` in
-`Counterexample.lean`), where `a ≥ 1` and `m ≥ 2`. Replacing the triangles with stars ensures that
+`TruthMines/Results/VossCycles/Counterexample.lean`), where `a ≥ 1` and `m ≥ 2`. Replacing the triangles with stars ensures that
 **every** cycle (not only one chosen longest cycle) avoids an entire star of arbitrary order
 `m + 1`, while keeping the formalization to a single component type. We prove in Lean 4:
 
@@ -86,10 +86,10 @@ on `a + (a + 1)(m + 1)` vertices (`VossVert a m` and `vossGraph a m` in
    - Hence every cycle fails `IsDlCycle C ℓ` whenever `ℓ ≤ m + 1`.
 
 Taking `a = r - 1` and `m = max 2 ℓ` yields:
-- **`vossConjectureAtFive_disproved : ¬ VossConjectureAtFive`**: At `k = 5, r = 12, m = 3`,
+- **`vossConjectureAtFive_disproved : Claim.vossConjectureAtFive_disproved`** (`¬ VossConjectureAtFive`): At `k = 5, r = 12, m = 3`,
   `vossGraph 11 3` (59 vertices) is `5`-connected (in fact `11`-connected) with `minDegree = 12`,
   `circumference = 44 < 45 = 5(12 - 5 + 2)`, and every cycle misses a `K_{1, 3}` of order `4`.
-- **`vossConjectureFailsForAllKGeFive_proved : VossConjectureFailsForAllKGeFive`**: Proves
+- **`vossConjectureFailsForAllKGeFive : Claim.vossConjectureFailsForAllKGeFive`** (`VossConjectureFailsForAllKGeFive`): Proves
   `∀ k ≥ 5, ¬ VossConjecture k`, deduced from `voss_conjecture_counterexample_all_ge_five` (which
   holds for every `k ≥ 5`, every `r ≥ max (2k) 12`, every `ℓ : ℕ`, and every cycle `C`).
 
@@ -98,17 +98,34 @@ Combined with the `2 ≤ k ≤ 4` cases attributed to Voss (1991, p. 151) as rep
 gives a connectivity threshold of `k = 5` for the component-order statement in
 `arXiv:2606.03696v1`, Section 7.2.
 
+**Small-degree boundary (`k = 5, r ∈ {10, 11}`):** For the two remaining small-degree values
+`r ∈ {10, 11}` at `k = 5` (a boundary question not stated as an open problem in the literature),
+the family `K_{r-1} ∨ r K_{1, m}` has circumference `4(r - 1) = 40 = 5(11 - 3)` at `r = 11` and
+`36 > 35 = 5(10 - 3)` at `r = 10`, so any counterexample for `r ∈ {10, 11}` would require a
+different structure.
+
 ## Files
 
-- `Defs.lean`: `IsKConnected`, `cycleLengths`, `circumference`, `offWalk` (matching
-  `FormalConjecturesForMathlib.Combinatorics.SimpleGraph` and
-  `FormalConjectures.Arxiv.«2606.03696».BondyLongestCycles`), and `IsDlCycle`.
-- `Counterexample.lean`: `vossGraph`, connectivity, minimum degree, exact circumference `4a`,
-  universal missed-star theorem, and main parametric and concrete disproof theorems.
-- `Questions.lean`: `VossConjecture (k : ℕ)` together with `@[open_question]` declarations
-  `VossConjectureAtFive` (settled as `false`), `VossConjectureFailsForAllKGeFive` (settled as
-  `true`), and `VossConjectureAtFiveSmallR` (a boundary question formulated here for
-  `k = 5, r ∈ {10, 11}`, not an open problem from the literature).
+- `Statement.lean`: `module` specification file defining `IsKConnected`, `cycleLengths`,
+  `circumference`, `offWalk` (matching `FormalConjecturesForMathlib.Combinatorics.SimpleGraph`
+  and `FormalConjectures.Arxiv.«2606.03696».BondyLongestCycles`), `IsDlCycle`,
+  `VossConjecture (k : ℕ)`, `VossConjectureAtFive`, `VossConjectureFailsForAllKGeFive`, and the
+  closed claims
+  `Claim.vossConjectureAtFive_disproved` and `Claim.vossConjectureFailsForAllKGeFive`.
+- `Counterexample.lean`: `module` proof file containing the helper lemma
+  `circumference_eq_of_bounds`, together with `vossGraph`, connectivity, minimum degree, exact
+  circumference `4a`, universal missed-star theorem, and main parametric and concrete disproof
+  theorems (`voss_conjecture_counterexample_all_ge_five`, `voss_conjecture_counterexample_k5_59`).
+- `Solution.lean`: `module` proof entry point proving the exact bijection of public theorems
+  `vossConjectureAtFive_disproved : Claim.vossConjectureAtFive_disproved` and
+  `vossConjectureFailsForAllKGeFive : Claim.vossConjectureFailsForAllKGeFive`.
+
+## Verification
+
+```sh
+lake build TruthMines.Results.VossCycles.Statement TruthMines.Results.VossCycles.Counterexample TruthMines.Results.VossCycles.Solution
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Results/VossCycles/Statement.lean TruthMines/Results/VossCycles/Counterexample.lean TruthMines/Results/VossCycles/Solution.lean
+```
 
 ## Prior-art check
 

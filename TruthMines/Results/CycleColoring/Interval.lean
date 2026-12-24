@@ -23,13 +23,13 @@ structure Tuning (q : ℕ) where
   t : ℝ
   pos : 0 < t
   lt : t < 1
-  card : q * t = (1 + t)^2
 
 namespace Tuning
 
 variable {q : ℕ} (p : Tuning q) {α : Type}
 
-theorem exists_tuning (hq : 5 ≤ q) : Nonempty (Tuning q) := by
+theorem exists_tuning (hq : 5 ≤ q) :
+    ∃ p : Tuning q, (q : ℝ) * p.t = (1 + p.t) ^ 2 := by
   let d := (q : ℝ) - 2
   have hd : 3 ≤ d := by
     have h : (5 : ℝ) ≤ q := by exact_mod_cast hq
@@ -38,7 +38,8 @@ theorem exists_tuning (hq : 5 ≤ q) : Nonempty (Tuning q) := by
   let b := Real.sqrt (d^2 - 4)
   have he : b^2 = d^2 - 4 := Real.sq_sqrt (by nlinarith)
   have hb : 0 ≤ b := Real.sqrt_nonneg _
-  refine ⟨⟨(d - b) / 2, by nlinarith, by nlinarith, ?_⟩⟩
+  refine ⟨⟨(d - b) / 2, by nlinarith, by nlinarith⟩, ?_⟩
+  dsimp only
   rw [show (q : ℝ) = d + 2 by unfold d; ring]
   nlinarith
 
@@ -51,11 +52,11 @@ theorem tn : p.t ≠ 0 := p.pos.ne'
 theorem sn : p.s ≠ 0 := p.spos.ne'
 theorem an : p.a ≠ 0 := p.apos.ne'
 
-theorem tune : q * p.a = 1 + p.t := by
+theorem tune (hcard : (q : ℝ) * p.t = (1 + p.t) ^ 2) : (q : ℝ) * p.a = 1 + p.t := by
   have := p.pos
   unfold a
   field_simp
-  nlinarith [p.card]
+  nlinarith [hcard]
 
 theorem pow_lt {n : ℕ} (hn : 0 < n) : p.t ^ n < 1 :=
   pow_lt_one₀ p.pos.le p.lt hn.ne'
