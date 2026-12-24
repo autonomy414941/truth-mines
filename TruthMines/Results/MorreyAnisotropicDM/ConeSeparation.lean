@@ -10,36 +10,45 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Strict Separation from `GL(2) × GL(2)`-Transformed Isotropic Quartics Plus Polyconvex Functions
+# Separation from Linear Matrix Pullbacks of Bi-Isotropic Quartics Plus Polyconvex Functions
 
 This module proves `not_in_biGL2_isotropic_plus_polyconvex_cone_proof`: for every non-zero anisotropy
-`α ∈ (-1, 1) \ {0}`, at the sharp boundary `γ = sharpGammaPlus α`, `anisoDM α γ` cannot be written
+`α ∈ (-1, 1) \ {0}`, at the upper boundary `γ = sharpGammaPlus α`, `anisoDM α γ` cannot be written
 as `∑ k, isotropicQuartic (c₁ k) (c₂ k) (c₃ k) (L k * X * R k) + g X` for any finite family of
 rank-one convex `SO(2) × SO(2)`-invariant homogeneous quartics, arbitrary matrices
 `L k, R k ∈ ℝ^{2×2}` (singular or nonsingular), and polyconvex `g : ℝ^{2×2} → ℝ`.
 
 ## Proof Structure
 
-1. **Open `P_iso` Decomposition (`anisoDM_eq_anisoBoundaryIso_add_rem`):**
+1. **Sign Reduction to Positive Anisotropy `0 < α < 1`:**
+   For `-1 < α < 0`, `sharpGammaPlus (-α) = sharpGammaPlus α` and the quarter-turn left-rotation
+   identity `anisoDM (-α) γ X = anisoDM α γ (rot90 * X)` transforms any putative decomposition of
+   `anisoDM α (sharpGammaPlus α)` into one for `anisoDM (-α) (sharpGammaPlus (-α))` via
+   `L_k ↦ L_k * rot90` and `g(X) ↦ g(rot90 * X)` (preserving polyconvexity by
+   `polyconvex_comp_rot90`). This reduces the proof to the positive range `0 < α < 1`, where
+   `γ = sharpGammaPlus α` satisfies the signed boundary equation `3 γ² + 2 α γ + 4 α - 4 = 0`.
+2. **Open `P_iso` Decomposition (`anisoDM_eq_anisoBoundaryIso_add_rem`):**
    For every `(α, γ)` we define the `SO(2) × SO(2)`-invariant quartic
    `anisoBoundaryIso α γ := isotropicQuartic ((2 - α)² / 4) (-(2 - α) (α + γ)) (α (α + 2 γ))`,
    which coincides with `anisoDM α γ` on all trace-free matrices (`divTrace X = 0`) and satisfies
    `anisoDM α γ X = anisoBoundaryIso α γ X + (α / 2) d² ((2 - γ) d² + (2 - 2 α - γ) ω² + (2 + γ) |ζ|²)`.
-2. **Trace-Free Critical-Orbit Rigidity:**
-   Along the rational critical orbit `(A_u, H_u)` (`u ∈ ℝ`) where the rank-one second derivative of
-   `anisoDM α (sharpGammaPlus α)` vanishes identically, midpoint convexity of `g` along rank-one
-   lines forces every summand `f_k(X) = q_k(L_k X R_k)` to have vanishing rank-one second
-   derivative along `(A_u, H_u)` for all `u ∈ ℝ`. Orthogonally splitting the rank-one Hessian of an
-   isotropic quartic into `B₁ + B₂` forces singular `(L_k, R_k)` summands to vanish identically and
-   nonzero summands with nonsingular `(L_k, R_k)` to satisfy `L_kᵀ L_k = a_k I₂`,
-   `R_k R_kᵀ = b_k I₂`, and `f_k(X) = λ_k · anisoBoundaryIso α γ X` with `λ_k ≥ 0`
-   (identically zero summands satisfy the latter trivially with `λ_k = 0`).
-3. **Three-Case Contradiction on `Λ = ∑_k λ_k ≥ 0`:**
+3. **Trace-Free Critical-Orbit Rigidity for `0 < α < 1`:**
+   For `0 < α < 1` and `γ = sharpGammaPlus α` (so `3 γ² + 2 α γ + 4 α - 4 = 0`), along the
+   rational trace-free critical orbit `(critAu γ u, rankOne (critVecA u) (critVecB u))` (`u ∈ ℝ`)
+   the quadratic second-difference term of `anisoDM α γ` vanishes identically
+   (`anisoDM_crit_even_diff`). Midpoint convexity of `g` along rank-one lines then forces every
+   summand `f_k(X) = q_k(L_k X R_k)` to have vanishing rank-one second derivative along that orbit
+   for all `u ∈ ℝ`. Orthogonally splitting the rank-one Hessian of an isotropic quartic into
+   `B₁ + B₂` forces singular `(L_k, R_k)` summands to vanish identically and nonzero summands with
+   nonsingular `(L_k, R_k)` to satisfy `L_kᵀ L_k = a_k I₂`, `R_k R_kᵀ = b_k I₂`, and
+   `f_k(X) = λ_k · anisoBoundaryIso α γ X` with `λ_k ≥ 0` (identically zero summands satisfy the
+   latter trivially with `λ_k = 0`).
+4. **Three-Case Contradiction on `Λ = ∑_k λ_k ≥ 0` for `0 < α < 1`:**
    * `Λ < 1`: on `{divTrace X = 0}`, `g = (1 - Λ) · anisoDM α γ`, violating polyconvexity via
      `rot90` and `diagRefl`.
-   * `Λ = 1`: `g` equals the trace-vanishing remainder `(α / 2) d² [...]`, whose rank-one
-     second derivative at `A_* = !![-4, -6; 6, 9]`, `a_* = ![3, -2]`, `b_* = ![3, 2]` is strictly
-     negative, violating `Polyconvex.rankOneConvex`.
+   * `Λ = 1`: `g` equals the trace-vanishing remainder `(α / 2) d² [...]` (with `α > 0`), whose
+     rank-one second derivative at `A_* = !![-4, -6; 6, 9]`, `a_* = ![3, -2]`, `b_* = ![3, 2]` is
+     strictly negative, violating `Polyconvex.rankOneConvex`.
    * `Λ > 1`: along the trace-free rank-one line `t ↦ t • rankOne ![-1, 1] ![1, 1]`,
      `g(±H₀) < 0 = g(0)`, again violating `Polyconvex.rankOneConvex`.
 -/
@@ -754,9 +763,10 @@ private lemma isotropicQuartic_comp_eq_smul_boundaryIso {α γ c₁ c₂ c₃ : 
   rw [div_mul_eq_mul_div, eq_div_iff h2m_ne, mul_comm _ ((2 - α) ^ 2)]
   linarith [hscaled]
 
-/-- Strict `GL(2) × GL(2)`-Orbit Cone Separation Theorem: for every non-zero anisotropy
-`α ∈ (-1, 1) \ {0}`, the sharp boundary energy `anisoDM α (sharpGammaPlus α)` cannot be written as
-any finite sum of arbitrary `2 × 2`-transformed rank-one convex `SO(2) × SO(2)`-invariant
+/-- Cone Separation Theorem for Linear Matrix Pullbacks of Bi-Isotropic Quartics: for every
+non-zero anisotropy `α ∈ (-1, 1) \ {0}`, the upper-boundary energy `anisoDM α (sharpGammaPlus α)`
+cannot be written as any finite sum of linear matrix pullbacks `X ↦ L k * X * R k`
+(`L k, R k ∈ ℝ^{2×2}`, singular or nonsingular) of rank-one convex `SO(2) × SO(2)`-invariant
 homogeneous quartics plus a polyconvex function `g : ℝ^{2×2} → ℝ`. -/
 theorem not_in_biGL2_isotropic_plus_polyconvex_cone_proof {α : ℝ} (hα : |α| < 1) (hα0 : α ≠ 0) :
     ¬ ∃ (m : ℕ) (c₁ c₂ c₃ : Fin m → ℝ) (L R : Fin m → Mat2) (g : Mat2 → ℝ),

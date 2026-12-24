@@ -47,7 +47,7 @@ divergence/curl-anisotropic Dacorogna–Marcellini quartic family `anisoDM α γ
   nonnegative trigonometric cosine-power kernel `((1 + cos(2π s)) / 2)^N / Z_N` produces explicit
   finite trigonometric polynomials whose spatial Jacobians converge uniformly on `[0, 1]²` to
   `jac φ`, proving `Quasiconvex (anisoDM α γ)` for `0 ≤ α ≤ 1`.
-* Finally, chiral sign duality `anisoDM (-β) γ X = anisoDM β γ (rot90 * X)` lifts quasiconvexity
+* Finally, sign-flip duality `anisoDM (-β) γ X = anisoDM β γ (rot90 * X)` lifts quasiconvexity
   from `0 ≤ α ≤ 1` to all `|α| ≤ 1`.
 -/
 
@@ -2527,7 +2527,7 @@ private lemma threshold_imp_quasiconvex_nonneg
   exact ge_of_tendsto htend (Eventually.of_forall fun N =>
     anisoDM_le_trigEnergy_zero hα0 hα1 hbd A (convTrigModes φ N))
 
-/-! ### 5. Chiral reduction from `0 ≤ α ≤ 1` to all `|α| ≤ 1` -/
+/-! ### 5. Sign-flip reduction from `0 ≤ α ≤ 1` to all `|α| ≤ 1` -/
 
 private def rotMap90 (φ : (Fin 2 → ℝ) → (Fin 2 → ℝ)) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   fun i => if i = 0 then -φ x 1 else φ x 0
@@ -2591,8 +2591,9 @@ private lemma jac_rotMap90_eq {φ : (Fin 2 → ℝ) → (Fin 2 → ℝ)} (hφ : 
     simp [rot90, Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- **Sufficient Condition (`threshold → Quasiconvex`)**:
-For all `|α| ≤ 1` and `γ ∈ ℝ` satisfying `3 γ² + 2 |α| γ + 4 |α| - 4 ≤ 0`, the anisotropic chiral
-Dacorogna–Marcellini quartic energy `anisoDM α γ` is Morrey quasiconvex on `ℝ^{2×2}`. -/
+For all `|α| ≤ 1` and `γ ∈ ℝ` satisfying `3 γ² + 2 |α| γ + 4 |α| - 4 ≤ 0`, the
+divergence/curl-anisotropic Dacorogna–Marcellini quartic energy `anisoDM α γ` is Morrey
+quasiconvex on `ℝ^{2×2}`. -/
 theorem threshold_imp_quasiconvex_anisoDM
     {α γ : ℝ} (hα : |α| ≤ 1) (hbd : 3 * γ ^ 2 + 2 * |α| * γ + 4 * |α| - 4 ≤ 0) :
     Quasiconvex (anisoDM α γ) := by
