@@ -13,6 +13,8 @@ for discrete coefficients, evaluate a homogeneous invariant cocycle at
 `(1, g)` and identify its class with the class of a locally constant
 inhomogeneous cocycle. The comparison respects Mathlib's induced maps,
 so the abstract degree-one inflation–restriction sequence applies.
+`nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
+locally constant cocycle representing it.
 
 See Fontaine and Ouyang, *Theory of p-adic Galois Representations*, Proposition 0.107.
 -/
@@ -705,6 +707,16 @@ private theorem discCoeff_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
     (discreteTopRep_action_continuous B hB) x
 
 
+private theorem discMap_natural {H : Type w} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    (φ : H →ₜ* G) {A : Rep.{w,w,w} k G} {B : Rep.{w,w,w} k H}
+    (f : Rep.res (φ : H →* G) A ⟶ B)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (hB : ∀ b : B, IsLocallyConstant (fun g : H => B.ρ g b)) (x : nativeH1 A) :
+    discComparison B hB (_root_.ContinuousCohomology.map φ (discreteTopHom f) 1 x) =
+      mapContinuous (φ : H →* G) φ.continuous_toFun f (discComparison A hA x) :=
+  comparison_natural _ _ (discreteTopRep_action_continuous A hA)
+    (discreteTopRep_action_continuous B hB) x
+
 /-- Comparison for a discrete coefficient module with locally constant orbit maps.
 The choice of internal cochain representatives is kept behind this interface. -/
 public def discreteH1Comparison (A : Rep.{w,w,w} k G)
@@ -720,6 +732,53 @@ theorem discreteH1Comparison_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
     discreteH1Comparison B hB (nativeCoeffMap f x) =
       mapContinuous (MonoidHom.id G) continuous_id f (discreteH1Comparison A hA x) :=
   discCoeff_natural f hA hB x
+
+/-- The comparison commutes with the map induced by a continuous group homomorphism and an
+equivariant map of discrete coefficient modules. Restriction to a subgroup is the case of the
+inclusion and the identity map. -/
+theorem discreteH1Comparison_map {H : Type w} [Group H] [TopologicalSpace H]
+    [IsTopologicalGroup H] (φ : H →ₜ* G) {A : Rep.{w,w,w} k G} {B : Rep.{w,w,w} k H}
+    (f : Rep.res (φ : H →* G) A ⟶ B)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (hB : ∀ b : B, IsLocallyConstant (fun g : H => B.ρ g b)) (x : nativeH1 A) :
+    discreteH1Comparison B hB (_root_.ContinuousCohomology.map φ (discreteTopHom f) 1 x) =
+      mapContinuous (φ : H →* G) φ.continuous_toFun f (discreteH1Comparison A hA x) :=
+  discMap_natural φ f hA hB x
+
+/-- A class maps to zero under a continuous group homomorphism and an equivariant map of
+discrete coefficient modules exactly when the image of a cocycle representing it is a
+coboundary. -/
+theorem nativeH1_map_eq_zero_iff {H : Type w} [Group H] [TopologicalSpace H]
+    [IsTopologicalGroup H] (φ : H →ₜ* G) {A : Rep.{w,w,w} k G} {B : Rep.{w,w,w} k H}
+    (f : Rep.res (φ : H →* G) A ⟶ B)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (hB : ∀ b : B, IsLocallyConstant (fun g : H => B.ρ g b)) (x : nativeH1 A)
+    (z : groupCohomology.cocycles₁ A)
+    (hz : groupCohomology.H1π A z = (discreteH1Comparison A hA x).val) :
+    _root_.ContinuousCohomology.map φ (discreteTopHom f) 1 x = 0 ↔
+      ∃ b : B, ∀ h : H, f.hom (z (φ h)) = B.ρ h b - b := by
+  have hval : (discreteH1Comparison B hB
+      (_root_.ContinuousCohomology.map φ (discreteTopHom f) 1 x)).val =
+      groupCohomology.H1π B (groupCohomology.mapCocycles₁ (φ : H →* G) f z) := by
+    rw [← groupCohomology.H1π_comp_map_apply, hz]
+    exact congrArg Subtype.val (discreteH1Comparison_map φ f hA hB x)
+  rw [← LinearEquiv.map_eq_zero_iff (discreteH1Comparison B hB), ← Submodule.coe_eq_zero, hval,
+    groupCohomology.H1π_eq_zero_iff]
+  constructor
+  · rintro ⟨b, hb⟩
+    exact ⟨b, fun h => (congrFun hb h).symm⟩
+  · rintro ⟨b, hb⟩
+    exact ⟨b, funext fun h => (hb h).symm⟩
+
+/-- A class restricts to zero on a subgroup exactly when a cocycle representing it is a
+coboundary on that subgroup. -/
+theorem nativeRestriction_eq_zero_iff (A : Rep.{w,w,w} k G)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) (N : Subgroup G) (x : nativeH1 A)
+    (z : groupCohomology.cocycles₁ A)
+    (hz : groupCohomology.H1π A z = (discreteH1Comparison A hA x).val) :
+    nativeRestriction A N x = 0 ↔ ∃ a : A, ∀ g : N, z g = A.ρ g a - a :=
+  nativeH1_map_eq_zero_iff ⟨N.subtype, continuous_subtype_val⟩ (𝟙 (Rep.res N.subtype A)) hA
+    (fun a => (hA a).comp_continuous continuous_subtype_val) x z hz
 
 end
 
