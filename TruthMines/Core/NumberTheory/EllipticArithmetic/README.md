@@ -224,10 +224,12 @@ finite discrete `G_K`-module `A`:
 
 The set `s` consists of rational primes, so the condition is imposed only at
 the places of `K` above the primes outside `s`. This file does not mention
-elliptic curves. Two further inputs are not proved: that the classes of
-`Sel_n(W/F)` are unramified outside a finite set, and that the geometric
-`n`-torsion module is finite. The finiteness of `Sel_n(W/F)` is therefore
-still not proved.
+elliptic curves. The geometric `n`-torsion module is finite by
+[Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean), and
+[LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
+proves the local fact behind unramifiedness at places of good reduction prime
+to `n`. That the classes of `Sel_n(W/F)` are unramified outside a finite set
+is not proved, so the finiteness of `Sel_n(W/F)` is still not proved.
 
 No computation of generators or of the torsion subgroup, no rank bound for
 curves without full rational two-torsion, no rank bound in terms of the
@@ -902,6 +904,15 @@ actual smooth reduction subgroup.
 [LocalReduction/FormalDiscFiniteIndex.lean](LocalReduction/FormalDiscFiniteIndex.lean)
 proves finiteness of the quotient by the identity residue subgroup using the
 compact integral affine locus, including lifts of singular special points.
+[LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
+proves that the formal parameter is additive to first order on the identity
+residue disc. It deduces that over a complete algebraically closed field of
+characteristic zero this disc has no nonzero point killed by an integer of
+norm one (Silverman, Proposition IV.3.2(b)). Under good reduction, an
+isometric automorphism that fixes the coefficients and acts trivially on the
+residue field fixes every point `P` with `m • (g P - P) = 0`, and in
+particular every point killed by `m`, for such an integer `m` (Silverman,
+Propositions VII.3.1 and VII.4.1). The base field need not be complete.
 
 [LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) equips
 the native affine Weierstrass chart and its complement at infinity with
