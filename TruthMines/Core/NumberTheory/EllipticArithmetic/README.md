@@ -27,6 +27,47 @@ module is assumed. Quotient groups use the quotient topology. For the
 homogeneous and inhomogeneous formulas, see Neukirch–Schmidt–Wingberg,
 [*Cohomology of Number Fields*, Chapter I, §2](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=27).
 
+## Degree-two continuous Galois cohomology
+
+[Cohomology/BrauerDirectLimit.lean](Cohomology/BrauerDirectLimit.lean)
+proves the cohomological Brauer group comparison of Milne,
+[*Class Field Theory*, II Propositions 1.34 and 4.2](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
+for every characteristic-zero field in universe `Type`. With the Krull topology on its absolute
+Galois group and the discrete topology on algebraic-closure units,
+`relativeBrauerLimitEquiv` identifies Mathlib's native continuous degree-two
+cohomology with the directed limit of the actual finite relative unit
+cohomology groups `H²(Gal(E/B), Eˣ)` over all finite Galois subfields
+of the chosen algebraic closure. The transitions are native cohomological inflations and the canonical map
+is induced by explicit continuous cocycle inflation. Each finite-stage map is injective
+(`stageH2Inflation_injective`), and every continuous class has a finite-stage
+representative (`absoluteH2_exists_relative`).
+
+- [Cohomology/FiniteInflation.lean](Cohomology/FiniteInflation.lean)
+  and [Cohomology/FieldUnitInflation.lean](Cohomology/FieldUnitInflation.lean)
+  prove degree-two exactness and injectivity of inflation in Mathlib's
+  existing `groupCohomology.HInfRes` for a representation with vanishing
+  subgroup H¹. The theorem specializes to the actual finite Galois
+  field-unit action using Mathlib's Hilbert 90, with the ordinary
+  `towerH2Inflation` induced by actual field inclusion and automorphism
+  restriction.
+- [Cohomology/ContinuousTwo.lean](Cohomology/ContinuousTwo.lean)
+  compares Mathlib's continuous cohomology resolution in degree two with
+  continuous cocycles and coboundaries.
+- [Cohomology/FiniteStageCochains.lean](Cohomology/FiniteStageCochains.lean)
+  descends each continuous cochain to actual finite Galois fields through
+  compactness and the Krull-topological Galois correspondence.
+- [Cohomology/AbsoluteBrauer.lean](Cohomology/AbsoluteBrauer.lean)
+  constructs the induced maps, proves injectivity and exhaustion, and
+  verifies naturality in every finite tower.
+
+These are known results. A related external formalization is
+[Dubon 2026, ContinuousGaloisUnitH2FiniteStage](https://github.com/smccolm/Lean/blob/fded10f393e413f8505b43f41d2e514678446a3c/Riemann%20Zeta/9.%20Zero%20Density%2C%20Large%20Values%20and%20Prime%20Transfer/83%20Dubon%2C%202026/Extension/Dubon2026/ContinuousGaloisUnitH2FiniteStage.lean),
+using a separate quotient of continuous cocycles. Here the comparison
+lands in Mathlib's `continuousCohomology` with the native representation
+and finite `groupCohomology.H2`, and reuses the Core discrete representation
+from the degree-one theory. No comparison with central simple algebras,
+local or global Brauer invariant, or Cassels–Tate pairing is asserted yet.
+
 ## Kummer sequence
 
 **Kummer.lean** proves the canonical sequence
