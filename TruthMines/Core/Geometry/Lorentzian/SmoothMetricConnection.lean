@@ -38,7 +38,8 @@ theorem metricField_smooth (g : PseudoRiemannianMetric I₀ M) (c : OpenPartialH
     (g.smooth_form p).clm_bundle_apply₂ (field_smooth c hc u hp) (field_smooth c hc v hp)
   exact (Bundle.contMDiffAt_section p).mp h
 
-private theorem metricInChart_smooth (g : PseudoRiemannianMetric I₀ M)
+/-- The actual transported metric is smooth on any maximal-atlas chart. -/
+theorem metricInChart_smooth (g : PseudoRiemannianMetric I₀ M)
     (c : OpenPartialHomeomorph M E) (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) :
     ContDiffOn ℝ ∞ (metricInChart g c) c.target := by
   apply contDiffOn_clm_apply.mpr
@@ -88,7 +89,8 @@ private theorem loweredChristoffel_smooth {B : E → E →L[ℝ] E →L[ℝ] ℝ
     ((fderiv ℝ B q v u w) + (fderiv ℝ B q u w v) - (fderiv ℝ B q w v u))) U y
   exact (contDiffAt_const.mul (((hv v u w).add (hv u w v)).sub (hv w v u))).contDiffWithinAt
 
-private theorem metricRate_chart (g : PseudoRiemannianMetric I₀ M) (c : OpenPartialHomeomorph M E)
+/-- The ordinary chart derivative is the actual metric directional rate. -/
+theorem metricRate_chart (g : PseudoRiemannianMetric I₀ M) (c : OpenPartialHomeomorph M E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) {y : E} (hy : y ∈ c.target) (u v w : E) :
     g.metricRate (field c u) (field c v) (field c w) (c.symm y) =
       fderiv ℝ (metricInChart g c) y u v w := by
