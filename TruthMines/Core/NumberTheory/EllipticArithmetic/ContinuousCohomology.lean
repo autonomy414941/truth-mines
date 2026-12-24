@@ -13,7 +13,10 @@ The public maps act on Mathlib's `continuousCohomology 1`. To prove exactness
 for discrete coefficients, evaluate a homogeneous invariant cocycle at
 `(1, g)` and identify its class with the class of a locally constant
 inhomogeneous cocycle. The comparison respects Mathlib's induced maps,
-so the abstract degree-one inflation–restriction sequence applies.
+so the abstract degree-one inflation–restriction sequence applies. Under joint
+continuity of the action on the group times the coefficient module,
+`topologicalH1Comparison` identifies native first cohomology with classes
+represented by continuous cocycles for the actual coefficient topology.
 `nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
 locally constant cocycle representing it.
 
@@ -168,8 +171,50 @@ open scoped Topology
 variable {k G : Type u} [CommRing k] [TopologicalSpace k] [Group G]
   [TopologicalSpace G] [IsTopologicalGroup G]
 
-private abbrev underlyingRep (A : TopRep k G) : Rep k G :=
+/-- The underlying algebraic representation of a topological representation. -/
+abbrev underlyingRep (A : TopRep k G) : Rep k G :=
   Rep.of A.ρ.toRepresentation
+
+/-- Inhomogeneous cocycles continuous for the actual coefficient topology. -/
+def topologicalCocycles (A : TopRep k G) : Submodule k
+    (groupCohomology.cocycles₁ (underlyingRep A)) where
+  carrier := {z | Continuous (z : G → A)}
+  zero_mem' := continuous_const
+  add_mem' ha hb := ha.add hb
+  smul_mem' _a _ hz := continuous_const.smul hz
+
+/-- Continuous classes inside abstract degree-one cohomology, for arbitrary
+topological coefficients. -/
+def topologicalClasses (A : TopRep k G) : Submodule k (groupCohomology.H1 (underlyingRep A)) :=
+  (topologicalCocycles A).map (groupCohomology.H1π (underlyingRep A)).hom
+
+/-- Class of an inhomogeneous continuous cocycle. -/
+def topologicalClassMk (A : TopRep k G) :
+    topologicalCocycles A →ₗ[k] topologicalClasses A :=
+  ((groupCohomology.H1π (underlyingRep A)).hom.comp (topologicalCocycles A).subtype).codRestrict _
+    (fun z => ⟨z.val, z.prop, rfl⟩)
+
+omit [IsTopologicalGroup G] in
+theorem topologicalClassMk_surjective (A : TopRep k G) :
+    Function.Surjective (topologicalClassMk A) := by
+  intro x
+  obtain ⟨z,hz,he⟩ := x.prop
+  exact ⟨⟨z,hz⟩, Subtype.ext he⟩
+
+omit [IsTopologicalGroup G] in
+theorem mem_topologicalClasses_iff (A : TopRep k G) (x : groupCohomology.H1 (underlyingRep A)) :
+    x ∈ topologicalClasses A ↔ ∃ z : groupCohomology.cocycles₁ (underlyingRep A),
+      Continuous (z : G → A) ∧ groupCohomology.H1π _ z = x :=
+  Iff.rfl
+
+omit [IsTopologicalGroup G] in
+/-- For discrete topologies the two descriptions of continuous classes coincide. -/
+theorem topologicalClasses_eq (A : TopRep k G) [DiscreteTopology A] :
+    topologicalClasses A = continuousClasses (underlyingRep A) := by
+  unfold topologicalClasses continuousClasses
+  congr 1
+  ext z
+  exact (IsLocallyConstant.iff_continuous (z : G → A)).symm
 
 variable (A : TopRep k G)
 
@@ -231,12 +276,10 @@ private theorem eval₁_at (f : HomCo A 1) (x y : G) :
     eval₁ A f x y = A.ρ x (eval₁ A f 1 (x⁻¹*y)) := by
   simpa only [inv_mul_cancel] using (eval₁_equivariant A f x x y).symm
 
-section Discrete
-
-variable [DiscreteTopology A]
+section Topological
 
 private def kernelToCocycle (f : cycleKer A) :
-    locallyConstantCocycles (underlyingRep A) := by
+    topologicalCocycles A := by
   let c : G → A := eval₁ A f.val 1
   have hc : c ∈ groupCohomology.cocycles₁ (underlyingRep A) := by
     rw [groupCohomology.mem_cocycles₁_iff]
@@ -248,15 +291,15 @@ private def kernelToCocycle (f : cycleKer A) :
     change c (x*y) = A.ρ x (c y) + c x
     change A.ρ x (c y) - (c (x*y) - c x) = 0 at h0
     exact (sub_eq_iff_eq_add.mp (sub_eq_zero.mp h0).symm)
-  exact ⟨⟨c,hc⟩, (IsLocallyConstant.iff_continuous c).2 (f.val.val 1).continuous⟩
+  exact ⟨⟨c,hc⟩, (f.val.val 1).continuous⟩
 
 private theorem kernelToCocycle_apply (f : cycleKer A) (g : G) :
     (kernelToCocycle A f).val g = eval₁ A f.val 1 g := rfl
 
 variable (hact : Continuous (fun z : G × A => A.ρ z.1 z.2))
 
-private def homOneOf (c : locallyConstantCocycles (underlyingRep A)) : HomCo A 1 := by
-  let z : C(G,A) := ⟨_, (IsLocallyConstant.iff_continuous _).1 c.prop⟩
+private def homOneOf (c : topologicalCocycles A) : HomCo A 1 := by
+  let z : C(G,A) := ⟨_, c.prop⟩
   let q : C(G × G,A) :=
     ⟨fun p => A.ρ p.1 (z (p.1⁻¹*p.2)), hact.comp
       (continuous_fst.prodMk (z.continuous.comp (continuous_fst.inv.mul continuous_snd)))⟩
@@ -269,10 +312,10 @@ private def homOneOf (c : locallyConstantCocycles (underlyingRep A)) : HomCo A 1
   congr 2
   group
 
-private theorem eval_homOneOf (c : locallyConstantCocycles (underlyingRep A)) (x y : G) :
+private theorem eval_homOneOf (c : topologicalCocycles A) (x y : G) :
     eval₁ A (homOneOf A hact c) x y = A.ρ x (c.val (x⁻¹*y)) := rfl
 
-private def cocycleToKernel (c : locallyConstantCocycles (underlyingRep A)) :
+private def cocycleToKernel (c : topologicalCocycles A) :
     cycleKer A := by
   refine ⟨homOneOf A hact c, ?_⟩
   rw [LinearMap.mem_ker]
@@ -288,7 +331,7 @@ private def cocycleToKernel (c : locallyConstantCocycles (underlyingRep A)) :
   rw [hc, map_add, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
   abel
 
-private def kernelEquiv : cycleKer A ≃ₗ[k] locallyConstantCocycles (underlyingRep A) where
+private def kernelEquiv : cycleKer A ≃ₗ[k] topologicalCocycles A where
   toFun := kernelToCocycle A
   invFun := cocycleToKernel A hact
   left_inv f := by
@@ -320,19 +363,18 @@ private def orbitZero (a : A) : HomCo A 0 := by
   change A.ρ g (A.ρ (g⁻¹*x) a) = A.ρ x a
   rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
 
-omit [DiscreteTopology A] in
 private theorem eval_orbitZero (a : A) (x : G) :
     eval₀ A (orbitZero A hact a) x = A.ρ x a := rfl
 
-private abbrev classMap : locallyConstantCocycles (underlyingRep A) →ₗ[k]
-    continuousClasses (underlyingRep A) :=
-  continuousClassMk (underlyingRep A)
+private abbrev classMap : topologicalCocycles A →ₗ[k]
+    topologicalClasses A :=
+  topologicalClassMk A
 
-omit [IsTopologicalGroup G] [DiscreteTopology A] in
+omit [IsTopologicalGroup G] in
 private theorem classMap_surjective : Function.Surjective (classMap A) :=
-  continuousClassMk_surjective (underlyingRep A)
+  topologicalClassMk_surjective A
 
-private def cycleClass : cycleKer A →ₗ[k] continuousClasses (underlyingRep A) :=
+private def cycleClass : cycleKer A →ₗ[k] topologicalClasses A :=
   (classMap A).comp (kernelEquiv A hact).toLinearMap
 
 private theorem cycleClass_surjective : Function.Surjective (cycleClass A hact) :=
@@ -372,7 +414,7 @@ private theorem ker_cycleClass :
     rw [eval_d₀, eval₀_at A f g]
 
 private def quotientComparison : (cycleKer A ⧸ (algShort A).moduleCatToCycles.range) ≃ₗ[k]
-    continuousClasses (underlyingRep A) :=
+    topologicalClasses A :=
   LinearEquiv.ofBijective
     ((algShort A).moduleCatToCycles.range.liftQ (cycleClass A hact) (ker_cycleClass A hact).ge)
     ⟨LinearMap.ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot' _ _ (ker_cycleClass A hact).symm),
@@ -407,7 +449,6 @@ private def algebraicHomology :
     forgetTopology.mapIso (topHomData A).homologyIso ≪≫
     unforgetHomology A ≪≫ (algShort A).moduleCatHomologyIso
 
-omit [DiscreteTopology A] in
 private theorem algebraicCycles_i :
     (algebraicCycles A).hom ≫ (algShort A).moduleCatLeftHomologyData.i =
       forgetTopology.map (shapeShort A).iCycles := by
@@ -422,7 +463,6 @@ private theorem algebraicCycles_i :
   rw [ShortComplex.cyclesMap_i, topScIso_middle]
   exact Category.comp_id _
 
-omit [DiscreteTopology A] in
 private theorem algebraicHomology_π :
     forgetTopology.map (shapeShort A).homologyπ ≫ (algebraicHomology A).hom =
       (algebraicCycles A).hom ≫ (algShort A).moduleCatLeftHomologyData.π := by
@@ -441,20 +481,20 @@ private theorem algebraicHomology_π :
   simp only [Functor.map_comp, Category.assoc]
   simp only [reassoc_of% ht, reassoc_of% hm, ShortComplex.π_moduleCatCyclesIso_hom]
 
-private def comparison : continuousCohomology 1 A ≃ₗ[k] continuousClasses (underlyingRep A) :=
+/-- The actual native continuous cohomology in degree one equals the continuous inhomogeneous classes. -/
+private def topologicalComparison : continuousCohomology 1 A ≃ₗ[k] topologicalClasses A :=
   (algebraicHomology A).toLinearEquiv.trans (quotientComparison A hact)
 
 private def representedCycle (z : (shapeShort A).cycles) : cycleKer A :=
   (algebraicCycles A).hom z
 
-omit [DiscreteTopology A] in
 private theorem algebraicCycles_apply_val (z : (shapeShort A).cycles) :
     (representedCycle A z).val = (shapeShort A).iCycles z := by
   have e := congr($(algebraicCycles_i A) z)
   exact e
 
 private theorem comparison_apply_π (z : (shapeShort A).cycles) :
-    comparison A hact ((shapeShort A).homologyπ z) =
+    topologicalComparison A hact ((shapeShort A).homologyπ z) =
       cycleClass A hact (representedCycle A z) := by
   have e := congr($(algebraicHomology_π A) z)
   change (algebraicHomology A).hom ((shapeShort A).homologyπ z) =
@@ -464,18 +504,32 @@ private theorem comparison_apply_π (z : (shapeShort A).cycles) :
   rw [e]
   rfl
 
-end Discrete
+end Topological
 
 section Naturality
 
 variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
-  {X : TopRep k G} {Y : TopRep k H} [DiscreteTopology X] [DiscreteTopology Y]
+  {X : TopRep k G} {Y : TopRep k H}
 variable (φ : H →ₜ* G) (f : TopRep.res (φ : H →* G) X ⟶ Y)
 
-private abbrev underlyingHom : Rep.res (φ : H →* G) (underlyingRep X) ⟶ underlyingRep Y :=
+/-- Forget topology from the equivariant coefficient map after restriction. -/
+abbrev underlyingHom : Rep.res (φ : H →* G) (underlyingRep X) ⟶ underlyingRep Y :=
   Rep.ofHom f.hom.toIntertwiningMap
 
-omit [DiscreteTopology X] [DiscreteTopology Y] in
+/-- Pullback along a continuous group map followed by a continuous equivariant
+coefficient map on continuous inhomogeneous classes. -/
+def mapTopological : topologicalClasses X →ₗ[k] topologicalClasses Y :=
+  ((groupCohomology.map (φ : H →* G) (underlyingHom φ f) 1).hom.comp
+    (topologicalClasses X).subtype).codRestrict _ (fun x => by
+      obtain ⟨z,hz,he⟩ := (mem_topologicalClasses_iff _ _).1 x.prop
+      refine ⟨groupCohomology.mapCocycles₁ (φ : H →* G) (underlyingHom φ f) z, ?_, ?_⟩
+      · change Continuous (groupCohomology.mapCocycles₁ (φ : H →* G)
+          (underlyingHom φ f) z : H → Y)
+        rw [groupCohomology.coe_mapCocycles₁]
+        exact f.hom.toContinuousLinearMap.continuous.comp (hz.comp φ.continuous_toFun)
+      · rw [← groupCohomology.H1π_comp_map_apply, he]
+        rfl)
+
 private theorem cochainsMap_eval (F : HomCo X 1) (a b : H) :
     eval₁ Y ((_root_.ContinuousCohomology.cochainsMap φ f).f 1 F) a b =
       f.hom (eval₁ X F (φ a) (φ b)) := rfl
@@ -483,7 +537,6 @@ private theorem cochainsMap_eval (F : HomCo X 1) (a b : H) :
 private def nativeCyclesMap : (shapeShort X).cycles ⟶ (shapeShort Y).cycles :=
   _root_.ContinuousCohomology.cocyclesMap φ f 1
 
-omit [DiscreteTopology X] [DiscreteTopology Y] in
 private theorem cyclesMap_val (z : (shapeShort X).cycles) :
     (shapeShort Y).iCycles (nativeCyclesMap φ f z) =
       (_root_.ContinuousCohomology.cochainsMap φ f).f 1 ((shapeShort X).iCycles z) :=
@@ -503,13 +556,13 @@ private theorem mapCocycles_kernelToCocycle (z : (shapeShort X).cycles) :
     f.hom (eval₁ X F 1 (φ g))
   rw [cochainsMap_eval, map_one]
 
-private theorem comparison_natural
+private theorem topologicalComparison_natural
     (hx : Continuous (fun z : G × X => X.ρ z.1 z.2))
     (hy : Continuous (fun z : H × Y => Y.ρ z.1 z.2))
     (x : continuousCohomology 1 X) :
-    comparison Y hy (_root_.ContinuousCohomology.map φ f 1 x) =
-      mapContinuous (φ : H →* G) φ.continuous_toFun (underlyingHom φ f)
-        (comparison X hx x) := by
+    topologicalComparison Y hy (_root_.ContinuousCohomology.map φ f 1 x) =
+      mapTopological φ f
+        (topologicalComparison X hx x) := by
   have hsurj : Function.Surjective
       (fun z : (shapeShort X).cycles => (shapeShort X).homologyπ z) :=
     (ModuleCat.epi_iff_surjective (forgetTopology.map (shapeShort X).homologyπ)).1 inferInstance
@@ -523,6 +576,26 @@ private theorem comparison_natural
     groupCohomology.map (φ : H →* G) (underlyingHom φ f) 1
       (groupCohomology.H1π _ (kernelToCocycle X (representedCycle X z)).val)
   rw [groupCohomology.H1π_comp_map_apply, mapCocycles_kernelToCocycle]
+
+variable [DiscreteTopology X] [DiscreteTopology Y]
+
+private def comparison (A : TopRep k G) [DiscreteTopology A]
+    (hact : Continuous (fun z : G × A => A.ρ z.1 z.2)) :
+    continuousCohomology 1 A ≃ₗ[k] continuousClasses (underlyingRep A) :=
+  (topologicalComparison A hact).trans
+    (LinearEquiv.ofEq _ _ (topologicalClasses_eq A))
+
+private theorem comparison_natural
+    (hx : Continuous (fun z : G × X => X.ρ z.1 z.2))
+    (hy : Continuous (fun z : H × Y => Y.ρ z.1 z.2))
+    (x : continuousCohomology 1 X) :
+    comparison Y hy (_root_.ContinuousCohomology.map φ f 1 x) =
+      mapContinuous (φ : H →* G) φ.continuous_toFun (underlyingHom φ f)
+        (comparison X hx x) := by
+  apply Subtype.ext
+  have e := congrArg (fun z : topologicalClasses Y => z.val)
+    (topologicalComparison_natural φ f hx hy x)
+  simpa only [comparison, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply, mapTopological, mapContinuous, LinearMap.codRestrict_apply, LinearMap.comp_apply, Submodule.subtype_apply] using e
 
 end Naturality
 
@@ -809,5 +882,35 @@ theorem finite_nativeRestriction_eq_zero_of_finite_invariants [CompactSpace G]
 end
 
 end
+
+end TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+
+open CategoryTheory TopRep
+universe v
+
+variable {k G : Type v} [CommRing k] [TopologicalSpace k] [Group G]
+  [TopologicalSpace G] [IsTopologicalGroup G]
+
+/-- Degree-one native continuous cohomology, expressed by the classes of
+inhomogeneous cocycles continuous for the actual coefficient topology. -/
+public noncomputable def topologicalH1Comparison (A : TopRep k G)
+    (hact : Continuous (fun z : G × A => A.ρ z.1 z.2)) :
+    continuousCohomology 1 A ≃ₗ[k] topologicalClasses A :=
+  topologicalComparison A hact
+
+/-- Natural in a continuous group homomorphism and a continuous equivariant
+coefficient map, without the hypothesis of a discrete coefficient topology. -/
+public theorem topologicalH1Comparison_natural
+    {H : Type v} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    {X : TopRep k G} {Y : TopRep k H}
+    (φ : H →ₜ* G) (f : TopRep.res (φ : H →* G) X ⟶ Y)
+    (hx : Continuous (fun z : G × X => X.ρ z.1 z.2))
+    (hy : Continuous (fun z : H × Y => Y.ρ z.1 z.2))
+    (x : continuousCohomology 1 X) :
+    topologicalH1Comparison Y hy (_root_.ContinuousCohomology.map φ f 1 x) =
+      mapTopological φ f (topologicalH1Comparison X hx x) :=
+  topologicalComparison_natural φ f hx hy x
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology

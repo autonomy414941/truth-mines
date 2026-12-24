@@ -6,11 +6,16 @@ No new open-problem result is claimed.
 ## First interface: arithmetic descent
 
 - **ContinuousCohomology.lean** proves inflation–restriction on Mathlib's
-  native `continuousCohomology 1`, with its native induced maps. Its internal
-  comparison evaluates homogeneous cocycles at `(1, g)`, identifies boundaries,
-  and identifies the image with locally constant classes in abstract Mathlib
-  H¹. This lets the proof reuse Mathlib's abstract exact sequence without
-  exposing a separate continuous-cohomology model.
+  native `continuousCohomology 1`, with its native induced maps. The public
+  `topologicalCocycles`, `topologicalClasses`, and `topologicalH1Comparison`
+  compare native H¹ with inhomogeneous classes continuous for the actual
+  coefficient topology, under joint continuity of the action on the product
+  of the group and coefficient module. For discrete coefficients, locally
+  constant orbit maps imply this hypothesis, and the original comparison reuses
+  Mathlib's abstract exact sequence. `mapTopological` respects the native
+  induced maps; `underlyingHom` forgets the topology of the equivariant
+  coefficient map after restriction. Native continuous cohomology remains
+  the cohomology group used by the arithmetic statements.
   `nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
   locally constant cocycle representing it.
 - **GaloisPoints.lean** supplies the discrete coefficient module of

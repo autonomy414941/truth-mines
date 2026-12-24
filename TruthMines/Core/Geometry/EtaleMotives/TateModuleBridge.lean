@@ -126,7 +126,8 @@ private lemma rootsOfUnityEquivMuGlobal_symm_val (R : Type u) [CommRing R] (n : 
           rootsOfUnity n Γ(Spec (.of R), ⊤)) : Γ(Spec (.of R), ⊤)ˣ) : Γ(Spec (.of R), ⊤)) :=
   rfl
 
-private lemma muTateGlobal_symm_step {R : Type u} [CommRing R] {p : ℕ}
+/-- The inverse global-sections comparison respects the power transition of the Tate tower. -/
+lemma muTateGlobal_symm_step {R : Type u} [CommRing R] {p : ℕ}
     (s : muTateGlobal (Spec (.of R)) p) (n : ℕ) :
     (((Additive.toMul ((rootsOfUnityEquivMuGlobal R (p ^ (n + 1))).symm (s.1 (n + 1))) :
         rootsOfUnity (p ^ (n + 1)) R) : Rˣ) : R) ^ p =
