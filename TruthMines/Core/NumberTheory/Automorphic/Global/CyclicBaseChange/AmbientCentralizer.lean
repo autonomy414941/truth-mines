@@ -64,21 +64,23 @@ theorem rational_mem_ambientNormOneTwistedCentralizer_iff (a b : B) :
   rationalGL_mem_twistedCentralizer_iff a b
 
 omit [NumberField F] [FiniteDimensional F E] [IsGalois F E] in
-theorem rationalCentralizer_le_ambient (a : B) : H a ≤ C a := by
-  rintro g ⟨b,hb,rfl⟩
-  rw [rational_mem_ambientNormOneTwistedCentralizer_iff]
-  rwa [rationalTwistedStabilizer_eq] at hb
-
-omit [NumberField F] [FiniteDimensional F E] [IsGalois F E] in
 theorem rationalAmbientCentralizer_eq (a : B) : H a = Γ ⊓ C a := by
   ext g
   constructor
-  · intro hg
-    exact ⟨(by obtain ⟨b,hb,rfl⟩ := hg; exact ⟨b,rfl⟩),rationalCentralizer_le_ambient σ n a hg⟩
+  · rintro ⟨b,hb,rfl⟩
+    refine ⟨⟨b,rfl⟩,?_⟩
+    change ι b ∈ C a
+    rw [rational_mem_ambientNormOneTwistedCentralizer_iff]
+    rwa [rationalTwistedStabilizer_eq] at hb
   · rintro ⟨⟨b,rfl⟩,hb⟩
     refine ⟨b,?_,rfl⟩
     rw [rationalTwistedStabilizer_eq]
     exact (rational_mem_ambientNormOneTwistedCentralizer_iff σ n a b).mp hb
+
+omit [NumberField F] [FiniteDimensional F E] [IsGalois F E] in
+theorem rationalCentralizer_le_ambient (a : B) : H a ≤ C a := by
+  rw [rationalAmbientCentralizer_eq]
+  exact inf_le_right
 
 omit [NumberField F] [FiniteDimensional F E] [IsGalois F E] in
 private theorem twistedPoint_centralizer (a : B) (g : C a) :
