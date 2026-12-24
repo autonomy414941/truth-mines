@@ -28,7 +28,8 @@ def coefficientActionBifunctor :
   diagramExtension r ⋙ (curriedTensor _).flip ⋙
     (Functor.whiskeringRight _ _ _).obj (PresheafOfModulesOfCommRing.restrictScalars l)
 
-private theorem coeff_projection_inv {M M' : PresheafOfModulesOfCommRing.{u} R} (h : M ⟶ M')
+/-- Naturality in the coefficient of the diagonal-kernel identification, in inverse coordinates. -/
+theorem coeff_projection_inv {M M' : PresheafOfModulesOfCommRing.{u} R} (h : M ⟶ M')
     (N : PresheafOfModulesOfCommRing.{u} R) :
     (N ◁ h) ≫ (diagramDiagonalKernelIso l r μ hl hr M' N).inv =
       (diagramDiagonalKernelIso l r μ hl hr M N).inv ≫
