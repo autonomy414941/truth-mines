@@ -74,11 +74,8 @@ factorial is performed on the genuine coefficient module, not stipulated
 as an HKR inverse image. -/
 def normalizedAtiyahPower (n : ℕ) :
     relativeCohomology K B (ModuleCat.of B (⋀[B]^n Ω[B⁄K])) n :=
-  let u : Kˣ := Units.mk0 (n.factorial : K) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))
-  let g := algebraMap K B (u⁻¹ : Kˣ) •
-    (LinearMap.id : (⋀[B]^n Ω[B⁄K]) →ₗ[B] (⋀[B]^n Ω[B⁄K]))
   (unnormalizedExteriorPower B n).comp
-    (Ext.mk₀ ((ModuleCat.restrictScalars (multiplication K B)).map (ModuleCat.ofHom g)))
+    (Ext.mk₀ ((ModuleCat.restrictScalars (multiplication K B)).map (SignedBar.inverseFactorialForms B n)))
     (Nat.add_zero _)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah

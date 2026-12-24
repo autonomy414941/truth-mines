@@ -100,4 +100,51 @@ theorem uncontractedPower_bar (n : ℕ) :
     simp only [he]
     rfl
 
+section Normalization
+variable [CharZero K]
+
+/-- The adjoint of the existing factorial-normalized signed Hochschild
+map, independently of jets, tensor words or native extension powers. -/
+def normalizedBarForm (n : ℕ) :
+    (barComplex A).X n ⟶ symmCoefficient K A (ModuleCat.of A (differentialWordForms A n)) :=
+  (ModuleCat.extendRestrictScalarsAdj (envelopeMultiplication A)).homEquiv _ _
+    ((scalarBarLevelIso A n).hom ≫ normalizedDifferentialWordEvaluation A n)
+
+set_option backward.isDefEq.respectTransparency false in
+theorem barTensorCochain_normalization (n : ℕ) :
+    (barTensorCochain A n ≫ (ModuleCat.restrictScalars (multiplication K A)).map
+        (ModuleCat.ofHom (tensorToExterior A n))) ≫
+      (ModuleCat.restrictScalars (multiplication K A)).map (inverseFactorialForms A n) =
+    normalizedBarForm A n := by
+  let adj := ModuleCat.extendRestrictScalarsAdj (envelopeMultiplication A)
+  rw [barTensorCochain_exterior]
+  exact (adj.homEquiv_naturality_right
+    ((scalarBarLevelIso A n).hom ≫ rawDifferentialWordEvaluation A n) (inverseFactorialForms A n)).symm.trans
+    (congrArg (adj.homEquiv _ _) (Category.assoc _ _ _))
+
+set_option backward.isDefEq.respectTransparency false in
+theorem signedNormalizedBarForm_closed (n : ℕ) : (barComplex A).d (n+1) n ≫
+    (jetSign n • normalizedBarForm A n) = 0 := by
+  rw [← barTensorCochain_normalization, Linear.comp_units_smul, ← Category.assoc,
+    ← Category.assoc, barTensorCochain_closed, Limits.zero_comp, Limits.zero_comp, smul_zero]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The affine exponential comparison: true ordered Yoneda powers of the
+actual infinitesimal diagonal extension, projected to exterior powers and
+divided by factorials, give the independently defined signed HKR components.
+The intrinsic cochain shift sign is visible on the right. -/
+theorem normalizedAtiyahPower_bar (n : ℕ) :
+    normalizedAtiyahPower A n = (signedBarResolution A).extMk (jetSign n • normalizedBarForm A n)
+      (n+1) rfl (signedNormalizedBarForm_closed A n) := by
+  unfold normalizedAtiyahPower unnormalizedExteriorPower
+  rw [uncontractedPower_bar, ProjectiveResolution.extMk_comp_mk₀, ProjectiveResolution.extMk_comp_mk₀]
+  have h : ((jetSign n • barTensorCochain A n) ≫ (ModuleCat.restrictScalars (multiplication K A)).map
+      (ModuleCat.ofHom (tensorToExterior A n))) ≫
+        (ModuleCat.restrictScalars (multiplication K A)).map (inverseFactorialForms A n) =
+      jetSign n • normalizedBarForm A n := by
+    rw [Linear.units_smul_comp, Linear.units_smul_comp, barTensorCochain_normalization]
+  simp only [h]
+
+end Normalization
+
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah

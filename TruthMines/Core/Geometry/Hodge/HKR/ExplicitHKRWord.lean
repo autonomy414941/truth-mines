@@ -68,13 +68,18 @@ section CharacteristicZero
 
 variable {K : Type u} [Field K] [CharZero K] (B : CommAlgCat.{u} K)
 
+/-- The canonical factorial normalization on the actual coefficient forms,
+shared by the signed word map and the exponential of the jet class. -/
+def inverseFactorialForms (n : ℕ) :
+    ModuleCat.of B (differentialWordForms B n) ⟶ ModuleCat.of B (differentialWordForms B n) :=
+  let u : Kˣ := Units.mk0 (n.factorial : K) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))
+  ModuleCat.ofHom (algebraMap K B (u⁻¹ : Kˣ) •
+    (LinearMap.id : differentialWordForms B n →ₗ[B] differentialWordForms B n))
+
 /-- The factorial-normalized classical Hochschild-to-forms map on a term. -/
 def normalizedDifferentialWordEvaluation (n : ℕ) :
     (classicalHochschildComplex B).X n ⟶ ModuleCat.of B (differentialWordForms B n) :=
-  let u : Kˣ := Units.mk0 (n.factorial : K) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))
-  rawDifferentialWordEvaluation B n ≫
-    ModuleCat.ofHom (algebraMap K B (u⁻¹ : Kˣ) •
-      (LinearMap.id : differentialWordForms B n →ₗ[B] differentialWordForms B n))
+  rawDifferentialWordEvaluation B n ≫ inverseFactorialForms B n
 
 /-- Literal tensor words have the classical coefficient and factorial. -/
 theorem normalizedDifferentialWordEvaluation_word (n : ℕ) (a : Fin (n + 1) → B) :
