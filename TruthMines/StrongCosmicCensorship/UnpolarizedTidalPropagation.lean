@@ -22,8 +22,10 @@ connection bounds:
    `e₄(Ψ_χ)(p) + (tr χ(p) + 2 i ω_spin(p)) Ψ_χ(p) = Ψ_α^{tf}(p)`.
 2. **Exponential Redshift `(p, p')`-Hölder Curvature-to-Shear `L^p_V` Blow-Up Transfer
    (`redshift_curvature_to_shear_Lp_blowup`)**:
-   Upgrades Lemma 8.8 of Luk–Sbierski (`arXiv:2604.04877`, restricted there to `L¹` integrated
-   curvature for locally Lipschitz holonomy) to every finite exponent `1 < p < ∞`: if
+   Advances Lemma 8.55 of Luk–Sbierski (`arXiv:2604.04877v1`, p. 126, which relates polynomial-weighted
+   square-integrability of `f` to an `e^{-κ u}`-weighted square integral `p = 2` of a compactly
+   `y`-averaged antiderivative without linear damping or spin-rotation terms) to a generatorwise
+   ODE transfer across every finite exponent `1 < p < ∞`: if
    `ψ_chi'(u̲) + (τ(u̲) + 2 i ω(u̲)) ψ_chi(u̲) = e^{2 κ u̲} f_LS(u̲)` (`κ > 0`) with `τ ∈ L¹ ∩ L^∞`,
    `ω ∈ L^∞`, `f_LS, f_LS' ∈ L^∞([u̲₀, ∞))`, and `∫_{u̲₀}^∞ u̲^q ‖f_LS(u̲)‖² du̲ = ∞` (`q ≥ 0`), then
    `∫_{u̲₀}^∞ ‖ψ_chi(u̲)‖^p e^{-2 κ u̲} du̲ = ∞` for every `1 < p < ∞`.
@@ -802,8 +804,10 @@ private lemma integrableOn_Ici_of_Ioc_bounded {u₀ u₁ B : ℝ} {g : ℝ → �
   exact h_head.union h_tail
 
 /-- Exponential redshift `(p, p')`-Hölder curvature-to-shear `L^p_V` blow-up transfer for every
-`1 < p < ∞` (upgrading Lemma 8.8 of Luk–Sbierski `arXiv:2604.04877` from `L¹` integrated curvature
-to finite-exponent `L^p(e^{-2 κ u̲} du̲)` shear energy):
+`1 < p < ∞` (advancing Lemma 8.55 of Luk–Sbierski `arXiv:2604.04877v1`, p. 126, from `p = 2` on a
+compactly `y`-averaged antiderivative to a generatorwise damped/spin-rotated ODE transfer in
+`L^p(e^{-2 κ u̲} du̲)` via integrating-factor conjugation and polynomial-exponential weight
+`s^{q_pow} e^{-2 κ s}`):
 if `ψ_chi'(u̲) + (τ(u̲) + 2 i ω(u̲)) ψ_chi(u̲) = e^{2 κ u̲} f_LS(u̲)` on `[u̲₀, ∞)` (`u̲₀ ≥ 1`, `κ > 0`)
 with `τ ∈ L¹([u̲₀, ∞))`, `|τ| ≤ C_τ`, `|ω| ≤ C_ω`, `‖f_LS‖ ≤ C_f`, `‖deriv f_LS‖ ≤ C_df`, and
 `∫_{u̲₀}^∞ u̲^q ‖f_LS(u̲)‖² du̲ = ∞` (`q ≥ 0`), then `∫_{u̲₀}^∞ ‖ψ_chi(u̲)‖^p e^{-2 κ u̲} du̲ = ∞`. -/

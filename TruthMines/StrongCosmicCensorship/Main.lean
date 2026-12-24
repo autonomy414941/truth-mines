@@ -16,16 +16,28 @@ Main entry point for `TruthMines.StrongCosmicCensorship`:
    `one_sided_cauchy_horizon_curvature_inextendibility_W1s`)**:
    On any smooth four-dimensional time-oriented Lorentzian manifold `(M, g, T)` with compact causal
    diamonds (`HasCompactCausalDiamonds4 g T`) equipped with a one-sided unpolarized Cauchy-horizon
-   collar `H : OneSidedCauchyHorizonCollar4 g T` (`-4 Ω_ch² du dV + γ_ab(dx^a + b^a du)(dx^b + b^b du)`
-   with `M_V ∈ L¹(-V_0, 0)`, `∫_{-V_0}^0 (-V) M_V(V)² dV < ∞`, and `sup (-V) M_V(V) < ∞`, requiring
-   no `L^q` (`q > 1`) reference connection bound, no second singular incoming null face, and no
-   polarization or Killing symmetry) and exponentially redshifted polynomial-tail tidal curvature
-   blow-up `HasRedshiftCurvatureTailBlowUp4 H` (`∫_{u̲₀}^∞ u̲^{q_pow} ‖f_LS(u₀, u̲, θ)‖² du̲ = ∞` along
-   a.e. angular generator), the Cauchy-horizon future boundary `cauchyHorizonFutureBoundary4 g T H g_ext ι`
-   is empty in every proper future `C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension `(M_ext, g_ext)` for
-   every `1 < s < ∞` (in particular `s = 2`, `C⁰ ∩ W^{1,2}_{loc}`). Under global outgoing ray
-   completeness `IsGlobalOneSidedCauchyHorizon4 H`, `(M, g, T)` is globally future
-   `C⁰ ∩ W^{1,s}_{loc}`-inextendible for every `1 < s < ∞` (including `s = 2`).
+   collar `H : OneSidedCauchyHorizonCollar4 g T` (`-4 Ω_ch² du dV + γ_AB(dθ^A - b^A du)(dθ^B - b^B du)`
+   with outgoing generator `P = ∂_u + b^A ∂_{θ^A}`, cross-transport bound
+   `|(∂_u + b^A ∂_{θ^A})(∂_V γ)| ≤ C_K(1 + |∂_V γ|)`, and `M_V ∈ L¹(-V_0, 0)`,
+   `∫_{-V_0}^0 (-V) M_V(V)² dV < ∞`, `sup (-V) M_V(V) < ∞`, requiring no `L^q` (`q > 1`) reference
+   connection bound and no polarization or Killing symmetry) and exponentially redshifted
+   polynomial-tail tidal curvature blow-up `HasRedshiftCurvatureTailBlowUp4 H`
+   (`∫_{u̲₀}^∞ u̲^{q_pow} ‖f_LS(u₀, u̲, θ)‖² du̲ = ∞` along a.e. angular generator):
+   - **Local neighborhood-confined collar obstruction (`one_sided_cauchy_horizon_futureBoundary_empty_of_curvatureBlowUp`)**:
+     combining our unpolarized tidal curvature-to-shear `L^p_V` bridge (`UnpolarizedTidalPropagation.lean`,
+     `collar_shear_Lp_blowup_of_curvatureBlowUp`) with an adaptation of Y. Li's local one-face
+     optical energy transfer (`hexagon:2612.01346v1`, Theorem 4.2 & Corollary 4.4), the
+     neighborhood-confined Cauchy-horizon future boundary `cauchyHorizonFutureBoundary4 g T H g_ext ι`
+     (points of `futureBoundary4 g T g_ext ι` admitting an open ambient neighborhood `U_ext` whose
+     entire pullback `ι ⁻¹' U_ext` lies in a compact interior `(u, θ)` sub-strip of `H`) is empty in
+     every proper `C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension `(M_ext, g_ext)` for every `1 < s < ∞`
+     (including `s = 2`, `C⁰ ∩ W^{1,2}_{loc}`);
+   - **Single-chart planar-screen global future inextendibility (`one_sided_cauchy_horizon_curvature_inextendibility_W1s`)**:
+     under `IsGlobalOneSidedCauchyHorizon4 H` (a single global collar chart `H.c_ch.source = Set.univ`
+     with `H.I_u = (u_min, ∞)`, planar screen `H.W_ang = ℝ²`—excluding compact `S²` sections—a `C²`
+     outgoing profile `U_aff(u) → ∞` with `0 < U_aff' ≤ C_global`, and the uniform global ray,
+     shift, lapse, and screen bounds of `hglobal_ray`), `(M, g, T)` is globally future
+     `C⁰ ∩ W^{1,s}_{loc}`-inextendible for every `1 < s < ∞` (including `s = 2`).
 
 2. **Non-Special-Holonomy 4D Pure-Vacuum Non-Vacuity and Sharp `s = 1` Endpoint Witness
    (`nonspecial_holonomy_vacuum_oneSidedCauchyHorizon_witness`)**:
@@ -182,16 +194,18 @@ theorem polarized_double_null_curvature_obstruction_W1p
     ¬ IsFutureC0W1pLocExtendible4 g T p :=
   not_isFutureC0W1pLocExtendible4_of_tidalBlowUp hdiam S hp_gt2 h_blowup
 
-/-- **One-Sided Unpolarized Cauchy-Horizon Local Future-Boundary Obstruction in `C⁰ ∩ W^{1,s}_{loc}`
-(`1 < s < ∞`, Including `s = 2`) From Redshifted Tidal Curvature Blow-Up:**
+/-- **One-Sided Unpolarized Cauchy-Horizon Neighborhood-Confined Local Future-Boundary Obstruction in
+`C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`, Including `s = 2`) From Redshifted Tidal Curvature Blow-Up:**
 On any smooth four-dimensional time-oriented Lorentzian manifold `(M, g, T)` with compact causal
 diamonds (`HasCompactCausalDiamonds4 g T`) equipped with a one-sided unpolarized Cauchy-horizon
 collar `H : OneSidedCauchyHorizonCollar4 g T` (`M_V ∈ L¹(-H.V_0, 0)` with finite first moment
 `∫ (-V) M_V(V)² dV < ∞` and `sup (-V) M_V(V) < ∞`, without any `L^q` (`q > 1`) reference connection
 bound or polarization symmetry) and exponentially redshifted polynomial-tail tidal curvature
-blow-up `HasRedshiftCurvatureTailBlowUp4 H`, no future-boundary point of `(M, g, T)` in any proper
-`C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension `(M_ext, g_ext)` (`1 < s < ∞`, in particular `s = 2`) can
-lie on the Cauchy-horizon face `cauchyHorizonFutureBoundary4 g T H g_ext ι`. -/
+blow-up `HasRedshiftCurvatureTailBlowUp4 H`, the neighborhood-confined Cauchy-horizon future boundary
+`cauchyHorizonFutureBoundary4 g T H g_ext ι` (consisting of points `p_ext ∈ futureBoundary4 g T g_ext ι`
+that admit an open ambient neighborhood `U_ext` whose pullback `ι ⁻¹' U_ext` lies in a compact
+longitudinal-angular sub-strip `K_u × (-H.V_0, 0) × K_ang` of `H`) is empty in every proper
+`C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension `(M_ext, g_ext)` (`1 < s < ∞`, in particular `s = 2`). -/
 theorem one_sided_cauchy_horizon_futureBoundary_empty_of_curvatureBlowUp
     {M : Type*} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -207,14 +221,18 @@ theorem one_sided_cauchy_horizon_futureBoundary_empty_of_curvatureBlowUp
     cauchyHorizonFutureBoundary4 g T H g_ext ι = ∅ :=
   cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp hdiam H hblow hs_gt1 hext
 
-/-- **Global One-Sided Unpolarized Cauchy-Horizon Future `C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`,
-Including `s = 2`) Inextendibility From Redshifted Tidal Curvature Blow-Up:**
-If `(M, g, T)` satisfies `HasCompactCausalDiamonds4 g T` and carries a globally outgoing-complete
-one-sided unpolarized Cauchy-horizon collar (`IsGlobalOneSidedCauchyHorizon4 H`) satisfying
-exponentially redshifted polynomial-tail tidal curvature blow-up
-(`HasRedshiftCurvatureTailBlowUp4 H`), then `(M, g, T)` admits no future `C⁰ ∩ W^{1,s}_{loc}`
-Lorentzian extension for any `1 < s < ∞` (specifically `s = 2`, `¬ IsFutureC0W1pLocExtendible4 g T 2`),
-with no symmetry and no field equation imposed on `(M_ext, g_ext)`. -/
+/-- **Single-Chart Planar-Screen Global One-Sided Unpolarized Cauchy-Horizon Future
+`C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`, Including `s = 2`) Inextendibility From Redshifted Tidal
+Curvature Blow-Up:**
+If `(M, g, T)` satisfies `HasCompactCausalDiamonds4 g T` and carries a single-chart planar-screen
+globally confined one-sided unpolarized Cauchy-horizon collar (`IsGlobalOneSidedCauchyHorizon4 H`:
+`H.c_ch.source = Set.univ`, `H.I_u = Set.Ioi u_min`, `H.W_ang = Set.univ`, a `C²` profile
+`U_aff(u) → ∞` with `0 < U_aff' ≤ C_global`, and the uniform global ray, angular-lapse/transverse-shift
+decay, shift, lapse, and screen bounds of `hglobal_ray`, covering single-chart planar-screen
+spacetimes rather than compact `S²` horizon sections) satisfying `HasRedshiftCurvatureTailBlowUp4 H`,
+then `(M, g, T)` admits no future `C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension for any `1 < s < ∞`
+(specifically `s = 2`, `¬ IsFutureC0W1pLocExtendible4 g T 2`), with no symmetry and no field
+equation imposed on `(M_ext, g_ext)`. -/
 theorem one_sided_cauchy_horizon_curvature_inextendibility_W1s
     {M : Type*} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]

@@ -24,12 +24,15 @@ redshift area factor `3 + u - v > 2` on `futureHorizonDomain4 = (-1, +∞)_u × 
    `redshiftSzekeresVacuum_hasRedshiftCurvatureTailBlowUp4`)**:
    Under the regular horizon-crossing coordinate reparametrization
    `V(v) = -(∫_v^0 exp(2 η(0, s)) ds) / V_raw ∈ (-1, 0)` (canceling the singular redshift integral
-   of `2 η(u, v)` identically so `0 < Ω_lo ≤ Ω_ch ≤ Ω_hi` up to `{V = 0}`), the transverse
-   connection belongs to `L¹(-1, 0) \ L^s(-1, 0)` for every `s > 1` with finite first moment
-   `∫_{-1}^0 (-V) M_V(V)² dV < ∞`, while the Eddington–Finkelstein renormalized tidal curvature
-   satisfies `|f_LS(u₀, u̲, θ)| ≍ u̲⁻²` (`∫_{u̲₀}^∞ u̲³ ‖f_LS‖² du̲ = ∞`, `q_pow = 3`). Applying Main
-   Theorem 1B directly yields `¬ IsFutureC0W1pLocExtendible4 ... s` for every `s > 1` (specifically
-   `s = 2`, `¬ IsFutureC0W1pLocExtendible4 ... 2`).
+   of `2 η(u, v)` identically so `Ω_ch(u, V)` is `C^∞` on the open collar, extends continuously
+   through `V = 0`, and satisfies `0 < Ω_lo ≤ Ω_ch ≤ Ω_hi` on compact `u`-strips uniformly in
+   `V ∈ (-1, 0)`), the transverse envelope `M_V(V) = 1 + (-V)⁻¹ (4 - log(-V))⁻²` belongs to
+   `L¹(-1, 0)` with finite first moment `∫_{-1}^0 (-V) M_V(V)² dV < ∞`, while the
+   Eddington–Finkelstein renormalized tidal curvature has uniformly bounded amplitude and
+   `u̲`-derivative on `[1, ∞)` (`fLSRealRedshift_c1_bounds`) and eventual lower bound
+   `|f_LS(u₀, u̲, θ)| ≥ c_tail u̲⁻²` (`c_tail² / u̲ ≤ u̲³ ‖f_LS‖²`, so `∫_1^∞ u̲³ ‖f_LS‖² du̲ = ∞` at
+   `q_pow = 3`). Applying Main Theorem 1B directly yields `¬ IsFutureC0W1pLocExtendible4 ... s` for
+   every finite `s > 1` (specifically `s = 2`, `¬ IsFutureC0W1pLocExtendible4 ... 2`).
 3. **Endpoint `C⁰ ∩ W^{1,1}_{loc}` Even-Reflection Extension and Sharp Spectrum `{1}`
    (`isFutureC0W1pLocExtendible4_redshiftSzekeresVacuum_one`,
    `nonspecial_holonomy_vacuum_oneSidedCauchyHorizon_witness`)**:
@@ -60,8 +63,6 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 
 private lemma mkVec4_0 (a b c d : ℝ) : mkVec4 a b c d 0 = a := rfl
 private lemma mkVec4_1 (a b c d : ℝ) : mkVec4 a b c d 1 = b := rfl
-private lemma mkVec4_2 (a b c d : ℝ) : mkVec4 a b c d 2 = c := rfl
-private lemma mkVec4_3 (a b c d : ℝ) : mkVec4 a b c d 3 = d := rfl
 
 /-! ## Section 1: Global Horizon-Crossing Collar Chart `redshiftCollarChart4` -/
 

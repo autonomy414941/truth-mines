@@ -12,12 +12,15 @@ without `L²` reference connection bounds, without symmetry or polarization, and
 two-sided bifurcate corner:
 
 - `cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp` (**Main Theorem 1A**):
-  no proper `C⁰ ∩ W^{1,s}_{loc}` (`s > 1`) Lorentzian extension admits any future boundary point
-  crossing a one-sided unpolarized Cauchy-horizon collar with `HasRedshiftCurvatureTailBlowUp4`.
+  for every proper `C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`) Lorentzian extension of a spacetime carrying a
+  one-sided unpolarized Cauchy-horizon collar with `HasRedshiftCurvatureTailBlowUp4`, the
+  neighborhood-confined Cauchy-horizon future boundary `cauchyHorizonFutureBoundary4 g T H g_ext ι`
+  (points of `futureBoundary4` admitting an open ambient neighborhood `U_ext` whose pullback
+  `ι ⁻¹' U_ext` lies in a compact interior `(u, θ)` sub-strip of `H`) is empty.
 - `not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon` (**Main Theorem 1B**):
-  under `IsGlobalOneSidedCauchyHorizon4` and `HasRedshiftCurvatureTailBlowUp4`, `(M, g, T)` is
-  globally future `C⁰ ∩ W^{1,s}_{loc}`-inextendible (`¬ IsFutureC0W1pLocExtendible4 g T s`) for
-  every `s > 1` (in particular `s = 2`).
+  under single-chart planar-screen global outgoing confinement (`IsGlobalOneSidedCauchyHorizon4`) and
+  `HasRedshiftCurvatureTailBlowUp4`, `(M, g, T)` is globally future `C⁰ ∩ W^{1,s}_{loc}`-inextendible
+  (`¬ IsFutureC0W1pLocExtendible4 g T s`) for every `1 < s < ∞` (in particular `s = 2`).
 -/
 
 @[expose] public section
@@ -3658,14 +3661,16 @@ theorem no_localized_crossing_family_of_curvatureBlowUp4
   apply hθ_not_int; rw [← hunion]; exact hint_bot.union hint_top
 
 /-- **Main Theorem 1A (One-Sided Unpolarized Cauchy-Horizon Curvature-Driven `C⁰ ∩ W^{1,s}_{loc}`
-Collar Inextendibility for Every `1 < s < ∞`, Including `s = 2`):**
+Neighborhood-Confined Collar Boundary Obstruction for Every `1 < s < ∞`, Including `s = 2`):**
 Let `(M, g, T)` be a smooth four-dimensional time-oriented Hausdorff Lorentzian manifold satisfying
 `HasCompactCausalDiamonds4 g T` and equipped with a one-sided unpolarized Cauchy-horizon collar
 `H : OneSidedCauchyHorizonCollar4 g T` satisfying `HasRedshiftCurvatureTailBlowUp4 H`. Then for
-every `s > 1` (in particular `s = 2`, `C⁰ ∩ W^{1,2}_{loc}`) and every proper `C⁰ ∩ W^{1,s}_{loc}`
+every finite `s > 1` (in particular `s = 2`, `C⁰ ∩ W^{1,2}_{loc}`) and every proper `C⁰ ∩ W^{1,s}_{loc}`
 Lorentzian extension `ι : (M, g) ↪ (M_ext, g_ext)` into any connected Hausdorff smooth
 four-manifold `(M_ext, g_ext)` (with no symmetry and no field equation imposed on `(M_ext, g_ext)`),
-`cauchyHorizonFutureBoundary4 g T H g_ext ι = ∅`. -/
+no point of `futureBoundary4 g T g_ext ι` admits an open ambient neighborhood `U_ext` whose entire
+pullback `ι ⁻¹' U_ext` lies in a compact longitudinal-angular sub-strip `K_u × (-H.V_0, 0) × K_ang`
+of `H` (`cauchyHorizonFutureBoundary4 g T H g_ext ι = ∅`). -/
 theorem cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp
     {M : Type*} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -4515,13 +4520,14 @@ lemma global_ray_logDeriv_bound4
   exact ⟨hB_pos, hB_diff, hp0_B, hlog_bd, hv2_bd, hv3_bd⟩
 
 set_option maxHeartbeats 400000 in
-/-- **Main Theorem 1B (Global One-Sided Cauchy-Horizon Curvature-Driven Future
-`C⁰ ∩ W^{1,s}_{loc}` Inextendibility for Every `1 < s < ∞`, Including `s = 2`):**
+/-- **Main Theorem 1B (Single-Chart Planar-Screen Global One-Sided Cauchy-Horizon Curvature-Driven
+Future `C⁰ ∩ W^{1,s}_{loc}` Inextendibility for Every `1 < s < ∞`, Including `s = 2`):**
 If `H : OneSidedCauchyHorizonCollar4 g T` satisfies `HasRedshiftCurvatureTailBlowUp4 H` and
-`IsGlobalOneSidedCauchyHorizon4 H` on a Hausdorff smooth four-manifold `(M, g, T)` with
-`HasCompactCausalDiamonds4 g T`, then `(M, g, T)` is future `C⁰ ∩ W^{1,s}_{loc}`-inextendible
-(`¬ IsFutureC0W1pLocExtendible4 g T s`) for every `s > 1` (in particular at `s = 2`,
-`¬ IsFutureC0W1pLocExtendible4 g T 2`). -/
+single-chart planar-screen global outgoing confinement `IsGlobalOneSidedCauchyHorizon4 H`
+(`H.c_ch.source = Set.univ`, `H.I_u = Set.Ioi u_min`, `H.W_ang = Set.univ`, `U_aff(u) → ∞`, and
+`hglobal_ray`) on a Hausdorff smooth four-manifold `(M, g, T)` with `HasCompactCausalDiamonds4 g T`,
+then `(M, g, T)` is future `C⁰ ∩ W^{1,s}_{loc}`-inextendible (`¬ IsFutureC0W1pLocExtendible4 g T s`)
+for every finite `s > 1` (in particular at `s = 2`, `¬ IsFutureC0W1pLocExtendible4 g T 2`). -/
 theorem not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon
     {M : Type*} [TopologicalSpace M] [T2Space M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]

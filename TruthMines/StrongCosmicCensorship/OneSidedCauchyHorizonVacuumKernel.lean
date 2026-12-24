@@ -2285,20 +2285,6 @@ lemma dpsiRedshiftSzek_u_abs_le {u v : ℝ}
     simpa using rpow_anti_of_nonpos zero_lt_one (by linarith : (1 : ℝ) ≤ 2 + u) (by norm_num)
   exact ⟨h1, h1.trans (by linarith [Real.rpow_nonneg (by linarith : (0 : ℝ) ≤ 2 + u) (-3 / 2 : ℝ)])⟩
 
-lemma d2psiRedshiftSzek_uu_abs_le {u v : ℝ}
-    (hu : -1 < u) (hv : v ∈ Set.Icc (-1 : ℝ) 0) :
-    |d2psiRedshiftSzek_uu u v| ≤ (5 / 1000 : ℝ) * (2 + u) ^ (-5 / 2 : ℝ) ∧
-      |d2psiRedshiftSzek_uu u v| ≤ 1 / 100 := by
-  obtain ⟨hnn, hle⟩ := epdRedshiftInt_half_bounds (a := -5 / 2) (by norm_num) hu hv
-  have h1 : |d2psiRedshiftSzek_uu u v| ≤ (5 / 1000 : ℝ) * (2 + u) ^ (-5 / 2 : ℝ) := by
-    unfold d2psiRedshiftSzek_uu aRedshiftSzek
-    rw [abs_mul, abs_of_nonneg (by norm_num), abs_of_nonneg hnn]
-    have hrp_nn := Real.rpow_nonneg (by linarith : (0 : ℝ) ≤ 2 + u) (-5 / 2 : ℝ)
-    linarith
-  have hrp1 : (2 + u) ^ (-5 / 2 : ℝ) ≤ 1 := by
-    simpa using rpow_anti_of_nonpos zero_lt_one (by linarith : (1 : ℝ) ≤ 2 + u) (by norm_num)
-  exact ⟨h1, h1.trans (by linarith [Real.rpow_nonneg (by linarith : (0 : ℝ) ≤ 2 + u) (-5 / 2 : ℝ)])⟩
-
 lemma P_redshift_bounds {u v : ℝ}
     (hu : -1 < u) (hv : v ∈ Set.Icc (-1 : ℝ) 0) :
     0 ≤ P_redshift u v ∧ P_redshift u v ≤ (1 / 1000 : ℝ) * (2 + u) ^ (-2 : ℝ) := by

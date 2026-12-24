@@ -12,7 +12,7 @@ public import Mathlib.Topology.MetricSpace.Contracting
 public import Mathlib.Analysis.Calculus.Rademacher
 
 /-!
-# One-Sided Unpolarized Cauchy-Horizon Curvature-Driven `C⁰ ∩ W^{1,s}_{loc}` (`1 < s ≤ ∞`) Inextendibility
+# One-Sided Unpolarized Cauchy-Horizon Curvature-Driven `C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`) Inextendibility
 
 Primary geometric theorem for four-dimensional unpolarized one-sided Cauchy-horizon inextendibility
 in `C⁰ ∩ W^{1,s}_{loc}` across every exponent `1 < s < ∞` (in particular `s = 2`,
@@ -37,21 +37,25 @@ a two-sided bifurcate singular corner:
    renormalized complex trace-free tidal curvature
    `f_LS(u₀, u̲, θ) = Ω_ch² e^{-4 κ_- u̲} Ψ_α^{tf}(e₄_aff)` (`V(u̲) = -(2 κ_-)⁻¹ e^{-2 κ_- u̲}`,
    `κ_- > 0`) is bounded with bounded `u̲`-derivative and satisfies
-   `∫_{u̲₀}^∞ u̲^q ‖f_LS(u₀, u̲, θ)‖² du̲ = ∞` (`q ≥ 0`), then for every `s > 1` (specifically
+   `∫_{u̲₀}^∞ u̲^q ‖f_LS(u₀, u̲, θ)‖² du̲ = ∞` (`q ≥ 0`), then for every finite `s > 1` (specifically
    `s = 2`, `C⁰ ∩ W^{1,2}_{loc}`) and every proper `C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension
-   `ι : (M, g) ↪ (M_ext, g_ext)`, no future timelike boundary point `p_ext ∈ futureBoundary4 g T g_ext ι`
-   can approach the open Cauchy-horizon face `H.I_u × {0} × H.W_ang`
-   (`cauchyHorizonFutureBoundary4 g T H g_ext ι = ∅`).
-3. **Main Theorem 1B — Global One-Sided Future `C⁰ ∩ W^{1,s}_{loc}` Inextendibility
-   (`not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon`)**:
-   When `H` covers `M` globally (`H.c_ch.source = Set.univ`, `H.I_u = Set.Ioi u_min`,
-   `H.W_ang = Set.univ`) with an outgoing optical scale `U_aff : ℝ → ℝ` controlling outgoing ray
-   acceleration in `L¹`, `(M, g, T)` admits **no** future `C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension
-   (`¬ IsFutureC0W1pLocExtendible4 g T s`) for any `s > 1` (in particular `s = 2`).
-   The one-face optical screen-current / angular-cone transfer mechanism for `1 < p ≤ 2` adapts
-   Y. Li (`hexagon:2612.01346v1`, Theorem 4.2 & Corollary 4.4), combined here with the unpolarized
-   null tidal Riccati curvature-to-shear `L^p_V` transfer (`UnpolarizedTidalPropagation.lean`) and
-   first-exit boundary-chart localization (`BoundaryChart.lean`).
+   `ι : (M, g) ↪ (M_ext, g_ext)`, the strip-localized Cauchy-horizon future boundary
+   `cauchyHorizonFutureBoundary4 g T H g_ext ι` (consisting of points of `futureBoundary4 g T g_ext ι`
+   that admit an open ambient neighborhood `U_ext` whose pullback `ι ⁻¹' U_ext` lies in a compact
+   longitudinal-angular sub-strip `K_u × (-V_0, 0) × K_ang` of `H`) is empty.
+3. **Main Theorem 1B — Single-Chart Planar-Screen Global One-Sided Future `C⁰ ∩ W^{1,s}_{loc}`
+   Inextendibility (`not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon`)**:
+   When a single collar chart `H` covers `M` globally with planar screen (`H.c_ch.source = Set.univ`,
+   `H.I_u = Set.Ioi u_min`, `H.W_ang = Set.univ`) and satisfies the uniform global ray and metric
+   bounds of `IsGlobalOneSidedCauchyHorizon4` with outgoing optical profile `U_aff(u) → ∞`, `(M, g, T)`
+   admits **no** future `C⁰ ∩ W^{1,s}_{loc}` Lorentzian extension (`¬ IsFutureC0W1pLocExtendible4 g T s`)
+   for any finite `s > 1` (in particular `s = 2`).
+   The local one-face optical screen-current (`(4.5)`), nonlinear weight `A_p` (`(3.3)`), and
+   angular-cone (`(3.1)`) transfer mechanism for `1 < p ≤ 2` adapts Y. Li (`hexagon:2612.01346v1`,
+   Theorem 4.2 & Corollary 4.4), combined here with the unpolarized null tidal propagation
+   curvature-to-shear `L^p_V` bridge (`UnpolarizedTidalPropagation.lean`,
+   `collar_shear_Lp_blowup_of_curvatureBlowUp`) and single-chart planar-screen outgoing vertical-ray
+   confinement (`IsGlobalOneSidedCauchyHorizon4`).
 -/
 
 @[expose] public noncomputable section
@@ -263,10 +267,14 @@ structure HasRedshiftCurvatureTailBlowUp4
                 hD_torsion κ_minus u₀ u_bar θ‖ ^ 2)
           (Set.Ici u_bar0)
 
-/-- Additional global outgoing-completeness data on `H : OneSidedCauchyHorizonCollar4 g T`
-(`H.c_ch.source = Set.univ`, `H.I_u = Set.Ioi u_min`, `H.W_ang = Set.univ`) ensuring that no future
-timelike curve can escape to `u = +∞` or `‖θ‖ = +∞` in finite proper/chart time, so every future
-boundary point `p_ext ∈ futureBoundary4 g T g_ext ι` generates a Cauchy-horizon crossing family. -/
+/-- Single-chart planar-screen global outgoing-confinement data on `H : OneSidedCauchyHorizonCollar4 g T`
+(`H.c_ch.source = Set.univ`, `H.I_u = Set.Ioi u_min`, `H.W_ang = Set.univ`, excluding compact `S²`
+sections) with a `C²` outgoing optical profile `U_aff : (u_min, ∞) → (0, ∞)` (`U_aff' > 0`,
+`U_aff(u) → ∞`) and uniform global ray, shift, lapse, and screen bounds (`hglobal_ray`). In a
+first-exit graph chart around any `p_ext ∈ futureBoundary4 g T g_ext ι`, these bounds confine a
+positive-measure subfamily of extension-chart vertical observer rays with finite weak
+metric-derivative integral to a compact `(u, θ)` sub-strip `K_u × K_ang` as they approach the
+boundary graph. -/
 structure IsGlobalOneSidedCauchyHorizon4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g}
@@ -492,10 +500,6 @@ private lemma integrableOn_comp_redshiftCoordV
 
 lemma oneSidedDoubleNullMetricMat4_one_zero (Ω : ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (s : Fin 2 → ℝ) :
     oneSidedDoubleNullMetricMat4 Ω γ s 1 0 = -2 * Ω ^ 2 := by
-  simp [oneSidedDoubleNullMetricMat4, Fin.sum_univ_two]
-
-lemma oneSidedDoubleNullMetricMat4_zero_one (Ω : ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (s : Fin 2 → ℝ) :
-    oneSidedDoubleNullMetricMat4 Ω γ s 0 1 = -2 * Ω ^ 2 := by
   simp [oneSidedDoubleNullMetricMat4, Fin.sum_univ_two]
 
 lemma oneSidedDoubleNullMetricMat4_one_one (Ω : ℝ) (γ : Matrix (Fin 2) (Fin 2) ℝ) (s : Fin 2 → ℝ) :
@@ -1793,8 +1797,6 @@ lemma exists_compact_lower_density_subset_plane
     _ ≤ ν (Metric.closedBall x (q : ℝ)) := hx_q
     _ ≤ ν (Metric.closedBall x r) := measure_mono (Metric.closedBall_subset_closedBall hq_hi.le)
 
-/-- Nonlinear sub-quadratic optical weight `A_p(t) = t / (1 + t)^{2 - p}` for `t ≥ 0` (`0` for
-`t < 0`), from Y. Li, Lemma 3.2 (`1 < p ≤ 2`). -/
 private lemma if_true_of {α : Type*} {c : Prop} [Decidable c] {a b : α} (hc : c) :
     (if c then a else b) = a := by
   split_ifs
@@ -1805,6 +1807,8 @@ private lemma if_false_of {α : Type*} {c : Prop} [Decidable c] {a b : α} (hc :
   split_ifs
   rfl
 
+/-- Nonlinear sub-quadratic optical weight `A_p(t) = t / (1 + t)^{2 - p}` for `t ≥ 0` (`0` for
+`t < 0`), from Y. Li, `hexagon:2612.01346v1`, Lemma 3.2 eq. `(3.3)` (`1 < p ≤ 2`). -/
 def screenWeightAp (p t : ℝ) : ℝ :=
   if 0 ≤ t then t / (1 + t) ^ (2 - p) else 0
 
