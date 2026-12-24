@@ -1,29 +1,32 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FormalDiscSubgroup
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FormalDiscFiniteIndex
 import all TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.AffineTranslation
 
 /-!
 # Prime-to-`p` torsion in the identity disc and the inertia action
 
-Let `W` be an integral Weierstrass equation over a nonarchimedean field. On the identity residue
-disc `E₁` the formal parameter `z = -x/y` is additive to first order:
-`‖z(A + B) - z(A) - z(B)‖ ≤ max(‖z(A)‖, ‖z(B)‖)²`. Hence `E₁` has no nonzero point killed by an
-integer `m` of norm one, that is, prime to the residue characteristic.
+Let `W` be an integral Weierstrass equation over a complete nonarchimedean field `K`, and suppose
+that `W` has an integral affine point over `K` at which a partial derivative is a unit. On the
+identity residue disc `E₁` the formal parameter `z = -x/y` is then additive to first order: if `A`,
+`B` and `A + B` lie in `E₁`, then `‖z(A + B) - z(A) - z(B)‖ ≤ max(‖z(A)‖, ‖z(B)‖)²`. Over a
+complete algebraically closed field of characteristic zero such a point always exists, and `E₁`
+has no nonzero point killed by an integer `m` of norm one, that is, prime to the residue
+characteristic.
 
 Under good reduction (integral coefficients and unit discriminant) this gives the form of the
-injectivity of reduction on prime-to-`p` torsion that is used in Galois cohomology. Let `g` be an
-isometric automorphism that fixes the coefficients and acts trivially on the residue field. If
-`m • (g P - P) = 0` with `‖m‖ = 1`, then `g P = P`. In particular `g` fixes every point of order
-prime to the residue characteristic.
+injectivity of reduction on prime-to-`p` torsion that is used in Galois cohomology. Let `K` be a
+nonarchimedean field with an isometric embedding into a complete algebraically closed field of
+characteristic zero, and let `g` be an isometric automorphism of `K` that fixes the coefficients
+and acts trivially on the residue field. If `m • (g P - P) = 0` with `‖m‖ = 1`, then `g P = P`. In
+particular `g` fixes every point of order prime to the residue characteristic.
 
 ## Main statements
 
-* `norm_nativeZ_add_sub_le`: first-order additivity of the formal parameter on `E₁`.
+* `norm_nativeZ_add_sub_le`: first-order additivity of the formal parameter on `E₁`, given an
+  integral affine point with a unit partial derivative over the complete field `K`.
 * `eq_zero_of_nsmul_eq_zero_of_specializesInfinity`: over a complete algebraically closed field of
   characteristic zero, a point of `E₁` killed by an integer of norm one is zero.
-* `specializesInfinity_of_one_lt_norm`: on an integral equation, a point with nonintegral
-  abscissa lies in `E₁`.
 * `map_eq_self_of_nsmul_sub_eq_zero`: under good reduction, a residually trivial isometric
   automorphism `g` with `m • (g P - P) = 0`, `‖m‖ = 1`, fixes `P`.
 * `map_eq_self_of_nsmul_eq_zero`: such an automorphism fixes the points killed by `m`.
@@ -39,7 +42,7 @@ integral and Lipschitz and `S(0)` is the unit partial derivative. Comparing `P +
 For the inertia statement, map to a complete algebraically closed field. If `P` is integral, then
 `g P` lies in the residue disc of `P`. Good reduction makes a partial derivative at `P` a unit, so
 the translation by `P` carries `E₁` onto this residue disc and `g P - P ∈ E₁`. Otherwise both
-`P` and `g P` lie in `E₁`.
+`P` and `g P` lie in `E₁` (`nativeAffine_nonintegral_to_infinity`).
 
 ## References
 
@@ -201,40 +204,6 @@ section Torsion
 
 variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
 
-/-- On an integral Weierstrass equation, a point with nonintegral abscissa specializes to the
-point at infinity. -/
-theorem specializesInfinity_of_one_lt_norm (W : WeierstrassCurve K) (hW : NormIntegral W)
-    {x y : K} (h : W.toAffine.Nonsingular x y) (hx : 1 < ‖x‖) :
-    nativeProjectiveSpecializesInfinity W (.some x y h) := by
-  rw [nativeProjectiveSpecializesInfinity_iff]
-  apply reduces_infinity_affine_iff.mpr
-  have hEq := (affineError_zero_iff W x y).mpr h.1
-  have eq : y ^ 2 + (W.a₁ * x + W.a₃) * y = x ^ 3 + (W.a₂ * x ^ 2 + W.a₄ * x + W.a₆) := by
-    unfold affineError at hEq
-    linear_combination hEq
-  have hx1 : ‖x‖ ≤ ‖x‖ ^ 2 := le_self_pow₀ hx.le two_ne_zero
-  have hlow : ‖W.a₂ * x ^ 2 + W.a₄ * x + W.a₆‖ ≤ ‖x‖ ^ 2 := by
-    refine add_norm_bound (add_norm_bound ?_ ?_) (hW.norm_a₆.trans (one_le_pow₀ hx.le))
-    · rw [norm_mul, norm_pow]; exact mul_le_of_le_one_left (by positivity) hW.norm_a₂
-    · rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₄).trans hx1
-  have hlt : ‖W.a₂ * x ^ 2 + W.a₄ * x + W.a₆‖ < ‖x ^ 3‖ := by
-    rw [norm_pow]
-    exact hlow.trans_lt (pow_lt_pow_right₀ hx (by decide))
-  have hR : ‖x ^ 3 + (W.a₂ * x ^ 2 + W.a₄ * x + W.a₆)‖ = ‖x‖ ^ 3 := by
-    rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hlt.ne', max_eq_left hlt.le, norm_pow]
-  have hxy : ‖x‖ < ‖y‖ := by
-    by_contra! hle
-    have hc : ‖W.a₁ * x + W.a₃‖ ≤ ‖x‖ := add_norm_bound
-      (by rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) hW.norm_a₁)
-      (hW.norm_a₃.trans hx.le)
-    have hL : ‖y ^ 2 + (W.a₁ * x + W.a₃) * y‖ ≤ ‖x‖ ^ 2 := by
-      apply add_norm_bound
-      · rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hle 2
-      · rw [norm_mul, sq]; exact mul_le_mul hc hle (norm_nonneg _) (norm_nonneg _)
-    rw [eq, hR] at hL
-    exact (not_le.mpr (pow_lt_pow_right₀ hx (by decide : 2 < 3))) hL
-  exact ⟨hx.trans hxy, hxy⟩
-
 local notation "O" => integers K
 
 /-- Good reduction makes a partial derivative a unit at every integral affine point. -/
@@ -350,8 +319,10 @@ private theorem eq_of_nsmul_sub_eq_zero_of_sameResidue (V : WeierstrassCurve K) 
     exact hQ
   · have hcl := nativeFormalDisc_add_isometry_of_algClosed (RingHom.id K) (fun _ ↦ rfl) V
     rw [sub_eq_add_neg]
-    exact hcl.1 _ _ (specializesInfinity_of_one_lt_norm V hW h₁ hx₁)
-      (hcl.2.1 _ (specializesInfinity_of_one_lt_norm V hW h₂ hx₂))
+    exact hcl.1 _ _ ((nativeAffine_nonintegral_to_infinity V hW h₁).resolve_left
+        fun hi ↦ not_le_of_gt hx₁ hi.1)
+      (hcl.2.1 _ ((nativeAffine_nonintegral_to_infinity V hW h₂).resolve_left
+        fun hi ↦ not_le_of_gt hx₂ hi.1))
 
 end Torsion
 

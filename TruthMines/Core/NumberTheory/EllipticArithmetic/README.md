@@ -906,13 +906,17 @@ proves finiteness of the quotient by the identity residue subgroup using the
 compact integral affine locus, including lifts of singular special points.
 [LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
 proves that the formal parameter is additive to first order on the identity
-residue disc. It deduces that over a complete algebraically closed field of
-characteristic zero this disc has no nonzero point killed by an integer of
-norm one (Silverman, Proposition IV.3.2(b)). Under good reduction, an
-isometric automorphism that fixes the coefficients and acts trivially on the
-residue field fixes every point `P` with `m • (g P - P) = 0`, and in
-particular every point killed by `m`, for such an integer `m` (Silverman,
-Propositions VII.3.1 and VII.4.1). The base field need not be complete.
+residue disc of an integral equation over a complete field, given an integral
+affine point over that field with a unit partial derivative. Over a complete
+algebraically closed field of characteristic zero such a point exists, and the
+disc has no nonzero point killed by an integer of norm one (Silverman,
+Proposition IV.3.2(b)). Under good reduction, an isometric automorphism `g`
+that fixes the coefficients and acts trivially on the residue field fixes
+every point `P` with `m • (g P - P) = 0`, and in particular every point killed
+by `m`, for such an integer `m` (Silverman, Propositions VII.3.1 and VII.4.1).
+The base field of this statement need not be complete, but it must embed
+isometrically into a complete algebraically closed field of characteristic
+zero.
 
 [LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) equips
 the native affine Weierstrass chart and its complement at infinity with
