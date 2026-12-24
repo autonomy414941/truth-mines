@@ -111,7 +111,7 @@ theorem heckeDetTwist_translate (η : CFT.Hecke K) (φ : cuspidalFunctionSubmodu
   rw [map_mul, Units.val_mul, mul_assoc, mul_left_comm]
 
 /-- Finite order is used here: twisting does not change the norm of the
-function at any point, hence changes no square integral on a fundamental domain. -/
+function at any point. -/
 @[simp] theorem norm_heckeDetTwist_apply (η : CFT.Hecke K)
     (φ : cuspidalFunctionSubmodule n K) (g : AdelicGL n K) :
     ‖(heckeDetTwist η φ).val g‖ = ‖φ.val g‖ := by

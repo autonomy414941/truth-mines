@@ -226,9 +226,11 @@ its parameters almost everywhere determines the global representation.
 
 For every number field and positive rank,
 [IntrinsicSatakeTwist](Global/IntrinsicSatakeTwist.lean) identifies the Hecke
-action on the actual finite-order idele class determinant twist. At every
-common unramified place its Satake multiset is obtained by multiplying each
-root by the local character. The same twist preserves all rational and
+action on the actual finite-order idele class determinant twist. If the
+original action has a parameter and the character is unramified, the twist
+has a parameter at that same place, obtained by multiplying each root by
+the local character. No irreducibility, unitarity, or prior parameter on
+the twist is required. The same twist preserves all rational and
 parabolic invariances and carries the actual global Whittaker periods in
 [HeckeDeterminantTwist](Global/HeckeDeterminantTwist.lean).
 
@@ -243,6 +245,26 @@ strongly continuous irreducible unitary adelic representation the conclusion
 holds at all but finitely many places. This is not construction of a global
 cuspidal representation, analytic continuation of its Euler product, or
 strong multiplicity one.
+
+[LocalContragredientParameter](Global/LocalContragredientParameter.lean)
+proves the reciprocal-root theorem for **arbitrary smooth local
+representations** with a native spherical parameter; unitarity is not
+needed. [HilbertContragredient](Global/HilbertContragredient.lean) instead
+constructs one global bounded action on the continuous dual, by inverse
+precomposition. Its parameter is unique in the original
+`IsAdelicSatakeParameter` interface. [CompareContragredients](Global/CompareContragredients.lean)
+identifies the continuous dual fixed space with the continuous dual of
+the original fixed space and embeds it into the full smooth algebraic dual.
+This embedding is onto when the fixed space is finite dimensional, but we
+do not assert surjectivity otherwise.
+
+[RepresentedHermitian](RankinSelberg/RepresentedHermitian.lean) uses the
+Satake parameters of any finite family of true unitary adelic actions and
+their independently specified global Hilbert duals to prove positivity
+of the corresponding local Rankin–Selberg coefficient matrices, in all
+prime-power degrees and for varying ranks. The complex-conjugate
+multisets arise as a conclusion from those input actions, not an
+assumption on separately supplied Euler factors.
 
 The proof identifies the compact-open fixed smooth dual with the full
 algebraic dual of the fixed vectors, as in

@@ -24,8 +24,11 @@ is complex conjugated, not inverted entry by entry. In the unitary
 automorphic normalization, the conjugate multiset equals the Satake
 multiset of the contragredient, up to permutation. This is not asserted
 for arbitrary input multisets. The representation-level identification is
-proved in [UnitarySatakeRoots](../Global/UnitarySatakeRoots.lean) for every
-unramified finite place of the actual unitary adelic action.
+proved in [UnitarySatakeRoots](../Global/UnitarySatakeRoots.lean) and
+[HilbertContragredient](../Global/HilbertContragredient.lean).
+[RepresentedHermitian](RepresentedHermitian.lean) specializes local
+coefficient positivity to independently labelled actual global Hilbert
+contragredients of any finite family at a common unramified place.
 
 **Proof.** Put $p_r(A)=\sum_{a\in A}a^r$.
 The logarithmic derivative of the genuine local Euler product gives
