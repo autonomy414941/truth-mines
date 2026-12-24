@@ -25,9 +25,11 @@ This module builds directly on Mathlib's `CompletelyPositiveMap` (`A →CP B`), 
   (`cpNorm_apply_le_norm_one_mul`), via `universalGNSRep` and Stinespring's bound.
 - Completely positive contractive (`IsCPC`) and unital completely positive (`IsUCP`) predicates,
   with `isCPC_iff_norm_one_le_one` and `isCPC_iff_map_one_le_one`.
-- Nested matrix `*`-isomorphism (`cstarMatrixNestedEquiv`) and matrix amplification
+- Nested matrix `*`-isomorphism (`cstarMatrixNestedEquiv`, generalizing the complex-matrix
+  `cstarBlockStarAlgEquiv` in `InformationTheory.Quantum.ChoiKraus` to arbitrary C*-algebra entries)
+  and matrix amplification
   (`cpMapMatrix k φ : CStarMatrix (Fin k) (Fin k) A →CP CStarMatrix (Fin k) (Fin k) B`),
-  preserving `IsCPC` and `IsUCP`.
+  with `IsCPC.mapMatrix`.
 - Matrix diagonal vector states (`diagState`, `normTraceState`).
 - The completely positive approximation property (`HasCPAP`) and its unital version (`HasUCPAP`)
   for unital C*-algebras, together with their unconditional equivalence `hasCPAP_iff_hasUCPAP`.
@@ -58,26 +60,21 @@ def cstarMatrixMapStarAlgHom (k : ℕ)
     [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (π : A →⋆ₐ[ℂ] B) :
-    CStarMatrix (Fin k) (Fin k) A →⋆ₐ[ℂ] CStarMatrix (Fin k) (Fin k) B where
-  toFun M := M.map π
-  map_one' := by
-    ext i j
-    simp only [CStarMatrix.map_apply, CStarMatrix.one_apply]
-    split_ifs <;> simp
-  map_mul' M N := by
-    ext i j
-    simp [CStarMatrix.mul_apply, map_sum, map_mul]
-  map_zero' := by ext i j; simp
-  map_add' M N := by ext i j; simp
-  commutes' c := by
-    ext i j
-    simp only [CStarMatrix.map_apply, CStarMatrix.algebraMap_apply]
-    split_ifs
-    · exact AlgHom.commutes π.toAlgHom c
-    · simp [map_zero]
-  map_star' M := by
-    ext i j
-    simp [CStarMatrix.star_apply, map_star]
+    CStarMatrix (Fin k) (Fin k) A →⋆ₐ[ℂ] CStarMatrix (Fin k) (Fin k) B :=
+  { CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom with
+    map_one' := by
+      ext i j
+      change π ((1 : CStarMatrix (Fin k) (Fin k) A) i j) = (1 : CStarMatrix (Fin k) (Fin k) B) i j
+      simp only [CStarMatrix.one_apply]
+      split_ifs <;> simp
+    commutes' := fun c => by
+      ext i j
+      change π ((algebraMap ℂ (CStarMatrix (Fin k) (Fin k) A) c) i j) =
+        (algebraMap ℂ (CStarMatrix (Fin k) (Fin k) B) c) i j
+      simp only [CStarMatrix.algebraMap_apply]
+      split_ifs
+      · exact AlgHom.commutes π.toAlgHom c
+      · simp }
 
 @[simp]
 theorem cstarMatrixMapStarAlgHom_apply (k : ℕ)
@@ -117,34 +114,18 @@ def cpOfUniversalKernel
       (isCompletelyPositive_iff_sum_inner_nonneg _).mpr hker
     exact (cstarMatrix_clm_nonneg_iff _).mp (hcp k M hM)
 
-/-- Scalar multiplication representation `ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ)`. -/
-def complexToCLMStarAlgHom : ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ) where
-  toFun z := z • ContinuousLinearMap.id ℂ ℂ
-  map_one' := by ext; simp
-  map_mul' z w := by ext; simp
-  map_zero' := by ext; simp
-  map_add' z w := by ext; simp
-  commutes' z := by ext; simp
-  map_star' z := by
-    refine (ContinuousLinearMap.eq_adjoint_iff
-      (star z • ContinuousLinearMap.id ℂ ℂ) (z • ContinuousLinearMap.id ℂ ℂ)).mpr ?_
-    intro x y
-    simp [RCLike.inner_apply]
-    ring
-
 /-- Positivity characterization for complex matrices in `CStarMatrix (Fin k) (Fin k) ℂ`. -/
 theorem cstarMatrix_complex_nonneg_iff {k : ℕ} (M : CStarMatrix (Fin k) (Fin k) ℂ) :
     0 ≤ M ↔ ∀ z : Fin k → ℂ, 0 ≤ ∑ i : Fin k, ∑ j : Fin k, star (z i) * M i j * z j := by
-  have hinj : Function.Injective complexToCLMStarAlgHom := by
-    intro w₁ w₂ h
-    have := congr_arg (fun T : ℂ →L[ℂ] ℂ => T 1) h
-    simpa [complexToCLMStarAlgHom] using this
-  rw [cstarMatrix_nonneg_iff_of_injective_rep k complexToCLMStarAlgHom hinj]
+  let ι : ℂ →⋆ₐ[ℂ] (ℂ →L[ℂ] ℂ) := StarAlgHom.ofId ℂ (ℂ →L[ℂ] ℂ)
+  have hinj : Function.Injective ι := fun w₁ w₂ h => by
+    simpa [ι, Algebra.algebraMap_eq_smul_one] using congr_arg (fun T : ℂ →L[ℂ] ℂ => T 1) h
+  rw [cstarMatrix_nonneg_iff_of_injective_rep k ι hinj]
   refine forall_congr' fun z => ?_
-  have heq : ∑ i : Fin k, ∑ j : Fin k, ⟪z i, complexToCLMStarAlgHom (M i j) (z j)⟫_ℂ =
+  have heq : ∑ i : Fin k, ∑ j : Fin k, ⟪z i, ι (M i j) (z j)⟫_ℂ =
       ∑ i : Fin k, ∑ j : Fin k, star (z i) * M i j * z j := by
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    simp [complexToCLMStarAlgHom, RCLike.inner_apply]
+    simp [ι, Algebra.algebraMap_eq_smul_one, RCLike.inner_apply]
     ring
   rw [heq]
 

@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.CPAP
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.GNS
 public import Mathlib.Analysis.CStarAlgebra.ApproximateUnit
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.LocallyConvex.WeakDual
 public import Mathlib.Topology.ContinuousMap.Weierstrass
@@ -96,90 +97,6 @@ private theorem rePartFunctional_star {B : Type*} [CStarAlgebra B] (f : B →L[�
     star ((2⁻¹ : ℂ) * (f b + star (f (star b))))
   simp only [star_star, star_mul', star_add, star_inv₀, show star (2 : ℂ) = 2 by norm_num]
   ring
-
-/-- Every continuous `ℝ`-linear functional on `WeakDual ℂ B` is of the form `ψ ↦ (ψ x).re` for
-some `x : B`. -/
-private theorem exists_weakDual_real_dual_repr {B : Type*}
-    [NormedAddCommGroup B] [NormedSpace ℂ B]
-    (L : StrongDual ℝ (WeakDual ℂ B)) :
-    ∃ x : B, ∀ ψ : WeakDual ℂ B, L ψ = (ψ x).re := by
-  have hnhds : L ⁻¹' Metric.ball (0 : ℝ) 1 ∈ 𝓝 (0 : WeakDual ℂ B) :=
-    L.continuous.continuousAt.preimage_mem_nhds
-      (by simpa using Metric.ball_mem_nhds (0 : ℝ) zero_lt_one)
-  have hnhds_ind : L ⁻¹' Metric.ball (0 : ℝ) 1 ∈
-      Filter.comap (fun (ψ : WeakDual ℂ B) (b : B) => ψ b) (𝓝 (fun _ : B => (0 : ℂ))) := by
-    change L ⁻¹' Metric.ball (0 : ℝ) 1 ∈
-      Filter.comap (fun (ψ : WeakDual ℂ B) (b : B) => ψ b) (𝓝 ((fun (ψ : WeakDual ℂ B) (b : B) => ψ b) 0))
-    rw [← nhds_induced]
-    exact hnhds
-  obtain ⟨U, hU_nhds, hU_sub⟩ := Filter.mem_comap.mp hnhds_ind
-  rw [nhds_pi] at hU_nhds
-  obtain ⟨⟨I, t⟩, ⟨hI_fin, ht_nhds⟩, ht_sub⟩ :=
-    (Filter.hasBasis_pi fun _ : B => (𝓝 (0 : ℂ)).basis_sets).mem_iff.mp hU_nhds
-  classical
-  let F : Finset B := hI_fin.toFinset
-  have hker : ∀ ψ : WeakDual ℂ B, (∀ b ∈ F, ψ b = 0) → L ψ = 0 := by
-    intro ψ hψ
-    by_contra hne
-    have hpos : 0 < |L ψ| := abs_pos.mpr hne
-    let r : ℝ := 2 / |L ψ|
-    have hmem_t : (fun b : B => (r • ψ) b) ∈ Set.pi I t := fun b hb => by
-      have h0 : (fun b : B => (r • ψ) b) b = 0 := by
-        change (r : ℂ) * ψ b = 0
-        rw [hψ b (hI_fin.mem_toFinset.mpr hb), mul_zero]
-      rw [h0]
-      exact mem_of_mem_nhds (ht_nhds b hb)
-    have hlt : L (r • ψ) ∈ Metric.ball (0 : ℝ) 1 := hU_sub (ht_sub hmem_t)
-    rw [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs, map_smul, smul_eq_mul, abs_mul,
-      abs_of_pos (by positivity : 0 < r)] at hlt
-    have hr_mul : r * |L ψ| = 2 := by dsimp only [r]; field_simp
-    linarith
-  let ev : WeakDual ℂ B →ₗ[ℝ] (F → ℂ) :=
-    { toFun := fun ψ b => ψ b.1
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  let W : Submodule ℝ (F → ℂ) := LinearMap.range ev
-  let L0 : W →ₗ[ℝ] ℝ :=
-    (ev.ker.liftQ L.toLinearMap fun ψ hψ => by
-      rw [LinearMap.mem_ker] at hψ
-      exact hker ψ fun b hb => congr_fun hψ ⟨b, hb⟩).comp
-      (LinearMap.quotKerEquivRange ev).symm.toLinearMap
-  obtain ⟨L1, hL1⟩ := L0.exists_extend
-  have hL1_ev : ∀ ψ : WeakDual ℂ B, L1 (ev ψ) = L ψ := fun ψ => by
-    have h := LinearMap.congr_fun hL1 ⟨ev ψ, ⟨ψ, rfl⟩⟩
-    have hq : ev.quotKerEquivRange.symm ⟨ev ψ, ⟨ψ, rfl⟩⟩ = Submodule.Quotient.mk ψ :=
-      ev.quotKerEquivRange.injective (by
-        rw [LinearEquiv.apply_symm_apply]
-        rfl)
-    have hq_lift : (ev.ker.liftQ L.toLinearMap fun χ hχ => by
-        rw [LinearMap.mem_ker] at hχ
-        exact hker χ fun b hb => congr_fun hχ ⟨b, hb⟩) (Submodule.Quotient.mk ψ) = L ψ := rfl
-    rw [← hq_lift]
-    simpa [L0, hq] using h
-  let α : F → ℝ := fun b => L1 (Pi.single b (1 : ℂ))
-  let β : F → ℝ := fun b => L1 (Pi.single b Complex.I)
-  let x : B := ∑ b : F, ((α b : ℂ) - Complex.I * (β b : ℂ)) • b.1
-  refine ⟨x, fun ψ => ?_⟩
-  have hdecomp : ev ψ =
-      ∑ b : F, ((ev ψ b).re • (Pi.single b (1 : ℂ) : F → ℂ) +
-        (ev ψ b).im • (Pi.single b Complex.I : F → ℂ)) := by
-    ext b
-    rw [Finset.sum_apply, Finset.sum_eq_single b]
-    · simp only [Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, Complex.real_smul, mul_one]
-      exact (Complex.re_add_im (ev ψ b)).symm
-    · intro c _ hcb
-      simp [Pi.single_eq_of_ne hcb.symm]
-    · intro hb; exact absurd (Finset.mem_univ b) hb
-  rw [← hL1_ev ψ, hdecomp, map_sum]
-  change ∑ b : F, (L1 ((ψ b.1).re • (Pi.single b (1 : ℂ) : F → ℂ) +
-      (ψ b.1).im • (Pi.single b Complex.I : F → ℂ))) =
-    (ψ (∑ b : F, ((α b : ℂ) - Complex.I * (β b : ℂ)) • b.1)).re
-  rw [map_sum, Complex.re_sum]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, map_smul, smul_eq_mul]
-  change (ψ b.1).re * α b + (ψ b.1).im * β b =
-    (((α b : ℂ) - Complex.I * (β b : ℂ)) * ψ b.1).re
-  simp [Complex.mul_re]; ring
 
 /-- Decomposition of a bounded Hermitian functional into two positive linear functionals via
 weak-* Hahn–Banach separation on the compact convex set `{s • φ - t • ψ | s, t ≥ 0, s + t ≤ 1}`. -/
@@ -284,25 +201,33 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
     rw [hφ_eq b, hψ_eq b]
     push_cast
     ring
-  have hcontSMul : ContinuousSMul ℝ (WeakDual ℂ B) :=
+  have hcontSMulC : ContinuousSMul ℂ (WeakDual ℂ B) :=
     ⟨WeakDual.continuous_of_continuous_eval fun b =>
-      (Complex.continuous_ofReal.comp continuous_fst).mul
-        ((WeakDual.eval_continuous b).comp continuous_snd)⟩
+      continuous_fst.mul ((WeakDual.eval_continuous b).comp continuous_snd)⟩
   have hlocConv : LocallyConvexSpace ℝ (WeakDual ℂ B) :=
     (topDualPairing ℂ B).weakBilin_withSeminorms.toLocallyConvexSpace
+  have htower : IsScalarTower ℝ ℂ (WeakDual ℂ B) :=
+    ⟨fun r c ψ => by
+      apply ContinuousLinearMap.ext; intro b
+      change ((r : ℂ) * c) * ψ b = (r : ℂ) * (c * ψ b)
+      ring⟩
   have hg₀_mem : StrongDual.toWeakDual g₀ ∈ K := by
     by_contra hnot
     obtain ⟨L, u, hLu, hu_lt⟩ :=
-      @geometric_hahn_banach_closed_point (WeakDual ℂ B) _ _ _ _ _ _ hcontSMul hlocConv
-        hK_conv hK_comp.isClosed hnot
-    obtain ⟨x, hL_eq⟩ := exists_weakDual_real_dual_repr L
+      @RCLike.geometric_hahn_banach_closed_point ℂ (WeakDual ℂ B) _ _ _ K (StrongDual.toWeakDual g₀)
+        _ _ htower _ hcontSMulC hlocConv hK_conv hK_comp.isClosed hnot
+    rw [RCLike.re_eq_complex_re] at hu_lt
+    obtain ⟨x, hx⟩ := LinearMap.dualEmbedding_surjective (topDualPairing ℂ B) L
+    have hL_eq : ∀ ψ : WeakDual ℂ B, (L ψ).re = (ψ x).re := fun ψ => by
+      have h := congr_arg (fun T : StrongDual ℂ (WeakDual ℂ B) => T ψ) hx
+      exact congr_arg Complex.re h.symm
     let h : B := (2⁻¹ : ℂ) • (x + star x)
     have hh_sa : IsSelfAdjoint h := by
       change star ((2⁻¹ : ℂ) • (x + star x)) = (2⁻¹ : ℂ) • (x + star x)
       simp only [star_smul, star_add, star_star, star_inv₀, show star (2 : ℂ) = 2 by norm_num]
       rw [add_comm]
-    have hgh : (g₀ h).re = L (StrongDual.toWeakDual g₀) := by
-      rw [show L (StrongDual.toWeakDual g₀) = (g₀ x).re from hL_eq (StrongDual.toWeakDual g₀)]
+    have hgh : (g₀ h).re = (L (StrongDual.toWeakDual g₀)).re := by
+      rw [hL_eq (StrongDual.toWeakDual g₀)]
       change (g₀ ((2⁻¹ : ℂ) • (x + star x))).re = (g₀ x).re
       rw [map_smul, map_add, hg₀_herm x, smul_eq_mul]
       simp [Complex.mul_re, Complex.add_re]
@@ -315,8 +240,8 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
     have hst_bound : ∀ φ : B →L[ℂ] ℂ, φ ∈ stateSet B → |(φ h).re| < u := by
       intro φ hφ
       have hφ_herm : φ (star x) = star (φ x) := map_star (toPositiveLinearMap hφ.1) x
-      have hφ_eq : (φ h).re = L (StrongDual.toWeakDual φ) := by
-        rw [show L (StrongDual.toWeakDual φ) = (φ x).re from hL_eq (StrongDual.toWeakDual φ)]
+      have hφ_eq : (φ h).re = (L (StrongDual.toWeakDual φ)).re := by
+        rw [hL_eq (StrongDual.toWeakDual φ)]
         change (φ ((2⁻¹ : ℂ) • (x + star x))).re = (φ x).re
         rw [map_smul, map_add, hφ_herm, smul_eq_mul]
         simp [Complex.mul_re, Complex.add_re]
@@ -334,7 +259,7 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
             change (0 : ℂ) * φ b - (1 : ℂ) * φ b = -(φ b); ring⟩
       refine ⟨?_, hLu _ hmem1⟩
       have := hLu _ hmem2
-      rw [map_neg] at this
+      rw [map_neg, RCLike.re_eq_complex_re, Complex.neg_re] at this
       linarith
     have hspec_add_iff : ∀ r : ℝ,
         r ∈ spectrum ℝ (‖h‖ • (1 : B) + h) ↔ r - ‖h‖ ∈ spectrum ℝ h := fun r => by
@@ -463,54 +388,10 @@ instance isClosed_kerIdeal (π : B →⋆ₐ[ℂ] Q) : IsClosed (kerIdeal π : S
       simpa [one_mul] using NonUnitalStarAlgHom.norm_apply_le (π.toNonUnitalStarAlgHom) b
   exact isClosed_singleton.preimage hcont
 
-/-- Inherited `PartialOrder` on `kerIdeal π` from `B`. -/
-instance instPartialOrderKerIdeal (π : B →⋆ₐ[ℂ] Q) : PartialOrder (kerIdeal π) :=
-  Subtype.partialOrder _
-
-/-- `kerIdeal π` is a `StarOrderedRing` under the order inherited from `B`: every nonnegative
-element `x ∈ kerIdeal π` has its positive square root `cfc Real.sqrt x` in `kerIdeal π`. -/
+/-- `kerIdeal π` inherits `StarOrderedRing` from `B` via Mathlib's `Subtype.starOrderedRing`
+for closed star subalgebras. -/
 instance instStarOrderedRingKerIdeal (π : B →⋆ₐ[ℂ] Q) : StarOrderedRing (kerIdeal π) :=
-  StarOrderedRing.of_nonneg_iff
-    (fun {x y} hxy z => add_le_add_right hxy z)
-    fun x => by
-      constructor
-      · intro hx
-        have hsqrt_mem : cfc Real.sqrt (x : B) ∈ kerIdeal π := by
-          rw [mem_kerIdeal, π.map_cfc Real.sqrt (x : B),
-            show π (x : B) = 0 from x.2]
-          have h0 : cfc Real.sqrt (0 : Q) = cfc (fun _ : ℝ => (0 : ℝ)) (0 : Q) :=
-            cfc_congr fun t ht => by
-              rcases subsingleton_or_nontrivial Q with _ | _
-              · simp at ht
-              · have : t = 0 := by simpa [spectrum.zero_eq] using ht
-                simp [this]
-          rw [h0, cfc_const_zero]
-        let s : kerIdeal π := ⟨cfc Real.sqrt (x : B), hsqrt_mem⟩
-        have hs_sa : star s = s := by
-          apply Subtype.ext
-          change star (cfc Real.sqrt (x : B)) = cfc Real.sqrt (x : B)
-          rw [← cfc_star]
-          simp
-        have hsq : star s * s = x := by
-          apply Subtype.ext
-          rw [hs_sa]
-          change cfc Real.sqrt (x : B) * cfc Real.sqrt (x : B) = (x : B)
-          rw [← cfc_mul Real.sqrt Real.sqrt (x : B)
-            (Real.continuous_sqrt.continuousOn) (Real.continuous_sqrt.continuousOn)]
-          have hx_B : (0 : B) ≤ (x : B) := hx
-          have hspec_x := (StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (x : B) hx_B.isSelfAdjoint).mp hx_B
-          have hcongr : cfc (fun t : ℝ => Real.sqrt t * Real.sqrt t) (x : B) =
-              cfc (id : ℝ → ℝ) (x : B) :=
-            cfc_congr fun t ht => Real.mul_self_sqrt (hspec_x t ht)
-          rw [hcongr, cfc_id ℝ (x : B)]
-        exact AddSubmonoid.subset_closure ⟨s, hsq⟩
-      · intro hx
-        induction hx using AddSubmonoid.closure_induction with
-        | mem _ hmem =>
-          obtain ⟨s, rfl⟩ := hmem
-          exact star_mul_self_nonneg (s : B)
-        | zero => exact le_rfl
-        | add _ _ _ _ h1 h2 => exact add_nonneg h1 h2
+  Subtype.starOrderedRing (𝕜 := ℂ) (kerIdeal π)
 
 end KernelIdeal
 
@@ -520,6 +401,7 @@ variable {B Q : Type*}
   [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
   [CStarAlgebra Q] [PartialOrder Q] [StarOrderedRing Q]
 
+omit [PartialOrder Q] [StarOrderedRing Q] in
 /-- Weak convergence of commutators along the canonical approximate unit of `kerIdeal π`:
 for every `f : B →L[ℂ] ℂ` and `b : B`, `f (u * b - b * u) → 0` along
 `CStarAlgebra.approximateUnit (kerIdeal π)`. -/
@@ -691,6 +573,7 @@ theorem tendsto_commutator_approximateUnit (π : B →⋆ₐ[ℂ] Q)
   rw [heq]
   simpa using ((hpos φ₁).sub (hpos φ₂)).add (((hpos φ₃).sub (hpos φ₄)).const_mul Complex.I)
 
+omit [PartialOrder Q] [StarOrderedRing Q] in
 /-- **Arveson's quasicentral approximate unit theorem** (Arveson 1977, Theorem 1): for any
 finite `F ⊆ B`, finite `FJ ⊆ kerIdeal π`, positive `u₀ ∈ kerIdeal π` with `‖u₀‖ < 1`, and `ε > 0`,
 there exists `e ∈ kerIdeal π` with `u₀ ≤ e`, `0 ≤ e`, `‖e‖ ≤ 1`,
@@ -919,6 +802,7 @@ theorem cfc_commutator_lt (b : B) {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ic
     _ < 2 * ε / 3 + ε / 3 := add_lt_add h2 h3
     _ = ε := by ring
 
+omit [PartialOrder Q] [StarOrderedRing Q] in
 /-- Quotient-norm bound along an approximate unit of `kerIdeal π`: for any `x : B` and `δ > 0`,
 there exist `j₀ ∈ kerIdeal π` and `η > 0` such that
 `‖(1 - e)^{1/2} x (1 - e)^{1/2}‖ ≤ ‖π x‖ + δ` for every positive contraction `e ∈ kerIdeal π`

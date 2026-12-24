@@ -31,7 +31,7 @@ approximation property (`HasCPAP` / `HasUCPAP`):
 ## References
 
 * N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Grad. Stud. Math.
-  88, AMS, 2008, Sections 2.3 and 2.4 (Proposition 2.3.5, Proposition 2.4.2).
+  88, AMS, 2008, Sections 2.3 and 2.4 (Proposition 2.4.2).
 * B. Blackadar, *Operator Algebras*, Encyclopaedia Math. Sci. 122, Springer, 2006, Section IV.3.1.
 -/
 

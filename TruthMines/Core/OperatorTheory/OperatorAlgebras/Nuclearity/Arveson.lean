@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
@@ -35,7 +36,7 @@ operators on an arbitrary (possibly infinite-dimensional) complex Hilbert space 
 
 * W. Arveson, *Subalgebras of C*-algebras*, Acta Math. 123 (1969), 141–224, Theorem 1.2.3.
 * V. Paulsen, *Completely Bounded Maps and Operator Algebras*, Cambridge Univ. Press, 2002,
-  Proposition 2.11, Theorem 6.1, and Theorem 7.5.
+  Proposition 2.11, Chapter 6, and Theorem 7.5.
 * N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Grad. Stud. Math.
   88, AMS, 2008, Proposition 1.5.14 and Theorem 1.6.1.
 -/
@@ -293,7 +294,7 @@ def IsCPOnSystem {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing 
     0 ≤ M → 0 ≤ CStarMatrix.ofMatrix (fun i j => φ ⟨M i j, hM i j⟩)
 
 /-- **Finite-dimensional Arveson Extension Theorem** (Arveson 1969, Theorem 1.2.3; Paulsen
-Theorem 6.1; Brown–Ozawa Proposition 1.5.14 and Theorem 1.6.1): every completely positive linear map
+Chapter 6; Brown–Ozawa Proposition 1.5.14 and Theorem 1.6.1): every completely positive linear map
 `φ : S →ₗ[ℂ] M_n(ℂ)` on an operator system `S ⊆ A` extends to a completely positive map
 `Φ : A →CP M_n(ℂ)` (hence automatically preserving `Φ 1 = φ 1`, UCP, and CPC). -/
 theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
@@ -588,19 +589,8 @@ theorem arveson_extension_matrix_of_subalgebra (B : StarSubalgebra ℂ A)
 
 private def complexMatrixToCLM (d : ℕ) :
     CStarMatrix (Fin d) (Fin d) ℂ ≃⋆ₐ[ℂ]
-      (PiLp 2 (fun _ : Fin d => ℂ) →L[ℂ] PiLp 2 (fun _ : Fin d => ℂ)) :=
-  (StarAlgEquiv.ofBijective
-    (cstarMatrixMapStarAlgHom d complexToCLMStarAlgHom)
-    ⟨fun M₁ M₂ h => by
-        ext i j
-        have := congr_arg (fun N => N i j (1 : ℂ)) h
-        simpa [complexToCLMStarAlgHom] using this,
-      fun T => ⟨CStarMatrix.ofMatrix fun i j => T i j 1, by
-        apply CStarMatrix.ext; intro i j
-        apply ContinuousLinearMap.ext; intro z
-        change T i j 1 * z = T i j z
-        rw [mul_comm, ← smul_eq_mul, ← map_smul, smul_eq_mul, mul_one]⟩⟩).trans
-    (cstarMatrixCLMEquiv d ℂ)
+      (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d)) :=
+  CStarMatrix.ofMatrixStarAlgEquiv.symm.trans (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ))
 
 private theorem finiteDimExtension (S : OperatorSystem A)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -660,22 +650,21 @@ private theorem finiteDimExtension (S : OperatorSystem A)
     rfl
   obtain ⟨ΦF, hΦF_ext⟩ := arveson_extension_matrix S d φF hφF_cp
   let Ψ : A →CP (H →L[ℂ] H) :=
-    cpComp (cpOfStarAlgHom (StarAlgHom.id ℂ _))
-      { toLinearMap :=
-          { toFun := fun a => V.comp ((complexMatrixToCLM d (ΦF a)).comp V.adjoint)
-            map_add' := fun a b => by ext w; simp
-            map_smul' := fun c a => by ext w; simp }
-        map_cstarMatrix_nonneg' := fun k M hM => by
-          rw [cstarMatrix_clm_nonneg_iff]
-          intro v
-          have h1 : 0 ≤ cstarMatrixMapStarAlgHom k (complexMatrixToCLM d).toStarAlgHom (M.map ΦF) :=
-            map_nonneg _ (ΦF.map_cstarMatrix_nonneg' k M hM)
-          have hquad := (cstarMatrix_clm_nonneg_iff _).mp h1 (fun i => V.adjoint (v i))
-          convert hquad using 2 with i
-          refine Finset.sum_congr rfl fun j _ => ?_
-          change ⟪v i, V ((complexMatrixToCLM d (ΦF (M i j))) (V.adjoint (v j)))⟫_ℂ =
-            ⟪V.adjoint (v i), (complexMatrixToCLM d (ΦF (M i j))) (V.adjoint (v j))⟫_ℂ
-          exact (ContinuousLinearMap.adjoint_inner_left V _ (v i)).symm }
+    { toLinearMap :=
+        { toFun := fun a => V.comp ((complexMatrixToCLM d (ΦF a)).comp V.adjoint)
+          map_add' := fun a b => by ext w; simp
+          map_smul' := fun c a => by ext w; simp }
+      map_cstarMatrix_nonneg' := fun k M hM => by
+        rw [cstarMatrix_clm_nonneg_iff]
+        intro v
+        have h1 : 0 ≤ cstarMatrixMapStarAlgHom k (complexMatrixToCLM d).toStarAlgHom (M.map ΦF) :=
+          map_nonneg _ (ΦF.map_cstarMatrix_nonneg' k M hM)
+        have hquad := (cstarMatrix_clm_nonneg_iff _).mp h1 (fun i => V.adjoint (v i))
+        convert hquad using 2 with i
+        refine Finset.sum_congr rfl fun j _ => ?_
+        change ⟪v i, V ((complexMatrixToCLM d (ΦF (M i j))) (V.adjoint (v j)))⟫_ℂ =
+          ⟪V.adjoint (v i), (complexMatrixToCLM d (ΦF (M i j))) (V.adjoint (v j))⟫_ℂ
+        exact (ContinuousLinearMap.adjoint_inner_left V _ (v i)).symm }
   refine ⟨Ψ, ?_, ?_⟩
   · intro a
     have h1 := cpMap_norm_apply_le_norm_one_mul Ψ a
