@@ -210,13 +210,13 @@ theorem mirabolicEisenstein_scalarAdelicGL {n : ℕ} {K : Type*} [Field K] [Numb
 idèle norm character `t ↦ |t|^(iτ)`. -/
 def mirabolicUnitaryShift (n : ℕ) (τ : ℝ) : ℂ := ((τ : ℂ) * Complex.I) / (n : ℂ)
 
-@[simp] private lemma mirabolicUnitaryShift_neg (n : ℕ) (τ : ℝ) :
+@[simp] lemma mirabolicUnitaryShift_neg (n : ℕ) (τ : ℝ) :
     mirabolicUnitaryShift n (-τ) = -mirabolicUnitaryShift n τ  := by
   unfold mirabolicUnitaryShift
   push_cast
   ring
 
-@[simp] private lemma mirabolicUnitaryShift_re (n : ℕ) (τ : ℝ) :
+@[simp] lemma mirabolicUnitaryShift_re (n : ℕ) (τ : ℝ) :
     (mirabolicUnitaryShift n τ).re = 0 := by
   simp [mirabolicUnitaryShift, Complex.div_re, Complex.mul_re]
 

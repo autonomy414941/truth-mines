@@ -35,6 +35,10 @@ This is a theorem about the global integral, not an Euler factorization.
   of the adelic determinant. A common finite-order twist of both forms
   preserves the whole normalized integral; a twist of just one form gives
   the pole criterion in terms of its twisted Petersson inner product.
+* [UnitaryTwist](UnitaryTwist.lean) also permits any real imaginary-norm
+  parameter. It identifies the twist with the actual shifted Mellin kernel.
+  A pole at the unshifted point one forces both the finite character and the
+  norm exponent to be trivial and the two split-central characters to agree.
 * [CuspPoleCriterion](CuspPoleCriterion.lean) shows that a pole for vectors
   in actual irreducible cuspidal constituents forces unitary equivalence
   intertwining the adelic action. The converse is not asserted for arbitrary
