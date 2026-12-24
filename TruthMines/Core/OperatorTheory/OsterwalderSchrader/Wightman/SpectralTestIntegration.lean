@@ -46,7 +46,7 @@ private theorem shifted_seminorm_bound {E : Type*} [NormedAddCommGroup E] [Norme
         ((mul_le_mul_of_nonneg_left (SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ f j (x-b))
           (by positivity)).trans (le_add_of_nonneg_left (apply_nonneg _ _))) (by positivity)
 
-private theorem suffix_shift_norm (m n : ℕ) (a : Euclidean4) :
+theorem suffix_shift_norm (m n : ℕ) (a : Euclidean4) :
     ‖Fin.append (0 : Fin m → Euclidean4) (fun _ : Fin n => a)‖ ≤ ‖a‖ := by
   rw [pi_norm_le_iff_of_nonneg (norm_nonneg _)]
   intro i
@@ -56,7 +56,7 @@ private theorem suffix_shift_norm (m n : ℕ) (a : Euclidean4) :
   · intro j
     simp [Fin.append_right]
 
-private theorem suffix_shift_continuous (m n : ℕ) :
+theorem suffix_shift_continuous (m n : ℕ) :
     Continuous (fun a : Euclidean4 => Fin.append (0 : Fin m → Euclidean4) (fun _ : Fin n => a)) := by
   apply continuous_pi
   intro i
