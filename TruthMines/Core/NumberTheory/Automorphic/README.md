@@ -500,6 +500,9 @@ Fourier theory:
   (`rationalNormClasses_mem_range_iff_exactRepresentative`): the chosen
   representative itself is an ordered norm of a commuting element, not
   just conjugate to one. It is not an arithmetic norm-solvability test.
+  The cycle length is recorded by `cyclicNorm_cycleLength` and the
+  scalar-extension compatibility of the class map by
+  `rationalNormClasses_extension`.
   [FiniteCompatibility](Global/CyclicBaseChange/FiniteCompatibility.lean)
   identifies the finite Frobenius twisted setoid, centralizer subgroup,
   and rational representative with the existing Shintani constructions; the existing finite-field
@@ -516,7 +519,8 @@ Fourier theory:
   extensions, and identifies the induced unit-group map and Galois
   action with the established idelic maps. [AdelicAction](Global/CyclicBaseChange/AdelicAction.lean)
   lifts this to the actual `AdelicGL` (both a matrix and its inverse
-  descend), gives the continuous Galois action on the genuine rational
+  descend), proves faithful scalar extension (`adelicGLMap_injective`),
+  gives the continuous Galois action on the genuine rational
   automorphic quotient, and identifies the rational norm with the
   ambient adelic norm. The all-place formula `adelicGLEval_twistedNorm`
   retains the ordered product of transported local components also at

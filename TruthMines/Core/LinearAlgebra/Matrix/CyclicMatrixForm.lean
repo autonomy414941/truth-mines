@@ -5,6 +5,7 @@ public import TruthMines.Core.LinearAlgebra.Matrix.CyclicModules
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.StdBasis
+import Mathlib.Algebra.Polynomial.Lifts
 
 /-!
 # Rational conjugacy from cyclic polynomial modules
@@ -273,30 +274,11 @@ theorem generalLinear_isConj_map_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
   (matrix_conj_iff _ _).symm.trans
     ((isConj_map_iff f a.val b.val).trans (matrix_conj_iff a b))
 
-private theorem list_fixed_of_map_eq {T : Type*} (f : T → T) (l : List T) (h : l.map f = l) :
-    ∀ t ∈ l, f t = t := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-      rw [List.map_cons,List.cons.injEq] at h
-      intro t ht
-      rcases List.mem_cons.mp ht with rfl | ht
-      · exact h.1
-      · exact ih h.2 _ ht
-
 private theorem descendPolynomial (f : K →+* L) (σ : L →+* L)
     (hfixed : ∀ z, σ z = z → z ∈ Set.range f) (p : L[X]) (hp : p.map σ = p) :
     ∃ q : K[X], q.map f = p := by
-  classical
-  have hc (i : ℕ) : p.coeff i ∈ Set.range f :=
-    hfixed _ (by rw [← coeff_map,hp])
-  choose c hc using hc
-  refine ⟨∑ i ∈ p.support,monomial i (c i),?_⟩
-  change (Polynomial.mapRingHom f) (∑ i ∈ p.support,monomial i (c i)) = p
-  rw [map_sum]
-  change (∑ i ∈ p.support,(monomial i (c i)).map f) = p
-  simp only [Polynomial.map_monomial,hc]
-  exact p.sum_monomial_eq
+  exact (Polynomial.mem_lifts p).mp
+    ((Polynomial.lifts_iff_coeff_lifts p).mpr fun i => hfixed _ (by rw [← coeff_map,hp]))
 
 /-- If a field automorphism preserves a matrix's conjugacy class and its
 fixed coefficients lie in the base field, the matrix is conjugate over the
@@ -316,7 +298,8 @@ theorem exists_conj_of_invariant_class {κ : Type*} [Fintype κ] [DecidableEq κ
   let p : Fin l.length → L[X] := fun i => l.get i
   have hp (i) : (p i).Monic := (hl.1 _ (List.get_mem _ _)).1
   have hfix (i) : (p i).map σ = p i :=
-    list_fixed_of_map_eq _ l hEq.symm _ (List.get_mem _ _)
+    (List.map_inj_left (f:=Polynomial.map σ) (g:=id)).mp
+      (by simpa only [List.map_id] using hEq.symm) _ (List.get_mem _ _)
   choose q hq using fun i => descendPolynomial f σ hfixed (p i) (hfix i)
   have hm (i) : (q i).Monic := Polynomial.monic_map_iff.mp (hq i ▸ hp i)
   refine ⟨blockMatrix q (fun i => (p i).natDegree) e,?_⟩

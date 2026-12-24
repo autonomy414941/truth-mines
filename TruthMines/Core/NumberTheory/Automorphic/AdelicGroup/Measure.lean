@@ -28,7 +28,9 @@ variable {E : Type*} [Field E] [NumberField E]
 
 /-- Borel sigma algebra for the native unit topology, including inversion.
 The field-local construction via a matrix value embedding does not directly
-apply to the adelic ring. This definition uses the unit topology itself. -/
+apply to the adelic ring. Even when an imported measurable-space instance
+for the adele ring gives a matrix-unit value comap, the structure used here
+is explicitly the Borel space of the native unit topology. -/
 instance adelicGLMeasurableSpace (n : ℕ) : MeasurableSpace (AdelicGL n E) := borel _
 
 instance adelicGLBorel (n : ℕ) : BorelSpace (AdelicGL n E) := ⟨rfl⟩

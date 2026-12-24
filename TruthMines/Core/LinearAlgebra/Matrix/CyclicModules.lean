@@ -151,22 +151,8 @@ def Ordered (l : List K[X]) : Prop :=
 
 /-- Split the first factor of an actual finite product of cyclic modules. -/
 def consEquiv (p : K[X]) (l : List K[X]) :
-    Blocks (p::l) ≃ₗ[K[X]] (Block p × Blocks l) where
-  toFun x := (x 0,fun i => x i.succ)
-  invFun x := Fin.cons x.1 x.2
-  left_inv x := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact Fin.cons_zero _ _
-    · exact Fin.cons_succ _ _ _
-  right_inv x := by
-    apply Prod.ext
-    · rfl
-    · funext i
-      change Fin.cons (α := fun j : Fin (l.length+1) => Block ((p::l).get j)) x.1 x.2 i.succ = _
-      exact Fin.cons_succ _ _ _
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+    Blocks (p::l) ≃ₗ[K[X]] (Block p × Blocks l) :=
+  (Fin.consLinearEquiv K[X] (fun i : Fin (l.length+1) => Block ((p::l).get i))).symm
 
 private theorem block_one_subsingleton : Subsingleton (Block (1 : K[X])) := by
   constructor

@@ -99,7 +99,8 @@ theorem mapRing_comp (i : K →+* L) (j : L →+* M) :
   rw [mapRing_apply_of _ (Place.comap_comp w j i),RingHom.comp_apply,mapRing_apply,mapRing_apply]
   exact Place.map_comp_apply i j rfl rfl _
 
-/-- Actual topological ring isomorphism associated to a number-field isomorphism. -/
+/-- The adelic ring isomorphism of a number-field isomorphism. Continuity
+of the forward and inverse maps follows from `continuous_mapRing`. -/
 def mapRingEquiv (e : K ≃+* L) : Adele K ≃+* Adele L where
   __ := mapRing e.toRingHom
   invFun := mapRing e.symm.toRingHom
@@ -154,14 +155,8 @@ variable (hx : ∀ σ : Gal(L/K), galRingAut σ x = x)
 include hx in
 private theorem localFixed_lift (v : Place K) (w : Place.Above (algebraMap K L) v) :
     ∃ y : v.Completion, Place.map (algebraMap K L) w.property y = x w.val := by
-  let := Place.mapAlgebra (algebraMap K L) w.property
-  let := Place.mapAlgebra_finite (algebraMap K L) w.property
-  let := Place.mapAlgebra_isGalois w.property
-  change x w.val ∈ Set.range (algebraMap v.Completion w.val.Completion)
-  apply (IsGalois.mem_range_algebraMap_iff_fixed (F:=v.Completion) (x w.val)).mpr
-  intro τ
-  obtain ⟨g,rfl⟩ := (Place.stabilizerEquiv w.property).surjective τ
-  rw [Place.stabilizerEquiv_apply]
+  apply (Place.mem_range_map w.property (x w.val)).mpr
+  intro g
   have he := congrArg (fun z : Adele L => z w.val) (hx g.val)
   rw [galRingAut_apply] at he
   change mapRing (g.val : L →+* L) x w.val = x w.val at he
