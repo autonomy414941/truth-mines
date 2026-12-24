@@ -729,9 +729,34 @@ Fourier theory:
   These are classical local results (also compare the regular tensor and
   elliptic criteria of [Langlands-lib, revision 20124de5](https://github.com/math-yiluo/Langlands-lib/tree/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange));
   this implementation connects them through independent proofs to the
-  native Core cyclic norm, CFT, and completions. The global local–global
-  matrix norm criterion, orbital matching, and automorphic descent
-  existence are not asserted.
+  native Core cyclic norm, CFT, and completions. These local results alone
+  do not establish the global norm criterion.
+- [Global/CyclicBaseChange/PrimeGlobalNorm.lean](Global/CyclicBaseChange/PrimeGlobalNorm.lean)
+  proves Arthur–Clozel I §1 Lemma 1.2 in prime cyclic degree over number
+  fields: `prime_exact_norm_iff_adelic_components`,
+  `prime_exact_norm_iff_completion_norms`, and
+  `prime_exact_norm_iff_adelic_norm` give equivalent actual rational,
+  completion and simultaneous adelic norm criteria for arbitrary
+  invertible matrices, with no semisimplicity or regularity restriction.
+  This uses the native grouped primary-power decomposition and full
+  polynomial-module commutant, not just individual eigenspaces.
+  [HasseNorm](../Arith/CFT/HasseNorm.lean) proves the scalar cyclic norm
+  theorem from the exact S-unit index product and the established upper
+  norm bound. [LocalPrimaryHasse](Global/CyclicBaseChange/LocalPrimaryHasse.lean)
+  transports the original matrix norm to each full decomposition group of
+  the compositum and projects to primary residue determinants; at trivial
+  decomposition groups the scalar norm is onto.
+  [GlobalPrimaryNorm](Global/CyclicBaseChange/GlobalPrimaryNorm.lean)
+  applies the scalar theorem to every place and transports the result to
+  the actual cyclic tensor algebra. The nilpotent lifting and scalar matrix
+  criterion in [PrimaryLifting](Global/CyclicBaseChange/PrimaryLifting.lean)
+  recover every positive primary length and multiplicity, including the
+  nonsemisimple part. Both primary and Shintani polynomial algebras use
+  the extracted [coefficient action](../../Algebra/Polynomial/CoefficientAction.lean);
+  the tensor lifts use the existing relative-order unit reduction. The rational class version reuses the existing
+  exact-representative equivalence. This is the prime-degree part of the
+  classical local–global theorem, not its composite-degree generalization,
+  orbital matching, or automorphic induction/descent existence.
 - [Arith/Adele/GaloisDescent.lean](../Arith/Adele/GaloisDescent.lean)
   proves the actual restricted-product adele-ring map and fixed-element
   characterization `A_E^{Γ} = A_F` for finite Galois number-field

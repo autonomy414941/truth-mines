@@ -5,7 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.E
 public import TruthMines.Core.NumberTheory.Arith.CFT.LocalNormReciprocity
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.FieldTransport
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
+import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.Compositum
 
 /-!
 # Elliptic matrix norm criterion over p-adic fields
@@ -60,60 +60,6 @@ local instance : IsScalarTower ℚ_[p] E Compositum := IsScalarTower.of_algebraM
 local instance : IsScalarTower ℚ_[p] T Compositum := IsScalarTower.of_algebraMap_eq' rfl
 local instance : IsScalarTower F E Compositum := IsScalarTower.of_algebraMap_eq' rfl
 local instance : IsScalarTower F T Compositum := IsScalarTower.of_algebraMap_eq' rfl
-
--- Work with the exact field ranges of the native embeddings.
-omit [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] E] [FiniteDimensional ℚ_[p] T] in
-private theorem compositum_sup :
-    (IsScalarTower.toAlgHom F E Compositum).fieldRange ⊔ (IsScalarTower.toAlgHom F T Compositum).fieldRange = ⊤ := by
-  apply IntermediateField.restrictScalars_injective ℚ_[p]
-  rw [← IntermediateField.restrictScalars_sup]
-  change IntermediateField.restrict (le_sup_right : E ≤ Compositum) ⊔
-    IntermediateField.restrict (le_sup_left : T ≤ Compositum) = ⊤
-  apply IntermediateField.lift_injective (T ⊔ E)
-  rw [IntermediateField.lift_sup, IntermediateField.lift_restrict,
-    IntermediateField.lift_restrict,IntermediateField.lift_top,sup_comm]
-
-private theorem compositum_generated :
-    Algebra.adjoin T (Set.range (algebraMap E Compositum)) = ⊤ := by
-  let : FiniteDimensional T Compositum := FiniteDimensional.right ℚ_[p] T Compositum
-  rw [← IntermediateField.adjoin_toSubalgebra, ← IntermediateField.top_toSubalgebra]
-  apply congrArg IntermediateField.toSubalgebra
-  let D := IntermediateField.adjoin T (Set.range (algebraMap E Compositum))
-  have hD₁ : IntermediateField.restrict (le_sup_right : E ≤ Compositum) ≤ D.restrictScalars ℚ_[p] := by
-    intro x hx
-    change x ∈ D
-    exact subset_adjoin _ _ hx
-  have hD₂ : IntermediateField.restrict (le_sup_left : T ≤ Compositum) ≤ D.restrictScalars ℚ_[p] := by
-    intro x hx
-    change x ∈ D
-    obtain ⟨y,rfl⟩ := hx
-    exact D.algebraMap_mem y
-  have he : IntermediateField.restrict (le_sup_right : E ≤ Compositum) ⊔
-      IntermediateField.restrict (le_sup_left : T ≤ Compositum) = ⊤ := by
-    apply IntermediateField.lift_injective (T ⊔ E)
-    rw [IntermediateField.lift_sup, IntermediateField.lift_restrict,
-      IntermediateField.lift_restrict,IntermediateField.lift_top,sup_comm]
-  apply IntermediateField.restrictScalars_injective ℚ_[p]
-  exact top_unique (he ▸ sup_le hD₁ hD₂)
-
-omit [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] T] in
-set_option synthInstance.maxHeartbeats 80000 in
-private theorem compositum_galois [IsGalois F E] : IsGalois T Compositum := by
-  let E' := (IsScalarTower.toAlgHom F E Compositum).fieldRange
-  let T' := (IsScalarTower.toAlgHom F T Compositum).fieldRange
-  let e : E ≃ₐ[F] E' := (IsScalarTower.toAlgHom F E Compositum).equivFieldRange
-  let t : T ≃ₐ[F] T' := (IsScalarTower.toAlgHom F T Compositum).equivFieldRange
-  let : IsGalois F E' := IsGalois.of_algEquiv e
-  let : FiniteDimensional F E := FiniteDimensional.right ℚ_[p] F E
-  let : FiniteDimensional F E' := FiniteDimensional.of_surjective e.toLinearMap e.surjective
-  let : IsGalois T' Compositum := IsGalois.sup_right E' T' (compositum_sup F E T)
-  let t₀ : T' ≃+* T := t.symm.toRingEquiv
-  refine IsGalois.of_equiv_equiv (F:=T') (E:=Compositum) (M:=T) (N:=Compositum)
-    (f:=t₀) (g:=RingEquiv.refl Compositum) ?_
-  apply RingHom.ext
-  intro x
-  change algebraMap T Compositum (t.symm x) = x.val
-  exact congrArg Subtype.val (t.apply_symm_apply x)
 
 omit [FiniteDimensional ℚ_[p] F] in
 /-- The norm subgroup of the cyclic tensor algebra is the norm subgroup
