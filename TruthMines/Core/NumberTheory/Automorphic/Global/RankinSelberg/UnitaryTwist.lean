@@ -143,7 +143,10 @@ theorem globalRankinSelbergUnitary_simplePole_iff (hn : 1 ≤ n)
     by_cases h₀ : z = 0
     · rw [h₀]
       simpa only [true_and, zero_ne_one, false_and, false_or] using hcrit.2.trans and_comm
-    simp [h₀,h₁,hreg (χ := 1) (fun _ => ⟨h₀,h₁⟩)]
-  · simp [hω,hreg (χ := ω) (fun e => (hω e).elim)]
+    refine ⟨fun hp => (hreg (χ := 1) (fun _ => ⟨h₀,h₁⟩) hp).elim, ?_⟩
+    rintro ⟨_,_,⟨hz,_⟩ | ⟨hz,_⟩⟩
+    · exact (h₁ hz).elim
+    · exact (h₀ hz).elim
+  · exact ⟨fun hp => (hreg (fun e => (hω e).elim) hp).elim, fun v => (hω v.1).elim⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
