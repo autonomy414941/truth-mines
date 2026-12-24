@@ -44,6 +44,16 @@ of the actual base global sections. -/
     (constantSheaf (Opens.grothendieckTopology X) CommRingCat.{u}).obj (Γ(S, ⊤)) ⟶ X.sheaf :=
   ((constAdj X).homEquiv _ _).symm f.appTop
 
+/-- The adjunction unit followed by the ground morphism on global sections
+is the actual pullback of base scalars. -/
+theorem groundStructure_unit :
+    (constantSheafAdj (Opens.grothendieckTopology X) CommRingCat.{u}
+      (isTerminalTop (α := Opens X))).unit.app (Γ(S, ⊤)) ≫
+      (groundStructure f).hom.app (op ⊤) = f.appTop := by
+  change ((constAdj X).homEquiv (Γ(S, ⊤)) X.sheaf) (groundStructure f) = f.appTop
+  unfold groundStructure
+  exact Equiv.apply_symm_apply _ _
+
 private theorem groundStructure_germs :
     groundStructure f ≫ diagonalLeftGerm f = groundStructure f ≫ diagonalRightGerm f := by
   apply ((constAdj X).homEquiv _ _).injective
