@@ -13,7 +13,7 @@ categories. All Galois actions use the Krull topology.
   embeddings of a subfield of the separable closure extend to automorphisms;
   the stabilizer of an embedding of a field is the fixing subgroup of its
   field image. The geometric fibre of a finite étale algebra has open
-  stabilizers, and its embeddings separate the algebra's elements.
+  stabilizers, and its maps separate the algebra's elements.
 * [GaloisDescent.lean](GaloisDescent.lean): Evaluation gives an algebra
   isomorphism from a finite étale algebra to the equivariant functions on
   its geometric fibre. For an arbitrary Galois set the equivariant
@@ -27,7 +27,7 @@ categories. All Galois actions use the Krull topology.
   `finiteEtaleGaloisEquivalence` proves
   `(CommAlgCat.FiniteEtale K)ᵒᵖ ≌ ContAction FintypeCat (Ω ≃ₐ[K] Ω)`
   for every separable closure `Ω` of `K`. Its functor is the actual
-  embedding fibre; the forgetful finite-set functor is Mathlib's own
+  algebra-homomorphism fibre; the forgetful finite-set functor is Mathlib's own
   `FiniteEtale.fiber K Ω`. The inverse is equivariant-function descent
   with pullback on morphisms and natural evaluation isomorphisms.
 * [FiniteEtaleSchemes.lean](FiniteEtaleSchemes.lean):

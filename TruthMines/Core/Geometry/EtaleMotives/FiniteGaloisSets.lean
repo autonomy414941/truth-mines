@@ -59,11 +59,11 @@ instance equivariantFunctions_finite [Finite X] :
 
 section Evaluation
 
-attribute [local instance] embeddingAction
+attribute [local instance] algHomPostcompositionAction
 
 omit [IsSepClosure K Ω] [TopologicalSpace X] [DiscreteTopology X]
   [ContinuousSMul (Ω ≃ₐ[K] Ω) X] in
-/-- Evaluation at a point of a Galois set, giving an embedding of the descent
+/-- Evaluation at a point of a Galois set, giving an algebra homomorphism from the descent
 algebra into the separable closure. -/
 def setEvaluation (x : X) : equivariantFunctions (K := K) (Ω := Ω) X →ₐ[K] Ω :=
   (Pi.evalAlgHom K (fun _ : X ↦ Ω) x).comp (equivariantFunctions X).val

@@ -10,7 +10,7 @@ import Mathlib.Topology.Algebra.OpenSubgroup
 /-!
 # Galois fibres over an arbitrary field
 
-The geometric points of a finite étale algebra are its actual embeddings into
+The geometric points of a finite étale algebra are its actual homomorphisms into
 a separable closure. Postcomposition equips these finite fibres with the
 continuous action of the Krull Galois group. The finite field-product
 decomposition also describes their orbits and separates the elements of the
@@ -122,7 +122,7 @@ theorem existsUnique_product_factor (f : (∀ i, L i) →ₐ[K] Ω) :
   subst ψ
   rfl
 
-/-- The embedding set of a product splits into the embedding sets of its
+/-- The homomorphism set of a product splits into the embedding sets of its
 component fields; this includes the empty product. -/
 noncomputable def productFiberEquiv :
     (Σ i, L i →ₐ[K] Ω) ≃ ((∀ i, L i) →ₐ[K] Ω) :=
@@ -144,17 +144,17 @@ section GeometricFiber
 
 variable {K Ω : Type u} [Field K] [Field Ω] [Algebra K Ω]
 
-/-- Postcomposition acting on actual algebra embeddings into a separable closure. -/
+/-- Postcomposition acting on actual algebra maps into a separable closure. -/
 @[instance_reducible]
-def embeddingAction (A : Type u) [CommRing A] [Algebra K A] :
+def algHomPostcompositionAction (A : Type u) [CommRing A] [Algebra K A] :
     MulAction (Ω ≃ₐ[K] Ω) (A →ₐ[K] Ω) where
   smul g f := g.toAlgHom.comp f
   one_smul f := by ext a; rfl
   mul_smul g h f := by ext a; rfl
 
-attribute [local instance] embeddingAction
+attribute [local instance] algHomPostcompositionAction
 
-@[simp] theorem embeddingAction_apply {A : Type u} [CommRing A] [Algebra K A]
+@[simp] theorem algHomPostcompositionAction_apply {A : Type u} [CommRing A] [Algebra K A]
     (g : Ω ≃ₐ[K] Ω) (f : A →ₐ[K] Ω) (a : A) :
     (g • f) a = g (f a) := rfl
 
@@ -202,7 +202,7 @@ theorem stabilizer_embedding_eq_fixingSubgroup {L : Type u} [Field L] [Algebra K
 omit [IsSepClosure K Ω] in
 /-- Finite étale algebras have finite-dimensional field factors, so each
 geometric point is fixed by an open subgroup. -/
-theorem isOpen_embedding_stabilizer {A : Type u} [CommRing A] [Algebra K A]
+theorem isOpen_algHom_stabilizer {A : Type u} [CommRing A] [Algebra K A]
     [Algebra.Etale K A] (f : A →ₐ[K] Ω) :
     IsOpen (MulAction.stabilizer (Ω ≃ₐ[K] Ω) f : Set (Ω ≃ₐ[K] Ω)) := by
   classical
@@ -222,12 +222,12 @@ theorem isOpen_embedding_stabilizer {A : Type u} [CommRing A] [Algebra K A]
   have hf : f a = ψ (e a i) := by
     have hh := DFunLike.congr_fun hψ (e a)
     simpa using hh
-  rw [embeddingAction_apply, hf]
+  rw [algHomPostcompositionAction_apply, hf]
   exact DFunLike.congr_fun hg' (e a i)
 
 /-- Distinct elements of a finite étale algebra can be distinguished by a
 geometric point. -/
-theorem embeddings_separate {A : Type u} [CommRing A] [Algebra K A]
+theorem algHoms_separate {A : Type u} [CommRing A] [Algebra K A]
     [Algebra.Etale K A] {a b : A}
     (h : ∀ f : A →ₐ[K] Ω, f a = f b) : a = b := by
   classical

@@ -103,7 +103,7 @@ def geometricPointMap (g : Ω ≃ₐ[K] Ω) :
     geometricPoint K Ω ⟶ geometricPoint K Ω :=
   (algSpec (.of K)).map (CommAlgCat.ofHom g.toAlgHom).op
 
-/-- Algebra embeddings are precisely the actual geometric points of the
+/-- Algebra homomorphisms are precisely the actual geometric points of the
 relative spectrum. -/
 def algebraSchemePointsEquiv (A : CommAlgCat.FiniteEtale.{u} K) :
     (A →ₐ[K] Ω) ≃ (geometricPoint K Ω ⟶ (finiteEtaleSpec K |>.obj (.op A)).obj) :=
@@ -121,7 +121,7 @@ def algebraSchemePointsEquiv (A : CommAlgCat.FiniteEtale.{u} K) :
     algebraSchemePointsEquiv K Ω A f = (algSpec (.of K)).map (CommAlgCat.ofHom f).op :=
   rfl
 
-attribute [local instance] embeddingAction
+attribute [local instance] algHomPostcompositionAction
 
 /-- The action on scheme-valued geometric points is exactly precomposition
 with the spectrum of the Galois automorphism. -/

@@ -54,7 +54,7 @@ def equivariantFunctions (X : Type u) [MulAction (Ω ≃ₐ[K] Ω) X] :
 
 section RecoverAlgebra
 
-attribute [local instance] embeddingAction
+attribute [local instance] algHomPostcompositionAction
 
 variable (A : Type u) [CommRing A] [Algebra K A]
 
@@ -75,13 +75,13 @@ def descentEvaluation :
 variable [IsSepClosure K Ω] [Algebra.Etale K A]
 
 /-- Galois descent for every finite étale algebra, expressed by bijectivity of
-the natural evaluation on the embedding fibre. -/
+the natural evaluation on the homomorphism fibre. -/
 theorem descentEvaluation_bijective :
     Function.Bijective (descentEvaluation (K := K) (Ω := Ω) A) := by
   classical
   constructor
   · intro a b h
-    exact embeddings_separate (fun f ↦ congrArg (fun z ↦ z.val f) h)
+    exact algHoms_separate (fun f ↦ congrArg (fun z ↦ z.val f) h)
   · intro z
     obtain ⟨I, _, L, _, _, e, hL⟩ := (Algebra.Etale.iff_exists_algEquiv_prod K A).mp inferInstance
     have : IsSepClosed Ω := IsSepClosure.sep_closed K

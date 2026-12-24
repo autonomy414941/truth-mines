@@ -30,14 +30,14 @@ universe u
 
 variable (K Ω : Type u) [Field K] [Field Ω] [Algebra K Ω]
 
-attribute [local instance] embeddingAction
+attribute [local instance] algHomPostcompositionAction
 
 /-- The finite-set geometric fibre functor with its Galois action. -/
 def galoisFiberAction :
     (CommAlgCat.FiniteEtale.{u} K)ᵒᵖ ⥤ Action FintypeCat.{u} (Ω ≃ₐ[K] Ω) where
   obj A := by
     let : MulAction (Ω ≃ₐ[K] Ω) ((CommAlgCat.FiniteEtale.fiber K Ω).obj A).obj :=
-      embeddingAction A.unop
+      algHomPostcompositionAction A.unop
     exact Action.FintypeCat.ofMulAction _ ((CommAlgCat.FiniteEtale.fiber K Ω).obj A)
   map f :=
     { hom := (CommAlgCat.FiniteEtale.fiber K Ω).map f
@@ -60,9 +60,9 @@ def galoisFiber :
     (CommAlgCat.FiniteEtale.{u} K)ᵒᵖ ⥤ FiniteGaloisAction K Ω :=
   ObjectProperty.lift _ (galoisFiberAction K Ω) (fun A ↦ by
     let : MulAction (Ω ≃ₐ[K] Ω) ((CommAlgCat.FiniteEtale.fiber K Ω).obj A).obj :=
-      embeddingAction A.unop
+      algHomPostcompositionAction A.unop
     change ContinuousSMul (Ω ≃ₐ[K] Ω) ((CommAlgCat.FiniteEtale.fiber K Ω).obj A)
-    exact (continuousSMul_iff_stabilizer_isOpen).mpr (fun f ↦ isOpen_embedding_stabilizer f))
+    exact (continuousSMul_iff_stabilizer_isOpen).mpr (fun f ↦ isOpen_algHom_stabilizer f))
 
 /-- The underlying finite-set functor is exactly Mathlib's geometric fibre. -/
 theorem galoisFiber_forget :
