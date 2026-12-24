@@ -457,7 +457,8 @@ theorem compact_physical_gap_uniform {F : Family PUnit} (h : ReflectedOSTimeData
     (fun j => (joinFreq (m := m) (n := n) (w j)).snd) (fun j => ‖latticePoint j‖)
     (fun _ => norm_nonneg _) (mul_nonneg hA hB) (mul_nonneg hA hB) hwl hwr
   let G := ∑' j : KVec d, ∏ i, intWeight (j i)
-  have hG : 0 ≤ G := tsum_nonneg fun j => by dsimp [intWeight]; positivity
+  have hG : 0 ≤ G := tsum_nonneg fun j => Finset.prod_nonneg fun i _ =>
+    TruthMines.Core.Analysis.integerFourierWeight_nonneg (j i)
   refine ⟨k,C₀*G,mul_nonneg hC₀ hG,NCLM,fun φ hφ => ?_⟩
   have hm (x : Tuples (m+n)) : φ x * γ x = φ x := by
     by_cases hx : x ∈ tsupport (φ : Tuples (m+n) → ℂ)

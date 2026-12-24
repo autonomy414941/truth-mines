@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
 public import TruthMines.Core.Geometry.TorusSpectralDual
-public import TruthMines.Core.Analysis.FiniteProductSum
+public import TruthMines.Core.Analysis.FourierWeights
 
 @[expose] public section
 
@@ -421,25 +421,7 @@ theorem periodized_coeff_eq_fourier_sample {d : ℕ} (f : 𝓢(Eucl d,ℂ))
   change (∫ x : RVec d, K (realPoint x)) = 𝓕 (f : Eucl d → ℂ) (latticePoint n)
   exact he.trans (by rw [Real.fourier_eq'])
 
-def intWeight (n : ℤ) : ℝ := ((1+|(n:ℝ)|)^2)⁻¹
-
-private theorem intWeight_summable : Summable intWeight := by
-  have h := (Real.summable_one_div_int_add_rpow (1/2) 2).mpr (by norm_num)
-  refine h.of_nonneg_of_le (fun n => by unfold intWeight; positivity) fun n => ?_
-  rw [show (2:ℝ) = (2:ℕ) by norm_num, Real.rpow_natCast]
-  have hp : 0 < |(n:ℝ)+1/2| := by
-    apply abs_pos.mpr
-    intro hzero
-    have hi : (2*n : ℤ) = -1 := by exact_mod_cast (show 2*(n:ℝ) = -1 by linarith)
-    omega
-  rw [intWeight, ← one_div]
-  refine one_div_le_one_div_of_le (pow_pos hp _) (pow_le_pow_left₀ (abs_nonneg _) ?_ _)
-  linarith [abs_add_le (n:ℝ) (1/2:ℝ), show |(1/2:ℝ)|=1/2 by norm_num]
-
-private theorem gridWeight_summable (d : ℕ) :
-    Summable (fun n : KVec d => ∏ i, intWeight (n i)) :=
-  (TruthMines.Core.Analysis.summable_norm_prod_and_tsum (fun _ : Fin d => intWeight)
-    (fun _ => intWeight_summable.norm)).1.of_norm
+abbrev intWeight := TruthMines.Core.Analysis.integerFourierWeight
 
 /-- The fixed polynomially weighted order-zero Fourier-transform
 seminorms controlling every quantized mode on a compact physical cut. -/
@@ -474,7 +456,7 @@ private theorem fourier_sample_weight_pointwise {d : ℕ} (f : 𝓢(Eucl d,ℂ))
       (by simpa only [zero_add] using hu L)
     simpa only [pow_zero, one_mul, Real.rpow_neg ha.le, Real.rpow_natCast, C, weightedTorusCost, a] using he
   change ‖(𝓕 f) v‖ * a^m ≤ C * ∏ i : Fin d, intWeight (n i)
-  rw [show (∏ i : Fin d, intWeight (n i)) = D⁻¹ by simp [intWeight,D,Finset.prod_inv_distrib],
+  rw [show (∏ i : Fin d, intWeight (n i)) = D⁻¹ by simp [intWeight,TruthMines.Core.Analysis.integerFourierWeight_eq_abs,D,Finset.prod_inv_distrib],
     ← div_eq_mul_inv]
   apply (le_div_iff₀ hD).2
   calc
@@ -488,7 +470,7 @@ private theorem fourier_sample_weight_pointwise {d : ℕ} (f : 𝓢(Eucl d,ℂ))
 complete integer lattice with any polynomial frequency weight. -/
 theorem fourier_sample_weight_summable {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) :
     Summable (fun n : KVec d => ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m) :=
-  ((gridWeight_summable d).mul_left (weightedTorusCost f m)).of_nonneg_of_le
+  ((TruthMines.Core.Analysis.summable_integerFourierWeight_prod (Fin d)).mul_left (weightedTorusCost f m)).of_nonneg_of_le
     (fun _ => by positivity) (fourier_sample_weight_pointwise f m)
 
 private theorem char_of_phase {d : ℕ} (n : KVec d) (x : RVec d) :
@@ -550,7 +532,7 @@ estimate needed by the Cauchy step on each real cut chart. -/
 theorem fourier_sample_tsum_weight_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) :
     (∑' n : KVec d, ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m) ≤
       weightedTorusCost f m * (∑' n : KVec d, ∏ i, intWeight (n i)) := by
-  have hQ := (gridWeight_summable d).mul_left (weightedTorusCost f m)
+  have hQ := (TruthMines.Core.Analysis.summable_integerFourierWeight_prod (Fin d)).mul_left (weightedTorusCost f m)
   rw [← tsum_mul_left]
   refine (fourier_sample_weight_summable f m).tsum_le_tsum (fourier_sample_weight_pointwise f m) hQ
 

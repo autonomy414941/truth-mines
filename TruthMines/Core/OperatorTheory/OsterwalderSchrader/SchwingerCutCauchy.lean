@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.Separability
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Complex.Liouville
 
@@ -90,27 +91,9 @@ theorem cauchy_derivative_real_cut_center {H : ℂ → ℂ} (hH : Differentiable
 
 
 
-/-- The submodule counterpart of `SchwartzIntegration.SupportedTests`:
-the genuine closed fixed-support Schwartz tests of a physical chart. -/
-def cutTests {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsClosed K) :
-    Submodule ℂ (Test (m+n)) where
-  carrier := {f | tsupport (f : Tuples (m+n) → ℂ) ⊆ K}
-  zero_mem' := by
-    apply closure_minimal ?_ hK
-    simp
-  add_mem' {a b} ha hb := by
-    apply closure_minimal ?_ hK
-    intro x hx
-    by_contra hk
-    have h₁ : a x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hk (ha h))
-    have h₂ : b x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hk (hb h))
-    exact hx (by change a x+b x=0; rw [h₁,h₂,add_zero])
-  smul_mem' c x hx := by
-    apply closure_minimal ?_ hK
-    intro t ht
-    by_contra hnot
-    have h0 : x t = 0 := image_eq_zero_of_notMem_tsupport (fun hb => hnot (hx hb))
-    exact ht (by change c • x t = 0; rw [h0,smul_zero])
+/-- The shared fixed-support Schwartz submodule on the actual cut. -/
+abbrev cutTests {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsClosed K) :
+    Submodule ℂ (Test (m+n)) := SchwartzIntegration.supportedTestsSubmodule K hK
 
 theorem cutCost_continuous {d : ℕ} (p : ℕ) :
     Continuous (fun f : 𝓢(Eucl d,ℂ) => weightedTorusCost f p) := by
