@@ -17,8 +17,10 @@ public import Mathlib.Analysis.Calculus.Rademacher
 Primary geometric theorem for four-dimensional unpolarized one-sided Cauchy-horizon inextendibility
 in `C⁰ ∩ W^{1,s}_{loc}` across every exponent `1 < s < ∞` (in particular `s = 2`,
 `C⁰ ∩ W^{1,2}_{loc}`) from exponentially redshifted polynomial-tail tidal curvature blow-up,
-without `L²` reference connection bounds, without polarization or spherical symmetry, and without
-a two-sided bifurcate singular corner:
+requiring no `L^q` (`q > 1`) integrability bound on the singular transverse shear/lapse envelope
+`M_V` (while assuming uniform `L^∞` bounded torsion `|∂_V b_shift| ≤ C_K` and tangential strip
+bounds), without polarization or spherical symmetry, and without a two-sided bifurcate singular
+corner:
 
 1. **Unpolarized One-Sided Double-Null Cauchy-Horizon Collar (`OneSidedCauchyHorizonCollar4`)**:
    On any smooth four-dimensional time-oriented Hausdorff Lorentzian manifold `(M, g, T)`, an open
@@ -26,15 +28,21 @@ a two-sided bifurcate singular corner:
    `I_u × (-V_0, 0) × W_ang` (`I_u ⊆ ℝ` open, `V_0 > 0`, `W_ang ⊆ ℝ²` open) in which `g` takes the
    standard unpolarized double-null form
    `g = -4 Ω_ch(u, V, θ)² du dV + γ_{AB}(u, V, θ) (dθ^A - b_shift^A(u, V, θ) du)(dθ^B - b_shift^B(u, V, θ) du)`,
-   with uniform `C⁰` nondegeneracy and tangential `(u, θ)` regularity on compact strips
-   `K_u × K_ang ⊆ I_u × W_ang`, integrable transverse envelope `M_V ∈ L¹(-V_0, 0)` satisfying the
-   first-moment bound `∫_{-V_0}^0 (-V) M_V(V)² dV < ∞` (**no `M_V ∈ L²(-V_0, 0)` hypothesis**),
-   and longitudinal cross-transport control `|(∂_u + b_shift · ∂_θ)(∂_V γ)| ≤ C_K (1 + |∂_V γ|)`.
+   with uniform `C⁰` nondegeneracy, bounded shift `|b_shift| ≤ C_K`, bounded tangential derivatives
+   `|∂_u Ω_ch| + |∂_θ Ω_ch| ≤ C_K` and `|∂_u γ_ch| + |∂_θ γ_ch| ≤ C_K`, uniform bounded torsion and
+   angular shift derivatives `∑_a (|∂_V b_shift^a| + |∂_θ b_shift^a|) ≤ C_K`, singular transverse
+   envelope bounds `|∂_V Ω_ch| + |∂_V γ_ch| + |∂_{θ¹} ∂_V γ_ch| + |∂_{θ²} ∂_V γ_ch| ≤ C_K M_V(V)`
+   on compact strips `K_u × K_ang ⊆ I_u × W_ang` where `M_V ∈ C⁰(-V_0, 0) ∩ L¹(-V_0, 0)` satisfies
+   `M_V ≥ 1`, `∫_{-V_0}^0 (-V) M_V(V)² dV < ∞`, and `sup_{(-V_0, 0)} (-V) M_V(V) < ∞` (**no
+   `M_V ∈ L^q(-V_0, 0)` hypothesis for any `q > 1`**), longitudinal cross-transport control
+   `|(∂_u + b_shift · ∂_θ)(∂_V γ_ch)| ≤ C_K (1 + |∂_V γ_ch|)`, and a smooth orthonormal screen
+   frame `(E₁, E₂)`.
 2. **Main Theorem 1A — Local One-Sided Cauchy-Horizon Collar Curvature Obstruction
    (`cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp`)**:
    If `(M, g, T)` has compact smooth causal diamonds (`HasCompactCausalDiamonds4 g T`) and along
-   every `u₀ ∈ H.I_u` and Lebesgue-almost every generator `θ ∈ H.W_ang` the Eddington–Finkelstein
-   renormalized complex trace-free tidal curvature
+   every `u₀ ∈ H.I_u` and Lebesgue-almost every generator `θ ∈ H.W_ang` (`HasRedshiftCurvatureTailBlowUp4 H`)
+   the redshifted spin-rotation coefficient satisfies `|Ω_ch² e^{-2 κ_- u̲} ω_spin| ≤ C_ω` and the
+   Eddington–Finkelstein renormalized complex trace-free tidal curvature
    `f_LS(u₀, u̲, θ) = Ω_ch² e^{-4 κ_- u̲} Ψ_α^{tf}(e₄_aff)` (`V(u̲) = -(2 κ_-)⁻¹ e^{-2 κ_- u̲}`,
    `κ_- > 0`) is bounded with bounded `u̲`-derivative and satisfies
    `∫_{u̲₀}^∞ u̲^q ‖f_LS(u₀, u̲, θ)‖² du̲ = ∞` (`q ≥ 0`), then for every finite `s > 1` (specifically
@@ -101,8 +109,11 @@ def pderivScreenMat4 (μ : Fin 4) (A : Vec4 → Matrix (Fin 2) (Fin 2) ℝ) (z :
   Matrix.of (fun a b => pderiv4 μ (fun w => A w a b) z)
 
 /-- Intrinsic one-sided unpolarized double-null Cauchy-horizon collar on a smooth four-dimensional
-time-oriented Lorentzian manifold `(M, g, T)`. No symmetry, polarization, field equation, or `L²`
-transverse connection bound is assumed. -/
+time-oriented Lorentzian manifold `(M, g, T)`. No symmetry, polarization, or field equation is
+assumed; on compact `(u, θ)` strips, uniform `L^∞` bounded torsion (`|∂_V b_shift| ≤ C_K`) and
+tangential derivative bounds hold, while the singular transverse derivatives `∂_V Ω_ch`, `∂_V γ_ch`,
+and `∂_θ ∂_V γ_ch` are controlled by `M_V ∈ C⁰ ∩ L¹` with `∫ (-V) M_V² < ∞` and
+`sup (-V) M_V < ∞` (requiring no `L^q`, `q > 1`, bound on `M_V`). -/
 structure OneSidedCauchyHorizonCollar4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     (g : LorentzianMetric I₄ M) (T : TimeOrientation4 g) where
@@ -129,12 +140,6 @@ structure OneSidedCauchyHorizonCollar4
   hfuture_null : ∀ x ∈ c_ch.source, ∀ v : TangentSpace I₄ x,
     g.form x v v < 0 → g.form x (T.vec x) v < 0 →
       0 < (mvfderiv I₄ c_ch x v) 0 ∧ 0 < (mvfderiv I₄ c_ch x v) 1
-  hhorizon_closed :
-    ∀ (K_u : Set ℝ) (K_ang : Set (ℝ × ℝ)) (V_1 : ℝ),
-      IsCompact K_u → K_u ⊆ I_u → IsCompact K_ang → K_ang ⊆ W_ang →
-      V_1 ∈ Set.Ioo (0 : ℝ) V_0 →
-      IsClosed (c_ch.symm '' {z ∈ c_ch.target |
-        z 0 ∈ K_u ∧ -V_1 ≤ z 1 ∧ (z 2, z 3) ∈ K_ang})
   M_V : ℝ → ℝ
   hM_V_cont : ContinuousOn M_V (Set.Ioo (-V_0) 0)
   hM_V_ge_one : ∀ V ∈ Set.Ioo (-V_0) 0, 1 ≤ M_V V

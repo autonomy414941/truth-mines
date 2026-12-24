@@ -9,8 +9,8 @@ public import Mathlib.Analysis.MeanInequalitiesPow
 # Coordinate-Free 4D Unpolarized Null Tidal Shear Propagation and Exponential Redshift `(p, p')`-Hölder Transfer
 
 Analytic and geometric curvature-to-shear engine for four-dimensional unpolarized Cauchy-horizon
-`C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`, including `s = 2`) inextendibility without `L²` reference
-connection bounds:
+`C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`, including `s = 2`) inextendibility without `L^q` (`q > 1`)
+integrability bounds on the singular transverse shear/lapse envelope:
 
 1. **Coordinate-Free 4D Unpolarized Null Tidal Shear Propagation (`unpolarized_tidal_shear_propagation4`)**:
    On any smooth four-dimensional Lorentzian manifold `(M, g)` with compatible torsion-free
@@ -22,9 +22,11 @@ connection bounds:
    `e₄(Ψ_χ)(p) + (tr χ(p) + 2 i ω_spin(p)) Ψ_χ(p) = Ψ_α^{tf}(p)`.
 2. **Exponential Redshift `(p, p')`-Hölder Curvature-to-Shear `L^p_V` Blow-Up Transfer
    (`redshift_curvature_to_shear_Lp_blowup`)**:
-   Advances Lemma 8.55 of Luk–Sbierski (`arXiv:2604.04877v1`, p. 126, which relates polynomial-weighted
-   square-integrability of `f` to an `e^{-κ u}`-weighted square integral `p = 2` of a compactly
-   `y`-averaged antiderivative without linear damping or spin-rotation terms) to a generatorwise
+   Advances Lemma 8.55 of Luk–Sbierski (`arXiv:2604.04877v1`, p. 126; Remark 8.56, which under the
+   coefficient condition `Re(a) - |b| ≳ 1` and regularity `f, ∂_u f ∈ L²_u L^∞_y` or `L^∞_{u,y}`
+   relates polynomial-weighted square-integrability of `f` to an `e^{-κ u}`-weighted square integral
+   `p = 2` of a compactly `y`-averaged antiderivative without linear damping or spin-rotation terms)
+   to a generatorwise
    ODE transfer across every finite exponent `1 < p < ∞`: if
    `ψ_chi'(u̲) + (τ(u̲) + 2 i ω(u̲)) ψ_chi(u̲) = e^{2 κ u̲} f_LS(u̲)` (`κ > 0`) with `τ ∈ L¹ ∩ L^∞`,
    `ω ∈ L^∞`, `f_LS, f_LS' ∈ L^∞([u̲₀, ∞))`, and `∫_{u̲₀}^∞ u̲^q ‖f_LS(u̲)‖² du̲ = ∞` (`q ≥ 0`), then

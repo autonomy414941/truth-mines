@@ -3701,7 +3701,6 @@ lemma dnScreenLift_koszul_bounds4
       have hm_Bu_dg : 0 ≤ (3 * B_u * B_u) * chartMetricDerivSumPub4 g_chart y :=
         mul_nonneg hBu2 hdg_nn
       linarith only [h2bT_abs, htri5, hm_dg, hm_c0, hm_Bu, hm_Bu_dg]
-    -- Make sure 2 * C_dZS ≤ C_vel by defining C_vel with 2 * C_dZS!
     exact h1.trans (mul_le_mul_of_nonneg_right
       (by
         dsimp [C_vel]; linarith only [hc_Z_nn, hc_uZ_nn, hB_u_nn, hc_q0_nn, hC_dbt_nn, hC_dZP_nn])

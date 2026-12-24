@@ -8,8 +8,9 @@ public import TruthMines.StrongCosmicCensorship.CauchyHorizonScreenCurrentFlux
 Main geometric theorems proving one-sided unpolarized Cauchy-horizon collar and global future
 inextendibility in `C⁰ ∩ W^{1,s}_{loc}` for every `1 < s < ∞` (in particular `s = 2`,
 `C⁰ ∩ W^{1,2}_{loc}`) from exponentially redshifted polynomial-tail tidal curvature blow-up,
-without `L²` reference connection bounds, without symmetry or polarization, and without any
-two-sided bifurcate corner:
+without `L^q` (`q > 1`) integrability bounds on the singular transverse shear/lapse envelope `M_V`
+(under uniform `L^∞` bounded torsion `|∂_V b_shift| ≤ C_K` and tangential strip bounds), without
+symmetry or polarization, and without any two-sided bifurcate corner:
 
 - `cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp` (**Main Theorem 1A**):
   for every proper `C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`) Lorentzian extension of a spacetime carrying a

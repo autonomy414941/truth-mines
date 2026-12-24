@@ -27,7 +27,8 @@ redshift area factor `3 + u - v > 2` on `futureHorizonDomain4 = (-1, +∞)_u × 
    of `2 η(u, v)` identically so `Ω_ch(u, V)` is `C^∞` on the open collar, extends continuously
    through `V = 0`, and satisfies `0 < Ω_lo ≤ Ω_ch ≤ Ω_hi` on compact `u`-strips uniformly in
    `V ∈ (-1, 0)`), the transverse envelope `M_V(V) = 1 + (-V)⁻¹ (4 - log(-V))⁻²` belongs to
-   `L¹(-1, 0)` with finite first moment `∫_{-1}^0 (-V) M_V(V)² dV < ∞`, while the
+   `L¹(-1, 0)` with finite first moment `∫_{-1}^0 (-V) M_V(V)² dV < ∞` and pointwise weighted bound
+   `sup_{(-1, 0)} (-V) M_V(V) ≤ 2`, while the
    Eddington–Finkelstein renormalized tidal curvature has uniformly bounded amplitude and
    `u̲`-derivative on `[1, ∞)` (`fLSRealRedshift_c1_bounds`) and eventual lower bound
    `|f_LS(u₀, u̲, θ)| ≥ c_tail u̲⁻²` (`c_tail² / u̲ ≤ u̲³ ‖f_LS‖²`, so `∫_1^∞ u̲³ ‖f_LS‖² du̲ = ∞` at
@@ -1393,41 +1394,6 @@ def redshiftSzekeresVacuumCollar4 :
     rw [mvfderiv_redshiftCollarChart4_apply]
     simp only [mkVec4_0, mkVec4_1]
     exact ⟨hcone.1, mul_pos (deriv_v_optRedshift_pos ⟨x.2.2.1, x.2.2.2⟩) hcone.2.1⟩
-  hhorizon_closed K_u K_ang V_1 hKu_c _ hKang_c _ _ := by
-    have hc_cont : Continuous redshiftCollarChart4 :=
-      continuous_iff_continuousAt.mpr
-        (fun x => (contMDiffAt_redshiftCollarToFun4 x).continuousAt)
-    have hset_eq :
-        redshiftCollarChart4.symm '' {z ∈ redshiftCollarChart4.target |
-          z 0 ∈ K_u ∧ -V_1 ≤ z 1 ∧ (z 2, z 3) ∈ K_ang} =
-        {x : futureHorizonDomain4 |
-          (redshiftCollarChart4 x) 0 ∈ K_u ∧
-          -V_1 ≤ (redshiftCollarChart4 x) 1 ∧
-          ((redshiftCollarChart4 x) 2, (redshiftCollarChart4 x) 3) ∈ K_ang} := by
-      ext x
-      constructor
-      · rintro ⟨z, ⟨hzt, hz0, hz1, hz23⟩, rfl⟩
-        change (redshiftCollarChart4 (redshiftCollarChart4.symm z)) 0 ∈ K_u ∧
-          -V_1 ≤ (redshiftCollarChart4 (redshiftCollarChart4.symm z)) 1 ∧
-          ((redshiftCollarChart4 (redshiftCollarChart4.symm z)) 2,
-           (redshiftCollarChart4 (redshiftCollarChart4.symm z)) 3) ∈ K_ang
-        rw [redshiftCollarChart4.right_inv hzt]
-        exact ⟨hz0, hz1, hz23⟩
-      · rintro ⟨hx0, hx1, hx23⟩
-        have hx_src : x ∈ redshiftCollarChart4.source := Set.mem_univ x
-        refine ⟨redshiftCollarChart4 x,
-          ⟨redshiftCollarChart4.map_source hx_src, hx0, hx1, hx23⟩,
-          redshiftCollarChart4.left_inv hx_src⟩
-    rw [hset_eq]
-    have h1 : IsClosed {x : futureHorizonDomain4 | (redshiftCollarChart4 x) 0 ∈ K_u} :=
-      hKu_c.isClosed.preimage ((coordCLM4 0).continuous.comp hc_cont)
-    have h2 : IsClosed {x : futureHorizonDomain4 | -V_1 ≤ (redshiftCollarChart4 x) 1} :=
-      isClosed_Ici.preimage ((coordCLM4 1).continuous.comp hc_cont)
-    have h3 : IsClosed {x : futureHorizonDomain4 |
-        ((redshiftCollarChart4 x) 2, (redshiftCollarChart4 x) 3) ∈ K_ang} :=
-      hKang_c.isClosed.preimage
-        (((coordCLM4 2).continuous.comp hc_cont).prodMk ((coordCLM4 3).continuous.comp hc_cont))
-    exact h1.inter (h2.inter h3)
   M_V := M_VRedshift
   hM_V_cont := continuousOn_M_VRedshift
   hM_V_ge_one V _ := by unfold M_VRedshift; linarith [epdEnv_nonneg 1 2 (-V)]

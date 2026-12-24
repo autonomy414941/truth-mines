@@ -9,7 +9,7 @@ public import TruthMines.StrongCosmicCensorship.OneSidedCauchyHorizonVacuum
 Main entry point for `TruthMines.StrongCosmicCensorship`:
 
 1. **One-Sided Unpolarized Cauchy-Horizon Curvature-Driven `C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`,
-   Including `s = 2`) Inextendibility Without `L²` Connection Bounds
+   Including `s = 2`) Inextendibility Without `L^q` (`q > 1`) Transverse Shear/Lapse Envelope Bounds
    (`cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp`,
    `not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon`,
    `one_sided_cauchy_horizon_futureBoundary_empty_of_curvatureBlowUp`,
@@ -17,12 +17,17 @@ Main entry point for `TruthMines.StrongCosmicCensorship`:
    On any smooth four-dimensional time-oriented Lorentzian manifold `(M, g, T)` with compact causal
    diamonds (`HasCompactCausalDiamonds4 g T`) equipped with a one-sided unpolarized Cauchy-horizon
    collar `H : OneSidedCauchyHorizonCollar4 g T` (`-4 Ω_ch² du dV + γ_AB(dθ^A - b^A du)(dθ^B - b^B du)`
-   with outgoing generator `P = ∂_u + b^A ∂_{θ^A}`, cross-transport bound
-   `|(∂_u + b^A ∂_{θ^A})(∂_V γ)| ≤ C_K(1 + |∂_V γ|)`, and `M_V ∈ L¹(-V_0, 0)`,
-   `∫_{-V_0}^0 (-V) M_V(V)² dV < ∞`, `sup (-V) M_V(V) < ∞`, requiring no `L^q` (`q > 1`) reference
-   connection bound and no polarization or Killing symmetry) and exponentially redshifted
-   polynomial-tail tidal curvature blow-up `HasRedshiftCurvatureTailBlowUp4 H`
-   (`∫_{u̲₀}^∞ u̲^{q_pow} ‖f_LS(u₀, u̲, θ)‖² du̲ = ∞` along a.e. angular generator):
+   with outgoing generator `P = ∂_u + b^A ∂_{θ^A}`, bounded tangential derivatives of `Ω_ch` and
+   `γ` on compact `(u, θ)` strips, uniform `L^∞` bounded torsion and angular shift derivatives
+   `∑_A (|∂_V b^A| + |∂_θ b^A|) ≤ C_K`, singular transverse envelope bounds
+   `|∂_V Ω_ch| + |∂_V γ| + |∂_{θ¹} ∂_V γ| + |∂_{θ²} ∂_V γ| ≤ C_K M_V(V)` with
+   `M_V ∈ C⁰(-V_0, 0) ∩ L¹(-V_0, 0)`, `M_V ≥ 1`, `∫_{-V_0}^0 (-V) M_V(V)² dV < ∞`, and
+   `sup_{(-V_0, 0)} (-V) M_V(V) < ∞`—requiring no `L^q`, `q > 1`, integrability bound on `M_V` and
+   no polarization or Killing symmetry—and cross-transport bound
+   `|(∂_u + b^A ∂_{θ^A})(∂_V γ)| ≤ C_K(1 + |∂_V γ|)`) and exponentially redshifted
+   polynomial-tail tidal curvature blow-up `HasRedshiftCurvatureTailBlowUp4 H` (bounded redshifted
+   spin rotation `|Ω_ch² e^{-2 κ_- u̲} ω_spin| ≤ C_ω`, bounded `f_LS` and `∂_{u̲} f_LS`, and
+   `∫_{u̲₀}^∞ u̲^{q_pow} ‖f_LS(u₀, u̲, θ)‖² du̲ = ∞` along a.e. angular generator):
    - **Local neighborhood-confined collar obstruction (`one_sided_cauchy_horizon_futureBoundary_empty_of_curvatureBlowUp`)**:
      combining our unpolarized tidal curvature-to-shear `L^p_V` bridge (`UnpolarizedTidalPropagation.lean`,
      `collar_shear_Lp_blowup_of_curvatureBlowUp`) with an adaptation of Y. Li's local one-face
@@ -198,10 +203,13 @@ theorem polarized_double_null_curvature_obstruction_W1p
 `C⁰ ∩ W^{1,s}_{loc}` (`1 < s < ∞`, Including `s = 2`) From Redshifted Tidal Curvature Blow-Up:**
 On any smooth four-dimensional time-oriented Lorentzian manifold `(M, g, T)` with compact causal
 diamonds (`HasCompactCausalDiamonds4 g T`) equipped with a one-sided unpolarized Cauchy-horizon
-collar `H : OneSidedCauchyHorizonCollar4 g T` (`M_V ∈ L¹(-H.V_0, 0)` with finite first moment
-`∫ (-V) M_V(V)² dV < ∞` and `sup (-V) M_V(V) < ∞`, without any `L^q` (`q > 1`) reference connection
-bound or polarization symmetry) and exponentially redshifted polynomial-tail tidal curvature
-blow-up `HasRedshiftCurvatureTailBlowUp4 H`, the neighborhood-confined Cauchy-horizon future boundary
+collar `H : OneSidedCauchyHorizonCollar4 g T` (assuming uniform `L^∞` bounded torsion
+`∑_A (|∂_V b^A| + |∂_θ b^A|) ≤ C_K` and tangential strip bounds while controlling `∂_V Ω_ch`,
+`∂_V γ`, and `∂_θ ∂_V γ` by `M_V ∈ C⁰(-H.V_0, 0) ∩ L¹(-H.V_0, 0)` with `M_V ≥ 1`,
+`∫ (-V) M_V(V)² dV < ∞`, and `sup (-V) M_V(V) < ∞`, requiring no `L^q`, `q > 1`, bound on `M_V` and
+no polarization symmetry) and exponentially redshifted polynomial-tail tidal curvature
+blow-up `HasRedshiftCurvatureTailBlowUp4 H` (with bounded redshifted spin rotation, bounded `f_LS`
+and `∂_{u̲} f_LS`, and `∫ u̲^{q_pow} ‖f_LS‖² du̲ = ∞`), the neighborhood-confined Cauchy-horizon future boundary
 `cauchyHorizonFutureBoundary4 g T H g_ext ι` (consisting of points `p_ext ∈ futureBoundary4 g T g_ext ι`
 that admit an open ambient neighborhood `U_ext` whose pullback `ι ⁻¹' U_ext` lies in a compact
 longitudinal-angular sub-strip `K_u × (-H.V_0, 0) × K_ang` of `H`) is empty in every proper
