@@ -10,7 +10,7 @@ the affine basis. One cannot replace the nonreduced geometric ring by
 its reduced support in this comparison.
 -/
 @[expose] public noncomputable section
-open CategoryTheory AlgebraicGeometry Opposite
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open scoped TensorProduct MonoidalCategory ChangeOfRings
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah
 open ZariskiHKR GlobalHKR
@@ -53,10 +53,11 @@ theorem scalarJetCoordinate_conormal [Smooth f] (U : X.AffineZariskiSite)
       chartConormal f (chartStructureCoefficient X) U
         (((chartOneForm f U) ((ordinaryFormsSectionsIso f 1 U).hom v)) ⊗ₜ[affineSectionRing U] (1 : affineSectionRing U)) := by
   letI := siteGroundAlgebra f U
-  rw [scalarJetCoordinate_apply, chartConormal_tmul, ordinaryConormal_affine]
-  let a := (chartOneForm f U) ((ordinaryFormsSectionsIso f 1 U).hom v)
-  exact congrArg (fun j => siteJetTmul f (chartStructureCoefficient X) U j (1 : affineSectionRing U))
-    (siteJetChart_conormal f U a)
+  rw [scalarJetCoordinate_apply, ordinaryConormal_affine f U]
+  let a : (siteDifferentials f).obj (op U) := (chartOneForm f U) ((ordinaryFormsSectionsIso f 1 U).hom v)
+  refine (congrArg (fun j => siteJetTmul f (chartStructureCoefficient X) U j (1 : affineSectionRing U))
+    (siteJetChart_conormal f U a)).trans ?_
+  exact (chartConormal_tmul f (chartStructureCoefficient X) U a (1 : affineSectionRing U)).symm
 
 /-- On an ambient open with affine diagonal preimage, compare sections of
 the true immersion pushforward with right-tensored scalar principal parts. -/
