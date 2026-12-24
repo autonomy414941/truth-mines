@@ -25,22 +25,18 @@ variable {E M : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 local notation "I₀" => 𝓘(ℝ,E)
 variable {G : LorentzianMetric 𝓘(ℝ,E) M} (T : TimeOrientation G)
 
-/-- The open future timelike cone in the actual tangent fiber. -/
-def timelikeCone (p : M) : Set (TangentSpace I₀ p) :=
-  {v | G.form p v v < 0 ∧ G.form p (T.field p) v < 0}
-
 omit [CompleteSpace E] [FiniteDimensional ℝ E] [T2Space M] in
 /-- The future timelike cone is convex; the mixed metric pairing of
 future vectors is nonpositive and at least one convex coefficient is
 positive. -/
-theorem timelikeCone_convex (p : M) : Convex ℝ (timelikeCone T p) := by
+theorem timelikeCone_convex (p : M) : Convex ℝ {v : TangentSpace I₀ p | T.FutureTimelikeAt p v} := by
   intro u hu v hv a b ha hb hab
   change G.form p u u < 0 ∧ G.form p (T.field p) u < 0 at hu
   change G.form p v v < 0 ∧ G.form p (T.field p) v < 0 at hv
   by_cases az : a = 0
   · have bz : b = 1 := by linarith
     subst a; subst b
-    simpa only [zero_smul,one_smul,zero_add,timelikeCone,mem_ofPred_eq] using hv
+    simpa only [zero_smul,one_smul,zero_add,mem_ofPred_eq,TimeOrientation.FutureTimelikeAt] using hv
   have ap : 0 < a := lt_of_le_of_ne ha (Ne.symm az)
   have mix := G.future_pair_nonpos (T.timelike p) ⟨hu.1.le,hu.2.le⟩ ⟨hv.1.le,hv.2.le⟩
   change G.form p (a • u+b • v) (a • u+b • v) < 0 ∧
@@ -63,7 +59,7 @@ omit [T2Space M] in
 theorem local_timelike_section (p : M) :
     ∃ U ∈ 𝓝 p, ∃ X : (q : M) → TangentSpace I₀ q,
       ContMDiffOn I₀ (𝓘(ℝ,E)).tangent ∞ (fun q => TotalSpace.mk' E q (X q)) U ∧
-        ∀ q ∈ U, X q ∈ timelikeCone T q := by
+        ∀ q ∈ U, T.FutureTimelikeAt q (X q) := by
   let c := chartAt E p
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp : p ∈ c.source := mem_chart_source E p
@@ -84,9 +80,9 @@ time orientation, by genuine convex smooth section selection. -/
 theorem exists_smooth_timelike_field [SigmaCompactSpace M] :
     ∃ X : (p : M) → TangentSpace I₀ p,
       ContMDiff I₀ (𝓘(ℝ,E)).tangent ∞ (fun p => TotalSpace.mk' E p (X p)) ∧
-        ∀ p, X p ∈ timelikeCone T p := by
+        ∀ p, T.FutureTimelikeAt p (X p) := by
   obtain ⟨X,hX⟩ := exists_contMDiffSection_forall_mem_convex_of_local
-    (n := (⊤ : ℕ∞)) I₀ (TangentSpace I₀ : M → Type _) (timelikeCone T)
+    (n := (⊤ : ℕ∞)) I₀ (TangentSpace I₀ : M → Type _) (fun p => {v | T.FutureTimelikeAt p v})
     (timelikeCone_convex T) (local_timelike_section T)
   exact ⟨fun p => X p,X.contMDiff,hX⟩
 
@@ -95,7 +91,7 @@ timelike everywhere. Completeness of the parameter interval is not
 assumed. -/
 structure TimelikeMaximalFlow where
   field : (p : M) → TangentSpace I₀ p
-  future : ∀ p, field p ∈ timelikeCone T p
+  future : ∀ p, T.FutureTimelikeAt p (field p)
   native : ManifoldFlow.NativeMaximalFlow field
 
 theorem exists_timelike_maximal_flow [SigmaCompactSpace M] : Nonempty (TimelikeMaximalFlow T) := by

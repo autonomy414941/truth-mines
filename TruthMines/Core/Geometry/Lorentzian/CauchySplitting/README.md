@@ -6,7 +6,9 @@ spacetimes* (2008), Theorem 3.75(ii)](https://arxiv.org/abs/gr-qc/0609119).
 The main interface [`globallyHyperbolic_topological_splitting`](Geroch.lean)
 proves the topological splitting assertion on every nonempty
 second-countable smooth time-oriented Lorentzian manifold satisfying
-traditional global hyperbolicity. One actual continuous surjective
+traditional global hyperbolicity (strong causality and compact causal
+diamonds, as in the existing Cauchy-time interface; the cited
+Definition 3.70 instead uses causality and compact diamonds). One actual continuous surjective
 time is strictly increasing on all distinct native causal pairs. Its
 zero level is closed, acausal, a Cauchy set in the original smooth
 timelike crossing definition, and a genuine locally Lipschitz
@@ -30,7 +32,7 @@ topologies.
   had a limit event, choose a small positive (or negative at the
   past end) time whose slice is defined in an open neighborhood
   of this limit. Eventually shifted orbit parameters are in the
-  true maximal domain and trend to the same end as the original
+  true maximal domain and tend to the same end as the original
   parameters. Continuity of the time slice and uniqueness of
   limits would make the limit event fixed by a nonzero timelike
   translation, contradicting strong causality. This handles finite
@@ -65,7 +67,9 @@ topologies.
 
 The argument uses the native piecewise smooth causal relation and
 the existing native smooth-timelike Cauchy crossing definition
-with explicit achronality. It does not assume completeness of a
+with explicit achronality. Every Cauchy hypersurface in the source's
+Definition 3.74(i) is achronal and satisfies the smooth-timelike
+crossing condition. It does not assume completeness of a
 smooth vector field, a product spacetime, or smoothness of the
 Cauchy time. The converse global-hyperbolicity characterization,
 automatic achronality from the smooth-timelike crossing definition
