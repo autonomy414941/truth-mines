@@ -70,7 +70,7 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
   have htw_eq : Thesis.Tate.twist (mirabolicCentered n F a₀) (1 : CFT.Hecke K) ((n : ℂ) * 1) =
       fun t => H t - H (a₀ * t) := by
     funext t
-    unfold Thesis.Tate.twist mirabolicCentered Thesis.Tate.diff
+    unfold Thesis.Tate.twist mirabolicCentered Thesis.Tate.centeredWeight Thesis.Tate.diff
     rw [CFT.Hecke.zetaTwist_apply, CFT.Hecke.one_apply, OneMemClass.coe_one,
       one_mul, mul_one]
     have ht_pos : 0 < Idele.moduleCharacter t := Idele.moduleCharacter_pos t
@@ -451,7 +451,7 @@ theorem hasDerivAt_mirabolicDenom_one_at_one {K : Type*} [Field K] [NumberField 
       fun s : ℂ => (1 - Complex.exp (-((n : ℂ) * s))) *
         (1 - Complex.exp (-((n : ℂ) * (s - 1)))) := by
     funext s
-    unfold mirabolicDenom
+    unfold mirabolicDenom Thesis.Tate.denomWeight
     rw [hdelta_exp, hdelta_exp]
   have hexp_neg_n : Complex.exp (-((n : ℂ) * 1)) = ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹ := by
     rw [mul_one]

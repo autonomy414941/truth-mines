@@ -5,7 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoi
 public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
 public import TruthMines.Core.NumberTheory.Automorphic.Global.NormOne
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.LocalRowJacobian
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.LocalRowJacobian
 
 /-! # Local Haar Jacobians for adelic matrix rows -/
 
@@ -24,17 +24,11 @@ open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct Sc
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-/-- Idelic determinant `det g ∈ Idele K` of an adelic matrix `g ∈ AdelicGL n K`. -/
-def adelicGLDetIdele {n : ℕ} {K : Type*} [Field K] [NumberField K] :
-    AdelicGL n K →* Idele K :=
-  Idele.unitsEquiv.symm.toMonoidHom.comp Matrix.GeneralLinearGroup.det
-
 @[simp] theorem adelicGLDetIdele_val_place {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (g : AdelicGL n K) (v : Place K) :
-    ((adelicGLDetIdele g v : v.Completionˣ) : v.Completion) =
+    (((Idele.unitsEquiv.symm (GeneralLinearGroup.det g)) v : v.Completionˣ) : v.Completion) =
       (adelicGLEval n v g).val.det := by
-  rw [adelicGLDetIdele, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    Idele.unitsEquiv_symm_apply]
+  rw [Idele.unitsEquiv_symm_apply]
   change (Adele.eval v).toRingHom g.val.det =
     ((Adele.eval v).toRingHom.mapMatrix g.val).det
   exact RingHom.map_det (Adele.eval v).toRingHom g.val
@@ -50,11 +44,6 @@ def adelicGLDetIdele {n : ℕ} {K : Type*} [Field K] [NumberField K] :
 def scalarAdelicGL (n : ℕ) {K : Type*} [Field K] [NumberField K] :
     Idele K →* AdelicGL n K :=
   (GeneralLinearGroup.scalar (Fin n)).comp Idele.unitsEquiv.toMonoidHom
-
-@[simp] theorem adelicGLDetMod_scalarAdelicGL (n : ℕ) {K : Type*} [Field K] [NumberField K]
-    (c : Idele K) :
-    (Global.determinantModulus _ _) (scalarAdelicGL n c) = (Idele.moduleCharacter c) ^ n := by
-  exact Global.determinantModulus_scalar n c
 
 @[simp] theorem adelicGLEval_tinv {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (v : Place K) (g : AdelicGL n K) :

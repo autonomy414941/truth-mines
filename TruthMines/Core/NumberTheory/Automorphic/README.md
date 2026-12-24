@@ -922,11 +922,15 @@ vector test on the transpose inverse, inverse character, and complementary
 parameter. It agrees on the initial half-plane with the actual Mellin
 integral of the nonzero-rational-vector theta series. This holds for all
 number fields, positive ranks and arbitrary finite-order central Hecke characters ω: no
-rank-th root of ω is required. Translation by a scalar idèle c contributes ω(c)⁻¹. The
+rank-th root of ω is required. Translation by a scalar idèle c contributes ω(c)⁻¹.
+For ω(t)|t|^(iτ), τ real, the actual shifted Mellin integral and contragredient
+functional equation are also proved. General infinite-order characters on the norm-one
+idèle class group are not included. The
 [constant residue](Global/MirabolicEisenstein/Residue.lean) at the trivial
 character is independent of the adelic matrix; an [explicit standard
 test](Global/MirabolicEisenstein/StandardTest.lean) gives a simple pole
-at one. The rank-one identity is the original scalar Tate continuation. In that
+at one. For every scalar Tate test tensor, including the existing Hecke standard
+test, rank one at the identity equals the original `Thesis.Z` on the whole plane. In that
 normalization the rank-n residue at one is the scalar standard residue times
 Φ̂(0)/n; the residue at zero is the negative of the same constant times Φ(0)/n.
 The proof generalizes the [existing Tate inversion argument](../Arith/Thesis/Functional.lean)

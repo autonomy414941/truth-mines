@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.Theta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
 import Mathlib.MeasureTheory.Group.LIntegral
 
@@ -22,133 +22,29 @@ open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-private lemma standard_zeta_not_analyticAt_one (K : Type*) [Field K] [NumberField K] :
-    ¬ AnalyticAt ℂ (Thesis.Z ((1 : CFT.Hecke K).standard) 1) 1 := by
-  let : Thesis.LTheory := TruthMines.Core.NumberTheory.Arith.Thesis.assemblyStepLTheory
-  let f₀ : Thesis.Tests K := (1 : CFT.Hecke K).standard
-  have hf₀ : Thesis.Test f₀ := CFT.Hecke.test_standard (1 : CFT.Hecke K)
-  have heq_gt : ∀ {s : ℂ}, 1 < s.re →
-      (1 : CFT.Hecke K).invArch s * Thesis.Z f₀ 1 s = (1 : CFT.Hecke K).L ∅ s := by
-    intro s hs
-    have hs0 : 0 < s.re := lt_trans zero_lt_one hs
-    exact (1 : CFT.Hecke K).standard_product hs0
-      ((1 : CFT.Hecke K).L_empty_hasProd hs)
-      (Thesis.Test.Z_hasProd (1 : CFT.Hecke K) hf₀ hs)
-  have hev₂ : (fun s => (1 : CFT.Hecke K).invArch s * Thesis.Z f₀ 1 s) =ᶠ[𝓝[≠] (2 : ℂ)]
-      (1 : CFT.Hecke K).L ∅ := by
-    have hopen : IsOpen {s : ℂ | 1 < s.re} := isOpen_lt continuous_const Complex.continuous_re
-    have hmem : (2 : ℂ) ∈ {s : ℂ | 1 < s.re} := by norm_num
-    exact eventually_nhdsWithin_of_eventually_nhds
-      (Filter.Eventually.mono (hopen.mem_nhds hmem) fun s hs => heq_gt hs)
-  have hinv_nf : MeromorphicNFOn (1 : CFT.Hecke K).invArch Set.univ :=
-    fun s _ => ((1 : CFT.Hecke K).analyticAt_invArch s).meromorphicNFAt
-  have hM_lhs : MeromorphicOn
-      (fun s => (1 : CFT.Hecke K).invArch s * Thesis.Z f₀ 1 s) Set.univ :=
-    hinv_nf.meromorphicOn.mul
-      (Thesis.Tate.completed_nf (Thesis.thetaStar f₀) 1).meromorphicOn
-  have hM_rhs : MeromorphicOn ((1 : CFT.Hecke K).L ∅) Set.univ :=
-    (1 : CFT.Hecke K).L_meromorphicOn ∅
-  have hev₁ : (fun s => (1 : CFT.Hecke K).invArch s * Thesis.Z f₀ 1 s) =ᶠ[𝓝[≠] (1 : ℂ)]
-      (1 : CFT.Hecke K).L ∅ :=
-    Thesis.mero_eq_on isPreconnected_univ hM_lhs hM_rhs
-      (Set.mem_univ (2 : ℂ)) hev₂ (Set.mem_univ (1 : ℂ))
-  intro hZ_an
-  have hprod_an : AnalyticAt ℂ (fun s => (1 : CFT.Hecke K).invArch s * Thesis.Z f₀ 1 s) 1 :=
-    ((1 : CFT.Hecke K).analyticAt_invArch 1).mul hZ_an
-  have hord_eq : meromorphicOrderAt ((1 : CFT.Hecke K).L ∅) 1 =
-      meromorphicOrderAt (fun s => (1 : CFT.Hecke K).invArch s * Thesis.Z f₀ 1 s) 1 :=
-    meromorphicOrderAt_congr hev₁.symm
-  have hord_L : meromorphicOrderAt ((1 : CFT.Hecke K).L ∅) 1 = (-1 : ℤ) := by
-    simpa using CFT.Hecke.L_order_one (1 : CFT.Hecke K) ∅
-  rw [hord_L, hprod_an.meromorphicOrderAt_eq] at hord_eq
-  cases h : analyticOrderAt (fun s => (1 : CFT.Hecke K).invArch s * Thesis.Z f₀ 1 s) 1 with
-  | top =>
-    rw [h] at hord_eq
-    exact WithTop.coe_ne_top hord_eq
-  | coe m =>
-    rw [h] at hord_eq
-    change ((-1 : ℤ) : WithTop ℤ) = ((m : ℤ) : WithTop ℤ) at hord_eq
-    have hm : (-1 : ℤ) = (m : ℤ) := WithTop.coe_inj.mp hord_eq
-    omega
-
-/-- The idelic slice measure `Idele.classSlice K` on `𝔸_K^×` is nonvanishing for every
-number field `K`. -/
+/-- The counting-group translates of the principal idèle fundamental domain cover the group;
+positive Haar mass therefore cannot disappear on restriction to that domain. -/
 theorem idele_classSlice_ne_zero (K : Type*) [Field K] [NumberField K] :
-    Idele.classSlice K ≠ 0 := by
-  intro h0
-  let f₀ : Thesis.Tests K := (1 : CFT.Hecke K).standard
-  have hf₀ : Thesis.Test f₀ := CFT.Hecke.test_standard (1 : CFT.Hecke K)
-  have hev₂ : Thesis.Z f₀ 1 =ᶠ[𝓝[≠] (2 : ℂ)] (0 : ℂ → ℂ) := by
-    have hopen : IsOpen {s : ℂ | 1 < s.re} := isOpen_lt continuous_const Complex.continuous_re
-    have hmem : (2 : ℂ) ∈ {s : ℂ | 1 < s.re} := by norm_num
-    refine eventually_nhdsWithin_of_eventually_nhds
-      (Filter.Eventually.mono (hopen.mem_nhds hmem) fun s hs => ?_)
-    change Thesis.Tate.completed (Thesis.thetaStar f₀) 1 s = 0
-    rw [hf₀.zetaPair.completed_eq 1 hs]
-    unfold Thesis.Tate.zeta
-    rw [h0, integral_zero_measure]
-  have hzero_nf : MeromorphicNFOn (0 : ℂ → ℂ) Set.univ :=
-    fun s _ => analyticAt_const.meromorphicNFAt
-  have hZ_zero : Thesis.Z f₀ 1 = 0 :=
-    Thesis.meroNF_ext (Thesis.Tate.completed_nf _ _) hzero_nf hev₂
-  apply standard_zeta_not_analyticAt_one K
-  rw [hZ_zero]
-  exact analyticAt_const
+    Idele.classSlice K ≠ 0 :=
+  mt Measure.restrict_eq_zero.mp ((Idele.domain K).measure_ne_zero (NeZero.ne _))
 
-private lemma standard_hat_zero_ne_zero (K : Type*) [Field K] [NumberField K] :
-    Thesis.tensor (Thesis.hat ((1 : CFT.Hecke K).standard)) 0 ≠ 0 := by
-  intro hv0
-  let f₀ : Thesis.Tests K := (1 : CFT.Hecke K).standard
-  have hf₀ : Thesis.Test f₀ := CFT.Hecke.test_standard (1 : CFT.Hecke K)
-  obtain ⟨a, ha_mod, _⟩ := Thesis.Tate.exists_exp (1 : CFT.Hecke K) 1
-  have ha_ne : Idele.moduleCharacter a ≠ 1 := by
-    rw [ha_mod]
-    exact (Real.one_lt_exp_iff.mpr zero_lt_one).ne'
-  have hpair0 : Thesis.Tate.Pair (Thesis.thetaStar f₀) (Thesis.thetaStar (Thesis.hat f₀))
-      (Thesis.tensor f₀ 0) 0 := by
-    have hp := hf₀.thetaStar_pair
-    rwa [hv0] at hp
-  have hpair1 : Thesis.Tate.Pair
-      (Thesis.Tate.diff (Thesis.thetaStar f₀) a 1)
-      (Thesis.Tate.diff (Thesis.thetaStar (Thesis.hat f₀)) a⁻¹
-        (1 / (Idele.moduleCharacter a : ℂ))) 0 0 := by
-    have hp := hpair0.diff a 1
-    simpa using hp
-  let F₁ : Idele K → ℂ := Thesis.Tate.diff (Thesis.thetaStar f₀) a 1
-  have hF₁_an : ∀ s : ℂ, AnalyticAt ℂ (Thesis.Tate.zeta F₁ 1) s :=
-    Thesis.Tate.Pair.center_analytic 1 hpair1 (hf₀.regular.diff a 1)
-      (hf₀.hat.regular.diff a⁻¹ _)
-  let g_quot : ℂ → ℂ := fun s => Thesis.Tate.zeta F₁ 1 s / Thesis.Tate.delta 1 a s
-  have hdel_ne1 : Thesis.Tate.delta (1 : CFT.Hecke K) a 1 ≠ 0 :=
-    Thesis.Tate.delta_ne 1 ha_ne (by norm_num : (1 : ℂ).re ≠ 0)
-  have hg_an1 : AnalyticAt ℂ g_quot 1 :=
-    (hF₁_an 1).div (Thesis.Tate.delta_analytic 1 a 1) hdel_ne1
-  have hF₁_nf : MeromorphicNFOn (Thesis.Tate.zeta F₁ 1) Set.univ :=
-    fun s _ => (hF₁_an s).meromorphicNFAt
-  have hdel_nf : MeromorphicNFOn (Thesis.Tate.delta (1 : CFT.Hecke K) a) Set.univ :=
-    fun s _ => (Thesis.Tate.delta_analytic 1 a s).meromorphicNFAt
-  have hg_mero : MeromorphicOn g_quot Set.univ :=
-    hF₁_nf.meromorphicOn.div hdel_nf.meromorphicOn
-  have hev₂ : Thesis.Z f₀ 1 =ᶠ[𝓝[≠] (2 : ℂ)] g_quot := by
-    have hopen : IsOpen {s : ℂ | 1 < s.re} := isOpen_lt continuous_const Complex.continuous_re
-    have hmem : (2 : ℂ) ∈ {s : ℂ | 1 < s.re} := by norm_num
-    refine eventually_nhdsWithin_of_eventually_nhds
-      (Filter.Eventually.mono (hopen.mem_nhds hmem) fun s hs => ?_)
-    have hdel_s : Thesis.Tate.delta (1 : CFT.Hecke K) a s ≠ 0 :=
-      Thesis.Tate.delta_ne 1 ha_ne (lt_trans zero_lt_one hs).ne'
-    have hdiff_s : Thesis.Tate.zeta F₁ 1 s =
-        Thesis.Tate.delta 1 a s * Thesis.Tate.zeta (Thesis.thetaStar f₀) 1 s := by
-      have hd := hf₀.regular.zeta_diff 1 a 1 hs
-      simpa [F₁, Thesis.Tate.delta] using hd
-    change Thesis.Tate.completed (Thesis.thetaStar f₀) 1 s =
-      Thesis.Tate.zeta F₁ 1 s / Thesis.Tate.delta 1 a s
-    rw [hf₀.zetaPair.completed_eq 1 hs, hdiff_s, mul_div_cancel_left₀ _ hdel_s]
-  have hev₁ : Thesis.Z f₀ 1 =ᶠ[𝓝[≠] (1 : ℂ)] g_quot :=
-    Thesis.mero_eq_on isPreconnected_univ
-      (Thesis.Tate.completed_nf _ _).meromorphicOn
-      hg_mero (Set.mem_univ (2 : ℂ)) hev₂ (Set.mem_univ (1 : ℂ))
-  exact standard_zeta_not_analyticAt_one K
-    (Thesis.mero_analytic (Thesis.Tate.completed_nf _ _ (Set.mem_univ 1)) hg_an1 hev₁)
+private lemma standardTensor_at_zero (K : Type*) [Field K] [NumberField K] :
+    Thesis.tensor (1 : CFT.Hecke K).standard 0 = 1 := by
+  unfold Thesis.tensor
+  refine (finprod_congr (g := fun _ : Place K => (1 : ℂ)) fun v => ?_).trans finprod_one
+  change (1 : CFT.Hecke K).standard v 0 = 1
+  cases v with
+  | fin w =>
+    have hu : (1 : CFT.Hecke K).Unramified w := by intro x _; rfl
+    simpa only [CFT.Hecke.standard, ite_eq_left hu] using
+      ((Place.fin w).basic_eq_one 0 (by simp))
+  | inf w =>
+    by_cases hw : w.IsReal
+    · simp [CFT.Hecke.standard, hw, CFT.Hecke.parityBit_one, Place.Infinity.wave,
+        TruthMines.Core.NumberTheory.Transcendence.Wave.G,
+        TruthMines.Core.NumberTheory.Transcendence.Wave.H_zero,
+        TruthMines.Core.NumberTheory.Transcendence.Wave.gaussian]
+    · simp [CFT.Hecke.standard, hw]
 
 /-- Small-idele power integrability on `Idele.classSlice K`:
 for every `R > 0` and `ε > 0`, `1_{|t| ≤ R} |t|_{𝔸_K}^ε` is integrable with respect to
@@ -157,11 +53,17 @@ theorem integrableOn_idele_le_rpow {K : Type*} [Field K] [NumberField K]
     {R ε : ℝ} (hR : 0 < R) (hε : 0 < ε) :
     Integrable (Set.indicator {t : Idele K | Idele.moduleCharacter t ≤ R}
       (fun t => (Idele.moduleCharacter t) ^ ε)) (Idele.classSlice K) := by
-  let f₀ : Thesis.Tests K := (1 : CFT.Hecke K).standard
-  have hf₀ : Thesis.Test f₀ := CFT.Hecke.test_standard (1 : CFT.Hecke K)
+  let b₀ := (1 : CFT.Hecke K).standard
+  have hb₀ : Thesis.Test b₀ := CFT.Hecke.test_standard (1 : CFT.Hecke K)
+  let f₀ : Thesis.Tests K := Thesis.hat b₀
+  have hf₀ : Thesis.Test f₀ := hb₀.hat
   let u₀ : ℂ := Thesis.tensor f₀ 0
   let v₀ : ℂ := Thesis.tensor (Thesis.hat f₀) 0
-  have hv₀_pos : 0 < ‖v₀‖ := norm_pos_iff.mpr (standard_hat_zero_ne_zero K)
+  have hv₀_eq : v₀ = 1 := by
+    change Thesis.tensor (Thesis.hat (Thesis.hat b₀)) 0 = 1
+    rw [Thesis.tensor_hat_hat hb₀, neg_zero]
+    exact standardTensor_at_zero K
+  have hv₀_pos : 0 < ‖v₀‖ := by simp [hv₀_eq]
   obtain ⟨C₄, hC₄_nn, hbd₄⟩ := Thesis.Test.height_bound hf₀.hat 4
   obtain ⟨K₀, hK₀_nn, hdecay⟩ := tsum_adele_decay_idele_le K
   have htheta_hat_bd : ∀ w : Idele K, 1 ≤ Idele.moduleCharacter w →

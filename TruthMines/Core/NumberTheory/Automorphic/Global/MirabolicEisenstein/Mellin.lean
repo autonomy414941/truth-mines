@@ -33,14 +33,13 @@ def mirabolicZeta {K : Type*} [Field K] [NumberField K]
 `|t|_{𝔸_K}^{-n}` in the rank-`n` Mirabolic Poisson identity. -/
 def mirabolicCentered {K : Type*} [Field K] [NumberField K]
     (n : ℕ) (F : Idele K → ℂ) (a : Idele K) : Idele K → ℂ :=
-  Thesis.Tate.diff (Thesis.Tate.diff F a 1) a (((Idele.moduleCharacter a) ^ n : ℝ) : ℂ)
+  Thesis.Tate.centeredWeight n F a
 
 /-- Rank-`n` double-difference denominator
 `(1 - χ(a)^{-1} |a|^{-n s}) (1 - χ(a)^{-1} |a|^{-n(s - 1)})`. -/
 def mirabolicDenom {K : Type*} [Field K] [NumberField K]
     (n : ℕ) (χ : CFT.Hecke K) (a : Idele K) (s : ℂ) : ℂ :=
-  Thesis.Tate.delta χ a ((n : ℂ) * s) *
-    Thesis.Tate.delta χ a ((n : ℂ) * (s - 1))
+  Thesis.Tate.denomWeight χ n a s
 
 /-- Entire numerator of the rank-`n` Mirabolic Eisenstein series:
 `|det g|_{𝔸_K}^s ∫_{K^× \ 𝔸_K^×} (mirabolicCentered n Θ(Φ, g, ·) a)(t) χ(t) |t|^{n s} d^×t`. -/
@@ -55,6 +54,14 @@ def mirabolicRaw {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (Φ : (Fin n → Adele K) → ℂ) (χ : CFT.Hecke K) (g : AdelicGL n K)
     (a : Idele K) (s : ℂ) : ℂ :=
   mirabolicCompletedNum Φ χ g a s / mirabolicDenom n χ a s
+
+theorem mirabolicRaw_factor {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (Φ : (Fin n → Adele K) → ℂ) (ω : CFT.Hecke K) (g : AdelicGL n K)
+    (a : Idele K) (s : ℂ) :
+    mirabolicRaw Φ ω g a s = ((determinantModulus n K g : ℝ) : ℂ)^s *
+      Thesis.Tate.rawWeight n (mirabolicTheta Φ g) ω a s := by
+  simp only [mirabolicRaw, mirabolicCompletedNum, mirabolicZeta, mirabolicDenom, mirabolicCentered,
+    Thesis.Tate.rawWeight, Thesis.Tate.centeredWeight, Complex.ofReal_pow, mul_div_assoc]
 
 /-- Canonical base idele `a₀ ∈ 𝔸_K^×` with `|a₀|_{𝔸_K} = exp 1 > 1`. -/
 def mirabolicBaseIdele (K : Type*) [Field K] [NumberField K] : Idele K :=
@@ -75,7 +82,15 @@ theorem one_lt_mirabolicBaseIdele_moduleCharacter (K : Type*) [Field K] [NumberF
 `E(g; Φ, χ, s)` on `ℂ`. -/
 def mirabolicEisenstein {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (Φ : (Fin n → Adele K) → ℂ) (χ : CFT.Hecke K) (g : AdelicGL n K) : ℂ → ℂ :=
-  toMeromorphicNFOn (mirabolicRaw Φ χ g (mirabolicBaseIdele K)) Set.univ
+  Thesis.Tate.completedWeight n (mirabolicTheta Φ g) χ (mirabolicBaseIdele K)
+    (fun s => ((determinantModulus n K g : ℝ) : ℂ)^s)
+
+theorem mirabolicEisenstein_eq_nf {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (Φ : (Fin n → Adele K) → ℂ) (ω : CFT.Hecke K) (g : AdelicGL n K) :
+    mirabolicEisenstein Φ ω g = toMeromorphicNFOn (mirabolicRaw Φ ω g (mirabolicBaseIdele K)) Set.univ := by
+  simp only [mirabolicEisenstein, Thesis.Tate.completedWeight]
+  congr 1
+  exact funext (fun s => (mirabolicRaw_factor Φ ω g _ s).symm)
 
 theorem mirabolicEisenstein_meromorphicNFOn {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (Φ : (Fin n → Adele K) → ℂ) (χ : CFT.Hecke K) (g : AdelicGL n K) :
@@ -85,7 +100,7 @@ theorem mirabolicEisenstein_meromorphicNFOn {n : ℕ} {K : Type*} [Field K] [Num
 theorem analyticAt_mirabolicDenom {K : Type*} [Field K] [NumberField K]
     (n : ℕ) (χ : CFT.Hecke K) (a : Idele K) (s : ℂ) :
     AnalyticAt ℂ (mirabolicDenom n χ a) s := by
-  unfold mirabolicDenom
+  unfold mirabolicDenom Thesis.Tate.denomWeight
   have h1 : AnalyticAt ℂ ((Thesis.Tate.delta χ a) ∘ fun z : ℂ => (n : ℂ) * z) s :=
     AnalyticAt.comp (Thesis.Tate.delta_analytic χ a ((n : ℂ) * s))
       (analyticAt_const.mul analyticAt_id)
@@ -97,68 +112,19 @@ theorem analyticAt_mirabolicDenom {K : Type*} [Field K] [NumberField K]
 theorem mirabolicDenom_ne_of_one_lt_re {K : Type*} [Field K] [NumberField K]
     {n : ℕ} (hn : 1 ≤ n) (χ : CFT.Hecke K) {a : Idele K}
     (ha : Idele.moduleCharacter a ≠ 1) {s : ℂ} (hs : 1 < s.re) :
-    mirabolicDenom n χ a s ≠ 0 := by
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (lt_of_lt_of_le zero_lt_one hn)
-  have hre1 : ((n : ℂ) * s).re ≠ 0 := by
-    simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
-    exact (mul_pos hn_pos (lt_trans zero_lt_one hs)).ne'
-  have hre2 : ((n : ℂ) * (s - 1)).re ≠ 0 := by
-    simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, Complex.sub_re,
-      Complex.one_re, zero_mul, sub_zero]
-    exact (mul_pos hn_pos (sub_pos.mpr hs)).ne'
-  exact mul_ne_zero (Thesis.Tate.delta_ne χ ha hre1)
-    (Thesis.Tate.delta_ne χ ha hre2)
+    mirabolicDenom n χ a s ≠ 0 :=
+  Thesis.Tate.denomWeight_ne hn χ ha hs
 
 theorem exists_mirabolicDenom_ne {K : Type*} [Field K] [NumberField K]
     {n : ℕ} (hn : 1 ≤ n) (χ : CFT.Hecke K) (s : ℂ)
     (hs : χ = 1 → s ≠ 0 ∧ s ≠ 1) :
-    ∃ a : Idele K, Idele.moduleCharacter a ≠ 1 ∧ mirabolicDenom n χ a s ≠ 0 := by
-  have hn_c : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hn_r : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  by_cases hs0 : s.re = 0
-  · obtain ⟨a, ha_ne, hdel1⟩ := Thesis.Tate.exists_delta_ne χ ((n : ℂ) * s)
-      (fun hχ => mul_ne_zero hn_c (hs hχ).1)
-    have hre2 : ((n : ℂ) * (s - 1)).re ≠ 0 := by
-      simp [hs0, hn_r]
-    exact ⟨a, ha_ne, mul_ne_zero hdel1 (Thesis.Tate.delta_ne χ ha_ne hre2)⟩
-  · obtain ⟨a, ha_ne, hdel2⟩ := Thesis.Tate.exists_delta_ne χ ((n : ℂ) * (s - 1))
-      (fun hχ => mul_ne_zero hn_c (sub_ne_zero.mpr (hs hχ).2))
-    have hre1 : ((n : ℂ) * s).re ≠ 0 := by
-      simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
-      exact mul_ne_zero hn_r hs0
-    exact ⟨a, ha_ne, mul_ne_zero (Thesis.Tate.delta_ne χ ha_ne hre1) hdel2⟩
+    ∃ a : Idele K, Idele.moduleCharacter a ≠ 1 ∧ mirabolicDenom n χ a s ≠ 0 :=
+  Thesis.Tate.exists_denomWeight_ne hn χ s hs
 
 theorem mirabolicDenom_dual {K : Type*} [Field K] [NumberField K]
     (n : ℕ) (χ : CFT.Hecke K) (a : Idele K) (s : ℂ) :
-    mirabolicDenom n χ⁻¹ a⁻¹ (1 - s) = mirabolicDenom n χ a s := by
-  have hfac1 : Thesis.Tate.delta χ⁻¹ a⁻¹ ((n : ℂ) * (1 - s)) =
-      Thesis.Tate.delta χ a ((n : ℂ) * (s - 1)) := by
-    unfold Thesis.Tate.delta
-    rw [inv_inv, CFT.Hecke.zetaTwist_apply, CFT.Hecke.zetaTwist_apply,
-      CFT.Hecke.inv_apply, ← map_inv χ, map_inv Idele.moduleCharacter]
-    have ha_pos : 0 < Idele.moduleCharacter a := Idele.moduleCharacter_pos a
-    have hcpow : ((Idele.moduleCharacter a : ℝ) : ℂ) ^ ((n : ℂ) * (1 - s)) =
-        (((Idele.moduleCharacter a : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * (s - 1)) := by
-      rw [← Complex.ofReal_inv, mirabolicReal_cpow_eq_exp ha_pos,
-        mirabolicReal_cpow_eq_exp (inv_pos.mpr ha_pos), Real.log_inv, Complex.ofReal_neg]
-      congr 1
-      ring
-    rw [hcpow, Complex.ofReal_inv]
-  have hfac2 : Thesis.Tate.delta χ⁻¹ a⁻¹ ((n : ℂ) * ((1 - s) - 1)) =
-      Thesis.Tate.delta χ a ((n : ℂ) * s) := by
-    unfold Thesis.Tate.delta
-    rw [inv_inv, CFT.Hecke.zetaTwist_apply, CFT.Hecke.zetaTwist_apply,
-      CFT.Hecke.inv_apply, ← map_inv χ, map_inv Idele.moduleCharacter]
-    have ha_pos : 0 < Idele.moduleCharacter a := Idele.moduleCharacter_pos a
-    have hcpow : ((Idele.moduleCharacter a : ℝ) : ℂ) ^ ((n : ℂ) * ((1 - s) - 1)) =
-        (((Idele.moduleCharacter a : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * s) := by
-      rw [← Complex.ofReal_inv, mirabolicReal_cpow_eq_exp ha_pos,
-        mirabolicReal_cpow_eq_exp (inv_pos.mpr ha_pos), Real.log_inv, Complex.ofReal_neg]
-      congr 1
-      ring
-    rw [hcpow, Complex.ofReal_inv]
-  unfold mirabolicDenom
-  rw [hfac1, hfac2, mul_comm]
+    mirabolicDenom n χ⁻¹ a⁻¹ (1 - s) = mirabolicDenom n χ a s :=
+  Thesis.Tate.denomWeight_dual χ n a s
 
 /-- Raw convergence of the rank-`n` Mirabolic zeta integral on `Re(s) > 1` (`n ≥ 1`). -/
 theorem integrable_mirabolicTheta_twist {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -235,72 +201,11 @@ theorem periodic_mirabolicTwist {K : Type*} [Field K] [NumberField K]
     Idele.Periodic (Thesis.Tate.twist F χ ((n : ℂ) * s)) :=
   Thesis.Tate.periodic_twist_of_periodic χ hF _
 
-private lemma integrable_diff_mirabolicTwist {K : Type*} [Field K] [NumberField K]
-    {F : Idele K → ℂ} (hF : Idele.Periodic F) {n : ℕ} {χ : CFT.Hecke K} {s : ℂ}
-    (hint : Integrable (Thesis.Tate.twist F χ ((n : ℂ) * s)) (Idele.classSlice K))
-    (a : Idele K) (k : ℂ) :
-    Integrable (Thesis.Tate.twist (Thesis.Tate.diff F a k) χ ((n : ℂ) * s))
-      (Idele.classSlice K) ∧
-      mirabolicZeta n (Thesis.Tate.diff F a k) χ s =
-        (1 - k * (χ.zetaTwist ((n : ℂ) * s)) a⁻¹) * mirabolicZeta n F χ s :=
-  Thesis.Tate.zeta_diff_of_integrable χ hF hint a k
-
-theorem mirabolicZeta_centered {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (χ : CFT.Hecke K) (g : AdelicGL n K) (a : Idele K) {s : ℂ} (hs : 1 < s.re) :
-    mirabolicZeta n (mirabolicCentered n (mirabolicTheta Φ g) a) χ s =
-      mirabolicDenom n χ a s * mirabolicZeta n (mirabolicTheta Φ g) χ s := by
-  have hper0 := mirabolicTheta_periodic Φ g
-  have hint0 := integrable_mirabolicTheta_twist hn hΦ χ g hs
-  obtain ⟨hint1, hval1⟩ := integrable_diff_mirabolicTwist hper0 hint0 a 1
-  have hper1 : Idele.Periodic (Thesis.Tate.diff (mirabolicTheta Φ g) a 1) := by
-    intro t x
-    dsimp only [Thesis.Tate.diff]
-    rw [← mul_assoc, hper0 t x, hper0 (a * t) x]
-  obtain ⟨_, hval2⟩ := integrable_diff_mirabolicTwist hper1 hint1 a
-    (((Idele.moduleCharacter a) ^ n : ℝ) : ℂ)
-  unfold mirabolicCentered
-  rw [hval2, hval1]
-  have hfac1 : (1 : ℂ) - 1 * (χ.zetaTwist ((n : ℂ) * s)) a⁻¹ =
-      Thesis.Tate.delta χ a ((n : ℂ) * s) := by
-    unfold Thesis.Tate.delta
-    ring
-  have hfac2 : (1 : ℂ) - (((Idele.moduleCharacter a) ^ n : ℝ) : ℂ) *
-        (χ.zetaTwist ((n : ℂ) * s)) a⁻¹ =
-      Thesis.Tate.delta χ a ((n : ℂ) * (s - 1)) := by
-    unfold Thesis.Tate.delta
-    rw [CFT.Hecke.zetaTwist_apply, CFT.Hecke.zetaTwist_apply, map_inv Idele.moduleCharacter]
-    have ha_pos : 0 < Idele.moduleCharacter a := Idele.moduleCharacter_pos a
-    have hcpow : (((Idele.moduleCharacter a) ^ n : ℝ) : ℂ) *
-        (((Idele.moduleCharacter a : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * s) =
-        (((Idele.moduleCharacter a : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * (s - 1)) := by
-      rw [← Complex.ofReal_inv, mirabolicReal_cpow_eq_exp (inv_pos.mpr ha_pos),
-        mirabolicReal_cpow_eq_exp (inv_pos.mpr ha_pos), Real.log_inv, Complex.ofReal_neg]
-      have hpow_exp : (((Idele.moduleCharacter a) ^ n : ℝ) : ℂ) =
-          Complex.exp ((n : ℂ) * (Real.log (Idele.moduleCharacter a) : ℂ)) := by
-        have h1 : (n : ℂ) * (Real.log (Idele.moduleCharacter a) : ℂ) =
-            ((n * Real.log (Idele.moduleCharacter a) : ℝ) : ℂ) := by push_cast; ring
-        rw [h1, ← Complex.ofReal_exp, ← Real.log_pow, Real.exp_log (pow_pos ha_pos n)]
-      rw [hpow_exp, ← Complex.exp_add]
-      congr 1
-      ring
-    simp only [Complex.ofReal_inv] at hcpow ⊢
-    calc (1 : ℂ) - (((Idele.moduleCharacter a) ^ n : ℝ) : ℂ) *
-            (↑(χ a⁻¹) * (((Idele.moduleCharacter a : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * s))
-        = 1 - ↑(χ a⁻¹) * ((((Idele.moduleCharacter a) ^ n : ℝ) : ℂ) *
-            (((Idele.moduleCharacter a : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * s)) := by ring
-      _ = 1 - ↑(χ a⁻¹) * (((Idele.moduleCharacter a : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * (s - 1)) := by
-            rw [hcpow]
-  rw [hfac1, hfac2]
-  unfold mirabolicDenom
-  ring
-
-
 theorem periodic_mirabolicCentered {n : ℕ} {K : Type*} [Field K] [NumberField K]
     {F : Idele K → ℂ} (hF : Idele.Periodic F) (a : Idele K) :
     Idele.Periodic (mirabolicCentered n F a) := by
   intro t x
-  dsimp only [mirabolicCentered, Thesis.Tate.diff]
+  dsimp only [mirabolicCentered, Thesis.Tate.centeredWeight, Thesis.Tate.diff]
   rw [← mul_assoc a t, ← mul_assoc a (a * t), hF t x, hF (a * t) x, hF (a * (a * t)) x]
 
 theorem mirabolicCentered_halfPlane {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -317,14 +222,8 @@ theorem mirabolicCentered_halfPlane {n : ℕ} {K : Type*} [Field K] [NumberField
   have he : (n : ℂ) * s = z := by
     change (n : ℂ) * (z / (n : ℂ)) = z
     field_simp [show (n : ℂ) ≠ 0 by exact_mod_cast Nat.ne_of_gt hn]
-  have hper := mirabolicTheta_periodic Φ g
-  have hint := integrable_mirabolicTheta_twist hn hΦ χ g hs
-  have h₁ := (integrable_diff_mirabolicTwist hper hint a 1).1
-  have hper' : Idele.Periodic (Thesis.Tate.diff (mirabolicTheta Φ g) a 1) := by
-    intro t x
-    dsimp only [Thesis.Tate.diff]
-    rw [← mul_assoc, hper t x, hper (a * t) x]
-  have h₂ := (integrable_diff_mirabolicTwist hper' h₁ a (((Idele.moduleCharacter a)^n : ℝ) : ℂ)).1
-  simpa only [mirabolicCentered, he] using h₂
+  have h := (Thesis.Tate.zeta_centeredWeight χ n (mirabolicTheta_periodic Φ g) (s := s)
+    (integrable_mirabolicTheta_twist hn hΦ χ g hs) a).1
+  simpa only [mirabolicCentered, he] using h
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

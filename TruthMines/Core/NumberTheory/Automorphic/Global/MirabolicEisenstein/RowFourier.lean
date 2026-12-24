@@ -64,12 +64,6 @@ def rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
   ext j
   simp [rowScaleRight]
 
-@[simp] theorem rowScaleRight_one_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    (x : Fin n → Adele K) :
-    rowScaleRight 1 1 x = x := by
-  ext j
-  simp [rowScaleRight]
-
 theorem rowScaleRight_place {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (t : Idele K) (g : AdelicGL n K) (x : Fin n → Adele K) (v : Place K) :
     (fun j : Fin n => rowScaleRight t g x j v) =
@@ -318,19 +312,19 @@ private theorem finprod_localRowScaleMod {n : ℕ} {K : Type*} [Field K] [Number
     apply hv
     rw [h1, one_pow]
   have hd_fin : Function.HasFiniteMulSupport
-      (fun v : Place K => v.moduleCharacter ((adelicGLDetIdele g v : v.Completionˣ) : v.Completion)) :=
-    Idele.finite_moduleCharacter (adelicGLDetIdele g)
+      (fun v : Place K => v.moduleCharacter (((Idele.unitsEquiv.symm (GeneralLinearGroup.det g)) v : v.Completionˣ) : v.Completion)) :=
+    Idele.finite_moduleCharacter ((Idele.unitsEquiv.symm (GeneralLinearGroup.det g)))
   have heq : (fun v : Place K => localRowScaleMod v (t v) (adelicGLEval n v g)) =
       fun v : Place K =>
         v.moduleCharacter (t v : v.Completion) ^ n *
-          v.moduleCharacter ((adelicGLDetIdele g v : v.Completionˣ) : v.Completion) := by
+          v.moduleCharacter (((Idele.unitsEquiv.symm (GeneralLinearGroup.det g)) v : v.Completionˣ) : v.Completion) := by
     funext v
     unfold localRowScaleMod
     rw [adelicGLDetIdele_val_place]
   rw [heq]
   refine ⟨ht_fin.mul hd_fin, ?_⟩
   rw [finprod_mul_distrib ht_fin hd_fin, ← finprod_pow (Idele.finite_moduleCharacter t),
-    ← Idele.moduleCharacter_def t, ← Idele.moduleCharacter_def (adelicGLDetIdele g)]
+    ← Idele.moduleCharacter_def t, ← Idele.moduleCharacter_def ((Idele.unitsEquiv.symm (GeneralLinearGroup.det g)))]
   rfl
 
 /-- Exact global Fourier Jacobian on `SchwartzBruhat (Fin n) K` under `rowScaleRight t g`:

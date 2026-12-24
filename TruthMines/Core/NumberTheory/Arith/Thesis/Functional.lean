@@ -141,6 +141,10 @@ lemma Pair.center_analytic (hp : Pair f g 0 0) (hf : Regular f) (hg : Regular g)
 
 def diff (f : Idele K → ℂ) (a : Idele K) (k : ℂ) (t) := f t - k * f (a*t)
 
+/-- Remove the two constant terms for inversion of integral weight `w`. -/
+def centeredWeight (w : ℕ) (f : Idele K → ℂ) (a : Idele K) :=
+  diff (diff f a 1) a (((moduleCharacter a)^w : ℝ) : ℂ)
+
 lemma Pair.diff (hp : Pair f g u v) (a : Idele K) (k : ℂ) :
     Pair (diff f a k) (diff g a⁻¹ (k / moduleCharacter a)) ((1-k)*u)
       ((1 - k/moduleCharacter a)*v) := by
@@ -229,6 +233,16 @@ def delta (a : Idele K) (s : ℂ) : ℂ :=
 def denom (a : Idele K) (s : ℂ) : ℂ :=
   delta ψ a s * delta ψ a (s-1)
 
+/-- Double Mellin denominator in the normalized variable `s` (Mellin exponent `w*s`). -/
+def denomWeight (w : ℕ) (a : Idele K) (s : ℂ) : ℂ :=
+  delta ψ a ((w : ℂ) * s) * delta ψ a ((w : ℂ) * (s - 1))
+
+@[simp] lemma denomWeight_one (a : Idele K) (s : ℂ) : denomWeight ψ 1 a s = denom ψ a s := by
+  simp [denomWeight, denom]
+
+@[simp] lemma centeredWeight_one (f : Idele K → ℂ) (a : Idele K) :
+    centeredWeight 1 f a = centered f a := by simp [centeredWeight, centered]
+
 lemma exists_delta_ne (s : ℂ) (hs : ψ = 1 → s ≠ 0) :
     ∃ a, moduleCharacter a ≠ 1 ∧ delta ψ a s ≠ 0 := by
   by_contra! h
@@ -263,18 +277,47 @@ lemma delta_ne {a : Idele K} (ha : moduleCharacter a ≠ 1)
   rw [Hecke.norm_zetaTwist, Real.log_rpow (moduleCharacter_pos _), norm_one, Real.log_one] at h
   exact mul_ne_zero hs (Real.log_ne_zero_of_pos_of_ne_one (moduleCharacter_pos _) ha) h
 
+lemma denomWeight_ne
+    {n : ℕ} (hn : 1 ≤ n) (χ : CFT.Hecke K) {a : Idele K}
+    (ha : Idele.moduleCharacter a ≠ 1) {s : ℂ} (hs : 1 < s.re) :
+    denomWeight χ n a s ≠ 0 := by
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (lt_of_lt_of_le zero_lt_one hn)
+  have hre1 : ((n : ℂ) * s).re ≠ 0 := by
+    simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
+    exact (mul_pos hn_pos (lt_trans zero_lt_one hs)).ne'
+  have hre2 : ((n : ℂ) * (s - 1)).re ≠ 0 := by
+    simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, Complex.sub_re,
+      Complex.one_re, zero_mul, sub_zero]
+    exact (mul_pos hn_pos (sub_pos.mpr hs)).ne'
+  exact mul_ne_zero (delta_ne χ ha hre1)
+    (delta_ne χ ha hre2)
+
+lemma exists_denomWeight_ne
+    {n : ℕ} (hn : 1 ≤ n) (χ : CFT.Hecke K) (s : ℂ)
+    (hs : χ = 1 → s ≠ 0 ∧ s ≠ 1) :
+    ∃ a : Idele K, Idele.moduleCharacter a ≠ 1 ∧ denomWeight χ n a s ≠ 0 := by
+  have hn_c : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hn_r : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  by_cases hs0 : s.re = 0
+  · obtain ⟨a, ha_ne, hdel1⟩ := exists_delta_ne χ ((n : ℂ) * s)
+      (fun hχ => mul_ne_zero hn_c (hs hχ).1)
+    have hre2 : ((n : ℂ) * (s - 1)).re ≠ 0 := by
+      simp [hs0, hn_r]
+    exact ⟨a, ha_ne, mul_ne_zero hdel1 (delta_ne χ ha_ne hre2)⟩
+  · obtain ⟨a, ha_ne, hdel2⟩ := exists_delta_ne χ ((n : ℂ) * (s - 1))
+      (fun hχ => mul_ne_zero hn_c (sub_ne_zero.mpr (hs hχ).2))
+    have hre1 : ((n : ℂ) * s).re ≠ 0 := by
+      simp only [Complex.mul_re, Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
+      exact mul_ne_zero hn_r hs0
+    exact ⟨a, ha_ne, mul_ne_zero (delta_ne χ ha_ne hre1) hdel2⟩
+
 lemma denom_ne {a : Idele K} (ha : moduleCharacter a ≠ 1)
-    {s : ℂ} (hs : 1 < s.re) : denom ψ a s ≠ 0 :=
-  mul_ne_zero (delta_ne ψ ha (by linarith))
-    (delta_ne ψ ha (by rw [Complex.sub_re, Complex.one_re]; linarith))
+    {s : ℂ} (hs : 1 < s.re) : denom ψ a s ≠ 0 := by
+  simpa only [denomWeight_one] using denomWeight_ne (by decide : 1 ≤ 1) ψ ha hs
 
 lemma exists_denom_ne (s : ℂ) (hs : ψ = 1 → s ≠ 0 ∧ s ≠ 1) :
     ∃ a, moduleCharacter a ≠ 1 ∧ denom ψ a s ≠ 0 := by
-  by_cases h : s.re = 0
-  · obtain ⟨a,ha,hsa⟩ := exists_delta_ne ψ s (fun he => (hs he).1)
-    exact ⟨a, ha, mul_ne_zero hsa (delta_ne ψ ha (by simp [h]))⟩
-  obtain ⟨a,ha,hsa⟩ := exists_delta_ne ψ (s-1) (fun he => sub_ne_zero.mpr (hs he).2)
-  exact ⟨a, ha, mul_ne_zero (delta_ne ψ ha h) hsa⟩
+  simpa only [denomWeight_one] using exists_denomWeight_ne (by decide : 1 ≤ 1) ψ s hs
 
 lemma delta_analytic (a : Idele K) (s) : AnalyticAt ℂ (delta ψ a) s := by
   unfold delta
@@ -317,30 +360,114 @@ lemma denom_order {a : Idele K} (ha : moduleCharacter a ≠ 1)
   · rw [ho, hn (by simp), add_zero]
   · rw [sub_self, ho, hn (by simp), zero_add]
 
-lemma delta_shift (a : Idele K) (s) :
-    delta ψ a (s-1) = 1 - moduleCharacter a * ψ.zetaTwist s a⁻¹ := by
+lemma delta_neg_dual (a : Idele K) (z : ℂ) :
+    delta ψ⁻¹ a⁻¹ (-z) = delta ψ a z := by
+  unfold delta
+  rw [inv_inv, Hecke.zetaTwist_apply, Hecke.zetaTwist_apply, Hecke.inv_apply,
+    ← map_inv ψ, map_inv moduleCharacter, Complex.ofReal_inv, Complex.cpow_neg,
+    Complex.inv_cpow _ _ (by rw [Complex.arg_ofReal_of_nonneg (moduleCharacter_pos a).le]; exact Real.pi_pos.ne)]
+
+lemma delta_shift_weight (w : ℕ) (a : Idele K) (z : ℂ) :
+    delta ψ a (z-w) = 1 - (moduleCharacter a : ℂ)^w * ψ.zetaTwist z a⁻¹ := by
   rw [delta, Hecke.zetaTwist_apply, Hecke.zetaTwist_apply,
-    Complex.cpow_sub _ _ (mc_ne _), Complex.cpow_one,
-    map_inv moduleCharacter, Complex.ofReal_inv, div_eq_mul_inv, inv_inv]
+    Complex.cpow_sub _ _ (mc_ne _), Complex.cpow_natCast, map_inv moduleCharacter,
+    Complex.ofReal_inv, inv_pow, div_inv_eq_mul]
   ring
+
+lemma delta_shift (a : Idele K) (z : ℂ) :
+    delta ψ a (z-1) = 1 - moduleCharacter a * ψ.zetaTwist z a⁻¹ := by
+  simpa only [Nat.cast_one, pow_one] using delta_shift_weight ψ 1 a z
+
+lemma denomWeight_dual (w : ℕ) (a : Idele K) (s : ℂ) :
+    denomWeight ψ⁻¹ w a⁻¹ (1-s) = denomWeight ψ w a s := by
+  unfold denomWeight
+  rw [show (w:ℂ)*(1-s) = -((w:ℂ)*(s-1)) by ring,
+    show (w:ℂ)*((1-s)-1) = -((w:ℂ)*s) by ring, delta_neg_dual, delta_neg_dual, mul_comm]
 
 lemma denom_dual (a : Idele K) (s) :
     denom ψ⁻¹ a⁻¹ (1-s) = denom ψ a s := by
-  rw [denom, denom, delta_shift, delta_shift]
-  simp only [delta]
-  rw [show ψ⁻¹.zetaTwist (1-s) a⁻¹⁻¹ = _ from twist_invert ψ s a⁻¹, map_inv, Complex.ofReal_inv,
-    inv_inv, inv_mul_cancel_left₀ (mc_ne _), mul_comm]
+  simpa only [denomWeight_one] using denomWeight_dual ψ 1 a s
+
+/-- Both centered integrability and the exact two-shift factor hold at each
+integrable parameter, independently of the automorphic origin of the test. -/
+lemma zeta_centeredWeight (w : ℕ) (hf : Periodic f) {s : ℂ}
+    (hi : Integrable (twist f ψ ((w : ℂ)*s)) (classSlice K)) (a : Idele K) :
+    Integrable (twist (centeredWeight w f a) ψ ((w : ℂ)*s)) (classSlice K) ∧
+    zeta (centeredWeight w f a) ψ ((w : ℂ)*s) = denomWeight ψ w a s * zeta f ψ ((w : ℂ)*s) := by
+  simp only [centeredWeight, Complex.ofReal_pow]
+  obtain ⟨h₁, e₁⟩ := zeta_diff_of_integrable ψ hf hi a 1
+  have hp : Periodic (diff f a 1) := by
+    intro t x
+    unfold diff
+    rw [← mul_assoc, hf, hf]
+  obtain ⟨h₂, e₂⟩ := zeta_diff_of_integrable ψ hp h₁ a ((moduleCharacter a : ℂ)^w)
+  refine ⟨h₂, ?_⟩
+  unfold denomWeight
+  rw [e₂, e₁, show (w:ℂ)*(s-1) = (w:ℂ)*s-w by ring, delta_shift_weight, delta, one_mul]
+  ring
 
 lemma Regular.zeta_centered (hf : Regular f) (a : Idele K) {s : ℂ} (hs : 1 < s.re) :
     zeta (Tate.centered f a) ψ s = denom ψ a s * zeta f ψ s := by
-  rw [Tate.centered, (hf.diff ..).zeta_diff _ _ _ hs, hf.zeta_diff _ _ _ hs, one_mul,
-    denom, delta_shift, delta, ← mul_assoc, mul_comm (1 - (moduleCharacter a : ℂ) * _)]
+  have hI : Integrable (twist f ψ (((1 : ℕ) : ℂ) * s)) (classSlice K) := by
+    rw [Nat.cast_one, one_mul]
+    exact hf.int ψ hs
+  simpa only [Nat.cast_one, one_mul, centeredWeight_one, denomWeight_one] using
+    (zeta_centeredWeight ψ 1 hf.periodic (s := s) hI a).2
 
 def raw (f : Idele K → ℂ) (ψ : Hecke K) (a : Idele K) : ℂ → ℂ :=
   zeta (centered f a) ψ / denom ψ a
 
 def completed (f : Idele K → ℂ) (ψ : Hecke K) : ℂ → ℂ :=
   toMeromorphicNFOn (raw f ψ (exists_mc_ne K).choose) univ
+
+/-- Scalar regularized Mellin quotient for inversion weight `w`, with normalized
+parameter `s` so the actual idèlic Mellin exponent is `w*s`. -/
+def rawWeight (w : ℕ) (f : Idele K → ℂ) (ψ : Hecke K) (a : Idele K) (s : ℂ) : ℂ :=
+  zeta (centeredWeight w f a) ψ ((w : ℂ)*s) / denomWeight ψ w a s
+
+/-- Complete the weighted scalar Mellin quotient with its external analytic normalization
+(e.g. the adelic determinant prefactor). The spectral and Haar normalizations remain separate. -/
+def completedWeight (w : ℕ) (f : Idele K → ℂ) (ψ : Hecke K) (a : Idele K)
+    (factor : ℂ → ℂ) : ℂ → ℂ :=
+  toMeromorphicNFOn (fun s => factor s * rawWeight w f ψ a s) univ
+
+@[simp] lemma rawWeight_one (f : Idele K → ℂ) (ψ : Hecke K) (a : Idele K) :
+    rawWeight 1 f ψ a = raw f ψ a := by
+  funext s
+  simp [rawWeight, raw]
+
+lemma completedWeight_one (f : Idele K → ℂ) (ψ : Hecke K) :
+    completedWeight 1 f ψ (exists_mc_ne K).choose (fun _ => 1) = completed f ψ := by
+  simp [completedWeight, completed]
+
+lemma rawWeight_eq (w : ℕ) (hf : Periodic f) {s : ℂ}
+    (hi : Integrable (twist f ψ ((w:ℂ)*s)) (classSlice K)) {a : Idele K}
+    (hd : denomWeight ψ w a s ≠ 0) : rawWeight w f ψ a s = zeta f ψ ((w:ℂ)*s) := by
+  rw [rawWeight, (zeta_centeredWeight ψ w hf hi a).2, mul_div_cancel_left₀ _ hd]
+
+/-- Two raw Mellin quotients agreeing in the convergent half-plane determine the
+same punctured germ everywhere, including the exceptional poles. -/
+lemma normalized_eq_raw_of_rightHalfPlane {F G : ℂ → ℂ} (hF : MeromorphicOn F univ)
+    (hG : MeromorphicOn G univ) (he : ∀ z : ℂ, 1 < z.re → F z = G z) (s : ℂ) :
+    toMeromorphicNFOn F univ =ᶠ[𝓝[≠] s] G := by
+  refine (hF.toMeromorphicNFOn_eq_self_on_nhdsNE (mem_univ _)).trans
+    (mero_eq (x := 2) hF hG ?_ s)
+  filter_upwards [mem_nhdsWithin_of_mem_nhds (Complex.continuous_re.continuousAt.eventually
+    (lt_mem_nhds (show 1 < (2:ℂ).re by norm_num)))] with t ht
+  exact he t ht
+
+/-- A Poisson reflection identity of raw quotients passes to their normalized
+meromorphic representatives, including at poles. Used in weights one and higher. -/
+lemma reflect_of_raw_germs {F G P Q : ℂ → ℂ} {s : ℂ} (hF : MeromorphicNFAt F s)
+    (hG : MeromorphicNFAt G (1-s)) (hf : F =ᶠ[𝓝[≠] s] P)
+    (hg : G =ᶠ[𝓝[≠] (1-s)] Q) (hraw : ∀ z, P z = Q (1-z)) : F s = G (1-s) := by
+  let j := fun t : ℂ => 1-t
+  have hj : AnalyticAt ℂ j s := analyticAt_const.sub analyticAt_id
+  have ht : Tendsto j (𝓝[≠] s) (𝓝[≠] (j s)) :=
+    hj.continuousAt.continuousWithinAt.tendsto_nhdsWithin (fun t h => mt (sub_right_inj.mp) h)
+  refine mero_eval hF (hG.comp_analyticAt hj) ?_
+  filter_upwards [hf, ht.eventually hg] with t h₁ h₂
+  exact h₁.trans ((hraw t).trans h₂.symm)
 
 lemma completed_nf (f : Idele K → ℂ) (ψ : Hecke K) :
     MeromorphicNFOn (completed f ψ) univ :=
@@ -374,11 +501,8 @@ lemma completed_eq_raw (h : ZetaPair f g) {a : Idele K} (ha : moduleCharacter a 
     completed f ψ =ᶠ[𝓝[≠] s] raw f ψ a := by
   let b := (exists_mc_ne K).choose
   have hb : moduleCharacter b ≠ 1 := (exists_mc_ne K).choose_spec
-  refine ((h.raw_mero ψ b).toMeromorphicNFOn_eq_self_on_nhdsNE (mem_univ _)).trans
-    (mero_eq (x := 2) (h.raw_mero ψ b) (h.raw_mero ψ a) ?_ s)
-  filter_upwards [mem_nhdsWithin_of_mem_nhds (Complex.continuous_re.continuousAt.eventually
-    (lt_mem_nhds (show 1 < (2:ℂ).re by norm_num)))] with t ht
-  exact (h.left.raw_eq ψ hb ht).trans (h.left.raw_eq ψ ha ht).symm
+  refine normalized_eq_raw_of_rightHalfPlane (h.raw_mero ψ b) (h.raw_mero ψ a) ?_ s
+  exact fun t ht => (h.left.raw_eq ψ hb ht).trans (h.left.raw_eq ψ ha ht).symm
 
 lemma completed_eq (h : ZetaPair f g) {s : ℂ} (hs : 1 < s.re) :
     completed f ψ s = zeta f ψ s := by
@@ -405,19 +529,14 @@ lemma completed_order (h : ZetaPair f g) {s : ℂ} (hs : s = 0 ∨ s = 1) :
 
 lemma completed_fe (h : ZetaPair f g) (s : ℂ) :
     completed f ψ s = completed g ψ⁻¹ (1-s) := by
-  let j := fun t : ℂ => 1-t
-  have hj : AnalyticAt ℂ j s := analyticAt_const.sub analyticAt_id
-  have ht : Tendsto j (𝓝[≠] s) (𝓝[≠] (j s)) :=
-    hj.continuousAt.continuousWithinAt.tendsto_nhdsWithin (fun t h => mt (sub_right_inj.mp) h)
   obtain ⟨a, ha⟩ := exists_mc_ne K
   have ha' : moduleCharacter a⁻¹ ≠ 1 := by rwa [map_inv, Ne, inv_eq_one]
-  refine mero_eval (completed_nf f ψ (mem_univ _))
-    ((completed_nf g ψ⁻¹ (mem_univ _)).comp_analyticAt hj) ?_
+  apply reflect_of_raw_germs (completed_nf f ψ (mem_univ _))
+    (completed_nf g ψ⁻¹ (mem_univ _)) (h.completed_eq_raw ψ ha s)
+    (h.symm.completed_eq_raw ψ⁻¹ ha' (1-s))
+  intro z
   obtain ⟨_, _, hp⟩ := h.pair
-  filter_upwards [h.completed_eq_raw ψ ha s,
-    ht.eventually (h.symm.completed_eq_raw ψ⁻¹ ha' (j s))] with t h₁ h₂
-  rw [h₁, Function.comp_apply, h₂]
-  dsimp only [j, raw, Pi.div_apply]
+  dsimp only [raw, Pi.div_apply]
   rw [denom_dual, (hp.centered a).center_zeta ψ (h.right.centered _)]
 
 end ZetaPair

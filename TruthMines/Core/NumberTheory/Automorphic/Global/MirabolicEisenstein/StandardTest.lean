@@ -108,6 +108,45 @@ theorem mirabolicEisenstein_standardTest_pole {n : ℕ} {K : Type*} [Field K] [N
   (mirabolicEisenstein_meromorphicOrderAt_one hn (standardVectorTest_mem_schwartzBruhat n K)
     (by rw [vecFourier_standardVectorTest_zero]; exact one_ne_zero) g).2
 
+/-- In rank one the rational nonzero-vector periodization of a scalar pure tensor
+is the existing idèlic theta series, not a second choice of Haar or additive character. -/
+theorem mirabolicTheta_scalarTensor {K : Type*} [Field K] [NumberField K]
+    (f : Thesis.Tests K) :
+    mirabolicTheta (fun x : Fin 1 → Adele K => Thesis.tensor f (x 0)) 1 =
+      Thesis.thetaStar f := by
+  let e : {x : Fin 1 → K // x ≠ 0} ≃ Kˣ :=
+    { toFun := fun x => Units.mk0 (x.val 0) (fun h => x.property (by
+        funext j
+        rw [Subsingleton.elim j 0]
+        exact h))
+      invFun := fun u => ⟨fun _ => u.val, fun h => u.ne_zero (congrFun h 0)⟩
+      left_inv := fun x => Subtype.ext (funext fun j => congrArg x.val (Subsingleton.elim 0 j))
+      right_inv := fun u => Units.ext rfl }
+  funext t
+  unfold mirabolicTheta Thesis.thetaStar Idele.periodize
+  refine Eq.trans (tsum_congr fun x => ?_) (e.tsum_eq
+    (fun u : Kˣ => Thesis.tensor f (Idele.toAdele (t * Idele.diag u))))
+  simp only [rowScaleRight, Units.val_one, Matrix.vecMul_one, diagVec, map_mul, Idele.toAdele_diag]
+  rfl
+
+/-- All scalar Tate test tensors, including the pre-existing standard test of every
+finite-order Hecke character, give *exactly* its prior `Thesis.Z` on the whole plane. -/
+theorem mirabolicEisenstein_scalarTensor_eq_Z {K : Type*} [Field K] [NumberField K]
+    {f : Thesis.Tests K} (hf : Thesis.Test f) (χ : CFT.Hecke K) :
+    mirabolicEisenstein (fun x : Fin 1 → Adele K => Thesis.tensor f (x 0)) χ 1 = Thesis.Z f χ := by
+  let a := mirabolicBaseIdele K
+  have hraw : mirabolicRaw (fun x : Fin 1 → Adele K => Thesis.tensor f (x 0)) χ 1 a =
+      Thesis.Tate.raw (Thesis.thetaStar f) χ a := by
+    funext z
+    simp [mirabolicRaw, mirabolicCompletedNum, mirabolicZeta, mirabolicCentered, Thesis.Tate.centeredWeight, mirabolicDenom,
+      Thesis.Tate.raw, Thesis.Tate.centered, Thesis.Tate.denom, mirabolicTheta_scalarTensor]
+  rw [mirabolicEisenstein_eq_nf]
+  change toMeromorphicNFOn (mirabolicRaw _ χ 1 a) Set.univ = _
+  rw [hraw]
+  apply Thesis.meroNF_ext (meromorphicNFOn_toMeromorphicNFOn ..) (Thesis.Z_nf f χ)
+  exact ((hf.zetaPair.raw_mero χ a).toMeromorphicNFOn_eq_self_on_nhdsNE (Set.mem_univ (2:ℂ))).trans
+    (hf.zetaPair.completed_eq_raw χ (one_lt_mirabolicBaseIdele_moduleCharacter K).ne' 2).symm
+
 /-- The rank-`n` residue in *the existing scalar Tate normalization*: subtract the scalar
 Tate continuation of the standard rank-one theta test with coefficient `Φ̂(0)/n`; the
 residue is zero. No independently scaled Haar measure or unspecified proportionality remains. -/

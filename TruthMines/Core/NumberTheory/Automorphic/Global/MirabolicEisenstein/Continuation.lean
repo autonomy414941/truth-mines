@@ -90,7 +90,7 @@ theorem integrable_mirabolicCentered_twist {n : ℕ} {K : Type*} [Field K] [Numb
     have hz : mirabolicCentered 0 (mirabolicTheta Φ g) a = 0 := by
       rw [hzero]
       funext t
-      simp [mirabolicCentered, Thesis.Tate.diff]
+      simp [mirabolicCentered, Thesis.Tate.centeredWeight, Thesis.Tate.diff]
     rw [hz]
     have hz' : Thesis.Tate.twist (0 : Idele K → ℂ) χ ((0 : ℂ) * s) = 0 := by
       funext t
