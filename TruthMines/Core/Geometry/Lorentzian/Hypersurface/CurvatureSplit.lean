@@ -28,6 +28,33 @@ local notation "Bilin" => (X →L[ℝ] X →L[ℝ] ℝ)
 local notation "ConnS" => CovariantDerivative Iₛ X (TangentSpace Iₛ : S → Type _)
 local notation "Conn" => CovariantDerivative Iₘ V (TangentSpace Iₘ : M → Type _)
 
+namespace AtlasChart
+
+/-- The true chart coefficients of a covariant two-tensor. -/
+def formInChart (c : OpenPartialHomeomorph S X)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ) (y : X) (v w : X) : ℝ :=
+  K (c.symm y) (AtlasChart.field c v (c.symm y)) (AtlasChart.field c w (c.symm y))
+
+theorem formInChart_smooth (c : OpenPartialHomeomorph S X)
+    (hc : c ∈ IsManifold.maximalAtlas Iₛ ∞ S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
+    (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
+      (fun s => TotalSpace.mk' Bilin s (K s)))
+    (v w : X) :
+    ContDiffOn ℝ ∞ (fun y => formInChart c K y v w) c.target := by
+  intro y hy
+  let s := c.symm y
+  have hs := c.map_target hy
+  have hh : ContMDiffAt Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,ℝ)) ∞ (fun q =>
+      TotalSpace.mk' ℝ (E := Bundle.Trivial S ℝ) q
+        (K q (AtlasChart.field c v q) (AtlasChart.field c w q))) s :=
+    (smoothK s).clm_bundle_apply₂ (AtlasChart.field_smooth c hc v hs)
+      (AtlasChart.field_smooth c hc w hs)
+  exact (((Bundle.contMDiffAt_section s).mp hh).comp y
+    (contMDiffAt_symm_of_mem_maximalAtlas hc hy)).contDiffAt.contDiffWithinAt
+
+end AtlasChart
+
 namespace SpacelikeMarking.GaussianPatch
 variable {m : SpacelikeMarking G X S}
   {D : CovariantDerivative 𝓘(ℝ,V) V (TangentSpace 𝓘(ℝ,V) : M → Type _)}
@@ -36,25 +63,15 @@ variable {m : SpacelikeMarking G X S}
   (C : CovariantDerivative 𝓘(ℝ,X) X (TangentSpace 𝓘(ℝ,X) : S → Type _))
 
 /-- The true chart coefficients of the signed second fundamental form. -/
-def formInChart (y : X) (v w : X) : ℝ :=
-  K (A.u.symm y) (AtlasChart.field A.u v (A.u.symm y)) (AtlasChart.field A.u w (A.u.symm y))
+def formInChart (y : X) (v w : X) : ℝ := AtlasChart.formInChart A.u K y v w
 
 omit [CompleteSpace V] [FiniteDimensional ℝ V] in
 theorem formInChart_smooth
     (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
       (fun s => TotalSpace.mk' Bilin s (K s)))
     (v w : X) :
-    ContDiffOn ℝ ∞ (fun y => A.formInChart K y v w) A.u.target := by
-  intro y hy
-  let s := A.u.symm y
-  have hs := A.u.map_target hy
-  have hh : ContMDiffAt Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,ℝ)) ∞ (fun q =>
-      TotalSpace.mk' ℝ (E := Bundle.Trivial S ℝ) q
-        (K q (AtlasChart.field A.u v q) (AtlasChart.field A.u w q))) s :=
-    (smoothK s).clm_bundle_apply₂ (AtlasChart.field_smooth A.u A.u_atlas v hs)
-      (AtlasChart.field_smooth A.u A.u_atlas w hs)
-  exact (((Bundle.contMDiffAt_section s).mp hh).comp y
-    (contMDiffAt_symm_of_mem_maximalAtlas A.u_atlas hy)).contDiffAt.contDiffWithinAt
+    ContDiffOn ℝ ∞ (fun y => A.formInChart K y v w) A.u.target :=
+  AtlasChart.formInChart_smooth A.u A.u_atlas K smoothK v w
 
 /-- Restriction to the actual slice gives the full ambient symbol's spatial
 directional derivative, including its normal component. -/

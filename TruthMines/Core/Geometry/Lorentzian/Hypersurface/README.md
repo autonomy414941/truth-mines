@@ -49,3 +49,23 @@ vacuum constraints at any point where the ambient Ricci tensor is zero.
 existing intrinsic vacuum predicate. Arbitrary finite spatial dimensions
 are covered, without compactness, a single global chart, a prior
 coordinate metric, or a Cauchy or Einstein evolution assumption.
+
+## Intrinsic initial data and the converse evolution theorem
+
+[InitialData.lean](InitialData.lean) defines `VacuumInitialData` directly on
+an arbitrary smooth spatial manifold: a positive intrinsic metric, a smooth
+symmetric second form and the genuine Hamiltonian/momentum equations. The
+shared [MetricContractions.lean](MetricContractions.lean),
+[ChartData.lean](ChartData.lean) and
+[CovariantSecondTensor.lean](CovariantSecondTensor.lean) identify the ordinary
+inverse-Gram contractions and chart covariant derivatives with their actual
+tangent versions. The generalized mean curvature is the same trace and
+trace differentiation theorem as above, not a new coordinate proxy.
+[InitialDataChart](../../../../VacuumTrappedSurfaces/InitialDataChart.lean)
+uses the existing marked-development `formCoordinates` for both initial
+tensors and identifies its metric entries with `ManifoldDivergence.chartGram`
+on every boundaryless chart. [ChartGramPosDef](../ChartGramPosDef.lean) gives
+the shared basis positivity proof used by both the established boundary
+geometry and the initial-data bridge. This proves that all actual
+three-dimensional atlas charts satisfy the existing Einstein PDE constraints. The converse whole-slice evolution result is
+[WholeInitialCauchyDevelopment](../../../../VacuumTrappedSurfaces/WholeInitialCauchyDevelopment.lean).
