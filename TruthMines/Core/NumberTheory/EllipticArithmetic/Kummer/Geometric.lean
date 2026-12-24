@@ -55,7 +55,7 @@ private theorem basicOpen_subset_range_of_injective
       exact x.asIdeal.zero_mem
     · simpa only [PrimeSpectrum.basicOpen_eq_zeroLocus_compl, Set.mem_compl_iff] using hx
 
-theorem finite_exceptional_specializations
+public theorem finite_exceptional_specializations
     {F A : Type*} [Field F] [IsAlgClosed F] [CommRing A] [IsDomain A]
     [Algebra F A] [Algebra.FiniteType F A]
     (f : F[X] →ₐ[F] A) (hf : Function.Injective f) :
@@ -139,7 +139,7 @@ variable {F : Type*} [Field F] [IsAlgClosed F] [Infinite F] [DecidableEq F]
   (W : WeierstrassCurve.Affine F) [W.IsElliptic]
 
 omit [Infinite F] [DecidableEq F] in
-private theorem point_of_given_x (x : F) : ∃ y : F, W.Nonsingular x y := by
+public theorem point_of_given_x (x : F) : ∃ y : F, W.Nonsingular x y := by
   let p : F[X] := X^2 + C (W.a₁*x+W.a₃)*X - C (x^3+W.a₂*x^2+W.a₄*x+W.a₆)
   have hc : p.coeff 2 = 1 := by
     simp only [p, coeff_sub, coeff_add, coeff_X_pow_self, coeff_mul_X, coeff_C,
@@ -164,7 +164,7 @@ private theorem infinite_points : Infinite W.Point := by
   exact ⟨Point.some x y hy,rfl⟩
 
 omit [IsAlgClosed F] [Infinite F] [DecidableEq F] [W.IsElliptic] in
-private theorem finite_xRep_fiber (r : Fin 2 → F) :
+public theorem finite_xRep_fiber (r : Fin 2 → F) :
     (Point.xRep (W' := W) ⁻¹' {r}).Finite := by
   by_cases h : ∃ P : W.Point, P.xRep = r
   · obtain ⟨P,hP⟩ := h
@@ -174,17 +174,14 @@ private theorem finite_xRep_fiber (r : Fin 2 → F) :
     exact Set.mem_insert_iff.mpr (Point.eq_or_eq_neg_of_xRep_eq_xRep he)
   · exact Set.finite_empty.subset (fun Q hQ => (h ⟨Q,Set.mem_singleton_iff.mp hQ⟩).elim)
 
-/-- It suffices to show that multiplication hits all but finitely many affine
-abscissae: the image is a subgroup stable under negation, so both points over
-each of those abscissae are already in the image. -/
-theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finite)
-    (h : ∀ x ∉ S, ∃ P : W.Point, (n • P).xRep = ![x, 1]) :
-    Function.Surjective (fun P : W.Point => n • P) := by
+/-- Any group endomorphism of `W(F)` over an infinite algebraically closed field whose image
+hits all but finitely many affine abscissae is surjective: its image is an additive subgroup
+stable under negation, so both points over every non-exceptional abscissa lie in the image. -/
+public theorem hom_surjective_of_cofinite_x_image (fn : W.Point →+ W.Point)
+    {S : Set F} (hS : S.Finite)
+    (h : ∀ x ∉ S, ∃ P : W.Point, (fn P).xRep = ![x, 1]) :
+    Function.Surjective fn := by
   have : Infinite W.Point := infinite_points W
-  let fn : W.Point →+ W.Point := {
-    toFun := fun P => n • P
-    map_zero' := nsmul_zero n
-    map_add' := fun P Q => nsmul_add P Q n }
   let H := fn.range
   let T : Set (Fin 2 → F) := (fun x => ![x,1]) '' S
   have hT : T.Finite := hS.image _
@@ -198,8 +195,8 @@ theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finit
         by_cases hx : x ∈ S
         · exact ⟨x,hx,rfl⟩
         · obtain ⟨Q,hQ⟩ := h x hx
-          have hq : n • Q ∈ H := ⟨Q,rfl⟩
-          have he : (Point.some x y hy).xRep = (n • Q).xRep := hQ.symm
+          have hq : fn Q ∈ H := ⟨Q,rfl⟩
+          have he : (Point.some x y hy).xRep = (fn Q).xRep := hQ.symm
           rcases Point.eq_or_eq_neg_of_xRep_eq_xRep he with he | he
           · exact (hP (he.symm ▸ hq)).elim
           · exact (hP (he.symm ▸ H.neg_mem hq)).elim)
@@ -207,6 +204,17 @@ theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finit
   intro P
   have hp : P ∈ H := ht.symm ▸ AddSubgroup.mem_top P
   exact (show ∃ Q, fn Q = P from hp)
+
+/-- It suffices to show that multiplication hits all but finitely many affine
+abscissae: the image is a subgroup stable under negation, so both points over
+each of those abscissae are already in the image. -/
+private theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finite)
+    (h : ∀ x ∉ S, ∃ P : W.Point, (n • P).xRep = ![x, 1]) :
+    Function.Surjective (fun P : W.Point => n • P) :=
+  hom_surjective_of_cofinite_x_image W
+    { toFun := fun P => n • P
+      map_zero' := nsmul_zero n
+      map_add' := fun P Q => nsmul_add P Q n } hS h
 
 end
 
@@ -223,22 +231,22 @@ noncomputable section
 
 variable {R F : Type*} [CommRing R] [Field F] [DecidableEq F]
 
-private structure ChartCoordinates (W : WeierstrassCurve.Affine R) where
+public structure ChartCoordinates (W : WeierstrassCurve.Affine R) where
   x : R
   y : R
   equation : W.Equation x y
 
-private def tangentDen (W : WeierstrassCurve.Affine R) (x y : R) : R :=
+@[expose] public def tangentDen (W : WeierstrassCurve.Affine R) (x y : R) : R :=
   y - W.negY x y
 
-private def tangentNum (W : WeierstrassCurve.Affine R) (x y : R) : R :=
+@[expose] public def tangentNum (W : WeierstrassCurve.Affine R) (x y : R) : R :=
   3*x^2+2*W.a₂*x+W.a₄-W.a₁*y
 
-private def ChartCoordinates.specialize {W : WeierstrassCurve.Affine R} (f : R →+* F)
+@[expose] public def ChartCoordinates.specialize {W : WeierstrassCurve.Affine R} (f : R →+* F)
     [(W.map f).IsElliptic] (P : ChartCoordinates W) : (W.map f).Point :=
   Point.mk <| P.equation.map f
 
-private structure ChartSum {W : WeierstrassCurve.Affine R} (P Q T : ChartCoordinates W) where
+public structure ChartSum {W : WeierstrassCurve.Affine R} (P Q T : ChartCoordinates W) where
   slope : R
   inverse : R
   chart :
@@ -266,7 +274,7 @@ private theorem survives (f : R →+* F) {a b : R} (h : a*b = 1) : f a ≠ 0 := 
   rw [map_mul, hz, zero_mul, map_one] at he
   exact zero_ne_one he
 
-private theorem ChartSum.specialize {W : WeierstrassCurve.Affine R} (f : R →+* F)
+public theorem ChartSum.specialize {W : WeierstrassCurve.Affine R} (f : R →+* F)
     [(W.map f).IsElliptic] {P Q T : ChartCoordinates W} (h : ChartSum P Q T) :
     P.specialize f + Q.specialize f = T.specialize f := by
   let U := W.map f
@@ -466,7 +474,7 @@ noncomputable section
 
 variable {F K : Type*} [Field F] [Field K] [Algebra F K] [IsAlgClosed F]
 
-private theorem transcendental_of_nonscalar {x : K} (h : ∀ a : F, x ≠ algebraMap F K a) :
+public theorem transcendental_of_nonscalar {x : K} (h : ∀ a : F, x ≠ algebraMap F K a) :
     Transcendental F x := by
   intro ha
   let A := Algebra.adjoin F ({x} : Set K)
