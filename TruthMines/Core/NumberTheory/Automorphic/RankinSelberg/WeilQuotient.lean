@@ -297,9 +297,8 @@ theorem finitePlaceSphericalHaar_eq_matrixDensity :
 /-- The actual normalized finite-place quotient measure is right GL-invariant. -/
 theorem leftUnipotentQuotient_rightTranslation (g : G[n, v]) :
     Measure.map (g⁻¹ • ·) (leftUnipotentQuotientMeasure n v) = leftUnipotentQuotientMeasure n v := by
-  rw [leftUnipotentQuotientMeasure_eq_generalWeil]
-  exact TruthMines.Core.MeasureTheory.Weil.quotientMeasureLCSC_rightTranslation _ _ _
-    (finitePlaceUnipotent_isClosed v) g
+  exact quotientMeasure_rightTranslation _ _ (finitePlaceUnipotent_isClosed v)
+    (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v) g
 
 /-- The actual right-invariant quotient measure, expressed using the
 native left action on inverse cosets. -/

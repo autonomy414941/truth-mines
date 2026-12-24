@@ -124,12 +124,6 @@ theorem baseChange_integralSubgroup_iff (a : G) :
   simp only [algebraMap_mem_integers]
   rfl
 
-theorem baseChange_matrixLattice_eq_iff (a b : G) :
-    matrixLattice (GeneralLinearGroup.map (algebraMap F E) a) =
-      matrixLattice (GeneralLinearGroup.map (algebraMap F E) b) ↔
-      matrixLattice a = matrixLattice b := by
-  rw [matrixLattice_eq_iff,matrixLattice_eq_iff,←map_inv,←map_mul,baseChange_integralSubgroup_iff]
-
 end BaseChange
 
 end TruthMines.Core.NumberTheory.Automorphic.IntegralLattice

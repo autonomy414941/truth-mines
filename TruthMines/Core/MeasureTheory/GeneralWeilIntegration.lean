@@ -167,17 +167,6 @@ theorem quotientMeasureLCSC_unique (μ : Measure G) (η : Measure H)
   exact ⟨_, hc.1.mul (hf.comp (measurable_inverseCoset H)),
     leftAverage_mul_pullback_of_cutoff η hc.1 hc.2 hf⟩
 
-theorem quotientMeasureLCSC_rightTranslation (μ : Measure G) (η : Measure H)
-    [SigmaFinite μ] [IsMulLeftInvariant μ] [IsMulRightInvariant μ]
-    [η.IsHaarMeasure] [IsMulRightInvariant η] (hH : IsClosed (H : Set G)) (a : G) :
-    Measure.map (a⁻¹ • ·) (quotientMeasureLCSC H μ η hH) = quotientMeasureLCSC H μ η hH := by
-  let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
-  let : SecondCountableTopology H :=
-    (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
-  exact rightTranslation_of_weil_leftAverage μ η _
-    (fun hf => lintegral_quotientMeasureLCSC H μ η hH hf)
-    (quotientMeasureLCSC_unique H μ η hH) a
-
 /-- The general closed-subgroup construction agrees exactly with the
 existing compact-open construction, in the same Haar normalization. -/
 theorem quotientMeasureLCSC_eq_compactOpen (K : Subgroup G)

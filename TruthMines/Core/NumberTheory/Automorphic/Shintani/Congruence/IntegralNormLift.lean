@@ -160,24 +160,6 @@ theorem map_matrixNormProduct (q : R →+* S) (σ : R ≃+* R) (τ : S ≃+* S)
 
 end Maps
 
-section ClosedIdeals
-variable [TopologicalSpace R] [IsTopologicalRing R] [T2Space R] [CompactSpace R]
-    [IsPrincipalIdealRing R]
-
-theorem isClosed_principal_ideal (I : Ideal R) : IsClosed (I : Set R) := by
-  let r := Submodule.IsPrincipal.generator I
-  have hI : I = Ideal.span {r} := (Ideal.span_singleton_generator I).symm
-  have he : (I : Set R) = range (fun z : R => r*z) := by
-    ext x
-    rw [hI,Set.mem_range]
-    change x ∈ Ideal.span {r} ↔ _
-    rw [Ideal.mem_span_singleton]
-    exact ⟨fun ⟨a,ha⟩ => ⟨a,ha.symm⟩,fun ⟨a,ha⟩ => ⟨a,ha.symm⟩⟩
-  rw [he]
-  exact (isCompact_range (continuous_const.mul continuous_id)).isClosed
-
-end ClosedIdeals
-
 section Actual
 open IsLocalRing NumberField MulAction
 open TruthMines.Core.NumberTheory.Arith
@@ -212,7 +194,7 @@ theorem actualIntegralNormRoot (hw : (Place.fin w).comap (algebraMap K L) = Plac
   let I (k : ℕ) : Ideal W := maximalIdeal W^(k+1)
   refine exists_exact_coeffNorm n σ hσ _ Y I
     (fun k => Ideal.pow_le_pow_right (Nat.le_succ _))
-    (fun k => isClosed_principal_ideal (I k)) ?_ ?_
+    (fun k => TruthMines.Core.NumberTheory.Arith.Local.isClosed_ideal (I k)) ?_ ?_
   · intro x hx
     have hmem : x ∈ ⨅ k : ℕ, maximalIdeal W^k := by
       rw [Ideal.mem_iInf]

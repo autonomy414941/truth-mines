@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.UnramifiedUnitSupport
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.SemisimpleOrbital
 public import TruthMines.Core.MeasureTheory.WeilDoubleCoset
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.WeilQuotient
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
@@ -111,10 +112,10 @@ theorem baseGLMap_isEmbedding : IsEmbedding (φ : B→G) := by
 
 theorem localGLAction_continuous (s : D) : Continuous (localGLAction hw s : G→G) := by
   let := Place.mapAlgebra (algebraMap K L) hw
-  have hv : IsEmbedding (fun g : G => g.val) := generalLinearGroup_val_isEmbedding n
-  apply hv.continuous_iff.mpr
-  change Continuous (fun g : G => g.val.map (Place.map s.val.toRingHom (Place.stabilizer_comap s)))
-  exact (continuous_id.matrix_map (Place.map_isometry s.val.toRingHom _).continuous).comp Units.continuous_val
+  let σ := Place.stabilizerEquiv hw s
+  have hσ : Continuous σ := (Place.map_isometry s.val.toRingHom (Place.stabilizer_comap s)).continuous
+  change Continuous (glCoefficients n σ : G → G)
+  exact SemisimpleOrbital.continuous_glCoefficients σ n hσ
 
 omit [IsGalois K L] in
 theorem baseGLMap_integral_comap : (H).comap φ = H₀ := by
