@@ -320,7 +320,7 @@ theorem presifted_multiplicative_large_sieve_prime_free (Q : ℕ) (M : ℤ) (N :
     (fun n hn ha m hm hmQ => isCoprime_of_no_small_prime_dvd (hS n hn ha) hm hmQ)
 
 
-/-- The exact source formulation with the sum over integers with no prime factor
+/-- The source formulation for integer cutoffs, with the sum over integers with no prime factor
 at most Q, for arbitrary (not necessarily pre-sifted) coefficients. -/
 theorem presifted_multiplicative_large_sieve_filtered (Q : ℕ) (M : ℤ) (N : ℕ) (a : ℤ → ℂ) :
     ∑ q ∈ Icc 1 Q, Real.log ((Q:ℝ)/q) *

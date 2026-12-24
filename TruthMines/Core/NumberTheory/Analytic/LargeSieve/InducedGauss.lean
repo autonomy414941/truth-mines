@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Multiplicative
+import TruthMines.Core.Algebra.ZModFiniteSums
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
@@ -17,17 +18,7 @@ large sieve.
 namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve
 
 open Finset Complex DirichletCharacter
-
-private theorem sum_residues_as_range {q : ℕ} [NeZero q] {A : Type*} [AddCommMonoid A]
-    (F : ZMod q → A) : (∑ a : ZMod q, F a) = ∑ a ∈ range q, F (a : ZMod q) := by
-  symm
-  refine Finset.sum_bij' (fun a _ => (a : ZMod q)) (fun a _ => a.val)
-    (fun _ _ => mem_univ _) (fun a _ => mem_range.mpr a.val_lt) ?_ ?_ ?_
-  · intro a ha
-    exact ZMod.val_cast_of_lt (mem_range.mp ha)
-  · intro a _
-    exact ZMod.natCast_zmod_val a
-  · intros; rfl
+open TruthMines.Core.OperatorTheory.ManyBody.FiniteSizeGap.GossetMozgunov (sum_zmod_eq_sum_range)
 
 private theorem lift_prime_apply_nat {q p : ℕ} (hp : p.Prime)
     (χ : DirichletCharacter ℂ q) (n : ℕ) :
@@ -72,7 +63,7 @@ private theorem sum_unrestricted_extension_zero {q p : ℕ} [NeZero q] [NeZero (
   have hz : (∑ a, F a) = 0 := by
     by_contra hn
     exact he (mul_left_cancel₀ hn (by simpa only [mul_one] using hsum.symm))
-  rw [sum_residues_as_range F] at hz
+  rw [sum_zmod_eq_sum_range F] at hz
   simpa [F,c,e] using hz
 
 /-- Increasing the level from q to qp for a prime p multiplies the Gauss sum
@@ -87,7 +78,7 @@ theorem gaussSum_changeLevel_prime {q p : ℕ} [NeZero q] [NeZero (q*p)]
   have hzero : (∑ n ∈ U, F n) = 0 := sum_unrestricted_extension_zero hp χ
   have hmult : (∑ n ∈ U.filter (fun n => p ∣ n), F n) =
       χ (p : ZMod q) * gaussSum χ (ZMod.stdAddChar (N := q)) := by
-    rw [gaussSum, sum_residues_as_range, Finset.mul_sum]
+    rw [gaussSum, sum_zmod_eq_sum_range, Finset.mul_sum]
     refine Finset.sum_bij' (fun n _ => n/p) (fun a _ => p*a) ?_ ?_ ?_ ?_ ?_
     · intro n hn
       have hn' := (mem_filter.mp hn).1
@@ -120,7 +111,7 @@ theorem gaussSum_changeLevel_prime {q p : ℕ} [NeZero q] [NeZero (q*p)]
         rw [← Nat.cast_mul, ← hn']
       rw [hncast, map_mul]
       ring
-  rw [gaussSum, sum_residues_as_range]
+  rw [gaussSum, sum_zmod_eq_sum_range]
   have hsum : (∑ n ∈ U, F n) = (∑ n ∈ U.filter (fun n => p ∣ n), F n) +
       ∑ n ∈ U.filter (fun n => ¬p ∣ n), F n := (sum_filter_add_sum_filter_not U (fun n => p ∣ n) F).symm
   have hrestrict : (∑ n ∈ range (q*p), χ.changeLevel (dvd_mul_right q p) (n : ZMod (q*p)) *
