@@ -6,29 +6,32 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+public import TruthMines.Core.Geometry.Hodge.HKR.ExteriorPolyvectorAction
 
 /-!
 # Exterior-Algebra Hochschild Contraction for Abelian Varieties of Quartic CM Weil Type
 
-This module defines the canonical Hochschild–Kostant–Rosenberg (HKR) polyvector contraction action
-directly on Mathlib's `ExteriorAlgebra`, modeling the Dolbeault / Hodge cohomology ring
-`H^*(A) = ⋀^*(H^{1,0}(A) ⊕ H^{0,1}(A))` and the Hochschild polyvector algebra
-`HH^*(A) ≅ HT^*(A) = ⋀^*(H^0(T_A) ⊕ H^{0,1}(A))` of an abelian variety `A` of dimension `d`
-(following Căldăraru 2005, Calaque–Rossi–Van den Bergh 2012, and Bhattacharjee–Bhattacharya,
-*Secant Objects for Weil Classes on Abelian Varieties*, Setup 4 & Theorems 40–41):
+This module specializes the shared coordinate Hochschild–Kostant–Rosenberg (HKR) polyvector
+contraction action from `TruthMines.Core.Geometry.Hodge.HKR.ExteriorPolyvectorAction`, modeling
+the Dolbeault / Hodge cohomology ring `H^*(A) = ⋀^*(H^{1,0}(A) ⊕ H^{0,1}(A))` and the Hochschild
+polyvector algebra `HH^*(A) ≅ HT^*(A) = ⋀^*(H^0(T_A) ⊕ H^{0,1}(A))` of an abelian variety `A`
+of dimension `d` (following Căldăraru 2005, Calaque–Rossi–Van den Bergh 2012, and
+Bhattacharjee–Bhattacharya, *Secant Objects for Weil Classes on Abelian Varieties* (2026),
+`https://doi.org/10.20944/preprints202611.0672.v1`, Setup 4 & Theorems 40–41):
 
 * `DolbeaultCohomology K d`: the `2^(2d)`-dimensional exterior algebra
-  `ExteriorAlgebra K (HolCotangent K d × AntiCotangent K d)`.
+  `ExteriorAlgebra K (HolCotangent K d × AntiCotangent K d)` (`CoordDolbeaultCohomology K d`).
 * `HochschildPolyvectors K d`: the `2^(2d)`-dimensional exterior algebra
-  `ExteriorAlgebra K (Module.Dual K (HolCotangent K d) × AntiCotangent K d)`.
-* `hochschildAction`: the canonical `K`-algebra action of `HochschildPolyvectors K d` on
-  `DolbeaultCohomology K d`, lifted via `ExteriorAlgebra.lift` from interior contraction
-  `CliffordAlgebra.contractLeft` along `H^0(T_A)` plus exterior multiplication along `H^{0,1}(A)`
+  `ExteriorAlgebra K (Module.Dual K (HolCotangent K d) × AntiCotangent K d)`
+  (`CoordHochschildPolyvectors K d`).
+* `hochschildAction`: the canonical `K`-algebra action `coordHochschildAction` of
+  `HochschildPolyvectors K d` on `DolbeaultCohomology K d`, combining interior contraction
+  `CliffordAlgebra.contractLeft` along `H^0(T_A)` with exterior multiplication along `H^{0,1}(A)`
   (proved well-defined via `hochschildGenOp_sq_zero`).
-* `hochschildContraction k γ`: the `K`-linear contraction operator
-  `⋀[K]^k (HochschildGen K d) →ₗ[K] DolbeaultCohomology K d` into a cohomology class `γ`.
+* `hochschildContraction k γ`: the `K`-linear contraction operator `coordHochschildContraction k γ`
+  (`⋀[K]^k (HochschildGen K d) →ₗ[K] DolbeaultCohomology K d`) into a cohomology class `γ`.
 * `hochschildContractionRank2 γ`: the genuine degree-2 Hochschild contraction rank
-  `Module.finrank K (LinearMap.range (hochschildContraction 2 γ))`.
+  `coordHochschildContractionRank2 γ = Module.finrank K (LinearMap.range (hochschildContraction 2 γ))`.
 * `placeTheta₁`, `placeTheta₂`, `placeWeil₁`, `placeWeil₂`, `quarticCMCharDeg`,
   `quarticCMCharacter`: explicit two-place RM `(1,1)` polarizations and rational `(2,2)` `F`-Weil
   classes inside `DolbeaultCohomology K 8` for an eight-dimensional abelian variety of quartic CM
@@ -41,6 +44,7 @@ noncomputable section
 
 namespace TruthMines.QuarticCMHochschildRank
 
+open TruthMines.Core.Geometry.Hodge
 open scoped BigOperators ExteriorAlgebra
 
 section GeneralHochschildExteriorAction
@@ -48,30 +52,30 @@ section GeneralHochschildExteriorAction
 variable (K : Type*) [CommRing K] (d : ℕ)
 
 /-- Holomorphic `(1,0)`-cotangent space `H^{1,0}(A) ≅ K^d`. -/
-abbrev HolCotangent : Type _ := Fin d → K
+abbrev HolCotangent : Type _ := CoordHolCotangent K d
 
 /-- Antiholomorphic `(0,1)`-cotangent space `H^{0,1}(A) ≅ K^d`. -/
-abbrev AntiCotangent : Type _ := Fin d → K
+abbrev AntiCotangent : Type _ := CoordAntiCotangent K d
 
 /-- Total degree-1 cotangent space `H^1(A) = H^{1,0}(A) ⊕ H^{0,1}(A) ≅ K^d × K^d`. -/
-abbrev CotangentSpace : Type _ := HolCotangent K d × AntiCotangent K d
+abbrev CotangentSpace : Type _ := CoordCotangentSpace K d
 
 /-- Dolbeault / Hodge exterior algebra `H^*(A) = ⋀^*(H^{1,0}(A) ⊕ H^{0,1}(A))`. -/
-abbrev DolbeaultCohomology : Type _ := ExteriorAlgebra K (CotangentSpace K d)
+abbrev DolbeaultCohomology : Type _ := CoordDolbeaultCohomology K d
 
 /-- Degree-1 Hochschild polyvector space `HH^1(A) ≅ H^0(T_A) ⊕ H^{0,1}(A)`. -/
-abbrev HochschildGen : Type _ := Module.Dual K (HolCotangent K d) × AntiCotangent K d
+abbrev HochschildGen : Type _ := CoordHochschildGen K d
 
 /-- Full Hochschild polyvector exterior algebra `HH^*(A) ≅ ⋀^*(H^0(T_A) ⊕ H^{0,1}(A))`. -/
-abbrev HochschildPolyvectors : Type _ := ExteriorAlgebra K (HochschildGen K d)
+abbrev HochschildPolyvectors : Type _ := CoordHochschildPolyvectors K d
 
 variable {K d}
 
 /-- Linear extension of a holomorphic tangent vector `ξ ∈ (H^{1,0})^*` to `(H^{1,0} ⊕ H^{0,1})^*`
 vanishing on `H^{0,1}`. -/
-def liftHolDual (ξ : Module.Dual K (HolCotangent K d)) :
+abbrev liftHolDual (ξ : Module.Dual K (HolCotangent K d)) :
     Module.Dual K (CotangentSpace K d) :=
-  ξ ∘ₗ LinearMap.fst K (HolCotangent K d) (AntiCotangent K d)
+  liftFstDual ξ
 
 @[simp]
 lemma liftHolDual_apply (ξ : Module.Dual K (HolCotangent K d)) (v : CotangentSpace K d) :
@@ -80,81 +84,31 @@ lemma liftHolDual_apply (ξ : Module.Dual K (HolCotangent K d)) (v : CotangentSp
 /-- Action of a degree-1 Hochschild generator `(ξ, η) ∈ H^0(T_A) ⊕ H^{0,1}(A)` on
 `DolbeaultCohomology K d`: interior contraction by `ξ` along `H^{1,0}` plus left exterior wedge
 multiplication by `(0, η)` along `H^{0,1}`. -/
-def hochschildGenOp :
-    HochschildGen K d →ₗ[K] Module.End K (DolbeaultCohomology K d) where
-  toFun p :=
-    CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm K (CotangentSpace K d)))
-        (liftHolDual p.1) +
-      LinearMap.mulLeft K (ExteriorAlgebra.ι K ((0 : HolCotangent K d), p.2))
-  map_add' p q := by
-    ext ω
-    simp only [Prod.fst_add, Prod.snd_add, liftHolDual, LinearMap.add_comp, map_add,
-      LinearMap.add_apply, LinearMap.mulLeft_apply]
-    have hpair : ((0 : HolCotangent K d), p.2 + q.2) =
-        ((0 : HolCotangent K d), p.2) + ((0 : HolCotangent K d), q.2) := by
-      ext <;> simp
-    rw [hpair, map_add, add_mul]
-    abel
-  map_smul' c p := by
-    ext ω
-    simp only [Prod.smul_fst, Prod.smul_snd, liftHolDual, LinearMap.smul_comp, map_smul,
-      LinearMap.add_apply, LinearMap.smul_apply, LinearMap.mulLeft_apply, RingHom.id_apply]
-    have hpair : ((0 : HolCotangent K d), c • p.2) = c • ((0 : HolCotangent K d), p.2) := by
-      ext <;> simp
-    rw [hpair, map_smul, smul_mul_assoc, smul_add]
+abbrev hochschildGenOp :
+    HochschildGen K d →ₗ[K] Module.End K (DolbeaultCohomology K d) :=
+  coordHochschildGenOp
 
 /-- Every degree-1 Hochschild generator `(ξ, η)` squares to `0` as an endomorphism of
-`DolbeaultCohomology K d`, because interior contraction along `H^{1,0}` and exterior multiplication
-along `H^{0,1}` involve disjoint summands and therefore anticommute. -/
+`DolbeaultCohomology K d`. -/
 theorem hochschildGenOp_sq_zero (p : HochschildGen K d) :
-    hochschildGenOp p * hochschildGenOp p = 0 := by
-  ext ω
-  simp only [Module.End.mul_apply, LinearMap.zero_apply, hochschildGenOp, LinearMap.coe_mk,
-    AddHom.coe_mk, LinearMap.add_apply, LinearMap.mulLeft_apply]
-  rw [map_add, mul_add]
-  have hcc :
-      CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm K (CotangentSpace K d)))
-        (liftHolDual p.1)
-        (CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm K (CotangentSpace K d)))
-          (liftHolDual p.1) ω) = 0 :=
-    CliffordAlgebra.contractLeft_contractLeft (liftHolDual p.1) ω
-  have hww :
-      ExteriorAlgebra.ι K ((0 : HolCotangent K d), p.2) *
-        (ExteriorAlgebra.ι K ((0 : HolCotangent K d), p.2) * ω) = 0 := by
-    rw [← mul_assoc, ExteriorAlgebra.ι_sq_zero, zero_mul]
-  have hcw :
-      CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm K (CotangentSpace K d)))
-        (liftHolDual p.1)
-        (ExteriorAlgebra.ι K ((0 : HolCotangent K d), p.2) * ω) =
-      -(ExteriorAlgebra.ι K ((0 : HolCotangent K d), p.2) *
-        CliffordAlgebra.contractLeft (Q := (0 : QuadraticForm K (CotangentSpace K d)))
-          (liftHolDual p.1) ω) := by
-    have h :=
-      CliffordAlgebra.contractLeft_ι_mul (Q := (0 : QuadraticForm K (CotangentSpace K d)))
-        (liftHolDual p.1) ((0 : HolCotangent K d), p.2) ω
-    simpa [liftHolDual] using h
-  rw [hcc, hww, hcw, zero_add, add_zero, neg_add_cancel]
+    hochschildGenOp p * hochschildGenOp p = 0 :=
+  coordHochschildGenOp_sq_zero p
 
-/-- Canonical HKR `K`-algebra action `HH^*(A) →ₐ[K] End_K(H^*(A))` lifted from `hochschildGenOp`
-via the universal property `ExteriorAlgebra.lift`. -/
-def hochschildAction :
+/-- Canonical HKR `K`-algebra action `HH^*(A) →ₐ[K] End_K(H^*(A))`. -/
+abbrev hochschildAction :
     HochschildPolyvectors K d →ₐ[K] Module.End K (DolbeaultCohomology K d) :=
-  ExteriorAlgebra.lift K ⟨hochschildGenOp, hochschildGenOp_sq_zero⟩
+  coordHochschildAction
 
 /-- The `K`-linear degree-`k` Hochschild contraction map `HT^k(A) →ₗ[K] H^*(A)` sending a degree-`k`
 polyvector `Ξ ∈ ⋀[K]^k (H^0(T_A) ⊕ H^{0,1}(A))` to `Ξ ⌟ γ`. -/
-def hochschildContraction (k : ℕ) (γ : DolbeaultCohomology K d) :
-    (⋀[K]^k (HochschildGen K d)) →ₗ[K] DolbeaultCohomology K d where
-  toFun Ξ := hochschildAction (Ξ : HochschildPolyvectors K d) γ
-  map_add' Ξ₁ Ξ₂ := by
-    simp only [Submodule.coe_add, map_add, LinearMap.add_apply]
-  map_smul' c Ξ := by
-    simp only [SetLike.val_smul, AlgHom.map_smul_of_tower, LinearMap.smul_apply, RingHom.id_apply]
+abbrev hochschildContraction (k : ℕ) (γ : DolbeaultCohomology K d) :
+    (⋀[K]^k (HochschildGen K d)) →ₗ[K] DolbeaultCohomology K d :=
+  coordHochschildContraction k γ
 
 /-- The degree-2 Hochschild contraction rank `rk(· ⌟ γ : HT^2(A) → H^*(A))`, defined directly as
 the `K`-dimension of the image of `hochschildContraction 2 γ` on Mathlib's `ExteriorAlgebra`. -/
-def hochschildContractionRank2 (γ : DolbeaultCohomology K d) : ℕ :=
-  Module.finrank K (LinearMap.range (hochschildContraction (K := K) (d := d) 2 γ))
+abbrev hochschildContractionRank2 (γ : DolbeaultCohomology K d) : ℕ :=
+  coordHochschildContractionRank2 γ
 
 end GeneralHochschildExteriorAction
 
