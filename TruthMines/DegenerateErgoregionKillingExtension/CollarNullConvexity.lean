@@ -5840,7 +5840,9 @@ private lemma exists_orbit_area_pos_in_C_plus_of_nhek
 /-- **Existence of the Validated Degenerate (`κ = 0`) Collar Convexity Package**:
 every smooth (`C^∞`) rotating degenerate 4D pure-vacuum exterior spacetime
 `S : RotatingDegenerateVacuumExterior4` admits a `DegenerateCollarConvexityPackage4 S`,
-providing an `S¹`-invariant collar pair `C_minus ⋐ C_plus ⊆ S.Q` with strict `T`-orthogonal
+providing an `S¹`-invariant open collar pair `C_minus, C_plus ⊆ S.Q` with relative-closure
+inclusion `closure C_minus ∩ S.Q ⊆ C_plus`, compact ergoregion remainders
+`({g(T, T) ≥ 0} \ C_minus)` and `({g(T, T) ≥ 0} \ C_plus)`, strict `T`-orthogonal
 null convexity on an open annulus neighborhood `V_ann` of `∂C_plus ∩ {g(T, T) ≥ 0}`, a collar
 symmetry-axis point in `C_plus`, a point of strictly positive two-Killing orbit area `W[T, Z] > 0`
 in `C_plus`, and collar reachability for every connected component of `{g(T, T) ≥ 0} \ C_minus`. -/
