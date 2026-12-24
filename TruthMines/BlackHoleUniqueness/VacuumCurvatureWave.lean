@@ -32,7 +32,9 @@ local notation "Fld" => PseudoRiemannianMetric.TangentField I₄ M
 
 /-- The two explicit nonlinear contractions, evaluated against a fourth
 tangent vector. The bracket in the first term is the commutator of the actual
-tangent endomorphisms `R(s,a)` and `R(t,b)`, in that order. -/
+tangent endomorphisms `R(s,a)` and `R(t,b)`, in that order. The explicit
+coefficient and slot signs follow from the Ricci commutations below, rather
+than treating the classical schematic R*R source as an assumed identity. -/
 def quadraticSource (g : LorentzianMetric I₄ M)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
     (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U)

@@ -51,7 +51,7 @@ private theorem along_sum_zero {p : M} (S A B : Fld) (da : MDiffAt (T% A) p) (db
 
 /-- Differentiating the actual antisymmetry, including the input corrections. -/
 theorem firstOnFields_skew {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U) (T X Y Z : Fld)
-    (_hT : CMDiff[U] ∞ (T% T)) (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) (hZ : CMDiff[U] ∞ (T% Z)) :
+    (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) (hZ : CMDiff[U] ∞ (T% Z)) :
     R1 T X Y Z p + R1 T Y X Z p = 0 := by
   have h0 := along_sum_zero D T (R X Y Z) (R Y X Z)
     (smoothAt o hp (riemannOnFields_contMDiffOn D hs ht o X Y Z hX hY hZ))
@@ -72,16 +72,16 @@ theorem secondOnFields_skew {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U) (S
     (hY : CMDiff[U] ∞ (T% Y)) (hZ : CMDiff[U] ∞ (T% Z)) : R2 S T X Y Z p + R2 S T Y X Z p = 0 := by
   have e : R1 T X Y Z + R1 T Y X Z =ᶠ[𝓝 p] (0 : Fld) := by
     filter_upwards [o.mem_nhds hp] with q hq
-    exact firstOnFields_skew D hs ht o hq T X Y Z hT hX hY hZ
+    exact firstOnFields_skew D hs ht o hq T X Y Z hX hY hZ
   have h0 := along_sum_zero D S (R1 T X Y Z) (R1 T Y X Z)
     (smoothAt o hp (firstOnFields_contMDiffOn D hs ht o T X Y Z hT hX hY hZ))
     (smoothAt o hp (firstOnFields_contMDiffOn D hs ht o T Y X Z hT hY hX hZ)) e
   have A := along_contMDiffOn D hs o S
   have hz := firstOnFields_skew D hs ht o hp
-  have a := hz (along D S T) X Y Z (A T hS hT) hX hY hZ
-  have b := hz T (along D S X) Y Z hT (A X hS hX) hY hZ
-  have c := hz T X (along D S Y) Z hT hX (A Y hS hY) hZ
-  have d := hz T X Y (along D S Z) hT hX hY (A Z hS hZ)
+  have a := hz (along D S T) X Y Z hX hY hZ
+  have b := hz T (along D S X) Y Z (A X hS hX) hY hZ
+  have c := hz T X (along D S Y) Z hX (A Y hS hY) hZ
+  have d := hz T X Y (along D S Z) hX hY (A Z hS hZ)
   simp only [secondOnFields,Pi.sub_apply]
   calc
     _ = (along D S (R1 T X Y Z) p + along D S (R1 T Y X Z) p) -
@@ -114,7 +114,7 @@ def outerDirectionMap (T X Y Z : Fld)
 /-- The actual second covariant derivative evaluates this map on the outer
 field's tangent value. -/
 theorem outerDirectionMap_apply {U : Set M} (o : IsOpen U) (hp : p ∈ U) (S T X Y Z : Fld)
-    (hS : CMDiff[U] ∞ (T% S)) (_hT : CMDiff[U] ∞ (T% T)) (hX : CMDiff[U] ∞ (T% X))
+    (hS : CMDiff[U] ∞ (T% S)) (hX : CMDiff[U] ∞ (T% X))
     (hY : CMDiff[U] ∞ (T% Y)) (hZ : CMDiff[U] ∞ (T% Z)) :
     outerDirectionMap D hs ht hreg T X Y Z
       (((hX p hp).contMDiffAt (o.mem_nhds hp)).mdifferentiableAt (by simp))
@@ -177,9 +177,9 @@ theorem exists_directionBilinear {U : Set M} (o : IsOpen U) (hp : p ∈ U) (X Y 
     fun q hq => (AtlasChart.field_smooth c hc _ hq.2).contMDiffWithinAt
   let K (T : Fld) := outerDirectionMap D hs ht hreg T X Y Z
     (smoothAt o hp hX) (smoothAt o hp hY) (smoothAt o hp hZ)
-  have outer (S T : Fld) (hS : CMDiff[W] ∞ (T% S)) (hT : CMDiff[W] ∞ (T% T)) :
+  have outer (S T : Fld) (hS : CMDiff[W] ∞ (T% S)) :
       Hess S T X Y Z p = K T (S p) :=
-    (outerDirectionMap_apply D hs ht hreg oW pW S T X Y Z hS hT (hX.mono wu) (hY.mono wu) (hZ.mono wu)).symm
+    (outerDirectionMap_apply D hs ht hreg oW pW S T X Y Z hS (hX.mono wu) (hY.mono wu) (hZ.mono wu)).symm
   let R := curvatureTensor D hs ht p
   let C (s t : V) := R s t (R (X p) (Y p) (Z p)) - R (R s t (X p)) (Y p) (Z p) -
     R (X p) (R s t (Y p)) (Z p) - R (X p) (Y p) (R s t (Z p))
@@ -191,12 +191,12 @@ theorem exists_directionBilinear {U : Set M} (o : IsOpen U) (hp : p ∈ U) (X Y 
       Hess S T X Y Z p = K S (T p) + C (S p) (T p) := by
     have h := ricci_commutation D hs ht oW pW S T X Y Z hS hT (hX.mono wu) (hY.mono wu) (hZ.mono wu)
     change Hess S T X Y Z p - Hess T S X Y Z p = C (S p) (T p) at h
-    rw [outer T S hT hS] at h
+    rw [outer T S hT] at h
     exact (sub_eq_iff_eq_add.mp h).trans (add_comm _ _)
   let f (s t : V) := Hess (ext s) (ext t) X Y Z p
   have fOuter (s t : V) : f s t = K (ext t) s := by
     change Hess (ext s) (ext t) X Y Z p = _
-    rw [outer _ _ (extSm s) (extSm t),extVal]
+    rw [outer _ _ (extSm s),extVal]
   have fInner (s t : V) : f s t = K (ext s) t + C s t := by
     change Hess (ext s) (ext t) X Y Z p = _
     rw [inner _ _ (extSm s) (extSm t),extVal,extVal]
@@ -211,8 +211,8 @@ theorem exists_directionBilinear {U : Set M} (o : IsOpen U) (hp : p ∈ U) (X Y 
   rw [fInner,inner S T (hS.mono wu) (hT.mono wu)]
   -- Compare the inner direction using the actual commutator and the outer map.
   have k : K (ext (S p)) (T p) = K S (T p) := by
-    have a := outer T (ext (S p)) (hT.mono wu) (extSm (S p))
-    have b := outer T S (hT.mono wu) (hS.mono wu)
+    have a := outer T (ext (S p)) (hT.mono wu)
+    have b := outer T S (hT.mono wu)
     have c1 := inner T (ext (S p)) (hT.mono wu) (extSm (S p))
     have c2 := inner T S (hT.mono wu) (hS.mono wu)
     rw [extVal] at c1

@@ -65,22 +65,6 @@ theorem firstOnFields_contMDiffOn {U : Set M} (o : IsOpen U) (T X Y Z : Fld)
   have d := riemannOnFields_contMDiffOn D hs ht o X Y _ hX hY (along_contMDiffOn D hs o T Z hT hZ)
   exact ((a.sub_section b).sub_section c).sub_section d
 
-/-- The same regularity holds for the fully corrected second derivative. -/
-theorem secondOnFields_contMDiffOn {U : Set M} (o : IsOpen U) (S T X Y Z : Fld)
-    (hS : CMDiff[U] ∞ (T% S)) (hT : CMDiff[U] ∞ (T% T)) (hX : CMDiff[U] ∞ (T% X))
-    (hY : CMDiff[U] ∞ (T% Y)) (hZ : CMDiff[U] ∞ (T% Z)) :
-    CMDiff[U] ∞ (T% (secondOnFields D hs ht S T X Y Z)) := by
-  unfold secondOnFields
-  have R := firstOnFields_contMDiffOn D hs ht o
-  have A := along_contMDiffOn D hs o
-  have a := A S _ hS (R T X Y Z hT hX hY hZ)
-  have b := R _ X Y Z (A S T hS hT) hX hY hZ
-  have c := R T _ Y Z hT (A S X hS hX) hY hZ
-  have d := R T X _ Z hT hX (A S Y hS hY) hZ
-  have e := R T X Y _ hT hX hY (A S Z hS hZ)
-  exact (((a.sub_section b).sub_section c).sub_section d).sub_section e
-
-
 omit [CompleteSpace E] [FiniteDimensional ℝ E] in
 private theorem along_sub_at {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U) (A Y Z : Fld)
     (hY : CMDiff[U] ∞ (T% Y)) (hZ : CMDiff[U] ∞ (T% Z)) :
