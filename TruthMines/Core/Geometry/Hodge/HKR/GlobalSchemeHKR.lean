@@ -228,6 +228,26 @@ private def ordinaryExteriorSingle (d : ℕ) (p : Fin (d + 1)) :
     CochainComplex.Plus X.Modules :=
   singlePlus (ordinaryForms f p.val) (negFinEmbedding d p)
 
+/-- A finite, zero-differential exterior complex splits into the actual
+single sheaf complexes under every additive functor. This also applies
+to the unbounded derived localization before taking any cohomology. -/
+@[no_expose] def mapOrdinaryExteriorSplit {A : Type*} [Category* A] [Preadditive A] [HasFiniteBiproducts A]
+    (F : CochainComplex.Plus X.Modules ⥤ A) [F.Additive] (d : ℕ)
+    (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p)) :
+    F.obj (ordinaryExteriorPlus f d hd) ≅ biproduct (fun p : Fin (d + 1) =>
+      F.obj (singlePlus (ordinaryForms f p.val) (-(p.val : ℤ)))) := by
+  let E := ordinaryExteriorPlus f d hd
+  let idx := negFinEmbedding d
+  let e₀ := mapFiniteZeroDifferentialSplit F E (ordinaryExteriorCochain_d f) idx
+    (ordinaryExteriorCochain_isZero_outside f d hd)
+  let e₁ (p : Fin (d + 1)) :
+      singlePlus (E.obj.X (idx p)) (idx p) ≅ ordinaryExteriorSingle f d p :=
+    ObjectProperty.isoMk _ ((CochainComplex.singleFunctor X.Modules (idx p)).mapIso
+      (((ordinarySignedExterior f).extendXIso ComplexShape.embeddingDownNat
+        (show ComplexShape.embeddingDownNat.f p.val = idx p from rfl)) ≪≫
+        ordinarySignedExteriorTermIso f p.val))
+  exact e₀ ≪≫ biproduct.mapIso (fun p => F.mapIso (e₁ p))
+
 /-- In the theorem's degree conventions a single term in degree `-p`
 contributes ordinary sheaf cohomology in degree `p-n`. -/
 private def ordinaryExteriorSingleCohomIso (d : ℕ) (p : Fin (d + 1)) (n : ℤ) :
@@ -262,22 +282,11 @@ def ordinaryGlobalSignedHKRIso (d : ℕ)
     (ordinaryModuleHypercohomology X (-n)).obj (ordinaryHochschildTruncation f d) ≅
       biproduct (fun p : Fin (d + 1) =>
         ordinarySheafModuleCohomology (ordinaryForms f p.val) ((p.val : ℤ) - n)) := by
-  let E := ordinaryExteriorPlus f d hd
-  let idx := negFinEmbedding d
-  let P := ordinaryExteriorSingle f d
   let H := ordinaryModuleHypercohomology X (-n)
-  let e₀ := mapFiniteZeroDifferentialSplit H E (ordinaryExteriorCochain_d f) idx
-    (ordinaryExteriorCochain_isZero_outside f d hd)
-  let e₁ (p : Fin (d + 1)) :
-      singlePlus (E.obj.X (idx p)) (idx p) ≅ P p :=
-    ObjectProperty.isoMk _ ((CochainComplex.singleFunctor X.Modules (idx p)).mapIso
-      (((ordinarySignedExterior f).extendXIso ComplexShape.embeddingDownNat
-        (show ComplexShape.embeddingDownNat.f p.val = idx p from rfl)) ≪≫
-        ordinarySignedExteriorTermIso f p.val))
   let T := (ordinaryGlobalSections X).rightDerivedFunctorPlus ⋙
     DerivedCategory.Plus.homologyFunctor _ (-n)
   exact T.mapIso (ordinaryHochschildDerivedIsoExterior f d hd) ≪≫
-    e₀ ≪≫ biproduct.mapIso (fun p => H.mapIso (e₁ p) ≪≫ ordinaryExteriorSingleCohomIso f d p n)
+    mapOrdinaryExteriorSplit f H d hd ≪≫ biproduct.mapIso (fun p => ordinaryExteriorSingleCohomIso f d p n)
 
 /-- The canonical projection from the untruncated signed bar is invertible in
 the ordinary derived category at every genuine exterior bound. -/
