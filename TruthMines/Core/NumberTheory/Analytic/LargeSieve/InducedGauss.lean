@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Multiplicative
 import Mathlib.Data.Nat.Squarefree
+import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-! # Gauss sums under relatively prime squarefree level extensions
 
@@ -74,7 +75,7 @@ private theorem sum_unrestricted_extension_zero {q p : ℕ} [NeZero q] [NeZero (
   rw [sum_residues_as_range F] at hz
   simpa [F,c,e] using hz
 
-/-- If p is a new prime, increasing the level from q to qp multiplies the Gauss sum
+/-- Increasing the level from q to qp for a prime p multiplies the Gauss sum
 by -χ(p). The proof holds for any character of level q. -/
 theorem gaussSum_changeLevel_prime {q p : ℕ} [NeZero q] [NeZero (q*p)]
     (hp : p.Prime) (χ : DirichletCharacter ℂ q) :
@@ -141,11 +142,14 @@ private theorem gaussSum_changeLevel_congr {q m n : ℕ} [NeZero m] [NeZero n]
   subst n
   rfl
 
-private theorem norm_gaussSum_changeLevel_sqfree_aux (r : ℕ) :
+/-- The classical induced Gauss sum formula for a squarefree cofactor coprime
+to the original level. It holds for every character, not just primitive ones. -/
+theorem gaussSum_changeLevel_squarefree (r : ℕ) :
     ∀ (q : ℕ) [NeZero q] [NeZero (q*r)] (χ : DirichletCharacter ℂ q),
       Squarefree r → q.Coprime r →
-      ‖gaussSum (χ.changeLevel (dvd_mul_right q r)) (ZMod.stdAddChar (N := q*r))‖ =
-      ‖gaussSum χ (ZMod.stdAddChar (N := q))‖ := by
+      gaussSum (χ.changeLevel (dvd_mul_right q r)) (ZMod.stdAddChar (N := q*r)) =
+        (ArithmeticFunction.moebius r : ℂ) * χ (r : ZMod q) *
+          gaussSum χ (ZMod.stdAddChar (N := q)) := by
   induction r using Nat.recOnPrimeCoprime with
   | zero =>
       intro q _ _ χ h _
@@ -155,15 +159,13 @@ private theorem norm_gaussSum_changeLevel_sqfree_aux (r : ℕ) :
       rcases eq_or_ne k 0 with rfl | hk
       · rw [gaussSum_changeLevel_congr (show q*p^0 = q by simp) χ _ (dvd_refl q),
           changeLevel_self]
+        simp
       · have hk1 : k = 1 := (Nat.squarefree_pow_iff hp.ne_one hk).mp hs |>.2
         subst k
         let _ : NeZero (q*p) := ⟨Nat.mul_ne_zero (NeZero.ne q) hp.ne_zero⟩
         rw [gaussSum_changeLevel_congr (show q*p^1 = q*p by simp) χ _ (dvd_mul_right q p),
-          gaussSum_changeLevel_prime hp, norm_mul, norm_neg]
-        simp only [pow_one] at hcop
-        have hn : ‖χ (p : ZMod q)‖ = 1 := by
-          rw [← ZMod.coe_unitOfCoprime p hcop.symm, DirichletCharacter.unit_norm_eq_one]
-        rw [hn, one_mul]
+          gaussSum_changeLevel_prime hp]
+        simp [ArithmeticFunction.moebius_apply_prime hp]
   | coprime a b ha hb hab iha ihb =>
       intro q _ _ χ hsq hcop
       have hq0 : q ≠ 0 := NeZero.ne q
@@ -173,13 +175,18 @@ private theorem norm_gaussSum_changeLevel_sqfree_aux (r : ℕ) :
       have hsb : Squarefree b := (Nat.squarefree_mul hab).mp hsq |>.2
       let _ : NeZero (q*a) := ⟨Nat.mul_ne_zero hq0 (by omega)⟩
       let _ : NeZero ((q*a)*b) := ⟨Nat.mul_ne_zero (NeZero.ne (q*a)) (by omega)⟩
+      have hqab : (q*a).Coprime b := Nat.coprime_mul_iff_left.mpr ⟨hqb,hab⟩
       have hqa' := iha q χ hsa hqa
-      have hqb' := ihb (q*a) (χ.changeLevel (dvd_mul_right q a)) hsb
-        (Nat.coprime_mul_iff_left.mpr ⟨hqb,hab⟩)
-      rw [← hqa', ← hqb']
-      rw [← changeLevel_trans]
-      congr 1
-      exact gaussSum_changeLevel_congr (Nat.mul_assoc q a b).symm χ _ _
+      have hqb' := ihb (q*a) (χ.changeLevel (dvd_mul_right q a)) hsb hqab
+      rw [gaussSum_changeLevel_congr (Nat.mul_assoc q a b).symm χ _
+          (dvd_trans (dvd_mul_right q a) (dvd_mul_right (q*a) b)),
+        changeLevel_trans χ (dvd_mul_right q a) (dvd_mul_right (q*a) b), hqb',hqa']
+      have heval : χ.changeLevel (dvd_mul_right q a) (b : ZMod (q*a)) = χ (b : ZMod q) := by
+        simpa only [Int.cast_natCast] using
+          changeLevel_eq_cast_of_dvd' χ (dvd_mul_right q a) hqab.symm.isCoprime
+      rw [heval, ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hab,
+        Int.cast_mul, Nat.cast_mul, map_mul]
+      ring
 
 /-- A coprime squarefree cofactor leaves the squared Gauss-sum norm of a primitive
 character equal to its original conductor. -/
@@ -187,7 +194,13 @@ theorem norm_gaussSum_sq_changeLevel {q r : ℕ} [NeZero q] [NeZero (q*r)]
     {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) (hr : Squarefree r)
     (hcop : q.Coprime r) :
     ‖gaussSum (χ.changeLevel (dvd_mul_right q r)) (ZMod.stdAddChar (N := q*r))‖ ^ 2 = q := by
-  rw [norm_gaussSum_changeLevel_sqfree_aux r q χ hr hcop]
+  have hmu : ‖(ArithmeticFunction.moebius r : ℂ)‖ = 1 := by
+    rw [Complex.norm_intCast, ← Int.cast_abs,
+      ArithmeticFunction.abs_moebius_eq_one_of_squarefree hr, Int.cast_one]
+  have hn : ‖χ (r : ZMod q)‖ = 1 := by
+    rw [← ZMod.coe_unitOfCoprime r hcop.symm, DirichletCharacter.unit_norm_eq_one]
+  rw [gaussSum_changeLevel_squarefree r q χ hr hcop, norm_mul, norm_mul,
+    hmu,hn,one_mul,one_mul]
   exact norm_gaussSum_sq hχ
 
 end TruthMines.Core.NumberTheory.Analytic.LargeSieve

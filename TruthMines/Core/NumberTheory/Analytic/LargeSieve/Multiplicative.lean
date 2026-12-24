@@ -31,7 +31,7 @@ open Finset ComplexConjugate
 namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve
 
 /-- A sum over residues of a function supported on units. -/
-lemma sum_eq_sum_units {q : ℕ} [NeZero q] {G : ZMod q → ℂ}
+lemma sum_zmod_eq_sum_units_of_nonunit_zero {q : ℕ} [NeZero q] {G : ZMod q → ℂ}
     (hG : ∀ a, ¬ IsUnit a → G a = 0) :
     ∑ a, G a = ∑ a : (ZMod q)ˣ, G a := by
   symm
@@ -43,7 +43,7 @@ private lemma sum_norm_char_sq {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ
     ∑ a : ZMod q, ‖χ a‖ ^ 2 = q.totient := by
   have h : ((∑ a : ZMod q, ‖χ a‖ ^ 2 : ℝ) : ℂ) = (q.totient : ℂ) := by
     push_cast
-    rw [sum_eq_sum_units (fun a ha => by rw [χ.map_nonunit ha]; simp)]
+    rw [sum_zmod_eq_sum_units_of_nonunit_zero (fun a ha => by rw [χ.map_nonunit ha]; simp)]
     simp [DirichletCharacter.unit_norm_eq_one χ, ZMod.card_units_eq_totient]
   exact_mod_cast h
 
@@ -92,7 +92,7 @@ theorem norm_gaussSum_sq {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (h
   exact mul_left_cancel₀ hpos.ne' this
 
 /-- Parseval for Dirichlet characters. -/
-lemma sum_char_parseval {q : ℕ} [NeZero q] (F : ZMod q → ℂ) :
+lemma dirichlet_character_parseval_units {q : ℕ} [NeZero q] (F : ZMod q → ℂ) :
     ∑ χ : DirichletCharacter ℂ q, ‖∑ a : (ZMod q)ˣ, χ a * F a‖ ^ 2 =
       q.totient * ∑ a : (ZMod q)ˣ, ‖F a‖ ^ 2 := by
   classical
@@ -147,10 +147,10 @@ private lemma sum_primitive_le {q : ℕ} [NeZero q] (S : Finset ℤ) (c : ℤ �
           rw [sum_comm]
           exact sum_congr rfl fun a _ => sum_congr rfl fun n _ => by ring
       _ = _ := by
-          exact sum_eq_sum_units fun a ha => by rw [(χ⁻¹).map_nonunit ha, zero_mul]
+          exact sum_zmod_eq_sum_units_of_nonunit_zero fun a ha => by rw [(χ⁻¹).map_nonunit ha, zero_mul]
   have h1 : (q : ℝ) * ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
         ‖∑ n ∈ S, c n * χ (n : ZMod q)‖ ^ 2 ≤ q.totient * ∑ a : (ZMod q)ˣ, ‖F a‖ ^ 2 := by
-    rw [mul_sum, sum_congr rfl fun χ hχ => key (mem_filter.1 hχ).2, ← sum_char_parseval F]
+    rw [mul_sum, sum_congr rfl fun χ hχ => key (mem_filter.1 hχ).2, ← dirichlet_character_parseval_units F]
     refine (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => by positivity).trans_eq
       ?_
     exact Fintype.sum_equiv (Equiv.inv _) _ _ fun χ => rfl

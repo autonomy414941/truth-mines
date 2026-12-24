@@ -11,7 +11,9 @@ orthogonality of genuine character lifts with distinct primitive conductors, and
 dimension-one Selberg harmonic denominator.
 
 Reference: P. X. Gallagher, *A large sieve density estimate near σ = 1*,
-Invent. Math. 11 (1970), 329–339, Lemma 4; J. Thorner and A. Zaman,
+Invent. Math. 11 (1970), 329–339, Lemma 4; the sharp interval constant is in
+Friedlander–Iwaniec, *Opera de Cribro*, AMS Colloquium Publications 57 (2010),
+Theorem 9.11; J. Thorner and A. Zaman,
 *An explicit version of Bombieri's log-free density estimate and Sárközy's theorem
 for shifted primes*, arXiv:2208.11123v4, Lemma 5.1.
 -/
@@ -127,7 +129,7 @@ private theorem lifted_character_energy {q r : ℕ} [NeZero q] [NeZero (q*r)]
       intro u _
       apply Finset.sum_congr rfl
       intros; ring
-    _ = _ := sum_eq_sum_units (fun u hu => by rw [(ψ⁻¹).map_nonunit hu,zero_mul])
+    _ = _ := sum_zmod_eq_sum_units_of_nonunit_zero (fun u hu => by rw [(ψ⁻¹).map_nonunit hu,zero_mul])
 
 
 private noncomputable def cofactorSet (Q q : ℕ) : Finset ℕ :=
@@ -280,7 +282,7 @@ private theorem weighted_primitive_le_farey (Q : ℕ) (S : Finset ℤ) (a : ℤ 
       have hi := Fintype.sum_equiv (Equiv.inv (DirichletCharacter ℂ m))
         (fun ψ => ‖∑ u : (ZMod m)ˣ, ψ⁻¹ u * F u‖ ^ 2)
         (fun ψ => ‖∑ u : (ZMod m)ˣ, ψ u * F u‖ ^ 2) (fun _ => rfl)
-      rw [hi,sum_char_parseval, ← mul_assoc, inv_mul_cancel₀ hpos.ne',one_mul]
+      rw [hi,dirichlet_character_parseval_units, ← mul_assoc, inv_mul_cancel₀ hpos.ne',one_mul]
 
 /-- **Gallagher's pre-sifted large sieve**. Only coefficients supported on integers coprime
 to every positive modulus up to Q enter the sum. The exact logarithmic conductor weight
@@ -316,5 +318,40 @@ theorem presifted_multiplicative_large_sieve_prime_free (Q : ℕ) (M : ℤ) (N :
       (N - 1 + (Q:ℝ)^2) * ∑ n ∈ Ioc M (M+N), ‖a n‖ ^ 2 := by
   exact presifted_multiplicative_large_sieve Q M N a
     (fun n hn ha m hm hmQ => isCoprime_of_no_small_prime_dvd (hS n hn ha) hm hmQ)
+
+
+/-- The exact source formulation with the sum over integers with no prime factor
+at most Q, for arbitrary (not necessarily pre-sifted) coefficients. -/
+theorem presifted_multiplicative_large_sieve_filtered (Q : ℕ) (M : ℤ) (N : ℕ) (a : ℤ → ℂ) :
+    ∑ q ∈ Icc 1 Q, Real.log ((Q:ℝ)/q) *
+        ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+          ‖∑ n ∈ (Ioc M (M+N)).filter
+              (fun n => ∀ p : ℕ, p.Prime → p ≤ Q → ¬(p:ℤ) ∣ n),
+            a n * χ (n : ZMod q)‖ ^ 2 ≤
+      (N - 1 + (Q:ℝ)^2) * ∑ n ∈ (Ioc M (M+N)).filter
+        (fun n => ∀ p : ℕ, p.Prime → p ≤ Q → ¬(p:ℤ) ∣ n), ‖a n‖ ^ 2 := by
+  classical
+  let R : ℤ → Prop := fun n => ∀ p : ℕ, p.Prime → p ≤ Q → ¬(p:ℤ) ∣ n
+  let b : ℤ → ℂ := fun n => if R n then a n else 0
+  have hb (n : ℤ) (hn : b n ≠ 0) : R n := by
+    by_contra hz
+    exact hn (by simp [b,hz])
+  have h := presifted_multiplicative_large_sieve_prime_free Q M N b (fun n _ hn => hb n hn)
+  have hp (q : ℕ) (χ : DirichletCharacter ℂ q) :
+      ∑ n ∈ Ioc M (M+N), b n * χ (n : ZMod q) =
+        ∑ n ∈ (Ioc M (M+N)).filter R, a n * χ (n : ZMod q) := by
+    rw [sum_filter]
+    apply sum_congr rfl
+    intro n _
+    dsimp [b]
+    split_ifs <;> simp
+  have he : ∑ n ∈ Ioc M (M+N), ‖b n‖ ^ 2 =
+      ∑ n ∈ (Ioc M (M+N)).filter R, ‖a n‖ ^ 2 := by
+    rw [sum_filter]
+    apply sum_congr rfl
+    intro n _
+    dsimp [b]
+    split_ifs <;> simp
+  simpa only [hp,he,R] using h
 
 end TruthMines.Core.NumberTheory.Analytic.LargeSieve

@@ -74,6 +74,52 @@ private theorem truncated_height_limit (a : ℕ → ℂ) (ha : Summable fun n =>
     have hs : Summable (fun n => f n t) := ha.of_norm_bounded (fun n => hnorm n t)
     exact (hs.hasSum.comp tendsto_finset_Iic_atTop_atTop).norm.pow 2
 
+/-- An arbitrary nonnegative coefficient-energy bound for the finite hybrid character
+polynomials passes to the genuine absolutely summable L-series, retaining its conductor
+weights and allowing infinite weighted square energy. -/
+theorem hybrid_LSeries_of_polynomial_bound (Q : ℕ) (T : ℝ) (a : ℕ → ℂ)
+    (ha : Summable fun n => ‖a n‖) (w B : ℕ → ℝ) (hB : ∀ n, 0 ≤ B n)
+    (C : ℝ) (hC : 0 ≤ C)
+    (hs : ∀ N : ℕ, (∑ q ∈ Finset.Icc 1 Q, w q *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+        ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
+          a n * χ (n : ZMod q) * (n : ℂ)^(-(t:ℂ)*Complex.I)‖ ^ 2) ≤
+        C * ∑ n ∈ Finset.Icc 1 N, B n * ‖a n‖ ^ 2) :
+    ENNReal.ofReal (∑ q ∈ Finset.Icc 1 Q, w q *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+        ∫ t in Icc (-T) T, ‖LSeries (fun n => a n * χ (n : ZMod q)) (t * Complex.I)‖ ^ 2) ≤
+      ENNReal.ofReal C * ∑' n : ℕ, if n = 0 then 0 else
+        ENNReal.ofReal (B n * ‖a n‖ ^ 2) := by
+  let P := fun (N q : ℕ) (χ : DirichletCharacter ℂ q) => ∫ t in Icc (-T) T,
+    ‖∑ n ∈ Finset.Icc 1 N, a n * χ (n : ZMod q) * (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ ^ 2
+  let L := fun N => ∑ q ∈ Finset.Icc 1 Q, w q *
+    ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive, P N q χ
+  let E := fun n : ℕ => B n * ‖a n‖ ^ 2
+  have hE (n : ℕ) : 0 ≤ E n := mul_nonneg (hB n) (sq_nonneg _)
+  have lim : Tendsto L atTop (𝓝 (∑ q ∈ Finset.Icc 1 Q, w q *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive, ∫ t in Icc (-T) T,
+        ‖LSeries (fun n => a n * χ (n : ZMod q)) (t * Complex.I)‖ ^ 2)) := by
+    exact tendsto_finsetSum _ (fun q _ => tendsto_const_nhds.mul
+      (tendsto_finsetSum _ (fun χ _ => truncated_height_limit a ha q χ T)))
+  apply le_of_tendsto (ENNReal.tendsto_ofReal lim)
+  apply Filter.Eventually.of_forall
+  intro N
+  calc
+    ENNReal.ofReal (L N) ≤ ENNReal.ofReal (C * ∑ n ∈ Finset.Icc 1 N, E n) :=
+      ENNReal.ofReal_le_ofReal (hs N)
+    _ = ENNReal.ofReal C * ∑ n ∈ Finset.Icc 1 N, ENNReal.ofReal (E n) := by
+      rw [ENNReal.ofReal_mul hC, ENNReal.ofReal_sum_of_nonneg (fun n _ => hE n)]
+    _ ≤ _ := by
+      gcongr
+      let b := fun n : ℕ => if n = 0 then 0 else ENNReal.ofReal (E n)
+      calc
+        _ = ∑ n ∈ Finset.Icc 1 N, b n := by
+          apply Finset.sum_congr rfl
+          intro n hn
+          have h := (Finset.mem_Icc.mp hn).1
+          simp [b, show n ≠ 0 by omega]
+        _ ≤ _ := ENNReal.sum_le_tsum (Finset.Icc 1 N)
+
 /-- Gallagher's hybrid large sieve for the genuine twists of an arbitrary absolutely convergent
 Dirichlet series. The constant is absolute and the q/φ(q) and (n+Q²T) weights are both retained.
 The extended nonnegative real right side has its usual meaning even for infinite weighted energy. -/
@@ -88,35 +134,9 @@ theorem hybrid_large_sieve_LSeries :
   obtain ⟨C, hC, hs⟩ := hybrid_multiplicative_large_sieve
   refine ⟨C, hC, ?_⟩
   intro Q hQ T hT a ha
-  let P := fun (N q : ℕ) (χ : DirichletCharacter ℂ q) => ∫ t in Icc (-T) T,
-    ‖∑ n ∈ Finset.Icc 1 N, a n * χ (n : ZMod q) * (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ ^ 2
-  let L := fun N => ∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
-    ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive, P N q χ
-  let E := fun n : ℕ => ((n : ℝ) + (Q : ℝ) ^ 2 * T) * ‖a n‖ ^ 2
   have hT0 : 0 ≤ T := by linarith
-  have hE (n : ℕ) : 0 ≤ E n := by dsimp [E]; positivity
-  have lim : Tendsto L atTop (𝓝 (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
-      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive, ∫ t in Icc (-T) T,
-        ‖LSeries (fun n => a n * χ (n : ZMod q)) (t * Complex.I)‖ ^ 2)) := by
-    exact tendsto_finsetSum _ (fun q _ => tendsto_const_nhds.mul
-      (tendsto_finsetSum _ (fun χ _ => truncated_height_limit a ha q χ T)))
-  apply le_of_tendsto (ENNReal.tendsto_ofReal lim)
-  apply Filter.Eventually.of_forall
-  intro N
-  calc
-    ENNReal.ofReal (L N) ≤ ENNReal.ofReal (C * ∑ n ∈ Finset.Icc 1 N, E n) :=
-      ENNReal.ofReal_le_ofReal (hs N Q hQ T hT a)
-    _ = ENNReal.ofReal C * ∑ n ∈ Finset.Icc 1 N, ENNReal.ofReal (E n) := by
-      rw [ENNReal.ofReal_mul hC.le, ENNReal.ofReal_sum_of_nonneg (fun n _ => hE n)]
-    _ ≤ _ := by
-      gcongr
-      let b := fun n : ℕ => if n = 0 then 0 else ENNReal.ofReal (E n)
-      calc
-        _ = ∑ n ∈ Finset.Icc 1 N, b n := by
-          apply Finset.sum_congr rfl
-          intro n hn
-          have h := (Finset.mem_Icc.mp hn).1
-          simp [b, show n ≠ 0 by omega]
-        _ ≤ _ := ENNReal.sum_le_tsum (Finset.Icc 1 N)
+  exact hybrid_LSeries_of_polynomial_bound Q T a ha
+    (fun q => q / q.totient) (fun n => (n:ℝ)+(Q:ℝ)^2*T)
+    (fun _ => by positivity) C hC.le (fun N => hs N Q hQ T hT a)
 
 end TruthMines.Core.NumberTheory.Analytic.LargeSieve
