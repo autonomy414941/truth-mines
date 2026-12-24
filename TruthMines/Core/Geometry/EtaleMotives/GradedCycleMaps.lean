@@ -56,6 +56,13 @@ def closedGradedPush (i : X ⟶ Y) [IsClosedImmersion i] (δ : CycleDimensionFun
     degreeCycles (δ.onClosed i) k →+ degreeCycles δ k :=
   extendGraded _ _ _ ⟨i, i.isClosedEmbedding.injective⟩ (fun _ => rfl)
 
+/-- The closed pushforward on graded cycles is the existing geometric
+pushforward weighted by actual residue-field degrees. -/
+theorem closedGradedPush_eq_nativeMap (i : X ⟶ Y) [IsClosedImmersion i]
+    (δ : CycleDimensionFunction Y) (k : ℤ) (c : degreeCycles (δ.onClosed i) k) :
+    (closedGradedPush i δ k c).1 = AlgebraicCycle.map i (δ.dim ∘ i) δ.dim c.1 :=
+  (closedCyclePush_eq_extend i δ.dim c.1).symm
+
 /-- The open restriction on cycles homogeneous of degree `k`. -/
 def openGradedRestrict (j : X ⟶ Y) [IsOpenImmersion j] (δ : CycleDimensionFunction Y) (k : ℤ) :
     degreeCycles δ k →+ degreeCycles (δ.onOpen j) k :=

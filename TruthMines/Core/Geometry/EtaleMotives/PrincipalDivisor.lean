@@ -61,16 +61,4 @@ def principalCycle (f : X.functionField) : AlgebraicCycle X ℤ where
 @[simp] theorem principalCycle_apply (f : X.functionField) (x : X) :
     principalCycle f x = X.ord f x := rfl
 
-theorem principalCycle_isWeilDivisor (f : X.functionField) :
-    (principalCycle f).IsWeilDivisor := by
-  intro x hx
-  exact by_contra fun H ↦ hx (X.ord_eq_zero_of_coheight_neq_one H f)
-
-/-- Multiplication of nonzero functions produces addition of their principal
-cycles; this is the relation used when forming rational equivalence. -/
-theorem principalCycle_mul (f g : X.functionField) (hf : f ≠ 0) (hg : g ≠ 0) :
-    principalCycle (f * g) = principalCycle f + principalCycle g := by
-  ext x
-  exact X.ord_mul hf hg
-
 end TruthMines.Core.Geometry.EtaleMotives

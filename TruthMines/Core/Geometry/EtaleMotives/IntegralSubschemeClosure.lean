@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.RingTheory.Ideal.Quotient.Nilpotent
 
 /-!
@@ -23,13 +22,6 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 
 variable {Z U X : Scheme.{u}}
-
-/-- The ideal of a map from a reduced scheme is the ideal of its closed image. -/
-theorem kernel_eq_vanishing_image (f : Z ⟶ X) [AlgebraicGeometry.IsReduced Z] :
-    f.ker = Scheme.IdealSheafData.vanishingIdeal (.closure (Set.range f)) := by
-  rw [← map_bot, ← Scheme.nilradical_eq_bot (X := Z), ← vanishingIdeal_top,
-    map_vanishingIdeal]
-  simp
 
 /-- The schematic image of a quasicompact map from a reduced scheme is reduced. -/
 theorem reduced_scheme_image (f : Z ⟶ X) [QuasiCompact f] [AlgebraicGeometry.IsReduced Z] :

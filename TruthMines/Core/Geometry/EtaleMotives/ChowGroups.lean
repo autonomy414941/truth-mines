@@ -103,4 +103,49 @@ def rationalEquivalences [AlgebraicGeometry.IsNoetherian X] (δ : CycleDimension
 abbrev ChowGroup [AlgebraicGeometry.IsNoetherian X] (δ : CycleDimensionFunction X) (k : ℤ) :=
   (degreeCycles δ k) ⧸ rationalEquivalences δ k
 
+/-- A homomorphism on cycles descends to Chow if it kills the full
+divisor of every nonzero rational function in the prescribed dimension. -/
+def ChowGroup.lift [AlgebraicGeometry.IsNoetherian X] (δ : CycleDimensionFunction X) (k : ℤ)
+    {B : Type*} [AddCommGroup B] (g : degreeCycles δ k →+ B)
+    (h : ∀ (W : IntegralSubscheme X)
+      (d : δ.dim (W.inclusion (genericPoint W.carrier)) = k + 1)
+      (f : W.carrier.functionField), f ≠ 0 → g (W.divisorInDegree δ k d f) = 0) :
+    ChowGroup δ k →+ B :=
+  QuotientAddGroup.lift _ g ((AddSubgroup.closure_le _).mpr (by
+    rintro c ⟨W,d,f,hf,rfl⟩
+    exact h W d f hf))
+
+@[simp] theorem ChowGroup.lift_mk [AlgebraicGeometry.IsNoetherian X]
+    (δ : CycleDimensionFunction X) (k : ℤ) {B : Type*} [AddCommGroup B]
+    (g : degreeCycles δ k →+ B) (h) (c : degreeCycles δ k) :
+    ChowGroup.lift δ k g h (QuotientAddGroup.mk' _ c) = g c := rfl
+
+/-- Equality of maps from Chow can be tested on actual cycles. -/
+@[ext] theorem ChowGroup.hom_ext [AlgebraicGeometry.IsNoetherian X]
+    {δ : CycleDimensionFunction X} {k : ℤ} {B : Type*} [AddCommGroup B]
+    {g h : ChowGroup δ k →+ B}
+    (e : ∀ c : degreeCycles δ k, g (QuotientAddGroup.mk' _ c) =
+      h (QuotientAddGroup.mk' _ c)) : g = h :=
+  AddMonoidHom.ext fun c => (QuotientAddGroup.mk'_surjective _ c).elim fun x hx => hx ▸ e x
+
+/-- Universal property stated directly in terms of the geometric cycles:
+a homomorphism factors uniquely through Chow iff it annihilates the full
+principal divisors on integral closed subschemes in the next degree. -/
+theorem ChowGroup.existsUnique_factor_iff [AlgebraicGeometry.IsNoetherian X]
+    (δ : CycleDimensionFunction X) (k : ℤ) {B : Type*} [AddCommGroup B]
+    (g : degreeCycles δ k →+ B) :
+    (∃! F : ChowGroup δ k →+ B, ∀ a : degreeCycles δ k, F (QuotientAddGroup.mk' _ a) = g a) ↔
+      ∀ (W : IntegralSubscheme X) (d : δ.dim (W.inclusion (genericPoint W.carrier)) = k + 1)
+        (f : W.carrier.functionField), f ≠ 0 → g (W.divisorInDegree δ k d f) = 0 := by
+  constructor
+  · rintro ⟨F,hF,_⟩ W d f hf
+    have hm : W.divisorInDegree δ k d f ∈ rationalEquivalences δ k :=
+      AddSubgroup.subset_closure ⟨W,d,f,hf,rfl⟩
+    have hz : QuotientAddGroup.mk' (rationalEquivalences δ k) (W.divisorInDegree δ k d f) = 0 :=
+      (QuotientAddGroup.eq_zero_iff _).mpr hm
+    rw [← hF, hz, map_zero]
+  · intro h
+    refine ⟨lift δ k g h, lift_mk δ k g h, fun F hF => hom_ext fun a => ?_⟩
+    exact (hF a).trans (lift_mk δ k g h a).symm
+
 end TruthMines.Core.Geometry.EtaleMotives

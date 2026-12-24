@@ -24,6 +24,22 @@ theorem noetherianOverField (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f]
   have : CompactSpace X := (quasiCompact_iff_compactSpace f).mp inferInstance
   exact { __ := LocallyOfFiniteType.isLocallyNoetherian f }
 
+/-- Actual Chow pushforward with intrinsic field gradings on source and target. -/
+def fieldClosedChowPush (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f]
+    [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Z]
+    (i : Z ⟶ X) [IsClosedImmersion i] (k : ℤ) :
+    ChowGroup (.ofField (i ≫ f)) k →+ ChowGroup (.ofField f) k :=
+  closedChowPushCompatible i _ _ k (fun z =>
+    congrArg (fun D : CycleDimensionFunction Z => D.dim z) (ofField_onClosed i f))
+
+/-- Actual Chow restriction with intrinsic field gradings on source and target. -/
+def fieldOpenChowRestrict (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f]
+    [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian U]
+    (j : U ⟶ X) [IsOpenImmersion j] (k : ℤ) :
+    ChowGroup (.ofField f) k →+ ChowGroup (.ofField (j ≫ f)) k :=
+  openChowRestrictCompatible j _ _ k (fun u =>
+    congrArg (fun D : CycleDimensionFunction U => D.dim u) (ofField_onOpen j f))
+
 /-- Fulton, Proposition 1.8: for any finite type scheme over a field and
 every integer degree, closed pushforward followed by open restriction is
 exact and the open map is surjective. The ambient dimension function is
@@ -35,12 +51,11 @@ theorem chow_localization_over_field (f : X ⟶ Spec (.of K)) [LocallyOfFiniteTy
     letI := noetherianOverField f
     letI := noetherian_of_immersion i
     letI := noetherian_of_immersion j
-    let δ := CycleDimensionFunction.ofField f
-    Function.Exact (closedChowPush i δ k) (openChowRestrict j δ k) ∧
-      Function.Surjective (openChowRestrict j δ k) := by
+    Function.Exact (fieldClosedChowPush f i k) (fieldOpenChowRestrict f j k) ∧
+      Function.Surjective (fieldOpenChowRestrict f j k) := by
   let := noetherianOverField f
   let := noetherian_of_immersion i
   let := noetherian_of_immersion j
-  exact chow_localization i j hc (.ofField f) k
+  exact chow_localization_compatible i j hc (.ofField f) k _ _ _ _
 
 end TruthMines.Core.Geometry.EtaleMotives

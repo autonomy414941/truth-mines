@@ -58,7 +58,8 @@ theorem pointTranscendenceDegree_open (g : X ⟶ Y) [IsOpenImmersion g]
   trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x)
 
 set_option backward.isDefEq.respectTransparency.types false in
-private theorem pointTranscendenceDegree_affine (R : CommRingCat.{u})
+/-- On an affine chart this is the ordinary transcendence degree of κ(𝔭). -/
+theorem pointTranscendenceDegree_affine (R : CommRingCat.{u})
     (φ : CommRingCat.of K ⟶ R) (x : Spec R) :
     letI := φ.hom.toAlgebra
     pointTranscendenceDegree (Spec.map φ) x = trdeg K x.asIdeal.ResidueField := by
@@ -155,26 +156,20 @@ restriction of the ambient field dimension. -/
 theorem ofField_onOpen (g : X ⟶ Y) [IsOpenImmersion g]
     (f : Y ⟶ Spec (.of K)) [LocallyOfFiniteType f] :
     (CycleDimensionFunction.ofField f).onOpen g = .ofField (g ≫ f) := by
-  cases a : (CycleDimensionFunction.ofField f).onOpen g with
-  | mk d s c =>
-    congr
-    funext x
-    exact (congrArg (fun D : CycleDimensionFunction X => D.dim x) a).symm.trans
-      (congrArg (fun t : Cardinal => (t.toNat : ℤ)) (pointTranscendenceDegree_open g f x))
+  apply CycleDimensionFunction.ext
+  intro x
+  exact congrArg (fun t : Cardinal => (t.toNat : ℤ)) (pointTranscendenceDegree_open g f x)
 
 /-- Closed immersion does not alter point residue fields, even for a
 nonreduced source or target. -/
 theorem ofField_onClosed (g : X ⟶ Y) [IsClosedImmersion g]
     (f : Y ⟶ Spec (.of K)) [LocallyOfFiniteType f] :
     (CycleDimensionFunction.ofField f).onClosed g = .ofField (g ≫ f) := by
-  cases a : (CycleDimensionFunction.ofField f).onClosed g with
-  | mk d s c =>
-    congr
-    funext x
-    have : IsIso (g.residueFieldMap x) :=
-      (ConcreteCategory.isIso_iff_bijective _).mpr (residueFieldMap_bijective g x)
-    exact (congrArg (fun D : CycleDimensionFunction X => D.dim x) a).symm.trans
-      (congrArg (fun t : Cardinal => (t.toNat : ℤ))
-        (trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x)))
+  apply CycleDimensionFunction.ext
+  intro x
+  have : IsIso (g.residueFieldMap x) :=
+    (ConcreteCategory.isIso_iff_bijective _).mpr (residueFieldMap_bijective g x)
+  exact congrArg (fun t : Cardinal => (t.toNat : ℤ))
+    (trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x))
 
 end TruthMines.Core.Geometry.EtaleMotives

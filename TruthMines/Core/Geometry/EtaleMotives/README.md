@@ -126,3 +126,14 @@ chosen dimension function is `ChowLocalization.lean`. These groups quotient
 native integral cycles by full principal divisors on integral closed
 subschemes. No intersection product, cycle-class map or numerical quotient
 is claimed here.
+
+Two checks exercise different parts of this definition:
+`chowPointEquivInt` computes CH₀(Spec K) as ℤ for every field, whereas
+`dvr_chowZero_subsingleton` computes CH₀(Spec R) as zero for every discrete
+valuation ring (so its closed pushforward is provably not injective): the true principal cycle of a uniformizer is the single
+closed point with coefficient one. On a pure-dimensional field scheme,
+`mem_degreeCycles_iff_codimension` identifies degree d−r with support in
+actual Krull codimension r. `ChowGroup.existsUnique_factor_iff` gives the
+precise principal-divisor condition for a cycle map to factor uniquely
+through the quotient. The field localization maps use the source and
+target's own residue-field gradings, without caller-supplied casts.

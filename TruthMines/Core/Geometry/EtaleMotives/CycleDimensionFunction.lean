@@ -30,6 +30,14 @@ structure CycleDimensionFunction (X : Scheme.{u}) where
 
 variable {X Y : Scheme.{u}}
 
+@[ext] theorem CycleDimensionFunction.ext {a b : CycleDimensionFunction X}
+    (h : ∀ x, a.dim x = b.dim x) : a = b := by
+  cases a
+  cases b
+  congr
+  exact funext h
+
+
 /-- The embedding of specialization orders underlying a preimmersion. -/
 def specializationEmbedding (f : X ⟶ Y) [IsPreimmersion f] : X ↪o Y where
   toFun := f

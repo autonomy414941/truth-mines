@@ -13,7 +13,8 @@ zero. No regularity, irreducibility, or normality of the ambient scheme is
 needed. No injectivity is asserted at the closed end.
 
 References: Fulton, *Intersection Theory*, Proposition 1.8; Stacks Project,
-Lemma 42.19.3 (Tag 02RX), in the Noetherian case.
+Tag 02RX (compare its version for locally Noetherian schemes under the Stacks
+dimension hypotheses; here the general variant assumes a Noetherian scheme with a dimension function).
 -/
 
 @[expose] public noncomputable section
@@ -92,5 +93,17 @@ theorem chow_localization :
     obtain ⟨a, rfl⟩ := QuotientAddGroup.mk'_surjective _ z
     change QuotientAddGroup.mk' _ (openGradedRestrict j δ k (closedGradedPush i δ k a)) = 0
     rw [restrict_closedPush_zero i j hc δ k a, map_zero]
+
+include hc in
+/-- The same exact sequence on separately constructed point-compatible
+gradings; its statement contains no type transports. -/
+theorem chow_localization_compatible (δZ : CycleDimensionFunction Z) (δU : CycleDimensionFunction U)
+    (hi : ∀ z, δ.dim (i z) = δZ.dim z) (hj : ∀ u, δ.dim (j u) = δU.dim u) :
+    Function.Exact (closedChowPushCompatible i δZ δ k hi) (openChowRestrictCompatible j δ δU k hj) ∧
+      Function.Surjective (openChowRestrictCompatible j δ δU k hj) := by
+  have ei : δ.onClosed i = δZ := CycleDimensionFunction.ext hi
+  have ej : δ.onOpen j = δU := CycleDimensionFunction.ext hj
+  subst δZ δU
+  exact chow_localization i j hc δ k
 
 end TruthMines.Core.Geometry.EtaleMotives

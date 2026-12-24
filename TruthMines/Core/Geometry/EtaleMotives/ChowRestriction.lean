@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.GeometricDivisorSquare
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-!
 # Descent of cycle maps to rational equivalence
@@ -94,15 +95,35 @@ theorem openGradedRestrict_relations_image (δ : CycleDimensionFunction X) (k : 
   obtain ⟨d, hd, hdc⟩ := openGradedRestrict_lift_generator j δ k hc
   exact ⟨d, AddSubgroup.subset_closure hd, hdc⟩
 
-/-- The map on Chow groups induced by a closed immersion. -/
+/-- Pushforward between independently graded Chow groups; the cycle map
+is the native closed pushforward (`closedGradedPush_eq_nativeMap`). -/
+def closedChowPushCompatible {Z : Scheme.{u}} [AlgebraicGeometry.IsNoetherian Z]
+    (i : Z ⟶ X) [IsClosedImmersion i] (δZ : CycleDimensionFunction Z)
+    (δ : CycleDimensionFunction X) (k : ℤ) (h : ∀ z, δ.dim (i z) = δZ.dim z) :
+    ChowGroup δZ k →+ ChowGroup δ k :=
+  QuotientAddGroup.map _ _ (extendGraded δZ δ k ⟨i, i.isClosedEmbedding.injective⟩ h) (by
+    have he : δ.onClosed i = δZ := CycleDimensionFunction.ext h
+    subst δZ
+    exact closedGradedPush_preserves i δ k)
+
+/-- Restriction between independently graded Chow groups. -/
+def openChowRestrictCompatible (δ : CycleDimensionFunction X) (δU : CycleDimensionFunction U)
+    (k : ℤ) (h : ∀ u, δ.dim (j u) = δU.dim u) : ChowGroup δ k →+ ChowGroup δU k :=
+  QuotientAddGroup.map _ _ (restrictGraded δU δ k ⟨j, j.isOpenEmbedding.injective⟩ h) (by
+    have he : δ.onOpen j = δU := CycleDimensionFunction.ext h
+    subst δU
+    exact openGradedRestrict_preserves j δ k)
+
+/-- Closed pushforward with the induced dimension function; its underlying
+cycle operation is `AlgebraicCycle.map` by `closedGradedPush_eq_nativeMap`. -/
 def closedChowPush {Z : Scheme.{u}} [AlgebraicGeometry.IsNoetherian Z]
     (i : Z ⟶ X) [IsClosedImmersion i] (δ : CycleDimensionFunction X) (k : ℤ) :
     ChowGroup (δ.onClosed i) k →+ ChowGroup δ k :=
-  QuotientAddGroup.map _ _ (closedGradedPush i δ k) (closedGradedPush_preserves i δ k)
+  closedChowPushCompatible i _ δ k (fun _ => rfl)
 
-/-- The map on Chow groups induced by an open immersion. -/
+/-- Open restriction with the induced dimension function. -/
 def openChowRestrict (δ : CycleDimensionFunction X) (k : ℤ) :
     ChowGroup δ k →+ ChowGroup (δ.onOpen j) k :=
-  QuotientAddGroup.map _ _ (openGradedRestrict j δ k) (openGradedRestrict_preserves j δ k)
+  openChowRestrictCompatible j δ _ k (fun _ => rfl)
 
 end TruthMines.Core.Geometry.EtaleMotives
