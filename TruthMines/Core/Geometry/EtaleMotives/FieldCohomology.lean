@@ -1,9 +1,11 @@
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
 public import Mathlib.CategoryTheory.Sites.EpiMono
 public import Mathlib.CategoryTheory.Sites.IsSheafFor
 public import Mathlib.FieldTheory.Galois.Basic
@@ -93,20 +95,6 @@ noncomputable abbrev galoisAutMor (k L : Type u) [Field k] [Field L] [Algebra k 
     apply CommRingCat.hom_ext
     exact σ.toAlgHom.comp_algebraMap)
 
-/-! ### Helper: canonical short exact sequence `0 ⟶ F ⟶ Injective.under F ⟶ cokernel ⟶ 0` -/
-
-private noncomputable def injectiveShortComplex {X : Scheme.{u}}
-    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) :
-    ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) :=
-  ShortComplex.mk (Injective.ι F) (cokernel.π (Injective.ι F)) (cokernel.condition _)
-
-private lemma injectiveShortComplex_shortExact {X : Scheme.{u}}
-    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) :
-    (injectiveShortComplex F).ShortExact where
-  exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _)
-  mono_f := by dsimp [injectiveShortComplex]; infer_instance
-  epi_g := by dsimp [injectiveShortComplex]; infer_instance
-
 /-! ### Part 1: Acyclicity of separably closed fields -/
 
 /-- Over a separably closed field `Ω`, global sections on `Spec Ω` preserve epimorphisms of
@@ -159,8 +147,9 @@ theorem subsingleton_etaleH_succ_of_isSepClosed (Ω : Type u) [Field Ω] [IsSepC
   | zero =>
     intro F
     refine subsingleton_of_forall_eq 0 fun α ↦ ?_
-    let S := injectiveShortComplex F
-    have hS : S.ShortExact := injectiveShortComplex_shortExact F
+    let ip : InjectivePresentation F := { J := Injective.under F, f := Injective.ι F }
+    let S := ip.shortComplex
+    have hS : S.ShortExact := ip.shortExact_shortComplex
     have hzero : CategoryTheory.Sheaf.H.map S.f 1 α = 0 :=
       Subsingleton.elim (α := etaleH (Spec (.of Ω)) (Injective.under F) 1) _ _
     obtain ⟨β, hβ⟩ := CategoryTheory.Sheaf.H.longSequence_exact₁ hS α hzero rfl
@@ -179,14 +168,14 @@ theorem subsingleton_etaleH_succ_of_isSepClosed (Ω : Type u) [Field Ω] [IsSepC
   | succ q ih =>
     intro F
     refine subsingleton_of_forall_eq 0 fun α ↦ ?_
-    let S := injectiveShortComplex F
-    have hS : S.ShortExact := injectiveShortComplex_shortExact F
+    let ip : InjectivePresentation F := { J := Injective.under F, f := Injective.ι F }
+    let S := ip.shortComplex
+    have hS : S.ShortExact := ip.shortExact_shortComplex
     have hzero : CategoryTheory.Sheaf.H.map S.f (q + 2) α = 0 :=
       Subsingleton.elim (α := etaleH (Spec (.of Ω)) (Injective.under F) (q + 2)) _ _
     obtain ⟨β, hβ⟩ := CategoryTheory.Sheaf.H.longSequence_exact₁ hS α hzero rfl
     have hβ0 : β = 0 := @Subsingleton.elim _ (ih S.X₃) β 0
     rw [← hβ, hβ0, map_zero]
-    rfl
 
 /-! ### Part 2: Finite Galois refinement of étale covers of `Spec k` -/
 
@@ -405,14 +394,7 @@ theorem galois_descent_existsUnique (k L : Type u) [Field k] [Field L] [Algebra 
     let p₁ : P ⟶ Z := pullback.fst π π
     let p₂ : P ⟶ Z := pullback.snd π π
     let isoRing : CommRingCat.of (L ⊗[k] L) ≅ CommRingCat.of (Gal(L/k) → L) :=
-      { hom := CommRingCat.ofHom (galoisTensorEquivPi k L).toRingHom
-        inv := CommRingCat.ofHom (galoisTensorEquivPi k L).symm.toRingHom
-        hom_inv_id := by
-          apply CommRingCat.hom_ext; apply RingHom.ext
-          exact (galoisTensorEquivPi k L).symm_apply_apply
-        inv_hom_id := by
-          apply CommRingCat.hom_ext; apply RingHom.ext
-          exact (galoisTensorEquivPi k L).apply_symm_apply }
+      (galoisTensorEquivPi k L).toRingEquiv.toCommRingCatIso
     let e1 := PreservesPullback.iso (Scheme.Etale.forget X ⋙ Over.forget X) π π
     let e2 := pullbackSpecIso k L L
     let e3 := (Scheme.Spec.mapIso isoRing.op).symm
@@ -521,8 +503,10 @@ for every field `k : Type u`, `H¹_ét(Spec k, 𝔾_m) = 0`. -/
 theorem subsingleton_etaleH1_gm_spec_field (k : Type u) [Field k] :
     Subsingleton (etaleH (Spec (.of k)) (gmSheaf (Spec (.of k))) 1) := by
   let X := Spec (.of k)
-  let S := injectiveShortComplex (gmSheaf X)
-  have hS : S.ShortExact := injectiveShortComplex_shortExact (gmSheaf X)
+  let ip : InjectivePresentation (gmSheaf X) :=
+    { J := Injective.under (gmSheaf X), f := Injective.ι (gmSheaf X) }
+  let S := ip.shortComplex
+  have hS : S.ShortExact := ip.shortExact_shortComplex
   refine subsingleton_of_forall_eq 0 fun α ↦ ?_
   have hzero : CategoryTheory.Sheaf.H.map S.f 1 α = 0 :=
     Subsingleton.elim (α := etaleH X (Injective.under (gmSheaf X)) 1) _ _
@@ -537,28 +521,12 @@ theorem subsingleton_etaleH1_gm_spec_field (k : Type u) [Field k] :
   let Z := galoisSpecObj k L
   let π := galoisStructMor k L
   obtain ⟨z, hz⟩ := hL_mem
-  have hker_fork : IsLimit (KernelFork.ofι (S.f.hom.app (op Z))
-      (show S.f.hom.app (op Z) ≫ S.g.hom.app (op Z) = 0 from
-        congrArg (fun φ ↦ φ.hom.app (op Z)) S.zero)) := by
-    have : Mono S.f := hS.mono_f
-    have hK : IsLimit (KernelFork.ofι S.f S.zero) := hS.exact.fIsKernel
-    let G := sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{u} ⋙
-      (evaluation X.Etaleᵒᵖ AddCommGrpCat.{u}).obj (op Z)
-    have hK_ev : IsLimit (G.mapCone (KernelFork.ofι S.f S.zero)) :=
-      isLimitOfPreserves G hK
-    let eD : parallelPair (S.g.hom.app (op Z)) 0 ≅ parallelPair S.g 0 ⋙ G :=
-      parallelPair.ext (Iso.refl _) (Iso.refl _) (by simp [G]) (by simp [G])
-    let c₀ := KernelFork.ofι (S.f.hom.app (op Z))
-      (show S.f.hom.app (op Z) ≫ S.g.hom.app (op Z) = 0 from
-        congrArg (fun φ ↦ φ.hom.app (op Z)) S.zero)
-    let c₁ := G.mapCone (KernelFork.ofι S.f S.zero)
-    exact (IsLimit.postcomposeHomEquiv eD c₀)
-      (hK_ev.ofIsoLimit (Cone.ext (c := c₁) (c' := (Cone.postcompose eD.hom).obj c₀)
-        (Iso.refl _) fun j ↦ by
-          cases j
-          · simp [c₁, c₀, eD, G]
-          · simp [c₁, c₀, eD, G]
-            exact (congrArg (fun φ ↦ φ.hom.app (op Z)) S.zero).symm))
+  let G := sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{u} ⋙
+    (evaluation X.Etaleᵒᵖ AddCommGrpCat.{u}).obj (op Z)
+  have : Mono S.f := hS.mono_f
+  have hker_fork : IsLimit ((KernelFork.ofι S.f S.zero).map G) :=
+    KernelFork.mapIsLimit (KernelFork.ofι S.f S.zero) hS.exact.fIsKernel G
+  have hSZ_exact : (S.map G).Exact := ShortComplex.exact_of_f_is_kernel (S.map G) hker_fork
   have hf_inj : Function.Injective (S.f.hom.app (op Z)) := by
     have : Mono (S.f.hom.app (op Z)) := Limits.mono_of_isLimit_fork hker_fork
     exact (AddCommGrpCat.mono_iff_injective _).mp this
@@ -585,22 +553,9 @@ theorem subsingleton_etaleH1_gm_spec_field (k : Type u) [Field k] :
           (S.X₃.obj.map (galoisAutMor k L σ).op) ((S.g.hom.app (op Z)) z) :=
         congrArg (fun φ ↦ φ.hom z) (S.g.hom.naturality (galoisAutMor k L σ).op)
       rw [hnat, hz, ← CategoryTheory.Functor.map_comp_apply, ← op_comp, hcomp, sub_self]
-    let d : S.X₂.obj.obj (op Z) := S.X₂.obj.map (galoisAutMor k L σ).op z - z
-    let liftHom : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ S.X₂.obj.obj (op Z) :=
-      AddCommGrpCat.ofHom (AddMonoidHom.mk' (fun n ↦ n.down • d)
-        (fun m n ↦ add_zsmul d m.down n.down))
-    have hcond : liftHom ≫ S.g.hom.app (op Z) = 0 := by
-      apply AddCommGrpCat.hom_ext
-      apply AddMonoidHom.ext
-      intro n
-      change (S.g.hom.app (op Z)) (n.down • d) = 0
-      rw [map_zsmul, hp_zero, zsmul_zero]
-    let kfork : KernelFork (S.g.hom.app (op Z)) := KernelFork.ofι liftHom hcond
-    let w : Additive (Γ(Z.left, ⊤)ˣ) := (hker_fork.lift kfork).hom (ULift.up 1)
+    obtain ⟨w, hw⟩ := (ShortComplex.ab_exact_iff (S.map G)).mp hSZ_exact
+      (S.X₂.obj.map (galoisAutMor k L σ).op z - z) hp_zero
     refine ⟨unitEquivL.symm (Additive.toMul w), ?_⟩
-    have hw : S.f.hom.app (op Z) w = d := by
-      have hfac := congrArg (fun φ ↦ φ.hom (ULift.up 1)) (hker_fork.fac kfork .zero)
-      simpa [liftHom, kfork] using hfac
     have hww : Additive.ofMul (unitEquivL (unitEquivL.symm (Additive.toMul w))) = w := by
       rw [unitEquivL.apply_symm_apply]
       rfl

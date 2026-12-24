@@ -58,12 +58,9 @@ abbrev terminalEtale (X : Scheme.{u}) : X.Etale :=
 
 /-- `(id : X ⟶ X)` is terminal in `X.Etale`. -/
 def isTerminalEtale (X : Scheme.{u}) : IsTerminal (terminalEtale X) :=
-  IsTerminal.ofUniqueHom
-    (fun U ↦ MorphismProperty.Over.homMk U.hom (by change U.hom ≫ 𝟙 X = U.hom; simp))
-    (fun U f ↦ by
-      apply MorphismProperty.Over.Hom.ext
-      have hw : f.left ≫ 𝟙 X = U.hom := f.w
-      exact (Category.comp_id f.left).symm.trans hw)
+  have : MorphismProperty.ContainsIdentities (@Etale.{u}) :=
+    (inferInstance : MorphismProperty.IsMultiplicative (@Etale.{u})).toContainsIdentities
+  MorphismProperty.Over.mkIdTerminal @Etale X
 
 /-- A single surjective étale morphism generates a covering sieve in `X.smallEtaleTopology`. -/
 lemma ofArrows_singleton_mem_smallEtaleTopology {X : Scheme.{u}} {Z W : X.Etale}
@@ -74,16 +71,6 @@ lemma ofArrows_singleton_mem_smallEtaleTopology {X : Scheme.{u}} {Z W : X.Etale}
   simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
   exact ⟨PUnit.unit, f.left.surjective w⟩
 
-private lemma coverPreserving_smallForget {P : MorphismProperty Scheme.{u}}
-    [P.IsStableUnderBaseChange] [P.IsMultiplicative] (X : Scheme.{u}) :
-    CoverPreserving (X.smallGrothendieckTopology P) (X.overGrothendieckTopology P)
-      (MorphismProperty.Over.forget P ⊤ X) := by
-  refine ⟨fun {U} {R} hR ↦ ?_⟩
-  obtain ⟨𝒰, h𝒰, hP, hle⟩ := (Scheme.mem_smallGrothendieckTopology U R).1 hR
-  refine (Scheme.mem_overGrothendieckTopology P _ _).2 ⟨𝒰, h𝒰, ?_⟩
-  rintro _ _ ⟨i⟩
-  exact Sieve.image_mem_functorPushforward _ _ (hle _ _ ⟨i⟩)
-
 /-- The inclusion `X.Etale ⥤ Over X` is continuous from the small étale site to the over étale
 site. -/
 instance isContinuous_etaleForget (X : Scheme.{u}) :
@@ -91,8 +78,15 @@ instance isContinuous_etaleForget (X : Scheme.{u}) :
       X.smallEtaleTopology (X.overGrothendieckTopology @Etale) := by
   have : RepresentablyFlat (Scheme.Etale.forget X) :=
     flat_of_preservesFiniteLimits (Scheme.Etale.forget X)
+  have : MorphismProperty.ContainsIdentities (@Etale.{u}) :=
+    (inferInstance : MorphismProperty.IsMultiplicative (@Etale.{u})).toContainsIdentities
+  have : MorphismProperty.IsStableUnderComposition (@Etale.{u}) :=
+    (inferInstance : MorphismProperty.IsMultiplicative (@Etale.{u})).toIsStableUnderComposition
+  have : (Scheme.Etale.forget X).LocallyCoverDense (X.overGrothendieckTopology @Etale) :=
+    Scheme.locallyCoverDense_of_le (P := @Etale.{u}) (Q := @Etale.{u}) X le_rfl
   exact Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
-    (coverPreserving_smallForget (P := @Etale) X)
+    (Functor.coverPreserving_restrictedTopology (Scheme.Etale.forget X)
+      (X.overGrothendieckTopology @Etale))
 
 /-- Degree-`q` étale sheaf cohomology `H^q_{\text{ét}}(X, F)` on the small étale site of `X`,
 defined as `CategoryTheory.Sheaf.H F q` (an `Ext`-group in the Grothendieck abelian category

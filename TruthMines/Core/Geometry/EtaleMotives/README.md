@@ -7,7 +7,11 @@ Maintainer-approved Core foundation track: `padic-hodge-and-motives`
 
 This package establishes the first stage of Track 12.2 directly on Mathlib's
 `AlgebraicGeometry.Scheme`, `Scheme.smallEtaleTopology`, `StandardEtalePair`,
-`CategoryTheory.Sheaf.H`, and `groupCohomology`:
+`CategoryTheory.Sheaf.H`, and `groupCohomology` (unlike Core's universe-0 pointed
+site [`EtSite`](../../NumberTheory/Transcendence/Deep/Et/Site.lean) and root-extraction
+API [`EtRoot`](../../NumberTheory/Transcendence/Deep/Lisse/EtGalois.lean), this package
+works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
+`StandardEtalePair`, reusing `Polynomial.separable_X_pow_sub_C_unit` in the same way):
 
 - [EtaleSite.lean](EtaleSite.lean):
   - `etalePrecoverage_le_fppfPrecoverage` and `etaleTopology_le_fppfTopology`

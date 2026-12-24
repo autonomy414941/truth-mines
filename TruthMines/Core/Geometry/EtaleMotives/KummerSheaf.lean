@@ -46,11 +46,9 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 noncomputable abbrev laurentBase : CommRingCat.{u} :=
   CommRingCat.of (LaurentPolynomial (ULift.{u} ℤ))
 
-/-- The tautological unit `T` in `(ULift ℤ)[T;T⁻¹]`. -/
+/-- The tautological unit `T` in `(ULift ℤ)[T;T⁻¹]`, via `LaurentPolynomial.invertibleT`. -/
 noncomputable def laurentUnitT : (LaurentPolynomial (ULift.{u} ℤ))ˣ :=
-  ⟨LaurentPolynomial.T 1, LaurentPolynomial.T (-1),
-    by rw [← LaurentPolynomial.T_add, add_neg_cancel, LaurentPolynomial.T_zero],
-    by rw [← LaurentPolynomial.T_add, neg_add_cancel, LaurentPolynomial.T_zero]⟩
+  unitOfInvertible (LaurentPolynomial.T 1)
 
 private lemma laurentUnitT_zpow (n : ℤ) :
     ((laurentUnitT.{u} ^ n : (LaurentPolynomial (ULift.{u} ℤ))ˣ) :
@@ -355,20 +353,8 @@ lemma muToGm_comp_gmPowHom (X : Scheme.{u}) (n : ℕ) :
 /-- `μ_n` is the categorical kernel of `gmPowHom X n` in `Sheaf X.smallEtaleTopology Ab`. -/
 noncomputable def isLimitMuSheaf (X : Scheme.{u}) (n : ℕ) :
     IsLimit (KernelFork.ofι (muToGm X n) (muToGm_comp_gmPowHom X n)) :=
-  KernelFork.IsLimit.ofι _ _
-    (fun {T} k hk ↦ ⟨(isLimitMuPresheaf X n).lift
-      (KernelFork.ofι k.hom (congrArg InducedCategory.Hom.hom hk))⟩)
-    (fun {T} k hk ↦ Sheaf.hom_ext ((isLimitMuPresheaf X n).fac _ .zero))
-    (fun {T} k hk m hm ↦ Sheaf.hom_ext <|
-      (isLimitMuPresheaf X n).uniq (KernelFork.ofι k.hom (congrArg InducedCategory.Hom.hom hk))
-        m.hom (fun j ↦ by
-          cases j with
-          | zero => exact congrArg InducedCategory.Hom.hom hm
-          | one =>
-            have h0 : m.hom ≫ (muToGm X n).hom = k.hom := congrArg InducedCategory.Hom.hom hm
-            change m.hom ≫ (muToGm X n).hom ≫ (gmPowHom X n).hom =
-              k.hom ≫ (gmPowHom X n).hom
-            rw [← Category.assoc, h0]))
+  isLimitOfReflects (sheafToPresheaf X.smallEtaleTopology AddCommGrpCat.{u}) <|
+    (KernelFork.isLimitMapConeEquiv _ _).symm (isLimitMuPresheaf X n)
 
 /-! ### Standard étale Kummer cover `Spec R[T]/(T^n - u) → Spec R` -/
 
@@ -380,23 +366,8 @@ noncomputable def kummerStandardEtalePair (R : Type u) [CommRing R] (n : ℕ)
   monic_f := Polynomial.monic_X_pow_sub_C (u : R) hn_pos.ne'
   g := 1
   cond := by
-    refine ⟨C ((hn.unit⁻¹ : Rˣ) : R) * C ((u⁻¹ : Rˣ) : R) * X, -C ((u⁻¹ : Rˣ) : R), 1, ?_⟩
-    simp only [derivative_sub, derivative_X_pow, derivative_C, sub_zero, pow_one]
-    have hX : X ^ (n - 1) * X = (X : R[X]) ^ n := by
-      rw [← pow_succ, Nat.sub_add_cancel hn_pos]
-    calc
-      C (n : R) * X ^ (n - 1) * (C ((hn.unit⁻¹ : Rˣ) : R) * C ((u⁻¹ : Rˣ) : R) * X) +
-          (X ^ n - C (u : R)) * -C ((u⁻¹ : Rˣ) : R)
-          = (C (n : R) * C ((hn.unit⁻¹ : Rˣ) : R)) * C ((u⁻¹ : Rˣ) : R) * (X ^ (n - 1) * X) -
-            C ((u⁻¹ : Rˣ) : R) * X ^ n + C (u : R) * C ((u⁻¹ : Rˣ) : R) := by ring
-      _ = C ((n : R) * (hn.unit⁻¹ : Rˣ)) * C ((u⁻¹ : Rˣ) : R) * X ^ n -
-            C ((u⁻¹ : Rˣ) : R) * X ^ n + C ((u : R) * (u⁻¹ : Rˣ)) := by
-            rw [hX, ← map_mul, ← map_mul, ← map_mul]
-      _ = 1 := by
-            have hn' : (n : R) * ((hn.unit⁻¹ : Rˣ) : R) = 1 := hn.mul_val_inv
-            have hu' : (u : R) * ((u⁻¹ : Rˣ) : R) = 1 := u.mul_inv
-            rw [hn', hu', map_one, one_mul]
-            ring
+    obtain ⟨a, b, e⟩ := Polynomial.separable_X_pow_sub_C_unit u hn
+    exact ⟨b, a, 0, by rw [pow_zero, mul_comm, mul_comm (X ^ n - C (u : R)), add_comm, e]⟩
 
 /-- In the Kummer standard étale algebra, the tautological root `P.X` is a unit whose `n`-th
 power equals `u`. -/
@@ -583,21 +554,11 @@ lemma isLocallySurjective_gmPowHom (X : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : 
             (((𝒰.f i).appTop.hom) ((Additive.toMul u₀ : Γ(U.left, ⊤)ˣ) : _)))
       congr 1
       have hiso : (𝒰.X i).isoSpec.inv.appTop = (Scheme.ΓSpecIso (CommRingCat.of (R i))).inv := by
-        have h1 : (𝒰.X i).isoSpec.hom.appTop ≫ (𝒰.X i).isoSpec.inv.appTop =
-            𝟙 (Γ(Spec (CommRingCat.of (R i)), ⊤)) := by
-          rw [← Scheme.Hom.comp_appTop, Iso.inv_hom_id, Scheme.Hom.id_appTop]
-          rfl
         have h2 : (𝒰.X i).isoSpec.hom.appTop = (Scheme.ΓSpecIso (CommRingCat.of (R i))).hom :=
           Scheme.toSpecΓ_appTop (𝒰.X i)
-        rw [h2] at h1
-        calc (𝒰.X i).isoSpec.inv.appTop
-            = ((Scheme.ΓSpecIso (CommRingCat.of (R i))).inv ≫
-                (Scheme.ΓSpecIso (CommRingCat.of (R i))).hom) ≫
-                (𝒰.X i).isoSpec.inv.appTop := by simp
-          _ = (Scheme.ΓSpecIso (CommRingCat.of (R i))).inv ≫
-                ((Scheme.ΓSpecIso (CommRingCat.of (R i))).hom ≫
-                  (𝒰.X i).isoSpec.inv.appTop) := Category.assoc _ _ _
-          _ = (Scheme.ΓSpecIso (CommRingCat.of (R i))).inv := by rw [h1, Category.comp_id]
+        rw [← cancel_epi (Scheme.ΓSpecIso (CommRingCat.of (R i))).hom, Iso.hom_inv_id,
+          ← h2, ← Scheme.Hom.comp_appTop, Iso.inv_hom_id, Scheme.Hom.id_appTop]
+        rfl
       rw [hiso]
     exact Sieve.downward_closed _ hmem_gi h
 
@@ -620,17 +581,10 @@ theorem kummerShortComplex_shortExact (X : Scheme.{u}) (n : ℕ) (hn : IsUnit (n
 /-- The action of `gmPowHom X n` on degree-`q` étale cohomology is multiplication by `n`. -/
 lemma etaleH_map_gmPowHom (X : Scheme.{u}) (n q : ℕ) (x : etaleH X (gmSheaf X) q) :
     CategoryTheory.Sheaf.H.map (gmPowHom X n) q x = n • x := by
-  induction n with
-  | zero =>
-    rw [gmPowHom, zero_smul, zero_smul]
-    change ((CategoryTheory.Sheaf.functorH X.smallEtaleTopology q).map 0).hom x = 0
-    rw [Functor.map_zero]
-    rfl
-  | succ k hk =>
-    have hsplit : gmPowHom X (k + 1) = gmPowHom X k + 𝟙 (gmSheaf X) := by
-      simp [gmPowHom, add_smul]
-    rw [hsplit, CategoryTheory.Sheaf.H.map_add_apply, hk,
-      CategoryTheory.Sheaf.H.map_id_apply, succ_nsmul]
+  change ((CategoryTheory.Sheaf.functorH X.smallEtaleTopology q).map (n • 𝟙 (gmSheaf X))).hom x =
+    n • x
+  rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  rfl
 
 /-- **Kummer long exact sequence in étale cohomology** (all degrees `q`, `q + 1`):
 `H^q(X, μ_n) → H^q(X, 𝔾_m) →[·n] H^q(X, 𝔾_m) →[δ] H^{q+1}(X, μ_n) → H^{q+1}(X, 𝔾_m) →[·n] H^{q+1}(X, 𝔾_m)`. -/
