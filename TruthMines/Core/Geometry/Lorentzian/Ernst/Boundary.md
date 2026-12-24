@@ -14,6 +14,46 @@ The corresponding Core entry for already reduced solutions is
 in [RodComparison.lean](RodComparison.lean); it takes matrix-current conservation
 rather than two spacetime chart inputs.
 
+### Native Core boundary uniqueness and Kerr instantiation
+
+Without importing `TruthMines.BlackHoleUniqueness`, two Core modules in this
+directory connect `NativeWeylVacuumChartOn` directly to
+`Prolate.vacuum_ernst_boundary_unique`:
+
+- [WeylBoundaryUnique.lean](WeylBoundaryUnique.lean)
+  (`TruthMines.Core.Geometry.Lorentzian.Ernst.WeylNative`):
+  - `native_weyl_prolate_boundary_unique`: for two native Ricci-flat
+    circular Weyl charts over a common single rod half-length `c ≥ 0`
+    (covering both non-degenerate `c > 0` and extremal `c = 0`) satisfying
+    `Prolate.MatchedRodData`, proves pointwise equality of the axial norms
+    `X₁ = X₂` and normalized twists `Y₁ = Y₂` across the full exterior
+    `domain c`.
+  - `native_weyl_eq_ernst_solution`: compares one `NativeWeylVacuumChartOn`
+    chart against any conserved Ernst solution satisfying `MatchedRodData`.
+  - `native_weyl_spherical_boundary_unique`: restates the uniqueness result
+    on the spherical exterior (`s > c`, `|t| < 1`).
+- [KerrWeylUnique.lean](KerrWeylUnique.lean)
+  (`TruthMines.Core.Geometry.Lorentzian.Ernst.Kerr`):
+  - Explicit prolate Kerr data (`kerrRod`, `kerrRadius`, `kerrSigma`,
+    `kerrDelta`, `kerrA`, `kerrAxisFactor`, `kerrAxialNorm`,
+    `kerrDragging`, `kerrTwist`, `kerrOrbitFactor`) for all `m > 0` and
+    `|a| ≤ m`, covering non-degenerate Kerr (`|a| < m`), Schwarzschild
+    (`a = 0`, `c = m`), and degenerate extremal Kerr (`|a| = m`, `c = 0`).
+  - Unconditional reduced Ernst verification: `kerr_isWeylTwist`,
+    `kerr_twistResidual_zero`, `kerr_normResidual_zero`, and
+    `kerr_current_conservation`.
+  - Rod and asymptotic matching via `Prolate.MatchedRodData.of_regular_axis`:
+    `kerr_matchedRod_of_regular_axis` and `kerr_matched_self`.
+  - Unconditional uniqueness corollaries: `native_weyl_unique_eq_kerr`,
+    `native_weyl_unique_eq_kerr_of_regular_axis`,
+    `native_weyl_unique_eq_schwarzschild`, and
+    `native_weyl_unique_eq_extremal_kerr`.
+  - Smooth 4D Lorentzian metric construction on `weylExterior`:
+    `weylModelForm`, `weylLorentzianMetric`, and `kerrLorentzianMetric`
+    (verifying smoothness and signature `(−, +, +, +)` even inside
+    ergoregions; full 4D `ricciTensor = 0` of `kerrLorentzianMetric` is not
+    proved or claimed here).
+
 ## Coordinates and cutoff
 
 For rod half-length `c ≥ 0`, set `a = r² − c²` and `b = 1 − y²` on
