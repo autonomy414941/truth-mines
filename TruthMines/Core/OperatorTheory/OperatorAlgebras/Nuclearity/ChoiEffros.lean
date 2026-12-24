@@ -67,8 +67,8 @@ private theorem exists_cp_lift_matrix {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ :
   have hE_nonneg : 0 ≤ E := by
     let e := cstarMatrixNestedEquiv n n ℂ
     let peq := (cstarMatrixProdEquiv n n).symm
-    rw [← starAlgHom_map_nonneg_iff_of_injective (peq.toStarAlgHom.comp e.toStarAlgHom)
-      (peq.injective.comp e.injective), cstarMatrix_complex_nonneg_iff]
+    rw [← NonUnitalStarAlgHom.map_le_map_iff (peq.toStarAlgHom.comp e.toStarAlgHom)
+      (peq.injective.comp e.injective), map_zero, cstarMatrix_complex_nonneg_iff]
     intro z'
     let z : Fin n × Fin n → ℂ := fun p => z' (finProdFinEquiv p)
     have hre : ∑ a : Fin (n * n), ∑ b : Fin (n * n),

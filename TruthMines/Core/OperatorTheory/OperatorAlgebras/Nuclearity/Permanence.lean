@@ -211,21 +211,6 @@ private def blockDiagHom {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι → 
       exact hsym (e p) (e q) h
     · rw [dite_eq_right h, dite_eq_right (Ne.symm h), star_zero]
 
-/-- Any non-unital `*`-homomorphism between star-ordered rings preserves nonnegativity. -/
-private theorem nonUnitalStarAlgHom_map_nonneg {R S : Type*}
-    [NonUnitalSemiring R] [StarRing R] [PartialOrder R] [StarOrderedRing R] [Module ℂ R]
-    [NonUnitalSemiring S] [StarRing S] [PartialOrder S] [StarOrderedRing S] [Module ℂ S]
-    (f : R →⋆ₙₐ[ℂ] S) {x : R} (hx : 0 ≤ x) : 0 ≤ f x := by
-  have hcl := StarOrderedRing.nonneg_iff.mp hx
-  clear hx
-  induction hcl using AddSubmonoid.closure_induction with
-  | mem _ hm =>
-    obtain ⟨r, rfl⟩ := hm
-    rw [map_mul, map_star]
-    exact star_mul_self_nonneg (f r)
-  | zero => rw [map_zero]
-  | add _ _ _ _ h1 h2 => rw [map_add]; exact add_nonneg h1 h2
-
 /-- Helper: a matrix over a finite product of C*-algebras is nonnegative when each coordinate
 matrix is nonnegative. -/
 private theorem cstarMatrix_pi_nonneg_of_forall {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -285,7 +270,7 @@ private theorem cstarMatrix_pi_nonneg_of_forall {ι : Type*} [Fintype ι] [Decid
       exact Pi.single_eq_of_ne (Ne.symm hi) _
     · intro h; exact absurd (Finset.mem_univ j) h
   rw [hsum]
-  exact Finset.sum_nonneg fun i _ => nonUnitalStarAlgHom_map_nonneg (emb i) (hX i)
+  exact Finset.sum_nonneg fun i _ => map_nonneg (emb i) (hX i)
 
 private def blockCompressCP {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι → ℕ)
     (e : Fin (Fintype.card (Σ i : ι, Fin (n i))) ≃ Σ i : ι, Fin (n i)) :
@@ -303,8 +288,8 @@ private def blockCompressCP {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι �
     let peq_i := (cstarMatrixProdEquiv k (n i)).symm
     let e_N := cstarMatrixNestedEquiv k (Fintype.card (Σ j : ι, Fin (n j))) ℂ
     let peq_N := (cstarMatrixProdEquiv k (Fintype.card (Σ j : ι, Fin (n j)))).symm
-    rw [← starAlgHom_map_nonneg_iff_of_injective (peq_i.toStarAlgHom.comp e_nest.toStarAlgHom)
-      (peq_i.injective.comp e_nest.injective), cstarMatrix_complex_nonneg_iff]
+    rw [← NonUnitalStarAlgHom.map_le_map_iff (peq_i.toStarAlgHom.comp e_nest.toStarAlgHom)
+      (peq_i.injective.comp e_nest.injective), map_zero, cstarMatrix_complex_nonneg_iff]
     intro z'
     let z : Fin k × Fin (n i) → ℂ := fun p => z' (finProdFinEquiv p)
     let N := e_N M
@@ -538,8 +523,7 @@ theorem hasUCPAP_prod {A B : Type*}
           · change ψB (M p q false) = 0 + ψB (M p q false); simp
         change M.map (fun f => (ψA (f true), ψB (f false))) ≥ 0
         rw [heq]
-        exact add_nonneg (nonUnitalStarAlgHom_map_nonneg emb1 hM1)
-          (nonUnitalStarAlgHom_map_nonneg emb2 hM2) }
+        exact add_nonneg (map_nonneg emb1 hM1) (map_nonneg emb2 hM2) }
   let Φ := cpComp (cpOfStarAlgHom (blockDiagHom n e)) pairToPi
   let Ψ := cpComp piToProd (blockCompressCP n e)
   have hΦ : IsUCP Φ := by

@@ -37,7 +37,7 @@ operators on an arbitrary (possibly infinite-dimensional) complex Hilbert space 
 * V. Paulsen, *Completely Bounded Maps and Operator Algebras*, Cambridge Univ. Press, 2002,
   Proposition 2.11, Theorem 6.1, and Theorem 7.5.
 * N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Grad. Stud. Math.
-  88, AMS, 2008, Theorem 1.5.10, Lemma 1.5.11, and Theorem 1.6.1.
+  88, AMS, 2008, Proposition 1.5.14 and Theorem 1.6.1.
 -/
 
 @[expose] public section
@@ -107,46 +107,18 @@ are nonnegative in `A` to nonnegative complex numbers. -/
 def IsPositiveOnSystem (S : OperatorSystem A) (f : S.toSubmodule →ₗ[ℂ] ℂ) : Prop :=
   ∀ x : S.toSubmodule, 0 ≤ (x : A) → 0 ≤ f x
 
-private theorem selfAdjoint_bounds_in_cstar {h : A} (hh : IsSelfAdjoint h) :
-    0 ≤ (‖h‖ : ℂ) • (1 : A) - h ∧ 0 ≤ (‖h‖ : ℂ) • (1 : A) + h := by
-  have hsub_sa : IsSelfAdjoint ((‖h‖ : ℂ) • (1 : A) - h) := by
-    rw [IsSelfAdjoint, star_sub, star_smul, star_one, hh.star_eq]
-    simp
-  have hadd_sa : IsSelfAdjoint ((‖h‖ : ℂ) • (1 : A) + h) := by
-    rw [IsSelfAdjoint, star_add, star_smul, star_one, hh.star_eq]
-    simp
-  rcases subsingleton_or_nontrivial A with _ | _
-  · exact ⟨by rw [Subsingleton.elim ((‖h‖ : ℂ) • (1 : A) - h) 0],
-      by rw [Subsingleton.elim ((‖h‖ : ℂ) • (1 : A) + h) 0]⟩
-  have hbound : ∀ μ ∈ spectrum ℝ h, |μ| ≤ ‖h‖ := fun μ hμ => by
-    simpa [Real.norm_eq_abs] using spectrum.norm_le_norm_of_mem hμ
-  constructor
-  · rw [StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) _ hsub_sa]
-    intro r hr
-    have hmem : ‖h‖ - r ∈ spectrum ℝ h := by
-      rw [spectrum.mem_iff] at hr ⊢
-      have heq : algebraMap ℝ A r - ((‖h‖ : ℂ) • (1 : A) - h) =
-          -(algebraMap ℝ A (‖h‖ - r) - h) := by
-        simp only [Algebra.algebraMap_eq_smul_one, sub_smul, Complex.coe_smul]
-        abel
-      rwa [heq, IsUnit.neg_iff] at hr
-    linarith [(abs_le.mp (hbound (‖h‖ - r) hmem)).2]
-  · rw [StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) _ hadd_sa]
-    intro r hr
-    have hmem : r - ‖h‖ ∈ spectrum ℝ h := by
-      rw [spectrum.mem_iff] at hr ⊢
-      have heq : algebraMap ℝ A r - ((‖h‖ : ℂ) • (1 : A) + h) =
-          algebraMap ℝ A (r - ‖h‖) - h := by
-        simp only [Algebra.algebraMap_eq_smul_one, sub_smul, Complex.coe_smul]
-        abel
-      rwa [heq] at hr
-    linarith [(abs_le.mp (hbound (r - ‖h‖) hmem)).1]
-
 private theorem isPositiveOnSystem_selfAdjoint_real {S : OperatorSystem A}
     {f : S.toSubmodule →ₗ[ℂ] ℂ} (hf : IsPositiveOnSystem S f)
     (h : S.toSubmodule) (hh : IsSelfAdjoint (h : A)) :
     (f h).im = 0 ∧ |(f h).re| ≤ (f ⟨1, S.one_mem⟩).re * ‖(h : A)‖ := by
-  obtain ⟨hpos1, hpos2⟩ := selfAdjoint_bounds_in_cstar hh
+  have hpos1 : 0 ≤ (‖(h : A)‖ : ℂ) • (1 : A) - h := by
+    have hle := hh.le_algebraMap_norm_self
+    rw [Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul] at hle
+    exact sub_nonneg.mpr hle
+  have hpos2 : 0 ≤ (‖(h : A)‖ : ℂ) • (1 : A) + h := by
+    have hle := hh.neg_algebraMap_norm_le_self
+    rw [Algebra.algebraMap_eq_smul_one, ← Complex.coe_smul] at hle
+    simpa [add_comm, sub_neg_eq_add] using sub_nonneg.mpr hle
   let u1 : S.toSubmodule := (‖(h : A)‖ : ℂ) • ⟨1, S.one_mem⟩ - h
   let u2 : S.toSubmodule := (‖(h : A)‖ : ℂ) • ⟨1, S.one_mem⟩ + h
   have hf1 : 0 ≤ f u1 := hf u1 hpos1
@@ -271,9 +243,9 @@ private theorem norm_map_le_of_isPositiveOnSystem {S : OperatorSystem A}
     exact hbd.trans (mul_le_mul_of_nonneg_left hh_norm
       (Complex.nonneg_iff.mp (hf ⟨1, S.one_mem⟩ zero_le_one)).1)
 
-/-- **Hahn–Banach positive functional extension** (Paulsen Proposition 2.11 / Brown–Ozawa
-Lemma 1.5.11): every positive linear functional on an operator system `S ⊆ A` extends to a
-positive linear functional `F : A →ₚ[ℂ] ℂ` with `F 1 = f 1`. -/
+/-- **Hahn–Banach positive functional extension** (via Hahn–Banach and Paulsen Proposition 2.11):
+every positive linear functional on an operator system `S ⊆ A` extends to a positive linear
+functional `F : A →ₚ[ℂ] ℂ` with `F 1 = f 1`. -/
 theorem exists_positiveLinearMap_extension (S : OperatorSystem A)
     (f : S.toSubmodule →ₗ[ℂ] ℂ) (hf : IsPositiveOnSystem S f) :
     ∃ F : A →ₚ[ℂ] ℂ, ∀ x : S.toSubmodule, F x = f x := by
@@ -321,7 +293,7 @@ def IsCPOnSystem {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing 
     0 ≤ M → 0 ≤ CStarMatrix.ofMatrix (fun i j => φ ⟨M i j, hM i j⟩)
 
 /-- **Finite-dimensional Arveson Extension Theorem** (Arveson 1969, Theorem 1.2.3; Paulsen
-Theorem 6.1; Brown–Ozawa Theorem 1.5.10 & Proposition 1.5.12): every completely positive linear map
+Theorem 6.1; Brown–Ozawa Proposition 1.5.14 and Theorem 1.6.1): every completely positive linear map
 `φ : S →ₗ[ℂ] M_n(ℂ)` on an operator system `S ⊆ A` extends to a completely positive map
 `Φ : A →CP M_n(ℂ)` (hence automatically preserving `Φ 1 = φ 1`, UCP, and CPC). -/
 theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
@@ -410,8 +382,8 @@ theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
     intro k M hM
     let e := cstarMatrixNestedEquiv k n ℂ
     let peq := (cstarMatrixProdEquiv k n).symm
-    rw [← starAlgHom_map_nonneg_iff_of_injective (peq.toStarAlgHom.comp e.toStarAlgHom)
-      (peq.injective.comp e.injective), cstarMatrix_complex_nonneg_iff]
+    rw [← NonUnitalStarAlgHom.map_le_map_iff (peq.toStarAlgHom.comp e.toStarAlgHom)
+      (peq.injective.comp e.injective), map_zero, cstarMatrix_complex_nonneg_iff]
     intro z'
     let z : Fin k × Fin n → ℂ := fun p => z' (finProdFinEquiv p)
     suffices hgoal : 0 ≤ ∑ p : Fin k × Fin n, ∑ q : Fin k × Fin n,
@@ -604,10 +576,13 @@ theorem arveson_extension_matrix_of_subalgebra (B : StarSubalgebra ℂ A)
   have hcp : IsCPOnSystem S φ.toLinearMap := by
     intro k M hM hM_nonneg
     let MB : CStarMatrix (Fin k) (Fin k) B := CStarMatrix.ofMatrix fun i j => ⟨M i j, hM i j⟩
-    have hMB_nonneg : 0 ≤ MB :=
-      (starAlgHom_map_nonneg_iff_of_injective
-        (cstarMatrixMapStarAlgHom k B.subtype) (fun X Y h => by
-          exact CStarMatrix.ext fun i j => Subtype.ext (congr_arg (fun N => N i j) h))).mp hM_nonneg
+    have hMB_nonneg : 0 ≤ MB := by
+      have hiff := NonUnitalStarAlgHom.map_le_map_iff
+        (cstarMatrixMapStarAlgHom k B.subtype)
+        (fun X Y h => CStarMatrix.ext fun i j => Subtype.ext (congr_arg (fun N => N i j) h))
+        (x := 0) (y := MB)
+      rw [map_zero] at hiff
+      exact hiff.mp hM_nonneg
     exact φ.map_cstarMatrix_nonneg' k MB hMB_nonneg
   exact arveson_extension_matrix S n φ.toLinearMap hcp
 
@@ -665,11 +640,11 @@ private theorem finiteDimExtension (S : OperatorSystem A)
   have hφF_cp : IsCPOnSystem S φF := by
     intro k M hM hM_nonneg
     have hpos : 0 ≤ (CStarMatrix.ofMatrix fun i j => φ ⟨M i j, hM i j⟩) := hφ k M hM hM_nonneg
-    rw [← starAlgHom_map_nonneg_iff_of_injective
+    rw [← NonUnitalStarAlgHom.map_le_map_iff
       (cstarMatrixMapStarAlgHom k (complexMatrixToCLM d).toStarAlgHom)
       (fun X Y h =>
         CStarMatrix.ext fun i j =>
-          (complexMatrixToCLM d).injective (congr_arg (fun N => N i j) h))]
+          (complexMatrixToCLM d).injective (congr_arg (fun N => N i j) h)), map_zero]
     rw [cstarMatrix_clm_nonneg_iff]
     intro v
     have hquad := (cstarMatrix_clm_nonneg_iff _).mp hpos (fun i => V (v i))

@@ -16,10 +16,10 @@ All modules build directly on Mathlib's `CStarAlgebra`, `CStarMatrix`, `Complete
 
 | Module | Contents |
 | --- | --- |
-| [CPAP.lean](CPAP.lean) | Core CP/CPC/UCP API reusing `CompletelyPositiveMap` (`IsCPC`, `IsUCP`, `isCPC_iff_norm_one_le_one`, `isCPC_iff_map_one_le_one`, `cpId`, `cpComp`, `cpZero`, `cpAdd`, `cpSMul`, `cpOfStarAlgHom`, `cpRankOne`, `cpConj`, `cpOfTendsto`, `cpMapMatrix`, `IsCPC.mapMatrix`, `IsUCP.mapMatrix`), matrix positivity utilities (`starAlgHom_map_nonneg_iff_of_injective`, `cstarMatrixMapStarAlgHom`, `cstarMatrix_nonneg_iff_of_injective_rep`, `cpOfUniversalKernel`, `cstarMatrix_complex_nonneg_iff`, `cstarMatrixNestedEquiv`, `cstarMatrixProdEquiv`, `cstarMatrix_norm_le_sum_norm`), matrix states (`diagState`, `normTraceState`), and the definitions `HasCPAP` / `HasUCPAP` with their equivalence `hasCPAP_iff_hasUCPAP` for unital C*-algebras (Brown–Ozawa, Definition 2.3.1 & Exercise 2.3.2 / Proposition 2.2.8). |
+| [CPAP.lean](CPAP.lean) | Core CP/CPC/UCP API reusing `CompletelyPositiveMap` (`IsCPC`, `IsUCP`, `isCPC_iff_norm_one_le_one`, `isCPC_iff_map_one_le_one`, `cpId`, `cpComp`, `cpZero`, `cpAdd`, `cpOfStarAlgHom`, `cpRankOne`, `cpConj`, `cpOfTendsto`, `cpMapMatrix`, `IsCPC.mapMatrix`), matrix positivity utilities (`cstarMatrixMapStarAlgHom`, `cstarMatrix_nonneg_iff_of_injective_rep`, `cpOfUniversalKernel`, `cstarMatrix_complex_nonneg_iff`, `cstarMatrixNestedEquiv`, `cstarMatrixProdEquiv`, `cstarMatrix_norm_le_sum_norm`), matrix states (`diagState`, `normTraceState`), and the definitions `HasCPAP` / `HasUCPAP` with their equivalence `hasCPAP_iff_hasUCPAP` for unital C*-algebras (Brown–Ozawa, Proposition 2.2.6 & Definition 2.3.1). |
 | [Arveson.lean](Arveson.lean) | Unital operator systems (`OperatorSystem`, `OperatorSystem.ofStarSubalgebra`, `OperatorSystem.matrix`, `IsPositiveOnSystem`, `IsCPOnSystem`), Hahn–Banach extension of positive linear functionals (`exists_positiveLinearMap_extension`), Arveson's extension theorem for matrix codomains (`arveson_extension_matrix`, `arveson_extension_matrix_of_subalgebra`), and Arveson's full extension theorem `arveson_extension` into `H →L[ℂ] H` for any complete complex Hilbert space `H` via finite-dimensional compressions and weak-operator compactness (Arveson 1969, Theorem 1.2.3; Paulsen, Theorem 7.5; Brown–Ozawa, Theorem 1.6.1). |
 | [Permanence.lean](Permanence.lean) | Matrix algebras (`hasUCPAP_matrix`, `hasCPAP_matrix`), invariance under `≃⋆ₐ[ℂ]` (`hasUCPAP_of_starAlgEquiv`, `hasCPAP_of_starAlgEquiv`), CPC/UCP retracts and conditional expectations (`hasCPAP_of_retract`, `hasUCPAP_of_retract`, `hasCPAP_of_conditionalExpectation`), finite products and finite matrix direct sums (`hasUCPAP_pi`, `hasCPAP_pi`, `hasUCPAP_pi_matrix`, `hasUCPAP_prod`, `hasCPAP_prod`), commutative C*-algebras via continuous partitions of unity and Gelfand duality (`hasUCPAP_continuousMap`, `hasUCPAP_of_commCStarAlgebra`, `hasCPAP_of_commCStarAlgebra`), matrix amplifications (`hasCPAP_matrix_amplification`, `hasUCPAP_matrix_amplification`), dense directed unions of closed `*`-subalgebras (`hasCPAP_of_dense_directed_union`), and `C(X, A)` for compact Hausdorff `X` (`hasCPAP_continuousMap_of_hasCPAP`) (Brown–Ozawa, §§2.2–2.3; Blackadar, IV.3). |
-| [Quasicentral.lean](Quasicentral.lean) | Decomposition of continuous linear functionals into four positive functionals (`exists_four_positive_decomposition`, proved via weak-`*` compactness of the state space and Hahn–Banach separation), the closed two-sided `*`-ideal `kerIdeal π` of a unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`, weak commutator vanishing along `CStarAlgebra.approximateUnit (kerIdeal π)` (`tendsto_commutator_approximateUnit`), Arveson's quasicentral approximate unit theorem (`exists_quasicentral_approx`; Arveson 1977, Theorem 1; Brown–Ozawa, Theorem 3.8.5), uniform polynomial/CFC commutator bound (`cfc_commutator_lt`), and the quotient-norm estimate `norm_sqrt_one_sub_mul_le`. |
+| [Quasicentral.lean](Quasicentral.lean) | Decomposition of continuous linear functionals into four positive functionals (`exists_four_positive_decomposition`, proved via weak-`*` compactness of the state space and Hahn–Banach separation), the closed two-sided `*`-ideal `kerIdeal π` of a unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`, weak commutator vanishing along `CStarAlgebra.approximateUnit (kerIdeal π)` (`tendsto_commutator_approximateUnit`), Arveson's quasicentral approximate unit theorem (`exists_quasicentral_approx`, for positive `u₀ ∈ kerIdeal π` with `‖u₀‖ < 1`; Arveson 1977, Theorem 1), uniform polynomial/CFC commutator bound (`cfc_commutator_lt`), and the quotient-norm estimate `norm_sqrt_one_sub_mul_le`. |
 | [ChoiEffros.lean](ChoiEffros.lean) | Matrix CPC and UCP lifting along any surjective unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q` (`choi_effros_lift_matrix_cpc` for `Fin n`, `choi_effros_lift_matrix_ucp` for `Fin (n + 1)`), and the Choi–Effros lifting theorem for separable unital C*-algebras with `HasCPAP A`: `choi_effros_lifting_cpc` (CPC lifts), `choi_effros_lifting_ucp` (UCP lifts, assuming `[Nontrivial Q]`), and `choi_effros_lifting_starAlgHom` (UCP lifts of unital `*`-homomorphisms `σ : A →⋆ₐ[ℂ] Q`, assuming `[Nontrivial Q]`) (Choi–Effros 1976, Theorem 3.10; Arveson 1977, Theorem 6; Brown–Ozawa, Theorem C.3). |
 
 ## Exact theorem hypotheses
@@ -40,30 +40,38 @@ All modules build directly on Mathlib's `CStarAlgebra`, `CStarMatrix`, `Complete
 - `choi_effros_lifting_cpc`, `choi_effros_lifting_ucp`, and `choi_effros_lifting_starAlgHom`
   assume `[TopologicalSpace.SeparableSpace A]`, `HasCPAP A`, and a surjective unital
   `*`-homomorphism `π : B →⋆ₐ[ℂ] Q` (rather than explicitly forming a quotient algebra `B ⧸ J`).
-  `choi_effros_lifting_ucp` and `choi_effros_lifting_starAlgHom` additionally assume `[Nontrivial Q]`
-  so that `M_0(ℂ)` cannot appear in a UCP factorization (when `Q` is trivial the zero map lifts
-  trivially in the CPC statement, and `IsUCP` forces `1 = 0` in `B` if and only if `B` is trivial).
+  `choi_effros_lifting_ucp` and `choi_effros_lifting_starAlgHom` additionally assume `[Nontrivial Q]`,
+  which ensures `A` is nontrivial and prevents `M_0(ℂ)` from appearing in a UCP factorization of a
+  unital map into `Q` (when `Q` is trivial the CPC statement lifts trivially via the zero map).
 
 ## Integration and reuse
 
 - **CStarGNS reuse:**
-  - `CPAP.lean` builds on `universalGNSRep`, `isometry_universalGNSRep`, `stateSet`,
-    `stateSet_nonempty`, `isCompact_stateSet_weakDual`, `stateSet_convex`,
-    `toPositiveLinearMap`, `PositiveLinearMap.isPositive`, `cpMap_norm_apply_le_norm_one_mul`,
-    `cpMap_map_one_nonneg`, and `IsCompletelyPositive` from `CStarGNS` (`States`,
-    `Representation`, `CompletePositivity`, `Stinespring`).
+  - `CPAP.lean` builds on `universalGNSRep`, `injective_universalGNSRep`, `norm_universalGNSRep`,
+    `stateSet_nonempty`, `toPositiveLinearMap`, `cpMap_norm_apply_le_norm_one_mul`, and
+    `IsCompletelyPositive` from `CStarGNS` (`States`, `Representation`, `CompletePositivity`,
+    `Stinespring`).
+  - `Arveson.lean` uses `toPositiveLinearMap`, `cpMap_norm_apply_le_norm_one_mul`, and
+    `IsCompletelyPositive`.
   - `Quasicentral.lean` reuses `stateSet`, `stateSet_nonempty`, `isCompact_stateSet_weakDual`,
-    `stateSet_convex`, `exists_state_map_eq_norm_of_nonneg`, `toPositiveLinearMap`, and
-    `PositiveLinearMap.GNS` / `gnsStarAlgHom` from `CStarGNS`.
+    `stateSet_convex`, `exists_state_map_eq_norm_of_nonneg`, `toPositiveLinearMap`,
+    `toPositiveLinearMap_apply`, `PositiveLinearMap.GNS`, `gnsStarAlgHom`, `gnsCyclicVector`, and
+    `inner_gnsStarAlgHom_cyclicVector` from `CStarGNS`.
+  - `ChoiEffros.lean` uses `universalGNSRep` (and reuses `cpMap_map_one_nonneg` defined in
+    `CPAP.lean`).
 - **Mathlib reuse:**
   - `CStarMatrix`, `CStarMatrix.ofMatrix`, `Matrix.single`, `Matrix.diagonal`,
+    `NonUnitalStarAlgHom.map_le_map_iff`, `map_nonneg` (via `StarRingHomClass.instOrderHomClass`),
+    `IsSelfAdjoint.le_algebraMap_norm_self`, `IsSelfAdjoint.neg_algebraMap_norm_le_self`,
     `StarOrderedRing.nonneg_iff`, `StarOrderedRing.nonneg_iff_spectrum_nonneg`,
     `CStarAlgebra.nonneg_iff_eq_star_mul_self`, `CStarAlgebra.norm_or_neg_norm_mem_spectrum`,
     `CStarAlgebra.norm_le_one_iff_of_nonneg`, `CStarAlgebra.increasingApproximateUnit`,
     `CStarAlgebra.approximateUnit`, `ContinuousFunctionalCalculus` (`cfc`, `cfc_mul`, `cfc_sub`,
-    `cfc_id`, `cfc_const_one`, `cfc_const_zero`, `cfc_congr`, `cfc_nonneg`, `norm_cfc_le`,
-    `StarAlgHomClass.map_cfc`), `WeakDual`, `StrongDual.extendRCLike`,
-    `geometric_hahn_banach_closed_point`, `PartitionOfUnity.exists_isSubordinate`,
+    `cfc_id`, `cfc_const_one`, `cfc_const_zero`, `cfc_congr`, `cfc_nonneg`, `norm_cfc_le`),
+    `WeakDual`, `StrongDual.extendRCLike`, `geometric_hahn_banach_closed_point`,
+    `exists_extension_norm_eq`, `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one`,
+    `exists_clusterPt_of_compactSpace`, `InnerProductSpace.toDual`,
+    `isCompletelyPositive_iff_sum_inner_nonneg`, `PartitionOfUnity.exists_isSubordinate`,
     `exists_polynomial_near_of_continuousOn`, and `WeakDual.characterSpace` (Gelfand duality).
 
 ## Scope limits

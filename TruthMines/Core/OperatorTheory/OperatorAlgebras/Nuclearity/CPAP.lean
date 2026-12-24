@@ -16,13 +16,11 @@ This module builds directly on Mathlib's `CompletelyPositiveMap` (`A →CP B`), 
 `TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS` (`States`, `CompletePositivity`,
 `Stinespring`, `Representation`) to develop:
 
-- Order reflection for injective unital `*`-homomorphisms (`starAlgHom_map_nonneg_iff_of_injective`)
-  and the universal-GNS positivity criterion for completely positive maps between arbitrary unital
+- Universal-GNS positivity criterion for completely positive maps between arbitrary unital
   C*-algebras (`cpOfUniversalKernel`).
 - Basic algebra of `CompletelyPositiveMap`: identity (`cpId`), composition (`cpComp`), addition
-  (`cpAdd`), nonnegative real scaling (`cpSMul`), zero (`cpZero`), embedding of `*`-homomorphisms
-  (`cpOfStarAlgHom`), rank-one maps (`cpRankOne`), conjugation (`cpConj`), and pointwise-norm limits
-  (`cpOfTendsto`).
+  (`cpAdd`), zero (`cpZero`), embedding of `*`-homomorphisms (`cpOfStarAlgHom`), rank-one maps
+  (`cpRankOne`), conjugation (`cpConj`), and pointwise-norm limits (`cpOfTendsto`).
 - Automatic boundedness `‖φ a‖ ≤ ‖φ 1‖ * ‖a‖` for arbitrary unital C*-algebra codomains
   (`cpNorm_apply_le_norm_one_mul`), via `universalGNSRep` and Stinespring's bound.
 - Completely positive contractive (`IsCPC`) and unital completely positive (`IsUCP`) predicates,
@@ -39,7 +37,7 @@ This module builds directly on Mathlib's `CompletelyPositiveMap` (`A →CP B`), 
 * M.-D. Choi and E. G. Effros, *Nuclear C*-algebras and the approximation property*, Amer. J. Math.
   100 (1978), 61–79.
 * N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Grad. Stud. Math.
-  88, AMS, 2008, Sections 1.5, 2.2, and 2.3 (Proposition 2.2.1, Definition 2.3.1, Remark 2.3.2).
+  88, AMS, 2008, Sections 1.5, 2.2, and 2.3 (Proposition 2.2.6, Definition 2.3.1).
 * B. Blackadar, *Operator Algebras*, Encyclopaedia Math. Sci. 122, Springer, 2006, Section IV.3.1.
 -/
 
@@ -53,27 +51,6 @@ open scoped BigOperators ComplexOrder InnerProductSpace CStarAlgebra
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity
 
 section OrderAndUniversal
-
-/-- An injective unital `*`-homomorphism between unital C*-algebras reflects and preserves
-nonnegativity. -/
-theorem starAlgHom_map_nonneg_iff_of_injective
-    {A B : Type*}
-    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-    (π : A →⋆ₐ[ℂ] B) (hπ : Function.Injective π) {a : A} :
-    0 ≤ π a ↔ 0 ≤ a := by
-  constructor
-  · intro h
-    have hsa_B : IsSelfAdjoint (π a) := IsSelfAdjoint.of_nonneg h
-    have hsa_A : IsSelfAdjoint a := by
-      rw [IsSelfAdjoint]
-      exact hπ (by simpa [map_star] using hsa_B.star_eq)
-    rw [StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) a hsa_A]
-    have hspec : spectrum ℝ (π a) = spectrum ℝ a :=
-      hsa_A.map_spectrum_real π hπ (map_continuous π)
-    rw [← hspec]
-    exact (StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (π a) hsa_B).mp h
-  · exact map_nonneg π
 
 /-- Lift a unital `*`-homomorphism between unital C*-algebras to `CStarMatrix (Fin k)`. -/
 def cstarMatrixMapStarAlgHom (k : ℕ)
@@ -117,31 +94,10 @@ theorem cstarMatrix_nonneg_iff_of_injective_rep (k : ℕ)
     (π : B →⋆ₐ[ℂ] (H →L[ℂ] H)) (hπ : Function.Injective π)
     (M : CStarMatrix (Fin k) (Fin k) B) :
     0 ≤ M ↔ ∀ v : Fin k → H, 0 ≤ ∑ i : Fin k, ∑ j : Fin k, ⟪v i, π (M i j) (v j)⟫_ℂ := by
-  let πk : CStarMatrix (Fin k) (Fin k) B →⋆ₐ[ℂ] CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H) :=
-    { toFun := fun N => N.map π
-      map_one' := by
-        ext i j
-        simp only [CStarMatrix.map_apply, CStarMatrix.one_apply]
-        split_ifs <;> simp
-      map_mul' := fun N₁ N₂ => by
-        ext i j; simp [CStarMatrix.mul_apply, map_sum, map_mul]
-      map_zero' := by ext i j; simp
-      map_add' := fun N₁ N₂ => by ext i j; simp
-      commutes' := fun c => by
-        ext i j
-        simp only [CStarMatrix.map_apply, CStarMatrix.algebraMap_apply]
-        split_ifs
-        · rw [show π (algebraMap ℂ B c) = algebraMap ℂ (H →L[ℂ] H) c from
-            AlgHom.commutes π.toAlgHom c]
-        · simp [map_zero]
-      map_star' := fun N => by
-        ext i j
-        simp only [CStarMatrix.map_apply, CStarMatrix.star_apply, map_star] }
-  have hinj : Function.Injective πk := by
-    intro M₁ M₂ h
-    ext i j
-    exact hπ (congr_arg (fun N => N i j) h)
-  rw [← starAlgHom_map_nonneg_iff_of_injective πk hinj]
+  let πk := cstarMatrixMapStarAlgHom k π
+  have hinj : Function.Injective πk := fun M₁ M₂ h =>
+    CStarMatrix.ext fun i j => hπ (congr_arg (fun N => N i j) h)
+  rw [← NonUnitalStarAlgHom.map_le_map_iff πk hinj, map_zero]
   exact cstarMatrix_clm_nonneg_iff (πk M)
 
 /-- Construct a `CompletelyPositiveMap` into an arbitrary unital C*-algebra `B` from the
@@ -269,19 +225,6 @@ def cpAdd (φ ψ : A →CP B) : A →CP B where
 @[simp]
 theorem cpAdd_apply (φ ψ : A →CP B) (a : A) :
     cpAdd φ ψ a = φ a + ψ a := rfl
-
-/-- Nonnegative real scalar multiple of a completely positive map. -/
-def cpSMul (r : ℝ) (hr : 0 ≤ r) (φ : A →CP B) : A →CP B where
-  toLinearMap := (r : ℂ) • φ.toLinearMap
-  map_cstarMatrix_nonneg' k M hM := by
-    have h : M.map ((r : ℂ) • φ.toLinearMap) = (r : ℂ) • M.map φ.toLinearMap := by
-      ext i j; rfl
-    rw [h]
-    exact smul_nonneg (Complex.zero_le_real.mpr hr) (φ.map_cstarMatrix_nonneg' k M hM)
-
-@[simp]
-theorem cpSMul_apply (r : ℝ) (hr : 0 ≤ r) (φ : A →CP B) (a : A) :
-    cpSMul r hr φ a = (r : ℂ) • φ a := rfl
 
 /-- View a unital `*`-homomorphism as a `CompletelyPositiveMap`, reusing Mathlib's
 `NonUnitalStarAlgHomClass.instCompletelyPositiveMapClass`. -/
@@ -464,7 +407,6 @@ theorem isCPC_iff_map_one_le_one (φ : A →CP B) : IsCPC φ ↔ φ 1 ≤ 1 := b
 theorem IsUCP.isCPC {φ : A →CP B} (h : IsUCP φ) : IsCPC φ :=
   (isCPC_iff_map_one_le_one φ).mpr (by rw [h])
 
-theorem IsCPC.id : IsCPC (cpId A) := fun _ => le_rfl
 theorem IsUCP.id : IsUCP (cpId A) := rfl
 
 theorem IsCPC.zero : IsCPC (cpZero A B) := fun a => by simp [norm_nonneg]
@@ -591,17 +533,6 @@ theorem cpMapMatrix_apply (k : ℕ) {A B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (φ : A →CP B) (M : CStarMatrix (Fin k) (Fin k) A) (i j : Fin k) :
     cpMapMatrix k φ M i j = φ (M i j) := rfl
-
-theorem IsUCP.mapMatrix (k : ℕ) {A B : Type*}
-    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-    {φ : A →CP B} (hφ : IsUCP φ) : IsUCP (cpMapMatrix k φ) := by
-  ext i j
-  change φ ((1 : CStarMatrix (Fin k) (Fin k) A) i j) = (1 : CStarMatrix (Fin k) (Fin k) B) i j
-  simp only [CStarMatrix.one_apply]
-  split_ifs
-  · exact hφ
-  · exact map_zero φ
 
 theorem IsCPC.mapMatrix (k : ℕ) {A B : Type*}
     [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
@@ -776,8 +707,8 @@ theorem HasUCPAP.hasCPAP {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrde
   let ⟨n, φ, ψ, hφ, hψ, happ⟩ := h F hε
   ⟨n, φ, ψ, hφ.isCPC, hψ.isCPC, happ⟩
 
-/-- **Equivalence of CPC and UCP approximation properties** (Brown–Ozawa Proposition 2.2.1 /
-Remark 2.3.2): a unital C*-algebra satisfies `HasCPAP` if and only if it satisfies `HasUCPAP`. -/
+/-- **Equivalence of CPC and UCP approximation properties** (Brown–Ozawa Proposition 2.2.6):
+a unital C*-algebra satisfies `HasCPAP` if and only if it satisfies `HasUCPAP`. -/
 theorem hasCPAP_iff_hasUCPAP {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     HasCPAP A ↔ HasUCPAP A := by
   classical

@@ -24,9 +24,9 @@ functional calculus commutator and quotient-norm estimates used in the Choi–Ef
 * `tendsto_commutator_approximateUnit`: for any `f : B →L[ℂ] ℂ` and `b : B`,
   `f (u * b - b * u) → 0` along `CStarAlgebra.approximateUnit (kerIdeal π)`.
 * `exists_quasicentral_approx`: Arveson's quasicentral approximate unit theorem (Arveson 1977,
-  Theorem 1) producing `e ∈ kerIdeal π` with `u₀ ≤ e`, `0 ≤ e`, `‖e‖ ≤ 1`, left/right
-  approximate-identity error `< ε` on any finite `FJ ⊆ kerIdeal π`, and commutator norm `< ε` on
-  any finite `F ⊆ B`.
+  Theorem 1) producing `e ∈ kerIdeal π` with `u₀ ≤ e`, `0 ≤ e`, `‖e‖ ≤ 1` for any positive
+  `u₀ ∈ kerIdeal π` with `‖u₀‖ < 1`, left/right approximate-identity error `< ε` on any finite
+  `FJ ⊆ kerIdeal π`, and commutator norm `< ε` on any finite `F ⊆ B`.
 * `cfc_commutator_lt`: uniform Weierstrass/CFC commutator bound for `g ∈ C([0, 1], ℝ)`.
 * `norm_sqrt_one_sub_mul_le`: for `x : B` and `δ > 0`, there exist `j₀ ∈ kerIdeal π` and `η > 0`
   such that `‖(1 - e)^{1/2} x (1 - e)^{1/2}‖ ≤ ‖π x‖ + δ` whenever `0 ≤ e ≤ 1` in `kerIdeal π`
@@ -35,8 +35,7 @@ functional calculus commutator and quotient-norm estimates used in the Choi–Ef
 ## References
 
 * W. Arveson, *Notes on extensions of C*-algebras*, Duke Math. J. 44 (1977), 329–355.
-* N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Section 1.5 and
-  Appendix C.
+* N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Section 1.2.
 -/
 
 @[expose] public section
@@ -351,22 +350,14 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
         simp only [Algebra.algebraMap_eq_smul_one, sub_smul]
         abel
       rw [heq, IsUnit.neg_iff]
-    have hadd_sa : IsSelfAdjoint (‖h‖ • (1 : B) + h) :=
-      (IsSelfAdjoint.smul (IsSelfAdjoint.all ‖h‖) (IsSelfAdjoint.one B)).add hh_sa
-    have hsub_sa : IsSelfAdjoint (‖h‖ • (1 : B) - h) :=
-      (IsSelfAdjoint.smul (IsSelfAdjoint.all ‖h‖) (IsSelfAdjoint.one B)).sub hh_sa
     have hnonneg_add : 0 ≤ ‖h‖ • (1 : B) + h := by
-      rw [StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (‖h‖ • (1 : B) + h) hadd_sa]
-      intro r hr
-      have hle : |r - ‖h‖| ≤ ‖h‖ := by
-        simpa [Real.norm_eq_abs] using spectrum.norm_le_norm_of_mem ((hspec_add_iff r).mp hr)
-      linarith [(abs_le.mp hle).1]
+      have hle := hh_sa.neg_algebraMap_norm_le_self
+      rw [Algebra.algebraMap_eq_smul_one] at hle
+      simpa [add_comm, sub_neg_eq_add] using sub_nonneg.mpr hle
     have hnonneg_sub : 0 ≤ ‖h‖ • (1 : B) - h := by
-      rw [StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (‖h‖ • (1 : B) - h) hsub_sa]
-      intro r hr
-      have hle : |‖h‖ - r| ≤ ‖h‖ := by
-        simpa [Real.norm_eq_abs] using spectrum.norm_le_norm_of_mem ((hspec_sub_iff r).mp hr)
-      linarith [(abs_le.mp hle).2]
+      have hle := hh_sa.le_algebraMap_norm_self
+      rw [Algebra.algebraMap_eq_smul_one] at hle
+      exact sub_nonneg.mpr hle
     have hspec_bound : ∃ φ ∈ stateSet B, ‖h‖ ≤ |(φ h).re| := by
       have : NormOneClass B := inferInstance
       rcases CStarAlgebra.norm_or_neg_norm_mem_spectrum h hh_sa with hpos_spec | hneg_spec
@@ -463,11 +454,6 @@ omit [PartialOrder B] [StarOrderedRing B] [PartialOrder Q] [StarOrderedRing Q] i
 theorem kerIdeal_mul_left (π : B →⋆ₐ[ℂ] Q) (b : B) {j : B} (hj : j ∈ kerIdeal π) :
     b * j ∈ kerIdeal π := by
   rw [mem_kerIdeal, map_mul, hj, mul_zero]
-
-omit [PartialOrder B] [StarOrderedRing B] [PartialOrder Q] [StarOrderedRing Q] in
-theorem kerIdeal_mul_right (π : B →⋆ₐ[ℂ] Q) {j : B} (b : B) (hj : j ∈ kerIdeal π) :
-    j * b ∈ kerIdeal π := by
-  rw [mem_kerIdeal, map_mul, hj, zero_mul]
 
 /-- `kerIdeal π` is norm-closed because every `*`-homomorphism between C*-algebras is
 contractive. -/
@@ -705,9 +691,9 @@ theorem tendsto_commutator_approximateUnit (π : B →⋆ₐ[ℂ] Q)
   rw [heq]
   simpa using ((hpos φ₁).sub (hpos φ₂)).add (((hpos φ₃).sub (hpos φ₄)).const_mul Complex.I)
 
-/-- **Arveson's quasicentral approximate unit theorem** (Arveson 1977, Theorem 1; Brown–Ozawa
-Theorem 1.5.8 / Appendix C): for any finite `F ⊆ B`, finite `FJ ⊆ kerIdeal π`, positive
-`u₀ ∈ kerIdeal π`, and `ε > 0`, there exists `e ∈ kerIdeal π` with `u₀ ≤ e`, `0 ≤ e`, `‖e‖ ≤ 1`,
+/-- **Arveson's quasicentral approximate unit theorem** (Arveson 1977, Theorem 1): for any
+finite `F ⊆ B`, finite `FJ ⊆ kerIdeal π`, positive `u₀ ∈ kerIdeal π` with `‖u₀‖ < 1`, and `ε > 0`,
+there exists `e ∈ kerIdeal π` with `u₀ ≤ e`, `0 ≤ e`, `‖e‖ ≤ 1`,
 `‖e * j - j‖ < ε` and `‖j * e - j‖ < ε` for all `j ∈ FJ`, and `‖e * b - b * e‖ < ε` for all
 `b ∈ F`. -/
 theorem exists_quasicentral_approx (π : B →⋆ₐ[ℂ] Q)
