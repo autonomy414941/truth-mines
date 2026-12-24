@@ -569,13 +569,13 @@ theorem rightCoordinate_apply (i : Fin n) (v : E) :
   rw [realFrame_repr_true]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-private theorem leftWedge_unit (ξ : E →L[ℝ] ℂ) (v : Fin 1 → E) :
+theorem leftWedge_unit (ξ : E →L[ℝ] ℂ) (v : Fin 1 → E) :
     leftWedge ξ unitCov v = ξ (v 0) := by
   rw [leftWedge_apply, Fin.sum_univ_one]
   simp [unitCov]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-private theorem leftWedge_pair_unit (ξ η : E →L[ℝ] ℂ) (v : Fin 2 → E) :
+theorem leftWedge_pair_unit (ξ η : E →L[ℝ] ℂ) (v : Fin 2 → E) :
     leftWedge ξ (leftWedge η unitCov) v = ξ (v 0) * η (v 1) - ξ (v 1) * η (v 0) := by
   rw [leftWedge_apply, Fin.sum_univ_two]
   simp only [leftWedge_unit, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul,

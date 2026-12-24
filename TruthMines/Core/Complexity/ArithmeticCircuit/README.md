@@ -98,3 +98,12 @@ XOR/AND circuit for the given unsigned product. It outputs the 2n product bits,
 whose weighted interpretation is the exact integer product. The actual array
 uses at most 12n²+28n+1 gates and has depth at most 8⌈log₂(2n)⌉+3, using the
 existing parallel binary adder as its final stage.
+
+## Paterson–Stockmeyer matrix polynomials
+
+[Blocked Horner evaluation](MatrixPolynomial/README.md) applies the same
+division-free DAG to supplied real coefficients and a supplied square
+matrix. Shared powers give at most 2⌊√d⌋ matrix products
+and linear total arithmetic operations at degree bound `d`. The
+[Lean entry point](MatrixPolynomial/Theorem.lean) agrees with native Mathlib
+matrix-polynomial evaluation.

@@ -251,7 +251,9 @@ def nativeW (W : WeierstrassCurve K) : W.toAffine.Point → K
   | .some _ y _ => -(y⁻¹)
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
-private theorem nativeEquation_chart_iff (W : WeierstrassCurve K) {t w : K} (hw : w ≠ 0) :
+/-- The ordinary projective chart at infinity rewrites the affine
+Weierstrass equation as the fixed-point equation in its coordinates. -/
+theorem nativeEquation_chart_iff (W : WeierstrassCurve K) {t w : K} (hw : w ≠ 0) :
     W.toAffine.Equation (t/w) (-(w⁻¹)) ↔ fw W t w = w := by
   rw [Affine.equation_iff']
   have hmul : w^3 * ((-(w⁻¹))^2 + W.a₁*(t/w)*(-(w⁻¹)) + W.a₃*(-(w⁻¹)) -
@@ -296,6 +298,15 @@ theorem nativeChart_small_fixed (W : WeierstrassCurve K) {P : W.toAffine.Point}
       rw [hxw.1,hxw.2]
       exact ((Affine.nonsingular_iff' (W := W.toAffine) x y).mp hNS).1
 
+
+omit [CompleteSpace K] in
+/-- On the open infinity chart the norm of the second coordinate is the
+cube of the norm of the formal parameter. -/
+theorem nativeW_norm_of_reducesInfinity (W : WeierstrassCurve K) (hW : NormIntegral W)
+    {P : W.toAffine.Point} (hP : nativeReducesInfinity W P) :
+    ‖nativeW W P‖ = ‖nativeZ W P‖ ^ 3 := by
+  obtain ⟨hz, hw, hfix⟩ := nativeChart_small_fixed W hP
+  exact formalW_norm W hW hz hw hfix
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
 private theorem nativeChart_pair_inj (W : WeierstrassCurve K) {P Q : W.toAffine.Point}

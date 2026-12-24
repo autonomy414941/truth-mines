@@ -24,19 +24,6 @@ section WilsonSlice
 
 open TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
 
-/-- Restriction of the actual unitary matrix representation to the
-canonical special unitary gauge group. -/
-def sunUnitaryInclusion (N : ℕ) : SUN N →* Matrix.unitaryGroup (Fin N) ℂ where
-  toFun g := ⟨g.1, (Matrix.mem_specialUnitaryGroup_iff.1 g.2).1⟩
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
-theorem continuous_sunUnitaryInclusion (N : ℕ) : Continuous (sunUnitaryInclusion N) :=
-  continuous_subtype_val.subtype_mk _
-
-theorem injective_sunUnitaryInclusion (N : ℕ) : Function.Injective (sunUnitaryInclusion N) :=
-  fun _ _ h => Subtype.ext (congrArg (fun g : Matrix.unitaryGroup (Fin N) ℂ => g.1) h)
-
 variable {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
 
 /-- The spin networks have dense linear span in the existing physical

@@ -14,19 +14,19 @@ open Matrix
 
 namespace TruthMines.Core.LinearAlgebra.GeneralLinear
 
-abbrev Mat (m n : ℕ) (R : Type) := Matrix (Fin m) (Fin n) R
-abbrev Gn (n : ℕ) (R : Type) [CommRing R] := GL (Fin n) R
+abbrev Mat (m n : ℕ) (R : Type*) := Matrix (Fin m) (Fin n) R
+abbrev Gn (n : ℕ) (R : Type*) [CommRing R] := GL (Fin n) R
 
 namespace Gn
 
-variable {m n : ℕ} {R S : Type} [CommRing R] [CommRing S]
+variable {m n : ℕ} {R S : Type*} [CommRing R] [CommRing S]
 
 -- Wrappers. `Gn.map` sometimes needs explicit (n:=n).
 abbrev map (f : R →+* S) : Gn n R →* Gn n S := GeneralLinearGroup.map f
 abbrev det : Gn n R →* Rˣ := GeneralLinearGroup.det
 abbrev scalar (n : ℕ) : Rˣ →* Gn n R := GeneralLinearGroup.scalar _
 
-def perm (R : Type) [CommRing R] : Equiv.Perm (Fin n) →* Gn n R :=
+def perm (R : Type*) [CommRing R] : Equiv.Perm (Fin n) →* Gn n R :=
   Matrix.permMatrixHom.toHomUnits
 
 lemma val_perm (w : Equiv.Perm (Fin n)) :
@@ -36,7 +36,7 @@ lemma perm_apply (w : Equiv.Perm (Fin n)) (i j : Fin n) :
     perm R w i j = if i = w j then 1 else 0 := by
   simp [val_perm, Equiv.symm_apply_eq]
 
-def w0 (n : ℕ) (R : Type) [CommRing R] : Gn n R :=
+def w0 (n : ℕ) (R : Type*) [CommRing R] : Gn n R :=
   perm R Fin.revPerm
 
 @[simp] lemma inv_w0 : (w0 n R)⁻¹ = w0 n R := by
@@ -84,6 +84,24 @@ def tinv : Gn n R ≃* Gn n R :=
   rw [val_tinv, ← map_inv]
   exact diagonal_transpose _
 
+lemma diag_mul_perm (a : Fin n → Rˣ) (p : Equiv.Perm (Fin n)) :
+    diag a * perm R p = perm R p * diag (a ∘ p) := by
+  apply Units.ext
+  ext i j
+  rw [Units.val_mul, Units.val_mul, val_diag, val_diag, diagonal_mul, mul_diagonal, perm_apply]
+  split
+  · subst i
+    rw [mul_one, one_mul]
+    rfl
+  · rw [mul_zero, zero_mul]
+
+lemma perm_mul_diag_mul_perm_inv (a : Fin n → Rˣ) (t : Equiv.Perm (Fin n)) :
+    perm R t * diag a * (perm R t)⁻¹ = diag (a ∘ t.symm) := by
+  rw [mul_inv_eq_iff_eq_mul, diag_mul_perm]
+  congr 2
+  funext i
+  simp
+
 variable (f : R →+* S)
 
 theorem val_map (g : Gn n R) : (map f g).val = g.val.map f := rfl
@@ -109,6 +127,31 @@ theorem map_perm (w : Equiv.Perm (Fin n)) :
   simp [perm_apply, apply_ite f]
 
 theorem map_w0 : map f (w0 n R) = w0 n S := map_perm _ _
+
+lemma mem_range_map (hf : Function.Injective f) (g : Gn n S) :
+    g ∈ (map f).range ↔
+      (∀ i j, g i j ∈ Set.range f) ∧ (∀ i j, g⁻¹ i j ∈ Set.range f) := by
+  constructor
+  · rintro ⟨g, rfl⟩
+    rw [← map_inv]
+    exact ⟨fun i j => ⟨_, rfl⟩, fun i j => ⟨_, rfl⟩⟩
+  · rintro ⟨h, h'⟩
+    choose x hx using h
+    choose y hy using h'
+    have X : (Matrix.of x).map f = g.val := Matrix.ext hx
+    have Y : (Matrix.of y).map f = g⁻¹.val := Matrix.ext hy
+    have XY : Matrix.of x * Matrix.of y = 1 := Matrix.map_injective hf (by simp [X, Y])
+    have YX : Matrix.of y * Matrix.of x = 1 := Matrix.map_injective hf (by simp [X, Y])
+    exact ⟨⟨_, _, XY, YX⟩, Units.ext X⟩
+
+lemma tinv_mem_range_map {g : Gn n S} (h : g ∈ (map f).range) :
+    tinv g ∈ (map f).range := by
+  rcases h with ⟨k, rfl⟩
+  exact ⟨tinv k, map_tinv f k⟩
+
+lemma perm_mem_range_map (p : Equiv.Perm (Fin n)) :
+    perm S p ∈ (map f).range :=
+  ⟨perm R p, map_perm f p⟩
 
 end Gn
 end TruthMines.Core.LinearAlgebra.GeneralLinear

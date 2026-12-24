@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.PrimitivePairCoefficients
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.ExteriorShuffle
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.TopIntegration
+import TruthMines.Core.Geometry.Hodge.HodgeCovectorWedge
 
 /-!
 # Hodge–Riemann pairing for flat compact complex tori
@@ -60,31 +61,6 @@ def TorusHodgeRiemannStatement : Prop :=
   (∀ (k : ℕ) (hk : k ≤ n) (p : Fin (k+1)) (a : TorusDeRhamCohomology L k),
     a ∈ torusPureClasses L p.val → a ∈ torusPrimitiveSubmodule L B k → a ≠ 0 →
       (torusHodgeSquare B L v k hk p a).im = 0 ∧ 0 < (torusHodgeSquare B L v k hk p a).re)
-
-private theorem wedge_rotation {k l : ℕ} (a : Alt k E) (b : Alt l E) (t : ℝ) (A B : ℂ)
-    (ha : ∀ w, a (rotateSlots w t)=A*a w) (hb : ∀ w, b (rotateSlots w t)=B*b w)
-    (v : Fin (k+l) → E) :
-    wedgeCovector a b (rotateSlots v t) = (A*B) * wedgeCovector a b v := by
-  classical
-  change wedgeAlt a b (rotateSlots v t) = (A*B) * wedgeAlt a b v
-  simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
-    AlternatingMap.domCoprod_apply, MultilinearMap.sum_apply, map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro q _
-  induction q using Quotient.inductionOn' with
-  | _ σ =>
-    simp only [AlternatingMap.domCoprod.summand_mk'', MultilinearMap.smul_apply,
-      MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
-      LinearMap.mul'_apply, Function.comp_apply, ContinuousAlternatingMap.coe_toAlternatingMap]
-    change Equiv.Perm.sign σ •
-        (a (rotateSlots (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) t) *
-         b (rotateSlots (fun i => v (finSumFinEquiv (σ (Sum.inr i)))) t)) =
-       (A*B) * (Equiv.Perm.sign σ •
-        (a (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
-         b (fun i => v (finSumFinEquiv (σ (Sum.inr i))))))
-    rw [ha, hb]
-    simp only [Units.smul_def, zsmul_eq_mul]
-    ring
 
 private theorem omega_rotate (t : ℝ) (v : Fin 2 → E) :
     flatOmega B (rotateSlots v t) = flatOmega B v := by
@@ -176,7 +152,7 @@ theorem torusHodgePairing_orthogonal (k : ℕ) (hk : k ≤ n) (p r : Fin (k+1))
   have hdt := cast_rotate ht d (fun t => Complex.exp (t • weight (n*2) m)) (by
     intro x t
     rw [hw, smul_add, Complex.exp_add]
-    exact wedge_rotation a₀ _ t _ _ (fun u => hA u t)
+    exact wedgeCovector_rotation a₀ _ t _ _ (fun u => hA u t)
       (fun u => iterCov_rotation B (n-k) b₀ t _ (fun w => hB w t) u) x)
   have hK := (hodgeWeight_iff_rotationCharacter dt m).2 hdt
   rw [topWeight_zero B] at hK

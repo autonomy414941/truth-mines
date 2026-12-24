@@ -4,7 +4,7 @@ public import TruthMines.BlackHoleUniqueness.Calculus4
 public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
 public import TruthMines.Core.Geometry.Lorentzian.ChartIndex
 public import TruthMines.Core.Geometry.Lorentzian.MetricConnection
-public import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
+public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.Algebra.Monoid
 import Mathlib.Tactic.Ring
@@ -173,14 +173,6 @@ theorem intrinsicChartLeviCivita4_iff_exists :
       exact g.compatible_torsionFree_unique alt cov ha hc ta ht p Y hY X
 
 
-theorem smooth_metric_frame (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorph M Vec4) (hchart : c ∈ IsManifold.maximalAtlas I₄ ∞ M) (u v : Vec4) {p : M}
-    (hp : p ∈ c.source) : ContMDiffAt I₄ 𝓘(ℝ,ℝ) ∞
-      (fun q => g.form q (AtlasChart.field c u q) (AtlasChart.field c v q)) p := by
-  have hf : ContMDiffAt I₄ ((𝓘(ℝ,Vec4)).prod 𝓘(ℝ,ℝ)) ∞ (fun q =>
-      TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) q (g.form q (AtlasChart.field c u q) (AtlasChart.field c v q))) p :=
-    (g.smooth_form p).clm_bundle_apply₂ (AtlasChart.field_smooth c hchart u hp) (AtlasChart.field_smooth c hchart v hp)
-  exact (Bundle.contMDiffAt_section p).mp hf
-
 theorem metricInChart4_contDiffAt (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorph M Vec4) (hchart : c ∈ IsManifold.maximalAtlas I₄ ∞ M) (j k : Fin 4)
     {z : Vec4} (hz : z ∈ c.target) :
     ContDiffAt ℝ ∞ (fun y => metricInChart4 g c y j k) z := by
@@ -188,7 +180,7 @@ theorem metricInChart4_contDiffAt (g : PseudoRiemannianMetric I₄ M) (c : OpenP
   have hp : e.symm z ∈ c.source := e.map_target hz
   have hi : ContMDiffAt I₄ I₄ ∞ e.symm z :=
     contMDiffAt_symm_of_mem_maximalAtlas hchart hz
-  exact ((smooth_metric_frame g c hchart (basisVec4 j) (basisVec4 k) hp).comp z hi).contDiffAt
+  exact ((AtlasChart.metricField_smooth g c hchart hp (basisVec4 j) (basisVec4 k)).comp z hi).contDiffAt
 
 /-- The existing application theorem supplies smoothness of the actual
 Christoffel symbols, using only intrinsic metric regularity and nondegeneracy. -/
@@ -284,18 +276,9 @@ theorem smooth_of_chart_symbols4_on_open (g : PseudoRiemannianMetric I₄ M)
       c ∈ IsManifold.maximalAtlas I₄ ∞ M → ∀ p ∈ c.source, ∀ k i j : Fin 4,
       connectionComponent4 D c p k i j = christoffel4 (metricInChart4 g c) (c p) k i j) (U : Set M) (hU : IsOpen U) :
     ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U := by
-  constructor
-  intro Y hY p hUmem
-  let c := chartAt Vec4 p
-  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas p
-  have hp : p ∈ c.source := mem_chart_source Vec4 p
-  have hYs := (hY p hUmem).contMDiffAt (hU.mem_nhds hUmem)
-  have hs := AtlasConnection.connectionFromCoefficients_smooth_at p (symbolMap4 g c) (symbolMap4_smooth g c hc hp) Y hYs
-  have eq : (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (D Y q)) =ᶠ[𝓝 p]
-      (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (AtlasConnection.connectionFromCoefficients c (symbolMap4 g c) Y q)) := by
-    filter_upwards [hU.mem_nhds hUmem,c.open_source.mem_nhds hp] with q hqU hq
-    rw [connection_eq_symbol_chart g D hh c hc hq Y (((hY q hqU).contMDiffAt (hU.mem_nhds hqU)).mdifferentiableAt (by simp))]
-  exact (hs.congr_of_eventuallyEq eq).contMDiffWithinAt
+  exact AtlasConnection.smooth_of_chartFormula D (symbolMap4 g)
+    (fun c hc p hp => symbolMap4_smooth g c hc hp)
+    (fun c hc p hp Y hY => connection_eq_symbol_chart g D hh c hc hp Y hY) U hU
 
 theorem smooth_of_chart_symbols4 (g : PseudoRiemannianMetric I₄ M)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hh : ∀ (c : OpenPartialHomeomorph M Vec4),

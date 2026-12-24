@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSliceObservables
 import Mathlib.MeasureTheory.Integral.Pi
+import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.ProductChart
 
 /-!
 # Physical transfer traces for the periodic Wilson partition and spatial correlations
@@ -27,8 +28,8 @@ noncomputable section
 private abbrev lay (T : ℕ) (S : Fin 3 → ℕ) : Fin 4 → ℕ :=
   Fin.cons T S
 
-private instance layNeZero (T : ℕ) (S : Fin 3 → ℕ) [NeZero T]
-    [∀ i, NeZero (S i)] (i : Fin 4) : NeZero (lay T S i) := by
+scoped instance instNeZeroConsExtent (T : ℕ) (S : Fin 3 → ℕ) [NeZero T]
+    [∀ i, NeZero (S i)] (i : Fin 4) : NeZero ((Fin.cons T S : Fin 4 → ℕ) i) := by
   refine Fin.cases ?_ (fun j => ?_) i
   · change NeZero T
     infer_instance
@@ -55,25 +56,6 @@ private def timeSite (T : ℕ) (S : Fin 3 → ℕ) :
 private def timeLink (T : ℕ) (S : Fin 3 → ℕ) :
     Link4D (lay T S) ≃ ZMod T × Link4D (lay 1 S) :=
   ((timeSite T S).prodCongr (Equiv.refl (Fin 4))).trans (Equiv.prodAssoc _ _ _)
-
-private theorem curry_preserves {ι κ X : Type*} [Fintype ι] [Fintype κ]
-    [MeasurableSpace X] (ν : ι × κ → Measure X) [∀ p, SigmaFinite (ν p)] :
-    MeasurePreserving (MeasurableEquiv.curry ι κ X) (Measure.pi ν)
-      (Measure.pi fun i => Measure.pi fun j => ν (i, j)) := by
-  let e := MeasurableEquiv.curry ι κ X
-  suffices h : MeasurePreserving e.symm (Measure.pi fun i => Measure.pi fun j => ν (i, j))
-      (Measure.pi ν) from h.symm
-  refine ⟨e.symm.measurable, ?_⟩
-  symm
-  apply Measure.pi_eq
-  intro sets hsets
-  rw [Measure.map_apply e.symm.measurable (MeasurableSet.pi Set.countable_univ (fun i _ => hsets i))]
-  have hpre : e.symm ⁻¹' (Set.pi Set.univ sets) =
-      Set.pi Set.univ (fun i => Set.pi Set.univ fun j => sets (i, j)) := by
-    ext f
-    simp [e, MeasurableEquiv.coe_curry_symm, Function.uncurry]
-  rw [hpre]
-  simp only [Measure.pi_pi, Fintype.prod_prod_type]
 
 private def timeLayer (N T : ℕ) (S : Fin 3 → ℕ) :
     (Link4D (lay T S) → SUN N) ≃ᵐ (ZMod T → Link4D (lay 1 S) → SUN N) :=
@@ -333,8 +315,8 @@ private theorem existingProductHaar_reindexes_time_space {N T : ℕ} {S : Fin 3 
   have h₂ := measurePreserving_sumPiEquivProdPi
     (fun _ : (ZMod T × Site4D (lay 1 S)) ⊕ (ZMod T × SliceLink S) => sunHaar N)
   have h₃ := MeasurePreserving.prod
-    (curry_preserves fun _ : ZMod T × Site4D (lay 1 S) => sunHaar N)
-    (curry_preserves fun _ : ZMod T × SliceLink S => sunHaar N)
+    (measurePreserving_curry_pi fun _ : ZMod T × Site4D (lay 1 S) => sunHaar N)
+    (measurePreserving_curry_pi fun _ : ZMod T × SliceLink S => sunHaar N)
   exact (h₃.comp h₂).comp h₁
 
 
@@ -555,14 +537,14 @@ private theorem partitionFunction_hasSum_consExtent
     {N T : ℕ} [NeZero T] {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
     {ι : Type*} (e : HilbertBasis ι ℂ (gaugeFixed (S := S) (N := N))) :
     HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ T) (e j)⟫_ℂ)
-      (@partitionFunction N (Fin.cons T S) (layNeZero T S) β : ℂ) := by
+      (@partitionFunction N (Fin.cons T S) (instNeZeroConsExtent T S) β : ℂ) := by
   cases T with
   | zero => exact ((NeZero.ne 0) rfl).elim
   | succ n =>
     rw [actualWilsonPartition_cyclicProjectedKernel (N := N) (T := n + 1) (S := S) β]
     exact spatialPhysicalWilsonTransfer_hasSum_periodicKernel hβ n e
 
-private theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
+theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
     [∀ i, NeZero (L₁ i)] [∀ i, NeZero (L₂ i)] (h : L₁ = L₂) (β : ℝ) :
     partitionFunction N L₁ β = partitionFunction N L₂ β := by
   subst L₂

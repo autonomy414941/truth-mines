@@ -27,6 +27,47 @@ module is assumed. Quotient groups use the quotient topology. For the
 homogeneous and inhomogeneous formulas, see Neukirch–Schmidt–Wingberg,
 [*Cohomology of Number Fields*, Chapter I, §2](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=27).
 
+## Degree-two continuous Galois cohomology
+
+[Cohomology/BrauerDirectLimit.lean](Cohomology/BrauerDirectLimit.lean)
+proves the cohomological Brauer group comparison of Milne,
+[*Class Field Theory*, II Propositions 1.34 and 4.2](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
+for every characteristic-zero field in universe `Type`. With the Krull topology on its absolute
+Galois group and the discrete topology on algebraic-closure units,
+`relativeBrauerLimitEquiv` identifies Mathlib's native continuous degree-two
+cohomology with the directed limit of the actual finite relative unit
+cohomology groups `H²(Gal(E/B), Eˣ)` over all finite Galois subfields
+of the chosen algebraic closure. The transitions are native cohomological inflations and the canonical map
+is induced by explicit continuous cocycle inflation. Each finite-stage map is injective
+(`stageH2Inflation_injective`), and every continuous class has a finite-stage
+representative (`absoluteH2_exists_relative`).
+
+- [Cohomology/FiniteInflation.lean](Cohomology/FiniteInflation.lean)
+  and [Cohomology/FieldUnitInflation.lean](Cohomology/FieldUnitInflation.lean)
+  prove degree-two exactness and injectivity of inflation in Mathlib's
+  existing `groupCohomology.HInfRes` for a representation with vanishing
+  subgroup H¹. The theorem specializes to the actual finite Galois
+  field-unit action using Mathlib's Hilbert 90, with the ordinary
+  `towerH2Inflation` induced by actual field inclusion and automorphism
+  restriction.
+- [Cohomology/ContinuousTwo.lean](Cohomology/ContinuousTwo.lean)
+  compares Mathlib's continuous cohomology resolution in degree two with
+  continuous cocycles and coboundaries.
+- [Cohomology/FiniteStageCochains.lean](Cohomology/FiniteStageCochains.lean)
+  descends each continuous cochain to actual finite Galois fields through
+  compactness and the Krull-topological Galois correspondence.
+- [Cohomology/AbsoluteBrauer.lean](Cohomology/AbsoluteBrauer.lean)
+  constructs the induced maps, proves injectivity and exhaustion, and
+  verifies naturality in every finite tower.
+
+These are known results. A related external formalization is
+[Dubon 2026, ContinuousGaloisUnitH2FiniteStage](https://github.com/smccolm/Lean/blob/fded10f393e413f8505b43f41d2e514678446a3c/Riemann%20Zeta/9.%20Zero%20Density%2C%20Large%20Values%20and%20Prime%20Transfer/83%20Dubon%2C%202026/Extension/Dubon2026/ContinuousGaloisUnitH2FiniteStage.lean),
+using a separate quotient of continuous cocycles. Here the comparison
+lands in Mathlib's `continuousCohomology` with the native representation
+and finite `groupCohomology.H2`, and reuses the Core discrete representation
+from the degree-one theory. No comparison with central simple algebras,
+local or global Brauer invariant, or Cassels–Tate pairing is asserted yet.
+
 ## Kummer sequence
 
 **Kummer.lean** proves the canonical sequence
@@ -54,6 +95,108 @@ declarations and continues to use them. The minimal local polynomial module
 uses and re-exports the same coordinate proofs and field-only point
 bijection, so its point count requires no extra decidable equality.
 
+## Mordell–Weil theorem
+
+[MordellWeil.lean](MordellWeil.lean) proves `mordellWeil`: for every
+elliptic Weierstrass curve over every number field `K`, Mathlib's group of
+`K`-rational points (including the point at infinity) is finitely generated
+(Silverman, *The Arithmetic of Elliptic Curves*, VIII.6.7). The proof is the
+classical complete `2`-descent followed by the height descent.
+
+- [MordellWeil/TwoDescent.lean](MordellWeil/TwoDescent.lean) defines the
+  `x - e` descent homomorphism `E(F) → Fˣ/(Fˣ)²` for a split model
+  `y² = (x - e₁)(x - e₂)(x - e₃)` over any field, with values in the existing
+  Core square classes `SingleFold.Descent.Classes`. It halves explicitly every
+  point in the common kernel of the maps for `e₁` and `e₂` when `2 ≠ 0`
+  (Silverman X.1.4).
+- [MordellWeil/PowerClasses.lean](MordellWeil/PowerClasses.lean) proves
+  `finite_selmerGroup`: Mathlib's Selmer group `K⟮S, n⟯`
+  (`IsDedekindDomain.selmerGroup` over `𝓞 K`) is finite for every finite set
+  `S` of primes and every `n > 0` (Silverman VIII.1.6). Mathlib lists this
+  finiteness as a TODO. `mk_mem_selmerGroup_iff` expresses membership through
+  the Core `ordPlace`, and the proof uses the finiteness of the class group and
+  Dirichlet's unit theorem.
+- [MordellWeil/SplitModel.lean](MordellWeil/SplitModel.lean) shows that
+  every descent value has even order at each finite place where the three
+  root differences have a common even order, in particular where they are
+  units. So the descent values lie in `L⟮S, 2⟯` when `S` contains the other
+  primes. Hence `2 E(L)` has finite index, at most `#L⟮S, 2⟯²`, for a split
+  model over a number field `L` (`IsSplitModel.index_two_nsmul_le`). Mathlib's naive
+  height, approximate parallelogram law and Northcott property then give
+  finite generation through `AddCommGroup.fg_of_descent'`.
+- `mordellWeil` completes the square over `K` and passes to the splitting
+  field of the two-division cubic, whose roots are distinct because `Δ ≠ 0`.
+  The injective Core map `baseChangePointHom` embeds `E(K)` into the finitely
+  generated group over that field.
+
+### Rank, torsion and regulator
+
+[MordellWeil/Invariants.lean](MordellWeil/Invariants.lean) records the
+invariants of `W(K)` that enter the Birch–Swinnerton-Dyer formula, for every
+elliptic curve `W` over every number field `K` (Silverman VIII.6.7, VIII.9):
+
+- `PointsModTorsion W` is a free `ℤ`-module of finite rank
+  `r = Module.finrank ℤ W(K)`, and `nonempty_addEquiv_prod_torsion` gives
+  `W(K) ≃ ℤ^r × W(K)_tors`, where the torsion subgroup is finite by Mathlib's
+  `WeierstrassCurve.Affine.finite_torsion`. `index_two_nsmul_eq` is
+  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`, and `index_nsmul_eq` in
+  [MordellWeil/IndexFormula.lean](MordellWeil/IndexFormula.lean) is
+  `[W(K) : n W(K)] = n^r · #W(K)[n]` for every `n ≠ 0`, by the Core lemma
+  `Arith.nsmul_index_of_finite_coker`.
+- `mordellWeilRegulator W` is the Gram determinant of the Core Néron–Tate
+  pairing on a basis of `W(K)` modulo torsion. It is positive
+  (`mordellWeilRegulator_pos`), so the pairing is nondegenerate modulo
+  torsion, and it does not depend on the basis or on the lifts to points
+  (`numberFieldBsdRegulator_eq_mordellWeilRegulator`). For any `r` independent
+  points `Q`, `numberFieldBsdRegulator_eq_index_sq_mul` gives
+  `det ⟨Qᵢ, Qⱼ⟩ = [W(K)/tors : ⟨Q⟩]² · Reg(W/K)`. The normalization is the
+  `K`-relative one of `Heights/CanonicalHeight.lean`.
+
+[MordellWeil/SelmerBound.lean](MordellWeil/SelmerBound.lean) bounds the order
+of Mathlib's Selmer group of a number field:
+`#K⟮S, n⟯ ≤ n^(#S + r_K + 1) · #Cl(K)[n]` (`card_selmerGroup_le`), where `r_K`
+is the unit rank. The factors come from the valuations at `S`, the units
+modulo `n`-th powers, and the classes of the ideals `𝔞` with `𝔞ⁿ = (x)`.
+
+[MordellWeil/RankBound.lean](MordellWeil/RankBound.lean) combines the three
+statements into the rank bound from complete 2-descent
+(`IsSplitModel.finrank_add_two_le`): for a split model
+`y² = (x - e₁)(x - e₂)(x - e₃)` over `L` and a finite set `S` of primes such
+that at every prime outside `S` the three differences `eᵢ - eⱼ` have a common
+even order, `rank W(L) + 2 ≤ 2 · (#S + r_L + 1 + dim_{𝔽₂} Cl(L)[2])`. The
+infinite places account for `r_L + 1`.
+
+This is a variant of Silverman's Exercise 8.1 for `m = 2`, not that
+statement. Silverman's `S` consists of the places of bad reduction, the places
+above `2` and the infinite places. The `S` used here is read off from the
+given equation. Its defining condition does not change under `x ↦ u² x + r`,
+but its comparison with the places of bad reduction and the places above `2`
+is not formalized.
+
+[Selmer/MordellWeilCount.lean](Selmer/MordellWeilCount.lean) combines the
+index formula with the Core exact sequence
+`0 → W(F)/n W(F) → Sel_n(W/F) → Ш(W/F)[n] → 0` of
+[Selmer/Finite.lean](Selmer/Finite.lean), for `n ≠ 0` and `r = rank W(F)`:
+
+- `card_pointSelmerN`: `#Sel_n(W/F) = n^r · #W(F)[n] · #Ш(W/F)[n]`;
+- `finite_pointSelmerN_iff`: `Sel_n(W/F)` is finite if and only if
+  `Ш(W/F)[n]` is finite;
+- `pow_finrank_mul_card_ker_le_card_pointSelmerN`: if `Sel_n(W/F)` is
+  finite, then `n^r · #W(F)[n] ≤ #Sel_n(W/F)`.
+
+Cardinalities are `Nat.card`, which is `0` for an infinite type. Finiteness
+of `Sel_n(W/F)` (Silverman X.4.2(b)) is not proved for the Core Selmer group,
+so the count reads `0 = 0` if both groups are infinite.
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti) documents a proof of
+that finiteness for its own Selmer group; it is not a dependency and no
+comparison with it is made.
+
+No computation of generators or of the torsion subgroup, no rank bound for
+curves without full rational two-torsion, no rank bound in terms of the
+places of bad reduction, no finiteness of the Core Selmer and
+Tate–Shafarevich groups, and no identification of the descent image of
+`MordellWeil/SplitModel.lean` with the Core 2-Selmer group is claimed.
+
 ## Néron–Tate heights and regulator lattices
 
 [Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the
@@ -61,6 +204,216 @@ existing relative Néron–Tate height and positive definite Gram matrices on
 Mathlib's Weierstrass points over number fields. The previous BSD regulator
 package now uses these same Core declarations. We retain its relative
 normalization and the factor of one half in the canonical height.
+
+[Heights/LocalTateHeight.lean](Heights/LocalTateHeight.lean) identifies that
+same relative canonical height and its BSD polarization with the sum of their
+local terms over all places of the number field. It uses Tate's geometric
+duplication series in the Weierstrass normalization of
+[Müller–Stoll, §3](https://arxiv.org/abs/1509.08748). Mathlib's symmetric-square
+map gives the actual Kummer quartics and a homogeneous inverse certificate.
+It supplies a uniform local bound and a finite exceptional set depending only
+on the curve. Infinite places use their usual multiplicities and the finite
+absolute values already incorporate the local weight. Each local term is
+halved to match the relative height above; the extension at the identity is
+zero, not a continuity claim at the pole. The normalized theorem
+`numberFieldNeronTateHeight_div_degree_eq_sum_places` uses Core's `Place.abv`,
+`Place.weight` and product formula directly. In its finite terms the degree
+is carried by the weight, rather than being applied a second time to the
+Mathlib finite-place absolute value.
+
+[Heights/LocalNeronHeight.lean](Heights/LocalNeronHeight.lean) subtracts the
+logarithmic discriminant term from the local Tate series. It proves
+invariance under every admissible Weierstrass change on nonidentity points,
+the duplication identity \`localNeronHeight_double_affine\`, and the weighted
+place sum \`numberFieldNeronTateHeight_eq_sum_localNeronHeight\`.
+[Heights/LocalNeronHeightCompletion.lean](Heights/LocalNeronHeightCompletion.lean)
+transports the local term to the actual point group over each completion.
+[Heights/LocalNeronHeightSmooth.lean](Heights/LocalNeronHeightSmooth.lean)
+proves Silverman's smooth-reduction formula for the actual subgroup
+\`E₀\` of any minimal elliptic model over \`ℚ_[p]\`, for every prime, and
+connects it to finite-place terms of the all-place sum over \`ℚ\`. Smooth
+affine specialization keeps at least one duplication quartic nonzero; at
+infinity the normalized numerator is a unit. These formulas cover smooth
+points at bad reduction, not only good reduction. The local-function
+characterization is proved in the analytic modules below.
+
+[LocalReduction/NumberFieldSmoothReduction.lean](LocalReduction/NumberFieldSmoothReduction.lean)
+gives the actual short exact sequence E₁ → E₀ → Ẽₙₛ(k) at every finite
+completion of a number field (Silverman VII.2.1), not just at good places
+or over the rational p-adic fields. It preserves the earlier rational
+p-adic interfaces and uses the native completion, formal disc and
+Hensel-lifted reduction map.
+[Heights/LocalNeronHeightFinitePlace.lean](Heights/LocalNeronHeightFinitePlace.lean)
+uses it to compute the normalized local height on E₀ over any finite
+completion, including the unweighted local term of a global model after a
+specified change to a minimal local equation. In the global sum this
+local value is multiplied by the existing place weight.
+[Heights/LocalNeronMultiplicativeHeight.lean](Heights/LocalNeronMultiplicativeHeight.lean)
+proves [Silverman's explicit coordinate formula](https://cr.yp.to/bib/1997/silverman.pdf#page=3)
+at every finite number-field completion of multiplicative reduction,
+including split and nonsplit reduction in residue characteristics 2
+and 3. On the singular branch let $M=-\log|\Delta|$ and
+$n=-\log\max(|2y+a_1x+a_3|,\sqrt{|\Delta|})$. The existing normalized
+height is $M/12-n(M-n)/(2M)$ there, and the existing smooth-reduction
+formula still applies on $E_0$. The proof lifts the residual node to
+a critical point by a unit-scale integral translation, compares the
+genuine Kummer quartics, and telescopes the resulting bounded potential
+in the local Tate series. No Tate uniformization or numbering of
+components is assumed.
+
+[Heights/LocalNeronFiniteFormula.lean](Heights/LocalNeronFiniteFormula.lean)
+also computes both additive-reduction branches of the same coordinate
+formula. At a singular specialization let $b=|2y+a_1x+a_3|$ and
+$c=|\Psi_3(x)|$, where $\Psi_3$ is Mathlib's usual third division polynomial.
+The normalized answer is $-\log|\Delta|/12+\log b/3$ if $c\le b^3$, and
+$-\log|\Delta|/12+\log c/8$ otherwise. The weak norm comparison handles
+the zero values at torsion without evaluating a logarithm of zero in
+the selected branch. For minimal equations, the proof uses an integral
+cusp-centered change of coordinates, the exact Kummer orbit, and
+minimality to force uniformizer depth in the shallow tangent branch.
+It includes residue characteristics 2 and 3. The formula is Silverman's
+finite-place coordinate formula as restated in
+[*Computing Canonical Heights with Little (or No) Factorization*, p. 789](https://cr.yp.to/bib/1997/silverman.pdf#page=3),
+with the discriminant term for the normalization used here. The module
+combines the additive formula with the smooth and multiplicative ones,
+and evaluates the actual local term of a global elliptic point after any
+admissible minimalizing change. Such a change exists by Mathlib's
+`WeierstrassCurve.exists_isMinimal` over the completion's DVR.
+
+[Heights/LocalNeronHeightCertified.lean](Heights/LocalNeronHeightCertified.lean)
+gives the two-sided Tate–Silverman enclosure for the degree-normalized
+canonical height at any nonidentity point over a number field. The height
+is half the canonical x-height of [Müller–Stoll, §3](https://arxiv.org/pdf/1509.08748#page=4).
+The finite terms are exact on minimal equations, and the existing
+homogeneous Tate series is truncated separately at each real or complex
+place. At finite places only nonintegral coefficients or x-coordinates
+or a nonunit discriminant can force terms into the support cover.
+In particular primes dividing only the numerator of the x-coordinate
+need no local model when the other good-integrality conditions hold.
+A caller may supply any finite cover of this support and its minimalizing
+changes; the result does not depend on the choices of minimal model.
+
+For a place with absolute value $v$, let
+$M=1+v(b_2)+v(b_4)+v(b_6)+v(b_8)$ and
+$B=\max(1,192M^3/v(\Delta))$.
+[Heights/LocalTateModelBounds.lean](Heights/LocalTateModelBounds.lean)
+bounds the genuine duplication ratio by the existing homogeneous
+certificate. These bounds depend on the Weierstrass equation, even though
+the enclosed height does not. The signed tail after $N$ terms lies between
+$-4^{-N}\log(3B)/6$ and $4^{-N}\log(20M)/6$.
+The theorem sums these bounds with the existing place weights.
+`numberFieldBsdHeightMatrix_certified_coordinate_enclosure` combines
+three such enclosures to bound each actual BSD height-matrix entry divided
+by $[K:\mathbf Q]$, including when an input or sum is the identity.
+Multiplying by $[K:\mathbf Q]$ recovers the relative convention used in
+the regulator. The estimates do not require optimal extrema
+(compare [Cremona–Prickett–Siksek, Proposition 7](https://johncremona.github.io/papers/CPS.pdf#page=14)).
+The enclosure is an exact-real statement, not an executable
+implementation or a bit-complexity bound.
+
+[Heights/LocalNeronHeightRealAGM.lean](Heights/LocalNeronHeightRealAGM.lean)
+proves real Bost–Mestre correctness and certified truncation, following
+[Müller–Stoll, §5](https://doi.org/10.1112/S1461157016000139) and
+[Bradshaw, §6.1](https://www.sagemath.org/files/thesis/bradshaw-thesis-2010.pdf#page=54).
+`IsBostMestreSeed` records actual roots, changes of Weierstrass coordinates,
+and the homogeneous isogeny and doubling equations for the supplied
+point. It never refers to the unknown height. A constant seed requires
+doubling to the identity; otherwise the nonnegative x-coordinate and
+both logarithmic scales come from those equations. The formalization
+doubles every point, not only on the second connected component, using
+the exact native homogeneous scale (for an affine split point with
+nonidentity double, `4y²`); it does not use the logarithmic term printed
+in (5.2). Every real point has
+a seed and every such seed gives valid intervals.
+
+For the positive split chart, the finite upper endpoint has lower allowance
+`(4/3) * 2^N * (a_N / b_N - 1)`. If the initial ratio is at most
+`2^(2^m)`, the width at step `m+n` is bounded by an explicit multiple of
+`2^(m+n) * (1/8)^(2^n)`. This differs from the linear Tate-series
+truncation above and does not use the unrestricted initial-gap estimate
+displayed before (5.5) of the paper's arXiv v2. The normalized real-place
+entries certify the existing number-field local Néron-height summand
+from any admissible seed and guarantee that such a seed exists.
+Their width is divided by two. The rate depends on the initial ratio,
+not a proved bound on that ratio or on the step count in terms of the
+Weierstrass coefficients. No bit-complexity bound, certified
+floating-point implementation, or complex-place AGM is asserted.
+
+[Heights/LocalTateReconstruction.lean](Heights/LocalTateReconstruction.lean)
+formalizes exact finite-place reconstruction for a specified completion of
+a number field, following [Müller–Stoll, Algorithm 4.4 and Proposition 4.5](https://arxiv.org/pdf/1509.08748#page=6).
+On any integral Weierstrass equation, `finitePlaceTateCorrection_reconstruct_correct`
+recovers the rational Tate correction from the equation coefficients and
+the primitive Kummer vector modulo the `N*d+1` power of the maximal ideal,
+when `d` is the discriminant order and `d^3 < 3*4^N`. It uses the actual
+Kummer quartics and exact division in finite quotient rings. The loop
+drops surplus digits at each step and omits the optional early return
+when the duplication loss is zero. A finite search recovers the whole
+fraction; no runtime bound or executable local-field representation is
+asserted. The proof uses the shared Silverman formulas to bound
+denominators, including the shallow additive case at depth three, then
+transports the bound through an integral model change. The ordinary
+affine pole order is still needed for the normalized local Néron height.
+`numberField_localNeronHeight_eq_of_reconstructedFiniteTateCorrection`
+feeds this local result directly into the existing number-field height
+summand by base change, with no minimalizing change.
+
+[LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
+defines the topology from the affine equation locus with the identity
+adjoined as the point at infinity.
+[LocalReduction/FinitePlacePointTopology.lean](LocalReduction/FinitePlacePointTopology.lean)
+proves that the formal parameter is an isometry on the identity disc.
+[LocalReduction/FinitePlacePointCharts.lean](LocalReduction/FinitePlacePointCharts.lean)
+identifies its range with the open unit ball of the completion and
+compares the full metric topology with the affine-coordinate
+compactification, including at points with singular reduction.
+[LocalReduction/ProjectivePointChart.lean](LocalReduction/ProjectivePointChart.lean)
+identifies the infinity neighborhood filter with the usual projective
+coordinates $z=-x/y$, $w=-1/y$, on the chart containing the identity.
+[Heights/LocalNeronFunction.lean](Heights/LocalNeronFunction.lean) proves the
+duplication characterization of
+[Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465)
+over every completion of a number field, for every elliptic Weierstrass
+equation, with no minimality assumption. Continuity away from the identity,
+a finite logarithmic remainder there, and duplication at points with
+nonzero double uniquely characterize the existing normalized height. The
+remainder for this normalization is $-\log |\Delta|/12$. The existing
+weighted all-place height sum can be evaluated using any family of local
+functions satisfying these clauses. The alternate quasi-parallelogram
+condition is treated in
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean).
+[LocalReduction/CompactifiedAffineX.lean](LocalReduction/CompactifiedAffineX.lean)
+controls the reciprocal x-coordinate through properness of the affine projection;
+[LocalReduction/LocalPointArcs.lean](LocalReduction/LocalPointArcs.lean)
+uses the ordinary projective chart to approach the exceptional points.
+[Heights/LocalNeronDoubling.lean](Heights/LocalNeronDoubling.lean) proves doubling
+is continuous there as well, and
+[Heights/LocalNeronAnalytic.lean](Heights/LocalNeronAnalytic.lean) controls the
+uniformly summable correction.
+The finite-place compatibility interfaces
+[Heights/LocalNeronHeightAnalytic.lean](Heights/LocalNeronHeightAnalytic.lean)
+and [Heights/LocalNeronHeightUniqueness.lean](Heights/LocalNeronHeightUniqueness.lean)
+use the proven metric comparison. Independently, the finite-place formal
+parameter is an isometry onto the open unit ball, as recorded by the chart
+modules above; those are geometric interfaces rather than height estimates.
+
+[Heights/LocalNeronQuasiParallelogram.lean](Heights/LocalNeronQuasiParallelogram.lean)
+proves the exact local quasi-parallelogram law (Silverman C.18.1(iii′)).
+The genuine addition–subtraction lift, applied twice to a symmetric pair,
+is homogeneous doubling in both factors. Comparing its even and odd orbits
+gives the correction $-\log|x(P)-x(Q)|+\log|\Delta|/6$ for actual points
+with $P,Q,P+Q,P-Q\ne O$.
+[Heights/LocalNeronQuasiCharacterization.lean](Heights/LocalNeronQuasiCharacterization.lean)
+proves that the same analytic regularity plus this law is equivalent to
+the duplication characterization. The difference of candidates extends
+continuously over the identity; along suitable translates or multiples of a
+point its constant second difference vanishes by compact boundedness.
+The result applies over every finite and infinite number-field completion,
+without a model restriction. The equivalence lets the existing weighted
+all-place height formula use the same functions through either characterization.
+The archimedean formula (C.18.3(a)) and the component-index description
+(C.18.3(c)) are separate. The finite-place formulas above use coordinates
+rather than assigning a component number.
 
 [Heights/RegulatorLattice.lean](Heights/RegulatorLattice.lean) proves the
 square-index comparison for two same-rank lattices of points modulo torsion:
@@ -99,6 +452,28 @@ divides its regulator by the square of the actual subgroup index.
 See [Dokchitser–Evans–Wiersema, Lemma 36(2)–(3)](https://doi.org/10.1515/crelle-2020-0036)
 for the relative pairing and index correction. This does not assert
 finite generation or the BSD leading-term formula.
+
+With the Mordell–Weil theorem,
+[MordellWeil/QuadraticBaseChange.lean](MordellWeil/QuadraticBaseChange.lean)
+turns these family-level statements into statements about the curves. Let
+`L = K(√e)` be a quadratic extension of number fields, `W` an elliptic curve
+over `K` with short model `y² = x³ + A x + B`, and
+`Wᵉ : y² = x³ + e² A x + e³ B` its quadratic twist.
+
+- `finrank_quadratic_baseChange`: `rank W(L) = rank W(K) + rank Wᵉ(K)`
+  (Silverman, Exercise 10.16; related work: Kramer, *Arithmetic of elliptic
+  curves upon quadratic extension*, Trans. Amer. Math. Soc. 264 (1981)).
+- `mordellWeilRegulator_quadratic_baseChange`: with `ρ = rank W(L)`, there
+  is `k ≤ ρ` such that `4^k · Reg(W/L) = 2^ρ · Reg(W/K) · Reg(Wᵉ/K)`. In the
+  proof `2^k` is the index of the image of `W(K) ⊕ Wᵉ(K)` in `W(L)` modulo
+  torsion; the statement records only the existence of `k`. The factor `2^ρ`
+  comes from the relative normalization of the heights.
+- `exists_quadraticTwist_baseChange`: every elliptic curve over `K` and
+  every quadratic extension `L/K` admit such a model and such an `e`.
+
+The factorization `L(W/L, s) = L(W/K, s) · L(Wᵉ/K, s)`, the behaviour of the
+Tate–Shafarevich group, the torsion and the Tamagawa numbers under quadratic
+base change, and the value of `k` are not treated.
 
 ## Agreed boundary for the modular side
 
@@ -194,6 +569,141 @@ They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
 
+### Real gauge measure and the real period
+
+[Archimedean/RealGauge.lean](Archimedean/RealGauge.lean) constructs the measure
+of the absolute invariant differential on the native real point group,
+using the coordinate Borel space also used by the finite-place comparison.
+The two sign charts have density `1/√(Ψ₂Sq(x))` and together give exactly
+the usual real-period integral. The actual affine addition formulas
+give the signed Jacobian in each chart. The resulting Borel measure has
+no atoms and is invariant under every translation.
+
+[Archimedean/RealGaugeFinite.lean](Archimedean/RealGaugeFinite.lean) proves
+positive finite mass. The density is locally dominated by an inverse
+square root at simple real roots and by an inverse three-halves power
+at positive infinity. The existing rational real period
+`UniversalBsdRegulatorAndPeriods.realPeriod` agrees with the total mass
+after real base change in
+[RealGaugeComparison.lean](../../../UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
+equation; the mass is the BSD real factor when it is a Néron differential,
+for example for a global minimal model over the rationals.
+
+[Archimedean/RealPointHaar.lean](Archimedean/RealPointHaar.lean)
+makes the original real Weierstrass point group a compact Hausdorff
+topological group in its affine one-point compactification, identifies
+its Borel structure with the existing coordinate Borel structure, and
+shows that the differential measure is Haar. Addition is continuous
+also at the identity and at inverse pairs, including the vertical
+tangents at two-torsion. The normalized measure is the unique
+translation-invariant probability. After rational real base change,
+`realGaugeMeasure_eq_realPeriod_smul_probability` identifies the original
+measure with that probability scaled by the real period. This follows
+the real-group and invariant-differential descriptions in
+[Husemöller, §7](https://people.math.rochester.edu/faculty/doug/otherpapers/Husemoller.pdf#page=42)
+and [Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19);
+no analytic uniformization or global BSD identity is required.
+
+### Complex gauge measure and the complex period
+
+[Archimedean/ComplexGaugeHaar.lean](Archimedean/ComplexGaugeHaar.lean)
+gives the classical local Haar measure on the native complex Weierstrass
+point group, in its existing compactification topology and Borel space.
+The two square-root cuts cover the regular abscissas, with finite null
+exceptions at branched or vertical fibres. On each measurable piece the
+real Jacobian of the native holomorphic translation cancels the
+invariant-differential density. The common signed secant derivative
+is shared with the real measure in
+[InvariantDifferentialChord.lean](Archimedean/InvariantDifferentialChord.lean).
+
+The mass is positive and finite, and is exactly
+`4 * ∫ x : ℂ, ‖W.Ψ₂Sq.eval x‖⁻¹` in ordinary planar Lebesgue measure.
+The factor is two for the complex normalization and two for the actual
+affine sheets. Mathlib's `Complex.volume_preserving_equiv_real_prod`
+identifies the ambient measure with real planar Lebesgue measure.
+The public `complexGaugeMeasure_apply` gives the value on every
+native Borel set by the two measurable sheet preimages.
+[Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19)
+specifies this `|ω ∧ ω̄|` normalization. Dokchitser--Dokchitser's convention
+has a further factor of two at each complex place; it is not used here.
+The scalar formulas in
+[NumberFieldBsdRegulatorAndPeriods](../../../NumberFieldBsdRegulatorAndPeriods/ComplexGaugeComparison.lean)
+and [CyclicCubicTwoPartBsd](../../../CyclicCubicTwoPartBsd/ArchimedeanGaugeComparison.lean)
+are identified with the actual measure's mass in their own packages.
+The
+[Formal Conjectures scalar complex period](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/GlobalPeriod/)
+uses the same integral without constructing the point-group Haar
+measure. This is a local measure identity, not complex uniformization
+or a global BSD identity.
+
+### Adelic Tamagawa gauge and volume
+
+[Adelic/NativePoints.lean](Adelic/NativePoints.lean) uses the native
+Weierstrass point group over each actual number-field completion, with
+the ordinary compact topology, and takes their topological product.
+[Adelic/FiniteChoice.lean](Adelic/FiniteChoice.lean) proves that the
+finite chart normalization and the choice of minimal equation give the
+same corrected Haar measure. The identity formal disk has mass one
+divided by the residue cardinality before Euler correction.
+
+[Adelic/ProductGauge.lean](Adelic/ProductGauge.lean) gives the product
+of the Euler-corrected local gauges, including its Haar property and
+finite-coordinate box formula. The real and complex factors are the
+existing differential gauges transported to the completions. Almost
+all finite factors have mass one: the ordinary integral model has
+good reduction and unit discriminant there. At the remaining finite
+places the exact mass is the smooth-reduction index times the inverse
+local modulus of the minimalizing coefficient. The modulus uses the
+local degree, since the field norm extends the rational p-adic norm.
+
+The normalized volume is the archimedean product times the product
+of finite smooth-reduction indices and the product of local
+differential scales, divided by the square root of the absolute
+number-field discriminant. This is the minimal-Weierstrass form of
+[Conrad, §6, (6.1)–(6.3)](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19):
+the discriminant factor is the classical normalization, not a new
+calculation of the additive adele quotient covolume.
+[Adelic/DifferentialScaling.lean](Adelic/DifferentialScaling.lean)
+proves that any nonzero global scalar multiple of the fixed invariant
+differential gives the same normalized measure by the product formula.
+[AdelicGaugeVolume.lean](../../../CyclicCubicTwoPartBsd/AdelicGaugeVolume.lean)
+identifies the archimedean factors with the existing BSD scalar
+periods. The theorem does not identify schematic Néron component
+groups, compare the functor of points over the adele ring, or assert
+the conjectural BSD formula.
+
+[LocalReduction/TamagawaIndex.lean](LocalReduction/TamagawaIndex.lean)
+contains the classical smooth-reduction subgroup and Tamagawa indices for
+Mathlib's adic completions. The cyclic-cubic BSD package re-exports these
+definitions. [Adelic/AdicTamagawaVolume.lean](Adelic/AdicTamagawaVolume.lean)
+identifies the actual native indices with the adic ones and proves the volume
+formula with their finite product. The comparison uses the normed and adic
+completion equivalence moved to Core from the cyclic-cubic development.
+
+[Archimedean/PeriodScaling.lean](Archimedean/PeriodScaling.lean)
+is the shared scaling proof for the real and complex completed-square
+integrals used by the gauge masses and the existing scalar period APIs.
+[Adelic/DifferentialIdeal.lean](Adelic/DifferentialIdeal.lean) realizes
+the product of the finite differential scales as the absolute norm of
+the fractional ideal of minimal invariant differentials, on the
+existing idèle and ideal types. Its primewise exponent is independent
+of the chosen local minimalizing change. Its principal-ideal transformation
+does not assume an integral or minimal global equation.
+[Adelic/ModelChange.lean](Adelic/ModelChange.lean) proves actual
+pushforward equality of the corrected local Haar measures up to the
+normalized differential modulus, and exact global equality of the
+adelic Tamagawa measures under the induced point-group equivalence.
+These are the elliptic model-independence assertions of Tate's
+coordinate change and Conrad's volume normalization, not an
+invariance claim under arbitrary isogenies.
+
+The downstream [AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
+expresses those archimedean factors in the existing BSD period convention.
+The correction there is written as a product of local scales. The
+Core fractional-ideal formula above identifies that same product
+with the absolute norm of the minimal differential ideal; it equals
+one when a globally minimal equation is given.
+
 ### Gauge measure on the smooth specialization locus
 
 [LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves
@@ -219,11 +729,11 @@ on the parameter disks.
 specializes the construction to Mathlib’s p-adic field and its integer
 ring; the residue cardinality there is $p$.
 
-The measurable structure is the one transported from the residue atlas.
-The results do not compare it to an independently constructed ambient
-Borel structure on the full local elliptic point group, identify its
-translation-invariant Haar measure, or compute the Tamagawa subgroup
-index.
+The gauge module uses the measurable structure transported from the residue
+atlas. For the comparison with the independently constructed ambient
+Borel structure and the invariant measure formula in terms of the genuine
+Tamagawa subgroup index over `ℚ_[p]`, see
+[Native translations and the local Haar comparison](#native-translations-and-the-local-haar-comparison).
 
 ## Finite-character interpolation of the ordinary symbol measure
 
@@ -259,6 +769,24 @@ arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
 
+## Complex periods of weight-two cusp forms
+
+[WeightTwoComplexPeriods.lean](LFunction/WeightTwoComplexPeriods.lean)
+constructs the unique integral-symbol functional of a native weight-two
+cusp form at each positive Gamma0 level. On an oriented edge it is the
+difference of the endpoint periods; from infinity to a finite rational
+cusp it gives the analytically continued additive L-value at one. The map
+is complex-linear and injective. The proof uses the Mathlib constancy
+theorem for weight-zero modular forms when all endpoint periods vanish.
+The source of the functional is the existing integral coinvariant module,
+not a torsion-free replacement.
+
+[WeightTwoPrimitiveTransport.lean](LFunction/WeightTwoPrimitiveTransport.lean)
+shares the primitive-transport calculation with the existing Sprung proof.
+The ordinary p-adic modules use the same rational cusp embedding. No
+algebraic period comparison, modularity, or p-adic interpolation of
+complex values is asserted here.
+
 ## Mazur–Tate elements over the full finite unit groups
 
 [MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native
@@ -286,3 +814,63 @@ exactly the cylinder masses of the existing ordinary-symbol measure on
 the units. This is a comparison of a finite group ring and a p-adic
 measure of the same eigensymbol. There is no comparison to complex
 periods or claim about a Selmer group.
+
+## Primary elliptic Selmer comparison
+
+[Selmer/Primary.lean](Selmer/Primary.lean) is the single import for native
+continuous cohomology and the all-place p-primary Selmer comparison. It
+identifies the genuine filtered limits and proves the p-primary Kummer,
+Selmer, and Sha exact sequence, with the rational term presented as the
+direct limit of actual rational point quotients. See [the scope and
+references](Selmer/README.md).
+
+
+## Native translations and the local Haar comparison
+
+[LocalReduction/AffineTranslation.lean](LocalReduction/AffineTranslation.lean)
+uses Mathlib's secant addition on actual Weierstrass points. In the invariant
+infinity coordinate, translation by an integral affine point reaches the
+entire free coordinate residue disk and preserves distances in either
+unit-Jacobian direction. The proof factors the secant poles through a
+denominator with unit norm, so it works in residue characteristics 2 and 3.
+
+[LocalReduction/FormalDiscSubgroup.lean](LocalReduction/FormalDiscSubgroup.lean)
+constructs the actual identity reduction subgroup, with translation isometric
+in the native parameter for every prime. The auxiliary affine point is taken
+in the completed algebraic closure, so the proof also covers curves with no
+smooth affine point over the original residue field.
+[LocalReduction/SmoothReductionGroup.lean](LocalReduction/SmoothReductionGroup.lean)
+proves additivity of the native specialization relation and constructs the
+actual smooth reduction subgroup.
+[LocalReduction/FormalDiscFiniteIndex.lean](LocalReduction/FormalDiscFiniteIndex.lean)
+proves finiteness of the quotient by the identity residue subgroup using the
+compact integral affine locus, including lifts of singular special points.
+
+[LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) equips
+the native affine Weierstrass chart and its complement at infinity with
+their ambient Borel structure. It proves measurability of native
+translations and identifies the measurable smooth residue atlas with
+the induced ambient measurable subspace.
+[LocalReduction/FinitePlacePointTopology.lean](LocalReduction/FinitePlacePointTopology.lean)
+uses the norm of the formal parameter at the identity to give the actual
+point group at each finite completion a compact group metric. Its Borel
+structure agrees with the affine-coordinate Borel structure above.
+
+[LocalReduction/TamagawaMeasureComparison.lean](LocalReduction/TamagawaMeasureComparison.lean)
+proves the minimal Weierstrass gauge-volume formula of
+[Morgan, *BSD and L-functions*, Lemma 1.5](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=5)
+and [(2.6)](https://amorgan516.github.io/files/pdfs/trieste_notes/trieste_lecture_notes.pdf#page=13).
+For a chosen minimal model over any finite completion $K_v$ of any
+number field, let $q$ be the actual residue-field cardinality and
+$c_v=[E(K_v):E_0(K_v)]$ the positive index of the actual smooth reduction
+subgroup. The theorem gives an additive Haar measure for the compact
+formal-parameter metric, with $\mu(E_1(K_v))=1/q$, restriction to the existing smooth gauge,
+and $\mu(E(K_v))=c_v P_v(1/q)$ for the existing local Euler polynomial
+$P_v$. Isometric residue-chart transport gives invariance on the smooth
+subgroup, and the finite coset partition extends it to the whole group.
+The same proof supplies the existing rational $p$-adic interface.
+The Haar theorem compares Borel structures. The independent comparison
+of topologies uses the affine-coordinate compactification above. [Tate, Bourbaki exposé 306,
+§1 (1.4)](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4)
+instead counts the whole special fiber of the Néron model. We do not formalize
+that component-group comparison, an index algorithm, or the global BSD formula.
