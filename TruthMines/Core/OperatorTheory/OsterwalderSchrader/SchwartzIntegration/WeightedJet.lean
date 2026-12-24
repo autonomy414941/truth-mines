@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.FeatureIntegral
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
@@ -124,9 +123,6 @@ theorem continuous_weightedJet (k n : ℕ) :
 
 def features (s : Finset (ℕ×ℕ)) : 𝓢(E,ℂ)→ₗ[ℂ] Features E s :=
   LinearMap.pi fun i => weightedJetLinearMap i.val.1 i.val.2
-
-@[simp] theorem features_apply (s : Finset (ℕ×ℕ)) (f : 𝓢(E,ℂ)) (i : s) :
-    features s f i=weightedJet i.val.1 i.val.2 f := rfl
 
 /-- Every continuous distribution is controlled by one fixed finite
 Banach collection of Schwartz jets. This justifies Bochner

@@ -132,11 +132,6 @@ noncomputable def actTest (g : Poincare) (n : ℕ) : Test n →L[ℂ] Test n :=
 theorem Poincare.injective (g : Poincare) : Function.Injective g.apply :=
   Function.LeftInverse.injective (Poincare.inverse_apply_apply g)
 
-@[simp] theorem Poincare.inverse_inverse_apply (g : Poincare) (x : Euclidean4) :
-    g.inverse.inverse.apply x = g.apply x := by
-  apply g.inverse.injective
-  simp
-
 theorem actTest_comp (g h : Poincare) (n : ℕ) (f : Test n) :
     actTest g n (actTest h n f) = actTest (g.comp h) n f := by
   ext x
@@ -149,7 +144,7 @@ theorem actTest_comp (g h : Poincare) (n : ℕ) (f : Test n) :
 theorem actTest_inv (g : Poincare) (n : ℕ) (f : Test n) :
     actTest g n (actTest g.inverse n f) = f := by
   ext x
-  simp
+  simp only [actTest_apply, Poincare.inverse_apply_apply]
 
 noncomputable def Word.act (g : Poincare) (x : Word) : Word :=
   ⟨x.degree, actTest g x.degree x.test⟩
@@ -199,11 +194,6 @@ noncomputable def suffixTranslation (m n : ℕ) (a : Euclidean4) :
   SchwartzMap.compSubConstCLM ℂ
     (Fin.append (0 : Fin m → Euclidean4) (fun _ : Fin n => a))
 
-@[simp] theorem suffixTranslation_apply (m n : ℕ) (a : Euclidean4)
-    (f : Test (m+n)) (x : Fin (m+n) → Euclidean4) :
-    suffixTranslation m n a f x =
-      f (x - Fin.append (0 : Fin m → Euclidean4) (fun _ : Fin n => a)) := rfl
-
 def adjacentFirst (m n : ℕ) : Fin (m+2+n) := ⟨m, by omega⟩
 def adjacentSecond (m n : ℕ) : Fin (m+2+n) := ⟨m+1, by omega⟩
 
@@ -233,6 +223,9 @@ def DistributionCluster (W : DistributionFamily) : Prop :=
     Tendsto (fun t : ℝ => W (m+n) (combineTests f (actTest (Poincare.translate (t • b)) n g)))
       atTop (𝓝 (W m f * W n g))
 
+/-- The usual scalar distribution axioms, including the cluster condition
+for a unique vacuum. The vacuum-only distributions (evaluation at the
+zero-point tuple, and zero at all positive arities) give a trivial model. -/
 structure Axioms (W : DistributionFamily) : Prop extends PositiveData W where
   covariance : ∀ (g : Poincare) (n : ℕ) (f : Test n), W n (actTest g n f) = W n f
   locality : DistributionLocality W

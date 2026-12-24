@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.WeightedJet
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.FeatureIntegral
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 

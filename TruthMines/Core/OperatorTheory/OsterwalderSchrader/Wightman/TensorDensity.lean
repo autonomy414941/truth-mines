@@ -153,9 +153,6 @@ private def bumpTest (ε : ℝ) (hε : 0 < ε) : 𝓢(G,ℂ) :=
   (bump_compact ε hε).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp (smallBump ε hε).contDiff_normed)
 
-private theorem bumpTest_apply (ε : ℝ) (hε : 0 < ε) (x : G) :
-    bumpTest ε hε x = ((smallBump ε hε).normed volume x : ℂ) := rfl
-
 private theorem bumpTest_compact (ε : ℝ) (hε : 0 < ε) :
     HasCompactSupport (bumpTest ε hε : G → ℂ) := bump_compact ε hε
 
@@ -177,7 +174,8 @@ private theorem bumpTest_norm_integral (ε : ℝ) (hε : 0 < ε) :
 private theorem bumpTest_norm_lt (ε : ℝ) (hε : 0 < ε) (x : G)
     (hx : bumpTest ε hε x ≠ 0) : ‖x‖ < ε := by
   have h : x ∈ Function.support ((smallBump ε hε).normed volume) := by
-    simpa [Function.mem_support, bumpTest_apply] using hx
+    change ((smallBump ε hε).normed volume x : ℂ) ≠ 0 at hx
+    simpa [Function.mem_support] using hx
   rw [ContDiffBump.support_normed_eq] at h
   simpa [smallBump, Metric.mem_ball, dist_zero_right] using h
 

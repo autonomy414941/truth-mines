@@ -30,7 +30,7 @@ theorem combine_translate_suffix {m n : ℕ} (f : Test m) (g : Test n) (a : Eucl
     combineTests f (actTest (Poincare.translate a) n g) =
       suffixTranslation m n a (combineTests f g) := by
   ext x
-  simp only [combineTests_apply, actTest_apply, suffixTranslation_apply,
+  simp only [combineTests_apply, actTest_apply, suffixTranslation, SchwartzMap.compSubConstCLM_apply,
     Poincare.inverse_apply, Poincare.translate, Lorentz.identity]
   have e₁ (i : Fin m) :
       (x - Fin.append (0 : Fin m → Euclidean4) (fun _ : Fin n => a)) (Fin.castAdd n i) =

@@ -40,19 +40,6 @@ noncomputable def Word.adjoint (x : Word) : Word :=
 
 noncomputable def vacuumWord : Word := ⟨0, vacuumTest⟩
 
-@[simp] theorem Word.adjoint_test_apply (x : Word) (a : Fin x.degree → Euclidean4) :
-    x.adjoint.test a = star (x.test (fun i => a (Fin.rev i))) := by
-  change reflectedAdjoint (LinearIsometryEquiv.refl ℝ Euclidean4) x.test a = _
-  rw [reflectedAdjoint_apply]
-  rfl
-
-@[simp] theorem Word.tensor_test_apply (x y : Word)
-    (a : Fin (x.degree + y.degree) → Euclidean4) :
-    (x.tensor y).test a =
-      x.test (fun i => a (Fin.castAdd y.degree i)) *
-        y.test (fun j => a (Fin.natAdd x.degree j)) :=
-  combineTests_apply _ _ _
-
 private theorem word_eq_of_test {m n : ℕ} {f : Test m} {g : Test n}
     (h : m = n) (hf : ∀ a : Fin n → Euclidean4, f (fun i => a (Fin.cast h i)) = g a) :
     Word.mk m f = Word.mk n g := by
