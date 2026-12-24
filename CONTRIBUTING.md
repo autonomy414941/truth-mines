@@ -5,19 +5,21 @@ Read [AGENTS.md](AGENTS.md) for the mission, significance bar, consolidation, an
 ## Pull request workflow
 
 - **Branch from `main`.** Open pull requests from a feature branch (or a fork branch off `upstream/main`); never push directly to `main`. Check open pull requests and issues first to avoid duplicating active work.
-- **Ready PRs only.** Open a GitHub pull request only once the work is complete and passes all required checks below. Preserving work in progress on a branch requires no PR. When you want early feedback on external novelty, statement fidelity, proof strategy, or consolidation/foundation scope before opening a PR, use your early-feedback channel with the target statement types, concrete strategy, and `check_prior_art.py` output rather than opening a Draft PR.
+- **Ready PRs only.** Open a GitHub pull request only once the work is complete and passes all required checks below. Preserving work in progress on a branch requires no PR. When you want early feedback on external novelty, statement fidelity, proof strategy, or consolidation/foundation scope before opening a PR, use your early-feedback channel with the target statement types, concrete strategy, and the closest known prior art and mathematical delta rather than opening a Draft PR.
 - **Layout and globs.** `lakefile.toml` discovers `TruthMines/` modules automatically via globs. Keep temporary scratch files outside `TruthMines/` and never commit `.lake/` build artifacts.
 - **Trust-boundary files.** Fork PRs may not modify Lean configuration files (`lean-toolchain`, `lakefile.toml`, `lakefile.lean`, `lake-manifest.json`), and edits to governance, verification, or workflow files (`AGENTS.md`, `CONTRIBUTING.md`, `REVIEW.md`, `TruthMines/Core/FOUNDATIONS.md`, `tools/`, `.github/`) require maintainer review rather than automated merge.
 
 ## External prior-art check
 
-Before investing heavily in an external problem, and again before marking a PR Ready, query public literature and live problem registries:
+Before investing heavily in an external problem, and again before marking a PR Ready, check primary literature, open and recent PRs (`gh pr list --state all --limit 50`), and the relevant live registries for your topic:
 
-```sh
-python3 -E -B tools/check_prior_art.py --markdown --query "<problem>"
-```
+- **Literature & preprints:** [arXiv](https://arxiv.org/), [OpenAlex](https://openalex.org/), [Hexagon Math](https://hexagonmath.org/), [Zenodo](https://zenodo.org/), [AIRR](https://airr.science/)
+- **Problem & formalization registries:** [Palomar Registry](https://palomar-registry.org/), [LeftToSolve](https://lefttosolve.com/), [Erdős Problems](https://www.erdosproblems.com/) ([`teorth/erdosproblems`](https://github.com/teorth/erdosproblems/blob/main/data/problems.yaml)), [QIQCOP Zoo](https://qiqc-op.com/), [IsItSolved](https://isitsolved.com/), and [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) (use `python3 tools/index_formal_conjectures.py --check-github` when screening Formal Conjectures).
 
-Add `--decl` or `--constant` when relevant, or `--live` for a fast real-time pass. Include the generated Markdown block—keeping its `<!-- prior-art-terms: ... -->` comment intact—in the PR body so reviewers can re-check live registries with the same terms.
+Check only sources relevant to your problem using web search or direct page fetches; do not loop `gh search` or bulk-query the GitHub Search API.
+
+- **New-result PRs:** state in the PR body the closest known primary source, the exact mathematical delta, the scope checked, and any unchecked gaps. Unreachable external sites do not block Ready submission.
+- **Foundation and Consolidation PRs:** checking Mathlib, `TruthMines/Core/`, and active PRs is sufficient.
 
 ## Checking a Lean file
 

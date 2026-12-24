@@ -39,10 +39,10 @@ geodesic flow are not assumed.
   an actual short geodesic, uniquely among the specified open initial
   state neighborhood and paths staying in the chosen chart.
 
-These are the local exponential and two-point boundary-value
-theorems, not a global geodesic-completeness or Whitehead convexity
-assertion. The latter requires additional control of geodesic paths
-inside the smaller neighborhood.
+These local exponential and short two-point boundary-value theorems do
+not by themselves assert Whitehead convexity. The convex-neighborhood
+theorem below adds the required control of every geodesic path within the
+smaller neighborhood. None of these results asserts global geodesic completeness.
 
 For related formal work, see
 [ClassicalScaledSpray](https://github.com/drdedge/pseudo-riemannian-lean/blob/main/PseudoRiemannian/Matter/EnergyConditions/ClassicalScaledSpray.lean)
@@ -53,3 +53,11 @@ constructs the corresponding smooth geodesic data using the existing
 intrinsic Mathlib manifold and connection interface in arbitrary finite
 dimension, with the exact zero-section differential. No external
 code is copied and no new mathematical novelty is claimed.
+
+## Whitehead convex normal neighborhoods
+
+[Whitehead.lean](Whitehead.lean), `whitehead_convex_normal_neighborhood`, constructs arbitrarily small **actual open convex normal neighborhoods** of every point for any smooth affine tangent connection on a finite-dimensional real Euclidean-model manifold. The joint normal exponential map is a smooth diffeomorphism from an open velocity domain (star-shaped over each base point) to the product of the neighborhood with itself, written in one actual smooth chart. Every pair has a genuine affine geodesic segment wholly inside this neighborhood, with joint smooth dependence as a manifold-valued map. It is unique among **all** smooth affine geodesic segments with these endpoints lying in the neighborhood, not merely the solutions satisfying an initial velocity bound or extending in the same chart beyond the endpoints.
+
+[WhiteheadBounds.lean](WhiteheadBounds.lean) proves the missing estimates: a geodesic confined to a sufficiently small chart ball cannot begin with excessive initial speed, by a first-exit estimate on scaled time and the displacement bound; its squared chart radius is convex wherever radius times the quadratic acceleration bound is at most one. [WhiteheadChart.lean](WhiteheadChart.lean) supplies the uniform acceleration bound from compactness and actual spray continuity, and extends the existing connected open-interval uniqueness to closed segments. The construction uses the original explicit spray realization and endpoint inverse. It does not assume an inner product on the tangent connection or a positive spacetime metric.
+
+Classical reference: J. H. C. Whitehead, [*Convex regions in the geometry of paths*, Quarterly Journal of Mathematics os-3 (1932), 33–42](https://doi.org/10.1093/qmath/os-3.1.33); see also N. Hicks, [*Notes on Differential Geometry*, §9.4](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hicks.pdf#page=197). The theorem is local and does not assert global geodesic completeness or metric length minimization.
