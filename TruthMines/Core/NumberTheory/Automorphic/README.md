@@ -481,6 +481,49 @@ continuous cuspidal functions, and rank-two Fourier–Whittaker periodization
 layer on top of `AdelicGL n K` and Core's `Adele.dx K` / `Adele.psi` Haar and
 Fourier theory:
 
+- [Global/CyclicBaseChange/RationalNorm.lean](Global/CyclicBaseChange/RationalNorm.lean)
+  proves [Arthur–Clozel, *Simple Algebras, Base Change, and the Advanced
+  Theory of the Trace Formula*, I §1, Lemma 1.1(i)–(ii)](https://www.math.toronto.edu/arthur/pdf/30.pdf):
+  the actual cyclic field norm is conjugate to a unique rational class
+  for every finite cyclic Galois extension, and ordinary norm conjugacy
+  is equivalent to twisted conjugacy over an infinite base field (in
+  particular, over every number field), without a regularity or
+  semisimplicity restriction. The proof uses Mathlib's PID module structure
+  theorem through the independent monic cyclic-factor existence and
+  uniqueness in [CyclicModules](../../LinearAlgebra/Matrix/CyclicModules.lean)
+  and the coefficient-extension-compatible actual matrices in
+  [CyclicMatrixForm](../../LinearAlgebra/Matrix/CyclicMatrixForm.lean).
+  It also supplies the actual twisted centralizer algebra, the scalar
+  extension isomorphism from its fixed algebra
+  (`twistedCentralizerAlgebra_baseChange`), the centralizer-unit
+  isomorphism, and the exact norm-image criterion in the matrix
+  centralizer (`rationalNormClasses_mem_range_iff`).
+  [FiniteCompatibility](Global/CyclicBaseChange/FiniteCompatibility.lean)
+  identifies the finite Frobenius classes and rational representative
+  with the existing residue Shintani norm. No first-formalization claim
+  is made: compare the field-level theorems in
+  [Langlands-lib, revision 20124de5, CyclicNormLemma](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange/CyclicNormLemma.lean)
+  and the [CslibFrontier rational canonical form](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra).
+  This implementation uses native Mathlib cyclic quotients and independent
+  MIT proofs rather than importing or adapting those implementations.
+- [Arith/Adele/GaloisDescent.lean](../Arith/Adele/GaloisDescent.lean)
+  proves the actual restricted-product adele-ring map and fixed-element
+  characterization `A_E^{Γ} = A_F` for finite Galois number-field
+  extensions. [AdelicAction](Global/CyclicBaseChange/AdelicAction.lean)
+  lifts this to the actual `AdelicGL` (both a matrix and its inverse
+  descend), gives the continuous Galois action on the genuine rational
+  automorphic quotient, and identifies the rational norm with the
+  ambient adelic norm and its local evaluations.
+  [AdelicOrbit](Global/CyclicBaseChange/AdelicOrbit.lean) constructs the
+  actual closed twisted stabilizer and continuous injective orbit map
+  on its quotient, identifies the rational points in each rational
+  twisted orbit (`rationalGL_mem_adelicTwistedOrbit_iff`), and proves
+  that finite Galois automorphisms preserve every ambient Borel Haar
+  normalization (`adelicGalois_preservesHaar`). These results establish
+  the algebraic and ambient-group geometry entering the global twisted
+  trace calculation; they do not assert the local-global norm criterion
+  of I §2, orbital-integral matching, the twisted trace identity, or
+  global automorphic induction or descent.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
   and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`
