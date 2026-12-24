@@ -81,6 +81,13 @@ condition, all clusters have nonpositive weights, and the sum of their absolute 
 `-log Z`. The clusters in `Λ` which contain `x` have the total absolute weight
 `log (Z (Λ \ {x}) / Z Λ) ≤ μ x` for these weights.
 
+## Relation to classical gases
+
+If `P` is countable and the weights have the form `z m(x)`, with `m(x) ≥ 0` and one complex number
+`z`, the polymer system is a gas with a hard-core interaction in the sense of
+[`ContinuousGas/`](../ContinuousGas/README.md), and the Mayer series of the gas is the cluster
+expansion ([`PolymerSystems.lean`](../ContinuousGas/PolymerSystems.lean)).
+
 ## Not treated here
 
 The larger radius `(Δ - 1) ^ (Δ - 1) / Δ ^ Δ` of Shearer for `Δ ≥ 2`, polymer systems with soft

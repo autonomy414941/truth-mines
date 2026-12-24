@@ -19,6 +19,8 @@ Ising model, it covers the random-cluster representation, the phase transition o
 with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`, and the Gibbs measures
 in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
 systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
+Classical gases with continuous pair potentials at small activity are in
+[`ContinuousGas/`](ContinuousGas/README.md).
 Target 3 is in [`Loewner/`](Loewner/README.md) (the Loewner equation and Schramm's theorem on
 `SLE_κ`), [`RandomCurves/`](RandomCurves/README.md) (tightness of random curves),
 [`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula and the exploration path) and
@@ -208,6 +210,19 @@ Target 2 of the track: the **theorem of Kotecký and Preiss** for abstract polym
 (`kotecky_preiss`), Dobrushin's condition for partition functions without zeros, the decay of
 truncated correlations, and the analytic pressure of the hard-core lattice gas on `ℤ^d` at small
 activity.
+
+## Classical gases with pair potentials
+
+The directory [`ContinuousGas/`](ContinuousGas/README.md) covers continuous pair potentials in
+Target 2 of the track: the **theorem of Penrose and Ruelle** for stable and regular potentials. For
+small complex activities the pressure exists along van Hove families
+(`PairPotential.tendstoUniformlyOn_mayerSeries_div`) and is analytic, and the correlation functions
+converge in the thermodynamic limit and factorize for distant groups of particles
+(`PairPotential.tendsto_infiniteCorrelation_append`). It applies to potentials of Lennard-Jones type
+at every temperature (`PairPotential.IsLennardJonesType.exists_pressure`). The polymer systems of
+`ClusterExpansion/` on a countable type with weights of the form `z m(x)`, where `m(x) ≥ 0` and `z`
+is one complex number, are gases on a discrete space (`fixedPartition_hardCoreFactor`,
+`logCoeff_hardCoreFactor`). General complex weights are not of this form.
 
 ## The phase transition on `ℤ^d`
 
