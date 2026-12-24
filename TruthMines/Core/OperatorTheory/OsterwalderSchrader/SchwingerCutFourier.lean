@@ -627,20 +627,18 @@ theorem affinePull_hasSum {ι : Type*} (L : G ≃L[ℝ] E) (a : E) (f mask : �
 
 
 open Set
-abbrev CubeSpace (d : ℕ) := EuclideanSpace ℝ (Fin d)
-
 /-- Any compact collection of fixed physical supports fits in one open
 fundamental cell after an exact invertible scalar affine change of chart. -/
-theorem compact_fits_open_cell {d : ℕ} {K : Set (CubeSpace d)} (hK : IsCompact K) :
-    ∃ (L : CubeSpace d ≃L[ℝ] CubeSpace d) (a : CubeSpace d),
+theorem compact_fits_open_cell {d : ℕ} {K : Set (Eucl d)} (hK : IsCompact K) :
+    ∃ (L : Eucl d ≃L[ℝ] Eucl d) (a : Eucl d),
       {x | L x+a ∈ K} ⊆ {x | ∀ i, x i ∈ Ioo (0:ℝ) 1} := by
-  obtain ⟨b,hb⟩ := hK.isBounded.subset_closedBall (0 : CubeSpace d)
+  obtain ⟨b,hb⟩ := hK.isBounded.subset_closedBall (0 : Eucl d)
   let M : ℝ := 2*(1+max b 0)
   have hM : 0 < M := by dsimp [M]; linarith [le_max_right b 0]
   have hmargin : b < M/2 := by dsimp [M]; linarith [le_max_left b 0]
-  let L : CubeSpace d ≃L[ℝ] CubeSpace d :=
-    (LinearEquiv.smulOfNeZero ℝ (CubeSpace d) M hM.ne').toContinuousLinearEquiv
-  let a : CubeSpace d := WithLp.toLp 2 (fun _ => -M/2)
+  let L : Eucl d ≃L[ℝ] Eucl d :=
+    (LinearEquiv.smulOfNeZero ℝ (Eucl d) M hM.ne').toContinuousLinearEquiv
+  let a : Eucl d := WithLp.toLp 2 (fun _ => -M/2)
   refine ⟨L,a, ?_⟩
   intro x hx
   change L x+a ∈ K at hx

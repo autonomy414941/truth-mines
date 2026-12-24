@@ -145,9 +145,11 @@ theorem reflectedTestPair_collisionFlat {m n : ℕ} {f : Test m} {g : Test n}
     · positivity
 
 
-/-- The assumptions needed before constructing the Euclidean
-real and complex time kernels, namely OS II E0-prime, E1 and E2.
-Permutation symmetry and clustering only enter the later Wightman step. -/
+/-- Corrected OS II E0-prime, E1 and E2 on ambient tempered representatives.
+Order growth and rotations are carried here for subsequent joint continuation;
+the intrinsic time construction uses normalization, reflected-pair translations,
+positivity and the finite order of each tempered representative. Permutation
+symmetry and clustering enter the later Wightman step. -/
 structure ScalarOSAnalyticInput (F : ScalarFamily) : Prop where
   normalized : ∀ (w : Fin 0 → PUnit) (f : Test 0), F 0 w f = f 0
   linear_growth : ∃ (s : ℕ) (A b : ℝ), 0 < s ∧ 0 < A ∧ 0 ≤ b ∧
@@ -160,104 +162,6 @@ structure ScalarOSAnalyticInput (F : ScalarFamily) : Prop where
       LinearMap.det R.toLinearEquiv.toLinearMap = 1 → F n w f = F n w (rotateTest n R f)
   reflected : ReflectionPositiveSchwinger F
 
-private theorem coordinateAxis_eval {n : ℕ} (a : Fin n × Fin 4) (j : Fin n) (i : Fin 4) :
-    coordinateAxis a j i = if a = (j,i) then 1 else 0 := by
-  obtain ⟨l,k⟩ := a
-  by_cases h : l = j
-  · subst l
-    by_cases h' : k = i
-    · subst k; simp [coordinateAxis, EuclideanSpace.single]
-    · simp [coordinateAxis, EuclideanSpace.single, h', Ne.symm h']
-  · simp [coordinateAxis, Function.update_of_ne (Ne.symm h), h]
-
-private theorem coord_decompose {n : ℕ} (x : Slots n) :
-    (∑ a : Fin n × Fin 4, (x a.1 a.2) • coordinateAxis a) = x := by
-  classical
-  ext j i
-  let L : Euclidean4 →L[ℝ] ℝ := PiLp.proj 2 (fun _ : Fin 4 => ℝ) i
-  change L ((∑ a : Fin n × Fin 4, (x a.1 a.2) • coordinateAxis a) j) = L (x j)
-  rw [Finset.sum_apply, map_sum]
-  change (∑ a : Fin n × Fin 4, x a.1 a.2 * coordinateAxis a j i) = x j i
-  rw [Finset.sum_eq_single (j,i)]
-  · rw [coordinateAxis_eval, ite_eq_left rfl, mul_one]
-  · intro b _ hb; rw [coordinateAxis_eval, ite_eq_right hb, mul_zero]
-  · simp
-
-private theorem norm_pow_le_osWeight {n k R : ℕ} (hk : k ≤ R) (x : Slots n) :
-    ‖x‖^k ≤ osWeight R x := by
-  let t := 1+∑ j : Fin n, ‖x j‖^2
-  have ht : 0 ≤ t := by dsimp [t]; positivity
-  have hs : 1 ≤ Real.sqrt t := by
-    apply le_of_sq_le_sq _ (Real.sqrt_nonneg _)
-    rw [Real.sq_sqrt ht]
-    have hn : 0 ≤ ∑ j : Fin n, ‖x j‖^2 := Finset.sum_nonneg fun _ _ => by positivity
-    dsimp only [t]
-    nlinarith
-  have hx : ‖x‖ ≤ Real.sqrt t := by
-    rw [pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)]
-    intro j
-    apply le_of_sq_le_sq _ (Real.sqrt_nonneg _)
-    rw [Real.sq_sqrt ht]
-    have hj : ‖x j‖^2 ≤ ∑ i : Fin n, ‖x i‖^2 :=
-      Finset.single_le_sum (f := fun i : Fin n => ‖x i‖^2) (fun i _ => sq_nonneg (‖x i‖))
-        (Finset.mem_univ j)
-    dsimp only [t]; linarith
-  exact (pow_le_pow_left₀ (norm_nonneg _) hx _).trans (pow_le_pow_right₀ hs hk)
-
-private theorem coord_abs_le {n : ℕ} (x : Slots n) (a : Fin n × Fin 4) :
-    |x a.1 a.2| ≤ ‖x‖ :=
-  (PiLp.norm_apply_le (x a.1) a.2).trans (norm_le_pi_norm x a.1)
-
-/-- The ordinary Schwartz seminorm is bounded by the genuine OS coordinate
-norm, by expanding each Fréchet derivative in the spacetime coordinates. -/
-private theorem schwartz_seminorm_le_osGrowth {n k j R : ℕ}
-    (hk : k ≤ R) (hj : j ≤ R) (f : Test n) :
-    SchwartzMap.seminorm ℂ k j f ≤ ((n*4:ℕ):ℝ)^j * osGrowthNorm R f := by
-  classical
-  apply SchwartzMap.seminorm_le_bound ℂ k j _ (by
-    exact mul_nonneg (by positivity) (osGrowthNorm_nonneg _ _))
-  intro x
-  let M := iteratedFDeriv ℝ j (f : Slots n → ℂ) x
-  let T : ContinuousMultilinearMap ℝ (fun _ : Fin j => Slots n) ℂ := (‖x‖^k) • M
-  have hT : ‖T‖ = ‖x‖^k * ‖M‖ := by
-    rw [show T = (‖x‖^k) • M from rfl, norm_smul, Real.norm_of_nonneg (by positivity)]
-  change ‖x‖^k * ‖M‖ ≤ _
-  rw [← hT]
-  apply ContinuousMultilinearMap.opNorm_le_bound (by
-    exact mul_nonneg (by positivity) (osGrowthNorm_nonneg _ _))
-  intro z
-  have hsingle (a : Fin j → Fin n × Fin 4) :
-      ‖T (fun i => coordinateAxis (a i))‖ ≤ osGrowthNorm R f := by
-    change ‖(‖x‖^k) • M (fun i => coordinateAxis (a i))‖ ≤ _
-    rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-    exact (mul_le_mul_of_nonneg_right (norm_pow_le_osWeight hk x) (norm_nonneg _)).trans
-      (osGrowthNorm_ge_weightedDerivative f hj x a)
-  have hsum : T z =
-      ∑ a : Fin j → Fin n × Fin 4, (∏ i, z i (a i).1 (a i).2) •
-        T (fun i => coordinateAxis (a i)) := by
-    have hz : z = fun i => ∑ a, (z i a.1 a.2) • coordinateAxis a :=
-      funext (fun i => (coord_decompose (z i)).symm)
-    conv_lhs => rw [hz]
-    rw [show T (fun i => ∑ a, (z i a.1 a.2) • coordinateAxis a) =
-        ∑ a : Fin j → Fin n × Fin 4, T (fun i => (z i (a i).1 (a i).2) • coordinateAxis (a i)) from
-          T.toMultilinearMap.map_sum _]
-    apply Finset.sum_congr rfl
-    intro a _
-    exact T.toMultilinearMap.map_smul_univ _ _
-  rw [hsum]
-  refine (norm_sum_le _ _).trans ?_
-  calc
-    _ ≤ ∑ _a : Fin j → Fin n × Fin 4, (∏ i, ‖z i‖) * osGrowthNorm R f := by
-      apply Finset.sum_le_sum
-      intro a _
-      rw [norm_smul, norm_prod]
-      refine mul_le_mul ?_ (hsingle a) (norm_nonneg _) (by positivity)
-      exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => coord_abs_le (z i) (a i))
-    _ = _ := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_prod,
-        Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow]
-      ring
-
 /-- Any individual tempered Schwinger distribution satisfies the finite-order
 input of intrinsic OS time quantization. This does not extend the linear
 all-degree bound off the original collision-flat class. -/
@@ -269,7 +173,7 @@ private theorem tempered_schwinger_order {L : Type*} (F : Family L) (n : ℕ) (w
   obtain ⟨s,C,_,hs⟩ := Seminorm.bound_sum_of_continuous (schwartz_withSeminorms ℂ _ ℂ) P
     (continuous_norm.comp T.continuous)
   let R := max (s.sup Prod.fst) (s.sup Prod.snd)
-  refine ⟨R, (C:ℝ)*∑ j ∈ s, ((n*4:ℕ):ℝ)^j.2, by positivity, fun f => ?_⟩
+  refine ⟨R, (C:ℝ)*∑ j ∈ s, (4*(n:ℝ))^j.2, by positivity, fun f => ?_⟩
   have hv : ‖T f‖ ≤ (C:ℝ) * ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 f := by
     have h' := hs f
     change P f ≤ (C:ℝ) * (∑ j ∈ s, schwartzSeminormFamily ℂ (Slots n) ℂ j) f at h'
@@ -284,11 +188,11 @@ private theorem tempered_schwinger_order {L : Type*} (F : Family L) (n : ℕ) (w
   change ‖T f‖ ≤ _
   calc
     _ ≤ _ := hv
-    _ ≤ (C:ℝ) * ∑ j ∈ s, ((n*4:ℕ):ℝ)^j.2 * osGrowthNorm R f := by
+    _ ≤ (C:ℝ) * ∑ j ∈ s, (4*(n:ℝ))^j.2 * osGrowthNorm R f := by
       apply mul_le_mul_of_nonneg_left _ C.property
       apply Finset.sum_le_sum
       intro j hj
-      apply schwartz_seminorm_le_osGrowth
+      apply schwartz_seminorm_from_os_growth
       · exact (Finset.le_sup (f := Prod.fst) hj).trans (le_max_left _ _)
       · exact (Finset.le_sup (f := Prod.snd) hj).trans (le_max_right _ _)
     _ = _ := by rw [← Finset.sum_mul,mul_assoc]

@@ -90,7 +90,8 @@ theorem cauchy_derivative_real_cut_center {H : ℂ → ℂ} (hH : Differentiable
 
 
 
-/-- The genuine closed fixed-support Schwartz subspace for a physical chart. -/
+/-- The submodule counterpart of `SchwartzIntegration.SupportedTests`:
+the genuine closed fixed-support Schwartz tests of a physical chart. -/
 def cutTests {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsClosed K) :
     Submodule ℂ (Test (m+n)) where
   carrier := {f | tsupport (f : Tuples (m+n) → ℂ) ⊆ K}

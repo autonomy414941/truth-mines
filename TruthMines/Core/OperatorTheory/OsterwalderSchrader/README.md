@@ -327,7 +327,7 @@ construction or mass gap.
 central-gap analytic continuation of
 [Osterwalder--Schrader I (1973), section 4.1, (4.10)--(4.11)](https://doi.org/10.1007/BF01645738),
 on the corrected collision-flat test domain of
-[OS II (1975), sections II and IV.2](https://doi.org/10.1007/BF01608978).
+[OS II (1975), sections II, IV.1 (4.1), and IV.2](https://doi.org/10.1007/BF01608978).
 For every pair of block lengths, including empty blocks, and every
 compact subset of the genuine reflected ordered chart, the advanced
 Euclidean distribution extends to a unique tested holomorphic family
@@ -340,7 +340,10 @@ derivatives at positive real gap centers.
 * [SchwingerOSII](SchwingerOSII.lean) uses the actual collision-flat
   Schwartz subspace and primitive normalized scalar Euclidean data,
   including the corrected factorial growth, true Euclidean covariance,
-  and reflection positivity. Hahn--Banach supplies ambient tempered
+  and reflection positivity. The all-degree growth and rotations are
+  retained for the later joint continuation (the compact-gap construction
+  uses each individual tempered order and reflected-pair translations).
+  Hahn--Banach supplies ambient tempered
   representatives, with no assumption on their contact-term values.
   The vacuum family witnesses that the primitive axioms are inhabited.
 * [SchwingerTimeSemigroup](SchwingerTimeSemigroup.lean) derives the native

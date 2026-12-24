@@ -644,7 +644,7 @@ theorem schwingerPair_advance_symmetric {L : Type*} (F : Family L)
 
 noncomputable def intrinsicShift {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) : FormDomain (schwingerForm F h.reflected) →ₗ[ℂ] FormDomain (schwingerForm F h.reflected) :=
-  advancePolynomial t
+  intrinsicShift_reflected h.reflectedTimeData t
 
 theorem intrinsicShift_contracts {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) (x : FormDomain (schwingerForm F h.reflected)) :
@@ -653,14 +653,12 @@ theorem intrinsicShift_contracts {L : Type*} {F : Family L} (h : ScalarOSTimeDat
 
 noncomputable def intrinsicRestriction {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) : FormDomain (schwingerForm F h.reflected) →L[ℂ] FormDomain (schwingerForm F h.reflected) :=
-  (intrinsicShift h t).mkContinuous 1 fun x => by
-    rw [one_mul]
-    exact intrinsicShift_contracts h t x
+  intrinsicRestriction_reflected h.reflectedTimeData t
 
 noncomputable def intrinsicT {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) : FormDomain.PhysicalHilbert (schwingerForm F h.reflected) →L[ℂ]
       FormDomain.PhysicalHilbert (schwingerForm F h.reflected) :=
-  (intrinsicRestriction h t).completion
+  intrinsicT_reflected h.reflectedTimeData t
 
 theorem intrinsicT_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
     (t : ℝ≥0) (p : TestPolynomial L) :
@@ -713,6 +711,8 @@ theorem intrinsicT_continuous {L : Type*} {F : Family L} (h : ScalarOSTimeData F
     Continuous (fun t : ℝ≥0 => intrinsicT h t x) :=
   intrinsicT_continuous_reflected h.reflectedTimeData x
 
+/-- Preserve the original definitional quantization of the vacuum (also
+used by downstream explicit unfolding). -/
 noncomputable def intrinsicVacuum {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
     FormDomain.PhysicalHilbert (schwingerForm F h.reflected) :=
   FormDomain.quantize (schwingerForm F h.reflected) (Finsupp.single (vacuumWord L) 1)

@@ -38,14 +38,6 @@ private theorem positive_eq_of_pos_pow {A B : Op}
       mul_inv_cancel₀ hn', CFC.rpow_one C hC']
   rw [← one A hA, he, one B hB]
 
-omit [CompleteSpace H] in
-private theorem natSemigroup (S : ℝ≥0 → Op) (hzero : S 0 = 1)
-    (ha : ∀ s t, S (s+t) = S s * S t) (r : ℝ≥0) (n : ℕ) :
-    S (n • r) = (S r)^n := by
-  induction n with
-  | zero => simpa using hzero
-  | succ n ih => rw [succ_nsmul, ha, ih, pow_succ]
-
 def realComplex (t : ℝ≥0) : ℂ := (t : ℝ)
 
 private theorem rc_closed (t : ℝ≥0) : realComplex t ∈ closedHalf := t.property
@@ -88,11 +80,11 @@ private theorem hol_matches_real_semigroup (S : ℝ≥0 → Op) (h0 : S 0 = 1)
     exact evolution_add (S 1) (hP 1) (hN 1) (rc_closed a) (rc_closed b)
   have rnat (m : ℕ) : R (m : ℝ≥0) = S (m : ℝ≥0) := by
     have hn₀ : (m:ℝ≥0) = m • (1 : ℝ≥0) := by simp
-    rw [hn₀, natSemigroup S h0 hAdd, natSemigroup R rzero radd]
+    rw [hn₀, time_semigroup_nsmul S h0 hAdd, time_semigroup_nsmul R rzero radd]
     congr 1
   have hq (m n : ℕ) (hh : n ≠ 0) : R ((m : ℝ≥0)/n) = S ((m : ℝ≥0)/n) := by
     apply positive_eq_of_pos_pow (realWick_nonnegative (S 1) (hP 1) (hN 1) _) (hP _) hh
-    rw [← natSemigroup R rzero radd, ← natSemigroup S h0 hAdd]
+    rw [← time_semigroup_nsmul R rzero radd, ← time_semigroup_nsmul S h0 hAdd]
     have hmul : n • ((m : ℝ≥0)/n) = (m : ℝ≥0) := by
       have hn : (n:ℝ≥0) ≠ 0 := by exact_mod_cast hh
       rw [nsmul_eq_mul, mul_div_left_comm, div_self hn, mul_one]
