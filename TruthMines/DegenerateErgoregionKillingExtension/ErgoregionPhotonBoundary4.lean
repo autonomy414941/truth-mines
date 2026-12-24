@@ -817,11 +817,12 @@ theorem exists_short_metric2_geodesic_bvp
       rw [splitVec3_projVec2] at this
       linarith only [this, sq_nonneg (V (lift0 p₀) (lift0 p₁) u 2)]
 
-/-- `3D` optical warped metric `h_fl(ϕ, y, s) = ρ(y, s)² (-(dϕ + β_y dy + β_s ds)² + q(y, s))`
-in flow coordinates `z = (ϕ, y, s)` (`projYS3 z = ![z 1, z 2]`), corresponding to Radu `(4.49)`. -/
+/-- Projection `z = (ϕ, y, s) ↦ (y, s)` onto the 2D base coordinates in flow coordinates. -/
 def projYS3 (z : Vec3) : Vec2 :=
   ![z 1, z 2]
 
+/-- `3D` optical warped metric `h_fl(ϕ, y, s) = ρ(y, s)² (-(dϕ + β_y dy + β_s ds)² + q(y, s))`
+in flow coordinates `z = (ϕ, y, s)` (`projYS3 z = ![z 1, z 2]`), corresponding to Radu `(4.49)`. -/
 def opticalWarpedMetric3 (ρ_sq : Vec2 → ℝ) (β : Fin 2 → Vec2 → ℝ) (q : Sym2Field2) : Sym2Field3 :=
   fun z =>
     let p := projYS3 z

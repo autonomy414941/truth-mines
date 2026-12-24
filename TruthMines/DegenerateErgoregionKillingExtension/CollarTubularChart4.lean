@@ -2188,7 +2188,7 @@ theorem exists_averaged_collar_function (S : RotatingDegenerateVacuumExterior4)
     fun q hq => hσ_3_H q (hWinv_sub_Wc hq),
     hsublevel_compact, hσ_3_rad⟩
 
-/-! ### 4. Boundary-chart path-connectedness and twist-potential collar reachability -/
+/-! ### 6. Boundary-chart path-connectedness and twist-potential collar reachability -/
 
 /-- Local `C^∞` diffeomorphism onto an open Euclidean ball `Metric.ball 0 r` straightening two
 smooth scalar functions `g₁, g₂` with `g₁ p = g₂ p = 0` and linearly independent differentials

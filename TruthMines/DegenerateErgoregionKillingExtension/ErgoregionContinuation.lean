@@ -7,9 +7,11 @@ public import TruthMines.DegenerateErgoregionKillingExtension.ErgoregionPhotonSu
 /-!
 # Global Smooth (`C^∞`) Ergoregion and Ergosurface Rotational Killing Extension under `NT`
 
-Completes Section 5 of Radu (`arXiv:2609.23872v3`, pages 48–54) for any smooth (`C^∞`,
-non-analytic) 4D stationary pure-vacuum exterior `S : RotatingDegenerateVacuumExterior4` equipped
-with a validated degenerate (`κ = 0`) collar convexity package `P : DegenerateCollarConvexityPackage4 S`:
+Adapts Subsection 5.1 (Theorem 1.2) and the ergosurface-crossing first step of Proposition 5.2 of
+Radu (`arXiv:2609.23872v3`, pages 48–53) to rotating degenerate (`κ = 0`) horizons for any smooth
+(`C^∞`, non-analytic) 4D stationary pure-vacuum exterior `S : RotatingDegenerateVacuumExterior4`
+equipped with a validated degenerate (`κ = 0`) collar convexity package
+`P : DegenerateCollarConvexityPackage4 S`:
 
 * **Flat-Fiber `(g(T, T), ψ)` Ergosurface Reflection (`ergosurface_boundary_null_geodesic_reflection4`,
   Radu Lemma 5.1)**:
@@ -7437,8 +7439,10 @@ private lemma time_indep_of_periodic_killing_flow4
     rw [hfn]
 
 /-- **Main Continuation Theorem from a Degenerate Collar Convexity Package**
-(Radu `arXiv:2609.23872v3`, Theorem 1.2 & Proposition 5.2, adapted to a rotating degenerate
-`κ = 0` pure-vacuum Killing horizon collar package `P : DegenerateCollarConvexityPackage4 S`). -/
+(adapting Radu `arXiv:2609.23872v3`, Theorem 1.2 on the open ergoregion `{g(T, T) > 0}` and the
+ergosurface-crossing first step of the proof of Proposition 5.2 across `{g(T, T) = 0}`, p. 53, to a
+rotating degenerate `κ = 0` pure-vacuum Killing horizon collar package
+`P : DegenerateCollarConvexityPackage4 S`). -/
 theorem ergoregion_killing_extension_of_collar_package
     (S : RotatingDegenerateVacuumExterior4)
     (P : DegenerateCollarConvexityPackage4 S) :

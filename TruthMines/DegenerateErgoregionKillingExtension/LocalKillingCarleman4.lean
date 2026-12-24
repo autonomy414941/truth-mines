@@ -11,12 +11,14 @@ public import TruthMines.DegenerateErgoregionKillingExtension.LocalKillingExtens
 
 Proves the smooth (`C^∞`, non-analytic) `T`-conditional Carleman energy inequality and local Killing
 extension theorem (`local_killing_extension_of_strict_T_null_convex`, Ionescu–Klainerman
-`Invent. Math.` 175 (2009) Proposition 3.3 & `J. Amer. Math. Soc.` 26 (2013) Proposition 2.9 &
-Lemmas 2.10–2.11; Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010) Lemmas 5.5–5.8;
-Radu `arXiv:2609.23872v3` Proposition 2.8) under `IsStrictlyTNullConvexAt4`, consuming the closed
-wave–transport system `exists_closed_wave_transport_killing_system` from
-`LocalKillingExtension4.lean` (and feeding into compact-slice `2π`-periodic gluing in
-`PeriodicKillingGluing4.lean`).
+`Surv. Differ. Geom.` 20 (2015), Theorem 2.4 & Radu `arXiv:2609.23872v3`, Proposition 2.8; building
+on the Carleman and wave–transport framework of Ionescu–Klainerman `Invent. Math.` 175 (2009),
+Proposition 3.3, Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010), Lemma 5.3 &
+Lemmas 5.5–5.8, and Ionescu–Klainerman `J. Amer. Math. Soc.` 26 (2013), Lemma 2.6, Proposition 2.9,
+& Lemmas 2.10–2.11, whose 2013 extension theorem assumes strong pseudoconvexity for all tangent
+null directions) under `IsStrictlyTNullConvexAt4`, consuming the closed wave–transport system
+`exists_closed_wave_transport_killing_system` from `LocalKillingExtension4.lean` (and feeding into
+compact-slice `2π`-periodic gluing in `PeriodicKillingGluing4.lean`).
 -/
 
 @[expose] public section
@@ -4170,8 +4172,11 @@ private lemma exists_pointwise_carleman_system_bound4
   linarith
 
 /-- **Section 3 Main Theorem (`T`-Conditional Local Smooth Killing Extension,
-Ionescu–Klainerman 2013 Theorem 2.6, Alexakis–Ionescu–Klainerman 2010 Theorem 5.3,
-Radu `arXiv:2609.23872v3` Proposition 2.8)**:
+Ionescu–Klainerman 2015 Theorem 2.4 (`Surv. Differ. Geom.` 20, p. 153) & Radu `arXiv:2609.23872v3`
+Proposition 2.8; building on the geodesic candidate construction of Alexakis–Ionescu–Klainerman
+2010 Lemma 5.3 (`arXiv:0904.0982`, p. 25) and the transport orthogonality identities of
+Ionescu–Klainerman 2013 Lemma 2.6 (`arXiv:1108.3575`, p. 8), whereas the 2013 extension theorem
+requires strong pseudoconvexity for all tangent null directions)**:
 given a smooth stationary 4D Einstein-vacuum spacetime `(stationaryCylinder4 W_amb, g, T = ∂₀)`,
 a `T`-invariant smooth boundary defining function `f` that is strictly `T`-null convex at
 `p₀ = (0, q₀)`, and a smooth Killing vector field `Z_neg` on `stationaryCylinder4 W_neg`
