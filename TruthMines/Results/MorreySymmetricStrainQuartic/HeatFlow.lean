@@ -32,11 +32,8 @@ open TruthMines.Results.MorreyAnisotropicDM
 
 namespace TruthMines.Results.MorreySymmetricStrainQuartic
 
-/-- Extreme boundary family `E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²`. -/
-def extremeSymStrainQuartic (t : ℝ) (S : Mat2) : ℝ :=
-  symStrainQuartic (3 * t ^ 2 / 8) (-t) (1 - t) S
-
-/-- Full-gradient lift `E_t ∘ symPart` on `ℝ^{2×2}`. -/
+/-- Full-gradient lift `E_t ∘ symPart` on `ℝ^{2×2}` of the extreme boundary family
+`E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²`. -/
 def extremeSymStrainQuarticLift (t : ℝ) (X : Mat2) : ℝ :=
   symStrainQuarticLift (3 * t ^ 2 / 8) (-t) (1 - t) X
 
@@ -58,18 +55,27 @@ lemma extremeSymStrainQuarticLift_eq_coords (t : ℝ) (X : Mat2) :
     Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply, smul_eq_mul]
   ring
 
+/-- First directional derivative `(d/ds)|_{s=0}` of `(A (Tr X)⁴ + B (Tr X)² |ζ(X)|² + C |ζ(X)|⁴) / 16`. -/
+def liftDerivABC (A B C : ℝ) (X V : Mat2) : ℝ :=
+  (4 * A * divTrace X ^ 3 * divTrace V +
+    2 * B * (divTrace X * divTrace V * shearSq X + divTrace X ^ 2 * shearDot X V) +
+    4 * C * shearSq X * shearDot X V) / 16
+
+/-- Second directional derivative `(d²/ds²)|_{s=0}` of
+`(A (Tr X)⁴ + B (Tr X)² |ζ(X)|² + C |ζ(X)|⁴) / 16`. -/
+def liftHessABC (A B C : ℝ) (X V : Mat2) : ℝ :=
+  (12 * A * divTrace X ^ 2 * divTrace V ^ 2 +
+    2 * B * (divTrace V ^ 2 * shearSq X + 4 * divTrace X * divTrace V * shearDot X V +
+      divTrace X ^ 2 * shearSq V) +
+    4 * C * (shearSq X * shearSq V + 2 * shearDot X V ^ 2)) / 16
+
 /-- First directional derivative `(d/ds)|_{s=0} extremeSymStrainQuarticLift t (X + s V)`. -/
 def extremeLiftDeriv (t : ℝ) (X V : Mat2) : ℝ :=
-  ((3 * t - 1) * (2 * t - 1) * divTrace X ^ 3 * divTrace V +
-    (3 * t - 1) * (divTrace X * divTrace V * shearSq X + divTrace X ^ 2 * shearDot X V) +
-    (1 - t) * shearSq X * shearDot X V) / 4
+  liftDerivABC ((3 * t - 1) * (2 * t - 1)) (2 * (3 * t - 1)) (1 - t) X V
 
 /-- Second directional derivative `(d²/ds²)|_{s=0} extremeSymStrainQuarticLift t (X + s V)`. -/
 def extremeLiftHessQuad (t : ℝ) (X V : Mat2) : ℝ :=
-  (3 * (3 * t - 1) * (2 * t - 1) * divTrace X ^ 2 * divTrace V ^ 2 +
-    (3 * t - 1) * (divTrace V ^ 2 * shearSq X + 4 * divTrace X * divTrace V * shearDot X V +
-      divTrace X ^ 2 * shearSq V) +
-    (1 - t) * (shearSq X * shearSq V + 2 * shearDot X V ^ 2)) / 4
+  liftHessABC ((3 * t - 1) * (2 * t - 1)) (2 * (3 * t - 1)) (1 - t) X V
 
 /-- Polynomial weights on `anisoNullPair : Fin 11 → NullJacPair` realizing
 `k₁(t) N₁ + k₂(t) N₂ + k₃(t) N₃ + k₄(t) N₄`. -/
@@ -106,23 +112,24 @@ private lemma hasDerivAt_coords {Y : ℝ → Mat2} {V : Mat2} {s₀ : ℝ}
       (by simp [shearDot]; ring)
   exact ⟨hd, hzr, hzi, hsq⟩
 
-private lemma hasDerivAt_extremeLift (t : ℝ) {Y : ℝ → Mat2} {V : Mat2} {s₀ : ℝ}
+lemma hasDerivAt_liftABC (A B C : ℝ) {f : Mat2 → ℝ}
+    (hf : ∀ X, f X = (A * divTrace X ^ 4 + B * divTrace X ^ 2 * shearSq X + C * shearSq X ^ 2) / 16)
+    {Y : ℝ → Mat2} {V : Mat2} {s₀ : ℝ}
     (hY : ∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (V i j) s₀) :
-    HasDerivAt (fun s => extremeSymStrainQuarticLift t (Y s))
-      (extremeLiftDeriv t (Y s₀) V) s₀ := by
+    HasDerivAt (fun s => f (Y s)) (liftDerivABC A B C (Y s₀) V) s₀ := by
   obtain ⟨hd, _, _, hsq⟩ := hasDerivAt_coords hY
-  have h1 := (hd.pow 4).const_mul ((3 * t - 1) * (2 * t - 1))
-  have h2 := (HasDerivAt.mul (hd.pow 2) hsq).const_mul (2 * (3 * t - 1))
-  have h3 := (hsq.pow 2).const_mul (1 - t)
+  have h1 := (hd.pow 4).const_mul A
+  have h2 := (HasDerivAt.mul (hd.pow 2) hsq).const_mul B
+  have h3 := (hsq.pow 2).const_mul C
   exact hasDerivAt_congr_local (((HasDerivAt.add h1 h2).add h3).div_const 16)
-    (fun s => by rw [extremeSymStrainQuarticLift_eq_coords t (Y s)]; simp; ring)
-    (by simp [extremeLiftDeriv]; ring)
+    (fun s => by rw [hf (Y s)]; simp; ring)
+    (by simp [liftDerivABC]; ring)
 
-private lemma hasDerivAt_extremeLiftDeriv_self (t : ℝ) {Y W : ℝ → Mat2} {W' : Mat2} {s₀ : ℝ}
+lemma hasDerivAt_liftDerivABC (A B C : ℝ) {Y W : ℝ → Mat2} {W' : Mat2} {s₀ : ℝ}
     (hY : ∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (W s₀ i j) s₀)
     (hW : ∀ i j : Fin 2, HasDerivAt (fun s => W s i j) (W' i j) s₀) :
-    HasDerivAt (fun s => extremeLiftDeriv t (Y s) (W s))
-      (extremeLiftHessQuad t (Y s₀) (W s₀) + extremeLiftDeriv t (Y s₀) W') s₀ := by
+    HasDerivAt (fun s => liftDerivABC A B C (Y s) (W s))
+      (liftHessABC A B C (Y s₀) (W s₀) + liftDerivABC A B C (Y s₀) W') s₀ := by
   obtain ⟨hdY, hzrY, hziY, hsqY⟩ := hasDerivAt_coords hY
   obtain ⟨hdW, hzrW, hziW, _⟩ := hasDerivAt_coords hW
   have hdot : HasDerivAt (fun s => shearDot (Y s) (W s))
@@ -130,22 +137,22 @@ private lemma hasDerivAt_extremeLiftDeriv_self (t : ℝ) {Y W : ℝ → Mat2} {W
     hasDerivAt_congr_local (HasDerivAt.add (HasDerivAt.mul hzrY hzrW) (HasDerivAt.mul hziY hziW))
       (fun s => by simp [shearDot])
       (by simp [shearSq, shearDot]; ring)
-  have hA := (HasDerivAt.mul (hdY.pow 3) hdW).const_mul ((3 * t - 1) * (2 * t - 1))
+  have hA := (HasDerivAt.mul (hdY.pow 3) hdW).const_mul (4 * A)
   have hB1 := HasDerivAt.mul (HasDerivAt.mul hdY hdW) hsqY
   have hB2 := HasDerivAt.mul (hdY.pow 2) hdot
-  have hB := (HasDerivAt.add hB1 hB2).const_mul (3 * t - 1)
-  have hC := (HasDerivAt.mul hsqY hdot).const_mul (1 - t)
-  exact hasDerivAt_congr_local (((HasDerivAt.add hA hB).add hC).div_const 4)
-    (fun s => by dsimp [extremeLiftDeriv]; ring)
-    (by simp [extremeLiftHessQuad, extremeLiftDeriv]; ring)
+  have hB := (HasDerivAt.add hB1 hB2).const_mul (2 * B)
+  have hC := (HasDerivAt.mul hsqY hdot).const_mul (4 * C)
+  exact hasDerivAt_congr_local (((HasDerivAt.add hA hB).add hC).div_const 16)
+    (fun s => by simp [liftDerivABC]; ring)
+    (by simp [liftHessABC, liftDerivABC]; ring)
 
 private lemma cont_entry (i j : Fin 2) : Continuous (fun X : Mat2 => X i j) := by
   have h1 : Continuous (fun X : Fin 2 → Fin 2 → ℝ => X i) := continuous_apply i
   have h2 : Continuous (fun r : Fin 2 → ℝ => r j) := continuous_apply j
   exact h2.comp h1
 
-private lemma continuous_extremeLiftDeriv (t : ℝ) :
-    Continuous (fun p : Mat2 × Mat2 => extremeLiftDeriv t p.1 p.2) := by
+lemma continuous_liftDerivABC (A B C : ℝ) :
+    Continuous (fun p : Mat2 × Mat2 => liftDerivABC A B C p.1 p.2) := by
   have x00 : Continuous (fun p : Mat2 × Mat2 => p.1 0 0) := (cont_entry 0 0).comp continuous_fst
   have x01 : Continuous (fun p : Mat2 × Mat2 => p.1 0 1) := (cont_entry 0 1).comp continuous_fst
   have x10 : Continuous (fun p : Mat2 × Mat2 => p.1 1 0) := (cont_entry 1 0).comp continuous_fst
@@ -158,13 +165,13 @@ private lemma continuous_extremeLiftDeriv (t : ℝ) :
   have dV := v00.add v11
   have z2X := ((x00.sub x11).pow 2).add ((x01.add x10).pow 2)
   have zDot := ((x00.sub x11).mul (v00.sub v11)).add ((x01.add x10).mul (v01.add v10))
-  unfold extremeLiftDeriv divTrace shearSq shearDot shearDiag shearOff
+  unfold liftDerivABC divTrace shearSq shearDot shearDiag shearOff
   exact ((((continuous_const.mul (dX.pow 3)).mul dV).add
     (continuous_const.mul (((dX.mul dV).mul z2X).add ((dX.pow 2).mul zDot)))).add
-    ((continuous_const.mul z2X).mul zDot)).div_const 4
+    ((continuous_const.mul z2X).mul zDot)).div_const 16
 
-private lemma continuous_extremeLiftHessQuad (t : ℝ) :
-    Continuous (fun p : Mat2 × Mat2 => extremeLiftHessQuad t p.1 p.2) := by
+lemma continuous_liftHessABC (A B C : ℝ) :
+    Continuous (fun p : Mat2 × Mat2 => liftHessABC A B C p.1 p.2) := by
   have x00 : Continuous (fun p : Mat2 × Mat2 => p.1 0 0) := (cont_entry 0 0).comp continuous_fst
   have x01 : Continuous (fun p : Mat2 × Mat2 => p.1 0 1) := (cont_entry 0 1).comp continuous_fst
   have x10 : Continuous (fun p : Mat2 × Mat2 => p.1 1 0) := (cont_entry 1 0).comp continuous_fst
@@ -178,11 +185,11 @@ private lemma continuous_extremeLiftHessQuad (t : ℝ) :
   have z2X := ((x00.sub x11).pow 2).add ((x01.add x10).pow 2)
   have z2V := ((v00.sub v11).pow 2).add ((v01.add v10).pow 2)
   have zDot := ((x00.sub x11).mul (v00.sub v11)).add ((x01.add x10).mul (v01.add v10))
-  unfold extremeLiftHessQuad divTrace shearSq shearDot shearDiag shearOff
+  unfold liftHessABC divTrace shearSq shearDot shearDiag shearOff
   exact ((((continuous_const.mul (dX.pow 2)).mul (dV.pow 2)).add
     (continuous_const.mul ((((dV.pow 2).mul z2X).add
       (((continuous_const.mul dX).mul dV).mul zDot)).add ((dX.pow 2).mul z2V)))).add
-    (continuous_const.mul ((z2X.mul z2V).add (continuous_const.mul (zDot.pow 2))))).div_const 4
+    (continuous_const.mul ((z2X.mul z2V).add (continuous_const.mul (zDot.pow 2))))).div_const 16
 
 /-- Pointwise calibrated dissipation of `extremeSymStrainQuarticLift t`. -/
 def extremeCalibratedDiss (t : ℝ) (X D₁ D₂ : Mat2) : ℝ :=
@@ -314,11 +321,11 @@ private lemma extremeCalibratedDiss_rot_eq {c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1)
     have hstep1 : extremeLiftHessQuad t X' (c • W₁ + s • W₂) +
         extremeLiftHessQuad t X' ((-s) • W₁ + c • W₂) =
         (c ^ 2 + s ^ 2) * (extremeLiftHessQuad t X' W₁ + extremeLiftHessQuad t X' W₂) := by
-      unfold extremeLiftHessQuad shearSq shearDot
+      unfold extremeLiftHessQuad liftHessABC shearSq shearDot
       rw [hd1, hzr1, hzi1, hd2, hzr2, hzi2]
       ring
     rw [hstep1, hcs, one_mul]
-    unfold extremeLiftHessQuad
+    unfold extremeLiftHessQuad liftHessABC
     rw [hdX, hsqX, hdW1, hsqW1, hdW2, hsqW2, hdot1, hdot2]
   have hCS : (c ^ 2 - s ^ 2) ^ 2 + (2 * c * s) ^ 2 = 1 := by
     calc (c ^ 2 - s ^ 2) ^ 2 + (2 * c * s) ^ 2 = (c ^ 2 + s ^ 2) ^ 2 := by ring
@@ -398,7 +405,7 @@ private lemma extremeCalibratedDiss_diag_slice (t : ℝ) (X D₁ D₂ : Mat2)
     unfold shearOff at hzi0
     linarith
   rw [extremeCalibratedDiss_expand]
-  dsimp only [extremeLiftHessQuad, evalNullPair, anisoNullPair,
+  dsimp only [extremeLiftHessQuad, liftHessABC, evalNullPair, anisoNullPair,
     d_zr_d2, d_zi_d2, d_zr_z2, d_zi_z2, d_d3, d_d_z2,
     divTrace, curlSkew, shearSq, shearDot, shearDiag, shearOff,
     heatFlowDiagBlock]
@@ -441,14 +448,13 @@ theorem quasiconvex_extremeSymStrainQuarticLift {t : ℝ} (ht₁ : 1 / 3 ≤ t) 
     Quasiconvex (extremeSymStrainQuarticLift t) := by
   refine quasiconvex_of_anisoNullPair_heatFlow (extremeNullCoeff t)
     (continuous_symStrainQuarticLift (3 * t ^ 2 / 8) (-t) (1 - t))
-    (continuous_extremeLiftDeriv t)
+    (continuous_liftDerivABC _ _ _)
     (fun X V₁ V₂ => by
-      simp only [extremeLiftDeriv, divTrace, shearSq, shearDot, shearDiag, shearOff,
-        Matrix.add_apply]
+      simp only [liftDerivABC, divTrace, shearSq, shearDot, shearDiag, shearOff, Matrix.add_apply]
       ring)
-    (fun hY => hasDerivAt_extremeLift t hY)
-    (continuous_extremeLiftHessQuad t)
-    (fun hY hW => hasDerivAt_extremeLiftDeriv_self t hY hW)
+    (fun hY => hasDerivAt_liftABC _ _ _ (extremeSymStrainQuarticLift_eq_coords t) hY)
+    (continuous_liftHessABC _ _ _)
+    (fun hY hW => hasDerivAt_liftDerivABC _ _ _ hY hW)
     (fun X D₁ D₂ hcf => extremeCalibratedDiss_nonneg ht₁ ht₂ X D₁ D₂ hcf)
 
 end TruthMines.Results.MorreySymmetricStrainQuartic

@@ -54,9 +54,6 @@ lemma symPart_eq_self {S : Mat2} (hS : IsSymMat2 S) : symPart S = S := by
       Matrix.transpose_apply, smul_eq_mul, h10] <;>
     ring
 
-lemma symPart_idem (X : Mat2) : symPart (symPart X) = symPart X :=
-  symPart_eq_self (isSymMat2_symPart X)
-
 lemma symPart_add (X Y : Mat2) : symPart (X + Y) = symPart X + symPart Y := by
   ext i j
   simp only [symPart, Matrix.smul_apply, Matrix.add_apply, Matrix.transpose_apply, smul_eq_mul]

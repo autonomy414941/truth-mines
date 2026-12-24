@@ -13,10 +13,12 @@ quartic case of the general two-dimensional symmetric problem noted in
 [Gammer (`arXiv:2611.35338`, Section 5.2)](https://arxiv.org/abs/2611.35338)).
 
 In three dimensions (`ℝ^{3×3}_Sym`), symmetric rank-one convexity fails to imply symmetric
-quasiconvexity for inhomogeneous quartic integrands; see
-[Conti, Dolzmann, and Dondl (`arXiv:2610.31886`)](https://arxiv.org/abs/2610.31886) and
-[Gammer (`arXiv:2610.35216`, Theorem 1.4 and Lemma 5.1)](https://arxiv.org/abs/2610.35216) (compare
-also [Agazzi, Bruno, Guerra, and Pasqualotto (`arXiv:2608.12298`)](https://arxiv.org/abs/2608.12298)
+quasiconvexity: [Conti, Dolzmann, and Dondl (`arXiv:2610.31886`, Theorem 2.1)](https://arxiv.org/abs/2610.31886)
+construct an explicit inhomogeneous quartic polynomial on `ℝ^{3×3}_Sym` that is `SRC` yet not `SQC`,
+and [Gammer (`arXiv:2610.35216`, Theorem 1.4)](https://arxiv.org/abs/2610.35216) constructs a
+smooth `C^∞` `SRC` function on `ℝ^{3×3}_Sym` with globally bounded Hessian that is not `SQC` from a
+quartic seed on a three-dimensional subspace (`Lemma 5.1`; compare also
+[Agazzi, Bruno, Guerra, and Pasqualotto (`arXiv:2608.12298`)](https://arxiv.org/abs/2608.12298)
 for scalar-potential Hessian fields on `ℝ^{3×3}_Sym`). Moreover,
 [Gammer (`arXiv:2610.35216`, Theorem 1.1)](https://arxiv.org/abs/2610.35216) separated symmetric
 quasiconvexity (`SQC`) from polyconvexity at symmetric matrices (`PCS`) in dimensions `n ≥ 2` via
@@ -31,9 +33,9 @@ Here we establish:
    polyconvexity of `W ∘ symPart` following [Boussaid, Kreisbeck, and Schlömerkemper
    (`arXiv:1806.06434`, Definition 1.1 and Theorem 4.1)](https://arxiv.org/abs/1806.06434) and
    [Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3)](https://arxiv.org/abs/2610.35216))
-   and of `PCS` within `SQC`, exhibiting the open cone
-   `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` of explicit `O(2)`-invariant homogeneous quartic
-   polynomials in `SQC \ PCS`.
+   and of `PCS` within `SQC`, exhibiting the relatively open subcone
+   `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` (with nonempty interior in `ℝ³`) of explicit
+   `O(2)`-invariant homogeneous quartic polynomials in `SQC \ PCS`.
 -/
 
 @[expose] public section
@@ -140,10 +142,11 @@ def symmetricQuasiconvex_symStrainQuartic_iff : Prop :=
     (Quasiconvex (symStrainQuarticLift a b c) ↔ SymStrainSRCRegion a b c)
 
 /-- Sharp closed-form characterization of symmetric polyconvexity (`SPC`) across all `a, b, c ∈ ℝ`
-and of polyconvexity at symmetric matrices (`PCS`) within `SQC`, showing that the open cone
-`SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` consists entirely of explicit `O(2)`-invariant
-homogeneous quartic polynomials in `SQC \ PCS` (sharpening
-[Gammer (`arXiv:2610.35216`, Theorem 1.1)](https://arxiv.org/abs/2610.35216)). -/
+and of polyconvexity at symmetric matrices (`PCS`) within `SQC`, showing that the relatively open
+subcone `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` (with nonempty interior in `ℝ³`, e.g.
+`(a, b, c) = (3, -20, 30)` on the extreme boundary or `(31, -200, 300)` in the strict interior)
+consists entirely of explicit `O(2)`-invariant homogeneous quartic polynomials in `SQC \ PCS`
+(sharpening [Gammer (`arXiv:2610.35216`, Theorem 1.1)](https://arxiv.org/abs/2610.35216)). -/
 def symmetricPolyconvex_and_polyconvexAtSym_symStrainQuartic_iff : Prop :=
   ∀ a b c : ℝ,
     (SymmetricPolyconvex (symStrainQuartic a b c) ↔

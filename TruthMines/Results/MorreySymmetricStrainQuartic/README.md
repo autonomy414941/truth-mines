@@ -11,17 +11,23 @@ noted in [Gammer (`arXiv:2611.35338`, Section 5.2)](https://arxiv.org/abs/2611.3
 inhomogeneous / non-`O(2)`-invariant 2D symmetric Morrey problem remains open).
 
 In three dimensions (`ℝ^{3×3}_Sym`), symmetric rank-one convexity fails to imply symmetric
-quasiconvexity for inhomogeneous quartic integrands; see
-[Conti, Dolzmann, and Dondl (`arXiv:2610.31886`)](https://arxiv.org/abs/2610.31886) and
-[Gammer (`arXiv:2610.35216`, Theorem 1.4 and Lemma 5.1)](https://arxiv.org/abs/2610.35216) (compare
-also [Agazzi, Bruno, Guerra, and Pasqualotto (`arXiv:2608.12298`)](https://arxiv.org/abs/2608.12298)
+quasiconvexity: [Conti, Dolzmann, and Dondl (`arXiv:2610.31886`, Theorem 2.1)](https://arxiv.org/abs/2610.31886)
+construct an explicit inhomogeneous quartic polynomial on `ℝ^{3×3}_Sym` that is `SRC` yet not `SQC`,
+and [Gammer (`arXiv:2610.35216`, Theorem 1.4)](https://arxiv.org/abs/2610.35216) constructs a smooth
+`C^∞` `SRC` function on `ℝ^{3×3}_Sym` with globally bounded Hessian that is not `SQC` via cutoff and
+extension from a quartic polynomial seed on a three-dimensional subspace (`Lemma 5.1`; compare also
+[Agazzi, Bruno, Guerra, and Pasqualotto (`arXiv:2608.12298`)](https://arxiv.org/abs/2608.12298)
 for scalar-potential Hessian fields on `ℝ^{3×3}_Sym`). Moreover,
 [Gammer (`arXiv:2610.35216`, Theorem 1.1)](https://arxiv.org/abs/2610.35216) separated symmetric
 quasiconvexity (`SQC`) from polyconvexity at symmetric matrices (`PCS`) in dimensions `n ≥ 2` via
-the implicit symmetric quasiconvex envelope of the squared distance to a three-point set, while
-[Guerra (`arXiv:2608.23388`, Theorem 1)](https://arxiv.org/abs/2608.23388) resolved symmetric
-quasiconvexity of the 1-homogeneous planar Burkholder functional `(p/2 |Tr A| - |A|) |A|^{p-1}` via
-Saint-Venant compatibility (`curl curl e(u) = 0`) and harmonic test fields.
+the implicit symmetric quasiconvex envelope of the squared distance to a three-point set. On
+`ℝ^{2×2}_Sym`, [Guerra (`arXiv:2608.23388`, Theorem 1.1 and Corollary 1.3)](https://arxiv.org/abs/2608.23388)
+established *Hessian quasiconvexity* (`HQC`, tested against scalar-potential Hessians `D² u` via
+Morse theory) for a separating integrand `L` and for the `p`-homogeneous symmetric Burkholder
+functional `B_p` (`p ≥ 2`); as noted in
+[Boussaid, Kreisbeck, and Schlömerkemper (`arXiv:1806.06434`, Remark 2.3(b))](https://arxiv.org/abs/1806.06434)
+and [Gammer (`arXiv:2610.35216`, Section 2)](https://arxiv.org/abs/2610.35216), `HQC` is strictly
+weaker than `SQC` (tested against symmetrized vector gradients `ε(φ)`).
 
 For `O(2)`-invariant homogeneous quartic strain energies
 `W_{a, b, c}(S) = a (Tr S)⁴ + b (Tr S)² det S + c (det S)²` on `ℝ^{2×2}_Sym`, their full-gradient
@@ -30,13 +36,15 @@ taking non-zero values on `I₂` whenever `16 a + 4 b + c ≠ 0`, even though `�
 and `det rot90 = 1 = det I₂`. Thus `W_{a, b, c} ∘ symPart` breaks two-sided `SO(2) × SO(2)`
 invariance (`c₁ ‖X‖_F⁴ + c₂ ‖X‖_F² det X + c₃ (det X)²` in
 [Bruno and Pasqualotto (`arXiv:2608.06367`)](https://arxiv.org/abs/2608.06367) and
-[`vltanh/lean4-morrey`](https://github.com/vltanh/lean4-morrey)) and also depends degenerately on
-the curl/skew coordinate `ω = X₁₀ - X₀₁` (outside `anisoDM α γ` with `|α| < 1`). Along the extreme
-boundary arc `E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²` (`t ∈ [1/3, 2/3]`),
-evolving periodic Jacobian perturbations under the vector heat equation `∂_t = Δ` and calibrating by
-a four-parameter polynomial combination of periodic Jacobian null Lagrangians cancels all
-skew-spin terms `(∂₁ ω, ∂₂ ω)` identically and decouples into positive Bernstein-polynomial sums of
-squares on `[1/3, 2/3]`.
+[`vltanh/lean4-morrey`](https://github.com/vltanh/lean4-morrey)); likewise in `anisoDM α γ`, for
+`α = 1` and `γ ≠ 0` the factor `Q_1(X) - 4 γ det X` varies with the skew part `ω = X₁₀ - X₀₁`
+through `det X` (e.g. `anisoDM 1 γ (I₂ + s rot90) = 16 - 8 γ (1 + s²)`), while `anisoDM 1 0` is a
+single nonnegative convex ray `(1 / 4) Q_1(X)²`. Along the extreme boundary arc
+`E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²` (`t ∈ [1/3, 2/3]`), evolving
+periodic Jacobian perturbations under the vector heat equation `∂_t = Δ` and calibrating by a
+four-parameter polynomial combination of periodic Jacobian null Lagrangians cancels all skew-spin
+terms `(∂₁ ω, ∂₂ ω)` identically and decouples into positive Bernstein-polynomial sums of squares
+on `[1/3, 2/3]`.
 
 ## Headline Claims (`Statement.lean` and `Solution.lean`)
 
@@ -55,8 +63,10 @@ squares on `[1/3, 2/3]`.
   [Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3)](https://arxiv.org/abs/2610.35216))
   holds if and only if `SymStrainSRCRegion a b c ∧ 0 ≤ 16 a + 4 b + c`; moreover, within `SQC`,
   `PolyconvexAtSym (symStrainQuartic a b c) ↔ 0 ≤ 16 a + 4 b + c`. In particular, every `(a, b, c)`
-  in the open cone `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` (corresponding on the extreme arc
-  `E_t` to `1/3 < t < 1/2`, e.g. `(a, b, c) = (1/4, -1, 1)` where `W(I₂) = -3 < 0`) is an explicit
+  in the relatively open subcone `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` (which has nonempty
+  interior in `ℝ³` and contains the extreme boundary arc `E_t` for `1/3 < t < 1/2`—for instance, the
+  boundary witness `(a, b, c) = (3, -20, 30) = 50 · E_{2/5}` with `W(I₂) = -2 < 0` and the strict
+  interior witness `(a, b, c) = (31, -200, 300)` with `W(I₂) = -4 < 0`) defines an explicit
   `O(2)`-invariant homogeneous quartic polynomial in `SQC \ PCS`.
 
 ## Module Structure
@@ -72,10 +82,10 @@ squares on `[1/3, 2/3]`.
 - `HeatFlowCertificate.lean`: Exact Bernstein-basis SOS certificate `heatFlowDiagBlock_nonneg` for
   calibrated periodic heat-flow dissipation on `t ∈ [1/3, 2/3]` and 6-square polyconvexity
   subgradient identity `polyconvex_extremeLift_subgradient_nonneg` on `t ∈ [1/2, 2/3]`.
-- `HeatFlow.lean`: `SO(2)` equivariance of `extremeSymStrainQuarticLift t`, exact cancellation of
-  skew-gradient terms `(∂₁ ω, ∂₂ ω)`, diagonal-slice reduction, and application of the general
-  periodic heat-flow bridge `quasiconvex_of_anisoNullPair_heatFlow` consolidated in
-  `MorreyAnisotropicDM/HeatFlow.lean`.
+- `HeatFlow.lean`: Shared `(A, B, C)` directional-derivative and continuity helpers, `SO(2)`
+  equivariance of `extremeSymStrainQuarticLift t`, exact cancellation of skew-gradient terms
+  `(∂₁ ω, ∂₂ ω)`, diagonal-slice reduction, and application of the general periodic heat-flow bridge
+  `quasiconvex_of_anisoNullPair_heatFlow` consolidated in `MorreyAnisotropicDM/HeatFlow.lean`.
 - `AlgebraicClassification.lean`: Convex sub-cone `b + 2 c ≤ 0`, cone decomposition onto `(Tr X)⁴`
   and `E_t` (`t ∈ [1/3, 2/3]`), sharp symmetrized rank-one necessity (`SymmetricRankOneConvex →
   SymStrainSRCRegion`), `sSup` polyconvex envelope construction (`t ∈ [1/2, 2/3]`), and two-step
