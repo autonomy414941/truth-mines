@@ -26,7 +26,7 @@ set_option backward.isDefEq.respectTransparency false
 variable (K : Type) [Field K] (ℓ : ℕ) [Fact ℓ.Prime]
 
 omit [Fact ℓ.Prime] in
-/-- The finite unit power quotient is annihilated by its exponent. -/
+/-- The finite-level unit power quotient is annihilated by its exponent. -/
 theorem unitPowerStage_annihilated (n : ℕ)
     (x : Additive Kˣ ⧸ unitPowerSubmodule K (ℓ^n)) :
     ℓ^n • x = 0 := by

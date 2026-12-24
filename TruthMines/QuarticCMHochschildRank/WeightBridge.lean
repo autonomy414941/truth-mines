@@ -256,12 +256,14 @@ lemma toGrassmann_hochschildGenOp_std {K : Type*} [CommRing K]
     toGrassmann K 8 (hochschildGenOp (stdHochschildGen K p) ω) =
       grassGenOp16 K p (toGrassmann K 8 ω) := by
   by_cases hp : p.val < 8
-  · dsimp [hochschildGenOp, stdHochschildGen, grassGenOp16]
+  · rw [hochschildGenOp, TruthMines.Core.Geometry.Hodge.coordHochschildGenOp_apply]
+    dsimp [stdHochschildGen, grassGenOp16]
     rw [dite_eq_left hp, ite_eq_left hp]
     have hzero : ((0 : HolCotangent K 8), (0 : AntiCotangent K 8)) = (0 : CotangentSpace K 8) := rfl
     simp only [hzero, map_zero, zero_mul, add_zero]
     simpa using toGrassmann_contractLeft_hol (K := K) (d := 8) ⟨p.val, hp⟩ ω
-  · dsimp [hochschildGenOp, stdHochschildGen, grassGenOp16]
+  · rw [hochschildGenOp, TruthMines.Core.Geometry.Hodge.coordHochschildGenOp_apply]
+    dsimp [stdHochschildGen, grassGenOp16]
     rw [dite_eq_right hp, ite_eq_right hp]
     have hlift : liftHolDual (0 : Module.Dual K (HolCotangent K 8)) = 0 := by
       apply LinearMap.ext; intro x; rfl
@@ -301,14 +303,16 @@ lemma hochschildContractionRank2_eq_finrank_grassSpan {K : Type*} [Field K]
         refine Submodule.smul_mem S _ ?_
         rcases lt_trichotomy p q with hpq | rfl | hqp
         · rw [map_mul, Module.End.mul_apply, hochschildAction,
-            ExteriorAlgebra.lift_ι_apply, ExteriorAlgebra.lift_ι_apply,
+            TruthMines.Core.Geometry.Hodge.coordHochschildAction_ι,
+            TruthMines.Core.Geometry.Hodge.coordHochschildAction_ι,
             toGrassmann_hochschildGenOp_std, toGrassmann_hochschildGenOp_std]
           exact Submodule.subset_span ⟨⟨(p, q), hpq⟩, rfl⟩
         · rw [ExteriorAlgebra.ι_sq_zero, map_zero, LinearMap.zero_apply, map_zero]
           exact Submodule.zero_mem S
         · rw [exterior_ι_anticomm (K := K) (stdHochschildGen K p) (stdHochschildGen K q),
             map_neg, LinearMap.neg_apply, map_neg, map_mul, Module.End.mul_apply,
-            hochschildAction, ExteriorAlgebra.lift_ι_apply, ExteriorAlgebra.lift_ι_apply,
+            hochschildAction, TruthMines.Core.Geometry.Hodge.coordHochschildAction_ι,
+            TruthMines.Core.Geometry.Hodge.coordHochschildAction_ι,
             toGrassmann_hochschildGenOp_std, toGrassmann_hochschildGenOp_std]
           exact Submodule.neg_mem S (Submodule.subset_span ⟨⟨(q, p), hqp⟩, rfl⟩)
       · intro a b ha hb
@@ -326,7 +330,8 @@ lemma hochschildContractionRank2_eq_finrank_grassSpan {K : Type*} [Field K]
       change toGrassmann K 8 (hochschildAction Ξ γ) = _
       dsimp [Ξ]
       rw [map_mul, Module.End.mul_apply, hochschildAction,
-        ExteriorAlgebra.lift_ι_apply, ExteriorAlgebra.lift_ι_apply,
+        TruthMines.Core.Geometry.Hodge.coordHochschildAction_ι,
+        TruthMines.Core.Geometry.Hodge.coordHochschildAction_ι,
         toGrassmann_hochschildGenOp_std, toGrassmann_hochschildGenOp_std]
   dsimp [hochschildContractionRank2]
   have hinj : Function.Injective (toGrassmann K 8) := (dolbeaultGrassmannEquiv K 8).injective

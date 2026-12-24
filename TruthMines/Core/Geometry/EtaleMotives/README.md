@@ -124,6 +124,17 @@ These are sheaf-level theorems in the same coefficient category used by
 the native adic cohomology, not a claim that higher cohomology commutes
 with those limits or colimits.
 
+## Genuine geometric Tate coefficients and the cyclotomic comparison
+
+[GeometricTateCoefficients.md](GeometricTateCoefficients.md) identifies
+the actual roots-of-unity kernels with finite geometric constant sheaves,
+and their true inverse limit and rationalized sheaf with integral and
+rational adic coefficients using a compatible primitive root basis.
+The geometric scheme pullback on the actual roots has the native
+cyclotomic factor. The resulting comparison identifies the
+cohomology of the true rational Tate sheaf in every degree with the
+existing scalar-twisted model for twist one, including fixed classes.
+
 ## What is not yet included
 
 For general geometric cohomology, the classical finite-level inverse-system
@@ -165,3 +176,32 @@ actual Krull codimension r. `ChowGroup.existsUnique_factor_iff` gives the
 precise principal-divisor condition for a cycle map to factor uniquely
 through the quotient. The field localization maps use the source and
 target's own residue-field gradings, without caller-supplied casts.
+
+### Exterior products on integral Chow groups
+
+For finite type schemes over any field, `chowExteriorTensor` in `ChowExterior.lean` constructs the integral
+map `CH_i(X) ⊗ CH_j(Y) → CH_{i+j}(X × Y)`. On actual cycles it takes each
+pair of closed integral subschemes to the full fundamental cycle of their
+scheme product, counted with the lengths of its generic local rings. The
+schemes need not be smooth, proper, reduced, equidimensional or geometrically
+integral; their gradings use actual residue-field transcendence degrees.
+
+The proof establishes the signed formula for orders and generic component
+multiplicities in dimension one, identifies each actual closed-fibre local
+ring, and proves that a principal divisor times an integral scheme is itself
+the weighted sum of the principal divisors on all components of the product.
+Closed pushforward and geometric interchange then handle arbitrary cycles and
+both rational-equivalence subgroups. These are the exterior product and the
+flat divisor identity in Fulton, *Intersection Theory*, §1.10 and Stacks,
+[0FBV](https://stacks.math.columbia.edu/tag/0FBV) and
+[0EPH](https://stacks.math.columbia.edu/tag/0EPH).
+
+`exteriorCycle_base_field_unit` recovers the original cycle through the base
+field projection. For a finite purely inseparable extension the exterior
+square of its fundamental cycle is supported at a single point with
+coefficient the extension degree. In contrast a finite separable extension
+splits over a separably closed field into exactly its degree many points of
+coefficient one; in particular the real product of two complex points has
+two points. These checks use actual scheme points and local rings. Internal
+intersections (diagonal Gysin), numerical equivalence and motives are not
+asserted by this construction.

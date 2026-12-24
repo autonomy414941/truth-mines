@@ -31,7 +31,7 @@ variable [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScala
 
 variable {k : ℕ}
 
-theorem fderiv_preserves_hodge_weight (a : E → Alt k E) (p : ℕ) (x v : E)
+public theorem fderiv_preserves_hodge_weight (a : E → Alt k E) (p : ℕ) (x v : E)
     (ha : DifferentiableAt ℝ a x)
     (hK : ∀ y : E, K (a y) = weight k p • a y) :
     K (fderiv ℝ a x v) = weight k p • fderiv ℝ a x v := by
@@ -68,7 +68,7 @@ theorem alternatize_rotationCharacter (B : E →L[ℝ] Alt k E) (r s : ℂ)
   simp only [zsmul_eq_mul, smul_eq_mul]
   ring
 
-theorem plusPart_hodge_value (B : E →L[ℝ] Alt k E) (p : ℕ)
+public theorem plusPart_hodge_value (B : E →L[ℝ] Alt k E) (p : ℕ)
     (hB : ∀ v, K (B v) = weight k p • B v) (v : E) :
     K (plusPart B v) = weight k p • plusPart B v := by
   simp only [plusPart, smul_apply, sub_apply, ContinuousLinearMap.comp_apply, map_smul, map_sub,
@@ -155,29 +155,30 @@ public theorem lift_formWeightPart (p : ℕ) (a : TorusSmoothForm L k) :
     (formWeightPart p a).lift = boundedWeight p ∘ a.lift :=
   TorusSmoothForm.lift_ofPeriodic _ _ _
 
-theorem formWeightPart_pure (p : ℕ) (a : TorusSmoothForm L k) (x : E) :
+public theorem formWeightPart_pure (p : ℕ) (a : TorusSmoothForm L k) (x : E) :
     K ((formWeightPart p a).lift x) =
       weight k p • (formWeightPart p a).lift x := by
   rw [lift_formWeightPart, Function.comp_apply, boundedWeight_eq]
   exact (K_split (a.lift x)).2 p
 
-def OnWeight (p : ℕ) (a : TorusSmoothForm L k) : Prop :=
+@[expose]
+public def OnWeight (p : ℕ) (a : TorusSmoothForm L k) : Prop :=
   ∀ x, K (a.lift x) = weight k p • a.lift x
 
-theorem formWeightPart_add (p : ℕ) (a b : TorusSmoothForm L k) :
+public theorem formWeightPart_add (p : ℕ) (a b : TorusSmoothForm L k) :
     formWeightPart p (a + b) = formWeightPart p a + formWeightPart p b := by
   apply TorusSmoothForm.ext_of_lift
   simp only [TorusSmoothForm.lift_add, lift_formWeightPart]
   funext x
   exact _root_.map_add (boundedWeight p) _ _
 
-theorem formWeightPart_zero (p : ℕ) : formWeightPart p (0 : TorusSmoothForm L k) = 0 := by
+public theorem formWeightPart_zero (p : ℕ) : formWeightPart p (0 : TorusSmoothForm L k) = 0 := by
   apply TorusSmoothForm.ext_of_lift
   simp only [lift_formWeightPart, TorusSmoothForm.lift_zero]
   funext x
   exact _root_.map_zero (boundedWeight p)
 
-theorem formWeightPart_of_weight (p q : ℕ) (hq : q ≤ k) (a : TorusSmoothForm L k)
+public theorem formWeightPart_of_weight (p q : ℕ) (hq : q ≤ k) (a : TorusSmoothForm L k)
     (ha : OnWeight q a) :
     formWeightPart p a = if q = p then a else 0 := by
   have h (x : E) := isolateWeight_eq_of_eigen K k p q hq (ha x)
@@ -226,11 +227,11 @@ theorem exteriorD_type_split (p : ℕ) (hp : p ≤ k) (a : TorusSmoothForm L k)
   simp only [zero_add, add_zero]
   exact add_comm _ _
 
-theorem dTypeMinus_weight (p : ℕ) (a : TorusSmoothForm L k) :
+public theorem dTypeMinus_weight (p : ℕ) (a : TorusSmoothForm L k) :
     OnWeight p (dTypeMinus p a) :=
   formWeightPart_pure p _
 
-theorem dTypePlus_weight (p : ℕ) (a : TorusSmoothForm L k) :
+public theorem dTypePlus_weight (p : ℕ) (a : TorusSmoothForm L k) :
     OnWeight (p+1) (dTypePlus p a) :=
   formWeightPart_pure (p+1) _
 
@@ -253,7 +254,7 @@ theorem dTypeMinus_squared (p : ℕ) (hp : p ≤ k) (a : TorusSmoothForm L k)
   exact hproj
 
 
-theorem formWeightPart_smul (p : ℕ) (z : ℂ) (a : TorusSmoothForm L k) :
+public theorem formWeightPart_smul (p : ℕ) (z : ℂ) (a : TorusSmoothForm L k) :
     formWeightPart p (z • a) = z • formWeightPart p a := by
   apply TorusSmoothForm.ext_of_lift
   simp only [TorusSmoothForm.lift_smul, lift_formWeightPart]

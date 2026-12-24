@@ -35,7 +35,7 @@ variable {n : ℕ}
 
 /-- In the flat coordinates used by the torus atlas, Cartan's formula for a
 constant vector field is the directional derivative of the form. -/
-theorem flat_cartan
+public theorem flat_cartan
     (form : E → E [⋀^Fin (n + 1)]→L[ℝ] F) (v x : E)
     (hx : DifferentiableAt ℝ form x) :
     extDeriv (fun y => (form y).curryLeft v) x + (extDeriv form x).curryLeft v =
