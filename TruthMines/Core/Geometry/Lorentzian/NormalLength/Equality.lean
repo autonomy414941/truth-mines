@@ -207,13 +207,15 @@ theorem equality_radial_image
     change P.piece.curve t = N.exp (s • P.position P.b)
     rw [←te,←param t ht,(P.position_data t ht).2.2.1]
 
-/-- A causal piece lying on one future radial segment attains the exact
-potential increment. This also covers non-affine increasing parameters
-and the null case. -/
-theorem length_eq_of_radial_containment {v : E} (hv : v ∈ N.exp.source)
+/-- The normalized radial parameter is determined by the base observer
+covector and the ambient path lying in the radial image. -/
+private theorem radial_parameter_data {v : E} (hv : v ∈ N.exp.source)
     (hc : G.FutureCausalAt (T.field p) v)
     (contain : P.piece.curve '' Icc P.a P.b ⊆ N.radialImage v 0 1) :
-    P.piece.properTime G = P.potential P.b-P.potential P.a := by
+    v ≠ 0 ∧ 0 < -G.form p (T.field p) v ∧
+      ∀ t ∈ Icc P.a P.b,
+        P.timeCoordinate t/(-G.form p (T.field p) v) ∈ Icc (0:ℝ) 1 ∧
+        P.position t = (P.timeCoordinate t/(-G.form p (T.field p) v)) • v := by
   have position_ray (t : ℝ) (ht : t ∈ Icc P.a P.b) :
       ∃ s ∈ Icc (0:ℝ) 1, P.position t = s • v := by
     obtain ⟨s,hs,eq⟩ := contain ⟨t,ht,rfl⟩
@@ -242,6 +244,58 @@ theorem length_eq_of_radial_containment {v : E} (hv : v ∈ N.exp.source)
       exact mul_div_cancel_right₀ _ Cp.ne'
     rw [se]
     exact ⟨hs,eq⟩
+  exact ⟨vn,Cp,data⟩
+
+/-- At every parameter of a genuine causal piece in a future radial
+segment, including both endpoints, its actual logarithmic velocity is
+positively proportional to the fixed radial vector. The endpoint
+assertion follows by unique one-sided differentiation, not by an assumed
+matching derivative. -/
+theorem radial_containment_derivative {v : E} (hv : v ∈ N.exp.source)
+    (hc : G.FutureCausalAt (T.field p) v)
+    (contain : P.piece.curve '' Icc P.a P.b ⊆ N.radialImage v 0 1)
+    {t : ℝ} (ht : t ∈ Icc P.a P.b) :
+    let L := (-G.form p (T.field p) (deriv P.position t))/(-G.form p (T.field p) v)
+    0 < L ∧ deriv P.position t = L • v := by
+  obtain ⟨vn,_,data⟩ := P.radial_parameter_data hv hc contain
+  let C := -G.form p (T.field p) v
+  let lam := fun s => P.timeCoordinate s/C
+  let L := (-G.form p (T.field p) (deriv P.position t))/C
+  have dL : HasDerivAt lam L t := (P.hasDerivAt_timeCoordinate t ht).div_const C
+  have dX := (dL.smul_const v).hasDerivWithinAt.congr_of_mem
+    (fun s hs => (data s hs).2) ht
+  have dx' : deriv P.position t = L • v := by
+    have eq := dX.derivWithin (uniqueDiffOn_Icc P.piece.ordered t ht)
+    rw [((P.position_data t ht).1.differentiableAt (by simp)).derivWithin
+      (uniqueDiffOn_Icc P.piece.ordered t ht)] at eq
+    exact eq
+  let y := N.exp (P.position t)
+  let J := mfderiv I₀ I₀ (N.exp : E → M) (P.position t)
+  have Jx : J (deriv P.position t) = L • J v := by rw [dx',map_smul]
+  have ort : G.form y (T.field y) (J v) < 0 := by
+    have h := N.radial_future_pair T hv hc vn (data t ht).1
+    rw [←(data t ht).2] at h
+    exact h
+  have future := P.position_causal t ht
+  have neg := G.pair_neg_of_future (T.timelike y) (T.timelike y) (T.timelike y)
+    future.1 future.2
+  change G.form y (T.field y) (J (deriv P.position t)) < 0 at neg
+  rw [Jx,map_smul,smul_eq_mul] at neg
+  have Lpos : 0 < L := by
+    by_contra! h
+    exact neg.not_ge (mul_nonneg_of_nonpos_of_nonpos h ort.le)
+  exact ⟨Lpos,dx'⟩
+
+/-- A causal piece lying on one future radial segment attains the exact
+potential increment. This also covers non-affine increasing parameters
+and the null case. -/
+theorem length_eq_of_radial_containment {v : E} (hv : v ∈ N.exp.source)
+    (hc : G.FutureCausalAt (T.field p) v)
+    (contain : P.piece.curve '' Icc P.a P.b ⊆ N.radialImage v 0 1) :
+    P.piece.properTime G = P.potential P.b-P.potential P.a := by
+  obtain ⟨_,_,data⟩ := P.radial_parameter_data hv hc contain
+  let C := -G.form p (T.field p) v
+  let lam := fun t => P.timeCoordinate t/C
   let A := Real.sqrt (-G.form p v v)
   have pot (t : ℝ) (ht : t ∈ Icc P.a P.b) : P.potential t = lam t*A := by
     unfold potential timeSquare
@@ -256,26 +310,10 @@ theorem length_eq_of_radial_containment {v : E} (hv : v ∈ N.exp.source)
     have hi := Ioo_subset_Icc_self ht
     let L := (-G.form p (T.field p) (deriv P.position t))/C
     have dL : HasDerivAt lam L t := (P.hasDerivAt_timeCoordinate t hi).div_const C
-    have dX := dL.smul_const v
-    have ev : P.position =ᶠ[𝓝 t] fun s => lam s • v := by
-      filter_upwards [isOpen_Ioo.mem_nhds ht] with s hs
-      exact (data s (Ioo_subset_Icc_self hs)).2
-    have dx' : deriv P.position t = L • v := (dX.congr_of_eventuallyEq ev).deriv
+    obtain ⟨Lpos,dx'⟩ := P.radial_containment_derivative hv hc contain hi
     let y := N.exp (P.position t)
     let J := mfderiv I₀ I₀ (N.exp : E → M) (P.position t)
     have Jx : J (deriv P.position t) = L • J v := by rw [dx',map_smul]
-    have ort : G.form y (T.field y) (J v) < 0 := by
-      have h := N.radial_future_pair T hv hc vn (data t hi).1
-      rw [←(data t hi).2] at h
-      exact h
-    have future := P.position_causal t hi
-    have neg := G.pair_neg_of_future (T.timelike y) (T.timelike y) (T.timelike y)
-      future.1 future.2
-    change G.form y (T.field y) (J (deriv P.position t)) < 0 at neg
-    rw [Jx,map_smul,smul_eq_mul] at neg
-    have Lpos : 0 < L := by
-      by_contra! h
-      exact neg.not_ge (mul_nonneg_of_nonpos_of_nonpos h ort.le)
     have sq : G.form y (J v) (J v) = G.form p v v := by
       have h := N.radial_square hv (data t hi).1
       rw [←(data t hi).2] at h
