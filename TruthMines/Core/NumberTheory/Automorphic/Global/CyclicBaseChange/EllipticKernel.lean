@@ -8,7 +8,17 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.V
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 public import Mathlib.Topology.Algebra.ProperAction.Basic
 
-/-! # Uniform compact support and finite twisted elliptic rational kernels -/
+/-!
+# Regular elliptic twisted kernel compactness
+
+The determinant-module-one compact-test form of the compactness argument
+underlying Arthur--Clozel, Chapter I, Section 2, Lemma 2.6 (p. 15).
+The regular elliptic condition is irreducibility of the rational norm
+characteristic polynomial over the base field. It excludes central and
+other nonregular classes, for which the uniform compactness assertion
+need not hold. This package uses the actual norm-one group and compactly
+supported tests; the general central-character trace formula is separate.
+-/
 
 @[expose] public section
 set_option autoImplicit false
@@ -130,13 +140,13 @@ private theorem iterate_mem_iterBox {D : Set G} {C : Set V} (a : G)
       (Function.iterate_succ_apply' _ _ _).symm⟩
 
 /-- Compactness of the support of all rational elliptic twists, uniformly
-over all rational matrices with an elliptic norm class. The temporary
+over all rational matrices with an regular elliptic norm class. The temporary
 measure-preservation input is to be discharged by the native global
 determinant-Jacobian theorem, not assumed in the final result. -/
-theorem elliptic_normOne_support_compact_research (hσ : Subgroup.zpowers σ = ⊤)
+theorem regularElliptic_normOne_support_compact_research (hσ : Subgroup.zpowers σ = ⊤)
     (hn : 0 < n) {D : Set G} (hD : IsCompact D)
     (hPres : ∀ g : G, (dxVec (Fin n) E).map (vectorEquiv n g.val) = dxVec (Fin n) E) :
-    ∃ L : Set Q, IsCompact L ∧ ∀ (a : B), ellipticNorm σ n hσ a →
+    ∃ L : Set Q, IsCompact L ∧ ∀ (a : B), regularEllipticNorm σ n hσ a →
       ∀ g : G, g⁻¹ * ι a * α g ∈ D → inverseCoset Γ g ∈ L := by
   obtain ⟨C,hC,hCshort⟩ := exists_shortVector (K:=E) n hn
   let H (j : Fin n) := iterBox σ n D C j.val
@@ -205,8 +215,8 @@ local notation "α" => galNormOne σ n
 local notation "β" => glCoefficients n σ
 
 omit [NumberField E] in
-private theorem ellipticNorm_twisted (a b : B) :
-    ellipticNorm σ n hσ (b⁻¹*a*β b) ↔ ellipticNorm σ n hσ a := by
+private theorem regularEllipticNorm_twisted (a b : B) :
+    regularEllipticNorm σ n hσ (b⁻¹*a*β b) ↔ regularEllipticNorm σ n hσ a := by
   have hn := (cyclicNorm_isConj_iff_twistedConj σ n a (b⁻¹*a*β b)).2 ⟨b,rfl⟩
   have hc := rational_norm_unique σ n a _ _ (rationalNormRepresentative_spec σ hσ n a)
     (hn.trans (rationalNormRepresentative_spec σ hσ n (b⁻¹*a*β b)))
@@ -215,54 +225,54 @@ private theorem ellipticNorm_twisted (a b : B) :
   change (u.val * (rationalNormRepresentative σ hσ n a).val * (↑u⁻¹ : Matrix (Fin n) (Fin n) F)).charpoly =
     (rationalNormRepresentative σ hσ n (b⁻¹*a*β b)).val.charpoly at h
   rw [GeneralLinearGroup.coe_inv,Matrix.charpoly_units_conj] at h
-  unfold ellipticNorm
+  unfold regularEllipticNorm
   rw [← h]
 
 /-- Elliptic term in the actual rational twisted diagonal. -/
-def ellipticTerm {W : Type*} [Zero W] (f : G → W) (a : B) (g : G) : W :=
-  if ellipticNorm σ n hσ a then f (g⁻¹ * ι a * α g) else 0
+def regularEllipticTerm {W : Type*} [Zero W] (f : G → W) (a : B) (g : G) : W :=
+  if regularEllipticNorm σ n hσ a then f (g⁻¹ * ι a * α g) else 0
 
 omit [NumberField F] in
-private theorem continuous_ellipticTerm {W : Type*} [Zero W] [TopologicalSpace W]
+private theorem continuous_regularEllipticTerm {W : Type*} [Zero W] [TopologicalSpace W]
     {f : G → W} (hf : Continuous f) (a : B) :
-    Continuous (ellipticTerm σ n hσ f a) := by
-  unfold ellipticTerm
-  by_cases ha : ellipticNorm σ n hσ a
+    Continuous (regularEllipticTerm σ n hσ f a) := by
+  unfold regularEllipticTerm
+  by_cases ha : regularEllipticNorm σ n hσ a
   · simp only [ha, ite_true]
     exact hf.comp ((continuous_inv.mul continuous_const).mul (continuous_galNormOne σ n))
   · simp only [ha, ite_false]
     exact continuous_const
 
-private theorem ellipticTerm_translate {W : Type*} [Zero W]
+theorem regularEllipticTerm_translate {W : Type*} [Zero W]
     (f : G → W) (a b : B) (g : G) :
-    ellipticTerm σ n hσ f a (ι b*g) =
-      ellipticTerm σ n hσ f (b⁻¹*a*β b) g := by
-  unfold ellipticTerm
-  rw [ellipticNorm_twisted]
+    regularEllipticTerm σ n hσ f a (ι b*g) =
+      regularEllipticTerm σ n hσ f (b⁻¹*a*β b) g := by
+  unfold regularEllipticTerm
+  rw [regularEllipticNorm_twisted]
   congr 1
   rw [_root_.mul_inv_rev,map_mul,galNormOne_rational,map_mul,map_mul,map_inv]
   group
 
-def ellipticKernelAmbient {W : Type*} [AddCommMonoid W] [TopologicalSpace W]
-    (f : G → W) (g : G) : W := ∑' a : B, ellipticTerm σ n hσ f a g
+def regularEllipticKernelAmbient {W : Type*} [AddCommMonoid W] [TopologicalSpace W]
+    (f : G → W) (g : G) : W := ∑' a : B, regularEllipticTerm σ n hσ f a g
 
-theorem ellipticKernelAmbient_invariant {W : Type*} [AddCommMonoid W]
+theorem regularEllipticKernelAmbient_invariant {W : Type*} [AddCommMonoid W]
     [TopologicalSpace W] (f : G → W) (u : Γ) (g : G) :
-    ellipticKernelAmbient σ n hσ f ((u : G)*g) =
-      ellipticKernelAmbient σ n hσ f g := by
+    regularEllipticKernelAmbient σ n hσ f ((u : G)*g) =
+      regularEllipticKernelAmbient σ n hσ f g := by
   obtain ⟨b,hb⟩ := u.property
-  unfold ellipticKernelAmbient
-  simp_rw [← hb,ellipticTerm_translate]
+  unfold regularEllipticKernelAmbient
+  simp_rw [← hb,regularEllipticTerm_translate]
   let e : B ≃ B := (Equiv.mulLeft b⁻¹).trans (Equiv.mulRight (β b))
-  exact e.tsum_eq (fun a => ellipticTerm σ n hσ f a g)
+  exact e.tsum_eq (fun a => regularEllipticTerm σ n hσ f a g)
 
-/-- The rational elliptic kernel on the actual automorphic quotient. -/
-def ellipticKernel {W : Type*} [AddCommMonoid W] [TopologicalSpace W]
+/-- The rational regular elliptic kernel on the actual automorphic quotient. -/
+def regularEllipticKernel {W : Type*} [AddCommMonoid W] [TopologicalSpace W]
     (f : G → W) : Q → W :=
-  descend Γ (ellipticKernelAmbient σ n hσ f)
-    (ellipticKernelAmbient_invariant σ n hσ f)
+  descend Γ (regularEllipticKernelAmbient σ n hσ f)
+    (regularEllipticKernelAmbient_invariant σ n hσ f)
 
-private theorem rationalNormOneGL_injective : Injective ι :=
+theorem rationalNormOneGL_injective : Injective ι :=
   fun _ _ h => rationalGL_injective n E (congrArg Subtype.val h)
 
 omit [NumberField F] [FiniteDimensional F E] [IsGalois F E] in
@@ -280,20 +290,20 @@ private theorem finite_matrix_window {L D : Set G}
 omit [NumberField F] in
 /-- On a compact set of ambient representatives, one finite set of rational
 matrices accounts for every nonzero twisted diagonal term. -/
-theorem ellipticTerm_finite_window {W : Type*} [Zero W] {f : G → W}
+theorem regularEllipticTerm_finite_window {W : Type*} [Zero W] {f : G → W}
     {L D : Set G} (hL : IsCompact L) (hD : IsCompact D)
     (hf : Function.support f ⊆ D) :
-    ∃ T : Finset B, ∀ g ∈ L, ∀ a ∉ T, ellipticTerm σ n hσ f a g = 0 := by
+    ∃ T : Finset B, ∀ g ∈ L, ∀ a ∉ T, regularEllipticTerm σ n hσ f a g = 0 := by
   let P := ι ⁻¹' (L * D * (α '' L)⁻¹)
   have hp : P.Finite := finite_matrix_window σ n hL hD
   refine ⟨hp.toFinset,?_⟩
   intro g hg a ha
   by_contra hne
-  have hel : ellipticNorm σ n hσ a := by
+  have hel : regularEllipticNorm σ n hσ a := by
     by_contra hh
-    exact hne (by simp [ellipticTerm,hh])
+    exact hne (by simp [regularEllipticTerm,hh])
   have hd : g⁻¹ * ι a * α g ∈ D :=
-    hf (by simpa [ellipticTerm,hel] using hne)
+    hf (by simpa [regularEllipticTerm,hel] using hne)
   apply ha
   apply hp.mem_toFinset.2
   change ι a ∈ L * D * (α '' L)⁻¹
@@ -303,64 +313,64 @@ theorem ellipticTerm_finite_window {W : Type*} [Zero W] {f : G → W}
 
 /-- The finite-window proof establishes actual continuity of the elliptic
 diagonal sum, without assuming global trace-class convergence. -/
-theorem continuous_ellipticKernel {W : Type*} [AddCommMonoid W] [TopologicalSpace W]
+theorem continuous_regularEllipticKernel {W : Type*} [AddCommMonoid W] [TopologicalSpace W]
     [T2Space W] [ContinuousAdd W] {f : G → W} (hf : Continuous f)
-    (hfs : HasCompactSupport f) : Continuous (ellipticKernel σ n hσ f) := by
-  have hcont : Continuous (ellipticKernelAmbient σ n hσ f) := by
+    (hfs : HasCompactSupport f) : Continuous (regularEllipticKernel σ n hσ f) := by
+  have hcont : Continuous (regularEllipticKernelAmbient σ n hσ f) := by
     apply continuous_iff_continuousAt.mpr
     intro g
     obtain ⟨L,hL,hg⟩ := exists_compact_mem_nhds g
-    obtain ⟨T,hT⟩ := ellipticTerm_finite_window σ n hσ hL hfs
+    obtain ⟨T,hT⟩ := regularEllipticTerm_finite_window σ n hσ hL hfs
       (subset_closure : Function.support f ⊆ tsupport f)
-    have he : ∀ x ∈ L, ellipticKernelAmbient σ n hσ f x =
-        ∑ a ∈ T, ellipticTerm σ n hσ f a x := by
+    have he : ∀ x ∈ L, regularEllipticKernelAmbient σ n hσ f x =
+        ∑ a ∈ T, regularEllipticTerm σ n hσ f a x := by
       intro x hx
-      unfold ellipticKernelAmbient
+      unfold regularEllipticKernelAmbient
       exact tsum_eq_sum (hT x hx)
     exact (continuousAt_congr (eventually_of_mem hg he)).2
-      (continuous_finsetSum _ fun a _ => continuous_ellipticTerm σ n hσ hf a).continuousAt
+      (continuous_finsetSum _ fun a _ => continuous_regularEllipticTerm σ n hσ hf a).continuousAt
   apply (QuotientGroup.isQuotientMap_mk Γ).continuous_iff.mpr
-  have he : ellipticKernel σ n hσ f ∘ QuotientGroup.mk =
-      (ellipticKernelAmbient σ n hσ f) ∘ Inv.inv := by
+  have he : regularEllipticKernel σ n hσ f ∘ QuotientGroup.mk =
+      (regularEllipticKernelAmbient σ n hσ f) ∘ Inv.inv := by
     funext g
-    change descend Γ (ellipticKernelAmbient σ n hσ f)
-      (ellipticKernelAmbient_invariant σ n hσ f) (inverseCoset Γ g⁻¹) = _
+    change descend Γ (regularEllipticKernelAmbient σ n hσ f)
+      (regularEllipticKernelAmbient_invariant σ n hσ f) (inverseCoset Γ g⁻¹) = _
     rw [descend_inverseCoset]
     rfl
   rw [he]
   exact hcont.comp continuous_inv
 
-/-- Compact support of the actual elliptic kernel, uniformly for all
-elliptic norm classes. The matrix Jacobian input will be discharged
+/-- Compact support of the actual regular elliptic kernel, uniformly for all
+regular elliptic norm classes. The matrix Jacobian input will be discharged
 by the native global Fourier transformation law. -/
-theorem hasCompactSupport_ellipticKernel_research {W : Type*} [AddCommMonoid W]
+theorem hasCompactSupport_regularEllipticKernel_research {W : Type*} [AddCommMonoid W]
     [TopologicalSpace W] {f : G → W} (hn : 0 < n) (hfs : HasCompactSupport f)
     (hPres : ∀ g : G, (dxVec (Fin n) E).map (vectorEquiv n g.val) = dxVec (Fin n) E) :
-    HasCompactSupport (ellipticKernel σ n hσ f) := by
-  obtain ⟨L,hL,hLs⟩ := elliptic_normOne_support_compact_research σ n hσ hn hfs hPres
+    HasCompactSupport (regularEllipticKernel σ n hσ f) := by
+  obtain ⟨L,hL,hLs⟩ := regularElliptic_normOne_support_compact_research σ n hσ hn hfs hPres
   refine hL.of_isClosed_subset isClosed_closure (closure_minimal ?_ hL.isClosed)
   intro q hq
   obtain ⟨g,rfl⟩ := inverseCoset_surj Γ q
   by_contra hnq
   apply hq
-  unfold ellipticKernel
+  unfold regularEllipticKernel
   rw [descend_inverseCoset]
-  have hzero (a : B) : ellipticTerm σ n hσ f a g = 0 := by
-    unfold ellipticTerm
-    by_cases ha : ellipticNorm σ n hσ a
+  have hzero (a : B) : regularEllipticTerm σ n hσ f a g = 0 := by
+    unfold regularEllipticTerm
+    by_cases ha : regularEllipticNorm σ n hσ a
     · simp only [ha, ite_true]
       by_contra hne
       exact hnq (hLs a ha g (subset_closure hne))
     · simp [ha]
-  simp [ellipticKernelAmbient,hzero]
+  simp [regularEllipticKernelAmbient,hzero]
 
-theorem integrable_ellipticKernel_research {W : Type*} [NormedAddCommGroup W]
+theorem integrable_regularEllipticKernel_research {W : Type*} [NormedAddCommGroup W]
     [NormedSpace ℝ W] [CompleteSpace W] (μ : Measure G) [μ.IsHaarMeasure]
     {f : G → W} (hf : Continuous f) (hn : 0 < n) (hfs : HasCompactSupport f)
     (hPres : ∀ g : G, (dxVec (Fin n) E).map (vectorEquiv n g.val) = dxVec (Fin n) E) :
-    Integrable (ellipticKernel σ n hσ f) (normOneAutomorphicMeasure n μ) :=
-  (continuous_ellipticKernel σ n hσ hf hfs).integrable_of_hasCompactSupport
-    (hasCompactSupport_ellipticKernel_research σ n hσ hn hfs hPres)
+    Integrable (regularEllipticKernel σ n hσ f) (normOneAutomorphicMeasure n μ) :=
+  (continuous_regularEllipticKernel σ n hσ hf hfs).integrable_of_hasCompactSupport
+    (hasCompactSupport_regularEllipticKernel_research σ n hσ hn hfs hPres)
 
 private theorem exists_compact_lift {C : Set Q} (hc : IsCompact C) :
     ∃ L : Set G, IsCompact L ∧ C ⊆ inverseCoset Γ '' L := by
@@ -383,26 +393,26 @@ private theorem exists_compact_lift {C : Set Q} (hc : IsCompact C) :
 /-- For a fixed compactly supported adelic test only finitely many actual
 rational elliptic twisted conjugacy classes occur anywhere on the
 automorphic quotient, not just in individual compact patches. -/
-theorem finite_elliptic_classes_research {W : Type*} [Zero W] [TopologicalSpace W]
+theorem finite_regularElliptic_classes_research {W : Type*} [Zero W] [TopologicalSpace W]
     {f : G → W} (hn : 0 < n) (hfs : HasCompactSupport f)
     (hPres : ∀ g : G, (dxVec (Fin n) E).map (vectorEquiv n g.val) = dxVec (Fin n) E) :
     ∃ T : Finset (Quotient (cyclicTwistedSetoid σ n)), ∀ (a : B) (g : G),
-      ellipticTerm σ n hσ f a g ≠ 0 → Quotient.mk _ a ∈ T := by
-  obtain ⟨C,hC,hCs⟩ := elliptic_normOne_support_compact_research σ n hσ hn hfs hPres
+      regularEllipticTerm σ n hσ f a g ≠ 0 → Quotient.mk _ a ∈ T := by
+  obtain ⟨C,hC,hCs⟩ := regularElliptic_normOne_support_compact_research σ n hσ hn hfs hPres
   obtain ⟨L,hL,hCL⟩ := exists_compact_lift (E:=E) n hC
-  obtain ⟨T,hT⟩ := ellipticTerm_finite_window σ n hσ hL hfs
+  obtain ⟨T,hT⟩ := regularEllipticTerm_finite_window σ n hσ hL hfs
     (subset_closure : Function.support f ⊆ tsupport f)
   refine ⟨T.image (Quotient.mk (cyclicTwistedSetoid σ n)),?_⟩
   intro a g hne
-  have ha : ellipticNorm σ n hσ a := by
+  have ha : regularEllipticNorm σ n hσ a := by
     by_contra hh
-    exact hne (by simp [ellipticTerm,hh])
+    exact hne (by simp [regularEllipticTerm,hh])
   have hd : g⁻¹ * ι a * α g ∈ tsupport f :=
-    subset_closure (by simpa [ellipticTerm,ha] using hne)
+    subset_closure (by simpa [regularEllipticTerm,ha] using hne)
   obtain ⟨r,hr,he⟩ := hCL (hCs a ha g hd)
   obtain ⟨b,hb⟩ := (inverseCoset_eq_iff Γ r g).mp he
   obtain ⟨u,hu⟩ := b.property
-  rw [hb,← hu,ellipticTerm_translate] at hne
+  rw [hb,← hu,regularEllipticTerm_translate] at hne
   have hmem : u⁻¹*a*β u ∈ T := by
     by_contra hh
     exact hne (hT r hr _ hh)

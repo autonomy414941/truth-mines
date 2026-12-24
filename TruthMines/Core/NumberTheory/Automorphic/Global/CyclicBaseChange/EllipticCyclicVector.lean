@@ -226,16 +226,16 @@ theorem semilinearEnd_iterate_norm (a : B) (x : V) :
 
 variable [FiniteDimensional F E] [IsGalois F E]
 
-/-- Actual ellipticity of the rational norm class is irreducibility
+/-- Regular ellipticity of the rational norm class is irreducibility
 of the base-field characteristic polynomial. -/
-def ellipticNorm (hσ : Subgroup.zpowers σ = ⊤) (a : B) : Prop :=
+def regularEllipticNorm (hσ : Subgroup.zpowers σ = ⊤) (a : B) : Prop :=
   Irreducible (rationalNormRepresentative σ hσ n a).val.charpoly
 
-/-- An elliptic twisted rational matrix has a full cyclic basis from
+/-- An regular elliptic twisted rational matrix has a full cyclic basis from
 every nonzero rational vector, even when its norm polynomial splits
 over the extension. -/
 theorem exists_cyclic_matrix (hσ : Subgroup.zpowers σ = ⊤) (a : B)
-    (ha : ellipticNorm σ n hσ a) (x : V) (hx : x ≠ 0) :
+    (ha : regularEllipticNorm σ n hσ a) (x : V) (hx : x ≠ 0) :
     ∃ b : B, ∀ j i, b i j = ((semilinearEnd σ n a : V → V)^[j.val] x) i := by
   let N := Matrix.mulVecLin (cyclicNorm σ n a).val
   let p := (rationalNormRepresentative σ hσ n a).val.charpoly
