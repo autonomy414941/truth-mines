@@ -859,3 +859,26 @@ Corollary 9.4.4 and Theorem 9.4.7](https://doi.org/10.1017/CBO9781139644136.010)
 The chain sheaves are not required to be quasi-coherent. This
 comparison does not identify a derived diagonal pullback, compute
 global hypercohomology, or make a Todd-corrected claim.
+
+### Global HKR through derived sections
+
+[GlobalSchemeHKR.lean](HKR/GlobalSchemeHKR.lean) applies bounded-below
+right-derived global sections to the actual ordinary signed bar. For a smooth
+quasi-compact scheme over an affine characteristic-zero field base and every
+integer \(n\), `GlobalHKR.globalSignedHKR` identifies its degree \(-n\)
+hypercohomology with the finite biproduct of
+\(H^{p-n}(X,\Omega^p_{X/k})\). Negative sheaf cohomology groups are zero.
+Here both derived functors are in the category of ordinary structure-sheaf
+modules. The Hochschild object is defined using the bar, not the biproduct.
+
+A finite affine cover bounds the exterior degrees. The original signed map
+factors through the resulting cohomological truncation before localization
+(`ordinaryTruncatedHKRMap_factorization`). Changing the bound gives the
+isomorphism characterized by the two canonical bar projections
+(`ordinaryBarChangeBoundIso_projection`); the formula works for any valid
+cutoff. The strictly supported zero-differential exterior complex then
+splits into single terms, whose derived sections are computed by actual
+injective resolutions. This is the additive decomposition of
+[Weibel, Proposition 1.3 and Corollary 1.4](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge%2Bhc.pdf).
+No comparison with underlying abelian-sheaf hypercohomology, derived
+diagonal pullback, cyclic operations, or Todd-twisted products is asserted.

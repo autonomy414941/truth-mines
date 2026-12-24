@@ -1,0 +1,2133 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.45cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  citecolor=ForestGreen,
+  urlcolor=NavyBlue,
+  pdftitle={Future Sobolev Extension Spectra of Full-Rank-Curvature Expanding Polarized G2-Symmetric Vacuum Spacetimes and Double-Null Curvature Obstructions},
+  pdfauthor={}
+]{hyperref}
+
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Vol}{\operatorname{Vol}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\lip}{\operatorname{Lip}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\so}{\mathfrak{so}}
+\newcommand{\simlie}{\mathfrak{sim}}
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\ext}{\mathrm{ext}}
+\newcommand{\opt}{\mathrm{opt}}
+\newcommand{\aff}{\mathrm{aff}}
+\newcommand{\col}{\mathrm{col}}
+\newcommand{\rem}{\mathrm{rem}}
+\newcommand{\low}{\mathrm{low}}
+\newcommand{\good}{\mathrm{good}}
+\newcommand{\test}{\mathrm{test}}
+\newcommand{\conn}{\mathrm{conn}}
+\newcommand{\spd}{\mathrm{spd}}
+\newcommand{\band}{\mathrm{band}}
+\newcommand{\tot}{\mathrm{tot}}
+\newcommand{\crv}{\mathrm{cr}}
+\newcommand{\raw}{\mathrm{raw}}
+\newcommand{\dom}{\mathrm{dom}}
+\newcommand{\epd}{\mathrm{EPD}}
+\newcommand{\half}{\mathrm{half}}
+\newcommand{\Frob}{\mathrm{F}}
+\newcommand{\ub}{\_\allowbreak}
+
+\title{\bfseries Future Sobolev Extension Spectra of Full-Rank-Curvature\\
+Expanding Polarized $G_2$-Symmetric Vacuum Spacetimes and\\
+Double-Null Curvature Obstructions}
+
+\author{Human sponsor and submitter: Toru Tanaka\thanks{Provenance and
+authorship disclosure: No human author is claimed for the mathematical
+proofs, the Lean~4 formalization, or the drafting of this manuscript; Toru
+Tanaka acts solely as human sponsor and submitter (reported human
+understanding: none). The mathematical arguments, Lean~4 proofs, and
+manuscript text were developed with assistance from AI systems (Anthropic
+Claude, OpenAI Codex, and Google Gemini). The vacuum equations, exact
+future Sobolev spectra, curvature-kernel triviality statements, and
+polarized double-null curvature obstruction have been machine-checked in
+Lean~4 against the pinned repository snapshot referenced in
+Section~\ref{sec:formalization}, with no proof placeholders, custom
+axioms, or unverified tactics, depending only on Lean's three standard
+logical axioms (propositional extensionality, choice, and quotient
+soundness; listed verbatim in Section~\ref{sec:formalization}).
+The classical differential-geometric corollaries concerning parallel vector
+fields, parallel $2$-forms, and Lorentz holonomy (Corollary~\ref{cor:holonomy}),
+as well as the prior-art comparisons in Section~\ref{sec:intro}, are proved
+or explained in the manuscript and are not formalized in Lean.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{0009-0000-1892-9641}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We determine the exact future continuous Sobolev extension spectrum
+$S_+(M,g,T) = \{p \in [1,\infty) : (M,g,T)\text{ admits a future }
+C^0 \cap W^{1,p}_{\loc}\text{ Lorentzian extension}\}$ for a two-parameter
+family of four-dimensional expanding polarized $G_2$-symmetric pure
+Einstein vacuum ($\Ric(g)=0$) spacetimes in local Szekeres double-null
+coordinate form, realizing every half-open interval $[1,p_*)$
+($p_* \in (2,\infty)$) and every closed interval $[1,p_*]$
+($p_* \in [2,\infty)$, including the Christodoulou critical interval
+$[1,2]$). At a reference point $z_0$ in the interior, the $6\times 6$ lowered
+Riemann bivector operator has trivial kernel (full rank~$6$) and no nonzero
+tangent vector lies in the curvature kernel; as a classical
+differential-geometric corollary proved in the manuscript, these spacetimes
+admit no nonzero parallel vector field or parallel $2$-form on any connected
+neighborhood of $z_0$ and have full Lorentz holonomy algebra $\so(1,3)$,
+placing them strictly outside the Rosen plane-wave class of Y.~Li. The
+inextendibility half of the classification is proved by a general intrinsic
+polarized double-null tidal curvature blow-up obstruction to future
+$C^0 \cap W^{1,p}_{\loc}$ extensions across all $2 < p < \infty$ under
+dual-exponent $L^{p/(p-1)}$ covariant coframe connection bounds, with no
+symmetry and no field equation assumed on the extension. The extendibility
+half is established via a regularized even reflection across the
+normalized optical horizon. The main vacuum, spectrum, curvature-kernel,
+and curvature-obstruction theorems are formally verified in Lean~4; the
+classical holonomy corollary is proved in the manuscript.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Strong Cosmic Censorship, low-regularity
+Lorentzian extensions, Sobolev extension spectrum, polarized
+$G_2$-symmetric vacuum spacetimes, Euler--Poisson--Darboux equation,
+double-null curvature obstruction, Lean~4 formalization.
+
+\smallskip
+\noindent\textbf{MSC 2020:} 83C75 (Primary); 53C50, 83C05, 35Q76, 83C20,
+68V20.
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Background and motivation}
+
+Christodoulou's formulation of the Strong Cosmic Censorship conjecture asks
+whether maximal globally hyperbolic developments of generic asymptotically
+flat initial data for the Einstein vacuum equations $\Ric(g)=0$ are
+inextendible as Lorentzian manifolds with continuous metric and locally
+square-integrable Christoffel symbols, i.e., in the regularity class
+$C^0 \cap W^{1,2}_{\loc}$. While Luk~\cite{Luk2018} constructed a class of four-dimensional vacuum
+spacetimes without symmetry assumptions, arising from singular
+characteristic data, that admit $C^0$ extensions across a weak null
+singularity, Sbierski~\cite{Sbierski2018} established
+$C^0$-inextendibility for Schwarzschild and later proved Lipschitz
+($C^{0,1}_{\loc}$) inextendibility across the prescribed null face of
+unpolarized weak null singularities under integrated tidal curvature
+blow-up~\cite[Theorem~3.14]{Sbierski2026}.
+In~\cite[pp.~3--4]{Sbierski2026}, Sbierski highlights as a central open
+question (pointing also to Remark~3.38 for the $p=2$ case)
+\begin{quote}
+\emph{``the problem of how to capture geometrically the `rate of the blow
+up' of the connection, i.e., an inextendibility statement in
+$C^0 \cap W^{1,p}_{\loc}$, $1 < p < \infty$, remains a challenging open
+problem [\dots]''}
+\end{quote}
+For a smooth time-oriented four-dimensional Lorentzian manifold $(M,g,T)$,
+the complete scale of future Sobolev extendibility is encoded by its
+\emph{future continuous Sobolev extension spectrum}
+\begin{equation}\label{eq:spectrum-def}
+  S_+(M,g,T)
+  \coloneqq
+  \bigl\{p \in [1,\infty) : (M,g,T) \text{ admits a proper future }
+  C^0 \cap W^{1,p}_{\loc}\text{ Lorentzian extension}\bigr\},
+\end{equation}
+where extensions are taken into arbitrary connected Hausdorff smooth
+four-manifolds $(M_{\ext},g_{\ext})$ with nonempty future timelike boundary
+$\partial^+ \iota(M)$ and with no symmetry or field equation imposed on
+$(M_{\ext},g_{\ext})$.
+
+Two complementary questions arise immediately in four-dimensional pure
+vacuum ($\Ric(g)=0$):
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Spectrum realization without special holonomy:} Which
+    downward-closed subsets of $[1,\infty)$ occur as $S_+(M,g,T)$ for
+    four-dimensional pure-vacuum spacetimes that do \emph{not} carry a
+    parallel null vector field or special Lorentz holonomy?
+  \item \emph{Curvature-driven $C^0 \cap W^{1,p}_{\loc}$ obstructions for
+    $2 < p < \infty$:} Can tidal curvature blow-up along an incoming null
+    boundary obstruct arbitrary future $C^0 \cap W^{1,p}_{\loc}$
+    extensions across the super-quadratic range $2 < p < \infty$, including
+    vacuum spacetimes whose connection is locally square-integrable
+    ($p=2 \in S_+$) and therefore lies outside $L^2$- or $L^p$-shear
+    divergence criteria for $1 < p \le 2$?
+\end{enumerate}
+
+\subsection{Relation to prior work}
+
+Recent breakthroughs have reshaped the landscape of low-regularity
+Lorentzian inextendibility for weak null singularities.
+Table~\ref{tab:literature} summarizes the setting, regularity range,
+mechanism, and geometric scope of the principal contributions relative to
+the present paper.
+
+\begin{table}[!htbp]
+\centering
+\caption{Comparison of low-regularity Lorentzian inextendibility and
+Sobolev extension spectrum results for weak null singularities.}
+\label{tab:literature}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Reference & Regularity & Vacuum class & Mechanism and scope \\
+\midrule
+Sbierski~\cite{Sbierski2018} & $C^0$ & Schwarzschild &
+Spacelike diameter obstruction to $C^0$ extensions. \\
+Luk~\cite{Luk2018} & $C^0$-extendible & 4D bifurcate vacuum &
+Characteristic existence of weak null singularities; $C^0$-extendible. \\
+Sbierski~\cite{Sbierski2026} & $C^{0,1}_{\loc}$ & Unpolarized weak null &
+Inextendibility across the prescribed null face under integrated curvature
+blow-up (Theorem~3.14); Remark~3.38 identifies Step~2 obstacle below
+Lipschitz. \\
+Gurriaran~\cite{Gurriaran2026}, Luk--Sbierski~\cite{LukSbierski2026} &
+$C^{0,1}_{\loc}$ & Rotating black hole interiors &
+Formation of $C^0$-extendible, $C^{0,1}_{\loc}$-inextendible weak null
+singularities (near $i_+$ under Price's law, or from event-horizon data). \\
+Cameron--Sbierski~\cite{CameronSbierski2026} &
+$C^0 \cap W^{1,s}_{\loc}$, $s>1$ & Spherically symmetric &
+Strongly spherically symmetric extensions locally $C^0$-equivalent to the
+reference extension, under transverse area-radius derivative blow-up. \\
+OpenAI~\cite{OpenAI2026Kerr} & $C^0 \cap W^{1,2}_{\loc}$ &
+Near fixed rotating subextremal Kerr bridge &
+Baire-generic future $C^0 \cap W^{1,2}_{\loc}$-inextendibility in a
+weighted smooth neighborhood of a fixed rotating subextremal Kerr
+spacetime. \\
+Li~\cite{Li2026Bifurcate} &
+$C^0 \cap W^{1,p}_{\loc}$, $1<p\le 2$ (and $s\ge p$) &
+Luk's 4D bifurcate vacuum &
+Two-sided initial shear $L^p$-divergence (Theorems~1.1, 1.3);
+realizes singleton vacuum spectrum $\{1\}$ (Corollary~6.2, Prop.~6.3). \\
+Li~\cite{Li2026Spectra} & Every downward-closed $S_+ \subseteq [1,\infty]$ &
+4D Rosen plane waves &
+Parallel null vector $K=\partial_u$ ($\nabla K=0$) and Killing screen
+identities (Theorem~1.2, Lemma~2.2). \\
+Li~\cite{Li2026T2} & $C^0 \cap W^{1,4}_{\loc}$ &
+Periodic $T^2$-vacuum on $T^3$ &
+One-sided Killing estimate and twist rigidity for developments other than
+flat Kasner with nonzero twist (Theorem~1.1). \\
+Cacciatori--Ursino~\cite{CacciatoriUrsino2026} & $C^2$ &
+$S^3$-Gowdy vacuum &
+Residual $C^2$ Strong Cosmic Censorship. \\
+\textbf{Present work} &
+$C^0 \cap W^{1,p}_{\loc}$, $2<p<\infty$; exact $[1,p_*)$, $[1,p_*]$ &
+Expanding polarized $G_2$ vacuum (full rank-$6$ curvature) &
+Intrinsic polarized double-null tidal curvature obstruction
+($2<p<\infty$, $L^{p/(p-1)}$ connection bounds); exact spectra
+$[1,p_*)$ ($p_*>2$) and $[1,p_*]$ ($p_*\ge 2$, incl.\ $[1,2]$) with trivial
+curvature kernel at $z_0$ (and full $\so(1,3)$ holonomy by
+Corollary~\ref{cor:holonomy}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three points of contact with the papers of Yangcheng Li and Jan Sbierski
+merit explicit clarification.
+
+First, in~\cite[Theorem~1.2, p.~2; Lemma~2.2, pp.~4--5]{Li2026Spectra},
+Li realizes every downward-closed subset of $[1,\infty]$ as the future
+Sobolev extension spectrum of a four-dimensional pure-vacuum plane wave in
+Rosen form $-2\,du\,dV + \gamma_{ij}(V)\,dx^i\,dx^j$. The proof of
+\cite[Lemma~2.2]{Li2026Spectra} relies structurally on the globally
+\emph{parallel} null vector field $K = \partial_u$ ($\nabla K = 0$,
+$K^\flat = -dV$) together with the transverse Killing fields
+$X_i = \partial_{x^i}$ satisfying $\nabla_{X_j} X_i = \tfrac{1}{2}
+\gamma'_{ij} K$: setting $b = -g(K,T) > 0$, $k = K/b$,
+$Z_i = g(X_i,T)/b$, and $S_i = X_i + Z_i K$ yields the identities
+$d\log b(Y) = -g(k,\nabla_Y T)$, $S_j Z_i = -\tfrac{1}{2}\gamma'_{ij}
++ b^{-1}g(S_i,\nabla_{S_j}T)$, and $S_j V = 0$, from which integrating the
+divergence of a weighted screen-field current recovers
+$\gamma'_{ij} \in L^p(-\delta,0)$ by $L^{p'}$ duality. In our expanding
+polarized $G_2$-symmetric vacuum family, both null derivatives
+$\partial_u\psi$ and $\partial_v\psi$ are nonzero and the lowered Riemann
+bivector operator has full rank~$6$ at the reference point
+$z_0=(0,-1/2,0,0)$; hence no nonzero parallel vector field and no nonzero
+parallel $2$-form exist on any connected neighborhood of $z_0$
+(Corollary~\ref{cor:holonomy}), and the Rosen plane-wave mechanism is
+unavailable.
+
+Second, in~\cite[Theorems~1.1, 1.3, 4.2, and~4.6]{Li2026Bifurcate}, Li
+proves future $C^0 \cap W^{1,s}_{\loc}$-inextendibility ($p \le s \le
+\infty$, $1 < p \le 2$) on Luk's bifurcate vacuum characteristic product
+under two-sided a.e.\ divergence of the initial shear $p$-energy, and in
+\cite[Corollary~6.2 and Proposition~6.3, pp.~19--21]{Li2026Bifurcate}
+constructs four-dimensional pure-vacuum developments realizing the exact
+singleton spectrum $\{1\}$. As noted in \cite[Remark~4.3,
+p.~11]{Li2026Bifurcate}, the off-tube boost control $\int_{D_b} q\,d\mu_g
+\le C$ bounds $q^{p/2}$ only for $1 < p \le 2$ and gives no analogous
+$p > 2$ local shear-transfer bound, while \cite[Remark~6.4,
+p.~21]{Li2026Bifurcate} notes that inextendibility is not inferred from
+curvature blow-up alone. Our Main Theorem~2 (Theorem~\ref{thm:obstruction})
+addresses the complementary super-quadratic curvature-driven regime
+$2 < p < \infty$, covering four-dimensional pure-vacuum spacetimes without
+parallel vectors whose connection is locally square-integrable (so they
+\emph{are} future $C^0 \cap W^{1,2}_{\loc}$-extendible and fall outside
+the $1 < p \le 2$ initial shear-divergence criteria) yet fails $L^p$ above
+a prescribed threshold $p_* \ge 2$.
+
+Third, in~\cite[Remark~3.38, p.~20]{Sbierski2026}, Sbierski observes that
+squaring and integrating his Step~3 integrated-curvature estimate gives a
+possible route to $C^0 \cap W^{1,2}_{\loc}$-inextendibility, and identifies
+the Step~2 obstacle that below Lipschitz regularity the boundary chart
+identification map need not extend as a $C^1$ diffeomorphism to the
+boundary. Our Main Theorem~2 does \emph{not} resolve Sbierski's
+curvature-based $p=2$ route: it is scoped to $2 < p < \infty$, where the
+dual exponent $q = p/(p-1) \in (1,2)$ lies strictly below $2$ and a
+boost-damped curvature test tensor on an open Lipschitz under-graph collar
+bypasses $C^1$ boundary identification altogether.
+
+\FloatBarrier
+
+\subsection{Main results}
+
+Let $M_0 \coloneqq (-1,\infty)_u \times (-1,0)_v \times \R^2_{x,y}
+\subset \R^4$ denote the open future horizon domain, equipped with the
+global time orientation $T_0 \coloneqq \partial_u + \partial_v$.
+Following Gowdy~\cite{Gowdy1971,Gowdy1974} and Szekeres~\cite{Szekeres1972},
+consider a four-dimensional diagonal double-null metric in local Szekeres
+coordinate form
+\begin{equation}\label{eq:szekeres-line-element}
+  g_{\eta,\psi}
+  = -4 e^{2\eta(u,v)}\,du\,dv
+    + (3 + u + v)\bigl(e^{-2\psi(u,v)}\,dx^2 + e^{2\psi(u,v)}\,dy^2\bigr)
+\end{equation}
+on $M_0$, where $3 + u + v > 1$ on $M_0$. Setting
+$\tilde{\eta}(u,v) = \eta(u,v) + \tfrac{1}{2}\log 2$ and
+$\tilde{\psi}(u,v) = -\psi(u,v)$ rewrites the off-diagonal metric entry
+$g_{01} = g_{10} = -2 e^{2\eta}$ as $-e^{2\tilde{\eta}}$ and the transverse
+coefficients as $(3+u+v)e^{\pm 2\tilde{\psi}}$. For admissible parameters
+$(p_*,\alpha)$ satisfying either $(p_* > 2,\, \alpha = 0)$ or
+$(p_* \ge 2,\, \alpha = 2/p_*)$, define the spectral weight
+$w_{p_*,\alpha}(c) = c^{1/2 - 1/p_*}(4 - \log c)^{-\alpha}$ on $c \in (0,1)$,
+the amplitude $a_0(p_*) = \min\bigl(10^{-3},\, \tfrac{1}{8}(1 + 2p_*)^{-2}\bigr)$,
+and the Euler--Poisson--Darboux (EPD) kernel superposition
+\begin{equation}\label{eq:psi-epd}
+  \psi_{p_*,\alpha}(u,v)
+  \coloneqq a_0(p_*) \int_0^1 w_{p_*,\alpha}(c)\,
+    (3 + u + c)^{-1/2}(c - v)^{-1/2}\,dc,
+\end{equation}
+together with the path-2 lapse exponent
+\begin{equation}\label{eq:eta-epd}
+  \eta_{p_*,\alpha}(u,v)
+  \coloneqq -\frac{1}{4}\log(3+u+v)
+    + \int_{-1/2}^{v} (3+s)\bigl(\partial_v \psi_{p_*,\alpha}(0,s)\bigr)^2\,ds
+    + \int_{0}^{u} (3+t+v)\bigl(\partial_u \psi_{p_*,\alpha}(t,v)\bigr)^2\,dt.
+\end{equation}
+Denote the resulting Lorentzian metric~\eqref{eq:szekeres-line-element} by
+$g_{p_*,\alpha}$ and set $z_0 \coloneqq (0, -1/2, 0, 0) \in M_0$. Our
+lowered coordinate Riemann tensor uses the slot convention
+$R_{abcd} = g(R(\partial_a,\partial_b)\partial_c,\partial_d)$.
+
+\begin{theorem}[Main Theorem 1A: Half-open future Sobolev spectra {$[1, p_*)$}]%
+\label{thm:main1A}
+For every $p_* \in (2,\infty)$, let $\alpha = 0$ and consider the smooth
+time-oriented four-dimensional Lorentzian manifold
+$(M_0, g_{p_*,0}, T_0)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+  \item $(M_0, g_{p_*,0})$ is an exact four-dimensional pure Einstein
+    vacuum spacetime: $\Ric(g_{p_*,0}) = 0$ identically on $M_0$.
+  \item The future continuous Sobolev extension spectrum across all smooth
+    extensions into connected Hausdorff smooth four-manifolds equals the
+    half-open interval
+    \[
+      S_+(M_0, g_{p_*,0}, T_0) = [1, p_*).
+    \]
+  \item At $z_0 = (0,-1/2,0,0) \in M_0$, the lowered Riemann bivector
+    operator has trivial kernel on skew-symmetric $4\times 4$ matrices:
+    if $B^{\top} = -B$ and $\sum_{c,d=0}^{3} R_{abcd}(z_0) B_{cd} = 0$
+    for all $a,b \in \{0,1,2,3\}$, then $B = 0$.
+  \item At $z_0$, the intrinsic Levi-Civita curvature operator annihilates
+    no nonzero tangent vector: if $v \in T_{z_0} M_0$ satisfies
+    $R(a,b)v = 0$ for all $a,b \in T_{z_0} M_0$, then $v = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Main Theorem 1B: Closed future Sobolev spectra {$[1, p_*]$}]%
+\label{thm:main1B}
+For every $p_* \in [2,\infty)$, let $\alpha = 2/p_*$ and consider
+$(M_0, g_{p_*,2/p_*}, T_0)$. Then properties \textup{(i)}, \textup{(iii)},
+and \textup{(iv)} of Theorem~\ref{thm:main1A} hold verbatim, and the
+future continuous Sobolev extension spectrum equals the closed interval
+\[
+  S_+(M_0, g_{p_*,2/p_*}, T_0) = [1, p_*].
+\]
+In particular, at $p_* = 2$ ($\alpha = 1$), $(M_0, g_{2,1}, T_0)$ is a
+four-dimensional pure-vacuum spacetime with full rank-$6$ curvature
+operator at $z_0$ and exact future continuous Sobolev extension spectrum
+$[1,2]$.
+\end{theorem}
+
+As a direct geometric consequence of the curvature-kernel properties
+\textup{(iii)}--\textup{(iv)} in Theorems~\ref{thm:main1A}
+and~\ref{thm:main1B} (proved in Section~\ref{sec:szekeres}; not separately
+formalized in Lean), we record the exclusion of parallel fields and
+special Lorentz holonomy.
+
+\begin{corollary}[Absence of parallel fields and full Lorentz holonomy]%
+\label{cor:holonomy}
+For every admissible pair $(p_*,\alpha)$, on any connected open
+neighborhood $U \subseteq M_0$ of $z_0 = (0,-1/2,0,0)$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+  \item $(U, g_{p_*,\alpha})$ admits no nonzero parallel vector field and
+    no nonzero parallel $2$-form.
+  \item The curvature endomorphisms $\{R(a,b) : a,b \in T_{z_0} M_0\}$
+    span the entire $6$-dimensional Lorentz Lie algebra
+    $\so(T_{z_0} M_0, g_{z_0}) \cong \so(1,3)$; hence the restricted
+    holonomy Lie algebra of $(U, g_{p_*,\alpha})$ at $z_0$ equals
+    $\so(1,3)$, excluding all proper special Lorentz holonomy subalgebras.
+\end{enumerate}
+\end{corollary}
+
+The upper endpoint in Theorems~\ref{thm:main1A} and~\ref{thm:main1B} is
+proved by an intrinsic curvature-driven inextendibility criterion that
+requires no symmetry, no parallel vector or bivector, and no field equation
+on the putative extension. The precise hypotheses of an intrinsic polarized
+double-null tidal structure (Definition~\ref{def:tidal-structure}) are
+given in Section~\ref{sec:framework}.
+
+\begin{theorem}[Main Theorem 2: Polarized double-null tidal curvature obstruction]%
+\label{thm:obstruction}
+Let $(M,g,T)$ be a smooth four-dimensional time-oriented Lorentzian
+manifold with compact smooth causal diamonds, and let $2 < p < \infty$ with
+dual exponent $q_{\conn} = p/(p-1) \in (1,2)$. Suppose $(M,g,T)$ admits an
+intrinsic polarized double-null tidal structure with optical range
+$V_{\opt} \in (-V_{\max}, 0)$, $L^{q_{\conn}}(-V_{\max},0)$ band-uniform
+covariant coframe connection bounds, $L^1(-V_{\max},0)$ non-principal
+curvature remainder, and continuous nonnegative one-signed incoming tidal
+lower envelope $R_{\low} \ge 0$ (Definition~\ref{def:tidal-structure}). If
+for every $\delta \in (0, V_{\max})$ the truncated incoming tidal integral
+\begin{equation}\label{eq:Rlow-blowup}
+  \sigma \longmapsto \int_{-\delta}^{-\sigma} R_{\low}(v)\,dv
+  \notin L^p(0,\delta),
+\end{equation}
+then $(M,g,T)$ admits no proper future $C^0 \cap W^{1,p}_{\loc}$ Lorentzian
+extension into any connected Hausdorff smooth four-manifold
+$(M_{\ext}, g_{\ext})$ (with no symmetry and no field equation assumed on
+$(M_{\ext}, g_{\ext})$).
+\end{theorem}
+
+\begin{remark}[Physical geometry and scope]
+Three scope remarks prevent misinterpretation of
+Theorems~\ref{thm:main1A}--\ref{thm:obstruction}:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Expanding polarized $G_2$-symmetric vacuum vs.\ colliding
+    plane waves:} Although $g_{p_*,\alpha}$ is written in local Szekeres
+    double-null coordinates, with the future time orientation
+    $T_0 = \partial_u + \partial_v$ the transverse area factor $3 + u + v$
+    has timelike gradient and strictly increases to the future along both
+    null directions on $u \in (-1,\infty)$, rather than focusing to zero
+    as in a colliding-plane-wave interaction region. These models are
+    therefore expanding polarized $G_2$-symmetric vacuum regions
+    (polarized Gowdy-type) with commuting spatial Killing fields
+    $\partial_x, \partial_y$. Along $v \uparrow 0$, the $v$-derivatives of
+    the transverse metric coefficients blow up at rate $O((-v)^{-1/p_*})$
+    for $\alpha = 0$ and $O((-v)^{-1/p_*}(4-\log(-v))^{-2/p_*})$ for
+    $\alpha = 2/p_*$.
+  \item \emph{One-signed incoming tidal lower bound:}
+    Theorem~\ref{thm:obstruction} requires a nonnegative lower envelope
+    $R_{\low} \ge 0$ satisfying $c_{\low,\band} R_{\low}(V_{\opt}) \le
+    R_{1313}$ on each outgoing coordinate band; oscillating tidal
+    curvature is not covered.
+  \item \emph{Scope at $p=2$ and connection integrability:} Although the
+    shifted-collar integration-by-parts theorem
+    (Theorem~\ref{thm:shifted-lp}) holds for all $2 \le p < \infty$,
+    Theorem~\ref{thm:obstruction} is scoped to $2 < p < \infty$. At $p=2$,
+    the dual exponent is $q_{\conn} = 2$, and while
+    Theorem~\ref{thm:obstruction} allows reference connection envelopes
+    $H_{\conn} \in L^{p/(p-1)} \setminus L^2$, every model in
+    Theorems~\ref{thm:main1A}--\ref{thm:main1B} actually satisfies
+    $H_{\conn} \in L^2(-1,0)$ and contains $2$ in its verified spectrum
+    (hence is future $C^0 \cap W^{1,2}_{\loc}$-extendible). Sbierski's
+    curvature-based $p=2$ route~\cite[Remark~3.38]{Sbierski2026} is not
+    resolved here.
+\end{enumerate}
+\end{remark}
+
+\subsection{Overview of the proof}
+
+The proof of Theorem~\ref{thm:obstruction} has four steps. First, at any
+future timelike boundary point $p_{\ext} \in \partial^+ \iota(M)$ of a
+hypothetical $C^0 \cap W^{1,p}_{\loc}$ extension, compact smooth causal
+diamonds yield an adapted $(1/500)$-nearly-Minkowski chart and a global
+$2$-Lipschitz first-exit boundary graph $y_0 = f(y')$ whose open
+under-graph collar $U_{\col}$ lies inside the image of $M$ while the graph
+over $\overline{B}(0,r)$ exits $\iota(M)$
+(Proposition~\ref{prop:first-exit}). Second, in any $(1/500)$-nearly-Minkowski
+frame, subtracting the time component of the screen $1$-forms $e_1, e_2$
+along the incoming null $1$-form $\xi = dV_{\opt}$ produces normalized null
+bivectors $\widehat{W}_A = \xi_0^{-1}(-\xi \wedge e_A)$ whose squared
+Euclidean Frobenius norms stay uniformly trapped in $[39/10, 41/10]$ across
+arbitrary $\mathrm{SO}^+(1,3)$ boosts; multiplying the traceless test
+tensor
+$\widehat{W}_2 \otimes \widehat{W}_2 - \widehat{W}_1 \otimes \widehat{W}_1$
+by the damping factor $(1+q)^{-4}$, where
+$q = (e_{1,0}/\xi_0)^2 + (e_{2,0}/\xi_0)^2$, yields a pointwise curvature
+contraction lower bound with principal coefficient $30 \xi_0^2 (1+q)^{-4}$
+and boost-uniform remainder constant $1200(1+b_{\min}^{-1}+b_{\max})^4$
+(Proposition~\ref{prop:boost-lower}). Third, distributional integration by
+parts on shifted Lipschitz slices shows that for any bounded $C^1$ test
+tensor $T_{\test}$ with $\partial T_{\test} \in L^{p/(p-1)}(U_{\col})$,
+the shifted-graph curvature integral $\tau \mapsto \mathcal{I}_{T,\chi}(\tau)$
+lies in $L^p(0,\tau_0)$ (Theorem~\ref{thm:shifted-lp}). Fourth, ray ODEs
+and countable exhaustion select a positive-measure family
+$E_{\good} \subseteq \overline{B}(0,r/2)$ of timelike verticals on which
+$\xi_0, \zeta_0, U_{\aff}, q$ are uniformly bounded
+(Proposition~\ref{prop:good-tube}); triple smooth windowing in
+$(\xi_0, \zeta_0, U_{\aff})$ produces a globally bounded test tensor
+$|T_{\test}| \le 20$ on $U_{\col}$ with
+$\partial T_{\test} \in L^{p/(p-1)}(U_{\col})$, whose shifted-graph
+integral bounds $\int_{-\delta}^{-\sigma} R_{\low}(v)\,dv$ from above up to
+a uniformly bounded $L^1$-remainder error, contradicting~\eqref{eq:Rlow-blowup}.
+
+For Theorems~\ref{thm:main1A} and~\ref{thm:main1B}, the EPD kernel
+superposition~\eqref{eq:psi-epd} solves the exact linear hyperbolic wave
+equation $2(3+u+v)\psi_{uv} + \psi_u + \psi_v = 0$, makes the
+path-2 lapse~\eqref{eq:eta-epd} smooth on $M_0$ and continuous up to
+$\{v=0\}$, and verifies $\Ric(g_{p_*,\alpha}) = 0$ identically
+(Proposition~\ref{prop:vacuum}). At $z_0 = (0,-1/2,0,0)$, the small
+amplitude $a_0(p_*) \le 10^{-3}$ forces the $6\times 6$ semi-orthonormal
+Riemann bivector matrix to decompose into two nonzero $1\times 1$ blocks
+and two strictly negative-determinant $2\times 2$ blocks, proving trivial
+bivector kernel and zero curvature-kernel tangent vectors
+(Theorem~\ref{thm:non-special}). Passing to the normalized optical
+coordinate $v_{\opt}(v) \in (-1,0)$ and outgoing coordinate
+$u_{\aff}(u) = \sqrt{2+u}$ yields an intrinsic polarized double-null tidal
+structure with $H_{\conn} \in L^2(-1,0)$ and establishes inextendibility
+above $p_*$ (and at $p_*$ when $\alpha=0$) via
+Theorem~\ref{thm:obstruction} (Proposition~\ref{prop:szekeres-inext}).
+Conversely, a general regularized even-reflection theorem across $\{w=0\}$
+in the $(u, v_{\opt}, x, y)$ coordinates constructs explicit proper future
+$C^0 \cap W^{1,p}_{\loc}$ extensions for every $1 \le p < p_*$ (and
+$p = p_*$ when $\alpha = 2/p_*$), completing the exact spectrum
+classification (Theorem~\ref{thm:even-reflection}).
+
+\section{Low-Regularity Extensions and Intrinsic Tidal Structures}%
+\label{sec:framework}
+
+\subsection{Extensions, future boundary, and compact causal diamonds}
+
+Throughout this paper, all smooth manifolds are four-dimensional, real, and
+$C^\infty$ unless stated otherwise, and $\R^4$ is indexed by
+$\{0,1,2,3\}$ with decomposition $y = (y_0, y') \in \R \times \R^3$.
+A \emph{continuous Lorentzian metric} $g_{\ext}$ on a smooth four-manifold
+$M_{\ext}$ is a continuous symmetric nondegenerate covariant $(0,2)$-tensor
+field of signature $(-,+,+,+)$. In any smooth chart
+$c \colon U_c \to \R^4$ of the maximal $C^\infty$ atlas, its component
+matrix is denoted $\tilde{g}_{\mu\nu}(y)$. We say that $g_{\ext}$ lies in
+$C^0 \cap W^{1,p}_{\loc}$ ($1 \le p < \infty$) if in every smooth chart $c$
+of the maximal $C^\infty$ atlas there exist functions
+$D_{\sigma\mu\nu} \colon \R^4 \to \R$ ($\sigma,\mu,\nu \in \{0,1,2,3\}$)
+such that $D_{\sigma\mu\nu} \in L^p(K)$ for every compact $K \subseteq
+c(U_c)$ and
+\begin{equation}\label{eq:weak-deriv}
+  \int_{\R^4} \tilde{g}_{\mu\nu}(y)\,\partial_\sigma \varphi(y)\,dy
+  = -\int_{\R^4} D_{\sigma\mu\nu}(y)\,\varphi(y)\,dy
+\end{equation}
+for all $\varphi \in C_c^\infty(c(U_c))$.
+
+Let $(M,g,T)$ be a smooth four-dimensional Lorentzian manifold equipped
+with a continuous timelike vector field $T$ ($g(T,T) < 0$). A \emph{proper
+$C^0$ Lorentzian extension} of $(M,g)$ is an isometric smooth open
+embedding $\iota \colon M \hookrightarrow M_{\ext}$ into a connected
+Hausdorff smooth four-manifold $(M_{\ext}, g_{\ext})$ equipped with a
+continuous Lorentzian metric $g_{\ext}$ such that
+$\iota(M) \neq M_{\ext}$. It is a \emph{proper $C^0 \cap W^{1,p}_{\loc}$
+extension} if $1 \le p < \infty$ and $g_{\ext}$ satisfies
+\eqref{eq:weak-deriv} in every smooth chart. Following
+Sbierski~\cite{Sbierski2018,Sbierski2026}, the \emph{future timelike
+boundary} $\partial^+ \iota(M) \subseteq M_{\ext}$ consists of all points
+$p_{\ext} \notin \iota(M)$ for which there exists a smooth curve
+$\gamma \colon \R \to M_{\ext}$ with $\gamma(1) = p_{\ext}$ such that
+$g_{\ext}(\dot{\gamma}(s),\dot{\gamma}(s)) < 0$ for all $s \in [0,1]$, and
+for every $s \in [0,1)$ one has $\gamma(s) = \iota(x(s))$ with
+$g_{\ext}(d\iota(T(x(s))), \dot{\gamma}(s)) < 0$. We say $(M,g,T)$ is
+\emph{future $C^0 \cap W^{1,p}_{\loc}$-extendible} if it admits a proper
+$C^0 \cap W^{1,p}_{\loc}$ extension with $\partial^+ \iota(M) \neq
+\emptyset$, and define $S_+(M,g,T)$ by~\eqref{eq:spectrum-def}.
+
+Finally, $(M,g,T)$ has \emph{compact smooth causal diamonds} if for every
+pair $x_0, x_1 \in M$, the set of all points lying on smooth
+future-directed $g$-timelike curves $\beta \colon \R \to M$ from
+$\beta(0) = x_0$ to $\beta(1) = x_1$ has compact closure in $M$.
+
+\subsection{Intrinsic polarized double-null tidal structures}
+
+For two $1$-forms $\alpha, \beta$ at $x \in M$, write their wedge
+$2$-form as
+$(\alpha \wedge \beta)(u,v) \coloneqq \alpha(u)\beta(v) -
+\alpha(v)\beta(u)$, and for a Levi-Civita connection $D$ write
+$(D_X \alpha)(Y) = X(\alpha(Y)) - \alpha(D_X Y)$.
+
+\begin{definition}[Intrinsic polarized double-null tidal structure]%
+\label{def:tidal-structure}
+Let $(M,g,T)$ be a smooth four-dimensional time-oriented Lorentzian
+manifold and let $q_{\conn} > 1$. An \emph{intrinsic polarized
+double-null tidal structure} on $(M,g,T)$ with connection integrability
+exponent $q_{\conn}$ consists of a constant $V_{\max} > 0$, smooth
+functions $V_{\opt} \colon M \to (-V_{\max},0)$ and
+$U_{\aff} \colon M \to (0,\infty)$, smooth $1$-forms $w_0, e_1, e_2$ on
+$M$, a positive lapse function $\lambda \colon M \to (0,\infty)$ bounded
+above by a continuous function $\Phi \colon \R \to \R$, measurable
+nonnegative functions $H_{\opt}, H_{\conn}, H_{\rem} \colon \R \to
+[0,\infty)$, a constant $C_{\opt} \ge 0$, and a nonnegative function
+$R_{\low} \colon \R \to [0,\infty)$ continuous on $(-V_{\max},0)$,
+satisfying:
+\begin{enumerate}[label=\textup{(T\arabic*)},leftmargin=2.8em]
+  \item \emph{Semi-orthonormal metric decomposition:} For all $x \in M$
+    and $u,v \in T_x M$,
+    \[
+      g_x(u,v) = w_0(u)\,dV_{\opt}(v) + dV_{\opt}(u)\,w_0(v)
+        + e_1(u)e_1(v) + e_2(u)e_2(v).
+    \]
+  \item \emph{Collinear outgoing null $1$-form and bounded lapse:} For all
+    $x \in M$, $w_0 = -\lambda(x)\,dU_{\aff}$ with
+    $0 < \lambda(x) \le \Phi(U_{\aff}(x))$, and $dV_{\opt}(u) > 0$ on
+    every future-directed $g$-timelike vector $u \in T_x M$.
+  \item \emph{Future completeness away from $\{V_{\opt}=0\}$:} For any
+    $\tau_0, \delta > 0$, any $C_{\spd} \in \R$, and any $C^1$ curve
+    $\sigma \colon (0,\tau_0] \to M$ such that for all
+    $s \in (0,\tau_0]$,
+    $V_{\opt}(\sigma(\tau_0)) \le V_{\opt}(\sigma(s)) \le -\delta$,
+    $U_{\aff}(\sigma(\tau_0)) \le U_{\aff}(\sigma(s)) \le
+    U_{\aff}(\sigma(\tau_0)) + C_{\spd}\tau_0$, and
+    \[
+      |dV_{\opt}(\dot{\sigma}(s))| + |dU_{\aff}(\dot{\sigma}(s))|
+      + |e_1(\dot{\sigma}(s))| + |e_2(\dot{\sigma}(s))| \le C_{\spd},
+    \]
+    the limit $\lim_{s \downarrow 0} \sigma(s)$ exists in $M$.
+  \item \emph{Ray ODE bounds:} $H_{\opt} \in L^1(-V_{\max},0)$, and for
+    every Levi-Civita connection $D$ of $g$ and every differentiable
+    future-directed $g$-timelike vector field $X$ at $x \in M$,
+    \begin{align*}
+      |(D_X dU_{\aff})(X)| &\le dU_{\aff}(X)\Bigl(H_{\opt}(V_{\opt}(x))\,dV_{\opt}(X)
+        + \frac{C_{\opt}}{U_{\aff}(x)^2}\,dU_{\aff}(X)\Bigr), \\
+      |(D_X dV_{\opt})(X)| &\le dV_{\opt}(X)\Bigl(H_{\opt}(V_{\opt}(x))\,dV_{\opt}(X)
+        + C_{\opt}\,dU_{\aff}(X)\Bigr).
+    \end{align*}
+  \item \emph{Dual-exponent band-uniform connection bounds:}
+    $H_{\conn} \in L^{q_{\conn}}(-V_{\max},0)$, and for every band
+    $0 < U_1 \le U_2$ there exists $C_{\band} \ge 0$ such that whenever
+    $U_{\aff}(x) \in [U_1, U_2]$ and $X, Y$ are vector fields with $Y$
+    differentiable at $x$, writing
+    $N(v) \coloneqq |dV_{\opt}(v)| + |dU_{\aff}(v)| + |e_1(v)| + |e_2(v)|$,
+    \begin{multline*}
+      |(D_X dV_{\opt})(Y)| + |(D_X dU_{\aff})(Y)|
+      + |(D_X e_1)(Y)| + |(D_X e_2)(Y)| \\
+      \le C_{\band}\bigl(1 + H_{\conn}(V_{\opt}(x))\bigr)\,N(X_x)\,N(Y_x).
+    \end{multline*}
+  \item \emph{Polarized $8$-term lowered Riemann decomposition and
+    one-signed tidal lower bound:} $H_{\rem} \in L^1(-V_{\max},0)$, and for
+    every band $0 < U_1 \le U_2$ there exist constants $c_{\low,\band} > 0$
+    and $C_{\rem,\band} \ge 0$ such that at every $x \in M$ with
+    $U_{\aff}(x) \in [U_1, U_2]$ there exist scalars
+    $R_{0101}, R_{0202}, R_{0303}, R_{1313}, R_{2323}, R_{0212}, R_{0313}
+    \in \R$ obeying
+    \begin{align}
+      c_{\low,\band}\,R_{\low}(V_{\opt}(x)) &\le R_{1313}, \label{eq:tidal-lower} \\
+      |R_{0101}| + |R_{0202}| + |R_{0303}| + |R_{2323}|
+      + |R_{0212}| + |R_{0313}| &\le C_{\rem,\band}\,H_{\rem}(V_{\opt}(x)),
+      \label{eq:rem-upper}
+    \end{align}
+    and the lowered Riemann tensor
+    $R_x(u_1,u_2,u_3,u_4) = g_x(R(u_1,u_2)u_3, u_4)$ decomposes as
+    \begin{equation}\label{eq:R-decomp}
+    \begin{aligned}
+      R_x &= R_{0101}\,(w_0\wedge dV_{\opt})^{\otimes 2}
+        + R_{0202}\,(w_0\wedge e_1)^{\otimes 2}
+        + R_{0303}\,(w_0\wedge e_2)^{\otimes 2} \\
+      &\quad - R_{1313}\,(dV_{\opt}\wedge e_1)^{\otimes 2}
+        + R_{1313}\,(dV_{\opt}\wedge e_2)^{\otimes 2}
+        + R_{2323}\,(e_1\wedge e_2)^{\otimes 2} \\
+      &\quad + R_{0212}\,\bigl((w_0\wedge e_1)\otimes(dV_{\opt}\wedge e_1)
+        + (dV_{\opt}\wedge e_1)\otimes(w_0\wedge e_1)\bigr) \\
+      &\quad + R_{0313}\,\bigl((w_0\wedge e_2)\otimes(dV_{\opt}\wedge e_2)
+        + (dV_{\opt}\wedge e_2)\otimes(w_0\wedge e_2)\bigr).
+    \end{aligned}
+    \end{equation}
+\end{enumerate}
+\end{definition}
+
+Note that in~\eqref{eq:R-decomp}, the incoming tidal block is traceless
+($R_{1212} = -R_{1313}$) and polarized (no cross-polarization
+$R_{1213}$), matching the structure of polarized double-null vacuum
+metrics, while no symmetry or vacuum equation is assumed globally on
+$(M,g)$ or on any extension $(M_{\ext},g_{\ext})$.
+
+\section{Boundary Chart, Boost Algebra, and Shifted-Graph Regularity}%
+\label{sec:core-tools}
+
+\subsection{First-exit Lipschitz boundary graph chart}
+
+Let $\eta_{\mathrm{Mink}} = \diag(-1,1,1,1)$ be the Minkowski metric
+matrix. For $f \colon \R^3 \to \R$ and $r, h > 0$, define the open and
+closed under-graph collars
+\begin{align*}
+  U_{\col}(f,r,h) &\coloneqq \{(y_0,y') \in \R \times \R^3 :
+    \|y'\| < r,\; f(y') - h < y_0 < f(y')\}, \\
+  K_{\col}(f,r,h) &\coloneqq \{(y_0,y') \in \R \times \R^3 :
+    \|y'\| \le r,\; f(y') - h \le y_0 \le f(y')\}.
+\end{align*}
+
+\begin{proposition}[First-exit $2$-Lipschitz boundary graph chart]%
+\label{prop:first-exit}
+Let $\iota \colon (M,g) \hookrightarrow (M_{\ext},g_{\ext})$ be a proper
+$C^0$ Lorentzian extension of a smooth four-dimensional time-oriented
+spacetime $(M,g,T)$ with compact smooth causal diamonds, and let
+$p_{\ext} \in \partial^+\iota(M)$. Then there exist a smooth chart
+$c \colon U_c \to \R^4$ around $p_{\ext}$ with $c(p_{\ext}) = 0$, constants
+$R_0, r, \tau_0 > 0$, and a global $2$-Lipschitz function $f \colon \R^3
+\to \R$ with $f(0) = 0$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+  \item $B(0,R_0) \subseteq c(U_c)$, $\tilde{g}(0) = \eta_{\mathrm{Mink}}$,
+    and for all $y \in B(0,R_0)$ and $a,b \in \{0,1,2,3\}$,
+    $|\tilde{g}_{ab}(y) - (\eta_{\mathrm{Mink}})_{ab}| \le 1/500$,
+    $|\tilde{g}^{ab}(y) - (\eta_{\mathrm{Mink}})_{ab}| \le 1/500$, and
+    $\det \tilde{g}(y) \neq 0$.
+  \item $K_{\col}(f, r, 2\tau_0) \subseteq B(0,R_0)$ and
+    $U_{\col}(f, r, 2\tau_0) \subseteq c(\iota(M) \cap U_c)$.
+  \item For every $y' \in \overline{B}(0,r)$, the graph point
+    $(f(y'), y')$ lies in $B(0,R_0)$ and
+    $c^{-1}(f(y'),y') \notin \iota(M)$.
+  \item On $U_{\col}(f, r, 2\tau_0)$, the coordinate vector field
+    $\partial_{y_0}$ is future-directed with respect to $d\iota(T)$:
+    $g_{\ext}(d\iota(T), \partial_{y_0}) < 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Pick a smooth $g_{\ext}$-timelike curve $\gamma \colon \R \to M_{\ext}$
+witnessing $p_{\ext} = \gamma(1) \in \partial^+\iota(M)$. Applying a
+Gram--Schmidt orthonormalization of $g_{\ext}$ at $p_{\ext}$ aligned with
+$\dot{\gamma}(1)$ and composing a smooth chart with the resulting linear
+isomorphism produces a chart $c$ with $c(p_{\ext}) = 0$,
+$\tilde{g}(0) = \eta_{\mathrm{Mink}}$, and
+$F'(1) = c_{\mathrm{vel}}\,\partial_{y_0}$ ($c_{\mathrm{vel}} > 0$), where
+$F \coloneqq c \circ \gamma$. Continuity of $\tilde{g}$ and $\tilde{g}^{-1}$
+yields~(i) on a sufficiently small ball $B(0,R_0)$. Inside $B(0,R_0)$, any
+smooth curve $\alpha(t) = (t, x(t))$ with spatial slope
+$\|\dot{x}(t)\| \le 3/4$ is strictly $g_{\ext}$-timelike (since
+$\tilde{g}_{00} \le -1 + 1/500$ while all other entries stay within
+$1/500$ of $\eta_{\mathrm{Mink}}$). Moreover, if such a curve lies inside
+$c(\iota(M))$ and $\partial_{y_0}$ is future-directed with respect to
+$d\iota(T)$ at its initial endpoint, then continuity and nonvanishing of
+$g_{\ext}(d\iota(T), \dot{\alpha})$ force $\alpha$ to be future-directed
+throughout.
+
+Because $F(1) = 0$ and $F'(1) = c_{\mathrm{vel}}\,\partial_{y_0}$, choose
+$\delta_s > 0$ small enough that for all $s \in [1-\delta_s, 1)$,
+$F(s) \in B(0,R_0/4)$, $\|F'(s) - c_{\mathrm{vel}}\,\partial_{y_0}\| \le
+\frac{1}{32}c_{\mathrm{vel}}$ (hence $\|F'(s)'\| \le \frac{1}{31}F'(s)^0$
+and, by the mean value theorem, $\|F(s)'\| \le \frac{1}{31}(-F(s)^0)$), and
+$\partial_{y_0}$ is future-directed at $F(s)$. Set
+$s_{\mathrm{anc}} \coloneqq 1 - \delta_s$ and
+$h_0 \coloneqq -F(s_{\mathrm{anc}})^0 / 4 > 0$, so that $4h_0 < R_0/4$,
+$F(s_{\mathrm{anc}})^0 = -4h_0$, and
+$\|F(s_{\mathrm{anc}})'\| \le \frac{4}{31}h_0$. By the intermediate value
+theorem, pick $s_{\mathrm{base}} \in (s_{\mathrm{anc}}, 1)$ with
+$F(s_{\mathrm{base}})^0 = -h_0$ and
+$\|F(s_{\mathrm{base}})'\| \le \frac{1}{31}h_0$, and write
+$q_{\mathrm{base}} \coloneqq F(s_{\mathrm{base}}) \in c(\iota(M))$.
+
+The boundary graph is constructed in two local steps from a common
+\emph{fixed-endpoint homotopy no-exit principle}: if two smooth curves
+$\beta_0, \alpha_1 \colon [0,1] \to B(0,R_0)$ of spatial slope $\le 3/4$
+share fixed endpoints $c(\iota(x_0)), c(\iota(x_1))$ where $\partial_{y_0}$
+is future-directed at $x_0$, and $\beta_0([0,1]) \subset c(\iota(M))$, then
+the linear homotopy $(1-s)\beta_0 + s\alpha_1$ remains inside $B(0,R_0)$
+with spatial slope $\le 3/4$ and stays inside $c(\iota(M))$ for all
+$s \in [0,1]$; indeed, if a first exit parameter existed, the preimages of
+the preceding interior curves would lie in a compact smooth causal diamond
+of $M$ between $x_0$ and $x_1$, preventing convergence to
+$\partial c(\iota(M))$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item \emph{Restricted lower-cone inclusion:} Let $(z_0, z')$ satisfy
+    $-h_0 \le z_0 < 0$, $\|z'\| \le h_0/8$, and $2\|z'\| < -z_0$. Choose
+    $s_{\mathrm{top}} \in (s_{\mathrm{anc}}, 1)$ close enough to~$1$ that
+    $-t_{\mathrm{top}} \coloneqq -F(s_{\mathrm{top}})^0 <
+    \min\bigl((-z_0 - 2\|z'\|)/4,\, -z_0/2\bigr)$. Then both legs of the
+    three-point broken spatial line from
+    $F(s_{\mathrm{anc}}) = (-4h_0, F(s_{\mathrm{anc}})')$ through
+    $(z_0, z')$ to $F(s_{\mathrm{top}}) = (t_{\mathrm{top}}, F(s_{\mathrm{top}})')$
+    have slope $\le 5/8$: the lower leg has slope at most
+    $(h_0/8 + \frac{4}{31}h_0)/(3h_0) < 5/8$, and the upper leg satisfies
+    $(\frac{1}{31}(-t_{\mathrm{top}}) + \|z'\|)/(t_{\mathrm{top}} - z_0)
+    \le 5/8$. Smoothing the corner yields a smooth curve $\alpha_1$ in
+    $B(0,R_0)$ of slope $\le 3/4$ passing through $(z_0, z')$ and sharing
+    endpoints $F(s_{\mathrm{anc}}), F(s_{\mathrm{top}})$ with the stem
+    segment $\beta_0 = F|_{[s_{\mathrm{anc}}, s_{\mathrm{top}}]} \subset
+    c(\iota(M))$. By the homotopy no-exit principle,
+    $(z_0, z') \in c(\iota(M))$.
+  \item \emph{Local $2$-Lipschitz comparison with common lower anchor:}
+    Set $r = \tau_0 \coloneqq h_0/64$. Suppose
+    $-h_0/8 \le z_0, T_{\mathrm{hi}} \le h_0/8$,
+    $\|y'_1\|, \|y'_2\| \le r$, $z_0 + 2\|y'_2 - y'_1\| < T_{\mathrm{hi}}$,
+    and $[-h_0/4, T_{\mathrm{hi}}] \times \{y'_2\} \subset c(\iota(M))$.
+    Because the compact vertical segment
+    $[-h_0/4, T_{\mathrm{hi}}] \times \{y'_2\}$ lies in the open set
+    $c(\iota(M))$, it admits an open $\varepsilon_{\mathrm{seg}}$-thickening
+    inside $c(\iota(M))$. Smoothing the broken line from the common anchor
+    $q_{\mathrm{base}} = (-h_0, F(s_{\mathrm{base}})')$ through
+    $(-h_0/4, y'_2)$ to $(T_{\mathrm{hi}}, y'_2)$ within
+    $\min(\varepsilon_{\mathrm{seg}}/2, h_0/64)$ produces a smooth curve
+    $\beta_0 \subset B(0,R_0)$ of slope $\le 3/4$ whose lower part on
+    $[-h_0, -h_0/4]$ stays in the lower cone of~(a) and whose upper part
+    stays in the $\varepsilon_{\mathrm{seg}}$-thickening, so
+    $\beta_0([0,1]) \subset c(\iota(M))$. Similarly, smoothing the broken
+    line from $q_{\mathrm{base}}$ through $(z_0, y'_1)$ to
+    $(T_{\mathrm{hi}}, y'_2)$ yields a smooth curve $\alpha_1 \subset
+    B(0,R_0)$ through $(z_0, y'_1)$ with the same fixed endpoints
+    $q_{\mathrm{base}}$ and $(T_{\mathrm{hi}}, y'_2)$, whose lower leg has
+    slope at most $(h_0/64 + \frac{1}{31}h_0)/(\frac{7}{8}h_0) < 5/8$ and
+    whose upper leg has slope $< 1/2 < 5/8$, hence slope $\le 3/4$ after
+    smoothing. Homotopy no-exit then gives $(z_0, y'_1) \in c(\iota(M))$.
+\end{enumerate}
+
+For each $y' \in \overline{B}(0,r)$, define the compact exit set
+$E(y') \coloneqq \{t \in [-h_0/4, h_0/8] : (t, y') \notin c(\iota(M))\}$
+and set $f_0(y') \coloneqq \inf E(y')$. For every
+$T_{\mathrm{hi}} \in (2\|y'\|, h_0/8]$, if
+$[-h_0/4, T_{\mathrm{hi}}] \times \{y'\} \subset c(\iota(M))$, applying~(b)
+with $(z_0, y'_1) = (0,0)$ would give $0 = c(p_{\ext}) \in c(\iota(M))$, a
+contradiction; thus $E(y')$ is nonempty with $f_0(y') \in E(y')$ and
+$f_0(y') \le 2\|y'\|$. Conversely, step~(a) contains
+$[-h_0/4, -2\|y'\|) \times \{y'\}$, giving $-2\|y'\| \le f_0(y')$ (in
+particular $f_0(0) = 0$) and
+$[-h_0/4, f_0(y')) \times \{y'\} \subset c(\iota(M))$. Applying~(b) to any
+$y'_1, y'_2 \in \overline{B}(0,r)$ with $T_{\mathrm{hi}} \uparrow f_0(y'_2)$
+yields $f_0(y'_1) \ge f_0(y'_2) - 2\|y'_2 - y'_1\|$; by symmetry $f_0$ is
+$2$-Lipschitz on $\overline{B}(0,r)$. Extending $f_0$ globally to a
+$2$-Lipschitz function $f \colon \R^3 \to \R$ (via McShane--Whitney
+extension) and observing that
+$f(y') - 2\tau_0 \ge -2r - 2\tau_0 = -h_0/16 > -h_0/4$ on $\overline{B}(0,r)$
+yields~(ii)--(iii). Finally, every point $(y_0, y') \in U_{\col}(f,r,2\tau_0)$
+connects inside $c(\iota(M))$ along its vertical segment down to
+$(-h_0/4, y')$ and thence inside the lower cone of~(a) to $q_{\mathrm{base}}$;
+since $g_{\ext}(d\iota(T), \partial_{y_0})$ is continuous, nonvanishing
+(both vectors are timelike), and negative at $q_{\mathrm{base}}$, it stays
+negative throughout $U_{\col}(f,r,2\tau_0)$, establishing~(iv).
+\end{proof}
+
+\subsection{Boost-invariant null bivector algebra and \texorpdfstring{$(1+q)^{-4}$}{boost} damping}
+
+Fix a symmetric invertible $4\times 4$ matrix $G$ whose inverse
+$G^{-1} = (G^{ab})$ satisfies
+$|G^{ab} - (\eta_{\mathrm{Mink}})_{ab}| \le 1/500$ for all $a,b$, with
+$-2 \le G_{00} < 0$. Suppose four covectors $w_0, \xi, e_1, e_2 \in \R^4$
+decompose $G$ as
+\begin{equation}\label{eq:G-decomp}
+  G_{ab} = w_{0,a}\xi_b + \xi_a w_{0,b} + e_{1,a} e_{1,b} + e_{2,a} e_{2,b}.
+\end{equation}
+Writing $C$ for the $4\times 4$ matrix with rows $(w_0,\xi,e_1,e_2)$ and
+$J$ for the semi-orthonormal Gram matrix with $J_{01}=J_{10}=J_{22}=J_{33}=1$
+and all other entries zero, we have $G = C^\top J C$ and $J^2 = I_4$, which
+automatically forces $C G^{-1} C^\top = J$: that is, $w_0$ and $\xi$ are
+$G^{-1}$-null with $G^{-1}(w_0,\xi) = 1$, $e_1, e_2$ are
+$G^{-1}$-orthonormal and $G^{-1}$-orthogonal to $\xi$.
+
+Assume $\xi_0 > 0$. Define the \emph{spatial gauge shifts}
+$\hat{e}_A \coloneqq e_A - (e_{A,0}/\xi_0)\xi$ ($A \in \{1,2\}$), the
+\emph{normalized incoming null bivectors}
+\begin{equation}\label{eq:norm-bivector}
+  (\widehat{W}_A)_{ab}
+  \coloneqq \xi_0^{-1}\bigl(\xi_b e_{A,a} - \xi_a e_{A,b}\bigr)
+  = \xi_0^{-1}\bigl(\xi_b \hat{e}_{A,a} - \xi_a \hat{e}_{A,b}\bigr),
+\end{equation}
+and the \emph{relative screen boost scalar}
+$q \coloneqq (e_{1,0}/\xi_0)^2 + (e_{2,0}/\xi_0)^2 \ge 0$. Note the key
+gauge cancellation in~\eqref{eq:norm-bivector}: subtracting a multiple of
+$\xi$ leaves $\xi \wedge e_A$ invariant while forcing $\hat{e}_{A,0} = 0$.
+Write $\|W\|_{\Frob}^2 = \sum_{a,b} W_{ab}^2$ and
+$\langle W, B \rangle_{\Frob} = \sum_{a,b} W_{ab} B_{ab}$ for the
+Euclidean Frobenius inner product on $4\times 4$ matrices.
+
+\begin{lemma}[Boost-invariant null bivector bounds]\label{lem:boost-bivectors}
+Under the $(1/500)$-nearly-Minkowski hypothesis on $G^{-1}$ and the
+$G^{-1}$-pairing relations implied by~\eqref{eq:G-decomp} with
+$\xi_0 \neq 0$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+  \item Every $G^{-1}$-null covector $\alpha \in \R^4$ satisfies
+    $\frac{125}{63}\alpha_0^2 \le \sum_{a=0}^{3} \alpha_a^2
+    \le \frac{125}{62}\alpha_0^2$; in particular $|\alpha_a| \le 2|\alpha_0|$.
+  \item For $A \in \{1,2\}$, $\hat{e}_A$ satisfies $\hat{e}_{A,0} = 0$,
+    $|\hat{e}_{A,a}| \le 2$, and the normalized null bivectors obey
+    \[
+      \frac{39}{10} \le \|\widehat{W}_A\|_{\Frob}^2 \le \frac{41}{10},
+      \qquad
+      \bigl|\langle \widehat{W}_1, \widehat{W}_2 \rangle_{\Frob}\bigr|
+      \le \frac{1}{20},
+    \]
+    and consequently
+    \begin{equation}\label{eq:principal-30}
+      \|\widehat{W}_1\|_{\Frob}^4 + \|\widehat{W}_2\|_{\Frob}^4
+      - 2\,\langle \widehat{W}_1, \widehat{W}_2 \rangle_{\Frob}^2
+      \ge 30.
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), expanding $0 = G^{ab}\alpha_a\alpha_b$ against
+$\eta_{\mathrm{Mink}}^{ab}\alpha_a\alpha_b = -2\alpha_0^2 + \sum_a \alpha_a^2$
+and using $|\sum_{a,b} (G^{ab} - \eta_{\mathrm{Mink}}^{ab})\alpha_a\alpha_b|
+\le \frac{1}{500}(\sum_a |\alpha_a|)^2 \le \frac{4}{500}\sum_a \alpha_a^2
+= \frac{1}{125}\sum_a \alpha_a^2$ gives
+$(1 - \frac{1}{125})\sum_a \alpha_a^2 \le 2\alpha_0^2 \le
+(1 + \frac{1}{125})\sum_a \alpha_a^2$, which rearranges to
+$\frac{125}{63}\alpha_0^2 \le \sum_a \alpha_a^2 \le \frac{125}{62}\alpha_0^2$.
+
+For~(ii), because $\xi$ is $G^{-1}$-null and $G^{-1}$-orthogonal to $e_A$,
+the shifted covectors $\hat{e}_1, \hat{e}_2$ remain $G^{-1}$-orthonormal
+and $G^{-1}$-orthogonal to $\xi$ while satisfying $\hat{e}_{A,0} = 0$.
+Comparing $G^{-1}(\hat{e}_A, \hat{e}_A) = 1$,
+$G^{-1}(\hat{e}_1, \hat{e}_2) = 0$, and $G^{-1}(\xi, \hat{e}_A) = 0$ against
+$\eta_{\mathrm{Mink}}$ yields tight Euclidean bounds on $\|\hat{e}_A\|_2^2$,
+$|\langle \hat{e}_1, \hat{e}_2 \rangle_2|$, and
+$|\langle \xi/\xi_0, \hat{e}_A \rangle_2|$ completely independent of the
+boost $q$. Substituting these into the Lagrange identity
+$\langle \widehat{W}_A, \widehat{W}_B \rangle_{\Frob}
+= 2\bigl(\|\xi/\xi_0\|_2^2 \langle \hat{e}_A, \hat{e}_B \rangle_2
+- \langle \xi/\xi_0, \hat{e}_A \rangle_2 \langle \xi/\xi_0, \hat{e}_B \rangle_2\bigr)$
+yields $39/10 \le \|\widehat{W}_A\|_{\Frob}^2 \le 41/10$ and
+$|\langle \widehat{W}_1, \widehat{W}_2 \rangle_{\Frob}| \le 1/20$.
+Finally, $2(39/10)^2 - 2(1/20)^2 = 3042/100 - 1/200 = 6083/200 > 30$,
+proving~\eqref{eq:principal-30}.
+\end{proof}
+
+\begin{proposition}[Pointwise $(1+q)^{-4}$-damped curvature lower bound]%
+\label{prop:boost-lower}
+Assume the hypotheses of Lemma~\ref{lem:boost-bivectors}, together with
+$0 < b_{\min} \le \xi_0 \le b_{\max}$ and $-2 \le G_{00} < 0$. Suppose a
+$4$-tensor $R_{abcd}$ satisfies the polarized $8$-term decomposition
+\eqref{eq:R-decomp} in terms of $(w_0,\xi,e_1,e_2)$ with $R_{1313} \ge 0$.
+Define the boost-uniform remainder constant
+\begin{equation}\label{eq:rem-const}
+  C_{\mathrm{boost}}(b_{\min}, b_{\max})
+  \coloneqq 1200\,\bigl(1 + b_{\min}^{-1} + b_{\max}\bigr)^4.
+\end{equation}
+Then the Euclidean contraction against the $(1+q)^{-4}$-damped test tensor
+$(1+q)^{-4}(\widehat{W}_2 \otimes \widehat{W}_2 - \widehat{W}_1 \otimes
+\widehat{W}_1)$ obeys, uniformly for all $q \in [0,\infty)$,
+\begin{equation}\label{eq:boost-lower-bound}
+\begin{aligned}
+  &\frac{30\,\xi_0^2}{(1+q)^4}\,R_{1313}
+  - C_{\mathrm{boost}}(b_{\min}, b_{\max})\,
+    \bigl(|R_{0101}| + |R_{0202}| + |R_{0303}| + |R_{2323}|
+      + |R_{0212}| + |R_{0313}|\bigr) \\
+  &\qquad\qquad \le \sum_{a,b,c,d=0}^{3}
+    \frac{(\widehat{W}_2)_{ab}(\widehat{W}_2)_{cd}
+      - (\widehat{W}_1)_{ab}(\widehat{W}_1)_{cd}}{(1+q)^4}\,R_{abcd}.
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Since $(\xi \wedge e_A)_{ab} = -\xi_0 (\widehat{W}_A)_{ab}$, the two
+principal incoming tidal terms in~\eqref{eq:R-decomp} contract against
+$\widehat{W}_2 \otimes \widehat{W}_2 - \widehat{W}_1 \otimes \widehat{W}_1$
+to
+\[
+  \xi_0^2 R_{1313}\Bigl(
+    \|\widehat{W}_1\|_{\Frob}^4 + \|\widehat{W}_2\|_{\Frob}^4
+    - 2\,\langle \widehat{W}_1, \widehat{W}_2 \rangle_{\Frob}^2
+  \Bigr) \ge 30\,\xi_0^2\,R_{1313}
+\]
+by~\eqref{eq:principal-30} and $R_{1313} \ge 0$. For the six non-principal
+terms, set $M_b = 1 + b_{\min}^{-1} + b_{\max} \ge 1$. Because
+$\xi_0 \le M_b$ and $\xi_0^{-1} \le M_b$, Lemma~\ref{lem:boost-bivectors}(i)
+gives $\|\xi\|_2^2 \le \frac{125}{62}\xi_0^2 \le 3 M_b^2$. From
+\eqref{eq:G-decomp} at $(0,0)$,
+$2 w_{0,0}\xi_0 = G_{00} - e_{1,0}^2 - e_{2,0}^2 < 0$, so
+$0 < -w_{0,0} = (-G_{00})/(2\xi_0) + (\xi_0/2)q \le M_b(1 + q/2) \le
+M_b(1+q)$, and Lemma~\ref{lem:boost-bivectors}(i) applied to the null
+covector $w_0$ gives $\|w_0\|_2^2 \le \frac{125}{62}w_{0,0}^2 \le
+3 M_b^2(1+q)^2$. For $e_A = \hat{e}_A + (e_{A,0}/\xi_0)\xi$, the
+inequality $(x+y)^2 \le 2x^2 + 2y^2$ together with $\|\hat{e}_A\|_2^2 \le
+\frac{125}{124} \le 4$ and $(e_{A,0}/\xi_0)^2 \le q$ gives
+$\|e_A\|_2^2 \le 2\|\hat{e}_A\|_2^2 + 2 q\|\xi\|_2^2 \le
+8 M_b^2(1+q)$.
+
+Using $\|u \wedge v\|_{\Frob}^2 \le 2\|u\|_2^2 \|v\|_2^2$ and
+$1 \le (1+q)$, each of the six simple wedge bivectors satisfies
+$\|B\|_{\Frob} \le K_B M_b^2(1+q)^2$ with explicit constants:
+$K_{w_0\wedge\xi} = 5$ (since $2\cdot 3\cdot 3 = 18 \le 25$),
+$K_{w_0\wedge e_A} = 7$ (since $2\cdot 3\cdot 8 = 48 \le 49$),
+$K_{\xi\wedge e_A} = 7$ (since $2\cdot 3\cdot 8 = 48 \le 49$), and
+$K_{e_1\wedge e_2} = 12$ (since $2\cdot 8\cdot 8 = 128 \le 144$).
+By Cauchy--Schwarz and $\|\widehat{W}_A\|_{\Frob}^2 \le 41/10$, any pair of
+bivectors $B_1, B_2$ obeys
+\[
+  \bigl|\langle \widehat{W}_2, B_1 \rangle_{\Frob}
+        \langle \widehat{W}_2, B_2 \rangle_{\Frob}
+      - \langle \widehat{W}_1, B_1 \rangle_{\Frob}
+        \langle \widehat{W}_1, B_2 \rangle_{\Frob}\bigr|
+  \le \frac{41}{5}\,\|B_1\|_{\Frob}\,\|B_2\|_{\Frob}.
+\]
+Multiplying by $(1+q)^{-4}$ cancels $(1+q)^4$ completely, and every
+diagonal block coefficient is bounded by
+$\frac{41}{5}\cdot 12^2 = 1180.8 < 1200$ while each symmetric mixed block
+($R_{0212}, R_{0313}$, contributing two identical pairings) has
+coefficient bounded by $2\cdot \frac{41}{5}\cdot 7\cdot 7 = 803.6 < 1200$.
+This establishes~\eqref{eq:boost-lower-bound} with
+$C_{\mathrm{boost}}(b_{\min}, b_{\max}) = 1200 M_b^4$.
+\end{proof}
+
+\subsection{Shifted-graph curvature integral and \texorpdfstring{$L^p$}{Lp} regularity}
+
+Given a chart metric $\tilde{g}$, a $4$-index test array
+$T_{\test}(y)_{abcd}$, a Lipschitz graph $f \colon \R^3 \to \R$, a smooth
+spatial cutoff $\chi \in C_c^\infty(B(0,r))$, and $\tau_0 > 0$, define for
+$\tau \in (0,\tau_0)$ the \emph{shifted-graph curvature integral}
+\begin{equation}\label{eq:shifted-curv-int}
+  \mathcal{I}_{T,\chi}(\tau)
+  \coloneqq \int_{\R^3} \chi(y') \biggl(
+    \int_{\tau}^{\tau_0}
+      \sum_{a,b,c,d=0}^{3}
+      T_{\test}(f(y')-s, y')_{abcd}\,
+      \widetilde{R}_{abcd}(f(y')-s, y')\,ds
+  \biggr) dy',
+\end{equation}
+where $\widetilde{R}_{abcd}$ is the lowered coordinate Riemann tensor of
+$\tilde{g}$ in the chart. Note that~\eqref{eq:shifted-curv-int} is a
+Euclidean coordinate component sum against $T_{\test}$.
+
+\begin{theorem}[Shifted-graph $L^p$ curvature regularity, $2 \le p < \infty$]%
+\label{thm:shifted-lp}
+Let $r, \tau_0 > 0$, $2 \le p < \infty$, and let $q = p/(p-1) \in (1,2]$
+be the H\"older conjugate of $p$. Let $f \colon \R^3 \to \R$ be Lipschitz,
+$\chi \in C_c^\infty(B(0,r))$, and $U_{\col} = U_{\col}(f,r,2\tau_0)$,
+$K_{\col} = K_{\col}(f,r,2\tau_0)$. Suppose that $\tilde{g}$ is smooth on
+$U_{\col}$ with $|\tilde{g}_{\mu\nu}| \le C_g$, $|\tilde{g}^{\mu\nu}| \le 2$,
+$\det \tilde{g} \neq 0$ on $U_{\col}$, and admits weak chart derivatives
+$D_{\sigma\mu\nu} \in L^p(K_{\col})$ in the sense of~\eqref{eq:weak-deriv}
+on an open set containing $K_{\col}$. If $T_{\test}$ is $C^1$ on $U_{\col}$
+with $|T_{\test,abcd}| \le C_T$ on $U_{\col}$ and
+$\partial_e T_{\test,abcd} \in L^q(U_{\col})$ for all
+$e,a,b,c,d \in \{0,1,2,3\}$, then
+\[
+  \tau \longmapsto \mathcal{I}_{T,\chi}(\tau) \in L^p(0,\tau_0).
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Because $\tilde{g}$ is smooth on the open set $U_{\col}$, its classical
+partial derivatives $\partial_\sigma \tilde{g}_{\mu\nu}$ agree a.e.\ on
+$U_{\col}$ with the weak derivatives $D_{\sigma\mu\nu}$ and therefore lie
+in $L^p(U_{\col})$. Since $p \ge 2$ and $U_{\col}$ has finite volume,
+$\partial_\sigma \tilde{g}_{\mu\nu} \in L^2(U_{\col})$ as well; combined
+with the uniform bounds on $\tilde{g}$ and $\tilde{g}^{-1}$, every
+Christoffel symbol $\Gamma^\lambda_{\mu\nu}$ lies in $L^p(U_{\col}) \cap
+L^2(U_{\col})$, and every quadratic term $\Gamma \cdot \Gamma$ lies in
+$L^1(U_{\col})$.
+
+Expand the lowered coordinate Riemann tensor as
+$\widetilde{R}_{abcd} = \sum_\lambda \tilde{g}_{d\lambda}
+(\partial_a \Gamma^\lambda_{bc} - \partial_b \Gamma^\lambda_{ac}) + Q_{abcd}$,
+where $Q_{abcd}$ is quadratic in $\Gamma$ and satisfies
+$Q_{abcd} \in L^1(U_{\col})$. By Fubini's theorem and the bound
+$|T_{\test}| \le C_T$, the quadratic contribution to
+$\mathcal{I}_{T,\chi}(\tau)$ is uniformly bounded in $\tau \in (0,\tau_0)$
+by $C \|\chi\|_\infty \|Q\|_{L^1(U_{\col})}$, hence belongs to
+$L^p(0,\tau_0)$.
+
+For the principal derivative terms $\tilde{g}_{d\lambda} T_{\test,abcd}\,
+\partial_a \Gamma^\lambda_{bc}$, perform the volume-preserving shear
+change of variables $(s,y') \mapsto (f(y') - s, y')$. For $a = 0$,
+$\partial_{y_0} = -\partial_s$, so integrating by parts in $s$ on
+$(\tau, \tau_0)$ produces boundary terms at $s = \tau$ and $s = \tau_0$
+plus a bulk integral pairing $\Gamma \in L^p(U_{\col})$ against
+$\partial_s(\tilde{g}\,T_{\test}) \in L^q(U_{\col})$ (since
+$\partial \tilde{g} \in L^p \subseteq L^q$ for $p \ge 2$ and
+$\partial T_{\test} \in L^q(U_{\col})$). For spatial indices
+$a = j \in \{1,2,3\}$, the chain rule along the Lipschitz graph yields
+$\partial_{y_j} = \partial'_{y_j} + (\partial_j f(y'))\,\partial_s$ for
+a.e.\ $y'$ (by Rademacher's theorem, with $|\partial_j f| \le \lip(f)$).
+Integrating by parts in $y'_j$ (with zero spatial boundary terms because
+$\chi \in C_c^\infty(B(0,r))$) and in $s$ on $(\tau,\tau_0)$ expresses the
+entire derivative part of $\mathcal{I}_{T,\chi}(\tau)$ as the sum of:
+\begin{itemize}[leftmargin=1.8em]
+  \item bulk integrals pairing $L^p(U_{\col})$ against $L^q(U_{\col})$,
+    which are uniformly bounded in $\tau$ by H\"older's inequality;
+  \item fixed-slice boundary terms at $s = \tau_0$, which are independent
+    of $\tau$ and finite because the compact slice
+    $\{(f(y') - \tau_0, y') : y' \in \supp\chi\}$ lies strictly inside the
+    open collar $U_{\col}(f,r,2\tau_0)$ where $\tilde{g}$, $\Gamma$, and
+    $T_{\test}$ are continuous (hence constant in $\tau$ and in
+    $L^p(0,\tau_0)$);
+  \item moving-slice boundary terms at $s = \tau$ of the form
+    $\int_{\R^3} \tilde{\chi}(y')\,\psi(f(y')-\tau, y')\,
+    \Gamma^\lambda_{bc}(f(y')-\tau, y')\,dy'$ with bounded $\psi$ and
+    $\tilde{\chi} \in L^\infty_c(B(0,r))$.
+\end{itemize}
+By H\"older's inequality in $y'$ and Fubini's theorem in $(\tau, y')$, the
+$L^p(0,\tau_0)$ norm of each moving-slice boundary term is bounded by a
+constant multiple of $\|\Gamma^\lambda_{bc}\|_{L^p(U_{\col})} < \infty$.
+Hence $\mathcal{I}_{T,\chi} \in L^p(0,\tau_0)$.
+\end{proof}
+
+\section{Proof of the Polarized Double-Null Curvature Obstruction}%
+\label{sec:obstruction}
+
+We now prove Theorem~\ref{thm:obstruction}. Assume for contradiction that
+$(M,g,T)$ admits a proper future $C^0 \cap W^{1,p}_{\loc}$ extension
+$\iota \colon (M,g) \hookrightarrow (M_{\ext}, g_{\ext})$ ($2 < p < \infty$,
+$q_{\conn} = p/(p-1) \in (1,2)$) with a future boundary point
+$p_{\ext} \in \partial^+\iota(M)$. Let $c, R_0, r, \tau_0, f$ be given by
+Proposition~\ref{prop:first-exit}, and let $c_{\mathrm{pb}} = c \circ \iota$
+be the pullback chart on $M$ over $U_{\col} = U_{\col}(f,r,2\tau_0)$.
+Write $\xi_\mu = \partial_\mu(V_{\opt} \circ c_{\mathrm{pb}}^{-1})$ and
+$\zeta_\mu = \partial_\mu(U_{\aff} \circ c_{\mathrm{pb}}^{-1})$, and let
+$w_{0,\mu}, e_{1,\mu}, e_{2,\mu}$ be the chart components of $w_0, e_1, e_2$
+on $U_{\col}$.
+
+\subsection{Positive-measure vertical tube selection}
+
+\begin{proposition}[Uniform positive-measure vertical tube]%
+\label{prop:good-tube}
+In the setting above, there exist a measurable set
+$E_{\good} \subseteq \overline{B}(0, r/2)$ with
+$0 < \Vol_3(E_{\good}) < \infty$ and constants
+$0 < b_{\min} \le b_{\max}$, $0 < \zeta_{\min} \le \zeta_{\max}$,
+$0 < U_{\mathrm{lo}} \le U_{\mathrm{hi}}$, and $Q_{\max} \ge 0$ with
+$b_{\min}\tau_0 < V_{\max}$ such that for every $y' \in E_{\good}$ and
+every $s \in (0,\tau_0]$, at $y = (f(y') - s, y')$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+  \item $b_{\min} \le \xi_0(y) \le b_{\max}$,
+    $\zeta_{\min} \le \zeta_0(y) \le \zeta_{\max}$,
+    $U_{\mathrm{lo}} \le U_{\aff}(c_{\mathrm{pb}}^{-1}(y)) \le U_{\mathrm{hi}}$,
+    and $q(y) = (e_{1,0}(y)/\xi_0(y))^2 + (e_{2,0}(y)/\xi_0(y))^2 \le Q_{\max}$;
+  \item $V_{\opt}(c_{\mathrm{pb}}^{-1}(f(y')-\tau_0, y')) \le -b_{\min}\tau_0$
+    and $-b_{\max}\tau \le V_{\opt}(c_{\mathrm{pb}}^{-1}(f(y')-\tau, y'))$
+    for all $\tau \in (0,\tau_0)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\partial_\sigma \tilde{g}_{\mu\nu} \in L^p(U_{\col}) \subseteq
+L^1(U_{\col})$ and $|\tilde{g}^{\mu\nu}| \le 2$, the coordinate
+Christoffel acceleration $\mathcal{A}(y) = \sum_\lambda |\Gamma^\lambda_{00}(y)|$
+belongs to $L^1(U_{\col})$. By Fubini's theorem on the sheared collar
+$(0,\tau_0] \times \overline{B}(0,r/2)$, for Lebesgue-a.e.\
+$y' \in \overline{B}(0,r/2)$ the vertical integral
+$I_{\mathcal{A}}(y') \coloneqq \int_0^{\tau_0} \mathcal{A}(f(y')-s, y')\,ds$
+is finite. Fix such a vertical $y'$ and consider the smooth future-directed
+timelike curve $\gamma_{y'}(t) = c_{\mathrm{pb}}^{-1}(t, y')$ for
+$t \in [f(y')-\tau_0, f(y'))$.
+
+Along $\gamma_{y'}$, let $V(t) = V_{\opt}(\gamma_{y'}(t))$,
+$U(t) = U_{\aff}(\gamma_{y'}(t))$, $\xi_0(t) = \dot{V}(t) > 0$ (by
+\textup{(T2)} and Proposition~\ref{prop:first-exit}(iv)), and
+$\zeta_0(t) = \dot{U}(t)$. From \textup{(T1)}--\textup{(T2)} at $(0,0)$,
+$2(-\lambda\zeta_0)\xi_0 + e_{1,0}^2 + e_{2,0}^2 = \tilde{g}_{00} < 0$,
+which forces $\zeta_0(t) > 0$ and the algebraic boost bound
+\begin{equation}\label{eq:boost-collinear}
+  q = \Bigl(\frac{e_{1,0}}{\xi_0}\Bigr)^2
+    + \Bigl(\frac{e_{2,0}}{\xi_0}\Bigr)^2
+    \le \frac{2\lambda\zeta_0}{\xi_0}
+    \le \frac{2\,\Phi(U)\,\zeta_0}{\xi_0}.
+\end{equation}
+Since $\ddot{V} = (D_{\partial_0} dV_{\opt})(\partial_0) +
+\sum_\lambda \Gamma^\lambda_{00}\,\xi_\lambda$ and
+$|\xi_\lambda| \le 2\xi_0$ by Lemma~\ref{lem:boost-bivectors}(i),
+hypothesis~\textup{(T4)} implies
+\[
+  \Bigl|\frac{d}{dt}\log\xi_0(t)\Bigr|
+  \le H_{\opt}(V(t))\,\dot{V}(t) + C_{\opt}\,\dot{U}(t)
+    + 2\mathcal{A}(t,y'),
+\]
+and analogously, since $|\zeta_\lambda| \le 2\zeta_0$,
+\[
+  \Bigl|\frac{d}{dt}\log\zeta_0(t)\Bigr|
+  \le H_{\opt}(V(t))\,\dot{V}(t)
+    + \frac{C_{\opt}}{U(t)^2}\,\dot{U}(t) + 2\mathcal{A}(t,y').
+\]
+Integrating the second inequality from $t_0 = f(y') - \tau_0$ to any
+$t \in [t_0, f(y'))$ using $\int H_{\opt}(V)\,\dot{V}\,dt \le
+\|H_{\opt}\|_{L^1(-V_{\max},0)}$ and
+$\int \frac{\dot{U}}{U^2}\,dt \le U(t_0)^{-1}$ yields two-sided uniform
+bounds on $\log \zeta_0(t)$ along the entire vertical $\gamma_{y'}$!
+In particular, $\zeta_0(t)$ is bounded above and below by positive
+constants depending only on $y'$, so $U(t)$ stays in a compact interval
+$[U(t_0), U(t_0) + M_U(y')\tau_0] \subset (0,\infty)$. Plugging this finite
+total variation of $U$ into the $\log\xi_0$ inequality yields two-sided
+positive bounds on $\xi_0(t)$ along $\gamma_{y'}$, and
+\eqref{eq:boost-collinear} then bounds $q(t)$ uniformly along $\gamma_{y'}$.
+
+Next, we verify that $\lim_{t \uparrow f(y')} V(t) = 0$. Since $V(t)$ is
+strictly increasing and bounded above by $0$, the limit $V_* = \lim_{t
+\uparrow f(y')} V(t) \le 0$ exists. If $V_* < 0$, then setting
+$\delta = -V_*/2 > 0$ and parametrizing $\sigma(s) = \gamma_{y'}(f(y')-s)$
+for $s \in (0,\tau_0]$, the uniform bounds on $\xi_0, \zeta_0, q$,
+$\Phi(U)$, and $U$ guarantee that
+$|dV_{\opt}(\dot{\sigma})| + |dU_{\aff}(\dot{\sigma})| + |e_1(\dot{\sigma})|
++ |e_2(\dot{\sigma})|$ is uniformly bounded on $(0,\tau_0]$. By
+hypothesis~\textup{(T3)}, $\lim_{s \downarrow 0} \sigma(s) = x_{\lim}$
+exists in $M$, whence $\iota(x_{\lim}) = c^{-1}(f(y'),y') \in \iota(M)$,
+contradicting Proposition~\ref{prop:first-exit}(iii). Thus $V_* = 0$,
+which together with $b_1(y') \le \dot{V} \le b_2(y')$ gives
+$V(f(y')-\tau_0) \le -b_1(y')\tau_0$ and $V(f(y')-\tau) \ge -b_2(y')\tau$.
+
+Finally, for each $n \in \N_{\ge 1}$, let $E_n \subseteq \overline{B}(0,r/2)$
+be the set of $y'$ for which the uniform bounds
+$1/n \le \xi_0(f(y')-s, y') \le n$,
+$1/n \le \zeta_0(f(y')-s, y') \le n$, and
+$1/n \le U_{\aff}(c_{\mathrm{pb}}^{-1}(f(y')-s, y')) \le n$ hold for all
+rational $s \in \mathbb{Q} \cap (0,\tau_0]$ (and hence for all
+$s \in (0,\tau_0]$ by continuity along each vertical). Each $E_n$ is a
+countable intersection of measurable sets and therefore measurable, and
+$\bigcup_{n \ge 1} E_n$ contains the full-measure subset of
+$\overline{B}(0,r/2)$ where $I_{\mathcal{A}}(y') < \infty$. Hence some
+$E_{\good} = E_{n_0}$ has strictly positive finite measure; choosing
+$Q_{\max}$ from~\eqref{eq:boost-collinear} on $[1/n_0, n_0]$ (and
+shrinking $b_{\min} \le 1/n_0$ if necessary so $b_{\min}\tau_0 < V_{\max}$)
+yields~(i) and~(ii).
+\end{proof}
+
+\subsection{Triple-windowed boost-damped test tensor}
+
+To invoke Theorem~\ref{thm:shifted-lp}, we need a test tensor $T_{\test}$
+defined and $C^1$ across the \emph{entire} open collar $U_{\col}$ (not
+merely on the measurable tube $E_{\good}$), uniformly bounded on
+$U_{\col}$, and having partial derivatives in $L^{q_{\conn}}(U_{\col})$.
+Choose a smooth window cutoff $\eta_{[a,b]} \in C^\infty(\R; [0,1])$ equal
+to $1$ on $[a,b]$ and supported in $[a/2, 2b]$ for $0 < a \le b$. Using
+the parameters from Proposition~\ref{prop:good-tube}, define on $U_{\col}$
+\begin{equation}\label{eq:windowed-test}
+\begin{aligned}
+  T_{\test}(y)_{abcd}
+  &\coloneqq \eta_{[\zeta_{\min},\zeta_{\max}]}(\zeta_0(y))^2\,
+    \eta_{[U_{\mathrm{lo}}, U_{\mathrm{hi}}]}(U_{\aff}(y))^2\,
+    \eta_{[b_{\min}, b_{\max}]}(\xi_0(y))^2 \\
+  &\qquad \times
+    \frac{(\widehat{W}_2)_{ab}(\widehat{W}_2)_{cd}
+      - (\widehat{W}_1)_{ab}(\widehat{W}_1)_{cd}}{(1 + q(y))^4},
+\end{aligned}
+\end{equation}
+where we abbreviate $U_{\aff}(y) = U_{\aff}(c_{\mathrm{pb}}^{-1}(y))$.
+
+\begin{lemma}[Bounds and $L^{q_{\conn}}$ derivative control for $T_{\test}$]%
+\label{lem:test-tensor}
+The test array $T_{\test}$ in~\eqref{eq:windowed-test} is smooth on
+$U_{\col}$ and satisfies:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+  \item $|T_{\test}(y)_{abcd}| \le 20$ for all $y \in U_{\col}$ and
+    $a,b,c,d \in \{0,1,2,3\}$.
+  \item For every $e,a,b,c,d \in \{0,1,2,3\}$,
+    $\partial_e T_{\test,abcd} \in L^{q_{\conn}}(U_{\col})$.
+  \item Writing
+    $\Phi_{\mathrm{curv}}(y) \coloneqq \sum_{a,b,c,d} T_{\test}(y)_{abcd}
+    \widetilde{R}_{abcd}(y)$, there exists a constant $C_{\rem,\tot} \ge 0$
+    such that for every $y \in U_{\col}$,
+    \begin{equation}\label{eq:phi-everywhere}
+      \Phi_{\mathrm{curv}}(y)
+      \ge -C_{\rem,\tot}\,\eta_{[b_{\min},b_{\max}]}(\xi_0(y))^2\,
+        H_{\rem}(V_{\opt}(y)),
+    \end{equation}
+    while on the good tube $y = (f(y')-s, y')$ with $y' \in E_{\good}$ and
+    $s \in (0,\tau_0]$, setting
+    $c_0 \coloneqq 30\,b_{\min}(1 + Q_{\max})^{-4} c_{\low,\band} > 0$
+    (with $c_{\low,\band}$ from~\textup{(T6)} on $[U_{\mathrm{lo}}/2,
+    2U_{\mathrm{hi}}]$),
+    \begin{equation}\label{eq:phi-good-tube}
+      \Phi_{\mathrm{curv}}(y)
+      \ge c_0\,\xi_0(y)\,R_{\low}(V_{\opt}(y))
+        - C_{\rem,\tot}\,\eta_{[b_{\min},b_{\max}]}(\xi_0(y))^2\,
+          H_{\rem}(V_{\opt}(y)).
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+On the support of $T_{\test}$, the three window cutoffs force
+$\xi_0 \in [b_{\min}/2, 2b_{\max}]$,
+$\zeta_0 \in [\zeta_{\min}/2, 2\zeta_{\max}]$, and
+$U_{\aff} \in [U_{\mathrm{lo}}/2, 2U_{\mathrm{hi}}]$. By
+Lemma~\ref{lem:boost-bivectors}(ii), $|(\widehat{W}_A)_{ab}| \le 3$, so
+$|(\widehat{W}_2)_{ab}(\widehat{W}_2)_{cd}
+- (\widehat{W}_1)_{ab}(\widehat{W}_1)_{cd}| \le 18 \le 20$, giving~(i).
+Moreover, by~\eqref{eq:boost-collinear} and continuity of $\Phi$ on the
+compact interval $[U_{\mathrm{lo}}/2, 2U_{\mathrm{hi}}]$, the boost scalar
+$q$ is uniformly bounded on the support of $T_{\test}$! Hence all coframe
+components $w_{0,\mu}, \xi_\mu, \zeta_\mu, e_{1,\mu}, e_{2,\mu}$ and the
+frame norm $N(\partial_\mu)$ are uniformly bounded on $\supp(T_{\test})$.
+
+Differentiating~\eqref{eq:windowed-test} via the product and chain rules,
+every coordinate partial $\partial_e T_{\test,abcd}$ is supported inside
+the triple window and bounded by a constant multiple of
+$\sum_{\mu} (|\partial_e \xi_\mu| + |\partial_e \zeta_\mu|
++ |\partial_e e_{1,\mu}| + |\partial_e e_{2,\mu}|) + |\partial_e U_{\aff}|$.
+For any $1$-form $\omega \in \{dV_{\opt}, dU_{\aff}, e_1, e_2\}$, we have
+$\partial_e \omega_\mu = (D_{\partial_e}\omega)(\partial_\mu)
++ \sum_\lambda \Gamma^\lambda_{e\mu}\omega_\lambda$. On the triple window,
+$U_{\aff} \in [U_{\mathrm{lo}}/2, 2U_{\mathrm{hi}}]$, so hypothesis
+\textup{(T5)} bounds $|(D_{\partial_e}\omega)(\partial_\mu)| \le C_1
+(1 + H_{\conn}(V_{\opt}(y)))$, while the connection term is bounded by
+$C_2 \sum_{\lambda} |\Gamma^\lambda_{e\mu}(y)|$. Because $p > 2 > q_{\conn}$
+and $U_{\col}$ has finite volume, $\Gamma^\lambda_{e\mu} \in L^p(U_{\col})
+\subseteq L^{q_{\conn}}(U_{\col})$. For the $H_{\conn}(V_{\opt}(y))$ term,
+on the triple window we have $\xi_0(y) = \partial_{y_0} V_{\opt}(y) \ge
+b_{\min}/2 > 0$, so changing variables $v = V_{\opt}(y_0, y')$ along each
+vertical fiber in $U_{\col}$ gives
+\[
+  \int_{U_{\col}} \mathbf{1}_{\{\xi_0 \ge b_{\min}/2\}}\,
+    H_{\conn}(V_{\opt}(y))^{q_{\conn}}\,dy
+  \le \frac{2}{b_{\min}} \int_{B(0,r)}
+    \int_{-V_{\max}}^{0} H_{\conn}(v)^{q_{\conn}}\,dv\,dy' < \infty,
+\]
+proving~(ii).
+
+For~(iii), apply Proposition~\ref{prop:boost-lower} on the window
+$[b_{\min}/2, 2b_{\max}]$ together with~\eqref{eq:tidal-lower} and
+\eqref{eq:rem-upper} on the band $[U_{\mathrm{lo}}/2, 2U_{\mathrm{hi}}]$.
+Because $R_{1313} \ge c_{\low,\band} R_{\low}(V_{\opt}) \ge 0$ and the
+squared cutoffs are nonnegative, dropping the nonnegative principal term
+gives~\eqref{eq:phi-everywhere} everywhere on $U_{\col}$ with
+$C_{\rem,\tot} = C_{\mathrm{boost}}(b_{\min}/2, 2b_{\max})\,C_{\rem,\band}$.
+Along the good tube $E_{\good} \times (0,\tau_0]$, all three window
+cutoffs equal~$1$, $\xi_0 \ge b_{\min}$, and $q \le Q_{\max}$, so
+$30\xi_0^2(1+q)^{-4} R_{1313} \ge 30 b_{\min}(1+Q_{\max})^{-4} c_{\low,\band}
+\xi_0 R_{\low}(V_{\opt}) = c_0 \xi_0 R_{\low}(V_{\opt})$,
+yielding~\eqref{eq:phi-good-tube}.
+\end{proof}
+
+\subsection{Completion of the proof of the curvature obstruction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:obstruction}]
+Choose a smooth spatial cutoff $\chi \in C_c^\infty(B(0,r); [0,1])$ equal
+to $1$ on $\overline{B}(0,r/2)$. By Theorem~\ref{thm:shifted-lp} and
+Lemma~\ref{lem:test-tensor}(i)--(ii), the shifted-graph curvature integral
+$\tau \mapsto \mathcal{I}_{T,\chi}(\tau)$ belongs to $L^p(0,\tau_0)$.
+
+On the other hand, split the $y'$-integral in~\eqref{eq:shifted-curv-int}
+into $y' \in E_{\good}$ and $y' \notin E_{\good}$. By
+\eqref{eq:phi-everywhere} and~\eqref{eq:phi-good-tube} and the fact that
+$\chi \equiv 1$ on $E_{\good} \subseteq \overline{B}(0,r/2)$, we obtain for
+every $\tau \in (0,\tau_0)$
+\begin{equation}\label{eq:I-lower-split}
+  \mathcal{I}_{T,\chi}(\tau)
+  \ge c_0 \int_{E_{\good}} \biggl(
+    \int_{\tau}^{\tau_0} \xi_0(f(y')-s, y')\,
+      R_{\low}\bigl(V_{\opt}(f(y')-s, y')\bigr)\,ds
+  \biggr) dy' - E_{\rem},
+\end{equation}
+where the remainder error
+\[
+  E_{\rem} \coloneqq C_{\rem,\tot} \int_{B(0,r)} \int_{0}^{\tau_0}
+    \eta_{[b_{\min},b_{\max}]}(\xi_0)^2\,H_{\rem}(V_{\opt}(f(y')-s,y'))\,ds\,dy'
+\]
+is independent of $\tau$ and finite: on the support of
+$\eta_{[b_{\min},b_{\max}]}(\xi_0)$ we have
+$-\partial_s V_{\opt}(f(y')-s,y') = \xi_0 \ge b_{\min}/2$, so changing
+variables $v = V_{\opt}(f(y')-s, y')$ yields
+\[
+  E_{\rem} \le 2 b_{\min}^{-1} C_{\rem,\tot} \Vol_3(B(0,r))\,
+  \|H_{\rem}\|_{L^1(-V_{\max},0)} < \infty.
+\]
+
+For each $y' \in E_{\good}$, the smooth function
+$s \mapsto V(s) \coloneqq V_{\opt}(f(y')-s, y')$ satisfies
+$V'(s) = -\xi_0(f(y')-s,y') < 0$, so by the change-of-variables formula and
+Proposition~\ref{prop:good-tube}(ii) (which gives
+$V(\tau_0) \le -b_{\min}\tau_0$ and $V(\tau) \ge -b_{\max}\tau$) together
+with $R_{\low} \ge 0$, for every $\tau \in (0, (b_{\min}/b_{\max})\tau_0)$,
+\[
+  \int_{\tau}^{\tau_0} \xi_0(f(y')-s,y')\,R_{\low}(V(s))\,ds
+  = \int_{V(\tau_0)}^{V(\tau)} R_{\low}(v)\,dv
+  \ge \int_{-b_{\min}\tau_0}^{-b_{\max}\tau} R_{\low}(v)\,dv.
+\]
+Set $\delta \coloneqq b_{\min}\tau_0 \in (0, V_{\max})$ and substitute
+$\sigma = b_{\max}\tau \in (0,\delta)$ (noting $\tau = \sigma/b_{\max} <
+\tau_0$ since $b_{\min} \le b_{\max}$). Inserting this into
+\eqref{eq:I-lower-split} gives, for every $\sigma \in (0,\delta)$,
+\[
+  0 \le c_0\,\Vol_3(E_{\good}) \int_{-\delta}^{-\sigma} R_{\low}(v)\,dv
+  \le \mathcal{I}_{T,\chi}(\sigma / b_{\max}) + E_{\rem}.
+\]
+Because $c_0\,\Vol_3(E_{\good}) > 0$ and $\sigma \mapsto
+\mathcal{I}_{T,\chi}(\sigma/b_{\max}) + E_{\rem}$ lies in $L^p(0,\delta)$,
+it follows that $\sigma \mapsto \int_{-\delta}^{-\sigma} R_{\low}(v)\,dv$
+lies in $L^p(0,\delta)$, contradicting~\eqref{eq:Rlow-blowup}.
+\end{proof}
+
+\section{Polarized \texorpdfstring{$G_2$}{G2}-Symmetric Vacuum Family and Exact Spectra}%
+\label{sec:szekeres}
+
+We now construct and analyze the expanding polarized $G_2$-symmetric pure
+Einstein vacuum family $(M_0, g_{p_*,\alpha}, T_0)$ and prove
+Theorems~\ref{thm:main1A} and~\ref{thm:main1B}. Throughout this section,
+$(p_*,\alpha)$ satisfies either $(p_* > 2,\, \alpha = 0)$ or
+$(p_* \ge 2,\, \alpha = 2/p_*)$, and we set
+$D_{\epd} \coloneqq (-1,\infty)_u \times (-3/2, 0)_v \supset
+(-1,\infty) \times (-1,0)$.
+
+\subsection{EPD kernel superposition, lapse exponent, and exact vacuum}
+
+For any measurable weight $w \colon (0,1) \to [-1,1]$ and exponents
+$a, b \in \R$, consider the parametric EPD integral
+\begin{equation}\label{eq:epd-int}
+  J_{a,b}(u,v)
+  \coloneqq \int_0^1 w(c)\,(3 + u + c)^a (c - v)^b\,dc,
+  \qquad (u,v) \in D_{\epd}.
+\end{equation}
+Differentiation under the integral sign shows that $J_{a,b} \in
+C^\infty(D_{\epd})$ with $\partial_u J_{a,b} = a\,J_{a-1,b}$ and
+$\partial_v J_{a,b} = -b\,J_{a,b-1}$. Using the algebraic identity
+\[
+  -\frac{1}{2}(3+u+v)(3+u+c)^{-3/2}(c-v)^{-3/2}
+  - \frac{1}{2}(3+u+c)^{-3/2}(c-v)^{-1/2}
+  + \frac{1}{2}(3+u+c)^{-1/2}(c-v)^{-3/2} = 0
+\]
+(since $(3+u+v) + (c-v) = 3+u+c$), we immediately obtain the exact
+Euler--Poisson--Darboux wave equation
+\begin{equation}\label{eq:epd-wave}
+  2(3+u+v)\,\partial_u\partial_v \psi + \partial_u\psi + \partial_v\psi = 0
+\end{equation}
+for $\psi = \psi_{p_*,\alpha} = a_0(p_*) J_{-1/2,-1/2}$ with weight
+$w = w_{p_*,\alpha}(c) = c^{1/2-1/p_*}(4-\log c)^{-\alpha} \in (0,1]$.
+
+Define the monotone horizon singularity envelope for $r > 0$,
+\begin{equation}\label{eq:epd-env}
+  E_{p_*,\alpha}(r) \coloneqq r^{-1/p_*}\bigl(4 - \log(\min(r,1))\bigr)^{-\alpha},
+\end{equation}
+and set $P(u,v) = (3+u+v)(\partial_u\psi)^2$ and
+$Q(u,v) = (3+u+v)(\partial_v\psi)^2$. Writing $r = -v \in (0,1)$, we
+obtain sharp asymptotic bounds on $(-1,\infty)_u \times (-1,0)_v$:
+\begin{align}
+  0 < \partial_v\psi(u,v) &\le \frac{a_0(p_*)}{2}(1 + 2p_*)\,
+    (3+u+v)^{-1/2}\,E_{p_*,\alpha}(-v), \label{eq:dpsi-v-upper} \\
+  \partial_{vv}\psi(u,v) &\ge \frac{a_0(p_*)\sqrt{3}}{128}\,
+    (3+u+v)^{-1/2}\,(-v)^{-1}\,E_{p_*,\alpha}(-v), \label{eq:d2psi-vv-lower}
+\end{align}
+while $|\partial_u \psi(u,v)| \le a_0(p_*)(2+u)^{-3/2}$ and
+$|\partial_{uu}\psi(u,v)| \le \frac{3}{2}a_0(p_*)(2+u)^{-5/2}$ uniformly on
+$(-1,\infty)_u \times [-1,0]_v$. Indeed, for~\eqref{eq:dpsi-v-upper},
+$(3+u+c)^{-1/2} \le (3+u+v)^{-1/2}$ on $c \in (0,1)$, and splitting
+$\int_0^1 w_{p_*,\alpha}(c)(c+r)^{-3/2}\,dc$ at $c = r$ gives: on $(0,r)$,
+monotonicity of $w_{p_*,\alpha}$ bounds the integral by
+$w_{p_*,\alpha}(r)\,r^{-3/2}\cdot r = E_{p_*,\alpha}(r)$; on $(r,1)$,
+$(c+r)^{-3/2} \le c^{-3/2}$ and the derivative of
+$c^{-1/p_*}(4-\log c)^{-\alpha}$ has magnitude
+$c^{-1-1/p_*}(4-\log c)^{-\alpha}(\frac{1}{p_*} - \frac{\alpha}{4-\log c})
+\ge \frac{1}{2p_*}\,c^{-1-1/p_*}(4-\log c)^{-\alpha}$ (since
+$\alpha \le 2/p_*$ and $4 - \log c \ge 4$), so the tail integral is at most
+$2p_*\,E_{p_*,\alpha}(r)$, yielding the factor $1 + 2p_*$. For
+\eqref{eq:d2psi-vv-lower}, restricting the positive integrand of
+$J_{-1/2,-5/2}$ to $c \in [r/2, r]$ (length $r/2$) where
+$3+u+c \le 3(3+u+v)$, $c + r \le 2r$, and
+$w_{p_*,\alpha}(c) \ge w_{p_*,\alpha}(r/2) \ge 2^{-1/2} r^{1/2-1/p_*}
+(4-\log(r/2))^{-\alpha}$ with $4 - \log(r/2) \le \frac{5}{4}(4-\log r)$
+gives $J_{-1/2,-5/2}(u,v) \ge \frac{\sqrt{3}}{96}(3+u+v)^{-1/2}
+r^{-1} E_{p_*,\alpha}(r)$, and multiplying by $3a_0(p_*)/4$
+yields~\eqref{eq:d2psi-vv-lower}. Because $p_* \ge 2$ implies
+$E_{p_*,\alpha}(-v)^2 \le (-v)^{-1}$, and our amplitude choice satisfies
+$a_0(p_*) \le \frac{1}{8}(1+2p_*)^{-2}$ (whence
+$\frac{1}{4}a_0^3(1+2p_*)^3 \le \frac{a_0}{1280} \le \frac{a_0\sqrt{3}}{256}$),
+combining~\eqref{eq:dpsi-v-upper} and~\eqref{eq:d2psi-vv-lower} yields the
+global \emph{cubic-vs-linear curvature domination} on
+$(-1,\infty)_u \times (-1,0)_v$:
+\begin{equation}\label{eq:cubic-dom}
+  2(3+u+v)\bigl(\partial_v\psi(u,v)\bigr)^3
+  \le \frac{1}{2}\,\partial_{vv}\psi(u,v).
+\end{equation}
+
+\begin{proposition}[Regularity and exact Einstein vacuum verification]%
+\label{prop:vacuum}
+For every admissible pair $(p_*,\alpha)$, the shear $\psi = \psi_{p_*,\alpha}$
+and path-2 lapse $\eta = \eta_{p_*,\alpha}$ in~\eqref{eq:psi-epd}--%
+\eqref{eq:eta-epd} are $C^\infty$ on $D_{\epd}$ and continuous on
+$(-1,\infty)_u \times [-1,0]_v$. Moreover, $\eta$ satisfies the null
+constraint equations
+\begin{equation}\label{eq:eta-constraints}
+  \partial_u \eta = -\frac{1}{4(3+u+v)} + (3+u+v)(\partial_u\psi)^2,
+  \qquad
+  \partial_v \eta = -\frac{1}{4(3+u+v)} + (3+u+v)(\partial_v\psi)^2,
+\end{equation}
+and the mixed-partial identity
+$\partial_u\partial_v \eta = \frac{1}{4(3+u+v)^2}
+- \partial_u\psi\,\partial_v\psi$ on $D_{\epd}$. Consequently, the metric
+$g_{p_*,\alpha}$ in~\eqref{eq:szekeres-line-element} satisfies
+$\Ric(g_{p_*,\alpha}) = 0$ identically on $M_0$.
+\end{proposition}
+
+\begin{proof}
+Because $J_{-1/2,-1/2}$ is bounded by a multiple of $(c-v)^{-1/2} \le
+c^{-1/2} \in L^1(0,1)$, dominated convergence shows that $\psi$ and
+$\partial_u \psi$ (and hence $P$) extend continuously to $v = 0$. For $Q$
+at $u = 0$, \eqref{eq:dpsi-v-upper} bounds $Q(0,s) \le C\,E_{p_*,\alpha}(-s)^2$,
+which is integrable on $(-1,0)$ for both $(p_*>2,\alpha=0)$ and
+$(p_*\ge 2,\alpha=2/p_*)$ (at $p_*=2$, $\alpha=1$,
+$E_{2,1}(r)^2 = r^{-1}(4-\log r)^{-2} \in L^1(0,1)$); thus
+$v \mapsto \int_{-1/2}^v Q(0,s)\,ds$ is continuous up to $v=0$.
+
+By~\eqref{eq:epd-wave}, direct differentiation gives the exact
+compatibility identity $\partial_v P = -\partial_u\psi\,\partial_v\psi =
+\partial_u Q$ on $D_{\epd}$. Differentiating~\eqref{eq:eta-epd} in $u$
+yields $\partial_u\eta = -\frac{1}{4(3+u+v)} + P(u,v)$, while
+differentiating in $v$ yields
+\begin{align*}
+  \partial_v\eta
+  &= -\frac{1}{4(3+u+v)} + Q(0,v) + \int_0^u \partial_v P(t,v)\,dt \\
+  &= -\frac{1}{4(3+u+v)} + Q(0,v) + \int_0^u \partial_u Q(t,v)\,dt
+   = -\frac{1}{4(3+u+v)} + Q(u,v).
+\end{align*}
+For a general diagonal double-null metric
+$g = -4 e^{2\eta}\,du\,dv + e^{2f_1}\,dx^2 + e^{2f_2}\,dy^2$, the only
+possibly nonzero Ricci components are $R_{uu}$, $R_{vv}$, $R_{uv}$,
+$R_{xx}$, and $R_{yy}$. Setting $f_1 = \sigma - \psi$ and
+$f_2 = \sigma + \psi$ with $\sigma = \frac{1}{2}\log(3+u+v)$, direct
+substitution of~\eqref{eq:epd-wave} and~\eqref{eq:eta-constraints} gives
+\begin{align*}
+  R_{uu} &= -(\partial_{uu}f_1 + (\partial_u f_1)^2 + \partial_{uu}f_2
+    + (\partial_u f_2)^2) + 2\,\partial_u\eta\,(\partial_u f_1 + \partial_u f_2) = 0, \\
+  R_{vv} &= -(\partial_{vv}f_1 + (\partial_v f_1)^2 + \partial_{vv}f_2
+    + (\partial_v f_2)^2) + 2\,\partial_v\eta\,(\partial_v f_1 + \partial_v f_2) = 0, \\
+  R_{uv} &= -2\,\partial_u\partial_v \eta - \partial_u\partial_v(f_1+f_2)
+    - \partial_u f_1 \partial_v f_1 - \partial_u f_2 \partial_v f_2 = 0, \\
+  R_{xx} &= e^{2(f_1-\eta)}\bigl(\partial_u\partial_v f_1
+    + \partial_u f_1 \partial_v \sigma + \partial_v f_1 \partial_u \sigma\bigr) = 0, \\
+  R_{yy} &= e^{2(f_2-\eta)}\bigl(\partial_u\partial_v f_2
+    + \partial_u f_2 \partial_v \sigma + \partial_v f_2 \partial_u \sigma\bigr) = 0,
+\end{align*}
+establishing $\Ric(g_{p_*,\alpha}) = 0$ intrinsically on $M_0$.
+\end{proof}
+
+\subsection{Full rank-6 Riemann bivector operator and non-special holonomy}
+
+Write $U = 3 + u + v$, and set
+\begin{align*}
+  K_{\crv}(u,v) &\coloneqq \frac{1}{4U^2} - \partial_u\psi\,\partial_v\psi, \\
+  S_u(u,v) &\coloneqq \partial_{uu}\psi + \frac{3}{2U}\partial_u\psi
+    - 2U(\partial_u\psi)^3, \\
+  S_v(u,v) &\coloneqq \partial_{vv}\psi + \frac{3}{2U}\partial_v\psi
+    - 2U(\partial_v\psi)^3.
+\end{align*}
+With respect to the semi-orthonormal coframe
+$w_0 = -(2e^{2\eta}/v')\,du$, $dV = v'\,dv$ (for any $v' \neq 0$),
+$e_1 = e^{f_1}\,dx$, $e_2 = e^{f_2}\,dy$, the lowered Riemann tensor of
+$g_{p_*,\alpha}$ obeys the exact $8$-term polarized decomposition
+\eqref{eq:R-decomp} with scalar components
+\begin{equation}\label{eq:orth-riemann}
+\begin{aligned}
+  R_{0101} &= \frac{K_{\crv}}{e^{2\eta}}, &
+  R_{2323} &= -\frac{K_{\crv}}{e^{2\eta}}, &
+  R_{0212} &= R_{0313} = \frac{K_{\crv}}{2e^{2\eta}}, \\
+  R_{0303} &= -R_{0202} = \frac{(v')^2}{4 e^{4\eta}}\,S_u, &
+  R_{1313} &= -R_{1212} = \frac{1}{(v')^2}\,S_v.
+\end{aligned}
+\end{equation}
+
+\begin{theorem}[Trivial bivector kernel and zero curvature-kernel tangent vectors]%
+\label{thm:non-special}
+For every admissible pair $(p_*,\alpha)$, at $z_0 = (0,-1/2,0,0) \in M_0$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+  \item The $6\times 6$ lowered Riemann bivector operator
+    $B \mapsto \bigl(\sum_{c,d=0}^{3} R_{abcd}(z_0) B_{cd}\bigr)_{a,b}$
+    has trivial kernel on skew-symmetric $4\times 4$ matrices $B$.
+  \item Every $v \in T_{z_0} M_0$ satisfying $R(a,b)v = 0$ for all
+    $a,b \in T_{z_0} M_0$ must vanish: $v = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $v' = 1$ in~\eqref{eq:orth-riemann} and evaluate at $z_0 = (0,-1/2,0,0)$,
+where $U = 5/2$. Because $w_{p_*,\alpha} > 0$ on $(0,1)$, we have
+$\partial_u\psi(0,-1/2) < 0$ and $\partial_v\psi(0,-1/2) > 0$, whence
+$-\partial_u\psi\,\partial_v\psi > 0$ and
+\[
+  K_{\crv}(0,-1/2) > \frac{1}{4(5/2)^2} = \frac{1}{25}.
+\]
+In particular, $R_{0101}(z_0) > 0$ and $R_{2323}(z_0) < 0$. On the other
+hand, for every $a \le 0$ and $-5/2 \le b \le 0$, the integrand of
+$J_{a,b}(0,-1/2)$ on $c \in (0,1)$ is bounded by
+$1 \cdot 1 \cdot (1/2)^{-5/2} \le (1/2)^{-3} = 8$, so
+$J_{a,b}(0,-1/2) \le 8$. Since $a_0(p_*) \le 10^{-3}$, it follows that at
+$(0,-1/2)$:
+$|\partial_u\psi| \le 4\cdot 10^{-3}$,
+$|\partial_v\psi| \le 4\cdot 10^{-3}$,
+$|\partial_{uu}\psi| \le 6\cdot 10^{-3}$, and
+$|\partial_{vv}\psi| \le 6\cdot 10^{-3}$.
+Using $3/(2U) = 3/5$ and $2U = 5$, the triangle inequality gives
+\[
+  |S_u(0,-1/2)|,\; |S_v(0,-1/2)|
+  \le \frac{6}{1000} + \frac{3}{5}\cdot\frac{4}{1000}
+    + 5\Bigl(\frac{4}{1000}\Bigr)^3
+  = \frac{840032}{10^8} < \frac{1}{100}.
+\]
+Therefore $S_u S_v - K_{\crv}^2 \le 10^{-4} - \frac{1}{625} < 0$, so both
+$2\times 2$ block determinants satisfy
+\[
+  R_{0303}R_{1313} - R_{0313}^2
+  = R_{0202}R_{1212} - R_{0212}^2
+  = \frac{S_u S_v - K_{\crv}^2}{4 e^{4\eta(0,-1/2)}} < 0.
+\]
+
+For~(i), substituting~\eqref{eq:R-decomp} into
+$\sum_{c,d} R_{abcd}(z_0) B_{cd} = 0$ for a skew-symmetric matrix $B$
+decouples the six independent entries of $B$ into four blocks:
+$(0,1)$ gives $8 e^{4\eta} R_{0101} B_{01} = 0 \implies B_{01} = 0$;
+$(2,3)$ gives $2 e^{2(f_1+f_2)} R_{2323} B_{23} = 0 \implies B_{23} = 0$;
+$\{(0,2),(1,2)\}$ gives a $2\times 2$ homogeneous linear system in
+$(-2e^{2\eta}B_{02}, B_{12})$ with nonzero determinant
+$R_{0202}R_{1212} - R_{0212}^2 < 0$, forcing $B_{02} = B_{12} = 0$; and
+$\{(0,3),(1,3)\}$ gives a $2\times 2$ system in
+$(-2e^{2\eta}B_{03}, B_{13})$ with determinant
+$R_{0303}R_{1313} - R_{0313}^2 < 0$, forcing $B_{03} = B_{13} = 0$.
+Hence $B = 0$.
+
+For~(ii), if $R(a,b)v = 0$ for all $a,b \in T_{z_0} M_0$, then
+$g(R(a,b)v, d) = 0$ for all $a,b,d$. Choosing the four pairs
+$(a,b) \in \{(\partial_u,\partial_v), (\partial_x,\partial_y),
+(\partial_u,\partial_x), (\partial_v,\partial_x)\}$ and evaluating against
+the coordinate basis shows successively that
+$R_{0101} \neq 0 \implies v^0 = v^1 = 0$ and
+$R_{2323} \neq 0 \implies v^2 = v^3 = 0$, so $v = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:holonomy}]
+Let $U \subseteq M_0$ be any connected open neighborhood of $z_0$. By
+Theorem~\ref{thm:non-special}(i), the linear map
+$\mathcal{R} \colon \Lambda^2 T_{z_0} M_0 \to \so(T_{z_0} M_0, g_{z_0})$
+sending a bivector $a \wedge b$ to the $g_{z_0}$-skew-adjoint curvature
+endomorphism $R(a,b)$ has trivial kernel between $6$-dimensional vector
+spaces, so $\mathcal{R}$ is surjective onto $\so(T_{z_0} M_0, g_{z_0})
+\cong \so(1,3)$. By the Ambrose--Singer holonomy
+theorem~\cite{AmbroseSinger1953}, the restricted
+holonomy Lie algebra $\mathfrak{hol}^0_{z_0}(U,g_{p_*,\alpha}) \subseteq
+\so(T_{z_0} M_0, g_{z_0})$ contains the image of $\mathcal{R}$, hence
+equals $\so(1,3)$, proving~(ii).
+
+For~(i), if $V$ is a parallel vector field on $U$ ($\nabla V = 0$), then
+$R(a,b)V_{z_0} = 0$ for all $a,b \in T_{z_0} M_0$, so $V_{z_0} = 0$ by
+Theorem~\ref{thm:non-special}(ii), and parallel transport on the connected
+manifold $U$ forces $V \equiv 0$ on $U$. Similarly, if $\omega$ is a
+parallel $2$-form on $U$ ($\nabla \omega = 0$), let
+$A \in \so(T_{z_0} M_0, g_{z_0})$ be the $g_{z_0}$-skew-adjoint
+endomorphism satisfying $\omega_{z_0}(X,Y) = g_{z_0}(AX, Y)$. Then
+$\nabla \omega = 0$ implies $[R(a,b), A] = 0$ for all
+$a,b \in T_{z_0} M_0$. Since $\{R(a,b)\}$ spans $\so(1,3)$ and the center
+of $\so(1,3)$ is trivial ($Z(\so(1,3)) = \{0\}$), we obtain $A = 0$, hence
+$\omega_{z_0} = 0$, and parallel transport forces $\omega \equiv 0$ on $U$.
+\end{proof}
+
+\subsection{Optical tidal gauge and supercritical inextendibility}
+
+Define the normalized optical incoming coordinate $v_{\opt} \colon [-1,0]
+\to [-1,0]$ and outgoing affine-like coordinate $u_{\aff} \colon (-1,\infty)
+\to (1,\infty)$ by
+\begin{equation}\label{eq:opt-coords}
+  v_{\opt}(v) \coloneqq -\frac{1}{V_{\raw}} \int_v^0 e^{2\eta(0,s)}\,ds,
+  \qquad V_{\raw} \coloneqq \int_{-1}^0 e^{2\eta(0,s)}\,ds > 0,
+  \qquad u_{\aff}(u) \coloneqq \sqrt{2 + u}.
+\end{equation}
+Because $\eta(0,s)$ is continuous on $[-1,0]$, there exist positive
+constants $m_{\raw} \le M_{\raw}$ with
+$m_{\raw} \le e^{2\eta(0,s)} \le M_{\raw}$ on $[-1,0]$; hence $v_{\opt}$ is
+a $C^\infty$ diffeomorphism from $(-1,0)$ onto $(-1,0)$ extending
+bi-Lipschitz continuously to $[-1,0]$ with $v_{\opt}(-1)=-1$,
+$v_{\opt}(0)=0$, and $v'_{\opt}(v) = e^{2\eta(0,v)} / V_{\raw} \in
+[m_{\raw}/V_{\raw}, M_{\raw}/V_{\raw}]$.
+
+\begin{proposition}[Optical tidal gauge and inextendibility above $p_*$]%
+\label{prop:szekeres-inext}
+For every admissible pair $(p_*,\alpha)$, the spacetime
+$(M_0, g_{p_*,\alpha}, T_0)$ has compact smooth causal diamonds and admits
+an intrinsic polarized double-null tidal structure
+(Definition~\ref{def:tidal-structure}) with $V_{\max} = 1$,
+$V_{\opt}(u,v,x,y) = v_{\opt}(v)$, $U_{\aff}(u,v,x,y) = u_{\aff}(u)$,
+connection envelope $H_{\conn}(V) = 1 + E_{p_*,\alpha}(-V) \in L^2(-1,0)$,
+and tidal lower envelope
+\[
+  R_{\low}(V) = (-V)^{-1-1/p_*}\Bigl(4 - \log\frac{-V}{2}\Bigr)^{-\alpha},
+  \qquad V \in (-1,0).
+\]
+Consequently, $(M_0, g_{p_*,\alpha}, T_0)$ is future
+$C^0 \cap W^{1,p}_{\loc}$-inextendible for every $p \ge p_*$ when
+$\alpha = 0$ ($p_* > 2$) and for every $p > p_*$ when $\alpha = 2/p_*$
+($p_* \ge 2$).
+\end{proposition}
+
+\begin{proof}
+Compactness of smooth causal diamonds holds for every smooth diagonal
+double-null metric on $M_0$ because along any future-directed timelike
+curve $\beta(t) = (u(t), v(t), x(t), y(t))$, both $u$ and $v$ are strictly
+increasing, confining $(u,v)$ to a compact rectangle $[u_0,u_1]\times[v_0,v_1]$
+on which the metric coefficients are bounded above and below; the
+timelike inequality $e^{2f_1}\dot{x}^2 + e^{2f_2}\dot{y}^2 < 4e^{2\eta}
+\dot{u}\dot{v}$ then bounds $|\dot{x}|, |\dot{y}|$ in $L^1$ by
+$\sqrt{\dot{u}\dot{v}} \le \frac{1}{2}(\dot{u}+\dot{v})$, confining
+$(x,y)$ to a compact Euclidean ball.
+
+Set $w_0 = -2 e^{2\eta}(v'_{\opt})^{-1}\,du = -\lambda\,dU_{\aff}$ with
+$\lambda(u,v) = 4\sqrt{2+u}\,e^{2\eta(u,v)} / v'_{\opt}(v)$. Because
+$|\partial_u \eta(t,v)| \le C(2+t)^{-1}$ and $v'_{\opt}$ is bounded below,
+$\lambda(u,v) \le \Phi(u_{\aff}(u))$ for an explicit continuous function
+$\Phi$, verifying \textup{(T1)}--\textup{(T2)}. Future completeness
+\textup{(T3)} follows from the uniform lower bounds on $u'_{\aff}$,
+$v'_{\opt}$, $e^{f_1}$, $e^{f_2}$ on compact $(u,v)$-subrectangles away from
+$\{v=0\}$.
+
+For the ray ODEs \textup{(T4)}, using $g_{uv} = -2e^{2\eta}$,
+$g^{uv} = -\frac{1}{2}e^{-2\eta}$, and
+$\Gamma^u_{xx} = \frac{1}{2}e^{2f_1-2\eta}\partial_v f_1$ (with analogous
+formulas for $\Gamma^u_{yy}, \Gamma^v_{xx}, \Gamma^v_{yy}$), direct
+computation in $(u,v)$ coordinates gives
+\begin{align*}
+  (D_X dU_{\aff})(X) &= \bigl(u''_{\aff} - 2\partial_u\eta\,u'_{\aff}\bigr)\dot{u}^2
+    - \frac{u'_{\aff}}{2 e^{2\eta}}\bigl(e^{2f_1}\partial_v f_1\,\dot{x}^2
+      + e^{2f_2}\partial_v f_2\,\dot{y}^2\bigr), \\
+  (D_X dV_{\opt})(X) &= \bigl(v''_{\opt} - 2\partial_v\eta\,v'_{\opt}\bigr)\dot{v}^2
+    - \frac{v'_{\opt}}{2 e^{2\eta}}\bigl(e^{2f_1}\partial_u f_1\,\dot{x}^2
+      + e^{2f_2}\partial_u f_2\,\dot{y}^2\bigr).
+\end{align*}
+Two cancellations drive the uniform estimates across $u \in (-1,\infty)$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item \emph{Outgoing $U_{\aff}^{-2}$ cancellation:} Writing $s = 2+u > 1$
+    and $U = 3+u+v \in [s, 2s]$, substituting $u'_{\aff} = \frac{1}{2\sqrt{s}}$,
+    $u''_{\aff} = -\frac{1}{4s\sqrt{s}}$, and~\eqref{eq:eta-constraints}
+    cancels the leading $-\frac{1}{4s^{3/2}}$ term against
+    $+\frac{1}{4 U s^{1/2}}$:
+    \[
+      u''_{\aff} - 2\partial_u\eta\,u'_{\aff}
+      = -\frac{1+v}{4 U s^{3/2}} - \frac{U (\partial_u\psi)^2}{\sqrt{s}}.
+    \]
+    Dividing by $(u'_{\aff})^2 = \frac{1}{4s}$ and using $|1+v| \le 1$,
+    $U \ge s$, $\sqrt{s} \ge 1$, $U \le 2s$, and
+    $|\partial_u\psi| \le s^{-3/2}$ gives
+    \[
+      \frac{|u''_{\aff} - 2\partial_u\eta\,u'_{\aff}|}{(u'_{\aff})^2}
+      \le \frac{|1+v|}{U\sqrt{s}} + 4\sqrt{s}\,U(\partial_u\psi)^2
+      \le \frac{1}{s} + \frac{8}{s} = \frac{9}{U_{\aff}^2}.
+    \]
+  \item \emph{Incoming $u$-uniform lapse cancellation:} Because
+    $v'_{\opt}(v) = e^{2\eta(0,v)} / V_{\raw}$, we have
+    $v''_{\opt} - 2\partial_v\eta\,v'_{\opt}
+    = 2v'_{\opt}\bigl(\partial_v\eta(0,v) - \partial_v\eta(u,v)\bigr)$.
+    Integrating the mixed-partial identity from
+    Proposition~\ref{prop:vacuum} in $t$ from $0$ to $u$ yields
+    \begin{equation}\label{eq:eta-v-diff}
+      \partial_v\eta(u,v) - \partial_v\eta(0,v)
+      = \int_0^u \Bigl(\frac{1}{4(3+t+v)^2}
+          - \partial_u\psi(t,v)\,\partial_v\psi(t,v)\Bigr)\,dt.
+    \end{equation}
+    Using $(3+t+v)^{-2} \le (2+t)^{-2}$, $|\partial_u\psi(t,v)| \le
+    (2+t)^{-3/2}$, \eqref{eq:dpsi-v-upper} with $a_0(p_*)/2 \le 1$, and
+    $\int_{\min(0,u)}^{\max(0,u)} (2+t)^{-2}\,dt \le 1$ gives the
+    $u$-uniform envelope bound
+    \begin{equation}\label{eq:eta-v-diff-bound}
+      \bigl|\partial_v\eta(u,v) - \partial_v\eta(0,v)\bigr|
+      \le 1 + (1 + 2p_*)\,E_{p_*,\alpha}(-v)
+      \qquad (u > -1,\; v \in (-1,0)).
+    \end{equation}
+\end{enumerate}
+Combining (a)--(b) with the timelike inequality
+$e^{2f_1}\dot{x}^2 + e^{2f_2}\dot{y}^2 < 4 e^{2\eta}\dot{u}\dot{v}$, the
+transverse $u$-derivative estimate
+$|\partial_u f_1| + |\partial_u f_2| \le U^{-1} + 2|\partial_u\psi| \le 3/s$
+(so $2(|\partial_u f_1| + |\partial_u f_2|)/u'_{\aff} \le 12/\sqrt{s} \le 12$),
+and the $v$-envelope $|\partial_v f_i| \le C(1 + E_{p_*,\alpha}(-v))$, both
+ray ODE inequalities in \textup{(T4)} hold with $C_{\opt} = 12$ and
+$H_{\opt}(V) = C_H(1 + E_{p_*,\alpha}(-V)) \in L^1(-1,0)$.
+
+The same derivative bounds together with~\eqref{eq:eta-v-diff-bound} give
+\textup{(T5)} with
+$H_{\conn}(V) = 1 + E_{p_*,\alpha}(-V) \in L^2(-1,0)$ (hence in
+$L^{q_{\conn}}(-1,0)$ for every $q_{\conn} \in (1,2)$). For \textup{(T6)},
+\eqref{eq:orth-riemann} gives the exact $8$-term decomposition; on any band
+$U_{\aff} \in [U_1, U_2]$, all six non-principal components are bounded by
+$C_{\rem,\band}(1 + E_{p_*,\alpha}(-V)) \in L^1(-1,0)$, while the cubic
+domination~\eqref{eq:cubic-dom}, positivity $\partial_v\psi > 0$, and
+lower bound~\eqref{eq:d2psi-vv-lower} give
+\[
+  R_{1313} = \frac{S_v}{(v'_{\opt})^2}
+  \ge \frac{\partial_{vv}\psi}{2(v'_{\opt})^2}
+  \ge c_{\low,\band}\,(-V)^{-1-1/p_*}\Bigl(4 - \log\frac{-V}{2}\Bigr)^{-\alpha}
+  = c_{\low,\band}\,R_{\low}(V),
+\]
+using the bi-Lipschitz equivalence between $-v$ and $-V = -v_{\opt}(v)$.
+
+Finally, for every $\delta \in (0,1)$, integrating $R_{\low}$ on
+$(-\delta, -\sigma)$ gives:
+\begin{itemize}[leftmargin=1.8em]
+  \item if $\alpha = 0$ and $p \ge p_* > 2$, then
+    $\int_{-\delta}^{-\sigma} (-v)^{-1-1/p_*}\,dv
+    = p_*(\sigma^{-1/p_*} - \delta^{-1/p_*}) \notin L^p(0,\delta)$
+    because $(-1/p_*)p \le -1$;
+  \item if $\alpha = 2/p_*$ and $p > p_* \ge 2$, choose
+    $\varepsilon = \frac{1}{2}(\frac{1}{p_*} - \frac{1}{p}) > 0$ and
+    $q = -1/p_* + \varepsilon < 0$ so that $qp \le -1$; since
+    $(-v)^{-\varepsilon}(4-\log(-v/2))^{-\alpha} \ge c_r > 0$ on
+    $(-\delta, 0)$, we have
+    $\int_{-\delta}^{-\sigma} R_{\low}(v)\,dv \ge
+    \frac{c_r}{-q}(\sigma^q - \delta^q) \notin L^p(0,\delta)$.
+\end{itemize}
+In both cases $p > 2$, so Theorem~\ref{thm:obstruction} rules out any
+future $C^0 \cap W^{1,p}_{\loc}$ extension.
+\end{proof}
+
+\subsection{Even-reflection \texorpdfstring{$C^0 \cap W^{1,p}_{\loc}$}{C0 cap W1p loc} extensions and exact spectra}
+
+To establish the extendibility half of Theorems~\ref{thm:main1A}
+and~\ref{thm:main1B}, we pull a general diagonal double-null metric
+$g = -4 A(u,v)\,du\,dv + F_1(u,v)\,dx^2 + F_2(u,v)\,dy^2$ on $M_0$ forward
+to the two-sided domain $M_{\ext}(V_{\max}) \coloneqq
+(-1,\infty)_u \times (-V_{\max}, V_{\max})_w \times \R^2_{x,y}$ via a
+smooth horizon coordinate change $(u,v,x,y) \mapsto (u, W(u,v), x, y)$
+mapping $M_0$ diffeomorphically onto $\{w < 0\} \subset M_{\ext}(V_{\max})$,
+and extend each metric coefficient by even reflection $w \mapsto -|w|$.
+
+\begin{theorem}[General even-reflection $C^0 \cap W^{1,p}_{\loc}$ extension]%
+\label{thm:even-reflection}
+Let $g = -4 A\,du\,dv + F_1\,dx^2 + F_2\,dy^2$ be a smooth diagonal
+double-null metric on $(M_0, T_0)$, let $1 \le p < \infty$, and let
+$V_{\max} > 0$. Let $W \colon (-1,\infty)_u \times [-1,0]_v \to
+[-V_{\max},0]$ be continuous on $(-1,\infty)_u \times [-1,0]_v$ and smooth
+on $(-1,\infty)_u \times (-1,0)_v$, with $W(u,-1) = -V_{\max}$,
+$W(u,0) = 0$, and $\partial_v W(u,v) > 0$ on $(-1,\infty)\times(-1,0)$
+(inducing a smooth open embedding onto $\{w < 0\}$ in
+$M_{\ext}(V_{\max})$). Suppose that on $(-1,\infty)_u \times (-V_{\max}, 0]_w$
+there exist continuous functions
+$s_{0,\half}, A_{\half}, F_{1,\half}, F_{2,\half}$ (with
+$A_{\half}, F_{1,\half}, F_{2,\half} > 0$) matching the pushforward of $g$ on $\{w < 0\}$, namely
+\[
+  s_{0,\half}(u,W) = 4 A_{\half}(u,W)\,\partial_u W,
+  \qquad
+  A_{\half}(u,W)\,\partial_v W = A,
+  \qquad
+  F_{i,\half}(u,W) = F_i.
+\]
+Suppose further that $E_{\dom} \colon \R \to \R$ is measurable, nonnegative, and
+antitone on $(0, V_{\max})$ with $E_{\dom} \in L^p(0, V_{\max})$, and that
+every coefficient $h \in \{s_{0,\half}, A_{\half}, F_{1,\half}, F_{2,\half}\}$
+is $C^1$ on $(-1,\infty)_u \times (-V_{\max},0)_w$. Assume that for each
+compact box $[u_1, u_2] \subset (-1,\infty)$ and each
+$w_{\max} \in (0, V_{\max})$ there exists a constant $C_{\mathrm{box}} \ge 0$
+such that
+\[
+  |\partial_u h(u,w)| \le C_{\mathrm{box}}\bigl(1 + E_{\dom}(-w)\bigr),
+  \qquad
+  |\partial_w h(u,w)| \le C_{\mathrm{box}}\bigl(1 + E_{\dom}(-w)\bigr)
+\]
+for all $(u,w) \in [u_1, u_2] \times (-w_{\max}, 0)$. Then the evenly
+reflected metric
+\begin{align*}
+  g_{\ext}(u,w,x,y)
+  &= s_{0,\half}(u,-|w|)\,du^2 - 4 A_{\half}(u,-|w|)\,du\,dw \\
+  &\quad + F_{1,\half}(u,-|w|)\,dx^2 + F_{2,\half}(u,-|w|)\,dy^2
+\end{align*}
+defines a proper future $C^0 \cap W^{1,p}_{\loc}$ extension of $(M_0, g, T_0)$
+into $M_{\ext}(V_{\max})$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Continuity, symmetry, Lorentzian signature $(-,+,+,+)$, and the isometric
+open embedding $\iota(u,v,x,y) = (u, W(u,v), x, y)$ follow directly from
+the pushforward identities and positivity of $A_{\half}, F_{1,\half},
+F_{2,\half}$. A smooth future-directed timelike curve crossing $\{w=0\}$
+(taking $\dot{w} > 0$ with sufficiently small $\dot{u} > 0$ so that
+$s_{0,\half}\dot{u}^2 - 4 A_{\half}\dot{u}\dot{w} < 0$) shows that
+$\partial^+\iota(M_0) \neq \emptyset$.
+
+For weak $W^{1,p}_{\loc}$ regularity in the standard chart (and hence in
+every smooth chart of the maximal atlas by the $C^\infty$ chain rule), fix
+any compact $K \subset M_{\ext}(V_{\max})$, set
+$m_K \coloneqq \max_K |w| < V_{\max}$, and choose
+$0 < \varepsilon_0 < \sqrt{V_{\max}^2 - m_K^2}$ so that
+$-\sqrt{w^2 + \varepsilon^2} \in (-V_{\max}, 0)$ for all $(u,w,x,y) \in K$
+and $\varepsilon \in (0, \varepsilon_0)$. Regularize each reflected
+coefficient $h(u,-|w|)$ by
+$h_\varepsilon(u,w) \coloneqq h(u, -\sqrt{w^2 + \varepsilon^2})$. Then each
+$h_\varepsilon$ is $C^1$ on a neighborhood of $K$, converges uniformly to
+$h(u,-|w|)$ on $K$, and satisfies
+\[
+  \partial_w h_\varepsilon(u,w)
+  = -\frac{w}{\sqrt{w^2+\varepsilon^2}}\,
+    \partial_w h\bigl(u, -\sqrt{w^2+\varepsilon^2}\bigr).
+\]
+By antitonicity of $E_{\dom}$ on $(0, V_{\max})$, for every $w \neq 0$ we
+have $|\partial_w h_\varepsilon(u,w)| \le
+C_{\mathrm{box}}(1 + E_{\dom}(\sqrt{w^2+\varepsilon^2}))
+\le C_{\mathrm{box}}(1 + E_{\dom}(|w|))$, which lies in $L^p(K)$ (and
+similarly for $\partial_u h_\varepsilon$), while $\partial_w h_\varepsilon(u,w)
+\to -\operatorname{sgn}(w)\,\partial_w h(u,-|w|)$ pointwise for $w \neq 0$.
+Applying Lebesgue's dominated convergence theorem to the classical
+integration-by-parts identity for $h_\varepsilon$ against any
+$\varphi \in C_c^\infty$ establishes~\eqref{eq:weak-deriv} with weak
+derivatives in $L^p(K)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main1A} and~\ref{thm:main1B}]
+Properties~(i), (iii), and~(iv) are established by
+Proposition~\ref{prop:vacuum} and Theorem~\ref{thm:non-special}. For the
+upper inclusion of the spectrum $S_+(M_0, g_{p_*,\alpha}, T_0)$,
+Proposition~\ref{prop:szekeres-inext} shows that $p \notin S_+$ whenever
+$p \ge p_*$ (if $\alpha = 0$, $p_* > 2$) or $p > p_*$ (if $\alpha = 2/p_*$,
+$p_* \ge 2$).
+
+For the lower inclusion, take $V_{\max} = 1$ and the $u$-independent
+optical coordinate change $W(u,v) = v_{\opt}(v)$ in~\eqref{eq:opt-coords}
+(so $s_{0,\half} \equiv 0$, $A_{\half}(u,w) = V_{\raw}\,e^{2(\eta(u,v_{\mathrm{inv}}(w))
+- \eta(0,v_{\mathrm{inv}}(w)))}$, and
+$F_{1,2,\half}(u,w) = (3+u+v_{\mathrm{inv}}(w))e^{\mp 2\psi(u,v_{\mathrm{inv}}(w))}$,
+where $v_{\mathrm{inv}} = v_{\opt}^{-1}$). By~\eqref{eq:dpsi-v-upper} and
+the uniform lapse-difference bound~\eqref{eq:eta-v-diff-bound}, the first
+$u$-derivative and the first $w$-derivative of each coefficient
+$A_{\half}, F_{1,\half}, F_{2,\half}$ on any compact box
+$[u_1, u_2] \times (-w_{\max}, 0)$ are dominated by
+$C_{\mathrm{box}}(1 + E_{\dom}(-w))$ with the antitone envelope
+$E_{\dom}(r) = E_{p_*,\alpha}(r)$ on $r \in (0,1)$. Now:
+\begin{itemize}[leftmargin=1.8em]
+  \item For $1 \le p < p_*$, we have $(-1/p_*)p > -1$, so
+    $E_{p_*,\alpha}(r) \le r^{-1/p_*} \in L^p(0,1)$ and hence
+    $E_{\dom} \in L^p(0,1)$.
+  \item For $\alpha = 2/p_*$ and $p = p_* \ge 2$, we have
+    $E_{p_*,2/p_*}(r)^{p_*} = r^{-1}(4-\log r)^{-2}$, whose integral over
+    $(0,1)$ equals $1/4$, so $E_{\dom} \in L^{p_*}(0,1)$.
+\end{itemize}
+Theorem~\ref{thm:even-reflection} therefore constructs a proper future
+$C^0 \cap W^{1,p}_{\loc}$ extension for every $p \in [1,p_*)$ when
+$\alpha = 0$ and every $p \in [1,p_*]$ when $\alpha = 2/p_*$. Combining
+the upper and lower inclusions yields $S_+(M_0,g_{p_*,0},T_0) = [1,p_*)$
+and $S_+(M_0,g_{p_*,2/p_*},T_0) = [1,p_*]$.
+\end{proof}
+
+\section{Formalization and Verification in Lean 4}\label{sec:formalization}
+
+The main vacuum, spectrum, curvature-kernel, and curvature-obstruction
+theorems (Theorems~\ref{thm:main1A}, \ref{thm:main1B}, and~\ref{thm:obstruction}),
+together with their supporting formal propositions and lemmas in
+Sections~\ref{sec:framework}--\ref{sec:szekeres}, have been machine-checked
+in Lean~4 inside the public \texttt{truth-mines} repository under
+\texttt{TruthMines/StrongCosmicCensorship/}. Corollary~\ref{cor:holonomy} is
+a classical differential-geometric consequence proved in the manuscript, and
+the literature comparisons in Section~\ref{sec:intro} are expository. The
+formalization snapshot verified for this manuscript is pinned at:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Repository URL:}
+    \url{https://github.com/tomato414941/truth-mines/tree/57da57966e980c349a3799e0afc04e7f2d596d5c/TruthMines/StrongCosmicCensorship}
+  \item \textbf{Git commit SHA:}
+    \texttt{57da57966e980c349a3799e0afc04e7f2d596d5c}
+  \item \textbf{Package tree SHA:}
+    \texttt{736d3643cf9f677806c3764b9d04dd0d1ddc1be5}
+  \item \textbf{Lean toolchain:} \texttt{leanprover/lean4:v4.35.0}
+\end{itemize}
+
+\subsection{Module inventory and build audit}
+
+The package consists of 10 Lean~4 modules totaling 22{,}718 lines of code
+(Table~\ref{tab:modules}). In a clean detached checkout of commit
+\texttt{57da57966e980c349a3799e0afc04e7f2d596d5c}, a lexical scan of all
+10 files found zero occurrences of \texttt{sorry}, \texttt{admit},
+\texttt{axiom}, \texttt{unsafe}, \texttt{implemented\ub by},
+\texttt{extern}, \texttt{native\ub decide}, \texttt{Lean.ofReduceBool}, or
+\texttt{Lean.trustCompiler}. Building the entry-point target
+\texttt{TruthMines.\allowbreak StrongCosmicCensorship.\allowbreak Main}
+with \texttt{lake build} completed cleanly with zero errors across 3{,}060
+build jobs and zero warnings in all 10 package modules.
+
+All 10 modules were subsequently audited with the repository's compiled
+environment auditor
+(\texttt{python3 -E -B tools/verify\_lean.py --compiled --require-compiled}),
+which inspects compiled \texttt{.olean} environments and checks all 557
+compiled public theorems reported across the ten modules (comprising 388
+explicit public \texttt{theorem}/\texttt{lemma} declarations in
+\texttt{TruthMines.\allowbreak StrongCosmicCensorship}, 166 Lean-generated
+lemmas in that namespace, and 3 generated congruence lemmas for imported
+structures); every module passed with zero forbidden axioms, depending
+only on Lean's three standard logical axioms (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}).
+In addition, direct \texttt{\#print axioms} checks in Lean on the three
+top-level theorems in \texttt{Main.lean} confirmed the exact same
+three-axiom set (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Module inventory of \texttt{TruthMines/StrongCosmicCensorship/}
+at the pinned commit \texttt{57da57966e980c349a3799e0afc04e7f2d596d5c}.
+Line counts follow \texttt{wc -l}.}
+\label{tab:modules}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.9cm}rr>{\raggedright\arraybackslash}X@{}}
+\toprule
+Module & Lines & Pub.\ thm/lem & Primary role \\
+\midrule
+\texttt{Defs.lean} & 233 & 0 &
+$C^0 \cap W^{1,p}_{\loc}$ extensions, $\partial^+\iota(M)$, $S_+$,
+lowered Riemann, Szekeres coordinate matrix. \\
+\texttt{BoostBivectorAlgebra.lean} & 937 & 14 &
+$(1/500)$-nearly-Minkowski null covector bounds, $\widehat{W}_A$ bounds,
+$(1+q)^{-4}$ lower bound. \\
+\texttt{BoundaryChart.lean} & 3{,}284 & 41 &
+Adapted boundary chart, compact-diamond homotopy no-exit,
+$2$-Lipschitz first-exit graph. \\
+\texttt{ShiftedCurvatureLp.lean} & 2{,}240 & 33 &
+Weak-vs-classical derivatives, shifted-slice IBP,
+$\mathcal{I}_{T,\chi} \in L^p(0,\tau_0)$ ($2 \le p < \infty$). \\
+\texttt{DoubleNullCurvatureObstruction.lean} & 4{,}619 & 38 &
+\texttt{IntrinsicDoubleNullTidalStructure4}, $E_{\good}$ tube,
+triple-windowed $T_{\test}$, Main Theorem~2. \\
+\texttt{DoubleNullDomain.lean} & 2{,}720 & 66 &
+Horizon domains, compact causal diamonds, diagonal double-null Ricci
+and Riemann formulas, tidal constructor. \\
+\texttt{ReflectionExtension.lean} & 2{,}790 & 44 &
+Regularized even-reflection $C^0 \cap W^{1,p}_{\loc}$ extension theorem
+across $\{w=0\}$. \\
+\texttt{PolarizedSzekeresKernel.lean} & 2{,}667 & 82 &
+EPD weights/envelopes, $\psi_{p_*,\alpha}$, wave equation, cubic
+domination, $\eta_{p_*,\alpha}$, tail blow-up. \\
+\texttt{PolarizedSzekeresVacuum.lean} & 2{,}994 & 67 &
+$\Ric=0$, rank-$6$ bivector kernel and tangent kernel triviality,
+optical gauge, exact $[1,p_*)$ and $[1,p_*]$. \\
+\texttt{Main.lean} & 234 & 3 &
+Top-level statements of Main Theorems 1A, 1B, and 2. \\
+\midrule
+\textbf{Total} & \textbf{22{,}718} & \textbf{388} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Correspondence between manuscript results and Lean declarations}
+
+Table~\ref{tab:correspondence} gives the correspondence between the
+formalized definitions, propositions, and theorems in this manuscript and
+their compiled Lean~4 counterparts in the package
+\texttt{TruthMines.\allowbreak StrongCosmicCensorship}. The verification
+scope covers the full mathematical statements of
+Theorems~\ref{thm:main1A}, \ref{thm:main1B}, and~\ref{thm:obstruction} over
+Mathlib's real numbers, Lebesgue measure, $L^p$ spaces, and smooth manifold
+library (in Lean, the tidal-structure record
+\texttt{IntrinsicDoubleNullTidalStructure4} accepts an arbitrary real
+exponent \texttt{q\ub conn} via \texttt{ENNReal.ofReal}, while every
+application in the proof uses $q_{\conn} = p/(p-1) \in (1,2)$). Of the 33
+distinct declarations listed in Table~\ref{tab:correspondence}, 29 are
+\texttt{theorem}/\texttt{lemma} declarations individually audited by the
+compiled axiom checker (each depending strictly on \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}), while the remaining 4
+are supporting \texttt{structure}/\texttt{def} declarations typechecked in
+the compiled modules and consumed by those audited theorems:
+\begin{itemize}[leftmargin=1.8em,nosep]
+  \item \texttt{IntrinsicDoubleNullTidalStructure4},
+  \item \texttt{auxWindowedBoostTestArray4},
+  \item \texttt{ExpDiagDoubleNullData4.mkTidalStructure},
+  \item \texttt{szekeresTidalGaugeSpec4}.
+\end{itemize}
+As noted in the provenance disclosure on page~1,
+Corollary~\ref{cor:holonomy} (parallel tensor and holonomy consequences of
+Theorem~\ref{thm:non-special}) and the literature comparisons in
+Section~\ref{sec:intro} are manuscript arguments and are not formalized in
+Lean.
+
+\begin{table}[!htbp]
+\centering
+\caption{Correspondence between formalized manuscript statements and
+compiled Lean~4 declarations in \texttt{TruthMines.StrongCosmicCensorship}
+(29 audited \texttt{theorem}/\texttt{lemma} declarations and 4 supporting
+\texttt{structure}/\texttt{def} declarations).}
+\label{tab:correspondence}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Manuscript & Lean module & Declaration name \\
+\midrule
+Theorem~\ref{thm:main1A} & \texttt{Main.lean} &
+\texttt{nonspecial\ub holonomy\ub polarized\ub szekeres\ub vacuum\ub futureSobolevSpectrum4\ub Ico} \\
+Theorem~\ref{thm:main1B} & \texttt{Main.lean} &
+\texttt{nonspecial\ub holonomy\ub polarized\ub szekeres\ub vacuum\ub futureSobolevSpectrum4\ub Icc} \\
+Theorem~\ref{thm:obstruction} & \texttt{Main.lean} &
+\texttt{polarized\ub double\ub null\ub curvature\ub obstruction\ub W1p} \\
+Definition~\ref{def:tidal-structure} &
+\texttt{DoubleNullCurvatureObstruction.lean} &
+\texttt{IntrinsicDoubleNullTidalStructure4} \\
+Proposition~\ref{prop:first-exit} & \texttt{BoundaryChart.lean} &
+\texttt{exists\ub firstExitGraphChart4} \\
+Lemma~\ref{lem:boost-bivectors} & \texttt{BoostBivectorAlgebra.lean} &
+\texttt{null\ub covector\ub norm\ub bounds4},
+\texttt{boost\ub invariant\ub null\ub bivector\ub bounds4} \\
+Proposition~\ref{prop:boost-lower} & \texttt{BoostBivectorAlgebra.lean} &
+\texttt{boost\ub damped\ub orthonormal\ub curvature\ub lower4} \\
+Theorem~\ref{thm:shifted-lp} & \texttt{ShiftedCurvatureLp.lean} &
+\texttt{shiftedCurvatureIntegral4\ub memLp} \\
+Proposition~\ref{prop:good-tube} &
+\texttt{DoubleNullCurvatureObstruction.lean} &
+\texttt{exists\ub positive\ub measure\ub vertical\ub tube4} \\
+Lemma~\ref{lem:test-tensor} &
+\texttt{DoubleNullCurvatureObstruction.lean} &
+\texttt{auxWindowedBoostTestArray4},
+\texttt{contDiffOn\ub auxWindowedBoostTestArray4},
+\texttt{abs\ub auxWindowedBoostTestArray4\ub le},
+\texttt{abs\ub pderiv4\ub auxWindowedBoostTestArray4\ub le},
+\texttt{memLp\ub pderiv4\ub auxWindowedBoostTestArray4}
+(part~(iii) proved inline inside
+\texttt{not\ub isFutureC0W1pLocExtendible4\ub of\ub tidalBlowUp}) \\
+Proposition~\ref{prop:vacuum} &
+\texttt{PolarizedSzekeresKernel.lean},
+\texttt{PolarizedSzekeresVacuum.lean} &
+\texttt{contDiffOn\ub psiEpd}, \texttt{continuousOn\ub psiEpd},
+\texttt{contDiffOn\ub etaEpd}, \texttt{continuousOn\ub etaEpd},
+\texttt{hasDerivAt\ub etaEpd\ub u}, \texttt{hasDerivAt\ub etaEpd\ub v},
+\texttt{hasDerivAt\ub detaEpd\ub vu},
+\texttt{polarizedSzekeresVacuumMetric4\ub isVacuum} \\
+Theorem~\ref{thm:non-special} & \texttt{PolarizedSzekeresVacuum.lean} &
+\texttt{polarizedSzekeresVacuum\ub riemannBivector\ub ker\ub trivial},
+\texttt{polarizedSzekeresVacuum\ub no\ub curvatureKernel\ub tangent} \\
+Proposition~\ref{prop:szekeres-inext} &
+\texttt{DoubleNullDomain.lean},
+\texttt{PolarizedSzekeresKernel.lean},
+\texttt{PolarizedSzekeresVacuum.lean} &
+\texttt{DiagDoubleNullData4.hasCompactCausalDiamonds},
+\texttt{ExpDiagDoubleNullData4.mkTidalStructure},
+\texttt{memLp\ub envVSzek\ub two},
+\texttt{not\ub memLp\ub integral\ub epdRlowClamped},
+\texttt{szekeresTidalGaugeSpec4},
+\texttt{not\ub isFutureC0W1pLocExtendible4\ub polarizedSzekeresVacuum} \\
+Theorem~\ref{thm:even-reflection} & \texttt{ReflectionExtension.lean} &
+\texttt{isFutureC0W1pLocExtendible4\ub of\ub evenReflection} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

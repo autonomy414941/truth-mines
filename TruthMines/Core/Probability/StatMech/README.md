@@ -2,8 +2,9 @@
 
 ## Scope and track alignment
 
-This directory covers part of Target 1 (*Percolation & correlation inequalities*) and a first part
-of Target 2 (*DLR Gibbs measures & cluster expansions*) of the approved `lattice-statmech-critical`
+This directory covers part of Target 1 (*Percolation & correlation inequalities*), a first part of
+Target 2 (*DLR Gibbs measures & cluster expansions*) and a part of Target 3 (*Critical scaling limits
+& Loewner evolution*) of the approved `lattice-statmech-critical`
 foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the namespace
 `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase transition for
 Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the uniqueness of
@@ -16,8 +17,16 @@ countably many `p`, the phase transition for `q ≥ 1` with its sharpness, uniqu
 cluster, and the critical point `√q / (1 + √q)` on `ℤ²`. For the Potts model, which includes the
 Ising model, it covers the random-cluster representation, the phase transition on `ℤ^d` for `d ≥ 2`
 with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`, and the Gibbs measures
-in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
+in infinite volume, with a criterion for uniqueness. The Lee–Yang theorem and the Ising model in a
+magnetic field are in [`Ising/`](Ising/README.md). The cluster expansion for abstract polymer
 systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
+Classical gases with continuous pair potentials at small activity are in
+[`ContinuousGas/`](ContinuousGas/README.md).
+Target 3 is in [`Loewner/`](Loewner/README.md) (the Loewner equation and Schramm's theorem on
+`SLE_κ`), [`RandomCurves/`](RandomCurves/README.md) (tightness of random curves),
+[`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula and the exploration path) and
+[`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md) (the connective constant of the honeycomb
+lattice).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -54,6 +63,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`SharpThreshold.lean`](SharpThreshold.lean): sequences of functions with
   `n θ_n (1 - θ_n) ≤ 2 (θ_0 + … + θ_{n-1}) θ_n'` have a sharp threshold
   (`IsThresholdFamily.exp_decay_or_le_lim`).
+- [`Menger.lean`](Menger.lean): **Menger's theorem** for finite sets of directed edges, with paths
+  between two sets of vertices. It is used for disjoint arms in percolation.
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.
@@ -146,6 +157,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`Gibbs/Specification.lean`](Gibbs/Specification.lean): specifications and Gibbs measures for any
   spin space, the **Dobrushin–Lanford–Ruelle equations**, a condition for uniqueness, and the
   existence of Gibbs measures for finite spin spaces.
+- [`Gibbs/FiniteSpins.lean`](Gibbs/FiniteSpins.lean): measures in finite volume given by weights, a
+  condition for a specification, and monotonicity in the boundary condition.
 - [`Potts/OpenEdges.lean`](Potts/OpenEdges.lean): the Potts weight as a sum over sets of open edges,
   for spins in a finite abelian group, and correlation inequalities for these sets.
 - [`Potts/Specification.lean`](Potts/Specification.lean): the Potts measures in finite volume form a
@@ -200,6 +213,19 @@ Target 2 of the track: the **theorem of Kotecký and Preiss** for abstract polym
 (`kotecky_preiss`), Dobrushin's condition for partition functions without zeros, the decay of
 truncated correlations, and the analytic pressure of the hard-core lattice gas on `ℤ^d` at small
 activity.
+
+## Classical gases with pair potentials
+
+The directory [`ContinuousGas/`](ContinuousGas/README.md) covers continuous pair potentials in
+Target 2 of the track: the **theorem of Penrose and Ruelle** for stable and regular potentials. For
+small complex activities the pressure exists along van Hove families
+(`PairPotential.tendstoUniformlyOn_mayerSeries_div`) and is analytic, and the correlation functions
+converge in the thermodynamic limit and factorize for distant groups of particles
+(`PairPotential.tendsto_infiniteCorrelation_append`). It applies to potentials of Lennard-Jones type
+at every temperature (`PairPotential.IsLennardJonesType.exists_pressure`). The polymer systems of
+`ClusterExpansion/` on a countable type with weights of the form `z m(x)`, where `m(x) ≥ 0` and `z`
+is one complex number, are gases on a discrete space (`fixedPartition_hardCoreFactor`,
+`logCoeff_hardCoreFactor`). General complex weights are not of this form.
 
 ## The phase transition on `ℤ^d`
 
@@ -276,11 +302,41 @@ a square instead of the leftmost crossing. Item 3 uses the van den Berg–Kesten
 lower bound, and independent annuli for the upper bound. The value of the one-arm exponent, which is
 expected to be `5 / 48`, is not treated here.
 
-## The chordal Loewner equation
+## The chordal Loewner equation and Schramm–Loewner evolution
 
-The directory [`Loewner/`](Loewner/README.md) treats the chordal Loewner equation for a continuous
-driving function: the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the
-Markov property and scaling, and the recovery of the driving function from the hulls.
+The directory [`Loewner/`](Loewner/README.md) belongs to Target 3 (*Critical scaling limits & Loewner
+evolution*) of the track. It treats the chordal Loewner equation for a continuous driving function:
+the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the Markov property and
+scaling, and the recovery of the driving function from the hulls. It defines the law of chordal
+`SLE_κ` for `κ ≥ 0`, and proves **Schramm's theorem**: the law of a random Loewner chain is the law
+of `SLE_κ` for some `κ ≥ 0` if and only if it is scale invariant and has the domain Markov property
+(`exists_eq_sleMeasure_iff`). It also proves Kolmogorov's continuity criterion on `[0, ∞)` and the
+existence of Brownian motion.
+
+## Random curves
+
+The directory [`RandomCurves/`](RandomCurves/README.md) belongs to Target 3, too. It treats the
+space of curves modulo reparametrization and characterizes its relatively compact sets
+(`isCompact_closure_image_mk_iff`) and its tight families of laws (`isTightMeasureSet_curve_iff`).
+It proves the **theorem of Aizenman and Burchard** that power bounds for the probabilities that a
+random curve crosses an annulus many times imply tightness (`isTightMeasureSet_of_crosses`).
+
+## Site percolation on the triangular lattice
+
+The directory [`TriangularLattice/`](TriangularLattice/README.md) belongs to Target 3, too. It
+treats site percolation at `p = 1 / 2` on the triangular lattice: the Russo–Seymour–Welsh theorem
+and the one-arm estimate, Smirnov's theorem on the scaling limit of the separation probabilities in
+an equilateral triangle (`tendsto_separation`), and **Cardy's formula** for this triangle
+(`cardy_formula_triangular`). It also proves that the laws of the rescaled exploration paths in these
+triangles are tight (`isTightMeasureSet_explorationCurve`).
+
+## Self-avoiding walks on the honeycomb lattice
+
+The directory [`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md) belongs to Target 3, too. With
+Smirnov's parafermionic observable, it proves the theorem of Duminil-Copin and Smirnov that the
+connective constant of the honeycomb lattice is `√(2 + √2)` (`tendsto_sawCount_honeycomb`). It also
+proves that the critical probability of bond percolation on a locally finite graph with a connective
+constant `μ ≥ 1` is at least `1 / μ` (`inv_le_criticalProbability`).
 
 ## The random-cluster model
 
@@ -463,6 +519,15 @@ number of clusters is replaced by `|H| |K| = |H ⊔ K| |H ⊓ K|` for subgroups.
 The set of all Gibbs measures for `β > β_c`, and whether the Gibbs measure is unique at `β_c`, are
 not treated here. For uniqueness by Dobrushin's condition, see
 [`MeasureTheory/GaugeTheory/DobrushinComparison.lean`](../../MeasureTheory/GaugeTheory/DobrushinComparison.lean).
+
+## The Ising model in a magnetic field
+
+The directory [`Ising/`](Ising/README.md) covers the **theorem of Lee and Yang** on the zeros of the
+partition function (`lee_yang`, `lee_yang_circle`). It follows that the ferromagnetic Ising model in a
+magnetic field `h ≠ 0` has exactly one Gibbs measure on amenable, vertex-transitive graphs, at every
+temperature (`existsUnique_isGibbsMeasure_ising`). On `ℤ²`, for `β ≠ log (1 + √2) / 2`, there is more
+than one Gibbs measure if and only if `h = 0` and `β > log (1 + √2) / 2`
+(`integerLattice_two_existsUnique_isGibbsMeasure_ising_iff`).
 
 ## Related formalizations
 

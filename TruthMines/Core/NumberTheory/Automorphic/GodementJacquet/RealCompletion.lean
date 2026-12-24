@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealHaarDensity
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.ArithmeticMatrixFourier
 public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedProduct
 
 import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
@@ -67,21 +68,6 @@ def realPlaceGL (n : ℕ) (hw : w.IsReal) :
   ext i j
   rw [realPlaceMatrixEquiv_apply]
   rfl
-
-/-- The self-dual arithmetic measure on matrix entries at any place.
-At a finite place this is not the measure normalized to give
-the integer matrix lattice volume one: the latter uses unit-normalized
-additive Haar in each entry. -/
-def placeMatrixSelfDualMeasure (n : ℕ) (v : Place K) :
-    Measure (Matrix (Fin n) (Fin n) v.Completion) :=
-  Measure.pi fun _ : Fin n => Measure.pi fun _ : Fin n => v.dx
-
-/-- The actual arithmetic matrix Fourier transform with the pairing
-Tr(XY) and the same negative-character convention as scalar Fourier. -/
-def placeMatrixTraceFourier (n : ℕ) (v : Place K)
-    (F : Matrix (Fin n) (Fin n) v.Completion → ℂ)
-    (Y : Matrix (Fin n) (Fin n) v.Completion) : ℂ :=
-  ∫ X, v.psi (-Matrix.trace (X * Y)) * F X ∂placeMatrixSelfDualMeasure n v
 
 theorem realPlaceMatrix_measurePreserving (n : ℕ) (hw : w.IsReal) :
     MeasurePreserving (realPlaceMatrixEquiv n hw) (placeMatrixSelfDualMeasure n (Place.inf w))

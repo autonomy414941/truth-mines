@@ -11,6 +11,8 @@ No new open-problem result is claimed.
   and identifies the image with locally constant classes in abstract Mathlib
   H¹. This lets the proof reuse Mathlib's abstract exact sequence without
   exposing a separate continuous-cohomology model.
+  `nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
+  locally constant cocycle representing it.
 - **GaloisPoints.lean** supplies the discrete coefficient module of
   nonsingular Mathlib Weierstrass points over the algebraic numbers,
   with the absolute Galois action from Core Arith. The point at infinity
@@ -26,6 +28,47 @@ constant when points have the discrete topology. No finiteness of that
 module is assumed. Quotient groups use the quotient topology. For the
 homogeneous and inhomogeneous formulas, see Neukirch–Schmidt–Wingberg,
 [*Cohomology of Number Fields*, Chapter I, §2](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=27).
+
+## Degree-two continuous Galois cohomology
+
+[Cohomology/BrauerDirectLimit.lean](Cohomology/BrauerDirectLimit.lean)
+proves the cohomological Brauer group comparison of Milne,
+[*Class Field Theory*, II Propositions 1.34 and 4.2](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
+for every characteristic-zero field in universe `Type`. With the Krull topology on its absolute
+Galois group and the discrete topology on algebraic-closure units,
+`relativeBrauerLimitEquiv` identifies Mathlib's native continuous degree-two
+cohomology with the directed limit of the actual finite relative unit
+cohomology groups `H²(Gal(E/B), Eˣ)` over all finite Galois subfields
+of the chosen algebraic closure. The transitions are native cohomological inflations and the canonical map
+is induced by explicit continuous cocycle inflation. Each finite-stage map is injective
+(`stageH2Inflation_injective`), and every continuous class has a finite-stage
+representative (`absoluteH2_exists_relative`).
+
+- [Cohomology/FiniteInflation.lean](Cohomology/FiniteInflation.lean)
+  and [Cohomology/FieldUnitInflation.lean](Cohomology/FieldUnitInflation.lean)
+  prove degree-two exactness and injectivity of inflation in Mathlib's
+  existing `groupCohomology.HInfRes` for a representation with vanishing
+  subgroup H¹. The theorem specializes to the actual finite Galois
+  field-unit action using Mathlib's Hilbert 90, with the ordinary
+  `towerH2Inflation` induced by actual field inclusion and automorphism
+  restriction.
+- [Cohomology/ContinuousTwo.lean](Cohomology/ContinuousTwo.lean)
+  compares Mathlib's continuous cohomology resolution in degree two with
+  continuous cocycles and coboundaries.
+- [Cohomology/FiniteStageCochains.lean](Cohomology/FiniteStageCochains.lean)
+  descends each continuous cochain to actual finite Galois fields through
+  compactness and the Krull-topological Galois correspondence.
+- [Cohomology/AbsoluteBrauer.lean](Cohomology/AbsoluteBrauer.lean)
+  constructs the induced maps, proves injectivity and exhaustion, and
+  verifies naturality in every finite tower.
+
+These are known results. A related external formalization is
+[Dubon 2026, ContinuousGaloisUnitH2FiniteStage](https://github.com/smccolm/Lean/blob/fded10f393e413f8505b43f41d2e514678446a3c/Riemann%20Zeta/9.%20Zero%20Density%2C%20Large%20Values%20and%20Prime%20Transfer/83%20Dubon%2C%202026/Extension/Dubon2026/ContinuousGaloisUnitH2FiniteStage.lean),
+using a separate quotient of continuous cocycles. Here the comparison
+lands in Mathlib's `continuousCohomology` with the native representation
+and finite `groupCohomology.H2`, and reuses the Core discrete representation
+from the degree-one theory. No comparison with central simple algebras,
+local or global Brauer invariant, or Cassels–Tate pairing is asserted yet.
 
 ## Kummer sequence
 
@@ -43,6 +86,17 @@ number-field theorem. The classical reference is Silverman,
 *The Arithmetic of Elliptic Curves*, 2nd ed., III.4.2 and X.4, sequence (*).
 The theorem does not identify completions, impose Selmer local conditions,
 or assert finiteness of Selmer or Tate–Shafarevich groups.
+
+[Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean) proves that
+over an algebraically closed characteristic-zero field the points of an
+elliptic Weierstrass curve killed by a positive integer form a finite set.
+Consequently the geometric `n`-torsion module `E[n]` of an elliptic curve
+over a Core number field is finite (the finiteness part of Silverman,
+III.6.4(b)). A point with nonconstant abscissa over an extension field is
+the image of the generic point under an embedding of the function field.
+The shifts of the Laurent point by `n`-torsion points have a common `n`-th
+multiple, so their abscissae are roots of the norm of one fixed element of
+the coordinate ring. The structure `E[n] ≅ (ℤ/n)²` is not proved.
 
 ## Changes of Weierstrass point coordinates
 
@@ -98,7 +152,10 @@ elliptic curve `W` over every number field `K` (Silverman VIII.6.7, VIII.9):
   `r = Module.finrank ℤ W(K)`, and `nonempty_addEquiv_prod_torsion` gives
   `W(K) ≃ ℤ^r × W(K)_tors`, where the torsion subgroup is finite by Mathlib's
   `WeierstrassCurve.Affine.finite_torsion`. `index_two_nsmul_eq` is
-  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`.
+  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`, and `index_nsmul_eq` in
+  [MordellWeil/IndexFormula.lean](MordellWeil/IndexFormula.lean) is
+  `[W(K) : n W(K)] = n^r · #W(K)[n]` for every `n ≠ 0`, by the Core lemma
+  `Arith.nsmul_index_of_finite_coker`.
 - `mordellWeilRegulator W` is the Gram determinant of the Core Néron–Tate
   pairing on a basis of `W(K)` modulo torsion. It is positive
   (`mordellWeilRegulator_pos`), so the pairing is nondegenerate modulo
@@ -129,10 +186,82 @@ given equation. Its defining condition does not change under `x ↦ u² x + r`,
 but its comparison with the places of bad reduction and the places above `2`
 is not formalized.
 
-No computation of generators or of the torsion subgroup, no rank bound for
-curves without full rational two-torsion, no rank bound in terms of the
-places of bad reduction, and no comparison with the Core Selmer and
-Tate–Shafarevich groups is claimed.
+[Selmer/MordellWeilCount.lean](Selmer/MordellWeilCount.lean) combines the
+index formula with the Core exact sequence
+`0 → W(F)/n W(F) → Sel_n(W/F) → Ш(W/F)[n] → 0` of
+[Selmer/Finite.lean](Selmer/Finite.lean), for `n ≠ 0` and `r = rank W(F)`:
+
+- `card_pointSelmerN`: `#Sel_n(W/F) = n^r · #W(F)[n] · #Ш(W/F)[n]`;
+- `finite_pointSelmerN_iff`: `Sel_n(W/F)` is finite if and only if
+  `Ш(W/F)[n]` is finite;
+- `pow_finrank_mul_card_ker_le_card_pointSelmerN`: if `Sel_n(W/F)` is
+  finite, then `n^r · #W(F)[n] ≤ #Sel_n(W/F)`.
+
+Cardinalities are `Nat.card`, which is `0` for an infinite type. Both
+groups are finite by [Selmer/Unramified.lean](Selmer/Unramified.lean) below.
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti) documents a proof of
+that finiteness for its own Selmer group; it is not a dependency and no
+comparison with it is made.
+
+[Selmer/RestrictedRamification.lean](Selmer/RestrictedRamification.lean)
+proves the Galois-cohomological input of that finiteness (Silverman, Lemma
+X.4.3). For a number field `K`, a finite set `s` of rational primes and a
+finite discrete `G_K`-module `A`:
+
+- `finite_galChar_unramifiedOutside`: `K` has finitely many Galois
+  characters `χ` with `χ^e = 1` that are unramified at every finite place
+  above a prime outside `s`. Core class field theory turns them into Hecke
+  characters that are trivial on an open subgroup of the idele group
+  containing the principal ideles, and such a subgroup has finite index;
+- `unramifiedOutside A s`: the classes in `H¹(G_K, A)` whose restriction to
+  the inertia subgroup of every embedding `ℚ̄ → ℚ̄_p` with `p ∉ s` is zero;
+- `finite_unramifiedOutside`: this group is finite. The kernel `N` of the
+  action is `G_L` for a number field `L`. Restriction to `N` has finite
+  kernel by inflation–restriction, and an unramified class restricts to a
+  homomorphism `G_L → A`, which the characters of `A` turn into characters
+  of the first kind.
+
+The set `s` consists of rational primes, so the condition is imposed only at
+the places of `K` above the primes outside `s`. This file does not mention
+elliptic curves. The geometric `n`-torsion module is finite by
+[Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean), and
+[LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
+proves the local fact behind unramifiedness at places of good reduction prime
+to `n`.
+
+[Selmer/Unramified.lean](Selmer/Unramified.lean) assembles these inputs and
+proves that the Core `n`-Selmer group is finite (Silverman, Theorem X.4.2(b)).
+For `n ≠ 0`:
+
+- `nativeRestriction_inertiaAt_eq_zero`: let `ι : ℚ̄ → ℚ̄_p` be an embedding
+  with `p ∤ n` such that the given equation has integral coefficients and
+  unit discriminant at the place of `F` defined by `ι`. Every class of
+  `Sel_n(W/F)` restricts to zero on the inertia subgroup at `ι` (Silverman,
+  Corollary X.4.4 and the proof of Theorem X.4.2(b); Proposition VIII.1.5(b)
+  is the analogous argument for the points of `[n]⁻¹ W(F)`);
+- `pointSelmerN_le_unramifiedOutside`: `Sel_n(W/F)` lies in
+  `unramifiedOutside (WTorsion W n) s` for every `s` that contains the prime
+  divisors of `n` and the primes below the places where the equation is not
+  integral with unit discriminant;
+- `finite_pointSelmerN` and `finite_pointShaN`: `Sel_n(W/F)` and
+  `Ш(W/F)[n]` are finite;
+- `pow_finrank_mul_card_ker_le_card_pointSelmerN_of_ne_zero` and
+  `pow_finrank_le_card_pointSelmerN`: `n^r · #W(F)[n] ≤ #Sel_n(W/F)` and
+  `n^r ≤ #Sel_n(W/F)`, with no finiteness hypothesis.
+
+The local condition of the Selmer package lives on an abstract algebraic
+closure of the completion `F_v`, while `unramifiedOutside` uses the embeddings
+`ι`. The proof extends `F → ℚ̄_p` isometrically to `F_v`, so that `ℚ̄_p` is
+an algebraic closure of `F_v`. An element of `G_F` relates `ι` to the
+Selmer package's embedding of `ℚ̄`, and conjugation by it turns the local
+coboundary into one for the inertia element. The inertia lemma of
+`FormalDiscTorsion.lean` then applies.
+
+No computation of generators or of the torsion subgroup, no explicit rank
+bound for curves without full rational two-torsion, no rank bound in terms of
+the places of bad reduction, no finiteness of the whole Tate–Shafarevich
+group, and no identification of the descent image of
+`MordellWeil/SplitModel.lean` with the Core 2-Selmer group is claimed.
 
 ## Néron–Tate heights and regulator lattices
 
@@ -390,6 +519,28 @@ See [Dokchitser–Evans–Wiersema, Lemma 36(2)–(3)](https://doi.org/10.1515/c
 for the relative pairing and index correction. This does not assert
 finite generation or the BSD leading-term formula.
 
+With the Mordell–Weil theorem,
+[MordellWeil/QuadraticBaseChange.lean](MordellWeil/QuadraticBaseChange.lean)
+turns these family-level statements into statements about the curves. Let
+`L = K(√e)` be a quadratic extension of number fields, `W` an elliptic curve
+over `K` with short model `y² = x³ + A x + B`, and
+`Wᵉ : y² = x³ + e² A x + e³ B` its quadratic twist.
+
+- `finrank_quadratic_baseChange`: `rank W(L) = rank W(K) + rank Wᵉ(K)`
+  (Silverman, Exercise 10.16; related work: Kramer, *Arithmetic of elliptic
+  curves upon quadratic extension*, Trans. Amer. Math. Soc. 264 (1981)).
+- `mordellWeilRegulator_quadratic_baseChange`: with `ρ = rank W(L)`, there
+  is `k ≤ ρ` such that `4^k · Reg(W/L) = 2^ρ · Reg(W/K) · Reg(Wᵉ/K)`. In the
+  proof `2^k` is the index of the image of `W(K) ⊕ Wᵉ(K)` in `W(L)` modulo
+  torsion; the statement records only the existence of `k`. The factor `2^ρ`
+  comes from the relative normalization of the heights.
+- `exists_quadraticTwist_baseChange`: every elliptic curve over `K` and
+  every quadratic extension `L/K` admit such a model and such an `e`.
+
+The factorization `L(W/L, s) = L(W/K, s) · L(Wᵉ/K, s)`, the behaviour of the
+Tate–Shafarevich group, the torsion and the Tamagawa numbers under quadratic
+base change, and the value of `k` are not treated.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;
@@ -576,8 +727,9 @@ of finite smooth-reduction indices and the product of local
 differential scales, divided by the square root of the absolute
 number-field discriminant. This is the minimal-Weierstrass form of
 [Conrad, §6, (6.1)–(6.3)](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19):
-the discriminant factor is the classical normalization, not a new
-calculation of the additive adele quotient covolume.
+the discriminant factor is the classical normalization. Its identification
+with the actual additive quotient covolume is proved below in
+Adelic/HaarNormalization.lean.
 [Adelic/DifferentialScaling.lean](Adelic/DifferentialScaling.lean)
 proves that any nonzero global scalar multiple of the fixed invariant
 differential gives the same normalized measure by the product formula.
@@ -595,11 +747,47 @@ identifies the actual native indices with the adic ones and proves the volume
 formula with their finite product. The comparison uses the normed and adic
 completion equivalence moved to Core from the cyclic-cubic development.
 
+[Archimedean/PeriodScaling.lean](Archimedean/PeriodScaling.lean)
+is the shared scaling proof for the real and complex completed-square
+integrals used by the gauge masses and the existing scalar period APIs.
+[Adelic/DifferentialIdeal.lean](Adelic/DifferentialIdeal.lean) realizes
+the product of the finite differential scales as the absolute norm of
+the fractional ideal of minimal invariant differentials, on the
+existing idèle and ideal types. Its primewise exponent is independent
+of the chosen local minimalizing change. Its principal-ideal transformation
+does not assume an integral or minimal global equation.
+[Adelic/ModelChange.lean](Adelic/ModelChange.lean) proves actual
+pushforward equality of the corrected local Haar measures up to the
+normalized differential modulus, and exact global equality of the
+adelic Tamagawa measures under the induced point-group equivalence.
+These are the elliptic model-independence assertions of Tate's
+coordinate change and Conrad's volume normalization, not an
+invariance claim under arbitrary isogenies.
+
+[Adelic/HaarNormalization.lean](Adelic/HaarNormalization.lean) establishes
+Conrad's (6.2) for the actual elliptic point groups under arbitrary
+compatible local and ambient additive Haar choices. The corrected
+product gauge divided by the counting-compatible additive quotient mass
+always gives the existing Tamagawa measure, as equality of measures.
+The additive quotient and product choices use
+[Arith/Thesis/AdditiveCovolume.lean](../Arith/Thesis/AdditiveCovolume.lean)
+and [Arith/Thesis/AdditiveHaarChoice.lean](../Arith/Thesis/AdditiveHaarChoice.lean).
+The self-dual quotient has mass one; the finite-unit-normalized quotient
+has mass the square root of the absolute discriminant.
+[Adelic/ArchimedeanHaarCalibration.lean](Adelic/ArchimedeanHaarCalibration.lean)
+and [Adelic/FiniteHaarCalibration.lean](Adelic/FiniteHaarCalibration.lean)
+identify the arbitrarily normalized gauges in the genuine real, complex
+and finite-place charts. The local trace conductor and finite mass are
+computed from the codifferent in
+[Arith/Thesis/CodifferentHaar.lean](../Arith/Thesis/CodifferentHaar.lean).
+No general abelian-variety or Weil-restriction formula is asserted.
+
 The downstream [AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
 expresses those archimedean factors in the existing BSD period convention.
-The differential correction is a product of local scales, not a formal
-identification with a fractional ideal norm. It is absent when a globally
-minimal equation is given.
+The correction there is written as a product of local scales. The
+Core fractional-ideal formula above identifies that same product
+with the absolute norm of the minimal differential ideal; it equals
+one when a globally minimal equation is given.
 
 ### Gauge measure on the smooth specialization locus
 
@@ -742,6 +930,19 @@ actual smooth reduction subgroup.
 [LocalReduction/FormalDiscFiniteIndex.lean](LocalReduction/FormalDiscFiniteIndex.lean)
 proves finiteness of the quotient by the identity residue subgroup using the
 compact integral affine locus, including lifts of singular special points.
+[LocalReduction/FormalDiscTorsion.lean](LocalReduction/FormalDiscTorsion.lean)
+proves that the formal parameter is additive to first order on the identity
+residue disc of an integral equation over a complete field, given an integral
+affine point over that field with a unit partial derivative. Over a complete
+algebraically closed field of characteristic zero such a point exists, and the
+disc has no nonzero point killed by an integer of norm one (Silverman,
+Proposition IV.3.2(b)). Under good reduction, an isometric automorphism `g`
+that fixes the coefficients and acts trivially on the residue field fixes
+every point `P` with `m • (g P - P) = 0`, and in particular every point killed
+by `m`, for such an integer `m` (Silverman, Propositions VII.3.1 and VII.4.1).
+The base field of this statement need not be complete, but it must embed
+isometrically into a complete algebraically closed field of characteristic
+zero.
 
 [LocalReduction/TamagawaHaar.lean](LocalReduction/TamagawaHaar.lean) equips
 the native affine Weierstrass chart and its complement at infinity with
