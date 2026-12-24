@@ -2,8 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.TatePrimitiveTower
 public import TruthMines.Core.Geometry.EtaleMotives.AbsoluteCyclotomicCharacter
-public import Mathlib.Topology.Algebra.Module.ModuleTopology
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import TruthMines.Core.NumberTheory.PadicHodge.AdicRationalRepresentation
 
 /-!
 # The genuine rational Tate representation
@@ -31,50 +30,33 @@ variable (K L : Type) [Field K] [Field L] [Algebra K L] (ℓ : ℕ) [Fact ℓ.Pr
 
 /-- The actual rationalization of the integral Tate module, without
 choosing a generator. -/
-abbrev rationalTateSpace := ℚ_[ℓ] ⊗[ℤ_[ℓ]] (integralTateAdicRep K L ℓ : Type)
+abbrev rationalTateSpace := adicRationalSpace ℓ (integralTateAdicRep K L ℓ)
 
-instance rationalTateSpace_topology : TopologicalSpace (rationalTateSpace K L ℓ) :=
-  moduleTopology ℚ_[ℓ] _
+/-- The topology is the canonical adic-field module topology. -/
+abbrev rationalTateSpace_topology : TopologicalSpace (rationalTateSpace K L ℓ) :=
+  adicRationalSpace_topology ℓ (integralTateAdicRep K L ℓ)
 
-instance rationalTateSpace_moduleTopology : IsModuleTopology ℚ_[ℓ] (rationalTateSpace K L ℓ) :=
-  ⟨rfl⟩
+abbrev rationalTateSpace_moduleTopology : IsModuleTopology ℚ_[ℓ] (rationalTateSpace K L ℓ) :=
+  adicRationalSpace_moduleTopology ℓ (integralTateAdicRep K L ℓ)
 
-instance rationalTateSpace_topologicalAdd : IsTopologicalAddGroup (rationalTateSpace K L ℓ) :=
-  IsModuleTopology.isTopologicalAddGroup ℚ_[ℓ] _
+abbrev rationalTateSpace_topologicalAdd : IsTopologicalAddGroup (rationalTateSpace K L ℓ) :=
+  adicRationalSpace_topologicalAdd ℓ (integralTateAdicRep K L ℓ)
 
-instance rationalTateSpace_continuousScalar : ContinuousSMul ℚ_[ℓ] (rationalTateSpace K L ℓ) :=
-  IsModuleTopology.toContinuousSMul (R := ℚ_[ℓ]) (A := rationalTateSpace K L ℓ)
+abbrev rationalTateSpace_continuousScalar : ContinuousSMul ℚ_[ℓ] (rationalTateSpace K L ℓ) :=
+  adicRationalSpace_continuousScalar ℓ (integralTateAdicRep K L ℓ)
 
 /-- The rational group action is the actual tensor extension of the
 integral continuous representation. -/
-def rationalTateRep : TopRep ℚ_[ℓ] (Gal(L/K)) :=
-  TopRep.of (X := rationalTateSpace K L ℓ) ⟨{
-    toFun := fun g => ⟨((integralTateAdicRep K L ℓ).ρ g).toLinearMap.baseChange ℚ_[ℓ],
-      IsModuleTopology.continuous_of_linearMap _⟩
-    map_one' := by
-      apply ContinuousLinearMap.ext
-      intro x
-      change ((integralTateAdicRep K L ℓ).ρ 1).toLinearMap.baseChange ℚ_[ℓ] x = x
-      rw [map_one]
-      exact congrArg (fun f : (rationalTateSpace K L ℓ) →ₗ[ℚ_[ℓ]] _ => f x)
-        (LinearMap.baseChange_id (R := ℤ_[ℓ]) (A := ℚ_[ℓ]) (M := (integralTateAdicRep K L ℓ : Type)))
-    map_mul' := fun g h => by
-      apply ContinuousLinearMap.ext
-      intro x
-      change ((integralTateAdicRep K L ℓ).ρ (g*h)).toLinearMap.baseChange ℚ_[ℓ] x =
-        (((integralTateAdicRep K L ℓ).ρ g).toLinearMap.baseChange ℚ_[ℓ] *
-          ((integralTateAdicRep K L ℓ).ρ h).toLinearMap.baseChange ℚ_[ℓ]) x
-      rw [map_mul]
-      exact congrArg (fun f : Module.End ℚ_[ℓ] (rationalTateSpace K L ℓ) => f x)
-        (LinearMap.baseChange_mul _ _ ) }⟩
+abbrev rationalTateRep : TopRep ℚ_[ℓ] (Gal(L/K)) :=
+  adicRationalRep ℓ (integralTateAdicRep K L ℓ)
 
 @[simp] theorem rationalTateRep_tmul (g : Gal(L/K)) (a : ℚ_[ℓ]) (x : integralTateAdicRep K L ℓ) :
     (rationalTateRep K L ℓ).ρ g (a ⊗ₜ x) = a ⊗ₜ ((integralTateAdicRep K L ℓ).ρ g x) :=
   rfl
 
 /-- The canonical lattice map is the tensor map x ↦ 1 ⊗ x. -/
-def rationalTateInclusion : (integralTateAdicRep K L ℓ : Type) →ₗ[ℤ_[ℓ]]
-    rationalTateSpace K L ℓ := TensorProduct.mk ℤ_[ℓ] ℚ_[ℓ] _ 1
+abbrev rationalTateInclusion : (integralTateAdicRep K L ℓ : Type) →ₗ[ℤ_[ℓ]]
+    rationalTateSpace K L ℓ := adicRationalInclusion ℓ (integralTateAdicRep K L ℓ)
 
 @[simp] theorem rationalTateInclusion_apply (x : integralTateAdicRep K L ℓ) :
     rationalTateInclusion K L ℓ x = 1 ⊗ₜ x := rfl
