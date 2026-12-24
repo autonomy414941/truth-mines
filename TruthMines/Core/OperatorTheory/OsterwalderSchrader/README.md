@@ -371,3 +371,63 @@ theorem needed to construct the input to
 `TimeTube.relativistic_time_tube_boundary`. It does not assert a
 relativistic field construction from the primitive Euclidean axioms
 alone, a Wilson continuum limit, or a mass gap.
+
+## Corrected chronological analytic density
+
+[EuclideanAnalytic/ChronologicalDensity](Wightman/EuclideanAnalytic/ChronologicalDensity.lean)
+proves `Wightman.EuclideanAnalytic.primitive_OS_A0` and
+`primitive_OS_A0_unique`, the scalar chronological analytic-density
+stage of [Osterwalder--Schrader II (1975), Theorem 4.1 (A0),
+section V.1](https://doi.org/10.1007/BF01608978).
+The input is the same primitive collision-flat Schwinger family as
+the compact-cut continuation, without an assumed analytic family,
+ambient extension, or Euclidean density. In every degree, the
+chronological function is jointly real analytic in the **actual**
+adjacent spacetime differences and extends holomorphically to an
+open complex neighborhood of the full strict real chronological
+domain. Every compact jointly supported chronological Schwartz test
+recovers the original primitive functional by the actual absolute
+tuple Lebesgue integral. The real relative density is unique on
+that domain and the holomorphic germ is unique along its real slice.
+
+* [Cutoffs](Wightman/EuclideanAnalytic/Cutoffs.lean) constructs
+  finite-order Ehrenpreis cutoffs by repeated bounded-interval
+  averaging, with one fixed fundamental-cell plateau. The derivative
+  envelope uses Mathlib's finite-product derivative theorem and
+  multinomial identity. The actual Schwartz directional derivatives
+  are compared to the Fréchet derivatives using Mathlib's
+  iterated-line-derivative theorem and finite tuple append.
+* [FourierSeed](Wightman/EuclideanAnalytic/FourierSeed.lean) converts
+  the fixed-support Cauchy bounds into summable Fourier moments and
+  actual analytic representatives. The inverse-polynomial estimate
+  reuses the shared integer Fourier weights and the same lattice
+  denominator bound as the original cut Fourier proof.
+* [TestedTranslations](Wightman/EuclideanAnalytic/TestedTranslations.lean),
+  [RotatedCharts](Wightman/EuclideanAnalytic/RotatedCharts.lean), and
+  [AbsoluteDensity](Wightman/EuclideanAnalytic/AbsoluteDensity.lean)
+  obtain simultaneous translation and all proper-rotated suffix
+  derivative bounds from the actual positive-time cut. The
+  independent physical directions from a common rotated chart
+  yield an analytic density in every spacetime direction, not
+  merely one positive time variable.
+* [DistributionGluing](Wightman/EuclideanAnalytic/DistributionGluing.lean)
+  identifies the actual product Lebesgue measure with canonical
+  Euclidean coordinates, glues local representations to every
+  compact Schwartz test by a finite smooth partition of unity,
+  and uses distribution-test uniqueness on the open chamber.
+  [RelativeCoordinates](Wightman/EuclideanAnalytic/RelativeCoordinates.lean)
+  accumulates actual positive gaps using the native partial sums,
+  with a different sign from the spectral momentum convention.
+* [ComplexGerms](Wightman/EuclideanAnalytic/ComplexGerms.lean)
+  extends the convergent real multilinear Taylor coefficients to
+  complex coordinates with explicit positive-radius control.
+  Overlapping real-centered polydiscs agree by successive
+  one-variable identity theorems; neither separately analytic
+  one-gap restrictions nor a several-variable accumulation-point
+  identity is assumed.
+
+This A0 result supplies one joint analytic chronological representative
+and its locally exact distributional trace; it does not assert the
+global all-Schwartz growth and integrability estimate (TE0), the
+multitime tube continuation (OS II Theorems 4.2--4.3), the remaining
+Wightman axiom transfer, or the Yang--Mills continuum limit or mass gap.

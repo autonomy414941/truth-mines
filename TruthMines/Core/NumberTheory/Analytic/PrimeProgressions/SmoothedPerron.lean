@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.NumberTheory.LSeries.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.MellinInversion
@@ -123,7 +124,7 @@ private theorem integral_kernel {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c
 
 /-- Integrals over two vertical lines agree when the integrand is holomorphic on the closed strip
 and decays like `|Im s| ^ (-3 / 2)` there. -/
-private theorem integral_line_eq {G : ℂ → ℂ} {σ τ L : ℝ} (hστ : σ ≤ τ)
+theorem integral_line_eq {G : ℂ → ℂ} {σ τ L : ℝ} (hστ : σ ≤ τ)
     (hG : DifferentiableOn ℂ G {s | σ ≤ s.re ∧ s.re ≤ τ})
     (hb : ∀ s : ℂ, σ ≤ s.re → s.re ≤ τ → ‖G s‖ ≤ L * (1 + |s.im|) ^ (-(3 / 2) : ℝ)) :
     Integrable (fun t : ℝ => G (σ + t * I)) ∧ ∫ t : ℝ, G (σ + t * I) = ∫ t : ℝ, G (τ + t * I) := by
