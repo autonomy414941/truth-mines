@@ -91,40 +91,6 @@ theorem norm_inverseFourierBlock_le_traceSize (a : IrrepClass G) (A : IrrepCarri
       Finset.sum_le_sum (fun i _ => inverseFourierBlock_rankOne_norm_le a (u i) (v i))
     _ = _ := by simp only [hall, ← Finset.mul_sum, finiteTraceNorm]
 
-private def rowMagnitude {ι : Type*} {W : ι → Type*}
-    [∀ i, NormedAddCommGroup (W i)] (x : lp W 2) : lp (fun _ : ι => ℝ) 2 := by
-  refine ⟨fun i => ‖x i‖, memℓp_gen ?_⟩
-  have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-  exact ((lp.memℓp x).summable hp).congr (fun i => by
-    change ‖x i‖ ^ (2 : ℝ≥0∞).toReal = ‖‖x i‖‖ ^ (2 : ℝ≥0∞).toReal
-    rw [Real.norm_of_nonneg (norm_nonneg _)])
-
-private theorem rowMagnitude_norm {ι : Type*} {W : ι → Type*}
-    [∀ i, NormedAddCommGroup (W i)] (x : lp W 2) : ‖rowMagnitude x‖ = ‖x‖ := by
-  have hp : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-  have hr : ‖rowMagnitude x‖ ^ (2 : ℝ≥0∞).toReal = ‖x‖ ^ (2 : ℝ≥0∞).toReal := by
-    rw [lp.norm_rpow_eq_tsum hp, lp.norm_rpow_eq_tsum hp]
-    refine tsum_congr (fun i => ?_)
-    change ‖‖x i‖‖ ^ (2 : ℝ≥0∞).toReal = ‖x i‖ ^ (2 : ℝ≥0∞).toReal
-    rw [Real.norm_of_nonneg (norm_nonneg _)]
-  have htwo : (2 : ℝ≥0∞).toReal = 2 := by norm_num
-  rw [htwo, Real.rpow_two, Real.rpow_two] at hr
-  simpa only [Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)] using congrArg Real.sqrt hr
-
-private theorem row_norm_products {ι : Type*} {W : ι → Type*}
-    [∀ i, NormedAddCommGroup (W i)] (x y : lp W 2) :
-    Summable (fun i => ‖x i‖ * ‖y i‖) ∧ ∑' i, ‖x i‖ * ‖y i‖ ≤ ‖x‖ * ‖y‖ := by
-  let X := rowMagnitude x
-  let Y := rowMagnitude y
-  have hs : HasSum (fun i => ‖x i‖ * ‖y i‖) ⟪X,Y⟫_ℝ := by
-    convert lp.hasSum_inner (𝕜 := ℝ) X Y using 1
-    ext i
-    change ‖x i‖ * ‖y i‖ = ⟪‖x i‖, ‖y i‖⟫_ℝ
-    simp [mul_comm]
-  refine ⟨hs.summable, ?_⟩
-  rw [hs.tsum_eq]
-  exact (real_inner_le_norm X Y).trans_eq (by rw [rowMagnitude_norm, rowMagnitude_norm])
-
 variable [IsTopologicalGroup G]
 
 private def rowCoefficient (a : IrrepClass G) (u v : IrrepCarrier a) : C(G, ℂ) :=
@@ -191,7 +157,7 @@ private theorem rightHaarCoefficient_hasSum_rows (u v : HaarL2 μ) :
   let U := h.linearIsometryEquiv u
   let V := h.linearIsometryEquiv v
   let R := fun r : HaarFourierRow G => rowCoefficient r.1 (U r) (V r)
-  have hs : Summable R := (row_norm_products U V).1.of_norm_bounded
+  have hs : Summable R := (lp.summable_mul (by rw [ENNReal.toReal_ofNat, Real.holderConjugate_iff]; norm_num) U V).of_norm_bounded
     (fun r => rowCoefficient_norm_le r.1 (U r) (V r))
   suffices he : (∑' r, R r) = rightHaarCoefficient μ u v by
     rw [← he]
@@ -312,7 +278,7 @@ private theorem weightedFourierTraceSize_rightHaarCoefficient (u v : HaarL2 μ) 
   let V := h.linearIsometryEquiv v
   let R := fun r : HaarFourierRow G => ‖U r‖ * ‖V r‖
   let S (a : IrrepClass G) := ∑ i : Fin a.dimension, R ⟨a,i⟩
-  have hR := (row_norm_products U V).1
+  have hR := lp.summable_mul (by rw [ENNReal.toReal_ofNat, Real.holderConjugate_iff]; norm_num) U V
   have hS : Summable S := by simpa only [S, tsum_fintype] using hR.sigma
   let Z := weightedFourierTraceSize μ (rightHaarCoefficient μ u v)
   have hz (a) : Z a ≤ S a := by
@@ -326,7 +292,7 @@ private theorem weightedFourierTraceSize_rightHaarCoefficient (u v : HaarL2 μ) 
   calc
     _ ≤ ∑' a, S a := hZ.tsum_le_tsum hz hS
     _ = ∑' r, R r := by simpa only [S, tsum_fintype] using hR.tsum_sigma.symm
-    _ ≤ ‖U‖ * ‖V‖ := (row_norm_products U V).2
+    _ ≤ ‖U‖ * ‖V‖ := lp.tsum_mul_le_mul_norm' (by rw [ENNReal.toReal_ofNat, Real.holderConjugate_iff]; norm_num) U V
     _ = _ := by simp only [U,V,h.linearIsometryEquiv.norm_map]
 
 omit [CompactSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in

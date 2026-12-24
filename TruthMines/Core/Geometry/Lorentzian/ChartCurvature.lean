@@ -104,6 +104,24 @@ theorem projected_covariant_action_vec (c : OpenPartialHomeomorph X E)
   simp only [ContinuousLinearMap.comp_apply, _root_.add_apply]
   rw [(AtlasConnection.mvfderiv_chart_isInvertible c hc hp).self_apply_inverse]
 
+/-- The bilinear symbol evaluated on arbitrary chart vectors is the actual
+projected covariant derivative of the two chart fields. -/
+theorem connectionSymbol_apply (c : OpenPartialHomeomorph X E)
+    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X) (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _)) {p : X} (hp : p ∈ c.source)
+    (u v : E) :
+    AtlasChart.connectionSymbol b c D p u v =
+      mvfderiv I₀ c p (D (AtlasChart.field c u) p (AtlasChart.field c v p)) := by
+  have e := AtlasChart.projected_covariant_action_vec b c hc D hp (AtlasChart.field c u)
+    (AtlasChart.field_mdifferentiable c hc _ hp) (AtlasChart.field c v p)
+  rw [AtlasConnection.coordinateVelocity_frame_derivative c hc p hp u,
+    zero_apply,zero_add] at e
+  change mvfderiv I₀ c p (D (AtlasChart.field c u) p (AtlasChart.field c v p)) =
+    AtlasChart.connectionSymbol b c D p (mvfderiv I₀ c p (AtlasChart.field c u p))
+      (mvfderiv I₀ c p (AtlasChart.field c v p)) at e
+  rw [show mvfderiv I₀ c p (AtlasChart.field c u p) = u from AtlasChart.push_field c hc u hp,
+    show mvfderiv I₀ c p (AtlasChart.field c v p) = v from AtlasChart.push_field c hc v hp] at e
+  exact e.symm
+
 private theorem projected_covariant_action (c : OpenPartialHomeomorph X E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _))
