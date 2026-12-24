@@ -29,9 +29,8 @@ variable {E W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 def complexPartial (e : W) (K : W → ℂ) (x : W) : ℂ := fderiv ℂ K x e
 
-def complexJet (K : W → ℂ) : List W → W → ℂ
-  | [] => K
-  | e::es => complexPartial e (complexJet K es)
+def complexJet (K : W → ℂ) (es : List W) : W → ℂ :=
+  es.foldr complexPartial K
 
 omit [NormedSpace ℝ W] [IsScalarTower ℝ ℂ W] in
 private theorem complexPartial_analytic {S : Set W} {K : W → ℂ}
@@ -106,7 +105,7 @@ private theorem complexLine_jet {K : W → ℂ} {U : Set W} (hU : IsOpen U)
     apply hU.preimage
     exact continuous_const.add (continuous_id.smul continuous_const)
   induction n with
-  | zero => simp only [iteratedDeriv_zero,List.replicate_zero,complexJet]; exact fun _ _ => rfl
+  | zero => simp only [iteratedDeriv_zero,List.replicate_zero,complexJet,List.foldr_nil]; exact fun _ _ => rfl
   | succ n ih =>
     intro z hz
     have he : iteratedDeriv n (K ∘ complexLine x e) =ᶠ[𝓝 z]
@@ -150,9 +149,8 @@ open Set Filter
 open scoped Topology BigOperators
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
 
-def polyMixedDirections {d : ℕ} (a : Fin d → ℕ) : List (Fin d) → List (Fin d → ℂ)
-  | [] => []
-  | i :: l => List.replicate (a i) ((Pi.single i (1:ℂ))) ++ polyMixedDirections a l
+def polyMixedDirections {d : ℕ} (a : Fin d → ℕ) (l : List (Fin d)) : List (Fin d → ℂ) :=
+  l.flatMap fun i => List.replicate (a i) (Pi.single i (1:ℂ))
 
 def polyBox {d : ℕ} (c : Fin d → ℂ) (r : Fin d → ℝ) : Set (Fin d → ℂ) :=
   {z | ∀ i, ‖z i-c i‖ ≤ r i}
@@ -160,9 +158,7 @@ def polyBox {d : ℕ} (c : Fin d → ℂ) (r : Fin d → ℝ) : Set (Fin d → �
 private theorem complexJet_append_eq {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
     (K : W → ℂ) (l r : List W) :
     complexJet K (l++r) = complexJet (complexJet K r) l := by
-  induction l with
-  | nil => rfl
-  | cons e es ih => simp only [List.cons_append,complexJet,ih]
+  simp only [complexJet,List.foldr_append]
 
 /-- The coefficient bound over a genuine doubled polydisc is a finite
 iteration of one-variable Cauchy estimates. Each processed coordinate
@@ -180,7 +176,7 @@ theorem poly_mixed_jet_cauchy {d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen U
   induction l with
   | nil =>
     intro z hz _
-    simpa only [polyMixedDirections,complexJet,List.map_nil,List.prod_nil,mul_one] using hM z hz
+    simpa only [polyMixedDirections,List.flatMap_nil,complexJet,List.foldr_nil,List.map_nil,List.prod_nil,mul_one] using hM z hz
   | cons i l ih =>
     intro z hz hc
     let G := complexJet K (polyMixedDirections a l)
@@ -206,7 +202,7 @@ theorem poly_mixed_jet_cauchy {d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen U
       have hji : j ≠ i := fun he => hN.1 (he ▸ hj)
       simpa only [complexLine,Pi.single_apply,Pi.add_apply,Pi.smul_apply,ite_eq_right hji,
         smul_zero,add_zero] using hc j (List.mem_cons_of_mem _ hj)
-    rw [polyMixedDirections,complexJet_append_eq]
+    rw [polyMixedDirections,List.flatMap_cons,complexJet_append_eq]
     refine hCoeff.trans_eq ?_
     simp only [Q,List.map_cons,List.prod_cons]
     ring
@@ -220,18 +216,6 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 private abbrev coordTail {m d : ℕ} (e : Fin (m+1) ↪ Fin d) : Fin m ↪ Fin d :=
   (Fin.succEmb m).trans e
 
-def coordinateMultiplicity {m d : ℕ} (e : Fin m ↪ Fin d) (a : Fin m → ℕ)
-    (i : Fin d) : ℕ := by
-  classical
-  exact if h : i ∈ range e then a h.choose else 0
-
-private theorem multiplicity_apply {m d : ℕ} (e : Fin m ↪ Fin d) (a : Fin m → ℕ)
-    (j : Fin m) : coordinateMultiplicity e a (e j) = a j := by
-  have h : e j ∈ range e := mem_range_self j
-  rw [coordinateMultiplicity, dif_pos h]
-  have he := (e.injective h.choose_spec : h.choose = j)
-  rw [he]
-
 def coordList {m d : ℕ} (e : Fin m ↪ Fin d) : List (Fin d) :=
   (List.ofFn fun j => e j).reverse
 
@@ -244,43 +228,31 @@ private theorem coordList_succ {m d : ℕ} (e : Fin (m+1) ↪ Fin d) :
   simp only [coordList,List.ofFn_succ,List.reverse_cons,coordTail]
   rfl
 
-private theorem directions_list_congr {d : ℕ} {a b : Fin d → ℕ} (l : List (Fin d))
-    (h : ∀ i ∈ l, a i = b i) :
-    polyMixedDirections a l = polyMixedDirections b l := by
-  induction l with
-  | nil => rfl
-  | cons i l ih =>
-    rw [polyMixedDirections,polyMixedDirections,h i List.mem_cons_self]
-    exact congrArg _ (ih (fun j hj => h j (List.mem_cons_of_mem _ hj)))
-
-private theorem directions_list_append {d : ℕ} (a : Fin d → ℕ) (l r : List (Fin d)) :
-    polyMixedDirections a (l++r) = polyMixedDirections a l ++ polyMixedDirections a r := by
-  induction l with
-  | nil => rfl
-  | cons i l ih => simp only [List.cons_append,polyMixedDirections,ih,List.append_assoc]
-
 def polydiscDirections {m d : ℕ} (e : Fin m ↪ Fin d) (a : Fin m → ℕ) : List (Fin d → ℂ) :=
-  polyMixedDirections (coordinateMultiplicity e a) (coordList e)
+  polyMixedDirections (Function.extend e a (fun _ => 0)) (coordList e)
 
 private theorem polydiscDirections_succ {m d : ℕ} (e : Fin (m+1) ↪ Fin d)
     (b : ℕ) (a : Fin m → ℕ) :
     polydiscDirections e (Fin.cons b a) =
       polydiscDirections (coordTail e) a ++ List.replicate b ((Pi.single (e 0) (1:ℂ))) := by
-  rw [polydiscDirections,coordList_succ,directions_list_append]
-  have h : polyMixedDirections (coordinateMultiplicity e (Fin.cons b a)) (coordList (coordTail e)) =
+  rw [polydiscDirections,coordList_succ,polyMixedDirections,List.flatMap_append]
+  have h : (coordList (coordTail e)).flatMap (fun i =>
+      List.replicate (Function.extend e (Fin.cons b a) (fun _ => 0) i) (Pi.single i (1:ℂ))) =
       polydiscDirections (coordTail e) a := by
-    apply directions_list_congr
+    unfold polydiscDirections polyMixedDirections
+    apply List.flatMap_congr
     intro i hi
     obtain ⟨j,rfl⟩ := (mem_coordList (coordTail e) i).1 hi
-    change coordinateMultiplicity e (Fin.cons b a) (e j.succ) = coordinateMultiplicity (coordTail e) a ((coordTail e) j)
-    simp only [multiplicity_apply,Fin.cons_succ]
+    have hE : (coordTail e) j=e j.succ := rfl
+    rw [Function.Injective.extend_apply (coordTail e).injective]
+    rw [hE,Function.Injective.extend_apply e.injective,Fin.cons_succ]
   rw [h]
-  simp only [polyMixedDirections,List.append_nil,multiplicity_apply,Fin.cons_zero]
+  simp only [List.flatMap_cons,List.flatMap_nil,List.append_nil,Function.Injective.extend_apply e.injective,Fin.cons_zero]
 
 def freezeCoords {m d : ℕ} (e : Fin m ↪ Fin d) (c x : Fin d → ℂ) :
     Fin d → ℂ := by
   classical
-  exact fun i => if i ∈ range e then c i else x i
+  exact (range e).piecewise c x
 
 private theorem freezeCoords_mem {m d : ℕ} (e : Fin m ↪ Fin d) {c x : Fin d → ℂ}
     (hx : x ∈ polyBox c (fun _ => 1)) :
@@ -288,7 +260,7 @@ private theorem freezeCoords_mem {m d : ℕ} (e : Fin m ↪ Fin d) {c x : Fin d 
   intro i
   by_cases hi : i ∈ range e
   · simp [freezeCoords,hi]
-  · simpa only [freezeCoords,if_neg hi] using hx i
+  · simpa only [freezeCoords,Set.piecewise_eq_of_notMem _ _ _ hi] using hx i
 
 private theorem freezeCoords_succ {m d : ℕ} (e : Fin (m+1) ↪ Fin d) (c x : Fin d → ℂ) :
     freezeCoords e c x =
@@ -298,15 +270,21 @@ private theorem freezeCoords_succ {m d : ℕ} (e : Fin (m+1) ↪ Fin d) (c x : F
   by_cases hi : i ∈ range (coordTail e)
   · obtain ⟨j,rfl⟩ := hi
     have h : (coordTail e) j ∈ range e := ⟨j.succ,rfl⟩
-    simp [freezeCoords,h,mem_range_self]
+    change (range e).piecewise c x ((coordTail e) j) =
+      (range (coordTail e)).piecewise c (Function.update x (e 0) (c (e 0))) ((coordTail e) j)
+    rw [Set.piecewise_eq_of_mem _ _ _ h,Set.piecewise_eq_of_mem _ _ _ (mem_range_self j)]
   · by_cases h0 : i = e 0
-    · subst i; simp [freezeCoords,hi,mem_range_self]
+    · subst i
+      change (range e).piecewise c x (e 0) =
+        (range (coordTail e)).piecewise c (Function.update x (e 0) (c (e 0))) (e 0)
+      rw [Set.piecewise_eq_of_mem _ _ _ (mem_range_self 0),Set.piecewise_eq_of_notMem _ _ _ hi,
+        Function.update_self]
     · have h : i ∉ range e := by
         rintro ⟨j,hj⟩
         have hn (z : Fin (m+1)) : e z ≠ i :=
           Fin.cases (fun hEq => h0 hEq.symm) (fun z hEq => hi ⟨z,hEq⟩) z
         exact hn j hj
-      simp only [freezeCoords,ite_eq_right hi,ite_eq_right h,Function.update_of_ne h0]
+      simp only [freezeCoords,Set.piecewise_eq_of_notMem _ _ _ hi,Set.piecewise_eq_of_notMem _ _ _ h,Function.update_of_ne h0]
 
 theorem unit_coordinate_bound {m d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen U)
     {K : (Fin d → ℂ) → ℂ} (hK : AnalyticOnNhd ℂ K U) {c x : Fin d → ℂ}
@@ -319,12 +297,12 @@ theorem unit_coordinate_bound {m d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen
   have hN : (coordList e).Nodup :=
     List.nodup_reverse.2 (List.nodup_ofFn_ofInjective e.injective)
   have h := poly_mixed_jet_cauchy hU hK (fun _ => zero_lt_one) hBox hM
-    (coordinateMultiplicity e a) (coordList e) hN _ (freezeCoords_mem e hx)
-    (fun i hi => if_pos ((mem_coordList e i).1 hi))
-  change _ ≤ M * ((coordList e).map (fun i => ((coordinateMultiplicity e a i).factorial:ℝ)/
-    1^(coordinateMultiplicity e a i))).prod at h
+    (Function.extend e a (fun _ => 0)) (coordList e) hN _ (freezeCoords_mem e hx)
+    (fun i hi => Set.piecewise_eq_of_mem _ _ _ ((mem_coordList e i).1 hi))
+  change _ ≤ M * ((coordList e).map (fun i => ((Function.extend e a (fun _ => 0) i).factorial:ℝ)/
+    1^(Function.extend e a (fun _ => 0) i))).prod at h
   simpa only [polydiscDirections,coordList,one_pow,div_one,List.map_reverse,List.prod_reverse,
-    List.map_ofFn,Function.comp_apply,multiplicity_apply,List.prod_ofFn] using h
+    List.map_ofFn,Function.comp_apply,Function.Injective.extend_apply e.injective,List.prod_ofFn] using h
 
 def unitScalarTerm {m d : ℕ} (K : (Fin d → ℂ) → ℂ) (e : Fin m ↪ Fin d)
     (c x : Fin d → ℂ) (a : Fin m → ℕ) : ℂ :=
@@ -568,7 +546,7 @@ theorem unitScalarTerm_cut {m n : ℕ} (K : (Fin (m+n) → ℂ) → ℂ)
     funext i
     have hSur : Function.Surjective (cutSlotOrder m n) :=
       (show Function.Surjective (finAddFlip : Fin (n+m) ≃ Fin (m+n)) from finAddFlip.surjective)
-    exact if_pos (hSur i)
+    exact Set.piecewise_eq_of_mem _ _ _ (hSur i)
   rw [unitScalarTerm,polydiscDirections_cut,h,Fin.prod_univ_add]
   simp only [cutSlotOrder,Equiv.toEmbedding_apply,finAddFlip_apply_castAdd,finAddFlip_apply_natAdd,
     Fin.append_left,Fin.append_right,normalizedMonomial,mul_comm (normalizedMonomial b y e)]

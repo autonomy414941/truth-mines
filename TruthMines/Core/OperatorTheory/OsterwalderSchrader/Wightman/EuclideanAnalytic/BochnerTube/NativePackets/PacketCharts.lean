@@ -434,10 +434,7 @@ theorem same_OS_state_on_solid_physical_cut {d : ℕ} (v : (Fin d → ℝ) → H
       simpa only [l,realVectorCutoff,Fin.append_left] using hq (Fin.castAdd d i)
     have hr₀ : r₀ ∈ closedRealCenteredDisc (c j) (r j) := fun i => by
       simpa only [r₀,realVectorCutoff,Fin.append_right] using hq (Fin.natAdd d i)
-    have he : Fin.append l r₀ = q := by
-      funext i
-      refine Fin.addCases (fun i => ?_) (fun i => ?_) i <;>
-        simp only [l,r₀,Fin.append_left,Fin.append_right]
+    have he : Fin.append l r₀ = q := Fin.append_castAdd_natAdd
     exact he ▸ (j.property.2 l hl r₀ hr₀).2.2
   have hLocal (j : J) :
       ∃ W : (Fin d → ℂ) → H, DifferentiableOn ℂ W (realCenteredDisc (c j) (r j)) ∧

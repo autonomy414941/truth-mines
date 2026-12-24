@@ -207,10 +207,8 @@ structure FirstNativePacketsData {F : ScalarFamily} (h : ScalarOSAnalyticInput F
 
 private theorem physicalBlock_reassemble {m n : ℕ} (u : Fin (m+n)→ℂ) :
     Fin.append (physicalLeftBlock m n u) (physicalRightBlock m n u)=u := by
-  funext i
-  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-  · simp only [Fin.append_left,physicalLeftBlock,ContinuousLinearMap.pi_apply,ContinuousLinearMap.proj_apply]
-  · simp only [Fin.append_right,physicalRightBlock,ContinuousLinearMap.pi_apply,ContinuousLinearMap.proj_apply]
+  change Fin.append (fun i : Fin m => u (Fin.castAdd n i)) (fun i : Fin n => u (Fin.natAdd m i)) = u
+  exact Fin.append_castAdd_natAdd
 
 private theorem firstPacket_unconjugatedCut_mem {m n : ℕ} {a : ℝ} (ha : 0<a)
     {u : Fin (m+n)→ℂ} (hl : physicalLeftBlock m n u∈firstPacketDomain m)

@@ -614,8 +614,8 @@ the positive real anchor or the spatial packet parameters.
   finite differences, using the actual mixed Gram. Iteration identifies
   their scalar products with the genuine mixed real kernel derivatives.
 * [ScalarJets](Wightman/EuclideanAnalytic/BochnerTube/NativePackets/ScalarJets.lean)
-  gives the actual multicoordinate Cauchy estimates and exact scalar
-  expansion on a closed doubled polydisc; [HilbertTaylor](Wightman/EuclideanAnalytic/BochnerTube/NativePackets/HilbertTaylor.lean)
+  gives the actual multicoordinate Cauchy estimates on the closed doubled
+  polydisc and the exact scalar Taylor expansion in its open interior; [HilbertTaylor](Wightman/EuclideanAnalytic/BochnerTube/NativePackets/HilbertTaylor.lean)
   proves norm convergence of the corresponding strong Hilbert Taylor
   series and recovers the original vector on the real slice by the
   exact double Gram and norm-square argument. No auxiliary Hilbert

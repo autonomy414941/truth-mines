@@ -159,14 +159,8 @@ theorem jetSum_holomorphic {d : ℕ} (c : MultiIndex d → H) {C : ℝ}
   have hw' : ‖w‖ ≤ r := (show ‖w‖ < r by simpa [U,dist_zero_right] using hw).le
   calc
     _ ≤ ((deg a : ℝ)*r^(deg a-1))*C := by
-      have h₁ : ‖(monomialDerivative a w).smulRight (c a)‖ ≤ ‖monomialDerivative a w‖*‖c a‖ := by
-        apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
-        intro x
-        rw [ContinuousLinearMap.smulRight_apply,norm_smul]
-        exact (mul_le_mul_of_nonneg_right ((monomialDerivative a w).le_opNorm x) (norm_nonneg _)).trans_eq
-          (by ring)
-      exact h₁.trans
-        (mul_le_mul (monomialDerivative_norm_le a hr hw') (hc a) (norm_nonneg _) (by positivity))
+      rw [ContinuousLinearMap.norm_smulRight_apply]
+      exact mul_le_mul (monomialDerivative_norm_le a hr hw') (hc a) (norm_nonneg _) (by positivity)
     _ ≤ ((B/r)*s^(deg a))*C := mul_le_mul_of_nonneg_right (hBpow (deg a)) hC
     _ = (C*(B/r))*s^(deg a) := by ring
 
@@ -392,7 +386,7 @@ private theorem realPair_frozen_left {d : ℕ} (x y : Fin d → ℝ) :
       have hh := congrArg Fin.val h
       change j.val = d+i.val at hh
       omega
-    rw [freezeCoords,ite_eq_right hi]
+    rw [freezeCoords,Set.piecewise_eq_of_notMem _ _ _ hi]
     simp only [realPair_append,Fin.append_right]
 
 theorem realCoord_norm_lt {d : ℕ} {x : Fin d → ℝ} (hx : ‖x‖ < 1) :
@@ -508,7 +502,7 @@ theorem actual_real_state_polydisc_continuation {d : ℕ} (v : (Fin d → ℝ) �
         inner ℂ (u a) (v x) := by
     have hJ := hCoeff' a (0 : Fin d → ℕ) 0 x hzero hx
     have hDirs0 : realDirections (0 : Fin d → ℕ) = [] := by simp [realDirections]
-    simpa only [hDirs0,List.map_nil,List.append_nil,realPair_dirs_leftOnly,TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets.stateJet,u]
+    simpa only [hDirs0,List.map_nil,List.append_nil,realPair_dirs_leftOnly,TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets.stateJet,List.foldr_nil,u]
       using hJ
   let z := realVectorCutoff x
   have hTerm : unitScalarTerm K (Fin.castAddEmb d) 0 (realPair d (x,x)) =

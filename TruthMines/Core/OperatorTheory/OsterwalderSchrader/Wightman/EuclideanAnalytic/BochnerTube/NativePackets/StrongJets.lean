@@ -221,18 +221,16 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def stateGram (u v : E → H) (p : E × E) : ℂ :=
   inner ℂ (u p.1) (v p.2)
 
-def stateJet (v : E → H) : List E → E → H
-  | [] => v
-  | e :: es => fun x => _root_.lineDeriv ℝ (stateJet v es) x e
+def stateJet (v : E → H) (es : List E) : E → H :=
+  es.foldr (fun e f x => _root_.lineDeriv ℝ f x e) v
 
 /-- The same real directional derivative is used for the original Gram and
 the real restriction of its complex continuation. -/
 def kernelDir (e : E) (K : E → ℂ) (p : E) : ℂ :=
   fderiv ℝ K p e
 
-def kernelJet (K : E → ℂ) : List E → E → ℂ
-  | [] => K
-  | e :: es => kernelDir e (kernelJet K es)
+def kernelJet (K : E → ℂ) (es : List E) : E → ℂ :=
+  es.foldr kernelDir K
 
 private theorem affine_analytic (x e : E) :
     AnalyticAt ℝ (fun t : ℝ => x+t • e) 0 := by
