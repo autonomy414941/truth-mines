@@ -22,7 +22,7 @@ Completes the Regime 2 (`Z_lo < X_lo`) hyperbola count and combines it with Regi
    Regime 2 into the unconditional dyadic hyperbola theorem `abs_discHypSum_sub_cont_le`.
 -/
 
-open scoped BigOperators
+open scoped BigOperators Classical
 open MeasureTheory
 
 noncomputable section
@@ -1276,6 +1276,2532 @@ theorem abs_xContZSlice_sub_of_z_shift_le {B : ℝ} (hB : Real.exp 32 ≤ B)
         div_le_div_of_nonneg_right
           (by linarith only [hB_pos])
           (by positivity)
+
+
+/-! ## Section 4: Principal `u = 1` Shifted `z`-Grid Evaluation (Step R2-5) -/
+
+/-- Global `O(B log B)` upper bound and nonnegativity for `contHypInt`. -/
+lemma contHypInt_bounds {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi : ℕ}
+    (hX_lo : 1 ≤ X_lo) (hX_hi : X_hi ≤ 2 * X_lo)
+    (hZ_lo : 2 ≤ Z_lo) (hZ_hi : Z_hi ≤ 2 * Z_lo)
+    (E₀ c_inv S_cut : ℝ) :
+    0 ≤ contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut ∧
+      contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut ≤ 16384 * B * Real.log B := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  let H : ℝ := (Nat.floor B : ℝ)
+  have hH_pos : 0 < H := by
+    have : (1 : ℝ) ≤ B := le_trans (by norm_num) ((Real.add_one_le_exp 32).trans hB)
+    exact Nat.cast_pos.mpr (Nat.floor_pos.mpr this)
+  have hH_le_B : H ≤ B := Nat.floor_le hB_pos.le
+  have hH_hi : H ≤ 2 * B := hH_le_B.trans (by linarith)
+  have hX_pos : (0 : ℝ) < (X_lo : ℝ) := by exact_mod_cast hX_lo
+  have hZ_pos : (0 : ℝ) < (Z_lo : ℝ) := by exact_mod_cast (by omega : 0 < Z_lo)
+  let D_tot : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
+    (contDyadXZBox X_lo X_hi Z_lo Z_hi) ∩ { p | S_cut ≤ |sQuadReal p.2 p.1| }
+  have hS_meas : MeasurableSet { p : (ℝ × ℝ) × (ℝ × ℝ) | S_cut ≤ |sQuadReal p.2 p.1| } := by
+    have hcont : Continuous (fun p : (ℝ × ℝ) × (ℝ × ℝ) => |sQuadReal p.2 p.1|) := by
+      unfold sQuadReal
+      have hx1 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.1.1 := continuous_fst.comp continuous_fst
+      have hx2 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.1.2 := continuous_snd.comp continuous_fst
+      have hz1 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.2.1 := continuous_fst.comp continuous_snd
+      have hz2 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.2.2 := continuous_snd.comp continuous_snd
+      exact ((hz2.mul (hx1.pow 2)).sub (hz1.mul (hx2.pow 2))).abs
+    exact isClosed_le continuous_const hcont |>.measurableSet
+  have hD_meas : MeasurableSet D_tot :=
+    (measurableSet_contDyadXZBox X_lo X_hi Z_lo Z_hi).inter hS_meas
+  refine ⟨MeasureTheory.setIntegral_nonneg hD_meas (fun _ _ => normShavedYArea_nonneg _ _ _ _ _), ?_⟩
+  let BoxXZ : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
+    contHalfPlaneAnnulus X_lo X_hi ×ˢ contHalfPlaneAnnulus Z_lo Z_hi
+  have hD_sub : D_tot ⊆ BoxXZ := fun ⟨ξ, ζ⟩ ⟨⟨hξ2, hζ2, hξ_lo, hξ_hi, hζ_lo, hζ_hi⟩, _⟩ =>
+    ⟨⟨hξ2, hξ_lo, hξ_hi⟩, ⟨hζ2, hζ_lo, hζ_hi⟩⟩
+  obtain ⟨hXann_fin, hXann_vol⟩ := volume_contHalfPlaneAnnulus_ne_top_and_le X_lo X_hi
+  obtain ⟨hZann_fin, hZann_vol⟩ := volume_contHalfPlaneAnnulus_ne_top_and_le Z_lo Z_hi
+  have hBox_vol_eq : volume BoxXZ =
+      volume (contHalfPlaneAnnulus X_lo X_hi) * volume (contHalfPlaneAnnulus Z_lo Z_hi) := by
+    dsimp [BoxXZ]; rw [Measure.volume_eq_prod, Measure.prod_prod]
+  have hBox_fin : volume BoxXZ ≠ ⊤ := by
+    rw [hBox_vol_eq]; exact ENNReal.mul_ne_top hXann_fin hZann_fin
+  have hD_fin : volume D_tot ≠ ⊤ := ne_top_of_le_ne_top hBox_fin (measure_mono hD_sub)
+  let M_sup : ℝ := (64 * B * Real.log B) / (((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2))
+  have hpt : ∀ p ∈ D_tot,
+      normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2 ≤ M_sup := by
+    rintro ⟨ξ, ζ⟩ ⟨⟨_, _, hξ_lo, _, hζ_lo, _⟩, _⟩
+    have hξ1 : 1 ≤ realNorm2 ξ := (by exact_mod_cast hX_lo : (1 : ℝ) ≤ (X_lo : ℝ)).trans hξ_lo.le
+    have hζ2 : 2 ≤ realNorm2 ζ := (by exact_mod_cast hZ_lo : (2 : ℝ) ≤ (Z_lo : ℝ)).trans hζ_lo.le
+    calc normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+        ≤ (64 * H * Real.log B) / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) :=
+          normShavedYArea_le_div hB hH_pos hH_hi _ hξ1 hζ2
+      _ ≤ M_sup :=
+          div_le_div₀ (by positivity)
+            (mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hH_le_B (by norm_num)) hL_pos.le)
+            (by positivity)
+            (mul_le_mul (pow_le_pow_left₀ (by positivity) hξ_lo.le 2)
+              (pow_le_pow_left₀ (by positivity) hζ_lo.le 2) (by positivity) (by positivity))
+  have hf_meas : Measurable (fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+      normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2) :=
+    (measurable_normShavedYArea B H).comp
+      ((measurable_hypScaleE E₀ c_inv).prodMk measurable_id)
+  have hInt : IntegrableOn (fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+      normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2) D_tot volume := by
+    refine Integrable.mono' (integrableOn_const (hs := hD_fin) (C := M_sup))
+      hf_meas.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem hD_meas] with p hp
+    rw [Real.norm_eq_abs, abs_of_nonneg (normShavedYArea_nonneg _ _ _ _ _)]
+    exact hpt p hp
+  have hBox_real_le : MeasureTheory.volume.real BoxXZ ≤
+      256 * ((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2) := by
+    have hXr : (X_hi : ℝ) ≤ 2 * (X_lo : ℝ) := by exact_mod_cast hX_hi
+    have hZr : (Z_hi : ℝ) ≤ 2 * (Z_lo : ℝ) := by exact_mod_cast hZ_hi
+    have hX_vol : MeasureTheory.volume.real (contHalfPlaneAnnulus X_lo X_hi) ≤
+        16 * ((X_lo : ℝ) ^ 2) := by
+      have hsq := pow_le_pow_left₀ (Nat.cast_nonneg _) hXr 2
+      linarith only [hXann_vol, hsq]
+    have hZ_vol : MeasureTheory.volume.real (contHalfPlaneAnnulus Z_lo Z_hi) ≤
+        16 * ((Z_lo : ℝ) ^ 2) := by
+      have hsq := pow_le_pow_left₀ (Nat.cast_nonneg _) hZr 2
+      linarith only [hZann_vol, hsq]
+    have hv : MeasureTheory.volume.real BoxXZ =
+        MeasureTheory.volume.real (contHalfPlaneAnnulus X_lo X_hi) *
+          MeasureTheory.volume.real (contHalfPlaneAnnulus Z_lo Z_hi) := by
+      rw [MeasureTheory.measureReal_def, MeasureTheory.measureReal_def,
+          MeasureTheory.measureReal_def, hBox_vol_eq, ENNReal.toReal_mul]
+    rw [hv]
+    calc MeasureTheory.volume.real (contHalfPlaneAnnulus X_lo X_hi) *
+            MeasureTheory.volume.real (contHalfPlaneAnnulus Z_lo Z_hi)
+        ≤ (16 * ((X_lo : ℝ) ^ 2)) * (16 * ((Z_lo : ℝ) ^ 2)) :=
+          mul_le_mul hX_vol hZ_vol MeasureTheory.measureReal_nonneg (by positivity)
+      _ = 256 * ((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2) := by ring
+  unfold contHypInt
+  change (∫ p in D_tot, normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2) ≤ _
+  calc (∫ p in D_tot, normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2)
+      ≤ ∫ _p in D_tot, M_sup :=
+        MeasureTheory.setIntegral_mono_on hInt (integrableOn_const (hs := hD_fin) (C := M_sup))
+          hD_meas hpt
+    _ = MeasureTheory.volume.real D_tot * M_sup := by
+        rw [MeasureTheory.setIntegral_const, smul_eq_mul]
+    _ ≤ (256 * ((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2)) * M_sup :=
+        mul_le_mul_of_nonneg_right
+          ((MeasureTheory.measureReal_mono hD_sub hBox_fin).trans hBox_real_le)
+          (by dsimp [M_sup]; positivity)
+    _ = 16384 * B * Real.log B := by
+        dsimp [M_sup]
+        have hX2_ne : ((X_lo : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hX_pos.ne'
+        have hZ2_ne : ((Z_lo : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hZ_pos.ne'
+        rw [mul_div_assoc', div_eq_iff (mul_ne_zero hX2_ne hZ2_ne)]
+        ring
+
+/-- Helper: Fubini integrability of `ξ ↦ ∫ ζ in contZSliceSet Z_lo Z_hi S_cut ξ, normShavedYArea ...`
+on `contHalfPlaneAnnulus X_lo X_hi`. -/
+private lemma integrableOn_zSliceInt {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi : ℕ} (hX_lo : 1 ≤ X_lo) (hZ_lo : 2 ≤ Z_lo)
+    (E₀ c_inv S_cut : ℝ) :
+    IntegrableOn
+      (fun ξ : ℝ × ℝ =>
+        ∫ ζ in contZSliceSet Z_lo Z_hi S_cut ξ,
+          normShavedYArea B (Nat.floor B : ℝ) (hypScaleE E₀ c_inv ξ ζ) ξ ζ)
+      (contHalfPlaneAnnulus X_lo X_hi) volume := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  let H : ℝ := (Nat.floor B : ℝ)
+  have hH_pos : 0 < H := by
+    have : (1 : ℝ) ≤ B := le_trans (by norm_num) ((Real.add_one_le_exp 32).trans hB)
+    exact Nat.cast_pos.mpr (Nat.floor_pos.mpr this)
+  have hH_hi : H ≤ 2 * B := (Nat.floor_le hB_pos.le).trans (by linarith)
+  let D_tot : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
+    (contDyadXZBox X_lo X_hi Z_lo Z_hi) ∩ { p | S_cut ≤ |sQuadReal p.2 p.1| }
+  have hS_meas : MeasurableSet { p : (ℝ × ℝ) × (ℝ × ℝ) | S_cut ≤ |sQuadReal p.2 p.1| } := by
+    have hcont : Continuous (fun p : (ℝ × ℝ) × (ℝ × ℝ) => |sQuadReal p.2 p.1|) := by
+      unfold sQuadReal
+      have hx1 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.1.1 := continuous_fst.comp continuous_fst
+      have hx2 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.1.2 := continuous_snd.comp continuous_fst
+      have hz1 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.2.1 := continuous_fst.comp continuous_snd
+      have hz2 : Continuous fun p : (ℝ × ℝ) × (ℝ × ℝ) => p.2.2 := continuous_snd.comp continuous_snd
+      exact ((hz2.mul (hx1.pow 2)).sub (hz1.mul (hx2.pow 2))).abs
+    exact isClosed_le continuous_const hcont |>.measurableSet
+  have hD_meas : MeasurableSet D_tot :=
+    (measurableSet_contDyadXZBox X_lo X_hi Z_lo Z_hi).inter hS_meas
+  have hD_sub : D_tot ⊆ contHalfPlaneAnnulus X_lo X_hi ×ˢ contHalfPlaneAnnulus Z_lo Z_hi :=
+    fun ⟨ξ, ζ⟩ ⟨⟨hξ2, hζ2, hξ_lo, hξ_hi, hζ_lo, hζ_hi⟩, _⟩ =>
+      ⟨⟨hξ2, hξ_lo, hξ_hi⟩, ⟨hζ2, hζ_lo, hζ_hi⟩⟩
+  have hD_fin : volume D_tot ≠ ⊤ := by
+    refine ne_top_of_le_ne_top ?_ (measure_mono hD_sub)
+    rw [Measure.volume_eq_prod, Measure.prod_prod]
+    exact ENNReal.mul_ne_top (volume_contHalfPlaneAnnulus_ne_top_and_le X_lo X_hi).1
+      (volume_contHalfPlaneAnnulus_ne_top_and_le Z_lo Z_hi).1
+  have hf_meas : Measurable (fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+      normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2) :=
+    (measurable_normShavedYArea B H).comp
+      ((measurable_hypScaleE E₀ c_inv).prodMk measurable_id)
+  let M_cap : ℝ := 64 * H * Real.log B
+  have hInt_on : IntegrableOn (fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+      normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2) D_tot volume := by
+    refine Integrable.mono' (integrableOn_const (hs := hD_fin) (C := M_cap))
+      hf_meas.aestronglyMeasurable ?_
+    filter_upwards [ae_restrict_mem hD_meas] with ⟨ξ, ζ⟩ ⟨⟨_, _, hξ_lo, _, hζ_lo, _⟩, _⟩
+    have hξ1 : 1 ≤ realNorm2 ξ := (by exact_mod_cast hX_lo : (1 : ℝ) ≤ (X_lo : ℝ)).trans hξ_lo.le
+    have hζ2_ge : 2 ≤ realNorm2 ζ := (by exact_mod_cast hZ_lo : (2 : ℝ) ≤ (Z_lo : ℝ)).trans hζ_lo.le
+    rw [Real.norm_eq_abs, abs_of_nonneg (normShavedYArea_nonneg _ _ _ _ _)]
+    calc normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+        ≤ M_cap / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) :=
+          normShavedYArea_le_div hB hH_pos hH_hi _ hξ1 hζ2_ge
+      _ ≤ M_cap / 1 := div_le_div_of_nonneg_left (by dsimp [M_cap]; positivity) zero_lt_one
+          (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hξ1)
+            (one_le_pow₀ (by linarith : (1 : ℝ) ≤ realNorm2 ζ)))
+      _ = M_cap := div_one _
+  have hInt_prod : Integrable
+      (D_tot.indicator (fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+        normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2))
+      (volume.prod volume) := by
+    rw [← Measure.volume_eq_prod]
+    exact (integrable_indicator_iff hD_meas).mpr hInt_on
+  have hleft : IntegrableOn
+      (fun ξ : ℝ × ℝ =>
+        ∫ ζ : ℝ × ℝ,
+          (D_tot.indicator (fun p : (ℝ × ℝ) × (ℝ × ℝ) =>
+            normShavedYArea B H (hypScaleE E₀ c_inv p.1 p.2) p.1 p.2)) (ξ, ζ))
+      (contHalfPlaneAnnulus X_lo X_hi) volume :=
+    hInt_prod.integral_prod_left.integrableOn
+  refine hleft.congr_fun (fun ξ hξ => ?_) (measurableSet_contHalfPlaneAnnulus X_lo X_hi)
+  rw [← MeasureTheory.integral_indicator (measurableSet_contZSliceSet Z_lo Z_hi S_cut ξ)]
+  refine congrArg (fun fn : (ℝ × ℝ) → ℝ => ∫ ζ, fn ζ) (funext fun ζ => ?_)
+  have hiff : (ξ, ζ) ∈ D_tot ↔ ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ := by
+    obtain ⟨h1, h2, h3⟩ := hξ
+    simp only [D_tot, contDyadXZBox, contZSliceSet, Set.mem_inter_iff, Set.mem_ofPred_eq]
+    tauto
+  by_cases hζ : ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ
+  · rw [Set.indicator_of_mem (hiff.mpr hζ), Set.indicator_of_mem hζ]
+  · rw [Set.indicator_of_notMem (mt hiff.mp hζ), Set.indicator_of_notMem hζ]
+
+/-- Pointwise rewrite of `if z ∈ discZAnnulus Z_lo Z_hi then xContZSlice z else 0`
+as an outer integral over `ξ ∈ contHalfPlaneAnnulus X_lo X_hi`. -/
+private lemma xContZSlice_ite_eq_setIntegral_annulus {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi : ℕ} (hX_lo : 1 ≤ X_lo) (hZ_lo : 2 ≤ Z_lo)
+    (E₀ c_inv S_cut : ℝ) (z : ℤ × ℤ) :
+    IntegrableOn
+      (fun ξ : ℝ × ℝ =>
+        if intCast2 z ∈ contZSliceSet Z_lo Z_hi S_cut ξ then
+          normShavedYArea B (Nat.floor B : ℝ) (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z)
+        else 0)
+      (contHalfPlaneAnnulus X_lo X_hi) volume ∧
+    (if z ∈ discZAnnulus Z_lo Z_hi then xContZSlice B X_lo X_hi E₀ c_inv S_cut z else 0) =
+      ∫ ξ in contHalfPlaneAnnulus X_lo X_hi,
+        (if intCast2 z ∈ contZSliceSet Z_lo Z_hi S_cut ξ then
+          normShavedYArea B (Nat.floor B : ℝ) (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z)
+        else 0) := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  let H : ℝ := (Nat.floor B : ℝ)
+  have hH_pos : 0 < H := by
+    have : (1 : ℝ) ≤ B := le_trans (by norm_num) ((Real.add_one_le_exp 32).trans hB)
+    exact Nat.cast_pos.mpr (Nat.floor_pos.mpr this)
+  have hH_hi : H ≤ 2 * B := (Nat.floor_le hB_pos.le).trans (by linarith)
+  let ζ : ℝ × ℝ := intCast2 z
+  have hann_iff :
+      z ∈ discZAnnulus Z_lo Z_hi ↔
+        (0 < ζ.2 ∧ (Z_lo : ℝ) < realNorm2 ζ ∧ realNorm2 ζ ≤ (Z_hi : ℝ)) := by
+    unfold discZAnnulus
+    rw [Finset.mem_filter, mem_intBox2_iff]
+    dsimp [ζ]; rw [realNorm2_intCast2]
+    constructor
+    · rintro ⟨_, h2, hlo, hhi⟩
+      exact ⟨by exact_mod_cast h2, by exact_mod_cast hlo, by exact_mod_cast hhi⟩
+    · rintro ⟨h2, hlo, hhi⟩
+      have hhi_n : MaxNorm2 z ≤ Z_hi := by exact_mod_cast hhi
+      exact ⟨hhi_n, by exact_mod_cast h2, by exact_mod_cast hlo, hhi_n⟩
+  by_cases hz : z ∈ discZAnnulus Z_lo Z_hi
+  · obtain ⟨hζ2, hζ_lo, hζ_hi⟩ := hann_iff.mp hz
+    let S_set : Set (ℝ × ℝ) := { ξ : ℝ × ℝ | S_cut ≤ |sQuadReal ζ ξ| }
+    have hS_meas : MeasurableSet S_set := by
+      have hc : Continuous fun ξ : ℝ × ℝ => |sQuadReal ζ ξ| := by
+        unfold sQuadReal
+        exact ((continuous_const.mul (continuous_fst.pow 2)).sub
+          (continuous_const.mul (continuous_snd.pow 2))).abs
+      exact isClosed_le continuous_const hc |>.measurableSet
+    have hfn_eq :
+        (fun ξ : ℝ × ℝ =>
+          if ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ then
+            normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+          else 0) =
+        S_set.indicator (fun ξ : ℝ × ℝ => normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ) := by
+      ext ξ
+      have hiff : ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ ↔ ξ ∈ S_set := by
+        unfold contZSliceSet S_set
+        simp only [Set.mem_ofPred_eq]
+        exact ⟨fun h => h.2.2.2, fun hs => ⟨hζ2, hζ_lo, hζ_hi, hs⟩⟩
+      by_cases hs : ξ ∈ S_set
+      · have hmem : ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ := hiff.mpr hs
+        simp only [hmem, ↓reduceIte, Set.indicator_of_mem hs]
+      · have hnmem : ζ ∉ contZSliceSet Z_lo Z_hi S_cut ξ := mt hiff.mp hs
+        simp only [hnmem, ↓reduceIte, Set.indicator_of_notMem hs]
+    have hg_int : IntegrableOn
+        (fun ξ : ℝ × ℝ => normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ)
+        (contHalfPlaneAnnulus X_lo X_hi) volume := by
+      have hm : Measurable (fun ξ : ℝ × ℝ => normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ) :=
+        (measurable_normShavedYArea B H).comp
+          (((measurable_hypScaleE E₀ c_inv).comp (measurable_id.prodMk measurable_const)).prodMk
+            (measurable_id.prodMk measurable_const))
+      let M_cap : ℝ := 64 * H * Real.log B
+      refine Integrable.mono'
+        (integrableOn_const (hs := (volume_contHalfPlaneAnnulus_ne_top_and_le X_lo X_hi).1) (C := M_cap))
+        hm.aestronglyMeasurable ?_
+      filter_upwards [ae_restrict_mem (measurableSet_contHalfPlaneAnnulus X_lo X_hi)] with ξ hξ
+      have hξ1 : 1 ≤ realNorm2 ξ := (by exact_mod_cast hX_lo : (1 : ℝ) ≤ (X_lo : ℝ)).trans hξ.2.1.le
+      have hζ2_ge : 2 ≤ realNorm2 ζ := (by exact_mod_cast hZ_lo : (2 : ℝ) ≤ (Z_lo : ℝ)).trans hζ_lo.le
+      rw [Real.norm_eq_abs, abs_of_nonneg (normShavedYArea_nonneg _ _ _ _ _)]
+      calc normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+          ≤ M_cap / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) :=
+            normShavedYArea_le_div hB hH_pos hH_hi _ hξ1 hζ2_ge
+        _ ≤ M_cap / 1 := div_le_div_of_nonneg_left (by dsimp [M_cap]; positivity) zero_lt_one
+            (one_le_mul_of_one_le_of_one_le (one_le_pow₀ hξ1)
+              (one_le_pow₀ (by linarith : (1 : ℝ) ≤ realNorm2 ζ)))
+        _ = M_cap := div_one _
+    simp only [hz, ↓reduceIte]
+    rw [hfn_eq]
+    refine ⟨hg_int.indicator hS_meas, ?_⟩
+    rw [MeasureTheory.setIntegral_indicator hS_meas]
+    have hinter : contHalfPlaneAnnulus X_lo X_hi ∩ S_set = contXSliceSet X_lo X_hi S_cut ζ := by
+      ext ξ
+      simp only [contHalfPlaneAnnulus, S_set, contXSliceSet, Set.mem_inter_iff, Set.mem_ofPred_eq]
+      tauto
+    rw [hinter]; rfl
+  · have hfn_zero :
+        (fun ξ : ℝ × ℝ =>
+          if ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ then
+            normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+          else 0) = fun _ => (0 : ℝ) := by
+      ext ξ
+      have hnmem : ζ ∉ contZSliceSet Z_lo Z_hi S_cut ξ :=
+        fun hmem => hz (hann_iff.mpr ⟨hmem.1, hmem.2.1, hmem.2.2.1⟩)
+      simp only [hnmem, ↓reduceIte]
+    simp only [hz, ↓reduceIte]
+    rw [hfn_zero, MeasureTheory.integral_zero]
+    exact ⟨MeasureTheory.integrableOn_zero, rfl⟩
+
+/-- Shifted `z`-grid (`s₀ + ℓ • z''`) sum of `xContZSlice` converges to `(1 / ℓ²) * contHypInt`
+up to `(2560000 * B) / (ℓ² * (log B)²)` for every `1 ≤ ℓ ≤ (log B)⁶⁰` and `MaxNorm2 s₀ < ℓ`. -/
+private lemma abs_shifted_xContZSlice_sum_sub_contHypInt_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi : ℕ}
+    (hX_cut : X_cut B ≤ X_lo) (hX_hi : X_hi ≤ 2 * X_lo)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_le : Z_lo ≤ Z_hi) (hZ_hi : Z_hi ≤ 2 * Z_lo)
+    {E₀ c_inv S_cut : ℝ} (hE₀_nn : 0 ≤ E₀) (hc_nn : 0 ≤ c_inv)
+    (hS_nn : 0 ≤ S_cut) (hE_ge1 : 1 ≤ E₀ + c_inv * S_cut)
+    {ℓ : ℕ} (hℓ : 1 ≤ ℓ) (hℓ_hi : (ℓ : ℝ) ≤ (Real.log B) ^ 60)
+    {s₀ : ℤ × ℤ} (hs₀ : MaxNorm2 s₀ < ℓ) :
+    |(∑ z'' ∈ (intBox2 Z_hi).filter (fun z'' =>
+          (s₀.1 + (ℓ : ℤ) * z''.1, s₀.2 + (ℓ : ℤ) * z''.2) ∈ discZAnnulus Z_lo Z_hi),
+        xContZSlice B X_lo X_hi E₀ c_inv S_cut
+          (s₀.1 + (ℓ : ℤ) * z''.1, s₀.2 + (ℓ : ℤ) * z''.2)) -
+      (1 / ((ℓ : ℝ) ^ 2)) * contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut| ≤
+      (2560000 * B) / (((ℓ : ℝ) ^ 2) * ((Real.log B) ^ 2)) := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  let H : ℝ := (Nat.floor B : ℝ)
+  have hH_pos : 0 < H := by
+    have : (1 : ℝ) ≤ B := le_trans (by norm_num) ((Real.add_one_le_exp 32).trans hB)
+    exact Nat.cast_pos.mpr (Nat.floor_pos.mpr this)
+  have hH_le_B : H ≤ B := Nat.floor_le hB_pos.le
+  have hH_hi : H ≤ 2 * B := hH_le_B.trans (by linarith)
+  have hX_ge1 : 1 ≤ X_lo := by
+    refine le_trans ?_ hX_cut; unfold X_cut
+    exact Nat.floor_pos.mpr (by have : (1 : ℝ) ≤ (Real.log B) ^ 100 := one_le_pow₀ (by linarith); linarith)
+  have hZ_ge2 : 2 ≤ Z_lo := by
+    refine le_trans ?_ hZ_cut; unfold Z_cut
+    exact Nat.le_floor (by have : (1 : ℝ) ≤ (Real.log B) ^ 160 := one_le_pow₀ (by linarith); push_cast; linarith)
+  have hX_pos : (0 : ℝ) < (X_lo : ℝ) := by exact_mod_cast hX_ge1
+  have hℓ_pos : (0 : ℝ) < (ℓ : ℝ) := by exact_mod_cast hℓ
+  let z_sh (z'' : ℤ × ℤ) : ℤ × ℤ := (s₀.1 + (ℓ : ℤ) * z''.1, s₀.2 + (ℓ : ℤ) * z''.2)
+  have hz_cast : ∀ z'' : ℤ × ℤ,
+      intCast2 (z_sh z'') = intCast2 s₀ + (ℓ : ℝ) • intCast2 z'' := fun z'' => by
+    unfold intCast2 z_sh
+    ext <;> dsimp <;> push_cast <;> ring
+  let g_pt (z'' : ℤ × ℤ) (ξ : ℝ × ℝ) : ℝ :=
+    if intCast2 (z_sh z'') ∈ contZSliceSet Z_lo Z_hi S_cut ξ then
+      normShavedYArea B H (hypScaleE E₀ c_inv ξ (intCast2 (z_sh z''))) ξ (intCast2 (z_sh z''))
+    else 0
+  let discZSum (ξ : ℝ × ℝ) : ℝ := ∑ z'' ∈ intBox2 Z_hi, g_pt z'' ξ
+  let zSliceInt (ξ : ℝ × ℝ) : ℝ :=
+    ∫ ζ in contZSliceSet Z_lo Z_hi S_cut ξ,
+      normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+  have hg_int : ∀ z'' ∈ intBox2 Z_hi,
+      IntegrableOn (g_pt z'') (contHalfPlaneAnnulus X_lo X_hi) volume :=
+    fun z'' _ => (xContZSlice_ite_eq_setIntegral_annulus hB hX_ge1 hZ_ge2 E₀ c_inv S_cut (z_sh z'')).1
+  have hdisc_int : IntegrableOn discZSum (contHalfPlaneAnnulus X_lo X_hi) volume :=
+    integrable_finsetSum (intBox2 Z_hi) hg_int
+  have hzInt_int : IntegrableOn zSliceInt (contHalfPlaneAnnulus X_lo X_hi) volume :=
+    integrableOn_zSliceInt hB hX_ge1 hZ_ge2 E₀ c_inv S_cut
+  have hlhs_eq :
+      (∑ z'' ∈ (intBox2 Z_hi).filter (fun z'' => z_sh z'' ∈ discZAnnulus Z_lo Z_hi),
+        xContZSlice B X_lo X_hi E₀ c_inv S_cut (z_sh z'')) =
+      ∫ ξ in contHalfPlaneAnnulus X_lo X_hi, discZSum ξ := by
+    rw [Finset.sum_filter]
+    have h1 :
+        (∑ z'' ∈ intBox2 Z_hi,
+          if z_sh z'' ∈ discZAnnulus Z_lo Z_hi then
+            xContZSlice B X_lo X_hi E₀ c_inv S_cut (z_sh z'')
+          else 0) =
+        ∑ z'' ∈ intBox2 Z_hi, ∫ ξ in contHalfPlaneAnnulus X_lo X_hi, g_pt z'' ξ :=
+      Finset.sum_congr rfl fun z'' _ =>
+        (xContZSlice_ite_eq_setIntegral_annulus hB hX_ge1 hZ_ge2 E₀ c_inv S_cut (z_sh z'')).2
+    rw [h1, ← integral_finsetSum (intBox2 Z_hi) hg_int]
+  have hrhs_eq :
+      (1 / ((ℓ : ℝ) ^ 2)) * contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut =
+      ∫ ξ in contHalfPlaneAnnulus X_lo X_hi, (1 / ((ℓ : ℝ) ^ 2)) * zSliceInt ξ := by
+    rw [contHypInt_eq_iterated_z hB hX_ge1 hZ_ge2 E₀ c_inv S_cut,
+        ← MeasureTheory.integral_const_mul]
+  obtain ⟨hbas, hdet, hu_pos, hu_le_2w, hcoerc⟩ := unitSublatticeBasis_props
+  have hwell : (1 / 2 : ℝ) * (ℓ : ℝ) * ((MaxNorm2 (1, 0) : ℝ) + (MaxNorm2 (0, 1) : ℝ)) ≤
+      (Z_lo : ℝ) / (512 * (Real.log B) ^ 6) := by
+    have hm10 : MaxNorm2 (1, 0) = 1 := by simp [MaxNorm2]
+    have hm01 : MaxNorm2 (0, 1) = 1 := by simp [MaxNorm2]
+    rw [hm10, hm01, Nat.cast_one]
+    have hZ_lo_r : 16 * ((Real.log B) ^ 160) ≤ (Z_lo : ℝ) := by
+      have h1 : 16 * ((Real.log B) ^ 160) ≤ (Z_cut B : ℝ) := by
+        unfold Z_cut
+        have h1 : (1 : ℝ) ≤ (Real.log B) ^ 160 := one_le_pow₀ (by linarith)
+        have hlt := Nat.lt_floor_add_one (32 * ((Real.log B) ^ 160))
+        linarith
+      exact h1.trans (by exact_mod_cast hZ_cut)
+    have h160 : (Real.log B) ^ 160 = ((Real.log B) ^ 154) * ((Real.log B) ^ 6) :=
+      (pow_add_eq_r2 (m := 154) (n := 6) (k := 160) (by omega)).symm
+    have h61 : ((Real.log B) ^ 60) * (32 : ℝ) ≤ (Real.log B) ^ 154 := by
+      calc ((Real.log B) ^ 60) * (32 : ℝ)
+          ≤ ((Real.log B) ^ 60) * Real.log B :=
+            mul_le_mul_of_nonneg_left hL (by positivity)
+        _ = (Real.log B) ^ 61 := (pow_succ _ 60).symm
+        _ ≤ (Real.log B) ^ 154 :=
+            pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 61 ≤ 154)
+    calc (1 / 2 : ℝ) * (ℓ : ℝ) * (1 + 1) = (ℓ : ℝ) := by ring
+      _ ≤ (Real.log B) ^ 60 := hℓ_hi
+      _ ≤ ((Real.log B) ^ 154) / 32 := (le_div_iff₀ (by norm_num)).mpr h61
+      _ = (16 * ((Real.log B) ^ 160)) / (512 * ((Real.log B) ^ 6)) := by
+          rw [h160, div_eq_div_iff (by norm_num) (mul_ne_zero (by norm_num) (pow_ne_zero 6 hL_pos.ne'))]
+          ring
+      _ ≤ (Z_lo : ℝ) / (512 * ((Real.log B) ^ 6)) :=
+          div_le_div_of_nonneg_right hZ_lo_r (by positivity)
+  let C_err : ℝ := (160000 * B) / (((ℓ : ℝ) ^ 2) * ((X_lo : ℝ) ^ 2) * ((Real.log B) ^ 2))
+  have hpt_err : ∀ ξ ∈ contHalfPlaneAnnulus X_lo X_hi,
+      |discZSum ξ - (1 / ((ℓ : ℝ) ^ 2)) * zSliceInt ξ| ≤ C_err := by
+    intro ξ ⟨_, hξ_lo, hξ_hi⟩
+    have hdisc_eq :
+        discZSum ξ =
+          ∑ z' ∈ (intBox2 Z_hi).filter (fun z' =>
+              (intCast2 s₀ + (ℓ : ℝ) • intCast2 z') ∈ contZSliceSet Z_lo Z_hi S_cut ξ ∧
+                ((1 : ℕ) : ℤ) ∣ F1Int (1, 0) z'),
+            normShavedYArea B H
+              (hypScaleE E₀ c_inv ξ (intCast2 s₀ + (ℓ : ℝ) • intCast2 z'))
+              ξ (intCast2 s₀ + (ℓ : ℝ) • intCast2 z') := by
+      dsimp [discZSum, g_pt]
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl fun z' _ => ?_
+      rw [hz_cast z']
+      by_cases hmem : (intCast2 s₀ + (ℓ : ℝ) • intCast2 z') ∈ contZSliceSet Z_lo Z_hi S_cut ξ <;>
+        simp only [hmem, one_dvd, and_self, false_and, ↓reduceIte]
+    have h1_mul : (1 : ℝ) / (((1 : ℕ) : ℝ) * ((ℓ : ℝ) ^ 2)) = 1 / ((ℓ : ℝ) ^ 2) := by simp
+    have hsub := abs_zSublattice_sum_sub_integral_le hB hH_pos hH_hi
+      hX_cut hX_hi hZ_cut hZ_le hZ_hi hE₀_nn hc_nn hS_nn hE_ge1
+      hξ_lo.le hξ_hi le_rfl hℓ hs₀ hbas hdet hu_pos hu_le_2w hcoerc hwell
+    rw [← hdisc_eq, h1_mul] at hsub
+    refine hsub.trans ?_
+    dsimp [C_err]
+    rw [Nat.cast_one, one_mul]
+    exact div_le_div_of_nonneg_right (by linarith only [hH_le_B]) (by positivity)
+  obtain ⟨hXann_fin, hXann_vol⟩ := volume_contHalfPlaneAnnulus_ne_top_and_le X_lo X_hi
+  have hX_vol : MeasureTheory.volume.real (contHalfPlaneAnnulus X_lo X_hi) ≤
+      16 * ((X_lo : ℝ) ^ 2) := by
+    have hXr : (X_hi : ℝ) ≤ 2 * (X_lo : ℝ) := by exact_mod_cast hX_hi
+    have hsq := pow_le_pow_left₀ (Nat.cast_nonneg _) hXr 2
+    linarith only [hXann_vol, hsq]
+  change |(∑ z'' ∈ (intBox2 Z_hi).filter (fun z'' => z_sh z'' ∈ discZAnnulus Z_lo Z_hi),
+      xContZSlice B X_lo X_hi E₀ c_inv S_cut (z_sh z'')) -
+    (1 / ((ℓ : ℝ) ^ 2)) * contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut| ≤ _
+  have hdiff_int : IntegrableOn
+      (fun ξ => discZSum ξ - (1 / ((ℓ : ℝ) ^ 2)) * zSliceInt ξ)
+      (contHalfPlaneAnnulus X_lo X_hi) volume :=
+    hdisc_int.sub (hzInt_int.const_mul (1 / ((ℓ : ℝ) ^ 2)))
+  have habs_int : IntegrableOn
+      (fun ξ => |discZSum ξ - (1 / ((ℓ : ℝ) ^ 2)) * zSliceInt ξ|)
+      (contHalfPlaneAnnulus X_lo X_hi) volume := by
+    have h := hdiff_int.norm
+    simpa only [IntegrableOn, Real.norm_eq_abs] using h
+  rw [hlhs_eq, hrhs_eq, ← MeasureTheory.integral_sub hdisc_int (hzInt_int.const_mul _)]
+  calc |(∫ ξ in contHalfPlaneAnnulus X_lo X_hi, (discZSum ξ - (1 / ((ℓ : ℝ) ^ 2)) * zSliceInt ξ))|
+      ≤ ∫ ξ in contHalfPlaneAnnulus X_lo X_hi,
+          |discZSum ξ - (1 / ((ℓ : ℝ) ^ 2)) * zSliceInt ξ| := by
+        have h := MeasureTheory.norm_integral_le_integral_norm
+          (μ := volume.restrict (contHalfPlaneAnnulus X_lo X_hi))
+          (fun ξ => discZSum ξ - (1 / ((ℓ : ℝ) ^ 2)) * zSliceInt ξ)
+        rw [Real.norm_eq_abs] at h
+        simpa only [Real.norm_eq_abs] using h
+    _ ≤ ∫ _ξ in contHalfPlaneAnnulus X_lo X_hi, C_err :=
+        MeasureTheory.setIntegral_mono_on habs_int
+          (integrableOn_const (hs := hXann_fin) (C := C_err))
+          (measurableSet_contHalfPlaneAnnulus X_lo X_hi) hpt_err
+    _ = MeasureTheory.volume.real (contHalfPlaneAnnulus X_lo X_hi) * C_err := by
+        rw [MeasureTheory.setIntegral_const, smul_eq_mul]
+    _ ≤ (16 * ((X_lo : ℝ) ^ 2)) * C_err :=
+        mul_le_mul_of_nonneg_right hX_vol (by dsimp [C_err]; positivity)
+    _ = (2560000 * B) / (((ℓ : ℝ) ^ 2) * ((Real.log B) ^ 2)) := by
+        dsimp [C_err]
+        have hX2_ne : ((X_lo : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hX_pos.ne'
+        have hℓ2_ne : ((ℓ : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hℓ_pos.ne'
+        have hL2_ne : ((Real.log B) ^ 2) ≠ 0 := pow_ne_zero 2 hL_pos.ne'
+        rw [mul_div_assoc',
+            div_eq_div_iff (mul_ne_zero (mul_ne_zero hℓ2_ne hX2_ne) hL2_ne)
+              (mul_ne_zero hℓ2_ne hL2_ne)]
+        ring
+
+/-- Exact residue-class decomposition modulo `m₂` for `ℓ_z • z₁` over `discZAnnulus Z_lo Z_hi`
+(valid for every `1 ≤ m₂`, `1 ≤ ℓ_z`, `1 ≤ Z_hi`). -/
+private lemma sum_smul_modQuadWeight_eq_sum_period_shifted
+    {Z_lo Z_hi m₂ ℓ_z : ℕ} (hZ_hi : 1 ≤ Z_hi) (hm₂ : 1 ≤ m₂) (hℓ_z : 1 ≤ ℓ_z)
+    (F : (ℤ × ℤ) → ℝ) :
+    (∑ z₁ ∈ (intBox2 Z_hi).filter (fun z₁ =>
+          (((ℓ_z : ℤ) * z₁.1, (ℓ_z : ℤ) * z₁.2)) ∈ discZAnnulus Z_lo Z_hi),
+        modQuadWeight m₂ (((ℓ_z : ℤ) * z₁.1, (ℓ_z : ℤ) * z₁.2)) *
+          F (((ℓ_z : ℤ) * z₁.1, (ℓ_z : ℤ) * z₁.2))) =
+      ∑ r ∈ Finset.range m₂ ×ˢ Finset.range m₂,
+        modQuadWeight m₂ (((ℓ_z : ℤ) * (r.1 : ℤ), (ℓ_z : ℤ) * (r.2 : ℤ))) *
+          ∑ z'' ∈ (intBox2 Z_hi).filter (fun z'' =>
+              ((((ℓ_z * r.1 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.1,
+                ((ℓ_z * r.2 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.2)) ∈
+                discZAnnulus Z_lo Z_hi),
+            F ((((ℓ_z * r.1 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.1,
+                ((ℓ_z * r.2 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.2)) := by
+  let R_box : Finset (ℕ × ℕ) := Finset.range m₂ ×ˢ Finset.range m₂
+  let S_lhs : Finset (ℤ × ℤ) :=
+    (intBox2 Z_hi).filter (fun z₁ =>
+      (((ℓ_z : ℤ) * z₁.1, (ℓ_z : ℤ) * z₁.2)) ∈ discZAnnulus Z_lo Z_hi)
+  let pt_sh (rz : (ℕ × ℕ) × (ℤ × ℤ)) : ℤ × ℤ :=
+    ((((ℓ_z * rz.1.1 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * rz.2.1,
+      ((ℓ_z * rz.1.2 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * rz.2.2))
+  let S_rhs : Finset ((ℕ × ℕ) × (ℤ × ℤ)) :=
+    (R_box ×ˢ intBox2 Z_hi).filter (fun rz => pt_sh rz ∈ discZAnnulus Z_lo Z_hi)
+  let Ψ (rz : (ℕ × ℕ) × (ℤ × ℤ)) : ℤ × ℤ :=
+    ((m₂ : ℤ) * rz.2.1 + (rz.1.1 : ℤ), (m₂ : ℤ) * rz.2.2 + (rz.1.2 : ℤ))
+  have hpt_eq : ∀ rz : (ℕ × ℕ) × (ℤ × ℤ),
+      (((ℓ_z : ℤ) * (Ψ rz).1, (ℓ_z : ℤ) * (Ψ rz).2)) = pt_sh rz := fun rz => by
+    dsimp [Ψ, pt_sh]; ext <;> dsimp <;> ring
+  have hm₂_z : (1 : ℤ) ≤ (m₂ : ℤ) := by exact_mod_cast hm₂
+  have hZhi_z : (1 : ℤ) ≤ (Z_hi : ℤ) := by exact_mod_cast hZ_hi
+  have hrhs_collapse :
+      (∑ r ∈ R_box,
+        modQuadWeight m₂ (((ℓ_z : ℤ) * (r.1 : ℤ), (ℓ_z : ℤ) * (r.2 : ℤ))) *
+          ∑ z'' ∈ (intBox2 Z_hi).filter (fun z'' => pt_sh (r, z'') ∈ discZAnnulus Z_lo Z_hi),
+            F (pt_sh (r, z''))) =
+      ∑ rz ∈ S_rhs,
+        modQuadWeight m₂ (((ℓ_z : ℤ) * (rz.1.1 : ℤ), (ℓ_z : ℤ) * (rz.1.2 : ℤ))) *
+          F (pt_sh rz) := by
+    dsimp [S_rhs]
+    conv_rhs => rw [Finset.sum_filter, Finset.sum_product]
+    refine Finset.sum_congr rfl fun r _ => ?_
+    rw [Finset.sum_filter, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun z'' _ => ?_
+    split_ifs <;> ring
+  rw [hrhs_collapse]
+  symm
+  refine Finset.sum_bij (fun rz _ => Ψ rz) ?_ ?_ ?_ ?_
+  · intro rz hrz
+    obtain ⟨_, hann⟩ := Finset.mem_filter.mp hrz
+    rw [← hpt_eq rz] at hann
+    have hz_hi : MaxNorm2 (((ℓ_z : ℤ) * (Ψ rz).1, (ℓ_z : ℤ) * (Ψ rz).2)) ≤ Z_hi :=
+      (Finset.mem_filter.mp hann).2.2.2
+    have hbox : Ψ rz ∈ intBox2 Z_hi := by
+      rw [mem_intBox2_iff]
+      have h1 : (Ψ rz).1.natAbs ≤ Z_hi := by
+        calc (Ψ rz).1.natAbs ≤ ℓ_z * (Ψ rz).1.natAbs := Nat.le_mul_of_pos_left _ hℓ_z
+          _ = ((ℓ_z : ℤ) * (Ψ rz).1).natAbs := by rw [Int.natAbs_mul, Int.natAbs_natCast]
+          _ ≤ Z_hi := (le_max_left _ _).trans hz_hi
+      have h2 : (Ψ rz).2.natAbs ≤ Z_hi := by
+        calc (Ψ rz).2.natAbs ≤ ℓ_z * (Ψ rz).2.natAbs := Nat.le_mul_of_pos_left _ hℓ_z
+          _ = ((ℓ_z : ℤ) * (Ψ rz).2).natAbs := by rw [Int.natAbs_mul, Int.natAbs_natCast]
+          _ ≤ Z_hi := (le_max_right _ _).trans hz_hi
+      exact max_le h1 h2
+    exact Finset.mem_filter.mpr ⟨hbox, hann⟩
+  · intro a ha b hb heq
+    have ha_r := (Finset.mem_product.mp (Finset.mem_filter.mp ha).1).1
+    have hb_r := (Finset.mem_product.mp (Finset.mem_filter.mp hb).1).1
+    obtain ⟨ha1, ha2⟩ := Finset.mem_product.mp ha_r
+    obtain ⟨hb1, hb2⟩ := Finset.mem_product.mp hb_r
+    have ha1_lt : (a.1.1 : ℤ) < (m₂ : ℤ) := by exact_mod_cast Finset.mem_range.mp ha1
+    have ha2_lt : (a.1.2 : ℤ) < (m₂ : ℤ) := by exact_mod_cast Finset.mem_range.mp ha2
+    have hb1_lt : (b.1.1 : ℤ) < (m₂ : ℤ) := by exact_mod_cast Finset.mem_range.mp hb1
+    have hb2_lt : (b.1.2 : ℤ) < (m₂ : ℤ) := by exact_mod_cast Finset.mem_range.mp hb2
+    have hcoord : ∀ (q₁ q₂ : ℤ) (r₁ r₂ : ℕ),
+        (r₁ : ℤ) < (m₂ : ℤ) → (r₂ : ℤ) < (m₂ : ℤ) →
+        (m₂ : ℤ) * q₁ + (r₁ : ℤ) = (m₂ : ℤ) * q₂ + (r₂ : ℤ) → q₁ = q₂ ∧ r₁ = r₂ := by
+      intro q₁ q₂ r₁ r₂ hr1 hr2 hlin
+      have hr1_nn : (0 : ℤ) ≤ (r₁ : ℤ) := Nat.cast_nonneg _
+      have hr2_nn : (0 : ℤ) ≤ (r₂ : ℤ) := Nat.cast_nonneg _
+      have hq : q₁ = q₂ := by
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with hlt | hgt
+        · have hle : q₁ + 1 ≤ q₂ := by omega
+          have hm : (m₂ : ℤ) * (q₁ + 1) ≤ (m₂ : ℤ) * q₂ :=
+            mul_le_mul_of_nonneg_left hle (by linarith)
+          linarith
+        · have hle : q₂ + 1 ≤ q₁ := by omega
+          have hm : (m₂ : ℤ) * (q₂ + 1) ≤ (m₂ : ℤ) * q₁ :=
+            mul_le_mul_of_nonneg_left hle (by linarith)
+          linarith
+      subst hq
+      have hr_eq : (r₁ : ℤ) = (r₂ : ℤ) := by linarith
+      exact ⟨rfl, by exact_mod_cast hr_eq⟩
+    obtain ⟨hq1, hr1⟩ := hcoord a.2.1 b.2.1 a.1.1 b.1.1 ha1_lt hb1_lt (congrArg Prod.fst heq)
+    obtain ⟨hq2, hr2⟩ := hcoord a.2.2 b.2.2 a.1.2 b.1.2 ha2_lt hb2_lt (congrArg Prod.snd heq)
+    exact Prod.ext (Prod.ext hr1 hr2) (Prod.ext hq1 hq2)
+  · intro z₁ hz₁
+    obtain ⟨hz_box, hann⟩ := Finset.mem_filter.mp hz₁
+    have hz_norm := mem_intBox2_iff.mp hz_box
+    let rz : (ℕ × ℕ) × (ℤ × ℤ) :=
+      ((intModNat m₂ z₁.1, intModNat m₂ z₁.2), (z₁.1 / (m₂ : ℤ), z₁.2 / (m₂ : ℤ)))
+    have hdecomp : ∀ x : ℤ, (m₂ : ℤ) * (x / (m₂ : ℤ)) + (intModNat m₂ x : ℤ) = x := fun x => by
+      unfold intModNat
+      rw [Int.toNat_of_nonneg (Int.emod_nonneg x (by omega)), add_comm]
+      exact Int.emod_add_mul_ediv x (m₂ : ℤ)
+    have hΨ_eq : Ψ rz = z₁ := Prod.ext (hdecomp z₁.1) (hdecomp z₁.2)
+    have hq_norm : ∀ x : ℤ, x.natAbs ≤ Z_hi → (x / (m₂ : ℤ)).natAbs ≤ Z_hi := by
+      intro x hx
+      have hx_lo : -(Z_hi : ℤ) ≤ x := by omega
+      have hx_hi : x ≤ (Z_hi : ℤ) := by omega
+      have hd := hdecomp x
+      have hr_nn : (0 : ℤ) ≤ (intModNat m₂ x : ℤ) := Nat.cast_nonneg _
+      have hr_lt : (intModNat m₂ x : ℤ) < (m₂ : ℤ) := by exact_mod_cast intModNat_lt hm₂ x
+      have hprod_nn : (0 : ℤ) ≤ ((m₂ : ℤ) - 1) * ((Z_hi : ℤ) - 1) :=
+        mul_nonneg (by linarith) (by linarith)
+      have hq_hi : x / (m₂ : ℤ) ≤ (Z_hi : ℤ) := by
+        have hm_le : (m₂ : ℤ) * (x / (m₂ : ℤ)) ≤ (m₂ : ℤ) * (Z_hi : ℤ) := by
+          have : (Z_hi : ℤ) ≤ (m₂ : ℤ) * (Z_hi : ℤ) := by nlinarith only [hm₂_z, hZhi_z]
+          linarith
+        by_contra hgt
+        have : (Z_hi : ℤ) + 1 ≤ x / (m₂ : ℤ) := by omega
+        have : (m₂ : ℤ) * ((Z_hi : ℤ) + 1) ≤ (m₂ : ℤ) * (x / (m₂ : ℤ)) :=
+          mul_le_mul_of_nonneg_left this (by linarith)
+        linarith
+      have hq_lo : -(Z_hi : ℤ) ≤ x / (m₂ : ℤ) := by
+        have hm_ge : (m₂ : ℤ) * (-(Z_hi : ℤ)) ≤ (m₂ : ℤ) * (x / (m₂ : ℤ)) := by
+          nlinarith only [hd, hx_lo, hr_lt, hprod_nn]
+        by_contra hlt
+        have : x / (m₂ : ℤ) ≤ -(Z_hi : ℤ) - 1 := by omega
+        have : (m₂ : ℤ) * (x / (m₂ : ℤ)) ≤ (m₂ : ℤ) * (-(Z_hi : ℤ) - 1) :=
+          mul_le_mul_of_nonneg_left this (by linarith)
+        linarith
+      omega
+    have hrz_mem : rz ∈ S_rhs := by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
+      · exact Finset.mem_product.mpr
+          ⟨Finset.mem_range.mpr (intModNat_lt hm₂ z₁.1),
+           Finset.mem_range.mpr (intModNat_lt hm₂ z₁.2)⟩
+      · rw [mem_intBox2_iff]
+        exact max_le (hq_norm z₁.1 ((le_max_left _ _).trans hz_norm))
+          (hq_norm z₁.2 ((le_max_right _ _).trans hz_norm))
+      · rw [← hpt_eq rz, hΨ_eq]
+        exact hann
+    exact ⟨rz, hrz_mem, hΨ_eq⟩
+  · intro rz _
+    rw [hpt_eq rz]
+    congr 1
+    symm
+    refine modQuadWeight_periodic hm₂ ?_ ?_
+    · dsimp [pt_sh]
+      exact ⟨(ℓ_z : ℤ) * rz.2.1, by ring⟩
+    · dsimp [pt_sh]
+      exact ⟨(ℓ_z : ℤ) * rz.2.2, by ring⟩
+
+/-- Single-`ℓ_z` shifted `z`-grid approximation inside Step R2-5 (`1 ≤ ℓ_z ≤ (log B)²⁴`,
+`1 ≤ m₂ ≤ (log B)³⁶`, handling both `Nat.Coprime ℓ_z m₂` and `¬ Nat.Coprime ℓ_z m₂`). -/
+private lemma abs_regime2_principal_ell_step_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi m₂ ℓ_z : ℕ}
+    (hX_cut : X_cut B ≤ X_lo) (hX_hi : X_hi ≤ 2 * X_lo)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_le : Z_lo ≤ Z_hi) (hZ_hi : Z_hi ≤ 2 * Z_lo)
+    (hm₂ : 1 ≤ m₂) (hm₂_hi : (m₂ : ℝ) ≤ (Real.log B) ^ 36)
+    (hℓ1 : 1 ≤ ℓ_z) (hℓ_hi : (ℓ_z : ℝ) ≤ (Real.log B) ^ 24)
+    {E₀ c_inv S_cut : ℝ} (hE₀_nn : 0 ≤ E₀) (hc_nn : 0 ≤ c_inv)
+    (hS_nn : 0 ≤ S_cut) (hE_ge1 : 1 ≤ E₀ + c_inv * S_cut)
+    (hP_hi : (∏ p ∈ m₂.primeFactors, (1 - 1 / ((p : ℝ) ^ 2))) ≤ 1) :
+    |(ArithmeticFunction.moebius ℓ_z : ℝ) *
+        (∑ z' ∈ (intBox2 Z_hi).filter (fun z' =>
+            (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) ∈ discZAnnulus Z_lo Z_hi),
+          modQuadWeight m₂ (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) *
+            xContZSlice B X_lo X_hi E₀ c_inv S_cut (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2))) -
+      (if Nat.Coprime ℓ_z m₂ then (ArithmeticFunction.moebius ℓ_z : ℝ) / ((ℓ_z : ℝ) ^ 2) else 0) *
+        (((∏ p ∈ m₂.primeFactors, (1 - 1 / ((p : ℝ) ^ 2))) / (m₂ : ℝ)) *
+          contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut)| ≤
+      ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * (1 / ((ℓ_z : ℝ) ^ 2)) := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  have hZ_ge1 : 1 ≤ Z_lo := by
+    refine le_trans ?_ hZ_cut; unfold Z_cut
+    exact Nat.floor_pos.mpr (by have : (1 : ℝ) ≤ (Real.log B) ^ 160 := one_le_pow₀ (by linarith); linarith)
+  have hZhi_ge1 : 1 ≤ Z_hi := le_trans hZ_ge1 hZ_le
+  have hm₂_pos : (0 : ℝ) < (m₂ : ℝ) := by exact_mod_cast hm₂
+  have hℓ_pos : (0 : ℝ) < (ℓ_z : ℝ) := by exact_mod_cast hℓ1
+  split_ifs with hcop
+  · have hℓm_ge1 : 1 ≤ ℓ_z * m₂ := Nat.mul_pos hℓ1 hm₂
+    have hℓm_hi : ((ℓ_z * m₂ : ℕ) : ℝ) ≤ (Real.log B) ^ 60 := by
+      push_cast
+      calc (ℓ_z : ℝ) * (m₂ : ℝ)
+          ≤ ((Real.log B) ^ 24) * ((Real.log B) ^ 36) :=
+            mul_le_mul hℓ_hi hm₂_hi (Nat.cast_nonneg _) (by positivity)
+        _ = (Real.log B) ^ 60 := pow_add_eq_r2 (m := 24) (n := 36) (k := 60) (by omega)
+    have hper_eq :=
+      sum_smul_modQuadWeight_eq_sum_period_shifted (Z_lo := Z_lo) hZhi_ge1 hm₂ hℓ1
+        (xContZSlice B X_lo X_hi E₀ c_inv S_cut)
+    have hr_sum := sum_modQuadWeight_smul_period_eq hm₂ hcop
+    set P_m2 : ℝ := ∏ p ∈ m₂.primeFactors, (1 - 1 / ((p : ℝ) ^ 2))
+    set I_cont : ℝ := contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut
+    have hmain_id :
+        (1 / ((ℓ_z : ℝ) ^ 2)) * ((P_m2 / (m₂ : ℝ)) * I_cont) =
+          ∑ r ∈ Finset.range m₂ ×ˢ Finset.range m₂,
+            modQuadWeight m₂ (((ℓ_z : ℤ) * (r.1 : ℤ), (ℓ_z : ℤ) * (r.2 : ℤ))) *
+              ((1 / (((ℓ_z * m₂ : ℕ) : ℝ) ^ 2)) * I_cont) := by
+      rw [← Finset.sum_mul, hr_sum]
+      push_cast
+      have hℓ2_ne : ((ℓ_z : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hℓ_pos.ne'
+      have hm2_ne : ((m₂ : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hm₂_pos.ne'
+      rw [mul_pow, one_div_mul_eq_div, div_mul_eq_mul_div, div_div,
+          one_div_mul_eq_div, mul_div_assoc',
+          div_eq_div_iff (mul_ne_zero hm₂_pos.ne' hℓ2_ne) (mul_ne_zero hℓ2_ne hm2_ne)]
+      ring
+    have hr_pt : ∀ r ∈ Finset.range m₂ ×ˢ Finset.range m₂,
+        |modQuadWeight m₂ (((ℓ_z : ℤ) * (r.1 : ℤ), (ℓ_z : ℤ) * (r.2 : ℤ))) *
+            (∑ z'' ∈ (intBox2 Z_hi).filter (fun z'' =>
+                ((((ℓ_z * r.1 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.1,
+                  ((ℓ_z * r.2 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.2)) ∈
+                  discZAnnulus Z_lo Z_hi),
+              xContZSlice B X_lo X_hi E₀ c_inv S_cut
+                ((((ℓ_z * r.1 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.1,
+                  ((ℓ_z * r.2 : ℕ) : ℤ) + ((ℓ_z * m₂ : ℕ) : ℤ) * z''.2))) -
+          modQuadWeight m₂ (((ℓ_z : ℤ) * (r.1 : ℤ), (ℓ_z : ℤ) * (r.2 : ℤ))) *
+            ((1 / (((ℓ_z * m₂ : ℕ) : ℝ) ^ 2)) * I_cont)| ≤
+        modQuadWeight m₂ (((ℓ_z : ℤ) * (r.1 : ℤ), (ℓ_z : ℤ) * (r.2 : ℤ))) *
+          ((2560000 * B) / ((((ℓ_z * m₂ : ℕ) : ℝ) ^ 2) * ((Real.log B) ^ 2))) := by
+      intro r hr
+      obtain ⟨hr1, hr2⟩ := Finset.mem_product.mp hr
+      let s₀ : ℤ × ℤ := (((ℓ_z * r.1 : ℕ) : ℤ), ((ℓ_z * r.2 : ℕ) : ℤ))
+      have hs₀_lt : MaxNorm2 s₀ < ℓ_z * m₂ := by
+        dsimp [s₀]; unfold MaxNorm2
+        exact max_lt (Nat.mul_lt_mul_of_pos_left (Finset.mem_range.mp hr1) hℓ1)
+          (Nat.mul_lt_mul_of_pos_left (Finset.mem_range.mp hr2) hℓ1)
+      have hsh := abs_shifted_xContZSlice_sum_sub_contHypInt_le hB hX_cut hX_hi hZ_cut hZ_le hZ_hi
+        hE₀_nn hc_nn hS_nn hE_ge1 hℓm_ge1 hℓm_hi hs₀_lt
+      dsimp [s₀] at hsh
+      rw [← mul_sub, abs_mul,
+          (abs_of_nonneg (modQuadWeight_nonneg m₂ _) : |modQuadWeight m₂ _| = _)]
+      exact mul_le_mul_of_nonneg_left hsh (modQuadWeight_nonneg m₂ _)
+    have hG_diff :
+        |(∑ z' ∈ (intBox2 Z_hi).filter (fun z' =>
+              (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) ∈ discZAnnulus Z_lo Z_hi),
+            modQuadWeight m₂ (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) *
+              xContZSlice B X_lo X_hi E₀ c_inv S_cut (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2))) -
+          (1 / ((ℓ_z : ℝ) ^ 2)) * ((P_m2 / (m₂ : ℝ)) * I_cont)| ≤
+          ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * (1 / ((ℓ_z : ℝ) ^ 2)) := by
+      rw [hper_eq, hmain_id, ← Finset.sum_sub_distrib]
+      calc |(∑ r ∈ Finset.range m₂ ×ˢ Finset.range m₂, _)|
+          ≤ ∑ r ∈ Finset.range m₂ ×ˢ Finset.range m₂,
+              modQuadWeight m₂ (((ℓ_z : ℤ) * (r.1 : ℤ), (ℓ_z : ℤ) * (r.2 : ℤ))) *
+                ((2560000 * B) / ((((ℓ_z * m₂ : ℕ) : ℝ) ^ 2) * ((Real.log B) ^ 2))) :=
+            (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum hr_pt)
+        _ = ((m₂ : ℝ) * P_m2) *
+              ((2560000 * B) / ((((ℓ_z * m₂ : ℕ) : ℝ) ^ 2) * ((Real.log B) ^ 2))) := by
+            rw [← Finset.sum_mul, hr_sum]
+        _ ≤ ((m₂ : ℝ) * 1) *
+              ((2560000 * B) / ((((ℓ_z * m₂ : ℕ) : ℝ) ^ 2) * ((Real.log B) ^ 2))) :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hP_hi hm₂_pos.le) (by positivity)
+        _ = ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * (1 / ((ℓ_z : ℝ) ^ 2)) := by
+            push_cast
+            have hℓ2_ne : ((ℓ_z : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hℓ_pos.ne'
+            have hm2_ne : ((m₂ : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hm₂_pos.ne'
+            have hL2_ne : ((Real.log B) ^ 2) ≠ 0 := pow_ne_zero 2 hL_pos.ne'
+            rw [mul_pow, mul_div_assoc', div_mul_div_comm,
+                div_eq_div_iff
+                  (mul_ne_zero (mul_ne_zero hℓ2_ne hm2_ne) hL2_ne)
+                  (mul_ne_zero (mul_ne_zero hm₂_pos.ne' hL2_ne) hℓ2_ne)]
+            ring
+    set G_val := ∑ z' ∈ (intBox2 Z_hi).filter (fun z' =>
+        (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) ∈ discZAnnulus Z_lo Z_hi),
+      modQuadWeight m₂ (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) *
+        xContZSlice B X_lo X_hi E₀ c_inv S_cut (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2))
+    have hfac :
+        (ArithmeticFunction.moebius ℓ_z : ℝ) * G_val -
+          ((ArithmeticFunction.moebius ℓ_z : ℝ) / ((ℓ_z : ℝ) ^ 2)) * ((P_m2 / (m₂ : ℝ)) * I_cont) =
+        (ArithmeticFunction.moebius ℓ_z : ℝ) *
+          (G_val - (1 / ((ℓ_z : ℝ) ^ 2)) * ((P_m2 / (m₂ : ℝ)) * I_cont)) := by ring
+    rw [hfac, abs_mul]
+    calc |(ArithmeticFunction.moebius ℓ_z : ℝ)| *
+            |G_val - (1 / ((ℓ_z : ℝ) ^ 2)) * ((P_m2 / (m₂ : ℝ)) * I_cont)|
+        ≤ 1 * (((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * (1 / ((ℓ_z : ℝ) ^ 2))) :=
+          mul_le_mul (abs_moebius_cast_le_one ℓ_z) hG_diff (abs_nonneg _) zero_le_one
+      _ = ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * (1 / ((ℓ_z : ℝ) ^ 2)) := one_mul _
+  · simp only [zero_mul, sub_zero]
+    have hzero : ∀ z' : ℤ × ℤ,
+        modQuadWeight m₂ (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) = 0 :=
+      modQuadWeight_smul_eq_zero_of_not_coprime hm₂ hcop
+    simp only [hzero, zero_mul, Finset.sum_const_zero, mul_zero, abs_zero]
+    positivity
+
+/-- **Step R2-5 (Principal `u = 1` Shifted `z`-Grid Evaluation)**:
+For every `1 ≤ m₂ ≤ (log B)³⁶`, the `modQuadWeight m₂`-weighted discrete `z`-sum of `xContZSlice`
+over `canonNonSqZFinset Z_lo Z_hi` converges to `(primLatConst / m₂) * contHypInt` up to
+`(6000000 * B) / (m₂ * (log B)²)`. -/
+theorem abs_regime2_principal_modQuad_sub_contHypInt_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi m₂ : ℕ}
+    (hX_cut : X_cut B ≤ X_lo) (hX_hi : X_hi ≤ 2 * X_lo)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_le : Z_lo ≤ Z_hi) (hZ_hi : Z_hi ≤ 2 * Z_lo)
+    (hm₂ : 1 ≤ m₂) (hm₂_hi : (m₂ : ℝ) ≤ (Real.log B) ^ 36)
+    {E₀ c_inv S_cut : ℝ} (hE₀_nn : 0 ≤ E₀) (hc_nn : 0 ≤ c_inv)
+    (hS_nn : 0 ≤ S_cut) (hE_ge1 : 1 ≤ E₀ + c_inv * S_cut) :
+    |(∑ z ∈ canonNonSqZFinset Z_lo Z_hi,
+        modQuadWeight m₂ z * xContZSlice B X_lo X_hi E₀ c_inv S_cut z) -
+      (primLatConst / (m₂ : ℝ)) * contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut| ≤
+      (6000000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  have hX_ge1 : 1 ≤ X_lo := by
+    refine le_trans ?_ hX_cut; unfold X_cut
+    exact Nat.floor_pos.mpr (by have : (1 : ℝ) ≤ (Real.log B) ^ 100 := one_le_pow₀ (by linarith); linarith)
+  have hZ_lo_r : 16 * ((Real.log B) ^ 160) ≤ (Z_lo : ℝ) := by
+    have h1 : 16 * ((Real.log B) ^ 160) ≤ (Z_cut B : ℝ) := by
+      unfold Z_cut
+      have h1 : (1 : ℝ) ≤ (Real.log B) ^ 160 := one_le_pow₀ (by linarith)
+      have hlt := Nat.lt_floor_add_one (32 * ((Real.log B) ^ 160))
+      linarith
+    exact h1.trans (by exact_mod_cast hZ_cut)
+  have hZ_ge2 : 2 ≤ Z_lo := by
+    have : (2 : ℝ) ≤ (Z_lo : ℝ) :=
+      (by norm_num : (2 : ℝ) ≤ 16 * 1).trans
+        ((mul_le_mul_of_nonneg_left (one_le_pow₀ (by linarith)) (by norm_num)).trans hZ_lo_r)
+    exact_mod_cast this
+  have hZ_pos : (0 : ℝ) < (Z_lo : ℝ) := by exact_mod_cast (by omega : 0 < Z_lo)
+  have hm₂_pos : (0 : ℝ) < (m₂ : ℝ) := by exact_mod_cast hm₂
+  let L_z : ℕ := L_z_r2 B
+  obtain ⟨hLz_ge1, hLz_lo, hLz_hi⟩ :
+      1 ≤ L_z ∧ ((Real.log B) ^ 24) / 2 ≤ (L_z : ℝ) ∧ (L_z : ℝ) ≤ (Real.log B) ^ 24 :=
+    floor_log_pow_bounds hB (by omega : 1 ≤ 24)
+  have hLz_pos : (0 : ℝ) < (L_z : ℝ) := by exact_mod_cast hLz_ge1
+  have hLz_le_Zhi : L_z ≤ Z_hi := by
+    have hr : (L_z : ℝ) ≤ (Z_hi : ℝ) := by
+      calc (L_z : ℝ) ≤ (Real.log B) ^ 24 := hLz_hi
+        _ ≤ 1 * ((Real.log B) ^ 160) := by
+            rw [one_mul]
+            exact pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 24 ≤ 160)
+        _ ≤ 16 * ((Real.log B) ^ 160) :=
+            mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+        _ ≤ (Z_lo : ℝ) := hZ_lo_r
+        _ ≤ (Z_hi : ℝ) := by exact_mod_cast hZ_le
+    exact_mod_cast hr
+  let f (z : ℤ × ℤ) : ℝ := xContZSlice B X_lo X_hi E₀ c_inv S_cut z
+  let F_sup : ℝ := (1024 * B * Real.log B) / ((Z_lo : ℝ) ^ 2)
+  have hF_nn : 0 ≤ F_sup := by dsimp [F_sup]; positivity
+  have hf_disc : ∀ z ∈ discZAnnulus Z_lo Z_hi, |f z| ≤ F_sup := by
+    intro z hz
+    have hz_lo : Z_lo ≤ MaxNorm2 z := (Finset.mem_filter.mp hz).2.2.1.le
+    obtain ⟨h0, hhi⟩ := xContZSlice_bounds hB hX_ge1 hX_hi hZ_ge2 E₀ c_inv S_cut hz_lo
+    dsimp [f, F_sup]; rw [abs_of_nonneg h0]; exact hhi
+  have hf_can : ∀ z ∈ canonAnnulusFinset Z_lo Z_hi, |f z| ≤ F_sup := by
+    intro z hz
+    rw [canonAnnulus_eq_filter_discZAnnulus (by omega) Z_hi] at hz
+    exact hf_disc z (Finset.mem_filter.mp hz).1
+  let I_cont : ℝ := contHypInt B X_lo X_hi Z_lo Z_hi E₀ c_inv S_cut
+  obtain ⟨hI_nn, hI_hi⟩ := contHypInt_bounds hB hX_ge1 hX_hi hZ_ge2 hZ_hi E₀ c_inv S_cut
+  let P_m2 : ℝ := ∏ p ∈ m₂.primeFactors, (1 - 1 / ((p : ℝ) ^ 2))
+  have hP_bounds : 0 ≤ P_m2 ∧ P_m2 ≤ 1 := by
+    have hfac : ∀ p ∈ m₂.primeFactors, 0 ≤ 1 - 1 / ((p : ℝ) ^ 2) ∧ 1 - 1 / ((p : ℝ) ^ 2) ≤ 1 := by
+      intro p hp
+      have hp_ge2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
+      have h1 : 1 / ((p : ℝ) ^ 2) ≤ 1 := div_le_one_of_le₀ (one_le_pow₀ (by linarith)) (sq_nonneg _)
+      have h0 : (0 : ℝ) ≤ 1 / ((p : ℝ) ^ 2) := by positivity
+      exact ⟨by linarith, by linarith⟩
+    refine ⟨Finset.prod_nonneg fun p hp => (hfac p hp).1, ?_⟩
+    dsimp [P_m2]
+    have hind : ∀ s : Finset ℕ, (∀ p ∈ s, 0 ≤ 1 - 1 / ((p : ℝ) ^ 2) ∧ 1 - 1 / ((p : ℝ) ^ 2) ≤ 1) →
+        (∏ p ∈ s, (1 - 1 / ((p : ℝ) ^ 2))) ≤ 1 := by
+      intro s
+      refine Finset.induction_on s (fun _ => le_rfl) fun p t hpt ih hst => ?_
+      rw [Finset.prod_insert hpt]
+      have hp_b := hst p (Finset.mem_insert_self p t)
+      have ht_b : ∀ q ∈ t, 0 ≤ 1 - 1 / ((q : ℝ) ^ 2) ∧ 1 - 1 / ((q : ℝ) ^ 2) ≤ 1 :=
+        fun q hq => hst q (Finset.mem_insert_of_mem hq)
+      have ht_nn : 0 ≤ ∏ q ∈ t, (1 - 1 / ((q : ℝ) ^ 2)) :=
+        Finset.prod_nonneg fun q hq => (ht_b q hq).1
+      exact (mul_le_mul hp_b.2 (ih ht_b) ht_nn zero_le_one).trans (by norm_num)
+    exact hind m₂.primeFactors hfac
+  let S_nsq : ℝ := ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight m₂ z * f z
+  let S_can : ℝ := ∑ z ∈ canonAnnulusFinset Z_lo Z_hi, modQuadWeight m₂ z * f z
+  let G_inner (ℓ_z : ℕ) : ℝ :=
+    ∑ z' ∈ (intBox2 Z_hi).filter (fun z' =>
+        (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) ∈ discZAnnulus Z_lo Z_hi),
+      modQuadWeight m₂ (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2)) *
+        f (((ℓ_z : ℤ) * z'.1, (ℓ_z : ℤ) * z'.2))
+  let S_head : ℝ := ∑ ℓ_z ∈ Finset.Icc 1 L_z, (ArithmeticFunction.moebius ℓ_z : ℝ) * G_inner ℓ_z
+  let S_tail : ℝ := ∑ ℓ_z ∈ Finset.Icc (L_z + 1) Z_hi, (ArithmeticFunction.moebius ℓ_z : ℝ) * G_inner ℓ_z
+  let S_mid : ℝ :=
+    (∑ ℓ_z ∈ Finset.Icc 1 L_z,
+      if Nat.Coprime ℓ_z m₂ then (ArithmeticFunction.moebius ℓ_z : ℝ) / ((ℓ_z : ℝ) ^ 2) else 0) *
+      ((P_m2 / (m₂ : ℝ)) * I_cont)
+  -- 1. `IsSquare` restoration
+  have herr_sq : |S_nsq - S_can| ≤ (128 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by
+    have h1 := abs_sum_canonNonSq_sub_canonAnnulus_le (by omega) hm₂ f hF_nn hf_can
+    have hZhi_r : (Z_hi : ℝ) ≤ 2 * (Z_lo : ℝ) := by exact_mod_cast hZ_hi
+    have h2 : (m₂ : ℝ) * (Z_hi : ℝ) * F_sup ≤
+        (2048 * B * ((Real.log B) ^ 37)) / (Z_lo : ℝ) := by
+      dsimp [F_sup]
+      calc (m₂ : ℝ) * (Z_hi : ℝ) * ((1024 * B * Real.log B) / ((Z_lo : ℝ) ^ 2))
+          ≤ ((Real.log B) ^ 36) * (2 * (Z_lo : ℝ)) *
+              ((1024 * B * Real.log B) / ((Z_lo : ℝ) ^ 2)) :=
+            mul_le_mul (mul_le_mul hm₂_hi hZhi_r (Nat.cast_nonneg _) (by positivity))
+              le_rfl (by positivity) (by positivity)
+        _ = (2048 * B * ((Real.log B) ^ 37)) / (Z_lo : ℝ) := by
+            have h37 : (Real.log B) ^ 37 = ((Real.log B) ^ 36) * Real.log B := pow_succ _ 36
+            rw [h37, mul_div_assoc',
+                div_eq_div_iff (pow_ne_zero 2 hZ_pos.ne') hZ_pos.ne']
+            ring
+    have h3 : (2048 * B * ((Real.log B) ^ 37)) / (Z_lo : ℝ) ≤
+        (128 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by
+      rw [div_le_div_iff₀ hZ_pos (mul_pos hm₂_pos (pow_pos hL_pos 2))]
+      have h75 : ((Real.log B) ^ 37) * (m₂ : ℝ) * ((Real.log B) ^ 2) ≤ (Real.log B) ^ 75 := by
+        calc ((Real.log B) ^ 37) * (m₂ : ℝ) * ((Real.log B) ^ 2)
+            ≤ ((Real.log B) ^ 37) * ((Real.log B) ^ 36) * ((Real.log B) ^ 2) :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hm₂_hi (by positivity)) (by positivity)
+          _ = (Real.log B) ^ 75 := by
+              rw [pow_add_eq_r2 (m := 37) (n := 36) (k := 73) (by omega),
+                  pow_add_eq_r2 (m := 73) (n := 2) (k := 75) (by omega)]
+      have h160 : (Real.log B) ^ 75 ≤ (Real.log B) ^ 160 :=
+        pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 75 ≤ 160)
+      calc 2048 * B * ((Real.log B) ^ 37) * ((m₂ : ℝ) * ((Real.log B) ^ 2))
+          = (2048 * B) * (((Real.log B) ^ 37) * (m₂ : ℝ) * ((Real.log B) ^ 2)) := by ring
+        _ ≤ (2048 * B) * ((Real.log B) ^ 160) :=
+            mul_le_mul_of_nonneg_left (h75.trans h160) (by positivity)
+        _ = (128 * B) * (16 * ((Real.log B) ^ 160)) := by ring
+        _ ≤ 128 * B * (Z_lo : ℝ) := by
+            have := mul_le_mul_of_nonneg_left hZ_lo_r (by positivity : 0 ≤ 128 * B)
+            linarith only [this]
+    exact h1.trans (h2.trans h3)
+  -- 2. Möbius decomposition & tail `ℓ_z > L_z`
+  have hcan_split : S_can = S_head + S_tail := by
+    dsimp [S_can, S_head, S_tail, G_inner]
+    rw [sum_canonAnnulus_eq_sum_moebius_smul (by omega) Z_hi (fun z => modQuadWeight m₂ z * f z)]
+    have hunion : Finset.Icc 1 L_z ∪ Finset.Icc (L_z + 1) Z_hi = Finset.Icc 1 Z_hi := by
+      ext x; simp only [Finset.mem_union, Finset.mem_Icc]; omega
+    have hdisj : Disjoint (Finset.Icc 1 L_z) (Finset.Icc (L_z + 1) Z_hi) := by
+      rw [Finset.disjoint_left]; intro x hx1 hx2; simp only [Finset.mem_Icc] at hx1 hx2; omega
+    rw [← hunion, Finset.sum_union hdisj]
+  have herr_tail : |S_tail| ≤ (73728 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by
+    have hLz80 : (L_z : ℝ) ≤ (Real.log B) ^ 80 :=
+      hLz_hi.trans (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 24 ≤ 80))
+    have h1 := abs_moebius_tail_modQuadWeight_le hB hF_nn hZ_cut hZ_hi hm₂ hm₂_hi hLz_ge1 hLz80 f hf_disc
+    refine h1.trans ?_
+    have hnum_eq : 36 * ((Z_lo : ℝ) ^ 2) * F_sup = 36864 * B * Real.log B := by
+      dsimp [F_sup]
+      rw [mul_div_assoc', div_eq_iff (pow_ne_zero 2 hZ_pos.ne')]
+      ring
+    rw [hnum_eq]
+    calc (36864 * B * Real.log B) / ((L_z : ℝ) * (m₂ : ℝ))
+        ≤ (36864 * B * Real.log B) / ((((Real.log B) ^ 24) / 2) * (m₂ : ℝ)) :=
+          div_le_div₀ (by positivity) le_rfl (by positivity)
+            (mul_le_mul_of_nonneg_right hLz_lo hm₂_pos.le)
+      _ = (73728 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 23)) := by
+          have h24 : (Real.log B) ^ 24 = ((Real.log B) ^ 23) * Real.log B := pow_succ _ 23
+          rw [div_mul_eq_mul_div, div_div_eq_mul_div,
+              div_eq_div_iff
+                (mul_ne_zero (pow_ne_zero 24 hL_pos.ne') hm₂_pos.ne')
+                (mul_ne_zero hm₂_pos.ne' (pow_ne_zero 23 hL_pos.ne')),
+              h24]
+          ring
+      _ ≤ (73728 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) :=
+          div_le_div₀ (by positivity) le_rfl (by positivity)
+            (mul_le_mul_of_nonneg_left
+              (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 2 ≤ 23))
+              hm₂_pos.le)
+  -- 3. Head `1 ≤ ℓ_z ≤ L_z`: shifted `z`-grid approximation
+  have herr_head : |S_head - S_mid| ≤ (5120000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by
+    have hpt_ℓ : ∀ ℓ_z ∈ Finset.Icc 1 L_z,
+        |(ArithmeticFunction.moebius ℓ_z : ℝ) * G_inner ℓ_z -
+          (if Nat.Coprime ℓ_z m₂ then (ArithmeticFunction.moebius ℓ_z : ℝ) / ((ℓ_z : ℝ) ^ 2) else 0) *
+            ((P_m2 / (m₂ : ℝ)) * I_cont)| ≤
+          ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * (1 / ((ℓ_z : ℝ) ^ 2)) := by
+      intro ℓ_z hℓ
+      obtain ⟨hℓ1, hℓ_hi_L⟩ := Finset.mem_Icc.mp hℓ
+      have hℓ24 : (ℓ_z : ℝ) ≤ (Real.log B) ^ 24 :=
+        (by exact_mod_cast hℓ_hi_L : (ℓ_z : ℝ) ≤ (L_z : ℝ)).trans hLz_hi
+      exact abs_regime2_principal_ell_step_le hB hX_cut hX_hi hZ_cut hZ_le hZ_hi
+        hm₂ hm₂_hi hℓ1 hℓ24 hE₀_nn hc_nn hS_nn hE_ge1 hP_bounds.2
+    dsimp [S_head, S_mid]
+    rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
+    calc |(∑ ℓ_z ∈ Finset.Icc 1 L_z, _)|
+        ≤ ∑ ℓ_z ∈ Finset.Icc 1 L_z,
+            ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * (1 / ((ℓ_z : ℝ) ^ 2)) :=
+          (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum hpt_ℓ)
+      _ = ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) *
+            (∑ ℓ_z ∈ Finset.Icc 1 L_z, (1 : ℝ) / ((ℓ_z : ℝ) ^ 2)) := by
+          rw [← Finset.mul_sum]
+      _ ≤ ((2560000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2))) * 2 :=
+          mul_le_mul_of_nonneg_left (sum_inv_sq_Icc_le_two L_z) (by positivity)
+      _ = (5120000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by ring
+  -- 4. Complete coprime Möbius series `1 ≤ ℓ_z ≤ L_z` -> `∞`
+  have herr_ser :
+      |S_mid - (primLatConst / (m₂ : ℝ)) * I_cont| ≤
+        (32768 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by
+    have hprim_eq : (primLatConst / (m₂ : ℝ)) * I_cont =
+        (∑' ℓ : ℕ, if Nat.Coprime ℓ m₂ then primLatTerm ℓ else 0) * ((P_m2 / (m₂ : ℝ)) * I_cont) := by
+      have hp := prod_one_sub_inv_sq_mul_tsum_coprime_eq hm₂
+      dsimp [P_m2]
+      rw [← hp]; ring
+    dsimp [S_mid]
+    rw [hprim_eq, ← sub_mul, abs_mul, abs_sub_comm]
+    have hPI_nn : 0 ≤ (P_m2 / (m₂ : ℝ)) * I_cont :=
+      mul_nonneg (div_nonneg hP_bounds.1 hm₂_pos.le) hI_nn
+    rw [(abs_of_nonneg hPI_nn : |(P_m2 / (m₂ : ℝ)) * I_cont| = _)]
+    have hPI_le : (P_m2 / (m₂ : ℝ)) * I_cont ≤ (16384 * B * Real.log B) / (m₂ : ℝ) := by
+      calc (P_m2 / (m₂ : ℝ)) * I_cont
+          ≤ (1 / (m₂ : ℝ)) * (16384 * B * Real.log B) :=
+            mul_le_mul (div_le_div_of_nonneg_right hP_bounds.2 hm₂_pos.le) hI_hi
+              hI_nn (by positivity)
+        _ = (16384 * B * Real.log B) / (m₂ : ℝ) := one_div_mul_eq_div _ _
+    calc |(∑' ℓ : ℕ, if Nat.Coprime ℓ m₂ then primLatTerm ℓ else 0) -
+            (∑ ℓ_z ∈ Finset.Icc 1 L_z,
+              if Nat.Coprime ℓ_z m₂ then
+                (ArithmeticFunction.moebius ℓ_z : ℝ) / ((ℓ_z : ℝ) ^ 2)
+              else 0)| * ((P_m2 / (m₂ : ℝ)) * I_cont)
+        ≤ (1 / (L_z : ℝ)) * ((16384 * B * Real.log B) / (m₂ : ℝ)) :=
+          mul_le_mul (abs_tsum_coprime_sub_sum_le m₂ hLz_ge1) hPI_le hPI_nn (by positivity)
+      _ ≤ (1 / (((Real.log B) ^ 24) / 2)) * ((16384 * B * Real.log B) / (m₂ : ℝ)) :=
+          mul_le_mul_of_nonneg_right
+            (div_le_div₀ zero_le_one le_rfl (by positivity) hLz_lo) (by positivity)
+      _ = (32768 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 23)) := by
+          have h24 : (Real.log B) ^ 24 = ((Real.log B) ^ 23) * Real.log B := pow_succ _ 23
+          rw [one_div_div, div_mul_div_comm,
+              div_eq_div_iff
+                (mul_ne_zero (pow_ne_zero 24 hL_pos.ne') hm₂_pos.ne')
+                (mul_ne_zero hm₂_pos.ne' (pow_ne_zero 23 hL_pos.ne')),
+              h24]
+          ring
+      _ ≤ (32768 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) :=
+          div_le_div₀ (by positivity) le_rfl (by positivity)
+            (mul_le_mul_of_nonneg_left
+              (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 2 ≤ 23))
+              hm₂_pos.le)
+  -- Assemble all 4 steps
+  change |S_nsq - (primLatConst / (m₂ : ℝ)) * I_cont| ≤ _
+  have h4way : S_nsq - (primLatConst / (m₂ : ℝ)) * I_cont =
+      (S_nsq - S_can) + S_tail + (S_head - S_mid) + (S_mid - (primLatConst / (m₂ : ℝ)) * I_cont) := by
+    rw [hcan_split]; ring
+  rw [h4way]
+  calc |(((S_nsq - S_can) + S_tail) + (S_head - S_mid)) +
+          (S_mid - (primLatConst / (m₂ : ℝ)) * I_cont)|
+      ≤ |((S_nsq - S_can) + S_tail) + (S_head - S_mid)| +
+          |S_mid - (primLatConst / (m₂ : ℝ)) * I_cont| := abs_add_le _ _
+    _ ≤ (|(S_nsq - S_can) + S_tail| + |S_head - S_mid|) +
+          |S_mid - (primLatConst / (m₂ : ℝ)) * I_cont| :=
+        add_le_add (abs_add_le _ _) le_rfl
+    _ ≤ |S_nsq - S_can| + |S_tail| + |S_head - S_mid| +
+          |S_mid - (primLatConst / (m₂ : ℝ)) * I_cont| := by
+        linarith [abs_add_le (S_nsq - S_can) S_tail]
+    _ ≤ (128 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) +
+          (73728 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) +
+          (5120000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) +
+          (32768 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) :=
+        add_le_add (add_le_add (add_le_add herr_sq herr_tail) herr_head) herr_ser
+    _ ≤ (6000000 * B) / ((m₂ : ℝ) * ((Real.log B) ^ 2)) := by
+        rw [← add_div, ← add_div, ← add_div]
+        exact div_le_div_of_nonneg_right (by linarith only [hB_pos]) (by positivity)
+
+
+/-! ## Section 5: Dirichlet Sieve Convolution, Regime 2 Assembly & Unified Hyperbola Theorem -/
+
+/-- Squarefree Dirichlet convolution coefficient `(-1)^{ω(d)} / ∏_{p ∣ d} (p + 1)`
+expanding `∏_{p ∣ m} (p / (p + 1)) = ∑_{d ∣ m} sieveDirichletCoeff d`. -/
+private def sieveDirichletCoeff (d : ℕ) : ℝ :=
+  if d ≠ 0 ∧ Squarefree d then
+    ((-1 : ℝ) ^ d.primeFactors.card) / (∏ p ∈ d.primeFactors, ((p : ℝ) + 1))
+  else 0
+
+/-- Helper: Any nonzero squarefree integer equals the product of its prime factors. -/
+private lemma prod_primeFactors_of_ne_zero_squarefree :
+    ∀ {d : ℕ}, d ≠ 0 → Squarefree d → ∏ p ∈ d.primeFactors, p = d := by
+  intro d
+  induction d using Nat.strong_induction_on with
+  | h d ih =>
+    intro hd0 hsqf
+    by_cases hd1 : d = 1
+    · subst hd1; simp
+    · have hd2 : 2 ≤ d := by omega
+      let q := d.minFac
+      have hq_pr : q.Prime := Nat.minFac_prime hd1
+      have hq_dvd : q ∣ d := Nat.minFac_dvd d
+      let k := d / q
+      have hd_eq : q * k = d := Nat.mul_div_cancel' hq_dvd
+      have hk0 : k ≠ 0 := by intro h0; rw [h0, mul_zero] at hd_eq; exact hd0 hd_eq.symm
+      have hk_lt : k < d := Nat.div_lt_self (by omega) hq_pr.one_lt
+      have hnot_q_k : ¬ (q ∣ k) := by
+        intro hqk
+        obtain ⟨r, hr⟩ := hqk
+        have hqq : q * q ∣ d := ⟨r, by rw [← hd_eq, hr]; ring⟩
+        exact hq_pr.not_isUnit (hsqf q hqq)
+      have hcop : Nat.Coprime q k := hq_pr.coprime_iff_not_dvd.mpr hnot_q_k
+      have hk_sqf : Squarefree k := hsqf.squarefree_of_dvd ⟨q, by rw [mul_comm]; exact hd_eq.symm⟩
+      have hdisj : Disjoint ({q} : Finset ℕ) k.primeFactors := by
+        rw [Finset.disjoint_singleton_left]
+        intro hmem
+        exact hnot_q_k (Nat.mem_primeFactors.mp hmem).2.1
+      rw [← hd_eq, hcop.primeFactors_mul, hq_pr.primeFactors,
+          Finset.prod_union hdisj, Finset.prod_singleton, ih k hk_lt hk0 hk_sqf]
+
+private lemma abs_sieveDirichletCoeff_le {d : ℕ} (hd : 1 ≤ d) :
+    |sieveDirichletCoeff d| ≤ 1 / (d : ℝ) := by
+  unfold sieveDirichletCoeff
+  split_ifs with h
+  · obtain ⟨hd0, hsqf⟩ := h
+    have hprod_pos : 0 < ∏ p ∈ d.primeFactors, ((p : ℝ) + 1) :=
+      Finset.prod_pos fun _ _ => by positivity
+    rw [abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_of_pos hprod_pos]
+    refine div_le_div₀ zero_le_one le_rfl (by exact_mod_cast hd) ?_
+    have hd_eq : (d : ℝ) = ∏ p ∈ d.primeFactors, (p : ℝ) := by
+      rw [← Nat.cast_prod, prod_primeFactors_of_ne_zero_squarefree hd0 hsqf]
+    rw [hd_eq]
+    have hle_prod : ∀ S : Finset ℕ, (∏ p ∈ S, (p : ℝ)) ≤ ∏ p ∈ S, ((p : ℝ) + 1) := by
+      intro S
+      refine Finset.induction_on S le_rfl fun p t hpt ih => ?_
+      rw [Finset.prod_insert hpt, Finset.prod_insert hpt]
+      exact mul_le_mul (by linarith) ih (Finset.prod_nonneg fun _ _ => Nat.cast_nonneg _) (by positivity)
+    exact hle_prod d.primeFactors
+  · rw [abs_zero]
+    exact div_nonneg zero_le_one (Nat.cast_nonneg d)
+
+/-- Helper: Product of primes in a `Finset` `T` is nonzero, squarefree, has `primeFactors = T`,
+and divides `m` whenever every `p ∈ T` is a prime dividing `m`. -/
+private lemma prod_primes_props {m : ℕ} :
+    ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime ∧ p ∣ m) →
+      (∏ p ∈ T, p) ≠ 0 ∧
+      Squarefree (∏ p ∈ T, p) ∧
+      (∏ p ∈ T, p).primeFactors = T ∧
+      (∏ p ∈ T, p) ∣ m := by
+  intro T
+  refine Finset.induction_on T ?_ ?_
+  · intro _
+    simp [Nat.primeFactors_one]
+  · intro q s hqs ih hmem
+    obtain ⟨hq_pr, hq_dvd⟩ := hmem q (Finset.mem_insert_self q s)
+    have hs_mem : ∀ p ∈ s, p.Prime ∧ p ∣ m :=
+      fun p hp => hmem p (Finset.mem_insert_of_mem hp)
+    obtain ⟨hs0, hs_sqf, hs_pf, hs_dvd⟩ := ih hs_mem
+    have hcop : Nat.Coprime q (∏ p ∈ s, p) := by
+      rw [hq_pr.coprime_iff_not_dvd]
+      intro hdvd
+      have hpf_mem : q ∈ (∏ p ∈ s, p).primeFactors :=
+        Nat.mem_primeFactors.mpr ⟨hq_pr, hdvd, hs0⟩
+      rw [hs_pf] at hpf_mem
+      exact hqs hpf_mem
+    rw [Finset.prod_insert hqs]
+    refine ⟨mul_ne_zero hq_pr.ne_zero hs0, ?_, ?_, hcop.mul_dvd_of_dvd_of_dvd hq_dvd hs_dvd⟩
+    · exact (Nat.squarefree_mul hcop).mpr ⟨hq_pr.squarefree, hs_sqf⟩
+    · rw [hcop.primeFactors_mul, hq_pr.primeFactors, hs_pf, Finset.singleton_union]
+
+/-- Exact finite Dirichlet expansion `∏_{p ∣ m} (p / (p + 1)) = ∑_{d ∣ m} sieveDirichletCoeff d`. -/
+private lemma prod_primeFactors_div_add_one_eq_sum_divisors {m : ℕ} (hm : 1 ≤ m) :
+    (∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) =
+      ∑ d ∈ m.divisors, sieveDirichletCoeff d := by
+  have hpow : ∀ S : Finset ℕ,
+      (∏ p ∈ S, ((p : ℝ) / ((p : ℝ) + 1))) =
+        ∑ T ∈ S.powerset, ((-1 : ℝ) ^ T.card) / (∏ p ∈ T, ((p : ℝ) + 1)) := by
+    intro S
+    refine Finset.induction_on S ?_ ?_
+    · simp
+    · intro q s hqs ih
+      have hq1 : ((q : ℝ) + 1) ≠ 0 := by positivity
+      have hfrac : (q : ℝ) / ((q : ℝ) + 1) = 1 + ((-1 : ℝ) / ((q : ℝ) + 1)) := by
+        rw [one_add_div hq1]; ring
+      have hdisj_ps : Disjoint s.powerset (s.powerset.image (insert q)) :=
+        Finset.disjoint_left.mpr fun T hT1 hT2 => by
+          obtain ⟨A, _, rfl⟩ := Finset.mem_image.mp hT2
+          exact hqs (Finset.mem_powerset.mp hT1 (Finset.mem_insert_self q A))
+      rw [Finset.prod_insert hqs, ih, hfrac, add_mul, one_mul, Finset.powerset_insert,
+          Finset.sum_union hdisj_ps]
+      congr 1
+      rw [Finset.sum_image (fun a ha b hb h => by
+        have hqa : q ∉ a := fun h' => hqs (Finset.mem_powerset.mp (Finset.mem_coe.mp ha) h')
+        have hqb : q ∉ b := fun h' => hqs (Finset.mem_powerset.mp (Finset.mem_coe.mp hb) h')
+        have h1 : (insert q a).erase q = a := Finset.erase_insert hqa
+        have h2 : (insert q b).erase q = b := Finset.erase_insert hqb
+        rw [← h1, ← h2, h]), Finset.mul_sum]
+      refine Finset.sum_congr rfl fun T hT => ?_
+      have hqT : q ∉ T := fun h => hqs (Finset.mem_powerset.mp hT h)
+      rw [Finset.card_insert_of_notMem hqT, Finset.prod_insert hqT, pow_succ', div_mul_div_comm]
+  rw [hpow m.primeFactors]
+  have hfilt :
+      (∑ d ∈ m.divisors, sieveDirichletCoeff d) =
+        ∑ d ∈ m.divisors.filter Squarefree, sieveDirichletCoeff d := by
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    unfold sieveDirichletCoeff
+    by_cases h : Squarefree d <;> simp [h]
+  rw [hfilt]
+  refine Finset.sum_bij (fun T _ => ∏ p ∈ T, p) ?_ ?_ ?_ ?_
+  · intro T hT
+    have hmem : ∀ p ∈ T, p.Prime ∧ p ∣ m := fun p hp => by
+      have hp' := Finset.mem_powerset.mp hT hp
+      exact ⟨(Nat.mem_primeFactors.mp hp').1, (Nat.mem_primeFactors.mp hp').2.1⟩
+    obtain ⟨_, hsqf, _, hdvd⟩ := prod_primes_props T hmem
+    exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdvd, by omega⟩, hsqf⟩
+  · intro T₁ hT₁ T₂ hT₂ heq
+    have hm1 : ∀ p ∈ T₁, p.Prime ∧ p ∣ m := fun p hp => by
+      have hp' := Finset.mem_powerset.mp hT₁ hp
+      exact ⟨(Nat.mem_primeFactors.mp hp').1, (Nat.mem_primeFactors.mp hp').2.1⟩
+    have hm2 : ∀ p ∈ T₂, p.Prime ∧ p ∣ m := fun p hp => by
+      have hp' := Finset.mem_powerset.mp hT₂ hp
+      exact ⟨(Nat.mem_primeFactors.mp hp').1, (Nat.mem_primeFactors.mp hp').2.1⟩
+    have hp1 := (prod_primes_props T₁ hm1).2.2.1
+    have hp2 := (prod_primes_props T₂ hm2).2.2.1
+    rw [← hp1, ← hp2, heq]
+  · intro d hd
+    obtain ⟨hd_div, hsqf⟩ := Finset.mem_filter.mp hd
+    obtain ⟨hdvd, _⟩ := Nat.mem_divisors.mp hd_div
+    have hd0 : d ≠ 0 := by intro h0; rw [h0] at hdvd; simp at hdvd; omega
+    refine ⟨d.primeFactors, Finset.mem_powerset.mpr fun p hp => ?_,
+      prod_primeFactors_of_ne_zero_squarefree hd0 hsqf⟩
+    obtain ⟨hp_pr, hp_d, _⟩ := Nat.mem_primeFactors.mp hp
+    exact Nat.mem_primeFactors.mpr ⟨hp_pr, dvd_trans hp_d hdvd, by omega⟩
+  · intro T hT
+    have hmem : ∀ p ∈ T, p.Prime ∧ p ∣ m := fun p hp => by
+      have hp' := Finset.mem_powerset.mp hT hp
+      exact ⟨(Nat.mem_primeFactors.mp hp').1, (Nat.mem_primeFactors.mp hp').2.1⟩
+    obtain ⟨hd0, hsqf, hpf, _⟩ := prod_primes_props T hmem
+    unfold sieveDirichletCoeff
+    split_ifs with hc
+    · rw [hpf]
+    · exfalso; exact hc ⟨hd0, hsqf⟩
+
+/-- Head (`1 ≤ d ≤ ⌊(log B)⁴⁵⌋₊`) of the Dirichlet-expanded non-principal Regime 2 sum. -/
+private lemma abs_regime2_nonPrincipal_dirichlet_head_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi M₀ N_max : ℕ}
+    (hX_cut : X_cut B ≤ X_lo) (hX_hi : X_hi ≤ 2 * X_lo) (hX_B : X_hi ≤ Nat.floor B)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_hi : Z_hi ≤ 2 * Z_lo) (hZ_B : Z_hi ≤ Nat.floor B)
+    (hM₀ : 1 ≤ M₀) (hM₀_hi : (M₀ : ℝ) ≤ (Real.log B) ^ 40)
+    (hN_max : N_max ≤ hypNMax X_hi Z_hi M₀)
+    {E₀ c_inv S_cut : ℕ → ℝ}
+    (hE₀_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ E₀ n)
+    (hc_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ c_inv n)
+    (hS_ge1 : ∀ n ∈ Finset.Icc 1 N_max, 1 ≤ S_cut n)
+    (hE_ge1 : ∀ n ∈ Finset.Icc 1 N_max, 1 ≤ E₀ n + c_inv n * S_cut n)
+    (hS_mono : ∀ j ∈ Finset.Icc 1 (N_max - 1), S_cut j ≤ S_cut (j + 1))
+    (hE_dir :
+      (∀ j ∈ Finset.Icc 1 (N_max - 1), E₀ j ≤ E₀ (j + 1) ∧ c_inv j ≤ c_inv (j + 1)) ∨
+      (∀ j ∈ Finset.Icc 1 (N_max - 1), E₀ (j + 1) ≤ E₀ j ∧ c_inv (j + 1) ≤ c_inv j)) :
+    let D_cut := Nat.floor ((Real.log B) ^ 45)
+    let W (n : ℕ) (z : ℤ × ℤ) := xContZSlice B X_lo X_hi (E₀ n) (c_inv n) (S_cut n) z
+    let Q_np (m n : ℕ) :=
+      (∑ z ∈ canonNonSqZFinset Z_lo Z_hi, quadSublatWeight z m * W n z) -
+        (if sqfullPart m ≤ M₂_cut B then
+          ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+            ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z * W n z
+        else 0)
+    |(∑ n ∈ Finset.Icc 1 N_max,
+        (primLatConst *
+          ∑ d ∈ (M₀ * n).divisors.filter (fun d => d ≤ D_cut), sieveDirichletCoeff d) *
+          Q_np (M₀ * n) n)| ≤
+      (((10 : ℝ) ^ 20 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) := by
+  intro D_cut W Q_np
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  have hC16 : 1 ≤ divisorsPow16Const := divisorsPow16Const_ge_one
+  have hC16_nn : 0 ≤ divisorsPow16Const := le_trans zero_le_one hC16
+  obtain ⟨hD_ge1, _, hD_hi⟩ :
+      1 ≤ D_cut ∧ ((Real.log B) ^ 45) / 2 ≤ (D_cut : ℝ) ∧ (D_cut : ℝ) ≤ (Real.log B) ^ 45 :=
+    floor_log_pow_bounds hB (by omega : 1 ≤ 45)
+  have hX_ge1 : 1 ≤ X_lo := by
+    refine le_trans ?_ hX_cut; unfold X_cut
+    exact Nat.floor_pos.mpr (by have : (1 : ℝ) ≤ (Real.log B) ^ 100 := one_le_pow₀ (by linarith); linarith)
+  have hZ_ge2 : 2 ≤ Z_lo := by
+    refine le_trans ?_ hZ_cut; unfold Z_cut
+    exact Nat.le_floor (by have : (1 : ℝ) ≤ (Real.log B) ^ 160 := one_le_pow₀ (by linarith); push_cast; linarith)
+  have hZ_pos : (0 : ℝ) < (Z_lo : ℝ) := by exact_mod_cast (by omega : 0 < Z_lo)
+  -- Helper: monotone sequences on `Icc 1 N_max` remain monotone along `k ↦ q * k` (`1 ≤ q`)
+  have hS_mono_le : ∀ {a b : ℕ}, 1 ≤ a → a ≤ b → b ≤ N_max → S_cut a ≤ S_cut b := by
+    intro a b ha1 hab hbN
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hab
+    clear hab
+    induction t with
+    | zero => exact le_rfl
+    | succ m ih =>
+      exact (ih (by omega)).trans (hS_mono (a + m) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩))
+  have hE_dir_sub : ∀ (q : ℕ), 1 ≤ q → q * (N_max / q) ≤ N_max →
+      (∀ j ∈ Finset.Icc 1 (N_max / q - 1),
+        E₀ (q * j) ≤ E₀ (q * (j + 1)) ∧ c_inv (q * j) ≤ c_inv (q * (j + 1))) ∨
+      (∀ j ∈ Finset.Icc 1 (N_max / q - 1),
+        E₀ (q * (j + 1)) ≤ E₀ (q * j) ∧ c_inv (q * (j + 1)) ≤ c_inv (q * j)) := by
+    intro q hq1 hqN
+    rcases hE_dir with hinc | hdec
+    · left
+      have hstep : ∀ {a b : ℕ}, 1 ≤ a → a ≤ b → b ≤ N_max → E₀ a ≤ E₀ b ∧ c_inv a ≤ c_inv b := by
+        intro a b ha1 hab hbN
+        obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hab
+        clear hab
+        induction t with
+        | zero => exact ⟨le_rfl, le_rfl⟩
+        | succ m ih =>
+          have hj := hinc (a + m) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+          exact ⟨(ih (by omega)).1.trans hj.1, (ih (by omega)).2.trans hj.2⟩
+      intro j hj
+      obtain ⟨hj1, hj_hi⟩ := Finset.mem_Icc.mp hj
+      have h1 : 1 ≤ q * j := Nat.mul_pos hq1 hj1
+      have h2 : q * j ≤ q * (j + 1) := Nat.mul_le_mul_left q (by omega)
+      have h3 : q * (j + 1) ≤ N_max := (Nat.mul_le_mul_left q (by omega : j + 1 ≤ N_max / q)).trans hqN
+      exact hstep h1 h2 h3
+    · right
+      have hstep : ∀ {a b : ℕ}, 1 ≤ a → a ≤ b → b ≤ N_max → E₀ b ≤ E₀ a ∧ c_inv b ≤ c_inv a := by
+        intro a b ha1 hab hbN
+        obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hab
+        clear hab
+        induction t with
+        | zero => exact ⟨le_rfl, le_rfl⟩
+        | succ m ih =>
+          have hj := hdec (a + m) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+          exact ⟨hj.1.trans (ih (by omega)).1, hj.2.trans (ih (by omega)).2⟩
+      intro j hj
+      obtain ⟨hj1, hj_hi⟩ := Finset.mem_Icc.mp hj
+      have h1 : 1 ≤ q * j := Nat.mul_pos hq1 hj1
+      have h2 : q * j ≤ q * (j + 1) := Nat.mul_le_mul_left q (by omega)
+      have h3 : q * (j + 1) ≤ N_max := (Nat.mul_le_mul_left q (by omega : j + 1 ≤ N_max / q)).trans hqN
+      exact hstep h1 h2 h3
+  -- Swap `n` and `d ∈ Icc 1 D_cut`
+  have hswap :
+      (∑ n ∈ Finset.Icc 1 N_max,
+        (primLatConst *
+          ∑ d ∈ (M₀ * n).divisors.filter (fun d => d ≤ D_cut), sieveDirichletCoeff d) *
+          Q_np (M₀ * n) n) =
+      primLatConst * ∑ d ∈ Finset.Icc 1 D_cut,
+        sieveDirichletCoeff d *
+          ∑ n ∈ (Finset.Icc 1 N_max).filter (fun n => d ∣ M₀ * n), Q_np (M₀ * n) n := by
+    have hn_eq : ∀ n ∈ Finset.Icc 1 N_max,
+        (∑ d ∈ (M₀ * n).divisors.filter (fun d => d ≤ D_cut), sieveDirichletCoeff d) =
+          ∑ d ∈ Finset.Icc 1 D_cut, if d ∣ M₀ * n then sieveDirichletCoeff d else 0 := by
+      intro n hn
+      have hm_pos : 1 ≤ M₀ * n := Nat.mul_pos hM₀ (Finset.mem_Icc.mp hn).1
+      rw [← Finset.sum_filter]
+      refine Finset.sum_congr ?_ (fun _ _ => rfl)
+      ext d
+      simp only [Finset.mem_filter, Nat.mem_divisors, Finset.mem_Icc]
+      constructor
+      · rintro ⟨⟨hdvd, _⟩, hle⟩
+        exact ⟨⟨Nat.pos_of_dvd_of_pos hdvd hm_pos, hle⟩, hdvd⟩
+      · rintro ⟨⟨_, hle⟩, hdvd⟩
+        exact ⟨⟨hdvd, by omega⟩, hle⟩
+    calc (∑ n ∈ Finset.Icc 1 N_max,
+            (primLatConst *
+              ∑ d ∈ (M₀ * n).divisors.filter (fun d => d ≤ D_cut), sieveDirichletCoeff d) *
+              Q_np (M₀ * n) n)
+        = primLatConst * ∑ n ∈ Finset.Icc 1 N_max,
+            (∑ d ∈ Finset.Icc 1 D_cut, if d ∣ M₀ * n then sieveDirichletCoeff d else 0) *
+              Q_np (M₀ * n) n := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun n hn => by rw [hn_eq n hn]; ring
+      _ = primLatConst * ∑ d ∈ Finset.Icc 1 D_cut,
+            sieveDirichletCoeff d *
+              ∑ n ∈ (Finset.Icc 1 N_max).filter (fun n => d ∣ M₀ * n), Q_np (M₀ * n) n := by
+          congr 1
+          simp_rw [Finset.sum_mul]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun d _ => ?_
+          rw [Finset.sum_filter, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun n _ => by split_ifs <;> ring
+  -- Bound the inner `n`-sum for each `d ∈ Icc 1 D_cut` via `abs_regime2_quadWeight_nonPrincipal_le`
+  let W_sup : ℝ := (1024 * B * Real.log B) / ((Z_lo : ℝ) ^ 2)
+  let W_var : ℝ := (4800 * B * Real.log B) / ((Z_lo : ℝ) ^ 2)
+  let W_lip : ℝ := ((10 : ℝ) ^ 6 * B) / (((Z_lo : ℝ) ^ 2) * ((Real.log B) ^ 6))
+  have hd_inner : ∀ d ∈ Finset.Icc 1 D_cut,
+      |(∑ n ∈ (Finset.Icc 1 N_max).filter (fun n => d ∣ M₀ * n), Q_np (M₀ * n) n)| ≤
+        (((10 : ℝ) ^ 17 * divisorsPow16Const) * B) / ((Real.log B) ^ 3) := by
+    intro d hd
+    obtain ⟨hd1, hd_hi⟩ := Finset.mem_Icc.mp hd
+    let g := Nat.gcd M₀ d
+    have hg_pos : 1 ≤ g := Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left M₀ d) hM₀
+    let q := d / g
+    have hq_pos : 1 ≤ q := Nat.div_pos (Nat.le_of_dvd hd1 (Nat.gcd_dvd_right M₀ d)) hg_pos
+    have hq_le_d : q ≤ d := Nat.div_le_self d g
+    let M₁ := M₀ * q
+    let N₁ := N_max / q
+    have hM₁_ge1 : 1 ≤ M₁ := Nat.mul_pos hM₀ hq_pos
+    have hM₁_hi : (M₁ : ℝ) ≤ (Real.log B) ^ 120 := by
+      dsimp [M₁]; push_cast
+      have hqr : (q : ℝ) ≤ (Real.log B) ^ 45 :=
+        (by exact_mod_cast (hq_le_d.trans hd_hi) : (q : ℝ) ≤ (D_cut : ℝ)).trans hD_hi
+      calc (M₀ : ℝ) * (q : ℝ) ≤ ((Real.log B) ^ 40) * ((Real.log B) ^ 45) :=
+            mul_le_mul hM₀_hi hqr (Nat.cast_nonneg _) (by positivity)
+        _ = (Real.log B) ^ 85 := pow_add_eq_r2 (m := 40) (n := 45) (k := 85) (by omega)
+        _ ≤ (Real.log B) ^ 120 :=
+            pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 85 ≤ 120)
+    have hN₁_hyp : N₁ ≤ hypNMax X_hi Z_hi M₁ := by
+      unfold hypNMax
+      rw [Nat.le_sqrt, Nat.le_div_iff_mul_le hM₁_ge1]
+      have hqN : q * N₁ ≤ hypNMax X_hi Z_hi M₀ := (Nat.mul_div_le N_max q).trans hN_max
+      have hs : ((hypNMax X_hi Z_hi M₀) * (hypNMax X_hi Z_hi M₀)) * M₀ ≤ 2 * X_hi ^ 2 * Z_hi :=
+        (Nat.le_div_iff_mul_le hM₀).mp (Nat.sqrt_le _)
+      calc (N₁ * N₁) * M₁ = (N₁ * N₁ * q) * M₀ := by dsimp [M₁]; ring
+        _ ≤ (N₁ * N₁ * (q * q)) * M₀ :=
+            Nat.mul_le_mul_right M₀ (Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left q hq_pos))
+        _ = ((q * N₁) * (q * N₁)) * M₀ := by ring
+        _ ≤ ((hypNMax X_hi Z_hi M₀) * (hypNMax X_hi Z_hi M₀)) * M₀ :=
+            Nat.mul_le_mul_right M₀ (Nat.mul_le_mul hqN hqN)
+        _ ≤ 2 * X_hi ^ 2 * Z_hi := hs
+    have hdvd_iff : ∀ n : ℕ, d ∣ M₀ * n ↔ q ∣ n := by
+      intro n
+      have hcop : Nat.Coprime (M₀ / g) q := Nat.coprime_div_gcd_div_gcd hg_pos
+      have hd_eq : g * q = d := Nat.mul_div_cancel' (Nat.gcd_dvd_right M₀ d)
+      have hM_eq : g * (M₀ / g) = M₀ := Nat.mul_div_cancel' (Nat.gcd_dvd_left M₀ d)
+      constructor
+      · intro h
+        have h' : g * q ∣ g * ((M₀ / g) * n) := by
+          rw [← mul_assoc, hM_eq, hd_eq]; exact h
+        exact hcop.symm.dvd_of_dvd_mul_left ((Nat.mul_dvd_mul_iff_left hg_pos).mp h')
+      · rintro ⟨k, rfl⟩
+        refine ⟨(M₀ / g) * k, ?_⟩
+        calc M₀ * (q * k) = (g * (M₀ / g)) * (q * k) := by rw [hM_eq]
+          _ = (g * q) * ((M₀ / g) * k) := by ring
+          _ = d * ((M₀ / g) * k) := by rw [hd_eq]
+    have hbij :
+        (∑ n ∈ (Finset.Icc 1 N_max).filter (fun n => d ∣ M₀ * n), Q_np (M₀ * n) n) =
+          ∑ n' ∈ Finset.Icc 1 N₁, Q_np (M₁ * n') (q * n') := by
+      symm
+      refine Finset.sum_bij (fun n' _ => q * n') ?_ ?_ ?_ ?_
+      · intro n' hn'
+        obtain ⟨hn1, hn_hi⟩ := Finset.mem_Icc.mp hn'
+        exact Finset.mem_filter.mpr
+          ⟨Finset.mem_Icc.mpr ⟨Nat.mul_pos hq_pos hn1,
+            (Nat.mul_le_mul_left q hn_hi).trans (Nat.mul_div_le N_max q)⟩,
+           (hdvd_iff (q * n')).mpr ⟨n', rfl⟩⟩
+      · intro a _ b _ heq
+        exact Nat.eq_of_mul_eq_mul_left hq_pos heq
+      · intro n hn
+        obtain ⟨hn_icc, hdvd⟩ := Finset.mem_filter.mp hn
+        obtain ⟨hn1, hn_hi⟩ := Finset.mem_Icc.mp hn_icc
+        obtain ⟨n', rfl⟩ := (hdvd_iff n).mp hdvd
+        have hn'_pos : 1 ≤ n' := by
+          by_contra h0; have : n' = 0 := by omega
+          rw [this, mul_zero] at hn1; omega
+        have hn'_hi : n' ≤ N₁ := (Nat.le_div_iff_mul_le hq_pos).mpr (by rw [mul_comm]; exact hn_hi)
+        exact ⟨n', Finset.mem_Icc.mpr ⟨hn'_pos, hn'_hi⟩, rfl⟩
+      · intro n' _
+        have hm_eq : M₁ * n' = M₀ * (q * n') := by dsimp [M₁]; ring
+        rw [hm_eq]
+    rw [hbij]
+    have hqn_mem : ∀ n' ∈ Finset.Icc 1 N₁, q * n' ∈ Finset.Icc 1 N_max := fun n' hn' => by
+      obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp hn'
+      exact Finset.mem_Icc.mpr ⟨Nat.mul_pos hq_pos h1,
+        (Nat.mul_le_mul_left q h2).trans (Nat.mul_div_le N_max q)⟩
+    have hWs : ∀ n' ∈ Finset.Icc 1 N₁, ∀ z ∈ discZAnnulus Z_lo Z_hi, |W (q * n') z| ≤ W_sup := by
+      intro n' _ z hz
+      have hz_lo : Z_lo ≤ MaxNorm2 z := (Finset.mem_filter.mp hz).2.2.1.le
+      obtain ⟨h0, hhi⟩ := xContZSlice_bounds hB hX_ge1 hX_hi hZ_ge2 _ _ _ hz_lo
+      dsimp [W, W_sup]; rw [abs_of_nonneg h0]; exact hhi
+    have hWv : ∀ z ∈ canonNonSqZFinset Z_lo Z_hi,
+        (∑ j ∈ Finset.Icc 1 (N₁ - 1), |W (q * (j + 1)) z - W (q * j) z|) ≤ W_var := by
+      intro z hz
+      obtain ⟨hz_box, _, _, _, _, hz_lo, hz_hi, _⟩ := canonNonSqZFinset_props (by omega) hz
+      have hz_B : MaxNorm2 z ≤ Nat.floor B := hz_hi.trans hZ_B
+      exact xContZSlice_variation_le hB hX_ge1 hX_hi hX_B hZ_ge2 hz_lo.le hz_B
+        (fun n' hn' => hE₀_nn _ (hqn_mem n' hn'))
+        (fun n' hn' => hc_nn _ (hqn_mem n' hn'))
+        (fun n' hn' => hS_ge1 _ (hqn_mem n' hn'))
+        (fun n' hn' => hE_ge1 _ (hqn_mem n' hn'))
+        (fun j hj => by
+          obtain ⟨hj1, hj_hi⟩ := Finset.mem_Icc.mp hj
+          exact hS_mono_le (Nat.mul_pos hq_pos hj1)
+            (Nat.mul_le_mul_left q (by omega))
+            ((Nat.mul_le_mul_left q (by omega : j + 1 ≤ N₁)).trans (Nat.mul_div_le N_max q)))
+        (hE_dir_sub q hq_pos (Nat.mul_div_le N_max q))
+    have hWl : ∀ n' ∈ Finset.Icc 1 N₁, ∀ z₀ ∈ discZAnnulus Z_lo Z_hi, ∀ z ∈ discZAnnulus Z_lo Z_hi,
+        z.1 = z₀.1 → |(z.2 : ℝ) - (z₀.2 : ℝ)| ≤ (Z_lo : ℝ) / ((Real.log B) ^ 25) →
+        |W (q * n') z - W (q * n') z₀| ≤ W_lip := by
+      intro n' hn' z₀ hz₀ z hz h1Eq h2Diff
+      have hm := hqn_mem n' hn'
+      have hz₀_lo : Z_lo ≤ MaxNorm2 z₀ := (Finset.mem_filter.mp hz₀).2.2.1.le
+      have hz_lo : Z_lo ≤ MaxNorm2 z := (Finset.mem_filter.mp hz).2.2.1.le
+      have hsh : realNorm2 (intCast2 z - intCast2 z₀) ≤ (Z_lo : ℝ) / ((Real.log B) ^ 25) := by
+        unfold realNorm2 intCast2
+        dsimp
+        rw [h1Eq, sub_self, abs_zero]
+        exact max_le (by positivity) h2Diff
+      exact abs_xContZSlice_sub_of_z_shift_le hB hX_ge1 hX_hi hZ_ge2
+        (hE₀_nn _ hm) (hc_nn _ hm) (le_trans zero_le_one (hS_ge1 _ hm)) (hE_ge1 _ hm)
+        hz₀_lo hz_lo hsh
+    have hnp := abs_regime2_quadWeight_nonPrincipal_le hB
+      (by dsimp [W_sup]; positivity) (by dsimp [W_var]; positivity) (by dsimp [W_lip]; positivity)
+      hX_B hZ_cut hZ_hi hZ_B hM₁_ge1 hM₁_hi hN₁_hyp (fun n' z => W (q * n') z) hWs hWv hWl
+    refine hnp.trans ?_
+    have hZ2_ne : ((Z_lo : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hZ_pos.ne'
+    have ht1 :
+        (((10 : ℝ) ^ 12 * divisorsPow16Const * ((Z_lo : ℝ) ^ 2) * (W_sup + W_var)) /
+          ((Real.log B) ^ 6)) ≤
+        (((10 : ℝ) ^ 16 * divisorsPow16Const) * B) / ((Real.log B) ^ 3) := by
+      have heq :
+          (((10 : ℝ) ^ 12 * divisorsPow16Const * ((Z_lo : ℝ) ^ 2) * (W_sup + W_var)) /
+            ((Real.log B) ^ 6)) =
+          ((5824 * (10 : ℝ) ^ 12 * divisorsPow16Const) * B) / ((Real.log B) ^ 5) := by
+        dsimp [W_sup, W_var]
+        have h6 : (Real.log B) ^ 6 = ((Real.log B) ^ 5) * Real.log B := pow_succ _ 5
+        rw [← add_div, mul_div_assoc', div_div,
+            div_eq_div_iff (mul_ne_zero hZ2_ne (pow_ne_zero 6 hL_pos.ne'))
+              (pow_ne_zero 5 hL_pos.ne'), h6]
+        ring
+      rw [heq]
+      refine div_le_div₀ (mul_nonneg (mul_nonneg (by positivity) hC16_nn) hB_pos.le)
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (by norm_num) hC16_nn) hB_pos.le)
+        (pow_pos hL_pos 3)
+        (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 3 ≤ 5))
+    have ht2 :
+        ((10 : ℝ) ^ 6 * ((Real.log B) ^ 3) * ((Z_lo : ℝ) ^ 2) * W_lip) ≤
+        (((10 : ℝ) ^ 16 * divisorsPow16Const) * B) / ((Real.log B) ^ 3) := by
+      have heq :
+          ((10 : ℝ) ^ 6 * ((Real.log B) ^ 3) * ((Z_lo : ℝ) ^ 2) * W_lip) =
+          ((10 : ℝ) ^ 12 * B) / ((Real.log B) ^ 3) := by
+        dsimp [W_lip]
+        have h6 : (Real.log B) ^ 6 = ((Real.log B) ^ 3) * ((Real.log B) ^ 3) :=
+          (pow_add_eq_r2 (m := 3) (n := 3) (k := 6) (by omega)).symm
+        rw [mul_div_assoc',
+            div_eq_div_iff (mul_ne_zero hZ2_ne (pow_ne_zero 6 hL_pos.ne'))
+              (pow_ne_zero 3 hL_pos.ne'), h6]
+        ring
+      rw [heq]
+      refine div_le_div_of_nonneg_right ?_ (by positivity)
+      calc (10 : ℝ) ^ 12 * B ≤ ((10 : ℝ) ^ 16 * 1) * B :=
+            mul_le_mul_of_nonneg_right (by norm_num) hB_pos.le
+        _ ≤ ((10 : ℝ) ^ 16 * divisorsPow16Const) * B :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hC16 (by positivity)) hB_pos.le
+    calc _ ≤ (((10 : ℝ) ^ 16 * divisorsPow16Const) * B) / ((Real.log B) ^ 3) +
+              (((10 : ℝ) ^ 16 * divisorsPow16Const) * B) / ((Real.log B) ^ 3) :=
+          add_le_add ht1 ht2
+      _ ≤ (((10 : ℝ) ^ 17 * divisorsPow16Const) * B) / ((Real.log B) ^ 3) := by
+          rw [← add_div]
+          refine div_le_div_of_nonneg_right ?_ (by positivity)
+          have h2_10 : 2 * (10 : ℝ) ^ 16 ≤ (10 : ℝ) ^ 17 := by norm_num
+          nlinarith only [h2_10, hC16_nn, hB_pos]
+  -- Sum over `1 ≤ d ≤ D_cut`
+  have hharm_D : (∑ d ∈ Finset.Icc 1 D_cut, (1 : ℝ) / (d : ℝ)) ≤ 46 * Real.log B := by
+    have h1 := sum_inv_Icc_le_one_add_log hD_ge1
+    have hlogD : Real.log (D_cut : ℝ) ≤ 45 * Real.log B := by
+      calc Real.log (D_cut : ℝ) ≤ Real.log ((Real.log B) ^ 45) :=
+            Real.log_le_log (by exact_mod_cast hD_ge1) hD_hi
+        _ = 45 * Real.log (Real.log B) := Real.log_pow _ 45
+        _ ≤ 45 * Real.log B :=
+            mul_le_mul_of_nonneg_left (Real.log_le_self hL_pos.le) (by norm_num)
+    linarith only [h1, hlogD, hL]
+  rw [hswap, abs_mul, (abs_of_nonneg primLatConst_bounds.1 : |primLatConst| = _)]
+  calc primLatConst *
+          |(∑ d ∈ Finset.Icc 1 D_cut,
+              sieveDirichletCoeff d *
+                ∑ n ∈ (Finset.Icc 1 N_max).filter (fun n => d ∣ M₀ * n), Q_np (M₀ * n) n)|
+      ≤ 2 * (∑ d ∈ Finset.Icc 1 D_cut,
+              (1 / (d : ℝ)) *
+                ((((10 : ℝ) ^ 17 * divisorsPow16Const) * B) / ((Real.log B) ^ 3))) := by
+        refine mul_le_mul primLatConst_bounds.2
+          ((Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d hd => ?_))
+          (abs_nonneg _) zero_le_two
+        rw [abs_mul]
+        exact mul_le_mul (abs_sieveDirichletCoeff_le (Finset.mem_Icc.mp hd).1) (hd_inner d hd)
+          (abs_nonneg _) (by positivity)
+    _ = 2 * (∑ d ∈ Finset.Icc 1 D_cut, (1 : ℝ) / (d : ℝ)) *
+          ((((10 : ℝ) ^ 17 * divisorsPow16Const) * B) / ((Real.log B) ^ 3)) := by
+        rw [← Finset.sum_mul, ← mul_assoc]
+    _ ≤ 2 * (46 * Real.log B) *
+          ((((10 : ℝ) ^ 17 * divisorsPow16Const) * B) / ((Real.log B) ^ 3)) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hharm_D zero_le_two)
+          (div_nonneg (mul_nonneg (mul_nonneg (by positivity) hC16_nn) hB_pos.le) (by positivity))
+    _ = ((92 * (10 : ℝ) ^ 17 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) := by
+        have h3 : (Real.log B) ^ 3 = ((Real.log B) ^ 2) * Real.log B := pow_succ _ 2
+        rw [mul_div_assoc',
+            div_eq_div_iff (pow_ne_zero 3 hL_pos.ne') (pow_ne_zero 2 hL_pos.ne'), h3]
+        ring
+    _ ≤ (((10 : ℝ) ^ 20 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) :=
+        div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_right (by norm_num) hC16_nn) hB_pos.le)
+          (sq_nonneg _)
+
+/-- Tail (`d > ⌊(log B)⁴⁵⌋₊`) of the Dirichlet-expanded non-principal Regime 2 sum. -/
+private lemma abs_regime2_nonPrincipal_dirichlet_tail_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi M₀ N_max : ℕ}
+    (hX_lo : 1 ≤ X_lo) (hX_hi : X_hi ≤ 2 * X_lo) (hX_B : X_hi ≤ Nat.floor B)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_hi : Z_hi ≤ 2 * Z_lo) (hZ_B : Z_hi ≤ Nat.floor B)
+    (hM₀ : 1 ≤ M₀) (hN_max : N_max ≤ hypNMax X_hi Z_hi M₀)
+    (E₀ c_inv S_cut : ℕ → ℝ) :
+    let D_cut := Nat.floor ((Real.log B) ^ 45)
+    let W (n : ℕ) (z : ℤ × ℤ) := xContZSlice B X_lo X_hi (E₀ n) (c_inv n) (S_cut n) z
+    let Q_np (m n : ℕ) :=
+      (∑ z ∈ canonNonSqZFinset Z_lo Z_hi, quadSublatWeight z m * W n z) -
+        (if sqfullPart m ≤ M₂_cut B then
+          ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+            ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z * W n z
+        else 0)
+    |(∑ n ∈ Finset.Icc 1 N_max,
+        (primLatConst *
+          ∑ d ∈ (M₀ * n).divisors.filter (fun d => D_cut < d), sieveDirichletCoeff d) *
+          Q_np (M₀ * n) n)| ≤
+      (((10 : ℝ) ^ 40 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) := by
+  intro D_cut W Q_np
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  have hC16 : 1 ≤ divisorsPow16Const := divisorsPow16Const_ge_one
+  have hC16_nn : 0 ≤ divisorsPow16Const := le_trans zero_le_one hC16
+  obtain ⟨hD_ge1, hD_lo, _⟩ :
+      1 ≤ D_cut ∧ ((Real.log B) ^ 45) / 2 ≤ (D_cut : ℝ) ∧ (D_cut : ℝ) ≤ (Real.log B) ^ 45 :=
+    floor_log_pow_bounds hB (by omega : 1 ≤ 45)
+  have hD_pos : (0 : ℝ) < (D_cut : ℝ) := by exact_mod_cast hD_ge1
+  have hZ_lo_r : 16 * ((Real.log B) ^ 160) ≤ (Z_lo : ℝ) := by
+    have h1 : 16 * ((Real.log B) ^ 160) ≤ (Z_cut B : ℝ) := by
+      unfold Z_cut
+      have h1 : (1 : ℝ) ≤ (Real.log B) ^ 160 := one_le_pow₀ (by linarith)
+      have hlt := Nat.lt_floor_add_one (32 * ((Real.log B) ^ 160))
+      linarith
+    exact h1.trans (by exact_mod_cast hZ_cut)
+  have hZ_ge2 : 2 ≤ Z_lo := by
+    have : (2 : ℝ) ≤ (Z_lo : ℝ) :=
+      (by norm_num : (2 : ℝ) ≤ 16 * 1).trans
+        ((mul_le_mul_of_nonneg_left (one_le_pow₀ (by linarith)) (by norm_num)).trans hZ_lo_r)
+    exact_mod_cast this
+  have hZ_pos : (0 : ℝ) < (Z_lo : ℝ) := by exact_mod_cast (by omega : 0 < Z_lo)
+  rcases eq_zero_or_pos N_max with rfl | hN_pos
+  · simp only [Finset.Icc_eq_empty (by omega : ¬ (1 ≤ 0)), Finset.sum_empty, abs_zero]
+    exact div_nonneg (mul_nonneg (mul_nonneg (by positivity) hC16_nn) hB_pos.le) (sq_nonneg _)
+  · let M_max : ℕ := 2 * (Nat.floor B + 1) ^ 3
+    have hMmax_pos : 1 ≤ M_max := Nat.succ_le_of_lt (by dsimp [M_max]; positivity)
+    have hMn_le : ∀ n ∈ Finset.Icc 1 N_max, M₀ * n ≤ M_max := by
+      intro n hn
+      obtain ⟨hn1, hn_hi⟩ := Finset.mem_Icc.mp hn
+      have hsq : (n * n) * M₀ ≤ 2 * X_hi ^ 2 * Z_hi :=
+        (Nat.le_div_iff_mul_le hM₀).mp (Nat.le_sqrt.mp (hn_hi.trans hN_max))
+      calc M₀ * n ≤ M₀ * (n * n) := Nat.mul_le_mul_left M₀ (Nat.le_mul_of_pos_left n hn1)
+        _ = (n * n) * M₀ := mul_comm _ _
+        _ ≤ 2 * X_hi ^ 2 * Z_hi := hsq
+        _ ≤ 2 * (Nat.floor B) ^ 2 * Nat.floor B :=
+            Nat.mul_le_mul (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hX_B 2)) hZ_B
+        _ ≤ M_max := by
+            dsimp [M_max]
+            have h1 : Nat.floor B ≤ Nat.floor B + 1 := Nat.le_succ _
+            calc 2 * (Nat.floor B) ^ 2 * Nat.floor B
+                ≤ 2 * (Nat.floor B + 1) ^ 2 * (Nat.floor B + 1) :=
+                  Nat.mul_le_mul (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left h1 2)) h1
+              _ = 2 * (Nat.floor B + 1) ^ 3 := by ring
+    have hlogM : 1 + Real.log (M_max : ℝ) ≤ 5 * Real.log B := by
+      have h1 : (Nat.floor B + 1 : ℝ) ≤ 2 * B := by
+        have hb1 : (1 : ℝ) ≤ B := le_trans (by norm_num) ((Real.add_one_le_exp 32).trans hB)
+        have hfl : (Nat.floor B : ℝ) ≤ B := Nat.floor_le hB_pos.le
+        linarith
+      have hM_le : (M_max : ℝ) ≤ 16 * (B ^ 3) := by
+        dsimp [M_max]
+        calc ((2 * (Nat.floor B + 1) ^ 3 : ℕ) : ℝ)
+            = 2 * (((Nat.floor B : ℝ) + 1) ^ 3) := by push_cast; ring
+          _ ≤ 2 * ((2 * B) ^ 3) :=
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h1 3) zero_le_two
+          _ = 16 * (B ^ 3) := by ring
+      have hlog16 : Real.log 16 ≤ 4 := by
+        have : (16 : ℝ) ≤ Real.exp 4 := by
+          have he2 : (2 : ℝ) ≤ Real.exp 1 :=
+            (by norm_num : (2 : ℝ) ≤ 1 + 1).trans (Real.add_one_le_exp 1)
+          calc (16 : ℝ) = (2 : ℝ) ^ 4 := by norm_num
+            _ ≤ (Real.exp 1) ^ 4 := pow_le_pow_left₀ zero_le_two he2 4
+            _ = Real.exp 4 := by rw [← Real.exp_nat_mul]; norm_num
+        calc Real.log 16 ≤ Real.log (Real.exp 4) := Real.log_le_log (by norm_num) this
+          _ = 4 := Real.log_exp 4
+      have hl : Real.log (M_max : ℝ) ≤ 4 + 3 * Real.log B := by
+        calc Real.log (M_max : ℝ) ≤ Real.log (16 * (B ^ 3)) :=
+              Real.log_le_log (by exact_mod_cast hMmax_pos) hM_le
+          _ = Real.log 16 + Real.log (B ^ 3) :=
+              Real.log_mul (by norm_num) (pow_ne_zero 3 hB_pos.ne')
+          _ = Real.log 16 + 3 * Real.log B := by rw [Real.log_pow]; ring
+          _ ≤ 4 + 3 * Real.log B := by linarith only [hlog16]
+      linarith only [hl, hL]
+    let F_sup : ℝ := (1024 * B * Real.log B) / ((Z_lo : ℝ) ^ 2)
+    have hS_box : canonNonSqZFinset Z_lo Z_hi ⊆ intBox2 Z_hi := fun z hz =>
+      (canonNonSqZFinset_props (by omega) hz).1
+    have hS_prim : ∀ z ∈ canonNonSqZFinset Z_lo Z_hi,
+        Int.gcd z.1 z.2 = 1 ∧ z.1 ≠ 0 ∧ z.2 ≠ 0 := fun z hz => by
+      obtain ⟨_, _, hc, h1, h2, _, _, _⟩ := canonNonSqZFinset_props (by omega) hz
+      exact ⟨hc, h1, h2⟩
+    have hZhi_r : (Z_hi : ℝ) ≤ 2 * (Z_lo : ℝ) := by exact_mod_cast hZ_hi
+    have hpt_n : ∀ n ∈ Finset.Icc 1 N_max,
+        |(primLatConst *
+            ∑ d ∈ (M₀ * n).divisors.filter (fun d => D_cut < d), sieveDirichletCoeff d) *
+            Q_np (M₀ * n) n| ≤
+          ((108000 * B * Real.log B) / (D_cut : ℝ)) *
+            (((((M₀ * n).divisors.card : ℕ) : ℝ) ^ 5) / ((M₀ * n : ℕ) : ℝ)) := by
+      intro n hn
+      set m := M₀ * n
+      have hm1 : 1 ≤ m := Nat.mul_pos hM₀ (Finset.mem_Icc.mp hn).1
+      have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm1
+      have hτ_ge1 : (1 : ℝ) ≤ ((m.divisors.card : ℕ) : ℝ) := by
+        have : 1 ≤ m.divisors.card := Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr (by omega)⟩
+        exact_mod_cast this
+      have hd_tail :
+          |(∑ d ∈ m.divisors.filter (fun d => D_cut < d), sieveDirichletCoeff d)| ≤
+            ((m.divisors.card : ℕ) : ℝ) / (D_cut : ℝ) := by
+        calc |(∑ d ∈ m.divisors.filter (fun d => D_cut < d), sieveDirichletCoeff d)|
+            ≤ ∑ d ∈ m.divisors.filter (fun d => D_cut < d), |sieveDirichletCoeff d| :=
+              Finset.abs_sum_le_sum_abs _ _
+          _ ≤ ∑ _d ∈ m.divisors.filter (fun d => D_cut < d), (1 : ℝ) / (D_cut : ℝ) := by
+              refine Finset.sum_le_sum fun d hd => ?_
+              have hd_gt : D_cut < d := (Finset.mem_filter.mp hd).2
+              exact (abs_sieveDirichletCoeff_le (by omega)).trans
+                (div_le_div₀ zero_le_one le_rfl hD_pos (by exact_mod_cast hd_gt.le))
+          _ ≤ (((m.divisors.card : ℕ) : ℝ)) * (1 / (D_cut : ℝ)) := by
+              rw [Finset.sum_const, nsmul_eq_mul]
+              exact mul_le_mul_of_nonneg_right
+                (by exact_mod_cast Finset.card_filter_le m.divisors _) (by positivity)
+          _ = ((m.divisors.card : ℕ) : ℝ) / (D_cut : ℝ) := mul_one_div _ _
+      have hW_le : ∀ z ∈ canonNonSqZFinset Z_lo Z_hi, 0 ≤ W n z ∧ W n z ≤ F_sup := fun z hz => by
+        have hz_lo : Z_lo ≤ MaxNorm2 z := (canonNonSqZFinset_props (by omega) hz).2.2.2.2.2.1.le
+        exact xContZSlice_bounds hB hX_lo hX_hi hZ_ge2 _ _ _ hz_lo
+      have hQ1 :
+          |(∑ z ∈ canonNonSqZFinset Z_lo Z_hi, quadSublatWeight z m * W n z)| ≤
+            (16384 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ) := by
+        have hnn : 0 ≤ ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, quadSublatWeight z m * W n z :=
+          Finset.sum_nonneg fun z hz =>
+            mul_nonneg (quadSublatListWeight_nonneg _) (hW_le z hz).1
+        rw [abs_of_nonneg hnn]
+        calc (∑ z ∈ canonNonSqZFinset Z_lo Z_hi, quadSublatWeight z m * W n z)
+            ≤ (∑ z ∈ canonNonSqZFinset Z_lo Z_hi, quadSublatWeight z m) * F_sup := by
+              rw [Finset.sum_mul]
+              exact Finset.sum_le_sum fun z hz =>
+                mul_le_mul_of_nonneg_left (hW_le z hz).2 (quadSublatListWeight_nonneg _)
+          _ ≤ ((4 * ((Z_hi : ℝ) ^ 2) * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ)) * F_sup :=
+              mul_le_mul_of_nonneg_right
+                (sum_zBox_quadSublatWeight_le hm1 Z_hi hS_box hS_prim)
+                (by dsimp [F_sup]; positivity)
+          _ ≤ ((16 * ((Z_lo : ℝ) ^ 2) * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ)) * F_sup := by
+              have hsq := pow_le_pow_left₀ (Nat.cast_nonneg _) hZhi_r 2
+              exact mul_le_mul_of_nonneg_right
+                (div_le_div_of_nonneg_right
+                  (mul_le_mul_of_nonneg_right (by linarith only [hsq]) (by positivity))
+                  hm_pos.le)
+                (by dsimp [F_sup]; positivity)
+          _ = (16384 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ) := by
+              dsimp [F_sup]
+              have hZ2_ne : ((Z_lo : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hZ_pos.ne'
+              rw [div_mul_div_comm,
+                  div_eq_div_iff (mul_ne_zero hm_pos.ne' hZ2_ne) hm_pos.ne']
+              ring
+      have hQ2 :
+          |(if sqfullPart m ≤ M₂_cut B then
+              ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+                ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z * W n z
+            else 0)| ≤
+            (36864 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ) := by
+        split_ifs with hcut
+        · obtain ⟨hu1, hf1, hmul_uf, _, _, _⟩ := sqfreeUnitary_sqfullPart_props hm1
+          have hu_pos : (0 : ℝ) < (sqfreeUnitary m : ℝ) := by exact_mod_cast hu1
+          have hf_pos : (0 : ℝ) < (sqfullPart m : ℝ) := by exact_mod_cast hf1
+          have hnn : 0 ≤ ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+              ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z * W n z :=
+            mul_nonneg (by positivity) (Finset.sum_nonneg fun z hz =>
+              mul_nonneg (modQuadWeight_nonneg _ z) (hW_le z hz).1)
+          rw [abs_of_nonneg hnn]
+          have hbox_le :
+              (∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z) ≤
+                (36 * ((Z_lo : ℝ) ^ 2)) / (sqfullPart m : ℝ) := by
+            have h1 :
+                (∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z) ≤
+                  ∑ z' ∈ intBox2 Z_hi, modQuadWeight (sqfullPart m) (((1 : ℕ) : ℤ) * z'.1, ((1 : ℕ) : ℤ) * z'.2) := by
+              simp only [Nat.cast_one, one_mul]
+              exact Finset.sum_le_sum_of_subset_of_nonneg hS_box (fun _ _ _ => modQuadWeight_nonneg _ _)
+            have h2 := sum_intBox2_modQuadWeight_smul_le hf1 (Nat.coprime_one_left _) Z_hi
+            have hf_le_Z : (sqfullPart m : ℝ) ≤ (Z_lo : ℝ) := by
+              have hM2_le : (M₂_cut B : ℝ) ≤ (Real.log B) ^ 36 := Nat.floor_le (by positivity)
+              calc (sqfullPart m : ℝ) ≤ (M₂_cut B : ℝ) := by exact_mod_cast hcut
+                _ ≤ (Real.log B) ^ 36 := hM2_le
+                _ ≤ 16 * ((Real.log B) ^ 160) :=
+                    (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL])
+                      (by omega : 36 ≤ 160)).trans
+                      (by have : 0 ≤ (Real.log B) ^ 160 := (by positivity); linarith)
+                _ ≤ (Z_lo : ℝ) := hZ_lo_r
+            have hdiv_le : ((Z_hi / sqfullPart m + 1 : ℕ) : ℝ) ≤ (3 * (Z_lo : ℝ)) / (sqfullPart m : ℝ) := by
+              push_cast
+              have hq : ((Z_hi / sqfullPart m : ℕ) : ℝ) ≤ (2 * (Z_lo : ℝ)) / (sqfullPart m : ℝ) := by
+                rw [le_div_iff₀ hf_pos]
+                have hn : (Z_hi / sqfullPart m) * sqfullPart m ≤ Z_hi := Nat.div_mul_le_self _ _
+                exact (by exact_mod_cast hn : ((Z_hi / sqfullPart m : ℕ) : ℝ) * (sqfullPart m : ℝ) ≤ (Z_hi : ℝ)).trans hZhi_r
+              have h1_div : (1 : ℝ) ≤ (Z_lo : ℝ) / (sqfullPart m : ℝ) := (one_le_div hf_pos).mpr hf_le_Z
+              calc ((Z_hi / sqfullPart m : ℕ) : ℝ) + 1
+                  ≤ (2 * (Z_lo : ℝ)) / (sqfullPart m : ℝ) + (Z_lo : ℝ) / (sqfullPart m : ℝ) :=
+                    add_le_add hq h1_div
+                _ = (3 * (Z_lo : ℝ)) / (sqfullPart m : ℝ) := by rw [← add_div]; ring
+            refine (h1.trans h2).trans ?_
+            calc 4 * ((((Z_hi / sqfullPart m + 1 : ℕ) : ℝ) ^ 2)) * (sqfullPart m : ℝ)
+                ≤ 4 * (((3 * (Z_lo : ℝ)) / (sqfullPart m : ℝ)) ^ 2) * (sqfullPart m : ℝ) :=
+                  mul_le_mul_of_nonneg_right
+                    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hdiv_le 2) (by norm_num))
+                    hf_pos.le
+              _ = (36 * ((Z_lo : ℝ) ^ 2)) / (sqfullPart m : ℝ) := by
+                  rw [div_pow, mul_div_assoc', div_mul_eq_mul_div,
+                      div_eq_div_iff (pow_ne_zero 2 hf_pos.ne') hf_pos.ne']
+                  ring
+          have hm_eq : (sqfreeUnitary m : ℝ) * (sqfullPart m : ℝ) = (m : ℝ) := by exact_mod_cast hmul_uf
+          calc ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+                  (∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z * W n z)
+              ≤ ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+                  ((∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart m) z) * F_sup) := by
+                refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+                rw [Finset.sum_mul]
+                exact Finset.sum_le_sum fun z hz =>
+                  mul_le_mul_of_nonneg_left (hW_le z hz).2 (modQuadWeight_nonneg _ z)
+            _ ≤ ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+                  (((36 * ((Z_lo : ℝ) ^ 2)) / (sqfullPart m : ℝ)) * F_sup) :=
+                mul_le_mul_of_nonneg_left
+                  (mul_le_mul_of_nonneg_right hbox_le (by dsimp [F_sup]; positivity))
+                  (by positivity)
+            _ = (36864 * B * Real.log B) / (m : ℝ) := by
+                dsimp [F_sup]
+                have hZ2_ne : ((Z_lo : ℝ) ^ 2) ≠ 0 := pow_ne_zero 2 hZ_pos.ne'
+                rw [← hm_eq, div_mul_div_comm, div_mul_div_comm,
+                    div_eq_div_iff
+                      (mul_ne_zero hu_pos.ne' (mul_ne_zero hf_pos.ne' hZ2_ne))
+                      (mul_ne_zero hu_pos.ne' hf_pos.ne')]
+                ring
+            _ ≤ (36864 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ) := by
+                have hτ4 : (1 : ℝ) ≤ (((m.divisors.card : ℕ) : ℝ) ^ 4) := one_le_pow₀ hτ_ge1
+                exact div_le_div_of_nonneg_right
+                  (le_mul_of_one_le_right (by positivity) hτ4) hm_pos.le
+        · rw [abs_zero]; positivity
+      have hQ_np_le :
+          |Q_np m n| ≤ (54000 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ) := by
+        dsimp [Q_np]
+        refine (abs_sub _ _).trans ((add_le_add hQ1 hQ2).trans ?_)
+        rw [← add_div]
+        refine div_le_div_of_nonneg_right ?_ hm_pos.le
+        have : 0 ≤ B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4) := by positivity
+        linarith only [this]
+      rw [abs_mul, abs_mul, (abs_of_nonneg primLatConst_bounds.1 : |primLatConst| = _)]
+      calc primLatConst *
+              |(∑ d ∈ m.divisors.filter (fun d => D_cut < d), sieveDirichletCoeff d)| *
+              |Q_np m n|
+          ≤ 2 * (((m.divisors.card : ℕ) : ℝ) / (D_cut : ℝ)) *
+              ((54000 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ)) :=
+            mul_le_mul
+              (mul_le_mul primLatConst_bounds.2 hd_tail (abs_nonneg _) zero_le_two)
+              hQ_np_le (abs_nonneg _) (by positivity)
+        _ = ((108000 * B * Real.log B) / (D_cut : ℝ)) *
+              (((((m.divisors.card : ℕ) : ℝ) ^ 5) / (m : ℝ))) := by
+            have hlhs :
+                2 * (((m.divisors.card : ℕ) : ℝ) / (D_cut : ℝ)) *
+                  ((54000 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4)) / (m : ℝ)) =
+                (2 * ((m.divisors.card : ℕ) : ℝ) *
+                  (54000 * B * Real.log B * (((m.divisors.card : ℕ) : ℝ) ^ 4))) /
+                  ((D_cut : ℝ) * (m : ℝ)) := by
+              rw [mul_div_assoc', mul_div_assoc', div_mul_eq_mul_div, div_div]
+            have hrhs :
+                ((108000 * B * Real.log B) / (D_cut : ℝ)) *
+                  (((((m.divisors.card : ℕ) : ℝ) ^ 5) / (m : ℝ))) =
+                ((108000 * B * Real.log B) * (((m.divisors.card : ℕ) : ℝ) ^ 5)) /
+                  ((D_cut : ℝ) * (m : ℝ)) := div_mul_div_comm _ _ _ _
+            rw [hlhs, hrhs]; congr 1; ring
+    -- Map `n ↦ M₀ * n` injectively into `Finset.Icc 1 M_max`
+    have hsum_m :
+        (∑ n ∈ Finset.Icc 1 N_max,
+          (((((M₀ * n).divisors.card : ℕ) : ℝ) ^ 5) / ((M₀ * n : ℕ) : ℝ))) ≤
+        (5 * Real.log B) ^ 32 := by
+      let φ (n : ℕ) : ℕ := M₀ * n
+      have hinj : Set.InjOn φ (Finset.Icc 1 N_max : Set ℕ) :=
+        fun _ _ _ _ h => Nat.eq_of_mul_eq_mul_left hM₀ h
+      have hsub : (Finset.Icc 1 N_max).image φ ⊆ Finset.Icc 1 M_max := by
+        intro m hm
+        obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hm
+        exact Finset.mem_Icc.mpr ⟨Nat.mul_pos hM₀ (Finset.mem_Icc.mp hn).1, hMn_le n hn⟩
+      calc (∑ n ∈ Finset.Icc 1 N_max,
+              (((((M₀ * n).divisors.card : ℕ) : ℝ) ^ 5) / ((M₀ * n : ℕ) : ℝ)))
+          = ∑ m ∈ (Finset.Icc 1 N_max).image φ, ((((m.divisors.card : ℕ) : ℝ) ^ 5) / (m : ℝ)) :=
+            (Finset.sum_image (f := fun m : ℕ => (((m.divisors.card : ℕ) : ℝ) ^ 5) / (m : ℝ))
+              (fun x hx y hy h => hinj hx hy h)).symm
+        _ ≤ ∑ m ∈ Finset.Icc 1 M_max, ((((m.divisors.card : ℕ) : ℝ) ^ 5) / (m : ℝ)) :=
+            Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
+        _ ≤ (1 + Real.log (M_max : ℝ)) ^ 32 := by
+            simpa using sum_divisors_pow_div_Icc_le 5 hMmax_pos
+        _ ≤ (5 * Real.log B) ^ 32 := by
+            have hnn : 0 ≤ 1 + Real.log (M_max : ℝ) := by
+              have : (1 : ℝ) ≤ (M_max : ℝ) := by exact_mod_cast hMmax_pos
+              linarith [Real.log_nonneg this]
+            exact pow_le_pow_left₀ hnn hlogM 32
+    calc |(∑ n ∈ Finset.Icc 1 N_max, _)|
+        ≤ ∑ n ∈ Finset.Icc 1 N_max,
+            ((108000 * B * Real.log B) / (D_cut : ℝ)) *
+              (((((M₀ * n).divisors.card : ℕ) : ℝ) ^ 5) / ((M₀ * n : ℕ) : ℝ)) :=
+          (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum hpt_n)
+      _ = ((108000 * B * Real.log B) / (D_cut : ℝ)) *
+            (∑ n ∈ Finset.Icc 1 N_max,
+              (((((M₀ * n).divisors.card : ℕ) : ℝ) ^ 5) / ((M₀ * n : ℕ) : ℝ))) := by
+          rw [← Finset.mul_sum]
+      _ ≤ ((108000 * B * Real.log B) / (((Real.log B) ^ 45) / 2)) * ((5 * Real.log B) ^ 32) :=
+          mul_le_mul
+            (div_le_div₀ (by positivity) le_rfl (by positivity) hD_lo)
+            hsum_m (Finset.sum_nonneg fun _ _ => by positivity) (by positivity)
+      _ = ((216000 * (5 : ℝ) ^ 32) * B) / ((Real.log B) ^ 12) := by
+          have h45 : (Real.log B) ^ 45 = ((Real.log B) ^ 12) * ((Real.log B) ^ 32) * Real.log B := by
+            ring
+          rw [mul_pow, div_div_eq_mul_div, div_mul_eq_mul_div,
+              div_eq_div_iff (pow_ne_zero 45 hL_pos.ne') (pow_ne_zero 12 hL_pos.ne'), h45]
+          ring
+      _ ≤ (((10 : ℝ) ^ 40 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) := by
+          refine div_le_div₀ (mul_nonneg (mul_nonneg (by positivity) hC16_nn) hB_pos.le) ?_
+            (pow_pos hL_pos 2)
+            (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 2 ≤ 12))
+          have h5_10 : 216000 * (5 : ℝ) ^ 32 ≤ (10 : ℝ) ^ 40 * 1 := by norm_num
+          calc (216000 * (5 : ℝ) ^ 32) * B
+              ≤ ((10 : ℝ) ^ 40 * 1) * B := mul_le_mul_of_nonneg_right h5_10 hB_pos.le
+            _ ≤ ((10 : ℝ) ^ 40 * divisorsPow16Const) * B :=
+                mul_le_mul_of_nonneg_right
+                  (mul_le_mul_of_nonneg_left hC16 (by positivity)) hB_pos.le
+
+/-- Principal (`u = 1`, `sqfullPart (M₀ * n) ≤ M₂_cut B`) sum minus full continuous hyperbola sum. -/
+private lemma abs_regime2_principal_sum_sub_cont_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi M₀ N_max : ℕ}
+    (hX_cut : X_cut B ≤ X_lo) (hX_hi : X_hi ≤ 2 * X_lo) (hX_B : X_hi ≤ Nat.floor B)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_le : Z_lo ≤ Z_hi) (hZ_hi : Z_hi ≤ 2 * Z_lo)
+    (hZ_B : Z_hi ≤ Nat.floor B)
+    (hM₀ : 1 ≤ M₀) (hN_max : N_max ≤ hypNMax X_hi Z_hi M₀)
+    {E₀ c_inv S_cut : ℕ → ℝ}
+    (hE₀_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ E₀ n)
+    (hc_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ c_inv n)
+    (hS_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ S_cut n)
+    (hE_ge1 : ∀ n ∈ Finset.Icc 1 N_max, 1 ≤ E₀ n + c_inv n * S_cut n) :
+    |(∑ n ∈ Finset.Icc 1 N_max,
+        ((primLatConst * ∏ p ∈ (M₀ * n).primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) *
+          (if sqfullPart (M₀ * n) ≤ M₂_cut B then
+            ((1 : ℝ) / (sqfreeUnitary (M₀ * n) : ℝ)) *
+              ∑ z ∈ canonNonSqZFinset Z_lo Z_hi,
+                modQuadWeight (sqfullPart (M₀ * n)) z *
+                  xContZSlice B X_lo X_hi (E₀ n) (c_inv n) (S_cut n) z
+          else 0) -
+          xzLocalDensity (M₀ * n) *
+            contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)))| ≤
+      (60000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) +
+        (((10 : ℝ) ^ 8 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  have hC16 : 1 ≤ divisorsPow16Const := divisorsPow16Const_ge_one
+  have hC16_nn : 0 ≤ divisorsPow16Const := le_trans zero_le_one hC16
+  have hM₀_pos : (0 : ℝ) < (M₀ : ℝ) := by exact_mod_cast hM₀
+  have hlogM₀_nn : 0 ≤ Real.log (M₀ : ℝ) := Real.log_nonneg (by exact_mod_cast hM₀)
+  have hX_ge1 : 1 ≤ X_lo := by
+    refine le_trans ?_ hX_cut; unfold X_cut
+    exact Nat.floor_pos.mpr (by have : (1 : ℝ) ≤ (Real.log B) ^ 100 := one_le_pow₀ (by linarith); linarith)
+  have hZ_ge2 : 2 ≤ Z_lo := by
+    refine le_trans ?_ hZ_cut; unfold Z_cut
+    exact Nat.le_floor (by have : (1 : ℝ) ≤ (Real.log B) ^ 160 := one_le_pow₀ (by linarith); push_cast; linarith)
+  rcases eq_zero_or_pos N_max with rfl | hN_pos
+  · simp only [Finset.Icc_eq_empty (by omega : ¬ (1 ≤ 0)), Finset.sum_empty, abs_zero]
+    exact add_nonneg
+      (div_nonneg (by nlinarith only [hB_pos, hlogM₀_nn]) (by positivity))
+      (div_nonneg (mul_nonneg (mul_nonneg (by positivity) hC16_nn) hB_pos.le) (sq_nonneg _))
+  · let M_max : ℕ := 2 * (Nat.floor B + 1) ^ 3
+    have hMmax_pos : 1 ≤ M_max := Nat.succ_le_of_lt (by dsimp [M_max]; positivity)
+    have hMn_le : ∀ n ∈ Finset.Icc 1 N_max, M₀ * n ≤ M_max := by
+      intro n hn
+      obtain ⟨hn1, hn_hi⟩ := Finset.mem_Icc.mp hn
+      have hsq : (n * n) * M₀ ≤ 2 * X_hi ^ 2 * Z_hi :=
+        (Nat.le_div_iff_mul_le hM₀).mp (Nat.le_sqrt.mp (hn_hi.trans hN_max))
+      calc M₀ * n ≤ M₀ * (n * n) := Nat.mul_le_mul_left M₀ (Nat.le_mul_of_pos_left n hn1)
+        _ = (n * n) * M₀ := mul_comm _ _
+        _ ≤ 2 * X_hi ^ 2 * Z_hi := hsq
+        _ ≤ 2 * (Nat.floor B) ^ 2 * Nat.floor B :=
+            Nat.mul_le_mul (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left hX_B 2)) hZ_B
+        _ ≤ M_max := by
+            dsimp [M_max]
+            have h1 : Nat.floor B ≤ Nat.floor B + 1 := Nat.le_succ _
+            calc 2 * (Nat.floor B) ^ 2 * Nat.floor B
+                ≤ 2 * (Nat.floor B + 1) ^ 2 * (Nat.floor B + 1) :=
+                  Nat.mul_le_mul (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left h1 2)) h1
+              _ = 2 * (Nat.floor B + 1) ^ 3 := by ring
+    have hlogM : 1 + Real.log (M_max : ℝ) ≤ 5 * Real.log B := by
+      have h1 : (Nat.floor B + 1 : ℝ) ≤ 2 * B := by
+        have hb1 : (1 : ℝ) ≤ B := le_trans (by norm_num) ((Real.add_one_le_exp 32).trans hB)
+        have hfl : (Nat.floor B : ℝ) ≤ B := Nat.floor_le hB_pos.le
+        linarith
+      have hM_le : (M_max : ℝ) ≤ 16 * (B ^ 3) := by
+        dsimp [M_max]
+        calc ((2 * (Nat.floor B + 1) ^ 3 : ℕ) : ℝ)
+            = 2 * (((Nat.floor B : ℝ) + 1) ^ 3) := by push_cast; ring
+          _ ≤ 2 * ((2 * B) ^ 3) :=
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h1 3) zero_le_two
+          _ = 16 * (B ^ 3) := by ring
+      have hlog16 : Real.log 16 ≤ 4 := by
+        have : (16 : ℝ) ≤ Real.exp 4 := by
+          have he2 : (2 : ℝ) ≤ Real.exp 1 :=
+            (by norm_num : (2 : ℝ) ≤ 1 + 1).trans (Real.add_one_le_exp 1)
+          calc (16 : ℝ) = (2 : ℝ) ^ 4 := by norm_num
+            _ ≤ (Real.exp 1) ^ 4 := pow_le_pow_left₀ zero_le_two he2 4
+            _ = Real.exp 4 := by rw [← Real.exp_nat_mul]; norm_num
+        calc Real.log 16 ≤ Real.log (Real.exp 4) := Real.log_le_log (by norm_num) this
+          _ = 4 := Real.log_exp 4
+      have hl : Real.log (M_max : ℝ) ≤ 4 + 3 * Real.log B := by
+        calc Real.log (M_max : ℝ) ≤ Real.log (16 * (B ^ 3)) :=
+              Real.log_le_log (by exact_mod_cast hMmax_pos) hM_le
+          _ = Real.log 16 + Real.log (B ^ 3) :=
+              Real.log_mul (by norm_num) (pow_ne_zero 3 hB_pos.ne')
+          _ = Real.log 16 + 3 * Real.log B := by rw [Real.log_pow]; ring
+          _ ≤ 4 + 3 * Real.log B := by linarith only [hlog16]
+      linarith only [hl, hL]
+    have hP_le1 : ∀ m : ℕ, 0 ≤ ∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1)) ∧
+        (∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) ≤ 1 := by
+      intro m
+      refine ⟨Finset.prod_nonneg fun _ _ => by positivity, ?_⟩
+      refine Finset.induction_on m.primeFactors le_rfl fun p s hps ih => ?_
+      rw [Finset.prod_insert hps]
+      have hp1 : (p : ℝ) / ((p : ℝ) + 1) ≤ 1 :=
+        div_le_one_of_le₀ (by linarith) (by positivity)
+      have hs_nn : 0 ≤ ∏ q ∈ s, ((q : ℝ) / ((q : ℝ) + 1)) :=
+        Finset.prod_nonneg fun _ _ => by positivity
+      exact (mul_le_mul hp1 ih hs_nn zero_le_one).trans (by norm_num)
+    let term (n : ℕ) : ℝ :=
+      (primLatConst * ∏ p ∈ (M₀ * n).primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) *
+        (if sqfullPart (M₀ * n) ≤ M₂_cut B then
+          ((1 : ℝ) / (sqfreeUnitary (M₀ * n) : ℝ)) *
+            ∑ z ∈ canonNonSqZFinset Z_lo Z_hi,
+              modQuadWeight (sqfullPart (M₀ * n)) z *
+                xContZSlice B X_lo X_hi (E₀ n) (c_inv n) (S_cut n) z
+        else 0) -
+        xzLocalDensity (M₀ * n) * contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)
+    let N_head := (Finset.Icc 1 N_max).filter (fun n => sqfullPart (M₀ * n) ≤ M₂_cut B)
+    let N_tail := (Finset.Icc 1 N_max).filter (fun n => ¬ (sqfullPart (M₀ * n) ≤ M₂_cut B))
+    have hsplit : (∑ n ∈ Finset.Icc 1 N_max, term n) =
+        (∑ n ∈ N_head, term n) + (∑ n ∈ N_tail, term n) :=
+      (Finset.sum_filter_add_sum_filter_not (Finset.Icc 1 N_max)
+        (fun n => sqfullPart (M₀ * n) ≤ M₂_cut B) term).symm
+    -- Head (`sqfullPart (M₀ * n) ≤ M₂_cut B`)
+    have hhead_le :
+        |(∑ n ∈ N_head, term n)| ≤
+          (60000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) := by
+      have hpt : ∀ n ∈ N_head,
+          |term n| ≤ ((12000000 * B) / ((M₀ : ℝ) * ((Real.log B) ^ 2))) * (1 / (n : ℝ)) := by
+        intro n hn
+        obtain ⟨hn_icc, hcut⟩ := Finset.mem_filter.mp hn
+        have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn_icc).1
+        have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
+        set m := M₀ * n
+        have hm1 : 1 ≤ m := Nat.mul_pos hM₀ hn1
+        have hm0 : m ≠ 0 := by omega
+        obtain ⟨hu1, hf1, hmul_uf, _, _, _⟩ := sqfreeUnitary_sqfullPart_props hm1
+        have hu_pos : (0 : ℝ) < (sqfreeUnitary m : ℝ) := by exact_mod_cast hu1
+        have hf_pos : (0 : ℝ) < (sqfullPart m : ℝ) := by exact_mod_cast hf1
+        have hf_hi : (sqfullPart m : ℝ) ≤ (Real.log B) ^ 36 :=
+          (by exact_mod_cast hcut : (sqfullPart m : ℝ) ≤ (M₂_cut B : ℝ)).trans
+            (Nat.floor_le (by positivity))
+        have hm_eq : (sqfreeUnitary m : ℝ) * (sqfullPart m : ℝ) = (M₀ : ℝ) * (n : ℝ) := by
+          have : sqfreeUnitary m * sqfullPart m = M₀ * n := hmul_uf
+          exact_mod_cast this
+        have hdens_eq :
+            xzLocalDensity m =
+              (primLatConst * ∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) *
+                ((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+                (primLatConst / (sqfullPart m : ℝ)) := by
+          unfold xzLocalDensity
+          simp only [hm0, ↓reduceIte]
+          have hm_cast : (m : ℝ) = (sqfreeUnitary m : ℝ) * (sqfullPart m : ℝ) := by
+            exact_mod_cast hmul_uf.symm
+          rw [hm_cast, div_mul_eq_mul_div, mul_one_div, div_mul_div_comm]
+          ring
+        dsimp [term]
+        change |(primLatConst * ∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) *
+            (if sqfullPart m ≤ M₂_cut B then _ else 0) -
+          xzLocalDensity m * contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)| ≤ _
+        simp only [hcut, ↓reduceIte]
+        rw [hdens_eq]
+        set α_m := primLatConst * ∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))
+        have hα_nn : 0 ≤ α_m := mul_nonneg primLatConst_bounds.1 (hP_le1 m).1
+        have hα_le2 : α_m ≤ 2 :=
+          (mul_le_mul primLatConst_bounds.2 (hP_le1 m).2 (hP_le1 m).1 zero_le_two).trans (by norm_num)
+        have hfac :
+            α_m * (((1 : ℝ) / (sqfreeUnitary m : ℝ)) *
+                ∑ z ∈ canonNonSqZFinset Z_lo Z_hi,
+                  modQuadWeight (sqfullPart m) z *
+                    xContZSlice B X_lo X_hi (E₀ n) (c_inv n) (S_cut n) z) -
+              (α_m * ((1 : ℝ) / (sqfreeUnitary m : ℝ)) * (primLatConst / (sqfullPart m : ℝ))) *
+                contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n) =
+            (α_m * ((1 : ℝ) / (sqfreeUnitary m : ℝ))) *
+              ((∑ z ∈ canonNonSqZFinset Z_lo Z_hi,
+                  modQuadWeight (sqfullPart m) z *
+                    xContZSlice B X_lo X_hi (E₀ n) (c_inv n) (S_cut n) z) -
+                (primLatConst / (sqfullPart m : ℝ)) *
+                  contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)) := by ring
+        rw [hfac, abs_mul, (abs_of_nonneg (mul_nonneg hα_nn (by positivity)) :
+          |α_m * ((1 : ℝ) / (sqfreeUnitary m : ℝ))| = _)]
+        have hstep := abs_regime2_principal_modQuad_sub_contHypInt_le hB
+          hX_cut hX_hi hZ_cut hZ_le hZ_hi hf1 hf_hi
+          (hE₀_nn n hn_icc) (hc_nn n hn_icc) (hS_nn n hn_icc) (hE_ge1 n hn_icc)
+        calc (α_m * ((1 : ℝ) / (sqfreeUnitary m : ℝ))) * _
+            ≤ (2 * ((1 : ℝ) / (sqfreeUnitary m : ℝ))) *
+                ((6000000 * B) / ((sqfullPart m : ℝ) * ((Real.log B) ^ 2))) :=
+              mul_le_mul (mul_le_mul_of_nonneg_right hα_le2 (by positivity))
+                hstep (abs_nonneg _) (by positivity)
+          _ = ((12000000 * B) / ((M₀ : ℝ) * ((Real.log B) ^ 2))) * (1 / (n : ℝ)) := by
+              have hL2_ne : ((Real.log B) ^ 2) ≠ 0 := pow_ne_zero 2 hL_pos.ne'
+              rw [mul_one_div, div_mul_div_comm, ← mul_assoc (sqfreeUnitary m : ℝ), hm_eq,
+                  div_mul_div_comm,
+                  div_eq_div_iff
+                    (mul_ne_zero (mul_ne_zero hM₀_pos.ne' hn_pos.ne') hL2_ne)
+                    (mul_ne_zero (mul_ne_zero hM₀_pos.ne' hL2_ne) hn_pos.ne')]
+              ring
+      have hharm_N : (∑ n ∈ Finset.Icc 1 N_max, (1 : ℝ) / (n : ℝ)) ≤ 5 * Real.log B := by
+        have h1 := sum_inv_Icc_le_one_add_log hN_pos
+        have hN_le_M : (N_max : ℝ) ≤ (M_max : ℝ) := by
+          have hn : N_max ≤ M₀ * N_max := Nat.le_mul_of_pos_left N_max hM₀
+          exact_mod_cast hn.trans (hMn_le N_max (Finset.mem_Icc.mpr ⟨hN_pos, le_rfl⟩))
+        have hln := Real.log_le_log (by exact_mod_cast hN_pos) hN_le_M
+        linarith only [h1, hln, hlogM]
+      have hsub_head : N_head ⊆ Finset.Icc 1 N_max := Finset.filter_subset _ _
+      calc |(∑ n ∈ N_head, term n)|
+          ≤ ∑ n ∈ N_head, ((12000000 * B) / ((M₀ : ℝ) * ((Real.log B) ^ 2))) * (1 / (n : ℝ)) :=
+            (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum hpt)
+        _ ≤ ∑ n ∈ Finset.Icc 1 N_max,
+              ((12000000 * B) / ((M₀ : ℝ) * ((Real.log B) ^ 2))) * (1 / (n : ℝ)) :=
+            Finset.sum_le_sum_of_subset_of_nonneg hsub_head (fun _ _ _ => by positivity)
+        _ = ((12000000 * B) / ((M₀ : ℝ) * ((Real.log B) ^ 2))) *
+              (∑ n ∈ Finset.Icc 1 N_max, (1 : ℝ) / (n : ℝ)) := by
+            rw [← Finset.mul_sum]
+        _ ≤ ((12000000 * B) / ((M₀ : ℝ) * ((Real.log B) ^ 2))) * (5 * Real.log B) :=
+            mul_le_mul_of_nonneg_left hharm_N (by positivity)
+        _ = (60000000 * B) / ((M₀ : ℝ) * Real.log B) := by
+            rw [sq, div_mul_eq_mul_div,
+                div_eq_div_iff
+                  (mul_ne_zero hM₀_pos.ne' (mul_ne_zero hL_pos.ne' hL_pos.ne'))
+                  (mul_ne_zero hM₀_pos.ne' hL_pos.ne')]
+            ring
+        _ ≤ (60000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) :=
+            div_le_div_of_nonneg_right (by nlinarith only [hB_pos, hlogM₀_nn]) (by positivity)
+    -- Tail (`M₂_cut B < sqfullPart (M₀ * n)`)
+    have htail_le :
+        |(∑ n ∈ N_tail, term n)| ≤
+          (((10 : ℝ) ^ 8 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) := by
+      let ψ : ℕ → ℕ × ℕ := fun n => (sqfullPart (M₀ * n), sqfreeUnitary (M₀ * n))
+      let Grid_tail : Finset (ℕ × ℕ) :=
+        ((Finset.Icc (M₂_cut B + 1) M_max).filter IsSquarefullNat) ×ˢ Finset.Icc 1 M_max
+      have hψ_inj : Set.InjOn ψ (N_tail : Set ℕ) := by
+        intro n₁ h₁ n₂ h₂ heq
+        have hm1 : 1 ≤ M₀ * n₁ := Nat.mul_pos hM₀ (Finset.mem_Icc.mp (Finset.mem_filter.mp h₁).1).1
+        have hm2 : 1 ≤ M₀ * n₂ := Nat.mul_pos hM₀ (Finset.mem_Icc.mp (Finset.mem_filter.mp h₂).1).1
+        have hmul1 := (sqfreeUnitary_sqfullPart_props hm1).2.2.1
+        have hmul2 := (sqfreeUnitary_sqfullPart_props hm2).2.2.1
+        have ha : sqfullPart (M₀ * n₁) = sqfullPart (M₀ * n₂) := congrArg Prod.fst heq
+        have hb : sqfreeUnitary (M₀ * n₁) = sqfreeUnitary (M₀ * n₂) := congrArg Prod.snd heq
+        exact Nat.eq_of_mul_eq_mul_left hM₀ (by rw [← hmul1, ← hmul2, ha, hb])
+      have hψ_sub : N_tail.image ψ ⊆ Grid_tail := by
+        intro p hp
+        obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp hp
+        obtain ⟨hn_icc, hnot_le⟩ := Finset.mem_filter.mp hn
+        have hm1 : 1 ≤ M₀ * n := Nat.mul_pos hM₀ (Finset.mem_Icc.mp hn_icc).1
+        obtain ⟨hu1, hf1, hmul, _, _, _⟩ := sqfreeUnitary_sqfullPart_props hm1
+        have hMn : M₀ * n ≤ M_max := hMn_le n hn_icc
+        exact Finset.mem_product.mpr
+          ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.succ_le_of_lt (Nat.lt_of_not_le hnot_le),
+            (Nat.le_mul_of_pos_left _ hu1).trans (hmul.trans_le hMn)⟩,
+            isSquarefullNat_sqfullPart hm1⟩,
+           Finset.mem_Icc.mpr ⟨hu1, (Nat.le_mul_of_pos_right _ hf1).trans (hmul.trans_le hMn)⟩⟩
+      have hpt_tail : ∀ n ∈ N_tail,
+          |term n| ≤ (65536 * B * Real.log B) *
+            (((((ψ n).1.divisors.card : ℕ) : ℝ) ^ 4) / ((ψ n).1 : ℝ)) *
+            (1 / ((ψ n).2 : ℝ)) := by
+        intro n hn
+        obtain ⟨hn_icc, hnot_le⟩ := Finset.mem_filter.mp hn
+        set m := M₀ * n
+        have hm1 : 1 ≤ m := Nat.mul_pos hM₀ (Finset.mem_Icc.mp hn_icc).1
+        have hm0 : m ≠ 0 := by omega
+        obtain ⟨hu1, hf1, hmul_uf, _, _, _⟩ := sqfreeUnitary_sqfullPart_props hm1
+        have hu_pos : (0 : ℝ) < (sqfreeUnitary m : ℝ) := by exact_mod_cast hu1
+        have hf_pos : (0 : ℝ) < (sqfullPart m : ℝ) := by exact_mod_cast hf1
+        obtain ⟨hI0, hI_hi⟩ := contHypInt_bounds hB hX_ge1 hX_hi hZ_ge2 hZ_hi (E₀ n) (c_inv n) (S_cut n)
+        have hdens_le : 0 ≤ xzLocalDensity m ∧ xzLocalDensity m ≤ 4 / (m : ℝ) := by
+          unfold xzLocalDensity
+          simp only [hm0, ↓reduceIte]
+          have hp2 : primLatConst ^ 2 ≤ 4 := by
+            have := primLatConst_bounds; nlinarith
+          refine ⟨mul_nonneg (div_nonneg (sq_nonneg _) (Nat.cast_nonneg _)) (hP_le1 m).1, ?_⟩
+          calc (primLatConst ^ 2 / (m : ℝ)) * ∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))
+              ≤ (4 / (m : ℝ)) * 1 :=
+                mul_le_mul (div_le_div_of_nonneg_right hp2 (Nat.cast_nonneg _))
+                  (hP_le1 m).2 (hP_le1 m).1 (by positivity)
+            _ = 4 / (m : ℝ) := mul_one _
+        have hτ4 : (1 : ℝ) ≤ ((((sqfullPart m).divisors.card : ℕ) : ℝ) ^ 4) := by
+          have : 1 ≤ (sqfullPart m).divisors.card :=
+            Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr (by omega)⟩
+          exact one_le_pow₀ (by exact_mod_cast this)
+        dsimp [term]
+        change |(primLatConst * ∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) *
+            (if sqfullPart m ≤ M₂_cut B then _ else 0) -
+          xzLocalDensity m * contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)| ≤ _
+        simp only [hnot_le, ↓reduceIte, mul_zero, zero_sub, abs_neg]
+        rw [abs_of_nonneg (mul_nonneg hdens_le.1 hI0)]
+        have hm_cast : (m : ℝ) = ((ψ n).1 : ℝ) * ((ψ n).2 : ℝ) := by
+          dsimp [ψ]; rw [mul_comm]; exact_mod_cast hmul_uf.symm
+        calc xzLocalDensity m * contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)
+            ≤ (4 / (m : ℝ)) * (16384 * B * Real.log B) :=
+              mul_le_mul hdens_le.2 hI_hi hI0 (by positivity)
+          _ = (65536 * B * Real.log B) * (1 / ((ψ n).1 : ℝ)) * (1 / ((ψ n).2 : ℝ)) := by
+              rw [hm_cast]
+              dsimp [ψ]
+              rw [div_mul_eq_mul_div, mul_one_div, mul_one_div, div_div,
+                  div_eq_div_iff
+                    (mul_ne_zero hf_pos.ne' hu_pos.ne')
+                    (mul_ne_zero hf_pos.ne' hu_pos.ne')]
+              ring
+          _ ≤ (65536 * B * Real.log B) *
+                (((((ψ n).1.divisors.card : ℕ) : ℝ) ^ 4) / ((ψ n).1 : ℝ)) *
+                (1 / ((ψ n).2 : ℝ)) :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left
+                  (div_le_div_of_nonneg_right hτ4 (Nat.cast_nonneg _)) (by positivity))
+                (by positivity)
+      have hq4_M2 : (Real.log B) ^ 9 ≤ Real.sqrt (Real.sqrt ((M₂_cut B + 1 : ℕ) : ℝ)) := by
+        set q := Real.sqrt (Real.sqrt ((M₂_cut B + 1 : ℕ) : ℝ))
+        have hq4 : q ^ 4 = ((M₂_cut B + 1 : ℕ) : ℝ) := by
+          have : q ^ 4 = (q ^ 2) ^ 2 := by ring
+          dsimp [q]
+          rw [this, Real.sq_sqrt (Real.sqrt_nonneg _), Real.sq_sqrt (Nat.cast_nonneg _)]
+        have hl4 : ((Real.log B) ^ 9) ^ 4 ≤ q ^ 4 := by
+          have h36 : ((Real.log B) ^ 9) ^ 4 = (Real.log B) ^ 36 := by ring
+          rw [h36, hq4]; unfold M₂_cut; push_cast
+          exact (Nat.lt_floor_add_one ((Real.log B) ^ 36)).le
+        by_contra hgt
+        exact (pow_lt_pow_left₀ (lt_of_not_ge hgt) (by positivity)
+          (by omega : 4 ≠ 0)).not_ge hl4
+      have hm₂_sum :
+          (∑ m₂ ∈ (Finset.Icc (M₂_cut B + 1) M_max).filter IsSquarefullNat,
+              (((m₂.divisors.card : ℕ) : ℝ) ^ 4) / (m₂ : ℝ)) ≤
+            (15 * divisorsPow16Const) / ((Real.log B) ^ 8) := by
+        have h1 := sum_sqfull_divisors_pow4_div_le (M := M₂_cut B + 1) (N := M_max)
+          (by omega) hMmax_pos
+        calc (∑ m₂ ∈ (Finset.Icc (M₂_cut B + 1) M_max).filter IsSquarefullNat,
+                (((m₂.divisors.card : ℕ) : ℝ) ^ 4) / (m₂ : ℝ))
+            ≤ (3 * divisorsPow16Const * (1 + Real.log (M_max : ℝ))) /
+                Real.sqrt (Real.sqrt ((M₂_cut B + 1 : ℕ) : ℝ)) := h1
+          _ ≤ (3 * divisorsPow16Const * (5 * Real.log B)) / ((Real.log B) ^ 9) :=
+              div_le_div₀ (mul_nonneg (mul_nonneg (by norm_num) hC16_nn) (by positivity))
+                (mul_le_mul_of_nonneg_left hlogM (mul_nonneg (by norm_num) hC16_nn))
+                (pow_pos hL_pos 9) hq4_M2
+          _ = (15 * divisorsPow16Const) / ((Real.log B) ^ 8) := by
+              have h9 : (Real.log B) ^ 9 = ((Real.log B) ^ 8) * Real.log B := pow_succ _ 8
+              rw [h9, div_eq_div_iff
+                (mul_ne_zero (pow_ne_zero 8 hL_pos.ne') hL_pos.ne')
+                (pow_ne_zero 8 hL_pos.ne')]
+              ring
+      have hm₁_sum :
+          (∑ m₁ ∈ Finset.Icc 1 M_max, (1 : ℝ) / (m₁ : ℝ)) ≤ 5 * Real.log B :=
+        (sum_inv_Icc_le_one_add_log hMmax_pos).trans hlogM
+      let g_grid (p : ℕ × ℕ) : ℝ :=
+        (65536 * B * Real.log B) *
+          ((((p.1.divisors.card : ℕ) : ℝ) ^ 4) / (p.1 : ℝ)) * (1 / (p.2 : ℝ))
+      calc |(∑ n ∈ N_tail, term n)|
+          ≤ ∑ n ∈ N_tail, g_grid (ψ n) :=
+            (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum hpt_tail)
+        _ = ∑ p ∈ N_tail.image ψ, g_grid p :=
+            (Finset.sum_image (f := g_grid) (fun x hx y hy h => hψ_inj hx hy h)).symm
+        _ ≤ ∑ p ∈ Grid_tail, g_grid p :=
+            Finset.sum_le_sum_of_subset_of_nonneg hψ_sub (fun _ _ _ => by dsimp [g_grid]; positivity)
+        _ = (65536 * B * Real.log B) *
+              (∑ m₂ ∈ (Finset.Icc (M₂_cut B + 1) M_max).filter IsSquarefullNat,
+                (((m₂.divisors.card : ℕ) : ℝ) ^ 4) / (m₂ : ℝ)) *
+              (∑ m₁ ∈ Finset.Icc 1 M_max, (1 : ℝ) / (m₁ : ℝ)) := by
+            dsimp [Grid_tail, g_grid]
+            rw [Finset.sum_product]
+            simp_rw [← Finset.mul_sum]
+            rw [← Finset.sum_mul, ← Finset.mul_sum, mul_assoc]
+        _ ≤ (65536 * B * Real.log B) *
+              ((15 * divisorsPow16Const) / ((Real.log B) ^ 8)) * (5 * Real.log B) :=
+            mul_le_mul
+              (mul_le_mul_of_nonneg_left hm₂_sum (by positivity))
+              hm₁_sum
+              (Finset.sum_nonneg fun _ _ => by positivity)
+              (mul_nonneg (by positivity)
+                (div_nonneg (mul_nonneg (by norm_num) hC16_nn) (by positivity)))
+        _ = ((4915200 * divisorsPow16Const) * B) / ((Real.log B) ^ 6) := by
+            have h8 : (Real.log B) ^ 8 = ((Real.log B) ^ 6) * Real.log B * Real.log B := by
+              ring
+            rw [mul_div_assoc', div_mul_eq_mul_div,
+                div_eq_div_iff (pow_ne_zero 8 hL_pos.ne') (pow_ne_zero 6 hL_pos.ne'), h8]
+            ring
+        _ ≤ (((10 : ℝ) ^ 8 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) :=
+            div_le_div₀ (mul_nonneg (mul_nonneg (by positivity) hC16_nn) hB_pos.le)
+              (mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_right (by norm_num) hC16_nn) hB_pos.le)
+              (pow_pos hL_pos 2)
+              (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 2 ≤ 6))
+    change |(∑ n ∈ Finset.Icc 1 N_max, term n)| ≤ _
+    rw [hsplit]
+    exact (abs_add_le _ _).trans (add_le_add hhead_le htail_le)
+
+/-- **Regime 2 (`Z_lo < X_lo`) Dyadic Hyperbola Sum-to-Integral Theorem**:
+On every active Regime 2 dyadic box with monotone `S_cut` and monotone `(E₀, c_inv)`,
+`∑_{n=1}^{N_max} discHypTerm` converges to `∑_{n=1}^{N_max} xzLocalDensity (M₀ * n) * contHypInt`. -/
+theorem abs_discHypSum_sub_cont_of_z_lt_x {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi M₀ N_max : ℕ}
+    (hX_cut : X_cut B ≤ X_lo) (hX_le : X_lo ≤ X_hi) (hX_hi : X_hi ≤ 2 * X_lo)
+    (hX_B : X_hi ≤ Nat.floor B)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_le : Z_lo ≤ Z_hi) (hZ_hi : Z_hi ≤ 2 * Z_lo)
+    (hZ_B : Z_hi ≤ Nat.floor B)
+    (hZX : Z_lo < X_lo)
+    (hM₀ : 1 ≤ M₀) (hM₀_hi : (M₀ : ℝ) ≤ (Real.log B) ^ 40)
+    (hN_max : N_max ≤ hypNMax X_hi Z_hi M₀)
+    {E₀ c_inv S_cut : ℕ → ℝ}
+    (hE₀_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ E₀ n)
+    (hc_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ c_inv n)
+    (hS_ge1 : ∀ n ∈ Finset.Icc 1 N_max, 1 ≤ S_cut n)
+    (hE_ge1 : ∀ n ∈ Finset.Icc 1 N_max, 1 ≤ E₀ n + c_inv n * S_cut n)
+    (hS_mono : ∀ j ∈ Finset.Icc 1 (N_max - 1), S_cut j ≤ S_cut (j + 1))
+    (hE_dir :
+      (∀ j ∈ Finset.Icc 1 (N_max - 1), E₀ j ≤ E₀ (j + 1) ∧ c_inv j ≤ c_inv (j + 1)) ∨
+      (∀ j ∈ Finset.Icc 1 (N_max - 1), E₀ (j + 1) ≤ E₀ j ∧ c_inv (j + 1) ≤ c_inv j)) :
+    |(∑ n ∈ Finset.Icc 1 N_max,
+        (discHypTerm B X_lo X_hi Z_lo Z_hi (M₀ * n) (E₀ n) (c_inv n) (S_cut n) -
+         xzLocalDensity (M₀ * n) *
+          contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)))| ≤
+      (270000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) +
+        ((10 : ℝ) ^ 152 * (divisorsPow16Const ^ 3) * B) / ((Real.log B) ^ 2) := by
+  have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+  have hL_pos : 0 < Real.log B := by linarith
+  have hC16 : 1 ≤ divisorsPow16Const := divisorsPow16Const_ge_one
+  have hC16_nn : 0 ≤ divisorsPow16Const := le_trans zero_le_one hC16
+  have hC16_le3 : divisorsPow16Const ≤ divisorsPow16Const ^ 3 := by
+    have h2 : divisorsPow16Const ≤ divisorsPow16Const ^ 2 := by nlinarith only [hC16]
+    nlinarith only [hC16, h2]
+  have hX_ge1 : 1 ≤ X_lo := by
+    refine le_trans ?_ hX_cut; unfold X_cut
+    exact Nat.floor_pos.mpr (by have : (1 : ℝ) ≤ (Real.log B) ^ 100 := one_le_pow₀ (by linarith); linarith)
+  have hS_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ S_cut n :=
+    fun n hn => le_trans zero_le_one (hS_ge1 n hn)
+  -- 1. Inner `x`-sublattice reduction (`XZRegime2Inner` + `hQuadAvg`)
+  let C_avg : ℝ := (10 : ℝ) ^ 12 * divisorsPow16Const
+  have hCavg_nn : 0 ≤ C_avg := mul_nonneg (by positivity) hC16_nn
+  have hinner := abs_regime2_discHyp_sub_quadWeight_slice_le hB hCavg_nn
+    hX_cut hX_le hX_hi hX_B hZ_cut hZ_le hZ_hi hZ_B hZX
+    hM₀ hM₀_hi hN_max hE₀_nn hc_nn hS_nn hE_ge1
+    (fun M₁ N₁ h1 h2 h3 => sum_Icc_zNsq_quadSublatWeight_le hB hX_B hZ_cut hZ_hi hZ_B h1 h2 h3)
+  let D_cut := Nat.floor ((Real.log B) ^ 45)
+  let W (n : ℕ) (z : ℤ × ℤ) := xContZSlice B X_lo X_hi (E₀ n) (c_inv n) (S_cut n) z
+  let Q_full (n : ℕ) := ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, quadSublatWeight z (M₀ * n) * W n z
+  let Q_prin (n : ℕ) :=
+    if sqfullPart (M₀ * n) ≤ M₂_cut B then
+      ((1 : ℝ) / (sqfreeUnitary (M₀ * n) : ℝ)) *
+        ∑ z ∈ canonNonSqZFinset Z_lo Z_hi, modQuadWeight (sqfullPart (M₀ * n)) z * W n z
+    else 0
+  let α (m : ℕ) := primLatConst * ∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))
+  let S_disc := ∑ n ∈ Finset.Icc 1 N_max,
+    discHypTerm B X_lo X_hi Z_lo Z_hi (M₀ * n) (E₀ n) (c_inv n) (S_cut n)
+  let S_qfull := ∑ n ∈ Finset.Icc 1 N_max, α (M₀ * n) * Q_full n
+  let S_np_head := ∑ n ∈ Finset.Icc 1 N_max,
+    (primLatConst *
+      ∑ d ∈ (M₀ * n).divisors.filter (fun d => d ≤ D_cut), sieveDirichletCoeff d) *
+      (Q_full n - Q_prin n)
+  let S_np_tail := ∑ n ∈ Finset.Icc 1 N_max,
+    (primLatConst *
+      ∑ d ∈ (M₀ * n).divisors.filter (fun d => D_cut < d), sieveDirichletCoeff d) *
+      (Q_full n - Q_prin n)
+  let S_prin := ∑ n ∈ Finset.Icc 1 N_max, α (M₀ * n) * Q_prin n
+  let S_cont := ∑ n ∈ Finset.Icc 1 N_max,
+    xzLocalDensity (M₀ * n) * contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)
+  have hqfull_decomp : S_qfull = S_np_head + S_np_tail + S_prin := by
+    dsimp [S_qfull, S_np_head, S_np_tail, S_prin]
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun n hn => ?_
+    have hm1 : 1 ≤ M₀ * n := Nat.mul_pos hM₀ (Finset.mem_Icc.mp hn).1
+    have hdir : α (M₀ * n) =
+        (primLatConst *
+          ∑ d ∈ (M₀ * n).divisors.filter (fun d => d ≤ D_cut), sieveDirichletCoeff d) +
+        (primLatConst *
+          ∑ d ∈ (M₀ * n).divisors.filter (fun d => D_cut < d), sieveDirichletCoeff d) := by
+      dsimp [α]
+      rw [prod_primeFactors_div_add_one_eq_sum_divisors hm1, ← mul_add]
+      congr 1
+      have hnot :
+          (M₀ * n).divisors.filter (fun d => ¬ (d ≤ D_cut)) =
+            (M₀ * n).divisors.filter (fun d => D_cut < d) :=
+        Finset.filter_congr fun _ _ => not_le
+      rw [← hnot]
+      exact (Finset.sum_filter_add_sum_filter_not (M₀ * n).divisors
+        (fun d => d ≤ D_cut) sieveDirichletCoeff).symm
+    conv_lhs => rw [show Q_full n = (Q_full n - Q_prin n) + Q_prin n by ring, mul_add]
+    rw [hdir]; ring
+  have herr_inner :
+      |S_disc - S_qfull| ≤
+        (204800000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) +
+          ((2 * (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3)) * B) / ((Real.log B) ^ 2) := by
+    have h1 : |S_disc - S_qfull| ≤
+        (204800000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) +
+          ((((10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3) + 26000000 * C_avg) * B) /
+            ((Real.log B) ^ 5)) := by
+      dsimp [S_disc, S_qfull, α, Q_full, W]
+      rw [← Finset.sum_sub_distrib]
+      exact hinner
+    refine h1.trans (add_le_add le_rfl ?_)
+    have hnum_le :
+        ((10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3) + 26000000 * C_avg) * B ≤
+          (2 * (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3)) * B := by
+      dsimp [C_avg]
+      refine mul_le_mul_of_nonneg_right ?_ hB_pos.le
+      have h26 : 26000000 * (10 : ℝ) ^ 12 ≤ (10 : ℝ) ^ 147 := by norm_num
+      have hc : 26000000 * ((10 : ℝ) ^ 12 * divisorsPow16Const) ≤
+          (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3) := by
+        rw [← mul_assoc]
+        exact mul_le_mul h26 hC16_le3 hC16_nn (by positivity)
+      linarith only [hc]
+    exact div_le_div₀
+      (mul_nonneg (mul_nonneg (by positivity) (pow_nonneg hC16_nn 3)) hB_pos.le)
+      hnum_le (pow_pos hL_pos 2)
+      (pow_le_pow_right₀ (a := Real.log B) (by linarith only [hL]) (by omega : 2 ≤ 5))
+  have herr_np_head := abs_regime2_nonPrincipal_dirichlet_head_le hB
+    hX_cut hX_hi hX_B hZ_cut hZ_hi hZ_B hM₀ hM₀_hi hN_max
+    hE₀_nn hc_nn hS_ge1 hE_ge1 hS_mono hE_dir
+  have herr_np_tail := abs_regime2_nonPrincipal_dirichlet_tail_le hB
+    hX_ge1 hX_hi hX_B hZ_cut hZ_hi hZ_B hM₀ hN_max E₀ c_inv S_cut
+  have herr_prin :
+      |S_prin - S_cont| ≤
+        (60000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) +
+          (((10 : ℝ) ^ 8 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) := by
+    dsimp [S_prin, S_cont, α, Q_prin, W]
+    rw [← Finset.sum_sub_distrib]
+    exact abs_regime2_principal_sum_sub_cont_le hB
+      hX_cut hX_hi hX_B hZ_cut hZ_le hZ_hi hZ_B hM₀ hN_max
+      hE₀_nn hc_nn hS_nn hE_ge1
+  rw [Finset.sum_sub_distrib]
+  change |S_disc - S_cont| ≤ _
+  have h4way : S_disc - S_cont =
+      (S_disc - S_qfull) + S_np_head + S_np_tail + (S_prin - S_cont) := by
+    rw [hqfull_decomp]; ring
+  rw [h4way]
+  have htri :
+      |(S_disc - S_qfull) + S_np_head + S_np_tail + (S_prin - S_cont)| ≤
+        |S_disc - S_qfull| + |S_np_head| + |S_np_tail| + |S_prin - S_cont| := by
+    calc |(((S_disc - S_qfull) + S_np_head) + S_np_tail) + (S_prin - S_cont)|
+        ≤ |((S_disc - S_qfull) + S_np_head) + S_np_tail| + |S_prin - S_cont| := abs_add_le _ _
+      _ ≤ (|(S_disc - S_qfull) + S_np_head| + |S_np_tail|) + |S_prin - S_cont| :=
+          add_le_add (abs_add_le _ _) le_rfl
+      _ ≤ |S_disc - S_qfull| + |S_np_head| + |S_np_tail| + |S_prin - S_cont| := by
+          linarith [abs_add_le (S_disc - S_qfull) S_np_head]
+  refine htri.trans ((add_le_add (add_le_add (add_le_add herr_inner herr_np_head) herr_np_tail) herr_prin).trans ?_)
+  have hlogM_nn : 0 ≤ 1 + Real.log (M₀ : ℝ) := by
+    have : 0 ≤ Real.log (M₀ : ℝ) := Real.log_nonneg (by exact_mod_cast hM₀)
+    linarith
+  have hM₀_pos : (0 : ℝ) < (M₀ : ℝ) := by exact_mod_cast hM₀
+  have hA :
+      (204800000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) +
+        (60000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) ≤
+      (270000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) := by
+    rw [← add_div]
+    refine div_le_div_of_nonneg_right ?_ (by positivity)
+    have : 0 ≤ B * (1 + Real.log (M₀ : ℝ)) := mul_nonneg hB_pos.le hlogM_nn
+    linarith only [this]
+  have hB_err :
+      ((2 * (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3)) * B) / ((Real.log B) ^ 2) +
+        (((10 : ℝ) ^ 20 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) +
+        (((10 : ℝ) ^ 40 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) +
+        (((10 : ℝ) ^ 8 * divisorsPow16Const) * B) / ((Real.log B) ^ 2) ≤
+      ((10 : ℝ) ^ 152 * (divisorsPow16Const ^ 3) * B) / ((Real.log B) ^ 2) := by
+    rw [← add_div, ← add_div, ← add_div]
+    refine div_le_div_of_nonneg_right ?_ (sq_nonneg _)
+    have h1 : ((10 : ℝ) ^ 20 * divisorsPow16Const) ≤ (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3) :=
+      mul_le_mul (by norm_num) hC16_le3 hC16_nn (by positivity)
+    have h2 : ((10 : ℝ) ^ 40 * divisorsPow16Const) ≤ (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3) :=
+      mul_le_mul (by norm_num) hC16_le3 hC16_nn (by positivity)
+    have h3 : ((10 : ℝ) ^ 8 * divisorsPow16Const) ≤ (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3) :=
+      mul_le_mul (by norm_num) hC16_le3 hC16_nn (by positivity)
+    have h5 : (5 : ℝ) * ((10 : ℝ) ^ 147) ≤ (10 : ℝ) ^ 152 := by norm_num
+    have hsum :
+        (2 * (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3)) +
+          ((10 : ℝ) ^ 20 * divisorsPow16Const) +
+          ((10 : ℝ) ^ 40 * divisorsPow16Const) +
+          ((10 : ℝ) ^ 8 * divisorsPow16Const) ≤
+        (10 : ℝ) ^ 152 * (divisorsPow16Const ^ 3) := by
+      calc (2 * (10 : ℝ) ^ 147 * (divisorsPow16Const ^ 3)) +
+              ((10 : ℝ) ^ 20 * divisorsPow16Const) +
+              ((10 : ℝ) ^ 40 * divisorsPow16Const) +
+              ((10 : ℝ) ^ 8 * divisorsPow16Const)
+          ≤ (5 * (10 : ℝ) ^ 147) * (divisorsPow16Const ^ 3) := by
+            linarith only [h1, h2, h3]
+        _ ≤ ((10 : ℝ) ^ 152) * (divisorsPow16Const ^ 3) :=
+            mul_le_mul_of_nonneg_right h5 (pow_nonneg hC16_nn 3)
+    have hmul := mul_le_mul_of_nonneg_right hsum hB_pos.le
+    linarith only [hmul]
+  linarith only [hA, hB_err]
+
+/-- **Unconditional Unified Dyadic Hyperbola Sum-to-Integral Theorem (`Regime 1 ∪ Regime 2`)**:
+Dispatches `X_lo ≤ Z_lo` (`XZRegimeAssembly.abs_discHypSum_sub_cont_of_x_le_z`) and
+`Z_lo < X_lo` (`abs_discHypSum_sub_cont_of_z_lt_x`) to prove uniform convergence on every
+active dyadic box `(X_lo, X_hi] × (Z_lo, Z_hi]`. -/
+theorem abs_discHypSum_sub_cont_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+    {X_lo X_hi Z_lo Z_hi M₀ N_max : ℕ}
+    (hX_cut : X_cut B ≤ X_lo) (hX_le : X_lo ≤ X_hi) (hX_hi : X_hi ≤ 2 * X_lo)
+    (hX_B : X_hi ≤ Nat.floor B)
+    (hZ_cut : Z_cut B ≤ Z_lo) (hZ_le : Z_lo ≤ Z_hi) (hZ_hi : Z_hi ≤ 2 * Z_lo)
+    (hZ_B : Z_hi ≤ Nat.floor B)
+    (hM₀ : 1 ≤ M₀) (hM₀_hi : (M₀ : ℝ) ≤ (Real.log B) ^ 40)
+    (hN_max : N_max ≤ hypNMax X_hi Z_hi M₀)
+    {E₀ c_inv S_cut : ℕ → ℝ}
+    (hE₀_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ E₀ n)
+    (hc_nn : ∀ n ∈ Finset.Icc 1 N_max, 0 ≤ c_inv n)
+    (hS_ge1 : ∀ n ∈ Finset.Icc 1 N_max, 1 ≤ S_cut n)
+    (hE_ge1 : ∀ n ∈ Finset.Icc 1 N_max, 1 ≤ E₀ n + c_inv n * S_cut n)
+    (hS_mono : ∀ j ∈ Finset.Icc 1 (N_max - 1), S_cut j ≤ S_cut (j + 1))
+    (hE_dir :
+      (∀ j ∈ Finset.Icc 1 (N_max - 1), E₀ j ≤ E₀ (j + 1) ∧ c_inv j ≤ c_inv (j + 1)) ∨
+      (∀ j ∈ Finset.Icc 1 (N_max - 1), E₀ (j + 1) ≤ E₀ j ∧ c_inv (j + 1) ≤ c_inv j)) :
+    |(∑ n ∈ Finset.Icc 1 N_max,
+        (discHypTerm B X_lo X_hi Z_lo Z_hi (M₀ * n) (E₀ n) (c_inv n) (S_cut n) -
+         xzLocalDensity (M₀ * n) *
+          contHypInt B X_lo X_hi Z_lo Z_hi (E₀ n) (c_inv n) (S_cut n)))| ≤
+      (270000000 * B * (1 + Real.log (M₀ : ℝ))) / ((M₀ : ℝ) * Real.log B) +
+        ((10 : ℝ) ^ 152 * (divisorsPow16Const ^ 3) * B) / ((Real.log B) ^ 2) := by
+  rcases le_or_gt X_lo Z_lo with hXZ | hZX
+  · have h1 := abs_discHypSum_sub_cont_of_x_le_z hB
+      hX_cut hX_le hX_hi hX_B hZ_cut hZ_le hZ_hi hZ_B hXZ
+      hM₀ hM₀_hi hN_max hE₀_nn hc_nn hS_ge1 hE_ge1
+    refine h1.trans (add_le_add ?_ ?_)
+    · have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+      have hlogM_nn : 0 ≤ 1 + Real.log (M₀ : ℝ) := by
+        have : 0 ≤ Real.log (M₀ : ℝ) := Real.log_nonneg (by exact_mod_cast hM₀)
+        linarith
+      refine div_le_div_of_nonneg_right ?_ (by
+        have hL : 32 ≤ Real.log B := by
+          rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
+        have hM₀_pos : (0 : ℝ) < (M₀ : ℝ) := by exact_mod_cast hM₀
+        positivity)
+      have : 0 ≤ B * (1 + Real.log (M₀ : ℝ)) := mul_nonneg hB_pos.le hlogM_nn
+      linarith only [this]
+    · have hB_pos : 0 < B := lt_of_lt_of_le (Real.exp_pos 32) hB
+      have hC16 : 1 ≤ divisorsPow16Const := divisorsPow16Const_ge_one
+      have hC23 : divisorsPow16Const ^ 2 ≤ divisorsPow16Const ^ 3 := by
+        have hnn : 0 ≤ divisorsPow16Const ^ 2 := sq_nonneg _
+        calc divisorsPow16Const ^ 2 = (divisorsPow16Const ^ 2) * 1 := (mul_one _).symm
+          _ ≤ (divisorsPow16Const ^ 2) * divisorsPow16Const :=
+              mul_le_mul_of_nonneg_left hC16 hnn
+          _ = divisorsPow16Const ^ 3 := (pow_succ _ 2).symm
+      exact div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hC23 (by positivity)) hB_pos.le)
+        (sq_nonneg _)
+  · exact abs_discHypSum_sub_cont_of_z_lt_x hB
+      hX_cut hX_le hX_hi hX_B hZ_cut hZ_le hZ_hi hZ_B hZX
+      hM₀ hM₀_hi hN_max hE₀_nn hc_nn hS_ge1 hE_ge1 hS_mono hE_dir
 
 end TruthMines.FanoThreefold43Manin
 
