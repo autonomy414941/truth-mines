@@ -181,15 +181,6 @@ private theorem localVecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [N
           Complex.real_smul, Complex.ofReal_inv]
         rfl
 
-private theorem pi_nnreal_smul_aux {A : Type*} [Fintype A] {X : A → Type*}
-    [∀ a, MeasurableSpace (X a)] (ν : ∀ a, Measure (X a)) [∀ a, SigmaFinite (ν a)]
-    (c : A → ℝ≥0) :
-    Measure.pi (fun a => c a • ν a) = (∏ a, c a) • Measure.pi ν := by
-  refine Measure.pi_eq fun s _ => ?_
-  change ((↑(∏ a, c a) : ℝ≥0∞) * Measure.pi ν (Set.pi Set.univ s)) =
-    ∏ a, (c a : ℝ≥0∞) * ν a (s a)
-  rw [Measure.pi_pi, ENNReal.ofNNReal_finsetProd, Finset.prod_mul_distrib]
-
 private theorem archVectorFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (t : Idele K) (g : AdelicGL n K)
     (A : ArchVector (Fin n) K → ℂ) (y : ArchVector (Fin n) K) :
@@ -269,7 +260,7 @@ private theorem archVectorFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] 
             cnn w • localVectorMeasure (Fin n) K (Place.inf w)) := hmp.map_eq
       _ = (∏ w : InfinitePlace K, cnn w) •
             Measure.pi (fun w : InfinitePlace K => localVectorMeasure (Fin n) K (Place.inf w)) :=
-          pi_nnreal_smul_aux _ cnn
+          pi_nnreal_smul _ cnn
       _ = ENNReal.ofReal (∏ w : InfinitePlace K, c w) •
             Measure.pi (fun w : InfinitePlace K => localVectorMeasure (Fin n) K (Place.inf w)) := by
           have hcoe : ((∏ w : InfinitePlace K, cnn w : ℝ≥0) : ℝ≥0∞) =
@@ -335,27 +326,6 @@ theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
     vecFourier (Fin n) K (fun x => Φ (rowScaleRight t g x)) =
       fun y => (((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
         vecFourier (Fin n) K Φ (rowScaleRight t⁻¹ (Gn.tinv g) y) := by
-  have hadd : ∀ {f₁ f₂ : (Fin n → Adele K) → ℂ},
-      Integrable f₁ (dxVec (Fin n) K) → Integrable f₂ (dxVec (Fin n) K) →
-      vecFourier (Fin n) K (f₁ + f₂) = vecFourier (Fin n) K f₁ + vecFourier (Fin n) K f₂ := by
-    intro f₁ f₂ hf₁ hf₂
-    funext y
-    let p (x : Fin n → Adele K) := Adele.psi (-(∑ i, y i * x i))
-    have hp : AEStronglyMeasurable p (dxVec (Fin n) K) :=
-      (Adele.continuous_psi.comp ((continuous_finsetSum _ fun i _ =>
-        continuous_const.mul (continuous_apply i)).neg)).aestronglyMeasurable
-    have h₁ : Integrable (fun x => f₁ x * p x) (dxVec (Fin n) K) :=
-      hf₁.mono (hf₁.1.mul hp) (.of_forall fun x => by simp [p])
-    have h₂ : Integrable (fun x => f₂ x * p x) (dxVec (Fin n) K) :=
-      hf₂.mono (hf₂.1.mul hp) (.of_forall fun x => by simp [p])
-    change (∫ x, (f₁ x + f₂ x) * p x ∂dxVec (Fin n) K) = _
-    simp only [add_mul]
-    exact integral_add h₁ h₂
-  have hsmul : ∀ (c : ℂ) (f : (Fin n → Adele K) → ℂ),
-      vecFourier (Fin n) K (c • f) = c • vecFourier (Fin n) K f := by
-    intro c f
-    funext y
-    simp [vecFourier, smul_eq_mul, mul_assoc, integral_const_mul]
   refine Submodule.span_induction
     (p := fun f _ =>
       vecFourier (Fin n) K (fun x => f (rowScaleRight t g x)) =
@@ -457,8 +427,8 @@ theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
   · intro f₁ f₂ hf₁ hf₂ h₁ h₂
     have h₁' := schwartzBruhat_integrable (schwartzBruhat_rowScaleRight t g hf₁)
     have h₂' := schwartzBruhat_integrable (schwartzBruhat_rowScaleRight t g hf₂)
-    have hadd₁ := hadd h₁' h₂'
-    have hadd₂ := hadd (schwartzBruhat_integrable hf₁) (schwartzBruhat_integrable hf₂)
+    have hadd₁ := vecFourier_add h₁' h₂'
+    have hadd₂ := vecFourier_add (schwartzBruhat_integrable hf₁) (schwartzBruhat_integrable hf₂)
     funext y
     change vecFourier (Fin n) K ((fun x => f₁ (rowScaleRight t g x)) +
       (fun x => f₂ (rowScaleRight t g x))) y = _
@@ -466,7 +436,7 @@ theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
   · intro c f _ hf
     funext y
     change vecFourier (Fin n) K (c • fun x => f (rowScaleRight t g x)) y = _
-    rw [hsmul, hsmul, Pi.smul_apply, Pi.smul_apply, hf]
+    rw [vecFourier_smul, vecFourier_smul, Pi.smul_apply, Pi.smul_apply, hf]
     dsimp only [smul_eq_mul]
     ring
 

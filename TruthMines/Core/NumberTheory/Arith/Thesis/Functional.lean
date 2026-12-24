@@ -431,15 +431,6 @@ def completedWeight (w : ℕ) (f : Idele K → ℂ) (ψ : Hecke K) (a : Idele K)
     (factor : ℂ → ℂ) : ℂ → ℂ :=
   toMeromorphicNFOn (fun s => factor s * rawWeight w f ψ a s) univ
 
-@[simp] lemma rawWeight_one (f : Idele K → ℂ) (ψ : Hecke K) (a : Idele K) :
-    rawWeight 1 f ψ a = raw f ψ a := by
-  funext s
-  simp [rawWeight, raw]
-
-lemma completedWeight_one (f : Idele K → ℂ) (ψ : Hecke K) :
-    completedWeight 1 f ψ (exists_mc_ne K).choose (fun _ => 1) = completed f ψ := by
-  simp [completedWeight, completed]
-
 lemma rawWeight_eq (w : ℕ) (hf : Periodic f) {s : ℂ}
     (hi : Integrable (twist f ψ ((w:ℂ)*s)) (classSlice K)) {a : Idele K}
     (hd : denomWeight ψ w a s ≠ 0) : rawWeight w f ψ a s = zeta f ψ ((w:ℂ)*s) := by

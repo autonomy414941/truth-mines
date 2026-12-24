@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.Height
+import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Summable
 
 /-! # Poisson inversion and rapid decay for the full mirabolic theta kernel -/
 
@@ -201,64 +202,14 @@ theorem mirabolicTheta_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K] [Numbe
     exact (le_mul_inv_iff₀ hpos_h).mpr
       ((le_mul_inv_iff₀ hpos_t).mpr (by linarith [hmain]))
   let d (β : K) : ℝ := (Idele.toAdele t * algebraMap K (Adele K) β).decay
-  have hfin_pi : ∀ (m : ℕ) (F : Finset (Fin m → K)),
-      (∑ ξ ∈ F, ∏ i : Fin m, d (ξ i)) ≤ K₀ ^ m := by
-    intro m
-    induction m with
-    | zero =>
-      intro F
-      rw [pow_zero]
-      have hcard : F.card ≤ 1 := le_trans (Finset.card_le_univ F) (by simp)
-      calc ∑ ξ ∈ F, ∏ i : Fin 0, d (ξ i)
-          = ∑ _ξ ∈ F, (1 : ℝ) := by simp
-        _ = (F.card : ℝ) := by simp
-        _ ≤ 1 := by exact_mod_cast hcard
-    | succ k ih =>
-      intro F
-      let S₀ : Finset K := F.image (fun ξ => ξ 0)
-      let S_tail : Finset (Fin k → K) := F.image Fin.tail
-      let emb : (K × (Fin k → K)) ↪ (Fin (k + 1) → K) :=
-        ⟨fun p => Fin.cons p.1 p.2, fun p₁ p₂ h => Prod.ext
-          (by simpa using congrFun h 0)
-          (funext fun i => by simpa using congrFun h i.succ)⟩
-      have hsub : F ⊆ (S₀ ×ˢ S_tail).map emb := by
-        intro ξ hξ
-        rw [Finset.mem_map]
-        refine ⟨(ξ 0, Fin.tail ξ), Finset.mem_product.mpr ⟨?_, ?_⟩, Fin.cons_self_tail ξ⟩
-        · exact Finset.mem_image_of_mem (fun η : Fin (k + 1) → K => η 0) hξ
-        · exact Finset.mem_image_of_mem (Fin.tail : (Fin (k + 1) → K) → (Fin k → K)) hξ
-      calc ∑ ξ ∈ F, ∏ i : Fin (k + 1), d (ξ i)
-          ≤ ∑ ξ ∈ (S₀ ×ˢ S_tail).map emb, ∏ i : Fin (k + 1), d (ξ i) :=
-            Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ =>
-              Finset.prod_nonneg fun _ _ => Adele.decay_nonneg _
-        _ = (∑ a ∈ S₀, d a) * (∑ η ∈ S_tail, ∏ i : Fin k, d (η i)) := by
-            rw [Finset.sum_map, Finset.sum_product]
-            have hcons : ∀ (a : K) (η : Fin k → K),
-                (∏ i : Fin (k + 1), d (emb (a, η) i)) = d a * ∏ i : Fin k, d (η i) := by
-              intro a η
-              rw [Fin.prod_univ_succ]
-              rfl
-            simp_rw [hcons, ← Finset.mul_sum]
-            rw [← Finset.sum_mul]
-        _ ≤ K₀ * K₀ ^ k := by
-            refine mul_le_mul ?_ (ih S_tail)
-              (Finset.sum_nonneg fun _ _ => Finset.prod_nonneg fun _ _ => Adele.decay_nonneg _)
-              hK₀_nn
-            exact le_trans (hsum_d.sum_le_tsum S₀ fun _ _ => Adele.decay_nonneg _) htsum_d
-        _ = K₀ ^ (k + 1) := (pow_succ' _ _).symm
-  have hsum_pi : Summable (fun ξ : Fin n → K => ∏ i : Fin n, d (ξ i)) :=
-    summable_of_sum_le (fun _ => Finset.prod_nonneg fun _ _ => Adele.decay_nonneg _) (hfin_pi n)
   have hfin_sub : ∀ F : Finset {x : Fin n → K // x ≠ 0},
-      (∑ ξ ∈ F, ∏ i : Fin n, (Idele.toAdele t * algebraMap K (Adele K) (ξ.1 i)).decay) ≤
-        K₀ ^ n := by
+      (∑ ξ ∈ F, ∏ i : Fin n, d (ξ.1 i)) ≤ K₀ ^ n := by
     intro F
-    let emb_sub : {x : Fin n → K // x ≠ 0} ↪ (Fin n → K) := ⟨Subtype.val, Subtype.val_injective⟩
-    have heq : (∑ ξ ∈ F, ∏ i : Fin n, (Idele.toAdele t * algebraMap K (Adele K) (ξ.1 i)).decay) =
-        ∑ ξ ∈ F.map emb_sub, ∏ i : Fin n, d (ξ i) := by
-      rw [Finset.sum_map]
-      rfl
-    rw [heq]
-    exact hfin_pi n (F.map emb_sub)
+    refine (TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.sum_pi_le (fun _ : Fin n => d)
+      (fun _ _ => Adele.decay_nonneg _) (fun _ => hsum_d)
+      (e := fun ξ : {x : Fin n → K // x ≠ 0} => ξ.1) Subtype.val_injective F).trans ?_
+    simpa using pow_le_pow_left₀ (tsum_nonneg fun _ => Adele.decay_nonneg _)
+      htsum_d n
   have hsum_sub : Summable (fun ξ : {x : Fin n → K // x ≠ 0} =>
       ∏ i : Fin n, (Idele.toAdele t * algebraMap K (Adele K) (ξ.1 i)).decay) :=
     summable_of_sum_le

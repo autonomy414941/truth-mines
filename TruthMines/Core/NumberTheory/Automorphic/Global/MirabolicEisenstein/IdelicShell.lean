@@ -6,6 +6,8 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
 import Mathlib.MeasureTheory.Group.LIntegral
 
+import TruthMines.Core.NumberTheory.Arith.Thesis.SelfDualCovolume
+
 /-! # Integrability and positive volume of idelic shells -/
 
 @[expose] public section
@@ -33,18 +35,7 @@ private lemma standardTensor_at_zero (K : Type*) [Field K] [NumberField K] :
   unfold Thesis.tensor
   refine (finprod_congr (g := fun _ : Place K => (1 : ℂ)) fun v => ?_).trans finprod_one
   change (1 : CFT.Hecke K).standard v 0 = 1
-  cases v with
-  | fin w =>
-    have hu : (1 : CFT.Hecke K).Unramified w := by intro x _; rfl
-    simpa only [CFT.Hecke.standard, ite_eq_left hu] using
-      ((Place.fin w).basic_eq_one 0 (by simp))
-  | inf w =>
-    by_cases hw : w.IsReal
-    · simp [CFT.Hecke.standard, hw, CFT.Hecke.parityBit_one, Place.Infinity.wave,
-        TruthMines.Core.NumberTheory.Transcendence.Wave.G,
-        TruthMines.Core.NumberTheory.Transcendence.Wave.H_zero,
-        TruthMines.Core.NumberTheory.Transcendence.Wave.gaussian]
-    · simp [CFT.Hecke.standard, hw]
+  exact standard_one_apply_zero v
 
 /-- Small-idele power integrability on `Idele.classSlice K`:
 for every `R > 0` and `ε > 0`, `1_{|t| ≤ R} |t|_{𝔸_K}^ε` is integrable with respect to

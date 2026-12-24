@@ -4,8 +4,6 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RowVolume
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.LocalRowJacobian
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.IntegralMatrix
-public import Mathlib.MeasureTheory.Integral.Marginal
-public import Mathlib.LinearAlgebra.Matrix.Transvection
 
 import Mathlib.MeasureTheory.Group.LIntegral
 

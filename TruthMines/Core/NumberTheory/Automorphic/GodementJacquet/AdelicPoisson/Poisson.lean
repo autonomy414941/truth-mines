@@ -24,7 +24,8 @@ noncomputable section
 
 variable {I K : Type*} [Fintype I] [Field K] [NumberField K]
 
-private theorem vecFourier_add {f g : (I → Adele K) → ℂ}
+/-- Additivity of the adelic vector Fourier transform on integrable tests. -/
+theorem vecFourier_add {f g : (I → Adele K) → ℂ}
     (hf : Integrable f (dxVec I K)) (hg : Integrable g (dxVec I K)) :
     vecFourier I K (f + g) = vecFourier I K f + vecFourier I K g := by
   funext y
@@ -40,7 +41,8 @@ private theorem vecFourier_add {f g : (I → Adele K) → ℂ}
   simp only [add_mul, Pi.add_apply]
   exact integral_add hf' hg'
 
-private theorem vecFourier_smul (c : ℂ) (f : (I → Adele K) → ℂ) :
+/-- Complex scalar covariance of the adelic vector Fourier transform. -/
+theorem vecFourier_smul (c : ℂ) (f : (I → Adele K) → ℂ) :
     vecFourier I K (c • f) = c • vecFourier I K f := by
   ext y
   simp [vecFourier, smul_eq_mul, mul_assoc, integral_const_mul]

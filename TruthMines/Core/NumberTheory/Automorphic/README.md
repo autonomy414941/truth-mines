@@ -930,9 +930,9 @@ idèle class group are not included. The
 character is independent of the adelic matrix; an [explicit standard
 test](Global/MirabolicEisenstein/StandardTest.lean) gives a simple pole
 at one. For every scalar Tate test tensor, including the existing Hecke standard
-test, rank one at the identity equals the original `Thesis.Z` on the whole plane. In that
-normalization the rank-n residue at one is the scalar standard residue times
-Φ̂(0)/n; the residue at zero is the negative of the same constant times Φ(0)/n.
+test, rank one at the identity equals the original `Thesis.Z` on the whole plane. The
+rank-n residue at one is Φ̂(0)/n times the rank-one residue for
+`standardVectorTest` (whose Fourier value at zero is one); the residue at zero is the negative of the same constant times Φ(0)/n.
 The proof generalizes the [existing Tate inversion argument](../Arith/Thesis/Functional.lean)
 to integral weights while retaining its weight-one specialization. The underlying [matrix Fourier covariance](Global/MirabolicEisenstein/RowFourier.lean)
 and [theta transformation and rapid decay](Global/MirabolicEisenstein/Theta.lean)
@@ -942,6 +942,6 @@ the completed Euler product of a pair of cuspidal representations.
 
 References: [Jacquet and Shalika, *On Euler products and the classification
 of automorphic representations I*](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf)
-and Jacquet's [adelic Epstein/Eisenstein integral](https://mathweb.tifr.res.in/Documents/Publications/Studies/SM_10-Automorphi-Forms-Representation-Theory-and-Arithmetic.pdf#page=188).
+and Jacquet's [classical Gaussian Epstein zeta integral](https://mathweb.tifr.res.in/Documents/Publications/Studies/SM_10-Automorphi-Forms-Representation-Theory-and-Arithmetic.pdf#page=188).
 The analytic proof is adapted from the
 [MIT-licensed source](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/MirabolicEisenstein.lean).
