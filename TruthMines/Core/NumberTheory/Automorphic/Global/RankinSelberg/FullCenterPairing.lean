@@ -103,23 +103,43 @@ private theorem rsCenterProduct_scalar (hn : 0 < n)
     _ = _ := by rw [hc,mul_inv_cancel₀ (show (ω t : ℂ) ≠ 0 by exact_mod_cast ω.ne_zero t),one_mul]
 
 omit [μ.IsHaarMeasure] in
-private theorem rsFullCenterIntegrand_eq_normOne [CompactSpace (normOneIdeleClass K)] (hn : 0 < n)
-    (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (ω₁ ω₂ : Idele K →* Circle)
-    (hf : ∀ t g, f.toFun (scalarAdelicGL n t * g) = (ω₁ t : ℂ) * f.toFun g)
-    (hh : ∀ t g, h.toFun (scalarAdelicGL n t * g) = (ω₂ t : ℂ) * h.toFun g)
-    (hc : ∀ t, (ω₁ t : ℂ) * starRingEnd ℂ (ω₂ t : ℂ) = (ω t : ℂ))
+private theorem rsFullCenterIntegrand_eq_normOneExtension [CompactSpace (normOneIdeleClass K)]
+    (hn : 0 < n)
+    (F : AdelicGL n K → ℂ)
+    (hF : ∀ g : normOneGL n K, F g.val = rsCenterProduct Φ ω f h s g.val)
+    (hcentral : ∀ t g, F (scalarAdelicGL n t * g) = F g)
     (g : normOneGL n K) :
-    rsFullCenterIntegrand Φ ω f h s hn (inverseCoset (rationalFullCenter n K) g.val) =
-      rsCenterProduct Φ ω f h s g.val := by
+    rsFullCenterIntegrand Φ ω f h s hn (inverseCoset (rationalFullCenter n K) g.val) = F g.val := by
   rw [← normOneToFullCenter_inverseCoset hn g,rsFullCenterIntegrand,fullCenterAverage_on_normOne]
   unfold centerOrbitAverage
   have eq (c : normOneIdeleClass K) : rsNormOneIntegrand Φ ω f h s
       (compactCenterTranslate n c (inverseCoset (rationalNormOneGL n K).range g)) =
-        rsCenterProduct Φ ω f h s g.val := by
+        F g.val := by
     induction c using Quotient.ind' with | _ t =>
       rw [compactCenterTranslate_inverseCoset,rsNormOneIntegrand,descend_inverseCoset]
-      exact rsCenterProduct_scalar Φ ω f h s hn hΦ ω₁ ω₂ hf hh hc _ _
+      exact (hF (unitIdeleScalar n t⁻¹ * g)).symm.trans
+        (hcentral (t⁻¹).val g.val)
   simp_rw [eq]; simp
+
+omit [μ.IsHaarMeasure] in
+/-- A central-invariant extension of the determinant-one-modulus integrand is the
+classical full quotient integrand on every representative. Both the ordinary and
+imaginary-norm twisted integrals use this same compact-fiber descent. -/
+theorem rsFullCenterIntegrand_eq_extension [CompactSpace (normOneIdeleClass K)] (hn : 0 < n)
+    (F : AdelicGL n K → ℂ)
+    (hF : ∀ g : normOneGL n K, F g.val = rsCenterProduct Φ ω f h s g.val)
+    (hcentral : ∀ t g, F (scalarAdelicGL n t * g) = F g)
+    (g : AdelicGL n K) :
+    rsFullCenterIntegrand Φ ω f h s hn (inverseCoset (rationalFullCenter n K) g) = F g := by
+  let x := normOneProjection hn g
+  let t := Real.log (determinantModulus n K g)
+  let z : Idele K := realCenterIdele (t / (Module.finrank ℚ K * n))
+  have hg : scalarAdelicGL n z * x.val = g := by
+    change splitCenter n t * (g * (splitCenter n t)⁻¹) = g
+    rw [← mul_assoc,splitCenter_central n t g,mul_assoc,mul_inv_cancel,mul_one]
+  rw [← normOneToFullCenter_projection hn g, normOneToFullCenter_inverseCoset,
+    rsFullCenterIntegrand_eq_normOneExtension Φ ω f h s hn F hF hcentral]
+  exact (hcentral z x.val).symm.trans (congrArg F hg)
 
 omit [μ.IsHaarMeasure] in
 /-- The full-center integrand agrees at *every* adelic representative with the
@@ -132,16 +152,8 @@ theorem rsFullCenterIntegrand_eq_actual [CompactSpace (normOneIdeleClass K)] (hn
     (g : AdelicGL n K) :
     rsFullCenterIntegrand Φ ω f h s hn (inverseCoset (rationalFullCenter n K) g) =
       rsCenterProduct Φ ω f h s g := by
-  let x := normOneProjection hn g
-  let t := Real.log (determinantModulus n K g)
-  let z : Idele K := realCenterIdele (t / (Module.finrank ℚ K * n))
-  have hg : scalarAdelicGL n z * x.val = g := by
-    change splitCenter n t * (g * (splitCenter n t)⁻¹) = g
-    rw [← mul_assoc,splitCenter_central n t g,mul_assoc,mul_inv_cancel,mul_one]
-  rw [← normOneToFullCenter_projection hn g, normOneToFullCenter_inverseCoset,
-    rsFullCenterIntegrand_eq_normOne Φ ω f h s hn hΦ ω₁ ω₂ hf hh hc]
-  exact (rsCenterProduct_scalar Φ ω f h s hn hΦ ω₁ ω₂ hf hh hc z x.val).symm.trans
-    (congrArg (rsCenterProduct Φ ω f h s) hg)
+  exact rsFullCenterIntegrand_eq_extension Φ ω f h s hn _ (fun _ => rfl)
+    (rsCenterProduct_scalar Φ ω f h s hn hΦ ω₁ ω₂ hf hh hc) g
 
 /-- The meromorphic pairing agrees, away from the possible poles, with integration
 on the actual full central adelic quotient. With the compatible central characters

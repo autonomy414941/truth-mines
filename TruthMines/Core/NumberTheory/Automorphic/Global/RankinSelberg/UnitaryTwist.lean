@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CuspPoleCriterion
+public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.FullCenterPairing
 
 /-! # Unitary norm twists and detection of the split central character
 A finite-order central character may be multiplied by any imaginary power of the
@@ -41,6 +42,67 @@ theorem globalRankinSelbergUnitary_eq_integral (hn : 1 ≤ n) {Φ : (Fin n → A
   refine Filter.Eventually.of_forall fun g => ?_
   rw [mirabolicEisensteinUnitaryTwist,show determinantModulus n K g.val = 1 from g.property]
   simp
+
+private theorem scalarModulus_cpow_neg_shift (hn : 1 ≤ n) (τ : ℝ) {x : ℝ} (hx : 0 < x) :
+    ((↑(x^n) : ℂ)) ^ (-mirabolicUnitaryShift n τ) = ((x : ℂ)^((τ : ℂ)*Complex.I))⁻¹ := by
+  have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  calc ((↑(x^n) : ℂ)) ^ (-mirabolicUnitaryShift n τ)
+      = (x : ℂ)^((n : ℂ)*(-mirabolicUnitaryShift n τ)) := by
+          simpa only [Real.rpow_natCast,Complex.ofReal_natCast] using
+            (Complex.cpow_mul_ofReal_nonneg hx.le (n : ℝ) (-mirabolicUnitaryShift n τ)).symm
+    _ = ((x : ℂ)^((τ : ℂ)*Complex.I))⁻¹ := by
+      rw [← Complex.cpow_neg]; congr 1; unfold mirabolicUnitaryShift; field_simp
+
+/-- The central transformation law of the actual generally infinite-order kernel. -/
+theorem mirabolicEisensteinUnitaryTwist_scalarAdelicGL (hn : 1 ≤ n)
+    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (ω : CFT.Hecke K) (τ : ℝ) (t : Idele K) (g : AdelicGL n K) (s : ℂ) :
+    mirabolicEisensteinUnitaryTwist Φ ω τ (scalarAdelicGL n t * g) s =
+      ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ)^((τ : ℂ)*Complex.I))⁻¹ *
+        mirabolicEisensteinUnitaryTwist Φ ω τ g s := by
+  unfold mirabolicEisensteinUnitaryTwist
+  rw [map_mul,show determinantModulus n K (scalarAdelicGL n t) = _ from determinantModulus_scalar n t,
+    Complex.ofReal_mul,Complex.mul_cpow_ofReal_nonneg (pow_nonneg (Idele.moduleCharacter_pos t).le n)
+      (determinantModulus_pos g).le,scalarModulus_cpow_neg_shift hn τ (Idele.moduleCharacter_pos t),
+    mirabolicEisenstein_scalarAdelicGL hn hΦ, mul_inv_rev]
+  ring
+
+/-- The twisted integral is taken on the true full central quotient, with its compact
+center fiber of probability mass one. -/
+theorem globalRankinSelbergUnitary_eq_fullCenter_integral [CompactSpace (normOneIdeleClass K)]
+    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (ω : CFT.Hecke K) (τ : ℝ) (f h : GlobalRapidInput μ) {s : ℂ}
+    (hs : ω = 1 → s + mirabolicUnitaryShift n τ ≠ 0 ∧ s + mirabolicUnitaryShift n τ ≠ 1) :
+    globalRankinSelbergUnitary Φ ω τ f h s =
+      ∫ z, rsFullCenterIntegrand Φ ω f h (s+mirabolicUnitaryShift n τ) hn z
+        ∂fullCenterAutomorphicMeasure hn μ :=
+  globalRankinSelberg_eq_fullCenter_integral Φ ω f h _ hn hΦ hs
+
+omit [μ.IsHaarMeasure] in
+/-- On every representative the integrand is the ordinary product of the two
+automorphic functions and the actual unitary-twisted Eisenstein series, whenever
+the central character of the product equals the character used in that series. -/
+theorem rsUnitaryFullCenterIntegrand_eq_actual [CompactSpace (normOneIdeleClass K)]
+    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (ω : CFT.Hecke K) (τ : ℝ) (f h : GlobalRapidInput μ) (s : ℂ)
+    (hχ : ∀ t g, f.toFun (scalarAdelicGL n t * g) * starRingEnd ℂ (h.toFun (scalarAdelicGL n t * g)) =
+      ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ)^((τ : ℂ)*Complex.I)) *
+        (f.toFun g * starRingEnd ℂ (h.toFun g))) (g : AdelicGL n K) :
+    rsFullCenterIntegrand Φ ω f h (s+mirabolicUnitaryShift n τ) hn
+      (TruthMines.Core.MeasureTheory.InverseCoset.inverseCoset (rationalFullCenter n K) g) =
+        (f.toFun g * starRingEnd ℂ (h.toFun g)) * mirabolicEisensteinUnitaryTwist Φ ω τ g s := by
+  apply rsFullCenterIntegrand_eq_extension Φ ω f h _ hn
+    (fun u => (f.toFun u * starRingEnd ℂ (h.toFun u)) * mirabolicEisensteinUnitaryTwist Φ ω τ u s)
+  · intro x
+    simp only [mirabolicEisensteinUnitaryTwist,show determinantModulus n K x.val = 1 from x.property,
+      Complex.ofReal_one,Complex.one_cpow,one_mul,rsCenterProduct]
+  · intro t x
+    rw [hχ,mirabolicEisensteinUnitaryTwist_scalarAdelicGL hn hΦ]
+    let u := (ω t : ℂ) * (Idele.moduleCharacter t : ℂ)^((τ : ℂ)*Complex.I)
+    have hu : u ≠ 0 := mul_ne_zero (by exact_mod_cast ω.ne_zero t)
+      ((Complex.cpow_ne_zero_iff).mpr (Or.inl (Complex.ofReal_ne_zero.mpr (Idele.moduleCharacter_pos t).ne')))
+    change (u * _) * (u⁻¹ * _) = _
+    rw [mul_mul_mul_comm,mul_inv_cancel₀ hu,one_mul]
 
 theorem globalRankinSelbergUnitary_functional_equation (hn : 1 ≤ n)
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
