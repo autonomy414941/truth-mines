@@ -27,6 +27,16 @@ variable {G : Type*} [Group G]
 abbrev fixedGroup (F : MulAut G) : Subgroup G :=
   F.toMonoidHom.eqLocus (MonoidHom.id G)
 
+namespace Order
+
+/-- For a full period, every group element belongs to the genuine fixed
+subgroup. The order-counting and adelic constructions use this same map. -/
+def orderPeriodPoint (F : MulAut G) (d : ℕ) (hF : F ^ d = 1) (x : G) :
+    fixedGroup (F ^ d) :=
+  ⟨x,by change (F ^ d) x = x; rw [hF]; rfl⟩
+
+end Order
+
 /-- Iterate a fixed point using Mathlib's group-action fixed-point lemma. -/
 theorem apply_pow_of_fixed (F : MulAut G) {a : G} (h : F a = a) (m : ℕ) :
     (F ^ m) a = a := by
@@ -94,6 +104,26 @@ theorem orderedNorm_twisted_conjugate (F : MulAut G) (a x : G) (m : ℕ) :
     have hp : (F ^ m) (F a) = (F ^ (m + 1)) a := by rw [pow_succ, MulAut.mul_apply]
     rw [hp]
     group
+
+/-- Twisted-related points have ordinary conjugate ordered norms. -/
+theorem norm_isConj_of_related (F : MulAut G) (d : ℕ)
+    {x y : fixedGroup (F ^ d)} (hxy : TwistedRelated F d x y) :
+    IsConj (twistedNorm F d (x : G)) (twistedNorm F d (y : G)) := by
+  obtain ⟨a, ha⟩ := hxy
+  apply isConj_iff.mpr
+  refine ⟨(a : G)⁻¹, ?_⟩
+  have hap : (F ^ d) (a : G) = a := a.property
+  rw [← ha, orderedNorm_twisted_conjugate, hap, inv_inv]
+
+/-- Rotation of the ordered cyclic product, also in a noncommutative group. -/
+theorem cyclicNorm_rotate (F : MulAut G) (d : ℕ) (x : G) :
+    x * F (twistedNorm F d x) = twistedNorm F d x * (F ^ d) x := by
+  induction d with
+  | zero => simp [twistedNorm]
+  | succ d ih =>
+    change x * F (twistedNorm F d x * (F ^ d) x) =
+      (twistedNorm F d x * (F ^ d) x) * (F ^ (d+1)) x
+    rw [map_mul, ← mul_assoc, ih, pow_succ', MulAut.mul_apply]
 
 theorem pow_apply_of_lang_equation (F : MulAut G) {a x : G} (ha : F a = a * x) (m : ℕ) :
     (F ^ m) a = a * twistedNorm F m x := by

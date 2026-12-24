@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.GroupLayer
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.GroupTheory.GroupAction.Quotient
 
 /-!
 # Exact stabilizer transport in the Shintani correspondence
@@ -20,9 +21,48 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
 variable {G : Type*} [Group G]
 
+/-- The genuine twisted-conjugation left action. -/
+@[instance_reducible] def frobTwistAction (F : MulAut G) : MulAction G G where
+  smul u x := u * x * (F u)⁻¹
+  one_smul x := by
+    change (1 : G) * x * (F 1)⁻¹ = x
+    simp
+  mul_smul u v x := by
+    change u * v * x * (F (u * v))⁻¹ = u * (v * x * (F v)⁻¹) * (F u)⁻¹
+    rw [map_mul, _root_.mul_inv_rev]
+    group
+
+/-- Its actual action stabilizer is the fixed subgroup of the twisted
+coefficient automorphism, in any group. -/
+theorem stabilizer_frobTwistAction (F : MulAut G) (x : G) :
+    @MulAction.stabilizer G G _ (frobTwistAction F) x = fixedGroup (MulAut.conj x * F) := by
+  ext u
+  change u * x * (F u)⁻¹ = x ↔ x * F u * x⁻¹ = u
+  rw [mul_inv_eq_iff_eq_mul,mul_inv_eq_iff_eq_mul]
+  exact eq_comm
+
 /-- Twisted stabilizer, viewed inside the full group. -/
 def twistedCentralizer (F : MulAut G) (m : ℕ) (x : fixedGroup (F ^ m)) : Subgroup G :=
   fixedGroup (F ^ m) ⊓ ((MulAut.conj (x : G) * F).toMonoidHom.eqLocus (MonoidHom.id G))
+
+/-- A full-period twisted stabilizer is the fixed group of the twisted automorphism. -/
+theorem twistedCentralizer_of_period (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
+    (x : fixedGroup (F ^ m)) :
+    twistedCentralizer F m x = fixedGroup (MulAut.conj (x : G) * F) := by
+  ext z
+  change ((F ^ m) z = z ∧ _) ↔ _
+  simp only [hF, MulAut.one_apply, true_and]
+  rfl
+
+/-- Membership in the full-period twisted centralizer is the usual
+twisted commuting equation, in the actual group. -/
+theorem mem_twistedCentralizer_iff_of_period (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
+    (x : fixedGroup (F ^ m)) (g : G) :
+    g ∈ twistedCentralizer F m x ↔ (x : G) * F g = g * x := by
+  rw [twistedCentralizer_of_period F m hF]
+  change (MulAut.conj (x : G) * F) g = g ↔ _
+  rw [MulAut.mul_apply,MulAut.conj_apply]
+  exact mul_inv_eq_iff_eq_mul
 
 /-- Ordinary centralizer in the base fixed group, embedded in the full
 group. -/

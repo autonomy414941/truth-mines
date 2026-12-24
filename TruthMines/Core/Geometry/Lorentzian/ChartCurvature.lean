@@ -14,8 +14,8 @@ no orthogonal transitivity, vacuum, metric signature, or orbit hypotheses.
 
 @[expose] public section
 
-open Bundle Set
-open scoped Manifold ContDiff BigOperators
+open Bundle Set Filter
+open scoped Manifold ContDiff BigOperators Topology
 
 namespace TruthMines.Core.Geometry.Lorentzian.AtlasChart
 
@@ -121,6 +121,59 @@ theorem connectionSymbol_apply (c : OpenPartialHomeomorph X E)
   rw [show mvfderiv I₀ c p (AtlasChart.field c u p) = u from AtlasChart.push_field c hc u hp,
     show mvfderiv I₀ c p (AtlasChart.field c v p) = v from AtlasChart.push_field c hc v hp] at e
   exact e.symm
+
+/-- The complete native curvature, projected into a genuine coordinate
+frame. The input directions are arbitrary model vectors, not only members of
+the chosen basis used to assemble the connection symbol. -/
+theorem curvatureTensor_chart (c : OpenPartialHomeomorph X E)
+    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
+    (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _))
+    (hreg : ∀ U : Set X, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
+    (ht : D.torsion = 0) {p : X} (hp : p ∈ c.source) (u v w : E) :
+    mvfderiv I₀ c p (CurvatureOperator.curvatureTensor D hreg ht p
+      (field c u p) (field c v p) (field c w p)) =
+      fderiv ℝ (fun y => connectionSymbol b c D (c.symm y) w v) (c p) u -
+      fderiv ℝ (fun y => connectionSymbol b c D (c.symm y) w u) (c p) v +
+      connectionSymbol b c D p (connectionSymbol b c D p w v) u -
+      connectionSymbol b c D p (connectionSymbol b c D p w u) v := by
+  have hsm (a : E) : ContMDiffOn I₀ (𝓘(ℝ,E)).tangent ∞
+      (fun q => TotalSpace.mk' E q (field c a q)) c.source :=
+    fun q hq => (AtlasChart.field_smooth c hc _ hq).contMDiffWithinAt
+  have hdouble (a d k : E) :
+      mvfderiv I₀ c p (CurvatureOperator.along D (field c a)
+        (CurvatureOperator.along D (field c d) (field c k)) p) =
+      fderiv ℝ (fun y => connectionSymbol b c D (c.symm y) k d) (c p) a +
+        connectionSymbol b c D p (connectionSymbol b c D p k d) a := by
+    let Y := CurvatureOperator.along D (field c d) (field c k)
+    have hy : MDifferentiableAt I₀ (𝓘(ℝ,E)).tangent
+        (fun q => TotalSpace.mk' E q (Y q)) p :=
+      (CurvatureOperator.covAction_mdifferentiable D c.open_source
+        (hreg c.source c.open_source) hp _ (hsm k)).clm_bundle_apply
+        (AtlasChart.field_mdifferentiable c hc _ hp)
+    have rule := AtlasChart.projected_covariant_action_vec b c hc D hp Y hy (field c a p)
+    have atY : AtlasConnection.coordinateVelocity c Y p = connectionSymbol b c D p k d := by
+      exact (AtlasChart.connectionSymbol_apply b c hc D hp k d).symm
+    have eq : (fun y => AtlasConnection.coordinateVelocity c Y (c.symm y)) =ᶠ[𝓝 (c p)]
+        (fun y => connectionSymbol b c D (c.symm y) k d) := by
+      filter_upwards [c.open_target.mem_nhds (c.map_source hp)] with y hy
+      exact (AtlasChart.connectionSymbol_apply b c hc D (c.map_target hy) k d).symm
+    have dr : mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (field c a p) =
+      fderiv ℝ (fun y => connectionSymbol b c D (c.symm y) k d) (c p) a := by
+      calc
+        _ = fderiv ℝ (fun y => AtlasConnection.coordinateVelocity c Y (c.symm y)) (c p) a :=
+          AtlasChart.rate c hc hp (AtlasConnection.coordinateVelocity c Y) a
+        _ = _ := congrArg (fun L : E →L[ℝ] E => L a) eq.fderiv_eq
+    change mvfderiv I₀ c p (D Y p (field c a p)) = _
+    rw [rule,dr,atY,show mvfderiv I₀ c p (field c a p) = a from AtlasChart.push_field c hc a hp]
+  rw [CurvatureOperator.curvatureTensor_apply D hreg ht c.open_source hp
+    (field c u) (field c v) (field c w) (hsm u) (hsm v) (hsm w)]
+  have hzero : CurvatureOperator.along D
+      (VectorField.mlieBracket I₀ (field c u) (field c v)) (field c w) p = 0 := by
+    unfold CurvatureOperator.along
+    rw [AtlasChart.field_bracket c hc _ _ hp,map_zero]
+  simp only [CurvatureOperator.curvature,Pi.sub_apply,hzero,sub_zero,map_sub]
+  rw [hdouble u v w,hdouble v u w]
+  abel
 
 private theorem projected_covariant_action (c : OpenPartialHomeomorph X E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)

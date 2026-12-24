@@ -132,7 +132,7 @@ theorem osGrowthNorm_ge_weightedDerivative {n j k : ℕ} (f : Test n)
       (fun i => coordinateAxis (w i))‖ ≤ osGrowthNorm k f :=
   le_csSup (osGrowthValues_bdd k f) ⟨j, hj, x, w, rfl⟩
 
-private theorem max_one_norm_pow_le_osWeight {n : ℕ} (k : ℕ) (x : Fin n → Euclidean4) :
+theorem max_one_norm_pow_le_osWeight {n : ℕ} (k : ℕ) (x : Fin n → Euclidean4) :
     (max 1 ‖x‖) ^ k ≤ osWeight k x := by
   let u := 1 + ∑ j : Fin n, ‖x j‖ ^ 2
   have hu : 0 ≤ u := by dsimp [u]; positivity
