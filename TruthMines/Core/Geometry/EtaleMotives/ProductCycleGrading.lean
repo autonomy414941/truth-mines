@@ -20,7 +20,9 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable {K : Type u} [Field K] {X Y : Scheme.{u}}
 
-private theorem affine_generic_trdeg (R : Type u) [CommRing R] [IsDomain R] [Algebra K R] :
+/-- On an integral affine scheme the generic point has the transcendence degree
+ of the coordinate domain over its ground field. -/
+theorem affine_generic_trdeg (R : Type u) [CommRing R] [IsDomain R] [Algebra K R] :
     pointTranscendenceDegree (Spec.map (CommRingCat.ofHom (algebraMap K R))) (genericPoint (Spec (.of R))) =
       trdeg K R := by
   rw [pointTranscendenceDegree_affine, genericPoint_eq_bot_of_affine]
