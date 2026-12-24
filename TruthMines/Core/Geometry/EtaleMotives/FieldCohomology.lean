@@ -107,34 +107,17 @@ theorem globalSections_surjective_of_epi_isSepClosed (Ω : Type u) [Field Ω] [I
     (Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat.{u} p).mpr inferInstance
   intro g
   have hmem := Presheaf.imageSieve_mem (Spec (.of Ω)).smallEtaleTopology p.hom g
-  obtain ⟨𝒰, h𝒰, hP, hle⟩ := (Scheme.mem_smallGrothendieckTopology _ _).1 hmem
-  obtain ⟨i, ⟨y, hy⟩⟩ := ((Scheme.ofArrows_mem_precoverage_iff _).1 𝒰.mem₀).1 (default : Spec (.of Ω))
-  have : Etale (𝒰.f i) := 𝒰.map_prop i
-  obtain ⟨l, hl, _⟩ := Scheme.exists_fac_of_etale_of_isSepClosed (𝒰.f i) (𝟙 (Spec (.of Ω))) y
-    (by rw [hy]; rfl)
-  let _ : (𝒰.X i).Over (Spec (.of Ω)) := h𝒰.over i
-  let _ : (𝒰.f i).IsOver (Spec (.of Ω)) := h𝒰.isOver_map i
-  let Z : (Spec (.of Ω)).Etale := @Scheme.asOverProp @Etale (𝒰.X i) (Spec (.of Ω)) (h𝒰.over i) (hP i)
-  let f : Z ⟶ terminalEtale (Spec (.of Ω)) :=
-    @Scheme.Hom.asOverProp @Etale (𝒰.X i) (Spec (.of Ω)) (𝒰.f i) (Spec (.of Ω))
-      (h𝒰.over i) ⟨𝟙 (Spec (.of Ω))⟩ (h𝒰.isOver_map i) (hP i)
-      (inferInstance : Etale (𝟙 (Spec (.of Ω))))
-  have hf_eq : (𝒰.X i ↘ Spec (.of Ω)) = 𝒰.f i := by
-    have hcomp := (h𝒰.isOver_map i).1
-    exact hcomp.symm.trans (Category.comp_id (𝒰.f i))
-  let l' : terminalEtale (Spec (.of Ω)) ⟶ Z := MorphismProperty.Over.homMk l (by
-    show l ≫ (𝒰.X i ↘ Spec (.of Ω)) = 𝟙 (Spec (.of Ω))
-    rw [hf_eq]
-    exact hl)
-  have hf_mem : Presheaf.imageSieve p.hom g f := hle _ _ (@Presieve.ofArrows.mk (Spec (.of Ω)).Etale inferInstance _ _ _ _ i)
+  obtain ⟨Z, f, hf_mem, l, hl⟩ :=
+    (Scheme.pointSmallEtale (𝟙 (Spec (.of Ω)))).jointly_surjective _ hmem
+      (Over.homMk (𝟙 (Spec (.of Ω))))
+  let l' : terminalEtale (Spec (.of Ω)) ⟶ Z :=
+    MorphismProperty.Over.homMk l.left (by exact l.w)
   have hid_mem : Presheaf.imageSieve p.hom g (𝟙 (terminalEtale (Spec (.of Ω)))) := by
-    have hcomp : l' ≫ f = 𝟙 (terminalEtale (Spec (.of Ω))) := by
-      apply MorphismProperty.Over.Hom.ext
-      exact hl
+    have hcomp : l' ≫ f = 𝟙 (terminalEtale (Spec (.of Ω))) :=
+      MorphismProperty.Over.Hom.ext (congrArg CommaMorphism.left hl)
     simpa [hcomp] using Sieve.downward_closed _ hf_mem l'
   obtain ⟨x, hx⟩ := hid_mem
-  refine ⟨x, ?_⟩
-  simpa using hx
+  exact ⟨x, by simpa using hx⟩
 
 /-- **Acyclicity of separably closed fields** (Milne Ch. III, §1; cf. Tag 03QU):
 for any separably closed field `Ω`, every `q : ℕ`, and every étale abelian sheaf `F` on `Spec Ω`,

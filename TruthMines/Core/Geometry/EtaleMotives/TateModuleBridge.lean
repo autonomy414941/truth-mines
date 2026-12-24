@@ -46,14 +46,7 @@ noncomputable def muPowTransition (X : Scheme.{u}) (m d : ℕ) :
   (isLimitMuSheaf X m).lift <| KernelFork.ofι (muToGm X (m * d) ≫ gmPowHom X d) <| by
     rw [Category.assoc]
     have hcomm : gmPowHom X d ≫ gmPowHom X m = gmPowHom X (m * d) := by
-      apply Sheaf.hom_ext
-      apply NatTrans.ext
-      funext U
-      apply AddCommGrpCat.hom_ext
-      apply AddMonoidHom.ext
-      intro x
-      change m • (d • x) = (m * d) • x
-      rw [mul_smul]
+      simp [gmPowHom, mul_smul]
     rw [hcomm, muToGm_comp_gmPowHom]
 
 @[simp]

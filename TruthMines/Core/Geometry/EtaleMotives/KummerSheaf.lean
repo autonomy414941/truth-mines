@@ -1,9 +1,13 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.Adjunctions
+public import Mathlib.Algebra.Category.Grp.EquivalenceGroupAddGroup
+public import Mathlib.Algebra.Category.Grp.Kernels
 public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.AlgebraicGeometry.Sites.Etale
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.RingTheory.Etale.StandardEtale
 public import Mathlib.RingTheory.RootsOfUnity.Basic
@@ -126,18 +130,14 @@ lemma laurentRingHomEquivUnits_symm_comp {S T : Type u} [CommRing S] [CommRing T
     (LaurentPolynomial.T 1)) = g.hom (u : S)
   rw [LaurentPolynomial.eval₂_T, zpow_one]
 
+/-- The presheaf of commutative groups `U ↦ Γ(U, 𝒪_U)ˣ` on `Scheme.{u}`, composed from Mathlib's
+`Scheme.Γ` and `CommMonCat.units`. -/
+noncomputable abbrev gmCommGrpPresheaf : Scheme.{u}ᵒᵖ ⥤ CommGrpCat.{u} :=
+  Scheme.Γ.{u} ⋙ forget₂ CommRingCat.{u} CommMonCat.{u} ⋙ CommMonCat.units.{u}
+
 /-- The presheaf of types `U ↦ Γ(U, 𝒪_U)ˣ` on `Scheme.{u}`. -/
-noncomputable def gmTypePresheaf : Scheme.{u}ᵒᵖ ⥤ Type u where
-  obj U := Γ(U.unop, ⊤)ˣ
-  map {U V} f := TypeCat.ofHom (Units.map f.unop.appTop.hom.toMonoidHom)
-  map_id U := by
-    ext u
-    simp
-  map_comp {U V W} f g := by
-    ext u
-    change ((g.unop ≫ f.unop).appTop.hom (u : Γ(U.unop, ⊤)) : Γ(W.unop, ⊤)) =
-      (f.unop.appTop ≫ g.unop.appTop).hom (u : Γ(U.unop, ⊤))
-    exact congrArg (fun φ ↦ φ.hom (u : Γ(U.unop, ⊤))) (Scheme.Hom.comp_appTop g.unop f.unop)
+noncomputable abbrev gmTypePresheaf : Scheme.{u}ᵒᵖ ⥤ Type u :=
+  gmCommGrpPresheaf.{u} ⋙ forget CommGrpCat.{u}
 
 /-- `gmTypePresheaf` is represented by `Spec (ULift ℤ)[T;T⁻¹]`. -/
 noncomputable def gmTypePresheafIsoYoneda :
@@ -168,28 +168,11 @@ lemma isSheaf_gmTypePresheaf_etale :
   rw [isSheaf_iff_isSheaf_of_type]
   exact GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _
 
-/-- The presheaf `U ↦ Additive (Γ(U.left, ⊤)ˣ)` on the small étale site `X.Etale`. -/
-noncomputable def gmPresheaf (X : Scheme.{u}) : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{u} where
-  obj U := AddCommGrpCat.of (Additive (Γ(U.unop.left, ⊤)ˣ))
-  map {U V} f := AddCommGrpCat.ofHom
-    (MonoidHom.toAdditive (Units.map f.unop.left.appTop.hom.toMonoidHom))
-  map_id U := by
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro (u : Additive (Γ(U.unop.left, ⊤)ˣ))
-    change Additive.ofMul (Units.map (Scheme.Hom.appTop (𝟙 U.unop.left)).hom.toMonoidHom
-      (Additive.toMul u)) = u
-    simp
-  map_comp {U V W} f g := by
-    apply AddCommGrpCat.hom_ext
-    apply AddMonoidHom.ext
-    intro (u : Additive (Γ(U.unop.left, ⊤)ˣ))
-    apply Additive.toMul.injective
-    apply Units.ext
-    change ((g.unop.left ≫ f.unop.left).appTop.hom ((Additive.toMul u : Γ(U.unop.left, ⊤)ˣ) : _)) =
-      (f.unop.left.appTop ≫ g.unop.left.appTop).hom ((Additive.toMul u : Γ(U.unop.left, ⊤)ˣ) : _)
-    exact congrArg (fun φ ↦ φ.hom ((Additive.toMul u : Γ(U.unop.left, ⊤)ˣ) : _))
-      (Scheme.Hom.comp_appTop g.unop.left f.unop.left)
+/-- The presheaf `U ↦ Additive (Γ(U.left, ⊤)ˣ)` on the small étale site `X.Etale`, reusing
+`gmCommGrpPresheaf` and `CommGrpCat.toAddCommGrp`. -/
+noncomputable abbrev gmPresheaf (X : Scheme.{u}) : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{u} :=
+  (Scheme.Etale.forget X ⋙ Over.forget X).op ⋙
+    gmCommGrpPresheaf.{u} ⋙ CommGrpCat.toAddCommGrp.{u}
 
 /-- The multiplicative group sheaf `𝔾_m` on the small étale site of `X`. -/
 noncomputable def gmSheaf (X : Scheme.{u}) : Sheaf X.smallEtaleTopology AddCommGrpCat.{u} where
@@ -276,56 +259,43 @@ lemma muToGmPresheaf_comp_gmPowHom (X : Scheme.{u}) (n : ℕ) :
   rw [← ofMul_pow, hζ]
   rfl
 
-/-- `μ_n` is the kernel of `gmPowHom X n` at the level of presheaves. -/
+/-- `μ_n` is the kernel of `gmPowHom X n` at the level of presheaves, proved pointwise from
+`AddCommGrpCat.kernelIsLimit` and `rootsOfUnity_eq_ker` via `evaluationJointlyReflectsLimits`. -/
 noncomputable def isLimitMuPresheaf (X : Scheme.{u}) (n : ℕ) :
-    IsLimit (KernelFork.ofι (muToGmPresheaf X n) (muToGmPresheaf_comp_gmPowHom X n)) := by
-  refine Fork.IsLimit.mk _ (fun s ↦ {
-      app := fun U ↦ AddCommGrpCat.ofHom
-        { toFun := fun x ↦ Additive.ofMul ⟨Additive.toMul (s.ι.app U x), by
-            rw [mem_rootsOfUnity]
-            have hx := congrArg (fun φ : s.pt ⟶ gmPresheaf X ↦ φ.app U x) s.condition
-            let y : Additive (Γ(U.unop.left, ⊤)ˣ) := s.ι.app U x
-            change n • Additive.ofMul (Additive.toMul y) = 0 at hx
-            rw [← ofMul_pow] at hx
-            exact congrArg Additive.toMul hx⟩
-          map_zero' := by
-            apply Additive.toMul.injective
-            apply Subtype.ext
-            let s0 : Additive (Γ(U.unop.left, ⊤)ˣ) := s.ι.app U 0
-            have hz : s0 = 0 := map_zero (s.ι.app U).hom
-            exact congrArg Additive.toMul hz
-          map_add' := fun x y ↦ by
-            apply Additive.toMul.injective
-            apply Subtype.ext
-            let sxy : Additive (Γ(U.unop.left, ⊤)ˣ) := s.ι.app U (x + y)
-            let sx : Additive (Γ(U.unop.left, ⊤)ˣ) := s.ι.app U x
-            let sy : Additive (Γ(U.unop.left, ⊤)ˣ) := s.ι.app U y
-            have ha : sxy = sx + sy := map_add (s.ι.app U).hom x y
-            exact congrArg Additive.toMul ha }
-      naturality := fun U V f ↦ by
-        apply AddCommGrpCat.hom_ext
-        apply AddMonoidHom.ext
-        intro x
-        apply Additive.toMul.injective
-        apply Subtype.ext
-        exact congrArg Additive.toMul (congrArg (fun φ : s.pt.obj U ⟶ (gmPresheaf X).obj V ↦ φ.hom x)
-          (s.ι.naturality f)) })
-    (fun s ↦ by
-      apply NatTrans.ext
-      funext U
-      apply AddCommGrpCat.hom_ext
-      apply AddMonoidHom.ext
-      intro x
-      rfl)
-    (fun s m hm ↦ by
-      apply NatTrans.ext
-      funext U
-      apply AddCommGrpCat.hom_ext
-      apply AddMonoidHom.ext
-      intro x
-      apply Additive.toMul.injective
-      apply Subtype.ext
-      exact congrArg Additive.toMul (congrArg (fun φ : s.pt ⟶ gmPresheaf X ↦ φ.app U x) hm))
+    IsLimit (KernelFork.ofι (muToGmPresheaf X n) (muToGmPresheaf_comp_gmPowHom X n)) :=
+  evaluationJointlyReflectsLimits _ fun U ↦ by
+    let fU := (gmPowHom X n).hom.app U
+    have hmem : ∀ u : Γ(U.unop.left, ⊤)ˣ,
+        Additive.ofMul u ∈ fU.hom.ker ↔ u ∈ rootsOfUnity n Γ(U.unop.left, ⊤) := fun u ↦ by
+      rw [rootsOfUnity_eq_ker, MonoidHom.mem_ker, powMonoidHom_apply]
+      change n • Additive.ofMul u = 0 ↔ u ^ n = 1
+      rw [← ofMul_pow, ofMul_eq_zero]
+    let eU : AddCommGrpCat.of (Additive (rootsOfUnity n Γ(U.unop.left, ⊤))) ≅
+        AddCommGrpCat.of fU.hom.ker :=
+      { hom := AddCommGrpCat.ofHom
+          { toFun := fun ζ ↦ ⟨Additive.ofMul (Additive.toMul ζ : rootsOfUnity n _).1,
+              (hmem _).mpr (Additive.toMul ζ).2⟩
+            map_zero' := rfl
+            map_add' := fun _ _ ↦ rfl }
+        inv := AddCommGrpCat.ofHom
+          { toFun := fun y ↦ Additive.ofMul ⟨Additive.toMul y.1, (hmem _).mp y.2⟩
+            map_zero' := rfl
+            map_add' := fun _ _ ↦ rfl }
+        hom_inv_id := rfl
+        inv_hom_id := rfl }
+    let cU : KernelFork fU :=
+      KernelFork.ofι ((muToGmPresheaf X n).app U)
+        (congrArg (fun φ : muPresheaf X n ⟶ gmPresheaf X ↦ φ.app U)
+          (muToGmPresheaf_comp_gmPowHom X n))
+    have hcU : IsLimit cU :=
+      (AddCommGrpCat.kernelIsLimit fU).ofIsoLimit <| Cone.ext eU.symm fun j ↦ by
+        cases j
+        · rfl
+        · rw [Fork.app_one_eq_ι_comp_left, Fork.app_one_eq_ι_comp_left,
+            Fork.condition, Fork.condition, Limits.comp_zero, Limits.comp_zero, Limits.comp_zero]
+    exact (KernelFork.isLimitMapConeEquiv
+      (KernelFork.ofι (muToGmPresheaf X n) (muToGmPresheaf_comp_gmPowHom X n))
+      ((evaluation X.Etaleᵒᵖ AddCommGrpCat.{u}).obj U)).symm hcU
 
 /-- The sheaf `μ_n` of `n`-th roots of unity on the small étale site of `X`. -/
 noncomputable def muSheaf (X : Scheme.{u}) (n : ℕ) :
@@ -383,11 +353,8 @@ lemma kummerStandardEtalePair_X_pow (R : Type u) [CommRing R] (n : ℕ)
 lemma isUnit_kummerStandardEtalePair_X (R : Type u) [CommRing R] (n : ℕ)
     (hn : IsUnit (n : R)) (u : Rˣ) (hn_pos : 0 < n) :
     IsUnit (kummerStandardEtalePair R n hn u hn_pos).X := by
-  refine IsUnit.of_mul_eq_one
-    ((kummerStandardEtalePair R n hn u hn_pos).X ^ (n - 1) *
-      algebraMap R _ ((u⁻¹ : Rˣ) : R)) ?_
-  rw [← mul_assoc, ← pow_succ', Nat.sub_add_cancel hn_pos,
-    kummerStandardEtalePair_X_pow, ← map_mul, u.mul_inv, map_one]
+  rw [← isUnit_pow_iff hn_pos.ne', kummerStandardEtalePair_X_pow]
+  exact u.isUnit.map (algebraMap R _)
 
 /-- The Kummer cover `Spec R[T]/(T^n - u) ⟶ Spec R` is étale. -/
 instance etale_spec_kummerStandardEtalePair (R : Type u) [CommRing R] (n : ℕ)
@@ -455,17 +422,8 @@ lemma isLocallySurjective_gmPowHom (X : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : 
     rw [Nat.cast_zero, isUnit_zero_iff] at hn
     have hemp : IsEmpty U.left := by
       refine ⟨fun x ↦ ?_⟩
-      let i := U.left.affineCover.idx x
-      obtain ⟨y, _⟩ := U.left.affineCover.covers x
-      have hzero : (0 : Γ(U.left.affineCover.X i, ⊤)) = 1 := by
-        have h := congrArg ((U.left.affineCover.f i ≫ U.hom).appTop.hom) hn
-        simpa using h
-      let y' : PrimeSpectrum Γ(U.left.affineCover.X i, ⊤) :=
-        (U.left.affineCover.X i).isoSpec.hom y
-      have htop : y'.asIdeal = ⊤ := by
-        rw [Ideal.eq_top_iff_one, ← hzero]
-        exact y'.asIdeal.zero_mem
-      exact y'.2.ne_top htop
+      have : Nonempty (⊤ : X.Opens) := ⟨⟨U.hom x, trivial⟩⟩
+      exact zero_ne_one hn
     have hmem : Sieve.ofArrows (fun i : PEmpty.{1} ↦ PEmpty.elim i)
         (fun i : PEmpty.{1} ↦ (PEmpty.elim i : _ ⟶ U)) ∈ X.smallEtaleTopology U := by
       rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
