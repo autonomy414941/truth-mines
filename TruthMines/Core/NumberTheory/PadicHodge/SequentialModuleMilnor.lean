@@ -219,4 +219,30 @@ theorem sequenceTypeFunctor_mittagLeffler_of_finite [∀ n, Finite (M n)] :
   let : Finite ((sequenceTypeFunctor M q).obj j) := (inferInstance : Finite (M j.unop))
   exact Set.toFinite _
 
+section Equiv
+variable {N : ℕ → Type} [∀ n, AddCommGroup (N n)] [∀ n, Module k (N n)]
+variable (r : ∀ n, N (n+1) →ₗ[k] N n) (e : ∀ n, M n ≃ₗ[k] N n)
+variable (he : ∀ n (x : M (n+1)), e n (q n x) = r n (e (n+1) x))
+
+include he in
+theorem sequenceDifference_natural (x : ∀ n, M n) :
+    LinearEquiv.piCongrRight e (sequenceDifference M q x) =
+      sequenceDifference N r (LinearEquiv.piCongrRight e x) := by
+  funext n
+  simp only [sequenceDifference_apply,LinearEquiv.piCongrRight_apply,map_sub,he]
+
+/-- A tower of compatible module equivalences induces the canonical
+comparison on the cokernel model of the first derived inverse limit. -/
+def sequenceLimOneEquiv : sequenceLimOne M q ≃ₗ[k] sequenceLimOne N r :=
+  Submodule.Quotient.equiv _ _ (LinearEquiv.piCongrRight e) (by
+    ext y
+    constructor
+    · rintro ⟨_,⟨x,rfl⟩,rfl⟩
+      exact ⟨LinearEquiv.piCongrRight e x, (sequenceDifference_natural M q r e he x).symm⟩
+    · rintro ⟨x,rfl⟩
+      obtain ⟨z,rfl⟩ := (LinearEquiv.piCongrRight e).surjective x
+      exact ⟨sequenceDifference M q z,⟨z,rfl⟩,sequenceDifference_natural M q r e he z⟩)
+
+end Equiv
+
 end TruthMines.Core.NumberTheory.PadicHodge
