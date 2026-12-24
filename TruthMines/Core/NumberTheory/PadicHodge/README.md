@@ -47,6 +47,22 @@ extends uniquely to a homomorphism `A_cris → S` which maps `w^n / n!` to `γ_n
 representations of `Gal(ℚ̄_p/K)` are called crystalline. Crystalline representations are de Rham, and the Tate twists `ℚ_p(n)` are
 crystalline.
 
+**The semistable period ring `B_st`** (Fontaine). For `C = ℂ_p`, set `u = log([p♭]/p) = log(1 + ξ/p)` in the
+actual de Rham period ring, using the same compatible roots of `p` as above. This element is transcendental over
+the fraction field of `B_cris`. Thus the subalgebra `B_st = B_cris[u] ⊂ B_dR` is a polynomial
+algebra over `B_cris` once the compatible roots are fixed. The subalgebra itself is independent of that choice.
+It carries the Galois action of `B_dR`, Frobenius extending crystalline Frobenius with
+`φ(u) = p u`, and the monodromy derivation `N = -d/du`. Frobenius and monodromy commute with Galois, and
+`N φ = p φ N`. Here we use the negative-derivative convention; Brinon–Conrad §9.2 instead uses the positive sign.
+The sequence `0 → B_cris → B_st → B_st → 0` with last map `N` is exact.
+For every finite `K/ℚ_p`, the fixed ring is `B_st^{G_K} = B_cris^{G_K} = K ∩ B_cris`. The actual invariant
+period module `D_st(V) = (B_st ⊗ V)^{G_K}` has crystalline periods exactly as its monodromy kernel.
+The induced Frobenius of the actual fixed field is an automorphism; the Frobenius actions on both invariant
+period modules are semilinear over it and satisfy the same `N φ = p φ N` relation on `D_st`.
+Crystalline representations are precisely the semistable representations with zero monodromy on their
+actual invariant periods, and semistable representations are de Rham. The converse descends the comparison
+map along evaluation at zero in the actual polynomial presentation.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -84,6 +100,13 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [CrystallinePeriod.lean](CrystallinePeriod.lean) | For `ε` in the Tate module, `log [ε]` is an element of `A_cris` (`periodLog_mem_aCris`), and **`φ(log [ε]) = p log [ε]`** (`frobeniusACris_periodLog`); it is a multiple of `t` by an element of `ℤ_p` (`IsTateGenerator.exists_periodLog_eq`) |
 | [BCris.lean](BCris.lean) | The ring `B_cris = A_cris[1/t]` in `B_dR` (`BCris`, `isLocalizationAway_tCris`), independent of the choice of `t` (`mem_bCris_iff`); its Frobenius endomorphism (`frobeniusBCris`), which commutes with the Galois group (`frobeniusBCris_smul`); **the elements of `B_cris` fixed by the absolute Galois group of `ℚ_p` are those of `ℚ_p`** (`forall_smul_eq_iff_bCris`) |
 | [CrystallineRepresentation.lean](CrystallineRepresentation.lean) | For `K` finite over `ℚ_p`: `B_cris^{G_K} = K ∩ B_cris` (`isInvariant_bCris`), `D_cris(V)` (`crystallineModule`), crystalline representations (`IsCrystalline`); **crystalline representations are de Rham** (`IsCrystalline.isDeRham`); the powers of the cyclotomic character are crystalline (`isCrystalline_of_forall_apply_eq_cyc_zpow_smul`) |
+| [BoundedPeriodSeries.lean](BoundedPeriodSeries.lean) | The actual bounded series ring `W(𝒪♭)[[ξ/p]] ⊂ B_dR⁺` (`boundedPeriodRing`); `A_cris` lies in this ring (`aCris_le_boundedPeriodRing`); separation and division by uniformizer powers |
+| [SemistableLogarithm.lean](SemistableLogarithm.lean) | The actual logarithm `u = log([p♭]/p)` (`semistableLog`); multiplication by `u` sends every nonzero bounded series outside the bounded ring (`semistableLog_mul_not_mem`) |
+| [SemistableTranscendence.lean](SemistableTranscendence.lean) | For `C = ℂ_p`: fractional nonmembership, actual change-of-root logarithm translation and Galois translation by an element of `B_cris`, and **`u` transcendental over `Frac(B_cris)`** (`transcendental_semistableLog`) |
+| [SemistableRing.lean](SemistableRing.lean) | The actual subalgebra `B_st` (`BSt`), its actual fraction-ring localization and polynomial isomorphism (`isFractionRing_crystallineFractionField`, `semistablePolynomialEquiv`), independence of the root choice (`bSt_eq_adjoin_of_untilt_eq`), commuting Galois and Frobenius actions, monodromy and **`N φ = p φ N`** (`monodromyBSt_frobenius`); the exact sequence and surjective monodromy (`monodromyBSt_exact`, `monodromyBSt_surjective`) |
+| [SemistableRepresentation.lean](SemistableRepresentation.lean) | For `K` finite over `ℚ_p`: the fixed ring (`isInvariant_bSt`), the actual invariant module `semistableModule`, **crystalline implies semistable implies de Rham** (`IsCrystalline.isSemistable`, `IsSemistable.isDeRham`), and **crystalline periods are exactly the monodromy-zero semistable periods** (`semistableMonodromy_exact`) |
+| [SemistableFrobenius.lean](SemistableFrobenius.lean) | The actual crystalline Frobenius fixes `ℚ_p` (`frobeniusBCris_algebraMap_padic`), is an automorphism of the actual finite fixed field (`frobeniusCrystallineBaseEquiv`); the induced semilinear Frobenius on `D_cris` and `D_st` (`crystallineFrobenius_semilinear`, `semistableFrobenius_semilinear`), and **`N φ = p φ N` on actual invariant periods** (`semistableMonodromy_frobenius`) |
+| [SemistableCriterion.lean](SemistableCriterion.lean) | The natural comparison base-change square with the actual invariant modules (`semistableComparison_square`), and **crystalline if and only if semistable with zero monodromy** (`isCrystalline_iff_isSemistable_monodromy_zero`) via descent of the bijective comparison map |
 
 ## Generality
 
@@ -93,12 +116,13 @@ is a field.
 
 The Galois action is stated for `integers ℂ_[p]`, on which `Arith/Local` defines the action of `GQp p`.
 
-The statements about `D_B`, `D_dR`, `D_HT` and `D_cris` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
+The statements about `D_B`, `D_dR`, `D_HT`, `D_cris` and `D_st` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
 representation, is not assumed.
 
 Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
-weights, the ring `B_st`, and, for `B_cris`, Fontaine's theorems that `B_cris^{G_K}` is the maximal unramified extension of `ℚ_p` in `K` and
-that `B_cris` is a regular ring, and the action of `φ` on `D_cris(V)`.
+weights, Fontaine's identification of `B_cris^{G_K}` with the maximal unramified extension of `ℚ_p` in `K`, regularity of
+`B_cris` and `B_st`, invertibility of Frobenius on admissible period modules, injectivity of `K ⊗_{K₀} B_st → B_dR`,
+the crystalline fundamental exact sequence for `1-φ`, and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
 
 
 ## Continuous Galois Kummer theory (Track 12.2)
@@ -143,8 +167,10 @@ The canonical coefficient map induces the isomorphism
 
 This is the localization comparison of Neukirch–Schmidt–Wingberg,
 *Cohomology of Number Fields*, 2.7.11. It includes arbitrary absolute
-Galois groups with the Krull topology; it does not assert an
-inverse-limit comparison with finite-level cohomology in higher degrees.
+Galois groups with the Krull topology in the current universe-zero
+continuous-cohomology interface (the group and field are in `Type`).
+The localization proof itself does not assert a finite-level inverse-limit
+comparison in higher degrees; that is a separate theorem below.
 
 * [ContinuousCochainScalarMap.lean](ContinuousCochainScalarMap.lean)
   constructs the coefficient map on Mathlib's actual homogeneous
@@ -167,7 +193,8 @@ inverse-limit comparison with finite-level cohomology in higher degrees.
   [AdicFiniteFreeLattice.lean](AdicFiniteFreeLattice.lean) proves the
   embedding, integral range and uniform denominator theorem for every
   finite free lattice with its usual topology, and joint continuity of
-  its scalar-extended action.
+  its scalar-extended action whenever the original action is jointly
+  continuous.
 * [AdicCohomologyBaseChange.lean](AdicCohomologyBaseChange.lean) gives the
   complete native comparison (`adicContinuousCohomologyBaseChange` and
   `absoluteAdicCohomologyBaseChange`). The pure tensor formula gives
@@ -178,6 +205,76 @@ inverse-limit comparison with finite-level cohomology in higher degrees.
   integral Tate module and its scalar extension, using the existing
   primitive tower (`absoluteRationalTateCohomologyEquiv`).
 
+
+### The all-degree continuous Milnor sequence
+
+For a locally compact topological group G acting jointly continuously on
+each discrete stage A_m of a countable coefficient tower with surjective
+equivariant transitions, A = lim_m A_m is the actual compatible-sequence
+representation with its product-subspace topology. For every n ≥ 0,
+
+    0 → lim¹_m H^n_cont(G,A_m) → H^(n+1)_cont(G,A)
+      → lim_m H^(n+1)_cont(G,A_m) → 0
+
+is a short exact sequence. The countable lim¹ term is the standard
+cokernel of the product difference map x_m - q_m(x_(m+1)). The
+right map is the native cohomology map of every coefficient projection,
+and the left map is induced by the actual long exact homology
+connecting homomorphism. The degree-zero comparison is an isomorphism.
+If the preceding stage cohomology tower is Mittag–Leffler (in particular
+if its stages are finite), the first derived limit vanishes and the
+positive-degree comparison is also an isomorphism. The coefficient
+surjectivity hypothesis does not say that transition maps on cohomology
+are surjective, and arbitrary absolute Galois cohomology need not be finite.
+
+* [SequentialModuleMilnor.lean](SequentialModuleMilnor.lean) establishes
+  the difference map, its compatible-sequence kernel, and Mittag–Leffler
+  vanishing even for nonsurjective transitions, using the actual
+  functorial eventual-range theorem on affine difference equations.
+* [ProductCochainComplex.lean](ProductCochainComplex.lean) uses the existing
+  exact-product theorem (AB4*) for modules to compare the homology of the
+  termwise categorical product with the product of the actual homology
+  modules. [SequentialCochainComplex.lean](SequentialCochainComplex.lean)
+  forms the native short exact sequence of complexes. The homology
+  comparison carries its difference map to the actual stage homology
+  difference map.
+* [MilnorCochainExact.lean](MilnorCochainExact.lean) builds the positive
+  degree short exact sequence of modules, the degree-zero equivalence,
+  and the Mittag–Leffler equivalence, using the native long exact
+  homology sequence without assuming a comparison.
+* [ContinuousCochainSurjectivity.lean](ContinuousCochainSurjectivity.lean)
+  lifts continuous families through discrete coefficient quotients and
+  proves surjectivity on the actual invariant homogeneous cochains:
+  evaluate at the identity, lift the remaining continuous function,
+  then reconstruct its jointly continuous equivariant orbit.
+  [ContinuousResolutionLimit.lean](ContinuousResolutionLimit.lean)
+  lifts compatible continuous families to the actual limit, inductively
+  using continuity of evaluation and currying.
+* [ContinuousCochainLimit.lean](ContinuousCochainLimit.lean) identifies the
+  actual native continuous cochain complex with the compatible-sequence
+  complex, preserving every projection. It also establishes the
+  naturality of the exact forgetful cohomology comparison.
+* [ContinuousCohomologyMilnor.lean](ContinuousCohomologyMilnor.lean)
+  proves the full native sequence (`nativeContinuousMilnorShortExact`)
+  and the canonical formula for each projection
+  (`nativeMilnorProjection_coordinate`), together with the native
+  degree-zero, Mittag–Leffler and finite-stage cohomology comparisons.
+* [ContinuousCohomologyRestrictScalars.lean](ContinuousCohomologyRestrictScalars.lean)
+  identifies every native cohomology module under an equivariant
+  topological additive isomorphism compatible with scalar restriction.
+  [TateCohomologyMilnor.lean](TateCohomologyMilnor.lean) applies this to
+  the actual root inverse-limit representation and its adic scalars:
+  the native adic continuous cohomology of the genuine Tate lattice is
+  the middle term, with scalars restricted to the integers
+  (`absoluteAdicTateMilnorShortExact`).
+
+References: Neukirch–Schmidt–Wingberg, [*Cohomology of Number Fields*,
+Theorem 2.7.5 and Corollary 2.7.6](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=155);
+U. Jannsen, [*Continuous étale cohomology*](https://epub.uni-regensburg.de/26684/1/jannsen12.pdf),
+Math. Ann. 280 (1988), 207–245, Sections 1–2. These are statements about
+continuous Galois cohomology, not the global geometric comparison,
+Poincaré duality, or the cycle-class map.
+
 ## References
 
 - J.-M. Fontaine, *Sur certains types de représentations p-adiques du groupe de Galois d'un corps local; construction d'un
@@ -187,3 +284,6 @@ inverse-limit comparison with finite-level cohomology in higher degrees.
 - J. Tate, *p-divisible groups*, Proc. Conf. Local Fields (Driebergen, 1966), 158–183.
 - S. Sen, *On automorphisms of local fields*, Ann. of Math. 90 (1969), 33–46.
 - J. Ax, *Zeros of polynomials over local fields — the Galois action*, J. Algebra 15 (1970), 417–428.
+
+- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, §§6.1.3, 6.3, Proposition 6.11, Lemma 6.12, Theorem 6.13 and Propositions 6.16–6.17.
+- O. Brinon and B. Conrad, [*CMI Summer School Notes on p-adic Hodge Theory*](https://math.stanford.edu/~conrad/papers/notes.pdf), §9.2.
