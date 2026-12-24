@@ -554,15 +554,6 @@ theorem isFiniteMeasure_metricVolumeMeasure [CompactSpace M] [T2Space M]
   have hmeas : Measurable (fun x => ENNReal.ofReal (ρ i.1 x)) :=
     (ENNReal.continuous_ofReal.comp (ρ i.1).contMDiff.continuous).measurable
   rw [chartMeasure_lintegral g he hmeas]
-  have hcomp : IsCompact (tsupport (ρ i.1)) := (isClosed_tsupport _).isCompact
-  have hK_comp : IsCompact (((chartAt H i.1).extend I) '' tsupport (ρ i.1)) :=
-    hcomp.image_of_continuousOn
-      (((chartAt H i.1).contMDiffOn_extend (I := I) he).continuousOn.mono (hsub i.1))
-  have hK_sub : ((chartAt H i.1).extend I) '' tsupport (ρ i.1) ⊆
-      ((chartAt H i.1).extend I).target := by
-    rintro _ ⟨p, hp, rfl⟩
-    exact ((chartAt H i.1).extend I).map_source
-      (((chartAt H i.1).extend_source (I := I)).symm ▸ hsub i.1 hp)
   have hρ_int := chartMeasure_integrable_of_hasCompactSupport g he
     (ρ i.1).contMDiff.continuous (HasCompactSupport.of_compactSpace _) (hsub i.1)
   have hlt := hρ_int.hasFiniteIntegral

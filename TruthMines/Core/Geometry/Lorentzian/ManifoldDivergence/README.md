@@ -13,7 +13,7 @@ parallel metric proxies or re-implemented partitions of unity:
 
 * `TruthMines.Core.Geometry.Lorentzian.Basic` (`PseudoRiemannianMetric`,
   `LorentzianMetric`), `ChartIndex` (`ChartMetricGram.gram`,
-  `ChartMetricGram.gram_unit`), `LeviCivitaChart` (`Compatible`, `koszul`),
+  `ChartMetricGram.gram_unit`, `ChartMetricGram.raise_components`), `LeviCivitaChart` (`Compatible`, `koszul`),
   `ChartFrame` (`constVector_bracket`), `ConnectionCoefficients` (`differentiate_coefficients`),
   `NullOptics.Expansion` (`expansion`), `TruthMines.Core.Analysis.CompactTests`
   (`IsC1TestOn`), and `TruthMines.Core.LinearAlgebra.Determinant.Jacobi`
@@ -21,7 +21,7 @@ parallel metric proxies or re-implemented partitions of unity:
 * Mathlib's `ModelWithCorners` (including the half-space model `𝓡∂ (m + 1)` and
   boundaryless model `𝓘(ℝ, EuclideanSpace ℝ (Fin n))`),
   `ModelWithCorners.extendCoordChange` (and `contDiffOn_extendCoordChange`,
-  `uniqueDiffOn_extendCoordChange_source`, `extendCoordChange_source_mem_nhdsWithin`,
+  `extendCoordChange_source_mem_nhdsWithin`,
   `isInvertible_fderivWithin_extendCoordChange`), `isInvertible_mfderiv_extend`,
   `SmoothPartitionOfUnity`, `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
   `MeasureTheory.IntegrableOn.of_forall_sdiff_eq_zero`,
@@ -33,7 +33,7 @@ parallel metric proxies or re-implemented partitions of unity:
   `ModelWithCorners.contDiffWithinAt_extendCoordChange`, `ContDiffOn.abs` /
   `ContDiffOn.sqrt`, `HasFDerivWithinAt.abs_of_neg` / `abs_of_pos`,
   `TangentBundle.symmL_trivializationAt` /
-  `continuousLinearMapAt_trivializationAt`,
+  `TangentBundle.symmL_trivializationAt_eq_core` / `hom_trivializationAt_apply`,
   `SmoothBumpFunction.nhds_basis_tsupport`, `ContMDiff.continuous_tangentMap`,
   `extChartAt_target_subset_closure_interior`, `continuousAt_extChartAt_symm`,
   `ModelWithCorners.isInteriorPoint_iff_of_mem_atlas`,

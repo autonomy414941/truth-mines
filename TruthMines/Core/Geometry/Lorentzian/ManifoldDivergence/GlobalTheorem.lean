@@ -838,12 +838,13 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
   -- Christoffel symbols `Γ i j k = b.repr (cov (E_fld j) p (E_fld i p)) k`.
   let b := chartBasis he hp
   let Γ : Fin n → Fin n → Fin n → ℝ := fun i j k => b.repr (cov (E_fld j) p (E_fld i p)) k
-  have hG_inv_mul : G (e.extend I p) * (G (e.extend I p))⁻¹ = 1 :=
-    Matrix.mul_nonsing_inv _ hG_unit
+  have hgram_eq : ChartMetricGram.gram g p b = G (e.extend I p) := by
+    ext j k
+    exact hbasis_gram p hp j k
   have hG_inv_symm : ((G (e.extend I p))⁻¹).IsSymm :=
     (Matrix.transpose_nonsing_inv _).trans (by rw [hG_symm.eq])
   have hkoszul_coord : ∀ i j l : Fin n,
-      2 * ∑ k : Fin n, Γ i j k * G (e.extend I p) k l =
+      2 * g.form p (cov (E_fld j) p (E_fld i p)) (b l) =
         fderivWithin ℝ (fun y => G y j l) (range I) (e.extend I p) (EuclideanSpace.single i 1) +
         fderivWithin ℝ (fun y => G y l i) (range I) (e.extend I p) (EuclideanSpace.single j 1) -
         fderivWithin ℝ (fun y => G y i j) (range I) (e.extend I p) (EuclideanSpace.single l 1) := by
@@ -852,14 +853,8 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       (hE_md i p hpU) (hE_md j p hpU) (hE_md l p hpU)
     rw [hE_bracket j l, hE_bracket i l, hE_bracket i j] at hk
     simp only [map_zero, zero_apply, sub_zero, add_zero] at hk
-    rw [hrate_G, hrate_G, hrate_G] at hk
-    rw [← hk]
-    congr 1
-    have hrep : cov (E_fld j) p (E_fld i p) = ∑ k : Fin n, Γ i j k • b k :=
-      (b.sum_repr (cov (E_fld j) p (E_fld i p))).symm
-    rw [hrep, map_sum, sum_apply]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [map_smul, smul_apply, smul_eq_mul, hE_basis l p hpU, hbasis_gram p hp k l]
+    rw [hrate_G, hrate_G, hrate_G, hE_basis l p hpU] at hk
+    exact hk
   have htrace_Γ : ∀ j : Fin n,
       ∑ i : Fin n, Γ i j i =
         (2 : ℝ)⁻¹ * ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ i l *
@@ -870,48 +865,32 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
           ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ i l *
             fderivWithin ℝ (fun y => G y l i) (range I) (e.extend I p) (EuclideanSpace.single j 1) := by
       have hLHS :
-          ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ l i *
-            (2 * ∑ k : Fin n, Γ i j k * G (e.extend I p) k l) =
+          ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ i l *
+            (2 * g.form p (cov (E_fld j) p (E_fld i p)) (b l)) =
           2 * ∑ i : Fin n, Γ i j i := by
-        calc
-          ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ l i *
-              (2 * ∑ k : Fin n, Γ i j k * G (e.extend I p) k l)
-            = 2 * ∑ i : Fin n, ∑ k : Fin n, Γ i j k *
-                (∑ l : Fin n, G (e.extend I p) k l * (G (e.extend I p))⁻¹ l i) := by
-              rw [Finset.mul_sum]
-              refine Finset.sum_congr rfl fun i _ => ?_
-              simp_rw [mul_left_comm _ (2 : ℝ), ← Finset.mul_sum]
-              congr 1
-              simp_rw [Finset.mul_sum]
-              rw [Finset.sum_comm]
-              refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
-          _ = 2 * ∑ i : Fin n, ∑ k : Fin n, Γ i j k * (1 : Matrix (Fin n) (Fin n) ℝ) k i := by
-              congr 1
-              refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => ?_
-              congr 1
-              exact congrFun (congrFun hG_inv_mul k) i
-          _ = 2 * ∑ i : Fin n, Γ i j i := by
-              congr 1
-              refine Finset.sum_congr rfl fun i _ => by simp [Matrix.one_apply]
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        have hraise := congrFun (ChartMetricGram.raise_components g p b (cov (E_fld j) p (E_fld i p))) i
+        rw [hgram_eq] at hraise
+        change (Matrix.mulVec (G (e.extend I p))⁻¹ (fun l => g.form p (cov (E_fld j) p (E_fld i p)) (b l))) i =
+          Γ i j i at hraise
+        rw [← hraise, Matrix.mulVec, dotProduct, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun l _ => by ring
       rw [← hLHS]
       simp_rw [hkoszul_coord, mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
       have hcancel :
-          ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ l i *
+          ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ i l *
             fderivWithin ℝ (fun y => G y j l) (range I) (e.extend I p) (EuclideanSpace.single i 1) =
-          ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ l i *
+          ∑ i : Fin n, ∑ l : Fin n, (G (e.extend I p))⁻¹ i l *
             fderivWithin ℝ (fun y => G y i j) (range I) (e.extend I p) (EuclideanSpace.single l 1) := by
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => ?_
-        have h1 : (G (e.extend I p))⁻¹ i l = (G (e.extend I p))⁻¹ l i :=
-          congrFun (congrFun hG_inv_symm.eq l) i
+        have h1 : (G (e.extend I p))⁻¹ l i = (G (e.extend I p))⁻¹ i l :=
+          congrFun (congrFun hG_inv_symm.eq i) l
         have h2 : (fun y => G y j i) = (fun y => G y i j) := by
           funext y; exact congrFun (congrFun (chartGram_isSymm g e y).eq i) j
         rw [h1, h2]
       rw [hcancel, add_sub_cancel_left]
-      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun l _ => ?_
-      have hsym := congrFun (congrFun hG_inv_symm.eq i) l
-      simp only [Matrix.transpose_apply] at hsym
-      rw [hsym]
     linarith
   -- Compute `∂_j (chartVolumeDensity g e)` via Jacobi's formula from `Algebra.lean`.
   have hG_fd : ∀ a c : Fin n,
