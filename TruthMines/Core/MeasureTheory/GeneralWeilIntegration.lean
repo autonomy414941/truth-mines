@@ -189,4 +189,40 @@ theorem quotientMeasureLCSC_eq_compactOpen (K : Subgroup G)
     lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf)).symm
 
 
+/-- A normalized cutoff can always be made everywhere finite without
+changing the exact fiber mass. -/
+theorem exists_finite_normalizedCutoff
+    (η : Measure H) [η.IsHaarMeasure] [IsMulRightInvariant η]
+    (hH : IsClosed (H : Set G)) :
+    ∃ c : G → ℝ≥0∞, Measurable c ∧ (∀ x, c x < ∞) ∧
+      ∀ x, (∫⁻ u : H, c (u.val*x) ∂η) = 1 := by
+  obtain ⟨a,ha,ha1⟩ := exists_normalizedCutoff H η hH
+  let c (x : G) := if a x = ∞ then 0 else a x
+  have hc : Measurable c := Measurable.ite (measurableSet_eq_fun ha measurable_const) measurable_const ha
+  refine ⟨c,hc,fun x => ?_,fun g => ?_⟩
+  · by_cases hx : a x = ∞ <;> simp [c,hx,lt_top_iff_ne_top]
+  · rw [← ha1 g]
+    apply lintegral_congr_ae
+    have hf : Measurable (fun u : H => a (u.val*g)) := ha.comp (measurable_subtype_coe.mul measurable_const)
+    have hF := ae_lt_top hf (by rw [ha1]; exact ENNReal.one_ne_top)
+    filter_upwards [hF] with u hu
+    simp [c,hu.ne]
+
+
+
+/-- Any measurable normalized cutoff gives the canonical Weil quotient measure. -/
+theorem quotientMeasureLCSC_eq_cutoff (μ : Measure G) (η : Measure H)
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [η.IsHaarMeasure] [IsMulRightInvariant η]
+    (hH : IsClosed (H : Set G)) {c : G → ℝ≥0∞} (hc : Measurable c)
+    (hc₁ : ∀ x, (∫⁻ u : H, c (u.val*x) ∂η) = 1) :
+    (μ.withDensity c).map (inverseCoset H) = quotientMeasureLCSC H μ η hH := by
+  let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
+  let : SecondCountableTopology H :=
+    (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
+  let : IsInvInvariant η := TruthMines.Core.HaarFactorization.invInvariant_of_left_right η
+    (Classical.arbitrary (TopologicalSpace.PositiveCompacts H))
+  exact quotientMeasureLCSC_unique H μ η hH _
+    (fun hf => lintegral_of_normalizedCutoff H μ η hc hc₁ hf)
+
+
 end TruthMines.Core.MeasureTheory.Weil
