@@ -4,8 +4,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.AdicDegreeZero
 public import TruthMines.Core.Geometry.EtaleMotives.AdicChangeCoefficients
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteEtaleSchemes
 public import Mathlib.RepresentationTheory.Invariants
-public import Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter
-public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import TruthMines.Core.Geometry.EtaleMotives.AbsoluteCyclotomicCharacter
 
 /-!
 # Geometric Galois actions on adic cohomology
@@ -194,30 +193,6 @@ theorem integralToRational_geometric (n : ℕ) (σ : Ω ≃ₐ[K] Ω)
     geometricCohomologyRepresentation K Ω f ℚ_[l] n σ
       (integralToRational l (geometricScheme K Ω f) n x) :=
   integralToRational_natural l (geometricAutomorphism K Ω f σ) n x
-
-/-- The native cyclotomic character on a separable closure with the
-coefficient prime invertible. Outside this domain Mathlib's unrestricted
-character has a fallback when primitive roots are missing; the present
-interface always has the requisite roots. -/
-def geometricCyclotomicCharacter [IsSepClosure K Ω] [NeZero (l : Ω)] : (Ω ≃ₐ[K] Ω) →* ℤ_[l]ˣ :=
-  (cyclotomicCharacter Ω l).comp (MulSemiringAction.toRingAut (Ω ≃ₐ[K] Ω) Ω)
-
-theorem geometricCyclotomicCharacter_continuous [IsSepClosure K Ω] [NeZero (l : Ω)] :
-    Continuous (geometricCyclotomicCharacter K Ω l) :=
-  cyclotomicCharacter.continuous l K Ω
-
-lemma geometricCyclotomicCharacter_spec [IsSepClosure K Ω] [NeZero (l : Ω)]
-    (σ : Ω ≃ₐ[K] Ω) {n : ℕ} (ζ : Ω) (hζ : ζ ^ l ^ n = 1) :
-    σ ζ = ζ ^ ((geometricCyclotomicCharacter K Ω l σ).val.toZModPow n).val := by
-  have : IsSepClosed Ω := IsSepClosure.sep_closed K
-  have : ∀ i : ℕ, HasEnoughRootsOfUnity Ω (l ^ i) :=
-    fun i => IsSepClosed.hasEnoughRootsOfUnity_pow Ω l i
-  exact cyclotomicCharacter.spec l σ.toRingEquiv ζ hζ
-
-/-- Rational scalar form of the cyclotomic character. -/
-def rationalCyclotomicCharacter [IsSepClosure K Ω] [NeZero (l : Ω)] : (Ω ≃ₐ[K] Ω) →* ℚ_[l]ˣ :=
-  (Units.map (algebraMap ℤ_[l] ℚ_[l]).toMonoidHom).comp
-    (geometricCyclotomicCharacter K Ω l)
 
 /-- The action on cohomology twisted by the integer power of the cyclotomic
 character, i.e. the usual representation model using a generator of the

@@ -27,12 +27,12 @@ section AdditiveTransport
 variable {R S G : Type} [CommRing R] [TopologicalSpace R] [CommRing S] [TopologicalSpace S]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable {X : TopRep R G} {Y : TopRep S G}
-variable (e : X ≃+ Y) (hc : Continuous e)
+variable (e : X →+ Y) (hc : Continuous e)
   (he : ∀ (g : G) (x : X), e (X.ρ g x) = Y.ρ g (e x))
 
 /-- Transport a continuous inhomogeneous cocycle along an equivariant
-continuous additive isomorphism, without equating the scalar rings. -/
-def additiveCocycleTransport (z : topologicalCocycles X) : topologicalCocycles Y :=
+continuous additive homomorphism, without equating the scalar rings. -/
+def additiveCocycleMap (z : topologicalCocycles X) : topologicalCocycles Y :=
   ⟨⟨fun g => e (z.val g), by
     rw [mem_cocycles₁_iff]
     intro g h
@@ -42,6 +42,75 @@ def additiveCocycleTransport (z : topologicalCocycles X) : topologicalCocycles Y
     rw [hz, map_add, he]⟩, hc.comp z.prop⟩
 
 omit [IsTopologicalGroup G] in
+@[simp] theorem additiveCocycleMap_apply (z : topologicalCocycles X) (g : G) :
+    (additiveCocycleMap e hc he z).val g = e (z.val g) := rfl
+
+omit [IsTopologicalGroup G] in
+theorem additiveCocycleMap_class_eq {z w : topologicalCocycles X}
+    (h : topologicalClassMk X z = topologicalClassMk X w) :
+    topologicalClassMk Y (additiveCocycleMap e hc he z) =
+      topologicalClassMk Y (additiveCocycleMap e hc he w) := by
+  obtain ⟨a,ha⟩ := (topologicalClassMk_eq_iff _ _).1 h
+  apply (topologicalClassMk_eq_iff _ _).2
+  refine ⟨e a, fun g => ?_⟩
+  change e (z.val g) - e (w.val g) = Y.ρ g (e a) - e a
+  rw [← map_sub, ha, map_sub, he]
+
+/-- Map on continuous classes, defined using any representative. -/
+def additiveClassMapFun (x : topologicalClasses X) : topologicalClasses Y :=
+  topologicalClassMk Y (additiveCocycleMap e hc he (topologicalClassMk_surjective X x).choose)
+
+omit [IsTopologicalGroup G] in
+theorem additiveClassMapFun_classMk (z : topologicalCocycles X) :
+    additiveClassMapFun e hc he (topologicalClassMk X z) =
+      topologicalClassMk Y (additiveCocycleMap e hc he z) :=
+  additiveCocycleMap_class_eq e hc he
+    (topologicalClassMk_surjective X (topologicalClassMk X z)).choose_spec
+
+/-- The additive map on continuous classes for an equivariant continuous
+additive homomorphism, possibly between different scalar rings. -/
+def additiveClassMap : topologicalClasses X →+ topologicalClasses Y where
+  toFun := additiveClassMapFun e hc he
+  map_zero' := by
+    rw [← map_zero (topologicalClassMk X), additiveClassMapFun_classMk, ← map_zero (topologicalClassMk Y)]
+    apply congrArg (topologicalClassMk Y)
+    apply Subtype.ext
+    apply Subtype.ext
+    funext g
+    exact map_zero e
+  map_add' x y := by
+    obtain ⟨z,rfl⟩ := topologicalClassMk_surjective X x
+    obtain ⟨w,rfl⟩ := topologicalClassMk_surjective X y
+    rw [← map_add, additiveClassMapFun_classMk,
+      additiveClassMapFun_classMk, additiveClassMapFun_classMk, ← map_add]
+    apply congrArg (topologicalClassMk Y)
+    apply Subtype.ext
+    apply Subtype.ext
+    funext g
+    exact map_add e (z.val g) (w.val g)
+
+omit [IsTopologicalGroup G] in
+theorem additiveClassMap_classMk (z : topologicalCocycles X) :
+    additiveClassMap e hc he (topologicalClassMk X z) =
+      topologicalClassMk Y (additiveCocycleMap e hc he z) :=
+  additiveClassMapFun_classMk e hc he z
+
+end AdditiveTransport
+
+section AdditiveEquivalence
+
+variable {R S G : Type} [CommRing R] [TopologicalSpace R] [CommRing S] [TopologicalSpace S]
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+variable {X : TopRep R G} {Y : TopRep S G}
+variable (e : X ≃+ Y) (hc : Continuous e)
+  (he : ∀ (g : G) (x : X), e (X.ρ g x) = Y.ρ g (e x))
+
+/-- Transport a continuous cocycle along a continuous equivariant additive
+equivalence. -/
+def additiveCocycleTransport (z : topologicalCocycles X) : topologicalCocycles Y :=
+  additiveCocycleMap e.toAddMonoidHom hc he z
+
+omit [IsTopologicalGroup G] in
 @[simp] theorem additiveCocycleTransport_apply (z : topologicalCocycles X) (g : G) :
     (additiveCocycleTransport e hc he z).val g = e (z.val g) := rfl
 
@@ -49,23 +118,19 @@ omit [IsTopologicalGroup G] in
 theorem additiveCocycleTransport_class_eq {z w : topologicalCocycles X}
     (h : topologicalClassMk X z = topologicalClassMk X w) :
     topologicalClassMk Y (additiveCocycleTransport e hc he z) =
-      topologicalClassMk Y (additiveCocycleTransport e hc he w) := by
-  obtain ⟨a,ha⟩ := (topologicalClassMk_eq_iff _ _).1 h
-  apply (topologicalClassMk_eq_iff _ _).2
-  refine ⟨e a, fun g => ?_⟩
-  change e (z.val g) - e (w.val g) = Y.ρ g (e a) - e a
-  rw [← map_sub, ha, map_sub, he]
+      topologicalClassMk Y (additiveCocycleTransport e hc he w) :=
+  additiveCocycleMap_class_eq e.toAddMonoidHom hc he h
 
-/-- Transport of continuous classes, defined using any representative. -/
+/-- Map on classes induced by a continuous equivariant additive
+equivalence. -/
 def additiveClassTransport (x : topologicalClasses X) : topologicalClasses Y :=
-  topologicalClassMk Y (additiveCocycleTransport e hc he (topologicalClassMk_surjective X x).choose)
+  additiveClassMap e.toAddMonoidHom hc he x
 
 omit [IsTopologicalGroup G] in
 theorem additiveClassTransport_classMk (z : topologicalCocycles X) :
     additiveClassTransport e hc he (topologicalClassMk X z) =
       topologicalClassMk Y (additiveCocycleTransport e hc he z) :=
-  additiveCocycleTransport_class_eq e hc he
-    (topologicalClassMk_surjective X (topologicalClassMk X z)).choose_spec
+  additiveClassMap_classMk e.toAddMonoidHom hc he z
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] in
 include he in
@@ -96,16 +161,7 @@ def additiveClassEquiv (hc' : Continuous e.symm) :
     apply Subtype.ext
     funext g
     exact e.apply_symm_apply (z.val g)
-  map_add' x y := by
-    obtain ⟨z,rfl⟩ := topologicalClassMk_surjective X x
-    obtain ⟨w,rfl⟩ := topologicalClassMk_surjective X y
-    rw [← map_add, additiveClassTransport_classMk, additiveClassTransport_classMk,
-      additiveClassTransport_classMk, ← map_add]
-    apply congrArg (topologicalClassMk Y)
-    apply Subtype.ext
-    apply Subtype.ext
-    funext g
-    exact map_add e (z.val g) (w.val g)
+  map_add' := map_add (additiveClassMap e.toAddMonoidHom hc he)
 
 /-- Native continuous H¹ is naturally invariant under this additive
 transport of the actual continuous representation. -/
@@ -116,7 +172,7 @@ def nativeAdditiveH1Equiv (hc' : Continuous e.symm)
   (topologicalH1Comparison X hx).toAddEquiv.trans
     ((additiveClassEquiv e hc he hc').trans (topologicalH1Comparison Y hy).symm.toAddEquiv)
 
-end AdditiveTransport
+end AdditiveEquivalence
 
 section Adic
 
