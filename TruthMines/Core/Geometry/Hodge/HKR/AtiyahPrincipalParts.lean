@@ -57,6 +57,21 @@ theorem conormalInclusion_D (a : A) :
   change -(Ideal.Quotient.mk _ ((1 : A) ⊗ₜ[k] a - a ⊗ₜ[k] (1 : A))) = _
   rw [map_sub, neg_sub, map_sub]
 
+/-- On the conormal the right scalar from the jet algebra already acts by
+the usual scalar of the base algebra, though the two embeddings of the base
+need not agree on the entire jet algebra. -/
+theorem conormalInclusion_right_smul (a : A) (v : Ω[A⁄k]) :
+    conormalInclusion k A (a • v) =
+      Ideal.Quotient.mk _ ((1 : A) ⊗ₜ[k] a) * conormalInclusion k A v := by
+  have h := (conormalInclusion k A).hom.map_smul ((1 : A) ⊗ₜ[k] a)
+    (show symmCoefficient k A (ModuleCat.of A Ω[A⁄k]) from v)
+  change conormalInclusion k A (multiplication k A ((1 : A) ⊗ₜ[k] a) • v) =
+    Ideal.Quotient.mk _ ((1 : A) ⊗ₜ[k] a) * conormalInclusion k A v at h
+  have hμ : multiplication k A ((1 : A) ⊗ₜ[k] a) = a := by
+    change Algebra.TensorProduct.lmul' k ((1 : A) ⊗ₜ[k] a) = a
+    rw [Algebra.TensorProduct.lmul'_apply_tmul, one_mul]
+  rwa [hμ] at h
+
 /-- The diagonal multiplication annihilates the embedded conormal. -/
 theorem conormal_aug_zero :
     conormalInclusion k A ≫ principalAugmentation k A = 0 := by
