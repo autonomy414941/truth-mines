@@ -68,7 +68,6 @@ theorem sheafify_intrinsicComponent (n : ℕ) :
   change (_ ≫ _ ≫ (D.map a ≫ z.map D) ≫ _) ≫ _ =
     geometricCharacteristic f M ≫ b.inv ≫ z.map D ≫ k.hom⟦(n : ℤ)⟧'
   simp only [Category.assoc, sheafificationExterior, k, Iso.trans_hom, Functor.mapIso_hom, Functor.map_comp]
-  change _ ≫ _ ≫ D.map a ≫ z.map D ≫ _ ≫ _ = _
   rw [← Category.assoc _ _ (D.map a ≫ _)]
   change j.inv ≫ D.map a ≫ _ = _
   rw [← Category.assoc, hb, Category.assoc]
