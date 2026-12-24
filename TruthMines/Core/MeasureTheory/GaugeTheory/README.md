@@ -834,7 +834,6 @@ estimate the vortex free energy or imply an unconditional continuum mass gap.
 
 [The static-charge comparison](StaticCharge/README.md) relates the actual two winding traces of the electric-sector criterion to single rectangular Wilson traces at every temporal size up to half the winding period.
 
-
 ### Strong-coupling center electric flux
 
 [The vortex condensation package](Vortex/README.md) bounds the actual

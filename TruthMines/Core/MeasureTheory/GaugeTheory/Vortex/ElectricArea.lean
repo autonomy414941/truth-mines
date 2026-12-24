@@ -101,7 +101,7 @@ theorem partition_difference_le {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4)
   rw [partition_expansion β t, partition_expansion β u, ← mul_sub, mul_left_comm]
   exact mul_le_mul_of_nonneg_left full (Real.exp_pos _).le
 
-/-- Sharp counting form of the finite-volume flux bound on the canonical
+/-- Unsimplified counting form of the finite-volume flux bound on the canonical
 stack. No assumption on the signs of the electric sectors or on parity
 of the periods enters this upper bound. -/
 theorem electricFlux_strongCoupling_area {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4) (hd : d ≠ 0) :
@@ -116,4 +116,5 @@ theorem electricFlux_strongCoupling_area {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4)
   convert h using 1
   unfold electricFlux
   field_simp
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex

@@ -29,8 +29,10 @@ periods and every `β ≥ 0`:
 * [`electricFlux_tendsto_zero` and `halfRectangle_eventually_area`](Thermodynamic.lean)
   give a genuine thermodynamic statement for arbitrary growing anisotropic
   normal areas with polynomially bounded transverse areas. In the explicit
-  strip `0 ≤ β < log(401/400)/2`, both the actual vortex free energy and the electric sector tend
-  to zero, and the partition ratio tends to one, with no even-period hypothesis. With both normal periods even, for each `ρ < η < 1`, eventually
+  strip `0 ≤ β < log(401/400)/2`, both the actual vortex free energy and
+  the electric sector tend to zero, and the partition ratio tends to one,
+  with no even-period hypothesis. With both normal periods even, for each
+  `ρ < η < 1`, eventually
   `|W(H,M)|⁴ ≤ η^A` and `η^A → 0`. These are macroscopic half-torus
   rectangles, not an assertion about an order of limits defining the exact
   static string tension.
@@ -79,7 +81,8 @@ rectangles rather than a bound on an abstract comparison model. This is a
 lattice result, not a weak-coupling, crossover, or continuum mass-gap theorem.
 
 For the loop comparison see [the static-charge package](../StaticCharge/README.md)
-(Tomboulis–Yaffe, Commun. Math. Phys. **100** (1985), Appendix I.C).
+(Tomboulis–Yaffe, Commun. Math. Phys. **100** (1985), Appendix I.B–I.C,
+including (A1.6)–(A1.7) for the single rectangle).
 The separate [direct strong-coupling Wilson loop theorem](../../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
 has a wider temperature range for the ordinary loop, but does not bound the
 center-twisted partition function.

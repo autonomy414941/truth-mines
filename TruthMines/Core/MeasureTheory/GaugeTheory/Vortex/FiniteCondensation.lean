@@ -6,9 +6,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.ElectricArea
 # Quantitative strong-coupling vortex condensation on a four-dimensional torus
 
 On an anisotropic lattice the prefactor is the *transverse* area; the
-exponential is in the orthogonal winding area. The normalized single-loop
-comparison is with the actual Wilson expectation, not a second twist-sector
-partition function.
+exponential is in the orthogonal winding area.
 -/
 
 @[expose] public section
@@ -71,8 +69,9 @@ theorem count_weight_le {β : ℝ} (hβ : 0 ≤ β) (S k : ℕ) :
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh (by positivity))
     (pow_nonneg (sub_nonneg.mpr (Real.one_le_exp (by linarith))) _)
 
-/-- Strong-coupling decay of the center flux, uniformly in every volume:
-the effective ratio is below one whenever `400*(exp(2β)-1)<1`. -/
+/-- Strong-coupling upper bound valid in every volume, with the explicit
+transverse area prefactor. The geometric ratio is below one whenever
+`400*(exp(2β)-1)<1`. -/
 theorem electricFlux_le_area_rate {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4) (hd : d ≠ 0)
     (v : ZMod (L d)) :
     2 * electricFlux (L := L) β d v ≤

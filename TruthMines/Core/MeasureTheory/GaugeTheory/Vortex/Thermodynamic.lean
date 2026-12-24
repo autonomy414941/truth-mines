@@ -33,8 +33,9 @@ theorem area_ratio_lt_one_iff (β : ℝ) :
 variable {Λ : ℕ → Fin 4 → ℕ} [∀ n i, NeZero (Λ n i)]
 
 omit [∀ n i, NeZero (Λ n i)] in
-/-- The explicit transverse prefactor is absorbed by the exponential along
-any sequence whose two normal periods have growing product. -/
+/-- In the stated strong-coupling strip, the exponential absorbs the
+transverse prefactor along sequences with growing normal area and an
+eventual polynomial bound on transverse area in terms of normal area. -/
 theorem errorBudget_tendsto_zero (d : Fin 4) {β : ℝ} (hβ : 0 ≤ β)
     (hsmall : β < Real.log (401/400)/2) (p : ℕ)
     (hg : Tendsto (fun n => Λ n d * Λ n 0) atTop atTop)
