@@ -18,9 +18,9 @@ section General
 
 variable {B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B] [Shift B]
 
-theorem orbitNorm_comp_clm_le {W E : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {A : W →L[ℝ] W} {Λ : ℝ≥0} (hA : ‖A‖₊ ≤ Λ) (ρ : ℝ≥0)
-    {u : W → E} (hu : ContDiff ℝ ∞ u) :
+theorem orbitNorm_comp_clm_le {V W E : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {A : V →L[ℝ] W} {Λ : ℝ≥0} (hA : ‖A‖₊ ≤ Λ) (ρ : ℝ≥0) {u : W → E} (hu : ContDiff ℝ ∞ u) :
     orbitNorm ρ (fun v => u (A v)) ≤ orbitNorm (Λ * ρ) u := by
   refine ENNReal.tsum_le_tsum fun k => ?_
   have h1 : iteratedFDeriv ℝ k (u ∘ A) 0 =
