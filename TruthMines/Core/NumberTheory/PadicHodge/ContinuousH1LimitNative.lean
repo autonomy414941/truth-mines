@@ -8,6 +8,11 @@ public import TruthMines.Core.NumberTheory.PadicHodge.ContinuousH1LimitExact
 For a sequential system of finite discrete modules with surjective
 transition maps, the canonical map induced by the coordinate
 projections is an isomorphism in native continuous cohomology.
+For profinite groups the classical inverse-limit statement in degree one is
+Neukirch–Schmidt–Wingberg, *Cohomology of Number Fields*, Corollary 2.7.6
+(from Theorem 2.7.5). Here the direct cocycle proof handles the stated
+continuous-action and surjective-transition hypotheses without requiring
+that the acting topological group itself be profinite.
 -/
 
 @[expose] public noncomputable section

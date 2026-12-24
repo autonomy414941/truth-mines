@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.GaloisHilbert90
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ContinuousExact
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.Representation
 public import Mathlib.FieldTheory.SeparableClosure
 public import Mathlib.RingTheory.RootsOfUnity.Basic
 public import Mathlib.LinearAlgebra.Isomorphisms
@@ -25,7 +27,8 @@ namespace TruthMines.Core.NumberTheory.PadicHodge
 set_option backward.isDefEq.respectTransparency false
 set_option autoImplicit false
 
-open CategoryTheory groupCohomology
+open CategoryTheory groupCohomology ShortComplex Rep Representation
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L] [IsGalois K L]
@@ -125,79 +128,72 @@ def rootClass (n : ℕ) (b : Lˣ) (hb : ∀ g : Gal(L/K), g • b ^ n = b ^ n) :
     continuousClasses (rootsRep K L n) :=
   continuousClassMk _ (rootCocycle n b hb)
 
-theorem rootClass_eq_of_pow_eq (n : ℕ) {b c : Lˣ}
-    (hb : ∀ g : Gal(L/K), g • b ^ n = b ^ n)
-    (hc : ∀ g : Gal(L/K), g • c ^ n = c ^ n) (h : b ^ n = c ^ n) :
-    rootClass n b hb = rootClass n c hc := by
-  let z : rootsOfUnity n L := ⟨b / c, by rw [mem_rootsOfUnity, div_pow, h, div_self']⟩
-  apply Subtype.ext
-  apply (H1π_eq_iff _ _).2
-  refine ⟨Additive.ofMul z, ?_⟩
-  funext g
-  apply Subtype.ext
-  change g • (b / c) / (b / c) = (g • b / b) / (g • c / c)
-  rw [smul_div']
-  simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
+/-- Identify the actual roots-of-unity representation with the kernel of the
+existing multiplication endomorphism on the unit representation. -/
+def rootsTorsionAddEquiv (n : ℕ) :
+    (rootsRep K L n) ≃+ repTorsion (Rep.ofAlgebraAutOnUnits K L) n where
+  toFun a := ⟨Additive.ofMul (show rootsOfUnity n L from a).val, by
+    change (show rootsOfUnity n L from a).val ^ n = 1
+    exact (mem_rootsOfUnity _ _).1 (show rootsOfUnity n L from a).prop⟩
+  invFun b := Additive.ofMul ⟨b.val.toMul, (mem_rootsOfUnity _ _).2 b.prop⟩
+  left_inv a := rfl
+  right_inv b := rfl
+  map_add' a b := rfl
 
-theorem rootClass_mul (n : ℕ) (b c : Lˣ)
-    (hb : ∀ g : Gal(L/K), g • b ^ n = b ^ n)
-    (hc : ∀ g : Gal(L/K), g • c ^ n = c ^ n)
-    (hbc : ∀ g : Gal(L/K), g • (b*c) ^ n = (b*c) ^ n) :
-    rootClass n (b*c) hbc = rootClass n b hb + rootClass n c hc := by
-  have e : rootCocycle n (b*c) hbc = rootCocycle n b hb + rootCocycle n c hc := by
-    apply Subtype.ext
-    ext g
-    apply Subtype.ext
-    change g • (b*c) / (b*c) = (g • b / b) * (g • c / c)
-    rw [smul_mul']
-    simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
-  exact (congrArg (continuousClassMk _) e).trans (map_add _ _ _)
+/-- The root-of-unity and multiplication-kernel representations agree equivariantly. -/
+def rootsTorsionIso (n : ℕ) :
+    rootsRep K L n ≅ repTorsion (Rep.ofAlgebraAutOnUnits K L) n :=
+  Rep.mkIso (.mk (rootsTorsionAddEquiv (K := K) (L := L) n).toIntLinearEquiv
+    (fun g => by ext a; rfl))
 
-theorem rootClass_eq_zero_iff (n : ℕ) (b : Lˣ)
-    (hb : ∀ g : Gal(L/K), g • b ^ n = b ^ n) :
-    rootClass n b hb = 0 ↔ ∃ a : Kˣ, (baseUnits a : Lˣ) ^ n = b ^ n := by
+/-- The actual Kummer short complex, with the existing multiplication sequence
+transported to the roots-of-unity coefficient representation. -/
+def unitKummerSequence (n : ℕ) : ShortComplex (Rep ℤ (Gal(L/K))) :=
+  ShortComplex.mk ((rootsTorsionIso (K := K) (L := L) n).hom ≫
+    (multiplicationSequence (Rep.ofAlgebraAutOnUnits K L) n).f)
+    (multiplicationSequence (Rep.ofAlgebraAutOnUnits K L) n).g (by
+      rw [Category.assoc, (multiplicationSequence (Rep.ofAlgebraAutOnUnits K L) n).zero]
+      simp)
+
+/-- Base-field units are precisely the invariants of the unit representation. -/
+def baseUnitsEquivInvariants : Additive Kˣ ≃+ (Rep.ofAlgebraAutOnUnits K L).ρ.invariants := by
+  let f : Additive Kˣ →+ (Rep.ofAlgebraAutOnUnits K L).ρ.invariants := {
+    toFun := fun a => ⟨Additive.ofMul (baseUnits (L := L) a.toMul),
+      fun g => galois_smul_baseUnits g a.toMul⟩
+    map_zero' := by apply Subtype.ext; exact map_one (baseUnits (K := K) (L := L))
+    map_add' := fun a b => by apply Subtype.ext; exact map_mul (baseUnits (K := K) (L := L)) _ _ }
+  apply AddEquiv.ofBijective f
   constructor
-  · intro h
-    have hz := (H1π_eq_zero_iff (rootCocycle n b hb).val).1 (congrArg Subtype.val h)
-    obtain ⟨z,hz⟩ := hz
-    let ζ : rootsOfUnity n L := z
-    let u := b / (ζ : Lˣ)
-    have hu (g : Gal(L/K)) : g • u = u := by
-      have hh := congrArg (fun f : Gal(L/K) → rootsRep K L n => ((show rootsOfUnity n L from f g) : Lˣ)) hz
-      change g • (ζ : Lˣ) / (ζ : Lˣ) = g • b / b at hh
-      change g • (b / ζ.val) = b / ζ.val
-      rw [smul_div']
-      calc
-        g • b / (g • (ζ : Lˣ)) =
-            (g • b / b) / (g • (ζ : Lˣ) / (ζ : Lˣ)) * (b / ζ.val) := by simp [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
-        _ = b / ζ.val := by rw [hh, div_self', one_mul]
-    obtain ⟨a,ha⟩ := exists_baseUnits_of_fixed u hu
-    refine ⟨a, ?_⟩
-    rw [ha, show u = b / ζ.val from rfl, div_pow,
-      (mem_rootsOfUnity _ _).1 ζ.prop, div_one]
-  · rintro ⟨a,ha⟩
-    let c := baseUnits (L := L) a
-    have hc (g : Gal(L/K)) : g • c ^ n = c ^ n := by
-      rw [smul_pow', galois_smul_baseUnits]
-    rw [rootClass_eq_of_pow_eq n hb hc ha.symm]
-    apply Subtype.ext
-    apply (H1π_eq_zero_iff _).2
-    refine ⟨0, ?_⟩
-    funext g
-    apply Subtype.ext
-    rw [map_zero]
-    change (1 : Lˣ) = g • c / c
-    rw [show g • c = c from galois_smul_baseUnits g a, div_self']
+  · intro a b h
+    exact baseUnits_injective (congrArg Subtype.val h)
+  · intro b
+    obtain ⟨a,ha⟩ := exists_baseUnits_of_fixed b.val.toMul (fun g => b.prop g)
+    exact ⟨Additive.ofMul a, Subtype.ext ha⟩
 
 section Kummer
 
 variable [IsSepClosed L] (n : ℕ) (hn : (n : L) ≠ 0)
 
--- Keep the scalar action of the ambient cohomology module on the submodule of classes.
+-- Use the ambient cohomology submodule's scalar action on classes.
 local instance (priority := high) : Module ℤ (continuousClasses (rootsRep K L n)) :=
   (continuousClasses (rootsRep K L n)).module
 
-/-- A choice of root used solely to realize the canonical connecting map. -/
+omit [IsGalois K L] in
+/-- Exactness of the Kummer sequence follows from the standard multiplication
+short exact sequence and surjectivity of powers in a separably closed field. -/
+theorem unitKummerSequence_shortExact (hzero : (n : L) ≠ 0) : (unitKummerSequence (K := K) (L := L) n).ShortExact := by
+  let S := multiplicationSequence (Rep.ofAlgebraAutOnUnits K L) n
+  have hs : Function.Surjective (fun a : Rep.ofAlgebraAutOnUnits K L => n • a) := by
+    intro a
+    obtain ⟨b,hb⟩ := exists_unit_pow_eq n hzero a.toMul
+    exact ⟨Additive.ofMul b,hb⟩
+  let e : unitKummerSequence (K := K) (L := L) n ≅ S :=
+    ShortComplex.isoMk (rootsTorsionIso n) (Iso.refl _) (Iso.refl _)
+      (by simp [unitKummerSequence, S]) (by simp [unitKummerSequence, S])
+  exact ShortComplex.shortExact_of_iso e.symm
+    (multiplicationSequence_shortExact (Rep.ofAlgebraAutOnUnits K L) n hs)
+
+/-- A choice of root used to calculate the canonical connecting homomorphism. -/
 def chosenRoot (a : Kˣ) : Lˣ :=
   (exists_unit_pow_eq n hn (baseUnits a)).choose
 
@@ -211,68 +207,39 @@ theorem chosenRoot_fixed (a : Kˣ) (g : Gal(L/K)) :
     g • chosenRoot (L := L) n hn a ^ n = chosenRoot (L := L) n hn a ^ n := by
   rw [chosenRoot_pow, galois_smul_baseUnits]
 
-/-- Kummer connecting homomorphism, represented in continuous classes. -/
-def kummerClasses : Additive Kˣ →ₗ[ℤ] continuousClasses (rootsRep K L n) := by
-  let f : Additive Kˣ →+ continuousClasses (rootsRep K L n) := {
-    toFun := fun a => rootClass n (chosenRoot n hn a.toMul) (chosenRoot_fixed n hn a.toMul)
-    map_zero' := (rootClass_eq_zero_iff _ _ _).2 ⟨1, by rw [chosenRoot_pow]; simp⟩
-    map_add' := fun a b => by
-      let u := chosenRoot n hn a.toMul
-      let v := chosenRoot n hn b.toMul
-      have huv : (u*v)^n = baseUnits (L := L) (a.toMul*b.toMul) := by
-        rw [mul_pow, show u^n = baseUnits a.toMul from chosenRoot_pow n hn _,
-          show v^n = baseUnits b.toMul from chosenRoot_pow n hn _, map_mul]
-      have hfix (g : Gal(L/K)) : g • (u*v)^n = (u*v)^n := by
-        rw [huv, galois_smul_baseUnits]
-      change rootClass n (chosenRoot n hn (a+b).toMul) _ = _
-      rw [rootClass_eq_of_pow_eq n _ hfix (by rw [chosenRoot_pow, huv]; rfl)]
-      exact rootClass_mul n u v _ _ hfix
-  }
-  refine { toFun := f, map_add' := f.map_add, map_smul' := ?_ }
-  intro r a
-  rw [RingHom.id_apply]
-  exact (map_zsmul f r a).trans
-    (int_smul_eq_zsmul (continuousClasses (rootsRep K L n)).module r (f a)).symm
+/-- The Kummer homomorphism is the existing native continuous connecting
+homomorphism on the actual multiplication short exact sequence. -/
+def kummerConnecting : Additive Kˣ →ₗ[ℤ] nativeH1 (rootsRep K L n) :=
+  (nativeConnecting (unitKummerSequence_shortExact (K := K) (L := L) n hn)
+    (roots_rep_orbit_locallyConstant n) units_rep_orbit_locallyConstant).comp
+      (baseUnitsEquivInvariants (K := K) (L := L)).toIntLinearEquiv.toLinearMap
 
+/-- The same canonical connecting homomorphism in continuous inhomogeneous classes. -/
+def kummerClasses : Additive Kˣ →ₗ[ℤ] continuousClasses (rootsRep K L n) :=
+  (discreteH1Comparison _ (roots_rep_orbit_locallyConstant n)).toLinearMap.comp
+    (kummerConnecting n hn)
+
+/-- The native connecting homomorphism is calculated by the root cocycle for
+any choice of lift in the multiplication sequence. -/
 theorem kummerClasses_apply_of_root (a : Kˣ) (b : Lˣ) (hb : b^n = baseUnits a)
     (hfix : ∀ g : Gal(L/K), g • b^n = b^n) :
-    kummerClasses (K := K) n hn (Additive.ofMul a) = rootClass n b hfix :=
-  rootClass_eq_of_pow_eq n _ _ ((chosenRoot_pow n hn a).trans hb.symm)
-
-theorem kummerClasses_eq_zero_iff (a : Kˣ) :
-    kummerClasses (K := K) n hn (Additive.ofMul a) = 0 ↔ ∃ c : Kˣ, c^n = a := by
-  change rootClass (K := K) n (chosenRoot n hn a) _ = 0 ↔ _
-  rw [rootClass_eq_zero_iff]
-  simp only [chosenRoot_pow, ← map_pow]
-  exact exists_congr (fun c => baseUnits_injective.eq_iff)
-
-theorem kummerClasses_surjective : Function.Surjective (kummerClasses (K := K) n hn) := by
-  intro x
-  obtain ⟨z,hz,hx⟩ := (mem_continuousClasses_iff _ _).1 x.prop
-  let f : Gal(L/K) → Lˣ := fun g => (show rootsOfUnity n L from z g).val
-  have hf : IsMulCocycle₁ f := by
-    intro g h
-    exact congrArg Subtype.val
-      ((isMulCocycle₁_of_mem_cocycles₁ _ z.prop) g h)
-  obtain ⟨b,hb⟩ := continuous_hilbert90 f (hz.comp fun t : rootsRep K L n => (show rootsOfUnity n L from t).val) hf
-  have hfix (g : Gal(L/K)) : g • b^n = b^n := by
-    have e : (f g)^n = 1 := (mem_rootsOfUnity _ _).1 (show rootsOfUnity n L from z g).prop
-    rw [← hb g, div_pow, ← smul_pow', div_eq_one] at e
-    exact e
-  obtain ⟨a,ha⟩ := exists_baseUnits_of_fixed (b^n) hfix
-  refine ⟨Additive.ofMul a, ?_⟩
-  rw [kummerClasses_apply_of_root n hn a b ha.symm hfix]
+    kummerClasses (K := K) n hn (Additive.ofMul a) = rootClass n b hfix := by
+  let S := unitKummerSequence (K := K) (L := L) n
+  let hS := unitKummerSequence_shortExact (K := K) (L := L) n hn
+  let e := discreteH1Comparison (rootsRep K L n) (roots_rep_orbit_locallyConstant n)
+  let z : S.X₃.ρ.invariants := baseUnitsEquivInvariants (K := K) (L := L) (Additive.ofMul a)
   apply Subtype.ext
-  have e : (rootCocycle n b hfix).val = z := by
-    ext g
-    apply Subtype.ext
-    exact hb g
-  exact (congrArg (H1π _) e).trans hx
-
-/-- The Kummer homomorphism with actual native continuous cohomology as codomain. -/
-def kummerConnecting : Additive Kˣ →ₗ[ℤ] nativeH1 (rootsRep K L n) := by
-  exact (discreteH1Comparison _ (roots_rep_orbit_locallyConstant n)).symm.toLinearMap.comp
-    (kummerClasses n hn)
+  change (e (nativeConnecting hS (roots_rep_orbit_locallyConstant n)
+    units_rep_orbit_locallyConstant z)).val = _
+  change (e (e.symm _)).val = _
+  rw [LinearEquiv.apply_symm_apply]
+  have hy : S.g.hom (Additive.ofMul b) = (z : S.X₃) := hb
+  have hx : S.f.hom ∘ ((rootCocycle n b hfix).val : Gal(L/K) → rootsRep K L n) =
+      d₀₁ S.X₂ (Additive.ofMul b) := by funext g; rfl
+  change groupCohomology.δ hS 0 1 rfl ((H0Iso S.X₃).inv z) =
+    H1π _ (rootCocycle n b hfix).val
+  rw [δ₀_apply hS z (Additive.ofMul b) hy _ hx]
+  rfl
 
 /-- The subgroup of n-th powers in additive notation. -/
 def unitPowerSubmodule (K : Type) [Field K] (n : ℕ) : Submodule ℤ (Additive Kˣ) :=
@@ -281,17 +248,36 @@ def unitPowerSubmodule (K : Type) [Field K] (n : ℕ) : Submodule ℤ (Additive 
 theorem ker_kummerConnecting : LinearMap.ker (kummerConnecting (K := K) n hn) =
     unitPowerSubmodule K n := by
   ext a
-  change kummerConnecting (K := K) n hn a = 0 ↔ ∃ c : Additive Kˣ, (n : ℤ) • c = a
-  change (discreteH1Comparison _ (roots_rep_orbit_locallyConstant n)).symm
-    (kummerClasses n hn a) = 0 ↔ _
-  rw [LinearEquiv.map_eq_zero_iff]
-  change kummerClasses (K := K) n hn (Additive.ofMul a.toMul) = 0 ↔ _
-  rw [kummerClasses_eq_zero_iff]
-  rfl
+  let S := unitKummerSequence (K := K) (L := L) n
+  let hS := unitKummerSequence_shortExact (K := K) (L := L) n hn
+  let β := baseUnitsEquivInvariants (K := K) (L := L)
+  let d := nativeConnecting hS (roots_rep_orbit_locallyConstant n) units_rep_orbit_locallyConstant
+  have h0 := (nativeConnecting_exact hS (roots_rep_orbit_locallyConstant n)
+    units_rep_orbit_locallyConstant units_rep_orbit_locallyConstant).1
+  have hβ (c : Additive Kˣ) : (invariantsFunctor ℤ (Gal(L/K))).map S.g (β c) = β (n • c) := by
+    rw [map_nsmul]
+    rfl
+  change d (β a) = 0 ↔ ∃ c : Additive Kˣ, (n : ℤ) • c = a
+  constructor
+  · intro ha
+    obtain ⟨c,hc⟩ := (h0 (β a)).1 ha
+    obtain ⟨b,rfl⟩ := β.surjective c
+    exact ⟨b,(Nat.cast_smul_eq_nsmul ℤ n b).trans
+      (β.injective ((hβ b).symm.trans hc))⟩
+  · rintro ⟨b,hb⟩
+    have hb' : n • b = a := (Nat.cast_smul_eq_nsmul ℤ n b).symm.trans hb
+    exact (h0 _).2 ⟨β b,(hβ b).trans (congrArg β hb')⟩
 
-theorem kummerConnecting_surjective : Function.Surjective (kummerConnecting (K := K) n hn) :=
-  (discreteH1Comparison _ (roots_rep_orbit_locallyConstant n)).symm.surjective.comp
-    (kummerClasses_surjective n hn)
+theorem kummerConnecting_surjective : Function.Surjective (kummerConnecting (K := K) n hn) := by
+  intro x
+  let S := unitKummerSequence (K := K) (L := L) n
+  let hS := unitKummerSequence_shortExact (K := K) (L := L) n hn
+  let β := baseUnitsEquivInvariants (K := K) (L := L)
+  have h1 := (nativeConnecting_exact hS (roots_rep_orbit_locallyConstant n)
+    units_rep_orbit_locallyConstant units_rep_orbit_locallyConstant).2.1
+  obtain ⟨z,hz⟩ := (h1 x).1 (nativeH1_units_eq_zero (nativeCoeffMap S.f x))
+  obtain ⟨a,rfl⟩ := β.surjective z
+  exact ⟨a,hz⟩
 
 /-- The canonical continuous Kummer isomorphism for any separably closed
 Galois extension of the base and every invertible exponent. -/

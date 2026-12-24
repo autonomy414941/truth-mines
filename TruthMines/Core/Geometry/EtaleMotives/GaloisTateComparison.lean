@@ -49,18 +49,8 @@ theorem stageMuEquiv_symm_transition (x : muTateGlobal (Spec (.of L)) ℓ) (n : 
       (stageMuEquiv K L ℓ n).symm (x.val n) := by
   apply Subtype.ext
   apply Units.ext
-  let ι := (Scheme.ΓSpecIso (CommRingCat.of L)).symm.commRingCatIsoToRingEquiv
-  apply ι.injective
-  have h := muPowTransitionGlobal_apply (Spec (.of L)) ℓ n (x.val (n+1))
-  rw [x.prop n] at h
-  have he := congrArg Units.val h
-  rw [← (rootsOfUnityEquivMuGlobal L (ℓ^(n+1))).apply_symm_apply (x.val (n+1)),
-    ← (rootsOfUnityEquivMuGlobal L (ℓ^n)).apply_symm_apply (x.val n)] at he
-  change ι ((show rootsOfUnity (ℓ^n) L from (tateTransition K L ℓ n).hom
-    ((stageMuEquiv K L ℓ (n+1)).symm (x.val (n+1)))).val.val) =
-    ι ((show rootsOfUnity (ℓ^n) L from (stageMuEquiv K L ℓ n).symm (x.val n)).val.val)
-  rw [tateTransition_apply, Units.val_pow_eq_pow_val, map_pow]
-  exact he.symm
+  rw [tateTransition_apply, Units.val_pow_eq_pow_val]
+  exact muTateGlobal_symm_step x n
 
 /-- The coefficient inverse limit on the Galois side is canonically the
 existing inverse limit of μ-sections on Spec L, rather than a new choice

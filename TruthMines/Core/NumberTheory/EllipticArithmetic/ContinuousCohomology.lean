@@ -13,7 +13,10 @@ The public maps act on Mathlib's `continuousCohomology 1`. To prove exactness
 for discrete coefficients, evaluate a homogeneous invariant cocycle at
 `(1, g)` and identify its class with the class of a locally constant
 inhomogeneous cocycle. The comparison respects Mathlib's induced maps,
-so the abstract degree-one inflation–restriction sequence applies.
+so the abstract degree-one inflation–restriction sequence applies. Under joint
+continuity of the action on the group times the coefficient module,
+`topologicalH1Comparison` identifies native first cohomology with classes
+represented by continuous cocycles for the actual coefficient topology.
 `nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
 locally constant cocycle representing it.
 
@@ -509,6 +512,7 @@ variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
   {X : TopRep k G} {Y : TopRep k H}
 variable (φ : H →ₜ* G) (f : TopRep.res (φ : H →* G) X ⟶ Y)
 
+/-- Forget topology from the equivariant coefficient map after restriction. -/
 abbrev underlyingHom : Rep.res (φ : H →* G) (underlyingRep X) ⟶ underlyingRep Y :=
   Rep.ofHom f.hom.toIntertwiningMap
 

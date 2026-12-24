@@ -125,10 +125,7 @@ theorem kummerConnecting_power (n m : ℕ) (hn : (n : L) ≠ 0) (hnm : ((n*m : �
       kummerConnecting n hn a := by
   apply (discreteH1Comparison _ (roots_rep_orbit_locallyConstant n)).injective
   rw [discreteH1Comparison_natural _ (roots_rep_orbit_locallyConstant (n*m)) _]
-  change mapContinuous _ _ _ ((discreteH1Comparison _ _)
-    ((discreteH1Comparison _ _).symm (kummerClasses (n*m) hnm a))) =
-    (discreteH1Comparison _ _) ((discreteH1Comparison _ _).symm (kummerClasses n hn a))
-  simp only [LinearEquiv.apply_symm_apply]
+  change mapContinuous _ _ _ (kummerClasses (n*m) hnm a) = kummerClasses n hn a
   exact kummerClasses_power n m hn hnm a
 
 /-- The Kummer isomorphism is compatible with all changes of exponent n ← nm. -/
