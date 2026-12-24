@@ -187,7 +187,7 @@ theorem sequenceDifference_surjective_of_mittagLeffler
   intro y
   let A := affineSequenceFunctor M q y
   have hA : A.IsMittagLeffler := affineSequenceFunctor_isMittagLeffler M q y hML
-  letI : ∀ j, Nonempty (A.obj j) := fun j => ⟨(0 : M j.unop)⟩
+  let : ∀ j, Nonempty (A.obj j) := fun j => ⟨(0 : M j.unop)⟩
   let B := A.toEventualRanges
   let lift (n : ℕ) (z : B.obj (op n)) : B.obj (op (n+1)) :=
     Classical.choose (A.surjective_toEventualRanges hA (homOfLE (Nat.le_succ n)).op z)
@@ -208,5 +208,15 @@ theorem sequenceLimOne_subsingleton_of_mittagLeffler
   have h := LinearMap.range_eq_top.mpr (sequenceDifference_surjective_of_mittagLeffler M q hML)
   rw [sequenceLimOne, h]
   infer_instance
+
+/-- Finite stages satisfy the usual functorial Mittag-Leffler condition,
+even if their transition maps are not surjective. -/
+theorem sequenceTypeFunctor_mittagLeffler_of_finite [∀ n, Finite (M n)] :
+    (sequenceTypeFunctor M q).IsMittagLeffler := by
+  apply Functor.isMittagLeffler_of_exists_finite_range
+  intro j
+  refine ⟨j, 𝟙 j, ?_⟩
+  let : Finite ((sequenceTypeFunctor M q).obj j) := (inferInstance : Finite (M j.unop))
+  exact Set.toFinite _
 
 end TruthMines.Core.NumberTheory.PadicHodge
