@@ -4,6 +4,7 @@ public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.MeanInequalitiesPow
 public import Mathlib.Data.Finset.NatDivisors
+import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import TruthMines.Core.NumberTheory.Sieve.DivisorHarmonicBounds
 public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 
@@ -1176,27 +1177,8 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
   have hE'_sum : ∑ r ∈ E'.divisors, s.selbergTerms r =
       ∏ p ∈ E.primeFactors, (1 - (linearFormSolutionCount k a b p : ℝ) / p)⁻¹ := by
     have h1 : ∑ r ∈ E'.divisors, s.selbergTerms r = ∏ p ∈ E_set, (1 + s.selbergTerms p) := by
-      have hsf := Nat.sum_divisors_filter_squarefree hE'_sq.ne_zero (f := fun r ↦ s.selbergTerms r)
-      rw [Finset.filter_true_of_mem fun r hr ↦
-        hE'_sq.squarefree_of_dvd (Nat.dvd_of_mem_divisors hr)] at hsf
-      rw [Finset.prod_one_add, hsf]
-      have hnorm : (UniqueFactorizationMonoid.normalizedFactors E').toFinset = E_set := by
-        rw [Nat.factors_eq, List.toFinset_coe, Nat.toFinset_factors]
-        ext p; simp only [Nat.mem_primeFactors]
-        exact ⟨fun ⟨hp, hd, _⟩ ↦ by
-            rcases (hp.prime.dvd_finsetProd_iff id).mp hd with ⟨q, hq, hpq⟩
-            exact (((hE_set_prime q hq).dvd_iff_eq hp.ne_one).mp hpq).symm ▸ hq,
-          fun hp ↦ ⟨hE_set_prime p hp, Finset.dvd_prod_of_mem id hp, hE'_sq.ne_zero⟩⟩
-      rw [hnorm]
-      refine Finset.sum_congr rfl fun t ht ↦ ?_
-      rw [Finset.mem_powerset] at ht
-      have ht_prod_eq : t.val.prod = ∏ p ∈ t, p := by rw [Finset.prod_eq_multiset_prod]; simp
-      have hsq_t : Squarefree t.val.prod :=
-        hE'_sq.squarefree_of_dvd (ht_prod_eq ▸ Finset.prod_dvd_prod_of_subset _ _ id ht)
-      have ht_pf : (t.val.prod).primeFactors = t :=
-        ht_prod_eq ▸ Nat.primeFactors_prod fun p hp ↦ hE_set_prime p (ht hp)
-      conv_lhs => rw [← Nat.prod_primeFactors_of_squarefree hsq_t, ht_pf]
-      exact s.selbergTerms_isMultiplicative.map_prod_of_subset_primeFactors t.val.prod t (by rw [ht_pf])
+      rw [← s.selbergTerms_isMultiplicative.prodPrimeFactors_one_add_of_squarefree hE'_sq,
+        Nat.primeFactors_prod hE_set_prime]
     rw [h1]
     have hE_eq : ∏ p ∈ E_set, (1 + s.selbergTerms p) =
         ∏ p ∈ E_set, (1 - (linearFormSolutionCount k a b p : ℝ) / p)⁻¹ :=

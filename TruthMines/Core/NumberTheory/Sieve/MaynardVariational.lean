@@ -682,15 +682,7 @@ theorem standardMarginalEnergy_eq {k : ℕ} (i : Fin (k + 1)) (F : (Fin (k + 1) 
 
 lemma continuous_insertNth_left {k : ℕ} (i : Fin (k + 1)) (t : Fin k → ℝ) :
     Continuous (fun s : ℝ ↦ i.insertNth (α := fun _ ↦ ℝ) s t) :=
-  continuous_pi fun l ↦ i.succAboveCases
-    (by
-      have h : (fun s : ℝ ↦ i.insertNth (α := fun _ ↦ ℝ) s t i) = id := funext fun s ↦ by
-        simp [Fin.insertNth_apply_same]
-      rw [h]; exact continuous_id)
-    (fun j ↦ by
-      have h : (fun s : ℝ ↦ i.insertNth (α := fun _ ↦ ℝ) s t (i.succAbove j)) = fun _ ↦ t j :=
-        funext fun s ↦ by simp [Fin.insertNth_apply_succAbove]
-      rw [h]; exact continuous_const) l
+  Continuous.finInsertNth i continuous_id continuous_const
 
 theorem continuousOn_marginalFiberIntegral {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
     (hF : ContinuousOn F (standardSimplex (k + 1))) (i : Fin (k + 1)) :

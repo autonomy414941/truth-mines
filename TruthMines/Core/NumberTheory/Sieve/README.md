@@ -60,8 +60,10 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `selbergWeight s z` **on divisors `d ∣ P` with `d ≤ z`** (changing a weight at a nondivisor
   below `z` preserves optimality).
 - Reuses Mathlib's `Nat.card_pair_lcm_eq`, `Nat.finMulAntidiag_eq_piFinset_divisors_filter`,
-  `Nat.disjoint_primeFactors`, `Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime`, and
-  `ArithmeticFunction.moebius_sq_eq_one_of_squarefree`.
+  `Nat.disjoint_primeFactors`, `Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime`,
+  `ArithmeticFunction.moebius_sq_eq_one_of_squarefree`,
+  `ArithmeticFunction.IsMultiplicative.prodPrimeFactors_one_add_of_squarefree`, and
+  `Nat.primeFactors_prod`.
 - `siftedSum_le_div_selbergSum_add_three_pow_omega`, `siftedSum_le_div_selbergSum_add_of_rem_le`:
   general Selberg upper bounds with `3 ^ ω(d)` remainder weighting (reusing
   `SelbergLinearForms.siftedSum_le_div_selbergSum_add` and Mathlib's `Nat.card_pair_lcm_eq`).
@@ -120,8 +122,11 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `Nat.sum_divisors_filter_squarefree`, `Finset.offDiag`, `Measure.restrict_pi_pi`,
   `integral_fintype_prod_eq_pow`, `integral_fintype_prod_eq_prod`,
   `Nat.chineseRemainderOfFinset`,
-  `Finset.prod_dvd_of_coprime`, `Nat.Ioc_filter_modEq_card`,
-  `SelbergLinearForms.sum_tail_inv_mul_sqrt_le`, and `SelbergSieve.card_primeFactors_eq_omega`): `g2`,
+  `Finset.prod_dvd_of_coprime`, `Finset.prod_primes_dvd`,
+  `Nat.factorization_eq_one_of_squarefree`, `sum_Ioo_inv_sq_le`,
+  `Continuous.finInsertNth` (in `MaynardVariational.lean`), `Nat.Ioc_filter_modEq_card`,
+  `BetaSieve.prime_product_squarefree`, `SelbergLinearForms.sum_tail_inv_mul_sqrt_le`, and
+  `SelbergSieve.card_primeFactors_eq_omega`): `g2`,
   `totient_eq_prod_primeFactors_of_squarefree`, `sum_divisors_g2_eq_totient`,
   `gt_of_prime_dvd_coprime_primorial`, `odd_of_coprime_primorial`,
   `self_div_totient_le_two_pow_omega`, `sum_sqfree_gt_one_inv_g2_sq_le`, `sum_sqfree_inv_g2_sq_le_two`,
