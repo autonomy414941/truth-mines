@@ -95,7 +95,7 @@ theorem eq_of_real_along_physical_vertical {d : ℕ} {H : Type*} [NormedAddCommG
 def rightArgumentDomain {k : ℕ} (A : Set (Fin k → ℝ)) : Set (Fin k → ℂ) :=
   {z | z∈positiveProductTube k ∧ (fun i => (z i).arg) ∈ A}
 
-private theorem rightArgumentDomain_open {k : ℕ} {A : Set (Fin k → ℝ)} (hA : IsOpen A) :
+theorem rightArgumentDomain_open {k : ℕ} {A : Set (Fin k → ℝ)} (hA : IsOpen A) :
     IsOpen (rightArgumentDomain A) := by
   let P : Set (Fin k → ℂ) := positiveProductTube k
   have hP : IsOpen P := positiveProductTube_open k
@@ -111,12 +111,12 @@ private theorem rightArgumentDomain_open {k : ℕ} {A : Set (Fin k → ℝ)} (hA
   filter_upwards [hP.mem_nhds hZ,harg.eventually_mem (hA.mem_nhds hz.2)] with w h1 h2
   exact ⟨h1,h2⟩
 
-private theorem arctan_slope {z : ℂ} (hz : 0 < z.re) : Real.arctan (z.im/z.re) = z.arg := by
+theorem arctan_slope {z : ℂ} (hz : 0 < z.re) : Real.arctan (z.im/z.re) = z.arg := by
   rw [← Complex.tan_arg]
   have h := abs_lt.mp (Complex.abs_arg_lt_pi_div_two_iff.2 (Or.inl hz))
   exact Real.arctan_tan h.1 h.2
 
-private theorem abs_arctan_eq (x : ℝ) : |Real.arctan x| = Real.arctan |x| := by
+theorem abs_arctan_eq (x : ℝ) : |Real.arctan x| = Real.arctan |x| := by
   rcases le_total 0 x with hx | hx
   · rw [abs_of_nonneg hx,abs_of_nonneg (by simpa using Real.arctan_mono hx)]
   · rw [abs_of_nonpos hx,abs_of_nonpos (by simpa using Real.arctan_mono hx),Real.arctan_neg]
@@ -147,7 +147,7 @@ private theorem vertical_positive_re {d : ℕ} (z : Fin d → ℂ) (t : ℝ) (i 
   simpa [physicalVertical,rayCutoff,realVectorCutoff,Complex.mul_re,Complex.mul_im] using hz
 
 
-private theorem rightArgumentDomain_vertical {k : ℕ} {A : Set (Fin k → ℝ)}
+theorem rightArgumentDomain_vertical {k : ℕ} {A : Set (Fin k → ℝ)}
     (hSolid : ∀ b ∈ A, ∀ a : Fin k → ℝ, (∀ i, |a i| ≤ |b i|) → a ∈ A)
     {z : Fin k → ℂ} (hz : z ∈ rightArgumentDomain A) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) :
     physicalVertical z ((t:ℂ)*I) ∈ rightArgumentDomain A := by
@@ -360,7 +360,7 @@ theorem firstAngularDomain_open (k : ℕ) : IsOpen (firstAngularDomain k) :=
   rightArgumentDomain_open (isOpen_lt (continuous_finset_sum _ fun i _ =>
     (continuous_apply i).abs) continuous_const)
 
-private theorem firstAngleBase_solid (k : ℕ) : ∀ x ∈ firstAngleBase k,
+theorem firstAngleBase_solid (k : ℕ) : ∀ x ∈ firstAngleBase k,
     ∀ y : Fin k→ℝ, (∀ i, |y i|≤|x i|) → y ∈ firstAngleBase k := by
   intro x hx y hy
   exact (Finset.sum_le_sum fun i _ => hy i).trans_lt hx
