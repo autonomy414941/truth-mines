@@ -56,7 +56,8 @@ private theorem diagonalInBorel_integral (v : FinPlace F) (t : Fin n → F[v]ˣ)
       simpa using (hp i).2
     · simpa only [Matrix.diagonal_apply_ne _ h] using (Place.fin v).subring.zero_mem
 
-private theorem mem_upperUnipotent_of_diagonal_one (v : FinPlace F) (b : B[v])
+/-- A Borel element with unit diagonal is upper unipotent. -/
+theorem mem_upperUnipotent_of_diagonal_one (v : FinPlace F) (b : B[v])
     (hb : upperBorelDiagonal n b = 1) : b.val ∈ N[v] := by
   apply (Gn.mem_N b.val).mpr
   intro i j hij

@@ -219,20 +219,39 @@ private lemma weightDmul_toReal (a) :
     (v.weightDmul a).toReal = (v.moduleCharacter a.val)⁻¹ :=
   ENNReal.toReal_ofReal (inv_pos.mpr (v.moduleCharacter_pos a)).le
 
-/-- Archimedean multiplicative integration = additive with density.
-State the two conclusions together; the variant with explicit `unitOf` follows. -/
-lemma dmul_transfer (hv : v.IsInf)
+/-- Transfer the inverse-module density on units to the additive Haar
+measure. The density and the transfer work at every place. -/
+lemma densityDmul_transfer
     (f : v.Completionˣ → E) (g : v.Completion → E)
     (h : ∀ x : v.Completionˣ, (v.moduleCharacter x)⁻¹ • f x = g x) :
-    (Integrable f v.dmul ↔ Integrable g v.dx) ∧
-    ∫ x, f x ∂v.dmul = ∫ x, g x ∂v.dx := by
-  rw [dmul_of_isInf v hv, densityDmul_def, ← map_unitsDx,
+    (Integrable f v.densityDmul ↔ Integrable g v.dx) ∧
+    ∫ x, f x ∂v.densityDmul = ∫ x, g x ∂v.dx := by
+  rw [densityDmul_def, ← map_unitsDx,
     v.measurableEmbedding_val.integral_map, v.measurableEmbedding_val.integrable_map_iff,
     integrable_withDensity_iff_integrable_smul' v.weightDmul_measurable
       (Eventually.of_forall v.weightDmul_fin),
     integral_withDensity_eq_integral_toReal_smul v.weightDmul_measurable
       (Eventually.of_forall v.weightDmul_fin)]
   simp [weightDmul_toReal,h,Function.comp_def]
+
+/-- The density transfer for a single additive-coordinate function and its
+restriction to the units. -/
+lemma densityDmul_transfer_comp (f : v.Completion → E) :
+    (Integrable (fun a : v.Completionˣ => f a.val) v.densityDmul ↔
+      Integrable (fun x => (v.moduleCharacter x)⁻¹ • f x) v.dx) ∧
+    (∫ a : v.Completionˣ, f a.val ∂v.densityDmul) =
+      ∫ x, (v.moduleCharacter x)⁻¹ • f x ∂v.dx :=
+  v.densityDmul_transfer _ _ (fun _ => rfl)
+
+/-- Archimedean multiplicative integration is additive integration against
+the inverse-module density. -/
+lemma dmul_transfer (hv : v.IsInf)
+    (f : v.Completionˣ → E) (g : v.Completion → E)
+    (h : ∀ x : v.Completionˣ, (v.moduleCharacter x)⁻¹ • f x = g x) :
+    (Integrable f v.dmul ↔ Integrable g v.dx) ∧
+    ∫ x, f x ∂v.dmul = ∫ x, g x ∂v.dx := by
+  rw [v.dmul_of_isInf hv]
+  exact v.densityDmul_transfer f g h
 
 end
 
