@@ -146,6 +146,16 @@ theorem globalRankinSelbergUnitary_pole_at_one_parameters (hn : 1 ≤ n)
     exact ht (Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp hnum).resolve_right Complex.I_ne_zero))
   · exact (hbad (fun he => (hω he).elim)).elim
 
+private theorem cuspUnitaryPoleParameters (hn : 1 ≤ n)
+    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (ω : CFT.Hecke K) (τ : ℝ) (f h : squareIntegrableCusp μ)
+    (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
+    (hp : ¬ AnalyticAt ℂ (globalRankinSelbergUnitary Φ ω τ
+      (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1) : ω = 1 ∧ τ = 0 :=
+  globalRankinSelbergUnitary_pole_at_one_parameters (K := K) (n := n) (μ := μ) (Φ := Φ)
+    hn hΦ ω τ (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh) hp
+
+set_option maxHeartbeats 35000 in
 /-- Jacquet–Shalika's pole-detection direction allows two different split-central
 realizations at the outset. The ratio of their split-central characters is specified
 on the actual common real split section. A pole at one forces those characters to
@@ -171,8 +181,10 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     ω = 1 ∧ τ = 0 ∧ χ₁ = χ₂ ∧
       ∃ U : S ≃ₗᵢ[ℂ] T, ∀ g v, U (closedAction (cuspHilbertAction μ hn χ₁) S hS g v) =
         closedAction (cuspHilbertAction μ hn χ₂) T hT g (U v) := by
-  obtain ⟨hω,hτ⟩ := globalRankinSelbergUnitary_pole_at_one_parameters hn hΦ ω τ
-    (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh) hp
+  have hpar : ω = 1 ∧ τ = 0 := cuspUnitaryPoleParameters (K := K) (n := n) (μ := μ) (Φ := Φ)
+    hn hΦ ω τ f h hf hh hp
+  have hω : ω = 1 := hpar.1
+  have hτ : τ = 0 := hpar.2
   have hc : χ₁ = χ₂ := by
     ext x
     simpa [hω,hτ,mirabolicUnitaryShift] using hchars x.toAdd
