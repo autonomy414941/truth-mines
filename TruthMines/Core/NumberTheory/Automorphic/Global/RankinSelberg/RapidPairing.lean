@@ -74,13 +74,6 @@ def GlobalRapidInput.contragredient {n : ℕ} {K : Type*} [Field K] [NumberField
     {μ : Measure (normOneGL n K)} [μ.IsHaarMeasure] (φ : GlobalRapidInput μ) (g : AdelicGL n K) :
     φ.contragredient.toFun g = φ.toFun (Gn.tinv g) := rfl
 
-@[simp] theorem GlobalRapidInput.contragredient_involutive
-    {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    {μ : Measure (normOneGL n K)} [μ.IsHaarMeasure] (φ : GlobalRapidInput μ) :
-    φ.contragredient.contragredient = φ := by
-  cases φ
-  simp [GlobalRapidInput.contragredient, Gn.tinv_tinv]
-
 /-- By AM-GM (`x * y ≤ (x^2 + y^2) / 2`), the product `‖φ₁(g)‖ * ‖φ₂(g)‖ * (quotientGLHeight g)^N`
 is integrable on `exactDomain (rationalNormOneGL n K).range` for every `N : ℕ`. -/
 theorem GlobalRapidInput.integrableOn_pair_norm_height_pow
@@ -119,18 +112,6 @@ def normOneInner {n : ℕ} {K : Type*} [Field K] [NumberField K]
     {μ : Measure (normOneGL n K)} [μ.IsHaarMeasure] (φ₁ φ₂ : GlobalRapidInput μ) : ℂ :=
   ∫ g in exactDomain (rationalNormOneGL n K).range,
     φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val) ∂μ
-
-theorem integrableOn_normOneInner_integrand {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    {μ : Measure (normOneGL n K)} [μ.IsHaarMeasure] (φ₁ φ₂ : GlobalRapidInput μ) :
-    IntegrableOn
-      (fun g : normOneGL n K => φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val))
-      (exactDomain (rationalNormOneGL n K).range) μ := by
-  have hdom := φ₁.integrableOn_pair_norm_height_pow φ₂ 0
-  have hcont : Continuous
-      (fun g : normOneGL n K => φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val)) :=
-    φ₁.continuous_on_norm_one.mul (Complex.continuous_conj.comp φ₂.continuous_on_norm_one)
-  refine hdom.mono' hcont.aestronglyMeasurable (.of_forall fun g => ?_)
-  rw [norm_mul, RCLike.norm_conj, pow_zero, mul_one]
 
 /-- Contragredient invariance of the global `L²` inner product on `GL_n(K) \ G¹`:
 `⟨φ̃₁, φ̃₂⟩_{G¹} = ⟨φ₁, φ₂⟩_{G¹}`. -/

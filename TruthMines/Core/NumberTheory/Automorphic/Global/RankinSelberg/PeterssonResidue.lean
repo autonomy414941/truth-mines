@@ -121,6 +121,36 @@ theorem cuspPair_simplePole_iff {n : ℕ} {K : Type*} [Field K] [NumberField K]
   · rintro ⟨hv, hi⟩
     exact order_eq_neg_one_of_nonzero_residue hNF.meromorphicAt (mul_ne_zero (mul_ne_zero hC hv) hi) hlim
 
+/-- The sharp classical criterion in its ordinary, pointwise rapidly decreasing
+form: a pole is present exactly when neither the test nor the actual Petersson
+pairing annihilates its residue. No weighted integral estimates are assumed. -/
+theorem cuspPair_simplePole_iff_of_pointwise_decay {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (hn : 1 ≤ n) {μ : Measure (normOneGL n K)} [μ.IsHaarMeasure]
+    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (f h : squareIntegrableCusp μ)
+    (fL1 : IntegrableOn (fun g : normOneGL n K => f.val.val g.val)
+      (exactDomain (rationalNormOneGL n K).range) μ)
+    (hL1 : IntegrableOn (fun g : normOneGL n K => h.val.val g.val)
+      (exactDomain (rationalNormOneGL n K).range) μ)
+    (df : ∀ N : ℕ, ∃ C : ℝ, ∀ g : normOneGL n K, ‖f.val.val g.val‖ * (quotientGLHeight g.val)^N ≤ C)
+    (dh : ∀ N : ℕ, ∃ C : ℝ, ∀ g : normOneGL n K, ‖h.val.val g.val‖ * (quotientGLHeight g.val)^N ≤ C) :
+    meromorphicOrderAt (globalRankinSelberg Φ 1 (GlobalRapidInput.ofPointwiseRapidCusp μ f fL1 df)
+      (GlobalRapidInput.ofPointwiseRapidCusp μ h hL1 dh)) 1 = (-1 : ℤ) ↔
+      vecFourier (Fin n) K Φ 0 ≠ 0 ∧ ⟪cuspToL2 μ h, cuspToL2 μ f⟫_ℂ ≠ 0 :=
+  cuspPair_simplePole_iff hn hΦ f h _ _
+
+/-- On a compact genuine quotient *every* pair of square-integrable cusp forms
+is covered, with no auxiliary height moments or pointwise rapid-decay hypotheses. -/
+theorem cuspPair_simplePole_iff_of_compact_quotient {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (hn : 1 ≤ n) {μ : Measure (normOneGL n K)} [μ.IsHaarMeasure]
+    [CompactSpace (normOneAutomorphicQuotient n K)]
+    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (f h : squareIntegrableCusp μ) :
+    meromorphicOrderAt (globalRankinSelberg Φ 1 (GlobalRapidInput.ofCompactQuotientCusp μ f)
+      (GlobalRapidInput.ofCompactQuotientCusp μ h)) 1 = (-1 : ℤ) ↔
+      vecFourier (Fin n) K Φ 0 ≠ 0 ∧ ⟪cuspToL2 μ h, cuspToL2 μ f⟫_ℂ ≠ 0 :=
+  cuspPair_simplePole_iff hn hΦ f h _ _
+
 /-- In particular, for a genuine nonzero Petersson vector with all canonical height
 moments, the diagonal mirabolic Rankin--Selberg integral has a simple pole at one. -/
 theorem cuspPair_self_simplePole {n : ℕ} {K : Type*} [Field K] [NumberField K]

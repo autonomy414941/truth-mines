@@ -93,11 +93,6 @@ def normOneToFullCenter (hn : 0 < n) :
     normOneToFullCenter hn (inverseCoset (rationalNormOneGL n K).range g) =
       inverseCoset (rationalFullCenter n K) g.val := rfl
 
-theorem continuous_normOneToFullCenter (hn : 0 < n) :
-    Continuous (normOneToFullCenter (K := K) hn) :=
-  (QuotientGroup.isQuotientMap_mk (rationalNormOneGL n K).range).continuous_iff.mpr
-    ((QuotientGroup.continuous_mk (N := rationalFullCenter n K)).comp continuous_subtype_val)
-
 /-- Unit-modulus scalar ideles act on the canonical norm-one group. -/
 def unitIdeleScalar (n : ℕ) :
     (Idele.moduleCharacter (K := K)).ker →* normOneGL n K :=

@@ -132,45 +132,4 @@ theorem measurable_deriv_mirabolicCompletedNum_adelicGL
   dsimp only [Function.comp_apply, seq]
   rw [smul_eq_mul, inv_inv]
 
-/-- Equivariance under row translation of the test on the entire spectral plane, including
-the normalized values at poles; the determinant factor is essential off the norm-one group. -/
-theorem mirabolicEisenstein_rightTranslate {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (ω : CFT.Hecke K) (g h : AdelicGL n K) (s : ℂ) :
-    mirabolicEisenstein Φ ω (g*h) s = ((determinantModulus n K h : ℝ) : ℂ)^s *
-      mirabolicEisenstein (fun x => Φ (rowScaleRight 1 h x)) ω g s := by
-  let Ψ := fun x => Φ (rowScaleRight 1 h x)
-  have hΨ : Ψ ∈ SchwartzBruhat (Fin n) K := schwartzBruhat_rowScaleRight 1 h hΦ
-  have hrow (t : Idele K) (x : Fin n → Adele K) :
-      rowScaleRight 1 h (rowScaleRight t g x) = rowScaleRight t (g*h) x := by
-    have e : rowScaleRight t g x = Idele.toAdele t • (x ᵥ* g.val) := rfl
-    rw [e]
-    funext j
-    simp only [rowScaleRight, map_one, one_mul, Matrix.smul_vecMul, Matrix.vecMul_vecMul,
-      Units.val_mul, Pi.smul_apply, smul_eq_mul]
-  have htheta : mirabolicTheta Φ (g*h) = mirabolicTheta Ψ g := by
-    funext t
-    unfold mirabolicTheta
-    exact tsum_congr fun ξ => congrArg Φ (hrow t (diagVec (Fin n) K ξ.val)).symm
-  let d : ℂ := (determinantModulus n K h : ℝ)
-  have hd : d ≠ 0 := Complex.ofReal_ne_zero.mpr (determinantModulus_pos h).ne'
-  have hdexp (z : ℂ) : AnalyticAt ℂ (fun u : ℂ => d^u) z := by
-    simp_rw [Complex.cpow_def_of_ne_zero hd]
-    exact (analyticAt_const.mul analyticAt_id).cexp
-  have hev : mirabolicEisenstein Φ ω (g*h) =ᶠ[𝓝[≠] (2 : ℂ)]
-      (fun z : ℂ => d ^ z * mirabolicEisenstein Ψ ω g z) := by
-    have hopen : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
-    have hmem : (2 : ℂ) ∈ {z : ℂ | 1 < z.re} := by norm_num
-    refine eventually_nhdsWithin_of_eventually_nhds
-      (Filter.Eventually.mono (hopen.mem_nhds hmem) fun z hz => ?_)
-    change mirabolicEisenstein _ _ _ z = d ^ z * mirabolicEisenstein _ _ _ z
-    rw [mirabolicEisenstein_eq_on_re_gt_one hn hΦ ω _ hz, mirabolicEisenstein_eq_on_re_gt_one hn hΨ ω _ hz,
-      htheta, map_mul, Complex.ofReal_mul, Complex.mul_cpow_ofReal_nonneg
-        (determinantModulus_pos g).le (determinantModulus_pos h).le z]
-    dsimp only [d]
-    ring
-  exact congrFun (Thesis.meroNF_ext (mirabolicEisenstein_meromorphicNFOn Φ ω (g*h))
-    (fun z hz => (mirabolicEisenstein_meromorphicNFOn Ψ ω g hz).smul_analytic
-        (hdexp z) (Complex.cpow_ne_zero_iff.mpr (.inl hd))) hev) s
-
 end TruthMines.Core.NumberTheory.Automorphic.Global

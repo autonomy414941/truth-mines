@@ -89,4 +89,22 @@ def GlobalRapidInput.ofCusp (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
   automorphic_left := φ.val.property.left_invariant
   height_moments := hm
 
+/-- A pointwise rapidly decreasing, absolutely integrable genuine cusp form is
+valid input at every spectral parameter, without providing weighted moments. -/
+def GlobalRapidInput.ofPointwiseRapidCusp (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    (f : squareIntegrableCusp μ)
+    (hL1 : IntegrableOn (fun g : normOneGL n K => f.val.val g.val)
+      (exactDomain (rationalNormOneGL n K).range) μ)
+    (hdecay : ∀ N : ℕ, ∃ C : ℝ, ∀ g : normOneGL n K,
+      ‖f.val.val g.val‖ * (quotientGLHeight g.val)^N ≤ C) : GlobalRapidInput μ :=
+  ofCusp μ f (hasQuotientHeightMoments_of_pointwise_decay μ f.val.val
+    (f.val.property.continuous.comp continuous_subtype_val) hL1 hdecay)
+
+/-- On a compact genuine quotient no quantitative decay data is necessary. -/
+def GlobalRapidInput.ofCompactQuotientCusp (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    [CompactSpace (normOneAutomorphicQuotient n K)] (f : squareIntegrableCusp μ) :
+    GlobalRapidInput μ :=
+  ofCusp μ f (hasQuotientHeightMoments_of_compactSupport μ f (S := Set.univ) isCompact_univ
+    (fun _ _ => Set.mem_univ _))
+
 end TruthMines.Core.NumberTheory.Automorphic.Global
