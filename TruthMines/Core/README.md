@@ -62,7 +62,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Geometry
 
-* [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil
+* [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, and [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean)
 * [Lorentzian/](Geometry/Lorentzian/README.md) — Lorentzian metrics, Levi-Civita, Riemann/Ricci/Bianchi, Killing, Bel–Robinson, Ernst reduction
 * **Spherical harmonic & periodic geometry**: [SphericalRotationalAverage](Geometry/SphericalRotationalAverage.lean) (`sphericalOmega`), [SphericalBesselProfiles](Geometry/SphericalBesselProfiles.lean), [TorusSpectralDual](Geometry/TorusSpectralDual.lean) (Parseval, planar hypermetric cuts), [EuclideanPeriodization](Geometry/EuclideanPeriodization.lean)
 * **Convex / discrete geometry & rotations**: [Jung](Geometry/Jung.lean), [RadoBallCovering](Geometry/RadoBallCovering.lean), [TolerantPartition](Geometry/TolerantPartition.lean) (Tverberg), [QuaternionRotation](Geometry/QuaternionRotation.lean) ($\mathrm{SO}(3)$, $B^4$ cap)
@@ -77,19 +77,20 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### LinearAlgebra
 
 * **Matrix groups & determinants** *(Apache-2.0)*: [GeneralLinear/](LinearAlgebra/GeneralLinear) ($\mathrm{GL}_n$, Bruhat, unipotent), [Unitriangular/](LinearAlgebra/Unitriangular), [Determinant/](LinearAlgebra/Determinant) (cyclic, Jacobi), [Matrix/](LinearAlgebra/Matrix) (2D Cayley–Hamilton), [CoordinateEchelon](LinearAlgebra/CoordinateEchelon.lean), [GreedyBasis](LinearAlgebra/GreedyBasis.lean)
+* **Cyclic polynomial modules & rational conjugacy**: [CyclicModules](LinearAlgebra/Matrix/CyclicModules.lean) (ordered monic cyclic factors from the native PID structure theorem, with uniqueness via polynomial-action ranks), [CyclicMatrixForm](LinearAlgebra/Matrix/CyclicMatrixForm.lean) (actual power-basis matrices, field extension reflects conjugacy, fixed conjugacy classes descend).
 * **Operators, permanents & arcs**: [PauliOperators](LinearAlgebra/PauliOperators.lean), [Unitary](LinearAlgebra/Unitary.lean) (Hilbert–Schmidt, holonomy), [Permanent](LinearAlgebra/Permanent.lean), [RegularMatrixDecomposition](LinearAlgebra/RegularMatrixDecomposition.lean), [ArcMatrix](LinearAlgebra/ArcMatrix.lean) (projective Vandermonde)
 
 ### MeasureTheory
 
 * [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, spin dual, Wilson flow, Dobrushin
-* **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [InverseCoset](MeasureTheory/InverseCoset.lean), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
+* **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
 
 ### NumberTheory
 
 **Full entry-point maps and per-file tables live in [NumberTheory/README.md](NumberTheory/README.md).**
 
 * [Analytic/](NumberTheory/Analytic/README.md) — large sieve, Brun–Titchmarsh, prime exponential sums, Siegel–Walfisz / Bombieri–Vinogradov / Goldbach
-* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
+* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
 * [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, modular curves & Manin symbols
 * [PadicHodge/](NumberTheory/PadicHodge/README.md) — Fontaine's $\theta$, period rings $B_{\mathrm{dR}}^+$ / $B_{\mathrm{dR}}$, cyclotomic action on $t = \log[\varepsilon]$, Ax–Sen–Tate, Galois invariants of $\mathbb{C}_p(n)$ and $B_{\mathrm{dR}}$, $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$ with their Frobenius, admissible, Hodge–Tate, de Rham and crystalline representations
 * **Root modules**: [AdelicPlaceCharges](NumberTheory/AdelicPlaceCharges.lean), [DedekindIdealAndDiscriminantBounds](NumberTheory/DedekindIdealAndDiscriminantBounds.lean), [MinkowskiFractionalIdealAndCovering](NumberTheory/MinkowskiFractionalIdealAndCovering.lean), [ModPow](NumberTheory/ModPow.lean) *(CI smoke)*, [NumberFieldHeightsAndSUnits](NumberTheory/NumberFieldHeightsAndSUnits.lean)

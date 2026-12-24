@@ -1,4 +1,4 @@
-# Verification and problem-indexing tools
+# Verification tools
 
 These standalone Python scripts use only the Python standard library (Python 3.11 or later for `verify_certificates.py`).
 
@@ -8,7 +8,7 @@ These standalone Python scripts use only the Python standard library (Python 3.1
 
 - The file compiles with zero errors, zero `sorry` warnings (including unnamed `example` blocks via compiler diagnostics / Lake `.trace` logs), and zero lexical suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`, checked unconditionally across raw source, plus bare `sorry` tokens outside comments and strings). Because unnamed `example` blocks emit no constant into the Lean environment, no theorem can depend on an `example`; lexical directive scanning closes warning-suppression hygiene bypasses on `example` blocks (though dynamically constructed option names inside metaprograms remain outside lexical scanning).
 - Every local declaration in the file (`theorem`, `lemma`, `def`, `instance`, `abbrev`, `axiom`, `inductive`, `private` helpers, and macro-generated declarations) depends only on the standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`). This blocks `sorryAx`, local axioms, and `native_decide` compiler axioms.
-- The JSON output includes the kernel-elaborated type (`Lean.Meta.ppExpr`) for each verified theorem, exposing all implicit and explicit binders for audit logs and review. Because definitionally equal Lean types can pretty-print differently, bind evidence acceptance in Lean itself via a named `Prop` declaration and a theorem whose type names it, then audit that theorem with `verify_lean.py --json --theorem`.
+- The JSON output includes the kernel-elaborated type (`Lean.Meta.ppExpr`) for each verified theorem, exposing all implicit and explicit binders for audit logs and review. Because definitionally equal Lean types can pretty-print differently, bind evidence acceptance in Lean itself via a named `Prop` declaration and a theorem whose type names it, then audit that theorem with `verify_lean.py --json --theorem`. For files under `TruthMines/Results/<Pkg>/` (`Statement.lean`, `Statement/*.lean`, `Solution.lean`), `verify_lean.py` automatically enforces the specification/solution contract (`Claim.<name>` bijection with exact structural constant and universe parameters, no `opaque`, no unreachable source theorems, no legacy dependencies) and emits `claim_bodies`, `claim_definitions`, and `external_claim_deps`.
 - The file header does not import `Mathlib` or `FormalConjecturesUtil`, unless you pass `--allow-broad-mathlib`. Narrow `Mathlib.*` imports reduce per-process memory use during verification.
 
 When a `lakefile.toml` or `lakefile.lean` exists in a parent directory, `verify_lean.py` runs `lake env lean`. Otherwise it runs `lean` directly.
@@ -40,18 +40,6 @@ python3 -E -B tools/verify_certificates.py --diff origin/main --tier standard --
 python3 -E -B tools/verify_certificates.py certificates/krzyz-eighth-exact --tier all
 ```
 
-## Index open problems from Formal Conjectures
-
-`index_formal_conjectures.py` scans a local checkout of [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) and writes deterministic JSONL records for tagged statements, including `source_repo` and `source_commit` provenance detected from git (or overridden via `--source-repo` and `--source-commit`). When the target directory is a git checkout, it reads files directly from the `HEAD` commit tree by default so `source_commit` always matches the indexed text; pass `--working-tree` to index uncommitted files on disk (which omits `source_commit` when `FormalConjectures/` is dirty).
-
-To screen out conjectures that already have open upstream proofs or discussions before starting work, pass `--check-github` (uses GitHub GraphQL with exact PR changed-file matching when `GH_TOKEN` or `GITHUB_TOKEN` is set, falling back to REST otherwise), `--save-github-activity` / `--github-activity-json` to cache or reuse the snapshot offline, and `--only-untouched` to keep only statements with zero matching upstream PRs and issues.
-
-```sh
-python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --summary
-python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --ams 11 --questions-only
-python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --check-github --save-github-activity /tmp/fc_activity.json --only-untouched --summary
-```
-
 ## Run the pre-merge submission gate
 
 `check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs four checks:
@@ -59,7 +47,7 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
 - AST check for bare `assert` statements in non-test Python files under `certificates/`, because `python3 -E -B -O` skips bare assertions.
 - Unsound LRAT checker scan blocking `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts.
-- Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
+- Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`), comment-stripped broad imports, bare `sorry`, `native_decide`, local `axiom` declarations, `#print axioms`, `Core/` layout/isolation violations, brand-new top-level packages outside `Core/` and `Results/`, `TruthMines/Results/<Pkg>/` statement/solution layout and import violations, proof-side `module` ratchet violations, and removal of `module` headers once adopted.
 
 To execute declarative certificate verifiers under `certificates/`, use `tools/verify_certificates.py` (installing pinned third-party packages from `tools/verifier-requirements.txt` when required).
 

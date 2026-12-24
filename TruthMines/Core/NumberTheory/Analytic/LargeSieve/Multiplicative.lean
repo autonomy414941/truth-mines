@@ -122,32 +122,43 @@ lemma dirichlet_character_parseval_units {q : ℕ} [NeZero q] (F : ZMod q → �
       _ = _ := by push_cast; rw [mul_sum]
   exact_mod_cast this
 
+/-- Exact Gauss transform for a primitive character, with an arbitrary finite weighted
+family of residues. -/
+theorem primitive_gauss_transform {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ.IsPrimitive) {ι : Type*} (S : Finset ι) (v : ι → ZMod q) (c : ι → ℂ) :
+    gaussSum χ⁻¹ ZMod.stdAddChar * (∑ n ∈ S, c n * χ (v n)) =
+      ∑ a : (ZMod q)ˣ, χ⁻¹ (a : ZMod q) *
+        ∑ n ∈ S, c n * ZMod.stdAddChar (v n * (a : ZMod q)) := by
+  have hinv : (χ⁻¹).IsPrimitive := by
+    rw [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv]
+    exact hχ
+  calc _ = ∑ n ∈ S, c n * gaussSum χ⁻¹ (ZMod.stdAddChar.mulShift (v n)) := by
+        rw [mul_sum]
+        refine sum_congr rfl fun n _ => ?_
+        rw [gaussSum_mulShift_of_isPrimitive _ hinv, inv_inv]
+        ring
+    _ = ∑ a : ZMod q, χ⁻¹ a * ∑ n ∈ S, c n * ZMod.stdAddChar (v n * a) := by
+        simp only [gaussSum, mul_sum, AddChar.mulShift_apply]
+        rw [sum_comm]
+        exact sum_congr rfl fun a _ => sum_congr rfl fun n _ => by ring
+    _ = _ := sum_zmod_eq_sum_units_of_nonunit_zero
+      (fun a ha => by rw [(χ⁻¹).map_nonunit ha, zero_mul])
+
 open Classical in
 /-- Primitive character sums modulo one `q` are dominated by exponential sums at `a / q`. -/
 private lemma sum_primitive_le {q : ℕ} [NeZero q] (S : Finset ℤ) (c : ℤ → ℂ) :
     (q / q.totient : ℝ) * ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
         ‖∑ n ∈ S, c n * χ (n : ZMod q)‖ ^ 2 ≤
       ∑ a : (ZMod q)ˣ, ‖∑ n ∈ S, c n * ZMod.stdAddChar ((n : ZMod q) * (a : ZMod q))‖ ^ 2 := by
-  set F : ZMod q → ℂ := fun a => ∑ n ∈ S, c n * ZMod.stdAddChar ((n : ZMod q) * a) with hF
+  set F : ZMod q → ℂ := fun a => ∑ n ∈ S, c n * ZMod.stdAddChar ((n : ZMod q) * a)
   have hq : (0 : ℝ) < q := by exact_mod_cast NeZero.pos q
   have hpos : (0 : ℝ) < q.totient := by exact_mod_cast Nat.totient_pos.2 (NeZero.pos q)
   have key {χ : DirichletCharacter ℂ q} (hχ : χ.IsPrimitive) :
       (q : ℝ) * ‖∑ n ∈ S, c n * χ (n : ZMod q)‖ ^ 2 = ‖∑ a : (ZMod q)ˣ, χ⁻¹ a * F a‖ ^ 2 := by
     have hinv : (χ⁻¹).IsPrimitive := by
       rw [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv]; exact hχ
-    rw [← norm_gaussSum_sq hinv, ← mul_pow, ← norm_mul]
-    congr 2
-    calc _ = ∑ n ∈ S, c n * gaussSum χ⁻¹ (ZMod.stdAddChar.mulShift (n : ZMod q)) := by
-          rw [mul_sum]
-          refine sum_congr rfl fun n _ => ?_
-          rw [gaussSum_mulShift_of_isPrimitive _ hinv, inv_inv]
-          ring
-      _ = ∑ a : ZMod q, χ⁻¹ a * F a := by
-          simp only [gaussSum, hF, mul_sum, AddChar.mulShift_apply]
-          rw [sum_comm]
-          exact sum_congr rfl fun a _ => sum_congr rfl fun n _ => by ring
-      _ = _ := by
-          exact sum_zmod_eq_sum_units_of_nonunit_zero fun a ha => by rw [(χ⁻¹).map_nonunit ha, zero_mul]
+    rw [← norm_gaussSum_sq hinv, ← mul_pow, ← norm_mul,
+      primitive_gauss_transform hχ S (fun n => (n : ZMod q)) c]
   have h1 : (q : ℝ) * ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
         ‖∑ n ∈ S, c n * χ (n : ZMod q)‖ ^ 2 ≤ q.totient * ∑ a : (ZMod q)ˣ, ‖F a‖ ^ 2 := by
     rw [mul_sum, sum_congr rfl fun χ hχ => key (mem_filter.1 hχ).2, ← dirichlet_character_parseval_units F]

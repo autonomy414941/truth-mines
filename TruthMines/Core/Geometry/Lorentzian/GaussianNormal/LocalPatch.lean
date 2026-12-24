@@ -170,5 +170,20 @@ theorem positive (z : ℝ × S) (hz : z ∈ A.φ.source) (v : X) (hv : v ≠ 0) 
     hv ((A.chart_invertible.mfderiv hz.1.2).injective (h.trans (map_zero _).symm)))
 
 end GaussianPatch
+
+/-- Select actual local Gaussian patches for one compatible torsion-free
+connection on the ambient manifold. -/
+theorem exists_gaussianPatch [CompleteSpace X] [FiniteDimensional ℝ X]
+    [CompleteSpace V] [FiniteDimensional ℝ V] (m : SpacelikeMarking G X S)
+    (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
+    (D : Conn) (hmet : G.toPseudoRiemannianMetric.Compatible D) (htor : D.torsion = 0)
+    (s : S) : ∃ A : GaussianPatch m D, s ∈ A.domain := by
+  let u := chartAt X s
+  have hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S := IsManifold.chart_mem_maximalAtlas _
+  have su : s ∈ u.source := mem_chart_source X _
+  obtain ⟨e,δ,W,hδ,qp,et,H,hgeo,hG⟩ :=
+    m.gaussianCoordinatesOn_of_compatible_torsionFree dim u hu su D hmet htor
+  exact ⟨⟨u,hu,e,δ,W,hδ,et,H,hgeo,hG⟩,⟨su,qp⟩⟩
+
 end SpacelikeMarking
 end TruthMines.Core.Geometry.Lorentzian
