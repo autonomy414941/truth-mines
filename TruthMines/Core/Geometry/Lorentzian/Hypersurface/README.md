@@ -32,9 +32,12 @@ of the native Mathlib manifold and its actual tangent bundle.
 * [ConstraintTrace.lean](ConstraintTrace.lean) and
   [VacuumConstraints.lean](VacuumConstraints.lean) construct signed
   orthonormal tangent frames and contract the native Ricci and
-  second-form derivative tensors. The classical vacuum Hamiltonian
-  and momentum equations are the resulting scalar and covector
-  constraints, not assumptions.
+  second-form derivative tensors. [MeanCurvature.lean](MeanCurvature.lean)
+  defines the scalar mean curvature as the ordinary trace of the native
+  shape operator and proves that its actual manifold differential equals
+  the trace of the covariant second-form derivative, via metric compatibility.
+  The classical vacuum Hamiltonian and momentum equations thus contain
+  the genuine scalar trace and its differential, not assumptions.
 
 The central entry point is
 `SpacelikeMarking.exists_nativeGaussCodazzi`:

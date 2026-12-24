@@ -65,10 +65,6 @@ def bilinearInChart (y : X) : Bilin :=
   let J := (mfderiv Iₛ Iₛ A.u q).inverse
   (K q).bilinearComp J J
 
-omit [CompleteSpace X] [FiniteDimensional ℝ X] [CompleteSpace V] [FiniteDimensional ℝ V] in
-theorem bilinearInChart_apply (y v w : X) :
-    A.bilinearInChart K y v w = A.formInChart K y v w := rfl
-
 omit [CompleteSpace V] [FiniteDimensional ℝ V] in
 theorem bilinearInChart_smooth
     (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞

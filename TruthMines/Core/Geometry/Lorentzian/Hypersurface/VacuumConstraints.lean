@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.ConstraintTrace
+public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.MeanCurvature
 public import TruthMines.Core.Geometry.Lorentzian.Vacuum
 
 /-! # Intrinsic Hamiltonian and momentum constraints
@@ -54,10 +54,10 @@ theorem nativeVacuumConstraints
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ (TangentSpace Iₛ s))
     (gram : ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0) :
     ((∑ i, CurvatureOperator.ricciTensor C sreg stor s (b i) (b i)) +
-      (∑ i, K s (b i) (b i))^2 - ∑ i, ∑ j, (K s (b i) (b j))^2 = 0) ∧
+      (m.meanCurvature K s)^2 - ∑ i, ∑ j, (K s (b i) (b j))^2 = 0) ∧
       ∀ v : TangentSpace Iₛ s,
-        (∑ i, (covariantSecondFormAt C K s (b i) (b i) v -
-          covariantSecondFormAt C K s v (b i) (b i))) = 0 := by
+        (∑ i, covariantSecondFormAt C K s (b i) (b i) v) -
+          mvfderiv Iₛ (m.meanCurvature K) s v = 0 := by
   classical
   let p := m.map s
   let n := m.normal s
@@ -108,7 +108,8 @@ theorem nativeVacuumConstraints
         CurvatureOperator.ricciTensor C sreg stor s (b i) (b i) :=
     (m.inducedRicci_trace C sreg stor s b gram (b i) (b i)).symm
   constructor
-  · simp_rw [gauss,Finset.sum_sub_distrib,Finset.sum_add_distrib,ris] at scalar
+  · rw [m.meanCurvature_eq_sum K s b gram]
+    simp_rw [gauss,Finset.sum_sub_distrib,Finset.sum_add_distrib,ris] at scalar
     have hh : (∑ i, ∑ j, K s (b i) (b i) * K s (b j) (b j)) =
         (∑ i, K s (b i) (b i))^2 := by
       simp_rw [← Finset.mul_sum]
@@ -116,6 +117,7 @@ theorem nativeVacuumConstraints
     rw [hh] at scalar
     exact scalar
   · intro v
+    rw [(m.meanCurvature_rate K C smet smoothK s b gram v).2,← Finset.sum_sub_distrib]
     let dv := mfderiv Iₛ Iₘ m.map s v
     have hr := ric n dv
     rw [nzero dv,neg_zero,zero_add] at hr
@@ -162,12 +164,12 @@ structure NativeGaussCodazzi (m : SpacelikeMarking G X S) (D : Conn)
     ∃ b : Module.Basis (Fin (Module.finrank ℝ (TangentSpace Iₛ s))) ℝ (TangentSpace Iₛ s),
       ∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0
   constraints : ∀ (s : S), CurvatureOperator.ricciTensor D hreg htor (m.map s) = 0 →
-      ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ (TangentSpace Iₛ s)),
+      ∀ {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ (TangentSpace Iₛ s)),
         (∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0) →
         ((∑ i, CurvatureOperator.ricciTensor C sreg stor s (b i) (b i)) +
-          (∑ i, K s (b i) (b i))^2 - ∑ i, ∑ j, (K s (b i) (b j))^2 = 0) ∧
-        ∀ v, (∑ i, (covariantSecondFormAt C K s (b i) (b i) v -
-          covariantSecondFormAt C K s v (b i) (b i))) = 0
+          (m.meanCurvature K s)^2 - ∑ i, ∑ j, (K s (b i) (b j))^2 = 0) ∧
+        ∀ v, (∑ i, covariantSecondFormAt C K s (b i) (b i) v) -
+          mvfderiv Iₛ (m.meanCurvature K) s v = 0
 
 /-- Construct the entire Gauss-Codazzi geometry for any genuine spacelike
 embedding with its prescribed unit normal and a smooth compatible
@@ -199,11 +201,11 @@ theorem exists_nativeGaussCodazzi (m : SpacelikeMarking G X S)
       (eqK A s hs) hvac b gram
 
 
-/-- The complete vacuum Gauss-Codazzi package for a genuine spacelike
-embedding in a smooth vacuum spacetime. It constructs both native
-Levi-Civita connections and the genuine initial forms, and proves the
-constraints on every marked point, without assuming a coordinate
-description of the hypersurface or of the ambient spacetime. -/
+/-- Genuine initial forms and both vacuum constraints for a spacelike
+embedding in a smooth vacuum spacetime. The ambient connection is supplied
+by the existing vacuum predicate; the induced connection and second form
+are constructed. The full uncontracted identities are returned by
+`exists_nativeGaussCodazzi`. -/
 theorem vacuum_initialForms (m : SpacelikeMarking G X S)
     (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     (vac : G.IsVacuum) :
@@ -213,12 +215,12 @@ theorem vacuum_initialForms (m : SpacelikeMarking G X S)
       m.inducedMetric.Compatible C ∧
       ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞ (fun s => TotalSpace.mk' Bilin s (K s)) ∧
       (∀ s u v, K s u v = K s v u) ∧ m.HasSecondForm K ∧
-      ∀ (s : S) {ι : Type} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ (TangentSpace Iₛ s)),
+      ∀ (s : S) {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ (TangentSpace Iₛ s)),
         (∀ i j, m.inducedMetric.form s (b i) (b j) = if i = j then 1 else 0) →
         ((∑ i, CurvatureOperator.ricciTensor C sreg stor s (b i) (b i)) +
-          (∑ i, K s (b i) (b i))^2 - ∑ i, ∑ j, (K s (b i) (b j))^2 = 0) ∧
-        ∀ v, (∑ i, (covariantSecondFormAt C K s (b i) (b i) v -
-          covariantSecondFormAt C K s v (b i) (b i))) = 0 := by
+          (m.meanCurvature K s)^2 - ∑ i, ∑ j, (K s (b i) (b j))^2 = 0) ∧
+        ∀ v, (∑ i, covariantSecondFormAt C K s (b i) (b i) v) -
+          mvfderiv Iₛ (m.meanCurvature K) s v = 0 := by
   obtain ⟨D,hmet,htor,hreg,hvac⟩ := vac
   obtain ⟨C,stor,sreg,K,H⟩ := m.exists_nativeGaussCodazzi dim D hmet htor hreg
   exact ⟨C,stor,sreg,K,H.compatible,H.second_smooth,H.symmetric,H.second,

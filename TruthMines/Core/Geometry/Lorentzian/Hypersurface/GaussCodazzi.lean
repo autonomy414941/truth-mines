@@ -175,11 +175,7 @@ theorem nativeCodazzi_frame
     A.covariantSecondForm_chart K C s hs]
   have sym : AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s b a =
       AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s a b := by
-    have tors := C.torsion_eq_zero_iff.mp stor
-      (AtlasChart.field_mdifferentiable A.u A.u_atlas a hs.1) (AtlasChart.field_mdifferentiable A.u A.u_atlas b hs.1)
-    rw [AtlasChart.field_bracket A.u A.u_atlas _ _ hs.1,sub_eq_zero] at tors
-    rw [AtlasChart.connectionSymbol_apply (Module.finBasis ℝ X) A.u A.u_atlas C hs.1,
-      AtlasChart.connectionSymbol_apply (Module.finBasis ℝ X) A.u A.u_atlas C hs.1,tors]
+    exact AtlasChart.connectionSymbol_symmetric C stor A.u A.u_atlas hs.1 b a
   rw [sym]
   have hz : AtlasChart.field A.u 0 s = 0 := by
     change (mfderiv Iₛ Iₛ A.u s).inverse 0 = 0
