@@ -12,13 +12,13 @@ vector field of class `C¹` on `Ω`. Let `Z` solve
 `Z_t = z + ∫₀ᵗ b (Z_s) ds + (B_t - B_0) v`
 
 for a Brownian motion `B` and a point `z ∈ K`, up to the first time `σ` when `Z` leaves `K`, or up
-to a given time `t` if this is earlier (`IsExit`, `exists_isExit`). If `F` is of class `C³` on `Ω`
-and `L F = ∂_b F + ½ ∂_v ∂_v F ≤ c` on `K`, then
+to a given time `t` if this is earlier. If `F` is of class `C³` on `Ω` and
+`L F = ∂_b F + ½ ∂_v ∂_v F ≤ c` on `K`, then
 
 `E F (Z_σ) ≤ F z + c E σ`
 
-(`IsExit.integral_le`). This is Dynkin's formula, for inequalities. The noise is additive, so the
-proof needs no stochastic integral: it uses the short-time estimate of `ShortTime.lean` on a grid of
+(`exists_exit`). This is Dynkin's formula, for inequalities. The noise is additive, so the proof
+needs no stochastic integral: it uses the short-time estimate of `ShortTime.lean` on a grid of
 times, the independence of the increments of `B` from the past, and dominated convergence.
 
 Reference: D. Revuz, M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Springer, 1999,
