@@ -68,8 +68,7 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
   let toF : VMonoid (Mat n A) →+ VMonoid A :=
     { toFun := Quotient.lift
         (fun p => VMonoid.mk (matMulEquiv p.1 n p.2.1)
-          ⟨by rw [IsIdempotentElem, ← map_mul, p.2.2.isIdempotentElem.eq],
-           by rw [IsSelfAdjoint, ← map_star, p.2.2.isSelfAdjoint.star_eq]⟩)
+          (IsStarProjection.map p.2.2 (matMulEquiv p.1 n)))
         fun p q ⟨v, hv1, hv2⟩ => by
           let v' : Matrix (Fin (q.1 * n)) (Fin (p.1 * n)) A :=
             fun i j => v (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
@@ -117,10 +116,8 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
         have h1 := matMulEquiv_diagSum p.2.1 q.2.1
         have hpq : IsStarProjection (diagSum (matMulEquiv p.1 n p.2.1) (matMulEquiv q.1 n q.2.1)) :=
           isStarProjection_diagSum
-            ⟨by rw [IsIdempotentElem, ← map_mul, p.2.2.isIdempotentElem.eq],
-             by rw [IsSelfAdjoint, ← map_star, p.2.2.isSelfAdjoint.star_eq]⟩
-            ⟨by rw [IsIdempotentElem, ← map_mul, q.2.2.isIdempotentElem.eq],
-             by rw [IsSelfAdjoint, ← map_star, q.2.2.isSelfAdjoint.star_eq]⟩
+            (IsStarProjection.map p.2.2 (matMulEquiv p.1 n))
+            (IsStarProjection.map q.2.2 (matMulEquiv q.1 n))
         have hcast := projZeroEq_reindex (finCongr (Nat.add_mul p.1 q.1 n).symm) hpq
         have hcast_eq : Matrix.reindex (finCongr (Nat.add_mul p.1 q.1 n).symm)
             (finCongr (Nat.add_mul p.1 q.1 n).symm)
@@ -128,8 +125,7 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
             matMulEquiv (p.1 + q.1) n (diagSum p.2.1 q.2.1) := h1.symm
         have hsrc : (⟨(p.1 + q.1) * n,
             ⟨matMulEquiv (p.1 + q.1) n (diagSum p.2.1 q.2.1),
-              ⟨by rw [IsIdempotentElem, ← map_mul, (isStarProjection_diagSum p.2.2 q.2.2).isIdempotentElem.eq],
-               by rw [IsSelfAdjoint, ← map_star, (isStarProjection_diagSum p.2.2 q.2.2).isSelfAdjoint.star_eq]⟩⟩⟩ : ProjInf A) =
+              IsStarProjection.map (isStarProjection_diagSum p.2.2 q.2.2) (matMulEquiv (p.1 + q.1) n)⟩⟩ : ProjInf A) =
             ⟨(p.1 + q.1) * n,
               ⟨Matrix.reindex (finCongr (Nat.add_mul p.1 q.1 n).symm)
                 (finCongr (Nat.add_mul p.1 q.1 n).symm)
@@ -137,33 +133,7 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
                 isStarProjection_reindex _ hpq⟩⟩ :=
           Sigma.ext rfl (heq_of_eq (Subtype.ext hcast_eq.symm))
         exact Quotient.sound ((projZeroEq_of_eq hsrc).trans hcast.symm) }
-  let invF : VMonoid A →+ VMonoid (Mat n A) :=
-    { toFun := Quotient.lift
-        (fun p => VMonoid.mk (mapMatNU p.1 (cornerHom n hn) p.2.1)
-          ⟨by rw [IsIdempotentElem, ← map_mul, p.2.2.isIdempotentElem.eq],
-           by rw [IsSelfAdjoint, ← map_star, p.2.2.isSelfAdjoint.star_eq]⟩)
-        fun p q hmv => by
-          obtain ⟨v, hv1, hv2⟩ := hmv
-          let φ : A →⋆ₙₐ[ℂ] Mat n A := cornerHom n hn
-          let w : Matrix (Fin q.1) (Fin p.1) (Mat n A) := Matrix.of fun i j => φ (v i j)
-          refine Quotient.sound ⟨w, ?_, ?_⟩
-          · apply Matrix.ext; intro i j
-            have hij := congrArg φ (congrFun (congrFun hv1 i) j)
-            rw [Matrix.mul_apply, map_sum] at hij
-            change (∑ k : Fin q.1, star (φ (v k i)) * φ (v k j)) = φ (p.2.1 i j)
-            simpa only [Matrix.conjTranspose_apply, map_mul, map_star] using hij
-          · apply Matrix.ext; intro i j
-            have hij := congrArg φ (congrFun (congrFun hv2 i) j)
-            rw [Matrix.mul_apply, map_sum] at hij
-            change (∑ k : Fin p.1, φ (v i k) * star (φ (v j k))) = φ (q.2.1 i j)
-            simpa only [Matrix.conjTranspose_apply, map_mul, map_star] using hij
-      map_zero' := by
-        let φ : A →⋆ₙₐ[ℂ] Mat n A := cornerHom n hn
-        change VMonoid.mk (mapMatNU 0 φ 0) _ = 0
-        have h0 : mapMatNU 0 φ (0 : Mat 0 A) = 0 := map_zero _
-        simpa [h0] using VMonoid.mk_zero_eq_zero (A := Mat n A) 0
-      map_add' := Quotient.ind fun p => Quotient.ind fun q => Quotient.sound (projZeroEq_of_eq
-        (Sigma.ext rfl (heq_of_eq (Subtype.ext (diagSum_mapMatNU (cornerHom n hn) p.2.1 q.2.1))))) }
+  let invF : VMonoid A →+ VMonoid (Mat n A) := VMonoid.mapNonUnital (cornerHom n hn)
   AddMonoidHom.toAddEquiv toF invF
     (by
       ext x
@@ -306,11 +276,9 @@ lemma K0Unital.stabilityEquiv_naturality (n : ℕ) (hn : 0 < n) (φ : A →⋆�
     change K0Unital.stabilityEquiv n hn (K0Unital.map (mapMat n φ) (K0Unital.classOf p hp)) =
       K0Unital.map φ (K0Unital.stabilityEquiv n hn (K0Unital.classOf p hp))
     have hp1 : IsStarProjection (matMulEquiv m n p) :=
-      ⟨by rw [IsIdempotentElem, ← map_mul, hp.isIdempotentElem.eq],
-       by rw [IsSelfAdjoint, ← map_star, hp.isSelfAdjoint.star_eq]⟩
+      IsStarProjection.map hp (matMulEquiv m n)
     have hp2 : IsStarProjection (matMulEquiv m n (mapMat m (mapMat n φ) p)) :=
-      ⟨by rw [IsIdempotentElem, ← map_mul, ← map_mul, hp.isIdempotentElem.eq],
-       by rw [IsSelfAdjoint, ← map_star, ← map_star, hp.isSelfAdjoint.star_eq]⟩
+      IsStarProjection.map (IsStarProjection.map hp (mapMat m (mapMat n φ))) (matMulEquiv m n)
     have h1 : K0Unital.stabilityEquiv n hn (K0Unital.map (mapMat n φ) (K0Unital.classOf p hp)) =
         K0Unital.classOf (matMulEquiv m n (mapMat m (mapMat n φ) p)) hp2 := by
       rw [K0Unital.map_classOf]
@@ -516,14 +484,7 @@ lemma k0StabMap_surjective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn :
         rw [stdProjℂ, Matrix.trace_diagonal]
         simp only [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul,
           mul_one]
-        have hcard : (Finset.univ.filter fun i : Fin N => i.val < r₁).card = r₁ := by
-          have hbij : {i : Fin N // i ∈ Finset.univ.filter fun i : Fin N => i.val < r₁} ≃ Fin r₁ :=
-            { toFun := fun ⟨i, hi⟩ => ⟨i.val, (Finset.mem_filter.mp hi).2⟩
-              invFun := fun j => ⟨⟨j.val, lt_of_lt_of_le j.isLt hr₁_le⟩, by simp [j.isLt]⟩
-              left_inv := fun _ => Subtype.ext (Fin.ext rfl)
-              right_inv := fun _ => Fin.ext rfl }
-          rw [← Fintype.card_coe, Fintype.card_congr hbij, Fintype.card_fin]
-        rw [hcard]
+        rw [Fin.card_filter_val_lt, Nat.min_eq_right hr₁_le]
       exact h1.trans h2
     have htr2 : q₁.trace = ((r + k : ℕ) : ℂ) := by
       have hre : q₁.trace = (mapMat (m + k + rem) (unitizationProjHom C) p_pad).trace := by
@@ -538,11 +499,7 @@ lemma k0StabMap_surjective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn :
         change mapMat (m + k + rem) (unitizationProjHom C) (diagSum (diagSum p 1) 0) = _
         rw [diagSum_mapMat, diagSum_mapMat, map_one, map_zero]
       rw [hmp]
-      have htr_diag : ∀ {a b : ℕ} (X : Mat a ℂ) (Y : Mat b ℂ),
-          (diagSum X Y).trace = X.trace + Y.trace := fun {a b} X Y => by
-        rw [Matrix.trace, Matrix.trace, Matrix.trace, Fin.sum_univ_add]
-        simp [Matrix.diag, diagSum_apply_castAdd, diagSum_apply_natAdd]
-      rw [htr_diag, htr_diag, Matrix.trace_one, Fintype.card_fin, Matrix.trace_zero, add_zero,
+      rw [trace_diagSum, trace_diagSum, Matrix.trace_one, Fintype.card_fin, Matrix.trace_zero, add_zero,
         proj_complex_trace_eq_rank hq]
       push_cast; rfl
     have hceq : (r₁ : ℂ) = ((r + k : ℕ) : ℂ) := htr1.symm.trans htr2

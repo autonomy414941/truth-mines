@@ -334,38 +334,37 @@ section UnitalAgreement
 
 /-- For a unital `⋆`-algebra `A`, `Unitization ℂ A ≃⋆ₐ[ℂ] ℂ × A` via `(c, a) ↦ (c, c·1 + a)`. -/
 def unitizationSplitEquiv (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] [StarModule ℂ A] :
-    Unitization ℂ A ≃⋆ₐ[ℂ] ℂ × A where
-  toFun x := (x.fst, algebraMap ℂ A x.fst + x.snd)
-  invFun p := Unitization.inl p.1 + Unitization.inr (p.2 - algebraMap ℂ A p.1)
-  left_inv x := by
-    apply Unitization.ext
-    · simp
-    · simp
-  right_inv p := by
-    ext
-    · simp
-    · simp
-  map_mul' x y := by
-    ext
-    · simp [Unitization.fst_mul]
-    · simp only [Prod.snd_mul, Unitization.fst_mul, Unitization.snd_mul, Algebra.smul_def,
-        map_mul, mul_add, add_mul]
-      rw [← Algebra.commutes y.fst x.snd]
-      abel
-  map_add' x y := by
-    ext
-    · simp
-    · simp [map_add]; abel
-  map_smul' c x := by
-    ext
-    · simp
-    · simp [Algebra.smul_def, Unitization.algebraMap_eq_inl, mul_add]
-  map_star' x := by
-    ext
-    · simp [Unitization.fst_star]
-    · simp only [Prod.snd_star, Unitization.fst_star, Unitization.snd_star, star_add]
-      rw [show star (algebraMap ℂ A x.fst) = algebraMap ℂ A (star x.fst) by
-        rw [Algebra.algebraMap_eq_smul_one, star_smul, star_one, Algebra.algebraMap_eq_smul_one]]
+    Unitization ℂ A ≃⋆ₐ[ℂ] ℂ × A :=
+  let f : Unitization ℂ A →⋆ₐ[ℂ] ℂ × A :=
+    (unitizationProjHom A).prod (Unitization.starLift (NonUnitalStarAlgHom.id ℂ A))
+  have hlift : ∀ (c : ℂ) (a : A),
+      Unitization.starLift (NonUnitalStarAlgHom.id ℂ A) (Unitization.inl c + Unitization.inr a) =
+        algebraMap ℂ A c + a := fun c a => by
+    rw [map_add, ← Unitization.algebraMap_eq_inl]
+    congr 1
+    · exact (Unitization.starLift (NonUnitalStarAlgHom.id ℂ A)).commutes c
+    · change Unitization.starLift.symm (Unitization.starLift (NonUnitalStarAlgHom.id ℂ A)) a = a
+      rw [Equiv.symm_apply_apply]; rfl
+  { toFun := f
+    invFun := fun p => Unitization.inl p.1 + Unitization.inr (p.2 - algebraMap ℂ A p.1)
+    left_inv := fun x => by
+      cases x using Unitization.ind with
+      | inl_add_inr c a =>
+        change Unitization.inl (unitizationProjHom A (Unitization.inl c + Unitization.inr a)) +
+          Unitization.inr (Unitization.starLift (NonUnitalStarAlgHom.id ℂ A)
+            (Unitization.inl c + Unitization.inr a) -
+            algebraMap ℂ A (unitizationProjHom A (Unitization.inl c + Unitization.inr a))) = _
+        rw [hlift]
+        simp
+    right_inv := fun p => by
+      refine Prod.ext (by simp [f]) ?_
+      change Unitization.starLift (NonUnitalStarAlgHom.id ℂ A)
+        (Unitization.inl p.1 + Unitization.inr (p.2 - algebraMap ℂ A p.1)) = p.2
+      rw [hlift, add_sub_cancel]
+    map_mul' := f.map_mul'
+    map_add' := f.map_add'
+    map_smul' := map_smul f
+    map_star' := f.map_star' }
 
 lemma fst_comp_unitizationSplitEquiv (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
     [StarModule ℂ A] :
@@ -430,8 +429,20 @@ lemma equivK0Unital_naturality {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ 
     apply StarAlgHom.ext; intro a
     cases a using Unitization.ind with
     | inl_add_inr c b =>
-      simp [unitizationSplitEquiv, map_add, Unitization.algebraMap_eq_inl, map_zero]
-      exact (φ.commutes c).symm
+      have hB := (Unitization.starLift (NonUnitalStarAlgHom.id ℂ B)).commutes c
+      have hA := (Unitization.starLift (NonUnitalStarAlgHom.id ℂ A)).commutes c
+      have hinrA : Unitization.starLift (NonUnitalStarAlgHom.id ℂ A) (b : Unitization ℂ A) = b := by
+        change Unitization.starLift.symm (Unitization.starLift (NonUnitalStarAlgHom.id ℂ A)) b = b
+        rw [Equiv.symm_apply_apply]; rfl
+      have hinrB : Unitization.starLift (NonUnitalStarAlgHom.id ℂ B) (φ b : Unitization ℂ B) = φ b := by
+        change Unitization.starLift.symm (Unitization.starLift (NonUnitalStarAlgHom.id ℂ B)) (φ b) = φ b
+        rw [Equiv.symm_apply_apply]; rfl
+      change Unitization.starLift (NonUnitalStarAlgHom.id ℂ B)
+          (Unitization.starMap φ.toNonUnitalStarAlgHom (Unitization.inl c + (b : Unitization ℂ A))) =
+        φ (Unitization.starLift (NonUnitalStarAlgHom.id ℂ A) (Unitization.inl c + (b : Unitization ℂ A)))
+      rw [map_add, map_add, map_add, map_add, Unitization.starMap_inl, Unitization.starMap_inr]
+      exact congrArg₂ (· + ·) (hB.trans ((φ.commutes c).symm.trans (congrArg φ hA.symm)))
+        (hinrB.trans (congrArg φ hinrA.symm))
   have hL1 := congrFun (congrArg DFunLike.coe hL) x.1
   have hL2 := congrFun (congrArg DFunLike.coe
     (K0Unital.map_comp (StarAlgHom.snd ℂ ℂ B) (unitizationSplitEquiv B).toStarAlgHom))
@@ -933,37 +944,16 @@ noncomputable def splitExactEquiv {I A B : Type*}
     (hex : Function.Exact φ ψ)
     (hs : ψ.comp s = NonUnitalStarAlgHom.id ℂ B) :
     K0 A ≃+ K0 I × K0 B :=
-  let hφ_inj := map_injective_of_splitExact hφ hex hs
-  let hex_K0 := halfExact hφ hψ hex
-  have hψs : ∀ z : K0 B, map ψ (map s z) = z := fun z => by
+  have hφ_inj : Function.Injective (map φ).toIntLinearMap :=
+    map_injective_of_splitExact hφ hex hs
+  have hex_K0 : Function.Exact (map φ).toIntLinearMap (map ψ).toIntLinearMap :=
+    halfExact hφ hψ hex
+  have hψs : (map ψ).toIntLinearMap ∘ₗ (map s).toIntLinearMap = LinearMap.id := by
+    apply LinearMap.ext; intro z
     have := congrFun (congrArg DFunLike.coe (map_comp ψ s)) z
     change map ψ (map s z) = z
     rw [show map ψ (map s z) = map (ψ.comp s) z from this.symm, hs, map_id]; rfl
-  let projFun : K0 A → K0 I := fun x =>
-    Classical.choose ((hex_K0 (x - map s (map ψ x))).mp (by rw [map_sub, hψs, sub_self]))
-  have hφ_projFun : ∀ x : K0 A, map φ (projFun x) = x - map s (map ψ x) := fun x =>
-    Classical.choose_spec ((hex_K0 (x - map s (map ψ x))).mp (by rw [map_sub, hψs, sub_self]))
-  let projI : K0 A →+ K0 I :=
-    { toFun := projFun
-      map_zero' := hφ_inj (by rw [hφ_projFun]; simp)
-      map_add' := fun x y => hφ_inj (by
-        rw [hφ_projFun, map_add (map φ), hφ_projFun, hφ_projFun, map_add, map_add]; abel) }
-  have hφ_projI : ∀ x : K0 A, map φ (projI x) = x - map s (map ψ x) := hφ_projFun
-  AddMonoidHom.toAddEquiv (projI.prod (map ψ)) ((map φ).coprod (map s))
-    (by
-      ext x
-      simp only [AddMonoidHom.comp_apply, AddMonoidHom.prod_apply, AddMonoidHom.coprod_apply,
-        AddMonoidHom.id_apply, hφ_projI]
-      abel_nf)
-    (by
-      apply AddMonoidHom.ext
-      rintro ⟨y, z⟩
-      apply Prod.ext
-      · apply hφ_inj
-        change map φ (projI (map φ y + map s z)) = map φ y
-        rw [hφ_projI, map_add, (hex_K0 (map φ y)).mpr ⟨y, rfl⟩, hψs, zero_add]; abel_nf
-      · change map ψ (map φ y + map s z) = z
-        rw [map_add, (hex_K0 (map φ y)).mpr ⟨y, rfl⟩, hψs, zero_add])
+  (hex_K0.splitSurjectiveEquiv hφ_inj ⟨(map s).toIntLinearMap, hψs⟩).1.toAddEquiv
 
 end Exactness
 

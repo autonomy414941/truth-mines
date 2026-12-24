@@ -386,14 +386,8 @@ theorem MvNEq.unitaryEq_diagSum_zero {C : Type*} [CStarAlgebra C] {n : ℕ} {p q
     (Matrix.fromBlocks v (1 - q) (1 - p) (star v)).reindex finSumFinEquiv finSumFinEquiv
   have hUstar : star U =
       (Matrix.fromBlocks (star v) (1 - p) (1 - q) v).reindex finSumFinEquiv finSumFinEquiv := by
-    ext i j
-    cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-      simp [U, Matrix.reindex_apply, Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_apply, h1, h2]
-    · simpa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply] using
-        congrFun (congrFun h1p_s _) _
-    · simpa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply] using
-        congrFun (congrFun h1q_s _) _
+    rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose]
+    simp only [← Matrix.star_eq_conjTranspose, h1p_s, h1q_s, star_star]
   have hUmem : U ∈ unitary (Mat (n + n) C) := by
     rw [Unitary.mem_iff, hUstar, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
     constructor
@@ -412,7 +406,7 @@ theorem MvNEq.unitaryEq_diagSum_zero {C : Type*} [CStarAlgebra C] {n : ℕ} {p q
 abbrev ProjInf (A : Type*) [Ring A] [StarRing A] :=
   Σ n : ℕ, { p : Mat n A // IsStarProjection p }
 
-/-- Murray–von Neumann equivalence across matrix sizes (Rørdam Section 2.2):
+/-- Murray–von Neumann equivalence across matrix sizes (Rørdam Section 2.3):
 `p ∈ P_m(A)` and `q ∈ P_n(A)` satisfy `p ∼_0 q` iff there exists a rectangular matrix
 `v ∈ M_{n, m}(A)` with `vᴴ * v = p` and `v * vᴴ = q`. -/
 def ProjZeroEq {A : Type*} [Ring A] [StarRing A] (p q : ProjInf A) : Prop :=

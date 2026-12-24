@@ -306,30 +306,23 @@ lemma unitaryDiagSum_embedTo_eq_cast {m₁ m₂ k₁ k₂ : ℕ} (h1 : m₁ ≤ 
     (unitaryDiagSum_assoc u (1 : unitary (Mat (k₁ - m₁) A)) (unitaryDiagSum v (1 : unitary (Mat (k₂ - m₂) A))))
   exact hcast2.symm.trans hcast.symm
 
-/-- Signed permutation index for swapping blocks of sizes `m` and `n`. -/
-private def shiftPerm (m n : ℕ) (i : Fin (m + n)) : Fin (m + n) :=
-  if h : i.val < n then ⟨m + i.val, by omega⟩ else ⟨i.val - n, by omega⟩
+/-- Block-swap permutation on `Fin (m + n)` obtained from Mathlib's `finAddFlip`. -/
+private def shiftPerm (m n : ℕ) : Fin (m + n) ≃ Fin (m + n) :=
+  (finCongr (Nat.add_comm m n)).trans (finAddFlip (m := n) (n := m))
 
 /-- Sign factor for swapping blocks of sizes `m` and `n` while keeping determinant `+1`. -/
 private def shiftSign (m n : ℕ) (i : Fin (m + n)) : ℂ :=
   if i.val < n then (-1 : ℂ) ^ m else 1
 
-private lemma shiftPerm_bijective (m n : ℕ) : Function.Bijective (shiftPerm m n) := by
-  let inv : Fin (m + n) → Fin (m + n) := fun j =>
-    if h : j.val < m then ⟨j.val + n, by omega⟩ else ⟨j.val - m, by omega⟩
-  refine Function.bijective_iff_has_inverse.mpr ⟨inv, fun i => ?_, fun j => ?_⟩
-  · apply Fin.ext
-    by_cases h : i.val < n
-    · have hnm : ¬ m + i.val < m := by omega
-      simp [shiftPerm, inv, h, hnm]
-    · have hlm : i.val - n < m := by omega
-      simp [shiftPerm, inv, h, hlm]; omega
-  · apply Fin.ext
-    by_cases h : j.val < m
-    · have hnn : ¬ j.val + n < n := by omega
-      simp [shiftPerm, inv, h, hnn]
-    · have hln : j.val - m < n := by omega
-      simp [shiftPerm, inv, h, hln]; omega
+private lemma shiftPerm_val (m n : ℕ) (i : Fin (m + n)) :
+    (shiftPerm m n i).val = if i.val < n then m + i.val else i.val - n := by
+  by_cases h : i.val < n
+  · rw [ite_eq_left h]
+    change (finAddFlip (m := n) (n := m) ⟨i.val, by omega⟩).val = m + i.val
+    rw [finAddFlip_apply_mk_left h]
+  · rw [ite_eq_right h]
+    change (finAddFlip (m := n) (n := m) ⟨i.val, by omega⟩).val = i.val - n
+    rw [finAddFlip_apply_mk_right (Nat.le_of_not_lt h) (by omega)]
 
 private lemma shiftSign_star (m n : ℕ) (i : Fin (m + n)) :
     star (shiftSign m n i) = shiftSign m n i := by
@@ -399,7 +392,7 @@ private lemma monomialMat_mem_unitary [StarModule ℂ A] {n : ℕ}
 /-- Signed block-swap unitary moving block `m` past block `n`, with determinant `+1`. -/
 private def shiftSwap [StarModule ℂ A] (m n : ℕ) : unitary (Mat (m + n) A) :=
   ⟨monomialMat (m + n) (shiftPerm m n) (shiftSign m n),
-    monomialMat_mem_unitary _ _ (shiftPerm_bijective m n) (fun i => by
+    monomialMat_mem_unitary _ _ (shiftPerm m n).bijective (fun i => by
       rw [shiftSign_star, shiftSign_mul_self])⟩
 
 private lemma shiftSwap_zero_right [StarModule ℂ A] (m : ℕ) :
@@ -407,7 +400,7 @@ private lemma shiftSwap_zero_right [StarModule ℂ A] (m : ℕ) :
   apply Subtype.ext; ext i j
   change monomialMat (m + 0) (shiftPerm m 0) (shiftSign m 0) i j = (1 : Mat (m + 0) A) i j
   have hi : ¬ i.val < 0 := Nat.not_lt_zero _
-  have hp : shiftPerm m 0 i = i := Fin.ext (by simp [shiftPerm, hi])
+  have hp : shiftPerm m 0 i = i := Fin.ext (by rw [shiftPerm_val]; simp)
   have hs : shiftSign m 0 i = 1 := by simp [shiftSign, hi]
   simp [monomialMat, hp, hs, Matrix.one_apply, eq_comm]
 
@@ -416,7 +409,7 @@ private lemma shiftSwap_zero_left [StarModule ℂ A] (n : ℕ) :
   apply Subtype.ext; ext i j
   change monomialMat (0 + n) (shiftPerm 0 n) (shiftSign 0 n) i j = (1 : Mat (0 + n) A) i j
   have hi : i.val < n := by omega
-  have hp : shiftPerm 0 n i = i := Fin.ext (by simp [shiftPerm, hi])
+  have hp : shiftPerm 0 n i = i := Fin.ext (by rw [shiftPerm_val]; simp [hi])
   have hs : shiftSign 0 n i = 1 := by simp [shiftSign, hi]
   simp [monomialMat, hp, hs, Matrix.one_apply, eq_comm]
 
@@ -534,14 +527,14 @@ private lemma shiftSwap_one_joined_one [TopologicalSpace A] [IsTopologicalRing A
               split_ifs at hv <;> (dsimp at hv; omega)
             simp only [hi', hj', ↓reduceDIte, monomialMat, ite_eq_right hne]
           · have hj' : ¬ j.val < 1 := by omega
-            simp only [hi', hj', ↓reduceDIte, shiftSwap, monomialMat, shiftPerm, shiftSign,
+            simp only [hi', hj', ↓reduceDIte, shiftSwap, monomialMat, shiftPerm_val, shiftSign,
               hi0, ↓reduceIte, Fin.ext_iff]
             by_cases hi1 : i.val = 1
-            · simp only [hi1, show 1 - 1 < 1 by omega, ↓reduceDIte, ↓reduceIte]
+            · simp only [hi1, show 1 - 1 < 1 by omega, ↓reduceIte]
               have hval : j.val - 1 = m + 0 ↔ j.val = m + 1 := by omega
               by_cases hj1 : j.val = m + 1 <;> simp [hj1, show j.val - 1 = m ↔ j.val = m + 1 by omega]
             · have hge : ¬ i.val - 1 < 1 := by omega
-              simp only [hi1, hge, ↓reduceDIte, ↓reduceIte]
+              simp only [hi1, hge, ↓reduceIte]
               have hval : j.val - 1 = i.val - 1 - 1 ↔ j.val = i.val - 1 := by omega
               by_cases hje : j.val = i.val - 1 <;> simp [hje, hval]
       apply Subtype.ext
@@ -549,7 +542,7 @@ private lemma shiftSwap_one_joined_one [TopologicalSpace A] [IsTopologicalRing A
         monomialMat ((m + 1) + 1) (shiftPerm (m + 1) 1) (shiftSign (m + 1) 1)
       rw [hA, hB, monomialMat_mul]
       ext i j
-      simp only [monomialMat, Function.comp_apply, shiftPerm, shiftSign, Fin.ext_iff]
+      simp only [monomialMat, Function.comp_apply, shiftPerm_val, shiftSign, Fin.ext_iff]
       by_cases hi0 : i.val = 0
       · simp [hi0, pow_succ']
       · by_cases hi1 : i.val = 1
@@ -600,16 +593,16 @@ private lemma shiftSwap_joined_one [TopologicalSpace A] [IsTopologicalRing A]
         · by_cases hjn : j.val < n
           · simp only [hin, hjn, ↓reduceDIte, monomialMat, Fin.ext_iff]
             split_ifs <;> simp_all; try omega
-          · simp only [hin, hjn, ↓reduceDIte, shiftSwap, monomialMat, shiftPerm, shiftSign,
+          · simp only [hin, hjn, ↓reduceDIte, shiftSwap, monomialMat, shiftPerm_val, shiftSign,
               Fin.ext_iff]
             by_cases hie : i.val = n
-            · simp only [hie, show n - n < 1 by omega, ↓reduceDIte, ↓reduceIte]
+            · simp only [hie, show n - n < 1 by omega, ↓reduceIte]
               by_cases hjm : j.val = m + n
               · simp [hjm]
               · have hne : j.val - n ≠ m := by omega
                 simp [hjm, hne]
             · have hgt : ¬ i.val - n < 1 := by omega
-              simp only [hie, hgt, ↓reduceDIte, ↓reduceIte]
+              simp only [hie, hgt, ↓reduceIte]
               have hval : j.val - n = i.val - n - 1 ↔ j.val = i.val - 1 := by omega
               by_cases hje : j.val = i.val - 1
               · simp [hje, show i.val - 1 - n = i.val - n - 1 by omega]
@@ -626,7 +619,7 @@ private lemma shiftSwap_joined_one [TopologicalSpace A] [IsTopologicalRing A]
         rw [diagSum_apply_if]
         by_cases himn : i.val < m + n
         · by_cases hjmn : j.val < m + n
-          · simp only [himn, hjmn, ↓reduceDIte, shiftSwap, monomialMat, shiftPerm, shiftSign,
+          · simp only [himn, hjmn, ↓reduceDIte, shiftSwap, monomialMat, shiftPerm_val, shiftSign,
               Fin.ext_iff]
             split_ifs <;> simp_all
           · simp only [himn, hjmn, ↓reduceDIte, monomialMat, Fin.ext_iff]
@@ -643,7 +636,7 @@ private lemma shiftSwap_joined_one [TopologicalSpace A] [IsTopologicalRing A]
         monomialMat (m + (n + 1)) (shiftPerm m (n + 1)) (shiftSign m (n + 1))
       rw [hL, hR, monomialMat_mul]
       ext i j
-      simp only [monomialMat, Function.comp_apply, shiftPerm, shiftSign, Fin.ext_iff]
+      simp only [monomialMat, Function.comp_apply, shiftPerm_val, shiftSign, Fin.ext_iff]
       by_cases hin : i.val < n
       · have hlt : i.val < n + 1 := by omega
         have hne : i.val ≠ n := by omega
@@ -687,8 +680,8 @@ lemma unitaryDiagSum_comm_joined_gen [TopologicalSpace A] [IsTopologicalRing A]
         rw [diagSum_apply_if, diagSum_apply_if]
         by_cases hi : i.val < n
         · by_cases hj : j.val < n
-          · have hpi : (shiftPerm m n i').val = m + i.val := by simp [shiftPerm, i', hi]
-            have hpj : (shiftPerm m n j').val = m + j.val := by simp [shiftPerm, j', hj]
+          · have hpi : (shiftPerm m n i').val = m + i.val := by simp [shiftPerm_val, i', hi]
+            have hpj : (shiftPerm m n j').val = m + j.val := by simp [shiftPerm_val, j', hj]
             have hs : shiftSign m n i' * star (shiftSign m n j') = 1 :=
               shiftSign_eq_of_lt m n (by simpa [i'] using hi) (by simpa [j'] using hj)
             have hnm_i : ¬ (shiftPerm m n i').val < m := by omega
@@ -699,15 +692,15 @@ lemma unitaryDiagSum_comm_joined_gen [TopologicalSpace A] [IsTopologicalRing A]
             have hsub_j : (⟨(shiftPerm m n j').val - m, by omega⟩ : Fin n) = ⟨j.val, hj⟩ :=
               Fin.ext (by dsimp; omega)
             rw [hsub_i, hsub_j, mul_comm, hs, one_smul]
-          · have hpi : ¬ (shiftPerm m n i').val < m := by simp [shiftPerm, i', hi]
-            have hpj : (shiftPerm m n j').val < m := by simp [shiftPerm, j', hj]; omega
+          · have hpi : ¬ (shiftPerm m n i').val < m := by simp [shiftPerm_val, i', hi]
+            have hpj : (shiftPerm m n j').val < m := by simp [shiftPerm_val, j', hj]; omega
             simp [hi, hj, hpi, hpj]
         · by_cases hj : j.val < n
-          · have hpi : (shiftPerm m n i').val < m := by simp [shiftPerm, i', hi]; omega
-            have hpj : ¬ (shiftPerm m n j').val < m := by simp [shiftPerm, j', hj]
+          · have hpi : (shiftPerm m n i').val < m := by simp [shiftPerm_val, i', hi]; omega
+            have hpj : ¬ (shiftPerm m n j').val < m := by simp [shiftPerm_val, j', hj]
             simp [hi, hj, hpi, hpj]
-          · have hpi : (shiftPerm m n i').val = i.val - n := by simp [shiftPerm, i', hi]
-            have hpj : (shiftPerm m n j').val = j.val - n := by simp [shiftPerm, j', hj]
+          · have hpi : (shiftPerm m n i').val = i.val - n := by simp [shiftPerm_val, i', hi]
+            have hpj : (shiftPerm m n j').val = j.val - n := by simp [shiftPerm_val, j', hj]
             have hpmi : (shiftPerm m n i').val < m := by rw [hpi]; omega
             have hpmj : (shiftPerm m n j').val < m := by rw [hpj]; omega
             have hsi : shiftSign m n i' = 1 := by simp [shiftSign, i', hi]

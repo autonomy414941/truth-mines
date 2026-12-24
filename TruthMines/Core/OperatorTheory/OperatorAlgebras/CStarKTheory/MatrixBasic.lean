@@ -12,7 +12,7 @@ import Mathlib.Topology.Algebra.Star.Unitary
 import Mathlib.Topology.Instances.Matrix
 
 /-!
-# Matrix algebras, block sums, rotations, and star-homomorphism continuity
+# Matrix algebras, block sums, and rotations
 
 Basic matrix infrastructure over complex (unital and non-unital) C*-algebras for `K₀` and `K₁`:
 
@@ -139,9 +139,8 @@ def rectDiagSum {A : Type*} [Zero A] {m₁ n₁ m₂ n₂ : ℕ}
 lemma rectDiagSum_conjTranspose {A : Type*} [AddMonoid A] [StarAddMonoid A] {m₁ n₁ m₂ n₂ : ℕ}
     (v : Matrix (Fin n₁) (Fin m₁) A) (w : Matrix (Fin n₂) (Fin m₂) A) :
     (rectDiagSum v w)ᴴ = rectDiagSum vᴴ wᴴ := by
-  ext i j
-  cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [rectDiagSum, Matrix.reindex_apply, Matrix.conjTranspose_apply, h1, h2]
+  rw [rectDiagSum, Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose]
+  simp [rectDiagSum]
 
 lemma rectDiagSum_mul {A : Type*} [NonUnitalNonAssocSemiring A] {m₁ k₁ n₁ m₂ k₂ n₂ : ℕ}
     (u₁ : Matrix (Fin n₁) (Fin k₁) A) (u₂ : Matrix (Fin n₂) (Fin k₂) A)
@@ -197,19 +196,25 @@ lemma diagSum_star {m n : ℕ} (a : Mat m A) (b : Mat n A) :
     star (diagSum a b) = diagSum (star a) (star b) :=
   rectDiagSum_conjTranspose a b
 
-lemma diagSum_mapMat {m n : ℕ} (φ : A →⋆ₐ[ℂ] B) (a : Mat m A) (b : Mat n A) :
-    mapMat (m + n) φ (diagSum a b) = diagSum (mapMat m φ a) (mapMat n φ b) := by
-  ext i j
-  cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2, map_zero]
+omit [StarRing A] [Algebra ℂ A] in
+lemma trace_diagSum {m n : ℕ} (a : Mat m A) (b : Mat n A) :
+    (diagSum a b).trace = a.trace + b.trace := by
+  rw [Matrix.trace, Matrix.trace, Matrix.trace, Fin.sum_univ_add]
+  simp [Matrix.diag, diagSum_apply_castAdd, diagSum_apply_natAdd]
 
 lemma diagSum_mapMatNU {C D : Type*} [NonUnitalRing C] [StarRing C] [Module ℂ C]
     [NonUnitalRing D] [StarRing D] [Module ℂ D]
     {m n : ℕ} (φ : C →⋆ₙₐ[ℂ] D) (a : Mat m C) (b : Mat n C) :
     mapMatNU (m + n) φ (diagSum a b) = diagSum (mapMatNU m φ a) (mapMatNU n φ b) := by
   ext i j
-  cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2, map_zero]
+  have h := congrFun (congrFun (Matrix.fromBlocks_map a (0 : Matrix (Fin m) (Fin n) C)
+    (0 : Matrix (Fin n) (Fin m) C) b φ) (finSumFinEquiv.symm i)) (finSumFinEquiv.symm j)
+  simpa [diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.map_zero φ (map_zero φ),
+    show mapMatNU m φ a = a.map φ from rfl, show mapMatNU n φ b = b.map φ from rfl] using h
+
+lemma diagSum_mapMat {m n : ℕ} (φ : A →⋆ₐ[ℂ] B) (a : Mat m A) (b : Mat n A) :
+    mapMat (m + n) φ (diagSum a b) = diagSum (mapMat m φ a) (mapMat n φ b) :=
+  diagSum_mapMatNU φ.toNonUnitalStarAlgHom a b
 
 omit [Algebra ℂ A] in
 lemma diagSum_mem_unitary {m n : ℕ} {u : Mat m A} {v : Mat n A}
@@ -443,27 +448,17 @@ lemma rotMat_mem_unitary (n : ℕ) (θ : ℝ) : rotMat (A := A) n θ ∈ unitary
     have h22 : s • (1 : Mat n A) * (s • 1) + c • 1 * (c • 1) = 1 := by
       simp [smul_smul, ← add_smul, add_comm, h]
     rw [h11, h12, h21, h22, Matrix.fromBlocks_one]
+  have hsm_ct : ∀ r : ℝ, ((((r : ℝ) : ℂ) • (1 : Mat n A))ᴴ) = ((r : ℝ) : ℂ) • (1 : Mat n A) := by
+    intro r
+    rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_def, Complex.conj_ofReal]
   have hstar : star (rotMat (A := A) n θ) =
       (Matrix.fromBlocks
         (((Real.cos θ : ℝ) : ℂ) • (1 : Mat n A))
         (((Real.sin θ : ℝ) : ℂ) • (1 : Mat n A))
         (-(((Real.sin θ : ℝ) : ℂ) • (1 : Mat n A)))
         (((Real.cos θ : ℝ) : ℂ) • (1 : Mat n A))).reindex finSumFinEquiv finSumFinEquiv := by
-    ext i j
-    have hsm : ∀ (r : ℝ) (p q : Fin n),
-        star ((((r : ℝ) : ℂ) • (1 : Mat n A)) q p) = (((r : ℝ) : ℂ) • (1 : Mat n A)) p q := by
-      intro r p q
-      by_cases hpq : p = q
-      · subst hpq
-        rw [Matrix.smul_apply, Matrix.one_apply_eq, star_smul, star_one,
-          Complex.star_def, Complex.conj_ofReal]
-      · rw [Matrix.smul_apply, Matrix.one_apply_ne (Ne.symm hpq), Matrix.smul_apply,
-          Matrix.one_apply_ne hpq, smul_zero, star_zero]
-    cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-      simp only [rotMat, Matrix.reindex_apply, Matrix.submatrix_apply,
-        Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, h1, h2,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-        Matrix.fromBlocks_apply₂₂, Matrix.neg_apply, star_neg, hsm]
+    rw [Matrix.star_eq_conjTranspose, rotMat, Matrix.conjTranspose_reindex,
+      Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_neg, hsm_ct, hsm_ct]
   rw [Unitary.mem_iff, hstar, rotMat, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
   constructor
   · have h' := hmul ((Real.cos θ : ℝ) : ℂ) (-((Real.sin θ : ℝ) : ℂ)) (by simpa using hcs)
@@ -487,15 +482,9 @@ lemma rotMat_pi_div_two_conj_diagSum {n : ℕ} (a b : Mat n A) :
     rotMat n (Real.pi / 2) * diagSum a b * star (rotMat n (Real.pi / 2)) = diagSum b a := by
   have hstar : star (rotMat (A := A) n (Real.pi / 2)) =
       (Matrix.fromBlocks (0 : Mat n A) 1 (-1) 0).reindex finSumFinEquiv finSumFinEquiv := by
-    ext i j
-    cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-      simp only [rotMat, Real.cos_pi_div_two, Real.sin_pi_div_two, Complex.ofReal_zero,
-        Complex.ofReal_one, zero_smul, one_smul, Matrix.reindex_apply, Matrix.submatrix_apply,
-        Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, h1, h2,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.neg_apply, Matrix.one_apply,
-        star_zero, star_neg, eq_comm] <;>
-      split_ifs <;> simp
+    rw [Matrix.star_eq_conjTranspose, rotMat, Real.cos_pi_div_two, Real.sin_pi_div_two,
+      Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose]
+    simp
   have hrot : rotMat (A := A) n (Real.pi / 2) =
       (Matrix.fromBlocks (0 : Mat n A) (-1) 1 0).reindex finSumFinEquiv finSumFinEquiv := by
     ext i j

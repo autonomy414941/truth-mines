@@ -305,14 +305,7 @@ lemma proj_complex_trace_eq_rank {n : ℕ} {p : Mat n ℂ} (hp : IsStarProjectio
 lemma rank_diagSum_complex {m n : ℕ} {p : Mat m ℂ} {q : Mat n ℂ}
     (hp : IsStarProjection p) (hq : IsStarProjection q) :
     (diagSum p q).rank = p.rank + q.rank := by
-  have htr : (diagSum p q).trace = p.trace + q.trace := by
-    simp only [Matrix.trace, Matrix.diag]
-    rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-    congr 1 <;> refine Finset.sum_congr rfl fun i _ => ?_
-    · change diagSum p q (Fin.castAdd n i) (Fin.castAdd n i) = p i i
-      exact diagSum_apply_castAdd p q i i
-    · change diagSum p q (Fin.natAdd m i) (Fin.natAdd m i) = q i i
-      exact diagSum_apply_natAdd p q i i
+  have htr : (diagSum p q).trace = p.trace + q.trace := trace_diagSum p q
   rw [proj_complex_trace_eq_rank (isStarProjection_diagSum hp hq),
     proj_complex_trace_eq_rank hp, proj_complex_trace_eq_rank hq] at htr
   exact_mod_cast htr
@@ -373,13 +366,7 @@ lemma exists_unitary_conj_eq_stdProjℂ {N : ℕ} {q : Mat N ℂ} (hq : IsStarPr
       _ ≤ (Finset.univ : Finset (Fin N)).card := Finset.card_le_univ S
       _ = N := Fintype.card_fin N
   have hTcard : T.card = r := by
-    have hbij : {i : Fin N // i ∈ T} ≃ Fin r :=
-      { toFun := fun ⟨i, hi⟩ => ⟨i.val, (Finset.mem_filter.mp hi).2⟩
-        invFun := fun k => ⟨⟨k.val, lt_of_lt_of_le k.isLt hr⟩, by
-          simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]; exact k.isLt⟩
-        left_inv := fun ⟨i, _⟩ => Subtype.ext (Fin.ext rfl)
-        right_inv := fun k => Fin.ext rfl }
-    rw [← Fintype.card_coe T, Fintype.card_congr hbij, Fintype.card_fin]
+    simp only [T, Fin.card_filter_val_lt, Nat.min_eq_right hr]
   have hS_eq : S.card = T.card := by rw [hTcard]
   let fST : {i // i ∈ S} ≃ {i // i ∈ T} :=
     Fintype.equivOfCardEq (by rw [Fintype.card_coe, Fintype.card_coe, hS_eq])

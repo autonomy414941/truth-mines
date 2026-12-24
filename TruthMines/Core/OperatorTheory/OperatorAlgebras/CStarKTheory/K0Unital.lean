@@ -97,13 +97,12 @@ lemma proj_mul_conjTranspose {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
 
 lemma projZeroEq_add_comm (p q : ProjInf A) :
     ProjZeroEq (projSum p q) (projSum q p) := by
-  let e : Fin (p.1 + q.1) ≃ Fin (q.1 + p.1) :=
-    finSumFinEquiv.symm.trans ((Equiv.sumComm _ _).trans finSumFinEquiv)
+  let e : Fin (p.1 + q.1) ≃ Fin (q.1 + p.1) := finAddFlip
   refine (projZeroEq_reindex e (projSum p q).2.2).trans (projZeroEq_of_eq ?_)
   refine Sigma.ext rfl (heq_of_eq (Subtype.ext ?_))
   ext i j
   cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h2]
+    simp [diagSum, rectDiagSum, e, finAddFlip, Matrix.reindex_apply, h1, h2]
 
 lemma projZeroEq_add_assoc (p q r : ProjInf A) :
     ProjZeroEq (projSum (projSum p q) r) (projSum p (projSum q r)) := by
@@ -274,10 +273,11 @@ lemma mk_add_one_sub {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
     simp only [Matrix.add_apply, Matrix.mul_apply] at h
     simpa only [Matrix.conjTranspose_apply, Matrix.sub_apply, star_sub] using h
 
-/-- Functoriality on `VMonoid` induced by a unital `⋆`-algebra homomorphism. -/
-def map (φ : A →⋆ₐ[ℂ] B) : VMonoid A →+ VMonoid B where
+/-- Functoriality on `VMonoid` induced by a (possibly non-unital) `⋆`-algebra homomorphism
+between unital algebras. -/
+def mapNonUnital (φ : A →⋆ₙₐ[ℂ] B) : VMonoid A →+ VMonoid B where
   toFun := Quotient.lift
-    (fun p => mk (mapMat p.1 φ p.2.1) (IsStarProjection.map p.2.2 (mapMat p.1 φ)))
+    (fun p => mk (mapMatNU p.1 φ p.2.1) (IsStarProjection.map p.2.2 (mapMatNU p.1 φ)))
     fun p q ⟨v, hv1, hv2⟩ => Quotient.sound ⟨v.map φ,
       by
         have h : (v.map φ)ᴴ * v.map φ = (vᴴ * v).map φ := by
@@ -288,14 +288,18 @@ def map (φ : A →⋆ₐ[ℂ] B) : VMonoid A →+ VMonoid B where
           ext i j; simp [Matrix.mul_apply, Matrix.conjTranspose_apply, map_sum, map_mul, map_star]
         rw [h, hv2]; rfl⟩
   map_zero' := by
-    change mk (mapMat 0 φ 0) _ = 0
-    have h0 : mapMat 0 φ 0 = 0 := map_zero _
+    change mk (mapMatNU 0 φ 0) _ = 0
+    have h0 : mapMatNU 0 φ 0 = 0 := map_zero _
     simpa [h0] using mk_zero_eq_zero (A := B) 0
   map_add' := Quotient.ind fun p => Quotient.ind fun q => Quotient.sound (by
     change ProjZeroEq
-      ⟨p.1 + q.1, mapMat (p.1 + q.1) φ (diagSum p.2.1 q.2.1), _⟩
-      (projSum ⟨p.1, mapMat p.1 φ p.2.1, _⟩ ⟨q.1, mapMat q.1 φ q.2.1, _⟩)
-    exact projZeroEq_of_eq (Sigma.ext rfl (heq_of_eq (Subtype.ext (diagSum_mapMat φ p.2.1 q.2.1)))))
+      ⟨p.1 + q.1, mapMatNU (p.1 + q.1) φ (diagSum p.2.1 q.2.1), _⟩
+      (projSum ⟨p.1, mapMatNU p.1 φ p.2.1, _⟩ ⟨q.1, mapMatNU q.1 φ q.2.1, _⟩)
+    exact projZeroEq_of_eq (Sigma.ext rfl (heq_of_eq (Subtype.ext (diagSum_mapMatNU φ p.2.1 q.2.1)))))
+
+/-- Functoriality on `VMonoid` induced by a unital `⋆`-algebra homomorphism. -/
+def map (φ : A →⋆ₐ[ℂ] B) : VMonoid A →+ VMonoid B :=
+  mapNonUnital φ.toNonUnitalStarAlgHom
 
 lemma map_id : map (StarAlgHom.id ℂ A) = AddMonoidHom.id (VMonoid A) := by
   ext x
