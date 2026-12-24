@@ -833,3 +833,31 @@ estimate the vortex free energy or imply an unconditional continuum mass gap.
 ### Static charges and contractible Wilson loops
 
 [The static-charge comparison](StaticCharge/README.md) relates the actual two winding traces of the electric-sector criterion to single rectangular Wilson traces at every temporal size up to half the winding period.
+
+### Strong-coupling center electric flux
+
+[The vortex condensation package](Vortex/README.md) bounds the actual
+four-dimensional periodic SU(2) Wilson odd electric sector exponentially in
+normal area, with an explicit strong-coupling strip and transverse prefactor.
+It also gives a macroscopic area bound for single contractible rectangles
+using the static-charge comparison. No weak-coupling result is assumed or claimed.
+
+### Ginibre center-vortex domination
+
+[The all-coupling comparison package](Ginibre/README.md) uses the finite
+two-replica signed-coupling inequality and the actual SU(2) center-link
+changes of variables to bound the physical vortex free energy by its
+ferromagnetic Z2 gauge counterpart. It includes arbitrary real adjoint
+coupling and directly uses the existing center-vortex observables.
+The same finite comparison also dominates all normalized Wilson link-word
+expectations by their Z2 counterparts.
+
+### Exact Z2 Wegner duality
+
+[The all-sector Wegner package](Wegner/README.md) proves the exact finite-volume
+Fourier relation for all 64 magnetic flux sectors of the existing Z2
+center-comparison model on the periodic four-dimensional lattice. The proof
+uses the physical link-to-plaquette incidence, exact cubical cohomology,
+complementary-cell translation, and finite character orthogonality. It
+includes the full scalar normalization and all positive periods, including
+period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.

@@ -83,27 +83,30 @@ theorem norm_freqVec_pos {d : ℕ} {L : ℝ} (hL : 0 < L) {n : Fin d → ℤ} (h
     0 < ‖freqVec L n‖ :=
   norm_pos_iff.mpr (freqVec_ne_zero hL hn)
 
+/-- The torus character `mFourier n` at `torusProj ((L + 2)⁻¹ • h)` equals
+`exp (i ⟨freqVec L n, h⟩)`. -/
+theorem mFourier_torusProj_scaled {d : ℕ} (L : ℝ) (n : Fin d → ℤ) (h : Space d) :
+    UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h)) =
+      Complex.exp (↑(inner ℝ (freqVec L n) h) * Complex.I) := by
+  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusProj_apply,
+    PiLp.smul_apply, smul_eq_mul, fourier_coe_apply, Complex.ofReal_one, div_one,
+    ← Complex.exp_sum]
+  rw [PiLp.inner_apply]
+  congr 1
+  push_cast
+  rw [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [RCLike.inner_apply, conj_trivial]
+  dsimp only [freqVec]
+  push_cast
+  ring
+
 /-- Real part of the torus character `mFourier n` at `torusProj ((L + 2)⁻¹ • h)` equals
 `cos ⟨freqVec L n, h⟩`. -/
 theorem re_mFourier_torusProj_scaled {d : ℕ} (L : ℝ) (n : Fin d → ℤ) (h : Space d) :
     (UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h))).re =
       Real.cos (inner ℝ (freqVec L n) h) := by
-  have hm :
-      UnitAddTorus.mFourier n (torusProj ((L + 2)⁻¹ • h)) =
-        Complex.exp (↑(inner ℝ (freqVec L n) h) * Complex.I) := by
-    simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusProj_apply,
-      PiLp.smul_apply, smul_eq_mul, fourier_coe_apply, Complex.ofReal_one, div_one,
-      ← Complex.exp_sum]
-    rw [PiLp.inner_apply]
-    congr 1
-    push_cast
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [RCLike.inner_apply, conj_trivial]
-    dsimp only [freqVec]
-    push_cast
-    ring
-  rw [hm, Complex.exp_mul_I]
+  rw [mFourier_torusProj_scaled, Complex.exp_mul_I]
   simp [Complex.cos_ofReal_re, Complex.sin_ofReal_im]
 
 /-- Measure-preserving right translation on `UnitAddTorus (Fin d)`. -/

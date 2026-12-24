@@ -17,8 +17,11 @@ countably many `p`, the phase transition for `q ≥ 1` with its sharpness, uniqu
 cluster, and the critical point `√q / (1 + √q)` on `ℤ²`. For the Potts model, which includes the
 Ising model, it covers the random-cluster representation, the phase transition on `ℤ^d` for `d ≥ 2`
 with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`, and the Gibbs measures
-in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
+in infinite volume, with a criterion for uniqueness. The Lee–Yang theorem and the Ising model in a
+magnetic field are in [`Ising/`](Ising/README.md). The cluster expansion for abstract polymer
 systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
+Classical gases with continuous pair potentials at small activity are in
+[`ContinuousGas/`](ContinuousGas/README.md).
 Target 3 is in [`Loewner/`](Loewner/README.md) (the Loewner equation and Schramm's theorem on
 `SLE_κ`), [`RandomCurves/`](RandomCurves/README.md) (tightness of random curves),
 [`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula and the exploration path) and
@@ -154,6 +157,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`Gibbs/Specification.lean`](Gibbs/Specification.lean): specifications and Gibbs measures for any
   spin space, the **Dobrushin–Lanford–Ruelle equations**, a condition for uniqueness, and the
   existence of Gibbs measures for finite spin spaces.
+- [`Gibbs/FiniteSpins.lean`](Gibbs/FiniteSpins.lean): measures in finite volume given by weights, a
+  condition for a specification, and monotonicity in the boundary condition.
 - [`Potts/OpenEdges.lean`](Potts/OpenEdges.lean): the Potts weight as a sum over sets of open edges,
   for spins in a finite abelian group, and correlation inequalities for these sets.
 - [`Potts/Specification.lean`](Potts/Specification.lean): the Potts measures in finite volume form a
@@ -208,6 +213,19 @@ Target 2 of the track: the **theorem of Kotecký and Preiss** for abstract polym
 (`kotecky_preiss`), Dobrushin's condition for partition functions without zeros, the decay of
 truncated correlations, and the analytic pressure of the hard-core lattice gas on `ℤ^d` at small
 activity.
+
+## Classical gases with pair potentials
+
+The directory [`ContinuousGas/`](ContinuousGas/README.md) covers continuous pair potentials in
+Target 2 of the track: the **theorem of Penrose and Ruelle** for stable and regular potentials. For
+small complex activities the pressure exists along van Hove families
+(`PairPotential.tendstoUniformlyOn_mayerSeries_div`) and is analytic, and the correlation functions
+converge in the thermodynamic limit and factorize for distant groups of particles
+(`PairPotential.tendsto_infiniteCorrelation_append`). It applies to potentials of Lennard-Jones type
+at every temperature (`PairPotential.IsLennardJonesType.exists_pressure`). The polymer systems of
+`ClusterExpansion/` on a countable type with weights of the form `z m(x)`, where `m(x) ≥ 0` and `z`
+is one complex number, are gases on a discrete space (`fixedPartition_hardCoreFactor`,
+`logCoeff_hardCoreFactor`). General complex weights are not of this form.
 
 ## The phase transition on `ℤ^d`
 
@@ -501,6 +519,15 @@ number of clusters is replaced by `|H| |K| = |H ⊔ K| |H ⊓ K|` for subgroups.
 The set of all Gibbs measures for `β > β_c`, and whether the Gibbs measure is unique at `β_c`, are
 not treated here. For uniqueness by Dobrushin's condition, see
 [`MeasureTheory/GaugeTheory/DobrushinComparison.lean`](../../MeasureTheory/GaugeTheory/DobrushinComparison.lean).
+
+## The Ising model in a magnetic field
+
+The directory [`Ising/`](Ising/README.md) covers the **theorem of Lee and Yang** on the zeros of the
+partition function (`lee_yang`, `lee_yang_circle`). It follows that the ferromagnetic Ising model in a
+magnetic field `h ≠ 0` has exactly one Gibbs measure on amenable, vertex-transitive graphs, at every
+temperature (`existsUnique_isGibbsMeasure_ising`). On `ℤ²`, for `β ≠ log (1 + √2) / 2`, there is more
+than one Gibbs measure if and only if `h = 0` and `β > log (1 + √2) / 2`
+(`integerLattice_two_existsUnique_isGibbsMeasure_ising_iff`).
 
 ## Related formalizations
 

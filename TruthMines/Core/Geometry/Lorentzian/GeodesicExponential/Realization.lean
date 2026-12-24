@@ -19,12 +19,13 @@ local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → T
 /-- The genuine curve obtained from the smooth flow of the connection
 symbol in any chosen atlas chart. Its affine initial velocity projects
 to the prescribed vector v. -/
-theorem realize_geodesic (c : OpenPartialHomeomorph M E)
+theorem realize_geodesic_explicit (c : OpenPartialHomeomorph M E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (D : Conn)
     {x₀ : E} (F : SprayFlow (fun y => AtlasChart.connectionSymbol b c D (c.symm y)) c.target x₀)
     {τ : ℝ} (hτ : 0 < τ) (htime : 2*τ < F.δ)
     {x v : E} (hinit : (x,v) ∈ F.endpointDomain τ) :
-    ∃ γ : ℝ → M, IsGeodesicOn D γ (Ioo (-2 : ℝ) 2) ∧
+    let γ : ℝ → M := fun t => c.symm (F.flow (τ*t) (x,τ⁻¹ • v)).1
+    IsGeodesicOn D γ (Ioo (-2 : ℝ) 2) ∧
       γ 0 = c.symm x ∧ chartVelocity c γ 0 = v ∧
       γ 1 = c.symm (F.endpoint τ x v) ∧
       ∀ t ∈ Ioo (-2:ℝ) 2, γ t ∈ c.source := by
@@ -83,12 +84,27 @@ theorem realize_geodesic (c : OpenPartialHomeomorph M E)
     refine ⟨fun t h => (hs t h).contMDiffWithinAt,?_⟩
     intro d hd t ht' hq
     have hh := chart_rate_transfer b c d hc hd D γ t (hs t ht') (hm t ht') hq (hRate t ht')
-    rwa [symbol_apply b d hd D hq] at hh
+    rwa [AtlasChart.connectionSymbol_apply b d hd D hq] at hh
   have hQ0 : Q 0 = z := by simp [Q,F.zero_time hz]
-  refine ⟨γ,hgeo,?_,?_,?_,hm⟩
-  · simp [γ,hQ0,z]
+  refine ⟨hgeo,?_,?_,?_,hm⟩
+  · change γ 0 = c.symm x
+    simp [γ,hQ0,z]
   · rw [hvelocity 0 (by norm_num),hQ0]
     simp [z,smul_smul,mul_inv_cancel₀ hτ.ne']
-  · simp [γ,Q,SprayFlow.endpoint,z]
+  · change γ 1 = c.symm (F.endpoint τ x v)
+    simp [γ,Q,SprayFlow.endpoint,z]
+
+/-- Existential form of the actual spray realization, for callers that do not
+need the explicit smoothly parametrized curve. -/
+theorem realize_geodesic (c : OpenPartialHomeomorph M E)
+    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (D : Conn)
+    {x₀ : E} (F : SprayFlow (fun y => AtlasChart.connectionSymbol b c D (c.symm y)) c.target x₀)
+    {τ : ℝ} (hτ : 0 < τ) (htime : 2*τ < F.δ)
+    {x v : E} (hinit : (x,v) ∈ F.endpointDomain τ) :
+    ∃ γ : ℝ → M, IsGeodesicOn D γ (Ioo (-2 : ℝ) 2) ∧
+      γ 0 = c.symm x ∧ chartVelocity c γ 0 = v ∧
+      γ 1 = c.symm (F.endpoint τ x v) ∧
+      ∀ t ∈ Ioo (-2:ℝ) 2, γ t ∈ c.source := by
+  exact ⟨_,realize_geodesic_explicit b c hc D F hτ htime hinit⟩
 
 end TruthMines.Core.Geometry.Lorentzian.GeodesicExponential

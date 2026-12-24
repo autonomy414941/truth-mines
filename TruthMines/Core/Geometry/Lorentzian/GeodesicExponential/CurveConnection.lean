@@ -22,22 +22,6 @@ local notation "I₀" => 𝓘(ℝ,E)
 local notation "Field" => PseudoRiemannianMetric.TangentField I₀ M
 local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _)
 
-theorem symbol_apply (c : OpenPartialHomeomorph M E)
-    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (D : Conn) {p : M} (hp : p ∈ c.source)
-    (u v : E) :
-    AtlasChart.connectionSymbol b c D p u v =
-      mvfderiv I₀ c p (D (AtlasChart.field c u) p (AtlasChart.field c v p)) := by
-  have e := AtlasChart.projected_covariant_action_vec b c hc D hp (AtlasChart.field c u)
-    (AtlasChart.field_mdifferentiable c hc _ hp) (AtlasChart.field c v p)
-  rw [AtlasConnection.coordinateVelocity_frame_derivative c hc p hp u,
-    zero_apply,zero_add] at e
-  change mvfderiv I₀ c p (D (AtlasChart.field c u) p (AtlasChart.field c v p)) =
-    AtlasChart.connectionSymbol b c D p (mvfderiv I₀ c p (AtlasChart.field c u p))
-      (mvfderiv I₀ c p (AtlasChart.field c v p)) at e
-  rw [show mvfderiv I₀ c p (AtlasChart.field c u p) = u from AtlasChart.push_field c hc u hp,
-    show mvfderiv I₀ c p (AtlasChart.field c v p) = v from AtlasChart.push_field c hc v hp] at e
-  exact e.symm
-
 private theorem transition_velocity (c d : OpenPartialHomeomorph M E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M} (hp : p ∈ c.source)
     (v : TangentSpace I₀ p) :
@@ -59,7 +43,7 @@ theorem transition_symbol (c d : OpenPartialHomeomorph M E)
   let Y := AtlasChart.field c u
   let X := AtlasChart.field c v
   let H := AtlasConnection.coordinateVelocity d Y
-  rw [symbol_apply b c hc D hp]
+  rw [AtlasChart.connectionSymbol_apply b c hc D hp]
   rw [transition_velocity c d hc hp (D Y p (X p))]
   rw [AtlasChart.projected_covariant_action_vec b d hd D hq Y
     (AtlasChart.field_mdifferentiable c hc u hp) (X p)]

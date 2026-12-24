@@ -9,7 +9,7 @@
 * [ChartIndex.lean](ChartIndex.lean) uses nondegeneracy, not positivity, to prove that the metric matrix in a finite tangent basis is invertible and raises covector components.
 * [AtlasReference.lean](AtlasReference.lean) builds a torsion-free pointwise reference on actual tangent spaces. [MetricConnection.lean](MetricConnection.lean) constructs a compatible torsion-free covariant derivative using the [existing algebraic musical isomorphism](BelRobinson.lean) and the [continuous bilinear metric correction](MetricAdjustment.lean). No regularity of the reference connection, or positivity of the metric, is assumed.
 * [ConnectionRegularity.lean](ConnectionRegularity.lean) identifies the local action in Mathlib's Hom-bundle trivialization and proves that a smooth chart coefficient field carries a smooth vector field to a smooth endomorphism-valued section at the chart center.
-* The [four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldConnection.lean), `intrinsicChartLeviCivita4_holds`, proves existence of a **smooth** compatible torsion-free connection for every smooth nondegenerate metric on a manifold modeled on ℝ⁴. It gives uniqueness on differentiable tangent-field germs and identifies its coefficients with the application's original `christoffel4` in every maximal-atlas chart. Curvature, the Ricci trace and Killing fields are separate stages.
+* [SmoothMetricConnection](SmoothMetricConnection.lean) proves that the existing compatible torsion-free connection is smooth on every open set in arbitrary finite-dimensional models. The actual chart metric is an invertible map to the continuous dual; its smooth inverse, differentiated pairing and the intrinsic Koszul identity give the actual smooth connection symbol. The [four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldConnection.lean), `intrinsicChartLeviCivita4_holds`, identifies the coefficients with the application's original `christoffel4` in every maximal-atlas chart, and now uses the shared chart-regularity argument. Curvature, the Ricci trace and Killing fields are separate stages.
 
 ## Intrinsic curvature and the vacuum Ricci tensor
 
@@ -28,6 +28,8 @@ the global black-hole boundary conditions.
 
 * [ConnectionFormBianchi.lean](ConnectionFormBianchi.lean) computes the covariant exterior derivative of the true curvature of a smooth local connection form. The [native four-dimensional application](../../../BlackHoleUniqueness/DifferentialBianchi4.lean) proves both the non-vacuum once-contracted identity and the source-free vacuum equation.
 * [CurvatureDivergence.lean](CurvatureDivergence.lean) takes the basis-independent trace of the genuine differentiated Riemann tensor. The [component comparison](../../../BlackHoleUniqueness/ManifoldCurvatureDerivative.lean) uses the same Levi–Civita connection in all four index corrections; [tensoriality](CurvatureDerivativeTensorial.lean) extends the conclusion to arbitrary smooth field germs. The [vacuum theorem](../../../BlackHoleUniqueness/ManifoldVacuumBianchi.lean) gives the linear curvature-divergence equation used in the separate quadratic conservation theorem below.
+
+* [CurvatureHessian.lean](CurvatureHessian.lean) constructs the corrected second covariant derivative of the actual tangent curvature and proves the full Ricci commutator. [CurvatureHessianTensorial.lean](CurvatureHessianTensorial.lean) derives its bilinearity in both differentiating tangent values, and [CurvatureWaveAlgebra.lean](CurvatureWaveAlgebra.lean) contracts the curvature action algebraically. The [intrinsic vacuum wave theorem](../../../BlackHoleUniqueness/VacuumCurvatureWave.lean) proves the nonlinear wave equation with the genuine inverse-metric trace in **every** tangent basis and for arbitrary smooth extensions, including nonorthogonal and null bases. The argument differentiates both Bianchi and the actual source-free curvature divergence, using a moving normal frame and then changing basis tensorially. No wave gauge, curvature equation, or coordinate-normality hypothesis is imposed on the test fields. This is the classical local vacuum curvature wave equation (e.g. [Klainerman–Rodnianski, *A Kirchoff–Sobolev parametrix for the wave equation and applications*, §5, after (62)](https://web.math.princeton.edu/~seri/homepage/papers/KSob.pdf)), not a global existence or uniqueness theorem.
 
 ## Signed Lorentzian vacuum realization
 
@@ -49,7 +51,9 @@ the global black-hole boundary conditions.
 
 ## Intrinsic geodesics and exponential coordinates
 
-[GeodesicExponential/](GeodesicExponential/README.md) constructs actual smooth affine geodesics and the intrinsic local exponential map with identity differential; its joint endpoint inverse solves the short two-point problem in an open initial-velocity neighborhood. The proofs use the existing intrinsic covariant derivative, shared smooth ODE flow and real atlas transition law.
+[GeodesicExponential/](GeodesicExponential/README.md) constructs actual smooth affine geodesics and the intrinsic local exponential map with identity differential; its joint endpoint inverse solves the short two-point problem in an open initial-velocity neighborhood. The [Whitehead theorem](GeodesicExponential/Whitehead.lean) now constructs arbitrarily small convex normal neighborhoods, with smooth joint actual geodesics, a star-shaped normal exponential domain over every point, and uniqueness among all geodesic segments remaining in the neighborhood. The proofs use the existing intrinsic covariant derivative, shared smooth ODE flow and real atlas transition law.
+
+[GaussianNormal/](GaussianNormal/README.md) constructs true Gaussian normal coordinates from any smooth marked spacelike hypersurface with its prescribed unit normal, locally in a two-sided product neighborhood. The entire pulled-back metric has unit lapse, zero shift and positive spatial part, not just its initial slice; the time lines obey the actual affine geodesic equation. The smooth Levi–Civita connection is constructed, not assumed.
 
 ## Marked spacelike developments: pointwise comparison and rigidity
 
@@ -65,3 +69,7 @@ the global black-hole boundary conditions.
 ## Null optical geometry
 
 [NullOptics/](NullOptics/README.md) gives the intrinsic null Raychaudhuri equation for a smooth affine irrotational null congruence and the sharp regular affine-time comparison under null Ricci convergence, with a calibrated contracting flat-spacetime example. It does not assert the global singularity theorem.
+
+## Manifold divergence and boundary-flux theorem
+
+* [ManifoldDivergence/](ManifoldDivergence/README.md) proves the global Riemannian and Lorentzian divergence / Stokes boundary-flux theorems on compact Hausdorff smooth manifolds with boundary (`𝓡∂ (m + 1)`) and without boundary, built directly on `PseudoRiemannianMetric`, `LorentzianMetric`, `ChartMetricGram`, `LeviCivitaChart`, `ChartFrame`, Mathlib's `SmoothPartitionOfUnity`, and `MeasureTheory.Integral.DivergenceTheorem`, together with a Levi-Civita `CovariantDerivative` divergence bridge (reusing `NullOptics.expansion` and `ConnectionCoefficients.differentiate_coefficients`) and non-vacuity witnesses on `[0, 1]`.

@@ -46,7 +46,7 @@ theorem chart_geodesic_eqOn (D : Conn)
     have hpos := chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas hc (hfc t ht))
       (hf.1.contMDiffAt (isOpen_Ioo.mem_nhds ht))
     have hvel := hf.2 c hc t ht (hfc t ht)
-    rw [← symbol_apply B c hc D (hfc t ht)] at hvel
+    rw [← AtlasChart.connectionSymbol_apply B c hc D (hfc t ht)] at hvel
     have hpos' : HasDerivAt (fun s => c (f s)) (chartVelocity c f t) t := hpos
     have hrate := HasDerivAt.prodMk hpos' hvel
     refine ⟨?_,trivial,c.map_source (hfc t ht),trivial⟩

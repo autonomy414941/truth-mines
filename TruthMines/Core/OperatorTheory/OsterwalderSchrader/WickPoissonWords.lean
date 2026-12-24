@@ -26,19 +26,24 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
 variable (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1)
 
 /-- Splitting the standard product probability over the first time variable. -/
-private theorem cauchy_pi_cons {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem cauchy_pi_cons {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [CompleteSpace E] {n : ℕ} (a : Fin (n+1) → ℝ≥0) (t : Fin (n+1) → ℝ)
     (f : (Fin (n+1) → ℝ) → E) (hf : Integrable f (Measure.pi fun i => cauchyMeasure (t i) (a i))) :
+    let innerF := fun s : ℝ => ∫ u : Fin n → ℝ, f (Fin.cons (α:=fun _ : Fin (n+1) => ℝ) s u)
+      ∂(Measure.pi fun i => cauchyMeasure (t i.succ) (a i.succ))
+    Integrable innerF (cauchyMeasure (t 0) (a 0)) ∧
     (∫ u, f u ∂(Measure.pi fun i => cauchyMeasure (t i) (a i))) =
-    ∫ s : ℝ, (∫ u : Fin n → ℝ, f (Fin.cons (α:=fun _ : Fin (n+1) => ℝ) s u)
-      ∂(Measure.pi fun i => cauchyMeasure (t i.succ) (a i.succ))) ∂(cauchyMeasure (t 0) (a 0)) := by
+      ∫ s, innerF s ∂(cauchyMeasure (t 0) (a 0)) := by
   let μ := fun i => cauchyMeasure (t i) (a i)
   have mp := (measurePreserving_piFinSuccAbove μ 0).symm
   have hp := (mp.integrable_comp_emb (MeasurableEquiv.measurableEmbedding _)).mpr hf
   simp only [Function.comp_def] at hp
-  rw [← mp.integral_comp',integral_prod _ hp]
-  simp only [MeasurableEquiv.piFinSuccAbove_symm_apply,Fin.insertNthEquiv,Fin.insertNth_zero,
-    Equiv.coe_fn_mk,Fin.zero_succAbove,cast_eq,μ]
+  constructor
+  · simpa only [MeasurableEquiv.piFinSuccAbove_symm_apply,Fin.insertNthEquiv,Fin.insertNth_zero,
+      Equiv.coe_fn_mk,Fin.zero_succAbove,cast_eq,μ] using hp.integral_prod_left
+  · rw [← mp.integral_comp',integral_prod _ hp]
+    simp only [MeasurableEquiv.piFinSuccAbove_symm_apply,Fin.insertNthEquiv,Fin.insertNth_zero,
+      Equiv.coe_fn_mk,Fin.zero_succAbove,cast_eq,μ]
 
 private theorem word_on_boundary_continuous (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H) :
     Continuous (wordVector (fun u : ℝ => evolution T hT hn (timePoint 0 u)) x n O) := by
@@ -73,7 +78,7 @@ private theorem ordered_poisson_integral (x : H) (n : ℕ) (O : Fin n → H →L
     have hg : Integrable g μ := word_on_boundary_integrable T hT hn x n tail μ
     let v := wordVector (fun z : ℂ => evolution T hT hn z) x n tail (fun i => timePoint (a i.succ) (t i.succ))
     have ht : (∫ u, g u ∂μ) = v := ih tail _ _
-    rw [cauchy_pi_cons a t _ (word_on_boundary_integrable T hT hn x _ O _)]
+    rw [(cauchy_pi_cons a t _ (word_on_boundary_integrable T hT hn x _ O _)).2]
     have hinner (s : ℝ) : (∫ u, evolution T hT hn (timePoint 0 s) (O 0 (g u)) ∂μ) =
         evolution T hT hn (timePoint 0 s) (O 0 v) := by
       have h := ((evolution T hT hn (timePoint 0 s)).comp (O 0)).integral_comp_comm hg
