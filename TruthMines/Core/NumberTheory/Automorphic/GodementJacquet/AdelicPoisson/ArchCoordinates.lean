@@ -197,7 +197,8 @@ private lemma archScale_pos : 0 < (archScale I K : ℝ) := by
 
 section Products
 
-private theorem pi_nnreal_smul {A : Type*} [Fintype A] {X : A → Type*}
+/-- A finite product of scaled measures carries the product of the scalars. -/
+theorem pi_nnreal_smul {A : Type*} [Fintype A] {X : A → Type*}
     [∀ a, MeasurableSpace (X a)] (ν : ∀ a, Measure (X a)) [∀ a, SigmaFinite (ν a)]
     (c : A → ℝ≥0) :
     Measure.pi (fun i => c i • ν i) = (∏ i, c i) • Measure.pi ν := by
