@@ -824,6 +824,30 @@ injective resolutions. This is the additive decomposition of
 No comparison with underlying abelian-sheaf hypercohomology, derived
 diagonal pullback, cyclic operations, or Todd-twisted products is asserted.
 
+### The universal Atiyah class under the global HKR comparison
+
+[AtiyahPowerProjection.lean](HKR/AtiyahPowerProjection.lean) gives the
+degreewise identity in [Căldăraru, *The Mukai pairing II*, Definition 4.3
+and Proposition 4.4](https://people.math.wisc.edu/~caldararu/publications/Mukai2.pdf#page=22).
+For a smooth separated scheme over a characteristic-zero field, start
+with the second-endpoint jets of the ordered tensor powers of relative
+one-forms on the genuine first diagonal neighborhood. Their short exact
+sequences on the geometric square give successive native Yoneda products
+(`squareOrderedJetPower_succ`). Next take the exterior projection and
+divide by the factorial **once**.
+
+`squareOrderedJetPower_hkr` identifies the image of that class under the
+existing geometric diagonal HKR isomorphism with the projection from the
+graded exterior complex to its degree-`n` form sheaf, shifted by `n`.
+With the native connecting morphism convention and extension of a
+homological resolution to negative cochain degrees the factor is
+`jetSign n`: it starts at 1 and changes by `(-1)^(n+1)` when passing
+from `n` to `n+1`. The comparison is an equality of global derived
+morphisms, not a claim that extension classes can be compared on affine
+opens alone. It does not identify the Hochschild Chern character of a
+perfect complex, prove a Todd-corrected product formula, or assert the
+Hodge conjecture.
+
 ### Global cohomological HKR from the geometric diagonal
 
 [GlobalHochschildExtDecomposition.lean](HKR/GlobalHochschildExtDecomposition.lean)

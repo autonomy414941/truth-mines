@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahExactTransport
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahPowerOnResolution
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahProjectionOnResolution
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahResolvedComparison
@@ -47,7 +48,7 @@ theorem chosenPower_adjoints (P : siteEnvelopeResolution f) (n : ℕ) :
   rw [hm]
   rcases Int.units_eq_one_or (jetSign n) with hs | hs
   · simpa only [hs, one_smul] using h
-  · simp only [hs, neg_one_smul]
+  · simp only [hs, Units.neg_smul, one_smul]
     change (a.homAddEquiv _ _) (-m) ≫ _ = (d.homAddEquiv _ _) (-chosenExteriorComponent f P n)
     rw [map_neg, map_neg, Preadditive.neg_comp]
     exact congrArg Neg.neg h
@@ -84,11 +85,28 @@ theorem geometricNormalizedPower_hkr [IsSeparated f] (R : CommRingCat.{u}) (eS :
     simp only [injectiveDerivedSingleIso, Iso.trans_inv, Iso.symm_inv, Iso.app_inv, asIso_hom,
       singleFunctorIsoCompQ, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app, Category.id_comp,
       Functor.map_id, Category.comp_id]
+    have hid := (CategoryTheory.shiftFunctor (DerivedCategory X.Modules) (n : ℤ)).map_id
+      ((DerivedCategory.singleFunctor X.Modules 0).obj (ordinaryForms f n))
+    have hj : 𝟙 ((CategoryTheory.shiftFunctor (DerivedCategory X.Modules) (n : ℤ)).obj
+        ((DerivedCategory.singleFunctor X.Modules 0).obj (ordinaryForms f n))) ≫
+        (Q.map I.ι')⟦(n : ℤ)⟧' = (Q.map I.ι')⟦(n : ℤ)⟧' := Category.id_comp _
     rcases Int.units_eq_one_or (jetSign n) with hs | hs
-    · simp [w, hs, V]
-    · simp [w, hs, V, Cocycle.toSingleMk_neg, ShiftedHom.map]
+    · simp [w, hs, V, hid, hj]
+      rfl
+    · have hn := Cocycle.toSingleMk_neg (K := W) (chosenExteriorComponent f P n) (neg_add_cancel (n : ℤ))
+        (-(n : ℤ)-1) (by omega) hw
+      simp [w, hs, V, hn, hid, hj, ShiftedHom.map]
+      rfl
   rw [geometricNormalizedPower_overEnvelope, hu, hI]
   simpa only [injectiveDerivedSingleIso, Iso.trans_inv, Iso.symm_inv, Iso.app_inv, asIso_hom,
     singleFunctorIsoCompQ, Iso.refl_hom, NatTrans.id_app, Category.id_comp] using h
+
+/-- The same comparison on iterated second-endpoint jets, using the
+intrinsic modules on the geometric fiber square. -/
+theorem squareOrderedJetPower_hkr [IsSeparated f] (R : CommRingCat.{u}) (eS : Spec R ≅ S) (n : ℕ) :
+    geometricDiagonalExtToDerivedExterior f R eS (ordinaryForms f n) n
+      ((squareOrderedJetPower f n).comp (Ext.mk₀ (squareJetExteriorNormalization f n)) (add_zero n)) =
+      jetSign n • derivedExteriorProjection f n := by
+  rw [squareOrderedJetPower_normalization, geometricNormalizedPower_hkr]
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah
