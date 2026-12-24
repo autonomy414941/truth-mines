@@ -118,6 +118,16 @@ theorem length_append {p q r : M} (P : T.CausalChainWithin U p q)
   | nil hp => simp [append,length]
   | snoc Q c hc hi ih => simp [append,length,ih,add_assoc]
 
+/-- Every point of the original chain remains in its concatenation
+with an actual subsequent chain. -/
+theorem image_prefix_append {p q r : M} (P : T.CausalChainWithin U p q)
+    (Q : T.CausalChainWithin U q r) : P.image ⊆ (P.append Q).image := by
+  induction Q with
+  | nil _ => simp only [append,subset_rfl]
+  | snoc Q c hc hi ih =>
+    simp only [append,image]
+    exact ih.trans subset_union_left
+
 /-- Confine a chain to a region containing its entire image. -/
 def confine {p q : M} : (P : T.CausalChainWithin U p q) → P.image ⊆ V →
     T.CausalChainWithin V p q
