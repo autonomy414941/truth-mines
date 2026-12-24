@@ -959,6 +959,11 @@ the wedge is followed by exactly one inverse factorial.
 the coefficient functor with the ordinary sheaf tensor Ωⁿ ⊗ M. The
 older bundle coordinates use M ⊗ Ωⁿ via the symmetry in
 [`coefficientExteriorTarget`](HKR/BundleHochschildComponents.lean).
+[`complexSchemeCharacteristic_atSingle`](HKR/SingleSchemeCharacteristic.lean)
+identifies the two unprojected characteristic arrows for every sheaf
+in degree zero, before any HKR coordinate or trace is chosen. Using
+the old coordinates then recovers the previous Ext class in every
+degree; no identification of the two projection conventions is assumed.
 The Hochschild action is defined by the diagonal bar unit before HKR;
 it is not constructed from jets. The comparison uses the actual
 short exact rows, a signed shift/graded interchange in the localized

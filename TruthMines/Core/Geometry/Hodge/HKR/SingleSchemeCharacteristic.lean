@@ -19,6 +19,12 @@ set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] HasDerivedCategory.standard
 variable {X S : Scheme.{u}} (f : X ⟶ S) (P : X.Modules)
 
+local instance (A : PresheafOfModulesOfCommRing.{u} (siteRings X)) :
+    ((unreducedKernelF f).obj A).Additive := diagramCoefficientKernel_additive _ _ A
+local instance (A : PresheafOfModulesOfCommRing.{u} (siteRings X)) :
+    ((reducedKernelF f).obj A).Additive :=
+  inferInstanceAs (diagramExtension (siteFoldRings f) ⋙ tensorRight A).Additive
+
 abbrev oldBarToTotal := singleSheafKernelIso f P (unreducedKernelF f) (diagramBarComplex (siteChartDiagram f))
 abbrev oldHochschildToTotal := singleSheafKernelIso f P (reducedKernelF f) (diagramBarComplex (siteChartDiagram f))
 abbrev oldSheafDiagonalUnit := extendMap (((ordinaryModuleSheafification X).mapHomologicalComplex (.down ℕ)).map
@@ -26,6 +32,7 @@ abbrev oldSheafDiagonalUnit := extendMap (((ordinaryModuleSheafification X).mapH
 abbrev newSheafDiagonalUnit := ((ordinaryModuleSheafification X).mapHomologicalComplex upZ).map
     (coefficientTotalUnit _ _ _ (envelopeLeft_fold f) (envelopeRight_fold f) upZ (siteBarKernel f) (singleSite P))
 
+set_option maxHeartbeats 1200000 in
 theorem singleSheaf_diagonalSquare :
     (oldBarToTotal f P).hom ≫ newSheafDiagonalUnit f P =
       oldSheafDiagonalUnit f P ≫ (oldHochschildToTotal f P).hom := by
@@ -40,7 +47,8 @@ theorem singleSheaf_diagonalSquare :
   let z := ((fixedDiagonalUnit f P).mapHomologicalComplex upZ).app (siteBarKernel f)
   let u := coefficientTotalUnit _ _ _ (envelopeLeft_fold f) (envelopeRight_fold f) upZ (siteBarKernel f) (singleSite P)
   have he : H.map z ≫ b.hom = a.hom ≫ oldSheafDiagonalUnit f P :=
-    pointedExtendNat (whiskerRight (fixedDiagonalUnit f P) V) T
+    pointedExtendNat (F := (unreducedKernelF f).obj (chartM P) ⋙ V)
+      (G := (reducedKernelF f).obj (chartM P) ⋙ V) (Functor.whiskerRight (fixedDiagonalUnit f P) V) T
   have hb : H.map z = a.hom ≫ oldSheafDiagonalUnit f P ≫ b.inv := by
     rw [← Category.assoc, ← he, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have hu : H.map k ≫ H.map u = H.map z ≫ H.map l := by
@@ -69,7 +77,8 @@ private theorem singleRawAugmentation :
       (coefficientAugmentedUnit f (chartM P)).hom ≫ h := (pointKernelCoeffUnit f).hom.naturality h
   rw [kernelAtSingleIso_hom_f, Category.assoc, rawAugmentation_zero]
   change (U.map h).app _ ≫ (U.obj _).map (epsilonZeroWord f) ≫ _ = _
-  rw [← Category.assoc, ← hn, Category.assoc, hu]
+  rw [← Category.assoc, ← hn, Category.assoc]
+  exact congrArg ((U.obj (chartM P)).map (epsilonZeroWord f) ≫ ·) hu
 
 private theorem sheafCounit_atSingle :
     (ordinaryModuleSheafification X).map (atZeroCoeffIso P).inv ≫
@@ -83,8 +92,12 @@ private theorem sheafCounit_atSingle :
   have b := E.counitIso.hom.naturality h
   simp only [Functor.comp_map, Functor.id_map] at b
   change V.map (E.inverse.map h).val ≫ ((ordinaryAlreadySheafIso _).hom ≫ E.counitIso.hom.app _) ≫ j.hom = _
-  rw [← Category.assoc (V.map _) _ _, ← Category.assoc _ (ordinaryAlreadySheafIso _).hom, a,
-    Category.assoc, b, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  simp only [Category.assoc]
+  rw [reassoc_of% a]
+  change (ordinaryAlreadySheafIso _).hom ≫ E.functor.map (E.inverse.map h) ≫
+    E.counitIso.hom.app _ ≫ j.hom = _
+  rw [reassoc_of% b]
+  simp only [h, Iso.inv_hom_id, Category.comp_id]
   rfl
 
 private abbrev rawFixedExtendIso := ResolvedCap.mapExtendIso
@@ -97,12 +110,30 @@ private theorem oldSchemeAugmentation_zero :
         (coefficientAugmentedUnit f (chartM P)).hom) ≫ (ordinarySectionCounit P).hom := by
   let e := ComplexShape.embeddingDownNat
   let he : e.f (0 : ℕ) = (0 : ℤ) := rfl
-  simp only [oldSchemeAugmentation, rawFixedExtendIso, extendedAugmentation, mappedAugmentation,
-    coefficientBarToSingle, HomologicalComplex.comp_f, extendSingleIso_hom_f,
-    ResolvedCap.mapExtendIso_at _ _ _ he, extendMap_f _ e he, singleMapHomologicalComplex_hom_app_self,
+  let U := (unreducedKernelF f).obj (chartM P)
+  let V := ordinaryModuleSheafification X
+  let B := diagramBarComplex (siteChartDiagram f)
+  let ε := mappedAugmentation V (coefficientBarToSingle f (chartM P)) ≫
+    (ChainComplex.single₀ _).map (ordinarySectionCounit P).hom
+  change ((ResolvedCap.mapExtendIso (U ⋙ V) e B).hom.f 0 ≫ (extendMap ε e).f 0 ≫
+    (extendSingleIso e P 0 0 he).hom.f 0) ≫ (singleObjXSelf upZ 0 P).hom = _
+  rw [ResolvedCap.mapExtendIso_at (U ⋙ V) e B he, extendMap_f ε e he, extendSingleIso_hom_f]
+  simp only [ε, mappedAugmentation, coefficientBarToSingle, HomologicalComplex.comp_f, singleMapHomologicalComplex_hom_app_self,
     Functor.mapHomologicalComplex_map_f, single_map_f_self, Functor.comp_map, Functor.mapIso_hom,
     Functor.map_comp, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id,
     Iso.inv_hom_id_map_assoc, epsilonZeroWord]
+  let s := (((U ⋙ V).mapHomologicalComplex (.down ℕ)).obj B).extendXIso e he
+  let A : PresheafOfModulesOfCommRing.{u} (siteTensorEnvelope f) := (diagramBimoduleAugmented (siteChartDiagram f)).right
+  let t : B.X 0 ⟶ A := (diagramBarEpsilon (siteChartDiagram f)).f 0
+  let v := (coefficientAugmentedUnit f (chartM P)).hom
+  change V.map (U.map (barRowIso f 0).hom) ≫ s.inv ≫ s.hom ≫ V.map (U.map t) ≫
+    V.map (U.map (𝟙 A)) ≫ V.map v ≫ (ordinarySectionCounit P).hom = _
+  rw [s.inv_hom_id_assoc]
+  have hi : V.map (U.map (𝟙 A)) = 𝟙 _ := (congrArg (fun z : U.obj A ⟶ U.obj A => V.map z)
+    (U.map_id A)).trans (V.map_id _)
+  refine (congrArg (fun z : V.obj (U.obj A) ⟶ V.obj (U.obj A) =>
+    V.map (U.map (barRowIso f 0).hom) ≫ V.map (U.map t) ≫ z ≫ V.map v ≫ (ordinarySectionCounit P).hom) hi).trans ?_
+  rw [Category.id_comp]
   rfl
 
 theorem singleSheaf_augmentationSquare :
@@ -113,7 +144,7 @@ theorem singleSheaf_augmentationSquare :
   let k := (kernelAtSingleIso f P (unreducedKernelF f) (siteBarKernel f)).hom
   let d := rawSourceAugmentation f (singleSite P)
   have ha : complexSchemeAugmentation f (sheafInZero P) = H.map d ≫ (complexChartCounit _).hom := by
-    simp only [complexSchemeAugmentation, d, rawSourceAugmentation, H, Functor.map_comp, Category.assoc]
+    simp only [complexSchemeAugmentation, d, rawSourceAugmentation, H, V, singleSite, Functor.map_comp, Category.assoc]
   apply (cancel_epi a.hom).mp
   change a.hom ≫ (a.inv ≫ H.map k) ≫ _ = _
   rw [← Category.assoc a.hom, Iso.hom_inv_id_assoc, ha]
@@ -122,8 +153,10 @@ theorem singleSheaf_augmentationSquare :
   rw [oldSchemeAugmentation_zero]
   change (V.map (k.f 0) ≫ V.map (d.f 0) ≫ (complexChartCounit _).hom.f 0) ≫ _ = _
   rw [← Category.assoc (V.map _), ← V.map_comp, singleRawAugmentation]
-  simp only [V.map_comp, Category.assoc, sheafCounit_atSingle]
+  simp only [V, Functor.map_comp, Category.assoc]
+  rw [sheafCounit_atSingle]
 
+set_option maxHeartbeats 1200000 in
 /-- Before taking any HKR component or trace, restriction to a sheaf in
 degree zero is exactly the previously constructed geometric characteristic,
 under the canonical inclusion of the unique surviving column. -/
@@ -136,16 +169,21 @@ theorem complexSchemeCharacteristic_atSingle :
   have hb : x ≫ a = b.hom := by
     change Q.map _ ≫ Q.map _ = _
     rw [← Q.map_comp, singleSheaf_augmentationSquare]
-    change Q.map (extendMap _ _ ≫ _) = (Q.map _ ≫ Q.map _) ≫ 𝟙 _
+    let V := ordinaryModuleSheafification X
+    let g := (ordinarySectionCounit P).hom
+    let ε := mappedAugmentation V (coefficientBarToSingle f (chartM P))
+    let k := extendMap (ε ≫ (ChainComplex.single₀ _).map g) ComplexShape.embeddingDownNat
+    let i := extendSingleIso ComplexShape.embeddingDownNat P 0 0 rfl
+    change Q.map (k ≫ i.hom) = (Q.map k ≫ Q.map i.hom) ≫ 𝟙 _
     rw [Q.map_comp, Category.comp_id]
   have hu : x ≫ Q.map (newSheafDiagonalUnit f P) =
       Q.map (oldSheafDiagonalUnit f P) ≫ Q.map (oldHochschildToTotal f P).hom := by
     rw [← Q.map_comp, singleSheaf_diagonalSquare, Q.map_comp]
   apply (cancel_epi b.hom).mp
   change b.hom ≫ inv a ≫ _ = b.hom ≫ (b.inv ≫ _) ≫ _
-  rw [← hb, Category.assoc, IsIso.hom_inv_id_assoc]
-  rw [hb, ← Category.assoc b.hom, Iso.hom_inv_id_assoc]
-  exact hu
+  calc b.hom ≫ inv a ≫ _ = x ≫ Q.map (newSheafDiagonalUnit f P) := by
+         rw [← hb, Category.assoc, IsIso.hom_inv_id_assoc]
+       _ = _ := hu.trans (by simp only [Category.assoc, b.hom_inv_id_assoc])
 
 variable [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f]
 
@@ -155,8 +193,10 @@ Ext component used by the bundle trace in every degree. -/
 theorem singleCharacteristic_inBundleCoordinates (n : ℕ) :
     complexSchemeCharacteristic f (sheafInZero P) ≫ (Q.mapIso (oldHochschildToTotal f P)).inv ≫
       geometricHKRProjection f P n = (geometricCharacterComponent f P n).hom := by
-  rw [complexSchemeCharacteristic_atSingle, Category.assoc, ← Q.map_comp_assoc,
-    Iso.hom_inv_id, Q.map_id, Category.id_comp]
+  rw [complexSchemeCharacteristic_atSingle, Category.assoc]
+  let e := Q.mapIso (oldHochschildToTotal f P)
+  change geometricCharacteristic f P ≫ e.hom ≫ e.inv ≫ _ = _
+  rw [e.hom_inv_id_assoc]
   exact (CategoryTheory.Abelian.Ext.homEquiv.apply_symm_apply _).symm
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
