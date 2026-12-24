@@ -11,11 +11,15 @@ chronological relations. A future set contains its chronological future
   separates the open chronological sides (every continuous path crossing
   them meets the frontier, hence the no-edge property), and admits at most
   one hit by a smooth future timelike curve on an arbitrary open interval.
+  Two chronologically ordered points cannot both lie on an achronal
+  frontier, so the same at-most-one conclusion holds for concatenations
+  of the existing timelike pieces.
 * [SteepChart](SteepChart.lean): the strict native timelike cone contains a
   uniform family of sufficiently steep straight chart chords.
-* [AxisCoordinates](AxisCoordinates.lean): a normalized continuous covector
-  and its genuine codimension-one kernel give the affine product coordinates
-  through the chosen actual chart.
+* [AxisCoordinates](AxisCoordinates.lean): the actual chart composed
+  with Mathlib's continuous linear equivalence determined by a right inverse
+  of a normalized continuous covector. Mathlib supplies normalization and
+  the kernel dimension identity at the main theorem.
 * [GraphBox](GraphBox.lean): opposite-side endpoints and connectedness give
   each vertical boundary crossing; achronality forces uniqueness and the
   steep chord criterion bounds the crossing-height function Lipschitzly.

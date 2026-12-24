@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.AchronalBoundary.AxisCoordinates
 public import TruthMines.Core.Geometry.Lorentzian.AchronalBoundary.GraphBox
+import Mathlib.Analysis.LocallyConvex.SeparatingDual
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -88,7 +90,15 @@ theorem IsFutureSet.lipschitz_boundary {G : LorentzianMetric I₀ M} {T : TimeOr
     have ht := (C.axis_future y (Metric.mem_ball_self C.radius_pos)).1
     change G.form (e.symm y) (mfderiv I₀ I₀ e.symm y u) (mfderiv I₀ I₀ e.symm y u) < 0 at ht
     simp [eq] at ht
-  obtain ⟨l,hl⟩ := exists_axis_covector unz
+  obtain ⟨l,hl⟩ := SeparatingDual.exists_eq_one (R := ℝ) unz
+  have lnz : l.toLinearMap ≠ 0 := by
+    intro heq
+    have heq' := congrArg (fun f : E →ₗ[ℝ] ℝ => f u) heq
+    change l u = 0 at heq'
+    rw [hl] at heq'
+    exact one_ne_zero heq'
+  have kr : Module.finrank ℝ l.ker+1 = Module.finrank ℝ E :=
+    Module.Dual.finrank_ker_add_one_of_ne_zero lnz
   obtain ⟨ρ,ρp,sub,steep⟩ := C.exists_steep_chord
   let h : ℝ := ρ/(4*(‖u‖+1))
   have hp' : 0 < h := div_pos ρp (by positivity)
@@ -150,7 +160,7 @@ theorem IsFutureSet.lipschitz_boundary {G : LorentzianMetric I₀ M} {T : TimeOr
       (by simpa using cone_w w hw)
   obtain ⟨f,K,f0,lip,range,op,mem,graph,⟨homeo,homeo_map⟩⟩ := boundary_graph_in_box hF φ hp' rp ρp
     source (center.symm ▸ hp) lower upper relation
-  refine ⟨⟨e,he,ps,u,l,hl,axis_kernel_finrank u l hl,h,r,hp',rp,f,K,f0,lip,range,source,
+  refine ⟨⟨e,he,ps,u,l,hl,kr,h,r,hp',rp,f,K,f0,lip,range,source,
     op,?_,graph,homeo,homeo_map⟩⟩
   change p ∈ φ '' (Ioo (-h) h ×ˢ Metric.ball (0:l.ker) r)
   exact (congrArg (fun z : M => z ∈ φ '' (Ioo (-h) h ×ˢ Metric.ball (0:l.ker) r)) center).mp mem
