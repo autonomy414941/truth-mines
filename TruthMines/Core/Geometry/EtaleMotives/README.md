@@ -70,7 +70,8 @@ works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
   [PadicHodge/TateGenerator.lean](../../NumberTheory/PadicHodge/TateGenerator.lean)):
   - Power transition morphisms `muPowTransition X m d : muSheaf X (m * d) ⟶ muSheaf X m`
     and the `p`-adic Tate module of global sections
-    `muTateGlobal X p` (`lim_n H⁰_ét(X, μ_{p^n})`).
+    `muTateGlobal X p` (defined over `terminalEtale X`; each factor agrees with
+    `etaleH X (muSheaf X (p ^ n)) 0` via Mathlib's `Sheaf.H.equiv₀`).
   - Canonical isomorphism `tiltRootsEquivMuTateGlobal`: for any `p`-adically
     complete commutative ring `R : Type u` with `¬IsUnit (p : R)`,
     `Additive (unitsUntilt R p).ker ≃+ muTateGlobal (Spec (.of R)) p`.

@@ -98,20 +98,7 @@ noncomputable def laurentRingHomEquivUnits (S : Type u) [CommRing S] :
         rfl
       rw [hcast, map_intCast]
       rfl
-    apply CommRingCat.hom_ext
-    apply RingHom.ext
-    intro p
-    induction p using LaurentPolynomial.induction_on with
-    | h_C r => exact hC r
-    | h_add hp hq =>
-      dsimp only [CommRingCat.hom_ofHom] at hp hq ⊢
-      rw [map_add, map_add, hp, hq]
-    | h_C_mul_T n r _ =>
-      dsimp only [CommRingCat.hom_ofHom]
-      rw [map_mul, map_mul, hC, hT]
-    | h_C_mul_T_Z n r _ =>
-      dsimp only [CommRingCat.hom_ofHom]
-      rw [map_mul, map_mul, hC, hT]
+    exact CommRingCat.hom_ext <| AddMonoidAlgebra.ringHom_ext hC hT
   right_inv u := by
     ext
     change (LaurentPolynomial.eval₂ ((Int.castRingHom S).comp (ULift.ringEquiv (R := ℤ)).toRingHom)

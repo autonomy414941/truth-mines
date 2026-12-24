@@ -263,42 +263,15 @@ noncomputable def galoisTensorEquivPi (k L : Type u) [Field k] [Field L] [Algebr
     Algebra.TensorProduct.lift (Algebra.ofId L (Gal(L/k) → L))
       (AlgHom.pi (fun σ : Gal(L/k) ↦ σ.toAlgHom))
       (fun _ _ ↦ Commute.all _ _)
+  have hli : LinearIndependent L (fun σ : Gal(L/k) ↦ (σ : L → L)) :=
+    (linearIndependent_monoidHom L L).comp (fun σ : Gal(L/k) ↦ (σ : L →* L))
+      (fun σ τ h ↦ AlgEquiv.ext fun x ↦ DFunLike.ext_iff.mp h x)
+  have hspan : Submodule.span L (Set.range (flip fun σ : Gal(L/k) ↦ (σ : L → L))) = ⊤ :=
+    span_flip_eq_top_iff_linearIndependent.mpr hli
   have hsurj : Function.Surjective ψ.toLinearMap := by
-    by_contra hns
-    have hne : LinearMap.range ψ.toLinearMap ≠ ⊤ := fun htop ↦
-      hns (LinearMap.range_eq_top.mp htop)
-    obtain ⟨v, hv⟩ : ∃ v : Gal(L/k) → L, v ∉ LinearMap.range ψ.toLinearMap := by
-      by_contra hall
-      push Not at hall
-      exact hne (Submodule.eq_top_iff'.mpr hall)
-    obtain ⟨lam, hlam_v, hlam_range⟩ :=
-      Submodule.exists_dual_map_eq_bot_of_notMem hv inferInstance
-    let c : Gal(L/k) → L := fun σ ↦ lam (Pi.single (M := fun _ : Gal(L/k) ↦ L) σ 1)
-    have hlam_apply : ∀ w : Gal(L/k) → L, lam w = ∑ σ : Gal(L/k), c σ * w σ := by
-      intro w
-      have hw : w = ∑ σ : Gal(L/k), w σ • Pi.single (M := fun _ : Gal(L/k) ↦ L) σ (1 : L) := by
-        ext τ
-        simp [Finset.sum_apply, Pi.single_apply]
-      conv_lhs => rw [hw]
-      simp only [map_sum, map_smul, smul_eq_mul, c, mul_comm]
-    have hlin_zero : ∀ y : L, ∑ σ : Gal(L/k), c σ • (σ : L → L) y = 0 := by
-      intro y
-      have hmem : ψ (1 ⊗ₜ[k] y) ∈ LinearMap.range ψ.toLinearMap := ⟨1 ⊗ₜ[k] y, rfl⟩
-      have h0 : lam (ψ (1 ⊗ₜ[k] y)) = 0 := by
-        have := congrArg (fun S : Submodule L L ↦ lam (ψ (1 ⊗ₜ[k] y)) ∈ S) hlam_range
-        simpa using (Submodule.mem_bot L).mp (hlam_range ▸ ⟨ψ (1 ⊗ₜ[k] y), hmem, rfl⟩)
-      rw [hlam_apply] at h0
-      simpa [ψ, Algebra.TensorProduct.lift_tmul, smul_eq_mul] using h0
-    have hli : LinearIndependent L (fun σ : Gal(L/k) ↦ (σ : L → L)) :=
-      (linearIndependent_monoidHom L L).comp (fun σ : Gal(L/k) ↦ (σ : L →* L))
-        (fun σ τ h ↦ AlgEquiv.ext fun x ↦ DFunLike.ext_iff.mp h x)
-    have hc_zero : ∀ σ : Gal(L/k), c σ = 0 := by
-      have hsum : ∑ σ : Gal(L/k), c σ • (σ : L → L) = 0 := funext fun y ↦ by
-        simpa [Finset.sum_apply] using hlin_zero y
-      exact (Fintype.linearIndependent_iff.mp hli) c hsum
-    apply hlam_v
-    rw [hlam_apply]
-    simp [hc_zero]
+    rw [← LinearMap.range_eq_top, eq_top_iff, ← hspan, Submodule.span_le]
+    rintro _ ⟨y, rfl⟩
+    exact ⟨1 ⊗ₜ[k] y, by ext σ; simp [ψ, Algebra.TensorProduct.lift_tmul, flip]⟩
   have hfinrank : Module.finrank L (L ⊗[k] L) = Module.finrank L (Gal(L/k) → L) := by
     rw [Module.finrank_tensorProduct, Module.finrank_self, one_mul,
       Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul,

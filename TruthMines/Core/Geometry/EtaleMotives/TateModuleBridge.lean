@@ -86,8 +86,9 @@ lemma muPowTransitionGlobal_apply (X : Scheme.{u}) (p n : ℕ)
         rootsOfUnity (p ^ (n + 1)) Γ(X, ⊤)) : Γ(X, ⊤)ˣ) ^ p :=
   muPowTransition_app_apply X (p ^ n) p (op (terminalEtale X)) ζ
 
-/-- The `p`-adic Tate module of global sections `lim_n H⁰_ét(X, μ_{p^n})`, formed using the
-transition homomorphisms `muPowTransitionGlobal X p n : H⁰_ét(X, μ_{p^(n+1)}) →+ H⁰_ét(X, μ_{p^n})`. -/
+/-- The `p`-adic Tate module of global sections over `terminalEtale X`, formed using the
+transition homomorphisms `muPowTransitionGlobal X p n`. Each factor agrees with
+`etaleH X (muSheaf X (p ^ n)) 0` via Mathlib's `CategoryTheory.Sheaf.H.equiv₀`. -/
 def muTateGlobal (X : Scheme.{u}) (p : ℕ) :
     AddSubgroup (∀ n : ℕ, (muSheaf X (p ^ n)).obj.obj (op (terminalEtale X))) where
   carrier := { s | ∀ n : ℕ, muPowTransitionGlobal X p n (s (n + 1)) = s n }
