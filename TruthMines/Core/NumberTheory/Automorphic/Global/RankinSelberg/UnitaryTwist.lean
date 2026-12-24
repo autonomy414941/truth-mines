@@ -7,8 +7,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Full
 /-! # Unitary norm twists and detection of the split central character
 A finite-order central character may be multiplied by any imaginary power of the
 idèle norm. The actual twisted Mellin kernel, not a new meromorphic axiom, gives the
-spectral displacement. In particular an unshifted pole at one detects a trivial
-real split parameter as well as a trivial finite-order part.
+spectral displacement, and the two translated pole criteria retain the actual
+Petersson and Schwartz–Bruhat factors.
 -/
 
 @[expose] public noncomputable section
@@ -110,35 +110,40 @@ theorem globalRankinSelbergUnitary_functional_equation (hn : 1 ≤ n)
   rw [globalRankinSelbergUnitary,globalRankinSelberg_functional_equation hn hΦ,
     globalRankinSelbergUnitary, mirabolicUnitaryShift_neg]; congr 1; ring
 
-/-- A pole at the *unshifted* point one for a unitary norm twist forces both parts
-of the twist to be trivial. This includes infinite-order characters of the form
-`ω |·|^(iτ)`; it does not identify all unitary characters of the norm-one class group. -/
-theorem globalRankinSelbergUnitary_pole_at_one_parameters (hn : 1 ≤ n)
+/-- Complete simple-pole classification for a finite-order character times any
+imaginary power of the idelic norm. The two possible poles are translated by the
+Mellin shift; the ordinary and Fourier values of the test distinguish them.
+This is not a statement about Euler products or cuspidal representations. -/
+theorem globalRankinSelbergUnitary_simplePole_iff (hn : 1 ≤ n)
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (ω : CFT.Hecke K) (τ : ℝ) (f h : GlobalRapidInput μ)
-    (hp : ¬ AnalyticAt ℂ (globalRankinSelbergUnitary Φ ω τ f h) 1) :
-    ω = 1 ∧ τ = 0 := by
-  let δ := mirabolicUnitaryShift n τ
-  have hbad : ¬ (ω = 1 → (1 : ℂ)+δ ≠ 0 ∧ (1 : ℂ)+δ ≠ 1) := by
-    intro he
-    have ht : AnalyticAt ℂ (fun z : ℂ => z + δ) 1 := analyticAt_id.add analyticAt_const
-    apply hp
-    exact AnalyticAt.comp (f := fun z : ℂ => z + δ) (x := (1 : ℂ))
-      (analyticAt_globalRankinSelberg hn hΦ ω f h he) ht
-  have hzero : (1 : ℂ)+δ ≠ 0 := by
-    intro e
-    have he := congrArg Complex.re e
-    simp [δ] at he
+    (ω : CFT.Hecke K) (τ : ℝ) (f h : GlobalRapidInput μ) (s : ℂ) :
+    meromorphicOrderAt (globalRankinSelbergUnitary Φ ω τ f h) s = (-1 : ℤ) ↔
+      ω = 1 ∧ normOneInner f h ≠ 0 ∧
+      ((s + mirabolicUnitaryShift n τ = 1 ∧ vecFourier (Fin n) K Φ 0 ≠ 0) ∨
+       (s + mirabolicUnitaryShift n τ = 0 ∧ Φ 0 ≠ 0)) := by
+  let z := s + mirabolicUnitaryShift n τ
+  change meromorphicOrderAt (globalRankinSelberg Φ ω f h ∘ (· + mirabolicUnitaryShift n τ)) s =
+    (-1 : ℤ) ↔ _
+  rw [meromorphicOrderAt_comp_add_const_eq_meromorphicOrderAt]
+  change meromorphicOrderAt (globalRankinSelberg Φ ω f h) z = (-1 : ℤ) ↔
+    ω = 1 ∧ normOneInner f h ≠ 0 ∧
+      ((z = 1 ∧ vecFourier (Fin n) K Φ 0 ≠ 0) ∨ (z = 0 ∧ Φ 0 ≠ 0))
+  have hreg {χ : CFT.Hecke K} (hgood : χ = 1 → z ≠ 0 ∧ z ≠ 1) :
+      meromorphicOrderAt (globalRankinSelberg Φ χ f h) z ≠ (-1 : ℤ) := by
+    have hh := (analyticAt_globalRankinSelberg hn hΦ χ f h hgood).meromorphicOrderAt_nonneg
+    intro hp
+    rw [hp] at hh
+    exact (by decide : ¬ (0 : ℤ) ≤ -1) (WithTop.coe_le_coe.mp hh)
   by_cases hω : ω = 1
-  · refine ⟨hω,?_⟩
-    by_contra ht
-    apply hbad
-    refine fun _ => ⟨hzero,?_⟩
-    intro he
-    have hδ : δ = 0 := by linear_combination he
-    have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have hnum : (τ : ℂ)*Complex.I = 0 := (div_eq_zero_iff.mp hδ).resolve_right hn'
-    exact ht (Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp hnum).resolve_right Complex.I_ne_zero))
-  · exact (hbad (fun he => (hω he).elim)).elim
+  · subst ω
+    have hcrit := globalRankinSelberg_simplePoles_iff hn hΦ f h
+    by_cases h₁ : z = 1
+    · rw [h₁]
+      simpa only [true_and, one_ne_zero, false_and, or_false] using hcrit.1.trans and_comm
+    by_cases h₀ : z = 0
+    · rw [h₀]
+      simpa only [true_and, zero_ne_one, false_and, false_or] using hcrit.2.trans and_comm
+    simp [h₀,h₁,hreg (χ := 1) (fun _ => ⟨h₀,h₁⟩)]
+  · simp [hω,hreg (χ := ω) (fun e => (hω e).elim)]
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

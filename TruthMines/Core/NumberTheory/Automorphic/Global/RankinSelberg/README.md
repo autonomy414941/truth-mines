@@ -38,8 +38,7 @@ This is a theorem about the global integral, not an Euler factorization.
   test its pole at one occurs if and only if the two characters are equal.
 * [UnitaryTwist](UnitaryTwist.lean) also permits any real imaginary-norm
   parameter. It identifies the twist with the actual shifted Mellin kernel.
-  A pole at the unshifted point one forces both the finite character and the
-  norm exponent to be trivial. This does not recover an arbitrarily assigned central character from the norm-one restriction.
+  Its poles are characterized at every spectral parameter by the two translated boundary points, the Petersson form and the two test values. This does not recover an arbitrarily assigned central character from the norm-one restriction.
 * [CuspPoleCriterion](CuspPoleCriterion.lean) shows that a pole for vectors
   in actual irreducible cuspidal constituents forces unitary equivalence
   intertwining the adelic action. The converse is not asserted for arbitrary
