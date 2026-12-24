@@ -18,12 +18,12 @@ Reference: Stacks Project, Lemma 10.39.3.
 @[expose] public section
 open TensorProduct
 
-universe u
+universe u v
 noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives
 
 /-- A directed limit of flat modules is flat. -/
-theorem flat_moduleDirectLimit {R ι : Type u} [CommRing R]
+theorem flat_moduleDirectLimit {R : Type u} {ι : Type v} [CommRing R]
     [Preorder ι] [DecidableEq ι] [Nonempty ι] [IsDirectedOrder ι]
     {G : ι → Type u} [∀ i, AddCommGroup (G i)] [∀ i, Module R (G i)]
     (f : ∀ i j, i ≤ j → G i →ₗ[R] G j) [DirectedSystem G (f · · ·)]
@@ -69,7 +69,7 @@ theorem flat_moduleDirectLimit {R ι : Type u} [CommRing R]
 
 /-- The native algebra direct limit is flat over the base if every
 component is flat over it. -/
-theorem flat_algebraDirectLimit {R ι : Type u} [CommRing R]
+theorem flat_algebraDirectLimit {R : Type u} {ι : Type v} [CommRing R]
     [Preorder ι] [DecidableEq ι] [Nonempty ι] [IsDirectedOrder ι]
     {G : ι → Type u} [∀ i, CommRing (G i)] [∀ i, Algebra R (G i)]
     (f : ∀ i j, i ≤ j → G i →ₐ[R] G j) [DirectedSystem G (f · · ·)]
@@ -116,7 +116,7 @@ theorem flat_algebraDirectLimit {R ι : Type u} [CommRing R]
 /-- A flatness criterion for a base ring covered by finite coefficient
 lifts. In particular this applies to a ring that is a directed colimit:
 any finite relation in a module is already expressed over one stage. -/
-theorem flat_of_finite_coefficient_lifts {ι : Type u} {A : ι → Type u} {R M : Type u}
+theorem flat_of_finite_coefficient_lifts {ι : Type v} {A : ι → Type u} {R M : Type u}
     [CommRing R] [AddCommGroup M] [Module R M]
     [∀ i, CommRing (A i)] [∀ i, Algebra (A i) R]
     [∀ i, Module (A i) M] [∀ i, IsScalarTower (A i) R M]
