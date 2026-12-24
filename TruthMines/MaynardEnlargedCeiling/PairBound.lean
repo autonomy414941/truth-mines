@@ -12,6 +12,8 @@ set_option autoImplicit false
 open MeasureTheory
 open TruthMines.TwinPrimeActiveTubeBounds
 
+open TruthMines.Core.NumberTheory.Sieve
+
 namespace TruthMines.MaynardEnlargedCeiling
 
 noncomputable section
