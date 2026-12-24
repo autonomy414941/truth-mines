@@ -50,43 +50,6 @@ theorem mirabolicTheta_uniform_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K
   unfold mirabolicTheta
   exact (norm_tsum_le_tsum_norm hsum).trans htsum
 
-/-- Uniform absolute row-series polynomial bound for `|t|_{𝔸_K} ≤ 1` across all `g : AdelicGL n K`:
-there exists `C ≥ 0` such that
-`∑' ξ : {x : Fin n → K // x ≠ 0}, ‖Φ (rowScaleRight t g (diagVec (Fin n) K ξ.1))‖ ≤ C * (adelicGLHeight g) ^ (3 * n) * |t|^{-n}`
-whenever `|t|_{𝔸_K} ≤ 1`. -/
-theorem tsum_norm_rowScaleRight_le_one_le {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) :
-    ∃ C ≥ 0, ∀ (g : AdelicGL n K) (t : Idele K), Idele.moduleCharacter t ≤ 1 →
-      (Summable fun ξ : {x : Fin n → K // x ≠ 0} =>
-        ‖Φ (rowScaleRight t g (diagVec (Fin n) K ξ.1))‖) ∧
-      (∑' ξ : {x : Fin n → K // x ≠ 0},
-        ‖Φ (rowScaleRight t g (diagVec (Fin n) K ξ.1))‖) ≤
-        C * (adelicGLHeight g) ^ (3 * n) * ((Idele.moduleCharacter t) ^ n)⁻¹ := by
-  obtain ⟨C₀, hC₀_nn, hΦ_bd⟩ := schwartzBruhat_rowScaleRight_uniform_height_bound hΦ 3
-  obtain ⟨K₁, hK₁_nn, hdecay_bd⟩ := tsum_adele_decay_idele_small_le K
-  refine ⟨C₀ * K₁ ^ n, mul_nonneg hC₀_nn (pow_nonneg hK₁_nn n), fun g t ht => ?_⟩
-  obtain ⟨hsum_d, htsum_d⟩ := hdecay_bd t ht
-  let Ψ := fun y => Φ (rowScaleRight 1 g y)
-  have hc : 0 ≤ C₀ * adelicGLHeight g ^ (n * 3) :=
-    mul_nonneg hC₀_nn (pow_nonneg (adelicGLHeight_pos g).le _)
-  obtain ⟨hs, hb⟩ := tsum_norm_diagonalRow_le_of_height Ψ 0 hc (hΦ_bd g) t hsum_d htsum_d
-  simp_rw [rowScaleRight_decomp t g]
-  refine ⟨hs, hb.trans_eq ?_⟩
-  simp only [pow_zero, inv_one, mul_one, mul_pow, inv_pow, Nat.mul_comm n 3]
-  ring
-
-/-- Uniform `mirabolicTheta` bound for `|t|_{𝔸_K} ≤ 1` across all `g : AdelicGL n K`. -/
-theorem mirabolicTheta_uniform_bound_le_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) :
-    ∃ C ≥ 0, ∀ (g : AdelicGL n K) (t : Idele K), Idele.moduleCharacter t ≤ 1 →
-      ‖mirabolicTheta Φ g t‖ ≤
-        C * (adelicGLHeight g) ^ (3 * n) * ((Idele.moduleCharacter t) ^ n)⁻¹ := by
-  obtain ⟨C, hC_nn, hbd⟩ := tsum_norm_rowScaleRight_le_one_le hΦ
-  refine ⟨C, hC_nn, fun g t ht => ?_⟩
-  obtain ⟨hsum, htsum⟩ := hbd g t ht
-  unfold mirabolicTheta
-  exact (norm_tsum_le_tsum_norm hsum).trans htsum
-
 /-- Uniform rapid decay of `mirabolicCentered n (mirabolicTheta Ψ h) b u` on the entire half-space
 `1 ≤ |u|_{𝔸_K}` across all `h : AdelicGL n K`. -/
 theorem mirabolicCentered_uniform_decay_ge_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -95,83 +58,27 @@ theorem mirabolicCentered_uniform_decay_ge_one {n : ℕ} {K : Type*} [Field K] [
     ∃ C ≥ 0, ∀ (h : AdelicGL n K) (u : Idele K), 1 ≤ Idele.moduleCharacter u →
       ‖mirabolicCentered n (mirabolicTheta Ψ h) b u‖ ≤
         C * (adelicGLHeight h) ^ (n * (M + 3)) * ((Idele.moduleCharacter u) ^ M)⁻¹ := by
-  obtain ⟨C_ge, hC_ge_nn, hbd_ge⟩ := mirabolicTheta_uniform_rapid_decay_ge_one hΨ M
-  obtain ⟨C_le, hC_le_nn, hbd_le⟩ := mirabolicTheta_uniform_bound_le_one hΨ
   let hb : ℝ := Idele.moduleCharacter b
   have hb_pos : 0 < hb := Idele.moduleCharacter_pos b
-  let C_shift (k : ℕ) : ℝ := C_ge * ((hb ^ k) ^ M)⁻¹ + C_le * ((hb ^ k) ^ (n + M))⁻¹
-  have hshift_bd : ∀ (k : ℕ) (h : AdelicGL n K) (u : Idele K), 1 ≤ Idele.moduleCharacter u →
-      ‖mirabolicTheta Ψ h (b ^ k * u)‖ ≤
-        C_shift k * (adelicGLHeight h) ^ (n * (M + 3)) *
-          ((Idele.moduleCharacter u) ^ M)⁻¹ := by
-    intro k h u hu1
-    have hu_pos : 0 < Idele.moduleCharacter u := Idele.moduleCharacter_pos u
-    have hmc : Idele.moduleCharacter (b ^ k * u) = hb ^ k * Idele.moduleCharacter u := by
-      rw [map_mul, map_pow]
-    have hH_le : (adelicGLHeight h) ^ (3 * n) ≤ (adelicGLHeight h) ^ (n * (M + 3)) := by
-      refine pow_le_pow_right₀ (one_le_adelicGLHeight h) ?_
-      rw [mul_comm 3 n]
-      exact Nat.mul_le_mul_left n (by omega)
-    rcases le_or_gt 1 (Idele.moduleCharacter (b ^ k * u)) with hge | hlt
-    · have h1 := hbd_ge h (b ^ k * u) hge
-      rw [hmc, mul_pow, mul_inv] at h1
-      have hC_le : C_ge * ((hb ^ k) ^ M)⁻¹ ≤ C_shift k := by
-        dsimp only [C_shift]
-        have : 0 ≤ C_le * ((hb ^ k) ^ (n + M))⁻¹ :=
-          mul_nonneg hC_le_nn (inv_nonneg.mpr (pow_pos (pow_pos hb_pos k) _).le)
-        linarith
-      calc ‖mirabolicTheta Ψ h (b ^ k * u)‖
-          ≤ (C_ge * ((hb ^ k) ^ M)⁻¹) * (adelicGLHeight h) ^ (n * (M + 3)) *
-              ((Idele.moduleCharacter u) ^ M)⁻¹ := by linarith [h1]
-        _ ≤ C_shift k * (adelicGLHeight h) ^ (n * (M + 3)) *
-              ((Idele.moduleCharacter u) ^ M)⁻¹ :=
-            mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right hC_le (pow_nonneg (adelicGLHeight_pos h).le _))
-              (inv_nonneg.mpr (pow_pos hu_pos M).le)
-    · have h1 := hbd_le h (b ^ k * u) hlt.le
-      rw [hmc] at hlt h1
-      have hprod_M : (hb ^ k) ^ M * (Idele.moduleCharacter u) ^ M ≤ 1 := by
-        rw [← mul_pow]
-        exact pow_le_one₀ (mul_nonneg (pow_pos hb_pos k).le hu_pos.le) hlt.le
-      have h_um' : 1 ≤ ((hb ^ k) ^ M)⁻¹ * ((Idele.moduleCharacter u) ^ M)⁻¹ := by
-        have hpos_prod : 0 < (hb ^ k) ^ M * (Idele.moduleCharacter u) ^ M :=
-          mul_pos (pow_pos (pow_pos hb_pos k) M) (pow_pos hu_pos M)
-        rw [← mul_inv]
-        exact (one_le_inv₀ hpos_prod).mpr hprod_M
-      have hpow_cmp : ((hb ^ k * Idele.moduleCharacter u) ^ n)⁻¹ ≤
-          ((hb ^ k) ^ (n + M))⁻¹ * ((Idele.moduleCharacter u) ^ M)⁻¹ := by
-        rw [mul_pow, mul_inv, pow_add, mul_inv, mul_assoc]
-        refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr (pow_pos (pow_pos hb_pos k) n).le)
-        have h_u_inv_le1 : ((Idele.moduleCharacter u) ^ n)⁻¹ ≤ 1 :=
-          inv_le_one_of_one_le₀ (one_le_pow₀ hu1)
-        exact h_u_inv_le1.trans h_um'
-      have hC_le : C_le * ((hb ^ k) ^ (n + M))⁻¹ ≤ C_shift k := by
-        dsimp only [C_shift]
-        have : 0 ≤ C_ge * ((hb ^ k) ^ M)⁻¹ :=
-          mul_nonneg hC_ge_nn (inv_nonneg.mpr (pow_pos (pow_pos hb_pos k) M).le)
-        linarith
-      calc ‖mirabolicTheta Ψ h (b ^ k * u)‖
-          ≤ C_le * (adelicGLHeight h) ^ (3 * n) *
-              ((hb ^ k * Idele.moduleCharacter u) ^ n)⁻¹ := h1
-        _ ≤ C_le * (adelicGLHeight h) ^ (n * (M + 3)) *
-              (((hb ^ k) ^ (n + M))⁻¹ * ((Idele.moduleCharacter u) ^ M)⁻¹) := by
-            refine mul_le_mul (mul_le_mul_of_nonneg_left hH_le hC_le_nn) hpow_cmp
-              (inv_nonneg.mpr (pow_pos (mul_pos (pow_pos hb_pos k) hu_pos) n).le)
-              (mul_nonneg hC_le_nn (pow_nonneg (adelicGLHeight_pos h).le _))
-        _ = (C_le * ((hb ^ k) ^ (n + M))⁻¹) * (adelicGLHeight h) ^ (n * (M + 3)) *
-              ((Idele.moduleCharacter u) ^ M)⁻¹ := by ring
-        _ ≤ C_shift k * (adelicGLHeight h) ^ (n * (M + 3)) *
-              ((Idele.moduleCharacter u) ^ M)⁻¹ :=
-            mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right hC_le (pow_nonneg (adelicGLHeight_pos h).le _))
-              (inv_nonneg.mpr (pow_pos hu_pos M).le)
+  let T (k : ℕ) := fun x : Fin n → Adele K => Ψ (rowScaleRight (b ^ k) 1 x)
+  have hT (k : ℕ) : T k ∈ SchwartzBruhat (Fin n) K := schwartzBruhat_rowScaleRight _ _ hΨ
+  choose C_shift hcs hbound using fun k => mirabolicTheta_uniform_rapid_decay_ge_one (hT k) M
+  have hshift_bd (k : ℕ) (g : AdelicGL n K) (u : Idele K) (hu : 1 ≤ Idele.moduleCharacter u) :
+      ‖mirabolicTheta Ψ g (b^k*u)‖ ≤ C_shift k * (adelicGLHeight g) ^ (n*(M+3)) *
+        ((Idele.moduleCharacter u)^M)⁻¹ := by
+    have hθ : mirabolicTheta Ψ g (b^k*u) = mirabolicTheta (T k) g u := by
+      unfold mirabolicTheta
+      apply tsum_congr
+      intro ξ
+      change Ψ _ = Ψ (rowScaleRight (b^k) 1 _)
+      congr 1
+      funext j
+      simp [rowScaleRight, map_mul, mul_assoc]
+    rw [hθ]
+    exact hbound k g u hu
   let C_tot : ℝ := C_shift 0 + (1 + hb ^ n) * C_shift 1 + hb ^ n * C_shift 2
   refine ⟨C_tot, ?_, fun h u hu1 => ?_⟩
-  · have hcs : ∀ k : ℕ, 0 ≤ C_shift k := fun k =>
-      add_nonneg
-        (mul_nonneg hC_ge_nn (inv_nonneg.mpr (pow_pos (pow_pos hb_pos k) M).le))
-        (mul_nonneg hC_le_nn (inv_nonneg.mpr (pow_pos (pow_pos hb_pos k) _).le))
-    have := hcs 0; have := hcs 1; have := hcs 2
+  · have := hcs 0; have := hcs 1; have := hcs 2
     dsimp only [C_tot]
     positivity
   · have hcent_eq : mirabolicCentered n (mirabolicTheta Ψ h) b u =
