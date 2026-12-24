@@ -75,16 +75,4 @@ theorem globalRankinSelberg_detTwist_both (η ω : CFT.Hecke K) (Φ : (Fin n →
   linear_combination (f.val.val g.val * starRingEnd ℂ (h.val.val g.val) *
     mirabolicCompletedNum Φ ω g.val (mirabolicBaseIdele K) s) * hu
 
-/-- A one-sided twist tests its *actual* Petersson overlap. A pole is not asserted
-merely from equality of local labels. -/
-theorem cuspPair_detTwist_simplePole_iff (hn : 1 ≤ n) (η : CFT.Hecke K)
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (f h : squareIntegrableCusp μ) (hf : HasQuotientHeightMoments μ f.val.val)
-    (hh : HasQuotientHeightMoments μ h.val.val) :
-    meromorphicOrderAt (globalRankinSelberg Φ 1
-      (GlobalRapidInput.ofCusp μ _ (heightMoments_detTwist η f hf))
-      (GlobalRapidInput.ofCusp μ h hh)) 1 = (-1 : ℤ) ↔
-      vecFourier (Fin n) K Φ 0 ≠ 0 ∧ ⟪cuspToL2 μ h, cuspToL2 μ (squareCuspDetTwist η f)⟫_ℂ ≠ 0 :=
-  cuspPair_simplePole_iff hn hΦ _ _ _ _
-
 end TruthMines.Core.NumberTheory.Automorphic.Global

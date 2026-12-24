@@ -25,7 +25,7 @@ This is a theorem about the global integral, not an Euler factorization.
   quotient or pointwise rapid decrease with absolute integrability supplies
   these moments. It does **not** infer arbitrary height moments from bare
   square integrability on a noncompact quotient.
-* [PeterssonResidue](PeterssonResidue.lean) computes the residue at one.
+* [PeterssonResidue](PeterssonResidue.lean) computes both residues. At zero the sign is negative and the test itself is evaluated at zero; at one its Fourier transform is evaluated at zero.
   The Hilbert inner product is conjugate in its first argument, so the
   coefficient for $f\overline h$ uses $\langle h,f\rangle$. For arbitrary
   Schwartz–Bruhat test, its Fourier value at zero and this inner product
@@ -33,8 +33,7 @@ This is a theorem about the global integral, not an Euler factorization.
   with the standard test has a simple pole. Orthogonal pairs are entire.
 * [DeterminantTwistPole](DeterminantTwistPole.lean) uses the actual character
   of the adelic determinant. A common finite-order twist of both forms
-  preserves the whole normalized integral; a twist of just one form gives
-  the pole criterion in terms of its twisted Petersson inner product.
+  preserves the whole normalized integral.
 * [RankOneCharacters](RankOneCharacters.lean) constructs the cuspidal vectors
   attached to any two finite-order idele-class characters. In rank one
   their normalized pairing is exactly Tate's scalar continuation on the
@@ -43,7 +42,7 @@ This is a theorem about the global integral, not an Euler factorization.
 * [UnitaryTwist](UnitaryTwist.lean) also permits any real imaginary-norm
   parameter. It identifies the twist with the actual shifted Mellin kernel.
   A pole at the unshifted point one forces both the finite character and the
-  norm exponent to be trivial and the two split-central characters to agree.
+  norm exponent to be trivial. This does not recover an arbitrarily assigned central character from the norm-one restriction.
 * [CuspPoleCriterion](CuspPoleCriterion.lean) shows that a pole for vectors
   in actual irreducible cuspidal constituents forces unitary equivalence
   intertwining the adelic action. The converse is not asserted for arbitrary

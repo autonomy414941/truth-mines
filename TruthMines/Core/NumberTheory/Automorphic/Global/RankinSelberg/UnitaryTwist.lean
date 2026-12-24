@@ -75,31 +75,20 @@ theorem mirabolicEisensteinUnitaryTwist_scalarAdelicGL (hn : 1 ≤ n)
     mirabolicEisenstein_scalarAdelicGL hn hΦ, mul_inv_rev]
   ring
 
-/-- The twisted integral is taken on the true full central quotient, with its compact
-center fiber of probability mass one. -/
+/-- The twisted integral on the true full central quotient is the product of
+the actual two automorphic functions and the actual unitary-twisted kernel. -/
 theorem globalRankinSelbergUnitary_eq_fullCenter_integral [CompactSpace (normOneIdeleClass K)]
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (ω : CFT.Hecke K) (τ : ℝ) (f h : GlobalRapidInput μ) {s : ℂ}
-    (hs : ω = 1 → s + mirabolicUnitaryShift n τ ≠ 0 ∧ s + mirabolicUnitaryShift n τ ≠ 1) :
-    globalRankinSelbergUnitary Φ ω τ f h s =
-      ∫ z, rsFullCenterIntegrand Φ ω f h (s+mirabolicUnitaryShift n τ) hn z
-        ∂fullCenterAutomorphicMeasure hn μ :=
-  globalRankinSelberg_eq_fullCenter_integral Φ ω f h _ hn hΦ hs
-
-omit [μ.IsHaarMeasure] in
-/-- On every representative the integrand is the ordinary product of the two
-automorphic functions and the actual unitary-twisted Eisenstein series, whenever
-the central character of the product equals the character used in that series. -/
-theorem rsUnitaryFullCenterIntegrand_eq_actual [CompactSpace (normOneIdeleClass K)]
-    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (ω : CFT.Hecke K) (τ : ℝ) (f h : GlobalRapidInput μ) (s : ℂ)
+    (hs : ω = 1 → s + mirabolicUnitaryShift n τ ≠ 0 ∧ s + mirabolicUnitaryShift n τ ≠ 1)
     (hχ : ∀ t g, f.toFun (scalarAdelicGL n t * g) * starRingEnd ℂ (h.toFun (scalarAdelicGL n t * g)) =
       ((ω t : ℂ) * (Idele.moduleCharacter t : ℂ)^((τ : ℂ)*Complex.I)) *
-        (f.toFun g * starRingEnd ℂ (h.toFun g))) (g : AdelicGL n K) :
-    rsFullCenterIntegrand Φ ω f h (s+mirabolicUnitaryShift n τ) hn
-      (TruthMines.Core.MeasureTheory.InverseCoset.inverseCoset (rationalFullCenter n K) g) =
-        (f.toFun g * starRingEnd ℂ (h.toFun g)) * mirabolicEisensteinUnitaryTwist Φ ω τ g s := by
-  apply rsFullCenterIntegrand_eq_extension Φ ω f h _ hn
+        (f.toFun g * starRingEnd ℂ (h.toFun g))) :
+    globalRankinSelbergUnitary Φ ω τ f h s =
+      ∫ q : fullCenterQuotient n K,
+        (f.toFun q.out⁻¹ * starRingEnd ℂ (h.toFun q.out⁻¹)) * mirabolicEisensteinUnitaryTwist Φ ω τ q.out⁻¹ s
+          ∂fullCenterAutomorphicMeasure hn μ := by
+  apply globalRankinSelberg_eq_fullCenter_extension Φ ω f h _ hn hΦ hs
     (fun u => (f.toFun u * starRingEnd ℂ (h.toFun u)) * mirabolicEisensteinUnitaryTwist Φ ω τ u s)
   · intro x
     simp only [mirabolicEisensteinUnitaryTwist,show determinantModulus n K x.val = 1 from x.property,
@@ -151,63 +140,5 @@ theorem globalRankinSelbergUnitary_pole_at_one_parameters (hn : 1 ≤ n)
     have hnum : (τ : ℂ)*Complex.I = 0 := (div_eq_zero_iff.mp hδ).resolve_right hn'
     exact ht (Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp hnum).resolve_right Complex.I_ne_zero))
   · exact (hbad (fun he => (hω he).elim)).elim
-
-/-- Ratio factor evaluated on the logarithmic split section of the adelic center. -/
-def splitCenterCharacterFactor (n : ℕ) (ω : CFT.Hecke K) (τ t : ℝ) : ℂ :=
-  (ω (realCenterIdele (K := K) (t / ((Module.finrank ℚ K : ℝ) * (n : ℝ)))) : ℂ) *
-    Complex.exp (mirabolicUnitaryShift n τ * (t : ℂ))
-
-@[simp] theorem splitCenterCharacterFactor_one_zero (n : ℕ) (t : ℝ) :
-    splitCenterCharacterFactor n (1 : CFT.Hecke K) 0 t = 1 := by
-  simp [splitCenterCharacterFactor,mirabolicUnitaryShift]
-
-private theorem cuspUnitaryPoleParameters (hn : 1 ≤ n)
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (ω : CFT.Hecke K) (τ : ℝ) (f h : squareIntegrableCusp μ)
-    (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
-    (hp : ¬ AnalyticAt ℂ (globalRankinSelbergUnitary Φ ω τ
-      (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1) : ω = 1 ∧ τ = 0 :=
-  globalRankinSelbergUnitary_pole_at_one_parameters (K := K) (n := n) (μ := μ) (Φ := Φ)
-    hn hΦ ω τ (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh) hp
-
-set_option maxHeartbeats 85000 in
-/-- Jacquet–Shalika's pole-detection direction allows two different split-central
-realizations at the outset. The ratio of their split-central characters is specified
-on the actual common real split section. A pole at one forces those characters to
-agree and produces an adelic unitary intertwiner, not merely equality of labels. -/
-theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
-    (χ₁ χ₂ : Multiplicative ℝ →* Circle) (τ : ℝ)
-    (S T : ClosedSubmodule ℂ (cuspHilbert μ)) [Nontrivial S]
-    (hS : ∀ g v, v ∈ S → cuspHilbertAction μ hn χ₁ g v ∈ S)
-    (hT : ∀ g v, v ∈ T → cuspHilbertAction μ hn χ₂ g v ∈ T)
-    (hIrS : HasDenseNonzeroOrbitSpan (G := AdelicGL n K) (E := ↥S) (closedAction (cuspHilbertAction μ hn χ₁) S hS))
-    (hIrT : HasDenseNonzeroOrbitSpan (G := AdelicGL n K) (E := ↥T) (closedAction (cuspHilbertAction μ hn χ₂) T hT))
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (ω : CFT.Hecke K) (f h : squareIntegrableCusp μ)
-    (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
-    (x : S) (y : T) (hx : x.val.val = cuspToL2 μ f) (hy : y.val.val = cuspToL2 μ h)
-    (hchars : ∀ t : ℝ, (χ₁ (Multiplicative.ofAdd t) : ℂ) =
-      splitCenterCharacterFactor n ω τ t * (χ₂ (Multiplicative.ofAdd t) : ℂ))
-    (hp : ¬ AnalyticAt ℂ (globalRankinSelbergUnitary Φ ω τ
-      (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1) :
-    ω = 1 ∧ τ = 0 ∧ χ₁ = χ₂ ∧
-      HasUnitaryIntertwiner (G := AdelicGL n K) (E := ↥S) (F := ↥T)
-        (closedAction (cuspHilbertAction μ hn χ₁) S hS)
-        (closedAction (cuspHilbertAction μ hn χ₂) T hT) := by
-  have hpar : ω = 1 ∧ τ = 0 := cuspUnitaryPoleParameters (K := K) (n := n) (μ := μ) (Φ := Φ)
-    hn hΦ ω τ f h hf hh hp
-  have hω : ω = 1 := hpar.1
-  have hτ : τ = 0 := hpar.2
-  have hc : χ₁ = χ₂ := by
-    apply MonoidHom.ext
-    intro x
-    apply Subtype.ext
-    simpa only [hω,hτ,splitCenterCharacterFactor_one_zero,one_mul,ofAdd_toAdd] using hchars x.toAdd
-  subst χ₂
-  have h0 : ¬ AnalyticAt ℂ (globalRankinSelberg Φ 1
-    (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1 := by
-    simpa only [hω,hτ,globalRankinSelbergUnitary_zero] using hp
-  exact ⟨hω,hτ,rfl,(cuspPair_not_analytic_implies_equivalent hn χ₁ S T hS hT hIrS hIrT
-    hΦ 1 f h hf hh x y hx hy h0).2.2⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

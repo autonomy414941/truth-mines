@@ -81,8 +81,8 @@ parameter. No equality of arbitrarily chosen Haar normalizations is assumed. -/
 private theorem rankOneHecke_pairing_eq_tate_regular {Φ : (Fin 1 → Adele K) → ℂ}
     (hΦ : Φ ∈ SchwartzBruhat (Fin 1) K) (η ξ : CFT.Hecke K) {s : ℂ}
     (hs : η / ξ = 1 → s ≠ 0 ∧ s ≠ 1) :
-    globalRankinSelberg Φ (η/ξ) (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ η))
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ ξ)) s =
+    globalRankinSelberg Φ (η/ξ) (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ η))
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ ξ)) s =
       μ.real (exactDomain (rationalNormOneGL 1 K).range) •
         Thesis.Tate.completed (mirabolicTheta Φ 1) (η / ξ) s := by
   rw [globalRankinSelberg_eq_integral_mirabolicEisenstein (by decide : 1 ≤ 1) hΦ _ _ _ hs]
@@ -96,8 +96,8 @@ private theorem rankOneHecke_pairing_eq_tate_regular {Φ : (Fin 1 → Adele K) �
 pairing is Tate's continuation times the actual rational norm-one quotient mass. -/
 theorem rankOneHecke_pairing_eq_tate {Φ : (Fin 1 → Adele K) → ℂ}
     (hΦ : Φ ∈ SchwartzBruhat (Fin 1) K) (η ξ : CFT.Hecke K) :
-    globalRankinSelberg Φ (η/ξ) (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ η))
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ ξ)) =
+    globalRankinSelberg Φ (η/ξ) (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ η))
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ ξ)) =
       fun z => (μ.real (exactDomain (rationalNormOneGL 1 K).range) : ℂ) *
         Thesis.Tate.completed (mirabolicTheta Φ 1) (η/ξ) z := by
   let V : ℂ := μ.real (exactDomain (rationalNormOneGL 1 K).range)
@@ -117,20 +117,20 @@ theorem rankOneHecke_pairing_eq_tate {Φ : (Fin 1 → Adele K) → ℂ}
 pairing with the standard test has a simple pole at one exactly for equal characters. -/
 theorem rankOneHecke_simplePole_iff (η ξ : CFT.Hecke K) :
     meromorphicOrderAt (globalRankinSelberg (standardVectorTest 1 K).eval (η/ξ)
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ η))
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ ξ))) 1 = (-1 : ℤ) ↔ η = ξ := by
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ η))
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ ξ))) 1 = (-1 : ℤ) ↔ η = ξ := by
   have hΦ := standardVectorTest_mem_schwartzBruhat 1 K
   constructor
   · intro hp
     by_contra hne
     have he : η / ξ ≠ 1 := fun h => hne (div_eq_one.mp h)
     have ha := analyticAt_globalRankinSelberg (by decide : 1 ≤ 1) hΦ (η/ξ)
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ η))
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ ξ))
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ η))
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ ξ))
       (s := (1:ℂ)) (fun h => (he h).elim)
     have hnf := globalRankinSelberg_meromorphicNFOn (standardVectorTest 1 K).eval (η/ξ)
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ η))
-      (GlobalRapidInput.ofCompactQuotientCusp μ (rankOneHeckeCusp μ ξ)) (Set.mem_univ (1 : ℂ))
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ η))
+      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ ξ)) (Set.mem_univ (1 : ℂ))
     have hnonneg := hnf.meromorphicOrderAt_nonneg_iff_analyticAt.mpr ha
     rw [hp] at hnonneg
     exact (by decide : ¬ (0 : ℤ) ≤ -1) (WithTop.coe_le_coe.mp hnonneg)

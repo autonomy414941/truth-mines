@@ -9,10 +9,11 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Quot
 noncomputable section
 set_option autoImplicit false
 
-open MeasureTheory NumberField
+open MeasureTheory NumberField Set
 open scoped InnerProductSpace ComplexConjugate
 open TruthMines.Core.MeasureTheory.DiscreteQuotient TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Core.NumberTheory.Arith
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
@@ -23,34 +24,34 @@ def HasQuotientHeightMoments (μ : Measure (normOneGL n K))
   ∀ N : ℕ, IntegrableOn (fun g : normOneGL n K => ‖φ g.val‖ ^ 2 * (quotientGLHeight g.val)^N)
     (exactDomain (rationalNormOneGL n K).range) μ
 
-/-- If a square-integrable cusp form is supported in a compact part of the quotient,
-all height moments follow. In particular on a compact quotient they are automatic for
-*all* square-integrable cusp forms, not an extra input assumption. -/
-theorem hasQuotientHeightMoments_of_compactSupport (μ : Measure (normOneGL n K))
-    [μ.IsHaarMeasure] (f : squareIntegrableCusp μ)
+/-- A square-integrable continuous function on the quotient supported on a compact set
+has all intrinsic height moments. Its automorphic lift need not be cuspidal. -/
+theorem hasQuotientHeightMoments_of_supportedLift (μ : Measure (normOneGL n K))
+    (φ : AdelicGL n K → ℂ) (hφ : Continuous (fun g : normOneGL n K => φ g.val))
+    (F : normOneAutomorphicQuotient n K → ℂ) (hF : Continuous F)
+    (hrep : ∀ g : normOneGL n K, F (inverseCoset (rationalNormOneGL n K).range g) = φ g.val)
+    (hL : Integrable (fun q => ‖F q‖ ^ 2) (normOneAutomorphicMeasure n μ))
     {S : Set (normOneAutomorphicQuotient n K)} (hS : IsCompact S)
-    (hsupp : ∀ g : normOneGL n K, f.val.val g.val ≠ 0 →
-      inverseCoset (rationalNormOneGL n K).range g ∈ S) :
-    HasQuotientHeightMoments μ f.val.val := by
+    (hsupp : ∀ g : normOneGL n K, φ g.val ≠ 0 → inverseCoset (rationalNormOneGL n K).range g ∈ S) :
+    HasQuotientHeightMoments μ φ := by
   let H := (rationalNormOneGL n K).range
-  let F := fun q => ‖descentCusp f.val q‖ ^ 2
-  have hmF : Measurable F := (continuous_descentCusp f.val).norm.measurable.pow_const 2
-  have hiF : Integrable F (normOneAutomorphicMeasure n μ) := f.property.norm.integrable_sq
-  change Integrable F ((μ.restrict (exactDomain H)).map (inverseCoset H)) at hiF
-  have hup := (integrable_map_measure hmF.aestronglyMeasurable (measurable_inverseCoset H).aemeasurable).mp hiF
-  have hI : IntegrableOn (fun g : normOneGL n K => ‖f.val.val g.val‖^2) (exactDomain H) μ := by
-    simpa only [IntegrableOn, F, Function.comp_def, H, descentCusp_inverseCoset] using hup
-  obtain ⟨C,hC,hb⟩ := quotientGLHeight_bounded_on_compact hS
+  have hmF := hF.norm.measurable.pow_const 2
+  change Integrable _ ((μ.restrict (exactDomain H)).map (inverseCoset H)) at hL
+  have hup := (integrable_map_measure hmF.aestronglyMeasurable (measurable_inverseCoset H).aemeasurable).mp hL
+  have hI : IntegrableOn (fun g : normOneGL n K => ‖φ g.val‖^2) (exactDomain H) μ := by
+    simpa only [IntegrableOn,Function.comp_def,H,hrep] using hup
+  obtain ⟨C,_,hb⟩ := quotientGLHeight_bounded_on_compact hS
   intro N
-  have hm := ((f.val.property.continuous.comp continuous_subtype_val).norm.measurable.pow_const 2).mul
+  have hm := (hφ.norm.measurable.pow_const 2).mul
     ((measurable_quotientGLHeight_normOne (n := n) (K := K)).pow_const N)
-  apply (hI.mul_const (C ^ N)).mono_nonneg hm.aestronglyMeasurable
+  apply (hI.mul_const (C^N)).mono_nonneg hm.aestronglyMeasurable
   · exact Filter.Eventually.of_forall fun g => mul_nonneg (sq_nonneg _) (pow_nonneg (quotientGLHeight_pos g.val).le N)
   · apply Filter.Eventually.of_forall
     intro g
-    by_cases hz : f.val.val g.val = 0
+    by_cases hz : φ g.val = 0
     · simp [hz]
-    · exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (quotientGLHeight_pos _).le (hb g (hsupp g hz)) N) (sq_nonneg _)
+    · exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (quotientGLHeight_pos _).le
+        (hb g (hsupp g hz)) N) (sq_nonneg _)
 
 /-- Pointwise rapid decrease together with ordinary absolute integrability suffices
 for every weighted square moment. The estimate is on the intrinsic quotient height. -/
@@ -101,11 +102,47 @@ def GlobalRapidInput.ofPointwiseRapidCusp (μ : Measure (normOneGL n K)) [μ.IsH
   ofCusp μ f (hasQuotientHeightMoments_of_pointwise_decay μ f.val.val
     (f.val.property.continuous.comp continuous_subtype_val) hL1 hdecay)
 
-/-- On a compact genuine quotient no quantitative decay data is necessary. -/
-def GlobalRapidInput.ofCompactQuotientCusp (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
-    [CompactSpace (normOneAutomorphicQuotient n K)] (f : squareIntegrableCusp μ) :
+/-- In rank one, compactness of the norm-one idele class quotient makes
+all height moments automatic for every square-integrable cuspidal input. -/
+def GlobalRapidInput.ofRankOneCusp (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure]
+    [CompactSpace (normOneAutomorphicQuotient 1 K)] (f : squareIntegrableCusp μ) :
     GlobalRapidInput μ :=
-  ofCusp μ f (hasQuotientHeightMoments_of_compactSupport μ f (S := Set.univ) isCompact_univ
-    (fun _ _ => Set.mem_univ _))
+  ofCusp μ f (hasQuotientHeightMoments_of_supportedLift μ f.val.val
+    (f.val.property.continuous.comp continuous_subtype_val) (descentCusp f.val)
+    (continuous_descentCusp f.val) (descentCusp_inverseCoset f.val)
+    f.property.norm.integrable_sq (S := Set.univ) isCompact_univ (fun _ _ => Set.mem_univ _))
+
+/-- Lift a genuine continuous compactly supported quotient test to an automorphic
+input with all moments, without reduction theory or a finite total volume assumption. -/
+def GlobalRapidInput.ofQuotientTest (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    (F : C(normOneAutomorphicQuotient n K, ℂ)) (hK : HasCompactSupport F) : GlobalRapidInput μ := by
+  let H := (rationalNormOneGL n K).range
+  let φ : AdelicGL n K → ℂ := fun g => F (inverseCoset H (normOneProjection hn g))
+  have hp (g : normOneGL n K) : F (inverseCoset H g) = φ g.val := by
+    dsimp only [φ]
+    rw [normOneProjection_normOne]
+  have hc : Continuous (fun g : normOneGL n K => φ g.val) := by
+    simpa only [← hp, Function.comp_def] using F.continuous.comp (continuous_inverseCoset H)
+  refine ⟨φ,hc,?_,?_⟩
+  · intro γ g
+    let u := rationalNormOneGL n K γ
+    have hu : normOneProjection hn (rationalGL n K γ) = u := normOneProjection_normOne hn u
+    dsimp only [φ]
+    rw [map_mul,hu,inverseCoset_subgroup_mul H ⟨u,γ,rfl⟩]
+  · have h2 : HasCompactSupport (fun x : normOneAutomorphicQuotient n K => ‖F x‖ ^ 2) :=
+      HasCompactSupport.comp_left (g := fun z : ℂ => ‖z‖ ^ 2) hK (by simp)
+    have hI : Integrable (fun x : normOneAutomorphicQuotient n K => ‖F x‖ ^ 2)
+        (normOneAutomorphicMeasure n μ) := (F.continuous.norm.pow 2).integrable_of_hasCompactSupport h2
+    apply hasQuotientHeightMoments_of_supportedLift μ φ hc F F.continuous hp hI hK
+    intro g hg
+    exact subset_tsupport _ (by simpa only [Function.mem_support,hp] using hg)
+
+@[simp] theorem GlobalRapidInput.ofQuotientTest_apply (hn : 0 < n)
+    (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    (F : C(normOneAutomorphicQuotient n K, ℂ)) (hK : HasCompactSupport F) (g : normOneGL n K) :
+    (GlobalRapidInput.ofQuotientTest hn μ F hK).toFun g.val =
+      F (inverseCoset (rationalNormOneGL n K).range g) := by
+  change F (inverseCoset _ (normOneProjection hn g.val)) = _
+  rw [normOneProjection_normOne]
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

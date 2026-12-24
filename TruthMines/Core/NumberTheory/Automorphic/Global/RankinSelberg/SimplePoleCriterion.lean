@@ -65,4 +65,17 @@ theorem analyticAt_of_zero_residue {f : ℂ → ℂ} {a : ℂ}
   | coe k =>
     have hs : (0 : ℤ) < 1+k := by exact_mod_cast hsum
     exact_mod_cast (show 0 ≤ k by omega)
+
+/-- Detect a simple pole from the finite limit of the contracted normalized germ;
+a vanishing limit is exactly the removable case. -/
+theorem order_eq_neg_one_iff_residue_ne_zero {f : ℂ → ℂ} {a c : ℂ}
+    (hf : MeromorphicNFAt f a)
+    (hl : Tendsto (fun s => (s-a)*f s) (𝓝[≠] a) (𝓝 c)) :
+    meromorphicOrderAt f a = (-1 : ℤ) ↔ c ≠ 0 := by
+  refine ⟨?_, fun hc => order_eq_neg_one_of_nonzero_residue hf.meromorphicAt hc hl⟩
+  rintro hp rfl
+  have hord := hf.meromorphicOrderAt_nonneg_iff_analyticAt.mpr (analyticAt_of_zero_residue hf hl)
+  rw [hp] at hord
+  exact (by decide : ¬ (0 : ℤ) ≤ -1) (WithTop.coe_le_coe.mp hord)
+
 end TruthMines.Core.NumberTheory.Automorphic.Global

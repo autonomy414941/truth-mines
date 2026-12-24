@@ -125,7 +125,7 @@ omit [μ.IsHaarMeasure] in
 /-- A central-invariant extension of the determinant-one-modulus integrand is the
 classical full quotient integrand on every representative. Both the ordinary and
 imaginary-norm twisted integrals use this same compact-fiber descent. -/
-theorem rsFullCenterIntegrand_eq_extension [CompactSpace (normOneIdeleClass K)] (hn : 0 < n)
+private theorem rsFullCenterIntegrand_eq_extension [CompactSpace (normOneIdeleClass K)] (hn : 0 < n)
     (F : AdelicGL n K → ℂ)
     (hF : ∀ g : normOneGL n K, F g.val = rsCenterProduct Φ ω f h s g.val)
     (hcentral : ∀ t g, F (scalarAdelicGL n t * g) = F g)
@@ -141,24 +141,10 @@ theorem rsFullCenterIntegrand_eq_extension [CompactSpace (normOneIdeleClass K)] 
     rsFullCenterIntegrand_eq_normOneExtension Φ ω f h s hn F hF hcentral]
   exact (hcentral z x.val).symm.trans (congrArg F hg)
 
-omit [μ.IsHaarMeasure] in
-/-- The full-center integrand agrees at *every* adelic representative with the
-ordinary product of the two cusp forms and the mirabolic Eisenstein kernel. -/
-theorem rsFullCenterIntegrand_eq_actual [CompactSpace (normOneIdeleClass K)] (hn : 0 < n)
-    (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (ω₁ ω₂ : Idele K →* Circle)
-    (hf : ∀ t g, f.toFun (scalarAdelicGL n t * g) = (ω₁ t : ℂ) * f.toFun g)
-    (hh : ∀ t g, h.toFun (scalarAdelicGL n t * g) = (ω₂ t : ℂ) * h.toFun g)
-    (hc : ∀ t, (ω₁ t : ℂ) * starRingEnd ℂ (ω₂ t : ℂ) = (ω t : ℂ))
-    (g : AdelicGL n K) :
-    rsFullCenterIntegrand Φ ω f h s hn (inverseCoset (rationalFullCenter n K) g) =
-      rsCenterProduct Φ ω f h s g := by
-  exact rsFullCenterIntegrand_eq_extension Φ ω f h s hn _ (fun _ => rfl)
-    (rsCenterProduct_scalar Φ ω f h s hn hΦ ω₁ ω₂ hf hh hc) g
-
 /-- The meromorphic pairing agrees, away from the possible poles, with integration
 on the actual full central adelic quotient. With the compatible central characters
 the integrand is precisely the classical product on representatives. -/
-theorem globalRankinSelberg_eq_fullCenter_integral [CompactSpace (normOneIdeleClass K)]
+private theorem globalRankinSelberg_eq_fullCenter_average [CompactSpace (normOneIdeleClass K)]
     (hn : 0 < n) (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (hs : ω = 1 → s ≠ 0 ∧ s ≠ 1) :
     globalRankinSelberg Φ ω f h s =
       ∫ z, rsFullCenterIntegrand Φ ω f h s hn z ∂fullCenterAutomorphicMeasure hn μ := by
@@ -168,6 +154,37 @@ theorem globalRankinSelberg_eq_fullCenter_integral [CompactSpace (normOneIdeleCl
     normOneAutomorphicMeasure,leftQuotientMeasure,
     integral_map (measurable_inverseCoset _).aemeasurable hm.aestronglyMeasurable]
   simp only [rsNormOneIntegrand,descend_inverseCoset,rsCenterProduct]
+
+/-- Integrate a central-invariant pointwise extension of the norm-one product over
+the full quotient. The value is independent of the displayed representative. -/
+theorem globalRankinSelberg_eq_fullCenter_extension [CompactSpace (normOneIdeleClass K)]
+    (hn : 0 < n) (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (hs : ω = 1 → s ≠ 0 ∧ s ≠ 1)
+    (F : AdelicGL n K → ℂ)
+    (hF : ∀ g : normOneGL n K, F g.val = rsCenterProduct Φ ω f h s g.val)
+    (hcentral : ∀ t g, F (scalarAdelicGL n t * g) = F g) :
+    globalRankinSelberg Φ ω f h s =
+      ∫ q : fullCenterQuotient n K, F q.out⁻¹ ∂fullCenterAutomorphicMeasure hn μ := by
+  rw [globalRankinSelberg_eq_fullCenter_average Φ ω f h s hn hΦ hs]
+  apply integral_congr_ae
+  refine Filter.Eventually.of_forall fun q => ?_
+  simpa only [inverseCoset_out_inv] using
+    rsFullCenterIntegrand_eq_extension Φ ω f h s hn F hF hcentral q.out⁻¹
+
+/-- Jacquet–Shalika's integral on the genuine full-center quotient. With matching
+central characters the integrand is the ordinary product on representatives, not
+a separately specified average or an arbitrary test on the full quotient. -/
+theorem globalRankinSelberg_eq_fullCenter_integral [CompactSpace (normOneIdeleClass K)]
+    (hn : 0 < n) (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (hs : ω = 1 → s ≠ 0 ∧ s ≠ 1)
+    (ω₁ ω₂ : Idele K →* Circle)
+    (hf : ∀ t g, f.toFun (scalarAdelicGL n t * g) = (ω₁ t : ℂ) * f.toFun g)
+    (hh : ∀ t g, h.toFun (scalarAdelicGL n t * g) = (ω₂ t : ℂ) * h.toFun g)
+    (hc : ∀ t, (ω₁ t : ℂ) * starRingEnd ℂ (ω₂ t : ℂ) = (ω t : ℂ)) :
+    globalRankinSelberg Φ ω f h s =
+      ∫ q : fullCenterQuotient n K,
+        (f.toFun q.out⁻¹ * starRingEnd ℂ (h.toFun q.out⁻¹)) * mirabolicEisenstein Φ ω q.out⁻¹ s
+          ∂fullCenterAutomorphicMeasure hn μ :=
+  globalRankinSelberg_eq_fullCenter_extension Φ ω f h s hn hΦ hs _ (fun _ => rfl)
+    (rsCenterProduct_scalar Φ ω f h s hn hΦ ω₁ ω₂ hf hh hc)
 
 end ActualIntegral
 end TruthMines.Core.NumberTheory.Automorphic.Global
