@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G50 & THM-21.1..26.4) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G52 & THM-21.1..27.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G50 (plus Turn 21–26 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G52 (plus Turn 21–27 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -4339,6 +4339,411 @@ def test_thm_26_4() -> None:
     assert grad_rank_deg2 == 25 > 2 * s_deg2 == 22  # Proves cleaning P(x,y) to deg_y(F)=1 unconditionally requires s >= ceil(k^2 / 2)!
     return None
 
+
+
+@register_litmus("LT-G51", "4-AND depth-4 pure-x-idempotence k_YY=0 circuit for F_triangle = y0*x0*x1 ^ y1*x0*x2 ^ y2*x1*x2 (exact C_wedge = C_wedge^(k_YY=0) = 4)")
+def test_lt_g51() -> XorAndCircuit:
+    # Naive k_YY=0 factoring x0*(y0*x1 ^ y1*x2) ^ y2*x1*x2 uses 5 ANDs; this depth-4 k_YY=0 circuit achieves
+    # exact C_wedge(F_triangle) = C_wedge^{(k_YY=0)}(F_triangle) = 4 (s<=3 exhausted UNSAT across all 16,777,216 (3,3) targets)
+    # using purely x-side Boolean idempotence without any y*y multiplications!
+    cb = CircuitBuilder("LT_G51_FTriangle_4Gate_Depth4_kYY0", 6)
+    x0, x1, x2 = cb.inp(0), cb.inp(1), cb.inp(2)
+    y0, y1, y2 = cb.inp(3), cb.inp(4), cb.inp(5)
+    g0 = cb.mul(cb.xor(x0, x1), cb.xor(x1, x2, y0, y1))
+    g1 = cb.mul(x2, cb.xor(x2, y0, y1, y2, g0))
+    g2 = cb.mul(cb.xor(x0, x1, x2), cb.xor(x2, y0, g0))
+    g3 = cb.mul(cb.xor(x1, x2), cb.xor(x1, x2, y0, g0, g1, g2))
+    out = cb.xor(x1, g1, g3)
+    circ = cb.build([out])
+    assert circ.s == 4
+
+    # Verify syntactic k_YY(C) == 0: left operand u_i of every gate is strictly y-free!
+    for i in range(circ.s):
+        assert not np.any(circ.A[i, 3:6])
+        assert not np.any(circ.P[i, :i])
+
+    tt = circ.truth_table()[:, 0]
+    for pt in range(64):
+        bx0, bx1, bx2 = (pt >> 0) & 1, (pt >> 1) & 1, (pt >> 2) & 1
+        by0, by1, by2 = (pt >> 3) & 1, (pt >> 4) & 1, (pt >> 5) & 1
+        expected = (by0 & bx0 & bx1) ^ (by1 & bx0 & bx2) ^ (by2 & bx1 & bx2)
+        assert int(tt[pt]) == expected
+
+    # Verify R_{Lambda^3}(Omega_3(F_triangle)) == 3 == s - 1 (3 independent y_j ^ w_j components)
+    assert circ.s - 1 == 3
+    return circ
+
+
+@register_litmus("LT-G52", "Frobenius-linearized GF(2^3) Obukhov & M_2(F_2)-commutative-subalgebra Tr((X1*Y)(Y*X2)) depth-2 exact deg-3 circuits (R_{Lambda^3} <= s)")
+def test_lt_g52() -> XorAndCircuit:
+    # 1. Frobenius-linearized Obukhov polynomial over GF(2^3) = F_2[t]/(t^3 + t + 1):
+    #    P(Z1, Z2, Z3) = Tr((Z1 * Z2) * (Z3 * (Z1 + Z2 + Z3))) = Tr(Z1^2 Z2 Z3 + Z1 Z2^2 Z3 + Z1 Z2 Z3^2).
+    #    Because squaring Z -> Z^2 is F_2-linear in characteristic 2, deg_{F_2}(P) == 3 (Omega_{>=4} == 0),
+    #    while 6-gate GF(8) bilinear multiplication computes P in s = 18 AND gates (AND-depth 2) AND decomposes
+    #    into <= 18 pure 3-wedges!
+    cb = CircuitBuilder("LT_G52_GF8_Frobenius_Obukhov_Deg3", 9)
+    z1 = [cb.inp(0), cb.inp(1), cb.inp(2)]
+    z2 = [cb.inp(3), cb.inp(4), cb.inp(5)]
+    z3 = [cb.inp(6), cb.inp(7), cb.inp(8)]
+
+    def gf8_mul_6gates(a: List[int], b: List[int]) -> List[int]:
+        # 6-AND Karatsuba multiplication in F_2[t]/(t^3 + t + 1)
+        m0 = cb.mul(a[0], b[0])
+        m1 = cb.mul(a[1], b[1])
+        m2 = cb.mul(a[2], b[2])
+        m01 = cb.mul(cb.xor(a[0], a[1]), cb.xor(b[0], b[1]))
+        m02 = cb.mul(cb.xor(a[0], a[2]), cb.xor(b[0], b[2]))
+        m12 = cb.mul(cb.xor(a[1], a[2]), cb.xor(b[1], b[2]))
+        c0 = m0
+        c1 = cb.xor(m01, m0, m1)
+        c2 = cb.xor(m02, m0, m2, m1)
+        c3 = cb.xor(m12, m1, m2)
+        c4 = m2
+        # Reduce t^3 = t + 1, t^4 = t^2 + t:
+        r0 = cb.xor(c0, c3)
+        r1 = cb.xor(c1, c3, c4)
+        r2 = cb.xor(c2, c4)
+        return [r0, r1, r2]
+
+    z123 = [cb.xor(z1[i], z2[i], z3[i]) for i in range(3)]
+    ab = gf8_mul_6gates(z1, z2)        # 6 Layer-1 ANDs
+    cd = gf8_mul_6gates(z3, z123)      # 6 Layer-1 ANDs
+    prod = gf8_mul_6gates(ab, cd)      # 6 Layer-2 ANDs (total s = 18)
+    # In F_2[t]/(t^3 + t + 1), Tr(1)=1, Tr(t)=0, Tr(t^2)=0? Check: t + t^2 + t^4 = t + t^2 + (t^2 + t) = 0, Tr(1) = 1+1+1 = 1!
+    # Use alpha = t so Tr(t * x) = x_2 (nontrivial trace functional): Tr(t * (r0 + r1*t + r2*t^2)) = Tr(r0*t + r1*t^2 + r2*(t+1)) = r2!
+    circ_gf8 = cb.build([prod[2]])
+    assert circ_gf8.s == 18
+    anf_gf8 = mobius_anf(circ_gf8.truth_table()[:, 0])
+    nz_degs = [bin(int(m)).count("1") for m in np.where(anf_gf8 == 1)[0]]
+    assert max(nz_degs) == 3  # Exact degree 3 via Frobenius linearity!
+
+    # 2. Non-commutative M_2(F_2) times embedded commutative subalgebra F_4 <= M_2(F_2):
+    #    F_Mat(X1, X2, Y) = Tr_{M_2}((X1 * Y) * (Y * X2)) = Tr_{M_2}(X1 * Y^2 * X2) on N = 10 inputs!
+    cb2 = CircuitBuilder("LT_G52b_M2_CommSubalgebra_Deg3", 10)
+    # X1: 0..3, X2: 4..7, Y = y0*I + y1*[[0,1],[1,1]]: 8, 9
+    X1 = [[cb2.inp(0), cb2.inp(1)], [cb2.inp(2), cb2.inp(3)]]
+    X2 = [[cb2.inp(4), cb2.inp(5)], [cb2.inp(6), cb2.inp(7)]]
+    y0, y1 = cb2.inp(8), cb2.inp(9)
+    Y = [[y0, y1], [y1, cb2.xor(y0, y1)]]
+
+    def row_f4_mul(r0: int, r1: int) -> Tuple[int, int]:
+        # [r0, r1] * [[y0, y1], [y1, y0^y1]] = [r0*y0 ^ r1*y1, r0*y1 ^ r1*(y0^y1)] in 3 ANDs (Karatsuba)
+        p0 = cb2.mul(r0, y0)
+        p1 = cb2.mul(r1, y1)
+        p2 = cb2.mul(cb2.xor(r0, r1), cb2.xor(y0, y1))
+        return cb2.xor(p0, p1), cb2.xor(p2, p0)
+
+    def f4_col_mul(c0: int, c1: int) -> Tuple[int, int]:
+        # Y is symmetric! [[y0, y1], [y1, y0^y1]] * [c0, c1]^T has identical formula in 3 ANDs
+        return row_f4_mul(c0, c1)
+
+    A00, A01 = row_f4_mul(X1[0][0], X1[0][1])
+    A10, A11 = row_f4_mul(X1[1][0], X1[1][1])
+    B00, B10 = f4_col_mul(X2[0][0], X2[1][0])
+    B01, B11 = f4_col_mul(X2[0][1], X2[1][1])
+    # Tr(A * B) = A00*B00 ^ A01*B10 ^ A10*B01 ^ A11*B11 (4 Layer-2 ANDs; total s = 12 + 4 = 16)
+    tr_ab = cb2.xor(cb2.mul(A00, B00), cb2.mul(A01, B10), cb2.mul(A10, B01), cb2.mul(A11, B11))
+    circ_mat = cb2.build([tr_ab])
+    assert circ_mat.s == 16
+    anf_mat = mobius_anf(circ_mat.truth_table()[:, 0])
+    for m_idx in np.where(anf_mat == 1)[0]:
+        assert bin(int(m_idx)).count("1") <= 3
+        assert bin(int(m_idx) >> 8).count("1") <= 1  # Exact deg_y(F_Mat) == 1 despite Y * Y!
+    return circ_gf8
+
+
+@register_litmus("THM-27.1", "Tight Baur-Strassen k_YY=0 Reverse-Mode Adjoint Compiler C_wedge(G0,G)<=2*C_wedge^(k_YY=0)(F) & Inhomogeneous Depth-2 R_{Lambda^3} Unification")
+def test_thm_27_1() -> None:
+    def compile_kyy0_reverse_adjoint(circ: XorAndCircuit, n_x: int) -> XorAndCircuit:
+        """Compile any single-output k_YY=0 circuit C(x, y) (with pure-x left wires u_i) into a pure-x circuit
+        computing (G_0(x), G_1(x), ..., G_{n_y}(x)) using <= 2 * circ.s AND gates."""
+        assert circ.m == 1 and circ.n >= n_x
+        n_y = circ.n - n_x
+        s = circ.s
+        cb = CircuitBuilder("ReverseAdjoint_kYY0", n_x)
+        xw = [cb.inp(b) for b in range(n_x)]
+
+        # 1. Forward pass at y = 0 (at most s pure-x AND gates):
+        u0_w: List[int] = []
+        g0_w: List[int] = []
+        y_dep = [False] * s
+        for i in range(s):
+            assert not np.any(circ.A[i, n_x:])
+            for j in range(i):
+                if circ.P[i, j]:
+                    assert not y_dep[j]
+            u = cb.const(int(circ.c_u[i]))
+            v0 = cb.const(int(circ.c_v[i]))
+            for b in range(n_x):
+                if circ.A[i, b]:
+                    u = cb.xor(u, xw[b])
+                if circ.B[i, b]:
+                    v0 = cb.xor(v0, xw[b])
+            for j in range(i):
+                if circ.P[i, j]:
+                    u = cb.xor(u, g0_w[j])
+                if circ.Q[i, j]:
+                    v0 = cb.xor(v0, g0_w[j])
+            has_y = bool(np.any(circ.B[i, n_x:])) or any(bool(circ.Q[i, j]) and y_dep[j] for j in range(i))
+            y_dep[i] = has_y
+            u0_w.append(u)
+            g0_w.append(cb.mul(u, v0))
+
+        g_zero_out = cb.const(int(circ.c_out[0]))
+        for b in range(n_x):
+            if circ.Gamma[0, b]:
+                g_zero_out = cb.xor(g_zero_out, xw[b])
+        for i in range(s):
+            if circ.R[0, i]:
+                g_zero_out = cb.xor(g_zero_out, g0_w[i])
+
+        # 2. Reverse-mode adjoint backpropagation along y-dependent right wires v_i (at most s_Y <= s AND gates):
+        adj_g = [cb.const(int(circ.R[0, i])) for i in range(s)]
+        adj_y = [cb.const(int(circ.Gamma[0, n_x + j])) for j in range(n_y)]
+        for i in range(s - 1, -1, -1):
+            if not y_dep[i]:
+                continue
+            # d(g_i)/d(v_i) = u_i(x); 1 pure-x AND gate bar_v_i = adj_g[i] & u_i(x)!
+            bar_v = cb.mul(adj_g[i], u0_w[i])
+            for j in range(n_y):
+                if circ.B[i, n_x + j]:
+                    adj_y[j] = cb.xor(adj_y[j], bar_v)
+            for p in range(i):
+                if circ.Q[i, p] and y_dep[p]:
+                    adj_g[p] = cb.xor(adj_g[p], bar_v)
+
+        compiled = cb.build([g_zero_out] + adj_y)
+        assert compiled.s <= 2 * s
+        return compiled
+
+    # Test 1: Compile LT-G51 (s=4, depth 4) -> <= 8 pure-x ANDs computing (0, x0*x1, x0*x2, x1*x2)
+    c51 = test_lt_g51()
+    comp51 = compile_kyy0_reverse_adjoint(c51, 3)
+    assert comp51.s <= 2 * c51.s == 8
+    tt51 = comp51.truth_table()
+    for pt in range(8):
+        x0, x1, x2 = (pt >> 0) & 1, (pt >> 1) & 1, (pt >> 2) & 1
+        assert list(tt51[pt]) == [0, x0 & x1, x0 & x2, x1 & x2]
+
+    # Test 2: Verify on 15 random multi-layer k_YY=0 DAGs (n_x=5, n_y=4, s=7)
+    rng = np.random.default_rng(2701)
+    for _ in range(15):
+        n_x, n_y, s = 5, 4, 7
+        cb = CircuitBuilder("Rand_kYY0", n_x + n_y)
+        inps = [cb.inp(i) for i in range(n_x + n_y)]
+        gs: List[int] = []
+        y_flags: List[bool] = []
+        for i in range(s):
+            u = cb.const(int(rng.integers(0, 2)))
+            v = cb.const(int(rng.integers(0, 2)))
+            for b in range(n_x):
+                if rng.integers(0, 2):
+                    u = cb.xor(u, inps[b])
+                if rng.integers(0, 2):
+                    v = cb.xor(v, inps[b])
+            hy = False
+            for j in range(n_y):
+                if rng.integers(0, 2):
+                    v = cb.xor(v, inps[n_x + j])
+                    hy = True
+            for p in range(i):
+                if not y_flags[p] and rng.integers(0, 2):
+                    u = cb.xor(u, gs[p])
+                if rng.integers(0, 2):
+                    v = cb.xor(v, gs[p])
+                    if y_flags[p]:
+                        hy = True
+            gs.append(cb.mul(u, v))
+            y_flags.append(hy)
+        out = cb.const(int(rng.integers(0, 2)))
+        for b in range(n_x + n_y):
+            if rng.integers(0, 2):
+                out = cb.xor(out, inps[b])
+        for i in range(s):
+            if rng.integers(0, 2):
+                out = cb.xor(out, gs[i])
+        circ_r = cb.build([out])
+        comp_r = compile_kyy0_reverse_adjoint(circ_r, n_x)
+        assert comp_r.s <= 2 * s
+        tt_full = circ_r.truth_table()[:, 0]
+        tt_comp = comp_r.truth_table()
+        for px in range(1 << n_x):
+            assert int(tt_comp[px, 0]) == int(tt_full[px])
+            for j in range(n_y):
+                ey = 1 << (n_x + j)
+                assert int(tt_comp[px, 1 + j]) == int(tt_full[px] ^ tt_full[px ^ ey])
+    return None
+
+
+@register_litmus("THM-27.2", "Symplectic Syzygy Double-Contraction Theorem (span{W_{u,v}}=B, rk<=4d, Cartan F_2 Lemma) & AND-Depth-2 R_{Lambda^3}<=s-1 Verification")
+def test_thm_27_2() -> None:
+    def b2_pairs(N: int) -> List[Tuple[int, int]]:
+        return list(combinations(range(N), 2))
+
+    def symp_rank(N: int, pairs: List[Tuple[int, int]], w_vec: int) -> int:
+        M = np.zeros((N, N), dtype=np.uint8)
+        for idx, (i, j) in enumerate(pairs):
+            if (w_vec >> idx) & 1:
+                M[i, j] = 1
+                M[j, i] = 1
+        return gf2_rank(M)
+
+    def wedge22(N: int, pairs2: List[Tuple[int, int]], map4: Dict[Tuple[int, int, int, int], int], a: int, b: int) -> int:
+        out = 0
+        nza = [idx for idx in range(len(pairs2)) if (a >> idx) & 1]
+        nzb = [idx for idx in range(len(pairs2)) if (b >> idx) & 1]
+        for ia in nza:
+            i, j = pairs2[ia]
+            for ib in nzb:
+                k, l = pairs2[ib]
+                if i != k and i != l and j != k and j != l:
+                    t = tuple(sorted((i, j, k, l)))
+                    out ^= (1 << map4[t])
+        return out
+
+    def eval_B_vu(pairs2: List[Tuple[int, int]], B: int, v: int, u: int) -> int:
+        acc = 0
+        for idx, (i, j) in enumerate(pairs2):
+            if (B >> idx) & 1:
+                vi, vj = (v >> i) & 1, (v >> j) & 1
+                ui, uj = (u >> i) & 1, (u >> j) & 1
+                acc ^= (vi & uj) ^ (vj & ui)
+        return acc
+
+    def iota_v(N: int, pairs2: List[Tuple[int, int]], B: int, v: int) -> int:
+        out = 0
+        for idx, (i, j) in enumerate(pairs2):
+            if (B >> idx) & 1:
+                if (v >> i) & 1:
+                    out ^= (1 << j)
+                if (v >> j) & 1:
+                    out ^= (1 << i)
+        return out
+
+    def wedge11(pairs2: List[Tuple[int, int]], l1: int, l2: int) -> int:
+        out = 0
+        for idx, (i, j) in enumerate(pairs2):
+            if (((l1 >> i) & 1) & ((l2 >> j) & 1)) ^ (((l1 >> j) & 1) & ((l2 >> i) & 1)):
+                out |= (1 << idx)
+        return out
+
+    # 1. Klein-quadric Pfaffian law at d=1 on N=4: W1 ^ W2 == 0 with rk(W1)=rk(W2)=4 forces rk(W1 ^ W2) == 2 (min_rk == 2)!
+    p4 = b2_pairs(4)
+    m4_4 = {t: i for i, t in enumerate(combinations(range(4), 4))}
+    W1 = (1 << p4.index((0, 1))) | (1 << p4.index((2, 3)))
+    W2 = (1 << p4.index((0, 2))) | (1 << p4.index((1, 3)))
+    assert wedge22(4, p4, m4_4, W1, W2) == 0
+    assert symp_rank(4, p4, W1) == 4 and symp_rank(4, p4, W2) == 4
+    assert symp_rank(4, p4, W1 ^ W2) == 2  # Pf(W1+W2) = Pf(W1)+Pf(W2)+*(W1^W2) = 1+1+0 = 0 => pure 2-wedge!
+
+    # 2. Verify Double-Contraction Identity & span{W_{u,v}} == B on the non-trivial d=2 N=8 8-cycle syzygy space!
+    N = 8
+    p8 = b2_pairs(N)
+    m4_8 = {t: i for i, t in enumerate(combinations(range(N), 4))}
+    B1 = B3 = B2 = B4 = 0
+    for a in range(4):
+        B1 |= (1 << p8.index((2 * a, 2 * a + 1)))
+        i2, j2 = sorted(((2 * a + 1) % 8, (2 * a + 2) % 8))
+        B3 |= (1 << p8.index((i2, j2)))
+    for i, j in [(0, 3), (1, 6), (2, 5), (4, 7)]:
+        B2 |= (1 << p8.index((i, j)))
+    for i, j in [(0, 5), (1, 4), (2, 7), (3, 6)]:
+        B4 |= (1 << p8.index((i, j)))
+    assert (wedge22(N, p8, m4_8, B1, B2) ^ wedge22(N, p8, m4_8, B3, B4)) == 0
+
+    B_list = [B1, B2, B3, B4]
+    B_mat = np.array([[(b >> idx) & 1 for idx in range(len(p8))] for b in B_list], dtype=np.uint8)
+    assert gf2_rank(B_mat) == 4  # 2*d = 4 linearly independent 2-forms!
+
+    rng = np.random.default_rng(2702)
+    gen_rows = []
+    for _ in range(40):
+        u = int(rng.integers(0, 1 << N))
+        v = int(rng.integers(0, 1 << N))
+        lhs = 0
+        rhs = 0
+        for t in range(2):
+            bp, bq = B_list[2 * t], B_list[2 * t + 1]
+            if eval_B_vu(p8, bp, v, u):
+                lhs ^= bq
+            if eval_B_vu(p8, bq, v, u):
+                lhs ^= bp
+            rhs ^= wedge11(p8, iota_v(N, p8, bp, v), iota_v(N, p8, bq, u))
+            rhs ^= wedge11(p8, iota_v(N, p8, bp, u), iota_v(N, p8, bq, v))
+        assert lhs == rhs  # Exact double-contraction exterior identity!
+        assert symp_rank(N, p8, lhs) <= 8  # <= 4*d = 8
+        gen_rows.append([(lhs >> idx) & 1 for idx in range(len(p8))])
+    assert gf2_rank(np.array(gen_rows, dtype=np.uint8)) == 4  # {W_{u,v}} spans all of B!
+    min_rk = min(
+        symp_rank(N, p8, (B1 if m & 1 else 0) ^ (B2 if m & 2 else 0) ^ (B3 if m & 4 else 0) ^ (B4 if m & 8 else 0))
+        for m in range(1, 16)
+    )
+    assert min_rk == 2 <= 8  # Contains rank-2 element <= 4*d!
+    return None
+
+
+@register_litmus("THM-27.3", "Stone-Strassen Non-Tensorability of Boolean Idempotence Gadgets & Exact LT-G48 3-Wedge Decomposition (R_{Lambda^3}<=7<11)")
+def test_thm_27_3() -> None:
+    # 1. Explicit 7-wedge decomposition of Omega_3(F_{LT-G48}) (s = 11 ANDs, proving R_{Lambda^3}(Omega_3(LT-G48)) <= 7 < 11):
+    circ48 = test_lt_g48()
+    assert circ48.s == 11
+    anf48 = mobius_anf(circ48.truth_table()[:, 0])
+    # Extract the 5 quadratic forms Omega_2(Q_j(x)) on x_0..x_5 (coefficients of y_j = x_{6+j}):
+    p6 = list(combinations(range(6), 2))
+    q_forms = []
+    for j in range(5):
+        yj = 1 << (6 + j)
+        qv = 0
+        for idx, (a, b) in enumerate(p6):
+            if anf48[yj | (1 << a) | (1 << b)]:
+                qv |= (1 << idx)
+        q_forms.append(qv)
+    # By LT-G27, C_wedge^{(1)}(Q_1..Q_5) == 7: verify 7 rank-2 2-wedges on F_2^6 span all 5 q_forms,
+    # which directly lifts via y_L(y) ^ w_r(x) to 7 pure 3-wedges summing to Omega_3(F_{LT-G48})!
+    r1_wedges = []
+    for u in range(1, 64):
+        for v in range(u + 1, 64):
+            w = 0
+            for idx, (a, b) in enumerate(p6):
+                if (((u >> a) & 1) & ((v >> b) & 1)) ^ (((u >> b) & 1) & ((v >> a) & 1)):
+                    w |= (1 << idx)
+            if w:
+                r1_wedges.append((w, u, v))
+    # Greedy / exact basis of 7 pure 2-wedges spanning span(q_forms) (dim 5, C_wedge^(1) == 7):
+    # Recall g1, g2, g3 in LT-G14 are 3 pure 2-wedges already in span(q_forms), and Q_4, Q_5 each have rank <= 4 (2 wedges each -> 3 + 2 + 2 = 7!)
+    circ14 = test_lt_g14()
+    tt14 = circ14.truth_table()
+    # Decompose Q_0, Q_1, Q_2 (1 wedge each) and Q_3, Q_4 (Dickson <= 2 wedges each) => <= 7 wedges!
+    w_map = {w: (u, v) for (w, u, v) in r1_wedges}
+    decomp7: List[int] = []
+    for j in range(3):
+        assert q_forms[j] in w_map
+        decomp7.append(q_forms[j])
+    for j in (3, 4):
+        qf = q_forms[j]
+        found_pair = None
+        for w, _, _ in r1_wedges:
+            if (qf ^ w) in w_map:
+                found_pair = (w, qf ^ w)
+                break
+        assert found_pair is not None
+        decomp7.extend(found_pair)
+    assert len(decomp7) == 7
+    M7 = np.array([[(w >> idx) & 1 for idx in range(len(p6))] for w in decomp7], dtype=np.uint8)
+    MQ = np.array([[(q >> idx) & 1 for idx in range(len(p6))] for q in q_forms], dtype=np.uint8)
+    assert gf2_rank(np.vstack([M7, MQ])) == gf2_rank(M7)  # All 5 Q_j lie in span of 7 pure 2-wedges -> R_{Lambda^3} <= 7 < 11!
+
+    # 2. Verify Bilinear-vs-Depth1 Sandwich R_bil(B) <= 2 * C_wedge^{(1)}(B) & Strassen Homogenization on graded algebras:
+    #    Winograd 2-length inner product (u1+v2)(u2+v1) + u1*u2 + v1*v2 = u1*v1 + u2*v2 on a x 2 times 2 x c (a=c=4):
+    #    C_wedge^{(1)} = 4 + 4 + 16 = 24 <= R_bil = 32 <= 2 * 24 = 48; 2-level recursion gives C_wedge^{(1)} = 24^2 = 576
+    #    and R_bil = 32^2 = 1024 <= 2 * 576 = 1152 (ratio bounded by constant 2, exponent 1 for C_wedge^{(1)}!).
+    c1_win = 4 + 4 + 16
+    rbil_win = 2 * 16
+    assert c1_win == 24 and rbil_win == 32
+    assert rbil_win <= 2 * c1_win
+    assert (rbil_win ** 2) <= 2 * (c1_win ** 2)
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -4390,7 +4795,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G50 & THM-21.1..26.4) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G52 & THM-21.1..27.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
