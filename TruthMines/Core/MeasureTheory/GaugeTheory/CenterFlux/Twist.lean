@@ -62,6 +62,15 @@ def boundarySign (s : Link4D L → Bool) (p : Plaquette4D L) : Bool :=
   ((s (p.1.1, p.1.2.1) ^^ s (shiftSite p.1.1 p.1.2.1, p.1.2.2)) ^^
     s (shiftSite p.1.1 p.1.2.2, p.1.2.1)) ^^ s (p.1.1, p.1.2.2)
 
+private theorem xorInterleave (a b c d e f g h : Bool) :
+    ((((a ^^ b) ^^ (c ^^ d)) ^^ (e ^^ f)) ^^ (g ^^ h)) =
+      ((((a ^^ c) ^^ e) ^^ g) ^^ (((b ^^ d) ^^ f) ^^ h)) := by decide +revert
+
+/-- The plaquette boundary incidence is additive in the mod-two link signs. -/
+theorem boundary_xor (s t : Link4D L → Bool) (p : Plaquette4D L) :
+    boundarySign (fun e => s e ^^ t e) p = (boundarySign s p ^^ boundarySign t p) := by
+  exact xorInterleave _ _ _ _ _ _ _ _
+
 theorem plaquetteHolonomy_flipConfig (s : Link4D L → Bool) (U : GaugeConfig 2 L)
     (p : Plaquette4D L) :
     plaquetteHolonomy (flipConfig s U) p = flip (boundarySign s p) (plaquetteHolonomy U p) := by

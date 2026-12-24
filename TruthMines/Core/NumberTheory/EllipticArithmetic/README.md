@@ -87,6 +87,17 @@ number-field theorem. The classical reference is Silverman,
 The theorem does not identify completions, impose Selmer local conditions,
 or assert finiteness of Selmer or Tate–Shafarevich groups.
 
+[Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean) proves that
+over an algebraically closed characteristic-zero field the points of an
+elliptic Weierstrass curve killed by a positive integer form a finite set.
+Consequently the geometric `n`-torsion module `E[n]` of an elliptic curve
+over a Core number field is finite (the finiteness part of Silverman,
+III.6.4(b)). A point with nonconstant abscissa over an extension field is
+the image of the generic point under an embedding of the function field.
+The shifts of the Laurent point by `n`-torsion points have a common `n`-th
+multiple, so their abscissae are roots of the norm of one fixed element of
+the coordinate ring. The structure `E[n] ≅ (ℤ/n)²` is not proved.
+
 ## Changes of Weierstrass point coordinates
 
 [AffinePointChange.lean](AffinePointChange.lean) supplies the actual
