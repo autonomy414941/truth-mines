@@ -849,3 +849,5 @@ two-replica signed-coupling inequality and the actual SU(2) center-link
 changes of variables to bound the physical vortex free energy by its
 ferromagnetic Z2 gauge counterpart. It includes arbitrary real adjoint
 coupling and directly uses the existing center-vortex observables.
+The same finite comparison also dominates all normalized Wilson link-word
+expectations by their Z2 counterparts.

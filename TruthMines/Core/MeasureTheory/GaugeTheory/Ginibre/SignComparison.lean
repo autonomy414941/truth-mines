@@ -32,6 +32,11 @@ def sign (t : Bool) : ℝ := if t then -1 else 1
 def twist {P : Type*} (t : P → Bool) (J : P → ℝ) : P → ℝ :=
   fun p => sign (t p) * J p
 
+@[simp] theorem twist_false {P : Type*} (J : P → ℝ) :
+    twist (fun _ => false) J = J := by
+  funext p
+  simp [twist]
+
 theorem sign_xor (a b : Bool) : sign (a ^^ b) = sign a * sign b := by
   cases a <;> cases b <;> norm_num
 
@@ -117,7 +122,7 @@ made: every nonempty affine fiber has the size of the homogeneous fiber. -/
 theorem partition_twist_le (hχ : ∀ p g, χ p g = 1 ∨ χ p g = -1)
     (K : P → ℝ) (hK : ∀ p, 0 ≤ K p) (t : P → Bool) :
     partition χ (twist t K) ≤ partition χ K := by
-  have he : twist (fun _ => false) K = K := by funext p; simp [twist]
+  have he := twist_false K
   conv_rhs => rw [← he]
   rw [partition_expansion χ hχ t, partition_expansion χ hχ (fun _ => false)]
   apply mul_le_mul_of_nonneg_left _ (Finset.prod_nonneg fun _ _ => (Real.exp_pos _).le)

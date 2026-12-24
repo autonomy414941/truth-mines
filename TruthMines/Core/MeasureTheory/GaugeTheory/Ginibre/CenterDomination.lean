@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Ginibre.SignComparison
-public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.FreeEnergy
-public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.Wilson
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Twist
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.Haar
 public import Mathlib.Algebra.Ring.BooleanRing
 
 /-!
@@ -39,10 +39,10 @@ def faceCharacter (p : Plaquette4D L) : CenterConfig L →* ℝ where
   map_one' := rfl
   map_mul' s t := by
     change sign (boundarySign (fun e => s.toAdd e ^^ t.toAdd e) p) = _
-    simp only [boundarySign, sign_xor]
-    ring
+    rw [boundary_xor, sign_xor]
 
-private theorem faceCharacter_sign (p : Plaquette4D L) (s : CenterConfig L) :
+omit [∀ μ, NeZero (L μ)] in
+theorem faceCharacter_sign (p : Plaquette4D L) (s : CenterConfig L) :
     faceCharacter p s = 1 ∨ faceCharacter p s = -1 := by
   change sign (boundarySign s.toAdd p) = 1 ∨ sign (boundarySign s.toAdd p) = -1
   cases boundarySign s.toAdd p <;> simp
@@ -66,12 +66,12 @@ theorem weightedPartition_pos (β : ℝ) (t : Plaquette4D L → Bool)
     0 < weightedPartition β t D := by
   have h (U : GaugeConfig 2 L) : 0 < D U * twistedWeight β t U :=
     mul_pos (hpos U) (Real.exp_pos _)
-  have hi := (hD.mul (continuous_twistedWeight β t)).integrable_of_hasCompactSupport
+  have hi : Integrable (fun U => D U * twistedWeight β t U) (configHaar 2 L) :=
+    (hD.mul (continuous_twistedWeight β t)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
   rw [weightedPartition, integral_pos_iff_support_of_nonneg (fun U => (h U).le) hi]
-  have hs : Function.support (fun U => D U * twistedWeight β t U) = Set.univ := by
-    ext U
-    simp [Function.mem_support, (h U).ne']
+  have hs : Function.support (fun U => D U * twistedWeight β t U) = Set.univ :=
+    Set.eq_univ_of_forall fun U => ne_of_gt (h U)
   rw [hs]
   simp
 
@@ -79,6 +79,7 @@ theorem weightedPartition_pos (β : ℝ) (t : Plaquette4D L → Bool)
 noncomputable def coupling (β : ℝ) (U : GaugeConfig 2 L) (p : Plaquette4D L) : ℝ :=
   β * halfTrace (plaquetteHolonomy U p)
 
+omit [∀ μ, NeZero (L μ)] in
 theorem abs_coupling_le (β : ℝ) (U : GaugeConfig 2 L) (p : Plaquette4D L) :
     |coupling β U p| ≤ |β| := by
   unfold coupling halfTrace
@@ -88,11 +89,11 @@ theorem abs_coupling_le (β : ℝ) (U : GaugeConfig 2 L) (p : Plaquette4D L) :
   simpa using abs_re_trace_le_dim_of_mem_unitaryGroup
     ((Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U p).2).1)
 
-private theorem halfTrace_flip (b : Bool) (g : SUN 2) :
+theorem halfTrace_flip (b : Bool) (g : SUN 2) :
     halfTrace (flip b g) = sign b * halfTrace g := by
-  cases b <;> simp [halfTrace]
+  cases b <;> simp [halfTrace, neg_div]
 
-private theorem weight_center_expansion (β : ℝ) (t : Plaquette4D L → Bool)
+theorem weight_center_expansion (β : ℝ) (t : Plaquette4D L → Bool)
     (s : CenterConfig L) (U : GaugeConfig 2 L) :
     twistedWeight β t (flipConfig s.toAdd U) =
       Real.exp (-β * (Fintype.card (Plaquette4D L) : ℝ)) *
@@ -113,6 +114,26 @@ private theorem weight_center_expansion (β : ℝ) (t : Plaquette4D L → Bool)
   rw [Finset.sum_sub_distrib, mul_sub, Finset.sum_const, nsmul_eq_mul, Finset.card_univ, mul_one, he]
   ring
 
+/-- Averaging over every center-link change of variables preserves the physical
+Haar integral, in counting normalization. This applies to any continuous
+observable, including a signed Wilson trace. -/
+theorem integral_center_average (f : GaugeConfig 2 L → ℝ) (hf : Continuous f) :
+    (Fintype.card (CenterConfig L) : ℝ) * (∫ U, f U ∂configHaar 2 L) =
+      ∫ U, ∑ s : CenterConfig L, f (flipConfig s.toAdd U) ∂configHaar 2 L := by
+  classical
+  have hshift (s : CenterConfig L) :
+      (∫ U, f (flipConfig s.toAdd U) ∂configHaar 2 L) = ∫ U, f U ∂configHaar 2 L :=
+    integral_mul_left_eq_self f (fun e => signElement (s.toAdd e))
+  have hi (s : CenterConfig L) : Integrable (fun U => f (flipConfig s.toAdd U)) (configHaar 2 L) := by
+    have hc : Continuous (fun U : GaugeConfig 2 L => flipConfig s.toAdd U) := by
+      change Continuous (fun U : GaugeConfig 2 L => (fun e => signElement (s.toAdd e)) * U)
+      exact continuous_const.mul continuous_id
+    exact (hf.comp hc).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  calc
+    _ = ∑ s : CenterConfig L, ∫ U, f (flipConfig s.toAdd U) ∂configHaar 2 L := by
+      simp_rw [hshift, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+    _ = _ := (integral_finsetSum _ fun s _ => hi s).symm
+
 /-- The finite center average of the genuine gauge partition, without changing
 the Haar configuration or assuming that the resulting couplings have one sign. -/
 theorem weightedPartition_center_average (β : ℝ) (t : Plaquette4D L → Bool)
@@ -121,37 +142,16 @@ theorem weightedPartition_center_average (β : ℝ) (t : Plaquette4D L → Bool)
     (Fintype.card (CenterConfig L) : ℝ) * weightedPartition β t D =
       ∫ U, D U * Real.exp (-β * (Fintype.card (Plaquette4D L) : ℝ)) *
         Ginibre.partition faceCharacter (Ginibre.twist t (coupling β U)) ∂configHaar 2 L := by
-  classical
-  let f (s : CenterConfig L) (U : GaugeConfig 2 L) :=
-    D U * twistedWeight β t (flipConfig s.toAdd U)
-  have hshift (s : CenterConfig L) : (∫ U, f s U ∂configHaar 2 L) = weightedPartition β t D := by
-    let c : GaugeConfig 2 L := fun e => signElement (s.toAdd e)
-    have he (U : GaugeConfig 2 L) : f s U = (fun V => D V * twistedWeight β t V) (c*U) := by
-      change D U * twistedWeight β t (flipConfig s.toAdd U) =
-        D (flipConfig s.toAdd U) * twistedWeight β t (flipConfig s.toAdd U)
-      rw [hinv]
-    simp_rw [he]
-    exact integral_mul_left_eq_self (fun V => D V * twistedWeight β t V) c
-  have hi (s : CenterConfig L) : Integrable (f s) (configHaar 2 L) := by
-    have hc : Continuous (f s) := by
-      unfold f
-      simp_rw [twistedWeight_flipConfig]
-      exact hD.mul (continuous_twistedWeight _ _)
-    exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  calc
-    _ = ∑ s : CenterConfig L, ∫ U, f s U ∂configHaar 2 L := by
-      simp_rw [hshift, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-    _ = ∫ U, ∑ s : CenterConfig L, f s U ∂configHaar 2 L :=
-      (integral_finsetSum _ fun s _ => hi s).symm
-    _ = _ := by
-      apply integral_congr_ae
-      apply Filter.Eventually.of_forall
-      intro U
-      unfold f Ginibre.partition
-      simp_rw [weight_center_expansion, ← mul_assoc]
-      rw [Finset.mul_sum]
+  rw [weightedPartition, integral_center_average (fun U => D U * twistedWeight β t U)
+    (hD.mul (continuous_twistedWeight β t))]
+  apply integral_congr_ae
+  apply Filter.Eventually.of_forall
+  intro U
+  unfold Ginibre.partition
+  simp_rw [hinv,weight_center_expansion, ← mul_assoc]
+  rw [Finset.mul_sum]
 
-private theorem continuous_centerPartition_coupling (β : ℝ) (t : Plaquette4D L → Bool) :
+theorem continuous_centerPartition_coupling (β : ℝ) (t : Plaquette4D L → Bool) :
     Continuous (fun U => Ginibre.partition faceCharacter (Ginibre.twist t (coupling β U))) := by
   unfold Ginibre.partition Ginibre.twist coupling
   exact continuous_finsetSum _ fun s _ => Real.continuous_exp.comp
@@ -165,7 +165,7 @@ theorem weightedPartition_ginibre (β : ℝ) (t : Plaquette4D L → Bool)
     (D : GaugeConfig 2 L → ℝ) (hD : Continuous D) (hn : ∀ U, 0 ≤ D U)
     (hinv : ∀ (s : Link4D L → Bool) U, D (flipConfig s U) = D U) :
     weightedPartition β (fun _ => false) D * centerPartition |β| t ≤
-      weightedPartition β t D * centerPartition |β| (fun _ => false) := by
+      weightedPartition β t D * centerPartition (L := L) |β| (fun _ => false) := by
   let M : ℝ := Fintype.card (CenterConfig L)
   have hM : 0 < M := by
     unfold M
@@ -181,9 +181,7 @@ theorem weightedPartition_ginibre (β : ℝ) (t : Plaquette4D L → Bool)
   · intro U
     have h := Ginibre.partition_ginibre faceCharacter faceCharacter_sign (coupling β U)
       (fun _ => |β|) (abs_coupling_le β U) t
-    have e (J : Plaquette4D L → ℝ) : Ginibre.twist (fun _ => false) J = J := by
-      funext p; simp [Ginibre.twist]
-    simp only [centerPartition,e]
+    simp only [centerPartition,Ginibre.twist_false]
     simpa only [mul_assoc] using mul_le_mul_of_nonneg_left h
       (mul_nonneg (hn U) (Real.exp_pos _).le)
 
@@ -193,7 +191,7 @@ theorem weightedVortex_ginibre (β : ℝ) (t : Plaquette4D L → Bool)
     (D : GaugeConfig 2 L → ℝ) (hD : Continuous D) (hp : ∀ U, 0 < D U)
     (hinv : ∀ (s : Link4D L → Bool) U, D (flipConfig s U) = D U) :
     -Real.log (weightedPartition β t D / weightedPartition β (fun _ => false) D) ≤
-      -Real.log (centerPartition |β| t / centerPartition |β| (fun _ => false)) := by
+      -Real.log (centerPartition |β| t / centerPartition (L := L) |β| (fun _ => false)) := by
   have hz := weightedPartition_pos β (fun _ => false) D hD hp
   have htz := centerPartition_pos (L := L) |β| (fun _ => false)
   have hr := (div_le_div_iff₀ htz hz).mpr (by
