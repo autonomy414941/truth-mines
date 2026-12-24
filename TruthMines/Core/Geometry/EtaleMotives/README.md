@@ -135,6 +135,18 @@ cyclotomic factor. The resulting comparison identifies the
 cohomology of the true rational Tate sheaf in every degree with the
 existing scalar-twisted model for twist one, including fixed classes.
 
+## Integral Kummer exactness and geometric connecting classes
+
+[ProEtaleKummer.md](ProEtaleKummer.md) proves the genuine integral
+Kummer short exact sequence using explicit affine covers adjoining
+compatible roots, weakly étale and surjective over their bases.
+The actual native connecting maps in every degree commute with
+finite reduction, all power transitions, pullback and rational
+localization. Base-defined multiplicative-group cohomology classes
+yield actual geometric rational Tate cohomology classes in the
+existing twist-one invariant module. No Picard or Chow comparison is
+claimed here.
+
 ## What is not yet included
 
 For general geometric cohomology, the classical finite-level inverse-system
