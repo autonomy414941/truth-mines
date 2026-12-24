@@ -37,6 +37,7 @@ abbrev limitResolutionProjection (n m : ℕ) :=
   resolutionMap (ContinuousMonoidHom.id G) (X := limitTopRep A q)
     (Y := discreteStage A m) (limitTopProjection A q m) n
 
+omit [LocallyCompactSpace G] in
 /-- Projection to each stage commutes with the downward transition. -/
 theorem limitResolutionProjection_compatible (n : ℕ) (x : limitResolution A q n) (m : ℕ) :
     (stageResolutionTransition A q n m).hom ((limitResolutionProjection A q n (m+1)).hom x) =
@@ -48,6 +49,7 @@ theorem limitResolutionProjection_compatible (n : ℕ) (x : limitResolution A q 
       intro g
       exact ih (x g)
 
+omit [LocallyCompactSpace G] in
 /-- All the projections jointly distinguish terms of the resolution. -/
 theorem limitResolutionProjection_joint_injective (n : ℕ) (x y : limitResolution A q n)
     (h : ∀ m, (limitResolutionProjection A q n m).hom x =

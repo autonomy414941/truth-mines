@@ -46,6 +46,7 @@ theorem resolutionJointAction_continuous (X : TopRep k G)
 
 variable {X Y : TopRep k G} (f : X ⟶ Y)
 
+omit [LocallyCompactSpace G] in
 /-- The native same-group resolution map acts by postcomposition. -/
 @[simp] theorem sameGroupResolutionMap_succ_apply (n : ℕ)
     (u : resolutionX X (n+1)) (g : G) :

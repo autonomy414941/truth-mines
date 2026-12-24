@@ -143,8 +143,10 @@ The canonical coefficient map induces the isomorphism
 
 This is the localization comparison of Neukirch–Schmidt–Wingberg,
 *Cohomology of Number Fields*, 2.7.11. It includes arbitrary absolute
-Galois groups with the Krull topology; it does not assert an
-inverse-limit comparison with finite-level cohomology in higher degrees.
+Galois groups with the Krull topology in the current universe-zero
+continuous-cohomology interface (the group and field are in `Type`).
+The localization proof itself does not assert a finite-level inverse-limit
+comparison in higher degrees; that is a separate theorem below.
 
 * [ContinuousCochainScalarMap.lean](ContinuousCochainScalarMap.lean)
   constructs the coefficient map on Mathlib's actual homogeneous
@@ -167,7 +169,8 @@ inverse-limit comparison with finite-level cohomology in higher degrees.
   [AdicFiniteFreeLattice.lean](AdicFiniteFreeLattice.lean) proves the
   embedding, integral range and uniform denominator theorem for every
   finite free lattice with its usual topology, and joint continuity of
-  its scalar-extended action.
+  its scalar-extended action whenever the original action is jointly
+  continuous.
 * [AdicCohomologyBaseChange.lean](AdicCohomologyBaseChange.lean) gives the
   complete native comparison (`adicContinuousCohomologyBaseChange` and
   `absoluteAdicCohomologyBaseChange`). The pure tensor formula gives
@@ -177,6 +180,76 @@ inverse-limit comparison with finite-level cohomology in higher degrees.
   specializes the result in every degree to the actual compatible-root
   integral Tate module and its scalar extension, using the existing
   primitive tower (`absoluteRationalTateCohomologyEquiv`).
+
+
+### The all-degree continuous Milnor sequence
+
+For a locally compact topological group G acting jointly continuously on
+each discrete stage A_m of a countable coefficient tower with surjective
+equivariant transitions, A = lim_m A_m is the actual compatible-sequence
+representation with its product-subspace topology. For every n ≥ 0,
+
+    0 → lim¹_m H^n_cont(G,A_m) → H^(n+1)_cont(G,A)
+      → lim_m H^(n+1)_cont(G,A_m) → 0
+
+is a short exact sequence. The countable lim¹ term is the standard
+cokernel of the product difference map x_m - q_m(x_(m+1)). The
+right map is the native cohomology map of every coefficient projection,
+and the left map is induced by the actual long exact homology
+connecting homomorphism. The degree-zero comparison is an isomorphism.
+If the preceding stage cohomology tower is Mittag–Leffler (in particular
+if its stages are finite), the first derived limit vanishes and the
+positive-degree comparison is also an isomorphism. The coefficient
+surjectivity hypothesis does not say that transition maps on cohomology
+are surjective, and arbitrary absolute Galois cohomology need not be finite.
+
+* [SequentialModuleMilnor.lean](SequentialModuleMilnor.lean) establishes
+  the difference map, its compatible-sequence kernel, and Mittag–Leffler
+  vanishing even for nonsurjective transitions, using the actual
+  functorial eventual-range theorem on affine difference equations.
+* [ProductCochainComplex.lean](ProductCochainComplex.lean) uses the existing
+  exact-product theorem (AB4*) for modules to compare the homology of the
+  termwise categorical product with the product of the actual homology
+  modules. [SequentialCochainComplex.lean](SequentialCochainComplex.lean)
+  forms the native short exact sequence of complexes. The homology
+  comparison carries its difference map to the actual stage homology
+  difference map.
+* [MilnorCochainExact.lean](MilnorCochainExact.lean) builds the positive
+  degree short exact sequence of modules, the degree-zero equivalence,
+  and the Mittag–Leffler equivalence, using the native long exact
+  homology sequence without assuming a comparison.
+* [ContinuousCochainSurjectivity.lean](ContinuousCochainSurjectivity.lean)
+  lifts continuous families through discrete coefficient quotients and
+  proves surjectivity on the actual invariant homogeneous cochains:
+  evaluate at the identity, lift the remaining continuous function,
+  then reconstruct its jointly continuous equivariant orbit.
+  [ContinuousResolutionLimit.lean](ContinuousResolutionLimit.lean)
+  lifts compatible continuous families to the actual limit, inductively
+  using continuity of evaluation and currying.
+* [ContinuousCochainLimit.lean](ContinuousCochainLimit.lean) identifies the
+  actual native continuous cochain complex with the compatible-sequence
+  complex, preserving every projection. It also establishes the
+  naturality of the exact forgetful cohomology comparison.
+* [ContinuousCohomologyMilnor.lean](ContinuousCohomologyMilnor.lean)
+  proves the full native sequence (`nativeContinuousMilnorShortExact`)
+  and the canonical formula for each projection
+  (`nativeMilnorProjection_coordinate`), together with the native
+  degree-zero, Mittag–Leffler and finite-stage cohomology comparisons.
+* [ContinuousCohomologyRestrictScalars.lean](ContinuousCohomologyRestrictScalars.lean)
+  identifies every native cohomology module under an equivariant
+  topological additive isomorphism compatible with scalar restriction.
+  [TateCohomologyMilnor.lean](TateCohomologyMilnor.lean) applies this to
+  the actual root inverse-limit representation and its adic scalars:
+  the native adic continuous cohomology of the genuine Tate lattice is
+  the middle term, with scalars restricted to the integers
+  (`absoluteAdicTateMilnorShortExact`).
+
+References: Neukirch–Schmidt–Wingberg, [*Cohomology of Number Fields*,
+Theorem 2.7.5 and Corollary 2.7.6](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=155);
+U. Jannsen, [*Continuous étale cohomology*](https://epub.uni-regensburg.de/26684/1/jannsen12.pdf),
+Math. Ann. 280 (1988), 207–245, Sections 1–2. These are statements about
+continuous Galois cohomology, not the global geometric comparison,
+Poincaré duality, or the cycle-class map.
 
 ## References
 

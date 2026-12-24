@@ -210,4 +210,26 @@ def nativeContinuousMilnorFiniteEquiv (n : ℕ) [∀ m, Finite (nativeCohomology
   nativeContinuousMilnorMittagLefflerEquiv A q horbit hq n
     (sequenceTypeFunctor_mittagLeffler_of_finite _ _)
 
+/-- The all-degree map in degree one agrees with the previously
+established degree-one comparison for finite coefficient stages,
+since both use the same native coordinate maps. -/
+theorem nativeMilnorProjection_one_agrees [∀ m, Finite (A m)] :
+    nativeMilnorProjection A q 1 = (nativeH1LimitEquiv A q horbit hq).toLinearMap := by
+  apply LinearMap.ext
+  intro x
+  apply Subtype.ext
+  funext m
+  exact (nativeMilnorProjection_coordinate A q 1 m x).trans
+    (nativeH1LimitEquiv_apply A q horbit hq x m).symm
+
+@[simp] theorem nativeContinuousMilnorZeroEquiv_apply
+    (x : continuousCohomology 0 (limitTopRep A q)) :
+    nativeContinuousMilnorZeroEquiv A q horbit hq x = nativeMilnorProjection A q 0 x := rfl
+
+@[simp] theorem nativeContinuousMilnorMittagLefflerEquiv_apply (n : ℕ)
+    (hML : (sequenceTypeFunctor _ (nativeCohomologyStageTransition A q n)).IsMittagLeffler)
+    (x : continuousCohomology (n+1) (limitTopRep A q)) :
+    nativeContinuousMilnorMittagLefflerEquiv A q horbit hq n hML x =
+      nativeMilnorProjection A q (n+1) x := rfl
+
 end TruthMines.Core.NumberTheory.PadicHodge
