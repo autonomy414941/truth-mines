@@ -25,7 +25,8 @@ universe u
 noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives
 
-variable (R : Type) [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
+section
+variable (R : Type) [AddCommGroup R] [TopologicalSpace R] [IsTopologicalAddGroup R]
 
 /-- Topological coefficients on the native small pro-étale site. -/
 abbrev topologicalCoeff (X : Scheme.{u}) : Sheaf (Scheme.ProEt.topology X) Ab.{u} :=
@@ -36,6 +37,9 @@ abbrev topologicalCoeff (X : Scheme.{u}) : Sheaf (Scheme.ProEt.topology X) Ab.{u
 
 abbrev adicCoeff (X : Scheme.{u}) : Sheaf (Scheme.ProEt.topology X) Ab.{u+1} :=
   (sheafCompose _ AddCommGrpCat.uliftFunctor.{u+1}).obj (topologicalCoeff R X)
+end
+
+variable (R : Type) [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
 
 /-- Sheaf cohomology with topological coefficients. -/
 abbrev CoeffCohomology (X : Scheme.{u}) (n : ℕ) : Type (u+1) := (adicCoeff R X).H n

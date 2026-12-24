@@ -50,9 +50,12 @@ existing Hodge development; in particular
 now imports the shared shuffle construction in
 [CovectorShuffle.lean](../CovectorShuffle.lean). The forms have complex
 values, but their closed and exact submodules and quotient use the
-underlying real scalars. Sharing the covector algebra
-does not yet compare this quotient to the complex-linear torus
-cohomology interface.
+underlying real scalars. On a compact complex torus,
+[ComplexTori/ChernWeilDeRham.lean](../ComplexTori/ChernWeilDeRham.lean)
+(building on the form-level comparison in
+[Semiregularity/TorusComparison.lean](../Semiregularity/TorusComparison.lean))
+identifies this quotient with the constant alternating covectors,
+compatibly with the torus de Rham quotient.
 
 ## Genuine smooth complex bundles
 

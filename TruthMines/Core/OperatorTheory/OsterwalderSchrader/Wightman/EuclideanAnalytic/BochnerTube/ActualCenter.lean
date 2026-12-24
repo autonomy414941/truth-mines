@@ -27,15 +27,16 @@ variable {F : ScalarFamily}
 def anchoredGap (h : ReflectedOSTimeData F) (u v : ℝ≥0 → Hilb h) (a : ℝ≥0) (z : ℂ) : ℂ :=
   inner ℂ (u a) (intrinsicHol h (z-2*realComplex a) (v a))
 
-private theorem recenter {h : ReflectedOSTimeData F} (u v : Hilb h) (t : ℝ≥0)
+private theorem recenter_two {h : ReflectedOSTimeData F} (u v : Hilb h) (s t : ℝ≥0)
     {z : ℂ} (hz : z ∈ closedHalf) :
-    inner ℂ u (intrinsicHol h (realComplex t+z+realComplex t) v) =
-      inner ℂ (intrinsicT_reflected h t u) (intrinsicHol h z (intrinsicT_reflected h t v)) := by
+    inner ℂ u (intrinsicHol h (realComplex s+z+realComplex t) v) =
+      inner ℂ (intrinsicT_reflected h s u) (intrinsicHol h z (intrinsicT_reflected h t v)) := by
   have ht : realComplex t ∈ closedHalf := t.property
-  have htZ : realComplex t+z ∈ closedHalf := add_nonneg t.property hz
+  have hs : realComplex s ∈ closedHalf := s.property
+  have htZ : realComplex s+z ∈ closedHalf := add_nonneg s.property hz
   have hS := (intrinsicHol_semigroup h).2.1
-  simp only [hS _ htZ _ ht,hS _ ht _ hz,intrinsicHol_real,mul_apply_eq_comp]
-  exact ((intrinsicT_isPositive_reflected h t).isSymmetric u (intrinsicHol h z (intrinsicT_reflected h t v))).symm
+  simp only [hS _ htZ _ ht,hS _ hs _ hz,intrinsicHol_real,mul_apply_eq_comp]
+  exact ((intrinsicT_isPositive_reflected h s).isSymmetric u (intrinsicHol h z (intrinsicT_reflected h t v))).symm
 
 /-- Changing both positive anchors does not change the analytic gap
 as soon as the actual Euclidean time advance transports the states. -/
@@ -58,7 +59,7 @@ theorem anchoredGap_eq_of_le (h : ReflectedOSTimeData F) (u v : ℝ≥0 → Hilb
       realComplex t+(z-2*realComplex b)+realComplex t := by
     rw [← ht']
     ring
-  rw [anchoredGap,anchoredGap,hU,hV,he,recenter _ _ _ hz']
+  rw [anchoredGap,anchoredGap,hU,hV,he,recenter_two _ _ t t hz']
 
 def chosenAnchor (z : ℂ) : ℝ≥0 := Real.toNNReal (z.re/4)
 
@@ -84,6 +85,42 @@ theorem fullGap_eq_of_anchor (h : ReflectedOSTimeData F) (u v : ℝ≥0 → Hilb
   rcases le_total (chosenAnchor z) a with hc | hc
   · exact anchoredGap_eq_of_le h u v hu hv (chosenAnchor_pos hz) hc hza
   · exact (anchoredGap_eq_of_le h u v hu hv ha hc (chosenAnchor_valid hz).le).symm
+
+/-- The two positive native anchors need not be equal. The same actual
+full cut coefficient is obtained with the sum of their anchoring times
+and any central complex displacement in the closed half-plane. -/
+theorem fullGap_two_anchors (h : ReflectedOSTimeData F) (u v : ℝ≥0→Hilb h)
+    (hu : ∀ a t : ℝ≥0,0<a → u (a+t)=intrinsicT_reflected h t (u a))
+    (hv : ∀ a t : ℝ≥0,0<a → v (a+t)=intrinsicT_reflected h t (v a))
+    {a b : ℝ≥0} (ha : 0<a) (hb : 0<b) {z : ℂ} (hz : z∈closedHalf) :
+    fullGap h u v (realComplex a+realComplex b+z)=inner ℂ (u a) (intrinsicHol h z (v b)) := by
+  let c := min a b
+  let s := a-c
+  let t := b-c
+  have hc : 0<c := lt_min ha hb
+  have hca : c≤a := min_le_left _ _
+  have hcb : c≤b := min_le_right _ _
+  have hs : c+s=a := add_tsub_cancel_of_le hca
+  have ht : c+t=b := add_tsub_cancel_of_le hcb
+  have hac : 0<(realComplex a+realComplex b+z).re := by
+    change 0≤z.re at hz
+    simp only [realComplex,Complex.add_re,Complex.ofReal_re]
+    exact add_pos_of_pos_of_nonneg (add_pos ha hb) hz
+  have hcc : 2*(c:ℝ)≤(realComplex a+realComplex b+z).re := by
+    change 0≤z.re at hz
+    simp only [realComplex,Complex.add_re,Complex.ofReal_re]
+    have hca' : (c:ℝ)≤a := hca
+    have hcb' : (c:ℝ)≤b := hcb
+    linarith
+  rw [fullGap_eq_of_anchor h u v hu hv hc hac hcc,anchoredGap]
+  have hAs : realComplex c+realComplex s=realComplex a := by
+    simpa only [realComplex,NNReal.coe_add,Complex.ofReal_add] using congrArg realComplex hs
+  have hBs : realComplex c+realComplex t=realComplex b := by
+    simpa only [realComplex,NNReal.coe_add,Complex.ofReal_add] using congrArg realComplex ht
+  have hEq : realComplex a+realComplex b+z-2*realComplex c=realComplex s+z+realComplex t := by
+    rw [←hAs,←hBs]; ring
+  rw [hEq,recenter_two _ _ s t hz]
+  rw [←hu c s hc,←hv c t hc,hs,ht]
 
 /-- The actual gap is holomorphic on the full right half-plane. The
 chosen anchor itself is not holomorphic; use a fixed allowable anchor

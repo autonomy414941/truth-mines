@@ -112,6 +112,18 @@ continuous functions into the adic field. The geometric Galois action
 comes from the actual base-change scheme, with a cyclotomic twist and
 invariant submodule at the representation level.
 
+## Actual discrete and adic coefficient sheaf comparison
+
+[AdicCoefficientComparison.md](AdicCoefficientComparison.md) gives the
+canonical identification of discrete constant sheaves with actual continuous
+coefficient sheaves, the limit of the finite constant coefficient layers
+as the integral adic coefficient sheaf, and the rational coefficient
+sheaf as the sheaf colimit under multiplication by the prime. The comparison
+respects the actual residue transitions and rational denominator maps.
+These are sheaf-level theorems in the same coefficient category used by
+the native adic cohomology, not a claim that higher cohomology commutes
+with those limits or colimits.
+
 ## What is not yet included
 
 For general geometric cohomology, the classical finite-level inverse-system

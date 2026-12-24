@@ -78,7 +78,7 @@ private theorem independentCutAngleSum {m n : ℕ} (l : Fin m→ℂ) (c : ℂ) (
     Equiv.sum_comp Fin.revPerm (fun i : Fin m => |(l i).arg|)]
   ring
 
-private theorem independentCutPositive {m n : ℕ} {l : Fin m→ℂ} {c : ℂ} {r : Fin n→ℂ}
+theorem independentCutPositive {m n : ℕ} {l : Fin m→ℂ} {c : ℂ} {r : Fin n→ℂ}
     (hl : l∈positiveProductTube m) (hc : 0<c.re) (hr : r∈positiveProductTube n) :
     independentCutTime l c r∈positiveProductTube (m+(n+1)) := by
   intro i
@@ -476,7 +476,7 @@ private theorem firstNative_joint {F : ScalarFamily} (h : ScalarOSAnalyticInput 
     (fun a z ha hz => firstPacket_mixed_mem (add_pos ha ha) hz hz) W
     (fun a b p q z w ha hb hz hw _ => hG a b p q z w ha hb hz hw)
 
-private theorem firstNative_real_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+theorem native_real_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
     {m : ℕ} {a : ℝ≥0} (ha : 0<a) (p : PacketSpace m) (t : Fin m→ℝ) (ht : ∀ i,0<t i) :
     inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (realSharpPacket h V a p t)=
@@ -500,6 +500,31 @@ private theorem firstNative_real_vacuum {F : ScalarFamily} (h : ScalarOSAnalytic
   rw [hv,hV.vacuum,hT,hS]
   rfl
 
+theorem native_vacuum_on_actual_domain {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
+    {m : ℕ} {A : Set (Fin m→ℝ)} (hA : IsOpen A)
+    (hAs : ∀ x∈A,∀ y : Fin m→ℝ,(∀ i,|y i|≤|x i|) → y∈A)
+    (J : (Fin m→SpatialGap)→(Fin m→ℂ)→ℂ)
+    (hJa : ∀ x,DifferentiableOn ℂ (J x) (rightArgumentDomain A))
+    (hJr : ∀ x t,(∀ i,0<t i) → J x (realVectorCutoff t)=actualRealSchwinger h t x) {a : ℝ≥0} (ha : 0<a) (p : PacketSpace m)
+    {W : (Fin m→ℂ)→Hilb h.reflectedTimeData}
+    (hW : DifferentiableOn ℂ W (rightArgumentDomain A))
+    (hWr : ∀ t : Fin m→ℝ,(∀ i,0<t i) →
+      W (realVectorCutoff t)=realSharpPacket h V a p t)
+    {z : Fin m→ℂ} (hz : z∈rightArgumentDomain A) :
+    inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (W z)=J p.2 z := by
+  let L := innerSL ℂ (intrinsicVacuum_reflected h.reflectedTimeData)
+  have hL : DifferentiableOn ℂ (fun u => L (W u)) (rightArgumentDomain A) := by
+    intro u hu
+    exact (L.differentiableAt.comp u ((hW u hu).differentiableAt ((rightArgumentDomain_open hA).mem_nhds hu))).differentiableWithinAt
+  exact eq_of_real_along_physical_vertical (rightArgumentDomain_open hA) hL
+    (hJa p.2)
+    (fun t ht => by
+      have hT : ∀ i,0<t i := ht.1
+      change inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (W (realVectorCutoff t))=_
+      rw [hWr t hT,native_real_vacuum h hV ha p t hT,hJr p.2 t hT])
+    (fun s hs => rightArgumentDomain_vertical hAs hz hs)
+
 private theorem firstNative_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
     {M B : ℕ} {C : ℝ} {J : (k : ℕ)→(Fin k→SpatialGap)→(Fin k→ℂ)→ℂ}
@@ -510,18 +535,12 @@ private theorem firstNative_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticInput
     (hWr : ∀ t : Fin m→ℝ,(∀ i,0<t i) →
       W (realVectorCutoff t)=realSharpPacket h V a p t)
     {z : Fin m→ℂ} (hz : z∈firstPacketDomain m) :
-    inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (W z)=J m p.2 z := by
-  let A := innerSL ℂ (intrinsicVacuum_reflected h.reflectedTimeData)
-  have hA : DifferentiableOn ℂ (fun u => A (W u)) (firstPacketDomain m) := by
-    intro u hu
-    exact (A.differentiableAt.comp u ((hW u hu).differentiableAt ((firstPacketDomain_open m).mem_nhds hu))).differentiableWithinAt
-  exact eq_of_real_along_physical_vertical (firstPacketDomain_open m) hA
-    (((hJ m hm).analytic p.2).differentiableOn.mono firstPacketDomain_subset)
-    (fun t ht => by
-      have hT : ∀ i,0<t i := ht.1
-      change inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (W (realVectorCutoff t))=_
-      rw [hWr t hT,firstNative_real_vacuum h hV ha p t hT,(hJ m hm).trace p.2 t hT])
-    (fun s hs => firstPacketDomain_vertical hz hs)
+    inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (W z)=J m p.2 z :=
+  native_vacuum_on_actual_domain h hV
+    (isOpen_lt (continuous_finsetSum _ fun i _ => (continuous_apply i).abs) continuous_const)
+    (firstPacketAngles_solid m) (J m)
+    (fun x=>((hJ m hm).analytic x).differentiableOn.mono firstPacketDomain_subset)
+    (hJ m hm).trace ha p hW hWr hz
 
 /-- The original time semigroup moves anchor times also on the actual
 complex packet chart, by analytic identity from the real packets. -/
