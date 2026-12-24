@@ -8,14 +8,16 @@ images of the strict future timelike cone, closed future causal cone and
 future null cone with zero are exactly the relative chronological future,
 causal future and horismos of its base point. Every such curve piece is
 required to remain in the chart domain. The normal chart has the genuine
-Levi-Civita connection and actual radial affine geodesic witnesses;
-existence at each point is a consequence of the intrinsic Gauss lemma.
+Levi-Civita connection and actual radial affine geodesic witnesses. Gauss
+pairing is derived for the full arbitrary star-shaped source from these
+fields, not assumed. Existence at each point is a consequence of the
+existing construction of normal charts.
 
 * [Basic](Basic.lean): relative relations are the existing curve pieces
   with the image restricted to the region, followed by the same finite
   transitive or reflexive-transitive closures. The actual normal chart has
   a star-shaped velocity domain, the identity differential at its origin,
-  radial geodesics and Gauss pairing.
+  radial geodesics, and the Gauss pairing theorem (not a field).
 * [Radial](Radial.lean): Gauss's identity preserves the squared norm and
   continuity preserves future orientation of every nonzero radial causal
   vector. The radial curve itself is a native causal or timelike piece.

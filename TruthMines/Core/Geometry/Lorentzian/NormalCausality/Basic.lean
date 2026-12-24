@@ -9,8 +9,8 @@ public import Mathlib.Analysis.Convex.Star
 Relative relations use exactly the native piecewise smooth relations, with
 each actual curve piece required to stay inside the prescribed region.
 A normal chart packages the actual compatible torsion-free connection and
-its geodesics, the open star-shaped tangent domain, and the intrinsic
-Gauss identity. Its existence follows from the established Gauss lemma.
+its geodesics and the open star-shaped tangent domain. The intrinsic
+Gauss identity is derived from these fields, not assumed.
 -/
 
 @[expose] public noncomputable section
@@ -64,7 +64,8 @@ local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → T
 namespace GeodesicExponential
 
 /-- A genuine normal exponential chart at a point, with its actual geodesics
-and Gauss pairing. No causal property of the chart is assumed. -/
+and star-shaped source. Neither the Gauss identity nor a causal property
+of the chart is assumed. -/
 structure NormalChartAt (G : LorentzianMetric I₀ M) (p : M) where
   connection : Conn
   compatible : G.toPseudoRiemannianMetric.Compatible connection
@@ -79,19 +80,26 @@ structure NormalChartAt (G : LorentzianMetric I₀ M) (p : M) where
     ∃ γ : ℝ → M, IsGeodesicOn connection γ (Ioo a b) ∧
       γ 0 = p ∧ (curveVelocity (I := I₀) γ 0 : E) = v ∧ γ 1 = exp v ∧
       ∀ t ∈ Icc (0:ℝ) 1, γ t = exp (t • v)
-  gauss : ∀ v ∈ exp.source, ∀ (a : ℝ) (w : E), G.form (exp v)
-    (mfderiv I₀ I₀ (exp : E → M) v (a • v))
-    (mfderiv I₀ I₀ (exp : E → M) v w) = G.form p (a • v) w
+/-- The intrinsic Gauss identity is a theorem of every such genuine normal
+chart, obtained from its affine geodesics and compatible torsion-free
+connection on the open star-shaped domain. -/
+theorem NormalChartAt.gauss {G : LorentzianMetric I₀ M} {p : M}
+    (N : NormalChartAt G p) (v : E) (hv : v ∈ N.exp.source) (a : ℝ) (w : E) :
+    G.form (N.exp v) (mfderiv I₀ I₀ (N.exp : E → M) v (a • v))
+      (mfderiv I₀ I₀ (N.exp : E → M) v w) = G.form p (a • v) w :=
+  (intrinsic_gauss_of_radial_chart G.toPseudoRiemannianMetric p N.connection N.compatible
+    N.torsion_free N.exp N.atlas N.zero_source N.star_source N.exp_zero N.derivative_zero
+    N.radial_geodesic).1 v hv a w
 
 /-- Normal charts with real affine geodesics exist on every smooth
 finite-dimensional Lorentzian manifold, by the native Gauss lemma. -/
 theorem exists_normalChartAt (G : LorentzianMetric I₀ M) (p : M) :
     Nonempty (NormalChartAt G p) := by
-  obtain ⟨D,exp,r,met,tor,_,rp,src,ez,sm,smi,der,rad,gauss,_,_⟩ :=
+  obtain ⟨D,exp,r,met,tor,_,rp,src,ez,sm,smi,der,rad,_,_,_⟩ :=
     intrinsic_gauss_lemma G.toPseudoRiemannianMetric p
   have z : (0:E) ∈ exp.source := src ▸ Metric.mem_ball_self rp
   refine ⟨⟨D,met,tor,exp,OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn exp.symm smi sm,
-    z,?_,ez,der,?_,gauss⟩⟩
+    z,?_,ez,der,?_⟩⟩
   · rw [src]
     exact (convex_ball (0:E) r).starConvex (Metric.mem_ball_self rp)
   · intro v hv
