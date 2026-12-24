@@ -107,7 +107,7 @@ public def antiInterior (z : E) (a : Alt (k+1) E) : Alt k E :=
   (1/2 : ℂ) • (a.curryLeft z + Complex.I • a.curryLeft (Complex.I • z))
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem norm_curry_eval_le (z : E) (a : Alt (k+1) E) :
+public theorem norm_curry_eval_le (z : E) (a : Alt (k+1) E) :
     ‖a.curryLeft z‖ ≤ ‖a‖ * ‖z‖ := by
   simpa only [ContinuousAlternatingMap.norm_curryLeft] using (a.curryLeft).le_opNorm z
 
@@ -133,7 +133,7 @@ theorem I_smul_complex_components (c : ℂ) (z : E) :
     smul_comm Complex.I c.re z, smul_comm Complex.I c.im (Complex.I • z),
     smul_smul Complex.I Complex.I, Complex.I_mul_I, neg_one_smul, smul_neg, sub_eq_add_neg]
 
-theorem conj_components (c : ℂ) : (starRingEnd ℂ) c = (c.re : ℂ) - (c.im : ℂ) * Complex.I := by
+public theorem conj_components (c : ℂ) : (starRingEnd ℂ) c = (c.re : ℂ) - (c.im : ℂ) * Complex.I := by
   apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
 
 theorem antiInterior_smul_arg (c : ℂ) (z : E) (a : Alt (k+1) E) :

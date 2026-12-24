@@ -98,13 +98,9 @@ public theorem norm_holomorphicInterior_le {k : ℕ} (z : E) (a : Alt (k + 1) E)
     ‖holomorphicInterior z a‖ ≤ ‖a‖ * ‖z‖ := by
   rw [holomorphicInterior_eq, norm_smul, Complex.norm_div, norm_one]
   simp only [Complex.norm_ofNat]
-  have hA : ‖a.curryLeft z‖ ≤ ‖a‖ * ‖z‖ := by
-    simpa only [ContinuousAlternatingMap.norm_curryLeft] using a.curryLeft.le_opNorm z
-  have hB : ‖a.curryLeft (Complex.I • z)‖ ≤ ‖a‖ * ‖z‖ := by
-    have h1 : ‖a.curryLeft (Complex.I • z)‖ ≤ ‖a‖ * ‖Complex.I • z‖ := by
-      simpa only [ContinuousAlternatingMap.norm_curryLeft] using
-        a.curryLeft.le_opNorm (Complex.I • z)
-    rwa [norm_smul, Complex.norm_I, one_mul] at h1
+  have hA := TorusDolbeaultSymbols.norm_curry_eval_le z a
+  have hB := TorusDolbeaultSymbols.norm_curry_eval_le (Complex.I • z) a
+  rw [norm_smul, Complex.norm_I, one_mul] at hB
   calc
     (1 / 2 : ℝ) * ‖a.curryLeft z - Complex.I • a.curryLeft (Complex.I • z)‖
       ≤ (1 / 2 : ℝ) * (‖a.curryLeft z‖ + ‖Complex.I • a.curryLeft (Complex.I • z)‖) :=
@@ -255,12 +251,10 @@ public theorem holomorphicInterior_self_zero {k : ℕ} (z : E) (a : Alt (k + 2) 
   change (holomorphicInterior z (holomorphicInterior z a)) v = 0
   linear_combination hv / 2
 
-/-- Holomorphic `(1, 0)`-contraction anticommutes with left exterior multiplication by any
-`(0, 1)`-covector `ξ` (`∀ w, ξ (I • w) = -I * ξ w`). -/
-public theorem holomorphicInterior_leftWedge_anti {k : ℕ}
-    (ξ : E →L[ℝ] ℂ) (hξ : ∀ w, ξ (Complex.I • w) = -Complex.I * ξ w)
-    (a : Alt (k + 1) E) (z : E) :
-    holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a) = 0 := by
+private theorem holomorphicInterior_leftWedge_raw {k : ℕ}
+    (ξ : E →L[ℝ] ℂ) (a : Alt (k + 1) E) (z : E) :
+    holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a) =
+      (1 / 2 : ℂ) • (ξ z • a - Complex.I • (ξ (Complex.I • z) • a)) := by
   have hg (u : E) : (leftWedgeCLM ξ) (a.curryLeft u) = leftWedge ξ (a.curryLeft u) :=
     leftWedgeCLM_apply ξ (a.curryLeft u)
   have hW : leftWedge ξ (holomorphicInterior z a) =
@@ -279,19 +273,21 @@ public theorem holomorphicInterior_leftWedge_anti {k : ℕ}
         abel
       _ = ξ z • a - Complex.I • (ξ (Complex.I • z) • a) := by
         rw [leftWedge_curryLeft, leftWedge_curryLeft]
-  calc
-    holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a)
-      = (1 / 2 : ℂ) • A + (1 / 2 : ℂ) • B := by rw [holomorphicInterior_eq, hW]
-    _ = (1 / 2 : ℂ) • (A + B) := (smul_add (1 / 2 : ℂ) A B).symm
-    _ = 0 := by
-      rw [hr, hξ]
-      ext u
-      change ((1 / 2 : ℂ) • (ξ z • a - Complex.I • ((-Complex.I * ξ z) • a))) u = 0
-      simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply,
-        smul_eq_mul]
-      ring_nf
-      rw [Complex.I_sq]
-      ring
+  rw [holomorphicInterior_eq, hW, ← smul_add (1 / 2 : ℂ) A B, hr]
+
+/-- Holomorphic `(1, 0)`-contraction anticommutes with left exterior multiplication by any
+`(0, 1)`-covector `ξ` (`∀ w, ξ (I • w) = -I * ξ w`). -/
+public theorem holomorphicInterior_leftWedge_anti {k : ℕ}
+    (ξ : E →L[ℝ] ℂ) (hξ : ∀ w, ξ (Complex.I • w) = -Complex.I * ξ w)
+    (a : Alt (k + 1) E) (z : E) :
+    holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a) = 0 := by
+  rw [holomorphicInterior_leftWedge_raw, hξ]
+  ext u
+  change ((1 / 2 : ℂ) • (ξ z • a - Complex.I • ((-Complex.I * ξ z) • a))) u = 0
+  simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply, smul_eq_mul]
+  ring_nf
+  rw [Complex.I_sq]
+  ring
 
 /-- Koszul pairing identity between holomorphic `(1, 0)`-contraction and left exterior
 multiplication by a `(1, 0)`-covector `ξ` (`∀ w, ξ (I • w) = I * ξ w`). -/
@@ -299,36 +295,12 @@ public theorem holomorphicInterior_leftWedge_holo {k : ℕ}
     (ξ : E →L[ℝ] ℂ) (hξ : ∀ w, ξ (Complex.I • w) = Complex.I * ξ w)
     (a : Alt (k + 1) E) (z : E) :
     holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a) = ξ z • a := by
-  have hg (u : E) : (leftWedgeCLM ξ) (a.curryLeft u) = leftWedge ξ (a.curryLeft u) :=
-    leftWedgeCLM_apply ξ (a.curryLeft u)
-  have hW : leftWedge ξ (holomorphicInterior z a) =
-      (1 / 2 : ℂ) • (leftWedge ξ (a.curryLeft z) -
-        Complex.I • leftWedge ξ (a.curryLeft (Complex.I • z))) := by
-    rw [← leftWedgeCLM_apply]
-    simp only [holomorphicInterior_eq, map_smul, map_sub, hg]
-  let A := (leftWedge ξ a).curryLeft z - Complex.I • (leftWedge ξ a).curryLeft (Complex.I • z)
-  let B := leftWedge ξ (a.curryLeft z) - Complex.I • leftWedge ξ (a.curryLeft (Complex.I • z))
-  have hr : A + B = ξ z • a - Complex.I • (ξ (Complex.I • z) • a) := by
-    calc
-      A + B = ((leftWedge ξ a).curryLeft z + leftWedge ξ (a.curryLeft z)) -
-          Complex.I • ((leftWedge ξ a).curryLeft (Complex.I • z) +
-            leftWedge ξ (a.curryLeft (Complex.I • z))) := by
-        simp only [A, B, smul_add]
-        abel
-      _ = ξ z • a - Complex.I • (ξ (Complex.I • z) • a) := by
-        rw [leftWedge_curryLeft, leftWedge_curryLeft]
-  calc
-    holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a)
-      = (1 / 2 : ℂ) • A + (1 / 2 : ℂ) • B := by rw [holomorphicInterior_eq, hW]
-    _ = (1 / 2 : ℂ) • (A + B) := (smul_add (1 / 2 : ℂ) A B).symm
-    _ = ξ z • a := by
-      rw [hr, hξ]
-      ext u
-      simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply,
-        smul_eq_mul]
-      ring_nf
-      rw [Complex.I_sq]
-      ring
+  rw [holomorphicInterior_leftWedge_raw, hξ]
+  ext u
+  simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply, smul_eq_mul]
+  ring_nf
+  rw [Complex.I_sq]
+  ring
 
 end CovectorContraction
 

@@ -12,7 +12,9 @@ public import Mathlib.LinearAlgebra.ExteriorPower.WedgePairing
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.DirectSum.TensorProduct
+import Mathlib.LinearAlgebra.Dual.Basis
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Quotient.Bilinear
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 import Mathlib.RingTheory.Flat.Basic
 import Mathlib.Tactic.Abel
@@ -1563,58 +1565,31 @@ private theorem polyvectorSmoothCap_exact_left (p q r s : ℕ) (hq : q ≤ r)
     simp only [TorusSmoothForm.lift_castForm_apply]
     rfl
 
-private abbrev polyvectorClosedCapInner (p q r s : ℕ) (hq : q ≤ r)
-    (z : torusPolyvectorClosed L p q) :
-    torusDolbeaultClosed L r s →ₗ[ℂ] torusDolbeaultClosed L (r - q) (s + p) where
-  toFun b :=
-    ⟨torusPolyvectorSmoothCap L p q r s hq z.val b.val,
-      polyvectorSmoothCap_closed L p q r s hq z b⟩
-  map_add' b₁ b₂ := Subtype.ext (by
-    change torusPolyvectorSmoothCap L p q r s hq z.val (b₁ + b₂).val = _ + _
-    rw [Submodule.coe_add, LinearMap.map_add])
-  map_smul' c b := Subtype.ext (by
-    change torusPolyvectorSmoothCap L p q r s hq z.val (c • b).val = c • _
-    rw [Submodule.coe_smul, LinearMap.map_smul])
-
-private def polyvectorClosedCapDescendFn (p q r s : ℕ) (hq : q ≤ r)
-    (z : torusPolyvectorClosed L p q) :
-    TorusDolbeaultCohomology L r s →ₗ[ℂ] TorusDolbeaultCohomology L (r - q) (s + p) :=
-  Submodule.liftQ (torusDolbeaultExact L r s)
-    ((torusDolbeaultExact L (r - q) (s + p)).mkQ.comp (polyvectorClosedCapInner L p q r s hq z))
-    (fun _ hb => (LinearMap.mem_ker).2
-      ((Submodule.Quotient.mk_eq_zero _).2
-        (polyvectorSmoothCap_exact_right L p q r s hq z hb)))
-
-private theorem polyvectorClosedCapDescendFn_mkQ (p q r s : ℕ) (hq : q ≤ r)
-    (z : torusPolyvectorClosed L p q) (b : torusDolbeaultClosed L r s) :
-    polyvectorClosedCapDescendFn L p q r s hq z ((torusDolbeaultExact L r s).mkQ b) =
+private def polyvectorClosedCapRaw (p q r s : ℕ) (hq : q ≤ r) :
+    torusPolyvectorClosed L p q →ₗ[ℂ]
+      torusDolbeaultClosed L r s →ₗ[ℂ]
+        TorusDolbeaultCohomology L (r - q) (s + p) :=
+  LinearMap.mk₂ ℂ
+    (fun z b =>
       (torusDolbeaultExact L (r - q) (s + p)).mkQ
         ⟨torusPolyvectorSmoothCap L p q r s hq z.val b.val,
-          polyvectorSmoothCap_closed L p q r s hq z b⟩ := by
-  unfold polyvectorClosedCapDescendFn
-  rw [Submodule.mkQ_apply, Submodule.liftQ_apply, LinearMap.comp_apply]
-  rfl
-
-private def polyvectorClosedCapDescend (p q r s : ℕ) (hq : q ≤ r) :
-    torusPolyvectorClosed L p q →ₗ[ℂ]
-      TorusDolbeaultCohomology L r s →ₗ[ℂ] TorusDolbeaultCohomology L (r - q) (s + p) where
-  toFun := polyvectorClosedCapDescendFn L p q r s hq
-  map_add' z₁ z₂ := by
-    apply LinearMap.ext; intro α
-    obtain ⟨b, rfl⟩ := (torusDolbeaultExact L r s).mkQ_surjective α
-    rw [LinearMap.add_apply, polyvectorClosedCapDescendFn_mkQ, polyvectorClosedCapDescendFn_mkQ,
-      polyvectorClosedCapDescendFn_mkQ, ← LinearMap.map_add]
-    congr 1; apply Subtype.ext
-    change torusPolyvectorSmoothCap L p q r s hq (z₁ + z₂).val b.val = _ + _
-    rw [Submodule.coe_add, LinearMap.map_add, LinearMap.add_apply]
-  map_smul' c z := by
-    apply LinearMap.ext; intro α
-    obtain ⟨b, rfl⟩ := (torusDolbeaultExact L r s).mkQ_surjective α
-    rw [RingHom.id_apply, LinearMap.smul_apply, polyvectorClosedCapDescendFn_mkQ,
-      polyvectorClosedCapDescendFn_mkQ, ← LinearMap.map_smul]
-    congr 1; apply Subtype.ext
-    change torusPolyvectorSmoothCap L p q r s hq (c • z).val b.val = c • _
-    rw [Submodule.coe_smul, LinearMap.map_smul, LinearMap.smul_apply]
+          polyvectorSmoothCap_closed L p q r s hq z b⟩)
+    (fun z₁ z₂ b => by
+      rw [← LinearMap.map_add]; congr 1; apply Subtype.ext
+      change torusPolyvectorSmoothCap L p q r s hq (z₁ + z₂).val b.val = _ + _
+      rw [Submodule.coe_add, LinearMap.map_add, LinearMap.add_apply])
+    (fun c z b => by
+      rw [← LinearMap.map_smul]; congr 1; apply Subtype.ext
+      change torusPolyvectorSmoothCap L p q r s hq (c • z).val b.val = c • _
+      rw [Submodule.coe_smul, LinearMap.map_smul, LinearMap.smul_apply])
+    (fun z b₁ b₂ => by
+      rw [← LinearMap.map_add]; congr 1; apply Subtype.ext
+      change torusPolyvectorSmoothCap L p q r s hq z.val (b₁ + b₂).val = _ + _
+      rw [Submodule.coe_add, LinearMap.map_add])
+    (fun c z b => by
+      rw [← LinearMap.map_smul]; congr 1; apply Subtype.ext
+      change torusPolyvectorSmoothCap L p q r s hq z.val (c • b).val = c • _
+      rw [Submodule.coe_smul, LinearMap.map_smul])
 
 /-- **Smooth-form polyvector Dolbeault contraction**
 `HT^{p, q}_{\bar\partial}(E ⧸ L) → H^{r, s}_{\bar\partial}(E ⧸ L) → H^{r - q, s + p}_{\bar\partial}(E ⧸ L)`
@@ -1622,15 +1597,14 @@ for `q ≤ r`, descended directly from `torusPolyvectorSmoothCap` on the smooth 
 public def torusPolyvectorCap (p q r s : ℕ) (hq : q ≤ r) :
     TorusPolyvectorDolbeaultCohomology L p q →ₗ[ℂ]
       TorusDolbeaultCohomology L r s →ₗ[ℂ] TorusDolbeaultCohomology L (r - q) (s + p) :=
-  Submodule.liftQ (torusPolyvectorExact L p q)
-    (polyvectorClosedCapDescend L p q r s hq)
-    (fun z hz => (LinearMap.mem_ker).2 (by
-      apply LinearMap.ext; intro α
-      obtain ⟨b, rfl⟩ := (torusDolbeaultExact L r s).mkQ_surjective α
-      change polyvectorClosedCapDescendFn L p q r s hq z ((torusDolbeaultExact L r s).mkQ b) = 0
-      rw [polyvectorClosedCapDescendFn_mkQ]
-      exact (Submodule.Quotient.mk_eq_zero _).2
-        (polyvectorSmoothCap_exact_left L p q r s hq hz b)))
+  (polyvectorClosedCapRaw L p q r s hq).liftQ₂
+    (torusPolyvectorExact L p q) (torusDolbeaultExact L r s)
+    (fun _z hz => LinearMap.mem_ker.mpr <| LinearMap.ext fun b =>
+      (Submodule.Quotient.mk_eq_zero _).mpr
+        (polyvectorSmoothCap_exact_left L p q r s hq hz b))
+    (fun _b hb => LinearMap.mem_ker.mpr <| LinearMap.ext fun z =>
+      (Submodule.Quotient.mk_eq_zero _).mpr
+        (polyvectorSmoothCap_exact_right L p q r s hq z hb))
 
 @[simp]
 public theorem torusPolyvectorCap_mkQ (p q r s : ℕ) (hq : q ≤ r)
@@ -1641,8 +1615,9 @@ public theorem torusPolyvectorCap_mkQ (p q r s : ℕ) (hq : q ≤ r)
         ⟨torusPolyvectorSmoothCap L p q r s hq z.val b.val,
           polyvectorSmoothCap_closed L p q r s hq z b⟩ := by
   unfold torusPolyvectorCap
-  rw [Submodule.mkQ_apply (torusPolyvectorExact L p q), Submodule.liftQ_apply]
-  exact polyvectorClosedCapDescendFn_mkQ L p q r s hq z b
+  rw [Submodule.mkQ_apply (torusPolyvectorExact L p q),
+    Submodule.mkQ_apply (torusDolbeaultExact L r s), LinearMap.liftQ₂_mk]
+  rfl
 
 public theorem torusPolyvectorCap_tensorEquiv_tmul (p q r s : ℕ) (hq : q ≤ r)
     (β : TorusDolbeaultCohomology L 0 p) (v : ↥(⋀[ℂ]^q E))
@@ -1755,15 +1730,9 @@ public abbrev TorusInvOneForms (E : Type*) [NormedAddCommGroup E] [NormedSpace �
 private theorem oneCovectorToCLM_smul_holo (ζ : torusPureCovectors (E := E) 1 0)
     (c : ℂ) (u : E) :
     oneCovectorToCLM ζ.val (c • u) = c * oneCovectorToCLM ζ.val u := by
-  have hr (r : ℝ) (w : E) : (r : ℂ) • w = r • w := by
-    conv_rhs => rw [← one_smul ℂ w]
-    rw [← smul_assoc, Complex.real_smul, mul_one]
-  have hcs : c • u = (c.re : ℝ) • u + (c.im : ℝ) • (Complex.I • u) := by
-    conv_lhs => rw [← Complex.re_add_im c]
-    rw [add_smul, ← smul_eq_mul, smul_assoc, hr, hr]
-  rw [hcs, (oneCovectorToCLM ζ.val).map_add, (oneCovectorToCLM ζ.val).map_smul,
-    (oneCovectorToCLM ζ.val).map_smul, oneCovectorToCLM_holo_of_pure ζ u,
-    Complex.real_smul, Complex.real_smul]
+  rw [DerivativeTypes.complex_smul_components c u, (oneCovectorToCLM ζ.val).map_add,
+    (oneCovectorToCLM ζ.val).map_smul, (oneCovectorToCLM ζ.val).map_smul,
+    oneCovectorToCLM_holo_of_pure ζ u, Complex.real_smul, Complex.real_smul]
   calc
     (c.re : ℂ) * oneCovectorToCLM ζ.val u +
         (c.im : ℂ) * (Complex.I * oneCovectorToCLM ζ.val u)
@@ -1773,19 +1742,10 @@ private theorem oneCovectorToCLM_smul_holo (ζ : torusPureCovectors (E := E) 1 0
 private theorem oneCovectorToCLM_smul_anti (ξ : torusPureCovectors (E := E) 0 1)
     (c : ℂ) (u : E) :
     oneCovectorToCLM ξ.val (c • u) = (starRingEnd ℂ c) * oneCovectorToCLM ξ.val u := by
-  have hr (r : ℝ) (w : E) : (r : ℂ) • w = r • w := by
-    conv_rhs => rw [← one_smul ℂ w]
-    rw [← smul_assoc, Complex.real_smul, mul_one]
-  have hcs : c • u = (c.re : ℝ) • u + (c.im : ℝ) • (Complex.I • u) := by
-    conv_lhs => rw [← Complex.re_add_im c]
-    rw [add_smul, ← smul_eq_mul, smul_assoc, hr, hr]
-  have hconj : (starRingEnd ℂ) c = (c.re : ℂ) - (c.im : ℂ) * Complex.I := by
-    conv_lhs => rw [← Complex.re_add_im c]
-    rw [map_add, map_mul, Complex.conj_ofReal, Complex.conj_ofReal, Complex.conj_I]
-    ring
-  rw [hcs, (oneCovectorToCLM ξ.val).map_add, (oneCovectorToCLM ξ.val).map_smul,
-    (oneCovectorToCLM ξ.val).map_smul, oneCovectorToCLM_anti_of_pure ξ u,
-    Complex.real_smul, Complex.real_smul, hconj]
+  rw [DerivativeTypes.complex_smul_components c u, (oneCovectorToCLM ξ.val).map_add,
+    (oneCovectorToCLM ξ.val).map_smul, (oneCovectorToCLM ξ.val).map_smul,
+    oneCovectorToCLM_anti_of_pure ξ u, Complex.real_smul, Complex.real_smul,
+    TorusDolbeaultSymbols.conj_components c]
   ring
 
 /-- `ℂ`-linear pairing of tangent vectors `z : E` against `(1, 0)`-covectors. -/
@@ -2013,46 +1973,27 @@ public def coordAntiCovectorEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     ring
 
 omit [NormedSpace ℝ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+/-- Coordinate `ℂ`-linear equivalence `Module.Dual ℂ (Fin d → ℂ) ≃ₗ[ℂ] E`, built from Mathlib's
+standard dual-basis coordinate equivalence `(Pi.basisFun ℂ (Fin d)).dualBasis.equivFun` and
+`B.equivFun.symm`. -/
+public def coordTangentVecEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
+    Module.Dual ℂ (Fin d → ℂ) ≃ₗ[ℂ] E :=
+  (Pi.basisFun ℂ (Fin d)).dualBasis.equivFun.trans B.equivFun.symm
+
+omit [NormedSpace ℝ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 /-- Tangent vector in `E` corresponding to a dual holomorphic functional
 `g : Module.Dual ℂ (Fin d → ℂ)` in a complex basis `B : Module.Basis (Fin d) ℂ E`. -/
 public def coordTangentVec {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
-    Module.Dual ℂ (Fin d → ℂ) →ₗ[ℂ] E where
-  toFun g := ∑ j : Fin d, g (Pi.single j 1) • B j
-  map_add' g₁ g₂ := by
-    simp only [LinearMap.add_apply, add_smul, Finset.sum_add_distrib]
-  map_smul' c g := by
-    simp only [LinearMap.smul_apply, RingHom.id_apply, smul_eq_mul, ← smul_smul, Finset.smul_sum]
-
-omit [NormedSpace ℝ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-/-- Coordinate `ℂ`-linear equivalence `Module.Dual ℂ (Fin d → ℂ) ≃ₗ[ℂ] E`. -/
-public def coordTangentVecEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
-    Module.Dual ℂ (Fin d → ℂ) ≃ₗ[ℂ] E where
-  toLinearMap := coordTangentVec B
-  invFun z := ∑ i : Fin d, B.coord i z • LinearMap.proj i
-  left_inv g := by
-    apply LinearMap.ext; intro f
-    change (∑ i : Fin d, B.coord i (∑ j : Fin d, g (Pi.single j 1) • B j) • LinearMap.proj i) f = g f
-    simp only [map_sum, map_smul, Module.Basis.coord_apply, Module.Basis.repr_self,
-      Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true, LinearMap.sum_apply,
-      LinearMap.smul_apply, LinearMap.proj_apply]
-    calc
-      ∑ i : Fin d, g (Pi.single i 1) * f i
-        = ∑ i : Fin d, g (f i • Pi.single i 1) := by
-            apply Finset.sum_congr rfl; intro i _; rw [map_smul, smul_eq_mul]; ring
-      _ = g (∑ i : Fin d, f i • Pi.single i 1) := (map_sum g _ _).symm
-      _ = g f := by congr 1; funext k; simp [Pi.single_apply]
-  right_inv z := by
-    change ∑ j : Fin d,
-        ((∑ i : Fin d, B.coord i z • LinearMap.proj i) (Pi.single j 1)) • B j = z
-    simp only [LinearMap.sum_apply, LinearMap.smul_apply, LinearMap.proj_apply,
-      Pi.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, ite_true, Module.Basis.coord_apply]
-    exact B.sum_repr z
+    Module.Dual ℂ (Fin d → ℂ) →ₗ[ℂ] E :=
+  (coordTangentVecEquiv B).toLinearMap
 
 public theorem oneCovectorToCLM_coordHolo_coordTangent {d : ℕ} (B : Module.Basis (Fin d) ℂ E)
     (f : Fin d → ℂ) (g : Module.Dual ℂ (Fin d → ℂ)) :
     oneCovectorToCLM (coordHoloCovector B f).val (coordTangentVec B g) = g f := by
+  have hvec : coordTangentVec B g = ∑ j : Fin d, g (Pi.single j 1) • B j := by
+    simp [coordTangentVec, coordTangentVecEquiv, Module.Basis.equivFun_symm_apply,
+      Module.Basis.equivFun_apply]
+  rw [hvec]
   change oneCovectorToCLM (clmToOneCovector (∑ i : Fin d, f i • basisHoloCLM B i))
     (∑ j : Fin d, g (Pi.single j 1) • B j) = g f
   rw [oneCovectorToCLM_clmToOneCovector]
@@ -2061,12 +2002,9 @@ public theorem oneCovectorToCLM_coordHolo_coordTangent {d : ℕ} (B : Module.Bas
     map_sum, map_smul, Module.Basis.coord_apply, Module.Basis.repr_self,
     Finsupp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  calc
-    ∑ i : Fin d, f i * g (Pi.single i 1)
-      = ∑ i : Fin d, g (f i • Pi.single i 1) := by
-          apply Finset.sum_congr rfl; intro i _; rw [map_smul, smul_eq_mul]
-    _ = g (∑ i : Fin d, f i • Pi.single i 1) := (map_sum g _ _).symm
-    _ = g f := by congr 1; funext k; simp [Pi.single_apply]
+  conv_rhs => rw [← (Pi.basisFun ℂ (Fin d)).sum_repr f, map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_smul, Pi.basisFun_repr, Pi.basisFun_apply, smul_eq_mul]
 
 /-- Coordinate `(1, 0) × (0, 1)`-covector `ℂ`-linear equivalence onto `TorusInvOneForms E`. -/
 public def coordPairToInvOneFormsEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
@@ -2821,19 +2759,7 @@ private theorem wedgeFinTuple_eq_complexBasisCovector {I : Type*} [LinearOrder I
 
 private def totalAltLeftWedge (l : E →L[ℝ] ℂ) : Module.End ℂ (⨁ k : ℕ, Alt k E) :=
   DirectSum.toModule ℂ ℕ (⨁ k : ℕ, Alt k E) fun k =>
-    (DirectSum.lof ℂ ℕ (fun m => Alt m E) (k + 1)).comp
-      ({ toFun := leftWedge l
-         map_add' := fun a₁ a₂ => by
-           ext v
-           simp only [ContinuousAlternatingMap.add_apply, leftWedge_apply, mul_add, zsmul_add,
-             Finset.sum_add_distrib]
-         map_smul' := fun c a => by
-           ext v
-           simp only [ContinuousAlternatingMap.smul_apply, leftWedge_apply, RingHom.id_apply,
-             smul_eq_mul, zsmul_eq_mul, Finset.mul_sum]
-           apply Finset.sum_congr rfl
-           intro i _
-           ring } : Alt k E →ₗ[ℂ] Alt (k + 1) E)
+    (DirectSum.lof ℂ ℕ (fun m => Alt m E) (k + 1)).comp (leftWedgeCLM l).toLinearMap
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] [IsZLattice ℝ L] in
 private theorem castForm_constant {k₁ k₂ : ℕ} (h : k₁ = k₂) (b : Alt k₁ E) :
@@ -2981,10 +2907,10 @@ private theorem totalDolbeaultToTotalAlt_oneWedge (m : TorusInvOneForms E)
       exact lof_alt_cast e_deg.symm bCov
     rw [hy_alt, hholo_alt, hanti_alt, ← map_add]
     unfold totalAltLeftWedge
-    rw [DirectSum.toModule_lof, LinearMap.comp_apply]
+    rw [DirectSum.toModule_lof, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+      leftWedgeCLM_apply]
     congr 1
     ext v
-    dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
     simp only [ContinuousAlternatingMap.add_apply, leftWedge_apply, _root_.add_apply,
       add_mul, zsmul_add, Finset.sum_add_distrib]
 
@@ -3059,21 +2985,14 @@ private theorem torusExteriorToDolbeault_surjective :
           exact ContinuousLinearMap.ext_iff.1 (DerivativeTypes.sum_parts l) w
         rw [hclm]
         unfold totalAltLeftWedge
-        rw [DirectSum.toModule_lof]
+        rw [DirectSum.toModule_lof, LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+          leftWedgeCLM_apply]
         rfl
     have ha_exp :
         a = ∑ s : Set.powersetCard (Fin (Module.finrank ℝ E)) k,
           (TorusLefschetzCoefficients.coeffLinear b a s) •
-            TorusLefschetzCoefficients.complexBasisCovector b s := by
-      apply TorusLefschetzCoefficients.coeffLinear_injective b
-      funext t
-      let proj : Alt k E →ₗ[ℂ] ℂ :=
-        (LinearMap.proj t).comp (TorusLefschetzCoefficients.coeffLinear b)
-      change TorusLefschetzCoefficients.coeffLinear b a t = proj (∑ s, _)
-      rw [map_sum]
-      simp only [proj, map_smul, LinearMap.comp_apply, LinearMap.proj_apply,
-        TorusLefschetzCoefficients.coeff_complexBasisCovector, smul_eq_mul,
-        mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+            TorusLefschetzCoefficients.complexBasisCovector b s :=
+      (TorusLefschetzCoefficients.sum_coeffLinear_smul_complexBasisCovector b a).symm
     rw [← DirectSum.lof_eq_of ℂ, ha_exp, map_sum]
     refine Submodule.sum_mem R fun s _ => ?_
     rw [LinearMap.map_smul]

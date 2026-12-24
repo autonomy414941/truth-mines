@@ -5,6 +5,7 @@ public import TruthMines.Core.Geometry.Hodge.ComplexTori.HodgeDecomposition
 public import TruthMines.Core.Geometry.Hodge.HodgeCovectorWedge
 public import TruthMines.Core.Geometry.Hodge.Semiregularity.TorusComparison
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRhamCup
+import Mathlib.LinearAlgebra.Quotient.Bilinear
 import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
 import TruthMines.Core.Geometry.Hodge.ComplexTori.TopIntegration
 import TruthMines.Core.Geometry.Hodge.Semiregularity.FilteredCovectors
@@ -808,72 +809,20 @@ private def torusDolbeaultClosedWedgeRaw (p₁ q₁ p₂ q₂ : ℕ) :
     (fun a b₁ b₂ => by rw [torusDolbeaultClosedWedge_add_right, LinearMap.map_add])
     (fun z a b => by rw [torusDolbeaultClosedWedge_smul_right, LinearMap.map_smul])
 
-private theorem torusDolbeaultWedgeRight_ker (p₁ q₁ p₂ q₂ : ℕ)
-    (a : torusDolbeaultClosed L p₁ q₁) :
-    torusDolbeaultExact L p₂ q₂ ≤ (torusDolbeaultClosedWedgeRaw L p₁ q₁ p₂ q₂ a).ker := by
-  intro b hb
-  rw [LinearMap.mem_ker]
-  exact (Submodule.Quotient.mk_eq_zero _).2
-    (torusDolbeaultClosedWedge_mem_exact_right L p₁ q₁ p₂ q₂ a b hb)
-
-private def torusDolbeaultWedgeRightFn (p₁ q₁ p₂ q₂ : ℕ)
-    (a : torusDolbeaultClosed L p₁ q₁) :
-    TorusDolbeaultCohomology L p₂ q₂ →ₗ[ℂ]
-      TorusDolbeaultCohomology L (p₁ + p₂) (q₁ + q₂) :=
-  Submodule.liftQ (torusDolbeaultExact L p₂ q₂)
-    (torusDolbeaultClosedWedgeRaw L p₁ q₁ p₂ q₂ a)
-    (torusDolbeaultWedgeRight_ker L p₁ q₁ p₂ q₂ a)
-
-private theorem torusDolbeaultWedgeRightFn_mkQ (p₁ q₁ p₂ q₂ : ℕ)
-    (a : torusDolbeaultClosed L p₁ q₁) (b : torusDolbeaultClosed L p₂ q₂) :
-    torusDolbeaultWedgeRightFn L p₁ q₁ p₂ q₂ a ((torusDolbeaultExact L p₂ q₂).mkQ b) =
-      (torusDolbeaultExact L (p₁ + p₂) (q₁ + q₂)).mkQ
-        (torusDolbeaultClosedWedge L p₁ q₁ p₂ q₂ a b) := by
-  unfold torusDolbeaultWedgeRightFn
-  rw [Submodule.mkQ_apply, Submodule.liftQ_apply]
-  rfl
-
-private def torusDolbeaultWedgeRight (p₁ q₁ p₂ q₂ : ℕ) :
-    torusDolbeaultClosed L p₁ q₁ →ₗ[ℂ]
-      TorusDolbeaultCohomology L p₂ q₂ →ₗ[ℂ]
-        TorusDolbeaultCohomology L (p₁ + p₂) (q₁ + q₂) where
-  toFun := torusDolbeaultWedgeRightFn L p₁ q₁ p₂ q₂
-  map_add' a₁ a₂ := by
-    apply LinearMap.ext
-    intro x
-    obtain ⟨b, rfl⟩ := (torusDolbeaultExact L p₂ q₂).mkQ_surjective x
-    rw [LinearMap.add_apply, torusDolbeaultWedgeRightFn_mkQ,
-      torusDolbeaultWedgeRightFn_mkQ, torusDolbeaultWedgeRightFn_mkQ,
-      torusDolbeaultClosedWedge_add_left, LinearMap.map_add]
-  map_smul' z a := by
-    apply LinearMap.ext
-    intro x
-    obtain ⟨b, rfl⟩ := (torusDolbeaultExact L p₂ q₂).mkQ_surjective x
-    rw [LinearMap.smul_apply, RingHom.id_apply, torusDolbeaultWedgeRightFn_mkQ,
-      torusDolbeaultWedgeRightFn_mkQ, torusDolbeaultClosedWedge_smul_left, LinearMap.map_smul]
-
-private theorem torusDolbeaultWedge_ker (p₁ q₁ p₂ q₂ : ℕ) :
-    torusDolbeaultExact L p₁ q₁ ≤ (torusDolbeaultWedgeRight L p₁ q₁ p₂ q₂).ker := by
-  intro a ha
-  rw [LinearMap.mem_ker]
-  apply LinearMap.ext
-  intro x
-  obtain ⟨b, rfl⟩ := (torusDolbeaultExact L p₂ q₂).mkQ_surjective x
-  change torusDolbeaultWedgeRightFn L p₁ q₁ p₂ q₂ a
-      ((torusDolbeaultExact L p₂ q₂).mkQ b) = 0
-  rw [torusDolbeaultWedgeRightFn_mkQ]
-  exact (Submodule.Quotient.mk_eq_zero _).2
-    (torusDolbeaultClosedWedge_mem_exact_left L p₁ q₁ p₂ q₂ a ha b)
-
 /-- **Bigraded smooth Dolbeault exterior product** on `TorusDolbeaultCohomology L`, induced directly
 from actual smooth differential forms via `TorusDolbeault.dTypeMinus_wedge`. -/
 public def torusDolbeaultWedge (p₁ q₁ p₂ q₂ : ℕ) :
     TorusDolbeaultCohomology L p₁ q₁ →ₗ[ℂ]
       TorusDolbeaultCohomology L p₂ q₂ →ₗ[ℂ]
         TorusDolbeaultCohomology L (p₁ + p₂) (q₁ + q₂) :=
-  Submodule.liftQ (torusDolbeaultExact L p₁ q₁)
-    (torusDolbeaultWedgeRight L p₁ q₁ p₂ q₂)
-    (torusDolbeaultWedge_ker L p₁ q₁ p₂ q₂)
+  (torusDolbeaultClosedWedgeRaw L p₁ q₁ p₂ q₂).liftQ₂
+    (torusDolbeaultExact L p₁ q₁) (torusDolbeaultExact L p₂ q₂)
+    (fun a ha => LinearMap.mem_ker.mpr <| LinearMap.ext fun b =>
+      (Submodule.Quotient.mk_eq_zero _).mpr
+        (torusDolbeaultClosedWedge_mem_exact_left L p₁ q₁ p₂ q₂ a ha b))
+    (fun b hb => LinearMap.mem_ker.mpr <| LinearMap.ext fun a =>
+      (Submodule.Quotient.mk_eq_zero _).mpr
+        (torusDolbeaultClosedWedge_mem_exact_right L p₁ q₁ p₂ q₂ a b hb))
 
 @[simp]
 public theorem torusDolbeaultWedge_mkQ (p₁ q₁ p₂ q₂ : ℕ)
@@ -883,8 +832,8 @@ public theorem torusDolbeaultWedge_mkQ (p₁ q₁ p₂ q₂ : ℕ)
       (torusDolbeaultExact L (p₁ + p₂) (q₁ + q₂)).mkQ
         (torusDolbeaultClosedWedge L p₁ q₁ p₂ q₂ a b) := by
   unfold torusDolbeaultWedge
-  rw [Submodule.mkQ_apply, Submodule.liftQ_apply]
-  exact torusDolbeaultWedgeRightFn_mkQ L p₁ q₁ p₂ q₂ a b
+  rw [Submodule.mkQ_apply, Submodule.mkQ_apply, LinearMap.liftQ₂_mk]
+  rfl
 
 /-- `torusDolbeaultWedge` agrees on translation-invariant classes with `pureCovectorWedge`. -/
 @[simp]
@@ -1209,51 +1158,20 @@ private def torusClosedWedgeRaw (k l : ℕ) :
     (fun z a b => by
       rw [← LinearMap.map_smul]; congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_smul_right L _ _ _)
 
-private def torusDeRhamCupRightFn (k l : ℕ) (a : torusClosedForms L k) :
-    TorusDeRhamCohomology L l →ₗ[ℂ] TorusDeRhamCohomology L (k + l) :=
-  Submodule.liftQ (torusExactForms L l) (torusClosedWedgeRaw L k l a) fun b hb =>
-    (LinearMap.mem_ker).2 ((Submodule.Quotient.mk_eq_zero _).2
-      (torusClosedWedge_mem_exact_right L k l a b hb))
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem torusDeRhamCupRightFn_mkQ (k l : ℕ)
-    (a : torusClosedForms L k) (b : torusClosedForms L l) :
-    torusDeRhamCupRightFn L k l a ((torusExactForms L l).mkQ b) =
-      (torusExactForms L (k + l)).mkQ (torusClosedWedge L k l a b) := by
-  unfold torusDeRhamCupRightFn
-  rw [Submodule.mkQ_apply, Submodule.liftQ_apply]
-  rfl
-
-private def torusDeRhamCupRight (k l : ℕ) :
-    torusClosedForms L k →ₗ[ℂ] TorusDeRhamCohomology L l →ₗ[ℂ] TorusDeRhamCohomology L (k + l) where
-  toFun := torusDeRhamCupRightFn L k l
-  map_add' a₁ a₂ := by
-    apply LinearMap.ext; intro y
-    obtain ⟨b, rfl⟩ := (torusExactForms L l).mkQ_surjective y
-    rw [LinearMap.add_apply, torusDeRhamCupRightFn_mkQ,
-      torusDeRhamCupRightFn_mkQ, torusDeRhamCupRightFn_mkQ, ← LinearMap.map_add]
-    congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_add_left L _ _ _
-  map_smul' z a := by
-    apply LinearMap.ext; intro y
-    obtain ⟨b, rfl⟩ := (torusExactForms L l).mkQ_surjective y
-    rw [LinearMap.smul_apply, RingHom.id_apply, torusDeRhamCupRightFn_mkQ,
-      torusDeRhamCupRightFn_mkQ, ← LinearMap.map_smul]
-    congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_smul_left L _ _ _
-
 /-- **`ℂ`-linear de Rham cup product** on `TorusDeRhamCohomology L`, descended directly from
 `TorusSmoothForm.wedge`. -/
 public def torusDeRhamCup (k l : ℕ) :
     TorusDeRhamCohomology L k →ₗ[ℂ]
       TorusDeRhamCohomology L l →ₗ[ℂ]
         TorusDeRhamCohomology L (k + l) :=
-  Submodule.liftQ (torusExactForms L k) (torusDeRhamCupRight L k l) fun a ha => by
-    rw [LinearMap.mem_ker]
-    apply LinearMap.ext; intro y
-    obtain ⟨b, rfl⟩ := (torusExactForms L l).mkQ_surjective y
-    change torusDeRhamCupRightFn L k l a ((torusExactForms L l).mkQ b) = 0
-    rw [torusDeRhamCupRightFn_mkQ]
-    exact (Submodule.Quotient.mk_eq_zero _).2
-      (torusClosedWedge_mem_exact_left L k l a ha b)
+  (torusClosedWedgeRaw L k l).liftQ₂
+    (torusExactForms L k) (torusExactForms L l)
+    (fun a ha => LinearMap.mem_ker.mpr <| LinearMap.ext fun b =>
+      (Submodule.Quotient.mk_eq_zero _).mpr
+        (torusClosedWedge_mem_exact_left L k l a ha b))
+    (fun b hb => LinearMap.mem_ker.mpr <| LinearMap.ext fun a =>
+      (Submodule.Quotient.mk_eq_zero _).mpr
+        (torusClosedWedge_mem_exact_right L k l a b hb))
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 @[simp]
@@ -1262,8 +1180,8 @@ public theorem torusDeRhamCup_mkQ (k l : ℕ)
     torusDeRhamCup L k l ((torusExactForms L k).mkQ a) ((torusExactForms L l).mkQ b) =
       (torusExactForms L (k + l)).mkQ (torusClosedWedge L k l a b) := by
   unfold torusDeRhamCup
-  rw [Submodule.mkQ_apply, Submodule.liftQ_apply]
-  exact torusDeRhamCupRightFn_mkQ L k l a b
+  rw [Submodule.mkQ_apply, Submodule.mkQ_apply, LinearMap.liftQ₂_mk]
+  rfl
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 @[simp]
