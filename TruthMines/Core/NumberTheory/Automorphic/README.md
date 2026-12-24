@@ -222,6 +222,38 @@ averaging of a nonzero vector cannot vanish there. This conclusion does
 not assert that the representation is automorphic, or that equality of
 its parameters almost everywhere determines the global representation.
 
+## Intrinsic twists and smooth contragredients
+
+For every number field and positive rank,
+[IntrinsicSatakeTwist](Global/IntrinsicSatakeTwist.lean) identifies the Hecke
+action on the actual finite-order idele class determinant twist. At every
+common unramified place its Satake multiset is obtained by multiplying each
+root by the local character. The same twist preserves all rational and
+parabolic invariances and carries the actual global Whittaker periods in
+[HeckeDeterminantTwist](Global/HeckeDeterminantTwist.lean).
+
+[UnitarySatakeRoots](Global/UnitarySatakeRoots.lean) identifies the
+contragredient parameter at every place with nonzero hyperspecial fixed
+vectors: the entire fixed space of the smooth algebraic dual is nonzero,
+and every spherical operator acts by the original roots inverted. For a
+unitary action, the inverted and complex-conjugated multisets are equal
+**with multiplicity**, not necessarily root by root in a prescribed order.
+No Ramanujan bound or local admissibility is assumed. For any nonzero
+strongly continuous irreducible unitary adelic representation the conclusion
+holds at all but finitely many places. This is not construction of a global
+cuspidal representation, analytic continuation of its Euler product, or
+strong multiplicity one.
+
+The proof identifies the compact-open fixed smooth dual with the full
+algebraic dual of the fixed vectors, as in
+[Casselman, *Introduction to the Theory of Admissible Representations
+of p-adic Reductive Groups*, §2](https://www.math.utah.edu/~ptrapa/math-library/casselman/casselman-p-adic-book.pdf#page=22).
+It compares actual inverse double cosets with Hilbert adjoints and proves
+the complementary minuscule and determinant identities inside the native
+convolution algebra. For the local dual-factor convention, see
+[Rudnick and Sarnak, *Zeros of Principal L-functions and Random Matrix
+Theory*, §2](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/rudnick-sarnak.pdf#page=9).
+
 ## Unramified Casselman–Shalika
 
 [Casselman–Shalika](Whittaker/Spherical/CasselmanShalika.lean) proves the
