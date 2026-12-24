@@ -4,6 +4,7 @@ public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTu
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Algebra
 public import Mathlib.Analysis.Normed.Lp.PiLp
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.MeasureTheory.Group.Prod
 
 /-!
 # The actual absolute spacetime chart for the OS II time tube
@@ -59,6 +60,18 @@ structure TimeTubeFamily where
   bound : ∀ k z, z ∈ positiveProductTube k → ∀ x,
     ‖eval k z x‖ ≤ amplitude * Real.exp (rate*(k:ℝ)^2) *
       (((1+‖x‖) * (1+∑ j, ‖z j‖) * (1+∑ j, (z j).re⁻¹))^(order*k))
+
+-- The genuinely joint analytic input is satisfiable even at order zero.
+example : TimeTubeFamily where
+  eval := fun _ _ _ => 1
+  time_hol := fun _ _ => differentiableOn_const _
+  joint_cont := fun _ => continuousOn_const
+  order := 0
+  amplitude := 1
+  rate := 0
+  amplitude_pos := zero_lt_one
+  rate_nonneg := le_rfl
+  bound := by intro k z hz x; simp
 
 def absoluteGapLift (k : ℕ) : (Fin k→ℝ)→ₗ[ℝ]AbsoluteTuple (k+1) where
   toFun := fun v j => WithLp.toLp 2 (Fin.cons (-Fin.partialSum v j) (0:Fin 3→ℝ))

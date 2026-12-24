@@ -237,7 +237,8 @@ proves `TimeTube.tempered_time_tube_boundary`, the multitime distributional
 boundary step of
 [Osterwalder--Schrader, Axioms for Euclidean Green's Functions II (1975),
 Section IV.2, (4.6)--(4.7)](https://doi.org/10.1007/BF01608978), using the
-classical Fourier--Laplace boundary theorem of Vladimirov. The input
+classical Fourier--Laplace boundary theorem of Vladimirov (see also
+[Kravchuk--Qiao--Rychkov, Theorem 4.1 and Section 9.2.4](https://arxiv.org/abs/2104.02090)). The input
 is a jointly holomorphic time tube with actual real spatial gaps and
 the polynomial inverse-distance estimate of linear arity order. In the
 notation of the implemented input, the estimate is

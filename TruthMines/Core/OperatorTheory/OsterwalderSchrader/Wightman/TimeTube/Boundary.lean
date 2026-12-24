@@ -309,7 +309,7 @@ theorem cube_uniform_bound {k : ℕ} (K : Regulator k E) :
   have hJ0 (f : 𝓢(E,ℂ)) : 0≤J f := Finset.sum_nonneg fun _ _ => hbN _
   let B (f : 𝓢(E,ℂ)) := ((p+2:ℕ):ℝ)*cutoffCoefficient K*J f
   refine ⟨B, continuous_const.mul (continuous_finsetSum _ (fun j _ => hbc.comp (htc j))),
-    by simp [B,J,ht0,hb0], ?_⟩
+    by simp only [B,J,ht0,hb0,Finset.sum_const_zero,mul_zero], ?_⟩
   intro f s hs
   apply cube_bound_of_weights K f (hJ0 f) _ s hs
   intro j hj

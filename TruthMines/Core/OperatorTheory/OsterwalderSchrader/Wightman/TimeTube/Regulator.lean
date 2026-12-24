@@ -6,14 +6,11 @@ public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Complex.RealDeriv
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Group.Prod
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.FunProp
 
 /-!
 # Analytic cutoff pairings and real time differentiation
@@ -298,6 +295,9 @@ private theorem translated_rapid_weight {E : Type*} [NormedAddCommGroup E] [Norm
   rw [Real.rpow_neg hB.le,Real.rpow_neg hA.le,Real.rpow_natCast,Real.rpow_natCast]
   simpa only [inv_pow,mul_pow] using hP
 
+/-- The two endpoint seminorms give the same explicit constant for the
+pointwise radial weight and its reciprocal decay bound; no larger finite
+supremum of seminorms is needed. -/
 theorem weightedSchwartz_point_bound {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : 𝓢(E,ℂ)) (r : ℕ) (x : E) :
     (1+‖x‖)^r*‖f x‖ ≤ 2^r*(SchwartzMap.seminorm ℂ 0 0 f+SchwartzMap.seminorm ℂ r 0 f) := by
