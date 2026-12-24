@@ -4,6 +4,7 @@ public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
+import TruthMines.Core.NumberTheory.Arith.Galois
 
 /-!
 # Hilbert's Theorem 90 for continuous Galois cohomology
@@ -26,23 +27,14 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L] [IsGalois K L]
 
-/-- The natural Galois action on each element of the extension is locally constant. -/
-theorem galois_element_orbit_locallyConstant (a : L) :
-    IsLocallyConstant (fun g : Gal(L/K) => g a) := by
-  let M := FiniteGaloisIntermediateField.adjoin K ({a} : Set L)
-  let aM : M := ⟨a, FiniteGaloisIntermediateField.subset_adjoin K _ (by simp)⟩
-  have h : IsLocallyConstant (AlgEquiv.restrictNormalHom M.toIntermediateField :
-      Gal(L/K) → Gal(M/K)) :=
-    (IsLocallyConstant.iff_continuous _).2 (restrictNormalHom_continuous _)
-  convert h.comp (fun g : Gal(M/K) => (g aM : L)) using 1
-  ext g
-  exact (AlgEquiv.restrictNormalHom_apply M.toIntermediateField g aM).symm
-
 /-- The action on the actual group of units is locally constant. -/
 theorem galois_unit_orbit_locallyConstant (a : Lˣ) :
     IsLocallyConstant (fun g : Gal(L/K) => g • a) := by
-  apply IsLocallyConstant.desc (fun g : Gal(L/K) => g • a) Units.val
-    (galois_element_orbit_locallyConstant a.val) Units.val_injective
+  apply IsLocallyConstant.desc (fun g : Gal(L/K) => g • a) Units.val _ Units.val_injective
+  change IsLocallyConstant (fun g : Gal(L/K) => g a.val)
+  exact (IsLocallyConstant.iff_eventually_eq _).mpr
+    (TruthMines.Core.NumberTheory.Transcendence.eventually_krull_apply_eq
+      (Algebra.IsAlgebraic.isAlgebraic _))
 
 /-- A continuous multiplicative cocycle on the full Galois group is a coboundary. -/
 theorem continuous_hilbert90 (f : Gal(L/K) → Lˣ)

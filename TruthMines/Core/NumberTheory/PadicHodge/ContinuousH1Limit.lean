@@ -41,9 +41,6 @@ def compatibleSequences : Submodule k (∀ n, M n) where
     change q n (a • x (n+1)) = a • x n
     rw [map_smul, hx n]
 
-theorem compatibleSequences_apply (x : compatibleSequences M q) (n : ℕ) :
-    q n (x.val (n+1)) = x.val n := x.prop n
-
 /-- Coordinate projection from the inverse limit. -/
 def compatibleProjection (n : ℕ) : compatibleSequences M q →ₗ[k] M n :=
   (LinearMap.proj n).comp (compatibleSequences M q).subtype
