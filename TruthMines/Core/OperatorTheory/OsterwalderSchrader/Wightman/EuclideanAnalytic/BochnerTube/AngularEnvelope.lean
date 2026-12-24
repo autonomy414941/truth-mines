@@ -224,7 +224,7 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 open Set Filter Complex
 open scoped Topology
 
-private theorem physicalExp_real_at {d : ℕ} (w : RealLog d) :
+theorem physicalExp_real_at {d : ℕ} (w : RealLog d) :
     physicalExp (ofRealLog w) = fun i => ((Real.exp (w i):ℝ):ℂ) := by
   funext i
   exact (Complex.ofReal_exp (w i)).symm

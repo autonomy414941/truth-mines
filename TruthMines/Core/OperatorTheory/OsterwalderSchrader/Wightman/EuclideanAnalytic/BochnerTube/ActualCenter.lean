@@ -62,11 +62,11 @@ theorem anchoredGap_eq_of_le (h : ReflectedOSTimeData F) (u v : ℝ≥0 → Hilb
 
 def chosenAnchor (z : ℂ) : ℝ≥0 := Real.toNNReal (z.re/4)
 
-private theorem chosenAnchor_pos {z : ℂ} (hz : 0 < z.re) : 0 < chosenAnchor z := by
+theorem chosenAnchor_pos {z : ℂ} (hz : 0 < z.re) : 0 < chosenAnchor z := by
   rw [chosenAnchor,Real.toNNReal_pos]
   positivity
 
-private theorem chosenAnchor_valid {z : ℂ} (hz : 0 < z.re) :
+theorem chosenAnchor_valid {z : ℂ} (hz : 0 < z.re) :
     2*(chosenAnchor z:ℝ) < z.re := by
   rw [chosenAnchor,Real.coe_toNNReal _ (by positivity)]
   linarith
@@ -151,33 +151,48 @@ theorem fullGap_bound (h : ReflectedOSTimeData F) (u v : ℝ≥0→Hilb h)
   refine ((intrinsicHol h (z-2*realComplex a)).le_opNorm (v a)).trans ?_
   exact mul_le_of_le_one_left (norm_nonneg _) ((intrinsicHol_semigroup h).1 _ hShift)
 
+theorem fullGap_continuousOn_parametric (h : ReflectedOSTimeData F)
+    {P : Type*} [TopologicalSpace P] (S : Set P) (hS : IsOpen S) (U V : ℝ≥0→P→Hilb h)
+    (hU : ∀ a,0<a → ContinuousOn (U a) S) (hV : ∀ a,0<a → ContinuousOn (V a) S)
+    (hU' : ∀ p∈S,∀ a s,0<a → U (a+s) p=intrinsicT_reflected h s (U a p))
+    (hV' : ∀ p∈S,∀ a s,0<a → V (a+s) p=intrinsicT_reflected h s (V a p))
+    (c : P→ℂ) (hC : Continuous c) (hc : ∀ p∈S,0<(c p).re) :
+    ContinuousOn (fun w : P => fullGap h (fun a => U a w) (fun a => V a w) (c w)) S := by
+  intro w hw
+  let a := chosenAnchor (c w)
+  have ha := chosenAnchor_pos (hc w hw)
+  have hwa := chosenAnchor_valid (hc w hw)
+  let Q (p : P) := c p-2*realComplex a
+  have hcQ : Continuous Q := hC.sub continuous_const
+  have hQa : Q w∈openHalf := by
+    change 0<(c w-2*realComplex a).re
+    simpa [realComplex] using sub_pos.mpr hwa
+  have hOp := (((intrinsicHol_semigroup h).2.2.2.1 _ hQa).differentiableAt
+      ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds hQa)).continuousAt.comp hcQ.continuousAt
+  have hUA : ContinuousAt (U a) w := (hU a ha w hw).continuousAt (hS.mem_nhds hw)
+  have hVA : ContinuousAt (V a) w := (hV a ha w hw).continuousAt (hS.mem_nhds hw)
+  have hf : ContinuousAt (fun p : P => inner ℂ (U a p) (intrinsicHol h (Q p) (V a p))) w :=
+    hUA.inner (hOp.clm_apply hVA)
+  apply (hf.congr ?_).continuousWithinAt
+  filter_upwards [hS.mem_nhds hw,
+    (isOpen_lt continuous_const (Complex.continuous_re.comp hC)).mem_nhds hwa] with p hps hp
+  exact (fullGap_eq_of_anchor h (fun b => U b p) (fun b => V b p) (hU' p hps) (hV' p hps) ha
+    (hc p hps) hp.le).symm
+
 theorem fullGap_joint_continuous (h : ReflectedOSTimeData F)
     {P : Type*} [TopologicalSpace P] (S : Set P) (hS : IsOpen S) (U V : ℝ≥0→P→Hilb h)
     (hU : ∀ a,0<a → ContinuousOn (U a) S) (hV : ∀ a,0<a → ContinuousOn (V a) S)
     (hU' : ∀ p∈S,∀ a s,0<a → U (a+s) p=intrinsicT_reflected h s (U a p))
     (hV' : ∀ p∈S,∀ a s,0<a → V (a+s) p=intrinsicT_reflected h s (V a p)) :
     ContinuousOn (fun (w : P × ℂ) => fullGap h (fun a => U a w.1) (fun a => V a w.1) w.2)
-      (S ×ˢ openHalf) := by
-  intro w hw
-  let a := chosenAnchor w.2
-  have ha := chosenAnchor_pos (show 0<w.2.re from hw.2)
-  have hwa := chosenAnchor_valid (show 0<w.2.re from hw.2)
-  let Q (p : P × ℂ) := p.2-2*realComplex a
-  have hcQ : Continuous Q := continuous_snd.sub continuous_const
-  have hQa : Q w∈openHalf := by
-    change 0<(w.2-2*realComplex a).re
-    simpa [realComplex] using sub_pos.mpr hwa
-  have hOp := (((intrinsicHol_semigroup h).2.2.2.1 _ hQa).differentiableAt
-      ((isOpen_lt continuous_const Complex.continuous_re).mem_nhds hQa)).continuousAt.comp hcQ.continuousAt
-  have hUA : ContinuousAt (U a) w.1 := (hU a ha w.1 hw.1).continuousAt (hS.mem_nhds hw.1)
-  have hVA : ContinuousAt (V a) w.1 := (hV a ha w.1 hw.1).continuousAt (hS.mem_nhds hw.1)
-  have hC : ContinuousAt (fun (p : P × ℂ) => inner ℂ (U a p.1) (intrinsicHol h (Q p) (V a p.1))) w :=
-    (hUA.comp continuous_fst.continuousAt).inner (hOp.clm_apply (hVA.comp continuous_fst.continuousAt))
-  apply (hC.congr ?_).continuousWithinAt
-  filter_upwards [(hS.preimage continuous_fst).mem_nhds hw.1,
-    (isOpen_lt continuous_const (Complex.continuous_re.comp continuous_snd)).mem_nhds hwa] with p hps hp
-  exact (fullGap_eq_of_anchor h (fun b => U b p.1) (fun b => V b p.1) (hU' p.1 hps) (hV' p.1 hps) ha
-    (lt_of_le_of_lt (by positivity : 0≤2*(a:ℝ)) hp) hp.le).symm
+      (S ×ˢ openHalf) :=
+  fullGap_continuousOn_parametric h (S×ˢopenHalf)
+    (hS.prod (isOpen_lt continuous_const Complex.continuous_re))
+    (fun a p => U a p.1) (fun a p => V a p.1)
+    (fun a ha => (hU a ha).comp continuous_fst.continuousOn (fun _ hz => hz.1))
+    (fun a ha => (hV a ha).comp continuous_fst.continuousOn (fun _ hz => hz.1))
+    (fun p hp => hU' p.1 hp.1) (fun p hp => hV' p.1 hp.1)
+    Prod.snd continuous_snd (fun _ hp => hp.2)
 
 /-- A genuine cut: the indicated single middle gap separates a
 left packet with reversed slots from a right packet in forward order. -/
@@ -237,7 +252,7 @@ def TimeCut.middleSpace {k : ℕ} (s : TimeCut k) (x : Fin k→SpatialGap) : Spa
   x (Fin.cast s.arity (Fin.natAdd s.left (0:Fin (s.right+1))))
 def TimeCut.rightSpace {k : ℕ} (s : TimeCut k) (x : Fin k→SpatialGap) : Fin s.right→SpatialGap :=
   fun i => x (Fin.cast s.arity (Fin.natAdd s.left i.succ))
-private theorem physical_space_cut_assemble {m n : ℕ} (x : Fin (m+(n+1))→SpatialGap) :
+theorem physical_space_cut_assemble {m n : ℕ} (x : Fin (m+(n+1))→SpatialGap) :
     let j : TimeCut (m+(n+1)) := ⟨m,n,rfl⟩
     independentCutSpace (j.leftSpace x) (j.middleSpace x) (j.rightSpace x)=x := by
   refine funext fun i => Fin.addCases (fun j => ?_) (fun j => ?_) i
@@ -297,7 +312,7 @@ private theorem exp_re_pos_on_axis {w : ℂ} (hw : |w.im|<Real.pi/2) : 0<(Comple
   rw [Complex.exp_re]
   exact mul_pos (Real.exp_pos _) (Real.cos_pos_of_mem_Ioo (abs_lt.mp hw))
 
-private theorem nativeAxisRaw_real {F : ScalarFamily} (h : ReflectedOSTimeData F)
+theorem nativeAxisRaw_real {F : ScalarFamily} (h : ReflectedOSTimeData F)
     (R : (k : ℕ)→(Fin k→SpatialGap)→(Fin k→ℝ)→ℂ)
     (u : (m : ℕ)→ℝ≥0→(SpatialGap×(Fin m→SpatialGap))→(Fin m→ℝ)→Hilb h)
     (hAdvance : ∀ m (a s : ℝ≥0),0<a → ∀ p t,(∀ i,0<t i) → u m (a+s) p t=intrinsicT_reflected h s (u m a p t))
@@ -337,6 +352,25 @@ private theorem nativeAxisRaw_real {F : ScalarFamily} (h : ReflectedOSTimeData F
 private theorem sumComplex_re {m : ℕ} (z : Fin m→ℂ) :
     (∑ i,z i).re=∑ i,(z i).re := map_sum Complex.reCLM _ _
 
+
+theorem independentCutTime_shift {m n : ℕ} (e : ℝ) (l : Fin m→ℂ) (c : ℂ) (r : Fin n→ℂ) :
+    independentCutTime (addCommonRealGap e l) (c+(e:ℂ)) (addCommonRealGap e r) =
+      addCommonRealGap e (independentCutTime l c r) := by
+  funext i
+  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+  · simp only [independentCutTime,Fin.append_left,addCommonRealGap,star_add,Complex.star_def,Complex.conj_ofReal]
+  · refine Fin.cases ?_ (fun j => ?_) j
+    · simp only [independentCutTime,Fin.append_right,Fin.cons_zero,addCommonRealGap]
+    · simp only [independentCutTime,Fin.append_right,Fin.cons_succ,addCommonRealGap]
+
+theorem independentCutTime_sumRe {m n : ℕ} (l : Fin m→ℂ) (c : ℂ) (r : Fin n→ℂ) :
+    (∑ i,independentCutTime l c r i).re = (∑ i,(l i).re)+c.re+(∑ i,(r i).re) := by
+  rw [show (∑ i,independentCutTime l c r i).re=∑ i,(independentCutTime l c r i).re from
+    map_sum Complex.reCLM _ _,Fin.sum_univ_add]
+  simp only [independentCutTime,Fin.append_left,Fin.append_right,Fin.sum_univ_succ,Fin.cons_zero,Fin.cons_succ,
+    Complex.star_def,Complex.conj_re]
+  rw [show (∑ i : Fin m,(l i.rev).re)=∑ i,(l i).re from Equiv.sum_comp Fin.revPerm (fun i : Fin m => (l i).re)]
+  ring
 
 /-- The exact initial reflected diagonal estimate from the unshifted real
 OS data. The central half-gap may approach the imaginary axis; the
@@ -432,13 +466,10 @@ theorem actual_first_axis_budget_from_real {F : ScalarFamily} (h : ReflectedOSTi
     rw [hRevR]
     ring
   have hZ : ∑ i, (Z i).re = (∑ i,L i)+c'.re+∑ i,V i := by
-    unfold Z
-    rw [Fin.sum_univ_add,Fin.sum_univ_succ]
-    simp only [addCommonRealGap,independentCutTime,Fin.append_left,Fin.append_right,
-      Fin.cons_zero,Fin.cons_succ,Complex.add_re,Complex.ofReal_re,stage_star_re,realVectorCutoff]
-    change (∑ i : Fin m,L i.rev)+((c.re+e)+∑ i : Fin n,V i)=_
-    rw [hRevL,hcE]
-    ring
+    rw [←sumComplex_re]
+    change (∑ i,addCommonRealGap e (independentCutTime (realVectorCutoff l) c (realVectorCutoff r)) i).re=_
+    rw [←independentCutTime_shift,independentCutTime_sumRe]
+    rfl
   have hS : P+Q=2*(1+∑ i,Z i:ℂ).re := by
     unfold P Q
     rw [Complex.add_re,Complex.one_re,sumComplex_re,hZ,hsumL,hsumR]

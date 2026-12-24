@@ -138,21 +138,18 @@ theorem measurable_mirabolicTheta {n : ℕ} {K : Type*} [Field K] [NumberField K
   refine (hΦ_cont.comp (continuous_pi fun j => ?_)).measurable
   exact Idele.continuous_toAdele.mul continuous_const
 
-/-- Arbitrary-degree rapid decay of the rank-`n` Mirabolic theta series for `|t|_{𝔸_K} ≥ 1`:
-for every `M : ℕ`, there exists `C ≥ 0` such that `‖Θ(Φ, g, t)‖ ≤ C · |t|_{𝔸_K}^{-M}` for all
-`t ∈ 𝔸_K^×` with `1 ≤ |t|_{𝔸_K}`. -/
-theorem mirabolicTheta_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
-    (g : AdelicGL n K) (M : ℕ) :
-    ∃ C ≥ 0, ∀ t : Idele K, 1 ≤ Idele.moduleCharacter t →
-      ‖mirabolicTheta Φ g t‖ ≤ C * ((Idele.moduleCharacter t) ^ M)⁻¹ := by
-  let Ψ : (Fin n → Adele K) → ℂ := fun y => Φ (rowScaleRight 1 g y)
-  have hΨ : Ψ ∈ SchwartzBruhat (Fin n) K := schwartzBruhat_rowScaleRight 1 g hΦ
-  obtain ⟨C₀, hC₀_nn, hΨ_bd⟩ := schwartzBruhat_heightBound (M + 3) hΨ
-  obtain ⟨K₀, hK₀_nn, hdecay_bd⟩ := tsum_adele_decay_idele_le K
-  refine ⟨C₀ * K₀ ^ n, mul_nonneg hC₀_nn (pow_nonneg hK₀_nn n), fun t ht => ?_⟩
-  rw [mirabolicTheta_decomp_one]
-  obtain ⟨hsum_d, htsum_d⟩ := hdecay_bd t ht
+/-- An absolute rational-vector theta bound, with independent test-height and scalar
+lattice-counting budgets. This form also works below unit modulus. -/
+theorem tsum_norm_diagonalRow_le_of_height {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (Ψ : (Fin n → Adele K) → ℂ) (M : ℕ) {C₀ : ℝ} (hC₀_nn : 0 ≤ C₀)
+    (hΨ_bd : ∀ y, (∏ i : Fin n, (y i).height ^ (M + 3)) * ‖Ψ y‖ ≤ C₀)
+    (t : Idele K) {K₀ : ℝ}
+    (hsum_d : Summable fun β : K => (Idele.toAdele t * algebraMap K (Adele K) β).decay)
+    (htsum_d : (∑' β : K, (Idele.toAdele t * algebraMap K (Adele K) β).decay) ≤ K₀) :
+    (Summable fun ξ : {x : Fin n → K // x ≠ 0} =>
+      ‖Ψ (rowScaleRight t 1 (diagVec (Fin n) K ξ.1))‖) ∧
+    (∑' ξ : {x : Fin n → K // x ≠ 0}, ‖Ψ (rowScaleRight t 1 (diagVec (Fin n) K ξ.1))‖) ≤
+      (C₀ * K₀ ^ n) * ((Idele.moduleCharacter t) ^ M)⁻¹ := by
   have hterm_bd : ∀ ξ : {x : Fin n → K // x ≠ 0},
       ‖Ψ (rowScaleRight t 1 (diagVec (Fin n) K ξ.1))‖ ≤
         (C₀ * ((Idele.moduleCharacter t) ^ M)⁻¹) *
@@ -223,11 +220,9 @@ theorem mirabolicTheta_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K] [Numbe
   have hsum_norm : Summable (fun ξ : {x : Fin n → K // x ≠ 0} =>
       ‖Ψ (rowScaleRight t 1 (diagVec (Fin n) K ξ.1))‖) :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hterm_bd (hsum_sub.mul_left _)
-  unfold mirabolicTheta
-  calc ‖∑' ξ : {x : Fin n → K // x ≠ 0}, Ψ (rowScaleRight t 1 (diagVec (Fin n) K ξ.1))‖
-      ≤ ∑' ξ : {x : Fin n → K // x ≠ 0}, ‖Ψ (rowScaleRight t 1 (diagVec (Fin n) K ξ.1))‖ :=
-        norm_tsum_le_tsum_norm hsum_norm
-    _ ≤ ∑' ξ : {x : Fin n → K // x ≠ 0},
+  refine ⟨hsum_norm, ?_⟩
+  calc (∑' ξ : {x : Fin n → K // x ≠ 0}, ‖Ψ (rowScaleRight t 1 (diagVec (Fin n) K ξ.1))‖)
+      ≤ ∑' ξ : {x : Fin n → K // x ≠ 0},
           (C₀ * ((Idele.moduleCharacter t) ^ M)⁻¹) *
             ∏ i : Fin n, (Idele.toAdele t * algebraMap K (Adele K) (ξ.1 i)).decay :=
         hsum_norm.tsum_le_tsum hterm_bd (hsum_sub.mul_left _)
@@ -238,6 +233,24 @@ theorem mirabolicTheta_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K] [Numbe
     _ ≤ (C₀ * ((Idele.moduleCharacter t) ^ M)⁻¹) * K₀ ^ n :=
         mul_le_mul_of_nonneg_left hsub_le_full hC_fac_nn
     _ = (C₀ * K₀ ^ n) * ((Idele.moduleCharacter t) ^ M)⁻¹ := by ring
+
+/-- Arbitrary-degree rapid decay of the rank-`n` Mirabolic theta series for `|t|_{𝔸_K} ≥ 1`:
+for every `M : ℕ`, there exists `C ≥ 0` such that `‖Θ(Φ, g, t)‖ ≤ C · |t|_{𝔸_K}^{-M}` for all
+`t ∈ 𝔸_K^×` with `1 ≤ |t|_{𝔸_K}`. -/
+theorem mirabolicTheta_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (g : AdelicGL n K) (M : ℕ) :
+    ∃ C ≥ 0, ∀ t : Idele K, 1 ≤ Idele.moduleCharacter t →
+      ‖mirabolicTheta Φ g t‖ ≤ C * ((Idele.moduleCharacter t) ^ M)⁻¹ := by
+  let Ψ : (Fin n → Adele K) → ℂ := fun y => Φ (rowScaleRight 1 g y)
+  have hΨ : Ψ ∈ SchwartzBruhat (Fin n) K := schwartzBruhat_rowScaleRight 1 g hΦ
+  obtain ⟨C₀, hC₀_nn, hΨ_bd⟩ := schwartzBruhat_heightBound (M + 3) hΨ
+  obtain ⟨K₀, hK₀_nn, hdecay_bd⟩ := tsum_adele_decay_idele_le K
+  refine ⟨C₀ * K₀ ^ n, mul_nonneg hC₀_nn (pow_nonneg hK₀_nn n), fun t ht => ?_⟩
+  rw [mirabolicTheta_decomp_one]
+  obtain ⟨hsum_d, htsum_d⟩ := hdecay_bd t ht
+  obtain ⟨hs, h⟩ := tsum_norm_diagonalRow_le_of_height Ψ M hC₀_nn hΨ_bd t hsum_d htsum_d
+  exact (norm_tsum_le_tsum_norm hs).trans h
 
 /-- Small-idele polynomial growth bound for `mirabolicTheta` when `|t|_{𝔸_K} ≤ 1`:
 there exists `C ≥ 0` such that `‖Θ(Φ, g, t)‖ ≤ C · |t|_{𝔸_K}^{-n}` for all `t ∈ 𝔸_K^×`

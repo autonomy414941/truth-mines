@@ -46,14 +46,6 @@ private theorem firstPacketDomain_vertical {m : ℕ} {z : Fin m→ℂ}
     physicalVertical z ((t:ℂ)*I)∈firstPacketDomain m :=
   rightArgumentDomain_vertical (firstPacketAngles_solid m) hz ht
 
-private theorem realVectorCutoff_firstPacketDomain {m : ℕ} (t : Fin m→ℝ)
-    (ht : ∀ i,0<t i) : realVectorCutoff t∈firstPacketDomain m := by
-  refine ⟨realVectorCutoff_mem ht,?_⟩
-  change ∑ i, |(realVectorCutoff t i).arg| < Real.pi/4
-  have h (i : Fin m) : (realVectorCutoff t i).arg=0 := Complex.arg_ofReal_of_nonneg (ht i).le
-  simp only [h,abs_zero,Finset.sum_const_zero]
-  positivity
-
 private theorem firstPacketDomain_subset {m : ℕ} :
     firstPacketDomain m ⊆ firstAngularDomain m := by
   intro z hz
@@ -67,15 +59,14 @@ private theorem abs_arg_star (z : ℂ) : |(star z).arg|=|z.arg| := by
   rw [Complex.arg_conj]
   split <;> simp_all
 
-private theorem firstPacketDomain_star {m : ℕ} {z : Fin m→ℂ} (hz : z∈firstPacketDomain m) :
-    (fun i => star (z i))∈firstPacketDomain m := by
-  refine ⟨fun i => ?_,?_⟩
-  · change 0<((starRingEnd ℂ) (z i)).re
-    have h : 0<(z i).re := hz.1 i
-    simpa only [Complex.conj_re] using h
-  · change ∑ i, |(star (z i)).arg| < Real.pi/4
-    simp only [abs_arg_star]
-    exact hz.2
+private theorem rightArgumentDomain_star {m : ℕ} {A : Set (Fin m→ℝ)}
+    (hA : ∀ x∈A,∀ y : Fin m→ℝ,(∀ i,|y i|≤|x i|) → y∈A)
+    {z : Fin m→ℂ} (hz : z∈rightArgumentDomain A) :
+    (fun i => star (z i))∈rightArgumentDomain A := by
+  refine ⟨fun i => ?_,hA _ hz.2 _ (fun i => (abs_arg_star (z i)).le)⟩
+  change 0<((starRingEnd ℂ) (z i)).re
+  have h : 0<(z i).re := hz.1 i
+  simpa only [Complex.conj_re] using h
 
 private theorem independentCutAngleSum {m n : ℕ} (l : Fin m→ℂ) (c : ℂ) (r : Fin n→ℂ) :
     (∑ i, |(independentCutTime l c r i).arg|)=
@@ -143,24 +134,24 @@ private theorem realCut_assemble {m n : ℕ} (a : ℝ) (l : Fin m→ℝ) (r : Fi
     · simp only [Fin.append_right,Fin.cons_zero,realVectorCutoff]
     · simp only [Fin.append_right,Fin.cons_succ,realVectorCutoff]
 
-private theorem firstNative_vector_exists {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+theorem native_vector_exists_on_actual_cut {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
-    {M B : ℕ} {C : ℝ} {J : (k : ℕ)→(Fin k→SpatialGap)→(Fin k→ℂ)→ℂ}
-    (hJ : ∀ k,0<k → FirstAngularArityData h V M B C k (J k))
-    (m : ℕ) (a : ℝ≥0) (ha : 0<a) (p : PacketSpace m) :
+    (m : ℕ) (a : ℝ≥0) (ha : 0<a) (p : PacketSpace m)
+    {A : Set (Fin (m+(m+1))→ℝ)} (hA : IsOpen A)
+    (hSolid : ∀ x∈A,∀ y : Fin (m+(m+1))→ℝ,(∀ i,|y i|≤|x i|) → y∈A)
+    (hZero : 0∈A) (J : (Fin (m+(m+1))→SpatialGap)→(Fin (m+(m+1))→ℂ)→ℂ)
+    (hJa : ∀ x,AnalyticOnNhd ℂ (J x) (rightArgumentDomain A))
+    (hJr : ∀ x t,(∀ i,0<t i) → J x (realVectorCutoff t)=actualRealSchwinger h t x) :
     ∃ W : (Fin m→ℂ)→Hilb h.reflectedTimeData,
-      DifferentiableOn ℂ W (firstPacketDomain m) ∧
+      DifferentiableOn ℂ W (packetStateAngleDomain A (2*(a:ℝ))) ∧
       ∀ t : Fin m→ℝ,(∀ i,0<t i) → W (realVectorCutoff t)=realSharpPacket h V a p t := by
   let k := m+(m+1)
   let c : ℝ := 2*(a:ℝ)
   have hc : 0<c := mul_pos zero_lt_two ha
   let x := independentCutSpace p.2 0 p.2
-  have hk : 0<k := by omega
-  have hCut := firstPacketDomain_diagonal (m:=m) hc
   obtain ⟨W,hW,hWr⟩ := same_OS_state_on_actual_packet_angle_cut
-    (realSharpPacket h V a p) (A:=firstAngleBase k)
-    (isOpen_lt (continuous_finsetSum _ fun i _ => (continuous_apply i).abs) continuous_const)
-    (firstAngleBase_solid k) hc ((hJ k hk).analytic x) (by
+    (realSharpPacket h V a p) (A:=A)
+    hA hSolid hc (hJa x) (by
       intro t u ht hu hTu
       have hT : ∀ i,0<t i := ht.1
       have hU : ∀ i,0<u i := hu.1
@@ -172,11 +163,49 @@ private theorem firstNative_vector_exists {F : ScalarFamily} (h : ScalarOSAnalyt
         · refine Fin.cases ?_ (fun j => ?_) j
           · simpa only [Fin.append_right,Fin.cons_zero] using hc
           · simpa only [Fin.append_right,Fin.cons_succ] using hU j
-      rw [(hJ k hk).trace x _ hReal]
+      rw [hJr x _ hReal]
       simpa only [x,c,independentCutSpace,two_mul,sub_self] using
         (hV.gram a a p p t u ha ha hT hU).symm)
-  rw [hCut] at hW hWr
-  exact ⟨W,hW,fun t ht => hWr t (realVectorCutoff_firstPacketDomain t ht)⟩
+  refine ⟨W,hW,fun t ht => hWr t ⟨realVectorCutoff_mem ht,?_⟩⟩
+  have hStar : (fun i => star (realVectorCutoff t i))=realVectorCutoff t := by
+    funext i
+    exact Complex.conj_ofReal _
+  rw [hStar,realCut_assemble]
+  refine ⟨realVectorCutoff_mem (fun i => ?_),?_⟩
+  · refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+    · simpa only [Fin.append_left] using ht j.rev
+    · refine Fin.cases ?_ (fun j => ?_) j
+      · simpa only [Fin.append_right,Fin.cons_zero] using hc
+      · simpa only [Fin.append_right,Fin.cons_succ] using ht j
+  · have hAngle : (fun i : Fin k => (realVectorCutoff
+        (Fin.append (fun i : Fin m => t i.rev) (Fin.cons c t)) i).arg)=0 := by
+      funext i
+      apply Complex.arg_ofReal_of_nonneg
+      refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+      · simpa only [Fin.append_left] using (ht j.rev).le
+      · refine Fin.cases ?_ (fun j => ?_) j
+        · simpa only [Fin.append_right,Fin.cons_zero] using hc.le
+        · simpa only [Fin.append_right,Fin.cons_succ] using (ht j).le
+    rw [hAngle]
+    exact hZero
+
+private theorem firstNative_vector_exists {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
+    {M B : ℕ} {C : ℝ} {J : (k : ℕ)→(Fin k→SpatialGap)→(Fin k→ℂ)→ℂ}
+    (hJ : ∀ k,0<k → FirstAngularArityData h V M B C k (J k))
+    (m : ℕ) (a : ℝ≥0) (ha : 0<a) (p : PacketSpace m) :
+    ∃ W : (Fin m→ℂ)→Hilb h.reflectedTimeData,
+      DifferentiableOn ℂ W (firstPacketDomain m) ∧
+      ∀ t : Fin m→ℝ,(∀ i,0<t i) → W (realVectorCutoff t)=realSharpPacket h V a p t := by
+  have hk : 0<m+(m+1) := by omega
+  obtain ⟨W,hW,hR⟩ := native_vector_exists_on_actual_cut h hV m a ha p
+    (firstAngleBase_open _) (firstAngleBase_solid _) (by
+      change ∑ i : Fin (m+(m+1)), |(0 : Fin (m+(m+1))→ℝ) i| < Real.pi/2
+      simp [Real.pi_pos]) (J _) (hJ _ hk).analytic (hJ _ hk).trace
+  have hc : 0 < 2*(a:ℝ) := mul_pos zero_lt_two ha
+  have he := firstPacketDomain_diagonal (m:=m) hc
+  rw [he] at hW
+  exact ⟨W,hW,hR⟩
 
 /-- Actual native states through P1, with the full mixed reflected Gram
 from the actual A1 representative, not just a diagonal norm. The
@@ -210,13 +239,148 @@ private theorem physicalBlock_reassemble {m n : ℕ} (u : Fin (m+n)→ℂ) :
   change Fin.append (fun i : Fin m => u (Fin.castAdd n i)) (fun i : Fin n => u (Fin.natAdd m i)) = u
   exact Fin.append_castAdd_natAdd
 
-private theorem firstPacket_unconjugatedCut_mem {m n : ℕ} {a : ℝ} (ha : 0<a)
-    {u : Fin (m+n)→ℂ} (hl : physicalLeftBlock m n u∈firstPacketDomain m)
-    (hr : physicalRightBlock m n u∈firstPacketDomain n) :
-    insertPhysicalPacketCut (m:=m) (n:=n) (a:ℂ) u∈firstAngularDomain (m+(n+1)) := by
-  have h := firstPacket_mixed_mem ha (firstPacketDomain_star hl) hr
-  rw [←insertPhysicalPacketCut_reflected] at h
-  simpa only [star_star,physicalBlock_reassemble] using h
+theorem native_mixed_on_actual_cut {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
+    {m n : ℕ}
+    {A : Set (Fin (m+(n+1))→ℝ)} {Al : Set (Fin m→ℝ)} {Ar : Set (Fin n→ℝ)}
+    (hA : IsOpen A) (hAl : IsOpen Al) (hAr : IsOpen Ar)
+    (hAs : ∀ x∈A,∀ y : Fin (m+(n+1))→ℝ,(∀ i,|y i|≤|x i|) → y∈A)
+    (hAls : ∀ x∈Al,∀ y : Fin m→ℝ,(∀ i,|y i|≤|x i|) → y∈Al)
+    (hArs : ∀ x∈Ar,∀ y : Fin n→ℝ,(∀ i,|y i|≤|x i|) → y∈Ar)
+    (J : (Fin (m+(n+1))→SpatialGap)→(Fin (m+(n+1))→ℂ)→ℂ)
+    (hJa : ∀ x,AnalyticOnNhd ℂ (J x) (rightArgumentDomain A))
+    (hJr : ∀ x t,(∀ i,0<t i) → J x (realVectorCutoff t)=actualRealSchwinger h t x) {a b : ℝ≥0} (ha : 0<a) (hb : 0<b)
+    (p : PacketSpace m) (q : PacketSpace n)
+    {Wl : (Fin m→ℂ)→Hilb h.reflectedTimeData}
+    {Wr : (Fin n→ℂ)→Hilb h.reflectedTimeData}
+    (hL : DifferentiableOn ℂ Wl (rightArgumentDomain Al))
+    (hR : DifferentiableOn ℂ Wr (rightArgumentDomain Ar))
+    (hLr : ∀ t : Fin m→ℝ,(∀ i,0<t i) →
+      Wl (realVectorCutoff t)=realSharpPacket h V a p t)
+    (hRr : ∀ t : Fin n→ℝ,(∀ i,0<t i) →
+      Wr (realVectorCutoff t)=realSharpPacket h V b q t)
+    {z : Fin m→ℂ} {w : Fin n→ℂ}
+    (hz : z∈rightArgumentDomain Al) (hw : w∈rightArgumentDomain Ar)
+    (hCut : independentCutTime z (((a:ℝ)+(b:ℝ):ℝ):ℂ) w∈rightArgumentDomain A) :
+    inner ℂ (Wl z) (Wr w) =
+      J (independentCutSpace p.2 (q.1-p.1) q.2)
+        (independentCutTime z (((a:ℝ)+(b:ℝ):ℝ):ℂ) w) := by
+  let c : ℝ := (a:ℝ)+(b:ℝ)
+  have hc : 0<c := add_pos ha hb
+  let x := independentCutSpace p.2 (q.1-p.1) q.2
+  let L := physicalLeftBlock m n
+  let R := physicalRightBlock m n
+  let Q := insertPhysicalPacketCut (m:=m) (n:=n) (c:ℂ)
+  let D := (L ⁻¹' rightArgumentDomain Al ∩ R ⁻¹' rightArgumentDomain Ar) ∩
+    Q ⁻¹' rightArgumentDomain A
+  let K := J x ∘ Q
+  have hD : IsOpen D :=
+    (((rightArgumentDomain_open hAl).preimage L.continuous).inter
+      ((rightArgumentDomain_open hAr).preimage R.continuous)).inter
+      ((rightArgumentDomain_open hA).preimage
+        (continuous_iff_continuousAt.mpr fun u => (physicalPacket_analytic (m:=m) (n:=n) (c:ℂ) u).continuousAt))
+  have hK : DifferentiableOn ℂ K D := by
+    intro u hu
+    exact ((hJa x _ hu.2).comp
+      (physicalPacket_analytic (m:=m) (n:=n) (c:ℂ) u)).differentiableAt.differentiableWithinAt
+  have hFace : ∀ u∈D, L (fun i => star (u i))∈rightArgumentDomain Al ∧
+      R u∈rightArgumentDomain Ar := by
+    intro u hu
+    have hE : L (fun i => star (u i))=fun i => star (L u i) := by funext i; rfl
+    refine ⟨?_,hu.1.2⟩
+    rw [hE]
+    exact rightArgumentDomain_star hAls hu.1.1
+  have hReal : ∀ t : Fin (m+n)→ℝ, realVectorCutoff t∈D →
+      K (realVectorCutoff t)=inner ℂ (Wl (L (realVectorCutoff t))) (Wr (R (realVectorCutoff t))) := by
+    intro t ht
+    let l (i : Fin m) := t (Fin.castAdd n i)
+    let r (i : Fin n) := t (Fin.natAdd m i)
+    have hl : L (realVectorCutoff t)=realVectorCutoff l := by funext i; rfl
+    have hr : R (realVectorCutoff t)=realVectorCutoff r := by funext i; rfl
+    have hlt : ∀ i,0<l i := by
+      intro i
+      have h : 0<(L (realVectorCutoff t) i).re := ht.1.1.1 i
+      simpa only [hl,realVectorCutoff,Complex.ofReal_re] using h
+    have hrt : ∀ i,0<r i := by
+      intro i
+      have h : 0<(R (realVectorCutoff t) i).re := ht.1.2.1 i
+      simpa only [hr,realVectorCutoff,Complex.ofReal_re] using h
+    have hh : Fin.append (realVectorCutoff l) (realVectorCutoff r)=realVectorCutoff t := by
+      rw [←hl,←hr]
+      exact physicalBlock_reassemble _
+    let u := Fin.append (fun i : Fin m => l i.rev) (Fin.cons c r)
+    have hu : ∀ i,0<u i := by
+      intro i
+      refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+      · simpa only [u,Fin.append_left] using hlt j.rev
+      · refine Fin.cases ?_ (fun j => ?_) j
+        · simpa only [u,Fin.append_right,Fin.cons_zero] using hc
+        · simpa only [u,Fin.append_right,Fin.cons_succ] using hrt j
+    calc
+      K (realVectorCutoff t) = J x (realVectorCutoff u) := by
+        change J x (Q (realVectorCutoff t))=_
+        rw [←hh]
+        exact congrArg (J x) (realCut_assemble c l r)
+      _ = actualRealSchwinger h u x := hJr x u hu
+      _ = inner ℂ (realSharpPacket h V a p l) (realSharpPacket h V b q r) := by
+        simpa only [u,c,x,independentCutSpace] using (hV.gram a b p q l r ha hb hlt hrt).symm
+      _ = inner ℂ (Wl (L (realVectorCutoff t))) (Wr (R (realVectorCutoff t))) := by
+        rw [hl,hr,hLr l hlt,hRr r hrt]
+  have hVertical : ∀ u∈D,∀ t ∈ Icc (0:ℝ) 1,physicalVertical u ((t:ℂ)*I)∈D := by
+    intro u hu t ht
+    have hl : L (physicalVertical u ((t:ℂ)*I))=physicalVertical (L u) ((t:ℂ)*I) := by
+      funext i
+      rfl
+    have hr : R (physicalVertical u ((t:ℂ)*I))=physicalVertical (R u) ((t:ℂ)*I) := by
+      funext i
+      rfl
+    refine ⟨⟨?_,?_⟩,?_⟩
+    · change L (physicalVertical u ((t:ℂ)*I))∈rightArgumentDomain Al
+      rw [hl]
+      exact rightArgumentDomain_vertical hAls hu.1.1 ht
+    · change R (physicalVertical u ((t:ℂ)*I))∈rightArgumentDomain Ar
+      rw [hr]
+      exact rightArgumentDomain_vertical hArs hu.1.2 ht
+    · change Q (physicalVertical u ((t:ℂ)*I))∈rightArgumentDomain A
+      have hQ : Q (physicalVertical u ((t:ℂ)*I))=physicalVertical (Q u) ((t:ℂ)*I) := by
+        let f (z : ℂ) : ℂ := (z.re:ℂ)+((t:ℂ)*I)*(z.im:ℂ)
+        have hf : f (c:ℂ)=(c:ℂ) := by simp [f]
+        have hMap := packetCut_map (m:=m) (n:=n) f (c:ℂ) u
+        rw [hf] at hMap
+        exact hMap.symm
+      rw [hQ]
+      exact rightArgumentDomain_vertical hAs hu.2 ht
+  have hEq := actual_mixed_state_gram_from_real (rightArgumentDomain_open hAl) (rightArgumentDomain_open hAr)
+    hL hR hD hK hFace hReal hVertical
+  let u : Fin (m+n)→ℂ := Fin.append (fun i => star (z i)) w
+  have hLU : L u=fun i => star (z i) := by
+    funext i
+    simp only [L,u,physicalLeftBlock,ContinuousLinearMap.pi_apply,ContinuousLinearMap.proj_apply,Fin.append_left]
+  have hRU : R u=w := by
+    funext i
+    simp only [R,u,physicalRightBlock,ContinuousLinearMap.pi_apply,ContinuousLinearMap.proj_apply,Fin.append_right]
+  have hLC : L (fun i => star (u i))=z := by
+    funext i
+    simp [L,u,physicalLeftBlock,Fin.append_left]
+  have hu : u∈D := by
+    refine ⟨⟨?_,?_⟩,?_⟩
+    · change L u∈rightArgumentDomain Al
+      rw [hLU]
+      exact rightArgumentDomain_star hAls hz
+    · change R u∈rightArgumentDomain Ar
+      rw [hRU]
+      exact hw
+    · change Q u∈rightArgumentDomain A
+      dsimp only [Q,u]
+      rw [insertPhysicalPacketCut_reflected]
+      exact hCut
+  have he := hEq hu
+  change J x (Q u)=inner ℂ (Wl (L (fun i => star (u i)))) (Wr (R u)) at he
+  rw [hLC,hRU] at he
+  change J x (insertPhysicalPacketCut (m:=m) (n:=n) (c:ℂ)
+    (Fin.append (fun i => star (z i)) w))=inner ℂ (Wl z) (Wr w) at he
+  rw [insertPhysicalPacketCut_reflected] at he
+  exact he.symm
 
 private theorem firstNative_mixed {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
@@ -237,124 +401,33 @@ private theorem firstNative_mixed {F : ScalarFamily} (h : ScalarOSAnalyticInput 
     inner ℂ (Wl z) (Wr w) =
       J (m+(n+1)) (independentCutSpace p.2 (q.1-p.1) q.2)
         (independentCutTime z (((a:ℝ)+(b:ℝ):ℝ):ℂ) w) := by
-  let k := m+(n+1)
-  let c : ℝ := (a:ℝ)+(b:ℝ)
-  have hc : 0<c := add_pos ha hb
-  have hk : 0<k := by omega
-  let x := independentCutSpace p.2 (q.1-p.1) q.2
-  let L := physicalLeftBlock m n
-  let R := physicalRightBlock m n
-  let D := L ⁻¹' firstPacketDomain m ∩ R ⁻¹' firstPacketDomain n
-  let Q := insertPhysicalPacketCut (m:=m) (n:=n) (c:ℂ)
-  let K := J k x ∘ Q
-  have hD : IsOpen D :=
-    ((firstPacketDomain_open m).preimage L.continuous).inter
-      ((firstPacketDomain_open n).preimage R.continuous)
-  have hK : DifferentiableOn ℂ K D := by
-    intro u hu
-    exact (((hJ k hk).analytic x _ (firstPacket_unconjugatedCut_mem hc hu.1 hu.2)).comp
-      (physicalPacket_analytic (m:=m) (n:=n) (c:ℂ) u)).differentiableAt.differentiableWithinAt
-  have hFace : ∀ u∈D, L (fun i => star (u i))∈firstPacketDomain m ∧
-      R u∈firstPacketDomain n := by
-    intro u hu
-    have hE : L (fun i => star (u i))=fun i => star (L u i) := by funext i; rfl
-    refine ⟨?_,hu.2⟩
-    rw [hE]
-    exact firstPacketDomain_star hu.1
-  have hReal : ∀ t : Fin (m+n)→ℝ, realVectorCutoff t∈D →
-      K (realVectorCutoff t)=inner ℂ (Wl (L (realVectorCutoff t))) (Wr (R (realVectorCutoff t))) := by
-    intro t ht
-    let l (i : Fin m) := t (Fin.castAdd n i)
-    let r (i : Fin n) := t (Fin.natAdd m i)
-    have hl : L (realVectorCutoff t)=realVectorCutoff l := by funext i; rfl
-    have hr : R (realVectorCutoff t)=realVectorCutoff r := by funext i; rfl
-    have hlt : ∀ i,0<l i := by
-      intro i
-      have h : 0<(L (realVectorCutoff t) i).re := ht.1.1 i
-      simpa only [hl,realVectorCutoff,Complex.ofReal_re] using h
-    have hrt : ∀ i,0<r i := by
-      intro i
-      have h : 0<(R (realVectorCutoff t) i).re := ht.2.1 i
-      simpa only [hr,realVectorCutoff,Complex.ofReal_re] using h
-    have hh : Fin.append (realVectorCutoff l) (realVectorCutoff r)=realVectorCutoff t := by
-      rw [←hl,←hr]
-      exact physicalBlock_reassemble _
-    let u := Fin.append (fun i : Fin m => l i.rev) (Fin.cons c r)
-    have hu : ∀ i,0<u i := by
-      intro i
-      refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-      · simpa only [u,Fin.append_left] using hlt j.rev
-      · refine Fin.cases ?_ (fun j => ?_) j
-        · simpa only [u,Fin.append_right,Fin.cons_zero] using hc
-        · simpa only [u,Fin.append_right,Fin.cons_succ] using hrt j
-    calc
-      K (realVectorCutoff t) = J k x (realVectorCutoff u) := by
-        change J k x (Q (realVectorCutoff t))=_
-        rw [←hh]
-        exact congrArg (J k x) (realCut_assemble c l r)
-      _ = actualRealSchwinger h u x := (hJ k hk).trace x u hu
-      _ = inner ℂ (realSharpPacket h V a p l) (realSharpPacket h V b q r) := by
-        simpa only [u,c,x,independentCutSpace] using (hV.gram a b p q l r ha hb hlt hrt).symm
-      _ = inner ℂ (Wl (L (realVectorCutoff t))) (Wr (R (realVectorCutoff t))) := by
-        rw [hl,hr,hLr l hlt,hRr r hrt]
-  have hVertical : ∀ u∈D,∀ t ∈ Icc (0:ℝ) 1,physicalVertical u ((t:ℂ)*I)∈D := by
-    intro u hu t ht
-    have hl : L (physicalVertical u ((t:ℂ)*I))=physicalVertical (L u) ((t:ℂ)*I) := by
-      funext i
-      rfl
-    have hr : R (physicalVertical u ((t:ℂ)*I))=physicalVertical (R u) ((t:ℂ)*I) := by
-      funext i
-      rfl
-    constructor
-    · change L (physicalVertical u ((t:ℂ)*I))∈firstPacketDomain m
-      rw [hl]
-      exact firstPacketDomain_vertical hu.1 ht
-    · change R (physicalVertical u ((t:ℂ)*I))∈firstPacketDomain n
-      rw [hr]
-      exact firstPacketDomain_vertical hu.2 ht
-  have hEq := actual_mixed_state_gram_from_real (firstPacketDomain_open m) (firstPacketDomain_open n)
-    hL hR hD hK hFace hReal hVertical
-  let u : Fin (m+n)→ℂ := Fin.append (fun i => star (z i)) w
-  have hLU : L u=fun i => star (z i) := by
-    funext i
-    simp only [L,u,physicalLeftBlock,ContinuousLinearMap.pi_apply,ContinuousLinearMap.proj_apply,Fin.append_left]
-  have hRU : R u=w := by
-    funext i
-    simp only [R,u,physicalRightBlock,ContinuousLinearMap.pi_apply,ContinuousLinearMap.proj_apply,Fin.append_right]
-  have hLC : L (fun i => star (u i))=z := by
-    funext i
-    simp [L,u,physicalLeftBlock,Fin.append_left]
-  have hu : u∈D := by
-    constructor
-    · change L u∈firstPacketDomain m
-      rw [hLU]
-      exact firstPacketDomain_star hz
-    · change R u∈firstPacketDomain n
-      rw [hRU]
-      exact hw
-  have he := hEq hu
-  change J k x (Q u)=inner ℂ (Wl (L (fun i => star (u i)))) (Wr (R u)) at he
-  rw [hLC,hRU] at he
-  change J k x (insertPhysicalPacketCut (m:=m) (n:=n) (c:ℂ)
-    (Fin.append (fun i => star (z i)) w))=inner ℂ (Wl z) (Wr w) at he
-  rw [insertPhysicalPacketCut_reflected] at he
-  exact he.symm
+  have hk : 0<m+(n+1) := by omega
+  exact native_mixed_on_actual_cut h hV (firstAngleBase_open _)
+    (isOpen_lt (continuous_finsetSum _ fun i _ => (continuous_apply i).abs) continuous_const)
+    (isOpen_lt (continuous_finsetSum _ fun i _ => (continuous_apply i).abs) continuous_const)
+    (firstAngleBase_solid _) (firstPacketAngles_solid _) (firstPacketAngles_solid _)
+    (J _) (hJ _ hk).analytic (hJ _ hk).trace ha hb p q hL hR hLr hRr hz hw
+    (firstPacket_mixed_mem (add_pos ha hb) hz hw)
 
-private theorem firstNative_joint {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
-    {V : PointWord→Hilb h.reflectedTimeData}
-    {M B : ℕ} {C : ℝ} {J : (k : ℕ)→(Fin k→SpatialGap)→(Fin k→ℂ)→ℂ}
-    (hJ : ∀ k,0<k → FirstAngularArityData h V M B C k (J k))
-    (m : ℕ) (W : ℝ≥0→PacketSpace m→(Fin m→ℂ)→Hilb h.reflectedTimeData)
+theorem native_joint_on_actual_cut {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    (m : ℕ) {A : Set (Fin (m+(m+1))→ℝ)} {U : Set (Fin m→ℂ)}
+    (hA : IsOpen A)
+    (J : (Fin (m+(m+1))→SpatialGap)→(Fin (m+(m+1))→ℂ)→ℂ)
+    (hJc : ContinuousOn (fun w : (Fin (m+(m+1))→SpatialGap)×(Fin (m+(m+1))→ℂ) => J w.1 w.2)
+      (univ×ˢrightArgumentDomain A))
+    (hDiag : ∀ (a : ℝ≥0) z,0<a → z∈U →
+      independentCutTime z (((a:ℝ)+(a:ℝ):ℝ):ℂ) z∈rightArgumentDomain A) (W : ℝ≥0→PacketSpace m→(Fin m→ℂ)→Hilb h.reflectedTimeData)
     (hG : ∀ (a b : ℝ≥0) p q z w,0<a → 0<b →
-      z∈firstPacketDomain m → w∈firstPacketDomain m →
+      z∈U → w∈U →
+      independentCutTime z (((a:ℝ)+(b:ℝ):ℝ):ℂ) w∈rightArgumentDomain A →
       inner ℂ (W a p z) (W b q w)=
-        J (m+(m+1)) (independentCutSpace p.2 (q.1-p.1) q.2)
+        J (independentCutSpace p.2 (q.1-p.1) q.2)
           (independentCutTime z (((a:ℝ)+(b:ℝ):ℝ):ℂ) w)) :
     ContinuousOn (fun x : ℝ≥0×PacketSpace m×(Fin m→ℂ) => W x.1 x.2.1 x.2.2)
-      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ firstPacketDomain m)) := by
+      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ U)) := by
   let k := m+(m+1)
   let P := ℝ≥0×PacketSpace m×(Fin m→ℂ)
-  let S : Set P := Ioi (0:ℝ≥0) ×ˢ (univ ×ˢ firstPacketDomain m)
+  let S : Set P := Ioi (0:ℝ≥0) ×ˢ (univ ×ˢ U)
   let G (w : P×P) : (Fin k→SpatialGap)×(Fin k→ℂ) :=
     (independentCutSpace w.1.2.1.2 (w.2.2.1.1-w.1.2.1.1) w.2.2.1.2,
       independentCutTime w.1.2.2 (((w.1.1:ℝ)+(w.2.1:ℝ):ℝ):ℂ) w.2.2.2)
@@ -376,17 +449,32 @@ private theorem firstNative_joint {F : ScalarFamily} (h : ScalarOSAnalyticInput 
       · refine Fin.cases ?_ (fun j => ?_) j
         · simp only [independentCutTime,Fin.append_right,Fin.cons_zero]; fun_prop
         · simp only [independentCutTime,Fin.append_right,Fin.cons_succ]; fun_prop
-  have hGm : MapsTo G (S×ˢ S) ((univ : Set (Fin k→SpatialGap)) ×ˢ firstAngularDomain k) := by
-    intro w hw
-    exact ⟨mem_univ _,
-      firstPacket_mixed_mem (add_pos (show 0<(w.1.1:ℝ) from hw.1.1) (show 0<(w.2.1:ℝ) from hw.2.1))
-        hw.1.2.2 hw.2.2.2⟩
-  let K (w : P×P) := J k (G w).1 (G w).2
-  have hK : ContinuousOn K (S×ˢ S) :=
-    ((hJ k (by omega)).joint).comp hGc.continuousOn hGm
-  exact BoundaryGram.continuousOn_of_mixed_gram
-    (fun w : P => W w.1 w.2.1 w.2.2) K hK (fun p q hp hq =>
-      hG p.1 q.1 p.2.1 q.2.1 p.2.2 q.2.2 hp.1 hq.1 hp.2.2 hq.2.2)
+  let D := G ⁻¹' ((univ : Set (Fin k→SpatialGap))×ˢrightArgumentDomain A)
+  have hD : IsOpen D := (isOpen_univ.prod (rightArgumentDomain_open hA)).preimage hGc
+  have hDD (x : P) (hx : x∈S) : (x,x)∈D :=
+    ⟨mem_univ _,hDiag x.1 x.2.2 hx.1 hx.2.2⟩
+  let K (w : P×P) := J (G w).1 (G w).2
+  have hK : ContinuousOn K ((S×ˢS)∩D) :=
+    hJc.comp hGc.continuousOn (fun _ hw => hw.2)
+  exact BoundaryGram.continuousOn_of_mixed_gram_on
+    (fun w : P => W w.1 w.2.1 w.2.2) K hD hDD hK (fun p q hp hq hCut =>
+      hG p.1 q.1 p.2.1 q.2.1 p.2.2 q.2.2 hp.1 hq.1 hp.2.2 hq.2.2 hCut.2)
+
+private theorem firstNative_joint {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    {V : PointWord→Hilb h.reflectedTimeData}
+    {M B : ℕ} {C : ℝ} {J : (k : ℕ)→(Fin k→SpatialGap)→(Fin k→ℂ)→ℂ}
+    (hJ : ∀ k,0<k → FirstAngularArityData h V M B C k (J k))
+    (m : ℕ) (W : ℝ≥0→PacketSpace m→(Fin m→ℂ)→Hilb h.reflectedTimeData)
+    (hG : ∀ (a b : ℝ≥0) p q z w,0<a → 0<b →
+      z∈firstPacketDomain m → w∈firstPacketDomain m →
+      inner ℂ (W a p z) (W b q w)=
+        J (m+(m+1)) (independentCutSpace p.2 (q.1-p.1) q.2)
+          (independentCutTime z (((a:ℝ)+(b:ℝ):ℝ):ℂ) w)) :
+    ContinuousOn (fun x : ℝ≥0×PacketSpace m×(Fin m→ℂ) => W x.1 x.2.1 x.2.2)
+      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ firstPacketDomain m)) :=
+  native_joint_on_actual_cut h m (firstAngleBase_open _) (J _) (hJ _ (by omega)).joint
+    (fun a z ha hz => firstPacket_mixed_mem (add_pos ha ha) hz hz) W
+    (fun a b p q z w ha hb hz hw _ => hG a b p q z w ha hb hz hw)
 
 private theorem firstNative_real_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
@@ -435,6 +523,31 @@ private theorem firstNative_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticInput
       rw [hWr t hT,firstNative_real_vacuum h hV ha p t hT,(hJ m hm).trace p.2 t hT])
     (fun s hs => firstPacketDomain_vertical hz hs)
 
+/-- The original time semigroup moves anchor times also on the actual
+complex packet chart, by analytic identity from the real packets. -/
+theorem native_advance_on_actual_domain {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    {V : PointWord→Hilb h.reflectedTimeData} (hV : NativeRealPacketsData h V)
+    {m : ℕ} {A : Set (Fin m→ℝ)} (hA : IsOpen A)
+    (hAs : ∀ x∈A,∀ y : Fin m→ℝ,(∀ i,|y i|≤|x i|) → y∈A)
+    (W : ℝ≥0→PacketSpace m→(Fin m→ℂ)→Hilb h.reflectedTimeData)
+    (hWa : ∀ a : ℝ≥0,0<a → ∀ p,DifferentiableOn ℂ (W a p) (rightArgumentDomain A))
+    (hWr : ∀ (a : ℝ≥0) p t,0<a → (∀ i,0<t i) →
+      W a p (realVectorCutoff t)=realSharpPacket h V a p t)
+    (a s : ℝ≥0) (p : PacketSpace m) (z : Fin m→ℂ) (ha : 0<a) (hz : z∈rightArgumentDomain A) :
+    W (a+s) p z=intrinsicT_reflected h.reflectedTimeData s (W a p z) := by
+  have ha' : 0<a+s := lt_of_lt_of_le ha (self_le_add_right _ _)
+  let T := intrinsicT_reflected h.reflectedTimeData s
+  have hT : DifferentiableOn ℂ (fun u => T (W a p u)) (rightArgumentDomain A) := by
+    intro u hu
+    exact (T.differentiableAt.comp u ((hWa a ha p u hu).differentiableAt ((rightArgumentDomain_open hA).mem_nhds hu))).differentiableWithinAt
+  exact eq_of_real_along_physical_vertical (rightArgumentDomain_open hA)
+    (hWa (a+s) ha' p) hT
+    (fun t ht => by
+      have hT' : ∀ i,0<t i := ht.1
+      rw [hWr (a+s) p t ha' hT',hWr a p t ha hT']
+      exact hV.advance a s p t ha hT')
+    (fun t ht => rightArgumentDomain_vertical hAs hz ht)
+
 /-- The complete first native Hilbert packet stage P1, from the
 already constructed A1 scalar family and the original P0 real states. -/
 theorem corrected_OS_first_native_packets {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
@@ -465,18 +578,10 @@ theorem corrected_OS_first_native_packets {F : ScalarFamily} (h : ScalarOSAnalyt
       (hWr m a ha p) (hWr n b hb q) hz hw
   refine ⟨W,⟨hWa,fun m a p t ha ht => hWr m a ha p t ht,hG,?_,?_,?_,?_⟩⟩
   · intro m a s p z ha hz
-    have ha' : 0<a+s := lt_of_lt_of_le ha (self_le_add_right _ _)
-    let T := intrinsicT_reflected h.reflectedTimeData s
-    have hT : DifferentiableOn ℂ (fun u => T (W m a p u)) (firstPacketDomain m) := by
-      intro u hu
-      exact (T.differentiableAt.comp u ((hWa m a ha p u hu).differentiableAt ((firstPacketDomain_open m).mem_nhds hu))).differentiableWithinAt
-    exact eq_of_real_along_physical_vertical (firstPacketDomain_open m)
-      (hWa m (a+s) ha' p) hT
-      (fun t ht => by
-        have hT' : ∀ i,0<t i := ht.1
-        rw [hWr m (a+s) ha' p t hT',hWr m a ha p t hT']
-        exact hV.advance a s p t ha hT')
-      (fun t ht => firstPacketDomain_vertical hz ht)
+    exact native_advance_on_actual_domain h hV
+      (isOpen_lt (continuous_finsetSum _ fun i _ => (continuous_apply i).abs) continuous_const)
+      (firstPacketAngles_solid m) (W m) (hWa m)
+      (fun a p t ha ht => hWr m a ha p t ht) a s p z ha hz
   · intro m
     exact firstNative_joint h hJ m (W m) (hG m m)
   · intro m hm a p z ha hz
