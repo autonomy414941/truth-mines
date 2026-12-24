@@ -26,17 +26,17 @@ set_option backward.isDefEq.respectTransparency.types false
 variable {C : Type u} [Category.{u} C]
 
 /-- Exact chart evaluations detect quasi-isomorphisms of presheaf complexes. -/
-theorem presheafQuasiIsoOfEvaluations {R : Cᵒᵖ ⥤ RingCat.{u}}
-    {P Q : ChainComplex (PresheafOfModules.{u} R) ℕ} (t : P ⟶ Q)
+theorem presheafQuasiIsoOfEvaluations {ι : Type*} {c : ComplexShape ι} {R : Cᵒᵖ ⥤ RingCat.{u}}
+    {P Q : HomologicalComplex (PresheafOfModules.{u} R) c} (t : P ⟶ Q)
     (ht : ∀ U : Cᵒᵖ, QuasiIso (((PresheafOfModules.evaluation R U).mapHomologicalComplex
-      (ComplexShape.down ℕ)).map t)) : QuasiIso t := by
+      c).map t)) : QuasiIso t := by
   rw [quasiIso_iff]
   intro n
   rw [quasiIsoAt_iff_isIso_homologyMap]
   let m := homologyMap t n
   have h (U : Cᵒᵖ) : IsIso (m.app U) := by
     let E := PresheafOfModules.evaluation R U
-    let g := (E.mapHomologicalComplex (ComplexShape.down ℕ)).map t
+    let g := (E.mapHomologicalComplex c).map t
     let a := (P.sc n).mapHomologyIso E
     let b := (Q.sc n).mapHomologyIso E
     have : QuasiIso g := ht U
