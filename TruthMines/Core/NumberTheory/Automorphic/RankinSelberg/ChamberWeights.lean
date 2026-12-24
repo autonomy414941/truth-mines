@@ -73,10 +73,8 @@ local notation "Fv" => Place.Completion (Place.fin v)
 
 private theorem zpow_sum_units {ι M : Type*} [CommGroup M] (s : Finset ι)
     (u : M) (f : ι → ℤ) : u ^ (∑ i ∈ s, f i) = ∏ i ∈ s, u ^ f i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih => simp [ha, _root_.zpow_add, ih]
+  simpa only [zpowersHom_apply,toAdd_prod,toAdd_ofAdd] using
+    (map_prod (zpowersHom M u) (fun i => Multiplicative.ofAdd (f i)) s)
 
 /-- The full determinant module on the true chamber diagonal is
 exactly the arithmetic residue-cardinality power (not a topology norm). -/

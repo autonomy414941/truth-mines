@@ -50,16 +50,9 @@ private theorem cellValue_eq (h : IsSimpleRoot i j) (k : ℕ) {x : Fv}
     rw [simpleIntertwiningKernel_integral v α h x hx]
     simp [cellValue]
   | succ k =>
-    simp only [simpleRootCell, mem_sphere, dist_zero_right] at hx
-    have hmono : StrictMono (fun k : ℕ => v.step ^ k) := pow_right_strictMono₀ v.one_lt_step
-    have hlarge : 1 < ‖x‖ := by
-      rw [hx]
-      simpa only [pow_zero] using hmono (Nat.zero_lt_succ k)
-    have hn : x ≠ 0 := by rintro rfl; exact (not_lt_of_ge zero_le_one) (norm_zero (E := Fv) ▸ hlarge)
-    let a := Units.mk0 x hn
-    have ha : v.ord a = -((k+1 : ℕ) : ℤ) := by
-      rw [v.ord_eq_iff, neg_neg, zpow_natCast]
-      exact hx
+    have hlarge := simpleRootCell_one_lt_norm v k hx
+    let a := Units.mk0 x (simpleRootCell_ne_zero v k hx)
+    have ha : v.ord a = -((k+1 : ℕ) : ℤ) := simpleRootCell_ord_mk0 v k hx _
     change simpleIntertwiningKernel v α h 1 a = _
     rw [simpleIntertwiningKernel_nonintegral v α h a hlarge, ha, neg_neg, zpow_natCast]
     rfl

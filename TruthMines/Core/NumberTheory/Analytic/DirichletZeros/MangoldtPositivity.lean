@@ -57,7 +57,8 @@ private theorem term_twist_re {N : ℕ} (χ : DirichletCharacter ℂ N) (σ t : 
   rw [he,Complex.mul_re]
   simp [mangoldtWeight,hn]
 
-private theorem logDeriv_eq_series {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+/-- The actual twisted von Mangoldt series is the negative logarithmic derivative. -/
+theorem logDeriv_eq_series {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     {s : ℂ} (hs : 1 < s.re) :
     LSeries (↗χ * ↗ArithmeticFunction.vonMangoldt) s = -logDeriv (LFunction χ) s := by
   have he : LFunction χ =ᶠ[𝓝 s] LSeries ↗χ := by

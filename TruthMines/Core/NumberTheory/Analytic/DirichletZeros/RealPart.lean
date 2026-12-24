@@ -17,6 +17,7 @@ including imprimitive characters.
 namespace TruthMines.Core.NumberTheory.Analytic
 
 open Complex DirichletCharacter Metric Set Filter Topology
+open scoped Classical
 
 /-- The real contribution of the pole at one, present exactly for a principal character. -/
 noncomputable def dirichletPrincipalLogPole {N : ℕ} (χ : DirichletCharacter ℂ N)
@@ -24,10 +25,11 @@ noncomputable def dirichletPrincipalLogPole {N : ℕ} (χ : DirichletCharacter �
   classical
   exact if χ = 1 then ((s-1)⁻¹).re else 0
 
-private theorem logDeriv_poleFree_re {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+/-- The principal-pole correction before taking real parts. -/
+theorem logDeriv_poleFree_eq {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     {s : ℂ} (hs : 1 < s.re) :
-    (logDeriv (poleFreeLFunction χ) s).re =
-      (logDeriv (LFunction χ) s).re + dirichletPrincipalLogPole χ s := by
+    logDeriv (poleFreeLFunction χ) s =
+      logDeriv (LFunction χ) s + (if χ = 1 then (s-1)⁻¹ else 0) := by
   classical
   by_cases hχ : χ = 1
   · subst χ
@@ -40,8 +42,16 @@ private theorem logDeriv_poleFree_re {N : ℕ} [NeZero N] (χ : DirichletCharact
     rw [(logDeriv_congr_nhds he).self_of_nhds,
       logDeriv_mul (f := fun w : ℂ => w-1) s (sub_ne_zero.mpr h1) hL (by fun_prop)
         (differentiableAt_LFunction _ s (.inl h1))]
-    simp [dirichletPrincipalLogPole,logDeriv_apply,add_comm]
-  · simp [poleFreeLFunction,hχ,dirichletPrincipalLogPole]
+    simp [logDeriv_apply,add_comm]
+  · simp [poleFreeLFunction,hχ]
+
+private theorem logDeriv_poleFree_re {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    {s : ℂ} (hs : 1 < s.re) :
+    (logDeriv (poleFreeLFunction χ) s).re =
+      (logDeriv (LFunction χ) s).re + dirichletPrincipalLogPole χ s := by
+  classical
+  rw [logDeriv_poleFree_eq χ hs,add_re]
+  split_ifs <;> simp_all [dirichletPrincipalLogPole]
 
 /-- A nonnegative multiplicity gives exactly the usual real zero kernel. -/
 theorem real_zero_kernel_eq (m : ℕ) (s z : ℂ) :

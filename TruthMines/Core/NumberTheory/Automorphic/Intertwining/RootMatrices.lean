@@ -85,6 +85,26 @@ theorem transvection_mem_integralSubgroup (O : Subring F) {i j : Fin n}
     Matrix.one_apply, Matrix.single_apply, apply_ite, map_one, map_zero, Subring.subtype_apply]
   split <;> simp_all
 
+/-- Inverse diagonal conjugation scales an elementary root by the corresponding unit ratio. -/
+theorem diagonal_inv_conj_transvection (a : Fin n → Fˣ) {i j : Fin n}
+    (h : i ≠ j) (x : F) :
+    (Gn.diag a)⁻¹ * GeneralLinearGroup.transvection i j h x * Gn.diag a =
+      GeneralLinearGroup.transvection i j h ((a j / a i).val * x) := by
+  apply Units.ext
+  ext r s
+  rw [← map_inv, show Gn.diag a = (Gn.diag a⁻¹)⁻¹ by simp, Gn.diag_conj]
+  simp only [Pi.inv_apply, inv_div_inv]
+  change (a s / a r).val * Matrix.transvection i j x r s =
+    Matrix.transvection i j ((a j / a i).val * x) r s
+  by_cases hrs : r = s
+  · subst s
+    have hn : ¬ (i = r ∧ j = r) := fun e => h (e.1.trans e.2.symm)
+    simp [Matrix.transvection, hn]
+  · by_cases e : i = r ∧ j = s
+    · obtain ⟨rfl,rfl⟩ := e
+      simp [Matrix.transvection, hrs]
+    · simp [Matrix.transvection, Matrix.one_apply_ne hrs, e]
+
 /-- The upper root parametrization as an element of the existing Borel subgroup. -/
 def upperTransvection {i j : Fin n} (hij : i < j) (x : F) : upperBorel (F := F) n :=
   ⟨GeneralLinearGroup.transvection i j hij.ne x,
