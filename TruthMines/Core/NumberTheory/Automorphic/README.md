@@ -854,7 +854,7 @@ Fourier theory:
   proves the norm-one regular-elliptic geometric diagonal identity
   underlying Arthur–Clozel I §2, Lemma 2.6 (p. 15), on actual cyclic
   number-field adelic matrix groups. The actual global row Fourier
-  Jacobian gives `VectorHaar.map_vectorEquiv` and norm-one additive
+  Jacobian gives `CyclicBaseChange.map_vectorEquiv` and norm-one additive
   Haar invariance; Blichfeldt's argument gives a uniform short vector
   for every genuine covolume-one rational vector lattice. The regular
   elliptic condition (irreducible rational norm characteristic

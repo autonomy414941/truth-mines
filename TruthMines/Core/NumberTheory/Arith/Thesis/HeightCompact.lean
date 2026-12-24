@@ -67,7 +67,7 @@ private theorem finitePlace_nonintegral_absNorm_le (v : FinPlace K) (x : Adele K
 /-- The genuine product height on the additive adele ring has compact sublevel sets.
 Only finite primes whose residue cardinalities do not exceed the height bound can
 support a denominator. Use the actual restricted-product compact box. -/
-theorem isCompact_height_le (B : ℝ) :
+theorem Adele.isCompact_height_le (B : ℝ) :
     IsCompact {x : Adele K | x.height ≤ B} := by
   let Sfin : Set (FinPlace K) := {v | v.asIdeal.absNorm ≤ ⌊B⌋₊}
   have hSfin : Sfin.Finite :=
@@ -115,7 +115,7 @@ private theorem max_inv_eq_mul_inv (a : ℝ) (ha : 0 < a) :
   · rw [max_eq_left h, max_eq_right ((one_le_inv₀ ha).2 h), one_mul]
 
 /-- Inversion changes the genuine idelic height by precisely the inverse global modulus. -/
-theorem height_inv (t : Idele K) :
+theorem Idele.toAdele_inv_height (t : Idele K) :
     (Idele.toAdele t⁻¹).height =
       (Idele.toAdele t).height * (Idele.moduleCharacter t)⁻¹ := by
   unfold Adele.height

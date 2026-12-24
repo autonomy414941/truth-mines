@@ -14,9 +14,9 @@ public import Mathlib.Topology.Algebra.ProperAction.Basic
 The determinant-module-one compact-test form of the compactness argument
 underlying Arthur--Clozel, Chapter I, Section 2, Lemma 2.6 (p. 15).
 The regular elliptic condition is irreducibility of the rational norm
-characteristic polynomial over the base field. It excludes central and
-other nonregular classes, for which the uniform compactness assertion
-need not hold. This package uses the actual norm-one group and compactly
+characteristic polynomial over the base field. In ranks greater than one
+it excludes scalar rational norm classes and other nonregular classes,
+for which uniform compactness need not hold. This package uses the actual norm-one group and compactly
 supported tests; the general central-character trace formula is separate.
 -/
 
@@ -339,8 +339,8 @@ theorem continuous_regularEllipticKernel {W : Type*} [AddCommMonoid W] [Topologi
   exact hcont.comp continuous_inv
 
 /-- Compact support of the actual regular elliptic kernel, uniformly for all
-regular elliptic norm classes. The matrix Jacobian input will be discharged
-by the native global Fourier transformation law. -/
+regular elliptic norm classes. The matrix Jacobian is furnished by the
+native global Fourier transformation law in `map_vectorEquiv_normOne`. -/
 theorem hasCompactSupport_regularEllipticKernel {W : Type*} [AddCommMonoid W]
     [TopologicalSpace W] {f : G → W} (hn : 0 < n) (hfs : HasCompactSupport f) :
     HasCompactSupport (regularEllipticKernel σ n hσ f) := by

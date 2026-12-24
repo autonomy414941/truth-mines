@@ -35,7 +35,7 @@ theorem isCompact_normOne_entries {D : Set M} (hD : IsCompact D) :
   obtain ⟨B,hB⟩ := hD.bddAbove_image (f := fun A : M => A.det.height)
     (Adele.continuous_height.comp continuous_id.matrix_det).continuousOn
   let C : Set (Adele K) := {x | x.height ≤ B}
-  have hC : IsCompact C := isCompact_height_le B
+  have hC : IsCompact C := Adele.isCompact_height_le B
   let E : Set M := (fun p : Adele K × M => p.1 • p.2.adjugate) '' (C ×ˢ D)
   have hE : IsCompact E := (hC.prod hD).image
     (continuous_fst.smul continuous_snd.matrix_adjugate)
@@ -51,7 +51,7 @@ theorem isCompact_normOne_entries {D : Set M} (hD : IsCompact D) :
   let t : Idele K := Idele.unitsEquiv.symm (GeneralLinearGroup.det g)
   have ht : Idele.moduleCharacter t = 1 := hg.2
   have he : (Idele.toAdele t⁻¹).height ≤ B := by
-    rw [height_inv, ht, inv_one, mul_one]
+    rw [Idele.toAdele_inv_height, ht, inv_one, mul_one]
     exact hB ⟨g.val, hg.1, rfl⟩
   refine ⟨↑g⁻¹, ?_, rfl⟩
   refine ⟨(Idele.toAdele t⁻¹,g.val), ⟨he,hg.1⟩, ?_⟩

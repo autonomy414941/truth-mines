@@ -87,13 +87,8 @@ private theorem invariantSubmodule_eq_top
     apply eq_of_monic_of_dvd_of_natDegree_le hqmon (hqmon.map _)
       (minpoly.dvd E N' he)
     rw [hqmon.natDegree_map]
-  have hfixed (z : E) (hz : σ z = z) : z ∈ Set.range (algebraMap F E) := by
-    apply (IsGalois.mem_range_algebraMap_iff_fixed (F:=F) z).mpr
-    intro τ
-    obtain ⟨m,rfl⟩ := Subgroup.mem_zpowers_iff.mp (hσ.symm ▸ Subgroup.mem_top τ)
-    exact MulAction.mem_fixedBy_zpow (show z ∈ MulAction.fixedBy E σ from hz) m
   obtain ⟨r,hr⟩ := (Polynomial.mem_lifts q).mp
-    ((Polynomial.lifts_iff_coeff_lifts q).mpr fun j => hfixed _ (by change σ.toRingHom (q.coeff j) = _; rw [← coeff_map,hqfix]))
+    ((Polynomial.lifts_iff_coeff_lifts q).mpr fun j => fixed_in_base σ hσ _ (by change σ.toRingHom (q.coeff j) = _; rw [← coeff_map,hqfix]))
   have hrmon : r.Monic := ((algebraMap F E).injective.monic_map_iff).mpr (hr.symm ▸ hqmon)
   have hrann : aeval N' (p.map (algebraMap F E)) = 0 := by
     apply LinearMap.ext
@@ -231,7 +226,7 @@ of the base-field characteristic polynomial. -/
 def regularEllipticNorm (hσ : Subgroup.zpowers σ = ⊤) (a : B) : Prop :=
   Irreducible (rationalNormRepresentative σ hσ n a).val.charpoly
 
-/-- An regular elliptic twisted rational matrix has a full cyclic basis from
+/-- A regular elliptic twisted rational matrix has a full cyclic basis from
 every nonzero rational vector, even when its norm polynomial splits
 over the extension. -/
 theorem exists_cyclic_matrix (hσ : Subgroup.zpowers σ = ⊤) (a : B)
