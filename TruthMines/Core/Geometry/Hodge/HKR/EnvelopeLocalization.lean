@@ -38,36 +38,44 @@ theorem envelopeMap_tmul_isUnit (s : A) (h : IsUnit (algebraMap A B s)) :
   exact (h.map (includeLeft : B →ₐ[R] Envelope R B)).mul
     (h.map (includeRight : B →ₐ[R] Envelope R B))
 
+/-- The multiplicative diagonal sending a denominator to the product
+of its two copies in the tensor envelope. It is not a ring homomorphism. -/
+def envelopeDenominator : A →* Envelope R A where
+  toFun a := a ⊗ₜ[R] a
+  map_one' := rfl
+  map_mul' _ _ := (tmul_mul_tmul ..).symm
+
 set_option backward.isDefEq.respectTransparency false in
-/-- The induced envelope map really is localization at the product of
-the two copies of the chosen denominator. -/
-theorem envelope_isLocalization (s : A) [IsLocalization.Away s B] :
+/-- Localizing both coefficient factors in the tensor envelope is a
+single localization, for any multiplicative system. -/
+theorem envelope_isLocalization_submonoid (T : Submonoid A) [IsLocalization T B] :
     letI : Algebra (Envelope R A) (Envelope R B) := envelopeExtension R A B
-    IsLocalization.Away (s ⊗ₜ[R] s : Envelope R A) (Envelope R B) := by
+    IsLocalization (T.map (envelopeDenominator R A)) (Envelope R B) := by
   let D := Envelope R A
   let E := Envelope R B
-  let d : D := s ⊗ₜ[R] s
-  let U := Localization.Away d
+  let W := T.map (envelopeDenominator R A)
+  let U := Localization W
   let : Algebra D E := envelopeExtension R A B
   let ρ : D →+* U := algebraMap D U
   let f : D →+* E := (envelopeMap R A B).toRingHom
-  have hf : IsUnit (f d) := envelopeMap_tmul_isUnit R A B s
-    (IsLocalization.Away.algebraMap_isUnit (S := B) s)
-  let into : U →+* E := IsLocalization.Away.lift d hf
-  have hInto : into.comp ρ = f := IsLocalization.Away.lift_comp d hf
+  have hf (w : W) : IsUnit (f w) := by
+    obtain ⟨s, hs, he⟩ := w.2
+    rw [← he]
+    exact envelopeMap_tmul_isUnit R A B s (IsLocalization.map_units B ⟨s, hs⟩)
+  let into : U →+* E := IsLocalization.lift hf
+  have hInto : into.comp ρ = f := IsLocalization.lift_comp hf
   let left : A →ₐ[R] U := (IsScalarTower.toAlgHom R D U).comp includeLeft
   let right : A →ₐ[R] U := (IsScalarTower.toAlgHom R D U).comp includeRight
   have hprod (a b : A) : ρ (a ⊗ₜ[R] b) = left a * right b := by
     change ρ (a ⊗ₜ[R] b) = ρ ((includeLeft : A →ₐ[R] D) a) *
       ρ ((includeRight : A →ₐ[R] D) b)
     rw [← map_mul, ← tmul_eq_copies_mul]
-  have hUnits : IsUnit (left s * right s) := hprod s s ▸
-    IsLocalization.Away.algebraMap_isUnit (S := U) d
-  have hL : IsUnit (left s) := isUnit_of_dvd_unit ⟨right s, rfl⟩ hUnits
-  have hR : IsUnit (right s) :=
-    isUnit_of_dvd_unit ⟨left s, mul_comm _ _⟩ hUnits
-  let l : B →ₐ[R] U := IsLocalization.Away.liftAlgHom s hL
-  let r : B →ₐ[R] U := IsLocalization.Away.liftAlgHom s hR
+  have hUnits (s : T) : IsUnit (left s * right s) := hprod s s ▸
+    IsLocalization.map_units U (⟨(envelopeDenominator R A) s, ⟨s, s.2, rfl⟩⟩ : W)
+  have hL (s : T) : IsUnit (left s) := isUnit_of_dvd_unit ⟨right s, rfl⟩ (hUnits s)
+  have hR (s : T) : IsUnit (right s) := isUnit_of_dvd_unit ⟨left s, mul_comm _ _⟩ (hUnits s)
+  let l : B →ₐ[R] U := IsLocalization.liftAlgHom hL
+  let r : B →ₐ[R] U := IsLocalization.liftAlgHom hR
   let out : E →ₐ[R] U := Algebra.TensorProduct.lift l r (fun _ _ => Commute.all _ _)
   have hOut : out.toRingHom.comp f = ρ := by
     apply RingHom.ext
@@ -77,28 +85,28 @@ theorem envelope_isLocalization (s : A) [IsLocalization.Away s B] :
     | tmul a b =>
       change out ((algebraMap A B a) ⊗ₜ[R] (algebraMap A B b)) = ρ (a ⊗ₜ[R] b)
       rw [Algebra.TensorProduct.lift_tmul]
-      change IsLocalization.Away.lift s hL (algebraMap A B a) *
-        IsLocalization.Away.lift s hR (algebraMap A B b) = _
-      rw [IsLocalization.Away.lift_eq, IsLocalization.Away.lift_eq, hprod]
+      change IsLocalization.lift hL (algebraMap A B a) *
+        IsLocalization.lift hR (algebraMap A B b) = _
+      rw [IsLocalization.lift_eq, IsLocalization.lift_eq, hprod]
       rfl
   have hiL : into.comp l.toRingHom =
       (includeLeft : B →ₐ[R] E).toRingHom := by
-    apply IsLocalization.ringHom_ext (Submonoid.powers s)
+    apply IsLocalization.ringHom_ext T
     apply RingHom.ext
     intro x
-    change into (IsLocalization.Away.lift s hL (algebraMap A B x)) =
+    change into (IsLocalization.lift hL (algebraMap A B x)) =
       (algebraMap A B x ⊗ₜ[R] (1 : B))
-    rw [IsLocalization.Away.lift_eq]
+    rw [IsLocalization.lift_eq]
     exact (RingHom.congr_fun hInto ((x : A) ⊗ₜ[R] (1 : A))).trans
       (by change envelopeMap R A B (_ ⊗ₜ[R] _) = _; rw [envelopeMap_tmul, map_one])
   have hiR : into.comp r.toRingHom =
       (includeRight : B →ₐ[R] E).toRingHom := by
-    apply IsLocalization.ringHom_ext (Submonoid.powers s)
+    apply IsLocalization.ringHom_ext T
     apply RingHom.ext
     intro x
-    change into (IsLocalization.Away.lift s hR (algebraMap A B x)) =
+    change into (IsLocalization.lift hR (algebraMap A B x)) =
       ((1 : B) ⊗ₜ[R] algebraMap A B x)
-    rw [IsLocalization.Away.lift_eq]
+    rw [IsLocalization.lift_eq]
     exact (RingHom.congr_fun hInto ((1 : A) ⊗ₜ[R] x)).trans
       (by change envelopeMap R A B (_ ⊗ₜ[R] _) = _; rw [envelopeMap_tmul, map_one])
   have hInv : into.comp out.toRingHom = RingHom.id E := by
@@ -113,12 +121,22 @@ theorem envelope_isLocalization (s : A) [IsLocalization.Away s B] :
         show into (r b) = (includeRight : B →ₐ[R] E) b from RingHom.congr_fun hiR b,
         ← tmul_eq_copies_mul]
   have hInv' : out.toRingHom.comp into = RingHom.id U := by
-    apply IsLocalization.ringHom_ext (Submonoid.powers d)
+    apply IsLocalization.ringHom_ext W
     rw [RingHom.comp_assoc, hInto, hOut, RingHom.id_comp]
   let e : U ≃ₐ[D] E :=
     { RingEquiv.ofRingHom into out.toRingHom hInv hInv' with
       commutes' := RingHom.congr_fun hInto }
-  exact IsLocalization.isLocalization_of_algEquiv (Submonoid.powers d) e
+  exact IsLocalization.isLocalization_of_algEquiv W e
+
+/-- Inverting one coefficient localizes the envelope at the product
+of its two copies. -/
+theorem envelope_isLocalization (s : A) [IsLocalization.Away s B] :
+    letI : Algebra (Envelope R A) (Envelope R B) := envelopeExtension R A B
+    IsLocalization.Away (s ⊗ₜ[R] s : Envelope R A) (Envelope R B) := by
+  let : Algebra (Envelope R A) (Envelope R B) := envelopeExtension R A B
+  change IsLocalization (Submonoid.powers ((envelopeDenominator R A) s)) (Envelope R B)
+  rw [← Submonoid.map_powers]
+  exact envelope_isLocalization_submonoid R A B (Submonoid.powers s)
 
 /-- When the coefficient ring is localized, the new multiplication
 ideal is the extension of the old multiplication ideal. -/
