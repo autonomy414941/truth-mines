@@ -1,4 +1,5 @@
 /-
+SPDX-License-Identifier: Apache-2.0
 Selected quantitative Taylor coefficient and residue arguments adapted from
 openai/math, commit 25d68c071b4859f800ddbe07a3d51f37830104d2,
 lean/OAI/NumberTheory/PrimeGaps/TaylorBounds.lean (Apache 2.0).
@@ -389,5 +390,29 @@ theorem siegel_zeta_product_residue_lower {P : ℂ → ℂ} {a : ℕ → ℂ} {A
   convert h using 1
   congr 2
   ring
+
+/-- The actual Riemann zeta function has negative real part just to the left of one.
+This is only the sign implied by its positive normalized residue at the simple pole. -/
+theorem exists_riemannZeta_re_negative_left_one :
+    ∃ d : ℝ, 0 < d ∧ ∀ β : ℝ, 1-d < β → β < 1 → (riemannZeta β).re < 0 := by
+  have hc : Continuous (fun x : ℝ =>
+      (poleFreeLFunction (1 : DirichletCharacter ℂ 1) (x:ℂ)).re) :=
+    continuous_re.comp ((differentiable_poleFreeLFunction
+      (1 : DirichletCharacter ℂ 1)).continuous.comp continuous_ofReal)
+  obtain ⟨d,hd,hclose⟩ := Metric.continuousAt_iff.mp (hc.continuousAt (x := 1))
+    (1/2) (by norm_num)
+  refine ⟨d,hd,?_⟩
+  intro β hβ hβ1
+  have hdist : dist β 1 < d := by rw [Real.dist_eq,abs_of_neg (by linarith : β-1 < 0)]; linarith
+  have hv := hclose hdist
+  change dist (poleFreeLFunction (1 : DirichletCharacter ℂ 1) β).re
+    (poleFreeLFunction (1 : DirichletCharacter ℂ 1) (1:ℝ)).re < 1/2 at hv
+  rw [ofReal_one,normalized_zeta_one,one_re,Real.dist_eq] at hv
+  have hp : 0 < (poleFreeLFunction (1 : DirichletCharacter ℂ 1) β).re := by
+    linarith [(abs_lt.mp hv).1]
+  have hne : (β:ℂ) ≠ 1 := by intro h; have hh := congrArg Complex.re h; simp at hh; linarith
+  rw [normalized_zeta_eq hne,Complex.mul_re,Complex.sub_re,ofReal_re,one_re,
+    Complex.sub_im,ofReal_im,one_im,sub_zero,zero_mul,sub_zero] at hp
+  exact (mul_pos_iff.mp hp).resolve_left (fun h => by linarith [h.1]) |>.2
 
 end TruthMines.Core.NumberTheory.Analytic

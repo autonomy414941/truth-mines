@@ -584,6 +584,19 @@ under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
 family it obtains one equation with all partial derivatives nonzero
 at the point, and it allows arbitrary universes.
 
+## `NumberTheory/Analytic/DirichletZeros/Siegel` (Apache-2.0 portions)
+
+[SiegelTaylor.lean](NumberTheory/Analytic/DirichletZeros/SiegelTaylor.lean) and
+[SiegelCoefficients.lean](NumberTheory/Analytic/DirichletZeros/SiegelCoefficients.lean)
+adapt selected Taylor coefficient, residue polynomial, and prime-power positivity
+arguments from
+[OpenAI Math, PrimeGaps/TaylorBounds.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/PrimeGaps/TaylorBounds.lean)
+and
+[PrimeGaps/SiegelBounds.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/PrimeGaps/SiegelBounds.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The proof uses Core's existing
+Mellin continuation, normalized zeta residue, and native character multiplication at
+the least common multiple; the final dichotomy has no finite-conductor threshold.
+
 ## `NumberTheory/Analytic/LargeSieve/Hybrid` (Apache-2.0)
 
 The Fourier window, height localization, and logarithmic support diameter proofs in
