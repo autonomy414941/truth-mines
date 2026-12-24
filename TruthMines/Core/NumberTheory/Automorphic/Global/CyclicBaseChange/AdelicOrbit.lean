@@ -55,23 +55,30 @@ theorem rationalGL_mem_twistedCentralizer_iff {σ : Gal(E/F)} {n : ℕ}
     adelicGalois_rationalGL,← map_mul,← map_mul]
   exact (rationalGL_injective n E).eq_iff
 
+/-- The adelic twisted stabilizer is the stabilizer of the common
+Shintani twisted-conjugation action. -/
+theorem adelicTwistedCentralizer_eq_actionStabilizer (σ : Gal(E/F)) (n : ℕ)
+    (a : AdelicGL n E) :
+    adelicTwistedCentralizer σ n a =
+      @MulAction.stabilizer (AdelicGL n E) (AdelicGL n E) _
+        (frobTwistAction (adelicGalois n σ)) a := by
+  unfold adelicTwistedCentralizer
+  rw [twistedCentralizer_of_period _ _ (by rw [← map_pow,pow_orderOf_eq_one,map_one])]
+  exact (stabilizer_frobTwistAction _ _).symm
+
 /-- The twisted orbit is the image of the genuine left coset quotient
-of its actual stabilizer. -/
+of its actual stabilizer, via Mathlib's action orbit map. -/
 def adelicTwistedOrbitMap (σ : Gal(E/F)) (n : ℕ) (a : AdelicGL n E) :
     AdelicGL n E ⧸ adelicTwistedCentralizer σ n a → AdelicGL n E :=
-  descend _ (fun g => g⁻¹ * a * adelicGalois n σ g) (by
-    intro u g
-    have hu := mem_adelicTwistedCentralizer_iff.mp u.property
-    calc
-      ((u : AdelicGL n E) * g)⁻¹ * a * adelicGalois n σ (u * g) =
-          g⁻¹ * (u : AdelicGL n E)⁻¹ * (a * adelicGalois n σ u) *
-            adelicGalois n σ g := by rw [_root_.mul_inv_rev,map_mul]; group
-      _ = _ := by rw [hu]; group)
+  letI := frobTwistAction (adelicGalois n σ)
+  MulAction.ofQuotientStabilizer _ a ∘
+    Subgroup.quotientEquivOfEq (adelicTwistedCentralizer_eq_actionStabilizer σ n a)
 
 @[simp] theorem adelicTwistedOrbitMap_apply (σ : Gal(E/F)) (n : ℕ)
     (a g : AdelicGL n E) :
-    adelicTwistedOrbitMap σ n a (inverseCoset _ g) = g⁻¹ * a * adelicGalois n σ g :=
-  descend_inverseCoset _ _ _ _
+    adelicTwistedOrbitMap σ n a (inverseCoset _ g) = g⁻¹ * a * adelicGalois n σ g := by
+  change g⁻¹ * a * (adelicGalois n σ g⁻¹)⁻¹ = _
+  rw [map_inv,inv_inv]
 
 theorem adelicTwistedCentralizer_isClosed (σ : Gal(E/F)) (n : ℕ) (a : AdelicGL n E) :
     IsClosed (adelicTwistedCentralizer σ n a : Set (AdelicGL n E)) := by
@@ -99,18 +106,9 @@ means exactly membership of the two representatives in the same actual
 stabilizer coset. -/
 theorem adelicTwistedOrbitMap_injective (σ : Gal(E/F)) (n : ℕ) (a : AdelicGL n E) :
     Function.Injective (adelicTwistedOrbitMap σ n a) := by
-  intro p q hpq
-  obtain ⟨g,rfl⟩ := inverseCoset_surj (adelicTwistedCentralizer σ n a) p
-  obtain ⟨h,rfl⟩ := inverseCoset_surj (adelicTwistedCentralizer σ n a) q
-  simp only [adelicTwistedOrbitMap_apply] at hpq
-  refine (inverseCoset_eq_iff _ g h).mpr ⟨⟨h*g⁻¹,?_⟩,by group⟩
-  apply mem_adelicTwistedCentralizer_iff.mpr
-  calc
-    a * adelicGalois n σ (h*g⁻¹) =
-      h * (h⁻¹ * a * adelicGalois n σ h) * (adelicGalois n σ g)⁻¹ := by
-      rw [map_mul,map_inv]
-      group
-    _ = _ := by rw [← hpq]; group
+  let := frobTwistAction (adelicGalois n σ)
+  exact (MulAction.injective_ofQuotientStabilizer _ a).comp
+    (Subgroup.quotientEquivOfEq (adelicTwistedCentralizer_eq_actionStabilizer σ n a)).injective
 
 /-- The adelic twisted orbit of a rational point contains exactly its
 rational twisted conjugacy class among rational points. Taking the ordered
@@ -121,9 +119,7 @@ theorem rationalGL_mem_adelicTwistedOrbit_iff [FiniteDimensional F E]
     (σ : Gal(E/F)) (n : ℕ) (a b : Matrix.GeneralLinearGroup (Fin n) E) :
     rationalGL n E b ∈ Set.range (adelicTwistedOrbitMap σ n (rationalGL n E a)) ↔
       (cyclicTwistedSetoid σ n).r a b := by
-  let : CharZero F :=
-    ⟨fun a b h => Nat.cast_injective (R:=E) (by
-      simpa only [map_natCast] using congrArg (algebraMap F E) h)⟩
+  let : CharZero F := (algebraMap F E).charZero
   constructor
   · rintro ⟨q,hq⟩
     obtain ⟨g,rfl⟩ := inverseCoset_surj (adelicTwistedCentralizer σ n (rationalGL n E a)) q
@@ -154,13 +150,7 @@ private theorem finiteAction_preservesHaar {Γ G : Type*} [Group Γ] [Finite Γ]
     (φ : Γ →* MulAut G) (hc : ∀ τ, Continuous (φ τ)) (σ : Γ)
     (μ : Measure G) [μ.IsHaarMeasure] :
     μ.map (φ σ) = μ := by
-  let e (τ : Γ) : G ≃ₜ* G :=
-    { toMulEquiv := φ τ
-      continuous_toFun := hc τ
-      continuous_invFun := by
-        change Continuous ((φ τ).symm : G → G)
-        rw [show (φ τ).symm = φ τ⁻¹ from (map_inv φ τ).symm]
-        exact hc τ⁻¹ }
+  let e (τ : Γ) : G ≃ₜ* G := continuousMulEquivOfAction φ hc τ
   let χ : Γ →* ℝ≥0 :=
     { toFun := fun τ => mulEquivHaarChar (e τ)
       map_one' := by
@@ -203,7 +193,8 @@ def automorphicMeasure (n : ℕ) (μ : Measure (AdelicGL n E)) :
 
 theorem measurable_galQuotientMap (σ : Gal(E/F)) (n : ℕ) :
     Measurable (galQuotientMap σ n) :=
-  measurable_descend _ ((measurable_inverseCoset _).comp (continuous_adelicGalois σ n).measurable) _
+  QuotientGroup.measurable_from_quotient.mpr
+    (QuotientGroup.measurable_coe.comp (continuous_adelicGalois σ n).measurable)
 
 /-- The quotient measure on the genuine rational automorphic quotient
 is independent of the choice of measurable fundamental domain. -/
@@ -243,21 +234,8 @@ theorem galQuotientAction_preservesMeasure [FiniteDimensional F E]
   let em := e.toHomeomorph.toMeasurableEquiv
   have hm : MeasurePreserving em μ μ :=
     ⟨em.measurable,adelicGalois_preservesHaar σ n μ⟩
-  have hh (τ : Gal(E/F)) (u : H) : adelicGalois n τ u.val ∈ H := by
-    obtain ⟨a,ha⟩ := u.property
-    rw [← ha,adelicGalois_rationalGL]
-    exact ⟨_,rfl⟩
-  let eh : H ≃ H :=
-    { toFun u := ⟨adelicGalois n σ⁻¹ u.val,hh σ⁻¹ u⟩
-      invFun u := ⟨adelicGalois n σ u.val,hh σ u⟩
-      left_inv u := by
-        apply Subtype.ext
-        change adelicGalois n σ (adelicGalois n σ⁻¹ u.val) = u.val
-        rw [← MulAut.mul_apply,← map_mul,mul_inv_cancel,map_one,MulAut.one_apply]
-      right_inv u := by
-        apply Subtype.ext
-        change adelicGalois n σ⁻¹ (adelicGalois n σ u.val) = u.val
-        rw [← MulAut.mul_apply,← map_mul,inv_mul_cancel,map_one,MulAut.one_apply] }
+  let eh : H ≃ H := ((adelicGalois n σ⁻¹).subgroupMap H).trans
+    (MulEquiv.subgroupCongr (adelicGalois_map_rationalRange σ⁻¹ n)) |>.toEquiv
   have hD' : IsFundamentalDomain H (em '' D) μ :=
     (isFundamentalDomain_exactDomain H μ).image_of_equiv em.toEquiv
       (hm.symm em).quasiMeasurePreserving eh (by

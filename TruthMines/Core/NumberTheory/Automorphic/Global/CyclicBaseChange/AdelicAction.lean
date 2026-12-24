@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.R
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.MatrixFixed
 public import TruthMines.Core.MeasureTheory.InverseCoset
+public import Mathlib.GroupTheory.GroupAction.Quotient
 
 /-!
 # The global cyclic action and norm on actual adelic GL
@@ -52,15 +53,21 @@ theorem continuous_adelicGalois (σ : Gal(E/F)) (n : ℕ) :
     Continuous (adelicGalois n σ) :=
   Units.continuous_map (continuous_id.matrix_map (Adele.continuous_mapRing σ.toRingHom))
 
-/-- The actual Galois action as a topological group automorphism. -/
-def adelicGaloisHomeomorph (σ : Gal(E/F)) (n : ℕ) : AdelicGL n E ≃ₜ* AdelicGL n E where
-  __ := adelicGalois n σ
-  continuous_toFun := continuous_adelicGalois σ n
+/-- A continuous action by group automorphisms gives a topological group
+isomorphism for each acting element; continuity of the inverse uses its
+inverse in the acting group. -/
+def continuousMulEquivOfAction {Γ G : Type*} [Group Γ] [Group G] [TopologicalSpace G]
+    (ρ : Γ →* MulAut G) (hc : ∀ τ, Continuous (ρ τ)) (σ : Γ) : G ≃ₜ* G where
+  __ := ρ σ
+  continuous_toFun := hc σ
   continuous_invFun := by
-    change Continuous ((adelicGalois n σ).symm : AdelicGL n E → AdelicGL n E)
-    have he : (adelicGalois n σ).symm = adelicGalois n σ⁻¹ := (map_inv (adelicGalois n) σ).symm
-    rw [he]
-    exact continuous_adelicGalois σ⁻¹ n
+    change Continuous ((ρ σ).symm : G → G)
+    rw [show (ρ σ).symm = ρ σ⁻¹ from (map_inv ρ σ).symm]
+    exact hc σ⁻¹
+
+/-- The actual Galois action as a topological group automorphism. -/
+def adelicGaloisHomeomorph (σ : Gal(E/F)) (n : ℕ) : AdelicGL n E ≃ₜ* AdelicGL n E :=
+  continuousMulEquivOfAction (adelicGalois n) (fun τ => continuous_adelicGalois τ n) σ
 
 /-- Equivariance of the rational diagonal for the true Galois action. -/
 theorem adelicGalois_rationalGL (σ : Gal(E/F)) (n : ℕ)
@@ -148,57 +155,56 @@ theorem adelicGL_mem_range_iff_galFixed [NumberField F] [IsGalois F E] (n : ℕ)
       apply (Adele.mem_range_mapRing_iff_galFixed _).mpr
       intro σ
       simpa only [adelicGalois_entry] using congrArg (fun a : AdelicGL n E => a i j) (hh σ)
-    exact gl_mem_range_of_entries f (Adele.mapRing_injective (algebraMap F E)) g
-      (hf g hg) (hf g⁻¹ (fun σ => by rw [map_inv,hg σ]))
+    exact (TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.mem_range_map f
+      (Adele.mapRing_injective (algebraMap F E)) g).mpr
+      ⟨hf g hg,hf g⁻¹ (fun σ => by rw [map_inv,hg σ])⟩
+
+/-- Galois preserves the rational subgroup itself, not just its elements
+in one direction. -/
+theorem adelicGalois_map_rationalRange (σ : Gal(E/F)) (n : ℕ) :
+    (rationalGL n E).range.map (adelicGalois n σ).toMonoidHom = (rationalGL n E).range := by
+  rw [← MonoidHom.range_comp,show (adelicGalois n σ).toMonoidHom.comp (rationalGL n E) =
+    (rationalGL n E).comp (glCoefficients n σ).toMonoidHom from
+      MonoidHom.ext (adelicGalois_rationalGL σ n),MonoidHom.range_comp,
+    (glCoefficients n σ).toMonoidHom.range_eq_top.mpr (glCoefficients n σ).surjective,
+    Subgroup.map_top]
 
 /-- Genuine automorphic left quotient, in the inverse-coset presentation
 of the existing rational subgroup. -/
 abbrev automorphicQuotient (n : ℕ) (E : Type*) [Field E] [NumberField E] :=
   AdelicGL n E ⧸ (rationalGL n E).range
 
+/-- The native action of the Galois group by ambient group automorphisms. -/
+@[instance_reducible] def galAmbientAction (n : ℕ) : MulAction (Gal(E/F)) (AdelicGL n E) :=
+  MulAction.compHom _ (adelicGalois n)
+
+/-- The invariant rational subgroup gives the Mathlib quotient action. -/
+@[instance_reducible] def galQuotientMulAction (n : ℕ) :
+    MulAction (Gal(E/F)) (automorphicQuotient n E) := by
+  letI := galAmbientAction (F:=F) (E:=E) n
+  letI : MulAction.QuotientAction (Gal(E/F)) (rationalGL n E).range := ⟨by
+    intro σ a a' h
+    change (adelicGalois n σ a)⁻¹ * adelicGalois n σ a' ∈ (rationalGL n E).range
+    rw [← map_inv,← map_mul,← adelicGalois_map_rationalRange σ n]
+    exact ⟨_,h,rfl⟩⟩
+  infer_instance
+
 /-- The Galois action descends to the genuine global automorphic quotient. -/
 def galQuotientMap (σ : Gal(E/F)) (n : ℕ) :
     automorphicQuotient n E → automorphicQuotient n E :=
-  descend (rationalGL n E).range
-    (fun a => inverseCoset (rationalGL n E).range (adelicGalois n σ a)) (by
-      intro u a
-      obtain ⟨g,hg⟩ := u.property
-      rw [map_mul,← hg,adelicGalois_rationalGL]
-      let u' : (rationalGL n E).range := ⟨rationalGL n E (glCoefficients n σ g),⟨_,rfl⟩⟩
-      exact inverseCoset_subgroup_mul (rationalGL n E).range u' _)
+  letI := galQuotientMulAction (F:=F) (E:=E) n
+  (σ • ·)
 
 @[simp] theorem galQuotientMap_apply (σ : Gal(E/F)) (n : ℕ) (a : AdelicGL n E) :
     galQuotientMap σ n (inverseCoset (rationalGL n E).range a) =
-      inverseCoset (rationalGL n E).range (adelicGalois n σ a) :=
-  descend_inverseCoset _ _ _ _
+      inverseCoset (rationalGL n E).range (adelicGalois n σ a) := by
+  change QuotientGroup.mk (adelicGalois n σ a⁻¹) = QuotientGroup.mk (adelicGalois n σ a)⁻¹
+  rw [map_inv]
 
-/-- Actual global quotient Galois action, with group law on all cosets. -/
-def galQuotientAction (n : ℕ) : Gal(E/F) →* Equiv.Perm (automorphicQuotient n E) where
-  toFun σ :=
-    { toFun := galQuotientMap σ n
-      invFun := galQuotientMap σ⁻¹ n
-      left_inv := by
-        intro q
-        obtain ⟨a,rfl⟩ := inverseCoset_surj (rationalGL n E).range q
-        rw [galQuotientMap_apply,galQuotientMap_apply,← MulAut.mul_apply,← map_mul,
-          inv_mul_cancel,map_one,MulAut.one_apply]
-      right_inv := by
-        intro q
-        obtain ⟨a,rfl⟩ := inverseCoset_surj (rationalGL n E).range q
-        rw [galQuotientMap_apply,galQuotientMap_apply,← MulAut.mul_apply,← map_mul,
-          mul_inv_cancel,map_one,MulAut.one_apply] }
-  map_one' := by
-    apply Equiv.ext
-    intro q
-    obtain ⟨a,rfl⟩ := inverseCoset_surj (rationalGL n E).range q
-    simp only [Equiv.Perm.one_def,Equiv.refl_apply,Equiv.coe_fn_mk]
-    rw [galQuotientMap_apply,map_one,MulAut.one_apply]
-  map_mul' σ τ := by
-    apply Equiv.ext
-    intro q
-    obtain ⟨a,rfl⟩ := inverseCoset_surj (rationalGL n E).range q
-    simp only [Equiv.Perm.mul_apply,Equiv.coe_fn_mk]
-    rw [galQuotientMap_apply,galQuotientMap_apply,galQuotientMap_apply,map_mul,MulAut.mul_apply]
+/-- Actual global quotient Galois action, with Mathlib's group action laws. -/
+def galQuotientAction (n : ℕ) : Gal(E/F) →* Equiv.Perm (automorphicQuotient n E) :=
+  letI := galQuotientMulAction (F:=F) (E:=E) n
+  MulAction.toPermHom _ _
 
 theorem continuous_galQuotientMap (σ : Gal(E/F)) (n : ℕ) :
     Continuous (galQuotientMap σ n) := by

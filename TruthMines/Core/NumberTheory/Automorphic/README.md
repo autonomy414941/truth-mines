@@ -425,10 +425,10 @@ reverse-product convention in Shintani's original paper.
 proves the intrinsic converse: if a matrix over the base field is
 conjugate to the ordered norm over the finite extension, its ordinary
 base-field class is exactly the one returned by the bijection.
-Restriction of scalars converts matrix similarity to an isomorphism
-of direct powers of finite polynomial modules. Counting injections
-from finite test modules cancels the common power; no rational
-canonical form data is assumed.
+For fields the proof now invokes the general reflection theorem from
+ordered cyclic factors. The stronger finite-free ring extension theorem
+retains its restriction-of-scalars argument: counting injections from
+finite polynomial test modules cancels a common direct power.
 
 The proof derives matrix Hilbert 90 from linear independence of the
 distinct Frobenius homomorphisms and a basis of fixed columns, without
@@ -518,9 +518,9 @@ Fourier theory:
   conjugacy descent now invokes the general reflection theorem while
   the stronger finite-ring descent remains intact. Both descent routes
   use the same commutative-ring polynomial-module conjugacy criterion.
-  The native matrix-unit entry-lifting lemma in
-  [MatrixFixed](Shintani/MatrixFixed.lean) is shared by Shintani fixed groups
-  and adelic descent. No first-formalization claim
+  The native matrix-unit entry-lifting criterion `Gn.mem_range_map` in
+  [GeneralLinear/Basic](../../LinearAlgebra/GeneralLinear/Basic.lean) is used directly by
+  Shintani fixed groups and adelic descent. No first-formalization claim
   is made: compare the field-level theorems in
   [Langlands-lib, revision 20124de5, CyclicNormLemma](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange/CyclicNormLemma.lean)
   and the [CslibFrontier rational canonical form](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra).
