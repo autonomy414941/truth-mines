@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G63 & THM-21.1..32.4) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G65 & THM-21.1..33.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G63 (plus Turn 21–32 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G65 (plus Turn 21–33 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -7395,6 +7395,502 @@ def test_thm_32_4() -> None:
     return None
 
 
+
+def _lt_g64_spec():
+    sig_e = [[0, 1, 3], [2, 3, 4], [1, 3, 5], [0, 2, 3, 4, 5, 6]]
+    h163_edges = [
+        (4, 0), (2, 1), (3, 1), (4, 1), (5, 1), (7, 1),
+        (3, 2), (6, 2), (4, 3), (5, 3), (6, 3), (7, 3), (6, 5), (7, 6),
+    ]
+    H_163 = np.zeros((8, 8), dtype=np.uint8)
+    for b, a in h163_edges:
+        H_163[b, a] = 1
+    l0 = np.array([0, 0, 0, 1, 0, 0, 0, 0], dtype=np.uint8)
+    ab_pairs = [
+        (np.array([1, 1, 0, 1, 0, 0, 0, 0], dtype=np.uint8), np.array([0, 0, 0, 0, 1, 0, 0, 0], dtype=np.uint8)),
+        (np.array([0, 1, 0, 1, 0, 0, 1, 0], dtype=np.uint8), np.array([0, 0, 1, 1, 0, 1, 0, 1], dtype=np.uint8)),
+    ]
+    sp_vs = [
+        np.array([1, 0, 1, 1], dtype=np.uint8),
+        np.array([0, 1, 1, 0], dtype=np.uint8),
+        np.array([1, 1, 0, 1], dtype=np.uint8),
+        np.array([1, 0, 0, 1], dtype=np.uint8),
+    ]
+    sp_x_idx = [3, 4, 5, 3]
+    return sig_e, H_163, l0, ab_pairs, sp_vs, sp_x_idx
+
+
+@register_litmus(
+    "LT-G64",
+    "Depth-5 Congruence-Sandwiched 4-Stage Semantic E' (Counterexample D5, alpha_3=alpha_0, all-8 Up(K) failure) + Singular-Lagrangian deg_y=1 circuit (n=12, s=18, full rank 6/6; compiled in 12<18 ANDs by THM-33.1)",
+)
+def test_lt_g64() -> XorAndCircuit:
+    sig_e, _, l0, ab_pairs, sp_vs, sp_x_idx = _lt_g64_spec()
+    cb = CircuitBuilder("LT-G64_Depth5_CongruenceLagrangian_Eprime_D5", 12)
+    xw = [cb.inp(i) for i in range(6)]
+    yw = [cb.inp(6 + j) for j in range(6)]
+
+    # 1. E' multipliers alpha_0, alpha_1, alpha_2, alpha_3=alpha_0 from x0, x1, x2 (3 ANDs):
+    g1 = cb.mul(xw[0], xw[1])
+    g2 = cb.mul(xw[0], xw[2])
+    g3 = cb.mul(g1, xw[2])
+    a0 = cb.xor(xw[0], xw[1], g3)
+    a1 = cb.xor(xw[1], xw[2], g2, g3)
+    a2 = cb.xor(cb.const(1), xw[0], xw[2], g1, g2)
+    a_wires = [a0, a1, a2, a0]
+
+    # 2. Outer 3-gate chained congruence z = P(x3, x4, x5) y mixing E' (0..3) & Lagrangian (4..5) (3 ANDs):
+    p0 = cb.mul(xw[3], cb.xor(yw[0], yw[4], yw[5]))
+    p1 = cb.mul(xw[4], cb.xor(yw[1], yw[5], p0))
+    p2 = cb.mul(xw[5], cb.xor(yw[2], yw[3], p1))
+    zw = [
+        cb.xor(yw[0], p2),
+        cb.xor(yw[1], p0),
+        cb.xor(yw[2], p1),
+        cb.xor(yw[3], p0, p2),
+        cb.xor(yw[4], p1),
+        cb.xor(yw[5], p2),
+    ]
+
+    # 3. E' 4-stage non-prefix-closed scaling core on z0..z3 (4 scaling ANDs + 2 Darboux ANDs = 6 ANDs):
+    vw = [zw[0], zw[1], zw[2], zw[3]]
+    for t in range(4):
+        s_in = cb.xor(*[vw[c] for c in sig_e[t]])
+        vw.append(cb.mul(a_wires[t], s_in))
+    out_e = cb.xor(*[vw[i] for i in range(8) if l0[i]])
+    for av, bv in ab_pairs:
+        wa = cb.xor(*[vw[i] for i in range(8) if av[i]])
+        wb = cb.xor(*[vw[i] for i in range(8) if bv[i]])
+        out_e = cb.xor(out_e, cb.mul(wa, wb))
+
+    # 4. 4-transvection singular Lagrangian projection (P1 z_{4..5})^T (Q1 z_{4..5}) (4 + 2 = 6 ANDs):
+    st = [zw[4], zw[5], cb.const(0), cb.const(0)]
+    for l_i in range(4):
+        v = sp_vs[l_i]
+        jv = [v[2], v[3], v[0], v[1]]
+        ip = cb.xor(*[st[idx] for idx in range(4) if jv[idx]])
+        tw = cb.mul(xw[sp_x_idx[l_i]], ip)
+        for idx in range(4):
+            if v[idx]:
+                st[idx] = cb.xor(st[idx], tw)
+    out_sp = cb.xor(cb.mul(st[0], st[2]), cb.mul(st[1], st[3]))
+
+    circ = cb.build([cb.xor(out_e, out_sp)])
+    assert circ.n == 12 and circ.s == 18 and circ.m == 1
+
+    tt = circ.truth_table()[:, 0].reshape((64, 64)).T
+    for xm in range(64):
+        assert tt[xm, 0] == 0
+        g_row = [tt[xm, 1 << j] for j in range(6)]
+        for ym in range(64):
+            exp = 0
+            for j in range(6):
+                if (ym >> j) & 1:
+                    exp ^= g_row[j]
+            assert tt[xm, ym] == exp
+    grad_tab = np.array([[tt[xm, 1 << j] for j in range(6)] for xm in range(64)], dtype=np.uint8)
+    assert gf2_rank(grad_tab.T) == 6
+    anf_g = grad_tab.copy()
+    for b in range(6):
+        st_b = 1 << b
+        for m_i in range(64):
+            if m_i & st_b:
+                anf_g[m_i] ^= anf_g[m_i ^ st_b]
+    assert max(m_i.bit_count() for m_i in range(64) if np.any(anf_g[m_i])) >= 5
+    return circ
+
+
+@register_litmus(
+    "THM-33.1",
+    "Promise-Free Expansion G=M^T gamma* (D2), Cayley-Neumann/Darboux Identity, 2T-Unfolded Adjoint Resolvent & Unified Congruence-Lagrangian O(s) Compiler on Counterexample D5 (E' & LT-G64)",
+)
+def test_thm_33_1() -> None:
+    sig_e, H_163, _, _, sp_vs, sp_x_idx = _lt_g64_spec()
+    rng = np.random.default_rng(3301)
+
+    # 1. Verify Cayley-Neumann K + K^T = K^T (L + L^T) K and Cayley-Darboux v^T K v = u^T (I + L^T) u:
+    for _ in range(40):
+        r = 10
+        L = np.tril(rng.integers(0, 2, size=(r, r), dtype=np.uint8), -1)
+        d_vec = rng.integers(0, 2, size=r, dtype=np.uint8)
+        D = np.diag(d_vec)
+        M_mat = (np.eye(r, dtype=np.uint8) ^ (D @ L & 1)) & 1
+        Minv = np.eye(r, dtype=np.uint8)
+        for col in range(r):
+            u = np.zeros(r, dtype=np.uint8)
+            for i in range(r):
+                s = 1 if i == col else 0
+                if i > 0:
+                    s ^= int(np.dot(M_mat[i, :i], u[:i])) & 1
+                u[i] = s
+            Minv[:, col] = u
+        K = (Minv @ D) & 1
+        Om = L ^ L.T
+        assert np.array_equal(K ^ K.T, (K.T @ Om @ K) & 1)
+        v = rng.integers(0, 2, size=r, dtype=np.uint8)
+        u = (K @ v) & 1
+        assert (int(v @ K @ v) & 1) == ((int(u @ u) ^ int(u @ L.T @ u)) & 1)
+
+    # 2. Verify Theorem D2 promise-free expansion G(x) = M(x)^T gamma*(x) & complete 255-mask E' (D5) 2T-unfolded audit:
+    m_e, T_e, N_e = 4, 4, 8
+    alpha_e = np.array([
+        [0, 1, 1, 0, 0, 1, 1, 1],
+        [0, 0, 1, 1, 1, 0, 0, 0],
+        [1, 0, 1, 1, 0, 0, 0, 1],
+        [0, 1, 1, 0, 0, 1, 1, 1],
+    ], dtype=np.uint8)
+    for x in range(8):
+        assert ((1 ^ int(alpha_e[2, x])) & (1 ^ int(alpha_e[0, x]) ^ int(alpha_e[1, x]))) == 0
+    E_mat = np.zeros((N_e, N_e), dtype=np.uint8)
+    for t in range(T_e):
+        for c in sig_e[t]:
+            E_mat[m_e + t, c] = 1
+    Ms_e = []
+    for x in range(8):
+        M = np.zeros((N_e, m_e), dtype=np.uint8)
+        M[:m_e, :m_e] = np.eye(m_e, dtype=np.uint8)
+        for t in range(T_e):
+            if alpha_e[t, x]:
+                for c in sig_e[t]:
+                    M[m_e + t] ^= M[c]
+        Ms_e.append(M)
+
+    def d2_gamma_star(H_in: np.ndarray, x: int) -> Tuple[np.ndarray, int]:
+        Hk = H_in.copy() & 1
+        gam = np.diag(Hk).copy() & 1
+        max_k = 0
+        for k_step in range(1, T_e + 2):
+            Kk = Hk ^ Hk.T
+            Hn = np.zeros((N_e, N_e), dtype=np.uint8)
+            for a in range(N_e):
+                for b in range(max(m_e, a + 1), N_e):
+                    if alpha_e[b - m_e, x] and Kk[a, b]:
+                        Hn[a] ^= E_mat[b]
+            Hk = Hn
+            if np.any(np.diag(Hk)):
+                max_k = k_step
+            gam ^= np.diag(Hk)
+            if k_step == T_e + 1:
+                assert not np.any(Hk)
+        return gam, max_k
+
+    for _ in range(15):
+        Hr = rng.integers(0, 2, size=(N_e, N_e), dtype=np.uint8)
+        for x in range(8):
+            gs, _ = d2_gamma_star(Hr, x)
+            assert np.array_equal(np.diag((Ms_e[x].T @ Hr @ Ms_e[x]) & 1), (Ms_e[x].T @ gs) & 1)
+
+    K_163 = H_163 ^ H_163.T
+    UpK = np.triu(K_163, 1)[:, m_e:]
+    max_k_163 = 0
+    G_163 = np.zeros((8, m_e), dtype=np.uint8)
+    for x in range(8):
+        Wx = (Ms_e[x].T @ H_163 @ Ms_e[x]) & 1
+        assert np.array_equal(Wx, Wx.T)
+        gs, mk = d2_gamma_star(H_163, x)
+        max_k_163 = max(max_k_163, mk)
+        G_163[x] = (Ms_e[x].T @ gs) & 1
+        for s_bit in (0, 1):
+            cand = (Ms_e[x].T @ ((UpK @ (s_bit * alpha_e[:, x])) & 1)) & 1
+            assert not np.array_equal(cand, G_163[x])
+    assert max_k_163 == 4
+
+    # Verify 2T=8 adjoint unfolding on H_163 satisfies G_163(x) = M_8(x)^T c_0 for a single constant c_0 in F_2^12!
+    N2_e = m_e + 2 * T_e
+    eta_e = np.zeros((T_e, N2_e), dtype=np.uint8)
+    eta_e[:, :m_e] = H_163[m_e:, :m_e]
+    eta_e[:, m_e : m_e + T_e] = H_163[m_e:, m_e:]
+    sigs_2e = [list(s) for s in sig_e]
+    alist_2e = []
+    for bs, t in enumerate(range(T_e - 1, -1, -1)):
+        wi = m_e + T_e + bs
+        sigs_2e.append([c for c in range(wi) if eta_e[t, c]])
+        alist_2e.append(t)
+        for c in sig_e[t]:
+            if c >= m_e:
+                eta_e[c - m_e, wi] ^= 1
+    am_2e = np.vstack([alpha_e, alpha_e[alist_2e, :]])
+    A_c0 = np.zeros((32, N2_e), dtype=np.uint8)
+    b_c0 = G_163.reshape(32)
+    for x in range(8):
+        M2 = np.zeros((N2_e, m_e), dtype=np.uint8)
+        M2[:m_e, :m_e] = np.eye(m_e, dtype=np.uint8)
+        for t in range(2 * T_e):
+            if am_2e[t, x]:
+                for c in sigs_2e[t]:
+                    M2[m_e + t] ^= M2[c]
+        A_c0[4 * x : 4 * (x + 1), :] = M2.T
+    assert gf2_rank(A_c0) == gf2_rank(np.hstack([A_c0, b_c0[:, None]]))
+
+    # 3. Compile LT-G64 gradient in 12 < 18 AND gates via Theorem 33.1b Unified Congruence + Singular-Lagrangian + Semantic-E' Compiler:
+    circ64 = test_lt_g64()
+    tt64 = circ64.truth_table()[:, 0].reshape((64, 64)).T
+    grad64 = np.array([[tt64[xm, 1 << j] for j in range(6)] for xm in range(64)], dtype=np.uint8)
+
+    cb = CircuitBuilder("Thm33_1_LTG64_UnifiedCompiler", 6)
+    xw = [cb.inp(i) for i in range(6)]
+    g1 = cb.mul(xw[0], xw[1])
+    g2 = cb.mul(xw[0], xw[2])
+    g3 = cb.mul(g1, xw[2])
+    a0 = cb.xor(xw[0], xw[1], g3)
+    a1 = cb.xor(xw[1], xw[2], g2, g3)
+    a2 = cb.xor(cb.const(1), xw[0], xw[2], g1, g2)
+    a01 = cb.mul(a0, a1)
+    a02 = cb.mul(a0, a2)
+    ge_w = [
+        cb.xor(a0, a01),
+        cb.xor(a02, a01),
+        a01,
+        cb.xor(cb.const(1), a02),
+    ]
+    Q_std = np.array([[0, 0, 1, 0], [0, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0]], dtype=np.uint8)
+    alpha_sp = [cb.const(0), cb.const(0), cb.const(0), cb.const(0)]
+    for l_i in range(3, -1, -1):
+        v = sp_vs[l_i]
+        qv = int(v @ Q_std @ v) & 1
+        av = cb.xor(*[alpha_sp[idx] for idx in range(4) if v[idx]])
+        gb = cb.mul(xw[sp_x_idx[l_i]], cb.xor(cb.const(1 ^ qv), av))
+        jv = [v[2], v[3], v[0], v[1]]
+        for idx in range(4):
+            if jv[idx]:
+                alpha_sp[idx] = cb.xor(alpha_sp[idx], gb)
+    eta = [ge_w[0], ge_w[1], ge_w[2], ge_w[3], alpha_sp[0], alpha_sp[1]]
+    b2 = cb.mul(xw[5], cb.xor(eta[0], eta[3], eta[5]))
+    b1 = cb.mul(xw[4], cb.xor(eta[2], eta[4], b2))
+    b0 = cb.mul(xw[3], cb.xor(eta[1], eta[3], b1))
+    out_grad = [
+        cb.xor(eta[0], b0),
+        cb.xor(eta[1], b1),
+        cb.xor(eta[2], b2),
+        cb.xor(eta[3], b2),
+        cb.xor(eta[4], b0),
+        cb.xor(eta[5], b0, b1),
+    ]
+    comp = cb.build(out_grad)
+    assert comp.s == 12 and comp.s < circ64.s
+    assert np.array_equal(comp.truth_table(), grad64)
+    return None
+
+
+def _lt_g65_spec():
+    r = 7
+    edges = [(0, 5), (0, 1), (0, 6), (5, 1), (5, 6), (1, 2), (6, 2), (2, 3), (3, 4), (4, 0), (4, 5)]
+    J4 = np.array([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]], dtype=np.uint8)
+    v_a = np.array([[1], [1], [1], [0]], dtype=np.uint8)
+    v_b = np.array([[0], [1], [1], [1]], dtype=np.uint8)
+    sp_a = (np.eye(4, dtype=np.uint8) ^ ((v_a @ (v_a.T @ J4 & 1)) & 1)) & 1
+    sp_b = (np.eye(4, dtype=np.uint8) ^ ((v_b @ (v_b.T @ J4 & 1)) & 1)) & 1
+    g_mat = np.eye(14, dtype=np.uint8)
+    idx_m0 = [0, 1, 10, 11]
+    idx_m1 = [2, 3, 12, 13]
+    g_mat[np.ix_(idx_m0, idx_m0)] = (sp_a @ sp_b) & 1
+    g_mat[np.ix_(idx_m1, idx_m1)] = (sp_b @ sp_a) & 1
+    gl2 = np.array([[1, 1], [1, 0]], dtype=np.uint8)
+    for pv in (2, 3, 4):
+        g_mat[2 * pv : 2 * pv + 2, 2 * pv : 2 * pv + 2] = gl2
+    return r, edges, g_mat
+
+
+@register_litmus(
+    "LT-G65",
+    "Mixed Gallai-Modular Prime-Blowup (C_5 with true-twin K_2 {0,5} & false-twin I_2 {1,6}) exact-deg-3 (Omega_4=0) AND-depth-2 circuit (N=14, s=24; R_{Lambda^3}<=8 via THM-33.2)",
+)
+def test_lt_g65() -> XorAndCircuit:
+    r, _, g_mat = _lt_g65_spec()
+    N = 2 * r
+    cb = CircuitBuilder("LT-G65_GallaiModular_PrimeBlowup_ExactDeg3", N)
+    xw = [cb.inp(i) for i in range(N)]
+
+    def build_half(wires):
+        q = [cb.mul(wires[2 * i], wires[2 * i + 1]) for i in range(r)]
+        qm0 = cb.xor(q[0], q[5])
+        qm1 = cb.xor(q[1], q[6])
+        d1 = cb.mul(q[0], q[5])
+        d2 = cb.mul(qm0, cb.xor(qm1, q[4]))
+        d3 = cb.mul(qm1, q[2])
+        d4 = cb.mul(q[2], q[3])
+        d5 = cb.mul(q[3], q[4])
+        return cb.xor(d1, d2, d3, d4, d5)
+
+    gxw = [cb.xor(*[xw[j] for j in range(N) if g_mat[i, j]]) for i in range(N)]
+    circ = cb.build([cb.xor(build_half(xw), build_half(gxw))])
+    assert circ.n == 14 and circ.s == 24 and circ.m == 1
+
+    anf = circ.truth_table()[:, 0].copy()
+    for b in range(N):
+        st = 1 << b
+        for m_i in range(1 << N):
+            if m_i & st:
+                anf[m_i] ^= anf[m_i ^ st]
+    degs = {m_i.bit_count() for m_i in range(1 << N) if anf[m_i]}
+    assert max(degs) == 3 and 3 in degs
+    return circ
+
+
+@register_litmus(
+    "THM-33.2",
+    "Gallai Twin-Module Divisibility Law |D(Phi_{4,S})|=sum_c(2^{2|M_c|}-1), Stabilizer Factorization & Unified o(s^2) Exact-Deg-3 AND-Depth-2 Bound on LT-G65",
+)
+def test_thm_33_2() -> None:
+    def count_divisibility_locus(r_v: int, ed_list: List[Tuple[int, int]]) -> int:
+        n_v = 2 * r_v
+        forms = set()
+        for u, v in ed_list:
+            forms.symmetric_difference_update({tuple(sorted((2 * u, 2 * u + 1, 2 * v, 2 * v + 1)))})
+        cnt = 0
+        for mask in range(1, 1 << n_v):
+            nz = {i for i in range(n_v) if (mask >> i) & 1}
+            f3 = set()
+            for t in forms:
+                for p in range(4):
+                    if t[p] in nz:
+                        f3.symmetric_difference_update({t[:p] + t[p + 1:]})
+            if not f3:
+                cnt += 1
+                continue
+            cand4 = {tuple(sorted(t3 + (x,))) for t3 in f3 for x in range(n_v) if x not in t3}
+            rows = []
+            for t4 in cand4:
+                row = [0] * n_v
+                for p in range(4):
+                    if (t4[:p] + t4[p + 1:]) in f3:
+                        row[t4[p]] ^= 1
+                if any(row):
+                    rows.append(row)
+            if gf2_rank(np.array(rows, dtype=np.uint8)) < n_v:
+                cnt += 1
+        return cnt
+
+    # Verify exact Gallai–Leaf modular law across House (15), K_{2,3} false-twins (78), Wheel W_4 (33), P_4 leaf-stems (30), and C_5 true-twin blowup (27):
+    assert count_divisibility_locus(5, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 4), (1, 4)]) == 15
+    assert count_divisibility_locus(5, [(0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4)]) == 78
+    assert count_divisibility_locus(5, [(1, 2), (2, 3), (3, 4), (4, 1), (0, 1), (0, 2), (0, 3), (0, 4)]) == 33
+    assert count_divisibility_locus(4, [(0, 1), (1, 2), (2, 3)]) == 30
+    assert count_divisibility_locus(6, [(0, 5), (0, 1), (5, 1), (1, 2), (2, 3), (3, 4), (4, 0), (4, 5)]) == 27
+
+    r_65, edges_65, g_65 = _lt_g65_spec()
+    circ65 = test_lt_g65()
+    anf = circ65.truth_table()[:, 0].copy()
+    for b in range(14):
+        st = 1 << b
+        for m_i in range(1 << 14):
+            if m_i & st:
+                anf[m_i] ^= anf[m_i ^ st]
+
+    l_vecs = np.array([g_65[2 * i] & g_65[2 * i + 1] for i in range(r_65)], dtype=np.uint8)
+    adj_65 = np.zeros((r_65, r_65), dtype=np.uint8)
+    for u, v in edges_65:
+        adj_65[u, v] = 1
+        adj_65[v, u] = 1
+    drift_anf = np.zeros(1 << 14, dtype=np.uint8)
+    wedges_used = 0
+    for i in range(r_65):
+        xi = np.zeros(14, dtype=np.uint8)
+        for j in range(r_65):
+            if adj_65[i, j]:
+                xi ^= l_vecs[j]
+        xi[2 * i] = 0
+        xi[2 * i + 1] = 0
+        if np.any(xi):
+            wedges_used += 1
+            pair_mask = (1 << (2 * i)) | (1 << (2 * i + 1))
+            for k in range(14):
+                if xi[k]:
+                    drift_anf[pair_mask | (1 << k)] ^= 1
+
+    rem_cubics = [m_i for m_i in range(1 << 14) if m_i.bit_count() == 3 and (anf[m_i] ^ drift_anf[m_i])]
+    m0_mask = (1 << 0) | (1 << 1) | (1 << 10) | (1 << 11)
+    assert len(rem_cubics) > 0 and all((m_i & ~m0_mask) == 0 for m_i in rem_cubics)
+    assert wedges_used + 1 <= 8
+    return None
+
+
+@register_litmus(
+    "THM-33.3",
+    "Lambda^4(F_2^N) GL_N(F_2)-Invariant Singularity Kernel Bound R_{Lambda^4}>=ceil((N+4-log_2|V_1^(4)|)/4), Growing-Degree 2-Adic Lucas Separation & Probe-Entropy Ceiling",
+)
+def test_thm_33_3() -> None:
+    phi4_tw = [
+        (0, 2, 4, 7), (0, 2, 5, 6), (0, 2, 5, 7), (0, 3, 4, 6),
+        (0, 3, 4, 7), (0, 3, 5, 6), (1, 2, 4, 6), (1, 2, 4, 7),
+        (1, 2, 5, 6), (1, 3, 4, 6), (1, 3, 5, 7),
+    ]
+    orbits = [
+        ([], 256, 0),
+        ([(0, 1, 2, 3)], 256, 0),
+        ([(0, 1, 2, 3), (0, 1, 4, 5)], 64, 0),
+        ([(0, 1, 2, 3), (0, 4, 5, 6)], 30, 0),
+        ([(0, 1, 2, 3), (4, 5, 6, 7)], 31, 0),
+        (phi4_tw, 1, 1),
+    ]
+
+    # Verify Koszul (1|3) and (2|2) flattenings are identical (8, 12) on Phi_4^rat and Phi_4^tw:
+    all3 = list(combinations(range(8), 3))
+    idx3 = {t: i for i, t in enumerate(all3)}
+    all2 = list(combinations(range(8), 2))
+    idx2 = {t: i for i, t in enumerate(all2)}
+    for f4_chk in ([(0, 1, 2, 3), (4, 5, 6, 7)], phi4_tw):
+        M13 = np.zeros((8, len(all3)), dtype=np.uint8)
+        M22 = np.zeros((len(all2), len(all2)), dtype=np.uint8)
+        for t in f4_chk:
+            for p in range(4):
+                M13[t[p], idx3[t[:p] + t[p + 1:]]] ^= 1
+            for p1, p2 in combinations(range(4), 2):
+                rem = [t[k] for k in range(4) if k != p1 and k != p2]
+                M22[idx2[(t[p1], t[p2])], idx2[(rem[0], rem[1])]] ^= 1
+        assert (gf2_rank(M13), gf2_rank(M22)) == (8, 12)
+
+    def eval_v1_4_and_upsilon(f4_list: List[Tuple[int, int, int, int]]) -> Tuple[int, int]:
+        v1_cnt = 0
+        for vm in range(256):
+            f3 = set()
+            for t in f4_list:
+                for p in range(4):
+                    if (vm >> t[p]) & 1:
+                        f3.symmetric_difference_update({t[:p] + t[p + 1:]})
+            if not f3:
+                v1_cnt += 1
+                continue
+            f3l = list(f3)
+            ok = True
+            for um in range(256):
+                M2 = np.zeros((8, 8), dtype=np.uint8)
+                for t3 in f3l:
+                    for p in range(3):
+                        if (um >> t3[p]) & 1:
+                            a, b = t3[:p] + t3[p + 1:]
+                            M2[a, b] ^= 1
+                            M2[b, a] ^= 1
+                nz = np.nonzero(M2)
+                if len(nz[0]) > 0:
+                    i0, j0 = int(nz[0][0]), int(nz[1][0])
+                    proj = (M2[:, j0 : j0 + 1] & M2[i0 : i0 + 1, :]) ^ (M2[:, i0 : i0 + 1] & M2[j0 : j0 + 1, :])
+                    if not np.array_equal(M2, proj):
+                        ok = False
+                        break
+            if ok:
+                v1_cnt += 1
+        ups = 1 ^ (((v1_cnt - 1) >> 4) & 1)
+        return v1_cnt, ups
+
+    for f4, exp_v1, exp_ups in orbits:
+        assert eval_v1_4_and_upsilon(f4) == (exp_v1, exp_ups)
+
+    rng = np.random.default_rng(3303)
+    while True:
+        G8 = rng.integers(0, 2, size=(8, 8), dtype=np.uint8)
+        if gf2_rank(G8) == 8:
+            break
+    all4 = list(combinations(range(8), 4))
+    pulled = set()
+    for t in phi4_tw:
+        sub4 = G8[list(t), :]
+        for q4 in all4:
+            if gf2_rank(sub4[:, list(q4)]) == 4:
+                pulled.symmetric_difference_update({q4})
+    assert eval_v1_4_and_upsilon(list(pulled)) == (1, 1)
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -7446,7 +7942,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G63 & THM-21.1..32.4) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G65 & THM-21.1..33.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
