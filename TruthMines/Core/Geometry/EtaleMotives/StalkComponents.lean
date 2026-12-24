@@ -55,7 +55,7 @@ theorem mem_genericPoints_iff_coheight_zero (x : X) :
   have he : x = (y : X) := ((Scheme.le_iff_specializes.mp (coheight_eq_zero.mp h hxy)).antisymm (Scheme.le_iff_specializes.mp hxy)).eq
   exact he ▸ y.2
 
-private theorem coheight_zero_image_iff {V Y : Scheme.{u}} (f : V ⟶ Y)
+theorem coheight_zero_image_iff {V Y : Scheme.{u}} (f : V ⟶ Y)
     [AlgebraicGeometry.Flat f] [IsPreimmersion f] (z : V) :
     coheight (f z) = 0 ↔ coheight z = 0 := by
   constructor
@@ -97,7 +97,7 @@ def stalkMinimalComponents (x : X) :
       (fromSpecStalk_generic_iff x p).mp (hp ▸ η.1.2)
     exact ⟨⟨p.asIdeal,hm⟩,Subtype.ext (Subtype.ext hp)⟩
 
-private theorem length_of_ringEquiv {A B : Type*} [CommRing A] [CommRing B] (e : A ≃+* B) :
+theorem length_of_ringEquiv {A B : Type*} [CommRing A] [CommRing B] (e : A ≃+* B) :
     length A A = length B B := by
   let := e.toRingHom.toAlgebra
   exact (LinearEquiv.ofBijective (Algebra.linearMap A B) e.bijective).length_eq.trans
