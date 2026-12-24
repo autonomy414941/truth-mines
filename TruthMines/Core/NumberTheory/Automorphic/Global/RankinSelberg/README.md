@@ -35,6 +35,11 @@ This is a theorem about the global integral, not an Euler factorization.
   of the adelic determinant. A common finite-order twist of both forms
   preserves the whole normalized integral; a twist of just one form gives
   the pole criterion in terms of its twisted Petersson inner product.
+* [RankOneCharacters](RankOneCharacters.lean) constructs the cuspidal vectors
+  attached to any two finite-order idele-class characters. In rank one
+  their normalized pairing is exactly Tate's scalar continuation on the
+  whole plane, scaled by the actual quotient Haar mass. With the standard
+  test its pole at one occurs if and only if the two characters are equal.
 * [UnitaryTwist](UnitaryTwist.lean) also permits any real imaginary-norm
   parameter. It identifies the twist with the actual shifted Mellin kernel.
   A pole at the unshifted point one forces both the finite character and the
