@@ -821,6 +821,32 @@ Fourier theory:
   spherical base-change fundamental lemma (Arthur–Clozel I Theorem 4.5),
   and global automorphic-induction/base-change existence remain open in
   this development. No new or first formalization claim is made.
+- [Global/CyclicBaseChange/AmbientOrbitalTrace.lean](Global/CyclicBaseChange/AmbientOrbitalTrace.lean)
+  proves the norm-one regular-elliptic geometric diagonal identity
+  underlying Arthur–Clozel I §2, Lemma 2.6 (p. 15), on actual cyclic
+  number-field adelic matrix groups. The actual global row Fourier
+  Jacobian gives `VectorHaar.map_vectorEquiv` and norm-one additive
+  Haar invariance; Blichfeldt's argument gives a uniform short vector
+  for every genuine covolume-one rational vector lattice. The regular
+  elliptic condition (irreducible rational norm characteristic
+  polynomial) gives a cyclic basis and hence compact uniform support
+  of the regular elliptic kernel on the actual norm-one rational
+  quotient. Only finitely many rational twisted classes have nonzero
+  support for a fixed compact test. On each regular elliptic class
+  the genuine rational stabilizer is the intersection with the
+  actual ambient twisted centralizer, and its norm-one quotient is
+  compact. Thus the centralizer covolume is positive and finite and
+  the actual Bochner orbital integral is absolutely convergent.
+  `integral_regularEllipticKernel_ambient_compact` expresses the
+  integral of the genuine diagonal kernel as the sum of those
+  ambient orbital integrals times their actual rational covolumes,
+  using arbitrary compatible Haar normalizations. Its rank-one
+  compactness consequence `compactSpace_normOneAutomorphicQuotient_rankOne`
+  gives compactness of the actual norm-one idele class quotient.
+  This is the regular-elliptic geometric term for compact continuous
+  tests on the norm-one group, not the singular/general central-
+  character trace formula, spectral trace identity or automorphic
+  induction/descent existence.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
   and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`
