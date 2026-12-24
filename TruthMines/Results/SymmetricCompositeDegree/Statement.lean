@@ -10,41 +10,51 @@ public import Mathlib.GroupTheory.Perm.Basic
 # Asymmetric Composite-Modulus Polynomial Degree Bound for Symmetric Boolean Functions
 
 For an integer `m ≥ 2`, every Boolean function `f : {0, 1}ⁿ → {0, 1}` admits a unique multilinear
-polynomial representation in `(ℤ/mℤ)[X₀, …, X_{n-1}]`; its total degree is the *modulo-`m` degree*
-`deg_m(f)` (`moduloDegree m f`). Bounding `deg_m(f)` for composite moduli `m` with at least two
-distinct prime factors `p` and `q` is a central problem in circuit and polynomial complexity tied to
-Barrington–Beigel–Rudich representations over `ℤ_m` and `MOD_m` / `ACC⁰` lower bounds:
+polynomial representation in `(ℤ/mℤ)[X₀, …, X_{n-1}]`; its total degree (equivalently, the minimum
+total degree of any polynomial over `ℤ/mℤ` agreeing with `f` on `{0, 1}ⁿ`) is the *modulo-`m`
+degree* `deg_m(f)` (`moduloDegree m f`). Bounding `deg_m(f)` for composite moduli `m` divisible by
+at least two distinct primes `p` and `q` is a fundamental question in polynomial representations of
+Boolean functions over `ℤ_m`:
 
-* Tardos and Barrington (*Proc. 30th ACM STOC*, 1998, pp. 64–70) proved an `Ω(log n)` lower bound
-  for specific symmetric functions over composite `m`;
-* Li and Sun (*Theoret. Comput. Sci.* **814** (2020), 81–91; `https://doi.org/10.1016/j.tcs.2018.04.049`)
-  established the first linear lower bound `deg_m(f) ≥ n / (p + q)` for all non-constant symmetric
-  Boolean functions;
-* Sun, Sun, Wang, Wu, Xia, and Zheng (*On the Degree of Boolean Functions as Polynomials over `ℤ_m`*,
-  *47th International Colloquium on Automata, Languages, and Programming (ICALP 2020)*, LIPIcs
-  **168**, pp. 100:1–100:19; `https://doi.org/10.4230/LIPIcs.ICALP.2020.100`, `arXiv:1910.12458v3`)
-  proved in Theorem 3 (ICALP Theorem 1.5) that for every composite `m` divisible by distinct primes
-  `p ≠ q` and every non-constant symmetric Boolean function `f : {0, 1}ⁿ → {0, 1}`,
+* G. Tardos and D. A. M. Barrington (*Proc. 3rd Israel Symp. Theory of Computing and Systems
+  (ISTCS 1995)*, pp. 52–56; journal version *Comput. Complexity* **7** (1998), 99–108,
+  `https://doi.org/10.1007/PL00001597`) proved an `Ω(log n)` degree lower bound for *weak*
+  representation of `OR_n` modulo `6`;
+* Q. Li and X. Sun (*Theoret. Comput. Sci.* **818** (2020), 32–40,
+  `https://doi.org/10.1016/j.tcs.2018.04.049`; conference version *COCOON 2017*) established the
+  first linear lower bound `deg_m(f) ≥ n / (p + q)` for exact representations of all non-constant
+  symmetric Boolean functions whenever distinct primes `p, q` divide `m`;
+* X. Sun, Y. Sun, J. Wang, K. Wu, Z. Xia, and Y. Zheng (*On the Degree of Boolean Functions as
+  Polynomials over `ℤ_m`*, *47th International Colloquium on Automata, Languages, and Programming
+  (ICALP 2020)*, LIPIcs **168**, pp. 100:1–100:19; `https://doi.org/10.4230/LIPIcs.ICALP.2020.100`,
+  `arXiv:1910.12458v3`) proved in Theorem 3 (ICALP Theorem 1.5) that for every composite `m`
+  divisible by distinct primes `p ≠ q` and every non-constant symmetric `f : {0, 1}ⁿ → {0, 1}`,
   `deg_m(f) ≥ n / (2 + 1 / (p - 1) + 1 / (q - 1))`, showed in Theorem 4 (ICALP Theorem 1.6) that
   `deg_m(f) ≤ n / 2 + o_m(n)` occurs infinitely often for every square-free composite `m`, and
-  conjectured in Section 5 that the leading constant in Theorem 3 can be improved to `1 / 2`.
+  conjectured in Section 5 that the leading constant in Theorem 3 can be improved to `1 / 2` for
+  every composite `m`.
 
-Sun et al.'s Theorem 3 bounds both prime factors through their base-`p` and base-`q` value-vector
-periods `π_p(f)` and `π_q(f)`, incurring both `1 / (p - 1)` and `1 / (q - 1)` period-to-degree
-losses (which caps their leading constant strictly below `1 / 3` whenever `2 ∣ m`, e.g. `2 / 7` at
-`m = 6`). By working directly in the coprime-characteristic Fourier basis of `π_q(f)`-th roots of
-unity over a splitting field of `X^{π_q(f)} - 1` in characteristic `p`, we prove the sharp
-period–degree inequality `deg_p(f) + π_q(f) ≥ n + 2` (bypassing base-`p` periodization) and combine
-it with the base-`q` Mahler–Kronecker rank lower bound `2 · deg_q(f) ≥ n ∨ q · deg_q(f) ≥ (q - 1) · π_q(f)`
-to obtain the strict improvement
+Sun et al.'s proof of Theorem 3 combines the Fine–Wilf Periodicity Lemma (their Lemma 6,
+`π_p(f) + π_q(f) > n + 2`) with their base-prime period–degree bound (Lemma 7 in `arXiv:1910.12458v3`
+Section 4.2 = ICALP Lemma 4.5, `deg_r(f) ≥ min(n / 2, (1 - 1 / r) π_r(f))`) at *both* primes `p`
+and `q`, incurring both `1 / (p - 1)` and `1 / (q - 1)` period-to-degree losses (which caps the
+resulting constant strictly below `1 / 3` whenever the chosen prime pair includes `2`, e.g. for
+`m = 2q`).
+
+The new mathematical ingredient formalized here is the sharp mixed period–degree inequality
+`deg_p(f) + π_q(f) ≥ n + 2` for distinct primes `p ≠ q` (attained e.g. at `m = 6, n = 6` for
+`F(w) = [w ≡ 0 mod 3]`, where `deg_2(f) = 5` and `π_3(f) = 3`), proved by finite-difference descent
+over `ℤ/pℤ` using invertibility of `π_q(f)` modulo `p` without passing through `π_p(f)`. Combining
+`deg_p(f) + π_q(f) ≥ n + 2` with Sun et al.'s Lemma 7 at `q` alone yields
 
 `n ≤ 2 * deg_m(f) ∨ (q - 1) * (n + 2) ≤ (2 * q - 1) * deg_m(f)`
 
-for every composite `m ≥ 2` divisible by distinct primes `p ≠ q` and every non-constant symmetric
-Boolean function `f`. Choosing `q` to be the larger prime factor eliminates the `1 / (p - 1)`
-denominator term across all prime pairs `p < q` (raising the leading constant for `m = 6` from
-`2 / 7` to `2 / 5`, and converging to the conjectured `1 / 2` constant of Sun et al. Section 5 as
-the largest prime factor `q` of `m` grows, even for even `m = 2q`).
+(equivalently `deg_m(f) ≥ min(⌈n / 2⌉, ⌈(q - 1)(n + 2) / (2q - 1)⌉)`), which implies Sun et al.'s
+Theorem 3 for every `n` and strictly improves its leading constant across every pair of distinct
+primes `p < q` (`2/7 → 2/5` at `m = 6`, `4/13 → 4/9` at `m = 10`, `4/11 → 4/9` at `m = 15`,
+`12/29 → 6/13` at `m = 35`), removing the dependence on the smaller prime `p` (so along `m = 2q` as
+`q → ∞` the leading constant tends to `1 / 2`, while the `1 / 2` conjecture for each fixed composite
+`m` remains open).
 -/
 
 @[expose] public section
