@@ -1017,7 +1017,12 @@ periods or claim about a Selmer group.
 continuous cohomology and the all-place p-primary Selmer comparison. It
 identifies the genuine filtered limits and proves the p-primary Kummer,
 Selmer, and Sha exact sequence, with the rational term presented as the
-direct limit of actual rational point quotients. See [the scope and
+direct limit of actual rational point quotients.
+[Selmer/Control.lean](Selmer/Control.lean) proves the finite-layer Galois
+control theorem for `pointPrimarySelmer` across any finite Galois extension of
+Core number fields (unconditional kernel and cokernel finiteness, vanishing of
+local obstructions outside the finite exceptional set, and `p`-group
+injectivity/bijectivity criteria). See [the scope and
 references](Selmer/README.md).
 
 
@@ -1083,3 +1088,33 @@ of topologies uses the affine-coordinate compactification above. [Tate, Bourbaki
 §1 (1.4)](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4)
 instead counts the whole special fiber of the Néron model. We do not formalize
 that component-group comparison, an index algorithm, or the global BSD formula.
+
+[LocalReduction/LangTheorem.lean](LocalReduction/LangTheorem.lean) proves
+Lang's theorem (`langPointEndo_surjective`: surjectivity of `Frob_q - id` on
+geometric points of an elliptic Weierstrass curve over any finite field `k`,
+following Lang, *Amer. J. Math.* 78 (1956), Corollary to Theorem 1), together
+with the resulting vanishing of `H¹(Gal(L/k), W(L))` (`frobCyclicH1_subsingleton`,
+`finiteFieldPointH1_subsingleton`) and surjectivity of the Galois point trace
+(`finiteFieldPointTrace_surjective`) for every finite Galois extension `L / k`
+of finite fields, sharing `nativeAffinePointFinite` from
+[LocalReduction/FiniteFieldPoints.lean](LocalReduction/FiniteFieldPoints.lean)
+with `LocalReduction/GaugeMeasure.lean`.
+
+[LocalReduction/PrimeToPDivisibility.lean](LocalReduction/PrimeToPDivisibility.lean)
+proves first-order ultrametric Newton divisibility on the native formal
+identity disc (`nativeFormalDisc_exists_nsmul_of_norm_lt_sq`,
+`nativeFormalDiscMulEquiv_of_algClosed`, `placeNativeFormalDiscMulEquiv`:
+multiplication by `n` is an additive automorphism of `E₁(K_v)` whenever the
+residue characteristic does not divide `n`, Silverman Propositions IV.2.3,
+IV.3.2(b), and VII.2.2), finiteness of `[W(K_v) : n W(K_v)]` at every finite
+completion for `n ≠ 0` (`place_finite_quotient_nsmul`), unconditional
+finiteness of `H¹(Gal(L_w / K_v), W(L_w))` at every finite or archimedean
+place of a finite Galois extension of number fields
+(`finite_localCompletionH1`), vanishing of odd-order archimedean local `H¹`
+torsion (`archimedean_localCompletionH1_odd_torsion_eq_zero`), and vanishing
+of `p`-primary torsion in `H¹(Gal(L_w / K_v), W(L_w))` at every unramified
+finite place of residue characteristic prime to `p` where the given Weierstrass
+equation has integral coefficients and unit discriminant (`integralGoodModelAt`;
+`unramifiedGoodReduction_localCompletionH1_primaryTorsion_eq_zero`, Mazur,
+*Invent. Math.* 18 (1972), Proposition 4.3 and Corollary 4.4; Milne,
+*Arithmetic Duality Theorems*, Proposition I.3.8).

@@ -25,6 +25,9 @@ particular `g` fixes every point of order prime to the residue characteristic.
 
 * `norm_nativeZ_add_sub_le`: first-order additivity of the formal parameter on `E₁`, given an
   integral affine point with a unit partial derivative over the complete field `K`.
+* `nativeFormalDisc_add_approx_of_algClosed`, `nativeFormalDisc_nsmul_approx_of_algClosed`:
+  first-order additivity and `n`-fold multiplication approximations for the formal parameter on
+  `E₁` via an isometric embedding into a complete algebraically closed field.
 * `eq_zero_of_nsmul_eq_zero_of_specializesInfinity`: over a complete algebraically closed field of
   characteristic zero, a point of `E₁` killed by an integer of norm one is zero.
 * `map_eq_self_of_nsmul_sub_eq_zero`: under good reduction, a residually trivial isometric
@@ -226,6 +229,86 @@ private theorem exists_complementaryUnit_of_norm_Δ (W : WeierstrassCurve K) [W.
   · exact ⟨false, (affineComplementaryUnit_iff W X Y false).mpr h⟩
   · exact ⟨true, (affineComplementaryUnit_iff W X Y true).mpr h⟩
 
+/-- First-order additivity of the formal parameter `z = -x/y` on the identity residue disc
+of an integral Weierstrass equation over any nonarchimedean field `K` embedding isometrically
+into a complete algebraically closed characteristic-zero field `F`. -/
+theorem nativeFormalDisc_add_approx_of_algClosed
+    {F : Type*} [NontriviallyNormedField F] [IsUltrametricDist F]
+    [CompleteSpace F] [IsAlgClosed F] [CharZero F]
+    (f : K →+* F) (hnorm : ∀ x, ‖f x‖ = ‖x‖) (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral O]
+    {A B : W.toAffine.Point}
+    (hA : nativeProjectiveSpecializesInfinity W A)
+    (hB : nativeProjectiveSpecializesInfinity W B) :
+    ‖nativeZ W (A + B) - (nativeZ W A + nativeZ W B)‖ ≤
+      max ‖nativeZ W A‖ ‖nativeZ W B‖ ^ 2 := by
+  classical
+  let _ : Algebra K F := f.toAlgebra
+  let V := W.baseChange F
+  have _ : V.IsElliptic := by dsimp [V]; infer_instance
+  let φ : W.toAffine.Point →+ V.toAffine.Point := baseChangePointHom F W
+  let OF := integers F
+  have _ : V.IsIntegral OF := isIntegral_baseChange_of_isometry f hnorm W
+  have hV : (V.integralModel OF).map (algebraMap OF F) = V := baseChange_integralModel_eq OF V
+  obtain ⟨X₀, Y₀, hEq₀, hgrad₀⟩ :=
+    exists_integral_smooth_affinePoint_of_algClosed (V.integralModel OF)
+  rw [hV] at hEq₀ hgrad₀
+  have hP₀ : V.toAffine.Nonsingular (X₀ : F) (Y₀ : F) :=
+    V.toAffine.equation_iff_nonsingular.mp hEq₀
+  have hcompat (P : W.toAffine.Point) :
+      nativeProjectiveSpecializesInfinity W P → nativeProjectiveSpecializesInfinity V (φ P) :=
+    (nativeProjectiveSpecializesInfinity_baseChange_iff f hnorm W P).mpr
+  have hparam (P : W.toAffine.Point) : nativeZ V (φ P) = f (nativeZ W P) :=
+    nativeZ_baseChangePointHom f W P
+  have hAB : nativeProjectiveSpecializesInfinity W (A + B) :=
+    (nativeFormalDisc_add_isometry_of_algClosed f hnorm W).1 A B hA hB
+  have hcompatAB : nativeProjectiveSpecializesInfinity V (φ A + φ B) := by
+    rw [← map_add]
+    exact hcompat (A + B) hAB
+  have hq := norm_nativeZ_add_sub_le V (mem_integers.mp X₀.property)
+    (mem_integers.mp Y₀.property) hP₀ hgrad₀ (hcompat A hA) (hcompat B hB) hcompatAB
+  rw [sub_sub] at hq
+  rw [← map_add φ A B, hparam, hparam, hparam, ← map_add f, ← map_sub f,
+    hnorm, hnorm, hnorm] at hq
+  exact hq
+
+/-- Formal-parameter `[n]`-multiplication estimate on the identity residue disc:
+`‖z(n • A) - n · z(A)‖ ≤ ‖z(A)‖²` and `‖z(n • A)‖ ≤ ‖z(A)‖`. -/
+theorem nativeFormalDisc_nsmul_approx_of_algClosed
+    {F : Type*} [NontriviallyNormedField F] [IsUltrametricDist F]
+    [CompleteSpace F] [IsAlgClosed F] [CharZero F]
+    (f : K →+* F) (hnorm : ∀ x, ‖f x‖ = ‖x‖) (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral O]
+    (n : ℕ) {A : W.toAffine.Point} (hA : nativeProjectiveSpecializesInfinity W A) :
+    ‖nativeZ W (n • A) - (n : K) * nativeZ W A‖ ≤ ‖nativeZ W A‖ ^ 2 ∧
+      ‖nativeZ W (n • A)‖ ≤ ‖nativeZ W A‖ := by
+  let E₁ := nativeFormalDisc_of_algClosed f hnorm W
+  have hAmem : A ∈ E₁ := hA
+  induction n with
+  | zero =>
+    simp [nativeZ]
+  | succ m ihm =>
+    rcases ihm with ⟨hquad_m, hnorm_m⟩
+    have hm_mem : m • A ∈ E₁ := E₁.nsmul_mem hAmem m
+    have hstep := nativeFormalDisc_add_approx_of_algClosed f hnorm W hm_mem hA
+    rw [max_eq_right hnorm_m] at hstep
+    have hquad_succ :
+        ‖nativeZ W ((m + 1) • A) - ((m + 1 : ℕ) : K) * nativeZ W A‖ ≤ ‖nativeZ W A‖ ^ 2 := by
+      rw [succ_nsmul, Nat.cast_add, Nat.cast_one]
+      rw [show nativeZ W (m • A + A) - ((m : K) + 1) * nativeZ W A =
+          (nativeZ W (m • A + A) - (nativeZ W (m • A) + nativeZ W A)) +
+            (nativeZ W (m • A) - (m : K) * nativeZ W A) by ring]
+      exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hstep hquad_m)
+    refine ⟨hquad_succ, ?_⟩
+    have hiso : ‖nativeZ W (m • A + A) - nativeZ W (m • A + 0)‖ =
+        ‖nativeZ W A - nativeZ W 0‖ :=
+      (nativeFormalDisc_add_isometry_of_algClosed f hnorm W).2.2 (m • A) A 0 hm_mem hA trivial
+    rw [add_zero, show nativeZ W 0 = 0 from rfl, sub_zero] at hiso
+    rw [succ_nsmul, show nativeZ W (m • A + A) =
+        (nativeZ W (m • A + A) - nativeZ W (m • A)) + nativeZ W (m • A) by ring]
+    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ hnorm_m)
+    exact hiso.le
+
 variable [CompleteSpace K] [IsAlgClosed K] [CharZero K]
 
 /-- **No prime-to-`p` torsion in the identity disc.** Over a complete algebraically closed field of
@@ -234,13 +317,6 @@ by an integer of norm one is zero. -/
 theorem eq_zero_of_nsmul_eq_zero_of_specializesInfinity (W : WeierstrassCurve K) [W.IsElliptic]
     [W.IsIntegral O] {A : W.toAffine.Point} (hA : nativeProjectiveSpecializesInfinity W A)
     {m : ℕ} (hm : ‖(m : K)‖ = 1) (h : m • A = 0) : A = 0 := by
-  have hV : (W.integralModel O).map (algebraMap O K) = W := baseChange_integralModel_eq O W
-  obtain ⟨X, Y, hQ, hgrad⟩ := exists_integral_smooth_affinePoint_of_algClosed (W.integralModel O)
-  rw [hV] at hQ hgrad
-  have hn := (W.toAffine.equation_iff_nonsingular).mp hQ
-  have hX : ‖(X : K)‖ ≤ 1 := mem_integers.mp X.property
-  have hY : ‖(Y : K)‖ ≤ 1 := mem_integers.mp Y.property
-  have hcl := (nativeFormalDisc_add_isometry_of_algClosed (RingHom.id K) (fun _ ↦ rfl) W).1
   have hz0 : nativeZ W (0 : W.toAffine.Point) = 0 := rfl
   by_contra hA0
   have hz : nativeZ W A ≠ 0 := by
@@ -249,39 +325,8 @@ theorem eq_zero_of_nsmul_eq_zero_of_specializesInfinity (W : WeierstrassCurve K)
     exact hA0 ((nativeSpecializationKernel_parameter W 0 hT).unique ⟨hA, by simpa using hz⟩
       ⟨trivial, by simpa using hz0⟩)
   have hr0 : 0 < ‖nativeZ W A‖ := norm_pos_iff.mpr hz
-  have hr1 : ‖nativeZ W A‖ < 1 :=
-    (nativeChart_small_fixed W ((nativeProjectiveSpecializesInfinity_iff W A).mp hA)).1
-  have hsq : ‖nativeZ W A‖ ^ 2 ≤ ‖nativeZ W A‖ := pow_le_of_le_one hr0.le hr1.le two_ne_zero
-  have key : ∀ k : ℕ, nativeProjectiveSpecializesInfinity W (k • A) ∧
-      ‖nativeZ W (k • A) - k * nativeZ W A‖ ≤ ‖nativeZ W A‖ ^ 2 ∧
-      ‖nativeZ W (k • A)‖ ≤ ‖nativeZ W A‖ := by
-    intro k
-    induction k with
-    | zero =>
-      rw [zero_nsmul, hz0]
-      refine ⟨trivial, ?_, ?_⟩
-      · simp only [Nat.cast_zero, zero_mul, sub_zero, norm_zero]
-        positivity
-      · rw [norm_zero]
-        exact hr0.le
-    | succ k ih =>
-      obtain ⟨hk, hk₁, hk₂⟩ := ih
-      rw [succ_nsmul]
-      have hF := hcl _ _ hk hA
-      have hc := (norm_nativeZ_add_sub_le W hX hY hn hgrad hk hA hF).trans
-        (pow_le_pow_left₀ (le_max_of_le_left (norm_nonneg _)) (max_le hk₂ le_rfl) 2)
-      have h1 : ‖nativeZ W (k • A + A) - ((k + 1 : ℕ) : K) * nativeZ W A‖ ≤
-          ‖nativeZ W A‖ ^ 2 := by
-        rw [show nativeZ W (k • A + A) - ((k + 1 : ℕ) : K) * nativeZ W A =
-            (nativeZ W (k • A + A) - nativeZ W (k • A) - nativeZ W A) +
-              (nativeZ W (k • A) - k * nativeZ W A) by push_cast; ring]
-        exact add_norm_bound hc hk₁
-      refine ⟨hF, h1, ?_⟩
-      rw [← sub_add_cancel (nativeZ W (k • A + A)) (((k + 1 : ℕ) : K) * nativeZ W A)]
-      refine add_norm_bound (h1.trans hsq) ?_
-      rw [norm_mul]
-      exact mul_le_of_le_one_left (norm_nonneg _) (IsUltrametricDist.norm_natCast_le_one K _)
-  obtain ⟨-, hm₁, -⟩ := key m
+  have hr1 : ‖nativeZ W A‖ < 1 := formalParameter_small W hA
+  have hm₁ := (nativeFormalDisc_nsmul_approx_of_algClosed (RingHom.id K) (fun _ ↦ rfl) W m hA).1
   rw [h, hz0, zero_sub, norm_neg, norm_mul, hm, one_mul] at hm₁
   have hlt : ‖nativeZ W A‖ ^ 2 < ‖nativeZ W A‖ := by
     rw [sq]

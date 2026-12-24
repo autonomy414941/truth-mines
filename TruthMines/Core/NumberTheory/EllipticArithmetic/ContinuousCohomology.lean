@@ -4,6 +4,7 @@ public import Mathlib.RepresentationTheory.Homological.ContCohomology.Functorial
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 public import Mathlib.Topology.Algebra.Group.Quotient
 public import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Continuous first cohomology and inflation–restriction
@@ -43,6 +44,17 @@ def locallyConstantCocycles (A : Rep k G) : Submodule k (cocycles₁ A) where
 /-- Continuous degree-one cohomology, canonically inside abstract H¹. -/
 def continuousClasses (A : Rep k G) : Submodule k (H1 A) :=
   (locallyConstantCocycles A).map (H1π A).hom
+
+/-- Canonical surjection from locally constant cocycles onto continuous degree-one classes. -/
+def continuousClassMk (A : Rep k G) : locallyConstantCocycles A →ₗ[k] continuousClasses A :=
+  ((H1π A).hom.comp (locallyConstantCocycles A).subtype).codRestrict _
+    (fun z => ⟨z.val, z.prop, rfl⟩)
+
+theorem continuousClassMk_surjective (A : Rep k G) :
+    Function.Surjective (continuousClassMk A) := by
+  intro x
+  obtain ⟨z, hz, he⟩ := x.prop
+  exact ⟨⟨z, hz⟩, Subtype.ext he⟩
 
 theorem mem_continuousClasses_iff (A : Rep k G) (x : H1 A) :
     x ∈ continuousClasses A ↔ ∃ z : cocycles₁ A, IsLocallyConstant (z : G → A) ∧ H1π A z = x :=
@@ -312,16 +324,13 @@ omit [DiscreteTopology A] in
 private theorem eval_orbitZero (a : A) (x : G) :
     eval₀ A (orbitZero A hact a) x = A.ρ x a := rfl
 
-private def classMap : locallyConstantCocycles (underlyingRep A) →ₗ[k]
+private abbrev classMap : locallyConstantCocycles (underlyingRep A) →ₗ[k]
     continuousClasses (underlyingRep A) :=
-  ((groupCohomology.H1π (underlyingRep A)).hom.comp (locallyConstantCocycles
-    (underlyingRep A)).subtype).codRestrict _ (fun z => ⟨z.val,z.prop,rfl⟩)
+  continuousClassMk (underlyingRep A)
 
 omit [IsTopologicalGroup G] [DiscreteTopology A] in
-private theorem classMap_surjective : Function.Surjective (classMap A) := by
-  intro x
-  obtain ⟨z,hz,he⟩ := x.prop
-  exact ⟨⟨z,hz⟩,Subtype.ext he⟩
+private theorem classMap_surjective : Function.Surjective (classMap A) :=
+  continuousClassMk_surjective (underlyingRep A)
 
 private def cycleClass : cycleKer A →ₗ[k] continuousClasses (underlyingRep A) :=
   (classMap A).comp (kernelEquiv A hact).toLinearMap
@@ -566,7 +575,7 @@ section
 variable (A : Rep.{u,u,u} k G) (N : Subgroup G) [N.Normal]
 
 omit [DiscreteTopology k] [TopologicalSpace k] [IsTopologicalGroup G] in
-private theorem quotient_orbit_locallyConstant
+public theorem quotient_orbit_locallyConstant
     (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (a : A.quotientToInvariants N) :
     IsLocallyConstant (fun x : G ⧸ N => (A.quotientToInvariants N).ρ x a) := by
@@ -615,7 +624,7 @@ variable (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
 
 omit [TopologicalSpace k] [IsTopologicalGroup G] [DiscreteTopology k] [N.Normal] in
 include horbit in
-private theorem restricted_orbit_locallyConstant (a : Rep.res N.subtype A) :
+public theorem restricted_orbit_locallyConstant (a : Rep.res N.subtype A) :
     IsLocallyConstant (fun g : N => (Rep.res N.subtype A).ρ g a) :=
   (horbit a).comp_continuous continuous_subtype_val
 
@@ -779,6 +788,23 @@ theorem nativeRestriction_eq_zero_iff (A : Rep.{w,w,w} k G)
     nativeRestriction A N x = 0 ↔ ∃ a : A, ∀ g : N, z g = A.ρ g a - a :=
   nativeH1_map_eq_zero_iff ⟨N.subtype, continuous_subtype_val⟩ (𝟙 (Rep.res N.subtype A)) hA
     (fun a => (hA a).comp_continuous continuous_subtype_val) x z hz
+
+/-- The restriction of `H¹(G, A)` to an open normal subgroup `N` of a compact group `G` has finite
+kernel whenever the `N`-invariants `A.quotientToInvariants N` are finite. -/
+theorem finite_nativeRestriction_eq_zero_of_finite_invariants [CompactSpace G]
+    (A : Rep.{w,w,w} k G) (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (N : Subgroup G) [N.Normal] (hN : IsOpen (N : Set G))
+    [Finite (A.quotientToInvariants N)] :
+    {x : nativeH1 A | nativeRestriction A N x = 0}.Finite := by
+  have : Finite (G ⧸ N) := N.quotient_finite_of_isOpen hN
+  let B := A.quotientToInvariants N
+  have hH1 : Finite (groupCohomology.H1 B) :=
+    Finite.of_surjective (fun z : groupCohomology.cocycles₁ B => groupCohomology.H1π B z)
+      fun x => groupCohomology.H1_induction_on x fun z => ⟨z, rfl⟩
+  have hdom : Finite (nativeH1 B) :=
+    Finite.of_injective _ (discreteH1Comparison B (quotient_orbit_locallyConstant A N hA)).injective
+  have hex := (native_inflation_restriction A N hA).2
+  exact (Set.finite_range (nativeInflation A N)).subset fun x hx => (hex x).mp hx
 
 end
 
