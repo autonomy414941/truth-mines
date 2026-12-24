@@ -14,6 +14,7 @@ vanish, rather than interpreting natural subtraction as zero.
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry CategoryTheory.Limits
+open scoped ZeroObject
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
 
@@ -35,7 +36,7 @@ not a zeroth cohomology group. -/
 theorem diagonalHodgeCohomologyTerm_eq_zero (M : X.Modules) {i q : ℕ} (h : i < q) :
     diagonalHodgeCohomologyTerm f M i q = 0 := by
   simp only [diagonalHodgeCohomologyTerm, ordinarySheafModuleCohomology]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-- The target group is a biproduct because its index is finite. This is
 the statement type of the comparison, not a definition of geometric Ext. -/

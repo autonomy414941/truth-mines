@@ -133,7 +133,7 @@ of its two copies. -/
 theorem envelope_isLocalization (s : A) [IsLocalization.Away s B] :
     letI : Algebra (Envelope R A) (Envelope R B) := envelopeExtension R A B
     IsLocalization.Away (s ⊗ₜ[R] s : Envelope R A) (Envelope R B) := by
-  letI : Algebra (Envelope R A) (Envelope R B) := envelopeExtension R A B
+  let : Algebra (Envelope R A) (Envelope R B) := envelopeExtension R A B
   change IsLocalization (Submonoid.powers ((envelopeDenominator R A) s)) (Envelope R B)
   rw [← Submonoid.map_powers]
   exact envelope_isLocalization_submonoid R A B (Submonoid.powers s)

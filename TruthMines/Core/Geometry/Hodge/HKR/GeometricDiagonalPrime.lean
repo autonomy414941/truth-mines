@@ -67,7 +67,7 @@ theorem chartDiagonalLocalRing_isLocalization :
     letI : Algebra (Envelope R A) (Envelope R Aₚ) := envelopeExtension R A Aₚ
     let q := (IsLocalRing.maximalIdeal Aₚ).comap (multiplication R Aₚ)
     IsLocalization.AtPrime (Localization.AtPrime q) (diagonalPrime R A p).asIdeal := by
-  letI : Algebra (Envelope R A) (Envelope R Aₚ) := envelopeExtension R A Aₚ
+  let : Algebra (Envelope R A) (Envelope R Aₚ) := envelopeExtension R A Aₚ
   let q := (IsLocalRing.maximalIdeal Aₚ).comap (multiplication R Aₚ)
   let T := Localization.AtPrime q
   have := envelope_isLocalization_submonoid R A Aₚ p.asIdeal.primeCompl
@@ -83,26 +83,42 @@ theorem chartDiagonalLocalRing_isLocalization :
 
 section OpenChart
 
-variable {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) (j : Spec (.of A) ⟶ X)
-  (hj : j ≫ f = Spec.map (CommRingCat.ofHom (algebraMap R A)))
+variable {X S : Scheme.{u}} (f : X ⟶ S) (e : Spec (.of R) ≅ S)
+  (j : Spec (.of A) ⟶ X)
+  (hj : j ≫ f = Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ e.hom)
 
 /-- The open chart of the geometric fiber square associated to an affine chart
 of the source. Its whole spectrum is used; no rectangular basis for the square is assumed. -/
 def diagonalSquareChart : Spec (.of (Envelope R A)) ⟶ pullback f f :=
   (AlgebraicGeometry.pullbackSpecIso R A A).inv ≫
-    pullback.map _ _ f f j j (𝟙 _) (by simpa using hj.symm) (by simpa using hj.symm)
+    pullback.map _ _ f f j j e.hom hj.symm hj.symm
 
-instance [IsOpenImmersion j] : IsOpenImmersion (diagonalSquareChart R A f j hj) := by
+instance [IsOpenImmersion j] : IsOpenImmersion (diagonalSquareChart R A f e j hj) := by
   unfold diagonalSquareChart
   infer_instance
+
+/-- In the chosen chart, the first scheme projection comes from the first
+factor of the tensor product, including its actual structure-sheaf map. -/
+@[reassoc] theorem diagonalSquareChart_fst :
+    diagonalSquareChart R A f e j hj ≫ pullback.fst f f =
+      Spec.map (CommRingCat.ofHom (S := Envelope R A)
+        Algebra.TensorProduct.includeLeftRingHom) ≫ j := by
+  simp [diagonalSquareChart]
+
+/-- The second projection is induced by the other tensor inclusion. -/
+@[reassoc] theorem diagonalSquareChart_snd :
+    diagonalSquareChart R A f e j hj ≫ pullback.snd f f =
+      Spec.map (CommRingCat.ofHom (R := A) (S := Envelope R A)
+        Algebra.TensorProduct.includeRight.toRingHom) ≫ j := by
+  simp [diagonalSquareChart]
 
 /-- The affine diagonal followed by the square chart agrees, as a scheme
 morphism, with the restriction of the global diagonal. -/
 theorem diagonalSquareChart_comm :
-    Spec.map (CommRingCat.ofHom (multiplication R A)) ≫ diagonalSquareChart R A f j hj =
+    Spec.map (CommRingCat.ofHom (multiplication R A)) ≫ diagonalSquareChart R A f e j hj =
       j ≫ pullback.diagonal f := by
   have h : pullback.diagonal (Spec.map (CommRingCat.ofHom (algebraMap R A))) ≫
-      pullback.map _ _ f f j j (𝟙 _) (by simpa using hj.symm) (by simpa using hj.symm) =
+      pullback.map _ _ f f j j e.hom hj.symm hj.symm =
         j ≫ pullback.diagonal f := by
     apply pullback.hom_ext <;> simp
   rw [AlgebraicGeometry.diagonal_SpecMap, Category.assoc] at h
@@ -110,10 +126,10 @@ theorem diagonalSquareChart_comm :
 
 /-- Equality of the points in the actual geometric square, not just contracted ideals. -/
 theorem diagonalSquareChart_point (p : PrimeSpectrum A) :
-    diagonalSquareChart R A f j hj (diagonalPrime R A p) =
+    diagonalSquareChart R A f e j hj (diagonalPrime R A p) =
       pullback.diagonal f (j p) := by
   exact congrArg (fun (g : Spec (.of A) ⟶ pullback f f) => g p)
-    (diagonalSquareChart_comm R A f j hj)
+    (diagonalSquareChart_comm R A f e j hj)
 
 local instance openChart_stalkMap_isIso {U V : Scheme.{u}}
     (g : U ⟶ V) [hg : IsOpenImmersion g] (z : U) : IsIso (g.stalkMap z) :=
@@ -124,8 +140,8 @@ the localization of the tensor envelope of any affine chart there. -/
 def geometricDiagonalStalkIso [IsOpenImmersion j] (p : PrimeSpectrum A) :
     (pullback f f).presheaf.stalk (pullback.diagonal f (j p)) ≅
       CommRingCat.of (Localization.AtPrime (diagonalPrime R A p).asIdeal) :=
-  (pullback f f).presheaf.stalkCongr (.of_eq (diagonalSquareChart_point R A f j hj p).symm) ≪≫
-    asIso ((diagonalSquareChart R A f j hj).stalkMap (diagonalPrime R A p)) ≪≫
+  (pullback f f).presheaf.stalkCongr (.of_eq (diagonalSquareChart_point R A f e j hj p).symm) ≪≫
+    asIso ((diagonalSquareChart R A f e j hj).stalkMap (diagonalPrime R A p)) ≪≫
     Spec.stalkIso (.of (Envelope R A)) (diagonalPrime R A p)
 
 /-- Restricting a scheme morphism to two compatible open charts
@@ -151,7 +167,7 @@ def geometricDiagonalStalkArrowIso [IsOpenImmersion j] (p : PrimeSpectrum A) :
       Arrow.mk (CommRingCat.ofHom (Localization.localRingHom
         (diagonalPrime R A p).asIdeal p.asIdeal (multiplication R A) rfl)) :=
   chartStalkArrowIso (pullback.diagonal f) (Spec.map (CommRingCat.ofHom (multiplication R A)))
-    j (diagonalSquareChart R A f j hj) (diagonalSquareChart_comm R A f j hj).symm p ≪≫
+    j (diagonalSquareChart R A f e j hj) (diagonalSquareChart_comm R A f e j hj).symm p ≪≫
     Scheme.arrowStalkMapSpecIso (CommRingCat.ofHom (multiplication R A)) p
 
 end OpenChart
