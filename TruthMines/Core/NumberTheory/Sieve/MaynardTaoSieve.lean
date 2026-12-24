@@ -10,6 +10,7 @@ public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 public import TruthMines.Core.NumberTheory.Sieve.SelbergSieve
 public import TruthMines.Core.NumberTheory.Sieve.MaynardVariational
 public import TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective
+public import TruthMines.Core.NumberTheory.Arith.Prime.PrimeCounting
 
 import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Analysis.MeanInequalitiesPow
@@ -31,10 +32,12 @@ Formalizes the arithmetic side of the Maynard–Tao multidimensional Selberg sie
    `maynardSupportFinset`, multidimensional Möbius inversion `maynardY_eq_sum_maynardLambda`,
    sieve sums `maynardS1`, `maynardS2m`, `maynardS2`, `maynardSum`, and pigeonhole criterion
    `exists_prime_tuple_count_ge_of_maynardSum_pos`.
-2. **Exact diagonalizations and remainder bounds**:
-   `g2`, `sum_divisors_g2_eq_totient`, elementary totient/`g2` tail bounds, exact diagonalization
-   of `maynardS1Main` and `maynardS2mMain` via `y` and `maynardY_m`, and remainder bounds in terms
-   of `primeAPMaxErr` via `DivisorHarmonicBounds` and Cauchy–Schwarz.
+2. **Diagonal approximations and explicit error/remainder bounds**:
+   `g2`, `sum_divisors_g2_eq_totient`, elementary totient/`g2` tail bounds, diagonal approximations
+   of `maynardS1Main` and `maynardS2mMain` by `maynardS1Diag` and `maynardS2mDiag` (via `y` and
+   `maynardYm`) with explicit cross-coordinate off-diagonal error bounds (distinguished from the
+   exact Möbius inversion `maynardY_eq_sum_maynardLambda`), and remainder bounds in terms of
+   `primeAPMaxErr` via `DivisorHarmonicBounds` and Cauchy–Schwarz.
 3. **Elementary Mertens asymptotic, level of distribution, and bounded prime gaps**:
    unconditional Dirichlet-convolution asymptotic `abs_sum_sqfree_inv_totient_sub_le` for
    $\sum_{n \le x,\,(n,q)=1} \mu(n)^2 / \varphi(n)$, explicit `HasLevelOfDistribution` hypothesis
@@ -198,7 +201,9 @@ lemma dvd_mem_maynardSupport {k : ℕ} {R : ℝ} {W : ℕ} {d s : Fin k → ℕ}
     ⟨hd1, (Nat.le_of_dvd (Finset.prod_pos fun i _ ↦ hs1 i) hpdvd).trans hsR,
       hsq.squarefree_of_dvd hpdvd, hcop.coprime_dvd_left hpdvd⟩
 
-/-- The Möbius transform `λ_d` associated to dual weights `y_r` (Maynard 2015, Eq. (5.2)). -/
+/-- The inverse Möbius transform `λ_d` associated to dual weights `y_r`
+(cf. Maynard 2015, Eq. (5.7)–(5.8), specifically (5.8) for recovering `λ_d` from `y_r`, using the
+normalization adopted in this file). -/
 @[expose] def maynardLambda (k : ℕ) (R : ℝ) (W : ℕ) (y : (Fin k → ℕ) → ℝ)
     (d : Fin k → ℕ) : ℝ :=
   if d ∈ maynardSupportFinset k R W then
@@ -213,54 +218,13 @@ private lemma moebius_apply_of_squarefree_pf {n : ℕ} (hn : Squarefree n) :
     ArithmeticFunction.cardFactors_apply, Nat.primeFactors,
     List.toFinset_card_of_nodup (Nat.squarefree_iff_nodup_primeFactorsList hn.ne_zero |>.mp hn)]
 
-private lemma sum_moebius_divisors_eq {n : ℕ} :
-    ∑ d ∈ n.divisors, (μ d : ℝ) = if n = 1 then 1 else 0 := by
-  have hZ : ∑ d ∈ n.divisors, μ d = if n = 1 then 1 else 0 := by
-    rw [← ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.moebius_mul_coe_zeta,
-      ArithmeticFunction.one_apply]
-  exact_mod_cast hZ
-
-private lemma sum_divisors_moebius_between {r s : ℕ} (hs : Squarefree s) (hrs : r ∣ s) :
-    ∑ d ∈ s.divisors, (if r ∣ d then (μ d : ℝ) else 0) = if r = s then (μ r : ℝ) else 0 := by
-  have hs0 : s ≠ 0 := hs.ne_zero
-  have hr0 : r ≠ 0 := ne_zero_of_dvd_ne_zero hs0 hrs
-  obtain ⟨q, rfl⟩ := hrs
-  have hq0 : q ≠ 0 := right_ne_zero_of_mul hs0
-  have hcop : r.Coprime q := (Nat.squarefree_mul_iff.mp hs).1
-  have hsum_eq : ∑ d ∈ (r * q).divisors, (if r ∣ d then (μ d : ℝ) else 0) =
-      (μ r : ℝ) * ∑ c ∈ q.divisors, (μ c : ℝ) := by
-    rw [Finset.mul_sum, ← Finset.sum_filter]
-    refine Finset.sum_bij (fun d _ ↦ d / r) (fun d hd ↦ ?_)
-      (fun d₁ hd₁ d₂ hd₂ heq ↦ ?_) (fun c hc ↦ ?_) (fun d hd ↦ ?_)
-    · rcases Finset.mem_filter.mp hd with ⟨hd_mem, hrd⟩
-      exact Nat.mem_divisors.mpr ⟨(Nat.div_dvd_iff_dvd_mul hrd (Nat.pos_of_ne_zero hr0)).mpr
-        (by simpa [mul_comm] using Nat.dvd_of_mem_divisors hd_mem), hq0⟩
-    · have h1 := (Finset.mem_filter.mp hd₁).2
-      have h2 := (Finset.mem_filter.mp hd₂).2
-      rw [← Nat.mul_div_cancel' h1, ← Nat.mul_div_cancel' h2, heq]
-    · have hcq := Nat.dvd_of_mem_divisors hc
-      refine ⟨r * c, Finset.mem_filter.mpr
-        ⟨Nat.mem_divisors.mpr ⟨mul_dvd_mul_left r hcq, hs0⟩, dvd_mul_right r c⟩,
-        Nat.mul_div_cancel_left c (Nat.pos_of_ne_zero hr0)⟩
-    · rcases Finset.mem_filter.mp hd with ⟨hd_mem, hrd⟩
-      have hcq : d / r ∣ q := (Nat.div_dvd_iff_dvd_mul hrd (Nat.pos_of_ne_zero hr0)).mpr
-        (by simpa [mul_comm] using Nat.dvd_of_mem_divisors hd_mem)
-      have hmul : μ (r * (d / r)) = μ r * μ (d / r) :=
-        ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime (hcop.coprime_dvd_right hcq)
-      conv_lhs => rw [← Nat.mul_div_cancel' hrd, hmul, Int.cast_mul]
-  rw [hsum_eq, sum_moebius_divisors_eq]
-  by_cases hq1 : q = 1
-  · simp [hq1]
-  · have hne : r ≠ r * q := fun h ↦ hq1 (mul_left_cancel₀ hr0 (by simpa using h.symm))
-    simp [hq1, hne]
-
 private lemma moebius_sq_of_squarefree {n : ℕ} (hn : Squarefree n) :
     (μ n : ℝ) * (μ n : ℝ) = 1 := by
   have h := ArithmeticFunction.moebius_apply_of_squarefree hn
   rw [h]; push_cast; rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
 
 /-- Exact `k`-dimensional Möbius inversion relating `maynardLambda` back to `y`
-(Maynard 2015, Eq. (5.2)). -/
+(cf. Maynard 2015, Eq. (5.7)–(5.8)). -/
 theorem maynardY_eq_sum_maynardLambda {k : ℕ} {R : ℝ} {W : ℕ} (y : (Fin k → ℕ) → ℝ)
     {r : Fin k → ℕ} (hr : r ∈ maynardSupportFinset k R W) :
     (∏ i : Fin k, (μ (r i) : ℝ) * (Nat.totient (r i) : ℝ)) *
@@ -305,8 +269,14 @@ theorem maynardY_eq_sum_maynardLambda {k : ℕ} {R : ℝ} {W : ℕ} (y : (Fin k 
         (f := fun i d ↦ if r i ∣ d then (μ d : ℝ) else 0)]
       have hfac : ∏ i : Fin k, ∑ d ∈ (s i).divisors, (if r i ∣ d then (μ d : ℝ) else 0) =
           ∏ i : Fin k, (if r i = s i then (μ (r i) : ℝ) else 0) :=
-        Finset.prod_congr rfl fun i _ ↦
-          sum_divisors_moebius_between (squarefree_coord_of_mem_maynardSupport hs i) (hrs i)
+        Finset.prod_congr rfl fun i _ ↦ by
+          have hsq := squarefree_coord_of_mem_maynardSupport hs i
+          have hmem : s i ∈ (s i).divisors := Nat.mem_divisors.mpr ⟨dvd_rfl, hsq.ne_zero⟩
+          have hrew : ∑ d ∈ (s i).divisors, (if r i ∣ d then (μ d : ℝ) else 0) =
+              ∑ d ∈ (s i).divisors, (if r i ∣ d ∧ d ∣ s i then (μ d : ℝ) else 0) :=
+            Finset.sum_congr rfl fun d hd ↦ by simp [Nat.dvd_of_mem_divisors hd]
+          rw [hrew, sum_moebius_divisors_dvd_dvd hsq hmem]
+          by_cases h : r i = s i <;> simp [h, eq_comm]
       rw [hfac]
       by_cases heq : r = s
       · subst heq; simp
@@ -435,10 +405,10 @@ theorem exists_prime_tuple_count_ge_of_maynardSum_pos {k : ℕ} {h : Fin k → �
       exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hcard_le) (sq_nonneg _)
   linarith
 
-/-! ### 2. The multiplicative weight `g₂`, tail bounds, and exact diagonalizations -/
+/-! ### 2. The multiplicative weight `g₂`, tail bounds, and diagonal approximations -/
 
 /-- The multiplicative weight `g₂(r) = ∏_{p ∣ r} (p - 2)` appearing in the prime-weighted
-Maynard–Tao diagonalization. -/
+Maynard–Tao diagonal approximation. -/
 @[expose] def g2 (r : ℕ) : ℝ :=
   ∏ p ∈ r.primeFactors, ((p : ℝ) - 2)
 
@@ -1244,13 +1214,9 @@ private lemma exists_crt_system {k : ℕ} {m : Fin k → ℕ} {W : ℕ}
       change (n + h i) % m i = (a + h i) % m i at this
       exact Nat.dvd_of_mod_eq_zero (by rw [this, ham i])
 
-/-- Prime-counting function in an arithmetic progression on `(N, 2N]`:
-`π(2N; q, a) - π(N; q, a)`. -/
-@[expose] def primeCountAP (N q a : ℕ) : ℕ :=
-  ((Finset.Ioc N (2 * N)).filter fun p ↦ p.Prime ∧ p % q = a % q).card
-
 /-- Maximum prime-distribution error in arithmetic progressions modulo `q` on `(N, 2N]`
-relative to `(π(2N) - π(N)) / φ(q)`. -/
+relative to `(π(2N) - π(N)) / φ(q)`, defined directly via
+`TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass`. -/
 @[expose] def primeAPMaxErr (N q : ℕ) : ℝ :=
   if hq : 0 < q then
     ((Finset.range q).filter fun a ↦ a.Coprime q).sup'
@@ -1258,9 +1224,37 @@ relative to `(π(2N) - π(N)) / φ(q)`. -/
         by_cases hq1 : q = 1; · subst hq1; simp
         · rw [Nat.mod_eq_of_lt (by omega : 1 < q)]; simp⟩⟩
       fun a ↦
-        |(primeCountAP N q a : ℝ) -
+        |((TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) (2 * N) : ℝ) -
+            (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) N : ℝ)) -
           (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)|
   else 0
+
+private lemma primeCountingResidueClass_sub_eq_card_Ioc (N q a : ℕ) :
+    (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) (2 * N) : ℝ) -
+        (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) N : ℝ) =
+      (((Finset.Ioc N (2 * N)).filter fun p ↦ p.Prime ∧ p % q = a % q).card : ℝ) := by
+  let A := (2 * N).primesLE.filter fun p : ℕ ↦ (p : ZMod q) = (a : ZMod q)
+  let B := N.primesLE.filter fun p : ℕ ↦ (p : ZMod q) = (a : ZMod q)
+  have hsub : B ⊆ A := fun p hp ↦ by
+    rcases Finset.mem_filter.mp hp with ⟨hpl, hm⟩
+    have hmem := Nat.mem_primesLE.mp hpl
+    exact Finset.mem_filter.mpr ⟨Nat.mem_primesLE.mpr ⟨hmem.1.trans (by omega), hmem.2⟩, hm⟩
+  have hsdiff : A \ B = (Finset.Ioc N (2 * N)).filter fun p ↦ p.Prime ∧ p % q = a % q := by
+    ext p
+    simp only [A, B, Finset.mem_sdiff, Finset.mem_filter, Nat.mem_primesLE, Finset.mem_Ioc,
+      ZMod.natCast_eq_natCast_iff']
+    constructor
+    · rintro ⟨⟨⟨hle2, hp⟩, hm⟩, hnot⟩
+      exact ⟨⟨by by_contra hle; exact hnot ⟨⟨by omega, hp⟩, hm⟩, hle2⟩, hp, hm⟩
+    · rintro ⟨⟨hgt, hle2⟩, hp, hm⟩
+      exact ⟨⟨⟨hle2, hp⟩, hm⟩, fun h ↦ by omega⟩
+  have hcard : A.card = B.card + (A \ B).card := by
+    rw [← Finset.card_union_of_disjoint Finset.disjoint_sdiff, Finset.union_sdiff_of_subset hsub]
+  have hcardR : (A.card : ℝ) - (B.card : ℝ) = ((A \ B).card : ℝ) := by
+    have : (A.card : ℝ) = (B.card : ℝ) + ((A \ B).card : ℝ) := by exact_mod_cast hcard
+    linarith
+  simpa only [TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass, A, B, hsdiff]
+    using hcardR
 
 /-- Explicit **level-of-distribution hypothesis** `θ` for primes in arithmetic progressions on
 `(N, 2N]` (Bombieri–Vinogradov corresponds to every `θ < 1/2`; Elliott–Halberstam to every
@@ -1281,7 +1275,7 @@ private def offDiagPairs (k : ℕ) : Finset (Fin k × Fin k) :=
         lam d₁ * lam d₂ / ∏ i : Fin k, (Nat.lcm (d₁ i) (d₂ i) : ℝ)
       else 0
 
-/-- First Maynard–Tao diagonalized quadratic form
+/-- First Maynard–Tao diagonal quadratic form approximating `maynardS1Main`:
 `(N / W) * ∑_{r ∈ S} y_r² / ∏_i φ(r_i)`. -/
 @[expose] def maynardS1Diag (k : ℕ) (R : ℝ) (W N : ℕ) (y : (Fin k → ℕ) → ℝ) : ℝ :=
   (N : ℝ) / (W : ℝ) *
@@ -1469,7 +1463,7 @@ private lemma sum_dvd_moebius_prod_eq_coprime {k : ℕ} {R : ℝ} {W : ℕ}
       ∏ e : P, ∑ c ∈ (Nat.gcd (d₁ e.val.1) (d₂ e.val.2)).divisors, (μ c : ℝ) := by
     have hfac : ∀ e : P, ∑ c ∈ (Nat.gcd (d₁ e.val.1) (d₂ e.val.2)).divisors, (μ c : ℝ) =
         if (d₁ e.val.1).Coprime (d₂ e.val.2) then 1 else 0 := fun e ↦ by
-      rw [sum_moebius_divisors_eq]
+      rw [mobius_indicator]
     simp_rw [hfac]
     by_cases h : ∀ i j : Fin k, i ≠ j → (d₁ i).Coprime (d₂ j)
     · rw [ite_eq_left h]
@@ -1566,8 +1560,9 @@ private lemma inv_prod_lcm_eq_sum_totient {k : ℕ} {R : ℝ} {W : ℕ}
       ⟨Nat.dvd_gcd (h1 i) (h2 i),
         (Nat.gcd_pos_of_pos_left _ ((mem_maynardSupportFinset_iff.mp hd₁).1 i)).ne'⟩, rfl⟩
 
-/-- Exact bound between `maynardS1Main` and the diagonal quadratic form `maynardS1Diag`
-(Maynard 2015, Lemma 5.1): the cross-coordinate non-coprime terms vanish at rate `O(k² / √D₀)`. -/
+/-- Explicit off-diagonal error bound for the diagonal approximation of `maynardS1Main` by
+`maynardS1Diag` (cf. Maynard 2015, Lemma 5.1, which states the full asymptotic for `S₁`): the
+cross-coordinate non-coprime terms are bounded explicitly at rate `O(k² / √D₀)`. -/
 theorem abs_maynardS1Main_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
     (y : (Fin k → ℕ) → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hy : ∀ r ∈ maynardSupportFinset k R (primorial D₀), |y r| ≤ M)
@@ -2039,8 +2034,9 @@ theorem abs_maynardS1Main_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
     have h0' : maynardS1Diag k R W N y = 0 := by unfold maynardS1Diag; simp [show maynardSupportFinset k R W = ∅ from hS_empty]
     rw [h0, h0', sub_self, abs_zero]; positivity
 
-/-- The transformed dual variable `y_r^{(m)}` appearing in the prime-weighted diagonalization
-(Maynard 2015, Eq. (5.16)). -/
+/-- The transformed dual variable `y_r^{(m)}` appearing in the prime-weighted diagonal
+approximation (cf. Maynard 2015, Eq. (5.23), using `g₂(r) = ∏_{p ∣ r} (p - 2)` and the explicit
+finite support adopted here). -/
 @[expose] def maynardYm (k : ℕ) (R : ℝ) (W : ℕ) (y : (Fin k → ℕ) → ℝ) (m : Fin k)
     (r : Fin k → ℕ) : ℝ :=
   if r ∈ maynardSupportFinset k R W ∧ r m = 1 then
@@ -2125,7 +2121,9 @@ private lemma sum_divisors_moebius_mul_self_div_totient {r t : ℕ} (ht : Square
   have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
   field_simp [(show (p : ℝ) - 1 ≠ 0 by linarith)]; ring
 
-/-- Exact identity relating `maynardYm` back to the dual variables `y` (Maynard 2015, Eq. (5.17)). -/
+/-- Exact finite identity relating `maynardYm` back to the dual variables `y`
+(cf. Maynard 2015, Eq. (5.23)–(5.30) and Lemma 5.3; this theorem gives the exact algebraic identity
+prior to dropping non-leading terms, rather than Maynard's asymptotic Lemma 5.3). -/
 theorem maynardYm_eq_sum_y {k : ℕ} {R : ℝ} {W : ℕ} (y : (Fin k → ℕ) → ℝ)
     (m : Fin k) {r : Fin k → ℕ} (hr : r ∈ maynardSupportFinset k R W) (hrm : r m = 1) :
     let S := maynardSupportFinset k R W
@@ -2372,7 +2370,7 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
       · rintro ⟨h1, _⟩
         exact ⟨⟨h1.trans (Nat.gcd_dvd_left _ _), (UniqueFactorizationMonoid.squarefree_radical (a := q)).ne_zero⟩,
           h1.trans (Nat.gcd_dvd_right _ _)⟩
-    rw [heq, sum_moebius_divisors_eq]
+    rw [heq, mobius_indicator]
     have hiff : Nat.gcd (UniqueFactorizationMonoid.radical q) n = 1 ↔ n.Coprime q := by
       rw [Nat.coprime_iff_gcd_eq_one, Nat.gcd_comm]
       constructor
@@ -2913,7 +2911,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
           exact_mod_cast this
         by_cases hwm2 : ((w * m * m : ℕ) : ℝ) ≤ x
         · have hmu0 : ∑ v ∈ m.divisors, (μ v : ℝ) = 0 := by
-            rw [sum_moebius_divisors_eq, ite_eq_right hm1]
+            rw [mobius_indicator, ite_eq_right hm1]
           have hsub_eq :
               ∑ v ∈ m.divisors, (μ v : ℝ) *
                 ∑ t ∈ Finset.Icc 1 ⌊x / ((w * m * v : ℕ) : ℝ)⌋₊, (t : ℝ)⁻¹ =
@@ -3084,7 +3082,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
         (Finset.sum_mul _ _ _).symm
     _ ≤ C := mul_le_mul_of_nonneg_right hsum_inv_w (by positivity)
 
-/-! ### 4. Prime-weighted second sum `S₂^{(m)}` main terms, diagonalization, and error bounds -/
+/-! ### 4. Prime-weighted second sum `S₂^{(m)}` main terms, diagonal approximation, and error bounds -/
 
 /-- Second Maynard–Tao main term in coordinate `m` (with pairwise coprimality enforced and
 `d₁ m = d₂ m = 1`). -/
@@ -3096,7 +3094,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
         lam d₁ * lam d₂ / ∏ i ∈ Finset.univ.erase m, (Nat.totient (Nat.lcm (d₁ i) (d₂ i)) : ℝ)
       else 0
 
-/-- Second Maynard–Tao diagonalized quadratic form in coordinate `m`
+/-- Second Maynard–Tao diagonal quadratic form in coordinate `m`, approximating `maynardS2mMain`:
 `(π(Ioc N (2N)) / φ(W)) * ∑_{r ∈ S, r_m = 1} (y_r^{(m)})² / ∏_{i ≠ m} g₂(r_i)`. -/
 @[expose] def maynardS2mDiag (k : ℕ) (R : ℝ) (W N : ℕ) (y : (Fin k → ℕ) → ℝ)
     (m : Fin k) : ℝ :=
@@ -3269,7 +3267,9 @@ theorem abs_maynardS2m_sub_main_le {k D₀ : ℕ} {h : Fin k → ℕ} {R : ℝ} 
                 exact ⟨⟨hI, hWmod, hpr⟩, hl⟩
             have hshift_diff :
                 |(((Finset.Ioc N (2 * N)).filter fun n ↦ n % q = a % q ∧ (n + h m).Prime).card : ℝ) -
-                  (primeCountAP N q (a + h m) : ℝ)| ≤ 2 * (h m : ℝ) := by
+                  ((TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) (2 * N) : ℝ) -
+                    (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) N : ℝ))| ≤
+                  2 * (h m : ℝ) := by
               let P1 := (Finset.Ioc (N + h m) (2 * N + h m)).filter fun p ↦ p % q = (a + h m) % q ∧ p.Prime
               let P2 := (Finset.Ioc N (2 * N)).filter fun p ↦ p % q = (a + h m) % q ∧ p.Prime
               have hP1 : P1.card = ((Finset.Ioc N (2 * N)).filter fun n ↦ n % q = a % q ∧ (n + h m).Prime).card := by
@@ -3298,8 +3298,11 @@ theorem abs_maynardS2m_sub_main_le {k D₀ : ℕ} {h : Fin k → ℕ} {R : ℝ} 
                   rcases Finset.mem_Ioc.mp hI with ⟨hl, hr⟩
                   refine ⟨n + h m, Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, by omega⟩,
                     by rw [Nat.add_mod, hmod, ← Nat.add_mod], hpr⟩, Nat.add_sub_cancel n (h m)⟩
-              have hP2 : P2.card = primeCountAP N q (a + h m) := by
-                simp only [P2, primeCountAP]; congr 1; ext p; simp [and_comm]
+              have hP2 : (P2.card : ℝ) =
+                  (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) (2 * N) : ℝ) -
+                    (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) N : ℝ) := by
+                rw [primeCountingResidueClass_sub_eq_card_Ioc]
+                congr 2; ext p; simp [P2, and_comm]
               rw [← hP1, ← hP2]
               have h1 : P1.card ≤ P2.card + h m := by
                 calc P1.card ≤ (P1 ∩ P2).card + (P1 \ P2).card := by
@@ -3333,18 +3336,21 @@ theorem abs_maynardS2m_sub_main_le {k D₀ : ℕ} {h : Fin k → ℕ} {R : ℝ} 
               have h2R : (P2.card : ℝ) ≤ (P1.card : ℝ) + (h m : ℝ) := by exact_mod_cast h2
               rw [abs_le]; constructor <;> linarith
             have herr_ap :
-                |(primeCountAP N q (a + h m) : ℝ) -
+                |((TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) (2 * N) : ℝ) -
+                    (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) N : ℝ)) -
                   (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)| ≤
                 primeAPMaxErr N q := by
               rw [primeAPMaxErr, dite_eq_left hq_pos]
-              exact Finset.le_sup' (f := fun r ↦ |(primeCountAP N q r : ℝ) -
-                  (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)|)
-                (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt _ hq_pos),
-                  by rw [Nat.coprime_iff_gcd_eq_one, ← Nat.gcd_rec, Nat.gcd_comm]; exact hcop_ahm.gcd_eq_one⟩ |>
-                  fun hmem ↦ hmem) |> fun hsup ↦ by
-                    have hmod_eq : primeCountAP N q ((a + h m) % q) = primeCountAP N q (a + h m) := by
-                      simp [primeCountAP]
-                    rwa [hmod_eq] at hsup
+              have hsup := Finset.le_sup'
+                (s := (Finset.range q).filter fun r : ℕ ↦ r.Coprime q)
+                (f := fun r : ℕ ↦
+                  |((TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (r : ZMod q) (2 * N) : ℝ) -
+                      (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (r : ZMod q) N : ℝ)) -
+                    (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)|)
+                (b := (a + h m) % q)
+                (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt (a + h m) hq_pos),
+                  by rw [Nat.coprime_iff_gcd_eq_one, ← Nat.gcd_rec, Nat.gcd_comm]; exact hcop_ahm.gcd_eq_one⟩)
+              simpa only [ZMod.natCast_mod] using hsup
             have hmain_rew :
                 (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient W : ℝ) *
                   (lam d₁ * lam d₂ / ∏ i ∈ Finset.univ.erase m, (Nat.totient (l i) : ℝ)) =
@@ -3358,10 +3364,14 @@ theorem abs_maynardS2m_sub_main_le {k D₀ : ℕ} {h : Fin k → ℕ} {R : ℝ} 
                 calc |((Finset.Ioc N (2 * N)).filter fun n ↦ n % q = a % q ∧ (n + h m).Prime).card -
                         (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)|
                     ≤ |(((Finset.Ioc N (2 * N)).filter fun n ↦ n % q = a % q ∧ (n + h m).Prime).card : ℝ) -
-                        (primeCountAP N q (a + h m) : ℝ)| +
-                      |(primeCountAP N q (a + h m) : ℝ) -
+                        ((TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) (2 * N) : ℝ) -
+                          (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) N : ℝ))| +
+                      |((TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) (2 * N) : ℝ) -
+                          (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) N : ℝ)) -
                         (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)| := by
-                      simpa [sub_add_sub_cancel] using abs_add_le (_ - (primeCountAP N q (a + h m) : ℝ)) ((primeCountAP N q (a + h m) : ℝ) - _)
+                      set pc := (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) (2 * N) : ℝ) -
+                        (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass ((a + h m : ℕ) : ZMod q) N : ℝ)
+                      simpa [sub_add_sub_cancel] using abs_add_le (_ - pc) (pc - _)
                   _ ≤ primeAPMaxErr N q + 2 * (h m : ℝ) := by linarith)
               (abs_nonneg _)
           · rw [ite_eq_right (by tauto), ite_eq_right (by tauto), ite_eq_right (by tauto), mul_zero, sub_self, abs_zero]
@@ -3395,8 +3405,10 @@ private lemma omega_prod_eq_sum_of_pairwise_coprime {ι : Type*} (T : Finset ι)
 private lemma primeAPMaxErr_nonneg (N q : ℕ) (hq : 0 < q) : 0 ≤ primeAPMaxErr N q := by
   rw [primeAPMaxErr, dite_eq_left hq]
   exact (abs_nonneg _).trans (Finset.le_sup' (s := (Finset.range q).filter fun a ↦ a.Coprime q)
-    (f := fun a ↦ |(primeCountAP N q a : ℝ) -
-      (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)|)
+    (f := fun a : ℕ ↦
+      |((TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) (2 * N) : ℝ) -
+          (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) N : ℝ)) -
+        (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ)|)
     (b := 1 % q)
     (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt 1 hq),
       by by_cases hq1 : q = 1
@@ -3519,8 +3531,12 @@ private lemma primeAPMaxErr_le_four_mul_div_totient {N q : ℕ} (hq : 1 ≤ q) (
     primeAPMaxErr N q ≤ 4 * (N : ℝ) / (Nat.totient q : ℝ) := by
   rw [primeAPMaxErr, dite_eq_left (by omega : 0 < q)]
   refine Finset.sup'_le _ _ fun a _ ↦ ?_
-  have h1 : (primeCountAP N q a : ℝ) ≤ (N : ℝ) / (q : ℝ) + 1 := by
-    have hle : (primeCountAP N q a : ℝ) ≤
+  have h1 :
+      (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) (2 * N) : ℝ) -
+          (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) N : ℝ) ≤
+        (N : ℝ) / (q : ℝ) + 1 := by
+    rw [primeCountingResidueClass_sub_eq_card_Ioc]
+    have hle : (((Finset.Ioc N (2 * N)).filter fun p ↦ p.Prime ∧ p % q = a % q).card : ℝ) ≤
         (((Finset.Ioc N (2 * N)).filter fun n ↦ n % q = a % q).card : ℝ) := by
       exact_mod_cast Finset.card_le_card
         (s := (Finset.Ioc N (2 * N)).filter fun p ↦ p.Prime ∧ p % q = a % q)
@@ -3533,7 +3549,10 @@ private lemma primeAPMaxErr_le_four_mul_div_totient {N q : ℕ} (hq : 1 ≤ q) (
   have hphi_pos : (0 : ℝ) < (Nat.totient q : ℝ) := by exact_mod_cast Nat.totient_pos.mpr (by omega)
   have hphi_le : (Nat.totient q : ℝ) ≤ (q : ℝ) := by exact_mod_cast Nat.totient_le q
   have h1q : (1 : ℝ) ≤ (N : ℝ) / (q : ℝ) := (one_le_div (by positivity)).mpr (by exact_mod_cast hqN)
-  have hnn1 : 0 ≤ (primeCountAP N q a : ℝ) := by positivity
+  have hnn1 :
+      0 ≤ (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) (2 * N) : ℝ) -
+        (TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass (a : ZMod q) N : ℝ) := by
+    rw [primeCountingResidueClass_sub_eq_card_Ioc]; positivity
   have hnn2 : 0 ≤ (((Finset.Ioc N (2 * N)).filter Nat.Prime).card : ℝ) / (Nat.totient q : ℝ) := by
     positivity
   have hq_to_phi : (N : ℝ) / (q : ℝ) ≤ (N : ℝ) / (Nat.totient q : ℝ) :=
@@ -4179,8 +4198,9 @@ private lemma self_div_totient_sq_le_inv_g2 {r : ℕ} (hr : Squarefree r) (hodd 
   rw [div_le_iff₀ (pow_pos (by linarith : (0 : ℝ) < (p : ℝ) - 1) 2), inv_mul_eq_div, le_div_iff₀ (by linarith)]
   nlinarith
 
-/-- Exact bound between `maynardS2mMain` and the diagonal quadratic form `maynardS2mDiag`
-(Maynard 2015, Lemma 5.2): the cross-coordinate non-coprime terms vanish at rate `O_k(1 / √D₀)`. -/
+/-- Explicit off-diagonal error bound for the diagonal approximation of `maynardS2mMain` by
+`maynardS2mDiag` (cf. Maynard 2015, Lemma 5.2, which states the full asymptotic for `S₂^{(m)}`): the
+cross-coordinate non-coprime terms are bounded explicitly at rate `O_k(1 / √D₀)`. -/
 theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
     (y : (Fin k → ℕ) → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hy : ∀ r ∈ maynardSupportFinset k R (primorial D₀), |y r| ≤ M)
@@ -4270,7 +4290,7 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
     rw [hlhs, hprod_id]
     have hsum_eq : ∏ e : P, ∑ b ∈ (Nat.gcd (d₁ e.val.1) (d₂ e.val.2)).divisors, (μ b : ℝ) =
         ∏ e : P, (if Nat.gcd (d₁ e.val.1) (d₂ e.val.2) = 1 then (1 : ℝ) else 0) :=
-      Finset.prod_congr rfl fun e _ ↦ sum_moebius_divisors_eq
+      Finset.prod_congr rfl fun e _ ↦ mobius_indicator
     rw [hsum_eq]
     by_cases hcop : ∀ i j : Fin k, i ≠ j → (d₁ i).Coprime (d₂ j)
     · rw [ite_eq_left hcop]
@@ -5014,8 +5034,9 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
       (pow_nonneg (mul_nonneg (by norm_num) hSφ_nn) _))
       (mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _)) (div_nonneg (by norm_num) (Real.sqrt_nonneg _)))
 
-/-- Quantitative lower bound relating `maynardS2mDiag` directly to the squared fiber sums of `y`
-(Maynard 2015, Eq. (5.17)–(5.18)). -/
+/-- Explicit finite quantitative lower bound relating `maynardS2mDiag` directly to the squared
+fiber sums of `y` (cf. Maynard 2015, Lemma 5.3 and Eq. (5.30); unlike Maynard's asymptotic
+estimate, this theorem proves an explicit non-asymptotic lower bound). -/
 theorem maynardS2mDiag_lower_bound {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
     (y : (Fin k → ℕ) → ℝ) {M : ℝ} (hM : 0 ≤ M)
     (hy : ∀ r ∈ maynardSupportFinset k R (primorial D₀), |y r| ≤ M)
@@ -6108,15 +6129,6 @@ private lemma sum_biUnion_le_of_nonneg {α β : Type*} [DecidableEq β] {s : Fin
     rw [Finset.biUnion_insert, Finset.sum_insert ha]
     exact (sum_union_le_of_nonneg fun x _ ↦ hf x).trans (add_le_add le_rfl ih)
 
-private lemma continuous_insertNth_real {k : ℕ} (m : Fin (k + 1)) (t : Fin k → ℝ) :
-    Continuous (fun s : ℝ ↦ m.insertNth (α := fun _ ↦ ℝ) s t) :=
-  continuous_pi fun i ↦ by
-    by_cases hi : i = m
-    · subst hi
-      simpa only [Fin.insertNth_apply_same] using (continuous_id' : Continuous fun s : ℝ ↦ s)
-    · obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq hi
-      simpa only [Fin.insertNth_apply_succAbove] using (continuous_const : Continuous fun _ : ℝ ↦ t j)
-
 private lemma maynardS1Diag_riemann_upper {k L W : ℕ} {R γ η M δ η_uc : ℝ}
     {G : (Fin (k + 1) → ℝ) → ℝ}
     (hL1 : 1 ≤ L) (hR1 : 1 < R) (hγ_pos : 0 < γ) (hη_pos : 0 < η) (hM_nn : 0 ≤ M)
@@ -6502,7 +6514,7 @@ private lemma standardMarginalEnergy_riemann_upper {k L : ℕ} {M δ η_uc : ℝ
             linarith
           have hcu_t : ContinuousOn (fun s : ℝ ↦ G (m.insertNth s t))
               (Set.Icc (0 : ℝ) (1 - ∑ j : Fin k, t j)) :=
-            hG_cont.comp (continuous_insertNth_real m _).continuousOn
+            hG_cont.comp (continuous_insertNth_left m _).continuousOn
               fun s hs ↦ (insertNth_mem_standardSimplex_iff m s t).mpr ⟨ht_s, hs⟩
           have hsplit_mf : marginalFiberIntegral 1 m G t =
               (∫ s in Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ)), G (m.insertNth s t)) +
@@ -6519,7 +6531,7 @@ private lemma standardMarginalEnergy_riemann_upper {k L : ℕ} {M δ η_uc : ℝ
           have hpart1 : ∫ s in Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ)), G (m.insertNth s t) ≤ α a + δ := by
             have hcu_ta : ContinuousOn (fun s : ℝ ↦ G (m.insertNth s ta))
                 (Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ))) :=
-              hG_cont.comp (continuous_insertNth_real m _).continuousOn
+              hG_cont.comp (continuous_insertNth_left m _).continuousOn
                 fun s hs ↦ (insertNth_mem_standardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
                   have hsum_ta : ∑ j : Fin k, ta j ≤ ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) := by
                     push_cast; rw [Finset.sum_div]
@@ -7014,7 +7026,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
               dsimp [y]; linarith [(abs_lt.mp hdiff).2]
             have hint_s : MeasureTheory.IntegrableOn (fun s : ℝ ↦ G (m.insertNth s ta))
                 (Set.Icc (((b : ℕ) : ℝ) / (L : ℝ)) (((b : ℕ) + 1 : ℝ) / (L : ℝ))) MeasureTheory.volume :=
-              (hG_cont.comp (continuous_insertNth_real m _).continuousOn
+              (hG_cont.comp (continuous_insertNth_left m _).continuousOn
                 hmem_s).integrableOn_compact isCompact_Icc
             have hvol_s : ∫ _s in Set.Icc (((b : ℕ) : ℝ) / (L : ℝ)) (((b : ℕ) + 1 : ℝ) / (L : ℝ)),
                 (y (m.insertNth tm r0) + δ) = (y (m.insertNth tm r0) + δ) / (L : ℝ) := by
@@ -7056,7 +7068,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
             α a := by
           have hcu : ContinuousOn (fun s : ℝ ↦ G (m.insertNth s ta))
               (Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ))) :=
-            hG_cont.comp (continuous_insertNth_real m _).continuousOn
+            hG_cont.comp (continuous_insertNth_left m _).continuousOn
               fun s hs ↦ (insertNth_mem_standardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
                 have hsum_ta : ∑ j : Fin k, ta j ≤ ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) := by
                   push_cast; rw [Finset.sum_div]
@@ -7360,7 +7372,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
     refine ⟨MeasureTheory.setIntegral_nonneg measurableSet_Icc fun _ _ ↦ hG_nn _, ?_⟩
     calc α a ≤ ∫ _s in Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ)), M :=
           MeasureTheory.setIntegral_mono_on
-            ((hG_cont.comp (continuous_insertNth_real m _).continuousOn
+            ((hG_cont.comp (continuous_insertNth_left m _).continuousOn
               hmem_s).integrableOn_compact isCompact_Icc)
             (MeasureTheory.integrableOn_const (hs := measure_Icc_lt_top.ne))
             measurableSet_Icc fun s hs ↦ hG_le _ (hmem_s s hs)
@@ -7695,7 +7707,7 @@ level-of-distribution hypothesis `θ ∈ (0, 1)`, `0 ≤ ρ`, and a test functio
 admissible `(k + 1)`-tuple `h` contains at least `⌊ρ⌋₊ + 1` primes at arbitrarily large shifts `n`.
 
 This is a weaker constant variant than Maynard's sharp `2ρ/θ` threshold (Maynard 2015,
-*Small gaps between primes*, Propositions 4.1–4.2), arising from the explicit dyadic Chebyshev
+*Small gaps between primes*, Proposition 4.2), arising from the explicit dyadic Chebyshev
 bounds in `chebyshev_primes_Ioc_bounds` instead of the Prime Number Theorem; it suffices for
 qualitative bounded gaps (`exists_bounded_prime_gaps_of_levelOfDistribution`), whereas quantitative
 `H_1`-type records require the sharp constant `2ρ/θ`. -/
@@ -7764,7 +7776,7 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
           refine MeasureTheory.setIntegral_mono_on ?_
             (MeasureTheory.integrableOn_const (hs := measure_Icc_lt_top.ne))
             measurableSet_Icc fun s hs ↦ hG_le _ ((insertNth_mem_standardSimplex_iff m s t).mpr ⟨ht, hs⟩)
-          have hmap : Continuous (fun s : ℝ ↦ m.insertNth (α := fun _ ↦ ℝ) s t) := continuous_insertNth_real m t
+          have hmap : Continuous (fun s : ℝ ↦ m.insertNth (α := fun _ ↦ ℝ) s t) := continuous_insertNth_left m t
           exact (hG_cont.comp hmap.continuousOn fun s hs ↦
             (insertNth_mem_standardSimplex_iff m s t).mpr ⟨ht, hs⟩).integrableOn_compact isCompact_Icc
       _ = M * (1 - ∑ j, t j) := by

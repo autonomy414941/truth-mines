@@ -131,7 +131,15 @@ private lemma card_divisors_mul_le (a b : ℕ) :
 
 /-! ### 2. Cutoff-$z$ Selberg $\Lambda^2$-sieve minimization on `BoundingSieve` -/
 
-private lemma sum_moebius_divisors_dvd_dvd {P l m : ℕ} (hP : Squarefree P) (hm : m ∈ P.divisors) :
+/-- Möbius divisor-sum indicator `∑_{d ∣ n} μ(d) = [n = 1]` in `ℝ`. -/
+lemma mobius_indicator {n : ℕ} :
+    ∑ d ∈ n.divisors, (μ d : ℝ) = if n = 1 then 1 else 0 := by
+  have he : ∑ d ∈ n.divisors, μ d = if n = 1 then 1 else 0 := by
+    rw [← ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.moebius_mul_coe_zeta,
+      ArithmeticFunction.one_apply]
+  exact_mod_cast he
+
+lemma sum_moebius_divisors_dvd_dvd {P l m : ℕ} (hP : Squarefree P) (hm : m ∈ P.divisors) :
     (∑ d ∈ P.divisors, if l ∣ d ∧ d ∣ m then (μ d : ℝ) else 0) =
       if m = l then (μ l : ℝ) else 0 := by
   rcases Nat.mem_divisors.mp hm with ⟨hmP, hP0⟩
@@ -153,13 +161,7 @@ private lemma sum_moebius_divisors_dvd_dvd {P l m : ℕ} (hP : Squarefree P) (hm
           (hmq ▸ mul_dvd_mul_left l (Nat.dvd_of_mem_divisors hk)))).1
     rw [← Finset.sum_filter, hsub, Finset.sum_image fun a _ b _ hab ↦ mul_left_cancel₀ hl0 hab,
       Finset.sum_congr rfl hmul, ← Finset.mul_sum]
-    have hzeta : (∑ k ∈ q.divisors, (μ k : ℝ)) = if q = 1 then 1 else 0 := by
-      have h1 : (∑ k ∈ q.divisors, μ k) = if q = 1 then 1 else 0 := by
-        rw [← ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.moebius_mul_coe_zeta,
-          ArithmeticFunction.one_apply]
-      simpa only [Int.cast_sum, apply_ite (Int.cast (R := ℝ)), Int.cast_one, Int.cast_zero] using
-        congrArg (Int.cast (R := ℝ)) h1
-    rw [hzeta, mul_ite, mul_one, mul_zero]
+    rw [mobius_indicator, mul_ite, mul_one, mul_zero]
     simp [q, Nat.div_eq_iff_eq_mul_left (Nat.pos_of_ne_zero hl0) hlm]
   · rw [ite_eq_right_iff.mpr (by rintro rfl; exact False.elim (hlm dvd_rfl))]
     exact Finset.sum_eq_zero fun _ _ ↦ by

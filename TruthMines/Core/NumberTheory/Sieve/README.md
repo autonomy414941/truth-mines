@@ -4,21 +4,25 @@ Shared Track 8.2 foundation infrastructure under `TruthMines/Core/NumberTheory/S
 Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
 
 1. **General multiplicative Selberg $\Lambda^2$ upper-bound sieve** (`SelbergSieve.lean`,
-   Halberstam–Richert Ch. 3 & Theorem 5.7; Friedlander–Iwaniec *Opera de Cribro* Ch. 7),
+   Halberstam–Richert Ch. 3 & Theorem 5.7-type; Friedlander–Iwaniec *Opera de Cribro* Ch. 7),
    including exact diagonalization, optimal-weight lower bound and uniqueness on divisors
-   `d ∣ P` with `d ≤ z`, the `3^ω(d)` remainder bound, and the unconditional `k`-linear-form
-   prime upper bound with truncated Hardy–Littlewood singular series factor.
+   `d ∣ P` with `d ≤ z`, the `3^ω(d)` remainder bound, and an unconditional Halberstam–Richert
+   Theorem 5.7-type `k`-linear-form prime upper bound (free cutoff `z` and singular-series product
+   truncated to primes `p ∣ E`).
 2. **Maynard–Tao continuous variational problem and asymptotic lower bound**
    (`MaynardVariational.lean`, Maynard 2015, *Small gaps between primes*, Ann. of Math. 181,
-   Propositions 4.2–4.3 and §7; eq. (7.1) defines the supremum, and §7 proves the logarithmic bound),
-   consolidating the canonical simplex definitions (`standardSimplex`, `standardSimplexEnergy`,
+   Proposition 4.3 and §7; eq. (7.1) defines the supremum, Proposition 4.3(2) gives `M_105 > 4`,
+   Proposition 4.3(3) states the asymptotic logarithmic bound, and §7 proves it),
+   consolidating the canonical simplex definitions (`standardSimplex`, `activeTubeUnion`,
+   `measurableSet_activeTubeUnion`, `continuous_insertNth_left`, `standardSimplexEnergy`,
    `marginalFiberIntegral`, `standardMarginalEnergy`, `totalStandardMarginalEnergy`,
    `IsAdmissibleSimplexTest`, `standardMaynardConstant`, `bddAbove_standardMaynardSet`,
    `standardMaynardConstant_ge_of_coordSymmetric`) previously spread across
    `TruthMines/TwinPrimeActiveTubeBounds/` and `TruthMines/MaynardMultiBodySieve/`.
    Proves `standardMaynardConstant k > log(k + 1) - 2 log log(k + 1) - 2` explicitly for all
-   `k + 1 ≥ 105` (distinguished from Maynard's Proposition 4.3 for sufficiently large `k` alongside
-   Proposition 4.2's separate `M_105 > 4`), and `standardMaynardConstant k → +∞`.
+   `k + 1 ≥ 105` (distinguished from Maynard's Proposition 4.3(3) for sufficiently large `k` and
+   Proposition 4.3(2)'s separate `M_105 > 4`; note that the RHS is negative for
+   `105 ≤ k + 1 ≤ 212` and turns positive at `k + 1 = 213`), and `standardMaynardConstant k → +∞`.
 3. **Maynard–Tao multidimensional sieve criterion and bounded prime gaps conditional on an
    explicit level-of-distribution hypothesis** (`MaynardTaoSieve.lean`). No Bombieri–Vinogradov or
    Elliott–Halberstam theorem is proved or assumed here: `HasLevelOfDistribution θ` is passed as an
@@ -28,6 +32,9 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
 
 ### `SelbergLinearForms.lean` (additions/exports)
 
+- `mobius_indicator`: Möbius divisor-sum indicator `∑_{d ∣ n} μ(d) = [n = 1]` in `ℝ`, reused by
+  `Campana/EllipseSieve.lean` (via `export`), `SelbergSieve.lean`, and `MaynardTaoSieve.lean`.
+- `sum_moebius_divisors_dvd_dvd`: exposed interval Möbius sum reused directly by `MaynardTaoSieve.lean`.
 - `sum_inv_primeFactors_subset_le`: exposed public bound reused directly by `SelbergSieve.lean`.
 
 ### General Selberg Sieve (`SelbergSieve.lean`)
@@ -50,13 +57,15 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   remainder weighting.
 - `log_pow_div_factorial_le_sum_pi_inv_prod`, `linearFormSolutionCount_le_of_lt`,
   `linearFormSolutionCount_eq_of_not_dvd`, `linearFormsPrimeCount_le_of_cutoff`: unconditional
-  Selberg upper bound for simultaneous prime values of `k ≥ 1` non-degenerate linear forms.
+  Halberstam–Richert Theorem 5.7-type Selberg upper bound for simultaneous prime values of `k ≥ 1`
+  non-degenerate linear forms (free cutoff `z` and truncated product over `p ∣ E`).
 
 ### Maynard Variational Problem (`MaynardVariational.lean`)
 
 - Canonical definitions shared with `TruthMines/TwinPrimeActiveTubeBounds/` and
   `TruthMines/MaynardMultiBodySieve/`: `dilatedSimplex`, `standardSimplex`, `deletedCoord`,
-  `deletedSum`, `activeTubeSet`, `simplexEnergy`, `standardSimplexEnergy`, `marginalFiberIntegral`,
+  `deletedSum`, `activeTubeSet`, `activeTubeUnion`, `measurableSet_activeTubeUnion`,
+  `continuous_insertNth_left`, `simplexEnergy`, `standardSimplexEnergy`, `marginalFiberIntegral`,
   `truncatedMarginalEnergy`, `totalTruncatedMarginalEnergy`, `standardMarginalEnergy`,
   `totalStandardMarginalEnergy`, `IsAdmissibleSimplexTest` (`IntegrableOn F²`, `IntegrableOn F`,
   and `0 < simplexEnergy k scale F`, contrasted with Maynard's Riemann-integrable tests with
@@ -75,8 +84,10 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `standardMaynardConstant_gt_log_sub_two_log_log_sub_two`: for every `k` with `105 ≤ k + 1`,
   `Real.log (k + 1) - 2 * Real.log (Real.log (k + 1)) - 2 < standardMaynardConstant k`,
   attained by an explicit continuous coordinate-symmetric ramp-smoothed profile. (Maynard 2015
-  Propositions 4.2–4.3 and §7 prove the logarithmic bound for sufficiently large `k` and separately
-  prove `M_105 > 4`; this formalization establishes the explicit threshold `k + 1 ≥ 105`.)
+  Proposition 4.3(3) and §7 prove the logarithmic bound for sufficiently large `k`, and
+  Proposition 4.3(2) separately proves `M_105 > 4`; this formalization establishes the explicit
+  threshold `k + 1 ≥ 105`, noting that the RHS is negative for `105 ≤ k + 1 ≤ 212` and turns
+  positive at `k + 1 = 213`, so the inequality is nontrivial for `k + 1 ≥ 213`.)
 - `exists_continuousOn_standardSimplex_ratio_gt_bound` and
   `tendsto_standardMaynardConstant_atTop`: `Filter.Tendsto standardMaynardConstant Filter.atTop Filter.atTop`.
 
@@ -91,7 +102,7 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `0 < maynardSum` implies some `n ∈ (N, 2N]` with `n ≡ v₀ (mod W)` has at least `⌊ρ⌋₊ + 1` prime
   shifts `n + h m`; `0 ≤ ρ` is necessary, since a negative `ρ` makes `S(N, ρ) > 0` even when all
   eligible integers are composite).
-- Arithmetic helpers (reusing Mathlib's `primorial` / `D#`, `primorial_pos`, `squarefree_primorial`,
+- Arithmetic helpers (reusing Mathlib's `primorial` / `D#`, `primorial_pos`,
   `UniqueFactorizationMonoid.radical`, `UniqueFactorizationMonoid.squarefree_radical`,
   `Nat.totient_eq_div_primeFactors_mul`, and `SelbergSieve.card_primeFactors_eq_omega`): `g2`,
   `sum_divisors_g2_eq_totient`, `gt_of_prime_dvd_coprime_primorial`, `odd_of_coprime_primorial`,
@@ -100,20 +111,23 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `sum_sqfree_inv_totient_sq_le_two`, `sum_sqfree_inv_g2_le_two_mul`,
   `sum_sqfree_self_div_totient_sq_le_two_mul`, `abs_sum_sqfree_inv_totient_sub_le`,
   `chebyshev_primes_Ioc_bounds` (via `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective`).
-- Exact diagonalizations and remainder bounds: `maynardS1Main`, `maynardS1Diag`,
+- Diagonal approximations and explicit off-diagonal/remainder bounds (distinguished from the exact
+  Möbius inversion `maynardY_eq_sum_maynardLambda`): `maynardS1Main`, `maynardS1Diag`,
   `abs_maynardS1_sub_main_le`, `abs_maynardS1Main_sub_diag_le`, `maynardYm`, `maynardYm_eq_sum_y`,
   `maynardS2mMain`, `maynardS2mDiag`, `abs_maynardS2m_sub_main_le`,
   `abs_maynardS2m_sub_main_of_levelOfDistribution`, `abs_maynardS2mMain_sub_diag_le`,
   `maynardS2mDiag_lower_bound`.
 - Explicit distribution hypothesis and main theorems:
-  - `HasLevelOfDistribution θ` (explicit `Prop` hypothesis; never assumed as an axiom or hidden field).
+  - `primeAPMaxErr` and `HasLevelOfDistribution θ` (defined directly via Core's
+    `TruthMines.Core.NumberTheory.Arith.Prime.primeCountingResidueClass`; `HasLevelOfDistribution`
+    is an explicit `Prop` hypothesis, never assumed as an axiom or hidden field).
   - `maynard_tao_criterion_of_levelOfDistribution`: given injective admissible `h : Fin (k + 1) → ℕ`,
     `0 < θ < 1`, `HasLevelOfDistribution θ`, `0 ≤ ρ`, `ContinuousOn F (standardSimplex (k + 1))`
     with `0 < standardSimplexEnergy (k + 1) F` (hence `IsAdmissibleSimplexTest (k + 1) 1 F`), and
     `4 * ρ / θ < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F`, for every `N₀`
     there exists `n ≥ N₀` with `⌊ρ⌋₊ + 1 ≤ {m | Nat.Prime (n + h m)}.card`. This is a **weaker
-    constant variant** than Maynard's sharp `2 * ρ / θ` criterion (Maynard 2015, Propositions
-    4.1–4.2), arising from the explicit dyadic Chebyshev bounds used in `chebyshev_primes_Ioc_bounds`
+    constant variant** than Maynard's sharp `2 * ρ / θ` criterion (Maynard 2015, Proposition
+    4.2), arising from the explicit dyadic Chebyshev bounds used in `chebyshev_primes_Ioc_bounds`
     rather than the Prime Number Theorem; it suffices for qualitative bounded gaps, while
     quantitative `H_1`-type records require the sharp constant `2 * ρ / θ`.
   - `exists_bounded_prime_gaps_of_levelOfDistribution`: under `0 < θ < 1` and

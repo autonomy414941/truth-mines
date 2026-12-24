@@ -24,11 +24,6 @@ open TruthMines.Core.NumberTheory.Sieve
 
 namespace TruthMines.TwinPrimeActiveTubeBounds
 
-/-- Union `⋃ i, activeTubeSet scale trunc i` of all active marginal tubes in `scale • R_{k+1}`. -/
-def activeTubeUnion (k : ℕ) (scale trunc : ℝ) : Set (Fin (k + 1) → ℝ) :=
-  {t ∈ dilatedSimplex (k + 1) scale | ∃ i : Fin (k + 1), deletedSum i t ≤ trunc}
-
-
 /-- Polymath `ε`-enlarged Maynard-Tao variational constant
 `M_{k+1, ε} = sup { (∑_i J_{i, 1-ε}(F)) / I_{k+1, 1+ε}(F) : F admissible on (1+ε) • R_{k+1} }`. -/
 noncomputable def enlargedMaynardConstant (k : ℕ) (eps : ℝ) : ℝ :=
@@ -60,17 +55,5 @@ noncomputable def activeTubeLift {m : ℕ} (delta : ℝ)
     (φ : (Fin (m + 1) → ℝ) → ℝ) (t : Fin (m + 2) → ℝ) : ℝ :=
   (dilatedSimplex (m + 2) (2 - delta)).indicator
     (fun x => ∑ i : Fin (m + 2), activeTubeTerm delta φ i x) t
-
-/-! ### Basic measurability and coordinate-decomposition lemmas -/
-
-
-lemma measurableSet_activeTubeUnion (k : ℕ) (scale trunc : ℝ) :
-    MeasurableSet (activeTubeUnion k scale trunc) := by
-  have heq : activeTubeUnion k scale trunc = ⋃ i : Fin (k + 1), activeTubeSet scale trunc i := by
-    ext t
-    simp [activeTubeUnion, activeTubeSet]
-  rw [heq]
-  exact MeasurableSet.iUnion (measurableSet_activeTubeSet scale trunc)
-
 
 end TruthMines.TwinPrimeActiveTubeBounds

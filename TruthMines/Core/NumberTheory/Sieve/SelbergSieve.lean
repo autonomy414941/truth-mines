@@ -31,9 +31,10 @@ Theorem 5.7; Friedlander–Iwaniec *Opera de Cribro* Ch. 7):
 
 3. **General admissible $k$-tuple linear-form Selberg upper bound**:
    * Exact $k$-fold harmonic simplex lower bound (`log_pow_div_factorial_le_sum_pi_inv_prod`).
-   * Truncated Hardy–Littlewood singular-series denominator bound and Halberstam–Richert
-     Theorem 5.7 (`linearFormsPrimeCount_le_of_cutoff`) for arbitrary $k \ge 1$ integer linear
-     forms.
+   * Truncated Hardy–Littlewood singular-series denominator bound and a Halberstam–Richert
+     Theorem 5.7-type bound (`linearFormsPrimeCount_le_of_cutoff`, with free cutoff $z$ and the
+     singular-series product truncated to primes $p \mid E$) for arbitrary $k \ge 1$ integer
+     linear forms.
 -/
 
 @[expose] public noncomputable section
@@ -48,14 +49,6 @@ namespace TruthMines.Core.NumberTheory.Sieve
 lemma card_primeFactors_eq_omega (n : ℕ) : n.primeFactors.card = ω n := by
   rw [ArithmeticFunction.cardDistinctFactors_apply, ← Nat.toFinset_factors,
     List.card_toFinset]
-
-private lemma sum_moebius_div_eq_ite (q : ℕ) :
-    (∑ t ∈ q.divisors, (μ t : ℝ)) = if q = 1 then 1 else 0 := by
-  have h1 : (∑ t ∈ q.divisors, μ t) = if q = 1 then 1 else 0 := by
-    rw [← ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.moebius_mul_coe_zeta,
-      ArithmeticFunction.one_apply]
-  simpa only [Int.cast_sum, apply_ite (Int.cast (R := ℝ)), Int.cast_one, Int.cast_zero] using
-    congrArg (Int.cast (R := ℝ)) h1
 
 private lemma coprime_of_disjoint_primeFactors {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0)
     (h : Disjoint m.primeFactors n.primeFactors) : m.Coprime n := by
@@ -141,7 +134,7 @@ private lemma sum_moebius_div_between {P a b : ℕ} (hb : b ∈ P.divisors) :
     rw [← Finset.sum_filter, hsub, Finset.sum_image fun _ _ _ _ h ↦ mul_left_cancel₀ ha0 h]
     have hrew : ∀ t ∈ q.divisors, (μ (a * t / a) : ℝ) = (μ t : ℝ) := fun t _ ↦ by
       rw [Nat.mul_div_cancel_left t (Nat.pos_of_ne_zero ha0)]
-    rw [Finset.sum_congr rfl hrew, sum_moebius_div_eq_ite q]
+    rw [Finset.sum_congr rfl hrew, mobius_indicator]
     simp [q, Nat.div_eq_iff_eq_mul_left (Nat.pos_of_ne_zero ha0) hab]
   · rw [ite_eq_right (by rintro rfl; exact hab dvd_rfl)]
     exact Finset.sum_eq_zero fun _ _ ↦ ite_eq_right fun h ↦ hab (h.1.trans h.2)
@@ -1085,8 +1078,9 @@ private lemma sum_kDivisorCount_div_primeFactors_subset_le {k : ℕ} {S : Finset
     _ = ∏ q ∈ S, ((1 - (q : ℝ)⁻¹)⁻¹) ^ k := (Finset.prod_pow _ _ _).symm
 
 /-- General Selberg $\Lambda^2$ upper bound for arbitrary `k ≥ 1` admissible integer linear forms
-`L_i(n) = a_i n + b_i` on `[1, ⌊y⌋₊]` (Halberstam–Richert Theorem 5.7), with the exact truncated
-Hardy–Littlewood singular series factor `∏_{p ∣ E} (1 - ρ(p)/p) / (1 - 1/p)^k`. -/
+`L_i(n) = a_i n + b_i` on `[1, ⌊y⌋₊]` (Halberstam–Richert Theorem 5.7-type bound, with a free
+cutoff `z` and the singular-series product truncated to primes `p ∣ E`), featuring the factor
+`∏_{p ∣ E} (1 - ρ(p)/p) / (1 - 1/p)^k`. -/
 theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k → ℤ)
     (ha : ∀ i, a i ≠ 0)
     (hadm : ∀ p : ℕ, p.Prime → linearFormSolutionCount k a b p < p)

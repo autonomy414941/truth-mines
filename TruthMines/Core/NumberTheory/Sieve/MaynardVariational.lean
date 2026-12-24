@@ -17,8 +17,9 @@ import Mathlib.Topology.Compactness.Compact
 
 Canonical definitions and theorems for the continuous variational optimization problem on the
 standard simplex $\Delta_k = \{t \in \mathbb{R}_{\ge 0}^k : \sum_{i=1}^k t_i \le 1\}$ from
-Maynard (2015, *Small gaps between primes*, Ann. of Math. 181, Propositions 4.2–4.3 and §7;
-equation (7.1) defines the supremum, and §7 proves the logarithmic lower bound):
+Maynard (2015, *Small gaps between primes*, Ann. of Math. 181, Proposition 4.3 and §7;
+equation (7.1) defines the supremum, Proposition 4.3(2) gives $M_{105} > 4$, Proposition 4.3(3)
+states the asymptotic logarithmic bound, and §7 proves it):
 
 * Canonical simplex and functional definitions shared with `TruthMines/TwinPrimeActiveTubeBounds/`
   and `TruthMines/MaynardMultiBodySieve/`: `dilatedSimplex`, `standardSimplex`, `deletedCoord`,
@@ -37,9 +38,11 @@ equation (7.1) defines the supremum, and §7 proves the logarithmic lower bound)
   proved via the continuous coordinate-symmetric ramp-smoothed trial function
   $g_\delta(u) = (1 + A \max(0, u))^{-1} \max(0, \min(1, (T - u)/\delta))$ with
   $A = \log n - 2 \log\log n$ and $T = (e^A - 1)/A$, together with elementary variance
-  (Chebyshev) truncation on $[0, T]^{n-1}$. Unlike Maynard's Proposition 4.3 (stated for
-  sufficiently large $k$, alongside a separate proof of $M_{105} > 4$ in Proposition 4.2), this
-  formalization proves the logarithmic inequality explicitly for all $k + 1 \ge 105$.
+  (Chebyshev) truncation on $[0, T]^{n-1}$. Unlike Maynard's Proposition 4.3(3) (stated for
+  sufficiently large $k$, alongside Proposition 4.3(2)'s separate proof of $M_{105} > 4$), this
+  formalization proves the logarithmic inequality explicitly for all $k + 1 \ge 105$. Note that
+  for $105 \le k + 1 \le 212$ the right-hand side $\log(k + 1) - 2\log\log(k + 1) - 2$ is
+  negative (turning positive at $k + 1 = 213$), so the bound is nontrivial for $k + 1 \ge 213$.
 * Divergence corollary (`tendsto_standardMaynardConstant_atTop`): $M_{k+1} \to +\infty$ as
   $k \to \infty$.
 -/
@@ -75,7 +78,7 @@ public noncomputable section
   {t ∈ dilatedSimplex (k + 1) scale | deletedSum i t ≤ trunc}
 
 /-- Union `⋃ i, activeTubeSet scale trunc i` of all active marginal tubes in `scale • R_{k+1}`. -/
-def activeTubeUnion (k : ℕ) (scale trunc : ℝ) : Set (Fin (k + 1) → ℝ) :=
+@[expose] def activeTubeUnion (k : ℕ) (scale trunc : ℝ) : Set (Fin (k + 1) → ℝ) :=
   {t ∈ dilatedSimplex (k + 1) scale | ∃ i : Fin (k + 1), deletedSum i t ≤ trunc}
 
 /-- The `L^2` denominator functional `I_{k, scale}(F) = ∫_{scale • R_k} F(t)^2 dt`. -/
@@ -163,6 +166,14 @@ lemma measurableSet_activeTubeSet {k : ℕ} (scale trunc : ℝ) (i : Fin (k + 1)
   have hdel : Measurable (fun t : Fin (k + 1) → ℝ => deletedSum i t) :=
     Finset.measurable_sum Finset.univ (fun j _ => measurable_pi_apply (i.succAbove j))
   exact measurableSet_le hdel measurable_const
+
+lemma measurableSet_activeTubeUnion (k : ℕ) (scale trunc : ℝ) :
+    MeasurableSet (activeTubeUnion k scale trunc) := by
+  have heq : activeTubeUnion k scale trunc = ⋃ i : Fin (k + 1), activeTubeSet scale trunc i := by
+    ext t
+    simp [activeTubeUnion, activeTubeSet]
+  rw [heq]
+  exact MeasurableSet.iUnion (measurableSet_activeTubeSet scale trunc)
 
 lemma insertNth_mem_dilatedSimplex_iff {k : ℕ} (scale : ℝ) (i : Fin (k + 1))
     (u : ℝ) (s : Fin k → ℝ) :
@@ -668,7 +679,7 @@ theorem standardMarginalEnergy_eq {k : ℕ} (i : Fin (k + 1)) (F : (Fin (k + 1) 
   simp only [standardMarginalEnergy, truncatedMarginalEnergy, sub_zero, add_zero, standardSimplex]
 
 
-private lemma continuous_insertNth_left {k : ℕ} (i : Fin (k + 1)) (t : Fin k → ℝ) :
+lemma continuous_insertNth_left {k : ℕ} (i : Fin (k + 1)) (t : Fin k → ℝ) :
     Continuous (fun s : ℝ ↦ i.insertNth (α := fun _ ↦ ℝ) s t) :=
   continuous_pi fun l ↦ i.succAboveCases
     (by
@@ -1729,11 +1740,12 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
   rw [totalStandardMarginalEnergy_eq_mul_zero_of_coordSymmetric hF_sym]
   simpa only [n, Nat.cast_add, Nat.cast_one] using hδ_L.trans_le hLδ_le
 
-/-- Maynard (2015, Propositions 4.2–4.3 and §7): explicit continuous coordinate-symmetric witness
+/-- Maynard (2015, Proposition 4.3(3) and §7): explicit continuous coordinate-symmetric witness
 achieving `J(F) / I(F) > log(k + 1) - 2 log log(k + 1) - 2` for every `k` with `k + 1 ≥ 105`.
-(Maynard's Proposition 4.3 states the asymptotic inequality for sufficiently large `k`, and
-Proposition 4.2 separately records `M_105 > 4`; this formalization establishes the explicit
-threshold `k + 1 ≥ 105` via a ramp-smoothed cutoff profile.) -/
+(Maynard's Proposition 4.3(3) states the asymptotic inequality for sufficiently large `k`, while
+Proposition 4.3(2) separately records `M_105 > 4`. Note that for `105 ≤ k + 1 ≤ 212` the RHS
+`log(k + 1) - 2 log log(k + 1) - 2` is negative, turning positive at `k + 1 = 213`, so this bound
+is nontrivial for `k + 1 ≥ 213`.) -/
 theorem exists_continuousOn_standardSimplex_ratio_gt {k : ℕ} (hk : 105 ≤ k + 1) :
     ∃ F : (Fin (k + 1) → ℝ) → ℝ,
       IsCoordSymmetric F ∧
@@ -1837,11 +1849,13 @@ theorem exists_continuousOn_standardSimplex_ratio_gt {k : ℕ} (hk : 105 ≤ k +
   -- Continuous ramp smoothing g_δ(u) = (1 + A * max 0 u)⁻¹ * max 0 (min 1 ((T - u) / δ))
   exact maynard_truncated_profile_bound hA_pos hT_pos hα_pos hΔ_pos hmain hβ_eq hα_eq hm1_eq hm2_le
 
-/-- Maynard (2015, Propositions 4.2–4.3 and §7; explicit threshold `k + 1 ≥ 105`):
+/-- Maynard (2015, Proposition 4.3(3) and §7; explicit threshold `k + 1 ≥ 105`):
 for every `k` with `k + 1 ≥ 105`,
 `log(k + 1) - 2 log log(k + 1) - 2 < standardMaynardConstant k`.
-Unlike Maynard's Proposition 4.3 (stated for sufficiently large `k`, alongside a separate
-`M_105 > 4` in Proposition 4.2), this formalization proves the explicit threshold `k + 1 ≥ 105`. -/
+Unlike Maynard's Proposition 4.3(3) (stated for sufficiently large `k`, alongside Proposition 4.3(2)'s
+separate `M_105 > 4`), this formalization proves the explicit threshold `k + 1 ≥ 105`; note that the
+right-hand side is negative for `105 ≤ k + 1 ≤ 212` and turns positive at `k + 1 = 213`, so the
+inequality is nontrivial for `k + 1 ≥ 213`. -/
 theorem standardMaynardConstant_gt_log_sub_two_log_log_sub_two {k : ℕ} (hk : 105 ≤ k + 1) :
     Real.log ((k + 1 : ℕ) : ℝ) - 2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2 <
       standardMaynardConstant k := by

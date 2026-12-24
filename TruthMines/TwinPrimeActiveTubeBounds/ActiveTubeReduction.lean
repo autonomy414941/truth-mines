@@ -73,13 +73,6 @@ lemma deletedSum_succAbove_insertNth {m : ℕ} (i : Fin (m + 2)) (k : Fin (m + 1
   rw [deletedCoord_succAbove_insertNth]
   rw [sum_eq_add_deletedSum (k.predAbove i), Fin.insertNth_apply_same, deletedSum_insertNth]
 
-lemma continuous_insertNth_left {n : ℕ} (p : Fin (n + 1)) (v : Fin n → ℝ) :
-    Continuous (fun u : ℝ => p.insertNth (α := fun _ => ℝ) u v) :=
-  continuous_pi (fun r => by
-    induction r using p.succAboveCases with
-    | x => simpa using continuous_id'
-    | p l => simpa using continuous_const)
-
 lemma insertNth_div_const {n : ℕ} (p : Fin (n + 1)) (u c : ℝ) (v : Fin n → ℝ) :
     (fun r : Fin (n + 1) => p.insertNth (α := fun _ => ℝ) u v r / c) =
       p.insertNth (α := fun _ => ℝ) (u / c) (fun l : Fin n => v l / c) := by
