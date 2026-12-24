@@ -31,7 +31,7 @@ variable [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScala
 
 variable {k : ℕ}
 
-theorem fderiv_preserves_hodge_weight (a : E → Alt k E) (p : ℕ) (x v : E)
+public theorem fderiv_preserves_hodge_weight (a : E → Alt k E) (p : ℕ) (x v : E)
     (ha : DifferentiableAt ℝ a x)
     (hK : ∀ y : E, K (a y) = weight k p • a y) :
     K (fderiv ℝ a x v) = weight k p • fderiv ℝ a x v := by
@@ -68,7 +68,7 @@ theorem alternatize_rotationCharacter (B : E →L[ℝ] Alt k E) (r s : ℂ)
   simp only [zsmul_eq_mul, smul_eq_mul]
   ring
 
-theorem plusPart_hodge_value (B : E →L[ℝ] Alt k E) (p : ℕ)
+public theorem plusPart_hodge_value (B : E →L[ℝ] Alt k E) (p : ℕ)
     (hB : ∀ v, K (B v) = weight k p • B v) (v : E) :
     K (plusPart B v) = weight k p • plusPart B v := by
   simp only [plusPart, smul_apply, sub_apply, ContinuousLinearMap.comp_apply, map_smul, map_sub,

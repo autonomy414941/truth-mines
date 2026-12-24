@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleCovectorGluing
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDeRham
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.LefschetzWedge
 import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultSymbols
 import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
@@ -76,11 +77,6 @@ public theorem holomorphicInterior_add_vec {k : ℕ} (z₁ z₂ : E) (a : Alt (k
   (DerivativeTypes.plusPart a.curryLeft).map_add z₁ z₂
 
 @[simp]
-public theorem holomorphicInterior_zero_vec {k : ℕ} (a : Alt (k + 1) E) :
-    holomorphicInterior (0 : E) a = 0 :=
-  (DerivativeTypes.plusPart a.curryLeft).map_zero
-
-@[simp]
 public theorem holomorphicInterior_add_form {k : ℕ} (z : E) (a b : Alt (k + 1) E) :
     holomorphicInterior z (a + b) = holomorphicInterior z a + holomorphicInterior z b := by
   ext v
@@ -96,16 +92,6 @@ public theorem holomorphicInterior_smul_form {k : ℕ} (z : E) (c : ℂ) (a : Al
   simp only [holomorphicInterior_eq, ContinuousAlternatingMap.smul_apply,
     ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.curryLeft_apply_apply,
     smul_eq_mul]
-  ring
-
-@[simp]
-public theorem holomorphicInterior_zero_form {k : ℕ} (z : E) :
-    holomorphicInterior z (0 : Alt (k + 1) E) = 0 := by
-  ext v
-  rw [holomorphicInterior_eq]
-  simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply,
-    ContinuousAlternatingMap.curryLeft_apply_apply, smul_eq_mul]
-  change (1 / 2 : ℂ) * (0 - Complex.I * 0) = 0
   ring
 
 public theorem norm_holomorphicInterior_le {k : ℕ} (z : E) (a : Alt (k + 1) E) :
@@ -467,24 +453,6 @@ private theorem castForm_holomorphicInteriorForm {k₁ k₂ : ℕ} (h : k₁ = k
 
 section CartanAndDolbeault
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private def curryLeftEvalLM {k : ℕ} (u : E) : Alt (k + 1) E →ₗ[ℝ] Alt k E where
-  toFun a := a.curryLeft u
-  map_add' a b := by
-    ext v
-    simp only [ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.curryLeft_apply_apply]
-  map_smul' r a := by
-    ext v
-    simp only [RingHom.id_apply, ContinuousAlternatingMap.smul_apply,
-      ContinuousAlternatingMap.curryLeft_apply_apply]
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private def curryLeftEvalCLM {k : ℕ} (u : E) : Alt (k + 1) E →L[ℝ] Alt k E :=
-  (curryLeftEvalLM u).mkContinuous ‖u‖ (fun a => by
-    change ‖a.curryLeft u‖ ≤ ‖u‖ * ‖a‖
-    rw [mul_comm]
-    simpa only [ContinuousAlternatingMap.norm_curryLeft] using a.curryLeft.le_opNorm u)
-
 variable [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
@@ -495,12 +463,15 @@ public theorem extDeriv_holomorphicInterior_add {k : ℕ} (f : E → Alt (k + 1)
     extDeriv (fun y => holomorphicInterior z (f y)) x +
       holomorphicInterior z (extDeriv f x) =
       DerivativeTypes.plusPart (fderiv ℝ f x) z := by
+  let ins (u : E) : Alt (k + 1) E →L[ℝ] Alt k E :=
+    (ContinuousLinearMap.apply ℝ (Alt k E) u).comp
+      ContinuousAlternatingMap.curryLeftLI.toContinuousLinearMap
   let g₁ : E → Alt k E := fun y => (f y).curryLeft z
   let g₂ : E → Alt k E := fun y => (f y).curryLeft (Complex.I • z)
   have hg₁ : HasFDerivAt g₁ (fderiv ℝ g₁ x) x :=
-    (((curryLeftEvalCLM z).hasFDerivAt.comp x (hf x).hasFDerivAt).differentiableAt).hasFDerivAt
+    (((ins z).hasFDerivAt.comp x (hf x).hasFDerivAt).differentiableAt).hasFDerivAt
   have hg₂ : HasFDerivAt g₂ (fderiv ℝ g₂ x) x :=
-    (((curryLeftEvalCLM (Complex.I • z)).hasFDerivAt.comp x
+    (((ins (Complex.I • z)).hasFDerivAt.comp x
       (hf x).hasFDerivAt).differentiableAt).hasFDerivAt
   have hfun : (fun y => holomorphicInterior z (f y)) =
       fun y => (1 / 2 : ℂ) • (g₁ y - Complex.I • g₂ y) := by
@@ -581,25 +552,10 @@ public theorem TorusDolbeault.dTypeMinus_holomorphicInteriorForm {k p : ℕ} (hp
     abel
   rw [hcartan_sub, map_sub, map_sub]
   have h_lie_wt : K (DerivativeTypes.plusPart (fderiv ℝ η.lift x) z) =
-      weight (k + 1) (p + 1) • DerivativeTypes.plusPart (fderiv ℝ η.lift x) z := by
-    have hf_wt (v : E) : K (fderiv ℝ η.lift x v) = weight (k + 1) (p + 1) • fderiv ℝ η.lift x v := by
-      let A : Alt (k + 1) E →L[ℝ] Alt (k + 1) E := KCLM.restrictScalars ℝ
-      let B : Alt (k + 1) E →L[ℝ] Alt (k + 1) E :=
-        (weight (k + 1) (p + 1) • ContinuousLinearMap.id ℂ (Alt (k + 1) E)).restrictScalars ℝ
-      have he : (A ∘ η.lift) = (B ∘ η.lift) := by
-        funext y
-        simpa only [Function.comp_apply, A, B, ContinuousLinearMap.coe_restrictScalars',
-          KCLM_apply, _root_.smul_apply, ContinuousLinearMap.id_apply] using hη_wt y
-      have hdiff_x : DifferentiableAt ℝ η.lift x :=
-        η.lift_contDiff.differentiable (by simp) x
-      have hA := (A.hasFDerivAt.comp x hdiff_x.hasFDerivAt).fderiv
-      have hB := (B.hasFDerivAt.comp x hdiff_x.hasFDerivAt).fderiv
-      rw [he, hB] at hA
-      have hv := congrArg (fun C : E →L[ℝ] Alt (k + 1) E => C v) hA.symm
-      simpa only [A, B, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
-        KCLM_apply, _root_.smul_apply, ContinuousLinearMap.id_apply] using hv
-    simp only [DerivativeTypes.plusPart_apply, map_smul, map_sub, hf_wt]
-    module
+      weight (k + 1) (p + 1) • DerivativeTypes.plusPart (fderiv ℝ η.lift x) z :=
+    DerivativeTypes.plusPart_hodge_value (fderiv ℝ η.lift x) (p + 1)
+      (fun v => DerivativeTypes.fderiv_preserves_hodge_weight η.lift (p + 1) x v
+        (η.lift_contDiff.differentiable (by simp) x) hη_wt) z
   have h_minus_wt :
       K (holomorphicInterior z ((TorusDolbeault.dTypeMinus (p + 1) η).lift x)) =
         weight (k + 1) p •
@@ -729,6 +685,7 @@ public theorem torusDolbeaultInterior_mkQ (p q : ℕ) (z : E)
   unfold torusDolbeaultInterior
   rfl
 
+omit [FiniteDimensional ℝ E] in
 public theorem torusDolbeaultInterior_add_vec (p q : ℕ) (z₁ z₂ : E)
     (α : TorusDolbeaultCohomology L (p + 1) q) :
     torusDolbeaultInterior L p q (z₁ + z₂) α =
@@ -740,6 +697,7 @@ public theorem torusDolbeaultInterior_add_vec (p q : ℕ) (z₁ z₂ : E)
   apply Subtype.ext
   exact holomorphicInteriorForm_add_vec L z₁ z₂ _
 
+omit [FiniteDimensional ℝ E] in
 public theorem torusDolbeaultInterior_smul_vec (p q : ℕ) (c : ℂ) (z : E)
     (α : TorusDolbeaultCohomology L (p + 1) q) :
     torusDolbeaultInterior L p q (c • z) α =
@@ -750,6 +708,7 @@ public theorem torusDolbeaultInterior_smul_vec (p q : ℕ) (c : ℂ) (z : E)
   apply Subtype.ext
   exact holomorphicInteriorForm_smul_vec L c z _
 
+omit [FiniteDimensional ℝ E] in
 public theorem torusDolbeaultInterior_comm_neg (p q : ℕ) (z w : E)
     (α : TorusDolbeaultCohomology L (p + 2) q) :
     torusDolbeaultInterior L p q z (torusDolbeaultInterior L (p + 1) q w α) =
@@ -780,6 +739,7 @@ public theorem torusDolbeaultInterior_comm_neg (p q : ℕ) (z w : E)
   rw [hcast w, hcast z]
   exact holomorphicInteriorForm_comm_neg L z w a₂
 
+omit [FiniteDimensional ℝ E] in
 @[simp]
 public theorem torusDolbeaultInterior_self_zero (p q : ℕ) (z : E)
     (α : TorusDolbeaultCohomology L (p + 2) q) :
@@ -867,13 +827,7 @@ public theorem leftWedge_oneCovector_weight {k p : ℕ}
     simp only [ContinuousLinearMap.smulRight_apply, map_smul, ha, smul_smul, mul_comm]
   have hsmear : DerivativeTypes.minusPart ((oneCovectorToCLM ξ.val).smulRight a) =
       (oneCovectorToCLM ξ.val).smulRight a := by
-    ext w v
-    have hm := ContinuousLinearMap.ext_iff.1 hminus w
-    simp only [DerivativeTypes.minusPart, _root_.smul_apply, _root_.add_apply,
-      ContinuousLinearMap.comp_apply, Slots.J_apply, ContinuousLinearMap.smulRight_apply,
-      ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.add_apply,
-      smul_eq_mul] at hm ⊢
-    linear_combination hm * a v
+    rw [TorusDolbeaultModes.smear_minusPart, hminus]
   have hwt := DerivativeTypes.alternatize_minusPart_weight ((oneCovectorToCLM ξ.val).smulRight a) p hB
   simpa only [hsmear, leftWedge] using hwt
 
@@ -1037,16 +991,7 @@ public theorem torusDolbeaultAntiWedge_self_zero (p q : ℕ)
         (wedgeOneForm L (oneCovectorToCLM ξ.val) a.val)).lift x =
       (0 : TorusSmoothForm L (p + (q + 1 + 1))).lift x
     rw [TorusSmoothForm.lift_zero, Pi.zero_apply, lift_wedgeOneForm, lift_wedgeOneForm]
-    ext v
-    change leftWedge (oneCovectorToCLM ξ.val)
-        (leftWedge (oneCovectorToCLM ξ.val) (a.val.lift x)) v = 0
-    rw [leftWedge_pair_shuffle]
-    apply Finset.sum_eq_zero
-    intro i _
-    apply Finset.sum_eq_zero
-    intro j _
-    simp only [zsmul_eq_mul]
-    ring
+    exact leftWedge_self (oneCovectorToCLM ξ.val) (a.val.lift x)
   rw [hzero]
   exact Submodule.zero_mem _
 
@@ -1361,15 +1306,7 @@ public theorem torusDolbeaultHoloWedge_self_zero (p q : ℕ)
       apply TorusSmoothForm.ext_of_lift
       funext x
       rw [TorusSmoothForm.lift_zero, Pi.zero_apply, lift_wedgeOneForm, lift_wedgeOneForm]
-      ext v
-      change leftWedge l (leftWedge l (a.val.lift x)) v = 0
-      rw [leftWedge_pair_shuffle]
-      apply Finset.sum_eq_zero
-      intro i _
-      apply Finset.sum_eq_zero
-      intro j _
-      simp only [zsmul_eq_mul]
-      ring
+      exact leftWedge_self l (a.val.lift x)
     rw [hw0, _root_.map_zero]
   rw [hzero]
   exact Submodule.zero_mem _
@@ -1406,18 +1343,8 @@ public theorem torusDolbeaultHoloWedge_antiWedge_add_eq_zero (p q : ℕ)
       funext x
       rw [TorusSmoothForm.lift_add, Pi.add_apply, TorusSmoothForm.lift_zero, Pi.zero_apply,
         lift_wedgeOneForm, lift_wedgeOneForm, lift_wedgeOneForm, lift_wedgeOneForm]
-      ext v
-      rw [ContinuousAlternatingMap.add_apply]
-      change leftWedge l₁ (leftWedge l₂ (a.val.lift x)) v +
-        leftWedge l₂ (leftWedge l₁ (a.val.lift x)) v = 0
-      rw [leftWedge_pair_shuffle, leftWedge_pair_shuffle, ← Finset.sum_add_distrib]
-      apply Finset.sum_eq_zero
-      intro i _
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_eq_zero
-      intro j _
-      simp only [zsmul_eq_mul]
-      ring
+      dsimp only
+      rw [leftWedge_flip l₁ l₂ (a.val.lift x), neg_add_cancel]
     rw [hw0, _root_.map_zero]
   rw [hzero]
   exact Submodule.zero_mem _

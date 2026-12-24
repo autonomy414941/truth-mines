@@ -56,7 +56,7 @@ theorem leftWedge_pair_shuffle (ξ η : E →L[ℝ] ℂ) (a : Alt k E) (v : Fin 
   simp only [G, LinearMap.smulRight_apply, LinearMap.smul_apply, _root_.smul_apply,
     ContinuousLinearMap.coe_coe, coe_toAlternatingMap, smul_eq_mul, sub_mul, mul_assoc]
 
-private theorem leftWedge_flip (ξ η : E →L[ℝ] ℂ) (a : Alt k E) :
+public theorem leftWedge_flip (ξ η : E →L[ℝ] ℂ) (a : Alt k E) :
     leftWedge ξ (leftWedge η a) = -leftWedge η (leftWedge ξ a) := by
   ext v
   rw [leftWedge_pair_shuffle, ContinuousAlternatingMap.neg_apply, leftWedge_pair_shuffle,
@@ -69,6 +69,14 @@ private theorem leftWedge_flip (ξ η : E →L[ℝ] ℂ) (a : Alt k E) :
   rw [← smul_neg]
   congr 1
   ring
+
+public theorem leftWedge_self (ξ : E →L[ℝ] ℂ) (a : Alt k E) :
+    leftWedge ξ (leftWedge ξ a) = 0 := by
+  ext v
+  have h := ContinuousAlternatingMap.ext_iff.1 (leftWedge_flip ξ ξ a) v
+  rw [ContinuousAlternatingMap.neg_apply] at h
+  change leftWedge ξ (leftWedge ξ a) v = 0
+  linear_combination h / 2
 
 variable [FiniteDimensional ℝ E]
 

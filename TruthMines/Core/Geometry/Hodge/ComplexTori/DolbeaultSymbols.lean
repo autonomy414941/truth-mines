@@ -298,7 +298,7 @@ variable (b : Module.Basis ι ℤ L)
 public def etaMode (m : ι → ℤ) : E →L[ℝ] ℂ := minusPart (modeLinear L b m)
 
 omit [FiniteDimensional ℝ E] in
-theorem smear_minusPart (l : E →L[ℝ] ℂ) (a : Alt k E) :
+public theorem smear_minusPart (l : E →L[ℝ] ℂ) (a : Alt k E) :
     minusPart (l.smulRight a) = (minusPart l).smulRight a := by
   apply ContinuousLinearMap.ext
   intro v

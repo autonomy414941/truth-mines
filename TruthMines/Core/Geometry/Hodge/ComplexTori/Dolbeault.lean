@@ -43,7 +43,8 @@ public theorem mem_torusDolbeaultClosed_iff (p q : ℕ) (a : TorusSmoothForm L (
   unfold torusDolbeaultClosed
   rw [Submodule.mem_inf, LinearMap.mem_ker, TorusDolbeault.differentialOnForms_apply]
 
-private def dolbeaultIncoming (p q : ℕ) :
+@[expose]
+public def dolbeaultIncoming (p q : ℕ) :
     torusPureForms (k := p+q) L p →ₗ[ℂ] torusDolbeaultClosed L p (q+1) :=
   ((torusPureForms L p).subtype.comp (TorusDolbeault.differential p q)).codRestrict _
     (fun a => (mem_torusDolbeaultClosed_iff L p (q+1) _).2
@@ -61,6 +62,12 @@ public def torusDolbeaultExact (p : ℕ) : (q : ℕ) → Submodule ℂ (torusDol
 /-- There are no nonzero Dolbeault boundaries in antiholomorphic degree zero. -/
 @[simp]
 public theorem torusDolbeaultExact_zero (p : ℕ) : torusDolbeaultExact L p 0 = ⊥ := by
+  unfold torusDolbeaultExact
+  rfl
+
+@[simp]
+public theorem torusDolbeaultExact_succ (p q : ℕ) :
+    torusDolbeaultExact L p (q + 1) = LinearMap.range (dolbeaultIncoming L p q) := by
   unfold torusDolbeaultExact
   rfl
 

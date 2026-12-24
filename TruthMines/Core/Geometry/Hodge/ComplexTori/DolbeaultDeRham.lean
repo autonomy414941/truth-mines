@@ -7,6 +7,7 @@ public import TruthMines.Core.Geometry.Hodge.Semiregularity.TorusComparison
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRhamCup
 import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
 import TruthMines.Core.Geometry.Hodge.ComplexTori.TopIntegration
+import TruthMines.Core.Geometry.Hodge.Semiregularity.FilteredCovectors
 
 /-!
 # Dolbeault–de Rham Hodge comparison and bigraded Dolbeault wedge on compact complex tori
@@ -368,27 +369,6 @@ private theorem wedgeCovector_complex_smul_right {k l : ℕ} (z : ℂ) (a : Alt 
     simp only [zsmul_eq_mul]
     ring
 
-public theorem wedgeCovector_mem_pureCovectors {p₁ q₁ p₂ q₂ : ℕ}
-    {a : Alt (p₁ + q₁) E} {b : Alt (p₂ + q₂) E}
-    (ha : K a = weight (p₁ + q₁) p₁ • a) (hb : K b = weight (p₂ + q₂) p₂ • b) :
-    K (wedgeCovector a b) = weight ((p₁ + q₁) + (p₂ + q₂)) (p₁ + p₂) • wedgeCovector a b := by
-  apply (hodgeWeight_iff_rotationCharacter _ (p₁ + p₂)).2
-  intro v t
-  have hw : weight ((p₁ + q₁) + (p₂ + q₂)) (p₁ + p₂) =
-      weight (p₁ + q₁) p₁ + weight (p₂ + q₂) p₂ := by
-    simp only [weight, Nat.cast_add]
-    ring
-  rw [hw, smul_add, Complex.exp_add]
-  exact wedgeCovector_rotation a b t _ _
-    (fun w => (hodgeWeight_iff_rotationCharacter a p₁).1 ha w t)
-    (fun w => (hodgeWeight_iff_rotationCharacter b p₂).1 hb w t) v
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem alt_cast_eval {k l : ℕ} (h : k = l) (a : Alt k E) (v : Fin l → E) :
-    (cast (congrArg (fun n => Alt n E) h) a) v = a (v ∘ finCongr h) := by
-  cases h
-  rfl
-
 private theorem K_cast {k l : ℕ} (h : k = l) (p : ℕ) (a : Alt k E)
     (ha : K a = weight k p • a) :
     K (cast (congrArg (fun n => Alt n E) h) a) =
@@ -405,7 +385,7 @@ public def pureCovectorWedge (p₁ q₁ p₂ q₂ : ℕ)
       (wedgeCovector c₁.val c₂.val),
     (mem_torusPureCovectors_iff (p₁ + p₂) (q₁ + q₂) _).2
       (K_cast (Nat.add_add_add_comm p₁ q₁ p₂ q₂) (p₁ + p₂) (wedgeCovector c₁.val c₂.val)
-        (wedgeCovector_mem_pureCovectors
+        (Semiregularity.Forms.Filtered.wedge_eigen
           ((mem_torusPureCovectors_iff p₁ q₁ c₁.val).1 c₁.property)
           ((mem_torusPureCovectors_iff p₂ q₂ c₂.val).1 c₂.property)))⟩
 
@@ -415,7 +395,7 @@ public theorem pureCovectorWedge_apply (p₁ q₁ p₂ q₂ : ℕ)
     (v : Fin ((p₁ + p₂) + (q₁ + q₂)) → E) :
     (pureCovectorWedge p₁ q₁ p₂ q₂ c₁ c₂).val v =
       wedgeCovector c₁.val c₂.val (v ∘ finCongr (Nat.add_add_add_comm p₁ q₁ p₂ q₂)) :=
-  alt_cast_eval (Nat.add_add_add_comm p₁ q₁ p₂ q₂) (wedgeCovector c₁.val c₂.val) v
+  covector_cast_eval (Nat.add_add_add_comm p₁ q₁ p₂ q₂) (wedgeCovector c₁.val c₂.val) v
 
 section FiniteDimWedge
 
@@ -547,15 +527,7 @@ public theorem TorusSmoothForm.wedge_mem_pure {k₁ k₂ p₁ p₂ : ℕ}
   rw [mem_torusPureForms_iff] at ha hb ⊢
   intro x
   rw [TorusSmoothForm.lift_wedge]
-  apply (hodgeWeight_iff_rotationCharacter _ (p₁ + p₂)).2
-  intro v t
-  have hw : weight (k₁ + k₂) (p₁ + p₂) = weight k₁ p₁ + weight k₂ p₂ := by
-    simp only [weight, Nat.cast_add]
-    ring
-  rw [hw, smul_add, Complex.exp_add]
-  exact wedgeCovector_rotation (a.lift x) (b.lift x) t _ _
-    (fun w => (hodgeWeight_iff_rotationCharacter _ p₁).1 (ha x) w t)
-    (fun w => (hodgeWeight_iff_rotationCharacter _ p₂).1 (hb x) w t) v
+  exact Semiregularity.Forms.Filtered.wedge_eigen (ha x) (hb x)
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- Graded `d`-Leibniz rule on `TorusSmoothForm L`, using `extDeriv_wedgeCovector_apply`. -/

@@ -8,6 +8,7 @@ public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+public import Mathlib.LinearAlgebra.ExteriorPower.WedgePairing
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.DirectSum.TensorProduct
@@ -425,12 +426,14 @@ public def torusTotalInterior : E →ₗ[ℂ] Module.End ℂ (TorusTotalDolbeaul
         c • torusTotalInteriorFn L z (torusTotalDolbeaultLof L (p + 1) q α)
       simp only [torusTotalInteriorFn_lof_succ, torusDolbeaultInterior_smul_vec, map_smul]
 
+omit [FiniteDimensional ℝ E] in
 @[simp]
 public theorem torusTotalInterior_lof_zero (z : E) (q : ℕ)
     (α : TorusDolbeaultCohomology L 0 q) :
     torusTotalInterior L z (torusTotalDolbeaultLof L 0 q α) = 0 :=
   torusTotalInteriorFn_lof_zero L z q α
 
+omit [FiniteDimensional ℝ E] in
 @[simp]
 public theorem torusTotalInterior_lof_succ (z : E) (p q : ℕ)
     (α : TorusDolbeaultCohomology L (p + 1) q) :
@@ -438,6 +441,7 @@ public theorem torusTotalInterior_lof_succ (z : E) (p q : ℕ)
       torusTotalDolbeaultLof L p q (torusDolbeaultInterior L p q z α) :=
   torusTotalInteriorFn_lof_succ L z p q α
 
+omit [FiniteDimensional ℝ E] in
 public theorem torusTotalInterior_sq_zero (z : E) :
     torusTotalInterior L z * torusTotalInterior L z = 0 := by
   apply DirectSum.linearMap_ext ℂ
@@ -641,7 +645,8 @@ public theorem torusIntrinsicHochschildAction_ι (w : TorusIntrinsicHochschildGe
     torusIntrinsicHochschildAction L (ExteriorAlgebra.ι ℂ w) =
       torusTotalInterior L w.1 + torusTotalAntiWedge L ((torusDolbeaultEquiv L 0 1).symm w.2) := by
   unfold torusIntrinsicHochschildAction torusHochschildPolyvectorsIntrinsicEquiv
-  simp [torusHochschildGenIntrinsicEquiv]
+  simp [exteriorAlgebraMapEquiv, torusHochschildGenIntrinsicEquiv]
+  rfl
 
 end IntrinsicCohomologyGenerators
 end TotalDolbeaultHochschildAction
@@ -808,41 +813,6 @@ private theorem polyvectorClosedTensorEquiv_tmul (p q : ℕ)
       ⟨closedToPureZero L p a ⊗ₜ[ℂ] v, closedPureZero_tmul_mem_polyvectorClosed L p q a v⟩ :=
   Subtype.ext rfl
 
-private def dolbeaultIncomingZero (p : ℕ) :
-    torusPureForms (k := 0 + p) L 0 →ₗ[ℂ] torusDolbeaultClosed L 0 (p + 1) where
-  toFun η :=
-    ⟨(TorusDolbeault.differential 0 p η).val,
-      (mem_torusDolbeaultClosed_iff L 0 (p + 1) _).2
-        ⟨(TorusDolbeault.differential 0 p η).property, by
-          have h := congrArg Subtype.val (TorusDolbeault.differential_squared 0 p η)
-          rwa [TorusDolbeault.differential_val] at h⟩⟩
-  map_add' η₁ η₂ := by
-    apply Subtype.ext
-    change (TorusDolbeault.differential 0 p (η₁ + η₂)).val =
-      (TorusDolbeault.differential 0 p η₁).val + (TorusDolbeault.differential 0 p η₂).val
-    rw [map_add]
-    rfl
-  map_smul' c η := by
-    apply Subtype.ext
-    change (TorusDolbeault.differential 0 p (c • η)).val =
-      c • (TorusDolbeault.differential 0 p η).val
-    rw [map_smul]
-    rfl
-
-private theorem range_dolbeaultIncomingZero (p : ℕ) :
-    LinearMap.range (dolbeaultIncomingZero L p) = torusDolbeaultExact L 0 (p + 1) := by
-  ext a
-  rw [mem_torusDolbeaultExact_succ_iff, LinearMap.mem_range]
-  constructor
-  · rintro ⟨η, rfl⟩
-    refine ⟨η, ?_⟩
-    change TorusDolbeault.dTypeMinus 0 η.val = (TorusDolbeault.differential 0 p η).val
-    rw [TorusDolbeault.differential_val]
-  · rintro ⟨η, hη⟩
-    refine ⟨η, Subtype.ext ?_⟩
-    change (TorusDolbeault.differential 0 p η).val = a.val
-    rwa [TorusDolbeault.differential_val]
-
 private theorem exact_zero_dolbeaultMkQ :
     Function.Exact (0 : PUnit.{1} →ₗ[ℂ] torusDolbeaultClosed L 0 0)
       (torusDolbeaultExact L 0 0).mkQ := by
@@ -859,16 +829,16 @@ private theorem map_range_zero_polyvectorExact (q : ℕ) :
   rw [hf0, LinearMap.range_zero, Submodule.map_bot, torusPolyvectorExact_zero]
 
 private theorem exact_succ_dolbeaultMkQ (p : ℕ) :
-    Function.Exact (dolbeaultIncomingZero L p) (torusDolbeaultExact L 0 (p + 1)).mkQ := by
-  rw [LinearMap.exact_iff, Submodule.ker_mkQ, range_dolbeaultIncomingZero]
+    Function.Exact (dolbeaultIncoming L 0 p) (torusDolbeaultExact L 0 (p + 1)).mkQ := by
+  rw [LinearMap.exact_iff, Submodule.ker_mkQ, torusDolbeaultExact_succ]
 
 private theorem map_range_succ_polyvectorExact (p q : ℕ) :
     Submodule.map (polyvectorClosedTensorEquiv L (p + 1) q).toLinearMap
-        (LinearMap.range ((dolbeaultIncomingZero L p).rTensor ↥(⋀[ℂ]^q E))) =
+        (LinearMap.range ((dolbeaultIncoming L 0 p).rTensor ↥(⋀[ℂ]^q E))) =
       torusPolyvectorExact L (p + 1) q := by
   have hcomp :
       (polyvectorClosedTensorEquiv L (p + 1) q).toLinearMap.comp
-          ((dolbeaultIncomingZero L p).rTensor ↥(⋀[ℂ]^q E)) =
+          ((dolbeaultIncoming L 0 p).rTensor ↥(⋀[ℂ]^q E)) =
         polyvectorIncoming L p q := by
     apply TensorProduct.ext'
     intro η v
@@ -992,9 +962,7 @@ public def totalSmoothInterior : E →ₗ[ℂ] Module.End ℂ (TorusTotalSmoothF
       simp only [LinearMap.comp_apply, LinearMap.add_apply, DirectSum.toModule_lof,
         totalSmoothInteriorComp, ← map_add]
       congr 1
-      apply TorusSmoothForm.ext_of_lift; funext x
-      rw [lift_holomorphicInteriorForm, TorusSmoothForm.lift_add, Pi.add_apply,
-        lift_holomorphicInteriorForm, lift_holomorphicInteriorForm, holomorphicInterior_add_vec]
+      exact holomorphicInteriorForm_add_vec L _ _ ω
   map_smul' c z := by
     apply DirectSum.linearMap_ext ℂ
     intro k
@@ -1005,12 +973,7 @@ public def totalSmoothInterior : E →ₗ[ℂ] Module.End ℂ (TorusTotalSmoothF
     | succ k =>
       apply LinearMap.ext; intro ω
       simp only [LinearMap.comp_apply, LinearMap.smul_apply, DirectSum.toModule_lof,
-        totalSmoothInteriorComp, RingHom.id_apply, ← map_smul]
-      congr 1
-      apply TorusSmoothForm.ext_of_lift; funext x
-      rw [lift_holomorphicInteriorForm, holomorphicInterior_smul_vec,
-        lift_holomorphicInteriorForm, TorusSmoothForm.lift_smul, Pi.smul_apply,
-        holomorphicInterior_smul_form]
+        totalSmoothInteriorComp, RingHom.id_apply, holomorphicInteriorForm_smul_vec, map_smul]
 
 public theorem totalSmoothInterior_sq_zero (z : E) :
     totalSmoothInterior L z * totalSmoothInterior L z = 0 := by
@@ -3858,46 +3821,13 @@ private theorem hochschildAction_inr_power (p m s : ℕ)
       rw [hsm, LinearMap.map_smul, LinearMap.map_smul, ih₁ h₁])
     hspan u.2
 
-private theorem mul_mem_hochschildPower {P Q : Type*}
-    [AddCommGroup P] [Module ℂ P] [AddCommGroup Q] [Module ℂ Q]
-    (p q : ℕ) (u : ↥(⋀[ℂ]^p Q)) (v : ↥(⋀[ℂ]^q P)) :
-    ExteriorAlgebra.map (LinearMap.inr ℂ P Q) u.val *
-      ExteriorAlgebra.map (LinearMap.inl ℂ P Q) v.val ∈
-      ⋀[ℂ]^(p + q) (P × Q) :=
-  SetLike.mul_mem_graded
-    ((exteriorPower.coe_map (LinearMap.inr ℂ P Q) u) ▸
-      (exteriorPower.map p (LinearMap.inr ℂ P Q) u).2)
-    ((exteriorPower.coe_map (LinearMap.inl ℂ P Q) v) ▸
-      (exteriorPower.map q (LinearMap.inl ℂ P Q) v).2)
-
-private def hochschildPowerMulRight {P Q : Type*}
-    [AddCommGroup P] [Module ℂ P] [AddCommGroup Q] [Module ℂ Q]
-    (p q : ℕ) (u : ↥(⋀[ℂ]^p Q)) :
-    ↥(⋀[ℂ]^q P) →ₗ[ℂ] ↥(⋀[ℂ]^(p + q) (P × Q)) where
-  toFun v :=
-    ⟨ExteriorAlgebra.map (LinearMap.inr ℂ P Q) u.val *
-      ExteriorAlgebra.map (LinearMap.inl ℂ P Q) v.val,
-     mul_mem_hochschildPower p q u v⟩
-  map_add' v₁ v₂ := Subtype.ext (by
-    change _ * ExteriorAlgebra.map _ (v₁ + v₂).val = _ * _ + _ * _
-    rw [Submodule.coe_add, _root_.map_add, mul_add])
-  map_smul' c v := Subtype.ext (by
-    change _ * ExteriorAlgebra.map _ (c • v).val = c • (_ * _)
-    rw [Submodule.coe_smul, _root_.map_smul, mul_smul_comm])
-
 private def hochschildPowerBilinear {P Q : Type*}
     [AddCommGroup P] [Module ℂ P] [AddCommGroup Q] [Module ℂ Q]
     (p q : ℕ) :
-    ↥(⋀[ℂ]^p Q) →ₗ[ℂ] ↥(⋀[ℂ]^q P) →ₗ[ℂ] ↥(⋀[ℂ]^(p + q) (P × Q)) where
-  toFun u := hochschildPowerMulRight p q u
-  map_add' u₁ u₂ := by
-    apply LinearMap.ext; intro v; apply Subtype.ext
-    change ExteriorAlgebra.map _ (u₁ + u₂).val * _ = _ * _ + _ * _
-    rw [Submodule.coe_add, _root_.map_add, add_mul]
-  map_smul' c u := by
-    apply LinearMap.ext; intro v; apply Subtype.ext
-    change ExteriorAlgebra.map _ (c • u).val * _ = c • (_ * _)
-    rw [Submodule.coe_smul, _root_.map_smul, smul_mul_assoc]
+    ↥(⋀[ℂ]^p Q) →ₗ[ℂ] ↥(⋀[ℂ]^q P) →ₗ[ℂ] ↥(⋀[ℂ]^(p + q) (P × Q)) :=
+  ((exteriorPower.wedge ℂ (P × Q) p q).comp
+    (exteriorPower.map p (LinearMap.inr ℂ P Q))).compl₂
+      (exteriorPower.map q (LinearMap.inl ℂ P Q))
 
 /-- Canonical bidegree `(p, q)` comparison map
 `HT^{p, q}_{\bar\partial}(E ⧸ L) →ₗ[ℂ] ⋀^{p + q}_ℂ (TorusHochschildGen E)`. -/
@@ -3956,7 +3886,7 @@ public theorem torusPolyvectorToHochschildEquiv_lof (p q : ℕ)
     apply (DirectSum.decomposeLinearEquiv (fun r : ℕ => ⋀[ℂ]^r E)).injective
     rw [LinearEquiv.apply_symm_apply, DirectSum.decomposeLinearEquiv_apply_coe]
   rw [hd₁, hd₂, prodExteriorEquiv_tmul]
-  simp [hochschildPowerBilinear, hochschildPowerMulRight]
+  simp [hochschildPowerBilinear, exteriorPower.wedge]
 
 private def polyvectorDegreeFwd (k : ℕ) :
     (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = k},
@@ -4153,7 +4083,7 @@ public theorem torusPolyvectorToHochschildEquiv_action (p q : ℕ)
         ExteriorAlgebra.map (LinearMap.inr ℂ E ↥(torusPureCovectors (E := E) 0 1)) u.val *
           ExteriorAlgebra.map (LinearMap.inl ℂ E ↥(torusPureCovectors (E := E) 0 1)) v.val := by
     unfold polyvectorBidegreeToHochschildPower
-    simp [hochschildPowerBilinear, hochschildPowerMulRight, u]
+    simp [hochschildPowerBilinear, exteriorPower.wedge, u]
   rw [hval, _root_.map_mul, Module.End.mul_apply]
   by_cases hq : q ≤ r
   · rw [torusPolyvectorTotalAction_lof_of_le L p q r s hq,

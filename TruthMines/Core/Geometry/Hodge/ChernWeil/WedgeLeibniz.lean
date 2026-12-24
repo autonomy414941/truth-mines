@@ -25,8 +25,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private abbrev Cov (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (k : ℕ) :=
   E [⋀^Fin k]→L[ℝ] ℂ
 
-private theorem covector_cast_eval {k l : ℕ} (h : k = l) (a : Cov E k) (v : Fin l → E) :
-    (cast (congrArg (Cov E) h) a) v = a (v ∘ finCongr h) := by
+public theorem covector_cast_eval {k l : ℕ} (h : k = l) (a : E [⋀^Fin k]→L[ℝ] ℂ)
+    (v : Fin l → E) :
+    (cast (congrArg (fun n => E [⋀^Fin n]→L[ℝ] ℂ) h) a) v = a (v ∘ finCongr h) := by
   cases h
   rfl
 

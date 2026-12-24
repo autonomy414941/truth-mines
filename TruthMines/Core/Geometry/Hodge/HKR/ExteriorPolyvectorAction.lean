@@ -60,31 +60,9 @@ variable {K : Type*} [CommRing K]
 public def exteriorAlgebraMapEquiv {M₁ M₂ : Type*} [AddCommGroup M₁] [Module K M₁]
     [AddCommGroup M₂] [Module K M₂] (e : M₁ ≃ₗ[K] M₂) :
     ExteriorAlgebra K M₁ ≃ₐ[K] ExteriorAlgebra K M₂ :=
-  AlgEquiv.ofAlgHom
-    (ExteriorAlgebra.map e.toLinearMap)
-    (ExteriorAlgebra.map e.symm.toLinearMap)
-    (by
-      apply ExteriorAlgebra.hom_ext
-      apply LinearMap.ext
-      intro x
-      simp)
-    (by
-      apply ExteriorAlgebra.hom_ext
-      apply LinearMap.ext
-      intro x
-      simp)
-
-@[simp]
-public theorem exteriorAlgebraMapEquiv_toAlgHom {M₁ M₂ : Type*} [AddCommGroup M₁] [Module K M₁]
-    [AddCommGroup M₂] [Module K M₂] (e : M₁ ≃ₗ[K] M₂) :
-    (exteriorAlgebraMapEquiv e).toAlgHom = ExteriorAlgebra.map e.toLinearMap :=
-  rfl
-
-@[simp]
-public theorem exteriorAlgebraMapEquiv_symm {M₁ M₂ : Type*} [AddCommGroup M₁] [Module K M₁]
-    [AddCommGroup M₂] [Module K M₂] (e : M₁ ≃ₗ[K] M₂) :
-    (exteriorAlgebraMapEquiv e).symm = exteriorAlgebraMapEquiv e.symm :=
-  rfl
+  CliffordAlgebra.equivOfIsometry
+    { toLinearEquiv := e
+      map_app' := fun _ => rfl }
 
 end ExteriorMaps
 
@@ -129,18 +107,6 @@ private def PairBox.fstLM (K A B : Type*) [CommRing K] [AddCommGroup A] [Module 
   toFun p := p.1
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-
-private def PairBox.inlLM (K A B : Type*) [CommRing K] [AddCommGroup A] [Module K A]
-    [AddCommGroup B] [Module K B] : A →ₗ[K] PairBox A B where
-  toFun a := ⟨a, 0⟩
-  map_add' _ _ := by
-    ext
-    · rfl
-    · exact (zero_add (0 : B)).symm
-  map_smul' c _ := by
-    ext
-    · rfl
-    · exact (smul_zero c).symm
 
 private def PairBox.inrLM (K A B : Type*) [CommRing K] [AddCommGroup A] [Module K A]
     [AddCommGroup B] [Module K B] : B →ₗ[K] PairBox A B where
