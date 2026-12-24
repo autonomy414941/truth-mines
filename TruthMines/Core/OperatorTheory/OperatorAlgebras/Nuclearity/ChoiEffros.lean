@@ -8,7 +8,7 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.Quasice
 # The Choi–Effros Lifting Theorem
 
 This module proves the Choi–Effros lifting theorem (Choi–Effros 1976, Theorem 3.10;
-Arveson 1977, Theorem 6; Brown–Ozawa, Lemma C.2 & Theorem C.3) for separable unital C*-algebras with the
+Arveson 1977, Theorems 6–7; Brown–Ozawa, Lemma C.2 & Theorem C.3) for separable unital C*-algebras with the
 completely positive approximation property (`HasCPAP`), with respect to any surjective unital
 `*`-homomorphism `π : B →⋆ₐ[ℂ] Q` between unital C*-algebras.
 
@@ -654,14 +654,7 @@ private theorem choi_effros_lift_of_approx
       calc ‖ρ (k + n + 1) (a_seq k) - ρ (k + n) (a_seq k)‖
           ≤ 2 * (2 : ℝ)⁻¹ ^ (k + n) := hρ_step (k + n) k (Nat.le_add_right k n)
         _ = 2 * (2 : ℝ)⁻¹ ^ k * (2 : ℝ)⁻¹ ^ n := by rw [pow_add]; ring
-    rw [Metric.cauchySeq_iff] at hshift ⊢
-    intro ε hε
-    obtain ⟨N, hN⟩ := hshift ε hε
-    refine ⟨k + N, fun m₁ hm₁ m₂ hm₂ => ?_⟩
-    have h1 : m₁ = k + (m₁ - k) := (Nat.add_sub_cancel' (by omega)).symm
-    have h2 : m₂ = k + (m₂ - k) := (Nat.add_sub_cancel' (by omega)).symm
-    rw [h1, h2]
-    exact hN (m₁ - k) (by omega) (m₂ - k) (by omega)
+    exact (cauchySeq_shift k).mp (by simpa only [add_comm] using hshift)
   -- Cauchy everywhere on `A` by uniform contractivity `‖ρ m‖ ≤ 1`.
   have hcauchy_all : ∀ a : A, CauchySeq (fun m => ρ m a) := fun a => by
     rw [Metric.cauchySeq_iff]
@@ -731,7 +724,7 @@ private theorem choi_effros_lift_of_approx
   exact (closure_minimal hsub hclosed) (hdense a)
 
 /-- **Choi–Effros Lifting Theorem (CPC form)** (Choi–Effros 1976, Theorem 3.10; Arveson 1977,
-Theorem 6; Brown–Ozawa, Theorem C.3): every CPC map `φ : A →CP Q` from a separable unital
+Theorem 7; Brown–Ozawa, Theorem C.3): every CPC map `φ : A →CP Q` from a separable unital
 C*-algebra with `HasCPAP A` lifts to a CPC map `Φ : A →CP B` along any surjective unital
 `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`. -/
 theorem choi_effros_lifting_cpc
@@ -753,7 +746,7 @@ theorem choi_effros_lifting_cpc
   simpa using h
 
 /-- **Choi–Effros Lifting Theorem (UCP form)** (Choi–Effros 1976, Theorem 3.10; Arveson 1977,
-Theorem 6; Brown–Ozawa, Theorem C.3): every UCP map `φ : A →CP Q` from a separable unital
+Theorem 7; Brown–Ozawa, Theorem C.3): every UCP map `φ : A →CP Q` from a separable unital
 C*-algebra with `HasCPAP A` into a nontrivial unital C*-algebra `Q` lifts to a UCP map
 `Φ : A →CP B` along any surjective unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`. -/
 theorem choi_effros_lifting_ucp

@@ -201,16 +201,11 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
     rw [hφ_eq b, hψ_eq b]
     push_cast
     ring
-  have hcontSMulC : ContinuousSMul ℂ (WeakDual ℂ B) :=
-    ⟨WeakDual.continuous_of_continuous_eval fun b =>
-      continuous_fst.mul ((WeakDual.eval_continuous b).comp continuous_snd)⟩
+  have hcontSMulC : ContinuousSMul ℂ (WeakDual ℂ B) := inferInstance
   have hlocConv : LocallyConvexSpace ℝ (WeakDual ℂ B) :=
     (topDualPairing ℂ B).weakBilin_withSeminorms.toLocallyConvexSpace
   have htower : IsScalarTower ℝ ℂ (WeakDual ℂ B) :=
-    ⟨fun r c ψ => by
-      apply ContinuousLinearMap.ext; intro b
-      change ((r : ℂ) * c) * ψ b = (r : ℂ) * (c * ψ b)
-      ring⟩
+    WeakBilin.instIsScalarTower (topDualPairing ℂ B)
   have hg₀_mem : StrongDual.toWeakDual g₀ ∈ K := by
     by_contra hnot
     obtain ⟨L, u, hLu, hu_lt⟩ :=
@@ -261,18 +256,14 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
       linarith
     have hspec_add_iff : ∀ r : ℝ,
         r ∈ spectrum ℝ (‖h‖ • (1 : B) + h) ↔ r - ‖h‖ ∈ spectrum ℝ h := fun r => by
-      simp only [spectrum.mem_iff]
-      have heq : algebraMap ℝ B r - (‖h‖ • (1 : B) + h) = algebraMap ℝ B (r - ‖h‖) - h := by
-        simp only [Algebra.algebraMap_eq_smul_one, sub_smul]
-        abel
-      rw [heq]
+      rw [← Algebra.algebraMap_eq_smul_one (R := ℝ)]
+      simpa only [sub_add_cancel] using
+        (spectrum.add_mem_add_iff (a := h) (r := r - ‖h‖) (s := ‖h‖))
     have hspec_sub_iff : ∀ r : ℝ,
         r ∈ spectrum ℝ (‖h‖ • (1 : B) - h) ↔ ‖h‖ - r ∈ spectrum ℝ h := fun r => by
-      simp only [spectrum.mem_iff]
-      have heq : algebraMap ℝ B r - (‖h‖ • (1 : B) - h) = -(algebraMap ℝ B (‖h‖ - r) - h) := by
-        simp only [Algebra.algebraMap_eq_smul_one, sub_smul]
-        abel
-      rw [heq, IsUnit.neg_iff]
+      rw [← Algebra.algebraMap_eq_smul_one (R := ℝ), ← spectrum.singleton_sub_eq, Set.mem_sub]
+      simp only [Set.mem_singleton_iff, exists_eq_left]
+      exact ⟨fun ⟨t, ht, htr⟩ => by rwa [show ‖h‖ - r = t by linarith], fun ht => ⟨_, ht, by ring⟩⟩
     have hnonneg_add : 0 ≤ ‖h‖ • (1 : B) + h := by
       have hle := hh_sa.neg_algebraMap_norm_le_self
       rw [Algebra.algebraMap_eq_smul_one] at hle
@@ -610,21 +601,7 @@ theorem exists_quasicentral_approx (π : B →⋆ₐ[ℂ] Q)
   let S : Set (kerIdeal π) := {u : kerIdeal π | w ≤ u} ∩ Metric.closedBall 0 1
   have hS_in_AU : S ∈ CStarAlgebra.approximateUnit (kerIdeal π) :=
     (CStarAlgebra.hasBasis_approximateUnit (kerIdeal π)).mem_of_mem hw
-  have hS_conv : Convex ℝ S := by
-    intro u hu v hv α β hα hβ hαβ
-    refine ⟨?_, ?_⟩
-    · change w ≤ α • u + β • v
-      calc w = α • w + β • w := by rw [← add_smul, hαβ, one_smul]
-        _ ≤ α • u + β • v :=
-          add_le_add (smul_le_smul_of_nonneg_left hu.1 hα) (smul_le_smul_of_nonneg_left hv.1 hβ)
-    · rw [Metric.mem_closedBall, dist_zero_right]
-      have hu1 : ‖u‖ ≤ 1 := by simpa [Metric.mem_closedBall, dist_zero_right] using hu.2
-      have hv1 : ‖v‖ ≤ 1 := by simpa [Metric.mem_closedBall, dist_zero_right] using hv.2
-      calc ‖α • u + β • v‖ ≤ ‖α • u‖ + ‖β • v‖ := norm_add_le _ _
-        _ = α * ‖u‖ + β * ‖v‖ := by
-            rw [norm_smul, norm_smul, Real.norm_of_nonneg hα, Real.norm_of_nonneg hβ]
-        _ ≤ α * 1 + β * 1 := by nlinarith
-        _ = 1 := by linarith
+  have hS_conv : Convex ℝ S := (convex_Ici w).inter (convex_closedBall (0 : kerIdeal π) 1)
   let comm : kerIdeal π →ₗ[ℝ] (F → B) :=
     { toFun := fun u b => (u : B) * b.1 - b.1 * (u : B)
       map_add' := fun u v => by

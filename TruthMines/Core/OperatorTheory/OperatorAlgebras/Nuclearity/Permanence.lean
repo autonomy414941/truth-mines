@@ -473,27 +473,9 @@ theorem hasCPAP_of_dense_directed_union {A ι : Type*}
     obtain ⟨y, hy_mem, hy_dist⟩ := Metric.mem_closure_iff.mp (hdense a) (ε / 3) (by positivity)
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hy_mem
     exact ⟨i, ⟨y, hi⟩, by rwa [dist_eq_norm] at hy_dist⟩
-  have hfin_i : ∀ S : Finset A, (∀ a ∈ S, ∃ (i : ι) (b : B i), ‖a - (b : A)‖ < ε / 3) →
-      ∃ i : ι, ∀ a ∈ S, ∃ b : B i, ‖a - (b : A)‖ < ε / 3 := by
-    intro S
-    induction S using Finset.induction_on with
-    | empty =>
-      intro _
-      obtain ⟨i0⟩ := ‹Nonempty ι›
-      exact ⟨i0, fun _ h => absurd h (Finset.notMem_empty _)⟩
-    | @insert a s _ ih =>
-      intro hS
-      obtain ⟨i1, hi1⟩ := ih fun x hx => hS x (Finset.mem_insert_of_mem hx)
-      obtain ⟨i2, b2, hb2⟩ := hS a (Finset.mem_insert_self a s)
-      obtain ⟨i, h1, h2⟩ := hdir i1 i2
-      refine ⟨i, fun x hx => ?_⟩
-      rcases Finset.mem_insert.mp hx with rfl | hxs
-      · exact ⟨⟨b2.1, h2 b2.2⟩, hb2⟩
-      · obtain ⟨bx, hbx⟩ := hi1 x hxs
-        exact ⟨⟨bx.1, h1 bx.2⟩, hbx⟩
-  obtain ⟨i, hi⟩ := hfin_i F happrox
-  have hb_ex : ∀ a : F, ∃ b : B i, ‖(a : A) - (b : A)‖ < ε / 3 := fun a => hi a.1 a.2
-  choose b hb using hb_ex
+  choose idx b₀ hb using fun a : F => happrox a.1 a.2
+  obtain ⟨i, hi⟩ := hdir.finite_le idx
+  let b : F → B i := fun a => ⟨(b₀ a).1, hi a (b₀ a).2⟩
   let G : Finset (B i) := Finset.univ.image b
   obtain ⟨n, φ, ψ, hφ, hψ, happ⟩ := hB i G (by positivity : 0 < ε / 3)
   obtain ⟨φ_ext, hφ_ext⟩ := arveson_extension_matrix_of_subalgebra (B i) n φ

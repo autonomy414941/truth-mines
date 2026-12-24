@@ -666,14 +666,8 @@ theorem arveson_extension (S : OperatorSystem A)
     ∃ Φ : A →CP (H →L[ℂ] H), ∀ x : S.toSubmodule, Φ x = φ x := by
   let ι := {F : Submodule ℂ H // FiniteDimensional ℂ F}
   let : SemilatticeSup ι :=
-    { sup := fun F G => ⟨F.1 ⊔ G.1, by have := F.2; have := G.2; exact Submodule.finiteDimensional_sup F.1 G.1⟩
-      le := fun F G => F.1 ≤ G.1
-      le_refl := fun _ => le_rfl
-      le_trans := fun _ _ _ h1 h2 => h1.trans h2
-      le_antisymm := fun _ _ h1 h2 => Subtype.ext (le_antisymm h1 h2)
-      le_sup_left := fun _ _ => le_sup_left
-      le_sup_right := fun _ _ => le_sup_right
-      sup_le := fun _ _ _ h1 h2 => sup_le h1 h2 }
+    Subtype.semilatticeSup fun F G hF hG => by
+      have := hF; have := hG; exact Submodule.finiteDimensional_sup F G
   let : Nonempty ι := ⟨⟨⊥, inferInstance⟩⟩
   let C : ℝ := ‖φ ⟨1, S.one_mem⟩‖
   have hΨ : ∀ F : ι, ∃ Ψ : A →CP (H →L[ℂ] H),

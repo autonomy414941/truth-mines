@@ -249,61 +249,39 @@ def cpRankOne (f : A →ₚ[ℂ] ℂ) {b : B} (hb : 0 ≤ b) : A →CP B :=
       obtain ⟨c, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hb
       let w : Fin k → UniversalGNSSpace B := fun i => universalGNSRep B c (v i)
       let G : CStarMatrix (Fin k) (Fin k) ℂ := CStarMatrix.ofMatrix (Matrix.gram ℂ w)
-      have hG : 0 ≤ G := by
-        open scoped MatrixOrder in
-        exact map_nonneg CStarMatrix.ofMatrixStarAlgEquiv (Matrix.posSemidef_gram ℂ w).nonneg
-      have hcl : G ∈ AddSubmonoid.closure
-          (Set.range fun R : CStarMatrix (Fin k) (Fin k) ℂ => star R * R) :=
-        StarOrderedRing.nonneg_iff.mp hG
-      have hsum_nonneg : ∀ N : CStarMatrix (Fin k) (Fin k) ℂ,
-          N ∈ AddSubmonoid.closure
-            (Set.range fun R : CStarMatrix (Fin k) (Fin k) ℂ => star R * R) →
-          0 ≤ ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * N i j := by
-        intro N hN
-        induction hN using AddSubmonoid.closure_induction with
-        | mem _ hmem =>
-          obtain ⟨R, rfl⟩ := hmem
-          have hrew : ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * (star R * R) i j =
-              ∑ l : Fin k,
-                f (star (∑ i : Fin k, R l i • a i) * (∑ j : Fin k, R l j • a j)) := by
-            have hent : ∀ i j : Fin k,
-                (star R * R) i j = ∑ l : Fin k, star (R l i) * R l j := fun i j => by
-              rw [CStarMatrix.mul_apply]
-              refine Finset.sum_congr rfl fun l _ => ?_
-              rw [CStarMatrix.star_apply]
-            have hterm_l : ∀ l : Fin k,
-                f (star (∑ i : Fin k, R l i • a i) * (∑ j : Fin k, R l j • a j)) =
-                ∑ i : Fin k, ∑ j : Fin k,
-                  f (star (a i) * a j) * (star (R l i) * R l j) := fun l => by
-              rw [star_sum, Finset.sum_mul, map_sum]
-              refine Finset.sum_congr rfl fun i _ => ?_
-              rw [Finset.mul_sum, map_sum]
-              refine Finset.sum_congr rfl fun j _ => ?_
-              rw [star_smul, smul_mul_assoc, mul_smul_comm, smul_smul, map_smul, smul_eq_mul,
-                mul_comm]
-            calc ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * (star R * R) i j
-                = ∑ i : Fin k, ∑ j : Fin k, ∑ l : Fin k,
-                  f (star (a i) * a j) * (star (R l i) * R l j) :=
-                  Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by
-                    rw [hent i j, Finset.mul_sum]
-              _ = ∑ i : Fin k, ∑ l : Fin k, ∑ j : Fin k,
-                  f (star (a i) * a j) * (star (R l i) * R l j) :=
-                  Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-              _ = ∑ l : Fin k, ∑ i : Fin k, ∑ j : Fin k,
-                  f (star (a i) * a j) * (star (R l i) * R l j) := Finset.sum_comm
-              _ = ∑ l : Fin k,
-                  f (star (∑ i : Fin k, R l i • a i) * (∑ j : Fin k, R l j • a j)) :=
-                  Finset.sum_congr rfl fun l _ => (hterm_l l).symm
-          rw [hrew]
-          exact Finset.sum_nonneg fun l _ => map_star_mul_self_nonneg f _
-        | zero => simp
-        | add X Y _ _ hX hY =>
-          have hadd : ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * (X + Y) i j =
-              (∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * X i j) +
-              (∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * Y i j) := by
-            simp only [CStarMatrix.add_apply, mul_add, Finset.sum_add_distrib]
-          rw [hadd]
-          exact add_nonneg hX hY
+      open scoped MatrixOrder in
+      obtain ⟨Rmat, hRmat⟩ :=
+        CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (Matrix.posSemidef_gram ℂ w).nonneg
+      let R : CStarMatrix (Fin k) (Fin k) ℂ := CStarMatrix.ofMatrixStarAlgEquiv Rmat
+      have hR : G = star R * R := by
+        change CStarMatrix.ofMatrixStarAlgEquiv (Matrix.gram ℂ w) = _
+        rw [hRmat, map_mul, map_star]
+      have hG_nonneg : 0 ≤ ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * G i j := by
+        rw [hR]
+        have hrew : ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * (star R * R) i j =
+            ∑ l : Fin k, ∑ i : Fin k, ∑ j : Fin k,
+              ⟪R l i, cpOfPositiveLinearMap f (star (a i) * a j) (R l j)⟫_ℂ := by
+          calc ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * (star R * R) i j
+              = ∑ i : Fin k, ∑ j : Fin k, ∑ l : Fin k,
+                f (star (a i) * a j) * (star (R l i) * R l j) :=
+                Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by
+                  rw [CStarMatrix.mul_apply, Finset.mul_sum]
+                  exact Finset.sum_congr rfl fun l _ => by rw [CStarMatrix.star_apply]
+            _ = ∑ i : Fin k, ∑ l : Fin k, ∑ j : Fin k,
+                f (star (a i) * a j) * (star (R l i) * R l j) :=
+                Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+            _ = ∑ l : Fin k, ∑ i : Fin k, ∑ j : Fin k,
+                f (star (a i) * a j) * (star (R l i) * R l j) := Finset.sum_comm
+            _ = ∑ l : Fin k, ∑ i : Fin k, ∑ j : Fin k,
+                ⟪R l i, cpOfPositiveLinearMap f (star (a i) * a j) (R l j)⟫_ℂ :=
+                Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun i _ =>
+                  Finset.sum_congr rfl fun j _ => by
+                    simp only [cpOfPositiveLinearMap_apply, RCLike.inner_apply,
+                      Complex.star_def]
+                    ring
+        rw [hrew]
+        exact Finset.sum_nonneg fun l _ =>
+          cpMap_sum_inner_nonneg (cpOfPositiveLinearMap f) k a (fun i => R l i)
       have hterm : ∑ i : Fin k, ∑ j : Fin k,
           ⟪v i, universalGNSRep B (φlin (star (a i) * a j)) (v j)⟫_ℂ =
           ∑ i : Fin k, ∑ j : Fin k, f (star (a i) * a j) * G i j := by
@@ -313,7 +291,7 @@ def cpRankOne (f : A →ₚ[ℂ] ℂ) {b : B} (hb : 0 ≤ b) : A →CP B :=
         rw [map_smul (universalGNSRep B), smul_apply, inner_smul_right,
           inner_rep_star_mul (universalGNSRep B) c (v i) (v j)]
       rw [hterm]
-      exact hsum_nonneg G hcl
+      exact hG_nonneg
 
 @[simp]
 theorem cpRankOne_apply (f : A →ₚ[ℂ] ℂ) {b : B} (hb : 0 ≤ b) (a : A) :
@@ -597,26 +575,24 @@ theorem isState_diagState {n : ℕ} (i : Fin n) : IsState (diagState i) := by
   change (1 : CStarMatrix (Fin n) (Fin n) ℂ) i i = 1
   exact CStarMatrix.one_apply_eq i
 
-/-- Normalized trace state `M ↦ (n + 1)⁻¹ ∑ i, M i i` on `CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ`. -/
-def normTraceState (n : ℕ) : CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₚ[ℂ] ℂ where
-  toFun M := (((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) * ∑ i : Fin (n + 1), M i i
-  map_add' M N := by
-    change (((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) * ∑ i : Fin (n + 1), (M i i + N i i) = _
-    rw [Finset.sum_add_distrib, mul_add]
-  map_smul' c M := by
-    change (((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) * ∑ i : Fin (n + 1), (c * M i i) =
-      c * ((((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) * ∑ i : Fin (n + 1), M i i)
-    rw [← Finset.mul_sum, mul_left_comm]
-  monotone' M N hMN := by
-    change (((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) * ∑ i, M i i ≤ (((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) * ∑ i, N i i
-    refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => (diagState i).monotone' hMN) ?_
-    exact Complex.zero_le_real.mpr (by positivity)
+/-- Normalized trace state `M ↦ (n + 1)⁻¹ ∑ i, M i i` on `CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ`,
+transported from Mathlib's `Matrix.tracePositiveLinearMap`. -/
+def normTraceState (n : ℕ) : CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₚ[ℂ] ℂ :=
+  open scoped MatrixOrder in
+  let e : CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ ≃⋆ₐ[ℂ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
+    CStarMatrix.ofMatrixStarAlgEquiv.symm
+  let tr : CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₚ[ℂ] ℂ :=
+    (Matrix.tracePositiveLinearMap (Fin (n + 1)) ℂ ℂ).comp
+      (.mk₀ e.toAlgEquiv.toLinearMap fun _ h => map_nonneg e h)
+  { toLinearMap := (((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) • tr.toLinearMap
+    monotone' := fun _ _ hMN =>
+      mul_le_mul_of_nonneg_left (tr.monotone' hMN) (Complex.zero_le_real.mpr (by positivity)) }
 
 theorem isState_normTraceState (n : ℕ) : IsState (normTraceState n) := by
   change (((n + 1 : ℝ)⁻¹ : ℝ) : ℂ) *
-    ∑ i : Fin (n + 1), (1 : CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ) i i = 1
-  simp only [CStarMatrix.one_apply_eq, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul, mul_one]
+    Matrix.trace (CStarMatrix.ofMatrixStarAlgEquiv.symm
+      (1 : CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ)) = 1
+  rw [map_one, Matrix.trace_one, Fintype.card_fin]
   have hne : ((n + 1 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
   rw [Complex.ofReal_inv]
   push_cast at hne ⊢
