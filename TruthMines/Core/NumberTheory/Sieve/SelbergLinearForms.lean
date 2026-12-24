@@ -559,6 +559,12 @@ lemma linearFormsBoundingSieve_prodPrimes (g : ℕ) (a b : Fin g → ℤ) (y : �
     (linearFormsBoundingSieve g a b y P hP hpos hlt).prodPrimes = P := by
   rfl
 
+/-- The approximate unsifted mass of the existing linear-forms sieve. -/
+lemma linearFormsBoundingSieve_totalMass (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
+    (hP : Squarefree P) (hpos : ∀ p, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
+    (hlt : ∀ p, p.Prime → p ∣ P → linearFormSolutionCount g a b p < p) :
+    (linearFormsBoundingSieve g a b y P hP hpos hlt).totalMass = max y 0 := by rfl
+
 /-- The density of the linear-forms sieve at `d ≠ 0` is `ρ(d) / d`. -/
 lemma linearFormsBoundingSieve_nu_apply (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
     (hP : Squarefree P) (hpos : ∀ p, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
@@ -582,7 +588,7 @@ private lemma sum_filter_image_card_eq (s : Finset ℕ) (F : ℕ → ℕ) (Q : �
   congr 1; congr 1; ext n; simp only [A, Finset.mem_filter]
   exact ⟨fun ⟨hn, hFn⟩ ↦ ⟨⟨hn, hFn ▸ hFn₀ ▸ hQ₀⟩, hFn⟩, fun ⟨⟨hn, _⟩, hFn⟩ ↦ ⟨hn, hFn⟩⟩
 
-private lemma linearFormsBoundingSieve_siftedSum (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
+lemma linearFormsBoundingSieve_siftedSum (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
     (hP : Squarefree P) (hpos : ∀ p : ℕ, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
     (hlt : ∀ p : ℕ, p.Prime → p ∣ P → linearFormSolutionCount g a b p < p) :
     (linearFormsBoundingSieve g a b y P hP hpos hlt).siftedSum =
@@ -596,7 +602,7 @@ private lemma linearFormsBoundingSieve_siftedSum (g : ℕ) (a b : Fin g → ℤ)
   rw [sum_filter_image_card_eq]
   congr 2; ext n; simp [Nat.Coprime, Nat.gcd_comm]
 
-private lemma abs_linearFormsBoundingSieve_rem_le (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
+lemma abs_linearFormsBoundingSieve_rem_le (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
     (hP : Squarefree P) (hpos : ∀ p : ℕ, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
     (hlt : ∀ p : ℕ, p.Prime → p ∣ P → linearFormSolutionCount g a b p < p) {d : ℕ} (hd : 1 ≤ d) :
     |(linearFormsBoundingSieve g a b y P hP hpos hlt).rem d| ≤
