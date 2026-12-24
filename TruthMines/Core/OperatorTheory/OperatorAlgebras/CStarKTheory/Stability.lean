@@ -932,20 +932,16 @@ private lemma joined_perm_conj {C : Type*} [CStarAlgebra C] {k : ℕ} (e : Fin k
   have hP_eq : P * u * star P =
       Unitary.mapEquiv { (reindexStarAlgEquiv (A := C) e).toMulEquiv with
         map_star' := map_star (reindexStarAlgEquiv (A := C) e) } u := by
-    apply Subtype.ext; ext i j
-    change ((P.1 * u.1) * P.1ᴴ) i j = u.1 (e.symm i) (e.symm j)
-    rw [Matrix.mul_apply, Finset.sum_eq_single (e.symm j)]
-    · rw [Matrix.mul_apply, Finset.sum_eq_single (e.symm i)]
-      · simp [P, unitaryMapMat, permUnitary_apply, StarAlgHom.ofId, Matrix.conjTranspose_apply,
-          Equiv.apply_symm_apply]
-      · intro r _ hr
-        have : e r ≠ i := fun h => hr (by rw [← h, Equiv.symm_apply_apply])
-        simp [P, unitaryMapMat, permUnitary_apply, StarAlgHom.ofId, this]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    · intro r _ hr
-      have : e r ≠ j := fun h => hr (by rw [← h, Equiv.symm_apply_apply])
-      simp [P, unitaryMapMat, permUnitary_apply, StarAlgHom.ofId, Matrix.conjTranspose_apply, this]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    have hmap : mapMat k (StarAlgHom.ofId ℂ C) (Matrix.permMatrixHom e) =
+        Matrix.permMatrixHom (R := C) e := by
+      ext i j
+      by_cases h : e.symm i = j <;>
+        simp [mapMat_apply, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix, h]
+    apply Subtype.ext
+    change mapMat k (StarAlgHom.ofId ℂ C) (permUnitary e).1 * u.1 *
+      star (mapMat k (StarAlgHom.ofId ℂ C) (permUnitary e).1) = reindexStarAlgEquiv e u.1
+    rw [show (permUnitary e).1 = Matrix.permMatrixHom e from rfl, hmap]
+    exact permMatrix_conj_eq_reindex e u.1
   obtain ⟨γ⟩ := unitary_complex_joined_one (permUnitary e)
   have hcont : Continuous (unitaryMapMat (n := k) (StarAlgHom.ofId ℂ C)) :=
     Continuous.subtype_mk

@@ -667,6 +667,13 @@ theorem halfExact {I A B : Type*}
       rw [hUP, show star u.1 * 0 * u.1 = 0 by simp, hu]
       simp [Q, q₁, πM, diagSum_mapMat, map_zero]
     have hψR_eq_sR : πM R = mapMat M (unitizationScalarHom B) (πM R) := by
+      have hQs : mapMat M (unitizationScalarHom B) (πM Q) = πM Q := by
+        have hc : mapMat M (unitizationScalarHom B) (πM Q) =
+            πM (mapMat M (unitizationScalarHom A) Q) :=
+          Matrix.ext fun i j =>
+            congrFun (congrArg DFunLike.coe (unitizationScalarHom_comp_starMap A ψ)) (Q i j)
+        rw [hc, ← hsP]
+        exact congrArg πM (Matrix.ext fun i j => congrFun (congrArg DFunLike.coe (unitizationScalarHom_idem A)) (P i j))
       have hψR : πM R = πM Q := by
         change πM ((star (mapMat M (unitizationScalarHom A) W.1) * W.1) * P *
           star (star (mapMat M (unitizationScalarHom A) W.1) * W.1)) = πM Q
@@ -675,13 +682,6 @@ theorem halfExact {I A B : Type*}
           rw [← hW]
           exact Matrix.ext fun i j =>
             (congrFun (congrArg DFunLike.coe (unitizationScalarHom_comp_starMap A ψ)) (W.1 i j)).symm
-        have hQs : mapMat M (unitizationScalarHom B) (πM Q) = πM Q := by
-          have : mapMat M (unitizationScalarHom B) (πM Q) =
-              πM (mapMat M (unitizationScalarHom A) Q) :=
-            Matrix.ext fun i j =>
-              congrFun (congrArg DFunLike.coe (unitizationScalarHom_comp_starMap A ψ)) (Q i j)
-          rw [this, ← hsP]
-          exact congrArg πM (Matrix.ext fun i j => congrFun (congrArg DFunLike.coe (unitizationScalarHom_idem A)) (P i j))
         have hUs_comm : mapMat M (unitizationScalarHom B) U.1 * πM Q *
             star (mapMat M (unitizationScalarHom B) U.1) = πM Q := by
           have h1 := congrArg (mapMat M (unitizationScalarHom B)) hU_conj
@@ -716,13 +716,6 @@ theorem halfExact {I A B : Type*}
                 mapMat M (unitizationScalarHom B) U.1) := by simp only [mul_assoc]
           _ = πM Q := by rw [hUs_unit, one_mul, mul_one]
       rw [hψR]
-      have hQs : mapMat M (unitizationScalarHom B) (πM Q) = πM Q := by
-        have hc : mapMat M (unitizationScalarHom B) (πM Q) =
-            πM (mapMat M (unitizationScalarHom A) Q) :=
-          Matrix.ext fun i j =>
-            congrFun (congrArg DFunLike.coe (unitizationScalarHom_comp_starMap A ψ)) (Q i j)
-        rw [hc, ← hsP]
-        exact congrArg πM (Matrix.ext fun i j => congrFun (congrArg DFunLike.coe (unitizationScalarHom_idem A)) (P i j))
       exact hQs.symm
     obtain ⟨R₀, hR₀_map⟩ := lift_mat_of_exact hex R hψR_eq_sR
     have hφM_inj : Function.Injective (mapMat M (Unitization.starMap φ)) :=

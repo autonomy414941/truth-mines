@@ -382,14 +382,20 @@ def permUnitary {k : ℕ} (e : Fin k ≃ Fin k) : unitary (Mat k ℂ) :=
     rw [hstar, ← map_mul, ← map_mul, inv_mul_cancel, mul_inv_cancel, map_one]
     exact ⟨rfl, rfl⟩⟩
 
-lemma permUnitary_apply {k : ℕ} (e : Fin k ≃ Fin k) (i j : Fin k) :
-    (permUnitary e).1 i j = if e j = i then 1 else 0 := by
-  change (e⁻¹ : Equiv.Perm (Fin k)).toPEquiv.toMatrix i j = _
-  rw [PEquiv.toMatrix_toPEquiv_apply, Pi.single_apply]
-  have h : j = e.symm i ↔ e j = i :=
-    ⟨fun h => by simp [h], fun h => by rw [← h, e.symm_apply_apply]⟩
-  change (if j = e.symm i then (1 : ℂ) else 0) = _
-  simp only [h]
+/-- Conjugation by a permutation matrix equals `reindexStarAlgEquiv`, via Mathlib's
+`PEquiv.toMatrix_toPEquiv_mul` and `PEquiv.mul_toMatrix_toPEquiv`. -/
+lemma permMatrix_conj_eq_reindex {C : Type*} [Ring C] [StarRing C] [Algebra ℂ C]
+    {k : ℕ} (e : Fin k ≃ Fin k) (M : Mat k C) :
+    Matrix.permMatrixHom (R := C) e * M * star (Matrix.permMatrixHom (R := C) e) =
+      reindexStarAlgEquiv e M := by
+  have hstar : star (Matrix.permMatrixHom (n := Fin k) (R := C) e) =
+      Matrix.permMatrixHom (R := C) e⁻¹ := by
+    simp [Matrix.star_eq_conjTranspose, Matrix.permMatrixHom_apply]
+  rw [hstar]
+  ext i j
+  simp only [Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix, inv_inv,
+    PEquiv.mul_toMatrix_toPEquiv, PEquiv.toMatrix_toPEquiv_mul, Matrix.submatrix_apply, id_eq]
+  rfl
 
 /-- The diagonal projection `diag(1, …, 1, 0, …, 0)` in `Mat N ℂ`, of rank `min N r`
 (rank `r` when `r ≤ N`). -/
@@ -455,37 +461,25 @@ lemma exists_unitary_conj_eq_stdProjℂ {N : ℕ} {q : Mat N ℂ} (hq : IsStarPr
     change (P.1 * star U.1) * q * star (P.1 * star U.1) = _
     rw [star_mul, star_star, ← hconjU]
     simp only [mul_assoc]
-  rw [hstep]
+  rw [hstep, show P.1 = Matrix.permMatrixHom e from rfl, permMatrix_conj_eq_reindex]
   ext i j
-  rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose]
-  rw [Finset.sum_eq_single (e.symm j)]
-  · rw [Matrix.mul_apply]
-    rw [Finset.sum_eq_single (e.symm i)]
-    · by_cases hij : i = j
-      · subst hij
-        have hmem_iff : e.symm i ∈ S ↔ i.val < r := by
-          have hi_iff : e.symm i ∈ S ↔ i ∈ T := by
-            constructor
-            · intro hi
-              have h := fST.extendSubtype_mem (e.symm i) hi
-              rwa [Equiv.apply_symm_apply] at h
-            · intro hi
-              by_contra hns
-              have h := fST.extendSubtype_not_mem (e.symm i) hns
-              rw [Equiv.apply_symm_apply] at h
-              exact h hi
-          simpa [T] using hi_iff
-        simp [P, permUnitary_apply, stdProjℂ, Matrix.conjTranspose_apply, hmem_iff]
-      · have hne : e.symm i ≠ e.symm j := fun h => hij (e.symm.injective h)
-        simp [P, permUnitary_apply, stdProjℂ, Matrix.conjTranspose_apply, hij, hne]
-    · intro k _ hk
-      have hne : e k ≠ i := fun h => hk (by rw [← h, Equiv.symm_apply_apply])
-      simp [P, permUnitary_apply, hne]
-    · intro hmem; exact absurd (Finset.mem_univ _) hmem
-  · intro k _ hk
-    have hne : e k ≠ j := fun h => hk (by rw [← h, Equiv.symm_apply_apply])
-    simp [P, permUnitary_apply, Matrix.conjTranspose_apply, hne]
-  · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  by_cases hij : i = j
+  · subst hij
+    have hmem_iff : e.symm i ∈ S ↔ i.val < r := by
+      have hi_iff : e.symm i ∈ S ↔ i ∈ T := by
+        constructor
+        · intro hi
+          have h := fST.extendSubtype_mem (e.symm i) hi
+          rwa [Equiv.apply_symm_apply] at h
+        · intro hi
+          by_contra hns
+          have h := fST.extendSubtype_not_mem (e.symm i) hns
+          rw [Equiv.apply_symm_apply] at h
+          exact h hi
+      simpa [T] using hi_iff
+    simp [reindexStarAlgEquiv, stdProjℂ, Matrix.reindex_apply, hmem_iff]
+  · have hne : e.symm i ≠ e.symm j := fun h => hij (e.symm.injective h)
+    simp [reindexStarAlgEquiv, stdProjℂ, Matrix.reindex_apply, hij, hne]
 
 /-- The Murray–von Neumann monoid of `ℂ` is isomorphic to `ℕ` via matrix rank
 (Rørdam Section 3.3). -/
@@ -619,23 +613,6 @@ instance : Subsingleton (K1Unital ℂ) where
         (K1Unital.classOf_one n)
     exact hu.trans hv.symm
 
-/-- **`K₁(ℂ) = 0`** as a subsingleton for the general definition. -/
-instance : Subsingleton (K1 ℂ) := by
-  have he : K1Unital (Unitization ℂ ℂ) ≃+ K1Unital ℂ × K1Unital ℂ :=
-    (K1Unital.ofStarAlgEquiv (K0.unitizationSplitEquiv ℂ)
-      (map_continuous (K0.unitizationSplitEquiv ℂ).toStarAlgHom)
-      (map_continuous (K0.unitizationSplitEquiv ℂ).symm.toStarAlgHom)).trans
-      (K1Unital.prodEquiv ℂ ℂ)
-  exact he.toEquiv.subsingleton
-
-/-- **`K₁(ℂ) ≅ Unit`** (Rørdam Section 8.1). -/
-noncomputable def k1ComplexEquiv : K1 ℂ ≃+ Unit :=
-  { toFun := fun _ => ()
-    invFun := fun _ => 0
-    left_inv := fun x => Subsingleton.elim 0 x
-    right_inv := fun _ => rfl
-    map_add' := fun _ _ => rfl }
-
 /-- For a unital C*-algebra `A`, the general definition `K1 A = K1Unital (Unitization ℂ A)` is
 canonically isomorphic to `K1Unital A` (using `unitizationSplitEquiv`, `K1Unital.prodEquiv`,
 and `K₁(ℂ) = 0`). -/
@@ -652,6 +629,18 @@ noncomputable def K1.equivK1Unital (A : Type*) [CStarAlgebra A] :
       left_inv := fun ⟨x, _⟩ => Prod.ext (Subsingleton.elim 0 x) rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }
+
+/-- **`K₁(ℂ) = 0`** as a subsingleton for the general definition. -/
+instance : Subsingleton (K1 ℂ) :=
+  (K1.equivK1Unital ℂ).toEquiv.subsingleton
+
+/-- **`K₁(ℂ) ≅ Unit`** (Rørdam Section 8.1). -/
+noncomputable def k1ComplexEquiv : K1 ℂ ≃+ Unit :=
+  { toFun := fun _ => ()
+    invFun := fun _ => 0
+    left_inv := fun x => Subsingleton.elim 0 x
+    right_inv := fun _ => rfl
+    map_add' := fun _ _ => rfl }
 
 end ComplexKGroups
 
