@@ -375,9 +375,6 @@ def rightCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
 def holomorphicCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
   ((B.coord i).restrictScalars ℝ).toContinuousLinearMap
 
-theorem holomorphicCoordinate_apply (i : Fin n) (v : E) :
-    holomorphicCoordinate B i v = B.repr v i := rfl
-
 def conjugateCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
   Complex.conjCLE.toContinuousLinearMap.comp (holomorphicCoordinate B i)
 

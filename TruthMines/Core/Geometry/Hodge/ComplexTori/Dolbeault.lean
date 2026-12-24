@@ -146,16 +146,6 @@ public theorem dolbeaultConstantClosed_val (p q : ℕ)
     (dolbeaultConstantClosed L p q c).val = TorusSmoothForm.constant L (p + q) c.val := by
   rfl
 
-/-- The Dolbeault class of a constant pure covector is the quotient class of its constant form. -/
-public theorem torusDolbeaultClass_eq_mkQ_constant (p q : ℕ)
-    (c : torusPureCovectors (E := E) p q)
-    (h : TorusSmoothForm.constant L (p+q) c.val ∈ torusDolbeaultClosed L p q) :
-    torusDolbeaultClass L p q c =
-      (torusDolbeaultExact L p q).mkQ ⟨TorusSmoothForm.constant L (p+q) c.val, h⟩ := by
-  unfold torusDolbeaultClass
-  rw [LinearMap.comp_apply]
-  congr 1
-
 section CompactTorus
 
 open TorusDolbeaultFourier TorusFourierSynthesis TorusDolbeaultModes TorusDolbeaultSymbols

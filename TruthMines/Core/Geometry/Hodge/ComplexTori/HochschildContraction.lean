@@ -102,7 +102,7 @@ public scoped instance (priority := 2000) instAltAddCommGroup
 public scoped instance (priority := 3000) instPureCovectorsAddCommGroup
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] (p q : ℕ) :
     AddCommGroup ↥(torusPureCovectors (E := F) p q) :=
-  (torusPureCovectors (E := F) p q).addCommGroup
+  torusPureCovectorsAddCommGroup p q
 
 public scoped instance (priority := 3000) instPureCovectorsAddCommMonoid
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] (p q : ℕ) :
@@ -112,14 +112,8 @@ public scoped instance (priority := 3000) instPureCovectorsAddCommMonoid
 
 public scoped instance (priority := 3000) instPureCovectorsModule
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] (p q : ℕ) :
-    Module ℂ ↥(torusPureCovectors (E := F) p q) where
-  smul c x := ⟨c • x.1, Submodule.smul_mem _ c x.2⟩
-  one_smul x := Subtype.ext (one_smul ℂ x.1)
-  mul_smul c₁ c₂ x := Subtype.ext (mul_smul c₁ c₂ x.1)
-  smul_zero c := Subtype.ext (smul_zero c)
-  smul_add c x y := Subtype.ext (smul_add c x.1 y.1)
-  add_smul c₁ c₂ x := Subtype.ext (add_smul c₁ c₂ x.1)
-  zero_smul x := Subtype.ext (zero_smul ℂ x.1)
+    Module ℂ ↥(torusPureCovectors (E := F) p q) :=
+  (torusPureCovectors (E := F) p q).module
 
 public scoped instance (priority := 3000) instTorusSmoothFormAddCommGroup
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -189,14 +183,6 @@ private theorem contractLeft_comm_leftDualExteriorAction (V : Type) [AddCommGrou
         Module.algebraMap_end_apply, map_smul, hu z, smul_comm c]) hy z
   rintro _ ⟨g, rfl⟩
   exact contractLeft_comm_ιMulti V f j g
-
-private theorem koszulReversalExp_succ (j : ℕ) :
-    j + j * (j - 1) / 2 = (j + 1) * j / 2 := by
-  cases j with
-  | zero => rfl
-  | succ m =>
-    have hmul : (m + 2) * (m + 1) = (m + 1) * m + (m + 1) * 2 := by ring
-    rw [Nat.add_sub_cancel, hmul, Nat.add_mul_div_right _ _ (by decide : 0 < 2), Nat.add_comm]
 
 private theorem gradeCast_symm_trans {V : Type} [AddCommGroup V] [Module ℂ V] {a b : ℕ}
     (h : a = b) (w : ⋀[ℂ]^a V) :
@@ -290,8 +276,7 @@ private theorem leftDualExteriorAction_ιMulti_eq_signed
     change CliffordAlgebra.contractLeft f (leftDualExteriorAction ℂ V y.val v.val) = _
     rw [contractLeft_comm_leftDualExteriorAction V f j y.2 v.val, ← hw₁_val]
     have hy_val : y.val = ExteriorAlgebra.ιMulti ℂ j (Matrix.vecTail g) := rfl
-    rw [hy_val, hy_ih, smul_smul, ← pow_add, koszulReversalExp_succ]
-    simp only [Nat.add_sub_cancel]
+    rw [hy_val, hy_ih, smul_smul, ← pow_add, Nat.add_comm j, ← Nat.triangle_succ j]
     rfl
 
 /-- **Left-vs-right HKR contraction sign comparison**:
@@ -361,15 +346,19 @@ variable (L : Submodule ℤ E) [DiscreteTopology L]
 public abbrev TorusTotalDolbeault : Type _ :=
   ⨁ pq : ℕ × ℕ, TorusDolbeaultCohomology L pq.1 pq.2
 
+namespace TorusHochschildShortcuts
+
 omit [FiniteDimensional ℝ E] in
-public instance torusTotalDolbeaultSMulCommClass :
+public scoped instance torusTotalDolbeaultSMulCommClass :
     SMulCommClass ℂ ℂ (TorusTotalDolbeault L) :=
   ⟨fun c₁ c₂ x => by rw [← mul_smul, mul_comm, mul_smul]⟩
 
 omit [FiniteDimensional ℝ E] in
-public instance torusTotalDolbeaultIsScalarTower :
+public scoped instance torusTotalDolbeaultIsScalarTower :
     IsScalarTower ℂ ℂ (TorusTotalDolbeault L) :=
   ⟨fun c₁ c₂ x => mul_smul c₁ c₂ x⟩
+
+end TorusHochschildShortcuts
 
 /-- Canonical bidegree `(p, q)` inclusion into `TorusTotalDolbeault L`. -/
 public def torusTotalDolbeaultLof (p q : ℕ) :
@@ -930,15 +919,19 @@ section SmoothPolyvectorContraction
 public abbrev TorusTotalSmoothForm : Type _ :=
   ⨁ k : ℕ, TorusSmoothForm L k
 
+namespace TorusHochschildShortcuts
+
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-public instance torusTotalSmoothFormSMulCommClass :
+public scoped instance torusTotalSmoothFormSMulCommClass :
     SMulCommClass ℂ ℂ (TorusTotalSmoothForm L) :=
   ⟨fun c₁ c₂ x => by rw [← mul_smul, mul_comm, mul_smul]⟩
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-public instance torusTotalSmoothFormIsScalarTower :
+public scoped instance torusTotalSmoothFormIsScalarTower :
     IsScalarTower ℂ ℂ (TorusTotalSmoothForm L) :=
   ⟨fun c₁ c₂ x => mul_smul c₁ c₂ x⟩
+
+end TorusHochschildShortcuts
 
 private def totalSmoothInteriorComp (z : E) :
     (k : ℕ) → TorusSmoothForm L k →ₗ[ℂ] TorusTotalSmoothForm L
@@ -1105,15 +1098,6 @@ private theorem castClosed_mem {m₁ m₂ s : ℕ} (hm : m₁ = m₂)
 private def castDolbeaultClosed {m₁ m₂ s : ℕ} (hm : m₁ = m₂)
     (b : torusDolbeaultClosed L m₁ s) : torusDolbeaultClosed L m₂ s :=
   ⟨TorusSmoothForm.castForm L (congrArg (· + s) hm) b.val, castClosed_mem L hm b⟩
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-private theorem castForm_trans {k₁ k₂ k₃ : ℕ} (e₁ : k₁ = k₂) (e₂ : k₂ = k₃)
-    (ω : TorusSmoothForm L k₁) :
-    TorusSmoothForm.castForm L e₂ (TorusSmoothForm.castForm L e₁ ω) =
-      TorusSmoothForm.castForm L (e₁.trans e₂) ω := by
-  apply TorusSmoothForm.ext_of_lift; funext x; apply ContinuousAlternatingMap.ext; intro u
-  simp only [TorusSmoothForm.lift_castForm_apply]
-  rfl
 
 omit [FiniteDimensional ℝ E] in
 private theorem lof_mkQ_castDolbeaultClosed {m₁ m₂ s : ℕ} (hm : m₁ = m₂)
@@ -1316,6 +1300,41 @@ private theorem smoothTangentAction_on_closed (q m s : ℕ) (v : ↥(⋀[ℂ]^q 
           hh₁, ← LinearMap.map_smul, ← LinearMap.map_smul])
     hspan v.2
 
+private theorem smoothTangentAction_component_mkQ (q r s : ℕ) (hq : q ≤ r)
+    (v : ⋀[ℂ]^q E) (b : torusDolbeaultClosed L r s) :
+    ∃ hc : smoothPolyvectorInterior L q ((r - q) + s) v
+        (TorusSmoothForm.castForm L (by omega : r + s = ((r - q) + s) + q) b.val) ∈
+          torusDolbeaultClosed L (r - q) s,
+      torusHochschildAction L
+          (ExteriorAlgebra.map (LinearMap.inl ℂ E ↥(torusPureCovectors (E := E) 0 1)) v.val)
+          (torusTotalDolbeaultLof L r s ((torusDolbeaultExact L r s).mkQ b)) =
+        torusTotalDolbeaultLof L (r - q) s ((torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩) ∧
+      DirectSum.component ℂ (ℕ × ℕ) (fun pq => TorusDolbeaultCohomology L pq.1 pq.2)
+        (r - q, s)
+        (torusHochschildAction L
+          (ExteriorAlgebra.map (LinearMap.inl ℂ E ↥(torusPureCovectors (E := E) 0 1)) v.val)
+          (torusTotalDolbeaultLof L r s ((torusDolbeaultExact L r s).mkQ b))) =
+      (torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩ := by
+  have hm : (r - q) + q = r := Nat.sub_add_cancel hq
+  let b' : torusDolbeaultClosed L ((r - q) + q) s := castDolbeaultClosed L hm.symm b
+  obtain ⟨hc', _, hh⟩ := smoothTangentAction_on_closed L q (r - q) s v b'
+  have hω'_eq :
+      smoothPolyvectorInterior L q ((r - q) + s) v
+        (TorusSmoothForm.castForm L (by omega : r + s = ((r - q) + s) + q) b.val) =
+      smoothPolyvectorInterior L q ((r - q) + s) v
+        (TorusSmoothForm.castForm L (by omega : ((r - q) + q) + s = ((r - q) + s) + q) b'.val) := by
+    dsimp only [b', castDolbeaultClosed]
+    rw [TorusSmoothForm.castForm_trans]
+  have hsub :
+      (⟨_, hω'_eq.symm ▸ hc'⟩ : torusDolbeaultClosed L (r - q) s) = ⟨_, hc'⟩ :=
+    Subtype.ext hω'_eq
+  refine ⟨hω'_eq.symm ▸ hc', ?_, ?_⟩
+  · rw [lof_mkQ_castDolbeaultClosed L hm.symm b] at hh
+    rw [hh, hsub]
+  · rw [lof_mkQ_castDolbeaultClosed L hm.symm b] at hh
+    rw [hh, hsub]
+    simp [torusTotalDolbeaultLof]
+
 public theorem polyvectorSmoothCap_closed (p q r s : ℕ) (hq : q ≤ r)
     (z : torusPolyvectorClosed L p q) (b : torusDolbeaultClosed L r s) :
     torusPolyvectorSmoothCap L p q r s hq z.val b.val ∈
@@ -1343,7 +1362,7 @@ public theorem polyvectorSmoothCap_closed (p q r s : ℕ) (hq : q ≤ r)
       smoothPolyvectorInterior L q ((r - q) + s) v
         (TorusSmoothForm.castForm L (by omega : r + s = ((r - q) + s) + q) b.val) = ω' := by
     dsimp only [ω', b', castDolbeaultClosed]
-    rw [castForm_trans]
+    rw [TorusSmoothForm.castForm_trans]
   let wClosed := torusDolbeaultClosedWedge L 0 p (r - q) s a ⟨ω', hc⟩
   have hform :
       torusPolyvectorSmoothCap L p q r s hq (closedToPureZero L p a ⊗ₜ[ℂ] v) b.val =
@@ -1353,7 +1372,7 @@ public theorem polyvectorSmoothCap_closed (p q r s : ℕ) (hq : q ≤ r)
     change TorusSmoothForm.castForm L _
         (TorusSmoothForm.wedge L a.val
           (smoothPolyvectorInterior L q ((r - q) + s) v (TorusSmoothForm.castForm L _ b.val))) = _
-    rw [hω'_eq, torusDolbeaultClosedWedge_val, castForm_trans]
+    rw [hω'_eq, torusDolbeaultClosedWedge_val, TorusSmoothForm.castForm_trans]
   rw [hform, mem_torusDolbeaultClosed_iff]
   have hw := (mem_torusDolbeaultClosed_iff L (0 + (r - q)) (p + s) wClosed.val).1 wClosed.2
   have hpure :
@@ -1441,8 +1460,8 @@ private theorem polyvectorSmoothCap_exact_right (p q r s : ℕ) (hq : q ≤ r)
       smoothPolyvectorInterior L q ((r - q) + s) v
         (TorusSmoothForm.castForm L (by omega : ((r - q) + q) + s = ((r - q) + s) + q) b'.val) := by
     dsimp only [b', castDolbeaultClosed]
-    rw [castForm_trans]
-  rw [hω'_eq, castForm_trans]
+    rw [TorusSmoothForm.castForm_trans]
+  rw [hω'_eq, TorusSmoothForm.castForm_trans]
 
 private theorem polyvectorSmoothCap_exact_left (p q r s : ℕ) (hq : q ≤ r)
     {z : torusPolyvectorClosed L p q} (hz : z ∈ torusPolyvectorExact L p q)
@@ -1629,30 +1648,13 @@ public theorem torusPolyvectorCap_tensorEquiv_tmul (p q r s : ℕ) (hq : q ≤ r
   obtain ⟨a, rfl⟩ := (torusDolbeaultExact L 0 p).mkQ_surjective β
   obtain ⟨b, rfl⟩ := (torusDolbeaultExact L r s).mkQ_surjective α
   rw [torusPolyvectorDolbeaultTensorEquiv_mkQ_tmul, torusPolyvectorCap_mkQ]
-  have hm : (r - q) + q = r := Nat.sub_add_cancel hq
-  let b' : torusDolbeaultClosed L ((r - q) + q) s := castDolbeaultClosed L hm.symm b
-  obtain ⟨hc, _, hh⟩ := smoothTangentAction_on_closed L q (r - q) s v b'
-  rw [lof_mkQ_castDolbeaultClosed L hm.symm b] at hh
-  rw [hh]
-  have hcomp :
-      DirectSum.component ℂ (ℕ × ℕ) (fun pq => TorusDolbeaultCohomology L pq.1 pq.2)
-        (r - q, s)
-        (torusTotalDolbeaultLof L (r - q) s ((torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩)) =
-      (torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩ := by
-    simp [torusTotalDolbeaultLof]
+  obtain ⟨hc, _, hcomp⟩ := smoothTangentAction_component_mkQ L q r s hq v b
   rw [hcomp, torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
   congr 1; apply Subtype.ext
   dsimp only [torusPolyvectorSmoothCap, smoothCapOuter, smoothCapCurried, smoothCapApply]
   rw [torusDolbeaultClosedWedge_val]
   change TorusSmoothForm.castForm L _ (TorusSmoothForm.wedge L a.val _) = _
-  have hω'_eq :
-      smoothPolyvectorInterior L q ((r - q) + s) v
-        (TorusSmoothForm.castForm L (by omega : r + s = ((r - q) + s) + q) b.val) =
-      smoothPolyvectorInterior L q ((r - q) + s) v
-        (TorusSmoothForm.castForm L (by omega : ((r - q) + q) + s = ((r - q) + s) + q) b'.val) := by
-    dsimp only [b', castDolbeaultClosed]
-    rw [castForm_trans]
-  rw [hω'_eq, castForm_trans]
+  rw [TorusSmoothForm.castForm_trans]
 
 /-- Total smooth Dolbeault action of `HT^{p, q}_{\bar\partial}(E ⧸ L)` on `TorusTotalDolbeault L`,
 acting by `torusPolyvectorCap` when `q ≤ r` and `0` when `r < q`. -/
@@ -3829,18 +3831,8 @@ public theorem torusPolyvectorToHochschildEquiv_action (p q : ℕ)
   · rw [torusPolyvectorTotalAction_lof_of_le L p q r s hq,
       torusPolyvectorCap_tensorEquiv_tmul L p q r s hq β v α]
     obtain ⟨b, rfl⟩ := (torusDolbeaultExact L r s).mkQ_surjective α
-    have hm : (r - q) + q = r := Nat.sub_add_cancel hq
-    let b' : torusDolbeaultClosed L ((r - q) + q) s := castDolbeaultClosed L hm.symm b
-    obtain ⟨hc, _, hh⟩ := smoothTangentAction_on_closed L q (r - q) s v b'
-    rw [lof_mkQ_castDolbeaultClosed L hm.symm b] at hh
-    rw [hh]
-    have hcomp :
-        DirectSum.component ℂ (ℕ × ℕ) (fun pq => TorusDolbeaultCohomology L pq.1 pq.2)
-          (r - q, s)
-          (torusTotalDolbeaultLof L (r - q) s ((torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩)) =
-        (torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩ := by
-      simp [torusTotalDolbeaultLof]
-    rw [hcomp, hochschildAction_inr_power L p (r - q) s u, hβ]
+    obtain ⟨hc, hh, hcomp⟩ := smoothTangentAction_component_mkQ L q r s hq v b
+    rw [hcomp, hh, hochschildAction_inr_power L p (r - q) s u, hβ]
   · have hlt : r < q := Nat.lt_of_not_le hq
     rw [torusPolyvectorTotalAction_lof_of_lt L p q r s hlt]
     have hvan :

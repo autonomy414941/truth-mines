@@ -289,6 +289,15 @@ public theorem TorusSmoothForm.castForm_rfl {k : ℕ} (a : TorusSmoothForm L k) 
   rw [TorusSmoothForm.lift_castForm_apply]
   rfl
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+public theorem TorusSmoothForm.castForm_trans {k₁ k₂ k₃ : ℕ} (h₁ : k₁ = k₂) (h₂ : k₂ = k₃)
+    (a : TorusSmoothForm L k₁) :
+    TorusSmoothForm.castForm L h₂ (TorusSmoothForm.castForm L h₁ a) =
+      TorusSmoothForm.castForm L (h₁.trans h₂) a := by
+  cases h₁
+  cases h₂
+  exact TorusSmoothForm.castForm_rfl L a
+
 public theorem TorusSmoothForm.formWeightPart_castForm {k₁ k₂ : ℕ} (h : k₁ = k₂) (p : ℕ)
     (a : TorusSmoothForm L k₁) :
     TorusDolbeault.formWeightPart p (TorusSmoothForm.castForm L h a) =

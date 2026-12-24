@@ -395,15 +395,6 @@ public theorem holomorphicInteriorForm_zero_of_pure_zero {k : ℕ} (z : E)
   rw [lift_holomorphicInteriorForm, TorusSmoothForm.lift_zero, Pi.zero_apply]
   exact holomorphicInterior_antiholomorphic_zero (η.lift x) (hη x) z
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem castForm_castForm {k₁ k₂ k₃ : ℕ} (h₁ : k₁ = k₂) (h₂ : k₂ = k₃)
-    (a : TorusSmoothForm L k₁) :
-    TorusSmoothForm.castForm L h₂ (TorusSmoothForm.castForm L h₁ a) =
-      TorusSmoothForm.castForm L (h₁.trans h₂) a := by
-  cases h₁
-  cases h₂
-  simp only [TorusSmoothForm.castForm_rfl]
-
 private theorem castForm_holomorphicInteriorForm {k₁ k₂ : ℕ} (h : k₁ = k₂) (z : E)
     (a : TorusSmoothForm L (k₁ + 1)) :
     TorusSmoothForm.castForm L h (holomorphicInteriorForm L z a) =
@@ -687,7 +678,7 @@ public theorem torusDolbeaultInterior_comm_neg (p q : ℕ) (z w : E)
         (holomorphicInteriorForm L u
           (TorusSmoothForm.castForm L (Nat.add_right_comm (p + 1) 1 q) a.val)) =
       holomorphicInteriorForm L u a₂ := by
-    rw [castForm_holomorphicInteriorForm, castForm_castForm]
+    rw [castForm_holomorphicInteriorForm, TorusSmoothForm.castForm_trans]
   change holomorphicInteriorForm L z
       (TorusSmoothForm.castForm L (Nat.add_right_comm p 1 q)
         (holomorphicInteriorForm L w
@@ -1261,7 +1252,7 @@ public theorem torusDolbeaultHoloWedge_self_zero (p q : ℕ)
     let h₁ : ((p + 1) + q) + 1 = (p + 1 + 1) + q := (Nat.add_right_comm (p + 1) 1 q).symm
     change TorusSmoothForm.castForm L h₁
         (wedgeOneForm L l (TorusSmoothForm.castForm L h₀ (wedgeOneForm L l a.val))) = 0
-    rw [← castForm_wedgeOneForm L h₀, castForm_castForm]
+    rw [← castForm_wedgeOneForm L h₀, TorusSmoothForm.castForm_trans]
     have hw0 : wedgeOneForm L l (wedgeOneForm L l a.val) = 0 := by
       apply TorusSmoothForm.ext_of_lift
       funext x
@@ -1325,7 +1316,7 @@ public theorem torusDolbeaultInterior_holoWedge_zero (q : ℕ) (z : E)
         (TorusSmoothForm.castForm L (Nat.add_right_comm 0 1 q).symm
           (wedgeOneForm L l a.val))) =
     (l z) • a.val
-  rw [castForm_castForm, TorusSmoothForm.castForm_rfl]
+  rw [TorusSmoothForm.castForm_trans, TorusSmoothForm.castForm_rfl]
   obtain ⟨ha_pure, _⟩ := (mem_torusDolbeaultClosed_iff L 0 q a.val).1 a.property
   cases q with
   | zero =>
@@ -1371,7 +1362,7 @@ public theorem torusDolbeaultInterior_holoWedge_succ (p q : ℕ) (z : E)
   let a' : TorusSmoothForm L ((p + q) + 1) := TorusSmoothForm.castForm L hdeg a.val
   have ha_back : TorusSmoothForm.castForm L hdeg.symm a' = a.val := by
     dsimp only [a']
-    rw [castForm_castForm, TorusSmoothForm.castForm_rfl]
+    rw [TorusSmoothForm.castForm_trans, TorusSmoothForm.castForm_rfl]
   change holomorphicInteriorForm L z
       (TorusSmoothForm.castForm L (Nat.add_right_comm (p + 1) 1 q)
         (TorusSmoothForm.castForm L (Nat.add_right_comm (p + 1) 1 q).symm
@@ -1379,7 +1370,7 @@ public theorem torusDolbeaultInterior_holoWedge_succ (p q : ℕ) (z : E)
     TorusSmoothForm.castForm L hdeg.symm
       (wedgeOneForm L l (holomorphicInteriorForm L z a')) =
     (l z) • a.val
-  rw [castForm_castForm, TorusSmoothForm.castForm_rfl]
+  rw [TorusSmoothForm.castForm_trans, TorusSmoothForm.castForm_rfl]
   have hterm1 :
       holomorphicInteriorForm L z (wedgeOneForm L l a.val) =
         TorusSmoothForm.castForm L hdeg.symm
