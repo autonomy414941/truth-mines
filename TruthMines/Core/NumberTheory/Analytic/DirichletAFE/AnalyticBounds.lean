@@ -112,12 +112,6 @@ theorem gammaFactor_ratio {a b:ℝ} (ha:0<a) (hab:a≤b) :
       (by simp; linarith) (by simp; linarith)
     simpa using he
 
-/-- Euclidean norm bounded by the sum of coordinate magnitudes. -/
-theorem norm_le_abs_re_add_abs_im (z:ℂ) : ‖z‖≤|z.re|+|z.im| := by
-  calc ‖z‖ = ‖(z.re:ℂ)+(z.im:ℂ)*I‖ := by rw [Complex.re_add_im]
-    _ ≤ ‖(z.re:ℂ)‖+‖(z.im:ℂ)*I‖ := norm_add_le _ _
-    _ = _ := by simp [Complex.norm_real,Real.norm_eq_abs]
-
 /-- Uniform bound for the even pole-cancelling Gaussian test function on a
 closed strip, independent of the imaginary part of the central parameter. -/
 theorem norm_testKernel_le {δ R:ℝ} (hδ:0<δ) (hR:0≤R) {s w:ℂ} (k:ℕ)
@@ -127,7 +121,7 @@ theorem norm_testKernel_le {δ R:ℝ} (hδ:0<δ) (hR:0≤R) {s w:ℂ} (k:ℕ)
   let M:ℝ:=1+(R+1)^2/δ^2
   let T:ℝ:=1+|w.im|
   have hN : ‖w‖≤(R+1)*T := by
-    have h := norm_le_abs_re_add_abs_im w
+    have h := Complex.norm_le_abs_re_add_abs_im w
     dsimp [T]
     nlinarith [mul_nonneg hR (abs_nonneg w.im)]
   have hfactor (z:ℂ) (hz:δ≤‖z‖) : ‖1-w^2/z^2‖≤M*T^2 := by

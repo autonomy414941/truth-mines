@@ -65,12 +65,6 @@ private theorem digamma_head_tail (z:ℂ) (hz:0<z.re) (N:ℕ) :
     hasSum_digamma_of_re_pos hz
   rw [h.summable.sum_add_tsum_nat_add N,h.tsum_eq]
 
-private theorem norm_le_re_add_abs_im {z:ℂ} (hz:0≤z.re) : ‖z‖≤z.re+|z.im| := by
-  calc
-    ‖z‖ = ‖(z.re:ℂ)+(z.im:ℂ)*I‖ := by rw [Complex.re_add_im]
-    _ ≤ ‖(z.re:ℂ)‖+‖(z.im:ℂ)*I‖ := norm_add_le _ _
-    _ = _ := by simp [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg hz]
-
 /-- Uniform sharp real-part growth and uniform bounded imaginary part of
 digamma, on every closed positive vertical strip. -/
 theorem digamma_vertical_strip {a b:ℝ} (ha:0<a) (hab:a≤b) :
@@ -119,7 +113,10 @@ theorem digamma_vertical_strip {a b:ℝ} (ha:0<a) (hab:a≤b) :
       linarith
     have htail:‖U‖≤T := by
       have h:=norm_digamma_tail_le hc hc1 hcz hN
-      have hzn:‖z‖≤b+Y := (norm_le_re_add_abs_im hzr.le).trans (by linarith)
+      have hzn:‖z‖≤b+Y := by
+        have h := Complex.norm_le_abs_re_add_abs_im z
+        rw [abs_of_nonneg hzr.le] at h
+        linarith
       change ‖U‖≤T
       refine h.trans ?_
       unfold T

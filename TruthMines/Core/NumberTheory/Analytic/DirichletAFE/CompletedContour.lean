@@ -39,7 +39,7 @@ private theorem LFunction_bound_right (χ:DirichletCharacter ℂ q) {z:ℂ}
         (ht.trans (by simpa using abs_im_le_norm (z-1)))
     · rw [poleFreeLFunction,ite_eq_right hc]
   have hn : ‖z‖+1≤3*(1+|z.im|) := by
-    have hcoord:=norm_le_abs_re_add_abs_im z
+    have hcoord:=Complex.norm_le_abs_re_add_abs_im z
     rw [abs_of_nonneg (by linarith : 0≤z.re)] at hcoord
     linarith [abs_nonneg z.im]
   calc _ ≤ A*(‖z‖+1)^2 := hp.trans h
