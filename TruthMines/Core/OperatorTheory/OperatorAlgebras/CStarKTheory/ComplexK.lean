@@ -348,27 +348,12 @@ lemma proj_complex_eigenvalues_zero_or_one {n : ℕ} {p : Mat n ℂ}
 
 lemma proj_complex_trace_eq_rank {n : ℕ} {p : Mat n ℂ} (hp : IsStarProjection p) :
     p.trace = (p.rank : ℂ) := by
-  have hH : p.IsHermitian := hp.isSelfAdjoint.star_eq
-  rw [hH.trace_eq_sum_eigenvalues, hH.rank_eq_card_non_zero_eigs]
-  have heig := proj_complex_eigenvalues_zero_or_one hp
-  have hsum : ∑ i : Fin n, (hH.eigenvalues i : ℂ) =
-      ∑ i ∈ Finset.univ.filter (fun i : Fin n => hH.eigenvalues i ≠ 0), (1 : ℂ) := by
-    rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin n => hH.eigenvalues i ≠ 0)]
-    have h0 : ∑ i ∈ Finset.univ.filter (fun i : Fin n => ¬ hH.eigenvalues i ≠ 0),
-        (hH.eigenvalues i : ℂ) = 0 :=
-      Finset.sum_eq_zero fun i hi => by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hi
-        simp [hi]
-    rw [h0, add_zero]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    rcases heig i with h | h
-    · exact absurd h hi
-    · simp [h]
-  calc ∑ i : Fin n, (hH.eigenvalues i : ℂ)
-      = ∑ i ∈ Finset.univ.filter (fun i : Fin n => hH.eigenvalues i ≠ 0), (1 : ℂ) := hsum
-    _ = ((Fintype.card {i // hH.eigenvalues i ≠ 0} : ℕ) : ℂ) := by
-        rw [Finset.sum_const, nsmul_eq_mul, mul_one, Fintype.card_subtype]
+  have he : IsIdempotentElem (Matrix.toLin' p) := by
+    change (Matrix.toLin' p).comp (Matrix.toLin' p) = Matrix.toLin' p
+    rw [← Matrix.toLin'_mul, hp.isIdempotentElem.eq]
+  have hproj : LinearMap.IsProj (LinearMap.range (Matrix.toLin' p)) (Matrix.toLin' p) :=
+    ⟨fun x => LinearMap.mem_range_self _ x, by rintro _ ⟨x, rfl⟩; exact LinearMap.congr_fun he x⟩
+  rw [← Matrix.trace_toLin'_eq p, LinearMap.IsProj.trace hproj]; rfl
 
 
 lemma rank_diagSum_complex {m n : ℕ} {p : Mat m ℂ} {q : Mat n ℂ}
@@ -527,8 +512,7 @@ noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
           VMonoid.mk (diagSum (1 : Mat m ℂ) (1 : Mat n ℂ)) _
         simp only [diagSum_one] }
   have hrank_one : ∀ k : ℕ, (1 : Mat k ℂ).rank = k := fun k => by
-    have htr := proj_complex_trace_eq_rank (IsStarProjection.one (Mat k ℂ))
-    exact Nat.cast_injective (R := ℂ) (htr.symm.trans (by simp [Matrix.trace]))
+    rw [Matrix.rank_one, Fintype.card_fin]
   AddMonoidHom.toAddEquiv toF invF
     (by
       ext x

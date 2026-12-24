@@ -86,70 +86,14 @@ lemma projZeroEq_projSum {p₁ p₂ q₁ q₂ : ProjInf A}
     rw [rectDiagSum_conjTranspose, rectDiagSum_mul, hv2, hw2]; rfl
 
 omit [Algebra ℂ A] in
-private lemma proj_conjTranspose_mul {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
+lemma proj_conjTranspose_mul {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
     pᴴ * p = p := by
   rw [← Matrix.star_eq_conjTranspose, hp.isSelfAdjoint.star_eq, hp.isIdempotentElem.eq]
 
 omit [Algebra ℂ A] in
-private lemma proj_mul_conjTranspose {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
+lemma proj_mul_conjTranspose {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
     p * pᴴ = p := by
   rw [← Matrix.star_eq_conjTranspose, hp.isSelfAdjoint.star_eq, hp.isIdempotentElem.eq]
-
-omit [Algebra ℂ A] in
-lemma projZeroEq_zero_add (p : ProjInf A) :
-    ProjZeroEq (projSum ⟨0, 0, (IsStarProjection.zero _)⟩ p) p := by
-  let v : Matrix (Fin p.1) (Fin (0 + p.1)) A :=
-    fun i j => p.2.1 i (finCongr (Nat.zero_add p.1) j)
-  refine ⟨v, ?_, ?_⟩
-  · ext i j
-    have hi : i = Fin.natAdd 0 (finCongr (Nat.zero_add p.1) i) :=
-      Fin.ext (show i.val = 0 + i.val by omega)
-    have hj : j = Fin.natAdd 0 (finCongr (Nat.zero_add p.1) j) :=
-      Fin.ext (show j.val = 0 + j.val by omega)
-    change ∑ x, star (v x i) * v x j = diagSum (0 : Mat 0 A) p.2.1 i j
-    have hdiag : diagSum (0 : Mat 0 A) p.2.1 i j =
-        p.2.1 (finCongr (Nat.zero_add p.1) i) (finCongr (Nat.zero_add p.1) j) := by
-      conv_lhs => rw [hi, hj]
-      exact diagSum_apply_natAdd _ _ _ _
-    rw [hdiag]
-    have hmul := congrFun (congrFun (proj_conjTranspose_mul p.2.2)
-      (finCongr (Nat.zero_add p.1) i)) (finCongr (Nat.zero_add p.1) j)
-    rw [Matrix.mul_apply] at hmul
-    simpa only [Matrix.conjTranspose_apply, v] using hmul
-  · ext i j
-    change ∑ x, v i x * star (v j x) = p.2.1 i j
-    rw [← (finCongr (Nat.zero_add p.1)).symm.sum_comp]
-    have hmul := congrFun (congrFun (proj_mul_conjTranspose p.2.2) i) j
-    rw [Matrix.mul_apply] at hmul
-    simpa only [Matrix.conjTranspose_apply, v, Equiv.apply_symm_apply] using hmul
-
-omit [Algebra ℂ A] in
-lemma projZeroEq_add_zero (p : ProjInf A) :
-    ProjZeroEq (projSum p ⟨0, 0, (IsStarProjection.zero _)⟩) p := by
-  let v : Matrix (Fin p.1) (Fin (p.1 + 0)) A :=
-    fun i j => p.2.1 i (finCongr (Nat.add_zero p.1) j)
-  refine ⟨v, ?_, ?_⟩
-  · ext i j
-    have hi : i = Fin.castAdd 0 (finCongr (Nat.add_zero p.1) i) :=
-      Fin.ext rfl
-    have hj : j = Fin.castAdd 0 (finCongr (Nat.add_zero p.1) j) :=
-      Fin.ext rfl
-    change ∑ x, star (v x i) * v x j = diagSum p.2.1 (0 : Mat 0 A) i j
-    have hdiag : diagSum p.2.1 (0 : Mat 0 A) i j =
-        p.2.1 (finCongr (Nat.add_zero p.1) i) (finCongr (Nat.add_zero p.1) j) := by
-      conv_lhs => rw [hi, hj]
-      exact diagSum_apply_castAdd _ _ _ _
-    rw [hdiag]
-    have hmul := congrFun (congrFun (proj_conjTranspose_mul p.2.2)
-      (finCongr (Nat.add_zero p.1) i)) (finCongr (Nat.add_zero p.1) j)
-    rw [Matrix.mul_apply] at hmul
-    simpa only [Matrix.conjTranspose_apply, v] using hmul
-  · ext i j
-    change ∑ x, v i x * star (v j x) = p.2.1 i j
-    rw [← (finCongr (Nat.add_zero p.1)).symm.sum_comp]
-    have hmul := congrFun (congrFun (proj_mul_conjTranspose p.2.2) i) j
-    rw [Matrix.mul_apply] at hmul
-    simpa only [Matrix.conjTranspose_apply, v, Equiv.apply_symm_apply] using hmul
 
 lemma projZeroEq_add_comm (p q : ProjInf A) :
     ProjZeroEq (projSum p q) (projSum q p) := by
@@ -247,8 +191,10 @@ instance : Add (VMonoid A) where
     fun _ _ _ _ h1 h2 => Quotient.sound (projZeroEq_projSum h1 h2)
 
 instance : AddCommMonoid (VMonoid A) where
-  zero_add := Quotient.ind fun p => Quotient.sound (projZeroEq_zero_add p)
-  add_zero := Quotient.ind fun p => Quotient.sound (projZeroEq_add_zero p)
+  zero_add := Quotient.ind fun p => Quotient.sound
+    ((projZeroEq_add_comm ⟨0, 0, IsStarProjection.zero _⟩ p).trans
+      (projZeroEq_diagSum_zero_right 0 p.2.2))
+  add_zero := Quotient.ind fun p => Quotient.sound (projZeroEq_diagSum_zero_right 0 p.2.2)
   add_assoc := Quotient.ind fun p => Quotient.ind fun q => Quotient.ind fun r =>
     Quotient.sound (projZeroEq_add_assoc p q r)
   add_comm := Quotient.ind fun p => Quotient.ind fun q =>

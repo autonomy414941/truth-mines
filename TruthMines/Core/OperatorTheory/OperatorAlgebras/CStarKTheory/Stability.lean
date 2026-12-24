@@ -178,8 +178,7 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
             p (finProdFinEquiv.symm k₁).1 (finProdFinEquiv.symm k₂).1
               (finProdFinEquiv.symm k₁).2 (finProdFinEquiv.symm k₂).2 := by
           have h := congrFun (congrFun (congrFun (congrFun
-            (show pᴴ * p = p by rw [← Matrix.star_eq_conjTranspose, hp.isSelfAdjoint.star_eq,
-              hp.isIdempotentElem.eq]) (finProdFinEquiv.symm k₁).1) (finProdFinEquiv.symm k₂).1)
+            (proj_conjTranspose_mul hp) (finProdFinEquiv.symm k₁).1) (finProdFinEquiv.symm k₂).1)
             (finProdFinEquiv.symm k₁).2) (finProdFinEquiv.symm k₂).2
           simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.sum_apply] using h
         rw [Matrix.mul_apply]
@@ -201,8 +200,7 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
         have hmul : ∑ i : Fin m, ∑ j : Fin n,
             p i₁ i r j * star (p i₂ i s j) = p i₁ i₂ r s := by
           have h := congrFun (congrFun (congrFun (congrFun
-            (show p * pᴴ = p by rw [← Matrix.star_eq_conjTranspose, hp.isSelfAdjoint.star_eq,
-              hp.isIdempotentElem.eq]) i₁) i₂) r) s
+            (proj_mul_conjTranspose hp) i₁) i₂) r) s
           simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.sum_apply] using h
         rw [Matrix.mul_apply]
         simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
@@ -233,8 +231,7 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
             p i (finProdFinEquiv.symm k₂).1 =
             p (finProdFinEquiv.symm k₁).1 (finProdFinEquiv.symm k₂).1 := by
           have h := congrFun (congrFun
-            (show pᴴ * p = p by rw [← Matrix.star_eq_conjTranspose, hp.isSelfAdjoint.star_eq,
-              hp.isIdempotentElem.eq]) (finProdFinEquiv.symm k₁).1) (finProdFinEquiv.symm k₂).1
+            (proj_conjTranspose_mul hp) (finProdFinEquiv.symm k₁).1) (finProdFinEquiv.symm k₂).1
           simpa [Matrix.mul_apply, Matrix.conjTranspose_apply] using h
         change ∑ i : Fin m, star (v i k₁) * v i k₂ =
           cornerHom n hn (p (finProdFinEquiv.symm k₁).1 (finProdFinEquiv.symm k₂).1)
@@ -250,8 +247,7 @@ def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoi
       · ext i₁ i₂
         have hmul : ∑ i : Fin m, p i₁ i * star (p i₂ i) = p i₁ i₂ := by
           have h := congrFun (congrFun
-            (show p * pᴴ = p by rw [← Matrix.star_eq_conjTranspose, hp.isSelfAdjoint.star_eq,
-              hp.isIdempotentElem.eq]) i₁) i₂
+            (proj_mul_conjTranspose hp) i₁) i₂
           simpa [Matrix.mul_apply, Matrix.conjTranspose_apply] using h
         change ∑ k : Fin (m * n), v i₁ k * star (v i₂ k) = p i₁ i₂
         rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
