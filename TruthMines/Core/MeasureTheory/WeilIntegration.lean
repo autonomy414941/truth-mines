@@ -191,27 +191,17 @@ def quotientMeasure (H K : Subgroup G) (μ : Measure G) (η : Measure H) :
     Measure (G ⧸ H) :=
   (μ.withDensity (compactOpenCutoff H K η)).map (inverseCoset H)
 
-/-- Weil integration on genuine homogeneous spaces, for a closed unimodular
-subgroup in a second-countable group with a compact open subgroup. -/
-theorem lintegral_quotientMeasure_leftAverage (μ : Measure G) (η : Measure H)
-    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
-    [IsMulRightInvariant η]
-    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G))
+/-- The common normalized-cutoff proof of the Weil formula, independent
+of how the fiber cutoff was constructed. -/
+theorem lintegral_of_normalizedCutoff (H : Subgroup G) (μ : Measure G) (η : Measure H)
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsMulRightInvariant η]
+    [IsInvInvariant η] {c : G → ℝ≥0∞} (hc : Measurable c)
+    (hc₁ : ∀ g, (∫⁻ u : H, c ((u : G)*g) ∂η)=1)
     {f : G → ℝ≥0∞} (hf : Measurable f) :
-    (∫⁻ q, leftAverage H η f q ∂quotientMeasure H K μ η) = ∫⁻ g, f g ∂μ := by
-  let D : TopologicalSpace.PositiveCompacts H :=
-    ⟨⟨compactStabilizer H K 1, isCompact_compactStabilizer 1 hH hKc⟩, by
-      rw [(isOpen_compactStabilizer (H := H) 1 hKo).interior_eq]
-      exact ⟨1, by simp [compactStabilizer]⟩⟩
-  let _ : SecondCountableTopology H :=
-    (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
-  let _ : IsInvInvariant η :=
-    TruthMines.Core.HaarFactorization.invInvariant_of_left_right η D
-  let c := compactOpenCutoff H K η
-  have hc : Measurable c := measurable_compactOpenCutoff η hKo
+    (∫⁻ q,leftAverage H η f q ∂(μ.withDensity c).map (inverseCoset H)) = ∫⁻ g,f g ∂μ := by
   have hff : Measurable (fun g => leftAverage H η f (inverseCoset H g)) :=
     (measurable_leftAverage η hf).comp (measurable_inverseCoset H)
-  rw [quotientMeasure, lintegral_map (measurable_leftAverage η hf) (measurable_inverseCoset H),
+  rw [lintegral_map (measurable_leftAverage η hf) (measurable_inverseCoset H),
     lintegral_withDensity_eq_lintegral_mul μ hc hff]
   simp_rw [leftAverage_projection η hf]
   change (∫⁻ g, c g * (∫⁻ u : H, f ((u : G) * g) ∂η) ∂μ) = _
@@ -250,7 +240,26 @@ theorem lintegral_quotientMeasure_leftAverage (μ : Measure G) (η : Measure H)
       have hcg : Measurable (fun u : H => c ((u : G) * g)) :=
         hc.comp (measurable_subtype_coe.mul measurable_const)
       rw [lintegral_mul_const _ hcg]
-      rw [lintegral_compactOpenCutoff η hH hKo hKc, one_mul]
+      rw [hc₁ g, one_mul]
+
+/-- Weil integration on genuine homogeneous spaces, for a closed unimodular
+subgroup in a second-countable group with a compact open subgroup. -/
+theorem lintegral_quotientMeasure_leftAverage (μ : Measure G) (η : Measure H)
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
+    [IsMulRightInvariant η]
+    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G))
+    {f : G → ℝ≥0∞} (hf : Measurable f) :
+    (∫⁻ q, leftAverage H η f q ∂quotientMeasure H K μ η) = ∫⁻ g, f g ∂μ := by
+  let D : TopologicalSpace.PositiveCompacts H :=
+    ⟨⟨compactStabilizer H K 1, isCompact_compactStabilizer 1 hH hKc⟩, by
+      rw [(isOpen_compactStabilizer (H := H) 1 hKo).interior_eq]
+      exact ⟨1, by simp [compactStabilizer]⟩⟩
+  let _ : SecondCountableTopology H :=
+    (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
+  let _ : IsInvInvariant η :=
+    TruthMines.Core.HaarFactorization.invInvariant_of_left_right η D
+  exact lintegral_of_normalizedCutoff H μ η (measurable_compactOpenCutoff η hKo)
+    (lintegral_compactOpenCutoff η hH hKo hKc) hf
 
 
 section Bochner

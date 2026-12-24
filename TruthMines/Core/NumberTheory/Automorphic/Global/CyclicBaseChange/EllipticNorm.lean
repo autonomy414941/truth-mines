@@ -30,7 +30,7 @@ open Matrix Module Algebra Polynomial
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
 
 namespace EllipticCentralizer
-variable {F E : Type*} [Field F] [Field E] [Algebra F E] {n : ℕ}
+variable {F E : Type*} [Field F] [CommRing E] [Algebra F E] {n : ℕ}
 
 def rationalRep (u : Matrix (Fin n) (Fin n) F) :
     AdjoinRoot u.charpoly →ₐ[F] Matrix (Fin n) (Fin n) F :=
@@ -44,7 +44,7 @@ def rationalRep (u : Matrix (Fin n) (Fin n) F) :
   change (Polynomial.aeval u) Polynomial.X = _
   exact Polynomial.aeval_X u
 
-def evaluateAt {K D : Type*} [Field K] [Ring D] [Algebra K D]
+def evaluateAt {K D : Type*} [CommRing K] [Ring D] [Algebra K D]
     (r : D →ₐ[K] Matrix (Fin n) (Fin n) K) (v : Fin n → K) : D →ₗ[K] (Fin n → K) where
   toFun x := r x *ᵥ v
   map_add' x y := by rw [map_add,Matrix.add_mulVec]
@@ -73,7 +73,7 @@ theorem evaluateAt_rational_bijective (u : Matrix (Fin n) (Fin n) F)
     rw [finrank_quotient_span_eq_natDegree,Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
   exact ⟨hi,(LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd).mp hi⟩
 
-def extensionRep (E : Type*) [Field E] [Algebra F E]
+def extensionRep (E : Type*) [CommRing E] [Algebra F E]
     (u : Matrix (Fin n) (Fin n) F) :
     E ⊗[F] AdjoinRoot u.charpoly →ₐ[E] Matrix (Fin n) (Fin n) E :=
   Algebra.TensorProduct.lift (Algebra.ofId E _)

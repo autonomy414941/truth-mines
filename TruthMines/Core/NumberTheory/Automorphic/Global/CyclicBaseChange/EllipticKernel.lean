@@ -372,7 +372,8 @@ theorem integrable_regularEllipticKernel_research {W : Type*} [NormedAddCommGrou
   (continuous_regularEllipticKernel σ n hσ hf hfs).integrable_of_hasCompactSupport
     (hasCompactSupport_regularEllipticKernel_research σ n hσ hn hfs hPres)
 
-private theorem exists_compact_lift {C : Set Q} (hc : IsCompact C) :
+/-- Lift a compact subset of the actual norm-one rational quotient into a compact set. -/
+theorem exists_compact_lift_normOne {C : Set Q} (hc : IsCompact C) :
     ∃ L : Set G, IsCompact L ∧ C ⊆ inverseCoset Γ '' L := by
   have hex (q : Q) : ∃ K : Set G, IsCompact K ∧ q.out⁻¹ ∈ interior K := by
     obtain ⟨K,hK,hq⟩ := exists_compact_mem_nhds q.out⁻¹
@@ -399,7 +400,7 @@ theorem finite_regularElliptic_classes_research {W : Type*} [Zero W] [Topologica
     ∃ T : Finset (Quotient (cyclicTwistedSetoid σ n)), ∀ (a : B) (g : G),
       regularEllipticTerm σ n hσ f a g ≠ 0 → Quotient.mk _ a ∈ T := by
   obtain ⟨C,hC,hCs⟩ := regularElliptic_normOne_support_compact_research σ n hσ hn hfs hPres
-  obtain ⟨L,hL,hCL⟩ := exists_compact_lift (E:=E) n hC
+  obtain ⟨L,hL,hCL⟩ := exists_compact_lift_normOne (E:=E) n hC
   obtain ⟨T,hT⟩ := regularEllipticTerm_finite_window σ n hσ hL hfs
     (subset_closure : Function.support f ⊆ tsupport f)
   refine ⟨T.image (Quotient.mk (cyclicTwistedSetoid σ n)),?_⟩
