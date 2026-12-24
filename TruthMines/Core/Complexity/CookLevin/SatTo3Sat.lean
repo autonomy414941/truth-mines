@@ -38,27 +38,6 @@ lemma encodeLit_aux_length_le (z : ℕ) (p : Bool) : (encodeLit (auxLit z p)).le
   rw [encodeLit_eq_tokens, auxLit, encodeNat_mul_two_add_one]
   simp; omega
 
-lemma isCanonBits_reverse_eq_headD (rb : List Bool) :
-    isCanonBits rb.reverse = rb.head?.getD true := by
-  have hlast : ∀ l : List Bool, (h : l ≠ []) → isCanonBits l = l.getLast h := by
-    intro l
-    induction l with
-    | nil => intro h; exact absurd rfl h
-    | cons b rest ih =>
-        intro _
-        cases rest with
-        | nil => rfl
-        | cons b' rs =>
-            simp only [isCanonBits, List.getLast_cons (List.cons_ne_nil b' rs)]
-            exact ih (List.cons_ne_nil b' rs)
-  cases rb with
-  | nil => rfl
-  | cons b rest =>
-      rw [List.reverse_cons]
-      have hne : rest.reverse ++ [b] ≠ [] := by simp
-      rw [hlast _ hne, List.getLast_append_of_ne_nil _ (List.cons_ne_nil _ _)]
-      rfl
-
 /-! ### Pure streaming specification -/
 
 /-- Advance the pure 3-SAT stream state on a single literal `l`. -/
@@ -152,11 +131,7 @@ private lemma sat3Stream_encodeLit (l : Lit) (z : ℕ) (buf : List Lit)
   rw [hcomp, sat3Stream_bits]
   simp only [List.append_nil]
   have hlast : (encodeNat l.var).getLast?.getD true = true := by
-    have hc := isCanonBits_encodeNat l.var
-    have := isCanonBits_reverse_eq_headD (encodeNat l.var).reverse
-    rw [List.reverse_reverse] at this
-    rw [this] at hc
-    simpa [List.head?_reverse] using hc
+    simpa [isCanonBits_eq_getLastD] using isCanonBits_encodeNat l.var
   simp only [hlast]
   cases l with | mk lv lp => cases lp <;> simp [polTok, sat3Stream]
 
@@ -343,7 +318,7 @@ lemma sat3Stream_spec (s : List Bool) :
                   simpa [decodeCNFGo, sat3Stream] using ih (true :: rb) rc rf z buf acc h hlen heq
               | litPos =>
                   simp only [decodeCNFGo] at h
-                  rw [isCanonBits_reverse_eq_headD rb] at h
+                  rw [isCanonBits_eq_getLastD, List.getLast?_reverse] at h
                   by_cases hlb : rb.head?.getD true = true
                   · simp only [hlb, ↓reduceIte] at h
                     rw [sat3Stream.eq_def]; simp only [hlb, ↓reduceIte]
@@ -359,7 +334,7 @@ lemma sat3Stream_spec (s : List Bool) :
                   · simp [sat3Stream, hlb]
               | litNeg =>
                   simp only [decodeCNFGo] at h
-                  rw [isCanonBits_reverse_eq_headD rb] at h
+                  rw [isCanonBits_eq_getLastD, List.getLast?_reverse] at h
                   by_cases hlb : rb.head?.getD true = true
                   · simp only [hlb, ↓reduceIte] at h
                     rw [sat3Stream.eq_def]; simp only [hlb, ↓reduceIte]
@@ -705,12 +680,6 @@ abbrev sat3FinTM2 : FinTM2 where
 
 /-! ### Step-by-step evaluation lemmas -/
 
-private lemma step1 {M : Sat3Lbl → Turing.TM2.Stmt sat3Γ Sat3Lbl Sat3State}
-    {c₁ c₂ : Turing.TM2.Cfg sat3Γ Sat3Lbl Sat3State}
-    (h : Turing.TM2.step M c₁ = some c₂) :
-    (flip bind (Turing.TM2.step M))^[1] (some c₁) = some c₂ := by
-  rw [Function.iterate_one]; dsimp only [flip, Option.bind]; exact h
-
 private lemma sat3_step_dispatch (v : Sat3State) (S : ∀ k, List (sat3Γ k)) (op : Sat3Op)
     (heq : (sat3ProgSeq v.prog)[v.pc.val]? = some op) :
     Turing.TM2.step sat3Prog ⟨some .dispatch, v, S⟩ =
@@ -985,7 +954,7 @@ private lemma sat3_emitAux_evals (v : Sat3State) (S : ∀ k, List (sat3Γ k))
             congr 2; funext k; cases k <;> simp [St', Function.update, List.reverse_cons, List.append_assoc]
       have h4 := hrev (encodeNat zv).reverse v S3 hz2 hb (by simp [S3, S2])
       have hrun := iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-        (step1 hs1) h2') (step1 hs3)) h4
+        (step_to_iter1 hs1) h2') (step_to_iter1 hs3)) h4
       rw [show 1 + ((encodeNat zv).length + 1) + 1 + ((encodeNat zv).reverse.length + 1) =
           2 * (encodeNat zv).length + 4 by simp; omega] at hrun
       rw [hrun]; congr 2; funext k
@@ -1081,7 +1050,7 @@ private lemma sat3_emitAux_evals (v : Sat3State) (S : ∀ k, List (sat3Γ k))
             congr 2; funext k; cases k <;> simp [St', Function.update, List.reverse_cons, List.append_assoc]
       have h4 := hrev (encodeNat zv).reverse v S3 hz2 hb (by simp [S3, S2])
       have hrun := iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-        (step1 hs1) h2') (step1 hs3)) h4
+        (step_to_iter1 hs1) h2') (step_to_iter1 hs3)) h4
       rw [show 1 + ((encodeNat zv).length + 1) + 1 + ((encodeNat zv).reverse.length + 1) =
           2 * (encodeNat zv).length + 4 by simp; omega] at hrun
       rw [hrun]; congr 2; funext k
@@ -1232,7 +1201,7 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
       let v1 := sat3OpUpd .moveCurB1 v
       have m1 := hmvCB1 v1 S ht hCur hT
       have d1 := sat3_step_dispatch_none v1 (Function.update (Function.update S .cur []) .b1 (cur ++ S .b1)) (by simp [v1, sat3OpUpd, hprog, hpc, sat3ProgSeq])
-      have hrun := iterate_step_trans _ (iterate_step_trans _ (step1 d0) m1) (step1 d1)
+      have hrun := iterate_step_trans _ (iterate_step_trans _ (step_to_iter1 d0) m1) (step_to_iter1 d1)
       refine ⟨1 + (2 * cur.length + 2) + 1, by omega, ?_⟩
       simpa [v1, sat3OpUpd, hpc, hB1] using hrun
   | store2 =>
@@ -1240,7 +1209,7 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
       let v1 := sat3OpUpd .moveCurB2 v
       have m1 := hmvCB2 v1 S ht hCur hT
       have d1 := sat3_step_dispatch_none v1 (Function.update (Function.update S .cur []) .b2 (cur ++ S .b2)) (by simp [v1, sat3OpUpd, hprog, hpc, sat3ProgSeq])
-      have hrun := iterate_step_trans _ (iterate_step_trans _ (step1 d0) m1) (step1 d1)
+      have hrun := iterate_step_trans _ (iterate_step_trans _ (step_to_iter1 d0) m1) (step_to_iter1 d1)
       refine ⟨1 + (2 * cur.length + 2) + 1, by omega, ?_⟩
       simpa [v1, sat3OpUpd, hpc, hB2] using hrun
   | store3 =>
@@ -1248,7 +1217,7 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
       let v1 := sat3OpUpd .moveCurB3 v
       have m1 := hmvCB3 v1 S ht hCur hT
       have d1 := sat3_step_dispatch_none v1 (Function.update (Function.update S .cur []) .b3 (cur ++ S .b3)) (by simp [v1, sat3OpUpd, hprog, hpc, sat3ProgSeq])
-      have hrun := iterate_step_trans _ (iterate_step_trans _ (step1 d0) m1) (step1 d1)
+      have hrun := iterate_step_trans _ (iterate_step_trans _ (step_to_iter1 d0) m1) (step_to_iter1 d1)
       refine ⟨1 + (2 * cur.length + 2) + 1, by omega, ?_⟩
       simpa [v1, sat3OpUpd, hpc, hB3] using hrun
   | end3 =>
@@ -1294,8 +1263,8 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
         (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
           (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
             (iterate_step_trans _ (iterate_step_trans _
-              (step1 d0') e1) (step1 d1')) e2) (step1 d2')) e3) (step1 d3'))
-            (step1 d4')) c1) (step1 d5')) c2) (step1 d6')) c3) (step1 d7)
+              (step_to_iter1 d0') e1) (step_to_iter1 d1')) e2) (step_to_iter1 d2')) e3) (step_to_iter1 d3'))
+            (step_to_iter1 d4')) c1) (step_to_iter1 d5')) c2) (step_to_iter1 d6')) c3) (step_to_iter1 d7)
       refine ⟨_, ?_, by
         rw [hrun]; congr 2
         funext k; cases k <;> simp [S7, S6, S5, S4, S3, S2, S1, Function.update, List.reverse_append, List.append_assoc]⟩
@@ -1372,9 +1341,9 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
             (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
               (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
                 (iterate_step_trans _
-                  (step1 d0') e1) (step1 d1')) e2) (step1 d2')) a1) (step1 d3')) (step1 d4')) e3)
-                (step1 d5')) e4) (step1 d6')) a2) (step1 d7')) (step1 d8')) hi') (step1 d9')) c1)
-                (step1 d10')) c2) (step1 d11)
+                  (step_to_iter1 d0') e1) (step_to_iter1 d1')) e2) (step_to_iter1 d2')) a1) (step_to_iter1 d3')) (step_to_iter1 d4')) e3)
+                (step_to_iter1 d5')) e4) (step_to_iter1 d6')) a2) (step_to_iter1 d7')) (step_to_iter1 d8')) hi') (step_to_iter1 d9')) c1)
+                (step_to_iter1 d10')) c2) (step_to_iter1 d11)
       refine ⟨_, ?_, by
         rw [hrun]; congr 2
         funext k; cases k <;> simp [S11, S10, S9, S8, S7, S6, S5, S4, S3, S2, S1,
@@ -1458,7 +1427,7 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
           simpa [u3, u4, St4, Nat.min_eq_left (by omega : pc0 + 4 ≤ 24)] using hd_end u3 St3 hp3'
         have hrun := iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
           (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (step1 q0) r1) (step1 q1)) r2) (step1 q2)) r3) (step1 q3)
+            (step_to_iter1 q0) r1) (step_to_iter1 q1)) r2) (step_to_iter1 q2)) r3) (step_to_iter1 q3)
         refine ⟨_, ?_, by
           rw [hrun]; congr 2
           funext k; cases k <;> simp [St4, St3, St2, St1, Function.update, List.reverse_append, List.append_assoc]⟩
@@ -1534,8 +1503,8 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
           (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
             (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
               (iterate_step_trans _ (iterate_step_trans _
-                (step1 d0) cz1) cz2') (step1 d1)) hi0') hc1) hc2) hc3) hc4)
-              (step1 d18)) cz) (step1 d19)) hi1') (step1 d20)) hi2') (step1 d21)) cb1) (step1 d22)
+                (step_to_iter1 d0) cz1) cz2') (step_to_iter1 d1)) hi0') hc1) hc2) hc3) hc4)
+              (step_to_iter1 d18)) cz) (step_to_iter1 d19)) hi1') (step_to_iter1 d20)) hi2') (step_to_iter1 d21)) cb1) (step_to_iter1 d22)
       refine ⟨_, ?_, by
         rw [hrun]; congr 2
         funext k; cases k <;> simp [S10, S9, S8, S7, S6, S5, S4, S3, S2, S1,
@@ -1658,9 +1627,9 @@ private lemma sat3_step_prog_evals (pid : Sat3ProgId) (zv : ℕ) (b1 b2 b3 cur :
               (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
                 (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
                   (iterate_step_trans _
-                    (step1 d0) e1) (step1 d1)) e2) (step1 d2)) a1) (step1 d3)) (step1 d4)) cb1)
-                    (step1 d5)) cb2) (step1 d6)) sa1) (step1 sa2)) sa3') (step1 sa4))
-                    (step1 d7)) mb1) mb2') (step1 d8)) mc1) mc2') (step1 d9)) hi') (step1 d10)
+                    (step_to_iter1 d0) e1) (step_to_iter1 d1)) e2) (step_to_iter1 d2)) a1) (step_to_iter1 d3)) (step_to_iter1 d4)) cb1)
+                    (step_to_iter1 d5)) cb2) (step_to_iter1 d6)) sa1) (step_to_iter1 sa2)) sa3') (step_to_iter1 sa4))
+                    (step_to_iter1 d7)) mb1) mb2') (step_to_iter1 d8)) mc1) mc2') (step_to_iter1 d9)) hi') (step_to_iter1 d10)
       refine ⟨_, ?_, by
         rw [hrun]; congr 2
         funext k; cases k <;> simp [S10, S9, S8, S7, S6, S5, S4, S3, S2, S1,
@@ -1675,7 +1644,7 @@ private lemma encodeLit_lift_eq_vbuf (rb : List Bool) (p : Bool) (hlb : rb.head?
   | nil => rfl
   | cons b rest =>
       have hc : isCanonBits (b :: rest).reverse = true := by
-        rw [isCanonBits_reverse_eq_headD]; exact hlb
+        rw [isCanonBits_eq_getLastD, List.getLast?_reverse]; exact hlb
       have henc : encodeNat (decodeNat (b :: rest).reverse) = (b :: rest).reverse :=
         encodeNat_decodeNat_of_isCanon hc
       have hne : decodeNat (b :: rest).reverse ≠ 0 := by
@@ -1711,7 +1680,7 @@ private lemma sat3_eof_evals (zv : ℕ) (acc : List CNFToken) (v : Sat3State)
     show S1 .out = [] by simp [S1, hO], List.append_nil] at c2
   let S2 := Function.update (Function.update S1 .outRev []) .out acc
   have c3 : Turing.TM2.step sat3Prog ⟨some .halt, v, S2⟩ = some ⟨none, sat3Init, S2⟩ := rfl
-  have hrun := iterate_step_trans _ (iterate_step_trans _ c1 c2) (step1 c3)
+  have hrun := iterate_step_trans _ (iterate_step_trans _ c1 c2) (step_to_iter1 c3)
   rw [hrun]; congr 2
   funext k; cases k <;> simp [S2, S1, Function.update,
     hInp, hV, hCur, hZ2, hZT, hT, hB1, hB2, hB3]
@@ -1772,7 +1741,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
         have heof := sat3_eof_evals zv acc sat3Init S rfl rfl hInp
           (by simpa [hrb0] using hV) hCur hZ hZ2 hZT hT
           (by simpa [hbuf0] using hB1) (by simpa [hbuf0] using hB2) (by simpa [hbuf0] using hB3) hOR hO
-        have hrun := iterate_step_trans _ (step1 hstep) heof
+        have hrun := iterate_step_trans _ (step_to_iter1 hstep) heof
         have hzl : (encodeNat zv).length ≤ zv := encodeNat_length_le zv
         have hzv_le : zv ≤ Zmax := by simp at hzmax; exact hzmax
         refine ⟨1 + (((encodeNat zv).length + 1) + (acc.length + 1) + 1), by omega, ?_⟩
@@ -1796,7 +1765,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
           change some (Turing.TM2.stepAux (sat3Prog .read) v S) = _
           simp [sat3Prog, Turing.TM2.stepAux, hInp, hcondF, v1]
         rcases sat3_err_evals v1 S rfl ht hb with ⟨ne, hne, he⟩
-        have hrun := iterate_step_trans _ (step1 hstep) he
+        have hrun := iterate_step_trans _ (step_to_iter1 hstep) he
         refine ⟨1 + ne, ?_, ?_⟩
         · rw [hInp, hCur, hZ, hZ2, hZT, hT, hOR, hO] at hne
           simp only [List.length_nil, List.length_reverse] at hne
@@ -1838,7 +1807,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
               some (haltList sat3FinTM2 ((encodeCNF unsat3CNF).map (Equiv.refl CNFToken).invFun)) := by
         intro v1 S1 ho1 ht1 hb1 hi1 hv1 hc1 hb1' hb2' hb3' hz1 hz2' hzt1 ht1' hor1 ho1' hs1
         rcases sat3_err_evals v1 S1 ho1 ht1 hb1 with ⟨ne, hne, he⟩
-        have hrun := iterate_step_trans _ (step1 hs1) he
+        have hrun := iterate_step_trans _ (step_to_iter1 hs1) he
         refine ⟨_, ?_, hrun⟩
         rw [hi1, hz1, hz2', hzt1, ht1', hor1, ho1'] at hne
         simp only [List.length_nil, List.length_reverse, List.length_cons] at hne ⊢
@@ -1876,7 +1845,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                 (by simp [S1, hOR]) (by simp [S1, hO]) with ⟨n, hn, hrun⟩
               refine ⟨1 + n, ?_, ?_⟩
               · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢; omega
-              · exact iterate_step_trans _ (step1 hs1) hrun
+              · exact iterate_step_trans _ (step_to_iter1 hs1) hrun
           | bit1 =>
               let S1 := Function.update (Function.update S .inp rest) .vbuf
                 (if rb.isEmpty then [.bit1, .bit0] else .bit1 :: S .vbuf)
@@ -1895,7 +1864,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                 (by simp [S1, hOR]) (by simp [S1, hO]) with ⟨n, hn, hrun⟩
               refine ⟨1 + n, ?_, ?_⟩
               · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢; omega
-              · exact iterate_step_trans _ (step1 hs1) hrun
+              · exact iterate_step_trans _ (step_to_iter1 hs1) hrun
           | litPos =>
               by_cases hlbT : rb.head?.getD true = true
               · let l : Lit := ⟨decodeNat rb.reverse, true⟩
@@ -1944,7 +1913,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       (by simp [S3, S2, S1, hOR]) (by simp [S3, S2, S1, hO])
                       with ⟨n, hn, hrest⟩
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢
@@ -1983,7 +1952,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       (by simp [S3, S2, S1, hOR]) (by simp [S3, S2, S1, hO])
                       with ⟨n, hn, hrest⟩
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢
@@ -2023,7 +1992,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       (by simp [S3, S2, S1, hOR]) (by simp [S3, S2, S1, hO])
                       with ⟨n, hn, hrest⟩
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢
@@ -2080,7 +2049,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       have h3 := haux_le true
                       simp [acc', encodeClause]; omega
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · have hb1l : (encodeLit x1).length ≤ B := hbuf x1 (by simp)
@@ -2155,7 +2124,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       (by simp [S3, S2, S1, hOR]) (by simp [S3, S2, S1, hO])
                       with ⟨n, hn, hrest⟩
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢
@@ -2194,7 +2163,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       (by simp [S3, S2, S1, hOR]) (by simp [S3, S2, S1, hO])
                       with ⟨n, hn, hrest⟩
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢
@@ -2234,7 +2203,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       (by simp [S3, S2, S1, hOR]) (by simp [S3, S2, S1, hO])
                       with ⟨n, hn, hrest⟩
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · simp only [List.length_cons, Nat.add_one_mul] at hn ⊢
@@ -2291,7 +2260,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       have h3 := haux_le true
                       simp [acc', encodeClause]; omega
                     have hrun := iterate_step_trans _ (iterate_step_trans _
-                      (iterate_step_trans _ (step1 hs1) hrev) (step1 hld))
+                      (iterate_step_trans _ (step_to_iter1 hs1) hrev) (step_to_iter1 hld))
                       (iterate_step_trans _ (by simpa [S3] using hp_run) hrest)
                     refine ⟨((1 + (vbufList.length + 1)) + 1) + (np + n), ?_, ?_⟩
                     · have hb1l : (encodeLit x1).length ≤ B := hbuf x1 (by simp)
@@ -2377,7 +2346,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       simp only [acc', encodeClause, List.length_append, List.flatMap_cons,
                         List.flatMap_nil, List.append_nil, List.length_singleton]
                       omega
-                    have hrun := iterate_step_trans _ (step1 hs1) (iterate_step_trans _ (by simpa [S2] using hp_run) hrest)
+                    have hrun := iterate_step_trans _ (step_to_iter1 hs1) (iterate_step_trans _ (by simpa [S2] using hp_run) hrest)
                     refine ⟨1 + (np + n), ?_, ?_⟩
                     · have hb1l : (encodeLit x1).length ≤ B := hbuf x1 (by simp)
                       have hz_le : (encodeNat zv).length ≤ B := by
@@ -2421,7 +2390,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       have ha0t := encodeLit_aux_length_le zv true
                       have ha0f := encodeLit_aux_length_le zv false
                       simp [acc', encodeClause]; omega
-                    have hrun := iterate_step_trans _ (step1 hs1) (iterate_step_trans _ (by simpa [S2] using hp_run) hrest)
+                    have hrun := iterate_step_trans _ (step_to_iter1 hs1) (iterate_step_trans _ (by simpa [S2] using hp_run) hrest)
                     refine ⟨1 + (np + n), ?_, ?_⟩
                     · have hb1l : (encodeLit x1).length ≤ B := hbuf x1 (by simp)
                       have hb2l : (encodeLit x2).length ≤ B := hbuf x2 (by simp)
@@ -2461,7 +2430,7 @@ private lemma sat3_read_evals (Zmax Lmax : ℕ) :
                       have hb2l := hbuf x2 (by simp)
                       have hb3l := hbuf x3 (by simp)
                       simp [acc', encodeClause]; omega
-                    have hrun := iterate_step_trans _ (step1 hs1) (iterate_step_trans _ (by simpa [S2] using hp_run) hrest)
+                    have hrun := iterate_step_trans _ (step_to_iter1 hs1) (iterate_step_trans _ (by simpa [S2] using hp_run) hrest)
                     refine ⟨1 + (np + n), ?_, ?_⟩
                     · have hb1l : (encodeLit x1).length ≤ B := hbuf x1 (by simp)
                       have hb2l : (encodeLit x2).length ≤ B := hbuf x2 (by simp)

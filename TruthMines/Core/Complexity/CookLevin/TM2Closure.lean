@@ -35,16 +35,8 @@ open TruthMines.Core.Complexity.FiniteStackTM2
 inductive FstLbl : Type | scan | rev | halt deriving DecidableEq
 instance : Fintype FstLbl := ⟨{.scan, .rev, .halt}, fun k => by cases k <;> simp⟩
 
-inductive FstStk : Type | s0 | s1 | s2 deriving DecidableEq
-instance : Fintype FstStk := ⟨{.s0, .s1, .s2}, fun k => by cases k <;> simp⟩
-
-abbrev fstΓ (αΓ βΓ : Type) : FstStk → Type
-  | .s0 => αΓ ⊕ βΓ
-  | .s1 => αΓ
-  | .s2 => αΓ
-
 def fstProg {αΓ βΓ : Type} [Inhabited αΓ] :
-    FstLbl → Turing.TM2.Stmt (fstΓ αΓ βΓ) FstLbl (Option (αΓ ⊕ βΓ) × Option αΓ)
+    FstLbl → Turing.TM2.Stmt (mapStkΓ (αΓ ⊕ βΓ) αΓ) FstLbl (Option (αΓ ⊕ βΓ) × Option αΓ)
   | .scan =>
       .pop .s0 (fun v x => (x, v.2))
         (.branch (fun v => v.1.isSome)
@@ -58,10 +50,10 @@ def fstProg {αΓ βΓ : Type} [Inhabited αΓ] :
   | .halt => .halt
 
 abbrev fstFinTM2 {αΓ βΓ : Type} [Fintype αΓ] [Inhabited αΓ] [Fintype βΓ] : FinTM2 where
-  K := FstStk
+  K := MapStk
   k₀ := .s0
   k₁ := .s2
-  Γ := fstΓ αΓ βΓ
+  Γ := mapStkΓ (αΓ ⊕ βΓ) αΓ
   Λ := FstLbl
   main := .scan
   σ := Option (αΓ ⊕ βΓ) × Option αΓ
@@ -69,7 +61,7 @@ abbrev fstFinTM2 {αΓ βΓ : Type} [Fintype αΓ] [Inhabited αΓ] [Fintype β�
   m := fstProg
 
 lemma fst_scan_evals {αΓ βΓ : Type} [Fintype αΓ] [Inhabited αΓ] [Fintype βΓ]
-    (s : List (αΓ ⊕ βΓ)) (S : ∀ k, List (fstΓ αΓ βΓ k)) (h0 : S .s0 = s) :
+    (s : List (αΓ ⊕ βΓ)) (S : ∀ k, List (mapStkΓ (αΓ ⊕ βΓ) αΓ k)) (h0 : S .s0 = s) :
     (flip bind (Turing.TM2.step (fstFinTM2 (αΓ := αΓ) (βΓ := βΓ)).m))^[s.length + 1]
         (some ⟨some .scan, (none, none), S⟩) =
       some ⟨some .rev, (none, none),
@@ -201,7 +193,6 @@ abbrev mapFstAuxΓ (αΓ βΓ : Type) : MapFstAuxStk → Type
 
 structure MapFstAuxState (αΓ βΓ : Type) where
   inp : Option (αΓ ⊕ Bool)
-  w : Option Bool
   x : Option αΓ
   out : Option (βΓ ⊕ Bool)
   outR : Option βΓ
@@ -209,13 +200,13 @@ deriving DecidableEq
 
 instance {αΓ βΓ : Type} [Fintype αΓ] [Fintype βΓ] : Fintype (MapFstAuxState αΓ βΓ) :=
   Fintype.ofEquiv
-    (Option (αΓ ⊕ Bool) × Option Bool × Option αΓ × Option (βΓ ⊕ Bool) × Option βΓ)
-    { toFun := fun ⟨a, b, c, d, e⟩ => ⟨a, b, c, d, e⟩
-      invFun := fun s => ⟨s.inp, s.w, s.x, s.out, s.outR⟩
-      left_inv := fun ⟨_, _, _, _, _⟩ => rfl
-      right_inv := fun ⟨_, _, _, _, _⟩ => rfl }
+    (Option (αΓ ⊕ Bool) × Option αΓ × Option (βΓ ⊕ Bool) × Option βΓ)
+    { toFun := fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩
+      invFun := fun s => ⟨s.inp, s.x, s.out, s.outR⟩
+      left_inv := fun ⟨_, _, _, _⟩ => rfl
+      right_inv := fun ⟨_, _, _, _⟩ => rfl }
 
-def mapFstAuxEmpty (αΓ βΓ : Type) : MapFstAuxState αΓ βΓ := ⟨none, none, none, none, none⟩
+def mapFstAuxEmpty (αΓ βΓ : Type) : MapFstAuxState αΓ βΓ := ⟨none, none, none, none⟩
 
 inductive MapFstLbl (Λ : Type) : Type
   | splitX | splitW | loadX | run (l : Λ) | emitW | revOut | emitOut | halt
@@ -501,7 +492,7 @@ noncomputable def mapFstFinStackTM2 {αΓ βΓ : Type}
           have hp2 := revTransfer_evals M.m (.inl .xRev) (.inr sub.k₀) (by simp)
             eIn (eIn default)
             (fun v => v.1.x.map eIn) (fun v o => ({ v.1 with x := o.map eIn.symm }, v.2))
-            (fun _ _ => by simp) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _, _⟩, _⟩ => by simp)
+            (fun _ _ => by simp) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _⟩, _⟩ => by simp)
             .loadX (.run sub.main) rfl x.reverse (mapFstAuxEmpty αΓ βΓ, sub.initialState) S1 rfl
             (by dsimp only [S1]; rw [Function.update_of_ne (by intro h; cases h), Function.update_self])
           have hS1_k0 : S1 (.inr sub.k₀) = [] := by
@@ -543,7 +534,7 @@ noncomputable def mapFstFinStackTM2 {αΓ βΓ : Type}
           have hp4 := revTransfer_evals M.m (.inl .wRev) (.inl .out) (by intro h; cases h)
             Sum.inr (.inr false)
             (fun v => v.1.out) (fun v o => ({ v.1 with out := o }, v.2))
-            (fun _ _ => rfl) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _, _⟩, _⟩ => rfl)
+            (fun _ _ => rfl) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _⟩, _⟩ => rfl)
             .emitW .revOut rfl w.reverse (mapFstAuxEmpty αΓ βΓ, c_end.var) S3 rfl
             (by simp [S3, S_aux])
           have hS3_out : S3 (.inl .out) = [] := rfl
@@ -554,7 +545,7 @@ noncomputable def mapFstFinStackTM2 {αΓ βΓ : Type}
           have hp5 := revTransfer_evals M.m (.inr sub.k₁) (.inl .outRev) (by simp)
             eOut default
             (fun v => v.1.outR) (fun v o => ({ v.1 with outR := o }, v.2))
-            (fun _ _ => rfl) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _, _⟩, _⟩ => rfl)
+            (fun _ _ => rfl) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _⟩, _⟩ => rfl)
             .revOut .emitOut rfl ((f x).map hf.toTM2.outputAlphabet.invFun)
             (mapFstAuxEmpty αΓ βΓ, c_end.var) S4 rfl (by simp [S4, S3, hc1])
           have hS4_outRev : S4 (.inl .outRev) = [] := rfl
@@ -566,7 +557,7 @@ noncomputable def mapFstFinStackTM2 {αΓ βΓ : Type}
           have hp6 := revTransfer_evals M.m (.inl .outRev) (.inl .out) (by intro h; cases h)
             Sum.inl (.inl default)
             (fun v => v.1.out) (fun v o => ({ v.1 with out := o }, v.2))
-            (fun _ _ => rfl) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _, _⟩, _⟩ => rfl)
+            (fun _ _ => rfl) (fun _ _ _ => rfl) (fun ⟨⟨_, _, _, _⟩, _⟩ => rfl)
             .emitOut .halt rfl (f x).reverse (mapFstAuxEmpty αΓ βΓ, c_end.var) S5 rfl rfl
           have hS5_out : S5 (.inl .out) = w.map Sum.inr := by simp [S5, S4, Function.update]
           rw [hS5_out, List.map_reverse, List.reverse_reverse, List.length_reverse] at hp6
@@ -1442,8 +1433,6 @@ noncomputable def cmpLenTagFinStackTM2 :
     | .sa => inferInstance
     | .sout => inferInstance
 
-/-- Guarded execution of a Boolean-output `FinStackTM2` verifier on `List (Option αΓ)`:
-outputs `[false]` on `[none]`, and runs `hV` on `xs` for `xs.map some`. -/
 inductive GuardAuxStk : Type | inp | tmp | rev | out deriving DecidableEq
 instance : Fintype GuardAuxStk := ⟨{.inp, .tmp, .rev, .out}, fun k => by cases k <;> simp⟩
 
@@ -1494,6 +1483,8 @@ instance {αΓ : Type} [Fintype αΓ] : Fintype (GuardAuxState αΓ) :=
       left_inv := fun ⟨_, _, _⟩ => rfl
       right_inv := fun ⟨_, _, _⟩ => rfl }
 
+/-- Guarded execution of a Boolean-output `FinTM2` subroutine on `List (Option αΓ)`:
+outputs `[false]` on `[none]`, and runs `sub` on `xs` for `xs.map some`. -/
 def guardProg {αΓ : Type} [Inhabited αΓ]
     (sub : FinTM2) (eIn : αΓ ≃ sub.Γ sub.k₀) (eOut : sub.Γ sub.k₁ ≃ Bool) :
     let _ := sub.kDecidableEq

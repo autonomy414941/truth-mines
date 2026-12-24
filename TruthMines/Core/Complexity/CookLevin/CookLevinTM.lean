@@ -806,11 +806,6 @@ private noncomputable abbrev emitFinTM2 (spec : TableauSpec) : FinTM2 where
 
 /-! ### Helper evaluation lemmas for `emitProg` -/
 
-private lemma emit_step1 {spec : TableauSpec} {c₁ c₂ : Turing.TM2.Cfg emitΓ EmitLbl EmitState}
-    (h : Turing.TM2.step (emitProg spec) c₁ = some c₂) :
-    (flip bind (Turing.TM2.step (emitProg spec)))^[1] (some c₁) = some c₂ := by
-  rw [Function.iterate_one]; exact h
-
 private lemma natToBitsLSB_one {B : ℕ} (hB : 1 ≤ B) :
     natToBitsLSB B 1 = true :: List.replicate (B - 1) false := by
   cases B with
@@ -908,7 +903,7 @@ private lemma emit_dupZBO1_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) (
   have hlen_eq : ((List.replicate (B - 1) false).reverse ++ [false]).length = B := by
     simp; omega
   rw [hlen_eq, List.map_id, hrev_eq] at h2
-  have hrun := iterate_step_trans _ (emit_step1 h0) (iterate_step_trans _ h1 h2)
+  have hrun := iterate_step_trans _ (step_to_iter1 h0) (iterate_step_trans _ h1 h2)
   rw [show 1 + ((B - 1 + 1) + (B + 1)) = 2 * B + 2 by omega] at hrun
   rw [hrun, natToBitsLSB_one hB]; congr 2
   funext k; cases k <;> simp [S2, S1, Function.update, hZB, hT, bitTok, List.append_assoc]
@@ -1116,7 +1111,7 @@ private lemma emit_tmplLoop_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B)
         change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
         have hveq : { v with ts := none } = v := by cases v; simp_all
         simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq]
-      exact ⟨1, by simp, by rw [emit_step1 h0]; congr 2; funext k; cases k <;> simp [Function.update, hTmpl, runTmplSpec]⟩
+      exact ⟨1, by simp, by rw [step_to_iter1 h0]; congr 2; funext k; cases k <;> simp [Function.update, hTmpl, runTmplSpec]⟩
   | cons st more ih =>
       intro v S hts hb hZB hT hSt hSt1 hSj hSj1 hTmpl
       have hveq : { v with ts := none } = v := by cases v; simp_all
@@ -1136,7 +1131,7 @@ private lemma emit_tmplLoop_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B)
           (by simp [S2, S1, hSt]) (by simp [S2, S1, hSt1]) (by simp [S2, S1, hSj])
           (by simp [S2, S1, hSj1]) (by simp [S2, S1]) with ⟨nr, hnr, hrun⟩
         refine ⟨1 + nr, by simp only [List.length_cons] at hnr ⊢; nlinarith, ?_⟩
-        rw [iterate_step_trans _ (emit_step1 hs) hrun, hspec]
+        rw [iterate_step_trans _ (step_to_iter1 hs) hrun, hspec]
         congr 2; funext k; cases k <;> simp [S2, S1, Function.update, List.reverse_append, List.append_assoc]
       have hstep_sub : ∀ (lbl : EmitLbl) (toks : List CNFToken) (ns : ℕ),
           ns ≤ 2 * B + 2 →
@@ -1155,7 +1150,7 @@ private lemma emit_tmplLoop_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B)
           (by simp [S2, S1, hSt]) (by simp [S2, S1, hSt1]) (by simp [S2, S1, hSj])
           (by simp [S2, S1, hSj1]) (by simp [S2, S1]) with ⟨nr, hnr, hrun⟩
         refine ⟨1 + ns + nr, by simp only [List.length_cons] at hnr ⊢; nlinarith, ?_⟩
-        rw [iterate_step_trans _ (iterate_step_trans _ (emit_step1 hs) hsub) hrun, hspec]
+        rw [iterate_step_trans _ (iterate_step_trans _ (step_to_iter1 hs) hsub) hrun, hspec]
         congr 2; funext k; cases k <;> simp [S2, S1, Function.update, List.reverse_append, List.append_assoc]
       cases st with
       | pushBit b =>
@@ -1257,7 +1252,7 @@ private lemma emit_runTmpl_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B)
   rw [runTmplSpec_compileProgTmpl] at hrun
   have hml := tmpl_len_le_max spec tid
   refine ⟨1 + nr, by nlinarith, ?_⟩
-  rw [iterate_step_trans _ (emit_step1 hl) hrun, hret]
+  rw [iterate_step_trans _ (step_to_iter1 hl) hrun, hret]
   congr 2; funext k; cases k <;> simp [S1, Function.update, hTmpl]
 
 private lemma runTmplSpec_length_le (B : ℕ) (t t1 j j1 : List Bool)
@@ -1312,7 +1307,7 @@ private lemma emit_splitInp_evals (spec : TableauSpec) :
         change some (Turing.TM2.stepAux (emitProg spec .splitInp) v S) = _
         have hveq : { v with pt := none } = v := by cases v; simp_all
         simp [emitProg, Turing.TM2.stepAux, hI, hveq]
-      rw [List.length_nil, Nat.zero_add, emit_step1 h0]
+      rw [List.length_nil, Nat.zero_add, step_to_iter1 h0]
       congr 2; funext k; cases k <;> simp [Function.update, hI]
   | cons tok rest ih =>
       intro v S hpt hI
@@ -1326,7 +1321,7 @@ private lemma emit_splitInp_evals (spec : TableauSpec) :
             simp [emitProg, Turing.TM2.stepAux, hI, hveq, S1]
           have hr := ih v S1 hpt (by simp [S1])
           rw [List.length_cons, show rest.length + 1 + 1 = 1 + (rest.length + 1) by omega,
-            iterate_step_trans _ (emit_step1 h0) hr]
+            iterate_step_trans _ (step_to_iter1 h0) hr]
           congr 2; funext k; cases k <;> simp [S1, Function.update, List.reverse_cons, List.append_assoc]
       | pMark =>
           let S1 := Function.update (Function.update S .inp rest) .p (() :: S .p)
@@ -1336,7 +1331,7 @@ private lemma emit_splitInp_evals (spec : TableauSpec) :
             simp [emitProg, Turing.TM2.stepAux, hI, hveq, S1]
           have hr := ih v S1 hpt (by simp [S1])
           rw [List.length_cons, show rest.length + 1 + 1 = 1 + (rest.length + 1) by omega,
-            iterate_step_trans _ (emit_step1 h0) hr]
+            iterate_step_trans _ (step_to_iter1 h0) hr]
           congr 2; funext k; cases k <;> simp [S1, Function.update, List.reverse_cons, List.append_assoc]
       | bZero =>
           let S1 := Function.update (Function.update S .inp rest) .zB (false :: S .zB)
@@ -1346,7 +1341,7 @@ private lemma emit_splitInp_evals (spec : TableauSpec) :
             simp [emitProg, Turing.TM2.stepAux, hI, hveq, S1]
           have hr := ih v S1 hpt (by simp [S1])
           rw [List.length_cons, show rest.length + 1 + 1 = 1 + (rest.length + 1) by omega,
-            iterate_step_trans _ (emit_step1 h0) hr]
+            iterate_step_trans _ (step_to_iter1 h0) hr]
           congr 2; funext k; cases k <;> simp [S1, Function.update, List.reverse_cons, List.append_assoc]
 
 private lemma emit_clearBranch_evals (spec : TableauSpec) (lbl nextLbl : EmitLbl)
@@ -1368,7 +1363,7 @@ private lemma emit_clearBranch_evals (spec : TableauSpec) (lbl nextLbl : EmitLbl
     intro ys; induction ys with
     | nil =>
         intro St hys
-        rw [List.length_nil, Nat.zero_add, emit_step1 (hstep_nil St hys)]
+        rw [List.length_nil, Nat.zero_add, step_to_iter1 (hstep_nil St hys)]
         congr 2; funext k; by_cases hk : k = stk
         · subst hk; simp [Function.update, hys]
         · simp [Function.update, hk]
@@ -1376,7 +1371,7 @@ private lemma emit_clearBranch_evals (spec : TableauSpec) (lbl nextLbl : EmitLbl
         intro St hys
         let St1 := Function.update St stk yr
         rw [List.length_cons, show yr.length + 1 + 1 = 1 + (yr.length + 1) by omega,
-          iterate_step_trans _ (emit_step1 (hstep_cons y yr St hys)) (ih St1 (by simp [St1]))]
+          iterate_step_trans _ (step_to_iter1 (hstep_cons y yr St hys)) (ih St1 (by simp [St1]))]
         congr 2; funext k; by_cases hk : k = stk
         · subst hk; simp [St1]
         · simp [St1, Function.update, hk]
@@ -1411,7 +1406,7 @@ private lemma emit_phase1a_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
         have hveq : { v with b := none } = v := by cases v; simp_all
         simp [emitProg, Turing.TM2.stepAux, hX, hveq]
       refine ⟨v, 1, by simp, hb, hts, rfl, rfl, rfl, ?_⟩
-      rw [emit_step1 h0]; congr 2; funext k; cases k <;> simp [Function.update, hX, hJ, encodeCNF]
+      rw [step_to_iter1 h0]; congr 2; funext k; cases k <;> simp [Function.update, hX, hJ, encodeCNF]
   | cons b rest ih =>
       intro i v S hi hb hts hX hZB hJ hJ1 hSt hSt1 hT hTmpl
       let tid := if b then TmplId.initXT else TmplId.initXF
@@ -1464,7 +1459,7 @@ private lemma emit_phase1a_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
       refine ⟨v', 1 + nr + ni + nrest, ?_, hb', hts', hu', hpt', htok', ?_⟩
       · simp only [List.length_cons] at hnrest ⊢; nlinarith
       · rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (emit_step1 h0) hr) hinc') hrest]
+            (step_to_iter1 h0) hr) hinc') hrest]
         refine congrArg (fun (st : ∀ k, List (emitΓ k)) => some (Turing.TM2.Cfg.mk (some EmitLbl.p1PLoop) v' st)) ?_
         funext k
         cases k with
@@ -1521,7 +1516,7 @@ private lemma emit_phase1b_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
         have hveq : { v with u := none } = v := by cases v; simp_all
         simp [emitProg, Turing.TM2.stepAux, hP, hveq]
       refine ⟨v, 1, by simp, hb, hu, hts, rfl, rfl, ?_⟩
-      rw [emit_step1 h0]; congr 2; funext k; cases k <;> simp [Function.update, hP, hJ, encodeCNF]
+      rw [step_to_iter1 h0]; congr 2; funext k; cases k <;> simp [Function.update, hP, hJ, encodeCNF]
   | succ r ih =>
       intro i v S hi hb hu hts hP hZB hJ hJ1 hSt hSt1 hT hTmpl
       let S1 := Function.update S .p (List.replicate r ())
@@ -1585,7 +1580,7 @@ private lemma emit_phase1b_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
       refine ⟨v', 1 + (2 * B + 2) + ni + 1 + nr + (B + 2 * B + 3) + nrest, by nlinarith,
         hb', hu', hts', hpt', htok', ?_⟩
       rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-        (iterate_step_trans _ (iterate_step_trans _ (emit_step1 h0) hcp) hinc) (emit_step1 hpr))
+        (iterate_step_trans _ (iterate_step_trans _ (step_to_iter1 h0) hcp) hinc) (step_to_iter1 hpr))
         hr) hmv) hrest]
       congr 2; funext k; cases k <;>
         simp [S5, S4, S3, S2, S1, tokP, Function.update, hJ1, encodeCNF,
@@ -1659,7 +1654,7 @@ private lemma emit_phase1c_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
           refine ⟨v2, 1 + nr + ni + (B + 1), by nlinarith, by simp [v2, v1, hb],
             by simp [v2, v1, hts], rfl, rfl, rfl, ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (emit_step1 h0) hr) hinc) hclr]
+            (step_to_iter1 h0) hr) hinc) hclr]
           congr 2; funext k; cases k <;>
             simp [S2, S1, tokT, Function.update, encodeCNF, List.range_one]
       | succ rem' =>
@@ -1675,7 +1670,7 @@ private lemma emit_phase1c_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
             (by simp [S2, S1, hTmpl]) with ⟨v', nrest, hnrest, hb', hts', hu', hpt', htok', hrest⟩
           refine ⟨v', 1 + nr + ni + 1 + nrest, by nlinarith, hb', hts', hu', hpt', htok', ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (emit_step1 h0) hr) hinc) (emit_step1 hbr)) hrest]
+            (step_to_iter1 h0) hr) hinc) (step_to_iter1 hbr)) hrest]
           congr 2; funext k; cases k <;>
             simp [S2, S1, tokT, Function.update, encodeCNF,
               List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
@@ -1769,7 +1764,7 @@ private lemma emit_phase2_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
           refine ⟨v2, 1 + nu + (2 * B + 2) + ni + (B + 1) + (B + 1), by nlinarith,
             by simp [v2, v1, hb], by simp [v2, v1, hts], rfl, rfl, rfl, ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (iterate_step_trans _ (iterate_step_trans _ (emit_step1 h0) hu) hcp) hinc) hclrT) hclrT1]
+            (iterate_step_trans _ (iterate_step_trans _ (step_to_iter1 h0) hu) hcp) hinc) hclrT) hclrT1]
           congr 2; funext k; cases k <;>
             simp [S4, S3, S2, S1, tokU, hnlt, Function.update, hSt1, encodeCNF, List.range_one]
       | succ rem' =>
@@ -1816,7 +1811,7 @@ private lemma emit_phase2_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
             hb', hts', hu', hpt', htok', ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
             (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-              (emit_step1 h0) hu) hcp) hinc) (emit_step1 hbr)) ht) hmv) hrest]
+              (step_to_iter1 h0) hu) hcp) hinc) (step_to_iter1 hbr)) ht) hmv) hrest]
           congr 2; funext k; cases k <;>
             simp [S5, S4, S3, S2, S1, tokU, tokT, hilt, Function.update, hSt1, encodeCNF,
               List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
@@ -1899,7 +1894,7 @@ private lemma emit_phase3_inner_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤
           refine ⟨v', 1 + nu + nj + (B + 1) + nt, by nlinarith, by simp [v', v2, v1, hb],
             by simp [v', v2, v1, hts], rfl, rfl, rfl, rfl, ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (iterate_step_trans _ (emit_step1 h0) hu) hincJ) hclrJ) hincT]
+            (iterate_step_trans _ (step_to_iter1 h0) hu) hincJ) hclrJ) hincT]
           congr 2; funext k; cases k <;> simp [S3, S2, S1, tokC, Function.update, encodeCNF, List.range_one]
       | succ rem' =>
           have hilt : j + 1 < 2 ^ B := by omega
@@ -1914,7 +1909,7 @@ private lemma emit_phase3_inner_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤
             with ⟨v', nrest, hnrest, hb', hts', hu', hpt', htok', hcarry', hrest⟩
           refine ⟨v', 1 + nu + nj + 1 + nrest, by nlinarith, hb', hts', hu', hpt', htok', hcarry', ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (emit_step1 h0) hu) hincJ) (emit_step1 hbr)) hrest]
+            (step_to_iter1 h0) hu) hincJ) (step_to_iter1 hbr)) hrest]
           congr 2; funext k; cases k <;>
             simp [S2, S1, tokC, Function.update, encodeCNF,
               List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
@@ -1976,7 +1971,7 @@ private lemma emit_phase3_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
             (natToBitsLSB B 0) v1 S2 hb1 (by simp [S2, hnlt])
           rw [natToBitsLSB_length] at hclr
           refine ⟨v1, (2 * B + 2) + nin + 1 + (B + 1), by nlinarith, hb1, hts1, hu1, hpt1, htok1, ?_⟩
-          rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ hcp hin') (emit_step1 hbr)) hclr]
+          rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ hcp hin') (step_to_iter1 hbr)) hclr]
           congr 2; funext k; cases k <;>
             simp [S2, S1, tokRow, Function.update, hSj, List.range_one]
       | succ rem' =>
@@ -1992,7 +1987,7 @@ private lemma emit_phase3_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
             with ⟨v', nrest, hnrest, hb', hts', hu', hpt', htok', hrest⟩
           refine ⟨v', (2 * B + 2) + nin + 1 + nrest, by nlinarith, hb', hts',
             hu'.trans hu1, hpt'.trans hpt1, htok'.trans htok1, ?_⟩
-          rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ hcp hin') (emit_step1 hbr)) hrest]
+          rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ hcp hin') (step_to_iter1 hbr)) hrest]
           congr 2; funext k; cases k <;>
             simp [S2, S1, tokRow, Function.update, hSj, encodeCNF,
               List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
@@ -2070,7 +2065,7 @@ private lemma emit_phase4_inner_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤
           refine ⟨v2, (2 * B + 2) + ni + 1 + nl + (B + 1) + (B + 1), by nlinarith,
             by simp [v2, v1, hb], by simp [v2, v1, hts], rfl, rfl, rfl, ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (iterate_step_trans _ (iterate_step_trans _ hcp hinc) (emit_step1 hbr)) hl) hcj) hcj1]
+            (iterate_step_trans _ (iterate_step_trans _ hcp hinc) (step_to_iter1 hbr)) hl) hcj) hcj1]
           congr 2; funext k; cases k <;> simp [S4, S3, S2, S1, tokL, Function.update, hSj1]
       | succ rem' =>
           have hjlt : j + 1 < 2 ^ B := by omega
@@ -2104,7 +2099,7 @@ private lemma emit_phase4_inner_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤
           refine ⟨v', (2 * B + 2) + ni + 1 + ns + (B + 2 * B + 3 + nrest), by nlinarith,
             hb', hts', hu', hpt', htok', ?_⟩
           rw [iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
-            (iterate_step_trans _ hcp hinc) (emit_step1 hbr)) hs) (iterate_step_trans _ hmv hrest)]
+            (iterate_step_trans _ hcp hinc) (step_to_iter1 hbr)) hs) (iterate_step_trans _ hmv hrest)]
           congr 2; funext k; cases k <;>
             simp [S4, S3, S2, S1, tokS, Function.update, hSj1, encodeCNF,
               List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map,
@@ -2242,7 +2237,7 @@ private lemma emit_phase4_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) :
             by nlinarith, hb', hts', hu'.trans (hu3.trans rfl), hpt'.trans (hpt3.trans rfl),
             htok'.trans (htok3.trans rfl), ?_⟩
           have s1 := iterate_step_trans _ hcp hinc
-          have s2 := iterate_step_trans _ s1 (emit_step1 hbr)
+          have s2 := iterate_step_trans _ s1 (step_to_iter1 hbr)
           have s3 := iterate_step_trans _ s2 hs0
           have s4 := iterate_step_trans _ s3 hcpJ
           have s5 := iterate_step_trans _ s4 hin
@@ -2783,7 +2778,7 @@ private lemma emitTableau_evals (spec : TableauSpec) (B P : ℕ) (x : List Bool)
     (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
       (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _ (iterate_step_trans _
         (iterate_step_trans _ (iterate_step_trans _ hsplit_clean hrevX) h0) hcp0) h1a') h1b) h1c) hp2s)
-      h2') hp3s) h3') hp4s) h4') hclrZB) (iterate_step_trans _ hrevOut (emit_step1 hhalt))
+      h2') hp3s) h3') hp4s) h4') hclrZB) (iterate_step_trans _ hrevOut (step_to_iter1 hhalt))
   have hout_len : outToks.length ≤ (4 * 2 ^ B * 2 ^ B + 4 * 2 ^ B) * (maxTmplLen spec * (B + 2)) :=
     tableauCNF_encode_len_le spec B P x hB hXP
   refine ⟨_, ?_, hrun.trans ?_⟩
@@ -2857,12 +2852,8 @@ private lemma tm2_halted_unique (tm : FinTM2) {t₁ t₂ : ℕ} {c : tm.Cfg}
     | zero => exact Or.inr ⟨rfl, rfl⟩
     | succ k =>
         left
-        have h1 : (flip bind tm.step) (some (⟨none, v, S⟩ : tm.Cfg)) = none := rfl
-        rw [Function.iterate_succ_apply, h1]
-        clear h₁ h₂
-        induction k with
-        | zero => rfl
-        | succ k ih => rw [Function.iterate_succ_apply, show flip bind tm.step none = none from rfl, ih]
+        rw [Function.iterate_succ_apply, show (flip bind tm.step) (some (⟨none, v, S⟩ : tm.Cfg)) = none from rfl]
+        exact iterate_flip_bind_none tm.step k
   rcases le_total t₁ t₂ with hle | hle
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hle
     rw [Nat.add_comm, Function.iterate_add_apply, h₁] at h₂

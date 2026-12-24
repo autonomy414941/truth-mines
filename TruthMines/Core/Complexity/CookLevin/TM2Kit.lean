@@ -11,7 +11,7 @@ Builds directly on `TruthMines.Core.Complexity.FiniteStackTM2` (`revTransferStmt
 `dupRevTransferStmt`, `pushConstStmt`, `compFinStackTM2`, `outLenPoly`) and Mathlib's
 `Turing.TM2`:
 
-- `clearStackStmt` / `clearStack_evals`,
+- `clearStackStmt` / `clearStack_evals` and `step_to_iter1`,
 - `bitsToNatLSB` / `natToBitsLSB`, `binIncFixed` / `binIncFixed_evals`,
   `binIncUnbounded` / `binIncUnb_evals`,
 - `idFinStackTM2`,
@@ -552,21 +552,17 @@ lemma binIncUnb_evals {K : Type} [DecidableEq K] {Γ : K → Type} {Λ σ : Type
     · subst hj2; simp [Function.update, hj1, htmp]
     · simp [S1, Function.update, hj1, hj2]
 
-/-! ### `id` and `const` machines -/
+/-! ### Evaluation helpers, `id` machine, and token codecs -/
+
+lemma step_to_iter1 {α : Type} {f : α → Option α} {a b : α} (h : f a = some b) :
+    (flip bind f)^[1] (some a) = some b := by
+  rw [Function.iterate_one]; dsimp only [flip, Option.bind]; exact h
 
 /-- `FinStackTM2ComputableInPolyTime` for the identity map. -/
 noncomputable def idFinStackTM2 {α αΓ : Type} [Fintype αΓ] (ea : α → List αΓ) :
     FinStackTM2ComputableInPolyTime ea ea id where
   toTM2 := idComputableInPolyTime ea
   stkAlphabetFin _ := ‹Fintype αΓ›
-
-inductive TokDecStk : Type | s0 | s1 | s2 deriving DecidableEq
-instance : Fintype TokDecStk := ⟨{.s0, .s1, .s2}, fun k => by cases k <;> simp⟩
-
-abbrev tokDecΓ : TokDecStk → Type
-  | .s0 => Bool
-  | .s1 => Option CNFToken
-  | .s2 => Option CNFToken
 
 structure TokDecState where
   b0 : Option Bool
@@ -587,7 +583,7 @@ instance : Fintype TokDecLbl5 :=
   ⟨{.parse, .err0, .err1, .rev, .halt}, fun k => by cases k <;> simp⟩
 
 def tokDecProg5 :
-    TokDecLbl5 → Turing.TM2.Stmt tokDecΓ TokDecLbl5 TokDecState
+    TokDecLbl5 → Turing.TM2.Stmt (mapStkΓ Bool (Option CNFToken)) TokDecLbl5 TokDecState
   | .parse =>
       .pop .s0 (fun v o => { v with b0 := o })
         (.branch (fun v => v.b0.isSome)
@@ -612,10 +608,10 @@ def tokDecProg5 :
   | .halt => .halt
 
 abbrev tokDecFinTM2_5 : FinTM2 where
-  K := TokDecStk
+  K := MapStk
   k₀ := .s0
   k₁ := .s2
-  Γ := tokDecΓ
+  Γ := mapStkΓ Bool (Option CNFToken)
   Λ := TokDecLbl5
   main := .parse
   σ := TokDecState
@@ -653,7 +649,7 @@ private lemma decodeTokens_append_flatMap (acc : List CNFToken) (xs : List Bool)
         cases hd : decodeTokens xs <;> simp
 
 private lemma tokDec5_err_evals (rest : List Bool) (acc : List CNFToken)
-    (S : ∀ k, List (tokDecΓ k))
+    (S : ∀ k, List (mapStkΓ Bool (Option CNFToken) k))
     (h0 : S .s0 = rest) (h1 : S .s1 = (acc.map some).reverse) :
     let S' := Function.update S .s2 [none]
     (flip bind (Turing.TM2.step tokDecFinTM2_5.m))^[rest.length + acc.length + 2]
@@ -663,7 +659,7 @@ private lemma tokDec5_err_evals (rest : List Bool) (acc : List CNFToken)
   have he0 : (flip bind (Turing.TM2.step tokDecFinTM2_5.m))^[rest.length + 1]
       (some ⟨some .err0, ⟨none, none, none, none⟩, S'⟩) =
       some ⟨some .err1, ⟨none, none, none, none⟩, Function.update S' .s0 []⟩ :=
-    clearStack_evals tokDecFinTM2_5.m TokDecStk.s0
+    clearStack_evals tokDecFinTM2_5.m MapStk.s0
     (fun v : TokDecState => v.b0) (fun v o => { v with b0 := o })
     (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl)
     TokDecLbl5.err0 TokDecLbl5.err1 rfl rest ⟨none, none, none, none⟩ S' rfl (by simp [S', h0])
@@ -671,7 +667,7 @@ private lemma tokDec5_err_evals (rest : List Bool) (acc : List CNFToken)
   have he1 : (flip bind (Turing.TM2.step tokDecFinTM2_5.m))^[(acc.map some).reverse.length + 1]
       (some ⟨some .err1, ⟨none, none, none, none⟩, S1⟩) =
       some ⟨some .halt, ⟨none, none, none, none⟩, Function.update S1 .s1 []⟩ :=
-    clearStack_evals tokDecFinTM2_5.m TokDecStk.s1
+    clearStack_evals tokDecFinTM2_5.m MapStk.s1
     (fun v : TokDecState => v.tok) (fun v o => { v with tok := o })
     (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl)
     TokDecLbl5.err1 TokDecLbl5.halt rfl (acc.map some).reverse ⟨none, none, none, none⟩ S1 rfl (by simp [S1, S', h1])
@@ -684,7 +680,7 @@ private lemma tokDec5_err_evals (rest : List Bool) (acc : List CNFToken)
     Function.iterate_add_apply, he0, he1]
 
 lemma tokDec5_parse_evals :
-    ∀ (n : ℕ) (xs : List Bool) (acc : List CNFToken) (S : ∀ k, List (tokDecΓ k)),
+    ∀ (n : ℕ) (xs : List Bool) (acc : List CNFToken) (S : ∀ k, List (mapStkΓ Bool (Option CNFToken) k)),
       xs.length ≤ n →
       S .s0 = xs →
       S .s1 = (acc.map some).reverse →
@@ -841,16 +837,8 @@ noncomputable def decodeTokensFinStackTM2 :
 inductive TokEncLbl : Type | emit | rev | halt deriving DecidableEq
 instance : Fintype TokEncLbl := ⟨{.emit, .rev, .halt}, fun k => by cases k <;> simp⟩
 
-inductive TokEncStk : Type | s0 | s1 | s2 deriving DecidableEq
-instance : Fintype TokEncStk := ⟨{.s0, .s1, .s2}, fun k => by cases k <;> simp⟩
-
-abbrev tokEncΓ : TokEncStk → Type
-  | .s0 => CNFToken
-  | .s1 => Bool
-  | .s2 => Bool
-
 def tokEncProg :
-    TokEncLbl → Turing.TM2.Stmt tokEncΓ TokEncLbl (Option CNFToken × Option Bool)
+    TokEncLbl → Turing.TM2.Stmt (mapStkΓ CNFToken Bool) TokEncLbl (Option CNFToken × Option Bool)
   | .emit =>
       .pop .s0 (fun v o => (o, v.2))
         (.branch (fun v => v.1.isSome)
@@ -870,17 +858,17 @@ def tokEncProg :
   | .halt => .halt
 
 abbrev tokEncFinTM2 : FinTM2 where
-  K := TokEncStk
+  K := MapStk
   k₀ := .s0
   k₁ := .s2
-  Γ := tokEncΓ
+  Γ := mapStkΓ CNFToken Bool
   Λ := TokEncLbl
   main := .emit
   σ := Option CNFToken × Option Bool
   initialState := (none, none)
   m := tokEncProg
 
-lemma tokEnc_emit_evals (ts : List CNFToken) (S : ∀ k, List (tokEncΓ k))
+lemma tokEnc_emit_evals (ts : List CNFToken) (S : ∀ k, List (mapStkΓ CNFToken Bool k))
     (h0 : S .s0 = ts) :
     (flip bind (Turing.TM2.step tokEncFinTM2.m))^[ts.length + 1] (some ⟨some .emit, (none, none), S⟩) =
       some ⟨some .rev, (none, none),

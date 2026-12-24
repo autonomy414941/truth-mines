@@ -130,6 +130,17 @@ def isCanonBits : List Bool → Bool
   | [b] => b
   | _ :: rest => isCanonBits rest
 
+lemma isCanonBits_eq_getLastD (bs : List Bool) :
+    isCanonBits bs = bs.getLast?.getD true := by
+  induction bs with
+  | nil => rfl
+  | cons b tl ih =>
+      cases tl with
+      | nil => rfl
+      | cons b' tl' =>
+          simp only [isCanonBits, List.getLast?_cons_cons] at ih ⊢
+          exact ih
+
 lemma isCanonBits_append_true (bs : List Bool) : isCanonBits (bs ++ [true]) = true := by
   induction bs with
   | nil => rfl

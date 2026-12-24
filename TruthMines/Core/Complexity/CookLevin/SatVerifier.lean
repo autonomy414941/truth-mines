@@ -172,17 +172,6 @@ def satVerFn (exact3 : Bool) (p : List Bool × List Bool) : Bool :=
   | none => false
   | some ts => pass1Check exact3 ts p.2 && pairConsistent (tokLits ts) p.2
 
-private lemma isCanonBits_iff_getLast {bs : List Bool} :
-    isCanonBits bs = true ↔ (match bs.getLast? with | none => true | some b => b) = true := by
-  induction bs with
-  | nil => simp [isCanonBits]
-  | cons b tl ih =>
-      cases tl with
-      | nil => cases b <;> simp [isCanonBits]
-      | cons b' tl' =>
-          simp only [isCanonBits, List.getLast?_cons_cons] at ih ⊢
-          exact ih
-
 private lemma pass1Go_bits (exact3 : Bool) (bs : List Bool)
     (inVar lastBit clauseSat : Bool) (clLen : Option (Fin 4))
     (rest : List CNFToken) (w : List Bool) :
@@ -206,8 +195,8 @@ private lemma pass1Go_encodeLit (exact3 clauseSat : Bool) (clLen : Option (Fin 4
       pass1Go exact3 false true (clauseSat || (b == l.pos)) (incCap3 clLen) rest w := by
   unfold encodeLit
   rw [List.append_assoc, pass1Go_bits]
-  have hcanon : (match (encodeNat l.var).getLast? with | none => true | some x => x) = true :=
-    isCanonBits_iff_getLast.mp (isCanonBits_encodeNat l.var)
+  have hcanon : (encodeNat l.var).getLast?.getD true = true := by
+    simpa [isCanonBits_eq_getLastD] using isCanonBits_encodeNat l.var
   cases hlast : (encodeNat l.var).getLast? with
   | none => cases l.pos <;> simp [pass1Go]
   | some x =>
@@ -295,8 +284,10 @@ lemma pass1Go_sound_aux (exact3 : Bool) :
               by_cases hlbT : lastBit = true
               · simp only [hlbT, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at h
                 have hcanon : isCanonBits revBits.reverse = true := by
-                  rw [isCanonBits_iff_getLast, List.getLast?_reverse]
-                  exact hlb.symm.trans hlbT
+                  rw [isCanonBits_eq_getLastD, List.getLast?_reverse]
+                  cases hhd : revBits.head? with
+                  | none => rfl
+                  | some _ => rw [hhd] at hlb; exact hlb.symm.trans hlbT
                 have hlen' : incCap3 clLen =
                     (match (⟨decodeNat revBits.reverse, true⟩ :: revClause).length with
                      | 0 => some 0 | 1 => some 1 | 2 => some 2 | 3 => some 3 | _ => none) := by
@@ -320,8 +311,10 @@ lemma pass1Go_sound_aux (exact3 : Bool) :
               by_cases hlbT : lastBit = true
               · simp only [hlbT, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at h
                 have hcanon : isCanonBits revBits.reverse = true := by
-                  rw [isCanonBits_iff_getLast, List.getLast?_reverse]
-                  exact hlb.symm.trans hlbT
+                  rw [isCanonBits_eq_getLastD, List.getLast?_reverse]
+                  cases hhd : revBits.head? with
+                  | none => rfl
+                  | some _ => rw [hhd] at hlb; exact hlb.symm.trans hlbT
                 have hlen' : incCap3 clLen =
                     (match (⟨decodeNat revBits.reverse, false⟩ :: revClause).length with
                      | 0 => some 0 | 1 => some 1 | 2 => some 2 | 3 => some 3 | _ => none) := by
@@ -923,10 +916,6 @@ abbrev satVerFinTM2 (exact3 : Bool) : FinTM2 where
   m := satVerProg exact3
 
 /-! ### Phase evaluation lemmas for `satVerFinTM2` -/
-
-lemma step_to_iter1 {α : Type} {f : α → Option α} {a b : α} (h : f a = some b) :
-    (flip bind f)^[1] (some a) = some b := by
-  rw [Function.iterate_one]; dsimp only [flip, Option.bind]; exact h
 
 lemma satVer_clr_evals (exact3 : Bool) (v : SatVerState) (S : ∀ k, List (satVerΓ k))
     (hb : v.b = none) (ht : v.t = none)
