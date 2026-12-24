@@ -65,9 +65,11 @@ theorem norm_logDeriv_poleFreeLFunction_le {N : ℕ} [NeZero N] (χ : DirichletC
     linarith
   · obtain ⟨hw1, hw2⟩ := hball w hw
     have hhalf := half_le_norm_poleFreeLFunction χ hcre
-    calc ‖poleFreeLFunction χ w‖ ≤ 6 * N * (‖w‖ + 1) ^ 2 := by
-        apply norm_poleFreeLFunction_le_of_re χ (by linarith) (by linarith)
-        nlinarith [mul_le_mul_of_nonneg_right hw1.le (by positivity : 0 ≤ (6 : ℝ) * N)]
+    have hwbound : ‖poleFreeLFunction χ w‖ ≤ 6 * (N : ℝ) * (‖w‖ + 1) ^ 2 := by
+      refine norm_poleFreeLFunction_le_of_re χ (by linarith) (by linarith) ?_
+      have hm := mul_le_mul_of_nonneg_right hw1.le (by positivity : 0 ≤ (6 : ℝ) * N)
+      nlinarith only [hN, hm]
+    calc ‖poleFreeLFunction χ w‖ ≤ 6 * N * (‖w‖ + 1) ^ 2 := hwbound
       _ ≤ 6 * N * (3 * T) ^ 2 := by gcongr
       _ = 108 * N * T ^ 2 * (1 / 2) := by ring
       _ ≤ Real.exp 5 * N * T ^ 2 * ‖poleFreeLFunction χ c‖ := by gcongr
