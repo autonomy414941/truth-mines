@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahSiteJets
+public import TruthMines.Core.Geometry.Hodge.HKR.EnvelopeCoefficientDescent
 
 /-! # The coherent right-tensored infinitesimal diagonal sequence on the affine site
 
@@ -65,21 +66,18 @@ theorem rightConormal_res {U V : X.AffineZariskiSite} (g : V ⟶ U)
       conormalInclusion_right_smul k B (e a) w
     rw [hA, hB, H, ih]
 
-abbrev siteSymmetricCoefficient :=
-  PresheafOfModulesOfCommRing.restrictScalars (siteFoldRings f)
-
 variable (M : PresheafOfModulesOfCommRing (siteRings X))
 
 /-- Inclusion in the chart diagram, with the monoidal relative cotangent
 tensor in its domain. -/
 def chartConormal (U : X.AffineZariskiSite) :
-    ((siteSymmetricCoefficient f).obj (siteDifferentials f ⊗ M)).obj (op U) ⟶
+    ((GlobalHKR.restrictSiteFold f).obj (siteDifferentials f ⊗ M)).obj (op U) ⟶
       ((siteJetCoefficient f).obj M).obj (op U) :=
   coefficientConormal (barChartAlgebra f U) (M.obj (op U)) ≫ (siteJetCoefficientIso f M U).inv
 
 /-- Augmentation on one chart, with both endpoint actions retained. -/
 def chartReduction (U : X.AffineZariskiSite) :
-    ((siteJetCoefficient f).obj M).obj (op U) ⟶ ((siteSymmetricCoefficient f).obj M).obj (op U) :=
+    ((siteJetCoefficient f).obj M).obj (op U) ⟶ ((GlobalHKR.restrictSiteFold f).obj M).obj (op U) :=
   (siteJetCoefficientIso f M U).hom ≫ coefficientReduction (barChartAlgebra f U) (M.obj (op U))
 
 theorem chartConormal_tmul (U : X.AffineZariskiSite)
@@ -99,7 +97,7 @@ theorem chartReduction_tmul (U : X.AffineZariskiSite)
 
 /-- Global conormal map as a single morphism rather than local extension classes. -/
 def siteCoefficientConormal :
-    (siteSymmetricCoefficient f).obj (siteDifferentials f ⊗ M) ⟶ (siteJetCoefficient f).obj M :=
+    (GlobalHKR.restrictSiteFold f).obj (siteDifferentials f ⊗ M) ⟶ (siteJetCoefficient f).obj M :=
   PresheafOfModulesOfCommRing.homMk (fun U => chartConormal f M U.unop) (by
     intro U V g
     apply ModuleCat.hom_ext
@@ -121,7 +119,7 @@ def siteCoefficientConormal :
 
 /-- Augmentation of the jet diagram, natural even for a nonflat coefficient. -/
 def siteCoefficientReduction :
-    (siteJetCoefficient f).obj M ⟶ (siteSymmetricCoefficient f).obj M :=
+    (siteJetCoefficient f).obj M ⟶ (GlobalHKR.restrictSiteFold f).obj M :=
   PresheafOfModulesOfCommRing.homMk (fun U => chartReduction f M U.unop) (by
     intro U V g
     letI := siteGroundAlgebra f U.unop
