@@ -39,7 +39,9 @@ theorem integral_component_coheight_one (W : IntegralSubscheme T) (w : W.carrier
   rw [hw,coheight_eq_zero_of_component_generic hW] at hz
   exact zero_ne_one hz
 
-private theorem ord_of_local_equation [IsIntegral X] [IsLocallyNoetherian X] {x : X}
+/-- The geometric order of a regular, nonzero local equation is its true
+principal-quotient length at a codimension-one point. -/
+theorem ord_of_local_equation [IsIntegral X] [IsLocallyNoetherian X] {x : X}
     (hx : coheight x = 1) {a : X.presheaf.stalk x} (ha : a ≠ 0) :
     X.ord (algebraMap (X.presheaf.stalk x) X.functionField a) x =
       ((Ring.ord (X.presheaf.stalk x) a).toNat : ℤ) := by

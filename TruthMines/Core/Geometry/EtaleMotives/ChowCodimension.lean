@@ -102,4 +102,28 @@ theorem mem_degreeCycles_iff_codimension (f : X ⟶ Spec (.of K)) [LocallyOfFini
     have hc' : ((d : ℤ) - (CycleDimensionFunction.ofField f).dim x).toNat = r := by exact_mod_cast hc
     omega
 
+/-- The dimension of an integral scheme, measured by the transcendence degree of its generic residue field. -/
+abbrev genericFieldDimension {T : Scheme.{u}} [IsIntegral T] (t : T ⟶ Spec (.of K)) :=
+  (pointTranscendenceDegree t (genericPoint T)).toNat
+
+
+theorem CycleDimensionFunction.dim_lt_generic [IsIntegral X] (δ : CycleDimensionFunction X) (x : X) (hx : x ≠ genericPoint X) :
+    δ.dim x < δ.dim (genericPoint X) := by
+  have h : x ≤ genericPoint X := Scheme.le_iff_specializes.mpr ((genericPoint_spec X).specializes (Set.mem_univ x))
+  apply δ.strictMono (lt_of_le_not_ge h ?_)
+  intro hh
+  exact hx ((Scheme.le_iff_specializes.mp hh).antisymm (Scheme.le_iff_specializes.mp h)).eq
+
+variable (f : X ⟶ Spec (.of K)) [LocallyOfFiniteType f] [AlgebraicGeometry.IsNoetherian X] [IsIntegral X]
+
+/-- The principal cycle of a rational function on an integral scheme lies
+in degree one below its actual generic dimension. -/
+theorem principal_mem_top_sub_one (q : X.functionField) :
+    principalCycle q ∈ degreeCycles (.ofField f) ((genericFieldDimension f : ℤ)-1) := by
+  intro x hx
+  have h := dimension_order_support (.ofField f) q (show X.ord q x ≠ 0 from hx)
+  change (genericFieldDimension f : ℤ) = _ + 1 at h
+  exact eq_sub_of_add_eq h.symm
+
+
 end TruthMines.Core.Geometry.EtaleMotives
