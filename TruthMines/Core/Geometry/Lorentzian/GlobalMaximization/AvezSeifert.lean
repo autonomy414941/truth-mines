@@ -105,6 +105,22 @@ An empty family gives zero, while unbounded proper times give infinity. -/
 noncomputable def timeSeparation (T : TimeOrientation G) (p q : M) : ℝ≥0∞ :=
   sSup {l | ∃ P : T.CausalChainWithin univ p q, ENNReal.ofReal P.length = l}
 
+omit [T2Space M] [CompleteSpace E] [FiniteDimensional ℝ E] in
+/-- Every witnessed ambient chain supplies a lower bound for the time separation. -/
+theorem length_le_timeSeparation {p q : M} (P : T.CausalChainWithin univ p q) :
+    ENNReal.ofReal P.length ≤ timeSeparation T p q :=
+  le_sSup ⟨P,rfl⟩
+
+omit [T2Space M] [CompleteSpace E] [FiniteDimensional ℝ E] in
+/-- Causally unrelated points have zero time separation. -/
+theorem timeSeparation_of_not_causal {p q : M} (hc : ¬ T.Causal p q) :
+    timeSeparation T p q = 0 := by
+  have empty : {l : ℝ≥0∞ | ∃ P : T.CausalChainWithin univ p q, ENNReal.ofReal P.length = l} = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    rintro l ⟨P,_⟩
+    exact hc P.ambient_causal
+  simp [timeSeparation,empty]
+
 /-- Under the Avez--Seifert hypotheses the time separation is an attained
 finite maximum, equal to the exact proper time of a genuine affine
 causal geodesic. -/
@@ -117,12 +133,13 @@ theorem avez_seifert_timeSeparation (strong : T.StronglyCausal)
           timeSeparation T p q = ENNReal.ofReal (c.properTime G) := by
   obtain ⟨D,met,tor,c,hc,gc,maximum⟩ := avez_seifert strong causal neq compact
   refine ⟨D,met,tor,c,hc,gc,?_⟩
-  unfold timeSeparation
   apply le_antisymm
-  · apply sSup_le
+  · unfold timeSeparation
+    apply sSup_le
     rintro l ⟨P,rfl⟩
     exact ENNReal.ofReal_le_ofReal (maximum P)
-  · exact le_sSup ⟨c.asChain hc,congrArg ENNReal.ofReal (c.length_asChain hc)⟩
+  · have h := length_le_timeSeparation (c.asChain hc)
+    rwa [c.length_asChain hc] at h
 
 omit [T2Space M] in
 /-- The zero endpoint case of the extended time separation. -/
@@ -149,10 +166,7 @@ theorem globallyHyperbolic_timeSeparation_finite (strong : T.StronglyCausal)
   · obtain ⟨D,met,tor,c,_,_,h⟩ := avez_seifert_timeSeparation strong hc eq (compact p q)
     rw [h]
     exact ENNReal.ofReal_ne_top
-  · have empty : {l : ℝ≥0∞ | ∃ P : T.CausalChainWithin univ p q, ENNReal.ofReal P.length = l} = ∅ := by
-      apply Set.eq_empty_iff_forall_notMem.mpr
-      rintro l ⟨P,_⟩
-      exact hc P.ambient_causal
-    simp [timeSeparation,empty]
+  · rw [timeSeparation_of_not_causal hc]
+    simp
 
 end TruthMines.Core.Geometry.Lorentzian.GeodesicExponential
