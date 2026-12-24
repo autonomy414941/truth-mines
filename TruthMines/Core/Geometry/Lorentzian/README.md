@@ -55,6 +55,16 @@ the global black-hole boundary conditions.
 
 [GaussianNormal/](GaussianNormal/README.md) constructs true Gaussian normal coordinates from any smooth marked spacelike hypersurface with its prescribed unit normal, both locally in a two-sided coordinate neighborhood and in one variable-width smooth normal tubular neighborhood of the entire embedded hypersurface (including noncompact surfaces). The entire pulled-back metric has unit lapse, zero shift and positive spatial part, not just its initial slice; the time lines obey the actual affine geodesic equation. The smooth Levi–Civita connection is constructed, not assumed.
 
+## Intrinsic hypersurface geometry
+
+[Hypersurface/](Hypersurface/README.md) constructs the genuine induced
+Riemannian metric, Levi-Civita connection and smooth symmetric second
+fundamental form for arbitrary embedded spacelike hypersurfaces. The
+native Gauss–Weingarten and uncontracted Gauss–Codazzi equations,
+including their Hamiltonian and momentum contractions, are proved on
+actual tangent vectors and in arbitrary finite spatial dimension.
+
+
 ## Marked spacelike developments: pointwise comparison and rigidity
 
 * [LocalIsometry](LocalIsometry.lean) defines smooth isometries of open sets by equality of the true tangent pairings. [SpacelikeMarking](SpacelikeMarking.lean) models genuine smooth embeddings with unit timelike normal and positive induced form. In any finite codimension-one model its two-sided collar is **constructed**, with the original tangential parametrization and prescribed normal. [SpacelikeCollar](SpacelikeCollar.lean) supplies the transverse inverse function argument used here.
