@@ -128,7 +128,8 @@ def normOnePart {n : ℕ} (hn : 0 < n) (g : AdelicGL n K) :
       congrArg (· * _) e.symm
     _ = 1 := by rw [← map_mul, mul_inv_cancel, map_one]⟩
 
-private theorem continuous_scalar_units {R : Type*} [CommRing R] [TopologicalSpace R]
+/-- Continuity of the scalar matrix map, including its inverse coordinate on units. -/
+theorem continuous_scalar_units {R : Type*} [CommRing R] [TopologicalSpace R]
     (n : ℕ) : Continuous (GeneralLinearGroup.scalar (Fin n) (R := R)) := by
   apply Units.continuous_iff.2
   constructor
