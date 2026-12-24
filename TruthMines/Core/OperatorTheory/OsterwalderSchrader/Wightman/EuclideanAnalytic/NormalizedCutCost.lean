@@ -42,7 +42,7 @@ private theorem normalized_cell_adjoint_bound {n : ℕ}
   intro x
   change ‖L.symm ((cutCoordEquiv n) x)‖ ≤ _
   have he : ‖(cutCoordEquiv n) x‖ = ‖x‖ :=
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).norm_map x
+    (cutCoordIsometry n).norm_map x
   exact ((L.symm.toContinuousLinearMap.le_opNorm _).trans
     (mul_le_mul_of_nonneg_right hL (norm_nonneg _))).trans_eq (congrArg (B*·) he)
 

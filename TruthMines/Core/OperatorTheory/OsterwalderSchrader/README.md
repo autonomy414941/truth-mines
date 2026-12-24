@@ -492,7 +492,62 @@ or ambient extension.
   of the physical exponent on the degree or configuration remains.
 
 The compact-test form of (4.4) is now accompanied by the full TE0
-pointwise estimate. The full noncompact chronological Schwartz integral
-in (4.4), the joint multitime tube (OS II Theorems 4.2--4.3), and the
+pointwise estimate, used by the following full noncompact real
+representation. The native point-state theorem uses the canonical
+real density and local analytic germs instead.
+
+## Full real chronological trace and native real packets (A0/P0)
+
+[RealTrace](Wightman/EuclideanAnalytic/RealTrace.lean) proves
+`Wightman.EuclideanAnalytic.AbsoluteNormalization.primitive_OS_real_slice`,
+the complete real chronological Schwartz testing formula (4.4), in the native absolute-coordinate representation, of
+[OS II (1975), Theorem 4.1, p. 288](https://doi.org/10.1007/BF01608978),
+together with absolute integrability and the all-arity TE0 bound from
+the original primitive collision-flat data. The real function is fixed
+by the unique A0 density (with zero extension outside the strict
+chronological chamber), not reselected for different tests.
+The tests are arbitrary joint Schwartz tests whose value and all jets
+vanish outside the strict ordered chamber, including unbounded supports
+and flat collision boundaries.
+
+* [RealDensity](Wightman/EuclideanAnalytic/RealDensity.lean) fixes that
+  density and its exact translation-invariant relative function, real
+  analytic on the whole positive-time chamber and zero outside it.
+* [ChronologicalRamp](Wightman/EuclideanAnalytic/ChronologicalRamp.lean)
+  shifts every adjacent time gap by the same positive amount using the
+  original signed-gap lift. [ChronologicalFlatTaylor](Wightman/EuclideanAnalytic/ChronologicalFlatTaylor.lean)
+  gives weighted Taylor flatness at chronological faces, using
+  Mathlib's Schwartz seminorms. Together they make the TE0 reciprocal
+  gap factors integrable and allow recovery of the original,
+  untranslated Schwartz functional by dominated convergence and the
+  shared compact cutoff exhaustion, now also used by the existing
+  separability, halfspace testing and tensor-density proofs.
+* [NativePointGram](Wightman/EuclideanAnalytic/NativePointGram.lean)
+  realizes sharp-configurational vectors in the same original
+  reflection-positive Hilbert space by two independently shrinking,
+  normalized compact Schwartz masks. Every such mask family has the
+  same norm limit, using Mathlib’s localized peak-integral theorem.
+  [NativeRelativeGram](Wightman/EuclideanAnalytic/NativeRelativeGram.lean)
+  identifies the entire crossed kernel: the left time gaps reverse,
+  its spatial gaps reverse and change sign, the central time gap is
+  $a+b$ and the central spatial displacement is $q-p$.
+  No arbitrary point evaluation of a distribution or auxiliary
+  Hilbert space is assumed.
+* [NativeRealPackets](Wightman/EuclideanAnalytic/NativeRealPackets.lean)
+  proves `corrected_OS_native_real_packets`, the real-configuration
+  base of the Hilbert-valued continuation (P0, OS II Section V.2,
+  p. 294 and Eq. (5.17)). It includes true Euclidean time advance,
+  the one-sided vacuum coefficient, and joint strong continuity in
+  the positive anchor time, all successive positive time gaps and all
+  spatial packet data. `primitive_OS_native_real_stage` constructs the
+  canonical trace (including uniqueness) and all these packet data
+  from one primitive family, with the same Schwinger kernel throughout.
+  The positive real chamber uses the existing `TimeTube.positiveRealCutoffs`.
+  The normalized complex bump and
+  cut-volume isometry are shared with the existing distribution
+  tensor-testing and canonical Fourier-cut machinery.
+
+The complex-time angular induction (OS II Theorems 4.2--4.3) and the
 remaining Wightman axiom transfer are separate subsequent classical
-stages. No Yang--Mills continuum limit or physical mass gap is claimed.
+stages. This result does not assert a Yang--Mills continuum limit or
+physical mass gap.

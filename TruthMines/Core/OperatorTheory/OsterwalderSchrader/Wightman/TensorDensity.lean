@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.Integral
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.CompactCutoff
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.NormalizedBump
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 public import Mathlib.MeasureTheory.Integral.Prod
 
@@ -131,55 +131,7 @@ private theorem pair_compactConvolution_flip
 
 end CompactConvolution
 
-section Bumps
 
-variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
-  [FiniteDimensional ℝ G] [HasContDiffBump G]
-  [MeasureSpace G] [BorelSpace G]
-  [Measure.IsAddHaarMeasure (volume : Measure G)]
-
-private def smallBump (ε : ℝ) (hε : 0 < ε) : ContDiffBump (0 : G) :=
-  ⟨ε/2, ε, by positivity, by linarith⟩
-
-private theorem bump_compact (ε : ℝ) (hε : 0 < ε) :
-    HasCompactSupport (fun x : G => ((smallBump ε hε).normed volume x : ℂ)) := by
-  apply HasCompactSupport.of_support_subset_isCompact
-    ((smallBump ε hε).hasCompactSupport_normed (μ := volume))
-  intro x hx
-  apply subset_closure
-  simpa [Function.mem_support, Complex.ofReal_eq_zero] using hx
-
-private def bumpTest (ε : ℝ) (hε : 0 < ε) : 𝓢(G,ℂ) :=
-  (bump_compact ε hε).toSchwartzMap
-    (Complex.ofRealCLM.contDiff.comp (smallBump ε hε).contDiff_normed)
-
-private theorem bumpTest_compact (ε : ℝ) (hε : 0 < ε) :
-    HasCompactSupport (bumpTest ε hε : G → ℂ) := bump_compact ε hε
-
-private theorem bumpTest_integral (ε : ℝ) (hε : 0 < ε) :
-    ∫ x : G, bumpTest ε hε x = 1 := by
-  change (∫ x : G, ((smallBump ε hε).normed volume x : ℂ)) = 1
-  rw [integral_complex_ofReal, ContDiffBump.integral_normed, Complex.ofReal_one]
-
-private theorem bumpTest_norm_integral (ε : ℝ) (hε : 0 < ε) :
-    ∫ x : G, ‖bumpTest ε hε x‖ = 1 := by
-  change (∫ x : G, ‖((smallBump ε hε).normed volume x : ℂ)‖) = 1
-  calc
-    _ = ∫ x : G, (smallBump ε hε).normed volume x := by
-      apply integral_congr_ae
-      filter_upwards with x
-      rw [Complex.norm_real, Real.norm_of_nonneg ((smallBump ε hε).nonneg_normed (μ:=volume) x)]
-    _ = 1 := (smallBump ε hε).integral_normed
-
-private theorem bumpTest_norm_lt (ε : ℝ) (hε : 0 < ε) (x : G)
-    (hx : bumpTest ε hε x ≠ 0) : ‖x‖ < ε := by
-  have h : x ∈ Function.support ((smallBump ε hε).normed volume) := by
-    change ((smallBump ε hε).normed volume x : ℂ) ≠ 0 at hx
-    simpa [Function.mem_support] using hx
-  rw [ContDiffBump.support_normed_eq] at h
-  simpa [smallBump, Metric.mem_ball, dist_zero_right] using h
-
-end Bumps
 
 section Tensor
 
@@ -222,24 +174,28 @@ theorem separated_tests_determine (T : 𝓢(E × F,ℂ) →L[ℂ] ℂ)
         (𝓝 0) (𝓝 0) := by
       simpa using (tendsto_const_nhds (x:=T f)).sub (hc.tendsto (0 : E × F))
     obtain ⟨ε, hε, hsmall⟩ := Metric.tendsto_nhds_nhds.mp ht δ hδ
-    let gE : 𝓢(E,ℂ) := bumpTest ε hε
-    let gF : 𝓢(F,ℂ) := bumpTest ε hε
+    let ψE := radiusBump (0:E) ε hε
+    let ψF := radiusBump (0:F) ε hε
+    let gE : 𝓢(E,ℂ) := normalizedComplexBump ψE
+    let gF : 𝓢(F,ℂ) := normalizedComplexBump ψF
     let g := outerTest gE gF
     have hg : HasCompactSupport (g : E × F → ℂ) :=
-      outerTest_compact (bumpTest_compact ε hε) (bumpTest_compact ε hε)
+      outerTest_compact (normalizedComplexBump_compact ψE) (normalizedComplexBump_compact ψF)
     have hgi : ∫ x, g x = 1 := by
       change ∫ x, gE x.1 * gF x.2 ∂(volume.prod volume) = (1:ℂ)
-      rw [integral_prod_mul, bumpTest_integral, bumpTest_integral, one_mul]
+      rw [integral_prod_mul, normalizedComplexBump_integral, normalizedComplexBump_integral, one_mul]
     have hgn : ∫ x, ‖g x‖ = 1 := by
       change ∫ x, ‖gE x.1 * gF x.2‖ ∂(volume.prod volume) = (1:ℝ)
       simp_rw [norm_mul]
       rw [integral_prod_mul (fun x : E => ‖gE x‖) (fun x : F => ‖gF x‖)]
       dsimp [gE,gF]
-      rw [bumpTest_norm_integral, bumpTest_norm_integral, one_mul]
+      rw [normalizedComplexBump_norm_integral, normalizedComplexBump_norm_integral, one_mul]
     have hgs (x : E × F) (hx : g x ≠ 0) : ‖x‖ < ε := by
       change gE x.1 * gF x.2 ≠ 0 at hx
-      exact max_lt (bumpTest_norm_lt ε hε x.1 (left_ne_zero_of_mul hx))
-        (bumpTest_norm_lt ε hε x.2 (right_ne_zero_of_mul hx))
+      have he := normalizedComplexBump_support_ball ψE (left_ne_zero_of_mul hx)
+      have hf := normalizedComplexBump_support_ball ψF (right_ne_zero_of_mul hx)
+      exact max_lt (by simpa [ψE,radiusBump,Metric.mem_ball,dist_zero_right] using he)
+        (by simpa [ψF,radiusBump,Metric.mem_ball,dist_zero_right] using hf)
     have htranslate (y : E × F) : T (g.compSubConstCLM ℂ y) = 0 := by
       have he : g.compSubConstCLM ℂ y =
           outerTest (gE.compSubConstCLM ℂ y.1) (gF.compSubConstCLM ℂ y.2) := by
@@ -278,22 +234,12 @@ theorem separated_tests_determine (T : 𝓢(E × F,ℂ) →L[ℂ] ℂ)
     dsimp [δ] at hnorm
     linarith [norm_pos_iff.mpr hn]
   intro f
-  let b : ContDiffBump (0 : E × F) := ⟨1, 2, by norm_num, by norm_num⟩
-  let c : E × F → ℂ := fun x => (b x : ℂ)
-  have hcs : HasCompactSupport c := by
-    apply HasCompactSupport.of_support_subset_isCompact b.hasCompactSupport
-    intro x hx
-    apply subset_closure
-    simpa [c, Function.mem_support] using hx
-  have hcd : ContDiff ℝ ∞ c := Complex.ofRealCLM.contDiff.comp b.contDiff
-  have hc0 : c 0 = 1 := by
-    simp [c, b.one_of_mem_closedBall (Metric.mem_closedBall_self (by norm_num : (0:ℝ) ≤ 1))]
+  obtain ⟨g,hg,hgc,_,_,_⟩ := exists_compactSchwartzApprox f
   have ht := T.continuous.tendsto f |>.comp
-    ((dilationSchwartzCutoff_tendsto c hcs hcd hc0 f).mono_left
-      (show 𝓝[≠] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds))
-  have hz : ∀ᶠ t : ℝ in 𝓝[≠] (0:ℝ), T (dilationSchwartzCutoff c hcs hcd f t) = 0 := by
+    (hg.mono_left (show 𝓝[≠] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds))
+  have hz : ∀ᶠ t : ℝ in 𝓝[≠] (0:ℝ), T (g t) = 0 := by
     filter_upwards [self_mem_nhdsWithin] with t ht
-    exact hcompact _ (compactSupport_dilationSchwartzCutoff c hcs hcd f ht)
+    exact hcompact _ (hgc t ht)
   exact tendsto_nhds_unique ht ((tendsto_const_nhds (x:=(0:ℂ))).congr' (hz.mono fun _ h => h.symm))
 
 end Tensor
