@@ -202,7 +202,7 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     apply MonoidHom.ext
     intro x
     apply Subtype.ext
-    simpa only [hω,hτ,splitCenterCharacterFactor_one_zero,one_mul,Multiplicative.ofAdd_toAdd] using hchars x.toAdd
+    simpa only [hω,hτ,splitCenterCharacterFactor_one_zero,one_mul,ofAdd_toAdd] using hchars x.toAdd
   subst χ₂
   have h0 : ¬ AnalyticAt ℂ (globalRankinSelberg Φ 1
     (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1 := by
