@@ -61,17 +61,6 @@ local instance instCFCCStarMat {B : Type*} [CStarAlgebra B] [PartialOrder B]
     ContinuousFunctionalCalculus ℝ (CStarMatrix (Fin n) (Fin n) B) IsSelfAdjoint :=
   IsSelfAdjoint.instContinuousFunctionalCalculus
 
-lemma circle_coe_norm_one (z : Circle) : ‖(z : ℂ)‖ = 1 :=
-  Circle.norm_coe z
-
-lemma circle_coe_ne_zero (z : Circle) : (z : ℂ) ≠ 0 := fun h => by
-  have := circle_coe_norm_one z; rw [h, norm_zero] at this; norm_num at this
-
-private lemma circle_exp_arg (z : Circle) : Circle.exp (Complex.arg (z : ℂ)) = z := by
-  apply Subtype.ext
-  change Complex.exp (↑(Complex.arg (z : ℂ)) * I) = (z : ℂ)
-  simpa [circle_coe_norm_one z] using Complex.norm_mul_exp_arg_mul_I (z : ℂ)
-
 /-! ### Section 1: The Bott map `K₀(A) →+ K₁(C(Circle, A))` -/
 
 section BottMap
@@ -102,7 +91,7 @@ noncomputable def bottLoop {n : ℕ} (p : Mat n A) (hp : IsStarProjection p) :
     fun z => by
       have hzz : star (z : ℂ) * (z : ℂ) = 1 := by
         rw [star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq,
-          circle_coe_norm_one z]
+          Circle.norm_coe z]
         norm_num
       rw [mul_add, add_mul, add_mul, h1p2, mul_smul_comm, smul_mul_assoc,
         hp.one_sub_mul_self, hp.mul_one_sub_self, smul_zero, smul_zero,
@@ -113,7 +102,7 @@ noncomputable def bottLoop {n : ℕ} (p : Mat n A) (hp : IsStarProjection p) :
       have h := hprod z⁻¹
       have hinv : ((z⁻¹ : Circle) : ℂ) = star (z : ℂ) := by
         change (z : ℂ)⁻¹ = star (z : ℂ)
-        rw [star_def, ← Complex.inv_eq_conj (circle_coe_norm_one z)]
+        rw [star_def, ← Complex.inv_eq_conj (Circle.norm_coe z)]
       rw [hinv, star_star] at h
       exact h
   have h1eval : ∀ (i j : Fin n) (z : Circle), (1 : Mat n C(Circle, A)) i j z = (1 : Mat n A) i j :=
@@ -619,13 +608,7 @@ lemma joined_polarMat_of_norm_lt_one [PartialOrder B] [StarOrderedRing B] {n : �
 
 /-- Evaluation of a loop matrix at `z : Circle`. -/
 noncomputable def evalMat {n : ℕ} (z : Circle) : Mat n C(Circle, B) →⋆ₐ[ℂ] Mat n B :=
-  mapMat n { toFun := fun f => f z
-             map_one' := rfl
-             map_mul' := fun _ _ => rfl
-             map_zero' := rfl
-             map_add' := fun _ _ => rfl
-             map_star' := fun _ => rfl
-             commutes' := fun _ => rfl }
+  mapMat n (Suspension.circleEval B z)
 
 lemma isUnit_circleMat_iff [PartialOrder B] [StarOrderedRing B] {n : ℕ}
     (g : Mat n C(Circle, B)) :
@@ -881,7 +864,7 @@ noncomputable def fejerApprox {A : Type*} [NormedAddCommGroup A] [NormedSpace �
     ((1 - (|k| : ℝ) / (N + 1 : ℝ) : ℂ) * (z : ℂ) ^ k) • fourierCoeff k f
   continuous_toFun := continuous_finsetSum _ fun k _ =>
     (continuous_const.mul (continuous_subtype_val.zpow₀ k fun z =>
-      Or.inl (circle_coe_ne_zero z))).smul continuous_const
+      Or.inl (Circle.coe_ne_zero z))).smul continuous_const
 
 lemma fejerApprox_conv {A : Type*} [NormedAddCommGroup A] [NormedSpace ℂ A]
     [CompleteSpace A] (N : ℕ) (f : C(Circle, A)) (θ : ℝ) :
@@ -976,7 +959,7 @@ theorem exists_fejerApprox_norm_lt {A : Type*} [NormedAddCommGroup A] [NormedSpa
     Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
   obtain ⟨N, hN⟩ := exists_nat_gt ((2 * M * (2 / Real.sin (δ / 2)) ^ 2) / (ε / 2))
   refine ⟨N, (ContinuousMap.norm_lt_iff _ hε).mpr fun z => ?_⟩
-  rw [← circle_exp_arg z]
+  rw [← Circle.exp_arg z]
   set θ := Complex.arg (z : ℂ)
   have hθ_mem := Complex.arg_mem_Ioc (z : ℂ)
   have hsub : fejerApprox N f (Circle.exp θ) - f (Circle.exp θ) =
@@ -1079,7 +1062,7 @@ noncomputable def laurentLoop {A : Type*} [CStarAlgebra A] {n d : ℕ}
     { toFun := fun z => ∑ m : Fin (2 * d + 1), ((z : ℂ) ^ ((m.val : ℤ) - d)) • a m i j
       continuous_toFun := continuous_finsetSum _ fun m _ =>
         (continuous_subtype_val.zpow₀ ((m.val : ℤ) - d) fun z =>
-          Or.inl (circle_coe_ne_zero z)).smul continuous_const }
+          Or.inl (Circle.coe_ne_zero z)).smul continuous_const }
 
 lemma polyEval_eq_zpow_mul_laurentLoop {A : Type*} [CStarAlgebra A] {n d : ℕ}
     (a : Fin (2 * d + 1) → Mat n A) (z : Circle) :
@@ -1091,7 +1074,7 @@ lemma polyEval_eq_zpow_mul_laurentLoop {A : Type*} [CStarAlgebra A] {n d : ℕ}
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [smul_smul]; congr 1
-  rw [← zpow_natCast (z : ℂ) d, ← zpow_add₀ (circle_coe_ne_zero z), ← zpow_natCast (z : ℂ) m.val]
+  rw [← zpow_natCast (z : ℂ) d, ← zpow_add₀ (Circle.coe_ne_zero z), ← zpow_natCast (z : ℂ) m.val]
   congr 1; omega
 
 /-- Pad a Laurent polynomial of degree `d` with zeros to any larger degree `D ≥ d`. -/
@@ -1179,81 +1162,8 @@ end Fejer
 
 section Linearization
 
-/-- Block matrix of `(d + 1) × (d + 1)` blocks of size `n × n`. -/
-abbrev BMat (d n : ℕ) (A : Type*) := Matrix (Fin (d + 1)) (Fin (d + 1)) (Mat n A)
-
-/-- Flatten a `(d + 1) × (d + 1)` block matrix of `n × n` matrices to `Mat ((d + 1) * n) A`. -/
-def unblock {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {d n : ℕ} :
-    BMat d n A →⋆ₐ[ℂ] Mat ((d + 1) * n) A where
-  toFun M := Matrix.of fun p q =>
-    let rp := finProdFinEquiv.symm p
-    let rq := finProdFinEquiv.symm q
-    M rp.1 rq.1 rp.2 rq.2
-  map_one' := by
-    ext p q
-    simp only [Matrix.of_apply, Matrix.one_apply]
-    by_cases h : p = q
-    · subst h; simp
-    · have hne : finProdFinEquiv.symm p ≠ finProdFinEquiv.symm q :=
-        fun he => h (finProdFinEquiv.symm.injective he)
-      by_cases h1 : (finProdFinEquiv.symm p).1 = (finProdFinEquiv.symm q).1
-      · have h2 : (finProdFinEquiv.symm p).2 ≠ (finProdFinEquiv.symm q).2 :=
-          fun he => hne (Prod.ext h1 he)
-        rw [ite_eq_right h, ite_eq_left h1, Matrix.one_apply_ne h2]
-      · rw [ite_eq_right h, ite_eq_right h1]; rfl
-  map_mul' M N := by
-    ext p q
-    simp only [Matrix.of_apply, Matrix.mul_apply]
-    rw [← finProdFinEquiv.sum_comp]
-    rw [Fintype.sum_prod_type]
-    simp [Matrix.sum_apply, Matrix.mul_apply]
-  map_zero' := by ext p q; rfl
-  map_add' _ _ := by ext p q; rfl
-  map_star' M := by
-    ext p q; rfl
-  commutes' c := by
-    ext p q
-    simp only [Matrix.of_apply, Algebra.algebraMap_eq_smul_one, Matrix.smul_apply, Matrix.one_apply]
-    by_cases h : p = q
-    · subst h; simp
-    · have hne : finProdFinEquiv.symm p ≠ finProdFinEquiv.symm q :=
-        fun he => h (finProdFinEquiv.symm.injective he)
-      by_cases h1 : (finProdFinEquiv.symm p).1 = (finProdFinEquiv.symm q).1
-      · have h2 : (finProdFinEquiv.symm p).2 ≠ (finProdFinEquiv.symm q).2 :=
-          fun he => hne (Prod.ext h1 he)
-        rw [ite_eq_right h, ite_eq_left h1, Matrix.one_apply_ne h2]
-      · rw [ite_eq_right h, ite_eq_right h1, Matrix.zero_apply]
-
-/-- Unflatten a matrix in `Mat ((d + 1) * n) A` back to `BMat d n A`. -/
-def reblock {A : Type*} {d n : ℕ} (M : Mat ((d + 1) * n) A) : BMat d n A :=
-  Matrix.of fun r c => Matrix.of fun i j => M (finProdFinEquiv (r, i)) (finProdFinEquiv (c, j))
-
-lemma unblock_reblock {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {d n : ℕ}
-    (M : Mat ((d + 1) * n) A) : unblock (reblock M) = M := by
-  ext p q
-  change M (finProdFinEquiv (finProdFinEquiv.symm p)) (finProdFinEquiv (finProdFinEquiv.symm q)) = M p q
-  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-
-/-- `unblock` as a `StarAlgEquiv`. -/
-def unblockEquiv {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {d n : ℕ} :
-    BMat d n A ≃⋆ₐ[ℂ] Mat ((d + 1) * n) A :=
-  { unblock with
-    invFun := reblock
-    left_inv := fun M => by ext r c i j; dsimp [unblock, reblock]; rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-    right_inv := unblock_reblock
-    map_smul' := fun c M => by ext p q; rfl }
-
-lemma continuous_unblock {A : Type*} [CStarAlgebra A] {d n : ℕ} :
-    Continuous (unblock (A := A) (d := d) (n := n)) := by
-  change Continuous fun (M : BMat d n A) (p : Fin ((d + 1) * n)) (q : Fin ((d + 1) * n)) =>
-    M (finProdFinEquiv.symm p).1 (finProdFinEquiv.symm q).1
-      (finProdFinEquiv.symm p).2 (finProdFinEquiv.symm q).2
-  refine continuous_pi fun p => continuous_pi fun q => ?_
-  exact (continuous_apply _).comp ((continuous_apply _).comp
-    ((continuous_apply _).comp (continuous_apply _)))
-
-/-- The block-diagonal matrix `diag(p, q)` inside `BMat d n A`. -/
-def linDiagBlock {A : Type*} [Ring A] (d n : ℕ) (p : Mat n A) (q : Mat n A) : BMat d n A :=
+/-- The block-diagonal matrix `diag(p, q)` inside `Mat (d + 1) (Mat n A`.) -/
+def linDiagBlock {A : Type*} [Ring A] (d n : ℕ) (p : Mat n A) (q : Mat n A) : Mat (d + 1) (Mat n A) :=
   Matrix.of fun r c =>
     if r.val = 0 ∧ c.val = 0 then p
     else if 1 ≤ r.val ∧ r = c then q
@@ -1261,7 +1171,7 @@ def linDiagBlock {A : Type*} [Ring A] (d n : ℕ) (p : Mat n A) (q : Mat n A) : 
 
 lemma unblock_linDiagBlock_one {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     {d n : ℕ} (p : Mat n A) :
-    unblock (linDiagBlock d n p 1) =
+    matMulEquiv _ _ (linDiagBlock d n p 1) =
       castMat (show n + d * n = (d + 1) * n by ring) (diagSum p (1 : Mat (d * n) A)) := by
   ext x y
   set rx := finProdFinEquiv.symm x
@@ -1273,7 +1183,7 @@ lemma unblock_linDiagBlock_one {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
   have hy : y.val = ry.1.val * n + ry.2.val := by
     change y.val = (y.val / n) * n + y.val % n
     rw [mul_comm (y.val / n) n, Nat.div_add_mod]
-  have hL_eq : unblock (linDiagBlock d n p 1) x y = linDiagBlock d n p 1 rx.1 ry.1 rx.2 ry.2 := rfl
+  have hL_eq : matMulEquiv _ _ (linDiagBlock d n p 1) x y = linDiagBlock d n p 1 rx.1 ry.1 rx.2 ry.2 := rfl
   rw [hL_eq, castMat_apply]
   by_cases hrx : rx.1.val = 0 <;> by_cases hry : ry.1.val = 0
   · have hcx : finCongr hsum x = Fin.castAdd (d * n) rx.2 := by
@@ -1331,41 +1241,30 @@ lemma unblock_linDiagBlock_one {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
         ite_eq_right (fun h => h1 (hiff.mp h).1)]
 
 /-- Constant part `A` of the companion pencil `L(a)(z) = A + z B`. -/
-def linA {A : Type*} [Ring A] {d n : ℕ} (a : Fin (d + 1) → Mat n A) : BMat d n A :=
+def linA {A : Type*} [Ring A] {d n : ℕ} (a : Fin (d + 1) → Mat n A) : Mat (d + 1) (Mat n A) :=
   Matrix.of fun r c =>
     if r.val = 0 then a c
     else if r = c then 1 else 0
 
 /-- Linear coefficient `B` of the companion pencil `L(a)(z) = A + z B`. -/
-def linB {A : Type*} [Ring A] (d n : ℕ) : BMat d n A :=
+def linB {A : Type*} [Ring A] (d n : ℕ) : Mat (d + 1) (Mat n A) :=
   Matrix.of fun r c =>
     if r.val ≠ 0 ∧ c.val + 1 = r.val then -(1 : Mat n A) else 0
 
 /-- Companion linear pencil `linPolyB a z = linA a + z • linB d n`. -/
 def linPolyB {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
-    (a : Fin (d + 1) → Mat n A) (z : ℂ) : BMat d n A :=
+    (a : Fin (d + 1) → Mat n A) (z : ℂ) : Mat (d + 1) (Mat n A) :=
   linA a + z • linB d n
 
-/-- Loop matrix `z ↦ unblock (linPolyB a z)` in `Mat ((d + 1) * n) C(Circle, A)`. -/
+/-- Loop matrix `z ↦ matMulEquiv _ _ (linPolyB a z)` in `Mat ((d + 1) * n) C(Circle, A)`. -/
 noncomputable def linPolyLoop {A : Type*} [CStarAlgebra A] {d n : ℕ}
     (a : Fin (d + 1) → Mat n A) : Mat ((d + 1) * n) C(Circle, A) :=
   Matrix.of fun p q =>
-    { toFun := fun z => unblock (linPolyB a (z : ℂ)) p q
+    { toFun := fun z => matMulEquiv _ _ (linPolyB a (z : ℂ)) p q
       continuous_toFun := by
         have h : Continuous fun z : Circle => linPolyB a (z : ℂ) :=
           continuous_const.add (continuous_subtype_val.smul continuous_const)
-        exact (continuous_apply q).comp ((continuous_apply p).comp (continuous_unblock.comp h)) }
-
-/-- Polynomial matrix as a loop in `Mat n C(Circle, A)`. -/
-noncomputable def polyLoop {A : Type*} [CStarAlgebra A] {d n : ℕ}
-    (a : Fin (d + 1) → Mat n A) : Mat n C(Circle, A) :=
-  Matrix.of fun i j =>
-    { toFun := fun z => polyEval a (z : ℂ) i j
-      continuous_toFun := by
-        have h : Continuous fun z : Circle => polyEval a (z : ℂ) :=
-          continuous_finsetSum _ fun m _ =>
-            (continuous_subtype_val.pow m.val).smul continuous_const
-        exact (continuous_apply j).comp ((continuous_apply i).comp h) }
+        exact (continuous_apply q).comp ((continuous_apply p).comp ((continuous_matMulEquiv _ _).comp h)) }
 
 /-- Tail polynomial `p_k(z) = ∑_{j=k}^d z^{j-k} a_j`. -/
 def polyTail {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
@@ -1409,7 +1308,7 @@ lemma polyTail_step {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
 
 /-- Strictly upper row-0 nilpotent matrix `N₁` with `N₁² = 0`. -/
 def linN1 {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
-    (a : Fin (d + 1) → Mat n A) (z : ℂ) : BMat d n A :=
+    (a : Fin (d + 1) → Mat n A) (z : ℂ) : Mat (d + 1) (Mat n A) :=
   Matrix.of fun r c => if r.val = 0 ∧ 1 ≤ c.val then -polyTail a c z else 0
 
 lemma linN1_mul_self {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
@@ -1423,7 +1322,7 @@ lemma linN1_mul_self {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
     simp [linN1, hkz]
 
 /-- Strictly lower col-0 nilpotent matrix `N_R` with `N_R² = 0`. -/
-def linNR {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) (z : ℂ) : BMat d n A :=
+def linNR {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) (z : ℂ) : Mat (d + 1) (Mat n A) :=
   Matrix.of fun r c => if c.val = 0 ∧ 1 ≤ r.val then (z ^ r.val) • (1 : Mat n A) else 0
 
 lemma linNR_mul_self {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) (z : ℂ) :
@@ -1437,7 +1336,7 @@ lemma linNR_mul_self {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) (z : ℂ) 
     simp [linNR, hkz]
 
 /-- Subdiagonal shift `S` on blocks `1..d`. -/
-def linS {A : Type*} [Ring A] (d n : ℕ) : BMat d n A :=
+def linS {A : Type*} [Ring A] (d n : ℕ) : Mat (d + 1) (Mat n A) :=
   Matrix.of fun r c => if 1 ≤ c.val ∧ c.val + 1 = r.val then (1 : Mat n A) else 0
 
 lemma linS_pow_zero_of_lt {A : Type*} [Ring A] (d n : ℕ) :
@@ -1458,9 +1357,9 @@ lemma linS_pow_succ_d {A : Type*} [Ring A] (d n : ℕ) :
   Matrix.ext fun r c => linS_pow_zero_of_lt d n (d + 1) r c (by have := r.isLt; omega)
 
 lemma isUnit_one_sub_smul_linS {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) (w : ℂ) :
-    IsUnit ((1 : BMat d n A) - w • linS d n) := by
-  let S : BMat d n A := linS d n
-  let inv : BMat d n A := ∑ k ∈ Finset.range (d + 1), (w ^ k) • S ^ k
+    IsUnit ((1 : Mat (d + 1) (Mat n A)) - w • linS d n) := by
+  let S : Mat (d + 1) (Mat n A) := linS d n
+  let inv : Mat (d + 1) (Mat n A) := ∑ k ∈ Finset.range (d + 1), (w ^ k) • S ^ k
   have hsmul_pow : ∀ m : ℕ, (w • S) ^ m = (w ^ m) • S ^ m := fun m => by
     induction m with
     | zero => simp
@@ -1469,7 +1368,7 @@ lemma isUnit_one_sub_smul_linS {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) 
           ← pow_succ, ← pow_succ]
   have hpow : (w • S) ^ (d + 1) = 0 := by
     rw [hsmul_pow, linS_pow_succ_d, smul_zero]
-  have htel : ∀ m : ℕ, ((1 : BMat d n A) - w • S) *
+  have htel : ∀ m : ℕ, ((1 : Mat (d + 1) (Mat n A)) - w • S) *
       (∑ k ∈ Finset.range m, (w ^ k) • S ^ k) = 1 - (w • S) ^ m := fun m => by
     induction m with
     | zero => simp
@@ -1477,7 +1376,7 @@ lemma isUnit_one_sub_smul_linS {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) 
         rw [Finset.sum_range_succ, mul_add, ih, ← hsmul_pow, sub_mul, one_mul, pow_succ']
         abel
   have htel' : ∀ m : ℕ, (∑ k ∈ Finset.range m, (w ^ k) • S ^ k) *
-      ((1 : BMat d n A) - w • S) = 1 - (w • S) ^ m := fun m => by
+      ((1 : Mat (d + 1) (Mat n A)) - w • S) = 1 - (w • S) ^ m := fun m => by
     induction m with
     | zero => simp
     | succ m ih =>
@@ -1487,7 +1386,7 @@ lemma isUnit_one_sub_smul_linS {A : Type*} [Ring A] [Algebra ℂ A] (d n : ℕ) 
 
 lemma linE1_mul_linPolyB_mul_linR {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
     (a : Fin (d + 1) → Mat n A) (z : ℂ) :
-    ((1 : BMat d n A) + linN1 a z) * linPolyB a z * ((1 : BMat d n A) + linNR d n z) =
+    ((1 : Mat (d + 1) (Mat n A)) + linN1 a z) * linPolyB a z * ((1 : Mat (d + 1) (Mat n A)) + linNR d n z) =
       linDiagBlock d n (polyEval a z) 1 - z • linS d n := by
   have hL : ∀ r c : Fin (d + 1), linPolyB a z r c =
       if r.val = 0 then a c
@@ -1502,7 +1401,7 @@ lemma linE1_mul_linPolyB_mul_linR {A : Type*} [Ring A] [Algebra ℂ A] {d n : �
       · by_cases hsub : c.val + 1 = r.val
         · simp [hr, hrc, hsub]
         · simp [hr, hrc, hsub]
-  have hE1L : ∀ r c : Fin (d + 1), (((1 : BMat d n A) + linN1 a z) * linPolyB a z) r c =
+  have hE1L : ∀ r c : Fin (d + 1), (((1 : Mat (d + 1) (Mat n A)) + linN1 a z) * linPolyB a z) r c =
       if r.val = 0 then if c.val = 0 then polyEval a z else 0
       else linPolyB a z r c := fun r c => by
     rw [Matrix.mul_apply]
@@ -1511,7 +1410,7 @@ lemma linE1_mul_linPolyB_mul_linR {A : Type*} [Ring A] [Algebra ℂ A] {d n : �
       subst hrb
       simp only [Fin.val_zero, ↓reduceIte]
       have hterm : ∀ k : Fin (d + 1),
-          ((1 : BMat d n A) + linN1 a z) 0 k * linPolyB a z k c =
+          ((1 : Mat (d + 1) (Mat n A)) + linN1 a z) 0 k * linPolyB a z k c =
             (if k = 0 then linPolyB a z k c else 0) +
             (if 1 ≤ k.val then (-polyTail a k z) * linPolyB a z k c else 0) := fun k => by
         simp [Matrix.add_apply, Matrix.one_apply, linN1, add_mul, eq_comm]
@@ -1594,16 +1493,16 @@ lemma linE1_mul_linPolyB_mul_linR {A : Type*} [Ring A] [Algebra ℂ A] {d n : �
       · intro h; exact absurd (Finset.mem_univ _) h
     · have hrz : r ≠ 0 := fun h => hr (by rw [h]; rfl)
       let rprev : Fin (d + 1) := ⟨r.val - 1, by have := r.isLt; omega⟩
-      have hpair : (∑ k : Fin (d + 1), (((1 : BMat d n A) + linN1 a z) * linPolyB a z) r k *
-            ((1 : BMat d n A) + linNR (A := A) d n z) k 0) =
+      have hpair : (∑ k : Fin (d + 1), (((1 : Mat (d + 1) (Mat n A)) + linN1 a z) * linPolyB a z) r k *
+            ((1 : Mat (d + 1) (Mat n A)) + linNR (A := A) d n z) k 0) =
           linPolyB a z r r * ((z ^ r.val) • 1) +
           linPolyB a z r rprev * ((z ^ rprev.val) • 1) := by
         have hne_rr : r ≠ rprev := fun h => by have := congrArg Fin.val h; simp [rprev] at this; omega
         rw [← Finset.sum_subset (s₁ := {r, rprev}) (Finset.subset_univ _)]
         · rw [Finset.sum_pair hne_rr, hE1L r r, ite_eq_right hr, hE1L r rprev, ite_eq_right hr]
-          have hkr : ((1 : BMat d n A) + linNR (A := A) d n z) r 0 = (z ^ r.val) • 1 := by
+          have hkr : ((1 : Mat (d + 1) (Mat n A)) + linNR (A := A) d n z) r 0 = (z ^ r.val) • 1 := by
             simp [Matrix.add_apply, linNR, hrz, show 1 ≤ r.val by omega]
-          have hkrp : ((1 : BMat d n A) + linNR (A := A) d n z) rprev 0 = (z ^ rprev.val) • 1 := by
+          have hkrp : ((1 : Mat (d + 1) (Mat n A)) + linNR (A := A) d n z) rprev 0 = (z ^ rprev.val) • 1 := by
             by_cases hr1 : r.val = 1
             · have : rprev = 0 := Fin.ext (by simp [rprev, hr1])
               simp [Matrix.add_apply, linNR, this, rprev, hr1]
@@ -1641,17 +1540,17 @@ lemma linE1_mul_linPolyB_mul_linR {A : Type*} [Ring A] [Algebra ℂ A] {d n : �
 lemma isUnit_linPolyB_iff {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
     (a : Fin (d + 1) → Mat n A) (z : ℂ) :
     IsUnit (linPolyB a z) ↔ IsUnit (polyEval a z) := by
-  have hE1 : IsUnit ((1 : BMat d n A) + linN1 a z) :=
+  have hE1 : IsUnit ((1 : Mat (d + 1) (Mat n A)) + linN1 a z) :=
     isUnit_iff_exists.mpr ⟨1 - linN1 a z,
       by simp only [mul_sub, add_mul, one_mul, mul_one, linN1_mul_self, add_zero, add_sub_cancel_right],
       by simp only [sub_mul, mul_add, one_mul, mul_one, linN1_mul_self, sub_zero, sub_add_cancel]⟩
-  have hR : IsUnit ((1 : BMat d n A) + linNR d n z) :=
+  have hR : IsUnit ((1 : Mat (d + 1) (Mat n A)) + linNR d n z) :=
     isUnit_iff_exists.mpr ⟨1 - linNR d n z,
       by simp only [mul_sub, add_mul, one_mul, mul_one, linNR_mul_self, add_zero, add_sub_cancel_right],
       by simp only [sub_mul, mul_add, one_mul, mul_one, linNR_mul_self, sub_zero, sub_add_cancel]⟩
-  have hS : IsUnit ((1 : BMat d n A) - z • linS d n) := isUnit_one_sub_smul_linS d n z
-  have hfac : ((1 : BMat d n A) + linN1 a z) * linPolyB a z * ((1 : BMat d n A) + linNR d n z) =
-      linDiagBlock d n (polyEval a z) 1 * ((1 : BMat d n A) - z • linS d n) := by
+  have hS : IsUnit ((1 : Mat (d + 1) (Mat n A)) - z • linS d n) := isUnit_one_sub_smul_linS d n z
+  have hfac : ((1 : Mat (d + 1) (Mat n A)) + linN1 a z) * linPolyB a z * ((1 : Mat (d + 1) (Mat n A)) + linNR d n z) =
+      linDiagBlock d n (polyEval a z) 1 * ((1 : Mat (d + 1) (Mat n A)) - z • linS d n) := by
     rw [linE1_mul_linPolyB_mul_linR]
     refine Matrix.ext fun r c => ?_
     rw [Matrix.mul_apply, Matrix.sub_apply, Matrix.smul_apply]
@@ -1711,26 +1610,26 @@ lemma isUnit_linPolyB_iff {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
   rw [← hdiag_iff]
   constructor
   · intro h
-    have hprod : IsUnit (linDiagBlock d n (polyEval a z) 1 * ((1 : BMat d n A) - z • linS d n)) :=
+    have hprod : IsUnit (linDiagBlock d n (polyEval a z) 1 * ((1 : Mat (d + 1) (Mat n A)) - z • linS d n)) :=
       hfac ▸ (hE1.mul h).mul hR
     have hEq : linDiagBlock d n (polyEval a z) 1 =
-        (linDiagBlock d n (polyEval a z) 1 * ((1 : BMat d n A) - z • linS d n)) *
-          (hS.unit⁻¹ : (BMat d n A)ˣ).val := by
+        (linDiagBlock d n (polyEval a z) 1 * ((1 : Mat (d + 1) (Mat n A)) - z • linS d n)) *
+          (hS.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val := by
       rw [mul_assoc]
-      have : ((1 : BMat d n A) - z • linS d n) * (hS.unit⁻¹ : (BMat d n A)ˣ).val = 1 :=
+      have : ((1 : Mat (d + 1) (Mat n A)) - z • linS d n) * (hS.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val = 1 :=
         hS.unit.mul_inv
       rw [this, mul_one]
     rw [hEq]; exact hprod.mul hS.unit⁻¹.isUnit
   · intro h
-    have hprod : IsUnit (((1 : BMat d n A) + linN1 a z) * linPolyB a z * ((1 : BMat d n A) + linNR d n z)) :=
+    have hprod : IsUnit (((1 : Mat (d + 1) (Mat n A)) + linN1 a z) * linPolyB a z * ((1 : Mat (d + 1) (Mat n A)) + linNR d n z)) :=
       hfac.symm ▸ h.mul hS
-    have hEq : linPolyB a z = (hE1.unit⁻¹ : (BMat d n A)ˣ).val *
-        (((1 : BMat d n A) + linN1 a z) * linPolyB a z * ((1 : BMat d n A) + linNR d n z)) *
-        (hR.unit⁻¹ : (BMat d n A)ˣ).val := by
+    have hEq : linPolyB a z = (hE1.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val *
+        (((1 : Mat (d + 1) (Mat n A)) + linN1 a z) * linPolyB a z * ((1 : Mat (d + 1) (Mat n A)) + linNR d n z)) *
+        (hR.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val := by
       simp only [mul_assoc]
-      have hRi : ((1 : BMat d n A) + linNR d n z) * (hR.unit⁻¹ : (BMat d n A)ˣ).val = 1 :=
+      have hRi : ((1 : Mat (d + 1) (Mat n A)) + linNR d n z) * (hR.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val = 1 :=
         hR.unit.mul_inv
-      have hEi : (hE1.unit⁻¹ : (BMat d n A)ˣ).val * ((1 : BMat d n A) + linN1 a z) = 1 :=
+      have hEi : (hE1.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val * ((1 : Mat (d + 1) (Mat n A)) + linN1 a z) = 1 :=
         hE1.unit.inv_mul
       rw [hRi, mul_one, ← mul_assoc, hEi, one_mul]
     rw [hEq]; exact (hE1.unit⁻¹.isUnit.mul hprod).mul hR.unit⁻¹.isUnit
@@ -2357,10 +2256,10 @@ lemma pencilHomotopy_mul_inv {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [C
   have hY1P : Y * (1 - P) = (1 - Q) * Y := by
     rw [mul_sub, mul_one, sub_mul, one_mul, hYP]
   have hw : ‖(t.1 : ℂ) * (z : ℂ)‖ ≤ 1 := by
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg t.2.1, circle_coe_norm_one, mul_one]
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg t.2.1, Circle.norm_coe, mul_one]
     exact t.2.2
   have ⟨hSX, hXS⟩ := pencilSMinus_mul_pencil hδpos hδlt hunit hw
-  have ⟨hTY, hYT⟩ := pencilTPlus_mul_pencil hδpos hδlt hunit t.2.1 t.2.2 (circle_coe_norm_one z)
+  have ⟨hTY, hYT⟩ := pencilTPlus_mul_pencil hδpos hδlt hunit t.2.1 t.2.2 (Circle.norm_coe z)
   have hQ_S_0 : (1 - P) * S * (1 - Q) * (Y * P) = 0 := by
     calc (1 - P) * S * (1 - Q) * (Y * P)
         = (1 - P) * S * ((1 - Q) * Y) * P := by simp only [mul_assoc]
@@ -2460,7 +2359,7 @@ private lemma continuous_pencilHomotopyInvVal {R : Type*} [NormedRing R] [Normed
         have hζ : ‖q.2‖ = 1 + δ / 2 := by simpa [mem_sphere] using hq.2
         have hw : ‖((q.1.1 : ℝ) : ℂ) * (q.1.2 : ℂ)‖ ≤ 1 := by
           rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg q.1.1.2.1,
-            circle_coe_norm_one, mul_one]; exact q.1.1.2.2
+            Circle.norm_coe, mul_one]; exact q.1.1.2.2
         have hzeq := sub_eq_zero.mp h0; rw [hzeq] at hζ; linarith
       exact ((continuousOn_snd.sub (ht.mul hz)).inv₀ hnz).smul
         (hc_res2.comp continuousOn_snd fun _ hq => hq.2)
@@ -2484,7 +2383,7 @@ private lemma continuous_pencilHomotopyInvVal {R : Type*} [NormedRing R] [Normed
         have heq := sub_eq_zero.mp h0
         have : ‖((q.1.1 : ℝ) : ℂ) * q.2‖ = (q.1.1 : ℝ) * (1 - δ / 2) := by
           rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg q.1.1.2.1, hζ]
-        rw [← heq, circle_coe_norm_one] at this
+        rw [← heq, Circle.norm_coe] at this
         nlinarith [q.1.1.2.2]
       exact ((hz0.sub (ht0.mul continuousOn_snd)).inv₀ hnz).smul
         (hc_res0.comp continuousOn_snd fun _ hq => hq.2)
@@ -2512,18 +2411,18 @@ lemma joined_pencil_to_proj_loop {R : Type*} [NormedRing R] [NormedAlgebra ℂ R
     { val := ⟨fun z => (a * (1 - P) + b * P) * ((1 - P) + (z : ℂ) • P),
         continuous_const.mul (continuous_const.add (continuous_subtype_val.smul continuous_const))⟩
       inv := ⟨fun z => ((1 - P) + (z : ℂ)⁻¹ • P) * (hc.unit⁻¹ : Rˣ).val,
-        (continuous_const.add ((continuous_subtype_val.inv₀ circle_coe_ne_zero).smul continuous_const)).mul
+        (continuous_const.add ((continuous_subtype_val.inv₀ Circle.coe_ne_zero).smul continuous_const)).mul
           continuous_const⟩
       val_inv := ContinuousMap.ext fun z => by
         change ((a * (1 - P) + b * P) * ((1 - P) + (z : ℂ) • P)) *
           (((1 - P) + (z : ℂ)⁻¹ • P) * (hc.unit⁻¹ : Rˣ).val) = 1
         rw [mul_assoc (a * (1 - P) + b * P), ← mul_assoc ((1 - P) + (z : ℂ) • P),
-          (loop_idem_mul_inv hP (circle_coe_ne_zero z)).1, one_mul, isUnit_mul_inv_val hc]
+          (loop_idem_mul_inv hP (Circle.coe_ne_zero z)).1, one_mul, isUnit_mul_inv_val hc]
       inv_val := ContinuousMap.ext fun z => by
         change (((1 - P) + (z : ℂ)⁻¹ • P) * (hc.unit⁻¹ : Rˣ).val) *
           ((a * (1 - P) + b * P) * ((1 - P) + (z : ℂ) • P)) = 1
         rw [mul_assoc ((1 - P) + (z : ℂ)⁻¹ • P), ← mul_assoc (hc.unit⁻¹ : Rˣ).val,
-          isUnit_inv_val_mul hc, one_mul, (loop_idem_mul_inv hP (circle_coe_ne_zero z)).2] }
+          isUnit_inv_val_mul hc, one_mul, (loop_idem_mul_inv hP (Circle.coe_ne_zero z)).2] }
   refine ⟨hc, hP, u1, fun _ => rfl, ?_⟩
   let symmProd : C(unitInterval × Circle, unitInterval × Circle) :=
     ⟨fun p => (unitInterval.symm p.1, p.2),
@@ -2661,18 +2560,18 @@ lemma joined_idem_to_proj_loop {R : Type*} [CStarAlgebra R] [PartialOrder R] [St
       { val := ⟨fun z => (1 - e) + (z : ℂ) • e,
           continuous_const.add (continuous_subtype_val.smul continuous_const)⟩
         inv := ⟨fun z => (1 - e) + (z : ℂ)⁻¹ • e,
-          continuous_const.add ((continuous_subtype_val.inv₀ circle_coe_ne_zero).smul continuous_const)⟩
-        val_inv := by ext z; exact (loop_idem_mul_inv he (circle_coe_ne_zero z)).1
-        inv_val := by ext z; exact (loop_idem_mul_inv he (circle_coe_ne_zero z)).2 }
+          continuous_const.add ((continuous_subtype_val.inv₀ Circle.coe_ne_zero).smul continuous_const)⟩
+        val_inv := by ext z; exact (loop_idem_mul_inv he (Circle.coe_ne_zero z)).1
+        inv_val := by ext z; exact (loop_idem_mul_inv he (Circle.coe_ne_zero z)).2 }
     let u_p : (C(Circle, R))ˣ :=
       { val := ⟨fun z => (1 - p) + (z : ℂ) • p,
           continuous_const.add (continuous_subtype_val.smul continuous_const)⟩
         inv := ⟨fun z => (1 - p) + (z : ℂ)⁻¹ • p,
-          continuous_const.add ((continuous_subtype_val.inv₀ circle_coe_ne_zero).smul continuous_const)⟩
+          continuous_const.add ((continuous_subtype_val.inv₀ Circle.coe_ne_zero).smul continuous_const)⟩
         val_inv := by
-          ext z; exact (loop_idem_mul_inv (idemToProj_props he).1.isIdempotentElem.eq (circle_coe_ne_zero z)).1
+          ext z; exact (loop_idem_mul_inv (idemToProj_props he).1.isIdempotentElem.eq (Circle.coe_ne_zero z)).1
         inv_val := by
-          ext z; exact (loop_idem_mul_inv (idemToProj_props he).1.isIdempotentElem.eq (circle_coe_ne_zero z)).2 }
+          ext z; exact (loop_idem_mul_inv (idemToProj_props he).1.isIdempotentElem.eq (Circle.coe_ne_zero z)).2 }
     Joined u_e u_p := by
   intro p u_e u_p
   obtain ⟨hp, hpe, hep⟩ := idemToProj_props he
@@ -2700,9 +2599,9 @@ lemma joined_idem_to_proj_loop {R : Type*} [CStarAlgebra R] [PartialOrder R] [St
     { val := ⟨fun z => (1 - et t) + (z : ℂ) • et t,
         continuous_const.add (continuous_subtype_val.smul continuous_const)⟩
       inv := ⟨fun z => (1 - et t) + (z : ℂ)⁻¹ • et t,
-        continuous_const.add ((continuous_subtype_val.inv₀ circle_coe_ne_zero).smul continuous_const)⟩
-      val_inv := by ext z; exact (loop_idem_mul_inv (het_idem t) (circle_coe_ne_zero z)).1
-      inv_val := by ext z; exact (loop_idem_mul_inv (het_idem t) (circle_coe_ne_zero z)).2 }
+        continuous_const.add ((continuous_subtype_val.inv₀ Circle.coe_ne_zero).smul continuous_const)⟩
+      val_inv := by ext z; exact (loop_idem_mul_inv (het_idem t) (Circle.coe_ne_zero z)).1
+      inv_val := by ext z; exact (loop_idem_mul_inv (het_idem t) (Circle.coe_ne_zero z)).2 }
   have hγ_cont : Continuous γ :=
     Units.continuous_iff.mpr
       ⟨ContinuousMap.continuous_of_continuous_uncurry _
@@ -2710,7 +2609,7 @@ lemma joined_idem_to_proj_loop {R : Type*} [CStarAlgebra R] [PartialOrder R] [St
             ((continuous_subtype_val.comp continuous_snd).smul (het_cont.comp continuous_fst))),
        ContinuousMap.continuous_of_continuous_uncurry _
           ((continuous_const.sub (het_cont.comp continuous_fst)).add
-            (((continuous_subtype_val.comp continuous_snd).inv₀ fun q => circle_coe_ne_zero q.2).smul
+            (((continuous_subtype_val.comp continuous_snd).inv₀ fun q => Circle.coe_ne_zero q.2).smul
               (het_cont.comp continuous_fst)))⟩
   exact ⟨⟨⟨γ, hγ_cont⟩, by ext z; simp [γ, et, u_e], by ext z; simp [γ, et, u_p, p]⟩⟩
 
@@ -2772,28 +2671,28 @@ lemma polyEval_bottCoeffs {A : Type*} [Ring A] [Algebra ℂ A] {n : ℕ}
 private lemma ring_inverse_bmat_eq {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {d n : ℕ} (a : Fin (d + 1) → Mat n A) (z : ℂ) :
     CStarMatrix.ofMatrixStarAlgEquiv.symm
-      (pencilRes (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)))
-        (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB d n))) z) =
-    unblock (Ring.inverse (linPolyB a z)) := by
-  let e : BMat d n A ≃⋆ₐ[ℂ] CStarMatrix (Fin ((d + 1) * n)) (Fin ((d + 1) * n)) A :=
-    unblockEquiv.trans CStarMatrix.ofMatrixStarAlgEquiv
-  have hsum : CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)) +
-      z • CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB d n)) = e (linPolyB a z) := by
+      (pencilRes (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)))
+        (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB d n))) z) =
+    matMulEquiv _ _ (Ring.inverse (linPolyB a z)) := by
+  let e : Mat (d + 1) (Mat n A) ≃⋆ₐ[ℂ] CStarMatrix (Fin ((d + 1) * n)) (Fin ((d + 1) * n)) A :=
+    (matMulEquiv _ _).trans CStarMatrix.ofMatrixStarAlgEquiv
+  have hsum : CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)) +
+      z • CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB d n)) = e (linPolyB a z) := by
     change e (linA a) + z • e (linB d n) = e (linA a + z • linB d n)
     rw [map_add, map_smul]
   rw [pencilRes, hsum]
   by_cases hu : IsUnit (linPolyB a z)
   · have heu : IsUnit (e (linPolyB a z)) := hu.map e
     rw [← isUnit_inv_val_eq_ringInverse heu, ← isUnit_inv_val_eq_ringInverse hu]
-    have hmul : e (linPolyB a z) * e (hu.unit⁻¹ : (BMat d n A)ˣ).val = 1 := by
+    have hmul : e (linPolyB a z) * e (hu.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val = 1 := by
       rw [← map_mul, isUnit_mul_inv_val hu, map_one]
     have hinv : (heu.unit⁻¹ : (CStarMatrix (Fin ((d + 1) * n)) (Fin ((d + 1) * n)) A)ˣ).val =
-        e (hu.unit⁻¹ : (BMat d n A)ˣ).val := by
+        e (hu.unit⁻¹ : (Mat (d + 1) (Mat n A))ˣ).val := by
       have h1 := congrArg (fun x => (heu.unit⁻¹ : _ˣ).val * x) hmul
       rw [← mul_assoc, isUnit_inv_val_mul heu, one_mul, mul_one] at h1
       exact h1.symm
     rw [hinv]
-    exact CStarMatrix.ofMatrixStarAlgEquiv.symm_apply_apply (unblock _)
+    exact CStarMatrix.ofMatrixStarAlgEquiv.symm_apply_apply (matMulEquiv _ _ _)
   · have hneu : ¬IsUnit (e (linPolyB a z)) := fun h => hu (by simpa using h.map e.symm)
     rw [Ring.inverse_non_unit _ hneu, Ring.inverse_non_unit _ hu, map_zero, map_zero]
 
@@ -2807,26 +2706,26 @@ private noncomputable def cstarMat_entry_clm {A : Type*} [CStarAlgebra A] [Parti
   exact CStarMatrix.norm_entry_le_norm (M := M) (i := i) (j := j)
 
 private noncomputable def bmatResMul {A : Type*} [Ring A] [Algebra ℂ A] {d n : ℕ}
-    (a : Fin (d + 1) → Mat n A) (z : ℂ) : BMat d n A :=
+    (a : Fin (d + 1) → Mat n A) (z : ℂ) : Mat (d + 1) (Mat n A) :=
   Ring.inverse (linPolyB a z) * linB d n
 
 private lemma pencilProj_cstarMat_entry {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {d n : ℕ} (a : Fin (d + 1) → Mat n A)
     (hu : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (polyEval a z))
     (r c : Fin (d + 1)) (i j : Fin n) :
-    reblock (CStarMatrix.ofMatrixStarAlgEquiv.symm
-      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)))
-        (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB d n))))) r c i j =
+    (matMulEquiv _ _).symm (CStarMatrix.ofMatrixStarAlgEquiv.symm
+      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)))
+        (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB d n))))) r c i j =
     (2 * Real.pi * I : ℂ)⁻¹ • ∮ z in C(0, 1),
       bmatResMul a z r c i j := by
-  let aC := CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a))
-  let bC := CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (A := A) d n))
+  let aC := CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a))
+  let bC := CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (A := A) d n))
   have huC : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (aC + z • bC) := fun z hz => by
-    have hsum : aC + z • bC = CStarMatrix.ofMatrixStarAlgEquiv (unblock (linPolyB a z)) := by
+    have hsum : aC + z • bC = CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linPolyB a z)) := by
       simp [aC, bC, linPolyB, map_add, map_smul]
     rw [hsum]
     exact ((isUnit_linPolyB_iff a z).mpr (hu z hz)).map
-      (unblockEquiv.trans CStarMatrix.ofMatrixStarAlgEquiv)
+      ((matMulEquiv _ _).trans CStarMatrix.ofMatrixStarAlgEquiv)
   obtain ⟨δ, hδpos, _, hunit⟩ := exists_annulus_isUnit huC
   have hcont : CircleIntegrable (fun z => pencilRes aC bC z * bC) 0 1 :=
     circleIntegrable_of_cont (by norm_num)
@@ -2839,7 +2738,7 @@ private lemma pencilProj_cstarMat_entry {A : Type*} [CStarAlgebra A] [PartialOrd
   change (CStarMatrix.ofMatrixStarAlgEquiv.symm (pencilRes aC bC z * bC))
       (finProdFinEquiv (r, i)) (finProdFinEquiv (c, j)) = _
   rw [map_mul, ring_inverse_bmat_eq a z,
-    show CStarMatrix.ofMatrixStarAlgEquiv.symm bC = unblock (linB d n) by simp [bC], ← map_mul]
+    show CStarMatrix.ofMatrixStarAlgEquiv.symm bC = matMulEquiv _ _ (linB d n) by simp [bC], ← map_mul]
   change bmatResMul a z (finProdFinEquiv.symm (finProdFinEquiv (r, i))).1
     (finProdFinEquiv.symm (finProdFinEquiv (c, j))).1
     (finProdFinEquiv.symm (finProdFinEquiv (r, i))).2
@@ -2850,12 +2749,12 @@ private lemma pencilProj_cstarMat_entry {A : Type*} [CStarAlgebra A] [PartialOrd
 lemma pencilProj_zeroAppend_blocks {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {d n : ℕ} (a : Fin (d + 1) → Mat n A)
     (hu : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (polyEval a z)) :
-    let P' := reblock (CStarMatrix.ofMatrixStarAlgEquiv.symm
-      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA (zeroAppend a))))
-        (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (d + 1) n)))))
-    let P := reblock (CStarMatrix.ofMatrixStarAlgEquiv.symm
-      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)))
-        (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB d n)))))
+    let P' := (matMulEquiv _ _).symm (CStarMatrix.ofMatrixStarAlgEquiv.symm
+      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA (zeroAppend a))))
+        (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (d + 1) n)))))
+    let P := (matMulEquiv _ _).symm (CStarMatrix.ofMatrixStarAlgEquiv.symm
+      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)))
+        (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB d n)))))
     (∀ (r c : Fin (d + 1)), P' r.castSucc c.castSucc = P r c) ∧
     (∀ (r : Fin (d + 2)), P' r (Fin.last (d + 1)) = 0) := by
   have hu' : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (polyEval (zeroAppend a) z) :=
@@ -2879,7 +2778,7 @@ lemma pencilProj_zeroAppend_blocks {A : Type*} [CStarAlgebra A] [PartialOrder A]
       rw [← mul_assoc, show linPolyB a z * R = 1 from by
         change linPolyB a z * Ring.inverse (linPolyB a z) = 1
         rw [← isUnit_inv_val_eq_ringInverse hRu]; exact isUnit_mul_inv_val hRu, one_mul]
-    let cand : BMat (d + 1) n A := Matrix.of fun r c =>
+    let cand : Mat ((d + 1) + 1) (Mat n A) := Matrix.of fun r c =>
       if hr : r.val < d + 1 then
         if hc : c.val < d + 1 then M ⟨r.val, hr⟩ ⟨c.val, hc⟩ else 0
       else
@@ -2976,12 +2875,12 @@ lemma pencilProj_zeroAppend_blocks {A : Type*} [CStarAlgebra A] [PartialOrder A]
 lemma pencilProj_shiftAppend_blocks {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {d n : ℕ} (a : Fin (d + 1) → Mat n A)
     (hu : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (polyEval a z)) :
-    let P'' := reblock (CStarMatrix.ofMatrixStarAlgEquiv.symm
-      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA (shiftAppend a))))
-        (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (d + 1) n)))))
-    let P := reblock (CStarMatrix.ofMatrixStarAlgEquiv.symm
-      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)))
-        (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB d n)))))
+    let P'' := (matMulEquiv _ _).symm (CStarMatrix.ofMatrixStarAlgEquiv.symm
+      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA (shiftAppend a))))
+        (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (d + 1) n)))))
+    let P := (matMulEquiv _ _).symm (CStarMatrix.ofMatrixStarAlgEquiv.symm
+      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)))
+        (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB d n)))))
     P'' 0 0 = 1 ∧
     (∀ r : Fin (d + 1), P'' r.succ 0 = 0) ∧
     (∀ r c : Fin (d + 1), P'' r.succ c.succ = P r c) := by
@@ -3013,7 +2912,7 @@ lemma pencilProj_shiftAppend_blocks {A : Type*} [CStarAlgebra A] [PartialOrder A
         rw [← mul_assoc, show linPolyB a z * R = 1 from by
           change linPolyB a z * Ring.inverse (linPolyB a z) = 1
           rw [← isUnit_inv_val_eq_ringInverse hRu]; exact isUnit_mul_inv_val hRu, one_mul]
-      let cand : BMat (d + 1) n A := Matrix.of fun r c =>
+      let cand : Mat ((d + 1) + 1) (Mat n A) := Matrix.of fun r c =>
         if hr : r.val = 0 then
           if hc : c.val = 0 then z⁻¹ • (1 : Mat n A)
           else z⁻¹ • M 0 ⟨c.val - 1, by have := c.isLt; omega⟩
@@ -3141,9 +3040,9 @@ lemma pencilProj_shiftAppend_blocks {A : Type*} [CStarAlgebra A] [PartialOrder A
 lemma pencilProj_bottCoeffs_eq {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {n : ℕ} (p : Mat n A) (hp : IsStarProjection p) :
     CStarMatrix.ofMatrixStarAlgEquiv.symm
-      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA (bottCoeffs p))))
-        (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB 1 n)))) =
-    unblock (linDiagBlock 1 n p 0) := by
+      (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA (bottCoeffs p))))
+        (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB 1 n)))) =
+    matMulEquiv _ _ (linDiagBlock 1 n p 0) := by
   have hp2 : p * p = p := hp.isIdempotentElem.eq
   have hu : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (polyEval (bottCoeffs p) z) := fun z hz => by
     have hzn : z ≠ 0 := fun h => by rw [h, norm_zero] at hz; norm_num at hz
@@ -3157,7 +3056,7 @@ lemma pencilProj_bottCoeffs_eq {A : Type*} [CStarAlgebra A] [PartialOrder A] [St
         else 0 := fun z hz => by
     have hzn : z ≠ 0 := fun h => by rw [h, norm_zero] at hz; norm_num at hz
     have hRu := (isUnit_linPolyB_iff (bottCoeffs p) z).mpr (hu z hz)
-    let cand : BMat 1 n A := Matrix.of fun r c =>
+    let cand : Mat (1 + 1) (Mat n A) := Matrix.of fun r c =>
       if r = 0 ∧ c = 0 then z⁻¹ • p
       else if r = 1 ∧ c = 0 then -(1 - p)
       else 0
@@ -3175,9 +3074,9 @@ lemma pencilProj_bottCoeffs_eq {A : Type*} [CStarAlgebra A] [PartialOrder A] [St
     rw [← mul_assoc, hinv, one_mul] at hEq
     intro r c; exact congrFun (congrFun hEq.symm r) c
   have h2pi : (2 * Real.pi * I : ℂ) ≠ 0 := by simp [Real.pi_ne_zero, I_ne_zero]
-  rw [← unblock_reblock (CStarMatrix.ofMatrixStarAlgEquiv.symm
-    (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA (bottCoeffs p))))
-      (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB 1 n)))))]
+  rw [← (matMulEquiv _ _).apply_symm_apply (CStarMatrix.ofMatrixStarAlgEquiv.symm
+    (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA (bottCoeffs p))))
+      (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB 1 n)))))]
   congr 1
   refine Matrix.ext fun r c => Matrix.ext fun i j => ?_
   rw [pencilProj_cstarMat_entry (bottCoeffs p) hu]
@@ -3405,23 +3304,23 @@ private lemma classOf_castMat {A : Type*} [CStarAlgebra A] {m n : ℕ} (h : m = 
 private noncomputable def linProjMat {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {d n : ℕ} (a : Fin (d + 1) → Mat n A) : Mat ((d + 1) * n) A :=
   CStarMatrix.ofMatrixStarAlgEquiv.symm
-    (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)))
-      (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (A := A) d n))))
+    (pencilProj (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)))
+      (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (A := A) d n))))
 
 private lemma linProjMat_idem {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     {d n : ℕ} (a : Fin (d + 1) → Mat n A)
     (hu : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (polyEval a z)) :
     linProjMat a * linProjMat a = linProjMat a := by
   have huC : ∀ z : ℂ, ‖z‖ = 1 →
-      IsUnit (CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)) +
-        z • CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (A := A) d n))) := fun z hz => by
-    have hsum : CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a)) +
-        z • CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (A := A) d n)) =
-        CStarMatrix.ofMatrixStarAlgEquiv (unblock (linPolyB a z)) := by
+      IsUnit (CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)) +
+        z • CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (A := A) d n))) := fun z hz => by
+    have hsum : CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a)) +
+        z • CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (A := A) d n)) =
+        CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linPolyB a z)) := by
       simp [linPolyB, map_add, map_smul]
     rw [hsum]
     exact ((isUnit_linPolyB_iff a z).mpr (hu z hz)).map
-      (unblockEquiv.trans CStarMatrix.ofMatrixStarAlgEquiv)
+      ((matMulEquiv _ _).trans CStarMatrix.ofMatrixStarAlgEquiv)
   simp only [linProjMat, ← map_mul, pencilProj_idem huC]
 
 /-- Associated K₀-class `[idemToProj (P(a))]_0 ∈ K0Unital A`. -/
@@ -3445,24 +3344,22 @@ private lemma polyK0_zeroAppend {A : Type*} [CStarAlgebra A] [PartialOrder A] [S
       polyK0 a hu := by
   have hu' : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (polyEval (zeroAppend a) z) :=
     fun z hz => by rw [polyEval_zeroAppend]; exact hu z hz
-  set P' : BMat (d + 1) n A := reblock (linProjMat (zeroAppend a))
-  set P : BMat d n A := reblock (linProjMat a)
+  set P' : Mat ((d + 1) + 1) (Mat n A) := (matMulEquiv _ _).symm (linProjMat (zeroAppend a))
+  set P : Mat (d + 1) (Mat n A) := (matMulEquiv _ _).symm (linProjMat a)
   obtain ⟨hUL, hcol⟩ := pencilProj_zeroAppend_blocks a hu
   change ∀ (r c : Fin (d + 1)), P' r.castSucc c.castSucc = P r c at hUL
   change ∀ (r : Fin (d + 1 + 1)), P' r (Fin.last (d + 1)) = 0 at hcol
   have hP'2 : P' * P' = P' := by
-    have h := congrArg reblock (linProjMat_idem (zeroAppend a) hu')
-    have : reblock (linProjMat (zeroAppend a) * linProjMat (zeroAppend a)) = P' * P' := by
-      change unblockEquiv.symm (linProjMat (zeroAppend a) * linProjMat (zeroAppend a)) = _
-      exact map_mul unblockEquiv.symm _ _
+    have h := congrArg (matMulEquiv _ _).symm (linProjMat_idem (zeroAppend a) hu')
+    have : (matMulEquiv _ _).symm (linProjMat (zeroAppend a) * linProjMat (zeroAppend a)) = P' * P' :=
+      map_mul (matMulEquiv _ _).symm _ _
     rwa [this] at h
   have hP2 : P * P = P := by
-    have h := congrArg reblock (linProjMat_idem a hu)
-    have : reblock (linProjMat a * linProjMat a) = P * P := by
-      change unblockEquiv.symm (linProjMat a * linProjMat a) = _
-      exact map_mul unblockEquiv.symm _ _
+    have h := congrArg (matMulEquiv _ _).symm (linProjMat_idem a hu)
+    have : (matMulEquiv _ _).symm (linProjMat a * linProjMat a) = P * P :=
+      map_mul (matMulEquiv _ _).symm _ _
     rwa [this] at h
-  let bt : unitInterval → BMat (d + 1) n A := fun t =>
+  let bt : unitInterval → Mat ((d + 1) + 1) (Mat n A) := fun t =>
     Matrix.of fun r c =>
       if hr : r.val < d + 1 then
         if hc : c.val < d + 1 then P ⟨r.val, hr⟩ ⟨c.val, hc⟩ else 0
@@ -3505,14 +3402,14 @@ private lemma polyK0_zeroAppend {A : Type*} [CStarAlgebra A] [PartialOrder A] [S
     · exact continuous_const
     · exact (Complex.continuous_ofReal.comp continuous_subtype_val).smul continuous_const
     · exact continuous_const
-  let et : unitInterval → Mat ((d + 1 + 1) * n) A := fun t => unblock (bt t)
-  have het_cont : Continuous et := continuous_unblock.comp hbt_cont
+  let et : unitInterval → Mat ((d + 1 + 1) * n) A := fun t => matMulEquiv _ _ (bt t)
+  have het_cont : Continuous et := (continuous_matMulEquiv _ _).comp hbt_cont
   have het_idem : ∀ t, et t * et t = et t := fun t => by
-    change unblock (bt t) * unblock (bt t) = unblock (bt t)
+    change matMulEquiv _ _ (bt t) * matMulEquiv _ _ (bt t) = matMulEquiv _ _ (bt t)
     rw [← map_mul, hbt_idem t]
   have he1 : et 1 = linProjMat (zeroAppend a) := by
-    rw [← unblock_reblock (linProjMat (zeroAppend a))]
-    refine congrArg unblock (Matrix.ext fun r c => ?_)
+    rw [← (matMulEquiv _ _).apply_symm_apply (linProjMat (zeroAppend a))]
+    refine congrArg (matMulEquiv _ _) (Matrix.ext fun r c => ?_)
     change bt 1 r c = P' r c
     by_cases hr : r.val < d + 1 <;> by_cases hc : c.val < d + 1
     · simp only [bt, Matrix.of_apply, hr, hc, ↓reduceDIte]
@@ -3625,25 +3522,23 @@ private lemma polyK0_shiftAppend {A : Type*} [CStarAlgebra A] [PartialOrder A] [
         by rw [smul_mul_smul_comm, inv_mul_cancel₀ hzn, one_smul, mul_one]⟩
     rw [show z • polyEval a z = (z • (1 : Mat n A)) * polyEval a z by rw [smul_mul_assoc, one_mul]]
     exact hzu.mul (hu z hz)
-  set P'' : BMat (d + 1) n A := reblock (linProjMat (shiftAppend a))
-  set P : BMat d n A := reblock (linProjMat a)
+  set P'' : Mat ((d + 1) + 1) (Mat n A) := (matMulEquiv _ _).symm (linProjMat (shiftAppend a))
+  set P : Mat (d + 1) (Mat n A) := (matMulEquiv _ _).symm (linProjMat a)
   obtain ⟨h00, hcol, hLR⟩ := pencilProj_shiftAppend_blocks a hu
   change P'' 0 0 = 1 at h00
   change ∀ r : Fin (d + 1), P'' r.succ 0 = 0 at hcol
   change ∀ (r c : Fin (d + 1)), P'' r.succ c.succ = P r c at hLR
   have hP''2 : P'' * P'' = P'' := by
-    have h := congrArg reblock (linProjMat_idem (shiftAppend a) hu'')
-    have : reblock (linProjMat (shiftAppend a) * linProjMat (shiftAppend a)) = P'' * P'' := by
-      change unblockEquiv.symm (linProjMat (shiftAppend a) * linProjMat (shiftAppend a)) = _
-      exact map_mul unblockEquiv.symm _ _
+    have h := congrArg (matMulEquiv _ _).symm (linProjMat_idem (shiftAppend a) hu'')
+    have : (matMulEquiv _ _).symm (linProjMat (shiftAppend a) * linProjMat (shiftAppend a)) = P'' * P'' :=
+      map_mul (matMulEquiv _ _).symm _ _
     rwa [this] at h
   have hP2 : P * P = P := by
-    have h := congrArg reblock (linProjMat_idem a hu)
-    have : reblock (linProjMat a * linProjMat a) = P * P := by
-      change unblockEquiv.symm (linProjMat a * linProjMat a) = _
-      exact map_mul unblockEquiv.symm _ _
+    have h := congrArg (matMulEquiv _ _).symm (linProjMat_idem a hu)
+    have : (matMulEquiv _ _).symm (linProjMat a * linProjMat a) = P * P :=
+      map_mul (matMulEquiv _ _).symm _ _
     rwa [this] at h
-  let bt : unitInterval → BMat (d + 1) n A := fun t =>
+  let bt : unitInterval → Mat ((d + 1) + 1) (Mat n A) := fun t =>
     Matrix.of fun r c =>
       if hr : r.val = 0 then
         if hc : c.val = 0 then 1 else (t.1 : ℂ) • P'' 0 c
@@ -3684,14 +3579,14 @@ private lemma polyK0_shiftAppend {A : Type*} [CStarAlgebra A] [PartialOrder A] [
     · exact (Complex.continuous_ofReal.comp continuous_subtype_val).smul continuous_const
     · exact continuous_const
     · exact continuous_const
-  let et : unitInterval → Mat ((d + 1 + 1) * n) A := fun t => unblock (bt t)
-  have het_cont : Continuous et := continuous_unblock.comp hbt_cont
+  let et : unitInterval → Mat ((d + 1 + 1) * n) A := fun t => matMulEquiv _ _ (bt t)
+  have het_cont : Continuous et := (continuous_matMulEquiv _ _).comp hbt_cont
   have het_idem : ∀ t, et t * et t = et t := fun t => by
-    change unblock (bt t) * unblock (bt t) = unblock (bt t)
+    change matMulEquiv _ _ (bt t) * matMulEquiv _ _ (bt t) = matMulEquiv _ _ (bt t)
     rw [← map_mul, hbt_idem t]
   have he1 : et 1 = linProjMat (shiftAppend a) := by
-    rw [← unblock_reblock (linProjMat (shiftAppend a))]
-    refine congrArg unblock (Matrix.ext fun r c => ?_)
+    rw [← (matMulEquiv _ _).apply_symm_apply (linProjMat (shiftAppend a))]
+    refine congrArg (matMulEquiv _ _) (Matrix.ext fun r c => ?_)
     change bt 1 r c = P'' r c
     by_cases hr : r.val = 0 <;> by_cases hc : c.val = 0
     · have hrb : r = (0 : Fin (d + 1 + 1)) := Fin.ext hr
@@ -3802,10 +3697,10 @@ private lemma polyK0_bottCoeffs {A : Type*} [CStarAlgebra A] [PartialOrder A] [S
         (loop_idem_mul_inv hp.isIdempotentElem.eq hzn).1,
         (loop_idem_mul_inv hp.isIdempotentElem.eq hzn).2⟩) =
       K0Unital.classOf p hp := by
-  have hEq : linProjMat (bottCoeffs p) = unblock (linDiagBlock 1 n p 0) :=
+  have hEq : linProjMat (bottCoeffs p) = matMulEquiv _ _ (linDiagBlock 1 n p 0) :=
     pencilProj_bottCoeffs_eq p hp
   have hcast : n + n = (1 + 1) * n := by ring
-  have hdiag : unblock (linDiagBlock 1 n p 0) = castMat hcast (diagSum p (0 : Mat n A)) := by
+  have hdiag : matMulEquiv _ _ (linDiagBlock 1 n p 0) = castMat hcast (diagSum p (0 : Mat n A)) := by
     ext x y
     set rx := finProdFinEquiv.symm x
     set ry := finProdFinEquiv.symm y
@@ -4288,23 +4183,24 @@ theorem bottMapUnital_injective (A : Type*) [CStarAlgebra A] :
     have hseg_u : ∀ (s : unitInterval) (z : ℂ), ‖z‖ = 1 → IsUnit (polyEval (seg s) z) :=
       fun s => isUnit_polyEval_of_laurent_close (γ (ts i.castSucc)) (seg s) (hseg_close s)
     let aP : unitInterval → CStarMatrix (Fin ((2 * d + 1) * k)) (Fin ((2 * d + 1) * k)) A :=
-      fun s => CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA (seg s)))
+      fun s => CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA (seg s)))
     let bP : unitInterval → CStarMatrix (Fin ((2 * d + 1) * k)) (Fin ((2 * d + 1) * k)) A :=
-      fun _ => CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (A := A) (2 * d) k))
+      fun _ => CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (A := A) (2 * d) k))
     have haP_cont : Continuous aP := by
-      refine CStarMatrix.ofMatrixL.continuous.comp (continuous_unblock.comp ?_)
-      refine continuous_pi fun r => continuous_pi fun c => ?_
-      by_cases hr : r.val = 0
-      · simp only [linA, Matrix.of_apply, hr, ↓reduceIte, seg]
-        exact ((Complex.continuous_ofReal.comp (continuous_const.sub continuous_subtype_val)).smul continuous_const).add
-          ((Complex.continuous_ofReal.comp continuous_subtype_val).smul continuous_const)
-      · simp only [linA, Matrix.of_apply, hr, ↓reduceIte]; exact continuous_const
+      have hlin : Continuous (fun s : unitInterval => linA (seg s)) := by
+        refine continuous_pi fun r => continuous_pi fun c => ?_
+        by_cases hr : r.val = 0
+        · simp only [linA, Matrix.of_apply, hr, ↓reduceIte, seg]
+          exact ((Complex.continuous_ofReal.comp (continuous_const.sub continuous_subtype_val)).smul continuous_const).add
+            ((Complex.continuous_ofReal.comp continuous_subtype_val).smul continuous_const)
+        · simp only [linA, Matrix.of_apply, hr, ↓reduceIte]; exact continuous_const
+      exact CStarMatrix.ofMatrixL.continuous.comp ((continuous_matMulEquiv (2 * d + 1) k).comp hlin)
     have huP : ∀ s z, ‖z‖ = 1 → IsUnit (aP s + z • bP s) := fun s z hz => by
-      have hsum : aP s + z • bP s = CStarMatrix.ofMatrixStarAlgEquiv (unblock (linPolyB (seg s) z)) := by
+      have hsum : aP s + z • bP s = CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linPolyB (seg s) z)) := by
         simp [aP, bP, linPolyB, map_add, map_smul]
       rw [hsum]
       exact ((isUnit_linPolyB_iff (seg s) z).mpr (hseg_u s z hz)).map
-        (unblockEquiv.trans CStarMatrix.ofMatrixStarAlgEquiv)
+        ((matMulEquiv _ _).trans CStarMatrix.ofMatrixStarAlgEquiv)
     have hcont_proj := continuous_pencilProj_of_path aP bP haP_cont continuous_const huP
     let et : unitInterval → Mat ((2 * d + 1) * k) A := fun s => linProjMat (seg s)
     have het_cont : Continuous et := CStarMatrix.ofMatrixL.symm.continuous.comp hcont_proj
@@ -4649,19 +4545,6 @@ private lemma polarMat_diagSum {R : Type*}
       (CStarMatrix.ofMatrixStarAlgEquiv.symm (polarCStar hg₂.unit).1)
   rw [hval, hφ_apply, StarAlgEquiv.symm_apply_apply]
 
-private noncomputable def circleConstHom (A : Type*) [CStarAlgebra A] : A →⋆ₐ[ℂ] C(Circle, A) where
-  toFun a := ContinuousMap.const Circle a
-  map_one' := rfl
-  map_mul' _ _ := rfl
-  map_zero' := rfl
-  map_add' _ _ := rfl
-  map_star' _ := rfl
-  commutes' _ := rfl
-
-private lemma continuous_circleConstHom (A : Type*) [CStarAlgebra A] :
-    Continuous (circleConstHom A) :=
-  ContinuousMap.continuous_of_continuous_uncurry _ continuous_fst
-
 /-- The winding-number unitary `z ↦ z^d • 1_n` in `unitary (Mat n C(Circle, A))`. -/
 private noncomputable def circlePowLoop (A : Type*) [CStarAlgebra A] (d : ℕ) : C(Circle, A) :=
   { toFun := fun z => ((z : ℂ) ^ d) • (1 : A)
@@ -4855,12 +4738,12 @@ private lemma continuous_circleCStarMatEquiv (A : Type*) [CStarAlgebra A]
       (CStarMatrix.ofMatrixL.symm.continuous.comp continuous_eval)))
 
 private lemma isUnit_unblock_of_isUnit {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
-    {d n : ℕ} {M : BMat d n A} (hM : IsUnit M) : IsUnit (unblock M) := by
+    {d n : ℕ} {M : Mat (d + 1) (Mat n A)} (hM : IsUnit M) : IsUnit (matMulEquiv _ _ M) := by
   obtain ⟨N, h1, h2⟩ := isUnit_iff_exists.mp hM
-  refine isUnit_iff_exists.mpr ⟨unblock N, ?_, ?_⟩
-  · change unblockEquiv M * unblockEquiv N = 1
+  refine isUnit_iff_exists.mpr ⟨matMulEquiv _ _ N, ?_, ?_⟩
+  · change (matMulEquiv _ _) M * (matMulEquiv _ _) N = 1
     rw [← map_mul, h1, map_one]
-  · change unblockEquiv N * unblockEquiv M = 1
+  · change (matMulEquiv _ _) N * (matMulEquiv _ _) M = 1
     rw [← map_mul, h2, map_one]
 
 private lemma isUnit_cstarMat_of_isUnit {A : Type*} [CStarAlgebra A] [PartialOrder A]
@@ -4944,8 +4827,8 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
     rw [polyEval_eq_zpow_mul_laurentLoop a z]
     have hzu : IsUnit (((z : ℂ) ^ d) • (1 : Mat n A)) :=
       isUnit_iff_exists.mpr ⟨((z : ℂ) ^ d)⁻¹ • 1,
-        by rw [smul_mul_smul_comm, mul_inv_cancel₀ (pow_ne_zero d (circle_coe_ne_zero z)), one_smul, mul_one],
-        by rw [smul_mul_smul_comm, inv_mul_cancel₀ (pow_ne_zero d (circle_coe_ne_zero z)), one_smul, mul_one]⟩
+        by rw [smul_mul_smul_comm, mul_inv_cancel₀ (pow_ne_zero d (Circle.coe_ne_zero z)), one_smul, mul_one],
+        by rw [smul_mul_smul_comm, inv_mul_cancel₀ (pow_ne_zero d (Circle.coe_ne_zero z)), one_smul, mul_one]⟩
     rw [show ((z : ℂ) ^ d) • evalMat z (laurentLoop a) =
       (((z : ℂ) ^ d) • (1 : Mat n A)) * evalMat z (laurentLoop a) by rw [smul_mul_assoc, one_mul]]
     exact hzu.mul (hlaur_pt z)
@@ -4961,44 +4844,44 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
       K1Unital.classOf u := by
     let F1 : unitInterval → Mat m C(Circle, A) := fun t =>
       Matrix.of fun p q =>
-        { toFun := fun z => unblock (((1 : BMat (2 * d) n A) + (t.1 : ℂ) • linN1 a (z : ℂ)) *
-            linPolyB a (z : ℂ) * ((1 : BMat (2 * d) n A) + (t.1 : ℂ) • linNR (2 * d) n (z : ℂ))) p q
+        { toFun := fun z => matMulEquiv _ _ (((1 : Mat ((2 * d) + 1) (Mat n A)) + (t.1 : ℂ) • linN1 a (z : ℂ)) *
+            linPolyB a (z : ℂ) * ((1 : Mat ((2 * d) + 1) (Mat n A)) + (t.1 : ℂ) • linNR (2 * d) n (z : ℂ))) p q
           continuous_toFun := by
             have hcv : Continuous (fun z : Circle => (z : ℂ)) := continuous_subtype_val
-            have hc1 : Continuous fun z : Circle => (1 : BMat (2 * d) n A) + (t.1 : ℂ) • linN1 a (z : ℂ) :=
+            have hc1 : Continuous fun z : Circle => (1 : Mat ((2 * d) + 1) (Mat n A)) + (t.1 : ℂ) • linN1 a (z : ℂ) :=
               continuous_const.add ((continuous_const : Continuous fun _ : Circle => (t.1 : ℂ)).smul
                 (continuous_linN1 a hcv))
             have hc2 : Continuous fun z : Circle => linPolyB a (z : ℂ) :=
               continuous_const.add (hcv.smul continuous_const)
-            have hc3 : Continuous fun z : Circle => (1 : BMat (2 * d) n A) + (t.1 : ℂ) • linNR (2 * d) n (z : ℂ) :=
+            have hc3 : Continuous fun z : Circle => (1 : Mat ((2 * d) + 1) (Mat n A)) + (t.1 : ℂ) • linNR (2 * d) n (z : ℂ) :=
               continuous_const.add ((continuous_const : Continuous fun _ : Circle => (t.1 : ℂ)).smul
                 (continuous_linNR (A := A) (2 * d) n hcv))
             exact (continuous_apply q).comp ((continuous_apply p).comp
-              (continuous_unblock.comp ((hc1.mul hc2).mul hc3))) }
+              ((continuous_matMulEquiv _ _).comp ((hc1.mul hc2).mul hc3))) }
     have hF1_cont : Continuous F1 := by
       refine continuous_pi fun p => continuous_pi fun q =>
         ContinuousMap.continuous_of_continuous_uncurry _ ?_
       have hc1 : Continuous fun tz : unitInterval × Circle =>
-          (1 : BMat (2 * d) n A) + (tz.1.1 : ℂ) • linN1 a (tz.2 : ℂ) :=
+          (1 : Mat ((2 * d) + 1) (Mat n A)) + (tz.1.1 : ℂ) • linN1 a (tz.2 : ℂ) :=
         continuous_const.add ((Complex.continuous_ofReal.comp (continuous_subtype_val.comp continuous_fst)).smul
           (continuous_linN1 a (continuous_subtype_val.comp continuous_snd)))
       have hc2 : Continuous fun tz : unitInterval × Circle => linPolyB a (tz.2 : ℂ) :=
         continuous_const.add ((continuous_subtype_val.comp continuous_snd).smul continuous_const)
       have hc3 : Continuous fun tz : unitInterval × Circle =>
-          (1 : BMat (2 * d) n A) + (tz.1.1 : ℂ) • linNR (2 * d) n (tz.2 : ℂ) :=
+          (1 : Mat ((2 * d) + 1) (Mat n A)) + (tz.1.1 : ℂ) • linNR (2 * d) n (tz.2 : ℂ) :=
         continuous_const.add ((Complex.continuous_ofReal.comp (continuous_subtype_val.comp continuous_fst)).smul
           (continuous_linNR (A := A) (2 * d) n (continuous_subtype_val.comp continuous_snd)))
       exact (continuous_apply q).comp ((continuous_apply p).comp
-        (continuous_unblock.comp ((hc1.mul hc2).mul hc3)))
+        ((continuous_matMulEquiv _ _).comp ((hc1.mul hc2).mul hc3)))
     have hF1_u : ∀ t : unitInterval, IsUnit (CStarMatrix.ofMatrixStarAlgEquiv (F1 t)) := fun t => by
       refine (isUnit_circleMat_iff (F1 t)).mpr fun z => ?_
-      have hE : IsUnit ((1 : BMat (2 * d) n A) + (t.1 : ℂ) • linN1 a (z : ℂ)) :=
+      have hE : IsUnit ((1 : Mat ((2 * d) + 1) (Mat n A)) + (t.1 : ℂ) • linN1 a (z : ℂ)) :=
         isUnit_iff_exists.mpr ⟨1 - (t.1 : ℂ) • linN1 a (z : ℂ),
           by simp only [mul_sub, add_mul, one_mul, mul_one, smul_mul_smul_comm, linN1_mul_self,
             smul_zero, add_zero, add_sub_cancel_right],
           by simp only [sub_mul, mul_add, one_mul, mul_one, smul_mul_smul_comm, linN1_mul_self,
             smul_zero, sub_zero, sub_add_cancel]⟩
-      have hR : IsUnit ((1 : BMat (2 * d) n A) + (t.1 : ℂ) • linNR (2 * d) n (z : ℂ)) :=
+      have hR : IsUnit ((1 : Mat ((2 * d) + 1) (Mat n A)) + (t.1 : ℂ) • linNR (2 * d) n (z : ℂ)) :=
         isUnit_iff_exists.mpr ⟨1 - (t.1 : ℂ) • linNR (2 * d) n (z : ℂ),
           by simp only [mul_sub, add_mul, one_mul, mul_one, smul_mul_smul_comm, linNR_mul_self,
             smul_zero, add_zero, add_sub_cancel_right],
@@ -5008,13 +4891,13 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
     have hj1 := joined_polarMat_of_path ⟨F1, hF1_cont⟩ hF1_u
     let F2 : unitInterval → Mat m C(Circle, A) := fun t =>
       Matrix.of fun p q =>
-        { toFun := fun z => unblock (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 -
+        { toFun := fun z => matMulEquiv _ _ (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 -
             (((1 - t.1 : ℝ) : ℂ) * (z : ℂ)) • linS (2 * d) n) p q
           continuous_toFun := by
             have hcv : Continuous (fun z : Circle => (z : ℂ)) := continuous_subtype_val
             have hcp := continuous_linDiagBlock a hcv
             exact (continuous_apply q).comp ((continuous_apply p).comp
-              (continuous_unblock.comp (hcp.sub ((continuous_const.mul hcv).smul continuous_const)))) }
+              ((continuous_matMulEquiv _ _).comp (hcp.sub ((continuous_const.mul hcv).smul continuous_const)))) }
     have hF2_cont : Continuous F2 := by
       refine continuous_pi fun p => continuous_pi fun q =>
         ContinuousMap.continuous_of_continuous_uncurry _ ?_
@@ -5026,15 +4909,15 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
           ((1 - tz.1.1 : ℝ) : ℂ) * (tz.2 : ℂ) :=
         (Complex.continuous_ofReal.comp (continuous_const.sub (continuous_subtype_val.comp continuous_fst))).mul hcv
       exact (continuous_apply q).comp ((continuous_apply p).comp
-        (continuous_unblock.comp (hcp.sub (hcw.smul continuous_const))))
+        ((continuous_matMulEquiv _ _).comp (hcp.sub (hcw.smul continuous_const))))
     have hF2_u : ∀ t : unitInterval, IsUnit (CStarMatrix.ofMatrixStarAlgEquiv (F2 t)) := fun t => by
       refine (isUnit_circleMat_iff (F2 t)).mpr fun z => ?_
       have hfac : linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 -
           (((1 - t.1 : ℝ) : ℂ) * (z : ℂ)) • linS (2 * d) n =
           linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 *
-            ((1 : BMat (2 * d) n A) - (((1 - t.1 : ℝ) : ℂ) * (z : ℂ)) • linS (2 * d) n) := by
+            ((1 : Mat ((2 * d) + 1) (Mat n A)) - (((1 - t.1 : ℝ) : ℂ) * (z : ℂ)) • linS (2 * d) n) := by
         rw [mul_sub, mul_one, mul_smul_comm, linDiagBlock_mul_linS]
-      change IsUnit (unblock (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 - _))
+      change IsUnit (matMulEquiv _ _ (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 - _))
       rw [hfac]
       exact isUnit_unblock_of_isUnit
         ((isUnit_linDiagBlock_one (hpoly_u z)).mul
@@ -5044,16 +4927,16 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
       ext p q z; simp [F1, linPolyLoop]
     have hF1_1 : F1 1 = F2 0 := by
       ext p q z
-      change unblock (((1 : BMat (2 * d) n A) + ((1 : ℝ) : ℂ) • linN1 a (z : ℂ)) *
-          linPolyB a (z : ℂ) * ((1 : BMat (2 * d) n A) + ((1 : ℝ) : ℂ) • linNR (2 * d) n (z : ℂ))) p q =
-        unblock (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 -
+      change matMulEquiv _ _ (((1 : Mat ((2 * d) + 1) (Mat n A)) + ((1 : ℝ) : ℂ) • linN1 a (z : ℂ)) *
+          linPolyB a (z : ℂ) * ((1 : Mat ((2 * d) + 1) (Mat n A)) + ((1 : ℝ) : ℂ) • linNR (2 * d) n (z : ℂ))) p q =
+        matMulEquiv _ _ (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 -
           (((1 - (0 : ℝ) : ℝ) : ℂ) * (z : ℂ)) • linS (2 * d) n) p q
       simp only [Complex.ofReal_one, one_smul, sub_zero, one_mul, linE1_mul_linPolyB_mul_linR]
     have hF2_1 : F2 1 = castMat (show n + (2 * d) * n = m by dsimp [m]; ring)
         (diagSum ((circlePowUnitary A d n).1 * laurentLoop a) (1 : Mat ((2 * d) * n) C(Circle, A))) := by
       ext p q z
       have hblk : F2 1 p q z =
-          unblock (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1) p q := by
+          matMulEquiv _ _ (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1) p q := by
         simp [F2]
       rw [hblk, unblock_linDiagBlock_one]
       have hpe : polyEval a (z : ℂ) =
@@ -5184,11 +5067,11 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
           rw [classOf_circlePowUnitary, show K1Unital.classOf (polarMat (laurentLoop a) hlaur_u) =
             K1Unital.classOf u from Quotient.sound (UOneEq.of_joined hjoined_u.symm)]
   let R := CStarMatrix (Fin m) (Fin m) A
-  let aR : R := CStarMatrix.ofMatrixStarAlgEquiv (unblock (linA a))
-  let bR : R := CStarMatrix.ofMatrixStarAlgEquiv (unblock (linB (2 * d) n))
+  let aR : R := CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linA a))
+  let bR : R := CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linB (2 * d) n))
   have hab_u : ∀ z : ℂ, ‖z‖ = 1 → IsUnit (aR + z • bR) := fun z hz => by
     let zc : Circle := ⟨z, by change z ∈ Metric.sphere (0 : ℂ) 1; exact mem_sphere_zero_iff_norm.mpr hz⟩
-    have hEq : aR + z • bR = CStarMatrix.ofMatrixStarAlgEquiv (unblock (linPolyB a (zc : ℂ))) := by
+    have hEq : aR + z • bR = CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linPolyB a (zc : ℂ))) := by
       simp only [aR, bR, linPolyB, ← map_smul, ← map_add]; rfl
     rw [hEq]
     exact isUnit_cstarMat_of_isUnit (isUnit_unblock_of_isUnit (hL_u_pt zc))
@@ -5196,7 +5079,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
   let u0 : (C(Circle, R))ˣ := Units.map eCM.symm.toMonoidHom hL_loop_u.unit
   have hu0_val : ∀ z : Circle, u0.val z = aR + (z : ℂ) • bR := fun z => by
     change CStarMatrix.ofMatrixStarAlgEquiv (Matrix.of fun p q =>
-      unblock (linPolyB a (z : ℂ)) p q) = _
+      matMulEquiv _ _ (linPolyB a (z : ℂ)) p q) = _
     simp only [aR, bR, linPolyB, ← map_smul, ← map_add]
     rfl
   obtain ⟨hW_u, hP_idem, u1, hu1_val, hju01⟩ := joined_pencil_to_proj_loop hab_u u0 hu0_val
@@ -5208,16 +5091,16 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
     { val := ⟨fun z => (1 - P) + (z : ℂ) • P,
         continuous_const.add (continuous_subtype_val.smul continuous_const)⟩
       inv := ⟨fun z => (1 - P) + (z : ℂ)⁻¹ • P,
-        continuous_const.add ((continuous_subtype_val.inv₀ circle_coe_ne_zero).smul continuous_const)⟩
-      val_inv := ContinuousMap.ext fun z => (loop_idem_mul_inv hP_idem (circle_coe_ne_zero z)).1
-      inv_val := ContinuousMap.ext fun z => (loop_idem_mul_inv hP_idem (circle_coe_ne_zero z)).2 }
+        continuous_const.add ((continuous_subtype_val.inv₀ Circle.coe_ne_zero).smul continuous_const)⟩
+      val_inv := ContinuousMap.ext fun z => (loop_idem_mul_inv hP_idem (Circle.coe_ne_zero z)).1
+      inv_val := ContinuousMap.ext fun z => (loop_idem_mul_inv hP_idem (Circle.coe_ne_zero z)).2 }
   let u_p : (C(Circle, R))ˣ :=
     { val := ⟨fun z => (1 - pR) + (z : ℂ) • pR,
         continuous_const.add (continuous_subtype_val.smul continuous_const)⟩
       inv := ⟨fun z => (1 - pR) + (z : ℂ)⁻¹ • pR,
-        continuous_const.add ((continuous_subtype_val.inv₀ circle_coe_ne_zero).smul continuous_const)⟩
-      val_inv := ContinuousMap.ext fun z => (loop_idem_mul_inv hpR.isIdempotentElem.eq (circle_coe_ne_zero z)).1
-      inv_val := ContinuousMap.ext fun z => (loop_idem_mul_inv hpR.isIdempotentElem.eq (circle_coe_ne_zero z)).2 }
+        continuous_const.add ((continuous_subtype_val.inv₀ Circle.coe_ne_zero).smul continuous_const)⟩
+      val_inv := ContinuousMap.ext fun z => (loop_idem_mul_inv hpR.isIdempotentElem.eq (Circle.coe_ne_zero z)).1
+      inv_val := ContinuousMap.ext fun z => (loop_idem_mul_inv hpR.isIdempotentElem.eq (Circle.coe_ne_zero z)).2 }
   let constW : (C(Circle, R))ˣ :=
     { val := ContinuousMap.const Circle W
       inv := ContinuousMap.const Circle (hW_u.unit⁻¹ : Rˣ).val
@@ -5239,7 +5122,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
         rw [hpR.isSelfAdjoint.star_eq]⟩
   let wMat : unitary (Mat m A) := polarMat (CStarMatrix.ofMatrixStarAlgEquiv.symm W)
     (by simpa using hW_u)
-  let wConst : unitary (Mat m C(Circle, A)) := unitaryMapMat (circleConstHom A) wMat
+  let wConst : unitary (Mat m C(Circle, A)) := unitaryMapMat (circleConst A) wMat
   have hlin_path2 : K1Unital.classOf linU =
       K1Unital.classOf wConst + bottMapUnital A (K0Unital.classOf pMat hpMat) := by
     obtain ⟨γ⟩ := hju0p
@@ -5261,7 +5144,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
       rw [γ.source]
       exact eCM.apply_symm_apply _
     have heCM_constW : eCM constW.1 =
-        cstarMatLiftHom (circleConstHom A) m W := by
+        cstarMatLiftHom (circleConst A) m W := by
       apply CStarMatrix.ofMatrixStarAlgEquiv.symm.injective
       ext i j z; rfl
     have heCM_up : eCM u_p.1 =
@@ -5279,7 +5162,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
       let bUU : (CStarMatrix (Fin m) (Fin m) C(Circle, A))ˣ :=
         Units.mk bU.1 (star bU.1) (Unitary.mem_iff.mp bU.2).2 (Unitary.mem_iff.mp bU.2).1
       let gW : (CStarMatrix (Fin m) (Fin m) C(Circle, A))ˣ :=
-        Units.map (cstarMatLiftHom (circleConstHom A) m).toMonoidHom hW_u.unit
+        Units.map (cstarMatLiftHom (circleConst A) m).toMonoidHom hW_u.unit
       have hfac : (hγC_u 1).unit = gW * bUU := Units.ext (by
         change eCM (γ 1).1 = gW.1 * bU.1
         rw [γ.target, Units.val_mul, map_mul, heCM_constW, heCM_up]; rfl)
@@ -5288,7 +5171,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
         wConst.1 * (bottLoop pMat hpMat).1
       rw [hfac, polarCStar_mul_unitary, polarCStar_map_starAlgHom]
       change CStarMatrix.ofMatrixStarAlgEquiv.symm
-        (cstarMatLiftHom (circleConstHom A) m (polarCStar hW_u.unit).1 *
+        (cstarMatLiftHom (circleConst A) m (polarCStar hW_u.unit).1 *
           CStarMatrix.ofMatrixStarAlgEquiv (bottLoop pMat hpMat).1) = _
       rw [map_mul, StarAlgEquiv.symm_apply_apply]
       rfl
@@ -5316,7 +5199,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
     rw [hwev] at hev
     exact hev.symm
   have hwc0 : K1Unital.classOf wConst = 0 := by
-    have := congrArg (K1Unital.map (circleConstHom A) (continuous_circleConstHom A)) hw0
+    have := congrArg (K1Unital.map (circleConst A) ((ContinuousMap.continuous_of_continuous_uncurry _ continuous_fst))) hw0
     rw [K1Unital.map_classOf, map_zero] at this
     exact this
   rw [hwc0, zero_add] at hsum_eq

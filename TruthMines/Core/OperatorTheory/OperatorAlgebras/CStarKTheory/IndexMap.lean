@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Hom
-public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.ComplexK
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.Stability
 
 import Mathlib.Topology.Instances.Matrix
 
@@ -318,21 +318,6 @@ private lemma reindex_beta4_diagSum {R : Type*} [Ring R] [StarRing R] [Algebra �
         Equiv.refl_apply, Equiv.trans_apply, Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr,
         diagSum_inl_inl, diagSum_inr_inr, diagSum_inl_inr, diagSum_inr_inl]
 
-private lemma classOf_unitary_conj {R : Type*} [Ring R] [StarRing R] [Algebra ℂ R] {n : ℕ}
-    (u : unitary (Mat n R)) (p : Mat n R) (hp : IsStarProjection p) :
-    K0Unital.classOf (u.1 * p * star u.1) (isStarProjection_conj_unitary hp u) =
-      K0Unital.classOf p hp := by
-  have hv : MvNEq p (u.1 * p * star u.1) :=
-    ⟨u.1 * p, by
-      rw [star_mul, hp.2.star_eq, mul_assoc, ← mul_assoc (star u.1) u.1 p,
-        (Unitary.mem_iff.mp u.2).1, one_mul, hp.1.eq],
-     by
-      calc (u.1 * p) * star (u.1 * p)
-          = u.1 * (p * p) * star u.1 := by rw [star_mul, hp.2.star_eq]; simp only [mul_assoc]
-        _ = u.1 * p * star u.1 := by rw [hp.1.eq]⟩
-  exact (congrArg K0Unital.of (Quotient.sound
-    (ProjZeroEq.of_mvNEq hp (isStarProjection_conj_unitary hp u) hv))).symm
-
 private lemma unitary_lift_pathComponentOne_mat {C D : Type*} [CStarAlgebra C] [CStarAlgebra D]
     {π : C →⋆ₐ[ℂ] D} (hπ : Function.Surjective π) {k : ℕ}
     {u : unitary (Mat k D)} (hu : u ∈ pathComponent 1) :
@@ -641,7 +626,7 @@ lemma classOfSubScalar_complex_unitary_conj {R : Type*}
   change K0Unital.classOf (vR.1 * p * star vR.1) _ -
       K0Unital.classOf (mapMat k (unitizationScalarHom R) (vR.1 * p * star vR.1)) _ =
     K0Unital.classOf p hp - K0Unital.classOf (mapMat k (unitizationScalarHom R) p) _
-  have h1 := classOf_unitary_conj vR p hp
+  have h1 := classOf_unitary_conj vR hp
   let vS := unitaryMapMat (unitizationScalarHom R) vR
   have h2_eq : mapMat k (unitizationScalarHom R) (vR.1 * p * star vR.1) =
       vS.1 * mapMat k (unitizationScalarHom R) p * star vS.1 := by
@@ -649,7 +634,7 @@ lemma classOfSubScalar_complex_unitary_conj {R : Type*}
   have h2 : K0Unital.classOf (mapMat k (unitizationScalarHom R) (vR.1 * p * star vR.1))
       (IsStarProjection.map (isStarProjection_conj_unitary hp vR) _) =
       K0Unital.classOf (mapMat k (unitizationScalarHom R) p) (IsStarProjection.map hp _) := by
-    have := classOf_unitary_conj vS (mapMat k (unitizationScalarHom R) p) (IsStarProjection.map hp _)
+    have := classOf_unitary_conj vS (IsStarProjection.map hp (mapMat k (unitizationScalarHom R)))
     convert this using 2
   rw [h1, h2]
 
@@ -985,7 +970,7 @@ lemma indexProj_class_indep_lift (hφ : Function.Injective φ) (hex : Function.E
   change K0Unital.classOf p₁ hp₁ - K0Unital.classOf (mapMat _ (unitizationScalarHom I) p₁) _ =
     K0Unital.classOf p₂ hp₂ - K0Unital.classOf (mapMat _ (unitizationScalarHom I) p₂) _
   have hcls : K0Unital.classOf p₂ hp₂ = K0Unital.classOf p₁ hp₁ := by
-    have := classOf_unitary_conj v₀ p₁ hp₁; convert this using 2
+    have := classOf_unitary_conj v₀ hp₁; convert this using 2
   rw [hcls]; congr 2; exact hsc₁.trans hsc₂.symm
 
 noncomputable def indexMapRaw (hφ : Function.Injective φ) (hψ : Function.Surjective ψ)
@@ -1776,7 +1761,6 @@ theorem exact_indexMap_map {φ : I →⋆ₙₐ[ℂ] A} {ψ : A →⋆ₙₐ[ℂ
           (isStarProjection_diagSum (IsStarProjection.one (Mat n (Unitization ℂ A)))
             (IsStarProjection.zero (Mat n (Unitization ℂ A)))) := by
       have := classOf_unitary_conj w
-        (diagSum (1 : Mat n (Unitization ℂ A)) (0 : Mat n (Unitization ℂ A)))
         (isStarProjection_diagSum (IsStarProjection.one (Mat n (Unitization ℂ A)))
           (IsStarProjection.zero (Mat n (Unitization ℂ A))))
       convert this using 2

@@ -792,15 +792,21 @@ lemma toCircle_injective (A : Type*) [NonUnitalCStarAlgebra A] :
   have hne : z ≠ 1 := hz
   simp only [hne, ↓reduceDIte] at this; exact this
 
-/-- Evaluation at `1 : Circle`, as a unital `⋆`-homomorphism `C(Circle, A) →⋆ₐ[ℂ] A`. -/
-noncomputable def circleEvalOne (A : Type*) [CStarAlgebra A] : C(Circle, A) →⋆ₐ[ℂ] A where
-  toFun g := g 1
+/-- Evaluation at `z : Circle`, as a unital `⋆`-homomorphism `C(Circle, A) →⋆ₐ[ℂ] A`.
+Mathlib's `ContinuousMap.evalStarAlgHom` requires `[CommSemiring R]`, so it does not apply to
+general non-commutative C*-algebras. -/
+noncomputable def circleEval (A : Type*) [CStarAlgebra A] (z : Circle) : C(Circle, A) →⋆ₐ[ℂ] A where
+  toFun g := g z
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
   map_add' _ _ := rfl
   map_star' _ := rfl
   commutes' _ := rfl
+
+/-- Evaluation at `1 : Circle`, as a unital `⋆`-homomorphism `C(Circle, A) →⋆ₐ[ℂ] A`. -/
+noncomputable def circleEvalOne (A : Type*) [CStarAlgebra A] : C(Circle, A) →⋆ₐ[ℂ] A :=
+  circleEval A 1
 
 lemma toCircle_exact_evalOne (A : Type*) [CStarAlgebra A] :
     Function.Exact (toCircle A) (circleEvalOne A).toNonUnitalStarAlgHom := by
@@ -841,20 +847,11 @@ lemma toCircle_exact_evalOne (A : Type*) [CStarAlgebra A] :
   · rintro ⟨f, rfl⟩
     exact toCircle_apply_one f
 
-/-- Postcomposition by a unital `⋆`-homomorphism `f : A →⋆ₐ[ℂ] B` on `C(Circle, A)`. -/
-def circleMap {A B : Type*} [CStarAlgebra A] [CStarAlgebra B] (f : A →⋆ₐ[ℂ] B) :
-    C(Circle, A) →⋆ₐ[ℂ] C(Circle, B) where
-  toFun g := ⟨f ∘ g, (map_continuous f).comp g.continuous⟩
-  map_one' := by ext z; exact map_one f
-  map_mul' g h := by ext z; exact map_mul f (g z) (h z)
-  map_zero' := by ext z; exact map_zero f
-  map_add' g h := by ext z; exact map_add f (g z) (h z)
-  map_star' g := by ext z; exact map_star f (g z)
-  commutes' c := by ext z; exact f.commutes c
-
-lemma circleMap_apply {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
-    (f : A →⋆ₐ[ℂ] B) (g : C(Circle, A)) (z : Circle) :
-    circleMap f g z = f (g z) := rfl
+/-- Postcomposition by a unital `⋆`-homomorphism `f : A →⋆ₐ[ℂ] B` on `C(Circle, A)`,
+reusing Mathlib's `ContinuousMap.compStarAlgHom`. -/
+noncomputable def circleMap {A B : Type*} [CStarAlgebra A] [CStarAlgebra B] (f : A →⋆ₐ[ℂ] B) :
+    C(Circle, A) →⋆ₐ[ℂ] C(Circle, B) :=
+  ContinuousMap.compStarAlgHom Circle f (map_continuous f)
 
 lemma circleMap_comp_toCircle {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
     (f : A →⋆ₐ[ℂ] B) :
