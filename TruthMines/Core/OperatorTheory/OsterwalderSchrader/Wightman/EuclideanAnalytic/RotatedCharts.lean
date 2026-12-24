@@ -211,17 +211,20 @@ theorem chartTest_direction_powers {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Eu
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
     simp only [chartTest, ContinuousLinearMap.comp_apply, direction_translate, direction_rotate]
 
-theorem collisionFlat_of_chronological_support {n : ℕ} (φ : Test n)
-    (hφ : tsupport (φ : Tuples n → ℂ) ⊆ {x | strictChronological x}) :
+theorem collisionFlat_of_injective_support {n : ℕ} (φ : Test n)
+    (hφ : ∀ x∈tsupport (φ : Tuples n → ℂ), Function.Injective x) :
     CollisionFlat φ := by
   intro x hx
   obtain ⟨i,j,hij,hx⟩ := hx
-  have hx' : x ∉ tsupport (φ : Tuples n → ℂ) := by
-    intro hxmem
-    have h := (hφ hxmem : strictChronological x)
-    exact hij (h.injective (congrArg (fun y : Euclidean4 => y 0) hx))
+  have hx' : x ∉ tsupport (φ : Tuples n → ℂ) := fun hm => hij (hφ x hm hx)
   refine ⟨image_eq_zero_of_notMem_tsupport hx', fun j => image_eq_zero_of_notMem_tsupport ?_⟩
   exact fun hj => hx' (tsupport_iteratedFDeriv_subset j hj)
+
+theorem collisionFlat_of_chronological_support {n : ℕ} (φ : Test n)
+    (hφ : tsupport (φ : Tuples n → ℂ) ⊆ {x | strictChronological x}) :
+    CollisionFlat φ :=
+  collisionFlat_of_injective_support φ (fun x hx i j h =>
+    (hφ hx : strictChronological x).injective (congrArg (fun y : Euclidean4 => y 0) h))
 
 theorem det_rotation_symm {R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4}
     (hR : LinearMap.det R.toLinearEquiv.toLinearMap = 1) :

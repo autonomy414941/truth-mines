@@ -474,7 +474,7 @@ def insertPhysicalPacketCut {𝕜 : Type*} {m n : ℕ} (center : 𝕜) (q : Fin 
   Fin.append (fun i : Fin m => q (Fin.castAdd n i.rev))
     (Fin.cons center (fun i : Fin n => q (Fin.natAdd m i)))
 
-private theorem packetCut_map {α β : Type*} {m n : ℕ} (f : α → β) (center : α) (q : Fin (m+n) → α) :
+theorem packetCut_map {α β : Type*} {m n : ℕ} (f : α → β) (center : α) (q : Fin (m+n) → α) :
     (fun i => f (insertPhysicalPacketCut (m := m) (n := n) center q i)) =
       insertPhysicalPacketCut (m := m) (n := n) (f center) (fun i => f (q i)) := by
   funext j

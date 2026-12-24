@@ -128,28 +128,27 @@ private theorem ratGL_integral (g : SL(2, ℤ)) :
   rfl
 
 
+/-- The rational matrix underlying an integral nonsingular representative. -/
+theorem ratGL_val (A : Mat2) (hA : A.det ≠ 0) :
+    (ratGL A hA).val = (Int.castRingHom ℚ).mapMatrix A := by
+  unfold ratGL ratMat
+  rfl
+
+/-- An integral refactorization gives the same equality in rational GL₂. -/
+theorem ratGL_mul_refactor (A B : Mat2) (ha : A.det ≠ 0) (hb : B.det ≠ 0)
+    (g z : SL(2, ℤ)) (h : A * (g : Mat2) = (z : Mat2) * B) :
+    ratGL A ha * mapGL ℚ g = mapGL ℚ z * ratGL B hb := by
+  apply Units.ext
+  change ratMat A * ratMat (g : Mat2) = ratMat (z : Mat2) * ratMat B
+  rw [← map_mul, ← map_mul, h]
+
 /-- An integral refactorization transports the same actual cusp point. -/
 theorem rationalCuspTranslate_refactor (A B : Mat2) (ha : A.det ≠ 0) (hb : B.det ≠ 0)
     (g z : SL(2, ℤ)) (h : A * (g : Mat2) = (z : Mat2) * B) (x : ManinCusps) :
     rationalCuspTranslate (ratGL A ha) (maninCuspTranslate (projectiveModularQuotient g) x) =
       maninCuspTranslate (projectiveModularQuotient z) (rationalCuspTranslate (ratGL B hb) x) := by
-  have hg : (g : Mat2).det ≠ 0 := by rw [det_coe]; norm_num
-  have hz : (z : Mat2).det ≠ 0 := by rw [det_coe]; norm_num
-  have hAg : (A * (g : Mat2)).det ≠ 0 := by rw [det_mul]; exact mul_ne_zero ha hg
-  have hzB : ((z : Mat2) * B).det ≠ 0 := by rw [det_mul]; exact mul_ne_zero hz hb
-  have heq (U V : Mat2) (hU : U.det ≠ 0) (hV : V.det ≠ 0) (e : U = V) :
-      ratGL U hU = ratGL V hV := by
-    subst V
-    rfl
-  calc
-    _ = rationalCuspTranslate (ratGL (A * (g : Mat2)) hAg) x := by
-      rw [ratGL_mul A (g : Mat2) ha hg, rationalCuspTranslate_mul,
-        ratGL_integral, rationalCuspTranslate_integral]
-    _ = rationalCuspTranslate (ratGL ((z : Mat2) * B) hzB) x := by
-      rw [heq _ _ hAg hzB h]
-    _ = _ := by
-      rw [ratGL_mul (z : Mat2) B hz hb, rationalCuspTranslate_mul,
-        ratGL_integral, rationalCuspTranslate_integral]
+  rw [← rationalCuspTranslate_integral g, ← rationalCuspTranslate_integral z,
+    ← rationalCuspTranslate_mul, ← rationalCuspTranslate_mul, ratGL_mul_refactor A B ha hb g z h]
 
 def translationMatrix (b : ℤ) : Mat2 := !![1, b; 0, 1]
 
