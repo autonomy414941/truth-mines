@@ -32,6 +32,9 @@ instance principalNormOne_closed :
   rw [e]
   exact (rationalNormOneClosed 1).preimage (continuous_unitIdeleScalar K 1)
 
+local instance normOneIdeles_secondCountable : SecondCountableTopology (Idele.moduleCharacter (K := K)).ker :=
+  Topology.IsInducing.subtypeVal.secondCountableTopology
+
 instance normOneIdeleClassBorel : BorelSpace (normOneIdeleClass K) := by
   have hclosed : IsClosed (((Idele.moduleCharacter (K := K)).ker : Subgroup _) : Set (Idele K)) :=
     isClosed_ideleNormOne K
