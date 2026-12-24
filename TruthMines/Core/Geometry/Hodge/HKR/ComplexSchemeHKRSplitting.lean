@@ -25,12 +25,12 @@ abbrev exteriorTensorTotal (N : CochainComplex (PresheafOfModulesOfCommRing.{u} 
   mapBifunctor ((siteExteriorComplex f).extend ComplexShape.embeddingDownNat) N (curriedTensor _) upZ
 
 /-- Reassociate the two functors at the bicomplex level, before choosing any coproducts. -/
-def foldedTotalIso {C : Type u} [Category.{u} C] {R E : Cᵒᵖ ⥤ CommRingCat.{u}} (μ : E ⟶ R)
+def foldedDoubleIso {C : Type u} [Category.{u} C] {R E : Cᵒᵖ ⥤ CommRingCat.{u}} (μ : E ⟶ R)
     (P : CochainComplex (PresheafOfModulesOfCommRing.{u} E) ℤ)
     (N : CochainComplex (PresheafOfModulesOfCommRing.{u} R) ℤ) :
-    mapBifunctor P N (reducedActionBifunctor μ).flip upZ ≅
-      mapBifunctor (((diagramExtension μ).mapHomologicalComplex upZ).obj P) N (curriedTensor _) upZ := by
-  apply HomologicalComplex₂.total.mapIso _ upZ
+    ((((reducedActionBifunctor μ).flip).mapBifunctorHomologicalComplex upZ upZ).obj P).obj N ≅
+      (((curriedTensor _).mapBifunctorHomologicalComplex upZ upZ).obj
+        (((diagramExtension μ).mapHomologicalComplex upZ).obj P)).obj N := by
   refine HomologicalComplex.Hom.isoOfComponents (fun i =>
     HomologicalComplex.Hom.isoOfComponents (fun j => Iso.refl _) (fun j k _ => ?_)) (fun i k _ => ?_)
   · simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
@@ -39,6 +39,13 @@ def foldedTotalIso {C : Type u} [Category.{u} C] {R E : Cᵒᵖ ⥤ CommRingCat.
     simp only [HomologicalComplex.comp_f, HomologicalComplex.Hom.isoOfComponents_hom_f,
       Iso.refl_hom, Category.id_comp, Category.comp_id]
     rfl
+
+def foldedTotalIso {C : Type u} [Category.{u} C] {R E : Cᵒᵖ ⥤ CommRingCat.{u}} (μ : E ⟶ R)
+    (P : CochainComplex (PresheafOfModulesOfCommRing.{u} E) ℤ)
+    (N : CochainComplex (PresheafOfModulesOfCommRing.{u} R) ℤ) :
+    mapBifunctor P N (reducedActionBifunctor μ).flip upZ ≅
+      mapBifunctor (((diagramExtension μ).mapHomologicalComplex upZ).obj P) N (curriedTensor _) upZ :=
+  HomologicalComplex₂.total.mapIso (foldedDoubleIso μ P N) upZ
 
 def siteUnboundedHKR (N : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteRings X)) ℤ) :
     mapBifunctor (siteBarKernel f) N (reducedActionBifunctor (siteFoldRings f)).flip upZ ⟶ exteriorTensorTotal f N := by

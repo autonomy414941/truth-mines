@@ -455,7 +455,8 @@ abbrev mappedChain := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.co
 /-- The same resolution in cochain indices, after the additive functor. -/
 abbrev mappedCochain := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P.cochainComplex
 
-private theorem extend_d_zero {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
+/-- Extending a zero-differential complex by zero again has zero differential. -/
+theorem extend_d_zero {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
     (K : HomologicalComplex D c) (e : c.Embedding c') (hz : ∀ i j, K.d i j = 0) :
     ∀ i j, (K.extend e).d i j = 0 := by
   intro i j
