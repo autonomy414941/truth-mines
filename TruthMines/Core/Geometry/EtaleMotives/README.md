@@ -10,8 +10,9 @@ This package establishes the first stage of Track 12.2 directly on Mathlib's
 `CategoryTheory.Sheaf.H`, and `groupCohomology`:
 
 - [EtaleSite.lean](EtaleSite.lean):
-  - `etalePrecoverage_le_fppfPrecoverage`, `etaleTopology_le_fppfTopology`, and
-    the `Scheme.etaleTopology.Subcanonical` instance.
+  - `etalePrecoverage_le_fppfPrecoverage` and `etaleTopology_le_fppfTopology`
+    (the big étale precoverage/topology is coarser than, i.e. contained in, fppf;
+    Tag 021L), and the `Scheme.etaleTopology.Subcanonical` instance.
   - Terminal object `terminalEtale X` (`isTerminalEtale X`), covering criterion
     `ofArrows_singleton_mem_smallEtaleTopology`, and continuity of the forgetful
     functor `Scheme.Etale.forget X` (`isContinuous_etaleForget`).
@@ -48,17 +49,32 @@ This package establishes the first stage of Track 12.2 directly on Mathlib's
   - Finite Galois refinement of étale covers of `Spec k`
     (`etaleCover_exists_galois_mem`), the tensor-product isomorphism
     `galoisTensorEquivPi : (L ⊗[k] L) ≃ₐ[L] (Gal(L/k) → L)`, and Galois descent
-    (`galois_descent_existsUnique`).
+    (`galois_descent_existsUnique`, `galois_descent_invariant`,
+    `galois_descent_iff`).
   - Hilbert's Theorem 90 for étale cohomology
     (`subsingleton_etaleH1_gm_spec_field`): for every field `k : Type u`,
     `H¹_ét(Spec k, 𝔾_m) = 0`.
-  - Kummer isomorphism over a field (`kummerFieldEquiv`): for any field
-    `k : Type u` and `n : ℕ` with `(n : k) ≠ 0`,
+  - Kummer isomorphism over a field (`kummerFieldEquiv`, evaluated via
+    `kummerFieldEquiv_apply_mk`): for any field `k : Type u` and `n : ℕ` with
+    `(n : k) ≠ 0`,
     `kˣ ⧸ (kˣ)^n ≃* Multiplicative (etaleH (Spec (.of k)) (muSheaf (Spec (.of k)) n) 1)`.
   - Non-vacuous witness `nontrivial_etaleH1_mu_two_rat`
     (`H¹_ét(Spec ℚ, μ₂)` is nontrivial, witnessed by `-1`) and vanishing witness
     `subsingleton_etaleH1_mu_of_isSepClosed` (`H¹_ét(Spec Ω, μ_n) = 0` for all
     `n : ℕ`).
+- [TateModuleBridge.lean](TateModuleBridge.lean) (Core integration with Track 12.1
+  [PadicHodge/TateGenerator.lean](../../NumberTheory/PadicHodge/TateGenerator.lean)):
+  - Power transition morphisms `muPowTransition X m d : muSheaf X (m * d) ⟶ muSheaf X m`
+    and the `p`-adic Tate module of global sections
+    `muTateGlobal X p` (`lim_n H⁰_ét(X, μ_{p^n})`).
+  - Canonical isomorphism `tiltRootsEquivMuTateGlobal`: for any `p`-adically
+    complete commutative ring `R : Type u` with `¬IsUnit (p : R)`,
+    `Additive (unitsUntilt R p).ker ≃+ muTateGlobal (Spec (.of R)) p`.
+  - Compatibility with Tate generators
+    (`isPrimitiveRoot_tiltRootsEquivMuTateGlobal`), generic-fiber pushforward
+    connecting to `kummerShortComplex_shortExact` and `kummerConnecting`
+    (`exists_compatible_primitive_mu_sections_genericFiber`), and concrete
+    `ℂ_[p]` instantiation (`exists_compatible_primitive_mu_sections_padicComplex`).
 
 ## What is not yet included
 
@@ -69,9 +85,9 @@ smooth base change, Poincaré duality for smooth projective varieties, and the
 
 ## References
 
-- J. S. Milne, *Étale Cohomology*, Ch. II, §§1–3 and Ch. III, §§1, 4 (Prop. 4.9).
+- J. S. Milne, *Étale Cohomology*, Ch. II, §1, §2 (II.2.18), and Ch. III, §§1, 4 (Prop. 4.9).
 - The Stacks Project:
-  - Tag 023Q (Lemma 35.13.7), Tag 03O4 (Remark 59.15.9),
+  - Tag 021L (Section 34.7), Tag 023Q (Lemma 35.13.7), Tag 03O4 (Remark 59.15.9),
     Tag 03PH (Lemma 59.27.2), Tag 03PI (Definition 59.27.3).
   - Tag 03PK (Section 59.28), Tag 03PL (Lemma 59.28.1).
   - Tag 03QU (Lemma 59.59.2), Tag 03QV (Example 59.59.3).

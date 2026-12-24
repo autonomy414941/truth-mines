@@ -28,7 +28,7 @@ For any scheme `X : Scheme.{u}` and natural number `n : ℕ`:
   `kummer_exact_at_H1_mu`, `kummer_exact_at_H1_gm`).
 
 References:
-- J. S. Milne, *Étale Cohomology*, Ch. II, §3 and Ch. III, §4.
+- J. S. Milne, *Étale Cohomology*, Ch. II, §2 (II.2.18) and Ch. III, §4.
 - The Stacks Project, Tag 03PK (Section 59.28), Tag 03PL (Lemma 59.28.1).
 -/
 
@@ -608,7 +608,7 @@ theorem epi_gmPowHom (X : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(X, ⊤))) :
   haveI := isLocallySurjective_gmPowHom X n hn
   Sheaf.epi_of_isLocallySurjective (gmPowHom X n)
 
-/-- **Kummer short exact sequence of étale sheaves** (Milne Ch. II, §3 / Tag 03SA):
+/-- **Kummer short exact sequence of étale sheaves** (Milne Ch. II, §2, II.2.18 / Tag 03PL):
 for any scheme `X` and `n : ℕ` invertible in `Γ(X, 𝒪_X)`,
 `0 ⟶ μ_n ⟶ 𝔾_m --(·^n)--> 𝔾_m ⟶ 0` is short exact in `Sheaf X.smallEtaleTopology Ab`. -/
 theorem kummerShortComplex_shortExact (X : Scheme.{u}) (n : ℕ) (hn : IsUnit (n : Γ(X, ⊤))) :

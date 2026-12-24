@@ -27,9 +27,10 @@ For fields in universe `u`:
    sheaves (`globalSections_surjective_of_epi_isSepClosed`), hence `H^{q+1}_ét(Spec Ω, F) = 0`
    for all `q : ℕ` and every étale abelian sheaf `F`.
 2. **Finite Galois refinement & Galois descent** (`etaleCover_exists_galois_mem`,
-   `galoisTensorEquivPi`, `galois_descent_existsUnique`): every étale cover of `Spec k` is
-   refined by `Spec L ⟶ Spec k` for a finite Galois extension `L/k`, and descent along
-   `Spec L ⟶ Spec k` is equivalent to invariance under `Gal(L/k)`.
+   `galoisTensorEquivPi`, `galois_descent_existsUnique`, `galois_descent_invariant`,
+   `galois_descent_iff`): every étale cover of `Spec k` is refined by `Spec L ⟶ Spec k` for a
+   finite Galois extension `L/k`, and a section over `Spec L` descends (uniquely) along
+   `Spec L ⟶ Spec k` if and only if it is invariant under `Gal(L/k)`.
 3. **Hilbert's Theorem 90 for étale cohomology** (`subsingleton_etaleH1_gm_spec_field`):
    `H¹_ét(Spec k, 𝔾_m) = 0` for every field `k : Type u`.
 4. **Kummer isomorphism over fields** (`kummerFieldEquiv`): for any field `k` and `n : ℕ` with
@@ -528,6 +529,31 @@ theorem galois_descent_existsUnique (k L : Type u) [Field k] [Field L] [Algebra 
   obtain ⟨x, hx, huniq⟩ := hsf (fun _ ↦ y) hcompat
   exact ⟨x, hx PUnit.unit, fun x' hx' ↦ huniq x' (fun _ ↦ hx')⟩
 
+/-- Every section of an étale abelian sheaf over `Spec k` restricts to a `Gal(L/k)`-invariant
+section over `Spec L`. -/
+lemma galois_descent_invariant (k L : Type u) [Field k] [Field L] [Algebra k L]
+    [Module.Finite k L] [IsGalois k L]
+    (F : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{u})
+    (x : F.obj.obj (op (terminalEtale (Spec (.of k)))))
+    (σ : Gal(L/k)) :
+    F.obj.map (galoisAutMor k L σ).op (F.obj.map (galoisStructMor k L).op x) =
+      F.obj.map (galoisStructMor k L).op x := by
+  have hcomp : galoisAutMor k L σ ≫ galoisStructMor k L = galoisStructMor k L :=
+    MorphismProperty.Over.Hom.ext (galoisAutMor k L σ).w
+  rw [← CategoryTheory.Functor.map_comp_apply, ← op_comp, hcomp]
+
+/-- A section `y ∈ F(Spec L)` descends (uniquely) along `Spec L ⟶ Spec k` if and only if it is
+invariant under `Gal(L/k)`. -/
+theorem galois_descent_iff (k L : Type u) [Field k] [Field L] [Algebra k L]
+    [Module.Finite k L] [IsGalois k L]
+    (F : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{u})
+    (y : F.obj.obj (op (galoisSpecObj k L))) :
+    (∃! x : F.obj.obj (op (terminalEtale (Spec (.of k)))),
+      F.obj.map (galoisStructMor k L).op x = y) ↔
+    ∀ σ : Gal(L/k), F.obj.map (galoisAutMor k L σ).op y = y :=
+  ⟨fun ⟨x, hx, _⟩ σ ↦ hx ▸ galois_descent_invariant k L F x σ,
+    galois_descent_existsUnique k L F y⟩
+
 /-! ### Part 4: Hilbert's Theorem 90 for étale cohomology -/
 
 /-- **Hilbert's Theorem 90 for étale cohomology** (Milne Ch. III, Prop. 4.9 / Tag 03QV):
@@ -795,6 +821,15 @@ noncomputable def kummerFieldEquiv (k : Type u) [Field k] (n : ℕ) (hn : (n : k
     simp [hu]
   (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective φ hsurj)
+
+/-- Evaluation of `kummerFieldEquiv` on the class of a unit `u ∈ kˣ`. -/
+@[simp]
+lemma kummerFieldEquiv_apply_mk (k : Type u) [Field k] (n : ℕ) (hn : (n : k) ≠ 0) (u : kˣ) :
+    kummerFieldEquiv k n hn (QuotientGroup.mk u) =
+      Multiplicative.ofAdd (kummerConnecting (Spec (.of k)) n (isUnit_spec_natCast k n hn)
+        (Additive.ofMul
+          (Units.map (Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom.toMonoidHom u))) :=
+  rfl
 
 /-- Concrete non-vacuous witness: `H¹_ét(Spec ℚ, μ₂)` is nontrivial (since `-1 ∈ ℚˣ` is not a
 square). -/

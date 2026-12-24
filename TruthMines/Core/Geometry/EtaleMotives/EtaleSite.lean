@@ -26,7 +26,7 @@ It establishes:
 
 References:
 - J. S. Milne, *Étale Cohomology*, Ch. II, §§1–3 and Ch. III, §1.
-- The Stacks Project, Tag 023Q (Lemma 35.13.7), Tag 03O4 (Remark 59.15.9), Tag 03PH (Lemma 59.27.2), Tag 03PI (Definition 59.27.3).
+- The Stacks Project, Tag 021L (Section 34.7), Tag 023Q (Lemma 35.13.7), Tag 03O4 (Remark 59.15.9), Tag 03PH (Lemma 59.27.2), Tag 03PI (Definition 59.27.3).
 -/
 
 @[expose] public section
@@ -37,12 +37,13 @@ open CategoryTheory Opposite Limits AlgebraicGeometry
 
 namespace TruthMines.Core.Geometry.EtaleMotives
 
-/-- The big étale precoverage is finer than the fppf precoverage. -/
+/-- The big étale precoverage is coarser than (contained in) the fppf precoverage (Tag 021L). -/
 lemma etalePrecoverage_le_fppfPrecoverage :
     Scheme.etalePrecoverage.{u} ≤ Scheme.fppfPrecoverage.{u} :=
   Scheme.precoverage_mono fun _ _ _ _ ↦ ⟨inferInstance, inferInstance⟩
 
-/-- The big étale Grothendieck topology is contained in the fppf topology. -/
+/-- The big étale Grothendieck topology is coarser than (contained in) the fppf topology
+(Tag 021L). -/
 lemma etaleTopology_le_fppfTopology :
     Scheme.etaleTopology.{u} ≤ Scheme.fppfTopology.{u} :=
   Precoverage.toGrothendieck_mono etalePrecoverage_le_fppfPrecoverage
