@@ -123,8 +123,9 @@ theorem entireCompletion_eq (χ:DirichletCharacter ℂ q) {z:ℂ} (h0:z≠0) (h1
   rw [entireCompletion,normalizedCompletion,completedLFunction,ZMod.completedLFunction_eq]
   field_simp
 
-/-- Even Gaussian kernel, normalized at zero and vanishing at all four
-locations needed to cancel the completion's possible poles. -/
+/-- Even Gaussian kernel, normalized at zero. For positive k it vanishes at all
+four locations needed to cancel the completion's possible poles; when k=0
+no pole cancellation is needed. -/
 noncomputable def testKernel (s:ℂ) (k:ℕ) (w:ℂ) : ℂ :=
   exp (w^2)*((1-w^2/s^2)*(1-w^2/(1-s)^2))^k
 

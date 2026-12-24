@@ -10,7 +10,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 The weight is an absolutely convergent Mellin integral of the actual
 conductor-gamma ratio. Its length is (q(1+|Im s|))^(k/2). Contour shifting
 gives arbitrarily rapid decay beyond that length and the normalized
-small-argument asymptotic, uniformly in the conductor and height.
+small-argument asymptotic, uniformly in the conductor and height. Compare
+Iwaniec and Kowalski, Analytic Number Theory, Proposition 5.4.
 -/
 @[expose] public section
 
@@ -38,11 +39,12 @@ noncomputable def weightKernel (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:
 noncomputable def smoothWeight (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:ℝ) : ℂ :=
   verticalIntegral (fun w=>weightKernel χ s k x w/w) 1
 
+omit [NeZero q] in
 /-- The same weight expressed directly through Mathlib's inverse Mellin transform. -/
 theorem smoothWeight_eq_mellinInv (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:ℝ) :
     smoothWeight χ s k x=mellinInv 1
       (fun w=>testKernel s k w*(archFactor χ (s+w)/archFactor χ s)^k/w) x := by
-  unfold smoothWeight verticalIntegral mellinInv weightKernel verticalPoint
+  unfold smoothWeight verticalIntegral mellinInv weightKernel
   rw [Complex.real_smul]
   push_cast
   rw [one_div]
@@ -171,18 +173,18 @@ private theorem weightKernel_strip_decay {δ a b:ℝ} (hδ:0<δ) (hδ':δ≤1/2)
 theorem weightLine_majorant {δ c:ℝ} (hδ:0<δ) (hδ':δ≤1/2) (hc:c≠0) (ha:0<δ+c) (k:ℕ) :
     ∃ C:ℝ,0<C ∧ ∀ {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q) (s:ℂ) (x t:ℝ),
       δ≤s.re→s.re≤1-δ→0<x→
-      ‖weightKernel χ s k x (verticalPoint c t)/verticalPoint c t‖≤
+      ‖weightKernel χ s k x (((c:ℂ)+(t:ℂ)*I))/((c:ℂ)+(t:ℂ)*I)‖≤
         C*(analyticLength q s k/x)^c*(1+t^2)⁻¹ := by
   obtain ⟨D,hD,h⟩:=weightKernel_bound (a:=c) (b:=c) hδ hδ' ha k
   refine ⟨D/|c|,by positivity,?_⟩
   intro q _ χ s x t hs hs' hx
-  have hW:=h χ s (verticalPoint c t) x hs hs' hx (by simp [verticalPoint_re]) (by simp [verticalPoint_re])
-  rw [verticalPoint_re,verticalPoint_im] at hW
-  have hn : |c|≤‖verticalPoint c t‖ := by simpa [verticalPoint_re] using abs_re_le_norm (verticalPoint c t)
+  have hW:=h χ s (((c:ℂ)+(t:ℂ)*I)) x hs hs' hx (by simp) (by simp)
+  simp at hW
+  have hn : |c|≤‖((c:ℂ)+(t:ℂ)*I)‖ := by simpa using abs_re_le_norm (((c:ℂ)+(t:ℂ)*I))
   have hc' : 0 < |c| := abs_pos.mpr hc
   have hL:0<analyticLength q s k := analyticLength_pos (NeZero.pos q) s k
   rw [norm_div]
-  calc _ ≤ ‖weightKernel χ s k x (verticalPoint c t)‖/|c| :=
+  calc _ ≤ ‖weightKernel χ s k x (((c:ℂ)+(t:ℂ)*I))‖/|c| :=
       div_le_div_of_nonneg_left (norm_nonneg _) hc' hn
     _ ≤ (D*(analyticLength q s k/x)^c/(1+|t|)^2)/|c| :=
       div_le_div_of_nonneg_right hW hc'.le
@@ -198,7 +200,7 @@ every nonzero vertical line in the positive half-plane of the gamma factor. -/
 theorem weightLine_bound {δ c:ℝ} (hδ:0<δ) (hδ':δ≤1/2) (hc:c≠0) (ha:0<δ+c) (k:ℕ) :
     ∃ C:ℝ,0<C ∧ ∀ {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q) (s:ℂ) (x:ℝ),
       δ≤s.re→s.re≤1-δ→0<x→
-      Integrable (fun t:ℝ=>weightKernel χ s k x (verticalPoint c t)/verticalPoint c t) ∧
+      Integrable (fun t:ℝ=>weightKernel χ s k x (((c:ℂ)+(t:ℂ)*I))/((c:ℂ)+(t:ℂ)*I)) ∧
       ‖verticalIntegral (fun w=>weightKernel χ s k x w/w) c‖≤
         C*(analyticLength q s k/x)^c := by
   obtain ⟨C,hC,h⟩:=weightLine_majorant hδ hδ' hc ha k
@@ -208,15 +210,16 @@ theorem weightLine_bound {δ c:ℝ} (hδ:0<δ) (hδ':δ≤1/2) (hc:c≠0) (ha:0<
   have hL:0<analyticLength q s k := analyticLength_pos (NeZero.pos q) s k
   have hM:0≤M := by unfold M; positivity
   have hI := integrable_inv_one_add_sq.const_mul M
-  have hv : Continuous (verticalPoint c) := by unfold verticalPoint; fun_prop
-  have hW : Continuous (fun t:ℝ=>weightKernel χ s k x (verticalPoint c t)) := by
+  have hv : Continuous (fun t:ℝ=>(c:ℂ)+(t:ℂ)*I) := by fun_prop
+  have hW : Continuous (fun t:ℝ=>weightKernel χ s k x (((c:ℂ)+(t:ℂ)*I))) := by
     apply continuous_iff_continuousAt.mpr
     intro t
-    apply (differentiableAt_weightKernel χ s k hx (w:=verticalPoint c t)
-      (by rw [add_re,verticalPoint_re]; linarith)).continuousAt.comp
-    exact hv.continuousAt
-  have hcont := hW.div hv (verticalPoint_ne_zero hc)
-  have hmaj : ∀ᵐ t:ℝ,‖weightKernel χ s k x (verticalPoint c t)/verticalPoint c t‖≤M*(1+t^2)⁻¹ :=
+    apply ContinuousAt.comp' (f:=fun u:ℝ=>(c:ℂ)+(u:ℂ)*I) (x:=t)
+    · exact (differentiableAt_weightKernel χ s k hx (w:=((c:ℂ)+(t:ℂ)*I))
+        (by simp; linarith)).continuousAt
+    · exact hv.continuousAt
+  have hcont := hW.div hv (vertical_line_ne_zero hc)
+  have hmaj : ∀ᵐ t:ℝ,‖weightKernel χ s k x (((c:ℂ)+(t:ℂ)*I))/((c:ℂ)+(t:ℂ)*I)‖≤M*(1+t^2)⁻¹ :=
     Eventually.of_forall fun t=>h χ s x t hs hs' hx
   refine ⟨hI.mono' hcont.aestronglyMeasurable hmaj,?_⟩
   have hnorm := norm_integral_le_of_norm_le hI hmaj

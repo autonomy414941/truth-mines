@@ -157,48 +157,50 @@ theorem completed_two_contour {χ:DirichletCharacter ℂ q} (hχ:χ.IsPrimitive)
   have hzero : completedKernel χ s k 0=(normalizedCompletion χ s)^k := by
     rw [completedKernel_eq χ k h0 h1 (by simpa using h0) (by simpa using h1),testKernel_zero,
       one_mul,add_zero]
-  have hr (t:ℝ) : completedKernel χ s k (verticalPoint 1 t)=
-      testKernel s k (verticalPoint 1 t)*(normalizedCompletion χ (s+verticalPoint 1 t))^k := by
+  have hr (t:ℝ) : completedKernel χ s k ((((1:ℝ):ℂ)+(t:ℂ)*I))=
+      testKernel s k ((((1:ℝ):ℂ)+(t:ℂ)*I))*(normalizedCompletion χ (s+(((1:ℝ):ℂ)+(t:ℂ)*I)))^k := by
     apply completedKernel_eq χ k h0 h1
     · intro hz
       have h:=congrArg Complex.re hz
-      simp [verticalPoint_re] at h
+      simp at h
       linarith
     · intro hz
       have h:=congrArg Complex.re hz
-      simp [verticalPoint_re] at h
+      simp at h
       linarith
-  have hl (t:ℝ) : completedKernel χ s k (verticalPoint (-1) (-t))/verticalPoint (-1) (-t)=
+  have hl (t:ℝ) : completedKernel χ s k ((((-1:ℝ):ℂ)+((-t:ℝ):ℂ)*I))/(((-1:ℝ):ℂ)+((-t:ℝ):ℂ)*I)=
       -((rootNumber χ)^k*
-        (testKernel (1-s) k (verticalPoint 1 t)*(normalizedCompletion χ⁻¹ (1-s+verticalPoint 1 t))^k/
-          verticalPoint 1 t)) := by
-    have hw : verticalPoint (-1) (-t)= -verticalPoint 1 t := by unfold verticalPoint; push_cast; ring
+        (testKernel (1-s) k ((((1:ℝ):ℂ)+(t:ℂ)*I))*(normalizedCompletion χ⁻¹ (1-s+(((1:ℝ):ℂ)+(t:ℂ)*I)))^k/
+          (((1:ℝ):ℂ)+(t:ℂ)*I))) := by
+    have hw : (((-1:ℝ):ℂ)+((-t:ℝ):ℂ)*I)= -(((1:ℝ):ℂ)+(t:ℂ)*I) := by push_cast; ring
     rw [hw,completedKernel_eq χ k h0 h1,normalizedCompletion_fe hχ,testKernel_neg,
       ← testKernel_one_sub s k,mul_pow,div_neg]
-    · rw [show 1-(s+-verticalPoint 1 t)=1-s+verticalPoint 1 t by ring]
+    · rw [show 1-(s+-(((1:ℝ):ℂ)+(t:ℂ)*I))=1-s+(((1:ℝ):ℂ)+(t:ℂ)*I) by ring]
       ring
     · intro hz
       have h:=congrArg Complex.re hz
-      simp [verticalPoint_re] at h
+      simp at h
       linarith
     · intro hz
       have h:=congrArg Complex.re hz
-      simp [verticalPoint_re] at h
+      simp at h
       linarith
   have hright :
       verticalIntegral (fun w=>completedKernel χ s k w/w) 1=
         verticalIntegral (fun w=>testKernel s k w*(normalizedCompletion χ (s+w))^k/w) 1 := by
     unfold verticalIntegral
+    dsimp only
     simp_rw [hr]
   have hleft :
       verticalIntegral (fun w=>completedKernel χ s k w/w) (-1)=
         -((rootNumber χ)^k*verticalIntegral
           (fun w=>testKernel (1-s) k w*(normalizedCompletion χ⁻¹ (1-s+w))^k/w) 1) := by
     unfold verticalIntegral
-    have he : (∫ t:ℝ,completedKernel χ s k (verticalPoint (-1) (-t))/verticalPoint (-1) (-t))=
-        ∫ t:ℝ,completedKernel χ s k (verticalPoint (-1) t)/verticalPoint (-1) t := by
+    dsimp only
+    have he : (∫ t:ℝ,completedKernel χ s k ((((-1:ℝ):ℂ)+((-t:ℝ):ℂ)*I))/(((-1:ℝ):ℂ)+((-t:ℝ):ℂ)*I))=
+        ∫ t:ℝ,completedKernel χ s k ((((-1:ℝ):ℂ)+(t:ℂ)*I))/(((-1:ℝ):ℂ)+(t:ℂ)*I) := by
       simpa using Measure.integral_comp_mul_left
-        (fun t:ℝ=>completedKernel χ s k (verticalPoint (-1) t)/verticalPoint (-1) t) (-1)
+        (fun t:ℝ=>completedKernel χ s k ((((-1:ℝ):ℂ)+(t:ℂ)*I))/(((-1:ℝ):ℂ)+(t:ℂ)*I)) (-1)
     rw [← he]
     simp_rw [hl,integral_neg,integral_const_mul]
     ring

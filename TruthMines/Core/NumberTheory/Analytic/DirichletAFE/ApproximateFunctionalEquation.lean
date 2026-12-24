@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 For every native primitive character of positive conductor, every point
 strictly between the lines Re s = 0 and Re s = 1, and every natural power,
 the L-function power is an exact sum of two absolutely convergent smoothed
-Dirichlet series. The conductor and archimedean factor are the native
+Dirichlet series in the symmetric balancing-parameter-one form. The conductor and archimedean factor are the native
 normalized factors. The even test kernel removes the possible poles in
 conductor one. Uniform bounds for the smooth weight at the analytic conductor
 length are proved in Weight.
@@ -81,24 +81,24 @@ theorem hasSum_smoothTerm {χ:DirichletCharacter ℂ q} {s:ℂ} (hs:0<s.re) (hs'
   have hsa:δ≤s.re := min_le_left _ _
   have hsb:s.re≤1-δ := by dsimp [δ]; linarith [min_le_right s.re (1-s.re)]
   obtain ⟨C,hC,hweight⟩:=weightLine_bound (c:=1) hδ hδ1 one_ne_zero (by linarith) k
-  let H : ℝ→ℂ := fun t=>weightKernel χ s k 1 (verticalPoint 1 t)/verticalPoint 1 t
+  let H : ℝ→ℂ := fun t=>weightKernel χ s k 1 ((((1:ℝ):ℂ)+(t:ℂ)*I))/(((1:ℝ):ℂ)+(t:ℂ)*I)
   have hI : Integrable H := (hweight χ s 1 hsa hsb one_pos).1
   let coeff:ℕ→ℂ:=fun n=>powerCoefficients χ k n
-  let F : ℕ→ℝ→ℂ := fun n t=>H t*LSeries.term coeff (s+verticalPoint 1 t) n
-  have hright (t:ℝ) : 1<(s+verticalPoint 1 t).re := by
-    rw [add_re,verticalPoint_re]; linarith
+  let F : ℕ→ℝ→ℂ := fun n t=>H t*LSeries.term coeff (s+(((1:ℝ):ℂ)+(t:ℂ)*I)) n
+  have hright (t:ℝ) : 1<(s+(((1:ℝ):ℂ)+(t:ℂ)*I)).re := by
+    simp; linarith
   have hnorm (n:ℕ) (t:ℝ) : ‖F n t‖=‖LSeries.term coeff (s+1) n‖*‖H t‖ := by
-    have he : ‖LSeries.term coeff (s+verticalPoint 1 t) n‖=‖LSeries.term coeff (s+1) n‖ := by
-      simp only [LSeries.norm_term_eq,add_re,verticalPoint_re,one_re]
+    have he : ‖LSeries.term coeff (s+(((1:ℝ):ℂ)+(t:ℂ)*I)) n‖=‖LSeries.term coeff (s+1) n‖ := by
+      simp [LSeries.norm_term_eq]
     unfold F
     rw [norm_mul,he,mul_comm]
-  have hcont (n:ℕ) : Continuous (fun t:ℝ=>LSeries.term coeff (s+verticalPoint 1 t) n) := by
+  have hcont (n:ℕ) : Continuous (fun t:ℝ=>LSeries.term coeff (s+(((1:ℝ):ℂ)+(t:ℂ)*I)) n) := by
     by_cases hn:n=0
     · subst n; simp only [LSeries.term_zero]; exact continuous_const
     · simp_rw [LSeries.term_def₀ (show coeff 0=0 from ArithmeticFunction.map_zero)]
       apply continuous_const.mul
       have hn' : (n:ℂ)≠0 := by exact_mod_cast hn
-      have ht : Continuous (fun t:ℝ=>-(s+verticalPoint 1 t)) := by unfold verticalPoint; fun_prop
+      have ht : Continuous (fun t:ℝ=>-(s+(((1:ℝ):ℂ)+(t:ℂ)*I))) := by fun_prop
       exact ht.const_cpow (Or.inl hn')
   have hFint (n:ℕ) : Integrable (F n) :=
     ((hI.norm).const_mul ‖LSeries.term coeff (s+1) n‖).mono'
@@ -109,7 +109,7 @@ theorem hasSum_smoothTerm {χ:DirichletCharacter ℂ q} {s:ℂ} (hs:0<s.re) (hs'
   have hFsum : Summable (fun n=>∫ t:ℝ,‖F n t‖) := by
     simp_rw [hnorm,integral_const_mul]
     exact hsum.mul_right (∫ t:ℝ,‖H t‖)
-  have htotal (t:ℝ) : (∑' n,F n t)=H t*(LFunction χ (s+verticalPoint 1 t))^k := by
+  have htotal (t:ℝ) : (∑' n,F n t)=H t*(LFunction χ (s+(((1:ℝ):ℂ)+(t:ℂ)*I)))^k := by
     unfold F
     rw [tsum_mul_left]
     exact congrArg (H t*·) (hasSum_powerCoefficients χ k (hright t)).tsum_eq
@@ -118,13 +118,13 @@ theorem hasSum_smoothTerm {χ:DirichletCharacter ℂ q} {s:ℂ} (hs:0<s.re) (hs'
   let N:ℂ:=(2*(Real.pi:ℂ))⁻¹
   have hsumI' := hsumI.mul_left N
   have hsplit (n:ℕ) (t:ℝ) : F n t=
-      LSeries.term coeff s n*(weightKernel χ s k n (verticalPoint 1 t)/verticalPoint 1 t) := by
+      LSeries.term coeff s n*(weightKernel χ s k n ((((1:ℝ):ℂ)+(t:ℂ)*I))/(((1:ℝ):ℂ)+(t:ℂ)*I)) := by
     by_cases hn:n=0
     · subst n; simp [F]
     unfold F H weightKernel
     simp_rw [LSeries.term_def₀ (show coeff 0=0 from ArithmeticFunction.map_zero)]
     have hn' : (n:ℂ)≠0 := by exact_mod_cast hn
-    rw [show -(s+verticalPoint 1 t)=-s+(-verticalPoint 1 t) by ring,
+    rw [show -(s+(((1:ℝ):ℂ)+(t:ℂ)*I))=-s+(-(((1:ℝ):ℂ)+(t:ℂ)*I)) by ring,
       cpow_add _ _ hn',Complex.ofReal_one,one_cpow,mul_one]
     push_cast
     ring
@@ -134,14 +134,14 @@ theorem hasSum_smoothTerm {χ:DirichletCharacter ℂ q} {s:ℂ} (hs:0<s.re) (hs'
       LSeries.term_def₀ (show coeff 0=0 from ArithmeticFunction.map_zero)]
     unfold N coeff
     ring
-  have heq (t:ℝ) : H t*(LFunction χ (s+verticalPoint 1 t))^k=
-      (testKernel s k (verticalPoint 1 t)*(normalizedCompletion χ (s+verticalPoint 1 t))^k/
-        verticalPoint 1 t)/(archFactor χ s)^k := by
+  have heq (t:ℝ) : H t*(LFunction χ (s+(((1:ℝ):ℂ)+(t:ℂ)*I)))^k=
+      (testKernel s k ((((1:ℝ):ℂ)+(t:ℂ)*I))*(normalizedCompletion χ (s+(((1:ℝ):ℂ)+(t:ℂ)*I)))^k/
+        (((1:ℝ):ℂ)+(t:ℂ)*I))/(archFactor χ s)^k := by
     unfold H weightKernel
-    rw [Complex.ofReal_one,one_cpow,mul_one,
-      normalizedCompletion_eq χ (lt_trans zero_lt_one (hright t)),mul_pow,div_pow]
+    have hpow : (((1:ℝ):ℂ))^(-(((1:ℝ):ℂ)+(t:ℂ)*I))=1 := by simp
+    rw [hpow,mul_one,normalizedCompletion_eq χ (lt_trans zero_lt_one (hright t)),mul_pow,div_pow]
     ring
-  have hrhs : N*(∫ t:ℝ,H t*(LFunction χ (s+verticalPoint 1 t))^k)=
+  have hrhs : N*(∫ t:ℝ,H t*(LFunction χ (s+(((1:ℝ):ℂ)+(t:ℂ)*I)))^k)=
       verticalIntegral (fun w=>testKernel s k w*(normalizedCompletion χ (s+w))^k/w) 1/
         (archFactor χ s)^k := by
     simp_rw [heq,div_eq_mul_inv]

@@ -17,24 +17,19 @@ namespace TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 
 open Complex MeasureTheory Set Filter Topology
 
-/-- Point on a vertical line with real part c. -/
-def verticalPoint (c t:ℝ) : ℂ := (c:ℂ)+(t:ℂ)*I
-
-/-- The normalized upward line integral, represented as an actual real-axis
-Bochner integral in the ordinate. -/
+/-- The normalized upward line integral, represented directly as a real-axis
+Bochner integral in the ordinate (the inverse Mellin transform at one). -/
 noncomputable def verticalIntegral (F:ℂ→ℂ) (c:ℝ) : ℂ :=
-  (2*(Real.pi:ℂ))⁻¹*∫ t:ℝ,F (verticalPoint c t)
+  (2*(Real.pi:ℂ))⁻¹*∫ t:ℝ,F (((c:ℂ)+(t:ℂ)*I))
 
-theorem verticalPoint_re (c t:ℝ) : (verticalPoint c t).re=c := by simp [verticalPoint]
-theorem verticalPoint_im (c t:ℝ) : (verticalPoint c t).im=t := by simp [verticalPoint]
-
-theorem verticalPoint_ne_zero {c:ℝ} (hc:c≠0) (t:ℝ) :
-    verticalPoint c t≠0 := by
+theorem vertical_line_ne_zero {c:ℝ} (hc:c≠0) (t:ℝ) :
+    ((c:ℂ)+(t:ℂ)*I)≠0 := by
   intro h
-  exact hc (by simpa only [verticalPoint_re,Complex.zero_re] using congrArg Complex.re h)
+  exact hc (by simpa using congrArg Complex.re h)
 
-private theorem norm_verticalPoint_sq (c t:ℝ) : ‖verticalPoint c t‖^2=c^2+t^2 := by
-  rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply,verticalPoint_re,verticalPoint_im]
+private theorem norm_vertical_line_sq (c t:ℝ) : ‖((c:ℂ)+(t:ℂ)*I)‖^2=c^2+t^2 := by
+  rw [← Complex.normSq_eq_norm_sq,Complex.normSq_apply]
+  simp
   ring
 
 private theorem quadInv_eq {c:ℝ} (hc:c≠0) (t:ℝ) :
@@ -70,55 +65,55 @@ private theorem inv_quad_bound {x y:ℝ} (hx:0<x) (hy:0<y) :
   exact div_le_div_of_nonneg_right (by nlinarith [sq_nonneg (x-y)]) (by positivity)
 
 private theorem norm_residueKernel_line_le {c:ℝ} (h0:c≠0) (h2:c+2≠0) (t:ℝ) :
-    ‖residueKernel (verticalPoint c t)‖≤(c^2+t^2)⁻¹+((c+2)^2+t^2)⁻¹ := by
-  have hz:verticalPoint c t≠0 := verticalPoint_ne_zero h0 t
-  have hnext:verticalPoint c t+2=verticalPoint (c+2) t := by unfold verticalPoint; push_cast; ring
-  have hz2:verticalPoint (c+2) t≠0 := verticalPoint_ne_zero h2 t
+    ‖residueKernel (((c:ℂ)+(t:ℂ)*I))‖≤(c^2+t^2)⁻¹+((c+2)^2+t^2)⁻¹ := by
+  have hz:((c:ℂ)+(t:ℂ)*I)≠0 := vertical_line_ne_zero h0 t
+  have hnext:((c:ℂ)+(t:ℂ)*I)+2=(((c+2:ℝ):ℂ)+(t:ℂ)*I) := by push_cast; ring
+  have hz2:(((c+2:ℝ):ℂ)+(t:ℂ)*I)≠0 := vertical_line_ne_zero h2 t
   rw [residueKernel_eq hz (hnext.symm ▸ hz2),norm_div,norm_mul,norm_ofNat,hnext]
   have h:=inv_quad_bound (norm_pos_iff.mpr hz) (norm_pos_iff.mpr hz2)
-  rwa [norm_verticalPoint_sq,norm_verticalPoint_sq] at h
+  rwa [norm_vertical_line_sq,norm_vertical_line_sq] at h
 
 private theorem residueKernel_integrable {c:ℝ} (h0:c≠0) (h2:c+2≠0) :
-    Integrable (fun t:ℝ=>residueKernel (verticalPoint c t)) := by
+    Integrable (fun t:ℝ=>residueKernel (((c:ℂ)+(t:ℂ)*I))) := by
   refine Integrable.mono' ((quadInv_integrable h0).add (quadInv_integrable h2)) ?_
     (Eventually.of_forall (norm_residueKernel_line_le h0 h2))
-  have hv : Continuous (verticalPoint c) := by unfold verticalPoint; fun_prop
-  have hn (t:ℝ) : verticalPoint c t+2≠0 := by
-    have he : verticalPoint c t+2=verticalPoint (c+2) t := by unfold verticalPoint; push_cast; ring
+  have hv : Continuous (fun t:ℝ=>(c:ℂ)+(t:ℂ)*I) := by fun_prop
+  have hn (t:ℝ) : ((c:ℂ)+(t:ℂ)*I)+2≠0 := by
+    have he : ((c:ℂ)+(t:ℂ)*I)+2=(((c+2:ℝ):ℂ)+(t:ℂ)*I) := by push_cast; ring
     rw [he]
-    exact verticalPoint_ne_zero h2 t
-  exact ((hv.inv₀ (verticalPoint_ne_zero h0)).sub
+    exact vertical_line_ne_zero h2 t
+  exact ((hv.inv₀ (vertical_line_ne_zero h0)).sub
     ((hv.add continuous_const).inv₀ hn)).aestronglyMeasurable
 
 private theorem residueKernel_re (c t:ℝ) :
-    (residueKernel (verticalPoint c t)).re=c*(c^2+t^2)⁻¹-(c+2)*((c+2)^2+t^2)⁻¹ := by
-  simp [residueKernel,verticalPoint,Complex.inv_re,Complex.normSq_apply,pow_two,div_eq_mul_inv]
+    (residueKernel (((c:ℂ)+(t:ℂ)*I))).re=c*(c^2+t^2)⁻¹-(c+2)*((c+2)^2+t^2)⁻¹ := by
+  simp [residueKernel,Complex.inv_re,Complex.normSq_apply,pow_two,div_eq_mul_inv]
 
 private theorem residueKernel_im_odd (c t:ℝ) :
-    (residueKernel (verticalPoint c (-t))).im=-(residueKernel (verticalPoint c t)).im := by
-  simp [residueKernel,verticalPoint,Complex.inv_im,Complex.normSq_apply,div_eq_mul_inv]
+    (residueKernel (((c:ℂ)+((-t:ℝ):ℂ)*I))).im=-(residueKernel (((c:ℂ)+(t:ℂ)*I))).im := by
+  simp [residueKernel,Complex.inv_im,Complex.normSq_apply,div_eq_mul_inv]
   ring
 
 private theorem residueKernel_integral (c:ℝ) (h0:c≠0) (h2:0<c+2) :
-    (∫ t:ℝ,residueKernel (verticalPoint c t))=
+    (∫ t:ℝ,residueKernel (((c:ℂ)+(t:ℂ)*I)))=
       if 0<c then 0 else -(2*(Real.pi:ℂ)) := by
   have hi:=residueKernel_integrable h0 h2.ne'
   have hre:=integral_re hi
   have him:=integral_im hi
-  change (∫ t:ℝ,(residueKernel (verticalPoint c t)).re) =
-    (∫ t:ℝ,residueKernel (verticalPoint c t)).re at hre
-  change (∫ t:ℝ,(residueKernel (verticalPoint c t)).im) =
-    (∫ t:ℝ,residueKernel (verticalPoint c t)).im at him
+  change (∫ t:ℝ,(residueKernel (((c:ℂ)+(t:ℂ)*I))).re) =
+    (∫ t:ℝ,residueKernel (((c:ℂ)+(t:ℂ)*I))).re at hre
+  change (∫ t:ℝ,(residueKernel (((c:ℂ)+(t:ℂ)*I))).im) =
+    (∫ t:ℝ,residueKernel (((c:ℂ)+(t:ℂ)*I))).im at him
   simp_rw [residueKernel_re] at hre
   rw [integral_sub ((quadInv_integrable h0).const_mul c)
     ((quadInv_integrable h2.ne').const_mul (c+2)),integral_const_mul,integral_const_mul,
     quadInv_integral h0,quadInv_integral h2.ne'] at hre
-  have hneg : (∫ t:ℝ,(residueKernel (verticalPoint c (-t))).im)=
-      ∫ t:ℝ,(residueKernel (verticalPoint c t)).im := by
+  have hneg : (∫ t:ℝ,(residueKernel (((c:ℂ)+((-t:ℝ):ℂ)*I))).im)=
+      ∫ t:ℝ,(residueKernel (((c:ℂ)+(t:ℂ)*I))).im := by
     simpa using
-      Measure.integral_comp_mul_left (fun t:ℝ=>(residueKernel (verticalPoint c t)).im) (-1)
+      Measure.integral_comp_mul_left (fun t:ℝ=>(residueKernel (((c:ℂ)+(t:ℂ)*I))).im) (-1)
   simp_rw [residueKernel_im_odd,integral_neg] at hneg
-  have him0 : (∫ t:ℝ,residueKernel (verticalPoint c t)).im=0 := by linarith
+  have him0 : (∫ t:ℝ,residueKernel (((c:ℂ)+(t:ℂ)*I))).im=0 := by linarith
   apply Complex.ext
   · split_ifs with h
     · rw [Complex.zero_re,← hre,abs_of_pos h,abs_of_pos h2]
@@ -169,8 +164,8 @@ private theorem rpow_decay_le (t:ℝ) : ((1+|t|)^2)⁻¹≤(1+|t|)^(-(3/2):ℝ) 
 theorem vertical_shift_regular {F:ℂ→ℂ} {a b C:ℝ} (hab:a≤b) (hC:0≤C)
     (hF:DifferentiableOn ℂ F {z:ℂ|a≤z.re ∧ z.re≤b})
     (hbound:∀ z:ℂ, a≤z.re → z.re≤b → ‖F z‖≤C/(1+|z.im|)^2) :
-    Integrable (fun t:ℝ=>F (verticalPoint a t)) ∧
-    Integrable (fun t:ℝ=>F (verticalPoint b t)) ∧
+    Integrable (fun t:ℝ=>F (((a:ℂ)+(t:ℂ)*I))) ∧
+    Integrable (fun t:ℝ=>F (((b:ℂ)+(t:ℂ)*I))) ∧
     verticalIntegral F a=verticalIntegral F b := by
   have hb (z:ℂ) (ha:a≤z.re) (hz:z.re≤b) :
       ‖F z‖≤C*(1+|z.im|)^(-(3/2):ℝ) :=
@@ -186,8 +181,8 @@ are absolutely convergent. -/
 theorem vertical_shift_single_pole {F:ℂ→ℂ} {a b C:ℝ} (ha2:-2<a) (ha:a<0) (hb:0<b)
     (hC:0≤C) (hF:DifferentiableOn ℂ F {z:ℂ|a≤z.re ∧ z.re≤b})
     (hbound:∀ z:ℂ, a≤z.re → z.re≤b → ‖F z‖≤C/(1+|z.im|)^2) :
-    Integrable (fun t:ℝ=>F (verticalPoint a t)/verticalPoint a t) ∧
-    Integrable (fun t:ℝ=>F (verticalPoint b t)/verticalPoint b t) ∧
+    Integrable (fun t:ℝ=>F (((a:ℂ)+(t:ℂ)*I))/((a:ℂ)+(t:ℂ)*I)) ∧
+    Integrable (fun t:ℝ=>F (((b:ℂ)+(t:ℂ)*I))/((b:ℂ)+(t:ℂ)*I)) ∧
     verticalIntegral (fun z=>F z/z) b=verticalIntegral (fun z=>F z/z) a+F 0 := by
   let H : ℂ→ℂ := fun z=>dslope F 0 z + F 0/(z+2)
   have hpos (z:ℂ) (hz:a≤z.re) : z+2≠0 := by
@@ -240,20 +235,20 @@ theorem vertical_shift_single_pole {F:ℂ→ℂ} {a b C:ℝ} (ha2:-2<a) (ha:a<0)
     (by positivity : 0≤C+8*‖F 0‖) hH.continuousOn htail
   obtain ⟨hia,hib,heq⟩ := vertical_shift_regular (ha.le.trans hb.le) hD hH hd
   have hline (c:ℝ) (hc:c≠0) (hc2:0<c+2) :
-      (fun t:ℝ=>F (verticalPoint c t)/verticalPoint c t)=
-      fun t:ℝ=>H (verticalPoint c t)+F 0*residueKernel (verticalPoint c t) := by
+      (fun t:ℝ=>F (((c:ℂ)+(t:ℂ)*I))/((c:ℂ)+(t:ℂ)*I))=
+      fun t:ℝ=>H (((c:ℂ)+(t:ℂ)*I))+F 0*residueKernel (((c:ℂ)+(t:ℂ)*I)) := by
     funext t
-    apply (hdecomp _ (verticalPoint_ne_zero hc t) _).symm
+    apply (hdecomp _ (vertical_line_ne_zero hc t) _).symm
     intro he
     have h := congrArg Complex.re he
-    norm_num [verticalPoint_re,add_re] at h
+    norm_num [add_re] at h
     linarith
   have hrA := (residueKernel_integrable ha.ne (by linarith : a+2≠0)).const_mul (F 0)
   have hrB := (residueKernel_integrable hb.ne' (by linarith : b+2≠0)).const_mul (F 0)
-  have hia' : Integrable (fun t:ℝ=>F (verticalPoint a t)/verticalPoint a t) := by
+  have hia' : Integrable (fun t:ℝ=>F (((a:ℂ)+(t:ℂ)*I))/((a:ℂ)+(t:ℂ)*I)) := by
     rw [hline a ha.ne (by linarith)]
     exact hia.add hrA
-  have hib' : Integrable (fun t:ℝ=>F (verticalPoint b t)/verticalPoint b t) := by
+  have hib' : Integrable (fun t:ℝ=>F (((b:ℂ)+(t:ℂ)*I))/((b:ℂ)+(t:ℂ)*I)) := by
     rw [hline b hb.ne' (by linarith)]
     exact hib.add hrB
   refine ⟨hia',hib',?_⟩
@@ -263,7 +258,10 @@ theorem vertical_shift_single_pole {F:ℂ→ℂ} {a b C:ℝ} (ha2:-2<a) (ha:a<0)
     residueKernel_integral a ha.ne (by linarith),residueKernel_integral b hb.ne' (by linarith),
     ite_eq_right (not_lt.mpr ha.le),ite_eq_left hb,mul_zero,add_zero]
   have hnπ: (2*(Real.pi:ℂ))≠0 := mul_ne_zero (by norm_num) (ofReal_ne_zero.mpr Real.pi_ne_zero)
-  field_simp at heq ⊢
-  linear_combination -heq
+  have heq' := mul_left_cancel₀ (inv_ne_zero hnπ) heq
+  rw [heq']
+  field_simp
+  simp only [mul_comm I]
+  ring
 
 end TruthMines.Core.NumberTheory.Analytic.DirichletAFE
