@@ -169,6 +169,22 @@ private theorem rotation_formula (u : S3) (hu : inner ℝ u u=1) (t : ℝ) (x : 
   simp only [PiLp.add_apply,PiLp.sub_apply,PiLp.smul_apply,smul_eq_mul]
   linear_combination (-2*inner ℝ (v u) x*(v u).ofLp j)*(Real.sin_sq_add_cos_sq (t/2))
 
+/-- Coordinate form of the proper Euclidean plane rotation. -/
+theorem euclideanPlaneRotation_components (u : S3) (hu : inner ℝ u u=1) (t : ℝ) (x : E4) :
+    euclideanPlaneRotation u t x=
+      spacetimePoint (x 0*Real.cos t-inner ℝ u (spatialPart x)*Real.sin t)
+        (spatialPart x+(x 0*Real.sin t+(Real.cos t-1)*inner ℝ u (spatialPart x))•u) := by
+  rw [rotation_formula u hu,P_apply,inner_e,inner_v,rotationGenerator,
+    ContinuousLinearMap.sub_apply,spaceFromTime_apply,timeFromSpace_apply]
+  ext μ
+  refine Fin.cases ?_ (fun j=>?_) μ
+  · simp [smul_add,smul_sub,PiLp.add_apply,PiLp.sub_apply,PiLp.smul_apply,smul_eq_mul,
+      e,v,timeVector,spacetimePoint,EuclideanSpace.single]
+    ring
+  · simp [smul_add,smul_sub,PiLp.add_apply,PiLp.sub_apply,PiLp.smul_apply,smul_eq_mul,
+      e,v,timeVector,spacetimePoint,EuclideanSpace.single,spatialPart]
+    ring
+
 theorem euclideanPlaneRotation_zero (u : S3) (hu : inner ℝ u u=1) (x : E4) :
     euclideanPlaneRotation u 0 x=x := by rw [rotation_formula u hu]; simp
 
