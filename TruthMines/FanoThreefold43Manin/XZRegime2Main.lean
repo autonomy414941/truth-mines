@@ -2327,13 +2327,13 @@ theorem abs_regime2_principal_modQuad_sub_contHypInt_le {B : ℝ} (hB : Real.exp
 
 /-- Squarefree Dirichlet convolution coefficient `(-1)^{ω(d)} / ∏_{p ∣ d} (p + 1)`
 expanding `∏_{p ∣ m} (p / (p + 1)) = ∑_{d ∣ m} sieveDirichletCoeff d`. -/
-private def sieveDirichletCoeff (d : ℕ) : ℝ :=
+def sieveDirichletCoeff (d : ℕ) : ℝ :=
   if d ≠ 0 ∧ Squarefree d then
     ((-1 : ℝ) ^ d.primeFactors.card) / (∏ p ∈ d.primeFactors, ((p : ℝ) + 1))
   else 0
 
 /-- Helper: Any nonzero squarefree integer equals the product of its prime factors. -/
-private lemma prod_primeFactors_of_ne_zero_squarefree :
+lemma prod_primeFactors_of_ne_zero_squarefree :
     ∀ {d : ℕ}, d ≠ 0 → Squarefree d → ∏ p ∈ d.primeFactors, p = d := by
   intro d
   induction d using Nat.strong_induction_on with
@@ -2363,7 +2363,7 @@ private lemma prod_primeFactors_of_ne_zero_squarefree :
       rw [← hd_eq, hcop.primeFactors_mul, hq_pr.primeFactors,
           Finset.prod_union hdisj, Finset.prod_singleton, ih k hk_lt hk0 hk_sqf]
 
-private lemma abs_sieveDirichletCoeff_le {d : ℕ} (hd : 1 ≤ d) :
+lemma abs_sieveDirichletCoeff_le {d : ℕ} (hd : 1 ≤ d) :
     |sieveDirichletCoeff d| ≤ 1 / (d : ℝ) := by
   unfold sieveDirichletCoeff
   split_ifs with h
@@ -2386,7 +2386,7 @@ private lemma abs_sieveDirichletCoeff_le {d : ℕ} (hd : 1 ≤ d) :
 
 /-- Helper: Product of primes in a `Finset` `T` is nonzero, squarefree, has `primeFactors = T`,
 and divides `m` whenever every `p ∈ T` is a prime dividing `m`. -/
-private lemma prod_primes_props {m : ℕ} :
+lemma prod_primes_props {m : ℕ} :
     ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime ∧ p ∣ m) →
       (∏ p ∈ T, p) ≠ 0 ∧
       Squarefree (∏ p ∈ T, p) ∧
@@ -2414,7 +2414,7 @@ private lemma prod_primes_props {m : ℕ} :
     · rw [hcop.primeFactors_mul, hq_pr.primeFactors, hs_pf, Finset.singleton_union]
 
 /-- Exact finite Dirichlet expansion `∏_{p ∣ m} (p / (p + 1)) = ∑_{d ∣ m} sieveDirichletCoeff d`. -/
-private lemma prod_primeFactors_div_add_one_eq_sum_divisors {m : ℕ} (hm : 1 ≤ m) :
+lemma prod_primeFactors_div_add_one_eq_sum_divisors {m : ℕ} (hm : 1 ≤ m) :
     (∏ p ∈ m.primeFactors, ((p : ℝ) / ((p : ℝ) + 1))) =
       ∑ d ∈ m.divisors, sieveDirichletCoeff d := by
   have hpow : ∀ S : Finset ℕ,
