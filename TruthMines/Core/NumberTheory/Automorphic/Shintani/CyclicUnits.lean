@@ -39,14 +39,6 @@ def cyclicNormHom (F : MulAut G) (d : ℕ) : G →* G where
 @[simp] theorem cyclicNormHom_apply (F : MulAut G) (d : ℕ) (x : G) :
     cyclicNormHom F d x = twistedNorm F d x := rfl
 
-private theorem cyclicNorm_rotate (F : MulAut G) (d : ℕ) (x : G) :
-    x * F (twistedNorm F d x) = twistedNorm F d x * (F ^ d) x := by
-  induction d with
-  | zero => simp [twistedNorm]
-  | succ d ih =>
-    change x * F (twistedNorm F d x * (F ^ d) x) =
-      (twistedNorm F d x * (F ^ d) x) * (F ^ (d+1)) x
-    rw [map_mul, ← mul_assoc, ih, pow_succ', MulAut.mul_apply]
 
 theorem cyclicNorm_fixed (F : MulAut G) (d : ℕ) (hF : F ^ d = 1) (x : G) :
     F (twistedNorm F d x) = twistedNorm F d x := by

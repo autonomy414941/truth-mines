@@ -33,6 +33,16 @@ theorem twistedCentralizer_of_period (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
   simp only [hF, MulAut.one_apply, true_and]
   rfl
 
+/-- Membership in the full-period twisted centralizer is the usual
+twisted commuting equation, in the actual group. -/
+theorem mem_twistedCentralizer_iff_of_period (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
+    (x : fixedGroup (F ^ m)) (g : G) :
+    g ∈ twistedCentralizer F m x ↔ (x : G) * F g = g * x := by
+  rw [twistedCentralizer_of_period F m hF]
+  change (MulAut.conj (x : G) * F) g = g ↔ _
+  rw [MulAut.mul_apply,MulAut.conj_apply]
+  exact mul_inv_eq_iff_eq_mul
+
 /-- Ordinary centralizer in the base fixed group, embedded in the full
 group. -/
 def fixedCentralizer (F : MulAut G) (y : fixedGroup F) : Subgroup G :=

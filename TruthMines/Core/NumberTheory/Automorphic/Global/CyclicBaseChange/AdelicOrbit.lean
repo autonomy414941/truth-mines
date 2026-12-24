@@ -38,20 +38,12 @@ variable {F E : Type*} [Field F] [Field E] [NumberField E] [Algebra F E]
 def adelicTwistedCentralizer (σ : Gal(E/F)) (n : ℕ) (a : AdelicGL n E) :
     Subgroup (AdelicGL n E) :=
   Shintani.twistedCentralizer (adelicGalois n σ) (orderOf σ)
-    ⟨a,by
-      have hp : adelicGalois n σ ^ orderOf σ = 1 := by
-        rw [← map_pow,pow_orderOf_eq_one,map_one]
-      change (adelicGalois n σ ^ orderOf σ) a = a
-      rw [hp,MulAut.one_apply]⟩
+    (Order.orderPeriodPoint _ _ (by rw [← map_pow,pow_orderOf_eq_one,map_one]) a)
 
 theorem mem_adelicTwistedCentralizer_iff {σ : Gal(E/F)} {n : ℕ} {a g : AdelicGL n E} :
     g ∈ adelicTwistedCentralizer σ n a ↔ a * adelicGalois n σ g = g * a := by
-  have hp : adelicGalois n σ ^ orderOf σ = 1 := by
-    rw [← map_pow,pow_orderOf_eq_one,map_one]
-  rw [adelicTwistedCentralizer,Shintani.twistedCentralizer_of_period _ _ hp]
-  change (MulAut.conj a * adelicGalois n σ) g = g ↔ _
-  rw [MulAut.mul_apply,MulAut.conj_apply]
-  exact mul_inv_eq_iff_eq_mul
+  exact Shintani.mem_twistedCentralizer_iff_of_period _ _ (by rw [← map_pow,pow_orderOf_eq_one,map_one]) _ _
+
 
 /-- Rational twisted stabilizers are not lost or enlarged at the ambient
 adelic level when intersected with the actual rational group. -/

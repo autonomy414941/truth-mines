@@ -93,9 +93,6 @@ theorem countingMean_of_matching_fibres {U V C D E : Type*} [Finite U] [Finite V
 
 variable {A B : Type*} [Ring A] [Ring B]
 
-/-- For period d every finite unit is in the genuine Frobenius fixed group. -/
-def orderPeriodPoint (F : MulAut Bˣ) (d : ℕ) (hF : F ^ d = 1) (x : Bˣ) : fixedGroup (F ^ d) :=
-  ⟨x, by change (F ^ d) x = x; rw [hF]; rfl⟩
 
 private theorem orderClassMean [Finite A] [Finite B]
     (F : MulAut Bˣ) (d : ℕ) (hF : F ^ d = 1)

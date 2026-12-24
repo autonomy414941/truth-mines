@@ -13,6 +13,8 @@ import Mathlib.Order.Setoid.Basic
 import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Algebra.Module.Submodule.EqLocus
+public import Mathlib.Algebra.Ring.Action.ConjAct
 
 /-!
 # Rational conjugacy and the cyclic base-change norm
@@ -52,12 +54,10 @@ private theorem coeff_norm (σ : Gal(E/F)) (n : ℕ)
     (x : GeneralLinearGroup (Fin n) E) :
     glCoefficients n σ (cyclicNorm σ n x) =
       x⁻¹ * cyclicNorm σ n x * x := by
-  let G := glCoefficients n σ
-  have h := orderedNorm_twisted_conjugate G x x (orderOf σ)
-  rw [inv_mul_cancel, one_mul, coeff_cycle σ n, MulAut.one_apply] at h
-  change G (twistedNorm G (orderOf σ) x) = _
-  exact (twistedNorm_map_intertwining G.toMonoidHom G G (fun _ => rfl)
-    (orderOf σ) x).trans h
+  have h := cyclicNorm_rotate (glCoefficients n σ) (orderOf σ) x
+  rw [coeff_cycle,MulAut.one_apply] at h
+  simpa [mul_assoc,cyclicNorm] using congrArg (x⁻¹ * ·) h
+
 
 private theorem coeff_base {σ : Gal(E/F)} {n : ℕ}
     (u : GeneralLinearGroup (Fin n) F) :
@@ -144,21 +144,10 @@ private theorem exists_base_det [Infinite F] {n : ℕ}
   exact (det_eval_line A B _).trans (H c)
 
 private def intertwiner {n : ℕ} (u v : GeneralLinearGroup (Fin n) E) :
-    Submodule E (Matrix (Fin n) (Fin n) E) where
-  carrier := {t | u.val * t = t * v.val}
-  zero_mem' := by simp
-  add_mem' := by
-    intro x y hx hy
-    change u.val * x = x * v.val at hx
-    change u.val * y = y * v.val at hy
-    change u.val * (x+y) = (x+y) * v.val
-    rw [Matrix.mul_add,Matrix.add_mul,hx,hy]
-  smul_mem' := by
-    intro r x hx
-    change u.val * x = x * v.val at hx
-    change u.val * (r • x) = (r • x) * v.val
-    rw [Matrix.mul_smul,Matrix.smul_mul,hx]
+    Submodule E (Matrix (Fin n) (Fin n) E) :=
+  LinearMap.eqLocus (LinearMap.mulLeft E u.val) (LinearMap.mulRight E v.val)
 
+/-- The semilinear matrix intertwiner step sends t to a σ(t) b⁻¹. -/
 def twistedStep {n : ℕ} (σ : Gal(E/F))
     (a b : GeneralLinearGroup (Fin n) E) (t : Matrix (Fin n) (Fin n) E) :
     Matrix (Fin n) (Fin n) E :=
@@ -323,11 +312,12 @@ theorem cyclicNorm_isConj_iff_twistedConj [FiniteDimensional F E] [Infinite F]
     calc
       c⁻¹ * a * glCoefficients n σ c = c⁻¹ * (a * glCoefficients n σ c * b⁻¹) * b := by group
       _ = b := by rw [he,inv_mul_cancel,one_mul]
-  · rintro ⟨g,rfl⟩
-    apply isConj_iff.mpr
-    refine ⟨g⁻¹,?_⟩
-    unfold cyclicNorm
-    rw [orderedNorm_twisted_conjugate,coeff_cycle σ n,MulAut.one_apply,inv_inv]
+  · rintro ⟨g,hg⟩
+    exact norm_isConj_of_related (glCoefficients n σ) (orderOf σ)
+      (x:=Order.orderPeriodPoint _ _ (coeff_cycle σ n) a)
+      (y:=Order.orderPeriodPoint _ _ (coeff_cycle σ n) b)
+      ⟨Order.orderPeriodPoint _ _ (coeff_cycle σ n) g,hg⟩
+
 
 /-- The ordered product really uses the degree of the cyclic field extension. -/
 theorem cyclicNorm_cycleLength [FiniteDimensional F E] [IsGalois F E]
@@ -336,9 +326,10 @@ theorem cyclicNorm_cycleLength [FiniteDimensional F E] [IsGalois F E]
   rw [← Nat.card_zpowers, hσ, Nat.card_congr Subgroup.topEquiv.toEquiv,
     IsGalois.card_aut_eq_finrank]
 
+/-- Realize the extension matrix in the full-period fixed subgroup. -/
 def cyclicNormAsFixed (σ : Gal(E/F)) (n : ℕ) (g : GeneralLinearGroup (Fin n) E) :
     fixedGroup (glCoefficients n σ ^ orderOf σ) :=
-  ⟨g,by change (glCoefficients n σ ^ orderOf σ) g = g; rw [coeff_cycle, MulAut.one_apply]⟩
+  Order.orderPeriodPoint _ _ (by rw [← map_pow,pow_orderOf_eq_one,map_one]) g
 
 /-- The actual twisted conjugacy relation on GL over the extension,
 in the orientation of the common Shintani norm. -/
@@ -360,6 +351,7 @@ theorem rational_norm_unique [FiniteDimensional F E] [IsGalois F E]
     (hv : IsConj (cyclicNorm σ n a) (GeneralLinearGroup.map (algebraMap F E) v)) :
     IsConj u v := (rationalConj_iff_extension (E:=E) u v).mp (hu.symm.trans hv)
 
+/-- Choose the rational matrix representative of the ordered norm class. -/
 def rationalNormRepresentative [FiniteDimensional F E] [IsGalois F E]
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) (n : ℕ)
     (a : GeneralLinearGroup (Fin n) E) : GeneralLinearGroup (Fin n) F :=
@@ -427,10 +419,8 @@ theorem twistedCentralizer_eq_fixedGroup (σ : Gal(E/F)) (n : ℕ)
 theorem mem_twistedCentralizer_iff {σ : Gal(E/F)} {n : ℕ}
     {a g : GeneralLinearGroup (Fin n) E} :
     g ∈ twistedCentralizer σ n a ↔ a * glCoefficients n σ g = g * a := by
-  rw [twistedCentralizer_eq_fixedGroup]
-  change (MulAut.conj a * glCoefficients n σ) g = g ↔ _
-  rw [MulAut.mul_apply,MulAut.conj_apply]
-  exact mul_inv_eq_iff_eq_mul
+  exact Shintani.mem_twistedCentralizer_iff_of_period _ _ (coeff_cycle σ n) _ _
+
 
 /-- A rational norm target forces the element to lie in its own ordinary
 centralizer; the ordered matrix norm therefore restricts to that group. -/
@@ -447,51 +437,27 @@ theorem mem_rationalNorm_centralizer {σ : Gal(E/F)} {n : ℕ}
     _ = _ := by group
 
 
-/-- The actual centralizer algebra for twisted conjugation. The fixed
-matrices form an F-algebra inside the matrix algebra over E. -/
+/-- The actual centralizer algebra for twisted conjugation, using the
+native algebra equalizer of conjugating coefficient action and identity. -/
 def twistedCentralizerAlgebra (σ : Gal(E/F)) (n : ℕ)
-    (a : GeneralLinearGroup (Fin n) E) : Subalgebra F (Matrix (Fin n) (Fin n) E) where
-  carrier := {t | a.val * t.map σ.toRingHom = t * a.val}
-  zero_mem' := by simp
-  one_mem' := by simp
-  add_mem' := by
-    intro x y hx hy
-    change a.val * x.map σ.toRingHom = x*a.val at hx
-    change a.val * y.map σ.toRingHom = y*a.val at hy
-    change a.val * (x+y).map σ.toRingHom = (x+y)*a.val
-    rw [Matrix.map_add,Matrix.mul_add,Matrix.add_mul,hx,hy]
-    exact map_add σ.toRingHom
-  mul_mem' := by
-    intro x y hx hy
-    change a.val * x.map σ.toRingHom = x*a.val at hx
-    change a.val * y.map σ.toRingHom = y*a.val at hy
-    change a.val * (x*y).map σ.toRingHom = x*y*a.val
-    calc
-      _ = (a.val * x.map σ.toRingHom) * y.map σ.toRingHom := by rw [Matrix.map_mul,mul_assoc]
-      _ = x * (a.val * y.map σ.toRingHom) := by rw [hx,mul_assoc]
-      _ = _ := by rw [hy,mul_assoc]
-  algebraMap_mem' c := by
-    change a.val * (algebraMap F (Matrix (Fin n) (Fin n) E) c).map σ.toRingHom =
-      algebraMap F (Matrix (Fin n) (Fin n) E) c * a.val
-    have he : (algebraMap F (Matrix (Fin n) (Fin n) E) c).map σ.toRingHom =
-        algebraMap F (Matrix (Fin n) (Fin n) E) c := by
-      ext i j
-      by_cases h : i=j <;> simp [IsScalarTower.algebraMap_apply F E (Matrix (Fin n) (Fin n) E),
-        Matrix.algebraMap_matrix_apply,h]
-    rw [he]
-    exact (Algebra.commutes c a.val).symm
+    (a : GeneralLinearGroup (Fin n) E) : Subalgebra F (Matrix (Fin n) (Fin n) E) :=
+  AlgHom.equalizer
+    ((MulSemiringAction.toAlgEquiv
+      (G:=ConjAct (Matrix (Fin n) (Fin n) E)ˣ) F (Matrix (Fin n) (Fin n) E)
+      (ConjAct.toConjAct (a : (Matrix (Fin n) (Fin n) E)ˣ))).toAlgHom.comp σ.toAlgHom.mapMatrix)
+    (AlgHom.id F _)
 
 theorem mem_twistedCentralizerAlgebra_iff {σ : Gal(E/F)} {n : ℕ}
     {a : GeneralLinearGroup (Fin n) E} {t : Matrix (Fin n) (Fin n) E} :
     t ∈ twistedCentralizerAlgebra σ n a ↔
-      twistedStep σ a a t = t := by
-  change a.val * t.map σ.toRingHom = t*a.val ↔
-    a.val * t.map σ.toRingHom * a⁻¹.val = t
-  constructor
-  · intro h
-    rw [h,mul_assoc,Units.mul_inv,mul_one]
-  · intro h
-    rw [← mul_one (a.val * t.map σ.toRingHom),← Units.inv_mul a,← mul_assoc,h]
+      twistedStep σ a a t = t := Iff.rfl
+
+/-- Equivalent commuting equation for the same actual fixed algebra. -/
+theorem mem_twistedCentralizerAlgebra_mul_iff {σ : Gal(E/F)} {n : ℕ}
+    {a : GeneralLinearGroup (Fin n) E} {t : Matrix (Fin n) (Fin n) E} :
+    t ∈ twistedCentralizerAlgebra σ n a ↔ a.val * t.map σ.toRingHom = t*a.val :=
+  mem_twistedCentralizerAlgebra_iff.trans (Units.mul_inv_eq_iff_eq_mul a)
+
 
 private theorem norm_commutes_of_twistedFixed {σ : Gal(E/F)} {n : ℕ}
     {a : GeneralLinearGroup (Fin n) E} {t : Matrix (Fin n) (Fin n) E}
@@ -515,8 +481,8 @@ theorem twistedCentralizer_le_normCentralizer {σ : Gal(E/F)} {n : ℕ}
   apply Subgroup.mem_centralizer_singleton_iff.mpr
   apply Units.ext
   exact (norm_commutes_of_twistedFixed (mem_twistedCentralizerAlgebra_iff.mp
-    (show g.val ∈ twistedCentralizerAlgebra σ n a from
-      congrArg Units.val (mem_twistedCentralizer_iff.mp hg)))).symm
+    (mem_twistedCentralizerAlgebra_mul_iff.mpr
+      (congrArg Units.val (mem_twistedCentralizer_iff.mp hg))))).symm
 
 /-- The actual twisted centralizer algebra is an E/F-form of the ordinary
 norm centralizer. Scalar extension gives a genuine E-algebra equivalence,
