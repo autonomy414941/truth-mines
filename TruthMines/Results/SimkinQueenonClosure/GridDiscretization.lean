@@ -9,8 +9,9 @@ This module completes the reverse inclusion `SubUniformPermutons ⊆ Queenons` (
 1. Mixes `gDensity μ ε` with weight `6ε` of Simkin's `3`-step slack density `kappaDensity`,
    creating `(1 - ε/5 - 6ε²)` diagonal slack.
 2. Averages the continuous part onto a `3m × 3m` grid (`m = ⌈20 / ε³⌉ + 1`), keeping `kappaDensity`
-   exact on refined `3m`-cells while keeping the uniform grid error within `ε / 10`, yielding
-   genuine `(3m)`-step queenons in `StepQueenons`.
+   exact on refined open `3m`-cells while keeping the grid-averaging error within `ε / 10`
+   uniformly on open cells (and hence almost everywhere with respect to `boardLebesgue`, since
+   `stepDensity` vanishes on grid lines), yielding genuine `(3m)`-step queenons in `StepQueenons`.
 3. Shows weak convergence of the resulting sequence (`ε_n = 1 / (n + 100)`) to `μ`.
 -/
 
