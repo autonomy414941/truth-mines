@@ -162,8 +162,8 @@ theorem cuspPair_not_analytic_implies_equivalent
     (S T : ClosedSubmodule ℂ (cuspHilbert μ)) [Nontrivial S]
     (hS : ∀ g v, v ∈ S → cuspHilbertAction μ hn χ g v ∈ S)
     (hT : ∀ g v, v ∈ T → cuspHilbertAction μ hn χ g v ∈ T)
-    (hIrS : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ) S hS))
-    (hIrT : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ) T hT))
+    (hIrS : HasDenseNonzeroOrbitSpan (G := AdelicGL n K) (E := ↥S) (closedAction (cuspHilbertAction μ hn χ) S hS))
+    (hIrT : HasDenseNonzeroOrbitSpan (G := AdelicGL n K) (E := ↥T) (closedAction (cuspHilbertAction μ hn χ) T hT))
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (ω : CFT.Hecke K) (f h : squareIntegrableCusp μ)
     (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
@@ -171,7 +171,8 @@ theorem cuspPair_not_analytic_implies_equivalent
     {s : ℂ} (hPole : ¬ AnalyticAt ℂ (globalRankinSelberg Φ ω
       (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) s) :
     ω = 1 ∧ (s = 0 ∨ s = 1) ∧
-      HasUnitaryIntertwiner (closedAction (cuspHilbertAction μ hn χ) S hS)
+      HasUnitaryIntertwiner (G := AdelicGL n K) (E := ↥S) (F := ↥T)
+        (closedAction (cuspHilbertAction μ hn χ) S hS)
         (closedAction (cuspHilbertAction μ hn χ) T hT) := by
   have hloc : ¬ (ω = 1 → s ≠ 0 ∧ s ≠ 1) := fun he => hPole
     (analyticAt_globalRankinSelberg hn hΦ ω _ _ he)

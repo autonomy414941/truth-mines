@@ -174,8 +174,8 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     (S T : ClosedSubmodule ℂ (cuspHilbert μ)) [Nontrivial S]
     (hS : ∀ g v, v ∈ S → cuspHilbertAction μ hn χ₁ g v ∈ S)
     (hT : ∀ g v, v ∈ T → cuspHilbertAction μ hn χ₂ g v ∈ T)
-    (hIrS : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ₁) S hS))
-    (hIrT : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ₂) T hT))
+    (hIrS : HasDenseNonzeroOrbitSpan (G := AdelicGL n K) (E := ↥S) (closedAction (cuspHilbertAction μ hn χ₁) S hS))
+    (hIrT : HasDenseNonzeroOrbitSpan (G := AdelicGL n K) (E := ↥T) (closedAction (cuspHilbertAction μ hn χ₂) T hT))
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (ω : CFT.Hecke K) (f h : squareIntegrableCusp μ)
     (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
@@ -185,7 +185,8 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     (hp : ¬ AnalyticAt ℂ (globalRankinSelbergUnitary Φ ω τ
       (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1) :
     ω = 1 ∧ τ = 0 ∧ χ₁ = χ₂ ∧
-      HasUnitaryIntertwiner (closedAction (cuspHilbertAction μ hn χ₁) S hS)
+      HasUnitaryIntertwiner (G := AdelicGL n K) (E := ↥S) (F := ↥T)
+        (closedAction (cuspHilbertAction μ hn χ₁) S hS)
         (closedAction (cuspHilbertAction μ hn χ₂) T hT) := by
   have hpar : ω = 1 ∧ τ = 0 := cuspUnitaryPoleParameters (K := K) (n := n) (μ := μ) (Φ := Φ)
     hn hΦ ω τ f h hf hh hp
