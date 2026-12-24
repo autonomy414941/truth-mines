@@ -11,15 +11,34 @@ Let `W` be an elliptic curve over a number field `F` and let `n` be a positive i
 that `F` contains a primitive `n`-th root of unity and that every geometric `n`-torsion point of
 `W` is defined over `F`. Let `s` be a finite set of rational primes containing the prime divisors
 of `n` and the primes below the finite places where the given equation does not have integral
-coefficients and unit discriminant, and let `S` be the set of primes of `𝓞 F` above `s`. If
-`#W(F)[n] ≤ 2 ^ d`, this file proves
+coefficients and unit discriminant, and let `S` be the set of primes of `𝓞 F` above `s`. Let `p`
+be the least prime factor of `n`, with `p = 1` for `n = 1`. If `#W(F)[n] ≤ p ^ d`, this file
+proves
 
 `#Sel_n(W/F) ≤ #F⟮S, n⟯ ^ d ≤ (n ^ (#S + r_F + 1) · #Cl(F)[n]) ^ d`,
 
 `n ^ rank W(F) · #W(F)[n] · #Ш(W/F)[n] ≤ (n ^ (#S + r_F + 1) · #Cl(F)[n]) ^ d`,
 
-where `r_F` is the unit rank of `F`. The root of unity is a hypothesis: the Weil pairing, which
-would provide it, is not used.
+where `r_F` is the unit rank of `F`, so that `r_F + 1` is the number of infinite places of `F`.
+The root of unity is a hypothesis: the Weil pairing, which would provide it, is not used. The
+factor `n ^ rank W(F)` bounds the rank only for `n ≥ 2`.
+
+## Relation to the literature
+
+Silverman's Exercise 8.1 states, for `n ≥ 2` and `E[n] ⊆ E(K)`,
+`rank_{ℤ/n} E(K)/nE(K) ≤ 2 #S' + 2 rank_{ℤ/n} Cl(K)[n]`, where `S'` consists of all infinite
+places, the places of bad reduction and the places dividing `n`. For prime `n = p` and
+`#W(F)[p] ≤ p²`, the case `d = 2` together with `E(F)/pE(F) ↪ Sel_p` is a variant of this
+inequality, not that statement: `S'` is replaced by `S` and the `r_F + 1` infinite places. The set
+`S` contains the places above `p` and every place where the given equation does not have good
+reduction, hence the finite part of `S'`, but it can be strictly larger for two reasons. It
+consists of all primes of `F` above the rational primes in `s`, including primes of good reduction
+above the same rational prime as a place of bad reduction, and any further primes of `s`; and it
+is defined by the given equation, which need not be minimal. So the bound can be strictly weaker
+than Silverman's, even for a globally minimal equation. Core does not prove `#W[n] = n²` or
+`W[n] ≅ (ℤ/n)²`, so the exponent is `d` with `#W(F)[n] ≤ p ^ d`; for composite `n` the equality
+`#W(F)[n] = n²` only gives `d ≥ 2 · log_p n`. `card_pointSelmerN_le_of_injective` gives the
+exponent `2` for every `n` once an embedding `W[n] ↪ (ℤ/n)²` is available.
 
 ## Main statements
 
@@ -35,15 +54,15 @@ would provide it, is not used.
 
 Since the `n`-torsion points are rational, `G_F` acts trivially on `W[n]`. The Selmer classes are
 unramified outside `s` (`pointSelmerN_le_unramifiedOutside`), so they are counted by
-`card_unramifiedOutside_le_of_injective` and `card_unramifiedOutside_le_of_trivial`, and the
+`card_unramifiedOutside_le_of_injective` with an embedding from `exists_injective_pi_zmod`, and the
 characters of exponent `n` unramified outside `s` inject into `F⟮S, n⟯`
 (`card_galChar_unramifiedOutside_le`). The last bound follows from
 `#Sel_n = n ^ rank · #W(F)[n] · #Ш[n]` (`card_pointSelmerN`).
 
 ## References
 
-* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Section VIII.1, Section X.1 and
-  the proof of Theorem X.4.2(b).
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Lemma X.4.3, Corollary X.4.4,
+  Example X.4.5.1, the proof of Theorem X.4.2(b) and Exercise 8.1.
 -/
 
 @[expose] public section
@@ -92,8 +111,11 @@ theorem card_wTorsion_eq_of_rational {W : WeierstrassCurve F} {n : ℕ}
     exact ⟨⟨Q, hQn⟩, Subtype.ext hQ⟩
 
 variable (F) in
-/-- The `n`-Selmer classes are unramified outside `s`. -/
-private theorem card_pointSelmerN_le_card_unramifiedOutside (W : WeierstrassCurve F)
+/-- **Selmer classes are unramified outside `s`.** If `s` contains the prime divisors of `n` and
+`W` has an integral good model at every finite place above a prime outside `s`, the `n`-Selmer
+group has at most as many elements as the group of classes in `H¹(G_F, W[n])` unramified outside
+`s`. -/
+theorem card_pointSelmerN_le_card_unramifiedOutside (W : WeierstrassCurve F)
     [W.IsElliptic] {n : ℕ} [NeZero n] {s : Set Nat.Primes} (hs : s.Finite)
     (hn : ∀ p : Nat.Primes, (p : ℕ) ∣ n → p ∈ s)
     (hW : ∀ w : FinPlace F, w.resPrime ∉ s → integralGoodModelAt W (Place.fin w)) :
@@ -128,24 +150,23 @@ theorem card_pointSelmerN_le_of_injective (W : WeierstrassCurve F) [W.IsElliptic
 
 variable (F) in
 /-- **An explicit bound for the `n`-Selmer group of a curve with rational `n`-torsion.** Under
-the hypotheses of `card_pointSelmerN_le_of_injective`, if `#W(F)[n] ≤ 2 ^ d`, then
-`#Sel_n(W/F) ≤ #F⟮S, n⟯ ^ d`. -/
+the hypotheses of `card_pointSelmerN_le_of_injective`, if `#W(F)[n] ≤ p ^ d` for the least prime
+factor `p` of `n`, then `#Sel_n(W/F) ≤ #F⟮S, n⟯ ^ d`. -/
 theorem card_pointSelmerN_le (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ} [NeZero n]
     {ζ : F} (hζ : IsPrimitiveRoot ζ n)
     (htor : ∀ P : GeometricPoints W, n • P = 0 → ∃ Q : BasePoints W, basePointMap W Q = P)
     {s : Set Nat.Primes} (hs : s.Finite) (hn : ∀ p : Nat.Primes, (p : ℕ) ∣ n → p ∈ s)
     (hW : ∀ w : FinPlace F, w.resPrime ∉ s → integralGoodModelAt W (Place.fin w)) {d : ℕ}
-    (hd : Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤ 2 ^ d) :
+    (hd : Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤ n.minFac ^ d) :
     Nat.card (pointSelmerN F W n) ≤
       Nat.card (selmerGroup (R := 𝓞 F) (K := F) (S := {v : FinPlace F | v.resPrime ∈ s})
         (n := n)) ^ d := by
   have : Finite (WTorsion W n) := finite_wTorsion W (NeZero.ne n)
-  calc Nat.card (pointSelmerN F W n)
-      ≤ Nat.card (unramifiedOutside (WTorsion W n) s) :=
-        card_pointSelmerN_le_card_unramifiedOutside F W hs hn hW
-    _ ≤ _ := card_unramifiedOutside_le_of_trivial _ (wTorsion_trivial htor)
-        (fun a ↦ Subtype.ext a.2) ((card_wTorsion_eq_of_rational htor).trans_le hd) hs
-    _ ≤ _ := Nat.pow_le_pow_left (card_galChar_unramifiedOutside_le hζ hs) _
+  have := finite_selmerGroup (K := F) (finite_setOf_resPrime_mem hs) (Nat.pos_of_neZero n)
+  obtain ⟨ι, _, f, hf, hι⟩ := exists_injective_pi_zmod (WTorsion W n) (n := n)
+    (fun a ↦ Subtype.ext a.2) ((card_wTorsion_eq_of_rational htor).trans_le hd)
+  exact (card_pointSelmerN_le_of_injective F W hζ htor f hf hs hn hW).trans
+    (Nat.pow_le_pow_right Nat.card_pos hι)
 
 variable (F) in
 /-- **An explicit bound for the `n`-Selmer group of a curve with rational `n`-torsion.** Under
@@ -156,7 +177,7 @@ theorem card_pointSelmerN_le_pow (W : WeierstrassCurve F) [W.IsElliptic] {n : �
     (htor : ∀ P : GeometricPoints W, n • P = 0 → ∃ Q : BasePoints W, basePointMap W Q = P)
     {s : Set Nat.Primes} (hs : s.Finite) (hn : ∀ p : Nat.Primes, (p : ℕ) ∣ n → p ∈ s)
     (hW : ∀ w : FinPlace F, w.resPrime ∉ s → integralGoodModelAt W (Place.fin w)) {d : ℕ}
-    (hd : Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤ 2 ^ d) :
+    (hd : Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤ n.minFac ^ d) :
     Nat.card (pointSelmerN F W n) ≤
       (n ^ ({v : FinPlace F | v.resPrime ∈ s}.ncard + Units.rank F + 1) *
         Nat.card (powMonoidHom n : ClassGroup (𝓞 F) →* ClassGroup (𝓞 F)).ker) ^ d :=
@@ -174,7 +195,7 @@ theorem pow_finrank_mul_card_mul_card_pointShaN_le (W : WeierstrassCurve F) [W.I
     (htor : ∀ P : GeometricPoints W, n • P = 0 → ∃ Q : BasePoints W, basePointMap W Q = P)
     {s : Set Nat.Primes} (hs : s.Finite) (hn : ∀ p : Nat.Primes, (p : ℕ) ∣ n → p ∈ s)
     (hW : ∀ w : FinPlace F, w.resPrime ∉ s → integralGoodModelAt W (Place.fin w)) {d : ℕ}
-    (hd : Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤ 2 ^ d) :
+    (hd : Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤ n.minFac ^ d) :
     n ^ finrank ℤ (BasePoints W) * Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker *
         Nat.card (pointShaN F W n) ≤
       (n ^ ({v : FinPlace F | v.resPrime ∈ s}.ncard + Units.rank F + 1) *
