@@ -21,7 +21,12 @@ overrides.
 | `ComplexK.lean` | 565 | Path-connectedness of `U(n, ℂ)` (`unitary_complex_joined_one`, reusing `TruthMines.Core.unitary_col_normSq_sum`, `TruthMines.Core.unitary_row_normSq_sum`, `Matrix.diagonal_mem_unitary`, and `Pi.mem_unitary_iff`), `proj_complex_trace_eq_rank` (via `LinearMap.IsProj.trace` and `Matrix.trace_toLin'_eq`), shared `permUnitary` (via `Matrix.submatrix_equiv_mem_unitary`) and `permMatrix_conj_eq_reindex` (backed by `Matrix.permMatrixHom`, `PEquiv.toMatrix_toPEquiv_mul`, and `PEquiv.mul_toMatrix_toPEquiv`), `proj_complex_eigenvalues_zero_or_one` (via `isStarProjection_iff_spectrum_subset_and_isSelfAdjoint` and `Matrix.IsHermitian.eigenvalues_mem_spectrum_real`), `stdProjℂ` / `exists_unitary_conj_eq_stdProjℂ` (using `Matrix.IsHermitian.conjStarAlgAut_star_eigenvectorUnitary` and `Equiv.extendSubtype`), `vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ` (derived from `exists_unitary_conj_eq_stdProjℂ` and `Matrix.rank_one`), `k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ`, `k0ComplexEquiv : K0 ℂ ≃+ ℤ`, `Subsingleton (K1Unital ℂ)`, `K1.equivK1Unital : K1 A ≃+ K1Unital A` for unital C*-algebras, `Subsingleton (K1 ℂ)` (derived from `K1.equivK1Unital`), and `k1ComplexEquiv : K1 ℂ ≃+ Unit`. |
 | `Stability.lean` | 1726 | Top-left corner embedding `cornerHom` (via `Matrix.single`), `vMonoidStabilityEquiv` (reusing `proj_conjTranspose_mul` / `proj_mul_conjTranspose`, `VMonoid.mapNonUnital`, and `IsStarProjection.map`), `K0Unital.stabilityEquiv` (with `K0Unital.stabilityEquiv_naturality`), `K0.stabilityEquiv : K0 (Mat n C) ≃+ K0 C` (reusing `exists_unitary_conj_eq_stdProjℂ`, `mul_star_mul_self_eq_self` + associativity, and `unitizationMatInclRaw` via `Unitization.starLift`), `K1Unital.stabilityEquiv` (reusing `permUnitary`, `permMatrix_conj_eq_reindex`, `Equiv.extendSubtype`, `reindexStarAlgEquiv`, `finProdFinEquiv_symm_apply`, and `Unitary.map_mem`, and sharing `k1StabToU_embedTo` and `k1StabToU_corner_joined_embed` across both inverse laws), and `K1.stabilityEquiv : K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C` (via `unitizationMatIncl`, composed from `unitizationMatInclRaw` and `Unitization.starMap`, with shared `unitizationMatInclLift`) for `0 < n`. |
 
-Total: 6296 lines of Lean 4.
+| `IndexMap.lean` | 1792 | `K₁` half-exactness `K1.halfExact`, split-exact injectivity `K1.map_injective_of_splitExact`, connecting index map `K1.indexMap : K1 B →+ K0 I` (with naturality `K1.indexMap_naturality`), and exactness of the six-term left exact sequence `K₁(I) → K₁(A) → K₁(B) →[δ₁] K₀(I) → K₀(A) → K₀(B)` (`K1.exact_map_indexMap`, `K1.exact_indexMap_map`). |
+| `Suspension.lean` | 990 | Suspension `Suspension A := C₀(Set.Ioo 0 1, A)` and cone `Cone A := C₀(Set.Ioc 0 1, A)` built on Mathlib's `ZeroAtInftyContinuousMap`, exact sequence `0 → SA → CA → A → 0`, cone contractibility (`Cone.subsingleton_K0`, `Cone.subsingleton_K1`), suspension isomorphism `Suspension.k1EquivK0 : K1 A ≃+ K0 (Suspension A)` with naturality, circle model `Suspension.circleEquiv`, and `Suspension.k1EquivKerEvalOne : K1 (Suspension A) ≃+ (K1Unital.map (Suspension.circleEvalOne A) _).ker` with naturality. |
+| `Bott.lean` | 5546 | Unital Bott map `Bott.bottMapUnital : K0Unital A →+ K1Unital C(Circle, A)`, polar retraction and invertible matrix homotopy, Fejér kernel and uniform Laurent polynomial approximation, companion linearization of matrix polynomials, Cauchy spectral idempotent and Blackadar Prop. 4.6.2 projection formula, injectivity (`Bott.bottMapUnital_injective`) and surjectivity onto `ker(K₁(ev₁))` (`Bott.bottMapUnital_surjective_ker`), unital Bott periodicity `Bott.bottEquivUnital` with naturality, `K0.k1SuspensionKerEquiv`, and general Bott periodicity `K0.bottEquiv : K0 A ≃+ K1 (Suspension A)` with naturality `K0.bottEquiv_naturality`. |
+| `SixTerm.lean` | 681 | Surjectivity and exactness preservation for the suspension functor (`Suspension.map_surjective` via hat-function lifting and Banach geometric series, `Suspension.exact_map` via `ContinuousLinearMap.exists_preimage_norm_le`), exponential map `K0.expMap : K0 B →+ K1 I` with naturality `K0.expMap_naturality`, exactness at `K₀(B)` and `K₁(I)` (`K0.exact_map_expMap`, `K0.exact_expMap_map`), and the cyclic six-term exact sequence `sixTermExact`. |
+
+Total: 15305 lines of Lean 4.
 
 ## Literature correspondence
 
@@ -29,10 +34,11 @@ Standard references:
 
 - **RLL**: M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C\*-Algebras*,
   Cambridge University Press, 2000, Ch. 2 (Sections 2.1–2.3), Ch. 3 (Sections 3.1–3.3), Ch. 4
-  (Sections 4.1–4.3), and Ch. 8 (Sections 8.1–8.2).
+  (Sections 4.1–4.3), Ch. 8 (Sections 8.1–8.2), Ch. 9 (Sections 9.1–9.3), Ch. 10 (Section 10.1),
+  Ch. 11 (Sections 11.1–11.3), and Ch. 12 (Section 12.1).
 - **Bla**: B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press,
-  1998, Ch. II (§3, incl. Prop. 3.4.1; §4.6), Ch. III–IV.
-- **WO**: N. E. Wegge-Olsen, *K-Theory and C\*-Algebras*, Oxford University Press, 1993, Ch. 5–7.
+  1998, Ch. II (§3, incl. Prop. 3.4.1; §4.6, incl. Prop. 4.6.2), Ch. III–IV (§8–§9, incl. Thm. 9.3.1).
+- **WO**: N. E. Wegge-Olsen, *K-Theory and C\*-Algebras*, Oxford University Press, 1993, Ch. 5–9.
 
 | Classical result | Literature reference | Lean declaration |
 | :--- | :--- | :--- |
@@ -59,6 +65,16 @@ Standard references:
 | Matrix stability of `V(A)` and unital `K₀` (with naturality) | RLL Section 4.3; Bla III; WO 6.4 | `vMonoidStabilityEquiv`, `K0Unital.stabilityEquiv`, `K0Unital.stabilityEquiv_naturality` |
 | Matrix stability of non-unital `K₀` (`K₀(M_n(C)) ≃+ K₀(C)`) | RLL Section 4.3; Bla III; WO 6.4 | `K0.stabilityEquiv` |
 | Matrix stability of `K₁` (unital and non-unital) | RLL Section 8.2; Bla IV.8; WO 7.1 | `K1Unital.stabilityEquiv`, `K1.stabilityEquiv` |
+| Half-exactness of `K₁`, connecting index map `δ₁ : K₁(B) →+ K₀(I)`, and naturality | RLL Sections 9.1–9.3; Bla IV.8; WO 8 | `K1.halfExact`, `K1.map_injective_of_splitExact`, `K1.indexMap`, `K1.indexMap_naturality` |
+| Exactness of six-term left exact sequence at `K₁(B)` and `K₀(I)` | RLL Section 9.3; Bla IV.8; WO 8 | `K1.exact_map_indexMap`, `K1.exact_indexMap_map` |
+| Contractibility of the cone `CA` (`K₀(CA) = 0`, `K₁(CA) = 0`) | RLL Ch. 10; WO 8 | `Cone.subsingleton_K0`, `Cone.subsingleton_K1` |
+| Suspension isomorphism `θ_A : K₁(A) ≃+ K₀(SA)` and naturality | RLL Theorem 10.1.3; Bla IV.9; WO 8 | `Suspension.k1EquivK0`, `Suspension.k1EquivK0_naturality` |
+| Circle model `K₁(SA) ≃+ ker(K₁(ev₁))` for unital `A` | RLL Ch. 10–11; WO 8–9 | `Suspension.circleEquiv`, `Suspension.k1EquivKerEvalOne`, `Suspension.k1EquivKerEvalOne_naturality` |
+| Projection associated to an idempotent (`p = ee*(1 + (e - e*)(e* - e))⁻¹`) | Bla Ch. II, Prop. 4.6.2 | `Bott.idemToProj` |
+| Bott periodicity `β_A : K₀(A) ≃+ K₁(SA)` (unital and general) and naturality | RLL Theorem 11.1.2; Bla IV.9; WO 9 | `Bott.bottEquivUnital`, `Bott.bottEquivUnital_naturality`, `K0.bottEquiv`, `K0.bottEquiv_naturality` |
+| Suspension exactness (`0 → SI → SA → SB → 0`) | RLL Ch. 10; WO 8 | `Suspension.map_surjective`, `Suspension.exact_map` |
+| Exponential map `δ₀ : K₀(B) →+ K₁(I)` and naturality | RLL Section 12.1; Bla IV.9; WO 9 | `K0.expMap`, `K0.expMap_naturality` |
+| Six-term exact sequence in C\*-algebra K-theory | RLL Theorem 12.1.2; Bla Ch. IV, Thm. 9.3.1; WO 9 | `sixTermExact` |
 
 Notes on exact hypotheses:
 
@@ -80,7 +96,11 @@ This package builds directly on existing Mathlib and repository APIs without red
 
 - **Mathlib** (pinned `v4.35.0`, `56a005855ea17e0b0958f73ec801ae140b0a1679`): `CStarAlgebra`,
   `NonUnitalCStarAlgebra`, `Unitization` (including `Unitization.starMap`,
-  `Unitization.starMap_injective`, `Unitization.starLift`, and `Unitization.continuous_inr`), `unitary` (including
+  `Unitization.starMap_injective`, `Unitization.starLift`, `Unitization.continuous_inr`,
+  `Unitization.inrNonUnitalStarAlgHom`, and `Unitization.starMap_inr`),
+  `ZeroAtInftyContinuousMap` (including `ZeroAtInftyContinuousMap.instCompleteSpace` and
+  `ZeroAtInftyContinuousMap.norm_toBCF_eq_norm`), `ContinuousMap`, `Circle`,
+  `ContinuousLinearMap.exists_preimage_norm_le`, `unitary` (including
   `Unitary.map`, `Unitary.mapEquiv`, `Unitary.map_mem`, and
   `Unitary.mem_pathComponentOne_iff`, `Unitary.star_eq_inv`, `Unitary.conjStarAlgAut`,
   `IsUnit.mem_unitary_of_star_mul_self`, and `ContinuousStar`/`ContinuousInv` on `unitary`),
@@ -152,8 +172,8 @@ This package builds directly on existing Mathlib and repository APIs without red
 
 ## Verification
 
-All 7 modules use Lean 4 `module` mode with narrow `public import`s (and proof-only `import`s where appropriate) and `@[expose] public section`.
+All 11 modules use Lean 4 `module` mode with narrow `public import`s (and proof-only `import`s where appropriate) and `@[expose] public section`.
 The package builds cleanly with `lake build`, passes a single-session combined `import` + `#check`
-+ `#print axioms` check across all 7 modules, and passes
++ `#print axioms` check across all 11 modules, and passes
 `tools/verify_lean.py --compiled --require-compiled` with standard axioms only (`propext`,
 `Classical.choice`, `Quot.sound`).
