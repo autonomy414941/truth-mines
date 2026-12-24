@@ -186,20 +186,9 @@ theorem eventually_zero_of_jacquetProjection_zero
     (f : A → V →ₗ[ℂ] ℂ)
     (h : ∀ (u : U) (v : V), ∀ᶠ a in l, f a (ρ u.val v) = f a v)
     {v : V} (hv : Coinvariants.mk (ρ.comp U.subtype) v = 0) :
-    ∀ᶠ a in l, f a v = 0 := by
-  let S : Submodule ℂ V :=
-    { carrier := {w | ∀ᶠ a in l, f a w = 0}
-      zero_mem' := Filter.Eventually.of_forall fun a => (f a).map_zero
-      add_mem' := fun hx hy => (hx.and hy).mono fun a h' => by rw [map_add, h'.1, h'.2, add_zero]
-      smul_mem' := fun c _ hx => hx.mono fun a h' => by rw [map_smul, h', smul_zero] }
-  have hS : Coinvariants.ker (ρ.comp U.subtype) ≤ S := by
-    apply Submodule.span_le.mpr
-    rintro _ ⟨⟨u, w⟩, rfl⟩
-    exact (h u w).mono fun a hw => by
-      change f a (ρ u.val w - w) = 0
-      rw [map_sub, hw, sub_self]
-  exact hS ((Coinvariants.mk_eq_zero _).mp hv)
-
+    ∀ᶠ a in l, f a v = 0 :=
+  eventually_zero_of_mem_coinvariant_ker l (ρ.comp U.subtype) f h
+    ((Coinvariants.mk_eq_zero (ρ.comp U.subtype)).mp hv)
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] in
 /-- The polynomial annihilating an ordinary Jacquet translation gives the

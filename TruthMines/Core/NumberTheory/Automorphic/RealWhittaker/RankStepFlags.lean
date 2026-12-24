@@ -1,5 +1,6 @@
 module
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.RankStepRows
+public import TruthMines.Core.NumberTheory.Automorphic.FlagReindexing
 /-! # Long-Weyl flag coordinates under exact rank lowering
 
 Leading row Gram determinants of an upper unipotent matrix give the trailing
@@ -18,18 +19,6 @@ variable {n m k:ℕ}
 /-- Volume of the parallelepiped formed by the first (k) rows. -/
 def prefixVolume (A:Matrix (Fin n) (Fin m) ℝ)(k:ℕ)(hk:k≤n):ℝ:=
   Real.sqrt (((A*Aᵀ).submatrix (Fin.castLE hk) (Fin.castLE hk)).det)
-
-def revPrefix (n k:ℕ):Finset (Fin n):=Finset.univ.filter fun i=>i.rev.val<k
-
-private def revPrefixEquiv (h:k≤n):Fin k ≃ ↥(revPrefix n k) where
-  toFun i:=⟨(i.castLE h).rev,by
-    simp only [revPrefix,Finset.mem_filter,Finset.mem_univ,true_and,Fin.rev_rev];exact i.isLt⟩
-  invFun i:=⟨i.val.rev.val,by simpa [revPrefix] using i.prop⟩
-  left_inv i:=by ext;simp
-  right_inv i:=by
-    apply Subtype.ext
-    change (⟨i.val.rev.val,_⟩:Fin n).rev=i.val
-    exact Fin.rev_rev _
 
 private theorem longWeyl_gram (g:Gn n ℝ)(i j:Fin n):
     ((Gn.w0 n ℝ*g).val*(Gn.w0 n ℝ*g).valᵀ) i j=(g.val*g.valᵀ) i.rev j.rev:=by

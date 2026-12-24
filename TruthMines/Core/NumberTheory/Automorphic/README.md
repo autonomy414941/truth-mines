@@ -157,6 +157,13 @@ by the existing fixed-line theorem. The package does not use or claim
 the whole Satake isomorphism, arbitrary spherical irreducibles, or a
 global multiplicity-one theorem.
 
+## Unramified Casselman–Shalika
+
+[Casselman–Shalika](Whittaker/Spherical/CasselmanShalika.lean) proves the
+Haar-normalized formula at every finite place and positive rank, including
+repeated parameters and off-chamber vanishing
+([Theorem 5.4 and Lemma 5.1](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22)).
+
 ## Spherical Godement–Jacquet integral
 
 [GodementJacquet/SphericalIntegral.lean](GodementJacquet/SphericalIntegral.lean)
