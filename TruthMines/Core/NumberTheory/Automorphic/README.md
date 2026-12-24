@@ -9,8 +9,8 @@ and adele ring.
   subgroup, the Iwasawa decomposition statement and the adelic evaluation map.
 - `Spherical.lean` defines finite-place fixed vectors and the multiset
   convention for Satake eigenvalue data and its inverse Euler polynomial.
-  The existence of Satake parameters for unramified representations and the
-  Satake isomorphism are not part of this initial interface.
+  The existence and uniqueness of the unramified parameters and the Satake
+  isomorphism are proved in the normalized spherical modules below.
 
 - `Iwasawa.lean` proves Iwasawa decomposition for all matrix ranks over an
   arbitrary valuation subring, and specializes it to each Core finite place.
@@ -23,7 +23,8 @@ and adele ring.
   order (`d j / d i` integral for `i ≤ j`), and specializes it to each Core
   finite place. It instantiates the shared elimination framework of
   `Core.LinearAlgebra.GeneralLinear.Bruhat` with the valuation as pivot
-  weight. Uniqueness of the dominant diagonal is not asserted.
+  weight. For a Core finite place the ordered uniformizer exponents are
+  unique by `Spherical.diagonal_exponents_unique`.
 - `RankOne.lean` identifies the inverse Euler factor of the resulting
   rank-one parameter convention with the existing unramified
   `CFT.Hecke.eulerDen` from Core's Tate thesis modules.
@@ -153,9 +154,73 @@ coordinates. Each cell has `q^d` representatives with the same Borel
 weight. The root count cancels the pattern-dependent exponent; the
 remaining square-free sum is the native Euler coefficient, including
 when inducing values coincide. Evaluation at the identity is sufficient
-by the existing fixed-line theorem. The package does not use or claim
-the whole Satake isomorphism, arbitrary spherical irreducibles, or a
-global multiplicity-one theorem.
+by the existing fixed-line theorem. This elementary calculation feeds the
+full normalized isomorphism below; it does not prove global multiplicity one.
+
+## Normalized spherical Satake isomorphism
+
+[Spherical/NormalizedSatake.lean](Spherical/NormalizedSatake.lean) gives
+`Spherical.finitePlaceNormalizedSatake`: for every positive rank and every
+finite place of a number field, the complex spherical Hecke algebra for
+the actual standard integral subgroup is isomorphic to the algebra of
+permutation-invariant Laurent polynomials. No Cartan-decomposition
+hypothesis is required from callers: the proof applies the existing
+`finitePlace_cartan` in uniformizer coordinates of the same finite place.
+
+[CompactOpenHecke.lean](CompactOpenHecke.lean) shares the finite right-coset
+sum with the existing minuscule operators. The opposite endomorphism
+algebra of Mathlib's coset representation realizes finite convolution;
+evaluation at the identity coset gives finitely supported coefficients on
+true double cosets. The pinned Mathlib `HeckeRing` supplies the coset module,
+not a convolution algebra. Valuations of the exterior minors bound the Cartan labels of
+products; their top coefficient is a nonzero coset count. Induction in
+the dominance filtration then identifies monomials of the minuscule
+operators and the invertible central operator with a triangular basis.
+
+A minuscule operator of degree `r` maps to `(√q)^(r(n-r)) e_r`; the
+central uniformizer class maps to the product of the torus variables.
+This is the normalization of
+[Gross, Proposition 3.6 and (3.14)](https://people.math.harvard.edu/~gross/preprints/sat.pdf).
+[Spherical/Satake.lean](Spherical/Satake.lean)'s `finitePlaceNormalizedSatake_eigenvalue` identifies evaluation
+of the transform at the existing unramified inducing values with the
+action of **every** convolution operator on the normalized
+principal-series fixed line, not just the minuscule generators. This is
+a spectral construction; identification with the unipotent orbital integral
+in Gross (3.4) is not asserted.
+
+[Spherical/AdelicParameter.lean](Spherical/AdelicParameter.lean) supplies
+`Spherical.existsUnique_adelicSatakeParameter`. In an irreducible unitary
+Hilbert representation of the actual adelic group, every finite place with
+nonzero hyperspecial-fixed space has a unique unordered Core
+`SatakeParameter`. The normalized transform evaluated on that multiset is
+the eigenvalue of **every** spherical Hecke operator on the **entire**
+fixed space. The minuscule and determinant double cosets give every signed
+coefficient of its Euler polynomial, including the leading coefficient.
+The predicate explicitly requires a nonzero fixed space. As a calibration,
+`existsUnique_trivialAdelicSatakeParameter` proves in every rank that the
+trivial representation on the complex line satisfies the hypotheses and
+that every true double-coset eigenvalue is its right-coset count.
+The **local** character-to-parameter correspondence is
+[Gross, §6, (6.1)–(6.3)](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=11);
+the adelic assertion follows separately by the direct argument below.
+
+Restriction to one place is not assumed irreducible. Orthogonal compression
+identifies a double-coset sum with the number of its right cosets times
+the compressed translate. The complementary places commute with the local
+action, so the operator is scalar by Hilbert-space irreducibility, even
+when the single-place fixed space is infinite dimensional. The symmetric
+Laurent character determines the nonzero roots with multiplicities;
+repeated roots need no genericity assumption.
+
+[Spherical/CofiniteParameter.lean](Spherical/CofiniteParameter.lean) proves
+`Spherical.eventually_existsUnique_adelicSatakeParameter`: for a nonzero,
+strongly continuous irreducible unitary adelic representation, **all but
+finitely many finite places** have nonzero hyperspecial-fixed vectors and
+the parameter above. Indeed every integral single-place translate tends
+uniformly to the identity outside finite sets, so normalized compact Haar
+averaging of a nonzero vector cannot vanish there. This conclusion does
+not assert that the representation is automorphic, or that equality of
+its parameters almost everywhere determines the global representation.
 
 ## Unramified Casselman–Shalika
 
