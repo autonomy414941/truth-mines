@@ -25,7 +25,7 @@ set_option backward.isDefEq.respectTransparency.types false
 
 attribute [local instance] HasDerivedCategory.standard
 
-private def injectiveDerivedSingleIso {C : Type u} [Category.{v} C] [Abelian C] {M : C}
+def injectiveDerivedSingleIso {C : Type u} [Category.{v} C] [Abelian C] {M : C}
     (I : InjectiveResolution M) :
     Q.obj I.cochainComplex ≅ (DerivedCategory.singleFunctor C 0).obj M :=
   (asIso (Q.map I.ι')).symm ≪≫ (singleFunctorIsoCompQ C 0).symm.app M
@@ -41,6 +41,10 @@ private theorem injectiveDerivedSingleIso_natural {C : Type u} [Category.{v} C] 
       (Q.map φ.hom') := Q.map_commSq ⟨φ.ι'_comp_hom'.symm⟩
   exact p.vert_inv.vert_comp (show CommSq _ _ _ _ from ⟨e.hom.naturality k⟩)
 
+private theorem homCongr_add_apply {C : Type*} [Category* C] [Preadditive C]
+    {A A' B B' : C} (a : A ≅ A') (b : B ≅ B') (z : A ⟶ B) :
+    (Linear.homCongr ℤ a b).toAddEquiv z = (a.inv ≫ z) ≫ b.hom := rfl
+
 private theorem homCongr_postcomp {C : Type*} [Category* C] [Preadditive C]
     {A A' B B' D D' : C} (a : A ≅ A') (b : B ≅ B') (d : D ≅ D')
     {v : B ⟶ D} {w : B' ⟶ D'} (s : CommSq v b.hom d.hom w) (z : A ⟶ B) :
@@ -51,7 +55,7 @@ private theorem homCongr_postcomp {C : Type*} [Category* C] [Preadditive C]
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-private def geometricResolutionUnitIso (P : siteEnvelopeResolution f) :
+def geometricResolutionUnitIso (P : siteEnvelopeResolution f) :
     Q.obj (((geometricEnvelopeSheafification f).mapHomologicalComplex (.up ℤ)).obj P.cochainComplex) ≅
       (DerivedCategory.singleFunctor _ 0).obj
         ((envelopeRestriction f).obj (SheafOfModules.unit X.ringCatSheaf)) := by
@@ -66,7 +70,7 @@ private def geometricResolutionUnitIso (P : siteEnvelopeResolution f) :
 
 variable [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f]
 
-private def geometricResolutionExteriorIso (P : siteEnvelopeResolution f) :
+def geometricResolutionExteriorIso (P : siteEnvelopeResolution f) :
     Q.obj (((diagonalCoefficientExtension f).mapHomologicalComplex (.up ℤ)).obj P.cochainComplex) ≅
       Q.obj (ordinaryExteriorCochain f) := by
   let L := diagonalCoefficientExtension f
@@ -153,5 +157,42 @@ theorem geometricDiagonalExtToDerivedExterior_postcomp (R : CommRingCat.{u}) (eS
     resolvedAdjointHomEquiv_symm_postcomp,
     homCongr_postcomp _ ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso I))
         ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso I')) p₃]
+
+set_option maxHeartbeats 1500000 in
+/-- Evaluate the existing global HKR isomorphism by a common projective
+source resolution and the two (independently chosen) injective coefficient
+resolutions. This is an equality criterion, not an alternative HKR map. -/
+theorem geometricDiagonalExtToDerivedExterior_eq_of_resolutions (R : CommRingCat.{u})
+    (eS : Spec R ≅ S) [IsSeparated f] (M : X.Modules) (i : ℕ)
+    (x : diagonalHochschildExt f M i)
+    (y : ShiftedHom (Q.obj (ordinaryExteriorCochain f))
+      ((DerivedCategory.singleFunctor X.Modules 0).obj M) (i : ℤ))
+    (h : ∀ (P : siteEnvelopeResolution f) (I : InjectiveResolution M)
+      (J : InjectiveResolution ((envelopeRestriction f).obj M))
+      [I.cochainComplex.IsKInjective] [J.cochainComplex.IsKInjective],
+      resolvedAdjointHomEquiv (geometricEnvelopeSheafificationAdj f) P.cochainComplex J.cochainComplex (i : ℤ)
+          (((geometricResolutionUnitIso f P).hom ≫
+            (geometricDiagonalExtOverEnvelope R eS f (SheafOfModules.unit X.ringCatSheaf) M i x).hom) ≫
+            (injectiveDerivedSingleIso J).inv⟦(i : ℤ)⟧') ≫
+          (derivedCoefficientSectionIso f Fact.out M I J).hom⟦(i : ℤ)⟧' =
+        resolvedAdjointHomEquiv (diagonalCoefficientAdj f) P.cochainComplex I.cochainComplex (i : ℤ)
+          ((geometricResolutionExteriorIso f P).hom ≫ y ≫ (injectiveDerivedSingleIso I).inv⟦(i : ℤ)⟧')) :
+    geometricDiagonalExtToDerivedExterior f R eS M i x = y := by
+  have := modulePresheaf_enoughProjectives (siteTensorEnvelope f ⋙ forget₂ CommRingCat RingCat)
+  let P := ProjectiveResolution.of (diagramBimoduleAugmented (siteChartDiagram f)).right
+  let J := InjectiveResolution.of ((envelopeRestriction f).obj M)
+  let I := InjectiveResolution.of M
+  have : J.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (J.cocomplex.extend ComplexShape.embeddingUpNat))
+  have : I.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (I.cocomplex.extend ComplexShape.embeddingUpNat))
+  simp only [geometricDiagonalExtToDerivedExterior, AddEquiv.trans_apply, Abelian.Ext.homAddEquiv_apply,
+    homCongr_add_apply, Iso.symm_inv, Iso.refl_inv, Iso.symm_hom, Functor.mapIso_hom, Category.id_comp]
+  have hh := h P I J
+  rw [hh, AddEquiv.symm_apply_apply]
+  simp only [P, I, Category.assoc, Iso.inv_hom_id_assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    Functor.map_id, Category.comp_id]
+  exact (congrArg (fun z => y ≫ z) ((shiftFunctor (DerivedCategory X.Modules) (i : ℤ)).map_id
+    ((DerivedCategory.singleFunctor X.Modules 0).obj M))).trans (Category.comp_id y)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
