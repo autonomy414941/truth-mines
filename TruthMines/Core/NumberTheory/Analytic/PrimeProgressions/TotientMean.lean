@@ -109,6 +109,23 @@ private theorem sum_inv_sq_le_two (N : ℕ) :
   · have : N=0 := by omega
     simp [this]
 
+private theorem weighted_totient_ratio_le (n k : ℕ) (hn : 0 < n) :
+    ((n:ℝ)^k)⁻¹*((n:ℝ)/n.totient) ≤
+      ∑ d ∈ n.divisors, ((d:ℝ)^k*d.totient)⁻¹*(((n/d:ℕ):ℝ)^k)⁻¹ := by
+  refine (mul_le_mul_of_nonneg_left (totient_ratio_le_sum_divisors hn) (by positivity)).trans_eq ?_
+  rw [mul_sum]
+  refine sum_congr rfl fun d hd => ?_
+  have hdv := (Nat.mem_divisors.mp hd).1
+  have hd0 : d ≠ 0 := by intro h; subst d; simp [hn.ne'] at hdv
+  have hdφ : (0:ℝ)<d.totient := by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hd0)
+  have hmul : (d:ℝ)*(n/d:ℕ) = n := by exact_mod_cast Nat.mul_div_cancel' hdv
+  have hm0 : n/d ≠ 0 := by
+    intro h
+    rw [h,Nat.cast_zero,mul_zero] at hmul
+    exact (Nat.cast_ne_zero.mpr hn.ne') hmul.symm
+  rw [← hmul,mul_pow]
+  field_simp
+
 private theorem reciprocal_totient_weight_sum_le_four (N : ℕ) :
     ∑ n ∈ Ioc 0 N, ((n:ℝ)*n.totient)⁻¹ ≤ 4 := by
   let a (n:ℕ) := ((n:ℝ)^2*n.totient)⁻¹
@@ -120,23 +137,10 @@ private theorem reciprocal_totient_weight_sum_le_four (N : ℕ) :
     simpa using mul_le_mul_of_nonneg_left h (sq_nonneg (n:ℝ))
   have hterm (n:ℕ) (hn:0<n) :
       ((n:ℝ)*n.totient)⁻¹ ≤ ∑ d ∈ n.divisors, a d*b (n/d) := by
-    have h := totient_ratio_le_sum_divisors hn
     have hφ : (0:ℝ)<n.totient := by exact_mod_cast Nat.totient_pos.mpr hn
-    calc
-      _ = ((n:ℝ)^2)⁻¹*((n:ℝ)/n.totient) := by field_simp
-      _ ≤ ((n:ℝ)^2)⁻¹*(∑ d ∈ n.divisors, (d.totient:ℝ)⁻¹) :=
-        mul_le_mul_of_nonneg_left h (by positivity)
-      _ = _ := by
-        rw [mul_sum]
-        refine sum_congr rfl fun d hd => ?_
-        have hdv := (Nat.mem_divisors.mp hd).1
-        have hd0 : d ≠ 0 := by intro h; subst d; simp [hn.ne'] at hdv
-        have hdφ : (0:ℝ)<d.totient := by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hd0)
-        have hmul : (d:ℝ)*(n/d:ℕ) = n := by exact_mod_cast Nat.mul_div_cancel' hdv
-        have hm0 : n/d ≠ 0 := by intro h; rw [h,Nat.cast_zero,mul_zero] at hmul; exact (Nat.cast_ne_zero.mpr hn.ne') hmul.symm
-        dsimp [a,b]
-        rw [← hmul]
-        field_simp
+    have heq : ((n:ℝ)*n.totient)⁻¹ = ((n:ℝ)^2)⁻¹*((n:ℝ)/n.totient) := by field_simp
+    rw [heq]
+    exact weighted_totient_ratio_le n 2 hn
   calc
     _ ≤ ∑ n ∈ Ioc 0 N, ∑ d ∈ n.divisors, a d*b (n/d) :=
       sum_le_sum fun n hn => hterm n (mem_Ioc.mp hn).1
@@ -157,23 +161,10 @@ theorem sum_inv_totient_le (N : ℕ) (hN : 1 ≤ N) :
   let b (n:ℕ) := (n:ℝ)⁻¹
   have hterm (n:ℕ) (hn:0<n) :
       (n.totient:ℝ)⁻¹ ≤ ∑ d ∈ n.divisors, a d*b (n/d) := by
-    have h := totient_ratio_le_sum_divisors hn
     have hφ : (0:ℝ)<n.totient := by exact_mod_cast Nat.totient_pos.mpr hn
-    calc
-      _ = (n:ℝ)⁻¹*((n:ℝ)/n.totient) := by field_simp
-      _ ≤ (n:ℝ)⁻¹*(∑ d ∈ n.divisors, (d.totient:ℝ)⁻¹) :=
-        mul_le_mul_of_nonneg_left h (by positivity)
-      _ = _ := by
-        rw [mul_sum]
-        refine sum_congr rfl fun d hd => ?_
-        have hdv := (Nat.mem_divisors.mp hd).1
-        have hd0 : d ≠ 0 := by intro h; subst d; simp [hn.ne'] at hdv
-        have hdφ : (0:ℝ)<d.totient := by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hd0)
-        have hmul : (d:ℝ)*(n/d:ℕ) = n := by exact_mod_cast Nat.mul_div_cancel' hdv
-        have hm0 : n/d ≠ 0 := by intro h; rw [h,Nat.cast_zero,mul_zero] at hmul; exact (Nat.cast_ne_zero.mpr hn.ne') hmul.symm
-        dsimp [a,b]
-        rw [← hmul]
-        field_simp
+    have heq : (n.totient:ℝ)⁻¹ = (n:ℝ)⁻¹*((n:ℝ)/n.totient) := by field_simp
+    rw [heq]
+    simpa only [pow_one] using weighted_totient_ratio_le n 1 hn
   have hlog : 0≤1+Real.log N := by linarith [Real.log_natCast_nonneg N]
   calc
     _ ≤ ∑ n ∈ Ioc 0 N, ∑ d ∈ n.divisors, a d*b (n/d) :=
