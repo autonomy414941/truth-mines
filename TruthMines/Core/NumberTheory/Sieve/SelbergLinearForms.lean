@@ -185,13 +185,13 @@ theorem one_le_selbergSum (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) : 1 ≤ s
     (fun l hl ↦ (s.selbergTerms_pos (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hl).1)).le)
     (by simp [s.prodPrimes_ne_zero, hz])
 
-private lemma selbergWeight_one (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
+lemma selbergWeight_one (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
     selbergWeight s z 1 = 1 := by
   simp only [selbergWeight, one_dvd, ↓reduceIte, ArithmeticFunction.moebius_apply_one,
     Int.cast_one, s.nu_mult.map_one, one_mul, one_div, true_and]
   exact inv_mul_cancel₀ (lt_of_lt_of_le zero_lt_one (one_le_selbergSum s hz)).ne'
 
-private lemma selbergWeight_eq_zero_of_lt (s : BoundingSieve) {z d : ℕ} (h : z < d) :
+lemma selbergWeight_eq_zero_of_lt (s : BoundingSieve) {z d : ℕ} (h : z < d) :
     selbergWeight s z d = 0 := by
   rw [selbergWeight]; split_ifs with hd
   · refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun m hm ↦ ?_)
@@ -199,7 +199,7 @@ private lemma selbergWeight_eq_zero_of_lt (s : BoundingSieve) {z d : ℕ} (h : z
     have := Nat.le_of_dvd (Nat.pos_of_mem_divisors hmP) hdm; omega
   · rfl
 
-private lemma sum_divisors_ite_dvd_nu_mul_selbergWeight (s : BoundingSieve) (z : ℕ) {l : ℕ}
+lemma sum_divisors_ite_dvd_nu_mul_selbergWeight (s : BoundingSieve) (z : ℕ) {l : ℕ}
     (hl : l ∈ s.prodPrimes.divisors) :
     (∑ d ∈ s.prodPrimes.divisors, if l ∣ d then s.nu d * selbergWeight s z d else 0) =
       if l ≤ z then (μ l : ℝ) * s.selbergTerms l / selbergSum s z else 0 := by
@@ -236,7 +236,7 @@ private lemma sum_divisors_ite_dvd_nu_mul_selbergWeight (s : BoundingSieve) (z :
     · ring
   rw [Finset.sum_congr rfl hinner, Finset.sum_ite_eq']; simp [hl]
 
-private lemma mainSum_lambdaSquared_selbergWeight (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
+lemma mainSum_lambdaSquared_selbergWeight (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
     s.mainSum (BoundingSieve.lambdaSquared (selbergWeight s z)) = (selbergSum s z)⁻¹ := by
   rw [s.mainSum_lambdaSquared_eq_sum_mul_sum_sq]
   have hterm : ∀ l ∈ s.prodPrimes.divisors, (s.selbergTerms l)⁻¹ *
@@ -395,7 +395,7 @@ theorem siftedSum_le_div_selbergSum_add (s : BoundingSieve) {z : ℕ} (hz : 1 �
 /-! ### 3. Simultaneous $g$-linear-form sifting on $[1, \lfloor y \rfloor_+]$ -/
 
 /-- Local congruence solution count `ρ(m)` in `[0, m)` for `∏_i (a_i n + b_i) ≡ 0 (mod m)`. -/
-def linearFormSolutionCount (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) : ℕ :=
+@[expose] def linearFormSolutionCount (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card
 
 /-- `ρ(m)` counts the roots of `∏_i (a_i x + b_i)` in `ZMod m`. -/
@@ -457,7 +457,7 @@ private def linearFormsCongruenceCount (g : ℕ) (a b : Fin g → ℤ) (y : ℝ)
   ((Finset.Icc 1 ⌊y⌋₊).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card
 
 /-- Sifted count `S(A_{a,b}(y), P)` on `[1, ⌊y⌋₊]`. -/
-def linearFormsSiftedCount (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ) : ℕ :=
+@[expose] def linearFormsSiftedCount (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ) : ℕ :=
   ((Finset.Icc 1 ⌊y⌋₊).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)).natAbs.gcd P = 1).card
 
 private lemma prod_emod_eq_zero_mod (g : ℕ) (a b : Fin g → ℤ) (m n : ℕ) :
@@ -572,6 +572,13 @@ lemma linearFormsBoundingSieve_nu_apply (g : ℕ) (a b : Fin g → ℤ) (y : ℝ
     (linearFormsBoundingSieve g a b y P hP hpos hlt).nu d =
       (linearFormSolutionCount g a b d : ℝ) / d := by
   simp [linearFormsBoundingSieve, linearFormNu, hd]
+
+/-- The total mass of the linear-forms sieve is `max y 0`. -/
+lemma linearFormsBoundingSieve_totalMass (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
+    (hP : Squarefree P) (hpos : ∀ p, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
+    (hlt : ∀ p, p.Prime → p ∣ P → linearFormSolutionCount g a b p < p) :
+    (linearFormsBoundingSieve g a b y P hP hpos hlt).totalMass = max y 0 := by
+  simp [linearFormsBoundingSieve]
 
 private lemma sum_filter_image_card_eq (s : Finset ℕ) (F : ℕ → ℕ) (Q : ℕ → Prop)
     [DecidablePred Q] :
