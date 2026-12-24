@@ -851,3 +851,13 @@ ferromagnetic Z2 gauge counterpart. It includes arbitrary real adjoint
 coupling and directly uses the existing center-vortex observables.
 The same finite comparison also dominates all normalized Wilson link-word
 expectations by their Z2 counterparts.
+
+### Exact Z2 Wegner duality
+
+[The all-sector Wegner package](Wegner/README.md) proves the exact finite-volume
+Fourier relation for all 64 magnetic flux sectors of the existing Z2
+center-comparison model on the periodic four-dimensional lattice. The proof
+uses the physical link-to-plaquette incidence, exact cubical cohomology,
+complementary-cell translation, and finite character orthogonality. It
+includes the full scalar normalization and all positive periods, including
+period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
