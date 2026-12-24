@@ -803,3 +803,32 @@ injective resolutions. This is the additive decomposition of
 [Weibel, Proposition 1.3 and Corollary 1.4](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge%2Bhc.pdf).
 No comparison with underlying abelian-sheaf hypercohomology, derived
 diagonal pullback, cyclic operations, or Todd-twisted products is asserted.
+
+### Global cohomological HKR from the geometric diagonal
+
+[GlobalHochschildExtDecomposition.lean](HKR/GlobalHochschildExtDecomposition.lean)
+proves the exterior-Ext form of global Hochschild–Kostant–Rosenberg.
+For a smooth, separated, quasi-compact scheme over a characteristic-zero
+field, every module sheaf `M` (not necessarily quasi-coherent), and every
+natural degree `i`, `GlobalHKR.geometricDiagonalExtDecomposition` gives
+
+$$
+\operatorname{Ext}_{X\times_k X}^i(\Delta_*\mathcal O_X,\Delta_*M)
+\simeq
+\bigoplus_{q=0}^{d}\operatorname{Ext}_X^{i-q}(\Omega^q_{X/k},M).
+$$
+
+Both sides are ordinary Ext of sheaves of modules. The finite bound is
+obtained from quasi-compactness, and negative degrees are zero.
+The proof identifies the stalks of the inverse-image envelope with actual
+localizations at the diagonal prime. It then compares a projective bar
+resolution on the affine site with an injective coefficient resolution
+before applying the global exterior splitting. Merely sheafifying a
+projective module does not imply projectivity.
+
+This is the additive exterior-Ext formulation of the decomposition in
+[Yekutieli, *The Continuous Hochschild Cochain Complex of a Scheme*,
+§§2, 4](https://arxiv.org/abs/math/0111094). The explicit identification of
+the summands with cohomology of polyvector fields tensored with `M`,
+naturality in `M`, multiplicative structure and Todd corrections are not
+asserted here.
