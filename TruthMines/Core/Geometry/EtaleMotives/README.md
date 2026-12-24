@@ -85,6 +85,16 @@ works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
     over algebraically closed `C`, short exactness and `kummerConnecting = 0` hold
     automatically, so `tiltRootsEquivMuTateGlobal` is the main bridge theorem.
 
+## Finite étale Galois theory
+
+The second stage of this package is documented in
+[FieldGalois.md](FieldGalois.md). It proves the finite étale Galois
+equivalence over arbitrary fields, identifies actual scheme geometric
+points with the Galois fibre and the native étale point, and identifies
+the affine étale site and abelian sheaves on it with those on the finite
+continuous Galois set site equipped with jointly surjective covers.
+The finite Galois refinements and automorphisms from FieldCohomology are
+compatible with this geometric fibre.
 
 ## Continuous absolute Galois comparison for Kummer coefficients
 
