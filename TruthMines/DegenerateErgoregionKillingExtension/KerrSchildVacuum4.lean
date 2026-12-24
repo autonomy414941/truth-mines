@@ -642,7 +642,9 @@ lemma sigma_pos_of_ingoingEF (a : ℝ) {z : Vec4} (hz : z ∈ ingoingEFDomain4) 
   have hr : 0 < z 1 := hz.1
   positivity
 
-/-- Ingoing Eddington–Finkelstein to Cartesian Kerr–Schild diffeomorphism
+/-- Smooth local diffeomorphism from ingoing Eddington–Finkelstein coordinates `ingoingEFDomain4`
+(`φ ∈ ℝ` unrestricted) covering the off-axis region `{x₁² + x₂² ≠ 0}` of Cartesian Kerr–Schild
+space `kerrSchildRegDomain4 a`:
 `Φ_EF(v, r, y, φ) = (v - r, √(1 - y²)(r cos φ + a sin φ), √(1 - y²)(r sin φ - a cos φ), r y)`. -/
 def efToKerrSchild4 (a : ℝ) (z : Vec4) : Vec4 :=
   let v := z 0

@@ -313,8 +313,9 @@ lemma pderiv4_killingNorm_orientedGen4_horizon (S : RotatingDegenerateVacuumExte
   simp_rw [hcov0, mul_zero, Finset.sum_const_zero] at hlow
   linarith
 
-/-- Intrinsic horizon redshift profile `A(w) = -½ (D²(g(K̃, K̃)))(L, L)` on `S.outwardShell3`
-such that `g(K̃, K̃)(γ_w(R)) = -A(w) R² + O(R³)` along `ℋ`. -/
+/-- Smooth coordinate extension on `S.outwardShell3` of the intrinsic horizon redshift profile
+`A(w) = -½ (D²(g(K̃, K̃)))(L, L)` on `unitSphere3` (where `∂_ν(g(K̃, K̃)) = 0` eliminates the
+Christoffel term, so `g(K̃, K̃)(γ_w(R)) = -A(w) R² + O(R³)` along `ℋ` for `w ∈ unitSphere3`). -/
 def horizonRedshiftCoeff3 (S : RotatingDegenerateVacuumExterior4) (w : Vec3) : ℝ :=
   -(1 / 2 : ℝ) * ∑ μ : Fin 4, ∑ ν : Fin 4,
     S.outwardNull4 w μ * S.outwardNull4 w ν *
@@ -428,8 +429,8 @@ lemma second_deriv_killingNorm_orientedGen4_along_curve (S : RotatingDegenerateV
   dsimp only [f]
   ring
 
-/-- Intrinsic horizon twist 1-form `ω_H(w)(X_3) = (d/dR)|_{R=0} g(K̃(γ_w(R)), ∂_{X_3} γ_w(R))`
-on `S.outwardShell3`. -/
+/-- Smooth coordinate extension on `S.outwardShell3` of the intrinsic horizon twist 1-form
+`ω_H(w)(X_3) = (d/dR)|_{R=0} g(K̃(γ_w(R)), ∂_{X_3} γ_w(R))` on `unitSphere3` (`X_3 ∈ T_w S²`). -/
 def horizonTwistForm3 (S : RotatingDegenerateVacuumExterior4) (w X_3 : Vec3) : ℝ :=
   let p := S.horizonEmbed4 w
   let L := S.outwardNull4 w
@@ -968,8 +969,9 @@ lemma regSphere3_sub_regShell3 (S : RotatingDegenerateVacuumExterior4) :
       (fun j _ => sq_nonneg _) (Finset.mem_univ i)
   exact sq_eq_zero_iff.mp (le_antisymm (le_trans hi hle) (sq_nonneg _))
 
-/-- Canonical meridional vector field `V_u3(w)` on `S.regShell3`, tangent to `unitSphere3`,
-`g_S`-orthogonal to `S.sphereGen3 w`, and normalized by `dU_H(V_u3(w)) = 1`. -/
+/-- Smooth coordinate extension on `S.regShell3` of the canonical meridional vector field
+`V_u3(w)` on `S.regSphere3` (where `V_u3(w)` is tangent to `unitSphere3`, `g_S`-orthogonal to
+`S.sphereGen3 w`, and normalized by `dU_H(V_u3(w)) = 1`). -/
 def horizonMeridionalVec3 (S : RotatingDegenerateVacuumExterior4) (w : Vec3) : Vec3 :=
   ((Real.sqrt (S.sphereMetric3 w).det * S.horizonOrbitNormSq3 w *
     euclidNormSq3 (S.sphereGen3 w))⁻¹) •
@@ -1317,11 +1319,13 @@ lemma fderiv_sphereFlow3_horizonMeridionalVec3 (S : RotatingDegenerateVacuumExte
     rw [hcalc, hW_orth, hV'_orth, sub_zero]
   · rw [map_sub, hW_mom, hV'_mom, sub_self]
 
-/-- Meridional component `B_u(w) = ω_H(w)(V_u3(w))` of the horizon twist 1-form on `S.regShell3`. -/
+/-- Smooth coordinate extension on `S.regShell3` of the meridional component
+`B_u(w) = ω_H(w)(V_u3(w))` of the horizon twist 1-form on `S.regSphere3`. -/
 def horizonTwistMeridional3 (S : RotatingDegenerateVacuumExterior4) (w : Vec3) : ℝ :=
   S.horizonTwistForm3 w (S.horizonMeridionalVec3 w)
 
-/-- Axial component `B_φ(w) = ω_H(w)(Z(w))` of the horizon twist 1-form on `S.outwardShell3`. -/
+/-- Smooth coordinate extension on `S.outwardShell3` of the axial component
+`B_φ(w) = ω_H(w)(Z(w))` of the horizon twist 1-form on `unitSphere3`. -/
 def horizonTwistAxial3 (S : RotatingDegenerateVacuumExterior4) (w : Vec3) : ℝ :=
   S.horizonTwistForm3 w (S.sphereGen3 w)
 

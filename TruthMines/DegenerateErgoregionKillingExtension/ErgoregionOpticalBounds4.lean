@@ -11,10 +11,11 @@ public import TruthMines.DegenerateErgoregionKillingExtension.PeriodicKillingGlu
 /-!
 # Temporal Function Causal Bounds, Geroch Quotient Metric, and Axis-Evaluated Circularity
 
-Formalizes Section 3.1 (pages 22–26) together with Geroch quotient formulas `(2.15)–(2.21)`
-(pages 10–11) of Radu (`arXiv:2609.23872v3`) on any smooth (`C^∞`, non-analytic) 4D stationary
-Einstein pure-vacuum exterior `S : RotatingDegenerateVacuumExterior4` carrying a validated
-degenerate (`κ = 0`) collar convexity package `P : DegenerateCollarConvexityPackage4 S`:
+Formalizes Section 3.1 (pages 22–26, before Section 3.2 on page 26) together with Geroch quotient
+formulas `(2.15)–(2.21)` (pages 10–11) of Radu (`arXiv:2609.23872v3`) on any smooth (`C^∞`,
+non-analytic) 4D stationary Einstein pure-vacuum exterior `S : RotatingDegenerateVacuumExterior4`
+carrying a validated degenerate (`κ = 0`) collar convexity package
+`P : DegenerateCollarConvexityPackage4 S`:
 
 1. **Temporal Function Shift Equivariance & Causal Separation**: From `T(ϑ) = 1` and
    `g⁻¹(dϑ, dϑ) < 0` on `E = ℝ × S.Q`, `ϑ(t, q) = t + ϑ(0, q)`, `dϑ` is `T`-invariant, and

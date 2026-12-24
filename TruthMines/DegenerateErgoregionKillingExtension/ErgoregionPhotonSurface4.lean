@@ -13,11 +13,14 @@ extension triple `(H, Z, Φ) ∈ ℱ` (`IsMaximalFamilyExt4 S P ε₀ H Z Φ`, `
   strictly `T`-null-convex supporting hypersurfaces (Proposition 4.9) via a direct quadratic
   geodesic-chord lower barrier `w(y) = g_chord(y) - λ (1 - y² / (2 δ²))` to prove that `v_S`
   coincides near `0` with a smooth `q_opt`-geodesic graph `g_chord`.
-* **Line-Cone Slab Collapse & Local Smooth Timelike Photon Surface
+* **Line-Cone Slab Collapse & Local Smooth Photon-Surface Defining Function
   (`maximal_ext_local_smooth_photon_surface4`)**:
   Shows that in both the pointed-cone and `1D` line-cone cases of Lemma 4.5, `frontier H` near any
-  `q₀ ∈ frontier H ∩ S.openErgoregion3` is a smooth `h`-timelike photon surface `{F = 0}` ruled by
-  two transverse families of `T`-orthogonal null geodesics.
+  `q₀ ∈ frontier H ∩ S.openErgoregion3` is cut out by a smooth nondegenerate defining function
+  `{F = 0}` (`dF ≠ 0`) such that every tangent `4D` unit-Euclidean `T`-orthogonal null `(p, v₀)`
+  over `{F = 0}` extends to a two-sided `T`-orthogonal null geodesic inside `π⁻¹(frontier H)` and
+  `spacetimePoint4 0 q₀` initiates such a boundary null geodesic (giving the smooth photon-surface
+  null-geodesic ruling of `Z`-invariant `frontier H`).
 * **Boundary `T`-Orthogonal Null Geodesic Initiation and Continuation
   (`maximal_ext_boundary_null_geodesic_initiation_and_continuation4`, Proposition 4.2)**:
   Every Euclidean-arclength `T`-orthogonal null geodesic in `π⁻¹(frontier H)` approaching a point
