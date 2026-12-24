@@ -20,7 +20,9 @@ one-sector periodic self-duality assertion.
 The proof follows the generalized Ising-model duality of F. J. Wegner,
 [J. Math. Phys. 12 (1971), 2259–2272](https://doi.org/10.1063/1.1665530)
 and [Duality in generalized Ising models](https://arxiv.org/abs/1411.5815).
-The exact torus normalization and every flux sector here are derived from
+The appearance of topological sectors on the dual block complex is also
+explained in M. Rakowski, [Topological Modes in Dual Lattice Models](https://arxiv.org/abs/hep-th/9410137),
+Eqs. (14)–(18). The exact cubical torus normalization and every flux sector here are derived from
 the cellular complex rather than asserted as imported duality axioms.
 
 The proof and its directly usable interfaces:
@@ -42,6 +44,12 @@ The proof and its directly usable interfaces:
   plaquettes. The scalar-free ratio `centerPartition_wegner_ratio` and
   `weightedVortex_wegner_bound` directly plug this identity into the
   adopted SU(2) center-vortex comparison.
+- [`StackDuality.lean`](StackDuality.lean): every closed Z2 twist is
+  invariant under genuine link coboundaries, the existing translated
+  stack is identified with its seam label by the adopted
+  `Vortex.stack_coboundary`, and `centerVortex_wegner_domination`
+  gives the original physical vortex bound in terms of the dual sum.
+  The relation admits a positive dual coupling for every positive coupling.
 
 The theorem supplies exact dual sector data for the existing
 [SU(2)–Z2 comparison](../Ginibre/README.md). It does **not** assert that

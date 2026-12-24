@@ -117,12 +117,7 @@ theorem boundary_character_sum (u : Plaquette4D L → Bool) :
     push Not at h
     obtain ⟨w,hw⟩ := h
     have hw1 : faceDot (boundarySign w) u = true := by cases e : faceDot (boundarySign w) u <;> simp_all
-    let E : (Link4D L → Bool) ≃ (Link4D L → Bool) := {
-      toFun v := v+w
-      invFun v := v+w
-      left_inv v := by funext p; exact show (v p+w p)+w p=v p from by rw [add_assoc,BooleanRing.add_self,add_zero]
-      right_inv v := by funext p; exact show (v p+w p)+w p=v p from by rw [add_assoc,BooleanRing.add_self,add_zero] }
-    have e := E.sum_comp (fun v => sign (faceDot (boundarySign v) u))
+    have e := Equiv.sum_comp (Equiv.addRight w) (fun v => sign (faceDot (boundarySign v) u))
     change (∑ v : Link4D L → Bool, sign (faceDot (boundarySign (v+w)) u)) =
       ∑ v : Link4D L → Bool, sign (faceDot (boundarySign v) u) at e
     simp_rw [boundary_add,faceDot_add_left,sign_add,hw1,sign_true,mul_neg_one,Finset.sum_neg_distrib] at e

@@ -56,6 +56,7 @@ noncomputable def dualPlaquette : Plaquette4D L ≃ Plaquette4D L where
     rw [Equiv.apply_symm_apply,complementPlane_involutive]
     rfl
 
+omit [∀ i, NeZero (L i)] in
 theorem dualFace_apply (u : Plaquette4D L → Bool) (p : Plaquette4D L) :
     dualFaceEquiv u p = u ((dualPlaquette (L:=L)).symm p) := by
   have h := congrFun (congrFun (faceForm_dualFace u) (planeAxesSet (plaquetteEquiv p).2)) p.1.1
