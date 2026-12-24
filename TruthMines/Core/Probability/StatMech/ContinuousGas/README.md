@@ -34,7 +34,8 @@ Suppose that `Φ` is stable and regular, and that `β > 0`. Results 1–4 hold f
    exponential of the Mayer series (`exp_mayerSeries`, `differentiableOn_mayerSeries`).
 2. **The pressure.** Along every van Hove family of volumes, the logarithm of the partition function
    divided by the volume converges to the pressure, uniformly in `z`
-   (`tendstoUniformlyOn_mayerSeries_div`, `tendsto_log_norm_grandPartition_div`). The pressure `p`
+   (`tendstoUniformlyOn_mayerSeries_div`, `tendsto_log_norm_grandPartition_div`). For example, the
+   volumes can be balls with radii tending to infinity (`isVanHove_closedBall`). The pressure `p`
    is analytic, and `z p'(z)` is the density (`hasDerivAt_pressure`). The coefficient of `z ^ n` in
    `p` is at most `n ^ (n - 2) / n! · C(β) ^ (n - 1) · exp (2 β B (n - 2))` for `n ≥ 2`
    (`abs_mayerCoeff_le`).
@@ -42,20 +43,28 @@ Suppose that `Φ` is stable and regular, and that `β > 0`. Results 1–4 hold f
    (`tendstoUniformlyOn_correlation`). The limits are analytic in `z`
    (`differentiableOn_infiniteCorrelation`), invariant under translations
    (`infiniteCorrelation_add_right`), and at most `(exp (2 β B + 1) |z|) ^ n` for `n` particles
-   (`norm_infiniteCorrelation_le`). They satisfy the Kirkwood–Salsburg equations
+   (`norm_infiniteCorrelation_le`), as in every finite volume (`norm_correlation_le`). They satisfy the Kirkwood–Salsburg equations
    (`hasSum_infiniteCorrelation_cons`).
 4. **Decay of correlations.** If `Φ` tends to zero at infinity, the correlation function of two
    groups of particles converges to the product of the two correlation functions when the groups are
    moved apart (`tendsto_infiniteCorrelation_append`).
 5. **Potentials of Lennard-Jones type** are stable, and regular at all temperatures
-   (`IsLennardJonesType.exists_isStable`, `IsLennardJonesType.isRegular`). So at every temperature
-   the results above hold in a disc of positive radius (`IsLennardJonesType.exists_pressure`,
-   `IsLennardJonesType.exists_correlation`). The Lennard-Jones potential
-   `4 ε ((σ / ‖x‖) ^ 12 - (σ / ‖x‖) ^ 6)` is of this type in dimensions `d ≤ 5`
-   (`isLennardJonesType_lennardJones`).
+   (`IsLennardJonesType.exists_isStable`, `IsLennardJonesType.isRegular`). In dimension `d`, a
+   potential `Φ` is of this type if `Φ 0 = ∞` and there are constants `s > d`, `a > 0`, `A ≥ 0` and
+   `0 < c ≤ c'` with `Φ x ≥ a / ‖x‖ ^ s` for `0 < ‖x‖ ≤ c`, `Φ x ≥ -A / ‖x‖ ^ s` for `‖x‖ > c`, and
+   `Φ x ≤ A / ‖x‖ ^ s` for `‖x‖ > c'`. So at every temperature the results above hold in a disc of
+   positive radius (`IsLennardJonesType.exists_pressure`, `IsLennardJonesType.exists_correlation`).
+   The Lennard-Jones potential `4 ε ((σ / ‖x‖) ^ 12 - (σ / ‖x‖) ^ 6)` with `ε > 0` and `σ > 0` is of
+   this type in dimensions `d ≤ 5` (`isLennardJonesType_lennardJones`).
 6. **Hard spheres.** The hard-sphere potential is stable with `B = 0`, and `C(β)` is the volume of
    the ball whose radius is the diameter of the spheres (`isStable_hardSphere`,
    `isRegular_hardSphere`).
+7. **Polymer systems.** The polymer systems of [`ClusterExpansion/`](../ClusterExpansion/README.md)
+   are gases on a discrete space, with a hard-core interaction of incompatible polymers. In a finite
+   set of polymers the partition function of the gas is `polymerPartition`, for all complex
+   activities (`fixedPartition_hardCoreFactor`), and the coefficients of its Mayer series are the
+   sums of the weights of the clusters (`logCoeff_hardCoreFactor`). For the counting measure on the
+   vertices of a graph this is the hard-core lattice gas (`fixedPartition_hardCoreFactor_count`).
 
 ## Modules
 
@@ -70,6 +79,7 @@ Suppose that `Φ` is stable and regular, and that `β > 0`. Results 1–4 hold f
 - [`Pressure.lean`](Pressure.lean): van Hove families and the pressure.
 - [`PairPotential.lean`](PairPotential.lean): the results for pair potentials.
 - [`LennardJones.lean`](LennardJones.lean): potentials of Lennard-Jones type, and hard spheres.
+- [`PolymerSystems.lean`](PolymerSystems.lean): polymer systems as gases on a discrete space.
 
 The first six modules treat the Boltzmann factors `g x y` of a pair interaction on a measure space,
 which is a normed space with an interaction invariant under translations in `Pressure.lean`. In
@@ -110,8 +120,7 @@ interactions of more than two particles, and larger discs of convergence.
 Apache-2.0) treats Mayer's cluster and virial expansions for particles in continuous space with a
 repulsive pair interaction, for real activities. The description follows the README of that project,
 and no code is taken from it. The potentials here may be attractive, as for the Lennard-Jones
-potential. The cluster expansion for abstract polymer systems is in
-[`ClusterExpansion/`](../ClusterExpansion/README.md).
+potential.
 
 ## References
 

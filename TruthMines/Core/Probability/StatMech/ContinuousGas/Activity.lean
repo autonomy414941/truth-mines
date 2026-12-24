@@ -343,6 +343,16 @@ theorem integrable_clusterCoeff_singleton (hg : IsStableFactor g b) (hμ : IsReg
   exact Integrable.of_bound h₁.aestronglyMeasurable (treeNumber 1 k * (C * b ^ 2) ^ k)
     (Eventually.of_forall fun x ↦ by simpa using abs_clusterCoeff_le' hg hμ k [x])
 
+/-- The coefficients of the equation `Ξ' = (log Ξ)' Ξ` for the partition function `Ξ` in a finite
+volume. -/
+theorem succ_mul_volumeCoeff_nil_eq_sum (hg : IsStableFactor g b) (hμ : IsRegularFactor g μ C)
+    (k : ℕ) : ((k : ℝ) + 1) * volumeCoeff g μ (k + 1) [] =
+      ∑ p ∈ antidiagonal k, (∫ x, clusterCoeff g μ p.1 [x] ∂μ) * volumeCoeff g μ p.2 [] := by
+  rw [succ_mul_volumeCoeff_nil hg]
+  simp only [volumeCoeff_eq_sum hg hμ k [_]]
+  rw [integral_finsetSum _ fun p _ ↦ (integrable_clusterCoeff_singleton hg hμ p.1).mul_const _]
+  exact sum_congr rfl fun p _ ↦ integral_mul_const _ _
+
 variable [Nonempty X]
 
 theorem summable_abs_integral_clusterCoeff (hg : IsStableFactor g b) (hμ : IsRegularFactor g μ C)
@@ -388,12 +398,6 @@ theorem fixedPartition_nil_eq_exp (hg : IsStableFactor g b) (hμ : IsRegularFact
   -- the coefficients of the derivative of the partition function
   set d : ℕ → ℝ := fun k ↦ ∑ p ∈ antidiagonal k,
     (∫ x, clusterCoeff g μ p.1 [x] ∂μ) * volumeCoeff g μ p.2 [] with hd
-  have hd₁ (k : ℕ) : ((k : ℝ) + 1) * volumeCoeff g μ (k + 1) [] = d k := by
-    rw [succ_mul_volumeCoeff_nil hg, hd]
-    simp only [volumeCoeff_eq_sum hg hμ k [_]]
-    rw [integral_finsetSum _ fun p _ ↦
-      (integrable_clusterCoeff_singleton hg hμ p.1).mul_const _]
-    exact sum_congr rfl fun p _ ↦ integral_mul_const _ _
   have hmul (k : ℕ) (w : ℂ) : (d k : ℂ) * w ^ k = ∑ p ∈ antidiagonal k,
       ((∫ x, clusterCoeff g μ p.1 [x] ∂μ : ℝ) : ℂ) * w ^ p.1 *
         ((volumeCoeff g μ p.2 [] : ℂ) * w ^ p.2) := by
@@ -419,7 +423,8 @@ theorem fixedPartition_nil_eq_exp (hg : IsStableFactor g b) (hμ : IsRegularFact
     have h₁ : HasDerivAt (fun w ↦ fixedPartition g μ w [])
         ((∑' k, ((∫ x, clusterCoeff g μ k [x] ∂μ : ℝ) : ℂ) * w ^ k) * fixedPartition g μ w [])
         w := by
-      refine (hasDerivAt_tsum_pow (a := fun k ↦ volumeCoeff g μ k []) hd₁ hds hw).congr_deriv ?_
+      refine (hasDerivAt_tsum_pow (a := fun k ↦ volumeCoeff g μ k [])
+        (succ_mul_volumeCoeff_nil_eq_sum hg hμ) hds hw).congr_deriv ?_
       rw [fixedPartition, tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm
         (hn hint hw') (hn hvol hw')]
       exact tsum_congr fun k ↦ hmul k w

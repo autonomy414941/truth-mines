@@ -219,7 +219,9 @@ small complex activities the pressure exists along van Hove families
 (`PairPotential.tendstoUniformlyOn_mayerSeries_div`) and is analytic, and the correlation functions
 converge in the thermodynamic limit and factorize for distant groups of particles
 (`PairPotential.tendsto_infiniteCorrelation_append`). It applies to potentials of Lennard-Jones type
-at every temperature (`PairPotential.IsLennardJonesType.exists_pressure`).
+at every temperature (`PairPotential.IsLennardJonesType.exists_pressure`). The polymer systems of
+`ClusterExpansion/` are gases of this kind on a discrete space (`fixedPartition_hardCoreFactor`,
+`logCoeff_hardCoreFactor`).
 
 ## The phase transition on `ℤ^d`
 

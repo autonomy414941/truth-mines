@@ -219,29 +219,6 @@ noncomputable def mayerCoeff (Φ : PairPotential E) (μ : Measure E) (β : ℝ) 
 noncomputable def pressure (Φ : PairPotential E) (μ : Measure E) (β : ℝ) (z : ℂ) : ℂ :=
   ∑' k, (Φ.mayerCoeff μ β k : ℂ) * z ^ k
 
-variable {Φ : PairPotential E} {μ : Measure E} {β : ℝ}
-
-theorem mayerCoeff_zero : Φ.mayerCoeff μ β 0 = 0 := rfl
-
-theorem mayerCoeff_one : Φ.mayerCoeff μ β 1 = 1 := by
-  simp [mayerCoeff, pressureCoeff, clusterCoeff_cons, clusterCoeff_nil, measureReal_def]
-
-/-- The second Mayer coefficient is half the integral of `exp (-β Φ) - 1`. -/
-theorem mayerCoeff_two [SigmaFinite μ] :
-    Φ.mayerCoeff μ β 2 = (∫ x, (boltzmann β (Φ x) - 1) ∂μ) / 2 := by
-  have h₁ (x : E) : clusterCoeff (Φ.factor β) μ 0 [x] = 1 := by
-    simp [clusterCoeff_cons, clusterCoeff_nil, measureReal_def]
-  have h₂ := integral_fintype_prod_eq_pow (ι := Fin 1) (fun y ↦ Φ.factor β 0 y - 1) (μ := μ)
-  rw [Fintype.card_fin, pow_one] at h₂
-  rw [mayerCoeff, pressureCoeff, clusterCoeff_cons, Fin.sum_univ_two]
-  simp only [List.map_nil, List.prod_nil, one_mul, Fin.val_zero, Fin.val_one, List.nil_append,
-    List.ofFn_zero, clusterCoeff_nil, Nat.sub_self]
-  have h₃ (u : Fin 1 → E) : List.ofFn u = [u 0] := by simp
-  simp only [factor, zero_sub, Φ.neg'] at h₂
-  simp only [h₃, h₁, mul_one, factor, zero_sub, Φ.neg']
-  norm_num
-  simpa using h₂
-
 end Coefficients
 
 theorem factor_add_right {E : Type*} [AddCommGroup E] [MeasurableSpace E] {Φ : PairPotential E}

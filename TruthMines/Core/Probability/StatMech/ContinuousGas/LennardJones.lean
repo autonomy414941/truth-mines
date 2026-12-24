@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 public import Mathlib.Data.EReal.BigOperators
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
@@ -9,9 +8,9 @@ public import TruthMines.Core.Probability.StatMech.ContinuousGas.PairPotential
 /-!
 # Gases with potentials of Lennard-Jones type, and hard spheres
 
-A potential in dimension `d` is of Lennard-Jones type if, for some `s > d`, it is at least
-`a / ‖x‖ ^ s` near the origin with `a > 0`, and its absolute value is at most `A / ‖x‖ ^ s`
-elsewhere.
+A potential in dimension `d` is of Lennard-Jones type if it is infinite at the origin and, for some
+`s > d`, at least `a / ‖x‖ ^ s` near the origin with `a > 0`, bounded below, and at most
+`A / ‖x‖ ^ s` in absolute value far from the origin.
 
 * `IsLennardJonesType.exists_isStable`, `IsLennardJonesType.isRegular`: these potentials are stable,
   and regular at all temperatures.
@@ -167,13 +166,19 @@ end List
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
 
-/-- Potentials of Lennard-Jones type in dimension `d`: for some `s > d`, they are infinite at the
-origin, at least `a / ‖x‖ ^ s` near the origin with a constant `a > 0`, and their absolute value is
-at most `A / ‖x‖ ^ s` elsewhere. Hard cores are allowed. -/
+/-- Potentials of Lennard-Jones type in dimension `d`: they are infinite at the origin and, for some
+`s > d` and `0 < c ≤ c'`,
+* at least `a / ‖x‖ ^ s` for `‖x‖ ≤ c`, with a constant `a > 0`,
+* at least `-A / ‖x‖ ^ s` for `‖x‖ > c`,
+* at most `A / ‖x‖ ^ s` for `‖x‖ > c'`.
+
+So for `c < ‖x‖ ≤ c'` they are only bounded below. In particular a hard core may be open or closed,
+and it may have any shape which contains a ball about the origin. -/
 def IsLennardJonesType (Φ : PairPotential E) : Prop :=
-  ∃ s a A c : ℝ, finrank ℝ E < s ∧ 0 < a ∧ 0 ≤ A ∧ 0 < c ∧ Φ 0 = ⊤ ∧
+  ∃ s a A c c' : ℝ, finrank ℝ E < s ∧ 0 < a ∧ 0 ≤ A ∧ 0 < c ∧ c ≤ c' ∧ Φ 0 = ⊤ ∧
     (∀ x, x ≠ 0 → ‖x‖ ≤ c → ((a * ‖x‖ ^ (-s) : ℝ) : EReal) ≤ Φ x) ∧
-    ∀ x, c < ‖x‖ → ((-(A * ‖x‖ ^ (-s)) : ℝ) : EReal) ≤ Φ x ∧ Φ x ≤ ((A * ‖x‖ ^ (-s) : ℝ) : EReal)
+    (∀ x, c < ‖x‖ → ((-(A * ‖x‖ ^ (-s)) : ℝ) : EReal) ≤ Φ x) ∧
+    ∀ x, c' < ‖x‖ → Φ x ≤ ((A * ‖x‖ ^ (-s) : ℝ) : EReal)
 
 variable [FiniteDimensional ℝ E] [BorelSpace E] {Φ : PairPotential E}
 
@@ -181,7 +186,7 @@ variable [FiniteDimensional ℝ E] [BorelSpace E] {Φ : PairPotential E}
 have the smallest distance. -/
 theorem IsLennardJonesType.exists_isStable (h : Φ.IsLennardJonesType) :
     ∃ B, 0 ≤ B ∧ Φ.IsStable B := by
-  obtain ⟨s, a, A, c, hs, ha, hA, hc, h₀, hnear, hfar⟩ := h
+  obtain ⟨s, a, A, c, -, hs, ha, hA, hc, -, h₀, hnear, hlow, -⟩ := h
   have hs₀ : 0 < s := (Nat.cast_nonneg _).trans_lt hs
   obtain ⟨K, hK₀, hK⟩ := exists_sum_rpow_le (E := E) hs hc
   set d := finrank ℝ E
@@ -246,7 +251,7 @@ theorem IsLennardJonesType.exists_isStable (h : Φ.IsLennardJonesType) :
     rw [he]
     dsimp only
     split_ifs with hk
-    · exact (hfar _ hk).1
+    · exact hlow _ hk
     · exact hnear _ (norm_pos_iff.1 (hδ₀.trans_le (hyδ k))) (not_lt.1 hk)
   refine le_trans ?_ (sum_le_sum fun k _ ↦ hle k)
   rw [← EReal.coe_finsetSum, EReal.coe_le_coe_iff]
@@ -294,62 +299,75 @@ theorem abs_exp_sub_one_le_mul_exp (u : ℝ) : |Real.exp u - 1| ≤ |u| * Real.e
 /-- **Potentials of Lennard-Jones type are regular** at every temperature. -/
 theorem IsLennardJonesType.isRegular (h : Φ.IsLennardJonesType) (μ : Measure E)
     [μ.IsAddHaarMeasure] {β : ℝ} (hβ : 0 < β) : Φ.IsRegular μ β := by
-  obtain ⟨s, a, A, c, hs, ha, hA, hc, h₀, hnear, hfar⟩ := h
+  obtain ⟨s, a, A, c, c', hs, ha, hA, hc, hcc', h₀, hnear, hlow, hfar⟩ := h
   have hs₀ : 0 < s := (Nat.cast_nonneg _).trans_lt hs
-  set D := β * A * Real.exp (β * (A * c ^ (-s))) with hD
-  have h₁ : Integrable (fun x : E ↦ (closedBall (0 : E) c).indicator (fun _ ↦ (1 : ℝ)) x +
-      D * ({x : E | c ≤ ‖x‖}.indicator (fun x ↦ ‖x‖ ^ (-s)) x)) μ :=
+  set W := Real.exp (β * (A * c ^ (-s))) with hW
+  have hW₁ : 1 ≤ W := Real.one_le_exp (by positivity)
+  have h₁ : Integrable (fun x : E ↦ (closedBall (0 : E) c').indicator (fun _ ↦ W) x +
+      β * A * W * ({x : E | c ≤ ‖x‖}.indicator (fun x ↦ ‖x‖ ^ (-s)) x)) μ :=
     ((integrable_indicator_iff measurableSet_closedBall).2
       (integrableOn_const measure_closedBall_lt_top.ne)).add
-        ((integrable_rpow_off_ball μ hs hc).const_mul D)
+        ((integrable_rpow_off_ball μ hs hc).const_mul (β * A * W))
   refine h₁.mono' (((measurable_boltzmann β).comp Φ.measurable').sub_const 1).aestronglyMeasurable
     (Eventually.of_forall fun x ↦ ?_)
   rw [Real.norm_eq_abs]
   have hind : 0 ≤ {x : E | c ≤ ‖x‖}.indicator (fun x ↦ ‖x‖ ^ (-s)) x :=
     Set.indicator_nonneg (fun _ _ ↦ by positivity) x
-  rcases le_or_gt ‖x‖ c with hx | hx
-  · rw [Set.indicator_of_mem (mem_closedBall_zero_iff.2 hx)]
-    have h₂ : (0 : EReal) ≤ Φ x := by
+  have hcs (hx : c < ‖x‖) : A * ‖x‖ ^ (-s) ≤ A * c ^ (-s) :=
+    mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_nonpos hc hx.le (by linarith)) hA
+  rcases le_or_gt ‖x‖ c' with hx | hx
+  · -- here the potential is bounded below by `-A / c ^ s`
+    rw [Set.indicator_of_mem (mem_closedBall_zero_iff.2 hx)]
+    have h₂ : ((-(A * c ^ (-s)) : ℝ) : EReal) ≤ Φ x := by
+      have h₃ : -(A * c ^ (-s)) ≤ 0 := neg_nonpos.2 (by positivity)
       rcases eq_or_ne x 0 with rfl | hx₀
       · rw [h₀]; exact le_top
-      · exact le_trans (EReal.coe_nonneg.2 (by positivity)) (hnear x hx₀ hx)
-    have h₃ : boltzmann β (Φ x) ≤ 1 := by simpa using boltzmann_le (c := 0) hβ (by simpa using h₂)
+      rcases le_or_gt ‖x‖ c with hxc | hxc
+      · exact (EReal.coe_le_coe_iff.2 (h₃.trans (by positivity))).trans (hnear x hx₀ hxc)
+      · exact (EReal.coe_le_coe_iff.2 (neg_le_neg (hcs hxc))).trans (hlow x hxc)
+    have h₃ : boltzmann β (Φ x) ≤ W := by
+      refine (boltzmann_le hβ h₂).trans_eq ?_
+      rw [hW]
+      congr 1
+      ring
     have h₄ := boltzmann_nonneg β (Φ x)
-    have h₅ : 0 ≤ D * {x : E | c ≤ ‖x‖}.indicator (fun x ↦ ‖x‖ ^ (-s)) x := by positivity
+    have h₅ : 0 ≤ β * A * W * {x : E | c ≤ ‖x‖}.indicator (fun x ↦ ‖x‖ ^ (-s)) x := by positivity
     rw [abs_le]
     constructor <;> linarith
-  · rw [Set.indicator_of_notMem (by simpa using hx), Set.indicator_of_mem (by exact hx.le),
+  · have hxc := hcc'.trans_lt hx
+    rw [Set.indicator_of_notMem (by simpa using hx), Set.indicator_of_mem (by exact hxc.le),
       zero_add]
-    obtain ⟨h₂, h₃⟩ := hfar x hx
+    have h₂ := hlow x hxc
+    have h₃ := hfar x hx
     obtain ⟨t, ht⟩ : ∃ t : ℝ, Φ x = t := ⟨(Φ x).toReal, (EReal.coe_toReal
       (ne_top_of_le_ne_top (EReal.coe_ne_top _) h₃) (Φ.ne_bot' x)).symm⟩
     rw [ht, EReal.coe_le_coe_iff] at h₂ h₃
     have h₄ : |t| ≤ A * ‖x‖ ^ (-s) := abs_le.2 ⟨h₂, h₃⟩
-    have h₅ : ‖x‖ ^ (-s) ≤ c ^ (-s) :=
-      Real.rpow_le_rpow_of_nonpos hc hx.le (by linarith)
     have h₆ : |-(β * t)| ≤ β * (A * ‖x‖ ^ (-s)) := by
       rw [abs_neg, abs_mul, abs_of_pos hβ]
       exact mul_le_mul_of_nonneg_left h₄ hβ.le
     rw [ht, boltzmann_coe]
     calc |Real.exp (-(β * t)) - 1| ≤ |-(β * t)| * Real.exp |-(β * t)| :=
           abs_exp_sub_one_le_mul_exp _
-      _ ≤ β * (A * ‖x‖ ^ (-s)) * Real.exp (β * (A * c ^ (-s))) := by
-          have h₇ : |-(β * t)| ≤ β * (A * c ^ (-s)) := h₆.trans (by gcongr)
+      _ ≤ β * (A * ‖x‖ ^ (-s)) * W := by
+          have h₇ : |-(β * t)| ≤ β * (A * c ^ (-s)) :=
+            h₆.trans (mul_le_mul_of_nonneg_left (hcs hxc) hβ.le)
+          have h₈ : Real.exp |-(β * t)| ≤ W := Real.exp_le_exp.2 h₇
           gcongr
-      _ = D * ‖x‖ ^ (-s) := by rw [hD]; ring
+      _ = β * A * W * ‖x‖ ^ (-s) := by ring
 
 omit [FiniteDimensional ℝ E] [BorelSpace E] in
 theorem IsLennardJonesType.tendsto_cobounded (h : Φ.IsLennardJonesType) :
     Tendsto Φ (Bornology.cobounded E) (𝓝 0) := by
-  obtain ⟨s, a, A, c, hs, ha, hA, hc, h₀, hnear, hfar⟩ := h
+  obtain ⟨s, a, A, c, c', hs, -, -, -, hcc', -, -, hlow, hfar⟩ := h
   have hs₀ : 0 < s := (Nat.cast_nonneg _).trans_lt hs
   have h₁ : Tendsto (fun x : E ↦ A * ‖x‖ ^ (-s)) (Bornology.cobounded E) (𝓝 0) := by
     simpa using ((tendsto_rpow_neg_atTop hs₀).comp tendsto_norm_cobounded_atTop).const_mul A
-  have h₂ : ∀ᶠ x : E in Bornology.cobounded E, c < ‖x‖ :=
-    tendsto_norm_cobounded_atTop.eventually_gt_atTop c
+  have h₂ : ∀ᶠ x : E in Bornology.cobounded E, c' < ‖x‖ :=
+    tendsto_norm_cobounded_atTop.eventually_gt_atTop c'
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun x ↦ ((-(A * ‖x‖ ^ (-s)) : ℝ) : EReal))
-    (h := fun x ↦ ((A * ‖x‖ ^ (-s) : ℝ) : EReal)) ?_ ?_ (h₂.mono fun x hx ↦ (hfar x hx).1)
-      (h₂.mono fun x hx ↦ (hfar x hx).2)
+    (h := fun x ↦ ((A * ‖x‖ ^ (-s) : ℝ) : EReal)) ?_ ?_
+      (h₂.mono fun x hx ↦ hlow x (hcc'.trans_lt hx)) (h₂.mono hfar)
   · have h₃ := (continuous_coe_real_ereal.tendsto _).comp h₁.neg
     rwa [neg_zero, EReal.coe_zero] at h₃
   · exact (continuous_coe_real_ereal.tendsto _).comp h₁
@@ -357,7 +375,8 @@ theorem IsLennardJonesType.tendsto_cobounded (h : Φ.IsLennardJonesType) :
 /-- **Gases of Lennard-Jones type at small activity.** At every temperature there is a disc of
 activities in which the pressure exists along all van Hove families of volumes, for complex `z` as
 the limit of `log |Ξ| / |Λ|`, and is the real part of an analytic function. In every volume the
-partition function has no zeros in this disc. -/
+partition function has no zeros in this disc. The convergence is uniform, by
+`tendstoUniformlyOn_mayerSeries_div`. -/
 theorem IsLennardJonesType.exists_pressure (h : Φ.IsLennardJonesType) (μ : Measure E)
     [μ.IsAddHaarMeasure] {β : ℝ} (hβ : 0 < β) : ∃ r > 0, ∃ p : ℂ → ℂ,
       DifferentiableOn ℂ p (ball 0 r) ∧
@@ -379,7 +398,8 @@ theorem IsLennardJonesType.exists_pressure (h : Φ.IsLennardJonesType) (μ : Mea
 /-- **Correlation functions of gases of Lennard-Jones type at small activity.** At every temperature
 there is a disc of activities in which the correlation functions converge as the volume increases
 to the whole space. The limits are analytic in the activity, and they factorize when two groups of
-particles are moved apart. -/
+particles are moved apart. The convergence is uniform in the activity, and holds along more general
+families of volumes, by `tendstoUniformlyOn_correlation`. -/
 theorem IsLennardJonesType.exists_correlation (h : Φ.IsLennardJonesType) (μ : Measure E)
     [μ.IsAddHaarMeasure] {β : ℝ} (hβ : 0 < β) :
     ∃ r > 0, ∃ ρ : ∀ n : ℕ, (Fin n → E) → ℂ → ℂ,
@@ -424,9 +444,13 @@ theorem isLennardJonesType_lennardJones {ε σ : ℝ} (hε : 0 < ε) (hσ : 0 < 
   have hpow (x : E) : ‖x‖ ^ (-(6 : ℝ)) = (‖x‖ ^ 6)⁻¹ := by
     rw [Real.rpow_neg (norm_nonneg x)]
     norm_cast
-  refine ⟨6, 4 * ε * σ ^ 6, 260 * ε * σ ^ 6, σ / 2, by exact_mod_cast hd, by positivity,
-    by positivity, by positivity, by simp [lennardJones], fun x hx hx' ↦ ?_, fun x hx ↦ ?_⟩
-  · have hx₀ : 0 < ‖x‖ := norm_pos_iff.2 hx
+  suffices h : ∀ x : E, σ / 2 < ‖x‖ →
+      ((-(260 * ε * σ ^ 6 * ‖x‖ ^ (-(6 : ℝ))) : ℝ) : EReal) ≤ lennardJones E ε σ x ∧
+        lennardJones E ε σ x ≤ ((260 * ε * σ ^ 6 * ‖x‖ ^ (-(6 : ℝ)) : ℝ) : EReal) by
+    refine ⟨6, 4 * ε * σ ^ 6, 260 * ε * σ ^ 6, σ / 2, σ / 2, by exact_mod_cast hd, by positivity,
+      by positivity, by positivity, le_rfl, by simp [lennardJones], fun x hx hx' ↦ ?_,
+      fun x hx ↦ (h x hx).1, fun x hx ↦ (h x hx).2⟩
+    have hx₀ : 0 < ‖x‖ := norm_pos_iff.2 hx
     simp only [lennardJones, hx, ite_false, hpow, EReal.coe_le_coe_iff]
     have h₁ : 2 ≤ σ / ‖x‖ := by rw [le_div_iff₀ hx₀]; linarith
     have h₂ : (2 : ℝ) ^ 6 ≤ (σ / ‖x‖) ^ 6 := pow_le_pow_left₀ (by norm_num) h₁ 6
@@ -435,24 +459,20 @@ theorem isLennardJonesType_lennardJones {ε σ : ℝ} (hε : 0 < ε) (hσ : 0 < 
     rw [h₃]
     refine mul_le_mul_of_nonneg_left ?_ (by positivity)
     nlinarith
-  · have hx₀ : 0 < ‖x‖ := (half_pos hσ).trans hx
-    simp only [lennardJones, norm_pos_iff.1 hx₀, ite_false, hpow, EReal.coe_le_coe_iff]
-    have h₁ : σ / ‖x‖ ≤ 2 := by rw [div_le_iff₀ hx₀]; linarith
-    have h₂ : (σ / ‖x‖) ^ 6 ≤ 2 ^ 6 := pow_le_pow_left₀ (by positivity) h₁ 6
-    have h₃ : 260 * ε * σ ^ 6 * (‖x‖ ^ 6)⁻¹ = 260 * ε * (σ / ‖x‖) ^ 6 := by
-      rw [div_pow]; ring
-    have h₄ : 0 ≤ (σ / ‖x‖) ^ 6 := by positivity
-    have h₅ : 0 ≤ ε * (σ / ‖x‖) ^ 6 := by positivity
-    have h₆ : ε * (σ / ‖x‖) ^ 6 * (σ / ‖x‖) ^ 6 ≤ ε * (σ / ‖x‖) ^ 6 * 2 ^ 6 :=
-      mul_le_mul_of_nonneg_left h₂ h₅
-    have h₇ : 0 ≤ ε * (σ / ‖x‖) ^ 6 * (σ / ‖x‖) ^ 6 := by positivity
-    rw [h₃]
-    constructor <;> nlinarith
-
-/-- The Lennard-Jones gas in three dimensions satisfies `IsLennardJonesType.exists_pressure`. -/
-theorem isLennardJonesType_lennardJones_three {ε σ : ℝ} (hε : 0 < ε) (hσ : 0 < σ) :
-    (lennardJones (EuclideanSpace ℝ (Fin 3)) ε σ).IsLennardJonesType :=
-  isLennardJonesType_lennardJones hε hσ (by simp)
+  intro x hx
+  have hx₀ : 0 < ‖x‖ := (half_pos hσ).trans hx
+  simp only [lennardJones, norm_pos_iff.1 hx₀, ite_false, hpow, EReal.coe_le_coe_iff]
+  have h₁ : σ / ‖x‖ ≤ 2 := by rw [div_le_iff₀ hx₀]; linarith
+  have h₂ : (σ / ‖x‖) ^ 6 ≤ 2 ^ 6 := pow_le_pow_left₀ (by positivity) h₁ 6
+  have h₃ : 260 * ε * σ ^ 6 * (‖x‖ ^ 6)⁻¹ = 260 * ε * (σ / ‖x‖) ^ 6 := by
+    rw [div_pow]; ring
+  have h₄ : 0 ≤ (σ / ‖x‖) ^ 6 := by positivity
+  have h₅ : 0 ≤ ε * (σ / ‖x‖) ^ 6 := by positivity
+  have h₆ : ε * (σ / ‖x‖) ^ 6 * (σ / ‖x‖) ^ 6 ≤ ε * (σ / ‖x‖) ^ 6 * 2 ^ 6 :=
+    mul_le_mul_of_nonneg_left h₂ h₅
+  have h₇ : 0 ≤ ε * (σ / ‖x‖) ^ 6 * (σ / ‖x‖) ^ 6 := by positivity
+  rw [h₃]
+  constructor <;> nlinarith
 
 /-- The **hard-sphere potential**: particles at a distance less than `a` are forbidden. -/
 noncomputable def hardSphere (E : Type*) [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
