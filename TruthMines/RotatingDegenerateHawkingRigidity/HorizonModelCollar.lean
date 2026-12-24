@@ -1,5 +1,7 @@
-import TruthMines.RotatingDegenerateHawkingRigidity.HorizonModelShell
-import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarWaveClosure
+module
+
+public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonModelShell
+public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarWaveClosure
 
 /-!
 # Axisymmetric Model Shell Collar Witness and Subcollar Killing Closure
@@ -13,6 +15,11 @@ symmetry `IsKillingField4 modelShellZ4 g_W (modelShellCollar4 r₂)` and exact `
 `pullbackSym2_4 (modelShellFlowZ4 θ) g_W z = g_W z` on a subcollar `modelShellCollar4 r₂`
 (`0 < r₂ ≤ r_col`).
 -/
+
+@[expose] public section
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 noncomputable section
 
@@ -4003,6 +4010,175 @@ lemma StationaryGaussianNullCollarWitness4_modelShell_mono
     fun s x hx => hA_ΦT s x (hU_sub hx),
     fun z hz => hA_ode z (hU_sub hz)⟩
 
+/-- Exact horizon radial derivative `d/dr|_{r=0} g_W(Ψ₀ r q)(K_W, Z_W) =
+σ_sign * 4 a₀² (1 - q₂²) / (1 + q₂²)` across the entire `2`-sphere `unitSphere2` (including both
+poles `q₂ = ±1`). -/
+private lemma modelShell_KZ_radial_deriv_at_horizon
+    {g : Sym2Field4} {Ω : Set Vec4} {Ξ_shell Ξ_aff : Vec4 → Vec4}
+    {h_φ : ℝ → ℝ} {r_aff0 a₀ Ω_rot σ_sign r₁ : ℝ}
+    (hVac : SatisfiesEinsteinVacuum4 g Ω)
+    (ha₀ : 0 < a₀) (hr₁_pos : 0 < r₁) (hr₁_half : r₁ ≤ 1 / 2)
+    (hr₁_fn : r₁ ≤ r_aff0 / (3 * a₀ ^ 2))
+    (hhφ_nhek : ∀ y ∈ Ioo (-1 : ℝ) 1, h_φ y = σ_sign * (4 * (1 - y ^ 2) / (1 + y ^ 2) ^ 2))
+    (hΞs_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ_shell (modelShellCollar4 r₁))
+    (hΞs_det : ∀ z ∈ modelShellCollar4 r₁, (jacobianMat4 Ξ_shell z).det ≠ 0)
+    (hΞa_sm : ContDiffOn ℝ (⊤ : ℕ∞) Ξ_aff (affineGncBox4 r_aff0))
+    (hΞa_maps : MapsTo Ξ_aff (affineGncBox4 r_aff0) Ω)
+    (hfact : ∀ w ∈ modelNonpoleBox4 r₁,
+      Ξ_shell (modelNonpoleChart4 w) = Ξ_aff (modelToAffineChart4 a₀ Ω_rot w))
+    (hG_sm : ∀ α β : Fin 4,
+      ContDiffOn ℝ (⊤ : ℕ∞) (fun z => pullbackSym2_4 Ξ_aff g z α β) (affineGncBox4 r_aff0))
+    (hG_symm : ∀ z ∈ affineGncBox4 r_aff0, (pullbackSym2_4 Ξ_aff g z).IsSymm)
+    (hG_gauge : ∀ z ∈ affineGncBox4 r_aff0,
+      let G_aff := pullbackSym2_4 Ξ_aff g
+      G_aff z 1 0 = 1 ∧ G_aff z 0 1 = 1 ∧ G_aff z 1 1 = 0 ∧
+      G_aff z 1 2 = 0 ∧ G_aff z 2 1 = 0 ∧ G_aff z 1 3 = 0 ∧ G_aff z 3 1 = 0)
+    (hhdG03 : ∀ z ∈ affineGncBox4 r_aff0, z 1 = 0 →
+      pderiv4 1 (fun w => pullbackSym2_4 Ξ_aff g w 0 3) z = h_φ (z 2)) :
+    ∀ q ∈ unitSphere2,
+      HasDerivAt (fun r => bilinForm4 (pullbackSym2_4 Ξ_shell g (modelShellPsi04 r q))
+        (collarHorizonGen4 modelShellT4 modelShellZ4 Ω_rot (modelShellPsi04 r q))
+        (modelShellZ4 (modelShellPsi04 r q)))
+        (σ_sign * (4 * a₀ ^ 2 * (1 - (q 2) ^ 2) / (1 + (q 2) ^ 2))) 0 := by
+  obtain ⟨g_W, hg_W_def⟩ : ∃ g_W, pullbackSym2_4 Ξ_shell g = g_W := ⟨_, rfl⟩
+  obtain ⟨G_aff, hG_def⟩ : ∃ G_aff, pullbackSym2_4 Ξ_aff g = G_aff := ⟨_, rfl⟩
+  rw [hg_W_def]
+  have hG_sm' : ∀ α β : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => G_aff z α β)
+      (affineGncBox4 r_aff0) := by rwa [← hG_def]
+  have hhdG03' : ∀ z ∈ affineGncBox4 r_aff0, z 1 = 0 →
+      pderiv4 1 (fun w => G_aff w 0 3) z = h_φ (z 2) := by rwa [← hG_def]
+  have hfac := modelNonpole_pullback_factorization_and_reg hVac ha₀ hr₁_pos hr₁_half hr₁_fn
+    hΞs_sm hΞs_det hΞa_sm hΞa_maps hfact hG_symm hG_gauge
+  rw [hg_W_def, hG_def] at hfac
+  have hr₁_aff : 2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
+    have h3 : (0 : ℝ) < 3 * a₀ ^ 2 := by positivity
+    have h1 := (le_div_iff₀ h3).mp hr₁_fn
+    nlinarith only [h1, hr₁_pos, sq_pos_of_pos ha₀]
+  have hOpenBox := isOpen_affineGncBox4 r_aff0
+  have h0_Ioo : (0 : ℝ) ∈ Ioo (-r₁) r₁ := ⟨by linarith, hr₁_pos⟩
+  have hnp := modelNonpoleChart4_properties hr₁_pos hr₁_half
+  have hcols := modelNonpoleChart4_surj_and_columns hr₁_pos hr₁_half ha₀
+  have hτ := modelToAffineChart4_properties (Ω_rot := Ω_rot) ha₀ hr₁_aff
+  intro q hq
+  have hq_sum : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 = 1 := by
+    have h1 : ‖q‖ ^ 2 = 1 := by have hq1 : ‖q‖ = 1 := hq; rw [hq1]; norm_num
+    rw [PiLp.norm_sq_eq_of_L2] at h1
+    simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs] at h1
+    exact h1
+  by_cases hpole : (q 2) ^ 2 = 1
+  · have hq0 : q 0 = 0 := by nlinarith only [hq_sum, hpole, sq_nonneg (q 0), sq_nonneg (q 1)]
+    have hq1 : q 1 = 0 := by nlinarith only [hq_sum, hpole, sq_nonneg (q 0), sq_nonneg (q 1)]
+    have hZ0 : ∀ r : ℝ, modelShellZ4 (modelShellPsi04 r q) = 0 := by
+      intro r
+      unfold modelShellPsi04
+      rw [radProjS2_eq_self hq]
+      ext μ; revert μ; refine forall_fin4_mc ?_ ?_ ?_ ?_ <;>
+        simp [modelShellZ4, mkShell4, mkVec4, hq0, hq1]
+    have hfn0 : (fun r => bilinForm4 (g_W (modelShellPsi04 r q))
+        (collarHorizonGen4 modelShellT4 modelShellZ4 Ω_rot (modelShellPsi04 r q))
+        (modelShellZ4 (modelShellPsi04 r q))) = fun _ : ℝ => (0 : ℝ) := by
+      ext r; rw [hZ0 r]; simp [bilinForm4]
+    have hval0 : σ_sign * (4 * a₀ ^ 2 * (1 - (q 2) ^ 2) / (1 + (q 2) ^ 2)) = 0 := by
+      rw [hpole]; ring
+    rw [hfn0, hval0]
+    exact hasDerivAt_const 0 0
+  · have hy2_lt : (q 2) ^ 2 < 1 := lt_of_le_of_ne
+      (by nlinarith only [hq_sum, sq_nonneg (q 0), sq_nonneg (q 1)]) hpole
+    have hy : q 2 ∈ Ioo (-1 : ℝ) 1 := ⟨by nlinarith only [hy2_lt], by nlinarith only [hy2_lt]⟩
+    have hq_sh := unitSphere2_subset_shellO_S2 hq
+    let z₀_sh := modelShellPsi04 0 q
+    have hz₀_U : z₀_sh ∈ modelShellCollar4 r₁ :=
+      (modelShellPsi04_properties hr₁_pos hr₁_half ha₀).1 0 h0_Ioo q hq_sh
+    have hpr_z₀ : radProjS2 (spatialVec3 z₀_sh) = q := by
+      unfold z₀_sh modelShellPsi04
+      rw [spatialVec3_mkShell4, add_zero, radProjS2_smul_pos (by norm_num : (0 : ℝ) < 2),
+          radProjS2_eq_self hq, radProjS2_eq_self hq]
+    have hy_z₀ : (radProjS2 (spatialVec3 z₀_sh)) 2 ∈ Ioo (-1 : ℝ) 1 := by rwa [hpr_z₀]
+    rcases hcols.1 z₀_sh hz₀_U hy_z₀ with ⟨w₀, hw₀, hw₀_eq⟩
+    let φ := w₀ 3
+    have hsph_eq : sphereChart2 (q 2) φ = q := by
+      have h1 := (hnp.2.2 w₀ hw₀).2.1
+      rw [hw₀_eq, hpr_z₀] at h1
+      have hw₀2 : w₀ 2 = q 2 := by
+        have h2 := congr_arg (fun v : Vec3 => v 2) h1
+        simpa [sphereChart2] using h2.symm
+      dsimp only [φ]; rw [← hw₀2]; exact h1.symm
+    let y := q 2
+    let Γ := a₀ ^ 2 * (1 + y ^ 2)
+    let γ_aff : ℝ → Vec4 := fun r => mkVec4 0 (Γ * r) y φ
+    have hγ_maps : MapsTo γ_aff (Ioo (-r₁) r₁) (affineGncBox4 r_aff0) := by
+      intro r hr
+      have hw_B : mkVec4 0 r y φ ∈ modelNonpoleBox4 r₁ := ⟨hr, hy⟩
+      have hτ_eq : modelToAffineChart4 a₀ Ω_rot (mkVec4 0 r y φ) = γ_aff r := by
+        ext μ; revert μ; refine forall_fin4_mc ?_ ?_ ?_ ?_ <;>
+          simp [modelToAffineChart4, γ_aff, Γ]
+      rw [← hτ_eq]; exact hτ.2.1 hw_B
+    have hev : (fun r => bilinForm4 (g_W (modelShellPsi04 r q))
+        (collarHorizonGen4 modelShellT4 modelShellZ4 Ω_rot (modelShellPsi04 r q))
+        (modelShellZ4 (modelShellPsi04 r q))) =ᶠ[𝓝 (0 : ℝ)]
+        (fun r => G_aff (γ_aff r) 0 3) := by
+      filter_upwards [isOpen_Ioo.mem_nhds h0_Ioo] with r hr
+      let w : Vec4 := mkVec4 0 r y φ
+      have hw_B : w ∈ modelNonpoleBox4 r₁ := ⟨hr, hy⟩
+      have hχ_eq : modelNonpoleChart4 w = modelShellPsi04 r q := by
+        unfold modelNonpoleChart4 modelShellPsi04
+        dsimp only [w, y]
+        rw [mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, hsph_eq, radProjS2_eq_self hq]
+      have hτ_eq : modelToAffineChart4 a₀ Ω_rot w = γ_aff r := by
+        ext μ; revert μ; refine forall_fin4_mc ?_ ?_ ?_ ?_ <;>
+          simp [modelToAffineChart4, w, γ_aff, Γ]
+      rcases hcols.2 w hw_B with ⟨hJ0, _, hJ3⟩
+      have hpb_eq := (hfac w hw_B).1
+      have hJτ := (hτ.2.2 w).1
+      rw [← hχ_eq]
+      have hK_col : ∀ μ : Fin 4,
+          collarHorizonGen4 modelShellT4 modelShellZ4 Ω_rot (modelNonpoleChart4 w) μ =
+            jacobianMat4 modelNonpoleChart4 w μ 0 -
+              Ω_rot * jacobianMat4 modelNonpoleChart4 w μ 3 := by
+        intro μ
+        rw [hJ0 μ, hJ3 μ]
+        rfl
+      have hlhs : bilinForm4 (g_W (modelNonpoleChart4 w))
+          (collarHorizonGen4 modelShellT4 modelShellZ4 Ω_rot (modelNonpoleChart4 w))
+          (modelShellZ4 (modelNonpoleChart4 w)) =
+          pullbackSym2_4 modelNonpoleChart4 g_W w 0 3 -
+            Ω_rot * pullbackSym2_4 modelNonpoleChart4 g_W w 3 3 := by
+        unfold bilinForm4 pullbackSym2_4
+        simp_rw [hK_col, ← hJ3]
+        simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]
+        ring
+      rw [hlhs, hpb_eq]
+      unfold pullbackSym2_4
+      rw [hJτ, hτ_eq]
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four,
+        modelToAffineJacMat4, Matrix.of_apply, Matrix.cons_val, Matrix.cons_val',
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one, Matrix.empty_val']
+      ring
+    have hlin : HasDerivAt γ_aff (Γ • basisVec4 1) 0 := by
+      have heq : γ_aff = fun s : ℝ => mkVec4 0 0 y φ + (Γ * s) • basisVec4 1 := by
+        ext s μ; revert μ; refine forall_fin4_mc ?_ ?_ ?_ ?_ <;>
+          simp [γ_aff, mkVec4, basisVec4]
+      rw [heq]
+      have h1 : HasDerivAt (fun s : ℝ => Γ * s) Γ 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).const_mul Γ
+      simpa using (hasDerivAt_const (0 : ℝ) (mkVec4 0 0 y φ)).fun_add
+        (h1.smul_const (basisVec4 1))
+    have hd_G : DifferentiableAt ℝ (fun z => G_aff z 0 3) (γ_aff 0) :=
+      ((hG_sm' 0 3).contDiffAt (hOpenBox.mem_nhds (hγ_maps h0_Ioo))).differentiableAt (by simp)
+    have hc := hd_G.hasFDerivAt.comp_hasDerivAt 0 hlin
+    rw [map_smul, smul_eq_mul] at hc
+    change HasDerivAt (fun r => G_aff (γ_aff r) 0 3)
+      (Γ * pderiv4 1 (fun w => G_aff w 0 3) (γ_aff 0)) 0 at hc
+    have hz0_1 : (γ_aff 0) 1 = 0 := by simp [γ_aff]
+    have hz0_2 : (γ_aff 0) 2 = y := by simp [γ_aff]
+    rw [hhdG03' (γ_aff 0) (hγ_maps h0_Ioo) hz0_1, hz0_2, hhφ_nhek y hy] at hc
+    have h1y_pos : 0 < 1 + y ^ 2 := by positivity
+    have hv : Γ * (σ_sign * (4 * (1 - y ^ 2) / (1 + y ^ 2) ^ 2)) =
+        σ_sign * (4 * a₀ ^ 2 * (1 - y ^ 2) / (1 + y ^ 2)) := by
+      dsimp only [Γ]; field_simp [h1y_pos.ne']
+    rw [hv] at hc
+    exact hc.congr_of_eventuallyEq hev
+
 /-- **Master Axisymmetric Model Shell Collar Construction (`0 sorry`)**:
 For any smooth (`C^∞`) pure-vacuum rotating mean-degenerate Killing horizon
 `RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι`, constructs a nonsingular local-diffeomorphism
@@ -4011,18 +4187,21 @@ metric `g_W := pullbackSym2_4 Ξ_shell g` is **genuinely `(modelShellT4, modelSh
 (`IsKillingField4 modelShellT4 g_W (modelShellCollar4 r₂)` and
 `IsKillingField4 modelShellZ4 g_W (modelShellCollar4 r₂)`), satisfies uniform radial comparison
 `c_f |r_fn| ≤ |f_H ∘ Ξ_shell| ≤ C_f |r_fn|`, maps `modelShellHorizon4 r₂` bijectively onto `H`,
-and carries a complete `StationaryGaussianNullCollarWitness4`. -/
+carries the calibrated horizon twist radial derivative `d/dr|_{r=0} g_W(Ψ₀ r q)(K_W, Z_W) =
+σ_sign * 4 a₀² (1 - q₂²) / (1 + q₂²)`, and carries a complete
+`StationaryGaussianNullCollarWitness4`. -/
 theorem exists_axisymmetric_modelShellCollar
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
     {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
     (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι) :
     ∃ (Ξ_shell : Vec4 → Vec4) (A_aux_W : Sym2Field4)
-      (Ω_rot a₀ r₂ C_collar c_f C_f : ℝ),
+      (Ω_rot a₀ r₂ C_collar c_f C_f σ_sign : ℝ),
       let U₂ := modelShellCollar4 r₂
       let H₂ := modelShellHorizon4 r₂
       let g_W := pullbackSym2_4 Ξ_shell g
       0 < r₂ ∧ r₂ ≤ 1 / 2 ∧
       0 < a₀ ∧ Ω_rot ≠ 0 ∧ 0 < C_collar ∧ 0 < c_f ∧ c_f ≤ C_f ∧
+      (σ_sign = 1 ∨ σ_sign = -1) ∧
       ContDiffOn ℝ (⊤ : ℕ∞) Ξ_shell U₂ ∧
       MapsTo Ξ_shell U₂ Ω ∧
       (∀ z ∈ U₂, (jacobianMat4 Ξ_shell z).det ≠ 0) ∧
@@ -4038,6 +4217,11 @@ theorem exists_axisymmetric_modelShellCollar
       IsKillingField4 modelShellZ4 g_W U₂ ∧
       (∀ s : ℝ, ∀ z ∈ U₂, g_W (modelShellFlowT4 s z) = g_W z) ∧
       (∀ θ : ℝ, ∀ z ∈ U₂, pullbackSym2_4 (modelShellFlowZ4 θ) g_W z = g_W z) ∧
+      (∀ q ∈ unitSphere2,
+        HasDerivAt (fun r => bilinForm4 (g_W (modelShellPsi04 r q))
+          (collarHorizonGen4 modelShellT4 modelShellZ4 Ω_rot (modelShellPsi04 r q))
+          (modelShellZ4 (modelShellPsi04 r q)))
+          (σ_sign * (4 * a₀ ^ 2 * (1 - (q 2) ^ 2) / (1 + (q 2) ^ 2))) 0) ∧
       StationaryGaussianNullCollarWitness4 g_W modelShellT4 modelShellFlowT4
         U₂ H₂ U₂ modelShellZ4 (modelShellL04 a₀) modelShellFlowZ4
         (modelShellRaff4 a₀) modelShellRfn4 (modelShellGamma4 a₀) A_aux_W
@@ -4313,10 +4497,14 @@ theorem exists_axisymmetric_modelShellCollar
   have hH2_eq_H1 : modelShellHorizon4 r₂ = modelShellHorizon4 r₁ := by
     rw [modelShellHorizon4_eq r₂ hr₂_pos, modelShellHorizon4_eq r₁ hr₁_pos]
   have hbij_H2 : BijOn Ξ_shell (modelShellHorizon4 r₂) H := by rwa [hH2_eq_H1]
+  have hKZ_deriv := modelShell_KZ_radial_deriv_at_horizon (Ω_rot := Ω_rot)
+    hData_HI.vacuum ha₀_pos hr₁_pos hr₁_half hr₁_fn hhφ_nhek hΞ1_sm hΞ1_det
+    hΞa_sm hΞa_maps hmap1.2.2.2.2 hG_sm hG_symm hG_gauge
+    (fun z hz hz1 => (hG_hor z hz hz1).2.2.2.2.2.2.2.2.2.2.2.2.2.1)
   have hWit2 := StationaryGaussianNullCollarWitness4_modelShell_mono hr₂_pos hr₂_le_col
     hr_col_half Subset.rfl hWit_col
-  exact ⟨Ξ_shell, A_aux_W, Ω_rot, a₀, r₂, C_collar, c_f, C_f,
-    hr₂_pos, hr₂_half, ha₀_pos, hΩ_ne, hCcol_pos, hcf_pos, hcf_le_Cf,
+  exact ⟨Ξ_shell, A_aux_W, Ω_rot, a₀, r₂, C_collar, c_f, C_f, σ_sign,
+    hr₂_pos, hr₂_half, ha₀_pos, hΩ_ne, hCcol_pos, hcf_pos, hcf_le_Cf, hσ_sign,
     hΞ1_sm.mono hU2_sub1, hΞ1_maps.mono_left hU2_sub1,
     fun z hz => hΞ1_det z (hU2_sub1 hz),
     fun s z hz => hmap1.2.2.1 s z (hU2_sub1 hz),
@@ -4327,6 +4515,7 @@ theorem exists_axisymmetric_modelShellCollar
     hKillZ_sub,
     fun s z hz => hstat1.1 s z (hU2_sub1 hz),
     hpb_Z2,
+    hKZ_deriv,
     hWit2⟩
 
 end TruthMines.RotatingDegenerateHawkingRigidity
