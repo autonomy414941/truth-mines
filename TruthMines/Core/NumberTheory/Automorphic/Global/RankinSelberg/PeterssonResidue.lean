@@ -116,7 +116,7 @@ theorem cuspPair_simplePole_iff {n : ℕ} {K : Type*} [Field K] [NumberField K]
         (analyticAt_of_zero_residue hNF hlim)
       change meromorphicOrderAt J 1 = (-1 : ℤ) at hp
       rw [hp] at hnonneg
-      norm_num at hnonneg
+      exact (by decide : ¬ (0 : ℤ) ≤ -1) (WithTop.coe_le_coe.mp hnonneg)
     exact ⟨fun hz => hc (by rw [hz,mul_zero,zero_mul]), fun hz => hc (by rw [hz,mul_zero])⟩
   · rintro ⟨hv, hi⟩
     exact order_eq_neg_one_of_nonzero_residue hNF.meromorphicAt (mul_ne_zero (mul_ne_zero hC hv) hi) hlim
