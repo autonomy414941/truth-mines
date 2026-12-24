@@ -27,7 +27,7 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 def constantCartanWeight (n : ℕ) (m : ℤ) : AscendingWeight n :=
   ⟨fun _ => m,fun _ _ _ => le_rfl⟩
 
-private theorem constantDiagonal_mem_center (v : FinPlace K) (m : ℤ) :
+theorem constantDiagonal_mem_center (v : FinPlace K) (m : ℤ) :
     uniformizerDiagonal v (constantCartanWeight n m).val ∈
       Submonoid.center (FinitePlaceGL n v) := by
   rw [Submonoid.mem_center_iff]
@@ -60,7 +60,7 @@ private theorem constantDoubleCosetSupport (v : FinPlace K) (m : ℤ) :
   · rintro rfl
     exact ⟨a,DoubleCoset.mem_doubleCoset_self H H a,rfl⟩
 
-private theorem cartanOperator_constant_eq (v : FinPlace K) (m : ℤ) :
+theorem cartanOperator_constant_eq (v : FinPlace K) (m : ℤ) :
     cartanOperator v (constantCartanWeight n m) =
       MulOpposite.op (Representation.IntertwiningMap.centralMul
         (cosetRepresentation ℂ (Hyperspecial n v))

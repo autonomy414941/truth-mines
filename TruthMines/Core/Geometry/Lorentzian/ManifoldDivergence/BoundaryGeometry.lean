@@ -807,26 +807,7 @@ def IsRiemannian (g : PseudoRiemannianMetric I∂ M) : Prop :=
 lemma chartGram_posDef_of_isRiemannian (g : PseudoRiemannianMetric I∂ M) (hR : IsRiemannian g)
     {e : OpenPartialHomeomorph M H∂} (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M)
     {y : Euc} (hy : y ∈ (e.extend I∂).target) :
-    (chartGram g e y).PosDef := by
-  set p : M := (e.extend I∂).symm y
-  have hp : p ∈ e.source := (e.extend_source (I := I∂)) ▸ (e.extend I∂).map_target hy
-  have hrt : e.extend I∂ p = y := (e.extend I∂).right_inv hy
-  rw [Matrix.posDef_iff_dotProduct_mulVec]
-  have hHerm : (chartGram g e y).IsHermitian := by
-    rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
-    exact chartGram_isSymm g e y
-  refine ⟨hHerm, fun c hc => ?_⟩
-  set v : TangentSpace I∂ p := (chartCoordEquiv he hp).symm (WithLp.toLp 2 c)
-  have hvne : v ≠ 0 := by
-    intro h0
-    have h1 := (chartCoordEquiv he hp).symm.injective (h0.trans (map_zero _).symm)
-    exact hc (congrArg WithLp.ofLp h1)
-  have hpos := hR p v hvne
-  have heq : star c ⬝ᵥ (chartGram g e y).mulVec c = g.form p v v := by
-    rw [chartPair_eq_dotProduct_mulVec g he hp hrt]
-    simp [v, star_trivial]
-  rw [heq]
-  exact hpos
+    (chartGram g e y).PosDef := chartGram_posDef_of_positive g hR he hy
 
 theorem hasNonNullBoundary_of_isRiemannian (g : PseudoRiemannianMetric I∂ M)
     (hR : IsRiemannian g) : HasNonNullBoundary g := by

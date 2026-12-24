@@ -222,6 +222,60 @@ averaging of a nonzero vector cannot vanish there. This conclusion does
 not assert that the representation is automorphic, or that equality of
 its parameters almost everywhere determines the global representation.
 
+## Intrinsic twists and smooth contragredients
+
+For every number field and positive rank,
+[IntrinsicSatakeTwist](Global/IntrinsicSatakeTwist.lean) identifies the Hecke
+action on the actual finite-order idele class determinant twist. If the
+original action has a parameter and the character is unramified, the twist
+has a parameter at that same place, obtained by multiplying each root by
+the local character. No irreducibility, unitarity, or prior parameter on
+the twist is required. The same twist preserves rational left invariance
+and the vanishing of every proper rational parabolic constant term and carries the actual global Whittaker periods in
+[HeckeDeterminantTwist](Global/HeckeDeterminantTwist.lean).
+
+[UnitarySatakeRoots](Global/UnitarySatakeRoots.lean) proves that where a
+unitary adelic action **already has a Satake parameter** (a single scalar
+Hecke character on its whole nonzero hyperspecial-fixed space), its
+complex-conjugated and reciprocal root multisets coincide, with
+multiplicity. Nonzero fixed vectors alone do not imply a parameter: a
+direct sum can have two different Hecke characters. For an irreducible,
+strongly continuous unitary action on a nonzero Hilbert space, the original
+and its global Hilbert contragredient have reciprocal parameters at almost
+every finite place. No Ramanujan bound or local admissibility is assumed.
+This does not construct a cuspidal representation, continue its global
+Euler product, or prove strong multiplicity one.
+
+[LocalContragredientParameter](Global/LocalContragredientParameter.lean)
+proves the reciprocal-root theorem for **arbitrary smooth local
+representations** with a native spherical parameter; unitarity is not
+needed. [HilbertContragredient](Global/HilbertContragredient.lean) instead
+constructs one global bounded action on the continuous dual, by inverse
+precomposition. Its parameter is unique in the original
+`IsAdelicSatakeParameter` interface. [CompareContragredients](Global/CompareContragredients.lean)
+identifies the continuous dual fixed space with the continuous dual of
+the original fixed space and embeds it into the full smooth algebraic dual.
+This embedding is onto when the fixed space is finite dimensional, but we
+do not assert surjectivity otherwise.
+
+[RepresentedHermitian](RankinSelberg/RepresentedHermitian.lean) uses the
+Satake parameters of any finite family of true unitary adelic actions and
+their independently specified global Hilbert duals to prove positivity
+of the corresponding local Rankin–Selberg coefficient matrices, in all
+prime-power degrees and for varying ranks. The complex-conjugate
+multisets arise as a conclusion from those input actions, not an
+assumption on separately supplied Euler factors.
+
+The proof identifies the compact-open fixed smooth dual with the full
+algebraic dual of the fixed vectors, as in
+[Casselman, *Introduction to the Theory of Admissible Representations
+of p-adic Reductive Groups*, §2](https://www.math.utah.edu/~ptrapa/math-library/casselman/casselman-p-adic-book.pdf#page=22).
+It compares actual inverse double cosets with Hilbert adjoints and proves
+the complementary minuscule and determinant identities inside the native
+convolution algebra. For the local dual-factor convention, see
+[Rudnick and Sarnak, *Zeros of Principal L-functions and Random Matrix
+Theory*, §2](https://empslocal.ex.ac.uk/people/staff/mrwatkin/zeta/rudnick-sarnak.pdf#page=9).
+
 ## Unramified Casselman–Shalika
 
 [Casselman–Shalika](Whittaker/Spherical/CasselmanShalika.lean) proves the
@@ -591,6 +645,57 @@ Fourier theory:
   and the [CslibFrontier rational canonical form](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra).
   This implementation uses native Mathlib cyclic quotients and independent
   MIT proofs rather than importing or adapting those implementations.
+- [Global/CyclicBaseChange/EllipticNorm.lean](Global/CyclicBaseChange/EllipticNorm.lean)
+  proves Arthur–Clozel I §1 Lemma 1.3(i)–(ii) using the actual
+  characteristic field of an invertible matrix with irreducible
+  characteristic polynomial. Its centralizer after extension is
+  the genuine cyclic étale tensor algebra (`extensionCentralizerEquiv`),
+  and its actual group of units is identified by `ellipticCentralizerUnitsEquiv`.
+  The specified matrix has an exact ordered cyclic norm preimage precisely
+  when the characteristic root is a tensor-algebra norm; if the characteristic
+  field contains the extension by an F-embedding, such a preimage exists;
+  in particular the isomorphism hypothesis stated in Lemma 1.3(ii), p. 8, suffices.
+  [TensorNorm](Global/CyclicBaseChange/TensorNorm.lean) compares the actual
+  determinant norm with the ordered Galois product, and decomposes the
+  scalar-extension algebra into the compositum factors via normal bases.
+  [LocalNormReciprocity](../Arith/CFT/LocalNormReciprocity.lean)
+  derives local norm compatibility from the existing class field
+  theory and globalization of finite-order local Galois characters.
+  Its arithmetic interface is parameterized by the existing `CFT.Reciprocity`;
+  `PadicEllipticNorm` instantiates it with the already proved class field
+  theory when establishing the unconditional local criterion.
+  [FieldTransport](Global/CyclicBaseChange/FieldTransport.lean) transports
+  ordered matrix norms and scalar norms along compatible field isomorphisms,
+  directly using the universe-polymorphic existing
+  [`Square.gal`](../ExtendedRiemannHypothesis/LFunction/Galois.lean)
+  and `Square.gal_apply_top` from the Artin infrastructure.
+  [PadicEllipticNorm](Global/CyclicBaseChange/PadicEllipticNorm.lean) and
+  [ArchimedeanEllipticNorm](Global/CyclicBaseChange/ArchimedeanEllipticNorm.lean)
+  prove the regular elliptic Lemma 1.4 for arbitrary abstract finite extensions of a p-adic field
+  and of the real field respectively, including ramified and non-disjoint
+  characteristic fields (characteristic-zero local fields only). In each case an actual matrix is an exact ordered
+  norm if and only if its determinant is an actual scalar field norm.
+  [CompletionEllipticNorm](Global/CyclicBaseChange/CompletionEllipticNorm.lean)
+  applies the criterion to the actual `PlaceGL` and scalar `Place.normMap`
+  at every finite and infinite number-field place, using the canonical
+  decomposition-group equivalence. It also proves the determinant characterization
+  of the image of the full ambient adelic ordered norm on any regular
+  elliptic completion component, including split and partially split
+  places (`adelic_padicComponent_norm_iff_det`,
+  `adelic_infinityComponent_norm_iff_det`). The first return of the
+  global generator yields its decomposition-group generator; the witness
+  is embedded at that place in the genuine restricted product. These
+  results are for cyclic extensions (or for a cyclic decomposition group
+  in the local criteria), not simultaneous rational norm membership at
+  all places.
+  For norm classes use the existing `rationalNormClasses_mem_range_iff_exactRepresentative`
+  directly with these exact criteria, without a second class-map interface.
+  These are classical local results (also compare the regular tensor and
+  elliptic criteria of [Langlands-lib, revision 20124de5](https://github.com/math-yiluo/Langlands-lib/tree/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange));
+  this implementation connects them through independent proofs to the
+  native Core cyclic norm, CFT, and completions. The global local–global
+  matrix norm criterion, orbital matching, and automorphic descent
+  existence are not asserted.
 - [Arith/Adele/GaloisDescent.lean](../Arith/Adele/GaloisDescent.lean)
   proves the actual restricted-product adele-ring map and fixed-element
   characterization `A_E^{Γ} = A_F` for finite Galois number-field
@@ -622,7 +727,7 @@ Fourier theory:
   the algebraic and measured ambient-group geometry entering the global
   twisted trace calculation (on the full rational quotient, not a finite-volume
   central reduction); they do not assert the local-global norm criterion
-  of I §1, Lemma 1.2, the elliptic criteria of Lemmas 1.3–1.4, orbital-integral matching, the twisted trace identity, or
+  of I §1, Lemma 1.2, orbital-integral matching, the twisted trace identity, or
   global automorphic induction or descent.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`

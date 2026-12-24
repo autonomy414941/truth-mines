@@ -51,84 +51,79 @@ theorem covariantSecondFormAt_symmetric (C : ConnS)
   rw [eq,symK s (C (FiberBundle.extend X v) s _) _,symK s (FiberBundle.extend X v s) _]
   ring
 
-namespace GaussianPatch
-variable {m : SpacelikeMarking G X S}
-  {D : CovariantDerivative 𝓘(ℝ,V) V (TangentSpace 𝓘(ℝ,V) : M → Type _)}
-  (A : GaussianPatch m D)
-  (K : ∀ s : S, TangentSpace 𝓘(ℝ,X) s →L[ℝ] TangentSpace 𝓘(ℝ,X) s →L[ℝ] ℝ)
-  (C : CovariantDerivative 𝓘(ℝ,X) X (TangentSpace 𝓘(ℝ,X) : S → Type _))
-
 /-- The chart representative of the bilinear form as a continuous bilinear
 map, used only to compute the tensorial derivative. -/
-def bilinearInChart (y : X) : Bilin :=
-  let q := A.u.symm y
-  let J := (mfderiv Iₛ Iₛ A.u q).inverse
+def bilinearInChart (c : OpenPartialHomeomorph S X)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ) (y : X) : Bilin :=
+  let q := c.symm y
+  let J := (mfderiv Iₛ Iₛ c q).inverse
   (K q).bilinearComp J J
 
-omit [CompleteSpace V] [FiniteDimensional ℝ V] in
-theorem bilinearInChart_smooth
+theorem bilinearInChart_smooth (c : OpenPartialHomeomorph S X)
+    (hc : c ∈ IsManifold.maximalAtlas Iₛ ∞ S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ)
     (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
       (fun s => TotalSpace.mk' Bilin s (K s))) :
-    ContDiffOn ℝ ∞ (A.bilinearInChart K) A.u.target := by
+    ContDiffOn ℝ ∞ (bilinearInChart c K) c.target := by
   apply contDiffOn_clm_apply.mpr
   intro v
   apply contDiffOn_clm_apply.mpr
-  exact A.formInChart_smooth K smoothK v
+  exact AtlasChart.formInChart_smooth c hc K smoothK v
 
-omit [CompleteSpace V] [FiniteDimensional ℝ V] in
 /-- The covariant derivative at a point depends only on the three field
 values. The coordinate-constant representatives may therefore be replaced
 by the supplied genuine differentiable spatial fields. -/
-theorem covariantSecondForm_tensorial
+theorem covariantSecondForm_tensorial (c : OpenPartialHomeomorph S X)
+    (hc : c ∈ IsManifold.maximalAtlas Iₛ ∞ S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ) (C : ConnS)
     (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
       (fun s => TotalSpace.mk' Bilin s (K s)))
-    (s : S) (hs : s ∈ A.domain) (U Y Z : FieldS)
+    (s : S) (hs : s ∈ c.source) (U Y Z : FieldS)
     (hy : MDiffAt (T% Y) s) (hz : MDiffAt (T% Z) s) :
     covariantSecondFormAlong C K U Y Z s =
       covariantSecondFormAlong C K
-        (AtlasChart.field A.u (mfderiv Iₛ Iₛ A.u s (U s)))
-        (AtlasChart.field A.u (mfderiv Iₛ Iₛ A.u s (Y s)))
-        (AtlasChart.field A.u (mfderiv Iₛ Iₛ A.u s (Z s))) s := by
-  let c := A.u
+        (AtlasChart.field c (mfderiv Iₛ Iₛ c s (U s)))
+        (AtlasChart.field c (mfderiv Iₛ Iₛ c s (Y s)))
+        (AtlasChart.field c (mfderiv Iₛ Iₛ c s (Z s))) s := by
   let a : X := mvfderiv Iₛ (c : S → X) s (U s)
   let b : X := mvfderiv Iₛ (c : S → X) s (Y s)
   let w : X := mvfderiv Iₛ (c : S → X) s (Z s)
   let y := c s
   let T := AtlasChart.connectionSymbol (Module.finBasis ℝ X) c C s
-  let B := A.bilinearInChart K
+  let B := bilinearInChart c K
   let P := fun t => AtlasConnection.coordinateVelocity c Y (c.symm t)
   let Q := fun t => AtlasConnection.coordinateVelocity c Z (c.symm t)
-  have ct : y ∈ c.target := c.map_source hs.1
+  have ct : y ∈ c.target := c.map_source hs
   have dy : DifferentiableAt ℝ P y := by
-    have hh := AtlasConnection.coordinateVelocity_mdifferentiable c A.u_atlas hs.1 Y hy
+    have hh := AtlasConnection.coordinateVelocity_mdifferentiable c hc hs Y hy
     have hh' : MDifferentiableAt Iₛ Iₛ (AtlasConnection.coordinateVelocity c Y) (c.symm y) := by
       change MDifferentiableAt Iₛ Iₛ _ (c.symm (c s))
-      rw [c.left_inv hs.1]
+      rw [c.left_inv hs]
       exact hh
-    exact (hh'.comp y ((contMDiffAt_symm_of_mem_maximalAtlas A.u_atlas ct).mdifferentiableAt (by simp))).differentiableAt
+    exact (hh'.comp y ((contMDiffAt_symm_of_mem_maximalAtlas hc ct).mdifferentiableAt (by simp))).differentiableAt
   have dz : DifferentiableAt ℝ Q y := by
-    have hh := AtlasConnection.coordinateVelocity_mdifferentiable c A.u_atlas hs.1 Z hz
+    have hh := AtlasConnection.coordinateVelocity_mdifferentiable c hc hs Z hz
     have hh' : MDifferentiableAt Iₛ Iₛ (AtlasConnection.coordinateVelocity c Z) (c.symm y) := by
       change MDifferentiableAt Iₛ Iₛ _ (c.symm (c s))
-      rw [c.left_inv hs.1]
+      rw [c.left_inv hs]
       exact hh
-    exact (hh'.comp y ((contMDiffAt_symm_of_mem_maximalAtlas A.u_atlas ct).mdifferentiableAt (by simp))).differentiableAt
-  have db := (A.bilinearInChart_smooth K smoothK).contDiffAt (c.open_target.mem_nhds ct)
-  have py : P y = b := by change mvfderiv Iₛ c (c.symm (c s)) (Y (c.symm (c s))) = _; rw [c.left_inv hs.1]
-  have qy : Q y = w := by change mvfderiv Iₛ c (c.symm (c s)) (Z (c.symm (c s))) = _; rw [c.left_inv hs.1]
+    exact (hh'.comp y ((contMDiffAt_symm_of_mem_maximalAtlas hc ct).mdifferentiableAt (by simp))).differentiableAt
+  have db := (bilinearInChart_smooth c hc K smoothK).contDiffAt (c.open_target.mem_nhds ct)
+  have py : P y = b := by change mvfderiv Iₛ c (c.symm (c s)) (Y (c.symm (c s))) = _; rw [c.left_inv hs]
+  have qy : Q y = w := by change mvfderiv Iₛ c (c.symm (c s)) (Z (c.symm (c s))) = _; rw [c.left_inv hs]
   have et (t : X) (ht : t ∈ c.target) (v w : TangentSpace Iₛ (c.symm t)) :
       B t (mfderiv Iₛ Iₛ c (c.symm t) v) (mfderiv Iₛ Iₛ c (c.symm t) w) =
         K (c.symm t) v w := by
     change K (c.symm t)
       ((mfderiv Iₛ Iₛ c (c.symm t)).inverse (mfderiv Iₛ Iₛ c (c.symm t) v))
       ((mfderiv Iₛ Iₛ c (c.symm t)).inverse (mfderiv Iₛ Iₛ c (c.symm t) w)) = _
-    rw [(AtlasChart.deriv_invertible c A.u_atlas (c.map_target ht)).inverse_apply_self,
-      (AtlasChart.deriv_invertible c A.u_atlas (c.map_target ht)).inverse_apply_self]
+    rw [(AtlasChart.deriv_invertible c hc (c.map_target ht)).inverse_apply_self,
+      (AtlasChart.deriv_invertible c hc (c.map_target ht)).inverse_apply_self]
   have es (v w : TangentSpace Iₛ s) :
       B y (mfderiv Iₛ Iₛ c s v) (mfderiv Iₛ Iₛ c s w) = K s v w := by
     have he := et y ct
     change _ = _
-    have eq : c.symm y = s := c.left_inv hs.1
+    have eq : c.symm y = s := c.left_inv hs
     have hh : B y (mfderiv Iₛ Iₛ c (c.symm y) v) (mfderiv Iₛ Iₛ c (c.symm y) w) =
       K (c.symm y) v w := he v w
     rw [eq] at hh
@@ -145,21 +140,21 @@ theorem covariantSecondForm_tensorial
     dsimp [B]
     ring
   have ue : AtlasChart.field c a s = U s :=
-    (AtlasChart.deriv_invertible c A.u_atlas hs.1).injective (AtlasChart.push_field c A.u_atlas a hs.1)
+    (AtlasChart.deriv_invertible c hc hs).injective (AtlasChart.push_field c hc a hs)
   have rateY : mvfderiv Iₛ c s (C Y s (U s)) = fderiv ℝ P y a + T b a := by
-    rw [AtlasChart.projected_covariant_action_vec (Module.finBasis ℝ X) c A.u_atlas C hs.1 Y hy]
+    rw [AtlasChart.projected_covariant_action_vec (Module.finBasis ℝ X) c hc C hs Y hy]
     have dr : mvfderiv Iₛ (AtlasConnection.coordinateVelocity c Y) s (U s) =
         fderiv ℝ P y a := by
       rw [← ue]
-      exact AtlasChart.rate c A.u_atlas hs.1 (AtlasConnection.coordinateVelocity c Y) a
+      exact AtlasChart.rate c hc hs (AtlasConnection.coordinateVelocity c Y) a
     rw [dr]
     rfl
   have rateZ : mvfderiv Iₛ c s (C Z s (U s)) = fderiv ℝ Q y a + T w a := by
-    rw [AtlasChart.projected_covariant_action_vec (Module.finBasis ℝ X) c A.u_atlas C hs.1 Z hz]
+    rw [AtlasChart.projected_covariant_action_vec (Module.finBasis ℝ X) c hc C hs Z hz]
     have dr : mvfderiv Iₛ (AtlasConnection.coordinateVelocity c Z) s (U s) =
         fderiv ℝ Q y a := by
       rw [← ue]
-      exact AtlasChart.rate c A.u_atlas hs.1 (AtlasConnection.coordinateVelocity c Z) a
+      exact AtlasChart.rate c hc hs (AtlasConnection.coordinateVelocity c Z) a
     rw [dr]
     rfl
   have rateK : mvfderiv Iₛ (fun q => K q (Y q) (Z q)) s (U s) =
@@ -167,20 +162,20 @@ theorem covariantSecondForm_tensorial
     calc
       _ = fderiv ℝ (fun t => K (c.symm t) (Y (c.symm t)) (Z (c.symm t))) y a := by
         rw [← ue]
-        exact AtlasChart.rate c A.u_atlas hs.1 _ a
+        exact AtlasChart.rate c hc hs _ a
       _ = fderiv ℝ (fun t => B t (P t) (Q t)) y a :=
         congrArg (fun T : X →L[ℝ] ℝ => T a) ev.fderiv_eq
       _ = _ := deriv
   change mvfderiv Iₛ (fun q => K q (Y q) (Z q)) s (U s) -
       K s (C Y s (U s)) (Z s) - K s (Y s) (C Z s (U s)) =
-    covariantSecondFormAlong C K (AtlasChart.field A.u a) (AtlasChart.field A.u b) (AtlasChart.field A.u w) s
-  rw [rateK,A.covariantSecondForm_chart K C s hs,← es (C Y s (U s)) (Z s),← es (Y s) (C Z s (U s))]
+    covariantSecondFormAlong C K (AtlasChart.field c a) (AtlasChart.field c b) (AtlasChart.field c w) s
+  rw [rateK,covariantSecondForm_chart c hc K C s hs,← es (C Y s (U s)) (Z s),← es (Y s) (C Z s (U s))]
   change _ - B y (mvfderiv Iₛ c s (C Y s (U s))) w -
     B y b (mvfderiv Iₛ c s (C Z s (U s))) = _
   rw [rateY,rateZ]
   -- For both connection terms the core derivative has the same actual
   -- coordinate values; the derivatives of the chosen fields cancel.
-  have dB : fderiv ℝ B y a b w = fderiv ℝ (fun t => A.formInChart K t b w) y a := by
+  have dB : fderiv ℝ B y a b w = fderiv ℝ (fun t => AtlasChart.formInChart c K t b w) y a := by
     have hb : HasFDerivAt (fun _ : X => b) (0 : X →L[ℝ] X) y := hasFDerivAt_const _ _
     have hw : HasFDerivAt (fun _ : X => w) (0 : X →L[ℝ] X) y := hasFDerivAt_const _ _
     have h := (((db.differentiableAt (by simp)).hasFDerivAt.clm_apply hb).clm_apply hw)
@@ -188,14 +183,38 @@ theorem covariantSecondForm_tensorial
     rw [h.fderiv]
     simp [B]
   have evB (v w : X) : B y v w = K s (AtlasChart.field c v s) (AtlasChart.field c w s) := by
-    change A.formInChart K y v w = _
-    unfold formInChart
+    change AtlasChart.formInChart c K y v w = _
+    unfold AtlasChart.formInChart
     change K (c.symm (c s)) _ _ = _
-    rw [c.left_inv hs.1]
+    rw [c.left_inv hs]
   rw [dB]
   simp only [map_add,add_apply]
   rw [evB (T b a) w,evB b (T w a)]
   ring
+
+/-- The actual tensorial derivative on tangent vectors agrees with the
+ordinary derivative on any chosen differentiable field extensions. -/
+theorem covariantSecondForm_eqAt (c : OpenPartialHomeomorph S X)
+    (hc : c ∈ IsManifold.maximalAtlas Iₛ ∞ S)
+    (K : ∀ s : S, TangentSpace Iₛ s →L[ℝ] TangentSpace Iₛ s →L[ℝ] ℝ) (C : ConnS)
+    (smoothK : ContMDiff Iₛ (ModelWithCorners.prod Iₛ 𝓘(ℝ,Bilin)) ∞
+      (fun s => TotalSpace.mk' Bilin s (K s)))
+    (s : S) (hs : s ∈ c.source) (U Y Z : FieldS)
+    (hy : MDiffAt (T% Y) s) (hz : MDiffAt (T% Z) s) :
+    covariantSecondFormAlong C K U Y Z s = covariantSecondFormAt C K s (U s) (Y s) (Z s) := by
+  rw [covariantSecondForm_tensorial c hc K C smoothK s hs U Y Z hy hz]
+  unfold covariantSecondFormAt
+  rw [covariantSecondForm_tensorial c hc K C smoothK s hs _ _ _
+    (FiberBundle.mdifferentiableAt_extend Iₛ X (Y s))
+    (FiberBundle.mdifferentiableAt_extend Iₛ X (Z s)),FiberBundle.extend_apply_self,
+    FiberBundle.extend_apply_self,FiberBundle.extend_apply_self]
+
+namespace GaussianPatch
+variable {m : SpacelikeMarking G X S}
+  {D : CovariantDerivative 𝓘(ℝ,V) V (TangentSpace 𝓘(ℝ,V) : M → Type _)}
+  (A : GaussianPatch m D)
+  (K : ∀ s : S, TangentSpace 𝓘(ℝ,X) s →L[ℝ] TangentSpace 𝓘(ℝ,X) s →L[ℝ] ℝ)
+  (C : CovariantDerivative 𝓘(ℝ,X) X (TangentSpace 𝓘(ℝ,X) : S → Type _))
 
 omit [CompleteSpace V] [FiniteDimensional ℝ V] in
 /-- The actual tensorial derivative on tangent vectors agrees with the
@@ -205,13 +224,8 @@ theorem covariantSecondForm_eqAt
       (fun s => TotalSpace.mk' Bilin s (K s)))
     (s : S) (hs : s ∈ A.domain) (U Y Z : FieldS)
     (hy : MDiffAt (T% Y) s) (hz : MDiffAt (T% Z) s) :
-    covariantSecondFormAlong C K U Y Z s = covariantSecondFormAt C K s (U s) (Y s) (Z s) := by
-  rw [A.covariantSecondForm_tensorial K C smoothK s hs U Y Z hy hz]
-  unfold covariantSecondFormAt
-  rw [A.covariantSecondForm_tensorial K C smoothK s hs _ _ _
-    (FiberBundle.mdifferentiableAt_extend Iₛ X (Y s))
-    (FiberBundle.mdifferentiableAt_extend Iₛ X (Z s)),FiberBundle.extend_apply_self,
-    FiberBundle.extend_apply_self,FiberBundle.extend_apply_self]
+    covariantSecondFormAlong C K U Y Z s = covariantSecondFormAt C K s (U s) (Y s) (Z s) :=
+  SpacelikeMarking.covariantSecondForm_eqAt A.u A.u_atlas K C smoothK s hs.1 U Y Z hy hz
 
 /-- The full intrinsic Codazzi-Mainardi curvature identity on arbitrary
 tangent vectors, with the extension-independent induced derivative. -/
