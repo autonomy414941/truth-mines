@@ -28,7 +28,7 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 def lineHaarWeight (n : ℕ) (a : Idele K) : ℝ≥0∞ :=
   ENNReal.ofReal ((Idele.moduleCharacter a)^(n+1))
 
-theorem lineHaarWeight_pos (n : ℕ) (a : Idele K) : lineHaarWeight n a≠0 :=
+theorem lineHaarWeight_ne_zero (n : ℕ) (a : Idele K) : lineHaarWeight n a≠0 :=
   (ENNReal.ofReal_pos.mpr (pow_pos (Idele.moduleCharacter_pos a) _)).ne'
 
 theorem lineHaarWeight_mul (n : ℕ) (a b : Idele K) :
@@ -85,6 +85,7 @@ local notation "Q" => normOneGL n K × Idele K × (Fin n→Adele K)
 def parabolicCoordinateMeasure (μH : Measure (normOneGL n K)) (μA : Measure (Idele K)) : Measure Q :=
   (μH.prod (μA.prod (dxVec (Fin n) K))).withDensity (fun p => lineHaarWeight n p.2.1)
 
+/-- Pushforward of the weighted product Haar in the genuine line-parabolic homeomorphism. -/
 def lineParabolicHaar (hn : 0<n) (μH : Measure (normOneGL n K)) (μA : Measure (Idele K)) :
     Measure (normOneParabolic n K) :=
   (parabolicCoordinateMeasure μH μA).map (normOneParabolicIdeleHomeomorph hn)

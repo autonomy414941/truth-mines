@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Reduction.ParabolicCoordinates
-public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnitaryIwasawa
+public import TruthMines.Core.NumberTheory.Automorphic.Iwasawa.Unitary
 public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedProduct
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ray
 public import TruthMines.Core.NumberTheory.Arith.Place.Infinity
@@ -29,6 +29,7 @@ def infiniteCompactMatrices (n : ℕ) (v : InfinitePlace K) :
     Submonoid (Matrix (Fin n) (Fin n) (Place.inf v).Completion) :=
   (Matrix.unitaryGroup (Fin n) ℂ).comap (Place.Infinity.embedding v).mapMatrix.toMonoidHom
 
+/-- The units of the actual local orthogonal/unitary matrix monoid. -/
 def infiniteCompactGL (n : ℕ) (v : InfinitePlace K) : Subgroup (PlaceGL n (Place.inf v)) :=
   (infiniteCompactMatrices n v).units
 

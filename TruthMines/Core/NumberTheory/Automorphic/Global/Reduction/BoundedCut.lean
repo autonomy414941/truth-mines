@@ -3,7 +3,9 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Reduction.NormOneParabolic
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.VectorHaar
-public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.WhittakerUnfolding
+public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.RowAction
+public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.Height
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
 public import TruthMines.Core.NumberTheory.Arith.Thesis.HeightCompact
 
 /-! # A bounded line-parabolic cut meets every rational orbit -/
@@ -26,14 +28,8 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-/-- The module of a unit is bounded by its genuine additive adelic height. -/
-theorem unitModule_le_height (a : (Adele K)ˣ) : unitModule K a ≤ a.val.height := by
-  let t := Idele.unitsEquiv.symm a
-  have h := Adele.one_le_height (Idele.toAdele t⁻¹)
-  rw [Idele.toAdele_inv_height] at h
-  change 1 ≤ a.val.height * (unitModule K a)⁻¹ at h
-  simpa only [one_mul] using (le_mul_inv_iff₀ (unitModule_pos a)).mp h
-
+/-- The closed cap of the line-parabolic times compact factorization,
+cut off by the actual positive module of the trailing diagonal unit. -/
 def reductionCut (hn : 0<n) (B : ℝ) : Set (normOneGL (n+1) K) :=
   {g | ∃ p : normOneParabolic n K, ∃ k : compactNormOne (n+1) K,
       g=p.val*k.val ∧ parabolicLineModule hn p≤B}
@@ -106,16 +102,13 @@ theorem exists_bounded_reductionCut (hn : 0<n) :
     change determinantModulus (n+1) K (Gn.tinv g.val)=1
     rw [determinantModulus_tinv,show determinantModulus (n+1) K g.val=1 from g.property,inv_one]⟩
   obtain ⟨x,hx,hxD⟩ := hshort g'.val (map_vectorEquiv_normOne _ g')
-  obtain ⟨γ,hγ⟩ := exists_gl_lastMatrixRow_eq hx
+  obtain ⟨j,hj⟩ := Function.ne_iff.mp hx
+  let γ := lastRowSection j ⟨x,hj⟩
+  have hγ : lastMatrixRow γ=x := lastMatrixRow_lastRowSection j ⟨x,hj⟩
   let r := rationalNormOneGL (n+1) K γ*g
   obtain ⟨p,k,hp⟩ := normOne_lineParabolic_factorization n r
-  let a := ((normOneParabolicHomeomorph hn).symm p).2.1
-  have ha : a.val=p.val.val.val (Fin.last n) (Fin.last n) := by
-    dsimp only [a]
-    obtain ⟨q,rfl⟩ := (normOneParabolicHomeomorph hn).surjective p
-    rw [(normOneParabolicHomeomorph hn).symm_apply_apply,normOneParabolicHomeomorph_apply]
-    change q.2.1.val=(lineParabolicElement (normalizedLevi q.1 q.2.1) q.2.1 q.2.2).val (Fin.last n) (Fin.last n)
-    simp
+  let a := parabolicLineUnit hn p
+  have ha : a.val=p.val.val.val (Fin.last n) (Fin.last n) := parabolicLineUnit_val hn p
   have he : (vectorEquiv (n+1) g'.val).symm (diagVec (Fin (n+1)) K x)=
       diagVec (Fin (n+1)) K x ᵥ* g.val.val := by
     rw [vectorEquiv_symm_apply]
@@ -137,7 +130,9 @@ theorem exists_bounded_reductionCut (hn : 0<n) :
     intro j _
     exact congrArg (· * _) (hrow j).symm
   have haD : a.val∈D' := ⟨_,⟨he ▸ hxD,mem_univ _⟩,haF.symm⟩
-  have hb : unitModule K a ≤ B := (unitModule_le_height a).trans
+  have hheight : unitModule K a≤a.val.height :=
+    moduleCharacter_le_height_toAdele (Idele.unitsEquiv.symm a)
+  have hb : unitModule K a ≤ B := hheight.trans
     ((hC ⟨a.val,haD,rfl⟩).trans (le_max_right _ _))
   exact ⟨γ,p,k,hp,hb⟩
 

@@ -5,7 +5,7 @@ module
    71d869b0502fca73dc63a928e20e9e1183920103 (real Whittaker work). -/
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnipotentCoordinates
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.GramIwasawa
-public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnitaryIwasawa
+public import TruthMines.Core.NumberTheory.Automorphic.Iwasawa.Unitary
 /-! # Real Iwasawa decomposition with the actual positive flag coordinates
 
 This is an algebraic factorization of genuine real invertible matrices; it

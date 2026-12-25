@@ -2,7 +2,7 @@
 
 The determinant-module-one quotient of the actual adelic general linear
 group by the rational points has positive finite Haar measure, over every
-number field and in every positive rank. This is the finite-covolume
+number field and in every rank (rank zero is trivial). This is the finite-covolume
 conclusion of Goldfeld–Jacquet, [*Automorphic Representations and
 L-functions for GL(n)*](https://www.math.columbia.edu/~goldfeld/LanglandsBookChapter.pdf#page=23),
 §5, p. 23, immediately following Theorem 5.1 and in the context of
@@ -15,9 +15,11 @@ are:
   exactly one representative of each actual rational left orbit;
 * `normOneAutomorphicMeasure_finite`: finiteness for the existing
   counting-fiber quotient measure for every ambient Haar normalization;
-* `normOneAutomorphicMeasure_pos`: positivity for the same measure.
+* `normOneAutomorphicMeasure_isFinite`: the ordinary finite-measure instance.
 
-The proof uses induction in the rank. The rank-one case is the existing
+Positivity is supplied by the existing `Global.normOneAutomorphicMeasure_openPos` instance.
+
+The proof uses induction in the rank. After the trivial rank-zero case, the rank-one case is the existing
 compact idele class result. A uniformly bounded nonzero rational row
 (Blichfeldt), followed by line-parabolic reduction at all places, gives a
 closed reduction cut with bounded bottom-right idele module. The true
@@ -45,5 +47,5 @@ Modules:
 * `IdelicCover`, `ParabolicCover`, `Covolume`: finite weighted
   coverage, countable orbit integration and rank induction.
 
-The real and complex upper-triangular/compact decomposition uses a shared
+The general trailing matrix unit is in `GodementJacquet/TrailingBlock`. The real and complex upper-triangular/compact decomposition (`Iwasawa/Unitary`) uses a shared
 Gram–Schmidt proof with the existing real Whittaker Iwasawa module.

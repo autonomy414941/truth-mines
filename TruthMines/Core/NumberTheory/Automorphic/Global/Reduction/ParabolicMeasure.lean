@@ -68,7 +68,7 @@ theorem isHaarMeasure_lineParabolicHaar (hn : 0<n) :
     have hpre : (e ⁻¹' S).Nonempty := hne.preimage e.surjective
     have ho : IsOpen (e ⁻¹' S) := hS.preimage e.continuous
     have hac : base ≪ base.withDensity w :=
-      withDensity_absolutelyContinuous' hw.aemeasurable (ae_of_all _ (fun p=>lineHaarWeight_pos n p.2.1))
+      withDensity_absolutelyContinuous' hw.aemeasurable (ae_of_all _ (fun p=>lineHaarWeight_ne_zero n p.2.1))
     have hzero : (base.withDensity w) (e ⁻¹' S)=0 := by
       rw [← he S hS.measurableSet]
       exact hnz

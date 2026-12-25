@@ -3,7 +3,6 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Reduction.LocalFactorization
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalQuotient
-public import TruthMines.Core.MeasureTheory.CompactFactorizationHaar
 
 /-! # The true line parabolic of the norm-one adelic group -/
 
@@ -16,7 +15,6 @@ open scoped Classical ENNReal
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Global
-open TruthMines.Core.HaarFactorization
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 
@@ -53,6 +51,7 @@ theorem determinantModulus_adelicCompactGL {n : ℕ} {g : AdelicGL n K}
   compact_positiveCharacter_eq_one _ (isCompact_adelicCompactGL n K) _
     (continuous_determinantModulus n) determinantModulus_pos g hg
 
+/-- The standard adelic compact subgroup inside the determinant-module-one group. -/
 def compactNormOne (n : ℕ) (K : Type*) [Field K] [NumberField K] : Subgroup (normOneGL n K) :=
   (adelicCompactGL n K).comap (normOneGL n K).subtype
 
@@ -60,6 +59,7 @@ theorem isCompact_compactNormOne (n : ℕ) : IsCompact (compactNormOne n K : Set
   (isClosed_normOneGL (K:=K) n).isClosedEmbedding_subtypeVal.isCompact_preimage
     (isCompact_adelicCompactGL n K)
 
+/-- The actual trailing-line parabolic intersected with the determinant-module-one group. -/
 def normOneParabolic (n : ℕ) (K : Type*) [Field K] [NumberField K] : Subgroup (normOneGL (n+1) K) :=
   (lineParabolic n (Adele K)).comap (normOneGL (n+1) K).subtype
 
@@ -198,6 +198,17 @@ def normOneParabolicIdeleHomeomorph (hn : 0<n) :
     (p : normOneGL n K × Idele K × (Fin n→Adele K)) :
     normOneParabolicIdeleHomeomorph hn p =
       normOneParabolicElement hn p.1 (Idele.unitsEquiv p.2.1) p.2.2 := rfl
+
+/-- The unit on the trailing diagonal of the genuine line parabolic. -/
+abbrev parabolicLineUnit (hn : 0<n) (p : normOneParabolic n K) : (Adele K)ˣ :=
+  ((normOneParabolicHomeomorph hn).symm p).2.1
+
+@[simp] theorem parabolicLineUnit_val (hn : 0<n) (p : normOneParabolic n K) :
+    (parabolicLineUnit hn p).val = p.val.val.val (Fin.last n) (Fin.last n) := by
+  obtain ⟨q,rfl⟩ := (normOneParabolicHomeomorph hn).surjective p
+  rw [parabolicLineUnit,(normOneParabolicHomeomorph hn).symm_apply_apply,normOneParabolicHomeomorph_apply]
+  change q.2.1.val=(lineParabolicElement (normalizedLevi q.1 q.2.1) q.2.1 q.2.2).val (Fin.last n) (Fin.last n)
+  simp
 
 /-- The line character on the actual determinant-module-one parabolic. -/
 def parabolicLineModule (hn : 0<n) : normOneParabolic n K→*ℝ where

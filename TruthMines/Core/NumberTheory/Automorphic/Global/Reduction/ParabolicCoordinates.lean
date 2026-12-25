@@ -20,32 +20,6 @@ local notation "G" => GeneralLinearGroup (Fin n) R
 local notation "G₊" => GeneralLinearGroup (Fin (n+1)) R
 local notation "V" => Fin n → R
 
-/-- Extend the existing trailing matrix block to units over an arbitrary
-commutative ring, in particular the actual adele ring. -/
-def trailingBlockUnit (A : G) (b : V) (a : Rˣ) : G₊ :=
-  ((Matrix.isUnit_iff_isUnit_det (trailingBlock A.val b (a:R))).mpr (by
-    rw [trailingBlock_det]
-    exact (GeneralLinearGroup.det A).isUnit.mul a.isUnit)).unit
-
-@[simp] theorem trailingBlockUnit_val (A : G) (b : V) (a : Rˣ) :
-    (trailingBlockUnit A b a).val = trailingBlock A.val b (a:R) :=
-  by unfold trailingBlockUnit; exact IsUnit.unit_spec _
-
-@[simp] theorem trailingBlockUnit_det (A : G) (b : V) (a : Rˣ) :
-    GeneralLinearGroup.det (trailingBlockUnit A b a) = GeneralLinearGroup.det A * a := by
-  apply Units.ext
-  change (trailingBlockUnit A b a).val.det = A.val.det*(a:R)
-  rw [trailingBlockUnit_val,trailingBlock_det]
-
-theorem trailingBlockUnit_mul (A B : G) (u v : V) (a b : Rˣ) :
-    trailingBlockUnit A u a * trailingBlockUnit B v b =
-      trailingBlockUnit (A*B) (A.val *ᵥ v + (b:R) • u) (a*b) := by
-  apply Units.ext
-  simp only [Units.val_mul,trailingBlockUnit_val]
-  ext i j
-  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
-    simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.mulVec,dotProduct,smul_eq_mul,mul_comm]
-
 /-- The native parabolic coordinates, with the unipotent factor placed
 on the left of the Levi. -/
 def lineParabolicElement (A : G) (a : Rˣ) (u : V) : G₊ :=

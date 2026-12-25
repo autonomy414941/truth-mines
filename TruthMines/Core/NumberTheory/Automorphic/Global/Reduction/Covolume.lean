@@ -2,14 +2,14 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Reduction.ParabolicCover
-public import TruthMines.Core.MeasureTheory.CompactFactorizationHaar
+public import TruthMines.Core.MeasureTheory.FactorizationHaar
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CentralQuotient
 public import TruthMines.Core.MeasureTheory.DiscreteQuotient
 
 /-! # Finite covolume of GL(n,F) in the determinant-module-one adelic group
 
 The finite-volume conclusion of Goldfeld–Jacquet, *Automorphic
-Representations and L-functions for GL(n)*, §5, pp. 22–23 (Theorems 5.1–5.2).
+Representations and L-functions for GL(n)*, §5, p. 23, immediately after Theorem 5.1.
 The induction uses a bounded row from adelic Blichfeldt, the true line
 parabolic Haar density, compact additive and norm-one idele representatives,
 and compact-factorization integration. It does not assert the additional
@@ -27,7 +27,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Global
 open TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.MeasureTheory.DiscreteQuotient
-open TruthMines.Core.MeasureTheory.HaarFactorization
+open TruthMines.Core.HaarFactorization
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 
@@ -162,12 +162,15 @@ private theorem ambientDomain_finite (hn : 0<n) (B : ℝ)
 
 /-- A Borel domain of finite Haar measure exists in every positive rank,
 for the actual left orbit relation of GL(n,F). -/
-theorem exists_finite_normOneDomain (n : ℕ) (hn : 0<n) (μ : Measure (normOneGL n K))
+theorem exists_finite_normOneDomain (n : ℕ) (μ : Measure (normOneGL n K))
     [μ.IsHaarMeasure] :
     ∃ D : Set (normOneGL n K), MeasurableSet D ∧ μ D<⊤ ∧
       ∀ g : normOneGL n K,∃! γ : (rationalNormOneGL n K).range, γ.val*g∈D := by
   induction n with
-  | zero => omega
+  | zero =>
+    refine ⟨univ,MeasurableSet.univ,isCompact_univ.measure_lt_top,?_⟩
+    intro g
+    exact ⟨1,mem_univ _,fun h _=>Subsingleton.elim _ _⟩
   | succ n ih =>
     by_cases hz : n=0
     · subst n
@@ -189,7 +192,7 @@ theorem exists_finite_normOneDomain (n : ℕ) (hn : 0<n) (μ : Measure (normOneG
       let μA := Idele.dmul K
       let : μA.IsHaarMeasure := by unfold μA; infer_instance
       let : SigmaFinite μA := IsHaarMeasure.sigmaFinite μA
-      obtain ⟨S,hS,hSm,hSu⟩ := ih hpos μH
+      obtain ⟨S,hS,hSm,hSu⟩ := ih μH
       have hSc (h : normOneGL n K) : ∃ γ : GeneralLinearGroup (Fin n) K, rationalNormOneGL n K γ*h∈S := by
         obtain ⟨γ,hγ,_⟩ := hSu h
         obtain ⟨r,hr⟩ := γ.property
@@ -207,10 +210,10 @@ theorem exists_finite_normOneDomain (n : ℕ) (hn : 0<n) (μ : Measure (normOneG
 /-- For every number field, positive rank and choice of genuine ambient
 Haar measure the actual norm-one adelic automorphic quotient has finite
 volume. -/
-theorem normOneAutomorphicMeasure_finite (n : ℕ) (hn : 0<n)
+theorem normOneAutomorphicMeasure_finite (n : ℕ)
     (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
     normOneAutomorphicMeasure n μ univ<⊤ := by
-  obtain ⟨D,hD,hDf,hDu⟩ := exists_finite_normOneDomain n hn μ
+  obtain ⟨D,hD,hDf,hDu⟩ := exists_finite_normOneDomain n μ
   have hFD : IsFundamentalDomain (rationalNormOneGL n K).range D μ :=
     IsFundamentalDomain.mk' hD.nullMeasurableSet hDu
   rw [normOneAutomorphicMeasure,leftQuotientMeasure_eq_map_restrict _ μ hFD,
@@ -218,18 +221,11 @@ theorem normOneAutomorphicMeasure_finite (n : ℕ) (hn : 0<n)
     Set.preimage_univ,Measure.restrict_apply MeasurableSet.univ,univ_inter]
   exact hDf
 
-/-- The quotient is nonzero, with the same Haar normalization as the
-counting-fiber Weil formula. Together with finiteness this is the lattice
-property of the rational points. -/
-theorem normOneAutomorphicMeasure_pos (n : ℕ)
+/-- The standard counting-fiber Weil measure is a finite measure in
+every rank. Positivity is the already established full-support instance. -/
+instance normOneAutomorphicMeasure_isFinite (n : ℕ)
     (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
-    0<normOneAutomorphicMeasure n μ univ := by
-  by_contra! h
-  have hz : normOneAutomorphicMeasure n μ=0 :=
-    measure_univ_eq_zero.mp (nonpos_iff_eq_zero.mp h)
-  have hw := normOneAutomorphicMeasure_Weil n μ
-    (f:=fun _=> (1:ℝ≥0∞)) measurable_const
-  rw [hz,lintegral_zero_measure,lintegral_const,one_mul] at hw
-  exact (isOpen_univ.measure_ne_zero μ univ_nonempty) hw.symm
+    IsFiniteMeasure (normOneAutomorphicMeasure n μ) :=
+  ⟨normOneAutomorphicMeasure_finite n μ⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
