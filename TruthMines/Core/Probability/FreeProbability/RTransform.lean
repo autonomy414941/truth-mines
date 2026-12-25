@@ -135,7 +135,7 @@ private theorem subst_comp_complex (F t p : ℂ⟦X⟧) (hF : PowerSeries.HasSub
     (ht : PowerSeries.HasSubst t) : PowerSeries.subst t (PowerSeries.subst F p)=PowerSeries.subst (PowerSeries.subst t F) p :=
   PowerSeries.subst_comp_subst_apply hF ht p
 
-private theorem subst_cancel_right (F t p q : ℂ⟦X⟧) (hF : PowerSeries.HasSubst F)
+theorem subst_cancel_right (F t p q : ℂ⟦X⟧) (hF : PowerSeries.HasSubst F)
     (ht : PowerSeries.HasSubst t) (hFt : F.subst t=X) (he : p.subst F=q.subst F) : p=q := by
   have h := congrArg (fun s:ℂ⟦X⟧=>s.subst t) he
   change PowerSeries.subst t (PowerSeries.subst F p)=PowerSeries.subst t (PowerSeries.subst F q) at h
