@@ -15,18 +15,22 @@ For any field `K` of characteristic zero and any separable polynomial `h ∈ K[u
 ring `HyperellipticRing K h = K[u][Y] ⧸ (Y² - h(u))` of the affine curve `C \ {∞}` and prove:
 
 1. `hyperellipticKaehlerEquiv`: `Ω[HyperellipticRing K h ⁄ K] ≃ₗ[S_h] S_h` generated globally by
-   `ω₀ = a(u) Y du + 2 b(u) dY` (`= du / Y`).
-2. `hyperellipticDeRhamBasisEquiv`: `AlgebraicDeRhamH1 K (HyperellipticRing K h) ≃ₗ[K] (Fin (2*g) → K)`
+   `ω₀ = a(u) Y du + 2 b(u) dY` (`= du / Y`), independent of the Bézout witnesses `(a, b)`
+   (`omegaZero_indep`).
+2. `hyperellipticDeRhamBasisEquiv`: `Curves.HdR K (HyperellipticRing K h) ≃ₗ[K] (Fin (2*g) → K)`
    sending `[u^k ω₀] ↦ e_k` for `0 ≤ k < 2g`, identifying the affine Hodge subspace
    `hyperellipticHodgeFil g h a b = span_K { [u^k ω₀] : 0 ≤ k < g }` with `firstHalfSubmodule K g`.
-3. `hyperellipticDerivLift`, `hyperellipticFilteredGMModule`, and `hyperellipticFilteredGMIso`:
-   explicit derivation lift and filtered Katz–Oda Gauss–Manin isomorphism with
-   `matrixConnection dK M` for arbitrary genus `g : ℕ`.
+3. `hyperellipticDerivLift`, `hyperellipticFilteredGMModule`,
+   `hyperellipticFilteredGMModule_canonical`, and `hyperellipticFilteredGMIso`:
+   explicit derivation lift, canonical Bézout lift, and filtered Katz–Oda Gauss–Manin isomorphism
+   with `matrixConnection dK M` for arbitrary genus `g : ℕ`.
 
 ## Scope
 
 This module formalizes the affine odd-degree hyperelliptic curve `C \ {∞}` given by `Y² = h(u)`
-over a characteristic-zero field `K`; smooth projective completion at `∞` is not formalized here.
+over a characteristic-zero field `K` (retaining the finite Weierstrass points, in contrast to
+Kedlaya §3 which inverts `Y` and takes the `-1`-eigenspace of the punctured curve); smooth
+projective completion at `∞` is not formalized here.
 
 ## References
 
@@ -38,7 +42,7 @@ over a characteristic-zero field `K`; smooth projective completion at `∞` is n
 
 namespace TruthMines.Core.AlgebraicGeometry.DeRham
 
-open Polynomial KaehlerDifferential
+open Polynomial KaehlerDifferential TruthMines.Core.NumberTheory.Transcendence
 
 @[expose] public noncomputable section
 
@@ -52,6 +56,8 @@ abbrev hyperellipticIdeal {K : Type*} [CommRing K] (h : K[X]) : Ideal (K[X])[X] 
 def HyperellipticRing (K : Type*) [CommRing K] (h : K[X]) : Type _ :=
   (K[X])[X] ⧸ hyperellipticIdeal h
 
+-- Repack `Ideal.Quotient.commRing` from a single `toAddCommGroup` so `toAddCommGroup.toAddCommMonoid`
+-- and `toCommSemiring.toAddCommMonoid` unify under `with_reducible_and_instances` in Lean 4 `module` mode.
 instance instCommRingHyperelliptic (K : Type*) [CommRing K] (h : K[X]) :
     CommRing (HyperellipticRing K h) :=
   letI r : CommRing ((K[X])[X] ⧸ hyperellipticIdeal h) :=
@@ -618,6 +624,15 @@ theorem hyperellipticKaehlerEquiv_omegaZero {K : Type*} [Field K] [CharZero K] {
     hyperellipticKaehlerEquiv hbez (omegaZero h a b) = 1 := by
   rw [← hyperellipticKaehlerEquiv_symm_one hbez, LinearEquiv.apply_symm_apply]
 
+/-- `omegaZero h a b` is canonically independent of the choice of Bézout witnesses `(a, b)`. -/
+theorem omegaZero_indep {K : Type*} [Field K] [CharZero K] {h a₁ b₁ a₂ b₂ : K[X]}
+    (hbez₁ : a₁ * h + b₁ * Polynomial.derivative h = 1)
+    (hbez₂ : a₂ * h + b₂ * Polynomial.derivative h = 1) :
+    omegaZero h a₁ b₁ = omegaZero h a₂ b₂ := by
+  apply (hyperellipticKaehlerEquiv hbez₁).injective
+  rw [hyperellipticKaehlerEquiv_omegaZero hbez₁]
+  exact (hyperellipticKaehlerEquiv_omegaZero hbez₂).symm
+
 theorem hyperellipticKaehlerEquiv_D {K : Type*} [Field K] [CharZero K] {h a b : K[X]}
     (hbez : a * h + b * Polynomial.derivative h = 1) (s : HyperellipticRing K h) :
     hyperellipticKaehlerEquiv hbez (KaehlerDifferential.D K (HyperellipticRing K h) s) =
@@ -626,7 +641,9 @@ theorem hyperellipticKaehlerEquiv_D {K : Type*} [Field K] [CharZero K] {h a b : 
 
 /-! ## 3. Exact Rank-`2g` Algebraic de Rham Basis `[u^k ω₀]_{k=0}^{2g-1}` (Kedlaya, §§2–3) -/
 
-/-- The even-part exact differential operator `T_h(f₁) = f₁' h + (1/2) f₁ h'` on `K[u]`. -/
+/-- Exactness operator `T_h(f₁) = f₁' h + (1/2) f₁ h'` on `K[u]` governing exactness of 1-forms
+odd under the hyperelliptic involution `Y ↦ -Y`, written `f(u) ω₀` with even polynomial
+coefficient `f ∈ K[u]`. -/
 def hyperellipticExactOp {K : Type*} [Field K] (h : K[X]) : K[X] →ₗ[K] K[X] where
   toFun f₁ := Polynomial.derivative f₁ * h + C (2⁻¹ : K) * (f₁ * Polynomial.derivative h)
   map_add' f₁ f₂ := by
@@ -909,9 +926,9 @@ private theorem hyperellipticDeRhamBasisEquiv_aux {K : Type*} [Field K] [CharZer
     {g : ℕ} {h a b : K[X]}
     (hdeg : h.natDegree = 2 * g + 1)
     (hbez : a * h + b * Polynomial.derivative h = 1) :
-    ∃ e : AlgebraicDeRhamH1 K (HyperellipticRing K h) ≃ₗ[K] (Fin (2 * g) → K),
+    ∃ e : Curves.HdR K (HyperellipticRing K h) ≃ₗ[K] (Fin (2 * g) → K),
       ∀ v : Fin (2 * g) → K,
-        e.symm v = deRhamClass
+        e.symm v = Curves.classOf K (HyperellipticRing K h)
           ((ofBasePoly h (∑ k : Fin (2 * g), C (v k) * X ^ k.val)) • omegaZero h a b) := by
   have hh_ne : h ≠ 0 := by
     intro h0
@@ -920,7 +937,7 @@ private theorem hyperellipticDeRhamBasisEquiv_aux {K : Type*} [Field K] [CharZer
   let eK := hyperellipticKaehlerEquiv hbez
   let eD := hyperellipticDecompEquiv h
   have hexact_iff : ∀ ω : Ω[HyperellipticRing K h ⁄ K],
-      ω ∈ ExactKaehlerSubmodule K (HyperellipticRing K h) ↔
+      ω ∈ LinearMap.range (KaehlerDifferential.D K (HyperellipticRing K h)).toLinearMap ↔
         ∃ f₁ : K[X], (eD (eK ω)).1 = hyperellipticExactOp h f₁ := by
     intro ω
     constructor
@@ -977,8 +994,8 @@ private theorem hyperellipticDeRhamBasisEquiv_aux {K : Type*} [Field K] [CharZer
           _ = _ := by rw [yCoord_sq]
       rw [heK, hyperellipticDecompEquiv_toHyperelliptic]
       exact Prod.ext hf₁.symm hf₀
-  let basisMap : (Fin (2 * g) → K) →ₗ[K] AlgebraicDeRhamH1 K (HyperellipticRing K h) :=
-    { toFun := fun v => deRhamClass
+  let basisMap : (Fin (2 * g) → K) →ₗ[K] Curves.HdR K (HyperellipticRing K h) :=
+    { toFun := fun v => Curves.classOf K (HyperellipticRing K h)
         ((ofBasePoly h (∑ k : Fin (2 * g), C (v k) * X ^ k.val)) • omegaZero h a b)
       map_add' := fun v w => by
         change Submodule.Quotient.mk _ = Submodule.Quotient.mk _ + Submodule.Quotient.mk _
@@ -1026,10 +1043,11 @@ private theorem hyperellipticDeRhamBasisEquiv_aux {K : Type*} [Field K] [CharZer
     rcases hyperellipticExactOp_reduction hh_ne hdeg (eD (eK ω)).1 with ⟨v, f₁, hv_eq⟩
     refine ⟨v, ?_⟩
     symm
-    change deRhamClass ω = deRhamClass _
-    rw [deRhamClass_eq_iff]
+    change Curves.classOf K (HyperellipticRing K h) ω =
+      Curves.classOf K (HyperellipticRing K h) _
+    rw [classOf_eq_iff]
     have hmem : ω - (ofBasePoly h (∑ k : Fin (2 * g), C (v k) * X ^ k.val)) • omegaZero h a b ∈
-        ExactKaehlerSubmodule K (HyperellipticRing K h) := by
+        LinearMap.range (KaehlerDifferential.D K (HyperellipticRing K h)).toLinearMap := by
       rw [hexact_iff]
       refine ⟨f₁, ?_⟩
       rw [map_sub, map_sub]
@@ -1050,12 +1068,12 @@ private theorem hyperellipticDeRhamBasisEquiv_aux {K : Type*} [Field K] [CharZer
 end
 
 /-- Canonical `K`-linear basis isomorphism `H¹_dR(S_h / K) ≃ₗ[K] (Fin (2*g) → K)`
-sending `deRhamClass ((uCoord h ^ k) • omegaZero h a b) ← Pi.single k 1`. -/
+sending `Curves.classOf K _ ((uCoord h ^ k) • omegaZero h a b) ← Pi.single k 1`. -/
 public noncomputable def hyperellipticDeRhamBasisEquiv {K : Type*} [Field K] [CharZero K]
     {g : ℕ} {h a b : K[X]}
     (hdeg : h.natDegree = 2 * g + 1)
     (hbez : a * h + b * Polynomial.derivative h = 1) :
-    AlgebraicDeRhamH1 K (HyperellipticRing K h) ≃ₗ[K] (Fin (2 * g) → K) :=
+    Curves.HdR K (HyperellipticRing K h) ≃ₗ[K] (Fin (2 * g) → K) :=
   (hyperellipticDeRhamBasisEquiv_aux hdeg hbez).choose
 
 @[expose] public noncomputable section
@@ -1066,7 +1084,8 @@ theorem hyperellipticDeRhamBasisEquiv_symm {K : Type*} [Field K] [CharZero K]
     (hbez : a * h + b * Polynomial.derivative h = 1)
     (v : Fin (2 * g) → K) :
     (hyperellipticDeRhamBasisEquiv hdeg hbez).symm v =
-      deRhamClass ((ofBasePoly h (∑ k : Fin (2 * g), C (v k) * X ^ k.val)) • omegaZero h a b) :=
+      Curves.classOf K (HyperellipticRing K h)
+        ((ofBasePoly h (∑ k : Fin (2 * g), C (v k) * X ^ k.val)) • omegaZero h a b) :=
   (hyperellipticDeRhamBasisEquiv_aux hdeg hbez).choose_spec v
 
 @[simp]
@@ -1076,7 +1095,7 @@ theorem hyperellipticDeRhamBasisEquiv_symm_single {K : Type*} [Field K] [CharZer
     (hbez : a * h + b * Polynomial.derivative h = 1)
     (k : Fin (2 * g)) :
     (hyperellipticDeRhamBasisEquiv hdeg hbez).symm (Pi.single k 1) =
-      deRhamClass (((uCoord h) ^ k.val) • omegaZero h a b) := by
+      Curves.classOf K (HyperellipticRing K h) (((uCoord h) ^ k.val) • omegaZero h a b) := by
   rw [hyperellipticDeRhamBasisEquiv_symm, Finset.sum_eq_single k]
   · simp [map_pow, ofBasePoly_X]
   · intro j _ hjk
@@ -1089,9 +1108,10 @@ theorem hyperellipticDeRham_even_reduction {K : Type*} [Field K] [CharZero K]
     (hbez : a * h + b * Polynomial.derivative h = 1)
     (p : K[X]) (v : Fin (2 * g) → K) (q : K[X])
     (hred : p = (∑ r : Fin (2 * g), C (v r) * X ^ r.val) + hyperellipticExactOp h q) :
-    hyperellipticDeRhamBasisEquiv hdeg hbez (deRhamClass ((ofBasePoly h p) • omegaZero h a b)) = v := by
+    hyperellipticDeRhamBasisEquiv hdeg hbez
+        (Curves.classOf K (HyperellipticRing K h) ((ofBasePoly h p) • omegaZero h a b)) = v := by
   apply (hyperellipticDeRhamBasisEquiv hdeg hbez).symm.injective
-  rw [LinearEquiv.symm_apply_apply, hyperellipticDeRhamBasisEquiv_symm, deRhamClass_eq_iff]
+  rw [LinearEquiv.symm_apply_apply, hyperellipticDeRhamBasisEquiv_symm, classOf_eq_iff]
   refine ⟨ofBasePoly h q * yCoord h, ?_⟩
   rw [hred, map_add, add_smul, add_sub_cancel_left]
   have hcoeff_eq : ofBasePoly h (hyperellipticExactOp h q) =
@@ -1114,8 +1134,9 @@ theorem hyperellipticDeRham_even_reduction {K : Type*} [Field K] [CharZero K]
 
 /-- The rank-`g` affine Hodge subspace `F¹ H¹_dR = span_{0 ≤ k < g} [u^k ω₀]`. -/
 def hyperellipticHodgeFil {K : Type*} [Field K] (g : ℕ) (h a b : K[X]) :
-    Submodule K (AlgebraicDeRhamH1 K (HyperellipticRing K h)) :=
-  Submodule.span K (Set.range fun k : Fin g => deRhamClass (((uCoord h) ^ k.val) • omegaZero h a b))
+    Submodule K (Curves.HdR K (HyperellipticRing K h)) :=
+  Submodule.span K (Set.range fun k : Fin g =>
+    Curves.classOf K (HyperellipticRing K h) (((uCoord h) ^ k.val) • omegaZero h a b))
 
 /-- Given `P, Q ∈ K[u]` solving `Q * h - P * h' = ∂_{dK} h`, construct the lifted `ℤ`-derivation
 `δ` on `HyperellipticRing K h` sending `u ↦ P(u)` and `Y ↦ (1/2) Q(u) Y`. -/
@@ -1199,11 +1220,43 @@ def hyperellipticFilteredGMModule {K : Type*} [Field K] [CharZero K]
     (hbez : a * h + b * Polynomial.derivative h = 1)
     (hlift_eq : Q * h - P * Polynomial.derivative h = polyCoeffDeriv dK h) :
     FilteredConnectionModule K dK :=
+  let eK := hyperellipticKaehlerEquiv hbez
   let liftPkg := hyperellipticDerivLift dK hlift_eq
-  let liePkg := mkCurveLieDerivative (hyperellipticKaehlerEquiv hbez) dK liftPkg.1 liftPkg.2.1
-  { Carrier := AlgebraicDeRhamH1 K (HyperellipticRing K h)
-    conn := katzOdaConnectionOfLieDeriv dK liftPkg.1 liftPkg.2.1 liePkg.1 liePkg.2
+  let liePkg := mkCurveLieDerivative eK dK liftPkg.1 liftPkg.2.1
+  { Carrier := Curves.HdR K (HyperellipticRing K h)
+    conn := katzOdaConnectionOfLieDeriv eK dK liftPkg.1 liftPkg.2.1 liePkg.1 liePkg.2
     hodgeFil := hyperellipticHodgeFil g h a b }
+
+/-- Canonical filtered algebraic de Rham / Katz–Oda Gauss–Manin module using the Bézout lift
+`P = -b * ∂_{dK} h`, `Q = a * ∂_{dK} h`, without requiring external `(P, Q)` witnesses. -/
+def hyperellipticFilteredGMModule_canonical {K : Type*} [Field K] [CharZero K]
+    (dK : Derivation ℤ K K) {g : ℕ} {h a b : K[X]}
+    (hdeg : h.natDegree = 2 * g + 1)
+    (hbez : a * h + b * Polynomial.derivative h = 1) :
+    FilteredConnectionModule K dK :=
+  hyperellipticFilteredGMModule dK hdeg hbez (P := -(b * polyCoeffDeriv dK h))
+    (Q := a * polyCoeffDeriv dK h) (by
+      calc (a * polyCoeffDeriv dK h) * h - (-(b * polyCoeffDeriv dK h)) * Polynomial.derivative h
+          = (a * h + b * Polynomial.derivative h) * polyCoeffDeriv dK h := by ring
+        _ = polyCoeffDeriv dK h := by rw [hbez, one_mul])
+
+/-- Any two Bézout witnesses and derivation lifts `(P, Q)` induce the exact same Katz–Oda
+Gauss–Manin connection on `Curves.HdR K (HyperellipticRing K h)`. -/
+theorem hyperellipticFilteredGMModule_conn_eq {K : Type*} [Field K] [CharZero K]
+    (dK : Derivation ℤ K K) {g : ℕ} {h a₁ b₁ a₂ b₂ P₁ Q₁ P₂ Q₂ : K[X]}
+    (hdeg : h.natDegree = 2 * g + 1)
+    (hbez₁ : a₁ * h + b₁ * Polynomial.derivative h = 1)
+    (hbez₂ : a₂ * h + b₂ * Polynomial.derivative h = 1)
+    (hlift₁ : Q₁ * h - P₁ * Polynomial.derivative h = polyCoeffDeriv dK h)
+    (hlift₂ : Q₂ * h - P₂ * Polynomial.derivative h = polyCoeffDeriv dK h) :
+    (hyperellipticFilteredGMModule dK hdeg hbez₁ hlift₁).conn.nabla =
+      (hyperellipticFilteredGMModule dK hdeg hbez₂ hlift₂).conn.nabla := by
+  let lift₁ := hyperellipticDerivLift dK hlift₁
+  let lift₂ := hyperellipticDerivLift dK hlift₂
+  let lie₁ := mkCurveLieDerivative (hyperellipticKaehlerEquiv hbez₁) dK lift₁.1 lift₁.2.1
+  let lie₂ := mkCurveLieDerivative (hyperellipticKaehlerEquiv hbez₂) dK lift₂.1 lift₂.2.1
+  exact katzOdaConnection_independent_of_lift (hyperellipticKaehlerEquiv hbez₁) dK
+    lift₁.2.1 lift₂.2.1 lie₁.2 lie₂.2
 
 /-- For arbitrary genus `g : ℕ` (`deg h = 2g + 1`), explicit cohomology reduction witnesses
 `q_k ∈ K[u]` identify the filtered algebraic de Rham / Katz–Oda Gauss–Manin module of
@@ -1221,7 +1274,7 @@ def hyperellipticFilteredGMIso {K : Type*} [Field K] [CharZero K]
     FilteredConnectionIso
       (hyperellipticFilteredGMModule dK hdeg hbez hlift_eq)
       ⟨Fin (2 * g) → K, matrixConnection dK M, firstHalfSubmodule K g⟩ := by
-  let eBasis : AlgebraicDeRhamH1 K (HyperellipticRing K h) ≃ₗ[K] (Fin (2 * g) → K) :=
+  let eBasis : Curves.HdR K (HyperellipticRing K h) ≃ₗ[K] (Fin (2 * g) → K) :=
     hyperellipticDeRhamBasisEquiv hdeg hbez
   let liftPkg := hyperellipticDerivLift dK hlift_eq
   let δ := liftPkg.1
@@ -1232,7 +1285,7 @@ def hyperellipticFilteredGMIso {K : Type*} [Field K] [CharZero K]
   let liePkg := mkCurveLieDerivative eK dK δ hδ_lift
   let L := liePkg.1
   have hL : IsKaehlerLieDerivative (K := K) δ L := liePkg.2
-  let connSrc := katzOdaConnectionOfLieDeriv dK δ hδ_lift L hL
+  let connSrc := katzOdaConnectionOfLieDeriv eK dK δ hδ_lift L hL
   let connDst := matrixConnection dK M
   have hL_omega : L (omegaZero h a b) =
       (ofBasePoly h (Polynomial.derivative P - C (2⁻¹ : K) * Q)) • omegaZero h a b := by
@@ -1278,10 +1331,11 @@ def hyperellipticFilteredGMIso {K : Type*} [Field K] [CharZero K]
       eBasis (connSrc.nabla (eBasis.symm (Pi.single k 1))) = fun r => M r k := by
     intro k
     have hsymm : eBasis.symm (Pi.single k 1) =
-        deRhamClass (((uCoord h) ^ k.val) • omegaZero h a b) :=
+        Curves.classOf K (HyperellipticRing K h) (((uCoord h) ^ k.val) • omegaZero h a b) :=
       hyperellipticDeRhamBasisEquiv_symm_single hdeg hbez k
     rw [hsymm]
-    change eBasis (deRhamClass (L (((uCoord h) ^ k.val) • omegaZero h a b))) = fun r => M r k
+    change eBasis (Curves.classOf K (HyperellipticRing K h)
+        (L (((uCoord h) ^ k.val) • omegaZero h a b))) = fun r => M r k
     rw [hL.leibniz_smul, hL_omega]
     have hδ_uk : δ ((uCoord h) ^ k.val) =
         ofBasePoly h (if k.val = 0 then 0 else C (k.val : K) * X ^ (k.val - 1) * P) := by
@@ -1306,7 +1360,7 @@ def hyperellipticFilteredGMIso {K : Type*} [Field K] [CharZero K]
     rw [hpoly_eq]
     rcases hred k with ⟨q_k, hq_k⟩
     exact hyperellipticDeRham_even_reduction hdeg hbez _ (fun r => M r k) q_k hq_k
-  have hcomm : ∀ η : AlgebraicDeRhamH1 K (HyperellipticRing K h),
+  have hcomm : ∀ η : Curves.HdR K (HyperellipticRing K h),
       connDst.nabla (eBasis η) = eBasis (connSrc.nabla η) := by
     intro η
     have hη : η = eBasis.symm (eBasis η) := (eBasis.symm_apply_apply η).symm
@@ -1343,9 +1397,11 @@ def hyperellipticFilteredGMIso {K : Type*} [Field K] [CharZero K]
       unfold hyperellipticHodgeFil
       rw [Submodule.span_le]
       rintro _ ⟨k, rfl⟩
-      change eBasis (deRhamClass (((uCoord h) ^ k.val) • omegaZero h a b)) ∈
+      change eBasis (Curves.classOf K (HyperellipticRing K h)
+          (((uCoord h) ^ k.val) • omegaZero h a b)) ∈
         firstHalfSubmodule K g
-      have hk2g : deRhamClass (((uCoord h) ^ k.val) • omegaZero h a b) =
+      have hk2g : Curves.classOf K (HyperellipticRing K h)
+            (((uCoord h) ^ k.val) • omegaZero h a b) =
           eBasis.symm (Pi.single (⟨k.val, by omega⟩ : Fin (2 * g)) 1) :=
         (hyperellipticDeRhamBasisEquiv_symm_single hdeg hbez (⟨k.val, by omega⟩ : Fin (2 * g))).symm
       rw [hk2g, eBasis.apply_symm_apply]
@@ -1373,9 +1429,11 @@ def hyperellipticFilteredGMIso {K : Type*} [Field K] [CharZero K]
           simp [Pi.single_eq_of_ne hne]
       rw [hv_sum]
       refine Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ ?_
-      refine ⟨deRhamClass (((uCoord h) ^ k.val) • omegaZero h a b), ?_, ?_⟩
+      refine ⟨Curves.classOf K (HyperellipticRing K h)
+          (((uCoord h) ^ k.val) • omegaZero h a b), ?_, ?_⟩
       · exact Submodule.subset_span ⟨k, rfl⟩
-      · change eBasis (deRhamClass (((uCoord h) ^ k.val) • omegaZero h a b)) =
+      · change eBasis (Curves.classOf K (HyperellipticRing K h)
+            (((uCoord h) ^ k.val) • omegaZero h a b)) =
           Pi.single (⟨k.val, by omega⟩ : Fin (2 * g)) 1
         rw [← hyperellipticDeRhamBasisEquiv_symm_single hdeg hbez (⟨k.val, by omega⟩ : Fin (2 * g)),
           eBasis.apply_symm_apply]

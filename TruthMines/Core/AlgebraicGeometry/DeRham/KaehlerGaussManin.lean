@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Transcendence.Curves.AlgebraDefs
 public import Mathlib.Algebra.Polynomial.Derivation
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -14,15 +15,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Intrinsic Algebraic de Rham Cohomology and Katz–Oda Gauss–Manin Connections
 
-This module builds affine algebraic de Rham cohomology and the Katz–Oda Gauss–Manin connection
-directly on top of Mathlib's `KaehlerDifferential` (`Ω[S⁄K]`) and `Derivation ℤ`:
+This module builds the Katz–Oda Gauss–Manin connection for affine `K`-algebras `S` with free
+rank-1 relative Kähler differentials (`e : Ω[S⁄K] ≃ₗ[S] S`, where `Ω²_{S/K} = 0` so all 1-forms
+are closed and `Curves.HdR K S = Ω[S⁄K] ⧸ im(d)` computes `H¹_dR(S / K)`), directly on top of
+`TruthMines.Core.NumberTheory.Transcendence.Curves.HdR`, Mathlib's `KaehlerDifferential`
+(`Ω[S⁄K]`), and `Derivation ℤ`:
 
-1. `AlgebraicDeRhamH1 K S`: the first algebraic de Rham cohomology module
-   `Ω[S⁄K] ⧸ LinearMap.range (KaehlerDifferential.D K S).toLinearMap` of a `K`-algebra `S`.
+1. `classOf_D_eq_zero`, `classOf_eq_iff`: basic quotient lemmas for `Curves.HdR K S` and
+   `Curves.classOf K S`.
 2. `IsDerivationLift` and `IsKaehlerLieDerivative`: the intrinsic Lie derivative on relative
    Kähler 1-forms along a lift `δS : Derivation ℤ S S` of a base derivation `dK : Derivation ℤ K K`,
-   uniqueness via `KaehlerDifferential.span_range_derivation`, existence on any smooth relative
-   curve (`Ω[S⁄K] ≃ₗ[S] S`), descent to `AlgebraicDeRhamH1 K S`, and Cartan's magic formula
+   uniqueness via `KaehlerDifferential.span_range_derivation`, existence whenever `Ω[S⁄K]` is
+   free of rank 1 (`e : Ω[S⁄K] ≃ₗ[S] S`), descent to `Curves.HdR K S`, and Cartan's magic formula
    proving canonical independence of the chosen derivation lift.
 3. `AlgebraicConnection`, `FilteredConnectionModule`, `HorizontalMap`, `FilteredConnectionIso`,
    and `matrixConnection`: filtered modules with connection, horizontal morphisms, coordinate
@@ -38,36 +42,21 @@ directly on top of Mathlib's `KaehlerDifferential` (`Ω[S⁄K]`) and `Derivation
 
 namespace TruthMines.Core.AlgebraicGeometry.DeRham
 
-open Polynomial KaehlerDifferential
+open Polynomial KaehlerDifferential TruthMines.Core.NumberTheory.Transcendence
 
-/-! ## 1. Genuine Algebraic de Rham `H¹_dR(S / K)` via `KaehlerDifferential` -/
-
-/-- The `K`-submodule of exact relative Kähler 1-forms `im(d : S → Ω[S⁄K])`. -/
-abbrev ExactKaehlerSubmodule (K S : Type*) [CommRing K] [CommRing S] [Algebra K S] :
-    Submodule K Ω[S⁄K] :=
-  LinearMap.range (KaehlerDifferential.D K S).toLinearMap
-
-/-- The first algebraic de Rham cohomology `H¹_dR(S / K) = Ω¹_{S/K} / d(S)` of an affine
-`K`-algebra `S`, built directly from Mathlib's `KaehlerDifferential K S`. -/
-abbrev AlgebraicDeRhamH1 (K S : Type*) [CommRing K] [CommRing S] [Algebra K S] : Type _ :=
-  Ω[S⁄K] ⧸ ExactKaehlerSubmodule K S
-
-/-- The algebraic de Rham cohomology class `[ω] ∈ H¹_dR(S / K)` of a relative 1-form `ω ∈ Ω[S⁄K]`. -/
-def deRhamClass {K S : Type*} [CommRing K] [CommRing S] [Algebra K S] (ω : Ω[S⁄K]) :
-    AlgebraicDeRhamH1 K S :=
-  Submodule.Quotient.mk ω
+/-! ## 1. Quotient Lemmas for Curve Algebraic de Rham `Curves.HdR K S` -/
 
 @[simp]
-theorem deRhamClass_D_eq_zero {K S : Type*} [CommRing K] [CommRing S] [Algebra K S] (s : S) :
-    deRhamClass (K := K) (KaehlerDifferential.D K S s) = 0 := by
-  rw [deRhamClass, Submodule.Quotient.mk_eq_zero]
+theorem classOf_D_eq_zero {K S : Type*} [Field K] [CommRing S] [Algebra K S] (s : S) :
+    Curves.classOf K S (KaehlerDifferential.D K S s) = 0 := by
+  rw [Curves.classOf, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   exact ⟨s, rfl⟩
 
-theorem deRhamClass_eq_iff {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+theorem classOf_eq_iff {K S : Type*} [Field K] [CommRing S] [Algebra K S]
     (ω₁ ω₂ : Ω[S⁄K]) :
-    deRhamClass (K := K) ω₁ = deRhamClass (K := K) ω₂ ↔
+    Curves.classOf K S ω₁ = Curves.classOf K S ω₂ ↔
       ∃ s : S, ω₁ - ω₂ = KaehlerDifferential.D K S s := by
-  rw [deRhamClass, deRhamClass, Submodule.Quotient.eq]
+  rw [Curves.classOf, Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
   constructor
   · rintro ⟨s, hs⟩
     exact ⟨s, hs.symm⟩
@@ -114,46 +103,51 @@ structure AlgebraicConnection (K : Type*) [CommRing K]
   nabla : M →+ M
   leibniz : ∀ (c : K) (m : M), nabla (c • m) = (dK c) • m + c • (nabla m)
 
-/-- Descent of a Kähler Lie derivative `L` to an algebraic connection on `AlgebraicDeRhamH1 K S`
-(Katz–Oda, 1968). -/
-def katzOdaConnectionOfLieDeriv {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+/-- Descent of a Kähler Lie derivative `L` to an algebraic connection on `Curves.HdR K S`
+for a `K`-algebra `S` with free rank-1 Kähler differentials `e : Ω[S⁄K] ≃ₗ[S] S`
+(where `Ω²_{S/K} = 0`, so all 1-forms are closed and `Curves.HdR K S` computes `H¹_dR(S / K)`;
+Katz–Oda, 1968). -/
+def katzOdaConnectionOfLieDeriv {K S : Type*} [Field K] [CommRing S] [Algebra K S]
+    (_e : Ω[S⁄K] ≃ₗ[S] S)
     (dK : Derivation ℤ K K) (δS : Derivation ℤ S S)
     (hlift : IsDerivationLift dK δS)
     (L : Ω[S⁄K] →+ Ω[S⁄K]) (hL : IsKaehlerLieDerivative (K := K) δS L) :
-    AlgebraicConnection K dK (AlgebraicDeRhamH1 K S) where
-  nabla := QuotientAddGroup.lift (ExactKaehlerSubmodule K S).toAddSubgroup
-    ((Submodule.mkQ (ExactKaehlerSubmodule K S)).toAddMonoidHom.comp L)
+    AlgebraicConnection K dK (Curves.HdR K S) where
+  nabla := QuotientAddGroup.lift (LinearMap.range (KaehlerDifferential.D K S).toLinearMap).toAddSubgroup
+    ((Curves.classOf K S).toAddMonoidHom.comp L)
     (by
       rintro _ ⟨s, rfl⟩
-      change deRhamClass (K := K) (L (KaehlerDifferential.D K S s)) = 0
+      change Curves.classOf K S (L (KaehlerDifferential.D K S s)) = 0
       rw [hL.map_D]
-      exact deRhamClass_D_eq_zero (δS s))
+      exact classOf_D_eq_zero (δS s))
   leibniz := by
     intro c η
     rcases Submodule.Quotient.mk_surjective _ η with ⟨ω, rfl⟩
     have hcs : c • ω = (algebraMap K S c) • ω := by
       rw [← IsScalarTower.algebraMap_smul S c ω]
-    change deRhamClass (K := K) (L (c • ω)) =
-      (dK c) • deRhamClass (K := K) ω + c • deRhamClass (K := K) (L ω)
+    change Curves.classOf K S (L (c • ω)) =
+      (dK c) • Curves.classOf K S ω + c • Curves.classOf K S (L ω)
     rw [hcs, hL.leibniz_smul, hlift.map_algebraMap]
-    change deRhamClass (K := K) ((algebraMap K S (dK c)) • ω) +
-        deRhamClass (K := K) ((algebraMap K S c) • L ω) =
-      (dK c) • deRhamClass (K := K) ω + c • deRhamClass (K := K) (L ω)
+    change Curves.classOf K S ((algebraMap K S (dK c)) • ω) +
+        Curves.classOf K S ((algebraMap K S c) • L ω) =
+      (dK c) • Curves.classOf K S ω + c • Curves.classOf K S (L ω)
     rw [IsScalarTower.algebraMap_smul, IsScalarTower.algebraMap_smul]
     rfl
 
 @[simp]
-theorem katzOdaConnectionOfLieDeriv_apply {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+theorem katzOdaConnectionOfLieDeriv_apply {K S : Type*} [Field K] [CommRing S] [Algebra K S]
+    (e : Ω[S⁄K] ≃ₗ[S] S)
     (dK : Derivation ℤ K K) (δS : Derivation ℤ S S)
     (hlift : IsDerivationLift dK δS)
     (L : Ω[S⁄K] →+ Ω[S⁄K]) (hL : IsKaehlerLieDerivative (K := K) δS L) (ω : Ω[S⁄K]) :
-    (katzOdaConnectionOfLieDeriv dK δS hlift L hL).nabla (deRhamClass ω) = deRhamClass (L ω) :=
+    (katzOdaConnectionOfLieDeriv e dK δS hlift L hL).nabla (Curves.classOf K S ω) =
+      Curves.classOf K S (L ω) :=
   rfl
 
-/-- Cartan's magic formula in relative dimension 1 (`e : Ω[S⁄K] ≃ₗ[S] S`): any two lifts `δ₁, δ₂`
-of the same base derivation `dK` induce the exact same Katz–Oda Gauss–Manin connection on
-`AlgebraicDeRhamH1 K S`. -/
-theorem katzOdaConnection_independent_of_lift {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+/-- Cartan's magic formula for free rank-1 relative Kähler differentials (`e : Ω[S⁄K] ≃ₗ[S] S`):
+any two lifts `δ₁, δ₂` of the same base derivation `dK` induce the exact same Katz–Oda
+Gauss–Manin connection on `Curves.HdR K S`. -/
+theorem katzOdaConnection_independent_of_lift {K S : Type*} [Field K] [CommRing S] [Algebra K S]
     (e : Ω[S⁄K] ≃ₗ[S] S)
     (dK : Derivation ℤ K K)
     {δ₁ δ₂ : Derivation ℤ S S}
@@ -161,8 +155,8 @@ theorem katzOdaConnection_independent_of_lift {K S : Type*} [CommRing K] [CommRi
     {L₁ L₂ : Ω[S⁄K] →+ Ω[S⁄K]}
     (hL₁ : IsKaehlerLieDerivative (K := K) δ₁ L₁)
     (hL₂ : IsKaehlerLieDerivative (K := K) δ₂ L₂) :
-    (katzOdaConnectionOfLieDeriv dK δ₁ hδ₁ L₁ hL₁).nabla =
-      (katzOdaConnectionOfLieDeriv dK δ₂ hδ₂ L₂ hL₂).nabla := by
+    (katzOdaConnectionOfLieDeriv e dK δ₁ hδ₁ L₁ hL₁).nabla =
+      (katzOdaConnectionOfLieDeriv e dK δ₂ hδ₂ L₂ hL₂).nabla := by
   let vLin : S →ₗ[K] S :=
     { toFun := fun s => δ₁ s - δ₂ s
       map_add' := fun a b => by
@@ -229,12 +223,12 @@ theorem katzOdaConnection_independent_of_lift {K S : Type*} [CommRing K] [CommRi
       rw [hsub, hx, hwedge_zero s x, add_comm]
   refine AddMonoidHom.ext fun η => ?_
   rcases Submodule.Quotient.mk_surjective _ η with ⟨ω, rfl⟩
-  change deRhamClass (K := K) (L₁ ω) = deRhamClass (K := K) (L₂ ω)
-  rw [deRhamClass_eq_iff]
+  change Curves.classOf K S (L₁ ω) = Curves.classOf K S (L₂ ω)
+  rw [classOf_eq_iff]
   exact ⟨ι_v ω, hCartan ω⟩
 
-/-- Existence of the unique Kähler Lie derivative `L` on any smooth relative curve
-(`e : Ω[S⁄K] ≃ₗ[S] S`) for a given lift `δS : Derivation ℤ S S` of `dK`. -/
+/-- Existence of the unique Kähler Lie derivative `L` on any relative algebra with free rank-1
+Kähler differentials (`e : Ω[S⁄K] ≃ₗ[S] S`) for a given lift `δS : Derivation ℤ S S` of `dK`. -/
 def mkCurveLieDerivative {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
     (e : Ω[S⁄K] ≃ₗ[S] S)
     (dK : Derivation ℤ K K) (δS : Derivation ℤ S S)
