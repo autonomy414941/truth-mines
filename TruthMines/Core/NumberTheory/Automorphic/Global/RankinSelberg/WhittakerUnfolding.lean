@@ -5,11 +5,12 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Full
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.UniformThetaMajorant
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerPeriod
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.MirabolicCosets
 public import TruthMines.Core.MeasureTheory.GeneralWeilIntegration
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.RankOneCharacters
-import TruthMines.Core.NumberTheory.Arith.Thesis.FourierSeries
+import TruthMines.Core.NumberTheory.Arith.Thesis.FourierHilbert
+import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.CuspidalModel
 import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -68,117 +69,6 @@ open TruthMines.Core.MeasureTheory
 open scoped Classical BigOperators NNReal ENNReal
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-
-section MirabolicCosets
-
-variable {n : ℕ} {K : Type*} [Field K]
-
-/-- Every nonzero row vector `ξ : Fin (n + 1) → K` is the last row of some
-matrix in `GL_{n+1}(K)`. -/
-theorem exists_gl_lastMatrixRow_eq {ξ : Fin (n + 1) → K} (hξ : ξ ≠ 0) :
-    ∃ γ : GeneralLinearGroup (Fin (n + 1)) K, lastMatrixRow γ = ξ := by
-  have hex : ∃ k : Fin (n + 1), ξ k ≠ 0 := Function.ne_iff.mp hξ
-  obtain ⟨k, hk⟩ := hex
-  let σ : Equiv.Perm (Fin (n + 1)) := Equiv.swap k (Fin.last n)
-  let ξ' : Fin (n + 1) → K := ξ ∘ σ
-  have hlast : ξ' (Fin.last n) ≠ 0 := by simpa [ξ', σ] using hk
-  let A : Matrix (Fin (n + 1)) (Fin (n + 1)) K :=
-    Matrix.of fun i j => if i = Fin.last n then ξ' j else if i = j then 1 else 0
-  have hA_det : A.det = ξ' (Fin.last n) := by
-    have hlow : A.BlockTriangular OrderDual.toDual := by
-      intro i j hij
-      have hlt : i < j := hij
-      have hne_last : i ≠ Fin.last n := (lt_of_lt_of_le hlt (Fin.le_last j)).ne
-      change (if i = Fin.last n then ξ' j else if i = j then 1 else 0) = 0
-      rw [ite_eq_right hne_last, ite_eq_right hlt.ne]
-    rw [Matrix.det_of_isLowerTriangular A hlow, Fin.prod_univ_castSucc]
-    have hinit : ∏ i : Fin n, A i.castSucc i.castSucc = 1 := by
-      apply Finset.prod_eq_one
-      intro i _
-      change (if i.castSucc = Fin.last n then ξ' i.castSucc else if i.castSucc = i.castSucc then 1 else 0) = 1
-      rw [ite_eq_right (Fin.castSucc_lt_last i).ne, ite_eq_left rfl]
-    rw [hinit, one_mul]
-    simp [A]
-  let gA : GeneralLinearGroup (Fin (n + 1)) K :=
-    ((Matrix.isUnit_iff_isUnit_det A).mpr (by rw [hA_det]; exact isUnit_iff_ne_zero.mpr hlast)).unit
-  let Pσ : Matrix (Fin (n + 1)) (Fin (n + 1)) K := Matrix.of fun i j => if σ i = j then 1 else 0
-  have hPσ_det : IsUnit Pσ.det := by
-    have hsub : Pσ = (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) K).submatrix σ id := by
-      ext i j; simp [Pσ, Matrix.one_apply]
-    rw [hsub, Matrix.det_permute, Matrix.det_one, mul_one]
-    exact (Units.isUnit (Equiv.Perm.sign σ)).map (Int.castRingHom K)
-  let gσ : GeneralLinearGroup (Fin (n + 1)) K :=
-    ((Matrix.isUnit_iff_isUnit_det Pσ).mpr hPσ_det).unit
-  refine ⟨gA * gσ, ?_⟩
-  funext j
-  change (A * gσ.val) (Fin.last n) j = ξ j
-  rw [Matrix.mul_apply, Finset.sum_eq_single (σ j)]
-  · have hσ : σ (σ j) = j := Equiv.swap_apply_self k (Fin.last n) j
-    have hgσ : gσ.val (σ j) j = 1 := by
-      change (if σ (σ j) = j then (1 : K) else 0) = 1
-      simp [hσ]
-    rw [hgσ, mul_one]
-    simp [A, ξ', hσ]
-  · intro m _ hm
-    have hne : σ m ≠ j := fun h => hm (by
-      have := congrArg σ h
-      simpa [σ] using this)
-    have hgσ : gσ.val m j = 0 := by
-      change (if σ m = j then (1 : K) else 0) = 0
-      simp [hne]
-    rw [hgσ, mul_zero]
-  · intro h; exact (h (Finset.mem_univ _)).elim
-
-/-- Right cosets `P_{n+1}(K) \ GL_{n+1}(K)` (represented via `InverseCoset.inverseCoset`)
-biject onto nonzero row vectors `K^{n+1} \ {0}` via `γ ↦ lastMatrixRow γ`. -/
-def mirabolicCosetEquivNonzeroRow (n : ℕ) (K : Type*) [Field K] :
-    (GeneralLinearGroup (Fin (n + 1)) K ⧸ mirabolicSubgroup (n + 1) K) ≃
-      {x : Fin (n + 1) → K // x ≠ 0} := by
-  refine Equiv.ofBijective
-    (fun c => ⟨lastMatrixRow c.out⁻¹, fun h0 => ?_⟩) ⟨?_, ?_⟩
-  · have hdet : (c.out⁻¹ : GeneralLinearGroup (Fin (n + 1)) K).val.det ≠ 0 :=
-      isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp (c.out⁻¹).isUnit)
-    rw [Matrix.det_eq_zero_of_row_eq_zero (Fin.last n) (fun j => congrFun h0 j)] at hdet
-    exact hdet rfl
-  · intro c₁ c₂ heq
-    have hrow : lastMatrixRow c₁.out⁻¹ = lastMatrixRow c₂.out⁻¹ := congrArg Subtype.val heq
-    have hmem : c₁.out⁻¹ * (c₂.out⁻¹)⁻¹ ∈ mirabolicSubgroup (n + 1) K :=
-      (lastMatrixRow_eq_iff_mul_inv c₁.out⁻¹ c₂.out⁻¹).mp hrow
-    have hmem' : c₂.out⁻¹ * (c₁.out⁻¹)⁻¹ ∈ mirabolicSubgroup (n + 1) K := by
-      simpa [_root_.mul_inv_rev] using (mirabolicSubgroup (n + 1) K).inv_mem hmem
-    have hcos : inverseCoset (mirabolicSubgroup (n + 1) K) c₁.out⁻¹ =
-        inverseCoset (mirabolicSubgroup (n + 1) K) c₂.out⁻¹ :=
-      (inverseCoset_eq_iff (mirabolicSubgroup (n + 1) K) c₁.out⁻¹ c₂.out⁻¹).mpr
-        ⟨⟨c₂.out⁻¹ * (c₁.out⁻¹)⁻¹, hmem'⟩, by simp⟩
-    simpa only [inverseCoset_out_inv] using hcos
-  · rintro ⟨ξ, hξ⟩
-    obtain ⟨γ, hγ⟩ := exists_gl_lastMatrixRow_eq hξ
-    refine ⟨inverseCoset (mirabolicSubgroup (n + 1) K) γ, Subtype.ext ?_⟩
-    have hq : inverseCoset (mirabolicSubgroup (n + 1) K) γ =
-        inverseCoset (mirabolicSubgroup (n + 1) K)
-          (inverseCoset (mirabolicSubgroup (n + 1) K) γ).out⁻¹ :=
-      (inverseCoset_out_inv (mirabolicSubgroup (n + 1) K) _).symm
-    obtain ⟨u, hu⟩ := (inverseCoset_eq_iff (mirabolicSubgroup (n + 1) K) γ _).mp hq
-    have hmem : (inverseCoset (mirabolicSubgroup (n + 1) K) γ).out⁻¹ * γ⁻¹ ∈
-        mirabolicSubgroup (n + 1) K := by
-      rw [hu, mul_inv_cancel_right]; exact u.property
-    exact ((lastMatrixRow_eq_iff_mul_inv _ γ).mpr hmem).trans hγ
-
-@[simp] theorem mirabolicCosetEquivNonzeroRow_apply
-    (γ : GeneralLinearGroup (Fin (n + 1)) K) :
-    (mirabolicCosetEquivNonzeroRow n K (inverseCoset (mirabolicSubgroup (n + 1) K) γ)).val =
-      lastMatrixRow γ := by
-  have hq : inverseCoset (mirabolicSubgroup (n + 1) K) γ =
-      inverseCoset (mirabolicSubgroup (n + 1) K)
-        (inverseCoset (mirabolicSubgroup (n + 1) K) γ).out⁻¹ :=
-    (inverseCoset_out_inv (mirabolicSubgroup (n + 1) K) _).symm
-  obtain ⟨u, hu⟩ := (inverseCoset_eq_iff (mirabolicSubgroup (n + 1) K) γ _).mp hq
-  have hmem : (inverseCoset (mirabolicSubgroup (n + 1) K) γ).out⁻¹ * γ⁻¹ ∈
-      mirabolicSubgroup (n + 1) K := by
-    rw [hu, mul_inv_cancel_right]; exact u.property
-  exact (lastMatrixRow_eq_iff_mul_inv _ γ).mpr hmem
-
-end MirabolicCosets
 
 section MirabolicUnfolding
 
@@ -1380,39 +1270,6 @@ def unipotent2Domain (K : Type*) [Field K] [NumberField K] : Set (normOneGL 2 K)
   ⋃ α : Kˣ, (fun g : normOneGL 2 K => rationalNormOneGL 2 K (diagFirst2 α) * g) ''
     mirabolicDomain 1 K
 
-private lemma quotient_isOpenPosMeasure_adele {s : Set (Adele K)}
-    (hs : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K)) :
-    let _ : MeasurableSpace (Adele K ⧸ Adele.principal K) := borel _
-    have _ : BorelSpace (Adele K ⧸ Adele.principal K) := ⟨rfl⟩
-    (((Adele.dx K).restrict s).map (QuotientAddGroup.mk' (Adele.principal K))).IsOpenPosMeasure := by
-  let _ : MeasurableSpace (Adele K ⧸ Adele.principal K) := borel _
-  have _ : BorelSpace (Adele K ⧸ Adele.principal K) := ⟨rfl⟩
-  let q := QuotientAddGroup.mk' (Adele.principal K)
-  have hq : Topology.IsQuotientMap q := QuotientAddGroup.isQuotientMap_mk (Adele.principal K)
-  refine ⟨fun U ho hn => ?_⟩
-  have op := ho.preimage hq.continuous
-  rw [Measure.map_apply hq.continuous.measurable ho.measurableSet,
-    Measure.restrict_apply op.measurableSet]
-  intro hz
-  apply (op.measure_pos (Adele.dx K) (hn.preimage hq.surjective)).ne'
-  refine hs.measure_zero_of_invariant _ (fun g => ?_) hz
-  ext x
-  rw [Set.mem_vadd_set_iff_neg_vadd_mem]
-  change q (-g.val + x) ∈ U ↔ q x ∈ U
-  rw [map_add, map_neg, show q g.val = 0 from (QuotientAddGroup.eq_zero_iff _).mpr g.property,
-    neg_zero, zero_add]
-
-private lemma lift_periodic_adele (f : Adele K → ℂ) (hf : Continuous f)
-    (h : ∀ (g : Adele.principal K) x, f (g +ᵥ x) = f x) :
-    ∃ F : C(Adele K ⧸ Adele.principal K, ℂ), ∀ x : Adele K, F x = f x := by
-  let F : Adele K ⧸ Adele.principal K → ℂ := Quotient.lift f (by
-    intro a b hab
-    rw [← h ⟨-a + b, QuotientAddGroup.eq.mp (Quotient.sound hab)⟩ a]
-    change f (-a + b + a) = _
-    congr 1; abel)
-  exact ⟨⟨F, (QuotientAddGroup.isQuotientMap_mk (Adele.principal K)).continuous_iff.mpr hf⟩,
-    fun _ => rfl⟩
-
 /-- Complete orthonormal Fourier basis of `L²(K \ 𝔸_K)` indexed by `K`,
 built from `Arith.Thesis.span_dense`, `Adele.psi_separates`, and
 `integral_psi_rational_mul_eq_zero`. -/
@@ -1443,119 +1300,31 @@ private theorem exists_adele_fourier_hilbertBasis
       (∀ (a : K) (x : Adele K), χ a x = Adele.psi (algebraMap K (Adele K) a * x)) ∧
       (∀ a : K, b a = ContinuousMap.toLp 2 ν ℂ (χ a)) := by
   let _ : CompactSpace (Adele K ⧸ Adele.principal K) := Adele.compact_quotient K
-  let H := Adele.principal K
-  let X := Adele K ⧸ H
-  let _ : MeasurableSpace X := borel X
-  have _ : BorelSpace X := ⟨rfl⟩
-  let q := QuotientAddGroup.mk' H
-  have hq_cont : Continuous q := QuotientAddGroup.continuous_mk
-  have hs_dom : IsAddFundamentalDomain H s (Adele.dx K) :=
+  have : IsClosed (Adele.principal K : Set (Adele K)) :=
+    (Adele.principal K).isClosed_of_discreteTopology
+  have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
     .mk' hs_meas.nullMeasurableSet hs_uniq
-  have hvol : Adele.dx K s = 1 := adele_dx_domain_eq_one hs_dom
-  let ν : Measure X := ((Adele.dx K).restrict s).map q
-  have hv_univ : ν Set.univ = 1 := by
-    rw [Measure.map_apply hq_cont.measurable MeasurableSet.univ,
-      Set.preimage_univ, Measure.restrict_apply_univ, hvol]
-  have _ : IsProbabilityMeasure ν := ⟨hv_univ⟩
-  have _ : ν.IsOpenPosMeasure := quotient_isOpenPosMeasure_adele hs_dom
-  have _ : IsClosed (H : Set (Adele K)) := H.isClosed_of_discreteTopology
-  have _ : T3Space X := inferInstance
-  have _ : SecondCountableTopology X :=
-    Topology.IsOpenQuotientMap.secondCountableTopology
-      ⟨QuotientAddGroup.mk_surjective, hq_cont, QuotientAddGroup.isOpenMap_coe⟩
-  have _ : TopologicalSpace.MetrizableSpace X :=
-    TopologicalSpace.metrizableSpace_of_t3_secondCountable X
-  have _ : ν.WeaklyRegular := inferInstance
-  have hψ_per (a : K) (g : H) (x : Adele K) :
-      Adele.psi (algebraMap K (Adele K) a * (g +ᵥ x)) =
-        Adele.psi (algebraMap K (Adele K) a * x) := by
-    obtain ⟨b, hb⟩ := g.property
-    change Adele.psi (algebraMap K (Adele K) a * (g.val + x)) = _
-    rw [← hb, mul_add, AddChar.map_add_eq_mul, ← (algebraMap K (Adele K)).map_mul,
-      Adele.psi_diag, one_mul]
-  choose χ hχ using fun a : K =>
-    lift_periodic_adele (fun x => Adele.psi (algebraMap K (Adele K) a * x))
-      (Adele.continuous_psi.comp (continuous_const.mul continuous_id)) (hψ_per a)
-  have h0 : χ 0 = 1 := by
-    apply ContinuousMap.ext; intro z
-    refine Quotient.inductionOn' z fun x => ?_
-    change χ 0 (x : X) = 1
-    exact (hχ 0 x).trans (by simp [AddChar.map_zero_eq_one])
-  have hadd (a b : K) : χ (a + b) = χ a * χ b := by
-    ext ⟨x⟩
-    change χ (a + b) (x : X) = χ a (x : X) * χ b (x : X)
-    rw [hχ, hχ, hχ, map_add, add_mul, AddChar.map_add_eq_mul]
-  have hn (a : K) (z : X) : ‖χ a z‖ = 1 := by
-    refine Quotient.inductionOn' z fun x => ?_
-    exact (congrArg norm (hχ a x)).trans (Adele.norm_psi _)
-  have hs_sep : ∀ z w : X, (∀ a : K, χ a z = χ a w) → z = w := by
-    intro z w hzw
-    refine Quotient.inductionOn₂' z w (fun x y hxy => ?_) hzw
-    apply QuotientAddGroup.eq.mpr
-    obtain ⟨c, hc⟩ := Adele.psi_separates (-x + y) fun a => by
-      have heq := (hχ a x).symm.trans ((hxy a).trans (hχ a y))
-      have hne : Adele.psi (algebraMap K (Adele K) a * x) ≠ 0 := by
-        intro hz; have := Adele.norm_psi (algebraMap K (Adele K) a * x); rw [hz, norm_zero] at this
-        norm_num at this
-      rw [mul_comm (-x + y), mul_add, mul_neg, AddChar.map_add_eq_mul, AddChar.map_neg_eq_inv,
-        ← heq, inv_mul_cancel₀ hne]
-    exact ⟨c, hc⟩
-  let u : C(X, ℂ) →L[ℂ] Lp ℂ 2 ν := ContinuousMap.toLp 2 ν ℂ
-  have hconj_χ (a : K) (x : Adele K) :
-      starRingEnd ℂ (Adele.psi (algebraMap K (Adele K) a * x)) =
-        Adele.psi (algebraMap K (Adele K) (-a) * x) := by
-    rw [← Complex.inv_eq_conj (Adele.norm_psi _)]
-    symm
-    refine eq_inv_of_mul_eq_one_left ?_
-    rw [map_neg, neg_mul, ← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
-  have h_ortho : Orthonormal ℂ (fun a : K => u (χ a)) := by
-    rw [orthonormal_iff_ite]
-    intro a b
-    have hinn : ⟪u (χ a), u (χ b)⟫_ℂ = ∫ z, χ b z * starRingEnd ℂ (χ a z) ∂ν :=
-      ContinuousMap.inner_toLp ν (χ a) (χ b)
-    rw [hinn, integral_map (φ := q) (μ := (Adele.dx K).restrict s)
-      (f := fun z : X => χ b z * starRingEnd ℂ (χ a z))
-      hq_cont.measurable.aemeasurable
-      ((χ b).continuous.mul (continuous_star.comp (χ a).continuous)).aestronglyMeasurable]
-    have hpt : (fun x : Adele K => χ b (x : X) * starRingEnd ℂ (χ a (x : X))) =
-        fun x => Adele.psi (algebraMap K (Adele K) (b - a) * x) := by
-      funext x
-      rw [hχ, hχ, hconj_χ, ← AddChar.map_add_eq_mul, ← add_mul, ← map_add,
-        ← sub_eq_add_neg]
-    rw [show (∫ x in s, χ b (q x) * starRingEnd ℂ (χ a (q x)) ∂Adele.dx K) =
-        ∫ x in s, Adele.psi (algebraMap K (Adele K) (b - a) * x) ∂Adele.dx K from
-      setIntegral_congr_fun hs_meas fun x _ => congrFun hpt x]
-    by_cases hab : a = b
-    · subst hab
-      simp [AddChar.map_zero_eq_one, Measure.real_def, hvol]
-    · rw [ite_eq_right hab]
-      exact integral_psi_rational_mul_eq_zero hs_dom (sub_ne_zero.mpr (Ne.symm hab))
-  have h_bot : (Submodule.span ℂ (Set.range fun a : K => u (χ a)))ᗮ = ⊥ := by
-    rw [Submodule.eq_bot_iff]
-    intro y hy
-    have h_on_χ : ∀ a : K, ⟪y, u (χ a)⟫_ℂ = 0 := fun a =>
-      (inner_eq_zero_symm.mp (hy (u (χ a)) (Submodule.subset_span ⟨a, rfl⟩)))
-    have h_on_cont : ∀ f : C(X, ℂ), ⟪y, u f⟫_ℂ = 0 := fun f =>
-      closure_minimal (t := {f : C(X, ℂ) | ⟪y, u f⟫_ℂ = 0}) (fun g hg => by
-        change ⟪y, u g⟫_ℂ = 0
-        induction hg using Submodule.span_induction with
-        | mem _ hm => obtain ⟨a, rfl⟩ := hm; exact h_on_χ a
-        | zero => simp
-        | add _ _ _ _ ha hb => rw [map_add, inner_add_right, ha, hb, add_zero]
-        | smul _ _ _ ha => rw [map_smul, inner_smul_right, ha, mul_zero])
-        (isClosed_eq (by fun_prop) continuous_const)
-        (Thesis.span_dense χ h0 hadd hn hs_sep f)
-    have h_on_all : ∀ z : Lp ℂ 2 ν, ⟪y, z⟫_ℂ = 0 := fun z => by
-      have hdense : Dense (Set.range u) :=
-        ContinuousMap.toLp_denseRange (α := X) (E := ℂ) (p := 2) (μ := ν) ℂ ENNReal.ofNat_ne_top
-      exact closure_minimal (t := {z : Lp ℂ 2 ν | ⟪y, z⟫_ℂ = 0})
-        (by rintro _ ⟨f, rfl⟩; exact h_on_cont f)
-        (isClosed_eq (by fun_prop) continuous_const)
-        (hdense z)
-    exact inner_self_eq_zero.mp (h_on_all y)
-  let b : HilbertBasis K ℂ (Lp ℂ 2 ν) := HilbertBasis.mkOfOrthogonalEqBot h_ortho h_bot
-  refine ⟨χ, b, hχ, fun a => ?_⟩
-  exact congrFun (HilbertBasis.coe_mkOfOrthogonalEqBot h_ortho h_bot) a
+  let D := algebraMap K (Adele K)
+  let χ (i : K) : AddChar (Adele K) ℂ :=
+    { toFun := fun x => Adele.psi (D i*x)
+      map_zero_eq_one' := by simp
+      map_add_eq_mul' := fun x y => by rw [mul_add,AddChar.map_add_eq_mul] }
+  refine Thesis.quotient_characterHilbertBasis hs_dom (adele_dx_domain_eq_one hs_dom) χ
+    (fun _=>Adele.continuous_psi.comp (continuous_const.mul continuous_id))
+    ?_ ?_ (fun _ _=>Adele.norm_psi _) ?_ ?_ Thesis.psi_nondegenerate
+  · intro x
+    change Adele.psi (D 0*x)=1
+    simp
+  · intro i j x
+    change Adele.psi (D (i+j)*x)=_
+    rw [map_add,add_mul,AddChar.map_add_eq_mul]
+    rfl
+  · intro i x
+    obtain ⟨_,a,rfl⟩ := x
+    change Adele.psi (D i*D a)=1
+    rw [←map_mul]
+    exact Adele.psi_diag _
+  · exact fun x hx=>Adele.psi_separates x fun a=>by rw [mul_comm]; exact hx a
 
 /-- **Bessel's inequality for `GL_2` Whittaker coefficients** on any measurable
 fundamental domain `s` of `K \ 𝔸_K`, requiring only continuity and left mirabolic
@@ -1596,7 +1365,7 @@ private theorem rankTwo_whittaker_bessel
       (upperUnipotent2 x).val) * g) = _
     rw [← rationalGL_upperUnipotent2 c, mul_assoc,
       hmir (N_le_mirabolicSubgroup 2 K (upperUnipotent2 c).property)]
-  obtain ⟨F, hF⟩ := lift_periodic_adele _ hf_cont hf_per
+  obtain ⟨F, hF⟩ := Thesis.lift_periodic _ hf_cont hf_per
   let u : C(X, ℂ) →L[ℂ] Lp ℂ 2 ν := ContinuousMap.toLp 2 ν ℂ
   have hi_eq (f : X → ℂ) (hf : Continuous f) :
       ∫ z, f z ∂ν = ∫ x in s, f (x : X) ∂Adele.dx K :=
@@ -1693,103 +1462,71 @@ theorem rankTwo_inner_unipotent_eq_whittaker_tsum
           starRingEnd ℂ (globalWhittakerCoeff φ₂ (rationalGL 2 K (diagFirst2 α) * g)) := by
   let _ : CompactSpace (Adele K ⧸ Adele.principal K) := Adele.compact_quotient K
   let H := Adele.principal K
-  let X := Adele K ⧸ H
-  let _ : MeasurableSpace X := borel X
-  have _ : BorelSpace X := ⟨rfl⟩
-  let q := QuotientAddGroup.mk' H
-  have hq_cont : Continuous q := QuotientAddGroup.continuous_mk
+  have : IsClosed (H : Set (Adele K)) := H.isClosed_of_discreteTopology
   have hs_dom : IsAddFundamentalDomain H s (Adele.dx K) :=
     .mk' hs_meas.nullMeasurableSet hs_uniq
-  have hvol : Adele.dx K s = 1 := adele_dx_domain_eq_one hs_dom
-  let ν : Measure X := ((Adele.dx K).restrict s).map q
-  have hv_univ : ν Set.univ = 1 := by
-    rw [Measure.map_apply hq_cont.measurable MeasurableSet.univ,
-      Set.preimage_univ, Measure.restrict_apply_univ, hvol]
-  have _ : IsProbabilityMeasure ν := ⟨hv_univ⟩
-  obtain ⟨χ, b, hχ, hb⟩ := exists_adele_fourier_hilbertBasis hs_meas hs_uniq
+  let D := algebraMap K (Adele K)
+  let χ (i : K) : AddChar (Adele K) ℂ :=
+    { toFun := fun x => Adele.psi (D i*x)
+      map_zero_eq_one' := by simp
+      map_add_eq_mul' := fun x y => by rw [mul_add,AddChar.map_add_eq_mul] }
+  have h0 (x : Adele K) : χ 0 x=1 := by
+    change Adele.psi (D 0*x)=1
+    simp
+  have hadd (i j : K) (x : Adele K) : χ (i+j) x=χ i x*χ j x := by
+    change Adele.psi (D (i+j)*x)=_
+    rw [map_add,add_mul,AddChar.map_add_eq_mul]
+    rfl
+  have hperChar (i : K) (x : H) : χ i x=1 := by
+    obtain ⟨_,a,rfl⟩ := x
+    change Adele.psi (D i*D a)=1
+    rw [←map_mul]
+    exact Adele.psi_diag _
+  have hsep (x : Adele K) (hx : ∀ i,χ i x=1) : x∈H :=
+    Adele.psi_separates x fun a=>by rw [mul_comm]; exact hx a
   have hper (φ : AdelicGL 2 K → ℂ) (hmir : IsLeftMirabolicInvariant φ) (h : H) (x : Adele K) :
       φ ((upperUnipotent2 (h +ᵥ x)).val * g) = φ ((upperUnipotent2 x).val * g) := by
-    obtain ⟨c, hc⟩ := h.property
-    change φ ((upperUnipotent2 (h.val + x)).val * g) = _
-    rw [← hc, upperUnipotent2_add]
-    change φ (((upperUnipotent2 (algebraMap K (Adele K) c)).val *
-      (upperUnipotent2 x).val) * g) = _
-    rw [← rationalGL_upperUnipotent2 c, mul_assoc,
+    obtain ⟨c,hc⟩ := h.property
+    change φ ((upperUnipotent2 (h.val+x)).val*g)=_
+    rw [←hc,upperUnipotent2_add]
+    change φ (((upperUnipotent2 (algebraMap K (Adele K) c)).val*
+      (upperUnipotent2 x).val)*g)=_
+    rw [←rationalGL_upperUnipotent2 c,mul_assoc,
       hmir (N_le_mirabolicSubgroup 2 K (upperUnipotent2 c).property)]
-  obtain ⟨F₁, hF₁⟩ := lift_periodic_adele (fun x => φ₁ ((upperUnipotent2 x).val * g))
-    (hcont₁.comp ((continuous_subtype_val.comp continuous_upperUnipotent2).mul continuous_const))
-    (hper φ₁ hmir₁)
-  obtain ⟨F₂, hF₂⟩ := lift_periodic_adele (fun x => φ₂ ((upperUnipotent2 x).val * g))
-    (hcont₂.comp ((continuous_subtype_val.comp continuous_upperUnipotent2).mul continuous_const))
-    (hper φ₂ hmir₂)
-  let u : C(X, ℂ) →L[ℂ] Lp ℂ 2 ν := ContinuousMap.toLp 2 ν ℂ
-  have hi_eq (f : X → ℂ) (hf : Continuous f) :
-      ∫ z, f z ∂ν = ∫ x in s, f (x : X) ∂Adele.dx K :=
-    integral_map (φ := q) (μ := (Adele.dx K).restrict s) (f := f)
-      hq_cont.measurable.aemeasurable hf.aestronglyMeasurable
-  have hconj_χ (a : K) (x : Adele K) :
-      starRingEnd ℂ (Adele.psi (algebraMap K (Adele K) a * x)) =
-        Adele.psi (-(algebraMap K (Adele K) a * x)) := by
-    rw [← Complex.inv_eq_conj (Adele.norm_psi _)]
-    symm
-    refine eq_inv_of_mul_eq_one_left ?_
-    rw [← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
-  have hparseval := b.tsum_inner_mul_inner (u F₂) (u F₁)
-  have hLHS : ⟪u F₂, u F₁⟫_ℂ =
-      ∫ x in s, φ₁ ((upperUnipotent2 x).val * g) *
-        starRingEnd ℂ (φ₂ ((upperUnipotent2 x).val * g)) ∂Adele.dx K := by
-    rw [ContinuousMap.inner_toLp ν F₂ F₁,
-      hi_eq (fun z => F₁ z * starRingEnd ℂ (F₂ z))
-        (F₁.continuous.mul (continuous_star.comp F₂.continuous))]
-    exact setIntegral_congr_fun hs_meas fun x _ => by rw [hF₁, hF₂]
-  have hterm_zero : ⟪u F₂, b 0⟫_ℂ * ⟪b 0, u F₁⟫_ℂ = 0 := by
-    have h0 : ⟪b 0, u F₁⟫_ℂ = 0 := by
-      rw [hb 0, ContinuousMap.inner_toLp ν (χ 0) F₁,
-        hi_eq (fun z => F₁ z * starRingEnd ℂ (χ 0 z))
-          (F₁.continuous.mul (continuous_star.comp (χ 0).continuous))]
-      rw [show (fun x : Adele K => F₁ (x : X) * starRingEnd ℂ (χ 0 (x : X))) =
-          fun x => φ₁ ((upperUnipotent2 x).val * g) from by
-        funext x; rw [hF₁, hχ]; simp [AddChar.map_zero_eq_one]]
-      rw [← constantTerm2_eq_adeleIntegral hs_meas hs_uniq
-        (fun γ h => hmir₁ (N_le_mirabolicSubgroup 2 K γ.property) h), hct₁]
-    rw [h0, mul_zero]
-  have hterm_unit (α : Kˣ) :
-      ⟪u F₂, b α.val⟫_ℂ * ⟪b α.val, u F₁⟫_ℂ =
-        globalWhittakerCoeff φ₁ (rationalGL 2 K (diagFirst2 α) * g) *
-          starRingEnd ℂ (globalWhittakerCoeff φ₂ (rationalGL 2 K (diagFirst2 α) * g)) := by
-    have h1 : ⟪b α.val, u F₁⟫_ℂ = globalWhittakerCoeff φ₁ (rationalGL 2 K (diagFirst2 α) * g) := by
-      rw [hb α.val, ContinuousMap.inner_toLp ν (χ α.val) F₁,
-        hi_eq (fun z => F₁ z * starRingEnd ℂ (χ α.val z))
-          (F₁.continuous.mul (continuous_star.comp (χ α.val).continuous))]
-      rw [show (fun x : Adele K => F₁ (x : X) * starRingEnd ℂ (χ α.val (x : X))) =
-          fun x => φ₁ ((upperUnipotent2 x).val * g) *
-            Adele.psi (-(algebraMap K (Adele K) α.val * x)) from by
-        funext x; rw [hF₁, hχ, hconj_χ]]
-      exact fourierCoeff2_eq_globalWhittakerCoeff hs_meas hs_uniq hmir₁ α g
-    have h2 : ⟪b α.val, u F₂⟫_ℂ = globalWhittakerCoeff φ₂ (rationalGL 2 K (diagFirst2 α) * g) := by
-      rw [hb α.val, ContinuousMap.inner_toLp ν (χ α.val) F₂,
-        hi_eq (fun z => F₂ z * starRingEnd ℂ (χ α.val z))
-          (F₂.continuous.mul (continuous_star.comp (χ α.val).continuous))]
-      rw [show (fun x : Adele K => F₂ (x : X) * starRingEnd ℂ (χ α.val (x : X))) =
-          fun x => φ₂ ((upperUnipotent2 x).val * g) *
-            Adele.psi (-(algebraMap K (Adele K) α.val * x)) from by
-        funext x; rw [hF₂, hχ, hconj_χ]]
-      exact fourierCoeff2_eq_globalWhittakerCoeff hs_meas hs_uniq hmir₂ α g
-    rw [← inner_conj_symm (u F₂) (b α.val), h1, h2, mul_comm]
-  have htsum_split :
-      (∑' a : K, ⟪u F₂, b a⟫_ℂ * ⟪b a, u F₁⟫_ℂ) =
-        ∑' α : Kˣ, ⟪u F₂, b α.val⟫_ℂ * ⟪b α.val, u F₁⟫_ℂ := by
-    have hsupp : Function.support (fun a : K => ⟪u F₂, b a⟫_ℂ * ⟪b a, u F₁⟫_ℂ) ⊆
-        Set.range (Units.val : Kˣ → K) := by
-      intro a ha
-      by_cases h0 : a = 0
-      · subst h0; exact (ha hterm_zero).elim
-      · exact ⟨Units.mk0 a h0, rfl⟩
-    rw [← tsum_subtype_eq_of_support_subset hsupp]
-    exact ((Equiv.ofInjective (Units.val : Kˣ → K) Units.val_injective).tsum_eq
-      (fun x => ⟪u F₂, b x.val⟫_ℂ * ⟪b x.val, u F₁⟫_ℂ)).symm
-  rw [← hLHS, ← hparseval, htsum_split]
-  exact tsum_congr hterm_unit
+  let f (φ : AdelicGL 2 K → ℂ) := fun x : Adele K=>φ ((upperUnipotent2 x).val*g)
+  have hf (φ : AdelicGL 2 K → ℂ) (hc : Continuous φ) : Continuous (f φ) :=
+    hc.comp ((continuous_subtype_val.comp continuous_upperUnipotent2).mul continuous_const)
+  obtain ⟨_,hp⟩ := Thesis.quotient_characterParseval hs_dom (adele_dx_domain_eq_one hs_dom) χ
+    (fun i=>Adele.continuous_psi.comp (continuous_const.mul continuous_id))
+    h0 hadd (fun _ _=>Adele.norm_psi _) hperChar hsep Thesis.psi_nondegenerate
+    (f φ₁) (f φ₂) (hf _ hcont₁) (hf _ hcont₂) (hper _ hmir₁) (hper _ hmir₂)
+  let c (φ : AdelicGL 2 K→ℂ) (a : K) := ∫ x in s,f φ x*χ (-a) x ∂Adele.dx K
+  change HasSum (fun a=>c φ₁ a*starRingEnd ℂ (c φ₂ a)) _ at hp
+  have hc0 : c φ₁ 0=0 := by
+    dsimp only [c]
+    simp_rw [neg_zero,h0,mul_one]
+    exact (constantTerm2_eq_adeleIntegral hs_meas hs_uniq
+      (fun γ h => hmir₁ (N_le_mirabolicSubgroup 2 K γ.property) h) g).symm.trans hct₁
+  have hcu (φ : AdelicGL 2 K→ℂ) (hmir : IsLeftMirabolicInvariant φ) (α : Kˣ) :
+      c φ α.val=globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 α)*g) := by
+    change (∫ x in s,φ ((upperUnipotent2 x).val*g)*Adele.psi (D (-α.val)*x) ∂Adele.dx K)=_
+    simp_rw [map_neg,neg_mul]
+    exact fourierCoeff2_eq_globalWhittakerCoeff hs_meas hs_uniq hmir α g
+  let t (a : K) := c φ₁ a*starRingEnd ℂ (c φ₂ a)
+  have hsupp : Function.support t ⊆ Set.range (Units.val : Kˣ → K) := by
+    intro a ha
+    by_cases hz : a=0
+    · subst a
+      exfalso
+      exact ha (by simp [t,hc0])
+    · exact ⟨Units.mk0 a hz,rfl⟩
+  calc
+    _ = ∑' a : K,t a := hp.tsum_eq.symm
+    _ = ∑' α : Kˣ,t α.val := by
+      rw [←tsum_subtype_eq_of_support_subset hsupp]
+      exact ((Equiv.ofInjective (Units.val : Kˣ → K) Units.val_injective).tsum_eq
+        (fun x=>t x.val)).symm
+    _ = _ := by apply tsum_congr; intro a; simp only [t,hcu _ hmir₁,hcu _ hmir₂]
 
 end RankTwoWhittakerUnfolding
 
@@ -2370,56 +2107,6 @@ private theorem continuous_of_mem_schwartzBruhat {K : Type*} [Field K] [NumberFi
   | add _ _ _ _ ha hb => exact ha.add hb
   | smul c _ _ ha => exact continuous_const.mul ha
 
-private theorem continuous_setIntegral_of_compact_superset_local
-    {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
-    [TopologicalSpace Y]
-    {μ : Measure X} {s : Set X} (hs_meas : MeasurableSet s)
-    (hs_lt_top : μ s < ⊤) (hvol_one : μ.real s = 1)
-    {S_comp : Set X} (hS_comp : IsCompact S_comp) (hsS : s ⊆ S_comp)
-    {F : X → Y → ℂ} (hF : Continuous (fun p : X × Y => F p.1 p.2)) :
-    Continuous (fun y : Y => ∫ x in s, F x y ∂μ) := by
-  have hint : ∀ y : Y, IntegrableOn (fun x => F x y) s μ := by
-    intro y
-    have hfy_cont : Continuous (fun x : X => F x y) :=
-      hF.comp (continuous_id.prodMk continuous_const)
-    let Cy : ℝ := sSup (insert 0 ((fun x : X => ‖F x y‖) '' S_comp))
-    have hbdd : BddAbove (insert 0 ((fun x : X => ‖F x y‖) '' S_comp)) :=
-      ((hS_comp.image hfy_cont.norm).bddAbove).insert 0
-    refine IntegrableOn.of_bound hs_lt_top hfy_cont.aestronglyMeasurable Cy ?_
-    rw [ae_restrict_iff' hs_meas]
-    exact Eventually.of_forall fun x hx =>
-      le_csSup hbdd (Set.mem_insert_of_mem 0 ⟨x, hsS hx, rfl⟩)
-  refine continuous_iff_continuousAt.mpr fun y₀ => ?_
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  have hdiff_cont : Continuous (fun p : X × Y => ‖F p.1 p.2 - F p.1 y₀‖) :=
-    (hF.sub (hF.comp (continuous_fst.prodMk continuous_const))).norm
-  have htube : ∀ x ∈ S_comp,
-      {p : X × Y | ‖F p.1 p.2 - F p.1 y₀‖ < ε / 2} ∈ 𝓝 (x, y₀) := by
-    intro x _
-    refine (isOpen_lt hdiff_cont continuous_const).mem_nhds ?_
-    change ‖F x y₀ - F x y₀‖ < ε / 2
-    rw [sub_self, norm_zero]
-    exact half_pos hε
-  choose Ux Vx hUx_open hUx_mem hVx_open hVx_mem hsub using fun x (hx : x ∈ S_comp) =>
-    mem_nhds_prod_iff'.mp (htube x hx)
-  obtain ⟨G, hG_cov⟩ := hS_comp.elim_nhds_subcover'
-    (fun x hx => Ux x hx) (fun x hx => (hUx_open x hx).mem_nhds (hUx_mem x hx))
-  have hV_nhds : (⋂ i ∈ G, Vx i.1 i.2) ∈ 𝓝 y₀ :=
-    (biInter_finset_mem G).mpr fun i _ => (hVx_open i.1 i.2).mem_nhds (hVx_mem i.1 i.2)
-  filter_upwards [hV_nhds] with y hy
-  have hpt_le : ∀ x ∈ s, ‖F x y - F x y₀‖ ≤ ε / 2 := by
-    intro x hx
-    obtain ⟨i, hiG, hxi⟩ := Set.mem_iUnion₂.mp (hG_cov (hsS hx))
-    have hyi : y ∈ Vx i.1 i.2 := Set.mem_iInter₂.mp hy i hiG
-    have hmem : (x, y) ∈ Ux i.1 i.2 ×ˢ Vx i.1 i.2 := ⟨hxi, hyi⟩
-    have hlt : ‖F x y - F x y₀‖ < ε / 2 := hsub i.1 i.2 hmem
-    exact le_of_lt hlt
-  rw [dist_eq_norm, ← integral_sub (hint y) (hint y₀)]
-  calc ‖∫ x in s, (F x y - F x y₀) ∂μ‖
-      ≤ (ε / 2) * μ.real s := norm_setIntegral_le_of_norm_le_const hs_lt_top hpt_le
-    _ = ε / 2 := by rw [hvol_one, mul_one]
-    _ < ε := half_lt_self hε
-
 private theorem continuous_rowScaleRight2 (t : Idele K) (e₀ : Fin 2 → Adele K) :
     Continuous (fun g : normOneGL 2 K => rowScaleRight t g.val e₀) := by
   refine continuous_pi fun j => continuous_const.mul ?_
@@ -2541,36 +2228,6 @@ private theorem unipotent2Domain_fiber_unique (g : normOneGL 2 K) :
       have := congrArg (fun u : rationalUnipotent2NormOne K => (u.val.val.val) 0 1) heq
       simpa [upperUnipotent2, rationalGL] using this
     exact Subtype.ext (by rw [hv])
-
-private theorem globalGenericChar2_norm_one (u₀ : Gn.N 2 (Adele K)) :
-    ‖(globalGenericChar 2 K u₀ : ℂ)‖ = 1 := by
-  rw [globalGenericChar_val, Adele.norm_psi]
-
-private theorem continuous_globalWhittakerCoeff2
-    {φ : AdelicGL 2 K → ℂ} (hcont : Continuous φ)
-    (hmir : IsLeftMirabolicInvariant φ) :
-    Continuous (globalWhittakerCoeff φ) := by
-  obtain ⟨S_comp, hS_comp, hS_cov⟩ := Adele.compact_reps K
-  obtain ⟨s₀, hs₀S, hs₀_meas, hs₀_uniq⟩ :=
-    Thesis.tile_add (Adele.principal K) S_comp hS_comp.measurableSet fun x => by
-      obtain ⟨a, ha⟩ := hS_cov x
-      exact ⟨-(Adele.principalEquiv K a), by
-        change -(algebraMap K (Adele K) a) + x ∈ S_comp
-        rwa [add_comm, ← sub_eq_add_neg]⟩
-  have hs₀_dom : IsAddFundamentalDomain (Adele.principal K) s₀ (Adele.dx K) :=
-    .mk' hs₀_meas.nullMeasurableSet hs₀_uniq
-  have hvol : Adele.dx K s₀ = 1 := adele_dx_domain_eq_one hs₀_dom
-  have heq : globalWhittakerCoeff φ =
-      fun g => ∫ x in s₀, φ ((upperUnipotent2 x).val * g) * Adele.psi (-x) ∂Adele.dx K :=
-    funext fun g => globalWhittakerCoeff2_eq_adeleIntegral hs₀_meas hs₀_uniq
-      (fun γ h => hmir (N_le_mirabolicSubgroup 2 K γ.property) h) g
-  rw [heq]
-  exact continuous_setIntegral_of_compact_superset_local hs₀_meas
-    (by rw [hvol]; exact ENNReal.one_lt_top)
-    (by rw [Measure.real_def, hvol, ENNReal.toReal_one])
-    hS_comp hs₀S
-    ((hcont.comp ((continuous_subtype_val.comp (continuous_upperUnipotent2.comp continuous_fst)).mul
-      continuous_snd)).mul (Adele.continuous_psi.comp (continuous_neg.comp continuous_fst)))
 
 private theorem rankTwo_whittaker_sq_lt_top
     {μ : Measure (normOneGL 2 K)} [μ.IsHaarMeasure]
@@ -2783,7 +2440,7 @@ private theorem rankTwo_whittakerNorm_tsum_measurable
     rw [hv_eq, globalWhittakerCoeff_unipotent_mul
       (fun γ h => hmir (N_le_mirabolicSubgroup 2 K γ.property) h) u₀ g.val,
       enorm_mul, show ‖(globalGenericChar 2 K u₀ : ℂ)‖ₑ = 1 by
-        rw [← ofReal_norm, globalGenericChar2_norm_one, ENNReal.ofReal_one],
+        rw [← ofReal_norm, norm_globalGenericChar, ENNReal.ofReal_one],
       one_mul]
   have hWnorm_meas : Measurable (fun q : normOneGL 2 K ⧸ H =>
       ‖globalWhittakerCoeff φ.toFun q.out⁻¹.val‖ₑ) := by
@@ -2930,9 +2587,9 @@ theorem globalRankinSelberg_rankTwo_whittaker_unfolding
   have hF1_int := mirabolicDomain_integrable_ae hΦ ω φ₁ φ₁ hs
   have hF2_int := mirabolicDomain_integrable_ae hΦ ω φ₂ φ₂ hs
   have hW_cont₁ : Continuous (globalWhittakerCoeff φ₁.toFun) :=
-    continuous_globalWhittakerCoeff2 hcont₁ hmir₁
+    continuous_globalWhittakerCoeff hcont₁
   have hW_cont₂ : Continuous (globalWhittakerCoeff φ₂.toFun) :=
-    continuous_globalWhittakerCoeff2 hcont₂ hmir₂
+    continuous_globalWhittakerCoeff hcont₂
   rw [globalRankinSelberg_mirabolic_unfolding hΦ ω φ₁ φ₂ hs]
   apply integral_congr_ae
   filter_upwards [hF_int, hF1_int, hF2_int] with t ht_F ht_F1 ht_F2

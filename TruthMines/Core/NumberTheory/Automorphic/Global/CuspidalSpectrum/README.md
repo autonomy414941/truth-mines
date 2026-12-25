@@ -144,3 +144,52 @@ fixed split-center-character representation itself.
 No all-rank global Whittaker unfolding, completed global
 Rankin–Selberg pole/nonvanishing, Strong Multiplicity One, or
 Arthur–Clozel base-change existence is asserted here.
+
+## Global genericity and the Whittaker model
+
+The global genericity/determination theorem of Piatetski-Shapiro and
+Shalika, as described in
+[Cogdell, *L-functions for GL(n)*, Lecture 1, §1.2, p.8](https://people.math.osu.edu/cogdell.1/ictp-www.pdf#page=11),
+is proved for the genuine continuous cusp space over every number field
+and in every positive rank.
+
+* [`../Whittaker/CuspidalModel.lean`](../Whittaker/CuspidalModel.lean)
+  defines the complex-linear, right-equivariant Whittaker transform using
+  the existing normalized maximal-unipotent period. The target consists
+  of actual continuous functions with the native generic-character
+  covariance. `cuspidalWhittakerTransform_injective` proves determination
+  by the periods, and `cuspidalWhittakerModel` is the actual image model.
+* [`WhittakerGenericity.lean`](WhittakerGenericity.lean) connects this to
+  the genuine discrete Hilbert spectrum: each nonzero invariant cusp
+  summand contains a nonzero actual square-integrable cusp representative with
+  every quotient height moment (weighted square integrability), detected
+  by the global Whittaker coefficient. Right translation gives a
+  representative in that same summand with nonzero period at identity;
+  the translated conclusion does not additionally claim height moments.
+  Neither conclusion asserts existence of a nonzero higher-rank cusp
+  summand, pointwise rapid decay or smoothness.
+* [`../Whittaker/ColumnParseval.lean`](../Whittaker/ColumnParseval.lean)
+  proves the exact mixed compact-column Parseval stage in every rank,
+  with absolute summability and common rational mirabolic-coset
+  representatives, with actual representative-independent values and
+  the corresponding Haar integral on the single-column unipotent group.
+  The vector Fourier coefficients reuse the existing normalized domain,
+  principal lattice, product measure and dot-product character. The
+  mixed identity combines the exact rational orbit calculation of
+  [Cogdell, Lecture 1, §1.1, Theorem 1.1](https://people.math.osu.edu/cogdell.1/ictp-www.pdf#page=8)
+  with the normalized compact-group case of
+  [Ramakrishnan--Valenza, *Fourier Analysis on Number Fields*, Theorem 3-26 (Plancherel)](https://webusers.imj-prg.fr/~julien.marche/Ref_GL_GT/Fourier_Analysis_on_Number_Fields.pdf#page=142).
+  The actual character Hilbert basis and its mixed pairing are
+  `Thesis.quotient_characterHilbertBasis` and
+  `Thesis.quotient_characterParseval`. The all-rank identity is a
+  representative-independent exact pairing for arbitrary continuous
+  rational-periodic slices, with the constant mode removed by cuspidality
+  of the first function. This supplies independently the integrated
+  column identity, not an assumed pointwise Fourier series. The legacy
+  rank-two mixed identity calls the same compact Plancherel theorem.
+
+These are global genericity and the faithful Whittaker model; they do
+not assume or assert the absolute locally uniform pointwise full
+Fourier expansion, the restricted tensor-product factorization, local
+or global uniqueness of Whittaker models, the full all-rank Whittaker
+Rankin--Selberg unfolding, or strong multiplicity one.
