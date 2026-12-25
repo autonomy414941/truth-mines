@@ -103,6 +103,55 @@ the class trivial. This gives
 finite-field statement. These are the native Brauer groups, not
 surrogate groups of polynomial or matrix expressions.
 
-This package proves Tsen in transcendence degree one. It does not
-assert the higher-dimensional C_r theorem or the cohomological
-dimension criterion as a separate formalized conclusion.
+This package proves Tsen in transcendence degree one. It does not assert
+the higher-dimensional C_r theorem.
+
+## Cohomological dimension
+
+`CohomologicalDimension.lean` formalizes the remaining
+cohomological-dimension assertion of Gille–Szamuely, first edition,
+[Proposition 6.2.3](https://www.math.ens.psl.eu/~benoist/refs/Gille-Szamuely.pdf#page=155).
+The result `hasPCohomologicalDimensionLE_of_isC1Field` holds for each
+prime p and every separable closure of a C1 field, and uses the actual
+continuous cohomology with all discrete p-primary torsion
+coefficients, without a uniform exponent restriction.
+`hasPCohomologicalDimensionLE_of_trdeg_one` and
+`hasPCohomologicalDimensionLE_functionField` give the
+cohomological form of Tsen's theorem over algebraically closed
+base fields.
+
+For a prime distinct from the characteristic, the adopted Brauer
+comparison is first transported from its canonical separable closure
+and universe-lifted integer scalars to the actual ordinary-integer
+unit representation on any separable closure. The transport
+(`Cohomology/TupleTransport.lean`) acts on the genuine
+homogeneous tuple complexes, commuting with the alternating
+differential. It needs only additive equivariance of the coefficient
+isomorphism, not equality of coefficient rings, and the actual
+topological group equivalence.
+
+The Kummer long exact sequence and continuous Hilbert 90 then identify
+the vanishing consequence for H² of the finite root representation
+(`Algebra/BrauerGroup/NativeUnitCohomology.lean`).
+If the primitive root is fixed by the group, this representation is
+identified with the constant Z/p representation by the native primitive
+root equivalence.
+
+`RootStabilizer.lean` makes the stabilizer of a primitive p-th root
+in the actual Galois group open. Its index is the size of its orbit,
+which omits the identity in the p-element root group. It is therefore
+positive and less than p, hence prime to p. The fixed field of the
+stabilizer is finite and remains C1. The actual Krull topological
+group equivalence between an open subgroup and the Galois group over
+its fixed field (`NumberTheory/Arith/GaloisSubgroup.lean`) transports
+the constant-coefficient vanishing to this stabilizer; restriction
+back to the base group is injective by the prime-to-p index.
+
+The same argument applies to the finite fixed field of every open
+subgroup. Thus the adopted open-subgroup criterion for
+p-cohomological dimension yields the bound one at every prime
+different from the characteristic. At the characteristic prime,
+the previously proved Artin–Schreier theorem supplies the bound
+directly. The shared tuple-boundary equivalence also replaces its
+formerly repeated implementations in the abstract primary-torsion
+and finite-coefficient reductions.
