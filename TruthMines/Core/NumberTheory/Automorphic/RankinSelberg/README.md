@@ -362,3 +362,46 @@ that Apache-2.0 source.
 This is a comparison of the exposed statements, not a claim that other
 external files have not established closure. We claim no external
 novelty and use no copied source or additional dependency.
+
+## Unramified equal-rank Rankin–Selberg integral and Cauchy identity
+
+[CauchySchur.lean](CauchySchur.lean) proves the algebraic Cauchy determinant
+identity over any field (`cauchy_det_formula`), a uniform polydisk bound on
+`Whittaker.Spherical.schurPolynomial` via coordinate-wise maximum modulus
+(`schur_uniform_bound`), and the analytic Cauchy identity on the sharp open
+polydisk `∀ i j, ‖x i * y j * t‖ < 1` including repeated and zero entries
+(`cauchy_schur_summable_norm`, `cauchy_schur_hasSum`).
+
+[UnramifiedEqualRank.lean](UnramifiedEqualRank.lean) evaluates the unramified
+equal-rank local Rankin–Selberg integral over the actual left-unipotent
+quotient `N_{n+1}(F_v) \ GL_{n+1}(F_v)` with Haar normalization
+`leftUnipotentQuotientMeasure (n + 1) v` and integral row test
+`basicVec (Fin (n + 1)) v`, for all ranks `n + 1 ≥ 1`, all finite places `v`,
+all conductor-zero additive characters `ψ`, and all unramified Satake tuples
+`α, β : Fin (n + 1) → ℂˣ` (including repeated eigenvalues) in the sharp
+convergence chamber `∀ i j, ‖α i * β j * q_v^{-s}‖ < 1`:
+
+- `isConductorZero_inv`, `isConductorZero_standardGeneric_of_dualBall`,
+  `eventually_isConductorZero_standardGeneric`, and
+  `standardGenericCharacter_eq_upperUnipotent_comp_inclusion` connect the
+  standard generic character to the unramified conductor-zero interface.
+- `equalRankZeta_unramified_integrable` and `equalRankZeta_unramified` combine
+  `hasSum_integral_leftUnipotentQuotient_iwasawa_arithmetic`, `casselmanShalika`,
+  and `cauchy_schur_hasSum` to prove the classical formula of Jacquet–Shalika
+  (1981, I, Prop. 2.3; Shintani 1976; JPSS 1981, §2.7).
+- `casselmanShalikaEuler_ne_zero_of_jsBound`, `normalizedSphericalWhittaker`,
+  `normalizedSphericalWhittaker_one`, `equalRankZeta_unramified_normalized`, and
+  `equalRankZeta_unramified_mul_eulerPolynomial` normalize the spherical
+  Whittaker vectors to `1` at the identity and clear the inverse Euler
+  polynomial directly via `SatakeParameter.tensor`.
+- `equalRankZeta_unramified_witness_rankOne` and
+  `equalRankZeta_unramified_witness_rankTwo` provide non-vacuous witnesses in
+  ranks one and two.
+
+**Literature.** H. Jacquet and J. A. Shalika, *On Euler products and the
+classification of automorphic representations I*, Amer. J. Math. 103 (1981),
+Prop. 2.3; T. Shintani, *On an explicit formula for class-1 "Whittaker
+functions" on $\mathrm{GL}_n$ over $\mathfrak{p}$-adic fields*, Proc. Japan
+Acad. 52 (1976); H. Jacquet, I. I. Piatetski-Shapiro, and J. A. Shalika,
+*Conducteur des représentations du groupe linéaire*, Math. Ann. 256 (1981),
+§2.7; D. Bump, *Automorphic Forms and Representations*, Theorem 4.6.7.
