@@ -6,7 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import TruthMines.Core.LinearAlgebra.Unitary
+public import TruthMines.Core.LinearAlgebra.UnitarySpectrum
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K1
 
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
@@ -51,185 +51,10 @@ namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
 
 section UnitaryConnected
 
-private lemma exists_unitary_diag_complex :
-    ∀ {n : ℕ} (u : unitary (Mat n ℂ)),
-      ∃ (W : unitary (Mat n ℂ)) (d : Fin n → ℂ),
-        (∀ i, ‖d i‖ = 1) ∧ u.1 = W.1 * Matrix.diagonal d * star W.1
-  | 0, _ => ⟨1, Fin.elim0, fun i => Fin.elim0 i, by ext i; exact Fin.elim0 i⟩
-  | n + 1, u => by
-    let E := EuclideanSpace ℂ (Fin (n + 1))
-    let eE := EuclideanSpace.equiv (Fin (n + 1)) ℂ
-    let T : Module.End ℂ E :=
-      eE.symm.toLinearMap.comp ((Matrix.toLin' u.1).comp eE.toLinearMap)
-    have hT_ne : Nontrivial E := by
-      refine ⟨0, eE.symm (Pi.single 0 1), ?_⟩
-      intro h
-      have := congrFun (congrArg eE h) 0
-      simp at this
-    obtain ⟨μ, hμ_eig⟩ := Module.End.exists_eigenvalue T
-    obtain ⟨v, hv_mem, hv_ne⟩ := hμ_eig.exists_hasEigenvector
-    have hv_norm_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv_ne
-    let e₀ : E := ((‖v‖⁻¹ : ℝ) : ℂ) • v
-    have he₀_norm : ‖e₀‖ = 1 := by
-      simp [e₀, norm_smul, abs_of_pos hv_norm_pos, inv_mul_cancel₀ hv_norm_pos.ne']
-    have he₀_eig : u.1 *ᵥ (eE e₀) = μ • (eE e₀) := by
-      have hv_eq : T v = μ • v := Module.End.mem_eigenspace_iff.mp hv_mem
-      have hTv : u.1 *ᵥ (eE v) = μ • (eE v) := by
-        have := congrArg eE hv_eq
-        simpa [T, Matrix.toLin'_apply] using this
-      change u.1 *ᵥ eE (((‖v‖⁻¹ : ℝ) : ℂ) • v) = μ • eE (((‖v‖⁻¹ : ℝ) : ℂ) • v)
-      rw [map_smul, Matrix.mulVec_smul, hTv, smul_comm]
-    have hon : Orthonormal ℂ (({0} : Set (Fin (n + 1))).domRestrict (fun _ => e₀)) := by
-      refine ⟨fun ⟨i, _⟩ => by simp [he₀_norm], ?_⟩
-      rintro ⟨i, hi⟩ ⟨j, hj⟩ hij
-      simp only [Set.mem_singleton_iff] at hi hj
-      exact absurd (Subtype.ext (hi.trans hj.symm)) hij
-    have hcard : Module.finrank ℂ E = Fintype.card (Fin (n + 1)) := by
-      simp [E, finrank_euclideanSpace]
-    obtain ⟨b, hb0⟩ := Orthonormal.exists_orthonormalBasis_extension_of_card_eq hcard hon
-    have hb_zero : b 0 = e₀ := hb0 0 rfl
-    let stdB := EuclideanSpace.basisFun (Fin (n + 1)) ℂ
-    let U₁ : unitary (Mat (n + 1) ℂ) :=
-      ⟨stdB.toBasis.toMatrix b.toBasis, stdB.toMatrix_orthonormalBasis_mem_unitary b⟩
-    let M : unitary (Mat (n + 1) ℂ) := star U₁ * u * U₁
-    have hU₁_col0 : ∀ i : Fin (n + 1), U₁.1 i 0 = eE e₀ i := by
-      intro i
-      change (stdB.toBasis.toMatrix b.toBasis) i 0 = eE e₀ i
-      rw [Module.Basis.toMatrix_apply, OrthonormalBasis.coe_toBasis, hb_zero]
-      simp [stdB, EuclideanSpace.basisFun_repr, eE]
-    have hM_col0 : ∀ i : Fin (n + 1), M.1 i 0 = if i = 0 then μ else 0 := by
-      intro i
-      have hmul_col : ∀ k : Fin (n + 1), (u.1 * U₁.1) k 0 = μ * U₁.1 k 0 := by
-        intro k
-        have := congrFun he₀_eig k
-        simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, hU₁_col0] using this
-      change ((star U₁.1 * u.1 * U₁.1) i 0) = if i = 0 then μ else 0
-      rw [mul_assoc, Matrix.star_eq_conjTranspose]
-      rw [Matrix.mul_apply]
-      have hrewrite : ∑ k, U₁.1ᴴ i k * (u.1 * U₁.1) k 0 = μ * (U₁.1ᴴ * U₁.1) i 0 := by
-        rw [Matrix.mul_apply, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        rw [hmul_col k]; ring
-      rw [hrewrite, show U₁.1ᴴ * U₁.1 = 1 from (Unitary.mem_iff.mp U₁.2).1, Matrix.one_apply]
-      split_ifs <;> ring
-    have hμ_norm : ‖μ‖ = 1 := by
-      have hcol : ∑ i : Fin (n + 1), ‖M.1 i 0‖ ^ 2 = 1 :=
-        TruthMines.Core.unitary_col_normSq_sum M.2 0
-      have hsum : ∑ i : Fin (n + 1), ‖M.1 i 0‖ ^ 2 = ‖μ‖ ^ 2 := by
-        simp [hM_col0, apply_ite norm]
-      rw [hsum] at hcol
-      nlinarith [norm_nonneg μ]
-    have hM_row0 : ∀ j : Fin (n + 1), M.1 0 j = if j = 0 then μ else 0 := by
-      have hrow : ∑ j : Fin (n + 1), ‖M.1 0 j‖ ^ 2 = 1 :=
-        TruthMines.Core.unitary_row_normSq_sum M.2 0
-      have hsplit : ∑ j : Fin (n + 1), ‖M.1 0 j‖ ^ 2 =
-          ‖M.1 0 0‖ ^ 2 + ∑ j ∈ Finset.univ.erase 0, ‖M.1 0 j‖ ^ 2 :=
-        (Finset.add_sum_erase _ _ (Finset.mem_univ 0)).symm
-      rw [hsplit, hM_col0 0, ite_eq_left rfl, hμ_norm, one_pow] at hrow
-      have hrest : ∑ j ∈ Finset.univ.erase 0, ‖M.1 0 j‖ ^ 2 = 0 := by linarith
-      intro j
-      by_cases hj : j = 0
-      · subst hj; simpa using hM_col0 0
-      · simp only [hj, ↓reduceIte]
-        have hle := Finset.single_le_sum (f := fun k => ‖M.1 0 k‖ ^ 2)
-          (fun _ _ => sq_nonneg _) (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩)
-        have hsq : ‖M.1 0 j‖ ^ 2 = 0 := le_antisymm (hle.trans_eq hrest) (sq_nonneg _)
-        exact norm_eq_zero.mp (by nlinarith [norm_nonneg (M.1 0 j)])
-    let M' : Mat n ℂ := fun i j => M.1 i.succ j.succ
-    have hM'_unit : M' ∈ unitary (Mat n ℂ) := by
-      rw [Unitary.mem_iff]
-      constructor
-      · ext i j
-        have h := congrFun (congrFun (Unitary.mem_iff.mp M.2).1 i.succ) j.succ
-        rw [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_succ] at h
-        have h0 : M.1ᴴ i.succ 0 * M.1 0 j.succ = 0 := by
-          simp [Matrix.conjTranspose_apply, hM_row0]
-        rw [h0, zero_add] at h
-        rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose]
-        rw [Matrix.one_apply] at h ⊢
-        simp only [Fin.succ_inj, Matrix.conjTranspose_apply] at h ⊢
-        exact h
-      · ext i j
-        have h := congrFun (congrFun (Unitary.mem_iff.mp M.2).2 i.succ) j.succ
-        rw [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_succ] at h
-        have h0 : M.1 i.succ 0 * M.1ᴴ 0 j.succ = 0 := by
-          simp [Matrix.conjTranspose_apply, hM_col0]
-        rw [h0, zero_add] at h
-        rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose]
-        rw [Matrix.one_apply] at h ⊢
-        simp only [Fin.succ_inj, Matrix.conjTranspose_apply] at h ⊢
-        exact h
-    obtain ⟨W', d', hd', hM'_eq⟩ := exists_unitary_diag_complex ⟨M', hM'_unit⟩
-    let W₀ : unitary (Mat (n + 1) ℂ) :=
-      unitaryCast (Nat.add_comm 1 n) (unitaryDiagSum (1 : unitary (Mat 1 ℂ)) W')
-    let W : unitary (Mat (n + 1) ℂ) := U₁ * W₀
-    let d : Fin (n + 1) → ℂ := Fin.cons μ d'
-    have hd_norm : ∀ i, ‖d i‖ = 1 := Fin.cases hμ_norm hd'
-    have hM_eq : M.1 = W₀.1 * Matrix.diagonal d * star W₀.1 := by
-      let fc := finCongr (Nat.add_comm 1 n)
-      have hfc0 : fc.symm (0 : Fin (n + 1)) = Fin.castAdd n (0 : Fin 1) := Fin.ext rfl
-      have hfcS : ∀ k : Fin n, fc.symm k.succ = Fin.natAdd 1 k := fun k =>
-        Fin.ext (by change k.val + 1 = 1 + k.val; omega)
-      let blk : Mat 1 ℂ := fun _ _ => μ
-      have hM_diag : M.1 =
-          Matrix.reindex fc fc (diagSum blk M') := by
-        ext i j
-        refine Fin.cases ?_ (fun i' => ?_) i
-        · refine Fin.cases ?_ (fun j' => ?_) j
-          · rw [Matrix.reindex_apply, Matrix.submatrix_apply, hfc0, diagSum_apply_castAdd]
-            simpa [blk] using hM_row0 0
-          · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, hfc0, hfcS j',
-              diagSum_apply_castAdd_natAdd]
-            simpa [Fin.succ_ne_zero] using hM_row0 j'.succ
-        · refine Fin.cases ?_ (fun j' => ?_) j
-          · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, hfcS i', hfc0,
-              diagSum_apply_natAdd_castAdd]
-            simpa [Fin.succ_ne_zero] using hM_col0 i'.succ
-          · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, hfcS i', hfcS j',
-              diagSum_apply_natAdd]
-            rfl
-      have hdiag_eq : Matrix.diagonal d =
-          Matrix.reindex fc fc (diagSum blk (Matrix.diagonal d')) := by
-        ext r s
-        refine Fin.cases ?_ (fun r' => ?_) r
-        · refine Fin.cases ?_ (fun s' => ?_) s
-          · rw [Matrix.reindex_apply, Matrix.submatrix_apply, hfc0, diagSum_apply_castAdd]
-            simp [d, blk]
-          · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, hfc0, hfcS s',
-              diagSum_apply_castAdd_natAdd]
-            exact Matrix.diagonal_apply_ne d (Fin.succ_ne_zero s').symm
-        · refine Fin.cases ?_ (fun s' => ?_) s
-          · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, hfcS r', hfc0,
-              diagSum_apply_natAdd_castAdd]
-            exact Matrix.diagonal_apply_ne d (Fin.succ_ne_zero r')
-          · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, hfcS r', hfcS s',
-              diagSum_apply_natAdd]
-            simp [d, Matrix.diagonal_apply, Fin.succ_inj]
-      rw [hM_diag, hdiag_eq]
-      change _ = Matrix.reindex fc fc (diagSum (1 : Mat 1 ℂ) W'.1) *
-        Matrix.reindex fc fc (diagSum blk (Matrix.diagonal d')) *
-        star (Matrix.reindex fc fc (diagSum (1 : Mat 1 ℂ) W'.1))
-      simp only [Matrix.reindex_apply, Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-      congr 1
-      rw [← Matrix.star_eq_conjTranspose, diagSum_star, ← diagSum_mul, ← diagSum_mul]
-      simp only [one_mul, star_one, mul_one]
-      rw [← hM'_eq]
-    refine ⟨W, d, hd_norm, ?_⟩
-    have hU₁_inv : U₁.1 * star U₁.1 = 1 := (Unitary.mem_iff.mp U₁.2).2
-    calc u.1 = U₁.1 * (star U₁.1 * u.1 * U₁.1) * star U₁.1 := by
-          simp only [mul_assoc, hU₁_inv, mul_one]
-          rw [← mul_assoc U₁.1, hU₁_inv, one_mul]
-      _ = U₁.1 * M.1 * star U₁.1 := rfl
-      _ = U₁.1 * (W₀.1 * Matrix.diagonal d * star W₀.1) * star U₁.1 := by rw [hM_eq]
-      _ = (U₁.1 * W₀.1) * Matrix.diagonal d * star (U₁.1 * W₀.1) := by
-          simp only [star_mul, mul_assoc]
-      _ = W.1 * Matrix.diagonal d * star W.1 := rfl
-
 /-- The unitary group `U(n, ℂ)` is path-connected: every unitary matrix is joined to `1`
 (Rørdam Section 2.1). -/
 theorem unitary_complex_joined_one {n : ℕ} (u : unitary (Mat n ℂ)) : Joined u 1 := by
-  obtain ⟨W, d, hd, hu⟩ := exists_unitary_diag_complex u
+  obtain ⟨W, d, hd, hu⟩ := TruthMines.Core.LinearAlgebra.unitary_spectral_diagonalization u
   let diagPath : unitInterval → unitary (Mat n ℂ) := fun t =>
     ⟨Matrix.diagonal (fun i => Complex.exp (Complex.I * (((1 - (t : ℝ)) * Complex.arg (d i) : ℝ) : ℂ))),
       Matrix.diagonal_mem_unitary.mpr (Pi.mem_unitary_iff.mpr fun i => by
@@ -300,17 +125,9 @@ lemma rank_diagSum_complex {m n : ℕ} {p : Mat m ℂ} {q : Mat n ℂ}
     proj_complex_trace_eq_rank hp, proj_complex_trace_eq_rank hq] at htr
   exact_mod_cast htr
 
-/-- Permutation unitary matrix `P` with `P i j = 1` if `e j = i` else `0`,
-backed by Mathlib's `Matrix.permMatrixHom`. -/
-def permUnitary {k : ℕ} (e : Fin k ≃ Fin k) : unitary (Mat k ℂ) :=
-  ⟨Matrix.permMatrixHom e, by
-    have heq : Matrix.permMatrixHom (n := Fin k) (R := ℂ) e =
-        (1 : Mat k ℂ).submatrix e.symm (Equiv.refl _) := by
-      ext i j
-      simp [Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix, Matrix.one_apply, PEquiv.toMatrix_apply,
-        Equiv.toPEquiv_apply, eq_comm]
-    rw [heq, Matrix.submatrix_equiv_mem_unitary]
-    exact one_mem _⟩
+/-- Compatibility alias for the shared permutation unitary. -/
+abbrev permUnitary {k : ℕ} (e : Fin k ≃ Fin k) : unitary (Mat k ℂ) :=
+  TruthMines.Core.LinearAlgebra.permUnitary e
 
 /-- Conjugation by a permutation matrix equals `reindexStarAlgEquiv`, via Mathlib's
 `PEquiv.toMatrix_toPEquiv_mul` and `PEquiv.mul_toMatrix_toPEquiv`. -/

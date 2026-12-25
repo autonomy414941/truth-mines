@@ -35,9 +35,10 @@ abbrev TensorMat (N k : ℕ) := Matrix (MultiIndex N k) (MultiIndex N k) ℂ
 def CommutesSUN (T : TensorMat N k) : Prop :=
   ∀ U : SUN N, Commute T (tmat (Fin k) U.val)
 
-private theorem scalar_times_sun (hN : 0 < N) {U : FundamentalMat N}
+/-- Every unitary matrix of positive rank is a phase times a special-unitary matrix. -/
+theorem scalar_times_sun (hN : 0 < N) {U : FundamentalMat N}
     (hU : U ∈ Matrix.unitaryGroup (Fin N) ℂ) :
-    ∃ z : ℂ, ∃ V : SUN N, U = z • V.val := by
+    ∃ z : ℂ, ∃ V : SUN N, ‖z‖ = 1 ∧ U = z • V.val := by
   obtain ⟨z,hz⟩ := IsAlgClosed.exists_pow_nat_eq U.det hN
   have hd : ‖U.det‖ = 1 := CStarRing.norm_of_mem_unitary (Matrix.det_of_mem_unitary hU)
   have hn : ‖z‖ = 1 := (pow_eq_one_iff_of_nonneg (norm_nonneg z) hN.ne').mp
@@ -57,12 +58,12 @@ private theorem scalar_times_sun (hN : 0 < N) {U : FundamentalMat N}
       rw [mul_comm (star z⁻¹) z⁻¹, hs, one_smul]
     · have hd0 : U.det ≠ 0 := by rw [← hz]; exact pow_ne_zero _ hz0
       simp [V, inv_pow, hz, hd0]
-  exact ⟨z, ⟨V,hV⟩, by simp [V, smul_smul, hz0]⟩
+  exact ⟨z, ⟨V,hV⟩, hn, by simp [V, smul_smul, hz0]⟩
 
 theorem commute_all_unitary (hN : 0 < N) {T : TensorMat N k} (hT : CommutesSUN T)
     {U : FundamentalMat N} (hU : U ∈ Matrix.unitaryGroup (Fin N) ℂ) :
     Commute T (tmat (Fin k) U) := by
-  obtain ⟨z,V,rfl⟩ := scalar_times_sun hN hU
+  obtain ⟨z,V,_,rfl⟩ := scalar_times_sun hN hU
   rw [tmat_smul, Fintype.card_fin]
   exact (hT V).smul_right _
 

@@ -389,7 +389,10 @@ are Cartesian with actual relative affine schemes. They need not be global
 or have linear transition maps, and the relative dimension is derived
 from them. On ordinary affine space, `chowAffineSpaceTopEquivInt` gives
 the integers in top dimension, and `chowAffineSpace_subsingleton`
-gives zero in all other dimensions. We do not assert injectivity on
+gives zero in all other dimensions. For every separated finite-type base,
+[affine homotopy and the projective cylinder](ChowHomotopy.md) additionally identify
+all integral Chow groups of the constant affine-space bundle and of the relative projective line.
+We do not assert injectivity on
 arbitrary relative bundles, a zero-section or diagonal Gysin map, or an
 internal intersection product.
 
