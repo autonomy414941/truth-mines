@@ -83,17 +83,69 @@ theorem truncatedWittDifference_truncation {m n : ℕ} (h : m ≤ n) (x : W n R)
 /-- The constants in the Artin–Schreier–Witt sequence are the genuine
 cyclic ring Z/(p^n), via Mathlib's prime-field Witt comparison. -/
 def truncatedWittPrimeInclusion (n : ℕ) : ZMod (p^n) →+* W n R :=
-  (truncatedWittMap n (ZMod.castHom (m := p) (by rfl) R)).comp
+  (truncatedWittMap n (ZMod.castHom (m := p) (n := p) (by rfl) R)).comp
     (TruncatedWittVector.zmodEquivTrunc p n).toRingHom
 
 theorem truncatedWittPrimeInclusion_truncation {m n : ℕ} (h : m ≤ n)
     (a : ZMod (p^n)) :
     TruncatedWittVector.truncate h (truncatedWittPrimeInclusion (R := R) p n a) =
       truncatedWittPrimeInclusion p m (ZMod.castHom (pow_dvd_pow p h) _ a) := by
-  let f : ZMod p →+* R := ZMod.castHom (m := p) (by rfl) R
+  let f : ZMod p →+* R := ZMod.castHom (m := p) (n := p) (by rfl) R
   change TruncatedWittVector.truncate h (truncatedWittMap n f
     (TruncatedWittVector.zmodEquivTrunc p n a)) =
     truncatedWittMap m f (TruncatedWittVector.zmodEquivTrunc p m (ZMod.castHom (pow_dvd_pow p h) _ a))
   rw [truncate_truncatedWittMap,TruncatedWittVector.commutes']
+
+
+/-- Surjectivity of Frobenius minus identity on the base ring lifts
+through every length of the native Witt filtration. -/
+theorem truncatedWittDifference_surjective_of_base
+    (hAS : Function.Surjective (fun x : R => x^p-x)) (n : ℕ) :
+    Function.Surjective (truncatedWittDifference (R := R) p n) := by
+  induction n with
+  | zero =>
+    intro x
+    exact ⟨0,TruncatedWittVector.ext fun i => Fin.elim0 i⟩
+  | succ n ih =>
+    intro x
+    obtain ⟨a,ha⟩ := hAS (truncatedFirstCoeff n x)
+    change a^p-a = truncatedFirstCoeff n x at ha
+    obtain ⟨b,hb⟩ := truncatedFirstCoeff_surjective (p := p) (R := R) n a
+    have hk : truncatedFirstCoeff n (x-truncatedWittDifference p (n+1) b) = 0 := by
+      rw [map_sub,truncatedWittDifference_firstCoeff,hb,ha,sub_self]
+    obtain ⟨c,hc⟩ := (truncatedVerschiebung_exact (p := p) n _).1 hk
+    obtain ⟨u,hu⟩ := ih c
+    refine ⟨b + truncatedVerschiebung n u,?_⟩
+    rw [map_add,truncatedWittDifference_verschiebung,hu,hc]
+    abel
+
+/-- The fixed-coefficient description of Frobenius lifts the prime-field
+kernel to the genuine cyclic constants at every truncation length. -/
+theorem truncatedWittDifference_exact_of_base
+    (hf : ∀ x : R, x^p = x ↔ x ∈ Set.range (ZMod.castHom (m := p) (n := p) (by rfl) R))
+    (n : ℕ) (x : W n R) :
+    truncatedWittDifference p n x = 0 ↔
+      x ∈ Set.range (truncatedWittPrimeInclusion p n) := by
+  let f : ZMod p →+* R := ZMod.castHom (m := p) (n := p) (by rfl) R
+  let e := TruncatedWittVector.zmodEquivTrunc p n
+  constructor
+  · intro hx
+    have hx' : truncatedWittFrobenius p n x = x := sub_eq_zero.mp hx
+    have h (i : Fin n) : x.coeff i ^ p = x.coeff i :=
+      congrArg (fun z : W n R => z.coeff i) hx'
+    choose a ha using fun i => (hf (x.coeff i)).1 (h i)
+    let z : W n (ZMod p) := TruncatedWittVector.mk p a
+    refine ⟨e.symm z,?_⟩
+    change truncatedWittMap n f (e (e.symm z)) = x
+    rw [RingEquiv.apply_symm_apply]
+    ext i
+    exact ha i
+  · rintro ⟨a,rfl⟩
+    change truncatedWittFrobenius p n (truncatedWittMap n f (e a)) -
+      truncatedWittMap n f (e a) = 0
+    apply sub_eq_zero.mpr
+    ext i
+    simp only [truncatedWittFrobenius_coeff,truncatedWittMap_coeff]
+    exact (hf _).2 ⟨(e a).coeff i,rfl⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
