@@ -57,8 +57,68 @@ The construction reuses Core's existing `MatrixApprox.piKronecker` and
 diagonal laws), Mathlib's ordinary matrix algebra, permutation matrices,
 same-cycle relation, Hermitian spectral calculus and Euclidean representation
 machinery, and Core's existing compact-group tensor/conjugate representation
-operations and `matrixRep_starProjection`. No alternative gauge-group or
-Haar definition is introduced. Unbalanced SU(N) moments (including nonzero
-determinant sectors), character expansions of the scalar kernel, other
-classical groups, and any four-dimensional mass-gap conclusion are outside
-this package.
+operations and `matrixRep_starProjection`. No alternative gauge-group or Haar definition is introduced. The
+unbalanced determinant sectors are handled by the extensions below;
+scalar-kernel character expansions and other classical groups are
+separate topics. No four-dimensional mass-gap conclusion is claimed.
+
+
+## Mixed tensors: all special-unitary determinant sectors
+
+The classical first fundamental theorem for special-linear mixed
+tensors says that the duality pairing and the oriented determinant
+tensor generate all mixed tensor invariants. Here the theorem is
+proved on the genuine compact SU(N) fundamental representation
+with its Hermitian-dual (complex-conjugate) factors. Compare Traves,
+[Invariant Theory and Differential Operators](https://www.usna.edu/Users/math/traves/_files/documents/gbsa.pdf),
+Theorem 6.2, and the SU(N) polynomial Haar integrations in Borisenko,
+Voloshyn and Chelnokov, [arXiv:1812.06069](https://arxiv.org/abs/1812.06069),
+section 2, eqs. (19)–(21). The latter uses compressed generalized
+special-unitary Weingarten coefficients; this implementation uses
+an explicit augmented ordinary balanced Gram inverse.
+
+For any positive N and degrees r,s≥0, the actual mixed representation
+is the r-fold defining tensor power times the s-fold conjugate power.
+If N does not divide r−s, its entire invariant space and every
+matrix-entry Haar moment vanish by the primitive central scalar.
+If r=s+qN, write ε(i) for the genuine rank-N oriented Levi-Civita
+coefficient, the determinant of the coordinate matrix with column
+basis vectors indexed by i. For σ∈S_r and pair multi-index (i,j),
+let z be the inverse place-permuted i. The synthesis coefficient is
+
+```text
+C[(i,j),σ] = δ_(z restricted to its first s slots, j)
+             ∏_(b=0)^(q−1) ε(z restricted to its b-th remaining N-slot block).
+```
+
+The entire invariant subspace is exactly the complex span of these
+columns (no linear-independence or rank restriction). Its Haar
+orthogonal projector is
+
+```text
+P_(r,s) = ((N!)^q)^(-1) C Wg_N,r Cᴴ .
+```
+
+Here Wg_N,r is the existing true Moore–Penrose inverse of the
+ordinary balanced permutation Gram matrix at the larger tensor degree.
+Every mixed matrix-entry monomial Haar integral is the corresponding
+entry of this projector; equivalently it is the double permutation sum
+with the existing ordinary convolution kernel Wg_N(σ⁻¹τ). The negative
+sector s=r+qN is the conjugate of the formula after swapping the two
+sets of tensor slots. This includes q=0, both pure determinant sectors,
+and all singular Gram ranges.
+
+| Module / declaration | Content |
+|---|---|
+| `Moments.lean` | `mixedRep`: actual unitary mixed tensor representation; the previous balanced representation is its specialization |
+| `VolumeTensor.lean` | true determinant tensor, full matrix transformation law, q-fold product and exact squared norm (N!)^q |
+| `DeterminantSector.lean` | `insertion_intertwines`, `insertion_adjoint_mul`, `positive_sector_projection_gram`, `chargedSynthesis_entry`, `positive_sector_invariants` |
+| `MixedMoments.lean` | `mixed_invariants_zero`, `negative_sector_invariants`, `mixed_sector_cases`, `mixedMoment_zero`, and `positive_sector_mixedMoment_function` / `negative_sector_mixedMoment_function` |
+
+The insertion into the balanced tensor space is the actual tensoring
+with q invariant determinant vectors, of squared norm (N!)^q.
+The existing Haar projector and Schur–Weyl permutation Gram projection
+are compressed along this intertwiner; the invariant-space equality
+is proved in both directions. All tensor index splits are native finite
+type equivalences. No representation, invariant, or Haar evaluation
+is assumed as a hypothesis.

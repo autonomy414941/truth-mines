@@ -82,15 +82,15 @@ variable [IsDomain R] [IsNoetherianRing R]
 local instance {A : Type*} [CommRing A] [IsNoetherianRing A] : Fintype (minimalPrimes A) :=
   (minimalPrimes.finite_of_isNoetherianRing A).fintype
 
-private def equationBranch (a : R) (j : minimalPrimes (modEqn a)) : PrimeSpectrum R :=
+def equationBranch (a : R) (j : minimalPrimes (modEqn a)) : PrimeSpectrum R :=
   ⟨j.val.comap (Ideal.Quotient.mk (Ideal.span {a})),j.prop.isPrime.comap _⟩
 
-private theorem equationBranch_injective (a : R) : Function.Injective (equationBranch a) := by
+theorem equationBranch_injective (a : R) : Function.Injective (equationBranch a) := by
   intro i j he
   exact Subtype.ext (Ideal.comap_injective_of_surjective _ Ideal.Quotient.mk_surjective
     (congrArg PrimeSpectrum.asIdeal he))
 
-private theorem branch_range_iff {a : R} (ha : a ≠ 0) (p : PrimeSpectrum R) :
+theorem branch_range_iff {a : R} (ha : a ≠ 0) (p : PrimeSpectrum R) :
     p ∈ Set.range (equationBranch a) ↔ p.asIdeal.height = 1 ∧ a ∈ p.asIdeal := by
   let I : Ideal R := Ideal.span {a}
   have hmin : p ∈ Set.range (equationBranch a) ↔ p.asIdeal ∈ I.minimalPrimes := by
@@ -109,6 +109,21 @@ private theorem branch_range_iff {a : R} (ha : a ≠ 0) (p : PrimeSpectrum R) :
   · rintro ⟨hh,hp⟩
     apply Ideal.mem_minimalPrimes_of_height_le (p.asIdeal.span_singleton_le_iff_mem.mpr hp)
     exact hh.le.trans hone
+
+/-- The irreducible components of a nonzero principal divisor are exactly the
+height-one primes containing its equation, with the original ambient primes. -/
+def principalComponentEquiv (a : R) (ha : a ≠ 0) :
+    minimalPrimes (modEqn a) ≃ {p : PrimeSpectrum R // p.asIdeal.height = 1 ∧ a ∈ p.asIdeal} :=
+  Equiv.ofBijective
+    (fun q ↦ ⟨equationBranch a q,(branch_range_iff ha _).mp ⟨q,rfl⟩⟩) <| by
+      constructor
+      · intro q r e; exact equationBranch_injective a (congrArg Subtype.val e)
+      · intro p
+        obtain ⟨q,hq⟩ := (branch_range_iff ha p.val).mpr p.property
+        exact ⟨q,Subtype.ext hq⟩
+
+@[simp] theorem principalComponentEquiv_asIdeal (a : R) (ha : a ≠ 0) (q : minimalPrimes (modEqn a)) :
+    ((principalComponentEquiv a ha q).val).asIdeal = q.val.comap (Ideal.Quotient.mk (Ideal.span {a})) := rfl
 
 /-- The unnormalized iterated coefficient along one prime of the surface:
 order of the first equation at the height-one prime times the order of the
