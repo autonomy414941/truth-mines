@@ -25,9 +25,12 @@ theorem lineBundleCapCycles_point (δ : CycleDimensionFunction X) (k : ℤ)
       (pointClosure X x).capLineBundle δ k (by simpa only [pointClosure_generic] using hd) hM := by
   simp [lineBundleCapCycles,extendPointCycles,pointBasisOne,hd]
 
-private theorem cycleSum_fundamental :
-    (∑ η : genericPoints X, (genericMultiplicity X η.val : ℤ) • pointBasisOne X η.val) =
-    fundamentalCycle X := by
+/-- The fundamental cycle is the sum of its point cycles with the lengths
+of the generic stalks, without a reducedness or equidimensionality assumption. -/
+theorem fundamentalCycle_eq_sum_pointBasisOne :
+    fundamentalCycle X =
+      ∑ η : genericPoints X, (genericMultiplicity X η.val : ℤ) • pointBasisOne X η.val := by
+  symm
   ext x
   rw [fundamentalCycle_apply]
   by_cases hx : x ∈ genericPoints X
@@ -73,14 +76,24 @@ private theorem capComponent_eq_section (δ : CycleDimensionFunction X) (k : ℤ
   rw [lineBundleChowClass_eq_section _ _ (sectionOnComponent s η) h]
   rfl
 
+/-- Purity grades the true fundamental cycle, including all generic lengths. -/
+theorem fundamentalCycle_mem_of_genericDegree (δ : CycleDimensionFunction X) (d : ℤ)
+    (hd : ∀ η : genericPoints X, δ.dim η.val = d) : fundamentalCycle X ∈ degreeCycles δ d := by
+  rw [fundamentalCycle_eq_sum_pointBasisOne]
+  apply AddSubgroup.sum_mem
+  intro η _
+  exact (degreeCycles δ d).zsmul_mem (pointBasisOne_mem_degree δ d η.val (hd η)) _
+
 /-- The cap of the true multiplicity-weighted fundamental cycle is represented
 by the section on its reduced components with exactly those multiplicities. -/
 theorem lineBundleCapCycles_fundamental (δ : CycleDimensionFunction X) (k : ℤ)
     (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤)) (h : ∀ η, sectionOnComponent s η ≠ 0)
-    (hd : ∀ η : genericPoints X, δ.dim η.val = k+1) (hY : fundamentalCycle X ∈ degreeCycles δ (k+1))
-    (hZ : fundamentalSectionIntersection hM s h ∈ degreeCycles δ k) :
-    lineBundleCapCycles δ k hM ⟨fundamentalCycle X,hY⟩ =
-      QuotientAddGroup.mk (⟨fundamentalSectionIntersection hM s h,hZ⟩ : degreeCycles δ k) := by
+    (hd : ∀ η : genericPoints X, δ.dim η.val = k+1) :
+    lineBundleCapCycles δ k hM ⟨fundamentalCycle X,fundamentalCycle_mem_of_genericDegree δ (k+1) hd⟩ =
+      QuotientAddGroup.mk (⟨fundamentalSectionIntersection hM s h,
+        by simpa using fundamentalSectionIntersection_mem δ (k+1) hd hM s h⟩ : degreeCycles δ k) := by
+  have hY := fundamentalCycle_mem_of_genericDegree δ (k+1) hd
+  have hZ : fundamentalSectionIntersection hM s h ∈ degreeCycles δ k := by simpa using fundamentalSectionIntersection_mem δ (k+1) hd hM s h
   let q := QuotientAddGroup.mk' (rationalEquivalences δ k)
   let ηcycle (η : genericPoints X) : degreeCycles δ (k+1) :=
     ⟨pointBasisOne X η.val,pointBasisOne_mem_degree δ _ _ (hd η)⟩
@@ -91,7 +104,7 @@ theorem lineBundleCapCycles_fundamental (δ : CycleDimensionFunction X) (k : ℤ
     apply Subtype.ext
     change fundamentalCycle X = (degreeCycles δ (k+1)).subtype _
     simp only [map_sum,map_zsmul]
-    exact cycleSum_fundamental.symm
+    exact fundamentalCycle_eq_sum_pointBasisOne
   have hz : (⟨fundamentalSectionIntersection hM s h,hZ⟩ : degreeCycles δ k) =
       ∑ η : genericPoints X, (genericMultiplicity X η.val : ℤ) • cut η := by
     apply Subtype.ext
