@@ -20,6 +20,8 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
+open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Marginal
+
 set_option backward.isDefEq.respectTransparency false
 
 variable (p : ℕ) [Fact p.Prime]
@@ -94,8 +96,8 @@ theorem artinSchreierWittConnecting_reduction [IsSepClosed L]
   rw [nativeConnecting_natural_int hn hm φ hAn hBn hAm hBm]
   congr 1
   apply Subtype.ext
-  change TruncatedWittVector.truncate h (truncatedWittMap n (algebraMap K L) a) =
-    truncatedWittMap m (algebraMap K L) (TruncatedWittVector.truncate h a)
+  change TruncatedWittVector.truncate h (WittPacking.map (q := p) (e := n) (algebraMap K L) a) =
+    WittPacking.map (q := p) (e := m) (algebraMap K L) (TruncatedWittVector.truncate h a)
   exact truncate_truncatedWittMap h (algebraMap K L) a
 
 /-- The canonical H1 comparison intertwines cyclic reduction and Witt

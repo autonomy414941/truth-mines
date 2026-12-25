@@ -19,6 +19,8 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
+open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Marginal
+
 set_option backward.isDefEq.respectTransparency false
 
 variable (p : ℕ) [Fact p.Prime]
@@ -31,11 +33,12 @@ local notation "V" n => truncatedWittGaloisRep (K := K) (L := L) p n
 /-- Fixed vectors are exactly Witt vectors over the base field, with
 their true Witt addition. -/
 def truncatedWittBaseInvariantsEquiv (n : ℕ) : W n K ≃ₗ[ℤ] (V n).ρ.invariants := by
-  let j := truncatedWittMap (p := p) n (algebraMap K L)
+  let j := WittPacking.map (q := p) (e := n) (algebraMap K L)
   let f : W n K →+ (V n).ρ.invariants :=
     { toFun := fun x => ⟨j x,fun g => by
-        change truncatedWittMap n g.toRingHom (j x) = j x
+        change WittPacking.map (q := p) (e := n) g.toRingHom (j x) = j x
         ext i
+        simp only [j,WittPacking.coeff_map]
         change g (algebraMap K L (x.coeff i)) = algebraMap K L (x.coeff i)
         exact g.commutes _⟩
       map_zero' := by apply Subtype.ext; exact map_zero j
@@ -49,12 +52,17 @@ def truncatedWittBaseInvariantsEquiv (n : ℕ) : W n K ≃ₗ[ℤ] (V n).ρ.inva
     have hx (i : Fin n) : ∀ g : AG,
         g (TruncatedWittVector.coeff (p := p) i (x.val : W n L)) = TruncatedWittVector.coeff (p := p) i (x.val : W n L) := by
       intro g
-      exact congrArg (fun y : W n L => y.coeff i) (x.prop g)
+      have hh := congrArg (fun y : W n L => y.coeff i) (x.prop g)
+      change (WittPacking.map (q := p) (e := n) g.toRingHom x.val).coeff i = (x.val : W n L).coeff i at hh
+      rw [WittPacking.coeff_map] at hh
+      exact hh
     choose a ha using fun i =>
       (InfiniteGalois.mem_range_algebraMap_iff_fixed (k := K) (K := L) (TruncatedWittVector.coeff (p := p) i (x.val : W n L))).2 (hx i)
     refine ⟨TruncatedWittVector.mk p a,Subtype.ext ?_⟩
     apply TruncatedWittVector.ext
     intro i
+    change (WittPacking.map (q := p) (e := n) (algebraMap K L) (TruncatedWittVector.mk p a)).coeff i = (x.val : W n L).coeff i
+    rw [WittPacking.coeff_map,TruncatedWittVector.coeff_mk]
     exact ha i
 
 variable [CharP L p]
@@ -70,9 +78,9 @@ def truncatedWittPrimeHom (n : ℕ) : (F n) ⟶ (V n) :=
       apply LinearMap.ext
       intro a
       change truncatedWittPrimeInclusion p n a =
-        truncatedWittMap n g.toRingHom (truncatedWittPrimeInclusion p n a)
+        WittPacking.map (q := p) (e := n) g.toRingHom (truncatedWittPrimeInclusion p n a)
       let f : ZMod (p^n) →+* W n L := truncatedWittPrimeInclusion p n
-      have he : f = (truncatedWittMap n g.toRingHom).comp f := RingHom.ext_zmod _ _
+      have he : f = (WittPacking.map (q := p) (e := n) g.toRingHom).comp f := RingHom.ext_zmod _ _
       exact congrArg (fun u : ZMod (p^n) →+* W n L => u a) he }
 
 /-- The canonical equivariant Artin–Schreier–Witt difference. -/
@@ -94,8 +102,8 @@ theorem truncatedWittDifference_invariants (n : ℕ) (a : W n K) :
       (truncatedWittBaseInvariantsEquiv (K := K) (L := L) p n a) =
       truncatedWittBaseInvariantsEquiv (K := K) (L := L) p n (truncatedWittDifference p n a) := by
   apply Subtype.ext
-  change truncatedWittDifference p n (truncatedWittMap n (algebraMap K L) a) =
-    truncatedWittMap n (algebraMap K L) (truncatedWittDifference p n a)
+  change truncatedWittDifference p n (WittPacking.map (q := p) (e := n) (algebraMap K L) a) =
+    WittPacking.map (q := p) (e := n) (algebraMap K L) (truncatedWittDifference p n a)
   exact truncatedWittDifference_map p n (algebraMap K L) a
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology

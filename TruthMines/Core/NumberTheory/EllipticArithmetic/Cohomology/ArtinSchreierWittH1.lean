@@ -19,6 +19,8 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
+open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Marginal
+
 set_option backward.isDefEq.respectTransparency false
 
 variable (p : ℕ) [Fact p.Prime]
@@ -54,7 +56,7 @@ private theorem artinSchreierWittSequence_exact_of_base
   · apply (Rep.mono_iff_injective _).2
     change Function.Injective (truncatedWittPrimeInclusion (R := L) p n)
     let f : ZMod p →+* L := ZMod.castHom (m := p) (n := p) (by rfl) L
-    have hf : Function.Injective (truncatedWittMap (p := p) n f) := truncatedWittMap_injective (p := p) n f f.injective
+    have hf : Function.Injective (WittPacking.map (q := p) (e := n) f) := truncatedWittMap_injective (p := p) n f f.injective
     exact hf.comp (TruncatedWittVector.zmodEquivTrunc p n).injective
   · exact (Rep.epi_iff_surjective _).2 (truncatedWittDifference_surjective_of_base p hAS n)
 
@@ -73,14 +75,14 @@ variable [CharP K p]
 variable (n : ℕ)
 
 local notation "S" => artinSchreierWittSequence (K := K) (L := L) p n
-local notation "e" => truncatedWittBaseInvariantsEquiv (K := K) (L := L) p n
+local notation "baseE" => truncatedWittBaseInvariantsEquiv (K := K) (L := L) p n
 local notation "hA" => truncatedWittPrimeRep_orbit (K := K) (L := L) p n
 local notation "hB" => truncatedWittGaloisRep_orbit (K := K) (L := L) p n
 
 /-- The native connecting homomorphism, evaluated on actual Witt vectors
 over the base field. -/
 def artinSchreierWittConnecting (hS : (S).ShortExact) : W n K →ₗ[ℤ] nativeH1 (F n) :=
-  (nativeConnecting hS hA hB).comp (e).toLinearMap
+  (nativeConnecting hS hA hB).comp (baseE).toLinearMap
 
 theorem artinSchreierWittConnecting_surjective (hS : (S).ShortExact)
     (hvan : Subsingleton (nativeH1 (V n))) :
@@ -88,8 +90,8 @@ theorem artinSchreierWittConnecting_surjective (hS : (S).ShortExact)
   have he := (nativeConnecting_exact hS hA hB hB).2.1
   intro x
   obtain ⟨a,ha⟩ := (he x).1 (hvan.elim _ _)
-  refine ⟨(e).symm a,?_⟩
-  change nativeConnecting hS hA hB (e ((e).symm a)) = x
+  refine ⟨(baseE).symm a,?_⟩
+  change nativeConnecting hS hA hB (baseE ((baseE).symm a)) = x
   rwa [LinearEquiv.apply_symm_apply]
 
 theorem artinSchreierWittConnecting_ker (hS : (S).ShortExact) :
@@ -99,15 +101,15 @@ theorem artinSchreierWittConnecting_ker (hS : (S).ShortExact) :
   ext a
   constructor
   · intro ha
-    change nativeConnecting hS hA hB (e a) = 0 at ha
-    obtain ⟨b,hb⟩ := (he (e a)).1 ha
-    refine ⟨(e).symm b,(e).injective ?_⟩
+    change nativeConnecting hS hA hB (baseE a) = 0 at ha
+    obtain ⟨b,hb⟩ := (he (baseE a)).1 ha
+    refine ⟨(baseE).symm b,(baseE).injective ?_⟩
     rw [← truncatedWittDifference_invariants,LinearEquiv.apply_symm_apply]
     exact hb
   · rintro ⟨b,rfl⟩
-    change nativeConnecting hS hA hB (e (truncatedWittDifference p n b)) = 0
+    change nativeConnecting hS hA hB (baseE (truncatedWittDifference p n b)) = 0
     apply (he _).2
-    exact ⟨e b,truncatedWittDifference_invariants p n b⟩
+    exact ⟨baseE b,truncatedWittDifference_invariants p n b⟩
 
 /-- Artin–Schreier–Witt theory: over a characteristic-p field, the
 actual continuous H1 with constant Z/(p^n) coefficients is the
@@ -129,13 +131,13 @@ theorem artinSchreierWittH1Equiv_mk [IsSepClosed L] (a : W n K) :
 
 private theorem artinSchreierWittConnecting_cocycle_aux (hS : (S).ShortExact)
     (a : W n K) (b : W n L)
-    (hb : truncatedWittDifference p n b = truncatedWittMap n (algebraMap K L) a) :
+    (hb : truncatedWittDifference p n b = WittPacking.map (q := p) (e := n) (algebraMap K L) a) :
     ∃ z : groupCohomology.cocycles₁ (F n),
       (∀ g : AG, truncatedWittPrimeInclusion p n (z g) =
-        truncatedWittMap n g.toRingHom b - b) ∧
+        WittPacking.map (q := p) (e := n) g.toRingHom b - b) ∧
       groupCohomology.H1π (F n) z =
         (discreteH1Comparison (F n) hA (artinSchreierWittConnecting p n hS a)).val := by
-  let f := e a
+  let f := baseE a
   have hb' : (S).g.hom b = f.val := hb
   have hgb (g : AG) : (S).g.hom ((V n).ρ g b-b) = 0 := by
     rw [map_sub]
@@ -165,10 +167,10 @@ private theorem artinSchreierWittConnecting_cocycle_aux (hS : (S).ShortExact)
 /-- The canonical quotient class has the actual Witt root-cocycle
 representative g ↦ g(b)−b whenever F(b)−b is the base Witt vector. -/
 theorem artinSchreierWittH1Equiv_cocycle [IsSepClosed L] (a : W n K) (b : W n L)
-    (hb : truncatedWittDifference p n b = truncatedWittMap n (algebraMap K L) a) :
+    (hb : truncatedWittDifference p n b = WittPacking.map (q := p) (e := n) (algebraMap K L) a) :
     ∃ z : groupCohomology.cocycles₁ (F n),
       (∀ g : AG, truncatedWittPrimeInclusion p n (z g) =
-        truncatedWittMap n g.toRingHom b - b) ∧
+        WittPacking.map (q := p) (e := n) g.toRingHom b - b) ∧
       groupCohomology.H1π (F n) z =
         (discreteH1Comparison (F n) hA
           (artinSchreierWittH1Equiv (K := K) (L := L) p n (Submodule.Quotient.mk a))).val := by

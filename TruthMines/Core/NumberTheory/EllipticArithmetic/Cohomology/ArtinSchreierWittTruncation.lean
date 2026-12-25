@@ -4,6 +4,7 @@ module
 public import Mathlib.RingTheory.WittVector.Compare
 public import Mathlib.RingTheory.WittVector.Verschiebung
 public import Mathlib.RingTheory.WittVector.Frobenius
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Marginal.WittPacking
 
 /-!
 # The native truncated Witt-vector filtration
@@ -17,79 +18,43 @@ and Verschiebung give the natural additive short exact sequence.
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
+open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Marginal
+
 variable {p : ℕ} [Fact p.Prime]
 variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
 
 local notation "W" => TruncatedWittVector p
 
-private def truncatedMapFun (n : ℕ) (f : R →+* S) (x : W n R) : W n S :=
-  TruncatedWittVector.mk p (fun i => f (x.coeff i))
-
-private theorem truncatedMapFun_truncate (n : ℕ) (f : R →+* S)
-    (x : WittVector p R) :
-    truncatedMapFun n f (WittVector.truncate n x) =
-      WittVector.truncate n (WittVector.map f x) := by
-  ext i
-  simp [truncatedMapFun,WittVector.map_coeff]
-
-/-- The coefficientwise map of the actual truncated Witt-vector rings. -/
-def truncatedWittMap (n : ℕ) (f : R →+* S) : W n R →+* W n S where
-  toFun := fun x => TruncatedWittVector.mk p (fun i => f (x.coeff i))
-  map_zero' := by
-    change truncatedMapFun n f 0 = 0
-    rw [← map_zero (WittVector.truncate (p := p) (R := R) n),
-      truncatedMapFun_truncate,map_zero,map_zero]
-  map_one' := by
-    change truncatedMapFun n f 1 = 1
-    rw [← map_one (WittVector.truncate (p := p) (R := R) n),
-      truncatedMapFun_truncate,map_one,map_one]
-  map_add' := by
-    intro x y
-    change truncatedMapFun n f (x+y) = truncatedMapFun n f x + truncatedMapFun n f y
-    obtain ⟨x,rfl⟩ := WittVector.truncate_surjective (p := p) n R x
-    obtain ⟨y,rfl⟩ := WittVector.truncate_surjective (p := p) n R y
-    rw [← map_add,truncatedMapFun_truncate,map_add,map_add,
-      truncatedMapFun_truncate,truncatedMapFun_truncate]
-  map_mul' := by
-    intro x y
-    change truncatedMapFun n f (x*y) = truncatedMapFun n f x * truncatedMapFun n f y
-    obtain ⟨x,rfl⟩ := WittVector.truncate_surjective (p := p) n R x
-    obtain ⟨y,rfl⟩ := WittVector.truncate_surjective (p := p) n R y
-    rw [← map_mul,truncatedMapFun_truncate,map_mul,map_mul,
-      truncatedMapFun_truncate,truncatedMapFun_truncate]
-
-@[simp]
-theorem truncatedWittMap_coeff (n : ℕ) (f : R →+* S) (x : W n R) (i : Fin n) :
-    (truncatedWittMap (p := p) n f x).coeff i = f (x.coeff i) := rfl
-
 theorem truncatedWittMap_comp (n : ℕ) (f : R →+* S) (g : S →+* T) :
-    truncatedWittMap (p := p) n (g.comp f) =
-      (truncatedWittMap n g).comp (truncatedWittMap n f) := by
+    WittPacking.map (q := p) (e := n) (g.comp f) =
+      (WittPacking.map (q := p) (e := n) g).comp (WittPacking.map (q := p) (e := n) f) := by
   ext x i
-  simp only [truncatedWittMap_coeff,RingHom.comp_apply]
+  simp only [WittPacking.coeff_map,RingHom.comp_apply]
 
 theorem truncatedWittMap_id (n : ℕ) :
-    truncatedWittMap (p := p) n (RingHom.id R) = RingHom.id (W n R) := by
+    WittPacking.map (q := p) (e := n) (RingHom.id R) = RingHom.id (W n R) := by
   ext x i
-  rfl
+  simp only [WittPacking.coeff_map,RingHom.id_apply]
 
 theorem truncatedWittMap_injective (n : ℕ) (f : R →+* S) (hf : Function.Injective f) :
-    Function.Injective (truncatedWittMap (p := p) n f) := by
+    Function.Injective (WittPacking.map (q := p) (e := n) f) := by
   intro x y h
   ext i
-  exact hf (congrArg (fun z : W n S => z.coeff i) h)
+  apply hf
+  simpa only [WittPacking.coeff_map] using congrArg (fun z : W n S => z.coeff i) h
 
 theorem truncatedWittMap_truncate (n : ℕ) (f : R →+* S) (x : WittVector p R) :
-    truncatedWittMap n f (WittVector.truncate n x) =
-      WittVector.truncate n (WittVector.map f x) :=
-  truncatedMapFun_truncate n f x
+    WittPacking.map (q := p) (e := n) f (WittVector.truncate n x) =
+      WittVector.truncate n (WittVector.map f x) := by
+  ext i
+  simp only [WittPacking.coeff_map,WittVector.coeff_truncate,WittVector.map_coeff]
 
 theorem truncate_truncatedWittMap {m n : ℕ} (h : m ≤ n) (f : R →+* S) (x : W n R) :
-    TruncatedWittVector.truncate h (truncatedWittMap n f x) =
-      truncatedWittMap m f (TruncatedWittVector.truncate h x) := by
+    TruncatedWittVector.truncate h (WittPacking.map (q := p) (e := n) f x) =
+      WittPacking.map (q := p) (e := m) f (TruncatedWittVector.truncate h x) := by
   ext i
-  rw [TruncatedWittVector.coeff_truncate,truncatedWittMap_coeff,
-    truncatedWittMap_coeff,TruncatedWittVector.coeff_truncate]
+  rw [TruncatedWittVector.coeff_truncate,WittPacking.coeff_map,
+    WittPacking.coeff_map,TruncatedWittVector.coeff_truncate]
 
 private def truncatedVFun (n : ℕ) (x : W n R) : W (n+1) R :=
   TruncatedWittVector.mk p (Fin.cases 0 (fun i => x.coeff i))
@@ -174,14 +139,16 @@ theorem truncatedVerschiebung_exact (n : ℕ) (x : W (n+1) R) :
     rfl
 
 theorem truncatedWittMap_verschiebung (n : ℕ) (f : R →+* S) (x : W n R) :
-    truncatedWittMap (n+1) f (truncatedVerschiebung n x) =
-      truncatedVerschiebung n (truncatedWittMap n f x) := by
+    WittPacking.map (q := p) (e := (n+1)) f (truncatedVerschiebung n x) =
+      truncatedVerschiebung n (WittPacking.map (q := p) (e := n) f x) := by
   ext i
   refine Fin.cases ?_ (fun j => ?_) i
   · simp
   · simp
 
 theorem truncatedWittMap_firstCoeff (n : ℕ) (f : R →+* S) (x : W (n+1) R) :
-    truncatedFirstCoeff n (truncatedWittMap (n+1) f x) = f (truncatedFirstCoeff n x) := rfl
+    truncatedFirstCoeff n (WittPacking.map (q := p) (e := (n+1)) f x) = f (truncatedFirstCoeff n x) := by
+  change (WittPacking.map (q := p) (e := n+1) f x).coeff 0 = f (x.coeff 0)
+  exact WittPacking.coeff_map f x 0
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology

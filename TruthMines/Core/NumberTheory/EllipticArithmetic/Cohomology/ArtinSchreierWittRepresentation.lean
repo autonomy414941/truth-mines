@@ -20,6 +20,8 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
+open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Marginal
+
 set_option backward.isDefEq.respectTransparency false
 
 variable (p : ℕ) [Fact p.Prime]
@@ -30,12 +32,18 @@ local notation "W" => TruncatedWittVector p
 
 /-- The actual coordinatewise Galois action on length-n Witt vectors. -/
 def truncatedWittGaloisAction (n : ℕ) : Representation ℤ AG (W n L) where
-  toFun g := (truncatedWittMap (p := p) n g.toRingHom).toAddMonoidHom.toIntLinearMap
+  toFun g := (WittPacking.map (q := p) (e := n) g.toRingHom).toAddMonoidHom.toIntLinearMap
   map_one' := by
     ext x i
+    change (WittPacking.map (q := p) (e := n) (1 : AG).toRingHom x).coeff i = x.coeff i
+    rw [WittPacking.coeff_map]
     rfl
   map_mul' g h := by
     ext x i
+    change (WittPacking.map (q := p) (e := n) (g*h).toRingHom x).coeff i =
+      (WittPacking.map (q := p) (e := n) g.toRingHom
+        (WittPacking.map (q := p) (e := n) h.toRingHom x)).coeff i
+    rw [WittPacking.coeff_map,WittPacking.coeff_map,WittPacking.coeff_map]
     rfl
 
 abbrev truncatedWittGaloisRep (n : ℕ) : Rep.{0,0,0} ℤ AG :=
@@ -47,7 +55,7 @@ local notation "V" n => truncatedWittGaloisRep (K := K) (L := L) p n
 theorem truncatedWittGaloisRep_orbit (n : ℕ) (a : V n) :
     IsLocallyConstant (fun g : AG => (V n).ρ g a) := by
   change W n L at a
-  change IsLocallyConstant (fun g : AG => truncatedWittMap n g.toRingHom a)
+  change IsLocallyConstant (fun g : AG => WittPacking.map (q := p) (e := n) g.toRingHom a)
   apply (IsLocallyConstant.iff_eventually_eq _).2
   intro g
   have h : ∀ᶠ h : AG in nhds g, ∀ i : Fin n, h (a.coeff i) = g (a.coeff i) := by
@@ -56,6 +64,8 @@ theorem truncatedWittGaloisRep_orbit (n : ℕ) (a : V n) :
     exact eventually_krull_apply_eq (Algebra.IsAlgebraic.isAlgebraic (a.coeff i)) g
   filter_upwards [h] with h hh
   ext i
+  rw [WittPacking.coeff_map,WittPacking.coeff_map]
+  change h (a.coeff i) = g (a.coeff i)
   exact hh i
 
 /-- Equivariant Verschiebung on the actual additive Witt modules. -/

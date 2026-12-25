@@ -31,7 +31,9 @@ or of an infinite, topological Witt-vector comparison.
 ## Modules and principal declarations
 
 - [ArtinSchreierWittTruncation.lean](ArtinSchreierWittTruncation.lean):
-  native coefficientwise ring maps, truncated Verschiebung, and the
+  directly reuses the existing `WittPacking.map` and `coeff_map`
+  (generalized in place to arbitrary source and target universes),
+  proves their functorial and truncation properties, truncated Verschiebung, and the
   first coordinate ring map preserving actual Witt arithmetic.
   `truncatedVerschiebung_exact` proves the exact length filtration.
 - [ArtinSchreierWittRepresentation.lean](ArtinSchreierWittRepresentation.lean):
@@ -66,7 +68,10 @@ or of an infinite, topological Witt-vector comparison.
   `artinSchreierWittH1Equiv_reduction` give naturality for the true
   reduction of cyclic coefficients and Witt truncation.
 
-The proof uses only the native Witt-vector operations and their
+The proof reuses the existing coefficientwise truncated-ring map in
+`WittPacking`; its original implementation is unchanged, with only
+source and target universes generalized. No duplicate map definition or
+coefficient lemma remains. The proof uses the native Witt-vector operations and their
 truncations, the existing prime-field Witt comparison, the existing
 continuous representations, exact sequences and connecting map,
 and the adopted additive Artin–Schreier theorem. For arbitrary
