@@ -1,8 +1,8 @@
 # `quintic-artin-p7` — Finite-Field $\mathbb{F}_7$ Quinary Tournament Obstruction Certificate
 
 This certificate family discharges the finite-field predicate
-`TruthMines.PadicQuinticArtin.QuinaryCanonicalFaceObstruction7` used in
-`TruthMines/PadicQuinticArtin/Main.lean` (`padic_quintic_artin_seven_of_certificate`) to prove
+`TruthMines.Results.PadicQuinticArtin.QuinaryCanonicalFaceObstruction7` used in
+`TruthMines/Results/PadicQuinticArtin/Solution.lean` (`padic_quintic_artin_seven_of_certificate`) to prove
 Emil Artin's conjecture for homogeneous quintic forms ($d = 5$) in $N \ge 26 = 5^2 + 1$ variables
 over $\mathbb{Q}_7$.
 
