@@ -33,7 +33,7 @@ def NormalCoordinates.conormalBasis : Module.Basis (Fin n) B I.Cotangent :=
   Module.Basis.mk c.independent (cotangent_span_of_generators I c.generators c.span_eq).ge
 
 @[simp] theorem NormalCoordinates.conormalBasis_apply (i : Fin n) :
-    c.conormalBasis i = I.toCotangent (c.generators i) := Module.Basis.mk_apply .. 
+    c.conormalBasis i = I.toCotangent (c.generators i) := Module.Basis.mk_apply ..
 
 /-- The actual conormal module is free of the correct rank for a regular immersion, including
 nonreduced bases and nonreduced centres. -/
