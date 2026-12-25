@@ -163,6 +163,61 @@ private theorem inflation_restriction_exact
 
 end AlgebraicComparison
 
+section GeneralDiscreteLift
+
+open CategoryTheory TopRep ContRepresentation
+
+universe v w
+variable {k : Type u} {G : Type v} [CommRing k] [TopologicalSpace k] [Group G]
+  [TopologicalSpace G]
+
+/-- The underlying algebraic representation of a topological representation. -/
+abbrev underlyingRep (A : TopRep.{w,u,v} k G) : Rep.{w,u,v} k G :=
+  Rep.of A.ρ.toRepresentation
+
+variable [DiscreteTopology k]
+
+/-- Equip a representation over a discrete coefficient ring with the
+discrete topology on its coefficient module. -/
+def discreteTopRep (A : Rep.{w,u,v} k G) : TopRep.{w,u,v} k G := by
+  letI : TopologicalSpace A.V := ⊥
+  letI : DiscreteTopology A.V := ⟨rfl⟩
+  letI : ContinuousSMul k A.V := ⟨continuous_of_discreteTopology⟩
+  refine TopRep.of (X := A.V)
+    ⟨{toFun := fun g => ⟨A.ρ g, continuous_of_discreteTopology⟩,
+       map_one' := ?_, map_mul' := ?_}⟩
+  · ext x
+    change A.ρ 1 x = x
+    rw [map_one]
+    rfl
+  · intro x y
+    ext a
+    change A.ρ (x*y) a = A.ρ x (A.ρ y a)
+    rw [map_mul]
+    rfl
+
+instance (A : Rep.{w,u,v} k G) : DiscreteTopology (discreteTopRep A) := ⟨rfl⟩
+
+theorem discreteTopRep_action_continuous (A : Rep.{w,u,v} k G)
+    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
+    Continuous (fun z : G × discreteTopRep A => (discreteTopRep A).ρ z.1 z.2) :=
+  continuous_prod_of_discrete_right.2 (fun a =>
+    (show IsLocallyConstant (fun g => (discreteTopRep A).ρ g a) from horbit a).continuous)
+
+/-- Regard an equivariant linear map of discrete modules as a morphism
+of topological representations. -/
+def discreteTopHom {H : Type v} [Group H] {f : H →* G} {X : Rep.{w,u,v} k G} {Y : Rep.{w,u,v} k H}
+    (φ : Rep.res f X ⟶ Y) : TopRep.res f (discreteTopRep X) ⟶ discreteTopRep Y := by
+  let ℓ : TopRep.res f (discreteTopRep X) →L[k] discreteTopRep Y :=
+    ⟨φ.hom.toLinearMap, continuous_of_discreteTopology⟩
+  let η : (TopRep.res f (discreteTopRep X)).ρ →ⁱL (discreteTopRep Y).ρ :=
+    ⟨ℓ, fun g => ContinuousLinearMap.ext
+      (LinearMap.congr_fun (φ.hom.isIntertwining' g))⟩
+  exact ConcreteCategory.ofHom (C := TopRep.{w,u,v} k H)
+    (X := TopRep.res f (discreteTopRep X)) (Y := discreteTopRep Y) η
+
+end GeneralDiscreteLift
+
 section NativeContinuous
 
 open CategoryTheory TopRep ContRepresentation
@@ -170,10 +225,6 @@ open scoped Topology
 
 variable {k G : Type u} [CommRing k] [TopologicalSpace k] [Group G]
   [TopologicalSpace G] [IsTopologicalGroup G]
-
-/-- The underlying algebraic representation of a topological representation. -/
-abbrev underlyingRep (A : TopRep k G) : Rep k G :=
-  Rep.of A.ρ.toRepresentation
 
 /-- Inhomogeneous cocycles continuous for the actual coefficient topology. -/
 def topologicalCocycles (A : TopRep k G) : Submodule k
@@ -603,45 +654,6 @@ section DiscreteLift
 
 variable [DiscreteTopology k] {H : Type u} [Group H] [TopologicalSpace H]
 
-/-- Equip a representation over a discrete coefficient ring with the
-discrete topology on its coefficient module. -/
-def discreteTopRep (A : Rep.{u,u,u} k G) : TopRep.{u,u,u} k G := by
-  letI : TopologicalSpace A.V := ⊥
-  letI : DiscreteTopology A.V := ⟨rfl⟩
-  letI : ContinuousSMul k A.V := ⟨continuous_of_discreteTopology⟩
-  refine TopRep.of (X := A.V)
-    ⟨{toFun := fun g => ⟨A.ρ g, continuous_of_discreteTopology⟩,
-       map_one' := ?_, map_mul' := ?_}⟩
-  · ext x
-    change A.ρ 1 x = x
-    rw [map_one]
-    rfl
-  · intro x y
-    ext a
-    change A.ρ (x*y) a = A.ρ x (A.ρ y a)
-    rw [map_mul]
-    rfl
-
-instance (A : Rep.{u,u,u} k G) : DiscreteTopology (discreteTopRep A) := ⟨rfl⟩
-
-omit [IsTopologicalGroup G] in
-theorem discreteTopRep_action_continuous (A : Rep.{u,u,u} k G)
-    (horbit : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
-    Continuous (fun z : G × discreteTopRep A => (discreteTopRep A).ρ z.1 z.2) :=
-  continuous_prod_of_discrete_right.2 (fun a =>
-    (show IsLocallyConstant (fun g => (discreteTopRep A).ρ g a) from horbit a).continuous)
-
-/-- Regard an equivariant linear map of discrete modules as a morphism
-of topological representations. -/
-def discreteTopHom {f : H →* G} {X : Rep.{u,u,u} k G} {Y : Rep.{u,u,u} k H}
-    (φ : Rep.res f X ⟶ Y) : TopRep.res f (discreteTopRep X) ⟶ discreteTopRep Y := by
-  let ℓ : TopRep.res f (discreteTopRep X) →L[k] discreteTopRep Y :=
-    ⟨φ.hom.toLinearMap, continuous_of_discreteTopology⟩
-  let η : (TopRep.res f (discreteTopRep X)).ρ →ⁱL (discreteTopRep Y).ρ :=
-    ⟨ℓ, fun g => ContinuousLinearMap.ext
-      (LinearMap.congr_fun (φ.hom.isIntertwining' g))⟩
-  exact ConcreteCategory.ofHom (C := TopRep.{u,u,u} k H)
-    (X := TopRep.res f (discreteTopRep X)) (Y := discreteTopRep Y) η
 
 section
 
