@@ -274,7 +274,10 @@ four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.
 It connects the exact product link Haar measure to the existing
 abstract Kotecký--Preiss expansion, with a common nonzero complex disk,
 an explicit surface estimate for arbitrary positive anisotropic periods,
-and the exact real-log and unshifted-action normalization.
+and the exact real-log and unshifted-action normalization. Its marked
+Haar polymer expansion and Vitali–Porter theorem also yield the genuine
+analytic thermodynamic limit for every continuous finite-link observable,
+via the existing real Wilson weak convergence.
 
 [`TimeReflectionAction.lean`](TimeReflectionAction.lean) gives the existing
 site-plane time reflection, Wilson action invariance, and even-time half-torus

@@ -121,22 +121,23 @@ theorem rooted_weight_sum_le [DecidableRel G.Adj] (D : ℕ)
       exact (summable_geometric_of_lt_one (mul_nonneg (sq_nonneg _) hq) hSmall).sum_le_tsum _
         (fun n _=>pow_nonneg (mul_nonneg (sq_nonneg _) hq) _)
 
-private def closedNeighbors [DecidableRel G.Adj] (P : ConnectedPolymer G) : Finset V :=
-  P.val.biUnion fun p=>insert p (G.neighborFinset p)
+/-- Closed neighbor set of a finite occupied support. -/
+def closedNeighborSet [DecidableRel G.Adj] (S : Finset V) : Finset V :=
+  S.biUnion fun p=>insert p (G.neighborFinset p)
 
-private theorem closedNeighbors_card [DecidableRel G.Adj] (D : ℕ)
-    (hD : ∀ r,G.degree r≤D) (P : ConnectedPolymer G) :
-    (closedNeighbors G P).card≤(D+1)*P.val.card := by
-  rw [closedNeighbors]
+theorem card_closedNeighborSet [DecidableRel G.Adj] (D : ℕ)
+    (hD : ∀ r,G.degree r≤D) (S : Finset V) :
+    (closedNeighborSet G S).card≤(D+1)*S.card := by
+  rw [closedNeighborSet]
   calc
-    _≤∑ p∈P.val,(insert p (G.neighborFinset p)).card := Finset.card_biUnion_le
-    _≤∑ _p∈P.val,(D+1) := Finset.sum_le_sum fun p _=>
+    _≤∑ p∈S,(insert p (G.neighborFinset p)).card := Finset.card_biUnion_le
+    _≤∑ _p∈S,(D+1) := Finset.sum_le_sum fun p _=>
       (Finset.card_insert_le p (G.neighborFinset p)).trans (Nat.add_le_add_right (hD p) 1)
     _=_ := by simp [mul_comm]
 
 private theorem incompatible_touches [DecidableRel G.Adj] (P Q : ConnectedPolymer G)
     (h : Q=P ∨ (incompatGraph G).Adj P Q) :
-    ∃ r∈closedNeighbors G P,r∈Q.val := by
+    ∃ r∈closedNeighborSet G P.val,r∈Q.val := by
   rcases h with hEq|h
   · subst Q
     obtain ⟨p,hp⟩ := polymer_nonempty G P
@@ -155,23 +156,19 @@ private theorem incompatible_touches [DecidableRel G.Adj] (P Q : ConnectedPolyme
       obtain ⟨p,hp,hq⟩ := hd
       exact ⟨p,Finset.mem_biUnion.mpr ⟨p,hp,Finset.mem_insert_self _ _⟩,hq⟩
 
-open Classical in
-/-- Uniform incompatibility sum. The extra factor (D+1)|P| charges
-every incompatible polymer to one root in the closed neighbor set of
-P, without sacrificing the geometric rooted estimate. -/
-theorem incompatible_weight_sum_le [DecidableRel G.Adj] (D : ℕ)
-    (hD : ∀ r,G.degree r≤D) (P : ConnectedPolymer G) (q : ℝ)
-    (hq : 0≤q) (hSmall : (D:ℝ)^2*q<1) :
-    (∑ Q∈Finset.univ.filter (fun Q=>Q=P ∨ (incompatGraph G).Adj P Q),q^Q.val.card)≤
-      ((D:ℝ)+1)*(P.val.card:ℝ)*q/(1-(D:ℝ)^2*q) := by
+/-- Charge each connected polymer in a family to a root which it
+contains. The resulting bound uses the actual connected-set
+geometric enumeration, with no factorial loss. -/
+theorem weight_sum_le_of_touches [DecidableRel G.Adj] (D : ℕ)
+    (hD : ∀ r,G.degree r≤D) (F : Finset (ConnectedPolymer G)) (R : Finset V)
+    (hTouch : ∀ Q∈F,∃ r∈R,r∈Q.val) (q : ℝ) (hq : 0≤q) (hSmall : (D:ℝ)^2*q<1) :
+    ∑ Q∈F,q^Q.val.card≤(R.card:ℝ)*(q/(1-(D:ℝ)^2*q)) := by
   classical
-  let F := Finset.univ.filter (fun Q : ConnectedPolymer G=>Q=P ∨ (incompatGraph G).Adj P Q)
-  let R := closedNeighbors G P
   let w (Q : ConnectedPolymer G) := q^Q.val.card
   have hw (Q : ConnectedPolymer G) : 0≤w Q := pow_nonneg hq _
   have hCharge (Q : ConnectedPolymer G) (hQ : Q∈F) :
       w Q≤∑ v∈R,if v∈Q.val then w Q else 0 := by
-    obtain ⟨r,hr,hrQ⟩ := incompatible_touches G P Q ((Finset.mem_filter.mp hQ).2)
+    obtain ⟨r,hr,hrQ⟩ := hTouch Q hQ
     have h := Finset.single_le_sum (f:=fun v=>if v∈Q.val then w Q else 0)
       (fun v _=>by split_ifs <;> first | exact hw Q | exact le_rfl) hr
     simpa only [hrQ,if_true] using h
@@ -185,8 +182,26 @@ theorem incompatible_weight_sum_le [DecidableRel G.Adj] (D : ℕ)
       simp [rootedPolymers,Finset.sum_filter]
     _≤∑ _v∈R,q/(1-(D:ℝ)^2*q) := Finset.sum_le_sum fun v _=>rooted_weight_sum_le G D hD v q hq hSmall
     _=(R.card:ℝ)*(q/(1-(D:ℝ)^2*q)) := by simp
+
+open Classical in
+/-- Uniform incompatibility sum. The extra factor (D+1)|P| charges
+every incompatible polymer to one root in the closed neighbor set of
+P, without sacrificing the geometric rooted estimate. -/
+theorem incompatible_weight_sum_le [DecidableRel G.Adj] (D : ℕ)
+    (hD : ∀ r,G.degree r≤D) (P : ConnectedPolymer G) (q : ℝ)
+    (hq : 0≤q) (hSmall : (D:ℝ)^2*q<1) :
+    (∑ Q∈Finset.univ.filter (fun Q=>Q=P ∨ (incompatGraph G).Adj P Q),q^Q.val.card)≤
+      ((D:ℝ)+1)*(P.val.card:ℝ)*q/(1-(D:ℝ)^2*q) := by
+  classical
+  let F := Finset.univ.filter (fun Q : ConnectedPolymer G=>Q=P ∨ (incompatGraph G).Adj P Q)
+  let R := closedNeighborSet G P.val
+  have hTouch (Q : ConnectedPolymer G) (hQ : Q∈F) :
+      ∃ r∈R,r∈Q.val := incompatible_touches G P Q ((Finset.mem_filter.mp hQ).2)
+  calc
+    _ ≤ (R.card:ℝ)*(q/(1-(D:ℝ)^2*q)) :=
+      weight_sum_le_of_touches G D hD F R hTouch q hq hSmall
     _≤_ := by
-      have hR := closedNeighbors_card G D hD P
+      have hR := card_closedNeighborSet G D hD P.val
       have hR' : (R.card:ℝ)≤((D:ℝ)+1)*(P.val.card:ℝ) := by exact_mod_cast hR
       exact (mul_le_mul_of_nonneg_right hR' (div_nonneg hq (sub_nonneg.mpr hSmall.le))).trans_eq
         (by ring)

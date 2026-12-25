@@ -515,6 +515,21 @@ class LeanStaticCheckTest(unittest.TestCase):
         self.assertEqual([(f.line, f.severity) for f in rogue_findings], [(1, "error")])
         self.assertIn("Unapproved `TruthMines/Core/` subject directory `Physics`", rogue_findings[0].message)
 
+        non_math_container = (
+            "module\n"
+            "namespace TruthMines.Core.Data.Demo\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Data.Demo\n"
+        )
+        non_math_findings = cs.check_lean_static_text(non_math_container, "TruthMines/Core/Data/Demo.lean")
+        self.assertEqual([(f.line, f.severity) for f in non_math_findings], [(1, "error")])
+        self.assertIn("Unapproved `TruthMines/Core/` subject directory `Data`", non_math_findings[0].message)
+
+        self.assertTrue(
+            {"AlgebraicGeometry", "Dynamics", "Topology", "OperatorTheory"}.issubset(cs.CORE_SUBJECT_DIRS)
+        )
+        self.assertEqual(len(cs.CORE_SUBJECT_DIRS), 30)
+
         # Every approved subject directory passes the subject allowlist check.
         for subject in sorted(cs.CORE_SUBJECT_DIRS):
             sample = (

@@ -142,27 +142,51 @@ _LEAN_NS_STACK_ALLOW_RE = re.compile(
     r"^\s*(?:(?:(?:public|private|noncomputable)\s+)*section(?:\s|$)|(?:open|set_option|variable|universe|suppress_compilation)\b)"
 )
 
-CORE_SUBJECT_DIRS: frozenset[str] = frozenset(
+# Mathematical top-level directories of Mathlib v4.35.0
+# (excluding meta/tooling/container dirs: Basic, Control, Data, Deprecated,
+# Lean, Tactic, Testing, Util).
+MATHLIB_CORE_SUBJECT_DIRS: frozenset[str] = frozenset(
     {
         "Algebra",
+        "AlgebraicGeometry",
+        "AlgebraicTopology",
         "Analysis",
-        "Automata",
+        "CategoryTheory",
         "Combinatorics",
-        "Complexity",
-        "Distributed",
+        "Computability",
+        "Condensed",
+        "Dynamics",
         "FieldTheory",
-        "GameTheory",
         "Geometry",
+        "GroupTheory",
         "InformationTheory",
         "LinearAlgebra",
+        "Logic",
         "MeasureTheory",
+        "ModelTheory",
         "NumberTheory",
-        "OperatorTheory",
+        "Order",
         "Probability",
+        "RepresentationTheory",
         "RingTheory",
+        "SetTheory",
+        "Topology",
+    }
+)
+
+# Existing Truth Mines domain directories outside Mathlib's top-level layout.
+EXTRA_CORE_SUBJECT_DIRS: frozenset[str] = frozenset(
+    {
+        "Automata",
+        "Complexity",
+        "Distributed",
+        "GameTheory",
+        "OperatorTheory",
         "Verification",
     }
 )
+
+CORE_SUBJECT_DIRS: frozenset[str] = MATHLIB_CORE_SUBJECT_DIRS | EXTRA_CORE_SUBJECT_DIRS
 
 _NON_NEWLINE_RE = re.compile(r"[^\n]")
 _LEAN_CODE_TOKEN_RE = re.compile(r'--|/-|r#*"|"|\'')
