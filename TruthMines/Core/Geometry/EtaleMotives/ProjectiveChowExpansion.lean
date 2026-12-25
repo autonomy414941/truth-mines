@@ -69,14 +69,13 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))
 local instance noethExpansionFlag (n : ℕ) :
     AlgebraicGeometry.IsNoetherian (over (Index n) k s) := noetherianOverField (baseStructure (Index n) k s)
 
-theorem intrinsicExpansion_bijective (n : ℕ) :
-    Function.Bijective (Graded.expansion (overProjection (Index n) k s) s (baseStructure (Index n) k s) rfl
+theorem intrinsicExpansion_surjective (n : ℕ) :
+    Function.Surjective (Graded.expansion (overProjection (Index n) k s) s (baseStructure (Index n) k s) rfl
       (pure k s n) (relativeTwist_rankOne (Index n) k s)) := by
-  unfold Graded.expansion
-  rw [graded_pull_standard]
+  change Function.Surjective (Columns.sum n (flat k s n) (cap k s n))
   have H : (Columns.sum n (flat k s n) (cap k s n) : _ → _) = Flag.expansion (flat k s) (closed k s) n := by
     funext a; exact (Flag.expansion_eq_sum_powers (flat k s) (closed k s) (cap k s) (cap_flat k s) (cap_closed k s) n a).symm
-  exact H.symm ▸ familyExpansion_bijective k s n
+  exact H.symm ▸ familyExpansion_surjective k s n
 
 end StandardFlag
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace

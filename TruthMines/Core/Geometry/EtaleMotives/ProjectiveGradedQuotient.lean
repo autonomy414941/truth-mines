@@ -92,4 +92,38 @@ theorem mem_range_projMap (x : Proj 𝒜) :
     refine ⟨⟨J,hprime,hrel⟩,?_⟩
     exact ProjectiveSpectrum.ext hJ
 
+omit hf
+
+section
+variable {R : Type u} [CommRing R] (e : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map f)
+  (a : R →+* 𝒜 0) (b : R →+* ℬ 0) (hs : ∀ r, f (a r).val = (b r).val)
+
+include hs in
+private theorem scalar_on_chart (z : A) (r : R) :
+    HomogeneousLocalization.Away.map f z
+      (HomogeneousLocalization.fromZeroRingHom 𝒜 _ (a r)) =
+    HomogeneousLocalization.fromZeroRingHom ℬ _ (b r) := by
+  apply HomogeneousLocalization.val_injective
+  change Localization.mk (f (a r).val) _ = Localization.mk (b r).val _
+  rw [hs]; congr 1; exact Subtype.ext (map_one _)
+
+set_option backward.isDefEq.respectTransparency false in
+include hs in
+/-- Functoriality of the structural map to a common affine base when the
+graded map identifies its chosen scalar maps into the true degree-zero rings. -/
+theorem projMap_over_scalars :
+    Proj.map f e ≫ (Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom a)) =
+    Proj.toSpecZero ℬ ≫ Spec.map (CommRingCat.ofHom b) := by
+  apply (Proj.mapAffineOpenCover f e).openCover.hom_ext
+  intro z
+  let w : A := z.2.val
+  change Proj.awayι _ (f w) (f.2 z.2.property) z.1.property ≫
+    Proj.map f e ≫ (Proj.toSpecZero 𝒜 ≫ Spec.map (CommRingCat.ofHom a)) =
+    Proj.awayι _ (f w) (f.2 z.2.property) z.1.property ≫ Proj.toSpecZero ℬ ≫ Spec.map (CommRingCat.ofHom b)
+  rw [Proj.awayι_comp_map_assoc f e z.1.property w z.2.property,Proj.awayι_toSpecZero_assoc,Proj.awayι_toSpecZero_assoc]
+  simp only [← Spec.map_comp,← CommRingCat.ofHom_comp]
+  apply congrArg (fun φ ↦ Spec.map (CommRingCat.ofHom φ))
+  exact RingHom.ext fun r ↦ scalar_on_chart f a b hs w r
+end
+
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace

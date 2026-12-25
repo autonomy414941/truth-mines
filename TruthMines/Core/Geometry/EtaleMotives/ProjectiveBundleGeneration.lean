@@ -58,7 +58,7 @@ private theorem finiteCover_surjective (m : ℕ) {T X : Scheme.{u}}
 variable {T X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian T]
   (π : T ⟶ X) [IsProper π] [Flat π] (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [IsSeparated s]
   {M : T.Modules} (hM : IsRankOneSchemeModule M) (hr : FibersOfPureDimension π n)
-  (h : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ HasPolarizedChart n k π s M U.ι)
+  (h : IsPolarizedBundle n k π s M)
 
 include h in
 /-- The complete polarized projective bundle formula on simultaneously

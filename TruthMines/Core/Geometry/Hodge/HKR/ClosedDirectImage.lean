@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
+public import TruthMines.Core.Geometry.EtaleMotives.RingedSiteForget
 
 /-!
 # Exact direct image of modules under a closed embedding
@@ -31,25 +32,8 @@ set_option backward.isDefEq.respectTransparency.types false
 /-- Colimits of ringed-space modules are sheafified presheaf-module colimits;
 forgetting scalars preserves finite colimits. -/
 theorem forgetModuleSheaf_preservesFiniteColimits {X : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) :
-    PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R) := by
-  let A := PresheafOfModules.sheafification.{u} (𝟙 R.obj)
-  let U := SheafOfModules.toSheaf.{u} R
-  let B := SheafOfModules.forget.{u} R
-  let adj := PresheafOfModules.sheafificationAdjunction.{u} (𝟙 R.obj)
-  have ce : B ⋙ A ≅ 𝟭 _ := asIso adj.counit
-  have e := PresheafOfModules.sheafificationCompToSheaf.{u} (𝟙 R.obj)
-  constructor
-  intro J _ _
-  constructor
-  intro K
-  let K' := K ⋙ B
-  have : PreservesColimit K' (A ⋙ U) := preservesColimit_of_natIso K' e.symm
-  have : PreservesColimit (K' ⋙ A) U :=
-    preservesColimit_of_preserves_colimit_cocone
-      (isColimitOfPreserves A (colimit.isColimit K'))
-      (isColimitOfPreserves (A ⋙ U) (colimit.isColimit K'))
-  exact preservesColimit_of_iso_diagram U ((Functor.associator _ _ _) ≪≫
-    Functor.isoWhiskerLeft K ce ≪≫ K.rightUnitor)
+    PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R) :=
+  TruthMines.Core.Geometry.EtaleMotives.ringedSite_toAb_finiteColimits R
 
 variable {X Y : TopCat.{u}}
 

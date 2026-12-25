@@ -56,6 +56,6 @@ theorem HasPolarizedChart.surjective (H : HasPolarizedChart n k π s M j) (hM : 
   exact Graded.expansion_iso_surjective (overProjection (StandardFlag.Index n) k (j ≫ s)) (j ≫ s)
     (baseStructure (StandardFlag.Index n) k (j ≫ s)) rfl (StandardFlag.pure k (j ≫ s) n)
     (relativeTwist_rankOne (StandardFlag.Index n) k (j ≫ s)) e.hom _ he _ rfl hr
-    (isRankOneSchemeModule_pullback _ hM) hL (StandardFlag.intrinsicExpansion_bijective k (j ≫ s) n).2
+    (isRankOneSchemeModule_pullback _ hM) hL (StandardFlag.intrinsicExpansion_surjective k (j ≫ s) n)
 
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace

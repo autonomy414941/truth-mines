@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpaceChowFormula
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveFlagGeneration
 
 /-! # The hyperplane-power basis for relative projective space
 
@@ -38,27 +38,4 @@ theorem expansion_eq_sum_powers
 
 end Flag
 
-namespace StandardFlag
-universe u
-variable (k : Type u) [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s]
-  [AlgebraicGeometry.IsNoetherian X] [IsSeparated s]
-
-/-- The jth summand is formed by the actual positive hyperplane power
-c₁(O(1))^(n-j) applied to the geometric pullback of a class in CH_(p-j)(X). -/
-def hyperplanePower (n : ℕ) (p : ℤ) (j : Fin (n+1)) (a : Base k s (p-(j.val : ℤ))) :
-    Group k s n p :=
-  (cap k s n)^[n-j.val] (flat k s n (Pi.single (p-(j.val : ℤ)) a)) p
-
-/-- Stacks 42.36.2, split in every integral dimension. No smoothness,
-purity, algebraic closure, or characteristic assumption on the base. -/
-theorem chowEquiv_eq_sum_hyperplanePowers (n : ℕ) (p : ℤ) (a : Coefficients k s n p) :
-    chowEquiv k s n p a = ∑ j, hyperplanePower k s n p j (a j) := by
-  let A (j : Fin (n+1)) : ∀ q, Base k s q := Pi.single (p-(j.val : ℤ)) (a j)
-  have eq := Flag.expansion_eq_sum_powers (flat k s) (closed k s) (cap k s) (cap_flat k s) (cap_closed k s) n A
-  have h := congrFun eq p
-  rw [expansion_at,Finset.sum_apply] at h
-  change gradedExpansion k s n p a = _
-  simpa only [A,Pi.single_eq_same,hyperplanePower] using h
-
-end StandardFlag
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace

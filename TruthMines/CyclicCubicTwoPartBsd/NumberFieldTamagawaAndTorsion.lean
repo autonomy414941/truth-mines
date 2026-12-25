@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.CyclicCubicTwoPartBsd.Defs
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.HasseWeilLSeries
 public import TruthMines.CyclicCubicTwoPartBsd.CyclicCubicStructureAndClassOne
 public import TruthMines.CyclicCubicTwoPartBsd.CyclicCubicClassGroupAndKummerUnits
 import Mathlib.NumberTheory.NumberField.Discriminant.Different
@@ -1594,91 +1595,10 @@ theorem nonsingularReductionSubgroup_index_eq_one_of_hasGoodReduction
 
 end DVRMinimalEquivalence
 
-section AdicCompletionResidue
-
-noncomputable def adicCompletionResidueFieldEquiv
-    (A : Type*) [CommRing A] [IsDedekindDomain A]
-    (K : Type*) [Field K] [Algebra A K] [IsFractionRing A K]
-    (v : HeightOneSpectrum A) :
-    (A ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K) := by
-  let R_v := v.adicCompletionIntegers K
-  let K_v := v.adicCompletion K
-  let φ : A →+* IsLocalRing.ResidueField R_v :=
-    (IsLocalRing.residue R_v).comp (algebraMap A R_v)
-  have hker : RingHom.ker φ = v.asIdeal := by
-    ext a
-    rw [RingHom.mem_ker]
-    change IsLocalRing.residue R_v (algebraMap A R_v a) = 0 ↔ a ∈ v.asIdeal
-    rw [residue_eq_zero_iff]
-    refine (Valuation.mem_maximalIdeal_iff _ _).trans ?_
-    change Valued.v ((algebraMap A K a : K) : K_v) < 1 ↔ a ∈ v.asIdeal
-    rw [v.valuedAdicCompletion_eq_valuation' (algebraMap A K a), v.valuation_lt_one_iff_mem a]
-  have hsurj : Function.Surjective φ := by
-    intro y
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
-    have hnhds : {z : K_v | Valued.v (z - (x : K_v)) < 1} ∈ 𝓝 (x : K_v) := by
-      rw [Valued.mem_nhds]
-      refine ⟨1, fun z hz ↦ ?_⟩
-      exact (Valuation.restrict_lt_one_iff _).mp hz
-    obtain ⟨k, hk⟩ := (v.denseRange_algebraMap K).mem_nhds hnhds
-    change Valued.v ((k : K_v) - (x : K_v)) < 1 at hk
-    have hk_le : v.valuation K k ≤ 1 := by
-      rw [← v.valuedAdicCompletion_eq_valuation' k]
-      have hsum : (k : K_v) = ((k : K_v) - (x : K_v)) + (x : K_v) := by ring
-      rw [hsum]
-      exact (Valuation.map_add _ _ _).trans (max_le hk.le x.2)
-    obtain ⟨a, ha⟩ := v.exists_valuation_sub_lt_of_integer hk_le (1 : (ℤᵐ⁰)ˣ)
-    have ha_compl : Valued.v (((algebraMap A K a : K) : K_v) - (k : K_v)) < 1 := by
-      have hcoe : ((algebraMap A K a : K) : K_v) - (k : K_v) =
-          ((algebraMap A K a - k : K) : K_v) := by
-        change algebraMap K K_v (algebraMap A K a) - algebraMap K K_v k =
-          algebraMap K K_v (algebraMap A K a - k)
-        exact (map_sub (algebraMap K K_v) (algebraMap A K a) k).symm
-      rw [hcoe, v.valuedAdicCompletion_eq_valuation']
-      simpa using ha
-    have hdiff_lt : Valued.v (((algebraMap A R_v a - x : R_v) : K_v)) < 1 := by
-      have hsplit : ((algebraMap A R_v a - x : R_v) : K_v) =
-          (((algebraMap A K a : K) : K_v) - (k : K_v)) + ((k : K_v) - (x : K_v)) := by
-        change ((algebraMap A K a : K) : K_v) - (x : K_v) = _
-        ring
-      rw [hsplit]
-      exact (Valuation.map_add _ _ _).trans_lt (max_lt ha_compl hk)
-    have hmem : algebraMap A R_v a - x ∈ IsLocalRing.maximalIdeal R_v :=
-      (Valuation.mem_maximalIdeal_iff _ _).mpr hdiff_lt
-    refine ⟨a, ?_⟩
-    change IsLocalRing.residue R_v (algebraMap A R_v a) = IsLocalRing.residue R_v x
-    rw [← sub_eq_zero, ← map_sub]
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-  exact (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hsurj)
-
-@[simp]
-theorem adicCompletionResidueFieldEquiv_mk
-    (A : Type*) [CommRing A] [IsDedekindDomain A]
-    (K : Type*) [Field K] [Algebra A K] [IsFractionRing A K]
-    (v : HeightOneSpectrum A) (a : A) :
-    adicCompletionResidueFieldEquiv A K v (Ideal.Quotient.mk v.asIdeal a) =
-      IsLocalRing.residue (v.adicCompletionIntegers K)
-        (algebraMap A (v.adicCompletionIntegers K) a) := by
-  unfold adicCompletionResidueFieldEquiv
-  rfl
-
-instance instFiniteResidueFieldAdicCompletionIntegers
-    {K : Type*} [Field K] [NumberField K] (p : HeightOneSpectrum (𝓞 K)) :
-    Finite (IsLocalRing.ResidueField (p.adicCompletionIntegers K)) := by
-  have : Finite (𝓞 K ⧸ p.asIdeal) := Ring.HasFiniteQuotients.finiteQuotient p.ne_bot
-  exact Finite.of_equiv (𝓞 K ⧸ p.asIdeal)
-    (adicCompletionResidueFieldEquiv (𝓞 K) K p).toEquiv
-
-/-- The cardinality of the residue field of `p.adicCompletionIntegers K` equals the absolute ideal
-norm `p.asIdeal.absNorm`. -/
-theorem card_residueField_adicCompletionIntegers_eq_absNorm
-    {K : Type*} [Field K] [NumberField K] (p : HeightOneSpectrum (𝓞 K)) :
-    Nat.card (IsLocalRing.ResidueField (p.adicCompletionIntegers K)) = p.asIdeal.absNorm := by
-  rw [Nat.card_congr (adicCompletionResidueFieldEquiv (𝓞 K) K p).symm.toEquiv]
-  rfl
-
-
-end AdicCompletionResidue
+export TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
+  (adicCompletionResidueFieldEquiv adicCompletionResidueFieldEquiv_mk
+   instFiniteResidueFieldAdicCompletionIntegers
+   card_residueField_adicCompletionIntegers_eq_absNorm)
 
 /-! ## Section 3: Unramified Primes, Global Minimal Models, Non-CM `j`, and Non-Isomorphism -/
 

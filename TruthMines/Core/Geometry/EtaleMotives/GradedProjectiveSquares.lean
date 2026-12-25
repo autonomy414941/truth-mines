@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.GradedProjectiveOperations
 public import TruthMines.Core.Geometry.EtaleMotives.ProperFlatChowSquare
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGenericDetection
 
 /-! # Cartesian and compositional identities in every Chow degree -/
 

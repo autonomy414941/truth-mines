@@ -50,24 +50,10 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))
 local instance noethIntegrationFlag (n : ℕ) :
     AlgebraicGeometry.IsNoetherian (over (Index n) k s) := noetherianOverField (baseStructure (Index n) k s)
 
-omit [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X] in
-theorem pure (n : ℕ) : FibersOfPureDimension (overProjection (Index n) k s) n := by
-  simpa only [card_index,Nat.add_sub_cancel] using overPureDimension (Index n) k s
-
-theorem graded_pull_standard (n : ℕ) :
-    Graded.pull (overProjection (Index n) k s) s (baseStructure (Index n) k s) rfl (pure k s n) = flat k s n := by
-  ext a p
-  change fieldFlatChowPull _ _ _ rfl (pure k s n) (p-n) p (by omega) (a (p-n)) =
-    flatAt k s n (p-n) p (by omega) (a (p-n))
-  obtain ⟨b,hb⟩ := QuotientAddGroup.mk'_surjective _ (a (p-n))
-  rw [← hb]
-  rfl
-
 theorem standard_integrate [IsSeparated s] (n j : ℕ) (hj : j≤n) (a : Graded.Family s) :
     Graded.integrate (overProjection (Index n) k s) s (baseStructure (Index n) k s) rfl
       (pure k s n) (relativeTwist_rankOne (Index n) k s) j a = if j=n then a else 0 := by
   unfold Graded.integrate
-  rw [graded_pull_standard]
   exact Flag.push_iterate_flat (flat k s) (closed k s) (cap k s) (push k s)
     (push_flat_zero k s) (push_flat_succ k s) (cap_flat k s) (push_closed k s) (cap_closed k s) n j hj a
 

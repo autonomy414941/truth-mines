@@ -6,7 +6,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter.Alterna
 
 /-! # Weyl character and dimension formulas for the actual group SU(N)
 
-For every positive rank, all irreducible finite-dimensional continuous
+For every positive integer N, all irreducible finite-dimensional continuous
 unitary representations of the native matrix group are classified by
 normalized dominant Weyl exponents. The ordinary characters are the
 Schur alternant quotients, extended continuously across collisions, and

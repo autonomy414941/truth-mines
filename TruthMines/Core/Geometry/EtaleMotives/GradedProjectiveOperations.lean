@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGenericDetection
+public import TruthMines.Core.Geometry.EtaleMotives.CompatibleFlatChowPull
+public import TruthMines.Core.Geometry.EtaleMotives.SeparatedChowCap
 
 /-! # Simultaneously graded geometric operations for a polarized bundle
 
