@@ -245,3 +245,147 @@ first moment of $ab$ is the product of those of $a,b$ and is nonzero.
 The approach uses native Mathlib formal power series, their unit inverses
 and substitution inverses, and the existing Core definition of free
 independence; it does not postulate a boxed-convolution or transform law.
+
+## The canonical formal R-transform
+
+**Primary references:** A. Nica and R. Speicher, *Lectures on the
+Combinatorics of Free Probability* (2006), Lecture 12, Theorem 12.5 and Lecture 16, Theorem 16.15
+(the scalar specialization of the moment–cumulant functional equation);
+R. Speicher, *Free Probability Theory and Random Matrices* (2013),
+Theorem 3.7 and the preceding noncrossing root-block decomposition
+([author's notes](https://www.math.uni-sb.de/ag/speicher/surveys/speicher/bielefeld.pdf)).
+The corresponding S-transform relationship is in Nica–Speicher,
+Lecture 18, Remark 18.16.
+
+The construction is for any complex unital algebra with a normalized
+complex-linear expectation; it does not require positivity, traciality
+or a topological algebra. It is the formal expansion at infinity,
+not an analytic convergence or continuation theorem.
+
+* `RootBlock.rootDecomposition` is a genuine bijection: a noncrossing
+  partition of a positive-length ordered word is determined by the
+  composition whose starts constitute the initial point's block, and
+  independently by the noncrossing partitions on all complementary
+  gaps. The composition and its canonical embeddings are Mathlib's
+  `Composition`; each gap is a concrete subset of the same ordered word.
+  `sum_root_weights` proves the weighted factorization.
+* `RootBlock.coeff_pow_compositions` identifies the coefficients of the
+  powers of a zero-constant series with positive-composition weights,
+  directly through Mathlib's coefficient convolution antidiagonal.
+  `cumulantSeries_moment_equation` combines this with the actual
+  noncrossing moment–cumulant formula to give
+  $C_a(XM_a(X))=M_a(X)-1$, where $M_a$ includes the constant moment
+  and $C_a$ has the nth free cumulant at degree n for positive n.
+* `RTransform.reciprocalCauchy` is $F_a(X)=XM_a(X)$, the Cauchy
+  transform in reciprocal coordinate. Its composition inverse is
+  `cauchyInverse`, with both inverse identities proved and linear
+  coefficient one. Its unit slope $l_a$ satisfies $Xl_a=F_a^{-1}(X)$.
+  The canonical R-transform is the coefficient shift of $l_a^{-1}-1$,
+  so the inverse Cauchy transform is $X^{-1}+R_a(X)$ (the pole-removed
+  equality is `cauchyInverse_mul_regular`).
+* `X_mul_rTransform_eq_cumulantSeries` and `rTransform_coeff`
+  identify this specific formal inverse-Cauchy definition, in every
+  degree, with the existing Möbius-inversion free cumulants, not a
+  second definition of cumulants. `rTransform_add` proves Voiculescu's
+  additivity for arbitrary freely independent elements by reusing
+  `freeCum_add_free`. `rTransform_sTransform_inverse` identifies
+  $XR_a(X)$ and $XS_a(X)$ as mutual composition inverses whenever
+  the first moment is nonzero.
+
+No analytic Cauchy transform, analytic continuation, or support
+assumption is asserted at this formal algebraic level.
+
+## The free Poisson limit theorem
+
+**Primary reference:** A. Nica and R. Speicher, *Lectures on the
+Combinatorics of Free Probability* (2006), Lecture 12, Proposition
+12.11 and equations (12.14)–(12.15). See also J. A. Mingo and R.
+Speicher, *Free Probability and Random Matrices* (2017), Chapter 2,
+Definition 2.11 and the free Poisson examples.
+
+* `MarchenkoPastur.mpLaw r` is the actual Marchenko–Pastur measure
+  of rate $r^2$ for $r\ge0$. Its continuous component is the probability
+  semicircle measure of variance $r^2$, translated by $1+r^2$ and
+  reweighted by $r^2/x$ (`mpContinuous_shifted_density`). The atom has
+  mass $\max(1-r^2,0)$ at zero. At $r=1$ the weighted representation has
+  a continuous extension in the circle variable (not in the rate parameter); Haar Fourier orthogonality with a
+  uniformly bounded geometric remainder gives its exact mass
+  $\min(r^2,1)$. `mpLaw_probability`, `mpLaw_zero_atom` and
+  `mpLaw_supported` prove normalization, the precise atom and compact
+  support on the nonnegative axis, including both endpoints.
+* `mpState` is the actual polynomial expectation of this probability
+  measure. The exact moments of the semicircle give the Catalan
+  generating-function equation. The scalar translation identity and
+  shifted moment equation, together with the reciprocal Cauchy
+  substitution theorem, prove `mpState_cumulant`: every positive-order
+  free cumulant is $r^2$. `mpLaw_moments` identifies all its moments
+  with the true noncrossing partition weights.
+* `freePoissonLaw rate alpha` is the image of that measure (with
+  $r=\sqrt{\mathrm{rate}}$) by multiplication by the real jump size
+  $\alpha$. `freePoissonState_cumulant` proves exactly the prescribed
+  cumulants $\mathrm{rate}\,\alpha^n$ for every positive order and
+  all nonnegative rates and real jumps, also zero or negative jumps.
+* `freePoisson_limit` proves the free Poisson limit theorem for
+  arbitrary freely independent triangular Bernoulli rows, with
+  each row allowed a distinct complex probability algebra. The
+  Bernoulli moments need only hold eventually. The existing mixed
+  cumulant vanishing and finite sum theorem give the cumulants of
+  the row sums; Möbius inversion makes every degree of the scaled
+  Bernoulli cumulants a finite expression whose top block is the
+  sole surviving term. All sum moments converge to those of the
+  actual free Poisson probability measure.
+
+This is a theorem of convergence in moments, not a new physical
+mass-gap theorem or a claim about finite random Wishart matrices.
+
+## Complex Wishart Marchenko–Pastur theorem
+
+**Primary reference:** J. A. Mingo and R. Speicher, *Free Probability
+and Random Matrices* (2017), §4.5.1, equation (4.18) and Exercise 12,
+and §4.1 for the variance-to-almost-sure method. The classical
+Marchenko–Pastur theorem is stated here for standard complex Gaussian
+entries with the free-Poisson normalization $W=XX^*/N$.
+
+* `Wishart.wishartMatrix N M z` is the actual $N\times N$ Hermitian
+  positive semidefinite sample covariance of the $N\times M$
+  matrix of standard complex Gaussian coordinates. `wishartMoment`
+  is its ordinary normalized matrix trace, including order zero.
+  The exact alternating two-color index assignment counts row and
+  column cycles of the boundary permutation composed with the
+  actual Wick pairing involution. `wishartMoment_expectation`
+  gives the full finite normalized Wick sum, an equivalent
+  pair-partition form of the genus expansion.
+* `WishartWeights.weightedPairMoments_mp` identifies the weighted
+  noncrossing Wick pairings with the true Marchenko–Pastur moments.
+  Each column cycle has a unique odd descent, giving the exact
+  equality `oddCycle_card_leftEven`. The alternating inner/outer
+  Catalan recurrences lead to the native quadratic moment equation.
+  The existing pairing graph theorem eliminates every crossing
+  pairing from the limit. `wishart_expected_nc_limit` is exactly
+  the expected trace limit in (4.18), and `wishart_expected_limit`
+  states it using the adopted probability measure.
+* `wishTraceRaw_covariance` factors the disconnected Wick terms and
+  leaves only pairings joining two trace boundaries. Their combined
+  cycle count yields the inverse-square estimate
+  `wishartMoment_variance_bound`. With bounded aspect ratio this is
+  summable in the row dimension. `marchenko_pastur_moments` proves
+  convergence in expectation and almost surely for all moment
+  orders simultaneously, for every limit $M/N\to c\ge0$ and
+  arbitrary coupling across sizes.
+* `empiricalEigenvalues` counts the genuine Mathlib eigenvalues with
+  their multiplicities as a probability measure; the native
+  spectral theorem proves `empiricalEigenvalues_moment`.
+  `weak_of_nonnegative_moments` uses Mathlib’s characteristic-function
+  Taylor bounds and Lévy continuity theorem to upgrade all-moment
+  convergence to weak convergence for compactly supported
+  nonnegative limits, without exponential-moment assumptions.
+  `marchenko_pastur_weak_almostSure` proves the actual empirical
+  spectral measure converges almost surely, in the native
+  `ProbabilityMeasure` topology, to `mpProbability (sqrt c)`.
+  The atom at zero and continuous component are those of the
+  already-proved Marchenko–Pastur law.
+
+The theorem is for the classical complex Gaussian Wishart ensemble
+(including zero aspect ratio); it does not assert edge-eigenvalue
+convergence or a universality theorem for non-Gaussian entries, and
+does not claim a new physical Yang–Mills mass-gap theorem.
