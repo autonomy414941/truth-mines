@@ -25,15 +25,23 @@ def restrictForm : E ⟶ directStructure f :=
     (SheafOfModules.unitToPushforwardObjUnit g.toRingCatSheafHom) ≫
   (Scheme.Modules.pushforwardComp g (projection E d he)).hom.app _)
 
+/-- Compute the universal form pulled to any open of a test scheme. -/
+theorem restrictForm_on {g : Y ⟶ total E d he} (hg : g ≫ projection E d he = f) (U : FramedAffine E d) (v : sectionModule E d U) (W : Y.Opens) (hW : W ≤ f ⁻¹ᵁ U.val.val) :
+    Y.presheaf.map (homOfLE hW).op ((restrictForm he g hg).app U.val.val v) =
+    g.appLE (chartDomain E d he U) W
+      (show W ≤ g ⁻¹ᵁ chartDomain E d he U from by change W ≤ (g ≫ projection E d he) ⁻¹ᵁ U.val.val; rwa [hg])
+      (generatorOn E d he U v) := by
+  subst f
+  change Y.presheaf.map (homOfLE hW).op (g.app _ ((universalForm E d he).app _ v)) = _
+  rw [universalForm_app]
+  rfl
+
 theorem restrictForm_appLE (A : Pair f E d) (v : sectionModule E d A.target) :
     localRes A ((restrictForm he g hg).app A.target.val.val v) =
     g.appLE (chartDomain E d he A.target) A.source.val
       (show A.source.val ≤ g ⁻¹ᵁ chartDomain E d he A.target from hg ▸ A.property)
       (generatorOn E d he A.target v) := by
-  subst f
-  change (Y.presheaf.map (homOfLE A.property).op) (g.app _ ((universalForm E d he).app _ v)) = _
-  rw [universalForm_app]
-  rfl
+  exact restrictForm_on he hg A.target v A.source.val A.property
 
 theorem pair_ring_detect {A : Pair f E d} (φ : CommRingCat.of
     (SymmetricAlgebra (sectionRing E d A.target) (sectionModule E d A.target)) ⟶ Γ(Y,A.source.val))

@@ -4,6 +4,11 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConeCoordinateMap
 public import TruthMines.Core.Algebra.PolynomialCoordinates
 public import Mathlib.Algebra.MvPolynomial.Equiv
+/-! # The canonical degree-one comparison on a regular chart
+The actual ring map is surjective and respects the coefficient ring of the centre.
+Regular coordinates on both sides identify it with a surjective substitution on
+a finite-variable polynomial algebra; the choice of frame is not presumed to
+send one preselected polynomial generator to another. -/
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace SymmetricAlgebra
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 open VectorTotalSpace.Universal Projectivization Projectivization.Relative

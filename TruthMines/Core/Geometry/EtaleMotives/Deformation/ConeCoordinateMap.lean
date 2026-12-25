@@ -16,19 +16,6 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u
 open Projectivization Projectivization.Relative
-namespace VectorTotalSpace.Universal
-variable {X Y : Scheme.{u}} {E : X.Modules} {d : ℕ} (he : HasLocalFrames E d)
-variable {f : Y ⟶ X} {g : Y ⟶ total E d he} (hg : g ≫ projection E d he = f)
-theorem restrictForm_on (U : FramedAffine E d) (v : sectionModule E d U) (W : Y.Opens) (hW : W ≤ f ⁻¹ᵁ U.val.val) :
-    Y.presheaf.map (homOfLE hW).op ((restrictForm he g hg).app U.val.val v) =
-    g.appLE (chartDomain E d he U) W
-      (show W ≤ g ⁻¹ᵁ chartDomain E d he U from by change W ≤ (g ≫ projection E d he) ⁻¹ᵁ U.val.val; rwa [hg])
-      (generatorOn E d he U v) := by
-  subst f
-  change Y.presheaf.map (homOfLE hW).op (g.app _ ((universalForm E d he).app _ v)) = _
-  rw [universalForm_app]
-  rfl
-end VectorTotalSpace.Universal
 namespace NormalDeformation
 open VectorTotalSpace.Universal
 variable {X : Scheme.{u}} (I : X.IdealSheafData)

@@ -65,7 +65,6 @@ theorem frameOfAffineRegularSequence (I : X.IdealSheafData) {R : CommRingCat.{u}
   let e := affineCenterIso J ≪≫ I.comapIso j
   have hf : f = e.hom ≫ pullback.snd j I.subschemeι := (Category.assoc ..).symm
   have hr : f.opensRange = (I.subschemeι ⁻¹ᵁ j.opensRange) := by
-    change _ = I.subschemeι ⁻¹ᵁ j.opensRange
     have er {T : Scheme.{u}} (a b : T ⟶ I.subscheme) [IsOpenImmersion a] [IsOpenImmersion b] (w : a=b) : a.opensRange=b.opensRange := by subst b; rfl
     exact (er _ _ hf).trans ((Scheme.Hom.opensRange_comp_of_isIso _ _).trans (Scheme.Hom.opensRange_pullbackSnd ..))
   rw [←hr]
