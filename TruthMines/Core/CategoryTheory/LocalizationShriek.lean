@@ -364,4 +364,3 @@ lemma sheafStalkIso_natural {G H : Sheaf (J.over T) Ab.{u}} (a : G ⟶ H) :
 
 end Stalk
 end TruthMines.Core.CategoryTheory.LocalizationShriek
-
