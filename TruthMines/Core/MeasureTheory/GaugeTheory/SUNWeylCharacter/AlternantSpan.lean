@@ -169,17 +169,19 @@ private theorem central_eq_of_weighted (hN : 0<N) (f g : C(SUN N,ℂ))
   rw [hx,isCentral_iff_conj_apply.mp hf t.val v,isCentral_iff_conj_apply.mp hg t.val v]
   exact congrFun ht t
 
+/-- The ordinary character of the zero dominant weight is the constant one. -/
+theorem schurCharacter_trivialIndex (hN : 0<N) :
+    schurCharacter (trivialIndex N).exp = (1 : C(SUN N,ℂ)) := by
+  apply central_eq_of_weighted hN _ _ (schurCharacter_central _)
+    (isCentral_iff_conj_apply.mpr (fun _ _ => rfl))
+  intro t
+  rw [schurCharacter_alternant hN,ContinuousMap.one_apply,mul_one]
+  change (Matrix.of (fun i j : Fin N => coord t i ^ (j.val:ℤ))).det = _
+  simp [zpow_natCast,Matrix.vandermonde]
+
 theorem one_mem_schurSpan (hN : 0<N) : (1 : C(SUN N,ℂ)) ∈ schurSpan N := by
-  let k := trivialIndex N
-  have he : schurCharacter k.exp = (1 : C(SUN N,ℂ)) := by
-    apply central_eq_of_weighted hN _ _ (schurCharacter_central k.exp)
-      (isCentral_iff_conj_apply.mpr (fun _ _ => rfl))
-    intro t
-    rw [schurCharacter_alternant hN,ContinuousMap.one_apply,mul_one]
-    change (Matrix.of (fun i j : Fin N => coord t i ^ (j.val:ℤ))).det = _
-    simp [zpow_natCast,Matrix.vandermonde]
-  rw [← he]
-  exact Submodule.subset_span ⟨k,rfl⟩
+  rw [← schurCharacter_trivialIndex hN]
+  exact Submodule.subset_span ⟨trivialIndex N,rfl⟩
 
 set_option maxHeartbeats 600000 in
 theorem schurSpan_mul_tracePower_generator (hN : 0<N) (a : ℤ) (k : AlternantIndex N) :

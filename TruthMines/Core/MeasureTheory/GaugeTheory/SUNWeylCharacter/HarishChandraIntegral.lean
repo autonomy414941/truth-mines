@@ -33,7 +33,8 @@ variable {N : ℕ}
 def hcizSUN (t : ℂ) (A B : Matrix (Fin N) (Fin N) ℂ) : ℂ :=
   ∫ g : SUN N, Complex.exp (t*(A*g.val*B*g.valᴴ).trace) ∂sunHaar N
 
-private theorem sum_descent (N : ℕ) :
+/-- Sum of the descending staircase exponents. -/
+theorem sum_descent (N : ℕ) :
     (∑ i : Fin N, descentExponents i) = N*(N-1)/2 := by
   have h : (∑ i : Fin N, descentExponents i) = ∑ i : Fin N, i.val :=
     Fintype.sum_equiv Fin.revPerm _ _ fun i => by

@@ -119,3 +119,54 @@ the existing Cauchy–Schur theorem; it uses the existing general
 finite-product absolute Fubini theorem, not a duplicate summation
 implementation. The Weyl dimension evaluation uses Mathlib's
 monic polynomial evaluation determinant theorem directly.
+
+## Fixed-charge unitary mass partition integral
+
+The classical finite-volume effective mass integral of Leutwyler and
+Smilga (Phys. Rev. D 46, 5607 (1992)) and its unequal-mass determinant
+evaluation (Balantekin, Phys. Rev. D 62, 085017 (2000),
+[arXiv:hep-th/0007161](https://arxiv.org/abs/hep-th/0007161), §V,
+eqs. (5.4)–(5.12), Appendix B eq. (6.6)) use normalized Haar on the
+actual U(N), for every positive rank and integer charge ν. The charge
+weight is det(U)^ν and the exponent is
+Tr(Mᴴ U + Uᴴ M)/2 for the dimensionless complex mass matrix M.
+
+- `ChargedSchurPairing.lean`: genuine charged mixed Schur orthogonality
+  for unitary inputs and arbitrary complex diagonal inputs. The
+  determinant charge and normalized irreducible weight impose exactly
+  the constant shift of the second partition.
+- `ChargedSchurSeries.lean`: full absolutely convergent single-partition
+  series for the actual charged exponential integral, from the two
+  ordinary Schur exponential series and their uniform factorial bounds.
+- `MassPartitionBessel.lean`: `qcdMassPartition_schur`,
+  `qcdMassPartition_bessel` and `qcdMassPartition_bessel_div`. With
+  real masses m_i and Δ the ascending Vandermonde determinant in
+  m_i², the numerator identity multiplies the partition integral by Δ;
+  the result is 2^(N(N−1)/2) (∏_(j=0)^(N−1) j!) times
+  det[m_i^j I_(|ν|+j)(m_i)], with columns j=0,...,N−1.
+  The undivided identity and the absolute series retain all repeated
+  and zero masses; division imposes only distinct squared masses.
+- `MassPartitionEqual.lean`: `qcdMassPartition_equal_toeplitz` gives
+  the exact determinant det[I_(|ν+i−j|)(m)] at the fully equal mass
+  spectrum, selected by the true scalar Haar charge moment.
+- `MassPartitionPolar.lean`: `qcdMassPartition_complex_bessel` gives the
+  complete denominator-free formula for arbitrary complex mass matrices.
+  The singular spectrum is the native square-root spectrum of MMᴴ;
+  regular matrices have the determinant phase raised to ν. Singular
+  matrices have zero integral for nonzero charge, while zero-charge
+  matrices are evaluated by the same nonnegative singular spectrum.
+
+The normalized phase-times-SU Haar decomposition in
+`../UnitaryHaar.lean` is also reused by HCIZ. The mixed Schur proof uses
+the same compact character convolution and coefficientwise polynomial
+integration machinery as the earlier orbital computation. The Bessel
+determinant uses the existing angular-integral Bessel function and its
+ordinary Taylor expansion from the Laurent proof, and the same infinite
+Cauchy–Binet theorem as HCIZ. The equal-mass identity uses the
+phase-resolved existing Wilson Toeplitz expansion, not a limiting
+division at colliding masses. Complex masses use the existing genuine
+unitary polar decomposition and spectral square root in
+`Core/InformationTheory/Quantum/UhlmannFidelity.lean`.
+
+This is a classical compact-group effective partition function, not
+a derivation of a continuum quantum field theory or a mass-gap theorem.
