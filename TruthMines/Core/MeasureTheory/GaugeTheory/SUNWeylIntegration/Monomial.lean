@@ -16,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 
 open scoped BigOperators Matrix
-open Finset MeasureTheory
+open Finset MeasureTheory Classical
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
 
 variable {N : ℕ}
@@ -88,23 +88,59 @@ theorem along_monomial (hN : 0 < N) (m : Fin N → ℤ) (a : Fin N) :
   have hh := h.const_mul (torusMonomial m t)
   simpa [id_eq,one_mul,mul_assoc,mul_comm,mul_left_comm] using hh
 
-/-- A nonconstant character whose exponents sum to zero has zero actual
-torus Haar mean. Such exponents include every nonzero difference of
-permutation exponent vectors in the Weyl denominator. -/
+/-- A centered frequency is the coordinate exponent minus the mean exponent. -/
+theorem frequency_eq_sub_mean (m : Fin N → ℤ) (a : Fin N) :
+    frequency m a = (m a : ℝ) - (∑ i, (m i : ℝ))*(N:ℝ)⁻¹ := by
+  simp only [frequency,angleDirection,mul_sub,mul_ite,mul_one,mul_zero,
+    Finset.sum_sub_distrib,← Finset.sum_mul]
+  simp
+
+/-- The full character orthogonality relation on the determinant-one
+torus: precisely the constant exponent vectors give the trivial character. -/
+theorem integral_monomial (hN : 0 < N) (m : Fin N → ℤ) :
+    (∫ t, torusMonomial m t ∂torusHaar N) =
+      if ∃ c : ℤ, ∀ i, m i = c then 1 else 0 := by
+  classical
+  split_ifs with h
+  · obtain ⟨c,hc⟩ := h
+    have hm (t : Torus N) : torusMonomial m t = 1 := by
+      simp only [torusMonomial_apply,hc,Finset.prod_zpow,coord_prod,one_zpow]
+    simp only [hm,integral_const,probReal_univ,one_smul]
+  · have hf : ∃ a, frequency m a ≠ 0 := by
+      by_contra! hz
+      let i0 : Fin N := ⟨0,hN⟩
+      apply h
+      refine ⟨m i0,fun i => ?_⟩
+      have h1 := hz i
+      have h2 := hz i0
+      rw [frequency_eq_sub_mean] at h1 h2
+      exact_mod_cast (sub_eq_zero.mp h1).trans (sub_eq_zero.mp h2).symm
+    obtain ⟨a,ha⟩ := hf
+    let s := Real.pi / frequency m a
+    let u := phaseMotion hN a s
+    have hu : torusMonomial m u = -1 := by
+      rw [torusMonomial_phase]
+      change Complex.exp (((Real.pi / frequency m a * frequency m a : ℝ) : ℂ) * Complex.I) = _
+      rw [div_mul_cancel₀ _ ha]
+      exact Complex.exp_pi_mul_I
+    have hh := integral_mul_left_eq_self (μ := torusHaar N) (fun t : Torus N => torusMonomial m t) u
+    simp_rw [torusMonomial_mul,hu,neg_one_mul,integral_neg] at hh
+    linear_combination -(1/2 : ℂ) * hh
+
+/-- A nonzero character whose exponents sum to zero has zero actual
+torus Haar mean. This is the zero-total-degree specialization of full
+determinant-one character orthogonality. -/
 theorem integral_monomial_zero_sum (hN : 0 < N) (m : Fin N → ℤ)
     (hm : ∑ i, m i = 0) (hne : m ≠ 0) :
     (∫ t, torusMonomial m t ∂torusHaar N) = 0 := by
-  obtain ⟨a,ha⟩ := Function.ne_iff.mp hne
-  have ha' : (m a : ℝ) ≠ 0 := by exact_mod_cast ha
-  let s := Real.pi / (m a : ℝ)
-  let u := phaseMotion hN a s
-  have hu : torusMonomial m u = -1 := by
-    rw [torusMonomial_phase,frequency_of_sum_zero _ hm]
-    change Complex.exp (((Real.pi / (m a : ℝ) * (m a : ℝ) : ℝ) : ℂ) * Complex.I) = _
-    rw [div_mul_cancel₀ _ ha']
-    exact Complex.exp_pi_mul_I
-  have hh := integral_mul_left_eq_self (μ := torusHaar N) (fun t : Torus N => torusMonomial m t) u
-  simp_rw [torusMonomial_mul,hu,neg_one_mul,integral_neg] at hh
-  linear_combination -(1/2 : ℂ) * hh
+  classical
+  rw [integral_monomial hN]
+  apply ite_eq_right
+  rintro ⟨c,hc⟩
+  have he : (N:ℤ) * c = 0 := by simpa [hc,nsmul_eq_mul] using hm
+  have hn : (N:ℤ) ≠ 0 := by exact_mod_cast hN.ne'
+  apply hne
+  funext i
+  simp [hc,(mul_eq_zero.mp he).resolve_left hn]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylIntegration
