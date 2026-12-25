@@ -4,20 +4,24 @@ module
 public import TruthMines.Results.BooleanOracle.Statement.Defs
 
 /-!
-# Statements for the Boolean-Closure Oracle Separation
+# Statements for the Collapsed Boolean Hierarchy Oracle
 
-Claims the existence of an oracle `A` where the Boolean closure of `NP^A` collapses
+Claims the existence of an oracle `A` where the Boolean hierarchy over `NP^A` collapses
 to `P^{NP^A}` and `Difference (UP^A)` while staying strictly inside the polynomial
-hierarchy and separated from `BPP^{NP^A}`, as well as a simultaneous separation from
-any countable family of polynomial-time coherent (quantum) query algorithms.
+hierarchy, with a single tally witness in `PH^A` (with unambiguous projections for both
+the language and its complement) lying outside both the Boolean closure of `NP^A` and
+`BPP^{NP^A}`, as well as defeating any prescribed countable family of polynomial-time
+coherent (quantum) query algorithms.
 -/
 
 @[expose] public section
 
 namespace TruthMines.Results.BooleanOracle.Claim
 
-/-- There exists an oracle realizing the clocked binary world separating the Boolean
-closure of `NP` from the polynomial hierarchy and `BPP^NP`. -/
+/-- There exists an oracle realizing the clocked binary world where the Boolean hierarchy
+over `NP` collapses to `P^NP` and `Difference UP`, remains strictly contained in `PH`, and
+admits an explicit tally witness in `PH` outside both the Boolean closure of `NP` and
+`BPP^NP`. -/
 def world : Prop :=
   ∃ A, Oracle.Stack.World A
 

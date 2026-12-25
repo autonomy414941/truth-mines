@@ -58,14 +58,14 @@ Over **every infinite field `k`** (of characteristic `0` or `p > 0`), we replace
 field, the finite-field case of Question 2 is not addressed here and remains open.)
 
 - **Affirmative answer to Question 2 over infinite fields
-  (`TruthMines.Results.PowerSeriesLittlewood.question2_powerSeries_affirmative`, `Question2Resolution.lean`)**:
+  (`TruthMines.Results.PowerSeriesLittlewood.question2_powerSeries_affirmative`, `Solution.lean`; specification in `Statement.lean`, proof in `Question2Resolution.lean`)**:
   For every `[Field k] [Infinite k]` and every `Θ : LaurentSeries k` with `IsBadlyApproxSeries Θ`,
   there exists `Φ : LaurentSeries k` such that `IsBadlyApproxSeries Φ`,
   `ArePolyLinearlyIndependent Θ Φ`, `QuadraticLittlewoodSeriesBounded Θ Φ` (with constant `1 / 4`,
   hence `SatisfiesLittlewoodSeries Θ Φ`), and additionally `¬ ArePolyHomographic Θ Φ`.
 - **Strengthening to `2^(ℵ₀)` pairwise `PGL₂(k(X))`-inequivalent witnesses
   (`TruthMines.Results.PowerSeriesLittlewood.question2_powerSeries_continuum_nonhomographic`,
-  `Question2Resolution.lean`)**: Going beyond Question 2 itself, we prove the existence of a
+  `Solution.lean`; specification in `Statement.lean`, proof in `Question2Resolution.lean`)**: Going beyond Question 2 itself, we prove the existence of a
   Cantor-indexed family `Φ : (ℕ → Bool) → LaurentSeries k` (constructed noncomputably via
   `Classical.choose` on non-empty Zariski-open Padé loci and classical case-splitting on collision
   with the `PGL₂(k(X))` orbit of `Θ`) such that every `Φ η` satisfies all Question 2 requirements

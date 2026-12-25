@@ -1,6 +1,6 @@
-# Boolean-Closure Oracle Separation
+# Collapsed Boolean Hierarchy Below PH (Oracle Separation)
 
-Formalization of an oracle separating the Boolean closure of `NP` (collapsing to `P^{NP}` and the difference hierarchy over `UP`) from the polynomial hierarchy, `BPP^{NP}`, and any countable family of polynomial-time coherent (quantum) query algorithms.
+Formalization of an oracle where the Boolean hierarchy over `NP` collapses to `P^{NP}` and `Difference UP`, remains strictly contained in the polynomial hierarchy (`PH`), and admits an explicit tally witness in `PH` (with unambiguous projections for both the language and its complement) outside both the Boolean closure of `NP` and `BPP^{NP}`, as well as defeating any prescribed countable family of polynomial-time coherent (quantum) query algorithms.
 
 ## Public Claims
 

@@ -80,6 +80,6 @@ prime moduli, see [`../ACC/Majority.lean`](../ACC/Majority.lean)).
 - Within this repository (outside `Core`), [`TruthMines/Results/BooleanOracle/Switching.lean`](../../../Results/BooleanOracle/Switching.lean)
   proves a different switching bound (`TruthMines.Results.BooleanOracle.Switch.switching`) based on random
   color buckets and certificate complexity rather than `R(n, s)` and decision-tree depth. `Core`
-  cannot import `TruthMines.BooleanOracle`.
+  cannot import `TruthMines.Results.BooleanOracle`.
 - External Lean formalization preprint: S. Wesonga, *Formalizing PARITY Circuit Lower Bounds in
   Lean*, [arXiv:2609.24188](https://doi.org/10.48550/arxiv.2609.24188) (2026).

@@ -13,7 +13,7 @@ This directory provides a complete, sorry-free, standard-axiom Lean 4 formalizat
 
 ## Modules
 
-- `TruthMines/Results/SphericalSoftPacking/Defs.lean`: Core definitions (`innerProd`, `SphericalCode`, `softPackingEnergy`, `minSoftPackingEnergy`) and basic inner-product / Cauchy–Schwarz / infimum lemmas.
+- `TruthMines/Results/SphericalSoftPacking/Defs.lean`: Basic inner-product, Cauchy–Schwarz, and infimum lemmas supporting the core definitions in `Statement.lean` (`innerProd`, `SphericalCode`, `softPackingEnergy`, `minSoftPackingEnergy`).
 - `TruthMines/Results/SphericalSoftPacking/GramEnergy.lean`: **Standalone reusable discrete-geometry theorem** (`convex_kernel_gram_energy_lower_bound`): for every `r + 1 ≤ s`, every `x : Fin s → (Fin r → ℝ)`, and every convex, monotone, nonnegative `f : ℝ → ℝ`,
   ```text
   ∑_{a ≠ b} f (⟨x a, x b⟩) ≥ f 0 * (s - r) * (s - r - 1),
@@ -24,9 +24,9 @@ This directory provides a complete, sorry-free, standard-axiom Lean 4 formalizat
 - `TruthMines/Results/SphericalSoftPacking/SubspacePeeling.lean`: Finite-dimensional orthonormal frames (`exists_orthonormal_frame`), elementary Gordan separation via minimum-norm projection on the simplex (`gordan_separation_on_finset`, avoiding Hahn–Banach imports), and the Case A vertex-peeling lemma (`caseA_vertex_peeling`).
 - `TruthMines/Results/SphericalSoftPacking/LowerBound.lean`: Full asymptotic converse (`eventually_le_minSoftPackingEnergy`) for all `2 ≤ k ≤ n` via sequential compactness, the four-line `δ`-perturbed blockwise-log cross-cut inequality (`BoostState.sign_consistent_implies_star`), Case B dimension boosting via adjoint preimages (`BoostState.caseB_dimension_boost`), and peeling induction terminating on `D.s - d`.
 - `TruthMines/Results/SphericalSoftPacking/SubspaceCrossCut.lean`: **Standalone unconditional subspace cross-cut log-energy theorem** (`subspace_crosscut_log_energy_lower_bound`, resolving `SubspaceCrossCutLogEnergyLowerBound` without spherical geometry, compactness, or Gordan separation): constructs a saturated vector `α ∈ U_I` (`α a ≤ 1`, at least `d` coordinates equal to `1`) via rank-nullity (`caseB_exists_saturated_vector`), proves the bilinear Case B peeling bound `d ≤ ∑_{a ∈ I.erase b*} W b* a` (`caseB_vertex_peeling_bilinear`) and the sharp Case B log-energy bound `d (d + 1) ≤ ∑_{a ≠ b ∈ I} exp (H a b)` (`subspace_crosscut_log_energy_lower_bound_caseB`), and combines with `caseA_vertex_peeling` to obtain `d (d - 1) ≤ ∑_{a ≠ b} exp (H a b)` unconditionally for all subspaces `U ≤ ℝ^s`.
-- `Statement.lean` / `Solution.lean`: Main theorem `tendsto_minSoftPackingEnergy_orthoplex`, with `Statement.lean` declaring the `Claim.*` propositions and `Solution.lean` exporting their proved theorems:
-  - Settled: `ZlatanovConjecture1`, `OrthoplexSoftPackingLimit`, `ConvexKernelGramEnergyLowerBound`, `SubspaceCrossCutLogEnergyLowerBound`.
-  - Open next questions: `FiniteScaleOrthoplexInfLowerBound`.
+- `TruthMines/Results/SphericalSoftPacking/Statement.lean` / `Solution.lean`: Core definitions (`innerProd`, `SphericalCode`, `softPackingEnergy`, `minSoftPackingEnergy`, `Statement.lean:27–41`), public `Claim.*` specifications, and proved theorems exported by `Solution.lean`:
+  - Settled: `tendsto_minSoftPackingEnergy_orthoplex`, `ZlatanovConjecture1`, `OrthoplexSoftPackingLimit`, `ConvexKernelGramEnergyLowerBound`, `SubspaceCrossCutLogEnergyLowerBound`.
+  - Open next question: establishing a sharp finite-scale lower bound for `minSoftPackingEnergy (n + k) n t` at finite inverse temperature `t`.
 
 ## Proof architecture
 
