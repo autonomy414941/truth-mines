@@ -1,12 +1,12 @@
 # Continuous group cohomology via finite quotients
 
 Source: J. S. Milne, [Class Field Theory](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
-Chapter II, Proposition 4.2. For a profinite group (G) and a discrete
-continuous (G)-module (A), the canonical inflation maps give
-[
-  \\varinjlim_{N} H^n(G/N,A^N) \\simeq H^n_{\mathrm{cts}}(G,A)
-]
-in every degree. Here (N) runs over all open normal subgroups in reverse
+Chapter II, Proposition 4.2. For a profinite group $G$ and a discrete
+continuous $G$-module $A$, the canonical inflation maps give
+$$
+  \varinjlim_{N} H^n(G/N,A^N) \simeq H^n_{\mathrm{cts}}(G,A)
+$$
+in every degree. Here $N$ runs over all open normal subgroups in reverse
 inclusion. The formalization works for modules over any discrete commutative
 coefficient ring.
 
