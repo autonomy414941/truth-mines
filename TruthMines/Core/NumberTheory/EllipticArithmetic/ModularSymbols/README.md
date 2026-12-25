@@ -230,3 +230,17 @@ The full determinant formula follows by using the existing normalized
 representatives instead of restricting to prime determinants.
 No assertion here concerns ramified operators, analytic continuation,
 or comparison to singular homology after removing torsion.
+
+## Ramified prime Hecke operators
+
+[RamifiedHecke.lean](RamifiedHecke.lean) constructs the classical ramified
+prime operator `weightTwoUp` ($U_p$) on the integral weight-two modular-symbol
+coinvariants at any level $N$ divisible by a prime $p$, using only the $p$
+upper-triangular prime representatives `primeHeckeMatrix p (some u)`. It proves
+the right-permutation refactorization modulo $\Gamma_0(N)$
+(`ramifiedUpper_perm`, `ramifiedUpper_right_perm`), uniqueness and exhaustiveness
+of coset representatives (`ramifiedUpper_index_unique`,
+`ramifiedUpper_rightTranslate`, `ramifiedUpper_representative_existsUnique`),
+and the edge action (`weightTwoUp_apply_mk`, `weightTwoUp_edge`) without
+inverting any integer or quotienting torsion. See Stein, *Modular Forms: A
+Computational Approach*, §§2.4, 8.3.

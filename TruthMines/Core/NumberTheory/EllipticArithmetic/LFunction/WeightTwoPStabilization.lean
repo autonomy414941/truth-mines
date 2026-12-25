@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoHeckePeriods
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.RamifiedHecke
 import Mathlib.NumberTheory.ModularForms.NormTrace
 import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.Tactic.FieldSimp
@@ -48,67 +49,8 @@ private abbrev diagMatrix (p : ℕ) [Fact p.Prime] : Gq :=
 
 private theorem upperPerm (M p : ℕ) [Fact p.Prime] (hpM : p ∣ M) (g : Gamma0 M) :
     ∃ σ : Equiv.Perm (ZMod p), ∀ u, ∃ v : Gamma0 M,
-      upperMatrix p u * mapGL ℚ g.val = mapGL ℚ v.val * upperMatrix p (σ u) := by
-  let a : ℤ := g.val 0 0
-  let b : ℤ := g.val 0 1
-  let c : ℤ := g.val 1 0
-  let d : ℤ := g.val 1 1
-  have hcM : (M : ℤ) ∣ c := gamma0_dvd_entry g
-  have hcp : (c : ZMod p) = 0 :=
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
-      ((Int.natCast_dvd_natCast.mpr hpM).trans hcM)
-  have hdet : a*d-b*c = 1 := by
-    change (g.val : Mat2) 0 0 * (g.val : Mat2) 1 1 - (g.val : Mat2) 0 1 * (g.val : Mat2) 1 0 = _
-    rw [← det_fin_two, det_coe]
-  have hdmod : (a : ZMod p) * (d : ZMod p) = 1 := by
-    have h := congrArg (fun m : ℤ ↦ (m : ZMod p)) hdet
-    simpa only [Int.cast_sub, Int.cast_mul, hcp, mul_zero, sub_zero, Int.cast_one] using h
-  have hne : (a : ZMod p) * (d : ZMod p) ≠ 0 := by rw [hdmod]; exact one_ne_zero
-  have had := mul_ne_zero_iff.mp hne
-  let F (x : ZMod p) := ((b : ZMod p) + x*(d : ZMod p)) * (a : ZMod p)⁻¹
-  have hF : Function.Injective F := by
-    intro x y h
-    change (((b : ZMod p) + x*(d : ZMod p)) * (a : ZMod p)⁻¹) =
-      (((b : ZMod p) + y*(d : ZMod p)) * (a : ZMod p)⁻¹) at h
-    exact mul_right_cancel₀ had.2 (add_left_cancel (mul_right_cancel₀ (inv_ne_zero had.1) h))
-  let σ : Equiv.Perm (ZMod p) := Equiv.ofBijective F ⟨hF,Finite.injective_iff_surjective.mp hF⟩
-  refine ⟨σ,fun u ↦ ?_⟩
-  let v := σ u
-  let A : ℤ := a + (u.val : ℤ)*c
-  let B : ℤ := b + (u.val : ℤ)*d
-  have hpdiv : (p : ℤ) ∣ B - A*(v.val : ℤ) := by
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    have hv : v = F u := rfl
-    simp only [B,A,Int.cast_sub,Int.cast_add,Int.cast_mul,Int.cast_natCast,ZMod.natCast_zmod_val,
-      hcp,mul_zero,add_zero,hv,F]
-    rw [mul_comm (a : ZMod p), mul_assoc, inv_mul_cancel₀ had.1, mul_one, sub_self]
-  let C : Mat2 := !![A, (B - A*(v.val : ℤ))/(p : ℤ); (p : ℤ)*c, d-c*(v.val : ℤ)]
-  have he : (B - A*(v.val : ℤ))/(p : ℤ)*(p : ℤ) = B - A*(v.val : ℤ) :=
-    Int.ediv_mul_cancel hpdiv
-  have hfactor : heckeU p u.val * (g.val : Mat2) = C * heckeU p v.val := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp only [C,heckeU,Matrix.mul_apply,Fin.sum_univ_two]
-    · change 1*a+(u.val : ℤ)*c = A*1+((B-A*(v.val : ℤ))/(p : ℤ))*0
-      simp [A]
-    · change 1*b+(u.val : ℤ)*d = A*(v.val : ℤ)+((B-A*(v.val : ℤ))/(p : ℤ))*(p : ℤ)
-      rw [one_mul, he]
-      change B = A*(v.val : ℤ)+(B-A*(v.val : ℤ))
-      ring
-    · change 0*a+(p : ℤ)*c = ((p : ℤ)*c)*1+(d-c*(v.val : ℤ))*0
-      simp
-    · change 0*b+(p : ℤ)*d = ((p : ℤ)*c)*(v.val : ℤ)+(d-c*(v.val : ℤ))*(p : ℤ)
-      ring
-  have hdetC : C.det = 1 := by
-    have h := congrArg Matrix.det hfactor
-    rw [det_mul, det_mul, heckeU_det, heckeU_det, det_coe, mul_one] at h
-    exact mul_right_cancel₀ (prime_cast_ne_zero p) (by simpa only [one_mul] using h.symm)
-  let z : SL(2,ℤ) := ⟨C,hdetC⟩
-  have hz : z ∈ Gamma0 M := gamma0_mem_of_dvd (show (M : ℤ) ∣ (p : ℤ)*c from dvd_mul_of_dvd_right hcM _)
-  refine ⟨⟨z,hz⟩,?_⟩
-  change primeHeckeMatrix p (some u) * mapGL ℚ g.val =
-    mapGL ℚ z * primeHeckeMatrix p (some v)
-  simp only [primeHeckeMatrix_some]
-  exact ratGL_mul_refactor _ _ _ _ g.val z hfactor
+      upperMatrix p u * mapGL ℚ g.val = mapGL ℚ v.val * upperMatrix p (σ u) :=
+  ramifiedUpper_right_perm M p hpM g
 
 /-- Ramified weight-two `U_p` on the native cusp forms of level divisible by p. -/
 @[no_expose] def cuspFormUp (M p : ℕ) [NeZero M] [Fact p.Prime] (hpM : p ∣ M)
@@ -633,6 +575,45 @@ theorem additiveL_cuspFormUp_one (M p : ℕ) [NeZero M] [Fact p.Prime] (hpM : p 
         simpa only [Rat.cast_one,Rat.cast_natCast] using primeReal_some_val p u) r
     simpa only [one_mul] using hh
   simpa only [ht,cuspPeriodValue_rational,strictWidthInfty_Gamma0,Complex.ofReal_one,one_mul] using hsum
+
+private theorem cuspPeriodValue_cuspFormUp (M p : ℕ) [NeZero M] [Fact p.Prime] (hpM : p ∣ M)
+    (f : CuspForm (Gamma0 M) 2) (x : ManinCusps) :
+    cuspPeriodValue (cuspFormUp M p hpM f) x =
+      ∑ u : ZMod p, cuspPeriodValue f (primeHeckeCusp p (some u) x) := by
+  obtain ⟨r, rfl⟩ := rationalCuspEquiv.surjective x
+  cases r with
+  | infty =>
+    have hinf (u : ZMod p) : primeHeckeCusp p (some u) (maninCuspAt 1) = maninCuspAt 1 := by
+      apply Subtype.ext
+      rw [primeHeckeCusp_val, ← rationalCuspEquiv_infty, rationalCuspEquiv_val,
+        OnePoint.map_infty, OnePoint.map_infty]
+    rw [rationalCuspEquiv_infty]
+    simp [hinf]
+  | coe r =>
+    have hrat (u : ZMod p) :
+        primeHeckeCusp p (some u) (rationalManinCusp r) =
+          rationalManinCusp ((r + u.val) / p) := by
+      apply Subtype.ext
+      rw [primeHeckeCusp_val, rationalManinCusp_val, rationalManinCusp_val, OnePoint.map_some]
+      simp only [Rat.cast_div, Rat.cast_add, Rat.cast_natCast]
+    change cuspPeriodValue (cuspFormUp M p hpM f) (rationalManinCusp r) =
+      ∑ u : ZMod p, cuspPeriodValue f (primeHeckeCusp p (some u) (rationalManinCusp r))
+    simp only [hrat, cuspPeriodValue_rational, strictWidthInfty_Gamma0, Complex.ofReal_one, one_mul]
+    exact additiveL_cuspFormUp_one M p hpM f r
+
+/-- The complex period pairing intertwines the ramified analytic `U_p` operator
+on cusp forms with the integral modular-symbol `U_p` operator. -/
+theorem complexPeriodMap_cuspFormUp (M p : ℕ) [NeZero M] [Fact p.Prime] (hpM : p ∣ M)
+    (f : CuspForm (Gamma0 M) 2) :
+    complexPeriodMap M (cuspFormUp M p hpM f) =
+      (complexPeriodMap M f).comp (weightTwoUp M p hpM) := by
+  apply weightTwoCuspEdges_ext M
+  intro x y
+  change complexPeriodSymbol M (cuspFormUp M p hpM f) (weightTwoCuspEdge M x y) =
+    complexPeriodSymbol M f (weightTwoUp M p hpM (weightTwoCuspEdge M x y))
+  rw [complexPeriodSymbol_edge, cuspPeriodValue_cuspFormUp, cuspPeriodValue_cuspFormUp,
+    weightTwoUp_edge, map_sum]
+  simp only [complexPeriodSymbol_edge, Finset.sum_sub_distrib]
 
 /-- The p-stabilized analytically continued central values satisfy the
 classical p-fold distribution relation at every rational argument. -/

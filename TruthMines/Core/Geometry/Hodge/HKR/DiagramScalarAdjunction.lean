@@ -21,12 +21,12 @@ namespace TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
 
 open DiagramExtension
 
-universe u
+universe u v w
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-variable {C : Type u} [Category.{u} C] {R S : Cᵒᵖ ⥤ CommRingCat.{u}} (a : R ⟶ S)
+variable {C : Type v} [Category.{w} C] {R S : Cᵒᵖ ⥤ CommRingCat.{u}} (a : R ⟶ S)
 
 private theorem transpose_unit {A B : CommRingCat.{u}} (φ : A ⟶ B) (M : ModuleCat.{u} A)
     (N : ModuleCat.{u} B) (g : M ⟶ (ModuleCat.restrictScalars φ.hom).obj N) (x : M) :

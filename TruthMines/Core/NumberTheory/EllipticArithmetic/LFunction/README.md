@@ -99,11 +99,25 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
 - `WeightTwoAdditiveTwist.lean`, `WeightTwoPrimitiveTransport.lean`,
   `WeightTwoPrimitiveTwist.lean`: additive and primitive Dirichlet twists of weight-two cusp
   forms, Mellin completions, and twisted Fricke functional equations.
-- `WeightTwoComplexPeriods.lean`, `WeightTwoHeckePeriods.lean`, `WeightTwoPStabilization.lean`:
-  complex/Hecke periods and `p`-stabilization of weight-two cusp forms.
+- `WeightTwoComplexPeriods.lean`, `WeightTwoCuspTransport.lean`, `WeightTwoFrickePeriods.lean`,
+  `WeightTwoHeckePeriods.lean`, `WeightTwoPStabilization.lean`: complex periods, positive-determinant
+  rational `GL₂(ℚ)` period covariance (`cuspPeriodValue_rationalTranslate`,
+  `cuspPeriodValue_diff_rationalTranslate`), analytic-integral Fricke period compatibility and
+  involution (`complexPeriodSymbol_frickeMate`, `complexPeriodSymbol_fricke_eigenvalue_iff`,
+  `frickeMate_frickeMate`), unramified Hecke periods, and `p`-stabilization with ramified `U_p`
+  period compatibility (`complexPeriodMap_cuspFormUp`).
 - `OrdinarySymbolMeasure.lean`, `OrdinaryCharacterInterpolation.lean`, `MazurTateElements.lean`,
-  `MazurTateFricke.lean`, `MazurTateParity.lean`: ordinary modular-symbol measures and Mazur–Tate
-  elements.
+  `MazurTateConductorNorms.lean`, `MazurTateBirch.lean`, `MazurTateCharacterFunctorial.lean`,
+  `MazurTateImprimitive.lean`, `MazurTatePrimitiveReduction.lean`,
+  `MazurTateAnalyticReduction.lean`, `MazurTateFricke.lean`, `MazurTateParity.lean`: ordinary
+  modular-symbol measures, Mazur–Tate elements, arbitrary-conductor good and ramified norm laws
+  (`projectTheta_good_coprimeConductor`, `projectTheta_good_dvdConductor`,
+  `projectTheta_ramified_coprimeConductor`, `projectTheta_ramified_dvdConductor`), Birch's complex
+  interpolation formula (`complexCharacterEvaluation_thetaAtConductor_eq_gauss_mul`), character
+  functoriality and imprimitive recurrences, universal Hecke-algebra reduction to the primitive
+  conductor (`exists_symbolPrimeAlgebra_reduce_to_conductor`,
+  `complexCharacterEvaluation_theta_eq_primitive_twist_of_analytic_transform`), Fricke reciprocity,
+  and augmentation-filtration parity.
 - `CyclotomicCoordinate.lean`, `UnitsMellin.lean`: standalone Iwasawa cyclotomic coordinates on
   principal `p`-adic units (`bijective_principalHom`, `principalMulEquiv`, `principalHomeomorph`,
   `generator_topologically_generates`, handling both odd `p` with `γ = 1 + p` and `p = 2` with
@@ -140,8 +154,21 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
   *Fonctions d'une variable p-adique*, Astérisque 330 (2010), §II.2 (Amice transform character
   evaluation: `hasSum_amiceTransform_character`).
 - B. Mazur, J. Tate, and J. Teitelbaum, *On p-adic analogues of the conjectures of Birch and
-  Swinnerton-Dyer*, Invent. Math. 84 (1986), §§I.11–I.13 (Mellin transform of a `p`-adic measure on
-  `ℤ_[p]ˣ` by residue cosets: `hasSum_residueAmice`, `mellin_eq_sum_residueAmice`).
+  Swinnerton-Dyer*, Invent. Math. 84 (1986), §§I.8 (8.6), I.11–I.13 (Birch interpolation formula
+  `complexCharacterEvaluation_thetaAtConductor_eq_gauss_mul`; Mellin transform of a `p`-adic
+  measure on `ℤ_[p]ˣ` by residue cosets: `hasSum_residueAmice`, `mellin_eq_sum_residueAmice`).
+- B. Mazur and J. Tate, *Refined conjectures of the "Birch and Swinnerton-Dyer type"*, Duke Math.
+  J. 54 (1987), §1.2, and K. Ota, *On the rank-part of the Mazur–Tate refined conjecture for higher
+  weight modular forms*, Ann. Inst. Fourier 68 (2018), Proposition 2.2(1) (arbitrary-conductor
+  Mazur–Tate norm laws and primitive-conductor character reduction:
+  `projectTheta_good_coprimeConductor`, `projectTheta_good_dvdConductor`,
+  `projectTheta_ramified_coprimeConductor`, `projectTheta_ramified_dvdConductor`,
+  `exists_symbolPrimeAlgebra_reduce_to_conductor`,
+  `complexCharacterEvaluation_theta_eq_primitive_twist_of_analytic_transform`).
+- W. Stein, *Modular Forms: A Computational Approach*, AMS GSM 79 (2007), Proposition 1.38 and
+  §§2.4, 8.3 (change of variables for the period pairing, Fricke compatibility, and ramified `U_p`:
+  `cuspPeriodValue_diff_rationalTranslate`, `complexPeriodSymbol_frickeMate`, `weightTwoUp`,
+  `complexPeriodMap_cuspFormUp`).
 - H. Hasse, *Zur Theorie der abstrakten elliptischen Funktionenkörper. I–III*, J. Reine Angew.
   Math. 175 (1936), 55–62, 69–88, 193–208, and J. H. Silverman, *The Arithmetic of Elliptic
   Curves*, 2nd ed., GTM 106, Springer (2009), Ch. V, Theorem 1.1 (characteristic-free Hasse bound:
