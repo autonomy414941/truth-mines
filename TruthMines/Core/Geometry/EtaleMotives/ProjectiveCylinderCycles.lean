@@ -99,4 +99,3 @@ theorem normalize_point (b : Bool) (k : ℤ) (x : X) (hx : (CycleDimensionFuncti
   · rw [hz,← hpt,Closed.marked_cycleExtend K s i b]
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
-

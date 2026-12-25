@@ -66,4 +66,3 @@ theorem marked_affineChartOver_complement (b : Bool) :
   rfl
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
-

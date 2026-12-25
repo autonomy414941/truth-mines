@@ -84,4 +84,3 @@ def chowAffineLineHomotopyEquiv [IsSeparated s] (k : ℤ) :
     chowAffineLineHomotopyEquiv n s k a = chowFlatPull (𝔸(n; X) ↘ X) s (affineLine_pureOne n X) k a := rfl
 
 end TruthMines.Core.Geometry.EtaleMotives
-

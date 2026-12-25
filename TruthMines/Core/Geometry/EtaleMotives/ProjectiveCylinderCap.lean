@@ -97,4 +97,3 @@ theorem relative_ideal_fundamental (b : Bool) {r : ℕ} (hX : PureFieldDimension
     exact hz.trans (fiberPull_mark K s b).symm
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
-

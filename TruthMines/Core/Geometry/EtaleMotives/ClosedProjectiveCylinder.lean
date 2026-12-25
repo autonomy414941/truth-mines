@@ -55,4 +55,3 @@ theorem marked_cycleExtend (b : Bool) (c : AlgebraicCycle Y ℤ) :
 
 end Closed
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
-

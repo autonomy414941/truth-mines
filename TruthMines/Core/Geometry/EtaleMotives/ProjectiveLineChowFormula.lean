@@ -99,4 +99,3 @@ def projectiveLineChowEquiv (b : Bool) [IsSeparated s] (k : ℤ) :
   exact AddEquiv.ofBijective _ (chowSplitMap_bijective s PUnit.{u+1} b k)
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
-

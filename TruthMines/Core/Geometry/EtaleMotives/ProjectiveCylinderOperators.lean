@@ -96,4 +96,3 @@ theorem cap_closedMarked (b : Bool) [IsSeparated s] (k : ℤ)
   · rw [hz,AddMonoidHom.zero_apply,map_zero]
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
-

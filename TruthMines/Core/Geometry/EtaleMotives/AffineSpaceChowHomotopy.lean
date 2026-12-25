@@ -113,4 +113,3 @@ def chowAffineSpaceHomotopyEquiv (n : Type u) [Finite n] (s : X ⟶ Spec (.of K)
   exact AddEquiv.ofBijective _ ⟨chowAffinePull_injective n s p,chowAffinePull_surjective n s p⟩
 
 end TruthMines.Core.Geometry.EtaleMotives
-

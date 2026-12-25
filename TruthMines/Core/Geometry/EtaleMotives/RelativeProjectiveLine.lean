@@ -72,4 +72,3 @@ instance (b : Bool) : IsClosedImmersion (marked K s b) :=
 
 end ChowPush.ProjectiveLine
 end TruthMines.Core.Geometry.EtaleMotives
-
