@@ -71,6 +71,33 @@ theorem symmetric_isLocalization (r : R) [IsLocalization.Away r S] :
     (scalarExtensionEquiv R S M).toRingEquiv).mp
     (inferInstanceAs (IsLocalization.Away (algebraMap R A r) (S ⊗[R] A)))
 
+/-- The symmetric generators index a covering by degree-one standard opens. -/
+theorem generator_cover :
+    ⨆ m : M, Proj.basicOpen (gradedPiece R M) (ι R M m) = ⊤ := by
+  apply Proj.iSup_basicOpen_eq_top'
+  · intro m
+    exact ⟨1,by simpa only [gradedPiece,pow_one] using LinearMap.mem_range_self (ι R M) m⟩
+  · apply eq_top_iff.mpr
+    intro z _
+    induction z using SymmetricAlgebra.induction with
+    | algebraMap r => exact (Algebra.adjoin _ _).algebraMap_mem (scalarZero (R := R) (M := M) r)
+    | ι m => exact Algebra.subset_adjoin ⟨m,rfl⟩
+    | mul x y hx hy => exact mul_mem (hx trivial) (hy trivial)
+    | add x y hx hy => exact add_mem (hx trivial) (hy trivial)
+
+/-- Scalar extension pulls back the genuine positive twisting sheaf. -/
+def extendTwistIso :
+    (Scheme.Modules.pullback (extendMap R S M)).obj (affineTwist (R := R) (M := M)) ≅
+      affineTwist (R := S) (M := V) := by
+  let f := extendGraded R S M
+  let b (m : M) : gradedPiece R M 1 :=
+    ⟨ι R M m,by simpa only [gradedPiece,pow_one] using LinearMap.mem_range_self (ι R M) m⟩
+  have h : ⨆ m : M, Proj.basicOpen (gradedPiece S V) (f (b m).val) = ⊤ := by
+    change ⨆ m : M, extendMap R S M ⁻¹ᵁ Proj.basicOpen (gradedPiece R M) (ι R M m) = ⊤
+    rw [← Scheme.Hom.preimage_iSup,generator_cover,Scheme.Hom.preimage_top]
+  exact @asIso (affineProjectivization S V).Modules _ _ _ (ProjTwist.mapPullback f (extendGraded_irrelevant R S M) 1)
+    (ProjTwist.isIso_mapPullback_of_cover f _ 1 b h)
+
 /-- On a principal affine open the relative projectivization square is Cartesian,
 including rings with zero divisors and modules with no basis. -/
 theorem isPullback_localization (r : R) [IsLocalization.Away r S] :
