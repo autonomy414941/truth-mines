@@ -2,7 +2,8 @@
 module
 
 public import TruthMines.Core.FieldTheory.C1.NagataSystems
-public import TruthMines.Core.FieldTheory.C1.FiniteExtension
+public import Mathlib.Algebra.MvPolynomial.Monad
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 /-! Nagata (1957), Theorem 2a in transcendence degree zero:

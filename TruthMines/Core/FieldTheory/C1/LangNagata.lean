@@ -20,23 +20,26 @@ set_option backward.isDefEq.respectTransparency false
 universe u
 variable {K F : Type u} [Field K] [Field F] [Algebra K F]
 
-/-- Adjoining a genuine algebraically independent family of r
-parameters raises diophantine dimension by at most r. -/
-theorem IsCiField.adjoin_independent {i r : ℕ} (hK : IsCiField K i)
-    (x : Fin r → F) (hx : AlgebraicIndependent K x) :
-    IsCiField (IntermediateField.adjoin K (Set.range x)) (i+r) := by
+/-- Field-property propagation along a finite algebraically independent
+family, shared by the single-form and weighted-system proofs. -/
+theorem property_adjoin_independent
+    (P : (E : Type u) → [Field E] → ℕ → Prop)
+    (iso : ∀ {E L : Type u} [Field E] [Field L] {j : ℕ}, P E j → (E ≃+* L) → P L j)
+    (rat : ∀ {E : Type u} [Field E] {j : ℕ}, P E j → P (RatFunc E) (j+1))
+    {i r : ℕ} (hK : P K i) (x : Fin r → F) (hx : AlgebraicIndependent K x) :
+    P (IntermediateField.adjoin K (Set.range x)) (i+r) := by
   classical
   induction r with
   | zero =>
     have h : Set.range x = ∅ := by simp
     rw [h,IntermediateField.adjoin_empty,Nat.add_zero]
-    exact hK.of_ringEquiv (IntermediateField.botEquiv K F).symm.toRingEquiv
+    exact iso hK (IntermediateField.botEquiv K F).symm.toRingEquiv
   | succ r ih =>
     let y : Fin r → F := x ∘ Fin.castSucc
     let a := x (Fin.last r)
     let S := IntermediateField.adjoin K (Set.range y)
     have hy : AlgebraicIndependent K y := hx.comp Fin.castSucc (Fin.castSucc_injective r)
-    have hS : IsCiField S (i+r) := ih y hy
+    have hS : P S (i+r) := ih y hy
     have hn : Fin.last r ∉ Set.range (Fin.castSucc : Fin r → Fin (r+1)) := by
       rintro ⟨j,hj⟩
       have hh := congrArg Fin.val hj
@@ -54,8 +57,8 @@ theorem IsCiField.adjoin_independent {i r : ℕ} (hK : IsCiField K i)
       rw [hrange] at ht0
       exact ht0
     let T := IntermediateField.adjoin S ({a} : Set F)
-    have hT : IsCiField T ((i+r)+1) :=
-      hS.ratFunc.of_ringEquiv (RatFunc.algEquivOfTranscendental a ht).toRingEquiv
+    have hT : P T ((i+r)+1) :=
+      iso (rat hS) (RatFunc.algEquivOfTranscendental a ht).toRingEquiv
     have hEq : T.restrictScalars K = IntermediateField.adjoin K (Set.range x) := by
       rw [IntermediateField.restrictScalars_adjoin_eq_sup]
       change IntermediateField.adjoin K (Set.range y) ⊔ IntermediateField.adjoin K {a} = _
@@ -72,16 +75,28 @@ theorem IsCiField.adjoin_independent {i r : ℕ} (hK : IsCiField K i)
         refine Fin.lastCases ?_ (fun k => ?_) j
         · exact Or.inr rfl
         · exact Or.inl ⟨k,rfl⟩
-    change IsCiField (T.restrictScalars K) ((i+r)+1) at hT
+    change P (T.restrictScalars K) ((i+r)+1) at hT
     rw [hEq] at hT
     exact hT
 
-/-- Nagata's theorem: for any field extension of finite
-transcendence degree r, the C_i property of the base implies
-C_{i+r} for the extension. No finite-generation or separability
-assumption is needed. -/
-theorem IsCiField.of_trdeg {i r : ℕ} (hK : IsCiField K i)
-    (htr : Algebra.trdeg K F = r) : IsCiField F (i+r) := by
+/-- Adjoining r genuine independent parameters raises diophantine
+dimension by at most r. -/
+theorem IsCiField.adjoin_independent {i r : ℕ} (hK : IsCiField K i)
+    (x : Fin r → F) (hx : AlgebraicIndependent K x) :
+    IsCiField (IntermediateField.adjoin K (Set.range x)) (i+r) :=
+  property_adjoin_independent IsCiField (fun h e => h.of_ringEquiv e) (fun h => h.ratFunc) hK x hx
+
+/-- Propagation of a field property with prescribed rational and
+algebraic extension steps along an arbitrary finite-transcendence-degree
+extension. This isolates the common actual transcendence-basis argument. -/
+theorem property_of_trdeg
+    (P : (E : Type u) → [Field E] → ℕ → Prop)
+    (iso : ∀ {E L : Type u} [Field E] [Field L] {j : ℕ}, P E j → (E ≃+* L) → P L j)
+    (rat : ∀ {E : Type u} [Field E] {j : ℕ}, P E j → P (RatFunc E) (j+1))
+    (alg : ∀ {E L : Type u} [Field E] [Field L] [Algebra E L] [Algebra.IsAlgebraic E L]
+      {j : ℕ}, P E j → P L j)
+    {i r : ℕ} (hK : P K i)
+    (htr : Algebra.trdeg K F = r) : P F (i+r) := by
   classical
   obtain ⟨s,hs⟩ := exists_isTranscendenceBasis K F
   have hcard : Cardinal.mk s = (r : Cardinal.{u}) := hs.cardinalMk_eq_trdeg.trans htr
@@ -108,8 +123,16 @@ theorem IsCiField.of_trdeg {i r : ℕ} (hK : IsCiField K i)
     have h := hs.isAlgebraic_field
     rw [Subtype.range_val] at h
     exact h
-  have hS : IsCiField S (i+r) := hK.adjoin_independent x hx
-  exact hS.algebraicExtension
+  have hS : P S (i+r) := property_adjoin_independent P iso rat hK x hx
+  exact alg hS
+
+/-- Nagata's theorem: for any field extension of finite
+transcendence degree r, C_i implies C_{i+r}. No finite-generation
+or separability assumption is needed. -/
+theorem IsCiField.of_trdeg {i r : ℕ} (hK : IsCiField K i)
+    (htr : Algebra.trdeg K F = r) : IsCiField F (i+r) :=
+  property_of_trdeg IsCiField (fun h e => h.of_ringEquiv e) (fun h => h.ratFunc)
+    (fun h => h.algebraicExtension) hK htr
 
 /-- The full Tsen--Lang theorem over algebraically closed constants,
 in arbitrary finite transcendence degree. -/
