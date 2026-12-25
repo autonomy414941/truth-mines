@@ -89,10 +89,10 @@ omit [IsUltrametricDist (V × W)] [CompleteSpace V] [CompleteSpace W] [ProperSpa
 theorem measurable_quotientCoord (H : Subgroup Aˣ) : Measurable (quotientCoord e H) :=
   (measurable_inverseCoset H).comp ((measurable_coordUnit e).comp (measurable_const.prodMk measurable_id))
 
+omit [ProperSpace V] [ProperSpace W] [SecondCountableTopology V] [SecondCountableTopology W] [MeasurableSpace V] [BorelSpace V] [MeasurableSpace W] [BorelSpace W] [MeasurableSpace Aˣ] [BorelSpace Aˣ] [SecondCountableTopology Aˣ] in
 /-- The exact adapted quotient chart. Membership in the small portion
 of the closed subgroup is equivalent to vanishing complement
 coordinate. This is supplied below by the actual fixed Lie algebra. -/
-omit [ProperSpace V] [ProperSpace W] [SecondCountableTopology V] [SecondCountableTopology W] [MeasurableSpace V] [BorelSpace V] [MeasurableSpace W] [BorelSpace W] [MeasurableSpace Aˣ] [BorelSpace Aˣ] [SecondCountableTopology Aˣ] in
 theorem quotientCoord_ball_bijective (H : Subgroup Aˣ) {r : ℝ} (h : SmallUnitBallData e r)
     (hH : ∀ g : Aˣ, g ∈ coordinateUnitBall e h → (g ∈ H ↔ (unitCoord e g).2=0)) :
     Set.BijOn (quotientCoord e H) (closedBall 0 r)
