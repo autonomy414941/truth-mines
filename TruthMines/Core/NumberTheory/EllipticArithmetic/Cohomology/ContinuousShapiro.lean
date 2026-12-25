@@ -31,9 +31,13 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 
 variable (S : OpenSubgroup G) (A : Rep.{u} k S)
 
+/-- The continuous inclusion of any subgroup, with its subtype topology. -/
+abbrev continuousSubgroupInclusion (K : Subgroup G) : K →ₜ* G :=
+  ⟨K.subtype, continuous_subtype_val⟩
+
 /-- Inclusion of the actual open subgroup as a continuous group homomorphism. -/
 abbrev openSubgroupInclusion : S →ₜ* G :=
-  ⟨S.toSubgroup.subtype, continuous_subtype_val⟩
+  continuousSubgroupInclusion S.toSubgroup
 
 /-- Evaluation at the identity is the counit of Mathlib's restriction/coinduction adjunction. -/
 abbrev openCoinducedEvaluation :
