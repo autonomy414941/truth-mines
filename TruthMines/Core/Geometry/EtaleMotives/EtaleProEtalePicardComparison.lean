@@ -33,6 +33,7 @@ theorem coefficientPull_comparison (Q : X.Etale) (U : X.Opens) (h : ∀ x : Q.le
   have E : (incl X).map (openFactor Q U h) = openFactorPro ((incl X).obj Q) U h :=
     openArrowUniquePro _ _
   rw [E]
+  rfl
 
 variable (M : X.Modules) (hM : IsRankOneSchemeModule M)
 abbrev smallChoices := extendedChoices (ZCharts M)
@@ -62,11 +63,14 @@ theorem zChartExtend_cocycle (U : X.Etaleᵒᵖ) (p q : (smallChoices X M).obj U
     ((FT M hM).delta (op W) (openFrameSection M p.2.1.val.2 hp)
       (openFrameSection M q.2.1.val.2 hq))) =
     ULift.up (Additive.ofMul (proEtaleFrameRatio (zChartExtend X M U p) (zChartExtend X M U q)))
-  rw [delta_openFrameSection,coefficientPull_comparison,coeff_pull_eq]
+  rw [delta_openFrameSection,coefficientPull_comparison]
+  have h' : ∀ x : ((incl X).obj U.unop).left, ((incl X).obj U.unop).hom x ∈ W := hW
+  have e := coeff_pull_eq ((incl X).obj U.unop) W h'
+    (openFrameTransition p.2.1.val.2 q.2.1.val.2 hp hq)
   have h : (⊤ : ((incl X).obj U.unop).left.Opens) ≤ ((incl X).obj U.unop).hom ⁻¹ᵁ W :=
     fun x _ => hW x
-  exact congrArg (fun z => ULift.up (Additive.ofMul z))
-    (proEtaleFrameRatio_smaller (zChartExtend X M U p) (zChartExtend X M U q) W hp hq h)
+  exact e.trans (congrArg (fun z => ULift.up (Additive.ofMul z))
+    (proEtaleFrameRatio_smaller (zChartExtend X M U p) (zChartExtend X M U q) W hp hq h))
 
 theorem gmCohomComparison_lineBundle (L : SiteLineBundle X.sheaf) :
     gmCohomComparison X 1 (lineBundleEtaleClass L) =
@@ -90,7 +94,9 @@ theorem gmCohomComparison_picard (x : (gmSheaf X).H 1) :
     gmCohomComparison X 1 x = etaleProEtalePicardComparison X x := by
   obtain ⟨a,rfl⟩ := (picardAddEquivEtaleH1 X).surjective x
   obtain ⟨L,rfl⟩ := sitePicardMk_surjective X.sheaf a
-  rw [picardAddEquivEtaleH1_mk,etaleProEtalePicardComparison_lineBundle]
+  change gmCohomComparison X 1 (lineBundleEtaleClass L) =
+    etaleProEtalePicardComparison X (lineBundleEtaleClass L)
+  rw [etaleProEtalePicardComparison_lineBundle]
   exact gmCohomComparison_lineBundle X L
 
 /-- The ordinary étale finite first Chern class, i.e. the native connecting

@@ -95,7 +95,7 @@ end TruthMines.Core.Geometry.EtaleMotives.EtaleProEtaleComparison
 
 namespace TruthMines.Core.Geometry.EtaleMotives.EtaleProEtaleComparison
 
-open TruthMines.Core.Geometry.EtaleMotives.CechExt 
+open TruthMines.Core.Geometry.EtaleMotives.CechExt
 
 variable (X : Scheme.{u})
 variable {F : rawEt X} {B : Sheaf X.smallEtaleTopology Ab.{u}} {G : proAb X}
@@ -197,7 +197,7 @@ theorem crossConst_eq :
 end TruthMines.Core.Geometry.EtaleMotives.EtaleProEtaleComparison
 
 namespace TruthMines.Core.Geometry.EtaleMotives.EtaleProEtaleComparison
-open TruthMines.Core.Geometry.EtaleMotives.CechExt 
+open TruthMines.Core.Geometry.EtaleMotives.CechExt
 variable (X : Scheme.{u})
 variable (P : X.Etaleᵒᵖ ⥤ Type u) (Q : X.ProEtᵒᵖ ⥤ Type (u+1))
 variable (r : ∀ U : X.Etaleᵒᵖ, P.obj U → Q.obj ((incl X).op.obj U))
