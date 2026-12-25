@@ -199,6 +199,16 @@ def positiveTwistToStructure : ProjTwist.moduleSheaf A 1 ⟶ SheafOfModules.unit
       (intoStructureAt_value I V z (j.unop x)).symm
 
 
+/-- On a standard affine chart the exceptional ideal inclusion multiplies by
+the actual Rees fraction, on arbitrary sections and not only generators. -/
+theorem positiveTwistToStructure_value_on_chart (U : (Proj A).Opens)
+    (z : ProjTwist.sections A 1 (op U)) (x : U) (a : I)
+    (ha : x.val ∈ Proj.basicOpen A (parameter I a)) :
+    (((positiveTwistToStructure I).app U z).val x).val =
+      Localization.mk (algebraMap R (reesAlgebra I) a.val) ⟨parameter I a,ha⟩ * z.val x := by
+  rw [show (((positiveTwistToStructure I).app U z).val x).val = _ from intoStructureAt_value I U z x,
+    shiftAt_eq I x.val a ha]
+
 private theorem shift_generator (x : Proj A) (c : I) :
     shiftAt I x * algebraMap (reesAlgebra I) (ProjTwist.fiber A x) (parameter I c) =
       algebraMap (reesAlgebra I) (ProjTwist.fiber A x) (algebraMap R (reesAlgebra I) c.val) := by

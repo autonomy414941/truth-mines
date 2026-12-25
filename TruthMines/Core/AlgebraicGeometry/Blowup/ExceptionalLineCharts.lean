@@ -27,6 +27,7 @@ abbrev idealRestriction : SheafOfModules.unit X.ringCatSheaf ⟶
 
 private abbrev idealι := kernel.ι (idealRestriction j.ker.subschemeι)
 
+omit [QuasiCompact j] in
 private theorem ambientIdealι_sections (U : X.affineOpens) (x : Γ(ambientIdealModule j.ker,U.val)) :
     (Scheme.Modules.Hom.app (X := X) (idealι j) U.val) x = ((idealModuleOnAffine j.ker U).hom x).val :=
   (congr($(idealModuleOnAffine_ι j.ker U).hom x)).symm
