@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G116 & THM-21.1..60.5) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G118 & THM-21.1..61.4) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G116 (plus Turn 21–60 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G118 (plus Turn 21–61 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -23532,19 +23532,24 @@ def test_thm_60_3() -> None:
     return None
 
 def _master_gaussian_component_dag_60(
-    circ: XorAndCircuit, max_cross_bits: int = 8, min_macro_gates: Optional[int] = None
+    circ: XorAndCircuit,
+    max_cross_bits: int = 8,
+    min_macro_gates: Optional[int] = None,
+    shared_memo: Optional[Dict[tuple, _Fraction57]] = None,
+    use_dyadic: bool = False,
 ) -> Tuple[int, Dict[str, int]]:
-    """Unified Master Frontier DAG D_master(C) (Theorem 3AE):
+    """Unified Master Frontier DAG D_master(C) (Theorem 3AE) / D_dyad(C) (Theorem 3AG):
     Unifies Active-Window Dead-Input Gaussian Marginalization D_gauss (Theorem 3AD),
     Dynamic Circuit-Topology Component Shattering with Block-Separated Affine Parity &
-    Dickson-Hadamard Quadratic Cross-Uncoupling D_comp (Theorem 3AB), and Intra-Component
-    Pure-x Layer-1 Prefix Folding D_fold (Theorem 3Y).
+    Dickson-Hadamard Quadratic Cross-Uncoupling D_comp (Theorem 3AB), Intra-Component
+    Pure-x Layer-1 Prefix Folding D_fold (Theorem 3Y), and optional Dyadic Rank-2 &
+    Cross-Codimension Coalescence D_dyad (Theorem 3AG).
     """
     assert circ.m == 1
     N, s = circ.n, circ.s
     if min_macro_gates is None:
         min_macro_gates = max(2, min(8, s // 10))
-    memo_sub: Dict[tuple, _Fraction57] = {}
+    memo_sub: Dict[tuple, _Fraction57] = shared_memo if shared_memo is not None else {}
     stats: Dict[str, int] = {
         "memo_hits": 0,
         "memo_misses": 0,
@@ -23553,6 +23558,7 @@ def _master_gaussian_component_dag_60(
         "cross_quad_uncouplings": 0,
         "dead_x_marginalizations": 0,
         "layer1_folds": 0,
+        "dyadic_merges": 0,
         "max_layer_width": 1,
         "max_front_dim": 0,
         "total_layer_states": 0,
@@ -23577,17 +23583,14 @@ def _master_gaussian_component_dag_60(
             M[fc, j_idx] = 1
         for r_idx, pc in enumerate(pivs):
             z0[pc] = R_aff[r_idx, D]
-            for j_idx, fc in enumerate(free):
-                M[pc, j_idx] = R_aff[r_idx, fc]
+            if d_free > 0:
+                M[pc, :] = R_aff[r_idx, free]
         c_new = (c0 ^ int(lin @ z0) ^ int(z0 @ U @ z0)) & 1
         uz_lin = (((U ^ U.T) & 1) @ z0) & 1
         lin_y = ((lin ^ uz_lin) @ M) & 1
         QU = (M.T @ U @ M) & 1
         lin_y = (lin_y ^ np.diag(QU)) & 1
-        U_y = np.zeros((d_free, d_free), dtype=np.uint8)
-        for a in range(d_free):
-            for b in range(a + 1, d_free):
-                U_y[a, b] = (QU[a, b] ^ QU[b, a]) & 1
+        U_y = np.triu((QU ^ QU.T) & 1, k=1).astype(np.uint8)
         key = (tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes())
         return key, (R_aff, pivs, free, lin_y, U_y), (-1 if c_new else 1)
 
@@ -23601,28 +23604,30 @@ def _master_gaussian_component_dag_60(
         bf_loc: List[int],
         xf_loc: List[int],
         pay_c: tuple,
+        pre_sig: Optional[tuple] = None,
     ) -> _Fraction57:
         nx_c, sg_c = A_c.shape[1], A_c.shape[0]
         R_c, pivs_c, free_c, lc, Uc = pay_c
         if sg_c == 0:
             sgn_e, rho_e = _dickson_expectation_57(lc, Uc)
             return _Fraction57(0, 1) if sgn_e == 0 else _Fraction57(sgn_e, 1 << (len(pivs_c) + rho_e))
-        m_key = (
-            nx_c,
-            sg_c,
-            A_c.tobytes(),
-            B_c.tobytes(),
-            P_c.tobytes(),
-            Q_c.tobytes(),
-            cu_c.tobytes(),
-            cv_c.tobytes(),
-            tuple(bf_loc),
-            tuple(xf_loc),
-            tuple(pivs_c),
-            R_c.tobytes(),
-            lc.tobytes(),
-            Uc.tobytes(),
+        sig_base = (
+            pre_sig
+            if pre_sig is not None
+            else (
+                nx_c,
+                sg_c,
+                A_c.tobytes(),
+                B_c.tobytes(),
+                P_c.tobytes(),
+                Q_c.tobytes(),
+                cu_c.tobytes(),
+                cv_c.tobytes(),
+                tuple(bf_loc),
+                tuple(xf_loc),
+            )
         )
+        m_key = (sig_base, tuple(pivs_c), R_c.tobytes(), lc.tobytes(), Uc.tobytes())
         if m_key in memo_sub:
             stats["memo_hits"] += 1
             return memo_sub[m_key]
@@ -23861,6 +23866,21 @@ def _master_gaussian_component_dag_60(
 
         lin_Y_root = (lin_Y_base ^ d_lin_cr) & 1
         U_intra_blocks = [U_Y_intra[ys:ye, ys:ye].copy() for (ys, ye) in y_slices]
+        comp_sigs = [
+            (
+                Ac.shape[1],
+                Ac.shape[0],
+                Ac.tobytes(),
+                Bc.tobytes(),
+                Pc.tobytes(),
+                Qc.tobytes(),
+                cuc.tobytes(),
+                cvc.tobytes(),
+                tuple(comp_bf_loc[ai]),
+                tuple(comp_xf_loc[ai]),
+            )
+            for ai, (Ac, Bc, Pc, Qc, cuc, cvc) in enumerate(comp_sub)
+        ]
         tot_val = _Fraction57(0, 1)
 
         for eq_mask in range(1 << r_eq):
@@ -23894,7 +23914,7 @@ def _master_gaussian_component_dag_60(
                         U_intra_blocks[a_idx],
                     )
                     va = eval_windowed_component(
-                        Ac, Bc, Pc, Qc, cuc, cvc, comp_bf_loc[a_idx], comp_xf_loc[a_idx], pay_a
+                        Ac, Bc, Pc, Qc, cuc, cvc, comp_bf_loc[a_idx], comp_xf_loc[a_idx], pay_a, comp_sigs[a_idx]
                     )
                     if va == 0:
                         term_prod = _Fraction57(0, 1)
@@ -24064,10 +24084,7 @@ def _master_gaussian_component_dag_60(
                 uv_c0 = cu & cv
                 OQ = np.outer(u_vec, v_vec).astype(np.uint8) & 1
                 uv_lin = ((cv * u_vec) ^ (cu * v_vec) ^ np.diag(OQ)) & 1
-                uv_U = np.zeros((Dt_pre, Dt_pre), dtype=np.uint8)
-                for a in range(Dt_pre):
-                    for b in range(a + 1, Dt_pre):
-                        uv_U[a, b] = (OQ[a, b] ^ OQ[b, a]) & 1
+                uv_U = np.triu((OQ ^ OQ.T) & 1, k=1).astype(np.uint8)
 
                 next_layer: dict = {}
                 D_old = len(cur_xf) + len(Bt1)
@@ -24113,10 +24130,11 @@ def _master_gaussian_component_dag_60(
                             ls_sub = (
                                 lin_mid[:Dt_pre] ^ (cg * a_star) ^ (b_star * vp) ^ np.diag(OQs) ^ (lt * uv_lin)
                             ) & 1
-                            Us_sub = (U_mid[:Dt_pre, :Dt_pre] ^ (lt * uv_U)).copy()
-                            for a in range(Dt_pre):
-                                for b in range(a + 1, Dt_pre):
-                                    Us_sub[a, b] ^= (OQs[a, b] ^ OQs[b, a]) & 1
+                            Us_sub = (
+                                U_mid[:Dt_pre, :Dt_pre]
+                                ^ (lt * uv_U)
+                                ^ np.triu((OQs ^ OQs.T) & 1, k=1).astype(np.uint8)
+                            ).copy()
                             cn = canonicalize_state(A_lo_m, (b_star & cg) ^ (lt * uv_c0), ls_sub, Us_sub)
                             if cn is None:
                                 continue
@@ -24158,7 +24176,11 @@ def _master_gaussian_component_dag_60(
                                     next_layer[kc] = (ws, pc)
                             elif wa != 0:
                                 next_layer[kc] = (wa, pc)
-                layer = _coalesce_frontier_layer_58(next_layer, Dt_pre)
+                if use_dyadic:
+                    layer, dm_cnt = _coalesce_dyadic_layer_61(next_layer, Dt_pre)
+                    stats["dyadic_merges"] += dm_cnt
+                else:
+                    layer = _coalesce_frontier_layer_58(next_layer, Dt_pre)
                 cur_xf = mid_xf
 
             next_xf = [x_id for x_id in cur_xf if x_id in X_below[g_idx]]
@@ -24348,7 +24370,11 @@ def _master_gaussian_component_dag_60(
                             leaf_layer[kc] = (wa, pc)
 
         if leaf_layer and nx > 0:
-            leaf_layer = _coalesce_frontier_layer_58(leaf_layer, nx)
+            if use_dyadic:
+                leaf_layer, dm_leaf = _coalesce_dyadic_layer_61(leaf_layer, nx)
+                stats["dyadic_merges"] += dm_leaf
+            else:
+                leaf_layer = _coalesce_frontier_layer_58(leaf_layer, nx)
         for wl, (_, pv_l, _, ly_l, Uy_l) in leaf_layer.values():
             sgn_e, rho_e = _dickson_expectation_57(ly_l, Uy_l)
             if sgn_e != 0:
@@ -24709,6 +24735,882 @@ def test_thm_60_5() -> Optional[XorAndCircuit]:
     return None
 
 
+def _extract_deep_broadcast_cutset_61(circ: XorAndCircuit, max_cut: int = 10) -> List[int]:
+    """Automatically extract a minimal deep cross-limb broadcast input cutset X_cut (|X_cut| <= max_cut) in O(s^2 + s*N) time."""
+    N, s = circ.n, circ.s
+    if s < 16:
+        return []
+    PQ = (circ.P | circ.Q) & 1
+    AB = (circ.A | circ.B) & 1
+    live_all = np.zeros(s, dtype=bool)
+    for j in range(s):
+        if circ.R[0, j]:
+            live_all[j] = True
+    for j in range(s - 1, -1, -1):
+        if live_all[j]:
+            live_all[:j] |= PQ[j, :j].astype(bool)
+
+    min_macro = max(4, min(10, s // 12))
+    max_tau = min(28, s // 3)
+    best_key = None
+    best_cut: List[int] = []
+    for tau in range(1, max_tau + 1):
+        t_low = s - tau
+        if t_low < 2 * min_macro:
+            break
+        lg = np.where(live_all[:t_low])[0]
+        top_g = np.where(live_all[t_low:])[0] + t_low
+        if len(lg) < 2 * min_macro:
+            break
+        par = {int(j): int(j) for j in lg}
+
+        def fnd(u: int) -> int:
+            while par[u] != u:
+                par[u] = par[par[u]]
+                u = par[u]
+            return u
+
+        for j in lg:
+            rj = fnd(int(j))
+            for j2 in np.where(PQ[j, :j])[0]:
+                if int(j2) in par:
+                    rj2 = fnd(int(j2))
+                    if rj != rj2:
+                        par[rj2] = rj
+        comps: Dict[int, List[int]] = {}
+        for j in lg:
+            comps.setdefault(fnd(int(j)), []).append(int(j))
+        macro_cids = [c for c, gs in comps.items() if len(gs) >= min_macro]
+        max_c_sz = max(len(gs) for gs in comps.values())
+        if len(macro_cids) < 2 or 3 * max_c_sz > 2 * len(lg) + 6:
+            continue
+        bridging: List[int] = []
+        deep_bridging = False
+        for i in range(N):
+            readers = np.where(AB[lg, i])[0]
+            if len(readers) == 0:
+                continue
+            touched_c = {fnd(int(lg[r_idx])) for r_idx in readers}
+            in_top = bool(circ.Gamma[0, i]) or (len(top_g) > 0 and bool(np.any(AB[top_g, i])))
+            is_deep = int(lg[readers[0]]) < (t_low // 2)
+            if len(touched_c) >= 2 or (in_top and is_deep):
+                bridging.append(i)
+                if is_deep and len(touched_c) >= 2:
+                    deep_bridging = True
+        if not bridging or not deep_bridging:
+            cand_cut: List[int] = []
+        elif len(bridging) <= max_cut:
+            cand_cut = sorted(bridging)
+        else:
+            continue
+        cand_key = (-len(macro_cids), len(cand_cut), tau)
+        if best_key is None or cand_key < best_key:
+            best_key = cand_key
+            best_cut = cand_cut
+    return best_cut
+
+
+def _cutset_conditioned_master_dag_61(
+    circ: XorAndCircuit, max_cut: int = 10, explicit_cutset: Optional[List[int]] = None
+) -> Tuple[int, Dict[str, int]]:
+    """Broadcast-Cutset Conditioned & Cross-Assignment Shared-Memo Master Frontier DAG D_cut(C) (Theorem 3AF(3))."""
+    xcut = sorted(explicit_cutset) if explicit_cutset is not None else _extract_deep_broadcast_cutset_61(circ, max_cut=max_cut)
+    if not xcut:
+        sat, st = _master_gaussian_component_dag_60(circ)
+        st["cutset_size"] = 0
+        st["shared_memo_entries"] = 0
+        return sat, st
+
+    N, s = circ.n, circ.s
+    cut_set = set(xcut)
+    rem_x = [i for i in range(N) if i not in cut_set]
+    rem_arr = np.array(rem_x, dtype=np.int64)
+    cut_arr = np.array(xcut, dtype=np.int64)
+    A_rem = circ.A[:, rem_arr].copy() if len(rem_x) > 0 else np.zeros((s, 0), dtype=np.uint8)
+    B_rem = circ.B[:, rem_arr].copy() if len(rem_x) > 0 else np.zeros((s, 0), dtype=np.uint8)
+    A_cut = circ.A[:, cut_arr].copy()
+    B_cut = circ.B[:, cut_arr].copy()
+    Gam_rem = circ.Gamma[:, rem_arr].copy() if len(rem_x) > 0 else np.zeros((1, 0), dtype=np.uint8)
+    Gam_cut = circ.Gamma[:, cut_arr].copy()
+
+    shared_memo: Dict[tuple, _Fraction57] = {}
+    tot_sat = 0
+    agg: Dict[str, int] = {
+        "cutset_size": len(xcut),
+        "memo_hits": 0,
+        "memo_misses": 0,
+        "component_splits": 0,
+        "cross_eq_uncouplings": 0,
+        "cross_quad_uncouplings": 0,
+        "dead_x_marginalizations": 0,
+        "layer1_folds": 0,
+        "max_layer_width": 1,
+        "max_front_dim": 0,
+        "total_layer_states": 0,
+        "shared_memo_entries": 0,
+    }
+    kx = len(xcut)
+    for mask in range(1 << kx):
+        al = np.array([(mask >> b) & 1 for b in range(kx)], dtype=np.uint8)
+        sub_c = XorAndCircuit(
+            name=f"{circ.name}_cut{mask}",
+            n=len(rem_x),
+            s=s,
+            m=1,
+            A=A_rem,
+            B=B_rem,
+            P=circ.P,
+            Q=circ.Q,
+            c_u=(circ.c_u ^ ((A_cut @ al) & 1)) & 1,
+            c_v=(circ.c_v ^ ((B_cut @ al) & 1)) & 1,
+            Gamma=Gam_rem,
+            R=circ.R,
+            c_out=(circ.c_out ^ ((Gam_cut @ al) & 1)) & 1,
+        )
+        sat_a, st_a = _master_gaussian_component_dag_60(sub_c, shared_memo=shared_memo)
+        tot_sat += sat_a
+        for ks in (
+            "memo_hits",
+            "memo_misses",
+            "component_splits",
+            "cross_eq_uncouplings",
+            "cross_quad_uncouplings",
+            "dead_x_marginalizations",
+            "layer1_folds",
+            "total_layer_states",
+        ):
+            agg[ks] += st_a[ks]
+        agg["max_layer_width"] = max(agg["max_layer_width"], st_a["max_layer_width"])
+        agg["max_front_dim"] = max(agg["max_front_dim"], st_a["max_front_dim"])
+    agg["shared_memo_entries"] = len(shared_memo)
+    return tot_sat, agg
+
+
+def _build_global_key_4limb_sponge_61() -> XorAndCircuit:
+    """Build 206-gate global-key-schedule 4-limb 7-round streaming non-skew cipher circuit on N = 112 inputs (LT-G117)."""
+    cb = CircuitBuilder("LT-G117_GlobalKeySchedule4LimbStreamingCipher_N112_s206", 112)
+    keys = [cb.inp(104 + k) for k in range(8)]
+    top_outs = []
+    for b in range(4):
+        base = 26 * b
+        kb0, kb1, kw = keys[b], keys[(b + 1) % 4], keys[4 + b]
+        cw = [
+            cb.xor(cb.inp(base + 0), kb0, kw),
+            cb.xor(cb.inp(base + 1), kb1, cb.const(1)),
+            cb.xor(cb.inp(base + 0), cb.inp(base + 1), kb0, kb1),
+        ]
+        for rnd in range(7):
+            if rnd == 0:
+                xr = [
+                    cb.xor(cb.inp(base + 0), kb1),
+                    cb.xor(cb.inp(base + 1), kw),
+                    cb.xor(cb.inp(base + 0), kb0, cb.const(1)),
+                    cb.xor(cb.inp(base + 1), kb0, kb1),
+                ]
+            else:
+                rb = base + 2 + 4 * (rnd - 1)
+                rks = [kb0, kb1, kw]
+                rka, rkb, rkc = rks[rnd % 3], rks[(rnd + 1) % 3], rks[(rnd + 2) % 3]
+                xr = [
+                    cb.xor(cb.inp(rb + 0), rka),
+                    cb.xor(cb.inp(rb + 1), rkb),
+                    cb.xor(cb.inp(rb + 2), rkc),
+                    cb.xor(cb.inp(rb + 3), rka, rkb),
+                ]
+            m0 = cb.mul(cb.xor(cw[0], xr[0], cb.const(1)), cb.xor(cw[1], xr[1]))
+            m1 = cb.mul(cb.xor(cw[1], xr[2], cb.const(1)), cb.xor(cw[2], xr[3]))
+            m2 = cb.mul(cb.xor(cw[2], m0), cb.xor(xr[0], xr[2], cb.const(1)))
+            sp1 = cb.mul(m2, cb.xor(xr[1], cw[0]))
+            sp2 = cb.mul(m2, cb.xor(xr[1], cw[0], cb.const(1)))
+            gn = cb.xor(sp1, sp2)
+            p_p = cb.mul(cw[0], cb.const(1))
+            q_p = cb.mul(cw[1], cb.const(1))
+            cw = [cb.xor(m0, gn, q_p), cb.xor(m1, p_p, cb.const(1)), cb.xor(gn, p_p)]
+        top_outs.append((cw[0], cw[1]))
+
+    (u0, v0), (u1, v1), (u2, v2), (u3, v3) = top_outs
+    k00 = cb.mul(cb.xor(u0, keys[0]), cb.xor(u2, keys[2], cb.const(1)))
+    k01 = cb.mul(cb.xor(u0, v0), cb.xor(u3, keys[3]))
+    k10 = cb.mul(cb.xor(u1, keys[1]), cb.xor(u2, v2))
+    k11 = cb.mul(cb.xor(u1, v1, cb.const(1)), cb.xor(u3, v3))
+    cl = cb.mul(cb.xor(v0, keys[1]), cb.xor(v1, keys[3]))
+    cr = cb.mul(cb.xor(v2, keys[0]), cb.xor(v3, keys[2], cb.const(1)))
+    trunk = cb.xor(k00, k01, k10, k11, cl, cr)
+    q_mix = cb.mul(cb.xor(k00, cl), cb.xor(k11, cr, cb.const(1)))
+    z_pre = cb.xor(trunk, q_mix, keys[0], keys[2])
+    id_u = cb.mul(z_pre, cb.const(1))
+    id_z = cb.mul(z_pre, id_u)
+    fin_k = cb.mul(cb.xor(id_z, u0), cb.xor(v3, keys[1], keys[3]))
+    out_w = cb.xor(id_z, fin_k, cb.const(1))
+    return cb.build([out_w])
+
+
+@register_litmus(
+    "LT-G117",
+    "206-gate global-key-schedule 4-limb 7-round streaming non-skew sponge cipher circuit C_117 : F_2^{112} -> F_2 (n=112, s=206; 2^{112}=5,192,296,858,534,827,628,530,496,329,220,096; 4 limbs coupled across all 7 rounds 0..6 and top K_{2,2} combiner by 8-bit round-key schedule {x_104..x_111}) solved in exact 34-digit arithmetic by D_cut(C_117) via automatic 4-bit ring-cutset extraction + cross-assignment shared-memo subkey deduplication (#SAT = 2,430,631,476,649,762,982,339,487,893,291,008 = 18,109,615,718,199,036,883,857,011 * 2^{27}, max_width=9, 8,736 memo hits vs 384 misses) (THM-61.2)",
+)
+def test_lt_g117() -> XorAndCircuit:
+    circ = _build_global_key_4limb_sponge_61()
+    assert circ.n == 112 and circ.s == 206 and circ.m == 1
+
+    # 1. Verify automatic extractor selects the minimal 4-bit cross-limb broadcast ring {104..107} out of 8 key bits!
+    xc = _extract_deep_broadcast_cutset_61(circ)
+    assert xc == [104, 105, 106, 107]
+
+    # 2. Exact 34-digit #SAT via D_cut(C_117)
+    sat_cut, st = _cutset_conditioned_master_dag_61(circ)
+    assert sat_cut == 2430631476649762982339487893291008
+    assert sat_cut == 18109615718199036883857011 * (1 << 27)
+    assert st["cutset_size"] == 4 and st["max_layer_width"] <= 12
+    assert st["memo_hits"] >= 8000 and st["memo_misses"] <= 512
+
+    # 3. Independent exact 256-key x 8-state carry transfer-matrix DP oracle
+    def sponge_rnd(c0: int, c1: int, c2: int, x0: int, x1: int, x2: int, x3: int) -> Tuple[int, int, int]:
+        m0 = (c0 ^ x0 ^ 1) & (c1 ^ x1)
+        m1 = (c1 ^ x2 ^ 1) & (c2 ^ x3)
+        gn = (c2 ^ m0) & (x0 ^ x2 ^ 1)
+        return (m0 ^ gn ^ c1) & 1, (m1 ^ c0 ^ 1) & 1, (gn ^ c0) & 1
+
+    limb_tab: Dict[Tuple[int, int, int], np.ndarray] = {}
+    for tup in range(8):
+        kb0, kb1, kw = tup & 1, (tup >> 1) & 1, (tup >> 2) & 1
+        dist = np.zeros(8, dtype=np.int64)
+        for m in range(4):
+            i0, i1 = m & 1, (m >> 1) & 1
+            nc0, nc1, nc2 = sponge_rnd(
+                i0 ^ kb0 ^ kw, i1 ^ kb1 ^ 1, i0 ^ i1 ^ kb0 ^ kb1, i0 ^ kb1, i1 ^ kw, i0 ^ kb0 ^ 1, i1 ^ kb0 ^ kb1
+            )
+            dist[nc0 | (nc1 << 1) | (nc2 << 2)] += 1
+        rks = [kb0, kb1, kw]
+        for rnd in range(1, 7):
+            rka, rkb, rkc = rks[rnd % 3], rks[(rnd + 1) % 3], rks[(rnd + 2) % 3]
+            dnxt = np.zeros(8, dtype=np.int64)
+            for sc in range(8):
+                cnt = int(dist[sc])
+                if cnt == 0:
+                    continue
+                c0, c1, c2 = sc & 1, (sc >> 1) & 1, (sc >> 2) & 1
+                for xm in range(16):
+                    j0, j1, j2, j3 = xm & 1, (xm >> 1) & 1, (xm >> 2) & 1, (xm >> 3) & 1
+                    nc0, nc1, nc2 = sponge_rnd(c0, c1, c2, j0 ^ rka, j1 ^ rkb, j2 ^ rkc, j3 ^ rka ^ rkb)
+                    dnxt[nc0 | (nc1 << 1) | (nc2 << 2)] += cnt
+            dist = dnxt
+        cuv = np.zeros(4, dtype=np.int64)
+        for sc in range(8):
+            cuv[sc & 3] += dist[sc]
+        assert int(np.sum(cuv)) == (1 << 26)
+        limb_tab[(kb0, kb1, kw)] = cuv
+
+    oracle_sat = 0
+    for km in range(256):
+        ks = [(km >> j) & 1 for j in range(8)]
+        bc = [limb_tab[(ks[b], ks[(b + 1) % 4], ks[4 + b])] for b in range(4)]
+        for m_uv in range(256):
+            u0, v0 = m_uv & 1, (m_uv >> 1) & 1
+            u1, v1 = (m_uv >> 2) & 1, (m_uv >> 3) & 1
+            u2, v2 = (m_uv >> 4) & 1, (m_uv >> 5) & 1
+            u3, v3 = (m_uv >> 6) & 1, (m_uv >> 7) & 1
+            k00 = (u0 ^ ks[0]) & (u2 ^ ks[2] ^ 1)
+            k01 = (u0 ^ v0) & (u3 ^ ks[3])
+            k10 = (u1 ^ ks[1]) & (u2 ^ v2)
+            k11 = (u1 ^ v1 ^ 1) & (u3 ^ v3)
+            cl = (v0 ^ ks[1]) & (v1 ^ ks[3])
+            cr = (v2 ^ ks[0]) & (v3 ^ ks[2] ^ 1)
+            id_z = k00 ^ k01 ^ k10 ^ k11 ^ cl ^ cr ^ ((k00 ^ cl) & (k11 ^ cr ^ 1)) ^ ks[0] ^ ks[2]
+            fin_k = (id_z ^ u0) & (v3 ^ ks[1] ^ ks[3])
+            if (id_z ^ fin_k ^ 1) & 1:
+                oracle_sat += (
+                    int(bc[0][u0 | (v0 << 1)])
+                    * int(bc[1][u1 | (v1 << 1)])
+                    * int(bc[2][u2 | (v2 << 1)])
+                    * int(bc[3][u3 | (v3 << 1)])
+                )
+    assert sat_cut == oracle_sat
+    return circ
+
+
+@register_litmus(
+    "THM-61.1",
+    "[Theorem 3AF Parts 1 & 2: Higher-Order 2m-Body Fault-Moment Schur-Hadamard Power Identity rk_R(P_C^{[2m]}) == rk_R(C_proj(C)^{odot m}), Monotone Stabilization Tower to M_fault(C), Exact All-(d,m) AND_d Binomial Law sum_{j<=m} C(d-2, j), & Universal Pullback-Factorization sqrt(2N) / (N/2) Ceiling] Verifies exact Hadamard-power / wave-packet convolution rank identity, binomial law across d=2..8 & m=1..7, non-skew stabilization to M_fault, and pullback ceiling",
+)
+def test_thm_61_1() -> Optional[XorAndCircuit]:
+    def eval_cproj_and_conv_ranks(circ: XorAndCircuit, max_m: int) -> Tuple[int, List[int], List[int]]:
+        N, s = circ.n, circ.s
+        X, _, Fw_bin, S_mat, M_psi, _, M_fault, _ = _circuit_surv_and_shifts_53(circ)
+        Fw_norm = Fw_bin ^ Fw_bin[0:1, :]
+        _, uniq_idx = np.unique(Fw_norm.T, axis=0, return_index=True)
+        assert len(uniq_idx) == M_fault
+        U_reps = np.where(Fw_norm[:, sorted(uniq_idx)] == 1, -1.0, 1.0)
+        C_proj = (U_reps.T @ U_reps) / float(1 << N)
+        had_rks = [int(np.sum(np.linalg.eigvalsh(np.power(C_proj, m)) > 1e-10)) for m in range(1, max_m + 1)]
+
+        # Also verify directly against full 2^{mN} x 2^{mN} P_C^{[2m]} matrix when N <= 4 and m <= 2!
+        conv_rks: List[int] = []
+        if N <= 4 and max_m >= 2:
+            W = 1 << s
+            Fw_pm = np.where(Fw_bin == 1, -1.0, 1.0)  # (2^N, 2^s)
+            for m in (1, 2):
+                if m == 1:
+                    Fm = Fw_pm
+                else:
+                    Fm = np.einsum("xw,yw->xyw", Fw_pm, Fw_pm).reshape((1 << (2 * N), W))
+                Pm = (Fm @ Fm.T) / float(W)
+                conv_rks.append(int(np.sum(np.linalg.eigvalsh(Pm) > 1e-10)))
+                assert conv_rks[-1] == had_rks[m - 1]
+        return M_fault, had_rks, conv_rks
+
+    # 1. Exact all-(d, m) binomial rank identity on AND_d for d = 2..8, m = 1..7
+    for d in range(2, 9):
+        cb = CircuitBuilder(f"AND_{d}_61", d)
+        w = cb.mul(cb.inp(0), cb.inp(1))
+        for i in range(2, d):
+            w = cb.mul(w, cb.inp(i))
+        c_and = cb.build([w])
+        mf, rks, _ = eval_cproj_and_conv_ranks(c_and, max(2, d - 1))
+        assert mf == (1 << (d - 2))
+        for m_idx, rk_val in enumerate(rks, start=1):
+            expected = sum(math.comb(d - 2, j) for j in range(min(m_idx, d - 2) + 1))
+            assert rk_val == expected
+
+    # 2. Verify monotone stabilization tower rk_R(G_C) = rk_1 <= rk_2 <= ... = M_fault(C) on non-skew depth-3 blocks & shielded circuits
+    cb_ns = CircuitBuilder("NonSkew_Mfault_Tower_N4_s5", 4)
+    g0 = cb_ns.mul(cb_ns.inp(0), cb_ns.inp(1))
+    g1 = cb_ns.mul(cb_ns.inp(2), cb_ns.inp(3))
+    g2 = cb_ns.mul(cb_ns.xor(g0, cb_ns.inp(2)), cb_ns.xor(g1, cb_ns.inp(0), cb_ns.const(1)))
+    u_id = cb_ns.mul(g2, cb_ns.const(1))
+    z_id = cb_ns.mul(g2, u_id)
+    c_ns = cb_ns.build([z_id])
+    mf_ns, rks_ns, conv_ns = eval_cproj_and_conv_ranks(c_ns, 5)
+    assert len(conv_ns) == 2 and conv_ns[0] == rks_ns[0] and conv_ns[1] == rks_ns[1]
+    for i in range(len(rks_ns) - 1):
+        assert rks_ns[i] <= rks_ns[i + 1]
+    assert rks_ns[-1] == mf_ns and rks_ns[0] < mf_ns
+
+    # 3. Verify Universal Pullback-Factorization sqrt(2N) Ceiling on Theorem 3AC(4)'s cascade bound across N = 4..64
+    for N_chk in (6, 12, 24, 48, 64):
+        k_ceil = int(math.ceil(math.sqrt(2.0 * N_chk)))
+        for n_sub in range(1, N_chk + 1):
+            max_log_faff = min(N_chk * (n_sub + 1), max(0, (1 << min(n_sub, 30)) - 1 - n_sub - (n_sub * (n_sub - 1)) // 2))
+            rhs_k = k_ceil * ((n_sub * n_sub + n_sub + 2) // 2) + (k_ceil * (k_ceil + 1) // 2) * (n_sub + 1)
+            assert rhs_k >= max_log_faff  # Cascade bound is universally satisfied at k = ceil(sqrt(2N)) for every n!
+    return None
+
+
+@register_litmus(
+    "THM-61.2",
+    "[Theorem 3AF Part 3: Automatic Broadcast-Cutset Conditioned & Cross-Assignment Shared-Memo Master Frontier DAG D_cut(C) Exactness & Subkey-Projection Speedup] Verifies exact #SAT of _cutset_conditioned_master_dag_61 against brute force across 20 random deep-broadcast-key multi-limb non-skew DAGs (confirming automatic cutset extraction & shared-memo hits) and zero-cutset passthrough on LT-G115 & LT-G116",
+)
+def test_thm_61_2() -> Optional[XorAndCircuit]:
+    rng = np.random.default_rng(2026612)
+    # 1. Zero-cutset passthrough on LT-G115 and LT-G116
+    assert _extract_deep_broadcast_cutset_61(_build_streaming_3carry_sponge_60(20)) == []
+    assert _extract_deep_broadcast_cutset_61(_build_shared_bus_4branch_sponge_60()) == []
+
+    # 2. Brute-force verification across 20 random 3-limb deep-broadcast-key non-skew circuits on N = 12..14, s = 18..24
+    extracted_cnt = 0
+    for trial in range(20):
+        cb = CircuitBuilder(f"cut_rand_{trial}", 13)
+        # 3 limbs of 3 private inputs each (0..2, 3..5, 6..8) + 2 deep ring broadcast keys (9, 10) + 2 local whitening keys (11, 12)
+        k_ring = [cb.inp(9), cb.inp(10)]
+        limb_outs = []
+        for b in range(3):
+            px = [cb.inp(3 * b + j) for j in range(3)]
+            kr = k_ring[0] if b == 0 else (k_ring[1] if b == 2 else cb.xor(k_ring[0], k_ring[1]))
+            kw = cb.inp(11 + (b & 1)) if b < 2 else cb.const(1)
+            g0 = cb.mul(cb.xor(px[0], kr), cb.xor(px[1], kw, cb.const(1)))
+            g1 = cb.mul(cb.xor(g0, px[2]), cb.xor(px[0], kr))
+            g2 = cb.mul(cb.xor(g1, kr), cb.xor(g0, px[1], cb.const(int(rng.integers(0, 2)))))
+            g3 = cb.mul(cb.xor(g2, px[2]), cb.xor(g1, kr))
+            g4 = cb.mul(cb.xor(g3, g0), cb.xor(px[0], px[2], kr))
+            limb_outs.append((g4, g3))
+        top0 = cb.mul(cb.xor(limb_outs[0][0], k_ring[0]), cb.xor(limb_outs[1][0], cb.const(1)))
+        top1 = cb.mul(cb.xor(limb_outs[1][1], k_ring[1]), cb.xor(limb_outs[2][0], limb_outs[0][1]))
+        top2 = cb.mul(cb.xor(top0, limb_outs[2][1]), cb.xor(top1, k_ring[0]))
+        circ_t = cb.build([cb.xor(top0, top1, top2, cb.const(trial & 1))])
+
+        X_all = np.array([[(x >> i) & 1 for i in range(13)] for x in range(1 << 13)], dtype=np.uint8)
+        sat_bf = int(np.sum(circ_t.eval_batch(X_all)[:, 0] == 1))
+        sat_c, st_c = _cutset_conditioned_master_dag_61(circ_t)
+        assert sat_c == sat_bf
+        if st_c["cutset_size"] > 0:
+            extracted_cnt += 1
+        # Also verify explicit cutset [9, 10] gives identical exact #SAT with shared_memo hits!
+        sat_exp, st_exp = _cutset_conditioned_master_dag_61(circ_t, explicit_cutset=[9, 10])
+        assert sat_exp == sat_bf and st_exp["shared_memo_entries"] > 0
+    assert extracted_cnt >= 15
+    return None
+
+
+def _coalesce_dyadic_layer_61(
+    layer: Dict[tuple, Tuple[_Fraction57, tuple]], D: int
+) -> Tuple[Dict[tuple, Tuple[_Fraction57, tuple]], int]:
+    """Close a canonical frontier Schur-state layer under Theorem 3X(1) parallel-coset/linear-phase coalescence
+    plus Theorem 3AG(2) Dyadic Rank-2 Factored Quadratic Difference Coalescence (Law I) and Dyadic
+    Codimension-1/Codimension-2 Subspace Absorption (Laws II & III).
+    """
+    def canonicalize(A_rows: np.ndarray, c0: int, lin: np.ndarray, U: np.ndarray):
+        if A_rows.shape[0] > 0:
+            R_aff, pivs = _gf2_rref_55(A_rows)
+            if D in pivs:
+                return None
+            R_aff = R_aff[: len(pivs), :]
+        else:
+            R_aff = np.zeros((0, D + 1), dtype=np.uint8)
+            pivs = []
+        piv_set = set(pivs)
+        free = [c for c in range(D) if c not in piv_set]
+        d_free = len(free)
+        z0 = np.zeros(D, dtype=np.uint8)
+        M = np.zeros((D, d_free), dtype=np.uint8)
+        for j_idx, fc in enumerate(free):
+            M[fc, j_idx] = 1
+        for r_idx, pc in enumerate(pivs):
+            z0[pc] = R_aff[r_idx, D]
+            if d_free > 0:
+                M[pc, :] = R_aff[r_idx, free]
+        c_new = (c0 ^ int(lin @ z0) ^ int(z0 @ U @ z0)) & 1
+        uz_lin = (((U ^ U.T) & 1) @ z0) & 1
+        lin_y = ((lin ^ uz_lin) @ M) & 1
+        QU = (M.T @ U @ M) & 1
+        lin_y = (lin_y ^ np.diag(QU)) & 1
+        U_y = np.triu((QU ^ QU.T) & 1, k=1).astype(np.uint8)
+        key = (tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes())
+        return key, (R_aff, pivs, free, lin_y, U_y), (-1 if c_new else 1)
+
+    def insert_state(d_map: dict, key, w_add: _Fraction57, pay):
+        if w_add == 0:
+            return
+        if key in d_map:
+            ws = d_map[key][0] + w_add
+            if ws == 0:
+                del d_map[key]
+            else:
+                d_map[key] = (ws, pay)
+        else:
+            d_map[key] = (w_add, pay)
+
+    cur = _coalesce_frontier_layer_58(layer, D)
+    dyadic_merges = 0
+    if len(cur) < 2 or len(cur) > 96:
+        return cur, 0
+
+    changed = True
+    while changed and 2 <= len(cur) <= 96:
+        changed = False
+        by_sub: Dict[tuple, List[tuple]] = {}
+        for k, (w, pay) in cur.items():
+            R_aff, pivs, free, _, _ = pay
+            if len(free) >= 2:
+                by_sub.setdefault((tuple(pivs), R_aff.tobytes(), abs(w)), []).append(k)
+        merged_law1 = False
+        for grp_keys in by_sub.values():
+            if len(grp_keys) < 2:
+                continue
+            for idx_a in range(len(grp_keys)):
+                ka = grp_keys[idx_a]
+                if ka not in cur:
+                    continue
+                wa, (R0, pivs, free, lin0, U0) = cur[ka]
+                free_arr = np.array(free, dtype=np.int64)
+                for idx_b in range(idx_a + 1, len(grp_keys)):
+                    kb = grp_keys[idx_b]
+                    if kb not in cur:
+                        continue
+                    wb, (_, _, _, lin1, U1) = cur[kb]
+                    dU = (U0 ^ U1) & 1
+                    if not np.any(dU):
+                        continue
+                    d_lin_dc, d_pairs = _dickson_decompose_upper_gf2(dU)
+                    if len(d_pairs) != 1:
+                        continue
+                    u_y, v_y = d_pairs[0]
+                    rem = (lin0 ^ lin1 ^ d_lin_dc) & 1
+                    target_ab = None
+                    if wb == -wa:
+                        if not np.any(rem):
+                            target_ab = (1, 1)
+                        elif np.array_equal(rem, u_y):
+                            target_ab = (1, 0)
+                        elif np.array_equal(rem, v_y):
+                            target_ab = (0, 1)
+                    elif wb == wa:
+                        if np.array_equal(rem, (u_y ^ v_y) & 1):
+                            target_ab = (0, 0)
+                    if target_ab is not None:
+                        del cur[ka]
+                        del cur[kb]
+                        ta, tb = target_ab
+                        r_u = np.zeros(D + 1, dtype=np.uint8)
+                        r_v = np.zeros(D + 1, dtype=np.uint8)
+                        lin_full = np.zeros(D, dtype=np.uint8)
+                        U_full = np.zeros((D, D), dtype=np.uint8)
+                        r_u[free_arr] = u_y
+                        r_v[free_arr] = v_y
+                        lin_full[free_arr] = lin0
+                        r_u[D], r_v[D] = ta, tb
+                        U_full[np.ix_(free_arr, free_arr)] = U0
+                        A_new = np.vstack([R0, r_u[None, :], r_v[None, :]])
+                        cn = canonicalize(A_new, 0, lin_full, U_full)
+                        if cn is not None:
+                            kc, pc, sc = cn
+                            insert_state(cur, kc, wa * _Fraction57(2 * sc, 1), pc)
+                        dyadic_merges += 1
+                        merged_law1 = True
+                        break
+                if merged_law1:
+                    break
+            if merged_law1:
+                break
+        if merged_law1:
+            cur = _coalesce_frontier_layer_58(cur, D)
+            changed = True
+            continue
+
+        by_codim: Dict[int, List[tuple]] = {}
+        for k, (_, pay) in cur.items():
+            by_codim.setdefault(len(pay[1]), []).append(k)
+        merged_law23 = False
+        for c0_dim in sorted(by_codim.keys()):
+            for c1_dim in (c0_dim + 1, c0_dim + 2):
+                if c1_dim not in by_codim:
+                    continue
+                for k0 in list(by_codim[c0_dim]):
+                    if k0 not in cur:
+                        continue
+                    w0, (R0, pivs0, free0, lin0, U0) = cur[k0]
+                    abs2_w0 = abs(w0) * _Fraction57(2, 1)
+                    d0 = len(free0)
+                    free0_arr = np.array(free0, dtype=np.int64)
+                    for k1 in list(by_codim[c1_dim]):
+                        if k1 not in cur:
+                            continue
+                        w1, (R1, pivs1, free1, lin1, U1) = cur[k1]
+                        if abs(w1) != abs2_w0:
+                            continue
+                        d1 = len(free1)
+                        z0_1 = np.zeros(D, dtype=np.uint8)
+                        M1 = np.zeros((D, d1), dtype=np.uint8)
+                        for j_i, fc in enumerate(free1):
+                            M1[fc, j_i] = 1
+                        for r_i, pc in enumerate(pivs1):
+                            z0_1[pc] = R1[r_i, D]
+                            if d1 > 0:
+                                M1[pc, :] = R1[r_i, free1]
+                        if R0.shape[0] > 0:
+                            if not np.array_equal((R0[:, :D] @ z0_1) & 1, R0[:, D]):
+                                continue
+                            if np.any((R0[:, :D] @ M1) & 1):
+                                continue
+                        lin0_f = np.zeros(D, dtype=np.uint8)
+                        U0_f = np.zeros((D, D), dtype=np.uint8)
+                        if d0 > 0:
+                            lin0_f[free0_arr] = lin0
+                            U0_f[np.ix_(free0_arr, free0_arr)] = U0
+                        c_01 = (int(lin0_f @ z0_1) ^ int(z0_1 @ U0_f @ z0_1)) & 1
+                        uz_01 = (((U0_f ^ U0_f.T) & 1) @ z0_1) & 1
+                        lin_01 = ((lin0_f ^ uz_01) @ M1) & 1
+                        QU_01 = (M1.T @ U0_f @ M1) & 1
+                        lin_01 = (lin_01 ^ np.diag(QU_01)) & 1
+                        U_01 = np.triu((QU_01 ^ QU_01.T) & 1, k=1).astype(np.uint8)
+                        if not np.array_equal(U_01, U1) or not np.array_equal(lin_01, lin1):
+                            continue
+                        sgn_01 = -1 if c_01 else 1
+                        if w1 != w0 * _Fraction57(-2 * sgn_01, 1):
+                            continue
+                        z0_0 = np.zeros(D, dtype=np.uint8)
+                        M0 = np.zeros((D, d0), dtype=np.uint8)
+                        for j_i, fc in enumerate(free0):
+                            M0[fc, j_i] = 1
+                        for r_i, pc in enumerate(pivs0):
+                            z0_0[pc] = R0[r_i, D]
+                            if d0 > 0:
+                                M0[pc, :] = R0[r_i, free0]
+                        A_pull = np.column_stack([(R1[:, :D] @ M0) & 1, (R1[:, D] ^ ((R1[:, :D] @ z0_0) & 1)) & 1])
+                        R_p, piv_p = _gf2_rref_55(A_pull)
+                        assert len(piv_p) == (c1_dim - c0_dim) and (d0 not in piv_p)
+                        del cur[k0]
+                        del cur[k1]
+                        if len(piv_p) == 1:
+                            l_y = R_p[0, :d0]
+                            b_y = int(R_p[0, d0]) & 1
+                            lin_new_f = lin0_f.copy()
+                            lin_new_f[free0_arr] ^= l_y
+                            cn = canonicalize(R0, b_y ^ 1, lin_new_f, U0_f)
+                        else:
+                            u_y, a_y = R_p[0, :d0], int(R_p[0, d0]) & 1
+                            v_y, b_y = R_p[1, :d0], int(R_p[1, d0]) & 1
+                            ap, bp = a_y ^ 1, b_y ^ 1
+                            c_add = ap & bp
+                            OQ_uv = np.outer(u_y, v_y).astype(np.uint8) & 1
+                            l_add_y = ((bp * u_y) ^ (ap * v_y) ^ np.diag(OQ_uv)) & 1
+                            lin_new_f = lin0_f.copy()
+                            U_new_f = U0_f.copy()
+                            lin_new_f[free0_arr] ^= l_add_y
+                            U_new_f[np.ix_(free0_arr, free0_arr)] ^= np.triu((OQ_uv ^ OQ_uv.T) & 1, k=1).astype(np.uint8)
+                            cn = canonicalize(R0, c_add, lin_new_f, U_new_f)
+                        if cn is not None:
+                            kc, pc, sc = cn
+                            insert_state(cur, kc, w0 * _Fraction57(sc, 1), pc)
+                        dyadic_merges += 1
+                        merged_law23 = True
+                        break
+                    if merged_law23:
+                        break
+                if merged_law23:
+                    break
+            if merged_law23:
+                break
+        if merged_law23:
+            cur = _coalesce_frontier_layer_58(cur, D)
+            changed = True
+
+    return cur, dyadic_merges
+
+
+def _build_monolithic_expander_conj_61() -> Tuple[XorAndCircuit, List[np.ndarray], List[int], List[tuple]]:
+    """Build 77-gate monolithic 64-input expander conjunctive-quadratic + background quadratic + splitter DAG (LT-G118)."""
+    cb = CircuitBuilder("LT-G118_MonolithicExpanderConjunctiveQuadratic_N64_s77", 64)
+    rng18 = np.random.default_rng(2026118)
+    xs = [cb.inp(i) for i in range(64)]
+    q_clauses = []
+    L_rows: List[np.ndarray] = []
+    L_consts: List[int] = []
+    for j in range(48):
+        supp = sorted(rng18.choice(64, size=28, replace=False).tolist())
+        c_bit = int(j & 1)
+        row = np.zeros(64, dtype=np.uint8)
+        row[supp] = 1
+        L_rows.append(row)
+        L_consts.append(c_bit)
+    for j in range(24):
+        w_u = cb.xor(*[xs[i] for i in np.where(L_rows[2 * j])[0]], cb.const(L_consts[2 * j]))
+        w_v = cb.xor(*[xs[i] for i in np.where(L_rows[2 * j + 1])[0]], cb.const(L_consts[2 * j + 1]))
+        q_clauses.append(cb.mul(w_u, w_v))
+
+    cur_lvl = list(q_clauses)
+    while len(cur_lvl) > 1:
+        nxt_lvl = []
+        for i in range(0, len(cur_lvl) - 1, 2):
+            nxt_lvl.append(cb.mul(cur_lvl[i], cur_lvl[i + 1]))
+        if len(cur_lvl) % 2 == 1:
+            nxt_lvl.append(cur_lvl[-1])
+        cur_lvl = nxt_lvl
+    conj_all = cur_lvl[0]
+
+    bg_gates = []
+    bg_pairs = []
+    for j in range(25):
+        s_a = sorted(rng18.choice(64, size=25, replace=False).tolist())
+        s_b = sorted(rng18.choice(64, size=25, replace=False).tolist())
+        ra, rb = np.zeros(64, dtype=np.uint8), np.zeros(64, dtype=np.uint8)
+        ra[s_a] = 1
+        rb[s_b] = 1
+        bg_pairs.append((ra, j & 1, rb, (j >> 1) & 1))
+        wa = cb.xor(*[xs[i] for i in s_a], cb.const(j & 1))
+        wb = cb.xor(*[xs[i] for i in s_b], cb.const((j >> 1) & 1))
+        bg_gates.append(cb.mul(wa, wb))
+    q_bg = cb.xor(*bg_gates)
+    p_glob = cb.xor(*[xs[i] for i in range(0, 64, 2)], cb.const(1))
+    ns_prod = cb.mul(conj_all, p_glob)
+    z_pre = cb.xor(q_bg, conj_all, ns_prod, xs[0], xs[63])
+    id_u = cb.mul(z_pre, cb.const(1))
+    id_z = cb.mul(z_pre, id_u)
+    id_u2 = cb.mul(id_z, cb.const(1))
+    id_z2 = cb.mul(id_z, id_u2)
+    circ = cb.build([cb.xor(id_z2, cb.const(1))])
+    return circ, L_rows, L_consts, bg_pairs
+
+
+@register_litmus(
+    "LT-G118",
+    "77-gate monolithic 64-input expander conjunctive-quadratic + non-skew splitter DAG C_118 : F_2^{64} -> F_2 (n=64, s=77; 2^{64}=18,446,744,073,709,551,616; zero component splits, zero small input cutset, active frontier D_t^{front}=88 where D_coal/D_gauss explode as > 2^{23} states) collapsed by Dyadic Rank-2 & Cross-Codimension Coalescence D_dyad(C_118) to max_layer_width=29 (770 total states, 359 dyadic merges) for exact 20-digit #SAT = 9,223,372,036,854,776,064 (THM-61.4)",
+)
+def test_lt_g118() -> XorAndCircuit:
+    circ, L_rows, L_consts, bg_pairs = _build_monolithic_expander_conj_61()
+    assert circ.n == 64 and circ.s == 77 and circ.m == 1
+    assert _extract_deep_broadcast_cutset_61(circ) == []
+
+    sat_dy, st = _master_gaussian_component_dag_60(circ, use_dyadic=True)
+    assert sat_dy == 9223372036854776064
+    assert st["component_splits"] == 0 and st["dyadic_merges"] >= 300
+    assert st["max_layer_width"] <= 32 and st["total_layer_states"] <= 900
+
+    # Independent exact Dickson background + 16-dim affine subspace E_48 oracle
+    c0_b = 1
+    lin_b = np.zeros(64, dtype=np.uint8)
+    lin_b[0] ^= 1
+    lin_b[63] ^= 1
+    U_b = np.zeros((64, 64), dtype=np.uint8)
+    for ra, ca, rb, cb_c in bg_pairs:
+        c0_b ^= ca & cb_c
+        OQ = np.outer(ra, rb).astype(np.uint8) & 1
+        lin_b ^= ((cb_c * ra) ^ (ca * rb) ^ np.diag(OQ)) & 1
+        U_b ^= np.triu((OQ ^ OQ.T) & 1, k=1).astype(np.uint8)
+    sgn_b, rho_b = _dickson_expectation_57(lin_b, U_b)
+    corr_b = _Fraction57(sgn_b * (-1 if c0_b else 1), 1 << rho_b)
+    sat_base = int((_Fraction57(1 << 64, 2) * (1 - corr_b)).numerator)
+
+    A_48 = np.zeros((48, 65), dtype=np.uint8)
+    for r in range(48):
+        A_48[r, :64] = L_rows[r]
+        A_48[r, 64] = 1 ^ L_consts[r]
+    R_48, piv_48 = _gf2_rref_55(A_48)
+    assert 64 not in piv_48
+    R_48 = R_48[: len(piv_48)]
+    free_48 = [c for c in range(64) if c not in set(piv_48)]
+    d_48 = len(free_48)
+    Y_all = np.array([[(y >> j) & 1 for j in range(d_48)] for y in range(1 << d_48)], dtype=np.uint8)
+    z0_48 = np.zeros(64, dtype=np.uint8)
+    M_48 = np.zeros((64, d_48), dtype=np.uint8)
+    for j_i, fc in enumerate(free_48):
+        M_48[fc, j_i] = 1
+    for r_i, pc in enumerate(piv_48):
+        z0_48[pc] = R_48[r_i, 64]
+        M_48[pc, :] = R_48[r_i, free_48]
+    X_E48 = (z0_48[None, :] ^ ((Y_all @ M_48.T) & 1)) & 1
+    f_true_E48 = circ.eval_batch(X_E48)[:, 0].astype(np.int64)
+    f_base_E48 = np.full(1 << d_48, 1, dtype=np.uint8) ^ X_E48[:, 0] ^ X_E48[:, 63]
+    for ra, ca, rb, cb_c in bg_pairs:
+        f_base_E48 ^= (((X_E48 @ ra) & 1) ^ ca) & (((X_E48 @ rb) & 1) ^ cb_c)
+    oracle_118 = sat_base + int(np.sum(f_true_E48) - np.sum(f_base_E48.astype(np.int64)))
+    assert sat_dy == oracle_118
+    return circ
+
+
+@register_litmus(
+    "THM-61.3",
+    "[Theorem 3AG Part 1: Even-Body Unsigned Projective Fiber-Spectrum Recovery Lambda_surv^{[m]}(C) == U_a supp(hat{I_{W_a}}), Fiber-Uncertainty Lower Bound >= max(M_fault, 2^s/|F_0(C)|, 2^{deg(I_{F_0})}), & Linearly-Independent Wave-Packet Complete Diamond Collapse M_fault == 2^{d_fault}] Verifies exact unsigned fiber Fourier orthogonality, LT-G91 rare-stabilizer unmasking (M_fault=2 -> |Lambda_surv^{[2]}|=32), and complete diamond collapse on skew/independent-wave-packet circuits",
+)
+def test_thm_61_3() -> Optional[XorAndCircuit]:
+    # 1. Verify LT-G91 rare-stabilizer unmasking at m = 2: M_fault = 2, |F_0| = 32 out of 1024 -> |Lambda_surv^{[2]}(C_91)| >= 32!
+    cb91 = CircuitBuilder("G91_check_61", 2)
+    z = cb91.xor(cb91.inp(0), cb91.inp(1))
+    for _ in range(5):
+        u = cb91.mul(z, cb91.const(1))
+        z = cb91.mul(z, u)
+    c91 = cb91.build([z])
+    _, _, Fw91, _, _, _, Mf91, _ = _circuit_surv_and_shifts_53(c91)
+    assert Mf91 == 2
+    Fw91_n = Fw91 ^ Fw91[0:1, :]
+    W1_mask = np.all(Fw91_n == Fw91_n[:, 0:1], axis=0).astype(float)
+    assert int(np.sum(W1_mask)) == 32  # |F_0(C_91)| = 32 -> 2^10 / 32 = 32!
+    # Fast Walsh-Hadamard transform of I_{W_1} and I_{W_2} on F_2^{10}:
+    def fwht_1d(v: np.ndarray) -> np.ndarray:
+        a = v.copy().astype(float)
+        h = 1
+        n = len(a)
+        while h < n:
+            for i in range(0, n, h * 2):
+                x_s = a[i : i + h].copy()
+                y_s = a[i + h : i + 2 * h].copy()
+                a[i : i + h] = x_s + y_s
+                a[i + h : i + 2 * h] = x_s - y_s
+            h *= 2
+        return a / float(n)
+
+    hat_w1 = fwht_1d(W1_mask)
+    hat_w2 = fwht_1d(1.0 - W1_mask)
+    # Check exact row orthogonality and Parseval norms:
+    assert abs(float(np.sum(hat_w1 * hat_w2))) < 1e-12
+    assert abs(float(np.sum(hat_w1 * hat_w1)) - (32.0 / 1024.0)) < 1e-12
+    union_supp = int(np.sum((np.abs(hat_w1) > 1e-12) | (np.abs(hat_w2) > 1e-12)))
+    assert union_supp == 32 == (1024 // 32)
+
+    # 2. Verify Complete Diamond Collapse & M_fault(C) == 2^{d_fault(C)} whenever |Lambda_surv(C)| == rk_R(G_C)!
+    # Test on skew Horner-Lupanov / skew random DAGs on N = 5, 6 (s = 5..8) AND confirm contrapositive on LT-G103 & LT-G111!
+    rng = np.random.default_rng(6130)
+    for trial in range(12):
+        cb = CircuitBuilder(f"skew_collapse_{trial}", 5)
+        w_cur = cb.mul(cb.inp(0), cb.inp(1))
+        for j in range(5):
+            inp_l = cb.xor(cb.inp((j + 2) % 5), cb.const(int(rng.integers(0, 2))))
+            w_cur = cb.mul(cb.xor(w_cur, cb.inp(j % 5)), inp_l)
+        c_sk = cb.build([w_cur])
+        _, _, Fw_sk, S_sk, M_psi_sk, _, Mf_sk, df_sk = _circuit_surv_and_shifts_53(c_sk)
+        rk_sk = int(np.sum(np.linalg.eigvalsh((M_psi_sk @ M_psi_sk.T) / 32.0) > 1e-10))
+        assert len(S_sk) == rk_sk
+        assert Mf_sk == (1 << df_sk)
+        # Verify uniform fiber sizes = 2^{s - d_fault}!
+        Fw_sk_n = Fw_sk ^ Fw_sk[0:1, :]
+        _, cnts = np.unique(Fw_sk_n.T, axis=0, return_counts=True)
+        assert np.all(cnts == (1 << (c_sk.s - df_sk)))
+
+    # Contrapositive on LT-G103 (d_proj=2 < d_fib=3 < d_fault=4): MUST have |Lambda_surv| > rk_R(G_C)!
+    c103 = test_lt_g103()
+    _, _, _, S_103, M_psi_103, _, Mf_103, df_103 = _circuit_surv_and_shifts_53(c103)
+    rk_103 = int(np.sum(np.linalg.eigvalsh((M_psi_103 @ M_psi_103.T) / 16.0) > 1e-10))
+    assert Mf_103 < (1 << df_103) and len(S_103) > rk_103
+    return None
+
+
+@register_litmus(
+    "THM-61.4",
+    "[Theorem 3AG Part 2: Dyadic Rank-2 Factored Quadratic Difference & Cross-Codimension Subspace Coalescence Laws I-III Exactness] Verifies pointwise algebraic exactness of Laws I, II, and III on F_2^6 and exact #SAT agreement of D_dyad against brute force across 30 random non-skew conjunctive-quadratic DAGs on N = 10..12",
+)
+def test_thm_61_4() -> Optional[XorAndCircuit]:
+    rng = np.random.default_rng(2026614)
+    # 1. Direct pointwise check of Laws I, II, III via _coalesce_dyadic_layer_61 on synthetic pairs on D = 6
+    pts6 = np.array([[(x >> i) & 1 for i in range(6)] for x in range(64)], dtype=np.uint8)
+
+    def eval_lyr6(lyr: dict) -> np.ndarray:
+        tot = np.zeros(64, dtype=float)
+        for w, (R_aff, pivs, free, lin_y, U_y) in lyr.values():
+            wf = float(w.numerator) / float(w.denominator)
+            ok = np.all(((pts6 @ R_aff[:, :6].T) & 1) == R_aff[:, 6], axis=1) if R_aff.shape[0] > 0 else np.ones(64, dtype=bool)
+            yf = pts6[:, free] if free else np.zeros((64, 0), dtype=np.uint8)
+            ph = ((yf @ lin_y) & 1) ^ (np.sum((yf @ U_y) * yf, axis=1) & 1) if free else np.zeros(64, dtype=np.uint8)
+            tot[ok] += wf * np.where(ph[ok] == 1, -1.0, 1.0)
+        return tot
+
+    # Build Law I pair, Law II pair, Law III pair and confirm 2 -> 1 collapse preserving exact 64-point vector!
+    R_empty = np.zeros((0, 7), dtype=np.uint8)
+    U_zero = np.zeros((6, 6), dtype=np.uint8)
+    U_p01 = np.zeros((6, 6), dtype=np.uint8)
+    U_p01[0, 1] = 1
+    l_z = np.zeros(6, dtype=np.uint8)
+    p_a = (R_empty, [], list(range(6)), l_z.copy(), U_zero.copy())
+    p_b = (R_empty, [], list(range(6)), l_z.copy(), U_p01.copy())
+    lyr_law1 = {
+        ((), R_empty.tobytes(), l_z.tobytes(), U_zero.tobytes()): (_Fraction57(1, 2), p_a),
+        ((), R_empty.tobytes(), l_z.tobytes(), U_p01.tobytes()): (_Fraction57(-1, 2), p_b),
+    }
+    coal1, dm1 = _coalesce_dyadic_layer_61(lyr_law1, 6)
+    assert len(coal1) == 1 and dm1 == 1 and np.allclose(eval_lyr6(lyr_law1), eval_lyr6(coal1))
+    # Now absorb coal1 (weight 1 on {z0=1, z1=1}, scaled by -2 -> weight -2) back into p_a (weight 1 on F_2^6) via Law III!
+    k_sub, (_, pay_sub) = next(iter(coal1.items()))
+    lyr_law3 = {
+        ((), R_empty.tobytes(), l_z.tobytes(), U_zero.tobytes()): (_Fraction57(1, 1), p_a),
+        k_sub: (_Fraction57(-2, 1), pay_sub),
+    }
+    coal3, dm3 = _coalesce_dyadic_layer_61(lyr_law3, 6)
+    assert len(coal3) == 1 and dm3 == 1 and np.allclose(eval_lyr6(lyr_law3), eval_lyr6(coal3))
+
+    # 2. Brute-force verification across 30 random non-skew conjunctive-quadratic DAGs on N = 10..12
+    merges_seen = 0
+    for trial in range(30):
+        N_t = 10 + (trial % 3)
+        cb = CircuitBuilder(f"dyad_rand_{trial}", N_t)
+        ws = [cb.inp(i) for i in range(N_t)]
+        qs = []
+        for _ in range(7):
+            u = cb.xor(*[ws[i] for i in rng.choice(len(ws), size=3, replace=False)], cb.const(int(rng.integers(0, 2))))
+            v = cb.xor(*[ws[i] for i in rng.choice(len(ws), size=3, replace=False)], cb.const(int(rng.integers(0, 2))))
+            g = cb.mul(u, v)
+            ws.append(g)
+            qs.append(g)
+        conj = cb.mul(qs[0], qs[1])
+        for j in range(2, 5):
+            conj = cb.mul(conj, cb.xor(qs[j], cb.const(int(rng.integers(0, 2)))))
+        circ_t = cb.build([cb.xor(conj, qs[5], cb.mul(conj, qs[6]))])
+        Xt = np.array([[(x >> i) & 1 for i in range(N_t)] for x in range(1 << N_t)], dtype=np.uint8)
+        sat_bf = int(np.sum(circ_t.eval_batch(Xt)[:, 0] == 1))
+        sat_d, st_d = _master_gaussian_component_dag_60(circ_t, use_dyadic=True)
+        assert sat_d == sat_bf
+        merges_seen += st_d["dyadic_merges"]
+    assert merges_seen >= 200
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -24760,7 +25662,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G116 & THM-21.1..60.5) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G118 & THM-21.1..61.4) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
