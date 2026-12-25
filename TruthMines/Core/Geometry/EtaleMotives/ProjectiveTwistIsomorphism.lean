@@ -43,7 +43,7 @@ private theorem line_map_bijective {R : Type u} [CommRing R] {M N : Type u}
 
 /-- Sheaf morphisms that are bijective on the subopens of a genuine
 open cover are isomorphisms of module sheaves. -/
-private theorem iso_on_module_cover {X : Scheme.{u}} {M N : X.Modules} (g : M ⟶ N)
+theorem iso_on_module_cover {X : Scheme.{u}} {M N : X.Modules} (g : M ⟶ N)
     {ι : Type u} (U : ι → X.Opens) (hc : ⨆ i, U i = ⊤)
     (h : ∀ i (V : X.Opens), V ≤ U i → Function.Bijective (g.app V)) : IsIso g := by
   let J := Opens.grothendieckTopology X

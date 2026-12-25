@@ -119,7 +119,7 @@ private theorem measurePreserving_coordShear
   exact hmp_e.symm.comp (hΦ_mp.comp hmp_e)
 
 open Classical in
-private theorem measurePreserving_triangular_shear
+theorem measurePreserving_triangular_shear
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {R : Type*} [AddCommGroup R] [MeasurableSpace R] [MeasurableAdd₂ R]
     (μ : Measure R) [SigmaFinite μ] [IsAddLeftInvariant μ]

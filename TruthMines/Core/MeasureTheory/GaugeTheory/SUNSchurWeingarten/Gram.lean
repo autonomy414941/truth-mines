@@ -180,4 +180,18 @@ theorem weingartenProjection_idempotent (N k : ℕ) :
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, weingartenProjection_synthesis]
   rfl
 
+/-- Orthogonal projection onto the permutation Gram range, valid also at
+singular low ranks. -/
+def gramRangeProjection (N r : ℕ) : Matrix (Equiv.Perm (Fin r)) (Equiv.Perm (Fin r)) ℂ :=
+  weingartenMatrix N r * gram N r
+
+theorem gramRangeProjection_herm (N r : ℕ) : (gramRangeProjection N r).IsHermitian := by
+  unfold gramRangeProjection Matrix.IsHermitian
+  rw [Matrix.conjTranspose_mul,(gram_hermitian N r).eq,(weingartenMatrix_hermitian N r).eq]
+  exact (gram_weingarten_commute N r).eq
+
+theorem gramRangeProjection_idem (N r : ℕ) : gramRangeProjection N r * gramRangeProjection N r = gramRangeProjection N r := by
+  unfold gramRangeProjection
+  rw [← Matrix.mul_assoc,weingarten_gram_weingarten]
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten

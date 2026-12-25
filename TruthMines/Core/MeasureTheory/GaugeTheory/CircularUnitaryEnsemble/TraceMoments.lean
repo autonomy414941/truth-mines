@@ -146,19 +146,34 @@ theorem haar_trace_projection (hN : 0<N) (L : Matrix (PairIndex N r) (PairIndex 
     intro q hq
     exact (hc p q).mul continuous_const
 
-theorem projection_trace_relabel (hr : r≤N) (σ τ : Equiv.Perm (Fin r)) :
-    (weingartenProjection N r * leftRight σ τ).trace = (relabelMatrix σ τ).trace := by
+theorem gramRangeProjection_eq_one {N r : ℕ} (hr : r≤N) :
+    gramRangeProjection N r = 1 := by
+  unfold gramRangeProjection
+  rw [weingartenMatrix_eq_inverse hr,Matrix.nonsing_inv_mul _ (gram_unit_det_of_le hr)]
+
+theorem projection_trace_relabel_all (N r : ℕ) (σ τ : Equiv.Perm (Fin r)) :
+    (weingartenProjection N r * leftRight σ τ).trace =
+      (gramRangeProjection N r * relabelMatrix σ τ).trace := by
   rw [Matrix.trace_mul_comm,weingartenProjection,← Matrix.mul_assoc,← Matrix.mul_assoc,
     leftRight_synthesis,Matrix.trace_mul_comm,← Matrix.mul_assoc,← Matrix.mul_assoc]
   change (gram N r * relabelMatrix σ τ * weingartenMatrix N r).trace = _
-  rw [Matrix.trace_mul_comm,← Matrix.mul_assoc,weingartenMatrix_eq_inverse hr,
-    Matrix.nonsing_inv_mul _ (gram_unit_det_of_le hr),one_mul]
+  rw [Matrix.trace_mul_comm,← Matrix.mul_assoc]
+  rfl
+
+theorem twisted_moment_SU_all {N r : ℕ} (hN : 0<N) (σ τ : Equiv.Perm (Fin r)) :
+    (∫ g : SUN N, twistedTrace g.val σ * star (twistedTrace g.val τ) ∂sunHaar N) =
+      (gramRangeProjection N r * relabelMatrix σ τ).trace := by
+  simp_rw [← trace_balanced_leftRight]
+  rw [haar_trace_projection hN,projection_trace_relabel_all]
+
+theorem projection_trace_relabel (hr : r≤N) (σ τ : Equiv.Perm (Fin r)) :
+    (weingartenProjection N r * leftRight σ τ).trace = (relabelMatrix σ τ).trace := by
+  rw [projection_trace_relabel_all,gramRangeProjection_eq_one hr,one_mul]
 
 theorem twisted_moment_SU (hN : 0<N) (hr : r≤N) (σ τ : Equiv.Perm (Fin r)) :
     (∫ g : SUN N, twistedTrace g.val σ * star (twistedTrace g.val τ) ∂sunHaar N) =
       (relabelMatrix σ τ).trace := by
-  simp_rw [← trace_balanced_leftRight]
-  rw [haar_trace_projection hN,projection_trace_relabel hr]
+  rw [twisted_moment_SU_all hN,gramRangeProjection_eq_one hr,one_mul]
 
 theorem twistedTrace_smul (z : ℂ) (A : FundamentalMat N) (σ : Equiv.Perm (Fin r)) :
     twistedTrace (z • A) σ = z^r * twistedTrace A σ := by
@@ -176,9 +191,9 @@ theorem continuous_twistedTrace (σ : Equiv.Perm (Fin r)) :
   unfold twistedTrace
   exact (continuous_tensorPower.mul continuous_const).matrix_trace
 
-theorem twisted_moment_U [NeZero N] (hr : r≤N) (σ τ : Equiv.Perm (Fin r)) :
+theorem twisted_moment_U_all {N r : ℕ} [NeZero N] (σ τ : Equiv.Perm (Fin r)) :
     (∫ g : UN N, twistedTrace g.val σ * star (twistedTrace g.val τ) ∂unHaar N) =
-      (relabelMatrix σ τ).trace := by
+      (gramRangeProjection N r * relabelMatrix σ τ).trace := by
   have hc : Continuous (fun g : UN N => twistedTrace g.val σ * star (twistedTrace g.val τ)) :=
     ((continuous_twistedTrace σ).comp continuous_subtype_val).mul
       ((continuous_twistedTrace τ).comp continuous_subtype_val).star
@@ -196,8 +211,13 @@ theorem twisted_moment_U [NeZero N] (hr : r≤N) (σ τ : Equiv.Perm (Fin r)) :
       _ = ((un1Entry z)^r * star ((un1Entry z)^r)) *
           (twistedTrace g.val σ * star (twistedTrace g.val τ)) := by ring
       _ = _ := by rw [hz,one_mul]
-  simp_rw [he,twisted_moment_SU (NeZero.pos N) hr]
+  simp_rw [he,twisted_moment_SU_all (NeZero.pos N)]
   simp
+
+theorem twisted_moment_U [NeZero N] (hr : r≤N) (σ τ : Equiv.Perm (Fin r)) :
+    (∫ g : UN N, twistedTrace g.val σ * star (twistedTrace g.val τ) ∂unHaar N) =
+      (relabelMatrix σ τ).trace := by
+  rw [twisted_moment_U_all,gramRangeProjection_eq_one hr,one_mul]
 
 theorem twisted_moment_U_unequal [NeZero N] {s : ℕ} (h : r≠s)
     (σ : Equiv.Perm (Fin r)) (τ : Equiv.Perm (Fin s)) :
@@ -483,6 +503,17 @@ theorem nontrivialParts_sum (l : Multiset ℕ) (hl : ∀ j ∈ l, 0<j) :
   have he := congrArg Multiset.sum (split_parts l hl)
   simpa [Multiset.sum_add,Multiset.sum_replicate] using he.symm
 
+theorem traceMonomial_of_cycleType {N r : ℕ} (U : UN N) (l : Multiset ℕ)
+    (hl : ∀ j ∈ l, 0<j) (hs : l.sum=r) (σ : Equiv.Perm (Fin r)) (hσ : σ.cycleType=nontrivialParts l) :
+    twistedTrace U.val σ = traceMonomial U l := by
+  have hsum := nontrivialParts_sum l hl
+  rw [hs] at hsum
+  have hc : r-σ.cycleType.sum=l.count 1 := by rw [hσ]; omega
+  rw [twistedTrace_unitary_cycles,hc,hσ]
+  unfold traceMonomial
+  conv_rhs => rw [split_parts l hl]
+  simp [Multiset.map_add,Multiset.prod_add,Multiset.map_replicate,mul_comm]
+
 theorem exists_cycle_traceMonomial (l : Multiset ℕ) (hl : ∀ j ∈ l, 0<j) (h : l.sum=r) :
     ∃ σ : Equiv.Perm (Fin r), σ.cycleType=nontrivialParts l ∧ r-σ.cycleType.sum=l.count 1 ∧
       ∀ U : UN N, twistedTrace U.val σ=traceMonomial U l := by
@@ -491,11 +522,7 @@ theorem exists_cycle_traceMonomial (l : Multiset ℕ) (hl : ∀ j ∈ l, 0<j) (h
   obtain ⟨σ,hσ⟩ := (Equiv.Perm.exists_with_cycleType_iff (Fin r) (m:=nontrivialParts l)).mpr ⟨by
     rw [Fintype.card_fin]; omega,fun j hj => (Multiset.mem_filter.mp hj).2⟩
   have hc : r-σ.cycleType.sum=l.count 1 := by rw [hσ]; omega
-  refine ⟨σ,hσ,hc,fun U => ?_⟩
-  rw [twistedTrace_unitary_cycles,hc,hσ]
-  unfold traceMonomial
-  conv_rhs => rw [split_parts l hl]
-  simp [Multiset.map_add,Multiset.prod_add,Multiset.map_replicate,mul_comm]
+  exact ⟨σ,hσ,hc,fun U => traceMonomial_of_cycleType U l hl h σ hσ⟩
 
 def partitionWeight (l : Multiset ℕ) : ℕ :=
   (l.count 1).factorial * (nontrivialParts l).prod *

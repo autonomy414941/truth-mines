@@ -244,23 +244,8 @@ theorem flagCell_eq_image (w : Equiv.Perm (Fin n)) :
 
 variable [TopologicalSpace F] [IsTopologicalRing F] [T1Space F]
 
-instance upperBorel_isClosed : IsClosed (B : Set G) := by
-  let S := {g : G | ∀ i j : Fin n, j < i → g.val i j = 0}
-  have hS : IsClosed S := by
-    have he : S = ⋂ i : Fin n, ⋂ j : Fin n, ⋂ (_ : j < i), {g : G | g.val i j = 0} := by
-      ext g; simp [S]
-    rw [he]
-    apply isClosed_iInter
-    intro i
-    apply isClosed_iInter
-    intro j
-    apply isClosed_iInter
-    intro _
-    have hval : Continuous (fun g : G => (g.val : Matrix (Fin n) (Fin n) F)) :=
-      Units.continuous_val
-    have hi : Continuous (fun M : Matrix (Fin n) (Fin n) F => M i) := continuous_apply i
-    exact isClosed_eq ((continuous_apply j).comp (hi.comp hval)) continuous_const
-  exact hS.inter (hS.preimage continuous_inv)
+instance upperBorel_isClosed : IsClosed (B : Set G) :=
+  isClosed_upperBorel
 
 omit [T1Space F] in
 theorem leftFlag_isOpenQuotientMap : IsOpenQuotientMap (leftFlag (F := F) (n := n)) := by
