@@ -39,12 +39,12 @@ theorem iso_push_fundamental [AlgebraicGeometry.IsNoetherian S] [AlgebraicGeomet
 variable {B W : Scheme.{u}} (E : B.Modules) (r : ℕ) (h : HasLocalFrames E r)
 variable (F : W.Modules) (hF : HasLocalFrames F r)
 variable (t : (total F r hF) ⟶ total E r h)
-variable (hw : (Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t) = ((affineZero F r hF)).ker)
+variable (hw : ((affineZero E r h).ker.comap t) = (affineZero F r hF).ker)
 
 include hw in
-theorem centerProjection_isIso : IsIso ((Scheme.IdealSheafData.subschemeι ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) ≫ ((VectorTotalSpace.projection F r hF)))) := by
-  have invEq : ((Scheme.IdealSheafData.subschemeι ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) ≫ ((VectorTotalSpace.projection F r hF)))) = ((centerIso ((affineZero F r hF)) ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) hw)).inv := by
-    apply (cancel_epi ((centerIso ((affineZero F r hF)) ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) hw)).hom).mp
+theorem centerProjection_isIso : IsIso (((affineZero E r h).ker.comap t).subschemeι ≫ VectorTotalSpace.projection F r hF) := by
+  have invEq : (((affineZero E r h).ker.comap t).subschemeι ≫ VectorTotalSpace.projection F r hF) = (centerIso (affineZero F r hF) ((affineZero E r h).ker.comap t) hw).inv := by
+    apply (cancel_epi (centerIso (affineZero F r hF) ((affineZero E r h).ker.comap t) hw).hom).mp
     simp only [centerIso_over_assoc,affineZero_over,Iso.hom_inv_id]
   rw [invEq]; infer_instance
 
@@ -54,22 +54,11 @@ variable (s : W ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSe
 /-- Refined Gysin with its target expressed on the base of the actual test
 bundle, via the inverse of the geometric zero-section identification. -/
 def toBaseGysin (p : ℤ) :
-    ChowGroup (.ofField (((VectorTotalSpace.projection F r hF)) ≫ s)) (p+r) →+ ChowGroup (.ofField s) p := by
+    ChowGroup (.ofField ((VectorTotalSpace.projection F r hF) ≫ s)) (p+r) →+ ChowGroup (.ofField s) p := by
   have := centerProjection_isIso E r h F hF t hw
-  exact (properChowPushOver ((Scheme.IdealSheafData.subschemeι ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) ≫ ((VectorTotalSpace.projection F r hF)))) s (((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)).subschemeι ≫ ((VectorTotalSpace.projection F r hF)) ≫ s) (Category.assoc ..) p).comp
-    (refinedGysin t ((Scheme.Hom.ker (affineZero E r h))) r (affineZero_regularSequence E r h) (((VectorTotalSpace.projection F r hF)) ≫ s) p)
+  exact (properChowPushOver (((affineZero E r h).ker.comap t).subschemeι ≫ VectorTotalSpace.projection F r hF) s (((affineZero E r h).ker.comap t).subschemeι ≫ (VectorTotalSpace.projection F r hF) ≫ s) (Category.assoc ..) p).comp
+    (refinedGysin t (affineZero E r h).ker r (affineZero_regularSequence E r h) ((VectorTotalSpace.projection F r hF) ≫ s) p)
 
-/-- On the total space of an integral base, the normalized geometric Gysin
-sends the fundamental class to the fundamental class. -/
-theorem toBaseGysin_fundamental [IsIntegral W] (p : ℤ)
-    (hb : fundamentalCycle W ∈ degreeCycles (.ofField s) p)
-    (hv : fundamentalCycle ((total F r hF)) ∈ degreeCycles (.ofField (((VectorTotalSpace.projection F r hF)) ≫ s)) (p+r)) :
-    toBaseGysin E r h F hF t hw s p (QuotientAddGroup.mk (⟨fundamentalCycle ((total F r hF)),hv⟩ :
-      degreeCycles (.ofField (((VectorTotalSpace.projection F r hF)) ≫ s)) (p+r))) =
-        QuotientAddGroup.mk (⟨fundamentalCycle W,hb⟩ : degreeCycles (.ofField s) p) := by
-  have := centerProjection_isIso E r h F hF t hw
-  obtain ⟨hc,hc'⟩ := gysin_total_fundamental E r h F hF t hw (((VectorTotalSpace.projection F r hF)) ≫ s) p hv
-  simp only [toBaseGysin, AddMonoidHom.comp_apply, hc']
-  exact iso_push_fundamental ((Scheme.IdealSheafData.subschemeι ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) ≫ ((VectorTotalSpace.projection F r hF)))) s _ (Category.assoc ..) p hb hc
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ZeroSection

@@ -30,37 +30,31 @@ theorem centerIso_over (z : W ⟶ T) [IsClosedImmersion z] (J : T.IdealSheafData
     (centerIso z J e).hom ≫ J.subschemeι = z := by
   subst J; exact z.toImage_imageι
 
-/-- The kernel description in a Cartesian test does not require the test to be flat. -/
-theorem ker_from_square (z : W ⟶ T) (u : W ⟶ B) (t : T ⟶ A) (i : B ⟶ A)
-    [IsClosedImmersion i] (sq : IsPullback z u t i) : i.ker.comap t = z.ker := by
-  rw [←Scheme.IdealSheafData.ker_fst_of_isClosedImmersion,←sq.isoPullback_hom_fst,
-    Scheme.Hom.ker_comp_of_isIso]
-
 variable (E : B.Modules) (r : ℕ) (h : HasLocalFrames E r)
 variable (F : W.Modules) (hF : HasLocalFrames F r)
 variable (t : (total F r hF) ⟶ total E r h)
-variable (hw : (Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t) = ((affineZero F r hF)).ker)
+variable (hw : ((affineZero E r h).ker.comap t) = (affineZero F r hF).ker)
 variable [IsIntegral W] [AlgebraicGeometry.IsNoetherian W]
-variable (v : ((total F r hF)) ⟶ Spec (.of k)) [LocallyOfFiniteType v] [QuasiCompact v] [IsSeparated v]
+variable (v : (total F r hF) ⟶ Spec (.of k)) [LocallyOfFiniteType v] [QuasiCompact v] [IsSeparated v]
 
 include hw in
 /-- Refined zero-section Gysin on the total space of an integral test bundle whose
 scheme-theoretic zero section is the test centre. -/
 theorem gysin_total_fundamental (p : ℤ)
-    (hy : fundamentalCycle ((total F r hF)) ∈ degreeCycles (.ofField v) (p+r)) :
-    ∃ hc : fundamentalCycle ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)).subscheme ∈ degreeCycles (.ofField (((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)).subschemeι ≫ v)) p,
-      refinedGysin t ((Scheme.Hom.ker (affineZero E r h))) r (affineZero_regularSequence E r h) v p
-        (QuotientAddGroup.mk (⟨fundamentalCycle ((total F r hF)),hy⟩ :
+    (hy : fundamentalCycle (total F r hF) ∈ degreeCycles (.ofField v) (p+r)) :
+    ∃ hc : fundamentalCycle ((affineZero E r h).ker.comap t).subscheme ∈ degreeCycles (.ofField (((affineZero E r h).ker.comap t).subschemeι ≫ v)) p,
+      refinedGysin t (affineZero E r h).ker r (affineZero_regularSequence E r h) v p
+        (QuotientAddGroup.mk (⟨fundamentalCycle (total F r hF),hy⟩ :
           degreeCycles (.ofField v) (p+r))) =
-          QuotientAddGroup.mk (⟨fundamentalCycle ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)).subscheme,hc⟩ :
-            degreeCycles (.ofField (((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)).subschemeι ≫ v)) p) := by
+          QuotientAddGroup.mk (⟨fundamentalCycle ((affineZero E r h).ker.comap t).subscheme,hc⟩ :
+            degreeCycles (.ofField (((affineZero E r h).ker.comap t).subschemeι ≫ v)) p) := by
   have it := totalIntegral F r hF
-  have nw : Nonempty ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)).subscheme :=
-    Nonempty.map ((centerIso ((affineZero F r hF)) ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) hw)).hom inferInstance
-  have ic := isIntegral_of_isOpenImmersion ((centerIso ((affineZero F r hF)) ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) hw)).inv
-  have hj : LocallyRegularSequence ((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)) r := by rw [hw]; exact affineZero_regularSequence F r hF
-  have hi := coneEmbedding_iso_of_regular_test t ((Scheme.Hom.ker (affineZero E r h))) r (affineZero_regularSequence E r h)
-    (((Scheme.IdealSheafData.comap ((Scheme.Hom.ker (affineZero E r h))) t)).subschemeι ≫ v) hj
-  exact refinedGysin_fundamental_of_integral t ((Scheme.Hom.ker (affineZero E r h))) r (affineZero_regularSequence E r h) v p hy
+  have nw : Nonempty ((affineZero E r h).ker.comap t).subscheme :=
+    Nonempty.map (centerIso (affineZero F r hF) ((affineZero E r h).ker.comap t) hw).hom inferInstance
+  have ic := isIntegral_of_isOpenImmersion (centerIso (affineZero F r hF) ((affineZero E r h).ker.comap t) hw).inv
+  have hj : LocallyRegularSequence ((affineZero E r h).ker.comap t) r := by rw [hw]; exact affineZero_regularSequence F r hF
+  have hi := coneEmbedding_iso_of_regular_test t (affineZero E r h).ker r (affineZero_regularSequence E r h)
+    (((affineZero E r h).ker.comap t).subschemeι ≫ v) hj
+  exact refinedGysin_fundamental_of_integral t (affineZero E r h).ker r (affineZero_regularSequence E r h) v p hy
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ZeroSection

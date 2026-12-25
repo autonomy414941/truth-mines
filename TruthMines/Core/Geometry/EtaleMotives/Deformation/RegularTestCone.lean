@@ -16,7 +16,7 @@ normal cone is the entire pulled normal bundle, without assuming a flat test. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open TruthMines.Core.Geometry.EtaleMotives
-namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ZeroSection
+namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 open Projectivization VectorTotalSpace
 universe u
 set_option backward.isDefEq.respectTransparency false
@@ -117,5 +117,5 @@ theorem coneEmbedding_iso_of_regular_test {K : Type u} [Field K]
   infer_instance
 end
 
-end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ZeroSection
+end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 end
