@@ -131,4 +131,14 @@ def principalSupportChowCap (δ : CycleDimensionFunction X) (n : ℤ) :
 @[simp] theorem principalSupportChowCap_mk (δ : CycleDimensionFunction X) (n : ℤ) (c : degreeCycles δ (n+1)) :
     principalSupportChowCap t s δ n (QuotientAddGroup.mk c) = zeroSupportCycleCap hO v δ n c := rfl
 
+/-- The scalar section has trivial restriction line. Its supported Gysin homomorphism
+annihilates the classes pushed from the fibre, in the Chow group of that fibre itself. -/
+theorem principalSupportChowCap_self (δ : CycleDimensionFunction X) (n : ℤ) :
+    (principalSupportChowCap t s δ n).comp (closedChowPush j δ (n+1)) = 0 := by
+  apply AddMonoidHom.ext
+  intro a
+  induction a using QuotientAddGroup.induction_on with
+  | _ c =>
+    exact DFunLike.congr_fun (zeroSupportCycleCap_self_of_frame hO v δ n (schemeUnitPullback j).symm) c
+
 end TruthMines.Core.Geometry.EtaleMotives.SingularTame

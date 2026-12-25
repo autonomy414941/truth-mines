@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.TameSymbolLocalization
+public import TruthMines.Core.Geometry.EtaleMotives.DiscreteTameTransport
+public import TruthMines.Core.Geometry.EtaleMotives.HeightOneTameSymbol
+public import Mathlib.RingTheory.Localization.LocalizationLocalization
 
 /-! # The height-one DVR and residue in an arbitrary geometric localization model -/
 @[expose] public noncomputable section
