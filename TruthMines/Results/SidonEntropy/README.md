@@ -23,7 +23,7 @@ obstruction for the converse.
 
 ## Lean statements
 
-* [Sums.lean](Sums.lean) defines the Sidon property for an indexing
+* [Statement.lean](Statement.lean) defines the Sidon property for an indexing
   v of the set. This property forces v to be injective. For a finite
   Sidon subset one can take the subtype inclusion. The output mass
   at s sums pᵢqⱼ over all ordered pairs with vᵢ+vⱼ=s.

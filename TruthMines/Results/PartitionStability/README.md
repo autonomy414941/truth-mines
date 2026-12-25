@@ -48,7 +48,7 @@ is attained. The zero tensor has an empty decomposition.
 
 [PartitionRank.lean](../../Core/Algebra/PartitionRank.lean) defines the associated multilinear form
 $\sum_{f,o} T_{f,o} Y_o \prod_i X_{i,f(i)}$ in disjoint groups of variables, and
-[Factors.lean](Factors.lean) defines the Schmidt decompositions (`Products`, `schmidt`) allowing
+[Statement.lean](Statement.lean) defines the Schmidt decompositions (`Products`, `schmidt`) allowing
 any two factors of total degree below $d$ per product as in
 [Definition 1.1](https://arxiv.org/pdf/2102.03659#page=1).
 [Factors.lean](Factors.lean) and [Bridge.lean](Bridge.lean) prove

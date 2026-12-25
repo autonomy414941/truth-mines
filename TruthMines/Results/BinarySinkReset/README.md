@@ -26,7 +26,7 @@ Theorem 3.1 of that preprint.
 
 Use eight control states \(0,\ldots,7\), a corridor of \(m+1\) places
 \(c_0,\ldots,c_m\), and an entrance \(e\), giving \(N=m+10\) positions.
-The two permutations in [Corridor.lean](Corridor.lean) act as follows,
+The two permutations in [Statement.lean](Statement.lean) act as follows,
 fixing unlisted positions.
 
 * A acts by \((e\ 0)(2\ 6)(4\ 7\ c_0\ \cdots\ c_m)\).

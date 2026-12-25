@@ -18,3 +18,6 @@ All claim specifications live in [Statement.lean](Statement.lean) and are proved
 - `Claim.guard_constants`, `Claim.late_left`, `Claim.late_right`, and `Claim.combined_tails`:
   guard constants, log-MGF bounds on both sides of the reference threshold, and the
   combined tail estimate outside the integration grid.
+
+These Lean inequalities support the deterministic lower-bound certificate verified in
+[certificates/robbins-rank-lower/](../../../certificates/robbins-rank-lower/).

@@ -15,4 +15,5 @@ All claim specifications live in [Statement.lean](Statement.lean) and are proved
   positive majorant of the $4 \times 4 \times 4$ torus transfer matrix (via
   [Matrix.lean](Matrix.lean), [Layers.lean](Layers.lean), and [Boxes.lean](Boxes.lean)).
 - `Claim.kappa_four_le`: concrete numerical implication reducing
-  $\kappa_4 \le 1.41769852873$ to a finite majorant witness `Majorant torus.transfer 5027694421`.
+  $\kappa_4 \le 1.41769852873$ to a finite majorant witness `Majorant torus.transfer 5027694421`,
+  which is independently verified in [certificates/hard-core-four-cube/](../../../certificates/hard-core-four-cube/).

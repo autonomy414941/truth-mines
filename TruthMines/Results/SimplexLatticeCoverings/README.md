@@ -44,9 +44,9 @@ for the tetrahedron treats dimension three.
 
 ## What Lean checks
 
-[Grid.lean](Grid.lean) defines `SimplexCover L R` by quantifying over every
+[Statement.lean](Statement.lean) defines `SimplexCover L R` by quantifying over every
 $x\in\mathbb R^d$. It asks for $\ell\in L$ with $\ell_i\le x_i$ for all $i$
-and $\sum_i(x_i-\ell_i)\le R$. Taking coordinatewise floors reduces this
+and $\sum_i(x_i-\ell_i)\le R$. Taking coordinatewise floors in [Grid.lean](Grid.lean) reduces this
 to `GridCover L k` on $\mathbb Z^d$. Equivalently, every coset has a
 nonnegative representative of weight at most $k$.
 
@@ -88,7 +88,7 @@ can be subtracted.
 
 Choose labels $g_1,\ldots,g_d$ in a finite abelian group $G$ and append
 $g_*=-\sum_i g_i$. Suppose every element is a sum of at most $r$ labels,
-allowing repetition. The theorem `lift_cover` in [Correction.lean](Correction.lean)
+allowing repetition. The theorem `lift_cover` in [Statement.lean](Statement.lean) / [Solution.lean](Solution.lean) (proved via [Correction.lean](Correction.lean))
 constructs
 
 $$
@@ -120,5 +120,5 @@ sums of the listed labels, the implicit direction and zero.
 
 ```sh
 lake build TruthMines.Results.SimplexLatticeCoverings.Solution
-python3 -B tools/verify_lean.py --compiled TruthMines/SimplexLatticeCoverings/*.lean
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Results/SimplexLatticeCoverings/*.lean
 ```
