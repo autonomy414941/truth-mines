@@ -17,11 +17,8 @@ local notation "J" => I.comap f
 local notation "L" => I.comap (g ≫ f)
 attribute [local instance] coneMap_proper_of_proper
 
-instance testCenter_proper : IsProper (testCenterMap g f I) := by
-  unfold testCenterMap
-  let : IsProper (centerMap g (J)) := MorphismProperty.of_isPullback (centerCartesian g (J))
-    (inferInstance : IsProper g)
-  infer_instance
+instance testCenter_proper : IsProper (testCenterMap g f I) :=
+  MorphismProperty.of_isPullback (testCenter_cartesian g f I) (inferInstance : IsProper g)
 instance testCone_proper : IsProper (testConeMap g f I) := by unfold testConeMap; infer_instance
 instance testBundle_proper (r : ℕ) (h : LocallyRegularSequence I r) : IsProper (testBundleMap g f I r h) :=
   MorphismProperty.of_isPullback (testBundle_cartesian g f I r h).flip (inferInstance : IsProper (testCenterMap g f I))

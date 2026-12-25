@@ -23,24 +23,6 @@ local notation "e" => coneTimeZeroIso I
 local notation "sT" => globalToOriginal I ≫ base
 local notation "δ" => CycleDimensionFunction.ofField (sT)
 
-theorem timeCycleCap_mk_cycle (Δ : CycleDimensionFunction T) (n : ℤ) (d : degreeCycles Δ (n+1)) :
-    ∃ h : cycleRestrict ⟨(j),(j).isClosedEmbedding.injective⟩
-      (SingularTame.scalarCut (t) d.val) ∈ degreeCycles (Δ.onClosed (j)) n,
-    timeCycleCap I Δ n d = QuotientAddGroup.mk (⟨_,h⟩ : degreeCycles (Δ.onClosed (j)) n) := by
-  let z := restrictGraded (Δ.onClosed (i)) Δ n ⟨(i),(i).isClosedEmbedding.injective⟩
-    (fun _ ↦ rfl) (SingularTame.gradedScalarCut (t) Δ n d)
-  let c := extendGraded (Δ.onClosed (i)) (Δ.onClosed (j)) n ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩
-    (fun x ↦ congrArg (fun f : D ⟶ T ↦ (Δ).dim (f x)) (coneTimeZeroIso_inv_fac I)) z
-  have he : c.val = cycleRestrict ⟨(j),(j).isClosedEmbedding.injective⟩
-      (SingularTame.scalarCut (t) d.val) :=
-    coneTimeZero_transferRestrict I _
-  have hc := c.prop
-  rw [he] at hc
-  refine ⟨hc,?_⟩
-  change toConeChow I Δ n (zeroSupportCycleCap (hO) (v) Δ n d) = _
-  rw [SingularTame.scalarSupportCap_representation]
-  exact congrArg (QuotientAddGroup.mk' _) (Subtype.ext he)
-
 theorem specializeAmbientClass_mk_cycle (n : ℤ) (d : degreeCycles (δ) (n+1)) :
     ∃ h : cycleRestrict ⟨(j),(j).isClosedEmbedding.injective⟩
       (SingularTame.scalarCut (t) d.val) ∈ degreeCycles (.ofField ((j) ≫ sT)) n,

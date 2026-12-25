@@ -80,7 +80,8 @@ local notation "sC" => globalConeInclusion (J) ≫ globalToOriginal (J) ≫ s
 local notation "sC'" => globalConeInclusion (K) ≫ globalToOriginal (K) ≫ g ≫ s
 
 /-- Covariance of the genuine degree-lowering Gysin maps under an arbitrary proper
-map of test schemes, with no Tor-independence or regularity assumption on the test schemes. -/
+map of test schemes. The target test is separated and of finite type over the field,
+as in the vector-bundle homotopy equivalence. No test regularity or Tor-independence is assumed. -/
 theorem refinedGysin_proper (p : ℤ) (a : ChowGroup (.ofField (g ≫ s)) (p+r)) :
     properChowPushOver (w) (sW) (sW') (testCenter_field g f I s) p
       (refinedGysin (g ≫ f) I r h (g ≫ s) p a) =

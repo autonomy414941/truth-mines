@@ -19,3 +19,5 @@ This is the proper-pushforward assertion of W. Fulton, *Intersection Theory*, se
 The special-fibre statement is proved **in that fibre's Chow group**. Equality after pushing both sides back into the total deformation would not imply it. On cycles, the proof uses the residue-degree formula for proper pushforward of Cartier divisors and restriction to the scheme-theoretic special fibre. It then transports whole-family lifts through the punctured product and uses the existing flat base-change theorem for the pulled normal bundle. The intrinsic normal cones themselves need not form a Cartesian square.
 
 This chapter does not establish commutativity of two refined Gysin pullbacks, the excess intersection formula, or the action of the zero-section Gysin map on all Chow classes.
+
+For proper covariance of specialization itself, see also [Chwojko-Srawley, *Intersection Theory*, Proposition 4.2.9](https://nathanaelsrawley.com/assets/pdfs/books/EYNTKA-intersection-theory.pdf#page=142).

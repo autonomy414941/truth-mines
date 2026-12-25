@@ -46,21 +46,36 @@ theorem specializationToNormalCone_proper (p : ℤ) (a : ChowGroup (.ofField (f 
 the pushforward of the full fundamental cycle of its intrinsic cone along V∩Z.
 No regularity, reduction or proper intersection assumption on V∩Z is imposed. -/
 theorem specialization_integralSubscheme_intrinsic (V : IntegralSubscheme X) (p : ℤ)
-    (h : fundamentalCycle V.carrier ∈ degreeCycles (.ofField (V.inclusion ≫ s)) p) :
+    (hv : (CycleDimensionFunction.ofField s).dim (V.inclusion (genericPoint V.carrier)) = p) :
     let v := V.inclusion
     let K := I.comap v
     ∃ hc : fundamentalCycle (globalNormalCone K) ∈
            degreeCycles (.ofField (globalConeInclusion K ≫ globalToOriginal K ≫ v ≫ s)) p,
       specializationToNormalCone s I p
-        (properChowPush v s p (QuotientAddGroup.mk (⟨_,h⟩ : degreeCycles (.ofField (v ≫ s)) p))) =
+        (QuotientAddGroup.mk (⟨pointBasisOne X (v (genericPoint V.carrier)),
+          pointBasisOne_mem_degree _ _ _ hv⟩ : degreeCycles (.ofField s) p)) =
       properChowPushOver (coneMap v I) ((i) ≫ sX)
         (globalConeInclusion K ≫ globalToOriginal K ≫ v ≫ s) (coneMap_base v s I) p
         (QuotientAddGroup.mk (⟨_,hc⟩ : degreeCycles (.ofField _) p)) := by
   dsimp only
+  have h : fundamentalCycle V.carrier ∈ degreeCycles (.ofField (V.inclusion ≫ s)) p := by
+    rw [fundamentalCycle_eq_pointBasisOne]
+    apply pointBasisOne_mem_degree
+    rw [←ofField_onClosed V.inclusion s]
+    exact hv
   let a : ChowGroup (.ofField (V.inclusion ≫ s)) p := QuotientAddGroup.mk (⟨_,h⟩ : degreeCycles _ p)
+  have hx : properChowPush V.inclusion s p a =
+      QuotientAddGroup.mk (⟨pointBasisOne X (V.inclusion (genericPoint V.carrier)),
+        pointBasisOne_mem_degree _ _ _ hv⟩ : degreeCycles (.ofField s) p) := by
+    apply congrArg (QuotientAddGroup.mk' _)
+    apply Subtype.ext
+    change nativePushHom V.inclusion _ _ (fundamentalCycle V.carrier) = _
+    rw [fundamentalCycle_eq_pointBasisOne,push_pointBasisOne V.inclusion
+      (.ofField (V.inclusion ≫ s)) (.ofField s),field_mapCoeff_eq_residueDegree,
+      residueDegree_of_surjective_stalk,one_nsmul]
   obtain ⟨hc,hc'⟩ := specializationToNormalCone_fundamental (V.inclusion ≫ s) (I.comap V.inclusion) p h
   refine ⟨hc,?_⟩
-  rw [←specializationToNormalCone_proper V.inclusion s I]
+  rw [←hx,←specializationToNormalCone_proper V.inclusion s I]
   rw [hc']
 
 end

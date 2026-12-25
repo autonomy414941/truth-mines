@@ -34,6 +34,13 @@ def testConeMap : globalNormalCone (L) ⟶ globalNormalCone (J) :=
 @[reassoc] theorem testCenter_ambient :
     testCenterMap g f I ≫ (J).subschemeι = (L).subschemeι ≫ g := by
   rw [testCenterMap,Category.assoc,←(centerCartesian g (J)).w,←Category.assoc,centerTransport (I.comap_comp g f)]
+/-- The morphism on test centres is the actual pullback of the proper map
+of tests when it is proper, and is Cartesian even without properness. -/
+theorem testCenter_cartesian :
+    IsPullback (L).subschemeι (testCenterMap g f I) g (J).subschemeι := by
+  apply isPullback_of_isClosedImmersion _ _ _ _ (testCenter_ambient g f I).symm
+  simpa only [Scheme.IdealSheafData.ker_subschemeι] using (I.comap_comp g f).symm
+
 @[reassoc] theorem testCenter_base :
     testCenterMap g f I ≫ centerMap f I = centerMap (g ≫ f) I := by
   apply (cancel_mono I.subschemeι).mp
