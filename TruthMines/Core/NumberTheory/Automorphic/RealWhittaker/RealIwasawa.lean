@@ -5,7 +5,7 @@ module
    71d869b0502fca73dc63a928e20e9e1183920103 (real Whittaker work). -/
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnipotentCoordinates
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.GramIwasawa
-public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnitaryIwasawa
 /-! # Real Iwasawa decomposition with the actual positive flag coordinates
 
 This is an algebraic factorization of genuine real invertible matrices; it
@@ -21,32 +21,8 @@ set_option autoImplicit false
 variable {n:ℕ}
 
 private theorem orthogonal_upper (g:Gn n ℝ):
-    ∃b k:Gn n ℝ,g=b*k ∧ b.val.IsUpperTriangular ∧ k.val∈Matrix.orthogonalGroup (Fin n) ℝ:=by
-  let E:=EuclideanSpace ℝ (Fin n)
-  let f:Fin n→E:=fun i=>WithLp.toLp 2 (g.val i.rev)
-  have dim:Module.finrank ℝ (EuclideanSpace ℝ (Fin n))=Fintype.card (Fin n):=
-    finrank_euclideanSpace
-  let B:=InnerProductSpace.gramSchmidtOrthonormalBasis dim f
-  let Q:Matrix (Fin n) (Fin n) ℝ:=Matrix.of fun i j=>(B i.rev) j
-  have H:Q*Qᵀ=1:=by
-    ext i j
-    have eq:(Q*Qᵀ) i j=inner ℝ (B i.rev) (B j.rev):=by
-      simp only [Matrix.mul_apply,Matrix.transpose_apply,Q,Matrix.of_apply,PiLp.inner_apply,Real.inner_apply]
-    rw [eq,orthonormal_iff_ite.mp B.orthonormal,Matrix.one_apply]
-    simp only [Fin.rev_inj]
-  have ort:Q∈Matrix.orthogonalGroup (Fin n) ℝ:=(Matrix.mem_orthogonalGroup_iff _ _).mpr H
-  let k:Gn n ℝ:=⟨Q,Qᵀ,H,(Matrix.mem_orthogonalGroup_iff' _ _).mp ort⟩
-  refine ⟨g*k⁻¹,k,by group,?_,ort⟩
-  intro i j hij
-  change (g.val*Qᵀ) i j=0
-  have eq:(g.val*Qᵀ) i j=inner ℝ (B j.rev) (f i.rev):=by
-    simp only [Matrix.mul_apply,Matrix.transpose_apply,Q,Matrix.of_apply,PiLp.inner_apply,
-      Real.inner_apply,f,Fin.rev_rev]
-    apply Finset.sum_congr rfl;intro l _
-    exact mul_comm _ _
-  rw [eq]
-  have hij' : j < i := hij
-  exact InnerProductSpace.gramSchmidtOrthonormalBasis_inv_triangular dim f (Fin.rev_lt_rev.mpr hij')
+    ∃b k:Gn n ℝ,g=b*k ∧ b.val.IsUpperTriangular ∧ k.val∈Matrix.orthogonalGroup (Fin n) ℝ :=
+  unitary_upper g
 
 /-- The positive part is recovered from the actual trailing row-Gram volumes. -/
 def positiveTorus (g:Gn n ℝ):Fin n→ℝˣ:=fun i=>
