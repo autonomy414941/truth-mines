@@ -388,7 +388,7 @@ Adapted from [Anthropic, *formal-math* (`isp-hilbert-spaces`), commit 6bb031d7ec
 Provides reusable Hilbert-space coupled-block infrastructure
 (`Blocks.lean`, `Slots.lean`, `Multipliers.lean`, `Step.lean`, and `Tower.lean`)
 under namespace `TruthMines.Core.OperatorTheory.CoupledBlocks`, used across
-`TruthMines/PowerTransitiveOperators/`:
+`TruthMines/Results/PowerTransitiveOperators/`:
 
 * Replaces broad `import Mathlib` with targeted Lean and Mathlib v4.35.0 module
   imports and per-file SPDX headers under the mathematical subject path
@@ -419,15 +419,15 @@ under namespace `TruthMines.Core.OperatorTheory.CoupledBlocks`, used across
     Heather Macbeth).
 
 These adaptations under `TruthMines/Core/OperatorTheory/CoupledBlocks/` remain
-under Apache-2.0. The new modules in `TruthMines/PowerTransitiveOperators/` use
+under Apache-2.0. The new modules in `TruthMines/Results/PowerTransitiveOperators/` use
 the repository MIT license.
 
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.PowerTransitiveOperators.Main
+lake build TruthMines.Results.PowerTransitiveOperators.Solution
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-  $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/PowerTransitiveOperators -name '*.lean' | sort)
+  $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/Results/PowerTransitiveOperators -name '*.lean' | sort)
 ```
 
 ## `TruthMines/Core/Probability/ProbabilisticPolynomials.lean` (MIT)
