@@ -52,6 +52,23 @@ theorem fieldDimension_bound_comap (j : X ⟶ Y) [LocallyOfFiniteType j]
   obtain ⟨y,hy⟩ := range_comap (I:=I) j (Set.mem_range_self z)
   exact (fieldDimension_le_base_add s he _).trans (add_le_add_left (hy ▸ hZ y) _)
 
+theorem regularAt_of_bound {δ : CycleDimensionFunction Y} [AlgebraicGeometry.IsNoetherian Y]
+    {I : Y.IdealSheafData} {k : ℤ} {r : ℕ}
+    (hZ : ∀ z : I.subscheme,δ.dim (I.subschemeι z) ≤ k)
+    (hr : RegularZeroAtExpectedPoints δ k r I) {x : Y} (hx : x ∈ Set.range I.subschemeι)
+    (hd : δ.dim x = k) : HasRegularEquationsAt I x r := by
+  obtain ⟨z,rfl⟩ := hx
+  have hg : z ∈ genericPoints I.subscheme := by
+    apply (mem_genericPoints_iff_coheight_zero z).mpr
+    apply IsMax.coheight_eq_zero
+    apply isMax_iff_forall_not_lt.mpr
+    intro y hzy
+    have hh := (δ.onClosed I.subschemeι).strictMono hzy
+    change δ.dim (I.subschemeι z) < δ.dim (I.subschemeι y) at hh
+    have hy := hZ y
+    omega
+  simpa only [HasRegularEquationsAt,definingIdealAt_subscheme] using hr z hg hd
+
 theorem expectedRegular_flat (j : X ⟶ Y) [LocallyOfFiniteType j] [AlgebraicGeometry.Flat j]
     [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
     (s : Y ⟶ Spec (.of K)) [LocallyOfFiniteType s] {I : Y.IdealSheafData} {k : ℤ} {r e : ℕ}
@@ -68,20 +85,8 @@ theorem expectedRegular_flat (j : X ⟶ Y) [LocallyOfFiniteType j] [AlgebraicGeo
   have hd := hZ y
   have hyk : (CycleDimensionFunction.ofField s).dim (I.subschemeι y) = k := by
     rw [←hy] at hb; omega
-  let δ := (CycleDimensionFunction.ofField s).onClosed I.subschemeι
-  have hgen : y ∈ genericPoints I.subscheme := by
-    apply (mem_genericPoints_iff_coheight_zero y).mpr
-    apply IsMax.coheight_eq_zero
-    apply isMax_iff_forall_not_lt.mpr
-    intro t hyt
-    have hh := δ.strictMono hyt
-    change (CycleDimensionFunction.ofField s).dim (I.subschemeι y) <
-      (CycleDimensionFunction.ofField s).dim (I.subschemeι t) at hh
-    have ht := hZ t
-    omega
-  have hlocal : HasRegularEquationsAt I (j x) r := by
-    rw [←hy]
-    simpa only [HasRegularEquationsAt,definingIdealAt_subscheme] using hr y hgen hyk
+  have hlocal : HasRegularEquationsAt I (j x) r :=
+    regularAt_of_bound hZ hr ⟨y,hy⟩ (hy ▸ hyk)
   simpa only [HasRegularEquationsAt,x,definingIdealAt_subscheme] using hlocal.flat j x
 
 end TruthMines.Core.Geometry.EtaleMotives
