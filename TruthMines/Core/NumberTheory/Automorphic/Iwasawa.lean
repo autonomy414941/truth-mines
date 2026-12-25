@@ -196,16 +196,6 @@ private theorem left_triangular (O : ValuationSubring F) (n : ℕ)
           hk₀ (Fin.succ_lt_succ_iff.mp hij)
         simpa [L, Matrix.mul_apply, Fin.sum_univ_succ, liftOne, C] using hb
 
-/-- An invertible upper triangular matrix belongs to the standard Borel. -/
-theorem mem_upperBorel_of_triangular {n : ℕ} (b : GeneralLinearGroup (Fin n) F)
-    (h : (b : Matrix (Fin n) (Fin n) F).IsUpperTriangular) :
-    b ∈ upperBorel n := by
-  refine ⟨h, ?_⟩
-  have : Invertible (b : Matrix (Fin n) (Fin n) F) := b.isUnit.invertible
-  change ((b⁻¹ : GeneralLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F).IsUpperTriangular
-  rw [← Ring.inverse_unit b, ← Matrix.nonsing_inv_eq_ringInverse]
-  exact Matrix.blockTriangular_inv_of_blockTriangular h
-
 /-- Iwasawa decomposition of the general linear group over a valued field. -/
 theorem iwasawaDecomposition (O : ValuationSubring F) (n : ℕ) :
     IwasawaDecomposition n O := by

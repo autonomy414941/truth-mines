@@ -7,6 +7,7 @@ public import Mathlib.Topology.LocallyConstant.Basic
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Unitriangular
 public import TruthMines.Core.NumberTheory.Arith.Place.Relative
 public import TruthMines.Core.NumberTheory.Automorphic.Iwasawa
+public import TruthMines.Core.NumberTheory.Automorphic.BorelDiagonal
 public import TruthMines.Core.NumberTheory.Automorphic.LocalTopology
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical
 
@@ -31,58 +32,6 @@ open TruthMines.Core.NumberTheory.Arith
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-private theorem upperBorel_upper (b : upperBorel (F := F) n) {i j : Fin n}
-    (h : j < i) : b.val i j = 0 :=
-  b.property.1 h
-
-private theorem upperBorel_mul_entry (b c : upperBorel (F := F) n) (i : Fin n) :
-    (b * c).val i i = b.val i i * c.val i i := by
-  change ((b.val : Matrix (Fin n) (Fin n) F) * (c.val : Matrix (Fin n) (Fin n) F)) i i = _
-  rw [Matrix.mul_apply, Finset.sum_eq_single i]
-  · intro j _ hj
-    rcases lt_or_gt_of_ne hj with hj | hj
-    · rw [upperBorel_upper b hj, zero_mul]
-    · rw [upperBorel_upper c hj, mul_zero]
-  · simp
-
-/-- Projection of an upper Borel matrix onto its diagonal torus. -/
-def upperBorelDiagonal (n : ℕ) : upperBorel (F := F) n →* (Fin n → Fˣ) where
-  toFun b i :=
-    ⟨b.val i i, (b⁻¹).val i i, by rw [← upperBorel_mul_entry, mul_inv_cancel]; simp,
-      by rw [← upperBorel_mul_entry, inv_mul_cancel]; simp⟩
-  map_one' := by
-    funext i
-    apply Units.ext
-    exact Matrix.one_apply_eq i
-  map_mul' b c := by
-    funext i
-    apply Units.ext
-    exact upperBorel_mul_entry b c i
-
-@[simp] theorem upperBorelDiagonal_val (b : upperBorel (F := F) n) (i : Fin n) :
-    (upperBorelDiagonal n b i : F) = b.val i i := rfl
-
-/-- Embed a tuple of diagonal units into the upper Borel. -/
-def diagonalInBorel (a : Fin n → Fˣ) : upperBorel (F := F) n :=
-  let d := Units.map (Matrix.diagonalRingHom (Fin n) F).toMonoidHom (MulEquiv.piUnits.symm a)
-  ⟨d, ⟨by
-    intro i j h
-    exact Matrix.diagonal_apply_ne _ (ne_of_gt h), by
-    intro i j h
-    exact Matrix.diagonal_apply_ne _ (ne_of_gt h)⟩⟩
-
-/-- The ambient matrix of a Borel diagonal is the standard group diagonal. -/
-theorem diagonalInBorel_val (d : Fin n → Fˣ) :
-    (diagonalInBorel d).val = Gn.diag d := by
-  apply Units.ext
-  rfl
-
-/-- The Borel diagonal inclusion respects multiplication of unit coordinates. -/
-theorem diagonalInBorel_mul (a b : Fin n → Fˣ) :
-    diagonalInBorel (a * b) = diagonalInBorel a * diagonalInBorel b := by
-  apply Subtype.ext
-  simp [diagonalInBorel, map_mul]
-
 /-- The actual upper unitriangular group lies in the upper Borel. -/
 theorem mem_upperBorel_of_mem_unipotent (g : Gn n F)
     (hg : g ∈ Gn.N n F) : g ∈ upperBorel (F := F) n := by
@@ -91,14 +40,6 @@ theorem mem_upperBorel_of_mem_unipotent (g : Gn n F)
   have he := (Gn.mem_N g).mp hg hij.le
   change g.val i j = 0
   simpa only [id_eq, Matrix.one_apply_ne hij.ne'] using he
-
-@[simp] theorem upperBorelDiagonal_diagonalInBorel (a : Fin n → Fˣ) :
-    upperBorelDiagonal n (diagonalInBorel a) = a := by
-  funext i
-  apply Units.ext
-  rw [upperBorelDiagonal_val]
-  change Matrix.diagonal (fun j => (a j : F)) i i = (a i : F)
-  exact Matrix.diagonal_apply_eq _ _
 
 variable {K : Type*} [Field K] [NumberField K]
 

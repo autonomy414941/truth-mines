@@ -45,7 +45,7 @@ private theorem infinite_factorization_of_equiv {F : Type*} [RCLike F] {n : ℕ}
       A∈Matrix.unitaryGroup (Fin (n+1)) F → A.map i∈Matrix.unitaryGroup (Fin (n+1)) ℂ)
     (g : PlaceGL (n+1) (Place.inf v)) :
     ∃ b k : PlaceGL (n+1) (Place.inf v), g=b*k ∧
-      b∈lineParabolic n (Place.inf v).Completion ∧ k∈infiniteCompactGL (n+1) v := by
+      b∈upperBorel (F:=(Place.inf v).Completion) (n+1) ∧ k∈infiniteCompactGL (n+1) v := by
   let f : PlaceGL (n+1) (Place.inf v) →* Gn (n+1) F := GeneralLinearGroup.map e.toRingHom
   let h : Gn (n+1) F →* PlaceGL (n+1) (Place.inf v) := GeneralLinearGroup.map e.symm.toRingHom
   obtain ⟨b,k,hg,hb,hk⟩ := unitary_upper (f g)
@@ -54,10 +54,10 @@ private theorem infinite_factorization_of_equiv {F : Type*} [RCLike F] {n : ℕ}
     apply Units.ext
     ext i j
     exact (e.symm_apply_apply (g.val i j)).symm
-  · intro j
-    change e.symm (b.val (Fin.last n) j.castSucc)=0
-    have hj : b.val (Fin.last n) j.castSucc=0 := hb (Fin.castSucc_lt_last j)
-    exact (congrArg e.symm hj).trans (map_zero e.symm)
+  · apply mem_upperBorel_of_triangular
+    intro i j hij
+    change e.symm (b.val i j)=0
+    exact (congrArg e.symm (hb hij)).trans (map_zero e.symm)
   · rw [infiniteCompactGL,Submonoid.mem_units_iff]
     constructor
     · change ((h k).val.map (Place.Infinity.embedding v))∈Matrix.unitaryGroup (Fin (n+1)) ℂ
@@ -77,14 +77,14 @@ private theorem infinite_factorization_of_equiv {F : Type*} [RCLike F] {n : ℕ}
 /-- Both real and complex local completions use their actual Iwasawa
 factors, with the existing finite-place factorization at every finite
 place. -/
-theorem local_lineParabolic_factorization (n : ℕ) (v : Place K)
+theorem local_upperBorel_factorization (n : ℕ) (v : Place K)
     (g : PlaceGL (n+1) v) :
     ∃ b k : PlaceGL (n+1) v, g=b*k ∧
-      b∈lineParabolic n v.Completion ∧ k∈localCompactGL (n+1) v := by
+      b∈upperBorel (F:=v.Completion) (n+1) ∧ k∈localCompactGL (n+1) v := by
   cases v with
   | fin v =>
     obtain ⟨b,hb,k,hk,hg⟩ := finitePlace_iwasawa (n+1) v g
-    exact ⟨b,k,hg,fun j => hb.1 (Fin.castSucc_lt_last j),hk⟩
+    exact ⟨b,k,hg,hb,hk⟩
   | inf v =>
     rcases v.isReal_or_isComplex with hv|hv
     · let e := Place.Infinity.ringEquivReal hv
@@ -95,13 +95,22 @@ theorem local_lineParabolic_factorization (n : ℕ) (v : Place K)
       exact infinite_factorization_of_equiv v e (RingHom.id ℂ)
         (fun x => e.apply_symm_apply x) (fun A h => by simpa using h) g
 
+/-- Line-parabolic factorization is the immediate consequence of
+the full upper-triangular factorization. -/
+theorem local_lineParabolic_factorization (n : ℕ) (v : Place K)
+    (g : PlaceGL (n+1) v) :
+    ∃ b k : PlaceGL (n+1) v, g=b*k ∧
+      b∈lineParabolic n v.Completion ∧ k∈localCompactGL (n+1) v := by
+  obtain ⟨b,k,hg,hb,hk⟩ := local_upperBorel_factorization n v g
+  exact ⟨b,k,hg,fun j=>hb.1 (Fin.castSucc_lt_last j),hk⟩
+
 /-- Assemble the actual local compact factors in the restricted product.
 The remaining adelic matrix has its last row on the last standard line. -/
-theorem adelic_lineParabolic_factorization (n : ℕ) (g : AdelicGL (n+1) K) :
+theorem adelic_upperBorel_factorization (n : ℕ) (g : AdelicGL (n+1) K) :
     ∃ b k : AdelicGL (n+1) K, g=b*k ∧
-      b∈lineParabolic n (Adele K) ∧ k∈adelicCompactGL (n+1) K := by
+      b∈upperBorel (F:=Adele K) (n+1) ∧ k∈adelicCompactGL (n+1) K := by
   choose b k hg hb hk using fun v : Place K =>
-    local_lineParabolic_factorization n v (adelicGLEval (n+1) v g)
+    local_upperBorel_factorization n v (adelicGLEval (n+1) v g)
   let kLoc : RestrictedAdelicGL (n+1) K :=
     ⟨k,Filter.Eventually.of_forall fun v => localCompactGL_le_reference (n+1) v (hk v)⟩
   let e := adelicGLRestrictedProductEquiv (n+1) K
@@ -115,10 +124,19 @@ theorem adelic_lineParabolic_factorization (n : ℕ) (g : AdelicGL (n+1) K) :
     dsimp [bG]
     rw [map_mul,map_inv,hkG,hg v,mul_inv_cancel_right]
   refine ⟨bG,kG,by dsimp [bG]; group,?_,mem_adelicCompactGL.mpr fun v => hkG v ▸ hk v⟩
-  · intro j
+  · apply mem_upperBorel_of_triangular
+    intro i j hij
     ext v
-    change (adelicGLEval (n+1) v bG).val (Fin.last n) j.castSucc=0
+    change (adelicGLEval (n+1) v bG).val i j=0
     rw [hbG]
-    exact hb v j
+    exact (hb v).1 hij
+
+/-- The existing line-parabolic factorization follows by forgetting
+the other triangular equations. -/
+theorem adelic_lineParabolic_factorization (n : ℕ) (g : AdelicGL (n+1) K) :
+    ∃ b k : AdelicGL (n+1) K, g=b*k ∧
+      b∈lineParabolic n (Adele K) ∧ k∈adelicCompactGL (n+1) K := by
+  obtain ⟨b,k,hg,hb,hk⟩ := adelic_upperBorel_factorization n g
+  exact ⟨b,k,hg,fun j=>hb.1 (Fin.castSucc_lt_last j),hk⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
