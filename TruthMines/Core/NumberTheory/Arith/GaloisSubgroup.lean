@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Arith.Galois
+public import TruthMines.Core.NumberTheory.Arith.GaloisSubgroupTransport
 public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.FieldTheory.IsSepClosed
 
@@ -41,18 +41,7 @@ def openSubgroupFixedFieldEquiv :
       (E.fixingSubgroupEquiv)
   have he (g : S) (x : L) : e g x = g.val x := rfl
   letI : Algebra.IsAlgebraic E L := Algebra.IsAlgebraic.tower_top (K := K) E
-  refine ⟨e,?_,?_⟩
-  · change Continuous e
-    apply continuous_krull_iff.mpr
-    intro x _ σ
-    simp only [he]
-    exact continuous_krull_iff.mp continuous_subtype_val x
-      (Algebra.IsAlgebraic.isAlgebraic x) σ
-  · change Continuous e.symm
-    apply continuous_induced_rng.mpr
-    exact continuous_krull_iff.mpr fun x _ σ => by
-      simp only [Function.comp_apply, ← he, e.apply_symm_apply]
-      exact eventually_krull_apply_eq (Algebra.IsAlgebraic.isAlgebraic x) σ
+  exact krullSubgroupEquivOfIdentity S.toSubgroup e he
 
 @[simp] theorem openSubgroupFixedFieldEquiv_apply (g : S) (x : L) :
     openSubgroupFixedFieldEquiv K L S g x = g.val x := rfl

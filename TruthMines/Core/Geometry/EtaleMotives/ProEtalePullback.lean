@@ -98,13 +98,20 @@ private def lanAtColimitIso {C D : Type (u+1)} [Category.{u} C] [Category.{u} D]
     (L.lanUnit.app F).app j.left ≫ (L.lan.map a).app (L.obj j.left) at h
   exact (reassoc_of% h) _
 
-private instance lanExact : PreservesFiniteLimits ((proBase f).op.lan :
-    (Y.ProEtᵒᵖ ⥤ Ab.{u+1}) ⥤ X.ProEtᵒᵖ ⥤ Ab.{u+1}) := by
+/-- Left Kan extension along the opposite of a representably flat functor
+is left exact for abelian-group valued presheaves in the larger universe. -/
+theorem flatLanPreservesFiniteLimits {C D : Type (u+1)} [Category.{u} C] [Category.{u} D]
+    (L : C ⥤ D) [RepresentablyFlat L] : PreservesFiniteLimits (L.op.lan :
+      (Cᵒᵖ ⥤ Ab.{u+1}) ⥤ Dᵒᵖ ⥤ Ab.{u+1}) := by
   apply preservesFiniteLimits_of_evaluation
   intro d
-  have : IsFiltered (CostructuredArrow (proBase f).op d) :=
-    IsFiltered.of_equivalence (structuredArrowOpEquivalence (proBase f) d.unop)
-  exact preservesFiniteLimits_of_natIso (lanAtColimitIso (proBase f).op d)
+  have : IsFiltered (CostructuredArrow L.op d) :=
+    IsFiltered.of_equivalence (structuredArrowOpEquivalence L d.unop)
+  exact preservesFiniteLimits_of_natIso (lanAtColimitIso L.op d)
+
+private instance lanExact : PreservesFiniteLimits ((proBase f).op.lan :
+    (Y.ProEtᵒᵖ ⥤ Ab.{u+1}) ⥤ X.ProEtᵒᵖ ⥤ Ab.{u+1}) :=
+  flatLanPreservesFiniteLimits (proBase f)
 
 /-- The exact inverse-image functor on the native small pro-étale site. -/
 abbrev invImage (f : X ⟶ Y) :

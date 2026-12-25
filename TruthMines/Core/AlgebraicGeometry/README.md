@@ -1,5 +1,9 @@
 # Algebraic geometry
 
+## Blowups of closed subschemes
+
+[Blowup](Blowup/README.md) constructs the Rees blowup of an arbitrary closed subscheme, proves its effective Cartier universal property and flat base change, and identifies its restriction away from the centre.
+
 ## Affine faithfully flat descent for quasi-coherent sheaves
 
 [AffineQuasicoherentDescent.lean](AffineQuasicoherentDescent.lean) proves the

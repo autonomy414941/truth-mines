@@ -2,6 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeContinuousTupleComplex
+public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
 
 /-!
 # Transport of discrete continuous cohomology vanishing
@@ -113,22 +115,62 @@ theorem equivariantTupleTransport_symm_apply (n : ℕ)
   change f.symm (f (c.val (fun i => e.symm (e (v i))))) = c.val v
   simp only [e.symm_apply_apply,f.symm_apply_apply]
 
+/-- The additive isomorphism of actual homogeneous cochains at each
+degree, not requiring a common coefficient ring. -/
+def equivariantTupleTransportAddEquiv (n : ℕ) :
+    equivariantTupleSubmodule A G n ≃+ equivariantTupleSubmodule B H n where
+  toFun := equivariantTupleTransport A B e f hf n
+  invFun := equivariantTupleTransport B A e.symm f.symm
+    (transport_inverse_intertwines A B e f hf) n
+  left_inv := equivariantTupleTransport_symm_apply A B e f hf n
+  right_inv := by
+    intro c
+    apply Subtype.ext
+    funext v
+    change f (f.symm (c.val (fun i => e (e.symm (v i))))) = c.val v
+    simp only [e.apply_symm_apply,f.apply_symm_apply]
+  map_add' := by
+    intro c d
+    apply Subtype.ext
+    funext v
+    exact map_add f _ _
+
+/-- The actual homogeneous cochain complexes are isomorphic after
+forgetting scalar multiplication. -/
+def equivariantTupleTransportComplexIso :
+    ((forget₂ (ModuleCat.{u} k) AddCommGrpCat.{u}).mapHomologicalComplex
+      (ComplexShape.up ℕ)).obj (equivariantTupleComplex A G) ≅
+    ((forget₂ (ModuleCat.{u} l) AddCommGrpCat.{u}).mapHomologicalComplex
+      (ComplexShape.up ℕ)).obj (equivariantTupleComplex B H) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun n => (equivariantTupleTransportAddEquiv A B e f hf n).toAddCommGrpIso)
+    (by
+      intro i j hij
+      subst j
+      ext c
+      exact equivariantTupleTransport_d A B e f hf i c)
+
+/-- Continuous cohomology in every degree is transported
+as an additive group even when the coefficient scalar rings differ. -/
+def nativeContinuousCohomologyAddEquiv (n : ℕ) :
+    continuousCohomology n (discreteTopRep A) ≃+
+      continuousCohomology n (discreteTopRep B) :=
+  (nativeContinuousTupleCohomologyEquiv A n).toAddEquiv.trans
+    ((((equivariantTupleComplex A G).sc n).mapHomologyIso
+      (forget₂ (ModuleCat.{u} k) AddCommGrpCat.{u})).symm.addCommGroupIsoToAddEquiv.trans
+    ((homologyMapIso (equivariantTupleTransportComplexIso A B e f hf) n).addCommGroupIsoToAddEquiv.trans
+    ((((equivariantTupleComplex B H).sc n).mapHomologyIso
+      (forget₂ (ModuleCat.{u} l) AddCommGrpCat.{u})).addCommGroupIsoToAddEquiv.trans
+      (nativeContinuousTupleCohomologyEquiv B n).symm.toAddEquiv)))
+
 include hf in
 /-- Vanishing of native continuous cohomology transports across actual
 topological group and additive equivariant coefficient isomorphisms, with
 no need for the coefficient rings to be the same. -/
 theorem nativeContinuousCohomology_succ_subsingleton_transport (n : ℕ)
     (h : Subsingleton (continuousCohomology (n+1) (discreteTopRep B))) :
-    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) := by
-  apply (nativeTupleBoundary_iff A n).2
-  intro c hc
-  let c' := equivariantTupleTransport A B e f hf (n+1) c
-  have hc' : (equivariantTupleComplex B H).d (n+1) (n+2) c' = 0 := by
-    rw [equivariantTupleTransport_d,hc,equivariantTupleTransport_zero]
-  obtain ⟨b,hb⟩ := (nativeTupleBoundary_iff B n).1 h c' hc'
-  let hfi := transport_inverse_intertwines A B e f hf
-  refine ⟨equivariantTupleTransport B A e.symm f.symm hfi n b,?_⟩
-  rw [equivariantTupleTransport_d,hb]
-  exact equivariantTupleTransport_symm_apply A B e f hf (n+1) c
+    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) :=
+  ⟨fun a b => (nativeContinuousCohomologyAddEquiv A B e f hf (n+1)).injective
+    (h.elim _ _)⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
