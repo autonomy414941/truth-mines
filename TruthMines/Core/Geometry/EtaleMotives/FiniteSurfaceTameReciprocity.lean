@@ -47,7 +47,19 @@ variable {F : Type v} [Field F] [Algebra B F] [IsFractionRing B F]
 
 /-- The contribution of any point downstairs, extended by zero off codimension one. -/
 def flag (hd : ringKrullDim A = 2) (p : PrimeSpectrum A) (x y : Fˣ) : ℤ :=
-  if hp : p.asIdeal.height = 1 then second hd p hp (symbol (B := B) p hp x y) else 0
+  if hp : p.asIdeal.height = 1 then DivisorTame.residueOrder p hp hd (symbol (B := B) p hp x y) else 0
+
+/-- The integer flag sum has actual finite support even before reciprocity. -/
+theorem finite_flag_support (hd : ringKrullDim A = 2) (x y : Fˣ) :
+    (Function.support (fun p ↦ flag (B := B) hd p x y)).Finite := by
+  apply (finite_support (A := A) (B := B) x y).subset
+  intro p h
+  change flag (B := B) hd p x y ≠ 0 at h
+  by_cases hp : p.asIdeal.height = 1
+  · refine ⟨hp, fun he ↦ h ?_⟩
+    haveI := surfacePrimeQuotient_krullDimLE hd p hp
+    simp [flag, hp, he, DivisorTame.residueOrder]
+  · exact (h (by simp [flag,hp])).elim
 
 /-- Two successive boundary maps kill a symbol on a finite dominant normal
 model of a two-dimensional Noetherian local domain, after pushing each
