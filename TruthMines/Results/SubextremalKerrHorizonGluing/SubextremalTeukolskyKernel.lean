@@ -1448,13 +1448,13 @@ lemma roundSpin2SynthSmooth_props (f₁ f₂ : SmoothSphereFn)
       halfTurnLinear_sphereOmega, h1, h2, hlap, htg a, htg d]
     by_cases had : a = d
     · subst had
-      have hsq : killHalfTurnSign a * killHalfTurnSign a = 1 := by
-        rw [← sq, killHalfTurnSign_sq]
-      simp only [↓reduceIte, h1_ht, hsq]
+      have ha : killHalfTurnSign a = -1 ∨ killHalfTurnSign a = 1 := by
+        fin_cases a <;> simp [killHalfTurnSign]
+      simp only [↓reduceIte, h1_ht]
       ext c p
       simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
         SmoothSphereFn.mul_chart, SmoothSphereFn.smul_chart, SmoothSphereFn.one_chart]
-      ring
+      rcases ha with ha | ha <;> (rw [ha]; ring)
     · simp only [had, ↓reduceIte, map_zero]
       ext c p
       simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
@@ -1732,7 +1732,9 @@ lemma planar_unifPullSym2Smooth_tracefree_and_inj (b : ℝ) (hb : |b| < 1)
         (-dThetaFwd12 b p * dThetaFwd22 b p) * m0 +
         (dThetaFwd11 b p * dThetaFwd22 b p + (dThetaFwd12 b p) ^ 2) * m1 -
         (dThetaFwd11 b p * dThetaFwd12 b p) * m2
-    unfold killingChartOfPlanar; rw [hw22, hw23]; ring
+    unfold killingChartOfPlanar
+    dsimp only [W22, W23, W₀] at hw22 hw23 ⊢
+    rw [hw22, hw23]; ring
 
 lemma eq_zero_of_unifPullScalarSmooth_disk4_eq_zero (b : ℝ) (hb : |b| < 1)
     (g₀ : SmoothSphereFn)
@@ -2999,7 +3001,7 @@ theorem ker_subextremalQShearCLM_pointwise (b : ℝ) (hb : |b| < 1) (s : ℕ)
     eq_zero_of_unifPullScalarSmooth_disk4_eq_zero b hb g₀ fun c p hp => (hzero c p hp).2.2.2
   have hG_zero : x.2 = 0 := by
     apply Subtype.ext
-    rw [hxG, hg0_zero, smoothToSphereH_zero]
+    rw [hxG, hg0_zero, smoothToSphereH_zero, Submodule.coe_zero]
   exact Prod.ext (Prod.ext hu1 hu2) hG_zero
 
 end TruthMines.SubextremalKerrHorizonGluing
