@@ -1,0 +1,703 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={The Thin-Set Manin-Peyre Conjecture and Zariski-Open Peyre Excess for Smooth Fano Threefold No. 4-3},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Gm}{\mathbb{G}_m}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\II}{\mathcal{I}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Eff}{\operatorname{Eff}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Proj}{\operatorname{Proj}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\cPeyre}{c_{\mathrm{Peyre}}}
+\newcommand{\ZLST}{Z_{\mathrm{LST}}}
+\newcommand{\Hac}{H_{-K_X}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{The Thin-Set Manin--Peyre Conjecture and Zariski-Open Peyre Excess for Smooth Fano Threefold No.~4-3}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, Anthropic Claude, and Muse) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. The main theorems (Theorems~\ref{thm:peyre-pos}, \ref{thm:thin-manin-peyre}, and~\ref{thm:zariski-excess}) are formally proved on the explicit rational-point model of Section~\ref{sec:setup} inside the Lean~4 kernel from the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) in a self-contained result package importing only its own modules and Mathlib modules, pinned at commit \nolinkurl{08b9b463e59c8cc19fa87bd9cd647edf86145ef8}; geometric and adelic identifications of this model, intermediate proofs in Sections~\ref{sec:model-peyre}--\ref{sec:zariski-excess}, and the formal trust boundary are documented in Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove the thin-set Manin--Peyre asymptotic formula---with strictly positive adelic Peyre Tamagawa leading constant $\cPeyre(X) = \frac{5}{144}\,\omega_\infty(X(\R)) \prod_p \tau_p(X) > 0$ and quantitative error term $O(B(\log B)^2(\log\log B)^2)$---together with an eventual leading-constant excess over $\cPeyre(X)$ on every subset containing a non-empty Zariski-open set, for Mori--Mukai smooth Fano threefold No.~4-3:
+\[
+  X = \Bl_C\bigl(\PP^1_\Q \times \PP^1_\Q \times \PP^1_\Q\bigr), \qquad
+  C = \bigl\{([s:t], [s:t], [s^2:t^2]) : [s:t] \in \PP^1_\Q\bigr\}.
+\]
+This smooth Fano threefold has Picard rank $\rho(X) = \rho(X_{\overline{\Q}}) = 4$, anticanonical degree $(-K_X)^3 = 30$, connected automorphism group $\Aut^0(X_{\overline{\Q}}) \cong \Gm$ of dimension $1 < 3$ (complexity~$2$: non-toric, non-spherical, not a product, and not an equivariant compactification of a three-dimensional algebraic group), and carries a fibration $\pi_3 : X \to \PP^1_\Q$ in degree-$6$ del Pezzo surfaces.
+
+Using a global Koszul blow-up presentation of $X$ and a $\Z$-saturated $20$-section anticanonical map $\Psi : X(\Q) \hookrightarrow \PP^{19}(\Q)$ (globally injective on $X(\Q)$) inducing the projective $\ell_\infty$ Weil height $\Hac$, we establish an exact universal torsor bijection outside the explicit thin exceptional set $\ZLST(X) = Z_a(X) \cup \{P \in X(\Q) : z_0 z_1 \in \Q^2\}$ aligned with Runxuan Gao's fibration analysis. We then count rational points in $X(\Q) \setminus \ZLST(X)$ via five analytic stages: complete-period character cancellation controlling the non-square small-$z$ slab $\|z\|_\infty \le (\log B)^4$ together with self-contained Gauss-sum P\'olya--Vinogradov bounds; $(x, y)$-symmetry folding, four boundary shavings, and truncated M\"obius inversion; $\SL_2(\Z)$ lattice-to-integral reduction along the $y$-fiber; a dyadic $(x, z)$ Dirichlet hyperbola decomposition combining linear $z$-sublattices ($X \le Z$) with a cyclic prime-power partition of quadratic congruences $m \mid (z_1 x_0^2 - z_0 x_1^2)$ and dual P\'olya--Vinogradov character cancellation ($Z < X$), yielding exact prime-by-prime recovery of $\prod_p \tau_p(X)$; and a seven-dimensional half-plane polar transformation evaluating the effective-cone volume to $\frac{5}{144}\,\omega_\infty(X(\R)) B (\log B)^3$. Finally, for every subset $U \subseteq X(\Q)$ containing a non-empty principal projective open $D_+(G) \cap X(\Q)$, we select a smooth split degree-$6$ del Pezzo fiber $S_{[a^2:1]}$ ($a \ge 1$) on which $G$ does not vanish identically, construct a globally injective $6$-parameter toric family in $(S_{[a^2:1]} \setminus E_C)(\Q) \cap U$ producing $\ge 2 c_U B (\log B)^3$ thin points ($c_U > 0$), and combine this with an $O_U(B(\log B)^2(\log\log B)^2)$ bound on $(X(\Q) \setminus \ZLST(X)) \setminus U$ to prove $N(U, B) \ge (\cPeyre(X) + c_U) B (\log B)^3$ eventually, refuting the Zariski-open Manin--Peyre prediction with Peyre's constant $\cPeyre(X)$ on $X$. All main theorems on the explicit rational-point model are machine-checked in Lean~4 in a self-contained result package importing only its own modules and Mathlib modules.
+\end{abstract}
+
+\section{Introduction, Main Results, and Comparison with Prior Work}\label{sec:intro}
+
+Manin's conjecture~\cite{FrankeManinTschinkel1989,BatyrevManin1990} and Peyre's refinement~\cite{Peyre1995} predict that for a smooth Fano variety $X$ over $\Q$ with $X(\Q) \neq \emptyset$, the number of rational points of anticanonical height $\Hac(P) \le B$ outside an appropriate exceptional set $Z \subset X(\Q)$ satisfies
+\[
+  N(X(\Q) \setminus Z, B)
+  := \#\bigl\{P \in X(\Q) \setminus Z : \Hac(P) \le B\bigr\}
+  \sim \cPeyre(X)\, B (\log B)^{\rho(X) - 1}
+  \qquad (B \to \infty),
+\]
+where $\rho(X) = \operatorname{rk}\Pic(X)$ is the $\Q$-Picard rank and $\cPeyre(X) = \frac{\alpha(X)}{(\rho(X)-1)!}\beta(X)\,\omega_\infty(X(\R))\prod_p \tau_p(X)$ is Peyre's Tamagawa constant. Because Zariski-closed exceptional sets fail to remove accumulating thin images of covers in general, Lehmann--Tanimoto~\cite{LehmannTanimoto2017} and Lehmann--Sengupta--Tanimoto~\cite{LehmannSenguptaTanimoto2022} formulated the geometric exceptional set $\ZLST(X)$ as a \emph{thin} subset governed by the birational invariants $(a, b)$ together with face-contracting and adjoint-rigidity conditions on morphisms to $X$.
+
+While Manin's conjecture has been established for toric varieties~\cite{BatyrevTschinkel1998,Salberger1998}, equivariant compactifications of vector groups~\cite{ChambertLoirTschinkel2002}, split smooth spherical Fano varieties of semisimple rank one (of type~T under technical hypotheses) and smooth spherical Fano threefolds~\cite{BBDG2024Forum,BBDG2024Selecta}, and certain diagonal quadric-bundle Fano threefolds of Picard rank~$2$~\cite{BonolisBrowningHuang2024}, proving thin-set Manin--Peyre asymptotics for \emph{non-spherical} smooth Fano threefolds of higher Picard rank---especially those with genuine thin exceptional sets arising from split del Pezzo fibrations---has remained largely open. In particular, Runxuan Gao~\cite{Gao2026} recently classified the geometric exceptional set for smooth Fano threefolds (including Mori--Mukai No.~4-3), highlighting the subtlety of thin fibrations whose split fibers have Picard rank equal to or exceeding $\rho(X)$.
+
+The purpose of this paper is to resolve the thin-set Manin--Peyre conjecture with a quantitative error term---and simultaneously establish an eventual leading-constant excess over $\cPeyre(X)$ on every Zariski-open subset---for Mori--Mukai smooth Fano threefold \textbf{No.~4-3}~\cite{MoriMukai1981,MoriMukai2003},
+\begin{equation}\label{eq:fano43-def}
+  X = \Bl_C\bigl(\PP^1_\Q \times \PP^1_\Q \times \PP^1_\Q\bigr), \qquad
+  C = \bigl\{([s:t], [s:t], [s^2:t^2]) : [s:t] \in \PP^1_\Q\bigr\},
+\end{equation}
+a split smooth Fano threefold of Picard rank $\rho(X) = \rho(X_{\overline{\Q}}) = 4$, anticanonical degree $(-K_X)^3 = 30$, $h^{1,2}(X) = 0$, and connected automorphism group $\Aut^0(X_{\overline{\Q}}) \cong \Gm$ (complexity~$2$).
+
+\subsection{Global Koszul model, anticanonical height, and main theorems}\label{sec:setup}
+
+Let $Y = \PP^1_\Q \times \PP^1_\Q \times \PP^1_\Q$ with trihomogeneous coordinates $([x_0:x_1], [y_0:y_1], [z_0:z_1])$. Globally on $Y$, the smooth rational curve $C \subset Y$ of tridegree $(1, 1, 2)$ in~\eqref{eq:fano43-def} is cut out scheme-theoretically as the codimension-$2$ complete intersection of the regular sequence
+\begin{equation}\label{eq:F1-F2}
+  F_1(x, y) := x_0 y_1 - x_1 y_0 \;\;\text{(tridegree }(1,1,0)\text{)}, \qquad
+  F_2(x, y, z) := x_0 y_0 z_1 - x_1 y_1 z_0 \;\;\text{(tridegree }(1,1,1)\text{)}.
+\end{equation}
+Consequently, the blow-up $X = \Proj\bigl(\bigoplus_{n \ge 0} \II_C^n\bigr)$ embeds globally as the smooth hypersurface cut out by the Koszul syzygy
+\begin{equation}\label{eq:koszul}
+  u_0 F_2(x, y, z) = u_1 F_1(x, y)
+\end{equation}
+inside the $\PP^1$-bundle $\PP_Y(\OO_Y(-1,-1,0) \oplus \OO_Y(-1,-1,-1))$. Concretely, the set of rational points $X(\Q)$ is the quotient of
+\[
+  \mathcal{C}_X := \bigl\{(x, y, z, u) \in (\Q^2 \setminus \{0\})^4 : u_0 F_2(x, y, z) = u_1 F_1(x, y)\bigr\}
+\]
+by the $(\Gm(\Q))^4$-action
+\begin{equation}\label{eq:gm4-action}
+  (\lambda_x, \lambda_y, \lambda_z, \mu) \cdot (x, y, z, (u_0, u_1))
+  := \bigl(\lambda_x x,\, \lambda_y y,\, \lambda_z z,\, (\mu \lambda_x \lambda_y u_0,\, \mu \lambda_x \lambda_y \lambda_z u_1)\bigr).
+\end{equation}
+Off the center $C$ (where $(F_1, F_2) \neq (0, 0)$), the ratio $[u_0 : u_1] = [F_1(x, y) : F_2(x, y, z)]$ is uniquely determined; above $C$ ($F_1 = F_2 = 0$), $[u_0 : u_1] \in \PP^1(\Q)$ parameterizes the full exceptional divisor $E_C = \PP(N_{C/Y}^\vee)$.
+
+Denote by $H_1, H_2, H_3$ the pullbacks of the three $\PP^1$-hyperplane classes to $X$, so $\Pic(X) = \Pic(X_{\overline{\Q}}) = \Z H_1 \oplus \Z H_2 \oplus \Z H_3 \oplus \Z E_C$ ($\rho(X) = 4$, $\beta(X) = \#H^1(\Q, \Pic X_{\overline{\Q}}) = 1$) and $-K_X = 2H_1 + 2H_2 + 2H_3 - E_C$. Consider the $20$ global integral sections $\Psi_0, \dots, \Psi_{19}$ of $H^0(X, -K_X)$ defined on $\mathcal{C}_X$ by
+\begin{equation}\label{eq:sections-20}
+  \begin{aligned}
+    &\bigl\{u_0 x_i y_j z_a z_b : i, j \in \{0, 1\},\; 0 \le a \le b \le 1\bigr\} \qquad (12\text{ sections}), \\
+    &\bigl\{u_1 x_i y_j z_a : i, j, a \in \{0, 1\}\bigr\} \qquad\qquad\qquad\;\;\; (8\text{ sections}).
+  \end{aligned}
+\end{equation}
+These $20$ monomials span the $18$-dimensional space $H^0(X, -K_X)$ subject to the two linear Koszul relations $u_0 F_2 z_a = u_1 F_1 z_a$ ($a \in \{0, 1\}$), scale uniformly by $\mu \lambda_x^2 \lambda_y^2 \lambda_z^2$ under~\eqref{eq:gm4-action}, never simultaneously vanish on $\mathcal{C}_X$, and induce a globally injective map $\Psi : X(\Q) \hookrightarrow \PP^{19}(\Q)$ (Proposition~\ref{prop:torsor}(a)).
+
+For any nonzero rational vector $v \in \Q^{20} \setminus \{0\}$, let $D(v) := \lcm_{0 \le i < 20} \operatorname{den}(v_i)$ and $c_i(v) := |D(v) v_i| \in \N$; the standard projective $\ell_\infty$ Weil height on $\PP^{19}(\Q)$ is
+\[
+  H_{\PP^{19}}([v]) := \frac{\max_{0 \le i < 20} c_i(v)}{\gcd_{0 \le i < 20} c_i(v)} \in \N_{>0},
+\]
+which is invariant under $\Q^\times$-scaling and induces the anticanonical Weil height $\Hac(P) := H_{\PP^{19}}(\Psi(P))$ on $X(\Q)$.
+
+Let $s_z(w) := z_1 w_0^2 - z_0 w_1^2$. The strict transforms $D_{12}, D_{13}, D_{23} \subset X$ of $\{F_1(x, y) = 0\}$, $\{s_z(x) = 0\}$, and $\{s_z(y) = 0\}$ together with $E_C \subset \{F_1(x, y) = 0\}$ form the higher-$a$ line locus
+\[
+  Z_a(X) := \bigl\{P = [(x, y, z, u)] \in X(\Q) : F_1(x, y) = 0 \text{ or } s_z(x) = 0 \text{ or } s_z(y) = 0\bigr\},
+\]
+which contains every $(-K_X)$-line on $X_{\overline{\Q}}$. Under the third projection $\pi_3 : X \to \PP^1_\Q$ of our explicit $\Q$-model:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item over $[z_0 : z_1] \notin \{[1:0], [0:1]\}$ ($z_0 z_1 \neq 0$), direct coordinate computation shows that the fiber $S_z = \pi_3^{-1}([z_0 : z_1])$ is the smooth degree-$6$ del Pezzo surface obtained by blowing up $\PP^1_\Q \times \PP^1_\Q$ at the \'etale length-$2$ center $\{x_0 y_1 = x_1 y_0,\; z_1 x_0^2 - z_0 x_1^2 = 0\}$, whose two geometric points are defined over $\Q(\sqrt{z_0 z_1})$. When $z_0 z_1 \in \Q^2 \setminus \{0\}$, the two exceptional curves are individually $\Q$-rational, giving $\rho(S_z) = 2 + 2 = 4 = \rho(X)$; when $z_0 z_1 \notin \Q^2$, Galois conjugation exchanges them so only their sum is $\Q$-rational, giving $\rho(S_z) = 2 + 1 = 3 < \rho(X)$, matching the genus-$0$ splitting double cover of Gao~\cite[Lemma~5.5 and Theorem~5.7]{Gao2026};
+  \item over the two branch points $[z_0 : z_1] \in \{[1:0], [0:1]\}$ ($z_0 z_1 = 0$), the blow-up center degenerates to a non-reduced length-$2$ subscheme supported at a single $\Q$-rational point, yielding singular weak degree-$6$ del Pezzo fibers with an $A_1$ singularity (cf.~\cite[Lemma~6.1]{Gao2026} for general complex deformations) whose minimal resolutions over $\Q$ have Picard rank~$4 = \rho(X)$; both branch fibers are already included in $\{z_0 z_1 \in \Q^2\}$ (since $0 = 0^2$);
+  \item under $\pi_1, \pi_2 : X \to \PP^1_\Q$, every fiber is the blow-up of $\PP^1_\Q \times \PP^1_\Q$ at one $\Q$-rational point (a smooth degree-$7$ del Pezzo surface of constant Picard rank $3 < 4$).
+\end{itemize}
+Notice that $s_z(x) = 0$ (with $x \neq 0$) or $s_z(y) = 0$ already implies $z_0 z_1 \in \Q^2$. We define the explicit thin exceptional set
+\begin{equation}\label{eq:thin-lst}
+  \ZLST(X) := Z_a(X) \cup \bigl\{P = [(x, y, z, u)] \in X(\Q) : z_0 z_1 \in \Q^2\bigr\},
+\end{equation}
+where $z_0 z_1 \in \Q^2$ denotes the existence of $r \in \Q$ with $z_0 z_1 = r^2$ (invariant under~\eqref{eq:gm4-action}).
+
+To state Peyre's leading constant for $X$ with respect to $\Hac$, set $\alpha(X) := \frac{5}{24}$ (so $\alpha(X) / (\rho(X) - 1)! = \frac{5}{24 \cdot 6} = \frac{5}{144}$), define the archimedean Tamagawa density on the dense affine chart $([u:1], [v:1], [w:1]) \in (\PP^1(\R))^3$ by
+\begin{equation}\label{eq:omega-infty}
+  \omega_\infty(X(\R))
+  := \iiint_{\R^3}
+     \frac{du\,dv\,dw}{\max(|u|, 1)\max(|v|, 1)\max(|w|, 1)\max\bigl(|u - v|\max(|w|, 1),\, |uv - w|\bigr)},
+\end{equation}
+and for each prime $p$ define the local $p$-adic Tamagawa factor (reflecting the smooth $\Z$-model count $\#X(\F_p) = (p+1)^3 + p(p+1) = (p+1)(p^2 + 3p + 1)$ and $\Z$-saturation of~\eqref{eq:sections-20})
+\begin{equation}\label{eq:tau-p}
+  \tau_p(X) := \bigl(1 - p^{-1}\bigr)^4 \,\frac{(p + 1)(p^2 + 3p + 1)}{p^3},
+  \qquad
+  \cPeyre(X) := \frac{5}{144}\,\omega_\infty(X(\R)) \prod_{p \text{ prime}} \tau_p(X).
+\end{equation}
+
+For a homogeneous polynomial $G \in \Q[T_0, \dots, T_{19}]$ of degree $d \ge 0$, let $D_+(G) \cap X(\Q) := \{P \in X(\Q) : G(\Psi(P)) \neq 0\}$ denote the associated basic projective open subset (well-defined by homogeneity). We say that a subset $U \subseteq X(\Q)$ \emph{contains a non-empty Zariski-open subset} if there exist $d \in \N$ and a homogeneous polynomial $G \in \Q[T_0, \dots, T_{19}]$ of degree $d$ such that $D_+(G) \cap X(\Q)$ is nonempty and $D_+(G) \cap X(\Q) \subseteq U$. (Because $X$ is rational over $\Q$, $X(\Q)$ is Zariski-dense in $X_{\overline{\Q}}$, so the $\Q$-points $\mathcal{U}(\Q)$ of every non-empty Zariski-open subscheme $\mathcal{U} \subseteq X$ satisfy this condition.)
+
+Our main results are the following three theorems.
+
+\begin{theorem}[Positivity of Peyre's constant]\label{thm:peyre-pos}
+The improper Lebesgue integral $\omega_\infty(X(\R))$ in~\eqref{eq:omega-infty} is finite and strictly positive, the Euler product $\prod_p \tau_p(X)$ in~\eqref{eq:tau-p} converges absolutely to a strictly positive real number, and Peyre's leading constant satisfies
+\[
+  0 < \cPeyre(X) = \frac{5}{144}\,\omega_\infty(X(\R)) \prod_{p \text{ prime}} \tau_p(X) < \infty.
+\]
+\end{theorem}
+
+\begin{theorem}[Quantitative thin-set Manin--Peyre formula for No.~4-3]\label{thm:thin-manin-peyre}
+There exists an absolute constant $C > 0$ such that for all real $B \ge 3$,
+\begin{equation}\label{eq:main-error}
+  \Bigl|\#\bigl\{P \in X(\Q) \setminus \ZLST(X) : \Hac(P) \le B\bigr\} - \cPeyre(X)\, B (\log B)^3\Bigr|
+  \le C\, B (\log B)^2 (\log\log B)^2.
+\end{equation}
+In particular,
+\[
+  \lim_{B \to \infty}
+  \frac{\#\bigl\{P \in X(\Q) \setminus \ZLST(X) : \Hac(P) \le B\bigr\}}{B (\log B)^3}
+  = \cPeyre(X).
+\]
+\end{theorem}
+
+\begin{theorem}[Eventual Zariski-open Peyre leading-constant excess]\label{thm:zariski-excess}
+For every subset $U \subseteq X(\Q)$ containing a non-empty Zariski-open subset $D_+(G) \cap X(\Q)$, there exists a constant $c_U > 0$ such that for all sufficiently large $B$,
+\begin{equation}\label{eq:zariski-excess}
+  \#\bigl\{P \in U : \Hac(P) \le B\bigr\}
+  \ge \bigl(\cPeyre(X) + c_U\bigr)\, B (\log B)^3.
+\end{equation}
+In particular, $\liminf_{B \to \infty} N(U, B) / (B (\log B)^3) \ge \cPeyre(X) + c_U > \cPeyre(X)$, so the Zariski-open Manin--Peyre prediction with Peyre's constant $\cPeyre(X)$ fails on every non-empty Zariski-open subset of $X$.
+\end{theorem}
+
+\begin{remark}[Formal scope of $\ZLST(X)$ and upper bounds on Zariski-open sets]\label{rem:scope}
+Two clarifications frame the exact scope of Theorems~\ref{thm:thin-manin-peyre} and~\ref{thm:zariski-excess}:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item All formal theorems in our Lean~4 development count unconditionally with respect to the explicit thin predicate $\ZLST(X)$ in~\eqref{eq:thin-lst} and the concrete rational-point model and constants of Section~\ref{sec:setup}. While Gao~\cite[Corollary~3.3, Proposition~5.2, Lemma~5.5, Theorem~5.7, Lemma~6.1, Table~1, and Theorem~6.4]{Gao2026} classifies the geometric exceptional set for general complex deformations of Mori--Mukai No.~4-3, specializing the abstract Lehmann--Sengupta--Tanimoto classification (including ruling out any additional adjoint-rigid $a$-covers on lower-rank fibers as in~\cite[Proposition~5.2(2)]{Gao2026}) to this specific $\Q$-model is not separately formalized in Lean; see Section~\ref{sec:trust-boundary} for the full trust boundary.
+  \item Theorem~\ref{thm:zariski-excess} is an eventual \emph{lower bound} establishing a strict leading-constant excess over $\cPeyre(X)$ from a single smooth split square fiber $S_{[a^2:1]}$; an aggregate upper bound summing over infinitely many split square fibers on line-free open subsets $U \subseteq X(\Q) \setminus Z_a(X)$---where on Mori--Mukai No.~2-29, BBDG~\cite[Theorem~1.1]{BBDG2024Selecta} likewise removes the split quadric-surface fibers $x_{31} x_{32} = -\square$ to isolate the expected asymptotic order---is not proved here.
+\end{enumerate}
+\end{remark}
+
+\subsection{Comparison with prior literature}\label{sec:prior-art}
+
+The closest previous thin-set and higher-Picard-rank asymptotics for smooth Fano threefolds are:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Toric and equivariant compactifications}: Batyrev--Tschinkel~\cite{BatyrevTschinkel1998} and Salberger~\cite{Salberger1998} proved Manin--Peyre for toric varieties, and Chambert-Loir--Tschinkel~\cite{ChambertLoirTschinkel2002} for equivariant compactifications of vector groups. By contrast, No.~4-3 has $\Aut^0(X_{\overline{\Q}}) \cong \Gm$ of dimension $1 < 3$, so it is neither toric nor an equivariant compactification of a three-dimensional algebraic group.
+  \item \textbf{Spherical Fano threefolds}: Blomer--Br\"udern--Derenthal--Gagliardi~\cite{BBDG2024Forum,BBDG2024Selecta} established Manin--Peyre for smooth \emph{spherical} Fano threefolds ($\dim \Aut^0 \ge 3$), including a thin-set asymptotic for Mori--Mukai No.~2-29 ($\rho = 2$, \cite[Theorem~1.1]{BBDG2024Selecta}) after removing the Cox-coordinate boundary together with the split quadric-surface fibers $x_{31} x_{32} = -\square$. By contrast, No.~4-3 is \emph{non-spherical} (complexity~$2$) with Picard rank $\rho(X) = 4$ and degree-$6$ del Pezzo fibers.
+  \item \textbf{Quadric-bundle threefolds}: Bonolis, Browning, and Huang~\cite{BonolisBrowningHuang2024} proved the thin-set Manin--Peyre conjecture for a family of diagonal bidegree-$(1,2)$ smooth Fano threefolds in $\PP^1 \times \PP^3$ (under non-proportionality, primitivity, and $Z(\R) = \emptyset$ hypotheses; Mori--Mukai No.~2-25, $\rho = 2$, quadric-surface bundle over $\PP^1$). Theorem~\ref{thm:thin-manin-peyre} handles Picard rank~$4$ and a degree-$6$ del Pezzo fibration with quantitative error $O(B(\log B)^2(\log\log B)^2)$.
+  \item \textbf{Gao's geometric exceptional set analysis~\cite{Gao2026}}: Gao classifies the geometric exceptional set of smooth Fano threefolds (including No.~4-3 in Table~1 and Theorem~6.4) without proving an asymptotic point count for No.~4-3. In~\cite[Corollary~7.17]{Gao2026}, Gao constructs an eventual failure of Zariski-open Manin's conjecture on Mori--Mukai No.~3-10 ($\rho = 3$) because a single smooth split fiber has \emph{strictly larger} Picard rank $4 > 3 = \rho(X)$, forcing $N(U, B) \gg B(\log B)^3 \gg B(\log B)^{\rho(X)-1}$ in logarithmic order. On No.~4-3, every smooth split fiber $S_{[a^2:1]}$ has \emph{equal} Picard rank $\rho(S_{[a^2:1]}) = 4 = \rho(X)$ and contributes at the ambient order $B(\log B)^3$; therefore refuting Peyre's constant $\cPeyre(X)$ on every Zariski-open subset requires combining \emph{both} the exact thin-complement asymptotic of Theorem~\ref{thm:thin-manin-peyre} (with the Zariski-closed complement bound Proposition~\ref{prop:zariski-closed}) and a single-split-fiber toric lower bound $\ge 2 c_U B(\log B)^3$ off the accumulating lines (Proposition~\ref{prop:split-fiber-lb}).
+\end{itemize}
+
+\section{Universal Torsor Bijection and Peyre's Constant}\label{sec:model-peyre}
+
+\subsection{Canonical primitive triples, \texorpdfstring{$\Z$}{Z}-saturation, and exact torsor bijection}\label{sec:torsor}
+
+For an integer pair $p = (p_0, p_1) \in \Z^2$, write $\|p\|_\infty := \max(|p_0|, |p_1|)$. Call $p$ \emph{canonical primitive} (written $p \in \Z^2_{\mathrm{can}}$) if $\gcd(p_0, p_1) = 1$ and either $p_1 > 0$ or $(p_1 = 0 \text{ and } p_0 = 1)$. Every nonzero pair $q \in \Q^2 \setminus \{0\}$ scales uniquely by $\Q^\times$ to a representative in $\Z^2_{\mathrm{can}}$. For $(x, y, z) \in (\Z^2_{\mathrm{can}})^3$, define the integer height functional
+\begin{equation}\label{eq:chart-height}
+  H_{\mathrm{chart}}(x, y, z)
+  := \frac{\|x\|_\infty \|y\|_\infty \|z\|_\infty \max\bigl(|F_1(x, y)| \|z\|_\infty,\, |F_2(x, y, z)|\bigr)}{\gcd\bigl(F_1(x, y),\, F_2(x, y, z)\bigr)}
+\end{equation}
+whenever $(F_1(x, y), F_2(x, y, z)) \neq (0, 0)$, and define the finite set of \emph{open torsor triples}
+\[
+  \mathcal{T}(B) := \Bigl\{(x, y, z) \in (\Z^2_{\mathrm{can}})^3 : F_1(x, y) \neq 0,\; z_0 z_1 \notin \Z^2,\; H_{\mathrm{chart}}(x, y, z) \le B\Bigr\},
+\]
+where $z_0 z_1 \notin \Z^2$ means $z_0 z_1$ is not the square of an integer (equivalently, not a square in $\Q$).
+
+\begin{proposition}[Anticanonical embedding, $\Z$-saturation, B\'ezout interchange, and torsor bijection]\label{prop:torsor}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item The $20$-section anticanonical morphism $\Psi : X(\Q) \to \PP^{19}(\Q)$ induced by~\eqref{eq:sections-20} is globally injective across both $X(\Q) \setminus E_C(\Q)$ and $E_C(\Q)$, and for every $B \in \R$ the height ball $\{P \in X(\Q) : \Hac(P) \le B\}$ is finite.
+  \item ($\Z$-saturation) For every primitive triple $(x, y, z) \in (\Z^2_{\mathrm{prim}})^3$ with $(F_1(x, y), F_2(x, y, z)) \neq (0, 0)$, evaluating the $20$ integral sections~\eqref{eq:sections-20} at $u = (F_1(x, y), F_2(x, y, z))$ yields a vector whose $\gcd$ is $\gcd(F_1(x, y), F_2(x, y, z))$ and whose $\ell_\infty$ norm equals
+  \[
+    \|x\|_\infty \|y\|_\infty \|z\|_\infty \max\bigl(|F_1(x, y)| \|z\|_\infty,\, |F_2(x, y, z)|\bigr).
+  \]
+  Hence the induced point $P = [(x, y, z, (F_1, F_2))] \in X(\Q)$ has exact anticanonical height $\Hac(P) = H_{\mathrm{chart}}(x, y, z)$.
+  \item (B\'ezout GCD interchange) For all primitive pairs $x, y \in \Z^2_{\mathrm{prim}}$ and any $z \in \Z^2$,
+  \begin{equation}\label{eq:bezout-gcd}
+    \gcd\bigl(F_1(x, y),\, F_2(x, y, z)\bigr)
+    = \gcd\bigl(F_1(x, y),\, s_z(y)\bigr)
+    = \gcd\bigl(F_1(x, y),\, s_z(x)\bigr),
+  \end{equation}
+  where $s_z(w) := z_1 w_0^2 - z_0 w_1^2$.
+  \item (Exact torsor bijection) The map $(x, y, z) \mapsto [(x, y, z, (F_1(x, y), F_2(x, y, z)))]$ restricts to a bijection from $\mathcal{T}(B)$ onto $\{P \in X(\Q) \setminus \ZLST(X) : \Hac(P) \le B\}$ for every $B \in \R$. In particular,
+  \[
+    \#\bigl\{P \in X(\Q) \setminus \ZLST(X) : \Hac(P) \le B\bigr\} = \#\mathcal{T}(B).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For (a), ratios among the $12$ sections $u_0 x_i y_j z_a z_b$ (when $u_0 \neq 0$) or the $8$ sections $u_1 x_i y_j z_a$ (when $u_1 \neq 0$) uniquely recover $[x_0:x_1]$, $[y_0:y_1]$, and $[z_0:z_1]$, and then ratios between the $u_0$-block and $u_1$-block recover $[u_0:u_1]$ uniquely even along $E_C$ (where $F_1 = F_2 = 0$). Northcott finiteness follows immediately from injectivity of $\Psi$ and finiteness of $\{[v] \in \PP^{19}(\Q) : H_{\PP^{19}}([v]) \le B\}$.
+
+For (b), because $\gcd(x_0, x_1) = \gcd(y_0, y_1) = \gcd(z_0, z_1) = 1$, the products $\{x_i y_j z_a z_b\}$ ($0 \le a \le b \le 1$) and $\{x_i y_j z_a\}$ each have unit $\gcd$ (as a prime $p$ dividing all products would have to divide every coordinate of $x$, $y$, or $z$). Factoring out $u_0 = F_1$ from the first $12$ sections and $u_1 = F_2$ from the last $8$ gives exact $\gcd = \gcd(F_1, F_2)$, while the $\ell_\infty$ maximum separates across the independent indices $(i, j, a, b)$.
+
+For (c), direct expansion gives the two algebraic identities
+\begin{align*}
+  y_0 F_2(x, y, z) &= x_0 y_0^2 z_1 - x_1 y_1 y_0 z_0 = x_0 s_z(y) + y_1 z_0 F_1(x, y), \\
+  y_1 F_2(x, y, z) &= x_0 y_0 y_1 z_1 - x_1 y_1^2 z_0 = x_1 s_z(y) + y_0 z_1 F_1(x, y).
+\end{align*}
+If $d \mid F_1(x, y)$ and $d \mid s_z(y)$, then $d$ divides both $y_0 F_2$ and $y_1 F_2$; since $\gcd(y_0, y_1) = 1$, $d \mid F_2(x, y, z)$. Conversely, if $d \mid F_1(x, y)$ and $d \mid F_2(x, y, z)$, then $d$ divides both $x_0 s_z(y)$ and $x_1 s_z(y)$, and $\gcd(x_0, x_1) = 1$ gives $d \mid s_z(y)$. Swapping $(x, y)$ gives $\gcd(F_1(x, y), F_2(x, y, z)) = \gcd(F_1(x, y), s_z(x))$.
+
+For (d), if $P \notin \ZLST(X)$ then $F_1(x, y) \neq 0$ (so $P \notin E_C$ and $[u_0:u_1] = [F_1:F_2]$ is forced by~\eqref{eq:koszul}) and $z_0 z_1 \notin \Q^2$; scaling $(x, y, z)$ uniquely to $(\Z^2_{\mathrm{can}})^3$ gives $z_0 z_1 \notin \Z^2$ (which automatically forces $s_z(x) \neq 0$ and $s_z(y) \neq 0$ for nonzero $x, y$), and part~(b) matches the height condition identically.
+\end{proof}
+
+\subsection{Convergence, positivity, and the effective-cone volume \texorpdfstring{$5/144$}{5/144}}\label{sec:peyre-const}
+
+We now establish Theorem~\ref{thm:peyre-pos} together with the exact three-dimensional folded effective-cone polytope identity linking $\alpha(X) = 5/24$ to the logarithmic scale integral in Section~\ref{sec:cone-assembly}.
+
+\begin{proposition}[Adelic components of $\cPeyre(X)$ and folded effective-cone volume]\label{prop:peyre-components}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For every integer $p \ge 2$, the local factor $\tau_p(X)$ in~\eqref{eq:tau-p} satisfies
+  \begin{equation}\label{eq:tau-p-expand}
+    \tau_p(X) = 1 - \frac{6 p^5 - 5 p^4 - 5 p^3 + 6 p^2 - 1}{p^7},
+  \end{equation}
+  with $\frac{1}{4} \le \tau_p(X) < 1$ and $|\tau_p(X) - 1| \le \frac{6}{p^2}$ for all primes $p$. Consequently, $\prod_{p \le N} \tau_p(X)$ converges as $N \to \infty$ to a strictly positive limit $\prod_p \tau_p(X) > 0$.
+  \item The integrand of $\omega_\infty(X(\R))$ in~\eqref{eq:omega-infty} is Lebesgue integrable on $\R^3$ with $0 < \omega_\infty(X(\R)) < \infty$. Together with~(a), this proves Theorem~\ref{thm:peyre-pos}.
+  \item (Exact folded $3\mathrm{D}$ effective-cone volume)
+  \begin{equation}\label{eq:folded-cone}
+    \int_0^{1/2} \int_a^{1/2}
+      \Bigl(\min(a + b,\, 1 + 2a - 2b) - \max(0,\, 2a + 2b - 1)\Bigr)\,db\,da
+    = \frac{5}{144} = \frac{\alpha(X)}{3!}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), expanding $(p - 1)^4(p + 1)(p^2 + 3p + 1) = p^7 - 6p^5 + 5p^4 + 5p^3 - 6p^2 + 1$ immediately yields~\eqref{eq:tau-p-expand}. For $p = 2$, $\tau_2(X) = \frac{1}{16}\cdot \frac{3 \cdot 11}{8} = \frac{33}{128} > \frac{1}{4}$. For $p \ge 3$, $0 < 6p^5 - 5p^4 - 5p^3 + 6p^2 - 1 \le 6p^5$, so $0 < 1 - \tau_p(X) \le 6/p^2 \le 2/3$, giving $\tau_p(X) \ge 1/3 > 1/4$. Since $\sum_p 6/p^2 < \infty$ and $\tau_p(X) \ge 1/4$ for all $p$, taking logarithms gives absolute convergence to a strictly positive limit.
+
+For (b), the integrand is strictly positive everywhere on $\R^3$ outside the measure-zero curve $\{u = v,\; w = u^2\}$, giving $\omega_\infty(X(\R)) > 0$ once integrability is proved. Integrability follows by separating $|u - v|\max(|w|, 1)$ from $|uv - w|$ and integrating successively over $w$, $v$, and $u$, checking local integrability along the codimension-$2$ singularity $\{u = v,\; w = u^2\}$ and $L^1$ decay at infinity.
+
+For (c), write $F(a)$ for the inner integral over $b \in [a, 1/2]$. Observe that $a + b \le 1 + 2a - 2b \iff b \le (1 + a)/3$, while $2a + 2b - 1 \ge 0 \iff b \ge 1/2 - a$. The two breakpoints satisfy $a \le (1 + a)/3 \le 1/2$ throughout $a \in [0, 1/2]$, cross at $a = 1/8$, and satisfy $a \le 1/2 - a \iff a \le 1/4$. Splitting accordingly:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item For $a \in [0, 1/8]$ ($a \le \frac{1+a}{3} \le \frac{1}{2} - a \le \frac{1}{2}$):
+  \[
+    F(a) = \int_a^{(1+a)/3} (a + b)\,db + \int_{(1+a)/3}^{1/2-a} (1 + 2a - 2b)\,db + \int_{1/2-a}^{1/2} (2 - 4b)\,db
+         = \frac{1}{12} + \frac{2}{3}a - \frac{8}{3}a^2.
+  \]
+  \item For $a \in [1/8, 1/4]$ ($a \le \frac{1}{2} - a \le \frac{1+a}{3} \le \frac{1}{2}$):
+  \[
+    F(a) = \int_a^{1/2-a} (a + b)\,db + \int_{1/2-a}^{(1+a)/3} (1 - a - b)\,db + \int_{(1+a)/3}^{1/2} (2 - 4b)\,db
+         = \frac{1}{12} + \frac{2}{3}a - \frac{8}{3}a^2.
+  \]
+  \item For $a \in [1/4, 1/2]$ ($\frac{1}{2} - a \le a \le \frac{1+a}{3} \le \frac{1}{2}$):
+  \[
+    F(a) = \int_a^{(1+a)/3} (1 - a - b)\,db + \int_{(1+a)/3}^{1/2} (2 - 4b)\,db
+         = \frac{1}{3} - \frac{4}{3}a + \frac{4}{3}a^2 = \frac{1}{3}(1 - 2a)^2.
+  \]
+\end{itemize}
+Integrating over $[0, 1/4]$ and $[1/4, 1/2]$ yields
+\[
+  \int_0^{1/4}\Bigl(\frac{1}{12} + \frac{2}{3}a - \frac{8}{3}a^2\Bigr)\,da
+  + \int_{1/4}^{1/2}\frac{1}{3}(1 - 2a)^2\,da
+  = \Bigl(\frac{1}{48} + \frac{1}{48} - \frac{1}{72}\Bigr) + \frac{1}{144}
+  = \frac{4}{144} + \frac{1}{144} = \frac{5}{144},
+\]
+establishing~\eqref{eq:folded-cone}.
+\end{proof}
+
+\section{Five-Step Analytic Proof of the Thin-Set Manin--Peyre Formula}\label{sec:analytic-proof}
+
+By Proposition~\ref{prop:torsor}(d), proving Theorem~\ref{thm:thin-manin-peyre} reduces to establishing
+\[
+  \Bigl|\#\mathcal{T}(B) - \cPeyre(X)\,B(\log B)^3\Bigr| \le C B(\log B)^2(\log\log B)^2
+  \qquad (B \ge 3).
+\]
+For $B \in [3, e^{32}]$, Northcott finiteness (Proposition~\ref{prop:torsor}(a)) gives a bounded defect absorbed into the constant $C$; the main analytic work assumes $B \ge e^{32}$ and proceeds in five stages.
+
+\subsection{P\'olya--Vinogradov character bounds and the small-\texorpdfstring{$z$}{z} non-square slab}\label{sec:small-z}
+
+For any nonzero non-square integer $D \in \Z \setminus \{0\}$ ($D \notin \Z^2$), let $\chi_D(k)$ denote the real Dirichlet character modulo $4|D|$ given by the Jacobi symbol $\bigl(\frac{D}{k}\bigr)$ when $\gcd(k, 2|D|) = 1$ and $0$ otherwise. Because $D$ is not a square, $\chi_D$ is a non-principal real character of period $4|D|$ whose complete period sum vanishes identically.
+
+\begin{lemma}[P\'olya--Vinogradov reciprocal tail and small-$z$ slab bound]\label{lem:pv-small-z}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For every nonzero non-square integer $D$ and all integers $1 \le K_1 \le K_2$,
+  \begin{equation}\label{eq:pv-reciprocal}
+    \left|\sum_{k = K_1}^{K_2} \frac{\chi_D(k)}{k}\right|
+    \le \frac{16\sqrt{|D|}\bigl(1 + \log(4|D|)\bigr)}{K_1}.
+  \end{equation}
+  \item There exists an absolute constant $C_1 > 0$ such that for all $B \ge 3$,
+  \begin{equation}\label{eq:small-z-slab}
+    \#\Bigl\{(x, y, z) \in \mathcal{T}(B) : \|z\|_\infty \le (\log B)^4\Bigr\}
+    \le C_1\, B (\log B)^2 (\log\log B)^2.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof outline]
+For (a), finite Fourier expansion of $\chi_D$ modulo $q = 4|D|$ via Gauss sums yields the explicit P\'olya--Vinogradov partial-sum bound $|\sum_{K_1 \le k \le M} \chi_D(k)| \le 16\sqrt{|D|}(1 + \log(4|D|))$, and Abel summation converts this directly into~\eqref{eq:pv-reciprocal}.
+
+For (b), for each canonical primitive $z$ with $D = z_0 z_1 \notin \Z^2$ and $\|z\|_\infty \le (\log B)^4$, the unramified divisor-count majorant of $s_z(x) = z_1 x_0^2 - z_0 x_1^2$ is controlled by the Dirichlet convolution $1 * \chi_D$. Summing over $y$-fibers (using reciprocal first-minimum lattice bounds) and using the elementary complete-period vanishing of $\chi_D$ modulo $4|D|$ to obtain partial-sum and reciprocal-sum cancellation across dyadic shells in $x$ saves a full logarithm on the non-square fibers, bounding the entire slab $\|z\|_\infty \le (\log B)^4$ by $O(B(\log B)^2(\log\log B)^2)$ (in sharp contrast to the square fibers $z_0 z_1 \in \Z^2$, where $\chi_D$ is principal and a single fiber contributes $\gg B(\log B)^3$). The sharper $\sqrt{|D|}$-dependent bound~\eqref{eq:pv-reciprocal} in~(a) is subsequently used for larger $\|z\|_\infty$ in the extended shaving and Regime~2 cancellation below.
+\end{proof}
+
+\subsection{Symmetry folding, four boundary shavings, and truncated M\"obius inversion}\label{sec:mobius}
+
+Because $F_1(x, y) \neq 0$ forces $x \neq y$ and $H_{\mathrm{chart}}(y, x, z) = H_{\mathrm{chart}}(x, y, z)$ by~\eqref{eq:chart-height}, the swap $(x, y, z) \mapsto (y, x, z)$ is a fixed-point-free involution of $\mathcal{T}(B)$, while the locus $\|x\|_\infty = \|y\|_\infty$ is shaved off as part of the near-diagonal region below. Folding to the asymmetric half $\|x\|_\infty < \|y\|_\infty$ introduces a factor of $2$. Introduce the five polylogarithmic cutoffs
+\begin{equation}\label{eq:cutoffs}
+  \begin{aligned}
+    Z_{\mathrm{cut}}(B) &:= \bigl\lfloor 32 (\log B)^{160} \bigr\rfloor, &
+    X_{\mathrm{cut}}(B) &:= \bigl\lfloor 32 (\log B)^{100} \bigr\rfloor, &
+    K_{\mathrm{diag}}(B) &:= \bigl\lfloor (\log B)^{60} \bigr\rfloor, \\
+    K_w(B) &:= \bigl\lfloor (\log B)^{60} \bigr\rfloor, &
+    K_{\mathrm{mob}}(B) &:= \bigl\lfloor (\log B)^{20} \bigr\rfloor.
+  \end{aligned}
+\end{equation}
+For integers $1 \le e \le 4\lfloor B \rfloor$ and $1 \le k \le K_{\mathrm{mob}}(B)$, let $\mathcal{M}(B, e, k)$ denote the set of triples $(x, y, z) \in (\Z^2_{\mathrm{can}})^3$ satisfying:
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item $z_0 z_1 \notin \Z^2$, $\|z\|_\infty > Z_{\mathrm{cut}}(B)$, $\|x\|_\infty > X_{\mathrm{cut}}(B)$, $\|y\|_\infty > K_{\mathrm{diag}}(B)\,\|x\|_\infty$, and $|F_1(x, y)| > K_w(B)\,e$;
+  \item the divisibility conditions $(ek) \mid F_1(x, y)$ and $(ek) \mid s_z(x)$; and
+  \item the $e$-rescaled height bound $\|x\|_\infty \|y\|_\infty \|z\|_\infty \max(|F_1(x, y)| \|z\|_\infty, |F_2(x, y, z)|) \le e \lfloor B \rfloor$.
+\end{itemize}
+By B\'ezout GCD interchange~\eqref{eq:bezout-gcd}, writing $e = \gcd(F_1(x, y), F_2(x, y, z)) = \gcd(F_1(x, y), s_z(x))$ detects the exact $\gcd$ via M\"obius inversion $\sum_{k \mid \gcd(F_1/e, s_z(x)/e)} \mu(k)$.
+
+\begin{proposition}[Boundary shavings and truncated M\"obius reduction]\label{prop:mobius}
+There exists an absolute constant $C_2 > 0$ such that for all $B \ge e^{32}$,
+\begin{equation}\label{eq:mobius-reduction}
+  \left|\#\mathcal{T}(B)
+    - 2 \sum_{e = 1}^{4\lfloor B \rfloor} \sum_{k = 1}^{K_{\mathrm{mob}}(B)}
+        \mu(k)\, \#\mathcal{M}(B, e, k)\right|
+  \le C_2\, B (\log B)^2 (\log\log B)^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Four boundary slivers are shaved off within $O(B(\log B)^2(\log\log B)^2)$: (i)~the extended non-square small-$z$ slab $\|z\|_\infty \le Z_{\mathrm{cut}}(B)$ (splitting at $(\log B)^4$ via Lemma~\ref{lem:pv-small-z}(b) and at an intermediate threshold $X_{\mathrm{sm}} = \lfloor (\log B)^{90} \rfloor$ with P\'olya--Vinogradov bounds); (ii)~small $x$ ($\|x\|_\infty \le X_{\mathrm{cut}}(B)$); (iii)~the near-diagonal region $\|x\|_\infty \le \|y\|_\infty \le K_{\mathrm{diag}}(B)\|x\|_\infty$; and (iv)~small $|F_1(x, y)| \le K_w(B) e$. Truncating the M\"obius sum over $k$ at $K_{\mathrm{mob}}(B) = \lfloor (\log B)^{20}\rfloor$ discards only tuples with $\gcd(F_1/e, s_z(x)/e) > K_{\mathrm{mob}}(B)$, whose contribution is bounded by $O(B)$ via divisor-moment bounds.
+\end{proof}
+
+\subsection{\texorpdfstring{$\SL_2(\Z)$}{SL2(Z)} lattice-to-integral reduction along the \texorpdfstring{$y$}{y}-fiber}\label{sec:y-fiber}
+
+Fix canonical primitive $(x, z)$ with $z_0 z_1 \notin \Z^2$, $Z_{\mathrm{cut}}(B) < \|z\|_\infty \le \lfloor B \rfloor$, $X_{\mathrm{cut}}(B) < \|x\|_\infty \le \lfloor B \rfloor$, and $m := ek \mid s_z(x)$ (write $\mathcal{S}_{XZ}(B, m)$ for this finite set of pairs $(x, z)$). Because $\gcd(x_0, x_1) = 1$, there exists a unimodular matrix $A_x \in \SL_2(\Z)$ mapping $x$ to $(1, 0)$, so the congruence $m \mid F_1(x, y) = x_0 y_1 - x_1 y_0$ defines a rank-$2$ integer sublattice $\Lambda_{x, m} \subset \Z^2$ of covolume $m$.
+
+Set $L_y(B) := \lfloor (\log B)^{16} \rfloor$. Removing the primitivity condition $\gcd(y_0, y_1) = 1$ by M\"obius inversion over $\ell \mid \gcd(y_0, y_1)$ truncated at $L_y(B)$ yields the truncated $y$-primitivity arithmetic density
+\begin{equation}\label{eq:y-sieve-factor}
+  \sigma_y(B, m) := \frac{1}{m} \sum_{\ell = 1}^{L_y(B)} \frac{\mu(\ell) \gcd(m, \ell)}{\ell^2},
+\end{equation}
+and the factor of $2$ from symmetry folding cancels the factor of $1/2$ coming from passing from full-sign $\eta \in \R^2$ to canonical upper-half-plane $y \in \Z^2_{\mathrm{can}}$. For $\xi, \zeta \in \R^2$ and $H, E > 0$, let $A_y(B, H, E; \xi, \zeta) := \operatorname{Area}(\mathcal{R}_y(B, H, E; \xi, \zeta))$ denote the $2\mathrm{D}$ Lebesgue area of the continuous shaved $y$-fiber region $\mathcal{R}_y(B, H, E; \xi, \zeta) \subset \R^2$ defined by $\|\eta\|_\infty > K_{\mathrm{diag}}(B)\|\xi\|_\infty$, $|F_1(\xi, \eta)| > K_w(B) E$, and $\|\xi\|_\infty \|\eta\|_\infty \|\zeta\|_\infty \max(|F_1(\xi, \eta)| \|\zeta\|_\infty, |F_2(\xi, \eta, \zeta)|) \le E H$.
+
+\begin{proposition}[$y$-fiber lattice-to-integral replacement]\label{prop:y-fiber}
+There exists an absolute constant $C_3 > 0$ such that for all $B \ge e^{32}$,
+\begin{equation}\label{eq:y-fiber-red}
+  \left|\#\mathcal{T}(B)
+    - \sum_{e = 1}^{\lfloor B \rfloor} \sum_{k = 1}^{K_{\mathrm{mob}}(B)}
+        \mu(k)\,\sigma_y(B, ek)
+        \sum_{(x, z) \in \mathcal{S}_{XZ}(B, ek)} A_y\bigl(B, \lfloor B \rfloor, e; x, z\bigr)\right|
+  \le C_3\, B (\log B)^2 (\log\log B)^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For each $(x, z) \in \mathcal{S}_{XZ}(B, m)$ and $\ell \le L_y(B)$, the condition $m \mid F_1(x, \ell y')$ is equivalent to $(m / \gcd(m, \ell)) \mid F_1(x, y')$, cutting out a sublattice of covolume $m / \gcd(m, \ell)$ in $\Z^2$ whose fundamental parallelepiped in $y = \ell y'$ has area $m \ell^2 / \gcd(m, \ell)$. Applying the unimodular shear $A_x \in \SL_2(\Z)$ aligns $F_1(x, \eta)$ with a single coordinate $\eta'_1$, slicing the sublattice count into $1\mathrm{D}$ lines at fixed $\eta'_1 \in (m/\gcd(m, \ell))\Z$. Along each slice, the hyperbolic height constraint splits into finitely many linear-sign pieces where it reduces to a $1\mathrm{D}$ quadratic sublevel set (a union of at most two bounded intervals, treated as a convex set or a difference of two convex sets according to the sign of the quadratic coefficient, so each piece differs from its $1\mathrm{D}$ Lebesgue length by at most $2$ and the total slice error is at most $32$). Integrating over $\eta'_1$ via the exact shear volume preservation and controlling the summed $1\mathrm{D}$ slice errors using the shaving cutoffs $K_{\mathrm{diag}}(B)$ and $K_w(B)$ replaces the discrete $y$-count by $\sigma_y(B, ek)\,A_y(B, \lfloor B \rfloor, e; x, z)$ within $O(B(\log B)^2(\log\log B)^2)$; values $e > \lfloor B \rfloor$ have empty shaved $y$-region and drop out.
+\end{proof}
+
+\subsection{Dyadic \texorpdfstring{$(x, z)$}{(x, z)} hyperbola splitting, dual-regime counting, and prime Euler factorization}\label{sec:xz-count}
+
+To sum over $e$ and $(x, z) \in \mathcal{S}_{XZ}(B, ek)$ in~\eqref{eq:y-fiber-red}, write $s_z(x) = m \cdot n$ with $m = ek$ and apply Dirichlet's hyperbola method across dyadic boxes $(X_{\mathrm{lo}}, X_{\mathrm{hi}}] \times (Z_{\mathrm{lo}}, Z_{\mathrm{hi}}]$ covering the shaved $(x, z)$-domain $\mathcal{D}_{XZ}(B) := \{(\xi, \zeta) \in (\R^2)^2 : X_{\mathrm{cut}}(B) < \|\xi\|_\infty \le \lfloor B \rfloor,\; Z_{\mathrm{cut}}(B) < \|\zeta\|_\infty \le \lfloor B \rfloor\}$ (restricted to the upper half-planes $\xi_1 > 0, \zeta_1 > 0$ after sign normalization). For each $k, g$ arising from the truncated M\"obius and $y$-primitivity sieves, the congruence modulus takes the form $M_0 n$ where $M_0 = \frac{g}{\gcd(k, g)} k = \lcm(k, g)$, and the two hyperbola branches split at the $M_0$-rescaled threshold $\sqrt{|s_z(x)| / M_0}$ (specifically $M_0 e_1^2 \le |s_z(x)|$ versus $M_0 q_1(q_1 + 1) \le |s_z(x)|$).
+
+The discrete hyperbola sum over $(x, z)$ in a dyadic box is evaluated by dispatching directly on the relative scale of $X_{\mathrm{lo}}$ and $Z_{\mathrm{lo}}$:
+\begin{enumerate}[label=\textbf{Regime~\arabic*:},leftmargin=5.6em,itemsep=2pt]
+  \item ($X_{\mathrm{lo}} \le Z_{\mathrm{lo}}$, \emph{linear $z$-sublattices}): For fixed primitive $x$, the condition $m' \mid s_z(x) = z_1 x_0^2 - z_0 x_1^2$ is \emph{linear} in $z = (z_0, z_1)$ and (since $\gcd(x_0^2, x_1^2) = 1$) defines a single rank-$2$ lattice of covolume $m'$ in $z$. Counting canonical primitive $z$ via truncated M\"obius inversion and comparing against the continuous $z$-integral via bounded variation of $E \mapsto A_y(B, H, E; \xi, \zeta)/E$ yields the local density times the continuous hyperbola integral.
+  \item ($Z_{\mathrm{lo}} < X_{\mathrm{lo}}$, \emph{cyclic quadratic $x$-sublattices and dual P\'olya--Vinogradov cancellation}): For fixed canonical primitive non-square $z$, the quadratic congruence $m' \mid (z_1 x_0^2 - z_0 x_1^2)$ on primitive $x \in \Z^2_{\mathrm{prim}}$ is partitioned into at most $\tau(m')^2$ cyclic linear sublattices $\{x \in \Z^2_{\mathrm{prim}} : d_i \mid F_1(v_i, x)\}$ ($d_i \mid m'$, $\rad(d_i) = \rad(m')$, $v_i \in \Z^2_{\mathrm{prim}}$) that are pairwise disjoint on primitive vectors $\Z^2_{\mathrm{prim}}$ via prime-power lifting. The resulting sublattice density weight $w_{\mathrm{quad}}(z, m')$ factors multiplicatively as
+  \[
+    w_{\mathrm{quad}}(z, m')
+    = w_{\mathrm{quad}}(z, m'_{\mathrm{sqfull}}) \cdot \frac{1}{m'_{\mathrm{sqfree}}}
+      \sum_{u \mid m'_{\mathrm{sqfree}}} \chi_{z_0 z_1}(u),
+  \]
+  where $m'_{\mathrm{sqfull}}$ and $m'_{\mathrm{sqfree}}$ denote the squarefull and unitary squarefree parts of $m'$. The $u = 1$ principal term matches the identical local density as Regime~1, while after truncating the squarefull part (controlled by fourth-moment divisor bounds $\sum_{n \le U} \tau(n)^4 \le U (2(\lfloor\log_2 U\rfloor + 1))^{15}$), the $u > 1$ oscillatory terms cancel by combining reciprocal P\'olya--Vinogradov bounds at fixed $D = z_0 z_1$ (Lemma~\ref{lem:pv-small-z}(a)) with direct $z$-summation for small $u$, separating total variation in the scale variable $E$ from Lipschitz control of the continuous $x$-slices under $z$-shifts.
+\end{enumerate}
+
+Define the continuous $y$-scale integral and global shaved cone integral by
+\begin{equation}\label{eq:shaved-cone-int}
+  I_y(B; \xi, \zeta) := \int_{\{1 \le E \le |s_\zeta(\xi)|\}} \frac{A_y(B, \lfloor B \rfloor, E; \xi, \zeta)}{E^2}\,dE,
+  \qquad
+  I_{\mathrm{cone}}(B) := \iint_{\mathcal{D}_{XZ}(B)} I_y(B; \xi, \zeta)\,d\xi\,d\zeta.
+\end{equation}
+For squarefree $d \ge 1$, set $\alpha_{\mathrm{sieve}}(d) := \prod_{p \mid d} \frac{-1}{p + 1}$ (and $0$ if $d$ is not squarefree), and for a triple $(k, g, d)$ of squarefree positive integers define the $3$-state sieve summand
+\begin{equation}\label{eq:sieve-triple}
+  \mathfrak{s}(k, g, d) := \frac{\mu(k)\,\alpha_{\mathrm{sieve}}(g)\,\alpha_{\mathrm{sieve}}(d)}{k\,\lcm(k, g, d)}.
+\end{equation}
+
+\begin{proposition}[Unified dyadic hyperbola count and prime-by-prime Euler factorization]\label{prop:xz-euler}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item (Exact $8$-state local Euler factorization) For every finite set $S$ of primes, denoting by $\mathrm{Sqf}(S)$ the set of positive squarefree integers supported on $S$,
+  \begin{equation}\label{eq:euler-8state}
+    \left(\prod_{p \in S} \bigl(1 - p^{-2}\bigr)\right)^{\!3}
+    \sum_{(k, g, d) \in \mathrm{Sqf}(S)^3} \mathfrak{s}(k, g, d)
+    = \prod_{p \in S} \tau_p(X).
+  \end{equation}
+  \item (Global lattice-to-cone asymptotic) There exists an absolute constant $C_4 > 0$ such that for all $B \ge e^{32}$,
+  \begin{equation}\label{eq:xz-global}
+    \left|\#\mathcal{T}(B) - \Bigl(\prod_{p \text{ prime}} \tau_p(X)\Bigr)\, I_{\mathrm{cone}}(B)\right|
+    \le C_4\, B (\log B)^2 (\log\log B)^2.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), both sides are multiplicative over $p \in S$, so it suffices to check a single prime $p$ where $(k, g, d)$ ranges over the $8$ states $\{1, p\}^3$. Grouping by $k = 1$ versus $k = p$:
+\begin{align*}
+  \sum_{(g, d) \in \{1, p\}^2} \mathfrak{s}(1, g, d)
+    &= 1 - \frac{2}{p(p + 1)} + \frac{1}{p(p + 1)^2}
+     = \frac{p^3 + 2p^2 - p - 1}{p(p + 1)^2}, \\
+  \sum_{(g, d) \in \{1, p\}^2} \mathfrak{s}(p, g, d)
+    &= -\frac{1}{p^2}\left(1 - \frac{1}{p + 1}\right)^{\!2}
+     = -\frac{1}{(p + 1)^2}
+     = -\frac{p}{p(p + 1)^2}.
+\end{align*}
+Adding the two lines gives $\frac{p^3 + 2p^2 - 2p - 1}{p(p + 1)^2} = \frac{(p - 1)(p^2 + 3p + 1)}{p(p + 1)^2}$. Multiplying by $(1 - p^{-2})^3 = \frac{(p - 1)^3(p + 1)^3}{p^6}$ yields
+\[
+  \frac{(p - 1)^3(p + 1)^3}{p^6} \cdot \frac{(p - 1)(p^2 + 3p + 1)}{p(p + 1)^2}
+  = \frac{(p - 1)^4 (p + 1)(p^2 + 3p + 1)}{p^7}
+  = \tau_p(X),
+\]
+proving~\eqref{eq:euler-8state}.
+
+For (b) (proof outline), summing the unified Regime~1 / Regime~2 dyadic hyperbola error bounds over all $O((\log B)^2)$ dyadic boxes, recombining the continuous hyperbola branches against $I_y(B; \xi, \zeta)$ using the $|s_\zeta(\xi)|$-adaptive fourth-root majorant on the unshaved fiber area $\omega_0(H; \xi, \zeta)$, and truncating the convergent $3$-state sieve sum~\eqref{eq:euler-8state} against $\prod_p \tau_p(X)$ produces~\eqref{eq:xz-global}.
+\end{proof}
+
+\subsection{Seven-dimensional polar transformation and completion of Theorem~\ref{thm:thin-manin-peyre}}\label{sec:cone-assembly}
+
+Finally, we evaluate the $7$-dimensional continuous integral $I_{\mathrm{cone}}(B)$ in~\eqref{eq:shaved-cone-int} (over upper half-planes $\xi, \zeta \in \R \times \R_{>0}$, full plane $\eta \in \R^2$, and $\{1 \le E \le |s_\zeta(\xi)|\}$). Writing $U := \max(|u|, 1)$, $V := \max(|v|, 1)$, $W := \max(|w|, 1)$ and $\ell_\infty$-normalized polar coordinates
+\[
+  \xi = \frac{X}{U}(u, 1), \qquad \eta = \pm\frac{Y}{V}(v, 1), \qquad \zeta = \frac{Z}{W}(w, 1)
+  \qquad (X, Y, Z > 0,\; u, v, w \in \R),
+\]
+even symmetry $\eta \mapsto -\eta$ restricts $\eta = \frac{Y}{V}(v, 1)$ to the upper half-plane at the cost of an explicit factor of $2$, transforming the $7\mathrm{D}$ weighted measure $E^{-2}\,d\xi\,d\eta\,d\zeta\,dE$ into
+\[
+  \frac{2}{U^2 V^2 W^2}\,\frac{X Y Z}{E^2}\,dX\,dY\,dZ\,dE\,du\,dv\,dw.
+\]
+On this upper-half-plane chart, the scaling homogeneity of $F_1(\xi, \eta) = \frac{XY}{UV}(u - v)$ and $F_2(\xi, \eta, \zeta) = \frac{XYZ}{UVW}(uv - w)$ transforms the $E$-rescaled height bound into
+\[
+  \frac{X^2 Y^2 Z^2}{U^2 V^2 W^2 E} \cdot \Delta_\infty(u, v, w) \le \lfloor B \rfloor,
+\]
+where $\Delta_\infty(u, v, w)^{-1}$ is precisely the integrand of $\omega_\infty(X(\R))$ in~\eqref{eq:omega-infty}. Denote by $P_{\mathrm{polar}}(B; u, v, w)$ the resulting $4\mathrm{D}$ polar scale integral over $(X, Y, Z, E)$ at fixed $(u, v, w)$, whose integral over $(u, v, w) \in \R^3$ equals $I_{\mathrm{cone}}(B)$. Integrating $Z$ over $[Z_{\min}, Z_{\max}]$ produces $(Z_{\max}^2 - Z_{\min}^2)_+$; separating the main term $P_{\mathrm{main}}(B; u, v, w)$ by dropping the lower-endpoint $Z_{\min}^2$ correction gives the explicit pointwise error bound
+\[
+  \bigl|P_{\mathrm{polar}}(B; u, v, w) - P_{\mathrm{main}}(B; u, v, w)\bigr|
+  \le 2 B (\log B)^2 \Delta_\infty(u, v, w)^{-1}.
+\]
+Setting $L := \log B$ and logarithmic scale variables $a := \frac{\log X}{L}$, $b := \frac{\log Y}{L}$, on the truncated good parameter domain
+\begin{equation}\label{eq:good-param-set}
+  S_{\mathrm{good}}(L) := \Bigl\{(u, v, w) \in \R^3 : |u|, |v| \le L^8,\; |w| \le L^{36},\; |u - v| \ge L^{-40},\; |w - u^2| \ge L^{-60}\Bigr\}
+\end{equation}
+the main term admits the exact finite-$B$ representation
+\[
+  P_{\mathrm{main}}(B; u, v, w)
+  = \lfloor B \rfloor \Delta_\infty(u, v, w)^{-1} L^3
+    \int_{\min(a_0, 1)}^{1} \int_{\min(a + \delta_{\mathrm{diag}}, 1)}^{1}
+      g_{\mathrm{pert}}(c_1, c_2, c_3; a, b)\,db\,da,
+\]
+where
+\[
+  g_{\mathrm{pert}}(c_1, c_2, c_3; a, b)
+  := \max\Bigl(0,\; \min(a + b + c_1,\, 1 + 2a - 2b + c_2) - \max(0,\, 2a + 2b - 1 + c_3)\Bigr)
+\]
+and the boundary shifts $a_0, \delta_{\mathrm{diag}}, c_1, c_2, c_3$ (determined by $X_{\mathrm{cut}}(B)$, $K_{\mathrm{diag}}(B)$, $K_w(B)$, $Z_{\mathrm{cut}}(B)$, $\lfloor B \rfloor / B$, and $(u, v, w) \in S_{\mathrm{good}}(L)$) are all uniformly $O(\frac{\log L}{L})$. Comparing $P_{\mathrm{main}}$ against the unperturbed folded-cone integral~\eqref{eq:folded-cone} of Proposition~\ref{prop:peyre-components}(c) and combining with $|P_{\mathrm{polar}} - P_{\mathrm{main}}| \le 2 B L^2 \Delta_\infty^{-1}$ incurs an $O(B (\log B)^2 \log\log B)$ error.
+
+\begin{proposition}[Cone evaluation and quantitative Manin--Peyre assembly]\label{prop:cone-eval}
+There exists an absolute constant $C_5 > 0$ such that for all $B \ge e^{32}$,
+\begin{equation}\label{eq:cone-eval}
+  \left|I_{\mathrm{cone}}(B) - \frac{5}{144}\,\omega_\infty(X(\R))\, B (\log B)^3\right|
+  \le C_5\, B (\log B)^2 \log\log B.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+By Tonelli's theorem in the $7\mathrm{D}$ polar coordinates $(u, v, w, X, Y, Z, E)$ with the even-symmetry factor of $2$, pointwise comparison of $g_{\mathrm{pert}}$ against the unperturbed thickness on $S_{\mathrm{good}}(\log B)$ in~\eqref{eq:good-param-set} together with Proposition~\ref{prop:peyre-components}(c) shows that the integral over $S_{\mathrm{good}}(\log B)$ equals
+\[
+  \Bigl(\frac{5}{144} B (\log B)^3 + O\bigl(B (\log B)^2 \log\log B\bigr)\Bigr)
+  \int_{S_{\mathrm{good}}(\log B)} \Delta_\infty(u, v, w)^{-1}\,du\,dv\,dw.
+\]
+A five-piece $O(1/\log B)$ integrability tail bound shows $\int_{\R^3 \setminus S_{\mathrm{good}}(\log B)} \Delta_\infty^{-1} \ll (\log B)^{-1}$, absorbing the complement error into $O(B (\log B)^2 \log\log B)$ and yielding~\eqref{eq:cone-eval}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:thin-manin-peyre}]
+Combining Propositions~\ref{prop:xz-euler}(b) and~\ref{prop:cone-eval} via the triangle inequality gives~\eqref{eq:main-error} for all $B \ge e^{32}$ with leading constant $\frac{5}{144}\,\omega_\infty(X(\R)) \prod_p \tau_p(X) = \cPeyre(X)$. Extending to $B \in [3, e^{32}]$ using Northcott finiteness (Proposition~\ref{prop:torsor}(a)) proves~\eqref{eq:main-error} for all $B \ge 3$, and dividing by $B (\log B)^3$ immediately yields the limit $\lim_{B \to \infty} \#\mathcal{T}(B) / (B (\log B)^3) = \cPeyre(X)$ because $(\log\log B)^2 / \log B \to 0$.
+\end{proof}
+
+\section{Split Toric Fibers, Zariski-Closed Complement, and Proof of Theorem~\ref{thm:zariski-excess}}\label{sec:zariski-excess}
+
+We now prove Theorem~\ref{thm:zariski-excess}, establishing that on every subset $U \subseteq X(\Q)$ containing a non-empty principal projective open $D_+(G) \cap X(\Q)$, a single smooth split degree-$6$ del Pezzo fiber $S_{[a^2:1]} \subset \ZLST(X)$ contributes $\ge 2 c_U B (\log B)^3$ rational points inside $U$, while the points of $X(\Q) \setminus \ZLST(X)$ omitted by $U$ total at most $O_U(B(\log B)^2(\log\log B)^2)$.
+
+\subsection{Globally injective \texorpdfstring{$6$}{6}-parameter toric family on a smooth split fiber}\label{sec:thin-fibers}
+
+Fix a homogeneous polynomial $G \in \Q[T_0, \dots, T_{19}]$ of degree $d$ and a point $P_0 \in D_+(G) \cap X(\Q)$. Even if $P_0$ happens to lie on $E_C$, perturbing $P_0$ along a rational polynomial curve $(x(t), y(t), z(t), u(t))$ in $\mathcal{C}_X$ moves $P_0$ off $E_C$ while keeping $G(\Psi) \neq 0$, and then varying $z = (a^2, 1)$ over integers $a \ge 1$ avoids the finite root set of the resulting univariate polynomial in $a$, producing an integer $a \ge 1$ and integer pairs $x^*, y^* \in \Z^2$ with $F_1(x^*, y^*) \neq 0$ such that $G$ does not vanish at the point $(x^*, y^*, (a^2, 1), (F_1(x^*, y^*), F_2(x^*, y^*, (a^2, 1)))) \in (S_{[a^2:1]} \setminus E_C)(\Q)$.
+
+On this smooth split degree-$6$ del Pezzo fiber $S_{[a^2:1]}$ ($z = (a^2, 1)$, so $z_0 z_1 = a^2 \in \Z^2$ and $[a^2:1] \notin \{[1:0], [0:1]\}$), fix a positive integer $K$ divisible by every integer in $\{3, \dots, 103\}$ (for instance $K = \prod_{j=3}^{103} j$; in the Lean formalization, $K$ is chosen existentially with this divisibility property) and set $M := 2aK$. Consider the $6$-parameter arithmetic-progression family indexed by $w = (w_0, \dots, w_5) \in \N^6$:
+\begin{equation}\label{eq:toric-6param}
+  \begin{aligned}
+    e_+ &:= 1 + M w_0, & r_+ &:= 1 + M w_2, & t_+ &:= 1 + M w_4, \\
+    e_- &:= 1 + M w_1, & r_- &:= 1 + M w_3, & t_- &:= 1 + M w_5.
+  \end{aligned}
+\end{equation}
+Define integer pairs $x(w), y(w) \in \Z^2$ via the exact divisibilities $2 \mid (e_+ r_+ + e_- r_-)$ and $2a \mid (e_+ r_+ - e_- r_-)$ (and similarly for $y(w)$):
+\begin{equation}\label{eq:toric-xy}
+  x(w) := \left(\frac{e_+ r_+ + e_- r_-}{2},\; \frac{e_+ r_+ - e_- r_-}{2a}\right),
+  \qquad
+  y(w) := \left(\frac{e_+ t_+ + e_- t_-}{2},\; \frac{e_+ t_+ - e_- t_-}{2a}\right).
+\end{equation}
+By construction, $x_0 + a x_1 = e_+ r_+$, $x_0 - a x_1 = e_- r_-$, $y_0 + a y_1 = e_+ t_+$, and $y_0 - a y_1 = e_- t_-$. Substituting into $F_1$ and $F_2$ at $z = (a^2, 1)$ gives the exact factorizations
+\begin{equation}\label{eq:toric-F1-F2}
+  F_1\bigl(x(w), y(w)\bigr) = \frac{1}{2a}\, e_+ e_- (r_- t_+ - r_+ t_-),
+  \qquad
+  F_2\bigl(x(w), y(w), (a^2, 1)\bigr) = \frac{1}{2}\, e_+ e_- (r_+ t_- + r_- t_+).
+\end{equation}
+Thus the common factor $e_+ e_-$ divides \emph{both} $F_1$ and $F_2$ and cancels inside the denominator $\gcd(F_1, F_2)$ of $H_{\mathrm{chart}}$ in~\eqref{eq:chart-height}! In a balanced dyadic box $e_+ \asymp E_1$, $e_- \asymp E_2$, $r_+ \asymp R_1$, $r_- \asymp R_2$, $t_+ \asymp T_1$, $t_- \asymp T_2$ satisfying $E_1 R_1 \asymp E_2 R_2 =: X$ and $E_1 T_1 \asymp E_2 T_2 =: Y$, we have $\|x(w)\|_\infty \ll_a X$, $\|y(w)\|_\infty \ll_a Y$, and $\max(|F_1| a^2, |F_2|) / \gcd(F_1, F_2) \ll_a \max(R_1 T_2, R_2 T_1) \asymp XY / (E_1 E_2)$, so
+\[
+  H_{\mathrm{chart}}\bigl(x(w), y(w), (a^2, 1)\bigr)
+  \ll_a \frac{X^2 Y^2}{E_1 E_2},
+\]
+while the box itself contains $\asymp_a E_1 E_2 R_1 R_2 T_1 T_2 \asymp X^2 Y^2 / (E_1 E_2)$ integer tuples $w$. Concretely, for an integer scale $M_0$ and integer parameters $(\alpha, \beta, \gamma)$ satisfying $0 \le \beta \le \alpha \le M_0/6$, $0 \le \gamma \le M_0/6$, and $k_2 := M_0 - (3\alpha - \beta + \gamma)$, taking $w_\ell \in [2^{d_\ell}, 2\cdot 2^{d_\ell} - 1]$ with exponent schedule
+\[
+  (d_0, d_1, d_2, d_3, d_4, d_5) = \bigl(2\beta,\, 2\alpha,\, 2(\alpha - \beta) + \gamma + 3,\, \gamma,\, 2(\alpha - \beta) + k_2 + 6,\, k_2\bigr)
+\]
+gives $2^{2M_0 + 9}$ tuples per box with height bound $H_{\mathrm{chart}}(x(w), y(w), (a^2, 1)) \le 1{,}572{,}864\, a^3 M^6 2^{2M_0}$.
+
+\begin{proposition}[Single-split-fiber lower bound inside $U \cap \ZLST(X)$]\label{prop:split-fiber-lb}
+For every subset $U \subseteq X(\Q)$ containing a non-empty Zariski-open subset $D_+(G) \cap X(\Q)$, there exists a constant $c_U > 0$ such that for all sufficiently large $B$,
+\begin{equation}\label{eq:split-fiber-lb}
+  \#\bigl\{P \in U \cap \ZLST(X) : \Hac(P) \le B\bigr\}
+  \ge 2 c_U\, B (\log B)^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Pulling $G$ back along the $6$-variable polynomial section map induced by~\eqref{eq:toric-xy} yields a polynomial $Q \in \Q[W_0, \dots, W_5]$ that is not identically zero (witnessed at the rational lift of $(x^*, y^*)$). Set $C_H := 1{,}572{,}864\, a^3 M^6$ and, for large $B$, choose $M_0 := \lfloor \frac{\log(B / C_H)}{2 \log 2} \rfloor$, so $\frac{B}{4 C_H} < 2^{2M_0} \le \frac{B}{C_H}$ and every box satisfies $H_{\mathrm{chart}} \le B$ with $2^{2M_0 + 8} \asymp_a B$. Fix an integer $i_0 \ge 1$ large enough that both $2^{i_0} \ge 200 M$ and $2^{i_0} \ge 20\bigl(\sum_{\ell = 0}^5 \deg_{W_\ell} Q + 1\bigr)$, and restrict to admissible boxes indexed by integers $(\alpha, \beta, \gamma)$ satisfying $i_0 \le \beta \le \alpha \le \lfloor M_0 / 6 \rfloor$ and $i_0 \le \gamma \le \lfloor M_0 / 6 \rfloor$ (so $2^{d_\ell} \ge 2^{i_0}$ for all $0 \le \ell \le 5$):
+\begin{itemize}[leftmargin=1.5em,nosep]
+  \item Impose the nine pairwise coprimality conditions: the seven pairs $(e_+, e_-)$, $(e_+, r_-)$, $(r_+, e_-)$, $(r_+, r_-)$, $(e_+, t_-)$, $(t_+, e_-)$, $(t_+, t_-)$ (which force $\gcd(e_+ r_+, e_- r_-) = \gcd(e_+ t_+, e_- t_-) = 1$ and hence $\gcd(x_0, x_1) = \gcd(y_0, y_1) = 1$, since $2a \mid M$ and all factors are $\equiv 1 \pmod{2a}$) together with the two pairs $\gcd(r_+, t_+) = \gcd(r_-, t_-) = 1$ (which force $e_+ = \gcd(x_0 + a x_1, y_0 + a y_1)$ and $e_- = \gcd(x_0 - a x_1, y_0 - a y_1)$, uniquely recovering all six coordinates $w_0, \dots, w_5$ and making the map $w \mapsto [(x(w), y(w), (a^2, 1), (F_1, F_2))] \in X(\Q)$ globally injective on the surviving set). Because $M$ is divisible by every integer in $\{2, \dots, 103\}$, an elementary prime-sum union bound over $p \ge 104$ shows that for any pair of dyadic intervals $[N_1, 2N_1 - 1] \times [N_2, 2N_2 - 1]$ with \emph{both} $N_1 \ge 200 M$ and $N_2 \ge 200 M$, at most $(\frac{4}{103} + \frac{1}{200}) N_1 N_2 < \frac{1}{20} N_1 N_2$ pairs $(u, v)$ fail $\gcd(1 + Mu, 1 + Mv) = 1$. Summing over the nine pairs leaves at least $\frac{11}{20} \cdot 2^{2M_0 + 9}$ good tuples per box.
+  \item The exponent schedule directly forces $2 r_+ t_- < r_- t_+$, so $F_1(x(w), y(w)) > 0$ holds throughout every box (hence every point lies off $E_C$). By the Schwartz--Zippel lemma and our choice of $i_0$, the zero locus of the nonzero polynomial $Q(w)$ occupies at most $\frac{1}{20} \cdot 2^{2M_0 + 9}$ of each box, leaving at least $(\frac{11}{20} - \frac{1}{20}) 2^{2M_0 + 9} = 2^{2M_0 + 8}$ surviving tuples per box with $P(w) \in D_+(G) \cap X(\Q) \subseteq U$.
+  \item Summing $\ge 2^{2M_0 + 8} \asymp_a B$ distinct points over the $\gg (M_0 / 6 - i_0)^3 \asymp (\log B)^3$ admissible triples $(\alpha, \beta, \gamma)$ yields $\ge 2 c_U B (\log B)^3$ distinct points in $U \cap \ZLST(X)$ of height $\le B$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Zariski-closed complement bound and proof of Theorem~\ref{thm:zariski-excess}}\label{sec:zariski-closed}
+
+To ensure that passing from $X(\Q) \setminus \ZLST(X)$ to $U \setminus \ZLST(X)$ loses only a lower-order error term, we bound the complement $(X(\Q) \setminus \ZLST(X)) \setminus U \subseteq \{P \in X(\Q) \setminus \ZLST(X) : G(\Psi(P)) = 0\}$.
+
+\begin{proposition}[Zariski-closed complement upper bound outside $\ZLST(X)$]\label{prop:zariski-closed}
+For every subset $U \subseteq X(\Q)$ containing a non-empty principal projective open $D_+(G) \cap X(\Q)$, there exists a constant $C_U > 0$ such that for all $B \ge 3$,
+\begin{equation}\label{eq:zariski-closed}
+  \#\bigl\{P \in (X(\Q) \setminus \ZLST(X)) \setminus U : \Hac(P) \le B\bigr\}
+  \le C_U\, B (\log B)^2 (\log\log B)^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+By Proposition~\ref{prop:torsor}(d), it suffices to bound $\#\{(x, y, z) \in \mathcal{T}(B) : G(\Psi_{\mathrm{int}}(x, y, z)) = 0\}$. Because $G$ need not be symmetric under swapping $x$ and $y$, one bounds the zero locus of $G$ on $\|x\|_\infty \le \|y\|_\infty$ and separately applies the identical argument to the $(x, y)$-swapped polynomial $G_{\mathrm{swap}}$; using the small-$z$ slab bound (Lemma~\ref{lem:pv-small-z}(b)) further reduces to $\|z\|_\infty > (\log B)^4$. Viewing $G(\Psi_{\mathrm{int}}(x, y, z))$ as a homogeneous polynomial in $y = (y_0, y_1)$ for fixed $(x, z)$, either at least one $y$-coefficient is nonzero at $(x, z)$---restricting $y \in \Z^2_{\mathrm{can}}$ to at most $O_d(1)$ primitive directions per $(x, z)$ instead of a $2\mathrm{D}$ lattice area, saving a full power of $Y$---or all $y$-coefficients vanish simultaneously at $(x, z)$. Because $G$ does not vanish identically on $X(\Q)$, at least one $y$-coefficient is a nonzero polynomial in $(x, z)$, which restricts such $(x, z)$ either to finitely many exceptional values of $z$ or to at most $O_d(1)$ primitive directions $x \in \Z^2_{\mathrm{can}}$ per $z$; the remaining lattice sums are then controlled by separate folded $y$-fiber bounds for fixed $x$ and for the two coupled scale regimes $\|z\|_\infty \le \|x\|_\infty$ and $\|x\|_\infty \le \|z\|_\infty$. In all cases the total count is bounded by $O_U(B (\log B)^2 (\log\log B)^2)$ for all $B \ge 3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:zariski-excess}]
+Fix $U \subseteq X(\Q)$ containing a non-empty Zariski-open subset. Let $c_U > 0$ be the constant from Proposition~\ref{prop:split-fiber-lb}, $C > 0$ the constant from Theorem~\ref{thm:thin-manin-peyre}, and $C_U > 0$ the constant from Proposition~\ref{prop:zariski-closed}. For any $B \ge 3$, consider the finite sets (by Proposition~\ref{prop:torsor}(a))
+\begin{align*}
+  S_{\mathrm{open}}(B) &:= \bigl\{P \in U \setminus \ZLST(X) : \Hac(P) \le B\bigr\}, \\
+  S_{\mathrm{closed}}(B) &:= \bigl\{P \in (X(\Q) \setminus \ZLST(X)) \setminus U : \Hac(P) \le B\bigr\}, \\
+  S_{\mathrm{thin}}(B) &:= \bigl\{P \in U \cap \ZLST(X) : \Hac(P) \le B\bigr\}.
+\end{align*}
+Then $\{P \in X(\Q) \setminus \ZLST(X) : \Hac(P) \le B\} = S_{\mathrm{open}}(B) \sqcup S_{\mathrm{closed}}(B)$, while $S_{\mathrm{open}}(B) \sqcup S_{\mathrm{thin}}(B) \subseteq \{P \in U : \Hac(P) \le B\}$. Applying Theorem~\ref{thm:thin-manin-peyre}, Proposition~\ref{prop:zariski-closed}, and Proposition~\ref{prop:split-fiber-lb} yields, for all sufficiently large $B$,
+\begin{align*}
+  \#\bigl\{P \in U : \Hac(P) \le B\bigr\}
+    &\ge \#S_{\mathrm{open}}(B) + \#S_{\mathrm{thin}}(B) \\
+    &= N\bigl(X(\Q) \setminus \ZLST(X), B\bigr)
+       - \#S_{\mathrm{closed}}(B) + \#S_{\mathrm{thin}}(B) \\
+    &\ge \bigl(\cPeyre(X) + 2 c_U\bigr)\, B (\log B)^3
+       - (C + C_U) B (\log B)^2 (\log\log B)^2.
+\end{align*}
+Since $(C + C_U) (\log\log B)^2 / \log B \to 0$ as $B \to \infty$, we have $(C + C_U) B (\log B)^2 (\log\log B)^2 \le c_U B (\log B)^3$ for all sufficiently large $B$, giving $\#\{P \in U : \Hac(P) \le B\} \ge (\cPeyre(X) + c_U) B (\log B)^3$.
+\end{proof}
+
+\section{Formal Verification in Lean 4 and Trust Boundary}\label{sec:formalization}
+
+The main theorems (Theorems~\ref{thm:peyre-pos}, \ref{thm:thin-manin-peyre}, and~\ref{thm:zariski-excess}) and the supporting formal infrastructure underlying Sections~\ref{sec:model-peyre}--\ref{sec:zariski-excess} are machine-checked in Lean~4 inside the public Truth Mines repository under the self-contained result package \nolinkurl{TruthMines/Results/FanoThreefold43Manin/}. All verification data below correspond to the pinned commit
+\begin{center}
+  \nolinkurl{08b9b463e59c8cc19fa87bd9cd647edf86145ef8}
+\end{center}
+(\href{https://github.com/tomato414941/truth-mines/tree/08b9b463e59c8cc19fa87bd9cd647edf86145ef8/TruthMines/Results/FanoThreefold43Manin}{\nolinkurl{github.com/tomato414941/truth-mines}}), with package directory tree hash \nolinkurl{f767733e52d3deac73e4d894072ecad1f35e0c50} (covering the $23$ \nolinkurl{.lean} modules and package \nolinkurl{README.md}), Lean toolchain \texttt{leanprover/lean4:v4.35.0}, and Mathlib~\texttt{v4.35.0} (revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679} recorded in \nolinkurl{lake-manifest.json} at the pinned commit).
+
+\subsection{Package structure and verification audit}\label{sec:audit}
+
+The package consists of $23$ Lean~4 modules totaling $75{,}267$ lines---containing $415$ non-private \texttt{theorem}/\texttt{lemma} declarations ($91$ \texttt{theorem} and $324$ \texttt{lemma}), $537$ \texttt{private} \texttt{theorem}/\texttt{lemma} declarations ($3$ \texttt{theorem} and $534$ \texttt{lemma}), and $304$ definitions, structures, and abbreviations ($213$ non-private \texttt{def}, $86$ \texttt{private def}, $1$ \texttt{structure}, $1$ \texttt{private structure}, and $3$ \texttt{abbrev})---organized into a pure-Mathlib specification module (\nolinkurl{Statement.lean}, $641$ lines), a public entry point (\nolinkurl{Solution.lean}, $214$ lines), and $21$ proof modules spanning the stages of Sections~\ref{sec:model-peyre}--\ref{sec:zariski-excess}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Model, torsor, and Peyre constant}: \nolinkurl{Model.lean}, \nolinkurl{Torsor.lean}, and \nolinkurl{PeyreConstant.lean}.
+  \item \emph{Small-$z$ slab, shavings, M\"obius inversion, and $y$-fiber}: \nolinkurl{PolyaVinogradov.lean}, \nolinkurl{FiberBounds.lean}, \nolinkurl{SmallZSlab.lean}, \nolinkurl{LatticeShaving.lean}, \nolinkurl{ShavingAssembly.lean}, \nolinkurl{MobiusReduction.lean}, and \nolinkurl{YFiberIntegral.lean}.
+  \item \emph{Dyadic $(x, z)$ hyperbola, prime Euler factorization, and cone assembly}: \nolinkurl{XZSublattice.lean}, \nolinkurl{XZQuadPartition.lean}, \nolinkurl{XZHyperbola.lean}, \nolinkurl{XZRegimeAssembly.lean}, \nolinkurl{XZRegime2Inner.lean}, \nolinkurl{XZRegime2Assembly.lean}, \nolinkurl{XZRegime2Main.lean}, \nolinkurl{XZLatticeCount.lean}, and \nolinkurl{ConeAssembly.lean}.
+  \item \emph{Split toric fibers and Zariski-closed complement}: \nolinkurl{ThinFibers.lean} and \nolinkurl{ZariskiComplement.lean}.
+\end{itemize}
+
+A clean detached-worktree audit at commit \nolinkurl{08b9b463e59c8cc19fa87bd9cd647edf86145ef8} verified:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \texttt{lake build} on \nolinkurl{TruthMines.Results.FanoThreefold43Manin.Solution} and \nolinkurl{Model} completed cleanly ($3{,}430$ build jobs, zero warnings and zero errors);
+  \item the repository's compiled-environment verifier (\nolinkurl{tools/verify_lean.py --compiled --require-compiled}) passed across all $23$ modules, and a static scan of all $23$ \nolinkurl{.lean} files found $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, or \texttt{extern} outside comments;
+  \item direct \texttt{\#print axioms} queries on all four public headline theorems in \nolinkurl{Solution.lean} plus seven core stage declarations (\nolinkurl{anticanonicalEmbedding_injective}, \nolinkurl{northcott_finite}, \nolinkurl{ncard_thinComplementBoundedHeight_eq}, \nolinkurl{foldedConeIntegral_eq_five_div_144}, \nolinkurl{thin_split_fiber_zariski_open_lower_bound}, \nolinkurl{thinComplement_zariskiClosed_le}, and \nolinkurl{abs_openTriples_sub_eulerProduct_cone_le}) confirmed dependence solely on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; and
+  \item the package imports only its own modules and Mathlib modules ($0$ external non-Mathlib repository imports across all $23$ \nolinkurl{.lean} files).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical results in this paper and verified Lean~4 declarations in \nolinkurl{TruthMines/Results/FanoThreefold43Manin/} at commit \nolinkurl{08b9b463e59c8cc19fa87bd9cd647edf86145ef8}.}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.51\textwidth} @{}}
+\toprule
+\textbf{Paper reference} & \textbf{Module} & \textbf{Lean~4 declaration (namespace \nolinkurl{TruthMines.Results.FanoThreefold43Manin})} \\
+\midrule
+Theorem~\ref{thm:peyre-pos} & \nolinkurl{Solution}, \nolinkurl{PeyreConstant} & \nolinkurl{peyreConstant_pos}; \nolinkurl{integrable_omegaIntegrand}, \nolinkurl{omegaInfty_pos}, \nolinkurl{tendsto_eulerProductAdic_and_pos} \\
+Theorem~\ref{thm:thin-manin-peyre} (error) & \nolinkurl{Solution} & \nolinkurl{fano43_thin_manin_peyre_error} \\
+Theorem~\ref{thm:thin-manin-peyre} (limit) & \nolinkurl{Solution} & \nolinkurl{fano43_thin_manin_peyre_asymptotic} \\
+Theorem~\ref{thm:zariski-excess} & \nolinkurl{Solution} & \nolinkurl{fano43_zariski_open_peyre_excess} \\
+Proposition~\ref{prop:torsor}(a) & \nolinkurl{Model}, \nolinkurl{Torsor} & \nolinkurl{anticanonicalEmbedding_injective}, \nolinkurl{northcott_finite} \\
+Proposition~\ref{prop:torsor}(b)--(c) & \nolinkurl{Torsor} & \nolinkurl{sup_intSection20_eq} (private), \nolinkurl{gcd_intSection20_eq} (private), \nolinkurl{anticanonicalHeightNat_coordOfIntTriple}, \nolinkurl{gcd_F1Int_F2Int_eq_sQuad_right}, \nolinkurl{gcd_F1Int_F2Int_eq_sQuad_left} \\
+Proposition~\ref{prop:torsor}(d) & \nolinkurl{Torsor} & \nolinkurl{pointOfTriple_injective}, \nolinkurl{exists_openTriple_of_not_inThinLST}, \nolinkurl{thinComplementBoundedHeight_eq_image}, \nolinkurl{ncard_thinComplementBoundedHeight_eq} \\
+Proposition~\ref{prop:peyre-components}(a)--(c) & \nolinkurl{PeyreConstant} & \nolinkurl{tendsto_eulerProductAdic_and_pos}, \nolinkurl{integrable_omegaIntegrand}, \nolinkurl{omegaInfty_pos}, \nolinkurl{foldedConeIntegral_eq_five_div_144} \\
+Lemma~\ref{lem:pv-small-z}(a)--(b) & \nolinkurl{PolyaVinogradov}, \nolinkurl{SmallZSlab} & \nolinkurl{abs_sum_chiZ_div_Icc_polya_le}, \nolinkurl{card_small_z_openTriples_le} \\
+Proposition~\ref{prop:mobius} & \nolinkurl{MobiusReduction} & \nolinkurl{abs_openTriples_sub_two_mobius_main_le} \\
+Proposition~\ref{prop:y-fiber} & \nolinkurl{YFiberIntegral} & \nolinkurl{abs_openTriples_sub_yTruncArea_sum_le} \\
+Proposition~\ref{prop:xz-euler}(a) & \nolinkurl{XZLatticeCount} & \nolinkurl{prod_localEulerFactor_eq_smooth_sum} (private helper) \\
+Proposition~\ref{prop:xz-euler}(b) & \nolinkurl{XZRegime2Main}, \nolinkurl{XZLatticeCount} & \nolinkurl{abs_discHypSum_sub_cont_le}, \nolinkurl{abs_openTriples_sub_eulerProduct_cone_le} \\
+Proposition~\ref{prop:cone-eval} & \nolinkurl{ConeAssembly} & \nolinkurl{abs_shavedConeIntegral_sub_peyre_le} (private helper), \nolinkurl{fano43_thin_manin_peyre_error_impl} \\
+Proposition~\ref{prop:split-fiber-lb} & \nolinkurl{ThinFibers} & \nolinkurl{exists_split_square_fiber_nonvanishing}, \nolinkurl{thin_split_fiber_zariski_open_lower_bound} \\
+Proposition~\ref{prop:zariski-closed} & \nolinkurl{ZariskiComplement} & \nolinkurl{thinComplement_zariskiClosed_le} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{Statement-parity notes and trust boundary}\label{sec:trust-boundary}
+
+\paragraph{Statement parity.}
+All definitions appearing in Theorems~\ref{thm:peyre-pos}, \ref{thm:thin-manin-peyre}, and~\ref{thm:zariski-excess} live in the $641$-line pure-Mathlib specification file \nolinkurl{Statement.lean} (importing only eleven standard \nolinkurl{Mathlib} algebra, analysis, measure-theory, and multivariate-polynomial modules). Specifically:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item Rational points $X(\Q)$ are formalized as \nolinkurl{Fano43Point := Quotient fano43Setoid} (the $(\Q^\times)^4$-orbit quotient~\eqref{eq:gm4-action} of the Koszul locus~\eqref{eq:koszul}), the $20$-section anticanonical morphism is \nolinkurl{anticanonicalEmbedding : Fano43Point -> P19} (proved globally injective in \nolinkurl{Model.lean}), and $\Hac$ is \nolinkurl{anticanonicalHeight} (the projective $\ell_\infty$ Weil height on $\PP^{19}(\Q)$).
+  \item The thin exceptional set~\eqref{eq:thin-lst} is \nolinkurl{InThinLST}, the bounded-height thin complement is \nolinkurl{thinComplementBoundedHeight B}, and the Zariski-open predicate is \nolinkurl{ContainsNonemptyZariskiOpen U} (containing a non-empty principal projective open \nolinkurl{basicProjectiveOpen G deg hG}).
+  \item Peyre's constant is defined directly as \nolinkurl{peyreConstant := (alphaPeyre / 6) * omegaInfty * eulerProductAdic} with \nolinkurl{alphaPeyre := 5 / 24}, \nolinkurl{omegaInfty} equal to~\eqref{eq:omega-infty}, and \nolinkurl{eulerProductAdic} equal to the limit of finite prime products of~\eqref{eq:tau-p}.
+  \item Every link from \nolinkurl{Statement.lean} through \nolinkurl{Torsor.lean}, \nolinkurl{PeyreConstant.lean}, \nolinkurl{ThinFibers.lean}, \nolinkurl{ZariskiComplement.lean}, and \nolinkurl{ConeAssembly.lean} to the four public theorems in \nolinkurl{Solution.lean} is checked end-to-end by the Lean~4 kernel.
+\end{itemize}
+
+\paragraph{Trust boundary.}
+The Lean~4 kernel certifies that \nolinkurl{peyreConstant_pos}, \nolinkurl{fano43_thin_manin_peyre_error}, \nolinkurl{fano43_thin_manin_peyre_asymptotic}, and \nolinkurl{fano43_zariski_open_peyre_excess} follow logically from the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and the definitions in \nolinkurl{Statement.lean} and Mathlib, with no external proof certificates and no external non-Mathlib repository dependencies. By contrast, five geometric and adelic identifications sit outside the Lean~4 kernel and belong to the modeling boundary requiring independent human audit: (i)~that \nolinkurl{Fano43Point} represents the $\Q$-points of the scheme-theoretic blow-up $\Bl_C((\PP^1_\Q)^3)$; (ii)~that the $20$ sections~\eqref{eq:sections-20} define a scheme-theoretic closed immersion (Lean proves global set-theoretic injectivity \nolinkurl{anticanonicalEmbedding_injective} on $X(\Q)$ across both $X \setminus E_C$ and $E_C$); (iii)~that the defined constant \nolinkurl{alphaPeyre := 5 / 24} equals Peyre's effective-cone invariant $\alpha(X)$ (Lean proves the concrete $3\mathrm{D}$ folded-cone integral~\eqref{eq:folded-cone} equals $5/144$); (iv)~that \nolinkurl{omegaInfty} and \nolinkurl{localEulerFactor} match the adelic Tamagawa measure associated to the anticanonical height $\Hac$; and (v)~that the explicit thin predicate \nolinkurl{InThinLST} matches the abstract Lehmann--Sengupta--Tanimoto geometric exceptional set of this $\Q$-model. Independent human auditing of the formal claims therefore reduces to inspecting the $641$-line file \nolinkurl{Statement.lean} (plus \nolinkurl{anticanonicalEmbedding_injective} in \nolinkurl{Model.lean}) together with these five geometric identifications and the cited literature.
+
+\bibliographystyle{plain}
+{\raggedright\bibliography{references}}
+
+\end{document}

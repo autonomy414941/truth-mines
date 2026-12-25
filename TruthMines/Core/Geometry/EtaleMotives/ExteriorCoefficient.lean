@@ -46,21 +46,6 @@ theorem integralExteriorCycle_factors_of_ne_zero (f : X ⟶ Spec (.of K)) (g : Y
     exact (congrArg (fun a ↦ (a : pullback (A.inclusion ≫ f) (B.inclusion ≫ g) ⟶ Y) t) h).trans
       (congrArg B.inclusion hR)
 
-private theorem evaluate_single_support {T : Scheme.{u}} [CompactSpace T] {G H : Type*}
-    [AddCommGroup G] [AddCommGroup H] (e : G →+ H) (a : AlgebraicCycle T ℤ) (v : T → G)
-    (t : T) (zero : ∀ s, s ≠ t → e (v s) = 0) :
-    e (extendPointCycles v a) = a t • e (v t) := by
-  classical
-  simp only [extendPointCycles, AddMonoidHom.comp_apply, Finsupp.liftAddHom_apply,
-    Finsupp.sum,map_sum,zmultiplesHom_apply,map_zsmul]
-  apply Finset.sum_eq_single t
-  · intro s _ h
-    simp [zero s h]
-  · intro h
-    have ht : ((cycleFiniteEquiv T) a) t = 0 := Finsupp.notMem_support_iff.mp h
-    change ((cycleFiniteEquiv T) a) t • e (v t) = 0
-    rw [ht,zero_smul]
-
 /-- Pointwise formula on arbitrary integer cycles. The geometric fibre
 multiplicity multiplying the two coefficients is the full integral cycle
 on the canonical pair of closed point presentations. -/

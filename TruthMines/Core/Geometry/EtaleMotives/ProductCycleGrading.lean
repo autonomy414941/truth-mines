@@ -20,12 +20,6 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable {K : Type u} [Field K] {X Y : Scheme.{u}}
 
-private theorem affine_generic_trdeg (R : Type u) [CommRing R] [IsDomain R] [Algebra K R] :
-    pointTranscendenceDegree (Spec.map (CommRingCat.ofHom (algebraMap K R))) (genericPoint (Spec (.of R))) =
-      trdeg K R := by
-  rw [pointTranscendenceDegree_affine, genericPoint_eq_bot_of_affine]
-  exact (trdeg_primeResidueField K (⊥ : PrimeSpectrum R)).trans (AlgEquiv.quotientBot K R).trdeg_eq
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem affine_component_trdeg (R S : CommRingCat.{u}) [IsDomain R] [IsDomain S]
     (f : Spec R ⟶ Spec (.of K)) (g : Spec S ⟶ Spec (.of K)) [LocallyOfFiniteType f] [LocallyOfFiniteType g]
