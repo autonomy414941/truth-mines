@@ -66,6 +66,18 @@ theorem sectionValue_res (s : Γ(E,⊤)) (h : V ≤ U) :
   rw [← ConcreteCategory.comp_apply,← Functor.map_comp]
   rfl
 
+section
+variable {Y : Scheme.{u}}
+theorem pullSections_global (f : Y ⟶ X) (v : Γ(E,⊤))
+    (U : X.Opens) (W : Y.Opens) (h : W ≤ f ⁻¹ᵁ U) :
+    pullSections f U W h (sectionValue v U) = sectionValue (pullModuleSection f E ⊤ v) W := by
+  change ((Scheme.Modules.pullback f).obj E).presheaf.map (homOfLE h).op (pullModuleSection f E U
+    (E.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op v)) = _
+  rw [pullModuleSection_restrict,←ConcreteCategory.comp_apply,←Functor.map_comp]
+  rfl
+
+end
+
 /-- On a framing open this is literally the image ideal of evaluation from
 the dual module; in particular no radical of the coordinate ideal is taken. -/
 def idealOn (s : Γ(E,⊤)) (U : X.Opens) : U.toScheme.IdealSheafData :=
@@ -133,16 +145,10 @@ omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
 theorem idealOn_comap (f : X ⟶ Y) (s : Γ(F,⊤)) {U : Y.Opens} (e : OpenVectorFrame F U r) (h : W ≤ f ⁻¹ᵁ U)
     [QuasiCompact (f.resLE U W h)] :
     (idealOn s U).comap (f.resLE U W h) = idealOn (pullModuleSection f F ⊤ s) W := by
-  let P := (Scheme.Modules.pullback f).obj F
-  have hx : pullSections f U W h (sectionValue s U) = sectionValue (pullModuleSection f F ⊤ s) W := by
-    change P.presheaf.map (homOfLE h).op (pullModuleSection f F U
-      (F.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op s)) = _
-    rw [pullModuleSection_restrict,← ConcreteCategory.comp_apply,← Functor.map_comp]
-    rfl
   have eq := map_evaluationIdeal (sectionBasis e le_rfl) (pulledSectionBasis f e le_rfl h)
     (f.appLE U W h).hom (pullSections f U W h)
     (fun i ↦ (pulledSectionBasis_apply f e le_rfl h i).symm) (sectionValue s U)
-  rw [hx] at eq
+  rw [pullSections_global f s U W h] at eq
   dsimp only [idealOn]
   rw [globalIdeal_comap,←eq,Ideal.map_map,Ideal.map_map]
   congr 2

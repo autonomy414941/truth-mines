@@ -150,21 +150,47 @@ theorem topChern_expectedZero {X : Scheme.{u}} (s : X ⟶ Spec (.of K))
 
 /-- The individual Chow group form on any separated finite-type test scheme
 over the field, for a section of the pullback of a bundle. No flatness of the
-test morphism is required. The index is exactly n-r on both sides. -/
+test morphism is required; constant rank is needed only on the test scheme. The index is exactly n-r on both sides. -/
 theorem chowChern_of_section_zeros {X Y : Scheme.{u}} (f : Y ⟶ X)
     (s : Y ⟶ Spec (.of K)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
-    {E : X.Modules} {r : ℕ} (h : HasLocalFrames E r)
+    {E : X.Modules} {r : ℕ} (h : HasLocalFrames ((Scheme.Modules.pullback f).obj E) r)
     (v : Γ((Scheme.Modules.pullback f).obj E,⊤)) (n : ℤ)
     (hY : ∀ y, (CycleDimensionFunction.ofField s).dim y ≤ n)
-    (hZ : letI := noetherianOverField s; ∀ z : (zeroIdeal (h.pullback f) v).subscheme,
-      (CycleDimensionFunction.ofField s).dim ((zeroIdeal (h.pullback f) v).subschemeι z) ≤ n-r)
+    (hZ : letI := noetherianOverField s; ∀ z : (zeroIdeal h v).subscheme,
+      (CycleDimensionFunction.ofField s).dim ((zeroIdeal h v).subschemeι z) ≤ n-r)
     (hr : letI := noetherianOverField s; RegularZeroAtExpectedPoints (.ofField s) (n-r) r
-      (zeroIdeal (h.pullback f) v)) :
+      (zeroIdeal h v)) :
     letI := noetherianOverField s
-    chowChern ((Scheme.Modules.pullback f).obj E) s r (h.pullback f) r n (fieldFundamentalFamily s n) =
-      fieldClosedFundamentalFamily s (zeroIdeal (h.pullback f) v) (n-r) := by
+    chowChern ((Scheme.Modules.pullback f).obj E) s r h r n (fieldFundamentalFamily s n) =
+      fieldClosedFundamentalFamily s (zeroIdeal h v) (n-r) := by
   let := noetherianOverField s
   rw [chowChern_evaluate]
-  exact topChern_expectedZero s (h.pullback f) v (n-r) (by simpa using hY) hZ hr
+  exact topChern_expectedZero s h v (n-r) (by simpa using hY) hZ hr
+
+/-- The same identity written as the actual proper push along the scheme of zeros. -/
+theorem chowChern_of_section_zeros_push {X Y : Scheme.{u}} (f : Y ⟶ X)
+    (s : Y ⟶ Spec (.of K)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
+    {E : X.Modules} {r : ℕ} (h : HasLocalFrames ((Scheme.Modules.pullback f).obj E) r)
+    (v : Γ((Scheme.Modules.pullback f).obj E,⊤)) (n : ℤ)
+    (hY : ∀ y, (CycleDimensionFunction.ofField s).dim y ≤ n)
+    (hZ : letI := noetherianOverField s; ∀ z : (zeroIdeal h v).subscheme,
+      (CycleDimensionFunction.ofField s).dim ((zeroIdeal h v).subschemeι z) ≤ n-r)
+    (hr : letI := noetherianOverField s; RegularZeroAtExpectedPoints (.ofField s) (n-r) r
+      (zeroIdeal h v)) :
+    letI := noetherianOverField s
+    let I := zeroIdeal h v
+    letI := noetherianOverField (I.subschemeι ≫ s)
+    chowChern ((Scheme.Modules.pullback f).obj E) s r h r n (fieldFundamentalFamily s n) =
+      ChowPush.properChowPushOver I.subschemeι s (I.subschemeι ≫ s) rfl (n-r)
+        (fieldFundamentalFamily (I.subschemeι ≫ s) (n-r)) := by
+  let := noetherianOverField s
+  let I := zeroIdeal h v
+  let := noetherianOverField (I.subschemeι ≫ s)
+  rw [chowChern_of_section_zeros f s h v n hY hZ hr]
+  have eq := congrFun (closedPush_fundamentalFamily I.subschemeι s) (n-r)
+  rw [I.ker_subschemeι] at eq
+  change fieldClosedFundamentalFamily s I (n-r) =
+    (Graded.push I.subschemeι s (I.subschemeι ≫ s) rfl (fieldFundamentalFamily (I.subschemeι ≫ s))) (n-r)
+  exact eq.symm
 
 end TruthMines.Core.Geometry.EtaleMotives

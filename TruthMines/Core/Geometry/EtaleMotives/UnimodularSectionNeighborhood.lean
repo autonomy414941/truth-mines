@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Geometry.EtaleMotives.ResidualSectionRegularity
+public import TruthMines.Core.Geometry.EtaleMotives.SectionZeroStalkBaseChange
+public import TruthMines.Core.Geometry.EtaleMotives.RestrictedVectorFrame
 public import TruthMines.Core.Geometry.EtaleMotives.UnimodularSymmetricSection
 
 /-! # Hyperplane equations off the intrinsic zero scheme of a section

@@ -119,7 +119,8 @@ private theorem restrict_positive_column :
 end Positive
 
 /-- The pushforward of the zero section of Spec Sym(E) is the pullback
-of the signed top Chern operation of E. The sign records the quotient
+of the signed top Chern operation of E (Stacks 0FAA, zero subbundle,
+with quotient the dual of E; Stacks 0FA5 for its Chern class). The sign records the quotient
 convention: this is the ordinary total space of the dual of E. -/
 theorem affineZero_push (r : ℕ) (h : HasLocalFrames E r) (a : fieldChowFamily s) :
     letI := noetherianOverField s

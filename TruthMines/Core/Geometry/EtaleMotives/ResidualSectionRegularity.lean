@@ -20,17 +20,6 @@ variable {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X]
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-theorem zeroIdeal_affine {E : X.Modules} {r : ℕ} (hE : HasLocalFrames E r) (s : Γ(E,⊤))
-    (V : X.affineOpens) (e : OpenVectorFrame E V.val r) :
-    (zeroIdeal hE s).ideal V = evaluationIdeal (sectionValue s V.val) := by
-  let : IsAffine V.val.toScheme := V.prop
-  have he := (ideal_restrict_affine (zeroIdeal hE s) V).symm.trans (zeroIdeal_on_frame hE s V.val e)
-  have eq := (Scheme.IdealSheafData.equivOfIsAffine (X:=V.val.toScheme)).symm.injective he
-  have hh := congrArg (Ideal.map V.val.topIso.hom.hom) eq
-  have iden : V.val.topIso.hom.hom.comp V.val.topIso.inv.hom = RingHom.id _ := by
-    ext a; exact Iso.inv_hom_id_apply V.val.topIso a
-  simpa only [Ideal.map_map,iden,Ideal.map_id] using hh
-
 omit [AlgebraicGeometry.IsNoetherian X] in
 private theorem quotient_coordinates {E L : X.Modules} (q : E ⟶ L) {r : ℕ}
     {U : X.Opens} (b : Module.Basis (Fin r) Γ(X,U) Γ(E,U)) (l : Γ(X,U) ≃ₗ[Γ(X,U)] Γ(L,U))

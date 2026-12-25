@@ -93,6 +93,7 @@ private theorem leadingStep {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     funext i; cases i <;> simp [ChernPolynomial.lineStep]
   simpa [z,ChernPolynomial.evaluate] using ChernPolynomial.evaluate_lineStep C F (0 : A →+ A) r b hz
 
+section ExplicitInstances
 variable [X.IsSeparated] [AlgebraicGeometry.IsNoetherian X]
 local notation "π" => VectorTotalSpace.completionProjection E r he
 local notation "z" => VectorTotalSpace.completionZero E r he
@@ -106,8 +107,7 @@ local notation "C" => Graded.cap (π ≫ s) (IsPolarizedBundle.rankOne r K π s 
 local notation "F" => Graded.pull π s (π ≫ s) rfl (polarized_pureDimension r K π s _ H)
 local notation "jZ" => Graded.push z (π ≫ s) s (Eq.trans (VectorTotalSpace.completionZero_over_assoc E r he s) (Category.id_comp s))
 
-/-- The class of the zero section in its true projective completion is the signed Chern polynomial. -/
-theorem VectorTotalSpace.completionZero_class (a : Graded.Family s) :
+private theorem completionZero_class_aux (a : Graded.Family s) :
     jZ a = ChernPolynomial.evaluate C F r (fun i ↦ chowChernFamily E s r he i a) := by
   let b (i : ℕ) := chowChernFamily E s r he i a
   have hi (i : ℕ) : chowChernFamily A s (r+1) hA i a = b i := by
@@ -115,7 +115,7 @@ theorem VectorTotalSpace.completionZero_class (a : Graded.Family s) :
     simpa only [totalChern_coeff] using DFunLike.congr_fun hh a
   have hz : b (r+1) = 0 := by simp [b,chowChernFamily_above_rank E s r he (Nat.lt_succ_self r)]
   apply zeroSectionMoment_unique r π s (IsPolarizedBundle.rankOne r K π s _ H) (polarized_pureDimension r K π s _ H) H
-  · rw [section_push_retraction s z π (completionZero_over E r he),push_evaluate r π s _ _ H]
+  · rw [section_push_retraction s z π (VectorTotalSpace.completionZero_over E r he),push_evaluate r π s _ _ H]
     simp
   · rw [← Graded.push_cap]
     let e := sectionOfQuotient_twist hA (unitFrames X) (biprod.snd : A ⟶ _)
@@ -126,5 +126,34 @@ theorem VectorTotalSpace.completionZero_class (a : Graded.Family s) :
     have g := chowChern_monic A s r hA a
     change ChernPolynomial.evaluate C F (r+1) _ = 0 at g
     simpa only [hi] using g
+
+end ExplicitInstances
+
+/-- The class of the zero section in the projective completion is the signed
+Chern polynomial. Properness, flatness and the needed Noetherian instances
+follow from the hypotheses on the base scheme over the given field. -/
+theorem VectorTotalSpace.completionZero_class (a : fieldChowFamily s) :
+    letI : X.IsSeparated := ⟨by rw [←terminal.comp_from s]; infer_instance⟩
+    letI := noetherianOverField s
+    let p := VectorTotalSpace.completionProjection E r he
+    let A := VectorTotalSpace.augmented E
+    let hA := VectorTotalSpace.augmented_hasLocalFrames E r he
+    let H := isPolarizedBundle A r hA s
+    letI : IsProper p := (H.proper_flat _ _ _ _ _).1
+    letI : Flat p := (H.proper_flat _ _ _ _ _).2
+    letI := noetherianOverField (p ≫ s)
+    let z := VectorTotalSpace.completionZero E r he
+    Graded.push z (p ≫ s) s ((VectorTotalSpace.completionZero_over_assoc E r he s).trans (Category.id_comp s)) a =
+      ChernPolynomial.evaluate (Graded.cap (p ≫ s) (H.rankOne r K p s (twist A (r+1) hA 1)))
+        (Graded.pull p s (p ≫ s) rfl (polarized_pureDimension r K p s _ H)) r
+        (fun i ↦ chowChernFamily E s r he i a) := by
+  let : X.IsSeparated := ⟨by rw [←terminal.comp_from s]; infer_instance⟩
+  let := noetherianOverField s
+  let p := VectorTotalSpace.completionProjection E r he
+  let H := isPolarizedBundle _ r (VectorTotalSpace.augmented_hasLocalFrames E r he) s
+  let : IsProper p := (H.proper_flat _ _ _ _ _).1
+  let : Flat p := (H.proper_flat _ _ _ _ _).2
+  let := noetherianOverField (p ≫ s)
+  exact completionZero_class_aux E r he s a
 
 end TruthMines.Core.Geometry.EtaleMotives

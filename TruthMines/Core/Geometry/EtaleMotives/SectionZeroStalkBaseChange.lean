@@ -35,13 +35,13 @@ theorem ideal_restrict_affine (I : X.IdealSheafData) (U : X.affineOpens) :
   rw [Ideal.comap_id,Scheme.Opens.topIso_inv]
   exact (ideal_move_open I U.val.ι_image_top U.prop _).symm
 
-theorem ideal_comap_chart (f : X ⟶ Y) [NoetherianSpace X] (I : Y.IdealSheafData)
+theorem ideal_comap_chart (f : X ⟶ Y) (I : Y.IdealSheafData)
     (U : Y.affineOpens) (V : X.affineOpens) (h : V.val ≤ f ⁻¹ᵁ U.val) :
     (I.comap f).ideal V = (I.ideal U).map (f.appLE U.val V.val h).hom := by
   let g := f.resLE U.val V.val h
-  let := V.val.ι.isOpenEmbedding.isInducing.noetherianSpace
-  let : QuasiCompact g := quasiCompact_of_noetherianSpace_source g
   let : IsAffine V.val.toScheme := V.prop
+  let : IsAffine U.val.toScheme := U.prop
+  let : QuasiCompact g := inferInstance
   have e : ((I.comap f).comap V.val.ι) = (I.comap U.val.ι).comap g := by
     rw [←Scheme.IdealSheafData.comap_comp,←Scheme.IdealSheafData.comap_comp]
     exact congrArg I.comap (f.resLE_comp_ι h).symm
@@ -85,7 +85,7 @@ theorem definingIdealAt_chart (I : X.IdealSheafData) (U : X.affineOpens) {x : X}
       (definingIdeal_restrict (V:=A) (U:=U) I (show W ≤ U.val from hl.trans inf_le_left) hw).le
   · exact le_iSup_of_le U (le_iSup_of_le hx le_rfl)
 
-theorem definingIdealAt_comap (f : X ⟶ Y) [NoetherianSpace X] (I : Y.IdealSheafData) (x : X) :
+theorem definingIdealAt_comap (f : X ⟶ Y) (I : Y.IdealSheafData) (x : X) :
     definingIdealAt (I.comap f) x = (definingIdealAt I (f x)).map (f.stalkMap x).hom := by
   obtain ⟨U,hU,hu,_⟩ := Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens (Opens.mem_top (f x))
   obtain ⟨V,hV,hv,hl⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (show x ∈ f ⁻¹ᵁ U from hu)
@@ -105,5 +105,22 @@ theorem definingIdealAt_closed (i : Y ⟶ X) [IsClosedImmersion i] (y : Y) :
 theorem definingIdealAt_subscheme (I : X.IdealSheafData) (z : I.subscheme) :
     definingIdealAt I (I.subschemeι z) = RingHom.ker (I.subschemeι.stalkMap z).hom := by
   simpa only [I.ker_subschemeι] using definingIdealAt_closed I.subschemeι z
+
+namespace VectorSection
+open Projectivization
+variable [AlgebraicGeometry.IsNoetherian X]
+
+theorem zeroIdeal_affine {E : X.Modules} {r : ℕ} (hE : HasLocalFrames E r) (s : Γ(E,⊤))
+    (V : X.affineOpens) (e : OpenVectorFrame E V.val r) :
+    (zeroIdeal hE s).ideal V = evaluationIdeal (sectionValue s V.val) := by
+  let : IsAffine V.val.toScheme := V.prop
+  have he := (ideal_restrict_affine (zeroIdeal hE s) V).symm.trans (zeroIdeal_on_frame hE s V.val e)
+  have eq := (Scheme.IdealSheafData.equivOfIsAffine (X:=V.val.toScheme)).symm.injective he
+  have hh := congrArg (Ideal.map V.val.topIso.hom.hom) eq
+  have iden : V.val.topIso.hom.hom.comp V.val.topIso.inv.hom = RingHom.id _ := by
+    ext a; exact Iso.inv_hom_id_apply V.val.topIso a
+  simpa only [Ideal.map_map,iden,Ideal.map_id] using hh
+
+end VectorSection
 
 end TruthMines.Core.Geometry.EtaleMotives

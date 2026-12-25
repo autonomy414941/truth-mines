@@ -24,7 +24,7 @@ def HasRegularEquationsAt (I : X.IdealSheafData) (x : X) (r : ℕ) : Prop :=
     RingTheory.Sequence.IsRegular (X.presheaf.stalk x) l ∧ Ideal.ofList l = definingIdealAt I x
 
 theorem HasRegularEquationsAt.flat {I : Y.IdealSheafData} (j : X ⟶ Y) [AlgebraicGeometry.Flat j]
-    [NoetherianSpace X] (x : X) {r : ℕ} (hr : HasRegularEquationsAt I (j x) r) :
+    (x : X) {r : ℕ} (hr : HasRegularEquationsAt I (j x) r) :
     HasRegularEquationsAt (I.comap j) x r := by
   let A := Y.presheaf.stalk (j x)
   let B := X.presheaf.stalk x

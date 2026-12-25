@@ -18,14 +18,6 @@ variable {X Y : Scheme.{u}} {E : X.Modules} {r : ℕ}
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-theorem pullSections_global (f : Y ⟶ X) (v : Γ(E,⊤))
-    (U : X.Opens) (W : Y.Opens) (h : W ≤ f ⁻¹ᵁ U) :
-    pullSections f U W h (sectionValue v U) = sectionValue (pullModuleSection f E ⊤ v) W := by
-  change ((Scheme.Modules.pullback f).obj E).presheaf.map (homOfLE h).op (pullModuleSection f E U
-    (E.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op v)) = _
-  rw [pullModuleSection_restrict,←ConcreteCategory.comp_apply,←Functor.map_comp]
-  rfl
-
 variable (hE : HasLocalFrames E r) [IsAffineHom (pullback.diagonal (terminal.from X))]
 
 /-- Over a primitive chart, a scalar annihilating the universal quotient section

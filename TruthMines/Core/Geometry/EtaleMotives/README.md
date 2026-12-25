@@ -565,7 +565,9 @@ n−r. Lower-dimensional components, nilpotents, and characteristic are not
 excluded. The result in the individual Chow group is
 `chowChern_of_section_zeros`; the test morphism need not be flat. The zero
 ideal is the image of evaluation by the dual, and its scheme-theoretic
-formation commutes with arbitrary base change.
+formation commutes with arbitrary base change between Noetherian schemes.
+Constant rank is needed only on the test scheme, including for the
+individual-group proper-push formulation.
 
 [VectorZeroSelfIntersection](VectorZeroSelfIntersection.lean) also gives
 `VectorTotalSpace.zeroSection_selfIntersection` on every integral Chow
