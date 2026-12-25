@@ -66,3 +66,15 @@ The specialized real SU(2) half-trace quadrature remains unchanged.
 
 No continuum limit, mass gap, weak-coupling expansion, or external
 novelty is claimed.
+
+## Full unitary group
+
+[Unitary.lean](Unitary.lean) extends this formula to the actual full U(N)
+group in the namespace `UnitaryWeylIntegration`. In
+`full_weyl_class_integration`, the determinant-one condition is removed by
+the genuine scalar-times-SU Haar product; the target torus carries product
+rank-one Haar probability and the same squared Vandermonde. The
+`matching_spectrum` and `exists_spectral_test` declarations compare
+actual unitary diagonalizations and descend every continuous symmetric
+eigenvalue statistic. The full [Dyson CUE law and correlations](../CircularUnitaryEnsemble/README.md)
+use this formula directly.
