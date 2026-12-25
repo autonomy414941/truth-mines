@@ -41,7 +41,7 @@ field considered here.
 This concerns ordinary slice rank. Extension invariance for *asymptotic*
 slice rank in [Barez](https://hexagonmath.org/pdf/2612.01299v1#page=2) is compatible with
 the result. The unbounded losses for imperfect fields in
-[InseparableSlice](../InseparableSlice/README.md) do not apply to finite fields.
+[InseparableSlice](../Results/InseparableSlice/README.md) do not apply to finite fields.
 
 ## Proof
 
