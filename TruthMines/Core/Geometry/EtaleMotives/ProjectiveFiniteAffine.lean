@@ -2,7 +2,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Positivity
 
@@ -11,7 +11,8 @@ public import Mathlib.Tactic.Positivity
 Any finite set of points of the projective spectrum of a nonnegatively
 graded ring fits in a single standard affine. The construction does not
 assume a field, an infinite residue field, or equal residue characteristics.
-It is functorial enough to pull back to any closed subscheme.
+The standard affine can be required to lie in a prescribed open; its inverse
+image under a locally closed immersion can therefore also be made affine.
 -/
 
 @[expose] public noncomputable section
@@ -72,7 +73,8 @@ private theorem positive_basic_at (x : Proj 𝒜) :
 private theorem merge_standard_affines (S : Finset (Proj 𝒜)) {a b : A} {d e : ℕ}
     (ha : a ∈ 𝒜 d) (hb : b ∈ 𝒜 e) (hd : 0 < d) (he : 0 < e)
     (cover : ∀ x ∈ S, x ∈ Proj.basicOpen 𝒜 a ∨ x ∈ Proj.basicOpen 𝒜 b) :
-    ∃ (c : A) (n : ℕ), c ∈ 𝒜 n ∧ 0 < n ∧ ∀ x ∈ S, x ∈ Proj.basicOpen 𝒜 c := by
+    ∃ (c : A) (n : ℕ), c ∈ 𝒜 n ∧ 0 < n ∧ (∀ x ∈ S, x ∈ Proj.basicOpen 𝒜 c) ∧
+      Proj.basicOpen 𝒜 c ≤ Proj.basicOpen 𝒜 a ⊔ Proj.basicOpen 𝒜 b := by
   classical
   let u := a^e
   let v := b^d
@@ -89,7 +91,7 @@ private theorem merge_standard_affines (S : Finset (Proj 𝒜)) {a b : A} {d e :
   let N := m*D
   have hU : U ∈ 𝒜 N := by simpa [U,N,nsmul_eq_mul] using SetLike.pow_mem_graded m hu
   have hV : V ∈ 𝒜 N := by simpa [V,N,nsmul_eq_mul] using SetLike.pow_mem_graded m hv
-  refine ⟨U^2-U*V+V^2,N+N,add_mem (sub_mem ?_ (SetLike.mul_mem_graded hU hV)) ?_,by dsimp [N,D]; positivity,?_⟩
+  refine ⟨U^2-U*V+V^2,N+N,add_mem (sub_mem ?_ (SetLike.mul_mem_graded hU hV)) ?_,by dsimp [N,D]; positivity,?_,?_⟩
   · rw [sq]; exact SetLike.mul_mem_graded hU hU
   · rw [sq]; exact SetLike.mul_mem_graded hV hV
   · intro x hx
@@ -104,22 +106,60 @@ private theorem merge_standard_affines (S : Finset (Proj 𝒜)) {a b : A} {d e :
     have eq0 : φ i (U^2-U*V+V^2) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr h
     exact avoid i hne (by simpa only [map_add,map_sub,map_pow,map_mul,U,V] using eq0)
 
+  · intro x hx
+    by_cases h₁ : x ∈ Proj.basicOpen 𝒜 a
+    · exact Or.inl h₁
+    by_cases h₂ : x ∈ Proj.basicOpen 𝒜 b
+    · exact Or.inr h₂
+    exfalso
+    apply hx
+    let P := x.asHomogeneousIdeal.toIdeal
+    have h₁' : a ∈ P := Classical.not_not.mp h₁
+    have h₂' : b ∈ P := Classical.not_not.mp h₂
+    have hU' : U ∈ P := P.pow_mem_of_mem (P.pow_mem_of_mem h₁' e he) m hm
+    have hV' : V ∈ P := P.pow_mem_of_mem (P.pow_mem_of_mem h₂' d hd) m hm
+    exact P.add_mem (P.sub_mem (P.pow_mem_of_mem hU' 2 (by decide)) (P.mul_mem_left _ hV'))
+      (P.pow_mem_of_mem hV' 2 (by decide))
+
+private theorem positive_basic_at_within (U : (Proj 𝒜).Opens) (x : Proj 𝒜) (hx : x ∈ U) :
+    ∃ (a : A) (d : ℕ), a ∈ 𝒜 d ∧ 0 < d ∧ x ∈ Proj.basicOpen 𝒜 a ∧ Proj.basicOpen 𝒜 a ≤ U := by
+  obtain ⟨_,⟨_,⟨f,rfl⟩,rfl⟩,hxf,hfU⟩ := (Proj.isBasis_basicOpen 𝒜).exists_subset_of_mem_open hx U.isOpen
+  have hv : x ∈ Proj.basicOpen 𝒜 f := hxf
+  rw [Proj.basicOpen_eq_iSup_proj] at hv
+  obtain ⟨i,hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hv
+  let c := GradedRing.proj 𝒜 i f
+  have hc : c ∈ 𝒜 i := (DirectSum.decompose 𝒜 f i).property
+  have hle : Proj.basicOpen 𝒜 c ≤ Proj.basicOpen 𝒜 f := by
+    rw [Proj.basicOpen_eq_iSup_proj 𝒜 f]; exact le_iSup (fun n : ℕ ↦ Proj.basicOpen 𝒜 (GradedRing.proj 𝒜 n f)) i
+  obtain ⟨b,e,hb,he,hxb⟩ := positive_basic_at 𝒜 x
+  refine ⟨c*b,i+e,SetLike.mul_mem_graded hc hb,by omega,?_,?_⟩
+  · rw [Proj.basicOpen_mul]; exact ⟨hi,hxb⟩
+  · rw [Proj.basicOpen_mul]; exact inf_le_left.trans (hle.trans hfU)
+
+/-- Every finite set inside a prescribed open of Proj has a single
+standard affine neighbourhood still inside that open. -/
+theorem exists_standardAffine_finset_within (U : (Proj 𝒜).Opens) (S : Finset (Proj 𝒜))
+    (h : ∀ x ∈ S, x ∈ U) : ∃ (a : A) (d : ℕ), a ∈ 𝒜 d ∧ 0 < d ∧
+      IsAffineOpen (Proj.basicOpen 𝒜 a) ∧ (∀ x ∈ S, x ∈ Proj.basicOpen 𝒜 a) ∧ Proj.basicOpen 𝒜 a ≤ U := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => exact ⟨0,1,zero_mem _,Nat.one_pos,Proj.isAffineOpen_basicOpen 𝒜 _ (zero_mem _) Nat.one_pos,by simp,by simp⟩
+  | @insert x S hx ih =>
+    obtain ⟨a,d,ha,hd,_,hS,haU⟩ := ih (fun y hy ↦ h y (Finset.mem_insert_of_mem hy))
+    obtain ⟨b,e,hb,he,hx',hbU⟩ := positive_basic_at_within 𝒜 U x (h x (Finset.mem_insert_self ..))
+    obtain ⟨c,n,hc,hn,hall,hle⟩ := merge_standard_affines 𝒜 (insert x S) ha hb hd he (fun y hy ↦ by
+      rcases Finset.mem_insert.mp hy with rfl | hy
+      · exact Or.inr hx'
+      · exact Or.inl (hS y hy))
+    exact ⟨c,n,hc,hn,Proj.isAffineOpen_basicOpen 𝒜 _ hc hn,hall,hle.trans (sup_le haU hbU)⟩
+
 /-- Every finite set in a projective spectrum is contained in a single
 standard affine of positive degree, including over finite fields. -/
 theorem exists_standardAffine_finset (S : Finset (Proj 𝒜)) :
     ∃ (a : A) (d : ℕ), a ∈ 𝒜 d ∧ 0 < d ∧
       IsAffineOpen (Proj.basicOpen 𝒜 a) ∧ ∀ x ∈ S, x ∈ Proj.basicOpen 𝒜 a := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => exact ⟨0,1,zero_mem _,Nat.one_pos,Proj.isAffineOpen_basicOpen 𝒜 _ (zero_mem _) Nat.one_pos,by simp⟩
-  | @insert x S hx ih =>
-    obtain ⟨a,d,ha,hd,_,hS⟩ := ih
-    obtain ⟨b,e,hb,he,hx'⟩ := positive_basic_at 𝒜 x
-    obtain ⟨c,n,hc,hn,hall⟩ := merge_standard_affines 𝒜 (insert x S) ha hb hd he (fun y hy ↦ by
-      rcases Finset.mem_insert.mp hy with rfl | hy
-      · exact Or.inr hx'
-      · exact Or.inl (hS y hy))
-    exact ⟨c,n,hc,hn,Proj.isAffineOpen_basicOpen 𝒜 _ hc hn,hall⟩
+  obtain ⟨a,d,ha,hd,hU,hS,_⟩ := exists_standardAffine_finset_within 𝒜 ⊤ S (by simp)
+  exact ⟨a,d,ha,hd,hU,hS⟩
 
 /-- On a closed subscheme the inverse image of the same ambient standard
 affine is affine and contains the original finite set. -/
@@ -129,5 +169,23 @@ theorem exists_affinePreimage_finset_projective {X : Scheme.{u}} (j : X ⟶ Proj
   classical
   obtain ⟨a,d,ha,hd,hU,hS⟩ := exists_standardAffine_finset 𝒜 (S.image j)
   exact ⟨a,d,ha,hd,hU.preimage j,fun x hx ↦ hS (j x) (Finset.mem_image_of_mem j hx)⟩
+
+/-- A locally closed subscheme of a projective spectrum has the common
+affine neighbourhood property. In particular the immersion need not be
+affine and the scheme need not be projective or proper. -/
+theorem exists_affinePreimage_finset_of_immersion {X : Scheme.{u}} (j : X ⟶ Proj 𝒜)
+    [IsImmersion j] (S : Finset X) : ∃ (a : A) (d : ℕ), a ∈ 𝒜 d ∧ 0 < d ∧
+      IsAffineOpen (j ⁻¹ᵁ Proj.basicOpen 𝒜 a) ∧ ∀ x ∈ S, x ∈ j ⁻¹ᵁ Proj.basicOpen 𝒜 a := by
+  classical
+  let V := j.coborderRange
+  have hS : ∀ x ∈ S.image j, x ∈ V := by
+    intro x hx
+    obtain ⟨z,_,rfl⟩ := Finset.mem_image.mp hx
+    exact subset_coborder (Set.mem_range_self z)
+  obtain ⟨a,d,ha,hd,hU,ht,hle⟩ := exists_standardAffine_finset_within 𝒜 V (S.image j) hS
+  have hR : Proj.basicOpen 𝒜 a ≤ V.ι.opensRange := by rwa [Scheme.Opens.opensRange_ι]
+  have hh := (hU.preimage_of_isOpenImmersion V.ι hR).preimage j.liftCoborder
+  refine ⟨a,d,ha,hd,?_,fun x hx ↦ ht (j x) (Finset.mem_image_of_mem j hx)⟩
+  rwa [← j.liftCoborder_ι]
 
 end TruthMines.Core.Geometry.EtaleMotives
