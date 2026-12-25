@@ -1,0 +1,316 @@
+/- SPDX-License-Identifier: MIT -/
+module
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.RapidConvolution
+
+@[expose] public section
+noncomputable section
+set_option autoImplicit false
+open Matrix Set MeasureTheory MeasureTheory.Measure NumberField Topology Filter
+open scoped Classical ENNReal Pointwise
+open TruthMines.Core.MeasureTheory.InverseCoset
+open TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
+
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
+local notation "G" => normOneGL n K
+local notation "Q" => normOneAutomorphicQuotient n K
+local notation "H" => MonoidHom.range (rationalNormOneGL n K)
+local notation "π" => inverseCoset H
+variable (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+local notation "ν" => normOneAutomorphicMeasure n μ
+
+private theorem compact_projection_le {A : Set G} (hA : IsCompact A) :
+    ∃ M : ℕ,(μ.restrict A).map π ≤ (M:ℝ≥0∞) • ν := by
+  obtain ⟨M,hM⟩ := compact_lintegral_multiplicity μ hA
+  refine ⟨M,Measure.le_iff.mpr fun s hs=>?_⟩
+  have h := hM (s.indicator (fun _=>1)) (measurable_const.indicator hs)
+  rw [←lintegral_map (measurable_const.indicator hs) (measurable_inverseCoset H)] at h
+  change (∫⁻ q,s.indicator 1 q ∂(μ.restrict A).map π) ≤ (M:ℝ≥0∞)*∫⁻ q,s.indicator 1 q ∂ν at h
+  rw [lintegral_indicator_one hs,lintegral_indicator_one hs] at h
+  simpa [Measure.smul_apply] using h
+
+private theorem compact_projection_qmp {A : Set G} (hA : IsCompact A) :
+    QuasiMeasurePreserving π (μ.restrict A) ν := by
+  obtain ⟨_,h⟩ := compact_projection_le μ hA
+  exact ⟨measurable_inverseCoset H,Measure.absolutelyContinuous_of_le_smul h⟩
+
+private theorem integrableOn_lift {A : Set G} (hA : IsCompact A) (x : normOneL2 n μ) :
+    IntegrableOn (x ∘ π) A μ := by
+  obtain ⟨M,hM⟩ := compact_projection_le μ hA
+  have hx : Integrable x ν := (Lp.memLp x).integrable (by norm_num)
+  have hx' : Integrable x ((μ.restrict A).map π) :=
+    (hx.smul_measure (c:=M) (by simp)).mono_measure hM
+  exact (integrable_map_measure (Lp.stronglyMeasurable x).aestronglyMeasurable
+    (measurable_inverseCoset H).aemeasurable).mp hx'
+
+/-- The ordinary convolution integral using the actual Petersson class. In
+inverse-coset notation right translation is precomposition by inverse left
+translation, so this formula is independent of the chosen coset lift. -/
+def quotientConvolution (T : RestrictedGLTest n K) (x : normOneL2 n μ) (q : Q) : ℂ :=
+  ∫ h : G,T.eval h.val*x (h⁻¹ • q) ∂μ
+
+private def kernelIntegrand (T : RestrictedGLTest n K) (x : normOneL2 n μ) (g h : G) : ℂ :=
+  T.eval (g.val⁻¹*h.val)*x (π h)
+
+private theorem quotientConvolution_kernel (T : RestrictedGLTest n K)
+    (x : normOneL2 n μ) (g : G) :
+    quotientConvolution μ T x (π g)=∫ h,kernelIntegrand μ T x g h ∂μ := by
+  have h := integral_mul_left_eq_self (μ:=μ) (kernelIntegrand μ T x g) g
+  simpa only [kernelIntegrand,quotientConvolution,Subgroup.coe_mul,inv_mul_cancel_left,
+    inverseCoset_mul] using h
+
+private theorem kernel_zero_outside (T : RestrictedGLTest n K) (x : normOneL2 n μ)
+    {A : Set G} {g : G} (hg : g∈A) {h : G} (hh : h∉A*T.normOneSupport) :
+    kernelIntegrand μ T x g h=0 := by
+  have h' : g⁻¹*h∉T.normOneSupport := fun ht=>hh ⟨g,hg,g⁻¹*h,ht,by simp⟩
+  change T.eval (g⁻¹*h).val*x (π h)=0
+  rw [T.normOneSupport_eq_zero h',zero_mul]
+
+private theorem kernel_restrict (T : RestrictedGLTest n K) (x : normOneL2 n μ)
+    {A : Set G} (hA : IsCompact A) {g : G} (hg : g∈A) :
+    quotientConvolution μ T x (π g)=
+        ∫ h in A*T.normOneSupport,kernelIntegrand μ T x g h ∂μ := by
+  rw [quotientConvolution_kernel,←integral_indicator (hA.mul T.isCompact_normOneSupport).measurableSet]
+  apply integral_congr_ae
+  filter_upwards [] with h
+  by_cases hh : h∈A*T.normOneSupport
+  · rw [indicator_of_mem hh]
+  · rw [indicator_of_notMem hh,kernel_zero_outside μ T x hg hh]
+
+private theorem test_bound (T : RestrictedGLTest n K) :
+    ∃ B≥0,∀ g : G,‖T.eval g.val‖≤B := by
+  obtain ⟨B,hB⟩ := T.isCompact_normOneSupport.exists_bound_of_continuousOn
+    (T.continuous.comp continuous_subtype_val).continuousOn
+  refine ⟨max 0 B,le_max_left _ _,fun g=>?_⟩
+  by_cases h : g∈T.normOneSupport
+  · exact (hB g h).trans (le_max_right _ _)
+  · rw [T.normOneSupport_eq_zero h,norm_zero];exact le_max_left _ _
+
+set_option maxHeartbeats 1000000 in
+private theorem kernel_bound_on_compact (T : RestrictedGLTest n K) {A : Set G}
+    (hA : IsCompact A) :
+    ∃ B≥0,∀ x : normOneL2 n μ,∀ g∈A,
+      ‖quotientConvolution μ T x (π g)‖≤B*‖x‖ := by
+  let C := A*T.normOneSupport
+  have hC : IsCompact C := hA.mul T.isCompact_normOneSupport
+  obtain ⟨M,hM⟩ := compact_lintegral_multiplicity μ hC
+  obtain ⟨B,hB,hTB⟩ := test_bound T
+  let L := (ν univ) ^ (1/(1:ℝ≥0∞).toReal-1/(2:ℝ≥0∞).toReal)
+  have hL : L≠⊤ := ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top _ _)
+  refine ⟨B*(M:ℝ)*L.toReal,by positivity,?_⟩
+  intro x g hg
+  have hb : ∫⁻ q,‖x q‖ₑ ∂ν ≤ ‖x‖ₑ*L := by
+    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ
+      (p:=1) (q:=2) (by norm_num) (Lp.aestronglyMeasurable x)
+    rw [eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable x),←Lp.enorm_def] at h
+    exact h
+  have h := calc
+    ‖quotientConvolution μ T x (π g)‖ₑ
+      = ‖∫ h in C,kernelIntegrand μ T x g h ∂μ‖ₑ := by rw [kernel_restrict μ T x hA hg]
+    _ ≤ ∫⁻ h in C,‖kernelIntegrand μ T x g h‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
+    _ ≤ ∫⁻ h in C,ENNReal.ofReal B*‖x (π h)‖ₑ ∂μ := by
+      apply lintegral_mono
+      intro h
+      change ‖T.eval (g.val⁻¹*h.val)*x (π h)‖ₑ≤ENNReal.ofReal B*‖x (π h)‖ₑ
+      rw [enorm_mul]
+      gcongr
+      simpa only [←ofReal_norm,Subgroup.coe_mul,Subgroup.coe_inv] using ENNReal.ofReal_le_ofReal (hTB (g⁻¹*h))
+    _ = ENNReal.ofReal B*∫⁻ h in C,‖x (π h)‖ₑ ∂μ :=
+      lintegral_const_mul _ ((Lp.stronglyMeasurable x).enorm.comp (measurable_inverseCoset H))
+    _ ≤ ENNReal.ofReal B*((M:ℝ≥0∞)*(‖x‖ₑ*L)) :=
+      by gcongr; exact (hM _ (Lp.stronglyMeasurable x).enorm).trans (by gcongr)
+  have ht : ENNReal.ofReal B*((M:ℝ≥0∞)*(‖x‖ₑ*L))≠⊤ :=
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top (by simp)
+      (ENNReal.mul_ne_top enorm_ne_top hL))
+  have hh := ENNReal.toReal_mono ht h
+  simpa only [toReal_enorm,ENNReal.toReal_mul,ENNReal.toReal_ofReal hB,ENNReal.toReal_natCast,mul_assoc,mul_left_comm,mul_comm]
+    using hh
+
+private theorem integrable_kernel (T : RestrictedGLTest n K) (x : normOneL2 n μ)
+    {C : Set G} (hC : IsCompact C) (g : G) :
+    Integrable (kernelIntegrand μ T x g) (μ.restrict C) := by
+  obtain ⟨B,hB,hTB⟩ := test_bound T
+  have hI := integrableOn_lift μ hC x
+  have hMeas : StronglyMeasurable (kernelIntegrand μ T x g) :=
+    (T.continuous.comp (continuous_const.mul continuous_subtype_val)).stronglyMeasurable.mul
+      ((Lp.stronglyMeasurable x).comp_measurable (measurable_inverseCoset H))
+  apply Integrable.mono' (hI.norm.const_mul B) hMeas.aestronglyMeasurable
+  filter_upwards [] with h
+  rw [kernelIntegrand,norm_mul]
+  exact mul_le_mul_of_nonneg_right (hTB (g⁻¹*h)) (norm_nonneg _)
+
+theorem continuous_quotientConvolution (T : RestrictedGLTest n K) (x : normOneL2 n μ) :
+    Continuous (quotientConvolution μ T x) := by
+  apply (isOpenMap_inverseCoset H).isQuotientMap (continuous_inverseCoset H)
+    (inverseCoset_surj H) |>.continuous_iff.mpr
+  rw [continuous_iff_continuousAt]
+  intro g
+  obtain ⟨A,hA,hAg⟩ := exists_compact_mem_nhds g
+  let C := A*T.normOneSupport
+  have hC : IsCompact C := hA.mul T.isCompact_normOneSupport
+  obtain ⟨B,hB,hTB⟩ := test_bound T
+  have hI := integrableOn_lift μ hC x
+  apply ContinuousAt.congr (f:=fun z=>∫ h in C,kernelIntegrand μ T x z h ∂μ)
+  · apply continuousAt_of_dominated (bound:=fun h=>B*‖x (π h)‖)
+    · exact Eventually.of_forall fun z=>(integrable_kernel μ T x hC z).aestronglyMeasurable
+    · apply Eventually.of_forall
+      intro z
+      filter_upwards [] with h
+      rw [kernelIntegrand,norm_mul]
+      exact mul_le_mul_of_nonneg_right (hTB (z⁻¹*h)) (norm_nonneg _)
+    · exact hI.norm.const_mul _
+    · exact Eventually.of_forall fun h=>((T.continuous.comp
+        ((continuous_subtype_val.inv).mul continuous_const)).mul continuous_const).continuousAt
+  · filter_upwards [hAg] with z hz
+    exact (kernel_restrict μ T x hA hz).symm
+
+private theorem quotientConvolution_add (T : RestrictedGLTest n K)
+    (x y : normOneL2 n μ) (q : Q) :
+    quotientConvolution μ T (x+y) q=quotientConvolution μ T x q+quotientConvolution μ T y q := by
+  obtain ⟨g,rfl⟩ := inverseCoset_surj H q
+  let A : Set G := {g}
+  let C := A*T.normOneSupport
+  have hA : IsCompact A := isCompact_singleton
+  have hC : IsCompact C := hA.mul T.isCompact_normOneSupport
+  have hg : g∈A := mem_singleton _
+  rw [kernel_restrict μ T (x+y) hA hg,kernel_restrict μ T x hA hg,kernel_restrict μ T y hA hg,
+    ←integral_add (integrable_kernel μ T x hC g) (integrable_kernel μ T y hC g)]
+  apply integral_congr_ae
+  filter_upwards [(compact_projection_qmp μ hC).ae_eq_comp (Lp.coeFn_add x y)] with h hh
+  change (x+y) (π h)=x (π h)+y (π h) at hh
+  simp only [kernelIntegrand,hh,mul_add,Pi.add_apply]
+
+private theorem quotientConvolution_smul (T : RestrictedGLTest n K)
+    (a : ℂ) (x : normOneL2 n μ) (q : Q) :
+    quotientConvolution μ T (a • x) q=a • quotientConvolution μ T x q := by
+  obtain ⟨g,rfl⟩ := inverseCoset_surj H q
+  let A : Set G := {g}
+  let C := A*T.normOneSupport
+  have hA : IsCompact A := isCompact_singleton
+  have hC : IsCompact C := hA.mul T.isCompact_normOneSupport
+  have hg : g∈A := mem_singleton _
+  rw [kernel_restrict μ T (a • x) hA hg,kernel_restrict μ T x hA hg,←integral_smul]
+  apply integral_congr_ae
+  filter_upwards [(compact_projection_qmp μ hC).ae_eq_comp (Lp.coeFn_smul a x)] with h hh
+  change (a • x) (π h)=a • x (π h) at hh
+  simp only [kernelIntegrand,hh,smul_eq_mul,Pi.smul_apply]
+  ring
+
+theorem continuous_quotientConvolution_input (T : RestrictedGLTest n K) (q : Q) :
+    Continuous fun x : normOneL2 n μ=>quotientConvolution μ T x q := by
+  let L : normOneL2 n μ →ₗ[ℂ] ℂ :=
+    { toFun := fun x=>quotientConvolution μ T x q
+      map_add' := fun x y=>quotientConvolution_add μ T x y q
+      map_smul' := fun a x=>quotientConvolution_smul μ T a x q }
+  obtain ⟨g,rfl⟩ := inverseCoset_surj H q
+  obtain ⟨B,_,hB⟩ := kernel_bound_on_compact μ T (isCompact_singleton (x:=g))
+  exact (L.mkContinuous B (fun x=>hB x g (mem_singleton _))).continuous
+
+theorem quotientConvolution_cuspToL2 (T : RestrictedGLTest n K)
+    (φ : squareIntegrableCusp μ) (g : G) :
+    quotientConvolution μ T (cuspToL2 μ φ) (π g)=cuspConvolution μ T φ.val.val g.val := by
+  let A : Set G := {g}
+  let C := A*T.normOneSupport
+  have hA : IsCompact A := isCompact_singleton
+  have hC : IsCompact C := hA.mul T.isCompact_normOneSupport
+  have hg : g∈A := mem_singleton _
+  rw [kernel_restrict μ T (cuspToL2 μ φ) hA hg,cuspConvolution_kernel]
+  rw [←integral_indicator hC.measurableSet]
+  apply integral_congr_ae
+  have hh := (compact_projection_qmp μ hC).ae_eq_comp (cuspToL2_ae μ φ)
+  have hh' := (ae_restrict_iff' hC.measurableSet).mp hh
+  filter_upwards [hh'] with h hh
+  by_cases hc : h∈C
+  · rw [indicator_of_mem hc,kernelIntegrand]
+    have hh₀ := hh hc
+    change cuspToL2 μ φ (π h)=descentCusp φ.val (π h) at hh₀
+    rw [hh₀,descentCusp_inverseCoset]
+  · rw [indicator_of_notMem hc]
+    have ht : g⁻¹*h∉T.normOneSupport := fun ht=>hc ⟨g,hg,g⁻¹*h,ht,by simp⟩
+    change 0=T.eval (g⁻¹*h).val*φ.val.val h.val
+    rw [T.normOneSupport_eq_zero ht,zero_mul]
+
+set_option maxHeartbeats 1000000 in
+private theorem quotient_L1_le_L2 :
+    ∃ L≥0,∀ φ : squareIntegrableCusp μ,
+      (∫ q,‖descentCusp φ.val q‖ ∂ν) ≤ L*‖cuspToL2 μ φ‖ := by
+  let C := (ν univ) ^ (1/(1:ℝ≥0∞).toReal-1/(2:ℝ≥0∞).toReal)
+  have hC : C≠⊤ := ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top _ _)
+  refine ⟨C.toReal,ENNReal.toReal_nonneg,?_⟩
+  intro φ
+  let x := cuspToL2 μ φ
+  have hx := (Lp.memLp x).integrable (by norm_num)
+  have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ
+    (p:=1) (q:=2) (by norm_num) (Lp.aestronglyMeasurable x)
+  rw [eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable x),←Lp.enorm_def,
+    ←ofReal_integral_norm_eq_lintegral_enorm hx] at h
+  have he : (∫ q,‖x q‖ ∂ν)=(∫ q,‖descentCusp φ.val q‖ ∂ν) :=
+    integral_congr_ae (by filter_upwards [cuspToL2_ae μ φ] with q hq; rw [show x q=_ from hq])
+  rw [he] at h
+  have ht := ENNReal.toReal_mono (ENNReal.mul_ne_top enorm_ne_top hC) h
+  simpa only [ENNReal.toReal_ofReal (integral_nonneg fun _=>norm_nonneg _),
+    ENNReal.toReal_mul,toReal_enorm,mul_comm] using ht
+
+set_option maxHeartbeats 1000000 in
+/-- The rapid decay estimate extends from genuine continuous cusp
+representatives to the entire closed Petersson cusp space. -/
+theorem quotientConvolution_rapid_higher {r : ℕ} (hr : 0<r)
+    (μ : Measure (normOneGL (r+1) K)) [μ.IsHaarMeasure]
+    (T : RestrictedGLTest (r+1) K) (m : ℕ) :
+    ∃ B≥0,∀ x : normOneL2 (r+1) μ,x∈cuspidalHilbertSubmodule μ →
+      ∀ g : normOneGL (r+1) K,‖quotientConvolution μ T x
+        (inverseCoset (rationalNormOneGL (r+1) K).range g)‖*quotientGLHeight g.val^m ≤ B*‖x‖ := by
+  obtain ⟨C,hC,hbound⟩ := cuspConvolution_rapid_bound hr μ T m
+  obtain ⟨L,hL,hL1⟩ := quotient_L1_le_L2 μ
+  refine ⟨C*L,mul_nonneg hC hL,?_⟩
+  intro x hx g
+  change x∈closure (LinearMap.range (cuspToL2 μ) : Set _) at hx
+  obtain ⟨u,hu,hu'⟩ := mem_closure_iff_seq_limit.mp hx
+  choose φ hφ using hu
+  let q := inverseCoset (rationalNormOneGL (r+1) K).range g
+  have hvals : Tendsto (fun i=>quotientConvolution μ T (u i) q) atTop
+      (𝓝 (quotientConvolution μ T x q)) :=
+    ((continuous_quotientConvolution_input μ T q).tendsto x).comp hu'
+  apply le_of_tendsto_of_tendsto (hvals.norm.mul tendsto_const_nhds)
+    (tendsto_const_nhds.mul hu'.norm)
+  apply Eventually.of_forall
+  intro i
+  change ‖quotientConvolution μ T (u i) (inverseCoset (rationalNormOneGL (r+1) K).range g)‖*
+      quotientGLHeight g.val^m≤C*L*‖u i‖
+  rw [←hφ i,quotientConvolution_cuspToL2]
+  exact (hbound (φ i) g).trans (by
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hL1 (φ i)) hC)
+
+/-- Goldfeld--Jacquet, Theorem 8.3: a compact smooth restricted tensor
+convolution of any vector in the genuine closed cusp space is a continuous
+function of rapid decrease on the actual norm-one automorphic quotient.
+The intrinsic matrix-height bound is valid at every positive rank. -/
+theorem quotientConvolution_rapid (hn : 0<n)
+    (T : RestrictedGLTest n K) (x : normOneL2 n μ)
+    (hx : x∈cuspidalHilbertSubmodule μ) :
+    Continuous (quotientConvolution μ T x) ∧
+    ∀ m : ℕ,∃ B : ℝ,∀ g : G,‖quotientConvolution μ T x (π g)‖*quotientGLHeight g.val^m≤B := by
+  refine ⟨continuous_quotientConvolution μ T x,?_⟩
+  intro m
+  cases n with
+  | zero => omega
+  | succ r =>
+    by_cases hr : r=0
+    · subst r
+      letI : CompactSpace (normOneAutomorphicQuotient (0+1) K) :=
+        compactSpace_normOneAutomorphicQuotient_one K
+      obtain ⟨A,hA⟩ := (isCompact_univ : IsCompact (univ : Set (normOneAutomorphicQuotient 1 K))).exists_bound_of_continuousOn
+        (continuous_quotientConvolution μ T x).continuousOn
+      obtain ⟨B,hB,hheight⟩ := quotientGLHeight_bounded_on_compact
+        (isCompact_univ : IsCompact (univ : Set (normOneAutomorphicQuotient 1 K)))
+      refine ⟨max 0 A*B^m,fun g=>mul_le_mul
+        ((hA (inverseCoset (rationalNormOneGL 1 K).range g) (mem_univ _)).trans (le_max_right _ _))
+        (pow_le_pow_left₀ (quotientGLHeight_pos _).le (hheight g (mem_univ _)) m)
+        (pow_nonneg (quotientGLHeight_pos _).le _) (le_max_left _ _)⟩
+    · obtain ⟨B,_,hB⟩ := quotientConvolution_rapid_higher (Nat.pos_of_ne_zero hr) μ T m
+      exact ⟨B*‖x‖,hB x hx⟩
+
+end TruthMines.Core.NumberTheory.Automorphic.Global
+end
+end

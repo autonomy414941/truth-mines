@@ -8,7 +8,7 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.Unfold
 noncomputable section
 set_option autoImplicit false
 open Matrix Set MeasureTheory MeasureTheory.Measure NumberField Topology Filter
-open scoped Classical BigOperators ENNReal
+open scoped Classical BigOperators ENNReal Pointwise
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Global
@@ -87,27 +87,16 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-/-- Finite rational Siegel intersections give a uniform multiplicity bound
-for the true counting-fiber quotient measure, independent of a particular
-compact slice inside the fixed Siegel set. -/
-theorem siegel_lintegral_multiplicity
+/-- Uniform finite overlap controls a genuine counting-fiber quotient integral. -/
+private theorem lintegral_le_overlap
     (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
-    {U : Set ((Pattern.full n).grp (Adele K))} {T : Set (Fin n→Idele K)} (c : ℝ)
-    (hU : IsCompact U) (hT : IsCompact T) :
-    ∃ M : ℕ,∀ {C : Set (normOneGL n K)},IsCompact C →
-      (∀ g∈C,g.val∈siegelSet U T c) →
-      ∀ f : normOneAutomorphicQuotient n K→ℝ≥0∞,Measurable f →
-      (∫⁻ g in C,f (inverseCoset (rationalNormOneGL n K).range g) ∂μ) ≤
-        (M:ℝ≥0∞)*∫⁻ q,f q ∂normOneAutomorphicMeasure n μ := by
-  let S := siegelSet U T c
+    {C : Set (normOneGL n K)} (hC : IsCompact C)
+    (L : Finset ((rationalNormOneGL n K).range))
+    (hL : ∀ δ : (rationalNormOneGL n K).range,∀ g∈C,δ.val*g∈C → δ∈L)
+    (f : normOneAutomorphicQuotient n K→ℝ≥0∞) (hf : Measurable f) :
+    (∫⁻ g in C,f (inverseCoset (rationalNormOneGL n K).range g) ∂μ) ≤
+      (L.card:ℝ≥0∞)*∫⁻ q,f q ∂normOneAutomorphicMeasure n μ := by
   let H := (rationalNormOneGL n K).range
-  let R₀ := {γ : GeneralLinearGroup (Fin n) K | ∃ g∈S,rationalGL n K γ*g∈S}
-  let j (γ : GeneralLinearGroup (Fin n) K) : H := ⟨rationalNormOneGL n K γ,⟨γ,rfl⟩⟩
-  let R := j '' R₀
-  have hR : R.Finite := (finite_siegelSet_intersections U T c hU hT).image j
-  let L := hR.toFinset
-  refine ⟨L.card,?_⟩
-  intro C hC hCS f hf
   let π := inverseCoset H
   let F : normOneGL n K→ℝ≥0∞ := C.indicator (f ∘ π)
   have hF : Measurable F := (hf.comp (measurable_inverseCoset H)).indicator hC.measurableSet
@@ -122,18 +111,8 @@ theorem siegel_lintegral_multiplicity
       have hz (δ : H) (hδ : δ∉L) : F ((δ*u₀).val*g)=0 := by
         apply indicator_of_notMem
         intro hδC
-        apply hδ
-        apply hR.mem_toFinset.mpr
-        obtain ⟨γ,hγ⟩ := δ.property
-        refine ⟨γ,?_,Subtype.ext hγ⟩
-        refine ⟨(u₀.val*g).val,hCS _ hu₀,?_⟩
-        have he : rationalGL n K γ = δ.val.val := congrArg Subtype.val hγ
-        have he' : rationalGL n K γ*(u₀.val*g).val=((δ*u₀).val*g).val := by
-          rw [he]
-          change δ.val.val*(u₀.val.val*g.val)=(δ.val.val*u₀.val.val)*g.val
-          exact (mul_assoc _ _ _).symm
-        rw [he']
-        exact hCS _ hδC
+        exact hδ (hL δ (u₀.val*g) hu₀ (by
+          simpa only [←mul_assoc,Subgroup.coe_mul] using hδC))
       rw [tsum_eq_sum hz]
       calc
         _ ≤ ∑ _δ ∈ L,f (π g) := Finset.sum_le_sum fun δ _=>by
@@ -156,6 +135,55 @@ theorem siegel_lintegral_multiplicity
     _ ≤ ∫⁻ q,(L.card:ℝ≥0∞)*f q ∂normOneAutomorphicMeasure n μ :=
       lintegral_mono hFbound
     _ = _ := lintegral_const_mul _ hf
+
+/-- For compact subsets the overlap is finite by actual lattice discreteness. -/
+theorem compact_lintegral_multiplicity
+    (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    {C : Set (normOneGL n K)} (hC : IsCompact C) :
+    ∃ M : ℕ,∀ f : normOneAutomorphicQuotient n K→ℝ≥0∞,Measurable f →
+      (∫⁻ g in C,f (inverseCoset (rationalNormOneGL n K).range g) ∂μ) ≤
+        (M:ℝ≥0∞)*∫⁻ q,f q ∂normOneAutomorphicMeasure n μ := by
+  let H := (rationalNormOneGL n K).range
+  let R : Set H := (Subtype.val : H→normOneGL n K) ⁻¹' (C*C⁻¹)
+  have hRc : IsCompact R :=
+    (H.isClosed_of_discreteTopology).isClosedEmbedding_subtypeVal.isCompact_preimage (hC.mul hC.inv)
+  let hR := hRc.finite_of_discrete
+  let L := hR.toFinset
+  refine ⟨L.card,fun f hf=>lintegral_le_overlap μ hC L ?_ f hf⟩
+  intro δ g hg hδg
+  apply hR.mem_toFinset.mpr
+  change δ.val∈C*C⁻¹
+  exact ⟨δ.val*g,hδg,g⁻¹,by simpa using hg,by simp [mul_assoc]⟩
+
+/-- Finite rational Siegel intersections give a uniform multiplicity bound
+for the true counting-fiber quotient measure, independent of a particular
+compact slice inside the fixed Siegel set. -/
+theorem siegel_lintegral_multiplicity
+    (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    {U : Set ((Pattern.full n).grp (Adele K))} {T : Set (Fin n→Idele K)} (c : ℝ)
+    (hU : IsCompact U) (hT : IsCompact T) :
+    ∃ M : ℕ,∀ {C : Set (normOneGL n K)},IsCompact C →
+      (∀ g∈C,g.val∈siegelSet U T c) →
+      ∀ f : normOneAutomorphicQuotient n K→ℝ≥0∞,Measurable f →
+      (∫⁻ g in C,f (inverseCoset (rationalNormOneGL n K).range g) ∂μ) ≤
+        (M:ℝ≥0∞)*∫⁻ q,f q ∂normOneAutomorphicMeasure n μ := by
+  let S := siegelSet U T c
+  let H := (rationalNormOneGL n K).range
+  let R₀ := {γ : GeneralLinearGroup (Fin n) K | ∃ g∈S,rationalGL n K γ*g∈S}
+  let j (γ : GeneralLinearGroup (Fin n) K) : H := ⟨rationalNormOneGL n K γ,⟨γ,rfl⟩⟩
+  let R := j '' R₀
+  have hR : R.Finite := (finite_siegelSet_intersections U T c hU hT).image j
+  let L := hR.toFinset
+  refine ⟨L.card,?_⟩
+  intro C hC hCS f hf
+  apply lintegral_le_overlap μ hC L _ f hf
+  intro δ g hg hδg
+  apply hR.mem_toFinset.mpr
+  obtain ⟨γ,hγ⟩ := δ.property
+  refine ⟨γ,⟨g.val,hCS g hg,?_⟩,Subtype.ext hγ⟩
+  have he : rationalGL n K γ = δ.val.val := congrArg Subtype.val hγ
+  rw [he]
+  exact hCS _ hδg
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 end
