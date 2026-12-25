@@ -49,6 +49,33 @@ theorem openPrincipalChowSpecialization_restrict (hc : Set.range (ι) = (Set.ran
   | _ c => exact openSectionCycleSpecialization_restrict j hO v hc (schemeUnitPullback (ι)).symm δ n c
 end Open
 
+section HomLaws
+variable {A B U V W G : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup U]
+  [AddCommGroup V] [AddCommGroup W] [AddCommGroup G]
+
+/-- A specialization homomorphism together with its two evaluation rules, on
+ambient lifts and on representatives of the punctured fibre. The geometric
+construction supplies the maps and proves both rules, rather than taking a
+specialization or a descent hypothesis as input. -/
+structure SpecializationPrescription (p : A →+ U) (r : B →+ U) (m : G →+ U)
+    (c : B →+ W) (d : G →+ W) where
+  hom : A →+ W
+  onLift : ∀ (a : A) (b : B), r b = p a → hom a = c b
+  onRep : ∀ (a : A) (b : G), p a = m b → hom a = d b
+  existsLift : ∀ a, ∃ b, r b = p a ∧ hom a = c b
+
+def SpecializationPrescription.ofDescent (p : A →+ U) (r : B →+ U) (m : G →+ U)
+    (σ : U →+ V) (q : B →+ V) (l : G →+ V) (i : V →+ W)
+    (hr : Function.Surjective r) (hq : ∀ b, σ (r b) = q b) (hl : ∀ b, σ (m b) = l b) :
+    SpecializationPrescription p r m (i.comp q) (i.comp l) where
+  hom := i.comp (σ.comp p)
+  onLift a b e := congrArg i ((congrArg σ e.symm).trans (hq b))
+  onRep a b e := congrArg i ((congrArg σ e).trans (hl b))
+  existsLift a := by
+    obtain ⟨b,hb⟩ := hr (p a)
+    exact ⟨b,hb,congrArg i ((congrArg σ hb.symm).trans (hq b))⟩
+end HomLaws
+
 namespace NormalDeformation
 variable {F : Type u} [Field F] {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X]
   (base : X ⟶ Spec (CommRingCat.of F)) [LocallyOfFiniteType base] (I : X.IdealSheafData)
@@ -61,13 +88,11 @@ local notation "s" => scalarLineSection (timeSection I)
 local notation "hO" => scalarLineRankOne (X := T)
 local notation "ιD" => sectionZeroImmersion hO s
 
-local instance totalNoeth : AlgebraicGeometry.IsNoetherian T := by
+instance globalDeformation_noetherian : AlgebraicGeometry.IsNoetherian T := by
   have := LocallyOfFiniteType.isLocallyNoetherian (globalToOriginal I)
   have : CompactSpace T := (quasiCompact_iff_compactSpace (globalToOriginal I)).mp inferInstance
   exact {}
 
-local instance : AlgebraicGeometry.IsNoetherian C := noetherian_of_immersion (ιC)
-local instance productNoeth : AlgebraicGeometry.IsNoetherian U := productNoetherian (⊥ : X.IdealSheafData) base
 
 omit [LocallyOfFiniteType base] in
 theorem zero_range_product : Set.range (ιD) = (Set.range (j))ᶜ := by
@@ -95,6 +120,7 @@ theorem productChowSpecialization_restrict (δ : CycleDimensionFunction T) (n : 
   apply congrArg ((toConeChow I δ n) : _ → _)
   exact openPrincipalChowSpecialization_restrict _ _ _ _ _ _ _
 
+omit [AlgebraicGeometry.IsNoetherian X] [LocallyOfFiniteType base] in
 @[reassoc (attr := simp)]
 theorem productInclusion_toOriginal : (j) ≫ globalToOriginal I = pullback.fst base (torusBase F) := by
   change ((puncturedProductIso base I).inv ≫ _) ≫ _ = _
@@ -121,47 +147,43 @@ def intrinsicConeGrading (n : ℤ) :
   rw [ofField_onClosed]
   exact AddMonoidHom.id _
 
+/-- The specialization and its evaluation rules originate from the same supported descent. -/
+def normalConeSpecializationPrescription (n : ℤ) :=
+  SpecializationPrescription.ofDescent (pullToPunctured base I n) (openChowRestrict (j) (Δ) (n+1))
+    (QuotientAddGroup.mk' (rationalEquivalences ((Δ).onOpen (j)) (n+1)))
+    (productChowSpecialization base I (Δ) n) ((toConeChow I (Δ) n).comp
+      (SingularTame.principalSupportChowCap (timeSection I) (sT) (Δ) n))
+    (productCycleSpecialization I base (Δ) n) (intrinsicConeGrading base I n)
+    (openChowRestrict_surjective (j) (Δ) (n+1))
+    (productChowSpecialization_restrict base I (Δ) n) (productChowSpecialization_mk base I (Δ) n)
+
 /-- Fulton, Intersection Theory, §5.2. The specialization CH_n(X) → CH_n(C_Z X)
 for every closed subscheme Z of a finite type scheme over a field. Neither the
 center nor the ambient scheme is assumed reduced, smooth or equidimensional. -/
-def specializationToNormalCone (n : ℤ) :
+abbrev specializationToNormalCone (n : ℤ) :
     ChowGroup (.ofField base) n →+ ChowGroup (.ofField ((ιC) ≫ sT)) n :=
-  (intrinsicConeGrading base I n).comp ((productChowSpecialization base I (Δ) n).comp (pullToPunctured base I n))
+  (normalConeSpecializationPrescription base I n).hom
 
 /-- Intersect an ambient Chow class with the time-zero Cartier divisor, as a
 class supported on the geometric normal cone with its intrinsic field grading. -/
-def specializeAmbientClass (n : ℤ) :
+abbrev specializeAmbientClass (n : ℤ) :
     ChowGroup (Δ) (n+1) →+ ChowGroup (.ofField ((ιC) ≫ sT)) n :=
   (intrinsicConeGrading base I n).comp ((toConeChow I (Δ) n).comp
     (SingularTame.principalSupportChowCap (timeSection I) (sT) (Δ) n))
 
 /-- Fulton's lift prescription: *every* lift of the flat pullback computes the
 same specialization in the Chow group of the cone, not only its pushforward. -/
-theorem specializationToNormalCone_of_lift (n : ℤ) (a : ChowGroup (.ofField base) n)
-    (b : ChowGroup (Δ) (n+1))
-    (hb : openChowRestrict (j) (Δ) (n+1) b = pullToPunctured base I n a) :
-    specializationToNormalCone base I n a = specializeAmbientClass base I n b := by
-  rw [specializationToNormalCone,specializeAmbientClass,AddMonoidHom.comp_apply,
-    AddMonoidHom.comp_apply,AddMonoidHom.comp_apply,AddMonoidHom.comp_apply,← hb,
-    productChowSpecialization_restrict]
-
-/-- Existence of a lift in the integral Chow group of the *whole* deformation,
-together with the value of the specialization inside the normal cone. -/
-theorem specializationToNormalCone_exists_lift (n : ℤ) (a : ChowGroup (.ofField base) n) :
-    ∃ b : ChowGroup (Δ) (n+1), openChowRestrict (j) (Δ) (n+1) b = pullToPunctured base I n a ∧
-      specializationToNormalCone base I n a = specializeAmbientClass base I n b := by
-  obtain ⟨b,hb⟩ := openChowRestrict_surjective (j) (Δ) (n+1) (pullToPunctured base I n a)
-  exact ⟨b,hb,specializationToNormalCone_of_lift base I n a b hb⟩
+abbrev specializationToNormalCone_of_lift (n : ℤ) :=
+  (normalConeSpecializationPrescription base I n).onLift
 
 /-- A cycle representative on the punctured product specializes by taking the
 closures of its irreducible components and cutting them by the actual parameter. -/
-theorem specializationToNormalCone_of_productRepresentative (n : ℤ) (a : ChowGroup (.ofField base) n)
-    (b : degreeCycles ((Δ).onOpen (j)) (n+1))
-    (hb : pullToPunctured base I n a = QuotientAddGroup.mk b) :
-    specializationToNormalCone base I n a =
-      intrinsicConeGrading base I n (productCycleSpecialization I base (Δ) n b) := by
-  rw [specializationToNormalCone,AddMonoidHom.comp_apply,AddMonoidHom.comp_apply,hb,
-    productChowSpecialization_mk]
+abbrev specializationToNormalCone_of_productRepresentative (n : ℤ) :=
+  (normalConeSpecializationPrescription base I n).onRep
+
+/-- Every class admits a whole-family lift that computes the supported cut. -/
+abbrev specializationToNormalCone_exists_lift (n : ℤ) :=
+  (normalConeSpecializationPrescription base I n).existsLift
 
 end NormalDeformation
 end TruthMines.Core.Geometry.EtaleMotives

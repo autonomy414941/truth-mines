@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
+public import TruthMines.Core.Geometry.EtaleMotives.CurveAlgebraicConstants
 public import TruthMines.Core.Geometry.EtaleMotives.IntrinsicCartierBalance
 public import TruthMines.Core.Geometry.EtaleMotives.GeometricFlagResidue
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
@@ -40,11 +41,11 @@ theorem affine_order_in_field (p : PrimeSpectrum R) (hp : p.asIdeal.height = 1) 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (CommRingCat.of k))
   [LocallyOfFiniteType s]
 
-/-- The structural scalar map into the scheme's native stalk. -/
-def stalkScalarMap (z : X) : k →+* X.presheaf.stalk z :=
-  (s.stalkMap z).hom.comp (StructureSheaf.toStalk (CommRingCat.of k) (s z)).hom
-
-theorem stalkScalarMap_essentiallyFiniteType (z : X) : (stalkScalarMap s z).EssFiniteType := by
+theorem stalkScalar_essentiallyFiniteType (z : X) : (ChowPush.stalkScalar s z).hom.EssFiniteType := by
+  have eq : ChowPush.stalkScalar s z = StructureSheaf.toStalk (CommRingCat.of k) (s z) ≫ s.stalkMap z := by
+    apply Spec.map_inj.mp
+    rw [ChowPush.specMap_stalkScalar,Spec.map_comp,← Spec.fromSpecStalk_eq',Scheme.SpecMap_stalkMap_fromSpecStalk]
+  rw [eq]
   let p := s z
   let S := (Spec (CommRingCat.of k)).presheaf.stalk p
   letI : Algebra k S := (StructureSheaf.toStalk (CommRingCat.of k) p).hom.toAlgebra
@@ -62,8 +63,8 @@ sum is taken on curves contained in the principal Cartier support. -/
 theorem stalk_principal_balance (z : X) (hz : coheight z = 2)
     (a : X.presheaf.stalk z) (ha : a ≠ 0) (f : X.functionFieldˣ) :
     let R := X.presheaf.stalk z
-    letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-    letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
+    letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+    letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
     let hd : ringKrullDim R = 2 := by rw [ringKrullDim_stalk_eq_coheight,hz]; rfl
     let g := Units.mk0 (algebraMap R X.functionField a)
       ((map_ne_zero_iff _ (IsFractionRing.injective R X.functionField)).mpr ha)
@@ -72,8 +73,8 @@ theorem stalk_principal_balance (z : X) (hz : coheight z = 2)
       ((Ring.ord (R ⧸ p.asIdeal) (Ideal.Quotient.mk p.asIdeal a)).toNat : ℤ) else 0) =
       -(∑ᶠ p : PrimeSpectrum R, if a ∈ p.asIdeal then surfaceFlag k R hd p g f else 0) := by
   let R := X.presheaf.stalk z
-  letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-  letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
+  letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+  letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
   have hd : ringKrullDim R = 2 := by rw [ringKrullDim_stalk_eq_coheight,hz]; rfl
   apply Eq.trans _ (intrinsic_principal_balance k R X.functionField hd a f ha)
   apply finsum_congr

@@ -48,8 +48,8 @@ theorem verticalCurveCycle_zero_of_not_specializes (t : Γ(X,⊤)) (a b : X.func
 theorem verticalCurveCycle_flag (t : Γ(X,⊤)) (a b : X.functionFieldˣ) (z : X) (hz : coheight z = 2)
     (p : PrimeSpectrum (X.presheaf.stalk z)) :
     let R := X.presheaf.stalk z
-    letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-    letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
+    letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+    letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
     let hd : ringKrullDim R = 2 := by rw [ringKrullDim_stalk_eq_coheight,hz]; rfl
     verticalCurveCycle s t a b (X.fromSpecStalk z p) z =
       if X.presheaf.germ ⊤ z trivial t ∈ p.asIdeal then surfaceFlag k R hd p a b else 0 := by
@@ -63,8 +63,8 @@ theorem verticalCurveCycle_flag (t : Γ(X,⊤)) (a b : X.functionFieldˣ) (z : X
   have H (z' : X) (hz' : z' = W.inclusion w) (q : PrimeSpectrum (X.presheaf.stalk z'))
       (hq : X.fromSpecStalk z' q = x) (hz₂ : coheight z' = 2) :
       let R := X.presheaf.stalk z'
-      letI : Algebra k R := (stalkScalarMap s z').toAlgebra
-      letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z'
+      letI : Algebra k R := (ChowPush.stalkScalar s z').hom.toAlgebra
+      letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z'
       let hd : ringKrullDim R = 2 := by rw [ringKrullDim_stalk_eq_coheight,hz₂]; rfl
       verticalCurveCycle s t a b x z' =
         if X.presheaf.germ ⊤ z' trivial t ∈ q.asIdeal then surfaceFlag k R hd q a b else 0 := by
@@ -90,8 +90,8 @@ theorem verticalCurveCycle_flag (t : Γ(X,⊤)) (a b : X.functionFieldˣ) (z : X
 /-- The geometric global sum at a height-two center can be read on the actual stalk. -/
 theorem verticalCurveCycle_sum_at (t : Γ(X,⊤)) (a b : X.functionFieldˣ) (z : X) (hz : coheight z = 2) :
     let R := X.presheaf.stalk z
-    letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-    letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
+    letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+    letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
     let hd : ringKrullDim R = 2 := by rw [ringKrullDim_stalk_eq_coheight,hz]; rfl
     (∑ᶠ x : X, verticalCurveCycle s t a b x z) =
       ∑ᶠ p : PrimeSpectrum R, if X.presheaf.germ ⊤ z trivial t ∈ p.asIdeal then surfaceFlag k R hd p a b else 0 := by

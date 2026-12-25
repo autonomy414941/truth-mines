@@ -2,6 +2,7 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.ScalarSupportRepresentative
 public import TruthMines.Core.Geometry.EtaleMotives.ScalarCutClosed
+public import TruthMines.Core.Geometry.EtaleMotives.ConstantLineChowCap
 public import TruthMines.Core.Geometry.EtaleMotives.PrincipalSupportRelation
 
 /-! # The supported intersection by a regular function descends to integral Chow groups -/
@@ -140,5 +141,17 @@ theorem principalSupportChowCap_self (δ : CycleDimensionFunction X) (n : ℤ) :
   induction a using QuotientAddGroup.induction_on with
   | _ c =>
     exact DFunLike.congr_fun (zeroSupportCycleCap_self_of_frame hO v δ n (schemeUnitPullback j).symm) c
+
+/-- Forgetting support instead gives the first Chern class of the trivial line,
+hence zero on the ambient Chow group. This is distinct from self-intersection. -/
+theorem principalSupportChowCap_push (δ : CycleDimensionFunction X) (n : ℤ) :
+    (closedChowPush j δ n).comp (principalSupportChowCap t s δ n) = 0 := by
+  apply AddMonoidHom.ext
+  intro a
+  induction a using QuotientAddGroup.induction_on with
+  | _ c =>
+    have eq := (zeroSupportCycleCap_push hO v δ n).trans
+      (lineBundleCapCycles_of_globalFrame δ n (Iso.refl (SheafOfModules.unit X.ringCatSheaf)))
+    exact DFunLike.congr_fun eq c
 
 end TruthMines.Core.Geometry.EtaleMotives.SingularTame

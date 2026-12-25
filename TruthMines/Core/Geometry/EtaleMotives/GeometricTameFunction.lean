@@ -21,8 +21,8 @@ theorem prime_stalk_height (x : X) (hx : coheight x = 1) :
 codimension-two center on it. The first boundary uses *all* normalization branches. -/
 def schemeTameFunction (x : X) (hx : coheight x = 1) (a b : X.functionFieldˣ) : (X.residueField x)ˣ := by
   let S := X.presheaf.stalk x
-  letI : Algebra k S := (stalkScalarMap s x).toAlgebra
-  letI : Algebra.EssFiniteType k S := stalkScalarMap_essentiallyFiniteType s x
+  letI : Algebra k S := (ChowPush.stalkScalar s x).hom.toAlgebra
+  letI : Algebra.EssFiniteType k S := stalkScalar_essentiallyFiniteType s x
   exact closedTameFunction k S X.functionField (prime_stalk_height x hx) a b
 
 /-- Every specialization reads back the same prime-divisor tame function. On scalars
@@ -31,8 +31,8 @@ theorem stalk_symbol_eq_scheme_function (z : X) (p : PrimeSpectrum (X.presheaf.s
     (hp : p.asIdeal.height = 1) (x : X) (he : X.fromSpecStalk z p = x) (h : x ⤳ z)
     (a b : X.functionFieldˣ) :
     let R := X.presheaf.stalk z
-    letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-    letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
+    letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+    letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
     let hx : coheight x = 1 := he ▸ (stalkFlag_coheight z p).trans hp
     ∃ e : p.asIdeal.ResidueField ≃+* X.residueField x,
       (∀ r : R, e (algebraMap R p.asIdeal.ResidueField r) =
@@ -47,10 +47,10 @@ theorem stalk_symbol_eq_scheme_function (z : X) (p : PrimeSpectrum (X.presheaf.s
     { stalkFlagEquiv z p with commutes' := stalkFlagEquiv_specializes z p }
   letI : IsLocalization.AtPrime S p.asIdeal := IsLocalization.isLocalization_of_algEquiv _ e.symm
   letI : IsScalarTower R S X.functionField := IsScalarTower.of_algebraMap_eq (fun r ↦ (generize_algebraMap h r).symm)
-  letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-  letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
-  letI : Algebra k S := (stalkScalarMap s _).toAlgebra
-  letI : Algebra.EssFiniteType k S := stalkScalarMap_essentiallyFiniteType s _
+  letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+  letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
+  letI : Algebra k S := (ChowPush.stalkScalar s _).hom.toAlgebra
+  letI : Algebra.EssFiniteType k S := stalkScalar_essentiallyFiniteType s _
   exact prime_restriction_to_closed_function k p hp a b (prime_stalk_height _ ((stalkFlag_coheight z p).trans hp))
 
 /-- At the generic point the residue field is the actual rational function field.
@@ -76,8 +76,8 @@ theorem surfaceFlag_eq_primeCurve_order [AlgebraicGeometry.IsNoetherian X]
     (hx : coheight (W.inclusion (genericPoint W.carrier)) = 1) (a b : X.functionFieldˣ) :
     let z := W.inclusion w
     let R := X.presheaf.stalk z
-    letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-    letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
+    letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+    letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
     let hd : ringKrullDim R = 2 := by rw [ringKrullDim_stalk_eq_coheight,hz]; rfl
     surfaceFlag k R hd (stalkKernelPrime W.inclusion w) a b =
       W.carrier.ord (primeCurveTameFunction s W hx a b).val w := by
@@ -88,8 +88,8 @@ theorem surfaceFlag_eq_primeCurve_order [AlgebraicGeometry.IsNoetherian X]
   let hη := (genericPoint_spec W.carrier).specializes (Set.mem_univ w)
   let h := i.base.hom.map_specializes hη
   let p := stalkKernelPrime i w
-  letI : Algebra k R := (stalkScalarMap s z).toAlgebra
-  letI : Algebra.EssFiniteType k R := stalkScalarMap_essentiallyFiniteType s z
+  letI : Algebra k R := (ChowPush.stalkScalar s z).hom.toAlgebra
+  letI : Algebra.EssFiniteType k R := stalkScalar_essentiallyFiniteType s z
   have hp : p.asIdeal.height = 1 := by rw [← stalkFlag_coheight z p,stalkKernelPrime_point]; exact hx
   have hd : ringKrullDim R = 2 := by rw [ringKrullDim_stalk_eq_coheight,hz]; rfl
   obtain ⟨e,he,ht⟩ := stalk_symbol_eq_scheme_function s z p hp (i η) (stalkKernelPrime_point i w) h a b

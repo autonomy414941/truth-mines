@@ -67,7 +67,7 @@ theorem coneTimeZeroIso_hom_fac : (coneTimeZeroIso I).hom ≫ ιD = ιC :=
 theorem coneTimeZeroIso_inv_fac : (coneTimeZeroIso I).inv ≫ ιC = ιD := by
   rw [← coneTimeZeroIso_hom_fac I, Iso.inv_hom_id_assoc]
 
-local instance coneNoetherian : AlgebraicGeometry.IsNoetherian C := noetherian_of_immersion ιC
+instance coneNoetherian : AlgebraicGeometry.IsNoetherian C := noetherian_of_immersion ιC
 local instance puncturedNoetherian : AlgebraicGeometry.IsNoetherian U := noetherian_of_immersion j
 
 /-- Transport from the zero-scheme presentation to the genuine normal cone, preserving
@@ -120,25 +120,18 @@ theorem cone_range_product_complement :
     Scheme.Pullback.range_fst,range_origin_compl_torus]
   rfl
 
-include I in
-theorem productNoetherian : AlgebraicGeometry.IsNoetherian (pullback base (torusBase F)) :=
-  noetherian_of_immersion (productInclusion I base)
+variable [AlgebraicGeometry.IsNoetherian (pullback base (torusBase F))]
 
 /-- Integral cycles on the real punctured product specialize to Chow classes on the
 scheme-theoretic normal cone. The source is cycles and the target is Chow. -/
 def productCycleSpecialization (δ : CycleDimensionFunction T) (n : ℤ) :
-    letI := productNoetherian I base
     degreeCycles (δ.onOpen (productInclusion I base)) (n+1) →+ ChowGroup (δ.onClosed ιC) n :=
-  by
-    letI := productNoetherian I base
-    exact (toConeChow I δ n).comp (openSectionCycleSpecialization (productInclusion I base) hO s δ n)
+  (toConeChow I δ n).comp (openSectionCycleSpecialization (productInclusion I base) hO s δ n)
 
 theorem productCycleSpecialization_restrict (δ : CycleDimensionFunction T) (n : ℤ)
     (a : degreeCycles δ (n+1)) :
-    letI := productNoetherian I base
     productCycleSpecialization I base δ n (openGradedRestrict (productInclusion I base) δ (n+1) a) =
       timeCycleCap I δ n a := by
-  letI := productNoetherian I base
   apply congrArg ((toConeChow I δ n) : _ → _)
   apply openSectionCycleSpecialization_restrict
   · rw [← coneTimeZeroIso_inv_fac I]

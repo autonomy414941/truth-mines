@@ -48,6 +48,18 @@ instance torusBase_lft : LocallyOfFiniteType (torusBase F) := by
 instance torusBase_flat : AlgebraicGeometry.Flat (torusBase F) := by
   rw [← torus_factor F]; infer_instance
 
+instance torusBase_quasiCompact : QuasiCompact (torusBase F) := by
+  dsimp only [torusBase]
+  infer_instance
+
+/-- The Noetherianity of the punctured product is independent of any deformation ideal. -/
+instance torusProduct_noetherian {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] (s : X ⟶ S) :
+    AlgebraicGeometry.IsNoetherian (pullback s (torusBase F)) := by
+  let π := pullback.fst s (torusBase F)
+  have := LocallyOfFiniteType.isLocallyNoetherian π
+  have : CompactSpace (↑(pullback s (torusBase F) : Scheme.{u})) := (quasiCompact_iff_compactSpace π).mp inferInstance
+  exact {}
+
 theorem torusBase_pureOne : FibersOfPureDimension (torusBase F) 1 := by
   have h := FibersOfPureDimension.comp (torusInclusion F ≫ (polynomialLineIso F).hom) q
     (affineLine_pureOne oneVar S) (ChowPush.quasiFinite_pureDimension_zero _)
