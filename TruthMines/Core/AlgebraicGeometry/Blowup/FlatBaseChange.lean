@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.AlgebraicGeometry.Blowup.Affine
+public import TruthMines.Core.AlgebraicGeometry.Blowup.AffineUniversal
 
 /-! # Flat base change of the Rees blowup
 
@@ -63,6 +63,33 @@ theorem compare_projection {S : Type u} [CommRing S] (f : R →+* S) :
       blowupProjection (I.map f) ≫ Spec.map (CommRingCat.ofHom f) :=
   (universal I _ ((cartierTest_base_comp I f _).mp (exceptional_cartier (I.map f)))).choose_spec.1
 
+/-- A test for a cartesian square by terminality: lift the actual fibre
+product back, use uniqueness over each base to verify the two inverse
+equations. This is used for both affine and global flat base change. -/
+theorem cartesian_of_terminal_lifts {A B X Y : Scheme.{u}}
+    {i : A ⟶ B} {a : A ⟶ Y} {b : B ⟶ X} {y : Y ⟶ X} (w : i ≫ b = a ≫ y)
+    (hlift : ∃ r : pullback b y ⟶ A, r ≫ a = pullback.snd b y)
+    (hun : ∀ {g h : pullback b y ⟶ B}, g ≫ b = pullback.fst b y ≫ b →
+      h ≫ b = pullback.fst b y ≫ b → g = h)
+    (hid : ∀ g : A ⟶ A, g ≫ a = a → g = 𝟙 A) : IsPullback i a b y := by
+  obtain ⟨back,hback⟩ := hlift
+  let toT := pullback.lift i a w
+  have eq : back ≫ i = pullback.fst b y := hun
+    (by rw [Category.assoc,w,←Category.assoc,hback]; exact pullback.condition.symm) rfl
+  let e : pullback b y ≅ A :=
+    { hom := back
+      inv := toT
+      hom_inv_id := by
+        apply pullback.hom_ext
+        · simpa only [Category.assoc,toT,pullback.lift_fst,Category.id_comp] using eq
+        · simpa only [Category.assoc,toT,pullback.lift_snd,Category.id_comp] using hback
+      inv_hom_id := hid _ (by rw [Category.assoc,hback]; exact pullback.lift_snd ..) }
+  apply (IsPullback.of_hasPullback b y).of_iso e (Iso.refl _) (Iso.refl _) (Iso.refl _)
+  · exact (Category.comp_id _).trans eq.symm
+  · exact (Category.comp_id _).trans hback.symm
+  · simp
+  · simp
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Stacks 31.33.3: the genuine Rees blowup commutes with any flat
 change of affine base, with arbitrary centre. -/
@@ -80,26 +107,9 @@ theorem cartesian_of_flat {S : Type u} [CommRing S] (f : R →+* S) (hf : f.Flat
   have h1 : CartierTest I (q ≫ π) := (exceptional_cartier I).comp_flat I q
   have eq : q ≫ π = p ≫ σ := pullback.condition
   have h2 : CartierTest B p := (cartierTest_base_comp I f p).mpr (eq ▸ h1)
-  obtain ⟨back,hback,unique⟩ := universal B p h2
-  let toT : overAffine B ⟶ T := pullback.lift (compare I f) (blowupProjection B) (compare_projection I f)
-  have hq' : toT ≫ q = compare I f := pullback.lift_fst ..
-  have hp' : toT ≫ p = blowupProjection B := pullback.lift_snd ..
-  have rightQ : back ≫ compare I f = q := (universal I _ h1).unique
-    (by rw [Category.assoc,compare_projection,←Category.assoc,hback]; exact eq.symm) rfl
-  let e : T ≅ overAffine B :=
-    { hom := back
-      inv := toT
-      hom_inv_id := by
-        apply pullback.hom_ext
-        · exact (Category.assoc _ _ _).trans ((congrArg (back ≫ ·) hq').trans (rightQ.trans (Category.id_comp q).symm))
-        · exact (Category.assoc _ _ _).trans ((congrArg (back ≫ ·) hp').trans (hback.trans (Category.id_comp p).symm))
-      inv_hom_id := (universal B _ (exceptional_cartier B)).unique
-        ((Category.assoc _ _ _).trans ((congrArg (toT ≫ ·) hback).trans hp')) (Category.id_comp _) }
-  apply (IsPullback.of_hasPullback π σ).of_iso e (Iso.refl _) (Iso.refl _) (Iso.refl _)
-  · exact (Category.comp_id _).trans rightQ.symm
-  · exact (Category.comp_id _).trans hback.symm
-  · simp [π]
-  · simp [σ]
+  apply cartesian_of_terminal_lifts (compare_projection I f) (universal B p h2).exists
+  · exact (universal I _ h1).unique
+  · intro g hg; exact (universal B _ (exceptional_cartier B)).unique hg (Category.id_comp _)
 
 /-- The canonical comparison when the extended ideal is named in advance. -/
 def compareTo {S : Type u} [CommRing S] (f : R →+* S) (J : Ideal S) (e : I.map f = J) :
