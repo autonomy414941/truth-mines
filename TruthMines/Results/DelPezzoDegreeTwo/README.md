@@ -84,7 +84,7 @@ is ineffective and the implied constant depends on $F$ and $\varepsilon$.
   [`card_sum_three_fourth_powers_eq_square_le`](FermatDoublePlane.lean) establishes the optimal
   exponent $1 + \varepsilon$ for this unrestricted integer count.
 * **Smooth cubic surfaces ($d = 3$) and shared relative-Jacobian machinery:**
-  [`CubicSurfaces.manin_upper`](../../CubicSurfaces/Projective.lean) settled $d = 3$ in
+  [`CubicSurfaces.manin_upper`](../CubicSurfaces/Solution.lean) settled $d = 3$ in
   $\mathbb P^3$; here $d = 2$ is a weighted double cover of $\mathbb P^2$ whose fiber over
   every non-bitangent rational line in $\mathbb P^2$ is a genus-$1$ (or non-split singular)
   curve $y^2 = F|_\ell(u)$ rather than three collinear points in $\mathbb P^3$. While the
