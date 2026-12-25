@@ -2,8 +2,8 @@
 
 This directory contains `TruthMines/Core` infrastructure for rational elliptic-curve local Euler
 factors, additive and primitive Dirichlet twists of weight-two cusp forms, Mazur–Tate elements,
-and the analytic continuation, functional equation, and root-number parity of weight-two
-cusp-form L-functions.
+Iwasawa cyclotomic coordinates and Amice Mellin transforms on `ℤ_[p]ˣ`, and the analytic
+continuation, functional equation, and root-number parity of weight-two cusp-form L-functions.
 
 ## Analytic Continuation, Functional Equation, and Root-Number Parity
 
@@ -90,6 +90,14 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
 - `OrdinarySymbolMeasure.lean`, `OrdinaryCharacterInterpolation.lean`, `MazurTateElements.lean`,
   `MazurTateFricke.lean`, `MazurTateParity.lean`: ordinary modular-symbol measures and Mazur–Tate
   elements.
+- `CyclotomicCoordinate.lean`, `UnitsMellin.lean`: standalone Iwasawa cyclotomic coordinates on
+  principal `p`-adic units (`bijective_principalHom`, `principalMulEquiv`, `principalHomeomorph`,
+  `generator_topologically_generates`, handling both odd `p` with `γ = 1 + p` and `p = 2` with
+  `γ = 5`), convergent character evaluation of Mathlib's Amice transform
+  (`hasSum_amiceTransform_character`), compactness and clopen coset charts on `ℤ_[p]ˣ`
+  (`residueHomeomorph`, `compactSpace_units`), and the Amice power-series Mellin transform formula
+  for continuous multiplicative characters on `ℤ_[p]ˣ` (`residueMeasure`, `hasSum_residueAmice`,
+  `mellin_eq_sum_residueAmice`).
 
 ## References
 
@@ -107,3 +115,16 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
   §§14.5, 14.7–14.8 (Hecke `L`-functions, root numbers, and Dirichlet twists:
   `rootNumber_parity_of_fricke`, `twistedFrickeRootNumber_quadratic`,
   `twisted_rootNumber_parity_of_quadratic`).
+- J.-P. Serre, *A Course in Arithmetic*, GTM 7, Springer (1973), Ch. II, §3.3, Proposition 8
+  (principal-unit structure of `ℤ_[p]ˣ`: `bijective_principalHom`, `principalMulEquiv`,
+  `generator_topologically_generates`).
+- L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., GTM 83, Springer (1997),
+  §§5.1, 7.1, 12.1 (cyclotomic coordinates on `ℤ_[p]ˣ` and power-series representation of
+  `p`-adic measures: `bijective_principalHom`, `hasSum_amiceTransform_character`,
+  `mellin_eq_sum_residueAmice`).
+- Y. Amice, *Interpolation p-adique*, Bull. Soc. Math. France 92 (1964), 117–180, and P. Colmez,
+  *Fonctions d'une variable p-adique*, Astérisque 330 (2010), §II.2 (Amice transform character
+  evaluation: `hasSum_amiceTransform_character`).
+- B. Mazur, J. Tate, and J. Teitelbaum, *On p-adic analogues of the conjectures of Birch and
+  Swinnerton-Dyer*, Invent. Math. 84 (1986), §§I.11–I.13 (Mellin transform of a `p`-adic measure on
+  `ℤ_[p]ˣ` by residue cosets: `hasSum_residueAmice`, `mellin_eq_sum_residueAmice`).
