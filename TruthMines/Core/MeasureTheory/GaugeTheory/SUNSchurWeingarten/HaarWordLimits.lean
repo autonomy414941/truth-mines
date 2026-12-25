@@ -72,16 +72,6 @@ theorem HaarMomentLimit.sub {F G : ∀ n : ℕ, UN (n+1)→ℂ} {l m : ℂ}
   · filter_upwards [hF.2,hG.2] with ω hω iω
     exact hω.sub iω
 
-theorem continuous_list_sum {α : Type*} {n : ℕ} (w : List α) (F : α→UN (n+1)→ℂ)
-    (hF : ∀ a∈w, Continuous (F a)) :
-    Continuous (fun g => (w.map fun a => F a g).sum) := by
-  induction w with
-  | nil => exact continuous_const
-  | cons a w ih =>
-    have h := hF a (List.mem_cons_self)
-    have hw := ih (fun b hb => hF b (List.mem_cons_of_mem _ hb))
-    exact h.add hw
-
 theorem exists_haarMomentLimit_list_sum {α : Type*}
     (w : List α) (F : α→∀ n : ℕ, UN (n+1)→ℂ)
     (hC : ∀ a∈w, ∀ n, Continuous (F a n))
@@ -94,7 +84,7 @@ theorem exists_haarMomentLimit_list_sum {α : Type*}
     obtain ⟨m,hm⟩ := ih (fun b hb => hC b (List.mem_cons_of_mem _ hb))
       (fun b hb => hL b (List.mem_cons_of_mem _ hb))
     exact ⟨l+m,hl.add hm (hC a (List.mem_cons_self))
-      (fun n => continuous_list_sum w (fun b => F b n)
+      (fun n => continuous_list_sum (f := fun b => F b n) w
         (fun b hb => hC b (List.mem_cons_of_mem _ hb) n))⟩
 
 variable {S T : StarSubalgebra ℂ MatrixSequence}
@@ -116,21 +106,15 @@ def pairWordMoment (w : List (S×T)) (n : ℕ) (g : UN (n+1)) : ℂ :=
 def centeredWordMoment (w : List (S×T)) (n : ℕ) (g : UN (n+1)) : ℂ :=
   matrixMean (w.map fun p => evaluateCenteredPair p n g).prod
 
-theorem continuous_conjBlock_adjoint (n : ℕ) :
-    Continuous (fun g : UN (n+1) => g.valᴴ) := by
-  apply continuous_matrix
-  intro i j
-  exact continuous_star.comp ((continuous_apply i).comp ((continuous_apply j).comp continuous_subtype_val))
-
 theorem continuous_evaluatePair (p : S×T) (n : ℕ) :
     Continuous (evaluatePair p n) :=
   ((continuous_const.mul continuous_subtype_val).mul continuous_const).mul
-    (continuous_conjBlock_adjoint n)
+    (continuous_subtype_val.matrix_conjTranspose)
 
 theorem continuous_evaluateCenteredPair (p : S×T) (n : ℕ) :
     Continuous (evaluateCenteredPair p n) :=
   ((continuous_const.mul continuous_subtype_val).mul continuous_const).mul
-    (continuous_conjBlock_adjoint n)
+    (continuous_subtype_val.matrix_conjTranspose)
 
 theorem continuous_matrixMean (n : ℕ) :
     Continuous (matrixMean (n:=n)) := by
@@ -140,9 +124,8 @@ theorem continuous_matrixMean (n : ℕ) :
 
 theorem continuous_pairWordMatrix (w : List (S×T)) (n : ℕ) :
     Continuous (pairWordMatrix w n) := by
-  induction w with
-  | nil => exact continuous_const
-  | cons p w ih => exact (continuous_evaluatePair p n).mul ih
+  exact continuous_list_prod (f := fun p => evaluatePair p n) w
+    (fun p _ => continuous_evaluatePair p n)
 
 theorem continuous_pairWordMoment (w : List (S×T)) (n : ℕ) :
     Continuous (pairWordMoment w n) :=
@@ -151,9 +134,8 @@ theorem continuous_pairWordMoment (w : List (S×T)) (n : ℕ) :
 theorem continuous_centeredWordMoment (w : List (S×T)) (n : ℕ) :
     Continuous (centeredWordMoment w n) := by
   apply (continuous_matrixMean n).comp
-  induction w with
-  | nil => exact continuous_const
-  | cons p w ih => exact (continuous_evaluateCenteredPair p n).mul ih
+  exact continuous_list_prod (f := fun p => evaluateCenteredPair p n) w
+    (fun p _ => continuous_evaluateCenteredPair p n)
 
 /-- A nonempty centered pair word is a genuine cyclic trace of its ordinary
 ordered product, not an auxiliary trace approximation. -/

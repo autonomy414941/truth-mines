@@ -62,7 +62,7 @@ theorem frobenius_sq_eq_trace_re {n : ℕ} (A : RankMatrix n) :
     complex_star_mul_eq_norm_sq,Complex.re_sum,Complex.ofReal_re]
   rw [Finset.sum_comm]
 
-theorem frobenius_one_sq (n : ℕ) : ‖(1:RankMatrix n)‖^2=(n+1:ℕ) := by
+private theorem frobenius_one_sq (n : ℕ) : ‖(1:RankMatrix n)‖^2=(n+1:ℕ) := by
   rw [frobenius_sq_eq_trace_re,Matrix.conjTranspose_one,one_mul,Matrix.trace_one,
     Fintype.card_fin,Complex.natCast_re]
 

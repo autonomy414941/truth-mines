@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.WeingartenFunction
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Data.Fintype.BigOperators
 
 /-! # Genuine permutation trace contractions and elementary cycle splicing. -/
 
@@ -43,12 +44,10 @@ theorem erasePerm_of_ne_pred (σ : Equiv.Perm I) (a : I) (x : Rem a)
     exact hx (σ.injective (h.trans (σ.apply_symm_apply a).symm))
   · exact fun h => x.property (σ.injective h)
 
-theorem pred_ne (σ : Equiv.Perm I) (a : I) (h : σ a≠a) : σ.symm a≠a := by
-  intro he
-  exact h ((congrArg σ he).symm.trans (σ.apply_symm_apply a))
-
 def predRem (σ : Equiv.Perm I) (a : I) (h : σ a≠a) : Rem a :=
-  ⟨σ.symm a,pred_ne σ a h⟩
+  ⟨σ.symm a,by
+    intro he
+    exact h ((congrArg σ he).symm.trans (σ.apply_symm_apply a))⟩
 
 theorem erasePerm_pred (σ : Equiv.Perm I) (a : I) (h : σ a≠a) :
     erasePerm σ a (predRem σ a h)=⟨σ a,h⟩ := by
@@ -64,11 +63,6 @@ private theorem funSplitAt_at_index (a : I) (v : J×(Rem a→J)) :
 private theorem funSplitAt_at_complement (a : I) (v : J×(Rem a→J)) (x : Rem a) :
     (Equiv.funSplitAt a J).symm v x=v.2 x := by
   simp [Equiv.funSplitAt_symm_apply,x.property]
-
-theorem prod_split {R : Type*} [CommMonoid R] (a : I) (f : I→R) :
-    (∏ i, f i)=f a*∏ j : Rem a, f j := by
-  rw [← Finset.prod_subtype (Finset.univ.erase a) (by intro x; simp) f]
-  exact (Finset.mul_prod_erase _ _ (mem_univ _)).symm
 
 def permTrace (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) : ℂ :=
   ∑ x : I→J, ∏ t, M t (x t) (x (σ t))
@@ -93,7 +87,7 @@ theorem permTrace_fixed (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) (a : I)
   have hprod (v : J×(Rem a→J)) :
       (∏ t, M t ((Equiv.funSplitAt a J).symm v t) ((Equiv.funSplitAt a J).symm v (σ t))) =
       M a v.1 v.1*(∏ t : Rem a, M t (v.2 t) (v.2 (erasePerm σ a t))) := by
-    rw [prod_split a,ha,funSplitAt_at_index]
+    rw [Fintype.prod_eq_mul_prod_subtype_ne _ a,ha,funSplitAt_at_index]
     congr 1
     apply Finset.prod_congr rfl
     intro t _
@@ -120,9 +114,9 @@ theorem permTrace_nonfixed (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) (a : I)
   have hprod (v : J×(Rem a→J)) :
       (∏ t, M t ((Equiv.funSplitAt a J).symm v t) ((Equiv.funSplitAt a J).symm v (σ t))) =
       (M p.val (v.2 p) v.1 * M a v.1 (v.2 q))*F v.2 := by
-    rw [prod_split a,funSplitAt_at_index]
+    rw [Fintype.prod_eq_mul_prod_subtype_ne _ a,funSplitAt_at_index]
     have hq : (Equiv.funSplitAt a J).symm v (σ a)=v.2 q := funSplitAt_at_complement a v q
-    rw [hq,prod_split p]
+    rw [hq,Fintype.prod_eq_mul_prod_subtype_ne _ p]
     have hp1 : (Equiv.funSplitAt a J).symm v p.val=v.2 p := funSplitAt_at_complement a v p
     have hp2 : σ p.val=a := σ.apply_symm_apply a
     rw [hp1,hp2,funSplitAt_at_index]
@@ -141,7 +135,7 @@ theorem permTrace_nonfixed (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) (a : I)
   unfold permTrace
   apply Finset.sum_congr rfl
   intro f _
-  rw [prod_split p]
+  rw [Fintype.prod_eq_mul_prod_subtype_ne _ p]
   have hp : T p=q := erasePerm_pred σ a h
   rw [hp,spliceMatrices,if_pos rfl]
   congr 1

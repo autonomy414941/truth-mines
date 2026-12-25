@@ -61,7 +61,7 @@ theorem contractionBound_fixed (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) (a :
     rw [he]
     exact t.property
   unfold contractionBound
-  rw [prod_split a]
+  rw [Fintype.prod_eq_mul_prod_subtype_ne _ a]
   unfold contractionFactor
   rw [if_pos h]
   congr 1
@@ -108,7 +108,7 @@ theorem contractionBound_splice_le (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) 
     · rw [if_pos hh,if_pos (he.mpr hh)]
     · rw [if_neg hh,if_neg (fun ht => hh (he.mp ht))]
   unfold contractionBound
-  rw [prod_split a,prod_split p,prod_split p]
+  rw [Fintype.prod_eq_mul_prod_subtype_ne _ a,Fintype.prod_eq_mul_prod_subtype_ne _ p,Fintype.prod_eq_mul_prod_subtype_ne _ p]
   have hai : contractionFactor M σ a=‖M a‖ := if_neg h
   have hpi : contractionFactor M σ p.val=‖M p.val‖ := if_neg hp
   rw [hai,hpi]
@@ -126,12 +126,6 @@ theorem contractionBound_splice_le (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) 
       mul_le_mul_of_nonneg_right hpB hnon
     _ = _ := by ring
 
-theorem card_rem_lt (a : I) : Fintype.card (Rem a)<Fintype.card I := by
-  have hh := Fintype.card_congr (Equiv.optionSubtypeNe a)
-  rw [Fintype.card_option] at hh
-  change Fintype.card (Rem a)+1=Fintype.card I at hh
-  omega
-
 private theorem norm_permTrace_le_aux (J : Type v) [Fintype J] [DecidableEq J] :
     ∀ (n : ℕ) (I : Type u) [Fintype I] [DecidableEq I], Fintype.card I=n →
       ∀ (M : I→Matrix J J ℂ) (σ : Equiv.Perm I), ‖permTrace M σ‖≤contractionBound M σ := by
@@ -143,7 +137,9 @@ private theorem norm_permTrace_le_aux (J : Type v) [Fintype J] [DecidableEq J] :
     · let := hI
       simp [permTrace,contractionBound]
     · let a : I := Classical.choice (not_isEmpty_iff.mp hI)
-      have hc : Fintype.card (Rem a)<n := by rw [← hn]; exact card_rem_lt a
+      have hc : Fintype.card (Rem a)<n := by
+        rw [← hn]
+        exact Fintype.card_subtype_lt (p := (· ≠ a)) (x := a) (not_not.mpr rfl)
       by_cases h : σ a=a
       · rw [permTrace_fixed M σ a h,norm_mul,contractionBound_fixed M σ a h]
         exact mul_le_mul_of_nonneg_left

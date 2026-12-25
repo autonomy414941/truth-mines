@@ -100,7 +100,7 @@ theorem pairWordMoment_limit (hU : HaarMarginals μ U) (hS : HasMarginalMoments 
       obtain ⟨z,hz⟩ := exists_haarMomentLimit_list_sum (properTerms w) weightedMoment
         (fun r _ => continuous_weightedMoment r) hp
       have hh := hc.sub hz (continuous_centeredWordMoment w)
-        (fun n => continuous_list_sum (properTerms w) (fun r => weightedMoment r n)
+        (fun n => continuous_list_sum (f := fun r => weightedMoment r n) (properTerms w)
           (fun r _ => continuous_weightedMoment r n))
       have he : pairWordMoment w=(fun n g => centeredWordMoment w n g -
           ((properTerms w).map fun r => weightedMoment r n g).sum) := by
@@ -241,7 +241,7 @@ private theorem haarMomentLimit_list_sum_zero {α : Type*} (w : List α)
       (ih (fun b hb => hC b (List.mem_cons_of_mem _ hb))
         (fun b hb => hL b (List.mem_cons_of_mem _ hb)))
       (hC a List.mem_cons_self)
-      (fun n => continuous_list_sum w (fun b => F b n)
+      (fun n => continuous_list_sum (f := fun b => F b n) w
         (fun b hb => hC b (List.mem_cons_of_mem _ hb) n))
     simpa only [zero_add,List.map_cons,List.sum_cons] using h
 
@@ -270,7 +270,7 @@ theorem alternating_centered_limit (hU : HaarMarginals μ U) (hS : HasMarginalMo
   have hz := haarMomentLimit_list_sum_zero (properTerms w) weightedMoment
     (fun r _ => continuous_weightedMoment r) hp
   have hh := hc.sub hz (continuous_centeredWordMoment w)
-    (fun n => continuous_list_sum (properTerms w) (fun r => weightedMoment r n)
+    (fun n => continuous_list_sum (f := fun r => weightedMoment r n) (properTerms w)
       (fun r _ => continuous_weightedMoment r n))
   have he : pairWordMoment w=(fun n g => centeredWordMoment w n g -
       ((properTerms w).map fun r => weightedMoment r n g).sum) := by
