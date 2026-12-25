@@ -286,6 +286,28 @@ References: Fulton, *Intersection Theory*, §§1.4, 1.7; Stacks Project
 [02S2](https://stacks.math.columbia.edu/tag/02S2), and
 [0AZ1](https://stacks.math.columbia.edu/tag/0AZ1).
 
+### Cartier projection formulas and numerical intersections with curves
+
+For finite-type schemes over any field, `ChowPush.proper_lineBundleCapCycles`
+and `ChowPush.flat_lineBundleCapCycles` prove the two projection formulas
+of [Stacks, §42.26](https://stacks.math.columbia.edu/tag/0AYA). The input
+is any integral-coefficient cycle, not necessarily the fundamental cycle;
+the equality takes place in the ordinary integral Chow group. The flat
+map has pure relative dimension, but its source and fibres need not be
+reduced or irreducible. The proper map may contract components;
+inseparable degrees are included.
+
+For a proper scheme, `ChowPush.curveIntersectionNumber` evaluates the
+zero-dimensional cap by the structural degree. Under finite flat pullback
+of both the curve and line bundle, this integer scales by the full
+constant rank. Under arbitrary proper surjective pullback, a line bundle
+is numerically trivial exactly when its pullback is, and
+`ChowPush.isNefLineBundle_properSurjective_iff` gives the corresponding
+nefness test (Lazarsfeld, *Positivity in Algebraic Geometry I*, Definition
+1.4.1 and Example 1.4.4). These curve tests require neither generic
+finiteness of the surjection nor an algebraically closed field. No
+higher-codimension numerical-equivalence quotient is asserted here.
+
 ### Proper-flat base change and exterior products
 
 For every Cartesian square of finite-type schemes over any field with a

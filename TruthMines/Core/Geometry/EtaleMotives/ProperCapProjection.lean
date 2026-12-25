@@ -149,7 +149,8 @@ theorem degreeHom_ext_on_points {G : Type*} [AddCommGroup G] (δ : CycleDimensio
   have e : v = c := Subtype.ext he
   exact sub_eq_zero.mp (show a c - b c = 0 from e ▸ hv)
 
-private theorem push_pointBasisOne (f : X ⟶ Y) [IsProper f] (δ : CycleDimensionFunction X)
+/-- Direct image of the fundamental cycle of a reduced point closure. -/
+theorem push_pointBasisOne (f : X ⟶ Y) [IsProper f] (δ : CycleDimensionFunction X)
     (ε : CycleDimensionFunction Y) (x : X) :
     nativePushHom f δ.dim ε.dim (pointBasisOne X x) =
       AlgebraicCycle.mapCoeff f δ.dim ε.dim x • pointBasisOne Y (f x) := by
