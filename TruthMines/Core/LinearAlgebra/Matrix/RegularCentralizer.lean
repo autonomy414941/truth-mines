@@ -109,6 +109,32 @@ theorem finite_commuting_end_same_charpoly (a : End k V) (ha : a.charpoly.Separa
   intro i
   rw [← hf d i,← hf d' i,he]
 
+/-- The commutator image of a split regular semisimple operator intersects
+its centralizer only at zero. In the shared eigenbasis every commutator
+with the diagonal operator has zero diagonal entries. -/
+theorem commuting_end_eq_zero_of_commutator (a x y : End k V) (ha : a.charpoly.Separable)
+    (hx : Commute x a) (h : x = y*a - a*y) : x=0 := by
+  obtain ⟨b,hb⟩ := exists_regularEigenbasis a ha
+  choose μ hμ using hb a (Commute.refl a)
+  choose lmb hlmb using hb x hx
+  have hcoord (z : V) (i : a.charpoly.roots.toFinset) : b.repr (a z) i = μ i * b.repr z i := by
+    have he := congrArg (fun w : V => b.repr (a w) i) (b.sum_repr z)
+    simp only [map_sum,map_smul,← hμ,Basis.repr_self,Finsupp.finsetSum_apply,Finsupp.smul_apply,
+      smul_eq_mul,Finsupp.single_apply] at he
+    rw [Finset.sum_eq_single i] at he
+    · simpa [mul_comm] using he.symm
+    · intro j hj hji
+      simp [hji]
+    · simp
+  apply b.ext
+  intro i
+  have he := congrArg (fun f : End k V => b.repr (f (b i)) i) h
+  change b.repr (x (b i)) i = b.repr (y (a (b i)) - a (y (b i))) i at he
+  simp only [← hlmb i,← hμ i,map_smul,map_sub,Finsupp.smul_apply,Finsupp.sub_apply,
+    Basis.repr_self,Finsupp.single_eq_same,smul_eq_mul,mul_one,hcoord,sub_self] at he
+  rw [← hlmb i,he,zero_smul]
+  rfl
+
 end Split
 
 variable {k : Type*} [Field k] {n : ℕ}
@@ -160,5 +186,25 @@ theorem finite_commuting_matrix_same_charpoly (a : Matrix (Fin n) (Fin n) k)
   apply Matrix.map_injective φ.injective
   apply Matrix.toLin'.injective
   exact congrArg Subtype.val he
+
+/-- Over an arbitrary field, the actual matrix commutator image of a
+regular semisimple matrix meets its centralizer trivially. -/
+theorem commuting_matrix_eq_zero_of_commutator (a x y : Matrix (Fin n) (Fin n) k)
+    (ha : a.charpoly.Separable) (hx : Commute x a) (h : x = y*a - a*y) : x=0 := by
+  let L := AlgebraicClosure k
+  let φ := algebraMap k L
+  have hA : ((a.map φ).toLin').charpoly.Separable := by
+    rw [Matrix.charpoly_toLin',Matrix.charpoly_map]
+    exact ha.map
+  have he := commuting_end_eq_zero_of_commutator (a.map φ).toLin' (x.map φ).toLin'
+    (y.map φ).toLin' hA (commute_toLin'_map φ hx) (by
+      rw [Module.End.mul_eq_comp,Module.End.mul_eq_comp,← Matrix.toLin'_mul,← Matrix.toLin'_mul,← map_sub,← Matrix.map_mul,← Matrix.map_mul,
+        ← Matrix.map_sub φ (map_sub φ)]; exact congrArg (fun z : Matrix (Fin n) (Fin n) k => (z.map φ).toLin') h)
+  apply Matrix.map_injective φ.injective
+  change x.map φ = (0 : Matrix (Fin n) (Fin n) k).map φ
+  rw [Matrix.map_zero _ (map_zero φ)]
+  apply Matrix.toLin'.injective
+  rw [map_zero]
+  exact he
 
 end TruthMines.Core.LinearAlgebra.Matrix.RegularCentralizer

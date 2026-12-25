@@ -51,6 +51,42 @@ def ordinaryWeylDiscriminant (u : B) : F :=
   (LinearMap.id - quotientOfFixed (matrixAdjoint u) (lieTorus u)
     (matrixAdjoint_fixes_lieTorus u)).det
 
+/-- The true ordinary discriminant of any regular semisimple invertible
+matrix is nonzero. The quotient kernel vanishes by the regular
+centralizer's trivial intersection with the commutator image. -/
+theorem ordinaryWeylDiscriminant_ne_zero (u : B) (hu : u.val.charpoly.Separable) :
+    ordinaryWeylDiscriminant u ≠ 0 := by
+  let K := lieTorus u
+  let L := LinearMap.id - quotientOfFixed (matrixAdjoint u) K (matrixAdjoint_fixes_lieTorus u)
+  have hker : L.ker = ⊥ := by
+    apply bot_unique
+    intro q hq
+    change q = 0
+    obtain ⟨Y,rfl⟩ := K.mkQ_surjective q
+    have he : K.mkQ (Y - matrixAdjoint u Y) = 0 := by
+      change L (K.mkQ Y) = 0 at hq
+      simpa [L,quotientOfFixed,map_sub] using hq
+    have hy : Y - matrixAdjoint u Y ∈ K := by
+      rw [← Submodule.ker_mkQ K,LinearMap.mem_ker]
+      exact he
+    let X := Y - matrixAdjoint u Y
+    have hc : Commute X u.val := (mem_lieTorus_iff _ _).mp hy
+    have hc' : Commute (X*u.val) u.val := by
+      change (X*u.val)*u.val = u.val*(X*u.val)
+      rw [← Matrix.mul_assoc u.val X u.val,← hc.eq]
+    have hz := commuting_matrix_eq_zero_of_commutator u.val (X*u.val) Y hu hc' (by
+      unfold X
+      rw [Matrix.sub_mul,matrixAdjoint_apply,Matrix.mul_assoc (u.val*Y),Units.inv_mul,mul_one])
+    have hz' := congrArg (fun z : M => z*u⁻¹.val) hz
+    have hX : X=0 := by simpa [Matrix.mul_assoc,Units.mul_inv] using hz'
+    have hY : Y ∈ K := by
+      rw [Module.End.mem_eigenspace_iff,one_smul]
+      exact (sub_eq_zero.mp hX).symm
+    exact (LinearMap.mem_ker.mp (show Y ∈ K.mkQ.ker by rw [Submodule.ker_mkQ]; exact hY))
+  change L.det ≠ 0
+  intro h
+  exact (LinearMap.det_eq_zero_iff_ker_ne_bot.mp h) hker
+
 variable {E : Type*} [Field E] [Algebra F E]
 local notation "G" => GeneralLinearGroup (Fin n) E
 local notation "ME" => Matrix (Fin n) (Fin n) E
@@ -178,5 +214,14 @@ theorem twistedWeylDiscriminant_exact (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ
     (twistedLieTorus σ δ) (lieTorus u) (twistedAdjoint_fixes_lieTorus σ δ)
     (matrixAdjoint_fixes_lieTorus u) hd.symm (orderOf σ) (twistedAdjoint_det_identity σ hσ δ u hN)
   simpa only [twistedWeylDiscriminant,ordinaryWeylDiscriminant,hd.symm] using he
+
+/-- Nonvanishing of the actual twisted quotient discriminant at any
+regular exact rational norm in characteristic zero. -/
+theorem twistedWeylDiscriminant_ne_zero (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤)
+    (δ : G) (u : B) (hu : u.val.charpoly.Separable) (hN : cyclicNorm σ n δ = φ u)
+    [CharZero F] : twistedWeylDiscriminant σ δ ≠ 0 := by
+  rw [twistedWeylDiscriminant_exact σ hσ δ u hu hN]
+  exact mul_ne_zero (pow_ne_zero _ (Nat.cast_ne_zero.mpr (orderOf_pos σ).ne'))
+    (ordinaryWeylDiscriminant_ne_zero u hu)
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
