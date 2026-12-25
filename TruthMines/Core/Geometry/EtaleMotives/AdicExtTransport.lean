@@ -17,19 +17,21 @@ exact functor are arbitrary here.
 @[expose] public section
 
 open CategoryTheory Abelian Limits
-universe w
+universe w w'
 noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives
 
-variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
-  [Abelian C] [Abelian D] [Abelian E]
-  [HasExt.{w} C] [HasExt.{w} D] [HasExt.{w} E]
+section EndpointTransport
+
+variable {C D : Type*} [Category* C] [Category* D]
+  [Abelian C] [Abelian D] [HasExt.{w} C] [HasExt.{w'} D]
 variable (L : C ⥤ D) [L.Additive] [PreservesFiniteLimits L] [PreservesFiniteColimits L]
 variable {A B : C} {P Q : D}
 
-/-- Apply an exact functor and the two supplied endpoint comparisons to an Ext class. -/
+/-- Apply an exact functor and the two supplied endpoint comparisons to an Ext class,
+allowing different source and target Ext universes. -/
 def extMapEndpoints (c : P ⟶ L.obj A) (d : L.obj B ⟶ Q) (n : ℕ) :
-    Ext.{w} A B n →+ Ext.{w} P Q n where
+    Ext.{w} A B n →+ Ext.{w'} P Q n where
   toFun x := ((Ext.mk₀ c).comp (x.mapExactFunctor L) (zero_add n)).comp
     (Ext.mk₀ d) (add_zero n)
   map_zero' := by simp only [Ext.mapExactFunctor_zero, Ext.comp_zero, Ext.zero_comp]
@@ -40,6 +42,14 @@ theorem extMapEndpoints_apply (c : P ⟶ L.obj A) (d : L.obj B ⟶ Q) (n : ℕ)
     (x : Ext.{w} A B n) :
     extMapEndpoints L c d n x =
     ((Ext.mk₀ c).comp (x.mapExactFunctor L) (zero_add n)).comp (Ext.mk₀ d) (add_zero n) := rfl
+
+end EndpointTransport
+
+variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
+  [Abelian C] [Abelian D] [Abelian E]
+  [HasExt.{w} C] [HasExt.{w} D] [HasExt.{w} E]
+variable (L : C ⥤ D) [L.Additive] [PreservesFiniteLimits L] [PreservesFiniteColimits L]
+variable {A B : C} {P Q : D}
 
 theorem extMapEndpoints_postcomp (c : P ⟶ L.obj A) (d : L.obj B ⟶ Q)
     (s : B ⟶ B) (t : Q ⟶ Q) (h : L.map s ≫ d = d ≫ t)
