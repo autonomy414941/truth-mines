@@ -255,9 +255,66 @@ private theorem quotient_L1_le_L2 :
   simpa only [ENNReal.toReal_ofReal (integral_nonneg fun _=>norm_nonneg _),
     ENNReal.toReal_mul,toReal_enorm,mul_comm] using ht
 
-set_option maxHeartbeats 1000000 in
-/-- The rapid decay estimate extends from genuine continuous cusp
-representatives to the entire closed Petersson cusp space. -/
+private theorem quotientConvolution_weighted_of_dense
+    (T : RestrictedGLTest n K) (g : G) (a B : ℝ)
+    (hbound : ∀ φ : squareIntegrableCusp μ,
+      ‖cuspConvolution μ T φ.val.val g.val‖*a≤B*‖cuspToL2 μ φ‖)
+    (x : normOneL2 n μ) (hx : x∈cuspidalHilbertSubmodule μ) :
+    ‖quotientConvolution μ T x (π g)‖*a≤B*‖x‖ := by
+  change x∈closure (LinearMap.range (cuspToL2 μ) : Set _) at hx
+  obtain ⟨u,hu,hu'⟩ := mem_closure_iff_seq_limit.mp hx
+  choose φ hφ using hu
+  have hv := ((continuous_quotientConvolution_input μ T (π g)).tendsto x).comp hu'
+  apply le_of_tendsto_of_tendsto (hv.norm.mul tendsto_const_nhds)
+    (tendsto_const_nhds.mul hu'.norm)
+  apply Eventually.of_forall
+  intro i
+  change ‖quotientConvolution μ T (u i) (π g)‖*a≤B*‖u i‖
+  rw [←hφ i,quotientConvolution_cuspToL2]
+  exact hbound (φ i)
+
+/-- The native Siegel chamber estimate holds uniformly on the entire
+closed cusp Hilbert space, before any conversion to quotient height. -/
+theorem quotientConvolution_rapid_on_siegel {r : ℕ} (hr : 0<r)
+    (μ : Measure (normOneGL (r+1) K)) [μ.IsHaarMeasure]
+    (T : RestrictedGLTest (r+1) K)
+    {U : Set ((Pattern.full (r+1)).grp (Adele K))}
+    {V : Set (Fin (r+1)→Idele K)} (hU : IsCompact U) (hV : IsCompact V)
+    (c : ℝ) (m : ℕ) :
+    ∃ B≥0,∀ x : normOneL2 (r+1) μ,x∈cuspidalHilbertSubmodule μ →
+      ∀ g : normOneGL (r+1) K,∀ u∈U,∀ q : normOneTorus (r+1) K,q.val∈V →
+      ∀ s : Fin (r+1)→ℝ, (∑ i,s i=0) →
+      (∀ i j : Fin (r+1),i.val+1=j.val→c≤s i-s j) →
+      ∀ k∈adelicCompactGL (r+1) K,g.val=u.val*ideleDiag q.val*siegelDiagonal s*k →
+      ‖quotientConvolution μ T x (inverseCoset (rationalNormOneGL (r+1) K).range g)‖*
+        chamberBeta s^m ≤ B*‖x‖ := by
+  obtain ⟨E,hE,hrapid⟩ := cuspConvolution_rapid_on_siegel hr μ T hU hV c m
+  obtain ⟨L,hL,hL1⟩ := quotient_L1_le_L2 μ
+  refine ⟨E*L,mul_nonneg hE hL,?_⟩
+  intro x hx g u hu q hq s hs hch k hk hg
+  apply quotientConvolution_weighted_of_dense μ T g _ _ _ x hx
+  intro φ
+  have hI : Integrable (descentCusp φ.val) _ := MemLp.integrable (by norm_num) φ.property
+  have h := hrapid φ g u hu q hq s hs hch k hk hg
+  rw [←ofReal_integral_norm_eq_lintegral_enorm hI] at h
+  let A := ∫ z,‖descentCusp φ.val z‖ ∂normOneAutomorphicMeasure (r+1) μ
+  have hA : 0≤A := integral_nonneg fun _=>norm_nonneg _
+  have hβ := pow_pos (chamberBeta_pos s) m
+  have hfin : ENNReal.ofReal E*ENNReal.ofReal A*ENNReal.ofReal ((chamberBeta s^m)⁻¹)≠⊤ :=
+    ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top) ENNReal.ofReal_ne_top
+  have h' := ENNReal.toReal_mono hfin h
+  have hnorm : ‖cuspConvolution μ T φ.val.val g.val‖≤E*A*(chamberBeta s^m)⁻¹ := by
+    simpa only [ENNReal.toReal_mul,toReal_enorm,ENNReal.toReal_ofReal hE,ENNReal.toReal_ofReal hA,
+      ENNReal.toReal_ofReal (inv_nonneg.mpr hβ.le)] using h'
+  calc
+    _ ≤ E*A*(chamberBeta s^m)⁻¹*chamberBeta s^m :=
+      mul_le_mul_of_nonneg_right hnorm hβ.le
+    _ = E*A := by rw [mul_assoc,inv_mul_cancel₀ hβ.ne',mul_one]
+    _ ≤ E*L*‖cuspToL2 μ φ‖ := by
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hL1 φ) hE
+
+/-- The intrinsic quotient height estimate on the entire closed cusp space. -/
 theorem quotientConvolution_rapid_higher {r : ℕ} (hr : 0<r)
     (μ : Measure (normOneGL (r+1) K)) [μ.IsHaarMeasure]
     (T : RestrictedGLTest (r+1) K) (m : ℕ) :
@@ -268,52 +325,42 @@ theorem quotientConvolution_rapid_higher {r : ℕ} (hr : 0<r)
   obtain ⟨L,hL,hL1⟩ := quotient_L1_le_L2 μ
   refine ⟨C*L,mul_nonneg hC hL,?_⟩
   intro x hx g
-  change x∈closure (LinearMap.range (cuspToL2 μ) : Set _) at hx
-  obtain ⟨u,hu,hu'⟩ := mem_closure_iff_seq_limit.mp hx
-  choose φ hφ using hu
-  let q := inverseCoset (rationalNormOneGL (r+1) K).range g
-  have hvals : Tendsto (fun i=>quotientConvolution μ T (u i) q) atTop
-      (𝓝 (quotientConvolution μ T x q)) :=
-    ((continuous_quotientConvolution_input μ T q).tendsto x).comp hu'
-  apply le_of_tendsto_of_tendsto (hvals.norm.mul tendsto_const_nhds)
-    (tendsto_const_nhds.mul hu'.norm)
-  apply Eventually.of_forall
-  intro i
-  change ‖quotientConvolution μ T (u i) (inverseCoset (rationalNormOneGL (r+1) K).range g)‖*
-      quotientGLHeight g.val^m≤C*L*‖u i‖
-  rw [←hφ i,quotientConvolution_cuspToL2]
-  exact (hbound (φ i) g).trans (by
+  apply quotientConvolution_weighted_of_dense μ T g _ _ _ x hx
+  intro φ
+  exact (hbound φ g).trans (by
     rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left (hL1 (φ i)) hC)
+    exact mul_le_mul_of_nonneg_left (hL1 φ) hC)
 
-/-- Goldfeld--Jacquet, Theorem 8.3: a compact smooth restricted tensor
-convolution of any vector in the genuine closed cusp space is a continuous
-function of rapid decrease on the actual norm-one automorphic quotient.
-The intrinsic matrix-height bound is valid at every positive rank. -/
+/-- Goldfeld--Jacquet, Theorem 8.3 on the norm-one quotient: the
+continuous representative has a uniform weighted bound by the original
+Petersson L2 norm, also in rank one. -/
 theorem quotientConvolution_rapid (hn : 0<n)
-    (T : RestrictedGLTest n K) (x : normOneL2 n μ)
-    (hx : x∈cuspidalHilbertSubmodule μ) :
-    Continuous (quotientConvolution μ T x) ∧
-    ∀ m : ℕ,∃ B : ℝ,∀ g : G,‖quotientConvolution μ T x (π g)‖*quotientGLHeight g.val^m≤B := by
-  refine ⟨continuous_quotientConvolution μ T x,?_⟩
-  intro m
+    (T : RestrictedGLTest n K) (m : ℕ) :
+    ∃ B≥0,∀ x : normOneL2 n μ,x∈cuspidalHilbertSubmodule μ →
+      ∀ g : G,‖quotientConvolution μ T x (π g)‖*quotientGLHeight g.val^m≤B*‖x‖ := by
   cases n with
   | zero => omega
   | succ r =>
     by_cases hr : r=0
     · subst r
-      letI : CompactSpace (normOneAutomorphicQuotient (0+1) K) :=
+      let : CompactSpace (normOneAutomorphicQuotient 1 K) :=
         compactSpace_normOneAutomorphicQuotient_one K
-      obtain ⟨A,hA⟩ := (isCompact_univ : IsCompact (univ : Set (normOneAutomorphicQuotient 1 K))).exists_bound_of_continuousOn
-        (continuous_quotientConvolution μ T x).continuousOn
+      let Γ := (rationalNormOneGL 1 K).range
+      obtain ⟨C,hC,hcov⟩ := exists_compact_lift Γ
+        (isCompact_univ : IsCompact (univ : Set (normOneAutomorphicQuotient 1 K)))
+      obtain ⟨A,hA,hbound⟩ := kernel_bound_on_compact μ T hC
       obtain ⟨B,hB,hheight⟩ := quotientGLHeight_bounded_on_compact
         (isCompact_univ : IsCompact (univ : Set (normOneAutomorphicQuotient 1 K)))
-      refine ⟨max 0 A*B^m,fun g=>mul_le_mul
-        ((hA (inverseCoset (rationalNormOneGL 1 K).range g) (mem_univ _)).trans (le_max_right _ _))
-        (pow_le_pow_left₀ (quotientGLHeight_pos _).le (hheight g (mem_univ _)) m)
-        (pow_nonneg (quotientGLHeight_pos _).le _) (le_max_left _ _)⟩
-    · obtain ⟨B,_,hB⟩ := quotientConvolution_rapid_higher (Nat.pos_of_ne_zero hr) μ T m
-      exact ⟨B*‖x‖,hB x hx⟩
+      refine ⟨A*B^m,mul_nonneg hA (pow_nonneg hB _),fun x _ g=>?_⟩
+      obtain ⟨g',hg',heq⟩ := hcov (mem_univ (inverseCoset Γ g))
+      change ‖quotientConvolution μ T x (inverseCoset Γ g)‖*quotientGLHeight g.val^m≤_
+      rw [←heq]
+      calc
+        _ ≤ (A*‖x‖)*B^m := mul_le_mul (hbound x g' hg')
+          (pow_le_pow_left₀ (quotientGLHeight_pos _).le (hheight g (mem_univ _)) _)
+          (pow_nonneg (quotientGLHeight_pos _).le _) (mul_nonneg hA (norm_nonneg _))
+        _ = _ := by ring
+    · exact quotientConvolution_rapid_higher (Nat.pos_of_ne_zero hr) μ T m
 
 private theorem integrable_quotientConvolution (T : RestrictedGLTest n K)
     (x : normOneL2 n μ) (q : Q) :
@@ -332,35 +379,39 @@ private theorem integrable_quotientConvolution (T : RestrictedGLTest n K)
   have h := (measurePreserving_mul_left μ g).integrable_comp_of_integrable hK
   simpa only [Function.comp_def,kernelIntegrand,Subgroup.coe_mul,inv_mul_cancel_left,inverseCoset_mul] using h
 
+theorem quotientConvolution_finiteSum_eq_sum {ι : Type*}
+    (S : Finset ι) (a : ι→ℂ) (T : ι→RestrictedGLTest n K)
+    (x : normOneL2 n μ) (q : Q) :
+    (∫ h : G,(∑ i∈S,a i*(T i).eval h.val)*x (h⁻¹ • q) ∂μ)=
+      ∑ i∈S,a i*quotientConvolution μ (T i) x q := by
+  simp_rw [Finset.sum_mul,mul_assoc]
+  rw [integral_finsetSum S (fun i _=>(integrable_quotientConvolution μ (T i) x q).const_mul _)]
+  simp_rw [integral_const_mul,quotientConvolution]
+
 /-- The same rapid decrease theorem for the compact smooth test space
 presented as finite linear combinations of restricted tensor tests. The
 left side is the integral against the actual sum of test functions. -/
 theorem quotientConvolution_finiteSum_rapid {ι : Type*} (hn : 0<n)
-    (S : Finset ι) (a : ι→ℂ) (T : ι→RestrictedGLTest n K)
-    (x : normOneL2 n μ) (hx : x∈cuspidalHilbertSubmodule μ) :
-    let F := fun q : Q=>∫ h : G,(∑ i∈S,a i*(T i).eval h.val)*x (h⁻¹ • q) ∂μ
-    Continuous F ∧ ∀ m : ℕ,∃ B : ℝ,∀ g : G,‖F (π g)‖*quotientGLHeight g.val^m≤B := by
+    (S : Finset ι) (a : ι→ℂ) (T : ι→RestrictedGLTest n K) (m : ℕ) :
+    ∃ B≥0,∀ x : normOneL2 n μ,x∈cuspidalHilbertSubmodule μ →
+      let F := fun q : Q=>∫ h : G,(∑ i∈S,a i*(T i).eval h.val)*x (h⁻¹ • q) ∂μ
+      Continuous F ∧ ∀ g : G,‖F (π g)‖*quotientGLHeight g.val^m≤B*‖x‖ := by
+  choose B hB₀ hB using fun i=>quotientConvolution_rapid μ hn (T i) m
+  refine ⟨∑ i∈S,‖a i‖*B i,Finset.sum_nonneg fun i _=>mul_nonneg (norm_nonneg _) (hB₀ i),?_⟩
+  intro x hx
   dsimp only
-  have he (q : Q) : (∫ h : G,(∑ i∈S,a i*(T i).eval h.val)*x (h⁻¹ • q) ∂μ)=
-      ∑ i∈S,a i*quotientConvolution μ (T i) x q := by
-    simp_rw [Finset.sum_mul,mul_assoc]
-    rw [integral_finsetSum S (fun i _=>(integrable_quotientConvolution μ (T i) x q).const_mul _)]
-    simp_rw [integral_const_mul,quotientConvolution]
-  simp_rw [he]
-  refine ⟨continuous_finsetSum _ (fun i _=>continuous_const.mul (continuous_quotientConvolution μ (T i) x)),?_⟩
-  intro m
-  choose B hB using fun i=>(quotientConvolution_rapid μ hn (T i) x hx).2 m
-  refine ⟨∑ i∈S,‖a i‖*B i,fun g=>?_⟩
+  simp_rw [quotientConvolution_finiteSum_eq_sum μ S a T x]
+  refine ⟨continuous_finsetSum _ (fun i _=>continuous_const.mul (continuous_quotientConvolution μ (T i) x)),fun g=>?_⟩
   have hH := pow_nonneg (quotientGLHeight_pos g.val).le m
   calc
     _ ≤ (∑ i∈S,‖a i*quotientConvolution μ (T i) x (π g)‖)*quotientGLHeight g.val^m :=
       mul_le_mul_of_nonneg_right (norm_sum_le _ _) hH
     _ ≤ _ := by
-      rw [Finset.sum_mul]
+      rw [Finset.sum_mul,Finset.sum_mul]
       apply Finset.sum_le_sum
       intro i _
-      rw [norm_mul,mul_assoc]
-      exact mul_le_mul_of_nonneg_left (hB i g) (norm_nonneg _)
+      rw [norm_mul,mul_assoc,mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hB i x hx g) (norm_nonneg _)
 
 /-- Feed the smoothed vector into the existing global Rankin--Selberg
 integrals with all height moments, not an extra moment hypothesis. -/
@@ -368,7 +419,10 @@ def GlobalRapidInput.ofClosedCuspConvolution (hn : 0<n) (T : RestrictedGLTest n 
     (x : normOneL2 n μ) (hx : x∈cuspidalHilbertSubmodule μ) : GlobalRapidInput μ := by
   let F := quotientConvolution μ T x
   let φ : AdelicGL n K→ℂ := fun g=>F (π (normOneProjection hn g))
-  obtain ⟨hc,hdecay⟩ := quotientConvolution_rapid μ hn T x hx
+  have hc := continuous_quotientConvolution μ T x
+  have hdecay (m : ℕ) : ∃ B : ℝ,∀ g : G,‖quotientConvolution μ T x (π g)‖*quotientGLHeight g.val^m≤B := by
+    obtain ⟨B,_,hB⟩ := quotientConvolution_rapid μ hn T m
+    exact ⟨B*‖x‖,hB x hx⟩
   have he (g : G) : φ g.val=F (π g) := by dsimp only [φ];rw [normOneProjection_normOne]
   have hcont : Continuous (fun g : G=>φ g.val) := (hc.comp (continuous_inverseCoset H)).congr (fun g=>(he g).symm)
   refine ⟨φ,hcont,?_,?_⟩

@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.SchwartzBound
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.KernelDecay
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Topology.LocallyConstant.Algebra
 
 @[expose] public section
 noncomputable section
@@ -56,18 +58,13 @@ structure RestrictedGLTest (n : ℕ) (K : Type*) [Field K] [NumberField K] where
 def RestrictedGLTest.eval (T : RestrictedGLTest n K) (g : AdelicGL n K) : ℂ :=
   T.arch (archGLEntries (archGLProjection g))*∏ᶠ w, T.fin w (adelicGLEval n (.fin w) g)
 
-theorem placeGLSubgroup_open (v : Place K) : IsOpen (placeGLSubgroup n v : Set (PlaceGL n v)) := by
-  cases v with
-  | fin w => exact finitePlaceIntegralSubgroup_isOpen n w
-  | inf w => rw [placeGLSubgroup_inf,Subgroup.coe_top];exact isOpen_univ
-
 theorem RestrictedGLTest.continuous (T : RestrictedGLTest n K) : Continuous T.eval := by
   let f (v : Place K) : PlaceGL n v→ℂ :=
     match v with | .inf _=>fun _=>1 | .fin w=>T.fin w
   have hf : ∀ v,Continuous (f v) := by intro v; cases v; exact continuous_const;exact (T.finite_test _).1.continuous
   have hbase : ∀ᶠ v : Place K in cofinite,∀ x∈(placeGLSubgroup n v : Set _),f v x=1 :=
     Place.eventually_iff_fin.mpr (T.standard.mono fun w hw x hx=>by rw [show f (.fin w)=T.fin w from rfl,hw,basicGL,indicator_of_mem hx])
-  have ht := RProd.continuous_tensor (placeGLSubgroup_open (n:=n)) f hf hbase
+  have ht := RProd.continuous_tensor (placeGLSubgroup_isOpen n) f hf hbase
   have hh (x : RestrictedAdelicGL n K) : (∏ᶠ v : Place K,f v (x v)) =
       ∏ᶠ w : FinPlace K,T.fin w (x (.fin w)) := by
     have hfin : Function.HasFiniteMulSupport (fun v : Place K=>f v (x v)) :=
@@ -96,7 +93,7 @@ theorem RestrictedGLTest.hasCompactSupport (T : RestrictedGLTest n K) : HasCompa
     rw [hw,basicGL]
     exact closure_minimal support_indicator_subset (finitePlaceIntegralSubgroup_isCompact n w).isClosed
   have hc := (adelicGLRestrictedProductEquiv n K).toHomeomorph.isCompact_preimage.mpr
-    (RProd.isCompact_pi (placeGLSubgroup_open (n:=n)) hD hbase)
+    (RProd.isCompact_pi (placeGLSubgroup_isOpen n) hD hbase)
   apply hc.of_isClosed_subset (isClosed_tsupport T.eval)
   apply closure_minimal _ hc.isClosed
   intro g hg v
@@ -115,6 +112,75 @@ theorem RestrictedGLTest.hasCompactSupport (T : RestrictedGLTest n K) : HasCompa
   cases v with
   | inf w=>exact ⟨archGLProjection g,subset_tsupport _ hA,rfl⟩
   | fin w=>exact subset_tsupport _ (hF w)
+
+open scoped Matrix.Norms.Operator in
+/-- The matrix-coordinate presentation of the archimedean general linear
+group is an open embedding into all actual archimedean matrix entries. -/
+theorem isOpenEmbedding_archGLEntries :
+    Topology.IsOpenEmbedding (archGLEntries (n:=n) (K:=K)) := by
+  have h (w : InfinitePlace K) : Topology.IsOpenEmbedding
+      (fun g : PlaceGL n (.inf w)=>(fun p : Fin n×Fin n=>g p.1 p.2)) := by
+    let F := (Place.inf w : Place K).Completion
+    let e : Matrix (Fin n) (Fin n) F ≃ₜ (Fin n×Fin n→F) :=
+      { toEquiv :=
+          { toFun:=fun M p=>M p.1 p.2
+            invFun:=fun x i j=>x (i,j)
+            left_inv:=fun M=>rfl
+            right_inv:=fun x=>funext fun p=>by cases p;rfl }
+        continuous_toFun:=continuous_pi fun p=>(continuous_apply p.2).comp (continuous_apply p.1)
+        continuous_invFun:=continuous_pi fun i=>continuous_pi fun j=>continuous_apply (i,j) }
+    exact e.isOpenEmbedding.comp (Units.isOpenEmbedding_val (R:=Matrix (Fin n) (Fin n) F))
+  exact Topology.IsOpenEmbedding.piMap h
+
+/-- Smooth compact matrix-coordinate functions supported inside the
+actual invertible locus have compact pullback to the archimedean group. -/
+theorem hasCompactSupport_archGLEntries {f : ArchVector (Fin n×Fin n) K→ℂ}
+    (hc : HasCompactSupport f) (hs : tsupport f⊆Set.range (archGLEntries (n:=n) (K:=K))) :
+    HasCompactSupport (f ∘ archGLEntries (n:=n) (K:=K)) := by
+  let e := archGLEntries (n:=n) (K:=K)
+  have he := (isOpenEmbedding_archGLEntries (n:=n) (K:=K)).isEmbedding
+  have hpre : IsCompact (e ⁻¹' tsupport f) := by
+    apply he.isCompact_iff.mpr
+    rw [Set.image_preimage_eq_inter_range,inter_eq_left.mpr hs]
+    exact hc
+  exact hpre.of_isClosed_subset (isClosed_tsupport _)
+    (closure_minimal (fun g hg=>subset_tsupport _ hg) ((isClosed_tsupport f).preimage he.continuous))
+
+/-- In particular the genuine restricted compact smooth test class
+is nonvacuous, including at the identity of the norm-one subgroup. -/
+theorem exists_restrictedGLTest_one :
+    ∃ T : RestrictedGLTest n K,T.eval 1=1 := by
+  let e := archGLEntries (n:=n) (K:=K)
+  let x₀ := e (1 : ArchGL n K)
+  have he := isOpenEmbedding_archGLEntries (n:=n) (K:=K)
+  have hu : Set.range e∈𝓝 x₀ := he.isOpen_range.mem_nhds ⟨1,rfl⟩
+  obtain ⟨f,hfs,hfc,hfd,_,hf1⟩ := exists_contDiff_tsupport_subset (n:=⊤) hu
+  let F : ArchVector (Fin n×Fin n) K→ℂ := Complex.ofRealCLM ∘ f
+  have hFc : HasCompactSupport F := hfc.comp_left rfl
+  have hFs : tsupport F⊆Set.range e := (tsupport_comp_subset rfl _).trans hfs
+  let A := hFc.toSchwartzMap (Complex.ofRealCLM.contDiff.comp hfd)
+  have hfin (w : FinPlace K) : IsLocallyConstant (basicGL n w) ∧ HasCompactSupport (basicGL n w) := by
+    let U : Set (PlaceGL n (.fin w)) := placeGLSubgroup n (.fin w)
+    have hc := finitePlaceIntegralSubgroup_isCompact n w
+    have hcl : IsClopen U := ⟨hc.isClosed,placeGLSubgroup_isOpen n (.fin w)⟩
+    refine ⟨?_,?_⟩
+    · change IsLocallyConstant (U.indicator (1 : PlaceGL n (.fin w)→ℂ))
+      rw [←LocallyConstant.coe_charFn ℂ hcl]
+      exact (LocallyConstant.charFn ℂ hcl).isLocallyConstant
+    · exact hc.of_isClosed_subset (isClosed_tsupport _)
+        (closure_minimal support_indicator_subset hc.isClosed)
+  let T : RestrictedGLTest n K :=
+    ⟨A,hasCompactSupport_archGLEntries hFc hFs,basicGL n,hfin,Eventually.of_forall fun _=>rfl⟩
+  refine ⟨T,?_⟩
+  have harch : archGLProjection (1 : AdelicGL n K)=1 := by
+    funext w
+    simp [archGLProjection]
+  have hstd : (∏ᶠ w : FinPlace K,T.fin w (adelicGLEval n (.fin w) 1))=1 := by
+    simp [T,basicGL]
+  rw [RestrictedGLTest.eval,harch,hstd,mul_one]
+  change Complex.ofReal (f x₀)=1
+  rw [hf1]
+  simp
 
 variable (p : Pattern n)
 
@@ -356,10 +422,10 @@ theorem eventually_integral_on_compact {C : Set (AdelicGL n K)} (hC : IsCompact 
   let U (g : AdelicGL n K) : Set (AdelicGL n K) :=
     (adelicGLRestrictedProductEquiv n K) ⁻¹' RProd.pi (A g)
   have hU (g : AdelicGL n K) : IsOpen (U g) := by
-    apply (RProd.isOpen_pi (placeGLSubgroup_open (n:=n)) ?_ ?_).preimage
+    apply (RProd.isOpen_pi (placeGLSubgroup_isOpen n) ?_ ?_).preimage
       (adelicGLRestrictedProductEquiv n K).continuous
     · intro v
-      by_cases hv : v∈S g <;> simp [A,hv,placeGLSubgroup_open]
+      by_cases hv : v∈S g <;> simp [A,hv,placeGLSubgroup_isOpen]
     · filter_upwards [] with v
       by_cases hv : v∈S g <;> simp [A,hv]
   have hself (g : AdelicGL n K) : g∈U g := by

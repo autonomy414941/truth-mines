@@ -139,14 +139,6 @@ theorem chamber_log_abs_le (c : ℝ) (s : Fin (r+1)→ℝ) (hs : ∑ i,s i=0)
   apply abs_le.mpr
   constructor <;> dsimp [A] at * <;> linarith [hrev 0 i (Fin.zero_le i),hrev i (Fin.last r) (Fin.le_last i)]
 
-theorem chamberBeta_eq_exp (s : Fin (r+1)→ℝ) :
-    chamberBeta s=Real.exp (s 0-s (Fin.last r)) := by
-  rw [chamberBeta,←Real.exp_sum]
-  congr 1
-  rw [Finset.sum_sub_distrib]
-  linarith [Fin.sum_univ_castSucc s,Fin.sum_univ_succ s]
-
-
 /-- The actual rational-orbit matrix height, including inverse entries,
 is polynomially controlled by the whole chamber product on every
 compact-coordinate Siegel set. -/

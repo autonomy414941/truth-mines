@@ -184,13 +184,7 @@ theorem chamberDelta_le_beta {r : ℕ} (c : ℝ) (s : Fin (r+1)→ℝ)
   have hrev : ∀ i j : Fin (r+1),i≤j → s j-s i ≤ A := by
     intro i j hij
     exact chamber_reverse_bound s c (max 0 (-c)) (le_max_left _ _) (le_max_right _ _) hch hij
-  have hβ : chamberBeta s=Real.exp (s 0-s (Fin.last r)) := by
-    rw [chamberBeta,←Real.exp_sum]
-    congr 1
-    rw [Finset.sum_sub_distrib]
-    have h₁ := Fin.sum_univ_castSucc s
-    have h₂ := Fin.sum_univ_succ s
-    linarith
+  have hβ := chamberBeta_eq_exp s
   calc
     chamberDelta s ≤ ∏ _ : PositiveRoot r,Real.exp (2*A)*chamberBeta s := by
       unfold chamberDelta

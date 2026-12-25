@@ -26,23 +26,13 @@ def integratedCuspTest (T : RestrictedGLTest n K) (x : normOneL2 n μ) : normOne
 theorem integrable_integratedCuspTest (T : RestrictedGLTest n K) (x : normOneL2 n μ) :
     Integrable (fun h : G=>T.eval h.val • normOneRightRegular μ h x) μ := by
   have hc := (T.continuous.comp continuous_subtype_val).smul (normOneRightRegular_strongContinuous μ x)
-  apply hc.integrable_of_hasCompactSupport
-  apply T.isCompact_normOneSupport.of_isClosed_subset (isClosed_tsupport _)
-  apply closure_minimal _ T.isCompact_normOneSupport.isClosed
-  intro h hh
-  by_contra hn
-  exact hh (by
-    change T.eval h.val • normOneRightRegular μ h x=0
-    rw [T.normOneSupport_eq_zero hn,zero_smul])
+  exact hc.integrable_of_hasCompactSupport
+    (T.hasCompactSupport_normOne_smul (fun h=>normOneRightRegular μ h x))
 
 private theorem integrable_test (T : RestrictedGLTest n K) :
     Integrable (fun h : G=>T.eval h.val) μ := by
-  apply (T.continuous.comp continuous_subtype_val).integrable_of_hasCompactSupport
-  apply T.isCompact_normOneSupport.of_isClosed_subset (isClosed_tsupport _)
-  apply closure_minimal _ T.isCompact_normOneSupport.isClosed
-  intro h hh
-  by_contra hn
-  exact hh (T.normOneSupport_eq_zero hn)
+  simpa only [mul_one] using
+    (integrable_cuspConvolution μ T (φ:=fun _=>(1:ℂ)) continuous_const (1:AdelicGL n K))
 
 private def jointCuspIntegrand (T : RestrictedGLTest n K) (x : normOneL2 n μ) (z : G×Q) : ℂ :=
   T.eval z.1.val * x (z.1⁻¹ • z.2)
@@ -104,6 +94,31 @@ theorem integratedCuspTest_ae (T : RestrictedGLTest n K) (x : normOneL2 n μ) :
     _ = ∫ q in S,∫ h,F (h,q) ∂μ ∂ν :=
       integral_integral_swap (f:=fun h q=>F (h,q)) hFS
     _ = _ := rfl
+
+/-- The actual finite-sum compact test also has the scalar quotient
+convolution as its Hilbert-space representative. -/
+theorem integratedCuspTest_finiteSum_ae {ι : Type*} (S : Finset ι)
+    (a : ι→ℂ) (T : ι→RestrictedGLTest n K) (x : normOneL2 n μ) :
+    (∫ h : G,(∑ i∈S,a i*(T i).eval h.val) • normOneRightRegular μ h x ∂μ
+      : normOneL2 n μ) =ᵐ[ν]
+      fun q=>∫ h : G,(∑ i∈S,a i*(T i).eval h.val)*x (h⁻¹ • q) ∂μ := by
+  have hInt (i : ι) : Integrable
+      (fun h : G=>a i • ((T i).eval h.val • normOneRightRegular μ h x)) μ :=
+    Integrable.smul (a i) (integrable_integratedCuspTest μ (T i) x)
+  have he : (∫ h : G,(∑ i∈S,a i*(T i).eval h.val) • normOneRightRegular μ h x ∂μ
+      : normOneL2 n μ) = ∑ i∈S,a i • integratedCuspTest μ (T i) x := by
+    simp_rw [Finset.sum_smul,mul_smul]
+    rw [integral_finsetSum S (fun i _=>hInt i)]
+    simp_rw [integral_smul,integratedCuspTest]
+  rw [he]
+  have ha (i : ι) : (a i • integratedCuspTest μ (T i) x : normOneL2 n μ) =ᵐ[ν]
+      fun q=>a i*quotientConvolution μ (T i) x q :=
+    (Lp.coeFn_smul _ _).trans ((integratedCuspTest_ae μ (T i) x).mono
+      (fun q hq=>congrArg (a i * ·) hq))
+  filter_upwards [Lp.coeFn_fun_finsetSum S (fun i=>a i • integratedCuspTest μ (T i) x),
+    (eventually_all_finset S).mpr (fun i _=>ha i)] with q hq hqa
+  rw [quotientConvolution_finiteSum_eq_sum μ S a T x q,hq]
+  exact Finset.sum_congr rfl hqa
 
 /-- Compact test convolution preserves the genuine closed cusp space. -/
 theorem integratedCuspTest_mem_cuspHilbert (T : RestrictedGLTest n K)

@@ -111,6 +111,13 @@ def chamberBeta {r : ℕ} (s : Fin (r+1)→ℝ) : ℝ :=
 theorem chamberBeta_pos {r : ℕ} (s : Fin (r+1)→ℝ) : 0<chamberBeta s :=
   Finset.prod_pos fun _ _=>Real.exp_pos _
 
+theorem chamberBeta_eq_exp {r : ℕ} (s : Fin (r+1)→ℝ) :
+    chamberBeta s=Real.exp (s 0-s (Fin.last r)) := by
+  rw [chamberBeta,←Real.exp_sum]
+  congr 1
+  rw [Finset.sum_sub_distrib]
+  linarith [Fin.sum_univ_castSucc s,Fin.sum_univ_succ s]
+
 /-- On the actual dual coordinate space, the split diagonal conjugation
 scales the lower triangular root coordinate by its positive root. -/
 def scaledDualRoot {r : ℕ} (s : Fin (r+1)→ℝ) (ξ : PositiveRoot r→K) :

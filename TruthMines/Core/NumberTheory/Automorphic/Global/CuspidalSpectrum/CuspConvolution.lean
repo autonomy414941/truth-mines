@@ -31,6 +31,15 @@ theorem RestrictedGLTest.normOneSupport_eq_zero (T : RestrictedGLTest n K) {g : 
     (hg : g∉T.normOneSupport) : T.eval g.val=0 :=
   by_contra fun h=>hg (subset_tsupport _ h)
 
+theorem RestrictedGLTest.hasCompactSupport_normOne_smul (T : RestrictedGLTest n K)
+    {E : Type*} [Zero E] [SMulWithZero ℂ E] (f : G₁→E) :
+    HasCompactSupport (fun h : G₁=>T.eval h.val • f h) := by
+  apply T.isCompact_normOneSupport.of_isClosed_subset (isClosed_tsupport _)
+  apply closure_minimal _ T.isCompact_normOneSupport.isClosed
+  intro h hh
+  by_contra hn
+  exact hh (by change T.eval h.val • f h=0;rw [T.normOneSupport_eq_zero hn,zero_smul])
+
 /-- Actual right convolution on the norm-one adelic group, retaining the
 whole adelic domain for the continuous cuspidal representative. -/
 def cuspConvolution (μ : Measure G₁) (T : RestrictedGLTest n K) (φ : G→ℂ) (g : G) : ℂ :=
@@ -42,11 +51,7 @@ theorem integrable_cuspConvolution (μ : Measure G₁) [μ.IsHaarMeasure]
   have hc : Continuous (fun h : G₁=>T.eval h.val*φ (g*h.val)) :=
     (T.continuous.comp continuous_subtype_val).mul (hφ.comp (continuous_const.mul continuous_subtype_val))
   have hs : HasCompactSupport (fun h : G₁=>T.eval h.val*φ (g*h.val)) := by
-    apply T.isCompact_normOneSupport.of_isClosed_subset (isClosed_tsupport _)
-    apply closure_minimal _ T.isCompact_normOneSupport.isClosed
-    intro h hh
-    by_contra hn
-    exact hh (by change T.eval h.val*φ (g*h.val)=0;rw [T.normOneSupport_eq_zero hn,zero_mul])
+    simpa only [smul_eq_mul] using T.hasCompactSupport_normOne_smul (fun h=>φ (g*h.val))
   exact hc.integrable_of_hasCompactSupport hs
 
 theorem cuspConvolution_eq_restrict (μ : Measure G₁)

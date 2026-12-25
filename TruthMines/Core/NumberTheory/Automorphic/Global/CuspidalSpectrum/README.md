@@ -19,7 +19,9 @@ pullback to invertible matrices; each finite factor is genuinely
 locally constant and compactly supported on the local GL group, and
 the hyperspecial indicators occur at all but finitely many places.
 The finite-linear-combination theorem directly treats the corresponding
-ordinary restricted-product compact smooth functions.
+ordinary restricted-product compact smooth functions. The actual archimedean
+coordinate open embedding, compact pullback and identity-value-one witness are
+proved in GLKernelBound.
 
 * `RestrictedGLTest.corrected_unipotent_kernel_rapid`: the actual
   rationally periodized unipotent kernel after subtraction of the
@@ -36,7 +38,9 @@ ordinary restricted-product compact smooth functions.
   subtraction is eliminated by the genuine cuspidal constant term.
 * `quotientConvolution_rapid_higher` extends the estimate from the
   continuous cusp representatives to their entire closed L² span,
-  with a constant times the original L² norm. The proof uses actual
+  with a constant times the original L² norm.
+  `quotientConvolution_rapid_on_siegel` also gives the original chamber estimate
+  uniformly on the whole closed L² space. The proof uses actual
   compact lift multiplicity and density, not a formal placeholder for
   an arbitrary cusp vector.
 * `quotientConvolution_rapid` and
@@ -44,7 +48,8 @@ ordinary restricted-product compact smooth functions.
   rank one using compactness of the true norm-one idele class
   quotient), every compact smooth restricted tensor or finite sum,
   every vector of the closed Petersson cusp space, and every
-  nonnegative integer power of the intrinsic quotient height.
+  nonnegative integer power of the intrinsic quotient height, with one
+  constant times the original L² norm uniformly over the cusp space.
 * `closedCuspConvolution_cuspidal`: the continuous scalar representative's
   lift is the genuine cuspidal automorphic function.
   `GlobalRapidInput.ofClosedCuspConvolution` supplies all intrinsic
@@ -57,8 +62,13 @@ ordinary restricted-product compact smooth functions.
   quotient convolution used above. `integratedCuspTest_mem_cuspHilbert`
   proves that the integrated operator preserves the actual closed
   cuspidal subspace, by its orthogonal projection and Bochner
-  commutation. Thus the rapid continuous representative really is that
+  commutation. `integratedCuspTest_finiteSum_ae` treats finite sums.
+  Thus the rapid continuous representative really is that
   action on the closed cusp space, not an unrelated pointwise model.
+
+This is the norm-one form, with the trivial split-central lift. Full adelic
+tests require positive split-center averaging, not mere restriction; the
+full-group comparison and converse cusp-space identification are not asserted.
 
 In particular, the result is about the actual convolution on the
 whole closed Petersson cusp space, with the original normalized
