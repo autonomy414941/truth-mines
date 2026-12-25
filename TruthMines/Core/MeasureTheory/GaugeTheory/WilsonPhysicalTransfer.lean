@@ -106,7 +106,7 @@ theorem sliceGauge_apply {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     sliceGauge g V e = g e.1.1 * V e * (g (shiftSite e.1.1 e.1.2))⁻¹ := by
   simp only [sliceGauge, gaugeTransform, sliceLift, dite_eq_left e.2]
 
-private theorem spatialActionOnSlice_sliceGauge {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
+theorem spatialActionOnSlice_sliceGauge {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (β : ℝ) (g : Site4D (sliceLengths S) → SUN N) (V : SliceSpace S N) :
     spatialActionOnSlice β (sliceLift (sliceGauge g V)) = spatialActionOnSlice β (sliceLift V) := by
   have he (e : Link4D (sliceLengths S)) (hne : e.2 ≠ 0) :
@@ -171,7 +171,7 @@ theorem slabWilsonWeight_pos {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     0 < slabWilsonWeight β V V' W :=
   Real.exp_pos _
 
-private theorem scalarWilsonKernel_eq_slab {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
+theorem scalarWilsonKernel_eq_slab {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (β : ℝ) (U V : SliceSpace S N) (W : Site4D (sliceLengths S) → SUN N) :
     (Real.exp (-β * wilsonKernelEnergy U (sliceGauge W V)) : ℂ) *
       (sliceWeight β U * star (sliceWeight β (sliceGauge W V))) = (slabWilsonWeight β U V W : ℂ) := by
@@ -237,7 +237,7 @@ theorem measurePreserving_sliceGauge (g : SliceGaugeGroup (S := S) (N := N)) :
   simp only [sliceGauge, gaugeTransform, sliceLift, dite_eq_left e.2]
   rfl
 
-private theorem sliceGauge_mul (g h : SliceGaugeGroup (S := S) (N := N)) (V : SliceSpace S N) :
+theorem sliceGauge_mul (g h : SliceGaugeGroup (S := S) (N := N)) (V : SliceSpace S N) :
     sliceGauge (g * h) V = sliceGauge g (sliceGauge h V) := by
   funext e
   simp only [sliceGauge, gaugeTransform, sliceLift, dite_eq_left e.2, Pi.mul_apply, mul_inv_rev]
@@ -382,6 +382,12 @@ theorem gaussContinuous_apply (f : C(SliceSpace S N, ℂ)) (U : SliceSpace S N) 
   rw [gaussContinuous, CompactGraph.vertexAverage_apply]
   simp_rw [edgeAction_eq_sliceGauge]
 
+theorem gaussContinuous_sliceGauge (f : C(SliceSpace S N, ℂ))
+    (h : SliceGaugeGroup (S := S) (N := N)) (U : SliceSpace S N) :
+    gaussContinuous f (sliceGauge h U) = gaussContinuous f U := by
+  rw [← edgeAction_eq_sliceGauge, gaussContinuous]
+  exact CompactGraph.vertexAverage_invariant (sunHaar N) sliceGraphSource sliceGraphTarget f h U
+
 /-- Vertex Haar averaging on continuous fields coincides with the Hilbert
 orthogonal projection onto invariant states; no operator-norm integration
 of the representation is assumed. -/
@@ -459,7 +465,7 @@ private theorem trace_re_sun_conj (g U : SUN N) : ((g * U * g⁻¹).1.trace).re 
     rfl
   rw [h, one_mul]
 
-private theorem wilsonKernelEnergy_gaugeBoth (U V : SliceSpace S N)
+theorem wilsonKernelEnergy_gaugeBoth (U V : SliceSpace S N)
     (g : SliceGaugeGroup (S := S) (N := N)) :
     wilsonKernelEnergy (sliceGauge g U) (sliceGauge g V) = wilsonKernelEnergy U V := by
   unfold wilsonKernelEnergy
@@ -697,11 +703,11 @@ private theorem endpointProjectedExpansion {β : ℝ} {W : Type*}
     exact hEval.unique hAvg
   exact ⟨K, hProj, fun U V => (hKavg U V).trans (endpointHaarAverage_eq_slab Kraw hUn U V)⟩
 
-private def gaussHilbertFeature :
+def gaussHilbertFeature :
     C(SliceSpace S N, ℂ) →L[ℂ] gaugeFixed (S := S) (N := N) :=
   (gaugeFixed (S := S) (N := N)).orthogonalProjectionOnto.comp sliceToLp
 
-private theorem gaussHilbertFeature_apply (b : C(SliceSpace S N, ℂ)) :
+theorem gaussHilbertFeature_apply (b : C(SliceSpace S N, ℂ)) :
     (gaussHilbertFeature b : WilsonLinkL2 N (SliceLink S)) =
       sliceToLp (gaussContinuous b) := by
   exact gaussProjection_toLp b
@@ -716,7 +722,7 @@ private theorem physicalRankExpansion {β : ℝ} {W : Type*}
     (wilsonTransferL2 β (sliceWeight (S := S) (N := N) β)) ht
   simpa only [gaussHilbertFeature, ContinuousLinearMap.comp_apply, spatialPhysicalWilsonTransfer] using h
 
-private theorem summable_gaussHilbertFeature {I : Type*} (a : I → ℝ)
+theorem summable_gaussHilbertFeature {I : Type*} (a : I → ℝ)
     (b : I → C(SliceSpace S N, ℂ)) (ha : ∀ w, 0 ≤ a w)
     (hb : Summable (fun w => a w * ‖b w‖ ^ 2)) :
     Summable (fun w => a w * ‖gaussHilbertFeature (b w)‖ ^ 2) := by

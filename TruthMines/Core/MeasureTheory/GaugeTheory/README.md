@@ -379,6 +379,64 @@ It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderS
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
 
+[`ContinuousSlabIntegralKernel.lean`](ContinuousSlabIntegralKernel.lean) and
+[`WilsonSlabKernel.lean`](WilsonSlabKernel.lean) extend the transfer-matrix
+representation to observables occupying an entire temporal slab. Independently
+Haar-averaging both gauge endpoints agrees with integrating the original
+temporal vertex links for every simultaneous-gauge-invariant slab weight, and
+paired-feature closing insertions support even a one-slice torus.
+[`WilsonTemporalPlaquette.lean`](WilsonTemporalPlaquette.lean) proves this
+separation for the genuine timelike plaquette, and
+[`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) identifies the
+normalized ordered transfer trace with the original Wilson Gibbs correlation
+for arbitrary continuous simultaneous-gauge-invariant slab insertions and
+timelike plaquettes (`wilsonExpectationC_hasSum_orderedWilsonSlabTransfer`,
+`wilsonExpectationC_hasSum_orderedTimelikePlaquettes`,
+`timelikePlaquetteOnOriginalField_matchesHolonomy`), completing the timelike
+case of the Osterwalder–Seiler / Lüscher transfer-matrix identity (Osterwalder
+and Seiler, *Ann. Phys.* 110 (1978), 440–471; Seiler, *Lecture Notes in
+Physics* 159 (1982); Lüscher, Les Houches, Eqs. (2.14)–(2.15)).
+
+### Fixed-spatial-volume vacuum and marked Wilson cylinder limit
+
+[`WilsonFiniteSpatialVacuum.lean`](WilsonFiniteSpatialVacuum.lean) constructs
+the unique normalized vacuum of the finite-spatial-volume physical Wilson
+transfer together with its strictly positive continuous representative
+`r : C(SliceSpace S N, ℝ)` (`exists_unique_positive_Wilson_ground`) and proves
+operator-norm convergence of the normalized transfer powers to the rank-one
+vacuum projection (`exists_Wilson_positive_ground_operatorNorm_limit`).
+[`WilsonFiniteSpatialVacuumLimit.lean`](WilsonFiniteSpatialVacuumLimit.lean)
+pairs that norm limit with the bounded nuclear diagonal functional in
+[`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) to prove that, as the
+unobserved periodic time tail grows at fixed spatial extents and nonnegative
+coupling, the original periodic Wilson expectation of any finite list of
+continuous simultaneous-gauge-invariant slab insertions converges to its
+vacuum matrix coefficient (`wilsonExpectationC_tendsto_fixedSpatialVacuum`;
+Seiler, *Lecture Notes in Physics* 159 (1982); Lüscher, Eq. (2.17)).
+
+[`WilsonSlabMarkov.lean`](WilsonSlabMarkov.lean) keeps the original temporal
+vertex field as the transition mark and defines the vacuum-normalized one-slab
+Markov kernel with stationary spatial density `r²` and detailed balance that
+inverts the temporal field under reversal.
+[`WilsonMarkedBlockLaw.lean`](WilsonMarkedBlockLaw.lean) identifies the
+finite-block stationary marked laws and their one-step Markov extension.
+[`WilsonClosingTailKernel.lean`](WilsonClosingTailKernel.lean) integrates out
+the unobserved periodic tail fields, identifies the closing kernel with powers
+of the physical transfer, and proves uniform convergence of the normalized
+closing kernel in both spatial endpoints.
+[`WilsonFiniteTemporalBlocks.lean`](WilsonFiniteTemporalBlocks.lean) computes
+the exact Borel pushforward density of the finite-period Wilson measure onto
+every consecutive marked block.
+[`WilsonMarkedTimeSymmetry.lean`](WilsonMarkedTimeSymmetry.lean) transports
+finite periodic time translations and site reflections (including the one-step
+offset of reflected temporal links) to integer-time marked paths.
+[`WilsonMarkedCylinderLimit.lean`](WilsonMarkedCylinderLimit.lean) combines
+these ingredients (`exists_fixedSpatialWilson_marked_time_limit`) to prove that
+the periodic marked Wilson laws converge weakly on integer-time path space
+`ℤ → SliceSpace S N × SliceGaugeGroup`—and in total variation on every finite
+marked block—to the stationary, time-reversible Wilson Markov law. Only the
+temporal extent tends to infinity; the spatial torus and coupling remain fixed.
+
 ## Finite-volume vacuum and thermal correlations
 
 [WilsonThermal/FixedBox](WilsonThermal/FixedBox.lean) proves vacuum
