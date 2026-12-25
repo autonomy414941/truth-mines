@@ -13,7 +13,7 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace Order Opposite Module
 namespace TruthMines.Core.Geometry.EtaleMotives
 noncomputable section
 universe u
-variable {X : Scheme.{u}} [IsIntegral X] [AlgebraicGeometry.IsNoetherian X] {M : X.Modules}
+variable {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] {M : X.Modules}
 
 theorem zeroIdeal_on_chart_affine (A : FiniteFrameAtlas M) (s : Γ(M,⊤)) (i : Fin A.count)
     (V : (A.chart i).U.toScheme.affineOpens) :
@@ -36,6 +36,8 @@ theorem zeroIdeal_germ_at (A : FiniteFrameAtlas M) (s : Γ(M,⊤)) (x : X) :
   refine ⟨i,hx,W,hxW,sectionFrameCoordinate (A.chart i) s W hWU,zeroIdeal_on_chart_affine A s i ⟨V,hV⟩,?_⟩
   rw [← sectionFrameCoordinate_restrict (A.chart i) s le_rfl hWU]
   exact X.presheaf.germ_res_apply (homOfLE hWU) x hxW _
+
+variable [IsIntegral X]
 
 /-- The actual scheme-theoretic zero locus computes the Cartier cycle of a
 nonzero global section, including scheme-theoretic multiplicity. -/
