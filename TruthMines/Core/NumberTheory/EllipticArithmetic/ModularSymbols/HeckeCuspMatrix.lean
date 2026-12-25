@@ -41,7 +41,7 @@ theorem rationalCuspTranslate_val (g : Gq) (x : ManinCusps) :
   unfold rationalCuspTranslate realOfRat
   rfl
 
-private theorem rationalCuspTranslate_mul (g h : Gq) (x : ManinCusps) :
+theorem rationalCuspTranslate_mul (g h : Gq) (x : ManinCusps) :
     rationalCuspTranslate (g*h) x = rationalCuspTranslate g (rationalCuspTranslate h x) := by
   apply Subtype.ext
   change realOfRat (g*h) • x.val = realOfRat g • (realOfRat h • x.val)
@@ -120,6 +120,11 @@ private abbrev ratMat (A : Mat2) : Matrix (Fin 2) (Fin 2) ℚ :=
     rw [← RingHom.map_det]
     change ((A.det : ℤ) : ℚ) ≠ 0
     exact_mod_cast hA)
+
+theorem ratGL_entry (A : Mat2) (hA : A.det ≠ 0) (i j : Fin 2) :
+    ratGL A hA i j = (A i j : ℚ) := by
+  unfold ratGL ratMat
+  rfl
 
 private theorem ratGL_mul (A B : Mat2) (ha : A.det ≠ 0) (hb : B.det ≠ 0) :
     ratGL (A*B) (by rw [det_mul]; exact mul_ne_zero ha hb) = ratGL A ha * ratGL B hb := by

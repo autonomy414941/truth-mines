@@ -1039,6 +1039,21 @@ for period equivariance and
 for the multiplication formula. The ramified operator and algebraic
 period normalization are not part of this result.
 
+### Positive-determinant rational period covariance and Fricke compatibility
+
+[WeightTwoCuspTransport.lean](LFunction/WeightTwoCuspTransport.lean) proves
+change-of-variables covariance (`cuspPeriodValue_rationalTranslate`,
+`cuspPeriodValue_diff_rationalTranslate`) for the weight-two period pairing
+under every rational matrix in $\mathrm{GL}_2^+(\mathbb{Q})$, including
+nonsquare determinants (Stein, *Modular Forms: A Computational Approach*,
+Proposition 1.38).
+[WeightTwoFrickePeriods.lean](LFunction/WeightTwoFrickePeriods.lean) applies
+this to the Fricke matrix $W_N$ to intertwine the analytic Fricke companion
+`frickeMate` with the integral modular-symbol involution `weightTwoFricke`
+(`complexPeriodSymbol_frickeMate`), yielding eigenvalue equivalence
+(`complexPeriodSymbol_fricke_eigenvalue_iff`) and `frickeMate_frickeMate`
+via period injectivity.
+
 ### Classical weight-two p-stabilization
 
 [WeightTwoPStabilization.lean](LFunction/WeightTwoPStabilization.lean)
@@ -1110,6 +1125,36 @@ since reciprocal residues commute with reduction. The classical
 comparison is [Ota, §2.3, (2.4) and Proposition 2.5](https://numdam.org/item/10.5802/aif.3557.pdf#page=10).
 There is no comparison between complex and p-adic periods or claim
 about the rank of a Selmer group.
+
+### General-conductor norm laws, Birch interpolation, and analytic character reduction
+
+[ModularSymbols/RamifiedHecke.lean](ModularSymbols/RamifiedHecke.lean)
+constructs the integral ramified Hecke operator `weightTwoUp` ($U_p$, $p \mid N$)
+on `WeightTwoSymbols (Gamma0Projective N)` and
+[LFunction/WeightTwoPStabilization.lean](LFunction/WeightTwoPStabilization.lean)
+intertwines it with the analytic `cuspFormUp` under `complexPeriodMap`
+(`complexPeriodMap_cuspFormUp`).
+[LFunction/MazurTateConductorNorms.lean](LFunction/MazurTateConductorNorms.lean)
+extends the Mazur–Tate norm laws from prime powers to arbitrary positive
+conductors $m \mid M$ at both good primes (`projectTheta_good_coprimeConductor`,
+`projectTheta_good_dvdConductor`) and ramified primes
+(`projectTheta_ramified_coprimeConductor`, `projectTheta_ramified_dvdConductor`)
+without requiring an eigenrelation (Mazur–Tate 1987, §1.2; Ota 2018,
+Proposition 2.2(1)).
+[LFunction/MazurTateBirch.lean](LFunction/MazurTateBirch.lean) proves Birch's
+complex interpolation formula (`complexCharacterEvaluation_thetaAtConductor_eq_gauss_mul`)
+relating primitive character evaluations of `thetaAtConductor` to Gauss sums and
+central twisted completed $L$-values (Mazur–Tate–Teitelbaum 1986, §I.8 (8.6)).
+[LFunction/MazurTateCharacterFunctorial.lean](LFunction/MazurTateCharacterFunctorial.lean),
+[LFunction/MazurTateImprimitive.lean](LFunction/MazurTateImprimitive.lean),
+[LFunction/MazurTatePrimitiveReduction.lean](LFunction/MazurTatePrimitiveReduction.lean),
+and [LFunction/MazurTateAnalyticReduction.lean](LFunction/MazurTateAnalyticReduction.lean)
+combine these norm laws and Birch's formula to reduce every finite (possibly
+imprimitive) Dirichlet character evaluation of a weight-two cusp form's
+Mazur–Tate element through a uniform operator in the analytic prime Hecke
+algebra to a primitive inverse twist at the character's conductor
+(`exists_symbolPrimeAlgebra_reduce_to_conductor`,
+`complexCharacterEvaluation_theta_eq_primitive_twist_of_analytic_transform`).
 
 ### Augmentation-filtration parity
 

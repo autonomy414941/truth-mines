@@ -1,0 +1,47 @@
+# Strict stability of rational matrices is undecidable
+
+For a nonempty list of rational square matrices of common positive dimension, no algorithm decides whether **every switching product decays uniformly exponentially**. This remains true under a promise that all products are uniformly bounded. On that promised domain, no algorithm can even halt exactly on the families with joint spectral radius one.
+
+[Statement.lean](Statement.lean) declares `Claim.halting_reduction`, `Claim.boundary_not_re`, `Claim.joint_spectral_radius_undecidable`, and `Claim.strict_stability_undecidable` in the namespace `TruthMines.Results.StrictStability`, and [Solution.lean](Solution.lean) exports the corresponding public theorems proved via [Undecidable.lean](Undecidable.lean).
+
+## The question and the boundary
+
+The problem is [Jungers, *The Joint Spectral Radius*, Section 2.2.3, Open Question 1](https://doi.org/10.1007/978-3-540-95980-9), in the uniform formulation recorded as [OP-00162](https://clopen.solutions/OP-00162/). The number of matrices and their dimension can vary. The reduction in fact uses one fixed finite number of matrices. It gives no fixed-dimension conclusion.
+
+For a word $w$, let $A_w$ be the ordinary product of its letters, with the identity for the empty word. [Radius.lean](Radius.lean) uses the [Jungers–Blondel definition (1.1)](https://arxiv.org/abs/math/0702489) with the induced infinity norm,
+
+$$
+\widehat\rho(A)=\limsup_{n\to\infty}
+\left(\max_{|w|=n}\max_i\sum_j |(A_w)_{ij}|\right)^{1/n}.
+$$
+
+`radius_iff` proves that $\widehat\rho(A)<1$ is equivalent to the existence of $C>0$ and $0<r<1$ with $|(A_w)_{ij}|\le C r^{|w|}$ for every $w,i,j$. [Stability.lean](Stability.lean) also proves equivalence to uniform convergence to zero.
+
+[Blondel and Tsitsiklis (2000)](https://web.mit.edu/jnt/www/Papers/J081-00-vb-products.pdf) proved undecidability for the weak inequality $\widehat\rho\le 1$. All instances here satisfy that inequality. A halting machine gives radius strictly below one, and a nonhalting machine gives radius exactly one. [Yuxuan Du's preprint](https://hexagonmath.org/pdf/2612.02259v1) proposes a rational pair at the boundary with no periodic maximizer and explicitly leaves decidability open. A single such example would defeat one stopping rule. To rule out every decision procedure we encode arbitrary nontermination in the boundary behavior.
+
+## A controller that can read a computation
+
+A paperfolding clock has an origin $a$ in the 2-adic integers and one sign $b_j$ for each level. Away from the origin its reading at $x$ is $b_j$ times the sign of the odd part of $x-a$ modulo four, where $j=v_2(x-a)$. At the origin either reading is allowed. A controller step consumes a positive bounded number of letters on each wire, possibly at different speeds, and inspects the last letter on each.
+
+* [Probes](Probes.lean) and [Faces](Faces.lean) synchronize clocks whose phases and orientation bits were chosen independently. For two time coordinates $u,v$ covering every finite dyadic grid, compare readings at $u,v,u+rv,v+8u$ by a disjunction of equalities. As $v$ approaches its origin from both sign classes, the opposite mixed reading is locally constant at generic $u$. This forces the other equality and identifies the shift. Synchronized copies with different orientations then carry an arbitrary finite label per valuation. Changes in both readings at slopes $(2,2)$ detect equal levels. Slopes $(4,1)$ detect successive levels.
+* [Lift](Lift.lean), [Rate](Rate.lean), [Cover](Cover.lean) and [Halving](Halving.lean) construct the necessary time coordinates. One counts time plus the number of plus signs. A second uses steps of size one or three, selected by a sign in the finite control. Over an aligned block of length $4^j$ its displacement relative to speed two is $\pm 2^j$. A residue lifting argument gives full dyadic grids with the first coordinate, both for ordinary time and for the second clock. The second clock sends valuation $2j$ to $j$ after synchronization.
+* [Tapes](Tapes.lean) and [Controller](Controller.lean) implement successor and doubling checks on **the same** sequence of labels. A cyclic counter marks the first $M$ levels by testing divisibility by $2^M$. The parity test and the marked prefix force the required phase even though no starting phase was prescribed.
+* [Rows](Rows.lean), [Wall](Wall.lean) and [Machine](Machine.lean) use positions $2^j$ through $2^{j+1}-1$ for row $j$ of a register computation. Register contents are counts of tokens. Successor checks propagate row data and doubling checks compare a cell with its children. The first $n$ rows initialize the input when $M=2^n$. Using the existing `TM2Macro.exists_counter` compiler, [Universal](Universal.lean) gives a fixed controller for each recursively enumerable predicate $p$ with a run exactly when $p(n)$ fails.
+
+## From clocks to rational matrices
+
+The proof needs quantitative estimates on **open intervals**. It suffices that legal clock words have a uniform lower bound and that arbitrarily long words whose products stay large contain long intervals legal to any prescribed finite precision. This leaves room for isolated defects and avoids an assumption that all extremal words have a specified form.
+
+[TwoByTwo](TwoByTwo.lean), [Folding](Folding.lean), [Spectrum](Spectrum.lean) and [Windows](Windows.lean) adapt Du's complex matrices, trace folding identity, root-of-unity filter and local potentials. The pair recursion tracks four traces. The positive multiplicities implement signed moments through degree eight. The modified potentials charge excluded windows at the first conflict, and Lean checks all 512 sign windows by kernel reduction.
+
+[Boundary](Boundary.lean) compares a folded interval at scale $s$ with its parent at $s^2$. The full discrepancy stays bounded when the interval is repeated. The truncated expression has constant increments and the remainders are additive up to a uniform error of order nine. Replication isolates a polynomial of degree at most eight, which vanishes by order of approximation. [Global](Global.lean) then bounds the score from above by $Ks$ minus $s^8/2$ per defective window. [Extraction](Extraction.lean) iterates passage to a clean interval and its parent. [Lower](Lower.lean) gives a uniform lower bound on legal words.
+
+[TraceSeries](TraceSeries.lean) proves rationality of a product of squared traces at rational scales by Galois invariance. To realize this series $r$ using rational matrices, sample rows and columns of the finite-rank matrix with entries $r(uv)$. [ScalarDescent](ScalarDescent.lean) applies a single rational-linear projection fixing the rationals to the complex coefficient relations, so the same samples work over the rationals. For the sampled matrix $H_w$ with entries $r(uwv)$, choose $G$ with $H_\varnothing G H_\varnothing=H_\varnothing$. [Interpolation](Interpolation.lean) proves $H_{xy}=H_x G H_y$. The rational letters $H_a G$ preserve the score estimates up to fixed factors, as proved in [RationalClock](RationalClock.lean).
+
+This uses the classical [finite Hankel rank principle of Carlyle–Paz and Fliess](https://www-igm.univ-mlv.fr/~perrin/Livres/RationalSeries9April2010.pdf#page=43). The coefficientwise descent adapts the [Alpöge–Anonymous–Claude proof suite](https://math.mit.edu/~drew/alpoge-anon-claude/), specifically [Witt elimination scalar descent](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/42c14b6b850563f3ebbe22978c8aaa9965999cd9/Edition/P/Elimination/W/WittEliminationScalarDescent.lean). Left and right translations of word coefficients play the role of the substitutions that commute with the functional there. The simultaneous control of errors at smaller scales was also informed by [level approximation by radius growth](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/42c14b6b850563f3ebbe22978c8aaa9965999cd9/Edition/P/Arithmetic/L/LevelApproximationByRadiusGrowth.lean). All required estimates and descent statements are proved here.
+
+## Unrestricted products and effective input
+
+[Routing](Routing.lean) gives one matrix for each controller edge and filling of skipped letters. The state contains the counter, a control bit and a tensor product of clock states. Each starting control state has at most one possible successor per matrix. Invalid paths contribute zero. A valid path gives a product of wire entries. [Critical](Critical.lean) proves a uniform bound. A genuine infinite run gives entries bounded away from zero at arbitrarily large lengths. Conversely, [ManyWires](ManyWires.lean) extracts intervals on all wires successively, retaining earlier constraints. [Compactness](Compactness.lean) takes a limit of finite paths, origins and orientation bits. It proves `switches_iff` without any restriction on the switching words.
+
+[Tables](Tables.lean) records all matrices as lists of rows of reduced integer numerator and positive natural denominator pairs. The lengths specify both sizes. [Lookup](Lookup.lean) and [Effective](Effective.lean) prove primitive recursiveness of the entire table as a function of $n$. The finite clock and controller can be chosen by existence because a single fixed finite table encodes their contribution for all inputs. Its addresses use quotient, remainder and three Boolean tests. There is no oracle for real parameters, and the decision procedure need only be correct on genuine matrices. The resulting dimensions are enormous and the proof gives no efficient construction.
