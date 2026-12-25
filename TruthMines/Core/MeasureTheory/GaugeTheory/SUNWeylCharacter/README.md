@@ -103,7 +103,8 @@ spectral proxy.
   exact restriction to the existing genuine SU(N) irreducible character,
   and homogeneous scaling of unitary matrices.
 - SchurOrbital.lean: exact classical orbital product from Schur
-  orthogonality, extended polynomially to arbitrary complex diagonals.
+  orthogonality, extended polynomially to arbitrary complex matrix pairs,
+  including nondiagonalizable and singular matrices.
 - SchurExponential.lean: all-matrix exponential trace Schur expansion
   and absolute factorial domination on every bounded matrix family.
 - HarishChandraIntegral.lean: actual special-unitary HCIZ numerator,
@@ -132,7 +133,7 @@ weight is det(U)^ν and the exponent is
 Tr(Mᴴ U + Uᴴ M)/2 for the dimensionless complex mass matrix M.
 
 - `ChargedSchurPairing.lean`: genuine charged mixed Schur orthogonality
-  for unitary inputs and arbitrary complex diagonal inputs. The
+  for unitary inputs and arbitrary complex matrix inputs. The
   determinant charge and normalized irreducible weight impose exactly
   the constant shift of the second partition.
 - `ChargedSchurSeries.lean`: full absolutely convergent single-partition
@@ -170,3 +171,55 @@ unitary polar decomposition and spectral square root in
 
 This is a classical compact-group effective partition function, not
 a derivation of a continuum quantum field theory or a mass-gap theorem.
+
+
+## Rectangular Berezin–Karpelevich integral
+
+The classical double-unitary integral (Novak, *Combinatorics of the
+Berezin–Karpelevich integral*, Letters in Mathematical Physics (2025),
+[DOI 10.1007/s11005-025-01939-8](https://doi.org/10.1007/s11005-025-01939-8),
+Theorem 2.3 and eqs. (21)–(29)) is the integral of
+exp(τ Tr(Aᴴ U B Vᴴ + V Dᴴ Uᴴ C)) against independent probability Haar
+on U(N+d) and U(N), for every N>0, d≥0, complex τ, and four arbitrary
+complex (N+d)×N matrices A, B, C, D. The squared spectral data are
+the eigenvalues x of AᴴC and y of DᴴB, counted with multiplicity.
+
+- `UnitaryPolynomial.lean`: genuine unitary spectral polar factors
+  based on the existing matrix polar decomposition and matrix spectral
+  square root. Polynomial equality on two independent unitary matrices
+  implies equality on all pairs of complex matrices; the prior orbital
+  and charged pairing theorems reuse this continuation.
+- `SchurRankStability.lean`: canonical Schur polynomials specialized by
+  appending zero entries to the native finite tuple, arbitrary rectangular
+  matrix-product characteristic-polynomial comparison, and the exact
+  rank-defect normalization of the two Schur weights.
+- `BerezinKarpelevich.lean`: `hasSum_berezinKarpelevich` proves the
+  full absolutely convergent double-unitary Schur expansion. The inner
+  integral is evaluated with the shared charged exponential expansion at
+  zero charge; the outer integral uses the genuine orbital average.
+  The term of partition λ with increasing shifted exponents k_i is
+  τ^(2|λ|) s_λ(AᴴC) s_λ(DᴴB) times
+  (∏_(i=0)^(N−1) i! (d+i)!)/(∏_i k_i! (d+k_i)!).
+- `BerezinKarpelevichDeterminant.lean`:
+  `berezinKarpelevich_determinant` and its usual quotient
+  `berezinKarpelevich_determinant_div` give the denominator-free
+  normalized Bessel kernel determinant for arbitrary complex sources:
+  τ^(N(N−1)) Δ(x) Δ(y) times the integral equals
+  (∏_(i=0)^(N−1) i! (d+i)!) det[F_d(τ² x_i y_j)], with
+  F_d(z)=∑_(k≥0) z^k/(k!(k+d)!), absolutely convergent at every complex z.
+  The determinant uses the existing infinite Cauchy–Binet theorem.
+  `berezinKarpelevich_bessel` and `berezinKarpelevich_bessel_div`
+  give the ordinary determinant det[I_d(2τ a_i b_j)] for real square-root
+  spectra x_i=a_i² and y_j=b_j². Multiply the denominator-free statement
+  by the appropriate row and column factors (τ a_i)^d and b_j^d;
+  this gives the conventional overall nonzero-parameter power
+  τ^(N(N+d−1)). The existing Mathlib-matrix SVD theorem supplies the
+  nonnegative singular spectra without any extra hypothesis for the
+  ordinary rectangular spherical integral (`berezinKarpelevich_singular_spectra`
+  with C=A and D=B).
+
+Repeated or zero eigenvalues and zero coupling are included in the
+absolute Schur series and the undivided identities. The standard
+modified Bessel function is the existing angular-integral function;
+the normalized complex kernel uses its Taylor expansion directly
+without choosing square roots of complex spectral values.

@@ -25,27 +25,30 @@ open TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
 variable {N : ℕ}
 
 /-- The single-partition term selected by the fixed determinant charge. -/
-def chargedSchurTerm [NeZero N] (ν : ℕ) (τ : ℂ) (x y : Fin N → ℂ)
+def chargedSchurTermMatrix [NeZero N] (ν : ℕ) (τ : ℂ) (A B : Matrix (Fin N) (Fin N) ℂ)
     (s : SchurPartition N) : ℂ :=
   (τ^(∑ i,s.val i)*schurTaylorWeight s) *
     (τ^(∑ i,(shiftedPartition s ν).val i)*schurTaylorWeight (shiftedPartition s ν)) *
-      ((diagonal y).det^ν * matrixSchur s (diagonal x*diagonal y) /
+      (B.det^ν * matrixSchur s (A*B) /
         ((irrepOfIndex (NeZero.pos N) (partitionIndex (NeZero.pos N) s)).dimension:ℂ))
+
+/-- The charged series specialized to complex diagonal entries. -/
+def chargedSchurTerm [NeZero N] (ν : ℕ) (τ : ℂ) (x y : Fin N → ℂ)
+    (s : SchurPartition N) : ℂ :=
+  chargedSchurTermMatrix ν τ (diagonal x) (diagonal y) s
 
 set_option maxHeartbeats 800000 in
 open scoped Matrix.Norms.L2Operator in
 /-- Absolute convergence and equality of the full charged exponential
-Schur series for all complex diagonal pairs. -/
-theorem hasSum_charged_diagonal [NeZero N] (ν : ℕ) (τ : ℂ) (hτ : τ≠0) (x y : Fin N → ℂ) :
-    HasSum (chargedSchurTerm ν τ x y)
+Schur series for all complex matrix pairs. -/
+theorem hasSum_charged_matrix [NeZero N] (ν : ℕ) (τ : ℂ) (hτ : τ≠0) (A B : Matrix (Fin N) (Fin N) ℂ) :
+    HasSum (chargedSchurTermMatrix ν τ A B)
       (∫ U : UN N, U.val.det^ν *
-        Complex.exp (τ*((diagonal x*U.val).trace+(diagonal y*U.valᴴ).trace)) ∂unHaar N) ∧
-    Summable (fun s => ‖chargedSchurTerm ν τ x y s‖) := by
+        Complex.exp (τ*((A*U.val).trace+(B*U.valᴴ).trace)) ∂unHaar N) ∧
+    Summable (fun s => ‖chargedSchurTermMatrix ν τ A B s‖) := by
   classical
   let hN := NeZero.pos N
   let _ : Nonempty (Fin N) := ⟨⟨0,hN⟩⟩
-  let A := diagonal x
-  let B := diagonal y
   let L (s : SchurPartition N) := τ^(∑ i,s.val i)*schurTaylorWeight s
   let F (p : SchurPartition N × SchurPartition N) (U : UN N) :=
     (L p.1*L p.2)*(U.val.det^ν*matrixSchur p.1 (A*U.val)*matrixSchur p.2 (B*U.valᴴ))
@@ -115,26 +118,26 @@ theorem hasSum_charged_diagonal [NeZero N] (ν : ℕ) (τ : ℂ) (hτ : τ≠0) 
   let G (p : SchurPartition N × SchurPartition N) := ∫ U, F p U ∂unHaar N
   let S : Set (SchurPartition N × SchurPartition N) := {p | p.2=shiftedPartition p.1 ν}
   have hI (p : SchurPartition N × SchurPartition N) :
-      G p = if p.2=shiftedPartition p.1 ν then chargedSchurTerm ν τ x y p.1 else 0 := by
-    change (∫ U, (L p.1*L p.2)*(U.val.det^ν*matrixSchur p.1 (diagonal x*U.val)*
-      matrixSchur p.2 (diagonal y*U.valᴴ)) ∂unHaar N) = _
-    rw [integral_const_mul,charged_matrixSchur_diagonal]
+      G p = if p.2=shiftedPartition p.1 ν then chargedSchurTermMatrix ν τ A B p.1 else 0 := by
+    change (∫ U, (L p.1*L p.2)*(U.val.det^ν*matrixSchur p.1 (A*U.val)*
+      matrixSchur p.2 (B*U.valᴴ)) ∂unHaar N) = _
+    rw [integral_const_mul,charged_matrixSchur]
     split_ifs with ht
-    · simp only [chargedSchurTerm,L,ht]
+    · simp only [chargedSchurTermMatrix,L,ht]
     · simp
   let e : SchurPartition N ≃ S :=
     { toFun := fun s => ⟨(s,shiftedPartition s ν),rfl⟩
       invFun := fun p => p.val.1
       left_inv := fun _ => rfl
       right_inv := fun p => Subtype.ext (Prod.ext rfl p.prop.symm) }
-  have hE (s : SchurPartition N) : G (e s).val = chargedSchurTerm ν τ x y s := by
+  have hE (s : SchurPartition N) : G (e s).val = chargedSchurTermMatrix ν τ A B s := by
     rw [hI]; simp [e]
   have hnG : Summable (fun p => ‖G p‖) :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun p => norm_integral_le_integral_norm _) hni
-  have hnS : Summable (fun s => ‖chargedSchurTerm ν τ x y s‖) := by
+  have hnS : Summable (fun s => ‖chargedSchurTermMatrix ν τ A B s‖) := by
     simpa only [Function.comp_def,hE] using
       hnG.comp_injective (Subtype.val_injective.comp e.injective)
-  have hT : (∑' s, chargedSchurTerm ν τ x y s) = ∑' p, G p := by
+  have hT : (∑' s, chargedSchurTermMatrix ν τ A B s) = ∑' p, G p := by
     simp_rw [← hE]
     rw [e.tsum_eq (fun p : S => G p.val),_root_.tsum_subtype]
     apply tsum_congr
@@ -147,5 +150,14 @@ theorem hasSum_charged_diagonal [NeZero N] (ν : ℕ) (τ : ℂ) (hτ : τ≠0) 
   refine ⟨?_,hnS⟩
   rw [← h.tsum_eq,← hT]
   exact hnS.of_norm.hasSum
+
+
+/-- Absolute convergence of the same series specialized to diagonal entries. -/
+theorem hasSum_charged_diagonal [NeZero N] (ν : ℕ) (τ : ℂ) (hτ : τ≠0) (x y : Fin N → ℂ) :
+    HasSum (chargedSchurTerm ν τ x y)
+      (∫ U : UN N, U.val.det^ν *
+        Complex.exp (τ*((diagonal x*U.val).trace+(diagonal y*U.valᴴ).trace)) ∂unHaar N) ∧
+    Summable (fun s => ‖chargedSchurTerm ν τ x y s‖) :=
+  hasSum_charged_matrix ν τ hτ (diagonal x) (diagonal y)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter

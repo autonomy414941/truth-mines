@@ -94,7 +94,7 @@ private theorem chargedSchur_massTerm_explicit [NeZero N] (ν : ℕ) (m : Fin N 
     simp [schurExponent,Nat.add_comm,Nat.add_left_comm]
   have hm : diagonal (fun i => (m i:ℂ))*diagonal (fun i => (m i:ℂ)) =
       diagonal (fun i => (m i:ℂ)^2) := by rw [Matrix.diagonal_mul_diagonal]; simp [pow_two]
-  rw [chargedSchurTerm,schurTaylorWeight_dimension hN (shiftedPartition s ν),
+  rw [chargedSchurTerm,chargedSchurTermMatrix,schurTaylorWeight_dimension hN (shiftedPartition s ν),
     partitionIndex_shifted,Matrix.det_diagonal,hm,matrixSchur_diagonal hN,
     sum_shiftedPartition,schurTaylorWeight]
   simp_rw [hk]

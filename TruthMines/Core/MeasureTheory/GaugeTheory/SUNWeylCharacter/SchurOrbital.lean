@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter.MatrixSchurCharacter
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter.UnitaryPolynomial
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Tactic.NoncommRing
 
@@ -9,8 +10,8 @@ import Mathlib.Tactic.NoncommRing
 
 Genuine compact Schur orthogonality gives the orbital product formula
 on actual unitary matrices. A polynomial identity in both independent
-sets of diagonal entries then extends the result to arbitrary complex
-diagonals, including all coincident eigenvalues.
+sets of matrix entries then extends the result to arbitrary complex
+matrices, including all singular and repeated-eigenvalue cases.
 -/
 
 @[expose] public noncomputable section
@@ -119,43 +120,42 @@ theorem integral_polynomial_eval {I G : Type*} [TopologicalSpace G]
     exact ((p.coeff m).continuous.mul continuous_const).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
 
-/-- The exact complex diagonal Schur orbital product, continued
-polynomially from the actual unitary case. No hypothesis of distinct
-eigenvalues, positivity, or a norm-one diagonal remains. -/
-theorem matrixSchur_orbit_diagonal (hN : 0<N) (s : SchurPartition N)
-    (x y : Fin N → ℂ) :
-    (∫ g : SUN N, matrixSchur s (diagonal x*g.val*diagonal y*g.valᴴ) ∂sunHaar N) =
-      MvPolynomial.eval x (schurPolynomial s) * MvPolynomial.eval y (schurPolynomial s) /
+/-- The exact complex Schur orbital product, continued
+polynomially from the actual unitary case. No diagonalizability, positivity, or invertibility hypothesis remains. -/
+theorem matrixSchur_orbit (hN : 0<N) (s : SchurPartition N)
+    (a b : Matrix (Fin N) (Fin N) ℂ) :
+    (∫ g : SUN N, matrixSchur s (a*g.val*b*g.valᴴ) ∂sunHaar N) =
+      matrixSchur s a * matrixSchur s b /
         ((irrepOfIndex hN (partitionIndex hN s)).dimension:ℂ) := by
   classical
-  let I := Sum (Fin N) (Fin N)
+  let I := Sum (Fin N × Fin N) (Fin N × Fin N)
   let D := (irrepOfIndex hN (partitionIndex hN s)).dimension
   let R := C(SUN N,ℂ)
   let P := MvPolynomial I R
-  let A : Matrix (Fin N) (Fin N) P := diagonal fun i => MvPolynomial.X (Sum.inl i)
-  let B : Matrix (Fin N) (Fin N) P := diagonal fun i => MvPolynomial.X (Sum.inr i)
+  let A : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.X (Sum.inl (i,j))
+  let B : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.X (Sum.inr (i,j))
   let U : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.C (entryFunction i j)
   let Uad : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.C (star (entryFunction j i))
   let p := matrixSchur s (A*U*B*Uad)
   let q : MvPolynomial I ℂ := ∑ m ∈ p.support,
     MvPolynomial.monomial m (∫ g, p.coeff m g ∂sunHaar N)
   let qR : MvPolynomial I ℂ :=
-    matrixSchur s (diagonal fun i => MvPolynomial.X (Sum.inl i)) *
-      matrixSchur s (diagonal fun i => MvPolynomial.X (Sum.inr i)) *
+    matrixSchur s (Matrix.of fun i j => MvPolynomial.X (Sum.inl (i,j))) *
+      matrixSchur s (Matrix.of fun i j => MvPolynomial.X (Sum.inr (i,j))) *
         MvPolynomial.C ((D:ℂ)⁻¹)
   have he (z : I → ℂ) (g : SUN N) :
       MvPolynomial.eval₂ (ContinuousMap.evalAlgHom ℂ ℂ g).toRingHom z p =
-        matrixSchur s (diagonal (fun i => z (Sum.inl i))*g.val*
-          diagonal (fun i => z (Sum.inr i))*g.valᴴ) := by
+        matrixSchur s (Matrix.of (fun i j => z (Sum.inl (i,j)))*g.val*
+          Matrix.of (fun i j => z (Sum.inr (i,j)))*g.valᴴ) := by
     let E := MvPolynomial.eval₂Hom (ContinuousMap.evalAlgHom ℂ ℂ g).toRingHom z
     change E (matrixSchur s (A*U*B*Uad)) = _
     rw [matrixSchur_map, Matrix.map_mul,Matrix.map_mul,Matrix.map_mul]
-    have hA : A.map E = diagonal (fun i => z (Sum.inl i)) := by
+    have hA : A.map E = Matrix.of (fun i j => z (Sum.inl (i,j))) := by
       ext i j
-      by_cases h : i=j <;> simp [A,E,Matrix.diagonal,h]
-    have hB : B.map E = diagonal (fun i => z (Sum.inr i)) := by
+      simp [A,E]
+    have hB : B.map E = Matrix.of (fun i j => z (Sum.inr (i,j))) := by
       ext i j
-      by_cases h : i=j <;> simp [B,E,Matrix.diagonal,h]
+      simp [B,E]
     have hU : U.map E = g.val := by
       ext i j
       simp [U,E,entryFunction]
@@ -168,34 +168,37 @@ theorem matrixSchur_orbit_diagonal (hN : 0<N) (s : SchurPartition N)
       rfl
     rw [hA,hB,hU,hUa]
   have hq (z : I → ℂ) : MvPolynomial.eval z q =
-      ∫ g : SUN N, matrixSchur s (diagonal (fun i => z (Sum.inl i))*g.val*
-        diagonal (fun i => z (Sum.inr i))*g.valᴴ) ∂sunHaar N := by
+      ∫ g : SUN N, matrixSchur s (Matrix.of (fun i j => z (Sum.inl (i,j)))*g.val*
+        Matrix.of (fun i j => z (Sum.inr (i,j)))*g.valᴴ) ∂sunHaar N := by
     rw [integral_polynomial_eval (sunHaar N)]
     simp_rw [he]
   have hqR (z : I → ℂ) : MvPolynomial.eval z qR =
-      matrixSchur s (diagonal (fun i => z (Sum.inl i))) *
-        matrixSchur s (diagonal (fun i => z (Sum.inr i))) / (D:ℂ) := by
+      matrixSchur s (Matrix.of (fun i j => z (Sum.inl (i,j)))) *
+        matrixSchur s (Matrix.of (fun i j => z (Sum.inr (i,j)))) / (D:ℂ) := by
     dsimp only [qR]
     simp only [map_mul,matrixSchur_map,MvPolynomial.eval_C]
-    have hm (f : Fin N → I) :
-        (diagonal (fun i => MvPolynomial.X (f i) : Fin N → MvPolynomial I ℂ)).map
-          (MvPolynomial.eval z) = diagonal (fun i => z (f i)) := by
+    have hm (f : Fin N × Fin N → I) :
+        (Matrix.of (fun i j => MvPolynomial.X (f (i,j))) : Matrix (Fin N) (Fin N) (MvPolynomial I ℂ)).map
+          (MvPolynomial.eval z) = Matrix.of (fun i j => z (f (i,j))) := by
       ext i j
-      by_cases h : i=j <;> simp [Matrix.diagonal,h]
+      simp
     rw [hm,hm,div_eq_mul_inv]
   have hpol : q = qR := by
-    apply MvPolynomial.funext_set (fun _ : I => {u : ℂ | ‖u‖=1})
-      (fun _ => TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.infinite_unit_circle)
-    intro z hz
+    apply polynomial_funext_unitary_pair
+    intro X Y
     rw [hq,hqR]
-    exact matrixSchur_orbit_unitary hN s
-      (SUNSchurWeingarten.diagonal_unitary _ (fun i => hz (Sum.inl i) (Set.mem_univ _)))
-      (SUNSchurWeingarten.diagonal_unitary _ (fun i => hz (Sum.inr i) (Set.mem_univ _)))
-  let z : I → ℂ := Sum.elim x y
+    exact matrixSchur_orbit_unitary hN s X.prop Y.prop
+  let z : I → ℂ := Sum.elim (fun ij => a ij.1 ij.2) (fun ij => b ij.1 ij.2)
   have h := congrArg (MvPolynomial.eval z) hpol
   rw [hq,hqR] at h
-  change (∫ g : SUN N, matrixSchur s (diagonal x*g.val*diagonal y*g.valᴴ) ∂sunHaar N) =
-    matrixSchur s (diagonal x)*matrixSchur s (diagonal y)/(D:ℂ) at h
-  simpa only [matrixSchur_diagonal hN] using h
+  exact h
+
+/-- The exact complex diagonal Schur orbital formula, also at collisions. -/
+theorem matrixSchur_orbit_diagonal (hN : 0<N) (s : SchurPartition N)
+    (x y : Fin N → ℂ) :
+    (∫ g : SUN N, matrixSchur s (diagonal x*g.val*diagonal y*g.valᴴ) ∂sunHaar N) =
+      MvPolynomial.eval x (schurPolynomial s) * MvPolynomial.eval y (schurPolynomial s) /
+        ((irrepOfIndex hN (partitionIndex hN s)).dimension:ℂ) := by
+  simpa only [matrixSchur_diagonal hN] using matrixSchur_orbit hN s (diagonal x) (diagonal y)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter

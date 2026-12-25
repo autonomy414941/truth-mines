@@ -59,15 +59,22 @@ theorem sum_schurExponent (s : SchurPartition N) :
   exact Fintype.sum_equiv Fin.revPerm _ _ fun _ => rfl
 
 /-- The product of shifted exponent factorials does not depend on
-the choice of ascending or descending enumeration. -/
-theorem schur_degree_factorials (s : SchurPartition N) :
-    (∏ i : Fin N, ((s.val i+descentExponents i).factorial:ℂ)) =
-      ∏ i : Fin N, ((schurExponent s i).factorial:ℂ) := by
+the choice of ascending or descending enumeration, including an
+additional uniform nonnegative shift of the exponents. -/
+theorem schur_degree_factorials_shift (s : SchurPartition N) (d : ℕ) :
+    (∏ i : Fin N, ((s.val i+descentExponents i+d).factorial:ℂ)) =
+      ∏ i : Fin N, ((schurExponent s i+d).factorial:ℂ) := by
   apply Fintype.prod_equiv Fin.revPerm
   intro i
   simp only [schurExponent,Fin.revPerm_apply,Fin.rev_rev,descentExponents,Fin.val_rev]
   congr 2
   omega
+
+/-- The original unshifted product of shifted partition exponent factorials. -/
+theorem schur_degree_factorials (s : SchurPartition N) :
+    (∏ i : Fin N, ((s.val i+descentExponents i).factorial:ℂ)) =
+      ∏ i : Fin N, ((schurExponent s i).factorial:ℂ) := by
+  simpa only [Nat.add_zero] using schur_degree_factorials_shift s 0
 
 /-- The Vandermonde-over-factorials coefficient in the classical
 exponential Schur series. -/
