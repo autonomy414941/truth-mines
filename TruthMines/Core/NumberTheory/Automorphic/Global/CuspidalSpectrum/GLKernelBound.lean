@@ -76,6 +76,16 @@ theorem RestrictedGLTest.continuous (T : RestrictedGLTest n K) : Continuous T.ev
       have hh' : Continuous (fun x : RestrictedAdelicGL n K=>∏ᶠ w,T.fin w (x (.fin w))) := by simpa only [hh] using ht
       exact hh'.comp (adelicGLRestrictedProductEquiv n K).continuous)
 
+/-- A restricted test evaluated on an adele has only finitely many
+nontrivial finite factors. -/
+theorem RestrictedGLTest.finiteMulSupport_eval (T : RestrictedGLTest n K) (g : AdelicGL n K) :
+    Function.HasFiniteMulSupport (fun w : FinPlace K=>T.fin w (adelicGLEval n (.fin w) g)) := by
+  apply (T.standard.and (Place.eventually_iff_fin.mp (adelicGLToPlaces g).2)).mono
+  rintro v ⟨hv,hInt⟩
+  change T.fin v (adelicGLEval n (.fin v) g)=1
+  change adelicGLEval n (.fin v) g∈placeGLSubgroup n (.fin v) at hInt
+  rw [hv,basicGL,indicator_of_mem hInt]
+
 theorem RestrictedGLTest.hasCompactSupport (T : RestrictedGLTest n K) : HasCompactSupport T.eval := by
   let A := tsupport (T.arch ∘ archGLEntries)
   let D (v : Place K) : Set (PlaceGL n v) :=
@@ -102,12 +112,7 @@ theorem RestrictedGLTest.hasCompactSupport (T : RestrictedGLTest n K) : HasCompa
   have hF (w : FinPlace K) : T.fin w (adelicGLEval n (.fin w) g)≠0 := by
     intro e
     apply hg'
-    have hs : Function.HasFiniteMulSupport (fun v : FinPlace K=>T.fin v (adelicGLEval n (.fin v) g)) := by
-      apply (T.standard.and (Place.eventually_iff_fin.mp (adelicGLToPlaces g).2)).mono
-      rintro v ⟨hv,hInt⟩
-      change T.fin v (adelicGLEval n (.fin v) g)=1
-      change adelicGLEval n (.fin v) g∈placeGLSubgroup n (.fin v) at hInt
-      rw [hv,basicGL,indicator_of_mem hInt]
+    have hs := T.finiteMulSupport_eval g
     rw [RestrictedGLTest.eval,finprod_eq_zero _ w e hs,mul_zero]
   cases v with
   | inf w=>exact ⟨archGLProjection g,subset_tsupport _ hA,rfl⟩
