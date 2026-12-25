@@ -83,6 +83,7 @@ theorem closedSubschemeCycle_kernel {T X : Scheme.{u}} [AlgebraicGeometry.IsNoet
       cycleExtend (X := T) (Y := X) ⟨i,i.isClosedEmbedding.injective⟩ (fundamentalCycle T) :=
   (cycleExtend_fundamental_iso i i.imageι (asIso i.toImage) i.toImage_imageι).symm
 
+omit [DecidableEq ι] in
 /-- The first Chow class of the quotient line is the hyperplane with its
 fundamental multiplicities, not the negative hyperplane. -/
 theorem hyperplane_first_class
