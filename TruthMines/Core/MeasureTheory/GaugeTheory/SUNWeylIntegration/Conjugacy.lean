@@ -47,7 +47,8 @@ private theorem interpolation_eval (S : Finset ℂ) (z w : ℂ) (hw : w ∈ S) :
     apply Finset.prod_eq_zero (Finset.mem_erase.mpr ⟨hwz,hw⟩)
     simp
 
-private theorem exists_perm_of_power_sums (x y : Fin N → ℂ)
+/-- Equality of all nonnegative power sums gives an exact permutation of finite spectra, including repetitions. -/
+theorem exists_perm_of_power_sums (x y : Fin N → ℂ)
     (h : ∀ n : ℕ, (∑ i, x i ^ n) = ∑ i, y i ^ n) :
     ∃ σ : Equiv.Perm (Fin N), ∀ i, y (σ i) = x i := by
   classical
