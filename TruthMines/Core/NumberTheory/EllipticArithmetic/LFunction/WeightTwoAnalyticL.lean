@@ -5,6 +5,8 @@ public import Mathlib.NumberTheory.LSeries.Deriv
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoPrimitiveTwist
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
+import Mathlib.NumberTheory.LSeries.Injectivity
+import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Multiplicative
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -25,8 +27,10 @@ this module packages and extends `ModularForm.Λ`, `ModularForm.L`, and
    Ramanujan–Petersson or Hasse bounds).
 2. **Entire continuation and agreement on `Re(s) > 3/2`:** Both `completedL f` and `analyticL f`
    (and their primitive Dirichlet twists `twistedCompletedL f ψ`, `twistedAnalyticL f ψ`) are
-   entire on `ℂ` and agree with the corresponding `LSeries` on `{s : ℂ | 3 / 2 < s.re}` via the
-   identity principle from `2 < s.re`.
+   entire on `ℂ`. On `{s : ℂ | 3 / 2 < s.re}`, the uncompleted functions `analyticL f` and
+   `twistedAnalyticL f ψ` agree with the corresponding `LSeries`, while the completed functions
+   `completedL f` and `twistedCompletedL f ψ` agree with `dirichletCompletion`, via the identity
+   principle from `2 < s.re`.
 3. **Fricke functional equation:** Specializing `WeightTwoPrimitiveTwist.normalizedCompletion`
    at conductor `q = 1` gives `completedL f s = (-ε) * N^(1 - s) * completedL f (2 - s)` and
    `normalizedCompletedL f (2 - s) = (-ε) * normalizedCompletedL f s` whenever
@@ -37,11 +41,20 @@ this module packages and extends `ModularForm.Λ`, `ModularForm.L`, and
    `(-1 : ℂ) ^ (analyticOrderAt (analyticL f) 1).toNat = -ε`. In particular `ε = 1` (root number
    `-1`) forces `analyticL f 1 = 0`.
 5. **Primitive Dirichlet twists:** For primitive `ψ : DirichletCharacter ℂ q` with `q.Coprime N`,
-   we prove unit-modulus twisted root numbers, the conductor-normalized functional equation
-   relating `ψ` and `ψ⁻¹`, and the quadratic twist root-number formula `w_ψ = (-ε) * ψ (-N)`
-   with its parity theorem at `s = 1`.
+   we prove unit-modulus twisted root numbers (reusing Core's `LargeSieve.norm_gaussSum_sq`),
+   the conductor-normalized functional equation relating `ψ` and `ψ⁻¹`, and the quadratic twist
+   root-number formula `w_ψ = (-ε) * ψ (-N)` with its parity theorem at `s = 1`.
 
+Coefficient uniqueness for Dirichlet series reuses Mathlib's `LSeries_eventually_eq_zero_iff'`.
 No modularity theorem for elliptic curves is asserted here.
+
+## References
+
+* F. Diamond and J. Shurman, *A First Course in Modular Forms*, GTM 228, Springer (2005), Ch. 5.
+* T. Miyake, *Modular Forms*, Springer (1989), Ch. 4 (Hecke continuation and Fricke functional
+  equation for cusp forms).
+* H. Iwaniec and E. Kowalski, *Analytic Number Theory*, AMS Colloquium Publications 53 (2004),
+  Ch. 14 (twisted automorphic `L`-functions and root numbers).
 -/
 
 @[expose] public section
@@ -61,7 +74,8 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoPrimitiveTwist
 open TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoPrimitiveTwist.FrickeCompanion
 open TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoPrimitiveTwist.AnalyticCompletion
 
-theorem hk2 : (0 : ℤ) < 2 := by norm_num
+/-- Positivity of the modular weight `k = 2`. -/
+theorem weightTwo_pos : (0 : ℤ) < 2 := by norm_num
 
 private theorem archimedeanFactor_analyticAt_one (D : ℕ) [NeZero D] :
     AnalyticAt ℂ
@@ -295,108 +309,21 @@ theorem abscissaOfAbsConv_twist_weightTwoCoeffs_le (f : CuspForm (Gamma0 N) 2)
   LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable fun _ hs ↦
     lseriesSummable_twist_weightTwoCoeffs f ψ (by simpa using hs)
 
-/-- Uniqueness of Dirichlet-series coefficients from vanishing on a right half-plane. -/
-theorem eq_zero_of_LSeries_eq_zero {a : ℕ → ℂ} {σ₀ : ℝ}
+private theorem eq_zero_of_LSeries_eq_zero_aux {a : ℕ → ℂ} {σ₀ : ℝ}
     (ha0 : a 0 = 0) (hs : LSeriesSummable a σ₀)
     (hz : ∀ s : ℂ, σ₀ < s.re → LSeries a s = 0) : ∀ n : ℕ, a n = 0 := by
-  let σ : ℝ := max σ₀ 0
-  have hσ_ge : σ₀ ≤ σ := le_max_left _ _
-  have hσ_sum : LSeriesSummable a (σ : ℂ) := hs.of_re_le_re (by simpa using hσ_ge)
-  have hnorm_sum : Summable (fun k : ℕ ↦ ‖LSeries.term a (σ : ℂ) k‖) := hσ_sum.norm
-  let S : ℝ := ∑' k : ℕ, ‖LSeries.term a (σ : ℂ) k‖
+  have hev : (fun x : ℝ ↦ LSeries a x) =ᶠ[atTop] 0 := by
+    filter_upwards [eventually_gt_atTop σ₀] with x hx
+    exact hz x (by simpa using hx)
+  have habs : LSeries.abscissaOfAbsConv a ≠ ⊤ :=
+    ne_top_of_le_ne_top (by simp)
+      (LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable fun _ hlt ↦
+        hs.of_re_le_re (by simpa using hlt.le))
+  have hpos := (LSeries_eventually_eq_zero_iff'.mp hev).resolve_right habs
   intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hn0 : n = 0
-    · simpa [hn0] using ha0
-    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn0)
-    have hbound (t : ℝ) (ht : σ < t) :
-        ‖a n‖ ≤ ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) * ((n : ℝ) ^ σ * S) := by
-      have htσ₀ : σ₀ < t := lt_of_le_of_lt hσ_ge ht
-      have hts : LSeriesSummable a (t : ℂ) := hs.of_re_le_re (by simpa using htσ₀.le)
-      have h0 : LSeries a (t : ℂ) = 0 := hz (t : ℂ) (by simpa using htσ₀)
-      have hts_eq :
-          a n + ∑' k : ℕ, (if n < k then (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k else 0) =
-            0 := by
-        have hmul := hts.hasSum.mul_left ((n : ℂ) ^ (t : ℂ))
-        change HasSum (fun i : ℕ ↦ (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) i)
-          ((n : ℂ) ^ (t : ℂ) * LSeries a (t : ℂ)) at hmul
-        rw [h0, mul_zero] at hmul
-        have hsplit : (fun k : ℕ ↦ (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k) =
-            fun k : ℕ ↦ (if k = n then a n else 0) +
-              (if n < k then (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k else 0) := by
-          funext k
-          rcases lt_trichotomy k n with hlt | rfl | hgt
-          · rw [ite_eq_right hlt.ne, ite_eq_right (not_lt.mpr hlt.le), add_zero]
-            simp [LSeries.term, ih k hlt]
-          · rw [ite_eq_left rfl, ite_eq_right (lt_irrefl k), add_zero,
-              LSeries.term_of_ne_zero hn0, mul_div_cancel₀ _
-                (Complex.cpow_ne_zero_iff.mpr (.inl (Nat.cast_ne_zero.mpr hn0)))]
-          · rw [ite_eq_right hgt.ne', ite_eq_left hgt, zero_add]
-        rw [hsplit] at hmul
-        have htail := hmul.sub (hasSum_ite_eq n (a n))
-        simp only [add_sub_cancel_left, zero_sub] at htail
-        linear_combination htail.tsum_eq
-      have htail_eq :
-          a n = -(∑' k : ℕ, if n < k then (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k else 0) :=
-        eq_neg_of_add_eq_zero_left hts_eq
-      have hpoint (k : ℕ) :
-          ‖if n < k then (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k else 0‖ ≤
-            ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) * ((n : ℝ) ^ σ * ‖LSeries.term a (σ : ℂ) k‖) := by
-        split_ifs with hnk
-        · have hk_pos : (0 : ℝ) < (k : ℝ) := lt_trans hn_pos (by exact_mod_cast hnk)
-          have hk_ne : k ≠ 0 := Nat.ne_of_gt (lt_of_lt_of_le (Nat.pos_of_ne_zero hn0) hnk.le)
-          have hratio : (n : ℝ) / (k : ℝ) ≤ (n : ℝ) / ((n : ℝ) + 1) :=
-            div_le_div_of_nonneg_left hn_pos.le (by positivity)
-              (by exact_mod_cast Nat.succ_le_of_lt hnk)
-          rw [LSeries.term_of_ne_zero hk_ne, LSeries.term_of_ne_zero hk_ne,
-            norm_mul, norm_div, norm_div,
-            Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hn0),
-            Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hk_ne),
-            Complex.norm_natCast_cpow_of_pos (Nat.pos_of_ne_zero hk_ne)]
-          simp only [Complex.ofReal_re]
-          have hfac : (n : ℝ) ^ t / (k : ℝ) ^ t =
-              ((n : ℝ) / (k : ℝ)) ^ (t - σ) * ((n : ℝ) ^ σ / (k : ℝ) ^ σ) := by
-            rw [Real.div_rpow hn_pos.le hk_pos.le, Real.rpow_sub hn_pos, Real.rpow_sub hk_pos]
-            field_simp [(Real.rpow_pos_of_pos hn_pos σ).ne', (Real.rpow_pos_of_pos hk_pos σ).ne']
-          have h1 : ((n : ℝ) / (k : ℝ)) ^ (t - σ) ≤ ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) :=
-            Real.rpow_le_rpow (by positivity) hratio (sub_pos.mpr ht).le
-          calc (n : ℝ) ^ t * (‖a k‖ / (k : ℝ) ^ t)
-              = ((n : ℝ) ^ t / (k : ℝ) ^ t) * ‖a k‖ := by ring
-            _ = ((n : ℝ) / (k : ℝ)) ^ (t - σ) * ((n : ℝ) ^ σ * (‖a k‖ / (k : ℝ) ^ σ)) := by
-                rw [hfac]; ring
-            _ ≤ ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) * ((n : ℝ) ^ σ * (‖a k‖ / (k : ℝ) ^ σ)) :=
-                mul_le_mul_of_nonneg_right h1 (by positivity)
-        · rw [norm_zero]; positivity
-      have hdom : Summable (fun k : ℕ ↦
-          ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) * ((n : ℝ) ^ σ * ‖LSeries.term a (σ : ℂ) k‖)) :=
-        (hnorm_sum.mul_left _).mul_left _
-      have htail_sum : Summable (fun k : ℕ ↦
-          if n < k then (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k else 0) :=
-        hdom.of_norm_bounded hpoint
-      rw [htail_eq, norm_neg]
-      calc ‖∑' k : ℕ, if n < k then (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k else 0‖
-          ≤ ∑' k : ℕ, ‖if n < k then (n : ℂ) ^ (t : ℂ) * LSeries.term a (t : ℂ) k else 0‖ :=
-            norm_tsum_le_tsum_norm htail_sum.norm
-        _ ≤ ∑' k : ℕ,
-              ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) * ((n : ℝ) ^ σ * ‖LSeries.term a (σ : ℂ) k‖) :=
-            htail_sum.norm.tsum_le_tsum hpoint hdom
-        _ = ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) * ((n : ℝ) ^ σ * S) := by
-            rw [tsum_mul_left, tsum_mul_left]
-    have hlt_one : (n : ℝ) / ((n : ℝ) + 1) < 1 := (div_lt_one (by positivity)).mpr (by linarith)
-    have htend : Tendsto
-        (fun t : ℝ ↦ ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ) * ((n : ℝ) ^ σ * S)) atTop (𝓝 0) := by
-      have h1 : Tendsto (fun t : ℝ ↦ t - σ) atTop atTop :=
-        tendsto_atTop_add_const_right _ (-σ) tendsto_id
-      have h2 : Tendsto (fun u : ℝ ↦ ((n : ℝ) / ((n : ℝ) + 1)) ^ u) atTop (𝓝 0) :=
-        tendsto_rpow_atTop_of_base_lt_one _ (by linarith [div_pos hn_pos (by linarith : 0 < (n : ℝ) + 1)]) hlt_one
-      have h3 : Tendsto (fun t : ℝ ↦ ((n : ℝ) / ((n : ℝ) + 1)) ^ (t - σ)) atTop (𝓝 0) :=
-        h2.comp h1
-      simpa only [zero_mul] using h3.mul_const ((n : ℝ) ^ σ * S)
-    have hle : ‖a n‖ ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds htend (by
-      filter_upwards [eventually_gt_atTop σ] with t ht
-      exact hbound t ht)
-    exact norm_le_zero_iff.mp hle
+  rcases eq_or_ne n 0 with rfl | hn
+  · exact ha0
+  · exact hpos n hn
 
 end Convergence
 
@@ -406,11 +333,11 @@ variable {N : ℕ} [NeZero N]
 
 /-- The completed `L`-function `Λ(f, s) = (2π)^(-s) Γ(s) L(f, s)` of a weight-two cusp form
 on `Γ₀(N)`, reusing Mathlib's `ModularForm.Λ`. -/
-abbrev completedL (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ := ModularForm.Λ hk2 f
+abbrev completedL (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ := ModularForm.Λ weightTwo_pos f
 
 /-- The entire uncompleted `L`-function `L(f, s)` of a weight-two cusp form on `Γ₀(N)`,
 reusing Mathlib's `ModularForm.L`. -/
-abbrev analyticL (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ := ModularForm.L hk2 f
+abbrev analyticL (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ := ModularForm.L weightTwo_pos f
 
 /-- The conductor-normalized completed `L`-function `Λ*(f, s) = N^(s/2) Λ(f, s)`. -/
 def normalizedCompletedL (f : CuspForm (Gamma0 N) 2) (s : ℂ) : ℂ :=
@@ -441,11 +368,11 @@ theorem isFrickeEigenform_iff_slash (f : CuspForm (Gamma0 N) 2) (ε : ℂ) :
 
 theorem differentiable_completedL (f : CuspForm (Gamma0 N) 2) :
     Differentiable ℂ (completedL f) :=
-  CuspForm.differentiable_Λ hk2 f
+  CuspForm.differentiable_Λ weightTwo_pos f
 
 theorem differentiable_analyticL (f : CuspForm (Gamma0 N) 2) :
     Differentiable ℂ (analyticL f) :=
-  CuspForm.differentiable_L hk2 f
+  CuspForm.differentiable_L weightTwo_pos f
 
 theorem differentiable_normalizedCompletedL (f : CuspForm (Gamma0 N) 2) :
     Differentiable ℂ (normalizedCompletedL f) := by
@@ -460,15 +387,15 @@ theorem completedL_eq_archimedean_mul_analyticL (f : CuspForm (Gamma0 N) 2)
   have h2pi : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
   have hG : Complex.Gamma s ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hs
   have hpow : ((2 * Real.pi : ℝ) : ℂ) ^ (-s) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl h2pi)
-  change ModularForm.Λ hk2 f s = _
-  rw [show analyticL f s = ModularForm.Λ hk2 f s * (2 / Complex.Gammaℂ s) from rfl,
+  change ModularForm.Λ weightTwo_pos f s = _
+  rw [show analyticL f s = ModularForm.Λ weightTwo_pos f s * (2 / Complex.Gammaℂ s) from rfl,
     Complex.Gammaℂ]
   push_cast at h2pi hpow ⊢
   field_simp [h2pi, hG, hpow]
 
 theorem analyticL_eq_LSeries_of_two_lt_re (f : CuspForm (Gamma0 N) 2)
     {s : ℂ} (hs : 2 < s.re) : analyticL f s = LSeries (weightTwoCoeffs f) s := by
-  have H := CuspForm.hasSum_L hk2 f (s := s) (by convert hs using 1; norm_num)
+  have H := CuspForm.hasSum_L weightTwo_pos f (s := s) (by convert hs using 1; norm_num)
   rw [strictWidthInfty_Gamma0, Complex.ofReal_one, Complex.one_cpow, one_mul] at H
   have H' : HasSum (LSeries.term (weightTwoCoeffs f) s) (analyticL f s) := by
     refine H.congr_fun fun n ↦ ?_
@@ -613,7 +540,7 @@ theorem analyticL_eq_zero_iff (f : CuspForm (Gamma0 N) 2) :
   constructor
   · intro hz
     have hcoeff : ∀ n : ℕ, weightTwoCoeffs f n = 0 :=
-      eq_zero_of_LSeries_eq_zero (weightTwoCoeffs_zero f)
+      eq_zero_of_LSeries_eq_zero_aux (weightTwoCoeffs_zero f)
         (lseriesSummable_weightTwoCoeffs f (by norm_num : (3 / 2 : ℝ) < 2))
         (fun s hs ↦ by rw [← analyticL_eq_LSeries f (by linarith), hz s])
     apply CuspForm.ext
@@ -810,8 +737,8 @@ theorem normalizedCompletion_smul (c : ℂ) (f : CuspForm (Gamma0 N) 2)
     normalizedCompletion (c • f) ψ s = c * normalizedCompletion f ψ s := by
   unfold normalizedCompletion weightedCompletion
   have hterm (x : ZMod q) :
-      ModularForm.Λ hk2 (additiveTranslate (c • f) (atResidue x)) s =
-        c * ModularForm.Λ hk2 (additiveTranslate f (atResidue x)) s := by
+      ModularForm.Λ weightTwo_pos (additiveTranslate (c • f) (atResidue x)) s =
+        c * ModularForm.Λ weightTwo_pos (additiveTranslate f (atResidue x)) s := by
     rw [CuspForm.Λ_eq_mellin, CuspForm.Λ_eq_mellin]
     have hfun : (fun t : ℝ ↦
         additiveTranslate (c • f) (atResidue x) (ofComplex (Complex.I * (t : ℂ)))) =
@@ -820,13 +747,13 @@ theorem normalizedCompletion_smul (c : ℂ) (f : CuspForm (Gamma0 N) 2)
       rw [additiveTranslate_apply, additiveTranslate_apply]
       rfl
     rw [hfun, mellin_const_smul, smul_eq_mul]
-  calc (∑ x : ZMod q, ψ⁻¹ x * ModularForm.Λ hk2 (additiveTranslate (c • f) (atResidue x)) s) /
+  calc (∑ x : ZMod q, ψ⁻¹ x * ModularForm.Λ weightTwo_pos (additiveTranslate (c • f) (atResidue x)) s) /
         gaussSum ψ⁻¹ ZMod.stdAddChar
-      = (c * ∑ x : ZMod q, ψ⁻¹ x * ModularForm.Λ hk2 (additiveTranslate f (atResidue x)) s) /
+      = (c * ∑ x : ZMod q, ψ⁻¹ x * ModularForm.Λ weightTwo_pos (additiveTranslate f (atResidue x)) s) /
         gaussSum ψ⁻¹ ZMod.stdAddChar := by
         congr 1; rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun x _ ↦ ?_; rw [hterm]; ring
-    _ = c * ((∑ x : ZMod q, ψ⁻¹ x * ModularForm.Λ hk2 (additiveTranslate f (atResidue x)) s) /
+    _ = c * ((∑ x : ZMod q, ψ⁻¹ x * ModularForm.Λ weightTwo_pos (additiveTranslate f (atResidue x)) s) /
         gaussSum ψ⁻¹ ZMod.stdAddChar) := by ring
 
 theorem twistedCompletedL_functionalEquation_of_fricke {f : CuspForm (Gamma0 N) 2} {ε : ℂ}
@@ -880,52 +807,8 @@ omit [NeZero N] in
 theorem norm_twistedFrickeRootNumber_eq_one {ε : ℂ} (hε : ε = 1 ∨ ε = -1)
     (hcop : q.Coprime N) (ψ : DirichletCharacter ℂ q) (hψ : ψ.IsPrimitive) :
     ‖twistedFrickeRootNumber N ε ψ‖ = 1 := by
-  have hstar_gs : starRingEnd ℂ (gaussSum ψ ZMod.stdAddChar) =
-      ψ (-1) * gaussSum ψ⁻¹ ZMod.stdAddChar := by
-    simp only [gaussSum, map_sum, Finset.mul_sum]
-    have hconj : ∀ x : ZMod q,
-        starRingEnd ℂ (ψ x * ZMod.stdAddChar x) = ψ⁻¹ x * ZMod.stdAddChar (-x) := by
-      intro x
-      rw [map_mul]
-      have h1 : starRingEnd ℂ (ψ x) = ψ⁻¹ x := by
-        by_cases hx : IsUnit x
-        · have hn : ‖ψ x‖ = 1 := by
-            simpa [hx.unit_spec] using DirichletCharacter.unit_norm_eq_one ψ hx.unit
-          rw [MulChar.inv_apply_eq_inv']
-          exact (Complex.inv_eq_conj hn).symm
-        · rw [MulChar.map_nonunit ψ hx, MulChar.map_nonunit ψ⁻¹ hx, map_zero]
-      have h2 : starRingEnd ℂ (ZMod.stdAddChar x) = ZMod.stdAddChar (-x) := by
-        have hx := ZMod.stdAddChar_coe (N := q) (x.val : ℤ)
-        simp only [Int.cast_natCast, ZMod.natCast_zmod_val] at hx
-        have hnx := ZMod.stdAddChar_coe (N := q) (-(x.val : ℤ))
-        simp only [Int.cast_neg, Int.cast_natCast, ZMod.natCast_zmod_val] at hnx
-        rw [hx, hnx, ← Complex.exp_conj]
-        congr 1
-        have hconj_val : starRingEnd ℂ (x.cast : ℂ) = (x.cast : ℂ) := by
-          rw [ZMod.cast_eq_val]; exact map_natCast _ _
-        simp [map_div₀, map_mul, Complex.conj_ofReal, Complex.conj_I, hconj_val, map_ofNat]
-      rw [h1, h2]
-    rw [Finset.sum_congr rfl fun x _ ↦ hconj x]
-    have heq := Fintype.sum_equiv (Equiv.neg (ZMod q))
-      (fun x : ZMod q ↦ ψ⁻¹ x * ZMod.stdAddChar (-x))
-      (fun y : ZMod q ↦ ψ⁻¹ (-y) * ZMod.stdAddChar y)
-      (fun x ↦ by simp)
-    rw [heq]
-    have hinv_neg : ψ⁻¹ (-1 : ZMod q) = ψ (-1) := by
-      rw [MulChar.inv_apply_eq_inv']
-      have hsq : ψ (-1) * ψ (-1) = 1 := by rw [← map_mul]; simp
-      exact (eq_inv_of_mul_eq_one_left hsq).symm
-    refine Finset.sum_congr rfl fun y _ ↦ ?_
-    rw [show -y = (-1 : ZMod q) * y by ring, map_mul, hinv_neg]
-    ring
-  have hgs_norm_sq : ‖gaussSum ψ ZMod.stdAddChar‖ ^ 2 = (q : ℝ) := by
-    have hmul : gaussSum ψ ZMod.stdAddChar * starRingEnd ℂ (gaussSum ψ ZMod.stdAddChar) = (q : ℂ) := by
-      rw [hstar_gs, mul_left_comm, Translation.gauss_product_primitive ψ hψ]
-      have hsq : ψ (-1) * ψ (-1) = 1 := by rw [← map_mul]; simp
-      linear_combination (q : ℂ) * hsq
-    have hre := congrArg Complex.re hmul
-    rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq, Complex.natCast_re] at hre
-    exact hre
+  have hgs_norm_sq : ‖gaussSum ψ ZMod.stdAddChar‖ ^ 2 = (q : ℝ) :=
+    TruthMines.Core.NumberTheory.Analytic.LargeSieve.norm_gaussSum_sq hψ
   have hψN : ‖ψ (N : ZMod q)‖ = 1 := by
     have hu : IsUnit (N : ZMod q) := by simpa using (ZMod.unitOfCoprime N hcop.symm).isUnit
     simpa [hu.unit_spec] using DirichletCharacter.unit_norm_eq_one ψ hu.unit
@@ -1028,7 +911,7 @@ theorem twisted_rootNumber_parity_of_quadratic {f : CuspForm (Gamma0 N) 2} {ε :
     by_contra hall
     push Not at hall
     have hcoeff : ∀ n : ℕ, twist ψ (weightTwoCoeffs f) n = 0 :=
-      eq_zero_of_LSeries_eq_zero (by simp [twist, weightTwoCoeffs_zero])
+      eq_zero_of_LSeries_eq_zero_aux (by simp [twist, weightTwoCoeffs_zero])
         (lseriesSummable_twist_weightTwoCoeffs f ψ (by norm_num : (3 / 2 : ℝ) < 2))
         (fun s hs ↦ by rw [← twistedAnalyticL_eq_LSeries f ψ hψ (by linarith), hall s])
     obtain ⟨n, hnq, hfn⟩ := hnz

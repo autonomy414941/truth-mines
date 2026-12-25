@@ -27,8 +27,10 @@ import outside `Core` and Mathlib) that:
   with `χ₁₃(-24) = χ₁₃(2) = -1`) gives `twistedAnalyticL f₂₄ χ₁₃ 1 = 0` and odd finite
   analytic order of vanishing at `s = 1`.
 
-This provides a non-vacuous instantiation of `WeightTwoAnalyticL` (it does not prove modularity
-of an elliptic curve).
+This provides a self-contained non-vacuous instantiation of `WeightTwoAnalyticL` inside
+`TruthMines/Core` (it does not prove modularity of an elliptic curve). A related level-24
+theta-product construction (`x024CuspForm`) also exists outside `Core` in
+`TruthMines/CyclicCubicTwoPartBsd/X024ModularFormAndPeriod.lean`, which `Core` cannot import.
 -/
 
 public section
