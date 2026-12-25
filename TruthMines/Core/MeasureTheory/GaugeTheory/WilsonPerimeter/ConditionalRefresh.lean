@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.HaarRefresh
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter.HaarRefresh
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPolymer.SourceMeasure
 public import TruthMines.Core.MeasureTheory.GaugeTheory.TreeGaugeFixing
 
@@ -17,7 +17,7 @@ set_option autoImplicit false
 noncomputable section
 open MeasureTheory Finset Function Set
 open scoped BigOperators
-namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockMixing
+namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter
 open WilsonPolymer WilsonGradient
 variable {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
@@ -354,4 +354,4 @@ theorem norm_wilsonExpectation_centered_le (hN : 1 ≤ N)
   rw [norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hZ]
   exact (div_le_iff₀ hZ).mpr hnum
 
-end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockMixing
+end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter

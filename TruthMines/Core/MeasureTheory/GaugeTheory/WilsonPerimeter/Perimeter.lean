@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.ConditionalRefresh
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter.ConditionalRefresh
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 public import Mathlib.GroupTheory.FreeGroup.Basic
 
@@ -9,7 +9,9 @@ public import Mathlib.GroupTheory.FreeGroup.Basic
 B. Simon and L. G. Yaffe, *Rigorous perimeter law upper bound on Wilson
 loops*, Phys. Lett. B 115 (1982), 145–147, Eq. (14),
 doi:10.1016/0370-2693(82)90815-2. Also B. Simon, *The Statistical Mechanics
-of Lattice Gases*, vol. I (Princeton, 1993), Section I.2(v), p. 28. We establish the finite-volume version
+of Lattice Gases*, vol. I (Princeton, 1993), Section I.2(vi), pp. 27–28. See also S. Chatterjee, *A probabilistic mechanism for
+quark confinement*, arXiv:2006.16229, Lemmas 12.2–12.3 (conditional-link
+proof of perimeter decay). We establish the finite-volume version
 for every edge-simple signed Wilson word in the fundamental representation
 by conditional Haar regeneration. In particular, every ordinary
 edge-simple closed contour obeys the perimeter estimate. No interchange
@@ -20,7 +22,7 @@ set_option autoImplicit false
 noncomputable section
 open MeasureTheory Finset Function Set
 open scoped BigOperators
-namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockMixing
+namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter
 open WilsonPolymer WilsonGradient
 variable {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
@@ -224,4 +226,4 @@ theorem wilson_perimeter_upper_bound (hN : 2 ≤ N) (β : ℝ)
     _ ≤ _ := pow_le_pow_of_le_one (sub_nonneg.mpr (wilsonHaarFraction_le_one β))
       (by linarith [wilsonHaarFraction_pos β]) hlen
 
-end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockMixing
+end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter

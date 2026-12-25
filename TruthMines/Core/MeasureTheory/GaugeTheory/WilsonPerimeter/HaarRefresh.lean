@@ -15,7 +15,7 @@ set_option autoImplicit false
 noncomputable section
 open MeasureTheory Finset Function Set
 open scoped BigOperators
-namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockMixing
+namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {N : ℕ}
 
@@ -41,19 +41,6 @@ def haarCoordinateAverage (i : ι) (F : C(ι → SUN N, ℂ)) : C(ι → SUN N, 
 
 @[simp] theorem haarCoordinateAverage_apply (i : ι) (F : C(ι → SUN N, ℂ)) (x : ι → SUN N) :
     haarCoordinateAverage i F x = ∫ a, F (Function.update x i a) ∂sunHaar N := rfl
-
-theorem norm_haarCoordinateAverage_le (i : ι) (F : C(ι → SUN N, ℂ)) :
-    ‖haarCoordinateAverage i F‖ ≤ ‖F‖ := by
-  apply (ContinuousMap.norm_le (haarCoordinateAverage i F) (norm_nonneg F)).mpr
-  intro x
-  rw [haarCoordinateAverage_apply]
-  simpa [Measure.real] using norm_integral_le_of_norm_le_const
-    (μ := sunHaar N) (Filter.Eventually.of_forall fun a => F.norm_coe_le_norm (Function.update x i a))
-
-@[simp] theorem haarCoordinateAverage_update (i : ι) (F : C(ι → SUN N, ℂ))
-    (x : ι → SUN N) (a : SUN N) :
-    haarCoordinateAverage i F (Function.update x i a) = haarCoordinateAverage i F x := by
-  simp [haarCoordinateAverage_apply, Function.update_idem]
 
 /-- Haar integration of a coordinate average leaves the original product
 integral unchanged. -/
@@ -88,25 +75,6 @@ theorem integral_haarCoordinateAverage (i : ι) (F : C(ι → SUN N, ℂ)) :
   · apply continuous_integrable_compact
     change Continuous (fun p : (ι → SUN N) × SUN N => F (T p.2 * p.1))
     exact F.continuous.comp ((hT.comp continuous_snd).mul continuous_fst)
-
-theorem haarCoordinateAverage_center (i : ι) (F : C(ι → SUN N, ℂ)) (x : ι → SUN N) :
-    (∫ a, (F - haarCoordinateAverage i F) (Function.update x i a) ∂sunHaar N) = 0 := by
-  change (∫ a, F (Function.update x i a) -
-    haarCoordinateAverage i F (Function.update x i a) ∂sunHaar N) = 0
-  simp_rw [haarCoordinateAverage_update]
-  rw [integral_sub]
-  · simp [Measure.real, haarCoordinateAverage_apply]
-  · exact continuous_integrable_compact (F.continuous.comp
-      (by
-        apply continuous_pi
-        intro k
-        by_cases h : k = i
-        · subst k
-          have he : (fun a => Function.update x i a i) = (id : SUN N → SUN N) := by
-            funext a; simp
-          rw [he]; exact continuous_id
-        · simpa [Function.update_of_ne h] using (continuous_const : Continuous (fun _ : SUN N => x k))))
-  · exact integrable_const _
 
 /-- Centering is preserved by multiplication by a continuous factor that
 does not depend on the refreshed coordinate. -/
@@ -238,4 +206,4 @@ theorem norm_integral_weighted_centered_le (F : C(ι → SUN N, ℂ))
       simp_rw [hmass, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
       ring
 
-end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockMixing
+end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPerimeter

@@ -39,44 +39,6 @@ changes, and product Haar measures as the surrounding modules.
   [`ChessboardPushforward.lean`](ChessboardPushforward.lean) is the
   common Borel transfer using the native closed-block presentation.
 
-- [`HaarRefresh.lean`](HaarRefresh.lean) proves the independent Haar
-  regeneration estimate, and
-  [`ConditionalRefresh.lean`](ConditionalRefresh.lean) applies it to
-  the **exact** native Wilson density on any plaquette-independent
-  finite link set. Every conditional single-link density dominates
-  a fraction $\delta_\beta=\exp(-24|\beta|)$ of Haar. An observable
-  Haar-centered at each of $k$ such links contracts by
-  $(1-\delta_\beta)^k$, uniformly over all remaining links and volume.
-- [`Perimeter.lean`](Perimeter.lean) proves the
-  [Simon–Yaffe exponential perimeter upper bound](https://doi.org/10.1016/0370-2693(82)90815-2)
-  in the fundamental representation of every $SU(N)$, $N\ge2$:
-  `wilson_perimeter_upper_bound` gives the bound
-  $(1-\delta_\beta)^{\lfloor |C|/19\rfloor}$ in modulus
-  for the normalized trace of the native free-group holonomy of
-  every edge-simple signed word $C$, in particular closed contours.
-  Simon–Yaffe (1982), Eq. (14), establishes exponential perimeter
-  decay for rectangles via the transfer matrix; see also
-  [Simon, *The Statistical Mechanics of Lattice Gases*, vol. I (1993), Section I.2(v), p. 28](https://api.pageplace.de/preview/DT0400.9781400863433_A23705325/preview-9781400863433_A23705325.pdf#page=40).
-  The finite-volume proof here uses conditional independent Haar regeneration.
-- [`SlotGeometry.lean`](SlotGeometry.lean) proves that the $b$
-  elementary fine links of a straight coarse edge are distinct,
-  mutually plaquette-independent, and disjoint from other coarse
-  paths. [`BlockMixing.lean`](BlockMixing.lean) uses their actual
-  ordered holonomies and proves
-  `norm_straightBlock_expectation_sub_haar`:
-  every continuous observable $F$ with coarse support $S$ satisfies
-  $$
-  |\langle F\rangle_{\mathrm{blocked}}-\langle F\rangle_{\mathrm{Haar}}|
-  \le 2\|F\|_\infty |S|(1-\delta_\beta)^b.
-  $$
-  This applies for every finite real coupling, every $b\ge1$ and all
-  positive rectangular periods. The fixed-coupling, fixed-coarse-torus
-  limit of the pushed-forward Wilson probabilities is the genuine
-  independent Haar law (`tendsto_straightBlockLaw_haar`). This shows
-  loss of information in unrenormalized straight holonomies under
-  arbitrarily long blocking at fixed bare coupling, not a bound for a
-  renormalized continuum field at asymptotic-freedom scaling.
-
 The ordered-link restriction is described in
 [Ilya Chevyrev, *Yang–Mills Measure on the Two-Dimensional Torus as a Random Distribution*, §2.3 immediately after Eq. (2.1)](https://arxiv.org/pdf/1808.09196v3#page=8),
 where the discrete setup is written in dimension `d`. For the lattice
