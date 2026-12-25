@@ -101,4 +101,20 @@ theorem rationalChow_properSurjective_exact :
     exact (DFunLike.congr_fun (ratChowQuot_push f s k) (ratCycleSection f s k a)).symm.trans
       (congrArg (ratChowQuot _ k) (DFunLike.congr_fun (ratCycleSection_rightInverse f s k) a))
 
+/-- Concrete coequalizer presentation; its forward map is the original
+proper push, not a choice of finite lifts. -/
+def rationalChowCechEquiv :
+    (RationalChowGroup (.ofField (f ≫ s)) k ⧸ (ratMap (envelopeBoundary f s k)).range) ≃ₗ[ℚ]
+      RationalChowGroup (.ofField s) k :=
+  let exactness := rationalChow_properSurjective_exact f s k
+  (Submodule.quotEquivOfEq _ _ exactness.1.linearMap_ker_eq.symm).trans
+    ((ratMap (properChowPush f s k)).quotKerEquivOfSurjective exactness.2)
+
+/-- Evaluation on an upstairs representative, with no denominator or choice
+in the interface seen by a consumer of descent. -/
+@[simp] theorem rationalChowCechEquiv_mk (z : RationalChowGroup (.ofField (f ≫ s)) k) :
+    rationalChowCechEquiv f s k (Submodule.Quotient.mk z) = ratMap (properChowPush f s k) z := by
+  unfold rationalChowCechEquiv
+  simp only [LinearEquiv.trans_apply,Submodule.quotEquivOfEq_mk,LinearMap.quotKerEquivOfSurjective_apply_mk]
+
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush

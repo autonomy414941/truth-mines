@@ -6,6 +6,8 @@ For Noetherian schemes locally of finite type over any field, let `f : Y → X` 
 CH_k(P)_Q --(p_* - q_*)--> CH_k(Y)_Q --f_*--> CH_k(X)_Q --> 0.
 ```
 
+`rationalChowCechEquiv` gives this identification as a linear equivalence. On the class of any upstairs cycle it is the original proper pushforward (`rationalChowCechEquiv_mk`).
+
 Here `RationalChowGroup` means the actual tensor product of the integral geometric Chow group with the rationals. This is the ordinary-Chow degree-zero consequence of Gillet and Soulé, [*Motivic weight complexes for arithmetic varieties*](https://www.ihes.fr/~soule/documents/wcx.pdf), Proposition 3.7 and the Gersten-complex discussion of §5.5. The integral [envelope theorem](https://stacks.math.columbia.edu/tag/0GU8) on its own is insufficient: a general proper surjection can fail to have a lift with an isomorphic residue field.
 
 * A closed point in the scheme-theoretic fibre supplies a lift with positive finite residue degree. In the actual Čech square the two projection degrees are related by the tower formula. Dividing by these positive integers constructs a homotopy on rational **cycles**, not a section of Chow groups by assumption.
