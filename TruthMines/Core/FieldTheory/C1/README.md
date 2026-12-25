@@ -62,30 +62,23 @@ polynomials, hence of rational functions, is nonzero. This proves
 
 ## All finite extensions and all function fields
 
-`FiniteExtension.lean` takes a genuine basis of a finite field
-extension and expands variables in basis coordinates. Form the
-regular left-multiplication matrix of the homogeneous extension-
-field polynomial with those coordinates, coefficient by coefficient.
-A determinant of size m whose entries are homogeneous of degree d
-is homogeneous of degree md, by the general
-`determinant_isHomogeneous` theorem. This general determinant
-argument is shared with the actual reduced norm form. Evaluation
-of the matrix recovers the left multiplication operator of the
-evaluated field element, so its determinant can vanish only when
-that field element is zero. The C1 axiom over the base field applies
-when n>d, since mn>md. A nonzero coordinate vector yields a nonzero
-vector over the extension by basis uniqueness. This proves
-`IsC1Field.finiteExtension`, including inseparable extensions.
+The finite-extension theorem in `FiniteExtension.lean` is the i=1
+specialization of the general `IsCiField.finiteExtension` in
+`CiFiniteExtension.lean`. Expanding variables in a genuine basis of
+extension degree m and then taking the m basis components of the
+form yields m homogeneous equations of degree d in mn variables.
+Nagata's homogeneous-system theorem applies since mn>md. Basis
+uniqueness makes the resulting extension-field vector nonzero.
+This preserves the existing `IsC1Field.finiteExtension`, including
+inseparable extensions.
 
 `Tsen.lean` combines these results as
 `isC1Field_functionField` for Mathlib's actual `FunctionField`
 predicate, and `isC1Field_of_trdeg_one` for every essentially
 finite-type field extension of transcendence degree one. The latter
-chooses a genuine transcendental element, proves it is a
-transcendence basis, identifies its simple intermediate field with
-the rational function field, and uses the native finite algebraic
-extension theorem. In particular it does not assume a rational
-parameter as extra input.
+is the one-dimensional specialization of the general field-tower
+proof described below. It uses a genuine transcendence basis and
+does not assume a rational parameter as extra input.
 
 ## Brauer groups
 
@@ -103,8 +96,8 @@ the class trivial. This gives
 finite-field statement. These are the native Brauer groups, not
 surrogate groups of polynomial or matrix expressions.
 
-This package proves Tsen in transcendence degree one. It does not assert
-the higher-dimensional C_r theorem.
+These Brauer-group conclusions concern C1 fields. The higher-dimensional
+C_r theorem is formalized separately below.
 
 ## Cohomological dimension
 
@@ -155,3 +148,46 @@ the previously proved Artin–Schreier theorem supplies the bound
 directly. The shared tuple-boundary equivalence also replaces its
 formerly repeated implementations in the abstract primary-torsion
 and finite-coefficient reductions.
+
+## Arbitrary diophantine dimension: Lang--Nagata
+
+Nagata, "Note on a paper of Lang concerning quasi algebraic closure"
+(1957), pp. 237–241, Theorems 1a and 2a, gives the homogeneous
+system theorem without a normic-form hypothesis and the extension
+theorem for arbitrary C_i fields.
+
+* `DiophantineDimension.lean`, `NagataSystems.lean`:
+  `IsCiField` is the standard single-form property. The actual
+  repeated block substitution of anisotropic systems into
+  anisotropic homogeneous forms proves
+  `IsCiField.exists_common_zero` for every degree and every
+  number of variables and equations satisfying n > r*d^i.
+  The initial anisotropic binary form is the genuine homogenization
+  of a rootless monic polynomial. A discrete growth bound handles
+  the potentially discarded partial block.
+* `RationalFunction.lean`, `CiFiniteExtension.lean`:
+  the one-variable rational extension raises the index by one;
+  all algebraic extensions preserve it. These use the actual
+  polynomial parameterization, basis components of a form, and
+  finite descent of its coefficients.
+* `LangNagata.lean`: `IsCiField.of_trdeg` proves C_{i+r} for
+  arbitrary extensions of finite transcendence degree r of a
+  C_i field, using a genuine algebraically independent family and
+  transcendence basis. The algebraically closed and finite ground
+  field forms of the Tsen--Lang theorem follow. The previously
+  adopted C1 results are recovered as the appropriate specializations.
+
+The weighted homogeneous-system formulation is also included, with
+each equation's own degree and the bound sum_j d_j^i < n. See the
+standard exposition in Starr, *Brauer groups and Galois cohomology of function fields of varieties*,
+Chapter 2, Definition 2.1 and Theorem 2.10
+([source](https://www.math.stonybrook.edu/~jstarr/papers/Escola_07_08d_nocomments.pdf#page=39)).
+`WeightedSystems.lean`, `WeightedExtensions.lean`, and
+`WeightedTsenLang.lean` establish the actual weighted formulation
+under entire algebraic extensions and arbitrary finite
+transcendence-degree extensions. `hasWeightedCi_of_isAlgClosed_trdeg`
+and `hasWeightedCi_of_finite_trdeg` give the weighted general
+Tsen--Lang statements over the indicated constants. No equivalence
+between the differently-degree weighted property and the single-form
+C_i property over arbitrary fields is assumed. Both are propagated by
+one shared actual transcendence-basis argument.

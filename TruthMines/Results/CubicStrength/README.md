@@ -39,7 +39,7 @@ two fails to contain $P$.
   The present construction uses the same rational function field, with
   the Frobenius powers occurring in an auxiliary extension of the field
   and the polynomial degree fixed at three. The earlier
-  [characteristic-two slice-rank example](../../InseparableSlice/README.md)
+  [characteristic-two slice-rank example](../InseparableSlice/README.md)
   also lies outside the characteristic range of the strength conjecture.
 
 ## Formal statements
