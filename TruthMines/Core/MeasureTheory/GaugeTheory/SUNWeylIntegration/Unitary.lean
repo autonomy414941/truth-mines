@@ -235,7 +235,7 @@ private theorem group_pow_conj (a b : UN N) (n : ℕ) :
   | zero => simp
   | succ n hn => rw [pow_succ,hn,pow_succ]; simp [mul_assoc]
 
-private theorem trace_power_conjugationParam (p : UN N × FullTorus N) (n : ℕ) :
+theorem trace_power_conjugationParam (p : UN N × FullTorus N) (n : ℕ) :
     ((conjugationParam p ^ n).val).trace = ∑ i, un1Entry (p.2 i)^n := by
   rw [conjugationParam,group_pow_conj]
   change (p.1.val*(diagU p.2 ^ n).val*p.1.valᴴ).trace = _
