@@ -79,7 +79,7 @@ private theorem altExponent_difference_const_iff (hN : 0<N)
   · rintro ⟨rfl,rfl⟩
     exact ⟨0,by simp⟩
 
-private theorem alternant_product_expansion (k l : Fin N → ℤ) :
+theorem alternant_product_expansion (k l : Fin N → ℤ) :
     star (alternant k) * alternant l =
       ∑ σ : Equiv.Perm (Fin N), ∑ τ : Equiv.Perm (Fin N),
         (permSign σ * permSign τ) • torusMonomial (-altExponent k σ + altExponent l τ) := by
