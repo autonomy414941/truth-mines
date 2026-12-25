@@ -192,13 +192,13 @@ end Blocks
 
 section RowChart
 
-private theorem det_updateRow_one {m : ℕ} (j : Fin m) (x : Fin m → F) :
-    (Matrix.updateRow (1 : Matrix (Fin m) (Fin m) F) j x).det = x j := by
-  have he : (∑ k, (x k) • (1 : Matrix (Fin m) (Fin m) F) k) = x := by
+theorem det_updateRow_one {R : Type*} [CommRing R] {m : ℕ} (j : Fin m) (x : Fin m → R) :
+    (Matrix.updateRow (1 : Matrix (Fin m) (Fin m) R) j x).det = x j := by
+  have he : (∑ k, (x k) • (1 : Matrix (Fin m) (Fin m) R) k) = x := by
     funext i
     simp [Matrix.one_apply, mul_ite]
   simpa only [he, Matrix.det_one, smul_eq_mul, mul_one] using
-    Matrix.det_updateRow_sum (1 : Matrix (Fin m) (Fin m) F) j x
+    Matrix.det_updateRow_sum (1 : Matrix (Fin m) (Fin m) R) j x
 
 /-- Select a matrix with prescribed nonzero last row, on the chart where
 its j-th coordinate does not vanish. -/

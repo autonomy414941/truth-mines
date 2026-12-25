@@ -1150,7 +1150,7 @@ theorem mirabolicWhittakerPeriod_isCuspidal_iff
     subst hp_eq
     exact constantTerm_mirabolicWhittakerPeriod_eq_zero hW g
 
-private theorem continuous_setIntegral_of_compact_superset
+theorem continuous_setIntegral_of_compact_superset
     {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
     [TopologicalSpace Y]
     {μ : Measure X} {s : Set X} (hs_meas : MeasurableSet s)
