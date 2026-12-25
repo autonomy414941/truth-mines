@@ -17714,6 +17714,597 @@ def test_thm_53_4() -> None:
     return None
 
 # =============================================================================
+# Turn 54: Universal Hadamard-Cramer Two's-Complement Wave-Packet Synthesis,
+# Fundamental Atom-Partition Law & M_fault <= 2 Classification, 2-Body
+# Projective Stabilizer Duality K_proj = (span Lambda_surv^{[2]})^perp, and
+# 2-Body Rank Escape Beyond 2^N at k = 2 (LT-G99, LT-G100, THM-54.1..54.3)
+# =============================================================================
+
+def _extract_wavepacket_subspace_and_quad_54(phi_int: np.ndarray, N: int):
+    """Recover affine equations (row @ x == b_val) of E and quadratic phase Q in P_{<=2}(F_2^N) from phi_int in {-1,0,+1}^{2^N}."""
+    M = 1 << N
+    X = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(M)], dtype=np.uint8)
+    supp_idx = np.where(phi_int != 0)[0]
+    assert len(supp_idx) > 0 and (len(supp_idx) & (len(supp_idx) - 1)) == 0
+    dim_E = int(round(math.log2(len(supp_idx))))
+    codim_E = N - dim_E
+
+    x0 = X[supp_idx[0]]
+    diffs = (X[supp_idx] ^ x0[None, :]) & 1
+    A = diffs.copy()
+    K = A.shape[0]
+    pivs: List[int] = []
+    cr = 0
+    for col in range(N):
+        piv = None
+        for r in range(cr, K):
+            if A[r, col]:
+                piv = r
+                break
+        if piv is None:
+            continue
+        if piv != cr:
+            A[[cr, piv]] = A[[piv, cr]]
+        for r in range(K):
+            if r != cr and A[r, col]:
+                A[r] ^= A[cr]
+        pivs.append(col)
+        cr += 1
+    assert len(pivs) == dim_E
+    free_cols = [c for c in range(N) if c not in pivs]
+    assert len(free_cols) == codim_E
+    eqs: List[Tuple[np.ndarray, int]] = []
+    for fc in free_cols:
+        row = np.zeros(N, dtype=np.uint8)
+        row[fc] = 1
+        for r_idx, pc in enumerate(pivs):
+            row[pc] = A[r_idx, fc] & 1
+        b_val = int(np.dot(row.astype(np.int64), x0.astype(np.int64))) & 1
+        eqs.append((row, b_val))
+
+    q_vals = np.where(phi_int[supp_idx] == -1, 1, 0).astype(np.uint8)
+    monoms: List[Tuple[int, ...]] = [()] + [(i,) for i in range(N)] + list(combinations(range(N), 2))
+    n_mon = len(monoms)
+    M_design = np.zeros((len(supp_idx), n_mon), dtype=np.uint8)
+    for m_idx, mon in enumerate(monoms):
+        if len(mon) == 0:
+            M_design[:, m_idx] = 1
+        elif len(mon) == 1:
+            M_design[:, m_idx] = X[supp_idx, mon[0]]
+        else:
+            M_design[:, m_idx] = X[supp_idx, mon[0]] & X[supp_idx, mon[1]]
+
+    Aug = np.hstack([M_design, q_vals[:, None]]).astype(np.uint8)
+    nr = Aug.shape[0]
+    p_cols: List[int] = []
+    cr = 0
+    for col in range(n_mon):
+        piv = None
+        for r in range(cr, nr):
+            if Aug[r, col]:
+                piv = r
+                break
+        if piv is None:
+            continue
+        if piv != cr:
+            Aug[[cr, piv]] = Aug[[piv, cr]]
+        for r in range(nr):
+            if r != cr and Aug[r, col]:
+                Aug[r] ^= Aug[cr]
+        p_cols.append(col)
+        cr += 1
+    assert not np.any(Aug[cr:, n_mon])
+    coeff = np.zeros(n_mon, dtype=np.uint8)
+    for r_idx, pc in enumerate(p_cols):
+        coeff[pc] = Aug[r_idx, n_mon] & 1
+
+    c0_q = int(coeff[0])
+    lin_q = np.array([coeff[1 + i] for i in range(N)], dtype=np.uint8)
+    U_q = np.zeros((N, N), dtype=np.uint8)
+    offset = 1 + N
+    for idx_pair, (a, b) in enumerate(combinations(range(N), 2)):
+        U_q[a, b] = coeff[offset + idx_pair] & 1
+    return eqs, c0_q, lin_q, U_q
+
+
+def _exact_int_det_54(mat: List[List[int]]) -> int:
+    from fractions import Fraction
+    n = len(mat)
+    A = [[Fraction(x) for x in row] for row in mat]
+    sign = 1
+    det = Fraction(1)
+    for col in range(n):
+        piv = None
+        for r in range(col, n):
+            if A[r][col] != 0:
+                piv = r
+                break
+        if piv is None:
+            return 0
+        if piv != col:
+            A[col], A[piv] = A[piv], A[col]
+            sign = -sign
+        det *= A[col][col]
+        pv = A[col][col]
+        for r in range(col + 1, n):
+            if A[r][col] != 0:
+                fac = A[r][col] / pv
+                for c2 in range(col, n):
+                    A[r][c2] -= fac * A[col][c2]
+    res = sign * det
+    assert res.denominator == 1
+    return int(res.numerator)
+
+
+def _compile_hadamard_cramer_gram_54(circ: XorAndCircuit) -> Tuple[XorAndCircuit, int, int, List[int]]:
+    """Synthesize F(x) from r = rk_R(G_C) <= M_fault(C) rescaled basis wave packets via Hadamard-Cramer + two's-complement adders."""
+    N = circ.n
+    M = 1 << N
+    X, _, Fw_bin, _, M_psi, _, M_fault, _ = _circuit_surv_and_shifts_53(circ)
+    F_tt = Fw_bin[:, 0]
+    b_target = np.where(F_tt == 1, -1, 1)
+
+    K = M_psi.shape[0]
+    Phi_all = np.zeros((K, M), dtype=np.int64)
+    for k_i in range(K):
+        mx = float(np.max(np.abs(M_psi[k_i])))
+        Phi_all[k_i] = np.round(M_psi[k_i] / mx).astype(np.int64)
+        assert set(np.unique(Phi_all[k_i])).issubset({-1, 0, 1})
+
+    basis_cols: List[int] = []
+    cur_mat: List[np.ndarray] = []
+    for k_i in range(K):
+        cand = Phi_all[k_i]
+        test_m = np.vstack(cur_mat + [cand]).astype(np.float64)
+        if np.linalg.matrix_rank(test_m, tol=1e-9) > len(cur_mat):
+            cur_mat.append(cand)
+            basis_cols.append(k_i)
+    r = len(basis_cols)
+    assert r <= M_fault
+    Phi_B = Phi_all[basis_cols].T
+
+    basis_rows: List[int] = []
+    row_mat: List[np.ndarray] = []
+    for x_i in range(M):
+        cand_r = Phi_B[x_i]
+        test_r = np.vstack(row_mat + [cand_r]).astype(np.float64)
+        if np.linalg.matrix_rank(test_r, tol=1e-9) > len(row_mat):
+            row_mat.append(cand_r)
+            basis_rows.append(x_i)
+            if len(basis_rows) == r:
+                break
+    assert len(basis_rows) == r
+    A_sub = Phi_B[basis_rows, :].tolist()
+    b_sub = [int(b_target[x_i]) for x_i in basis_rows]
+
+    det_A = _exact_int_det_54(A_sub)
+    assert det_A != 0
+    sgn_D = 1 if det_A > 0 else -1
+    D_pos = abs(det_A)
+    hadamard_bound = int(math.floor((r ** (r / 2.0)) + 1e-9)) if r > 0 else 1
+    assert 1 <= D_pos <= hadamard_bound
+
+    p_weights: List[int] = []
+    for j in range(r):
+        Aj = [row[:] for row in A_sub]
+        for a_i in range(r):
+            Aj[a_i][j] = b_sub[a_i]
+        pj = sgn_D * _exact_int_det_54(Aj)
+        assert abs(pj) <= hadamard_bound
+        p_weights.append(pj)
+
+    g_div = D_pos
+    for pj in p_weights:
+        g_div = math.gcd(g_div, abs(pj))
+    D_red = D_pos // g_div
+    p_red = [pj // g_div for pj in p_weights]
+    assert np.array_equal(D_red * b_target, Phi_B @ np.array(p_red, dtype=np.int64))
+
+    cb = CircuitBuilder(f"{circ.name}_HadamardCramer_r{r}", N)
+    xw = [cb.inp(i) for i in range(N)]
+    r_act = sum(1 for pj in p_red if pj != 0)
+    use_shared_pairs = ((N * (N - 1)) // 2) <= (r_act * (N // 2))
+    pair_wires = {(a, b): cb.mul(xw[a], xw[b]) for a, b in combinations(range(N), 2)} if use_shared_pairs else {}
+
+    active_terms: List[Tuple[int, int, int]] = []
+    for j in range(r):
+        pj = p_red[j]
+        if pj == 0:
+            continue
+        eqs, c0_q, lin_q, U_q = _extract_wavepacket_subspace_and_quad_54(Phi_B[:, j], N)
+        if len(eqs) == 0:
+            e_w = cb.const(1)
+        else:
+            aff_w = []
+            for row, b_val in eqs:
+                terms_l = [xw[i] for i in range(N) if row[i]]
+                if (1 ^ b_val) == 1:
+                    terms_l.append(cb.const(1))
+                aff_w.append(cb.xor(*terms_l) if terms_l else cb.const(0))
+            e_w = aff_w[0]
+            for nxt_w in aff_w[1:]:
+                e_w = cb.mul(e_w, nxt_w)
+
+        flip_q = 1 if pj < 0 else 0
+        if use_shared_pairs:
+            q_terms = ([cb.const(1)] if (c0_q ^ flip_q) else []) + [xw[i] for i in range(N) if lin_q[i]]
+            for a, b in combinations(range(N), 2):
+                if U_q[a, b]:
+                    q_terms.append(pair_wires[(a, b)])
+            q_w = cb.xor(*q_terms) if q_terms else cb.const(0)
+        else:
+            d_lin, d_pairs = _dickson_decompose_upper_gf2(U_q)
+            tot_lin = (lin_q ^ d_lin) & 1
+            q_terms = ([cb.const(1)] if (c0_q ^ flip_q) else []) + [xw[i] for i in range(N) if tot_lin[i]]
+            for up, vp in d_pairs:
+                q_terms.append(cb.mul(cb.xor(*[xw[i] for i in range(N) if up[i]]),
+                                      cb.xor(*[xw[i] for i in range(N) if vp[i]])))
+            q_w = cb.xor(*q_terms) if q_terms else cb.const(0)
+        active_terms.append((abs(pj), e_w, q_w))
+
+    if len(active_terms) == 1:
+        # D_red * (-1)^{F(x)} == ap * (-1)^{q_w(x)} * e_w(x) with e_w(x) == 1 everywhere -> F(x) == q_w(x)!
+        _, _, q_only = active_terms[0]
+        comp_circ = cb.build([q_only])
+    else:
+        sum_ap = sum(ap for ap, _, _ in active_terms)
+        W_max = int(math.floor((r / 2.0 + 1.0) * math.log2(max(r, 2)))) + 2
+        W_bits = max(2, sum_ap.bit_length() + 1)
+        assert W_bits <= W_max and sum_ap < (1 << (W_bits - 1))
+
+        tc_numbers: List[List[int]] = []
+        for ap, e_w, q_w in active_terms:
+            m_w = cb.mul(e_w, q_w)
+            neg_ap = (1 << W_bits) - ap
+            bits_j: List[int] = []
+            for k_b in range(W_bits):
+                bp = (ap >> k_b) & 1
+                bm = (neg_ap >> k_b) & 1
+                t_list = []
+                if bp:
+                    t_list.append(e_w)
+                if bp ^ bm:
+                    t_list.append(m_w)
+                bits_j.append(cb.xor(*t_list) if t_list else cb.const(0))
+            tc_numbers.append(bits_j)
+
+        cur_num = tc_numbers[0]
+        for nxt_num in tc_numbers[1:]:
+            a0, b0 = cur_num[0], nxt_num[0]
+            sum_bits = [cb.xor(a0, b0)]
+            carry = cb.mul(a0, b0)
+            for k_b in range(1, W_bits - 1):
+                ak, bk = cur_num[k_b], nxt_num[k_b]
+                sum_bits.append(cb.xor(ak, bk, carry))
+                carry = cb.xor(carry, cb.mul(cb.xor(ak, carry), cb.xor(bk, carry)))
+            sum_bits.append(cb.xor(cur_num[W_bits - 1], nxt_num[W_bits - 1], carry))
+            cur_num = sum_bits
+        comp_circ = cb.build([cur_num[W_bits - 1]])
+
+    W_thm = int(math.floor((r / 2.0 + 1.0) * math.log2(max(r, 2)))) + 2
+    budget = min((N * (N - 1)) // 2, r * (N // 2)) + r * N + max(0, r - 1) * (W_thm - 1)
+    assert comp_circ.s <= budget
+    assert np.array_equal(comp_circ.eval_batch(X)[:, 0], F_tt)
+    return comp_circ, r, D_red, p_red
+
+
+@register_litmus(
+    "LT-G99",
+    "14-gate non-skew wave-packet-splitting circuit C_99 : F_2^4 -> F_2 (n=4, s=14, degree-3 target routed through 6 splitting stages blowing up d_fault=13=s-1 to defeat RREF period elimination while keeping rk_R(G_C)=M_fault=3) compressed via Hadamard-Cramer integer wave-packet interpolation & two's-complement sign-bit synthesis to <= 6 AND gates (THM-54.1)",
+)
+def test_lt_g99() -> XorAndCircuit:
+    N = 4
+    cb = CircuitBuilder("LT-G99_NonSkew_WavePacketSplitting_HadamardCramer_Synthesis_N4_s14", N)
+    x = [cb.inp(i) for i in range(N)]
+    u_cur = cb.mul(cb.xor(cb.mul(x[0], x[1]), x[2]), x[3])  # degree-3 core!
+    for _ in range(6):
+        a_st = cb.mul(u_cur, cb.const(1))
+        u_cur = cb.mul(u_cur, a_st)
+    circ = cb.build([u_cur])
+    assert circ.n == 4 and circ.s == 14 and circ.m == 1
+
+    _, _, Fw_bin, _, _, _, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+    assert _anf_degree_tt_53(Fw_bin[:, 0], N) == 3
+    assert d_fault == 13 and M_fault == 3  # d_fault = s - 1 defeats 1-body RREF period elimination (only 1 pivot)!
+    comp_hc, r_gram, D_red, p_red = _compile_hadamard_cramer_gram_54(circ)
+    assert r_gram == 3 and D_red == 1 and comp_hc.s <= 6  # >= 2.3x compression directly from 1-body Gram basis!
+    return circ
+
+
+@register_litmus(
+    "LT-G100",
+    "26-gate skew Horner-Lupanov circuit C_100 : F_2^8 -> F_2 (n=8, s=26, dense full-degree-8 target) demonstrating simultaneous 1-body collapse |Lambda_surv(C_100)| = rk_R(P_{C_100}) = 49 <= 64 = 2^{N-2} < 256 = 2^N and immediate 2-body operator rank escape rk_R(P_{C_100}^{[2]}) = |Lambda_surv^{[2]}(C_100)| = 828 > 256 = 2^N already at k = 2 bodies (THM-54.3)",
+)
+def test_lt_g100() -> XorAndCircuit:
+    N, k = 8, 4
+    X8 = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+    rng100 = np.random.default_rng(100009)
+    F_tt = rng100.integers(0, 2, size=1 << N, dtype=np.uint8)
+    if (int(np.sum(F_tt)) & 1) == 0:
+        F_tt[-1] ^= 1
+
+    cb = CircuitBuilder("LT-G100_TwoBodyRankEscape_At_k2_Beyond_2powN_N8_s26", N)
+    yw = [cb.inp(i) for i in range(k)]
+    zw = [cb.inp(k + j) for j in range(k)]
+    ym = {0: cb.const(1)}
+    for i in range(k):
+        ym[1 << i] = yw[i]
+    for mask in range(1, 1 << k):
+        if mask & (mask - 1) == 0:
+            continue
+        hi = mask.bit_length() - 1
+        ym[mask] = cb.mul(ym[mask ^ (1 << hi)], yw[hi])
+    leaves = []
+    for z_int in range(1 << k):
+        anf = np.array([F_tt[y_int | (z_int << k)] for y_int in range(1 << k)], dtype=np.uint8)
+        for bit in range(k):
+            step = 1 << bit
+            for start in range(0, 1 << k, step << 1):
+                anf[start + step : start + (step << 1)] ^= anf[start : start + step]
+        terms = [ym[m] for m in range(1 << k) if anf[m]]
+        leaves.append(cb.xor(*terms) if terms else cb.const(0))
+    cur = leaves
+    for j in range(k):
+        cur = [cb.xor(cur[i], cb.mul(cb.xor(cur[i], cur[i + 1]), zw[j])) for i in range(0, len(cur), 2)]
+    circ = cb.build([cur[0]])
+    assert circ.n == 8 and circ.s == 26 and circ.m == 1
+    assert np.array_equal(circ.eval_batch(X8)[:, 0], F_tt)
+
+    s = circ.s
+    L0 = ((X8 @ circ.A.T) & 1) ^ circ.c_u[None, :]
+    R0 = ((X8 @ circ.B.T) & 1) ^ circ.c_v[None, :]
+    P0 = ((X8 @ circ.Gamma[0]) & 1) ^ int(circ.c_out[0])
+    W_pr = np.zeros((s + 1, s), dtype=np.uint8)
+    for t in range(s):
+        W_pr[t + 1, t] = 1
+    g_xp = np.zeros((1 << N, s + 1, s), dtype=np.uint8)
+    for t in range(s):
+        lt = L0[:, None, t] ^ ((g_xp[:, :, :t] @ circ.P[t, :t]) & 1 if t > 0 else 0)
+        g_xp[:, :, t] = (lt & R0[:, None, t]) ^ W_pr[None, :, t]
+    F_xp = P0[:, None] ^ ((g_xp @ circ.R[0]) & 1)
+    lam = (F_xp[:, 1:] ^ F_xp[:, :1]) & 1
+
+    uniq_lams = []
+    seen = set()
+    for xi in range(1 << N):
+        b = lam[xi].tobytes()
+        if b not in seen:
+            seen.add(b)
+            uniq_lams.append(lam[xi])
+    U = np.array(uniq_lams, dtype=np.uint8)
+    d_fault = gf2_rank(U ^ U[0:1, :])
+    rk_2body = len({(U[i] ^ U[j]).tobytes() for i in range(len(U)) for j in range(i, len(U))})
+    assert len(U) == 49 <= (1 << (N - 2))  # 1-body rank <= 64 < 256!
+    assert d_fault == 18
+    assert rk_2body == 828 >= (1 + d_fault + (d_fault * (d_fault - 1)) // 2) and rk_2body > (1 << N)
+    return circ
+
+
+@register_litmus(
+    "THM-54.1",
+    "Universal Hadamard-Cramer Two's-Complement Wave-Packet Synthesis Theorem (D * (-1)^F == sum_{j=1}^r p_j phi_j with 1 <= D, |p_j| <= r^{r/2} and s-Independent Gate Budget for r = rk_R(G_C) <= M_fault(C)) Verified Across Random & Splitting Non-Skew DAGs",
+)
+def test_thm_54_1() -> None:
+    rng = np.random.default_rng(54100)
+    strict_hc = 0
+    for N in [3, 4]:
+        for tr in range(20):
+            cb = CircuitBuilder(f"HC_Test_{N}_{tr}", N)
+            x = [cb.inp(i) for i in range(N)]
+            if tr < 12:
+                wires = list(x)
+                for _ in range(6):
+                    m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    if not np.any(m1):
+                        m1[0] = 1
+                    if not np.any(m2):
+                        m2[-1] = 1
+                    u = cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                    v = cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                    wires.append(cb.mul(u, v))
+                circ = cb.build([wires[-1]])
+            else:
+                # Quadratic/cubic core + 5 non-skew splitting stages (s = 12, d_fault = 11, M_fault <= 3):
+                core = cb.mul(cb.xor(cb.mul(x[0], x[1]), x[2]), x[-1])
+                for _ in range(5):
+                    a_st = cb.mul(core, cb.const(1))
+                    core = cb.mul(core, a_st)
+                circ = cb.build([core])
+            comp_c, r_g, _, _ = _compile_hadamard_cramer_gram_54(circ)
+            if comp_c.s < circ.s:
+                strict_hc += 1
+    assert strict_hc >= 8
+    return None
+
+
+@register_litmus(
+    "THM-54.2",
+    "Fundamental Atom-Partition Law of Projective Fault Varieties (Every Wave-Packet Support E_lambda is a Disjoint Union of Difference Atoms A_v with Constant F ^ tilde{Q}_lambda|_{A_v}) & Exact Universal Non-Skew Classification of M_fault(C) <= 2 (deg_ANF(F) <= 3, C_wedge(F) <= 2*floor((N-1)/2) + 1 <= N)",
+)
+def test_thm_54_2() -> None:
+    rng = np.random.default_rng(54200)
+    saw_mf2_deg3 = False
+    for N in [3, 4, 5]:
+        M_pts = 1 << N
+        for s in range(2, 8):
+            for tr in range(18):
+                cb = CircuitBuilder(f"Atom_{N}_{s}_{tr}", N)
+                wires = [cb.inp(i) for i in range(N)]
+                for _ in range(s):
+                    m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    if not np.any(m1):
+                        m1[0] = 1
+                    if not np.any(m2):
+                        m2[-1] = 1
+                    u = cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                    v = cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                    wires.append(cb.mul(u, v))
+                circ = cb.build([wires[-1]])
+
+                _, _, Fw_bin, _, M_psi, _, M_fault, _ = _circuit_surv_and_shifts_53(circ)
+                F0 = Fw_bin[:, 0]
+                deg0 = _anf_degree_tt_53(F0, N)
+
+                # Collect representatives H_1 = F0, H_2, ..., H_M:
+                reps = [F0]
+                seen = {min(F0.tobytes(), (F0 ^ 1).tobytes())}
+                for wi in range(1, 1 << s):
+                    col = Fw_bin[:, wi]
+                    key = min(col.tobytes(), (col ^ 1).tobytes())
+                    if key not in seen:
+                        seen.add(key)
+                        reps.append(col)
+                assert len(reps) == M_fault
+
+                # Build difference atoms of Delta(x) = (F0 ^ H_2, ..., F0 ^ H_M):
+                atom_map = {}
+                for xi in range(M_pts):
+                    sig = tuple(int(F0[xi] ^ reps[a][xi]) for a in range(1, M_fault))
+                    atom_map.setdefault(sig, []).append(xi)
+                atoms = [np.array(idxs, dtype=np.int64) for idxs in atom_map.values()]
+
+                # Verify every wave packet psi_{C,lam} is either identically 0 on A_v or has uniform value +-2^{-R_g} * (-1)^{F0} on A_v
+                # (equivalently (-1)^{F0(x)} * psi_{C,lam}(x) is CONSTANT across every atom A_v!):
+                f0_pm = np.where(F0 == 1, -1.0, 1.0)
+                for k_i in range(M_psi.shape[0]):
+                    prod_f_psi = f0_pm * M_psi[k_i]
+                    for av in atoms:
+                        vals_av = prod_f_psi[av]
+                        assert float(np.max(vals_av) - np.min(vals_av)) < 1e-11
+
+                if M_fault == 1:
+                    assert deg0 <= 2
+                elif M_fault == 2:
+                    assert deg0 <= 3
+                    # Verify Delta_2(x) = F0(x) ^ H_2(x) is affine-linear whenever deg0 == 3:
+                    if deg0 == 3:
+                        saw_mf2_deg3 = True
+                        assert _anf_degree_tt_53((F0 ^ reps[1]) & 1, N) == 1
+                if deg0 >= 4:
+                    assert M_fault >= 4
+    assert saw_mf2_deg3
+    return None
+
+
+@register_litmus(
+    "THM-54.3",
+    "2-Body Projective Fault-Stabilizer Duality K_proj(C) == (span_{F_2} Lambda_surv^{[2]}(C))^perp (M_fault <= 2^{d_proj} <= 2^{d_fault} with Strict Separation d_proj < d_fault), Universal 2-Body Rank Bound rk_R(P_C^{[2]}) >= 1 + r_span(C), Skew Binomial Growth & Fast Even-k Stabilization at k_* = 2*ceil(min(r_span, M_fault - 1)/2)",
+)
+def test_thm_54_3() -> None:
+    rng = np.random.default_rng(54300)
+    saw_strict_dproj = False
+
+    for tr in range(25):
+        N, s = 3, 5
+        cb = CircuitBuilder(f"Stab2Body_{tr}", N)
+        xw = [cb.inp(i) for i in range(N)]
+        if tr < 12:
+            # Multiplicative-depth-2 circuit (s1=3, s2=2) to trigger strict d_proj < d_fault when S|_{ker T} != 0!
+            l1 = []
+            for _ in range(3):
+                u = cb.xor(*([xw[i] for i in range(N) if rng.integers(0, 2)] or [xw[0]]), cb.const(int(rng.integers(0, 2))))
+                v = cb.xor(*([xw[i] for i in range(N) if rng.integers(0, 2)] or [xw[-1]]), cb.const(int(rng.integers(0, 2))))
+                l1.append(cb.mul(u, v))
+            l2 = [
+                cb.mul(cb.xor(l1[0], l1[1]), cb.xor(l1[1], l1[2])),
+                cb.mul(cb.xor(l1[0], xw[0]), cb.xor(l1[2], xw[1])),
+            ]
+            circ = cb.build([cb.xor(*l2)])
+        else:
+            wires = list(xw)
+            for _ in range(s):
+                m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                if not np.any(m1):
+                    m1[0] = 1
+                if not np.any(m2):
+                    m2[-1] = 1
+                u = cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                v = cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                wires.append(cb.mul(u, v))
+            circ = cb.build([wires[-1]])
+
+        _, G, Fw_bin, _, _, _, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+        W = 1 << s
+        M_pts = 1 << N
+
+        # Compute exact K_proj(C) = {u in F_2^s : forall w, F_{w^u} ^ F_w is constant in x}:
+        K_proj_cnt = 0
+        for u_int in range(W):
+            diffs_xw = Fw_bin ^ Fw_bin[:, np.arange(W) ^ u_int]
+            # Each column wi must be all-0 or all-1 across x:
+            col_sums = np.sum(diffs_xw, axis=0)
+            if np.all((col_sums == 0) | (col_sums == M_pts)):
+                K_proj_cnt += 1
+
+        # Compute exact 2-body convolved surviving set Lambda_surv^{[2]}(C) via FWHT of (-1)^{F_w(x1)^F_w(x2)} over w:
+        pair_pm = np.where((Fw_bin[:, None, :] ^ Fw_bin[None, :, :]) == 1, -1, 1).reshape(M_pts * M_pts, W).astype(np.int32)
+        h = 1
+        while h < W:
+            pair_pm = pair_pm.reshape(M_pts * M_pts, -1, 2, h)
+            a = pair_pm[:, :, 0, :] + pair_pm[:, :, 1, :]
+            b = pair_pm[:, :, 0, :] - pair_pm[:, :, 1, :]
+            pair_pm[:, :, 0, :] = a
+            pair_pm[:, :, 1, :] = b
+            pair_pm = pair_pm.reshape(M_pts * M_pts, W)
+            h <<= 1
+        nz_2body = np.where(np.any(pair_pm != 0, axis=0))[0]
+        d_proj = gf2_rank(G[nz_2body]) if len(nz_2body) > 0 else 0
+        assert K_proj_cnt == (1 << (s - d_proj))
+        assert M_fault <= (1 << d_proj) <= (1 << d_fault)
+        if d_proj < d_fault:
+            saw_strict_dproj = True
+
+        # Compute r_span(C) = dim_{F_2} span{F_w ^ F_0 mod {0,1}}:
+        F0 = Fw_bin[:, 0]
+        span_rows = [((Fw_bin[:, wi] ^ F0) ^ (Fw_bin[0, wi] ^ F0[0])) & 1 for wi in range(W)]
+        r_span = gf2_rank(np.array(span_rows, dtype=np.uint8))
+
+        # Check Hadamard-power Gram matrix G^{(2m)}_{a,b} = (<v_a, v_b> / 2^N)^{2m} weighted by class probs p_a > 0:
+        uniq_v = []
+        seen = set()
+        for wi in range(W):
+            col = Fw_bin[:, wi]
+            key = min(col.tobytes(), (col ^ 1).tobytes())
+            if key not in seen:
+                seen.add(key)
+                uniq_v.append(np.where(col == 1, -1.0, 1.0))
+        V_mat = np.array(uniq_v)  # (M_fault, 2^N)
+        Rho = (V_mat @ V_mat.T) / float(M_pts)
+        rk_k2 = int(np.linalg.matrix_rank(Rho ** 2, tol=1e-11))
+        assert rk_k2 >= 1 + r_span
+
+        k_star = max(2, 2 * ((min(r_span, M_fault - 1) + 1) // 2))
+        rk_kstar = int(np.linalg.matrix_rank(Rho ** k_star, tol=1e-11))
+        assert rk_kstar == M_fault
+    assert saw_strict_dproj
+
+    # Verify exact skew binomial growth curve rk_R(P_C^{[2m]}) >= sum_{j=0}^{min(2m, d_fault)} binom(d_fault, j) on 5-gate Fibonacci skew chain:
+    cb_fib = CircuitBuilder("Fib5_Binom", 6)
+    xf = [cb_fib.inp(i) for i in range(6)]
+    gf = cb_fib.mul(xf[0], xf[1])
+    for i in range(2, 6):
+        gf = cb_fib.mul(cb_fib.xor(gf, xf[i - 1]), xf[i])
+    c_fib = cb_fib.build([gf])
+    _, _, Fw_f, _, _, _, Mf_f, df_f = _circuit_surv_and_shifts_53(c_fib)
+    assert df_f == 4 and Mf_f == 16
+    uniq_vf = []
+    seen_f = set()
+    for wi in range(1 << c_fib.s):
+        col = Fw_f[:, wi]
+        key = min(col.tobytes(), (col ^ 1).tobytes())
+        if key not in seen_f:
+            seen_f.add(key)
+            uniq_vf.append(np.where(col == 1, -1.0, 1.0))
+    Vf = np.array(uniq_vf)
+    Rho_f = (Vf @ Vf.T) / 64.0
+    assert int(np.linalg.matrix_rank(Rho_f ** 2, tol=1e-11)) >= 1 + 4 + 6  # >= 11!
+    assert int(np.linalg.matrix_rank(Rho_f ** 4, tol=1e-11)) == 16         # exact stabilization at k = 4 << 2^6 = 64!
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -17764,7 +18355,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G98 & THM-21.1..53.4) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G100 & THM-21.1..54.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
