@@ -592,10 +592,10 @@ induced map of symmetric algebras, not a chosen coordinate embedding.
 
 [ProjectiveSegreMoments](ProjectiveSegreMoments.lean) implements the geometric
 Segre operations of Fulton, *Intersection Theory*, §§3.1–3.2. In quotient
-projectivization the coefficient of the inverse Chern series has sign
-(−1)ⁱ before the i-th excess hyperplane moment. The completion formula
+projectivization the unsigned moments compute the Segre classes of the dual.
+Multiplication by (−1)ⁱ recovers the coefficients of Fulton’s s(E) = c(E)⁻¹. The completion formula
 `totalSegre_coeff_completion` includes bundles of rank zero. For positive
 quotient rank, `projectiveQuotientPush_of_exact` calculates the entire
-projective direct image in the positive hyperplane basis. Neither construction
+projective direct image on every hyperplane column (Fulton, Example 3.2.17). Neither construction
 assumes the general excess-intersection formula or a bivariant theory over
 arbitrary bases.

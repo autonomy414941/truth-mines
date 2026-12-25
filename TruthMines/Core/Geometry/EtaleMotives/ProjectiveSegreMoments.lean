@@ -90,7 +90,7 @@ private theorem projectiveMomentConvolution (l : ℕ) (a : fieldChowFamily s) :
 /-- The geometric Segre series in the quotient convention: its coefficient of
 degree i is (-1)^i times the push of the (r+i)-th hyperplane power on P(E)
 after flat pullback, where the bundle has positive rank r+1. -/
-def geometricSegreSeries : PowerSeries (AddMonoid.End (fieldChowFamily s)) :=
+private def geometricSegreAux : PowerSeries (AddMonoid.End (fieldChowFamily s)) :=
   PowerSeries.mk fun i ↦ ((-1:ℤ)^i) • J (r+i)
 
 private theorem parityComplement (n i : ℕ) (hi : i ≤ n) :
@@ -102,12 +102,12 @@ private theorem parityComplement (n i : ℕ) (hi : i ≤ n) :
 
 /-- The actual projective Segre operations are inverse to the total Chern
 class for composition on the integral Chow groups, in every degree. -/
-theorem geometricSegreSeries_mul_totalChern :
-    geometricSegreSeries E s r he * totalChern s E (r+1) he = 1 := by
+private theorem geometricSegreAux_mul_totalChern :
+    geometricSegreAux E s r he * totalChern s E (r+1) he = 1 := by
   apply PowerSeries.ext
   intro n
   rw [PowerSeries.coeff_mul]
-  let b (z : ℕ × ℕ) := PowerSeries.coeff z.1 (geometricSegreSeries E s r he) *
+  let b (z : ℕ × ℕ) := PowerSeries.coeff z.1 (geometricSegreAux E s r he) *
     PowerSeries.coeff z.2 (totalChern s E (r+1) he)
   change ∑ z ∈ Finset.antidiagonal n, b z = _
   rw [←Finset.Nat.sum_antidiagonal_swap (n := n) (f := b),
@@ -118,7 +118,7 @@ theorem geometricSegreSeries_mul_totalChern :
   cases n with
   | zero =>
     simp only [Finset.sum_range_one,Nat.sub_zero,totalChern_coeff,chowChernFamily_zero,
-      geometricSegreSeries,PowerSeries.coeff_mk,pow_zero,Nat.add_zero,
+      geometricSegreAux,PowerSeries.coeff_mk,pow_zero,Nat.add_zero,
       PowerSeries.coeff_one,ite_true]
     change (1:ℤ) • Graded.integrate π s (π ≫ s) rfl hf hL r a = a
     rw [one_zsmul]
@@ -127,7 +127,7 @@ theorem geometricSegreSeries_mul_totalChern :
     rw [PowerSeries.coeff_one]
     simp only [Nat.succ_ne_zero,ite_false,AddMonoidHom.zero_apply]
     rw [AddMonoidHom.finsetSum_apply]
-    simp only [geometricSegreSeries,PowerSeries.coeff_mk,totalChern_coeff]
+    simp only [geometricSegreAux,PowerSeries.coeff_mk,totalChern_coeff]
     calc
       _ = ((-1:ℤ)^(l+1)) • (∑ i ∈ Finset.range (l+2), ((-1:ℤ)^i) •
         J (r+(l+1-i)) (chowChernFamily E s (r+1) he i a)) := by
@@ -138,8 +138,8 @@ theorem geometricSegreSeries_mul_totalChern :
         rw [←mul_smul,←parityComplement (l+1) i (by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hi)]
       _ = 0 := by rw [projectiveMomentConvolution E s r he l a,smul_zero]
 
-/-- The signed Segre series on every finite rank, including rank zero. Its
-geometric realization, rather than just formal invertibility, is essential. -/
+/-- Fulton’s total Segre series s(E) = c(E)⁻¹, at every finite rank including zero.
+The signed hyperplane moments on the quotient projectivization compute its coefficients. -/
 def totalSegre {X : Scheme.{u}} (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [QuasiCompact s]
     [IsSeparated s] (E : X.Modules) (d : ℕ) (h : HasLocalFrames E d) :
     PowerSeries (AddMonoid.End (fieldChowFamily s)) :=
@@ -166,8 +166,8 @@ private theorem inverseAgreement {A : Type*} [Monoid A] {a b c : A}
     a = a*(b*c) := by rw [g,mul_one]
     _ = c := by rw [←mul_assoc,h,one_mul]
 
-theorem geometricSegreSeries_eq : geometricSegreSeries E s r he = totalSegre s E (r+1) he :=
-  inverseAgreement (geometricSegreSeries_mul_totalChern E s r he) (totalChern_mul_totalSegre s E (r+1) he)
+private theorem geometricSegreAux_eq : geometricSegreAux E s r he = totalSegre s E (r+1) he :=
+  inverseAgreement (geometricSegreAux_mul_totalChern E s r he) (totalChern_mul_totalSegre s E (r+1) he)
 
 private theorem inverseProduct {A : Type*} [Monoid A] {a b c d e : A}
     (h : a*b=1) (w : b=c*d) (g : d*e=1) : a*c=e := by
@@ -303,21 +303,25 @@ private theorem exactMomentSum (j : ℕ) (a : fieldChowFamily s) :
     simpa only [ite_eq_right ht.ne] using projective_moment_normalization b K πF s hLF rF GF t ht.le v
   · intro t ht v
     rw [chowChernFamily_above_rank S.X₁ s k hk ht]; rfl
-  · have hw : geometricSegreSeries S.X₂ s (b+k) hE * totalChern s S.X₁ k hk = geometricSegreSeries S.X₃ s b hF := by
-      rw [geometricSegreSeries_eq,geometricSegreSeries_eq]
+  · have hw : geometricSegreAux S.X₂ s (b+k) hE * totalChern s S.X₁ k hk = geometricSegreAux S.X₃ s b hF := by
+      rw [geometricSegreAux_eq,geometricSegreAux_eq]
       exact exactSegreRanks s S hs k (b+1) (b+k+1) (by omega) hk hE hF
     exact seriesRec_of_signed (fun t ↦ JE (b+k+t)) (fun t ↦ JF (b+t)) (chowChernFamily S.X₁ s k hk) hw
+
+omit [QuasiCompact s] [AlgebraicGeometry.IsNoetherian X]
+  [Flat (Relative.projection S.X₂ (b+k+1) hE)] [Flat (Relative.projection S.X₃ (b+1) hF)] in
+private theorem quotientPush_semiconj : Semiconj LQ TF TE := by
+  intro w
+  rw [←Graded.cap_iso (πF ≫ s) (Projectivization.Quotient.twistIso hE hF S.g)
+    (isRankOneSchemeModule_pullback jQ hLE) hLF]
+  exact Graded.push_cap jQ (πE ≫ s) (πF ≫ s) eqQ hLE w
 
 include hs in
 private theorem projectiveQuotientPush_aux (a : fieldChowFamily s) :
     LQ (FF a) = ChernPolynomial.evaluate TE FE k (fun i ↦ chowChernFamily S.X₁ s k hk i a) := by
   let y := LQ (FF a)
   let z := ChernPolynomial.evaluate TE FE k (fun i ↦ chowChernFamily S.X₁ s k hk i a)
-  have htq : Semiconj LQ TF TE := by
-    intro w
-    rw [←Graded.cap_iso (πF ≫ s) (Projectivization.Quotient.twistIso hE hF S.g)
-      (isRankOneSchemeModule_pullback jQ hLE) hLF]
-    exact Graded.push_cap jQ (πE ≫ s) (πF ≫ s) eqQ hLE w
+  have htq := quotientPush_semiconj s S b k hE hF
   have cp (w : Graded.Family (πF ≫ s)) : PE (LQ w) = PF w := by
     rw [Graded.push_comp jQ πE s (πE ≫ s) rfl (πF ≫ s) eqQ]
     congr 2
@@ -339,6 +343,31 @@ end QuotientPush
 section Public
 variable {K' : Type u} [Field K'] {Y : Scheme.{u}} (t : Y ⟶ Spec (.of K'))
   [LocallyOfFiniteType t] [QuasiCompact t] [IsSeparated t]
+
+/-- On a positive-rank bundle the signed hyperplane moments on the honest
+quotient projectivization give the geometric Segre operations. The factor
+(-1)^i converts the moments of the dual bundle back to those of the bundle. -/
+def geometricSegreSeries (V : Y.Modules) (r : ℕ) (hV : HasLocalFrames V (r+1)) :
+    PowerSeries (AddMonoid.End (fieldChowFamily t)) := by
+  let p := Relative.projection V (r+1) hV
+  let pol := isPolarizedBundle V r hV t
+  letI := noetherianOverField t
+  letI : IsProper p := (pol.proper_flat _ _ _ _ _).1
+  letI : Flat p := (pol.proper_flat _ _ _ _ _).2
+  letI := noetherianOverField (p ≫ t)
+  exact PowerSeries.mk fun i ↦ ((-1:ℤ)^i) •
+    Graded.momentHom t p (p ≫ t) rfl (polarized_pureDimension r _ p t _ pol) (pol.rankOne r _ p t _) (r+i)
+
+/-- The geometric Segre series is Fulton's inverse total Chern series. -/
+theorem geometricSegreSeries_eq (V : Y.Modules) (r : ℕ) (hV : HasLocalFrames V (r+1)) :
+    geometricSegreSeries t V r hV = totalSegre t V (r+1) hV := by
+  let p := Relative.projection V (r+1) hV
+  let pol := isPolarizedBundle V r hV t
+  let := noetherianOverField t
+  have : IsProper (Relative.projection V (r+1) hV) := (pol.proper_flat _ _ _ _ _).1
+  have : Flat (Relative.projection V (r+1) hV) := (pol.proper_flat _ _ _ _ _).2
+  let := noetherianOverField (p ≫ t)
+  exact geometricSegreAux_eq V t r hV
 
 /-- A coefficient of the inverse total Chern series, computed by the honest
 hyperplane on the projective completion P(E ⊕ O). This uniform formula also
@@ -363,17 +392,18 @@ theorem totalSegre_coeff_completion (V : Y.Modules) (d : ℕ) (hV : HasLocalFram
   have : IsProper (Relative.projection A (d+1) hA) := (pol.proper_flat _ _ _ _ _).1
   have : Flat (Relative.projection A (d+1) hA) := (pol.proper_flat _ _ _ _ _).2
   have : AlgebraicGeometry.IsNoetherian (projectivization A (d+1) hA) := noetherianOverField (p ≫ t)
-  have eqs : totalSegre t V d hV = geometricSegreSeries A t d hA := by
-    rw [geometricSegreSeries_eq,totalSegre,totalSegre,VectorTotalSpace.augmented_totalChern V d hV t]
-  rw [eqs,geometricSegreSeries,PowerSeries.coeff_mk]
+  have eqs : totalSegre t V d hV = geometricSegreAux A t d hA := by
+    rw [geometricSegreAux_eq,totalSegre,totalSegre,VectorTotalSpace.augmented_totalChern V d hV t]
+  rw [eqs,geometricSegreAux,PowerSeries.coeff_mk]
   rfl
 
 /-- The projective direct image through P(F) → P(E), expressed in the usual
 positive hyperplane basis. It is the signed Chern polynomial of the kernel
-applied to the arbitrary input family. -/
+applied to the base input, with each positive hyperplane column carried
+to the same power on the target. See Fulton, Example 3.2.17. -/
 theorem projectiveQuotientPush_of_exact (S : ShortComplex Y.Modules) (hs : S.ShortExact) (b k : ℕ)
     (hk : HasLocalFrames S.X₁ k) (he : HasLocalFrames S.X₂ (b+k+1)) (hF0 : HasLocalFrames S.X₃ (b+1))
-    (a : fieldChowFamily t) :
+    (a : fieldChowFamily t) (m : ℕ := 0) :
     letI := hs.epi_g
     letI := noetherianOverField t
     letI : Y.IsSeparated := ⟨by rw [←terminal.comp_from t]; infer_instance⟩
@@ -389,10 +419,12 @@ theorem projectiveQuotientPush_of_exact (S : ShortComplex Y.Modules) (hs : S.Sho
     letI := noetherianOverField (piF ≫ t)
     Graded.push (Projectivization.Quotient.map he hF0 S.g) (piE ≫ t) (piF ≫ t)
       (Projectivization.Quotient.map_over_assoc he hF0 S.g t)
-      (Graded.pull piF t (piF ≫ t) rfl (polarized_pureDimension b K' piF t _ fPol) a) =
-      ChernPolynomial.evaluate (Graded.cap (piE ≫ t) (ePol.rankOne (b+k) K' piE t _))
+      ((Graded.cap (piF ≫ t) (fPol.rankOne b K' piF t _))^[m]
+        (Graded.pull piF t (piF ≫ t) rfl (polarized_pureDimension b K' piF t _ fPol) a)) =
+      (Graded.cap (piE ≫ t) (ePol.rankOne (b+k) K' piE t _))^[m]
+      (ChernPolynomial.evaluate (Graded.cap (piE ≫ t) (ePol.rankOne (b+k) K' piE t _))
         (Graded.pull piE t (piE ≫ t) rfl (polarized_pureDimension (b+k) K' piE t _ ePol))
-        k (fun z ↦ chowChernFamily S.X₁ t k hk z a) := by
+        k (fun z ↦ chowChernFamily S.X₁ t k hk z a)) := by
   dsimp only
   let := hs.epi_g
   let := noetherianOverField t
@@ -405,7 +437,8 @@ theorem projectiveQuotientPush_of_exact (S : ShortComplex Y.Modules) (hs : S.Sho
   have : Flat (Relative.projection S.X₃ (b+1) hF0) := (fPol.proper_flat _ _ _ _ _).2
   let := noetherianOverField (Relative.projection S.X₂ (b+k+1) he ≫ t)
   let := noetherianOverField (Relative.projection S.X₃ (b+1) hF0 ≫ t)
-  exact projectiveQuotientPush_aux t S hs b k hk he hF0 a
+  rw [(quotientPush_semiconj t S b k he hF0).iterate_right m,
+    projectiveQuotientPush_aux t S hs b k hk he hF0 a]
 end Public
 
 end TruthMines.Core.Geometry.EtaleMotives

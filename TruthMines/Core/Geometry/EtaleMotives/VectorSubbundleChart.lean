@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.VectorAffineZeroSection
-public import TruthMines.Core.Geometry.EtaleMotives.RelativeQuotientTwist
 /-! # The inclusion of closed linear subbundles and the projective completion -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra TopologicalSpace
