@@ -35,7 +35,8 @@ theorem IsPolarizedBundle.proper_flat (h : IsPolarizedBundle n k π s M) : IsPro
   · apply IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict (P := (@AlgebraicGeometry.Flat : MorphismProperty Scheme.{u}))
     intro x; obtain ⟨U,hx,e⟩ := h x; exact ⟨U,hx,(H U e).2⟩
 
-private def openImmersionImageFrame {V : Scheme.{u}} (i : V ⟶ T) [IsOpenImmersion i]
+/-- Transport a local line frame from an open subscheme to its image open. -/
+def openImmersionImageFrame {V : Scheme.{u}} (i : V ⟶ T) [IsOpenImmersion i]
     (U : V.Opens) (b : OpenModuleFrame ((Scheme.Modules.pullback i).obj M) U) :
     OpenModuleFrame M (i ''ᵁ U) := by
   let g := (i.isoImage U).inv

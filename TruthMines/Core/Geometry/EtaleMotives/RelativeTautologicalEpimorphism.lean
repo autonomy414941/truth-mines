@@ -66,6 +66,7 @@ abbrev standardGeneratorOpen (U : FramedAffine E d) (v : sectionModule E d U) :
     (projectivization E d he).Opens := (chartIn E d he U) ''ᵁ
       Proj.basicOpen (gradedPiece (sectionRing E d U) (sectionModule E d U)) (ι (sectionRing E d U) _ v)
 
+omit [IsAffineHom (pullback.diagonal (terminal.from X))] in
 theorem standardGeneratorCovers (x : projectivization E d he) :
     ∃ (U : FramedAffine E d) (v : sectionModule E d U), x ∈ standardGeneratorOpen E d he U v := by
   obtain ⟨A,⟨U,rfl⟩,hA,_⟩ := Opens.isBasis_iff_nbhd.mp (isBasis_framedAffines E d he)

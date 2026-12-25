@@ -88,6 +88,7 @@ theorem basisComponent_smul (U : FramedAffine E d) (r : sectionRing E d U)
     z * algebraMap _ _ (ι (sectionRing E d U) (sectionModule E d U) v))
     (chartProjection_value U.val (sectionModule E d U) _ hh r x.val x.prop).symm
 
+omit [IsAffineHom (pullback.diagonal (terminal.from X))] in
 theorem rawSection_transition {U V : FramedAffine E d} (a : V ≤ U) (W : (projectivization E d he).Opens)
     (v : sectionModule E d U) :
     ((twistDiagram E d he 1).map (homOfLE a).op).app W (rawSection E d he U W v) =
