@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.ZMod.QuotientRing
+public import Mathlib.NumberTheory.FundamentalDiscriminant
 public import TruthMines.Core.NumberTheory.ClassGroups.BhargavaCubes
 public import TruthMines.Core.NumberTheory.ClassGroups.RadicandDensity
 
@@ -224,44 +225,49 @@ theorem mem_posHessianBoxFinset_iff (X : ℕ) (t : ℤ × ℤ × ℤ × ℤ) :
     simp only [Finset.mem_product, Finset.mem_Icc]
     exact ⟨⟨hp1, hp2⟩, ⟨hq1, hq2⟩, ⟨hr1, hr2⟩, ⟨hs1, hs2⟩⟩
 
-/-- Negative fundamental discriminant predicate on `Δ < 0`: `Δ % 4 ∈ {0, 1}`, `Δ % 16 ∉ {0, 4}`,
-and no odd prime square `(l : ℤ) ^ 2` divides `Δ`. -/
-def IsFundNegDiscr (Δ : ℤ) : Prop :=
-  Δ < 0 ∧ (Δ % 4 = 0 ∨ Δ % 4 = 1) ∧ Δ % 16 ≠ 0 ∧ Δ % 16 ≠ 4 ∧
-    ∀ l : ℕ, l.Prime → l ≠ 2 → ¬ ((l : ℤ) ^ 2 ∣ Δ)
+/-- Sieve-congruence characterization of `Int.IsFundamentalDiscr`: `Δ` is a fundamental
+discriminant if and only if `Δ % 4 ∈ {0, 1}`, `Δ % 16 ∉ {0, 4}`, and no odd prime square
+`(l : ℤ) ^ 2` divides `Δ`. -/
+theorem isFundamentalDiscr_iff_sieve {Δ : ℤ} :
+    Δ.IsFundamentalDiscr ↔
+      (Δ % 4 = 0 ∨ Δ % 4 = 1) ∧ Δ % 16 ≠ 0 ∧ Δ % 16 ≠ 4 ∧
+        ∀ l : ℕ, l.Prime → l ≠ 2 → ¬ ((l : ℤ) ^ 2 ∣ Δ) := by
+  rw [Int.isFundamentalDiscr_def]
+  constructor
+  · rintro ⟨h4, h2, hodd⟩
+    refine ⟨h4, ?_, ?_, fun l hl hl2 => hodd l hl (hl.odd_of_ne_two hl2)⟩
+    · intro h16
+      exact (h2 (Δ / 4) (by omega)).1 ⟨Δ / 16, by omega⟩
+    · intro h16
+      exact (h2 (Δ / 4) (by omega)).2 (by omega)
+  · rintro ⟨h4, h16_0, h16_4, hodd⟩
+    refine ⟨h4, fun x hx => ⟨?_, ?_⟩, fun p hp hp_odd =>
+      hodd p hp (by rintro rfl; exact absurd hp_odd (by decide))⟩
+    · rintro ⟨k, rfl⟩
+      omega
+    · intro hx1
+      omega
 
 /-- Recovery of the negative squarefree radicand `d < 0` from its fundamental discriminant `Δ`. -/
 def radicandOfFundDiscr (Δ : ℤ) : ℤ :=
   if Δ % 4 = 1 then Δ else Δ / 4
 
 theorem isFundNegDiscr_imagQuadDiscr {d : ℤ} (hd : d < 0) (hsf : Squarefree d) :
-    IsFundNegDiscr (imagQuadDiscr d) := by
-  have hnot4 : ¬ ((4 : ℤ) ∣ d) := by
-    rintro ⟨k, hk⟩
-    have hu : IsUnit (2 : ℤ) := hsf 2 ⟨k, by linarith⟩
-    rw [Int.isUnit_iff] at hu
-    omega
-  have hd_mod4_ne0 : d % 4 ≠ 0 := fun h0 => hnot4 (Int.dvd_of_emod_eq_zero h0)
-  unfold IsFundNegDiscr imagQuadDiscr
+    imagQuadDiscr d < 0 ∧ (imagQuadDiscr d).IsFundamentalDiscr := by
+  unfold imagQuadDiscr
   split_ifs with hm
-  · refine ⟨hd, Or.inr hm, by omega, by omega, fun l hl _ hldvd => ?_⟩
-    rcases hldvd with ⟨k, hk⟩
-    have hu : IsUnit (l : ℤ) := hsf (l : ℤ) ⟨k, by rw [hk]; ring⟩
-    rw [Int.isUnit_iff] at hu
-    have := hl.two_le
-    omega
-  · refine ⟨by omega, Or.inl (by omega), by omega, by omega, fun l hl hl2 hldvd => ?_⟩
-    have hl_odd : l % 2 = 1 := hl.eq_two_or_odd.resolve_left hl2
-    have hcop_nat : Nat.Coprime (l ^ 2) 4 := (Nat.coprime_two_right.mpr
-      (Nat.odd_iff.mpr hl_odd)).pow 2 2
-    have hcop_int : IsCoprime ((l : ℤ) ^ 2) (4 : ℤ) := by
-      exact_mod_cast hcop_nat.isCoprime
-    have hdvd_d : (l : ℤ) ^ 2 ∣ d := hcop_int.dvd_of_dvd_mul_left hldvd
-    rcases hdvd_d with ⟨k, hk⟩
-    have hu : IsUnit (l : ℤ) := hsf (l : ℤ) ⟨k, by rw [hk]; ring⟩
-    rw [Int.isUnit_iff] at hu
-    have := hl.two_le
-    omega
+  · refine ⟨hd, ?_⟩
+    rw [Int.isFundamentalDiscr_iff_squarefree]
+    exact Or.inl ⟨hm, hsf⟩
+  · refine ⟨by omega, ?_⟩
+    rw [Int.isFundamentalDiscr_four_mul]
+    have hnot4 : ¬ ((4 : ℤ) ∣ d) := by
+      rintro ⟨k, hk⟩
+      have hu : IsUnit (2 : ℤ) := hsf 2 ⟨k, by linarith⟩
+      rw [Int.isUnit_iff] at hu
+      omega
+    have hne0 : d % 4 ≠ 0 := fun h0 => hnot4 (Int.dvd_of_emod_eq_zero h0)
+    exact ⟨hsf, by omega⟩
 
 theorem radicandOfFundDiscr_imagQuadDiscr {d : ℤ} :
     radicandOfFundDiscr (imagQuadDiscr d) = d := by
@@ -272,74 +278,63 @@ theorem radicandOfFundDiscr_imagQuadDiscr {d : ℤ} :
     simp only [h1, ↓reduceIte, h2]
     exact Int.mul_ediv_cancel_left d (by decide : (4 : ℤ) ≠ 0)
 
-private theorem int_squarefree_of_no_prime_sq {d : ℤ} (hd0 : d ≠ 0)
-    (h2 : ¬ ((4 : ℤ) ∣ d))
-    (hodd : ∀ l : ℕ, l.Prime → l ≠ 2 → ¬ ((l : ℤ) ^ 2 ∣ d)) :
-    Squarefree d := by
-  intro x hx
-  by_contra hnu
-  have hx_abs_ne1 : x.natAbs ≠ 1 := by
-    intro h1
-    apply hnu
-    rw [Int.isUnit_iff]
-    omega
-  have hx_ne0 : x.natAbs ≠ 0 := by
-    intro h0
-    have hx0 : x = 0 := Int.natAbs_eq_zero.mp h0
-    subst hx0
-    rcases hx with ⟨k, hk⟩
-    simp at hk
-    exact hd0 hk
-  let l : ℕ := x.natAbs.minFac
-  have hl_prime : l.Prime := Nat.minFac_prime hx_abs_ne1
-  have hl_dvd_x : (l : ℤ) ∣ x :=
-    dvd_trans (Int.natCast_dvd_natCast.mpr (Nat.minFac_dvd x.natAbs)) Int.natAbs_dvd_self
-  rcases hl_dvd_x with ⟨y, hy⟩
-  rcases hx with ⟨k, hk⟩
-  have hl2_dvd : (l : ℤ) ^ 2 ∣ d := ⟨y ^ 2 * k, by rw [hk, hy]; ring⟩
-  by_cases hl2 : l = 2
-  · rw [hl2] at hl2_dvd
-    exact h2 (by simpa using hl2_dvd)
-  · exact hodd l hl_prime hl2 hl2_dvd
-
-theorem radicandOfFundDiscr_spec {Δ : ℤ} (hΔ : IsFundNegDiscr Δ) :
+theorem radicandOfFundDiscr_spec {Δ : ℤ} (hneg : Δ < 0) (hΔ : Δ.IsFundamentalDiscr) :
     let d := radicandOfFundDiscr Δ
     d < 0 ∧ Squarefree d ∧ imagQuadDiscr d = Δ := by
-  obtain ⟨hneg, hmod4, hne0, hne4, hodd⟩ := hΔ
   dsimp only
   unfold radicandOfFundDiscr
-  rcases hmod4 with hm0 | hm1
+  rcases Int.isFundamentalDiscr_iff_squarefree.mp hΔ with ⟨hm1, hsf⟩ | ⟨hm0, hsf, hm23⟩
+  · simp only [hm1, ↓reduceIte]
+    refine ⟨hneg, hsf, ?_⟩
+    unfold imagQuadDiscr
+    simp only [hm1, ↓reduceIte]
   · have hnot1 : Δ % 4 ≠ 1 := by omega
     simp only [hnot1, ↓reduceIte]
     have hΔ_eq : 4 * (Δ / 4) = Δ := Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero hm0)
-    have hd_neg : Δ / 4 < 0 := by omega
-    have hd_not4 : ¬ ((4 : ℤ) ∣ (Δ / 4)) := by
-      rintro ⟨k, hk⟩
-      have : Δ = 16 * k := by linarith
-      omega
-    have hd_mod_ne1 : (Δ / 4) % 4 ≠ 1 := by
-      intro h1
-      have : Δ % 16 = 4 := by omega
-      exact hne4 this
-    have hd_odd : ∀ l : ℕ, l.Prime → l ≠ 2 → ¬ ((l : ℤ) ^ 2 ∣ (Δ / 4)) := by
-      intro l hl hl2 ⟨k, hk⟩
-      exact hodd l hl hl2 ⟨4 * k, by linarith⟩
-    refine ⟨hd_neg, int_squarefree_of_no_prime_sq hd_neg.ne hd_not4 hd_odd, ?_⟩
+    refine ⟨by omega, hsf, ?_⟩
     unfold imagQuadDiscr
-    simp only [hd_mod_ne1, ↓reduceIte, hΔ_eq]
-  · simp only [hm1, ↓reduceIte]
-    have hd_not4 : ¬ ((4 : ℤ) ∣ Δ) := by
-      rintro ⟨k, hk⟩
-      omega
-    refine ⟨hneg, int_squarefree_of_no_prime_sq hneg.ne hd_not4 hodd, ?_⟩
-    unfold imagQuadDiscr
-    simp only [hm1, ↓reduceIte]
+    have hne1 : (Δ / 4) % 4 ≠ 1 := by omega
+    simp only [hne1, ↓reduceIte, hΔ_eq]
 
-/-- Fundamental-discriminant predicate on a tuple `t ∈ ℤ⁴` (`(-D(t)) % 16 ∉ {0, 4}` and no odd
-prime square divides `D(t)`). -/
+/-- Fundamental-discriminant predicate on a tuple `t ∈ ℤ⁴`: `-hessianAbsDiscr t` is a fundamental
+discriminant (`Int.IsFundamentalDiscr`). -/
 def IsFundHessianTuple (t : ℤ × ℤ × ℤ × ℤ) : Prop :=
-  (-hessianAbsDiscr t) % 16 ≠ 0 ∧ (-hessianAbsDiscr t) % 16 ≠ 4 ∧
-    ∀ l : ℕ, l.Prime → l ≠ 2 → ¬ ((l : ℤ) ^ 2 ∣ hessianAbsDiscr t)
+  (-hessianAbsDiscr t).IsFundamentalDiscr
+
+private theorem neg_hessianAbsDiscr_mod4 (t : ℤ × ℤ × ℤ × ℤ) :
+    (-hessianAbsDiscr t) % 4 = 0 ∨ (-hessianAbsDiscr t) % 4 = 1 := by
+  have hEq : -hessianAbsDiscr t =
+      (hessianForm t).2.1 ^ 2 - 4 * (hessianForm t).1 * (hessianForm t).2.2 := by
+    unfold hessianAbsDiscr; ring
+  rw [hEq]
+  set b := (hessianForm t).2.1
+  have hb : b % 2 = 0 ∨ b % 2 = 1 := by omega
+  rcases hb with h0 | h1
+  · obtain ⟨k, hk⟩ := Int.dvd_of_emod_eq_zero h0
+    left
+    have : b ^ 2 - 4 * (hessianForm t).1 * (hessianForm t).2.2 =
+        4 * (k ^ 2 - (hessianForm t).1 * (hessianForm t).2.2) := by
+      rw [hk]; ring
+    rw [this]; omega
+  · have hk : b = 2 * (b / 2) + 1 := by omega
+    right
+    have : b ^ 2 - 4 * (hessianForm t).1 * (hessianForm t).2.2 =
+        4 * ((b / 2) ^ 2 + (b / 2) - (hessianForm t).1 * (hessianForm t).2.2) + 1 := by
+      linear_combination (b + 2 * (b / 2) + 1) * hk
+    rw [this]; omega
+
+/-- Sieve-congruence characterization of `IsFundHessianTuple t`. -/
+theorem isFundHessianTuple_iff {t : ℤ × ℤ × ℤ × ℤ} :
+    IsFundHessianTuple t ↔
+      (-hessianAbsDiscr t) % 16 ≠ 0 ∧ (-hessianAbsDiscr t) % 16 ≠ 4 ∧
+        ∀ l : ℕ, l.Prime → l ≠ 2 → ¬ ((l : ℤ) ^ 2 ∣ hessianAbsDiscr t) := by
+  unfold IsFundHessianTuple
+  rw [isFundamentalDiscr_iff_sieve]
+  constructor
+  · rintro ⟨_, h0, h4, hodd⟩
+    exact ⟨h0, h4, fun l hl hl2 hd => hodd l hl hl2 (dvd_neg.mpr hd)⟩
+  · rintro ⟨h0, h4, hodd⟩
+    exact ⟨neg_hessianAbsDiscr_mod4 t, h0, h4, fun l hl hl2 hd => hodd l hl hl2 (dvd_neg.mp hd)⟩
 
 /-- Effective decidable version of `IsFundHessianTuple` for `D(t) > 0` (testing odd primes up to
 `(hessianAbsDiscr t).natAbs`). -/
@@ -350,7 +345,8 @@ def isFundHessianTupleBool (t : ℤ × ℤ × ℤ × ℤ) : Bool :=
 
 theorem isFundHessianTupleBool_eq_true_iff {t : ℤ × ℤ × ℤ × ℤ} (hD : 0 < hessianAbsDiscr t) :
     isFundHessianTupleBool t = true ↔ IsFundHessianTuple t := by
-  unfold isFundHessianTupleBool IsFundHessianTuple
+  rw [isFundHessianTuple_iff]
+  unfold isFundHessianTupleBool
   rw [decide_eq_true_eq]
   constructor
   · rintro ⟨h16_0, h16_4, hall⟩
@@ -392,28 +388,6 @@ theorem mem_posHessianFundFinset_iff (X : ℕ) (t : ℤ × ℤ × ℤ × ℤ) :
     exact ⟨ht, hDX, (isFundHessianTupleBool_eq_true_iff ht.2.2.2.2.2.2).mp hbool⟩
   · rintro ⟨ht, hDX, hfund⟩
     exact ⟨⟨ht, hDX⟩, (isFundHessianTupleBool_eq_true_iff ht.2.2.2.2.2.2).mpr hfund⟩
-
-private theorem neg_hessianAbsDiscr_mod4 (t : ℤ × ℤ × ℤ × ℤ) :
-    (-hessianAbsDiscr t) % 4 = 0 ∨ (-hessianAbsDiscr t) % 4 = 1 := by
-  have hEq : -hessianAbsDiscr t =
-      (hessianForm t).2.1 ^ 2 - 4 * (hessianForm t).1 * (hessianForm t).2.2 := by
-    unfold hessianAbsDiscr; ring
-  rw [hEq]
-  set b := (hessianForm t).2.1
-  have hb : b % 2 = 0 ∨ b % 2 = 1 := by omega
-  rcases hb with h0 | h1
-  · obtain ⟨k, hk⟩ := Int.dvd_of_emod_eq_zero h0
-    left
-    have : b ^ 2 - 4 * (hessianForm t).1 * (hessianForm t).2.2 =
-        4 * (k ^ 2 - (hessianForm t).1 * (hessianForm t).2.2) := by
-      rw [hk]; ring
-    rw [this]; omega
-  · have hk : b = 2 * (b / 2) + 1 := by omega
-    right
-    have : b ^ 2 - 4 * (hessianForm t).1 * (hessianForm t).2.2 =
-        4 * ((b / 2) ^ 2 + (b / 2) - (hessianForm t).1 * (hessianForm t).2.2) + 1 := by
-      linear_combination (b + 2 * (b / 2) + 1) * hk
-    rw [this]; omega
 
 private def smallExcBox : Finset (ℤ × ℤ × ℤ × ℤ) :=
   (Finset.Icc (1 : ℤ) 1) ×ˢ
@@ -512,10 +486,7 @@ theorem exists_const_abs_sum_surjCount_zmod_three_sub_card_le :
     intro t ht
     obtain ⟨hred, hDX, hfund⟩ := (mem_posHessianFundFinset_iff X t).mp ht
     have hD_pos : 0 < hessianAbsDiscr t := hred.2.2.2.2.2.2
-    have hF : IsFundNegDiscr (-hessianAbsDiscr t) :=
-      ⟨neg_lt_zero.mpr hD_pos, neg_hessianAbsDiscr_mod4 t, hfund.1, hfund.2.1, fun l hl hl2 hd =>
-        hfund.2.2 l hl hl2 (dvd_neg.mp hd)⟩
-    obtain ⟨hd_neg, hd_sf, hdisc_eq⟩ := radicandOfFundDiscr_spec hF
+    obtain ⟨hd_neg, hd_sf, hdisc_eq⟩ := radicandOfFundDiscr_spec (neg_lt_zero.mpr hD_pos) hfund
     rw [mem_imagQuadRadicands_iff]
     refine ⟨hd_neg, hd_sf, ?_⟩
     have hneg_abs := imagQuadDiscr_eq_neg_absDiscr hd_neg hd_sf
@@ -543,11 +514,9 @@ theorem exists_const_abs_sum_surjCount_zmod_three_sub_card_le :
             obtain ⟨htFund, _⟩ := Finset.mem_filter.mp htFg
             obtain ⟨hred, _, hfund⟩ := (mem_posHessianFundFinset_iff X t).mp htFund
             have hD_pos : 0 < hessianAbsDiscr t := hred.2.2.2.2.2.2
-            have hF : IsFundNegDiscr (-hessianAbsDiscr t) :=
-              ⟨neg_lt_zero.mpr hD_pos, neg_hessianAbsDiscr_mod4 t, hfund.1, hfund.2.1,
-                fun l hl hl2 hd => hfund.2.2 l hl hl2 (dvd_neg.mp hd)⟩
             have hdisc_d : imagQuadDiscr d = -hessianAbsDiscr t := by
-              rw [← hrad_eq]; exact (radicandOfFundDiscr_spec hF).2.2
+              rw [← hrad_eq]
+              exact (radicandOfFundDiscr_spec (neg_lt_zero.mpr hD_pos) hfund).2.2
             refine ⟨hred.1, ?_, hred.2.1, hred.2.2.1, hred.2.2.2.1, hred.2.2.2.2.1, hred.2.2.2.2.2.1⟩
             rw [hdisc_d]; unfold hessianAbsDiscr; ring⟩
         invFun := fun ⟨t, hp_pos, hgauss⟩ =>
@@ -565,10 +534,9 @@ theorem exists_const_abs_sum_surjCount_zmod_three_sub_card_le :
                 hgauss.2.2.2.2.2, hD_pos⟩
             have hDX : hessianAbsDiscr t ≤ (X : ℤ) := by
               rw [hD_eq]; exact_mod_cast hd_disc_le
-            have hF := isFundNegDiscr_imagQuadDiscr hd_neg hd_sf
-            rw [← hdisc_eq] at hF
-            have hfund : IsFundHessianTuple t :=
-              ⟨hF.2.2.1, hF.2.2.2.1, fun l hl hl2 hd => hF.2.2.2.2 l hl hl2 (dvd_neg.mpr hd)⟩
+            have hfund : IsFundHessianTuple t := by
+              rw [IsFundHessianTuple, hdisc_eq]
+              exact (isFundNegDiscr_imagQuadDiscr hd_neg hd_sf).2
             have hrad_d : radicandOfFundDiscr (-hessianAbsDiscr t) = d := by
               rw [hdisc_eq]; exact radicandOfFundDiscr_imagQuadDiscr
             exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
@@ -611,10 +579,7 @@ theorem exists_const_abs_sum_surjCount_zmod_three_sub_card_le :
     obtain ⟨htFund, hbad⟩ := ht
     obtain ⟨hred, _, hfund⟩ := (mem_posHessianFundFinset_iff X t).mp htFund
     have hD_pos : 0 < hessianAbsDiscr t := hred.2.2.2.2.2.2
-    have hF : IsFundNegDiscr (-hessianAbsDiscr t) :=
-      ⟨neg_lt_zero.mpr hD_pos, neg_hessianAbsDiscr_mod4 t, hfund.1, hfund.2.1, fun l hl hl2 hd =>
-        hfund.2.2 l hl hl2 (dvd_neg.mp hd)⟩
-    have hspec := (radicandOfFundDiscr_spec hF).2.2
+    have hspec := (radicandOfFundDiscr_spec (neg_lt_zero.mpr hD_pos) hfund).2.2
     have hrad_13 : radicandOfFundDiscr (-hessianAbsDiscr t) = -1 ∨
         radicandOfFundDiscr (-hessianAbsDiscr t) = -3 := by
       by_cases h1 : radicandOfFundDiscr (-hessianAbsDiscr t) = -1

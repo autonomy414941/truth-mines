@@ -23,9 +23,8 @@ a finite abelian group `H` and unmarked everywhere-unramified (at all finite and
 Galois `H`-extensions `L : IntermediateField ℚ ℂ` of `K`.
 
 Specializing via the canonical embedding `imagQuadIntermediateField hd : IntermediateField ℚ ℂ` of
-`ImagQuadField d = QuadraticAlgebra ℚ d 0` (`d < 0`, mapping `√d` to `i √|d|`), we deduce:
-
-As a consequence, for every finite commutative group `H` and every `d : ℤ`,
+`ImagQuadField d = QuadraticAlgebra ℚ d 0` (`d < 0`, mapping `√d` to `i √|d|`), for every finite
+commutative group `H` and every `d : ℤ` we obtain:
 
 * `imagQuadClassSurjCount H d = Fintype.card (H ≃* H) * imagQuadUnramifiedExtCount H d`,
 * `Tendsto (imagQuadSurjMoment H) atTop (𝓝 1)` holds if and only if the average number of unmarked
@@ -473,9 +472,9 @@ theorem hilbertKer_le_ker_iff {K : IntermediateField ℚ ℂ} [NumberField K]
   · intro hχ
     exact iInf_le (fun χ₀ : unramGalChars K => χ₀.1.ker) ⟨χ, hχ⟩
 
-/-- Unconditional Artin isomorphism between the maximal everywhere-unramified abelian Galois
-quotient `GK K ⧸ hilbertKer K` of any number field `K : IntermediateField ℚ ℂ` and
-`ClassGroup (𝓞 K)`. -/
+/-- Existence of an unconditional group isomorphism between the maximal everywhere-unramified
+abelian Galois quotient `GK K ⧸ hilbertKer K` of any number field `K : IntermediateField ℚ ℂ` and
+`ClassGroup (𝓞 K)`, deduced via global CFT character duality. -/
 theorem nonempty_hilbertQuot_mulEquiv_classGroup {K : IntermediateField ℚ ℂ} [NumberField K] :
     Nonempty ((Transcendence.GK K ⧸ hilbertKer K) ≃* ClassGroup (NumberField.RingOfIntegers K)) := by
   have hopen : IsOpen (hilbertKer K : Set (Transcendence.GK K)) := isOpen_hilbertKer

@@ -1701,6 +1701,7 @@ theorem posHessianFundFinset_subset_sieved (Z X : ℕ) :
     posHessianFundFinset X ⊆ sievedPosHessianFinset Z X := by
   intro t ht
   obtain ⟨hred, hDX, hfund⟩ := (mem_posHessianFundFinset_iff X t).mp ht
+  rw [isFundHessianTuple_iff] at hfund
   refine Finset.mem_filter.mpr ⟨(mem_posHessianBoxFinset_iff X t).mpr ⟨hred, hDX⟩, ?_⟩
   rw [mem_admissibleSieveFinset_toZModTuple_iff]
   refine ⟨hfund.1, hfund.2.1, fun l hl => ?_⟩
@@ -1722,7 +1723,8 @@ theorem sievedPosHessianFinset_subset_fund_union_tail (Z X : ℕ) :
   · right
     have hex : ∃ l : ℕ, l.Prime ∧ l ≠ 2 ∧ (l : ℤ) ^ 2 ∣ hessianAbsDiscr t := by
       by_contra hno
-      exact hfund ⟨h16_0, h16_4, fun l hlp hl2 hdvd => hno ⟨l, hlp, hl2, hdvd⟩⟩
+      exact hfund (isFundHessianTuple_iff.mpr
+        ⟨h16_0, h16_4, fun l hlp hl2 hdvd => hno ⟨l, hlp, hl2, hdvd⟩⟩)
     obtain ⟨l, hlp, hl2, hdvd⟩ := hex
     have hl3 : 3 ≤ l := by
       have := hlp.two_le

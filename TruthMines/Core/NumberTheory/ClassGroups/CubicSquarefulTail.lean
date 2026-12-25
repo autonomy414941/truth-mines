@@ -22,7 +22,7 @@ Type-II reduction and combined squareful tail bound in `CubicDavenportReduction.
    tuples in `posHessianBoxFinset X` whose Hessian coefficients satisfy `l ∣ a` and `l ∣ b` for an
    odd prime `l ≥ 3`:
    - `card_typeI_coprime_le`: uniform `O(X / l^2 + X^{3/4} / l + X^{1/2})` bound when `l ∤ p`,
-   - `card_typeI_dvd_p_le`: uniform `O(X / l^{5/3} + X^{3/4} / l + X^{1/2})` bound when `l ∣ p`
+   - `card_typeI_dvd_p_le`: uniform `O(X / l^2 + X^{3/4} / l)` bound when `l ∣ p`
      (which also forces `l ∣ q₁` and `l ∣ c`).
 -/
 
