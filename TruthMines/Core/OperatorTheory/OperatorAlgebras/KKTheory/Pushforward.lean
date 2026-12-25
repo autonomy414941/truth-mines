@@ -12,6 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
 import Mathlib.Topology.PartitionOfUnity
 import Mathlib.Topology.UniformSpace.Completion
+import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.CPAP
 
 /-!
 # Exterior pushforward, continuous paths, fibers, and gluing of Hilbert C*-modules
@@ -322,7 +323,7 @@ section Pushforward
 
 variable {B B' E F : Type*}
 variable [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
-variable [NonUnitalCStarAlgebra B'] [PartialOrder B'] [StarOrderedRing B']
+variable [NonUnitalCStarAlgebra B']
 variable [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
 variable [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]
 
@@ -381,31 +382,25 @@ def preInner (z w : E ⊗[ℂ] B') : B' :=
         simpa using congrArg (fun f : E ⊗[ℂ] B' →ₗ[ℂ] B' => f w) this }
   star (TensorProduct.lift F z)
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 @[simp]
 lemma preInner_tmul (x₁ x₂ : E) (b₁ b₂ : B') :
     preInner ψ (x₁ ⊗ₜ[ℂ] b₁) (x₂ ⊗ₜ[ℂ] b₂) = star b₁ * ψ (innerR B x₁ x₂) * b₂ := by
   simp [preInner, preInnerRight]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_add_left (z₁ z₂ w : E ⊗[ℂ] B') :
     preInner ψ (z₁ + z₂) w = preInner ψ z₁ w + preInner ψ z₂ w := by
   simp [preInner, map_add, star_add]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_zero_left (w : E ⊗[ℂ] B') : preInner ψ 0 w = 0 := by
   simp [preInner]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_neg_left (z w : E ⊗[ℂ] B') : preInner ψ (-z) w = -preInner ψ z w := by
   simp [preInner, map_neg, star_neg]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_smul_left (c : ℂ) (z w : E ⊗[ℂ] B') :
     preInner ψ (c • z) w = star c • preInner ψ z w := by
   simp [preInner, map_smul, star_smul]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_sum_left {ι : Type*} (s : Finset ι) (z : ι → E ⊗[ℂ] B') (w : E ⊗[ℂ] B') :
     preInner ψ (∑ i ∈ s, z i) w = ∑ i ∈ s, preInner ψ (z i) w := by
   classical
@@ -413,33 +408,28 @@ lemma preInner_sum_left {ι : Type*} (s : Finset ι) (z : ι → E ⊗[ℂ] B') 
   | empty => simp [preInner_zero_left]
   | insert a s ha ih => rw [Finset.sum_insert ha, preInner_add_left, ih, Finset.sum_insert ha]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_add_right (z w₁ w₂ : E ⊗[ℂ] B') :
     preInner ψ z (w₁ + w₂) = preInner ψ z w₁ + preInner ψ z w₂ := by
   induction z using TensorProduct.inductionOn with
   | tmul x b => simp [preInner, preInnerRight, map_add, star_add]
   | add z₁ z₂ ih₁ ih₂ => rw [preInner_add_left, ih₁, ih₂, preInner_add_left, preInner_add_left]; abel
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_zero_right (z : E ⊗[ℂ] B') : preInner ψ z 0 = 0 := by
   induction z using TensorProduct.inductionOn with
   | tmul x b => simp [preInner, preInnerRight]
   | add z₁ z₂ ih₁ ih₂ => rw [preInner_add_left, ih₁, ih₂, add_zero]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_neg_right (z w : E ⊗[ℂ] B') : preInner ψ z (-w) = -preInner ψ z w := by
   induction z using TensorProduct.inductionOn with
   | tmul x b => simp [preInner, preInnerRight, map_neg, star_neg]
   | add z₁ z₂ ih₁ ih₂ => rw [preInner_add_left, ih₁, ih₂, preInner_add_left]; abel
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_smul_right (c : ℂ) (z w : E ⊗[ℂ] B') :
     preInner ψ z (c • w) = c • preInner ψ z w := by
   induction z using TensorProduct.inductionOn with
   | tmul x b => simp [preInner, preInnerRight, map_smul, star_smul]
   | add z₁ z₂ ih₁ ih₂ => rw [preInner_add_left, ih₁, ih₂, preInner_add_left, smul_add]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_sum_right {ι : Type*} (s : Finset ι) (z : E ⊗[ℂ] B') (w : ι → E ⊗[ℂ] B') :
     preInner ψ z (∑ i ∈ s, w i) = ∑ i ∈ s, preInner ψ z (w i) := by
   classical
@@ -447,7 +437,6 @@ lemma preInner_sum_right {ι : Type*} (s : Finset ι) (z : E ⊗[ℂ] B') (w : �
   | empty => simp [preInner_zero_right]
   | insert a s ha ih => rw [Finset.sum_insert ha, preInner_add_right, ih, Finset.sum_insert ha]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_star (z w : E ⊗[ℂ] B') :
     star (preInner ψ z w) = preInner ψ w z := by
   induction z using TensorProduct.inductionOn with
@@ -464,12 +453,10 @@ def preRsmul (b : B') : E ⊗[ℂ] B' →ₗ[ℂ] E ⊗[ℂ] B' :=
       map_add' := fun _ _ => add_mul _ _ _
       map_smul' := fun r c => smul_mul_assoc r c b }
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 @[simp]
 lemma preRsmul_tmul (x : E) (c b : B') :
     preRsmul b (x ⊗ₜ[ℂ] c) = x ⊗ₜ[ℂ] (c * b) := rfl
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_rsmul_right (z w : E ⊗[ℂ] B') (b : B') :
     preInner ψ z (preRsmul b w) = preInner ψ z w * b := by
   induction z using TensorProduct.inductionOn with
@@ -479,37 +466,34 @@ lemma preInner_rsmul_right (z w : E ⊗[ℂ] B') (b : B') :
     | add w₁ w₂ ih₁ ih₂ => rw [map_add, preInner_add_right, ih₁, ih₂, preInner_add_right, add_mul]
   | add z₁ z₂ ih₁ ih₂ => rw [preInner_add_left, ih₁, ih₂, preInner_add_left, add_mul]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preInner_rsmul_left (z w : E ⊗[ℂ] B') (b : B') :
     preInner ψ (preRsmul b z) w = star b * preInner ψ z w := by
   rw [← preInner_star, preInner_rsmul_right, star_mul, preInner_star]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preRsmul_mul (z : E ⊗[ℂ] B') (b c : B') :
     preRsmul c (preRsmul b z) = preRsmul (b * c) z := by
   induction z using TensorProduct.inductionOn with
   | tmul x a => simp [preRsmul_tmul, mul_assoc]
   | add z₁ z₂ ih₁ ih₂ => simp [ih₁, ih₂]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preRsmul_add_right (z : E ⊗[ℂ] B') (b c : B') :
     preRsmul (b + c) z = preRsmul b z + preRsmul c z := by
   induction z using TensorProduct.inductionOn with
   | tmul x a => simp [preRsmul_tmul, mul_add, TensorProduct.tmul_add]
   | add z₁ z₂ ih₁ ih₂ => simp [ih₁, ih₂]; abel
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preRsmul_zero_right (z : E ⊗[ℂ] B') : preRsmul (0 : B') z = 0 := by
   induction z using TensorProduct.inductionOn with
   | tmul x a => simp [preRsmul_tmul]
   | add z₁ z₂ ih₁ ih₂ => simp [ih₁, ih₂]
 
-omit [PartialOrder B'] [StarOrderedRing B'] in
 lemma preRsmul_smul_right (r : ℂ) (z : E ⊗[ℂ] B') (b : B') :
     preRsmul (r • b) z = r • preRsmul b z := by
   induction z using TensorProduct.inductionOn with
   | tmul x a => simp [preRsmul_tmul, mul_smul_comm, TensorProduct.tmul_smul]
   | add z₁ z₂ ih₁ ih₂ => simp [ih₁, ih₂, smul_add]
+
+variable [PartialOrder B'] [StarOrderedRing B']
 
 lemma preInner_self_nonneg [CompleteSpace E] (z : E ⊗[ℂ] B') :
     0 ≤ preInner ψ z z := by
@@ -777,6 +761,8 @@ lemma norm_qRsmul_le [CompleteSpace E] (b : B') (q : PrePushforwardQuot ψ E) :
   exact preNorm_rsmul_le ψ z b
 
 end PrePushforwardInner
+
+variable [PartialOrder B'] [StarOrderedRing B']
 
 /-- Wrapper for the exterior pushforward Hilbert C*-module `E ⊗_ψ B'`, equipped with its
 canonical `CStarModule B'ᵐᵒᵖ` structure. -/
@@ -4871,7 +4857,7 @@ lemma continuous_norm_fiber_finiteRank {E : Type*}
               ≤ ∑ i : Fin m, ∑ j : Fin m,
                   ‖Unitization.starMap (evalHom B t) (H i j) -
                     Unitization.starMap (evalHom B t₀) (H i j)‖ :=
-                cstarMatrix_norm_le_sum (CStarMatrix.ofMatrix fun i j =>
+                Nuclearity.cstarMatrix_norm_le_sum_norm (CStarMatrix.ofMatrix fun i j =>
                   Unitization.starMap (evalHom B t) (H i j) -
                   Unitization.starMap (evalHom B t₀) (H i j))
             _ < ∑ _i : Fin m, ∑ _j : Fin m, ε / ((m : ℝ) ^ 2 + 1) := by

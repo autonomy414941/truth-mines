@@ -19,7 +19,8 @@ connecting directly to `CStarKTheory.K0` and `CStarKTheory.K1.indexMap`:
   `CStarKTheory.K0.map_injective_of_splitExact`.
 - `unitizationMatAction`: the unital $*$-representation $M_n(B^+) \to \mathcal{L}_B(B^n)$ mapping
   $M_n(B)$ into $\mathcal{K}_B(B^n)$.
-- `fredholmIndex`: the $K_0(B)$-valued index of a Fredholm operator $S \in \mathcal{L}_B(E_0, E_1)$
+- `fredholmIndex`: the $K_0(B)$-valued index of an essentially unitary Fredholm operator
+  $S \in \mathcal{L}_B(E_0, E_1)$ ($S^*S - 1 \in \mathcal{K}_B(E_0)$, $SS^* - 1 \in \mathcal{K}_B(E_1)$)
   between countably generated Hilbert $B$-modules, defined via `kasparov_stabilization`,
   `CStarKTheory.K1.indexMap`, and `K0.compactEquiv`.
 - `K0.toKK : K0 B →+ KK ℂ B` and `KK.toK0 : KK ℂ B →+ K0 B`.
@@ -53,11 +54,6 @@ lemma comp_compact_comp_r {B F G : Type*}
     S.comp (K.comp T) ∈ compactClosedStarIdeal B G := by
   have heq : S.comp (K.comp T) = (S.comp K).comp T := Adjointable.ext fun _ => rfl
   rw [heq]; exact comp_compact_comp_mem S hK T
-
-private lemma k0ClassOf_congr {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
-    {n : ℕ} {p q : Mat n A} {hp : IsStarProjection p} {hq : IsStarProjection q} (h : p = q) :
-    K0Unital.classOf p hp = K0Unital.classOf q hq :=
-  congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq (Sigma.ext rfl (heq_of_eq (Subtype.ext h)))))
 
 lemma adj_comp_smul {B E F G : Type*}
     [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
@@ -369,8 +365,8 @@ namespace DoubleAlg
 variable {I A : Type v} [NonUnitalCStarAlgebra I] [CStarAlgebra A]
   {φ : I →⋆ₙₐ[ℂ] A} {hφ : IdealEmbedding φ}
 
-/-- The carrier subalgebra inside `A × A`, kept private so `DoubleAlg hφ` carries a single
-flat `CStarAlgebra` instance without `StarSubalgebra` instance diamonds. -/
+/-- The carrier subalgebra inside `A × A`; `DoubleAlg hφ` is wrapped separately so it carries
+a single flat `CStarAlgebra` instance without `StarSubalgebra` instance diamonds. -/
 def starSubalgebra (hφ : IdealEmbedding φ) : StarSubalgebra ℂ (A × A) where
   carrier := { p : A × A | p.1 - p.2 ∈ Set.range φ }
   mul_mem' := fun {p q} hp hq => by
@@ -493,7 +489,6 @@ lemma splitProjFun_spec (hφ : IdealEmbedding φ) (z : K0 (DoubleAlg hφ)) :
     K0.map (inlHom hφ) (splitProjFun hφ z) = z - K0.map (diagHom hφ) (K0.map (sndHom hφ) z) :=
   (Classical.choose_spec (exists_unique_splitProj hφ z)).1
 
-/-- Canonical splitting projection `K₀(D(A, I)) →+ K₀(I)`. -/
 lemma splitProjFun_zero (hφ : IdealEmbedding φ) : splitProjFun hφ 0 = 0 := by
   have hinj := K0.map_injective_of_splitExact (inlHom_injective hφ) (exact_inl_snd hφ) (snd_comp_diag hφ)
   apply hinj
@@ -794,7 +789,7 @@ lemma diffK0_one_sub (hφ : IdealEmbedding φ) {n : ℕ}
   have hcl : K0Unital.classOf P1 (isStarProjection_mat_double hφ P1 (1 - p) (1 - q) hp.one_sub hq.one_sub (fun _ _ => rfl) (fun _ _ => rfl)) -
       K0Unital.classOf Q1 (isStarProjection_mat_double hφ Q1 (1 - q) (1 - q) hq.one_sub hq.one_sub (fun _ _ => rfl) (fun _ _ => rfl)) =
       -(K0Unital.classOf P hP - K0Unital.classOf Q hQ) := by
-    rw [k0ClassOf_congr (hq := hP.one_sub) hP', k0ClassOf_congr (hq := hQ.one_sub) hQ']
+    rw [k0ClassOf_congr (hQ := hP.one_sub) hP', k0ClassOf_congr (hQ := hQ.one_sub) hQ']
     exact heq
   rw [← (splitProj hφ).map_neg, ← (K0.equivK0Unital (DoubleAlg hφ)).symm.map_neg]
   exact congrArg (splitProj hφ) (congrArg (K0.equivK0Unital (DoubleAlg hφ)).symm hcl)
@@ -1136,7 +1131,7 @@ lemma diffK0_unitization_eq {I : Type v} [NonUnitalCStarAlgebra I] {n : ℕ}
     rw [AddEquiv.apply_symm_apply, (K0Unital.map sD).map_sub, K0Unital.map_classOf,
       K0Unital.map_classOf] at hnat
     have hmat_eq : mapMat n sD P' = mapMat n sD Q' := Matrix.ext fun i j => hsnd_eq i j
-    rw [k0ClassOf_congr (hq := IsStarProjection.map hQ' (mapMat n sD)) hmat_eq, sub_self] at hnat
+    rw [k0ClassOf_congr (hQ := IsStarProjection.map hQ' (mapMat n sD)) hmat_eq, sub_self] at hnat
     exact hnat.trans (K0.equivK0Unital (Unitization ℂ I)).map_zero.symm
   have h_elim : ∀ (z : K0 D), K0.map (sndHom hI) z = 0 →
       z - K0.map (diagHom hI) (K0.map (sndHom hI) z) = z := fun z hz => by
@@ -3807,30 +3802,15 @@ private lemma isUnitary_diag2 {R : Type v} [CStarAlgebra R] (u₁ u₂ : unitary
     fin_cases a <;> fin_cases b <;>
       simp [M, Matrix.one_apply, (Unitary.mem_iff.mp u₁.2).2, (Unitary.mem_iff.mp u₂.2).2]
 
-private lemma starModule_cstarMatrix2 {R : Type v} [CStarAlgebra R] [StarModule ℂ R] :
-    StarModule ℂ (CStarMatrix (Fin 2) (Fin 2) R) :=
-  { star_smul := fun c x =>
-      let e : Mat 2 R ≃⋆ₐ[ℂ] CStarMatrix (Fin 2) (Fin 2) R := CStarMatrix.ofMatrixStarAlgEquiv
-      e.symm.injective (by
-        have h1 : e.symm.toRingEquiv (star (c • x)) = star (e.symm.toRingEquiv (c • x)) := e.symm.map_star' _
-        have h2 : e.symm.toRingEquiv (c • x) = c • e.symm.toRingEquiv x := map_smul e.symm c x
-        have h3 : e.symm.toRingEquiv (star c • star x) = star c • e.symm.toRingEquiv (star x) :=
-          map_smul e.symm (star c) (star x)
-        have h4 : e.symm.toRingEquiv (star x) = star (e.symm.toRingEquiv x) := e.symm.map_star' x
-        rw [h1, h2, h3, h4]
-        exact star_smul c (e.symm.toRingEquiv x)) }
-
 private lemma k1Unital_diag2_eq_add {R : Type v} [CStarAlgebra R]
     [PartialOrder R] [StarOrderedRing R] [StarModule ℂ R]
     (u₁ u₂ : unitary R) :
-    letI : StarModule ℂ (CStarMatrix (Fin 2) (Fin 2) R) := starModule_cstarMatrix2
     K1Unital.classOf (mat1Unitary (⟨CStarMatrix.ofMatrix ![![u₁.1, 0], ![0, u₂.1]], isUnitary_diag2 u₁ u₂⟩ :
         unitary (CStarMatrix (Fin 2) (Fin 2) R))) =
       K1Unital.classOf (mat1Unitary (⟨CStarMatrix.ofMatrix ![![u₁.1, 0], ![0, 1]], isUnitary_diag2 u₁ 1⟩ :
         unitary (CStarMatrix (Fin 2) (Fin 2) R))) +
       K1Unital.classOf (mat1Unitary (⟨CStarMatrix.ofMatrix ![![u₂.1, 0], ![0, 1]], isUnitary_diag2 u₂ 1⟩ :
         unitary (CStarMatrix (Fin 2) (Fin 2) R))) := by
-  letI : StarModule ℂ (CStarMatrix (Fin 2) (Fin 2) R) := starModule_cstarMatrix2
   let M2 := CStarMatrix (Fin 2) (Fin 2) R
   let e : Mat 2 R ≃⋆ₐ[ℂ] M2 := CStarMatrix.ofMatrixStarAlgEquiv
   let eL : Mat 2 R ≃L[ℂ] M2 := CStarMatrix.ofMatrixL
@@ -3987,11 +3967,9 @@ private noncomputable def cornerCSHom (R : Type v) [NonUnitalCStarAlgebra R] :
 private lemma k1Unital_map_cornerCS {Q : Type v} [CStarAlgebra Q]
     [PartialOrder Q] [StarOrderedRing Q] [StarModule ℂ Q]
     (u : unitary Q) :
-    letI : StarModule ℂ (CStarMatrix (Fin 2) (Fin 2) Q) := starModule_cstarMatrix2
     K1.equivK1Unital (CStarMatrix (Fin 2) (Fin 2) Q) (K1.map (cornerCSHom Q)
       ((K1.equivK1Unital Q).symm (K1Unital.classOf (mat1Unitary u)))) =
     K1Unital.classOf (mat1Unitary ⟨CStarMatrix.ofMatrix ![![u.1, 0], ![0, 1]], isUnitary_diag2 u 1⟩) := by
-  letI : StarModule ℂ (CStarMatrix (Fin 2) (Fin 2) Q) := starModule_cstarMatrix2
   let u1 : unitary (Unitization ℂ Q) :=
     ⟨Unitization.inl 1 + Unitization.inr (u.1 - 1), by
       have hu := Unitary.mem_iff.mp u.2
@@ -4884,8 +4862,7 @@ private lemma eval_calkin_index_nat (t : unitInterval) :
   simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom] at hc
   rw [hc, ← AddMonoidHom.comp_apply, hnat, AddMonoidHom.comp_apply]
 
-/-- Homotopy invariance of `toK0Raw` via `RangeProj.pushforwardEquiv`, `stdHilbertEvalEquiv`,
-`K1.indexMap_naturality`, and `K0.map_eq_of_homotopic`. -/
+/-- Evaluation at `t : unitInterval` commutes with `evenProj` and `oddProj` under pushforward. -/
 private lemma pushforward_eval_even_odd_eq (H : KasparovBimodule ℂ C(unitInterval, B)) (t : unitInterval) :
     evenProj (H.pushforward (evalHom B t)) = pushforwardOp (evalHom B t) (evenProj H) ∧
     oddProj (H.pushforward (evalHom B t)) = pushforwardOp (evalHom B t) (oddProj H) := by
@@ -5465,44 +5442,6 @@ private lemma cstarMatrixToAdjointable_apply_coord (n : ℕ) (M : Mat n B)
     ((WithCStarModule.equiv Bᵐᵒᵖ (Fin n → Bᵐᵒᵖ)).symm _) i) = _
   rw [Equiv.apply_symm_apply]; rfl
 
-private def cornerMat {R : Type v} [Zero R] (n : ℕ) (hn_pos : 0 < n) (z : R) : Mat n R :=
-  fun a b => if a = ⟨0, hn_pos⟩ ∧ b = ⟨0, hn_pos⟩ then z else 0
-
-private lemma cornerMat_smul {R : Type v} [Semiring R] [Module ℂ R] (n : ℕ) (hn_pos : 0 < n) (c : ℂ) (z : R) :
-    cornerMat n hn_pos (c • z) = c • cornerMat n hn_pos z :=
-  Matrix.ext fun a b => by by_cases h : a = ⟨0, hn_pos⟩ ∧ b = ⟨0, hn_pos⟩ <;> simp [cornerMat, h]
-
-private lemma cornerMat_zero {R : Type v} [Zero R] (n : ℕ) (hn_pos : 0 < n) :
-    cornerMat n hn_pos (0 : R) = 0 :=
-  Matrix.ext fun a b => by simp [cornerMat]
-
-private lemma cornerMat_add {R : Type v} [AddZeroClass R] (n : ℕ) (hn_pos : 0 < n) (x y : R) :
-    cornerMat n hn_pos (x + y) = cornerMat n hn_pos x + cornerMat n hn_pos y :=
-  Matrix.ext fun a b => by by_cases h : a = ⟨0, hn_pos⟩ ∧ b = ⟨0, hn_pos⟩ <;> simp [cornerMat, h]
-
-private lemma cornerMat_mul {R : Type v} [Semiring R] (n : ℕ) (hn_pos : 0 < n) (x y : R) :
-    cornerMat n hn_pos (x * y) = cornerMat n hn_pos x * cornerMat n hn_pos y :=
-  Matrix.ext fun a b => by
-    simp only [Matrix.mul_apply, cornerMat]
-    by_cases h : a = ⟨0, hn_pos⟩ ∧ b = ⟨0, hn_pos⟩
-    · rcases h with ⟨rfl, rfl⟩
-      simp only [and_self, ↓reduceIte]
-      rw [Finset.sum_eq_single ⟨0, hn_pos⟩]
-      · simp
-      · intro k _ hk; simp [hk]
-      · intro hk; exact (hk (Finset.mem_univ _)).elim
-    · rw [if_neg h]; symm
-      exact Finset.sum_eq_zero fun k _ => by
-        by_cases h1 : a = ⟨0, hn_pos⟩ ∧ k = ⟨0, hn_pos⟩ <;>
-        by_cases h2 : k = ⟨0, hn_pos⟩ ∧ b = ⟨0, hn_pos⟩ <;>
-        simp_all
-
-private lemma cornerMat_star {R : Type v} [AddMonoid R] [StarAddMonoid R] (n : ℕ) (hn_pos : 0 < n) (z : R) :
-    cornerMat n hn_pos (star z) = star (cornerMat n hn_pos z) :=
-  Matrix.ext fun a b => by
-    simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, cornerMat]
-    by_cases ha : a = ⟨0, hn_pos⟩ <;> by_cases hb : b = ⟨0, hn_pos⟩ <;> simp [ha, hb, star_zero]
-
 private noncomputable def stdFinIncl (n : ℕ) :
     Adjointable B (StdFinite n B) (StdFinite n B) →⋆ₙₐ[ℂ]
       Adjointable B (StdHilbert B) (StdHilbert B) :=
@@ -5587,48 +5526,33 @@ private noncomputable def diffK0CornerHom (n : ℕ) (hn_pos : 0 < n) :
   let ιn := stdFinIncl (B := B) n
   let sB := unitizationScalarHom B
   let act := unitizationMatAction (B := B) n
+  let cU := cornerHom (A := Unitization ℂ B) n hn_pos
   { toFun := fun z =>
-      ⟨(ιn (act (cornerMat n hn_pos z)), ιn (act (cornerMat n hn_pos (sB z)))),
-       ⟨⟨ιn (cstarMatrixToAdjointable B n (CStarMatrix.ofMatrix (cornerMat n hn_pos z.snd))),
+      ⟨(ιn (act (cU z)), ιn (act (cU (sB z)))),
+       ⟨⟨ιn (cstarMatrixToAdjointable B n (CStarMatrix.ofMatrix (cornerHom (A := B) n hn_pos z.snd))),
           stdFinIncl_mem_compact n _⟩, by
-        have h := stdFinIncl_sub_snd (B := B) n (cornerMat n hn_pos z)
-        have h1 : (fun i j : Fin n => (cornerMat n hn_pos z i j).snd) = cornerMat n hn_pos z.snd :=
-          Matrix.ext fun i j => by by_cases hij : i = ⟨0, hn_pos⟩ ∧ j = ⟨0, hn_pos⟩ <;> simp [cornerMat, hij]
-        have h2 : mapMat n sB (cornerMat n hn_pos z) = cornerMat n hn_pos (sB z) :=
-          Matrix.ext fun i j => by by_cases hij : i = ⟨0, hn_pos⟩ ∧ j = ⟨0, hn_pos⟩ <;> simp [mapMat_apply, cornerMat, hij, map_zero]
-        change ιn (cstarMatrixToAdjointable B n (CStarMatrix.ofMatrix (cornerMat n hn_pos z.snd))) = _
+        have h := stdFinIncl_sub_snd (B := B) n (cU z)
+        have h1 : (fun i j : Fin n => (cU z i j).snd) = cornerHom (A := B) n hn_pos z.snd :=
+          Matrix.ext fun i j => by by_cases hij : i = ⟨0, hn_pos⟩ ∧ j = ⟨0, hn_pos⟩ <;> simp [cU, cornerHom_apply, hij]
+        have h2 : mapMat n sB (cU z) = cU (sB z) :=
+          Matrix.ext fun i j => by by_cases hij : i = ⟨0, hn_pos⟩ ∧ j = ⟨0, hn_pos⟩ <;> simp [mapMat_apply, cU, cornerHom_apply, hij, map_zero]
+        change ιn (cstarMatrixToAdjointable B n (CStarMatrix.ofMatrix (cornerHom (A := B) n hn_pos z.snd))) = _
         rw [← h1, h, h2]⟩⟩
     map_smul' := fun c z => Subtype.ext (Prod.ext
-      (by change ιn (act (cornerMat n hn_pos (c • z))) = c • ιn (act (cornerMat n hn_pos z))
-          rw [cornerMat_smul, map_smul act, map_smul ιn])
-      (by change ιn (act (cornerMat n hn_pos (sB (c • z)))) = c • ιn (act (cornerMat n hn_pos (sB z)))
-          rw [map_smul sB, cornerMat_smul, map_smul act, map_smul ιn]))
+      (by change ιn (act (cU (c • z))) = c • ιn (act (cU z)); rw [map_smul cU, map_smul act, map_smul ιn])
+      (by change ιn (act (cU (sB (c • z)))) = c • ιn (act (cU (sB z))); rw [map_smul sB, map_smul cU, map_smul act, map_smul ιn]))
     map_zero' := Subtype.ext (Prod.ext
-      (by change ιn (act (cornerMat n hn_pos (0 : Unitization ℂ B))) = 0
-          rw [cornerMat_zero, map_zero act, map_zero ιn])
-      (by change ιn (act (cornerMat n hn_pos (sB 0))) = 0
-          rw [map_zero sB, cornerMat_zero, map_zero act, map_zero ιn]))
+      (by change ιn (act (cU (0 : Unitization ℂ B))) = 0; rw [map_zero cU, map_zero act, map_zero ιn])
+      (by change ιn (act (cU (sB 0))) = 0; rw [map_zero sB, map_zero cU, map_zero act, map_zero ιn]))
     map_add' := fun x y => Subtype.ext (Prod.ext
-      (by change ιn (act (cornerMat n hn_pos (x + y))) =
-            ιn (act (cornerMat n hn_pos x)) + ιn (act (cornerMat n hn_pos y))
-          rw [cornerMat_add, map_add act, map_add ιn])
-      (by change ιn (act (cornerMat n hn_pos (sB (x + y)))) =
-            ιn (act (cornerMat n hn_pos (sB x))) + ιn (act (cornerMat n hn_pos (sB y)))
-          rw [map_add sB, cornerMat_add, map_add act, map_add ιn]))
+      (by change ιn (act (cU (x + y))) = ιn (act (cU x)) + ιn (act (cU y)); rw [map_add cU, map_add act, map_add ιn])
+      (by change ιn (act (cU (sB (x + y)))) = ιn (act (cU (sB x))) + ιn (act (cU (sB y))); rw [map_add sB, map_add cU, map_add act, map_add ιn]))
     map_mul' := fun x y => Subtype.ext (Prod.ext
-      (by change ιn (act (cornerMat n hn_pos (x * y))) =
-            ιn (act (cornerMat n hn_pos x)) * ιn (act (cornerMat n hn_pos y))
-          rw [cornerMat_mul, map_mul act, map_mul ιn])
-      (by change ιn (act (cornerMat n hn_pos (sB (x * y)))) =
-            ιn (act (cornerMat n hn_pos (sB x))) * ιn (act (cornerMat n hn_pos (sB y)))
-          rw [map_mul sB, cornerMat_mul, map_mul act, map_mul ιn]))
+      (by change ιn (act (cU (x * y))) = ιn (act (cU x)) * ιn (act (cU y)); rw [map_mul cU, map_mul act, map_mul ιn])
+      (by change ιn (act (cU (sB (x * y)))) = ιn (act (cU (sB x))) * ιn (act (cU (sB y))); rw [map_mul sB, map_mul cU, map_mul act, map_mul ιn]))
     map_star' := fun z => Subtype.ext (Prod.ext
-      (by change ιn (act (cornerMat n hn_pos (star z))) =
-            star (ιn (act (cornerMat n hn_pos z)))
-          rw [cornerMat_star, map_star act, map_star ιn])
-      (by change ιn (act (cornerMat n hn_pos (sB (star z)))) =
-            star (ιn (act (cornerMat n hn_pos (sB z))))
-          rw [map_star sB, cornerMat_star, map_star act, map_star ιn])) }
+      (by change ιn (act (cU (star z))) = star (ιn (act (cU z))); rw [map_star cU, map_star act, map_star ιn])
+      (by change ιn (act (cU (sB (star z)))) = star (ιn (act (cU (sB z)))); rw [map_star sB, map_star cU, map_star act, map_star ιn])) }
 
 private lemma diffK0_add_orth
     {E_D A : DoubleAlg (idealEmbedding_compactIncl (B := B) (E := StdHilbert B))}
@@ -5699,71 +5623,36 @@ private lemma diffK0_add_orth
     (UnitaryEq.mvNEq (isStarProjection_diagSum (isStarProjection_mat1 hAE_proj) (IsStarProjection.zero _)) ⟨sw, hconj⟩)))
   exact (hdiag0.symm.trans hu).trans (K0Unital.classOf_diagSum _ _ _ _)
 
-private def munitMat {R : Type v} [Zero R] [One R] (n : ℕ) (i j : Fin n) : Mat n R :=
-  Matrix.of fun a b => if a = i ∧ b = j then 1 else 0
-
-private lemma sum_munitMat_corner_munitMat {R : Type v} [Semiring R] [StarRing R]
+private lemma sum_munitMat_corner_munitMat {R : Type v} [Ring R] [StarRing R] [Module ℂ R]
     (n : ℕ) (hn_pos : 0 < n) (M : Mat n R) :
     ∑ i : Fin n, ∑ j : Fin n,
-      munitMat (R := R) n i ⟨0, hn_pos⟩ * cornerMat n hn_pos (M i j) *
-        star (munitMat (R := R) n j ⟨0, hn_pos⟩) = M := by
-  have hterm : ∀ (i j a b : Fin n),
-      (munitMat (R := R) n i ⟨0, hn_pos⟩ * cornerMat n hn_pos (M i j) *
-        star (munitMat (R := R) n j ⟨0, hn_pos⟩)) a b =
-      if a = i ∧ b = j then M i j else 0 := fun i j a b => by
-    have hL : ∀ k : Fin n,
-        (munitMat (R := R) n i ⟨0, hn_pos⟩ * cornerMat n hn_pos (M i j)) a k =
-        if a = i ∧ k = ⟨0, hn_pos⟩ then M i j else 0 := fun k => by
-      rw [Matrix.mul_apply, Finset.sum_eq_single ⟨0, hn_pos⟩]
-      · by_cases ha : a = i <;> by_cases hk : k = ⟨0, hn_pos⟩ <;> simp [munitMat, cornerMat, ha, hk]
-      · intro l _ hl; simp [munitMat, cornerMat, hl]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    rw [Matrix.mul_apply, Finset.sum_eq_single ⟨0, hn_pos⟩]
-    · rw [hL]
-      change (if a = i ∧ (⟨0, hn_pos⟩ : Fin n) = ⟨0, hn_pos⟩ then M i j else 0) *
-        star (munitMat (R := R) n j ⟨0, hn_pos⟩ b ⟨0, hn_pos⟩) = _
-      by_cases ha : a = i <;> by_cases hb : b = j <;> simp [munitMat, ha, hb, star_one, star_zero]
-    · intro k _ hk; rw [hL]; simp [hk]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  refine Matrix.ext fun a b => ?_
-  simp only [Matrix.sum_apply, hterm]
-  rw [Finset.sum_eq_single a]
-  · rw [Finset.sum_eq_single b]
-    · simp
-    · intro j _ hj; simp [hj.symm]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  · intro i _ hi; exact Finset.sum_eq_zero fun j _ => by simp [hi.symm]
-  · intro h; exact (h (Finset.mem_univ _)).elim
+      Matrix.single i ⟨0, hn_pos⟩ (1 : R) * cornerHom n hn_pos (M i j) *
+        star (Matrix.single j ⟨0, hn_pos⟩ (1 : R)) = M := by
+  have hterm : ∀ i j : Fin n,
+      Matrix.single i ⟨0, hn_pos⟩ (1 : R) * cornerHom n hn_pos (M i j) *
+        star (Matrix.single j ⟨0, hn_pos⟩ (1 : R)) = Matrix.single i j (M i j) := fun i j => by
+    rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_single, star_one]
+    change Matrix.single i ⟨0, hn_pos⟩ (1 : R) * Matrix.single ⟨0, hn_pos⟩ ⟨0, hn_pos⟩ (M i j) *
+      Matrix.single ⟨0, hn_pos⟩ j (1 : R) = Matrix.single i j (M i j)
+    rw [Matrix.single_mul_single_same, one_mul, Matrix.single_mul_single_same, mul_one]
+  simp_rw [hterm]
+  exact (Matrix.matrix_eq_sum_single M).symm
 
-private lemma star_munitMat_mul_munitMat {R : Type v} [Semiring R] [StarRing R]
+private lemma star_munitMat_mul_munitMat {R : Type v} [Ring R] [StarRing R] [Module ℂ R]
     (n : ℕ) (hn_pos : 0 < n) (i j : Fin n) :
-    star (munitMat (R := R) n i ⟨0, hn_pos⟩) * munitMat (R := R) n j ⟨0, hn_pos⟩ =
-      if i = j then cornerMat n hn_pos (1 : R) else 0 := by
-  refine Matrix.ext fun a b => ?_
-  rw [Matrix.mul_apply]
-  have hent : ∀ k : Fin n,
-      (star (munitMat (R := R) n i ⟨0, hn_pos⟩)) a k * munitMat (R := R) n j ⟨0, hn_pos⟩ k b =
-      if k = i ∧ a = ⟨0, hn_pos⟩ ∧ k = j ∧ b = ⟨0, hn_pos⟩ then 1 else 0 := fun k => by
-    change star (munitMat (R := R) n i ⟨0, hn_pos⟩ k a) * munitMat (R := R) n j ⟨0, hn_pos⟩ k b = _
-    by_cases h1 : k = i <;> by_cases h2 : a = ⟨0, hn_pos⟩ <;>
-    by_cases h3 : k = j <;> by_cases h4 : b = ⟨0, hn_pos⟩ <;>
-      simp [munitMat, h1, h2, h3, h4, star_one, star_zero]
-    by_cases hji : j = i <;> simp [hji, star_one, star_zero]
-  simp_rw [hent]
+    star (Matrix.single i ⟨0, hn_pos⟩ (1 : R)) * Matrix.single j ⟨0, hn_pos⟩ (1 : R) =
+      if i = j then cornerHom n hn_pos (1 : R) else 0 := by
+  rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_single, star_one]
   by_cases hij : i = j
   · subst hij
-    by_cases h : a = ⟨0, hn_pos⟩ ∧ b = ⟨0, hn_pos⟩
-    · rcases h with ⟨rfl, rfl⟩
-      rw [Finset.sum_eq_single i]
-      · simp [cornerMat]
-      · intro k _ hk; simp [hk]
-      · intro h0; exact (h0 (Finset.mem_univ _)).elim
-    · simp only [↓reduceIte, cornerMat, h]
+    rw [ite_eq_left rfl, Matrix.single_mul_single_same, one_mul]; rfl
+  · rw [ite_eq_right hij]
+    exact Matrix.ext fun a b => by
+      simp [Matrix.mul_apply, Matrix.single_apply]
       exact Finset.sum_eq_zero fun k _ => by
-        by_cases ha : a = ⟨0, hn_pos⟩ <;> by_cases hb : b = ⟨0, hn_pos⟩ <;> simp_all
-  · simp only [hij, ↓reduceIte, Matrix.zero_apply]
-    exact Finset.sum_eq_zero fun k _ => by
-      by_cases h1 : k = i <;> simp_all
+        by_cases h1 : j = k ∧ ⟨0, hn_pos⟩ = b
+        · rw [if_pos h1, if_neg (fun h2 => hij (h2.2.trans h1.1.symm))]
+        · rw [if_neg h1]
 
 private lemma k0_classOf_split_unitization_hom {DK : Type v}
     [CStarAlgebra DK] [PartialOrder DK] [StarOrderedRing DK]
@@ -5934,8 +5823,8 @@ private lemma diffK0_u_orth (n : ℕ) (hn_pos : 0 < n) (i j : Fin n) :
     let hK := idealEmbedding_compactIncl (B := B) (E := StdHilbert B)
     let DK := DoubleAlg hK
     let u_vec (k : Fin n) : DK :=
-      ⟨(ιn (unitizationMatAction n (munitMat n k ⟨0, hn_pos⟩)),
-        ιn (unitizationMatAction n (munitMat n k ⟨0, hn_pos⟩))), ⟨0, by simp⟩⟩
+      ⟨(ιn (unitizationMatAction n (Matrix.single k ⟨0, hn_pos⟩ (1 : Unitization ℂ B))),
+        ιn (unitizationMatAction n (Matrix.single k ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))), ⟨0, by simp⟩⟩
     star (u_vec i) * u_vec j = if i = j then diffK0CornerHom (B := B) n hn_pos 1 else 0 := by
   intro ιn hK DK u_vec
   have hm := star_munitMat_mul_munitMat (R := Unitization ℂ B) n hn_pos i j
@@ -5943,14 +5832,14 @@ private lemma diffK0_u_orth (n : ℕ) (hn_pos : 0 < n) (i j : Fin n) :
   · by_cases hij : i = j
     · subst hij
       refine Eq.trans ?_ (congrArg (fun x : DK => x.1.1) (if_pos rfl)).symm
-      change star (ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩))) *
-          ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩)) = _
+      change star (ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))) *
+          ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B))) = _
       rw [← map_star ιn, ← map_star (unitizationMatAction n),
           ← map_mul ιn, ← map_mul (unitizationMatAction n), hm, if_pos rfl]
       rfl
     · refine Eq.trans ?_ (congrArg (fun x : DK => x.1.1) (if_neg hij)).symm
-      change star (ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩))) *
-          ιn (unitizationMatAction n (munitMat n j ⟨0, hn_pos⟩)) = _
+      change star (ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))) *
+          ιn (unitizationMatAction n (Matrix.single j ⟨0, hn_pos⟩ (1 : Unitization ℂ B))) = _
       rw [← map_star ιn, ← map_star (unitizationMatAction n),
           ← map_mul ιn, ← map_mul (unitizationMatAction n), hm, if_neg hij,
           map_zero (unitizationMatAction n), map_zero ιn]
@@ -5958,16 +5847,16 @@ private lemma diffK0_u_orth (n : ℕ) (hn_pos : 0 < n) (i j : Fin n) :
   · by_cases hij : i = j
     · subst hij
       refine Eq.trans ?_ (congrArg (fun x : DK => x.1.2) (ite_eq_left rfl)).symm
-      change star (ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩))) *
-          ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩)) = _
+      change star (ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))) *
+          ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B))) = _
       rw [← map_star ιn, ← map_star (unitizationMatAction n),
           ← map_mul ιn, ← map_mul (unitizationMatAction n), hm, ite_eq_left rfl]
-      change ιn (unitizationMatAction n (cornerMat n hn_pos 1)) =
-        ιn (unitizationMatAction n (cornerMat n hn_pos (unitizationScalarHom B 1)))
+      change ιn (unitizationMatAction n (cornerHom n hn_pos 1)) =
+        ιn (unitizationMatAction n (cornerHom n hn_pos (unitizationScalarHom B 1)))
       rw [map_one (unitizationScalarHom B)]
     · refine Eq.trans ?_ (congrArg (fun x : DK => x.1.2) (ite_eq_right hij)).symm
-      change star (ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩))) *
-          ιn (unitizationMatAction n (munitMat n j ⟨0, hn_pos⟩)) = _
+      change star (ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))) *
+          ιn (unitizationMatAction n (Matrix.single j ⟨0, hn_pos⟩ (1 : Unitization ℂ B))) = _
       rw [← map_star ιn, ← map_star (unitizationMatAction n),
           ← map_mul ιn, ← map_mul (unitizationMatAction n), hm, ite_eq_right hij,
           map_zero (unitizationMatAction n), map_zero ιn]
@@ -6072,7 +5961,7 @@ private lemma diffK0CornerHom_inr_eq (n : ℕ) (hn_pos : 0 < n) (b : B) :
   let ιn := stdFinIncl (B := B) n
   let sB := unitizationScalarHom B
   apply Subtype.ext; refine Prod.ext ?_ ?_
-  · change ιn (unitizationMatAction n (cornerMat n hn_pos (Unitization.inr b))) =
+  · change ιn (unitizationMatAction n (cornerHom n hn_pos (Unitization.inr b))) =
       (stdCornerCompact B b).1
     exact Adjointable.ext fun v => StdHilbert.ext fun k => by
       by_cases hk : k = 0
@@ -6082,12 +5971,12 @@ private lemma diffK0CornerHom_inr_eq (n : ℕ) (hn_pos : 0 < n) (b : B) :
           hn_pos, ↓reduceIte, Fin.zero_eta, NonUnitalStarAlgHom.coe_mk', NonUnitalAlgHom.coe_mk,
           Adjointable.comp_apply, diagOp_fst_val]
         change (∑ j : Fin n,
-          ((cornerMat n hn_pos (Unitization.inr b) ⟨0, hn_pos⟩ j).fst • v.seq j.val +
-           (cornerMat n hn_pos (Unitization.inr b) ⟨0, hn_pos⟩ j).snd * v.seq j.val)) = b * v.seq 0
+          ((cornerHom n hn_pos (Unitization.inr b) ⟨0, hn_pos⟩ j).fst • v.seq j.val +
+           (cornerHom n hn_pos (Unitization.inr b) ⟨0, hn_pos⟩ j).snd * v.seq j.val)) = b * v.seq 0
         rw [Finset.sum_eq_single ⟨0, hn_pos⟩]
         · change (Unitization.inr b).fst • v.seq 0 + (Unitization.inr b).snd * v.seq 0 = b * v.seq 0
           simp
-        · intro x _ hx; simp [cornerMat, hx]
+        · intro x _ hx; simp [cornerHom_apply, hx]
         · intro h; exact (h (Finset.mem_univ _)).elim
       · have hrhs : ((stdCornerCompact B b).1 v).seq k = 0 := by
           rw [← isoCorner_stdSingle0]
@@ -6099,13 +5988,13 @@ private lemma diffK0CornerHom_inr_eq (n : ℕ) (hn_pos : 0 < n) (b : B) :
             hlt, ↓reduceIte, NonUnitalStarAlgHom.coe_mk', NonUnitalAlgHom.coe_mk,
             Adjointable.comp_apply, diagOp_fst_val]
           change (∑ j : Fin n,
-            ((cornerMat n hn_pos (Unitization.inr b) ⟨k, hlt⟩ j).fst • v.seq j.val +
-             (cornerMat n hn_pos (Unitization.inr b) ⟨k, hlt⟩ j).snd * v.seq j.val)) = 0
-          simp [cornerMat, show (⟨k, hlt⟩ : Fin n) ≠ ⟨0, hn_pos⟩ from fun h => hk (congrArg Fin.val h)]
+            ((cornerHom n hn_pos (Unitization.inr b) ⟨k, hlt⟩ j).fst • v.seq j.val +
+             (cornerHom n hn_pos (Unitization.inr b) ⟨k, hlt⟩ j).snd * v.seq j.val)) = 0
+          simp [cornerHom_apply, show (⟨k, hlt⟩ : Fin n) ≠ ⟨0, hn_pos⟩ from fun h => hk (congrArg Fin.val h)]
         · simp [ιn, stdFinIncl, stdFiniteAddHilbertEquiv, unitizationMatAction, hk, hlt]
-  · change ιn (unitizationMatAction n (cornerMat n hn_pos (sB (Unitization.inr b)))) = 0
-    have hz : cornerMat n hn_pos (sB (Unitization.inr b)) = 0 := Matrix.ext fun a b_1 => by
-      simp [cornerMat, sB, unitizationScalarHom_apply]
+  · change ιn (unitizationMatAction n (cornerHom n hn_pos (sB (Unitization.inr b)))) = 0
+    have hz : cornerHom n hn_pos (sB (Unitization.inr b)) = 0 := Matrix.ext fun a b_1 => by
+      simp [cornerHom_apply, sB, unitizationScalarHom_apply]
     rw [hz, map_zero, map_zero]
 
 private lemma starLift_inr_apply {A C : Type*}
@@ -6164,8 +6053,8 @@ private lemma diffK0_hsum_u (n : ℕ) (hn_pos : 0 < n) (r : Mat n (Unitization �
     let sB := unitizationScalarHom B
     let g : Unitization ℂ B →⋆ₙₐ[ℂ] DK := diffK0CornerHom n hn_pos
     let u_vec (i : Fin n) : DK :=
-      ⟨(ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩)),
-        ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩))), ⟨0, by simp⟩⟩
+      ⟨(ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B))),
+        ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))), ⟨0, by simp⟩⟩
     ∑ i : Fin n, ∑ j : Fin n, u_vec i * g (r i j) * star (u_vec j) =
       ⟨(ιn (unitizationMatAction n r), ιn (unitizationMatAction n (mapMat n sB r))),
        ⟨⟨ιn (cstarMatrixToAdjointable B n (CStarMatrix.ofMatrix (fun i j => (r i j).snd))),
@@ -6176,9 +6065,9 @@ private lemma diffK0_hsum_u (n : ℕ) (hn_pos : 0 < n) (r : Mat n (Unitization �
   · rw [DoubleAlg.coe_sum, Prod.fst_sum]
     calc ∑ i : Fin n, ((∑ j : Fin n, u_vec i * g (r i j) * star (u_vec j) : DK).1).1
         = ∑ i : Fin n, ∑ j : Fin n,
-            ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩)) *
-            ιn (unitizationMatAction n (cornerMat n hn_pos (r i j))) *
-            star (ιn (unitizationMatAction n (munitMat n j ⟨0, hn_pos⟩))) :=
+            ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B))) *
+            ιn (unitizationMatAction n (cornerHom n hn_pos (r i j))) *
+            star (ιn (unitizationMatAction n (Matrix.single j ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))) :=
           Finset.sum_congr rfl fun i _ => by rw [DoubleAlg.coe_sum, Prod.fst_sum]; rfl
       _ = ιn (unitizationMatAction n r) := by
           simp only [← map_star ιn, ← map_star (unitizationMatAction n),
@@ -6188,9 +6077,9 @@ private lemma diffK0_hsum_u (n : ℕ) (hn_pos : 0 < n) (r : Mat n (Unitization �
   · rw [DoubleAlg.coe_sum, Prod.snd_sum]
     calc ∑ i : Fin n, ((∑ j : Fin n, u_vec i * g (r i j) * star (u_vec j) : DK).1).2
         = ∑ i : Fin n, ∑ j : Fin n,
-            ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩)) *
-            ιn (unitizationMatAction n (cornerMat n hn_pos (sB (r i j)))) *
-            star (ιn (unitizationMatAction n (munitMat n j ⟨0, hn_pos⟩))) :=
+            ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B))) *
+            ιn (unitizationMatAction n (cornerHom n hn_pos (sB (r i j)))) *
+            star (ιn (unitizationMatAction n (Matrix.single j ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))) :=
           Finset.sum_congr rfl fun i _ => by rw [DoubleAlg.coe_sum, Prod.snd_sum]; rfl
       _ = ιn (unitizationMatAction n (mapMat n sB r)) := by
           simp only [← map_star ιn, ← map_star (unitizationMatAction n),
@@ -6307,8 +6196,8 @@ private lemma diffK0_hmv_g (n : ℕ) (hn_pos : 0 < n) (r : Mat n (Unitization �
       K0Unital.classOf (Matrix.of fun (_ _ : Fin 1) => κr) (isStarProjection_mat1 hκr) := by
   intro hK DK ιn sB g κr hκr
   let u_vec (i : Fin n) : DK :=
-    ⟨(ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩)),
-      ιn (unitizationMatAction n (munitMat n i ⟨0, hn_pos⟩))), ⟨0, by simp⟩⟩
+    ⟨(ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B))),
+      ιn (unitizationMatAction n (Matrix.single i ⟨0, hn_pos⟩ (1 : Unitization ℂ B)))), ⟨0, by simp⟩⟩
   exact diffK0_classOf_eq_kappa n g u_vec (diffK0_u_orth n hn_pos) r hr κr hκr
     (diffK0_hsum_u (B := B) n hn_pos r)
 
@@ -8449,17 +8338,6 @@ private lemma adjointable_map_sum {E F : Type v}
   | empty => simp [T.map_zero]
   | insert a s ha ih => rw [Finset.sum_insert ha, T.map_add, Finset.sum_insert ha, ih]
 
-private lemma adjointable_sum_apply {E F : Type v}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
-    [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]
-    {ι : Type*} (s : Finset ι) (f : ι → Adjointable B E F) (v : E) :
-    (∑ i ∈ s, f i) v = ∑ i ∈ s, f i v := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, Adjointable.add_apply, Finset.sum_insert ha, ih]
-
 private lemma equiv_pi_add {M : Type v} [AddCommGroup M] {k : ℕ}
     (x y : WithCStarModule Bᵐᵒᵖ (Fin k → M)) :
     WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) (x + y) =
@@ -8550,7 +8428,7 @@ private lemma mkFinOp_compact {k : ℕ}
             (WithCStarModule Bᵐᵒᵖ (Fin k → StdHilbert B))),
           WithCStarModule.equiv Bᵐᵒᵖ _ ((∑ x ∈ s, f x) v) r =
             ∑ x ∈ s, WithCStarModule.equiv Bᵐᵒᵖ _ (f x v) r := fun s f => by
-        rw [adjointable_sum_apply, equiv_pi_sum, Finset.sum_apply]
+        rw [Glue.adjointable_finset_sum_apply, equiv_pi_sum, Finset.sum_apply]
       have houter : WithCStarModule.equiv Bᵐᵒᵖ _ ((∑ i : Fin k, ∑ j : Fin k,
           (finInl i).comp ((M i j).comp (finInl j).adj)) v) r =
           ∑ i : Fin k, WithCStarModule.equiv Bᵐᵒᵖ _ ((∑ j : Fin k,
@@ -8580,7 +8458,7 @@ private lemma mkFinOp_mul {k : ℕ}
     calc ∑ j : Fin k, (M * N) i j (f j)
         = ∑ j : Fin k, ∑ r : Fin k, M i r (N r j (f j)) :=
           Finset.sum_congr rfl fun j _ => by
-            rw [Matrix.mul_apply, adjointable_sum_apply]; rfl
+            rw [Matrix.mul_apply, Glue.adjointable_finset_sum_apply]; rfl
       _ = ∑ r : Fin k, ∑ j : Fin k, M i r (N r j (f j)) := Finset.sum_comm
       _ = ∑ r : Fin k, M i r (∑ j : Fin k, N r j (f j)) :=
           Finset.sum_congr rfl fun r _ => (adjointable_map_sum (M i r) Finset.univ _).symm

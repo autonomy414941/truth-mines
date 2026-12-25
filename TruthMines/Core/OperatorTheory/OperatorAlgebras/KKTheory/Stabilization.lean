@@ -5,6 +5,7 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.Stabi
 
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
 import Mathlib.Data.Nat.Pairing
+import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.CPAP
 
 /-!
 # Polar decomposition, Kasparov's stabilization theorem, and `K₀(𝒦_B(ℋ_B)) ≃+ K₀(B)`
@@ -1168,63 +1169,6 @@ private lemma stdMatEmbed_pad {m n : ℕ} (h : m ≤ n) (M : CStarMatrix (Fin m)
       exact Finset.sum_eq_zero fun j _ => by rw [hM'_apply]; simp [hk1]
     · simp only [hk2, hk1, ↓reduceDIte]
 
-/-- Entrywise sum norm bound for `CStarMatrix`: `‖M‖ ≤ ∑ i, ∑ j, ‖M i j‖`. -/
-lemma cstarMatrix_norm_le_sum {C : Type*} [NonUnitalCStarAlgebra C]
-    [PartialOrder C] [StarOrderedRing C] {d : ℕ}
-    (M : CStarMatrix (Fin d) (Fin d) C) :
-    ‖M‖ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖M i j‖ := by
-  let S := cstarMatrixToAdjointable C d M
-  have hSnorm : ‖S‖ = ‖M‖ :=
-    NonUnitalStarAlgHom.norm_map (cstarMatrixToAdjointable C d)
-      (cstarMatrixToAdjointable_injective (B := C) d) M
-  rw [← hSnorm]
-  refine ContinuousLinearMap.opNorm_le_bound S.toCLM (by positivity) fun x => ?_
-  have hcoord_le : ∀ j : Fin d, ‖(x j).unop‖ ≤ ‖x‖ := fun j => by
-    rw [norm_eq_sqrt_norm_innerR_self (B := C) x]
-    have hpos_j : 0 ≤ star (x j).unop * (x j).unop := star_mul_self_nonneg _
-    have hle_sum : star (x j).unop * (x j).unop ≤ innerR C x x := by
-      simp only [innerR, WithCStarModule.pi_inner, WithCStarModule.inner_def,
-        Finset.unop_sum, MulOpposite.unop_mul, MulOpposite.unop_star]
-      exact Finset.single_le_sum (f := fun k => star (x k).unop * (x k).unop)
-        (fun k _ => star_mul_self_nonneg _) (Finset.mem_univ j)
-    have hnle := CStarAlgebra.norm_le_norm_of_le_of_nonneg hle_sum hpos_j
-    rw [CStarRing.norm_star_mul_self] at hnle
-    calc ‖(x j).unop‖
-        = √(‖(x j).unop‖ * ‖(x j).unop‖) := (Real.sqrt_mul_self (norm_nonneg _)).symm
-      _ ≤ √‖innerR C x x‖ := Real.sqrt_le_sqrt hnle
-  have hrow : ∀ i : Fin d, ‖((S x) i).unop‖ ≤ (∑ j : Fin d, ‖M i j‖) * ‖x‖ := fun i => by
-    change ‖∑ j : Fin d, M i j * (x j).unop‖ ≤ _
-    calc ‖∑ j : Fin d, M i j * (x j).unop‖
-        ≤ ∑ j : Fin d, ‖M i j * (x j).unop‖ := norm_sum_le _ _
-      _ ≤ ∑ j : Fin d, ‖M i j‖ * ‖(x j).unop‖ := Finset.sum_le_sum fun j _ => norm_mul_le _ _
-      _ ≤ ∑ j : Fin d, ‖M i j‖ * ‖x‖ := Finset.sum_le_sum fun j _ =>
-            mul_le_mul_of_nonneg_left (hcoord_le j) (norm_nonneg _)
-      _ = (∑ j : Fin d, ‖M i j‖) * ‖x‖ := (Finset.sum_mul _ _ _).symm
-  have hsqrt_sum : √(∑ i : Fin d, ‖((S x) i).unop‖ ^ 2) ≤ ∑ i : Fin d, ‖((S x) i).unop‖ := by
-    have hsq : ∑ i : Fin d, ‖((S x) i).unop‖ ^ 2 ≤ (∑ i : Fin d, ‖((S x) i).unop‖) ^ 2 := by
-      have : ∀ s : Finset (Fin d), ∑ i ∈ s, ‖((S x) i).unop‖ ^ 2 ≤ (∑ i ∈ s, ‖((S x) i).unop‖) ^ 2 := by
-        intro s; classical
-        induction s using Finset.induction_on with
-        | empty => simp
-        | insert a s ha ih =>
-          rw [Finset.sum_insert ha, Finset.sum_insert ha]
-          nlinarith [norm_nonneg (((S x) a).unop), Finset.sum_nonneg fun i (_ : i ∈ s) => norm_nonneg (((S x) i).unop)]
-      exact this Finset.univ
-    calc √(∑ i : Fin d, ‖((S x) i).unop‖ ^ 2)
-        ≤ √((∑ i : Fin d, ‖((S x) i).unop‖) ^ 2) := Real.sqrt_le_sqrt hsq
-      _ = ∑ i : Fin d, ‖((S x) i).unop‖ := Real.sqrt_sq (Finset.sum_nonneg fun _ _ => norm_nonneg _)
-  calc ‖S.toCLM x‖
-      = √‖innerR C (S x) (S x)‖ := norm_eq_sqrt_norm_innerR_self (B := C) (S x)
-    _ ≤ √(∑ i : Fin d, ‖((S x) i).unop‖ ^ 2) := by
-          refine Real.sqrt_le_sqrt ?_
-          simp only [innerR, WithCStarModule.pi_inner, WithCStarModule.inner_def,
-            Finset.unop_sum, MulOpposite.unop_mul, MulOpposite.unop_star]
-          exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => by
-            rw [CStarRing.norm_star_mul_self, sq])
-    _ ≤ ∑ i : Fin d, ‖((S x) i).unop‖ := hsqrt_sum
-    _ ≤ ∑ i : Fin d, (∑ j : Fin d, ‖M i j‖) * ‖x‖ := Finset.sum_le_sum fun i _ => hrow i
-    _ = (∑ i : Fin d, ∑ j : Fin d, ‖M i j‖) * ‖x‖ := (Finset.sum_mul _ _ _).symm
-
 /-- Diagonal block matrix used to split `cornerHom n hn` in `K0Unital`. -/
 private def cornerHomBlock {B : Type*} [NonUnitalCStarAlgebra B] (n d : ℕ) (hn : 0 < n)
     (Q : Mat d (Unitization ℂ B)) (m : ℕ) : Mat (n * d) (Unitization ℂ B) :=
@@ -1479,37 +1423,10 @@ private lemma norm_unitizationProjHom_le {C : Type*} [NonUnitalCStarAlgebra C]
     exact not_isUnit_zero hmap
   exact spectrum.norm_le_norm_of_mem hmem
 
-private lemma k0ClassOf_congr {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+lemma k0ClassOf_congr {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     {d : ℕ} {P Q : Mat d A} {hP : IsStarProjection P} {hQ : IsStarProjection Q} (h : P = Q) :
     K0Unital.classOf P hP = K0Unital.classOf Q hQ := by
   cases h; rfl
-
-private lemma spectrum_real_isStarProjection {A : Type*} [CStarAlgebra A]
-    [PartialOrder A] [StarOrderedRing A] {s0 : A} (hs0 : IsStarProjection s0) :
-    ∀ t ∈ spectrum ℝ s0, t = 0 ∨ t = 1 := fun t ht => by
-  have hcont_q : ContinuousOn (fun s : ℝ => s * s - s) (spectrum ℝ s0) :=
-    (continuousOn_id.mul continuousOn_id).sub continuousOn_id
-  have hm := cfc_map_spectrum (fun s : ℝ => s * s - s) s0 (hf := hcont_q) (ha := hs0.isSelfAdjoint)
-  have h0 : cfc (fun s : ℝ => s * s - s) s0 = 0 := by
-    have hsq_eq : cfc (fun s : ℝ => s * s) s0 = s0 * s0 := by
-      have hm := cfc_mul (fun s : ℝ => s) (fun s : ℝ => s) s0
-        continuousOn_id continuousOn_id
-      rw [show (fun s : ℝ => s) = id from rfl, cfc_id ℝ s0 hs0.isSelfAdjoint] at hm
-      exact hm
-    rw [show (fun s : ℝ => s * s - s) = (fun s : ℝ => (s * s) - id s) from rfl,
-      cfc_sub (fun s : ℝ => s * s) (id : ℝ → ℝ) s0
-        (continuousOn_id.mul continuousOn_id) continuousOn_id,
-      hsq_eq, cfc_id ℝ s0 hs0.isSelfAdjoint, hs0.isIdempotentElem.eq, sub_self]
-  rw [h0] at hm
-  have hzero : t * t - t ∈ spectrum ℝ (0 : A) := hm ▸ ⟨t, ht, rfl⟩
-  have hval : t * t - t = 0 := by
-    by_cases hnt : Nontrivial A
-    · simpa using hzero
-    · rw [not_nontrivial_iff_subsingleton] at hnt
-      exact False.elim ((spectrum.mem_iff.mp ht) (isUnit_of_subsingleton _))
-  rcases mul_eq_zero.mp (show t * (t - 1) = 0 by linarith) with rfl | h
-  · exact Or.inl rfl
-  · exact Or.inr (sub_eq_zero.mp h)
 
 omit [PartialOrder B] [StarOrderedRing B] in
 private lemma cornerHom_stability_decomp (n d : ℕ) (hn : 0 < n)
@@ -1731,7 +1648,7 @@ lemma K0_map_stdCornerCompact_surjective :
       simp [star_inv₀]
   have hdiff_lt : ‖Φ x₀ - pC‖ < 1 / 30 := by
     have hsum_le : ‖Φ x₀ - pC‖ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖(mapMat d φnU x₀Mat - p) i j‖ :=
-      cstarMatrix_norm_le_sum (Φ x₀ - pC)
+      Nuclearity.cstarMatrix_norm_le_sum_norm (Φ x₀ - pC)
     have hentry : ∀ i j : Fin d, ‖(mapMat d φnU x₀Mat - p) i j‖ < δ := fun i j => by
       have heq : (mapMat d φnU x₀Mat - p) i j = Unitization.inr (φn (aSa i j) - kMat i j) := by
         apply Unitization.ext
@@ -1858,7 +1775,7 @@ lemma K0_map_stdCornerCompact_surjective :
     eCn.toStarAlgHom.comp ((mapMat d (unitizationScalarHom Cn)).comp eCn.symm.toStarAlgHom)
   have hsc_cont : Continuous sc := by
     refine (AddMonoidHomClass.continuous_of_bound sc.toAddMonoidHom ((d : ℝ) ^ 2) fun z => ?_)
-    calc ‖sc z‖ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖unitizationScalarHom Cn (z i j)‖ := cstarMatrix_norm_le_sum (sc z)
+    calc ‖sc z‖ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖unitizationScalarHom Cn (z i j)‖ := Nuclearity.cstarMatrix_norm_le_sum_norm (sc z)
       _ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖z‖ :=
             Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
               have h1 : ‖unitizationScalarHom Cn (z i j)‖ ≤ ‖z i j‖ := by
@@ -1892,7 +1809,7 @@ lemma K0_map_stdCornerCompact_surjective :
       rw [heq]
       exact IsStarProjection.map
         (IsStarProjection.map hcMat (mapMat d (StarAlgHom.ofId ℂ (Unitization ℂ Cn)))) eCn.toStarAlgHom
-    have hspec01 : ∀ t ∈ spectrum ℝ s0, t = 0 ∨ t = 1 := spectrum_real_isStarProjection hs0_proj
+    have hspec01 : ∀ t ∈ spectrum ℝ s0, t = 0 ∨ t = 1 := (isStarProjection_iff_spectrum_subset_and_isSelfAdjoint.mp hs0_proj).1
     change cfc χ s0 = s0
     have : cfc χ s0 = cfc (fun t => t) s0 :=
       cfc_congr (a := s0) fun t ht => by
@@ -2131,7 +2048,7 @@ private lemma exists_mat_partial_isometry_lift {d : ℕ}
   have hΦw_lt : ‖Φ w - vC‖ < ε := by
     calc ‖Φ w - vC‖
         ≤ ∑ i : Fin (d + k), ∑ j : Fin (d + k), ‖(mapMat (d + k) (Unitization.starMap φn) wMat - v) i j‖ :=
-            cstarMatrix_norm_le_sum (Φ w - vC)
+            Nuclearity.cstarMatrix_norm_le_sum_norm (Φ w - vC)
       _ ≤ ∑ _i : Fin (d + k), ∑ _j : Fin (d + k), δ :=
             Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
               have heq : (mapMat (d + k) (Unitization.starMap φn) wMat - v) i j =

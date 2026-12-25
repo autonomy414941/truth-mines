@@ -26,7 +26,7 @@ Building directly on Mathlib's `CStarModule`, this file develops right Hilbert `
 * The standard finite module `StdFinite n B := WithCStarModule (Bᵐᵒᵖ) (Fin n → Bᵐᵒᵖ)` and the standard
   right Hilbert `B`-module `StdHilbert B` (`ℓ²(ℕ, B)`, countably generated when `B` is σ-unital),
   with coordinate embeddings
-  `stdSingle`, finite-rank projections `stdProj`, `stdHilbertAddEquiv`, and completeness.
+  `stdSingle`, coordinate projections `stdProj`, `stdHilbertAddEquiv`, and completeness.
 * Positivity of Gram matrices in `CStarMatrix (Fin n) (Fin n) B` and the positivity criterion
   `innerR_nonneg_of_nonneg` for adjointable operators.
 
@@ -1404,28 +1404,7 @@ lemma stdProj_isStarProjection (n : ℕ) : IsStarProjection (stdProj B n) := by
   split_ifs <;> rfl
 
 lemma norm_stdProj_le_one (n : ℕ) : ‖stdProj B n‖ ≤ 1 :=
-  (Adjointable.norm_le_iff zero_le_one).mpr fun x => by
-    rw [one_mul]
-    conv_lhs => rw [norm_eq_sqrt_norm_innerR_self (B := B), innerR_eq]
-    conv_rhs => rw [norm_eq_sqrt_norm_innerR_self (B := B), innerR_eq]
-    apply Real.sqrt_le_sqrt
-    have hle : ∑' k, star ((stdProj B n x).seq k) * (stdProj B n x).seq k ≤
-        ∑' k, star (x.seq k) * x.seq k := by
-      have hsub : Summable fun k => star (x.seq k) * x.seq k -
-          star ((stdProj B n x).seq k) * (stdProj B n x).seq k :=
-        x.summable_inner.sub (stdProj B n x).summable_inner
-      have hnn : 0 ≤ ∑' k, (star (x.seq k) * x.seq k -
-          star ((stdProj B n x).seq k) * (stdProj B n x).seq k) :=
-        (CStarAlgebra.isClosed_nonneg).mem_of_tendsto hsub.hasSum.tendsto_sum_nat
-          (Filter.Eventually.of_forall fun M => Finset.sum_nonneg fun k _ => by
-            change 0 ≤ star (x.seq k) * x.seq k -
-              star (if k < n then x.seq k else 0) * (if k < n then x.seq k else 0)
-            by_cases hk : k < n
-            · simp [hk]
-            · simp [hk, star_mul_self_nonneg])
-      rw [x.summable_inner.tsum_sub (stdProj B n x).summable_inner] at hnn
-      exact sub_nonneg.mp hnn
-    exact CStarAlgebra.norm_le_norm_of_le_of_nonneg hle (innerR_self_nonneg (B := B) (stdProj B n x))
+  (stdProj_isStarProjection (B := B) n).norm_le _
 
 lemma tendsto_stdProj_apply (x : StdHilbert B) :
     Filter.Tendsto (fun n => stdProj B n x) Filter.atTop (nhds x) := by
