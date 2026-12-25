@@ -1168,60 +1168,8 @@ private lemma stdMatEmbed_pad {m n : ℕ} (h : m ≤ n) (M : CStarMatrix (Fin m)
       exact Finset.sum_eq_zero fun j _ => by rw [hM'_apply]; simp [hk1]
     · simp only [hk2, hk1, ↓reduceDIte]
 
-/-- Entrywise norm bound for `CStarMatrix`: `‖M i j‖ ≤ ‖M‖`. -/
-private lemma cstarMatrix_norm_entry_le {C : Type*} [NonUnitalCStarAlgebra C]
-    [PartialOrder C] [StarOrderedRing C] {d : ℕ}
-    (M : CStarMatrix (Fin d) (Fin d) C) (i j : Fin d) :
-    ‖M i j‖ ≤ ‖M‖ := by
-  by_cases h0 : ‖M i j‖ = 0
-  · rw [h0]; exact norm_nonneg M
-  have hpos : 0 < ‖M i j‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm h0)
-  let S := cstarMatrixToAdjointable C d M
-  have hSnorm : ‖S‖ = ‖M‖ :=
-    NonUnitalStarAlgHom.norm_map (cstarMatrixToAdjointable C d)
-      (cstarMatrixToAdjointable_injective (B := C) d) M
-  let v : StdFinite d C := stdFinBasis C d j (star (M i j))
-  have hv_norm : ‖v‖ = ‖M i j‖ := by
-    rw [norm_eq_sqrt_norm_innerR_self (B := C) v]
-    have hinner : innerR C v v = M i j * star (M i j) := by
-      simp only [innerR, WithCStarModule.pi_inner, WithCStarModule.inner_def,
-        Finset.unop_sum, MulOpposite.unop_mul, MulOpposite.unop_star]
-      rw [Finset.sum_eq_single j]
-      · simp [v, stdFinBasis_apply, star_star]
-      · intro k _ hk; simp [v, stdFinBasis_apply, hk]
-      · intro h; exact absurd (Finset.mem_univ j) h
-    rw [hinner, show M i j * star (M i j) = star (star (M i j)) * star (M i j) by rw [star_star],
-      CStarRing.norm_star_mul_self, norm_star, Real.sqrt_mul_self (norm_nonneg _)]
-  have hcoord_eq : ((S v) i).unop = M i j * star (M i j) := by
-    change ∑ k : Fin d, M i k * (v k).unop = M i j * star (M i j)
-    rw [Finset.sum_eq_single j]
-    · simp [v, stdFinBasis_apply]
-    · intro k _ hk; simp [v, stdFinBasis_apply, hk]
-    · intro h; exact absurd (Finset.mem_univ j) h
-  have hcoord_le : ‖((S v) i).unop‖ ≤ ‖S v‖ := by
-    rw [norm_eq_sqrt_norm_innerR_self (B := C) (S v)]
-    have hpos_i : 0 ≤ star ((S v) i).unop * ((S v) i).unop := star_mul_self_nonneg _
-    have hle_sum : star ((S v) i).unop * ((S v) i).unop ≤ innerR C (S v) (S v) := by
-      simp only [innerR, WithCStarModule.pi_inner, WithCStarModule.inner_def,
-        Finset.unop_sum, MulOpposite.unop_mul, MulOpposite.unop_star]
-      exact Finset.single_le_sum (f := fun k => star ((S v) k).unop * ((S v) k).unop)
-        (fun k _ => star_mul_self_nonneg _) (Finset.mem_univ i)
-    have hnle := CStarAlgebra.norm_le_norm_of_le_of_nonneg hle_sum hpos_i
-    rw [CStarRing.norm_star_mul_self] at hnle
-    calc ‖((S v) i).unop‖
-        = √(‖((S v) i).unop‖ * ‖((S v) i).unop‖) := (Real.sqrt_mul_self (norm_nonneg _)).symm
-      _ ≤ √‖innerR C (S v) (S v)‖ := Real.sqrt_le_sqrt hnle
-  have hsq : ‖M i j‖ * ‖M i j‖ ≤ ‖M‖ * ‖M i j‖ := by
-    calc ‖M i j‖ * ‖M i j‖
-        = ‖star (star (M i j)) * star (M i j)‖ := by rw [CStarRing.norm_star_mul_self, norm_star]
-      _ = ‖((S v) i).unop‖ := by rw [hcoord_eq, star_star]
-      _ ≤ ‖S v‖ := hcoord_le
-      _ ≤ ‖S‖ * ‖v‖ := Adjointable.opNorm_apply_le S v
-      _ = ‖M‖ * ‖M i j‖ := by rw [hSnorm, hv_norm]
-  exact le_of_mul_le_mul_right hsq hpos
-
 /-- Entrywise sum norm bound for `CStarMatrix`: `‖M‖ ≤ ∑ i, ∑ j, ‖M i j‖`. -/
-private lemma cstarMatrix_norm_le_sum {C : Type*} [NonUnitalCStarAlgebra C]
+lemma cstarMatrix_norm_le_sum {C : Type*} [NonUnitalCStarAlgebra C]
     [PartialOrder C] [StarOrderedRing C] {d : ℕ}
     (M : CStarMatrix (Fin d) (Fin d) C) :
     ‖M‖ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖M i j‖ := by
@@ -1520,7 +1468,6 @@ private lemma cornerHomBlock_class {B : Type*} [NonUnitalCStarAlgebra B]
 
 private lemma norm_unitizationProjHom_le {C : Type*} [NonUnitalCStarAlgebra C]
     (z : Unitization ℂ C) : ‖unitizationProjHom C z‖ ≤ ‖z‖ := by
-  have : NormOneClass (Unitization ℂ C) := ⟨by simp⟩
   have hmem : unitizationProjHom C z ∈ spectrum ℂ z := by
     rw [spectrum.mem_iff]
     intro hu
@@ -1531,14 +1478,6 @@ private lemma norm_unitizationProjHom_le {C : Type*} [NonUnitalCStarAlgebra C]
       sub_self] at hmap
     exact not_isUnit_zero hmap
   exact spectrum.norm_le_norm_of_mem hmem
-
-private lemma isStarProjection_norm_le_one {A : Type*} [CStarAlgebra A] {r : A}
-    (hr : IsStarProjection r) : ‖r‖ ≤ 1 := by
-  rcases eq_or_lt_of_le (norm_nonneg r) with h0 | hpos
-  · linarith
-  · have hsq : ‖r‖ * ‖r‖ = ‖r‖ := by
-      rw [← CStarRing.norm_star_mul_self, hr.isSelfAdjoint.star_eq, hr.isIdempotentElem.eq]
-    exact le_of_mul_le_mul_right (by linarith : ‖r‖ * ‖r‖ ≤ 1 * ‖r‖) hpos
 
 private lemma k0ClassOf_congr {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     {d : ℕ} {P Q : Mat d A} {hP : IsStarProjection P} {hQ : IsStarProjection Q} (h : P = Q) :
@@ -1704,22 +1643,11 @@ lemma K0_map_cornerHom_bijective (n : ℕ) (hn : 0 < n) :
 
 /-- Spectrum perturbation bound: for self-adjoint `x` in a unital C*-algebra and `t ∈ spectrum ℝ x`,
 `|t - 1| ≤ ‖x - 1‖`. -/
-private lemma normOneClass_of_cstar_nontrivial {A : Type*} [CStarAlgebra A] [Nontrivial A] :
-    NormOneClass A := ⟨by
-  rcases eq_or_lt_of_le (norm_nonneg (1 : A)) with h0 | hpos
-  · exact absurd (norm_eq_zero.mp h0.symm) one_ne_zero
-  · have hsq : ‖(1 : A)‖ * ‖(1 : A)‖ = ‖(1 : A)‖ := by
-      rw [← CStarRing.norm_star_mul_self, star_one, mul_one]
-    exact le_antisymm
-      (le_of_mul_le_mul_right (by linarith : ‖(1 : A)‖ * ‖(1 : A)‖ ≤ 1 * ‖(1 : A)‖) hpos)
-      (le_of_mul_le_mul_right (by linarith : 1 * ‖(1 : A)‖ ≤ ‖(1 : A)‖ * ‖(1 : A)‖) hpos)⟩
-
 private lemma abs_sub_one_le_norm_sub_one {A : Type*} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] {x : A} (hx : IsSelfAdjoint x) {t : ℝ} (ht : t ∈ spectrum ℝ x) :
     |t - 1| ≤ ‖x - 1‖ := by
   by_cases hnt : Nontrivial A
-  · have : NormOneClass A := normOneClass_of_cstar_nontrivial
-    have hmem : t - 1 ∈ spectrum ℝ (x - 1) := by
+  · have hmem : t - 1 ∈ spectrum ℝ (x - 1) := by
       have hmap := cfc_map_spectrum (fun s : ℝ => s - 1) x (ha := hx)
       have hcfc : cfc (fun s : ℝ => s - 1) x = x - 1 := by
         rw [cfc_sub (f := fun s : ℝ => s) (g := fun _ : ℝ => (1 : ℝ)) x continuousOn_id continuousOn_const]
@@ -1842,12 +1770,7 @@ lemma K0_map_stdCornerCompact_surjective :
             rw [mul_one_div, div_lt_div_iff₀ hpos (by norm_num : (0 : ℝ) < 30)]
             nlinarith
   have hpC : IsStarProjection pC := IsStarProjection.map hp eK.toStarAlgHom
-  have hnorm_pC : ‖pC‖ ≤ 1 := by
-    rcases eq_or_lt_of_le (norm_nonneg pC) with h0 | hpos
-    · linarith
-    · have hsq : ‖pC‖ * ‖pC‖ = ‖pC‖ := by
-        rw [← CStarRing.norm_star_mul_self, hpC.isSelfAdjoint.star_eq, hpC.isIdempotentElem.eq]
-      exact le_of_mul_le_mul_right (by linarith : ‖pC‖ * ‖pC‖ ≤ 1 * ‖pC‖) hpos
+  have hnorm_pC : ‖pC‖ ≤ 1 := hpC.norm_le pC
   have hnorm_x₀ : ‖x₀‖ ≤ 1 + 1 / 30 := by
     have : ‖Φ x₀‖ ≤ ‖pC‖ + ‖Φ x₀ - pC‖ := by
       calc ‖Φ x₀‖ = ‖pC + (Φ x₀ - pC)‖ := by rw [add_sub_cancel]
@@ -1881,9 +1804,7 @@ lemma K0_map_stdCornerCompact_surjective :
       exact hmap ▸ ⟨t, ht, rfl⟩
     have hbd : |t * t - t| < 2 / 15 := by
       by_cases hnt : Nontrivial (CStarMatrix (Fin d) (Fin d) (Unitization ℂ Cn))
-      · have : NormOneClass (CStarMatrix (Fin d) (Fin d) (Unitization ℂ Cn)) :=
-          normOneClass_of_cstar_nontrivial
-        exact (spectrum.norm_le_norm_of_mem hmem).trans_lt hquad_lt
+      · exact (spectrum.norm_le_norm_of_mem hmem).trans_lt hquad_lt
       · rw [not_nontrivial_iff_subsingleton] at hnt
         exact False.elim (by have h0 : x₀ = 0 := Subsingleton.elim _ _; simp [h0] at ht)
     rw [abs_lt] at hbd
@@ -1947,10 +1868,9 @@ lemma K0_map_stdCornerCompact_surjective :
                     ‖unitizationProjHom Cn (z i j)‖ := by
                   have hnt : Nontrivial (Unitization ℂ Cn) := ⟨⟨Unitization.inl 0, Unitization.inl 1,
                     fun h => zero_ne_one (congrArg (fun w : Unitization ℂ Cn => w.fst) h)⟩⟩
-                  have : NormOneClass (Unitization ℂ Cn) := normOneClass_of_cstar_nontrivial
                   exact (norm_algebraMap' (Unitization ℂ Cn) _).le
                 exact hna.trans (norm_unitizationProjHom_le (z i j))
-              exact h1.trans (cstarMatrix_norm_entry_le z i j)
+              exact h1.trans CStarMatrix.norm_entry_le_norm
       _ = (d : ℝ) ^ 2 * ‖z‖ := by simp [Finset.sum_const, nsmul_eq_mul]; ring
   have hsc_q : sc q = sc x₀ := by
     have hmap : sc (cfc χ x₀) = cfc χ (sc x₀) := sc.map_cfc χ x₀ (hf := hχ_cont.continuousOn) (hφ := hsc_cont) (ha := hx₀_sa) (hφa := hx₀_sa.map sc)
@@ -2249,8 +2169,8 @@ private lemma exists_mat_partial_isometry_lift {d : ℕ}
       _ ≤ (‖Φ qn‖ * ‖Φ w - vC‖) * ‖Φ pn‖ := by gcongr; exact norm_mul_le _ _
       _ ≤ (1 * ‖Φ w - vC‖) * 1 := by
             gcongr
-            · exact isStarProjection_norm_le_one (IsStarProjection.map hqn_proj Φ)
-            · exact isStarProjection_norm_le_one (IsStarProjection.map hpn_proj Φ)
+            · exact IsStarProjection.norm_le _ (IsStarProjection.map hqn_proj Φ)
+            · exact IsStarProjection.norm_le _ (IsStarProjection.map hpn_proj Φ)
       _ = ‖Φ w - vC‖ := by ring
       _ < ε := hΦw_lt
   have hΦy_norm : ‖Φ y‖ ≤ ‖vC‖ + ε := by

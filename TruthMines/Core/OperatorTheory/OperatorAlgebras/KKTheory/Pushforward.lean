@@ -326,13 +326,6 @@ variable [NonUnitalCStarAlgebra B'] [PartialOrder B'] [StarOrderedRing B']
 variable [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
 variable [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]
 
-/-- Algebraic tensor product `E ⊗_ℂ B'` before separating and completing in the pushforward
-`B'`-valued inner product. -/
-abbrev PrePushforward (B B' E : Type*)
-    [NonUnitalCStarAlgebra B] [NonUnitalCStarAlgebra B']
-    [NormedAddCommGroup E] [NormedSpace ℂ E] :=
-  E ⊗[ℂ] B'
-
 section PrePushforwardInner
 
 variable (ψ : B →⋆ₙₐ[ℂ] B')
@@ -2904,10 +2897,6 @@ instance : CStarModule C(unitInterval, B)ᵐᵒᵖ (HalfOpenPathMod B E) where
   star_inner := fun x y => CStarModule.star_inner (A := C(unitInterval, B)ᵐᵒᵖ) x.toPath y.toPath
   norm_eq_sqrt_norm_inner_self := fun x => CStarModule.norm_eq_sqrt_norm_inner_self (A := C(unitInterval, B)ᵐᵒᵖ) x.toPath
 
-/-- Cutoff function `t ↦ 1 - t` on `unitInterval`. -/
-def rampDown : C(unitInterval, ℝ) :=
-  ⟨fun t => 1 - t.val, continuous_const.sub continuous_subtype_val⟩
-
 /-- Embed `x : E` into `HalfOpenPathMod B E` via `t ↦ (1 - t) • x`. -/
 noncomputable def rampVec (x : E) : HalfOpenPathMod B E :=
   ⟨⟨⟨fun t => (1 - t.val) • x, (continuous_const.sub continuous_subtype_val).smul continuous_const⟩⟩,
@@ -4676,68 +4665,6 @@ lemma adjointable_finset_sum_apply {B' E' F' ι : Type*}
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, Adjointable.add_apply, ih]
 
-private lemma cstarMatrix_norm_le_sum {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
-    {m : ℕ} (M : Matrix (Fin m) (Fin m) A) :
-    ‖CStarMatrix.ofMatrix M‖ ≤ ∑ i : Fin m, ∑ j : Fin m, ‖M i j‖ := by
-  rw [← NonUnitalStarAlgHom.norm_map (cstarMatrixToAdjointable A m)
-    (cstarMatrixToAdjointable_injective m)]
-  have hdecomp : cstarMatrixToAdjointable A m (CStarMatrix.ofMatrix M) =
-      ∑ i : Fin m, ∑ j : Fin m,
-        cstarMatrixToAdjointable A m (CStarMatrix.ofMatrix (Matrix.single i j (M i j))) := by
-    have hM : CStarMatrix.ofMatrix M = ∑ i : Fin m, ∑ j : Fin m,
-        CStarMatrix.ofMatrix (Matrix.single i j (M i j)) :=
-      congrArg CStarMatrix.ofMatrix (Matrix.ext fun r c => by
-        change M r c = (∑ i : Fin m, ∑ j : Fin m, Matrix.single i j (M i j)) r c
-        simp [Matrix.sum_apply, Matrix.single_apply]
-        rw [Finset.sum_eq_single r]
-        · simp
-        · intro x _ hx; simp [hx]
-        · intro h; exact absurd (Finset.mem_univ r) h)
-    rw [hM, map_sum]
-    exact Finset.sum_congr rfl fun i _ => map_sum _ _ _
-  rw [hdecomp]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
-    (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_))
-  refine (Adjointable.norm_le_iff (norm_nonneg _)).mpr fun v => ?_
-  have hnorm_v : ∀ k : Fin m, ‖(v k).unop‖ ≤ ‖v‖ := fun k => by
-    rw [norm_eq_sqrt_norm_innerR_self (B := A) v]
-    have hle : ‖star (v k).unop * (v k).unop‖ ≤
-        ‖∑ l : Fin m, star (v l).unop * (v l).unop‖ :=
-      CStarAlgebra.norm_le_norm_of_le_of_nonneg
-        (Finset.single_le_sum (fun l _ => star_mul_self_nonneg (v l).unop) (Finset.mem_univ k))
-        (star_mul_self_nonneg (v k).unop)
-    rw [CStarRing.norm_star_mul_self] at hle
-    have hinner_eq : innerR A v v = ∑ l : Fin m, star (v l).unop * (v l).unop := by
-      simp only [innerR, WithCStarModule.pi_inner, WithCStarModule.inner_def,
-        Finset.unop_sum, MulOpposite.unop_mul, MulOpposite.unop_star]
-    rw [hinner_eq]
-    exact (Real.sqrt_le_sqrt hle).trans_eq' (Real.sqrt_mul_self (norm_nonneg _))
-  have happ : ∀ k : Fin m, ((cstarMatrixToAdjointable A m
-      (CStarMatrix.ofMatrix (Matrix.single i j (M i j))) v) k).unop =
-      if k = i then M i j * (v j).unop else 0 := fun k => by
-    simp only [cstarMatrixToAdjointable, NonUnitalStarAlgHom.coe_mk', NonUnitalAlgHom.coe_mk,
-      Matrix.single_apply, CStarMatrix.ofMatrix_apply,
-      WithCStarModule.equiv_symm_pi_apply, MulOpposite.unop_op]
-    rw [Finset.sum_eq_single j]
-    · simp [eq_comm]
-    · intro x _ hx; simp [hx.symm]
-    · intro h; exact absurd (Finset.mem_univ j) h
-  have hnorm_out : ‖cstarMatrixToAdjointable A m
-      (CStarMatrix.ofMatrix (Matrix.single i j (M i j))) v‖ =
-      ‖M i j * (v j).unop‖ := by
-    rw [norm_eq_sqrt_norm_innerR_self (B := A)]
-    have hsum_eq : innerR A (cstarMatrixToAdjointable A m
-        (CStarMatrix.ofMatrix (Matrix.single i j (M i j))) v)
-        (cstarMatrixToAdjointable A m
-        (CStarMatrix.ofMatrix (Matrix.single i j (M i j))) v) =
-        star (M i j * (v j).unop) * (M i j * (v j).unop) := by
-      simp only [innerR, WithCStarModule.pi_inner, WithCStarModule.inner_def,
-        Finset.unop_sum, MulOpposite.unop_mul, MulOpposite.unop_star, happ, apply_ite]
-      simp
-    rw [hsum_eq, CStarRing.norm_star_mul_self, Real.sqrt_mul_self (norm_nonneg _)]
-  rw [hnorm_out]
-  exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left (hnorm_v j) (norm_nonneg _))
-
 /-- Gram-matrix norm continuity for any finite-rank operator `R = ∑ θ_{a_i, b_i}` on a complete
 Hilbert `C(unitInterval, B)`-module: `‖R_t‖` is continuous in `t`. -/
 lemma continuous_norm_fiber_finiteRank {E : Type*}
@@ -4944,7 +4871,8 @@ lemma continuous_norm_fiber_finiteRank {E : Type*}
               ≤ ∑ i : Fin m, ∑ j : Fin m,
                   ‖Unitization.starMap (evalHom B t) (H i j) -
                     Unitization.starMap (evalHom B t₀) (H i j)‖ :=
-                cstarMatrix_norm_le_sum (fun i j => Unitization.starMap (evalHom B t) (H i j) -
+                cstarMatrix_norm_le_sum (CStarMatrix.ofMatrix fun i j =>
+                  Unitization.starMap (evalHom B t) (H i j) -
                   Unitization.starMap (evalHom B t₀) (H i j))
             _ < ∑ _i : Fin m, ∑ _j : Fin m, ε / ((m : ℝ) ^ 2 + 1) := by
                 refine Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ =>

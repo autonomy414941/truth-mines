@@ -2287,12 +2287,7 @@ lemma countablyGenerated (hE : CountablyGenerated B E) :
   rw [dist_eq_norm] at hd ⊢
   change ‖x.1 - q s‖ < ε
   rw [← x.2, ← q.map_sub]
-  have hnq : ‖q‖ ≤ 1 := by
-    rcases eq_or_lt_of_le (norm_nonneg q) with h0 | hpos
-    · linarith
-    · have hsq : ‖q‖ * ‖q‖ = ‖q‖ := by
-        rw [← CStarRing.norm_star_mul_self, hq.isSelfAdjoint.star_eq, hq.isIdempotentElem.eq]
-      exact le_of_mul_le_mul_right (by linarith : ‖q‖ * ‖q‖ ≤ 1 * ‖q‖) hpos
+  have hnq : ‖q‖ ≤ 1 := hq.norm_le q
   exact (Adjointable.opNorm_apply_le q (x.1 - s)).trans_lt (by nlinarith [norm_nonneg (x.1 - s)])
 
 /-- Naturality of `RangeProj` under pushforward:
@@ -2432,7 +2427,8 @@ def mat1Unitary {R : Type v} [Ring R] [StarRing R] (u : unitary R) :
       change u.1 * star u.1 = (1 : Mat 1 R) i j
       rw [(Unitary.mem_iff.mp u.2).2, Matrix.one_apply, ite_eq_left (Subsingleton.elim i j)]⟩
 
-/-- `calkinMk` yields a unitary in `Calkin B E` for any Fredholm operator `S ∈ ℒ(E)`. -/
+/-- `calkinMk` yields a unitary in `Calkin B E` for any essentially unitary Fredholm operator
+`S ∈ ℒ(E)` (i.e. `S*S - 1, SS* - 1 ∈ 𝒦_B(E)`). -/
 noncomputable def calkinUnitaryOfFredholm {E : Type v}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
     [CompleteSpace E]
@@ -2602,7 +2598,8 @@ lemma fredholmIndexWith_indep {E₀ E₁ : Type v}
     rw [h0, map_neg, map_neg, hkill V₀, neg_zero]
   rw [map_add, map_add, hkill V₁, hinv, zero_add, add_zero]
 
-/-- The canonical stabilization-independent Fredholm index `fredholmIndex S ∈ K₀(B)`. -/
+/-- The canonical stabilization-independent Fredholm index `fredholmIndex S ∈ K₀(B)` of an
+essentially unitary Fredholm operator `S ∈ ℒ(E₀, E₁)` (`S*S - 1 ∈ 𝒦_B(E₀)`, `SS* - 1 ∈ 𝒦_B(E₁)`). -/
 noncomputable def fredholmIndex {E₀ E₁ : Type v}
     [NormedAddCommGroup E₀] [NormedSpace ℂ E₀] [SMul Bᵐᵒᵖ E₀] [CStarModule Bᵐᵒᵖ E₀]
     [CompleteSpace E₀] (hE₀ : CountablyGenerated B E₀)
