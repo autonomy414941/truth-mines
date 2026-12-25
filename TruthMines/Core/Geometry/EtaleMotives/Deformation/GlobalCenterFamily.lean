@@ -88,7 +88,7 @@ def centerProjectionChart (U : X.affineOpens) : centerChart (I.ideal U) ⟶ I.su
 theorem centerProjectionChart_compatible {U V : X.affineOpens} (a : U ≤ V) :
     centerRestriction I a ≫ centerProjectionChart I V = centerProjectionChart I U := by
   have h := (polynomialCartesian (centerMap (affineRestriction a).hom _ _ (I.map_ideal a).le)).w
-  change polynomialProjection _ ≫ quotientRestriction I a =
+  change polynomialProjection _ ≫ I.glueDataObjMap a =
     centerRestriction I a ≫ polynomialProjection _ at h
   rw [centerProjectionChart,← Category.assoc,← h,Category.assoc,quotientRestriction_cover]
   rfl

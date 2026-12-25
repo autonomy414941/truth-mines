@@ -57,14 +57,9 @@ def zeroIdealEquiv (R : Type u) [CommRing R] : Polynomial R ≃+* extendedRees (
       · lift i to ℕ using le_of_not_gt hi
         rw [toLaurent_coeff_nat,trunc_coeff]⟩
 
-theorem quotient_map_le (I : Ideal R) : I.map (Ideal.Quotient.mk I) ≤ ⊥ := by
-  rw [Ideal.map_le_iff_le_comap]
-  intro a ha
-  exact Ideal.Quotient.eq_zero_iff_mem.mpr ha
-
 def centerPolynomial (I : Ideal R) : extendedRees I →+* Polynomial (R ⧸ I) :=
   (zeroIdealEquiv (R ⧸ I)).symm.toRingHom.comp
-    (map (Ideal.Quotient.mk I) I ⊥ (quotient_map_le I))
+    (map (Ideal.Quotient.mk I) I ⊥ (Ideal.map_quotient_self I).le)
 
 @[simp] theorem centerPolynomial_parameter (I : Ideal R) :
     centerPolynomial I (parameter I) = Polynomial.X := by
@@ -92,10 +87,10 @@ theorem centerPolynomial_surjective (I : Ideal R) : Function.Surjective (centerP
 
 theorem centerPolynomial_coeff (I : Ideal R) (z : extendedRees I) (n : ℕ) :
     (centerPolynomial I z).coeff n = Ideal.Quotient.mk I (z.val.coeff (-(n : ℤ))) := by
-  have eq := (zeroIdealEquiv (R ⧸ I)).apply_symm_apply (map (Ideal.Quotient.mk I) I ⊥ (quotient_map_le I) z)
+  have eq := (zeroIdealEquiv (R ⧸ I)).apply_symm_apply (map (Ideal.Quotient.mk I) I ⊥ (Ideal.map_quotient_self I).le z)
   have hz := congrArg (fun y : extendedRees (⊥ : Ideal (R ⧸ I)) ↦ y.val.coeff (-(n : ℤ))) eq
   change (invert (Polynomial.toLaurent (centerPolynomial I z))).coeff (-(n : ℤ)) =
-    (map (Ideal.Quotient.mk I) I ⊥ (quotient_map_le I) z).val.coeff (-(n : ℤ)) at hz
+    (map (Ideal.Quotient.mk I) I ⊥ (Ideal.map_quotient_self I).le z).val.coeff (-(n : ℤ)) at hz
   simpa only [invert_apply,neg_neg,toLaurent_coeff_nat,map_coeff] using hz
 
 def centerMap (f : R →+* S) (I : Ideal R) (J : Ideal S) (h : I.map f ≤ J) :

@@ -17,8 +17,7 @@ namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 universe u
 variable {R : Type u} [CommRing R]
 
-/-- Index n records T^{-n}; the deformation parameter itself is the
-Laurent monomial of index -1. -/
+/-- Index n records the coefficient of T^n; the deformation parameter is T⁻¹. -/
 def extendedRees (I : Ideal R) : Subalgebra R (LaurentPolynomial R) where
   carrier := {f | ∀ n : ℤ, f.coeff n ∈ I ^ n.toNat}
   mul_mem' {f g} hf hg n := by

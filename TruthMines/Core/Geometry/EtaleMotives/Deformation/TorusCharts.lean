@@ -32,16 +32,12 @@ def torusScalar (k R : Type u) [CommRing k] [CommRing R] [Algebra k R] :
 def torusToTime : Spec (CommRingCat.of (LaurentPolynomial R)) ⟶ torus k :=
   Spec.map (CommRingCat.ofHom (torusScalar k R))
 
-def torusToOriginal (R : Type u) [CommRing R] :
-    Spec (CommRingCat.of (LaurentPolynomial R)) ⟶ Spec (CommRingCat.of R) :=
-  Spec.map (CommRingCat.ofHom (LaurentPolynomial.C (R := R)))
-
 def torusToChart (I : Ideal R) :
     Spec (CommRingCat.of (LaurentPolynomial R)) ⟶ deformationScheme I :=
   Spec.map (CommRingCat.ofHom (extendedRees I).val.toRingHom)
 
 theorem torusToChart_original (I : Ideal R) :
-    torusToChart I ≫ toOriginal I = torusToOriginal R := by
+    torusToChart I ≫ toOriginal I = torusBase R := by
   simp only [torusToChart,toOriginal,← Spec.map_comp]; rfl
 
 theorem torusScalar_parameter (I : Ideal R) :
@@ -84,10 +80,10 @@ def torusProductIso : Spec (CommRingCat.of (LaurentPolynomial R)) ≅
     (pullbackSpecIso k R (LaurentPolynomial k)).symm
 
 theorem torusProductCartesian :
-    IsPullback (torusToOriginal R) (torusToTime (k := k) (R := R))
+    IsPullback (torusBase R) (torusToTime (k := k) (R := R))
       (Spec.map (CommRingCat.ofHom (algebraMap k R))) (torusBase k) := by
   let e := torusProductIso (k := k) (R := R)
-  have fst : e.hom ≫ pullback.fst _ _ = torusToOriginal R := by
+  have fst : e.hom ≫ pullback.fst _ _ = torusBase R := by
     change (Spec.map (CommRingCat.ofHom (torusProductEquiv (k := k) (R := R)).toRingEquiv.toRingHom) ≫
       (pullbackSpecIso k R (LaurentPolynomial k)).inv) ≫ pullback.fst _ _ = _
     rw [Category.assoc,pullbackSpecIso_inv_fst,← Spec.map_comp]

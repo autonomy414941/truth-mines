@@ -58,7 +58,7 @@ theorem torusChartLift_snd (U : X.affineOpens) :
   pullback.lift_snd _ _ _
 
 theorem torusChartOverOriginal (U : X.affineOpens) :
-    IsPullback (torusToOriginal (Γ(X,U.1)) ≫ U.2.isoSpec.inv) (torusChartLift s I U)
+    IsPullback (torusBase (Γ(X,U.1)) ≫ U.2.isoSpec.inv) (torusChartLift s I U)
       U.1.ι (puncturedToX s I) := by
   have h : IsPullback (torusToChart (I.ideal U)) (torusChartLift s I U)
       ((gluing I).cover.f U) (pullback.fst (globalTime s I) (torusInclusion k)) := by
@@ -72,7 +72,7 @@ theorem torusChartOverOriginal (U : X.affineOpens) :
   rwa [← Category.assoc,torusToChart_original] at H
 
 theorem torusAffineProduct (U : X.affineOpens) :
-    IsPullback (torusToOriginal (Γ(X,U.1)) ≫ U.2.isoSpec.inv) (chartTorusTime s U)
+    IsPullback (torusBase (Γ(X,U.1)) ≫ U.2.isoSpec.inv) (chartTorusTime s U)
       (U.1.ι ≫ s) (torusBase k) := by
   let _ := (scalarRestriction s U).toAlgebra
   apply (torusProductCartesian (k := k) (R := Γ(X,U.1))).of_iso

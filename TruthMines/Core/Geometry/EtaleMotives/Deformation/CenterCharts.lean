@@ -71,23 +71,10 @@ def centerTransition (f : R →+* S) (I : Ideal R) (J : Ideal S) (h : I.map f �
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
-def quotientRestriction {U V : X.affineOpens} (h : U ≤ V) :
-    I.glueDataObj U ⟶ I.glueDataObj V :=
-  Spec.map (CommRingCat.ofHom (centerMap (affineRestriction h).hom _ _ (I.map_ideal h).le))
-
-@[reassoc] theorem quotientRestriction_chart {U V : X.affineOpens} (h : U ≤ V) :
-    quotientRestriction I h ≫ I.glueDataObjι V = I.glueDataObjι U ≫ X.homOfLE h := by
-  change _ ≫ Spec.map _ ≫ V.2.isoSpec.inv = (Spec.map _ ≫ U.2.isoSpec.inv) ≫ _
-  rw [Category.assoc,← chart_base_naturality h]
-  rw [← Category.assoc,← Category.assoc]
-  apply congrArg (fun m ↦ m ≫ V.2.isoSpec.inv)
-  simp only [quotientRestriction,← Spec.map_comp]
-  rfl
-
 @[reassoc] theorem quotientRestriction_cover {U V : X.affineOpens} (h : U ≤ V) :
-    quotientRestriction I h ≫ I.subschemeCover.f V = I.subschemeCover.f U := by
+    I.glueDataObjMap h ≫ I.subschemeCover.f V = I.subschemeCover.f U := by
   apply (cancel_mono I.subschemeι).mp
-  simp only [Category.assoc,I.subschemeCover_map_subschemeι,quotientRestriction_chart_assoc]
+  simp only [Category.assoc,I.subschemeCover_map_subschemeι,I.glueDataObjMap_glueDataObjι_assoc]
   simp
 
 /-- This square remembers the nonreduced scheme structure on the closed centre. -/
@@ -98,10 +85,10 @@ theorem closedCenterCartesian (U : X.affineOpens) :
   · simp
 
 theorem quotientRestrictionCartesian {U V : X.affineOpens} (h : U ≤ V) :
-    IsPullback (I.glueDataObjι U) (quotientRestriction I h) (X.homOfLE h) (I.glueDataObjι V) := by
+    IsPullback (I.glueDataObjι U) (I.glueDataObjMap h) (X.homOfLE h) (I.glueDataObjι V) := by
   apply IsPullback.of_bot (t := closedCenterCartesian I V)
   · rw [quotientRestriction_cover,Scheme.homOfLE_ι]
     exact closedCenterCartesian I U
-  · exact (quotientRestriction_chart I h).symm
+  · exact (I.glueDataObjMap_glueDataObjι h).symm
 
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
