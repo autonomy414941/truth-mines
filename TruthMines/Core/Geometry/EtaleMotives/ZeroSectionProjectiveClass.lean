@@ -41,7 +41,8 @@ instance : IsClosedImmersion (VectorTotalSpace.completionZero E r he) := by
 
 variable (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
-private theorem cap_globalTrivial {M : X.Modules} (hM : IsRankOneSchemeModule M)
+/-- The ordinary first Chern operator of a globally trivial line is zero in all degrees. -/
+theorem ProjectiveSpace.Graded.cap_of_globalFrame {M : X.Modules} (hM : IsRankOneSchemeModule M)
     (e : SheafOfModules.unit X.ringCatSheaf ≅ (M : SheafOfModules _)) :
     letI := noetherianOverField s
     Graded.cap s hM = 0 := by
@@ -63,7 +64,7 @@ theorem VectorTotalSpace.augmented_totalChern :
   let S : ShortComplex X.Modules := ShortComplex.mk (biprod.inr : O ⟶ VectorTotalSpace.augmented E) biprod.fst (by simp)
   have split : S.Splitting := { r := biprod.snd, s := biprod.inl, id := by dsimp [S]; rw [add_comm,biprod.total] }
   let hO := unitFrames X
-  have hz := cap_globalTrivial s ((hasLocalFrames_one O).mp hO) (Iso.refl O)
+  have hz := Graded.cap_of_globalFrame s ((hasLocalFrames_one O).mp hO) (Iso.refl O)
   have ho : totalChern s O 1 hO = 1 := by
     rw [totalChern_line s hO,hz]
     change (1 : PowerSeries (AddMonoid.End (fieldChowFamily s))) + PowerSeries.X * PowerSeries.C 0 = 1
@@ -118,7 +119,7 @@ theorem VectorTotalSpace.completionZero_class (a : Graded.Family s) :
     simp
   · rw [← Graded.push_cap]
     let e := sectionOfQuotient_twist hA (unitFrames X) (biprod.snd : A ⟶ _)
-    have hc := cap_globalTrivial s (isRankOneSchemeModule_pullback z (IsPolarizedBundle.rankOne r K π s _ H)) e.symm
+    have hc := Graded.cap_of_globalFrame s (isRankOneSchemeModule_pullback z (IsPolarizedBundle.rankOne r K π s _ H)) e.symm
     rw [hc,AddMonoidHom.zero_apply,map_zero]
   · change C (ChernPolynomial.evaluate C F r b) = 0
     rw [←leadingStep C F r b hz]
