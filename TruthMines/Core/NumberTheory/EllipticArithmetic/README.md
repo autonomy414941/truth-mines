@@ -970,6 +970,36 @@ arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
 
+## Cyclotomic Mellin power series
+
+[CyclotomicCoordinate.lean](LFunction/CyclotomicCoordinate.lean) proves the
+classical principal-unit coordinate $x \mapsto \gamma^x$, with
+$\gamma = 1 + p$ at odd primes and $\gamma = 5$ at $p = 2$.
+It uses Mathlib's continuous additive character and lifting-the-exponent
+valuations to show that the normalized coordinate is a self-isometry of the
+compact $p$-adic integers and hence surjective, giving the topological group
+isomorphism (`bijective_principalHom`, `principalMulEquiv`,
+`principalHomeomorph`) and topological generation
+(`generator_topologically_generates`), not just dense generation at each fixed
+conductor. Continuous additive-character evaluation uses Mathlib's Amice
+transform with convergence of the actual series (`hasSum_amiceTransform_character`).
+
+[UnitsMellin.lean](LFunction/UnitsMellin.lean) translates the coordinate to
+each finite unit coset in $(\mathbb{Z}/p^{\mathrm{depth}(p)}\mathbb{Z})^\times$
+(`residueHomeomorph`) and proves the Iwasawa power-series
+expression for the integral of an arbitrary continuous multiplicative character
+$\kappa : \mathbb{Z}_p^\times \to R$ against an intrinsic Mathlib measure
+$\mu \in D(\mathbb{Z}_p^\times, R)$ over a complete nonarchimedean normed
+$\mathbb{Z}_p$-algebra $R$ (`hasSum_residueAmice`, `mellin_eq_sum_residueAmice`):
+for each residue representative $\widehat{a}$, the Amice power series of the
+transported measure `residueMeasure` is evaluated at $\kappa(\gamma) - 1$ and
+weighted by $\kappa(\widehat{a})$ before summing over the finite residue unit
+group. See Serre, *A Course in Arithmetic*, Ch. II, §3.2, Proposition 8;
+Washington, *Introduction to Cyclotomic Fields*, §§5.1, 7.1, 12.1–12.2 (Theorem 12.4); Amice (1964)
+and Colmez, *Astérisque* 330 (2010), §II.2; and Mazur–Tate–Teitelbaum,
+*Invent. Math.* 84 (1986), §§I.11–I.13. This does not identify an algebraically
+normalized period or compare a $p$-adic moment with a complex special value.
+
 ## Complex periods of weight-two cusp forms
 
 [WeightTwoComplexPeriods.lean](LFunction/WeightTwoComplexPeriods.lean)

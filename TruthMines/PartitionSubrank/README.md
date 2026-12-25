@@ -117,7 +117,7 @@ rank. Over perfect fields the right exponent for partition rank follows
 by combining their results with the
 [linear comparisons of Chen–Ye](https://arxiv.org/pdf/2611.30721v2#page=16).
 The extension to all infinite fields is substantive because
-[uniform linear descent can fail](../PartitionStability/README.md).
+[uniform linear descent can fail](../Results/PartitionStability/README.md).
 The new bounds also specify constants for perfect infinite fields.
 The checked proofs here use no finite-field rank comparison.
 

@@ -6,7 +6,7 @@ description = "Exact transfer on the periodic 4 by 4 by 4 cross-section of the f
 id = "kappa4-torus-4-4-4"
 summary = "At unit activity the four-dimensional hard-core entropy constant satisfies kappa_4 <= 1.41769852873."
 tier = "standard"
-lean_reduction = ["TruthMines.HardCoreEntropy.Entropy"]
+lean_reduction = ["TruthMines.Results.HardCoreEntropy.Solution"]
 
 [[claims.inputs]]
 path = "vector.txt"
