@@ -132,7 +132,8 @@ private theorem proper_cap_point (f : X ⟶ Y) [IsProper f] (s : Y ⟶ Spec (.of
     push_component_over g (j ≫ s) t _ p dx' hN,map_nsmul,residueDegree_pointClosure_map g H]
   exact dx
 
-private theorem degreeHom_ext_on_points {G : Type*} [AddCommGroup G] (δ : CycleDimensionFunction X)
+/-- An additive map out of the dimension-graded cycle group is determined by its integral point cycles. -/
+theorem degreeHom_ext_on_points {G : Type*} [AddCommGroup G] (δ : CycleDimensionFunction X)
     (p : ℤ) (a b : degreeCycles δ p →+ G)
     (h : ∀ x : X, ∀ hx : δ.dim x = p,
       a ⟨pointBasisOne X x,pointBasisOne_mem_degree δ p x hx⟩ =
@@ -198,5 +199,29 @@ theorem proper_lineBundleCapCycles (f : X ⟶ Y) [IsProper f] (s : Y ⟶ Spec (.
     have hd : (CycleDimensionFunction.ofField (j ≫ s)).dim (genericPoint V.carrier)-1 ≠ p := by omega
     dsimp only [j,V] at hd
     simp only [ec,map_zero,component,dite_eq_right hd,smul_zero]
+
+
+/-- Over a field the cap of a point cycle is the ordinary proper pushforward
+of the first class on its reduced closure, with its intrinsic field grading. -/
+theorem field_cap_point (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] (p : ℤ)
+    {M : X.Modules} (hM : IsRankOneSchemeModule M) (x : X)
+    (hx : (CycleDimensionFunction.ofField s).dim x = p+1) :
+    let W := pointClosure X x
+    let e : (CycleDimensionFunction.ofField (W.inclusion ≫ s)).dim (genericPoint W.carrier)-1 = p := by
+      rw [← ofField_onClosed W.inclusion s]
+      change (CycleDimensionFunction.ofField s).dim (W.inclusion (genericPoint W.carrier))-1 = _
+      rw [pointClosure_generic,hx]; omega
+    lineBundleCapCycles (.ofField s) p hM ⟨pointBasisOne X x,pointBasisOne_mem_degree _ _ _ hx⟩ =
+      properChowPush W.inclusion s p (e ▸ lineBundleChowClass (.ofField (W.inclusion ≫ s))
+        (isRankOneSchemeModule_pullback W.inclusion hM)) := by
+  dsimp only
+  rw [lineBundleCapCycles_point _ _ _ hx,cap_eq_proper_component]
+  unfold component
+  split_ifs with e
+  · rfl
+  · exfalso; apply e
+    rw [← ofField_onClosed (pointClosure X x).inclusion s]
+    change (CycleDimensionFunction.ofField s).dim ((pointClosure X x).inclusion (genericPoint _))-1 = _
+    rw [pointClosure_generic,hx]; omega
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush
