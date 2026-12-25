@@ -509,3 +509,24 @@ Fulton, *Intersection Theory*, Theorem 3.3(b). The full universal property
 of relative Proj for arbitrary graded algebras, higher Chern classes, and
 homotopy invariance for the total space of an arbitrary vector bundle
 are not claims of this chapter.
+
+## Vector-bundle homotopy on integral Chow groups
+
+Let `X` be separated and of finite type over a field, and let `E` be a
+locally free sheaf of constant rank `r`. In the quotient convention of
+[Stacks §27.6](https://stacks.math.columbia.edu/tag/01M1), the total
+space `V(E) = Spec_X Sym(E)` parametrizes linear forms on `E`. No
+global frame, regularity or reducedness is required.
+
+[VectorTotalSpace.chowHomotopy](VectorBundleHomotopy.lean) identifies
+`CH_p(X)` with `CH_{p+r}(V(E))` for every integer `p`, including
+rank zero. Its forward map is geometric flat pullback along the
+bundle projection (`chowHomotopy_apply`). This is the field-base form of
+[Stacks Lemma 42.36.3](https://stacks.math.columbia.edu/tag/02TY).
+
+The [affine chart](VectorBundleOpenChart.lean) identifies the actual
+total space with the complement of `P(E)` in `P(E ⊕ O)`. Localization
+and projective pushforwards of successive powers of the hyperplane
+class detect a class in the kernel, without a splitting of `E` or
+injectivity of the hyperplane pushforward. In rank zero the projection
+itself is an isomorphism. No Gysin maps are asserted here.

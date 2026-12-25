@@ -72,17 +72,7 @@ theorem massSingularValues_nonneg (M : Matrix (Fin N) (Fin N) ℂ) (i : Fin N) :
 
 private theorem mass_polar_spectrum (M : Matrix (Fin N) (Fin N) ℂ) :
     ∃ L R : UN N, M=L.val*massDiagonal (massSingularValues M)*R.val := by
-  obtain ⟨W,hW,hM⟩ := exists_unitary_polar_right M
-  let L : UN N := (Matrix.posSemidef_self_mul_conjTranspose M).isHermitian.eigenvectorUnitary
-  let R : UN N := L⁻¹ * ⟨W,hW⟩
-  refine ⟨L,R,?_⟩
-  have hspec := cfc_sqrt_eq_spectral (Matrix.posSemidef_self_mul_conjTranspose M)
-  change CFC.sqrt (M*Mᴴ)=L.val*massDiagonal (massSingularValues M)*L.valᴴ at hspec
-  nth_rw 1 [hM]
-  rw [hspec]
-  change L.val*massDiagonal (massSingularValues M)*L.valᴴ*W =
-    L.val*massDiagonal (massSingularValues M)*(L.valᴴ*W)
-  noncomm_ring
+  exact exists_unitary_spectral_polar M
 
 private theorem mass_polar_phase [NeZero N] (M : Matrix (Fin N) (Fin N) ℂ) :
     ∃ z : ℂ, ‖z‖=1 ∧
@@ -142,7 +132,7 @@ theorem qcdMassPartition_complex_singular [NeZero N] (ν : ℤ)
   have ht (s : TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurPartition N) :
       chargedSchurTerm ν.natAbs (1/2) (fun i => (massSingularValues M i:ℂ))
         (fun i => (massSingularValues M i:ℂ)) s=0 := by
-    simp [chargedSchurTerm,Matrix.det_diagonal,hm,zero_pow hν']
+    simp [chargedSchurTerm,chargedSchurTermMatrix,Matrix.det_diagonal,hm,zero_pow hν']
   have h := (qcdMassPartition_schur ν (massSingularValues M)).1
   have hfun : chargedSchurTerm ν.natAbs (1/2) (fun i => (massSingularValues M i:ℂ))
       (fun i => (massSingularValues M i:ℂ)) = (fun _ => 0) := funext ht

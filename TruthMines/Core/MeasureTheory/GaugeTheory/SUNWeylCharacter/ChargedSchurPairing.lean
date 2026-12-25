@@ -12,7 +12,7 @@ The determinant charge selects the constant partition shift in the
 actual normalized Haar product integral. The genuine SU(N) orbital
 and character orthogonality formulas give the unitary case, and the
 shared coefficientwise integration principle extends polynomially to
-arbitrary complex diagonal entries without a distinctness hypothesis.
+arbitrary complex matrix entries without a distinctness hypothesis.
 -/
 
 @[expose] public noncomputable section
@@ -216,49 +216,49 @@ theorem charged_matrixSchur_unitary [NeZero N] (ν : ℕ) (s t : SchurPartition 
 private def unEntryFunction (i j : Fin N) : C(UN N,ℂ) :=
   ⟨fun g => g.val i j,(continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)⟩
 
-/-- Exact charged mixed Schur integral for arbitrary complex diagonal
-inputs, including zero and repeated diagonal entries. -/
-theorem charged_matrixSchur_diagonal [NeZero N] (ν : ℕ) (s t : SchurPartition N)
-    (x y : Fin N → ℂ) :
-    (∫ U : UN N, U.val.det^ν * matrixSchur s (diagonal x*U.val) *
-      matrixSchur t (diagonal y*U.valᴴ) ∂unHaar N) =
+/-- Exact charged mixed Schur integral for arbitrary complex matrix
+inputs, including singular and nondiagonalizable matrices. -/
+theorem charged_matrixSchur [NeZero N] (ν : ℕ) (s t : SchurPartition N)
+    (a b : Matrix (Fin N) (Fin N) ℂ) :
+    (∫ U : UN N, U.val.det^ν * matrixSchur s (a*U.val) *
+      matrixSchur t (b*U.valᴴ) ∂unHaar N) =
       if t=shiftedPartition s ν then
-        (diagonal y).det^ν * matrixSchur s (diagonal x*diagonal y) /
+        b.det^ν * matrixSchur s (a*b) /
           ((irrepOfIndex (NeZero.pos N) (partitionIndex (NeZero.pos N) s)).dimension:ℂ)
       else 0 := by
   classical
   let hN := NeZero.pos N
-  let I := Sum (Fin N) (Fin N)
+  let I := Sum (Fin N × Fin N) (Fin N × Fin N)
   let D := (irrepOfIndex hN (partitionIndex hN s)).dimension
   let R := C(UN N,ℂ)
   let P := MvPolynomial I R
-  let A : Matrix (Fin N) (Fin N) P := diagonal fun i => MvPolynomial.X (Sum.inl i)
-  let B : Matrix (Fin N) (Fin N) P := diagonal fun i => MvPolynomial.X (Sum.inr i)
+  let A : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.X (Sum.inl (i,j))
+  let B : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.X (Sum.inr (i,j))
   let U : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.C (unEntryFunction i j)
   let Uad : Matrix (Fin N) (Fin N) P := Matrix.of fun i j => MvPolynomial.C (star (unEntryFunction j i))
   let p := U.det^ν * matrixSchur s (A*U) * matrixSchur t (B*Uad)
   let q : MvPolynomial I ℂ := ∑ m ∈ p.support,
     MvPolynomial.monomial m (∫ g, p.coeff m g ∂unHaar N)
   let A' : Matrix (Fin N) (Fin N) (MvPolynomial I ℂ) :=
-    diagonal fun i => MvPolynomial.X (Sum.inl i)
+    Matrix.of fun i j => MvPolynomial.X (Sum.inl (i,j))
   let B' : Matrix (Fin N) (Fin N) (MvPolynomial I ℂ) :=
-    diagonal fun i => MvPolynomial.X (Sum.inr i)
+    Matrix.of fun i j => MvPolynomial.X (Sum.inr (i,j))
   let qR : MvPolynomial I ℂ := if t=shiftedPartition s ν then
     B'.det^ν * matrixSchur s (A'*B') * MvPolynomial.C ((D:ℂ)⁻¹) else 0
   have he (z : I → ℂ) (g : UN N) :
       MvPolynomial.eval₂ (ContinuousMap.evalAlgHom ℂ ℂ g).toRingHom z p =
-        g.val.det^ν * matrixSchur s (diagonal (fun i => z (Sum.inl i))*g.val) *
-          matrixSchur t (diagonal (fun i => z (Sum.inr i))*g.valᴴ) := by
+        g.val.det^ν * matrixSchur s (Matrix.of (fun i j => z (Sum.inl (i,j)))*g.val) *
+          matrixSchur t (Matrix.of (fun i j => z (Sum.inr (i,j)))*g.valᴴ) := by
     let E := MvPolynomial.eval₂Hom (ContinuousMap.evalAlgHom ℂ ℂ g).toRingHom z
     change E (U.det^ν * matrixSchur s (A*U) * matrixSchur t (B*Uad)) = _
     rw [map_mul,map_mul,map_pow,RingHom.map_det,matrixSchur_map,matrixSchur_map,
       Matrix.map_mul,Matrix.map_mul]
-    have hA : A.map E = diagonal (fun i => z (Sum.inl i)) := by
+    have hA : A.map E = Matrix.of (fun i j => z (Sum.inl (i,j))) := by
       ext i j
-      by_cases h : i=j <;> simp [A,E,Matrix.diagonal,h]
-    have hB : B.map E = diagonal (fun i => z (Sum.inr i)) := by
+      simp [A,E]
+    have hB : B.map E = Matrix.of (fun i j => z (Sum.inr (i,j))) := by
       ext i j
-      by_cases h : i=j <;> simp [B,E,Matrix.diagonal,h]
+      simp [B,E]
     have hU : U.map E = g.val := by
       ext i j
       simp [U,E,unEntryFunction]
@@ -271,39 +271,48 @@ theorem charged_matrixSchur_diagonal [NeZero N] (ν : ℕ) (s t : SchurPartition
       rfl
     rw [hA,hB,hU,hUa,show E.mapMatrix U=g.val from hU]
   have hq (z : I → ℂ) : MvPolynomial.eval z q =
-      ∫ g : UN N, g.val.det^ν * matrixSchur s (diagonal (fun i => z (Sum.inl i))*g.val) *
-        matrixSchur t (diagonal (fun i => z (Sum.inr i))*g.valᴴ) ∂unHaar N := by
+      ∫ g : UN N, g.val.det^ν * matrixSchur s (Matrix.of (fun i j => z (Sum.inl (i,j)))*g.val) *
+        matrixSchur t (Matrix.of (fun i j => z (Sum.inr (i,j)))*g.valᴴ) ∂unHaar N := by
     rw [integral_polynomial_eval (unHaar N)]
     simp_rw [he]
   have hqR (z : I → ℂ) : MvPolynomial.eval z qR =
       if t=shiftedPartition s ν then
-        (diagonal (fun i => z (Sum.inr i))).det^ν *
-          matrixSchur s (diagonal (fun i => z (Sum.inl i))*diagonal (fun i => z (Sum.inr i))) /
+        (Matrix.of (fun i j => z (Sum.inr (i,j)))).det^ν *
+          matrixSchur s (Matrix.of (fun i j => z (Sum.inl (i,j)))*Matrix.of (fun i j => z (Sum.inr (i,j)))) /
           (D:ℂ) else 0 := by
     dsimp only [qR]
     split_ifs with ht
     · simp only [map_mul,map_pow,RingHom.map_det,matrixSchur_map,Matrix.map_mul,
         MvPolynomial.eval_C,div_eq_mul_inv]
-      have hm (f : Fin N → I) :
-          (diagonal (fun i => MvPolynomial.X (f i) : Fin N → MvPolynomial I ℂ)).map
-            (MvPolynomial.eval z) = diagonal (fun i => z (f i)) := by
+      have hm (f : Fin N × Fin N → I) :
+          (Matrix.of (fun i j => MvPolynomial.X (f (i,j))) : Matrix (Fin N) (Fin N) (MvPolynomial I ℂ)).map
+            (MvPolynomial.eval z) = Matrix.of (fun i j => z (f (i,j))) := by
         ext i j
-        by_cases h : i=j <;> simp [Matrix.diagonal,h]
+        simp
       change (B'.map (MvPolynomial.eval z)).det^ν*matrixSchur s
         (A'.map (MvPolynomial.eval z)*B'.map (MvPolynomial.eval z))*(D:ℂ)⁻¹ = _
       rw [show A'.map (MvPolynomial.eval z)=_ from hm Sum.inl,
         show B'.map (MvPolynomial.eval z)=_ from hm Sum.inr]
     · simp
   have hpol : q=qR := by
-    apply MvPolynomial.funext_set (fun _ : I => {u : ℂ | ‖u‖=1})
-      (fun _ => TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.infinite_unit_circle)
-    intro z hz
+    apply polynomial_funext_unitary_pair
+    intro X Y
     rw [hq,hqR]
-    exact charged_matrixSchur_unitary ν s t
-      (SUNSchurWeingarten.diagonal_unitary _ (fun i => hz (Sum.inl i) (Set.mem_univ _)))
-      (SUNSchurWeingarten.diagonal_unitary _ (fun i => hz (Sum.inr i) (Set.mem_univ _)))
-  have hf := congrArg (MvPolynomial.eval (Sum.elim x y)) hpol
+    exact charged_matrixSchur_unitary ν s t X.prop Y.prop
+  have hf := congrArg (MvPolynomial.eval (Sum.elim (fun ij => a ij.1 ij.2)
+    (fun ij => b ij.1 ij.2))) hpol
   rw [hq,hqR] at hf
   exact hf
+
+/-- Exact charged mixed Schur integral for arbitrary complex diagonal inputs. -/
+theorem charged_matrixSchur_diagonal [NeZero N] (ν : ℕ) (s t : SchurPartition N)
+    (x y : Fin N → ℂ) :
+    (∫ U : UN N, U.val.det^ν * matrixSchur s (diagonal x*U.val) *
+      matrixSchur t (diagonal y*U.valᴴ) ∂unHaar N) =
+      if t=shiftedPartition s ν then
+        (diagonal y).det^ν * matrixSchur s (diagonal x*diagonal y) /
+          ((irrepOfIndex (NeZero.pos N) (partitionIndex (NeZero.pos N) s)).dimension:ℂ)
+      else 0 :=
+  charged_matrixSchur ν s t (diagonal x) (diagonal y)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter
