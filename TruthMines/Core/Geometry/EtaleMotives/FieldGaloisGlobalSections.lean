@@ -11,7 +11,7 @@ identify with the invariants in its discrete continuous Galois module.
 In degree zero this compares the previously defined native étale
 cohomology directly to the native representation invariant submodule.
 
-Reference: Stacks Project, Lemma 59.59.2, parts (1) and (2).
+References: Stacks Project, Lemma 59.56.5 (04JM), and Lemma 59.59.2(2) (03QU).
 -/
 
 @[expose] public section

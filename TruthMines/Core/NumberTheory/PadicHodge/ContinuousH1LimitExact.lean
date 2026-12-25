@@ -127,7 +127,7 @@ section Comparison
 
 variable {k G : Type} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-variable (A : ℕ → Rep k G) (q : ∀ n, A (n+1) ⟶ A n)
+variable (A : ℕ → Rep.{0,0,0} k G) (q : ∀ n, A (n+1) ⟶ A n)
 
 /-- Discrete stage of a coefficient tower. -/
 abbrev discreteStage (n : ℕ) := discreteTopRep (A n)

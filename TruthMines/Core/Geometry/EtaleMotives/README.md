@@ -104,8 +104,9 @@ discrete continuous integral representations of its Krull Galois group.
 It identifies the stalk with the actual native geometric point, shows the
 Galois action by precomposition of geometric lifts, and naturally
 identifies degree-zero cohomology with the invariant submodule of the
-native representation. General positive-degree cohomology comparison with
-the continuous cochain complex is a separate goal.
+native representation. [FieldEtaleContinuousCohomology.md](FieldEtaleContinuousCohomology.md)
+identifies actual field étale cohomology naturally with native continuous
+Galois cohomology in every degree, without a finite-coefficient restriction.
 
 ## Continuous absolute Galois comparison for Kummer coefficients
 
