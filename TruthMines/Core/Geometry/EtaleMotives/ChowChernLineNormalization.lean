@@ -51,4 +51,21 @@ theorem chowChernFamily_line :
   change ChowChern.positive π s H z a = Graded.cap s hE a
   exact eq.symm
 
+/-- In an individual Chow group the degree-one operator of a line bundle
+is precisely Cartier intersection, with only the canonical degree transport. -/
+theorem chowChern_line_apply (p : ℤ) (a : fieldChow s p) :
+    letI := noetherianOverField s
+    chowChern E s 1 h 1 p a = separatedChowCap s (p-1) ((hasLocalFrames_one E).mp h)
+      (cast (congrArg (fieldChow s) (show p = (p-1)+1 by omega)) a) := by
+  let := noetherianOverField s
+  let g := Graded.single s p a
+  have hs (q : ℤ) (e : p = q) : g q = cast (congrArg (fieldChow s) e) a := by
+    subst q
+    exact Pi.single_eq_same p a
+  have H := congrFun (congrArg (fun F : fieldChowFamily s →+ fieldChowFamily s ↦ F g)
+    (chowChernFamily_line E h s)) (p-1)
+  change chowChernFamily E s 1 h 1 g (p-1) = separatedChowCap s (p-1) _ (g ((p-1)+1)) at H
+  change chowChernFamily E s 1 h 1 g (p-1) = _
+  exact H.trans (congrArg _ (hs ((p-1)+1) (by omega)))
+
 end TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
