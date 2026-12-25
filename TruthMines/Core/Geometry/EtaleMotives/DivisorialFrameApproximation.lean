@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.SimultaneousRationalFrame
+public import TruthMines.Core.Geometry.EtaleMotives.ProperFractionPresentation
+public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 
 /-! # Clearing a meromorphic section at one prime while keeping another frame
 In a one-dimensional local domain any nonzero denominator divides a power
