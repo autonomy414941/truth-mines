@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.AlgebraicGeometry.Blowup.Affine
+public import TruthMines.Core.AlgebraicGeometry.Blowup.TimeChart
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NormalRegularStep
 public import Mathlib.Algebra.Polynomial.Bivariate
 public import Mathlib.Algebra.Polynomial.Lifts
@@ -123,7 +123,7 @@ private theorem quotientPolynomial_X {A : Type u} [CommRing A] (K : Ideal A) :
 
 local notation "J0" => I.map (C : R →+* R[X])
 local notation "t0" => algebraMap R[X] (normalRing J0) X
-local notation "Jt" => J0 ⊔ Ideal.span (singleton (X : R[X]) : Set R[X])
+local notation "Jt" => center I
 
 theorem timeScalar_regular : IsRegular t0 := by
   let e := polynomialNormalEquiv I
@@ -159,5 +159,6 @@ theorem conormalCompletionEquiv_X :
     conormalCompletionEquiv I X = specialize Jt (newDirection J0 X) := by
   change normalStepPoly J0 X (X.map _) = _
   rw [map_X,normalStepPoly_X]
+  rfl
 
 end TruthMines.Core.AlgebraicGeometry.Blowup.TimeChart
