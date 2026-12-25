@@ -2,6 +2,7 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.ExpectedZeroFlatRegularity
 public import TruthMines.Core.Geometry.EtaleMotives.SectionZeroIncidence
+public import TruthMines.Core.Geometry.EtaleMotives.UnimodularSymmetricSection
 public import TruthMines.Core.Geometry.EtaleMotives.RegularZeroGenerators
 public import TruthMines.Core.Geometry.EtaleMotives.QuotientPivotNeighborhood
 
@@ -46,43 +47,6 @@ private theorem quotient_coordinates {E L : X.Modules} (q : E ⟶ L) {r : ℕ}
   apply Finset.sum_congr rfl
   intro i _
   exact (m.map_smul _ _).trans (mul_comm _ _)
-
-private theorem span_update_unit {R : Type u} [CommRing R] {n : ℕ}
-    (c b : Fin n → R) (j : Fin n) (hu : IsUnit (c j)) :
-    Ideal.span (Set.range (Function.update b j (∑ i, c i*b i))) = Ideal.span (Set.range b) := by
-  classical
-  let a := ∑ i, c i*b i
-  let v := Function.update b j a
-  let J := Ideal.span (Set.range v)
-  have hm (i : Fin n) (h : i ≠ j) : b i ∈ J :=
-    Ideal.subset_span ⟨i,Function.update_of_ne h ..⟩
-  have ha : a ∈ J := Ideal.subset_span ⟨j,Function.update_self ..⟩
-  apply le_antisymm
-  · apply Ideal.span_le.mpr
-    rintro _ ⟨i,rfl⟩
-    by_cases h : i=j
-    · subst i
-      rw [Function.update_self]
-      exact Ideal.sum_mem _ fun k _ ↦ Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k,rfl⟩)
-    · rw [Function.update_of_ne h]
-      exact Ideal.subset_span ⟨i,rfl⟩
-  · apply Ideal.span_le.mpr
-    rintro _ ⟨i,rfl⟩
-    by_cases h : i=j
-    · subst i
-      have hrest : (∑ k ∈ Finset.univ.erase j,c k*b k) ∈ J :=
-        Ideal.sum_mem _ fun k hk ↦ J.mul_mem_left _ (hm k (Finset.ne_of_mem_erase hk))
-      have hsum := J.sub_mem ha hrest
-      have he : a - (∑ k ∈ Finset.univ.erase j,c k*b k) = c j*b j := by
-        dsimp only [a]
-        rw [←Finset.sum_erase_add _ _ (Finset.mem_univ j)]
-        abel
-      rw [he] at hsum
-      obtain ⟨u,eu⟩ := hu
-      rw [←eu] at hsum
-      change b j ∈ J
-      simpa only [←mul_assoc,Units.inv_mul,one_mul] using J.mul_mem_left (u⁻¹:Rˣ) hsum
-    · exact hm i h
 
 /-- The intrinsic ideal of a section provides precisely as many generators
 as its rank; a prescribed line quotient may be used as the first one. -/
@@ -132,7 +96,7 @@ theorem quotient_regular_at (S : ShortComplex X.Modules) (hs : LocallySplit S) {
       evaluationIdeal_line (openFrameEquiv l (le_refl W)),Ideal.map_span,Set.image_singleton]
     exact congrArg (fun a ↦ Ideal.span {a}) heval
   let v' := Function.update v j a'
-  have hI' : Ideal.span (Set.range v') = Ideal.ofList rs := (span_update_unit c v j hc).trans hI
+  have hI' : Ideal.span (Set.range v') = Ideal.ofList rs := (show Ideal.span (Set.range v') = Ideal.span (Set.range v) by simpa only [smul_eq_mul] using span_update_sum_unit c v j hc).trans hI
   let w' (k : Fin (n+1)) : Ideal.ofList rs := ⟨v' k,hI' ▸ Ideal.subset_span (Set.mem_range_self k)⟩
   have hk : RingHom.ker f = Ideal.span {(w' j).val} := by
     change _ = Ideal.span {Function.update v j a' j}
