@@ -31,9 +31,9 @@ We settle both problems (universe-polymorphic `R : Type*` in `Main.lean`; instan
    - Characterizes `IsField (Localization.AtPrime P)` (`isField_localization_atPrime_iff`) and proves `IsField (Localization.AtPrime P)` holds for `P = primeIdealOfNonUniversal x`, whence `P ∈ minimalPrimes R`.
    - Proves `nonAdjClass_eq_primeZeroDivisorClass` and its converse/uniqueness (`primeIdealOfNonUniversal_eq_of_isField_localization`, `primeZeroDivisorClass_eq_nonAdjClass`): the non-singleton parts of `WΓ(R)` correspond bijectively to minimal prime ideals `P` with field localization and nontrivial `primeZeroDivisorClass P := { w ∈ Z(R)* | ann(w) ∩ P = {0} }`.
    - Deduces `isMinimalCutSet_weaklyZeroDivisorGraph_iff` and `weaklyZeroDivisorGraph_eq_top_iff`, plus `nonempty_nonzeroZeroDivisor_of_infinite_minimalPrimes` showing `Z(R)* ≠ ∅` holds automatically whenever `(minimalPrimes R).Infinite`.
-4. **Main theorems and frontier registration (`Main.lean`, `Statement.lean` / `Solution.lean`)**:
+4. **Main theorems and public claims (`Main.lean`, `Statement.lean` / `Solution.lean`)**:
    - Exports `weaklyZeroDivisorGraph_connected`, `weaklyZeroDivisorGraph_vertexConnectivity_eq_minDegree`, `reduced_infiniteMinimalPrimes_connectivity_eq_minDegree`, `nonArtinian_connectivity_eq_minDegree`, and `weaklyZeroDivisorGraph_completeMultipartite_and_cutSets`.
-   - Registers the two settled questions in `TruthMines.Frontier`.
+   - Declares all seven headline `Claim.*` propositions in `Statement.lean` and proves the matching public theorems in `Solution.lean` (including `reducedInfiniteMinimalPrimesWeaklyZeroDivisorConnectivity` and `arbitraryCommRingWeaklyZeroDivisorConnectivityClassification`).
 
 ## File inventory
 
@@ -41,7 +41,7 @@ We settle both problems (universe-polymorphic `R : Type*` in `Main.lean`; instan
 - `CompleteMultipartiteConnectivity.lean`: cardinal `vertexDegree`, `minDegree`, `IsCutSet`, `IsMinimalCutSet`, `vertexConnectivity`, complete-graph evaluations, `isMinimalCutSet_iff_of_completeMultipartite`, `vertexConnectivity_eq_minDegree_of_completeMultipartite`, and `connected_of_completeMultipartite`.
 - `PrimeIdealClassification.lean`: `primeIdealOfNonUniversal`, `isField_localization_atPrime_iff`, `primeZeroDivisorClass`, `isMinimalCutSet_weaklyZeroDivisorGraph_iff`, `weaklyZeroDivisorGraph_eq_top_iff`, and `nonempty_nonzeroZeroDivisor_of_infinite_minimalPrimes`.
 - `Main.lean`: universal connectivity theorem, explicit Problem 5.1 and Problem 5.2 corollaries, and bundled classification theorem.
-- `Statement.lean` / `Solution.lean`: registers `ReducedInfiniteMinimalPrimesWeaklyZeroDivisorConnectivity` (proved) and `ArbitraryCommRingWeaklyZeroDivisorConnectivityClassification` (proved) for `#frontier` and `#frontier_json`.
+- `Statement.lean` / `Solution.lean`: declares all seven headline `Claim.*` propositions (including `Claim.reducedInfiniteMinimalPrimesWeaklyZeroDivisorConnectivity` and `Claim.arbitraryCommRingWeaklyZeroDivisorConnectivityClassification`) and proves their matching public theorems.
 
 ## Verification commands
 

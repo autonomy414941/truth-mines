@@ -30,7 +30,7 @@ All theorems are proved on the shared `TruthMines.Core.Automata.Automaton` model
 arbitrary state type `Q` (`[Fintype Q] [DecidableEq Q]`) and arbitrary input alphabet `α`.
 
 * `TruthMines.Results.RegularAutomataReset.resetThreshold_le_of_isRegularWithBound` in
-  [ResetBound.lean](ResetBound.lean).
+  [Solution.lean](Solution.lean).
   For any synchronizing automaton `A` admitting a regular word collection of maximum word length
   `ℓ` (`IsRegularWithBound A ℓ`, without requiring $\varepsilon \in W$),
 
@@ -40,7 +40,7 @@ arbitrary state type `Q` (`[Fintype Q] [DecidableEq Q]`) and arbitrary input alp
   $$
 
 * `TruthMines.Results.RegularAutomataReset.regular_resetThreshold_le_sum` in
-  [ResetBound.lean](ResetBound.lean).
+  [Solution.lean](Solution.lean).
   Specializing to Volkov's class D4 (`IsRegular A`, where $\ell \le n - 1$) gives
 
   $$
@@ -51,7 +51,7 @@ arbitrary state type `Q` (`[Fintype Q] [DecidableEq Q]`) and arbitrary input alp
 * `TruthMines.Results.RegularAutomataReset.regular_resetThreshold_le_harmonic`,
   `TruthMines.Results.RegularAutomataReset.regular_resetThreshold_le_log`, and
   `TruthMines.Results.RegularAutomataReset.regular_resetThreshold_lt_log_half` in
-  [ResetBound.lean](ResetBound.lean).
+  [Solution.lean](Solution.lean).
   For every $n = |Q| \ge 2$,
 
   $$
@@ -65,13 +65,13 @@ arbitrary state type `Q` (`[Fintype Q] [DecidableEq Q]`) and arbitrary input alp
 * `TruthMines.Results.RegularAutomataReset.regular_resetThreshold_lt_rystsov`,
   `TruthMines.Results.RegularAutomataReset.regular_resetThreshold_lt_rystsov_refined`, and
   `TruthMines.Results.RegularAutomataReset.regular_resetThreshold_le_cerny_of_card_le_three` in
-  [ResetBound.lean](ResetBound.lean).
+  [Solution.lean](Solution.lean).
   Every $n$-state regular synchronizing automaton satisfies $\operatorname{rt}(A) < 2(n - 1)^2$
   for all $n \ge 2$, $\operatorname{rt}(A) < 1 + (n - 2)(2n - 2)$ for all $n \ge 3$, and the exact
   Černý bound $\operatorname{rt}(A) \le (n - 1)^2$ for $n \le 3$.
 
 * `TruthMines.Results.RegularAutomataReset.cernyAutomaton_isRegular_and_isSynchronizing` in
-  [Defs.lean](Defs.lean).
+  [Solution.lean](Solution.lean).
   For every $n \ge 2$, the $n$-state Černý automaton satisfies `IsRegular` and `IsSynchronizing`
   (matching the known $(n - 1)^2$ lower bound in Volkov Entry D4).
 

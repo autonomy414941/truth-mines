@@ -1,7 +1,6 @@
 # Well-covered Cartesian squares (`WellCoveredCartesianSquares`)
 
-A graph is well-covered when all its maximal independent sets have the same size. The experiment
-[`experiments/well-covered-cartesian-squares`](../../experiments/well-covered-cartesian-squares/README.md)
+A graph is well-covered when all its maximal independent sets have the same size. This formalization
 proves that the Cartesian square `G □ G` of a finite graph is well-covered if and only if every
 connected component of `G` is complete. This answers Question 1.2 of Ma, Vu, and Zhang,
 "Well-Covered Powers: Cartesian Products and Cayley Graphs" (arXiv:2611.03956): if `G` is

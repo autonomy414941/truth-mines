@@ -92,7 +92,7 @@ $\ell^k \mid F(u)$ for some $F \in \mathcal{F}$.
   $d \to \infty$, as well as simultaneous prime-argument $k$-free densities when every irreducible
   factor has degree $\le k + 2$. This still leaves $k = 2$ open for general irreducible polynomials
   of degree $d \ge 5$ even under that hypothesis.
-- **Relationship to repository machinery**: [`PolynomialPowerFree`](../../PolynomialPowerFree/README.md)
+- **Relationship to repository machinery**: [`PolynomialPowerFree`](../PolynomialPowerFree/README.md)
   in this repository treated integer arguments $0 \le n < N$ using the unconditional Belyi–`abc`
   divisor-excess moment bound `PowerFree.power_divisors`
   ([`BelyiDivisors.lean`](../../Core/NumberTheory/PowerFree/BelyiDivisors.lean), resting on
