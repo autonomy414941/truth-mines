@@ -39,6 +39,15 @@ def NormalCoordinates.conormalBasis : Module.Basis (Fin n) B I.Cotangent :=
 nonreduced bases and nonreduced centres. -/
 def regularSequenceConormalBasis (rs : List R) (h : RingTheory.Sequence.IsWeaklyRegular R rs) :
     Module.Basis (Fin rs.length) (R ⧸ Ideal.ofList rs) (Ideal.ofList rs).Cotangent :=
-  (Classical.choice (exists_regularSequence_coordinates rs h)).conormalBasis
+  (exists_ordered_regularSequence_coordinates rs h).choose.conormalBasis
+
+/-- Apart from the reversal used to number successive polynomial variables, the basis is
+the given list of equations itself, taken modulo the square of its ideal. -/
+theorem regularSequenceConormalBasis_spec (rs : List R) (h : RingTheory.Sequence.IsWeaklyRegular R rs) :
+    ∃ v : Fin rs.length → Ideal.ofList rs, List.ofFn (fun i ↦ (v i).val) = rs.reverse ∧
+      ∀ i, regularSequenceConormalBasis rs h i = (Ideal.ofList rs).toCotangent (v i) :=
+  ⟨(exists_ordered_regularSequence_coordinates rs h).choose.generators,
+    (exists_ordered_regularSequence_coordinates rs h).choose_spec,fun _ ↦
+      NormalCoordinates.conormalBasis_apply ..⟩
 
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation

@@ -2,6 +2,9 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.CenterRestrictions
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.CartierNormalBundle
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.HomogeneousNormalPieces
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.PulledNormalBundle
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.Finiteness
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RelativeCoordinate
 

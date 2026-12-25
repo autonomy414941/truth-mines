@@ -2,7 +2,6 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NormalSymmetricAlgebra
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RegularPrincipalNormal
 
 /-! # Naturality of every homogeneous initial form -/
 
