@@ -17,22 +17,29 @@ Weggemans (*Quantum PCPs: on Adaptivity, Multiple Provers and Reductions to Loca
 *Quantum* **9**, 1791 (July 11, 2025), `https://doi.org/10.22331/q-2025-07-11-1791`,
 `arXiv:2403.04841v3`; see also Jordi Weggemans, *Quantum versus classical resources in
 computational complexity*, PhD Thesis, Universiteit van Amsterdam (2025), Chapters 6–7, pp. 137,
-165) introduced polynomial-time uniform adaptive and non-adaptive quantum probabilistically
-checkable proof verifiers (`Definitions 4, 4a, 5, 5a`, pp. 12–13) and distinguished two forms of
-completeness/soundness amplification:
+165) studied adaptive and non-adaptive quantum probabilistically checkable proof verifiers
+(`Definitions 4, 4a, 5, 5a`, pp. 12–13) and distinguished two forms of completeness/soundness
+amplification:
 
-* **Weak error reduction (`Lemma 2`, p. 13):** running `R` parallel repetitions on an `R`-fold
-  tensor-product witness `ξ^{⊗ R}`, which multiplies the quantum proof length from `M` qubits to
-  `R · M` qubits;
+* **Weak error reduction (`Lemma 2`, p. 13, and `Remark 3`, p. 31):** running `R` parallel
+  repetitions on an `R`-fold tensor-product witness, which achieves two-sided exponential error
+  `(1 - 2^{-Ω(R)}, 2^{-Ω(R)})` at `O(R q)` queries while multiplying the quantum proof length from
+  `M` qubits to `R · M` qubits (and hence never pushing soundness below `2^{-(compiled proof size)}`
+  once `M` grows with input length);
 * **Strong (witness-preserving) error reduction (`Claim 1`, p. 14, and `Appendix A`, pp. 48–50):**
-  boosting completeness and soundness while reusing a *single* `M`-qubit quantum proof (`M' = M`,
-  analogous to Marriott and Watrous, *Computational Complexity* **14**, 122–152 (2005), for `QMA`).
+  amplifying acceptance gap while reusing a *single* `M`-qubit quantum proof (`M' = M`, analogous to
+  Marriott and Watrous, *Computational Complexity* **14**, 122–152 (2005), `arXiv:cs/0506068`, and
+  Nagaj, Wocjan, and Zhang, *Quantum Information & Computation* **9**, 1053–1068 (2009),
+  `arXiv:0904.1549`, for `QMA`; compare also the classical-proof setting of Weggemans, Folkertsma,
+  and Cade, `arXiv:2302.11578`, Section 6.1.1, and Buhrman, Le Gall, and Weggemans,
+  `arXiv:2411.00946`).
 
-In `Claim 1` (`Appendix A`), Buhrman, Helsen, and Weggemans established strong error reduction only
-for *already non-adaptive* verifiers with *near-perfect completeness* `c = 1 - 2^{-Ω(n)}` (via the
-Gentle Measurement Lemma, reducing soundness `s = 1/2` to `s' = 2^{-O(ℓ)}` at query budget
-`q' = ℓ q` for `ℓ ∈ O(1)`), and posed the general imperfect-completeness case (`0 ≤ s < c ≤ 1`) as
-an open problem in **Section 1.4 (*"Strong error reduction"*, p. 9)**:
+In `Claim 1` (`Appendix A`), Buhrman, Helsen, and Weggemans established witness-preserving strong
+error reduction only for *already non-adaptive* verifiers with *near-perfect input completeness*
+`c = 1 - 2^{-Ω(n)}` (via the Gentle Measurement Lemma, preserving `1 - 2^{-Ω(n)}` completeness while
+reducing soundness to `2^{-O(ℓ)}` at query budget `ℓ q`), and posed strong error reduction for
+general imperfect completeness `c < 1` as an open problem in **Section 1.4 (*"Strong error
+reduction"*, p. 9)**:
 
 > *"It is easy to show that non-adaptive quantum PCPs with near-perfect completeness allow, just
 > like `QMA` [37], for strong error reduction (Appendix A). However, we do not know whether this
@@ -42,36 +49,53 @@ an open problem in **Section 1.4 (*"Strong error reduction"*, p. 9)**:
 > incompatible with Kitaev's energy estimation protocol (Section 4.3) which requires each term to
 > have to be PSD and have operator norm at most one."*
 
-Moreover, their general adaptive-to-non-adaptive simulation (`Theorem 3`, pp. 30–31) relies on
-`Lemma 2` weak error reduction—blowing up the quantum proof from `M` qubits to `R · M` qubits—and
-on a *randomized quantum reduction* (`Theorem 1` / `Algorithm 1` Hadamard-test Hamiltonian learning
-with failure probability `δ > 0`) outputting fixed thresholds `(2/3, 1/3)`. The companion package
+Furthermore, their general adaptive-to-non-adaptive simulation (`Protocol 3` and `Theorem 3`,
+pp. 30–31, which runs `Algorithm 1` Hadamard-test tomography inside the verifier) relies on
+`Lemma 2` weak error reduction—multiplying the witness length to `R · M` qubits at
+`O(q · 4^q / (c - s)^2)` queries for thresholds `(2/3, 1/3)`. The companion package
 `TruthMines.PerfectCompletenessQPCP` resolved only the strictly frustration-free `c = 1` case
-(`Section 1.4`, *"Quantum PCPs with perfect completeness"*), explicitly leaving the general
-`c < 1` strong-error-reduction problem open.
+(`Section 1.4`, *"Quantum PCPs with perfect completeness"*), leaving `c < 1` open.
 
-This module states the affirmative resolution of the Section 1.4 strong-error-reduction question
-for all `1 ≤ q`, all `0 ≤ s < c ≤ 1`, and all target error tolerances `0 < ε_c < 1`, `0 < ε_s < 1`,
-preserving the *exact* per-instance quantum proof length `M : List Bool → ℕ` (`(genNA x).M = M x`)
-under deterministic polynomial-time `FinTM2` circuit compilation over the exact elementary
-universal gate set `UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}` (following the per-instance
-hardcoded-input formulation of Buhrman–Helsen–Weggemans `Remark 1`, p. 12):
+## Model and Main Result
 
-1. **`Claim.uniform_nonadaptive_qpcp_strong_error_reduction`**: every promise problem in
-   `UniformNonAdaptiveQPCP M q (fun _ => c) (fun _ => s)` lies in
-   `UniformNonAdaptiveQPCP M q_max (fun _ => 1 - ε_c) (fun _ => ε_s)` with unchanged witness-size
-   function `M` and *linear-in-`q`* query budget
-   `q_max ≤ q * (256 / ((c - s)^2 * ε_c) + 32768 * (1 + log(1 / ε_s)) / (c - s)^3)`,
-   removing the near-perfect completeness restriction `c = 1 - 2^{-Ω(n)}` of `BHW25` `Claim 1`
-   while retaining exponential soundness decay in the query-expansion factor `q_max / q`.
-2. **`Claim.uniform_adaptive_qpcp_strong_error_reduction`**: every promise problem in
-   `UniformAdaptiveQPCP M q (fun _ => c) (fun _ => s)` lies in
-   `UniformNonAdaptiveQPCP M q_max (fun _ => 1 - ε_c) (fun _ => ε_s)` with unchanged witness-size
-   function `M` and non-adaptive query budget
-   `q_max ≤ q * (256 * 4^q / ((c - s)^2 * ε_c) + 32768 * 8^q * (1 + log(1 / ε_s)) / (c - s)^3)`,
-   simultaneously resolving strong error reduction for general adaptive quantum PCPs and
-   eliminating both the `R · M` witness blowup and the randomized quantum reduction of `BHW25`
-   `Theorem 3`.
+Following `Remark 1` (p. 12) of Buhrman–Helsen–Weggemans (and matching the per-instance circuit
+convention of `TruthMines.PerfectCompletenessQPCP`), we model polynomial-time uniform verifiers via
+a deterministic polynomial-time finite-stack Turing machine (`FinStackTM2ComputableInPolyTime`) that
+maps each classical bitstring `x : List Bool` to a hardcoded-input circuit over the exact elementary
+universal gate set `UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}` (rather than a single
+length-indexed circuit over an arbitrary universal gate set reading `x` from an input register).
+
+`Claim.uniform_qpcp_witness_preserving_strong_error_reduction` provides an explicit deterministic
+polynomial-time `FinTM2` verifier-to-verifier compiler transforming any `P`-uniform `q`-query
+adaptive quantum PCP family `gen` (`1 ≤ q`) with polynomial-time rational completeness/soundness
+brackets `s(x) < c(x)` (`p_s_num, p_c_num, p_den : Polynomial ℕ`) and target error schedules
+`ε_c(x) = ((p_c_err(|x|) : ℝ) + 2)⁻¹` and `ε_s(x) = exp(-((p_s_exp(|x|) : ℝ) + 1))` into a
+`P`-uniform non-adaptive family `genNA` such that for every instance `x`:
+
+1. **Exact witness-length preservation:** `(genNA x).M = (gen x).M`, with duplicate-free in-range
+   queries `(genNA x).ValidDistinctQueriesNA` (`(genNA x).q' ≤ (gen x).M`);
+2. **Simultaneous query bound:**
+   `((genNA x).q' : ℝ) ≤ q · (1024 · 2^q / ((c(x) - s(x))^2 · ε_c(x)) + 2048 · 4^q · (1 + log(1 / ε_s(x))) / (c(x) - s(x))^3)`,
+   exhibiting polynomial completeness decay `1 - c'(x) = O(q / q'(x))` (reflecting the `Θ(1/√R)`
+   eigenbasis rotation of the empirical Hamiltonian rather than `Claim 1`'s `1 - 2^{-Ω(n)}`
+   near-perfect-completeness regime) alongside *exponential* soundness decay
+   `ε_s(x) = 2^{-Ω(q'(x) / q)}` with `4^q` query scaling in `q`;
+3. **Single shared pure honest witness:** whenever `gen x` accepts some mixed state with probability
+   at least `c_in x ≥ c(x)`, a *single* `(gen x).M`-qubit pure state `|ψ*⟩⟨ψ*|` is simultaneously
+   accepted by `gen x` with probability `≥ c_in x` and by `genNA x` with probability
+   `≥ 1 - ε_c(x)`;
+4. **Universal mixed-state soundness and Marriott–Watrous sub-`2^{-M(x)}` regime:** whenever `gen x`
+   has soundness `≤ s_in x ≤ s(x)`, `genNA x` accepts every `(genNA x).M`-qubit mixed state with
+   probability `≤ ε_s(x)`. In particular:
+   * for degree-0 constant schedules `(p_s_num, p_c_num, p_den, p_c_err, p_s_exp)`, `(genNA x).q'`
+     is bounded by a fixed constant `q_max = O(1)` independent of `|x|` on an unchanged `M(x)`-qubit
+     witness;
+   * for `p_s_exp = pM + C 2` and `p_c_err = C 1`, soundness drops to
+     `e^{-(pM(|x|) + 3)} ≤ e^{-(M(x) + 3)} < (1/6) · 2^{-M(x)}` on an unchanged `M(x)`-qubit
+     witness (`(genNA x).q' ≤ M(x)`), so the *witness-free maximally mixed state*
+     `DensityMatrix.uniform (QubitBasis (genNA x).M)` is accepted with probability
+     `≥ (2/3) · 2^{-M(x)}` on YES instances versus `< (1/6) · 2^{-M(x)}` on NO instances—a
+     witness-preserving payoff unattainable via `BHW25` `Lemma 2` parallel repetition.
 -/
 
 @[expose] public section
@@ -93,6 +117,8 @@ abbrev QubitBasis (n : ℕ) : Type := Fin n → Bool
 
 /-- All-zero computational basis state `|0⋯0⟩` on `n` qubits. -/
 def zeroQubits (n : ℕ) : QubitBasis n := fun _ => false
+
+instance instInhabitedQubitBasis (n : ℕ) : Inhabited (QubitBasis n) := ⟨zeroQubits n⟩
 
 /-- Little-endian natural-number decoding of an `L`-qubit computational basis string. -/
 def bitVecToNat {L : ℕ} (b : QubitBasis L) : ℕ :=
@@ -128,7 +154,6 @@ def prefixWires {t t' M : ℕ} (h : t ≤ t') (wires : Fin t' ↪ Fin M) : Fin t
   ⟨fun a => wires ⟨a.val, Nat.lt_of_lt_of_le a.isLt h⟩, fun a b hab => by
     have h' := wires.injective hab
     exact Fin.ext (Fin.mk.inj h')⟩
-
 /-! ## Elementary Universal Gate Set `UnivGate` and Flat `CircuitSym` Serialization -/
 
 /-- Exact elementary universal quantum gate set `{H, S, S†, T, T†, X, Z, CNOT, Toffoli}` on `N`
@@ -198,6 +223,13 @@ inductive CircuitSym : Type
   | opCNOT
   | opToffoli
   deriving DecidableEq, Repr
+
+instance instInhabitedCircuitSym : Inhabited CircuitSym := ⟨.sep⟩
+
+instance instFintypeCircuitSym : Fintype CircuitSym where
+  elems := {.tick, .sep, .stageSep, .opH, .opS, .opSdg, .opT, .opTdg, .opX, .opZ, .opCNOT,
+    .opToffoli}
+  complete x := by cases x <;> simp
 
 /-- Unary natural-number field `1^n,` in `CircuitSym`. -/
 def encodeNatField (n : ℕ) : List CircuitSym :=
@@ -440,120 +472,85 @@ def GateNonAdaptiveVerifier.acceptProbNA (D : GateNonAdaptiveVerifier)
     let A := naOutcomeOp D J true
     (Aᴴ * A * ξ.mat).trace.re
 
-/-! ## Promise Problems, Witness-Indexed Uniform `QPCP` Classes, and Main Claims -/
+/-! ## Main Theorem Statement: Witness-Preserving Strong Error Reduction & Single-Witness Compiler -/
 
-/-- A promise problem over an instance alphabet `X` with disjoint YES and NO sets. -/
-structure PromiseProblem (X : Type*) where
-  yes : Set X
-  no : Set X
-  disjoint : Disjoint yes no
+/-- **Witness-Preserving Strong Error Reduction and Single-Witness Non-Adaptive Compiler for
+General Imperfect-Completeness Quantum PCPs** (addressing Buhrman, Helsen, and Weggemans, *Quantum*
+**9**, 1791 (2025), `arXiv:2403.04841v3`, Section 1.4, *"Strong error reduction"*, p. 9, in the
+per-instance `UnivGate` uniformity model of `Remark 1`, p. 12):
 
-/-- **Witness-Length-Indexed `P`-Uniform Adaptive Quantum PCP Class**
-(`QPCP[1, q, c, s]` with per-instance proof length `M x`, Buhrman–Helsen–Weggemans Definitions 4 &
-5 and Remark 1, pp. 12–13): a deterministic polynomial-time `FinTM2` maps each classical input
-`x : List Bool` to a `q`-query `UnivGate` adaptive verifier `gen x` on `M x` quantum proof qubits
-with polynomial register and gate bounds in `x.length`, duplicate-free queries, completeness `c x`,
-and soundness `s x` against all `M x`-qubit mixed quantum states. -/
-def UniformAdaptiveQPCP (M : List Bool → ℕ) (q : ℕ) (c s : List Bool → ℝ)
-    (P : PromiseProblem (List Bool)) : Prop :=
-  ∃ (pM pw pL pGates : Polynomial ℕ) (gen : List Bool → GateAdaptiveVerifier q),
+Given any query count `1 ≤ q`, any polynomial-time rational completeness and soundness threshold
+schedules `c(n) = p_c_num(n) / p_den(n)` and `s(n) = p_s_num(n) / p_den(n)` with
+`p_s_num(n) < p_c_num(n) ≤ p_den(n)`, any target completeness error schedule
+`ε_c(n) = ((p_c_err(n) : ℝ) + 2)⁻¹` and exponential target soundness schedule
+`ε_s(n) = exp(-((p_s_exp(n) : ℝ) + 1))`, and any deterministic polynomial-time `FinTM2`-computable
+family `gen : List Bool → GateAdaptiveVerifier q` with polynomial proof, workspace, index, and gate
+bounds `(pM, pw, pL, pGates)` and duplicate-free queries, there exists an injective-encoded,
+deterministic polynomial-time `FinTM2`-computable non-adaptive verifier family
+`genNA : List Bool → GateNonAdaptiveVerifier` with polynomial bounds `(pw', pL', pGates')` such that
+for every classical instance `x : List Bool` (writing `n = x.length`):
+
+* `(genNA x).M = (gen x).M` and `(genNA x).ValidDistinctQueriesNA` (preserving the exact quantum
+  witness size with `(genNA x).q' ≤ (gen x).M`);
+* `((genNA x).q' : ℝ) ≤ q · (1024 · 2^q / ((c(n) - s(n))^2 · ε_c(n)) + 2048 · 4^q · (1 + log(1 / ε_s(n))) / (c(n) - s(n))^3)`
+  (which is bounded by a constant `q_max = O(1)` independent of `n` whenever all schedule
+  polynomials have degree `0`, and remains `≤ (gen x).M` even when `ε_s(n) = e^{-(pM(n) + 3)} < (1/6) · 2^{-(gen x).M}`);
+* **Honest witness preservation & witness-free maximally-mixed lower bound:** whenever `gen x`
+  accepts some `(gen x).M`-qubit mixed state with probability `≥ c_in x ≥ c(n)`, there exists a
+  *single* `(gen x).M`-qubit unit pure state `|ψ⟩⟨ψ|` accepted by `gen x` with probability
+  `≥ c_in x` and simultaneously accepted by `genNA x` with probability `≥ 1 - ε_c(n)`, and the
+  witness-free maximally mixed state `DensityMatrix.uniform (QubitBasis (genNA x).M)` is accepted
+  by `genNA x` with probability `≥ (1 - ε_c(n)) / 2^{(genNA x).M}`;
+* **Universal mixed-state soundness:** whenever `gen x` accepts all `(gen x).M`-qubit mixed states
+  with probability `≤ s_in x ≤ s(n)`, `genNA x` accepts every `(genNA x).M`-qubit mixed state
+  (including `DensityMatrix.uniform (QubitBasis (genNA x).M)`) with probability `≤ ε_s(n)`. -/
+def Claim.uniform_qpcp_witness_preserving_strong_error_reduction : Prop :=
+  ∀ (q : ℕ)
+    (p_s_num p_c_num p_den p_c_err p_s_exp : Polynomial ℕ)
+    (c_in s_in : List Bool → ℝ)
+    (pM pw pL pGates : Polynomial ℕ)
+    (gen : List Bool → GateAdaptiveVerifier q),
+    1 ≤ q →
+    (∀ n : ℕ, p_s_num.eval n < p_c_num.eval n ∧ p_c_num.eval n ≤ p_den.eval n) →
     Nonempty (FinStackTM2ComputableInPolyTime (id : List Bool → List Bool)
-      encodeGateAdaptive gen) ∧
+      encodeGateAdaptive gen) →
     (∀ x : List Bool,
-      (gen x).M = M x ∧
-      M x ≤ pM.eval x.length ∧
+      s_in x ≤ ((p_s_num.eval x.length : ℕ) : ℝ) / ((p_den.eval x.length : ℕ) : ℝ) ∧
+      ((p_c_num.eval x.length : ℕ) : ℝ) / ((p_den.eval x.length : ℕ) : ℝ) ≤ c_in x ∧
+      (gen x).M ≤ pM.eval x.length ∧
       (gen x).w ≤ pw.eval x.length ∧
       (gen x).L ≤ pL.eval x.length ∧
-      totalStageGates (gen x) ≤ pGates.eval x.length) ∧
-    (∀ x : List Bool, (gen x).ValidDistinctQueries) ∧
-    (∀ x ∈ P.yes, ∃ ξ : DensityMatrix (QubitBasis (gen x).M),
-      c x ≤ (gen x).acceptProb ξ) ∧
-    (∀ x ∈ P.no, ∀ ξ : DensityMatrix (QubitBasis (gen x).M),
-      (gen x).acceptProb ξ ≤ s x)
-
-/-- **Witness-Length-Indexed `P`-Uniform Non-Adaptive Quantum PCP Class**
-(`QPCP_NA[1, q_max, c', s']` with per-instance proof length `M x`, Buhrman–Helsen–Weggemans
-Definitions 4a & 5a and Remark 1, pp. 12–13): a deterministic polynomial-time `FinTM2` maps each
-classical input `x : List Bool` to a non-adaptive `UnivGate` verifier `genNA x` on `M x` quantum
-proof qubits making at most `q_max` simultaneous duplicate-free queries, with polynomial register
-and gate bounds in `x.length`, completeness `c' x`, and soundness `s' x` against all `M x`-qubit
-mixed quantum states. -/
-def UniformNonAdaptiveQPCP (M : List Bool → ℕ) (q_max : ℕ) (c' s' : List Bool → ℝ)
-    (P : PromiseProblem (List Bool)) : Prop :=
-  ∃ (pM pw' pL' pGates' : Polynomial ℕ) (genNA : List Bool → GateNonAdaptiveVerifier),
-    Nonempty (FinStackTM2ComputableInPolyTime (id : List Bool → List Bool)
-      encodeGateNonAdaptive genNA) ∧
-    (∀ x : List Bool,
-      (genNA x).M = M x ∧
-      (genNA x).q' ≤ q_max ∧
-      M x ≤ pM.eval x.length ∧
-      (genNA x).w' ≤ pw'.eval x.length ∧
-      (genNA x).L' ≤ pL'.eval x.length ∧
-      (genNA x).selectGates.length + (genNA x).verifyGates.length ≤ pGates'.eval x.length) ∧
-    (∀ x : List Bool, (genNA x).ValidDistinctQueriesNA) ∧
-    (∀ x ∈ P.yes, ∃ ξ : DensityMatrix (QubitBasis (genNA x).M),
-      c' x ≤ (genNA x).acceptProbNA ξ) ∧
-    (∀ x ∈ P.no, ∀ ξ : DensityMatrix (QubitBasis (genNA x).M),
-      (genNA x).acceptProbNA ξ ≤ s' x)
-
-/-- **Witness-Preserving Strong Error Reduction for General Non-Adaptive Quantum PCPs**
-(resolving Buhrman, Helsen, and Weggemans, *Quantum* **9**, 1791 (2025), `arXiv:2403.04841v3`,
-Section 1.4, *"Strong error reduction"*, p. 9, for `QPCP_NA` and removing the near-perfect
-completeness restriction `c = 1 - 2^{-Ω(n)}` of `Claim 1`, p. 14): for every query bound `1 ≤ q`,
-every completeness/soundness pair `0 ≤ s < c ≤ 1`, every target completeness error `0 < ε_c < 1`
-and target soundness error `0 < ε_s < 1`, every per-instance witness-length function
-`M : List Bool → ℕ`, and every bitstring promise problem `P`, membership in
-`UniformNonAdaptiveQPCP M q (fun _ => c) (fun _ => s) P` implies membership in
-`UniformNonAdaptiveQPCP M q_max (fun _ => 1 - ε_c) (fun _ => ε_s) P` with *unchanged* per-instance
-witness length `M` and *linear-in-`q`* simultaneous query budget `q_max` exhibiting exponential
-soundness decay in `q_max / q`. -/
-def Claim.uniform_nonadaptive_qpcp_strong_error_reduction : Prop :=
-  ∀ (q : ℕ) (c s ε_c ε_s : ℝ) (M : List Bool → ℕ) (P : PromiseProblem (List Bool)),
-    1 ≤ q →
-    0 ≤ s →
-    s < c →
-    c ≤ 1 →
-    0 < ε_c →
-    ε_c < 1 →
-    0 < ε_s →
-    ε_s < 1 →
-    UniformNonAdaptiveQPCP M q (fun _ => c) (fun _ => s) P →
-    ∃ q_max : ℕ,
-      (q_max : ℝ) ≤
-        (q : ℝ) *
-          (256 / ((c - s) ^ 2 * ε_c) +
-            32768 * (1 + Real.log (1 / ε_s)) / (c - s) ^ 3) ∧
-      UniformNonAdaptiveQPCP M q_max (fun _ => 1 - ε_c) (fun _ => ε_s) P
-
-/-- **Witness-Preserving Strong Error Reduction and Single-Witness Non-Adaptive Simulation for
-General Adaptive Quantum PCPs** (resolving Buhrman, Helsen, and Weggemans, *Quantum* **9**, 1791
-(2025), `arXiv:2403.04841v3`, Section 1.4, *"Strong error reduction"*, p. 9, in the general
-adaptive setting and strengthening `Theorem 3`, pp. 30–31, by preserving the exact per-instance
-quantum proof length `M` without `R`-fold witness blowup, replacing `Algorithm 1`'s randomized
-quantum reduction by deterministic polynomial-time `FinTM2` compilation, and boosting `(c, s)` to
-arbitrary `(1 - ε_c, ε_s)`): for every query count `1 ≤ q`, every completeness/soundness pair
-`0 ≤ s < c ≤ 1`, every target completeness error `0 < ε_c < 1` and target soundness error
-`0 < ε_s < 1`, every per-instance witness-length function `M : List Bool → ℕ`, and every bitstring
-promise problem `P`, membership in `UniformAdaptiveQPCP M q (fun _ => c) (fun _ => s) P` implies
-membership in `UniformNonAdaptiveQPCP M q_max (fun _ => 1 - ε_c) (fun _ => ε_s) P` with *unchanged*
-per-instance witness length `M`. -/
-def Claim.uniform_adaptive_qpcp_strong_error_reduction : Prop :=
-  ∀ (q : ℕ) (c s ε_c ε_s : ℝ) (M : List Bool → ℕ) (P : PromiseProblem (List Bool)),
-    1 ≤ q →
-    0 ≤ s →
-    s < c →
-    c ≤ 1 →
-    0 < ε_c →
-    ε_c < 1 →
-    0 < ε_s →
-    ε_s < 1 →
-    UniformAdaptiveQPCP M q (fun _ => c) (fun _ => s) P →
-    ∃ q_max : ℕ,
-      (q_max : ℝ) ≤
-        (q : ℝ) *
-          (256 * (4 : ℝ) ^ q / ((c - s) ^ 2 * ε_c) +
-            32768 * (8 : ℝ) ^ q * (1 + Real.log (1 / ε_s)) / (c - s) ^ 3) ∧
-      UniformNonAdaptiveQPCP M q_max (fun _ => 1 - ε_c) (fun _ => ε_s) P
+      totalStageGates (gen x) ≤ pGates.eval x.length ∧
+      (gen x).ValidDistinctQueries) →
+    ∃ (pw' pL' pGates' : Polynomial ℕ) (genNA : List Bool → GateNonAdaptiveVerifier),
+      Function.Injective (@encodeGateAdaptive q) ∧
+      Function.Injective encodeGateNonAdaptive ∧
+      Nonempty (FinStackTM2ComputableInPolyTime (id : List Bool → List Bool)
+        encodeGateNonAdaptive genNA) ∧
+      ∀ x : List Bool,
+        let c_x : ℝ := ((p_c_num.eval x.length : ℕ) : ℝ) / ((p_den.eval x.length : ℕ) : ℝ)
+        let s_x : ℝ := ((p_s_num.eval x.length : ℕ) : ℝ) / ((p_den.eval x.length : ℕ) : ℝ)
+        let ε_c : ℝ := (((p_c_err.eval x.length : ℕ) : ℝ) + 2)⁻¹
+        let ε_s : ℝ := Real.exp (- (((p_s_exp.eval x.length : ℕ) : ℝ) + 1))
+        (genNA x).M = (gen x).M ∧
+        (genNA x).ValidDistinctQueriesNA ∧
+        (genNA x).w' ≤ pw'.eval x.length ∧
+        (genNA x).L' ≤ pL'.eval x.length ∧
+        (genNA x).selectGates.length + (genNA x).verifyGates.length ≤ pGates'.eval x.length ∧
+        ((genNA x).q' : ℝ) ≤
+          (q : ℝ) *
+            (1024 * (2 : ℝ) ^ q / ((c_x - s_x) ^ 2 * ε_c) +
+              2048 * (4 : ℝ) ^ q * (1 + Real.log (1 / ε_s)) / (c_x - s_x) ^ 3) ∧
+        ((∃ ξ : DensityMatrix (QubitBasis (gen x).M), c_in x ≤ (gen x).acceptProb ξ) →
+          (∃ (ψ : QubitBasis (gen x).M → ℂ) (hψ : ∑ i, ‖ψ i‖ ^ 2 = 1),
+            c_in x ≤ (gen x).acceptProb (DensityMatrix.pureVec hψ) ∧
+            ∀ hM : (genNA x).M = (gen x).M,
+              1 - ε_c ≤ (genNA x).acceptProbNA (hM ▸ DensityMatrix.pureVec hψ)) ∧
+          (1 - ε_c) / (2 : ℝ) ^ (genNA x).M ≤
+            (genNA x).acceptProbNA (DensityMatrix.uniform (QubitBasis (genNA x).M))) ∧
+        ((∀ ξ : DensityMatrix (QubitBasis (gen x).M), (gen x).acceptProb ξ ≤ s_in x) →
+          ∀ ξ' : DensityMatrix (QubitBasis (genNA x).M),
+            (genNA x).acceptProbNA ξ' ≤ ε_s)
 
 end TruthMines.Results.StrongErrorReductionQPCP
 end
