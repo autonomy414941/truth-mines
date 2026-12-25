@@ -4,6 +4,8 @@ module
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.UnitaryCommutant
 public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Topology.Algebra.Star.Unitary
+public import Mathlib.Topology.Instances.Matrix
 
 /-! # Normalized Haar probability on the full unitary group
 
@@ -49,9 +51,6 @@ instance instCompactSpaceUN (N : ℕ) [NeZero N] : CompactSpace (UN N) := by
   have hc := isCompact_univ.image (continuous_phaseTimesSUN (N:=N))
   rw [Set.image_univ,Set.range_eq_univ.mpr (phaseTimesSUN_surjective (NeZero.pos N))] at hc
   exact ⟨hc⟩
-
-instance instIsTopologicalGroupUN (N : ℕ) : IsTopologicalGroup (UN N) where
-  continuous_inv := continuous_induced_rng.mpr continuous_subtype_val.star
 
 noncomputable instance instMeasurableSpaceUN (N : ℕ) : MeasurableSpace (UN N) :=
   borel (UN N)

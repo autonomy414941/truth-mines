@@ -58,6 +58,17 @@ theorem sum_schurExponent (s : SchurPartition N) :
   congr 1
   exact Fintype.sum_equiv Fin.revPerm _ _ fun _ => rfl
 
+/-- The product of shifted exponent factorials does not depend on
+the choice of ascending or descending enumeration. -/
+theorem schur_degree_factorials (s : SchurPartition N) :
+    (∏ i : Fin N, ((s.val i+descentExponents i).factorial:ℂ)) =
+      ∏ i : Fin N, ((schurExponent s i).factorial:ℂ) := by
+  apply Fintype.prod_equiv Fin.revPerm
+  intro i
+  simp only [schurExponent,Fin.revPerm_apply,Fin.rev_rev,descentExponents,Fin.val_rev]
+  congr 2
+  omega
+
 /-- The Vandermonde-over-factorials coefficient in the classical
 exponential Schur series. -/
 def schurTaylorWeight (s : SchurPartition N) : ℂ :=
@@ -229,12 +240,8 @@ private theorem det_shiftedExpCoeff {t : ℂ} (ht : t≠0) (s : SchurPartition N
       (fun i : Fin N => (schurExponent s i:ℂ)) (fun i => descPochhammer ℂ i.val)
       (fun i => descPochhammer_natDegree ℂ i.val) (fun i => monic_descPochhammer ℂ i.val)).symm
   have hf : (∏ i : Fin N, ((k i).factorial:ℂ)) =
-      ∏ i : Fin N, ((schurExponent s i).factorial:ℂ) := by
-    apply Fintype.prod_equiv Fin.revPerm
-    intro i
-    simp only [k,schurExponent,Fin.revPerm_apply,Fin.rev_rev,descentExponents,Fin.val_rev]
-    congr 2
-    omega
+      ∏ i : Fin N, ((schurExponent s i).factorial:ℂ) :=
+    schur_degree_factorials s
   change (Matrix.of fun i j : Fin N => shiftedExpCoeff t (descentExponents i) (k j)).det = _
   rw [hM,Matrix.det_mul,Matrix.det_mul,Matrix.det_diagonal,Matrix.det_diagonal,hv,
     Finset.prod_inv_distrib,Finset.prod_div_distrib,Finset.prod_pow_eq_pow_sum,
@@ -333,7 +340,7 @@ theorem hasSum_exp_schur (t : ℂ) (ht : t≠0) (z : Fin N → ℂ) :
       atTop (𝓝 (∑' s : SchurPartition N, F s z)) := by
     apply tendsto_tsum_of_dominated_convergence hM
     · intro s
-      exact tendsto_const_nhds.mul (((continuous_mvEval (schurPolynomial s)).tendsto z).comp hxt)
+      exact tendsto_const_nhds.mul (((MvPolynomial.continuous_eval (schurPolynomial s)).tendsto z).comp hxt)
     · exact Filter.Eventually.of_forall fun m s => hb s (xm m) (hxm m)
   have hseq (m : ℕ) : (∑' s : SchurPartition N, F s (xm m)) =
       Complex.exp (t*∑ i,xm m i) := (exp_schur_injective t ht _ (hinj m)).tsum_eq

@@ -6,7 +6,7 @@ import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Topology.Algebra.MvPolynomial
 import TruthMines.Core.LinearAlgebra.Matrix.InfiniteCauchyBinet
 import TruthMines.Core.Analysis.FiniteProductSum
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -285,22 +285,6 @@ end CauchyDeterminant
 
 section SchurAnalytic
 
-theorem continuous_mvEval {n : ℕ} (p : MvPolynomial (Fin n) ℂ) :
-    Continuous (fun x : Fin n → ℂ => MvPolynomial.eval x p) := by
-  induction p using MvPolynomial.induction_on with
-  | C a =>
-    simpa only [MvPolynomial.eval_C] using (continuous_const : Continuous fun _ : Fin n → ℂ => a)
-  | add p q hp hq =>
-    have heq : (fun x : Fin n → ℂ => MvPolynomial.eval x (p + q)) =
-        (fun x => MvPolynomial.eval x p) + (fun x => MvPolynomial.eval x q) :=
-      funext fun x => map_add (MvPolynomial.eval x) p q
-    rw [heq]; exact hp.add hq
-  | mul_X p i hp =>
-    have heq : (fun x : Fin n → ℂ => MvPolynomial.eval x (p * MvPolynomial.X i)) =
-        (fun x => MvPolynomial.eval x p) * (fun x => x i) :=
-      funext fun x => by rw [map_mul, MvPolynomial.eval_X]; rfl
-    rw [heq]; exact hp.mul (continuous_apply i)
-
 private theorem sign_revPerm_mul_self (n : ℕ) :
     ((Equiv.Perm.sign (Fin.revPerm (n := n)) : ℤ) : ℂ) *
       ((Equiv.Perm.sign (Fin.revPerm (n := n)) : ℤ) : ℂ) = 1 := by
@@ -474,7 +458,7 @@ theorem eval_schurPolynomial_scale {n : ℕ} (s : SchurPartition n)
     · subst ht
       have hcontL : Continuous (fun w : ℂ =>
           MvPolynomial.eval (fun i => w * x i) (schurPolynomial s)) :=
-        (continuous_mvEval (schurPolynomial s)).comp
+        (MvPolynomial.continuous_eval (schurPolynomial s)).comp
           (continuous_pi fun i => continuous_id.mul continuous_const)
       have hcontR : Continuous (fun w : ℂ =>
           w ^ (∑ i : Fin n, s.val i) * MvPolynomial.eval x (schurPolynomial s)) :=
@@ -525,12 +509,12 @@ theorem eval_schurPolynomial_scale {n : ℕ} (s : SchurPartition n)
     (lt_add_one r)
   have hL : Tendsto (fun m => MvPolynomial.eval (fun i => t * xm m i) (schurPolynomial s))
       atTop (𝓝 (MvPolynomial.eval (fun i => t * x i) (schurPolynomial s))) :=
-    ((continuous_mvEval (schurPolynomial s)).comp
+    ((MvPolynomial.continuous_eval (schurPolynomial s)).comp
       (continuous_pi fun i => continuous_const.mul (continuous_apply i))).tendsto x |>.comp hxm_tend
   have hR : Tendsto (fun m => t ^ (∑ i : Fin n, s.val i) *
       MvPolynomial.eval (xm m) (schurPolynomial s))
       atTop (𝓝 (t ^ (∑ i : Fin n, s.val i) * MvPolynomial.eval x (schurPolynomial s))) :=
-    tendsto_const_nhds.mul ((continuous_mvEval (schurPolynomial s)).tendsto x |>.comp hxm_tend)
+    tendsto_const_nhds.mul ((MvPolynomial.continuous_eval (schurPolynomial s)).tendsto x |>.comp hxm_tend)
   exact tendsto_nhds_unique hL (hR.congr fun m => (hpoly (xm m) (hxm_inj m)).symm)
 
 private theorem norm_le_of_torus_bound {n : ℕ} (p : MvPolynomial (Fin n) ℂ)
@@ -1004,8 +988,8 @@ theorem cauchy_schur_hasSum {n : ℕ} (x y : Fin n → ℂ) (t : ℂ)
       ((summable_schurPartition_pow (n := n) (mul_nonneg hR₁_pos.le hR₂_pos.le) hprod).mul_left
         (C₁ * C₂))
     · intro s
-      exact (((continuous_mvEval (schurPolynomial s)).tendsto x').comp hxm_tend).mul
-        (((continuous_mvEval (schurPolynomial s)).tendsto y).comp hym_tend)
+      exact (((MvPolynomial.continuous_eval (schurPolynomial s)).tendsto x').comp hxm_tend).mul
+        (((MvPolynomial.continuous_eval (schurPolynomial s)).tendsto y).comp hym_tend)
     · refine Filter.Eventually.of_forall fun m s => ?_
       rw [norm_mul]
       calc ‖MvPolynomial.eval (xm m) (schurPolynomial s)‖ *

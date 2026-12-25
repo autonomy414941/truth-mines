@@ -43,15 +43,6 @@ private theorem sum_descent (N : ℕ) :
   change (∑ i : Fin N, (fun j : ℕ => j) i.val) = _
   rw [Fin.sum_univ_eq_sum_range (fun j : ℕ => j), Finset.sum_range_id]
 
-private theorem schur_degree_factorials (s : SchurPartition N) :
-    (∏ i : Fin N, ((s.val i+descentExponents i).factorial:ℂ)) =
-      ∏ i : Fin N, ((schurExponent s i).factorial:ℂ) := by
-  apply Fintype.prod_equiv Fin.revPerm
-  intro i
-  simp only [schurExponent,Fin.revPerm_apply,Fin.rev_rev,descentExponents,Fin.val_rev]
-  congr 2
-  omega
-
 open scoped Matrix.Norms.L2Operator in
 private theorem hasSum_integralSchur (hN : 0<N) (t : ℂ) (ht : t≠0) (x y : Fin N → ℂ) :
     HasSum (fun s : SchurPartition N =>
