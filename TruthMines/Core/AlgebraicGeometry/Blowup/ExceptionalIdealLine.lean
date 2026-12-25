@@ -88,6 +88,15 @@ private theorem isIso_basisKernelLift : IsIso (basisKernelLift B hB f g im) := b
   intro V
   have hα : IsIso α.hom := by rwa [ObjectProperty.isIso_hom_iff]
   exact (NatTrans.isIso_iff_isIso_app α.hom).mp hα (op V)
+
+/-- A morphism into a module sheaf identifies its source with the genuine
+categorical kernel if it does so on sections of every open in a basis. -/
+def moduleIsoKernelOfBasis : M ≅ kernel g :=
+  @asIso _ _ _ _ (basisKernelLift B hB f g im) (isIso_basisKernelLift B hB f g inj im)
+
+@[reassoc] theorem moduleIsoKernelOfBasis_ι :
+    (moduleIsoKernelOfBasis B hB f g inj im).hom ≫ kernel.ι g = f :=
+  kernel.lift_ι _ _ _
 end
 section
 variable {B σ : Type u} [CommRing B] [SetLike σ B] [AddSubgroupClass σ B] (G : ℕ → σ)
@@ -428,11 +437,9 @@ private theorem affine_actual_kernel (i : ChartBasis I) :
 /-- Canonical identification O(1) = O(-E) as genuine module sheaves of the affine-base
 blowup, over an arbitrary commutative ring and not only on reduced schemes. -/
 def exceptionalIdealIso : ProjTwist.moduleSheaf A 1 ≅ kernel (exceptionalQuotient I) :=
-  @asIso _ _ _ _ (basisKernelLift (basisOpen I) (basis_covers I)
-    (positiveTwistToStructure I) (exceptionalQuotient I) (affine_actual_kernel I))
-    (isIso_basisKernelLift (basisOpen I) (basis_covers I)
-      (positiveTwistToStructure I) (exceptionalQuotient I)
-      (fun i ↦ (linear_on_basis I i).1) (affine_actual_kernel I))
+  moduleIsoKernelOfBasis (basisOpen I) (basis_covers I)
+    (positiveTwistToStructure I) (exceptionalQuotient I)
+    (fun i ↦ (linear_on_basis I i).1) (affine_actual_kernel I)
 
 theorem exceptionalIdealIso_ι : (exceptionalIdealIso I).hom ≫ kernel.ι (exceptionalQuotient I) =
     positiveTwistToStructure I := kernel.lift_ι _ _ _
