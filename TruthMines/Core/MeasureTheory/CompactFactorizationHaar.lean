@@ -13,7 +13,7 @@ set_option autoImplicit false
 open MeasureTheory MeasureTheory.Measure Set Topology Function
 open scoped ENNReal Pointwise
 
-namespace TruthMines.Core.HaarFactorization
+namespace TruthMines.Core.MeasureTheory.HaarFactorization
 
 variable {P X : Type*}
   [Group P] [TopologicalSpace P] [IsTopologicalGroup P] [T2Space P]
@@ -228,4 +228,4 @@ theorem compactFactorization_measure_eq_smul (H K : Subgroup G)
 
 end CompactProduct
 
-end TruthMines.Core.HaarFactorization
+end TruthMines.Core.MeasureTheory.HaarFactorization
