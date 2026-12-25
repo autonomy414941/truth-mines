@@ -82,10 +82,11 @@ noncomputable def mirabolicLeviUnipotent (n : ℕ) (F : Type*) [Field F] :
 
 /-- Two covariant functions on the genuine mirabolic with the same
 restriction to the Levi agree on the entire group. -/
-theorem eq_of_mirabolic_covariant_eq_levi (χ : Gn.N (n + 1) F →* ℂˣ)
-    {f g : mirabolicSubgroup (n + 1) F → ℂ}
-    (hf : ∀ u p, f (mirabolicUnipotentInclusion n F u * p) = (χ u).val * f p)
-    (hg : ∀ u p, g (mirabolicUnipotentInclusion n F u * p) = (χ u).val * g p)
+theorem eq_of_mirabolic_covariant_eq_levi {W : Type*} [AddCommGroup W] [Module ℂ W]
+    (χ : Gn.N (n + 1) F →* ℂˣ)
+    {f g : mirabolicSubgroup (n + 1) F → W}
+    (hf : ∀ u p, f (mirabolicUnipotentInclusion n F u * p) = (χ u).val • f p)
+    (hg : ∀ u p, g (mirabolicUnipotentInclusion n F u * p) = (χ u).val • g p)
     (h : ∀ A, f (mirabolicLevi n F A) = g (mirabolicLevi n F A)) : f = g := by
   funext p
   obtain ⟨b, hb⟩ := mirabolic_eq_column_mul_levi p

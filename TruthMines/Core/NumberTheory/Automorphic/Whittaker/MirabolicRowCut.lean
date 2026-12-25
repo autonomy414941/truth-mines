@@ -48,16 +48,16 @@ theorem continuous_scaledMirabolicColumn (m : ℕ) (c : Fv) :
   change Continuous (fun b : Fin m → Ov => c * (b i : Fv))
   exact continuous_const.mul (continuous_subtype_val.comp (continuous_apply i))
 
-variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+variable {V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
 
 /-- At a genuine Levi matrix A, the last-column character is indexed
 by the last row of A. -/
 theorem mirabolicWhittakerEvaluation_scaledColumn
     (ρ : Representation ℂ (mirabolicSubgroup (n + 2) Fv) V)
-    (l : V →ₗ[ℂ] ℂ) (hl : IsMirabolicWhittakerFunctional v ρ l)
+    (l : V →ₗ[ℂ] W) (hl : IsMirabolicWhittakerFunctional v ρ l)
     (c : Fv) (b : Multiplicative (Fin (n + 1) → Ov)) (w : V) (A : Gn (n + 1) Fv) :
     mirabolicWhittakerEvaluation v ρ l (ρ (scaledMirabolicColumn v (n + 1) c b) w) A =
-      (integerColumnCharacter v c (lastMatrixRow A) b).val *
+      (integerColumnCharacter v c (lastMatrixRow A) b).val •
         mirabolicWhittakerEvaluation v ρ l w A := by
   let d : Fin (n + 1) → Fv := scaledIntegerColumn v (n + 1) c b.toAdd
   change l (ρ (mirabolicLevi (n + 1) Fv A)
@@ -66,7 +66,7 @@ theorem mirabolicWhittakerEvaluation_scaledColumn
     map_mul, Module.End.mul_apply, ← mirabolicUnipotentInclusion_column]
   rw [hl]
   change (upperUnipotentWhittakerCharacter v (n + 2)
-    (mirabolicColumnUnipotent (n + 1) Fv (Multiplicative.ofAdd (A.val *ᵥ d)))).val *
+    (mirabolicColumnUnipotent (n + 1) Fv (Multiplicative.ofAdd (A.val *ᵥ d)))).val •
       l (ρ (mirabolicLevi (n + 1) Fv A) w) = _
   rw [upperUnipotentWhittakerCharacter_column]
   have he : (A.val *ᵥ d) (Fin.last n) =
@@ -82,7 +82,7 @@ theorem mirabolicWhittakerEvaluation_scaledColumn
 open column-character fiber. -/
 theorem exists_mirabolicWhittaker_row_cut
     (ρ : Representation ℂ (mirabolicSubgroup (n + 2) Fv) V)
-    (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] ℂ) (hl : IsMirabolicWhittakerFunctional v ρ l)
+    (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] W) (hl : IsMirabolicWhittakerFunctional v ρ l)
     (c : Fv) (y : Fin (n + 1) → Fv) (w : V) :
     ∃ z : V, ∀ A : Gn (n + 1) Fv,
       (integerColumnCharacter v c (lastMatrixRow A) = integerColumnCharacter v c y →
@@ -93,7 +93,7 @@ theorem exists_mirabolicWhittaker_row_cut
   let _ : CompactSpace Ov := isCompact_iff_compactSpace.mp hc
   let _ : CompactSpace (Multiplicative (Fin (n + 1) → Ov)) :=
     inferInstanceAs (CompactSpace (Fin (n + 1) → Ov))
-  obtain ⟨z, hz⟩ := exists_compact_character_cut (W := ℂ) ρ hρ
+  obtain ⟨z, hz⟩ := exists_compact_character_cut (W := W) ρ hρ
     (scaledMirabolicColumn v (n + 1) c) (continuous_scaledMirabolicColumn v (n + 1) c)
     (integerColumnCharacter v c y) (integerColumnCharacter_kernel_open v c y) w
   refine ⟨z, fun A => ?_⟩
@@ -102,7 +102,6 @@ theorem exists_mirabolicWhittaker_row_cut
     (fun b x => by
       change mirabolicWhittakerEvaluation v ρ l (ρ (scaledMirabolicColumn v (n + 1) c b) x) A =
         (integerColumnCharacter v c (lastMatrixRow A) b).val • mirabolicWhittakerEvaluation v ρ l x A
-      rw [smul_eq_mul]
       exact mirabolicWhittakerEvaluation_scaledColumn v ρ l hl c b x A)
 
 end TruthMines.Core.NumberTheory.Automorphic.Whittaker
