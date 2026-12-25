@@ -269,6 +269,13 @@ specialization. The periodic infinite-volume lift stays with the original
 plaquette package. Neither consolidation claims a new mass-gap or
 continuum result.
 
+[`WilsonPolymer/`](WilsonPolymer/README.md) proves the genuine
+four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.
+It connects the exact product link Haar measure to the existing
+abstract Kotecký--Preiss expansion, with a common nonzero complex disk,
+an explicit surface estimate for arbitrary positive anisotropic periods,
+and the exact real-log and unshifted-action normalization.
+
 [`TimeReflectionAction.lean`](TimeReflectionAction.lean) gives the existing
 site-plane time reflection, Wilson action invariance, and even-time half-torus
 split. Both reflection proofs use its single pair of dependent-product
