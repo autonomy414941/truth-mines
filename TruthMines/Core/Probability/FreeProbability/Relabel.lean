@@ -143,6 +143,13 @@ private theorem mapNC_surjective (e : α ↪o β) : Function.Surjective (mapNC (
     (nc_mapPartition_iff e P).1 (by rw [map_preimagePartition]; exact Q.property)
   exact ⟨⟨P,hp⟩,Subtype.ext (map_preimagePartition e Q.val)⟩
 
+theorem mapNC_bijective (e : α ↪o β) : Function.Bijective (mapNC (s:=s) e) :=
+  ⟨mapNC_injective e,mapNC_surjective e⟩
+
+/-- Ordered relabeling is a bijection on noncrossing partitions. -/
+def mapNCEquiv (e : α ↪o β) : NCPartition s ≃ NCPartition (s.map e.toEmbedding) :=
+  Equiv.ofBijective (mapNC e) (mapNC_bijective e)
+
 theorem wordProd_map (e : α ↪o β) (x : β→A) (B : Finset α) :
     wordProd (B.map e.toEmbedding) x=wordProd B (x ∘ e) := by
   unfold wordProd

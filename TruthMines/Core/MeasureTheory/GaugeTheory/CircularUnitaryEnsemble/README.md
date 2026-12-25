@@ -200,3 +200,7 @@ All CUE declarations are in the namespace
   Poincaré Probab. Statist. 36(1) (2000), 71–85, main theorem pp. 73–74,
   equations (1.1)–(1.2),
   [DOI: 10.1016/S0246-0203(00)00116-3](https://doi.org/10.1016/S0246-0203(00)00116-3).
+
+### Semicircle moments
+
+`SemicircleMoments.lean` uses the existing `semicircleHaar` weight and exact rank-one unitary Fourier orthogonality to evaluate every moment. The native real pushforward `semicircleLaw σ` is a probability measure supported in the interval of radius `2 * |σ|`, with all odd moments zero and even moments `catalan m * σ^(2*m)`, including variance `σ²`. This is the moment realization used in the scalar free central limit theorem (Nica–Speicher, Theorem 8.10, and Proposition 2.15).
