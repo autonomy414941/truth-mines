@@ -7,12 +7,9 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSummand
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerPeriod
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.UnramifiedEqualRank
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.RepresentedHermitian
-public import TruthMines.Core.NumberTheory.Automorphic.BaseChange
 public import TruthMines.Core.NumberTheory.Automorphic.SatakeEulerUniqueness
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.CartanBasis
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.AdelicParameter
-public import TruthMines.Core.NumberTheory.Arith.Thesis.L
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 import Mathlib.Analysis.Complex.CauchyIntegral
@@ -29,44 +26,38 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Partial Rankin–Selberg Euler products, Hilbert Schur dichotomy, and Strong Multiplicity One
+# Partial Rankin–Selberg Euler products and Hilbert Schur dichotomy
 
-We establish four main results connecting `Global/RankinSelberg/`,
-`RankinSelberg/UnramifiedEqualRank`, `Global/CompressedCharacter`,
-`Global/CuspidalSummand`, `SatakeEulerUniqueness`, and `Arith/Thesis/L`:
+We establish two foundation components connecting `Global/RankinSelberg/`,
+`RankinSelberg/UnramifiedEqualRank`, `Global/WhittakerPeriod`,
+`Global/CompressedCharacter`, `Global/CuspidalSummand`, and
+`SatakeEulerUniqueness`:
 
 1. **Partial Rankin–Selberg Euler products (`partialRankinSelbergL`):**
-   absolute convergence, nonvanishing, and holomorphy on `Re(s) > σ₀ + τ₀ + 1`
-   via `FinPlace.summable_absNorm` and
-   `Summable.multipliableLocallyUniformlyOn_one_add`; exact identification of
-   each local factor with the normalized unramified equal-rank Rankin–Selberg
-   integral for the restricted `globalGenericChar`; and positivity
-   (`partialRankinSelbergL_self_real_ge_one`) for Hermitian self-pairs using
-   `RankinSelberg.powerTrace`.
+   raw infinite Euler product outside a finite set `S` of finite places,
+   meaningful as an Euler product only in its half-plane of absolute
+   convergence (`Re(s) > σ₀ + τ₀ + 1`) — not a meromorphic continuation
+   (outside convergence, Mathlib's `tprod_eq_one_of_not_multipliable` returns
+   `1`). Within the convergence half-plane we prove absolute convergence,
+   nonvanishing, holomorphy (`FinPlace.summable_absNorm` and
+   `Summable.multipliableLocallyUniformlyOn_one_add`), positivity for Hermitian
+   self-pairs (`partialRankinSelbergL_self_real_ge_one` via
+   `RankinSelberg.powerTrace`), restriction compatibility of
+   `globalGenericChar` with `StandardCharacter.standardGenericCharacter`
+   (`globalGenericChar_comp_placeUnipotentEmbed_eq_standardGeneric`), and
+   matching of each unramified local factor with the normalized local
+   equal-rank Rankin–Selberg integral
+   (`equalRankZeta_unramified_represented`,
+   `partialRankinSelbergL_eq_prod_unramifiedEqualRank`).
 2. **Unconditional Hilbert Schur dichotomy (`cuspidalSummand_unitaryEquiv_or_orthogonal`):**
    any two nonzero closed irreducible `cuspHilbertAction`-invariant subspaces of
    `cuspHilbert μ` are either unitarily equivalent as `AdelicGL (n + 1) K`-representations
-   (sharing identical `IsAdelicSatakeParameter`s at every finite place) or
-   orthogonal in the Petersson inner product.
-3. **Jacquet–Shalika II, Theorem 4.4 pole-contradiction criterion
-   (`cuspidalSummand_equiv_of_euler_factorization`):** combining
-   `cuspPair_self_simplePole`, `cuspPair_entire_of_orthogonal`,
-   `partialRankinSelbergL_eq_of_eq_outside`, and the Hilbert Schur dichotomy,
-   agreement of unramified Satake parameters outside a finite set together with
-   meromorphic Euler factorization at `s = 1` forces unitary equivalence (and
-   hence equality of Satake parameters at all unramified finite places).
-4. **Unconditional `GL_1` Strong Multiplicity One (`rankOneHecke_smo_tfae`):**
-   a 5-way `List.TFAE` equating Hecke-character equality, the global rank-one
-   Rankin–Selberg pole at `s = 1`, cofinite agreement of unramified Satake
-   parameters, cofinite agreement of inverse Euler polynomials, and the pole at
-   `s = 1` of a partial Hecke `L`-function.
+   (sharing identical `IsAdelicSatakeParameter`s at every finite place via
+   `adelicSatake_iff_of_unitaryEquiv`) or orthogonal in the Petersson inner product.
 
-Scope note: `cuspidalSummand_equiv_of_euler_factorization` takes the meromorphic
-Euler factorization of `globalRankinSelberg` at `s = 1` as an explicit hypothesis;
-removing that hypothesis unconditionally in rank `n ≥ 2` requires automatic
-rapid decay of `K_∞`-finite cusp forms, global Whittaker expansion for `n ≥ 3`,
-local multiplicity one/factorizability, and archimedean Rankin–Selberg
-nonvanishing.
+Scope note: this module does not construct meromorphic continuations of
+partial Rankin–Selberg Euler products and does not assert Strong Multiplicity
+One.
 -/
 
 @[expose] public noncomputable section
@@ -92,7 +83,12 @@ variable {K : Type*} [Field K] [NumberField K]
 
 /-- Partial Rankin–Selberg Euler product `L^S(s, a × b)` outside a finite set `S`
 of finite places, defined directly from `SatakeParameter.tensor` and
-`SatakeParameter.eulerDen`. -/
+`SatakeParameter.eulerDen`.
+
+This is a raw `∏'`, meaningful as an Euler product only in its half-plane of
+absolute convergence (`Re(s) > σ₀ + τ₀ + 1`); it is **not** a meromorphic
+continuation (outside convergence, Mathlib's `tprod_eq_one_of_not_multipliable`
+returns `1`). -/
 def partialRankinSelbergL {m n : ℕ} (S : Finset (FinPlace K))
     (a : FinPlace K → SatakeParameter m) (b : FinPlace K → SatakeParameter n)
     (s : ℂ) : ℂ :=
@@ -704,17 +700,16 @@ theorem partialRankinSelbergL_self_real_ge_one {n : ℕ} (S : Finset (FinPlace K
   exact ⟨(partialRankinSelbergL S a (fun v => (a v).conj) (σ : ℂ)).re, hge1,
     Complex.ext rfl (by simpa using him0)⟩
 
-/-- Connection between the normalized unramified equal-rank Rankin–Selberg integral
-and genuine adelic unitary representations, their Hilbert contragredients, and
-`RankinSelberg.eigenProducts` via `RepresentedHermitian.represented_tensor_eigenProducts`. -/
+/-- Identifies the normalized unramified equal-rank Rankin–Selberg integral
+for chosen inducing tuples `α, β` (matching `a` and the Satake parameter `d` of
+the Hilbert contragredient of `ρ₂`) with the local Euler factor on
+`RankinSelberg.eigenProducts a.complexEigenvalues b.complexEigenvalues` via
+`RepresentedHermitian.represented_tensor_eigenProducts`. -/
 theorem equalRankZeta_unramified_represented {n : ℕ} (v : FinPlace K)
-    {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁] [CompleteSpace E₁]
-    [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] [CompleteSpace E₂]
-    {ρ₁ : AdelicGL (n + 1) K →* (E₁ →L[ℂ] E₁)}
+    {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] [CompleteSpace E₂]
     {ρ₂ : AdelicGL (n + 1) K →* (E₂ →L[ℂ] E₂)}
     (hu₂ : ∀ g, (ρ₂ g).adjoint = ρ₂ g⁻¹)
-    {a b d : SatakeParameter (n + 1)}
-    (ha : IsAdelicSatakeParameter ρ₁ v a)
+    (a : SatakeParameter (n + 1)) {b d : SatakeParameter (n + 1)}
     (hb : IsAdelicSatakeParameter ρ₂ v b)
     (hd : IsAdelicSatakeParameter (hilbertContragredient ρ₂) v d)
     (α β : Fin (n + 1) → ℂˣ)
@@ -732,7 +727,6 @@ theorem equalRankZeta_unramified_represented {n : ℕ} (v : FinPlace K)
         ∂leftUnipotentQuotientMeasure (n + 1) v =
       ((eigenProducts a.complexEigenvalues b.complexEigenvalues).map
         fun z : ℂ => (1 - z * (spectralUnit v s : ℂ))⁻¹).prod := by
-  have _ := ha
   rw [equalRankZeta_unramified_normalized v α β ψ hψ s hα_ne hβ_ne hs]
   have htensor := represented_tensor_eigenProducts hu₂ a hb hd
   rw [← htensor]
@@ -767,20 +761,32 @@ theorem equalRankZeta_unramified_represented {n : ℕ} (v : FinPlace K)
   rw [Multiset.map_map, Multiset.map_map]
   simp [Function.comp_def]
 
+/-- Local–global compatibility between `globalGenericChar` restricted along
+`placeUnipotentEmbed` and `StandardCharacter.standardGenericCharacter`. -/
+theorem globalGenericChar_comp_placeUnipotentEmbed_eq_standardGeneric
+    (m : ℕ) (v : FinPlace K)
+    (u : Intertwining.inversionUnipotent (Place.Completion (Place.fin v))
+      (Fin.revPerm (n := m))) :
+    ((globalGenericChar m K).comp (placeUnipotentEmbed m (Place.fin v)))
+      (Subgroup.inclusion
+        (Exhaustion.longestInversion_eq_upperUnipotent
+          (F := Place.Completion (Place.fin v)) (n := m)).le u) =
+      StandardCharacter.standardGenericCharacter (n := m) v u := by
+  rw [globalGenericChar_comp_placeUnipotentEmbed,
+    standardGenericCharacter_eq_upperUnipotent_comp_inclusion]
+
 /-- Local–global compatibility: each unramified factor of `partialRankinSelbergL`
 equals the normalized local equal-rank Rankin–Selberg integral
-(`equalRankZeta_unramified_represented`) for the restriction of
-`globalGenericChar (n + 1) K` at that finite place. -/
+(`equalRankZeta_unramified_represented`) for `StandardCharacter.standardGenericCharacter`,
+which coincides with the restriction of `globalGenericChar (n + 1) K` at `v` by
+`globalGenericChar_comp_placeUnipotentEmbed_eq_standardGeneric`. -/
 theorem partialRankinSelbergL_eq_prod_unramifiedEqualRank {n : ℕ}
     (S : Finset (FinPlace K))
     (hS : ∀ v ∉ S, Place.dualBall (Place.fin v) = Metric.closedBall 0 1)
-    {E₁ E₂ : Type*} [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁] [CompleteSpace E₁]
-    [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] [CompleteSpace E₂]
-    {ρ₁ : AdelicGL (n + 1) K →* (E₁ →L[ℂ] E₁)}
+    {E₂ : Type*} [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂] [CompleteSpace E₂]
     {ρ₂ : AdelicGL (n + 1) K →* (E₂ →L[ℂ] E₂)}
     (hu₂ : ∀ g, (ρ₂ g).adjoint = ρ₂ g⁻¹)
     (a b d : FinPlace K → SatakeParameter (n + 1))
-    (ha : ∀ v ∉ S, IsAdelicSatakeParameter ρ₁ v (a v))
     (hb : ∀ v ∉ S, IsAdelicSatakeParameter ρ₂ v (b v))
     (hd : ∀ v ∉ S, IsAdelicSatakeParameter (hilbertContragredient ρ₂) v (d v))
     (α β : ∀ _v : FinPlace K, Fin (n + 1) → ℂˣ)
@@ -806,7 +812,7 @@ theorem partialRankinSelbergL_eq_prod_unramifiedEqualRank {n : ℕ}
   unfold partialRankinSelbergL
   apply tprod_congr
   intro v
-  have hrep := equalRankZeta_unramified_represented v.1 hu₂ (ha v.1 v.2) (hb v.1 v.2) (hd v.1 v.2)
+  have hrep := equalRankZeta_unramified_represented v.1 hu₂ (a v.1) (hb v.1 v.2) (hd v.1 v.2)
     (α v.1) (β v.1) (hα_eq v.1 v.2) (hβ_eq v.1 v.2)
     (StandardCharacter.standardGenericCharacter v.1)
     (isConductorZero_standardGeneric_of_dualBall v.1 (hS v.1 v.2))
@@ -823,36 +829,6 @@ section HilbertSchurDichotomy
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 variable (μ : Measure (normOneGL (n + 1) K)) [μ.IsHaarMeasure]
 variable (χ : Multiplicative ℝ →* Circle)
-
-private theorem orthogonalProjection_intertwines
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    {G : Type*} [Group G] (ρ : G →* (E →L[ℂ] E)) (hu : ∀ g, (ρ g).adjoint = ρ g⁻¹)
-    (S : ClosedSubmodule ℂ E) (hS : ∀ g x, x ∈ S → ρ g x ∈ S)
-    (g : G) (x : E) :
-    S.toSubmodule.orthogonalProjectionOnto (ρ g x) =
-      closedAction ρ S hS g (S.toSubmodule.orthogonalProjectionOnto x) := by
-  let P := S.toSubmodule.orthogonalProjectionOnto
-  have hperp : x - (P x : E) ∈ S.toSubmoduleᗮ := by
-    simp [P, Submodule.coe_orthogonalProjectionOnto_apply]
-  have hρ_perp : ρ g (x - (P x : E)) ∈ S.toSubmoduleᗮ := by
-    intro y hy
-    change ⟪y, ρ g (x - (P x : E))⟫_ℂ = 0
-    rw [← ContinuousLinearMap.adjoint_inner_left, hu g]
-    exact hperp _ (hS g⁻¹ y hy)
-  have hmem : ρ g (P x : E) ∈ S.toSubmodule := hS g _ (P x).property
-  have hdecomp : ρ g x = ρ g (P x : E) + ρ g (x - (P x : E)) := by
-    rw [← map_add]; congr 1; abel
-  apply Subtype.ext
-  change (P (ρ g x) : E) = ρ g (P x : E)
-  have h : (P (ρ g (P x : E)) : E) = ρ g (P x : E) :=
-    congrArg Subtype.val (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨ρ g (P x : E), hmem⟩)
-  have h0 : (P (ρ g (x - (P x : E))) : E) = 0 :=
-    congrArg Subtype.val (Submodule.orthogonalProjectionOnto_apply_of_mem_orthogonal hρ_perp)
-  calc (P (ρ g x) : E)
-      = (P (ρ g (P x : E) + ρ g (x - (P x : E))) : E) := by rw [← hdecomp]
-    _ = (P (ρ g (P x : E)) : E) + (P (ρ g (x - (P x : E))) : E) := by simp
-    _ = ρ g (P x : E) + 0 := by rw [h, h0]
-    _ = ρ g (P x : E) := add_zero _
 
 private theorem inner_proj_comp_proj {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (S₁ S₂ : Submodule ℂ E) [S₁.HasOrthogonalProjection] [S₂.HasOrthogonalProjection]
@@ -1268,209 +1244,6 @@ theorem adelicSatake_iff_of_unitaryEquiv
 
 end HilbertSchurDichotomy
 
-section StrongMultiplicityOne
-
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
-
-private theorem meromorphicOrderAt_eq_neg_one_of_ratio (H₁₁ H₁₂ g₁₁ g₁₂ L : ℂ → ℂ)
-    (hH₁₁_an : AnalyticAt ℂ H₁₁ 1) (hH₁₁_ne : H₁₁ 1 ≠ 0)
-    (hH₁₂_an : AnalyticAt ℂ H₁₂ 1) (hH₁₂_ne : H₁₂ 1 ≠ 0)
-    (hgm : MeromorphicAt g₁₁ 1)
-    (h₁₁ : g₁₁ =ᶠ[𝓝[≠] (1 : ℂ)] (fun s => H₁₁ s * L s))
-    (h₁₂ : g₁₂ =ᶠ[𝓝[≠] (1 : ℂ)] (fun s => H₁₂ s * L s))
-    (ho : meromorphicOrderAt g₁₁ 1 = (-1 : ℤ)) :
-    meromorphicOrderAt g₁₂ 1 = (-1 : ℤ) := by
-  have hrat_an : AnalyticAt ℂ (fun s => H₁₂ s / H₁₁ s) 1 := hH₁₂_an.div hH₁₁_an hH₁₁_ne
-  have hrat_ne : H₁₂ 1 / H₁₁ 1 ≠ 0 := div_ne_zero hH₁₂_ne hH₁₁_ne
-  have hH11_ev : ∀ᶠ s in 𝓝[≠] (1 : ℂ), H₁₁ s ≠ 0 :=
-    (hH₁₁_an.continuousAt.eventually_ne hH₁₁_ne).filter_mono nhdsWithin_le_nhds
-  have hev : g₁₂ =ᶠ[𝓝[≠] (1 : ℂ)] ((fun s => H₁₂ s / H₁₁ s) * g₁₁) := by
-    filter_upwards [h₁₁, h₁₂, hH11_ev] with s hs₁₁ hs₁₂ hne
-    simp only [Pi.mul_apply, hs₁₂, hs₁₁]
-    field_simp [hne]
-  have hord0 : meromorphicOrderAt (fun s => H₁₂ s / H₁₁ s) 1 = (0 : ℤ) := by
-    rw [hrat_an.meromorphicOrderAt_eq, hrat_an.analyticOrderAt_eq_zero.mpr hrat_ne]
-    rfl
-  rw [meromorphicOrderAt_congr hev, meromorphicOrderAt_mul hrat_an.meromorphicAt hgm,
-    hord0, ho]
-  simp
-
-/-- **Jacquet–Shalika II (1981), Theorem 4.4 pole-contradiction criterion:**
-if two irreducible closed `cuspHilbertAction`-invariant cuspidal summands `S₁, S₂`
-contain nonzero height-moment cusp forms `f₁, f₂` whose global Rankin–Selberg
-pairings factor meromorphically near `s = 1` through `partialRankinSelbergL T`
-with analytic nonvanishing factors `H₁₁, H₁₂` at `s = 1`, and the unramified
-Satake parameters `a, b` agree outside the finite set `T`, then `S₁` and `S₂` are
-unitarily equivalent as `AdelicGL (n + 1) K`-representations (and therefore share
-identical Satake parameters at every unramified finite place). -/
-theorem cuspidalSummand_equiv_of_euler_factorization
-    {μ : Measure (normOneGL (n + 1) K)} [μ.IsHaarMeasure]
-    (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert μ))
-    (hS₁ : ∀ g x, x ∈ S₁ → cuspHilbertAction μ (Nat.succ_pos n) 1 g x ∈ S₁)
-    (hS₂ : ∀ g x, x ∈ S₂ → cuspHilbertAction μ (Nat.succ_pos n) 1 g x ∈ S₂)
-    [Nontrivial S₁] [Nontrivial S₂]
-    (hirr₁ : ∀ x : S₁, x ≠ 0 →
-      (Submodule.span ℂ (Set.range fun g : AdelicGL (n + 1) K =>
-        cuspidalSummandAction μ 1 S₁ hS₁ g x)).topologicalClosure = ⊤)
-    (hirr₂ : ∀ y : S₂, y ≠ 0 →
-      (Submodule.span ℂ (Set.range fun g : AdelicGL (n + 1) K =>
-        cuspidalSummandAction μ 1 S₂ hS₂ g y)).topologicalClosure = ⊤)
-    (f₁ f₂ : squareIntegrableCusp μ)
-    (hm₁ : HasQuotientHeightMoments μ f₁.val.val)
-    (hm₂ : HasQuotientHeightMoments μ f₂.val.val)
-    (hf₁_ne : cuspToL2 μ f₁ ≠ 0)
-    (hf₁_mem : (⟨cuspToL2 μ f₁, Submodule.le_topologicalClosure _ ⟨f₁, rfl⟩⟩ : cuspHilbert μ) ∈ S₁)
-    (hf₂_mem : (⟨cuspToL2 μ f₂, Submodule.le_topologicalClosure _ ⟨f₂, rfl⟩⟩ : cuspHilbert μ) ∈ S₂)
-    (T : Finset (FinPlace K))
-    (a b : FinPlace K → SatakeParameter (n + 1))
-    (hab : ∀ v ∉ T, a v = b v)
-    (H₁₁ H₁₂ : ℂ → ℂ)
-    (hH₁₁_an : AnalyticAt ℂ H₁₁ 1) (hH₁₁_ne : H₁₁ 1 ≠ 0)
-    (hH₁₂_an : AnalyticAt ℂ H₁₂ 1) (hH₁₂_ne : H₁₂ 1 ≠ 0)
-    (hfac₁₁ : globalRankinSelberg (standardVectorTest (n + 1) K).eval 1
-        (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₁ hm₁) =ᶠ[𝓝[≠] (1 : ℂ)]
-      fun s => H₁₁ s * partialRankinSelbergL T a (fun v => (a v).conj) s)
-    (hfac₁₂ : globalRankinSelberg (standardVectorTest (n + 1) K).eval 1
-        (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₂ hm₂) =ᶠ[𝓝[≠] (1 : ℂ)]
-      fun s => H₁₂ s * partialRankinSelbergL T a (fun v => (b v).conj) s) :
-    ∃ U : S₁ ≃ₗᵢ[ℂ] S₂,
-      (∀ g x, U (cuspidalSummandAction μ 1 S₁ hS₁ g x) = cuspidalSummandAction μ 1 S₂ hS₂ g (U x)) ∧
-      (∀ v p, IsAdelicSatakeParameter (E := S₁) (cuspidalSummandAction μ 1 S₁ hS₁) v p ↔
-        IsAdelicSatakeParameter (E := S₂) (cuspidalSummandAction μ 1 S₂ hS₂) v p) := by
-  have hL_eq : partialRankinSelbergL T a (fun v => (a v).conj) =
-      partialRankinSelbergL T a (fun v => (b v).conj) :=
-    partialRankinSelbergL_eq_of_eq_outside T (fun _ _ => rfl) (fun v hv => by rw [hab v hv])
-
-  have hpole₁₁ : meromorphicOrderAt
-      (globalRankinSelberg (standardVectorTest (n + 1) K).eval 1
-        (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₁ hm₁)) 1 = (-1 : ℤ) :=
-    cuspPair_self_simplePole (Nat.succ_pos n) f₁ hm₁ hf₁_ne
-  have hm₁₁ : MeromorphicAt
-      (globalRankinSelberg (standardVectorTest (n + 1) K).eval 1
-        (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₁ hm₁)) 1 :=
-    (globalRankinSelberg_meromorphicNFOn (standardVectorTest (n + 1) K).eval 1
-      (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₁ hm₁)
-      (Set.mem_univ (1 : ℂ))).meromorphicAt
-  have hfac₁₂' : globalRankinSelberg (standardVectorTest (n + 1) K).eval 1
-      (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₂ hm₂) =ᶠ[𝓝[≠] (1 : ℂ)]
-    fun s => H₁₂ s * partialRankinSelbergL T a (fun v => (a v).conj) s := by
-    rw [hL_eq]; exact hfac₁₂
-  have hpole₁₂ : meromorphicOrderAt
-      (globalRankinSelberg (standardVectorTest (n + 1) K).eval 1
-        (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₂ hm₂)) 1 = (-1 : ℤ) :=
-    meromorphicOrderAt_eq_neg_one_of_ratio H₁₁ H₁₂ _ _ _ hH₁₁_an hH₁₁_ne hH₁₂_an hH₁₂_ne hm₁₁ hfac₁₁ hfac₁₂' hpole₁₁
-  have hd := cuspidalSummand_unitaryEquiv_or_orthogonal μ 1 S₁ S₂ hS₁ hS₂ hirr₁ hirr₂
-  rcases hd with ⟨U, hU⟩ | horth
-  · refine ⟨U, hU, fun v p => ?_⟩
-    exact @adelicSatake_iff_of_unitaryEquiv K _ _ n S₁ S₂ _ _ _ _ _ _ _ _ U hU v p
-  · have hinner0 : ⟪cuspToL2 μ f₂, cuspToL2 μ f₁⟫_ℂ = 0 := by
-      have := horth ⟨cuspToL2 μ f₁, Submodule.le_topologicalClosure _ ⟨f₁, rfl⟩⟩ hf₁_mem
-        ⟨cuspToL2 μ f₂, Submodule.le_topologicalClosure _ ⟨f₂, rfl⟩⟩ hf₂_mem
-      rw [inner_eq_zero_symm] at this
-      exact this
-    have han₁₂ := cuspPair_entire_of_orthogonal (Nat.succ_pos n)
-      (standardVectorTest_mem_schwartzBruhat (n + 1) K) f₁ f₂ hm₁ hm₂ hinner0 1
-    have hnf := globalRankinSelberg_meromorphicNFOn (standardVectorTest (n + 1) K).eval 1
-      (GlobalRapidInput.ofCusp μ f₁ hm₁) (GlobalRapidInput.ofCusp μ f₂ hm₂) (Set.mem_univ (1 : ℂ))
-    have hnn := hnf.meromorphicOrderAt_nonneg_iff_analyticAt.mpr han₁₂
-    rw [hpole₁₂] at hnn
-    exact ((by decide : ¬ (0 : ℤ) ≤ -1) (WithTop.coe_le_coe.mp hnn)).elim
-
-/-- **Unconditional `GL_1` Strong Multiplicity One, pole criterion, and Euler-polynomial
-equivalence** for every pair of finite-order idele-class characters over every number field. -/
-theorem rankOneHecke_smo_tfae {F : IntermediateField ℚ ℂ} [NumberField F]
-    (μ : Measure (normOneGL 1 F)) [μ.IsHaarMeasure] (η ξ : CFT.Hecke F) :
-    List.TFAE [
-      η = ξ,
-      meromorphicOrderAt (globalRankinSelberg (standardVectorTest 1 F).eval (η / ξ)
-        (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ η))
-        (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ ξ))) 1 = (-1 : ℤ),
-      ∀ᶠ v : FinPlace F in Filter.cofinite,
-        ∀ (h₁ : η.Unramified v) (h₂ : ξ.Unramified v),
-          SatakeParameter.ofUnramifiedHecke η v h₁ = SatakeParameter.ofUnramifiedHecke ξ v h₂,
-      ∀ᶠ v : FinPlace F in Filter.cofinite,
-        ∀ (h₁ : η.Unramified v) (h₂ : ξ.Unramified v),
-          (SatakeParameter.ofUnramifiedHecke η v h₁).eulerPolynomial =
-            (SatakeParameter.ofUnramifiedHecke ξ v h₂).eulerPolynomial,
-      ∃ S : Finset (FinPlace F), meromorphicOrderAt ((η / ξ).L S) 1 = (-1 : ℤ)
-    ] := by
-  have : Thesis.LTheory.{0} := Thesis.assemblyStepLTheory
-  tfae_have 1 ↔ 2 := (rankOneHecke_simplePole_iff μ η ξ).symm
-  tfae_have 1 ↔ 5 := by
-    constructor
-    · rintro rfl
-      refine ⟨∅, ?_⟩
-      rw [div_self', CFT.Hecke.L_order_one]
-      simp
-    · rintro ⟨S, hS⟩
-      rw [CFT.Hecke.L_order_one] at hS
-      by_cases h1 : η / ξ = 1
-      · exact div_eq_one.mp h1
-      · rw [ite_eq_right h1] at hS
-        exact absurd (WithTop.coe_eq_coe.mp hS) (by decide)
-  tfae_have 3 ↔ 4 := by
-    constructor <;> intro h <;> filter_upwards [h] with v hv h₁ h₂
-    · exact SatakeParameter.eulerPolynomial_inj.mpr (hv h₁ h₂)
-    · exact SatakeParameter.eulerPolynomial_inj.mp (hv h₁ h₂)
-  tfae_have 1 → 3 := by
-    rintro rfl
-    refine Filter.Eventually.of_forall fun v h₁ h₂ => rfl
-  tfae_have 3 → 1 := by
-    intro h
-    have hbc := (ofUnramifiedHecke_baseChange_eventually_eq_iff (le_rfl : F ≤ F) ξ η).mp ?_
-    · obtain ⟨χ, hχ⟩ := hbc
-      have hχ1 : χ.1 = 1 := by
-        have := (mem_heckeBaseChangeKer (le_rfl : F ≤ F)).mp χ.property
-        simpa [CFT.Hecke.baseChange_id] using this
-      rw [hχ, hχ1, one_mul]
-    · have hbad : {v : FinPlace F | ¬ ∀ (h₁ : η.Unramified v) (h₂ : ξ.Unramified v),
-          SatakeParameter.ofUnramifiedHecke η v h₁ =
-            SatakeParameter.ofUnramifiedHecke ξ v h₂}.Finite := h
-      have hprimes : {p : Nat.Primes | ∃ v ∈ {v : FinPlace F |
-          ¬ ∀ (h₁ : η.Unramified v) (h₂ : ξ.Unramified v),
-            SatakeParameter.ofUnramifiedHecke η v h₁ =
-              SatakeParameter.ofUnramifiedHecke ξ v h₂}, v.resPrime = p}.Finite :=
-        hbad.image FinPlace.resPrime
-      filter_upwards [Filter.eventually_cofinite.mpr (show {p : Nat.Primes |
-          ¬ ∀ (w : FinPlace F), w.resPrime = p →
-            ∀ (h₁ : ξ.Unramified (w.comap (inc (le_rfl : F ≤ F))))
-              (h₂ : η.Unramified (w.comap (inc (le_rfl : F ≤ F)))),
-              (SatakeParameter.ofUnramifiedHecke ξ (w.comap (inc (le_rfl : F ≤ F))) h₁).baseChange
-                (inc (le_rfl : F ≤ F)) w =
-              (SatakeParameter.ofUnramifiedHecke η (w.comap (inc (le_rfl : F ≤ F))) h₂).baseChange
-                (inc (le_rfl : F ≤ F)) w}.Finite from
-        hprimes.subset fun p hp => by
-          simp only [Set.mem_ofPred_eq] at hp ⊢
-          push Not at hp
-          obtain ⟨w, hw, h₁, h₂, hne⟩ := hp
-          have hcom : w.comap (inc (le_rfl : F ≤ F)) = w := by ext x; rfl
-          refine ⟨w, ?_, hw⟩
-          intro hall
-          apply hne
-          have h1' : η.Unramified w := hcom ▸ h₂
-          have h2' : ξ.Unramified w := hcom ▸ h₁
-          have heq := (hall h1' h2').symm
-          have hrel : w.relF (inc (le_rfl : F ≤ F)) = 1 := by
-            let := incAlg (le_rfl : F ≤ F)
-            have hunder : w.asIdeal.under (𝓞 F) = w.asIdeal := by
-              ext x; simp [Ideal.under]
-            have : w.asIdeal.LiesOver w.asIdeal := ⟨hunder.symm⟩
-            change w.asIdeal.inertiaDeg (𝓞 F) = 1
-            rw [Ideal.inertiaDeg_eq_of_isMaximal w.asIdeal]
-            exact Algebra.finrank_eq_of_equiv_equiv
-              (Ideal.quotEquivOfEq hunder) (RingEquiv.refl _) (by ext x; rfl) |>.trans
-              (Module.finrank_self _)
-          simp only [SatakeParameter.baseChange, hrel]
-          apply Subtype.ext
-          simp only [SatakeParameter.pow, SatakeParameter.eigenvalues, pow_one, Multiset.map_id']
-          have hv : (SatakeParameter.ofUnramifiedHecke ξ w h2').val =
-              (SatakeParameter.ofUnramifiedHecke η w h1').val := congrArg Subtype.val heq
-          simpa [hcom] using hv)] with p hp
-      exact hp
-  tfae_finish
-
-end StrongMultiplicityOne
-
 section Witnesses
 
 variable {K : Type*} [Field K] [NumberField K]
@@ -1503,32 +1276,121 @@ theorem partialRankinSelbergL_witness_trivial (n : ℕ) :
   rw [hconj] at hpos
   exact ⟨hhas, hne, han, hpos⟩
 
-/-- Non-vacuous witness of the unconditional `GL_1` Strong Multiplicity One equivalence. -/
-theorem rankOneHecke_smo_witness {F : IntermediateField ℚ ℂ} [NumberField F]
-    (μ : Measure (normOneGL 1 F)) [μ.IsHaarMeasure] :
-    meromorphicOrderAt (globalRankinSelberg (standardVectorTest 1 F).eval ((1 : CFT.Hecke F) / 1)
-      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ 1))
-      (GlobalRapidInput.ofRankOneCusp μ (rankOneHeckeCusp μ 1))) 1 = (-1 : ℤ) ∧
-    ∃ S : Finset (FinPlace F), meromorphicOrderAt (((1 : CFT.Hecke F) / 1).L S) 1 = (-1 : ℤ) := by
-  have ht := rankOneHecke_smo_tfae μ (1 : CFT.Hecke F) 1
-  exact ⟨(ht.out 1 2).mp rfl, (ht.out 1 5).mp rfl⟩
+private def rankOneCuspVec (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure] : cuspHilbert μ :=
+  ⟨cuspToL2 μ (rankOneUnitCusp μ), Submodule.le_topologicalClosure _ ⟨rankOneUnitCusp μ, rfl⟩⟩
 
-/-- Non-vacuous witness of `cuspidalSummand_unitaryEquiv_or_orthogonal` on a genuine
-nonzero rank-one cuspidal summand (obtained from `cuspHilbert_rankOne_eq_top` and
-`exists_nonzero_rankOne_fixedCusp`). -/
+private theorem rankOneCuspVec_ne_zero (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure] :
+    rankOneCuspVec μ ≠ 0 := by
+  intro h0
+  have hv := (cuspToL2_eq_iff μ (rankOneUnitCusp μ) 0).mp
+    (by simpa [rankOneCuspVec] using congrArg Subtype.val h0) (1 : normOneGL 1 K)
+  exact one_ne_zero hv
+
+private def lineSubmodule {E : Type*} [AddCommGroup E] [Module ℂ E] (x : E) :
+    Submodule ℂ E where
+  carrier := Set.range (fun c : ℂ => c • x)
+  add_mem' := by
+    rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
+    exact ⟨a + b, add_smul a b x⟩
+  zero_mem' := ⟨0, zero_smul ℂ x⟩
+  smul_mem' := by
+    rintro r _ ⟨a, rfl⟩
+    exact ⟨r * a, mul_smul r a x⟩
+
+private theorem isClosed_lineSubmodule_of_ne_zero
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (x : E) (hx : x ≠ 0) :
+    IsClosed (lineSubmodule x : Set E) := by
+  have hpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  have hanti : AntilipschitzWith (Real.toNNReal ‖x‖⁻¹) (fun c : ℂ => c • x) := by
+    refine AntilipschitzWith.of_le_mul_dist fun c₁ c₂ => ?_
+    rw [Real.coe_toNNReal _ (inv_nonneg.mpr hpos.le), dist_eq_norm, dist_eq_norm, ← sub_smul,
+      norm_smul, mul_comm ‖c₁ - c₂‖ ‖x‖, inv_mul_cancel_left₀ hpos.ne']
+  have hlip : LipschitzWith (Real.toNNReal ‖x‖) (fun c : ℂ => c • x) := by
+    refine LipschitzWith.of_dist_le_mul fun c₁ c₂ => ?_
+    rw [Real.coe_toNNReal _ hpos.le, dist_eq_norm, dist_eq_norm, ← sub_smul,
+      norm_smul, mul_comm]
+  exact (hanti.isClosedEmbedding hlip.uniformContinuous).isClosed_range
+
+private theorem mem_lineSubmodule_map {E : Type*} [AddCommGroup E] [Module ℂ E]
+    (T : E →ₗ[ℂ] E) (x : E) (a : ℂ) (hT : T x = a • x)
+    {y : E} (hy : y ∈ lineSubmodule x) :
+    T y ∈ lineSubmodule x := by
+  obtain ⟨c, rfl⟩ := hy
+  exact ⟨c * a, by rw [map_smul, hT, smul_smul]⟩
+
+private theorem closedSubmodule_line_orbit_dense
+    {G E : Type*} [Group G] [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (S : ClosedSubmodule ℂ E) (x : E) (hmem : ∀ z : S, ∃ c : ℂ, c • x = z.val)
+    (σ : G →* (S →L[ℂ] S)) (y : S) (hy : y ≠ 0) :
+    (Submodule.span ℂ (Set.range fun g : G => σ g y)).topologicalClosure = ⊤ := by
+  have hy_in : y ∈ Submodule.span ℂ (Set.range fun g : G => σ g y) :=
+    Submodule.subset_span ⟨1, by dsimp only; rw [map_one]; rfl⟩
+  obtain ⟨c, hc⟩ := hmem y
+  have hc_ne : c ≠ 0 := by
+    intro h0; apply hy; apply Subtype.ext; change y.val = 0; rw [← hc, h0, zero_smul]
+  have htop : Submodule.span ℂ (Set.range fun g : G => σ g y) = ⊤ := by
+    rw [eq_top_iff]
+    intro z _
+    obtain ⟨d, hd⟩ := hmem z
+    have hz_eq : z = (d * c⁻¹) • y := by
+      apply Subtype.ext
+      change z.val = (d * c⁻¹) • y.val
+      rw [← hd, ← hc, smul_smul, mul_assoc, inv_mul_cancel₀ hc_ne, mul_one]
+    rw [hz_eq]
+    exact Submodule.smul_mem _ _ hy_in
+  rw [htop]
+  exact eq_top_iff.mpr (Submodule.le_topologicalClosure ⊤)
+
+private def rankOneCuspLine (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure] :
+    ClosedSubmodule ℂ (cuspHilbert μ) :=
+  ⟨lineSubmodule (rankOneCuspVec μ),
+    isClosed_lineSubmodule_of_ne_zero (rankOneCuspVec μ) (rankOneCuspVec_ne_zero μ)⟩
+
+private theorem rankOneCuspVec_eig (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure]
+    (χ : Multiplicative ℝ →* Circle) (g : AdelicGL 1 K) :
+    cuspHilbertAction μ (Nat.succ_pos 0) χ g (rankOneCuspVec μ) =
+      (χ (Multiplicative.ofAdd (Real.log (determinantModulus 1 K g))) : ℂ) • rankOneCuspVec μ := by
+  have hreg : normOneRightRegular μ (normOneProjection (K := K) (Nat.succ_pos 0) g)
+      (cuspToL2 μ (rankOneUnitCusp μ)) = cuspToL2 μ (rankOneUnitCusp μ) := by
+    rw [cuspToL2_intertwines]
+    exact congrArg (cuspToL2 μ) (Subtype.ext (Subtype.ext (funext fun _ => rfl)))
+  apply Subtype.ext
+  rw [cuspHilbertAction_apply]
+  exact congrArg ((χ (Multiplicative.ofAdd (Real.log (determinantModulus 1 K g))) : ℂ) • ·) hreg
+
+private theorem rankOneCuspLine_stable (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure]
+    (χ : Multiplicative ℝ →* Circle) (g : AdelicGL 1 K) (y : cuspHilbert μ)
+    (hy : y ∈ rankOneCuspLine μ) :
+    cuspHilbertAction μ (Nat.succ_pos 0) χ g y ∈ rankOneCuspLine μ :=
+  mem_lineSubmodule_map (cuspHilbertAction μ (Nat.succ_pos 0) χ g).toLinearMap
+    (rankOneCuspVec μ) _ (rankOneCuspVec_eig μ χ g) hy
+
+/-- Non-vacuous witness satisfying all hypotheses of
+`cuspidalSummand_unitaryEquiv_or_orthogonal` on a genuine rank-one cuspidal
+summand: the one-dimensional closed line spanned by `rankOneUnitCusp μ` is
+nonzero, `cuspHilbertAction`-invariant, and irreducible for every unitary
+central character `χ : Multiplicative ℝ →* Circle`. -/
 theorem cuspidalSummand_dichotomy_witness_rankOne
-    (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure] :
-    ∃ (f : squareIntegrableCusp μ), cuspToL2 μ f ≠ 0 ∧
-      ∃ (S : ClosedSubmodule ℂ (cuspHilbert μ)),
-        (⟨cuspToL2 μ f, Submodule.le_topologicalClosure _ ⟨f, rfl⟩⟩ : cuspHilbert μ) ∈ S ∧
-        Nontrivial S := by
-  obtain ⟨fc, hfc⟩ := exists_nonzero_rankOne_fixedCusp μ 1 continuous_const
-  let f : squareIntegrableCusp μ := fc.val
-  have hf_ne : cuspToL2 μ f ≠ 0 := hfc
-  let x : cuspHilbert μ := ⟨cuspToL2 μ f, Submodule.le_topologicalClosure _ ⟨f, rfl⟩⟩
-  have hx_ne : x ≠ 0 := fun h0 => hf_ne (congrArg Subtype.val h0)
-  refine ⟨f, hf_ne, ⊤, trivial, ?_⟩
-  exact ⟨⟨x, trivial⟩, ⟨0, trivial⟩, fun h => hx_ne (congrArg Subtype.val h)⟩
+    (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure]
+    (χ : Multiplicative ℝ →* Circle) :
+    ∃ (f : squareIntegrableCusp μ) (S : ClosedSubmodule ℂ (cuspHilbert μ))
+      (hS : ∀ g x, x ∈ S → cuspHilbertAction μ (Nat.succ_pos 0) χ g x ∈ S),
+      cuspToL2 μ f ≠ 0 ∧
+      (⟨cuspToL2 μ f, Submodule.le_topologicalClosure _ ⟨f, rfl⟩⟩ : cuspHilbert μ) ∈ S ∧
+      Nontrivial S ∧
+      (∀ y : S, y ≠ 0 →
+        (Submodule.span ℂ (Set.range fun g : AdelicGL 1 K =>
+          cuspidalSummandAction μ χ S hS g y)).topologicalClosure = ⊤) := by
+  have hx_mem : rankOneCuspVec μ ∈ rankOneCuspLine μ := ⟨1, one_smul ℂ _⟩
+  refine ⟨rankOneUnitCusp μ, rankOneCuspLine μ, rankOneCuspLine_stable μ χ,
+    fun h => rankOneCuspVec_ne_zero μ (Subtype.ext h), hx_mem,
+    ⟨⟨rankOneCuspVec μ, hx_mem⟩, ⟨0, (rankOneCuspLine μ).zero_mem⟩,
+      fun h => rankOneCuspVec_ne_zero μ (congrArg Subtype.val h)⟩, ?_⟩
+  intro y hy
+  exact closedSubmodule_line_orbit_dense (rankOneCuspLine μ) (rankOneCuspVec μ)
+    (fun z => z.property)
+    (cuspidalSummandAction μ χ (rankOneCuspLine μ) (rankOneCuspLine_stable μ χ)) y hy
 
 end Witnesses
 

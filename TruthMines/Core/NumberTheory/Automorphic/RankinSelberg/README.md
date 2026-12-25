@@ -394,6 +394,11 @@ convergence chamber `∀ i j, ‖α i * β j * q_v^{-s}‖ < 1`:
   `equalRankZeta_unramified_mul_eulerPolynomial` normalize the spherical
   Whittaker vectors to `1` at the identity and clear the inverse Euler
   polynomial directly via `SatakeParameter.tensor`.
+- `equalRankUnramifiedIntegrand_eq_equalRankZetaKernel` and
+  `equalRankZeta_unramified_eq_localZeta` connect the normalized unramified
+  integrand and integral directly to `RankinSelberg.equalRankZetaKernel` and
+  `RankinSelberg.equalRankZeta` on `unramifiedPrincipalSeries` and
+  `normalizedSphericalVector`.
 - `equalRankZeta_unramified_witness_rankOne` and
   `equalRankZeta_unramified_witness_rankTwo` provide non-vacuous witnesses in
   ranks one and two.

@@ -701,6 +701,62 @@ theorem equalRankZeta_unramified
     (spectralUnit v s : ℂ) hs).mul_left
     (casselmanShalikaEuler v α * casselmanShalikaEuler v β)).tsum_eq
 
+/-- Bridge identifying `equalRankUnramifiedIntegrand` for the standard generic
+character directly with `RankinSelberg.equalRankZetaKernel` on the genuine
+unramified principal-series representations, their Casselman–Shalika Whittaker
+functionals, and their normalized spherical vectors. -/
+theorem equalRankUnramifiedIntegrand_eq_equalRankZetaKernel
+    (α β : Fin (n + 1) → ℂˣ)
+    (hψ : IsConductorZero v (StandardCharacter.standardGenericCharacter v))
+    (s : ℂ) (q : LeftUnipotentQuotient (n + 1) v) :
+    equalRankUnramifiedIntegrand v α β (StandardCharacter.standardGenericCharacter v) hψ s q =
+      equalRankZetaKernel v
+        (unramifiedPrincipalSeries v α)
+        (whittakerFunctional v α (StandardCharacter.standardGenericCharacter v) hψ.smoothGeneric)
+        (unramifiedPrincipalSeries v β)
+        (whittakerFunctional v β (StandardCharacter.standardGenericCharacter v)⁻¹
+          (isConductorZero_inv v hψ).smoothGeneric)
+        (normalizedSphericalVector v α).val
+        (normalizedSphericalVector v β).val
+        (basicVec (Fin (n + 1)) v) s q :=
+  rfl
+
+/-- Evaluation of the genuine local quotient zeta integral `RankinSelberg.equalRankZeta`
+on unramified principal-series representations and normalized spherical vectors in
+the sharp chamber `∀ i j, ‖α i * β j * q_v^{-s}‖ < 1`. -/
+theorem equalRankZeta_unramified_eq_localZeta
+    (α β : Fin (n + 1) → ℂˣ)
+    (hψ : IsConductorZero v (StandardCharacter.standardGenericCharacter v))
+    (s : ℂ)
+    (hs : ∀ i j : Fin (n + 1), ‖(α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ)‖ < 1) :
+    equalRankZeta v
+      (unramifiedPrincipalSeries v α)
+      (whittakerFunctional v α (StandardCharacter.standardGenericCharacter v) hψ.smoothGeneric)
+      (unramifiedPrincipalSeries v β)
+      (whittakerFunctional v β (StandardCharacter.standardGenericCharacter v)⁻¹
+        (isConductorZero_inv v hψ).smoothGeneric)
+      (leftUnipotentQuotientMeasure (n + 1) v)
+      (normalizedSphericalVector v α).val
+      (normalizedSphericalVector v β).val
+      (basicVec (Fin (n + 1)) v) s =
+    casselmanShalikaEuler v α * casselmanShalikaEuler v β *
+      ∏ i : Fin (n + 1), ∏ j : Fin (n + 1),
+        (1 - (α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ))⁻¹ := by
+  unfold equalRankZeta
+  have hcongr : (fun q => equalRankZetaKernel v
+        (unramifiedPrincipalSeries v α)
+        (whittakerFunctional v α (StandardCharacter.standardGenericCharacter v) hψ.smoothGeneric)
+        (unramifiedPrincipalSeries v β)
+        (whittakerFunctional v β (StandardCharacter.standardGenericCharacter v)⁻¹
+          (isConductorZero_inv v hψ).smoothGeneric)
+        (normalizedSphericalVector v α).val
+        (normalizedSphericalVector v β).val
+        (basicVec (Fin (n + 1)) v) s q) =
+      equalRankUnramifiedIntegrand v α β (StandardCharacter.standardGenericCharacter v) hψ s :=
+    funext fun q => (equalRankUnramifiedIntegrand_eq_equalRankZetaKernel v α β hψ s q).symm
+  rw [hcongr]
+  exact equalRankZeta_unramified v α β (StandardCharacter.standardGenericCharacter v) hψ s hs
+
 /-- Under the Jacquet–Shalika generic unitary bound `q_v^{-1/2} < ‖α i‖ < q_v^{1/2}`,
 the Casselman–Shalika normalization factor `W_{α, ψ}(1)` is nonzero. -/
 theorem casselmanShalikaEuler_ne_zero_of_jsBound {m : ℕ} (α : Fin m → ℂˣ)
