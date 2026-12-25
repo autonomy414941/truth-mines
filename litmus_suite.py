@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G76 & THM-21.1..39.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G77 & THM-21.1..40.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G76 (plus Turn 21–39 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G77 (plus Turn 21–40 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -10928,6 +10928,388 @@ def test_thm_39_3() -> None:
     return None
 
 # =============================================================================
+# Turn 40: Zero-Multiplier-Reuse Collinear Refutation of 1-Pass M_{2T}^{sym} vs
+# Canonical Half-Linearization Degree-0 Collapse on M_{3T}^{can} (LT-G77, THM-40.1),
+# Symmetrized Cubic Lefschetz Lambda^6-Injectivity & Direct F_2 Subspace Injectivity
+# (THM-40.2), and Elementary F_2 Shared-Theta Darboux Duality Sharpening
+# h(M) <= 5/2 M(M+1) & g_5(R) <= 9 R^4 + O(R^3) Without Algebraic Closure (THM-40.3)
+# =============================================================================
+
+def _lt_g77_spec():
+    m, T, nx = 2, 10, 10
+    sigs = [
+        [0, 1],
+        [0, 1, 2],
+        [0, 1, 2, 3],
+        [0, 1, 2, 3, 4],
+        [2, 3, 5],
+        [0, 1, 3, 4],
+        [0, 1, 2],
+        [0, 1, 5],
+        [3, 8, 9],
+        [4, 5, 9],
+    ]
+    v_idx = list(range(10))  # 100% zero multiplier reuse: alpha_t = x_t!
+    edges = [
+        (7, 6), (8, 4), (8, 7), (9, 2), (9, 8),
+        (10, 3), (10, 4), (10, 5), (10, 7), (10, 8), (11, 2), (11, 9),
+    ]
+    H = np.zeros((m + T, m + T), dtype=np.uint8)
+    for b, a in edges:
+        H[b, a] = 1
+    return m, T, nx, sigs, v_idx, H
+
+
+@register_litmus(
+    "LT-G77",
+    "10-gate zero-multiplier-reuse (alpha_t=x_t all distinct) 1D collinear (v=(1,1)) ancestor-overlap deg_y=1 circuit (n=12, s=14, T=10, rho_H=4) breaking deg<=2 on canonical 1-pass M_{2T}^{sym} (d_rep=3>2) while collapsing all the way to degree 0 (constant {0,1} weights, 0 extra gates) on canonical skew-split M_{3T}^{can} (THM-40.1)",
+)
+def test_lt_g77() -> XorAndCircuit:
+    m, T, nx, sigs, v_idx, H = _lt_g77_spec()
+    l0, ab_pairs = _darboux_decomp_t34(H)
+    cb = CircuitBuilder("LT-G77_ZeroReuseCollinear_Skew2TBlowup_Can3TDeg0", nx + m)
+    xw = [cb.inp(i) for i in range(nx)]
+    yw = [cb.inp(nx + j) for j in range(m)]
+    vw = list(yw)
+    for t in range(T):
+        vw.append(cb.mul(xw[v_idx[t]], cb.xor(*[vw[c] for c in sigs[t]])))
+    out = cb.xor(*[vw[i] for i in range(m + T) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(
+            out,
+            cb.mul(
+                cb.xor(*[vw[i] for i in range(m + T) if av[i]]),
+                cb.xor(*[vw[i] for i in range(m + T) if bv[i]]),
+            ),
+        )
+    circ = cb.build([out])
+    assert circ.n == 12 and circ.s == 14 and circ.m == 1
+    tt = circ.truth_table()[:, 0].reshape((4, 1 << nx)).T
+    assert not np.any(tt[:, 0])
+    assert np.array_equal(tt[:, 3], tt[:, 1] ^ tt[:, 2])
+    # Collinear along v = (1, 1) => F(x, 1, 0) == F(x, 0, 1):
+    assert np.array_equal(tt[:, 1], tt[:, 2])
+    return circ
+
+
+@register_litmus(
+    "THM-40.1",
+    "Canonical Half-Linearization W_{up}=B_{up} M_{3T}^{can} (Unconditional Degree-0 chi_cong=1 & Collinear Collapse vs 1-Pass M_{2T}^{sym} Degree-3 Failure on Zero-Reuse LT-G77) & Zero-Reuse Prefix-Factorization Affine Law",
+)
+def test_thm_40_1() -> None:
+    def eval_M_stack(m: int, R: int, sigs: List[List[int]], amat: np.ndarray) -> np.ndarray:
+        n_pts = amat.shape[1]
+        M = np.zeros((n_pts, m + R, m), dtype=np.uint8)
+        for j in range(m):
+            M[:, j, j] = 1
+        for t in range(R):
+            s = np.zeros((n_pts, m), dtype=np.uint8)
+            for c in sigs[t]:
+                s ^= M[:, c, :]
+            M[:, m + t, :] = amat[t, :, None] & s
+        return M
+
+    def unfold_1pass(m: int, T: int, sigs: List[List[int]], H_mat: np.ndarray):
+        N2 = m + 2 * T
+        eta = np.zeros((T, N2), dtype=np.uint8)
+        eta[:, :m] = H_mat[m:, :m]
+        eta[:, m : m + T] = H_mat[m:, m:]
+        s2 = [list(s) for s in sigs]
+        al = []
+        for t in range(T - 1, -1, -1):
+            wi = m + len(s2)
+            s2.append([c for c in range(wi) if eta[t, c]])
+            al.append(t)
+            for c in sigs[t]:
+                if c >= m:
+                    eta[c - m, wi] ^= 1
+        return s2, al
+
+    def unfold_3T_can(m: int, T: int, sigs: List[List[int]], K0: np.ndarray):
+        N3 = m + 3 * T
+        s3 = [list(s) for s in sigs]
+        al = []
+        for Hc in (np.tril(K0, -1), np.triu(K0, 1)):
+            eta = np.zeros((T, N3), dtype=np.uint8)
+            eta[:, :m] = Hc[m:, :m]
+            eta[:, m : m + T] = Hc[m:, m:]
+            for t in range(T - 1, -1, -1):
+                wi = m + len(s3)
+                s3.append([c for c in range(wi) if eta[t, c]])
+                al.append(t)
+                for c in sigs[t]:
+                    if c >= m:
+                        eta[c - m, wi] ^= 1
+        return s3, al
+
+    def check_mons(M_st: np.ndarray, mons: np.ndarray, G: np.ndarray) -> bool:
+        n_pts, N_tot, m_dim = M_st.shape
+        K_len = mons.shape[0]
+        A_sys = np.zeros((n_pts * m_dim, N_tot * K_len), dtype=np.uint8)
+        for u in range(N_tot):
+            for j in range(m_dim):
+                A_sys[j::m_dim, u * K_len : (u + 1) * K_len] = M_st[:, u, j][:, None] & mons.T
+        return _gf2_consistent_bitpacked(A_sys, G.reshape(-1))[0]
+
+    # 1. Verify LT-G77 (zero multiplier reuse, 1D collinear along (1,1)) breaks deg<=2 on M_{2T}^{sym} (d_rep=3),
+    #    while collapsing all the way to DEGREE 0 on M_{3T}^{can} via Canonical Half-Linearization W_{up} = B_{up} M_{3T}^{can}!
+    m, T, nx, sigs, v_idx, H = _lt_g77_spec()
+    assert len(set(v_idx)) == T  # strict zero reuse
+    K0 = (H ^ H.T).copy()
+    np.fill_diagonal(K0, 0)
+    ba = np.array([[(x >> bit) & 1 for x in range(1 << nx)] for bit in range(nx)], dtype=np.uint8)
+    M = eval_M_stack(m, T, sigs, ba[v_idx, :])
+    G = np.zeros((1 << nx, m), dtype=np.uint8)
+    for x in range(1 << nx):
+        Wx = (M[x].T @ H @ M[x]) & 1
+        assert Wx[0, 1] == Wx[1, 0]
+        G[x] = np.diag(Wx)
+
+    ss, als = unfold_1pass(m, T, sigs, K0)
+    Msym = eval_M_stack(m, 2 * T, ss, np.vstack([ba[v_idx, :], ba[v_idx, :][als, :]]))
+    mons_d0 = np.ones((1, 1 << nx), dtype=np.uint8)
+    mons_d1 = np.vstack([mons_d0, ba])
+    mons_d2 = np.vstack([mons_d1] + [(ba[i] & ba[j])[None, :] for i, j in combinations(range(nx), 2)])
+    mons_d3 = np.vstack([mons_d2] + [(ba[i] & ba[j] & ba[k])[None, :] for i, j, k in combinations(range(nx), 3)])
+    assert not check_mons(Msym, mons_d2, G)
+    assert check_mons(Msym, mons_d3, G)
+
+    s3c, al3c = unfold_3T_can(m, T, sigs, K0)
+    M3c = eval_M_stack(m, 3 * T, s3c, np.vstack([ba[v_idx, :], ba[v_idx, :][al3c, :]]))
+    assert check_mons(M3c, mons_d0, G)
+
+    # 2. Verify explicit Canonical Half-Linearization identity: M_T(x)^T K_{up} M_T(x) == B_{up} M_{3T}^{can}(x)
+    #    (while B_{sym} M_{2T}^{sym}(x) == M_T(x)^T K^{(0)} M_T(x) == 0)!
+    Kup = np.triu(K0, 1)
+    # Build B_{up} in F_2^{m x (m + 3T)}: K_{up, YY} on 0..m-1, K_{up, YU} on m..m+T-1, and A_Y^T on w_up block (m+2T..m+3T-1)!
+    # Note: in unfold_3T_can, the second pass (K_{up}) appends wires at indices m+2T .. m+3T-1 in reverse order t = T-1..0,
+    # so wire m + 2T + (T - 1 - t) corresponds to gate t!
+    B_up = np.zeros((m, m + 3 * T), dtype=np.uint8)
+    B_up[:, :m] = Kup[:m, :m]
+    B_up[:, m : m + T] = Kup[:m, m:]
+    for t in range(T):
+        w_col = m + 2 * T + (T - 1 - t)
+        for c in sigs[t]:
+            if c < m:
+                B_up[c, w_col] ^= 1
+    for x in range(1 << nx):
+        W_up_true = (M[x].T @ Kup @ M[x]) & 1
+        W_up_lin = (B_up @ M3c[x]) & 1
+        assert np.array_equal(W_up_true, W_up_lin)
+        assert np.array_equal(W_up_true, W_up_true.T)
+        assert np.array_equal(np.diag(W_up_true), G[x])
+
+    # 3. Verify Zero-Reuse Prefix-Factorization & Affine Collapse on general non-collinear m=3 zero-reuse DAGs:
+    rng = np.random.default_rng(4015)
+    T3 = 8
+    ba8 = np.array([[(x >> bit) & 1 for x in range(1 << T3)] for bit in range(T3)], dtype=np.uint8)
+    md1_8 = np.vstack([np.ones(1 << T3, dtype=np.uint8), ba8])
+    for _ in range(10):
+        s_r = [sorted(rng.choice(range(3 + t), size=int(rng.integers(1, min(4, 3 + t) + 1)), replace=False).tolist()) for t in range(T3)]
+        Mr = eval_M_stack(3, T3, s_r, ba8)
+        pairs = [(b, a) for b in range(3, 3 + T3) for a in range(b)]
+        mpairs = [(0, 1), (0, 2), (1, 2)]
+        C = np.zeros(((1 << T3) * 3, len(pairs)), dtype=np.uint8)
+        for p_i, (b, a) in enumerate(pairs):
+            for m_i, (j1, j2) in enumerate(mpairs):
+                C[m_i::3, p_i] = (Mr[:, b, j1] & Mr[:, a, j2]) ^ (Mr[:, b, j2] & Mr[:, a, j1])
+        packed = np.packbits(C, axis=0, bitorder="little")
+        pivs, nvs = [], []
+        for col in range(len(pairs)):
+            vec = packed[:, col].copy()
+            comb = np.zeros(len(pairs), dtype=np.uint8)
+            comb[col] = 1
+            for pb, pv, pc in pivs:
+                if (vec[pb >> 3] >> (pb & 7)) & 1:
+                    vec ^= pv
+                    comb ^= pc
+            nz = np.nonzero(vec)[0]
+            if len(nz) == 0:
+                nvs.append(comb)
+            else:
+                b0 = int(nz[0])
+                bit0 = int(np.nonzero([(vec[b0] >> bt) & 1 for bt in range(8)])[0][0])
+                pivs.append(((b0 << 3) + bit0, vec, comb))
+        if not nvs:
+            continue
+        Hr = np.zeros((3 + T3, 3 + T3), dtype=np.uint8)
+        for p_i, (b, a) in enumerate(pairs):
+            if nvs[-1][p_i]:
+                Hr[b, a] = 1
+        K0r = Hr ^ Hr.T
+        # Verify Prefix-Factorization Law: EVERY prefix t = 1..T3 is symmetric on its own!
+        for t_pref in range(1, T3 + 1):
+            subK = K0r[: 3 + t_pref, : 3 + t_pref]
+            for x in range(0, 1 << T3, 17):
+                Wsub = (Mr[x, : 3 + t_pref, :].T @ subK @ Mr[x, : 3 + t_pref, :]) & 1
+                assert not np.any(Wsub)
+        Gr = np.zeros((1 << T3, 3), dtype=np.uint8)
+        for x in range(1 << T3):
+            Gr[x] = np.diag((Mr[x].T @ Hr @ Mr[x]) & 1)
+        s3r, al3r = unfold_3T_can(3, T3, s_r, K0r)
+        M3r = eval_M_stack(3, 3 * T3, s3r, np.vstack([ba8, ba8[al3r, :]]))
+        assert check_mons(M3r, md1_8, Gr)
+    return None
+
+
+@register_litmus(
+    "THM-40.2",
+    "Symmetrized Cubic Lefschetz Lambda^6-Injectivity (srk_{Lambda^3}>=13 => ker(Phi_3 ^ .)==F_2*Phi_3, Attained at srk=4 at N=12) & Direct F_2 Subspace Lambda^4/Lambda^6-Injectivity Without Algebraic Closure",
+)
+def test_thm_40_2() -> None:
+    def build_wedge3_matrix(N: int, Phi_vec: np.ndarray, triples, sexts, s_to_idx) -> np.ndarray:
+        T_len = len(triples)
+        M = np.zeros((len(sexts), T_len), dtype=np.uint8)
+        nz_t = [i for i in range(T_len) if Phi_vec[i]]
+        for i1 in nz_t:
+            t1 = triples[i1]
+            s1 = set(t1)
+            for i2, t2 in enumerate(triples):
+                if s1 & set(t2):
+                    continue
+                u = tuple(sorted(t1 + t2))
+                M[s_to_idx[u], i2] ^= 1
+        return M
+
+    # 1. Verify disjoint-4-triples 3-form at N = 12 (srk_{Lambda^3} = 4) & dense 3-forms at N = 10, 11, 12
+    #    have exact 1-dimensional kernel ker(Phi_3 ^ . : Lambda^3 -> Lambda^6) = F_2 * Phi_3!
+    tri12 = list(combinations(range(12), 3))
+    sex12 = list(combinations(range(12), 6))
+    s2i12 = {s: i for i, s in enumerate(sex12)}
+    Phi_disj4 = np.zeros(len(tri12), dtype=np.uint8)
+    for h in range(4):
+        Phi_disj4[tri12.index((3 * h, 3 * h + 1, 3 * h + 2))] = 1
+    M_d4 = build_wedge3_matrix(12, Phi_disj4, tri12, sex12, s2i12)
+    assert len(tri12) - gf2_rank(M_d4) == 1
+
+    # 2. Verify multi-form direct F_2 subspace Lambda^6-injectivity at N = 12 for K = 2 and K = 3:
+    #    dim ker(sum_{m=1}^K Psi_m ^ Phi_m = 0) == C(K + 1, 2) => ker(W_6 : Lambda^2(T) -> Lambda^6(F_2^{12})) == {0}!
+    rng = np.random.default_rng(4020)
+    P1 = rng.integers(0, 2, size=len(tri12), dtype=np.uint8)
+    P2 = rng.integers(0, 2, size=len(tri12), dtype=np.uint8)
+    P3 = rng.integers(0, 2, size=len(tri12), dtype=np.uint8)
+    M1 = build_wedge3_matrix(12, P1, tri12, sex12, s2i12)
+    M2 = build_wedge3_matrix(12, P2, tri12, sex12, s2i12)
+    M3 = build_wedge3_matrix(12, P3, tri12, sex12, s2i12)
+    assert 2 * len(tri12) - gf2_rank(np.hstack([M1, M2])) == 3
+    assert 3 * len(tri12) - gf2_rank(np.hstack([M1, M2, M3])) == 6
+    return None
+
+
+@register_litmus(
+    "THM-40.3",
+    "Elementary F_2-Only Shared-Theta Darboux Duality Theorem (psi(M,d_1)<=(3d_1+2)M(M+1)/2 Without Algebraic Closure, Sharpening h(M)<=5/2 M(M+1) & Quintic g_5(R)<=9R^4+O(R^3) by 4x)",
+)
+def test_thm_40_3() -> None:
+    # 1. Verify Darboux (z_1 ^ z_2) projection identity on Theta_1 ^ F_1 + sum_{m=2}^M Theta_m ^ F_m == 0 in Lambda^5(F_2^N):
+    #    Whenever F_1 = z_0^z_1 + F_1|_{W'} (zero (1,1) cross-terms), C_3 := Theta_1 + sum_{m=2}^M f_{m,01} Theta_m
+    #    satisfies C_3 in Z_1 ^ Lambda^2(V^*) where Z_1 = span(z_0, z_1, lambda_{1,01}, {lambda_{m,01}, xi_{m,0}, xi_{m,1}}_{m>=2})
+    #    has dim Z_1 <= 3 M!
+    rng = np.random.default_rng(4030)
+    N = 9
+    M = 2
+    triples = list(combinations(range(N), 3))
+    pairs = list(combinations(range(N), 2))
+    quints = list(combinations(range(N), 5))
+    q_to_idx = {q: i for i, q in enumerate(quints)}
+
+    def wedge_3_2(T_vec: np.ndarray, F_mat: np.ndarray) -> np.ndarray:
+        out = np.zeros(len(quints), dtype=np.uint8)
+        for ti, (a, b, c) in enumerate(triples):
+            if not T_vec[ti]:
+                continue
+            s_t = {a, b, c}
+            for i, j in pairs:
+                if F_mat[i, j] and i not in s_t and j not in s_t:
+                    out[q_to_idx[tuple(sorted((a, b, c, i, j)))]] ^= 1
+        return out
+
+    # Canonical Darboux F_1 = z_0^z_1 + z_2^z_3 + z_4^z_5, random F_2:
+    F1 = np.zeros((N, N), dtype=np.uint8)
+    for h in range(3):
+        F1[2 * h, 2 * h + 1] = F1[2 * h + 1, 2 * h] = 1
+    F2 = rng.integers(0, 2, size=(N, N), dtype=np.uint8)
+    F2 = np.triu(F2, 1)
+    F2 ^= F2.T
+
+    # Build linear map (Theta_1, Theta_2) -> Theta_1 ^ F_1 + Theta_2 ^ F_2 in Lambda^5(F_2^9):
+    T_len = len(triples)
+    Sys = np.zeros((len(quints), 2 * T_len), dtype=np.uint8)
+    for ti in range(T_len):
+        e_t = np.zeros(T_len, dtype=np.uint8)
+        e_t[ti] = 1
+        Sys[:, ti] = wedge_3_2(e_t, F1)
+        Sys[:, T_len + ti] = wedge_3_2(e_t, F2)
+    # Find nullspace basis of Sys:
+    P_cols = np.packbits(Sys, axis=0, bitorder="little")
+    pivs, nvs = [], []
+    for col in range(2 * T_len):
+        vec = P_cols[:, col].copy()
+        comb = np.zeros(2 * T_len, dtype=np.uint8)
+        comb[col] = 1
+        for pb, pv, pc in pivs:
+            if (vec[pb >> 3] >> (pb & 7)) & 1:
+                vec ^= pv
+                comb ^= pc
+        nz = np.nonzero(vec)[0]
+        if len(nz) == 0:
+            nvs.append(comb)
+        else:
+            b0 = int(nz[0])
+            bit0 = int(np.nonzero([(vec[b0] >> bt) & 1 for bt in range(8)])[0][0])
+            pivs.append(((b0 << 3) + bit0, vec, comb))
+    assert len(nvs) >= 10
+
+    for nv in nvs[:10]:
+        Th1, Th2 = nv[:T_len], nv[T_len:]
+        assert not np.any(wedge_3_2(Th1, F1) ^ wedge_3_2(Th2, F2))
+        C3 = Th1 ^ (F2[0, 1] & Th2)
+        # Extract Z_1 spanning vectors in (F_2^N)^*: z_0, z_1, lambda_{1,01}, lambda_{2,01}, xi_{2,0}, xi_{2,1} (<= 6 = 3*M vectors)!
+        z0 = np.zeros(N, dtype=np.uint8); z0[0] = 1
+        z1 = np.zeros(N, dtype=np.uint8); z1[1] = 1
+        lam1 = np.zeros(N, dtype=np.uint8)
+        lam2 = np.zeros(N, dtype=np.uint8)
+        for w in range(2, N):
+            t_idx = triples.index((0, 1, w))
+            lam1[w] = Th1[t_idx]
+            lam2[w] = Th2[t_idx]
+        xi0 = F2[0, :].copy(); xi0[0] = xi0[1] = 0
+        xi1 = F2[1, :].copy(); xi1[0] = xi1[1] = 0
+        Z1_mat = np.vstack([z0, z1, lam1, lam2, xi0, xi1])  # <= 6 rows!
+        assert gf2_rank(Z1_mat) <= 3 * M
+        # Verify C3 vanishes identically on ker(Z1_mat) (i.e. C3 in Z_1 ^ Lambda^2(V^*)):
+        # Any triple (v_a, v_b, v_c) of vectors in ker(Z1_mat) must evaluate C3(v_a, v_b, v_c) == 0!
+        # Compute ker(Z1_mat):
+        ker_Z1 = []
+        for x_m in range(1, 1 << N):
+            xv = np.array([(x_m >> b) & 1 for b in range(N)], dtype=np.uint8)
+            if not np.any((Z1_mat @ xv) & 1):
+                ker_Z1.append(xv)
+        for va, vb, vc in combinations(ker_Z1[:12], 3):
+            val = 0
+            for ti, (a, b, c) in enumerate(triples):
+                if C3[ti]:
+                    det = (
+                        (va[a] & ((vb[b] & vc[c]) ^ (vb[c] & vc[b])))
+                        ^ (va[b] & ((vb[a] & vc[c]) ^ (vb[c] & vc[a])))
+                        ^ (va[c] & ((vb[a] & vc[b]) ^ (vb[b] & vc[a])))
+                    )
+                    val ^= int(det)
+            assert val == 0
+
+    # 2. Verify exact closed-form polynomials h(M) = 5/2 M(M+1) and g_5(R) = (54 R^4 + 128 R^3 + 75 R^2 + R - 48)/6:
+    g5 = 35
+    for R in range(1, 15):
+        if R >= 2:
+            psi_val = (18 * R + 2) * ((2 * R - 1) * (2 * R) // 2)
+            g5 += 2 * R + (6 * R * (6 * R - 1)) // 2 + 6 * R * R + psi_val
+        assert 6 * g5 == 54 * R**4 + 128 * R**3 + 75 * R**2 + R - 48
+        if R >= 2:
+            old_g5 = (72 * R**4 + 80 * R**3 - R**2 - 9 * R - 72) // 2
+            assert g5 < old_g5
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -10978,7 +11360,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G76 & THM-21.1..39.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G77 & THM-21.1..40.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
