@@ -8,17 +8,22 @@ public import TruthMines.BlackHoleUniqueness.WeylErnstBoundaryUnique
 
 Defines the hypothesis and conclusion structures for global smooth (`C^∞`, without real analyticity)
 uniqueness of four-dimensional asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`)
-black hole exteriors with a connected rotating degenerate (`κ = 0`) `S²` Killing horizon collar
-under orthogonal nontrapping (`NT`):
+black hole exteriors with a single connected rotating degenerate (`κ = 0`) `S²` Killing horizon
+collar (`Q = Ψ₃(exteriorBall3 1)`), global regularity (`temporal_function`), and orthogonal
+nontrapping (`NT`):
 
 1. **`AsymptoticallyFlatRotatingDegenerateVacuumExterior4`**:
-   Extends `RotatingDegenerateVacuumExterior4` solely with a single stationary asymptotically flat
-   outer end chart `(R_end, Q_end, Φ_end, Φ_end_inv, τ_end, C_af)` matching the standard stationary
-   `O₂(r⁻¹)` / ADM zero-NUT-charge `g_{0i} = O₂(r⁻²)` asymptotic flatness conditions of
-   Huang–Li–Li–Zhu (`arXiv:2611.16853v1`, Definition 1.1(1), eq. `(1.1)`) and Alexakis
-   (`arXiv:2612.32747v1`, Definition 1.2). No global axisymmetry, real analyticity, non-vanishing
-   Weyl-gradient (`dρ ≠ 0`), spacelike ergosurface-gradient (`(E)`, `g⁻¹(dX, dX) ≠ 0` for
-   `X = g(T, T)`), absence of ergoregion islands, or collar Mars–Simon hypothesis is assumed.
+   Extends `RotatingDegenerateVacuumExterior4` (which carries a single `S²` horizon boundary, a
+   two-sided smooth vacuum collar with an effective `2π`-periodic rotational Killing field
+   `(Z_col, Φ_col, Ω_rot ≠ 0)`, `temporal_function` with `T(ϑ) = 1` and timelike gradient, and
+   orthogonal nontrapping `NT`) solely with a single stationary asymptotically flat outer end chart
+   `(R_end, Q_end, Φ_end, Φ_end_inv, τ_end, C_af)` imposing `O₂(r⁻¹)` metric decay and
+   `g_{0i} = O₂(r⁻²)` ADM rest-frame / zero-NUT-charge decay (**weaker than** the 6-derivative
+   `O₆` + explicit `2 M / r` asymptotic hypothesis of Huang–Li–Li–Zhu `arXiv:2611.16853v1`,
+   Definition 1.1(1), eq. `(1.1)`, and comparable to Alexakis `arXiv:2612.32747v1`, Definition 1.2).
+   No global axisymmetry, real analyticity, non-vanishing Weyl-gradient (`dρ ≠ 0`), spacelike
+   ergosurface-gradient (`(E)`, `g⁻¹(dX, dX) ≠ 0` for `X = g(T, T)`), absence of ergoregion
+   islands, or collar Mars–Simon hypothesis is assumed.
 2. **`GlobalSmoothExteriorAxisymmetry4`**:
    Global smooth (`C^∞`) extension of `S.toExterior.Z_col` across the entire exterior spacetime
    `E = ℝ × S.toExterior.Q` as a complete effective `2π`-periodic Killing flow `(Z, Φ)` commuting
@@ -172,5 +177,45 @@ structure GlobalExtremalKerrIsometry4
   axial_equivariant :
     ∀ (θ : ℝ), ∀ x ∈ S.toExterior.exteriorDomain,
       Υ (Φ θ x) = axialFlow4 θ (Υ x)
+
+/-- The extremal Kerr parameters `(M, a)` (`M > 0`, `|a| = M`) are uniquely determined by the
+nonzero horizon angular velocity `Ω_rot = a / (2 M²)`: specifically `M = 1 / (2 |Ω_rot|)` and
+`a = 1 / (2 Ω_rot)`. -/
+lemma extremal_parameters_eq_of_angular_velocity4
+    {M a Ω_rot : ℝ} (hM : 0 < M) (ha : |a| = M) (hΩ_eq : Ω_rot = a / (2 * M ^ 2)) :
+    Ω_rot ≠ 0 ∧ M = 1 / (2 * |Ω_rot|) ∧ a = 1 / (2 * Ω_rot) := by
+  have ha_ne : a ≠ 0 := by
+    intro h0
+    rw [h0, abs_zero] at ha
+    linarith
+  have h2M2_pos : 0 < 2 * M ^ 2 := by positivity
+  have hΩ_ne : Ω_rot ≠ 0 := by
+    rw [hΩ_eq]
+    exact div_ne_zero ha_ne (ne_of_gt h2M2_pos)
+  have habs_Ω : |Ω_rot| = 1 / (2 * M) := by
+    rw [hΩ_eq, abs_div, ha, abs_of_pos h2M2_pos]
+    field_simp [ne_of_gt hM]
+  have habs_pos : 0 < |Ω_rot| := abs_pos.mpr hΩ_ne
+  have hM_val : M = 1 / (2 * |Ω_rot|) := by
+    rw [habs_Ω]
+    field_simp [ne_of_gt hM]
+  have ha_sq : a ^ 2 = M ^ 2 := by
+    rw [← sq_abs a, ha]
+  have ha_val : a = 1 / (2 * Ω_rot) := by
+    rw [hΩ_eq]
+    field_simp [ha_ne, ne_of_gt hM]
+    linarith [ha_sq]
+  exact ⟨hΩ_ne, hM_val, ha_val⟩
+
+/-- Uniqueness of extremal Kerr parameters `(M, a)` matching a given horizon angular velocity
+`Ω_rot`. -/
+lemma extremal_parameters_unique_of_angular_velocity4
+    {M₁ a₁ M₂ a₂ Ω_rot : ℝ}
+    (hM₁ : 0 < M₁) (ha₁ : |a₁| = M₁) (hΩ₁ : Ω_rot = a₁ / (2 * M₁ ^ 2))
+    (hM₂ : 0 < M₂) (ha₂ : |a₂| = M₂) (hΩ₂ : Ω_rot = a₂ / (2 * M₂ ^ 2)) :
+    M₁ = M₂ ∧ a₁ = a₂ := by
+  obtain ⟨_, hM₁_eq, ha₁_eq⟩ := extremal_parameters_eq_of_angular_velocity4 hM₁ ha₁ hΩ₁
+  obtain ⟨_, hM₂_eq, ha₂_eq⟩ := extremal_parameters_eq_of_angular_velocity4 hM₂ ha₂ hΩ₂
+  exact ⟨hM₁_eq.trans hM₂_eq.symm, ha₁_eq.trans ha₂_eq.symm⟩
 
 end TruthMines.SmoothExtremalKerrUniqueness

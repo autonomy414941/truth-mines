@@ -82,8 +82,11 @@ lemma euclidBall3_mono (c : Vec3) {r₁ r₂ : ℝ} (h1 : 0 ≤ r₁) (h : r₁ 
   nlinarith
 
 lemma euclidBall3_subset_euclidClosedBall3 (c : Vec3) (r : ℝ) :
-    euclidBall3 c r ⊆ euclidClosedBall3 c r :=
-  fun _ hq => le_of_lt hq
+    euclidBall3 c r ⊆ euclidClosedBall3 c r := by
+  intro q hq
+  change euclidNormSq3 (q - c) ≤ r ^ 2
+  have hlt : euclidNormSq3 (q - c) < r ^ 2 := hq
+  exact le_of_lt hlt
 
 lemma euclidClosedBall3_subset_euclidBall3 (c : Vec3) {r₁ r₂ : ℝ} (h1 : 0 ≤ r₁) (h : r₁ < r₂) :
     euclidClosedBall3 c r₁ ⊆ euclidBall3 c r₂ := by
@@ -138,7 +141,7 @@ lemma isConnected_euclidBall3 (c : Vec3) {r : ℝ} (hr : 0 < r) :
     IsConnected (euclidBall3 c r) :=
   (convex_euclidBall3 c hr).isConnected ⟨c, mem_euclidBall3_self c hr⟩
 
-lemma isCompact_euclidClosedBall3 (c : Vec3) {r : ℝ} (hr : 0 ≤ r) :
+lemma isCompact_euclidClosedBall3 (c : Vec3) {r : ℝ} (_hr : 0 ≤ r) :
     IsCompact (euclidClosedBall3 c r) := by
   have him : euclidClosedBall3 c r = (fun u : Vec3 => u + c) '' closedShell3 0 r := by
     ext q
@@ -178,8 +181,8 @@ lemma euclidSphere3_subset_closure_euclidBall3 (c : Vec3) {r : ℝ} (hr : 0 < r)
       tendsto_const_nhds.div_atTop
         (tendsto_atTop_add_const_right atTop (2 : ℝ) tendsto_natCast_atTop_atTop)
     have h1 : Tendsto (fun n : ℕ => (1 : ℝ) - 1 / ((n : ℝ) + 2)) atTop (nhds 1) := by
-      simpa using tendsto_const_nhds.sub h0
-    have h2 := tendsto_const_nhds.add (h1.mul_const (q i - c i))
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub h0
+    have h2 := (tendsto_const_nhds (x := c i)).add (h1.mul_const (q i - c i))
     simpa [seq] using h2
 
 /-- Triangle inclusions for Euclidean 3-balls: if `c₁ ∈ euclidBall3 c₀ R` (`R > 0`), then
@@ -281,7 +284,7 @@ lemma isKillingField4_lieBracket_stationary4
     unfold lieBracket4 stationaryVec4
     simp only [basisVec4_apply, pderiv4_const, mul_zero, sub_zero,
       Fin.sum_univ_four, Fin.isValue, ↓reduceIte, one_mul]
-    ring
+    norm_num
   have hsmooth : ∀ μ : Fin 4,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun x => lieBracket4 stationaryVec4 X x μ) U := by
     intro μ
@@ -296,7 +299,8 @@ lemma isKillingField4_lieBracket_stationary4
     unfold lieDerivMetric4 stationaryVec4 at hk
     simp only [basisVec4_apply, pderiv4_const, mul_zero, Finset.sum_const_zero, add_zero,
       Fin.sum_univ_four, Fin.isValue, ↓reduceIte, one_mul] at hk
-    linarith
+    norm_num at hk
+    exact hk
   have hp2g0 : ∀ ρ μ ν : Fin 4,
       pderiv4 0 (pderiv4 ρ (fun z => S₀.g z μ ν)) x = 0 := by
     intro ρ μ ν
@@ -337,32 +341,36 @@ lemma isKillingField4_lieBracket_stationary4
       Eventually.of_forall fun y => (hbracket_eq y μ).symm
     exact pderiv4_eq_of_eventuallyEq hev_br ν
   -- Expand `pderiv4 0 (fun y => lieDerivMetric4 X S₀.g y a b) x`:
-  unfold lieDerivMetric4 at h0_lie
-  have hsum1 : pderiv4 0 (fun y => ∑ μ : Fin 4, X y μ * pderiv4 μ (fun z => S₀.g z a b) y) x =
+  let f1 : Vec4 → ℝ := fun y => ∑ μ : Fin 4, X y μ * pderiv4 μ (fun z => S₀.g z a b) y
+  let f2 : Vec4 → ℝ := fun y => ∑ ρ : Fin 4, S₀.g y ρ b * pderiv4 a (fun z => X z ρ) y
+  let f3 : Vec4 → ℝ := fun y => ∑ ρ : Fin 4, S₀.g y a ρ * pderiv4 b (fun z => X z ρ) y
+  have hlie_def : (fun y => lieDerivMetric4 X S₀.g y a b) = fun y => (f1 y + f2 y) + f3 y := rfl
+  rw [hlie_def] at h0_lie
+  have hsum1 : pderiv4 0 f1 x =
       ∑ μ : Fin 4, lieBracket4 stationaryVec4 X x μ * pderiv4 μ (fun z => S₀.g z a b) x := by
+    dsimp only [f1]
     rw [pderiv4_sum univ (fun μ _ => (hX_d μ).fun_mul (hpg_d μ a b)) 0]
     refine Finset.sum_congr rfl fun μ _ => ?_
     rw [pderiv4_mul (hX_d μ) (hpg_d μ a b) 0, hp2g0 μ a b, mul_zero, add_zero, hbracket_eq x μ]
-  have hsum2 : pderiv4 0 (fun y => ∑ ρ : Fin 4, S₀.g y ρ b * pderiv4 a (fun z => X z ρ) y) x =
+  have hsum2 : pderiv4 0 f2 x =
       ∑ ρ : Fin 4, S₀.g x ρ b * pderiv4 a (fun y => lieBracket4 stationaryVec4 X y ρ) x := by
+    dsimp only [f2]
     rw [pderiv4_sum univ (fun ρ _ => (hg_d ρ b).fun_mul (hpX_d a ρ)) 0]
     refine Finset.sum_congr rfl fun ρ _ => ?_
     rw [pderiv4_mul (hg_d ρ b) (hpX_d a ρ) 0, hpg0 x hxΩ ρ b, zero_mul, zero_add, hpX_comm a ρ]
-  have hsum3 : pderiv4 0 (fun y => ∑ ρ : Fin 4, S₀.g y a ρ * pderiv4 b (fun z => X z ρ) y) x =
+  have hsum3 : pderiv4 0 f3 x =
       ∑ ρ : Fin 4, S₀.g x a ρ * pderiv4 b (fun y => lieBracket4 stationaryVec4 X y ρ) x := by
+    dsimp only [f3]
     rw [pderiv4_sum univ (fun ρ _ => (hg_d a ρ).fun_mul (hpX_d b ρ)) 0]
     refine Finset.sum_congr rfl fun ρ _ => ?_
     rw [pderiv4_mul (hg_d a ρ) (hpX_d b ρ) 0, hpg0 x hxΩ a ρ, zero_mul, zero_add, hpX_comm b ρ]
-  have hd1 : DifferentiableAt ℝ
-      (fun y => ∑ μ : Fin 4, X y μ * pderiv4 μ (fun z => S₀.g z a b) y) x :=
+  have hd1 : DifferentiableAt ℝ f1 x :=
     DifferentiableAt.fun_sum fun μ _ => (hX_d μ).fun_mul (hpg_d μ a b)
-  have hd2 : DifferentiableAt ℝ
-      (fun y => ∑ ρ : Fin 4, S₀.g y ρ b * pderiv4 a (fun z => X z ρ) y) x :=
+  have hd2 : DifferentiableAt ℝ f2 x :=
     DifferentiableAt.fun_sum fun ρ _ => (hg_d ρ b).fun_mul (hpX_d a ρ)
-  have hd3 : DifferentiableAt ℝ
-      (fun y => ∑ ρ : Fin 4, S₀.g y a ρ * pderiv4 b (fun z => X z ρ) y) x :=
+  have hd3 : DifferentiableAt ℝ f3 x :=
     DifferentiableAt.fun_sum fun ρ _ => (hg_d a ρ).fun_mul (hpX_d b ρ)
-  rw [pderiv4_add (hd1.add hd2) hd3 0, pderiv4_add hd1 hd2 0, hsum1, hsum2, hsum3] at h0_lie
+  rw [pderiv4_add (hd1.fun_add hd2) hd3 0, pderiv4_add hd1 hd2 0, hsum1, hsum2, hsum3] at h0_lie
   simpa [lieDerivMetric4] using h0_lie
 
 /-- If `X` is Killing on connected `stationaryCylinder4 V` (`V ⊆ S₀.Ω₃` open and connected) and
@@ -395,7 +403,7 @@ lemma isOpen_outerTimelikeRegion3 (S₀ : RotatingDegenerateVacuumExterior4) :
     contDiff_spacetimePoint4.continuous.comp (continuous_const.prodMk continuous_id)
   have hkn_eq : (fun q : Vec3 => killingNorm4 stationaryVec4 S₀.g (spacetimePoint4 0 q)) =
       fun q : Vec3 => S₀.g (spacetimePoint4 0 q) 0 0 := by
-    ext q; exact killingNorm_stationary_eq_g00 (spacetimePoint4 0 q)
+    ext q; exact S₀.killingNorm_stationary_eq_g00 (spacetimePoint4 0 q)
   have hc : ContinuousOn (fun q : Vec3 => killingNorm4 stationaryVec4 S₀.g (spacetimePoint4 0 q))
       S₀.Q := by
     rw [hkn_eq]
@@ -579,7 +587,7 @@ theorem timelike_concentric_ball_killing_extension4
   -- Step 2: Prove `s_star = R` by Carleman extension across `euclidSphere3 q₀ s_star` if `s_star < R`.
   obtain ⟨_, Z_star, hZ_star_k, hZ_star_c, hZ_star_a⟩ := hs_mem
   suffices hs_eq_R : s_star = R by
-    subst hs_eq_R
+    rw [hs_eq_R] at hZ_star_k hZ_star_c
     exact ⟨Z_star, hZ_star_k, hZ_star_c, hZ_star_a⟩
   by_contra hne_R
   have hs_lt_R : s_star < R := lt_of_le_of_ne hs_le_R hne_R
@@ -596,9 +604,9 @@ theorem timelike_concentric_ball_killing_extension4
   have hC_cl : C_slice ⊆ closure W_orig := euclidSphere3_subset_closure_euclidBall3 q₀ hs_pos
   have hW_amb_Ω : W_amb ⊆ S₀.Ω₃ := fun q hq => S₀.Q_sub_Ω₃ (hB_sub hq).1
   have hg_amb_vac : SatisfiesEinsteinVacuum4 S₀.g (stationaryCylinder4 W_amb) :=
-    ⟨isOpen_stationaryCylinder4 hW_amb_open,
-     fun a b => (S₀.vacuum.smooth a b).mono fun _ hx => hW_amb_Ω hx,
-     fun x hx => S₀.vacuum.lorentzian x (hW_amb_Ω hx),
+    ⟨⟨isOpen_stationaryCylinder4 hW_amb_open,
+      fun a b => (S₀.vacuum.smooth a b).mono fun _ hx => hW_amb_Ω hx,
+      fun x hx => S₀.vacuum.lorentzian x (hW_amb_Ω hx)⟩,
      fun x hx a b => S₀.vacuum.ricci_zero x (hW_amb_Ω hx) a b⟩
   have hT_amb : IsKillingField4 stationaryVec4 S₀.g (stationaryCylinder4 W_amb) :=
     ⟨fun μ => (S₀.stationary_killing.smooth μ).mono fun _ hx => hW_amb_Ω hx,
@@ -648,7 +656,10 @@ theorem timelike_concentric_ball_killing_extension4
           (if j = i then (1 : ℝ) else 0) 0 := by
         simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (if j = i then (1 : ℝ) else 0)).const_add
           (spatialProj4 x j - q₀ j)
-      simpa [pow_two] using hlin.pow 2
+      have hmul := hlin.mul hlin
+      convert hmul using 1
+      · ext t; dsimp only [Pi.mul_apply]; ring
+      · ring
     have hd := hd_sum.sub_const (s_star ^ 2)
     simpa [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ] using hd
   -- Local Carleman extension at every `q ∈ C_slice = euclidSphere3 q₀ s_star`:
@@ -679,9 +690,7 @@ theorem timelike_concentric_ball_killing_extension4
       exact lt_irrefl 0 hsq_pos
     have hconv : IsStrictlyTNullConvexAt4 S₀.g stationaryVec4 f (spacetimePoint4 0 q) :=
       vacuous_strict_T_null_convex_on_timelike4
-        hg_amb_vac.toIsSmoothLorentzianMetric4 hp0_amb
-        (hf_cd.contDiffOn.contDiffAt ((isOpen_stationaryCylinder4 hW_amb_open).mem_nhds hp0_amb))
-        hdf_nz hkn_neg
+        (hg_amb_vac.lorentzian _ hp0_amb) hkn_neg (hf_stat _) hdf_nz
     have hf_q0 : f (spacetimePoint4 0 q) = 0 := by
       dsimp [f]; rw [spatialProj4_spacetimePoint4, hq_C, sub_self]
     have hsub_neg : ∀ y ∈ W_amb, f (spacetimePoint4 0 y) < f (spacetimePoint4 0 q) → y ∈ W_orig := by
@@ -770,7 +779,8 @@ theorem timelike_concentric_ball_killing_extension4
   -- Extract `r_next ∈ (s_star, R]` with `euclidBall3 q₀ r_next ⊆ W_new`:
   have hcb_new : euclidClosedBall3 q₀ s_star ⊆ W_new := by
     intro q hq
-    rcases lt_or_eq_of_le hq with hlt | heq
+    have hle : euclidNormSq3 (q - q₀) ≤ s_star ^ 2 := hq
+    rcases lt_or_eq_of_le hle with hlt | heq
     · exact Or.inl hlt
     · exact Or.inr (hC_V₀ heq)
   let r_mid : ℝ := (s_star + R) / 2
@@ -812,7 +822,8 @@ theorem timelike_concentric_ball_killing_extension4
     · rw [Set.not_nonempty_iff_eq_empty] at hne
       refine ⟨r_mid, hrmid_gt, le_of_lt hrmid_lt, fun q hq => ?_⟩
       by_contra hnotW
-      have hmem : q ∈ K_rem := ⟨le_of_lt hq, hnotW⟩
+      have hlt : euclidNormSq3 (q - q₀) < r_mid ^ 2 := hq
+      have hmem : q ∈ K_rem := ⟨le_of_lt hlt, hnotW⟩
       rw [hne] at hmem; exact hmem
   have hr_next_mem : r_next ∈ I_reach := by
     have hsub : stationaryCylinder4 (euclidBall3 q₀ r_next) ⊆ stationaryCylinder4 W_new :=
