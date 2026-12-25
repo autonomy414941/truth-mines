@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.FlatCapProjection
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteFlatChowTrace
+public import TruthMines.Core.Geometry.EtaleMotives.FiniteResidueLift
 
 /-! # Numerical projection for a Cartier divisor against curves
 
@@ -60,44 +61,14 @@ theorem curveIntersectionNumber_finiteFlat (f : X ⟶ Y) [IsFinite f] [Algebraic
   rw [ht,map_nsmul]
 
 
-omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
-private theorem exists_finite_residue_lift (f : X ⟶ Y) [LocallyOfFiniteType f]
-    [AlgebraicGeometry.Surjective f] (y : Y) : ∃ x : X, f x = y ∧ 0 < f.residueDegree x := by
-  obtain ⟨z,hz⟩ := f.surjective y
-  let v := (f.fiberHomeo y).symm ⟨z,hz⟩
-  let G := f.fiber y
-  let g := f.fiberToSpecResidueField y
-  obtain ⟨w,_,hw⟩ := nonempty_inter_closedPoints (Z := (Set.univ : Set G))
-    ⟨v,Set.mem_univ _⟩ isOpen_univ.isLocallyClosed
-  let j := G.fromSpecResidueField w
-  have : IsClosedImmersion j := isClosed_singleton_iff_isClosedImmersion.mp hw
-  have : LocallyOfFiniteType g := fiber_locallyOfFiniteType f y
-  have : IsFinite (j ≫ g) := isFinite_iff_locallyOfFiniteType_of_jacobsonSpace.mpr inferInstance
-  let u := (default : Spec (G.residueField w))
-  let := ((j ≫ g).residueFieldMap u).hom.toAlgebra
-  have : Module.Finite _ _ := finite_residue_of_quasiFinite (j ≫ g) u
-  have hp : 0 < (j ≫ g).residueDegree u := Module.finrank_pos
-  rw [scheme_residueDegree_comp,residueDegree_of_surjective_stalk j,mul_one] at hp
-  have h : 0 < g.residueDegree w := by simpa [j,Scheme.fromSpecResidueField_apply] using hp
-  exact ⟨f.fiberι y w,(f.fiberHomeo y w).property, fiber_residueDegree f y w ▸ h⟩
-
-
-omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] in
-private theorem fieldDimension_eq_of_residueDegree_pos (f : X ⟶ Y) [LocallyOfFiniteType f]
-    (s : Y ⟶ Spec (.of K)) [LocallyOfFiniteType s] (x : X) (hd : 0 < f.residueDegree x) :
-    (CycleDimensionFunction.ofField (f ≫ s)).dim x = (CycleDimensionFunction.ofField s).dim (f x) := by
-  by_contra hn
-  have e := field_mapCoeff_eq_residueDegree f s x
-  simp only [AlgebraicCycle.mapCoeff,ite_eq_right hn] at e
-  exact hd.ne' e.symm
-
 private theorem proper_point_lift_multiple (f : X ⟶ Y) [IsProper f] [AlgebraicGeometry.Surjective f]
     (s : Y ⟶ Spec (.of K)) [LocallyOfFiniteType s] (p : ℤ) (y : Y)
     (hy : (CycleDimensionFunction.ofField s).dim y = p) :
     ∃ (d : ℕ), 0 < d ∧ ∃ c : degreeCycles (.ofField (f ≫ s)) p,
       gradedPush f (.ofField (f ≫ s)) (.ofField s) p c =
       d • (⟨pointBasisOne Y y,pointBasisOne_mem_degree _ _ _ hy⟩ : degreeCycles (.ofField s) p) := by
-  obtain ⟨x,hx,hd⟩ := exists_finite_residue_lift f y
+  let x := finiteResidueLift f y
+  obtain ⟨hx,hd⟩ := finiteResidueLift_spec f y
   let δ := CycleDimensionFunction.ofField (f ≫ s)
   let ε := CycleDimensionFunction.ofField s
   have hdim := fieldDimension_eq_of_residueDegree_pos f s x hd
@@ -186,10 +157,12 @@ theorem isNefLineBundle_properSurjective_iff (f : X ⟶ Y) [IsProper f] [Algebra
     IsNefLineBundle (f ≫ s) (isRankOneSchemeModule_pullback f hM) ↔ IsNefLineBundle s hM := by
   refine ⟨?_,fun h ↦ h.proper_pullback f s⟩
   intro h y hy
-  obtain ⟨x,rfl,hd⟩ := exists_finite_residue_lift f y
+  let x := finiteResidueLift f y
+  obtain ⟨he,hd⟩ := finiteResidueLift_spec f y
   have hx := fieldDimension_eq_of_residueDegree_pos f s x hd
-  have ih := h x (hx.trans hy)
-  rw [curveIntersectionNumber_proper_point f s hM x (hx.trans hy),dite_eq_left hy,nsmul_eq_mul] at ih
+  have hi := hx.trans ((congrArg (CycleDimensionFunction.ofField s).dim he).trans hy)
+  have ih := h x hi
+  rw [curveIntersectionNumber_proper_point f s hM x hi,he,dite_eq_left hy,nsmul_eq_mul] at ih
   exact nonneg_of_mul_nonneg_right ih (by exact_mod_cast hd)
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush
