@@ -50,24 +50,36 @@ abbrev chartChangeSquare (n : ℕ) {l k : L} (u : k ⟶ l) :=
 
 /-- The comparison on a common refinement whose direct-image diagram
 has been evaluated on its true chart coordinates. -/
-def evaluatedChange (n : ℕ) : evaluatedDiagram R σ G r hr y yr ri rc a (𝟭 Y.Modules) n ⟶
+include square in
+theorem existsEvaluatedChange (n : ℕ) :
+    ∃ z : evaluatedDiagram R σ G r hr y yr ri rc a (𝟭 Y.Modules) n ⟶
+    evaluatedDiagram S τ H s hs x xs si sc b (Scheme.Modules.pushforward f) n, ∀ l, z.app l = entryChange (m l.unop) (hm l.unop) (y (a.obj l.unop)) (x (b.obj l.unop)) f (over l.unop) n := by
+  let z : evaluatedDiagram R σ G r hr y yr ri rc a (𝟭 Y.Modules) n ⟶
     evaluatedDiagram S τ H s hs x xs si sc b (Scheme.Modules.pushforward f) n := by
-  apply fromEntrySquares
-    (fun l : Lᵒᵖ ↦ entryImage (y (a.obj l.unop)) (𝟭 Y.Modules) n)
-    (fun l : Lᵒᵖ ↦ entryImage (x (b.obj l.unop)) (Scheme.Modules.pushforward f) n)
-    (fun {l k} v ↦ entryArrow (r (leOfHom (a.map v.unop))) (hr (leOfHom (a.map v.unop)))
-      (y (a.obj l.unop)) (y (a.obj k.unop)) (yr (leOfHom (a.map v.unop))) (𝟭 Y.Modules) n)
-    (fun {l k} v ↦ entryArrow (s (leOfHom (b.map v.unop))) (hs (leOfHom (b.map v.unop)))
-      (x (b.obj l.unop)) (x (b.obj k.unop)) (xs (leOfHom (b.map v.unop))) (Scheme.Modules.pushforward f) n)
-    (fun l ↦ (((a.op ⋙ chartDiagram R σ G r hr y yr ri rc n) ⋙ 𝟭 Y.Modules).map_id l))
-    (fun l ↦ (((b.op ⋙ chartDiagram S τ H s hs x xs si sc n) ⋙ Scheme.Modules.pushforward f).map_id l))
-    (fun u v ↦ (((a.op ⋙ chartDiagram R σ G r hr y yr ri rc n) ⋙ 𝟭 Y.Modules).map_comp u v))
-    (fun u v ↦ (((b.op ⋙ chartDiagram S τ H s hs x xs si sc n) ⋙ Scheme.Modules.pushforward f).map_comp u v))
-    (fun l ↦ entryChange (m l.unop) (hm l.unop) (y (a.obj l.unop))
-      (x (b.obj l.unop)) f (over l.unop) n)
-  intro l k v
-  have hh := chartChangeSquare R σ G r hr y yr S τ H s hs x xs a b f m hm over (fun v ↦ square v) n v.unop
-  with_reducible exact hh
+    apply fromEntrySquares
+      (fun l : Lᵒᵖ ↦ entryImage (y (a.obj l.unop)) (𝟭 Y.Modules) n)
+      (fun l : Lᵒᵖ ↦ entryImage (x (b.obj l.unop)) (Scheme.Modules.pushforward f) n)
+      (fun v ↦ indexedArrow R σ G r hr y yr a (𝟭 Y.Modules) n v)
+      (fun v ↦ indexedArrow S τ H s hs x xs b (Scheme.Modules.pushforward f) n v)
+      (indexedArrow_id R σ G r hr y yr ri rc a (𝟭 Y.Modules) n)
+      (indexedArrow_id S τ H s hs x xs si sc b (Scheme.Modules.pushforward f) n)
+      (fun u v ↦ indexedArrow_comp R σ G r hr y yr ri rc a (𝟭 Y.Modules) n u v)
+      (fun u v ↦ indexedArrow_comp S τ H s hs x xs si sc b (Scheme.Modules.pushforward f) n u v)
+      (fun l ↦ entryChange (m l.unop) (hm l.unop) (y (a.obj l.unop))
+        (x (b.obj l.unop)) f (over l.unop) n)
+    intro l k v
+    simp only [indexedArrow_apply]
+    have hh := chartChangeSquare R σ G r hr y yr S τ H s hs x xs a b f m hm over (fun v ↦ square v) n v.unop
+    with_reducible exact hh
+  exact ⟨z, fun _ ↦ rfl⟩
+
+/-- The unique componentwise homogeneous-fraction comparison on every chart. -/
+def evaluatedChange (n : ℕ) : evaluatedDiagram R σ G r hr y yr ri rc a (𝟭 Y.Modules) n ⟶
+    evaluatedDiagram S τ H s hs x xs si sc b (Scheme.Modules.pushforward f) n :=
+  (existsEvaluatedChange R σ G r hr y yr ri rc S τ H s hs x xs si sc a b f m hm over (fun v ↦ square v) n).choose
+
+theorem evaluatedChange_app (n : ℕ) (l : Lᵒᵖ) : (evaluatedChange R σ G r hr y yr ri rc S τ H s hs x xs si sc a b f m hm over (fun v ↦ square v) n).app l = entryChange (m l.unop) (hm l.unop) (y (a.obj l.unop)) (x (b.obj l.unop)) f (over l.unop) n :=
+  (existsEvaluatedChange R σ G r hr y yr ri rc S τ H s hs x xs si sc a b f m hm over (fun v ↦ square v) n).choose_spec l
 
 /-- The change of charts as a transformation to the usual direct-image diagram. -/
 def diagramChange (n : ℕ) : a.op ⋙ chartDiagram R σ G r hr y yr ri rc n ⟶
@@ -77,7 +89,6 @@ def diagramChange (n : ℕ) : a.op ⋙ chartDiagram R σ G r hr y yr ri rc n ⟶
 
 theorem diagramChange_app (n : ℕ) (l : Lᵒᵖ) :
     (diagramChange R σ G r hr y yr ri rc S τ H s hs x xs si sc a b f m hm over (fun v ↦ square v) n).app l = entryChange (m l.unop) (hm l.unop) (y (a.obj l.unop)) (x (b.obj l.unop)) f (over l.unop) n := by
-  simp only [diagramChange, NatTrans.comp_app, evaluatedIso_hom_app, evaluatedIso_inv_app, Functor.rightUnitor_inv_app, Category.id_comp, Category.comp_id]
-  rfl
+  simp only [diagramChange, NatTrans.comp_app, evaluatedIso_hom_app, evaluatedIso_inv_app, Functor.rightUnitor_inv_app, Category.id_comp, Category.comp_id, evaluatedChange_app]
 
 end TruthMines.Core.Geometry.EtaleMotives.ProjTwist
