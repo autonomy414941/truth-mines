@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ProperWeilProduct
 
-/-! # The generating relations for the projective first Chern cap
+/-! # The generating relations for the first Chern cap on AF-schemes
 Every defining relation is the closed push of a principal cycle killed by
 the invertible sheaf on the integral closed subscheme carrying it. -/
 
@@ -15,7 +15,7 @@ variable {σ : Type v} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
 variable {K : Type u} [Field K] {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X]
 
-theorem exists_principal_cycle_with_zero_cap [IsIntegral X] (j : X ⟶ Proj 𝒜) [IsAffineHom j]
+theorem exists_principal_cycle_with_zero_cap [IsIntegral X] (hX : HasFiniteAffineNeighborhoods X)
     (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] (k : ℤ)
     (hd : (CycleDimensionFunction.ofField s).dim (genericPoint X) = k+2)
     {M : X.Modules} (hM : IsRankOneSchemeModule M) (q : X.functionField) (hq : q ≠ 0) :
@@ -24,7 +24,7 @@ theorem exists_principal_cycle_with_zero_cap [IsIntegral X] (j : X ⟶ Proj 𝒜
   have hk : (CycleDimensionFunction.ofField s).dim (genericPoint X)-2 = k := by omega
   subst k
   exact ⟨firstWeilCycle (.ofField s) (principalCartier X u),cartierWeilCycle_principal X u,
-    projective_lineBundleCap_principal 𝒜 j s hM u⟩
+    lineBundleCap_principal_of_affineNeighborhoods hX s hM u⟩
 
 private theorem transport_principal_cap {T : Scheme.{u}} [AlgebraicGeometry.IsNoetherian T] [IsIntegral T]
     {δ ε : CycleDimensionFunction T} (he : δ = ε) (k : ℤ) (q : T.functionField)
@@ -36,7 +36,7 @@ private theorem transport_principal_cap {T : Scheme.{u}} [AlgebraicGeometry.IsNo
 /-- Properly intersecting a rational principal divisor on each integral
 closed subscheme is enough for the entire native relation subgroup; no
 choice of presentation of the irreducible subscheme is imposed. -/
-theorem projective_relation_closed_push (j : X ⟶ Proj 𝒜) [IsAffineHom j] (s : X ⟶ Spec (.of K))
+theorem affineNeighborhood_relation_closed_push (hX : HasFiniteAffineNeighborhoods X) (s : X ⟶ Spec (.of K))
     [LocallyOfFiniteType s] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M)
     (W : IntegralSubscheme X) (hd : (CycleDimensionFunction.ofField s).dim (W.inclusion (genericPoint W.carrier)) = (k+1)+1)
     (q : W.carrier.functionField) (hq : q ≠ 0) :
@@ -52,7 +52,7 @@ theorem projective_relation_closed_push (j : X ⟶ Proj 𝒜) [IsAffineHom j] (s
     exact hd.trans (by omega)
   let hN := isRankOneSchemeModule_pullback W.inclusion hM
   obtain ⟨c,hc,h₀⟩ := transport_principal_cap he k q hN
-    (exists_principal_cycle_with_zero_cap 𝒜 (W.inclusion ≫ j) (W.inclusion ≫ s) k hd' hN q hq)
+    (exists_principal_cycle_with_zero_cap (finiteAffineNeighborhoods_of_affineMap W.inclusion hX) (W.inclusion ≫ s) k hd' hN q hq)
   refine ⟨c,Subtype.ext ?_,h₀⟩
   exact congrArg (cycleExtend ⟨W.inclusion,W.inclusion.isClosedEmbedding.injective⟩) hc
 

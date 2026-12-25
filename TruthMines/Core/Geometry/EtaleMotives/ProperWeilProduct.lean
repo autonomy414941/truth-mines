@@ -94,20 +94,18 @@ theorem properPrincipalIntersection_zero (δ : CycleDimensionFunction X) (k : �
   unfold properCartierSummand
   rw [map_zsmul,properPrincipalPoint_zero,zsmul_zero]
 
-/-- On an integral projective scheme, or on any integral scheme affine
-over a projective spectrum, the cap of an actual invertible sheaf with a
+/-- On an integral scheme satisfying condition (AF), in particular on any
+quasi-projective scheme over a field, the cap of an actual invertible sheaf with a
 full principal divisor is zero. This concerns arbitrary nonzero rational
 functions, not merely regular sections or effective Cartier divisors. -/
-theorem projective_lineBundleCap_principal {σ : Type*} {A : Type u} [CommRing A]
-    [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ) [GradedRing 𝒜]
-    (j : X ⟶ Proj 𝒜) [IsAffineHom j] {K : Type u} [Field K] (s : X ⟶ Spec (.of K))
+theorem lineBundleCap_principal_of_affineNeighborhoods (hX : HasFiniteAffineNeighborhoods X) {K : Type u} [Field K] (s : X ⟶ Spec (.of K))
     [LocallyOfFiniteType s] {M : X.Modules} (hM : IsRankOneSchemeModule M) (q : X.functionFieldˣ) :
     lineBundleCapCycles (.ofField s) ((CycleDimensionFunction.ofField s).dim (genericPoint X)-2) hM
       (firstWeilCycle (.ofField s) (principalCartier X q)) = 0 := by
   let δ := CycleDimensionFunction.ofField s
   let e := pointFrame hM (genericPoint X)
   let P := principalCartier X q
-  obtain ⟨r,hr⟩ := projective_cartier_moveApart 𝒜 j (frameSectionCartier hM e) P
+  obtain ⟨r,hr⟩ := cartier_moveApart_of_affineNeighborhoods hX (frameSectionCartier hM e) P
   let E := frameSectionCartier hM e / principalCartier X r
   have hE : E = frameSectionCartier hM e * principalCartier X r⁻¹ := by rw [map_inv]; rfl
   have hPE (x : X) (hx : coheight x = 1) : P.val x = 1 ∨ E.val x = 1 := (hr x hx).symm

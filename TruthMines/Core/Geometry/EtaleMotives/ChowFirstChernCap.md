@@ -1,14 +1,16 @@
-# First Chern cap on projective schemes
+# First Chern cap on quasi-projective schemes
 
 Import `TruthMines.Core.Geometry.EtaleMotives.ProjectiveChowCap`.
 The input is a genuine rank-one scheme-module sheaf, and the output of
-`projectiveChowCap` in degree k is an additive map from the native
+`quasiProjectiveChowCap` in degree k is an additive map from the native
 integral Chow group in degree k+1 to that in degree k.
 
-**Scope.** This is the projectively embedded, arbitrary-field case of the
+**Scope.** This is the quasi-projective, arbitrary-field case of the
 [Stacks Project, Lemma 42.28.2 (02TI)](https://stacks.math.columbia.edu/tag/02TI).
-The supplied morphism to a projective spectrum need only be affine; closed
-immersions are included. The ambient scheme is Noetherian and locally of
+Any locally closed immersion into a projective spectrum suffices; it need
+not be affine. The construction `affineNeighborhoodChowCap` also works on
+every AF-scheme (every finite set has an affine neighborhood), including
+schemes affine over a projective spectrum. The ambient scheme is Noetherian and locally of
 finite type over the field. It need not be smooth, reduced, irreducible, or
 equidimensional. `projectiveChowCap_presentation_independent` shows that
 the chosen projective presentation does not affect the map. This is not a
@@ -18,12 +20,14 @@ standard conjecture.
 **Representatives.** On a point cycle we restrict the actual sheaf to its
 reduced integral point closure, take its first divisor class and push it
 forward. The integer-linear extension agrees with
-`projectiveChowCap_mk`. On a fundamental cycle, generic stalk lengths are
-retained, including for nonreduced schemes
-(`projectiveChowCap_fundamental`).
+`quasiProjectiveChowCap_mk`. On a fundamental cycle, generic stalk lengths are
+retained, including for nonreduced schemes. The representative has the
+local coefficient length(cokernel) minus length(kernel) at a codimension-one
+point (`fundamentalSectionIntersection_at_point`); replacing this by a
+quotient length alone would be incorrect in the presence of embedded primes.
 
-**Descent.** A finite set in a projective spectrum lies on a single
-standard affine even over a finite field. There one can move a Cartier
+**Descent.** A finite set in an open of a projective spectrum lies on a single
+standard affine inside that open even over a finite field. There one can move a Cartier
 representative off the *full* height-one nonunit locus of the other
 divisor. This is stronger than simply avoiding nonzero Weil
 coefficients at nonnormal points. For properly meeting representatives,

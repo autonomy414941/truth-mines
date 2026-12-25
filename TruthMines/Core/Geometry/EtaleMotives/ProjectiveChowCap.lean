@@ -5,11 +5,11 @@ public import TruthMines.Core.Geometry.EtaleMotives.ProjectivePrincipalCap
 public import TruthMines.Core.Geometry.EtaleMotives.ClosedCapProjection
 public import TruthMines.Core.Geometry.EtaleMotives.FundamentalChowCap
 
-/-! # First Chern cap on integral Chow groups of projective schemes
-Stacks Project, Lemma 42.28.2, for a projectively embedded scheme locally
+/-! # First Chern cap on integral Chow groups of quasi-projective schemes
+Stacks Project, Lemma 42.28.2, for a quasi-projective scheme locally
 of finite type over any field. The scheme need not be smooth, reduced or
-irreducible. A more general permitted input is any affine morphism to a
-projective spectrum. The resulting map is independent of this presentation.
+irreducible. The intrinsic construction uses condition (AF), proved for
+any locally closed immersion or any affine morphism to a projective spectrum. The resulting map is independent of this presentation.
 -/
 
 @[expose] public noncomputable section
@@ -23,13 +23,54 @@ variable {K : Type u} [Field K] {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian
 /-- The integral first Chern homomorphism of a genuine rank-one
 scheme-module sheaf in every dimension. All rational equivalences are
 killed, including those supported on singular closed subvarieties. -/
-def projectiveChowCap (j : X ⟶ Proj 𝒜) [IsAffineHom j] (s : X ⟶ Spec (.of K))
+def affineNeighborhoodChowCap (hX : HasFiniteAffineNeighborhoods X) (s : X ⟶ Spec (.of K))
     [LocallyOfFiniteType s] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M) :
     ChowGroup (.ofField s) (k+1) →+ ChowGroup (.ofField s) k :=
   ChowGroup.lift (.ofField s) (k+1) (lineBundleCapCycles (.ofField s) k hM) (by
     intro W hd q hq
-    obtain ⟨c,hc,h₀⟩ := projective_relation_closed_push 𝒜 j s k hM W hd q hq
+    obtain ⟨c,hc,h₀⟩ := affineNeighborhood_relation_closed_push hX s k hM W hd q hq
     rw [← hc,lineBundleCapCycles_closedGradedPush W.inclusion (.ofField s) k hM c,h₀,map_zero])
+
+theorem affineNeighborhoodChowCap_point (hX : HasFiniteAffineNeighborhoods X)
+    (t : X ⟶ Spec (.of K)) [LocallyOfFiniteType t] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M)
+    (x : X) (hx : (CycleDimensionFunction.ofField t).dim x = k+1) :
+    affineNeighborhoodChowCap hX t k hM (QuotientAddGroup.mk' _
+      ⟨pointBasisOne X x,pointBasisOne_mem_degree (.ofField t) (k+1) x hx⟩) =
+      (pointClosure X x).capLineBundle (.ofField t) k (by simpa only [pointClosure_generic] using hx) hM :=
+  lineBundleCapCycles_point (.ofField t) k x hx hM
+
+/-- Computation on cycles carried by *any* integral closed presentation:
+canonical point closures are not forced on the caller. -/
+theorem affineNeighborhoodChowCap_closedRepresentative (hX : HasFiniteAffineNeighborhoods X)
+    (t : X ⟶ Spec (.of K)) [LocallyOfFiniteType t] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M)
+    (W : IntegralSubscheme X) (a : degreeCycles ((CycleDimensionFunction.ofField t).onClosed W.inclusion) (k+1)) :
+    affineNeighborhoodChowCap hX t k hM (QuotientAddGroup.mk' _
+      (closedGradedPush W.inclusion (.ofField t) (k+1) a)) =
+      closedChowPush W.inclusion (.ofField t) k
+        (lineBundleCapCycles ((CycleDimensionFunction.ofField t).onClosed W.inclusion) k
+          (isRankOneSchemeModule_pullback W.inclusion hM) a) :=
+  lineBundleCapCycles_closedGradedPush W.inclusion (.ofField t) k hM a
+
+
+/-- An affine morphism into a projective spectrum supplies (AF);
+every projective embedding is an instance. -/
+def projectiveChowCap (j : X ⟶ Proj 𝒜) [IsAffineHom j] (s : X ⟶ Spec (.of K))
+    [LocallyOfFiniteType s] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M) :
+    ChowGroup (.ofField s) (k+1) →+ ChowGroup (.ofField s) k :=
+  affineNeighborhoodChowCap (finiteAffineNeighborhoods_affine_over_proj 𝒜 j) s k hM
+
+/-- First Chern cap for every locally closed projective embedding, without
+requiring the immersion to be affine or the scheme to be proper. -/
+def quasiProjectiveChowCap (j : X ⟶ Proj 𝒜) [IsImmersion j] (s : X ⟶ Spec (.of K))
+    [LocallyOfFiniteType s] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M) :
+    ChowGroup (.ofField s) (k+1) →+ ChowGroup (.ofField s) k :=
+  affineNeighborhoodChowCap (finiteAffineNeighborhoods_quasiProjective 𝒜 j) s k hM
+
+@[simp] theorem quasiProjectiveChowCap_mk (j : X ⟶ Proj 𝒜) [IsImmersion j] (s : X ⟶ Spec (.of K))
+    [LocallyOfFiniteType s] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M)
+    (a : degreeCycles (.ofField s) (k+1)) :
+    quasiProjectiveChowCap 𝒜 j s k hM (QuotientAddGroup.mk' _ a) =
+      lineBundleCapCycles (.ofField s) k hM a := rfl
 
 @[simp] theorem projectiveChowCap_mk (j : X ⟶ Proj 𝒜) [IsAffineHom j] (s : X ⟶ Spec (.of K))
     [LocallyOfFiniteType s] (k : ℤ) {M : X.Modules} (hM : IsRankOneSchemeModule M)
