@@ -20,7 +20,8 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter
 
 open BigOperators Matrix Finset _root_.MeasureTheory Set Metric
 open scoped Matrix
-open CompactGraph SUNWeylIntegration
+open CompactGraph SUNWeylIntegration CompactHarmonic
+open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 variable {N : ℕ}
 
 /-- The actual full unitary HCIZ integral. -/
@@ -54,6 +55,28 @@ theorem hcizUN_eq_hcizSUN [NeZero N] (t : ℂ) (A B : Matrix (Fin N) (Fin N) ℂ
     rw [hh]
   simp_rw [he]
   simp [hcizSUN]
+
+/-- The Schur orbital average on the full normalized unitary group.
+The central scalar phases cancel exactly, as for the HCIZ integrand. -/
+theorem matrixSchur_orbit_UN [NeZero N] (s : SchurPartition N)
+    (A B : Matrix (Fin N) (Fin N) ℂ) :
+    (∫ U : UN N, matrixSchur s (A*U.val*B*U.valᴴ) ∂unHaar N) =
+      matrixSchur s A * matrixSchur s B /
+        ((irrepOfIndex (NeZero.pos N) (partitionIndex (NeZero.pos N) s)).dimension:ℂ) := by
+  let f (U : UN N) := matrixSchur s (A*U.val*B*U.valᴴ)
+  have hf : Continuous f :=
+    (continuous_matrixSchur s).comp
+      (((continuous_const.mul continuous_subtype_val).mul continuous_const).mul continuous_subtype_val.star)
+  change (∫ U, f U ∂unHaar N)=_
+  rw [integral_unPhaseProduct f hf]
+  have he (z : UN 1) (g : SUN N) : f (unPhaseProductHom N (z,g)) =
+      matrixSchur s (A*g.val*B*g.valᴴ) := by
+    change matrixSchur s (A*(un1Entry z • g.val)*B*(un1Entry z • g.val)ᴴ) = _
+    have hh := phase_orbit_cancel (un1Entry_norm z) g.val B
+    simp only [Matrix.mul_assoc] at hh ⊢
+    rw [hh]
+  simp_rw [he]
+  simpa using matrixSchur_orbit (NeZero.pos N) s A B
 
 /-- The full ordinary U(N) formula on arbitrary complex diagonal
 spectral data, including repeated roots. -/
