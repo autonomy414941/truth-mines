@@ -11,7 +11,7 @@ public import TruthMines.Results.WellCoveredProductPowers.HartnellRallFactor
 
 This module proves the complete classification of well-covered Cartesian products of connected
 nontrivial triangle-free graphs (Hartnell, Rall, and Wash, *Graphs and Combinatorics* 34, 2018,
-Lemmas 3.2, 3.4, 3.5, and Corollary 3.6, combined with `TruthMines.WellCoveredPrisms`) and deduces
+Lemmas 3.2, 3.4, 3.5, and Corollary 3.6, combined with `TruthMines.Results.WellCoveredPrisms`) and deduces
 an unconditional affirmative answer to **Question 1.1** of Ma, Vu, and Zhang (`arXiv:2611.03956`)
 for all connected nontrivial triangle-free graphs of arbitrary diameter:
 

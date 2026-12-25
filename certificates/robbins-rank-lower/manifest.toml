@@ -6,7 +6,7 @@ description = "Deterministic lower bound on the limiting expected rank in Robbin
 id = "robbins-rank-above-228"
 summary = "The limiting optimal expected rank is strictly greater than 57/25."
 tier = "standard"
-lean_reduction = ["TruthMines.RobbinsRank.Tails"]
+lean_reduction = ["TruthMines.Results.RobbinsRank.Solution"]
 
 [[claims.inputs]]
 path = "grid.txt"

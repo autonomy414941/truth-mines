@@ -12,7 +12,7 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace Order Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives
 noncomputable section
 universe u
-variable {X : Scheme.{u}} [IsIntegral X] {M : X.Modules}
+variable {X : Scheme.{u}} {M : X.Modules}
 
 /-- Coefficient of a genuine global section in an actual local frame. -/
 def sectionFrameCoordinate (e : RationalFrame M) (s : Γ(M,⊤)) (W : X.Opens) (h : W ≤ e.U) : Γ(X,W) :=
@@ -41,6 +41,8 @@ theorem sectionFrameCoordinate_convert (e f : RationalFrame M) (s : Γ(M,⊤))
   calc v = B (B.symm v) := (B.apply_symm_apply v).symm
     _ = B ((B.symm v) • (1 : Γ(X,V))) := by rw [smul_eq_mul,mul_one]
     _ = _ := B.map_smul _ _
+
+variable [IsIntegral X]
 
 def rationalSectionCoordinate (e : RationalFrame M) (s : Γ(M,⊤)) : X.functionField :=
   letI := e.nonempty
