@@ -39,7 +39,6 @@ def chartFunctor : X.directedAffineCover.I₀ ⥤ Scheme.{u} where
     change (X.presheaf.map (𝟙 _)).hom _ = _
     rw [X.presheaf.map_id]; rfl
   map_comp {U V W} h g := by
-    change chartMap I _ = chartMap I _ ≫ chartMap I _
     unfold chartMap morphism
     rw [← Spec.map_comp]
     congr 1
@@ -71,7 +70,7 @@ theorem chartMap_projection {U V : X.affineOpens} (a : U ≤ V) :
 
 def chartProjection : chartFunctor I ⟶ X.directedAffineCover.functorOfLocallyDirected where
   app U := toOriginal (I.ideal U) ≫ U.2.isoSpec.inv
-  naturality {U V} h := chartMap_projection I (leOfHom h)
+  naturality {_ _} h := chartMap_projection I (leOfHom h)
 
 private theorem flat_restriction {U V : X.affineOpens} (h : U ≤ V) :
     (affineRestriction h).hom.Flat := by
