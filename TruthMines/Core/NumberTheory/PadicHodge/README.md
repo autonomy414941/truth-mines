@@ -63,6 +63,18 @@ Crystalline representations are precisely the semistable representations with ze
 actual invariant periods, and semistable representations are de Rham. The converse descends the comparison
 map along evaluation at zero in the actual polynomial presentation.
 
+**The crystalline fundamental exact sequences** (Fontaine; [Fontaine–Ouyang, §6.2, Theorems 6.25(3) and 6.26(5)](https://mahalex.net/teaching/seminars/cristalline/Fontaine-Ouyang%20Theory%20of%20p-adic%20Galois%20representations.pdf#page=186)).
+For every prime `p`, including `p = 2`, and every integer `r`, the actual Hodge filtration
+`Fil^r B_cris = B_cris ∩ t^r B_dR⁺` over `ℂ_p` gives the exact sequence
+`0 → ℚ_p(r) → Fil^r B_cris → B_cris → 0` with last map `φ/p^r - 1` (the negative of the alternative convention `1 - φ/p^r`)
+and first map multiplication by `t^r`. With `B_e = (B_cris)^{φ=1}`, one consequently obtains
+`0 → ℚ_p → B_e → B_dR/B_dR⁺ → 0` using the actual subring and additive quotient.
+Both sequences have injective first maps, exact middle terms, surjective last maps and are Galois-equivariant
+(the cyclotomic action on the Tate line and the induced action on the de Rham quotient).
+The integral proof uses actual divided powers, inhomogeneous Frobenius equations on the tilt and Witt vectors,
+p-adic lifting in `A_cris`, and all-weight estimates for the simultaneous Frobenius filtration.
+This is independent of the Colmez–Fontaine admissibility theorem.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -108,6 +120,16 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [SemistableFrobenius.lean](SemistableFrobenius.lean) | The actual crystalline Frobenius fixes `ℚ_p` (`frobeniusBCris_algebraMap_padic`), is an automorphism of the actual finite fixed field (`frobeniusCrystallineBaseEquiv`); the induced semilinear Frobenius on `D_cris` and `D_st` (`crystallineFrobenius_semilinear`, `semistableFrobenius_semilinear`), and **`N φ = p φ N` on actual invariant periods** (`semistableMonodromy_frobenius`) |
 | [SemistableCriterion.lean](SemistableCriterion.lean) | The natural comparison base-change square with the actual invariant modules (`semistableComparison_square`), and **crystalline if and only if semistable with zero monodromy** (`isCrystalline_iff_isSemistable_monodromy_zero`) via descent of the bijective comparison map |
 
+| [CyclotomicFrobeniusFiltration.lean](CyclotomicFrobeniusFiltration.lean) | The simultaneous cyclotomic Witt kernel filtration under all Frobenius iterates, with principal ideals in every nonnegative degree |
+| [TiltFrobeniusEquation.lean](TiltFrobeniusEquation.lean) | Inhomogeneous additive Frobenius equations on the integral tilt and Witt vectors, by compatible lifting |
+| [CrystallineCyclotomicGenerators.lean](CrystallineCyclotomicGenerators.lean) | The normalized cyclotomic generator and its Frobenius, and the ratio between the actual period and cyclotomic numerator in the integral crystalline ring |
+| [AdicExpansion.lean](AdicExpansion.lean) | Finite-span approximation and p-adic expansion from generators modulo the adic ideal |
+| [CrystallineDividedExpansion.lean](CrystallineDividedExpansion.lean) | Restricted divided-power expansions in the actual completed crystalline envelope |
+| [CrystallineFrobeniusSurjectivity.lean](CrystallineFrobeniusSurjectivity.lean) | Integral filtered inhomogeneous crystalline Frobenius equation in every nonnegative degree |
+| [CrystallineFixedIntegral.lean](CrystallineFixedIntegral.lean) | The integral crystalline Frobenius-fixed ring is the image of the p-adic integers |
+| [CrystallineStableFiltration.lean](CrystallineStableFiltration.lean) | Uniform divisibility by powers of the period on Frobenius-stable crystalline filtrations, including residue characteristic two |
+| [CrystallineFundamentalSequence.lean](CrystallineFundamentalSequence.lean) | **Fontaine's two crystalline fundamental exact sequences** (`crystalline_fundamental_filtered_sequence`, `crystalline_fundamental_exact_sequence`), with actual Galois compatibility |
+
 ## Generality
 
 `BDeRham.lean` proves the statements about `B_dR⁺` and `B_dR` when, in addition, `R` is a domain, `K = R[1/p]` is a field, `θ` is
@@ -122,7 +144,7 @@ representation, is not assumed.
 Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
 weights, Fontaine's identification of `B_cris^{G_K}` with the maximal unramified extension of `ℚ_p` in `K`, regularity of
 `B_cris` and `B_st`, invertibility of Frobenius on admissible period modules, injectivity of `K ⊗_{K₀} B_st → B_dR`,
-the crystalline fundamental exact sequence for `1-φ`, and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
+and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
 
 
 ## Continuous Galois Kummer theory (Track 12.2)
