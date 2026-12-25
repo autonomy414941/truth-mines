@@ -19,9 +19,10 @@ precomposed with the canonical integer-to-unit map. It is natural in
 the coefficient module, commutes with connecting homomorphisms, and
 agrees with global-section evaluation in degree zero.
 
-The comparison over each site object U is also proved:
+The comparison over each site object U is also proved, when the site is
+locally small in the coefficient universe.
 `moduleSectionsGeneratorHomEquiv` identifies the free module sheaf
-on the universe-resized representable with the representing object
+on Mathlib’s native `shrinkYoneda.obj U`, using `shrinkYonedaEquiv`, with the representing object
 for actual sections over U. `moduleObjectCohomologyEquiv` identifies
 its Ext with the Ext defining abelian cohomology over U. When
 coefficients occupy the site hom universe,
