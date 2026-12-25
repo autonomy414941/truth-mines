@@ -168,7 +168,8 @@ theorem continuous_quotientConvolution (T : RestrictedGLTest n K) (x : normOneL2
   · filter_upwards [hAg] with z hz
     exact (kernel_restrict μ T x hA hz).symm
 
-private theorem quotientConvolution_add (T : RestrictedGLTest n K)
+/-- The actual scalar convolution representative is additive in the Petersson class. -/
+theorem quotientConvolution_add (T : RestrictedGLTest n K)
     (x y : normOneL2 n μ) (q : Q) :
     quotientConvolution μ T (x+y) q=quotientConvolution μ T x q+quotientConvolution μ T y q := by
   obtain ⟨g,rfl⟩ := inverseCoset_surj H q
@@ -184,7 +185,8 @@ private theorem quotientConvolution_add (T : RestrictedGLTest n K)
   change (x+y) (π h)=x (π h)+y (π h) at hh
   simp only [kernelIntegrand,hh,mul_add,Pi.add_apply]
 
-private theorem quotientConvolution_smul (T : RestrictedGLTest n K)
+/-- The actual scalar convolution representative is complex-linear in the Petersson class. -/
+theorem quotientConvolution_smul (T : RestrictedGLTest n K)
     (a : ℂ) (x : normOneL2 n μ) (q : Q) :
     quotientConvolution μ T (a • x) q=a • quotientConvolution μ T x q := by
   obtain ⟨g,rfl⟩ := inverseCoset_surj H q
