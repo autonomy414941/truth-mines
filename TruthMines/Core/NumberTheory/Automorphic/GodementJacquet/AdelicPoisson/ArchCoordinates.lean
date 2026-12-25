@@ -341,6 +341,26 @@ private theorem archVectorFourier_coord (g : ArchEuclidean I K → ℂ) :
       change (∫ z, _ ∂((archScale I K : ℝ≥0∞) • volume)) = _
       rw [integral_smul_measure, ENNReal.coe_toReal, Complex.real_smul]
 
+/-- The native arithmetic Fourier transform on the joint archimedean
+Schwartz space as a continuous linear map, with its established trace and
+self-dual Haar normalization. -/
+@[no_expose] def archVectorFourierCLM :
+    𝓢(ArchVector I K,ℂ) →L[ℝ] 𝓢(ArchVector I K,ℂ) :=
+  (archScale I K : ℝ) • ((SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K)).comp
+    ((SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archPair I K)).comp
+      ((SchwartzMap.fourierTransformCLM ℝ).comp
+        (SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K).symm))))
+
+theorem archVectorFourierCLM_apply (f : 𝓢(ArchVector I K,ℂ)) (x : ArchVector I K) :
+    archVectorFourierCLM I K f x = archVectorFourier I K f x := by
+  let g := SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K).symm f
+  have hf : (f : ArchVector I K → ℂ) = fun x => g (archCoord I K x) := by
+    ext x
+    simp [g]
+  rw [hf,archVectorFourier_coord]
+  have h := congrFun (weightedFourier_coe (archPair I K) (archScale I K) g) (archCoord I K x)
+  simpa [archVectorFourierCLM,Complex.real_smul,g] using h
+
 /-- Fourier inversion on all Schwartz functions of the joint archimedean block. -/
 theorem archVectorFourier_inversion (f : 𝓢(ArchVector I K,ℂ)) :
     (∃ F : 𝓢(ArchVector I K,ℂ), (F : ArchVector I K → ℂ) = archVectorFourier I K f) ∧
@@ -351,14 +371,9 @@ theorem archVectorFourier_inversion (f : 𝓢(ArchVector I K,ℂ)) :
     simp [g]
   have hg := archVectorFourier_coord I K (g : ArchEuclidean I K → ℂ)
   rw [hf, hg]
-  let g' := ((archScale I K : ℝ) : ℂ) • SchwartzMap.compCLMOfContinuousLinearEquiv ℝ
-    (archPair I K) (𝓕 g)
-  have h' : (g' : ArchEuclidean I K → ℂ) = weightedFourier (archPair I K) (archScale I K) g :=
-    weightedFourier_coe ..
   constructor
-  · refine ⟨SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K) g', ?_⟩
-    ext x
-    exact congrFun h' _
+  · exact ⟨archVectorFourierCLM I K f,funext fun x=>by
+      rw [archVectorFourierCLM_apply,hf,archVectorFourier_coord]⟩
   · rw [archVectorFourier_coord]
     intro x
     simpa [g] using weightedFourier_inversion (archPair I K) (archScale I K)
