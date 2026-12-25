@@ -112,30 +112,39 @@ theorem characterRemainder_map (g : SUN N) (k : ℕ) :
   rw [characterRemainder,map_modByMonic _ (characteristicVirtual_monic N),
     characteristicVirtual_map,Polynomial.map_pow,Polynomial.map_X]
 
+/-- The monic remainder of a power evaluates to that power at any root,
+using exactly the coefficients below the degree of the divisor. -/
+theorem sum_monicRemainder_at_root {R : Type*} [CommRing R] [Nontrivial R]
+    (hN : 0<N) (p : R[X]) (hp : p.Monic) (hdeg : p.natDegree=N)
+    (z : R) (hz : p.eval z=0) (k : ℕ) :
+    (∑ j : Fin N, ((X^k %ₘ p).coeff j.val) * z^j.val) = z^k := by
+  let q := X^k %ₘ p
+  have hd : q.degree < N := by
+    rw [← hdeg, ← degree_eq_natDegree hp.ne_zero]
+    exact degree_modByMonic_lt _ hp
+  have hn : q.natDegree < N := by
+    by_cases he : q = 0
+    · simpa [he] using hN
+    · exact (natDegree_lt_iff_degree_lt he).mpr hd
+  calc
+    _ = q.eval z := by
+      rw [eval_eq_sum_range' hn, ← Fin.sum_univ_eq_sum_range]
+    _ = _ := by
+      have e := congrArg (fun r : R[X] => r.eval z)
+        (modByMonic_add_div (X^k) p)
+      simpa only [q,eval_add,eval_mul,hz,zero_mul,add_zero,eval_pow,eval_X] using e
+
 /-- The k-th actual diagonal power equals evaluation of its monic
 remainder, using only degrees below N. -/
 theorem remainder_eval_torus (hN : 0<N) (t : Torus N) (k : ℕ) (i : Fin N) :
     (∑ j : Fin N, virtualEval t.val ((characterRemainder N k).coeff j.val) * coord t i ^ j.val) =
       coord t i ^ k := by
-  let q := (characterRemainder N k).map (virtualEval t.val)
-  have hdeg : q.degree < N :=
-    (degree_map_le.trans_lt (characterRemainder_degree N k))
-  have hn : q.natDegree < N := by
-    by_cases he : q = 0
-    · simpa [he] using hN
-    · exact (natDegree_lt_iff_degree_lt he).mpr hdeg
-  calc
-    _ = q.eval (coord t i) := by
-      rw [eval_eq_sum_range' hn,← Fin.sum_univ_eq_sum_range]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [show q.coeff j.val =
-        virtualEval t.val ((characterRemainder N k).coeff j.val) from coeff_map _ _]
-    _ = _ := by
-      rw [show q = X^k %ₘ t.val.val.charpoly from characterRemainder_map t.val k]
-      have e := congrArg (fun p : ℂ[X] => p.eval (coord t i))
-        (modByMonic_add_div (X^k) t.val.val.charpoly)
-      simpa only [eval_add,eval_mul,torus_root,zero_mul,add_zero,eval_pow,eval_X] using e
+  have h := sum_monicRemainder_at_root hN t.val.val.charpoly
+    t.val.val.charpoly_monic (by simp) (coord t i) (torus_root t i) k
+  convert h using 1
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← coeff_map, characterRemainder_map]
 
 /-- The actual signed-exponent alternant on the determinant-one torus. -/
 def alternant (k : Fin N → ℤ) : C(Torus N,ℂ) :=

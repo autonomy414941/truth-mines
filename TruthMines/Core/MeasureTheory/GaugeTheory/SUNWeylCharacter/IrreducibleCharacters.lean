@@ -152,7 +152,7 @@ theorem characterPair_self_zero {f : C(SUN N,ℂ)} (hf : characterPair f f = 0) 
   exact norm_eq_zero.mp (sq_eq_zero_iff.mp (congrFun he x))
 
 set_option maxHeartbeats 500000 in
-private theorem orbitalAverage_rawCoefficient (a : IrrepClass (SUN N)) (i j : Fin a.dimension)
+theorem orbitalAverage_rawCoefficient (a : IrrepClass (SUN N)) (i j : Fin a.dimension)
     (g : SUN N) :
     orbitalAverage (rawIrrepCoefficient a i j) g =
       (if i=j then (a.dimension:ℂ)⁻¹ else 0) * irrepCharacter a g := by
