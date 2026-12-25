@@ -24,6 +24,8 @@ geodesic flow are not assumed.
   covariant derivative. The predicate `IsGeodesicOn` uses the true
   tangent velocity and the affine geodesic equation in every maximal-atlas
   chart, with no independently supplied jet.
+* [AffineParameter.lean](AffineParameter.lean) is the shared actual affine
+  reparameterization law, for all slopes and smooth affine connections.
 * [Realization.lean](Realization.lean) constructs actual smooth affine
   geodesics on the manifold for each initial state near the zero
   section, and verifies the condition in all charts.
@@ -72,3 +74,5 @@ The more general `intrinsic_gauss_of_radial_chart` derives the same mixed radial
 The existing [intrinsic exponential construction](Intrinsic.lean) now exposes its exact radial identity on the tangent ball while retaining the earlier local-diffeomorphism theorem. [NormalMetricChart.lean](NormalMetricChart.lean) obtains the genuine chart metric rate and symmetric connection symbol from metric compatibility and torsion-freeness. [GaussMetricAlgebra.lean](GaussMetricAlgebra.lean) derives mixed radial pairings by differentiating the constant radial energy and integrating along the actual normal rays. This proves the full mixed identity locally, not just the orthogonal-vector consequence or a positive definite specialization.
 
 Classical references: B. Ammann, [*Differential Geometry II*, §2.6, Lemma 2.6.1](https://ammann.app.uni-regensburg.de/lehre/2021s_diffgeo2/Diffgeo2.pdf#page=74); A. L. Besse, [*Einstein Manifolds*, 1.45–1.46](https://people.math.osu.edu/derdzinski.1/courses/6702/Einstein-Manifolds-1.pdf#page=13). The normal metric first-jet statement uses the original chart basis, so no choice of orthonormal frame is required. It does not assert length minimization, a global exponential map, or geodesic completeness.
+
+The [global maximal geodesic flow and exponential domain](../GeodesicFlow/README.md) now build on these same local and normal-neighborhood results. The global construction identifies its local fiber restrictions with the genuine normal exponential and proves finite-endpoint extension and precise completeness criteria.

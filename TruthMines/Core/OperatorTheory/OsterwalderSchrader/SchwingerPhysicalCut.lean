@@ -50,23 +50,39 @@ theorem exists_schwartz_mask {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
 
 abbrev Tuples (n : ℕ) := Fin n → Euclidean4
 
+def strictChronological {n : ℕ} (x : Tuples n) : Prop :=
+  StrictMono (fun i => x i 0)
+
+theorem strictChronological_open (n : ℕ) :
+    IsOpen {x : Tuples n | strictChronological x} := by
+  have ct (i : Fin n) : Continuous (fun x : Tuples n => x i 0) :=
+    (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0).comp (continuous_apply i)
+  have e : {x : Tuples n | strictChronological x} =
+      ⋂ i : Fin n, ⋂ j : Fin n, {x | i < j → x i 0 < x j 0} := by
+    ext x
+    simp only [strictChronological, mem_ofPred_eq, mem_iInter, StrictMono]
+  rw [e]
+  apply isOpen_iInter_of_finite
+  intro i
+  apply isOpen_iInter_of_finite
+  intro j
+  by_cases hij : i < j
+  · simpa only [hij, true_implies] using isOpen_lt (ct i) (ct j)
+  · simp [hij]
+
 def chamber (n : ℕ) : Set (Tuples n) := {x | PositiveTimeChamber x}
 
 theorem positiveChamber_open (n : ℕ) : IsOpen (chamber n) := by
   have ct (i : Fin n) : Continuous (fun x : Tuples n => x i 0) :=
     (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0).comp (continuous_apply i)
   have he : chamber n =
-      (⋂ i : Fin n, {x : Tuples n | 0 < x i 0}) ∩
-      (⋂ i : Fin n, ⋂ j : Fin n, {x : Tuples n | i < j → x i 0 < x j 0}) := by
+      (⋂ i : Fin n, {x : Tuples n | 0 < x i 0}) ∩ {x | strictChronological x} := by
     ext x
-    simp only [chamber, PositiveTimeChamber, StrictMono, Set.mem_ofPred_eq, Set.mem_inter_iff,
-      Set.mem_iInter]
+    simp only [chamber, PositiveTimeChamber, strictChronological, Set.mem_ofPred_eq,
+      Set.mem_inter_iff, Set.mem_iInter]
   rw [he]
-  refine (isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (ct i)).inter
-    (isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j => ?_)
-  by_cases hij : i < j
-  · simpa only [hij, true_implies] using isOpen_lt (ct i) (ct j)
-  · simp [hij, isOpen_univ]
+  exact (isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (ct i)).inter
+    (strictChronological_open n)
 
 theorem positiveOrdered_of_tsupport {n : ℕ} (a : Test n)
     (ha : tsupport (a : Tuples n → ℂ) ⊆ chamber n) : PositiveOrdered a := by
@@ -157,12 +173,12 @@ def physicalMode {n : ℕ} (a : Test n) (w : Flat n) : Test n :=
     SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat n)
       (maskedPhase (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat n).symm a) w)
 
-@[simp] private theorem physicalMode_apply {n : ℕ} (a : Test n) (w : Flat n) (x : Tuples n) :
+@[simp] theorem physicalMode_apply {n : ℕ} (a : Test n) (w : Flat n) (x : Tuples n) :
     physicalMode a w x = phase w (flat n x) * a x := by
   simp only [physicalMode, SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
     maskedPhase_apply, ContinuousLinearEquiv.symm_apply_apply]
 
-private theorem physicalMode_positive {n : ℕ} (a : Test n)
+theorem physicalMode_positive {n : ℕ} (a : Test n)
     (ha : tsupport (a : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) (w : Flat n) :
     PositiveOrdered (physicalMode a w) := by
   apply positiveOrdered_of_tsupport
@@ -195,9 +211,21 @@ private theorem norm_doubledFreq {n : ℕ} (w : Flat n) :
   simp only [WithLp.toLp_fst, WithLp.toLp_snd, norm_neg]
   nlinarith [sq_nonneg ‖w‖]
 
-private def modeWord {n : ℕ} (a : Test n)
+def modeWord {n : ℕ} (a : Test n)
     (ha : tsupport (a : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) (w : Flat n) :
     PositiveWord PUnit := makeWord (physicalMode a w) (physicalMode_positive a ha w)
+
+/-- The exact mixed matrix coefficient of two native positive words,
+including the diagonal Fourier mode and the vacuum. -/
+theorem quantize_word_pair {F : Family PUnit} (h : ReflectedOSTimeData F)
+    {m n : ℕ} (a : Test m) (b : Test n) (ha : PositiveOrdered a) (hb : PositiveOrdered b) :
+    inner ℂ (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord a ha)))
+      (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord b hb))) =
+      F (m+n) (fun _ => PUnit.unit) (reflectedTestPair timeFlip a b) := by
+  rw [FormDomain.inner_quantize]
+  change schwingerPair F (wordPolynomial (makeWord a ha)) (wordPolynomial (makeWord b hb)) = _
+  simp only [wordPolynomial, schwingerPair, realizePolynomial_single, one_smul, star_star]
+  rfl
 
 /-- A fixed positive-chart mask gives genuine Fourier-mode OS vectors of
 polynomial norm. The estimate follows from the original Schwinger
@@ -216,10 +244,8 @@ private theorem physical_mode_hilbert_norm {F : Family PUnit} (h : ReflectedOSTi
   have hnorm : ‖Q v‖^2 = ‖T (reflectedTestPair timeFlip (physicalMode a w) (physicalMode a w))‖ := by
     have hinner : inner ℂ (Q v) (Q v) =
         T (reflectedTestPair timeFlip (physicalMode a w) (physicalMode a w)) := by
-      rw [FormDomain.inner_quantize]
-      change schwingerPair F v v = _
-      simp only [v, wordPolynomial, schwingerPair, realizePolynomial_single, one_smul, star_star]
-      rfl
+      exact quantize_word_pair h (physicalMode a w) (physicalMode a w)
+        (physicalMode_positive a ha w) (physicalMode_positive a ha w)
     rw [← hinner, inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal,
       abs_of_nonneg (norm_nonneg _)]
   have hp := hpoly (WithLp.toLp 2 (-w,w))
@@ -285,10 +311,10 @@ private theorem joined_right_freq_le {m n : ℕ} (w : Flat (m+n)) :
 
 
 
-private theorem cutL_cont {m n : ℕ} : Continuous (cutL (m := m) (n := n)) :=
+theorem cutL_cont {m n : ℕ} : Continuous (cutL (m := m) (n := n)) :=
   continuous_pi fun i => timeFlip.continuous.comp (continuous_apply (Fin.castAdd n (Fin.rev i)))
 
-private theorem cutR_cont {m n : ℕ} : Continuous (cutR (m := m) (n := n)) :=
+theorem cutR_cont {m n : ℕ} : Continuous (cutR (m := m) (n := n)) :=
   continuous_pi fun i => continuous_apply (Fin.natAdd m i)
 
 private theorem reflected_pair_compact {m n : ℕ} {a : Test m} {b : Test n}
@@ -323,24 +349,28 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.Wick
 
 /-- Uniform in the test coefficients: physical cut masks determine a fixed
 polynomial order and constant bounding every analytic matrix coefficient. -/
-private theorem physical_modes_uniform_analytic {F : Family PUnit} (h : ReflectedOSTimeData F)
+private theorem quantitative_mode_series {F : Family PUnit} (h : ReflectedOSTimeData F)
     {ι : Type*} {m n : ℕ} (a : Test m) (b : Test n)
     (ha : tsupport (a : Tuples m → ℂ) ⊆ {x | PositiveTimeChamber x})
     (hb : tsupport (b : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x})
     (u : ι → Flat m) (v : ι → Flat n) (R : ι → ℝ)
     (hR : ∀ i, 0 ≤ R i) {A₁ A₂ : ℝ} (hA₁ : 0 ≤ A₁) (hA₂ : 0 ≤ A₂)
-    (hu : ∀ i, ‖u i‖ ≤ A₁*(1+R i)) (hv : ∀ i, ‖v i‖ ≤ A₂*(1+R i)) :
-    ∃ p : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ (φ : Test (m+n)) (c : ι → ℂ),
-      (∀ q : ℕ, Summable (fun i => ‖c i‖*(1+R i)^q)) →
+    (hu : ∀ i, ‖u i‖ ≤ A₁*(1+R i)) (hv : ∀ i, ‖v i‖ ≤ A₂*(1+R i))
+    (p q : ℕ) (B₁ B₂ : ℝ) (hB₁ : 0 ≤ B₁) (hB₂ : 0 ≤ B₂)
+    (hpol₁ : ∀ w, ‖FormDomain.quantize (schwingerForm F h.reflected)
+      (wordPolynomial (modeWord a ha w))‖ ≤ B₁*(1+‖w‖)^p)
+    (hpol₂ : ∀ w, ‖FormDomain.quantize (schwingerForm F h.reflected)
+      (wordPolynomial (modeWord b hb w))‖ ≤ B₂*(1+‖w‖)^q) :
+    let C₁ := B₁*(1+A₁)^p
+    let C₂ := B₂*(1+A₂)^q
+    ∀ (φ : Test (m+n)) (c : ι → ℂ),
+      (∀ t : ℕ, Summable (fun i => ‖c i‖*(1+R i)^t)) →
       HasSum (fun i => c i • reflectedTestPair timeFlip (physicalMode a (u i)) (physicalMode b (v i))) φ →
       ∃ H : ℂ → ℂ,
         DifferentiableOn ℂ H openHalf ∧ ContinuousOn H closedHalf ∧
         (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
-        (∀ z ∈ closedHalf, ‖H z‖ ≤ C * ∑' i, ‖c i‖ * (1+R i)^p) := by
-  obtain ⟨p,B₁,hB₁,hpol₁⟩ := physical_mode_hilbert_norm h a ha
-  obtain ⟨q,B₂,hB₂,hpol₂⟩ := physical_mode_hilbert_norm h b hb
-  let C₁ := B₁*(1+A₁)^p
-  let C₂ := B₂*(1+A₂)^q
+        (∀ z ∈ closedHalf, ‖H z‖ ≤ (C₁*C₂) * ∑' i, ‖c i‖ * (1+R i)^(p+q)) := by
+  intro C₁ C₂
   have hC₁ : 0 ≤ C₁ := by dsimp [C₁]; positivity
   have hC₂ : 0 ≤ C₂ := by dsimp [C₂]; positivity
   let J := FormDomain.quantize (schwingerForm F h.reflected)
@@ -358,7 +388,7 @@ private theorem physical_modes_uniform_analytic {F : Family PUnit} (h : Reflecte
     have he := pow_le_pow_left₀ (show 0 ≤ 1+‖v i‖ by positivity) hm q
     rw [mul_pow] at he
     exact (mul_le_mul_of_nonneg_left he hB₂).trans_eq (by simp [C₂,mul_assoc])
-  refine ⟨p+q,C₁*C₂,mul_nonneg hC₁ hC₂,fun φ c hc hx => ?_⟩
+  intro φ c hc hx
   have hpt (i) : ‖c i‖ * (‖J (P i)‖ * ‖J (Q i)‖) ≤
       (C₁*C₂)*(‖c i‖*(1+R i)^(p+q)) := by
     calc
@@ -409,29 +439,46 @@ private theorem fixed_physical_cut_masks {m n : ℕ} (K : Set (Tuples (m+n)))
   change star (a (cutL x))*b (cutR x) = 1
   rw [ha1 ⟨x,hx,rfl⟩,hb1 ⟨x,hx,rfl⟩,star_one,mul_one]
 
-/-- A single fixed finite Schwartz seminorm bound for analytic central-gap
-continuation on any compact physical cut chart. All auxiliary chart
-choices and the derivative order precede the test quantifier. -/
-theorem compact_physical_gap_uniform {F : Family PUnit} (h : ReflectedOSTimeData F)
-    {m n : ℕ} (K₀ : Set (Tuples (m+n)))
-    (hK₀ : IsCompact K₀)
-    (hK₀U : ∀ x ∈ K₀, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
-    ∃ p : ℕ, ∃ C : ℝ, 0 ≤ C ∧
-      ∃ A : Test (m+n) →L[ℂ] 𝓢(Eucl ((m+n)*4),ℂ),
-      ∀ (φ : Test (m+n)), tsupport (φ : Tuples (m+n) → ℂ) ⊆ K₀ →
-      ∃ H : ℂ → ℂ,
-        DifferentiableOn ℂ H openHalf ∧ ContinuousOn H closedHalf ∧
-        (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
-        (∀ z ∈ closedHalf, ‖H z‖ ≤ C * weightedTorusCost (A φ) p) := by
-  obtain ⟨a,b,ha,hb,hγc,hm₀⟩ := fixed_physical_cut_masks K₀ hK₀ hK₀U
-  let γ := reflectedTestPair timeFlip a b
+/-- The original exact Euclidean reindexing isometry of a flattened cut. -/
+def cutCoordIsometry (n : ℕ) : Flat n ≃ₗᵢ[ℝ] Eucl (n*4) :=
+  LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv
+
+def cutCoordEquiv (n : ℕ) : Flat n ≃L[ℝ] Eucl (n*4) :=
+  (cutCoordIsometry n).toContinuousLinearEquiv
+
+/-- The same physical reflected cut with prescribed masks, affine chart, and explicit word growth bounds. -/
+theorem compact_physical_gap_explicit {F : Family PUnit} (h : ReflectedOSTimeData F)
+    {m n : ℕ} (K₀ : Set (Tuples (m+n))) (a : Test m) (b : Test n)
+    (ha : tsupport (a : Tuples m → ℂ) ⊆ {x | PositiveTimeChamber x})
+    (hb : tsupport (b : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x})
+    (hm₀ : ∀ x ∈ K₀, reflectedTestPair timeFlip a b x = 1)
+    (L : Eucl ((m+n)*4) ≃L[ℝ] Eucl ((m+n)*4)) (α : Eucl ((m+n)*4))
+    (hcell : {x | L x+α ∈
+      ((flat (m+n)).trans (cutCoordEquiv (m+n))) '' (K₀ ∪ tsupport
+        (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ))} ⊆
+      TruthMines.Core.Geometry.openUnitCube ((m+n)*4))
+    (p q : ℕ) (B₁ B₂ : ℝ) (hB₁ : 0 ≤ B₁) (hB₂ : 0 ≤ B₂)
+    (hpol₁ : ∀ w, ‖FormDomain.quantize (schwingerForm F h.reflected)
+      (wordPolynomial (modeWord a ha w))‖ ≤ B₁*(1+‖w‖)^p)
+    (hpol₂ : ∀ w, ‖FormDomain.quantize (schwingerForm F h.reflected)
+      (wordPolynomial (modeWord b hb w))‖ ≤ B₂*(1+‖w‖)^q) :
+    let A := ‖((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap.adjoint‖
+    let B := ‖((L.trans (cutCoordEquiv (m+n)).symm).symm.toContinuousLinearMap.adjoint)‖
+    let C := ((B₁*(1+A*B)^p)*(B₂*(1+A*B)^q)) *
+      (∑' j : KVec ((m+n)*4), ∏ i, intWeight (j i))
+    ∀ (φ : Test (m+n)), tsupport (φ : Tuples (m+n) → ℂ) ⊆ K₀ →
+    ∃ H : ℂ → ℂ,
+      DifferentiableOn ℂ H openHalf ∧ ContinuousOn H closedHalf ∧
+      (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
+      (∀ z ∈ closedHalf, ‖H z‖ ≤ C * weightedTorusCost (affinePull (L.trans (cutCoordEquiv (m+n)).symm)
+        ((cutCoordEquiv (m+n)).symm α)
+        (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat (m+n)).symm φ)) (p+q)) := by
+  dsimp only
   let d := (m+n)*4
-  let e : Flat (m+n) ≃L[ℝ] Eucl d :=
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).toContinuousLinearEquiv
+  let e := cutCoordEquiv (m+n)
   let Q := (flat (m+n)).trans e
+  let γ := reflectedTestPair timeFlip a b
   let K := Q '' (K₀ ∪ tsupport (γ : Tuples (m+n) → ℂ))
-  have hK : IsCompact K := (hK₀.union hγc).image Q.continuous
-  obtain ⟨L, α, hcell⟩ := compact_fits_open_cell hK
   let P := L.trans e.symm
   let β := e.symm α
   let D : Test (m+n) →L[ℂ] 𝓢(Flat (m+n),ℂ) := SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat (m+n)).symm
@@ -452,14 +499,15 @@ theorem compact_physical_gap_uniform {F : Family PUnit} (h : ReflectedOSTimeData
     (joined_right_freq_le (w j)).trans ((mul_le_mul_of_nonneg_left (hw j) hA).trans
       (by rw [← mul_assoc]; gcongr; exact le_add_of_nonneg_left zero_le_one))
 
-  obtain ⟨k,C₀,hC₀,hext⟩ := physical_modes_uniform_analytic h a b ha hb
+  let C₀ := (B₁*(1+A*B)^p)*(B₂*(1+A*B)^q)
+  let k := p+q
+  have hC₀ : 0 ≤ C₀ := by dsimp only [C₀]; positivity
+  have hext := quantitative_mode_series h a b ha hb
     (fun j => -(joinFreq (m := m) (n := n) (w j)).fst)
     (fun j => (joinFreq (m := m) (n := n) (w j)).snd) (fun j => ‖latticePoint j‖)
-    (fun _ => norm_nonneg _) (mul_nonneg hA hB) (mul_nonneg hA hB) hwl hwr
+    (fun _ => norm_nonneg _) (mul_nonneg hA hB) (mul_nonneg hA hB) hwl hwr p q B₁ B₂ hB₁ hB₂ hpol₁ hpol₂
   let G := ∑' j : KVec d, ∏ i, intWeight (j i)
-  have hG : 0 ≤ G := tsum_nonneg fun j => Finset.prod_nonneg fun i _ =>
-    TruthMines.Core.Analysis.integerFourierWeight_nonneg (j i)
-  refine ⟨k,C₀*G,mul_nonneg hC₀ hG,NCLM,fun φ hφ => ?_⟩
+  intro φ hφ
   have hm (x : Tuples (m+n)) : φ x * γ x = φ x := by
     by_cases hx : x ∈ tsupport (φ : Tuples (m+n) → ℂ)
     · have hh : γ x = 1 := hm₀ x (hφ hx)
@@ -484,7 +532,7 @@ theorem compact_physical_gap_uniform {F : Family PUnit} (h : ReflectedOSTimeData
       change φ (Q.symm _) ≠ 0
       rwa [← hf_eval]
     have hh := hcell (show realPoint x ∈ {p | L p+α ∈ K} from hx')
-    exact hx (by simpa [inOpen, realPoint] using hh)
+    exact hx (by simpa [inOpen, realPoint, TruthMines.Core.Geometry.openUnitCube] using hh)
   have hg_cell (x : RVec d) (hx : ¬(∀ i, x i ∈ Ioc (0:ℝ) (0+1))) :
       g₀ (realPoint x) = 0 := by
     by_contra hne
@@ -526,7 +574,45 @@ theorem compact_physical_gap_uniform {F : Family PUnit} (h : ReflectedOSTimeData
     (fourier_sample_tsum_weight_bound f₀ k)
   have hsum' : (∑' j : KVec d, ‖c j‖*(1+‖latticePoint j‖)^k) ≤ weightedTorusCost f₀ k * G := by
     simpa only [c,c₀,norm_mul,phase_norm,mul_one,G] using hsum
-  exact (mul_le_mul_of_nonneg_left hsum' hC₀).trans_eq (by ring)
+  refine (mul_le_mul_of_nonneg_left hsum' hC₀).trans_eq ?_
+  change C₀*(weightedTorusCost f₀ k*G) = (C₀*G)*weightedTorusCost f₀ k
+  ring
 
+
+
+
+/-- A single fixed finite Schwartz seminorm bound for analytic central-gap
+continuation on any compact physical cut chart. All auxiliary chart
+choices and the derivative order precede the test quantifier. -/
+theorem compact_physical_gap_uniform {F : Family PUnit} (h : ReflectedOSTimeData F)
+    {m n : ℕ} (K₀ : Set (Tuples (m+n)))
+    (hK₀ : IsCompact K₀)
+    (hK₀U : ∀ x ∈ K₀, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
+    ∃ p : ℕ, ∃ C : ℝ, 0 ≤ C ∧
+      ∃ A : Test (m+n) →L[ℂ] 𝓢(Eucl ((m+n)*4),ℂ),
+      ∀ (φ : Test (m+n)), tsupport (φ : Tuples (m+n) → ℂ) ⊆ K₀ →
+      ∃ H : ℂ → ℂ,
+        DifferentiableOn ℂ H openHalf ∧ ContinuousOn H closedHalf ∧
+        (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
+        (∀ z ∈ closedHalf, ‖H z‖ ≤ C * weightedTorusCost (A φ) p) := by
+  obtain ⟨a,b,ha,hb,hγc,hm₀⟩ := fixed_physical_cut_masks K₀ hK₀ hK₀U
+  let Q := (flat (m+n)).trans (cutCoordEquiv (m+n))
+  let K := Q '' (K₀ ∪ tsupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ))
+  have hK : IsCompact K := (hK₀.union hγc).image Q.continuous
+  obtain ⟨L,α,hcell⟩ := compact_fits_open_cell hK
+  obtain ⟨p,B₁,hB₁,hpol₁⟩ := physical_mode_hilbert_norm h a ha
+  obtain ⟨q,B₂,hB₂,hpol₂⟩ := physical_mode_hilbert_norm h b hb
+  let A := ‖((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap.adjoint‖
+  let B := ‖((L.trans (cutCoordEquiv (m+n)).symm).symm.toContinuousLinearMap.adjoint)‖
+  let C := ((B₁*(1+A*B)^p)*(B₂*(1+A*B)^q)) *
+    (∑' j : KVec ((m+n)*4), ∏ i, intWeight (j i))
+  have hG : 0 ≤ ∑' j : KVec ((m+n)*4), ∏ i, intWeight (j i) :=
+    tsum_nonneg fun j => Finset.prod_nonneg fun i _ =>
+      TruthMines.Core.Analysis.integerFourierWeight_nonneg (j i)
+  have hC : 0 ≤ C := by dsimp only [C,A,B]; positivity
+  refine ⟨p+q,C,hC,(affinePull (L.trans (cutCoordEquiv (m+n)).symm)
+      ((cutCoordEquiv (m+n)).symm α)).comp
+      (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat (m+n)).symm),?_⟩
+  exact compact_physical_gap_explicit h K₀ a b ha hb hm₀ L α hcell p q B₁ B₂ hB₁ hB₂ hpol₁ hpol₂
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut

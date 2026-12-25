@@ -69,6 +69,40 @@ theorem trailingBlock_mul_lift {R : Type*} [Semiring R] {n : ℕ}
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.mul_apply, Fin.sum_univ_castSucc]
 
+section Units
+variable {R : Type*} [CommRing R] {n : ℕ}
+local notation "G" => GeneralLinearGroup (Fin n) R
+local notation "G₊" => GeneralLinearGroup (Fin (n+1)) R
+local notation "V" => Fin n → R
+
+/-- Extend the existing trailing matrix block to units over an arbitrary
+commutative ring, in particular the actual adele ring. -/
+def trailingBlockUnit (A : G) (b : V) (a : Rˣ) : G₊ :=
+  GeneralLinearGroup.mk'' (trailingBlock A.val b (a:R)) (by
+    rw [trailingBlock_det]
+    exact (GeneralLinearGroup.det A).isUnit.mul a.isUnit)
+
+@[simp] theorem trailingBlockUnit_val (A : G) (b : V) (a : Rˣ) :
+    (trailingBlockUnit A b a).val = trailingBlock A.val b (a:R) :=
+  rfl
+
+@[simp] theorem trailingBlockUnit_det (A : G) (b : V) (a : Rˣ) :
+    GeneralLinearGroup.det (trailingBlockUnit A b a) = GeneralLinearGroup.det A * a := by
+  apply Units.ext
+  change (trailingBlockUnit A b a).val.det = A.val.det*(a:R)
+  rw [trailingBlockUnit_val,trailingBlock_det]
+
+theorem trailingBlockUnit_mul (A B : G) (u v : V) (a b : Rˣ) :
+    trailingBlockUnit A u a * trailingBlockUnit B v b =
+      trailingBlockUnit (A*B) (A.val *ᵥ v + (b:R) • u) (a*b) := by
+  apply Units.ext
+  simp only [Units.val_mul,trailingBlockUnit_val]
+  ext i j
+  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
+    simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.mulVec,dotProduct,smul_eq_mul,mul_comm]
+
+end Units
+
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -77,8 +111,7 @@ local notation "Gv" => fun m => FinitePlaceGL m v
 
 /-- The invertible trailing block on Mathlib's actual group of matrix units. -/
 def trailingBlockGL (A : Gv n) (b : Fin n → Fv) (a : Fvˣ) : Gv (n + 1) :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero (trailingBlock A.val b a)
-    (by rw [trailingBlock_det]; exact mul_ne_zero A.det_ne_zero a.ne_zero)
+  trailingBlockUnit A b a
 
 @[simp] theorem trailingBlockGL_val (A : Gv n) (b : Fin n → Fv) (a : Fvˣ) :
     (trailingBlockGL v A b a).val = trailingBlock A.val b a := rfl

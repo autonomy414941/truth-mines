@@ -205,7 +205,8 @@ primitive for the difference. No polarization is needed.
 Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://www.math.utoronto.ca/mein/teaching/LectureNotes/action.pdf#page=41)
 for the compact-group result. This formalization computes the smooth
 complex-valued de Rham groups; it does not prove a graded-ring or
-singular, algebraic, Dolbeault, or sheaf cohomology comparison.
+singular, algebraic, or sheaf cohomology comparison (see below for the
+smooth Dolbeault comparison and exterior product).
 
 ## Hodge decomposition on the smooth de Rham quotient
 
@@ -251,6 +252,174 @@ or sheaf or algebraic comparison is assumed or proved.
 Reference: Mumford, *Abelian Varieties*, Ch. I, §1(E), pp. 4–8 (the
 Fourier proof credited there to C. P. Ramanujam); see also
 [Schnell, *Lecture 3*, Lemma 3.2](https://www.math.stonybrook.edu/~cschnell/mat615/lectures/lecture3.pdf#page=2).
+
+## Smooth Dolbeault–de Rham comparison, exterior product, and polyvector contraction
+
+[ComplexTori/DolbeaultDeRham.lean](ComplexTori/DolbeaultDeRham.lean)
+identifies `d`-exactness and `∂̄`-exactness on `d`-closed pure `(p, q)`
+smooth forms on a compact complex torus
+(`torusClosedPure_mem_exact_iff_dolbeaultExact`) via the zero Fourier
+mode and constructs the canonical basis-free complex-linear equivalence
+`torusDolbeaultDeRhamEquiv` between `TorusDolbeaultCohomology L p q` and
+the `(p, q)` Hodge subspace `torusPureClasses (k := p + q) L p` of
+smooth de Rham cohomology, mapping the Dolbeault class of any `d`-closed
+pure `(p, q)`-form directly to its de Rham class. Combining all
+bidegrees gives `torusDolbeaultHodgeDecomposition`
+(`torusDolbeaultHodgeDecomposition_lof`,
+`torusDolbeaultHodgeDecomposition_lof_of_closed`). The same module lifts
+Core's covector exterior product (`wedgeCovector`) to smooth forms
+(`TorusSmoothForm.wedge`), proves compatibility with
+`Semiregularity.Torus.smoothEquiv` (`TorusSmoothForm.smoothEquiv_wedge`),
+associativity, graded commutativity, and the smooth `d`- and pure
+`∂̄`-Leibniz rules (`TorusSmoothForm.exteriorD_wedge`,
+`TorusDolbeault.dTypeMinus_wedge`), descends exterior multiplication to
+`torusDolbeaultWedge` with associativity, graded commutativity, and unit
+laws, and defines the `ℂ`-linear quotient cup product `torusDeRhamCup` on
+`TorusDeRhamCohomology` (complementing the real-linear manifold quotient
+`SmoothDeRhamCohomology` in `ChernWeil/DeRhamCup.lean`) with explicit
+representative formulas and Dolbeault wedge compatibility
+(`torusDolbeaultDeRhamEquiv_wedge`).
+
+[ComplexTori/DolbeaultContraction.lean](ComplexTori/DolbeaultContraction.lean)
+constructs holomorphic `(1, 0)`-interior contraction
+(`holomorphicInterior`, `holomorphicInteriorForm`) dual to
+`antiInterior`, proves the flat holomorphic Cartan identity
+`d(ι_z^{1,0} α) + ι_z^{1,0}(dα) = ∂_z^{1,0} α`
+(`extDeriv_holomorphicInterior_add`, where `∂_z^{1,0} α = plusPart (fderiv ℝ f x) z`
+has Hodge weight `p + 1` on a pure `(p + 1, q)`-form and therefore
+vanishes upon projecting to weight `p`), deduces the basis-free
+anticommutation `∂̄(ι_z^{1,0} α) = -ι_z^{1,0}(∂̄α)`
+(`TorusDolbeault.dTypeMinus_holomorphicInteriorForm`), and
+descends `(1, 0)` contraction together with `(0, 1)` and `(1, 0)`
+one-form exterior multiplication to `torusDolbeaultInterior`,
+`torusDolbeaultAntiWedge`, and `torusDolbeaultHoloWedge`, including
+agreement with `torusDolbeaultWedge` (`torusDolbeaultAntiWedge_eq_wedge`,
+`torusDolbeaultHoloWedge_eq_wedge`) and the Koszul canonical
+anticommutation relations (`torusDolbeaultInterior_holoWedge_zero`,
+`torusDolbeaultInterior_holoWedge_succ`).
+
+[HKR/ExteriorPolyvectorAction.lean](HKR/ExteriorPolyvectorAction.lean)
+provides the shared `Prod`-based algebraic exterior HKR polyvector action
+`pairHochschildAction` over any commutative ring `K`, its basis-free
+Künneth multiplication equivalence `prodExteriorEquiv` (via Mathlib's
+`CliffordAlgebra.prodEquiv` and `GradedTensorProduct.of` at zero quadratic
+forms), its pure-tangent restriction `pairHochschildAction_inl_inl` to
+`leftDualExteriorAction`, and the coordinate specialization
+`coordHochschildAction`, `coordHochschildContraction`, and
+`coordHochschildContractionRank` / `coordHochschildContractionRank2`
+(shared directly with `TruthMines.QuarticCMHochschildRank`).
+
+[ComplexTori/HochschildContraction.lean](ComplexTori/HochschildContraction.lean)
+lifts the smooth Dolbeault operations to the left `ℂ`-algebra action
+`torusHochschildAction` of the harmonic polyvector exterior algebra
+`TorusHochschildPolyvectors E = ExteriorAlgebra ℂ (TorusHochschildGen E)`
+(with `TorusHochschildGen E = E × ↥(torusPureCovectors 0 1)`,
+and `torusIntrinsicHochschildAction` on
+`ExteriorAlgebra ℂ (E × TorusDolbeaultCohomology L 0 1)`) on total
+smooth Dolbeault cohomology `TorusTotalDolbeault L`, proves
+finite-dimensionality and `dim_ℂ H^{*,*}_{\bar\partial}(E ⧸ L) = 2^(2 dim_ℂ E)`
+(`torusTotalDolbeaultFinite`, `finrank_torusTotalDolbeault`), and shows
+that the basis-free and complex-basis realization maps are `ℂ`-linear
+equivalences (`torusExteriorToDolbeaultEquiv`, `coordDolbeaultEquiv`)
+intertwining `torusHochschildAction` with `pairHochschildAction` and
+`coordHochschildAction` and identifying `torusHochschildContractionRank`
+with the shared coordinate contraction rank
+(`torusHochschildContractionRank_eq_model`,
+`torusHochschildContractionRank_eq_coord`,
+`torusHochschildContractionRank_two_eq_coordRank2`). It also constructs
+the smooth Dolbeault polyvector complex
+(`TorusPolyvectorDolbeaultCohomology`), its smooth-form contraction
+pairing `torusPolyvectorCap`
+(`HT^{p, q} → H^{r, s} → H^{r - q, s + p}`), and the degree-`k` and
+total equivalences `torusPolyvectorDegreeEquiv` and
+`torusPolyvectorToHochschildEquiv`. On each homogeneous summand their comparison is
+`torusPolyvectorDegreeEquiv_lof`; the corresponding smooth cap action agrees with
+`torusHochschildAction` by `torusPolyvectorDegreeEquiv_action` and
+`torusPolyvectorToHochschildEquiv_action`. The package also
+proves that `torusHochschildAction` restricts along pure holomorphic
+tangent polyvectors to `leftDualExteriorAction`
+(`torusModelHochschildAction_inl_inl`, `torusHochschildAction_inl_holo`),
+and proves the Koszul reversal sign formula `(-1)^(i(i-1)/2)`
+(`leftDualExteriorAction_eq_signed_exteriorContraction`,
+`torusHochschildAction_inl_eq_signed_exteriorContraction`, specialized to
+spaces in `Type` to match `Hochschild.exteriorContraction`) comparing the
+left algebra-homomorphism convention (`(u₁ * u₂) • α = u₁ • (u₂ • α)`)
+with `Hochschild.exteriorContraction` in `HKR/SmoothAffineCap.lean`. No
+derived-category `Ext^*_{X × X}(𝒪_Δ, 𝒪_Δ)` comparison, singular or sheaf
+cohomology comparison, or curved-manifold Duflo–Kontsevich twist is
+asserted.
+
+References: [Birkenhake and Lange, *Complex Abelian Varieties*, 2nd ed., §1.3–§1.4](https://doi.org/10.1007/978-3-662-06307-1_3),
+[Căldăraru, *The Mukai pairing, II: The Hochschild–Kostant–Rosenberg isomorphism*, Adv. Math. 194 (2005), 34–66](https://arxiv.org/abs/math/0308080),
+[Calaque, Rossi, and Van den Bergh, *Căldăraru's conjecture and Tsygan's formality*, Ann. of Math. 176 (2012), 865–923](https://annals.math.princeton.edu/2012/176-2/p04),
+and Huybrechts, *Fourier–Mukai Transforms in Algebraic Geometry*, §5.2–§5.3.
+
+## Torus forms in the Chern–Weil complex
+
+At the form level, `Semiregularity/TorusComparison.lean` already identifies
+the periodic smooth forms of `ComplexTori/DeRhamForms.lean` with the smooth
+forms of the shared Chern–Weil development on the same quotient atlas via
+`Semiregularity.Torus.smoothEquiv`, intertwines their exterior derivatives
+(`Semiregularity.Torus.exteriorD`), and constructs closed constant forms
+(`Semiregularity.Torus.invariant`, `invariant_field`, `invariant_closed`).
+
+Built on that existing equivalence, `ComplexTori/ChernWeilDeRham.lean`
+adds the quotient-level comparison: real-scalar compatibility, preservation
+of closed and exact forms (`toChernWeil_exact_iff`), and, combined with
+`torusDeRhamEquiv`, `torusSmoothDeRhamEquiv`: every class of
+`SmoothDeRhamCohomology` on a compact torus has exactly one constant
+representative. Chern–Weil characteristic classes of bundles on tori are
+therefore represented by constant forms.
+
+Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://www.math.utoronto.ca/mein/teaching/LectureNotes/action.pdf#page=41).
+
+## Appell–Humbert line bundles and Lefschetz (1,1)
+
+`ComplexTori/AppellHumbert.lean` takes a real alternating form `E` of
+Hodge type `(1,1)` that is integral on the lattice, together with an
+integral bilinear form `B` on the lattice with `B - Bᵀ = E`. From these
+data it glues the native
+holomorphic line bundle `L(H, α)` on `V ⧸ L`. The cocycle is the classical
+factor of automorphy `exp (π H(v, λ) + π/2 H(λ, λ) + π i B(λ, λ))`, where
+`H(u, v) = E(iu, v) + i E(u, v)`. A splitting always exists
+(`exists_splitting`).
+
+The form data are those of a `RiemannForm` without its positivity
+`E(v, iv) > 0`; `IntegralHodgeForm.ofRiemannForm` forgets positivity to
+feed a polarized torus directly into `appellHumbert_firstChern`
+(`exists_appellHumbert_firstChern_ofRiemannForm`). The Hermitian form differs from the one in
+`ComplexTori/Hermitian.lean`, which is `E(u, iv) + i E(u, v)`: the real
+parts are opposite. For a Riemann form `E`, the form `H` used here is
+therefore negative definite, and `L(H, α)` is the negative bundle.
+
+`ComplexTori/AppellHumbertChern.lean` computes the Chern–Weil first Chern
+character of this bundle: `appellHumbert_firstChern` says
+`ch₁ (L(H, α)) = [E]`. The left side is the existing
+`bundleChernCharacterComponent`, computed from an arbitrary weighted chart
+presentation. The proof compares its Gram function with the
+Appell–Humbert metric `exp (-π H(v, v))`. Their ratio is a positive
+function on the torus, and its logarithmic `(1,0)`-derivative is a
+global smooth one-form. The metric has constant curvature `2πi E`.
+
+This uses Karoubi's normalization `1/(2πi)` of the shared Chern
+character. The more common normalization `i/(2π)` has the opposite sign,
+so in that convention the first Chern class of `L(H, α)` is `-[Im H]`.
+
+Consequences, in the Chern–Weil de Rham quotient:
+
+- `lefschetz_oneOne`: a class in `H²` whose invariant representative is
+  of type `(1,1)` and integral on the lattice is the first Chern class
+  of a holomorphic line bundle (Lefschetz `(1,1)` for tori, existence
+  part). Realness is not a hypothesis: it follows from integrality,
+  because the lattice spans `V`.
+- `exists_appellHumbert_firstChern_eq_nsmul` and its class-level form
+  `rational_lefschetz_oneOne`: if the representative is only rational on
+  the lattice, a positive integer multiple of the class is such a first
+  Chern class.
+
+Singular cohomology, the converse direction, and the Picard group are not
+addressed. Reference: Birkenhake–Lange, *Complex Abelian Varieties*,
+§2.1–2.2 (2nd ed.).
 
 ## Hard Lefschetz for flat Hermitian metrics
 
@@ -892,6 +1061,85 @@ The previously constructed geometric HKR map takes the result in degree
 contribute the sign `(-1)^(n+1)` at each successor. This is equality of
 global derived morphisms, not a chartwise comparison of Ext classes. It is
 a degreewise formula, not an assembled map into a direct sum. Comparing
-the Hochschild Chern character of a perfect complex still needs its kernel
-action and trace; no Chern character, Todd-corrected product or Hodge
-conjecture is claimed here.
+the Hochschild Chern character of arbitrary perfect complexes still needs a derived trace, not merely the universal diagonal formula. The next section treats ordinary vector bundles.
+
+
+### The scheme Hochschild character of a vector bundle
+
+[SchemeAtiyahCharacter](HKR/SchemeAtiyahCharacter.lean) gives the
+vector-bundle case of [Buchweitz–Flenner, §§5.1 and 6.2](https://arxiv.org/abs/math/0606730).
+For a smooth scheme over an affine characteristic-zero field base, let
+the coefficient be a Cartesian module sheaf that is finite projective on
+every affine chart. It need not be globally free. In each degree
+`schemeBundleCharacter_eq_expAtiyah` computes the Hochschild
+character in ordinary sheaf cohomology as the trace of
+`(-1)^n At(P)^n / n!`, with the ordered tensor factors sent to exterior
+forms. The new cotangent factor is placed on the left, with the
+output-minus-coefficient convention for the conormal differential.
+
+The Hochschild side starts with a diagonal adjunction-unit bar roof in
+the derived category of all scheme module sheaves. It is defined without
+inverting HKR or consulting a jet class.
+[`geometricCharacteristic_comparison`](HKR/GeometricBundleCharacter.lean)
+identifies that entire arrow with the sheafified basis roof before taking
+a component. The Atiyah side composes tensor translates of the given
+bundle's own first principal-parts extension. A negative Yoneda boundary
+square changes the successive jets of different tensor coefficients into
+these genuine powers: its sign is `(-1)^(n choose 2)`, distinct from the
+chain-to-cochain normalization `(-1)^(n*(n+1)/2)`. Their product is
+`(-1)^n`; the factorial occurs only in the exterior projection.
+[`bundleExtTrace_mk₀` and `bundleExtTrace_identity_rank`](HKR/BundleTraceNormalization.lean)
+identify the degree-zero duality trace with ordinary contraction and, for
+the identity on a free chart, with the rank.
+
+This is a degreewise bundle theorem. It does not assert a simultaneous
+direct-sum formula, a trace for all locally perfect complexes, the
+Serre-adjoint Mukai-pairing characterization, or the Hodge conjecture.
+
+### The geometric HKR–Atiyah exponential for all derived coefficients
+
+[DerivedAtiyahExponential](HKR/DerivedAtiyahExponential.lean) proves the
+smooth characteristic-zero scheme case of [Buchweitz–Flenner, §5.1,
+Thm. 5.1.3](https://arxiv.org/pdf/math/0606730#page=24). For a smooth
+morphism to the spectrum of a characteristic-zero field, and **any**
+object of the unbounded derived category of ordinary module sheaves,
+the true diagonal Hochschild character becomes `exp(−At)` under HKR.
+In each exterior degree this is the ordered power of the original
+coefficient's own first principal-parts class, followed by exterior
+projection, multiplied by the sign and inverse factorial. The
+[degreewise theorem](HKR/IntrinsicHochschildCharacter.lean) does not
+require quasi-compactness. If the scheme is quasi-compact, the exterior
+degree is uniformly bounded by smoothness: `derivedHKRCharacter_at`
+identifies the entire arrow with one finite sum.
+`derivedHKRCharacter_eq_exponential` gives the same result on **any**
+representative, without termwise flatness or a global vector-bundle model.
+
+The one-call theorem evaluates at the localization's chosen complex;
+the arbitrary-representative theorem proves equality with the same
+intrinsic characteristic, not naturality of its separate summands.
+The tensor convention places each new cotangent on the left and uses
+the output-minus-coefficient conormal differential. Moving successive
+degree-one boundaries past shifts contributes `(-1)^(n choose 2)`;
+the signed bar transgression contributes `(-1)^(n(n+1)/2)`. Their
+product is `(-1)^n`. The décalage reads the symmetric power of
+degree-one shifted forms as the ordered exterior word shifted by n;
+the wedge is followed by exactly one inverse factorial.
+[`ordinaryExteriorActionValue`](HKR/ExteriorRowExact.lean) identifies
+the coefficient functor with the ordinary sheaf tensor Ωⁿ ⊗ M. The
+older bundle coordinates use M ⊗ Ωⁿ via the symmetry in
+[`coefficientExteriorTarget`](HKR/BundleHochschildComponents.lean).
+[`complexSchemeCharacteristic_atSingle`](HKR/SingleSchemeCharacteristic.lean)
+identifies the two unprojected characteristic arrows for every sheaf
+in degree zero, before any HKR coordinate or trace is chosen. Using
+the old coordinates then recovers the previous Ext class in every
+degree; no identification of the two projection conventions is assumed.
+The Hochschild action is defined by the diagonal bar unit before HKR;
+it is not constructed from jets. The comparison uses the actual
+short exact rows, a signed shift/graded interchange in the localized
+category, and a chain-level finite partition of the identity. Thus the
+global equality is not inferred by gluing equalities in local Ext
+groups. This is the operator-valued character of §5.1, not its trace.
+The [bundle result](HKR/SchemeAtiyahCharacter.lean) above remains the
+available traced case; §6.2 for locally perfect complexes, singular
+cotangent-complex HKR, and the Serre-adjoint Mukai pairing are not
+asserted.

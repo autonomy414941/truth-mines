@@ -62,21 +62,25 @@ theorem Solves.subst_vars (hX : p.Letters X) (hc : p.Solves X c) (S : β → Fin
 
 variable {C : Series (Fin q)}
 
-theorem expanded (hc : p.Solves letter C) :
+theorem solves_expand (hc : p.Solves letter C) :
+    p.Solves (fun i : Fin q => letter (some i) + letter none) (expand C) := by
+  simpa only [show subst (choices true) = (expand (α := Fin q)) from rfl, expand_letter]
+    using Solves.subst_vars p p.alphabet hc (choices true)
+
+theorem expanded (hcard : (q : ℝ) * p.t = (1 + p.t) ^ 2) (hc : p.Solves letter C) :
     expand C = trans (letter none) (embed C) := by
   have hm : p.Letters (fun i : Fin q => letter (some i)) :=
     ⟨fun _ => letter_nil _, fun _ => scale_letter _ _⟩
   have he : p.Solves (fun i => letter (some i)) (embed C) := by
     simpa only [show subst (choices false) = (embed (α := Fin q)) from rfl, embed_letter]
       using Solves.subst_vars p p.alphabet hc (choices false)
-  have he' : p.Solves (fun i => letter (some i) + letter none) (expand C) := by
-    simpa only [show subst (choices true) = (expand (α := Fin q)) from rfl, expand_letter]
-      using Solves.subst_vars p p.alphabet hc (choices true)
+  have he' := p.solves_expand hc
   exact p.unique (Letters.add p hm (letter_nil none) (scale_letter p.t _)) he'
-    (p.translate (letter_nil none) (scale_letter p.t _) hm he)
+    (p.translate hcard (letter_nil none) (scale_letter p.t _) hm he)
 
-theorem gap (hc : p.Solves letter C) (u v : List (Fin q)) :
-    ∑ i, cf C (u ++ i :: v) = cf C u * cf C v := extract_gap (p.expanded hc) u v
+theorem gap (hcard : (q : ℝ) * p.t = (1 + p.t) ^ 2) (hc : p.Solves letter C)
+    (u v : List (Fin q)) :
+    ∑ i, cf C (u ++ i :: v) = cf C u * cf C v := extract_gap (p.expanded hcard hc) u v
 
 theorem symmetric (hc : p.Solves letter C) (e : Equiv.Perm (Fin q)) : relabel e C = C := by
   have h : p.Solves (fun i => letter (e.symm i)) (relabel e C) := by

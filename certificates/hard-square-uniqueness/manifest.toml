@@ -6,7 +6,7 @@ description = "Uniqueness for the nearest-neighbor hard-core gas on the square l
 id = "hard-square-uniqueness-288"
 summary = "There is exactly one Gibbs law for every uniform activity in (0, 72/25]."
 tier = "standard"
-lean_reduction = ["TruthMines.HardSquareMixing.Certified"]
+lean_reduction = ["TruthMines.Results.HardSquareMixing.Solution"]
 
 [[claims.inputs]]
 path = "contraction.xz"

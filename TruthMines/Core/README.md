@@ -2,11 +2,12 @@
 
 Shared Mathlib+ mathematical and pure-kernel verification layer for Truth Mines. Import from `TruthMines/Core/` before re-proving reusable theorems or writing new certificate checkers.
 
-This file is a compact domain and depth-2 index. Detailed symbol tables for multi-file subtrees live in each subtree's `README.md` (notably [NumberTheory/README.md](NumberTheory/README.md)). Active foundation tracks are listed in [FOUNDATIONS.md](FOUNDATIONS.md).
+This file is a compact domain and depth-2 index. Detailed symbol tables for multi-file subtrees live in each subtree's `README.md` (notably [NumberTheory/README.md](NumberTheory/README.md)). Foundation PR criteria live in [AGENTS.md](../../AGENTS.md) and [REVIEW.md](../../REVIEW.md); long-term structure goals live in [ARCHITECTURE.md](../../ARCHITECTURE.md).
 
 ## Conventions
 
-* **Subject layout**: Place shared modules in one of the 17 subject directories below.
+* **Subject layout**: Place shared modules in one of the approved subject directories enforced in `tools/check_submission.py` (the 24 Mathlib mathematical top-level domains plus 6 Truth Mines extensions: `Automata`, `Complexity`, `Distributed`, `GameTheory`, `OperatorTheory`, `Verification`).
+* **Existing home wins**: When a concept already has a `TruthMines/Core/` subtree, extend it in place rather than starting a parallel copy in another subject directory; relocate only via a Consolidation PR moving the whole subtree.
 * **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/` (`TruthMines/KroneckerSDP/` is a documented sibling package).
 * **Lean 4.35 `module` isolation**: Begin with `module`, use narrow `public import`s (never `import Mathlib`), and export via `@[expose] public section`.
 * **Dependency direction**: Never import problem-specific packages outside `TruthMines/Core/`.
@@ -20,7 +21,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Algebra
 
 * **Tensor / polynomial rank & strength**: [SliceRank](Algebra/SliceRank.lean), [PartitionRank](Algebra/PartitionRank.lean), [TensorStrength](Algebra/TensorStrength.lean), [PolynomialStrength](Algebra/PolynomialStrength.lean)
-* **Groups, characters & power sums**: [AbelianCharacterFourier](Algebra/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [FiniteAbelianTwoTorsion](Algebra/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](Algebra/GroupRingFrobenius.lean), [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
+* **Power sums & finite differences**: [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
 * **Commutative / formal algebra**: [ArtinianMinorEngine](Algebra/ArtinianMinorEngine.lean) (Fröberg Hilbert series, Koszul pairs), [Polynomial/](Algebra/Polynomial) *(Apache-2.0)* (matroid circuits, Wronskians), [PowerSeries/](Algebra/PowerSeries) *(Apache-2.0)* (matrix ODE IVPs)
 
 ### Analysis
@@ -62,11 +63,16 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Geometry
 
-* [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean), and the [normalized geometric Atiyah powers under HKR](Geometry/Hodge/HKR/AtiyahPowerProjection.lean)
+* [EtaleMotives/](Geometry/EtaleMotives/README.md) — Kummer exactness and field étale cohomology, finite étale Galois equivalence over arbitrary fields, native étale sites and jointly surjective covers, the full abelian Galois-module stalk equivalence and degree-zero invariants, functorial pro-étale adic cohomology and geometric Galois actions, native discrete/adic coefficient sheaf comparisons and localization, genuine geometric Tate sheaves and cyclotomic cohomology comparison, integral pro-étale Kummer exactness and geometric Galois-invariant connecting classes, actual first Chern classes additive for the existing sheaf tensor, integral Chow localization over fields, codimension grading on pure-dimensional schemes, integral Chow exterior products with scheme-theoretic multiplicities, and [flat pullback and affine-bundle surjectivity](Geometry/EtaleMotives/README.md#flat-pullback-and-affine-bundles)
+* [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](Geometry/Hodge/HKR/AtiyahPowerProjection.lean), the [scheme Hochschild character of a bundle](Geometry/Hodge/HKR/SchemeAtiyahCharacter.lean), and the [full geometric HKR–Atiyah exponential for unbounded coefficients](Geometry/Hodge/HKR/DerivedAtiyahExponential.lean)
 * [Lorentzian/](Geometry/Lorentzian/README.md) — Lorentzian metrics, Levi-Civita, Riemann/Ricci/Bianchi, Killing, Bel–Robinson, Ernst reduction
 * **Spherical harmonic & periodic geometry**: [SphericalRotationalAverage](Geometry/SphericalRotationalAverage.lean) (`sphericalOmega`), [SphericalBesselProfiles](Geometry/SphericalBesselProfiles.lean), [TorusSpectralDual](Geometry/TorusSpectralDual.lean) (Parseval, planar hypermetric cuts), [EuclideanPeriodization](Geometry/EuclideanPeriodization.lean)
 * **Convex / discrete geometry & rotations**: [Jung](Geometry/Jung.lean), [RadoBallCovering](Geometry/RadoBallCovering.lean), [TolerantPartition](Geometry/TolerantPartition.lean) (Tverberg), [QuaternionRotation](Geometry/QuaternionRotation.lean) ($\mathrm{SO}(3)$, $B^4$ cap)
 * *Cross-domain*: normed-space packing / $\varepsilon$-nets live in [NumberTheory/Transcendence/Packing.lean](NumberTheory/Transcendence/Packing.lean) *(Apache-2.0)*.
+
+### GroupTheory
+
+* **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean)
 
 ### InformationTheory
 
@@ -77,13 +83,13 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### LinearAlgebra
 
 * **Matrix groups & determinants** *(Apache-2.0)*: [GeneralLinear/](LinearAlgebra/GeneralLinear) ($\mathrm{GL}_n$, Bruhat, unipotent), [Unitriangular/](LinearAlgebra/Unitriangular), [Determinant/](LinearAlgebra/Determinant) (cyclic, Jacobi), [Matrix/](LinearAlgebra/Matrix) (2D Cayley–Hamilton), [CoordinateEchelon](LinearAlgebra/CoordinateEchelon.lean), [GreedyBasis](LinearAlgebra/GreedyBasis.lean)
-* **Cyclic polynomial modules & rational conjugacy**: [CyclicModules](LinearAlgebra/Matrix/CyclicModules.lean) (ordered monic cyclic factors from the native PID structure theorem, with uniqueness via polynomial-action ranks), [CyclicMatrixForm](LinearAlgebra/Matrix/CyclicMatrixForm.lean) (actual power-basis matrices, field extension reflects conjugacy, fixed conjugacy classes descend, grouped primary-power decomposition), [CentralizerEnd](LinearAlgebra/Matrix/CentralizerEnd.lean) and [PrimaryModules](LinearAlgebra/Matrix/PrimaryModules.lean) (actual commutant and primary residue matrix algebras).
+* **Cyclic polynomial modules & rational conjugacy**: [CyclicModules](LinearAlgebra/Matrix/CyclicModules.lean) (ordered monic cyclic factors from the native PID structure theorem, with uniqueness via polynomial-action ranks), [CyclicMatrixForm](LinearAlgebra/Matrix/CyclicMatrixForm.lean) (actual power-basis matrices, field extension reflects conjugacy, fixed conjugacy classes descend, grouped primary-power decomposition), [CentralizerEnd](LinearAlgebra/Matrix/CentralizerEnd.lean) and [PrimaryModules](LinearAlgebra/Matrix/PrimaryModules.lean) (actual commutant and primary residue matrix algebras), [RegularCentralizer](LinearAlgebra/Matrix/RegularCentralizer.lean) (commutativity of the actual regular semisimple centralizer).
 * **Operators, permanents & arcs**: [PauliOperators](LinearAlgebra/PauliOperators.lean), [Unitary](LinearAlgebra/Unitary.lean) (Hilbert–Schmidt, holonomy), [Permanent](LinearAlgebra/Permanent.lean), [RegularMatrixDecomposition](LinearAlgebra/RegularMatrixDecomposition.lean), [ArcMatrix](LinearAlgebra/ArcMatrix.lean) (projective Vandermonde)
 
 ### MeasureTheory
 
 * [GaugeTheory/](MeasureTheory/GaugeTheory/README.md) — $\mathrm{SU}(N)$ Haar, compact-group harmonic analysis, 4D Wilson LGT, spin dual, Wilson flow, Dobrushin
-* **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
+* **Haar quotients, densities & weak limits**: [FactorizationHaar](MeasureTheory/FactorizationHaar.lean), [HaarAverage](MeasureTheory/HaarAverage.lean), [HaarAutomorphism](MeasureTheory/HaarAutomorphism.lean) (involutive group automorphisms preserve Haar), [InverseCoset](MeasureTheory/InverseCoset.lean), [DiscreteQuotient](MeasureTheory/DiscreteQuotient.lean) (exact Borel domains and counting-fiber Weil formula), [OrthogonalHaar](MeasureTheory/OrthogonalHaar.lean), [WeilIntegration](MeasureTheory/WeilIntegration.lean), [GeneralWeilIntegration](MeasureTheory/GeneralWeilIntegration.lean) (closed unimodular-subgroup Weil quotients), [WeilDoubleCoset](MeasureTheory/WeilDoubleCoset.lean) (supported compact-open double-coset masses), [WeilTransport](MeasureTheory/WeilTransport.lean) (exact conjugation and Haar transport), [WithDensityMap](MeasureTheory/WithDensityMap.lean), [WeakLimit](MeasureTheory/WeakLimit.lean) *(Apache-2.0)*
 
 ### NumberTheory
 
@@ -92,7 +98,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [Analytic/](NumberTheory/Analytic/README.md) — large sieve, Brun–Titchmarsh, prime exponential sums, Siegel–Walfisz / Bombieri–Vinogradov / Goldbach
 * [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
 * [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, modular curves & Manin symbols
-* [PadicHodge/](NumberTheory/PadicHodge/README.md) — Fontaine's $\theta$, period rings $B_{\mathrm{dR}}^+$ / $B_{\mathrm{dR}}$, cyclotomic action on $t = \log[\varepsilon]$, Ax–Sen–Tate, Galois invariants of $\mathbb{C}_p(n)$ and $B_{\mathrm{dR}}$, $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$ with their Frobenius, admissible, Hodge–Tate, de Rham and crystalline representations
+* [PadicHodge/](NumberTheory/PadicHodge/README.md) — Fontaine's $\theta$, period rings $B_{\mathrm{dR}}^+$ / $B_{\mathrm{dR}}$, cyclotomic action on $t = \log[\varepsilon]$, Ax–Sen–Tate, Galois invariants of $\mathbb{C}_p(n)$ and $B_{\mathrm{dR}}$, $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$ with their Frobenius, crystalline fundamental exact sequences, admissible, Hodge–Tate, de Rham, crystalline and semistable representations (including the actual $B_{\mathrm{st}}$ with Frobenius and monodromy and the crystalline zero-monodromy criterion), continuous Galois Hilbert 90, torsion, integral and rational adic Kummer theory, all-degree localization of continuous cohomology for finite free adic lattices, and the native all-degree Milnor exact sequence and Mittag–Leffler comparison
 * [Sieve/BetaSieve/](NumberTheory/Sieve/BetaSieve/README.md) (MIT) — Rosser–Iwaniec upper/lower fundamental lemma, native weighted and linear-forms sieves
 * **Root modules**: [AdelicPlaceCharges](NumberTheory/AdelicPlaceCharges.lean), [DedekindIdealAndDiscriminantBounds](NumberTheory/DedekindIdealAndDiscriminantBounds.lean), [MinkowskiFractionalIdealAndCovering](NumberTheory/MinkowskiFractionalIdealAndCovering.lean), [ModPow](NumberTheory/ModPow.lean) *(CI smoke)*, [NumberFieldHeightsAndSUnits](NumberTheory/NumberFieldHeightsAndSUnits.lean)
 * **Problem-extracted subtrees**: [AbcCounting/](NumberTheory/AbcCounting) *(mixed)*, [Campana/](NumberTheory/Campana), [MahlerMeasure/](NumberTheory/MahlerMeasure), [PowerFree/](NumberTheory/PowerFree), [SurfaceSieve/](NumberTheory/SurfaceSieve), [TotallyPadic/](NumberTheory/TotallyPadic)
@@ -121,3 +127,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Fixed-point trig / Bessel & radial dual LP checkers (+ soundness)**: [KernelFixedPoint](Verification/KernelFixedPoint.lean) / [TrigHornerSoundness](Verification/TrigHornerSoundness.lean), [BesselFixedPoint](Verification/BesselFixedPoint.lean) / [BesselIntervalSoundness](Verification/BesselIntervalSoundness.lean), [SphericalBesselChecker](Verification/SphericalBesselChecker.lean) / [Horner](Verification/SphericalBesselHorner.lean) / [DualLP](Verification/SphericalDualLP.lean)
 * **Graph certificates**: [PureKernelGraphCert](Verification/PureKernelGraphCert.lean), [DegreeDiameterCertificate](Verification/DegreeDiameterCertificate.lean)
 * [../KroneckerSDP/README.md](../KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
+
+### Newly opened Mathlib-aligned domains (empty containers)
+
+`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory`, `Topology` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).

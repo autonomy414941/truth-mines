@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
 public import TruthMines.Core.Geometry.TorusSpectralDual
+public import TruthMines.Core.Geometry.EuclideanUnitCube
 public import TruthMines.Core.Analysis.FourierWeights
 
 @[expose] public section
@@ -428,6 +429,24 @@ seminorms controlling every quantized mode on a compact physical cut. -/
 def weightedTorusCost {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) : ℝ :=
   (2:ℝ)^(m+2*d) * (SchwartzMap.seminorm ℂ 0 0 (𝓕 f) + SchwartzMap.seminorm ℂ (m+2*d) 0 (𝓕 f))
 
+theorem gridWeight_denominator_le {d : ℕ} (n : KVec d) :
+    (∏ i : Fin d, (1+|(n i:ℝ)|)^2) ≤ (1+‖latticePoint n‖)^(2*d) := by
+  have hprod : (∏ i : Fin d, (1+|(n i:ℝ)|)^2) ≤
+      ∏ _i : Fin d, (1+‖latticePoint n‖)^2 := by
+    apply Finset.prod_le_prod₀ (fun _ _ => by positivity)
+    intro i _
+    apply pow_le_pow_left₀ (by positivity)
+    have hi : |(n i : ℝ)| ≤ ‖latticePoint n‖ := PiLp.norm_apply_le (latticePoint n) i
+    linarith
+  simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul] using hprod
+
+theorem inverse_norm_power_le_grid_weight {d : ℕ} (j : KVec d) :
+    (1+‖latticePoint j‖)⁻¹^(2*d) ≤ ∏ i, intWeight (j i) := by
+  rw [inv_pow]
+  rw [show (∏ i : Fin d, intWeight (j i)) = (∏ i : Fin d, (1+|(j i:ℝ)|)^2)⁻¹ by
+    simp [intWeight,TruthMines.Core.Analysis.integerFourierWeight_eq_abs,Finset.prod_inv_distrib]]
+  exact inv_anti₀ (by positivity) (gridWeight_denominator_le j)
+
 private theorem fourier_sample_weight_pointwise {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ)
     (n : KVec d) :
     ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m ≤
@@ -439,15 +458,7 @@ private theorem fourier_sample_weight_pointwise {d : ℕ} (f : 𝓢(Eucl d,ℂ))
   have ha : 0 < a := by dsimp[a]; positivity
   let D := ∏ i : Fin d, (1+|(n i:ℝ)|)^2
   have hD : 0 < D := by dsimp[D]; positivity
-  have hDle : D ≤ a^(2*d) := by
-    have hprod : D ≤ ∏ _i : Fin d, a^2 := by
-      apply Finset.prod_le_prod₀ (fun _ _ => by positivity)
-      intro i _
-      apply pow_le_pow_left₀ (by positivity)
-      have hi : |(n i : ℝ)| ≤ ‖v‖ := PiLp.norm_apply_le v i
-      dsimp [a]
-      linarith
-    simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul] using hprod
+  have hDle : D ≤ a^(2*d) := gridWeight_denominator_le n
   have hu (k : ℕ) : ‖v‖^k * ‖(𝓕 f) v‖ ≤ SchwartzMap.seminorm ℂ k 0 (𝓕 f) := by
     simpa only [norm_iteratedFDeriv_zero] using SchwartzMap.le_seminorm ℂ k 0 (𝓕 f) v
   have hh : ‖(𝓕 f) v‖ ≤ C * (a^L)⁻¹ := by
@@ -542,25 +553,39 @@ variable {E G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup G] [InnerProductSpace ℝ G]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [CompleteSpace G]
 
-/-- The exact physical/fundamental-cell affine change of variables. -/
-def affinePull (L : G ≃L[ℝ] E) (a : E) : 𝓢(E,ℂ) →L[ℂ] 𝓢(G,ℂ) :=
+/-- Exact affine pullback of Schwartz tests on real normed spaces. -/
+def affinePull {E' G' : Type*} [NormedAddCommGroup E'] [NormedAddCommGroup G']
+    [NormedSpace ℝ E'] [NormedSpace ℝ G'] (L : G' ≃L[ℝ] E') (a : E') :
+    𝓢(E',ℂ) →L[ℂ] 𝓢(G',ℂ) :=
   (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ L).comp
     (SchwartzMap.compSubConstCLM ℂ (-a))
 
-omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
-  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [CompleteSpace G] in
-@[simp] theorem affinePull_apply (L : G ≃L[ℝ] E) (a : E) (f : 𝓢(E,ℂ)) (x : G) :
+@[simp] theorem affinePull_apply {E' G' : Type*} [NormedAddCommGroup E'] [NormedAddCommGroup G']
+    [NormedSpace ℝ E'] [NormedSpace ℝ G'] (L : G' ≃L[ℝ] E') (a : E') (f : 𝓢(E',ℂ)) (x : G') :
     affinePull L a f x = f (L x+a) := by
-  simp only [affinePull, ContinuousLinearMap.comp_apply, SchwartzMap.compCLMOfContinuousLinearEquiv_apply,
-    Function.comp_apply, SchwartzMap.compSubConstCLM_apply, sub_neg_eq_add]
+  simp only [affinePull, ContinuousLinearMap.comp_apply,
+    SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
+    SchwartzMap.compSubConstCLM_apply, sub_neg_eq_add]
 
-omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
-  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [CompleteSpace G] in
-@[simp] theorem affinePull_inverse (L : G ≃L[ℝ] E) (a : E) (f : 𝓢(E,ℂ)) :
+theorem affinePull_tsupport {E' G' : Type*} [NormedAddCommGroup E'] [NormedAddCommGroup G']
+    [NormedSpace ℝ E'] [NormedSpace ℝ G'] (L : G' ≃L[ℝ] E') (a : E') (f : 𝓢(E',ℂ)) :
+    tsupport (affinePull L a f : G' → ℂ) =
+      (fun x => L x+a) ⁻¹' tsupport (f : E' → ℂ) := by
+  let e : G' ≃ₜ E' := L.toHomeomorph.trans (Homeomorph.addRight a)
+  change _ = e ⁻¹' tsupport (f : E' → ℂ)
+  rw [tsupport, tsupport, e.preimage_closure]
+  congr 1
+  ext x
+  simp only [Function.mem_support, affinePull_apply, Set.mem_preimage]
+  rfl
+
+@[simp] theorem affinePull_inverse {E' G' : Type*} [NormedAddCommGroup E'] [NormedAddCommGroup G']
+    [NormedSpace ℝ E'] [NormedSpace ℝ G'] (L : G' ≃L[ℝ] E') (a : E') (f : 𝓢(E',ℂ)) :
     affinePull L.symm (-L.symm a) (affinePull L a f) = f := by
   ext x
   simp only [affinePull_apply, map_add, map_neg, ContinuousLinearEquiv.apply_symm_apply]
   rw [neg_add_cancel_right]
+
 
 omit [CompleteSpace E] in
 theorem phase_norm (w x : E) : ‖phase w x‖ = 1 := by
@@ -591,7 +616,7 @@ open Set
 fundamental cell after an exact invertible scalar affine change of chart. -/
 theorem compact_fits_open_cell {d : ℕ} {K : Set (Eucl d)} (hK : IsCompact K) :
     ∃ (L : Eucl d ≃L[ℝ] Eucl d) (a : Eucl d),
-      {x | L x+a ∈ K} ⊆ {x | ∀ i, x i ∈ Ioo (0:ℝ) 1} := by
+      {x | L x+a ∈ K} ⊆ TruthMines.Core.Geometry.openUnitCube d := by
   obtain ⟨b,hb⟩ := hK.isBounded.subset_closedBall (0 : Eucl d)
   let M : ℝ := 2*(1+max b 0)
   have hM : 0 < M := by dsimp [M]; linarith [le_max_right b 0]

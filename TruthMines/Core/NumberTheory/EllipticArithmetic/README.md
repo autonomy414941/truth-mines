@@ -6,11 +6,16 @@ No new open-problem result is claimed.
 ## First interface: arithmetic descent
 
 - **ContinuousCohomology.lean** proves inflation–restriction on Mathlib's
-  native `continuousCohomology 1`, with its native induced maps. Its internal
-  comparison evaluates homogeneous cocycles at `(1, g)`, identifies boundaries,
-  and identifies the image with locally constant classes in abstract Mathlib
-  H¹. This lets the proof reuse Mathlib's abstract exact sequence without
-  exposing a separate continuous-cohomology model.
+  native `continuousCohomology 1`, with its native induced maps. The public
+  `topologicalCocycles`, `topologicalClasses`, and `topologicalH1Comparison`
+  compare native H¹ with inhomogeneous classes continuous for the actual
+  coefficient topology, under joint continuity of the action on the product
+  of the group and coefficient module. For discrete coefficients, locally
+  constant orbit maps imply this hypothesis, and the original comparison reuses
+  Mathlib's abstract exact sequence. `mapTopological` respects the native
+  induced maps; `underlyingHom` forgets the topology of the equivariant
+  coefficient map after restriction. Native continuous cohomology remains
+  the cohomology group used by the arithmetic statements.
   `nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
   locally constant cocycle representing it.
 - **GaloisPoints.lean** supplies the discrete coefficient module of
@@ -965,6 +970,36 @@ arbitrary characters prime to the level; dividing by the Gauss sum
 to normalize the series uses primitivity. The proof reuses the
 determinant-one Fricke factorization and the completed rational additive twists.
 
+## Cyclotomic Mellin power series
+
+[CyclotomicCoordinate.lean](LFunction/CyclotomicCoordinate.lean) proves the
+classical principal-unit coordinate $x \mapsto \gamma^x$, with
+$\gamma = 1 + p$ at odd primes and $\gamma = 5$ at $p = 2$.
+It uses Mathlib's continuous additive character and lifting-the-exponent
+valuations to show that the normalized coordinate is a self-isometry of the
+compact $p$-adic integers and hence surjective, giving the topological group
+isomorphism (`bijective_principalHom`, `principalMulEquiv`,
+`principalHomeomorph`) and topological generation
+(`generator_topologically_generates`), not just dense generation at each fixed
+conductor. Continuous additive-character evaluation uses Mathlib's Amice
+transform with convergence of the actual series (`hasSum_amiceTransform_character`).
+
+[UnitsMellin.lean](LFunction/UnitsMellin.lean) translates the coordinate to
+each finite unit coset in $(\mathbb{Z}/p^{\mathrm{depth}(p)}\mathbb{Z})^\times$
+(`residueHomeomorph`) and proves the Iwasawa power-series
+expression for the integral of an arbitrary continuous multiplicative character
+$\kappa : \mathbb{Z}_p^\times \to R$ against an intrinsic Mathlib measure
+$\mu \in D(\mathbb{Z}_p^\times, R)$ over a complete nonarchimedean normed
+$\mathbb{Z}_p$-algebra $R$ (`hasSum_residueAmice`, `mellin_eq_sum_residueAmice`):
+for each residue representative $\widehat{a}$, the Amice power series of the
+transported measure `residueMeasure` is evaluated at $\kappa(\gamma) - 1$ and
+weighted by $\kappa(\widehat{a})$ before summing over the finite residue unit
+group. See Serre, *A Course in Arithmetic*, Ch. II, §3.2, Proposition 8;
+Washington, *Introduction to Cyclotomic Fields*, §§5.1, 7.1, 12.1–12.2 (Theorem 12.4); Amice (1964)
+and Colmez, *Astérisque* 330 (2010), §II.2; and Mazur–Tate–Teitelbaum,
+*Invent. Math.* 84 (1986), §§I.11–I.13. This does not identify an algebraically
+normalized period or compare a $p$-adic moment with a complex special value.
+
 ## Complex periods of weight-two cusp forms
 
 [WeightTwoComplexPeriods.lean](LFunction/WeightTwoComplexPeriods.lean)
@@ -982,6 +1017,64 @@ shares the primitive-transport calculation with the existing Sprung proof.
 The ordinary p-adic modules use the same rational cusp embedding. No
 algebraic period comparison, modularity, or p-adic interpolation of
 complex values is asserted here.
+
+### Unramified Hecke action and complex periods
+
+[WeightTwoHeckePeriods.lean](LFunction/WeightTwoHeckePeriods.lean)
+constructs the classical `T_n` on Mathlib weight-two cusp forms for
+every `n > 0` coprime to the positive Gamma0 level. It uses exactly the
+same normalized Hermite representatives as the integral modular-symbol
+operator. The complex period map intertwines the cusp-form action with
+precomposition on the integral symbols. In particular this compares the
+two actions on every rational oriented edge with its analytically
+continued endpoint values, not just on formal or approximate integrals.
+
+By injectivity it also identifies the native cusp-form product
+`T_m T_n = ∑_{d ∣ gcd(m,n)} d T_{mn/d²}`, including the identity
+operator and commutativity, without repeating the integral-symbol
+double-coset proof. The classical references are
+[Stein, Theorem 1.42](https://www.wstein.org/books/modform/modform/modular_symbols.html)
+for period equivariance and
+[Voight, Proposition 40.5.10](https://jvoight.github.io/quat-book.pdf)
+for the multiplication formula. The ramified operator and algebraic
+period normalization are not part of this result.
+
+### Positive-determinant rational period covariance and Fricke compatibility
+
+[WeightTwoCuspTransport.lean](LFunction/WeightTwoCuspTransport.lean) proves
+change-of-variables covariance (`cuspPeriodValue_rationalTranslate`,
+`cuspPeriodValue_diff_rationalTranslate`) for the weight-two period pairing
+under every rational matrix in $\mathrm{GL}_2^+(\mathbb{Q})$, including
+nonsquare determinants (Stein, *Modular Forms: A Computational Approach*,
+Proposition 1.38).
+[WeightTwoFrickePeriods.lean](LFunction/WeightTwoFrickePeriods.lean) applies
+this to the Fricke matrix $W_N$ to intertwine the analytic Fricke companion
+`frickeMate` with the integral modular-symbol involution `weightTwoFricke`
+(`complexPeriodSymbol_frickeMate`), yielding eigenvalue equivalence
+(`complexPeriodSymbol_fricke_eigenvalue_iff`) and `frickeMate_frickeMate`
+via period injectivity.
+
+### Classical weight-two p-stabilization
+
+[WeightTwoPStabilization.lean](LFunction/WeightTwoPStabilization.lean)
+uses the native weight-two cusp forms at levels N and Np. The second
+degeneracy map is `f ↦ p f(pz)` in the weight-two differential
+normalization. The ramified `U_p` uses exactly the p
+upper-triangular prime representatives. If `T_p f = a f` and
+`α² − aα + p = 0`, then `f_α = f − α⁻¹ p f(pz)` is
+nonzero when `f` is nonzero, satisfies `U_p f_α = α f_α`,
+and keeps the Hecke eigenvalues away from the raised level. The sparse
+q-expansion formula includes preservation of the first coefficient.
+
+For every rational r its additive central value is the original value at r
+minus `α⁻¹` times the original value at pr. The matching integral
+modular-symbol evaluation and p-fold distribution relation are proved with
+the same rational cusp action. This is the classical construction in
+[Pollack, §§3.7 and 5.1](https://swc-math.github.io/aws/2011/2011PollackNotes.pdf).
+It identifies the complex analogue of the correction in
+[OrdinarySymbolMeasure.lean](LFunction/OrdinarySymbolMeasure.lean), not a
+comparison between complex numbers and the p-adic measure. Algebraic period
+normalization remains separate.
 
 ## Mazur–Tate elements over the full finite unit groups
 
@@ -1011,13 +1104,84 @@ the units. This is a comparison of a finite group ring and a p-adic
 measure of the same eigensymbol. There is no comparison to complex
 periods or claim about a Selmer group.
 
+### Fricke functional equation
+
+[ModularSymbols/Fricke.lean](ModularSymbols/Fricke.lean) descends the
+integral matrix $W_N = \left(\begin{smallmatrix}0&-1\\N&0\end{smallmatrix}\right)$
+to an involution on the same weight-two cusp-divisor coinvariants.
+The primitive-twist module and the two existing Sprung reciprocity arguments
+share its integral determinant-one witness, residue lift, and reciprocal
+residue unit.
+
+For every positive conductor $m$ coprime to the positive level $N$,
+[LFunction/MazurTateFricke.lean](LFunction/MazurTateFricke.lean) identifies
+the transformed edge as the negative of the edge at the reciprocal
+residue $(-Nu)^{-1}$. On the full finite group ring this gives
+$\Theta_m(\varphi\circ W_N)=-[(-N)^{-1}]\iota(\Theta_m(\varphi))$,
+where $\iota$ inverts group elements. It holds for every integral
+symbol functional over any commutative coefficient ring. The same
+identity holds for each member of the unit-root stabilized family,
+since reciprocal residues commute with reduction. The classical
+comparison is [Ota, §2.3, (2.4) and Proposition 2.5](https://numdam.org/item/10.5802/aif.3557.pdf#page=10).
+There is no comparison between complex and p-adic periods or claim
+about the rank of a Selmer group.
+
+### General-conductor norm laws, Birch interpolation, and analytic character reduction
+
+[ModularSymbols/RamifiedHecke.lean](ModularSymbols/RamifiedHecke.lean)
+constructs the integral ramified Hecke operator `weightTwoUp` ($U_p$, $p \mid N$)
+on `WeightTwoSymbols (Gamma0Projective N)` and
+[LFunction/WeightTwoPStabilization.lean](LFunction/WeightTwoPStabilization.lean)
+intertwines it with the analytic `cuspFormUp` under `complexPeriodMap`
+(`complexPeriodMap_cuspFormUp`).
+[LFunction/MazurTateConductorNorms.lean](LFunction/MazurTateConductorNorms.lean)
+extends the Mazur–Tate norm laws from prime powers to arbitrary positive
+conductors $m \mid M$ at both good primes (`projectTheta_good_coprimeConductor`,
+`projectTheta_good_dvdConductor`) and ramified primes
+(`projectTheta_ramified_coprimeConductor`, `projectTheta_ramified_dvdConductor`)
+without requiring an eigenrelation (Mazur–Tate 1987, §1.2; Ota 2018,
+Proposition 2.2(1)).
+[LFunction/MazurTateBirch.lean](LFunction/MazurTateBirch.lean) proves Birch's
+complex interpolation formula (`complexCharacterEvaluation_thetaAtConductor_eq_gauss_mul`)
+relating primitive character evaluations of `thetaAtConductor` to Gauss sums and
+central twisted completed $L$-values (Mazur–Tate–Teitelbaum 1986, §I.8 (8.6)).
+[LFunction/MazurTateCharacterFunctorial.lean](LFunction/MazurTateCharacterFunctorial.lean),
+[LFunction/MazurTateImprimitive.lean](LFunction/MazurTateImprimitive.lean),
+[LFunction/MazurTatePrimitiveReduction.lean](LFunction/MazurTatePrimitiveReduction.lean),
+and [LFunction/MazurTateAnalyticReduction.lean](LFunction/MazurTateAnalyticReduction.lean)
+combine these norm laws and Birch's formula to reduce every finite (possibly
+imprimitive) Dirichlet character evaluation of a weight-two cusp form's
+Mazur–Tate element through a uniform operator in the analytic prime Hecke
+algebra to a primitive inverse twist at the character's conductor
+(`exists_symbolPrimeAlgebra_reduce_to_conductor`,
+`complexCharacterEvaluation_theta_eq_primitive_twist_of_analytic_transform`).
+
+### Augmentation-filtration parity
+
+[LFunction/MazurTateParity.lean](LFunction/MazurTateParity.lean) uses the
+kernel of the usual augmentation of Mathlib's group algebra as the
+augmentation ideal $I$. Inversion acts on $I^j/I^{j+1}$ by $(-1)^j$,
+and multiplication by a basis unit acts as the identity. If 2 is
+invertible and the symbol has Fricke eigenvalue $(-1)^j$, the theta
+element in $I^j$ has zero image in this layer, because its functional
+equation has the opposite sign. This applies to arbitrary abelian
+group quotients, with the filtration hypothesis on the image, and to
+the stabilized elements at every positive level. It is the algebraic
+step in [Ota, §7.2](https://numdam.org/item/10.5802/aif.3557.pdf#page=45),
+not a Selmer rank or parity theorem.
+
 ## Primary elliptic Selmer comparison
 
 [Selmer/Primary.lean](Selmer/Primary.lean) is the single import for native
 continuous cohomology and the all-place p-primary Selmer comparison. It
 identifies the genuine filtered limits and proves the p-primary Kummer,
 Selmer, and Sha exact sequence, with the rational term presented as the
-direct limit of actual rational point quotients. See [the scope and
+direct limit of actual rational point quotients.
+[Selmer/Control.lean](Selmer/Control.lean) proves the finite-layer Galois
+control theorem for `pointPrimarySelmer` across any finite Galois extension of
+Core number fields (unconditional kernel and cokernel finiteness, vanishing of
+local obstructions outside the finite exceptional set, and `p`-group
+injectivity/bijectivity criteria). See [the scope and
 references](Selmer/README.md).
 
 
@@ -1083,3 +1247,80 @@ of topologies uses the affine-coordinate compactification above. [Tate, Bourbaki
 §1 (1.4)](https://www.numdam.org/article/SB_1964-1966__9__415_0.pdf#page=4)
 instead counts the whole special fiber of the Néron model. We do not formalize
 that component-group comparison, an index algorithm, or the global BSD formula.
+
+[LocalReduction/LangTheorem.lean](LocalReduction/LangTheorem.lean) proves
+Lang's theorem (`langPointEndo_surjective`: surjectivity of `Frob_q - id` on
+geometric points of an elliptic Weierstrass curve over any finite field `k`,
+following Lang, *Amer. J. Math.* 78 (1956), Corollary to Theorem 1), together
+with the resulting vanishing of `H¹(Gal(L/k), W(L))` (`frobCyclicH1_subsingleton`,
+`finiteFieldPointH1_subsingleton`) and surjectivity of the Galois point trace
+(`finiteFieldPointTrace_surjective`) for every finite Galois extension `L / k`
+of finite fields, sharing `nativeAffinePointFinite` from
+[LocalReduction/FiniteFieldPoints.lean](LocalReduction/FiniteFieldPoints.lean)
+with `LocalReduction/GaugeMeasure.lean`.
+
+[LocalReduction/PrimeToPDivisibility.lean](LocalReduction/PrimeToPDivisibility.lean)
+proves first-order ultrametric Newton divisibility on the native formal
+identity disc (`nativeFormalDisc_exists_nsmul_of_norm_lt_sq`,
+`nativeFormalDiscMulEquiv_of_algClosed`, `placeNativeFormalDiscMulEquiv`:
+multiplication by `n` is an additive automorphism of `E₁(K_v)` whenever the
+residue characteristic does not divide `n`, Silverman Propositions IV.2.3,
+IV.3.2(b), and VII.2.2), finiteness of `[W(K_v) : n W(K_v)]` at every finite
+completion for `n ≠ 0` (`place_finite_quotient_nsmul`), unconditional
+finiteness of `H¹(Gal(L_w / K_v), W(L_w))` at every finite or archimedean
+place of a finite Galois extension of number fields
+(`finite_localCompletionH1`), vanishing of odd-order archimedean local `H¹`
+torsion (`archimedean_localCompletionH1_odd_torsion_eq_zero`), and vanishing
+of `p`-primary torsion in `H¹(Gal(L_w / K_v), W(L_w))` at every unramified
+finite place of residue characteristic prime to `p` where the given Weierstrass
+equation has integral coefficients and unit discriminant (`integralGoodModelAt`;
+`unramifiedGoodReduction_localCompletionH1_primaryTorsion_eq_zero`, Mazur,
+*Invent. Math.* 18 (1972), Proposition 4.3 and Corollary 4.4; Milne,
+*Arithmetic Duality Theorems*, Proposition I.3.8).
+
+## Characteristic-free Hasse bound and number-field Hasse–Weil L-series
+
+[LocalReduction/HasseBound.lean](LocalReduction/HasseBound.lean) proves Hasse's
+theorem (`hasse_bound_finiteField`) on the Frobenius trace of an elliptic
+Weierstrass curve over any finite field $F$, including characteristics $2$ and
+$3$:
+`((Nat.card F : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤ 4 * (Nat.card F : ℤ)`.
+The proof works directly on Mathlib's `WeierstrassCurve` via the
+characteristic-free projective $F[X]$ height parallelogram law on
+$\sigma$-anti-invariant function-field points, following H. Hasse, *Zur Theorie
+der abstrakten elliptischen Funktionenkörper. I–III*, J. Reine Angew. Math.
+175 (1936), 55–62, 69–88, 193–208, and J. H. Silverman, *The Arithmetic of
+Elliptic Curves*, 2nd ed., GTM 106, Ch. V, Theorem 1.1. It also derives
+`four_mul_prime_ne_sq` and the strict prime-field bound
+`hasse_bound_primeField_strict` ($a_p^2 < 4 p$).
+
+[LFunction/HasseWeilLSeries.lean](LFunction/HasseWeilLSeries.lean) builds the
+unconditional local and global Hasse–Weil $L$-series theory for an arbitrary
+Weierstrass curve `W : WeierstrassCurve K` over any number field $K$, directly
+on Mathlib's `WeierstrassCurve.LFunction` and `WeierstrassCurve.LSeries`
+(Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Ch. V,
+Theorem 1.1 and Appendix C, §16; Serre, *Facteurs locaux des fonctions zêta des
+variétés algébriques*, Séminaire Delange–Pisot–Poitou 1969/70, Exp. 19). It establishes:
+- canonical residue-field identification
+  `(A ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K)`
+  (`adicCompletionResidueFieldEquiv`, `adicCompletionResidueFieldEquiv_mk`),
+  residue cardinality `card_residueField_adicCompletionIntegers_eq_absNorm`, and
+  the `Northcott` property (`northcott_card_residueField_adicCompletionIntegers`);
+- uniform local DVR Euler power-series coefficient bounds
+  `abs_localPowerSeries_coeff_le` across good, multiplicative, and additive
+  reduction, with Hasse-disk convergence and non-vanishing
+  (`summable_localPowerSeries_eval`,
+  `tsum_localPowerSeries_mul_localPolynomial_eval`,
+  `localPolynomial_eval_ne_zero`, `hasSum_localPowerSeries_eval`);
+- global multiplicativity and prime-power place factorization of `W.LFunction`
+  (`numberField_LFunction_isMultiplicative`,
+  `numberField_LFunction_prime_pow_eq_prod_pPlaces`), the uniform coefficient
+  bound `abs_numberField_LFunction_le_zeta_pow_mul_sqrt` (and rational
+  specialization `abs_LFunction_le_card_divisors_mul_sqrt`), abscissa bound
+  `abscissaOfAbsConv_numberField_LFunction_le`, complex analyticity
+  `analyticOnNhd_numberField_LSeries`, absolutely convergent Euler product
+  (`numberFieldEulerFactor`, `summable_norm_numberFieldEulerFactor_sub_one`,
+  `multipliable_numberFieldEulerFactor`,
+  `hasProd_numberFieldEulerFactor_LSeries`,
+  `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`), and non-vanishing
+  `weierstrassLSeries_ne_zero` on `{s : ℂ | (3 : ℝ) / 2 < s.re}`.

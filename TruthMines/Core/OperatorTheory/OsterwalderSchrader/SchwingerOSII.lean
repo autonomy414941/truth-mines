@@ -30,13 +30,31 @@ def CollisionFlat {n : ℕ} (f : Test n) : Prop :=
 
 private abbrev Slots (n : ℕ) := Fin n → Euclidean4
 
-private noncomputable def reflectedSlots (m n : ℕ) : Slots (m+n) →L[ℝ] Slots m :=
+/-- The reflected, reversed left block of an actual Euclidean tuple. -/
+noncomputable def reflectedSlots (m n : ℕ) : (Fin (m+n) → Euclidean4) →L[ℝ] (Fin m → Euclidean4) :=
   ContinuousLinearMap.pi fun i =>
     timeFlip.toContinuousLinearEquiv.toContinuousLinearMap.comp
       (ContinuousLinearMap.proj (Fin.castAdd n i.rev))
 
-private def forwardSlots (m n : ℕ) : Slots (m+n) →L[ℝ] Slots n :=
+/-- The forward right block of an actual Euclidean tuple. -/
+def forwardSlots (m n : ℕ) : (Fin (m+n) → Euclidean4) →L[ℝ] (Fin n → Euclidean4) :=
   ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj (Fin.natAdd m j)
+
+theorem reflectedSlots_norm (m n : ℕ) : ‖reflectedSlots m n‖ ≤ 1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro x
+  rw [one_mul,pi_norm_le_iff_of_nonneg (norm_nonneg x)]
+  intro i
+  change ‖timeFlip (x (Fin.castAdd n i.rev))‖ ≤ ‖x‖
+  rw [LinearIsometryEquiv.norm_map]
+  exact norm_le_pi_norm x _
+
+theorem forwardSlots_norm (m n : ℕ) : ‖forwardSlots m n‖ ≤ 1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro x
+  rw [one_mul,pi_norm_le_iff_of_nonneg (norm_nonneg x)]
+  intro i
+  exact norm_le_pi_norm x (Fin.natAdd m i)
 
 private theorem cut_chambers_disjoint_at_collision {m n : ℕ} {x : Slots (m + n)}
     (hcoll : ∃ i j : Fin (m+n), i ≠ j ∧ x i = x j) :
@@ -281,6 +299,20 @@ noncomputable def flatPair (S : FlatScalarFamily)
     star a * b * S (x.degree+y.degree)
       ⟨reflectedTestPair timeFlip x.test y.test, reflectedTestPair_collisionFlat x.future y.future⟩))
 
+/-- Any ambient tempered extension of the primitive family has exactly
+the original reflected form on actual positive-word polynomials. -/
+theorem schwingerPair_eq_flatPair_of_extension {S : FlatScalarFamily} {F : ScalarFamily}
+    (he : ∀ n w (f : collisionFlatSpace n), F n w f.val=S n f)
+    (p q : TestPolynomial (PUnit : Type)) : schwingerPair F p q=flatPair S p q := by
+  rw [schwingerPair_eq_sum,flatPair]
+  apply Finsupp.sum_congr
+  intro x hx
+  apply Finsupp.sum_congr
+  intro y hy
+  change star (p x) * q y *
+    F (x.degree+y.degree) (reflectedLabels x y) (reflectedTestPair timeFlip x.test y.test) = _
+  rw [he _ (reflectedLabels x y) ⟨_,reflectedTestPair_collisionFlat x.future y.future⟩]
+
 /-- Primitive E0-prime, E1, E2 on the original collision-flat domain.
 No extension, analytic family or positive-time Hilbert space is part
 of these hypotheses. -/
@@ -313,15 +345,8 @@ theorem FlatScalarOSAnalyticInput.exists_tempered_extension {S : FlatScalarFamil
   let F : ScalarFamily := fun n _ => (g n).toPointwiseConvergenceCLM _ _ _ _
   have he (n : ℕ) (w : Fin n → PUnit) (f : collisionFlatSpace n) :
       F n w f.val = S n f := hg n f
-  have hpair (p q : TestPolynomial (PUnit : Type)) : schwingerPair F p q = flatPair S p q := by
-    rw [schwingerPair_eq_sum,flatPair]
-    apply Finsupp.sum_congr
-    intro x hx
-    apply Finsupp.sum_congr
-    intro y hy
-    change star (p x) * q y *
-      F (x.degree+y.degree) (reflectedLabels x y) (reflectedTestPair timeFlip x.test y.test) = _
-    rw [he _ (reflectedLabels x y) ⟨_,reflectedTestPair_collisionFlat x.future y.future⟩]
+  have hpair (p q : TestPolynomial (PUnit : Type)) : schwingerPair F p q = flatPair S p q :=
+    schwingerPair_eq_flatPair_of_extension he p q
   refine ⟨F,he,⟨?_,?_,?_,?_,⟨?_,?_⟩⟩⟩
   · intro w f
     have hf : CollisionFlat f := by

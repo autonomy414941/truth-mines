@@ -285,6 +285,27 @@ private noncomputable def hnfIndexPerm (N n : ℕ) (hn : 0 < n) (hcop : Nat.Copr
 theorem unramifiedHeckeRepresentative_det_ne_zero (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     (unramifiedHeckeRepresentative n i).det ≠ 0 := by rw [hnfAt_det]; exact_mod_cast hn.ne'
 
+/-- The normalized determinant-n representative in rational GL₂. -/
+@[no_expose] def unramifiedHeckeMatrix (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) : Gq :=
+  ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)
+
+theorem unramifiedHeckeMatrix_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
+    (unramifiedHeckeMatrix n hn i).val =
+      (Int.castRingHom ℚ).mapMatrix (unramifiedHeckeRepresentative n i) := by
+  rw [unramifiedHeckeMatrix,ratGL_val]
+
+/-- Right level multiplication permutes the same determinant-n left-coset
+representatives that act on integral cusp divisors. -/
+theorem unramifiedHeckeMatrix_right_perm (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n)
+    (a : Gamma0 N) :
+    ∃ σ : Equiv.Perm (UnramifiedHeckeIndex n), ∀ i, ∃ z : Gamma0 N,
+      unramifiedHeckeMatrix n hn i * mapGL ℚ a.val =
+        mapGL ℚ z.val * unramifiedHeckeMatrix n hn (σ i) := by
+  let σ := hnfIndexPerm N n hn hcop a
+  refine ⟨σ,fun i ↦ ?_⟩
+  obtain ⟨z,hz,he⟩ := (hnfAt_refactor N n hn hcop a i).choose_spec
+  exact ⟨⟨z,hz⟩,ratGL_mul_refactor _ _ _ _ a.val z he.symm⟩
+
 /-- A normalized Hecke representative acts on degree-zero cusp divisors. -/
 def unramifiedHeckeRepresentativeAct (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     Module.End ℤ CuspDegreeZero :=
@@ -346,7 +367,7 @@ theorem weightTwoHecke_apply_mk (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n
 
 /-- Action of a normalized determinant-n representative on actual cusps. -/
 @[no_expose] def unramifiedHeckeCusp (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) (x : ManinCusps) :
-    ManinCusps := rationalCuspTranslate (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)) x
+    ManinCusps := rationalCuspTranslate (unramifiedHeckeMatrix n hn i) x
 
 /-- On individual cusp points the existing right level action permutes the
 Hecke representatives, with a left level change at each representative. -/
@@ -377,7 +398,7 @@ theorem unramifiedHeckeCusp_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex
   have hd : i.1.val ∣ n := (Nat.mem_divisors.mp i.1.property).1
   have hdn : i.1.val ≠ 0 := fun he => hn.ne' (by simpa [he] using hd)
   have hdz : (i.1.val : ℤ) ≠ 0 := by exact_mod_cast hdn
-  simpa only [unramifiedHeckeCusp, unramifiedHeckeRepresentative, upperInt, Int.cast_natCast] using
+  simpa only [unramifiedHeckeCusp, unramifiedHeckeMatrix, unramifiedHeckeRepresentative, upperInt, Int.cast_natCast] using
     upperCusp_val (n / i.1.val : ℕ) i.2.val i.1.val hdz
       (unramifiedHeckeRepresentative_det_ne_zero n hn i) x
 
@@ -391,7 +412,7 @@ theorem weightTwoHecke_edge (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n) (x
   simp only [fullHeckeTrace, LinearMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  change cuspQ N (rationalDegreeZeroRep (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i))
+  change cuspQ N (rationalDegreeZeroRep (unramifiedHeckeMatrix n hn i)
     (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
   rw [rationalDegreeZeroRep_edge]
   rfl
@@ -427,6 +448,56 @@ private theorem hnfAt_power (p r : ℕ) [Fact p.Prime] (j : Fin (r+1)) (b : Fin 
 private theorem powerHeckeAt_det_ne (p r : ℕ) [Fact p.Prime] (j : Fin (r+1)) (b : Fin (p^j.val)) :
     (powerHeckeAt p r j b).det ≠ 0 := by
   simp [powerHeckeAt, upperInt, Matrix.det_fin_two, (Fact.out : Nat.Prime p).ne_zero]
+
+/-- For prime determinant the same rational representatives are the
+diagonal matrix and the p upper-triangular matrices. -/
+theorem sum_unramifiedHeckeMatrix_prime {A : Type*} [AddCommMonoid A] (p : ℕ) [Fact p.Prime]
+    (F : Gq → A) :
+    (∑ i, F (unramifiedHeckeMatrix p (Fact.out : p.Prime).pos i)) =
+      ∑ i : Option (ZMod p), F (primeHeckeMatrix p i) := by
+  let M (j : Fin 2) (b : Fin (p^j.val)) : Gq := ratGL (powerHeckeAt p 1 j b) (powerHeckeAt_det_ne p 1 j b)
+  have reindex : (∑ i, F (unramifiedHeckeMatrix (p^1) (pow_pos (Fact.out : p.Prime).pos 1) i)) =
+      ∑ j : Fin 2, ∑ b, F (M j b) := by
+    rw [← Fintype.sum_sigma', ← Equiv.sum_comp (powerHeckeIndexEquiv p 1)
+      (fun i ↦ F (unramifiedHeckeMatrix (p^1) (pow_pos (Fact.out : p.Prime).pos 1) i))]
+    apply Finset.sum_congr rfl
+    rintro ⟨j,b⟩ _
+    congr 1
+    apply Units.ext
+    dsimp only [unramifiedHeckeMatrix,M]
+    rw [ratGL_val,ratGL_val,hnfAt_power]
+  let total (n : ℕ) : A := if hn : 0 < n then ∑ i, F (unramifiedHeckeMatrix n hn i) else 0
+  have htotal : total (p^1) = ∑ j : Fin 2, ∑ b, F (M j b) := by
+    simpa only [total, dite_eq_left (pow_pos (Fact.out : p.Prime).pos 1)] using reindex
+  rw [pow_one] at htotal
+  have hp := (Fact.out : p.Prime).pos
+  simp only [total,dite_eq_left hp] at htotal
+  rw [htotal, Fin.sum_univ_two, Fintype.sum_option]
+  change (∑ b : Fin 1, F (M 0 b)) + _ = _
+  rw [Fin.sum_univ_one]
+  congr 1
+  · change F (M 0 ⟨0,by simp⟩) = F (primeHeckeMatrix p none)
+    rw [primeHeckeMatrix_none]
+    congr 1
+    apply Units.ext
+    dsimp only [M]
+    rw [ratGL_val,ratGL_val]
+    simp [powerHeckeAt,upperInt,heckeD]
+  · let e : ZMod p ≃ Fin (p^((1 : Fin 2).val)) :=
+      (ZMod.finEquiv p).symm.toEquiv.trans (finCongr (pow_one p).symm)
+    rw [← Equiv.sum_comp e (fun i ↦ F (M 1 i))]
+    apply Finset.sum_congr rfl
+    intro b _
+    rw [primeHeckeMatrix_some]
+    have hv : (e b).val = b.val := by
+      cases p with
+      | zero => exact (Fact.out : Nat.Prime 0).ne_zero rfl |>.elim
+      | succ p => rfl
+    congr 1
+    apply Units.ext
+    dsimp only [M]
+    rw [ratGL_val,ratGL_val]
+    simp [powerHeckeAt,upperInt,heckeU,hv]
 
 private def powerMatAct (p r : ℕ) [Fact p.Prime] (j : Fin (r+1)) (b : Fin (p^j.val)) :
     Module.End ℤ CuspDegreeZero := matrixAct (powerHeckeAt p r j b) (powerHeckeAt_det_ne p r j b)
@@ -570,31 +641,6 @@ theorem weightTwoHeckePrime_mul_primePower (N p r : ℕ) [Fact p.Prime] (hcop : 
     fullTrace_power, fullTrace_power, fullTrace_power]
   exact cuspQ_primeTrace_mul_powerTrace N p r x
 
-
-private theorem powerTrace_one (p : ℕ) [Fact p.Prime] : powerTrace p 1 = primeTrace p := by
-  rw [primeTrace_split, powerTrace_split p 0]
-  have hd : initPowerAct p 1 = diagAct p := by
-    rw [initPowerAct, powerMatAct, diagAct]
-    apply matrixAct_eq
-    simp [powerHeckeAt, upperInt, heckeD]
-  rw [hd, Fin.sum_univ_one]
-  congr 1
-  let e : ZMod p ≃ Fin (p^((0 : Fin 1).succ.val)) :=
-    (ZMod.finEquiv p).symm.toEquiv.trans (finCongr (pow_one p).symm)
-  calc
-    _ = ∑ b : ZMod p, powerMatAct p 1 (0 : Fin 1).succ (e b) :=
-      (Equiv.sum_comp e (powerMatAct p 1 (0 : Fin 1).succ)).symm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro b _
-      have hv : (e b).val = b.val := by
-        cases p with
-        | zero => exact (Fact.out : Nat.Prime 0).ne_zero rfl |>.elim
-        | succ p => rfl
-      rw [powerMatAct, upperAct]
-      apply matrixAct_eq
-      simp [powerHeckeAt, upperInt, heckeU, hv]
-
 /-- For determinant p the uniform construction agrees with the existing
 prime Hecke operator, including its integral effect on torsion. -/
 theorem weightTwoHecke_prime (N p : ℕ) [Fact p.Prime] (hcop : Nat.Coprime N p) :
@@ -608,7 +654,9 @@ theorem weightTwoHecke_prime (N p : ℕ) [Fact p.Prime] (hcop : Nat.Coprime N p)
     weightTwoHeckePrime N p hZ (cuspQ N x)
   rw [weightTwoHecke_mk, weightTwoHeckePrime_mk]
   have he : fullHeckeTrace p (Fact.out : Nat.Prime p).pos = primeTrace p := by
-    simpa only [pow_one] using (fullTrace_power p 1).trans (powerTrace_one p)
+    rw [primeTrace_eq_sum_rationalDegreeZeroRep, ← sum_unramifiedHeckeMatrix_prime p rationalDegreeZeroRep]
+    unfold fullHeckeTrace unramifiedHeckeRepresentativeAct unramifiedHeckeMatrix matrixAct
+    rfl
   rw [he]
 
 private theorem powerTrace_zero (p : ℕ) [Fact p.Prime] : powerTrace p 0 = 1 := by

@@ -33,6 +33,69 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 
 omit [CompleteSpace H] in
 set_option maxHeartbeats 1200000 in
+/-- An absolutely nuclear paired rank-one series has a basis-independent
+diagonal trace after multiplication by any bounded linear operator. -/
+private theorem hasSum_diagonal_of_pairedRankOne {I : Type v} {J : Type w}
+    (a : I → ℝ) (u v : I → H) (ha : ∀ i, 0 ≤ a i)
+    (hu : Summable (fun i => a i * ‖u i‖ ^ 2)) (hv : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (T S : H →L[ℂ] H)
+    (hT : HasSum (fun i => (a i : ℂ) • rankOne ℂ (u i) (v i)) T)
+    (b : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪b j, S (T (b j))⟫_ℂ)
+      (∑' i, (a i : ℂ) * ⟪v i, S (u i)⟫_ℂ) := by
+  let F : I → J → ℂ := fun i j =>
+    (a i : ℂ) * (⟪v i, b j⟫_ℂ * ⟪b j, S (u i)⟫_ℂ)
+  let B : I → J → ℝ := fun i j =>
+    a i / 2 * (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (u i), b j⟫_ℂ‖ ^ 2)
+  have hBound (i : I) (j : J) : ‖F i j‖ ≤ B i j := by
+    have he : ‖⟪b j, S (u i)⟫_ℂ‖ = ‖⟪S (u i), b j⟫_ℂ‖ := by
+      rw [← inner_conj_symm (b j) (S (u i)), RCLike.norm_conj]
+    dsimp only [F, B]
+    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha i), he]
+    have hab : ‖⟪v i, b j⟫_ℂ‖ * ‖⟪S (u i), b j⟫_ℂ‖ ≤
+        (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (u i), b j⟫_ℂ‖ ^ 2) / 2 := by
+      nlinarith [sq_nonneg (‖⟪v i, b j⟫_ℂ‖ - ‖⟪S (u i), b j⟫_ℂ‖)]
+    exact (mul_le_mul_of_nonneg_left hab (ha i)).trans_eq (by ring)
+  have hBRow (i : I) : HasSum (B i) (a i / 2 * (‖v i‖ ^ 2 + ‖S (u i)‖ ^ 2)) :=
+    by
+      simpa only [B, norm_inner_symm (b _) _] using
+        ((hasSum_sq_basis b (v i)).add (hasSum_sq_basis b (S (u i)))).mul_left (a i / 2)
+  have hNormRow (i : I) : Summable (fun j => ‖F i j‖) :=
+    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (hBound i) (hBRow i).summable
+  have hNormRows : Summable (fun i => ∑' j, ‖F i j‖) := by
+    refine Summable.of_nonneg_of_le (fun i => tsum_nonneg fun _ => norm_nonneg _) ?_
+      ((hv.add (hu.mul_left (‖S‖ ^ 2))).mul_left (1 / 2))
+    intro i
+    have hS : ‖S (u i)‖ ^ 2 ≤ ‖S‖ ^ 2 * ‖u i‖ ^ 2 := by
+      rw [← mul_pow]
+      exact pow_le_pow_left₀ (norm_nonneg _) (S.le_opNorm _) _
+    calc
+      _ ≤ ∑' j, B i j := (hNormRow i).tsum_le_tsum (hBound i) (hBRow i).summable
+      _ = a i / 2 * (‖v i‖ ^ 2 + ‖S (u i)‖ ^ 2) := (hBRow i).tsum_eq
+      _ ≤ a i / 2 * (‖v i‖ ^ 2 + ‖S‖ ^ 2 * ‖u i‖ ^ 2) :=
+        mul_le_mul_of_nonneg_left (add_le_add (le_refl _) hS) (div_nonneg (ha i) (by norm_num))
+      _ = _ := by ring
+  have hF : Summable (Function.uncurry F) :=
+    Summable.of_norm ((summable_prod_of_nonneg (fun _ => norm_nonneg _)).2 ⟨hNormRow, hNormRows⟩)
+  have hRow (i : I) : (∑' j, F i j) = (a i : ℂ) * ⟪v i, S (u i)⟫_ℂ :=
+    ((b.hasSum_inner_mul_inner (v i) (S (u i))).mul_left (a i : ℂ)).tsum_eq
+  have hDiag (j : J) : (∑' i, F i j) = ⟪b j, S (T (b j))⟫_ℂ := by
+    let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
+      ((innerSL ℂ (b j)).comp S).comp (ContinuousLinearMap.apply ℂ H (b j))
+    have h := (L.hasSum hT).tsum_eq
+    change (∑' i, F i j) = L T
+    rw [← h]
+    apply tsum_congr
+    intro i
+    change F i j = ⟪b j, S (((a i : ℂ) • rankOne ℂ (u i) (v i)) (b j))⟫_ℂ
+    simp only [F, smul_apply, rankOne_apply, map_smul, inner_smul_right]
+  have hSum := hF.prod_symm.prod.hasSum
+  change HasSum (fun j => ∑' i, F i j) (∑' j, ∑' i, F i j) at hSum
+  rw [hF.tsum_comm] at hSum
+  simpa only [hDiag, hRow] using hSum
+
+omit [CompleteSpace H] in
+set_option maxHeartbeats 1200000 in
 /-- An absolutely nuclear positive rank-one series has a basis-independent
 diagonal trace after multiplication by any bounded linear operator. -/
 private theorem hasSum_diagonal_of_rankOne {I : Type v} {J : Type w}
@@ -42,57 +105,8 @@ private theorem hasSum_diagonal_of_rankOne {I : Type v} {J : Type w}
     (hT : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T)
     (b : HilbertBasis J ℂ H) :
     HasSum (fun j => ⟪b j, S (T (b j))⟫_ℂ)
-      (∑' i, (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ) := by
-  let F : I → J → ℂ := fun i j =>
-    (a i : ℂ) * (⟪v i, b j⟫_ℂ * ⟪b j, S (v i)⟫_ℂ)
-  let B : I → J → ℝ := fun i j =>
-    a i / 2 * (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (v i), b j⟫_ℂ‖ ^ 2)
-  have hBound (i : I) (j : J) : ‖F i j‖ ≤ B i j := by
-    have he : ‖⟪b j, S (v i)⟫_ℂ‖ = ‖⟪S (v i), b j⟫_ℂ‖ := by
-      rw [← inner_conj_symm (b j) (S (v i)), RCLike.norm_conj]
-    dsimp only [F, B]
-    rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha i), he]
-    have hab : ‖⟪v i, b j⟫_ℂ‖ * ‖⟪S (v i), b j⟫_ℂ‖ ≤
-        (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (v i), b j⟫_ℂ‖ ^ 2) / 2 := by
-      nlinarith [sq_nonneg (‖⟪v i, b j⟫_ℂ‖ - ‖⟪S (v i), b j⟫_ℂ‖)]
-    exact (mul_le_mul_of_nonneg_left hab (ha i)).trans_eq (by ring)
-  have hBRow (i : I) : HasSum (B i) (a i / 2 * (‖v i‖ ^ 2 + ‖S (v i)‖ ^ 2)) :=
-    by
-      simpa only [B, norm_inner_symm (b _) _] using
-        ((hasSum_sq_basis b (v i)).add (hasSum_sq_basis b (S (v i)))).mul_left (a i / 2)
-  have hNormRow (i : I) : Summable (fun j => ‖F i j‖) :=
-    Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (hBound i) (hBRow i).summable
-  have hNormRows : Summable (fun i => ∑' j, ‖F i j‖) := by
-    refine Summable.of_nonneg_of_le (fun i => tsum_nonneg fun _ => norm_nonneg _) ?_
-      (hm.mul_left ((1 + ‖S‖ ^ 2) / 2))
-    intro i
-    have hS : ‖S (v i)‖ ^ 2 ≤ ‖S‖ ^ 2 * ‖v i‖ ^ 2 := by
-      rw [← mul_pow]
-      exact pow_le_pow_left₀ (norm_nonneg _) (S.le_opNorm _) _
-    calc
-      _ ≤ ∑' j, B i j := (hNormRow i).tsum_le_tsum (hBound i) (hBRow i).summable
-      _ = a i / 2 * (‖v i‖ ^ 2 + ‖S (v i)‖ ^ 2) := (hBRow i).tsum_eq
-      _ ≤ a i / 2 * (‖v i‖ ^ 2 + ‖S‖ ^ 2 * ‖v i‖ ^ 2) :=
-        mul_le_mul_of_nonneg_left (add_le_add (le_refl _) hS) (div_nonneg (ha i) (by norm_num))
-      _ = _ := by ring
-  have hF : Summable (Function.uncurry F) :=
-    Summable.of_norm ((summable_prod_of_nonneg (fun _ => norm_nonneg _)).2 ⟨hNormRow, hNormRows⟩)
-  have hRow (i : I) : (∑' j, F i j) = (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ :=
-    ((b.hasSum_inner_mul_inner (v i) (S (v i))).mul_left (a i : ℂ)).tsum_eq
-  have hDiag (j : J) : (∑' i, F i j) = ⟪b j, S (T (b j))⟫_ℂ := by
-    let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
-      ((innerSL ℂ (b j)).comp S).comp (ContinuousLinearMap.apply ℂ H (b j))
-    have h := (L.hasSum hT).tsum_eq
-    change (∑' i, F i j) = L T
-    rw [← h]
-    apply tsum_congr
-    intro i
-    change F i j = ⟪b j, S (((a i : ℂ) • rankOne ℂ (v i) (v i)) (b j))⟫_ℂ
-    simp only [F, smul_apply, rankOne_apply, map_smul, inner_smul_right]
-  have hSum := hF.prod_symm.prod.hasSum
-  change HasSum (fun j => ∑' i, F i j) (∑' j, ∑' i, F i j) at hSum
-  rw [hF.tsum_comm] at hSum
-  simpa only [hDiag, hRow] using hSum
+      (∑' i, (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ) :=
+  hasSum_diagonal_of_pairedRankOne a v v ha hm hm T S hT b
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
@@ -151,6 +165,10 @@ private theorem closingKernelFunctional_apply {n : ℕ} (P : C((Fin (n + 1) → 
   apply integral_congr_ae
   filter_upwards [ContinuousMap.coeFn_toLp (p := 1) μn (𝕜 := ℂ) F] with z hz
   exact hz
+
+def pairedOuterKernel (f g : C(X, ℂ)) : C(X × X, ℂ) :=
+  ⟨fun z => f z.1 * star (g z.2),
+    (f.continuous.comp continuous_fst).mul (continuous_star.comp (g.continuous.comp continuous_snd))⟩
 
 def outerKernel (f : C(X, ℂ)) : C(X × X, ℂ) :=
   ⟨fun z => f z.1 * star (f z.2),
@@ -216,6 +234,24 @@ private theorem integral_kernelFamilyChain (n : ℕ)
       ht, orderedContinuous]
     simp only [Fin.tail_def]
 
+/-- Integrate an open path with arbitrary continuous step kernels and
+an endpoint factor, against the actual finite product reference measure. -/
+theorem integral_openPath_eq_orderedContinuous (n : ℕ)
+    (K : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, K i (u, v) * f v ∂μ)
+    (f : C(X, ℂ)) (u : X) :
+    (∫ x : Fin n → X,
+      (let z : Fin (n+1) → X := Fin.cons u x
+       (∏ i : Fin n, K i (z i.castSucc, z i.succ)) * f (z (Fin.last n)))
+        ∂(Measure.pi fun _ : Fin n => μ)) =
+      ((List.ofFn A).foldr (fun B q => B q) f) u := by
+  change _ = orderedContinuous A f u
+  rw [← integral_kernelFamilyChain μ n K A hA f u]
+  apply integral_congr_ae
+  filter_upwards with x
+  simpa only [Fin.cons_zero, Fin.tail_cons] using
+    (kernelFamilyChain_eq_path f n K (Fin.cons u x)).symm
+
 private def familyPrefix {n : ℕ} (K : Fin n → C(X × X, ℂ)) (F : C(X, ℂ)) :
     C((Fin (n + 1) → X), ℂ) :=
   ⟨fun z => (∏ i : Fin n, K i (z i.castSucc, z i.succ)) * F (z (Fin.last n)),
@@ -246,6 +282,29 @@ private theorem integral_familyPrefix_outerKernel {n : ℕ}
   simp only [familyPrefix, outerKernel, ContinuousMap.coe_mk, ContinuousMap.mul_apply, Fin.cons_zero]
   ring
 
+/-- Ordered inhomogeneous steps and a terminal multiplier, with the closing
+rank-one kernel held separate from the complete prefix. -/
+private theorem integral_familyPrefix_pairedOuterKernel {n : ℕ}
+    (K : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, K i (u, v) * f v ∂μ)
+    (F f g : C(X, ℂ)) :
+    (∫ z, familyPrefix K F z * pairedOuterKernel f g (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) =
+      ∫ u, star (g u) * orderedContinuous A (F * f) u ∂μ := by
+  have hcont : Continuous (fun z : Fin (n + 1) → X =>
+      familyPrefix K F z * pairedOuterKernel f g (z (Fin.last n), z 0)) :=
+    (familyPrefix K F * (pairedOuterKernel f g).comp (endToStart n)).continuous
+  rw [integral_fin_succ μ _ hcont]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
+  change _ = star (g u) * orderedContinuous A (F * f) u
+  rw [← integral_kernelFamilyChain μ n K A hA (F * f) u, ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  have hp := kernelFamilyChain_eq_path (F * f) n K (Fin.cons u x)
+  simp only [Fin.cons_zero, Fin.tail_cons] at hp
+  change _ = star (g u) * kernelFamilyChain (F * f) n K (u, x)
+  rw [hp]
+  simp only [familyPrefix, pairedOuterKernel, ContinuousMap.coe_mk, ContinuousMap.mul_apply, Fin.cons_zero]
+  ring
+
 universe v w q
 /-- Once the last edge has the given absolutely summable expansion, the
 prefix need not be a power of a single transfer. It can incorporate
@@ -271,6 +330,54 @@ theorem closedPath_hasSum_diagonal_of_prefix
     simpa only [Function.comp_apply, hg] using (closingKernelFunctional μ P).hasSum hK
   rw [← closingKernelFunctional_apply, ← hc.tsum_eq]
   exact hasSum_diagonal_of_rankOne a v ha hm T B ht e
+
+/-- A closed trace with different summably controlled left and right
+features on its distinguished rank-one edge. -/
+theorem closedPath_hasSum_diagonal_of_pairedPrefix
+    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {I : Type v} {J : Type w} {n : ℕ}
+    (P : C((Fin (n + 1) → X), ℂ)) (K : C(X × X, ℂ))
+    (a : I → ℝ) (φ ψ : I → C(X, ℂ)) (u v : I → H)
+    (ha : ∀ i, 0 ≤ a i) (hu : Summable (fun i => a i * ‖u i‖ ^ 2))
+    (hv : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (hK : HasSum (fun i => (a i : ℂ) • pairedOuterKernel (φ i) (ψ i)) K)
+    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (u i) (v i)) T)
+    (hPair : ∀ i, ⟪v i, B (u i)⟫_ℂ =
+      ∫ z, P z * pairedOuterKernel (φ i) (ψ i) (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ))
+    (e : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
+      (∫ z, P z * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) := by
+  have hg (i : I) : closingKernelFunctional μ P ((a i : ℂ) • pairedOuterKernel (φ i) (ψ i)) =
+      (a i : ℂ) * ⟪v i, B (u i)⟫_ℂ := by
+    rw [map_smul, closingKernelFunctional_apply, ← hPair, smul_eq_mul]
+  have hc : HasSum (fun i => (a i : ℂ) * ⟪v i, B (u i)⟫_ℂ)
+      (closingKernelFunctional μ P K) := by
+    simpa only [Function.comp_apply, hg] using (closingKernelFunctional μ P).hasSum hK
+  rw [← closingKernelFunctional_apply, ← hc.tsum_eq]
+  exact hasSum_diagonal_of_pairedRankOne a u v ha hu hv T B ht e
+
+/-- An ordered finite family can end with a paired-feature transfer. The
+left and right closing features need not coincide, as for slab observables. -/
+theorem closedPath_hasSum_diagonal_of_pairedSteps
+    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {I : Type v} {J : Type w} {n : ℕ}
+    (step : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (x : X), A i f x = ∫ y, step i (x, y) * f y ∂μ)
+    (F : C(X, ℂ)) (K : C(X × X, ℂ))
+    (a : I → ℝ) (φ ψ : I → C(X, ℂ)) (u v : I → H)
+    (ha : ∀ i, 0 ≤ a i) (hu : Summable (fun i => a i * ‖u i‖ ^ 2))
+    (hv : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (hK : HasSum (fun i => (a i : ℂ) • pairedOuterKernel (φ i) (ψ i)) K)
+    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (u i) (v i)) T)
+    (hPair : ∀ i, ⟪v i, B (u i)⟫_ℂ =
+      ∫ x, star (ψ i x) * ((List.ofFn A).foldr (fun C g => C g) (F * φ i)) x ∂μ)
+    (e : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
+      (∫ z : Fin (n + 1) → X, ((∏ i : Fin n, step i (z i.castSucc, z i.succ)) *
+        F (z (Fin.last n))) * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) := by
+  simpa only [familyPrefix, ContinuousMap.coe_mk] using
+    closedPath_hasSum_diagonal_of_pairedPrefix μ (familyPrefix step F) K a φ ψ u v ha hu hv hK T B ht
+      (fun i => (hPair i).trans (integral_familyPrefix_pairedOuterKernel μ step A hA F (φ i) (ψ i)).symm) e
 
 /-- A bounded ordered family of steps with a terminal multiplier has a
 Hilbert trace after one more transfer with the given nuclear expansion. -/

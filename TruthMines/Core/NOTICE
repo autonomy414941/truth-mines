@@ -388,7 +388,7 @@ Adapted from [Anthropic, *formal-math* (`isp-hilbert-spaces`), commit 6bb031d7ec
 Provides reusable Hilbert-space coupled-block infrastructure
 (`Blocks.lean`, `Slots.lean`, `Multipliers.lean`, `Step.lean`, and `Tower.lean`)
 under namespace `TruthMines.Core.OperatorTheory.CoupledBlocks`, used across
-`TruthMines/PowerTransitiveOperators/`:
+`TruthMines/Results/PowerTransitiveOperators/`:
 
 * Replaces broad `import Mathlib` with targeted Lean and Mathlib v4.35.0 module
   imports and per-file SPDX headers under the mathematical subject path
@@ -419,15 +419,15 @@ under namespace `TruthMines.Core.OperatorTheory.CoupledBlocks`, used across
     Heather Macbeth).
 
 These adaptations under `TruthMines/Core/OperatorTheory/CoupledBlocks/` remain
-under Apache-2.0. The new modules in `TruthMines/PowerTransitiveOperators/` use
+under Apache-2.0. The new modules in `TruthMines/Results/PowerTransitiveOperators/` use
 the repository MIT license.
 
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.PowerTransitiveOperators.Main
+lake build TruthMines.Results.PowerTransitiveOperators.Solution
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-  $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/PowerTransitiveOperators -name '*.lean' | sort)
+  $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/Results/PowerTransitiveOperators -name '*.lean' | sort)
 ```
 
 ## `TruthMines/Core/Probability/ProbabilisticPolynomials.lean` (MIT)
@@ -438,7 +438,7 @@ under the [MIT License](../../LICENSE).
 
 Distills the domain-general ring-universal probabilistic polynomial engine into
 `TruthMines.Core.ProbabilisticPolynomials` for Lean and Mathlib v4.35.0, used across
-`TruthMines/FullBasisFormulaDegree/`:
+`TruthMines/Results/FullBasisFormulaDegree/`:
 
 * Uniform probabilistic polynomials over arbitrary commutative rings (`ProbPoly`, `RInd`),
   weighted Hamming-ball Möbius interpolation over heterogeneous finite product alphabets
@@ -450,11 +450,10 @@ Distills the domain-general ring-universal probabilistic polynomial engine into
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.FullBasisFormulaDegree
+lake build TruthMines.Results.FullBasisFormulaDegree.Solution
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   TruthMines/Core/Probability/ProbabilisticPolynomials.lean \
-  TruthMines/FullBasisFormulaDegree.lean \
-  $(find TruthMines/FullBasisFormulaDegree -name '*.lean' | sort)
+  $(find TruthMines/Results/FullBasisFormulaDegree -name '*.lean' | sort)
 ```
 
 ## Single-fold Diophantine representations (Apache-2.0)
@@ -467,7 +466,7 @@ for Lean 4.35.0. The specification from Model is included in Main.
 DescentMap generalizes the Kummer map calculations to fields of
 characteristic zero for use in both the original and new proofs.
 The proof gives a single-fold representation with natural-number witnesses.
-[TotallyRealFiniteFold](../TotallyRealFiniteFold/) uses that theorem and the
+[TotallyRealFiniteFold](../Results/TotallyRealFiniteFold/) uses that theorem and the
 quadratic height construction.
 
 ## Polynomial jets and short integer vectors (Apache-2.0)

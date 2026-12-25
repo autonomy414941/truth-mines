@@ -201,7 +201,7 @@ The other half of the proof uses the earlier reachable-pair count.
    pair occurs. The two endpoints together with $d$ earlier non-neighbors
    of the new endpoint contain just this one marked pair. Their complement
    meets every other marked pair. Removing the pair and repeating gives
-   the hypotheses of [Frankl's inequality](../CernyCubicResetBound/PinFranklAndAvoiding.lean).
+   the hypotheses of [Frankl's inequality](../Results/CernyCubicResetBound/PinFranklAndAvoiding.lean).
    There are at most $\binom{n-d}{2}$ such unordered pairs when
    $n-d\ge 2$, and none otherwise.
 4. **Balance.** The state $qv$ is still slow to merge with any other

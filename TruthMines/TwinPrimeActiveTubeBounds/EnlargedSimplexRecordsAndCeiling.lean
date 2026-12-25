@@ -39,6 +39,8 @@ set_option autoImplicit false
 open scoped BigOperators
 open MeasureTheory
 
+open TruthMines.Core.NumberTheory.Sieve
+
 namespace TruthMines.TwinPrimeActiveTubeBounds
 
 /-! ## Certificate 1: Universal `k = 3` ceiling `M_{3, ε} ≤ 2 - (1 - ε) / 10 < 2` on `[0, 1)` -/

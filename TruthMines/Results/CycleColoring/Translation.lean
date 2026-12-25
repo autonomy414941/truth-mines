@@ -125,22 +125,88 @@ theorem left_correction (y : Series α) (hc : cf c [] = 1) :
     inv_mul_cancel (p.D_nil hc), br_comm, mul_sub, sub_mul]
   module
 
-theorem right_correction (hy : cf y [] = 0) (hX : p.Letters X) (c : Series α) :
+theorem right_correction_gen (hy : cf y [] = 0) (hX : p.Letters X) (c : Series α) :
     (p.s * p.a) • ∑ i, term (X i + y) (trans y c) =
       br y c * ((p.s * p.a) • ∑ i, term (X i) c) * br c y +
-        (p.s * (1+p.t)) • (y * br c y) := by
+        (p.s * ((q : ℝ) * p.a)) • (y * br c y) := by
   simp only [term_trans hy (hX.zero _), Finset.sum_add_distrib, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, ← Finset.sum_mul, ← Finset.mul_sum,
     smul_add, mul_smul_comm, smul_mul_assoc]
-  rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, mul_assoc p.s, mul_comm p.a, p.tune]
+  rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
+  congr 2
+  ring
 
-theorem translate (hy : cf y [] = 0) (h : scale p.t y = p.t • y)
+theorem right_correction (hcard : (q : ℝ) * p.t = (1 + p.t) ^ 2)
+    (hy : cf y [] = 0) (hX : p.Letters X) (c : Series α) :
+    (p.s * p.a) • ∑ i, term (X i + y) (trans y c) =
+      br y c * ((p.s * p.a) • ∑ i, term (X i) c) * br c y +
+        (p.s * (1+p.t)) • (y * br c y) := by
+  rw [p.right_correction_gen hy hX c, p.tune hcard]
+
+theorem translate (hcard : (q : ℝ) * p.t = (1 + p.t) ^ 2)
+    (hy : cf y [] = 0) (h : scale p.t y = p.t • y)
     (hX : p.Letters X) (hc : p.Solves X c) :
     p.Solves (fun i => X i + y) (trans y c) := by
   refine ⟨by rw [trans_nil hy, hc.one], ?_⟩
   rw [p.D_trans_inv hy h hc.one, p.scale_D_trans_inv hy h hc.one, p.shift_trans hy h,
-    p.right_correction hy hX, ← sub_eq_iff_eq_add', p.left_correction y hc.one, hc.eqn,
+    p.right_correction hcard hy hX, ← sub_eq_iff_eq_add', p.left_correction y hc.one, hc.eqn,
     add_sub_cancel_left]
+
+theorem trans_neg_cancel (hy : cf y [] = 0) (e : Series α) :
+    trans y (trans (-y) e) = e := by
+  have hny : cf (-y) [] = 0 := by simp [hy]
+  set d := trans (-y) e
+  have hmul : br d y * br e (-y) = 1 := by
+    have hd : d = e * (br (-y) e)⁻¹ := trans_alt hny e
+    have hcomm : y * br e (-y) = br (-y) e * y := by
+      unfold br; noncomm_ring
+    calc br d y * br e (-y)
+        = br e (-y) - e * (br (-y) e)⁻¹ * (y * br e (-y)) := by
+            rw [hd]; unfold br; noncomm_ring
+      _ = br e (-y) - e * ((br (-y) e)⁻¹ * (br (-y) e * y)) := by
+            rw [hcomm]; simp only [mul_assoc]
+      _ = br e (-y) - e * y := by rw [inv_mul_cancel (br_nil' hny e)]
+      _ = 1 := by unfold br; noncomm_ring
+  have hinv : (br d y)⁻¹ = br e (-y) := inv_eq (br_nil hy d) hmul
+  change (br d y)⁻¹ * d = e
+  rw [hinv]
+  exact mul_inv_cancel (br_nil hny e) e
+
+theorem untranslate_eqn {e : Series α} (hy : cf y [] = 0) (h : scale p.t y = p.t • y)
+    (hX : p.Letters X) (he : p.Solves (fun i => X i + y) e) :
+    let c := trans (-y) e
+    (scale p.t (p.D c))⁻¹ - (p.D c)⁻¹ =
+      (p.s * p.a) • ∑ i, term (X i) (p.shift c) +
+        (p.s * ((q : ℝ) * p.a - (1 + p.t))) • ((br y (p.shift c))⁻¹ * y) := by
+  intro c
+  have hny : cf (-y) [] = 0 := by simp [hy]
+  have hc1 : cf c [] = 1 := by rw [trans_nil hny, he.one]
+  have htc : trans y c = e := trans_neg_cancel hy e
+  have heq : (scale p.t (p.D (trans y c)))⁻¹ - (p.D (trans y c))⁻¹ =
+      (p.s * p.a) • ∑ i, term (X i + y) (p.shift (trans y c)) := by
+    rw [htc, sub_eq_iff_eq_add', he.eqn]
+  rw [p.D_trans_inv hy h hc1, p.scale_D_trans_inv hy h hc1, p.shift_trans hy h,
+    p.left_correction y hc1, p.right_correction_gen hy hX (p.shift c)] at heq
+  set B₁ := br y (p.shift c)
+  set B₂ := br (p.shift c) y
+  have hB₁ : cf B₁ [] = 1 := br_nil' hy (p.shift c)
+  have hB₂ : cf B₂ [] = 1 := br_nil hy (p.shift c)
+  have hsub : B₁ * ((scale p.t (p.D c))⁻¹ - (p.D c)⁻¹) * B₂ =
+      B₁ * ((p.s * p.a) • ∑ i, term (X i) (p.shift c)) * B₂ +
+        (p.s * ((q : ℝ) * p.a - (1 + p.t))) • (y * B₂) := by
+    calc B₁ * ((scale p.t (p.D c))⁻¹ - (p.D c)⁻¹) * B₂
+        = (B₁ * ((scale p.t (p.D c))⁻¹ - (p.D c)⁻¹) * B₂ +
+            (p.s * (1 + p.t)) • (y * B₂)) - (p.s * (1 + p.t)) • (y * B₂) := by abel
+      _ = (B₁ * ((p.s * p.a) • ∑ i, term (X i) (p.shift c)) * B₂ +
+            (p.s * ((q : ℝ) * p.a)) • (y * B₂)) - (p.s * (1 + p.t)) • (y * B₂) := by rw [heq]
+      _ = _ := by
+            rw [add_sub_assoc, ← sub_smul]
+            have hs : p.s * ((q : ℝ) * p.a) - p.s * (1 + p.t) =
+                p.s * ((q : ℝ) * p.a - (1 + p.t)) := by ring
+            rw [hs]
+  have hr := congrArg (fun z => B₁⁻¹ * (z * B₂⁻¹)) hsub
+  simpa only [mul_add, add_mul, smul_mul_assoc, mul_smul_comm, mul_assoc,
+    mul_inv hB₂, mul_one, inv_mul_cancel hB₁] using hr
 
 theorem Letters.add (hX : p.Letters X) (hy : cf y [] = 0) (h : scale p.t y = p.t • y) :
     p.Letters (fun i => X i + y) :=

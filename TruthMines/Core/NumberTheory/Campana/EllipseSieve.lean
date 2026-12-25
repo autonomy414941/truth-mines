@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 
 /-!
 # Diagonal ellipse quadrant geometry and coprime Möbius coset sieving
@@ -64,12 +65,7 @@ abbrev ClassPair (m : ℕ) := ZMod m × ZMod m
 /-- Reduction of a natural lattice vector modulo `m`. -/
 def residue (m : ℕ) (u : ℕ × ℕ) : ClassPair m := (u.1, u.2)
 
-/-- Möbius divisor-sum indicator `∑_{d ∣ n} μ(d) = [n = 1]` in `ℝ`. -/
-lemma mobius_indicator {n : ℕ} :
-    ∑ d ∈ n.divisors, (moebius d : ℝ) = if n = 1 then 1 else 0 := by
-  have he : ∑ d ∈ n.divisors, moebius d = if n = 1 then 1 else 0 := by
-    rw [← coe_mul_zeta_apply, moebius_mul_coe_zeta, one_apply]
-  exact_mod_cast he
+export TruthMines.Core.NumberTheory.Sieve (mobius_indicator)
 
 /-- Division by a coprime scalar `d` in `ZMod m`. -/
 lemma div_residue {m d : ℕ} {a b : ZMod m} (hc : Nat.Coprime d m) :

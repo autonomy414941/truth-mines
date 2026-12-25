@@ -52,7 +52,7 @@ For the simultaneous estimate it suffices that $k\ge\ell$ and $A_a S^2\le 2^k$. 
 
 ## 2. Which languages are being separated?
 
-The definitions in [World](../TruthMines/BooleanOracle/World.lean) specialize the general separation theorem to an explicit machine model. Here are the simulations and the conventions for comparing classes. All reductions in this section can be computed without access to the constructed oracle.
+The definitions in [Statement/Defs.lean](../TruthMines/Results/BooleanOracle/Statement/Defs.lean) and [World](../TruthMines/Results/BooleanOracle/World.lean) specialize the general separation theorem to an explicit machine model. Here are the simulations and the conventions for comparing classes. All reductions in this section can be computed without access to the constructed oracle.
 
 ### Binary oracle
 
@@ -74,7 +74,7 @@ Here are explicit bounds for changing machine models.
 
 A job contains a program, the input, and a unary clock. Decoding checks that input length plus clock does not exceed job length. Canonical descriptions pass this check. A failed check returns the empty zero-time job. Noncanonical descriptions and unused fields have the total interpretation of the parser. This causes no increase in the number or length of queries.
 
-The inner language $K^A$ has the following request forms, with the guards from [Requests](../TruthMines/BooleanOracle/Requests.lean).
+The inner language $K^A$ has the following request forms, with the guards from [Requests](../TruthMines/Results/BooleanOracle/Requests.lean).
 
 * The empty request rejects. The base request asks whether some choice tape accepts the indicated job with direct access to $A$.
 * A cell request asks whether a particular slot contains a mark. This takes one direct query after guessing the location. Padding makes the slot accessible within the request length.

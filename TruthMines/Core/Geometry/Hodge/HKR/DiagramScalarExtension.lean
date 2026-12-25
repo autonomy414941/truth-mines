@@ -19,7 +19,7 @@ open scoped ChangeOfRings TensorProduct
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
 
-universe u
+universe u v w
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -63,7 +63,7 @@ theorem extendScalarSquare_one (l : M ⟶ (ModuleCat.restrictScalars i.hom).obj 
 
 end Square
 
-variable {C : Type u} [Category.{u} C] {R S : Cᵒᵖ ⥤ CommRingCat.{u}} (a : R ⟶ S)
+variable {C : Type v} [Category.{w} C] {R S : Cᵒᵖ ⥤ CommRingCat.{u}} (a : R ⟶ S)
 
 namespace DiagramExtension
 

@@ -269,6 +269,16 @@ specialization. The periodic infinite-volume lift stays with the original
 plaquette package. Neither consolidation claims a new mass-gap or
 continuum result.
 
+[`WilsonPolymer/`](WilsonPolymer/README.md) proves the genuine
+four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.
+It connects the exact product link Haar measure to the existing
+abstract Kotecký--Preiss expansion, with a common nonzero complex disk,
+an explicit surface estimate for arbitrary positive anisotropic periods,
+and the exact real-log and unshifted-action normalization. Its marked
+Haar polymer expansion and Vitali–Porter theorem also yield the genuine
+analytic thermodynamic limit for every continuous finite-link observable,
+via the existing real Wilson weak convergence.
+
 [`TimeReflectionAction.lean`](TimeReflectionAction.lean) gives the existing
 site-plane time reflection, Wilson action invariance, and even-time half-torus
 split. Both reflection proofs use its single pair of dependent-product
@@ -368,6 +378,86 @@ identity for arbitrary complex families, not just the displayed example.
 It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
+
+[`ContinuousSlabIntegralKernel.lean`](ContinuousSlabIntegralKernel.lean) and
+[`WilsonSlabKernel.lean`](WilsonSlabKernel.lean) extend the transfer-matrix
+representation to observables occupying an entire temporal slab. Independently
+Haar-averaging both gauge endpoints agrees with integrating the original
+temporal vertex links for every simultaneous-gauge-invariant slab weight, and
+paired-feature closing insertions support even a one-slice torus.
+[`WilsonTemporalPlaquette.lean`](WilsonTemporalPlaquette.lean) proves this
+separation for the genuine timelike plaquette, and
+[`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) identifies the
+normalized ordered transfer trace with the original Wilson Gibbs correlation
+for continuous simultaneous-gauge-invariant slab insertions whose closing slab
+`Q (-1)` satisfies `IsSeparatedSlabObservable (Q (-1))` (a finite sum of
+separated products `f(U) g(V)`), including genuine timelike plaquettes and
+period `T = 1` (`wilsonExpectationC_hasSum_orderedWilsonSlabTransfer`,
+`wilsonExpectationC_hasSum_orderedTimelikePlaquettes`,
+`timelikePlaquetteOnOriginalField_matchesHolonomy`), completing the timelike
+case of the transfer-matrix trace identity (Osterwalder and Seiler, *Ann. Phys.*
+110 (1978), Section 2; Seiler, *Lecture Notes in Physics* 159 (1982), Ch. 2;
+Lüscher, Les Houches 1988, pp. 460–461, Eqs. (2.14)–(2.15)).
+
+### Fixed-spatial-volume vacuum and marked Wilson cylinder limit
+
+Building on the simple top mode and Hopf spectral interval of
+[`WilsonThermal/FixedBox.lean`](WilsonThermal/FixedBox.lean) below,
+[`WilsonFiniteSpatialVacuum.lean`](WilsonFiniteSpatialVacuum.lean) constructs
+the unique normalized vacuum of the finite-spatial-volume physical Wilson
+transfer together with its strictly positive continuous representative
+`r : C(SliceSpace S N, ℝ)` (`exists_unique_positive_Wilson_ground`), links
+`vacuumKernel` to `WilsonThermal.kernel`, and proves geometric operator-norm
+convergence of the normalized transfer powers to the rank-one vacuum projection
+at the explicit Hopf rate `tanh(β |E_spatial|)`
+(`opNorm_normalizedTransfer_sub_groundProjection_le`,
+`exists_Wilson_positive_ground_operatorNorm_limit`).
+[`WilsonFiniteSpatialVacuumLimit.lean`](WilsonFiniteSpatialVacuumLimit.lean)
+combines the slab trace identity (whose closing slab is the unit observable, so
+no separation hypothesis is needed on the inserted slabs) with
+`ThermalTransfer.hasSum_mean_ordered` and `ThermalTransfer.mean_tendsto_vacuum`
+to prove that, as the unobserved periodic time tail grows at fixed spatial
+extents and nonnegative coupling, the original periodic Wilson expectation of
+any finite list of continuous simultaneous-gauge-invariant slab insertions
+converges to its vacuum matrix coefficient
+(`wilsonExpectationC_tendsto_fixedSpatialVacuum`; Lüscher, Les Houches 1988,
+p. 461, Eq. (2.17)).
+
+[`WilsonSlabMarkov.lean`](WilsonSlabMarkov.lean) keeps the original temporal
+vertex field as the transition mark and defines the vacuum-normalized one-slab
+Markov kernel `vacuumSlabKernel` (with explicit density `vacuumSlabKernel_apply`)
+and the reversible one-edge joint law `vacuumWilsonEdgeLaw` (with stationary
+spatial density `r²` and detailed balance inverting the temporal field under
+reversal).
+[`WilsonMarkedBlockLaw.lean`](WilsonMarkedBlockLaw.lean) identifies the
+finite-block stationary marked laws, proves that extending a `k`-block by
+`vacuumSlabKernel` from its last spatial slice yields the `(k + 1)`-block law
+(`stationaryMarkedBlock_compProd_vacuumSlabKernel`), and identifies the
+one-step block with `vacuumWilsonEdgeLaw`
+(`stationaryMarkedBlock_one_map_eq_edgeLaw`).
+[`WilsonClosingTailKernel.lean`](WilsonClosingTailKernel.lean) integrates out
+the unobserved periodic tail fields, identifies the closing kernel with powers
+of the physical transfer, and proves uniform convergence of the normalized
+closing kernel in both spatial endpoints.
+[`WilsonFiniteTemporalBlocks.lean`](WilsonFiniteTemporalBlocks.lean) computes
+the exact Borel pushforward density of the finite-period Wilson measure onto
+every consecutive `k`-step marked block whenever at least two unobserved slabs
+remain (`T = k + n + 2`).
+[`WilsonMarkedTimeSymmetry.lean`](WilsonMarkedTimeSymmetry.lean) transports
+finite periodic time translations and site reflections (including the one-step
+offset of reflected temporal links) to integer-time marked paths.
+[`WilsonMarkedCylinderLimit.lean`](WilsonMarkedCylinderLimit.lean) combines
+these ingredients (`periodicMarkedWilsonSequence_eq`,
+`exists_fixedSpatialWilson_marked_time_limit`) to prove that the periodic
+marked Wilson laws at circumferences `n + 2` converge weakly on integer-time
+path space `ℤ → SliceSpace S N × SliceGaugeGroup`—and in total variation on
+every finite marked block—to a stationary, time-reversible Markov probability
+measure `η` whose finite-block marginals extend by `vacuumSlabKernel` and
+match `vacuumWilsonEdgeLaw` on one step (applying the transfer-to-Markov
+normalization of Jansen et al., *Arch. Ration. Mech. Anal.* 238 (2020),
+Section 6.2, Eq. (6.6), to the finite-spatial-volume Wilson weights and Haar
+measures). Only the temporal extent tends to infinity; the spatial torus and
+coupling remain fixed.
 
 ## Finite-volume vacuum and thermal correlations
 

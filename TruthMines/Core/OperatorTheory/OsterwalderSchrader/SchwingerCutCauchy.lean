@@ -28,7 +28,8 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
 
 /-- Independence of every auxiliary cut mask and periodization cell, and
 the scalar identity needed to glue the physical extension charts. -/
-theorem eqOn_openHalf_of_eq_positive {F G : ℂ → ℂ}
+theorem eqOn_openHalf_of_eq_positive {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [CompleteSpace V] {F G : ℂ → V}
     (hF : DifferentiableOn ℂ F openHalf) (hG : DifferentiableOn ℂ G openHalf)
     (h : ∀ t : ℝ, 0 < t → F (t : ℂ) = G (t : ℂ)) :
     EqOn F G openHalf := by
@@ -62,7 +63,8 @@ private theorem openHalf_subset_closedHalf : openHalf ⊆ closedHalf := by
   change 0 ≤ z.re
   exact (show 0 < z.re from hz).le
 
-private theorem eqOn_closedHalf_of_eq_positive {F G : ℂ → ℂ}
+theorem eqOn_closedHalf_of_eq_positive {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [CompleteSpace V] {F G : ℂ → V}
     (hF : DifferentiableOn ℂ F openHalf) (hG : DifferentiableOn ℂ G openHalf)
     (hFc : ContinuousOn F closedHalf) (hGc : ContinuousOn G closedHalf)
     (h : ∀ t : ℝ, 0 < t → F (t : ℂ) = G (t : ℂ)) :

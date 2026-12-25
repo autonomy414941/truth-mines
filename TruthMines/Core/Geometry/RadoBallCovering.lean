@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.EuclideanUnitCube
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Data.Finset.Card
@@ -33,6 +34,7 @@ set_option autoImplicit false
 namespace TruthMines.RadoCovering
 
 open MeasureTheory Set Finset Function
+open TruthMines.Core.Geometry (openUnitCube isOpen_openUnitCube)
 open scoped Pointwise
 
 /-! ## Finite Ball Unions and General-Dimension Radó Covering Constants -/
@@ -723,10 +725,6 @@ def unitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
 def closedUnitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ k : Fin d, 0 ≤ x k ∧ x k ≤ 1}
 
-/-- The open unit cube `(0, 1)^d` in `EuclideanSpace ℝ (Fin d)`. -/
-def openUnitCube (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
-  {x | ∀ k : Fin d, 0 < x k ∧ x k < 1}
-
 /-- Embed an integer lattice coordinate `z : Fin d → ℤ` into `EuclideanSpace ℝ (Fin d)`. -/
 noncomputable def intVec {d : ℕ} (z : Fin d → ℤ) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm (fun k => (z k : ℝ))
@@ -807,16 +805,7 @@ theorem volume_fundCell_le {d : ℕ}
 theorem volume_fundCell_pos {d : ℕ}
     (L : EuclideanSpace ℝ (Fin d) ≃L[ℝ] EuclideanSpace ℝ (Fin d)) :
     0 < volume (fundCell L) := by
-  have hopen_cube : IsOpen (openUnitCube d) := by
-    have heq : openUnitCube d = ⋂ k : Fin d,
-        {x : EuclideanSpace ℝ (Fin d) | 0 < x k} ∩ {x : EuclideanSpace ℝ (Fin d) | x k < 1} := by
-      ext x
-      simp [openUnitCube]
-    rw [heq]
-    refine isOpen_iInter_of_finite fun k => ?_
-    have hcont : Continuous (fun x : EuclideanSpace ℝ (Fin d) => x k) :=
-      PiLp.continuous_apply 2 (fun _ => ℝ) k
-    exact (isOpen_lt continuous_const hcont).inter (isOpen_lt hcont continuous_const)
+  have hopen_cube := isOpen_openUnitCube d
   have hne_cube : (openUnitCube d).Nonempty := by
     refine ⟨(WithLp.equiv 2 (Fin d → ℝ)).symm (fun _ => (1 / 2 : ℝ)), fun k => ?_⟩
     change (0 : ℝ) < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1

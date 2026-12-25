@@ -38,5 +38,6 @@ existing construction of normal charts.
 
 No global causality or global hyperbolicity is assumed. These are relative
 relations, not ambient causal relations for curves allowed to leave the
-normal neighborhood. The separate Lorentzian length maximization theorem
-and equivalence with lower-regularity curve conventions are not asserted.
+normal neighborhood. The separate [Lorentzian length maximization theorem](../NormalLength/README.md)
+uses this relative characterization. Equivalence with lower-regularity
+curve conventions is not asserted.

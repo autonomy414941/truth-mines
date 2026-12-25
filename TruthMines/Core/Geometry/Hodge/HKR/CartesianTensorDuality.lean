@@ -160,4 +160,14 @@ cartesian module left adjoint to tensor by its chartwise dual. -/
       rw [eval_transpose, chartEval_post, eval_transpose]
       rfl }
 
+/-- Evaluation of the canonical tensor transpose on restricted charts.
+This fixes the unit tensor used for the Hattori–Stallings trace of a
+finite projective diagram. -/
+theorem cartesianTranspose_apply {N B : PresheafOfModulesOfCommRing.{u} R}
+    (s : (tensorLeft P).obj N ⟶ B) (U : Cᵒᵖ) (x : N.obj U) (p : P.obj U) :
+    dualTensorHom (R.obj U) (P.obj U) (B.obj U)
+        (((cartesianTensorHomEquiv P h N B s).app U) x) p =
+      s.app U (p ⊗ₜ[R.obj U] x) :=
+  eval_transpose P h s U x p
+
 end TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR

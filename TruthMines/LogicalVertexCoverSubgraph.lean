@@ -1,7 +1,0 @@
-module
-
-public import TruthMines.LogicalVertexCoverSubgraph.Defs
-public import TruthMines.LogicalVertexCoverSubgraph.Pattern
-public import TruthMines.LogicalVertexCoverSubgraph.LagrangeAndWidth
-public import TruthMines.LogicalVertexCoverSubgraph.Circuit
-public import TruthMines.LogicalVertexCoverSubgraph.Main

@@ -131,21 +131,11 @@ theorem schwartz_separable : SeparableSpace 𝓢(E,ℂ) := by
   apply isSeparable_univ_iff.mp
   apply hU.closure.mono
   intro f _
-  let b : ContDiffBump (0 : E) := ⟨1,2,by norm_num,by norm_num⟩
-  let c : E → ℂ := fun x => b x
-  have hs : HasCompactSupport c := by
-    refine HasCompactSupport.of_support_subset_isCompact b.hasCompactSupport ?_
-    intro x hx
-    apply subset_closure
-    simpa [c, Function.mem_support] using hx
-  have hd : ContDiff ℝ ∞ c := Complex.ofRealCLM.contDiff.comp b.contDiff
-  have h0 : c 0 = 1 := by
-    simp [c, b.one_of_mem_closedBall (Metric.mem_closedBall_self (by norm_num : (0:ℝ) ≤ 1))]
-  have ht := (dilationSchwartzCutoff_tendsto c hs hd h0 f).mono_left
-    (show 𝓝[≠] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
+  obtain ⟨g,hg,hgc,_,_,_⟩ := exists_compactSchwartzApprox f
+  have ht := hg.mono_left (show 𝓝[≠] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds)
   apply mem_closure_of_tendsto ht
   filter_upwards [self_mem_nhdsWithin] with t ht
-  have hcs := compactSupport_dilationSchwartzCutoff c hs hd f ht
+  have hcs := hgc t ht
   obtain ⟨r, hr⟩ := (Metric.isBounded_iff_subset_closedBall 0).mp hcs.isBounded
   obtain ⟨j,hj⟩ := exists_nat_ge r
   exact mem_iUnion.mpr ⟨j, hr.trans (Metric.closedBall_subset_closedBall hj)⟩

@@ -81,12 +81,6 @@ theorem wedge_flatOmega_ne_zero (hn : 3 ≤ n) {z : Alt 2 E} (hz : z ≠ 0) :
   rw [map_zero, show n-2 = n-3+1 by omega]
   exact H _
 
-private def conjugateCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
-  Complex.conjCLE.toContinuousLinearMap.comp ((B.coord i).restrictScalars ℝ).toContinuousLinearMap
-
-private theorem coordinate_apply (i : Fin n) (v : E) :
-    conjugateCoordinate B i v = star (B.repr v i) := rfl
-
 private theorem anti_coordinate (i : Fin n) :
     K (leftWedge (conjugateCoordinate B i) unitCov) =
       weight 1 0 • leftWedge (conjugateCoordinate B i) unitCov := by
@@ -94,7 +88,7 @@ private theorem anti_coordinate (i : Fin n) :
   intro v
   rw [K_apply, Fin.sum_univ_one, leftWedge_unit, Function.update_self,
     ContinuousAlternatingMap.smul_apply, leftWedge_unit]
-  simp [coordinate_apply, TorusHodge.Slots.J_apply, weight, smul_eq_mul, mul_comm]
+  simp [conjugateCoordinate_apply, TorusHodge.Slots.J_apply, weight, smul_eq_mul, mul_comm]
 
 private theorem pair_nonzero (i j : Fin n) (hij : i ≠ j) :
     wedgeCovector (leftWedge (conjugateCoordinate B i) unitCov)
@@ -110,7 +104,7 @@ private theorem pair_nonzero (i j : Fin n) (hij : i ≠ j) :
   have he := congrArg (fun a : Alt 2 E => a ![B i, B j]) h
   change leftWedge ξ (leftWedge η unitCov) ![B i, B j] = 0 at he
   rw [leftWedge_pair_unit] at he
-  simp [ξ, η, coordinate_apply, hij, Ne.symm hij] at he
+  simp [ξ, η, conjugateCoordinate_apply, hij, Ne.symm hij] at he
 
 set_option maxHeartbeats 420000 in
 include B in

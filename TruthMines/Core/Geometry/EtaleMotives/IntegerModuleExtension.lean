@@ -1,0 +1,121 @@
+module
+
+public import TruthMines.Core.Geometry.Hodge.HKR.DiagramScalarAdjunction
+public import Mathlib.Algebra.Module.ULift
+public import Mathlib.Algebra.Category.ModuleCat.Descent
+public import Mathlib.Algebra.Ring.ULift
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Limits
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Abelian
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+
+/-!
+# Integer scalar extension on a ringed site
+
+The native diagram extension is a left adjoint, for independent
+site and coefficient universes.
+-/
+
+@[expose] public section
+open CategoryTheory CategoryTheory.Functor Limits Opposite Abelian
+open TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
+universe u v w a b
+noncomputable section
+namespace TruthMines.Core.Geometry.EtaleMotives
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
+
+variable (D : Type u) [Category.{v} D]
+
+abbrev integerDiagram : Dᵒᵖ ⥤ CommRingCat.{w} :=
+  (Functor.const Dᵒᵖ).obj (CommRingCat.of (ULift.{w} ℤ))
+
+abbrev integerRingDiagram := integerDiagram.{u,v,w} D ⋙ forget₂ CommRingCat RingCat
+
+variable (A : Dᵒᵖ ⥤ Ab.{w})
+
+local instance (U : Dᵒᵖ) :
+    Module ((integerRingDiagram.{u,v,w} D).obj U) (A.obj U) :=
+  inferInstanceAs (Module (ULift.{w} ℤ) (A.obj U))
+
+def integerModulePresheaf : PresheafOfModules.{w} (integerRingDiagram.{u,v,w} D) :=
+  PresheafOfModules.ofPresheaf A (by
+    intro U V f r x
+    change ULift.{w} ℤ at r
+    change A.map f (r.down • x) = r.down • A.map f x
+    exact map_zsmul (A.map f).hom r.down x)
+
+variable {A} {B : Dᵒᵖ ⥤ Ab.{w}}
+
+def integerModuleFunctor : (Dᵒᵖ ⥤ Ab.{w}) ⥤
+    PresheafOfModules.{w} (integerRingDiagram.{u,v,w} D) where
+  obj A := integerModulePresheaf D A
+  map g := PresheafOfModules.homMk g (by
+    intro U r x
+    change ULift.{w} ℤ at r
+    change g.app U (r.down • x) = r.down • g.app U x
+    exact map_zsmul (g.app U).hom r.down x)
+  map_id A := by
+    apply (PresheafOfModules.toPresheaf _).map_injective
+    rfl
+  map_comp f g := by
+    apply (PresheafOfModules.toPresheaf _).map_injective
+    rfl
+
+def integerModuleHomEquiv
+    (A : Dᵒᵖ ⥤ Ab.{w}) (M : PresheafOfModules.{w} (integerRingDiagram.{u,v,w} D)) :
+    (integerModulePresheaf D A ⟶ M) ≃ (A ⟶ M.presheaf) where
+  toFun f := (PresheafOfModules.toPresheaf _).map f
+  invFun g := PresheafOfModules.homMk g (by
+    intro U r x
+    let n : ℤ := (show ULift.{w} ℤ from r).down
+    have hr : r = (n : (integerRingDiagram.{u,v,w} D).obj U) := rfl
+    rw [hr]
+    simp only [Int.cast_smul_eq_zsmul, _root_.map_zsmul])
+  left_inv f := (PresheafOfModules.toPresheaf _).map_injective rfl
+  right_inv g := rfl
+
+def integerModuleAdjunction : integerModuleFunctor.{u,v,w} D ⊣
+    PresheafOfModules.toPresheaf (integerRingDiagram.{u,v,w} D) :=
+  Adjunction.mkOfHomEquiv {
+    homEquiv A M := integerModuleHomEquiv D A M
+    homEquiv_naturality_left_symm := by
+      intro A B M f g
+      apply (PresheafOfModules.toPresheaf _).map_injective
+      rfl
+    homEquiv_naturality_right := by
+      intro A M N f g
+      rfl }
+
+instance : (integerModuleFunctor.{u,v,w} D).IsLeftAdjoint :=
+  (integerModuleAdjunction D).isLeftAdjoint
+
+instance : (integerModuleFunctor.{u,v,w} D).Additive :=
+  (integerModuleAdjunction D).left_adjoint_additive
+
+variable (R : Dᵒᵖ ⥤ CommRingCat.{w})
+
+def integerToDiagram : integerDiagram D ⟶ R where
+  app U := CommRingCat.ofHom ((Int.castRingHom (R.obj U)).comp ULift.ringEquiv.toRingHom)
+  naturality := by
+    intro U V f
+    ext x
+    change (x.down : R.obj V) = R.map f (x.down : R.obj U)
+    exact (map_intCast _ _).symm
+
+section IntegerExtension
+variable {C : Type u} [Category.{v} C] (S : Cᵒᵖ ⥤ CommRingCat.{w})
+
+abbrev lowExtension : (Cᵒᵖ ⥤ Ab.{w}) ⥤ PresheafOfModulesOfCommRing.{w} S :=
+  integerModuleFunctor C ⋙ diagramExtension (integerToDiagram C S)
+
+def lowExtensionAdj : lowExtension S ⊣ PresheafOfModules.toPresheaf (S ⋙ forget₂ CommRingCat RingCat) :=
+  (integerModuleAdjunction C).comp (diagramExtensionAdjunction (integerToDiagram C S))
+
+instance : (lowExtension S).IsLeftAdjoint := (lowExtensionAdj S).isLeftAdjoint
+instance : (lowExtension S).Additive := (lowExtensionAdj S).left_adjoint_additive
+
+end IntegerExtension
+
+end TruthMines.Core.Geometry.EtaleMotives

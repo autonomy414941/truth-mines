@@ -1,8 +1,8 @@
 # Integer matrices for the Fröberg flags
 
 These files discharge the `BlockTests` premises of
-[the three Lean theorems](../../TruthMines/FrobergIntegralFlags/Main.lean).
-The [result and proof outline](../../TruthMines/FrobergIntegralFlags/README.md)
+[the three Lean theorems](../../TruthMines/Results/FrobergIntegralFlags/Solution.lean) (claims in [Statement.lean](../../TruthMines/Results/FrobergIntegralFlags/Statement.lean)).
+The [result and proof outline](../../TruthMines/Results/FrobergIntegralFlags/README.md)
 explain how this yields the Hilbert function in every degree over every
 field. The integer tests are independent of any choice of prime.
 
@@ -10,7 +10,7 @@ From the repository root, with the [pinned verifier packages](../../tools/verifi
 installed, run
 
 ```sh
-lake build TruthMines.FrobergIntegralFlags.Main
+lake build TruthMines.Results.FrobergIntegralFlags.Solution
 python3 -E -B -O tools/verify_certificates.py certificates/froberg-integral-flags --tier standard
 ```
 
@@ -30,7 +30,7 @@ each exponent strictly below $d$. The first coordinate is compared first.
   unlisted coefficients zero. Append these forms in order and then zeros.
   This defines the integer coefficient function `w` of the Lean theorem.
 * Each record in `tests` begins with `[r,j,bound]` in the order of
-  [Plans.lean](../../TruthMines/FrobergIntegralFlags/Plans.lean).
+  [Statement.lean](../../TruthMines/Results/FrobergIntegralFlags/Statement.lean).
   The checker regenerates this entire list using the binomial formula for
   the coefficients and the first truncation in each degree. Lean checks
   the coverage of the tabulated list separately.
@@ -46,7 +46,7 @@ by the corresponding pure power gives a unit column. The verifier
 enumerates these pivots, checks disjointness and counts all rows. With
 these columns first, every selected $m$-minor lifts to a block upper
 triangular minor with an identity block of size $\binom{n+j-1}{j}-|A_j|$.
-The total size is exactly `size n t` in [Integral.lean](../../TruthMines/FrobergIntegralFlags/Integral.lean).
+The total size is exactly `size n t` in [Statement.lean](../../TruthMines/Results/FrobergIntegralFlags/Statement.lean).
 This is the factorization in `Compressed`. When $r=n$ the reduced minor
 is empty.
 
@@ -77,9 +77,9 @@ The verifier establishes the following facts.
    intermediate signed 64-bit sums before performing them. The final
    product and comparison use unbounded integers.
 
-[Determinant.lean](../../TruthMines/FrobergIntegralFlags/Determinant.lean)
+[Determinant.lean](../../TruthMines/Results/FrobergIntegralFlags/Determinant.lean)
 deduces $|\det B|<2D$ by Hadamard's inequality.
-[Blocks.lean](../../TruthMines/FrobergIntegralFlags/Blocks.lean)
+[Blocks.lean](../../TruthMines/Results/FrobergIntegralFlags/Blocks.lean)
 uses Cramer's rule. If $y_i$ denotes the determinant after replacing
 column $i$ by $b$, then $D y_i=\det(B)x_i$. A Bézout combination of
 $D,x_1,\ldots,x_m$ giving 1 yields the same combination of $\det B,y_1,\ldots,y_m$

@@ -15,6 +15,8 @@ set_option autoImplicit false
 open scoped BigOperators
 open MeasureTheory
 
+open TruthMines.Core.NumberTheory.Sieve
+
 namespace TruthMines.TwinPrimeActiveTubeBounds
 
 /-! ## Settled questions -/

@@ -49,7 +49,7 @@ theorem norm_coordinateAxis_le {n : ℕ} (a : Fin n × Fin 4) : ‖coordinateAxi
     simp [coordinateAxis, EuclideanSpace.single, PiLp.norm_single]
   · simp [coordinateAxis, Function.update_of_ne h]
 
-private theorem norm_coordinateDeriv_le {n j : ℕ} (f : Test n)
+theorem norm_coordinateDeriv_le {n j : ℕ} (f : Test n)
     (x : Fin n → Euclidean4) (w : Fin j → Fin n × Fin 4) :
     ‖iteratedFDeriv ℝ j (f : (Fin n → Euclidean4) → ℂ) x (fun i => coordinateAxis (w i))‖ ≤
       ‖iteratedFDeriv ℝ j (f : (Fin n → Euclidean4) → ℂ) x‖ := by
@@ -63,7 +63,7 @@ sum of squares of all Euclidean coordinates, to the selected order. -/
 noncomputable def osWeight {n : ℕ} (k : ℕ) (x : Fin n → Euclidean4) : ℝ :=
   Real.sqrt (1 + ∑ a : Fin n, ‖x a‖ ^ 2) ^ k
 
-private theorem osWeight_le {n : ℕ} (k : ℕ) (x : Fin n → Euclidean4) :
+theorem osWeight_le {n : ℕ} (k : ℕ) (x : Fin n → Euclidean4) :
     osWeight k x ≤ (1 + (n : ℝ)) ^ k * (max 1 ‖x‖) ^ k := by
   let r := max (1 : ℝ) ‖x‖
   have hr : 1 ≤ r := le_max_left _ _
