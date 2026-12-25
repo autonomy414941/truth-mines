@@ -79,16 +79,15 @@ private theorem prod_by_occupation (i : MultiIndex N k) (D : Fin N → ℂ) :
   rw [← Fintype.prod_fiberwise' i D]
   simp [occupation]
 
-private theorem diagonal_unitary (D : Fin N → ℂ) (hD : ∀ i, ‖D i‖ = 1) :
+/-- A diagonal matrix with unit-modulus complex entries belongs to
+the actual unitary group. -/
+theorem diagonal_unitary (D : Fin N → ℂ) (hD : ∀ i, ‖D i‖ = 1) :
     Matrix.diagonal D ∈ Matrix.unitaryGroup (Fin N) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
-    Matrix.diagonal_mul_diagonal]
-  have h (i : Fin N) : D i * star (D i) = 1 := by
-    rw [complex_mul_star_eq_norm_sq,hD]; norm_num
-  rw [← Matrix.diagonal_one]
-  congr 1
-  funext i
-  exact h i
+  apply Matrix.diagonal_mem_unitary.mpr
+  apply Pi.mem_unitary_iff.mpr
+  intro i
+  rw [Unitary.mem_iff_self_mul_star, complex_mul_star_eq_norm_sq, hD]
+  norm_num
 
 private theorem diag_comm_eq {T : TensorMat N k} (D : MultiIndex N k → ℂ)
     (hT : Commute T (Matrix.diagonal D)) (i j : MultiIndex N k) :

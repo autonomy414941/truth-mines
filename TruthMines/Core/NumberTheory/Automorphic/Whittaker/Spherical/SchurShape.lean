@@ -652,7 +652,7 @@ theorem schurTriangular_polynomial_bialternant (s : SchurPartition n) :
   rw [map_mul,eval_polynomialAlternant,eval_polynomialAlternant,castShape_zero]
   exact schurTriangular_bialternant a s
 
-private theorem polynomialAlternant_zero_ne_zero :
+theorem polynomialAlternant_zero_ne_zero :
     polynomialAlternant (0 : Fin n → ℕ) ≠ 0 := by
   let V := Matrix.vandermonde (MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℂ)
   have hM : Matrix.of (fun i j : Fin n => MvPolynomial.X i ^ ((0 : Fin n → ℕ) j + descentExponents j)) =
