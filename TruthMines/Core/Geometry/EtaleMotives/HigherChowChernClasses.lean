@@ -5,7 +5,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.UniversalQuotientBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.VectorSheafChowChern
 public import TruthMines.Core.Geometry.EtaleMotives.ChowChernNaturality
 
-/-! # Proper and flat functoriality of integral higher Chow Chern operations
+/-! # Proper and flat functoriality of higher Chern-class operations on integral Chow groups
 
 The scheme fiber square, its global positive twist, and every relative
 dimension assertion on the upper horizontal arrow are constructed, not

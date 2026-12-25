@@ -4,7 +4,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.CategoryTheory.Limits.Shapes.NormalMono.Basic
 public import TruthMines.Core.Geometry.EtaleMotives.TautologicalQuotientDescent
-public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveChangeBaseTwistCover
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectivizationBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveChangeBase
 public import TruthMines.Core.Geometry.EtaleMotives.RelativeTautologicalEpimorphism
 
@@ -17,7 +17,7 @@ epimorphism is the criterion used to descend to the whole scheme.
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.ChangeBase
-open Relative
+open Relative TopologicalSpace
 open TruthMines.Core.Algebra.SymmetricGrading
 universe u
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Y.Modules) (d : ℕ) (h : HasLocalFrames E d)
@@ -25,6 +25,16 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (E : Y.Modules) (d : ℕ) (h : HasLoca
   [IsAffineHom (pullback.diagonal (terminal.from Y))]
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
+
+omit [IsAffineHom (pullback.diagonal (terminal.from X))] [IsAffineHom (pullback.diagonal (terminal.from Y))] in
+theorem pairSourceCover :
+    ⨆ A : Pair f E d, (chartIn ((Scheme.Modules.pullback f).obj E) d (HasLocalFrames.pullback f h) A.framed).opensRange = ⊤ := by
+  apply top_unique
+  intro x _
+  let y := projection ((Scheme.Modules.pullback f).obj E) d (HasLocalFrames.pullback f h) x
+  obtain ⟨A,hA,_,_⟩ := exists_pair f E d h y (Opens.mem_top y) (Opens.mem_top (f y))
+  apply Opens.mem_iSup.mpr
+  exact ⟨A,by rw [chartRange]; exact hA⟩
 
 /-- The original quotient pulled back to the same source as the universal
 quotient of the pulled vector sheaf. -/

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.PolarizationAdjunction
+public import TruthMines.Core.Geometry.EtaleMotives.OpenSectionAdjunction
 public import Mathlib.CategoryTheory.EffectiveEpi.Basic
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 
