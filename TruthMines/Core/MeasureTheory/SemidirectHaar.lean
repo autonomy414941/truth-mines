@@ -3,6 +3,7 @@ module
 
 public import Mathlib.MeasureTheory.Group.LIntegral
 public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
@@ -10,7 +11,8 @@ public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 /-!
 # Exact rational fundamental domains and normalized semidirect Fubini
 
-Part of the all-rank adelic cuspidal Whittaker reconstruction.
+The measurable split product transports the two right Haar measures to
+normalized Haar, including exact rational fundamental domains and Fubini.
 -/
 
 @[expose] public section
@@ -20,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.Core.MeasureTheory
 
-open MeasureTheory MeasureTheory.Measure Set
+open _root_.MeasureTheory _root_.MeasureTheory.Measure Set
 open scoped ENNReal
 
 section SemidirectRightIntegration

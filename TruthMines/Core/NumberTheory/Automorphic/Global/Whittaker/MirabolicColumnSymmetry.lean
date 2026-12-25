@@ -2,8 +2,8 @@
 module
 
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.LeadingBlock
-public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalRadicalSymmetry
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerColumnVector
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.RationalRadicalSymmetry
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnVector
 import Mathlib.Tactic.Group
 
 /-!
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open Matrix MeasureTheory NumberField
+open Matrix _root_.MeasureTheory NumberField
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 

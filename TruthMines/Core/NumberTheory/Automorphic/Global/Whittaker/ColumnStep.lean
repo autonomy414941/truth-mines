@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.PatternProduct
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.PatternProduct
 
 /-!
 # The ordinary and the constant Fourier coefficients of one column
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open Matrix MeasureTheory NumberField
+open Matrix _root_.MeasureTheory NumberField
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 

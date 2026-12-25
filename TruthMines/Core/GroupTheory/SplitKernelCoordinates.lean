@@ -2,12 +2,12 @@
 module
 
 public import Mathlib.Topology.Algebra.Group.Basic
-import Mathlib.Tactic.Group
 
 /-!
-# Topological split kernel coordinates for parabolic unipotent radicals
+# Topological split kernel coordinates
 
-Part of the all-rank adelic cuspidal Whittaker reconstruction.
+An actual continuous split group homomorphism gives ordered product
+homeomorphism coordinates on its kernel and quotient.
 -/
 
 @[expose] public section

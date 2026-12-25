@@ -8,7 +8,8 @@ public import Mathlib.Data.Matrix.Block
 /-!
 # The leading general-linear block in arbitrary rank
 
-Part of the all-rank adelic cuspidal Whittaker reconstruction.
+Adjoin a complementary identity block using the common matrix block
+and reindex API; compute the actual entries and conjugation.
 -/
 
 @[expose] public section

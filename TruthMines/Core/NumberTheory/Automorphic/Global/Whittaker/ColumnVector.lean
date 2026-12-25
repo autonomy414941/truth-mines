@@ -1,8 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.FourierHilbert
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerColumnStep
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnStep
 public import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
@@ -20,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open Matrix MeasureTheory NumberField Set
+open Matrix _root_.MeasureTheory NumberField Set
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 

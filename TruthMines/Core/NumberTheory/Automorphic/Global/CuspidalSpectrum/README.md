@@ -153,7 +153,7 @@ Shalika, as described in
 is proved for the genuine continuous cusp space over every number field
 and in every positive rank.
 
-* [`../CuspidalWhittakerModel.lean`](../CuspidalWhittakerModel.lean)
+* [`../Whittaker/CuspidalModel.lean`](../Whittaker/CuspidalModel.lean)
   defines the complex-linear, right-equivariant Whittaker transform using
   the existing normalized maximal-unipotent period. The target consists
   of actual continuous functions with the native generic-character
@@ -161,15 +161,23 @@ and in every positive rank.
   by the periods, and `cuspidalWhittakerModel` is the actual image model.
 * [`WhittakerGenericity.lean`](WhittakerGenericity.lean) connects this to
   the genuine discrete Hilbert spectrum: each nonzero invariant cusp
-  summand contains a nonzero actual rapid cusp representative detected
+  summand contains a nonzero actual square-integrable cusp representative with
+  every quotient height moment (weighted square integrability), detected
   by the global Whittaker coefficient. Right translation gives a
-  representative in that same summand with nonzero period at identity.
-* [`../WhittakerColumnParseval.lean`](../WhittakerColumnParseval.lean)
+  representative in that same summand with nonzero period at identity;
+  the translated conclusion does not additionally claim height moments.
+  Neither conclusion asserts existence of a nonzero higher-rank cusp
+  summand, pointwise rapid decay or smoothness.
+* [`../Whittaker/ColumnParseval.lean`](../Whittaker/ColumnParseval.lean)
   proves the exact mixed compact-column Parseval stage in every rank,
   with absolute summability and common rational mirabolic-coset
-  representatives. The vector Fourier coefficients use the same
-  principal lattice, product measure and dot-product character as the
-  adopted adelic Poisson theory.
+  representatives, with actual representative-independent values and
+  the corresponding Haar integral on the single-column unipotent group.
+  The vector Fourier coefficients reuse the existing normalized domain,
+  principal lattice, product measure and dot-product character. The
+  mixed identity is independently the compact-quotient Plancherel
+  statement needed by the global Rankin--Selberg pairing, not just
+  a restatement of zero-coefficient detection.
 
 These are global genericity and the faithful Whittaker model; they do
 not assume or assert the absolute locally uniform pointwise full

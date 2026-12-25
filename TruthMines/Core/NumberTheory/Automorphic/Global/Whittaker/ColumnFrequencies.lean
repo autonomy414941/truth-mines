@@ -1,7 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerColumnMove
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnMove
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.FourierHilbert
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.VectorAverage
+import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm.BlockQuotient
 
 /-!
 # The Fourier coefficients in a single exact adelic column quotient
@@ -17,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open Matrix MeasureTheory NumberField Set
+open Matrix _root_.MeasureTheory NumberField Set
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
@@ -33,7 +36,7 @@ def columnSlice (hrn : r < n) (φ : AdelicGL n K → ℂ) (g : AdelicGL n K) :
 theorem continuous_columnSlice (hrn : r < n) {φ : AdelicGL n K → ℂ}
     (hφ : Continuous φ) (g : AdelicGL n K) : Continuous (columnSlice hrn φ g) := by
   let p := afterColumns n (r + 1)
-  obtain ⟨C, hC, hDC⟩ := PatternSplit.exists_compact_fundamentalDomain_superset (K := K) p
+  obtain ⟨C, hC, hDC⟩ := PatternUnipotent.fundamentalDomain_subset_compact (K := K) p
   have hD := PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p
     (PatternUnipotent.isFundamentalDomain_fundamentalDomain p K)
   have hcolumn : Continuous (fun x : Fin r → Adele K => (columnVector hrn x).val * g) :=
@@ -90,7 +93,7 @@ theorem columnSlice_periodic (hrn : r < n) {φ : AdelicGL n K → ℂ}
 /-- The normalized Fourier coefficient at a rational row. -/
 def columnFourier (hrn : r < n) (φ : AdelicGL n K → ℂ) (g : AdelicGL n K)
     (a : Fin r → K) : ℂ :=
-  ∫ x in Set.pi Set.univ (fun _ : Fin r => (exists_compact_exact_adele_domain K).choose),
+  ∫ x in normalizedVectorDomain (Fin r) K,
     columnSlice hrn φ g x * vecChar (Fin r) K (-a) x ∂dxVec (Fin r) K
 
 theorem columnFourier_zero (hrn : r < n) (hr : 1 ≤ r) {φ : AdelicGL n K → ℂ}
@@ -102,9 +105,9 @@ theorem columnFourier_zero (hrn : r < n) (hr : 1 ≤ r) {φ : AdelicGL n K → �
   simp only [hz, mul_one]
   let f := fun y : (singleColumn n r).grp (Adele K) =>
     columnWhittakerPeriod (r + 1) φ (y.val * g)
-  change (∫ x in Set.pi Set.univ (fun _ : Fin r => (exists_compact_exact_adele_domain K).choose),
+  change (∫ x in normalizedVectorDomain (Fin r) K,
     f (columnVector hrn x) ∂dxVec (Fin r) K) = 0
-  unfold dxVec
+  unfold normalizedVectorDomain dxVec
   rw [← setIntegral_columnVector hrn _ f]
   exact columnWhittakerPeriod_zero_column r hr hrn hφ g
 

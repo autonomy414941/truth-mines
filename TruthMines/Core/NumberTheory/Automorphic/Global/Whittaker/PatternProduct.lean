@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerColumns
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Columns
 public import TruthMines.Core.GroupTheory.SplitKernelCoordinates
 import TruthMines.Core.MeasureTheory.SemidirectHaar
+import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm.BlockQuotient
 import Mathlib.Tactic.Group
 
 /-!
@@ -22,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open Matrix MeasureTheory NumberField Set
+open Matrix _root_.MeasureTheory NumberField Set
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.GroupTheory
@@ -149,17 +150,6 @@ theorem blockHomeomorph_rational (x : a.grp (Adele K)) (y : b.grp (Adele K)) :
     rw [h.blockHomeomorph_val]
     exact (rationalGL n K).range.mul_mem hx hy
 
-/-- The chosen exact rational domain is contained in a compact subset of
-the actual root subgroup. -/
-theorem exists_compact_fundamentalDomain_superset (q : Pattern n) :
-    ∃ C : Set (q.grp (Adele K)), IsCompact C ∧
-      PatternUnipotent.fundamentalDomain q K ⊆ C := by
-  obtain ⟨S, hS, hDS⟩ := (exists_compact_exact_adele_domain K).choose_spec.2.1
-  let e := PatternUnipotent.homeomorphCoords q K
-  refine ⟨e ⁻¹' (Set.pi Set.univ fun _ => S),
-    e.isCompact_preimage.mpr (isCompact_univ_pi fun _ => hS), ?_⟩
-  exact fun x hx i hi => hDS (hx i hi)
-
 instance patternGrpSecondCountable (q : Pattern n) : SecondCountableTopology (q.grp (Adele K)) :=
   (PatternUnipotent.homeomorphCoords q K).secondCountableTopology
 
@@ -206,8 +196,8 @@ theorem setIntegral_fundamentalDomain (f : p.grp (Adele K) → ℂ) (hf : Contin
         (PatternUnipotent.isFundamentalDomain_fundamentalDomain b K))
       (PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p hD)
   have hInt : IntegrableOn (fun z => f (e z)) (DA ×ˢ DB) (μA.prod μB) := by
-    obtain ⟨CA, hCA, ha⟩ := exists_compact_fundamentalDomain_superset (K := K) a
-    obtain ⟨CB, hCB, hb⟩ := exists_compact_fundamentalDomain_superset (K := K) b
+    obtain ⟨CA, hCA, ha⟩ := PatternUnipotent.fundamentalDomain_subset_compact (K := K) a
+    obtain ⟨CB, hCB, hb⟩ := PatternUnipotent.fundamentalDomain_subset_compact (K := K) b
     exact ((hf.comp e.continuous).continuousOn.integrableOn_compact (hCA.prod hCB)).mono_set
       (Set.prod_mono ha hb)
   refine ((PatternUnipotent.isFundamentalDomain_fundamentalDomain p K).setIntegral_eq hD hRat).trans ?_

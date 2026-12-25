@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.DiscreteSpectrum
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalWhittakerModel
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.CuspidalModel
 
 /-! # Genuine global genericity on the actual discrete cuspidal spectrum
 
@@ -12,7 +12,7 @@ purported to have an automorphic realization.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
-open Matrix MeasureTheory NumberField Set
+open Matrix _root_.MeasureTheory NumberField Set
 open TruthMines.Core.RepresentationTheory
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 

@@ -5,13 +5,12 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Full
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.UniformThetaMajorant
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerPeriod
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
-public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicCosets
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.MirabolicCosets
 public import TruthMines.Core.MeasureTheory.GeneralWeilIntegration
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.RankOneCharacters
 import TruthMines.Core.NumberTheory.Arith.Thesis.FourierHilbert
-import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalWhittakerModel
+import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.CuspidalModel
 import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum

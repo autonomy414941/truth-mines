@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerInjectivity
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.Injectivity
+import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm.BlockQuotient
 
 /-! # Global genericity of genuine cuspidal automorphic functions
 
@@ -12,7 +13,7 @@ positive ranks and over every number field.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
-open Matrix MeasureTheory Set NumberField
+open Matrix _root_.MeasureTheory Set NumberField
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open scoped Classical
@@ -25,7 +26,7 @@ private theorem integrableOn_globalWhittaker_integrand
     IntegrableOn (fun u : Gn.N n (Adele K)=>φ (u.val*g)*((globalGenericChar n K u)⁻¹ : ℂˣ).val)
       (PatternUnipotent.fundamentalDomain (Pattern.full n) K)
       (PatternUnipotent.adelicHaar (Pattern.full n) K) := by
-  obtain ⟨C,hC,hDC⟩ := PatternSplit.exists_compact_fundamentalDomain_superset
+  obtain ⟨C,hC,hDC⟩ := PatternUnipotent.fundamentalDomain_subset_compact
     (K:=K) (Pattern.full n)
   have hc : Continuous (fun u : Gn.N n (Adele K)=>
       φ (u.val*g)*((globalGenericChar n K u)⁻¹ : ℂˣ).val) :=
@@ -36,7 +37,7 @@ private theorem integrableOn_globalWhittaker_integrand
 theorem continuous_globalWhittakerCoeff {φ : AdelicGL n K→ℂ} (hφ : Continuous φ) :
     Continuous (globalWhittakerCoeff φ) := by
   let p := Pattern.full n
-  obtain ⟨C,hC,hDC⟩ := PatternSplit.exists_compact_fundamentalDomain_superset (K:=K) p
+  obtain ⟨C,hC,hDC⟩ := PatternUnipotent.fundamentalDomain_subset_compact (K:=K) p
   have hD := PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p
     (PatternUnipotent.isFundamentalDomain_fundamentalDomain p K)
   have hr : (PatternUnipotent.adelicHaar p K).real (PatternUnipotent.fundamentalDomain p K)=1 := by
@@ -66,6 +67,33 @@ def globalWhittakerFunctionSubmodule (n : ℕ) (K : Type*) [Field K] [NumberFiel
     change c*f (u.val*x)= (globalGenericChar n K u : ℂ)*(c*f x)
     rw [hf']
     ring
+
+/-- Right translation is a genuine representation on continuous
+Whittaker functions, preserving their actual left generic covariance. -/
+def globalWhittakerRightAction (n : ℕ) (K : Type*) [Field K] [NumberField K] :
+    Representation ℂ (AdelicGL n K) (globalWhittakerFunctionSubmodule n K) where
+  toFun h :=
+    { toFun := fun W => ⟨fun g=>W.val (g*h),W.property.1.comp (continuous_id.mul continuous_const),
+          fun u g=>by
+            change W.val ((u.val*g)*h)= (globalGenericChar n K u : ℂ)*W.val (g*h)
+            rw [mul_assoc]
+            exact W.property.2 u (g*h)⟩
+      map_add' := fun _ _=>Subtype.ext rfl
+      map_smul' := fun _ _=>Subtype.ext rfl }
+  map_one' := by
+    apply LinearMap.ext
+    intro W
+    apply Subtype.ext
+    funext g
+    change W.val (g*1)=W.val g
+    rw [mul_one]
+  map_mul' h₁ h₂ := by
+    apply LinearMap.ext
+    intro W
+    apply Subtype.ext
+    funext g
+    change W.val (g*(h₁*h₂))=W.val ((g*h₁)*h₂)
+    rw [mul_assoc]
 
 /-- The genuine global Whittaker transform, not an abstract choice of
 nonzero coefficients or a factorization assumption. -/
@@ -109,6 +137,17 @@ theorem cuspidalWhittakerTransform_rightAction (f : cuspidalFunctionSubmodule n 
     (cuspidalWhittakerTransform n K (cuspidalRightAction n K h f)).val g =
       (cuspidalWhittakerTransform n K f).val (g*h) :=
   globalWhittakerCoeff_mulRight f.val h g
+
+/-- Intertwining of the two actual right-translation representations. -/
+theorem cuspidalWhittakerTransform_intertwines (f : cuspidalFunctionSubmodule n K)
+    (h : AdelicGL n K) :
+    cuspidalWhittakerTransform n K (cuspidalRightAction n K h f) =
+      globalWhittakerRightAction n K h (cuspidalWhittakerTransform n K f) := by
+  apply Subtype.ext
+  funext g
+  change (cuspidalWhittakerTransform n K (cuspidalRightAction n K h f)).val g =
+    (cuspidalWhittakerTransform n K f).val (g*h)
+  exact cuspidalWhittakerTransform_rightAction f h g
 
 /-- Every nonzero cusp function has a nonzero actual Whittaker
 coefficient. No additional analyticity, growth or admissibility premise. -/

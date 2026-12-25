@@ -1,9 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicColumnSymmetry
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
-public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicProjectiveDensity
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.MirabolicColumnSymmetry
 
 /-!
 # Motion of one adelic column under the actual leading general linear block

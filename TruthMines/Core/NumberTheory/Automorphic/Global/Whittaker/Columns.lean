@@ -83,7 +83,7 @@ def retainPattern {R : Type*} [CommRing R] (p : Pattern n)
 
 section ActualPeriod
 
-open MeasureTheory NumberField
+open _root_.MeasureTheory NumberField
 open TruthMines.Core.NumberTheory.Arith
 
 variable {K : Type*} [Field K] [NumberField K]

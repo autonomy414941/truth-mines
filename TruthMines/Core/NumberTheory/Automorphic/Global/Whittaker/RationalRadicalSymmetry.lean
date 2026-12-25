@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.PatternProduct
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.PatternProduct
 
 /-!
 # Rational automorphisms of the normalized radical quotient
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open MeasureTheory MeasureTheory.Measure NumberField Set
+open _root_.MeasureTheory MeasureTheory.Measure NumberField Set
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open scoped ENNReal

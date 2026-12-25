@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerNonzeroFrequency
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.NonzeroFrequency
+import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.MirabolicProjectiveDensity
 
 /-!
 # All-rank adelic cuspidal Whittaker detection
@@ -25,7 +26,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open Matrix MeasureTheory NumberField Set
+open Matrix _root_.MeasureTheory NumberField Set
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
@@ -57,16 +58,12 @@ theorem columnWhittakerPeriod_succ_zero_on_mirabolic {r : ℕ} (hr : 1 ≤ r) (h
     (h : ∀ p ∈ mirabolicSubgroup n (Adele K), columnWhittakerPeriod r φ p = 0) :
     ∀ p ∈ mirabolicSubgroup n (Adele K), columnWhittakerPeriod (r + 1) φ p = 0 := by
   intro g hg
-  let s := (exists_compact_exact_adele_domain K).choose
-  obtain ⟨hs, _, hu⟩ := (exists_compact_exact_adele_domain K).choose_spec
-  have hs' : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
-    .mk' hs.nullMeasurableSet hu
   have hzero (a : Fin r → K) : columnFourier hrn φ g a = 0 := by
     by_cases ha : a = 0
     · rw [ha, columnFourier_zero hrn hr hφ]
     · obtain ⟨d, hd⟩ := columnFourier_nonzero hrn hr hφ g a ha
       rw [hd, h _ ((mirabolicSubgroup n (Adele K)).mul_mem d.property hg)]
-  have hf := vecFourier_zero_of_coefficients_zero hs hu (adele_dx_domain_eq_one hs')
+  have hf := vecFourier_zero_of_coefficients_zero normalizedVectorDomain_fundamental normalizedVectorDomain_measure
     (columnSlice hrn φ g) (continuous_columnSlice hrn hφ.continuous g)
     (columnSlice_periodic hrn hφ.left_invariant g) hzero
   have he := congrFun hf (0 : Fin r → Adele K)

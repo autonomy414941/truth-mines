@@ -1,7 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerColumnFrequencies
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnFrequencies
+import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.MirabolicProjectiveDensity
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
 import Mathlib.Tactic.Group
 
 /-!
@@ -18,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open Matrix MeasureTheory NumberField Set
+open Matrix _root_.MeasureTheory NumberField Set
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
