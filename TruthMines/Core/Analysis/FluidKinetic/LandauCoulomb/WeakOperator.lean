@@ -30,7 +30,7 @@ classical logarithmic form `landauLogWeakPairing`.
 * `landauFlux_swap`: antisymmetry `F(w, v) = -F(v, w)` of the pairwise diffusive flux.
 * `landauWeakIntegrand_eq_log`: agreement with the logarithmic weak form when `f > 0`.
 * `landauWeakPairing_eq_neg_integral_flux`: equivalence between the symmetrized weak form and the
-  divergence-form pairing `-∫ ⟨∇φ(v), ∫ F(v, w) dw⟩ dv`.
+  unsymmetrized product-integral pairing `-∬ ⟨∇φ(v), F(v, w)⟩ dv dw`.
 * `landauWeakPairing_const`, `landauWeakPairing_inner`, `landauWeakPairing_coord`,
   `landauWeakPairing_norm_sq`, `landauWeakPairing_collisionInvariant`: exact conservation of mass,
   momentum, kinetic energy, and all affine-plus-quadratic collision invariants.

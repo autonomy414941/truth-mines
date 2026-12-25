@@ -727,11 +727,10 @@ theorem anisoGaussian_soft_coulomb_witness {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_
     anisoGaussian_pos
   have hE0 : 0 ≤ energy anisoGaussian :=
     integral_nonneg fun v => mul_nonneg (sq_nonneg _) (anisoGaussian_pos v).le
-  exact dv_fisher_coercivity_soft_coulomb hγ_lo hγ_hi anisoGaussian_contDiff anisoGaussian_pos
+  exact (dv_fisher_coercivity_soft_coulomb hγ_lo hγ_hi anisoGaussian_contDiff anisoGaussian_pos
     anisoGaussian_integrable anisoGaussian_energy_integrable anisoGaussian_entropy_integrable
-    (anisoGaussian_weightedFisher_integrable (by linarith))
     (anisoGaussian_dissipation_integrable ⟨hγ_lo, by linarith⟩)
-    hm hm hE0 le_rfl le_rfl le_rfl le_rfl
+    hm hm hE0 le_rfl le_rfl le_rfl le_rfl).2
 
 /-- True Coulomb (`γ = -3`) witness of weighted Fisher-information coercivity with strictly
 positive entropy dissipation. -/
@@ -1184,11 +1183,11 @@ theorem anisoGaussian_hard_witness {γ : ℝ} (hγ_lo : 0 ≤ γ) (hγ_hi : γ �
         exact mul_le_mul_of_nonneg_left
           ((hff_le p).trans (le_mul_of_one_le_left (Real.exp_nonneg _) this))
           (Real.rpow_nonneg (norm_nonneg _) _))
-  exact dv_fisher_coercivity_hard hγ_lo hγ_hi anisoGaussian_contDiff anisoGaussian_pos
+  exact (dv_fisher_coercivity_hard hγ_lo hγ_hi anisoGaussian_contDiff anisoGaussian_pos
     anisoGaussian_integrable anisoGaussian_energy_integrable anisoGaussian_entropy_integrable
-    (anisoGaussian_weightedFisher_integrable hγ_hi) hm hE0 le_rfl le_rfl le_rfl le_rfl
+    hm hE0 le_rfl le_rfl le_rfl le_rfl
     hconv hconv_v hdiag hcross hprod_a hda_f hprod_b hdb_f hcross_entry hcross_da hdrift_entry
-    hdb_p hpow_int
+    hdb_p hpow_int).2
 
 /-- Non-vacuous instantiation of `dv_maxwell_fisher_coercivity` (`γ = 0`) on `anisoGaussian` with
 strictly positive relative Fisher information and entropy dissipation. -/
@@ -1203,16 +1202,14 @@ theorem anisoGaussian_maxwell_witness :
     anisoGaussian_pos
   have hE0 : 0 ≤ energy anisoGaussian :=
     integral_nonneg fun v => mul_nonneg (sq_nonneg _) (anisoGaussian_pos v).le
-  have hI0 : Integrable fun v : V3 => ‖gradient anisoGaussian v‖ ^ 2 / anisoGaussian v := by
-    simpa using anisoGaussian_weightedFisher_integrable (γ := 0) (by norm_num)
   refine ⟨?_, ?_⟩
   · have hc := covEigLower_pos (M₀ := mass anisoGaussian) (M₁ := mass anisoGaussian)
       (E₀ := energy anisoGaussian) (H₀ := entropy anisoGaussian) (α := 0) hm hm
     have hr := relativeFisherInfo_anisoGaussian_pos
     positivity
-  · exact dv_maxwell_fisher_coercivity anisoGaussian_contDiff anisoGaussian_pos
+  · exact (dv_maxwell_fisher_coercivity anisoGaussian_contDiff anisoGaussian_pos
       anisoGaussian_integrable anisoGaussian_energy_integrable anisoGaussian_entropy_integrable
-      hI0 (anisoGaussian_dissipation_integrable isLandauExponent_maxwell)
-      hm hm hE0 le_rfl le_rfl le_rfl le_rfl
+      (anisoGaussian_dissipation_integrable isLandauExponent_maxwell)
+      hm hm hE0 le_rfl le_rfl le_rfl le_rfl).2
 
 end TruthMines.Core.Analysis.FluidKinetic.LandauCoulomb

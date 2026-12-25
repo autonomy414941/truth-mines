@@ -24,15 +24,17 @@ and relative Fisher information:
 
 * **Soft and Coulomb potentials (`γ ∈ [-3, 0]`, including true Coulomb `γ = -3`)**
   (`dv_fisher_coercivity_soft_coulomb`): explicit constants `C₁ > 0`, `C₂ ≥ 0` depending only on
-  `(M₀, M₁, E₀, H₀, γ)` such that
+  `(M₀, M₁, E₀, H₀, γ)` such that `weightedFisherInfo γ f` is finite and
   `C₁ * weightedFisherInfo γ f - C₂ ≤ landauEntropyDissipation γ f`.
 * **Hard potentials (`γ ∈ [0, 1]`)** (`landau_dissipation_eq_convolved_sub_drift`,
-  `dv_fisher_coercivity_hard`): exact divergence-form expansion via Proposition 4 and global `C¹`
-  regularity of `a^γ` and `b^γ`, yielding
+  `dv_fisher_coercivity_hard`): exact divergence-form expansion via Proposition 4 (Bochner form
+  with `hconv`) and global `C¹` regularity of `a^γ` and `b^γ`, yielding finiteness of
+  `weightedFisherInfo γ f` and
   `dvCoercivityConst M₀ E₀ H₀ γ * weightedFisherInfo γ f - 2 (γ + 3) (M₁² + 4 M₁ E₀) ≤ D_L^γ(f)`.
 * **Maxwell molecules (`γ = 0`, Desvillettes–Villani 2000, Part II, Theorem 1)**
   (`relativeFisherInfo_eq_integral_log_ratio`, `relativeFisherInfo_nonneg`,
-  `dv_maxwell_fisher_coercivity`): exact zero-deficit inequality
+  `dv_maxwell_fisher_coercivity`): zero-deficit inequality (not claimed sharp-constant) yielding
+  finiteness of `fisherInfo f` and
   `(mass f * covEigLower M₀ M₁ E₀ H₀ 0 / 2) * relativeFisherInfo f ≤ landauEntropyDissipation 0 f`.
 
 ## References
@@ -42,7 +44,9 @@ and relative Fisher information:
 * L. Desvillettes and C. Villani, *On the spatially homogeneous Landau equation for hard
   potentials, Part II*, Comm. Partial Differential Equations 25 (2000), 261–298 (Theorem 1).
 * L. Desvillettes, *Entropy dissipation estimates for the Landau equation in the Coulomb case and
-  applications*, J. Funct. Anal. 269 (2015), 1359–1403.
+  applications*, J. Funct. Anal. 269 (2015), 1359–1403 (arXiv:1408.6025).
+* K. Carrapatoso, L. Desvillettes, and L. He, *Estimates for the large time behavior of the
+  Landau equation in the Coulomb case* (arXiv:1510.08704).
 -/
 
 @[expose] public section
@@ -264,13 +268,12 @@ private lemma landauDissipationDensity_comp_linearIsometryEquiv (γ : ℝ) (O : 
     rw [O.symm.map_sub, O.symm_apply_apply, O.symm_apply_apply]
   rw [hsub, landauQuadForm_linearIsometryEquiv]
 
-/-- Pairwise off-diagonal lower bound for soft and Coulomb potentials (`γ ∈ [-3, 0]`), bounding
-the residual error from `weighted_cross_comp_sq_lb` in terms of `(M₀, M₁, E₀, H₀, γ)`. -/
-private lemma soft_coulomb_pair_lb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_hi : γ ≤ 0)
+/-- Pairwise off-diagonal lower bound and directional integrability for soft and Coulomb potentials
+(`γ ∈ [-3, 0]`), bounding the residual error from `weighted_cross_comp_sq_lb` in terms of
+`(M₀, M₁, E₀, H₀, γ)`. -/
+private lemma soft_coulomb_pair_lb {γ : ℝ} (hγ_hi : γ ≤ 0)
     {f' : V3 → ℝ} (hf'_c1 : ContDiff ℝ 1 f') (hf'_pos : ∀ v, 0 < f' v)
     (hf'_int : Integrable f') (hE' : Integrable fun v : V3 => ‖v‖ ^ 2 * f' v)
-    (hI' : Integrable fun v : V3 =>
-      (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f' v‖ ^ 2 / f' v))
     {M₀ M₁ E₀ H₀ : ℝ} (hM₀ : 0 < M₀) (hM₁ : 0 < M₁) (hE₀ : 0 ≤ E₀)
     (hmass_f' : mass f' ≤ M₁) (hE_f' : energy f' ≤ E₀)
     (hm_pos : 0 < mass (fun w : V3 => (1 + ‖w‖ ^ 2) ^ (-(3 : ℝ) / 2) * f' w))
@@ -301,10 +304,11 @@ private lemma soft_coulomb_pair_lb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_hi : γ 
     let cQuad : ℝ := 3 * (2 + 2 * uMax ^ 2) * (M₁ + E₀)
     let Bmax : ℝ := 2 * cLin + M₁
     let Amax : ℝ := Bmax * uMax + 2 * cQuad
-    (2⁻¹ * sMin) * (∫ v : V3, ω v * f' v * g' v j ^ 2) -
-        2 * (Amax ^ 2 + Bmax ^ 2) * (M₁ + E₀) / sMin ≤
-      ∫ p : V3 × V3, ω p.1 * f' p.1 * (η p.2 * f' p.2) *
-        crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := by
+    Integrable (fun v : V3 => ω v * f' v * g' v j ^ 2) ∧
+      (2⁻¹ * sMin) * (∫ v : V3, ω v * f' v * g' v j ^ 2) -
+          2 * (Amax ^ 2 + Bmax ^ 2) * (M₁ + E₀) / sMin ≤
+        ∫ p : V3 × V3, ω p.1 * f' p.1 * (η p.2 * f' p.2) *
+          crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := by
   intro ω η g' mMin sMin uMax cLin cQuad Bmax Amax
   have hmMin_pos : 0 < mMin := softWeightMassLower_pos hM₀
   have hsMin_pos : 0 < sMin := mul_pos hmMin_pos (covEigLower_pos hM₀ hM₁)
@@ -319,27 +323,10 @@ private lemma soft_coulomb_pair_lb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_hi : γ 
   have hraw := weighted_cross_comp_sq_lb (ω := ω) (η := η) hf'_c1 hf'_pos
     (fun v => Real.rpow_pos_of_pos (by positivity) _)
     (fun w => Real.rpow_pos_of_pos (by positivity) _)
-    (fun w => Real.rpow_le_rpow_of_exponent_le (by linarith only [sq_nonneg ‖w‖])
-      (by linarith only [hγ_lo]))
     (contDiff_one_add_norm_sq_rpow (γ / 2))
     (contDiff_one_add_norm_sq_rpow (-(3 : ℝ) / 2))
-    hf'_int hE' hI' i j hij hm_pos hcov_off (lt_of_lt_of_le hsMin_pos hS_lo)
+    hf'_int hE' i j hij hm_pos hcov_off (lt_of_lt_of_le hsMin_pos hS_lo)
     hω_le_one hη_le_one
-    ⟨1, zero_le_one, fun w => by
-      have hposw : 0 < 1 + ‖w‖ ^ 2 := by positivity
-      rw [one_mul]
-      calc (1 + ‖w‖ ^ 2) ^ 2 * ((1 + ‖w‖ ^ 2) ^ (-(3 : ℝ) / 2)) ^ 2
-          = (1 + ‖w‖ ^ 2) ^ ((2 : ℝ) + 2 * (-(3 : ℝ) / 2)) := by
-            rw [← Real.rpow_natCast (1 + ‖w‖ ^ 2) 2,
-              ← Real.rpow_natCast ((1 + ‖w‖ ^ 2) ^ (-(3 : ℝ) / 2)) 2,
-              ← Real.rpow_mul hposw.le, ← Real.rpow_add hposw]
-            congr 1; ring
-        _ = (1 + ‖w‖ ^ 2) ^ (-(1 : ℝ)) := by norm_num
-        _ ≤ (1 + ‖w‖ ^ 2) ^ (1 + γ / 2) :=
-            Real.rpow_le_rpow_of_exponent_le (by linarith only [sq_nonneg ‖w‖])
-              (by linarith only [hγ_lo])
-        _ = (1 + ‖w‖ ^ 2) * (1 + ‖w‖ ^ 2) ^ (γ / 2) := by
-            rw [Real.rpow_add hposw, Real.rpow_one]⟩
     ⟨3, by norm_num, abs_partial_eta_le⟩
     hpair_dom
   let c0 : ℝ := ∫ w : V3, (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f' w
@@ -503,22 +490,23 @@ private lemma soft_coulomb_pair_lb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_hi : γ 
       S⁻¹ * (∫ v : V3, ω v * f' v *
         ((v i - u i) * c0 - c1 - mass h' * (v j - u j) - (v j - u j) * c2 + c3) ^ 2) ≤
       ∫ p : V3 × V3, ω p.1 * f' p.1 * (η p.2 * f' p.2) *
-        crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := hraw
-  linarith only [hterm1, hterm2, hraw']
+        crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := hraw.2
+  exact ⟨hraw.1, by linarith only [hterm1, hterm2, hraw']⟩
 
 /-- **Desvillettes–Villani / Desvillettes coercive weighted Fisher-information lower bound for
-soft and Coulomb potentials (`γ ∈ [-3, 0]`, including true Coulomb `γ = -3`).** -/
+soft and Coulomb potentials (`γ ∈ [-3, 0]`, including true Coulomb `γ = -3`).** Proves both
+finiteness of the weighted Fisher information integrand and the explicit lower bound. -/
 theorem dv_fisher_coercivity_soft_coulomb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_hi : γ ≤ 0)
     {f : V3 → ℝ} (hf : ContDiff ℝ 1 f) (hpos : ∀ v, 0 < f v)
     (hf_int : Integrable f) (hE : Integrable fun v : V3 => ‖v‖ ^ 2 * f v)
     (hH : Integrable fun v : V3 => f v * Real.log (f v))
-    (hI : Integrable fun v : V3 => (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v))
     (hdiss : Integrable (landauDissipationDensity γ f))
     {M₀ M₁ E₀ H₀ : ℝ} (hM₀ : 0 < M₀) (hM₁ : 0 < M₁) (hE₀ : 0 ≤ E₀)
     (hM_le : M₀ ≤ mass f) (hM_hi : mass f ≤ M₁) (hE_le : energy f ≤ E₀) (hH_le : entropy f ≤ H₀) :
-    softCoercivityC1 M₀ M₁ E₀ H₀ γ * weightedFisherInfo γ f -
-        softCoercivityC2 M₀ M₁ E₀ H₀ γ ≤
-      landauEntropyDissipation γ f := by
+    Integrable (fun v : V3 => (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v)) ∧
+      softCoercivityC1 M₀ M₁ E₀ H₀ γ * weightedFisherInfo γ f -
+          softCoercivityC2 M₀ M₁ E₀ H₀ γ ≤
+        landauEntropyDissipation γ f := by
   let ω : V3 → ℝ := fun v => (1 + ‖v‖ ^ 2) ^ (γ / 2)
   let η : V3 → ℝ := fun w => (1 + ‖w‖ ^ 2) ^ (-(3 : ℝ) / 2)
   let h : V3 → ℝ := fun w => η w * f w
@@ -558,12 +546,6 @@ theorem dv_fisher_coercivity_soft_coulomb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_h
     exact this.congr (ae_of_all _ fun v => by
       change ‖O v‖ ^ 2 * f (O v) = ‖v‖ ^ 2 * f (O v)
       rw [O.norm_map])
-  have hI' : Integrable fun v : V3 => ω v * (‖gradient f' v‖ ^ 2 / f' v) := by
-    have := (hO.integrable_comp_emb O.toHomeomorph.measurableEmbedding).2 hI
-    exact this.congr (ae_of_all _ fun v => by
-      change (1 + ‖O v‖ ^ 2) ^ (γ / 2) * (‖gradient f (O v)‖ ^ 2 / f (O v)) =
-        (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient (fun z => f (O z)) v‖ ^ 2 / f (O v))
-      rw [gradient_comp_linearIsometryEquiv, O.symm.norm_map, O.norm_map])
   have hW_eq : weightedFisherInfo γ f' = weightedFisherInfo γ f := by
     unfold weightedFisherInfo
     rw [← hO.integral_comp'
@@ -688,12 +670,12 @@ theorem dv_fisher_coercivity_soft_coulomb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_h
       _ = uMax := by simp [uMax, div_eq_inv_mul]
   -- Apply weighted_cross_comp_sq_lb to every ordered pair i ≠ j
   have hpair_lb : ∀ (i j : Fin 3), i ≠ j →
-      (2⁻¹ * sMin) * (∫ v : V3, ω v * f' v * g' v j ^ 2) -
-          2 * (Amax ^ 2 + Bmax ^ 2) * (M₁ + E₀) / sMin ≤
-        ∫ p : V3 × V3, ω p.1 * f' p.1 * (η p.2 * f' p.2) *
-          crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := by
+      Integrable (fun v : V3 => ω v * f' v * g' v j ^ 2) ∧
+        (2⁻¹ * sMin) * (∫ v : V3, ω v * f' v * g' v j ^ 2) -
+            2 * (Amax ^ 2 + Bmax ^ 2) * (M₁ + E₀) / sMin ≤
+          ∫ p : V3 × V3, ω p.1 * f' p.1 * (η p.2 * f' p.2) *
+            crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := by
     intro i j hij
-    have hh'_eq' : (fun w : V3 => η w * f' w) = h' := hh'_eq.symm
     have hh'_eq' : (fun w : V3 => η w * f' w) = h' := hh'_eq.symm
     have hcov_off : ∫ w : V3,
         (w i - meanVelocity (fun w : V3 => η w * f' w) i) *
@@ -718,48 +700,48 @@ theorem dv_fisher_coercivity_soft_coulomb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_h
       exact mul_le_mul hm_lo heig (covEigLower_pos hM₀ hM₁).le hm_pos.le
     have hu_le' : ‖meanVelocity (fun w : V3 => η w * f' w)‖ ≤ uMax := by
       rw [hh'_eq']; exact hu_le
-    exact soft_coulomb_pair_lb hγ_lo hγ_hi hf'_c1 hf'_pos hf'_int hE' hI' hM₀ hM₁ hE₀
+    exact soft_coulomb_pair_lb hγ_hi hf'_c1 hf'_pos hf'_int hE' hM₀ hM₁ hE₀
       (hmass_f' ▸ hM_hi) (hE_f' ▸ hE_le) (by rwa [← hh'_eq, hmass_h'])
       (by rwa [← hh'_eq, hmass_h'])
       hu_le' i j hij hcov_off hS_lo (hpair_dom i j)
   -- Sum over all 6 ordered pairs (i, j) with i ≠ j
-  have h01 := hpair_lb 0 1 (by decide)
-  have h02 := hpair_lb 0 2 (by decide)
-  have h10 := hpair_lb 1 0 (by decide)
-  have h12 := hpair_lb 1 2 (by decide)
-  have h20 := hpair_lb 2 0 (by decide)
-  have h21 := hpair_lb 2 1 (by decide)
-  have hfish_sum : (∫ v : V3, ω v * f' v * g' v 0 ^ 2) +
-      (∫ v : V3, ω v * f' v * g' v 1 ^ 2) +
-      (∫ v : V3, ω v * f' v * g' v 2 ^ 2) = weightedFisherInfo γ f' := by
-    have hci : ∀ j : Fin 3, Integrable fun v : V3 => ω v * f' v * g' v j ^ 2 := fun j =>
-      hI'.mono'
-        (((contDiff_one_add_norm_sq_rpow _).continuous.mul hf'_c1.continuous).mul
-          (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp
-            (continuous_gradient_log hf'_c1 hf'_pos)).pow 2)).aestronglyMeasurable
-        (ae_of_all _ fun v => by
-          rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (Real.rpow_nonneg (by positivity) _) (hf'_pos v).le) (sq_nonneg _)),
-            mul_assoc,
-            show f' v * g' v j ^ 2 = gradient f' v j ^ 2 / f' v by
-              simp [g', gradient_log_eq (hf'_c1.differentiable one_ne_zero v) (hf'_pos v).ne',
-                div_eq_inv_mul]; field_simp]
-          have : gradient f' v j ^ 2 ≤ ‖gradient f' v‖ ^ 2 := by
-            rw [← sq_abs]
-            exact pow_le_pow_left₀ (abs_nonneg _)
-              (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (gradient f' v) j) 2
-          exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right this (hf'_pos v).le)
-            (Real.rpow_nonneg (by positivity) _))
-    rw [← integral_add (f := fun v : V3 => ω v * f' v * g' v 0 ^ 2)
-        (g := fun v : V3 => ω v * f' v * g' v 1 ^ 2) (hci 0) (hci 1),
-      ← integral_add (f := fun v : V3 => ω v * f' v * g' v 0 ^ 2 + ω v * f' v * g' v 1 ^ 2)
-        (g := fun v : V3 => ω v * f' v * g' v 2 ^ 2) ((hci 0).add (hci 1)) (hci 2)]
-    refine integral_congr_ae (ae_of_all _ fun v => ?_)
-    dsimp only
+  have h01 := (hpair_lb 0 1 (by decide)).2
+  have h02 := (hpair_lb 0 2 (by decide)).2
+  have h10 := (hpair_lb 1 0 (by decide)).2
+  have h12 := (hpair_lb 1 2 (by decide)).2
+  have h20 := (hpair_lb 2 0 (by decide)).2
+  have h21 := (hpair_lb 2 1 (by decide)).2
+  have hci : ∀ j : Fin 3, Integrable fun v : V3 => ω v * f' v * g' v j ^ 2 := fun j =>
+    match j with
+    | 0 => (hpair_lb 1 0 (by decide)).1
+    | 1 => (hpair_lb 0 1 (by decide)).1
+    | 2 => (hpair_lb 0 2 (by decide)).1
+  have hI'_eq : ∀ v : V3,
+      ω v * f' v * g' v 0 ^ 2 + ω v * f' v * g' v 1 ^ 2 + ω v * f' v * g' v 2 ^ 2 =
+        ω v * (‖gradient f' v‖ ^ 2 / f' v) := fun v => by
     have hsum : g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2 = ‖g' v‖ ^ 2 := by
       rw [norm_sq_eq_sum, Fin.sum_univ_three]
     rw [show ω v * f' v * g' v 0 ^ 2 + ω v * f' v * g' v 1 ^ 2 + ω v * f' v * g' v 2 ^ 2 =
         ω v * (f' v * (g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2)) by ring, hsum,
       ← norm_sq_gradient_div_eq_mul_log (hf'_c1.differentiable one_ne_zero v) (hf'_pos v)]
+  have hI' : Integrable fun v : V3 => ω v * (‖gradient f' v‖ ^ 2 / f' v) :=
+    (((hci 0).add (hci 1)).add (hci 2)).congr (ae_of_all _ hI'_eq)
+  have hI : Integrable fun v : V3 => (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v) := by
+    have hO_symm : MeasurePreserving eO.symm volume volume := O.symm.measurePreserving
+    have hcomp := (hO_symm.integrable_comp_emb O.symm.toHomeomorph.measurableEmbedding).2 hI'
+    refine hcomp.congr (ae_of_all _ fun v => ?_)
+    change (1 + ‖O.symm v‖ ^ 2) ^ (γ / 2) *
+        (‖gradient (fun z => f (O z)) (O.symm v)‖ ^ 2 / f (O (O.symm v))) =
+      (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v)
+    rw [gradient_comp_linearIsometryEquiv, O.symm.norm_map, O.symm.norm_map, O.apply_symm_apply]
+  have hfish_sum : (∫ v : V3, ω v * f' v * g' v 0 ^ 2) +
+      (∫ v : V3, ω v * f' v * g' v 1 ^ 2) +
+      (∫ v : V3, ω v * f' v * g' v 2 ^ 2) = weightedFisherInfo γ f' := by
+    rw [← integral_add (f := fun v : V3 => ω v * f' v * g' v 0 ^ 2)
+        (g := fun v : V3 => ω v * f' v * g' v 1 ^ 2) (hci 0) (hci 1),
+      ← integral_add (f := fun v : V3 => ω v * f' v * g' v 0 ^ 2 + ω v * f' v * g' v 1 ^ 2)
+        (g := fun v : V3 => ω v * f' v * g' v 2 ^ 2) ((hci 0).add (hci 1)) (hci 2)]
+    exact integral_congr_ae (ae_of_all _ hI'_eq)
   have hsum_dom : (∫ p : V3 × V3, ω p.1 * f' p.1 * (η p.2 * f' p.2) *
         crossComp (p.1 - p.2) (g' p.1 - g' p.2) 0 1 ^ 2) +
       (∫ p : V3 × V3, ω p.1 * f' p.1 * (η p.2 * f' p.2) *
@@ -868,6 +850,7 @@ theorem dv_fisher_coercivity_soft_coulomb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_h
       2⁻¹ * ∫ p : V3 × V3, landauDissipationDensity γ f' p by
         rw [← mul_assoc, hcoef_rhs], mul_sub] at hmul
   rw [← hW_eq, ← hD_eq]
+  refine ⟨hI, ?_⟩
   unfold landauEntropyDissipation softCoercivityC1 softCoercivityC2
   dsimp only [mMin, sMin, uMax, cLin, cQuad, Bmax, Amax] at hmul ⊢
   linarith only [hmul]
@@ -1037,16 +1020,19 @@ theorem landau_dissipation_eq_convolved_sub_drift {γ : ℝ} (hγ : 0 ≤ γ)
           (EuclideanSpace.single j 1) = _
         rw [hd]
         simp
-      have hibp := integral_mul_partial_eq_neg hφ_c1 hf j (hprod_a v i j)
-        (hw_int.congr (ae_of_all _ fun w => by
-          dsimp only
-          rw [partial_eq_gradient_coord (hf.differentiable one_ne_zero) j w]))
+      have hibp := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
         ((hda_f v i j).neg.congr (ae_of_all _ fun w => by
           change -(fderiv ℝ (fun z : V3 => landauMatrix γ z i j) (v - w)
               (EuclideanSpace.single j 1) * f w) =
             fderiv ℝ (fun z : V3 => landauMatrix γ (v - z) i j) w
               (EuclideanSpace.single j 1) * f w
           rw [hfd w]; ring))
+        (hw_int.congr (ae_of_all _ fun w => by
+          dsimp only
+          rw [partial_eq_gradient_coord (hf.differentiable one_ne_zero) j w]))
+        (hprod_a v i j)
+        (fun w _ => hφ_c1.differentiable one_ne_zero w)
+        (fun w _ => hf.differentiable one_ne_zero w)
       simp_rw [partial_eq_gradient_coord (hf.differentiable one_ne_zero) j, hfd, neg_mul,
         integral_neg, neg_neg] at hibp
       exact hibp
@@ -1120,11 +1106,14 @@ theorem landau_dissipation_eq_convolved_sub_drift {γ : ℝ} (hγ : 0 ≤ γ)
         (EuclideanSpace.single i 1) = _
       rw [hd]
       simp
-    have hibp := integral_mul_partial_eq_neg hφ_c1 hf i (hprod_b w i)
+    have hibp := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+      ((hdb_f w i).congr (ae_of_all _ fun v => by dsimp only; rw [hfd v]))
       (hw_int.congr (ae_of_all _ fun v => by
         dsimp only
         rw [partial_eq_gradient_coord (hf.differentiable one_ne_zero) i v]))
-      ((hdb_f w i).congr (ae_of_all _ fun v => by dsimp only; rw [hfd v]))
+      (hprod_b w i)
+      (fun v _ => hφ_c1.differentiable one_ne_zero v)
+      (fun v _ => hf.differentiable one_ne_zero v)
     simp_rw [partial_eq_gradient_coord (hf.differentiable one_ne_zero) i, hfd] at hibp
     have hlhs : ∫ v : V3, gradient f v i * (landauDrift γ (v - w) i * f w) =
         f w * ∫ v : V3, landauDrift γ (v - w) i * gradient f v i := by
@@ -1146,12 +1135,12 @@ theorem landau_dissipation_eq_convolved_sub_drift {γ : ℝ} (hγ : 0 ≤ γ)
   rw [integral_congr_ae hsum_drift, integral_const_mul]
 
 /-- **Desvillettes–Villani (2000) coercive weighted Fisher-information lower bound for hard
-potentials (`γ ∈ [0, 1]`).** -/
+potentials (`γ ∈ [0, 1]`).** Proves both finiteness of the weighted Fisher information integrand
+and the coercive lower bound, using the Bochner form `dv_matrix_coercivity_isotropic` (`hconv`). -/
 theorem dv_fisher_coercivity_hard {γ : ℝ} (hγ_lo : 0 ≤ γ) (hγ_hi : γ ≤ 1)
     {f : V3 → ℝ} (hf : ContDiff ℝ 1 f) (hpos : ∀ v, 0 < f v)
     (hf_int : Integrable f) (hE : Integrable fun v : V3 => ‖v‖ ^ 2 * f v)
     (hH : Integrable fun v : V3 => f v * Real.log (f v))
-    (hI : Integrable fun v : V3 => (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v))
     {M₀ M₁ E₀ H₀ : ℝ} (hM₀ : 0 < M₀) (hE₀ : 0 ≤ E₀)
     (hM_le : M₀ ≤ mass f) (hM_hi : mass f ≤ M₁) (hE_le : energy f ≤ E₀) (hH_le : entropy f ≤ H₀)
     (hconv : ∀ v : V3, Integrable fun w : V3 =>
@@ -1188,17 +1177,14 @@ theorem dv_fisher_coercivity_hard {γ : ℝ} (hγ_lo : 0 ≤ γ) (hγ_hi : γ �
         fderiv ℝ (fun z : V3 => landauDrift γ z i) (p.1 - p.2)
           (EuclideanSpace.single i 1) * (f p.1 * f p.2))
     (hpow_int : Integrable fun p : V3 × V3 => ‖p.1 - p.2‖ ^ γ * (f p.1 * f p.2)) :
-    dvCoercivityConst M₀ E₀ H₀ γ * weightedFisherInfo γ f -
-        2 * (γ + 3) * (M₁ ^ 2 + 4 * M₁ * E₀) ≤
-      landauEntropyDissipation γ f := by
-  have hiden := landau_dissipation_eq_convolved_sub_drift hγ_lo hf hpos hdiag hcross
-    hprod_a hda_f hprod_b hdb_f hcross_entry hcross_da hdrift_entry hdb_p
-  rw [hiden]
-  have h1 : dvCoercivityConst M₀ E₀ H₀ γ * weightedFisherInfo γ f ≤
-      ∫ v : V3, f v * convolvedLandauQuadForm γ f v (gradient (fun z => Real.log (f z)) v) := by
-    unfold weightedFisherInfo
-    rw [← integral_const_mul]
-    refine integral_mono (hI.const_mul _) hconv_v fun v => ?_
+    Integrable (fun v : V3 => (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v)) ∧
+      dvCoercivityConst M₀ E₀ H₀ γ * weightedFisherInfo γ f -
+          2 * (γ + 3) * (M₁ ^ 2 + 4 * M₁ * E₀) ≤
+        landauEntropyDissipation γ f := by
+  have hpt : ∀ v : V3,
+      dvCoercivityConst M₀ E₀ H₀ γ * ((1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v)) ≤
+        f v * convolvedLandauQuadForm γ f v (gradient (fun z => Real.log (f z)) v) := by
+    intro v
     have hprop4 := dv_matrix_coercivity_isotropic γ (fun w => (hpos w).le) hf_int hE hH
       hM₀ hE₀ hM_le hE_le hH_le v (gradient (fun z => Real.log (f z)) v) (hconv v)
     have hwt : (1 + ‖v‖ ^ 2) ^ (γ / 2) ≤ (1 + ‖v‖) ^ γ := by
@@ -1219,6 +1205,27 @@ theorem dv_fisher_coercivity_hard {γ : ℝ} (hγ_lo : 0 ≤ γ) (hγ_hi : γ �
             ‖gradient (fun z => Real.log (f z)) v‖ ^ 2) := by ring
       _ ≤ f v * convolvedLandauQuadForm γ f v (gradient (fun z => Real.log (f z)) v) :=
           mul_le_mul_of_nonneg_left hprop4 (hpos v).le
+  have hI : Integrable fun v : V3 =>
+      (1 + ‖v‖ ^ 2) ^ (γ / 2) * (‖gradient f v‖ ^ 2 / f v) := by
+    have hcpos := dvCoercivityConst_pos (M₀ := M₀) (E₀ := E₀) (H₀ := H₀) (γ := γ) hM₀
+    refine (hconv_v.const_mul (dvCoercivityConst M₀ E₀ H₀ γ)⁻¹).mono' ?_ (ae_of_all _ fun v => ?_)
+    · have hgc : Continuous (gradient f) :=
+        (InnerProductSpace.toDual ℝ V3).symm.continuous.comp (hf.continuous_fderiv one_ne_zero)
+      exact ((contDiff_one_add_norm_sq_rpow (γ / 2)).continuous.mul
+        ((hgc.norm.pow 2).div hf.continuous fun v => (hpos v).ne')).aestronglyMeasurable
+    · rw [Real.norm_of_nonneg (mul_nonneg (Real.rpow_nonneg (by positivity) _)
+        (div_nonneg (sq_nonneg _) (hpos v).le))]
+      have := mul_le_mul_of_nonneg_left (hpt v) (inv_nonneg.2 hcpos.le)
+      rwa [← mul_assoc, inv_mul_cancel₀ hcpos.ne', one_mul] at this
+  refine ⟨hI, ?_⟩
+  have hiden := landau_dissipation_eq_convolved_sub_drift hγ_lo hf hpos hdiag hcross
+    hprod_a hda_f hprod_b hdb_f hcross_entry hcross_da hdrift_entry hdb_p
+  rw [hiden]
+  have h1 : dvCoercivityConst M₀ E₀ H₀ γ * weightedFisherInfo γ f ≤
+      ∫ v : V3, f v * convolvedLandauQuadForm γ f v (gradient (fun z => Real.log (f z)) v) := by
+    unfold weightedFisherInfo
+    rw [← integral_const_mul]
+    exact integral_mono (hI.const_mul _) hconv_v hpt
   have h2 : ∫ p : V3 × V3, ‖p.1 - p.2‖ ^ γ * (f p.1 * f p.2) ≤ M₁ ^ 2 + 4 * M₁ * E₀ := by
     have hdom_int : Integrable fun p : V3 × V3 =>
         f p.1 * f p.2 + 2 * ((‖p.1‖ ^ 2 * f p.1) * f p.2) + 2 * (f p.1 * (‖p.2‖ ^ 2 * f p.2)) :=
@@ -1269,7 +1276,7 @@ theorem dv_fisher_coercivity_hard {γ : ℝ} (hγ_lo : 0 ≤ γ) (hγ_hi : γ �
   have hc0 : 0 ≤ 2 * (γ + 3) := by linarith
   nlinarith
 
-/-! ### Sharp zero-deficit coercivity for Maxwell molecules (`γ = 0`) -/
+/-! ### Zero-deficit coercivity for Maxwell molecules (`γ = 0`) -/
 
 /-- For a positive `C¹` density with finite second moment and finite Fisher information,
 `∫ (v_j - u_j) ∂_j f(v) dv = -mass f`. -/
@@ -1313,10 +1320,15 @@ theorem integral_centered_coord_mul_partial_eq_neg {f : V3 → ℝ}
     intro v
     have hd := ((hasFDerivAt_coord j v).sub_const (u j)).fderiv
     rw [hd]; simp
-  have hibp := integral_mul_partial_eq_neg ((EuclideanSpace.proj (𝕜 := ℝ) j).contDiff.sub contDiff_const)
-    hf j hprod h1 (hf_int.congr (ae_of_all _ fun v => by
+  have hibp := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+    (hf_int.congr (ae_of_all _ fun v => by
       change f v = fderiv ℝ (fun z : V3 => z j - u j) v (EuclideanSpace.single j 1) * f v
       rw [hfd v, one_mul]))
+    h1
+    hprod
+    (fun v _ => ((EuclideanSpace.proj (𝕜 := ℝ) j).contDiff.sub contDiff_const).differentiable
+      one_ne_zero v)
+    (fun v _ => hf.differentiable one_ne_zero v)
   change ∫ v : V3, (v j - u j) * fderiv ℝ f v (EuclideanSpace.single j 1) =
     -∫ v : V3, fderiv ℝ (fun z : V3 => z j - u j) v (EuclideanSpace.single j 1) * f v at hibp
   simp_rw [hfd, one_mul] at hibp
@@ -1923,6 +1935,132 @@ private lemma maxwell_cutoff_tendsto {f' : V3 → ℝ} {u v : V3} {m : ℝ} {lam
   rw [hlim_eq] at ht
   exact ht
 
+/-- Pointwise radial-cutoff Cauchy–Schwarz bound for a Maxwell-molecule cross component. -/
+private lemma maxwell_pt_cs {f' : V3 → ℝ} {u : V3} {m : ℝ} {lam : Fin 3 → ℝ}
+    {i j : Fin 3}
+    (hf'_c1 : ContDiff ℝ 1 f') (hf'_pos : ∀ w, 0 < f' w)
+    (hf'_int : Integrable f') (hE' : Integrable fun w : V3 => ‖w‖ ^ 2 * f' w)
+    (hmass' : mass f' = m)
+    (hmean_zero : ∀ k : Fin 3, ∫ w : V3, (w k - u k) * f' w = 0)
+    (hdiag : ∀ k : Fin 3, ∫ w : V3, (w k - u k) ^ 2 * f' w = m * lam k)
+    (hcov_off : ∀ a b : Fin 3, a ≠ b → ∫ w : V3, (w a - u a) * (w b - u b) * f' w = 0)
+    (hij : i ≠ j)
+    (v : V3)
+    (hqint : Integrable (fun w : V3 =>
+      f' w * crossComp (v - w)
+        (gradient (fun z => Real.log (f' z)) v - gradient (fun z => Real.log (f' z)) w) i j ^ 2)) :
+    (-m * lam i * gradient (fun z => Real.log (f' z)) v j - m * (v j - u j)) ^ 2 ≤
+      m * lam i * ∫ w : V3, f' w * crossComp (v - w)
+        (gradient (fun z => Real.log (f' z)) v - gradient (fun z => Real.log (f' z)) w) i j ^ 2 := by
+  let g' : V3 → V3 := gradient (fun z => Real.log (f' z))
+  have hlogc := continuous_gradient_log hf'_c1 hf'_pos
+  set B := ∫ w : V3, f' w * crossComp (v - w) (g' v - g' w) i j ^ 2
+  have hB_nn : 0 ≤ B := integral_nonneg fun w => mul_nonneg (hf'_pos w).le (sq_nonneg _)
+  let Aseq : ℕ → ℝ := fun n =>
+    ∫ w : V3, f' w * radialCutoff ((n : ℝ) + 1) w * (w i - u i) *
+      crossComp (v - w) (g' v - g' w) i j
+  have hA_le : ∀ n : ℕ, Aseq n ^ 2 ≤ m * lam i * B := by
+    intro n
+    let χ : V3 → ℝ := radialCutoff ((n : ℝ) + 1)
+    have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    have hsq_orig : Integrable fun w : V3 => (w i - u i) ^ 2 * f' w := by
+      simpa [sq] using integrable_centered_prod (fun w => (hf'_pos w).le) hf'_int hE' u i i
+    have hsq_n : Integrable fun w : V3 => f' w * (χ w * (w i - u i)) ^ 2 := by
+      refine hsq_orig.mono'
+        (hf'_c1.continuous.mul (((isC1TestOn_radialCutoff hR).1.continuous.mul
+          ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.sub continuous_const)).pow 2)).aestronglyMeasurable
+        (ae_of_all _ fun w => ?_)
+      rw [Real.norm_of_nonneg (mul_nonneg (hf'_pos w).le (sq_nonneg _))]
+      have hχ0 := radialCutoff_nonneg ((n : ℝ) + 1) w
+      have hχ1 := radialCutoff_le_one ((n : ℝ) + 1) w
+      have hχsq : χ w ^ 2 ≤ 1 := by nlinarith only [hχ0, hχ1]
+      calc f' w * (χ w * (w i - u i)) ^ 2
+          = χ w ^ 2 * ((w i - u i) ^ 2 * f' w) := by ring
+        _ ≤ 1 * ((w i - u i) ^ 2 * f' w) :=
+            mul_le_mul_of_nonneg_right hχsq (mul_nonneg (sq_nonneg _) (hf'_pos w).le)
+        _ = (w i - u i) ^ 2 * f' w := one_mul _
+    have hcc_cont : Continuous fun w : V3 => crossComp (v - w) (g' v - g' w) i j :=
+      (continuous_crossComp_of_continuous hlogc i j).comp (continuous_const.prodMk continuous_id)
+    have hprod_n : Integrable fun w : V3 => f' w * χ w * (w i - u i) *
+        crossComp (v - w) (g' v - g' w) i j := by
+      refine (hsq_n.add hqint).mono'
+        ((((hf'_c1.continuous.mul (isC1TestOn_radialCutoff hR).1.continuous).mul
+          ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.sub continuous_const)).mul
+          hcc_cont)).aestronglyMeasurable
+        (ae_of_all _ fun w => ?_)
+      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_pos (hf'_pos w)]
+      simp only [Pi.add_apply]
+      set a := |χ w| * |w i - u i|
+      set b := |crossComp (v - w) (g' v - g' w) i j|
+      have ham : a * b ≤ a ^ 2 + b ^ 2 := by
+        have hs : 0 ≤ (a - b) ^ 2 := sq_nonneg _
+        have ha : 0 ≤ a ^ 2 := sq_nonneg _
+        have hb : 0 ≤ b ^ 2 := sq_nonneg _
+        linarith only [hs, ha, hb]
+      have ha2 : a ^ 2 = (χ w * (w i - u i)) ^ 2 := by
+        simp only [a, mul_pow, sq_abs]
+      have hb2 : b ^ 2 = crossComp (v - w) (g' v - g' w) i j ^ 2 := sq_abs _
+      calc f' w * |χ w| * |w i - u i| * b
+          = f' w * (a * b) := by simp only [a]; ring
+        _ ≤ f' w * (a ^ 2 + b ^ 2) := mul_le_mul_of_nonneg_left ham (hf'_pos w).le
+        _ = f' w * (χ w * (w i - u i)) ^ 2 + f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 := by
+            rw [ha2, hb2]; ring
+    set Sn := ∫ w : V3, f' w * (χ w * (w i - u i)) ^ 2
+    have hSn_le : Sn ≤ m * lam i := by
+      rw [← hdiag i]
+      refine integral_mono hsq_n hsq_orig fun w => ?_
+      have hχ0 := radialCutoff_nonneg ((n : ℝ) + 1) w
+      have hχ1 := radialCutoff_le_one ((n : ℝ) + 1) w
+      have hχsq : χ w ^ 2 ≤ 1 := by nlinarith only [hχ0, hχ1]
+      calc f' w * (χ w * (w i - u i)) ^ 2
+          = χ w ^ 2 * ((w i - u i) ^ 2 * f' w) := by ring
+        _ ≤ 1 * ((w i - u i) ^ 2 * f' w) :=
+            mul_le_mul_of_nonneg_right hχsq (mul_nonneg (sq_nonneg _) (hf'_pos w).le)
+        _ = (w i - u i) ^ 2 * f' w := one_mul _
+    have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * Sn + 2 * t * Aseq n + B := by
+      intro t
+      have hnn : 0 ≤ ∫ w : V3, f' w * (t * (χ w * (w i - u i)) +
+          crossComp (v - w) (g' v - g' w) i j) ^ 2 :=
+        integral_nonneg fun w => mul_nonneg (hf'_pos w).le (sq_nonneg _)
+      have hexp : (fun w : V3 => f' w * (t * (χ w * (w i - u i)) +
+          crossComp (v - w) (g' v - g' w) i j) ^ 2) = fun w : V3 =>
+          t ^ 2 * (f' w * (χ w * (w i - u i)) ^ 2) +
+            2 * t * (f' w * χ w * (w i - u i) * crossComp (v - w) (g' v - g' w) i j) +
+            f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 := by ext w; ring
+      rw [hexp,
+        integral_add
+          (f := fun w => t ^ 2 * (f' w * (χ w * (w i - u i)) ^ 2) +
+            2 * t * (f' w * χ w * (w i - u i) * crossComp (v - w) (g' v - g' w) i j))
+          (g := fun w => f' w * crossComp (v - w) (g' v - g' w) i j ^ 2)
+          ((hsq_n.const_mul _).add (hprod_n.const_mul _)) hqint,
+        integral_add
+          (f := fun w => t ^ 2 * (f' w * (χ w * (w i - u i)) ^ 2))
+          (g := fun w => 2 * t * (f' w * χ w * (w i - u i) * crossComp (v - w) (g' v - g' w) i j))
+          (hsq_n.const_mul _) (hprod_n.const_mul _),
+        integral_const_mul, integral_const_mul] at hnn
+      exact hnn
+    have hdisc : Aseq n ^ 2 ≤ Sn * B := by
+      by_cases hSn0 : Sn = 0
+      · have hA0 : Aseq n = 0 := by
+          by_contra hne
+          have := hquad (-(B + 1) / (2 * Aseq n))
+          rw [hSn0] at this
+          have hsimp : (-(B + 1) / (2 * Aseq n)) ^ 2 * 0 +
+              2 * (-(B + 1) / (2 * Aseq n)) * Aseq n + B = -1 := by
+            field_simp [hne]; ring
+          rw [hsimp] at this
+          linarith only [this]
+        simp [hA0, hSn0]
+      · have hSn_pos : 0 < Sn := lt_of_le_of_ne
+          (integral_nonneg fun w => mul_nonneg (hf'_pos w).le (sq_nonneg _)) (Ne.symm hSn0)
+        have ht := hquad (-Aseq n / Sn)
+        have := mul_le_mul_of_nonneg_left ht hSn_pos.le
+        field_simp at this; linarith only [this]
+    exact hdisc.trans (mul_le_mul_of_nonneg_right hSn_le hB_nn)
+  have hA_lim := maxwell_cutoff_tendsto (v := v) hf'_c1 hf'_pos hf'_int hE' hmass'
+    hmean_zero hdiag hcov_off hij
+  exact le_of_tendsto (hA_lim.pow 2) (Eventually.of_forall hA_le)
+
 /-- Pairwise off-diagonal lower bound for the Maxwell-molecule (`γ = 0`) Landau dissipation,
 using radial cutoff Cauchy–Schwarz and integration by parts (no 4th moment required). -/
 private lemma maxwell_pair_lb {f' : V3 → ℝ} {u : V3} {m : ℝ} {lam : Fin 3 → ℝ}
@@ -1948,117 +2086,7 @@ private lemma maxwell_pair_lb {f' : V3 → ℝ} {u : V3} {m : ℝ} {lam : Fin 3 
           gradient (fun z => Real.log (f' z)) p.2) i j ^ 2 := by
   let g' : V3 → V3 := gradient (fun z => Real.log (f' z))
   have hlogc := continuous_gradient_log hf'_c1 hf'_pos
-  have hpt_cs : ∀ v : V3,
-      Integrable (fun w : V3 => f' w * crossComp (v - w) (g' v - g' w) i j ^ 2) →
-      (-m * lam i * g' v j - m * (v j - u j)) ^ 2 ≤
-        m * lam i * ∫ w : V3, f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 := by
-    intro v hqint
-    set B := ∫ w : V3, f' w * crossComp (v - w) (g' v - g' w) i j ^ 2
-    have hB_nn : 0 ≤ B := integral_nonneg fun w => mul_nonneg (hf'_pos w).le (sq_nonneg _)
-    let Aseq : ℕ → ℝ := fun n =>
-      ∫ w : V3, f' w * radialCutoff ((n : ℝ) + 1) w * (w i - u i) *
-        crossComp (v - w) (g' v - g' w) i j
-    have hA_le : ∀ n : ℕ, Aseq n ^ 2 ≤ m * lam i * B := by
-      intro n
-      let χ : V3 → ℝ := radialCutoff ((n : ℝ) + 1)
-      have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-      have hsq_orig : Integrable fun w : V3 => (w i - u i) ^ 2 * f' w := by
-        simpa [sq] using integrable_centered_prod (fun w => (hf'_pos w).le) hf'_int hE' u i i
-      have hsq_n : Integrable fun w : V3 => f' w * (χ w * (w i - u i)) ^ 2 := by
-        refine hsq_orig.mono'
-          (hf'_c1.continuous.mul (((isC1TestOn_radialCutoff hR).1.continuous.mul
-            ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.sub continuous_const)).pow 2)).aestronglyMeasurable
-          (ae_of_all _ fun w => ?_)
-        rw [Real.norm_of_nonneg (mul_nonneg (hf'_pos w).le (sq_nonneg _))]
-        have hχ0 := radialCutoff_nonneg ((n : ℝ) + 1) w
-        have hχ1 := radialCutoff_le_one ((n : ℝ) + 1) w
-        have hχsq : χ w ^ 2 ≤ 1 := by nlinarith only [hχ0, hχ1]
-        calc f' w * (χ w * (w i - u i)) ^ 2
-            = χ w ^ 2 * ((w i - u i) ^ 2 * f' w) := by ring
-          _ ≤ 1 * ((w i - u i) ^ 2 * f' w) :=
-              mul_le_mul_of_nonneg_right hχsq (mul_nonneg (sq_nonneg _) (hf'_pos w).le)
-          _ = (w i - u i) ^ 2 * f' w := one_mul _
-      have hcc_cont : Continuous fun w : V3 => crossComp (v - w) (g' v - g' w) i j :=
-        (continuous_crossComp_of_continuous hlogc i j).comp (continuous_const.prodMk continuous_id)
-      have hprod_n : Integrable fun w : V3 => f' w * χ w * (w i - u i) *
-          crossComp (v - w) (g' v - g' w) i j := by
-        refine (hsq_n.add hqint).mono'
-          ((((hf'_c1.continuous.mul (isC1TestOn_radialCutoff hR).1.continuous).mul
-            ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.sub continuous_const)).mul
-            hcc_cont)).aestronglyMeasurable
-          (ae_of_all _ fun w => ?_)
-        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_pos (hf'_pos w)]
-        simp only [Pi.add_apply]
-        set a := |χ w| * |w i - u i|
-        set b := |crossComp (v - w) (g' v - g' w) i j|
-        have ham : a * b ≤ a ^ 2 + b ^ 2 := by
-          have hs : 0 ≤ (a - b) ^ 2 := sq_nonneg _
-          have ha : 0 ≤ a ^ 2 := sq_nonneg _
-          have hb : 0 ≤ b ^ 2 := sq_nonneg _
-          linarith only [hs, ha, hb]
-        have ha2 : a ^ 2 = (χ w * (w i - u i)) ^ 2 := by
-          simp only [a, mul_pow, sq_abs]
-        have hb2 : b ^ 2 = crossComp (v - w) (g' v - g' w) i j ^ 2 := sq_abs _
-        calc f' w * |χ w| * |w i - u i| * b
-            = f' w * (a * b) := by simp only [a]; ring
-          _ ≤ f' w * (a ^ 2 + b ^ 2) := mul_le_mul_of_nonneg_left ham (hf'_pos w).le
-          _ = f' w * (χ w * (w i - u i)) ^ 2 + f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 := by
-              rw [ha2, hb2]; ring
-      set Sn := ∫ w : V3, f' w * (χ w * (w i - u i)) ^ 2
-      have hSn_le : Sn ≤ m * lam i := by
-        rw [← hdiag i]
-        refine integral_mono hsq_n hsq_orig fun w => ?_
-        have hχ0 := radialCutoff_nonneg ((n : ℝ) + 1) w
-        have hχ1 := radialCutoff_le_one ((n : ℝ) + 1) w
-        have hχsq : χ w ^ 2 ≤ 1 := by nlinarith only [hχ0, hχ1]
-        calc f' w * (χ w * (w i - u i)) ^ 2
-            = χ w ^ 2 * ((w i - u i) ^ 2 * f' w) := by ring
-          _ ≤ 1 * ((w i - u i) ^ 2 * f' w) :=
-              mul_le_mul_of_nonneg_right hχsq (mul_nonneg (sq_nonneg _) (hf'_pos w).le)
-          _ = (w i - u i) ^ 2 * f' w := one_mul _
-      have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * Sn + 2 * t * Aseq n + B := by
-        intro t
-        have hnn : 0 ≤ ∫ w : V3, f' w * (t * (χ w * (w i - u i)) +
-            crossComp (v - w) (g' v - g' w) i j) ^ 2 :=
-          integral_nonneg fun w => mul_nonneg (hf'_pos w).le (sq_nonneg _)
-        have hexp : (fun w : V3 => f' w * (t * (χ w * (w i - u i)) +
-            crossComp (v - w) (g' v - g' w) i j) ^ 2) = fun w : V3 =>
-            t ^ 2 * (f' w * (χ w * (w i - u i)) ^ 2) +
-              2 * t * (f' w * χ w * (w i - u i) * crossComp (v - w) (g' v - g' w) i j) +
-              f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 := by ext w; ring
-        rw [hexp,
-          integral_add
-            (f := fun w => t ^ 2 * (f' w * (χ w * (w i - u i)) ^ 2) +
-              2 * t * (f' w * χ w * (w i - u i) * crossComp (v - w) (g' v - g' w) i j))
-            (g := fun w => f' w * crossComp (v - w) (g' v - g' w) i j ^ 2)
-            ((hsq_n.const_mul _).add (hprod_n.const_mul _)) hqint,
-          integral_add
-            (f := fun w => t ^ 2 * (f' w * (χ w * (w i - u i)) ^ 2))
-            (g := fun w => 2 * t * (f' w * χ w * (w i - u i) * crossComp (v - w) (g' v - g' w) i j))
-            (hsq_n.const_mul _) (hprod_n.const_mul _),
-          integral_const_mul, integral_const_mul] at hnn
-        exact hnn
-      have hdisc : Aseq n ^ 2 ≤ Sn * B := by
-        by_cases hSn0 : Sn = 0
-        · have hA0 : Aseq n = 0 := by
-            by_contra hne
-            have := hquad (-(B + 1) / (2 * Aseq n))
-            rw [hSn0] at this
-            have hsimp : (-(B + 1) / (2 * Aseq n)) ^ 2 * 0 +
-                2 * (-(B + 1) / (2 * Aseq n)) * Aseq n + B = -1 := by
-              field_simp [hne]; ring
-            rw [hsimp] at this
-            linarith only [this]
-          simp [hA0, hSn0]
-        · have hSn_pos : 0 < Sn := lt_of_le_of_ne
-            (integral_nonneg fun w => mul_nonneg (hf'_pos w).le (sq_nonneg _)) (Ne.symm hSn0)
-          have ht := hquad (-Aseq n / Sn)
-          have := mul_le_mul_of_nonneg_left ht hSn_pos.le
-          field_simp at this; linarith only [this]
-      exact hdisc.trans (mul_le_mul_of_nonneg_right hSn_le hB_nn)
-    have hA_lim := maxwell_cutoff_tendsto (v := v) hf'_c1 hf'_pos hf'_int hE' hmass'
-      hmean_zero hdiag hcov_off hij
-    exact le_of_tendsto (hA_lim.pow 2) (Eventually.of_forall hA_le)
+  have hpt_cs := maxwell_pt_cs hf'_c1 hf'_pos hf'_int hE' hmass' hmean_zero hdiag hcov_off hij
   have hprod_ae := (integrable_prod_iff hpair_dom.aestronglyMeasurable).1 hpair_dom
   have hae_v : ∀ᵐ v : V3 ∂volume,
       Integrable fun w : V3 => f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 := by
@@ -2134,20 +2162,22 @@ private lemma maxwell_pair_lb {f' : V3 → ℝ} {u : V3} {m : ℝ} {lam : Fin 3 
         rw [← integral_const_mul]
         exact integral_congr_ae (ae_of_all _ fun w => by ring)
 
-/-- **Desvillettes–Villani (2000, Part II, Theorem 1): sharp zero-deficit coercivity for Maxwell
+/-- **Desvillettes–Villani (2000, Part II, Theorem 1): zero-deficit coercivity for Maxwell
 molecules (`γ = 0`).** For any positive `C¹` density with `M₀ ≤ mass f ≤ M₁`, `energy f ≤ E₀`,
-and `entropy f ≤ H₀`,
-`(mass f * covEigLower M₀ M₁ E₀ H₀ 0 / 2) * relativeFisherInfo f ≤ landauEntropyDissipation 0 f`. -/
+`entropy f ≤ H₀`, and integrable dissipation density, proves both finiteness of `fisherInfo f`
+and the zero-deficit inequality
+`(mass f * covEigLower M₀ M₁ E₀ H₀ 0 / 2) * relativeFisherInfo f ≤ landauEntropyDissipation 0 f`.
+The coefficient is not claimed optimal (sharp-constant). -/
 theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
     (hf : ContDiff ℝ 1 f) (hpos : ∀ v, 0 < f v)
     (hf_int : Integrable f) (hE : Integrable fun v : V3 => ‖v‖ ^ 2 * f v)
     (hH : Integrable fun v : V3 => f v * Real.log (f v))
-    (hI : Integrable fun v : V3 => ‖gradient f v‖ ^ 2 / f v)
     (hdiss : Integrable (landauDissipationDensity 0 f))
     {M₀ M₁ E₀ H₀ : ℝ} (hM₀ : 0 < M₀) (hM₁ : 0 < M₁) (hE₀ : 0 ≤ E₀)
     (hM_le : M₀ ≤ mass f) (hM_hi : mass f ≤ M₁) (hE_le : energy f ≤ E₀) (hH_le : entropy f ≤ H₀) :
-    2⁻¹ * mass f * covEigLower M₀ M₁ E₀ H₀ 0 * relativeFisherInfo f ≤
-      landauEntropyDissipation 0 f := by
+    Integrable (fun v : V3 => ‖gradient f v‖ ^ 2 / f v) ∧
+      2⁻¹ * mass f * covEigLower M₀ M₁ E₀ H₀ 0 * relativeFisherInfo f ≤
+        landauEntropyDissipation 0 f := by
   have hm_pos : 0 < mass f := lt_of_lt_of_le hM₀ hM_le
   -- Rotate into the eigenbasis of covMatrix f
   let hHmat := covMatrix_isHermitian f
@@ -2167,11 +2197,6 @@ theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
       (ae_of_all _ fun v => by
         change ‖O v‖ ^ 2 * f (O v) = ‖v‖ ^ 2 * f (O v)
         rw [O.norm_map])
-  have hI' : Integrable fun v : V3 => ‖gradient f' v‖ ^ 2 / f' v :=
-    ((hO.integrable_comp_emb O.toHomeomorph.measurableEmbedding).2 hI).congr
-      (ae_of_all _ fun v => by
-        change ‖gradient f (O v)‖ ^ 2 / f (O v) = ‖gradient (fun z => f (O z)) v‖ ^ 2 / f (O v)
-        rw [gradient_comp_linearIsometryEquiv, O.symm.norm_map])
   have hD'_int : Integrable (landauDissipationDensity 0 f') :=
     ((hOO.integrable_comp_emb
       (O.toHomeomorph.prodCongr O.toHomeomorph).measurableEmbedding).2 hdiss).congr
@@ -2255,36 +2280,23 @@ theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
     field_simp
   have hT_pos : 0 < temperature f := by linarith [hlam_pos 0, hlam_pos 1, hlam_pos 2, hsum_lam]
   have hT_lo : cΘ ≤ temperature f := by linarith [hlam_lo 0, hlam_lo 1, hlam_lo 2, hsum_lam]
-  -- Define directional Fisher informations I_j = ∫ f' g'_j²
-  let Idir : Fin 3 → ℝ := fun j => ∫ v : V3, f' v * g' v j ^ 2
-  have hIdir_int : ∀ j : Fin 3, Integrable fun v : V3 => f' v * g' v j ^ 2 := fun j =>
-    hI'.mono'
-      (hf'_c1.continuous.mul (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp
-        (continuous_gradient_log hf'_c1 hf'_pos)).pow 2)).aestronglyMeasurable
-      (ae_of_all _ fun v => by
-        rw [Real.norm_of_nonneg (mul_nonneg (hf'_pos v).le (sq_nonneg _)),
-          show f' v * g' v j ^ 2 = gradient f' v j ^ 2 / f' v by
-            simp [g', gradient_log_eq (hf'_c1.differentiable one_ne_zero v) (hf'_pos v).ne',
-              div_eq_inv_mul]; field_simp]
-        have : gradient f' v j ^ 2 ≤ ‖gradient f' v‖ ^ 2 := by
-          rw [← sq_abs]
-          exact pow_le_pow_left₀ (abs_nonneg _)
-            (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (gradient f' v) j) 2
-        exact div_le_div_of_nonneg_right this (hf'_pos v).le)
-  have hIdir_sum : Idir 0 + Idir 1 + Idir 2 = fisherInfo f := by
-    rw [← hfish']
-    unfold Idir fisherInfo
-    rw [← integral_add (f := fun v : V3 => f' v * g' v 0 ^ 2) (g := fun v : V3 => f' v * g' v 1 ^ 2)
-        (hIdir_int 0) (hIdir_int 1),
-      ← integral_add (f := fun v : V3 => f' v * g' v 0 ^ 2 + f' v * g' v 1 ^ 2)
-        (g := fun v : V3 => f' v * g' v 2 ^ 2) ((hIdir_int 0).add (hIdir_int 1)) (hIdir_int 2)]
-    refine integral_congr_ae (ae_of_all _ fun v => ?_)
-    dsimp only
-    have hsum : g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2 = ‖g' v‖ ^ 2 := by
-      rw [norm_sq_eq_sum, Fin.sum_univ_three]
-    rw [show f' v * g' v 0 ^ 2 + f' v * g' v 1 ^ 2 + f' v * g' v 2 ^ 2 =
-        f' v * (g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2) by ring, hsum,
-      ← norm_sq_gradient_div_eq_mul_log (hf'_c1.differentiable one_ne_zero v) (hf'_pos v)]
+  -- Pairwise cross-component integrability and centered zero-mean
+  have hpair_dom : ∀ i j : Fin 3,
+      Integrable fun p : V3 × V3 => f' p.1 * f' p.2 * crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := by
+    intro i j
+    refine hD'_int.mono'
+      (((hf'_c1.continuous.comp continuous_fst).mul (hf'_c1.continuous.comp continuous_snd)).mul
+        ((continuous_crossComp_of_continuous (continuous_gradient_log hf'_c1 hf'_pos) i j).pow 2)
+        |>.aestronglyMeasurable)
+      (ae_of_all _ fun p => by
+        rw [Real.norm_of_nonneg (mul_nonneg (mul_pos (hf'_pos p.1) (hf'_pos p.2)).le (sq_nonneg _))]
+        unfold landauDissipationDensity
+        rw [landauQuadForm_eq_norm, Real.rpow_zero, one_mul, norm_sq_mul_sub_inner_sq_eq_sum_lt]
+        have hcle := crossComp_sq_le_sum_lt (p.1 - p.2) (g' p.1 - g' p.2) i j
+        have hm := mul_le_mul_of_nonneg_right hcle (mul_pos (hf'_pos p.1) (hf'_pos p.2)).le
+        have hcomm : ∀ a b : ℝ, a * b = b * a := mul_comm
+        rw [hcomm (f' p.1 * f' p.2)]
+        exact hm)
   have hmean_zero : ∀ k : Fin 3, ∫ w : V3, (w k - u k) * f' w = 0 := by
     intro k
     have hc := integrable_coord_mul (fun w => (hf'_pos w).le) hf'_int hE' k
@@ -2298,6 +2310,86 @@ theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
     rw [hu, show (∫ w : V3, f' w) = m from hmass']
     have hne : m ≠ 0 := hm_pos.ne'
     field_simp; ring
+  -- Define directional Fisher informations I_j = ∫ f' g'_j² and prove finiteness from maxwell_pt_cs
+  let Idir : Fin 3 → ℝ := fun j => ∫ v : V3, f' v * g' v j ^ 2
+  have hIdir_int : ∀ j : Fin 3, Integrable fun v : V3 => f' v * g' v j ^ 2 := by
+    intro j
+    let i : Fin 3 := if j = 0 then 1 else 0
+    have hij : i ≠ j := by fin_cases j <;> decide
+    have hprod_ae := (integrable_prod_iff (hpair_dom i j).aestronglyMeasurable).1 (hpair_dom i j)
+    have hsq_int : Integrable fun v : V3 => (v j - u j) ^ 2 * f' v := by
+      simpa [sq] using integrable_centered_prod (fun v => (hf'_pos v).le) hf'_int hE' u j j
+    have hB_int : Integrable fun v : V3 =>
+        ∫ w : V3, f' v * f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 :=
+      (hpair_dom i j).integral_prod_left
+    have hdom_int : Integrable fun v : V3 =>
+        (2 / (m * lam i)) * (∫ w : V3, f' v * f' w * crossComp (v - w) (g' v - g' w) i j ^ 2) +
+          (2 / lam i ^ 2) * ((v j - u j) ^ 2 * f' v) :=
+      (hB_int.const_mul _).add (hsq_int.const_mul _)
+    refine hdom_int.mono'
+      (hf'_c1.continuous.mul (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp
+        (continuous_gradient_log hf'_c1 hf'_pos)).pow 2)).aestronglyMeasurable ?_
+    filter_upwards [hprod_ae.1] with v hv
+    rw [Real.norm_of_nonneg (mul_nonneg (hf'_pos v).le (sq_nonneg _))]
+    have hqint : Integrable fun w : V3 => f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 :=
+      (hv.const_mul (f' v)⁻¹).congr (ae_of_all _ fun w => by
+        dsimp only [g']; have hne : f' v ≠ 0 := (hf'_pos v).ne'; field_simp)
+    have hcs := maxwell_pt_cs hf'_c1 hf'_pos hf'_int hE' hmass' hmean_zero hdiag hcov_off hij v hqint
+    have hB_eq : f' v * ∫ w : V3, f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 =
+        ∫ w : V3, f' v * f' w * crossComp (v - w) (g' v - g' w) i j ^ 2 := by
+      rw [← integral_const_mul]
+      exact integral_congr_ae (ae_of_all _ fun w => by ring)
+    have hquad : (m * lam i) ^ 2 * (g' v j) ^ 2 ≤
+        2 * (-m * lam i * g' v j - m * (v j - u j)) ^ 2 + 2 * m ^ 2 * (v j - u j) ^ 2 := by
+      have hs : 0 ≤ (m * lam i * g' v j + 2 * (m * (v j - u j))) ^ 2 := sq_nonneg _
+      linarith only [hs]
+    have hcomb : (m * lam i) ^ 2 * (f' v * g' v j ^ 2) ≤
+        2 * (m * lam i) * (∫ w : V3, f' v * f' w * crossComp (v - w) (g' v - g' w) i j ^ 2) +
+          2 * m ^ 2 * ((v j - u j) ^ 2 * f' v) := by
+      have h1 := mul_le_mul_of_nonneg_left hquad (hf'_pos v).le
+      have h2 := mul_le_mul_of_nonneg_left hcs (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) (hf'_pos v).le)
+      rw [show 2 * f' v * (m * lam i * ∫ w : V3, f' w * crossComp (v - w) (g' v - g' w) i j ^ 2) =
+          2 * (m * lam i) * (f' v * ∫ w : V3, f' w * crossComp (v - w) (g' v - g' w) i j ^ 2) by
+            ring, hB_eq] at h2
+      linarith only [h1, h2]
+    have hc_pos : 0 < m * lam i := mul_pos hm_pos (hlam_pos i)
+    have hdiv := mul_le_mul_of_nonneg_left hcomb (inv_nonneg.2 (sq_nonneg (m * lam i)))
+    have hne_m : m ≠ 0 := hm_pos.ne'
+    have hne_l : lam i ≠ 0 := (hlam_pos i).ne'
+    have hlhs_eq : ((m * lam i) ^ 2)⁻¹ * ((m * lam i) ^ 2 * (f' v * g' v j ^ 2)) =
+        f' v * g' v j ^ 2 := by field_simp
+    have hrhs_eq : ((m * lam i) ^ 2)⁻¹ *
+        (2 * (m * lam i) * (∫ w : V3, f' v * f' w * crossComp (v - w) (g' v - g' w) i j ^ 2) +
+          2 * m ^ 2 * ((v j - u j) ^ 2 * f' v)) =
+        (2 / (m * lam i)) * (∫ w : V3, f' v * f' w * crossComp (v - w) (g' v - g' w) i j ^ 2) +
+          (2 / lam i ^ 2) * ((v j - u j) ^ 2 * f' v) := by field_simp
+    rw [hlhs_eq, hrhs_eq] at hdiv
+    exact hdiv
+  have hI'_eq : ∀ v : V3,
+      f' v * g' v 0 ^ 2 + f' v * g' v 1 ^ 2 + f' v * g' v 2 ^ 2 = ‖gradient f' v‖ ^ 2 / f' v :=
+    fun v => by
+      have hsum : g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2 = ‖g' v‖ ^ 2 := by
+        rw [norm_sq_eq_sum, Fin.sum_univ_three]
+      rw [show f' v * g' v 0 ^ 2 + f' v * g' v 1 ^ 2 + f' v * g' v 2 ^ 2 =
+          f' v * (g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2) by ring, hsum,
+        ← norm_sq_gradient_div_eq_mul_log (hf'_c1.differentiable one_ne_zero v) (hf'_pos v)]
+  have hI' : Integrable fun v : V3 => ‖gradient f' v‖ ^ 2 / f' v :=
+    (((hIdir_int 0).add (hIdir_int 1)).add (hIdir_int 2)).congr (ae_of_all _ hI'_eq)
+  have hI : Integrable fun v : V3 => ‖gradient f v‖ ^ 2 / f v := by
+    have hO_symm : MeasurePreserving eO.symm volume volume := O.symm.measurePreserving
+    refine ((hO_symm.integrable_comp_emb O.symm.toHomeomorph.measurableEmbedding).2 hI').congr
+      (ae_of_all _ fun v => ?_)
+    change ‖gradient (fun z => f (O z)) (O.symm v)‖ ^ 2 / f (O (O.symm v)) =
+      ‖gradient f v‖ ^ 2 / f v
+    rw [gradient_comp_linearIsometryEquiv, O.symm.norm_map, O.apply_symm_apply]
+  have hIdir_sum : Idir 0 + Idir 1 + Idir 2 = fisherInfo f := by
+    rw [← hfish']
+    unfold Idir fisherInfo
+    rw [← integral_add (f := fun v : V3 => f' v * g' v 0 ^ 2) (g := fun v : V3 => f' v * g' v 1 ^ 2)
+        (hIdir_int 0) (hIdir_int 1),
+      ← integral_add (f := fun v : V3 => f' v * g' v 0 ^ 2 + f' v * g' v 1 ^ 2)
+        (g := fun v : V3 => f' v * g' v 2 ^ 2) ((hIdir_int 0).add (hIdir_int 1)) (hIdir_int 2)]
+    exact integral_congr_ae (ae_of_all _ hI'_eq)
   have hvp_eq : ∀ j : Fin 3, ∫ v : V3, (v j - u j) * (f' v * g' v j) = -m := by
     intro j
     have h := integral_centered_coord_mul_partial_eq_neg hf'_c1 hf'_pos hf'_int hE' hI' u j
@@ -2349,22 +2441,6 @@ theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
         Idir j - m / lam j := by field_simp [hne]; ring
     linarith only [ht, hcalc]
   -- Pairwise lower bound using radial cutoff (no 4th moment needed!)
-  have hpair_dom : ∀ i j : Fin 3,
-      Integrable fun p : V3 × V3 => f' p.1 * f' p.2 * crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 := by
-    intro i j
-    refine hD'_int.mono'
-      (((hf'_c1.continuous.comp continuous_fst).mul (hf'_c1.continuous.comp continuous_snd)).mul
-        ((continuous_crossComp_of_continuous (continuous_gradient_log hf'_c1 hf'_pos) i j).pow 2)
-        |>.aestronglyMeasurable)
-      (ae_of_all _ fun p => by
-        rw [Real.norm_of_nonneg (mul_nonneg (mul_pos (hf'_pos p.1) (hf'_pos p.2)).le (sq_nonneg _))]
-        unfold landauDissipationDensity
-        rw [landauQuadForm_eq_norm, Real.rpow_zero, one_mul, norm_sq_mul_sub_inner_sq_eq_sum_lt]
-        have hcle := crossComp_sq_le_sum_lt (p.1 - p.2) (g' p.1 - g' p.2) i j
-        have hm := mul_le_mul_of_nonneg_right hcle (mul_pos (hf'_pos p.1) (hf'_pos p.2)).le
-        have hcomm : ∀ a b : ℝ, a * b = b * a := mul_comm
-        rw [hcomm (f' p.1 * f' p.2)]
-        exact hm)
   have hpair_lb : ∀ i j : Fin 3, i ≠ j →
       m * lam i * Idir j - 2 * m ^ 2 + m ^ 2 * lam j / lam i ≤
         ∫ p : V3 × V3, f' p.1 * f' p.2 * crossComp (p.1 - p.2) (g' p.1 - g' p.2) i j ^ 2 :=
@@ -2491,6 +2567,6 @@ theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
     unfold relativeFisherInfo
     rw [← hIdir_sum]; ring
   rw [← hD', hrel]
-  linarith only [h4D, htermA, htermB]
+  exact ⟨hI, by linarith only [h4D, htermA, htermB]⟩
 
 end TruthMines.Core.Analysis.FluidKinetic.LandauCoulomb

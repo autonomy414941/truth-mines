@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -34,28 +35,18 @@ true Coulomb `γ = -3`, Maxwell molecules `γ = 0`, and hard potentials `γ ∈ 
   `dv_matrix_coercivity_isotropic`, and their `lintegral` versions): for any `γ ∈ [-3, 1]` and
   any nonnegative density `f` with `M₀ ≤ mass f`, `energy f ≤ E₀`, `entropy f ≤ H₀`,
   `ξᵀ (a^γ * f)(v) ξ ≥ C (1 + ‖v‖)^γ (‖ξ_∥‖² + (1 + ‖v‖)² ‖ξ_⊥‖²) ≥ C (1 + ‖v‖)^γ ‖ξ‖²`,
-  with an explicit `C = dvCoercivityConst M₀ E₀ H₀ γ > 0`.
-* **Weighted Fisher-information coercivity for soft and Coulomb potentials (`γ ∈ [-3, 0]`)**
-  (`dv_fisher_coercivity_soft_coulomb`): explicit constants `C₁ > 0, C₂ ≥ 0` depending only on
-  `(M₀, M₁, E₀, H₀, γ)` such that
-  `C₁ ∫ (1 + ‖v‖²)^(γ/2) ‖∇f(v)‖² / f(v) dv - C₂ ≤ D_L^γ(f)`.
-* **Weighted Fisher-information coercivity for hard potentials (`γ ∈ [0, 1]`)**
-  (`landau_dissipation_eq_convolved_sub_drift`, `dv_fisher_coercivity_hard`): exact divergence-form
-  identity and explicit coercive lower bound via Proposition 4.
-* **Sharp zero-deficit coercivity for Maxwell molecules (`γ = 0`)**
-  (`dv_maxwell_fisher_coercivity`, Desvillettes–Villani 2000, Part II, Theorem 1):
-  `(mass f · c_Θ / 2) · (I(f) - 3 · mass f / temperature f) ≤ D_L^0(f)`.
+  with an explicit `C = dvCoercivityConst M₀ E₀ H₀ γ > 0` (the `ℝ≥0∞` forms require only these
+  macroscopic bounds; the Bochner forms additionally require integrability of the convolution).
+* **Weighted covariance eigenvalue lower bound** (`covMatrix_eigenvalue_ge`) and **weighted
+  cross-component Cauchy–Schwarz coercivity and integrability helper** (`weighted_cross_comp_sq_lb`),
+  which are used in `FisherCoercivity.lean` to prove the soft/Coulomb, hard, and zero-deficit
+  Maxwell Fisher-information coercivity theorems.
 
 ## References
 
 * L. Desvillettes and C. Villani, *On the spatially homogeneous Landau equation for hard
   potentials, Part I: Existence, uniqueness and smoothness*, Comm. Partial Differential Equations
   25 (2000), 179–259 (Proposition 4).
-* L. Desvillettes and C. Villani, *On the spatially homogeneous Landau equation for hard
-  potentials, Part II: H-theorem and applications*, Comm. Partial Differential Equations
-  25 (2000), 261–298 (Theorem 1).
-* L. Desvillettes, *Entropy dissipation estimates for the Landau equation in the Coulomb case and
-  applications*, J. Funct. Anal. 269 (2015), 1359–1403.
 -/
 
 @[expose] public section
@@ -468,97 +459,6 @@ theorem integral_mul_partial_radialCutoff {g : V3 → ℝ} (hg : ContDiff ℝ 1 
       -∫ w : V3, fderiv ℝ g w (EuclideanSpace.single j 1) * radialCutoff R w :=
   (isC1TestOn_radialCutoff hR).integral_mul_fderiv hg (EuclideanSpace.single j 1)
 
-/-- Integration by parts on `V3` for `C¹` functions with integrable factors (via radial cutoff). -/
-theorem integral_mul_partial_eq_neg {φ f : V3 → ℝ} (hφ : ContDiff ℝ 1 φ) (hf : ContDiff ℝ 1 f)
-    (j : Fin 3)
-    (hprod : Integrable fun w : V3 => φ w * f w)
-    (h1 : Integrable fun w : V3 => φ w * fderiv ℝ f w (EuclideanSpace.single j 1))
-    (h2 : Integrable fun w : V3 => fderiv ℝ φ w (EuclideanSpace.single j 1) * f w) :
-    ∫ w : V3, φ w * fderiv ℝ f w (EuclideanSpace.single j 1) =
-      -∫ w : V3, fderiv ℝ φ w (EuclideanSpace.single j 1) * f w := by
-  let e : V3 := EuclideanSpace.single j 1
-  have hstep : ∀ n : ℕ,
-      ∫ w : V3, φ w * fderiv ℝ f w e * radialCutoff ((n : ℝ) + 1) w =
-        -∫ w : V3, (fderiv ℝ φ w e * f w * radialCutoff ((n : ℝ) + 1) w +
-          φ w * f w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w e) := by
-    intro n
-    have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    have h := integral_mul_partial_radialCutoff (hφ.mul hf) hR j
-    have hfderiv : ∀ w : V3, fderiv ℝ (fun z => φ z * f z) w e =
-        fderiv ℝ φ w e * f w + φ w * fderiv ℝ f w e := fun w => by
-      have hd := ((hφ.differentiable one_ne_zero w).hasFDerivAt.mul
-        (hf.differentiable one_ne_zero w).hasFDerivAt).fderiv
-      change fderiv ℝ (φ * f) w e = _
-      rw [hd]
-      simp only [add_apply, smul_apply, smul_eq_mul]
-      ring
-    change ∫ w : V3, φ w * f w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w e =
-      -∫ w : V3, fderiv ℝ (fun z => φ z * f z) w e * radialCutoff ((n : ℝ) + 1) w at h
-    simp_rw [hfderiv, add_mul] at h
-    have hiA : Integrable fun w : V3 => fderiv ℝ φ w e * f w * radialCutoff ((n : ℝ) + 1) w :=
-      h2.mul_bdd (by exact (isC1TestOn_radialCutoff hR).1.continuous.aestronglyMeasurable)
-        (ae_of_all _ fun w => by
-          rw [Real.norm_of_nonneg (radialCutoff_nonneg _ _)]; exact radialCutoff_le_one _ _)
-    have hiB : Integrable fun w : V3 => φ w * fderiv ℝ f w e * radialCutoff ((n : ℝ) + 1) w :=
-      h1.mul_bdd (by exact (isC1TestOn_radialCutoff hR).1.continuous.aestronglyMeasurable)
-        (ae_of_all _ fun w => by
-          rw [Real.norm_of_nonneg (radialCutoff_nonneg _ _)]; exact radialCutoff_le_one _ _)
-    rw [integral_add hiA hiB] at h
-    have hiC : Integrable fun w : V3 =>
-        φ w * f w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w e :=
-      hprod.mul_bdd ((isC1TestOn_radialCutoff hR).continuous_fderiv_apply e).aestronglyMeasurable
-        (ae_of_all _ fun w => by
-          rw [Real.norm_eq_abs]; exact abs_partial_radialCutoff_le hR j w)
-    rw [integral_add hiA hiC]
-    linarith
-  have ht1 : Tendsto
-      (fun n : ℕ => ∫ w : V3, φ w * fderiv ℝ f w e * radialCutoff ((n : ℝ) + 1) w)
-      atTop (nhds (∫ w : V3, φ w * fderiv ℝ f w e)) := by
-    have hRpos : ∀ n : ℕ, (0 : ℝ) < (n : ℝ) + 1 := fun n => by linarith [Nat.cast_nonneg (α := ℝ) n]
-    refine tendsto_integral_of_dominated_convergence (fun w => ‖φ w * fderiv ℝ f w e‖)
-      (fun n => (h1.aestronglyMeasurable.mul
-        (isC1TestOn_radialCutoff (hRpos n)).1.continuous.aestronglyMeasurable))
-      h1.norm (fun n => ae_of_all _ fun w => ?_) (ae_of_all _ fun w => ?_)
-    · rw [norm_mul, Real.norm_of_nonneg (radialCutoff_nonneg _ _)]
-      exact mul_le_of_le_one_right (norm_nonneg _) (radialCutoff_le_one _ _)
-    · simpa using (tendsto_radialCutoff w).const_mul (φ w * fderiv ℝ f w e)
-  have ht2 : Tendsto
-      (fun n : ℕ => ∫ w : V3, (fderiv ℝ φ w e * f w * radialCutoff ((n : ℝ) + 1) w +
-        φ w * f w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w e))
-      atTop (nhds (∫ w : V3, fderiv ℝ φ w e * f w)) := by
-    have hRpos : ∀ n : ℕ, (0 : ℝ) < (n : ℝ) + 1 := fun n => by linarith [Nat.cast_nonneg (α := ℝ) n]
-    refine tendsto_integral_of_dominated_convergence
-      (fun w => ‖fderiv ℝ φ w e * f w‖ + 2 * ‖φ w * f w‖)
-      (fun n => (h2.aestronglyMeasurable.mul
-          (isC1TestOn_radialCutoff (hRpos n)).1.continuous.aestronglyMeasurable).add
-        (hprod.aestronglyMeasurable.mul
-          ((isC1TestOn_radialCutoff (hRpos n)).continuous_fderiv_apply e).aestronglyMeasurable))
-      (h2.norm.add (hprod.norm.const_mul 2))
-      (fun n => ae_of_all _ fun w => ?_) (ae_of_all _ fun w => ?_)
-    · refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-      · rw [norm_mul, Real.norm_of_nonneg (radialCutoff_nonneg _ _)]
-        exact mul_le_of_le_one_right (norm_nonneg _) (radialCutoff_le_one _ _)
-      · rw [norm_mul, Real.norm_eq_abs, mul_comm (2 : ℝ)]
-        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg (φ w * f w))
-        exact (abs_partial_radialCutoff_le (hRpos n) j w).trans
-          (div_le_self (by norm_num) (by linarith [Nat.cast_nonneg (α := ℝ) n]))
-    · have ha : Tendsto (fun n : ℕ => fderiv ℝ φ w e * f w * radialCutoff ((n : ℝ) + 1) w)
-          atTop (nhds (fderiv ℝ φ w e * f w)) := by
-        simpa using (tendsto_radialCutoff w).const_mul (fderiv ℝ φ w e * f w)
-      have hb : Tendsto
-          (fun n : ℕ => φ w * f w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w e)
-          atTop (nhds 0) := by
-        refine tendsto_const_nhds.congr' ?_
-        filter_upwards [tendsto_natCast_atTop_atTop.eventually_gt_atTop ‖w‖] with n hn
-        rw [partial_radialCutoff_eq_zero_of_lt (hRpos n) j (by linarith), mul_zero]
-      simpa using ha.add hb
-  have ht2' := ht2.neg
-  have hcongr : (fun n : ℕ => ∫ w : V3, φ w * fderiv ℝ f w e * radialCutoff ((n : ℝ) + 1) w) =
-      fun n : ℕ => -∫ w : V3, (fderiv ℝ φ w e * f w * radialCutoff ((n : ℝ) + 1) w +
-        φ w * f w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w e) := funext hstep
-  rw [hcongr] at ht1
-  exact tendsto_nhds_unique ht1 ht2'
-
 theorem partial_eq_gradient_coord {f : V3 → ℝ} (hf : Differentiable ℝ f) (j : Fin 3) (w : V3) :
     fderiv ℝ f w (EuclideanSpace.single j 1) = gradient f w j := by
   have h := congrArg (fun L : V3 →L[ℝ] ℝ => L (EuclideanSpace.single j 1))
@@ -831,21 +731,17 @@ theorem nonconcentration_ball_diff_lintegral {f : V3 → ℝ} (hf0 : ∀ v, 0 �
 
 /-! ### Box, cylinder, and slab Lebesgue measure bounds in `ℝ³` -/
 
-/-- Explicit cross product in `V3`, used to complete an orthonormal pair to an orthonormal basis. -/
-def cross3 (a b : V3) : V3 :=
-  WithLp.toLp 2 ![a 1 * b 2 - a 2 * b 1, a 2 * b 0 - a 0 * b 2, a 0 * b 1 - a 1 * b 0]
-
 /-- Extend any unit vector `e0 ∈ V3` to a linear isometry equivalence sending `e_0` to `e0`. -/
 theorem exists_orthonormal_triple {e0 : V3} (he0 : ‖e0‖ = 1) :
     ∃ (e1 e2 : V3), ‖e1‖ = 1 ∧ ‖e2‖ = 1 ∧ ⟪e0, e1⟫ = 0 ∧ ⟪e0, e2⟫ = 0 ∧ ⟪e1, e2⟫ = 0 := by
   obtain ⟨e1, he1, h01⟩ := exists_unit_inner_eq_zero (by simp) e0
-  let e2 : V3 := cross3 e0 e1
+  let e2 : V3 := WithLp.toLp 2 (crossProduct e0.ofLp e1.ofLp)
   have hn2 : ‖e2‖ ^ 2 = 1 := by
     have h := norm_sq_mul_sub_inner_sq_eq_sum_lt e0 e1
     rw [he0, he1, h01] at h
     have heq : ‖e2‖ ^ 2 = crossComp e0 e1 0 1 ^ 2 + crossComp e0 e1 0 2 ^ 2 +
         crossComp e0 e1 1 2 ^ 2 := by
-      simp only [e2, cross3, crossComp, norm_sq_eq_sum, Fin.sum_univ_three]
+      simp only [e2, crossProduct, crossComp, norm_sq_eq_sum, Fin.sum_univ_three]
       change (e0 1 * e1 2 - e0 2 * e1 1) ^ 2 + (e0 2 * e1 0 - e0 0 * e1 2) ^ 2 +
         (e0 0 * e1 1 - e0 1 * e1 0) ^ 2 = _
       ring
@@ -854,12 +750,12 @@ theorem exists_orthonormal_triple {e0 : V3} (he0 : ‖e0‖ = 1) :
     have : ‖e2‖ = Real.sqrt (‖e2‖ ^ 2) := (Real.sqrt_sq (norm_nonneg e2)).symm
     rw [this, hn2, Real.sqrt_one]
   have h02 : ⟪e0, e2⟫ = 0 := by
-    simp only [e2, cross3, inner_eq_sum, Fin.sum_univ_three]
+    simp only [e2, crossProduct, inner_eq_sum, Fin.sum_univ_three]
     change e0 0 * (e0 1 * e1 2 - e0 2 * e1 1) + e0 1 * (e0 2 * e1 0 - e0 0 * e1 2) +
       e0 2 * (e0 0 * e1 1 - e0 1 * e1 0) = 0
     ring
   have h12 : ⟪e1, e2⟫ = 0 := by
-    simp only [e2, cross3, inner_eq_sum, Fin.sum_univ_three]
+    simp only [e2, crossProduct, inner_eq_sum, Fin.sum_univ_three]
     change e1 0 * (e0 1 * e1 2 - e0 2 * e1 1) + e1 1 * (e0 2 * e1 0 - e0 0 * e1 2) +
       e1 2 * (e0 0 * e1 1 - e0 1 * e1 0) = 0
     ring
@@ -1221,31 +1117,36 @@ theorem dv_matrix_coercivity_anisotropic_lintegral (γ : ℝ) {f : V3 → ℝ} (
     have haniso : cAniso * (‖ξpar‖ ^ 2 + (1 + ‖v‖) ^ 2 * ‖ξperp‖ ^ 2) ≤
         ‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2 := by
       by_cases hcase : 2 * R * ‖ξ‖ ≤ ‖v‖ * ‖ξperp‖
-      · have hcross_eq : ∀ a b : V3, ‖cross3 a b‖ ^ 2 = ‖a‖ ^ 2 * ‖b‖ ^ 2 - ⟪a, b⟫ ^ 2 := by
+      · have hcross_eq : ∀ a b : V3,
+            ‖(WithLp.toLp 2 (crossProduct a.ofLp b.ofLp) : V3)‖ ^ 2 =
+              ‖a‖ ^ 2 * ‖b‖ ^ 2 - ⟪a, b⟫ ^ 2 := by
           intro a b
           rw [norm_sq_mul_sub_inner_sq_eq_sum_lt, norm_sq_eq_sum, Fin.sum_univ_three]
-          simp only [cross3, crossComp]
+          simp only [crossProduct, crossComp]
           change (a 1 * b 2 - a 2 * b 1) ^ 2 + (a 2 * b 0 - a 0 * b 2) ^ 2 +
             (a 0 * b 1 - a 1 * b 0) ^ 2 = _
           ring
-        have hcross_sub : cross3 (v - w) ξ = cross3 v ξperp - cross3 w ξ := by
-          have hvpar : cross3 v ξpar = 0 := by
+        have hcross_sub : (WithLp.toLp 2 (crossProduct (v - w).ofLp ξ.ofLp) : V3) =
+            WithLp.toLp 2 (crossProduct v.ofLp ξperp.ofLp) -
+              WithLp.toLp 2 (crossProduct w.ofLp ξ.ofLp) := by
+          have hvpar : (WithLp.toLp 2 (crossProduct v.ofLp ξpar.ofLp) : V3) = 0 := by
             ext i; fin_cases i <;>
-              simp [cross3, ξpar] <;> ring
+              (simp [crossProduct, ξpar]; exact Or.inr (by ring))
           ext i
           fin_cases i <;>
-            simp [cross3, ξperp] at hvpar ⊢ <;>
+            simp [crossProduct, ξperp] at hvpar ⊢ <;>
             obtain ⟨h0, h1, h2⟩ := hvpar <;>
             linarith
-        have hnvp : ‖cross3 v ξperp‖ = ‖v‖ * ‖ξperp‖ := by
+        have hnvp : ‖(WithLp.toLp 2 (crossProduct v.ofLp ξperp.ofLp) : V3)‖ = ‖v‖ * ‖ξperp‖ := by
           have h := hcross_eq v ξperp
           rw [hv_perp] at h
-          have hsq : ‖cross3 v ξperp‖ ^ 2 = (‖v‖ * ‖ξperp‖) ^ 2 := by
+          have hsq : ‖(WithLp.toLp 2 (crossProduct v.ofLp ξperp.ofLp) : V3)‖ ^ 2 =
+              (‖v‖ * ‖ξperp‖) ^ 2 := by
             rw [mul_pow]; linarith only [h]
           exact (sq_eq_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg v) (norm_nonneg ξperp))).1 hsq
-        have hnwξ : ‖cross3 w ξ‖ ≤ R * ‖ξ‖ := by
+        have hnwξ : ‖(WithLp.toLp 2 (crossProduct w.ofLp ξ.ofLp) : V3)‖ ≤ R * ‖ξ‖ := by
           have h := hcross_eq w ξ
-          have hsq : ‖cross3 w ξ‖ ^ 2 ≤ (R * ‖ξ‖) ^ 2 := by
+          have hsq : ‖(WithLp.toLp 2 (crossProduct w.ofLp ξ.ofLp) : V3)‖ ^ 2 ≤ (R * ‖ξ‖) ^ 2 := by
             have hwle : ‖w‖ ≤ R := (mem_ball_zero_iff.1 hwR).le
             have hw2 : ‖w‖ ^ 2 ≤ R ^ 2 := pow_le_pow_left₀ (norm_nonneg w) hwle 2
             have hm : ‖w‖ ^ 2 * ‖ξ‖ ^ 2 ≤ R ^ 2 * ‖ξ‖ ^ 2 :=
@@ -1253,9 +1154,12 @@ theorem dv_matrix_coercivity_anisotropic_lintegral (γ : ℝ) {f : V3 → ℝ} (
             rw [mul_pow]
             linarith only [h, hm, sq_nonneg ⟪w, ξ⟫]
           exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hRpos.le hξn.le)).1 hsq
-        have hlb_c : ‖v‖ * ‖ξperp‖ / 2 ≤ ‖cross3 (v - w) ξ‖ := by
+        have hlb_c : ‖v‖ * ‖ξperp‖ / 2 ≤
+            ‖(WithLp.toLp 2 (crossProduct (v - w).ofLp ξ.ofLp) : V3)‖ := by
           rw [hcross_sub]
-          have htri := norm_sub_norm_le (cross3 v ξperp) (cross3 w ξ)
+          have htri := norm_sub_norm_le
+            (WithLp.toLp 2 (crossProduct v.ofLp ξperp.ofLp) : V3)
+            (WithLp.toLp 2 (crossProduct w.ofLp ξ.ofLp) : V3)
           linarith only [htri, hnvp, hnwξ, hcase]
         have hv_ge : 2 * R ≤ ‖v‖ := by
           have hple : ‖ξperp‖ ≤ ‖ξ‖ := by
@@ -1269,7 +1173,8 @@ theorem dv_matrix_coercivity_anisotropic_lintegral (γ : ℝ) {f : V3 → ℝ} (
           linarith only [hR1, hv_ge]
         have hsq1 : (1 + ‖v‖) ^ 2 * ‖ξperp‖ ^ 2 / 9 ≤ ‖v - w‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪v - w, ξ⟫ ^ 2 := by
           rw [← hcross_eq]
-          have h1 : (‖v‖ * ‖ξperp‖ / 2) ^ 2 ≤ ‖cross3 (v - w) ξ‖ ^ 2 :=
+          have h1 : (‖v‖ * ‖ξperp‖ / 2) ^ 2 ≤
+              ‖(WithLp.toLp 2 (crossProduct (v - w).ofLp ξ.ofLp) : V3)‖ ^ 2 :=
             pow_le_pow_left₀ (div_nonneg (mul_nonneg (norm_nonneg v) (norm_nonneg ξperp)) (by norm_num))
               hlb_c 2
           have h2 : (2 / 3 * (1 + ‖v‖)) ^ 2 ≤ ‖v‖ ^ 2 :=
@@ -1895,135 +1800,286 @@ theorem covMatrix_diag_comp_eigenvectorBasis (h : V3 → ℝ) (hh0 : ∀ w, 0 �
     rw [hunit, mul_one]
   rw [heig, covMatrix_quad_eq hh0 hh hE, ← mul_assoc, mul_inv_cancel₀ hm.ne', one_mul]
 
-/-! ### Helper: weighted `H¹` coercivity via Cauchy–Schwarz (used for both soft/Coulomb and Maxwell) -/
+/-! ### Helper: weighted `H¹` coercivity and integrability via radial cutoff and Cauchy–Schwarz -/
 
-private lemma weighted_ibp_mul_grad_log {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
-    (hpos : ∀ v, 0 < f v) (hω0 : ∀ v, 0 < ω v) (hη0 : ∀ w, 0 < η w)
-    (hη_c1 : ContDiff ℝ 1 η) (hf_int : Integrable f)
-    (hE : Integrable fun v : V3 => ‖v‖ ^ 2 * f v)
-    (hI : Integrable fun v : V3 => ω v * (‖gradient f v‖ ^ 2 / f v))
-    (hη_le_one : ∀ w, η w ≤ 1)
-    {Cη : ℝ} (hCη : ∀ w : V3, (1 + ‖w‖ ^ 2) ^ 2 * η w ^ 2 ≤ Cη * (1 + ‖w‖ ^ 2) * ω w)
-    {Gη : ℝ} (hGη : ∀ (w : V3) (k : Fin 3), |fderiv ℝ η w (EuclideanSpace.single k 1)| ≤ Gη)
-    (φ : V3 → ℝ) (hφ : ContDiff ℝ 1 φ)
-    {Cφ : ℝ} (hCφ0 : 0 ≤ Cφ) (hCφ : ∀ w : V3, |φ w| ≤ Cφ * (1 + ‖w‖ ^ 2))
-    (k : Fin 3) {Kφ : ℝ} (hKφ0 : 0 ≤ Kφ)
-    (hKφ : ∀ w : V3, |fderiv ℝ φ w (EuclideanSpace.single k 1)| ≤ Kφ * (1 + ‖w‖ ^ 2)) :
-    ∫ w : V3, φ w * η w * (f w * gradient (fun v => Real.log (f v)) w k) =
-      -∫ w : V3, (fderiv ℝ φ w (EuclideanSpace.single k 1) * η w +
-        φ w * fderiv ℝ η w (EuclideanSpace.single k 1)) * f w := by
-  have hh0 : ∀ w, 0 ≤ η w * f w := fun w => mul_nonneg (hη0 w).le (hpos w).le
-  have hh_int : Integrable fun w => η w * f w := hf_int.mono'
-    (hη_c1.continuous.aestronglyMeasurable.mul hf.continuous.aestronglyMeasurable)
-    (ae_of_all _ fun w => by
-      rw [Real.norm_of_nonneg (hh0 w)]; exact mul_le_of_le_one_left (hpos w).le (hη_le_one w))
-  have hhE : Integrable fun w : V3 => ‖w‖ ^ 2 * (η w * f w) := hE.mono'
-    (continuous_norm.pow 2 |>.aestronglyMeasurable.mul hh_int.aestronglyMeasurable)
-    (ae_of_all _ fun w => by
-      rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (hh0 w))]
-      exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (hpos w).le (hη_le_one w)) (sq_nonneg _))
-  have hfd_f : ∀ w l, fderiv ℝ f w (EuclideanSpace.single l 1) =
-      f w * gradient (fun v => Real.log (f v)) w l := fun w l => by
-    rw [partial_eq_gradient_coord (hf.differentiable one_ne_zero) l w,
-      gradient_log_eq (hf.differentiable one_ne_zero w) (hpos w).ne',
+private lemma weighted_cutoff_ibp_eq {f η : V3 → ℝ} {u v : V3} {i j : Fin 3}
+    (hf : ContDiff ℝ 1 f) (hpos : ∀ w, 0 < f w)
+    (hη_c1 : ContDiff ℝ 1 η) (hij : i ≠ j) (n : ℕ) :
+    let χ : V3 → ℝ := radialCutoff ((n : ℝ) + 1)
+    let h : V3 → ℝ := fun w => η w * f w
+    let g : V3 → V3 := gradient (fun z => Real.log (f z))
+    ∫ w : V3, χ w * h w * (w i - u i) * crossComp (v - w) (g v - g w) i j =
+      ∫ w : V3, (
+        ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * χ w -
+        ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w * χ w +
+        (v i - w i) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single j 1) * χ w +
+            η w * fderiv ℝ χ w (EuclideanSpace.single j 1)) -
+        (v j - w j) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single i 1) * χ w +
+            η w * fderiv ℝ χ w (EuclideanSpace.single i 1)) -
+        ((v j - u j) - (w j - u j)) * η w * χ w) * f w := by
+  intro χ h g
+  have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  have hχ_c1 : ContDiff ℝ 1 χ := (isC1TestOn_radialCutoff hR).1
+  have hχ_cs : HasCompactSupport χ := (isC1TestOn_radialCutoff hR).2.1
+  have hfg : ∀ (w : V3) (k : Fin 3),
+      fderiv ℝ f w (EuclideanSpace.single k 1) = f w * g w k := fun w k => by
+    rw [partial_eq_gradient_coord (hf.differentiable one_ne_zero) k w]
+    change gradient f w k = f w * gradient (fun z => Real.log (f z)) w k
+    rw [gradient_log_eq (hf.differentiable one_ne_zero w) (hpos w).ne',
       PiLp.smul_apply, smul_eq_mul]
     have hne : f w ≠ 0 := (hpos w).ne'
     field_simp
-  have hprod_int : Integrable fun w : V3 => (φ w * η w) * f w := by
-    refine ((hh_int.add hhE).const_mul Cφ).mono'
-      (((hφ.continuous.mul hη_c1.continuous).mul hf.continuous).aestronglyMeasurable)
-      (ae_of_all _ fun w => ?_)
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (hη0 w), abs_of_pos (hpos w)]
-    simp only [Pi.add_apply]
-    calc |φ w| * η w * f w ≤ Cφ * (1 + ‖w‖ ^ 2) * (η w * f w) := by
-          have := hCφ w; nlinarith [mul_pos (hη0 w) (hpos w)]
-      _ = Cφ * (η w * f w + ‖w‖ ^ 2 * (η w * f w)) := by ring
-  have hdf_int : Integrable fun w : V3 => (φ w * η w) * fderiv ℝ f w (EuclideanSpace.single k 1) := by
-    have hdom := ((hf_int.add hE).const_mul (Cφ ^ 2 * Cη)).add hI
-    refine hdom.mono'
-      (((hφ.continuous.mul hη_c1.continuous).mul
-        ((hf.continuous_fderiv one_ne_zero).clm_apply continuous_const)).aestronglyMeasurable)
-      (ae_of_all _ fun w => ?_)
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (hη0 w),
-      partial_eq_gradient_coord (hf.differentiable one_ne_zero) k w]
-    have hgrad_le : |gradient f w k| ≤ ‖gradient f w‖ := by
-      simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (gradient f w) k
-    have hsq : |φ w| * η w * |gradient f w k| ≤
-        (|φ w| ^ 2 * η w ^ 2 / ω w) * f w + ω w * (‖gradient f w‖ ^ 2 / f w) := by
-      set a := (|φ w| * η w / Real.sqrt (ω w)) * Real.sqrt (f w)
-      set b := (Real.sqrt (ω w) / Real.sqrt (f w)) * |gradient f w k|
-      have hab : a * b = |φ w| * η w * |gradient f w k| := by
-        simp only [a, b]
-        have h1 : Real.sqrt (ω w) ≠ 0 := (Real.sqrt_pos.2 (hω0 w)).ne'
-        have h2 : Real.sqrt (f w) ≠ 0 := (Real.sqrt_pos.2 (hpos w)).ne'
-        field_simp
-      have ham : a * b ≤ a ^ 2 + b ^ 2 := by nlinarith [sq_nonneg (a - b)]
-      have ha2 : a ^ 2 = (|φ w| ^ 2 * η w ^ 2 / ω w) * f w := by
-        simp only [a, mul_pow, div_pow, Real.sq_sqrt (hω0 w).le, Real.sq_sqrt (hpos w).le]
-      have hb2 : b ^ 2 ≤ ω w * (‖gradient f w‖ ^ 2 / f w) := by
-        simp only [b, mul_pow, div_pow, Real.sq_sqrt (hω0 w).le, Real.sq_sqrt (hpos w).le]
-        have hgk : |gradient f w k| ^ 2 ≤ ‖gradient f w‖ ^ 2 :=
-          pow_le_pow_left₀ (abs_nonneg _) hgrad_le 2
-        calc ω w / f w * |gradient f w k| ^ 2 ≤ ω w / f w * ‖gradient f w‖ ^ 2 :=
-              mul_le_mul_of_nonneg_left hgk (div_nonneg (hω0 w).le (hpos w).le)
-          _ = ω w * (‖gradient f w‖ ^ 2 / f w) := by ring
-      linarith
-    have hcoef : |φ w| ^ 2 * η w ^ 2 / ω w ≤ Cφ ^ 2 * Cη * (1 + ‖w‖ ^ 2) := by
-      rw [div_le_iff₀ (hω0 w)]
-      have h1 : |φ w| ^ 2 ≤ Cφ ^ 2 * (1 + ‖w‖ ^ 2) ^ 2 := by
-        calc |φ w| ^ 2 ≤ (Cφ * (1 + ‖w‖ ^ 2)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (hCφ w) 2
-          _ = Cφ ^ 2 * (1 + ‖w‖ ^ 2) ^ 2 := mul_pow _ _ 2
-      calc |φ w| ^ 2 * η w ^ 2 ≤ Cφ ^ 2 * ((1 + ‖w‖ ^ 2) ^ 2 * η w ^ 2) := by nlinarith [sq_nonneg (η w)]
-        _ ≤ Cφ ^ 2 * (Cη * (1 + ‖w‖ ^ 2) * ω w) := mul_le_mul_of_nonneg_left (hCη w) (sq_nonneg Cφ)
-        _ = Cφ ^ 2 * Cη * (1 + ‖w‖ ^ 2) * ω w := by ring
-    simp only [Pi.add_apply]
-    have := mul_le_mul_of_nonneg_right hcoef (hpos w).le
-    linarith
-  have hfd_phi_eta : ∀ w, fderiv ℝ (fun z => φ z * η z) w (EuclideanSpace.single k 1) =
-      fderiv ℝ φ w (EuclideanSpace.single k 1) * η w +
-      φ w * fderiv ℝ η w (EuclideanSpace.single k 1) := fun w => by
-    have hd := ((hφ.differentiable one_ne_zero w).hasFDerivAt.mul
-      (hη_c1.differentiable one_ne_zero w).hasFDerivAt).fderiv
-    change fderiv ℝ (φ * η) w (EuclideanSpace.single k 1) = _
-    rw [hd]
-    simp only [add_apply, smul_apply, smul_eq_mul]
+  have hcoord_c1 : ∀ k : Fin 3, ContDiff ℝ 1 (fun w : V3 => w k) :=
+    fun k => (EuclideanSpace.proj (𝕜 := ℝ) k).contDiff
+  let ψ1 : V3 → ℝ := fun w => (v i - w i) * (w i - u i) * η w
+  let ψ2 : V3 → ℝ := fun w => (v j - w j) * (w i - u i) * η w
+  have hψ1_c1 : ContDiff ℝ 1 ψ1 :=
+    ((contDiff_const.sub (hcoord_c1 i)).mul ((hcoord_c1 i).sub contDiff_const)).mul hη_c1
+  have hψ2_c1 : ContDiff ℝ 1 ψ2 :=
+    ((contDiff_const.sub (hcoord_c1 j)).mul ((hcoord_c1 i).sub contDiff_const)).mul hη_c1
+  have hibp1 := integral_mul_partial_radialCutoff (hψ1_c1.mul hf) hR j
+  have hibp2 := integral_mul_partial_radialCutoff (hψ2_c1.mul hf) hR i
+  have hfd1 : ∀ w : V3, fderiv ℝ (fun z => ψ1 z * f z) w (EuclideanSpace.single j 1) =
+      (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w +
+      (v i - w i) * (w i - u i) * η w * (f w * g w j) := by
+    intro w
+    have hsub1 : HasFDerivAt (fun z : V3 => v i - z i) (-EuclideanSpace.proj (𝕜 := ℝ) i) w := by
+      refine ((hasFDerivAt_const (v i) w).sub (hasFDerivAt_coord i w)).congr_fderiv ?_
+      ext x; simp
+    have hsub2 : HasFDerivAt (fun z : V3 => z i - u i) (EuclideanSpace.proj (𝕜 := ℝ) i) w :=
+      (hasFDerivAt_coord i w).sub_const (u i)
+    have hfd_ψ1 : HasFDerivAt ψ1 _ w :=
+      (hsub1.mul hsub2).mul (hη_c1.differentiable one_ne_zero w).hasFDerivAt
+    have hfd := (hfd_ψ1.mul (hf.differentiable one_ne_zero w).hasFDerivAt).fderiv
+    change fderiv ℝ (ψ1 * f) w (EuclideanSpace.single j 1) = _
+    rw [hfd]
+    simp only [ψ1, add_apply, smul_apply, neg_apply, Pi.mul_apply, PiLp.proj_apply,
+      PiLp.single_apply, smul_eq_mul, ite_eq_right hij, hfg w j]
     ring
-  have h2_int : Integrable fun w : V3 =>
-      fderiv ℝ (fun z => φ z * η z) w (EuclideanSpace.single k 1) * f w := by
-    refine ((hf_int.add hE).const_mul (Kφ + Cφ * Gη)).mono'
-      ((((hφ.mul hη_c1).continuous_fderiv one_ne_zero).clm_apply continuous_const).mul
-        hf.continuous).aestronglyMeasurable
-      (ae_of_all _ fun w => ?_)
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (hpos w), hfd_phi_eta]
-    have htri : |fderiv ℝ φ w (EuclideanSpace.single k 1) * η w +
-        φ w * fderiv ℝ η w (EuclideanSpace.single k 1)| ≤
-        (Kφ + Cφ * Gη) * (1 + ‖w‖ ^ 2) := by
-      calc _ ≤ |fderiv ℝ φ w (EuclideanSpace.single k 1)| * η w +
-            |φ w| * |fderiv ℝ η w (EuclideanSpace.single k 1)| := by
-            simpa [abs_mul, abs_of_pos (hη0 w)] using abs_add_le
-              (fderiv ℝ φ w (EuclideanSpace.single k 1) * η w)
-              (φ w * fderiv ℝ η w (EuclideanSpace.single k 1))
-        _ ≤ Kφ * (1 + ‖w‖ ^ 2) * 1 + Cφ * (1 + ‖w‖ ^ 2) * Gη :=
-            add_le_add
-              (mul_le_mul (hKφ w) (hη_le_one w) (hη0 w).le (by positivity))
-              (mul_le_mul (hCφ w) (hGη w k) (abs_nonneg _) (by positivity))
-        _ = (Kφ + Cφ * Gη) * (1 + ‖w‖ ^ 2) := by ring
-    simp only [Pi.add_apply]
-    nlinarith [hpos w]
-  have hibp := integral_mul_partial_eq_neg (hφ.mul hη_c1) hf k hprod_int hdf_int h2_int
-  simp_rw [hfd_f, hfd_phi_eta] at hibp
-  exact hibp
+  have hfd2 : ∀ w : V3, fderiv ℝ (fun z => ψ2 z * f z) w (EuclideanSpace.single i 1) =
+      ((v j - u j) - (w j - u j)) * η w * f w +
+      (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w +
+      (v j - w j) * (w i - u i) * η w * (f w * g w i) := by
+    intro w
+    have hsub1 : HasFDerivAt (fun z : V3 => v j - z j) (-EuclideanSpace.proj (𝕜 := ℝ) j) w := by
+      refine ((hasFDerivAt_const (v j) w).sub (hasFDerivAt_coord j w)).congr_fderiv ?_
+      ext x; simp
+    have hsub2 : HasFDerivAt (fun z : V3 => z i - u i) (EuclideanSpace.proj (𝕜 := ℝ) i) w :=
+      (hasFDerivAt_coord i w).sub_const (u i)
+    have hfd_ψ2 : HasFDerivAt ψ2 _ w :=
+      (hsub1.mul hsub2).mul (hη_c1.differentiable one_ne_zero w).hasFDerivAt
+    have hfd := (hfd_ψ2.mul (hf.differentiable one_ne_zero w).hasFDerivAt).fderiv
+    change fderiv ℝ (ψ2 * f) w (EuclideanSpace.single i 1) = _
+    rw [hfd]
+    simp only [ψ2, add_apply, smul_apply, neg_apply, Pi.mul_apply, PiLp.proj_apply,
+      PiLp.single_apply, smul_eq_mul, ite_true, ite_eq_right (Ne.symm hij), hfg w i]
+    ring
+  have hci : ∀ (φ : V3 → ℝ), Continuous φ → Integrable (fun w : V3 => φ w * χ w) :=
+    fun φ hφ => (hφ.mul hχ_c1.continuous).integrable_of_hasCompactSupport hχ_cs.mul_left
+  have hcid : ∀ (φ : V3 → ℝ) (k : Fin 3), Continuous φ →
+      Integrable (fun w : V3 => φ w * fderiv ℝ χ w (EuclideanSpace.single k 1)) :=
+    fun φ k hφ =>
+      (hφ.mul ((isC1TestOn_radialCutoff hR).continuous_fderiv_apply _)).integrable_of_hasCompactSupport
+        ((hχ_cs.fderiv_apply ℝ _).mul_left)
+  have hfc := hf.continuous
+  have hηc := hη_c1.continuous
+  have hdηc : ∀ k : Fin 3, Continuous fun w : V3 => fderiv ℝ η w (EuclideanSpace.single k 1) :=
+    fun k => (hη_c1.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  have hlogc := continuous_gradient_log hf hpos
+  have hcoord : ∀ k : Fin 3, Continuous (fun w : V3 => w k) :=
+    fun k => (EuclideanSpace.proj (𝕜 := ℝ) k).continuous
+  have hgc : ∀ k : Fin 3, Continuous (fun w : V3 => g w k) :=
+    fun k => (EuclideanSpace.proj (𝕜 := ℝ) k).continuous.comp hlogc
+  have hi1 := hci (fun w => ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w)
+    ((((continuous_const.mul ((hcoord i).sub continuous_const)).sub
+      (((hcoord i).sub continuous_const).pow 2)).mul continuous_const).mul (hηc.mul hfc))
+  have hi2 := hci (fun w => ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w)
+    ((((continuous_const.mul ((hcoord i).sub continuous_const)).sub
+      (((hcoord i).sub continuous_const).mul ((hcoord j).sub continuous_const))).mul
+      continuous_const).mul (hηc.mul hfc))
+  have hi3 := hci (fun w => (v i - w i) * (w i - u i) * η w * (f w * g w j))
+    ((((continuous_const.sub (hcoord i)).mul ((hcoord i).sub continuous_const)).mul hηc).mul
+      (hfc.mul (hgc j)))
+  have hi4 := hci (fun w => (v j - w j) * (w i - u i) * η w * (f w * g w i))
+    ((((continuous_const.sub (hcoord j)).mul ((hcoord i).sub continuous_const)).mul hηc).mul
+      (hfc.mul (hgc i)))
+  have hi5 := hci (fun w => ((v j - u j) - (w j - u j)) * h w)
+    ((continuous_const.sub ((hcoord j).sub continuous_const)).mul (hηc.mul hfc))
+  have hde3 := hci (fun w => (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w)
+    ((((continuous_const.sub (hcoord i)).mul ((hcoord i).sub continuous_const)).mul (hdηc j)).mul hfc)
+  have hde4 := hci (fun w => (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w)
+    ((((continuous_const.sub (hcoord j)).mul ((hcoord i).sub continuous_const)).mul (hdηc i)).mul hfc)
+  have hdc3 := hcid (fun w => (v i - w i) * (w i - u i) * h w) j
+    (((continuous_const.sub (hcoord i)).mul ((hcoord i).sub continuous_const)).mul (hηc.mul hfc))
+  have hdc4 := hcid (fun w => (v j - w j) * (w i - u i) * h w) i
+    (((continuous_const.sub (hcoord j)).mul ((hcoord i).sub continuous_const)).mul (hηc.mul hfc))
+  change ∫ w : V3, (ψ1 w * f w) * fderiv ℝ χ w (EuclideanSpace.single j 1) =
+    -∫ w : V3, fderiv ℝ (fun z => ψ1 z * f z) w (EuclideanSpace.single j 1) * χ w at hibp1
+  change ∫ w : V3, (ψ2 w * f w) * fderiv ℝ χ w (EuclideanSpace.single i 1) =
+    -∫ w : V3, fderiv ℝ (fun z => ψ2 z * f z) w (EuclideanSpace.single i 1) * χ w at hibp2
+  simp_rw [hfd1] at hibp1
+  simp_rw [hfd2] at hibp2
+  have hi3_eq : -(∫ w : V3, (v i - w i) * (w i - u i) * η w * (f w * g w j) * χ w) =
+      (∫ w : V3, (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w) +
+      (∫ w : V3, (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1)) := by
+    have hsp : (fun w : V3 =>
+        ((v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w +
+          (v i - w i) * (w i - u i) * η w * (f w * g w j)) * χ w) =
+        fun w : V3 =>
+          (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w +
+          (v i - w i) * (w i - u i) * η w * (f w * g w j) * χ w := by ext w; ring
+    rw [hsp, integral_add hde3 hi3] at hibp1
+    have hlhs_eq : (∫ w : V3, ψ1 w * f w * fderiv ℝ χ w (EuclideanSpace.single j 1)) =
+        ∫ w : V3, (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1) :=
+      integral_congr_ae (ae_of_all _ fun w => by simp only [ψ1, h]; ring)
+    rw [hlhs_eq] at hibp1
+    linarith only [hibp1]
+  have hi4_eq : (∫ w : V3, (v j - w j) * (w i - u i) * η w * (f w * g w i) * χ w) =
+      -(∫ w : V3, (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w) -
+      (∫ w : V3, (v j - w j) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single i 1)) -
+      (∫ w : V3, ((v j - u j) - (w j - u j)) * h w * χ w) := by
+    have hsp : (fun w : V3 =>
+        (((v j - u j) - (w j - u j)) * η w * f w +
+          (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w +
+          (v j - w j) * (w i - u i) * η w * (f w * g w i)) * χ w) =
+        fun w : V3 =>
+          (((v j - u j) - (w j - u j)) * h w * χ w +
+          (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w) +
+          (v j - w j) * (w i - u i) * η w * (f w * g w i) * χ w := by ext w; simp only [h]; ring
+    rw [hsp,
+      integral_add
+        (f := fun w : V3 =>
+          ((v j - u j) - (w j - u j)) * h w * χ w +
+          (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w)
+        (g := fun w : V3 =>
+          (v j - w j) * (w i - u i) * η w * (f w * g w i) * χ w)
+        (hi5.add hde4) hi4,
+      integral_add
+        (f := fun w : V3 => ((v j - u j) - (w j - u j)) * h w * χ w)
+        (g := fun w : V3 =>
+          (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w)
+        hi5 hde4] at hibp2
+    have hlhs_eq : (∫ w : V3, ψ2 w * f w * fderiv ℝ χ w (EuclideanSpace.single i 1)) =
+        ∫ w : V3, (v j - w j) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single i 1) :=
+      integral_congr_ae (ae_of_all _ fun w => by simp only [ψ2, h]; ring)
+    rw [hlhs_eq] at hibp2
+    linarith only [hibp2]
+  have hA_split :
+      (∫ w : V3, χ w * h w * (w i - u i) * crossComp (v - w) (g v - g w) i j) =
+        (∫ w : V3, ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w) -
+        (∫ w : V3, ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w) -
+        (∫ w : V3, (v i - w i) * (w i - u i) * η w * (f w * g w j) * χ w) +
+        (∫ w : V3, (v j - w j) * (w i - u i) * η w * (f w * g w i) * χ w) := by
+    rw [show (fun w : V3 => χ w * h w * (w i - u i) * crossComp (v - w) (g v - g w) i j) =
+        fun w : V3 =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w -
+          (v i - w i) * (w i - u i) * η w * (f w * g w j) * χ w +
+          (v j - w j) * (w i - u i) * η w * (f w * g w i) * χ w by
+      ext w; simp only [crossComp, PiLp.sub_apply, h]; ring]
+    rw [integral_add
+        (f := fun w =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w -
+          (v i - w i) * (w i - u i) * η w * (f w * g w j) * χ w)
+        (g := fun w => (v j - w j) * (w i - u i) * η w * (f w * g w i) * χ w)
+        ((hi1.sub hi2).sub hi3) hi4,
+      integral_sub
+        (f := fun w =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w)
+        (g := fun w => (v i - w i) * (w i - u i) * η w * (f w * g w j) * χ w)
+        (hi1.sub hi2) hi3,
+      integral_sub hi1 hi2]
+  have hrhs_split :
+      (∫ w : V3, (
+        ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * χ w -
+        ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w * χ w +
+        (v i - w i) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single j 1) * χ w +
+            η w * fderiv ℝ χ w (EuclideanSpace.single j 1)) -
+        (v j - w j) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single i 1) * χ w +
+            η w * fderiv ℝ χ w (EuclideanSpace.single i 1)) -
+        ((v j - u j) - (w j - u j)) * η w * χ w) * f w) =
+        (∫ w : V3, ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w) -
+        (∫ w : V3, ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w) +
+        (∫ w : V3, (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w) +
+        (∫ w : V3, (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1)) -
+        (∫ w : V3, (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w) -
+        (∫ w : V3, (v j - w j) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single i 1)) -
+        (∫ w : V3, ((v j - u j) - (w j - u j)) * h w * χ w) := by
+    rw [show (fun w : V3 => (
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w * χ w +
+          (v i - w i) * (w i - u i) *
+            (fderiv ℝ η w (EuclideanSpace.single j 1) * χ w +
+              η w * fderiv ℝ χ w (EuclideanSpace.single j 1)) -
+          (v j - w j) * (w i - u i) *
+            (fderiv ℝ η w (EuclideanSpace.single i 1) * χ w +
+              η w * fderiv ℝ χ w (EuclideanSpace.single i 1)) -
+          ((v j - u j) - (w j - u j)) * η w * χ w) * f w) =
+        fun w : V3 =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w +
+          (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w +
+          (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1) -
+          (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w -
+          (v j - w j) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single i 1) -
+          ((v j - u j) - (w j - u j)) * h w * χ w by
+      ext w; simp only [h]; ring]
+    rw [integral_sub
+        (f := fun w =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w +
+          (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w +
+          (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1) -
+          (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w -
+          (v j - w j) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single i 1))
+        (g := fun w => ((v j - u j) - (w j - u j)) * h w * χ w)
+        ((((((hi1.sub hi2).add hde3).add hdc3).sub hde4).sub hdc4)) hi5,
+      integral_sub
+        (f := fun w =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w +
+          (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w +
+          (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1) -
+          (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w)
+        (g := fun w => (v j - w j) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single i 1))
+        ((((hi1.sub hi2).add hde3).add hdc3).sub hde4) hdc4,
+      integral_sub
+        (f := fun w =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w +
+          (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w +
+          (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1))
+        (g := fun w => (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w * χ w)
+        (((hi1.sub hi2).add hde3).add hdc3) hde4,
+      integral_add
+        (f := fun w =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w +
+          (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w)
+        (g := fun w => (v i - w i) * (w i - u i) * h w * fderiv ℝ χ w (EuclideanSpace.single j 1))
+        ((hi1.sub hi2).add hde3) hdc3,
+      integral_add
+        (f := fun w =>
+          ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * h w * χ w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * h w * χ w)
+        (g := fun w => (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w * χ w)
+        (hi1.sub hi2) hde3,
+      integral_sub hi1 hi2]
+  linarith only [hA_split, hi3_eq, hi4_eq, hrhs_split]
 
-private lemma weighted_cross_term_ibp {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
-    (hpos : ∀ v, 0 < f v) (hω0 : ∀ v, 0 < ω v) (hη0 : ∀ w, 0 < η w)
-    (hη_c1 : ContDiff ℝ 1 η) (hf_int : Integrable f)
-    (hE : Integrable fun v : V3 => ‖v‖ ^ 2 * f v)
-    (hI : Integrable fun v : V3 => ω v * (‖gradient f v‖ ^ 2 / f v))
+private lemma weighted_cutoff_tendsto {f η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
+    (hpos : ∀ v, 0 < f v) (hη0 : ∀ w, 0 < η w) (hη_c1 : ContDiff ℝ 1 η)
+    (hf_int : Integrable f) (hE : Integrable fun v : V3 => ‖v‖ ^ 2 * f v)
     (i j : Fin 3) (hij : i ≠ j)
     (hcov_off : ∫ w : V3, (w i - meanVelocity (fun w => η w * f w) i) *
       (w j - meanVelocity (fun w => η w * f w) j) * (η w * f w) = 0)
     (hη_le_one : ∀ w, η w ≤ 1)
-    {Cη : ℝ} (hCη : ∀ w : V3, (1 + ‖w‖ ^ 2) ^ 2 * η w ^ 2 ≤ Cη * (1 + ‖w‖ ^ 2) * ω w)
     {Gη : ℝ} (hGη0 : 0 ≤ Gη)
     (hGη : ∀ (w : V3) (k : Fin 3), |fderiv ℝ η w (EuclideanSpace.single k 1)| ≤ Gη)
     (hmean_zero : ∀ k : Fin 3, ∫ w : V3, (w k - meanVelocity (fun w => η w * f w) k) * (η w * f w) = 0)
@@ -2038,8 +2094,10 @@ private lemma weighted_cross_term_ibp {f ω η : V3 → ℝ} (hf : ContDiff ℝ 
       mass h * (v j - u j) -
       (v j - u j) * (∫ w : V3, (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w) +
       (∫ w : V3, (w j - u j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w)
-    ∫ w : V3, h w * (w i - u i) * crossComp (v - w) (g v - g w) i j =
-      -S * g v j + Rfun v := by
+    Tendsto (fun n : ℕ =>
+      ∫ w : V3, radialCutoff ((n : ℝ) + 1) w * h w * (w i - u i) *
+        crossComp (v - w) (g v - g w) i j)
+      atTop (nhds (-S * g v j + Rfun v)) := by
   intro h u S g Rfun
   have hh0 : ∀ w, 0 ≤ h w := fun w => mul_nonneg (hη0 w).le (hpos w).le
   have hh_int : Integrable h := hf_int.mono'
@@ -2051,208 +2109,250 @@ private lemma weighted_cross_term_ibp {f ω η : V3 → ℝ} (hf : ContDiff ℝ 
     (ae_of_all _ fun w => by
       rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg _) (hh0 w))]
       exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left (hpos w).le (hη_le_one w)) (sq_nonneg _))
-  have hIb_int : ∀ (φ : V3 → ℝ), ContDiff ℝ 1 φ →
-      (∃ Cφ : ℝ, 0 ≤ Cφ ∧ ∀ w : V3, |φ w| ≤ Cφ * (1 + ‖w‖ ^ 2)) →
-      (∃ Dφ : ℝ, 0 ≤ Dφ ∧ ∀ w : V3, |fderiv ℝ φ w (EuclideanSpace.single j 1)| ≤ Dφ * (1 + ‖w‖ ^ 2)) →
-      (∃ Eφ : ℝ, 0 ≤ Eφ ∧ ∀ w : V3, |fderiv ℝ φ w (EuclideanSpace.single i 1)| ≤ Eφ * (1 + ‖w‖ ^ 2)) →
-      ∀ k : Fin 3, (k = i ∨ k = j) →
-      ∫ w : V3, φ w * η w * (f w * g w k) =
-        -∫ w : V3, (fderiv ℝ φ w (EuclideanSpace.single k 1) * η w +
-          φ w * fderiv ℝ η w (EuclideanSpace.single k 1)) * f w := by
-    intro φ hφ ⟨Cφ, hCφ0, hCφ⟩ ⟨Dφ, hDφ0, hDφ⟩ ⟨Eφ, hEφ0, hEφ⟩ k hk
-    rcases hk with rfl | rfl
-    · exact weighted_ibp_mul_grad_log hf hpos hω0 hη0 hη_c1 hf_int hE hI hη_le_one hCη hGη
-        φ hφ hCφ0 hCφ k hEφ0 hEφ
-    · exact weighted_ibp_mul_grad_log hf hpos hω0 hη0 hη_c1 hf_int hE hI hη_le_one hCη hGη
-        φ hφ hCφ0 hCφ k hDφ0 hDφ
-  suffices ∫ w : V3, h w * (w i - u i) * crossComp (v - w) (g v - g w) i j =
-      -S * g v j + Rfun v from this
-  · have hq_exp : ∀ w : V3, h w * (w i - u i) * crossComp (v - w) (g v - g w) i j =
-        ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j -
-        ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i -
-        ((v i - w i) * (w i - u i)) * η w * (f w * g w j) +
-        ((v j - w j) * (w i - u i)) * η w * (f w * g w i) := by
-      intro w
-      simp only [crossComp, PiLp.sub_apply, h]
-      ring
-    -- Integrability of each piece
-    have hi_lin : Integrable fun w : V3 => (w i - u i) * h w := by
-      have hc := integrable_coord_mul hh0 hh_int hhE i
-      exact (hc.sub (hh_int.const_mul (u i))).congr (ae_of_all _ fun w => by simp only [Pi.sub_apply]; ring)
+  set Q : ℝ := 2 + 2 * ‖v‖ ^ 2 + 2 * ‖u‖ ^ 2
+  set Cbd : ℝ := Q * (|g v j| + |g v i| + 2 * (Gη + 2) + 1)
+  have hQ_nn : 0 ≤ Q := by positivity
+  have hcoord : ∀ k : Fin 3, Continuous (fun w : V3 => w k) :=
+    fun k => (EuclideanSpace.proj (𝕜 := ℝ) k).continuous
+  have hdηc : ∀ k : Fin 3, Continuous fun w : V3 => fderiv ℝ η w (EuclideanSpace.single k 1) :=
+    fun k => (hη_c1.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  have hquad_bd : ∀ (w : V3) (a b : Fin 3),
+      |(v a - w a) * (w b - u b)| ≤ Q * (1 + ‖w‖ ^ 2) := by
+    intro w a b
+    have h1 : |v a - w a| ≤ ‖v‖ + ‖w‖ := (abs_sub _ _).trans (add_le_add
+      (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v a)
+      (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w a))
+    have h2 : |w b - u b| ≤ ‖w‖ + ‖u‖ := (abs_sub _ _).trans (add_le_add
+      (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w b)
+      (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u b))
+    rw [abs_mul]
+    calc |v a - w a| * |w b - u b|
+        ≤ (‖v‖ + ‖w‖) * (‖w‖ + ‖u‖) := mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
+      _ ≤ Q * (1 + ‖w‖ ^ 2) := by
+          simp only [Q]
+          nlinarith [sq_nonneg (‖v‖ - ‖w‖), sq_nonneg (‖w‖ - ‖u‖), sq_nonneg (‖v‖ - ‖u‖),
+            sq_nonneg (‖v‖ * ‖w‖), sq_nonneg (‖u‖ * ‖w‖),
+            sq_nonneg ‖v‖, sq_nonneg ‖w‖, sq_nonneg ‖u‖]
+  have hseq_eq : (fun n : ℕ =>
+      ∫ w : V3, radialCutoff ((n : ℝ) + 1) w * h w * (w i - u i) *
+        crossComp (v - w) (g v - g w) i j) =
+      fun n : ℕ => ∫ w : V3, (
+        ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * radialCutoff ((n : ℝ) + 1) w -
+        ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+          radialCutoff ((n : ℝ) + 1) w +
+        (v i - w i) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single j 1) * radialCutoff ((n : ℝ) + 1) w +
+            η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1)) -
+        (v j - w j) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single i 1) * radialCutoff ((n : ℝ) + 1) w +
+            η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single i 1)) -
+        ((v j - u j) - (w j - u j)) * η w * radialCutoff ((n : ℝ) + 1) w) * f w :=
+    funext fun n => weighted_cutoff_ibp_eq (u := u) (v := v) hf hpos hη_c1 hij n
+  have ht : Tendsto (fun n : ℕ =>
+      ∫ w : V3, radialCutoff ((n : ℝ) + 1) w * h w * (w i - u i) *
+        crossComp (v - w) (g v - g w) i j) atTop
+      (nhds (∫ w : V3, (
+        ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w -
+        ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w +
+        (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) -
+        (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) -
+        ((v j - u j) - (w j - u j)) * η w) * f w)) := by
+    rw [hseq_eq]
+    refine tendsto_integral_of_dominated_convergence
+      (fun w => Cbd * (f w + ‖w‖ ^ 2 * f w))
+      (fun n => by
+        have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+        have hχc : Continuous (radialCutoff ((n : ℝ) + 1)) := (isC1TestOn_radialCutoff hR).1.continuous
+        have hdχj : Continuous (fun w : V3 =>
+            fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1)) :=
+          (isC1TestOn_radialCutoff hR).continuous_fderiv_apply _
+        have hdχi : Continuous (fun w : V3 =>
+            fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single i 1)) :=
+          (isC1TestOn_radialCutoff hR).continuous_fderiv_apply _
+        have hcont : Continuous (fun w : V3 => (
+            ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w *
+              radialCutoff ((n : ℝ) + 1) w -
+            ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+              radialCutoff ((n : ℝ) + 1) w +
+            (v i - w i) * (w i - u i) *
+              (fderiv ℝ η w (EuclideanSpace.single j 1) * radialCutoff ((n : ℝ) + 1) w +
+                η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1)) -
+            (v j - w j) * (w i - u i) *
+              (fderiv ℝ η w (EuclideanSpace.single i 1) * radialCutoff ((n : ℝ) + 1) w +
+                η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single i 1)) -
+            ((v j - u j) - (w j - u j)) * η w * radialCutoff ((n : ℝ) + 1) w) * f w) :=
+          ((((((((continuous_const.mul ((hcoord i).sub continuous_const)).sub
+            (((hcoord i).sub continuous_const).pow 2)).mul continuous_const).mul
+            hη_c1.continuous).mul hχc).sub
+            (((((continuous_const.mul ((hcoord i).sub continuous_const)).sub
+              (((hcoord i).sub continuous_const).mul ((hcoord j).sub continuous_const))).mul
+              continuous_const).mul hη_c1.continuous).mul hχc)).add
+            (((continuous_const.sub (hcoord i)).mul ((hcoord i).sub continuous_const)).mul
+              (((hdηc j).mul hχc).add (hη_c1.continuous.mul hdχj)))).sub
+            (((continuous_const.sub (hcoord j)).mul ((hcoord i).sub continuous_const)).mul
+              (((hdηc i).mul hχc).add (hη_c1.continuous.mul hdχi)))).sub
+            (((continuous_const.sub ((hcoord j).sub continuous_const)).mul
+              hη_c1.continuous).mul hχc)
+          |>.mul hf.continuous
+        exact hcont.aestronglyMeasurable)
+      ((hf_int.add hE).const_mul Cbd)
+      (fun n => ae_of_all _ fun w => ?_)
+      (ae_of_all _ fun w => ?_)
+    · rw [Real.norm_eq_abs, abs_mul, abs_of_pos (hpos w)]
+      have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+      have hχ0 := radialCutoff_nonneg ((n : ℝ) + 1) w
+      have hχ1 := radialCutoff_le_one ((n : ℝ) + 1) w
+      have hηχ_le : η w * radialCutoff ((n : ℝ) + 1) w ≤ 1 := by
+        nlinarith only [hη0 w, hη_le_one w, hχ0, hχ1]
+      have hd_le : ∀ k : Fin 3,
+          |fderiv ℝ η w (EuclideanSpace.single k 1) * radialCutoff ((n : ℝ) + 1) w +
+            η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single k 1)| ≤ Gη + 2 := by
+        intro k
+        have hdχ : |fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single k 1)| ≤ 2 :=
+          (abs_partial_radialCutoff_le hR k w).trans
+            (div_le_self (by norm_num) (by linarith only [Nat.cast_nonneg (α := ℝ) n]))
+        calc _ ≤ |fderiv ℝ η w (EuclideanSpace.single k 1)| * radialCutoff ((n : ℝ) + 1) w +
+              η w * |fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single k 1)| := by
+              simpa [abs_mul, abs_of_nonneg hχ0, abs_of_pos (hη0 w)] using abs_add_le
+                (fderiv ℝ η w (EuclideanSpace.single k 1) * radialCutoff ((n : ℝ) + 1) w)
+                (η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single k 1))
+          _ ≤ Gη * 1 + 1 * 2 := add_le_add
+              (mul_le_mul (hGη w k) hχ1 hχ0 hGη0)
+              (mul_le_mul (hη_le_one w) hdχ (abs_nonneg _) zero_le_one)
+          _ = Gη + 2 := by ring
+      have hW_nn : 0 ≤ 1 + ‖w‖ ^ 2 := by positivity
+      have hc1 : |((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w *
+          radialCutoff ((n : ℝ) + 1) w| ≤ Q * |g v j| * (1 + ‖w‖ ^ 2) := by
+        rw [show (v i - u i) * (w i - u i) - (w i - u i) ^ 2 = (v i - w i) * (w i - u i) by ring,
+          mul_assoc _ (η w), abs_mul, abs_mul, abs_of_nonneg (mul_nonneg (hη0 w).le hχ0)]
+        calc |(v i - w i) * (w i - u i)| * |g v j| * (η w * radialCutoff ((n : ℝ) + 1) w)
+            ≤ (Q * (1 + ‖w‖ ^ 2)) * |g v j| * 1 :=
+              mul_le_mul (mul_le_mul_of_nonneg_right (hquad_bd w i i) (abs_nonneg _)) hηχ_le
+                (mul_nonneg (hη0 w).le hχ0) (mul_nonneg (mul_nonneg hQ_nn hW_nn) (abs_nonneg _))
+          _ = Q * |g v j| * (1 + ‖w‖ ^ 2) := by ring
+      have hc2 : |((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+          radialCutoff ((n : ℝ) + 1) w| ≤ Q * |g v i| * (1 + ‖w‖ ^ 2) := by
+        rw [show (v j - u j) * (w i - u i) - (w i - u i) * (w j - u j) =
+            (v j - w j) * (w i - u i) by ring,
+          mul_assoc _ (η w), abs_mul, abs_mul, abs_of_nonneg (mul_nonneg (hη0 w).le hχ0)]
+        calc |(v j - w j) * (w i - u i)| * |g v i| * (η w * radialCutoff ((n : ℝ) + 1) w)
+            ≤ (Q * (1 + ‖w‖ ^ 2)) * |g v i| * 1 :=
+              mul_le_mul (mul_le_mul_of_nonneg_right (hquad_bd w j i) (abs_nonneg _)) hηχ_le
+                (mul_nonneg (hη0 w).le hχ0) (mul_nonneg (mul_nonneg hQ_nn hW_nn) (abs_nonneg _))
+          _ = Q * |g v i| * (1 + ‖w‖ ^ 2) := by ring
+      have hc3 : |(v i - w i) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single j 1) * radialCutoff ((n : ℝ) + 1) w +
+            η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1))| ≤
+          Q * (Gη + 2) * (1 + ‖w‖ ^ 2) := by
+        rw [abs_mul]
+        calc _ ≤ (Q * (1 + ‖w‖ ^ 2)) * (Gη + 2) :=
+              mul_le_mul (hquad_bd w i i) (hd_le j) (abs_nonneg _) (mul_nonneg hQ_nn hW_nn)
+          _ = Q * (Gη + 2) * (1 + ‖w‖ ^ 2) := by ring
+      have hc4 : |(v j - w j) * (w i - u i) *
+          (fderiv ℝ η w (EuclideanSpace.single i 1) * radialCutoff ((n : ℝ) + 1) w +
+            η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single i 1))| ≤
+          Q * (Gη + 2) * (1 + ‖w‖ ^ 2) := by
+        rw [abs_mul]
+        calc _ ≤ (Q * (1 + ‖w‖ ^ 2)) * (Gη + 2) :=
+              mul_le_mul (hquad_bd w j i) (hd_le i) (abs_nonneg _) (mul_nonneg hQ_nn hW_nn)
+          _ = Q * (Gη + 2) * (1 + ‖w‖ ^ 2) := by ring
+      have hc5 : |((v j - u j) - (w j - u j)) * η w * radialCutoff ((n : ℝ) + 1) w| ≤
+          Q * 1 * (1 + ‖w‖ ^ 2) := by
+        rw [show (v j - u j) - (w j - u j) = v j - w j by ring,
+          mul_assoc, abs_mul, abs_mul, abs_of_pos (hη0 w), abs_of_nonneg hχ0]
+        have h1 : |v j - w j| ≤ ‖v‖ + ‖w‖ := (abs_sub _ _).trans (add_le_add
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v j)
+          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w j))
+        have hlin : ‖v‖ + ‖w‖ ≤ Q * (1 + ‖w‖ ^ 2) := by
+          simp only [Q]
+          nlinarith [sq_nonneg (‖v‖ - 1), sq_nonneg (‖w‖ - 1), sq_nonneg ‖v‖, sq_nonneg ‖w‖,
+            sq_nonneg ‖u‖, mul_nonneg (sq_nonneg ‖v‖) (sq_nonneg ‖w‖),
+            mul_nonneg (sq_nonneg ‖u‖) (sq_nonneg ‖w‖)]
+        calc |v j - w j| * (η w * radialCutoff ((n : ℝ) + 1) w)
+            ≤ (‖v‖ + ‖w‖) * 1 := mul_le_mul h1 hηχ_le (mul_nonneg (hη0 w).le hχ0) (by positivity)
+          _ ≤ Q * 1 * (1 + ‖w‖ ^ 2) := by linarith only [hlin]
+      have htot : |((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w *
+            radialCutoff ((n : ℝ) + 1) w -
+          ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+            radialCutoff ((n : ℝ) + 1) w +
+          (v i - w i) * (w i - u i) *
+            (fderiv ℝ η w (EuclideanSpace.single j 1) * radialCutoff ((n : ℝ) + 1) w +
+              η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1)) -
+          (v j - w j) * (w i - u i) *
+            (fderiv ℝ η w (EuclideanSpace.single i 1) * radialCutoff ((n : ℝ) + 1) w +
+              η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single i 1)) -
+          ((v j - u j) - (w j - u j)) * η w * radialCutoff ((n : ℝ) + 1) w| ≤
+          Cbd * (1 + ‖w‖ ^ 2) := by
+        have htr1 := abs_sub
+          (((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * radialCutoff ((n : ℝ) + 1) w -
+            ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+              radialCutoff ((n : ℝ) + 1) w +
+            (v i - w i) * (w i - u i) *
+              (fderiv ℝ η w (EuclideanSpace.single j 1) * radialCutoff ((n : ℝ) + 1) w +
+                η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1)) -
+            (v j - w j) * (w i - u i) *
+              (fderiv ℝ η w (EuclideanSpace.single i 1) * radialCutoff ((n : ℝ) + 1) w +
+                η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single i 1)))
+          (((v j - u j) - (w j - u j)) * η w * radialCutoff ((n : ℝ) + 1) w)
+        have htr2 := abs_sub
+          (((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * radialCutoff ((n : ℝ) + 1) w -
+            ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+              radialCutoff ((n : ℝ) + 1) w +
+            (v i - w i) * (w i - u i) *
+              (fderiv ℝ η w (EuclideanSpace.single j 1) * radialCutoff ((n : ℝ) + 1) w +
+                η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1)))
+          ((v j - w j) * (w i - u i) *
+            (fderiv ℝ η w (EuclideanSpace.single i 1) * radialCutoff ((n : ℝ) + 1) w +
+              η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single i 1)))
+        have htr3 := abs_add_le
+          (((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * radialCutoff ((n : ℝ) + 1) w -
+            ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+              radialCutoff ((n : ℝ) + 1) w)
+          ((v i - w i) * (w i - u i) *
+            (fderiv ℝ η w (EuclideanSpace.single j 1) * radialCutoff ((n : ℝ) + 1) w +
+              η w * fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single j 1)))
+        have htr4 := abs_sub
+          (((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w * radialCutoff ((n : ℝ) + 1) w)
+          (((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w *
+            radialCutoff ((n : ℝ) + 1) w)
+        have hCeq : Cbd * (1 + ‖w‖ ^ 2) =
+            Q * |g v j| * (1 + ‖w‖ ^ 2) + Q * |g v i| * (1 + ‖w‖ ^ 2) +
+            Q * (Gη + 2) * (1 + ‖w‖ ^ 2) + Q * (Gη + 2) * (1 + ‖w‖ ^ 2) +
+            Q * 1 * (1 + ‖w‖ ^ 2) := by simp only [Cbd]; ring
+        linarith only [htr1, htr2, htr3, htr4, hc1, hc2, hc3, hc4, hc5, hCeq]
+      calc _ ≤ Cbd * (1 + ‖w‖ ^ 2) * f w := mul_le_mul_of_nonneg_right htot (hpos w).le
+        _ = Cbd * (f w + ‖w‖ ^ 2 * f w) := by ring
+    · have hχt := tendsto_radialCutoff w
+      have hdt : ∀ k : Fin 3, Tendsto
+          (fun n : ℕ => fderiv ℝ (radialCutoff ((n : ℝ) + 1)) w (EuclideanSpace.single k 1))
+          atTop (nhds 0) := fun k => tendsto_const_nhds.congr' (by
+        filter_upwards [tendsto_natCast_atTop_atTop.eventually_gt_atTop ‖w‖] with n hn
+        exact (partial_radialCutoff_eq_zero_of_lt (by positivity) k (by linarith only [hn])).symm)
+      simpa using (((((hχt.const_mul _).sub (hχt.const_mul _)).add
+        ((((hχt.const_mul _).add ((hdt j).const_mul _))).const_mul _)).sub
+        ((((hχt.const_mul _).add ((hdt i).const_mul _))).const_mul _)).sub
+        (hχt.const_mul _)).mul_const (f w)
+  have hlim_eq : ∫ w : V3, (
+      ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w -
+      ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w +
+      (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) -
+      (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) -
+      ((v j - u j) - (w j - u j)) * η w) * f w = -S * g v j + Rfun v := by
+    have hi_lin : Integrable fun w : V3 => (w i - u i) * h w :=
+      ((integrable_coord_mul hh0 hh_int hhE i).sub (hh_int.const_mul (u i))).congr
+        (ae_of_all _ fun w => by simp only [Pi.sub_apply]; ring)
+    have hj_lin : Integrable fun w : V3 => (w j - u j) * h w :=
+      ((integrable_coord_mul hh0 hh_int hhE j).sub (hh_int.const_mul (u j))).congr
+        (ae_of_all _ fun w => by simp only [Pi.sub_apply]; ring)
     have hi_sq : Integrable fun w : V3 => (w i - u i) ^ 2 * h w := by
       simpa [sq] using integrable_centered_prod hh0 hh_int hhE u i i
     have hi_off : Integrable fun w : V3 => (w i - u i) * (w j - u j) * h w :=
       integrable_centered_prod hh0 hh_int hhE u i j
-    have hi_t1 : Integrable fun w : V3 =>
-        ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j :=
-      ((hi_lin.const_mul (v i - u i)).sub hi_sq).mul_const (g v j)
-    have hi_t2 : Integrable fun w : V3 =>
-        ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i :=
-      ((hi_lin.const_mul (v j - u j)).sub hi_off).mul_const (g v i)
-    have hi_t34 : ∀ (a b k : Fin 3) (ha : a = i ∨ a = j),
-        Integrable fun w : V3 => ((v a - w a) * (w i - u i)) * η w * (f w * g w k) := by
-      intro a b k _
-      set Cφ : ℝ := 2 + 2 * ‖v‖ ^ 2 + 2 * ‖u‖ ^ 2
-      have hdom := ((hf_int.add hE).const_mul (Cφ ^ 2 * Cη)).add hI
-      have hmeas : AEStronglyMeasurable
-          (fun w : V3 => ((v a - w a) * (w i - u i)) * η w * (f w * g w k)) volume := by
-        have h1 : Continuous fun w : V3 => ((v a - w a) * (w i - u i)) * η w := by
-          have := hη_c1.continuous; fun_prop
-        have h2 : Continuous fun w : V3 => f w * g w k := by
-          have hlog := continuous_gradient_log hf hpos
-          exact hf.continuous.mul ((EuclideanSpace.proj (𝕜 := ℝ) k).continuous.comp hlog)
-        exact (h1.mul h2).aestronglyMeasurable
-      refine hdom.mono' hmeas (ae_of_all _ fun w => ?_)
-      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (hη0 w),
-        abs_mul (f w) (g w k), abs_of_pos (hpos w)]
-      have hφ_le : |(v a - w a) * (w i - u i)| ≤ Cφ * (1 + ‖w‖ ^ 2) := by
-        rw [abs_mul]
-        have ha1 : |v a - w a| ≤ ‖v‖ + ‖w‖ :=
-          (abs_sub _ _).trans (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v a)
-            (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w a))
-        have hi1 : |w i - u i| ≤ ‖w‖ + ‖u‖ :=
-          (abs_sub _ _).trans (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w i)
-            (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u i))
-        have : (‖v‖ + ‖w‖) * (‖w‖ + ‖u‖) ≤ Cφ * (1 + ‖w‖ ^ 2) := by
-          simp only [Cφ]
-          nlinarith [sq_nonneg (‖v‖ - ‖w‖), sq_nonneg (‖w‖ - ‖u‖), sq_nonneg (‖v‖ - ‖u‖),
-            sq_nonneg (‖v‖ * ‖w‖), sq_nonneg (‖u‖ * ‖w‖),
-            sq_nonneg ‖v‖, sq_nonneg ‖w‖, sq_nonneg ‖u‖]
-        exact (mul_le_mul ha1 hi1 (abs_nonneg _) (by positivity)).trans this
-      have hg_eq : f w * |g w k| = |gradient f w k| := by
-        rw [show g w k = gradient f w k / f w by
-          simp [g, gradient_log_eq (hf.differentiable one_ne_zero w) (hpos w).ne',
-            div_eq_inv_mul], abs_div, abs_of_pos (hpos w)]
-        have hne : f w ≠ 0 := (hpos w).ne'
-        field_simp
-      have hgrad_le : |gradient f w k| ≤ ‖gradient f w‖ := by
-        simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (gradient f w) k
-      have hsq : |(v a - w a) * (w i - u i)| * η w * (f w * |g w k|) ≤
-          (|(v a - w a) * (w i - u i)| ^ 2 * η w ^ 2 / ω w) * f w +
-            ω w * (‖gradient f w‖ ^ 2 / f w) := by
-        rw [hg_eq]
-        set α := (|(v a - w a) * (w i - u i)| * η w / Real.sqrt (ω w)) * Real.sqrt (f w)
-        set β := (Real.sqrt (ω w) / Real.sqrt (f w)) * |gradient f w k|
-        have hab : α * β = |(v a - w a) * (w i - u i)| * η w * |gradient f w k| := by
-          simp only [α, β]
-          have h1 : Real.sqrt (ω w) ≠ 0 := (Real.sqrt_pos.2 (hω0 w)).ne'
-          have h2 : Real.sqrt (f w) ≠ 0 := (Real.sqrt_pos.2 (hpos w)).ne'
-          field_simp
-        have ham : α * β ≤ α ^ 2 + β ^ 2 := by nlinarith [sq_nonneg (α - β)]
-        have ha2 : α ^ 2 = (|(v a - w a) * (w i - u i)| ^ 2 * η w ^ 2 / ω w) * f w := by
-          simp only [α, mul_pow, div_pow, Real.sq_sqrt (hω0 w).le, Real.sq_sqrt (hpos w).le]
-        have hb2 : β ^ 2 ≤ ω w * (‖gradient f w‖ ^ 2 / f w) := by
-          simp only [β, mul_pow, div_pow, Real.sq_sqrt (hω0 w).le, Real.sq_sqrt (hpos w).le]
-          have hgk : |gradient f w k| ^ 2 ≤ ‖gradient f w‖ ^ 2 :=
-            pow_le_pow_left₀ (abs_nonneg _) hgrad_le 2
-          calc ω w / f w * |gradient f w k| ^ 2 ≤ ω w / f w * ‖gradient f w‖ ^ 2 :=
-                mul_le_mul_of_nonneg_left hgk (div_nonneg (hω0 w).le (hpos w).le)
-            _ = ω w * (‖gradient f w‖ ^ 2 / f w) := by ring
-        linarith
-      have hcoef : |(v a - w a) * (w i - u i)| ^ 2 * η w ^ 2 / ω w ≤
-          Cφ ^ 2 * Cη * (1 + ‖w‖ ^ 2) := by
-        rw [div_le_iff₀ (hω0 w)]
-        have h1 : |(v a - w a) * (w i - u i)| ^ 2 ≤ Cφ ^ 2 * (1 + ‖w‖ ^ 2) ^ 2 := by
-          calc _ ≤ (Cφ * (1 + ‖w‖ ^ 2)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hφ_le 2
-            _ = _ := mul_pow _ _ 2
-        calc _ ≤ Cφ ^ 2 * ((1 + ‖w‖ ^ 2) ^ 2 * η w ^ 2) := by nlinarith [sq_nonneg (η w)]
-          _ ≤ Cφ ^ 2 * (Cη * (1 + ‖w‖ ^ 2) * ω w) := mul_le_mul_of_nonneg_left (hCη w) (sq_nonneg Cφ)
-          _ = Cφ ^ 2 * Cη * (1 + ‖w‖ ^ 2) * ω w := by ring
-      simp only [Pi.add_apply]
-      have := mul_le_mul_of_nonneg_right hcoef (hpos w).le
-      linarith
-    have hi3 := hi_t34 i i j (Or.inl rfl)
-    have hi4 := hi_t34 j j i (Or.inr rfl)
-    have hsplit : ∫ w : V3, h w * (w i - u i) * crossComp (v - w) (g v - g w) i j =
-        (∫ w : V3, ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j) -
-        (∫ w : V3, ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i) -
-        (∫ w : V3, ((v i - w i) * (w i - u i)) * η w * (f w * g w j)) +
-        (∫ w : V3, ((v j - w j) * (w i - u i)) * η w * (f w * g w i)) := by
-      simp_rw [hq_exp]
-      rw [integral_add
-          (f := fun w : V3 =>
-            ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j -
-            ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i -
-            ((v i - w i) * (w i - u i)) * η w * (f w * g w j))
-          (g := fun w : V3 => ((v j - w j) * (w i - u i)) * η w * (f w * g w i))
-          ((hi_t1.sub hi_t2).sub hi3) hi4,
-        integral_sub
-          (f := fun w : V3 =>
-            ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j -
-            ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i)
-          (g := fun w : V3 => ((v i - w i) * (w i - u i)) * η w * (f w * g w j))
-          (hi_t1.sub hi_t2) hi3,
-        integral_sub hi_t1 hi_t2]
-    rw [hsplit]
-    -- Term 1 = -S * g v j
-    have ht1 : ∫ w : V3, ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j =
-        -S * g v j := by
-      rw [integral_mul_const, integral_sub (hi_lin.const_mul _) hi_sq,
-        integral_const_mul, hmean_zero i, mul_zero, zero_sub]
-    -- Term 2 = 0
-    have ht2 : ∫ w : V3, ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i =
-        0 := by
-      rw [integral_mul_const, integral_sub (hi_lin.const_mul _) hi_off,
-        integral_const_mul, hmean_zero i, hcov_off]
-      ring
-    -- Term 3 via IBP on φ₁(w) = (v_i - w_i)(w_i - u_i) in j
-    have hφ1_c1 : ContDiff ℝ 1 (fun w : V3 => (v i - w i) * (w i - u i)) :=
-      (contDiff_const.sub (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.sub contDiff_const)
-    have hφ1_fd : ∀ (w : V3) (k : Fin 3),
-        fderiv ℝ (fun z : V3 => (v i - z i) * (z i - u i)) w (EuclideanSpace.single k 1) =
-          if i = k then (v i - w i) - (w i - u i) else 0 := by
-      intro w k
-      have hsub1 : HasFDerivAt (fun z : V3 => v i - z i) (-EuclideanSpace.proj (𝕜 := ℝ) i) w := by
-        refine ((hasFDerivAt_const (v i) w).sub (hasFDerivAt_coord i w)).congr_fderiv ?_
-        ext x; simp
-      have hsub2 : HasFDerivAt (fun z : V3 => z i - u i) (EuclideanSpace.proj (𝕜 := ℝ) i) w :=
-        (hasFDerivAt_coord i w).sub_const (u i)
-      change fderiv ℝ ((fun z : V3 => v i - z i) * fun z : V3 => z i - u i) w
-        (EuclideanSpace.single k 1) = _
-      rw [(hsub1.mul hsub2).fderiv]
-      simp only [add_apply, smul_apply, neg_apply, PiLp.proj_apply, PiLp.single_apply, smul_eq_mul]
-      split_ifs <;> ring
-    have hφ1_bd : ∃ Cφ : ℝ, 0 ≤ Cφ ∧ ∀ w : V3, |(v i - w i) * (w i - u i)| ≤ Cφ * (1 + ‖w‖ ^ 2) := by
-      refine ⟨2 + 2 * ‖v‖ ^ 2 + 2 * ‖u‖ ^ 2, by positivity, fun w => ?_⟩
-      rw [abs_mul]
-      have ha1 : |v i - w i| ≤ ‖v‖ + ‖w‖ :=
-        (abs_sub _ _).trans (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v i)
-          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w i))
-      have hi1 : |w i - u i| ≤ ‖w‖ + ‖u‖ :=
-        (abs_sub _ _).trans (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w i)
-          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u i))
-      exact (mul_le_mul ha1 hi1 (abs_nonneg _) (by positivity)).trans
-        (by nlinarith [sq_nonneg (‖v‖ - ‖w‖), sq_nonneg (‖w‖ - ‖u‖), sq_nonneg (‖v‖ - ‖u‖),
-          sq_nonneg (‖v‖ * ‖w‖), sq_nonneg (‖u‖ * ‖w‖),
-          sq_nonneg ‖v‖, sq_nonneg ‖w‖, sq_nonneg ‖u‖])
-    have ht3 := hIb_int _ hφ1_c1 hφ1_bd
-      ⟨0, le_rfl, fun w => by rw [hφ1_fd w j, ite_eq_right hij]; simp⟩
-      ⟨2 + ‖v‖ + ‖u‖, by positivity, fun w => by
-        rw [hφ1_fd w i, ite_eq_left rfl]
-        have : |(v i - w i) - (w i - u i)| ≤ ‖v‖ + 2 * ‖w‖ + ‖u‖ := by
-          have hv' : |v i| ≤ ‖v‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v i
-          have hw' : |w i| ≤ ‖w‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w i
-          have hu' : |u i| ≤ ‖u‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u i
-          linarith [abs_sub (v i - w i) (w i - u i), abs_sub (v i) (w i), abs_sub (w i) (u i)]
-        have hwsq : 2 * ‖w‖ ≤ 1 + ‖w‖ ^ 2 := by nlinarith [sq_nonneg (‖w‖ - 1)]
-        have h1 : ‖v‖ + 2 * ‖w‖ + ‖u‖ ≤ (2 + ‖v‖ + ‖u‖) * (1 + ‖w‖ ^ 2) := by
-          nlinarith [norm_nonneg v, norm_nonneg u, sq_nonneg ‖w‖]
-        exact this.trans h1⟩
-      j (Or.inr rfl)
-    rw [show (fun w : V3 => (fderiv ℝ (fun z : V3 => (v i - z i) * (z i - u i)) w
-          (EuclideanSpace.single j 1) * η w +
-        (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1)) * f w) =
-      fun w : V3 => (v i - u i) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w) -
-        ((w i - u i) ^ 2 * fderiv ℝ η w (EuclideanSpace.single j 1) * f w) by
-      ext w; rw [hφ1_fd w j, ite_eq_right hij]; ring] at ht3
     have hdη_lin : ∀ k l : Fin 3,
         Integrable fun w : V3 => (w k - u k) * fderiv ℝ η w (EuclideanSpace.single l 1) * f w := by
       intro k l
       refine ((hf_int.add hE).const_mul (Gη * (1 + ‖u‖))).mono'
-        ((((EuclideanSpace.proj (𝕜 := ℝ) k).continuous.sub continuous_const).mul
-          ((hη_c1.continuous_fderiv one_ne_zero).clm_apply continuous_const)).mul
-          hf.continuous).aestronglyMeasurable
+        ((((hcoord k).sub continuous_const).mul (hdηc l)).mul hf.continuous).aestronglyMeasurable
         (ae_of_all _ fun w => ?_)
       rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (hpos w)]
       have hk1 : |w k - u k| ≤ (1 + ‖u‖) * (1 + ‖w‖ ^ 2) := by
@@ -2271,10 +2371,8 @@ private lemma weighted_cross_term_ibp {f ω η : V3 → ℝ} (hf : ContDiff ℝ 
           fderiv ℝ η w (EuclideanSpace.single l 1) * f w := by
       intro k1 k2 l
       refine ((hf_int.add hE).const_mul (Gη * (2 + 2 * ‖u‖ ^ 2))).mono'
-        (((((EuclideanSpace.proj (𝕜 := ℝ) k1).continuous.sub continuous_const).mul
-          ((EuclideanSpace.proj (𝕜 := ℝ) k2).continuous.sub continuous_const)).mul
-          ((hη_c1.continuous_fderiv one_ne_zero).clm_apply continuous_const)).mul
-          hf.continuous).aestronglyMeasurable
+        (((((hcoord k1).sub continuous_const).mul ((hcoord k2).sub continuous_const)).mul
+          (hdηc l)).mul hf.continuous).aestronglyMeasurable
         (ae_of_all _ fun w => ?_)
       rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_pos (hpos w)]
       have h1 : |w k1 - u k1| ≤ ‖w‖ + ‖u‖ :=
@@ -2292,104 +2390,84 @@ private lemma weighted_cross_term_ibp {f ω η : V3 → ℝ} (hf : ContDiff ℝ 
               (mul_le_mul (by rw [sq]; exact mul_le_mul h1 h2 (abs_nonneg _) (by positivity))
                 (hGη w l) (abs_nonneg _) (sq_nonneg (‖w‖ + ‖u‖))) (hpos w).le
         _ ≤ (2 + 2 * ‖u‖ ^ 2) * (1 + ‖w‖ ^ 2) * Gη * f w :=
-            mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right hsq hGη0) (hpos w).le
-        _ = Gη * (2 + 2 * ‖u‖ ^ 2) * (f w + ‖w‖ ^ 2 * f w) := by
-          have hre : ∀ a b c d : ℝ, a * (1 + b) * c * d = c * a * (d + b * d) := fun _ _ _ _ => by ring
-          exact hre _ _ _ _
+            mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hsq hGη0) (hpos w).le
+        _ = Gη * (2 + 2 * ‖u‖ ^ 2) * (f w + ‖w‖ ^ 2 * f w) := by ring
     have hdη_sq_ij : Integrable fun w : V3 =>
         (w i - u i) ^ 2 * fderiv ℝ η w (EuclideanSpace.single j 1) * f w :=
       (hdη_quad i i j).congr (ae_of_all _ fun w => by ring)
-    rw [integral_sub
-        (f := fun w : V3 => (v i - u i) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w))
-        (g := fun w : V3 => (w i - u i) ^ 2 * fderiv ℝ η w (EuclideanSpace.single j 1) * f w)
+    have ht1 : Integrable fun w : V3 =>
+        ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j :=
+      ((hi_lin.const_mul _).sub hi_sq).mul_const _
+    have ht2 : Integrable fun w : V3 =>
+        ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i :=
+      ((hi_lin.const_mul _).sub hi_off).mul_const _
+    have ht3 : Integrable fun w : V3 =>
+        (v i - u i) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w) -
+          (w i - u i) ^ 2 * fderiv ℝ η w (EuclideanSpace.single j 1) * f w :=
+      ((hdη_lin i j).const_mul _).sub hdη_sq_ij
+    have ht4 : Integrable fun w : V3 =>
+        (v j - u j) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w) -
+          (w j - u j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w :=
+      ((hdη_lin i i).const_mul _).sub (hdη_quad j i i)
+    have ht5 : Integrable fun w : V3 => (v j - u j) * h w - (w j - u j) * h w :=
+      (hh_int.const_mul _).sub hj_lin
+    let T1 : V3 → ℝ := fun w =>
+      ((v i - u i) * ((w i - u i) * h w) - (w i - u i) ^ 2 * h w) * g v j
+    let T2 : V3 → ℝ := fun w =>
+      ((v j - u j) * ((w i - u i) * h w) - (w i - u i) * (w j - u j) * h w) * g v i
+    let T3 : V3 → ℝ := fun w =>
+      (v i - u i) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w) -
+        (w i - u i) ^ 2 * fderiv ℝ η w (EuclideanSpace.single j 1) * f w
+    let T4 : V3 → ℝ := fun w =>
+      (v j - u j) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w) -
+        (w j - u j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w
+    let T5 : V3 → ℝ := fun w => (v j - u j) * h w - (w j - u j) * h w
+    have hrew : (fun w : V3 => (
+        ((v i - u i) * (w i - u i) - (w i - u i) ^ 2) * g v j * η w -
+        ((v j - u j) * (w i - u i) - (w i - u i) * (w j - u j)) * g v i * η w +
+        (v i - w i) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) -
+        (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) -
+        ((v j - u j) - (w j - u j)) * η w) * f w) =
+      fun w : V3 => T1 w - T2 w + T3 w - T4 w - T5 w := by
+      ext w; simp only [T1, T2, T3, T4, T5, h]; ring
+    rw [hrew,
+      integral_sub (f := fun w => T1 w - T2 w + T3 w - T4 w) (g := T5)
+        (((ht1.sub ht2).add ht3).sub ht4) ht5,
+      integral_sub (f := fun w => T1 w - T2 w + T3 w) (g := T4) ((ht1.sub ht2).add ht3) ht4,
+      integral_add (f := fun w => T1 w - T2 w) (g := T3) (ht1.sub ht2) ht3,
+      integral_sub (f := T1) (g := T2) ht1 ht2]
+    dsimp only [T1, T2, T3, T4, T5]
+    rw [integral_mul_const, integral_mul_const,
+      integral_sub (f := fun w => (v i - u i) * ((w i - u i) * h w))
+        (g := fun w => (w i - u i) ^ 2 * h w) (hi_lin.const_mul _) hi_sq,
+      integral_sub (f := fun w => (v j - u j) * ((w i - u i) * h w))
+        (g := fun w => (w i - u i) * (w j - u j) * h w) (hi_lin.const_mul _) hi_off,
+      integral_sub
+        (f := fun w => (v i - u i) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w))
+        (g := fun w => (w i - u i) ^ 2 * fderiv ℝ η w (EuclideanSpace.single j 1) * f w)
         ((hdη_lin i j).const_mul _) hdη_sq_ij,
-      integral_const_mul] at ht3
-    -- Term 4 via IBP on φ₂(w) = (v_j - w_j)(w_i - u_i) in i
-    have hφ2_c1 : ContDiff ℝ 1 (fun w : V3 => (v j - w j) * (w i - u i)) :=
-      (contDiff_const.sub (EuclideanSpace.proj (𝕜 := ℝ) j).contDiff).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.sub contDiff_const)
-    have hφ2_fd : ∀ (w : V3) (k : Fin 3),
-        fderiv ℝ (fun z : V3 => (v j - z j) * (z i - u i)) w (EuclideanSpace.single k 1) =
-          (if i = k then v j - w j else 0) - (if j = k then w i - u i else 0) := by
-      intro w k
-      have hsub1 : HasFDerivAt (fun z : V3 => v j - z j) (-EuclideanSpace.proj (𝕜 := ℝ) j) w := by
-        refine ((hasFDerivAt_const (v j) w).sub (hasFDerivAt_coord j w)).congr_fderiv ?_
-        ext x; simp
-      have hsub2 : HasFDerivAt (fun z : V3 => z i - u i) (EuclideanSpace.proj (𝕜 := ℝ) i) w :=
-        (hasFDerivAt_coord i w).sub_const (u i)
-      change fderiv ℝ ((fun z : V3 => v j - z j) * fun z : V3 => z i - u i) w
-        (EuclideanSpace.single k 1) = _
-      rw [(hsub1.mul hsub2).fderiv]
-      simp only [add_apply, smul_apply, neg_apply, PiLp.proj_apply, PiLp.single_apply, smul_eq_mul]
-      split_ifs <;> ring
-    have hφ2_bd : ∃ Cφ : ℝ, 0 ≤ Cφ ∧ ∀ w : V3, |(v j - w j) * (w i - u i)| ≤ Cφ * (1 + ‖w‖ ^ 2) := by
-      refine ⟨2 + 2 * ‖v‖ ^ 2 + 2 * ‖u‖ ^ 2, by positivity, fun w => ?_⟩
-      rw [abs_mul]
-      have ha1 : |v j - w j| ≤ ‖v‖ + ‖w‖ :=
-        (abs_sub _ _).trans (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v j)
-          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w j))
-      have hi1 : |w i - u i| ≤ ‖w‖ + ‖u‖ :=
-        (abs_sub _ _).trans (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w i)
-          (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u i))
-      exact (mul_le_mul ha1 hi1 (abs_nonneg _) (by positivity)).trans
-        (by nlinarith [sq_nonneg (‖v‖ - ‖w‖), sq_nonneg (‖w‖ - ‖u‖), sq_nonneg (‖v‖ - ‖u‖),
-          sq_nonneg (‖v‖ * ‖w‖), sq_nonneg (‖u‖ * ‖w‖),
-          sq_nonneg ‖v‖, sq_nonneg ‖w‖, sq_nonneg ‖u‖])
-    have ht4 := hIb_int _ hφ2_c1 hφ2_bd
-      ⟨1 + ‖u‖, by positivity, fun w => by
-        rw [hφ2_fd w j, ite_eq_right hij, ite_eq_left rfl, zero_sub, abs_neg]
-        have := (abs_sub (w i) (u i)).trans
-          (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w i)
-            (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le u i))
-        have hw1 : ‖w‖ ≤ 1 + ‖w‖ ^ 2 := by nlinarith [sq_nonneg (‖w‖ - 1)]
-        have h1 : ‖w‖ + ‖u‖ ≤ (1 + ‖u‖) * (1 + ‖w‖ ^ 2) := by
-          nlinarith [norm_nonneg u, sq_nonneg ‖w‖]
-        exact this.trans h1⟩
-      ⟨1 + ‖v‖, by positivity, fun w => by
-        rw [hφ2_fd w i, ite_eq_left rfl, ite_eq_right (Ne.symm hij), sub_zero]
-        have := (abs_sub (v j) (w j)).trans
-          (add_le_add (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le v j)
-            (by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le w j))
-        have hw1 : ‖w‖ ≤ 1 + ‖w‖ ^ 2 := by nlinarith [sq_nonneg (‖w‖ - 1)]
-        have h1 : ‖v‖ + ‖w‖ ≤ (1 + ‖v‖) * (1 + ‖w‖ ^ 2) := by
-          nlinarith [norm_nonneg v, sq_nonneg ‖w‖]
-        exact this.trans h1⟩
-      i (Or.inl rfl)
-    rw [show (fun w : V3 => (fderiv ℝ (fun z : V3 => (v j - z j) * (z i - u i)) w
-          (EuclideanSpace.single i 1) * η w +
-        (v j - w j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1)) * f w) =
-      fun w : V3 => ((v j - u j) * h w - (w j - u j) * h w) +
-        ((v j - u j) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w) -
-        ((w j - u j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w)) by
-      ext w; rw [hφ2_fd w i, ite_eq_left rfl, ite_eq_right (Ne.symm hij)]; simp only [h]; ring] at ht4
-    have hj_lin : Integrable fun w : V3 => (w j - u j) * h w := by
-      have hc := integrable_coord_mul hh0 hh_int hhE j
-      exact (hc.sub (hh_int.const_mul (u j))).congr (ae_of_all _ fun w => by simp only [Pi.sub_apply]; ring)
-    rw [integral_add
-        (f := fun w : V3 => (v j - u j) * h w - (w j - u j) * h w)
-        (g := fun w : V3 =>
-          (v j - u j) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w) -
-          (w j - u j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w)
-        ((hh_int.const_mul _).sub hj_lin)
-        (((hdη_lin i i).const_mul _).sub (hdη_quad j i i)),
-      integral_sub (hh_int.const_mul _) hj_lin,
-      integral_sub ((hdη_lin i i).const_mul _) (hdη_quad j i i),
-      integral_const_mul, integral_const_mul, hmean_zero j, sub_zero,
-      show (∫ w : V3, h w) = mass h from rfl] at ht4
-    rw [ht1, ht2, ht3, ht4]
-    simp only [Rfun]
-    ring
+      integral_sub
+        (f := fun w => (v j - u j) * ((w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w))
+        (g := fun w => (w j - u j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w)
+        ((hdη_lin i i).const_mul _) (hdη_quad j i i),
+      integral_sub (f := fun w => (v j - u j) * h w) (g := fun w => (w j - u j) * h w)
+        (hh_int.const_mul _) hj_lin,
+      integral_const_mul, integral_const_mul, integral_const_mul, integral_const_mul,
+      integral_const_mul,
+      hmean_zero i, hmean_zero j, hcov_off, show (∫ w : V3, h w) = mass h from rfl]
+    simp only [S, Rfun]; ring
+  rw [hlim_eq] at ht
+  exact ht
 
-/-- Desvillettes–Villani weighted cross-component Cauchy–Schwarz lower bound: for positive `C¹`
-`f`, weights `η ≤ ω ≤ 1` with `(1+‖w‖²)² η(w)² ≤ Cη (1+‖w‖²) ω(w)` and bounded `∇η`, and
-off-diagonal covariance entry `0` for `h = η f`, the weighted cross-component dissipation controls
-`(S/2) ∫ ω f (∂_j log f)²` minus a lower-order remainder `S⁻¹ ∫ ω f R²`. -/
+/-- Desvillettes–Villani weighted cross-component Cauchy–Schwarz lower bound and integrability:
+for positive `C¹` `f`, weights `ω, η ≤ 1` with bounded `∇η`, and off-diagonal covariance entry `0`
+for `h = η f`, finite weighted cross-component dissipation implies **both** integrability of
+`ω f (∂_j log f)²` and the coercive lower bound `(S/2) ∫ ω f (∂_j log f)² - S⁻¹ ∫ ω f R²`.
+No a priori Fisher-information integrability is assumed. -/
 theorem weighted_cross_comp_sq_lb {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f) (hpos : ∀ v, 0 < f v)
-    (hω0 : ∀ v, 0 < ω v) (hη0 : ∀ w, 0 < η w) (hη_le_ω : ∀ w, η w ≤ ω w)
+    (hω0 : ∀ v, 0 < ω v) (hη0 : ∀ w, 0 < η w)
     (hω_c1 : ContDiff ℝ 1 ω) (hη_c1 : ContDiff ℝ 1 η)
     (hf_int : Integrable f) (hE : Integrable fun v : V3 => ‖v‖ ^ 2 * f v)
-    (hI : Integrable fun v : V3 => ω v * (‖gradient f v‖ ^ 2 / f v))
     (i j : Fin 3) (hij : i ≠ j)
     (hm : 0 < mass (fun w => η w * f w))
     (hcov_off : ∫ w : V3, (w i - meanVelocity (fun w => η w * f w) i) *
@@ -2397,8 +2475,6 @@ theorem weighted_cross_comp_sq_lb {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
     (hlam_pos : 0 < ∫ w : V3, (w i - meanVelocity (fun w => η w * f w) i) ^ 2 * (η w * f w))
     (hω_le_one : ∀ v, ω v ≤ 1)
     (hη_le_one : ∀ w, η w ≤ 1)
-    (hη_decay : ∃ Cη : ℝ, 0 ≤ Cη ∧
-      ∀ w : V3, (1 + ‖w‖ ^ 2) ^ 2 * η w ^ 2 ≤ Cη * (1 + ‖w‖ ^ 2) * ω w)
     (hη_grad : ∃ Gη : ℝ, 0 ≤ Gη ∧
       ∀ (w : V3) (k : Fin 3), |fderiv ℝ η w (EuclideanSpace.single k 1)| ≤ Gη)
     (hdiss_int : Integrable fun p : V3 × V3 =>
@@ -2415,10 +2491,11 @@ theorem weighted_cross_comp_sq_lb {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
       mass h * (v j - u j) -
       (v j - u j) * (∫ w : V3, (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w) +
       (∫ w : V3, (w j - u j) * (w i - u i) * fderiv ℝ η w (EuclideanSpace.single i 1) * f w)
-    (2⁻¹ * S) * (∫ v : V3, ω v * f v * g v j ^ 2) -
-        S⁻¹ * (∫ v : V3, ω v * f v * Rfun v ^ 2) ≤
-      ∫ p : V3 × V3, ω p.1 * f p.1 * (η p.2 * f p.2) *
-        crossComp (p.1 - p.2) (g p.1 - g p.2) i j ^ 2 := by
+    Integrable (fun v : V3 => ω v * f v * g v j ^ 2) ∧
+      (2⁻¹ * S) * (∫ v : V3, ω v * f v * g v j ^ 2) -
+          S⁻¹ * (∫ v : V3, ω v * f v * Rfun v ^ 2) ≤
+        ∫ p : V3 × V3, ω p.1 * f p.1 * (η p.2 * f p.2) *
+          crossComp (p.1 - p.2) (g p.1 - g p.2) i j ^ 2 := by
   intro h u S g Rfun
   have hh0 : ∀ w, 0 ≤ h w := fun w => mul_nonneg (hη0 w).le (hpos w).le
   have hh_int : Integrable h := hf_int.mono'
@@ -2446,75 +2523,111 @@ theorem weighted_cross_comp_sq_lb {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
     have hne : mass h ≠ 0 := hm.ne'
     field_simp
     ring
-  obtain ⟨Cη, _, hCη⟩ := hη_decay
   obtain ⟨Gη, hGη0, hGη⟩ := hη_grad
-  let _ := hη_le_ω
-  have hterm_ibp : ∀ v : V3,
-      ∫ w : V3, h w * (w i - u i) * crossComp (v - w) (g v - g w) i j =
-        -S * g v j + Rfun v := fun v =>
-    weighted_cross_term_ibp hf hpos hω0 hη0 hη_c1 hf_int hE hI i j hij hcov_off hη_le_one
-      hCη hGη0 hGη hmean_zero v
-  -- Pointwise Cauchy–Schwarz in w (for a.e. v where the w-slice is integrable), then integrate in v
   have hcs_v : ∀ v : V3,
       Integrable (fun w : V3 => h w * crossComp (v - w) (g v - g w) i j ^ 2) →
       (2⁻¹ * S) * g v j ^ 2 - S⁻¹ * Rfun v ^ 2 ≤
         ∫ w : V3, h w * crossComp (v - w) (g v - g w) i j ^ 2 := by
     intro v hqint
-    have h1 := hterm_ibp v
-    have hsq_int : Integrable fun w : V3 => h w * (w i - u i) ^ 2 :=
-      (integrable_centered_prod hh0 hh_int hhE u i i).congr (ae_of_all _ fun w => by ring)
-    have hcont_cross : Continuous fun w : V3 => crossComp (v - w) (g v - g w) i j := by
-      have hlog : Continuous g := continuous_gradient_log hf hpos
-      have hsub1 : Continuous fun w : V3 => v - w := continuous_const.sub continuous_id
-      have hsub2 : Continuous fun w : V3 => g v - g w := continuous_const.sub hlog
-      change Continuous fun w : V3 => (v - w) i * (g v - g w) j - (v - w) j * (g v - g w) i
-      exact (((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.comp hsub1).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp hsub2)).sub
-        (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp hsub1).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.comp hsub2))
-    have hprod_int : Integrable fun w : V3 =>
-        h w * (w i - u i) * crossComp (v - w) (g v - g w) i j := by
-      refine (hsq_int.add hqint).mono'
-        (((hη_c1.continuous.mul hf.continuous).mul
-          ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.sub continuous_const)).mul
-          hcont_cross).aestronglyMeasurable
-        (ae_of_all _ fun w => ?_)
-      rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_nonneg (hh0 w)]
-      simp only [Pi.add_apply]
-      have := sq_nonneg (|w i - u i| - |crossComp (v - w) (g v - g w) i j|)
-      rw [← sq_abs (w i - u i), ← sq_abs (crossComp (v - w) (g v - g w) i j)]
-      nlinarith [hh0 w]
     set B := ∫ w : V3, h w * crossComp (v - w) (g v - g w) i j ^ 2
-    set A := ∫ w : V3, h w * (w i - u i) * crossComp (v - w) (g v - g w) i j
-    have hcs : (-S * g v j + Rfun v) ^ 2 ≤ S * B := by
-      have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * S + 2 * t * A + B := by
+    have hB_nn : 0 ≤ B := integral_nonneg fun w => mul_nonneg (hh0 w) (sq_nonneg _)
+    let Aseq : ℕ → ℝ := fun n =>
+      ∫ w : V3, radialCutoff ((n : ℝ) + 1) w * h w * (w i - u i) *
+        crossComp (v - w) (g v - g w) i j
+    have hA_le : ∀ n : ℕ, Aseq n ^ 2 ≤ S * B := by
+      intro n
+      let χ : V3 → ℝ := radialCutoff ((n : ℝ) + 1)
+      have hR : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+      have hsq_orig : Integrable fun w : V3 => (w i - u i) ^ 2 * h w := by
+        simpa [sq] using integrable_centered_prod hh0 hh_int hhE u i i
+      have hsq_n : Integrable fun w : V3 => h w * (χ w * (w i - u i)) ^ 2 := by
+        refine hsq_orig.mono'
+          ((hη_c1.continuous.mul hf.continuous).mul (((isC1TestOn_radialCutoff hR).1.continuous.mul
+            ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.sub continuous_const)).pow 2)
+            |>.aestronglyMeasurable)
+          (ae_of_all _ fun w => ?_)
+        rw [Real.norm_of_nonneg (mul_nonneg (hh0 w) (sq_nonneg _))]
+        have hχ0 := radialCutoff_nonneg ((n : ℝ) + 1) w
+        have hχ1 := radialCutoff_le_one ((n : ℝ) + 1) w
+        have hχsq : χ w ^ 2 ≤ 1 := by nlinarith only [hχ0, hχ1]
+        calc h w * (χ w * (w i - u i)) ^ 2 = χ w ^ 2 * ((w i - u i) ^ 2 * h w) := by ring
+          _ ≤ 1 * ((w i - u i) ^ 2 * h w) :=
+              mul_le_mul_of_nonneg_right hχsq (mul_nonneg (sq_nonneg _) (hh0 w))
+          _ = (w i - u i) ^ 2 * h w := one_mul _
+      have hcont_cross : Continuous fun w : V3 => crossComp (v - w) (g v - g w) i j := by
+        have hlog : Continuous g := continuous_gradient_log hf hpos
+        have hsub1 : Continuous fun w : V3 => v - w := continuous_const.sub continuous_id
+        have hsub2 : Continuous fun w : V3 => g v - g w := continuous_const.sub hlog
+        change Continuous fun w : V3 => (v - w) i * (g v - g w) j - (v - w) j * (g v - g w) i
+        exact (((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.comp hsub1).mul
+          ((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp hsub2)).sub
+          (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp hsub1).mul
+          ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.comp hsub2))
+      have hprod_n : Integrable fun w : V3 =>
+          χ w * h w * (w i - u i) * crossComp (v - w) (g v - g w) i j := by
+        refine (hsq_n.add hqint).mono'
+          ((((isC1TestOn_radialCutoff hR).1.continuous.mul (hη_c1.continuous.mul hf.continuous)).mul
+            ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.sub continuous_const)).mul
+            hcont_cross).aestronglyMeasurable
+          (ae_of_all _ fun w => ?_)
+        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_nonneg (hh0 w)]
+        simp only [Pi.add_apply]
+        set a := |χ w| * |w i - u i|
+        set b := |crossComp (v - w) (g v - g w) i j|
+        have ham : a * b ≤ a ^ 2 + b ^ 2 := by nlinarith only [sq_nonneg (a - b), sq_nonneg a, sq_nonneg b]
+        calc |χ w| * h w * |w i - u i| * b = h w * (a * b) := by simp only [a]; ring
+          _ ≤ h w * (a ^ 2 + b ^ 2) := mul_le_mul_of_nonneg_left ham (hh0 w)
+          _ = h w * (χ w * (w i - u i)) ^ 2 + h w * crossComp (v - w) (g v - g w) i j ^ 2 := by
+              simp only [a, b, mul_pow, sq_abs]; ring
+      set Sn := ∫ w : V3, h w * (χ w * (w i - u i)) ^ 2
+      have hSn_le : Sn ≤ S := by
+        refine integral_mono hsq_n hsq_orig fun w => ?_
+        have hχ0 := radialCutoff_nonneg ((n : ℝ) + 1) w
+        have hχ1 := radialCutoff_le_one ((n : ℝ) + 1) w
+        have hχsq : χ w ^ 2 ≤ 1 := by nlinarith only [hχ0, hχ1]
+        calc h w * (χ w * (w i - u i)) ^ 2 = χ w ^ 2 * ((w i - u i) ^ 2 * h w) := by ring
+          _ ≤ 1 * ((w i - u i) ^ 2 * h w) :=
+              mul_le_mul_of_nonneg_right hχsq (mul_nonneg (sq_nonneg _) (hh0 w))
+          _ = (w i - u i) ^ 2 * h w := one_mul _
+      have hquad : ∀ t : ℝ, 0 ≤ t ^ 2 * Sn + 2 * t * Aseq n + B := by
         intro t
-        have hnn : 0 ≤ ∫ w : V3, h w * (t * (w i - u i) + crossComp (v - w) (g v - g w) i j) ^ 2 :=
+        have hnn : 0 ≤ ∫ w : V3, h w * (t * (χ w * (w i - u i)) +
+            crossComp (v - w) (g v - g w) i j) ^ 2 :=
           integral_nonneg fun w => mul_nonneg (hh0 w) (sq_nonneg _)
-        have hexp : (fun w : V3 => h w * (t * (w i - u i) + crossComp (v - w) (g v - g w) i j) ^ 2) =
-            fun w : V3 => t ^ 2 * ((w i - u i) ^ 2 * h w) +
-              2 * t * (h w * (w i - u i) * crossComp (v - w) (g v - g w) i j) +
-              h w * crossComp (v - w) (g v - g w) i j ^ 2 := by
-          ext w; ring
-        have hsq_int' : Integrable fun w : V3 => (w i - u i) ^ 2 * h w :=
-          hsq_int.congr (ae_of_all _ fun w => by ring)
-        rw [hexp, integral_add
-            (f := fun w : V3 => t ^ 2 * ((w i - u i) ^ 2 * h w) +
-              2 * t * (h w * (w i - u i) * crossComp (v - w) (g v - g w) i j))
-            (g := fun w : V3 => h w * crossComp (v - w) (g v - g w) i j ^ 2)
-            ((hsq_int'.const_mul _).add (hprod_int.const_mul _)) hqint,
-          integral_add (hsq_int'.const_mul _) (hprod_int.const_mul _),
+        have hexp : (fun w : V3 => h w * (t * (χ w * (w i - u i)) +
+            crossComp (v - w) (g v - g w) i j) ^ 2) = fun w : V3 =>
+            t ^ 2 * (h w * (χ w * (w i - u i)) ^ 2) +
+              2 * t * (χ w * h w * (w i - u i) * crossComp (v - w) (g v - g w) i j) +
+              h w * crossComp (v - w) (g v - g w) i j ^ 2 := by ext w; ring
+        rw [hexp,
+          integral_add
+            (f := fun w => t ^ 2 * (h w * (χ w * (w i - u i)) ^ 2) +
+              2 * t * (χ w * h w * (w i - u i) * crossComp (v - w) (g v - g w) i j))
+            (g := fun w => h w * crossComp (v - w) (g v - g w) i j ^ 2)
+            ((hsq_n.const_mul _).add (hprod_n.const_mul _)) hqint,
+          integral_add (hsq_n.const_mul _) (hprod_n.const_mul _),
           integral_const_mul, integral_const_mul] at hnn
         exact hnn
-      have ht := hquad (-A / S)
-      have hSne : S ≠ 0 := hlam_pos.ne'
-      have hdisc : A ^ 2 ≤ S * B := by
-        have ht' := mul_le_mul_of_nonneg_left ht hlam_pos.le
-        have hcalc : S * ((-A / S) ^ 2 * S + 2 * (-A / S) * A + B) = S * B - A ^ 2 := by
-          field_simp [hSne]
-          ring
-        linarith
-      rwa [h1] at hdisc
+      have hdisc : Aseq n ^ 2 ≤ Sn * B := by
+        by_cases hSn0 : Sn = 0
+        · have hA0 : Aseq n = 0 := by
+            by_contra hne
+            have := hquad (-(B + 1) / (2 * Aseq n))
+            rw [hSn0] at this
+            have hsimp : (-(B + 1) / (2 * Aseq n)) ^ 2 * 0 +
+                2 * (-(B + 1) / (2 * Aseq n)) * Aseq n + B = -1 := by field_simp [hne]; ring
+            rw [hsimp] at this; linarith only [this]
+          simp [hA0, hSn0]
+        · have hSn_pos : 0 < Sn := lt_of_le_of_ne
+            (integral_nonneg fun w => mul_nonneg (hh0 w) (sq_nonneg _)) (Ne.symm hSn0)
+          have ht := hquad (-Aseq n / Sn)
+          have := mul_le_mul_of_nonneg_left ht hSn_pos.le
+          field_simp at this; linarith only [this]
+      exact hdisc.trans (mul_le_mul_of_nonneg_right hSn_le hB_nn)
+    have hA_lim := weighted_cutoff_tendsto hf hpos hη0 hη_c1 hf_int hE i j hij
+      hcov_off hη_le_one hGη0 hGη hmean_zero v
+    have hcs : (-S * g v j + Rfun v) ^ 2 ≤ S * B :=
+      le_of_tendsto (hA_lim.pow 2) (Eventually.of_forall hA_le)
     have hsq2 : 2⁻¹ * (S * g v j) ^ 2 - Rfun v ^ 2 ≤ (-S * g v j + Rfun v) ^ 2 := by
       nlinarith [sq_nonneg (S * g v j - 2 * Rfun v)]
     have hstep : 2⁻¹ * S ^ 2 * g v j ^ 2 - Rfun v ^ 2 ≤ S * B := by
@@ -2523,10 +2636,8 @@ theorem weighted_cross_comp_sq_lb {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
     have hstep2 := mul_le_mul_of_nonneg_left hstep (inv_nonneg.2 hlam_pos.le)
     have hSne : S ≠ 0 := hlam_pos.ne'
     have hlhs_eq : S⁻¹ * (2⁻¹ * S ^ 2 * g v j ^ 2 - Rfun v ^ 2) =
-        2⁻¹ * S * g v j ^ 2 - S⁻¹ * Rfun v ^ 2 := by
-      field_simp [hSne]
-    have hrhs_eq : S⁻¹ * (S * B) = B := by
-      rw [← mul_assoc, inv_mul_cancel₀ hSne, one_mul]
+        2⁻¹ * S * g v j ^ 2 - S⁻¹ * Rfun v ^ 2 := by field_simp [hSne]
+    have hrhs_eq : S⁻¹ * (S * B) = B := by rw [← mul_assoc, inv_mul_cancel₀ hSne, one_mul]
     linarith
   have hae_qint : ∀ᵐ v : V3 ∂volume,
       Integrable fun w : V3 => h w * crossComp (v - w) (g v - g w) i j ^ 2 := by
@@ -2535,37 +2646,13 @@ theorem weighted_cross_comp_sq_lb {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
     refine (hv.const_mul ((ω v * f v)⁻¹)).congr (ae_of_all _ fun w => ?_)
     have hne : ω v * f v ≠ 0 := (mul_pos (hω0 v) (hpos v)).ne'
     dsimp only [h, g]
-    have hmul : (ω v * f v)⁻¹ * (ω v * f v * (η w * f w) *
+    rw [show ω v * f v * (η w * f w) *
         crossComp (v - w) (gradient (fun v => Real.log (f v)) v -
-          gradient (fun v => Real.log (f v)) w) i j ^ 2) =
-      η w * f w * crossComp (v - w) (gradient (fun v => Real.log (f v)) v -
-        gradient (fun v => Real.log (f v)) w) i j ^ 2 := by
-      rw [show ω v * f v * (η w * f w) *
-          crossComp (v - w) (gradient (fun v => Real.log (f v)) v -
-            gradient (fun v => Real.log (f v)) w) i j ^ 2 =
-        (ω v * f v) * (η w * f w *
-          crossComp (v - w) (gradient (fun v => Real.log (f v)) v -
-            gradient (fun v => Real.log (f v)) w) i j ^ 2) by ring,
-        ← mul_assoc, inv_mul_cancel₀ hne, one_mul]
-    exact hmul
-  -- Integrate over v using Fubini
-  have hlhs_int1 : Integrable fun v : V3 => ω v * f v * g v j ^ 2 := by
-    refine hI.mono'
-      (((hω_c1.continuous.mul hf.continuous).mul
-        (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp
-          (continuous_gradient_log hf hpos)).pow 2)).aestronglyMeasurable)
-      (ae_of_all _ fun v => ?_)
-    rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (hω0 v).le (hpos v).le) (sq_nonneg _)),
-      mul_assoc,
-      show f v * g v j ^ 2 = (gradient f v j) ^ 2 / f v by
-        simp [g, gradient_log_eq (hf.differentiable one_ne_zero v) (hpos v).ne',
-          div_eq_inv_mul]; field_simp]
-    have hgk : (gradient f v j) ^ 2 ≤ ‖gradient f v‖ ^ 2 := by
-      have : |gradient f v j| ≤ ‖gradient f v‖ := by
-        simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (gradient f v) j
-      rw [← sq_abs (gradient f v j)]
-      exact pow_le_pow_left₀ (abs_nonneg _) this 2
-    exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hgk (hpos v).le) (hω0 v).le
+          gradient (fun v => Real.log (f v)) w) i j ^ 2 =
+      (ω v * f v) * (η w * f w *
+        crossComp (v - w) (gradient (fun v => Real.log (f v)) v -
+          gradient (fun v => Real.log (f v)) w) i j ^ 2) by ring,
+      ← mul_assoc, inv_mul_cancel₀ hne, one_mul]
   have hlhs_int2 : Integrable fun v : V3 => ω v * f v * Rfun v ^ 2 := by
     set c0 : ℝ := ∫ w : V3, (w i - u i) * fderiv ℝ η w (EuclideanSpace.single j 1) * f w
     set c1 : ℝ := ∫ w : V3, (w i - u i) ^ 2 * fderiv ℝ η w (EuclideanSpace.single j 1) * f w
@@ -2625,22 +2712,44 @@ theorem weighted_cross_comp_sq_lb {f ω η : V3 → ℝ} (hf : ContDiff ℝ 1 f)
       _ = 2 * (A ^ 2 + B ^ 2) * (f v + ‖v‖ ^ 2 * f v) := by
         have hre : ∀ x y z : ℝ, x * (2 * y * (1 + z)) = 2 * y * (x + z * x) := fun _ _ _ => by ring
         exact hre _ _ _
+  have hD_v : Integrable fun v : V3 =>
+      ω v * f v * ∫ w : V3, h w * crossComp (v - w) (g v - g w) i j ^ 2 :=
+    hdiss_int.integral_prod_left.congr (ae_of_all _ fun v => by
+      dsimp only
+      rw [← integral_const_mul]
+      refine integral_congr_ae (ae_of_all _ fun w => by simp only [h, g]; ring))
+  -- Derive integrability of ω f g_j² directly from the a.e. Cauchy–Schwarz bound!
+  have hlhs_int1 : Integrable fun v : V3 => ω v * f v * g v j ^ 2 := by
+    refine (((hlhs_int2.const_mul S⁻¹).add hD_v).const_mul (2 / S)).mono'
+      (((hω_c1.continuous.mul hf.continuous).mul
+        (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.comp
+          (continuous_gradient_log hf hpos)).pow 2)).aestronglyMeasurable)
+      ?_
+    filter_upwards [hae_qint] with v hv
+    rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg (hω0 v).le (hpos v).le) (sq_nonneg _))]
+    have hm' := mul_le_mul_of_nonneg_left (hcs_v v hv) (mul_pos (hω0 v) (hpos v)).le
+    have h1 : (2⁻¹ * S) * (ω v * f v * g v j ^ 2) ≤
+        S⁻¹ * (ω v * f v * Rfun v ^ 2) +
+          ω v * f v * ∫ w : V3, h w * crossComp (v - w) (g v - g w) i j ^ 2 := by
+      linarith only [hm']
+    have h2 := mul_le_mul_of_nonneg_left h1 (div_nonneg (by norm_num : (0 : ℝ) ≤ 2) hlam_pos.le)
+    have hSne : S ≠ 0 := hlam_pos.ne'
+    have hlhs : 2 / S * (2⁻¹ * S * (ω v * f v * g v j ^ 2)) = ω v * f v * g v j ^ 2 := by
+      field_simp [hSne]
+    rw [hlhs] at h2
+    simpa only [Pi.add_apply] using h2
+  refine ⟨hlhs_int1, ?_⟩
   calc (2⁻¹ * S) * (∫ v : V3, ω v * f v * g v j ^ 2) - S⁻¹ * (∫ v : V3, ω v * f v * Rfun v ^ 2)
       = ∫ v : V3, ((2⁻¹ * S) * (ω v * f v * g v j ^ 2) - S⁻¹ * (ω v * f v * Rfun v ^ 2)) := by
         rw [integral_sub (hlhs_int1.const_mul _) (hlhs_int2.const_mul _),
           integral_const_mul, integral_const_mul]
     _ ≤ ∫ v : V3, ω v * f v * ∫ w : V3, h w * crossComp (v - w) (g v - g w) i j ^ 2 := by
-        refine integral_mono_ae ((hlhs_int1.const_mul _).sub (hlhs_int2.const_mul _)) ?_ ?_
-        · have hint := hdiss_int.integral_prod_left
-          exact hint.congr (ae_of_all _ fun v => by
-            dsimp only
-            rw [← integral_const_mul]
-            refine integral_congr_ae (ae_of_all _ fun w => by simp only [h, g]; ring))
-        · filter_upwards [hae_qint] with v hv
-          have hm' := mul_le_mul_of_nonneg_left (hcs_v v hv) (mul_pos (hω0 v) (hpos v)).le
-          have heq : (2⁻¹ * S) * (ω v * f v * g v j ^ 2) - S⁻¹ * (ω v * f v * Rfun v ^ 2) =
-              ω v * f v * (2⁻¹ * S * g v j ^ 2 - S⁻¹ * Rfun v ^ 2) := by ring
-          linarith only [heq, hm']
+        refine integral_mono_ae ((hlhs_int1.const_mul _).sub (hlhs_int2.const_mul _)) hD_v ?_
+        filter_upwards [hae_qint] with v hv
+        have hm' := mul_le_mul_of_nonneg_left (hcs_v v hv) (mul_pos (hω0 v) (hpos v)).le
+        have heq : (2⁻¹ * S) * (ω v * f v * g v j ^ 2) - S⁻¹ * (ω v * f v * Rfun v ^ 2) =
+            ω v * f v * (2⁻¹ * S * g v j ^ 2 - S⁻¹ * Rfun v ^ 2) := by ring
+        linarith only [heq, hm']
     _ = ∫ p : V3 × V3, ω p.1 * f p.1 * (η p.2 * f p.2) *
           crossComp (p.1 - p.2) (g p.1 - g p.2) i j ^ 2 := by
         symm

@@ -25,8 +25,9 @@ import Mathlib.Tactic.Ring
 # The 3D Landau–Coulomb collision matrix and differential identities
 
 For a potential exponent `γ : ℝ` (with physical range `γ ∈ [-3, 1]`, including true Coulomb
-interactions `γ = -3`, moderately soft potentials `γ ∈ (-3, 0)`, Maxwell molecules `γ = 0`, and
-hard potentials `γ ∈ (0, 1]`), the 3D Landau collision matrix is
+interactions `γ = -3`, very soft potentials `γ ∈ (-3, -2)`, moderately soft potentials
+`γ ∈ [-2, 0)`, Maxwell molecules `γ = 0`, and hard potentials `γ ∈ (0, 1]`), the 3D Landau
+collision matrix is
 
 `a_{ij}(z) = ‖z‖^γ (‖z‖² δ_{ij} - z_i z_j)`.
 

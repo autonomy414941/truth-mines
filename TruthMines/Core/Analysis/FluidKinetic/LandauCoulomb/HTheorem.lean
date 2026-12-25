@@ -27,8 +27,9 @@ and the entropy dissipation functional is `D_L^γ(f) = ½ ∬ d_L^γ(f)(v, w) dv
 
 * `landauDissipationDensity_nonneg`, `landauEntropyDissipation_nonneg`: non-negativity for `f ≥ 0`
   and all `γ : ℝ`.
-* `landau_h_theorem`: `⟨Q_L^γ(f, f), log f⟩ = -D_L^γ(f) ≤ 0` for positive differentiable `f` with
-  integrable dissipation density.
+* `landau_h_theorem`: `⟨Q_L^γ(f, f), log f⟩ = -D_L^γ(f) ≤ 0` for positive differentiable `f`
+  (note: without integrability of the dissipation density, both Bochner integrals default to `0`;
+  use `landauEntropyDissipationENN` when finiteness is not assumed).
 * `eq_affine_of_collinear_sub`: any `g : V3 → V3` with `g(v) - g(w) ∈ ℝ (v - w)` for all `v, w`
   is affine (`g(v) = b + c v`).
 * `landauEntropyDissipation_eq_zero_iff`, `landauEntropyDissipationENN_eq_zero_iff`: for any
@@ -104,7 +105,9 @@ theorem landauWeakIntegrand_log_eq_neg_half_density {γ : ℝ} {f : V3 → ℝ}
   ring
 
 /-- **Landau's H-theorem.** For every `γ : ℝ` and every positive differentiable density `f`,
-`⟨Q_L^γ(f, f), log f⟩ = -D_L^γ(f) ≤ 0`. -/
+`⟨Q_L^γ(f, f), log f⟩ = -D_L^γ(f) ≤ 0`. Without integrability of `landauDissipationDensity γ f`,
+both Bochner integrals default to `0`; use `landauEntropyDissipationENN` for the extended
+nonnegative quantity. -/
 theorem landau_h_theorem (γ : ℝ) {f : V3 → ℝ}
     (hf : Differentiable ℝ f) (hpos : ∀ v, 0 < f v) :
     landauWeakPairing γ f (fun v => Real.log (f v)) = -landauEntropyDissipation γ f ∧
