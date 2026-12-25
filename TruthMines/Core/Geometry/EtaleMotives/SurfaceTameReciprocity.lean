@@ -10,7 +10,8 @@ normalize in its genuine fraction field and take the product of the branch
 residue norms at each divisor. Then the sum of the orders on the singular
 divisors vanishes. Finite normalization, finite residue degrees and
 normality of the upstairs rings are *conclusions*, not inputs. This gives
-the domain case of the Stacks Project, Tags 0EAT and 0EAX, for such local rings. -/
+the local-domain case of Stacks 0EAX in this setting; the first boundary is
+defined by the finite-normalization formula of 0EAT. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives.SingularTame
 open TruthMines.Core.RingTheory.FiniteNormalization
@@ -37,7 +38,18 @@ variable [IsLocalRing A]
 zero by convention at points of other codimensions. -/
 def surfaceFlag (hd : ringKrullDim A = 2) (p : PrimeSpectrum A) (x y : Kˣ) : ℤ := by
   letI : IsNoetherianRing A := Algebra.EssFiniteType.isNoetherianRing k A
-  exact if h : p.asIdeal.height = 1 then second hd p h (surfaceSymbol k A p h x y) else 0
+  exact if h : p.asIdeal.height = 1 then DivisorTame.residueOrder p h hd (surfaceSymbol k A p h x y) else 0
+
+/-- Only finitely many prime divisors contribute to the canonical reciprocity sum. -/
+theorem surfaceFlag_finite (hd : ringKrullDim A = 2) (x y : Kˣ) :
+    (Function.support (fun p ↦ surfaceFlag k A hd p x y)).Finite := by
+  let B := integralClosure A K
+  letI : Module.Finite A B := finite_normalization_essentiallyFiniteType k A K K
+  letI : IsNoetherianRing A := Algebra.EssFiniteType.isNoetherianRing k A
+  letI : IsNoetherianRing B := IsNoetherianRing.of_finite A B
+  letI : IsIntegrallyClosed B := integralClosure.isIntegrallyClosedOfFiniteExtension K
+  letI : IsFractionRing B K := integralClosure.isFractionRing_of_finite_extension K K
+  exact finite_flag_support (B := B) hd x y
 
 /-- Kato's two-dimensional reciprocity for local domains essentially of finite
 type over a field: no excellence witness, finite normalization instance,
