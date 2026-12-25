@@ -21,11 +21,21 @@ namespace TruthMines.Core.NumberTheory.Automorphic
 
 open Matrix
 
-variable {F : Type*} [Field F]
-
-/-- The standard upper triangular Borel in the general linear group. -/
-def upperBorel (n : ℕ) : Subgroup (GeneralLinearGroup (Fin n) F) :=
+/-- The standard upper triangular Borel over a commutative ring. -/
+def upperBorel {F : Type*} [CommRing F] (n : ℕ) : Subgroup (GeneralLinearGroup (Fin n) F) :=
   (Matrix.blockTriangularSubsemiring F (id : Fin n → Fin n)).toSubmonoid.units
+
+/-- An invertible upper triangular matrix belongs to the standard Borel. -/
+theorem mem_upperBorel_of_triangular {F : Type*} [CommRing F] {n : ℕ} (b : GeneralLinearGroup (Fin n) F)
+    (h : (b : Matrix (Fin n) (Fin n) F).IsUpperTriangular) :
+    b ∈ upperBorel n := by
+  refine ⟨h, ?_⟩
+  have : Invertible (b : Matrix (Fin n) (Fin n) F) := b.isUnit.invertible
+  change ((b⁻¹ : GeneralLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F).IsUpperTriangular
+  rw [← Ring.inverse_unit b, ← Matrix.nonsing_inv_eq_ringInverse]
+  exact Matrix.blockTriangular_inv_of_blockTriangular h
+
+variable {F : Type*} [Field F]
 
 /-- The embedded integer matrix group for a subring of a field. -/
 def integralSubgroup (n : ℕ) (R : Subring F) :
