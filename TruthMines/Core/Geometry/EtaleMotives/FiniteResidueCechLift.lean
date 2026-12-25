@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import TruthMines.Core.Geometry.EtaleMotives.ChowEnvelopePointPair
 public import TruthMines.Core.Geometry.EtaleMotives.ChowGenericFiber
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteChowDescent
@@ -58,11 +60,39 @@ theorem finiteResidueLift_spec (f : Y ⟶ X) [LocallyOfFiniteType f] [AlgebraicG
   have h : 0 < g.residueDegree w := by simpa [j,Scheme.fromSpecResidueField_apply] using hp
   exact ⟨(f.fiberHomeo x w).property,fiber_residueDegree f x w ▸ h⟩
 
-set_option maxHeartbeats 700000 in
+private theorem finitePointPair {A B S : Scheme.{u}} (f : Y ⟶ X) (a : A ⟶ S) (g : B ⟶ S)
+    [IsFinite g] [AlgebraicGeometry.Surjective g] (p : A ⟶ Y) (q : B ⟶ Y) (c : S ⟶ X)
+    (h₁ : p ≫ f = a ≫ c) (h₂ : q ≫ f = g ≫ c) (l₀ : A) (y y₀ : Y)
+    (hp : ∀ l, p l = y) (hq : ∀ l, q l = y₀) (hd : ∀ l, p.residueDegree l = 1) :
+    ∃ z : (pullback f f : Scheme.{u}), pullback.fst f f z = y ∧
+      0 < (pullback.fst f f).residueDegree z ∧ pullback.snd f f z = y₀ := by
+  let v := pullback.fst a g
+  let u := pullback.snd a g
+  have hs : AlgebraicGeometry.Surjective v :=
+    inferInstanceAs (AlgebraicGeometry.Surjective (pullback.fst a g))
+  have hf : IsFinite v :=
+    inferInstanceAs (IsFinite (pullback.fst a g))
+  have h : (v ≫ p) ≫ f = (u ≫ q) ≫ f := by
+    rw [Category.assoc,Category.assoc,h₁,h₂,← Category.assoc,← Category.assoc,pullback.condition]
+  let t := pullback.lift (v ≫ p) (u ≫ q) h
+  obtain ⟨l, _⟩ := v.surjective l₀
+  have e₁ : t ≫ pullback.fst f f = v ≫ p := pullback.lift_fst ..
+  have e₂ : t ≫ pullback.snd f f = u ≫ q := pullback.lift_snd ..
+  refine ⟨t l,(congrArg (fun b : (pullback a g : Scheme.{u}) ⟶ Y ↦ b l) e₁).trans (hp _),?_,
+    (congrArg (fun b : (pullback a g : Scheme.{u}) ⟶ Y ↦ b l) e₂).trans (hq _)⟩
+  let := (v.residueFieldMap l).hom.toAlgebra
+  have : Module.Finite _ _ := finite_residue_of_quasiFinite v l
+  have hv : 0 < v.residueDegree l := Module.finrank_pos
+  have e := congrArg (fun b : (pullback a g : Scheme.{u}) ⟶ Y ↦ b.residueDegree l) e₁
+  rw [scheme_residueDegree_comp,scheme_residueDegree_comp,hd,one_mul] at e
+  by_contra! hz
+  rw [Nat.eq_zero_of_le_zero hz,zero_mul] at e
+  omega
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The finite residue extension can be paired with every (even
-transcendental) point of the source. The projection degrees are from
-the actual scheme fibre square, including in inseparable characteristic. -/
+transcendental) point of the source. Both multiplicities are degrees
+of projections from the actual scheme fibre square. -/
 theorem exists_finite_cechPoint (f : Y ⟶ X) [LocallyOfFiniteType f] [AlgebraicGeometry.Surjective f]
     (y : Y) : ∃ z : (pullback f f : Scheme.{u}),
       pullback.fst f f z = y ∧ 0 < (pullback.fst f f).residueDegree z ∧
@@ -70,44 +100,24 @@ theorem exists_finite_cechPoint (f : Y ⟶ X) [LocallyOfFiniteType f] [Algebraic
       (pullback.fst f f).residueDegree z * f.residueDegree y =
         (pullback.snd f f).residueDegree z * f.residueDegree (finiteResidueLift f (f y)) := by
   let x := f y
-  let G := f.fiber x
   let w := closedFiberPoint f x
-  let j := G.fromSpecResidueField w
+  let j := (f.fiber x).fromSpecResidueField w
+  let q := j ≫ f.fiberι x
   let g := j ≫ f.fiberToSpecResidueField x
-  let a := Spec.map (f.residueFieldMap y)
-  let v := pullback.fst a g
-  let u := pullback.snd a g
-  let b := j ≫ f.fiberι x
-  have : IsFinite g := inferInstanceAs (IsFinite ((f.fiber x).fromSpecResidueField (closedFiberPoint f x) ≫ _))
-  have : AlgebraicGeometry.Surjective g := (surjective_iff _).mpr (fun _ ↦ ⟨default,Subsingleton.elim _ _⟩)
-  have hfac : (v ≫ Y.fromSpecResidueField y) ≫ f = (u ≫ b) ≫ f := by
-    simp only [Category.assoc,b]
-    rw [← f.SpecMap_residueFieldMap_fromSpecResidueField,f.fiber_fac]
-    rw [← Category.assoc v,← Category.assoc j,← Category.assoc u]
-    change (v ≫ a) ≫ _ = (u ≫ g) ≫ _
-    rw [pullback.condition]
-  let t := pullback.lift (v ≫ Y.fromSpecResidueField y) (u ≫ b) hfac
-  obtain ⟨l,hl⟩ := v.surjective (default : Spec (Y.residueField y))
-  let z := t l
-  have e₁ : t ≫ pullback.fst f f = v ≫ Y.fromSpecResidueField y := pullback.lift_fst ..
-  have e₂ : t ≫ pullback.snd f f = u ≫ b := pullback.lift_snd ..
-  have h₁ : pullback.fst f f z = y :=
-    (congrArg (fun m : (pullback a g : Scheme) ⟶ Y ↦ m l) e₁).trans (Scheme.fromSpecResidueField_apply ..)
-  have h₂ : pullback.snd f f z = finiteResidueLift f x := by
-    refine (congrArg (fun m : (pullback a g : Scheme) ⟶ Y ↦ m l) e₂).trans ?_
-    exact congrArg (f.fiberι x) (Scheme.fromSpecResidueField_apply ..)
-  let := (v.residueFieldMap l).hom.toAlgebra
-  have : Module.Finite _ _ := finite_residue_of_quasiFinite v l
-  have hv : 0 < v.residueDegree l := Module.finrank_pos
-  have d₁ := congrArg (fun m : (pullback a g : Scheme) ⟶ Y ↦ m.residueDegree l) e₁
-  simp only [scheme_residueDegree_comp,residueDegree_of_surjective_stalk (Y.fromSpecResidueField y),mul_one] at d₁
-  have hp : 0 < (pullback.fst f f).residueDegree z := by
-    by_contra! hz
-    change (pullback.fst f f).residueDegree (t l) = 0 at hz
-    rw [hz,mul_zero] at d₁
-    omega
-  have hdeg := congrArg (fun m : (pullback f f : Scheme) ⟶ X ↦ m.residueDegree z) (pullback.condition (f := f) (g := f))
-  refine ⟨z,h₁,hp,h₂,?_⟩
-  simpa only [scheme_residueDegree_comp,h₁,h₂] using hdeg
+  have hg : IsFinite g := finite_closedPointStruct f x
+  have hs : AlgebraicGeometry.Surjective g := ⟨fun _ ↦ ⟨default,Subsingleton.elim ..⟩⟩
+  have h₂ : q ≫ f = g ≫ X.fromSpecResidueField x := by
+    change (j ≫ _) ≫ f = (j ≫ _) ≫ _
+    rw [Category.assoc,Category.assoc,f.fiber_fac]
+  obtain ⟨z,h₁,hp,hq⟩ := finitePointPair f (Spec.map (f.residueFieldMap y)) g
+    (Y.fromSpecResidueField y) q (X.fromSpecResidueField x)
+    (f.SpecMap_residueFieldMap_fromSpecResidueField y).symm h₂ default y (finiteResidueLift f x)
+    (fun _ ↦ Scheme.fromSpecResidueField_apply ..)
+    (fun _ ↦ congrArg (f.fiberι x) (Scheme.fromSpecResidueField_apply ..))
+    (fun _ ↦ residueDegree_of_surjective_stalk _ _)
+  have h := congrArg (fun b : (pullback f f : Scheme.{u}) ⟶ X ↦ b.residueDegree z)
+    (pullback.condition (f := f) (g := f))
+  rw [scheme_residueDegree_comp,scheme_residueDegree_comp,h₁,hq] at h
+  exact ⟨z,h₁,hp,hq,by simpa only [Nat.mul_comm] using h⟩
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush
