@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic verification suite for TruthMines.AdditiveEFX.
+"""Deterministic verification suite for TruthMines.Results.AdditiveEFX.
 
 Directly audits the Lean 4 formalization across `Basic.lean`,
 `MultiplicityProfile.lean`, and `MultiplicitySharpness.lean`:
@@ -177,7 +177,7 @@ def cyclic_core_rank(n: int, i: int, j: int, *, linear_tamper: bool = False) -> 
 
 
 def sharp_pos_profile(n: int, m: int, *, linear_tamper: bool = False) -> list[list[int]]:
-    """Exact Python mirror of `TruthMines.AdditiveEFX.sharpPosProfile`."""
+    """Exact Python mirror of `TruthMines.Results.AdditiveEFX.sharpPosProfile`."""
     k = max(0, m - (n + 1))
     scale_m = 2 * m + 4
     scale_b = (n + 2) * scale_m
@@ -205,7 +205,7 @@ def sharp_pos_profile(n: int, m: int, *, linear_tamper: bool = False) -> list[li
 
 
 def sharp_assign(n: int, m: int, host: int) -> tuple[int, ...]:
-    """Exact Python mirror of `TruthMines.AdditiveEFX.sharpAssign`."""
+    """Exact Python mirror of `TruthMines.Results.AdditiveEFX.sharpAssign`."""
     out: list[int] = []
     for g in range(m):
         if g < n:
@@ -325,7 +325,7 @@ def check_algebraic_margins_grid() -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verify TruthMines.AdditiveEFX certificates.")
+    parser = argparse.ArgumentParser(description="Verify TruthMines.Results.AdditiveEFX certificates.")
     parser.add_argument(
         "--tamper-zero-good",
         action="store_true",
