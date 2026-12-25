@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G81 & THM-21.1..43.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G82 & THM-21.1..44.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
 general-circuit litmus tests LT-G1..LT-G80 (plus Turn 21–42 asymptotic structure checks),
@@ -12458,6 +12458,425 @@ def test_thm_43_3() -> None:
 
 
 # =============================================================================
+# Turn 44: Global Tseitin Unitarity, Exact Radical-Survival Law & Unitary
+# Squared-Correlation Bound (Full-Fan-Out Complete Tournament Collapse LT-G82,
+# Exhaustive s=4 Subcube Ceiling Z_eff <= 7 < 8, THM-44.1), Factor-of-2 Squared
+# Reed-Muller Nonlinearity Oracle-Cut Bound (THM-44.2), and Free-Involution
+# Palindrome Collapse, Multilinear Matrix-Chain Vanishing Diagonal & Exact-Rank
+# Albert-Jacobson Augmented Cholesky Equivalence for SymDiag (THM-44.3)
+# =============================================================================
+
+
+def _tseitin_effective_partition(
+    N: int,
+    s: int,
+    L_c: np.ndarray,
+    L_x: np.ndarray,
+    L_g: np.ndarray,
+    R_c: np.ndarray,
+    R_x: np.ndarray,
+    R_g: np.ndarray,
+    out_g: np.ndarray,
+) -> Tuple[float, int]:
+    """Compute exact non-natural Tseitin effective partition weight Z_eff(C) and |Lambda_surv(C)|."""
+    Z_eff = 0.0
+    surv_cnt = 0
+    for lam_int in range(1 << s):
+        lam = np.array([(lam_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+        A_lam = np.zeros((N, s), dtype=np.uint8)
+        d_lam = out_g.copy()
+        M_q = np.zeros((s, s), dtype=np.uint8)
+        for t in range(s):
+            if not lam[t]:
+                continue
+            A_lam ^= np.outer(L_x[t], R_g[t]).astype(np.uint8) ^ np.outer(R_x[t], L_g[t]).astype(np.uint8)
+            d_lam[t] ^= 1
+            d_lam ^= (L_c[t] * R_g[t]) ^ (R_c[t] * L_g[t]) ^ (L_g[t] & R_g[t])
+            for a in range(s):
+                for b in range(a + 1, s):
+                    M_q[a, b] ^= (L_g[t, a] & R_g[t, b]) ^ (L_g[t, b] & R_g[t, a])
+        S_q = (M_q ^ M_q.T) & 1
+        P = A_lam.copy()
+        piv_cols: List[int] = []
+        r_cur = 0
+        for col in range(s):
+            piv = -1
+            for r_i in range(r_cur, N):
+                if P[r_i, col]:
+                    piv = r_i
+                    break
+            if piv >= 0:
+                if piv != r_cur:
+                    P[[r_cur, piv]] = P[[piv, r_cur]]
+                for r_i in range(N):
+                    if r_i != r_cur and P[r_i, col]:
+                        P[r_i] ^= P[r_cur]
+                piv_cols.append(col)
+                r_cur += 1
+        k_lam = s - len(piv_cols)
+        if k_lam == 0:
+            surv_cnt += 1
+            Z_eff += 1.0
+            continue
+        free_cols = [c for c in range(s) if c not in piv_cols]
+        Bm = np.zeros((s, k_lam), dtype=np.uint8)
+        for j, fc in enumerate(free_cols):
+            Bm[fc, j] = 1
+            for r_i, pc in enumerate(piv_cols):
+                Bm[pc, j] = P[r_i, fc]
+        Rest_S = (Bm.T @ S_q @ Bm) & 1
+        Ps = Rest_S.copy()
+        spivs: List[int] = []
+        rc2 = 0
+        for col in range(k_lam):
+            piv = -1
+            for r_i in range(rc2, k_lam):
+                if Ps[r_i, col]:
+                    piv = r_i
+                    break
+            if piv >= 0:
+                if piv != rc2:
+                    Ps[[rc2, piv]] = Ps[[piv, rc2]]
+                for r_i in range(k_lam):
+                    if r_i != rc2 and Ps[r_i, col]:
+                        Ps[r_i] ^= Ps[rc2]
+                spivs.append(col)
+                rc2 += 1
+        r_lam = rc2 // 2
+        sfree = [c for c in range(k_lam) if c not in spivs]
+        dim_R = len(sfree)
+        if dim_R == 0:
+            surv_cnt += 1
+            Z_eff += 2.0 ** (-r_lam)
+            continue
+        Cm = np.zeros((k_lam, dim_R), dtype=np.uint8)
+        for j, fc in enumerate(sfree):
+            Cm[fc, j] = 1
+            for r_i, pc in enumerate(spivs):
+                Cm[pc, j] = Ps[r_i, fc]
+        Rm = (Bm @ Cm).T & 1
+        phi_vals = np.array(
+            [(int(np.dot(d_lam, Rm[idx])) ^ (int(Rm[idx] @ M_q @ Rm[idx]) & 1)) & 1 for idx in range(dim_R)],
+            dtype=np.uint8,
+        )
+        ok, rk_cond = _gf2_consistent_bitpacked(np.ascontiguousarray((Rm @ S_q) & 1), phi_vals)
+        if ok:
+            surv_cnt += 1
+            Z_eff += 2.0 ** (-(r_lam + rk_cond))
+    return Z_eff, surv_cnt
+
+
+@register_litmus(
+    "LT-G82",
+    "Full-fan-out complete tournament degree-8 circuit C_tourn(7) : F_2^{14} -> F_2 (n=14, s=7, depth=7, all 21 internal gate-to-gate edges active) collapsing non-natural Tseitin survival from 2^7=128 down to exact linear |Lambda_surv| = Z_eff = s = 7 (THM-44.1)",
+)
+def test_lt_g82() -> XorAndCircuit:
+    s_t = 7
+    Nt = 2 * s_t
+    cb = CircuitBuilder("LT-G82_CompleteTournament_LinearTseitinCollapse_s7", Nt)
+    g_wires = []
+    for t in range(s_t):
+        left_in = cb.xor(cb.inp(t), *g_wires) if g_wires else cb.inp(t)
+        g_wires.append(cb.mul(left_in, cb.inp(s_t + t)))
+    circ = cb.build([cb.xor(*g_wires)])
+    assert circ.n == 14 and circ.s == 7 and circ.m == 1
+
+    Lc = np.zeros(s_t, dtype=np.uint8)
+    Rc = np.zeros(s_t, dtype=np.uint8)
+    Lx = np.zeros((s_t, Nt), dtype=np.uint8)
+    Rx = np.zeros((s_t, Nt), dtype=np.uint8)
+    for t in range(s_t):
+        Lx[t, t] = 1
+        Rx[t, s_t + t] = 1
+    Lg = np.tril(np.ones((s_t, s_t), dtype=np.uint8), -1)
+    Rg = np.zeros((s_t, s_t), dtype=np.uint8)
+    z_eff, surv = _tseitin_effective_partition(Nt, s_t, Lc, Lx, Lg, Rc, Rx, Rg, np.ones(s_t, dtype=np.uint8))
+    assert surv == s_t and abs(z_eff - float(s_t)) < 1e-12
+    return circ
+
+
+@register_litmus(
+    "THM-44.1",
+    "Global Tseitin Unitarity (2^{-2s} sum |W_C|^2 == 1), Exact Radical-Survival & Fan-In Row-Span Law, Unitary Squared-Correlation Bound, & Universal 4-Gate Ceiling max_{|C|=4} Z_eff(C) = 7 < 8",
+)
+def test_thm_44_1() -> None:
+    rng = np.random.default_rng(4411)
+    # 1. Verify Global Tseitin Unitarity, Fan-In Row-Span Necessary Condition, & Unitary Squared-Correlation Bound:
+    N, s = 5, 4
+    X_all = np.array([[(x >> b) & 1 for b in range(N)] for x in range(1 << N)], dtype=np.uint8)
+    G_all = np.array([[(g >> b) & 1 for b in range(s)] for g in range(1 << s)], dtype=np.uint8)
+    for _ in range(8):
+        Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Lg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+        Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Rg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+        oc = int(rng.integers(0, 2))
+        ox = rng.integers(0, 2, size=N, dtype=np.uint8)
+        og = rng.integers(0, 2, size=s, dtype=np.uint8)
+
+        G_star = np.zeros((1 << N, s), dtype=np.uint8)
+        for t in range(s):
+            lv = (Lc[t] ^ (X_all @ Lx[t]) ^ (G_star @ Lg[t])) & 1
+            rv = (Rc[t] ^ (X_all @ Rx[t]) ^ (G_star @ Rg[t])) & 1
+            G_star[:, t] = lv & rv
+        F_tt = (oc ^ (X_all @ ox) ^ (G_star @ og)) & 1
+        H_tt = rng.integers(0, 2, size=(1 << N), dtype=np.uint8)
+        true_cor = float(np.mean(1.0 - 2.0 * (F_tt ^ H_tt)))
+
+        unitary_sum = 0.0
+        pt_sq = np.zeros(1 << N, dtype=np.float64)
+        sq_rhs_H = 0.0
+        sq_rhs_F = 0.0
+        for lam_int in range(1 << s):
+            lam = np.array([(lam_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+            Psi_xg = (oc ^ (X_all @ ox)[:, None] ^ (G_all @ og)[None, :]) & 1
+            Q_tt = np.zeros(1 << N, dtype=np.uint8)
+            b_lam = ox.copy()
+            A_lam = np.zeros((N, s), dtype=np.uint8)
+            c0_l = oc
+            d_l = og.copy()
+            M_q = np.zeros((s, s), dtype=np.uint8)
+            for t in range(s):
+                if not lam[t]:
+                    continue
+                lv_xg = (Lc[t] ^ (X_all @ Lx[t])[:, None] ^ (G_all @ Lg[t])[None, :]) & 1
+                rv_xg = (Rc[t] ^ (X_all @ Rx[t])[:, None] ^ (G_all @ Rg[t])[None, :]) & 1
+                Psi_xg ^= G_all[:, t][None, :] ^ (lv_xg & rv_xg)
+                Q_tt ^= ((X_all @ Lx[t]) & 1) & ((X_all @ Rx[t]) & 1)
+                b_lam ^= (Rc[t] * Lx[t]) ^ (Lc[t] * Rx[t])
+                A_lam ^= np.outer(Lx[t], Rg[t]).astype(np.uint8) ^ np.outer(Rx[t], Lg[t]).astype(np.uint8)
+                c0_l ^= Lc[t] & Rc[t]
+                d_l[t] ^= 1
+                d_l ^= (Lc[t] * Rg[t]) ^ (Rc[t] * Lg[t]) ^ (Lg[t] & Rg[t])
+                for a in range(s):
+                    for b in range(a + 1, s):
+                        M_q[a, b] ^= (Lg[t, a] & Rg[t, b]) ^ (Lg[t, b] & Rg[t, a])
+
+            pt_sq += np.sum(1.0 - 2.0 * Psi_xg.astype(np.float64), axis=1) ** 2
+            q_quad = np.zeros(1 << s, dtype=np.uint8)
+            for a in range(s):
+                for b in range(a + 1, s):
+                    if M_q[a, b]:
+                        q_quad ^= G_all[:, a] & G_all[:, b]
+            theta_g = (c0_l ^ (G_all @ d_l) ^ q_quad) & 1
+            signs = 1.0 - 2.0 * theta_g.astype(np.float64)
+            v_g = ((G_all @ A_lam.T) ^ b_lam[None, :]) & 1
+            u_ints = np.sum(v_g * (1 << np.arange(N))[None, :], axis=1)
+
+            def walsh_n(tt_v):
+                wh = (1.0 - 2.0 * tt_v.astype(np.float64)).copy()
+                for b_i in range(N):
+                    st = 1 << b_i
+                    for msk in range(0, 1 << N, st << 1):
+                        up = wh[msk : msk + st].copy()
+                        vp = wh[msk + st : msk + (st << 1)].copy()
+                        wh[msk : msk + st] = up + vp
+                        wh[msk + st : msk + (st << 1)] = up - vp
+                return wh / float(1 << N)
+
+            wh_H = walsh_n(H_tt ^ Q_tt)
+            wh_F = walsh_n(F_tt ^ Q_tt)
+            act_u = []
+            for uv in np.unique(u_ints):
+                wv = float(np.sum(signs[u_ints == uv]))
+                unitary_sum += wv ** 2
+                if abs(wv) > 0.5:
+                    act_u.append(int(uv))
+            if act_u:
+                target = lam ^ og
+                rows_f = []
+                for t in range(s):
+                    if lam[t]:
+                        rows_f.extend([Lg[t], Rg[t]])
+                ok_st = _gf2_consistent_bitpacked(np.ascontiguousarray(np.array(rows_f, dtype=np.uint8).T), target)[0] if rows_f else (not np.any(target))
+                assert ok_st
+                sq_rhs_H += float(np.sum(wh_H[act_u] ** 2))
+                sq_rhs_F += min(1.0, len(act_u) * float(np.max(np.abs(wh_F)) ** 2))
+
+        assert np.allclose(pt_sq, float(1 << (2 * s)))
+        assert abs(unitary_sum / float(1 << (2 * s)) - 1.0) < 1e-12
+        assert true_cor ** 2 <= sq_rhs_H + 1e-12
+        assert 1.0 <= sq_rhs_F + 1e-12
+
+    # 2. Exhaustive bitpacked check of ALL 64 * 64 * 15 = 61,440 4-gate fan-in row-span topologies:
+    #    max_{|C|=4} |Lambda_star(C)| == 7 < 8 = 2^3!
+    max_s4 = 0
+    for lg1 in range(2):
+        for lg2 in range(4):
+            for lg3 in range(8):
+                for rg1 in range(2):
+                    for rg2 in range(4):
+                        for rg3 in range(8):
+                            ells = (0, lg1, lg2, lg3)
+                            rrs = (0, rg1, rg2, rg3)
+                            for cout in range(1, 16):
+                                cnt = 0
+                                c3 = (cout >> 3) & 1
+                                for lam_low in range(8):
+                                    lam = lam_low | (c3 << 3)
+                                    tgt = lam ^ cout
+                                    bas = []
+                                    for t_i in (1, 2, 3):
+                                        if (lam >> t_i) & 1:
+                                            for vv in (ells[t_i], rrs[t_i]):
+                                                xx = vv
+                                                for bb in bas:
+                                                    if (xx ^ bb) < xx:
+                                                        xx ^= bb
+                                                if xx:
+                                                    bas.append(xx)
+                                                    bas.sort(reverse=True)
+                                    for bb in bas:
+                                        if (tgt ^ bb) < tgt:
+                                            tgt ^= bb
+                                    if tgt == 0:
+                                        cnt += 1
+                                if cnt > max_s4:
+                                    max_s4 = cnt
+    assert max_s4 == 7
+    return None
+
+
+@register_litmus(
+    "THM-44.2",
+    "Factor-of-2 Squared Reed-Muller Nonlinearity Cut Bound Against Arbitrary Unbounded-Complexity Top Oracles (m >= 2 log_2(1 / NL_d(F)))",
+)
+def test_thm_44_2() -> None:
+    rng = np.random.default_rng(4420)
+    N = 6
+    X6 = np.array([[(x >> b) & 1 for b in range(N)] for x in range(1 << N)], dtype=np.uint8)
+    pairs6 = list(combinations(range(N), 2))
+    triples6 = list(combinations(range(N), 3))
+    for deg_d, m_cut in ((1, 4), (2, 4), (3, 5)):
+        for _ in range(4):
+            ps = []
+            for _j in range(m_cut + 1):
+                pv = np.full(1 << N, int(rng.integers(0, 2)), dtype=np.uint8)
+                for b in range(N):
+                    if rng.integers(0, 2):
+                        pv ^= X6[:, b]
+                if deg_d >= 2:
+                    for a, b in pairs6:
+                        if rng.integers(0, 2):
+                            pv ^= X6[:, a] & X6[:, b]
+                if deg_d >= 3:
+                    for a, b, c in triples6:
+                        if rng.integers(0, 2):
+                            pv ^= X6[:, a] & X6[:, b] & X6[:, c]
+                ps.append(pv)
+            Phi_tt = rng.integers(0, 2, size=(1 << m_cut), dtype=np.uint8)
+            idx_p = np.zeros(1 << N, dtype=np.uint32)
+            for j in range(m_cut):
+                idx_p |= ps[j + 1].astype(np.uint32) << j
+            F_comp = ps[0] ^ Phi_tt[idx_p]
+
+            sq_sum = 0.0
+            max_c = 0.0
+            for lam_m in range(1 << m_cut):
+                P_lam = ps[0].copy()
+                for j in range(m_cut):
+                    if (lam_m >> j) & 1:
+                        P_lam ^= ps[j + 1]
+                cv = abs(float(np.mean(1.0 - 2.0 * (F_comp ^ P_lam).astype(np.float64))))
+                sq_sum += cv ** 2
+                max_c = max(max_c, cv)
+            assert sq_sum >= 1.0 - 1e-12
+            assert m_cut >= 2.0 * np.log2(1.0 / max_c) - 1e-12
+    return None
+
+
+@register_litmus(
+    "THM-44.3",
+    "Free-Involution Palindrome Collapse, Eulerian Linear Independence & Vanishing Diagonal of Multilinear Symmetric Matrix Chains, and Exact-Rank Albert-Jacobson Augmented Cholesky Factorization Over F_2 (1,024/1,024 Sym_4(F_2))",
+)
+def test_thm_44_3() -> None:
+    from itertools import permutations, product as iter_product
+
+    rng = np.random.default_rng(4430)
+    # 1. Palindrome diagonal collapse laws over F_2:
+    for _ in range(15):
+        q = 5
+        M = rng.integers(0, 2, size=(q, q), dtype=np.uint8)
+        P = rng.integers(0, 2, size=(q, q), dtype=np.uint8)
+        Q = rng.integers(0, 2, size=(q, q), dtype=np.uint8)
+        S = rng.integers(0, 2, size=(q, q), dtype=np.uint8)
+        S = np.triu(S) ^ np.triu(S, 1).T
+        assert not np.any(np.diag((M ^ M.T) & 1))
+        assert np.array_equal(np.diag((P @ P.T) & 1), (P @ np.ones(q, dtype=np.uint8)) & 1)
+        assert np.array_equal(np.diag((Q @ S @ Q.T) & 1), (Q @ np.diag(S)) & 1)
+
+    # 2. Eulerian-path linear independence of all k! * 2^k multilinear words in {A_1, A_1^T, ..., A_k, A_k^T} on M_{k+1}(F_2):
+    for k in (2, 3):
+        q = k + 1
+        words = [(perm, eps) for perm in permutations(range(k)) for eps in iter_product((0, 1), repeat=k)]
+        nw = len(words)
+        Ev = np.zeros((nw, nw), dtype=np.uint8)
+        for ri, (p_in, e_in) in enumerate(words):
+            As = [np.zeros((q, q), dtype=np.uint8) for _ in range(k)]
+            for r in range(k):
+                if e_in[r] == 0:
+                    As[p_in[r]][r, r + 1] = 1
+                else:
+                    As[p_in[r]][r + 1, r] = 1
+            for ci, (p_w, e_w) in enumerate(words):
+                pr = np.eye(q, dtype=np.uint8)
+                for r in range(k):
+                    pr = (pr @ (As[p_w[r]] if e_w[r] == 0 else As[p_w[r]].T)) & 1
+                Ev[ri, ci] = pr[0, k]
+        assert np.array_equal(Ev, np.eye(nw, dtype=np.uint8))
+
+    # 3. Exact-rank Albert-Jacobson Cholesky factorization hat{W} = diag(1, W) = hat{L} hat{L}^T
+    #    with cols(hat{L}) == rk(hat{W}) <= m + 1 and hat{L} * 1 == diag(hat{W}) across ALL 1,024 W in Sym_4(F_2)!
+    def exact_rank_gf2_cholesky(W_hat: np.ndarray) -> np.ndarray:
+        Cur = W_hat.copy()
+        n = Cur.shape[0]
+        cols: List[np.ndarray] = []
+        while np.any(Cur):
+            nz_d = np.nonzero(np.diag(Cur))[0]
+            if len(nz_d) > 0:
+                p = int(nz_d[0])
+                c_vec = Cur[:, p].copy()
+                cols.append(c_vec)
+                Cur ^= np.outer(c_vec, c_vec).astype(np.uint8)
+            else:
+                # Cur is non-zero alternating! Extract ONE full rank-2 Darboux block (p_vec q_vec^T ^ q_vec p_vec^T)!
+                ri, rj = -1, -1
+                for i in range(n):
+                    for j in range(i + 1, n):
+                        if Cur[i, j]:
+                            ri, rj = i, j
+                            break
+                    if ri >= 0:
+                        break
+                # Notice Cur[:, ri] and Cur[:, rj] have Cur[ri, rj] = Cur[rj, ri] = 1 and Cur[ri, ri] = Cur[rj, rj] = 0!
+                p_vec = Cur[:, rj].copy()
+                q_vec = Cur[:, ri].copy()
+                # Check (p_vec q_vec^T ^ q_vec p_vec^T) eliminates row/col ri and rj of Cur!
+                Cur ^= np.outer(p_vec, q_vec).astype(np.uint8) ^ np.outer(q_vec, p_vec).astype(np.uint8)
+                v0 = cols.pop()
+                cols.extend([v0 ^ p_vec, v0 ^ q_vec, v0 ^ p_vec ^ q_vec])
+        return np.array(cols, dtype=np.uint8).T
+
+    sym_pairs4 = [(i, j) for i in range(4) for j in range(i, 4)]
+    for msk in range(1 << 10):
+        W = np.zeros((4, 4), dtype=np.uint8)
+        for bi, (i, j) in enumerate(sym_pairs4):
+            if (msk >> bi) & 1:
+                W[i, j] = W[j, i] = 1
+        What = np.zeros((5, 5), dtype=np.uint8)
+        What[0, 0] = 1
+        What[1:, 1:] = W
+        rk_true = gf2_rank(What)
+        L = exact_rank_gf2_cholesky(What)
+        assert L.shape == (5, rk_true)  # EXACT RANK EQUALITY cols(L) == rk(hat{W}) <= 5!
+        assert np.array_equal((L @ L.T) & 1, What)
+        assert np.array_equal(((L @ np.ones(rk_true, dtype=np.uint8)) & 1)[1:], np.diag(W))
+    return None
+
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -12508,7 +12927,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G81 & THM-21.1..43.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G82 & THM-21.1..44.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
