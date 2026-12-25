@@ -128,7 +128,7 @@ lemma lift_periodic (f : G → ℂ) (hf : Continuous f)
 variable [IsTopologicalAddGroup G] [MeasurableSpace G] [BorelSpace G] [Countable H]
   {μ : Measure G} [μ.IsAddHaarMeasure] {s : Set G}
 
-lemma quotient_pos [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)]
+private lemma quotient_pos [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)]
     (hs : IsAddFundamentalDomain H s μ) :
     ((μ.restrict s).map (QuotientAddGroup.mk' H)).IsOpenPosMeasure := by
   let q := QuotientAddGroup.mk' H

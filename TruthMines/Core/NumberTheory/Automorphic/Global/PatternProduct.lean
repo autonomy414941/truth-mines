@@ -2,8 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerColumns
-public import TruthMines.Core.NumberTheory.Automorphic.Global.SplitKernelCoordinates
-public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerFubini
+public import TruthMines.Core.GroupTheory.SplitKernelCoordinates
+import TruthMines.Core.MeasureTheory.SemidirectHaar
 import Mathlib.Tactic.Group
 
 /-!
@@ -25,6 +25,8 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 open Matrix MeasureTheory NumberField Set
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.GroupTheory
+open TruthMines.Core.MeasureTheory
 
 variable {n : ℕ} {K : Type*} [Field K] [NumberField K]
 

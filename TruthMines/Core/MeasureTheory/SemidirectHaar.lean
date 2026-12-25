@@ -3,7 +3,7 @@ module
 
 public import Mathlib.MeasureTheory.Group.LIntegral
 public import Mathlib.MeasureTheory.Measure.Prod
-public import Mathlib.MeasureTheory.Measure.Haar.Unique
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
@@ -18,7 +18,7 @@ Part of the all-rank adelic cuspidal Whittaker reconstruction.
 set_option autoImplicit false
 noncomputable section
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global
+namespace TruthMines.Core.MeasureTheory
 
 open MeasureTheory MeasureTheory.Measure Set
 open scoped ENNReal
@@ -220,4 +220,4 @@ theorem setIntegral_semidirect_fubini
 
 end SemidirectNormalization
 
-end TruthMines.Core.NumberTheory.Automorphic.Global
+end TruthMines.Core.MeasureTheory

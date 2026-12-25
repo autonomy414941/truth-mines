@@ -62,7 +62,6 @@ lemma quotient_characterHilbertBasis [SecondCountableTopology G] [T2Space G]
   let ν := (μ.restrict s).map q
   have hv : ν univ=1 := by simp [ν,Measure.map_apply hq.continuous.measurable,hvol]
   have : IsProbabilityMeasure ν := ⟨hv⟩
-  have : ν.IsOpenPosMeasure := quotient_pos hs
   have : T3Space (G ⧸ H) := inferInstance
   have : SecondCountableTopology (G ⧸ H) :=
     Topology.IsOpenQuotientMap.secondCountableTopology

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.LeadingBlock
+public import TruthMines.Core.LinearAlgebra.GeneralLinear.LeadingBlock
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalRadicalSymmetry
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerColumnVector
 import Mathlib.Tactic.Group

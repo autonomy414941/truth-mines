@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
+public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Data.Matrix.Block
 
@@ -16,10 +16,9 @@ Part of the all-rank adelic cuspidal Whittaker reconstruction.
 set_option autoImplicit false
 noncomputable section
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global
+namespace TruthMines.Core.LinearAlgebra.GeneralLinear
 
 open Matrix
-open TruthMines.Core.LinearAlgebra.GeneralLinear
 
 variable {m n : ℕ} {R S : Type*} [CommRing R] [CommRing S]
 
@@ -164,4 +163,4 @@ theorem leadingBlockGL_conj_upperBlocks (h : m ≤ n) (g : Gn m R)
   simp [I, Matrix.fromBlocks_multiply]
 
 
-end TruthMines.Core.NumberTheory.Automorphic.Global
+end TruthMines.Core.LinearAlgebra.GeneralLinear

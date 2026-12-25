@@ -144,3 +144,35 @@ fixed split-center-character representation itself.
 No all-rank global Whittaker unfolding, completed global
 Rankin–Selberg pole/nonvanishing, Strong Multiplicity One, or
 Arthur–Clozel base-change existence is asserted here.
+
+## Global genericity and the Whittaker model
+
+The global genericity/determination theorem of Piatetski-Shapiro and
+Shalika, as described in
+[Cogdell, *L-functions for GL(n)*, Lecture 1, §1.2, p.8](https://people.math.osu.edu/cogdell.1/ictp-www.pdf#page=11),
+is proved for the genuine continuous cusp space over every number field
+and in every positive rank.
+
+* [`../CuspidalWhittakerModel.lean`](../CuspidalWhittakerModel.lean)
+  defines the complex-linear, right-equivariant Whittaker transform using
+  the existing normalized maximal-unipotent period. The target consists
+  of actual continuous functions with the native generic-character
+  covariance. `cuspidalWhittakerTransform_injective` proves determination
+  by the periods, and `cuspidalWhittakerModel` is the actual image model.
+* [`WhittakerGenericity.lean`](WhittakerGenericity.lean) connects this to
+  the genuine discrete Hilbert spectrum: each nonzero invariant cusp
+  summand contains a nonzero actual rapid cusp representative detected
+  by the global Whittaker coefficient. Right translation gives a
+  representative in that same summand with nonzero period at identity.
+* [`../WhittakerColumnParseval.lean`](../WhittakerColumnParseval.lean)
+  proves the exact mixed compact-column Parseval stage in every rank,
+  with absolute summability and common rational mirabolic-coset
+  representatives. The vector Fourier coefficients use the same
+  principal lattice, product measure and dot-product character as the
+  adopted adelic Poisson theory.
+
+These are global genericity and the faithful Whittaker model; they do
+not assume or assert the absolute locally uniform pointwise full
+Fourier expansion, the restricted tensor-product factorization, local
+or global uniqueness of Whittaker models, the full all-rank Whittaker
+Rankin--Selberg unfolding, or strong multiplicity one.

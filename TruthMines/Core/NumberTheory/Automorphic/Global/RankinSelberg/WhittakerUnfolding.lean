@@ -9,6 +9,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicCosets
 public import TruthMines.Core.MeasureTheory.GeneralWeilIntegration
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.RankOneCharacters
 import TruthMines.Core.NumberTheory.Arith.Thesis.FourierHilbert
+import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalWhittakerModel
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.Prod
@@ -2139,56 +2140,6 @@ private theorem continuous_of_mem_schwartzBruhat {K : Type*} [Field K] [NumberFi
   | add _ _ _ _ ha hb => exact ha.add hb
   | smul c _ _ ha => exact continuous_const.mul ha
 
-private theorem continuous_setIntegral_of_compact_superset_local
-    {X Y : Type*} [TopologicalSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
-    [TopologicalSpace Y]
-    {μ : Measure X} {s : Set X} (hs_meas : MeasurableSet s)
-    (hs_lt_top : μ s < ⊤) (hvol_one : μ.real s = 1)
-    {S_comp : Set X} (hS_comp : IsCompact S_comp) (hsS : s ⊆ S_comp)
-    {F : X → Y → ℂ} (hF : Continuous (fun p : X × Y => F p.1 p.2)) :
-    Continuous (fun y : Y => ∫ x in s, F x y ∂μ) := by
-  have hint : ∀ y : Y, IntegrableOn (fun x => F x y) s μ := by
-    intro y
-    have hfy_cont : Continuous (fun x : X => F x y) :=
-      hF.comp (continuous_id.prodMk continuous_const)
-    let Cy : ℝ := sSup (insert 0 ((fun x : X => ‖F x y‖) '' S_comp))
-    have hbdd : BddAbove (insert 0 ((fun x : X => ‖F x y‖) '' S_comp)) :=
-      ((hS_comp.image hfy_cont.norm).bddAbove).insert 0
-    refine IntegrableOn.of_bound hs_lt_top hfy_cont.aestronglyMeasurable Cy ?_
-    rw [ae_restrict_iff' hs_meas]
-    exact Eventually.of_forall fun x hx =>
-      le_csSup hbdd (Set.mem_insert_of_mem 0 ⟨x, hsS hx, rfl⟩)
-  refine continuous_iff_continuousAt.mpr fun y₀ => ?_
-  refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  have hdiff_cont : Continuous (fun p : X × Y => ‖F p.1 p.2 - F p.1 y₀‖) :=
-    (hF.sub (hF.comp (continuous_fst.prodMk continuous_const))).norm
-  have htube : ∀ x ∈ S_comp,
-      {p : X × Y | ‖F p.1 p.2 - F p.1 y₀‖ < ε / 2} ∈ 𝓝 (x, y₀) := by
-    intro x _
-    refine (isOpen_lt hdiff_cont continuous_const).mem_nhds ?_
-    change ‖F x y₀ - F x y₀‖ < ε / 2
-    rw [sub_self, norm_zero]
-    exact half_pos hε
-  choose Ux Vx hUx_open hUx_mem hVx_open hVx_mem hsub using fun x (hx : x ∈ S_comp) =>
-    mem_nhds_prod_iff'.mp (htube x hx)
-  obtain ⟨G, hG_cov⟩ := hS_comp.elim_nhds_subcover'
-    (fun x hx => Ux x hx) (fun x hx => (hUx_open x hx).mem_nhds (hUx_mem x hx))
-  have hV_nhds : (⋂ i ∈ G, Vx i.1 i.2) ∈ 𝓝 y₀ :=
-    (biInter_finset_mem G).mpr fun i _ => (hVx_open i.1 i.2).mem_nhds (hVx_mem i.1 i.2)
-  filter_upwards [hV_nhds] with y hy
-  have hpt_le : ∀ x ∈ s, ‖F x y - F x y₀‖ ≤ ε / 2 := by
-    intro x hx
-    obtain ⟨i, hiG, hxi⟩ := Set.mem_iUnion₂.mp (hG_cov (hsS hx))
-    have hyi : y ∈ Vx i.1 i.2 := Set.mem_iInter₂.mp hy i hiG
-    have hmem : (x, y) ∈ Ux i.1 i.2 ×ˢ Vx i.1 i.2 := ⟨hxi, hyi⟩
-    have hlt : ‖F x y - F x y₀‖ < ε / 2 := hsub i.1 i.2 hmem
-    exact le_of_lt hlt
-  rw [dist_eq_norm, ← integral_sub (hint y) (hint y₀)]
-  calc ‖∫ x in s, (F x y - F x y₀) ∂μ‖
-      ≤ (ε / 2) * μ.real s := norm_setIntegral_le_of_norm_le_const hs_lt_top hpt_le
-    _ = ε / 2 := by rw [hvol_one, mul_one]
-    _ < ε := half_lt_self hε
-
 private theorem continuous_rowScaleRight2 (t : Idele K) (e₀ : Fin 2 → Adele K) :
     Continuous (fun g : normOneGL 2 K => rowScaleRight t g.val e₀) := by
   refine continuous_pi fun j => continuous_const.mul ?_
@@ -2310,36 +2261,6 @@ private theorem unipotent2Domain_fiber_unique (g : normOneGL 2 K) :
       have := congrArg (fun u : rationalUnipotent2NormOne K => (u.val.val.val) 0 1) heq
       simpa [upperUnipotent2, rationalGL] using this
     exact Subtype.ext (by rw [hv])
-
-private theorem globalGenericChar2_norm_one (u₀ : Gn.N 2 (Adele K)) :
-    ‖(globalGenericChar 2 K u₀ : ℂ)‖ = 1 := by
-  rw [globalGenericChar_val, Adele.norm_psi]
-
-private theorem continuous_globalWhittakerCoeff2
-    {φ : AdelicGL 2 K → ℂ} (hcont : Continuous φ)
-    (hmir : IsLeftMirabolicInvariant φ) :
-    Continuous (globalWhittakerCoeff φ) := by
-  obtain ⟨S_comp, hS_comp, hS_cov⟩ := Adele.compact_reps K
-  obtain ⟨s₀, hs₀S, hs₀_meas, hs₀_uniq⟩ :=
-    Thesis.tile_add (Adele.principal K) S_comp hS_comp.measurableSet fun x => by
-      obtain ⟨a, ha⟩ := hS_cov x
-      exact ⟨-(Adele.principalEquiv K a), by
-        change -(algebraMap K (Adele K) a) + x ∈ S_comp
-        rwa [add_comm, ← sub_eq_add_neg]⟩
-  have hs₀_dom : IsAddFundamentalDomain (Adele.principal K) s₀ (Adele.dx K) :=
-    .mk' hs₀_meas.nullMeasurableSet hs₀_uniq
-  have hvol : Adele.dx K s₀ = 1 := adele_dx_domain_eq_one hs₀_dom
-  have heq : globalWhittakerCoeff φ =
-      fun g => ∫ x in s₀, φ ((upperUnipotent2 x).val * g) * Adele.psi (-x) ∂Adele.dx K :=
-    funext fun g => globalWhittakerCoeff2_eq_adeleIntegral hs₀_meas hs₀_uniq
-      (fun γ h => hmir (N_le_mirabolicSubgroup 2 K γ.property) h) g
-  rw [heq]
-  exact continuous_setIntegral_of_compact_superset_local hs₀_meas
-    (by rw [hvol]; exact ENNReal.one_lt_top)
-    (by rw [Measure.real_def, hvol, ENNReal.toReal_one])
-    hS_comp hs₀S
-    ((hcont.comp ((continuous_subtype_val.comp (continuous_upperUnipotent2.comp continuous_fst)).mul
-      continuous_snd)).mul (Adele.continuous_psi.comp (continuous_neg.comp continuous_fst)))
 
 private theorem rankTwo_whittaker_sq_lt_top
     {μ : Measure (normOneGL 2 K)} [μ.IsHaarMeasure]
@@ -2552,7 +2473,7 @@ private theorem rankTwo_whittakerNorm_tsum_measurable
     rw [hv_eq, globalWhittakerCoeff_unipotent_mul
       (fun γ h => hmir (N_le_mirabolicSubgroup 2 K γ.property) h) u₀ g.val,
       enorm_mul, show ‖(globalGenericChar 2 K u₀ : ℂ)‖ₑ = 1 by
-        rw [← ofReal_norm, globalGenericChar2_norm_one, ENNReal.ofReal_one],
+        rw [← ofReal_norm, norm_globalGenericChar, ENNReal.ofReal_one],
       one_mul]
   have hWnorm_meas : Measurable (fun q : normOneGL 2 K ⧸ H =>
       ‖globalWhittakerCoeff φ.toFun q.out⁻¹.val‖ₑ) := by
@@ -2699,9 +2620,9 @@ theorem globalRankinSelberg_rankTwo_whittaker_unfolding
   have hF1_int := mirabolicDomain_integrable_ae hΦ ω φ₁ φ₁ hs
   have hF2_int := mirabolicDomain_integrable_ae hΦ ω φ₂ φ₂ hs
   have hW_cont₁ : Continuous (globalWhittakerCoeff φ₁.toFun) :=
-    continuous_globalWhittakerCoeff2 hcont₁ hmir₁
+    continuous_globalWhittakerCoeff hcont₁
   have hW_cont₂ : Continuous (globalWhittakerCoeff φ₂.toFun) :=
-    continuous_globalWhittakerCoeff2 hcont₂ hmir₂
+    continuous_globalWhittakerCoeff hcont₂
   rw [globalRankinSelberg_mirabolic_unfolding hΦ ω φ₁ φ₂ hs]
   apply integral_congr_ae
   filter_upwards [hF_int, hF1_int, hF2_int] with t ht_F ht_F1 ht_F2

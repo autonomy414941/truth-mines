@@ -14,7 +14,7 @@ Part of the all-rank adelic cuspidal Whittaker reconstruction.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global
+namespace TruthMines.Core.GroupTheory
 
 variable {G B : Type*} [Group G] [Group B]
 variable (π : G →* B) (s : B →* G) (hs : Function.RightInverse s π)
@@ -63,4 +63,4 @@ def splitKernelHomeomorph (hπ : Continuous π) (hc : Continuous s) :
     exact ha.prodMk hπ
 
 
-end TruthMines.Core.NumberTheory.Automorphic.Global
+end TruthMines.Core.GroupTheory
