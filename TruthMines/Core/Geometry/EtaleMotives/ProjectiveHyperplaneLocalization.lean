@@ -38,7 +38,7 @@ def overHyperplane : over ι k s ⟶ over (Option ι) k s :=
     (projection (Option ι) k) (hyperplane_projection ι k)
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem overHyperplane_cartesian :
+theorem overHyperplane_cartesian :
     IsPullback (pullback.fst (projection ι k) s) (overHyperplane ι k s)
       (hyperplane ι k) (pullback.fst (projection (Option ι) k) s) :=
   baseMap_cartesian ..

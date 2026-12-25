@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpaceScheme
-public import TruthMines.Core.Geometry.EtaleMotives.FieldExtensionSchemeDimension
+public import TruthMines.Core.Geometry.EtaleMotives.RelativeProjectiveLine
 public import TruthMines.Core.Geometry.EtaleMotives.AffineBundleChow
 
 /-! # Pure fibre dimension of projective space and its Chow pullback
@@ -36,29 +36,9 @@ theorem pureFieldDimension : PureFieldDimension (projection ι k) (Fintype.card 
     simp
   exact (congrArg (fun c : Cardinal ↦ (c.toNat : ℤ)) h).trans (congrArg Nat.cast hc)
 
-private theorem field_fibers_of_pure {Y : Scheme.{u}} (g : Y ⟶ Spec (.of k))
-    [LocallyOfFiniteType g] {r : ℕ} (hg : PureFieldDimension g r) : FibersOfPureDimension g r := by
-  intro x v
-  let a := g.fiberToSpecResidueField x
-  let b := g.fiberι x
-  let φ := Spec.preimage ((Spec (.of k)).fromSpecResidueField x)
-  have sq : IsPullback a b (Spec.map φ) g := by
-    rw [show Spec.map φ = (Spec (.of k)).fromSpecResidueField x from Spec.map_preimage _]
-    exact (IsPullback.of_hasPullback g ((Spec (.of k)).fromSpecResidueField x)).flip
-  have hf : Flat (Spec.map φ) := by
-    apply Flat.SpecMap_iff.mpr
-    let := φ.hom.toAlgebra
-    exact (inferInstance : Module.Flat k ((Spec (.of k)).residueField x))
-  have hb : Flat b := MorphismProperty.of_isPullback sq hf
-  have hz : b v.val ∈ genericPoints Y := (mem_genericPoints_iff_coheight_zero _).mpr
-    (le_antisymm ((image_coheight_le_of_flat b v.val).trans
-      (coheight_eq_zero_of_component_generic v.property).le) bot_le)
-  exact (congrArg (fun c : Cardinal ↦ (c.toNat : ℤ))
-    (ChowPush.fieldExtension_component_of_isPullback sq v.val v.property)).trans (hg ⟨_,hz⟩)
-
 /-- True relative dimension of the standard projective-space bundle over a field. -/
 theorem pureDimension : FibersOfPureDimension (projection ι k) (Fintype.card ι - 1) :=
-  field_fibers_of_pure k _ (pureFieldDimension ι k)
+  fibersOfPureDimension_fieldStructure _ (pureFieldDimension ι k)
 
 /-- The projective-space bundle of the free module over a scheme over the field. -/
 abbrev over {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) := pullback (projection ι k) s
