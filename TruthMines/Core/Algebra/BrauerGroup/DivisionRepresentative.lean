@@ -35,13 +35,13 @@ def divisionCSA : CSA.{u,u} K where
 
 variable {K D}
 
-/-- Every actual Brauer class has a central division representative,
-using the native Artin–Wedderburn theorem. -/
-theorem exists_centralDivisionRepresentative (x : _root_.BrauerGroup.{u,u} K) :
-    ∃ (D : Type u) (_ : DivisionRing D) (_ : Algebra K D) (_ : FiniteDimensional K D)
-      (_ : Algebra.IsCentral K D), x = Quotient.mk _ (divisionCSA K D) := by
+/-- The actual Artin–Wedderburn matrix decomposition has a central
+division coefficient algebra, since the ambient algebra is central. -/
+theorem exists_centralDivisionMatrixDecomposition (A : CSA.{u,u} K) :
+    ∃ (n : ℕ) (_ : NeZero n) (D : Type u) (_ : DivisionRing D) (_ : Algebra K D)
+      (_ : FiniteDimensional K D) (_ : Algebra.IsCentral K D),
+      Nonempty (A ≃ₐ[K] Matrix (Fin n) (Fin n) D) := by
   classical
-  obtain ⟨A,hA⟩ := Quotient.exists_rep x
   let : IsArtinianRing A := IsArtinianRing.of_finite K A
   obtain ⟨n,hn,D,hD,hAlg,hFin,⟨e⟩⟩ := IsSimpleRing.exists_algEquiv_matrix_divisionRing_finite K A
   let : DivisionRing D := hD
@@ -58,13 +58,33 @@ theorem exists_centralDivisionRepresentative (x : _root_.BrauerGroup.{u,u} K) :
     obtain ⟨k,hk⟩ := Algebra.IsCentral.out h
     have hh := congrArg (fun X : Matrix (Fin n) (Fin n) D => X 0 0) hk
     exact ⟨k,by simpa [Matrix.algebraMap_eq_diagonal,Matrix.scalar_apply] using hh⟩
-  refine ⟨D,hD,hAlg,hFin,inferInstance,?_⟩
-  rw [← hA]
+  exact ⟨n,hn,D,hD,hAlg,hFin,inferInstance,⟨e⟩⟩
+
+/-- A genuine matrix algebra over a central division algebra
+represents that division algebra's native Brauer class. -/
+theorem brauerClass_eq_divisionCSA_of_matrixEquiv (A : CSA.{u,u} K)
+    {n : ℕ} (hn : n ≠ 0) (e : A ≃ₐ[K] Matrix (Fin n) (Fin n) D) :
+    (Quotient.mk _ A : _root_.BrauerGroup.{u,u} K) = Quotient.mk _ (divisionCSA K D) := by
   apply Quotient.sound
   let e₀ : Matrix (Fin 1) (Fin 1) A ≃ₐ[K] A := by
     convert (Matrix.uniqueAlgEquiv (m := Fin 1) (R := K) (A := A)) using 1 <;>
       congr <;> apply Subsingleton.elim
-  exact ⟨1,n,one_ne_zero,hn.out,⟨e₀.trans e⟩⟩
+  exact ⟨1,n,one_ne_zero,hn,⟨e₀.trans e⟩⟩
+
+/-- Every actual Brauer class has a central division representative,
+using the native Artin–Wedderburn theorem. -/
+theorem exists_centralDivisionRepresentative (x : _root_.BrauerGroup.{u,u} K) :
+    ∃ (D : Type u) (_ : DivisionRing D) (_ : Algebra K D) (_ : FiniteDimensional K D)
+      (_ : Algebra.IsCentral K D), x = Quotient.mk _ (divisionCSA K D) := by
+  classical
+  obtain ⟨A,hA⟩ := Quotient.exists_rep x
+  obtain ⟨n,hn,D,hD,hAlg,hFin,hCent,⟨e⟩⟩ := exists_centralDivisionMatrixDecomposition A
+  let : DivisionRing D := hD
+  let : Algebra K D := hAlg
+  let : FiniteDimensional K D := hFin
+  let : Algebra.IsCentral K D := hCent
+  exact ⟨D,hD,hAlg,hFin,hCent,hA.symm.trans
+    (brauerClass_eq_divisionCSA_of_matrixEquiv A hn.out e)⟩
 
 /-- The degree of an actual central division representative divides
 every finite splitting field degree. -/
