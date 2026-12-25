@@ -11,7 +11,7 @@ A signed integer weight assigns an integer to each cell. Its margins are the sum
 
 For a reduced square $L$, let $H$ be the abelian group with generators $g_i$ and relations $g_0=0$ and $g_i+g_j=g_{L(i,j)}$. An integer weight has prescribed row, column, and symbol margins $u,v,s$ exactly when their totals agree and $\sum_i(u_i+v_i-s_i)g_i=0$ in $H$. The labels cover $H$ with equal multiplicity. In particular, a missing row $i$ and missing column $j$ allow precisely the symbols $k$ with $g_k=g_i+g_j-\sum_t g_t$.
 
-[UniversalAbelianQuotient.lean](UniversalAbelianQuotient.lean) proves the margin criterion and the fiber count. [NearAndOddWeights.lean](NearAndOddWeights.lean) deduces the two answers and recovers Pula's Theorem 3 on 2-weights and odd-order 1-weights. The finite abelian group lemmas on involutions and cyclic 2-primary quotients are in [FiniteAbelianTwoTorsion.lean](../Core/Algebra/FiniteAbelianTwoTorsion.lean).
+[UniversalAbelianQuotient.lean](UniversalAbelianQuotient.lean) proves the margin criterion and the fiber count. [NearAndOddWeights.lean](NearAndOddWeights.lean) deduces the two answers and recovers Pula's Theorem 3 on 2-weights and odd-order 1-weights. The finite abelian group lemmas on involutions and cyclic 2-primary quotients are in [FiniteAbelianTwoTorsion.lean](../Core/GroupTheory/FiniteAbelianTwoTorsion.lean).
 
 ## Unsigned transversals
 

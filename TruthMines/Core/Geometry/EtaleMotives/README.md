@@ -104,8 +104,9 @@ discrete continuous integral representations of its Krull Galois group.
 It identifies the stalk with the actual native geometric point, shows the
 Galois action by precomposition of geometric lifts, and naturally
 identifies degree-zero cohomology with the invariant submodule of the
-native representation. General positive-degree cohomology comparison with
-the continuous cochain complex is a separate goal.
+native representation. [FieldEtaleContinuousCohomology.md](FieldEtaleContinuousCohomology.md)
+identifies actual field étale cohomology naturally with native continuous
+Galois cohomology in every degree, without a finite-coefficient restriction.
 
 ## Continuous absolute Galois comparison for Kummer coefficients
 
@@ -247,6 +248,83 @@ coefficient one; in particular the real product of two complex points has
 two points. These checks use actual scheme points and local rings. Internal
 intersections (diagonal Gysin), numerical equivalence and motives are not
 asserted by this construction.
+
+### Descent for Chow envelopes
+
+Import [ChowEnvelopeDescent.lean](ChowEnvelopeDescent.lean) in the `ChowPush`
+namespace. Let `f : Y ⟶ X` be proper between finite-type schemes over any
+field. It is a Chow envelope if every point of `X` has a lift whose induced
+residue-field map is an isomorphism; surjectivity alone is not the hypothesis.
+In every integer dimension, `chow_envelope_exact` identifies the kernel of
+`properChowPush f s k` with the image of the difference of the two proper
+pushes from the ordinary scheme fiber square, and proves surjectivity.
+`cycle_envelope_exact` gives the companion statement before quotienting.
+Both statements have integral coefficients, including in positive characteristic.
+
+The proof chooses split residue-field points on the base and on the fiber
+square. Those choices act on cycles, not on Chow classes. Instead,
+`IsChowEnvelope.exists_birational_lift` provides a closed integral
+birational lift of every closed integral subscheme; its principal functions
+have norm equal to the original downstairs function. Thus
+`envelope_lifts_relations` lifts rational equivalences without division.
+This is the field-base case of the [Stacks Project, Tag 0GU8](https://stacks.math.columbia.edu/tag/0GU8);
+no claim is made for non-quasi-compact schemes or arbitrary dimension-function bases.
+
+### Proper pushforward and degree
+
+Import [ProperChowPush.lean](ProperChowPush.lean) and open
+`TruthMines.Core.Geometry.EtaleMotives.ChowPush`. For a proper morphism
+`f : X ⟶ Y` over a field, `properChowPush f s k` acts on the actual
+integer Chow groups in **every** dimension. For a commuting triangle with a
+separately specified source structure map, use `properChowPushOver`.
+`properChowPush_id` and `properChowPush_comp` give the functor laws.
+
+On geometrically defined rational equivalences the proof factors through the
+integral schematic image. In equal dimension the pushed divisor is the
+divisor of the function-field norm; local orders are lengths, not DVR
+valuations assumed on a singular scheme. In relative dimension one the
+remaining coefficient is a principal-divisor degree on the integral proper
+generic fiber. The proof of that degree formula passes through a graph over
+the projective line and the actual divisor `[0] - [∞]`; it does not assume
+that a rational function defines a morphism on the original curve.
+Larger dimension drops give zero. Neither normality, smoothness, geometric
+integrality nor separability is imposed on the morphism or its ambient schemes.
+
+For `s : X ⟶ Spec K` proper, `chowDegree s : CH₀(X) →+ ℤ` evaluates a
+cycle by weighting each multiplicity by its actual residue extension degree.
+`chowDegree_eq_structural` identifies this with proper pushforward followed
+by the canonical `CH₀(Spec K) ≃+ ℤ`, and `chowDegree_push` proves compatibility
+with intermediate proper maps. `finite_residue_of_equal_dimension` and
+`finite_generic_extension` prove that the degrees and the norm use genuinely
+finite extensions whenever the dimension is preserved. The ambient schemes
+may be nonreduced. This supplies the numerical degree map, not an internal
+intersection product, a numerical-equivalence quotient, or a proof of a
+standard conjecture.
+
+References: Fulton, *Intersection Theory*, §§1.4, 1.7; Stacks Project
+[02R3](https://stacks.math.columbia.edu/tag/02R3),
+[02RS](https://stacks.math.columbia.edu/tag/02RS),
+[02S2](https://stacks.math.columbia.edu/tag/02S2), and
+[0AZ1](https://stacks.math.columbia.edu/tag/0AZ1).
+
+### Proper-flat base change and exterior products
+
+For every Cartesian square of finite-type schemes over any field with a
+proper vertical map and a flat horizontal map of pure relative dimension
+`r`, `ChowPush.properFlat_chow_square` identifies the two maps
+`CH_p(X) → CH_(p+r)(Y')`. Purity after base change is proved, not
+assumed. `ChowPush.finiteFlat_chow_trace` gives `f_* f^* = d` for
+a finite flat map of constant rank `d`; at the cycle level the formula
+uses the actual rank at each point. These are the field case of
+[Stacks, Lemmas 42.15.1–2](https://stacks.math.columbia.edu/tag/02RF);
+the Cartesian formula is also Fulton, *Intersection Theory*, 2nd ed.,
+Proposition 1.7.
+
+For proper maps in both factors, `ChowPush.chowExterior_proper_push`
+is Fulton's Proposition 1.10(b)(i): pushing an exterior product along
+the product morphism equals the exterior product of the two pushforwards.
+It uses the integral Chow classes and actual scheme fibre products,
+including nonreduced products over imperfect fields.
 
 ### Flat pullback and affine bundles
 
