@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.DivisorialResidueOrder
+public import TruthMines.Core.Geometry.EtaleMotives.CartierProperRestriction
 public import TruthMines.Core.Geometry.EtaleMotives.ComponentFunctionOrder
 
 /-! # The first order of a flag in the stalk is the geometric Weil order -/
@@ -85,5 +86,50 @@ theorem heightOneFractionOrder_eq_schemeOrd [IsIntegral X] [AlgebraicGeometry.Is
   rw [← hv a]
   rw [← hv b]
   rw [ord_of_local_fraction hx (hn _ ha) (hn _ hb'),ho,ho]
+
+/-- The height-one subalgebra of the common function field agrees with the
+geometric stalk; unlike just taking the order zero locus this retains all
+local units on a singular curve. -/
+def stalkDivisorialEquiv [IsIntegral X] (z : X) (p : PrimeSpectrum (X.presheaf.stalk z)) :
+    X.presheaf.stalk (X.fromSpecStalk z p) ≃+* divisorialLocalRing (K:=X.functionField) p :=
+  (stalkFlagEquiv z p).trans (IsLocalization.algEquiv p.asIdeal.primeCompl (Localization.AtPrime p.asIdeal)
+    (divisorialLocalRing (K:=X.functionField) p)).toRingEquiv
+
+theorem stalkDivisorialEquiv_specializes [IsIntegral X] (z : X) (p : PrimeSpectrum (X.presheaf.stalk z))
+    (a : X.presheaf.stalk z) :
+    stalkDivisorialEquiv z p (X.presheaf.stalkSpecializes (stalkPrime_generizes z p) a) =
+      algebraMap _ (divisorialLocalRing (K:=X.functionField) p) a := by
+  unfold stalkDivisorialEquiv
+  rw [RingEquiv.trans_apply,stalkFlagEquiv_specializes]
+  exact (IsLocalization.algEquiv p.asIdeal.primeCompl (Localization.AtPrime p.asIdeal)
+    (divisorialLocalRing (K:=X.functionField) p)).commutes a
+
+theorem stalkDivisorialEquiv_in_field [IsIntegral X] (z : X) (p : PrimeSpectrum (X.presheaf.stalk z))
+    (a : X.presheaf.stalk (X.fromSpecStalk z p)) :
+    (stalkDivisorialEquiv z p a).val = algebraMap _ X.functionField a := by
+  let R := X.presheaf.stalk z
+  let A := X.presheaf.stalk (X.fromSpecStalk z p)
+  let B := divisorialLocalRing (K:=X.functionField) p
+  let e := stalkDivisorialEquiv z p
+  have he : B.val.toRingHom = (algebraMap A X.functionField).comp e.symm.toRingHom := by
+    apply IsLocalization.ringHom_ext p.asIdeal.primeCompl
+    ext r
+    change algebraMap R X.functionField r = algebraMap A X.functionField (e.symm (algebraMap R B r))
+    rw [← stalkDivisorialEquiv_specializes z p r]
+    exact (generize_algebraMap (stalkPrime_generizes z p) r).symm.trans
+      (congrArg (algebraMap A X.functionField) (e.symm_apply_apply _)).symm
+  exact (RingHom.congr_fun he (e a)).trans (congrArg (algebraMap A X.functionField) (e.symm_apply_apply a))
+
+theorem localFractionUnit_iff_geometric [IsIntegral X] (z : X) (p : PrimeSpectrum (X.presheaf.stalk z))
+    (q : X.functionFieldˣ) :
+    isLocalFractionUnit p q.val ↔ q ∈ stalkRationalUnits X (X.fromSpecStalk z p) := by
+  let e := stalkDivisorialEquiv z p
+  constructor
+  · rintro ⟨b,hb⟩
+    refine ⟨Units.map e.symm.toMonoidHom b,Units.ext ?_⟩
+    change algebraMap _ X.functionField (e.symm b.val) = q.val
+    exact (stalkDivisorialEquiv_in_field z p _).symm.trans ((congrArg Subtype.val (e.apply_symm_apply b.val)).trans hb)
+  · rintro ⟨a,rfl⟩
+    exact ⟨Units.map e.toMonoidHom a,stalkDivisorialEquiv_in_field z p a.val⟩
 
 end TruthMines.Core.Geometry.EtaleMotives
