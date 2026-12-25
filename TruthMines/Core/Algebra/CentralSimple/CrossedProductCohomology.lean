@@ -26,22 +26,14 @@ local instance : DecidableEq Gal(L/K) := Classical.decEq _
 
 variable (z' z : FactorSet K L) (b : Gal(L/K) → Lˣ)
 
-def scaleCoordinates : (Gal(L/K) → L) ≃ₗ[K] (Gal(L/K) → L) where
-  toFun x g := x g * (b g : L)
-  invFun x g := x g * ((b g)⁻¹ : Lˣ).val
-  left_inv x := by funext g; simp
-  right_inv x := by funext g; simp
-  map_add' x y := by funext g; simp [add_mul]
-  map_smul' a x := by funext g; simp
-
 def basisChangeLinear : algebra z' ≃ₗ[K] algebra z :=
-  (coordinates z').symm.trans ((scaleCoordinates b).trans (coordinates z))
+  (coordinates z').symm.trans (((LinearEquiv.piCongrRight fun g : Gal(L/K) => (b g).mulRightLinearEquiv K)).trans (coordinates z))
 
 theorem basisChangeLinear_mono (g : Gal(L/K)) (a : L) :
     basisChangeLinear z' z b (mono z' g a) = mono z g (a*b g) := by
-  change coordinates z (scaleCoordinates b ((coordinates z').symm (coordinates z' (Pi.single g a)))) = _
+  change coordinates z ((LinearEquiv.piCongrRight fun g : Gal(L/K) => (b g).mulRightLinearEquiv K) ((coordinates z').symm (coordinates z' (Pi.single g a)))) = _
   rw [LinearEquiv.symm_apply_apply]
-  change coordinates z (scaleCoordinates b (Pi.single g a)) = coordinates z (Pi.single g (a*b g))
+  change coordinates z ((LinearEquiv.piCongrRight fun g : Gal(L/K) => (b g).mulRightLinearEquiv K) (Pi.single g a)) = coordinates z (Pi.single g (a*b g))
   congr 1
   funext h
   change (Pi.single g a : Gal(L/K) → L) h * (b h : L) = _
