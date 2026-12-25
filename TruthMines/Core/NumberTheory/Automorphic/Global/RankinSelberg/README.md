@@ -45,16 +45,17 @@
 For cuspidal vectors in rank at least two the Petersson corollaries assume the stated decay; no nonzero cuspidal witness is constructed in that range. A pole criterion for equivalence of two independently given representations is not asserted.
 
 The compact-vector averaging is expressed separately from the analytic
-kernel. Full global Whittaker unfolding (§4.5), Euler products, general
-archimedean twists, the strong multiplicity-one theorem and converse
-theorems are not consequences of this package alone.
+kernel. The global Whittaker unfolding below is a separate theorem;
+Euler product factorization, arbitrary exceptional-place nonvanishing,
+the strong multiplicity-one theorem and converse theorems are not
+consequences of the meromorphic pairing alone.
 
 The integrated numerator and initial height estimates are adapted from the
 [MIT-licensed formalization](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/RankinSelberg.lean).
 
 ## Global unfolding, partial Euler products, and Hilbert Schur dichotomy
 
-Two modules build directly on the package above, `Global/WhittakerPeriod.lean`,
+The following modules build directly on the package above, `Global/WhittakerPeriod.lean`,
 `Global/CompressedCharacter.lean`, `Global/CuspidalSummand.lean`,
 `RankinSelberg/UnramifiedEqualRank.lean`, and `SatakeEulerUniqueness.lean`:
 
@@ -80,6 +81,33 @@ Two modules build directly on the package above, `Global/WhittakerPeriod.lean`,
     integrability or summability hypotheses) to the global Whittaker integral
     over `K^× \ 𝔸_K^× × N_2(𝔸_K) \ GL_2^1(𝔸_K)` with exact Haar constant `1`.
   - **Witness:** `globalRankinSelberg_mirabolic_unfolding_witness_rankOne`.
+
+* [AllRankWhittakerUnfolding](AllRankWhittakerUnfolding.lean) closes the
+  full compact-column descent in every positive rank, over every number
+  field, in the same norm-one formulation of the global integral:
+  - `globalRankinSelberg_whittaker_unfolding` uses mixed compact Fourier
+    Parseval on the actual rational stages, with the first form cuspidal
+    and the second continuous and rationally left invariant. The norm-one
+    forms are the existing rapid inputs, and the first form's cuspidality
+    is the existing genuine vanishing-constant-term condition.
+  - `lintegral_whittakerQuotient_diagonal_eq` is exact weighted Parseval
+    for the cuspidal diagonal; `lintegral_whittakerQuotient_pair_le_diagonals`
+    gives the absolute mixed bound by two terminal diagonal integrals
+    even for general continuous, rationally invariant inputs. The
+    normalized compact rational radical averages induce the exact
+    closed-subgroup Weil measure, without a freely chosen section measure.
+  - `integrable_globalRankinSelberg_whittaker` proves joint absolute
+    convergence, and `globalRankinSelberg_whittaker_product_integral`
+    identifies the original zeta pairing with a single Bochner integral
+    on `N(𝔸_K) \ GL_n^1(𝔸_K)` times the chosen principal-idele
+    fundamental-domain slice in the idele group, with the existing normalized
+    unipotent Haar and restricted multiplicative Haar measure. The row test is
+    not asserted invariant under changing the idele representative alone. The inherited conservative
+    range is `3 < s.re`. This is the normalized unfolding of
+    Jacquet–Shalika I, §4.4–4.5, pp. 550–551, (4)–(5), not a pointwise
+    absolutely convergent Fourier expansion, the full-group Euler
+    factorization, a natural-half-plane improvement, or the spectral
+    nonvanishing/strong-multiplicity-one theorem.
 
 * [EulerProductAndSchur](EulerProductAndSchur.lean) establishes two foundation
   components connecting `Global/RankinSelberg/`,
