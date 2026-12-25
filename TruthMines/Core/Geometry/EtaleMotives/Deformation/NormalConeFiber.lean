@@ -97,49 +97,10 @@ theorem specialMap_mem_ker (I : Ideal R) (p : reesAlgebra I) :
       rw [toLaurent_coeff_nat]; exact h n
     | negSucc n => rw [toLaurent_coeff_neg _ _ (by omega)]; exact Ideal.zero_mem _
 
-private def homogeneous (I : Ideal R) (n : ℕ) (a : R) (ha : a ∈ I^n) : reesAlgebra I :=
-  ⟨Polynomial.monomial n a,reesAlgebra.monomial_mem.mpr ha⟩
-
-private theorem raise_monomial (I : Ideal R) (n : ℕ) {a : R} (h : a ∈ I ^ (n+1)) :
-    ∃ ha : a ∈ I^n, homogeneous I n a ha ∈ I.map (algebraMap R (reesAlgebra I)) := by
-  rw [pow_succ'] at h
-  refine Submodule.smul_induction_on h ?_ ?_
-  · intro r hr t ht
-    have he : r*t ∈ I^n := Ideal.mul_mem_left _ _ ht
-    refine ⟨he,?_⟩
-    have e : homogeneous I n (r*t) he =
-        algebraMap R (reesAlgebra I) r * homogeneous I n t ht := by
-      apply Subtype.ext
-      change Polynomial.monomial n (r*t) = Polynomial.C r * Polynomial.monomial n t
-      rw [Polynomial.C_mul_monomial]
-    change homogeneous I n (r*t) he ∈ _
-    rw [e]
-    exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ hr)
-  · rintro x y ⟨hx,hx'⟩ ⟨hy,hy'⟩
-    refine ⟨Ideal.add_mem _ hx hy,?_⟩
-    have e : homogeneous I n (x+y) (Ideal.add_mem _ hx hy) = homogeneous I n x hx + homogeneous I n y hy :=
-      Subtype.ext (map_add (Polynomial.monomial n) x y)
-    rw [e]
-    exact Ideal.add_mem _ hx' hy'
-
 theorem ker_specialMap (I : Ideal R) :
     RingHom.ker (specialMap I) = I.map (algebraMap R (reesAlgebra I)) := by
-  apply le_antisymm
-  · intro p hp
-    have h := (specialMap_mem_ker I p).mp hp
-    rw [reesAlgebra.as_sum_support p]
-    apply Ideal.sum_mem
-    intro n hn
-    exact (raise_monomial I n (h n)).choose_spec
-  · rw [Ideal.map_le_iff_le_comap]
-    intro r hr
-    change algebraMap R (reesAlgebra I) r ∈ RingHom.ker (specialMap I)
-    apply (specialMap_mem_ker I _).mpr
-    intro n
-    change (Polynomial.C r).coeff n ∈ _
-    cases n with
-    | zero => simpa using hr
-    | succ n => simp
+  ext p
+  exact (specialMap_mem_ker I p).trans (mem_map_algebraMap_reesAlgebra_iff p).symm
 
 /-- Specialization at the deformation parameter zero is the genuine
 normal-cone algebra: the ordinary Rees ring modulo the extended ideal,
