@@ -54,15 +54,19 @@ private lemma finite_weight_bound (k : ℕ) (w : FinPlace K) (f : FiniteVector I
   exact ⟨max 0 C, le_max_left .., fun x =>
     (le_abs_self _).trans ((hC x).trans (le_max_right ..))⟩
 
-private lemma arch_weight_bound (k : ℕ) (f : 𝓢(ArchVector I K, ℂ)) :
-    ∃ C ≥ 0, ∀ x, (∏ w : InfinitePlace K, localWeight k (Place.inf w) (x w)) * ‖f x‖ ≤ C := by
-  let N := ∑ w : InfinitePlace K, ∑ _ : I, (Place.inf w).deg * k
-  obtain ⟨C₀,h₀⟩ : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C := by simpa using! f.decay' 0 0
-  obtain ⟨C₁,h₁⟩ : ∃ C : ℝ, ∀ x, ‖x‖ ^ N * ‖f x‖ ≤ C := by simpa using! f.decay' N 0
-  refine ⟨max 0 (max C₀ C₁), le_max_left .., fun x => ?_⟩
+private def archWeightDegree (k : ℕ) : ℕ :=
+  ∑ w : InfinitePlace K, ∑ _ : I, (Place.inf w).deg * k
+
+private lemma arch_weight_le (k : ℕ) (f : 𝓢(ArchVector I K, ℂ)) (C₀ C₁ : ℝ)
+    (h₀ : ∀ x, ‖f x‖ ≤ C₀)
+    (h₁ : ∀ x, ‖x‖ ^ archWeightDegree (I:=I) (K:=K) k * ‖f x‖ ≤ C₁)
+    (x : ArchVector I K) :
+    (∏ w : InfinitePlace K, localWeight k (Place.inf w) (x w)) * ‖f x‖ ≤
+      max 0 (max C₀ C₁) := by
+  let N := archWeightDegree (I:=I) (K:=K) k
   let M := max 1 ‖x‖
   have hw : (∏ w : InfinitePlace K, localWeight k (Place.inf w) (x w)) ≤ M ^ N := by
-    simp only [N, ← Finset.prod_pow_eq_pow_sum, localWeight]
+    simp only [N, archWeightDegree, ← Finset.prod_pow_eq_pow_sum, localWeight]
     apply Finset.prod_le_prod₀
     · exact fun w _ => Finset.prod_nonneg fun i _ =>
         pow_nonneg (zero_le_one.trans (le_max_left ..)) _
@@ -84,6 +88,30 @@ private lemma arch_weight_bound (k : ℕ) (f : 𝓢(ArchVector I K, ℂ)) :
     rw [max_eq_right (le_of_not_ge hx)]
     exact (h₁ x).trans ((le_max_right ..).trans (le_max_right ..))
 
+private lemma arch_weight_bound (k : ℕ) (f : 𝓢(ArchVector I K, ℂ)) :
+    ∃ C ≥ 0, ∀ x, (∏ w : InfinitePlace K, localWeight k (Place.inf w) (x w)) * ‖f x‖ ≤ C := by
+  let N := archWeightDegree (I:=I) (K:=K) k
+  obtain ⟨C₀,h₀⟩ : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C := by simpa using! f.decay' 0 0
+  obtain ⟨C₁,h₁⟩ : ∃ C : ℝ, ∀ x, ‖x‖ ^ N * ‖f x‖ ≤ C := by simpa using! f.decay' N 0
+  exact ⟨max 0 (max C₀ C₁),le_max_left ..,arch_weight_le k f C₀ C₁ h₀ h₁⟩
+
+private theorem arch_weight_bound_uniform (k : ℕ) (A : Set 𝓢(ArchVector I K,ℂ))
+    (hA : Bornology.IsVonNBounded ℝ A) :
+    ∃ C≥0, ∀ f∈A,∀ x,(∏ w : InfinitePlace K,localWeight k (Place.inf w) (x w))*‖f x‖≤C := by
+  let N := archWeightDegree (I:=I) (K:=K) k
+  have h := ((schwartz_withSeminorms ℝ (ArchVector I K) ℂ).isVonNBounded_iff_seminorm_bounded).1 hA
+  obtain ⟨C₀,hC₀,h₀⟩ := h (0,0)
+  obtain ⟨C₁,hC₁,h₁⟩ := h (N,0)
+  refine ⟨max 0 (max C₀ C₁),le_max_left ..,?_⟩
+  intro f hf
+  apply arch_weight_le k f C₀ C₁
+  · intro x
+    have hb := SchwartzMap.le_seminorm ℝ 0 0 f x
+    simpa using hb.trans (h₀ f hf).le
+  · intro x
+    have hb := SchwartzMap.le_seminorm ℝ N 0 f x
+    simpa using hb.trans (h₁ f hf).le
+
 private def heightPow (k : ℕ) (x : I → Adele K) : ℝ := ∏ i, (x i).height ^ k
 
 private lemma joint_height (k : ℕ) (x : I → Adele K) :
@@ -101,18 +129,14 @@ private lemma joint_height (k : ℕ) (x : I → Adele K) :
   rw [prod_finprod_comm Finset.univ a (fun i _ => ha i), Place.finprod_split hb]
   rfl
 
-private def vectorDecayPow (k : ℕ) (x : I → Adele K) : ℝ := ∏ i, ((x i).height ^ k)⁻¹
+def vectorDecayPow (k : ℕ) (x : I → Adele K) : ℝ := ∏ i, ((x i).height ^ k)⁻¹
 
-private theorem RestrictedTest.decay (T : RestrictedTest I K) (k : ℕ) :
-    ∃ C ≥ 0, ∀ x : I → Adele K, ‖T.eval x‖ ≤ C * vectorDecayPow k x := by
-  obtain ⟨D,hD,hArch⟩ := arch_weight_bound k T.arch
-  choose C hC hFin using fun w => finite_weight_bound k w (T.fin w) (T.finite_test w)
-  let B (w : FinPlace K) := if T.fin w = basicVec I w then 1 else C w
-  have hB (w : FinPlace K) : 0 ≤ B w := by
-    unfold B; split; exact zero_le_one; exact hC w
-  have hBfin : Function.HasFiniteMulSupport B :=
-    T.standard.mono fun w h => by simp [B,h]
-  refine ⟨D * ∏ᶠ w, B w, mul_nonneg hD (finprod_nonneg hB), fun x => ?_⟩
+private theorem RestrictedTest.decay_of_bounds (T : RestrictedTest I K) (k : ℕ)
+    (D : ℝ) (hD : 0≤D) (B : FinPlace K→ℝ) (hB : ∀ w,0≤B w)
+    (hBfin : Function.HasFiniteMulSupport B)
+    (hArch : ∀ x,(∏ w : InfinitePlace K, localWeight k (Place.inf w) (x w))*‖T.arch x‖≤D)
+    (hLocal : ∀ w z,localWeight k (Place.fin w) z*‖T.fin w z‖≤B w)
+    (x : I→Adele K) : ‖T.eval x‖≤(D*∏ᶠ w,B w)*vectorDecayPow k x := by
   let z (w : FinPlace K) (i : I) := x i (Place.fin w)
   have zInt : ∀ᶠ w : FinPlace K in cofinite, z w ∈ integerVec I K (Place.fin w) :=
     Place.eventually_iff_fin.mp (toLocal I K x).2
@@ -127,24 +151,13 @@ private theorem RestrictedTest.decay (T : RestrictedTest I K) (k : ℕ) :
       fun w h => by change ‖T.fin w (z w)‖ = 1; rw [h, norm_one]
   have hn : ‖∏ᶠ w, T.fin w (z w)‖ = ∏ᶠ w, ‖T.fin w (z w)‖ :=
     map_finprod (normHom : ℂ →*₀ ℝ) htest
-  have hLocal (w : FinPlace K) : localWeight k (Place.fin w) (z w) * ‖T.fin w (z w)‖ ≤ B w := by
-    unfold B
-    split
-    · rename_i test
-      rw [test, basicVec]
-      by_cases h : z w ∈ integerVec I K (Place.fin w)
-      · rw [indicator_of_mem h, localWeight_of_integer k w _ h]
-        simp
-      · rw [indicator_of_notMem h]
-        simp
-    · exact hFin w _
   have hProd : heightPow k x * ‖T.eval x‖ ≤ D * ∏ᶠ w, B w := by
     rw [joint_height k]
     change (_ * ∏ᶠ w, localWeight k (Place.fin w) (z w)) *
       ‖T.arch (fun w i => x i (Place.inf w)) * ∏ᶠ w, T.fin w (z w)‖ ≤ _
     rw [norm_mul, hn, mul_mul_mul_comm, ← finprod_mul_distrib hweight hnorm]
     exact mul_le_mul (hArch _) (finprod_le_finprod₀ (hweight.mul hnorm)
-      (fun w => mul_nonneg (localWeight_nonneg k _ _) (norm_nonneg _)) hBfin hLocal)
+      (fun w => mul_nonneg (localWeight_nonneg k _ _) (norm_nonneg _)) hBfin (fun w=>hLocal w (z w)))
       (finprod_nonneg (fun w => mul_nonneg (localWeight_nonneg k _ _) (norm_nonneg _))) hD
   have hp : 0 < heightPow k x := Finset.prod_pos fun i _ => pow_pos (x i).height_pos _
   change ‖T.eval x‖ ≤ (D * ∏ᶠ w, B w) * ∏ i, ((x i).height ^ k)⁻¹
@@ -152,11 +165,93 @@ private theorem RestrictedTest.decay (T : RestrictedTest I K) (k : ℕ) :
   simpa only [heightPow, div_eq_mul_inv] using
     (le_div_iff₀ hp).mpr (by simpa only [mul_comm] using hProd)
 
-private abbrev vectorDecay (x : I → Adele K) : ℝ := vectorDecayPow 3 x
+private theorem RestrictedTest.decay (T : RestrictedTest I K) (k : ℕ) :
+    ∃ C ≥ 0, ∀ x : I → Adele K, ‖T.eval x‖ ≤ C * vectorDecayPow k x := by
+  obtain ⟨D,hD,hArch⟩ := arch_weight_bound k T.arch
+  choose C hC hFin using fun w => finite_weight_bound k w (T.fin w) (T.finite_test w)
+  let B (w : FinPlace K) := if T.fin w = basicVec I w then 1 else C w
+  have hB (w : FinPlace K) : 0 ≤ B w := by
+    unfold B; split; exact zero_le_one; exact hC w
+  have hBfin : Function.HasFiniteMulSupport B :=
+    T.standard.mono fun w h => by simp [B,h]
+  have hLocal (w : FinPlace K) (z : FiniteVector I w) : localWeight k (Place.fin w) z * ‖T.fin w z‖ ≤ B w := by
+    unfold B
+    split
+    · rename_i test
+      rw [test, basicVec]
+      by_cases h : z ∈ integerVec I K (Place.fin w)
+      · rw [indicator_of_mem h, localWeight_of_integer k w _ h]
+        simp
+      · rw [indicator_of_notMem h]
+        simp
+    · exact hFin w _
+  exact ⟨D*∏ᶠ w,B w,mul_nonneg hD (finprod_nonneg hB),
+    T.decay_of_bounds k D hD B hB hBfin hArch hLocal⟩
+
+/-- Uniform polynomial decay of a family of genuine restricted tests:
+a bounded archimedean Schwartz family, a common finite exceptional set,
+and finitely many local functions at each exceptional place suffice. -/
+theorem restrictedTest_uniform_heightBound (k : ℕ) (P : Set (RestrictedTest I K))
+    (hA : Bornology.IsVonNBounded ℝ ((fun T=>T.arch) '' P))
+    (S : Finset (FinPlace K))
+    (hstandard : ∀ T∈P,∀ w∉S,T.fin w=basicVec I w)
+    (hfinite : ∀ w∈S, ((fun T : RestrictedTest I K=>T.fin w) '' P).Finite) :
+    ∃ C≥0,∀ T∈P,∀ x : I→Adele K, (∏ i : I,(x i).height^k)*‖T.eval x‖≤C := by
+  obtain ⟨D,hD,hArch⟩ := arch_weight_bound_uniform k _ hA
+  have hloc (w : FinPlace K) : ∃ B≥0,∀ T∈P,∀ z,localWeight k (Place.fin w) z*‖T.fin w z‖≤B := by
+    by_cases hw : w∈S
+    · let F := (fun T : RestrictedTest I K=>T.fin w) '' P
+      have hT (f : F) : CompactLocallyConstant (Place.fin w) f.val := by
+        obtain ⟨T,hT,he⟩ := f.property
+        rw [←he]
+        exact T.finite_test w
+      choose B hB hb using fun f : F=>finite_weight_bound k w f.val (hT f)
+      let : Fintype F := (hfinite w hw).fintype
+      refine ⟨∑ f : F,B f,Finset.sum_nonneg fun f _=>hB f,?_⟩
+      intro T hT z
+      let f : F := ⟨T.fin w,⟨T,hT,rfl⟩⟩
+      exact (hb f z).trans (Finset.single_le_sum (fun f _=>hB f) (Finset.mem_univ f))
+    · refine ⟨1,zero_le_one,?_⟩
+      intro T hT z
+      rw [hstandard T hT w hw,basicVec]
+      by_cases hz : z∈integerVec I K (Place.fin w)
+      · rw [indicator_of_mem hz,localWeight_of_integer k w z hz]
+        simp
+      · rw [indicator_of_notMem hz]
+        simp
+  choose B hB hLoc using hloc
+  let B' (w : FinPlace K) := if w∈S then B w else 1
+  have hB' w : 0≤B' w := by by_cases h : w∈S <;> simp [B',h,hB]
+  have hBfin : Function.HasFiniteMulSupport B' := by
+    apply Set.Finite.subset S.finite_toSet
+    intro w hw
+    by_contra h
+    exact hw (by simp [B',show w∉S from h])
+  refine ⟨D*∏ᶠ w,B' w,mul_nonneg hD (finprod_nonneg hB'),?_⟩
+  intro T hT x
+  have hLocal (w : FinPlace K) (z : FiniteVector I w) : localWeight k (Place.fin w) z*‖T.fin w z‖≤B' w := by
+    by_cases hw : w∈S
+    · simpa [B',hw] using hLoc w T hT z
+    · change _ ≤ (if w∈S then B w else 1)
+      rw [if_neg hw,hstandard T hT w hw,basicVec]
+      by_cases hz : z∈integerVec I K (Place.fin w)
+      · rw [indicator_of_mem hz,localWeight_of_integer k w z hz]
+        simp
+      · rw [indicator_of_notMem hz]
+        simp
+  have hb := T.decay_of_bounds k D hD B' hB' hBfin
+    (hArch T.arch ⟨T,hT,rfl⟩) hLocal x
+  have hp : 0<heightPow k x := Finset.prod_pos fun i _=>pow_pos (Adele.height_pos (x i)) _
+  rw [vectorDecayPow,Finset.prod_inv_distrib] at hb
+  change heightPow k x*‖T.eval x‖≤_
+  rw [mul_comm]
+  exact (le_div_iff₀ hp).mp (by simpa [heightPow,div_eq_mul_inv] using hb)
+
+abbrev vectorDecay (x : I → Adele K) : ℝ := vectorDecayPow 3 x
 
 section LatticeSum
 
-private theorem summable_vectorDecay :
+theorem summable_vectorDecay :
     Summable (fun x : I → K => vectorDecay (diagVec I K x)) := by
   let f : I → K → ℝ := fun _ a => Adele.decay (algebraMap K (Adele K) a)
   have hf₀ (i : I) (a : K) : 0 ≤ f i a := Adele.decay_nonneg _
