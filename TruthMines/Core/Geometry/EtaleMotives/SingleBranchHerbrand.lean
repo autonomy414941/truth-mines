@@ -71,4 +71,42 @@ theorem branchHerbrand_powers (π u v : R) (p q : ℕ) (hn : 0 < p+q)
         (Ring.ord _ (Ideal.Quotient.mk t.val U)).toNat) = _
       rw [weight_sum,weight_sum,rU,rV]
 
+/-- Clearing the same denominator in both entries on one actual generic branch
+changes its signed index by the difference of the two scalar-image weights times
+the divisor order of the denominator. The denominator need not avoid any other branch. -/
+theorem branchHerbrand_commonDenominator (a b d : R) (hd : d ∉ P.val)
+    (h : ∀ y : B, (a*b) • y = 0)
+    (hf : ∀ i, IsFiniteLength R ((scalarComplex a b B h).homology i))
+    (h' : ∀ y : B, ((d*a)*(d*b)) • y = 0) :
+    herbrand (d*a) (d*b) B h' = herbrand a b B h +
+      (((localComponentLength (componentPrime P) (scalarOp b B).range).toNat : ℤ) -
+       ((localComponentLength (componentPrime P) (scalarOp a B).range).toNat : ℤ)) *
+        (Ring.ord (R ⧸ P.val) (Ideal.Quotient.mk P.val d)).toNat := by
+  obtain ⟨D,hD,eD,rD⟩ := lift_generic_parameter P d hd
+  have h₁ := changeAnnihilator a b D B h
+  have h₂ : ∀ y : B, ((D*a)*(D*b)) • y = 0 := by
+    intro y
+    rw [show (D*a)*(D*b) = D^2*(a*b) by ring,mul_smul,h,smul_zero]
+  obtain ⟨ka,ca⟩ := And.intro
+    (parameterKernel_finiteLength (finiteLength_principal_of_avoids_minimal hD) (scalarOp a B).range)
+    (parameterQuotient_finiteLength (finiteLength_principal_of_avoids_minimal hD) (scalarOp a B).range)
+  obtain ⟨kb,cb⟩ := And.intro
+    (parameterKernel_finiteLength (finiteLength_principal_of_avoids_minimal hD) (scalarOp b B).range)
+    (parameterQuotient_finiteLength (finiteLength_principal_of_avoids_minimal hD) (scalarOp b B).range)
+  have hf' := scaledFirst_finite a b D B h hf ka ca
+  calc
+    _ = herbrand (D*a) (D*b) B h₂ :=
+      herbrand_congr_action B (fun x ↦ by rw [mul_smul,mul_smul,eD])
+        (fun x ↦ by rw [mul_smul,mul_smul,eD])
+    _ = _ := by
+      rw [herbrand_scaledSecond (D*a) b D B h₁ hf' kb cb,
+        herbrand_scaledFirst a b D B h hf ka ca,localParameterIndex_associativity D hD,
+        localParameterIndex_associativity D hD]
+      change _ - (∑ q, ((localComponentLength (componentPrime q) (scalarOp a B).range).toNat : ℤ) *
+        (Ring.ord _ (Ideal.Quotient.mk q.val D)).toNat) +
+        (∑ q, ((localComponentLength (componentPrime q) (scalarOp b B).range).toNat : ℤ) *
+        (Ring.ord _ (Ideal.Quotient.mk q.val D)).toNat) = _
+      rw [weight_sum,weight_sum,rD]
+      ring
+
 end TruthMines.Core.Geometry.EtaleMotives.PeriodicIndex

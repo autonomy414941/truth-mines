@@ -26,6 +26,17 @@ local notation "T" => Localization.AtPrime P₀
 local notation "V" => Localization.AtPrime P.val
 
 include hg in
+theorem localPrincipalSurjection (t : A) (hk : RingHom.ker g = Ideal.span {t}) :
+    let l := Localization.localRingHom P₀ P.val g rfl
+    Surjective l ∧ RingHom.ker l = Ideal.span {algebraMap A T t} := by
+  let D := P.val
+  let Q := P₀
+  have H : Submonoid.map g Q.primeCompl = D.primeCompl := D.map_primeCompl_comap_of_surjective g hg
+  have : IsLocalization (Q.primeCompl.map g) V := H.symm ▸ inferInstanceAs (IsLocalization.AtPrime V D)
+  refine ⟨IsLocalization.map_surjective_of_surjective Q.primeCompl T V hg,?_⟩
+  rw [show RingHom.ker (Localization.localRingHom Q D g rfl) = (RingHom.ker g).map (algebraMap A T) from IsLocalization.ker_map V g H, hk,Ideal.map_span,Set.image_singleton]
+
+include hg in
 /-- Compute the coefficient of the actual scalar image on the branch if the
 ambient equation and test equation at this prime are associates of π^(i+j)
 and π^i. The result is the complementary multiplicity, without a DVR assumption. -/
@@ -37,12 +48,9 @@ theorem branchWeight_of_local_factorization (t x : A) (hker : RingHom.ker g = Id
   let D := P.val
   let C := P₀
   let l : T →+* V := Localization.localRingHom C D g rfl
-  have H : Submonoid.map g C.primeCompl = D.primeCompl := D.map_primeCompl_comap_of_surjective g hg
-  have : IsLocalization (C.primeCompl.map g) V := H.symm ▸ inferInstanceAs (IsLocalization.AtPrime V D)
-  have hs : Surjective l := IsLocalization.map_surjective_of_surjective C.primeCompl T V hg
+  obtain ⟨hs,hgKer⟩ := localPrincipalSurjection g hg P t hker
   have hk : RingHom.ker l = Ideal.span {π^(i+j)} := by
-    rw [show RingHom.ker l = (RingHom.ker g).map (algebraMap A T) from IsLocalization.ker_map V g H,
-      hker,Ideal.map_span,Set.image_singleton,ht,Ideal.span_singleton_mul_left_unit hu]
+    rw [hgKer,ht,Ideal.span_singleton_mul_left_unit hu]
   rw [scalarImage_localLength_self,localLength_principalImage]
   change length V (Ideal.span {algebraMap R V (g x)}) = _
   rw [← Localization.localRingHom_to_map C D g rfl x,hx]
