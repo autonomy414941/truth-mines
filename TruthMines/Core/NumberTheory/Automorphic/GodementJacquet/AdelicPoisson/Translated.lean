@@ -90,11 +90,49 @@ private lemma translate_preserves_basic (w : FinPlace K) (g h : PlaceGL n (Place
 def matrixTranslate (g h : AdelicGL n K) (X : MatrixAdeles n K) : MatrixAdeles n K :=
   (g⁻¹ : AdelicGL n K).val * X * h.val
 
-private def archTranslate (g h : AdelicGL n K) :
+@[no_expose] def archTranslate (g h : AdelicGL n K) :
     ArchVector (Fin n × Fin n) K ≃L[ℝ] ArchVector (Fin n × Fin n) K :=
   (LinearEquiv.piCongrRight fun w : InfinitePlace K =>
     (localTranslate (Place.inf w) (adelicGLEval n (Place.inf w) g)
       (adelicGLEval n (Place.inf w) h)).toLinearEquiv.restrictScalars ℝ).toContinuousLinearEquiv
+
+theorem archTranslate_apply (g h : AdelicGL n K)
+    (x : ArchVector (Fin n × Fin n) K) (w : InfinitePlace K) (p : Fin n × Fin n) :
+    archTranslate g h x w p = ((adelicGLEval n (Place.inf w) g⁻¹).val *
+      Matrix.of (fun i j => x w (i,j)) *
+      (adelicGLEval n (Place.inf w) h).val) p.1 p.2 := by
+  change localTranslate (Place.inf w) (adelicGLEval n (Place.inf w) g)
+    (adelicGLEval n (Place.inf w) h) (x w) p = _
+  rw [localTranslate_apply,map_inv]
+  rfl
+
+theorem archTranslate_symm (g h : AdelicGL n K) :
+    (archTranslate g h).symm=archTranslate g⁻¹ h⁻¹ := by
+  ext x w p
+  change ((archTranslate g h).symm x) w p = localTranslate _ _ _ (x w) p
+  have he := localTranslate_inv (Place.inf w) (adelicGLEval n (Place.inf w) g)
+    (adelicGLEval n (Place.inf w) h) (((archTranslate g h).symm x) w)
+  have hx : localTranslate (Place.inf w) (adelicGLEval n (Place.inf w) g)
+    (adelicGLEval n (Place.inf w) h) (((archTranslate g h).symm x) w) = x w := by
+    exact congrFun ((archTranslate g h).apply_symm_apply x) w
+  rw [hx,←map_inv,←map_inv] at he
+  exact (congrFun he p).symm
+
+theorem continuous_archTranslate :
+    Continuous (fun z : AdelicGL n K × AdelicGL n K =>
+      (archTranslate z.1 z.2).toContinuousLinearMap) := by
+  apply continuous_clm_apply.mpr
+  intro x
+  apply continuous_pi
+  intro w
+  apply continuous_pi
+  intro p
+  simp only [ContinuousLinearEquiv.coe_coe,archTranslate_apply]
+  have hg : Continuous (adelicGLEval n (Place.inf w) : AdelicGL n K → PlaceGL n (Place.inf w)) :=
+    (RestrictedProduct.continuous_eval (Place.inf w)).comp
+      (adelicGLRestrictedProductEquiv n K).continuous
+  exact (((Units.continuous_val.comp (hg.comp continuous_fst.inv)).mul continuous_const).mul
+    (Units.continuous_val.comp (hg.comp continuous_snd))).matrix_elem p.1 p.2
 
 private def translateTest (g h : AdelicGL n K) (T : RestrictedTest (Fin n × Fin n) K) :
     RestrictedTest (Fin n × Fin n) K where
