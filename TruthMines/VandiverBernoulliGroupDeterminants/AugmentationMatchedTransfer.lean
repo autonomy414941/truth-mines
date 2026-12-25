@@ -1,4 +1,4 @@
-import TruthMines.Core.Algebra.AbelianCharacterFourier
+import TruthMines.Core.GroupTheory.AbelianCharacterFourier
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -58,12 +58,12 @@ determinant. -/
 theorem groupDet_comp_addEquiv {G H : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
     [AddGroup H] [Fintype H] [DecidableEq H] (e : G ≃+ H) (v : H → ℤ) :
     groupDet (v ∘ e) = groupDet v :=
-  TruthMines.Core.det_circulant_comp_addEquiv e v
+  TruthMines.Core.GroupTheory.det_circulant_comp_addEquiv e v
 
 /-- Every row of `groupMatrix v` has sum `∑ x : G, v x`. -/
 theorem groupMatrix_row_sum {G : Type*} [AddGroup G] [Fintype G] (v : G → ℤ) (g : G) :
     ∑ h : G, groupMatrix v g h = ∑ x : G, v x :=
-  TruthMines.Core.circulant_row_sum v g
+  TruthMines.Core.GroupTheory.circulant_row_sum v g
 
 /-! ## Rank-1 constant-shift determinant identity for constant-row-sum matrices -/
 
@@ -76,7 +76,7 @@ theorem mul_det_add_const_of_row_sum {G R : Type*} [Zero G] [Fintype G] [Decidab
     (hrow : ∀ g : G, ∑ h : G, M g h = s) :
     s * (Matrix.of (fun g h : G => M g h + c)).det =
       (s + (Fintype.card G : R) * c) * M.det :=
-  TruthMines.Core.mul_det_add_const_of_row_sum M s c hrow
+  TruthMines.Core.GroupTheory.mul_det_add_const_of_row_sum M s c hrow
 
 /-- When every row of `M : Matrix G G K` over an integral domain of characteristic zero sums to
 `|G|`, shifting every entry by `c` scales the determinant by `1 + c`. -/
@@ -84,7 +84,7 @@ theorem det_add_const_of_row_sum_eq_card {G K : Type*} [Zero G] [Fintype G] [Dec
     [CommRing K] [IsDomain K] [CharZero K] (M : Matrix G G K) (c : K)
     (hrow : ∀ g : G, ∑ h : G, M g h = (Fintype.card G : K)) :
     (Matrix.of (fun g h : G => M g h + c)).det = (1 + c) * M.det :=
-  TruthMines.Core.det_add_const_of_row_sum_eq_card M c hrow
+  TruthMines.Core.GroupTheory.det_add_const_of_row_sum_eq_card M c hrow
 
 end ConstantRowSumShift
 
@@ -95,7 +95,7 @@ end ConstantRowSumShift
 theorem prod_one_sub_pow_primitiveRoot {K : Type*} [Field K] {p : ℕ} [NeZero p]
     (hp : p.Prime) {ζ : K} (hζ : IsPrimitiveRoot ζ p) :
     (∏ b ∈ Finset.univ.erase (0 : ZMod p), (1 - ζ ^ b.val)) = (p : K) := by
-  rw [← TruthMines.Core.prod_one_sub_pow_isPrimitiveRoot hp.pos hζ]
+  rw [← TruthMines.Core.GroupTheory.prod_one_sub_pow_isPrimitiveRoot hp.pos hζ]
   refine Finset.prod_bij (fun (b : ZMod p) _ => b.val) ?_ ?_ ?_ ?_
   · intro b hb
     have hb0 : b ≠ 0 := (Finset.mem_erase.mp hb).1
@@ -118,7 +118,7 @@ theorem prod_one_sub_pow_primitiveRoot {K : Type*} [Field K] {p : ℕ} [NeZero p
 theorem sum_zmod_pow_primitiveRoot_eq_zero {K : Type*} [Field K] {p : ℕ} [NeZero p]
     (hp : p.Prime) {η : K} (hη : IsPrimitiveRoot η p) :
     (∑ d : ZMod p, η ^ d.val) = 0 := by
-  have h := TruthMines.Core.sum_zmod_pow_isPrimitiveRoot hη 1
+  have h := TruthMines.Core.GroupTheory.sum_zmod_pow_isPrimitiveRoot hη 1
   have : Fact (1 < p) := ⟨hp.one_lt⟩
   have h1 : (1 : ZMod p) ≠ 0 := one_ne_zero
   simp only [one_mul, h1, ↓reduceIte] at h

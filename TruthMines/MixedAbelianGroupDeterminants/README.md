@@ -95,7 +95,7 @@ $p^e \mathbb{Z} \subseteq S_0(G)$.
      (`prod_galoisConj_baseUnit9_eq_one`, `prod_evalRingHom_baseUnit9_eq_one`), and the exact cube
      linearization $G_9^3 = 1 + 3 \cdot \mathrm{baseDeriv9}$ (`baseUnit9_cubed_eq`). Bridges
      `CycGroupRing 9` to `AddMonoidAlgebra ℤ (ZMod 9)` and applies
-     `TruthMines.Core.addMonoidAlgebra_frobenius_pow_iter` ($3^{t - 3}$-Frobenius linearization) to
+     `TruthMines.Core.GroupTheory.addMonoidAlgebra_frobenius_pow_iter` ($3^{t - 3}$-Frobenius linearization) to
      $G_9^{3 b \cdot 3^{t - 3}} = 1 + 3^{t - 2} d_{t, b}$ with $\pi_{9 \to 3}(d_{t, b}) = 0$,
      proving `exists_mixed_zmod3_vec` ($\sum v = 3^t k$ and $\Theta(v) = 3^{6 t - 1} k$ on
      $\mathbb{Z}_{3^t} \times \mathbb{Z}_3$ for all $t \ge 3$ and $k \in \mathbb{Z}$).

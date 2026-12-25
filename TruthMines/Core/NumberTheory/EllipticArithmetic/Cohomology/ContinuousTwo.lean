@@ -36,21 +36,24 @@ open CategoryTheory ContRepresentation TopRep ContinuousMap Filter Set
 open scoped Topology BigOperators
 namespace NativeBar
 
-variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+universe u
 
-def resolutionEval (X : TopRep ℤ G) :
+variable {k G : Type u} [CommRing k] [TopologicalSpace k]
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+
+def resolutionEval (X : TopRep.{u} k G) :
     (n : ℕ) → (_ : resolutionX X n) → (Fin n → G) → X
   | 0, c, _ => c
   | n+1, c, q => resolutionEval X n (c (q 0)) (fun i => q i.succ)
 
-theorem resolutionEval_sub (X : TopRep ℤ G) (n : ℕ) (a b : resolutionX X n) (q : Fin n → G) :
+theorem resolutionEval_sub (X : TopRep.{u} k G) (n : ℕ) (a b : resolutionX X n) (q : Fin n → G) :
     resolutionEval X n (a - b) q = resolutionEval X n a q - resolutionEval X n b q := by
   induction n with
   | zero => rfl
   | succ n ih =>
     simp only [resolutionEval, ContinuousMap.sub_apply, ih]
 
-theorem resolutionEval_injective (X : TopRep ℤ G) (n : ℕ) :
+theorem resolutionEval_injective (X : TopRep.{u} k G) (n : ℕ) :
     Function.Injective (resolutionEval X n) := by
   induction n with
   | zero =>
@@ -64,7 +67,7 @@ theorem resolutionEval_injective (X : TopRep ℤ G) (n : ℕ) :
     funext q
     simpa [resolutionEval, Fin.cons_zero, Fin.cons_succ] using congrFun h (Fin.cons x q)
 
-theorem resolutionEval_action (X : TopRep ℤ G) (n : ℕ) (g : G)
+theorem resolutionEval_action (X : TopRep.{u} k G) (n : ℕ) (g : G)
     (a : resolutionX X n) (q : Fin n → G) :
     resolutionEval X n ((resolutionX X n).ρ g a) q =
       X.ρ g (resolutionEval X n a (fun i => g⁻¹ * q i)) := by
@@ -75,7 +78,7 @@ theorem resolutionEval_action (X : TopRep ℤ G) (n : ℕ) (g : G)
     change resolutionEval X n ((resolutionX X n).ρ g (a (g⁻¹ * q 0))) (fun i => q i.succ) = _
     exact ih _ _
 
-theorem resolutionEval_d_succ (X : TopRep ℤ G) (n : ℕ) (a : resolutionX X (n+1))
+theorem resolutionEval_d_succ (X : TopRep.{u} k G) (n : ℕ) (a : resolutionX X (n+1))
     (q : Fin (n+2) → G) :
     resolutionEval X (n+2) ((d X (n+1)).hom a) q =
       resolutionEval X (n+1) a (fun i => q i.succ) -
@@ -86,7 +89,7 @@ theorem resolutionEval_d_succ (X : TopRep ℤ G) (n : ℕ) (a : resolutionX X (n
   rw [resolutionEval_sub]
   rfl
 
-theorem resolutionEval_d (X : TopRep ℤ G) (n : ℕ) (a : resolutionX X n)
+theorem resolutionEval_d (X : TopRep.{u} k G) (n : ℕ) (a : resolutionX X n)
     (q : Fin (n+1) → G) :
     resolutionEval X (n+1) ((d X n).hom a) q =
       ∑ i : Fin (n+1), (-1 : ℤ)^i.val • resolutionEval X n a (fun j => q (i.succAbove j)) := by
@@ -131,7 +134,7 @@ def splitTuple (n : ℕ) : (Fin (n+1) → G) ≃ₜ G × (Fin n → G) where
           Continuous (Prod.snd : G × (Fin n → G) → Fin n → G)))
 
 /-- The finite product presentation of Mathlib's iterated coinduced coefficient object. -/
-def resolutionHomeomorph [LocallyCompactSpace G] (X : TopRep ℤ G) :
+def resolutionHomeomorph [LocallyCompactSpace G] (X : TopRep.{u} k G) :
     (n : ℕ) → ↥(resolutionX X n) ≃ₜ C(Fin n → G, X)
   | 0 => by
     letI : Unique (Fin 0 → G) := ⟨⟨fun i => Fin.elim0 i⟩,fun q => funext (fun i => Fin.elim0 i)⟩
@@ -141,7 +144,7 @@ def resolutionHomeomorph [LocallyCompactSpace G] (X : TopRep ℤ G) :
       (Homeomorph.curry (X := G) (Y := Fin n → G) (Z := X)).symm).trans
         (Homeomorph.arrowCongr (splitTuple (G := G) n).symm (Homeomorph.refl X))
 
-theorem resolutionHomeomorph_apply [LocallyCompactSpace G] (X : TopRep ℤ G) (n : ℕ)
+theorem resolutionHomeomorph_apply [LocallyCompactSpace G] (X : TopRep.{u} k G) (n : ℕ)
     (c : resolutionX X n) (q : Fin n → G) :
     resolutionHomeomorph X n c q = resolutionEval X n c q := by
   induction n with
@@ -151,7 +154,7 @@ theorem resolutionHomeomorph_apply [LocallyCompactSpace G] (X : TopRep ℤ G) (n
       resolutionEval X n (c (q 0)) (fun i => q i.succ)
     exact ih _ _
 
-theorem homogeneousCochain_eval_surj [LocallyCompactSpace G] (X : TopRep.{0,0,0} ℤ G) (n : ℕ)
+theorem homogeneousCochain_eval_surj [LocallyCompactSpace G] (X : TopRep.{u} k G) (n : ℕ)
     (f : C(Fin (n+1) → G, X))
     (he : ∀ g q, X.ρ g (f (fun i => g⁻¹ * q i)) = f q) :
     ∃ c : (homogeneousCochains X).X n, ∀ q, resolutionEval X (n+1) c.val q = f q := by
@@ -646,14 +649,24 @@ open scoped Topology BigOperators
 
 namespace ContinuousClassAdd
 
-variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-variable (X : TopRep.{0,0,0} ℤ G)
+section
+
+universe u
+
+variable {k G : Type u} [CommRing k] [TopologicalSpace k]
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+variable (X : TopRep.{u} k G)
 
 theorem resolutionEval_add (n : ℕ) (a b : resolutionX X n) (q : Fin n → G) :
     resolutionEval X n (a+b) q = resolutionEval X n a q + resolutionEval X n b q := by
   induction n with
   | zero => rfl
   | succ n ih => simp only [resolutionEval,ContinuousMap.add_apply,ih]
+
+end
+
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+variable (X : TopRep.{0,0,0} ℤ G)
 
 variable [LocallyCompactSpace G] [DiscreteTopology X]
 

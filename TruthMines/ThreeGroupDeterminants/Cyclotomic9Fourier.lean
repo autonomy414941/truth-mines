@@ -1,4 +1,4 @@
-import TruthMines.Core.Algebra.AbelianCharacterFourier
+import TruthMines.Core.GroupTheory.AbelianCharacterFourier
 import TruthMines.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
 
 /-!
@@ -256,7 +256,7 @@ theorem groupDet_eq_prod_fourier_cyc9 {G : Type*} [AddCommGroup G] [Fintype G] [
       (∑ g : G, zeta9Pow (pair g χ)) = if χ = 0 then (Fintype.card G : Cyc9) else 0)
     (v : G → ℤ) :
     groupDet v = (∏ χ : G, cyc9Fourier pair v χ).c0 := by
-  let P : TruthMines.Core.OrthogonalCharacterPairing G Cyc9 :=
+  let P : TruthMines.Core.GroupTheory.OrthogonalCharacterPairing G Cyc9 :=
     { chi := fun g χ => zeta9Pow (pair g χ)
       chi_zero_left := fun ψ => by
         have h0 : pair 0 ψ = 0 := by simpa using hsub_left 0 0 ψ
@@ -283,7 +283,7 @@ theorem groupDet_eq_prod_fourier_cyc9 {G : Type*} [AddCommGroup G] [Fintype G] [
   have hdet := P.det_circulant_eq_of_retraction π Cyc9.intCast_c0 (Cyc9.natCast_pow_c0_mul (Fintype.card G) (Fintype.card G)) v
   have hfour : ∀ χ : G, P.fourierEval (fun g => (v g : Cyc9)) χ = cyc9Fourier pair v χ := by
     intro χ
-    dsimp [TruthMines.Core.OrthogonalCharacterPairing.fourierEval, cyc9Fourier, P]
+    dsimp [TruthMines.Core.GroupTheory.OrthogonalCharacterPairing.fourierEval, cyc9Fourier, P]
     refine Finset.sum_congr rfl fun g _ => ?_
     rw [Cyc9.intCast_eq]
   simp_rw [hfour] at hdet
