@@ -93,7 +93,7 @@ theorem exceptional_chart_ideal (U : X.affineOpens) :
 
 /-- The actual ideal sheaf defining the exceptional closed subscheme on an
 arbitrary blowup is the positive twist on every affine open of the base. -/
-def exceptionalIdealOnAffine (U : X.affineOpens) :
+@[expose] def exceptionalIdealOnAffine (U : X.affineOpens) :
     (Scheme.Modules.pullback (reesChartIn I U)).obj (ambientIdealModule (divisorInBlowup I).ker) ≅
       ProjTwist.moduleSheaf (reesPiece (I.ideal U)) 1 :=
   openPulledIdealIso (divisorInBlowup I).ker (reesChartIn I U) ≪≫
@@ -104,7 +104,7 @@ variable {R : Type u} [CommRing R] (J : Ideal R)
 
 /-- The actual conormal line of the exceptional divisor is the positive twisting
 sheaf on the projectivized normal cone, not its dual. -/
-def exceptionalConormalTwist :
+@[expose] def exceptionalConormalTwist :
     (Scheme.Modules.pullback (exceptionalEmbedding J)).obj (ambientIdealModule (exceptionalEmbedding J).ker) ≅
       ProjTwist.moduleSheaf (normalHomogeneous J) 1 :=
   (Scheme.Modules.pullback (exceptionalEmbedding J)).mapIso

@@ -27,8 +27,11 @@ Import `TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalTwistDescent`.
 For any scheme and any quasi-coherent ideal, `exceptionalIdealLineIso` is the
 canonical isomorphism from the positive Rees twist on the blowup to the ideal
 of the exceptional divisor. This is the ideal-sheaf formulation of
-[Stacks, Lemma 31.33.4(3)](https://stacks.math.columbia.edu/tag/01OF):
-the negative twist corresponds to the divisor line, not its ideal.
+[Stacks, Lemma 31.33.4(3)](https://stacks.math.columbia.edu/tag/02OS):
+the negative twist corresponds to the divisor line, not its ideal. The
+Lean statement uses the positive twist and proves its rank-one local frames
+(`reesTwistOne_isLine`); it does not define all integer twists.
+`reesTwistOneOnAffine` recovers its true twisting sheaf on each affine base.
 
 The source `reesTwist I 1` is constructed independently, as the limit of the
 direct images of honest homogeneous twists for all affine opens, with

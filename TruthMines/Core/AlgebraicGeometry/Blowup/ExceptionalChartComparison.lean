@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalTwistNaturality
+public import TruthMines.Core.Geometry.EtaleMotives.OpenSectionAdjunction
 
 /-! # The exceptional ideal inclusion on each affine base chart -/
 public noncomputable section
@@ -56,15 +57,17 @@ private def chartComparison (U : X.affineOpens) :
   localComparison (K I) (reesChartIn I U) (E I U) (exceptional_chart_ideal I U)
     (exceptionalIdealIso (I.ideal U)) _ (exceptionalIdealIso_ι (I.ideal U))
 
-private abbrev restrictedIso (U : X.affineOpens) := (chartComparison I U).iso
+private def restrictedIso (U : X.affineOpens) :
+    (Scheme.Modules.restrictFunctor (reesChartIn I U)).obj (ambientIdealModule (K I)) ≅
+      ProjTwist.moduleSheaf (reesPiece (I.ideal U)) 1 := (chartComparison I U).iso
 private theorem restrictedIso_inc (U : X.affineOpens) :
     (restrictedIso I U).hom ≫ positiveTwistToStructure (I.ideal U) =
       restrictedIdealι (K I) (reesChartIn I U) := (chartComparison I U).over
 
-/-- The local comparison is adjoint to restricting the actual ambient ideal. -/
-def exceptionalIdealChartComponent (U : X.affineOpens) : ambientIdealModule (divisorInBlowup I).ker ⟶ (reesTwistDiagram I 1).obj (op U) :=
-  (Scheme.Modules.restrictAdjunction (reesChartIn I U)).unit.app _ ≫
-    (Scheme.Modules.pushforward (reesChartIn I U)).map (restrictedIso I U).hom
+private def openAdjoint {Y T : Scheme.{u}} (j : T ⟶ Y) [IsOpenImmersion j]
+    (M : Y.Modules) {N : T.Modules} (e : (Scheme.Modules.restrictFunctor j).obj M ≅ N) :
+    M ⟶ (Scheme.Modules.pushforward j).obj N :=
+  (Scheme.Modules.restrictAdjunction j).unit.app M ≫ (Scheme.Modules.pushforward j).map e.hom
 
 private theorem restrictUnit_ring {Y T : Scheme.{u}} (j : T ⟶ Y) [IsOpenImmersion j] :
     (Scheme.Modules.restrictAdjunction j).unit.app (SheafOfModules.unit Y.ringCatSheaf) ≫
@@ -80,38 +83,64 @@ private theorem restrictUnit_ring {Y T : Scheme.{u}} (j : T ⟶ Y) [IsOpenImmers
       (by simp only [iso,Category.assoc,Iso.inv_hom_id,Category.comp_id])
   exact congr($hh (show Γ(Y,W) from t))
 
-/-- Over the structure sheaf the comparison is precisely restriction. -/
-theorem exceptionalIdealChartComponent_inc (U : X.affineOpens) :
-    exceptionalIdealChartComponent I U ≫ (Scheme.Modules.pushforward (reesChartIn I U)).map (positiveTwistToStructure (I.ideal U)) =
-      kernel.ι (SheafOfModules.unitToPushforwardObjUnit (divisorInBlowup I).ker.subschemeι.toRingCatSheafHom) ≫ idealRestriction (reesChartIn I U) := by
-  let j := reesChartIn I U
-  unfold exceptionalIdealChartComponent
-  rw [Category.assoc,←Functor.map_comp,restrictedIso_inc]
-  change (Scheme.Modules.restrictAdjunction j).unit.app _ ≫ (Scheme.Modules.pushforward j).map
-    ((Scheme.Modules.restrictFunctor j).map (inc (K I)) ≫ (Scheme.Modules.restrictUnitIso j).hom) = _
-  rw [Functor.map_comp,←Category.assoc]
-  have h := (Scheme.Modules.restrictAdjunction j).unit.naturality (inc (K I))
-  change inc (K I) ≫ _ = _ ≫ (Scheme.Modules.pushforward j).map ((Scheme.Modules.restrictFunctor j).map _) at h
-  rw [←h,Category.assoc,restrictUnit_ring]
-
+private theorem openAdjoint_over {Y T : Scheme.{u}} (j : T ⟶ Y) [IsOpenImmersion j]
+    {M : Y.Modules} {N : T.Modules}
+    (e : (Scheme.Modules.restrictFunctor j).obj M ≅ N)
+    (a : M ⟶ (SheafOfModules.unit Y.ringCatSheaf : Y.Modules))
+    (b : N ⟶ (SheafOfModules.unit T.ringCatSheaf : T.Modules))
+    (h : e.hom ≫ b = (Scheme.Modules.restrictFunctor j).map a ≫ (Scheme.Modules.restrictUnitIso j).hom) :
+    openAdjoint j M e ≫ (Scheme.Modules.pushforward j).map b = a ≫ idealRestriction j := by
+  unfold openAdjoint
+  rw [Category.assoc,←Functor.map_comp,h,Functor.map_comp,←Category.assoc]
+  have hn := (Scheme.Modules.restrictAdjunction j).unit.naturality a
+  change a ≫ _ = _ ≫ (Scheme.Modules.pushforward j).map ((Scheme.Modules.restrictFunctor j).map a) at hn
+  rw [←hn,Category.assoc,restrictUnit_ring]
 
 private theorem restrictAdjoint_bijective {Y T : Scheme.{u}} (j : T ⟶ Y) [IsOpenImmersion j]
     (M : Y.Modules) {F : T.Modules} (e : (Scheme.Modules.restrictFunctor j).obj M ≅ F)
     (W : Y.Opens) (hw : W ≤ j.opensRange) :
-    Function.Bijective (((Scheme.Modules.restrictAdjunction j).unit.app M ≫
-      (Scheme.Modules.pushforward j).map e.hom).app W) := by
-  have eq : j ''ᵁ (j ⁻¹ᵁ W) = W := by rw [Scheme.Hom.image_preimage_eq_opensRange_inf,inf_eq_right.mpr hw]
-  have eq' : homOfLE (j.image_preimage_le W) = eqToHom eq := Subsingleton.elim _ _
-  have hu : IsIso (((Scheme.Modules.restrictAdjunction j).unit.app M).app W) := by
-    rw [Scheme.Modules.restrictAdjunction_unit_app_app,eq',eqToHom_op,eqToHom_map]
-    infer_instance
+    Function.Bijective ((openAdjoint j M e).app W) := by
+  have hu := ChartDescent.isIso_restrictUnit_app j M W hw
   have hv : Function.Bijective (e.hom.app (j ⁻¹ᵁ W)) := ConcreteCategory.bijective_of_isIso _
   exact hv.comp ((ConcreteCategory.isIso_iff_bijective _).mp hu)
+
+private structure OpenChartDatum {Y T : Scheme.{u}} (j : T ⟶ Y) [IsOpenImmersion j]
+    {M : Y.Modules} {N : T.Modules}
+    (a : M ⟶ (SheafOfModules.unit Y.ringCatSheaf : Y.Modules))
+    (b : N ⟶ (SheafOfModules.unit T.ringCatSheaf : T.Modules)) where
+  comparison : M ⟶ (Scheme.Modules.pushforward j).obj N
+  over : comparison ≫ (Scheme.Modules.pushforward j).map b = a ≫ idealRestriction j
+  bijective : ∀ W : Y.Opens, W ≤ j.opensRange → Function.Bijective (comparison.app W)
+
+private def openChartDatum {Y T : Scheme.{u}} (j : T ⟶ Y) [IsOpenImmersion j]
+    {M : Y.Modules} {N : T.Modules}
+    (e : (Scheme.Modules.restrictFunctor j).obj M ≅ N)
+    (a : M ⟶ (SheafOfModules.unit Y.ringCatSheaf : Y.Modules))
+    (b : N ⟶ (SheafOfModules.unit T.ringCatSheaf : T.Modules))
+    (h : e.hom ≫ b = (Scheme.Modules.restrictFunctor j).map a ≫ (Scheme.Modules.restrictUnitIso j).hom) :
+    OpenChartDatum j a b :=
+  ⟨openAdjoint j M e,openAdjoint_over j e a b h,restrictAdjoint_bijective j M e⟩
+
+private def exceptionalChartDatum (U : X.affineOpens) : OpenChartDatum
+    (reesChartIn I U) (inc (K I)) (positiveTwistToStructure (I.ideal U)) :=
+  openChartDatum (reesChartIn I U) (restrictedIso I U) (inc (K I)) _ (restrictedIso_inc I U)
+
+/-- The local comparison is adjoint to restricting the actual ambient ideal. -/
+def exceptionalIdealChartComponent (U : X.affineOpens) : ambientIdealModule (divisorInBlowup I).ker ⟶
+    (Scheme.Modules.pushforward (reesChartIn I U)).obj (ProjTwist.moduleSheaf (reesPiece (I.ideal U)) 1) :=
+  (exceptionalChartDatum I U).comparison
+
+/-- Over the structure sheaf the comparison is precisely restriction. -/
+theorem exceptionalIdealChartComponent_inc (U : X.affineOpens) :
+    exceptionalIdealChartComponent I U ≫
+      (Scheme.Modules.pushforward (reesChartIn I U)).map (positiveTwistToStructure (I.ideal U)) =
+      kernel.ι (SheafOfModules.unitToPushforwardObjUnit (divisorInBlowup I).ker.subschemeι.toRingCatSheafHom) ≫
+        idealRestriction (reesChartIn I U) := (exceptionalChartDatum I U).over
 
 /-- On subopens inside the affine chart the comparison is bijective on sections. -/
 theorem exceptionalIdealChartComponent_bijective (U : X.affineOpens) (W : (scheme I).Opens)
     (hw : W ≤ (reesChartIn I U).opensRange) :
     Function.Bijective ((exceptionalIdealChartComponent I U).app W) :=
-  restrictAdjoint_bijective (reesChartIn I U) _ (restrictedIso I U) W hw
+  (exceptionalChartDatum I U).bijective W hw
 
 end TruthMines.Core.AlgebraicGeometry.Blowup

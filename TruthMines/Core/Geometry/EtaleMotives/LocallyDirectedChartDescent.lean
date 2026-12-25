@@ -9,7 +9,7 @@ public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 open CategoryTheory CategoryTheory.Limits Opposite TopCat TopologicalSpace _root_.AlgebraicGeometry
 universe u v
 @[expose] public noncomputable section
-namespace TruthMines.Core.AlgebraicGeometry.Blowup
+namespace TruthMines.Core.Geometry.EtaleMotives.ChartDescent
 variable {X : TopCat.{u}} {J : Type v} [Preorder J] (F : TopCat.Sheaf Ab.{u} X)
 variable (U : J → Opens X) (monoU : Monotone U)
 
@@ -146,4 +146,4 @@ theorem isIso_locallyDirected_lift
   exact (ConcreteCategory.isIso_iff_bijective (G.map (limit.lift D c))).mp (e ▸ inferInstance)
 
 end
-end TruthMines.Core.AlgebraicGeometry.Blowup
+end TruthMines.Core.Geometry.EtaleMotives.ChartDescent

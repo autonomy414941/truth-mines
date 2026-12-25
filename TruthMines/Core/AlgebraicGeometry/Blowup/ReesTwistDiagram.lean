@@ -19,7 +19,11 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-abbrev reesChartIn (U : X.affineOpens) := (relativeReesData I).cover.f U
+/-- The base chart with its concrete projective spectrum as its source. -/
+def reesChartIn (U : X.affineOpens) : overAffine (I.ideal U) ⟶ scheme I := (relativeReesData I).cover.f U
+
+instance (U : X.affineOpens) : IsOpenImmersion (reesChartIn I U) :=
+  inferInstanceAs (IsOpenImmersion ((relativeReesData I).cover.f U))
 
 abbrev reesRestrict {U V : X.affineOpens} (a : U ≤ V) :=
   mapReesPieces (affineRestriction a).hom (I.ideal V) (I.ideal U) (I.map_ideal a).le

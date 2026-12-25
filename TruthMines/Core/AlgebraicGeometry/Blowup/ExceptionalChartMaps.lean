@@ -62,6 +62,6 @@ def exceptionalIdealChartMaps : (Functor.const X.affineOpensᵒᵖ).obj
         _ _ (reesRestrict_over I (leOfHom e.unop)) W _ _ (component_value I a.unop W t)).symm) }
 
 @[simp] theorem exceptionalIdealChartMaps_app (U : X.affineOpens) :
-    (exceptionalIdealChartMaps I).app (op U) = exceptionalIdealChartComponent I U := rfl
+    (exceptionalIdealChartMaps I).app (op U) = exceptionalIdealChartComponent I U := (rfl)
 
 end TruthMines.Core.AlgebraicGeometry.Blowup
