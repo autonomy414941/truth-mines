@@ -61,8 +61,8 @@ theorem directedHomology_surj (n : ℕ) (x : D.homology n) :
 
 omit [Nonempty I] [DecidableEq I] in
 include hp hi hs in
-/-- The kernel of an individual stage map vanishes at some later
-stage, even if the stage homology maps themselves are not injective. -/
+/-- Each element of the kernel of a stage map vanishes at some later
+stage depending on that element; the stage homology maps need not be injective. -/
 theorem directedHomology_eventually_zero (n : ℕ) (i : I)
     (x : (C i).homology n) (hx : homologyMap (p i) n x = 0) :
     ∃ j, ∃ h : i ≤ j, homologyMap (t i j h) n x = 0 := by

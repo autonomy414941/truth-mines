@@ -167,7 +167,8 @@ abbrev finiteQuotientCohomologyLimit [DecidableEq (FiniteQuotientIndex G)] (n : 
     (fun i j h => (finiteQuotientCohomologyStageMap A n i j h).hom)
 
 /-- Milne II Proposition 4.2: finite quotient inflation computes the
-actual continuous cohomology, in every degree. -/
+actual continuous cohomology, in every degree. The native comparison
+also holds if no locally constant orbit hypothesis is put on the action. -/
 def finiteQuotientCohomologyEquiv [DecidableEq (FiniteQuotientIndex G)] (n : ℕ) :
     finiteQuotientCohomologyLimit A n ≃ₗ[k] continuousCohomology n (discreteTopRep A) :=
   (Module.DirectLimit.congr (finiteQuotientStageEquiv A n) (finiteQuotientStageEquiv_compatible A n)).trans

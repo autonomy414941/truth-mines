@@ -59,7 +59,10 @@ has locally constant orbits, and joint continuity is certified by the
 existing `discreteTopRep_action_continuous`. The native complex comparison
 itself does not require the orbit hypothesis. No restriction to a fixed
 degree, finite coefficient group, or field-unit representation is imposed.
-The earlier `FiniteStageCochains` tuple lemmas are reused with their universe
-parameters generalized; the existing degree-two Brauer result remains
-unchanged. The module does not claim a multiplicative structure or a
+The existing `NativeBar.resolutionEval` API, differential and tuple
+homeomorphism in `ContinuousTwo` are generalized in their coefficient ring
+and universe, not reimplemented. Both the earlier degree-two development
+and the all-degree comparison now use that single evaluator. The earlier
+`FiniteStageCochains` tuple lemmas are reused with their universe parameters
+generalized. The existing degree-two Brauer result remains unchanged. The module does not claim a multiplicative structure or a
 spectral-sequence comparison.

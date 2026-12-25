@@ -21,6 +21,8 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteTuples
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 
+open NativeBar
+
 universe u
 
 variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
@@ -96,15 +98,15 @@ theorem finiteQuotientResolutionIncl_injective (N : OpenNormalSubgroup G) (n : �
     Function.Injective ((resolutionMap (openNormalProjection N)
       (discreteTopHom (finiteQuotientIncl A N)) n).hom) := by
   intro x y h
-  apply resolutionTupleEval_injective
+  apply resolutionEval_injective
   funext v
   let g : Fin n → G := fun i =>
     (QuotientGroup.mk'_surjective N.toSubgroup (v i)).choose
   have hg : openNormalProjection N ∘ g = v := funext fun i =>
     (QuotientGroup.mk'_surjective N.toSubgroup (v i)).choose_spec
   have e := congrArg (fun z : resolutionX (discreteTopRep A) n =>
-    resolutionTupleEval (discreteTopRep A) n z g) h
-  rw [resolutionTupleEval_map, resolutionTupleEval_map, hg] at e
+    resolutionEval (discreteTopRep A) n z g) h
+  rw [resolutionEval_map, resolutionEval_map, hg] at e
   exact Subtype.ext e
 
 theorem finiteQuotientCochainIncl_injective (N : OpenNormalSubgroup G) (n : ℕ) :
@@ -124,15 +126,15 @@ theorem finiteQuotientCochain_compatible (N M : OpenNormalSubgroup G) (h : M ≤
   apply ContinuousLinearMap.ext
   intro x
   apply Subtype.ext
-  apply resolutionTupleEval_injective
+  apply resolutionEval_injective
   funext v
-  change resolutionTupleEval (discreteTopRep A) (n+1)
+  change resolutionEval (discreteTopRep A) (n+1)
       ((resolutionMap (openNormalProjection M) (discreteTopHom (finiteQuotientIncl A M)) (n+1)).hom
         ((resolutionMap (openNormalTransition N M h)
           (discreteTopHom (finiteQuotientCoeffTransition A N M h)) (n+1)).hom x.val)) v =
-    resolutionTupleEval (discreteTopRep A) (n+1)
+    resolutionEval (discreteTopRep A) (n+1)
       ((resolutionMap (openNormalProjection N) (discreteTopHom (finiteQuotientIncl A N)) (n+1)).hom x.val) v
-  rw [resolutionTupleEval_map, resolutionTupleEval_map, resolutionTupleEval_map]
+  rw [resolutionEval_map, resolutionEval_map, resolutionEval_map]
   rfl
 
 section Compact
@@ -147,12 +149,12 @@ theorem finiteQuotientCochainIncl_joint_surjective (n : ℕ)
     ∃ N, ∃ y : (homogeneousCochains (finiteQuotientTop A N)).X n,
       (finiteQuotientCochainIncl A N).f n y = x := by
   let T := discreteTopRep A
-  let f : (Fin (n+1) → G) → T := resolutionTupleEval T (n+1) x.val
+  let f : (Fin (n+1) → G) → T := resolutionEval T (n+1) x.val
   let : MulAction G T := {
     smul := fun g a => T.ρ g a
     one_smul a := by change T.ρ 1 a = a; rw [map_one]; rfl
     mul_smul g h a := by change T.ρ (g*h) a = T.ρ g (T.ρ h a); rw [map_mul]; rfl }
-  have hc : Continuous f := (resolutionTupleEval_continuous T (n+1)).comp
+  have hc : Continuous f := (resolutionEval_continuous T (n+1)).comp
     (continuous_const.prodMk continuous_id)
   have hf : IsLocallyConstant f := (IsLocallyConstant.iff_continuous f).mpr hc
   have he (g : G) (v : Fin (n+1) → G) : f (fun i => g*v i) = g • f v :=
@@ -163,13 +165,13 @@ theorem finiteQuotientCochainIncl_joint_surjective (n : ℕ)
     ⟨(F v).val, fun g => (F v).prop g⟩)
   have hy₀ : (resolutionMap (openNormalProjection N)
       (discreteTopHom (finiteQuotientIncl A N)) (n+1)).hom y₀ = x.val := by
-    apply resolutionTupleEval_injective
+    apply resolutionEval_injective
     funext v
-    rw [resolutionTupleEval_map]
+    rw [resolutionEval_map]
     change (discreteTopHom (finiteQuotientIncl A N)).hom
-      (resolutionTupleEval R (n+1) (resolutionTuplePack R (n+1) (fun v =>
+      (resolutionEval R (n+1) (resolutionTuplePack R (n+1) (fun v =>
         ⟨(F v).val, fun g => (F v).prop g⟩)) (openNormalProjection N ∘ v)) = f v
-    rw [resolutionTupleEval_pack]
+    rw [resolutionEval_pack]
     exact hF v
   have hyinv (q : G ⧸ N.toSubgroup) : (resolutionX R (n+1)).ρ q y₀ = y₀ := by
     obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective N.toSubgroup q
