@@ -57,21 +57,22 @@ private theorem normalizer_conj_mem (u : B) (g : (Subgroup.normalizer (rationalT
   (Subgroup.mem_normalizer_iff.mp g.prop u).mp
     (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
 
-private theorem normalizer_conj_eq_iff (u : B) (g h : (Subgroup.normalizer (rationalTorus u : Set B))) :
-    g.val * u * g.val⁻¹ = h.val * u * h.val⁻¹ ↔
-      g.val⁻¹ * h.val ∈ rationalTorus u := by
+/-- Equality of two conjugates detects the relative centralizer coset. -/
+theorem conj_eq_iff_inv_mul_mem_rationalTorus (u : B) (g h : B) :
+    g * u * g⁻¹ = h * u * h⁻¹ ↔
+      g⁻¹ * h ∈ rationalTorus u := by
   rw [Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro he
     calc
-      (g.val⁻¹ * h.val) * u = g.val⁻¹ * (h.val * u * h.val⁻¹) * h.val := by group
-      _ = g.val⁻¹ * (g.val * u * g.val⁻¹) * h.val := by rw [he]
-      _ = u * (g.val⁻¹ * h.val) := by group
+      (g⁻¹ * h) * u = g⁻¹ * (h * u * h⁻¹) * h := by group
+      _ = g⁻¹ * (g * u * g⁻¹) * h := by rw [he]
+      _ = u * (g⁻¹ * h) := by group
   · intro hc
     calc
-      g.val * u * g.val⁻¹ = g.val * (u * (g.val⁻¹ * h.val)) * h.val⁻¹ := by group
-      _ = g.val * ((g.val⁻¹ * h.val) * u) * h.val⁻¹ := by rw [hc]
-      _ = h.val * u * h.val⁻¹ := by group
+      g * u * g⁻¹ = g * (u * (g⁻¹ * h)) * h⁻¹ := by group
+      _ = g * ((g⁻¹ * h) * u) * h⁻¹ := by rw [hc]
+      _ = h * u * h⁻¹ := by group
 
 /-- The ordinary rational Weyl quotient is finite, including nonsplit tori.
 The conjugate of one regular element determines the quotient element. -/
@@ -96,7 +97,7 @@ theorem finite_rationalWeylGroup (u : B) (hu : u.val.charpoly.Separable) :
   let h : (Subgroup.normalizer (T : Set B)) := Quotient.out r
   have hc : g.val * u * g.val⁻¹ = h.val * u * h.val⁻¹ :=
     Units.ext (congrArg Subtype.val he)
-  have hc' := (normalizer_conj_eq_iff u g h).mp hc
+  have hc' := (conj_eq_iff_inv_mul_mem_rationalTorus u g.val h.val).mp hc
   have hq : (g : rationalWeylGroup u) = q := Quotient.out_eq' q
   have hr : (h : rationalWeylGroup u) = r := Quotient.out_eq' r
   rw [← hq,← hr,QuotientGroup.eq]

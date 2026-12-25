@@ -129,14 +129,14 @@ theorem normOrbitMap_norm (σ : Gal(E/F)) (u : B) (x : normOrbitDomain σ u) :
 
 /-- Ordinary conjugacy of the two actual rational norm parameters follows
 from equality of their twisted orbit values. -/
-theorem isConj_of_normOrbitMap_eq (σ : Gal(E/F)) (u : B)
-    (x y : normOrbitDomain σ u) (he : normOrbitMap σ u x = normOrbitMap σ u y) :
+theorem isConj_of_normOrbitMap_eq (σ : Gal(E/F)) {u u' : B}
+    (x : normOrbitDomain σ u) (y : normOrbitDomain σ u') (he : normOrbitMap σ u x = normOrbitMap σ u' y) :
     IsConj x.1.val y.1.val := by
   apply (rationalConj_iff_extension (E:=E) _ _).mp
   have hx : IsConj (φ x.1.val) (cyclicNorm σ n (normOrbitMap σ u x)) :=
     isConj_iff.mpr ⟨Quotient.out x.2,(normOrbitMap_norm σ u x).symm⟩
-  have hy : IsConj (φ y.1.val) (cyclicNorm σ n (normOrbitMap σ u y)) :=
-    isConj_iff.mpr ⟨Quotient.out y.2,(normOrbitMap_norm σ u y).symm⟩
+  have hy : IsConj (φ y.1.val) (cyclicNorm σ n (normOrbitMap σ u' y)) :=
+    isConj_iff.mpr ⟨Quotient.out y.2,(normOrbitMap_norm σ u' y).symm⟩
   rw [he] at hx
   exact hx.trans hy.symm
 
