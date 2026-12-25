@@ -10,9 +10,10 @@ cusp-form L-functions.
 The modules below implement the weight-two cusp-form analytic continuation, functional-equation,
 and root-number parity infrastructure for Track 2 (`elliptic-iwasawa`, item 2) from
 `TruthMines/Core/FOUNDATIONS.md`, building directly on Mathlib's `ModularForm.Λ`, `ModularForm.L`,
-`CuspFormClass.exists_sum_range_norm_sq_qExpansion_coeff_le`, and `LSeries_eventually_eq_zero_iff'`,
-and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse`, and
-`LargeSieve.norm_gaussSum_sq`:
+`Complex.differentiable_Gammaℂ_inv`, `CuspFormClass.qExpansion_coeff_zero`,
+`CuspFormClass.exists_sum_range_norm_sq_qExpansion_coeff_le`, `LSeries_eventually_eq_zero_iff'`,
+`ZMod.χ₄`, and `MulChar.ringHomComp`, and Core's `WeightTwoPrimitiveTwist`,
+`Automorphic/WeilConverse`, and `LargeSieve.norm_gaussSum_sq`:
 
 - **`WeightTwoAnalyticL.lean`**: For any level `N ≥ 1` and native Mathlib cusp form
   `f : CuspForm (Gamma0 N) 2`:
@@ -46,20 +47,24 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse`, and
     `twistedNormalizedCompletedL_functionalEquation_quadratic`,
     `twistedAnalyticL_one_eq_zero_of_quadratic_rootNumber_neg_one`,
     `analyticOrderAt_twistedAnalyticL_one_eq_inv`, `twisted_rootNumber_parity_of_quadratic`:
-    entire continuation, `3 / 2 < s.re` Dirichlet-series agreement, functional equation,
-    unit-modulus root numbers, and quadratic twist root-number parity for primitive Dirichlet
-    characters `ψ : DirichletCharacter ℂ q` with `q.Coprime N`.
+    entire continuation, `3 / 2 < s.re` Dirichlet-series agreement, functional-equation-scaled
+    reflection, unit-modulus root numbers, and quadratic twist root-number parity for primitive
+    Dirichlet characters `ψ : DirichletCharacter ℂ q` with `q.Coprime N`. Finite quadratic-twist
+    parity (`twisted_rootNumber_parity_of_quadratic`) takes an explicit nonvanishing coprime
+    coefficient hypothesis `hnz : ∃ n : ℕ, n.Coprime q ∧ weightTwoCoeffs f n ≠ 0`.
 
 - **`WeightTwoCuspWitness.lean`**: Constructs the explicit cusp form
   `f24(z) = (1 / 4) (θ(2z)² θ(12z)² - θ(4z)² θ(6z)²) : CuspForm (Gamma0 24) 2` directly from
-  Mathlib's `jacobiTheta` and proves unconditionally:
-  - `weightTwoCoeffs_f24_one` (`= 1`) and `f24_ne_zero`;
+  Mathlib's `jacobiTheta` (with `ZMod.χ₄` lifted via `MulChar.ringHomComp` for the weight-one
+  theta transformation character) and proves unconditionally:
+  - `f24_apply`, `weightTwoCoeffs_f24_one` (`= 1`), and `f24_ne_zero`;
   - `isFrickeEigenform_f24` (`ε = -1`, global root number `+1`);
   - `completedL_f24_functionalEquation`, `normalizedCompletedL_f24_functionalEquation`, and
-    `even_analyticOrderAt_f24_one`;
-  - for the primitive quadratic character `chi13 : DirichletCharacter ℂ 13` with
-    `chi13 (-24) = -1`, `twistedAnalyticL_f24_chi13_one_eq_zero` and
-    `odd_analyticOrderAt_f24_chi13_one`.
+    `even_analyticOrderAt_f24_one` (finite even analytic order of `analyticL f24` at `s = 1`);
+  - for the primitive quadratic character `chi13 : DirichletCharacter ℂ 13` (defined via
+    `MulChar.ringHomComp` of `quadraticChar (ZMod 13)`, with `chi13_apply`, `chi13_inv`, and
+    `chi13 (-24) = -1`), `twistedAnalyticL_f24_chi13_one_eq_zero` and
+    `odd_analyticOrderAt_f24_chi13_one` (discharging `hnz` explicitly at `n = 1`).
 
   This witness demonstrates non-vacuousness of `WeightTwoAnalyticL` without proving modularity
   of an elliptic curve. Outside `Core`, the legacy package

@@ -3,6 +3,7 @@ module
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.Manifold
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoAnalyticL
+import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -21,8 +22,8 @@ import outside `Core` and Mathlib) that:
 * `f₂₄` is holomorphic, `Γ₀(24)`-invariant, and vanishes at every cusp of `Γ₀(24)`;
 * `weightTwoCoeffs f₂₄ 1 = 1`, hence `f₂₄ ≠ 0`;
 * `IsFrickeEigenform f₂₄ (-1)` (global root number `w = +1`);
-* `analyticL f₂₄` and `completedL f₂₄` satisfy the Fricke functional equation and have even
-  finite analytic order of vanishing at `s = 1`;
+* `analyticL f₂₄` satisfies the Fricke functional equation (via `completedL f₂₄` and
+  `normalizedCompletedL f₂₄`) and has even finite analytic order of vanishing at `s = 1`;
 * twisting by the primitive quadratic Dirichlet character `χ₁₃` modulo `13` (coprime to `24`,
   with `χ₁₃(-24) = χ₁₃(2) = -1`) gives `twistedAnalyticL f₂₄ χ₁₃ 1 = 0` and odd finite
   analytic order of vanishing at `s = 1`.
@@ -48,45 +49,40 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoPrimitiveTwist.Ana
 open TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoAnalyticL
 
 private def chi4 (n : ℤ) : ℂ :=
-  if n % 4 = 1 then 1 else if n % 4 = 3 then -1 else 0
+  (ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)) n
 
-private theorem chi4_one : chi4 1 = 1 := by norm_num [chi4]
-private theorem chi4_neg (n : ℤ) : chi4 (-n) = -chi4 n := by
-  have hn : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
-  rcases hn with h | h | h | h <;> simp [chi4, h, show (-n) % 4 = (4 - n % 4) % 4 by omega]
-
-private theorem chi4_add_two_mul (n c : ℤ) (hn : n % 2 = 1) (hc : c % 2 = 0) :
-    chi4 (n + 2 * c) = chi4 n := by
-  unfold chi4
-  have : (n + 2 * c) % 4 = n % 4 := by omega
-  rw [this]
+private theorem chi4_one : chi4 1 = 1 := by
+  simpa only [chi4, Int.cast_one] using map_one (ZMod.χ₄.ringHomComp (Int.castRingHom ℂ))
 
 private theorem chi4_mul (m n : ℤ) : chi4 (m * n) = chi4 m * chi4 n := by
-  have hm : m % 4 = 0 ∨ m % 4 = 1 ∨ m % 4 = 2 ∨ m % 4 = 3 := by omega
-  have hn : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
-  have hprod : (m * n) % 4 = ((m % 4) * (n % 4)) % 4 := Int.mul_emod m n 4
-  unfold chi4
-  rw [hprod]
-  rcases hm with h1 | h1 | h1 | h1 <;> rcases hn with h2 | h2 | h2 | h2 <;>
-    simp [h1, h2]
-
-private theorem chi4_sq_of_odd {n : ℤ} (hn : n % 2 = 1) : chi4 n * chi4 n = 1 := by
-  have : n % 4 = 1 ∨ n % 4 = 3 := by omega
-  rcases this with h | h <;> simp [chi4, h]
-
-private theorem chi4_of_even {n : ℤ} (hn : n % 2 = 0) : chi4 n = 0 := by
-  have : n % 4 = 0 ∨ n % 4 = 2 := by omega
-  rcases this with h | h <;> simp [chi4, h]
+  simpa only [chi4, Int.cast_mul] using
+    map_mul (ZMod.χ₄.ringHomComp (Int.castRingHom ℂ)) (m : ZMod 4) (n : ZMod 4)
 
 private theorem chi4_congr {m n : ℤ} (h : m % 4 = n % 4) : chi4 m = chi4 n := by
-  simp [chi4, h]
+  change ((ZMod.χ₄ m : ℤ) : ℂ) = ((ZMod.χ₄ n : ℤ) : ℂ)
+  rw [ZMod.χ₄_int_mod_four m, ZMod.χ₄_int_mod_four n, h]
 
-private theorem chi4_add_mul_two_of_even {n c : ℤ} (hn : n % 2 = 1) (hc : c % 2 = 0) :
-    chi4 (n + c) = chi4 n * (if c % 4 = 2 then -1 else 1) := by
-  have hn' : n % 4 = 1 ∨ n % 4 = 3 := by omega
-  have hc' : c % 4 = 0 ∨ c % 4 = 2 := by omega
-  rcases hn' with h1 | h1 <;> rcases hc' with h2 | h2 <;>
-    simp [chi4, h1, h2, show (n + c) % 4 = (n % 4 + c % 4) % 4 by omega]
+private theorem chi4_neg (n : ℤ) : chi4 (-n) = -chi4 n := by
+  rw [show -n = (-1) * n by ring, chi4_mul]
+  have hneg1 : chi4 (-1) = -1 := by
+    change ((ZMod.χ₄ (-1 : ℤ) : ℤ) : ℂ) = -1
+    rw [ZMod.χ₄_int_eq_if_mod_four]
+    norm_num
+  rw [hneg1, neg_one_mul]
+
+private theorem chi4_add_two_mul (n c : ℤ) (_hn : n % 2 = 1) (hc : c % 2 = 0) :
+    chi4 (n + 2 * c) = chi4 n :=
+  chi4_congr (by omega)
+
+private theorem chi4_sq_of_odd {n : ℤ} (hn : n % 2 = 1) : chi4 n * chi4 n = 1 := by
+  change ((ZMod.χ₄ n : ℤ) : ℂ) * ((ZMod.χ₄ n : ℤ) : ℂ) = 1
+  rw [ZMod.χ₄_int_eq_if_mod_four]
+  split_ifs <;> first | omega | norm_num
+
+private theorem chi4_of_even {n : ℤ} (hn : n % 2 = 0) : chi4 n = 0 := by
+  change ((ZMod.χ₄ n : ℤ) : ℂ) = 0
+  rw [ZMod.χ₄_int_eq_if_mod_four]
+  simp [hn]
 
 /-! ### Section 1: `θ(z)²` and its weight-one slash transformations -/
 
@@ -1285,6 +1281,13 @@ def f24 : CuspForm (Gamma0 24) 2 where
         (tendsto_thetaSqScale_slash_atImInfty 6 (by decide) γ))).const_mul (1 / 4 : ℂ)
     rwa [thetaScaleLimit_f24_cancel (γ 0 0) (γ 1 0) hnot_even, sub_self, mul_zero] at hlim
 
+/-- Explicit theta-product evaluation formula for `f₂₄`. -/
+theorem f24_apply (z : ℍ) :
+    f24 z = (1 / 4 : ℂ) * (jacobiTheta (2 * (z : ℂ)) ^ 2 * jacobiTheta (12 * (z : ℂ)) ^ 2 -
+      jacobiTheta (4 * (z : ℂ)) ^ 2 * jacobiTheta (6 * (z : ℂ)) ^ 2) := by
+  change f24Fn z = _
+  simp [f24Fn, thetaSqScale]
+
 /-- `f₂₄` is a Fricke eigenform of eigenvalue `-1` (global root number `+1`). -/
 theorem isFrickeEigenform_f24 : IsFrickeEigenform f24 (-1) := by
   rw [isFrickeEigenform_iff_slash]
@@ -1603,29 +1606,28 @@ theorem normalizedCompletedL_f24_functionalEquation (s : ℂ) :
     normalizedCompletedL_functionalEquation_of_fricke isFrickeEigenform_f24 s
 
 theorem even_analyticOrderAt_f24_one :
-    Even (analyticOrderAt (analyticL f24) 1).toNat :=
-  (even_analyticOrderAt_iff_of_fricke f24_ne_zero isFrickeEigenform_f24).mpr
-    (by norm_num [frickeRootNumber])
+    analyticOrderAt (analyticL f24) 1 ≠ ⊤ ∧ Even (analyticOrderAt (analyticL f24) 1).toNat :=
+  ⟨(rootNumber_parity_of_fricke f24_ne_zero isFrickeEigenform_f24).1,
+    (even_analyticOrderAt_iff_of_fricke f24_ne_zero isFrickeEigenform_f24).mpr
+      (by norm_num [frickeRootNumber])⟩
 
 /-! ### Section 5: Odd-root-number quadratic twist witness `χ₁₃` -/
 
 private local instance : Fact (Nat.Prime 13) := ⟨by decide⟩
 
 /-- The primitive quadratic Dirichlet character modulo `13`, sending `2 ↦ -1`. -/
-def chi13 : DirichletCharacter ℂ 13 where
-  toFun x := ((quadraticChar (ZMod 13) x : ℤ) : ℂ)
-  map_one' := by simp
-  map_mul' a b := by
-    change ((quadraticChar (ZMod 13) (a * b) : ℤ) : ℂ) =
-      ((quadraticChar (ZMod 13) a : ℤ) : ℂ) * ((quadraticChar (ZMod 13) b : ℤ) : ℂ)
-    rw [map_mul]; push_cast; rfl
-  map_nonunit' a ha := by simp [MulChar.map_nonunit _ ha]
+def chi13 : DirichletCharacter ℂ 13 :=
+  (quadraticChar (ZMod 13)).ringHomComp (Int.castRingHom ℂ)
 
-theorem chi13_inv : chi13⁻¹ = chi13 := by
-  ext x
-  rw [MulChar.inv_apply_eq_inv']
-  change ((quadraticChar (ZMod 13) x : ℤ) : ℂ)⁻¹ = ((quadraticChar (ZMod 13) x : ℤ) : ℂ)
-  rcases quadraticChar_isQuadratic (ZMod 13) x with h | h | h <;> simp [h]
+/-- Evaluation formula for `chi13`. -/
+theorem chi13_apply (x : ZMod 13) :
+    chi13 x = if x = 0 then 0 else if IsSquare x then 1 else -1 := by
+  change ((quadraticChar (ZMod 13) x : ℤ) : ℂ) = _
+  rw [quadraticChar_apply, quadraticCharFun]
+  split_ifs <;> norm_num
+
+theorem chi13_inv : chi13⁻¹ = chi13 :=
+  ((quadraticChar_isQuadratic (ZMod 13)).comp (Int.castRingHom ℂ)).inv
 
 theorem chi13_isPrimitive : chi13.IsPrimitive := by
   rw [DirichletCharacter.IsPrimitive]
@@ -1636,11 +1638,11 @@ theorem chi13_isPrimitive : chi13.IsPrimitive := by
       (DirichletCharacter.eq_one_iff_conductor_eq_one (χ := chi13)).mpr h1
     have h2 : chi13 (2 : ZMod 13) = 1 := by
       rw [htriv, MulChar.one_apply (by decide)]
-    have h2' : quadraticChar (ZMod 13) 2 = -1 := by
-      rw [quadraticChar_neg_one_iff_not_isSquare]
-      decide
     have hval : chi13 (2 : ZMod 13) = -1 := by
-      change ((quadraticChar (ZMod 13) 2 : ℤ) : ℂ) = -1; rw [h2']; norm_num
+      rw [chi13_apply]
+      have hne : (2 : ZMod 13) ≠ 0 := by decide
+      have hnsq : ¬ IsSquare (2 : ZMod 13) := by decide
+      simp [hne, hnsq]
     rw [hval] at h2; norm_num at h2
   rcases (by decide : Nat.Prime 13).eq_one_or_self_of_dvd _ hdvd with h | h
   · exact (hne1 h).elim
@@ -1648,11 +1650,10 @@ theorem chi13_isPrimitive : chi13.IsPrimitive := by
 
 theorem chi13_neg_twentyfour : chi13 (-(24 : ZMod 13)) = -1 := by
   have heq : (-(24 : ZMod 13)) = (2 : ZMod 13) := by decide
-  rw [heq]
-  have h2 : quadraticChar (ZMod 13) 2 = -1 := by
-    rw [quadraticChar_neg_one_iff_not_isSquare]; decide
-  change ((quadraticChar (ZMod 13) 2 : ℤ) : ℂ) = -1
-  rw [h2]; norm_num
+  rw [heq, chi13_apply]
+  have hne : (2 : ZMod 13) ≠ 0 := by decide
+  have hnsq : ¬ IsSquare (2 : ZMod 13) := by decide
+  simp [hne, hnsq]
 
 /-- Non-vacuous odd-root-number twist witness: `L(f₂₄, χ₁₃, 1) = 0`. -/
 theorem twistedAnalyticL_f24_chi13_one_eq_zero : twistedAnalyticL f24 chi13 1 = 0 :=

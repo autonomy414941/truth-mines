@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.NumberTheory.LSeries.Deriv
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoPrimitiveTwist
 import Mathlib.Analysis.MeanInequalities
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.NumberTheory.LSeries.Injectivity
 import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Multiplicative
@@ -42,8 +43,9 @@ this module packages and extends `ModularForm.Λ`, `ModularForm.L`, and
    `-1`) forces `analyticL f 1 = 0`.
 5. **Primitive Dirichlet twists:** For primitive `ψ : DirichletCharacter ℂ q` with `q.Coprime N`,
    we prove unit-modulus twisted root numbers (reusing Core's `LargeSieve.norm_gaussSum_sq`),
-   the conductor-normalized functional equation relating `ψ` and `ψ⁻¹`, and the quadratic twist
-   root-number formula `w_ψ = (-ε) * ψ (-N)` with its parity theorem at `s = 1`.
+   the functional-equation-scaled reflection relating `ψ` and `ψ⁻¹`, and the quadratic twist
+   root-number formula `w_ψ = (-ε) * ψ (-N)` with its parity theorem at `s = 1` (assuming an
+   explicit nonvanishing coprime coefficient `∃ n, n.Coprime q ∧ weightTwoCoeffs f n ≠ 0`).
 
 Coefficient uniqueness for Dirichlet series reuses Mathlib's `LSeries_eventually_eq_zero_iff'`.
 No modularity theorem for elliptic curves is asserted here.
@@ -265,16 +267,12 @@ theorem lseriesSummable_of_mean_sq_bound {a : ℕ → ℂ}
 
 variable {N q : ℕ} [NeZero N] [NeZero q]
 
+omit [NeZero N] in
 theorem weightTwoCoeffs_zero (f : CuspForm (Gamma0 N) 2) : weightTwoCoeffs f 0 = 0 := by
   unfold weightTwoCoeffs
-  rw [← strictWidthInfty_Gamma0 (N := N),
-    qExpansion_coeff_zero (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictWidthInfty_pos
-      (ModularFormClass.analyticAt_cuspFunction_zero f
-        (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictWidthInfty_pos
-        (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictWidthInfty_mem_strictPeriods)
-      (SlashInvariantFormClass.periodic_comp_ofComplex f
-        (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictWidthInfty_mem_strictPeriods)]
-  exact (CuspFormClass.zero_at_infty f).valueAtInfty_eq_zero
+  have hper : (1 : ℝ) ∈ (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
+    simp
+  exact CuspFormClass.qExpansion_coeff_zero f one_pos hper
 
 theorem exists_sum_range_norm_sq_weightTwoCoeffs_le (f : CuspForm (Gamma0 N) 2) :
     ∃ C : ℝ, ∀ M : ℕ, ∑ n ∈ Finset.range M, ‖weightTwoCoeffs f n‖ ^ 2 ≤ C * (M : ℝ) ^ 2 := by
@@ -339,7 +337,8 @@ abbrev completedL (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ := ModularForm.Λ we
 reusing Mathlib's `ModularForm.L`. -/
 abbrev analyticL (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ := ModularForm.L weightTwo_pos f
 
-/-- The conductor-normalized completed `L`-function `Λ*(f, s) = N^(s/2) Λ(f, s)`. -/
+/-- The functional-equation-scaled completed `L`-function `Λ*(f, s) = N^(s/2) Λ(f, s)`.
+The level `N` is the scale in this functional equation, not necessarily the minimal conductor. -/
 def normalizedCompletedL (f : CuspForm (Gamma0 N) 2) (s : ℂ) : ℂ :=
   (N : ℂ) ^ (s / 2) * completedL f s
 
@@ -632,7 +631,9 @@ abbrev twistedCompletedL (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter �
 def twistedAnalyticL (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q) (s : ℂ) : ℂ :=
   normalizedCompletion f ψ s * (2 / Complex.Gammaℂ s)
 
-/-- The conductor-normalized twisted completion `Λ*(f, ψ, s) = (N q^2)^(s/2) Λ(f, ψ, s)`. -/
+/-- The functional-equation-scaled twisted completion `Λ*(f, ψ, s) = (N q^2)^(s/2) Λ(f, ψ, s)`.
+The factor `N q^2` is the scale in this functional equation, not necessarily the minimal
+conductor. -/
 def twistedNormalizedCompletedL (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q)
     (s : ℂ) : ℂ :=
   ((N * q ^ 2 : ℕ) : ℂ) ^ (s / 2) * normalizedCompletion f ψ s
@@ -650,22 +651,8 @@ theorem differentiable_twistedAnalyticL (f : CuspForm (Gamma0 N) 2)
     (ψ : DirichletCharacter ℂ q) : Differentiable ℂ (twistedAnalyticL f ψ) := by
   unfold twistedAnalyticL
   simp only [div_eq_mul_inv]
-  have hG : Differentiable ℂ (fun s : ℂ ↦ (Complex.Gammaℂ s)⁻¹) := by
-    have : (fun s : ℂ ↦ (Complex.Gammaℂ s)⁻¹) =
-        fun s : ℂ ↦ (2 : ℂ)⁻¹ * (((2 * Real.pi : ℝ) : ℂ) ^ s * (Complex.Gamma s)⁻¹) := by
-      funext s
-      rw [Complex.Gammaℂ]
-      have h2pi : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
-      have hinv : (((2 * Real.pi : ℝ) : ℂ) ^ (-s))⁻¹ = ((2 * Real.pi : ℝ) : ℂ) ^ s := by
-        rw [Complex.cpow_neg, inv_inv]
-      push_cast at h2pi hinv ⊢
-      simp only [mul_inv_rev, hinv]
-      ring
-    rw [this]
-    have h2pi : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
-    exact (differentiable_const _).mul
-      ((differentiable_id.const_cpow (.inl h2pi)).mul Complex.differentiable_one_div_Gamma)
-  exact (differentiable_normalizedCompletion f ψ).mul ((differentiable_const 2).mul hG)
+  exact (differentiable_normalizedCompletion f ψ).mul
+    ((differentiable_const 2).mul Complex.differentiable_Gammaℂ_inv)
 
 theorem differentiable_twistedNormalizedCompletedL (f : CuspForm (Gamma0 N) 2)
     (ψ : DirichletCharacter ℂ q) : Differentiable ℂ (twistedNormalizedCompletedL f ψ) := by
@@ -898,7 +885,8 @@ theorem analyticOrderAt_twistedAnalyticL_one_eq_inv {f : CuspForm (Gamma0 N) 2} 
     analyticOrderAt_comp_of_deriv_ne_zero (f := twistedNormalizedCompletedL f ψ⁻¹)
       (g := fun s : ℂ ↦ (2 : ℂ) - s) (by fun_prop) hder
 
-/-- Root-number parity theorem for primitive quadratic twists at `s = 1`. -/
+/-- Root-number parity theorem for primitive quadratic twists at `s = 1`, assuming an explicit
+nonvanishing coprime coefficient `hnz : ∃ n, n.Coprime q ∧ weightTwoCoeffs f n ≠ 0`. -/
 theorem twisted_rootNumber_parity_of_quadratic {f : CuspForm (Gamma0 N) 2} {ε : ℂ}
     (hε : IsFrickeEigenform f ε) (hcop : q.Coprime N)
     {ψ : DirichletCharacter ℂ q} (hψ : ψ.IsPrimitive) (hquad : ψ⁻¹ = ψ)
