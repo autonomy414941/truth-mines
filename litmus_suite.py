@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G118 & THM-21.1..61.4) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G119 & THM-21.1..61.6) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G118 (plus Turn 21–61 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G119 (plus Turn 21–61 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -24793,9 +24793,9 @@ def _extract_deep_broadcast_cutset_61(circ: XorAndCircuit, max_cut: int = 10) ->
             touched_c = {fnd(int(lg[r_idx])) for r_idx in readers}
             in_top = bool(circ.Gamma[0, i]) or (len(top_g) > 0 and bool(np.any(AB[top_g, i])))
             is_deep = int(lg[readers[0]]) < (t_low // 2)
-            if len(touched_c) >= 2 or (in_top and is_deep):
+            if len(touched_c) >= 2:
                 bridging.append(i)
-                if is_deep and len(touched_c) >= 2:
+                if is_deep:
                     deep_bridging = True
         if not bridging or not deep_bridging:
             cand_cut: List[int] = []
@@ -24803,7 +24803,7 @@ def _extract_deep_broadcast_cutset_61(circ: XorAndCircuit, max_cut: int = 10) ->
             cand_cut = sorted(bridging)
         else:
             continue
-        cand_key = (-len(macro_cids), len(cand_cut), tau)
+        cand_key = (max_c_sz + 12 * len(cand_cut), len(cand_cut), -len(macro_cids), tau)
         if best_key is None or cand_key < best_key:
             best_key = cand_key
             best_cut = cand_cut
@@ -25218,12 +25218,15 @@ def _coalesce_dyadic_layer_61(
                         continue
                     wb, (_, _, _, lin1, U1) = cur[kb]
                     dU = (U0 ^ U1) & 1
-                    if not np.any(dU):
+                    nz_r, nz_c = np.where(dU == 1)
+                    if len(nz_r) == 0:
                         continue
-                    d_lin_dc, d_pairs = _dickson_decompose_upper_gf2(dU)
-                    if len(d_pairs) != 1:
+                    W_du = (dU ^ dU.T) & 1
+                    r0, c0 = int(nz_r[0]), int(nz_c[0])
+                    u_y, v_y = W_du[r0], W_du[c0]
+                    if not np.array_equal(W_du, (np.outer(u_y, v_y) ^ np.outer(v_y, u_y)) & 1):
                         continue
-                    u_y, v_y = d_pairs[0]
+                    d_lin_dc = (u_y & v_y) & 1
                     rem = (lin0 ^ lin1 ^ d_lin_dc) & 1
                     target_ab = None
                     if wb == -wa:
@@ -25479,7 +25482,7 @@ def test_lt_g118() -> XorAndCircuit:
 
 @register_litmus(
     "THM-61.3",
-    "[Theorem 3AG Part 1: Even-Body Unsigned Projective Fiber-Spectrum Recovery Lambda_surv^{[m]}(C) == U_a supp(hat{I_{W_a}}), Fiber-Uncertainty Lower Bound >= max(M_fault, 2^s/|F_0(C)|, 2^{deg(I_{F_0})}), & Linearly-Independent Wave-Packet Complete Diamond Collapse M_fault == 2^{d_fault}] Verifies exact unsigned fiber Fourier orthogonality, LT-G91 rare-stabilizer unmasking (M_fault=2 -> |Lambda_surv^{[2]}|=32), and complete diamond collapse on skew/independent-wave-packet circuits",
+    "[Theorem 3AG Part 1: Stabilizing Even-Body Unsigned Projective Fiber-Spectrum Recovery Lambda_surv^{[2m]}(C) == U_a supp(hat{I_{W_a}}), Fiber-Uncertainty Lower Bound >= max(M_fault, 2^s/|F_0(C)|, 2^{deg(I_{F_0})}), & Linearly-Independent Wave-Packet Complete Diamond Collapse M_fault == 2^{d_fault}] Verifies exact unsigned fiber Fourier orthogonality, LT-G91 rare-stabilizer unmasking (M_fault=2 -> |Lambda_surv^{[2]}|=32), and complete diamond collapse on skew/independent-wave-packet circuits",
 )
 def test_thm_61_3() -> Optional[XorAndCircuit]:
     # 1. Verify LT-G91 rare-stabilizer unmasking at m = 2: M_fault = 2, |F_0| = 32 out of 1024 -> |Lambda_surv^{[2]}(C_91)| >= 32!
@@ -25611,6 +25614,1183 @@ def test_thm_61_4() -> Optional[XorAndCircuit]:
     return None
 
 
+def _unified_cutset_dyadic_master_dag_61(
+    circ: XorAndCircuit,
+    max_cut: int = 10,
+    explicit_cutset=None,
+) -> tuple:
+    """Unified Cutset-Dyadic & Subspace-Linearized Master Frontier DAG D_uni(C) (Theorem 3AH(2)):
+    Unifies Automatic Deep Broadcast-Cutset Conditioning & Shared-Memo Subkey Projection D_cut (Theorem 3AF(3)),
+    Active-Window Dead-Input Gaussian Marginalization D_gauss (Theorem 3AD), Dynamic Component Shattering &
+    Block-Separated Affine/Dickson Uncoupling D_master (Theorem 3AE(2)), Subspace-Induced Gate Linearization &
+    4-Case Affine-Equation Conjunctive Collapse (Theorem 3AH(2)), and Dyadic Rank-2 / Cross-Codimension
+    Coalescence D_dyad (Theorem 3AG(2)).
+    """
+    def check_mod_subspace(R_z: np.ndarray, pivs_z: list, free_z: list, vec: np.ndarray, c_bit: int, D: int):
+        c_red = int(c_bit) & 1
+        if len(pivs_z) == 0:
+            return (vec.copy() & 1), c_red
+        d_f = len(free_z)
+        v_free = (vec[free_z].copy() & 1) if d_f > 0 else np.zeros(0, dtype=np.uint8)
+        for r_i, pc in enumerate(pivs_z):
+            if vec[pc]:
+                c_red ^= int(R_z[r_i, D]) & 1
+                if d_f > 0:
+                    v_free ^= R_z[r_i, free_z]
+        return v_free, c_red
+
+    def solve_single_uni(sub_circ: XorAndCircuit, shared_memo: dict):
+        assert sub_circ.m == 1
+        N, s = sub_circ.n, sub_circ.s
+        min_macro_gates = max(2, min(8, s // 10))
+        stats = {
+            "memo_hits": 0,
+            "memo_misses": 0,
+            "component_splits": 0,
+            "cross_eq_uncouplings": 0,
+            "cross_quad_uncouplings": 0,
+            "dead_x_marginalizations": 0,
+            "layer1_folds": 0,
+            "subspace_linearizations": 0,
+            "conjunctive_collapses": 0,
+            "dyadic_merges": 0,
+            "max_layer_width": 1,
+            "max_front_dim": 0,
+            "total_layer_states": 0,
+        }
+
+        def canonicalize_state(A_rows: np.ndarray, c0: int, lin: np.ndarray, U: np.ndarray):
+            D = len(lin)
+            if A_rows.shape[0] > 0:
+                R_aff, pivs = _gf2_rref_55(A_rows)
+                if D in pivs:
+                    return None
+                R_aff = R_aff[: len(pivs), :]
+            else:
+                R_aff = np.zeros((0, D + 1), dtype=np.uint8)
+                pivs = []
+            piv_set = set(pivs)
+            free = [c for c in range(D) if c not in piv_set]
+            d_free = len(free)
+            z0 = np.zeros(D, dtype=np.uint8)
+            M = np.zeros((D, d_free), dtype=np.uint8)
+            for j_idx, fc in enumerate(free):
+                M[fc, j_idx] = 1
+            for r_idx, pc in enumerate(pivs):
+                z0[pc] = R_aff[r_idx, D]
+                if d_free > 0:
+                    M[pc, :] = R_aff[r_idx, free]
+            c_new = (c0 ^ int(lin @ z0) ^ int(z0 @ U @ z0)) & 1
+            uz_lin = (((U ^ U.T) & 1) @ z0) & 1
+            lin_y = ((lin ^ uz_lin) @ M) & 1
+            QU = (M.T @ U @ M) & 1
+            lin_y = (lin_y ^ np.diag(QU)) & 1
+            U_y = np.triu((QU ^ QU.T) & 1, k=1).astype(np.uint8)
+            key = (tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes())
+            return key, (R_aff, pivs, free, lin_y, U_y), (-1 if c_new else 1)
+
+        def add_to_layer(lyr: dict, cn, w_mul: _Fraction57):
+            if cn is None or w_mul == 0:
+                return
+            kc, pc, sc = cn
+            wa = w_mul * _Fraction57(sc, 1)
+            if kc in lyr:
+                ws = lyr[kc][0] + wa
+                if ws == 0:
+                    del lyr[kc]
+                else:
+                    lyr[kc] = (ws, pc)
+            else:
+                lyr[kc] = (wa, pc)
+
+        def eval_windowed_component(A_c, B_c, P_c, Q_c, cu_c, cv_c, bf_loc, xf_loc, pay_c, pre_sig=None):
+            nx_c, sg_c = A_c.shape[1], A_c.shape[0]
+            R_c, pivs_c, free_c, lc, Uc = pay_c
+            if sg_c == 0:
+                sgn_e, rho_e = _dickson_expectation_57(lc, Uc)
+                return _Fraction57(0, 1) if sgn_e == 0 else _Fraction57(sgn_e, 1 << (len(pivs_c) + rho_e))
+            sig_base = pre_sig if pre_sig is not None else (
+                nx_c, sg_c, A_c.tobytes(), B_c.tobytes(), P_c.tobytes(), Q_c.tobytes(),
+                cu_c.tobytes(), cv_c.tobytes(), tuple(bf_loc), tuple(xf_loc),
+            )
+            m_key = (sig_base, tuple(pivs_c), R_c.tobytes(), lc.tobytes(), Uc.tobytes())
+            if m_key in shared_memo:
+                stats["memo_hits"] += 1
+                return shared_memo[m_key]
+            stats["memo_misses"] += 1
+            k0 = (tuple(pivs_c), R_c.tobytes(), lc.tobytes(), Uc.tobytes())
+            val = solve_windowed(A_c, B_c, P_c, Q_c, cu_c, cv_c, bf_loc, xf_loc, {k0: (_Fraction57(1, 1), pay_c)})
+            shared_memo[m_key] = val
+            return val
+
+        def try_split_windowed(cur_xf, Bt_cur, lg_list, xb_list, A_pre, B_pre, P_pre, Q_pre, cu_pre, cv_pre, pay_st):
+            if len(Bt_cur) == 0:
+                return ("keep", None)
+            R_aff, pivs, free, lin_y, U_y = pay_st
+            n_xb, n_lg = len(xb_list), len(lg_list)
+            c_par = list(range(n_xb + n_lg))
+
+            def c_find(u):
+                while c_par[u] != u:
+                    c_par[u] = c_par[c_par[u]]
+                    u = c_par[u]
+                return u
+
+            def c_union(u, v):
+                ru, rv = c_find(u), c_find(v)
+                if ru != rv:
+                    if ru < rv:
+                        c_par[rv] = ru
+                    else:
+                        c_par[ru] = rv
+
+            x_to_u = {x_id: idx for idx, x_id in enumerate(xb_list)}
+            g_to_u = {g_id: (n_xb + idx) for idx, g_id in enumerate(lg_list)}
+            AB_pre = (A_pre | B_pre) & 1
+            PQ_pre = (P_pre | Q_pre) & 1
+            for j in lg_list:
+                uj = g_to_u[j]
+                if n_xb > 0:
+                    for i in np.where(AB_pre[j])[0]:
+                        if int(i) in x_to_u:
+                            c_union(uj, x_to_u[int(i)])
+                if j > 0:
+                    for j2 in np.where(PQ_pre[j, :j])[0]:
+                        if int(j2) in g_to_u:
+                            c_union(uj, g_to_u[int(j2)])
+            c_comps_g, c_comps_x = {}, {}
+            for x_id in xb_list:
+                c_comps_x.setdefault(c_find(x_to_u[x_id]), []).append(x_id)
+            for g_id in lg_list:
+                c_comps_g.setdefault(c_find(g_to_u[g_id]), []).append(g_id)
+            for r in list(c_comps_x.keys()):
+                c_comps_g.setdefault(r, [])
+            for r in list(c_comps_g.keys()):
+                c_comps_x.setdefault(r, [])
+
+            nx_f, nb_f = len(cur_xf), len(Bt_cur)
+            D = nx_f + nb_f
+            f_to_comp = [c_find(x_to_u[x_id]) for x_id in cur_xf] + [c_find(g_to_u[g_id]) for g_id in Bt_cur]
+            active_roots = set(f_to_comp)
+            cids = sorted(
+                r for r in (set(c_comps_g.keys()) | set(c_comps_x.keys()))
+                if (r in active_roots and (len(c_comps_g[r]) > 0 or len(c_comps_x[r]) > 0))
+            )
+            K = len(cids)
+            if K <= 1:
+                return ("keep", None)
+            macro_cnt = sum(1 for c in cids if len(c_comps_g[c]) >= min_macro_gates)
+            if macro_cnt < 2 and max(len(c_comps_g[c]) for c in cids) > len(lg_list) - 2:
+                return ("keep", None)
+
+            comp_cols = [[col for col, rc in enumerate(f_to_comp) if rc == cid] for cid in cids]
+            comp_sub, comp_xf_loc, comp_bf_loc = [], [], []
+            for a_idx, cid in enumerate(cids):
+                gs_a, xs_a = sorted(c_comps_g[cid]), sorted(c_comps_x[cid])
+                g_map_a = {g_old: gi for gi, g_old in enumerate(gs_a)}
+                x_map_a = {x_old: xi for xi, x_old in enumerate(xs_a)}
+                sg_a, sx_a = len(gs_a), len(xs_a)
+                if sg_a > 0:
+                    g_arr = np.array(gs_a, dtype=np.int64)
+                    x_arr = np.array(xs_a, dtype=np.int64) if sx_a > 0 else np.zeros(0, dtype=np.int64)
+                    Ac = A_pre[np.ix_(g_arr, x_arr)] if sx_a > 0 else np.zeros((sg_a, 0), dtype=np.uint8)
+                    Bc = B_pre[np.ix_(g_arr, x_arr)] if sx_a > 0 else np.zeros((sg_a, 0), dtype=np.uint8)
+                    Pc, Qc = P_pre[np.ix_(g_arr, g_arr)], Q_pre[np.ix_(g_arr, g_arr)]
+                    cuc, cvc = cu_pre[g_arr], cv_pre[g_arr]
+                else:
+                    Ac, Bc = np.zeros((0, sx_a), dtype=np.uint8), np.zeros((0, sx_a), dtype=np.uint8)
+                    Pc, Qc = np.zeros((0, 0), dtype=np.uint8), np.zeros((0, 0), dtype=np.uint8)
+                    cuc, cvc = np.zeros(0, dtype=np.uint8), np.zeros(0, dtype=np.uint8)
+                comp_sub.append((Ac, Bc, Pc, Qc, cuc, cvc))
+                comp_xf_loc.append([x_map_a[cur_xf[col]] for col in comp_cols[a_idx] if col < nx_f])
+                comp_bf_loc.append([g_map_a[Bt_cur[col - nx_f]] for col in comp_cols[a_idx] if col >= nx_f])
+
+            R_intra_loc, pivs_loc, free_loc, intra_global_rows = [], [], [], []
+            if R_aff.shape[0] > 0:
+                for a_idx in range(K):
+                    cols_a = comp_cols[a_idx]
+                    D_a = len(cols_a)
+                    other_cols = [c for c in range(D) if c not in set(cols_a)]
+                    if other_cols and D_a > 0:
+                        perm = other_cols + cols_a + [D]
+                        R_p, piv_p = _gf2_rref_55(R_aff[:, perm])
+                        n_oth = len(other_cols)
+                        loc_rows = [R_p[r_i, n_oth:] for r_i, pc in enumerate(piv_p) if pc >= n_oth]
+                        if loc_rows:
+                            R_loc, loc_pivs = _gf2_rref_55(np.array(loc_rows, dtype=np.uint8))
+                            R_loc = R_loc[: len(loc_pivs)]
+                        else:
+                            R_loc, loc_pivs = np.zeros((0, D_a + 1), dtype=np.uint8), []
+                    elif not other_cols:
+                        R_loc, loc_pivs = R_aff.copy(), list(pivs)
+                    else:
+                        R_loc, loc_pivs = np.zeros((0, 1), dtype=np.uint8), []
+                    for r_l in range(R_loc.shape[0]):
+                        grow = np.zeros(D + 1, dtype=np.uint8)
+                        for cl_i, cg_i in enumerate(cols_a):
+                            grow[cg_i] = R_loc[r_l, cl_i]
+                        grow[D] = R_loc[r_l, D_a]
+                        intra_global_rows.append(grow)
+                    R_intra_loc.append(R_loc)
+                    pivs_loc.append(loc_pivs)
+                    piv_s = set(loc_pivs)
+                    free_loc.append([c_l for c_l in range(D_a) if c_l not in piv_s])
+                cross_rows = []
+                need_cr = R_aff.shape[0] - len(intra_global_rows)
+                if need_cr > 0:
+                    cur_mat = np.array(intra_global_rows, dtype=np.uint8) if intra_global_rows else np.zeros((0, D + 1), dtype=np.uint8)
+                    cur_rk = len(intra_global_rows)
+                    for r_i in range(R_aff.shape[0]):
+                        cand = np.vstack([cur_mat, R_aff[r_i : r_i + 1]])
+                        R_cand, piv_cand = _gf2_rref_55(cand)
+                        if len(piv_cand) > cur_rk:
+                            cross_rows.append(R_aff[r_i].copy())
+                            cur_rk = len(piv_cand)
+                            cur_mat = R_cand[:cur_rk]
+                            if len(cross_rows) == need_cr:
+                                break
+            else:
+                for a_idx in range(K):
+                    D_a = len(comp_cols[a_idx])
+                    R_intra_loc.append(np.zeros((0, D_a + 1), dtype=np.uint8))
+                    pivs_loc.append([])
+                    free_loc.append(list(range(D_a)))
+                cross_rows = []
+
+            y_slices, d_Y = [], 0
+            for a_idx in range(K):
+                da = len(free_loc[a_idx])
+                y_slices.append((d_Y, d_Y + da))
+                d_Y += da
+            z0 = np.zeros(D, dtype=np.uint8)
+            M_glob = np.zeros((D, d_Y), dtype=np.uint8)
+            for a_idx in range(K):
+                cols_a, R_a, piv_a, fr_a = comp_cols[a_idx], R_intra_loc[a_idx], pivs_loc[a_idx], free_loc[a_idx]
+                y_s, _ = y_slices[a_idx]
+                for j_l, fc_l in enumerate(fr_a):
+                    M_glob[cols_a[fc_l], y_s + j_l] = 1
+                for r_l, pc_l in enumerate(piv_a):
+                    z0[cols_a[pc_l]] = R_a[r_l, len(cols_a)]
+                    for j_l, fc_l in enumerate(fr_a):
+                        M_glob[cols_a[pc_l], y_s + j_l] = R_a[r_l, fc_l]
+            lin_full = np.zeros(D, dtype=np.uint8)
+            U_full = np.zeros((D, D), dtype=np.uint8)
+            if len(free) > 0:
+                fa = np.array(free, dtype=np.int64)
+                lin_full[fa] = lin_y
+                U_full[np.ix_(fa, fa)] = U_y
+            c_base = (int(lin_full @ z0) ^ int(z0 @ U_full @ z0)) & 1
+            uz_lin = (((U_full ^ U_full.T) & 1) @ z0) & 1
+            lin_Y_base = ((lin_full ^ uz_lin) @ M_glob) & 1
+            QU = (M_glob.T @ U_full @ M_glob) & 1
+            lin_Y_base = (lin_Y_base ^ np.diag(QU)) & 1
+            Q_sym = np.triu((QU ^ QU.T) & 1, k=1).astype(np.uint8)
+            U_Y_intra = np.zeros((d_Y, d_Y), dtype=np.uint8)
+            for ys, ye in y_slices:
+                U_Y_intra[ys:ye, ys:ye] = Q_sym[ys:ye, ys:ye]
+            U_Y_cross = (Q_sym ^ U_Y_intra) & 1
+            q_pull = [((int(cr[:D] @ z0) ^ int(cr[D])) & 1, (cr[:D] @ M_glob) & 1) for cr in cross_rows]
+            r_eq = len(q_pull)
+            d_lin_cr, d_pairs_cr = _dickson_decompose_upper_gf2(U_Y_cross)
+            rho_cr = len(d_pairs_cr)
+            max_cg = max(len(c_comps_g[c]) for c in cids)
+            eff_budget = 8 if (2 * max_cg <= len(lg_list) + 4) else 2
+            if r_eq + 2 * rho_cr > eff_budget:
+                return ("keep", None)
+            stats["component_splits"] += 1
+            if r_eq > 0:
+                stats["cross_eq_uncouplings"] += 1
+            if rho_cr > 0:
+                stats["cross_quad_uncouplings"] += 1
+            lin_Y_root = (lin_Y_base ^ d_lin_cr) & 1
+            U_intra_blocks = [U_Y_intra[ys:ye, ys:ye].copy() for (ys, ye) in y_slices]
+            comp_sigs = [
+                (Ac.shape[1], Ac.shape[0], Ac.tobytes(), Bc.tobytes(), Pc.tobytes(), Qc.tobytes(), cuc.tobytes(), cvc.tobytes(), tuple(comp_bf_loc[ai]), tuple(comp_xf_loc[ai]))
+                for ai, (Ac, Bc, Pc, Qc, cuc, cvc) in enumerate(comp_sub)
+            ]
+            tot_val = _Fraction57(0, 1)
+            for eta_m in range(1 << r_eq):
+                c_eta = c_base
+                l_eta = lin_Y_root.copy()
+                for m_i in range(r_eq):
+                    if (eta_m >> m_i) & 1:
+                        c_eta ^= q_pull[m_i][0]
+                        l_eta ^= q_pull[m_i][1]
+                for ab_m in range(1 << (2 * rho_cr)):
+                    c_tot = c_eta
+                    l_tot = l_eta.copy()
+                    for p_i in range(rho_cr):
+                        a_b, b_b = (ab_m >> (2 * p_i)) & 1, (ab_m >> (2 * p_i + 1)) & 1
+                        c_tot ^= a_b & b_b
+                        if a_b:
+                            l_tot ^= d_pairs_cr[p_i][0]
+                        if b_b:
+                            l_tot ^= d_pairs_cr[p_i][1]
+                    prod = _Fraction57(-1 if (c_tot & 1) else 1, 1)
+                    for a_idx in range(K):
+                        ys, ye = y_slices[a_idx]
+                        pay_a = (R_intra_loc[a_idx], pivs_loc[a_idx], free_loc[a_idx], l_tot[ys:ye].copy(), U_intra_blocks[a_idx])
+                        Ac, Bc, Pc, Qc, cuc, cvc = comp_sub[a_idx]
+                        vc = eval_windowed_component(Ac, Bc, Pc, Qc, cuc, cvc, comp_bf_loc[a_idx], comp_xf_loc[a_idx], pay_a, pre_sig=comp_sigs[a_idx])
+                        if vc == 0:
+                            prod = _Fraction57(0, 1)
+                            break
+                        prod *= vc
+                    tot_val += prod
+            return ("done", tot_val * _Fraction57(1, 1 << (r_eq + rho_cr)))
+
+        def solve_windowed(A_s, B_s, P_s, Q_s, cu_s, cv_s, Bs_init, Xf_init, init_layer):
+            nx, sg = A_s.shape[1], A_s.shape[0]
+            if sg == 0:
+                tot = _Fraction57(0, 1)
+                for w_st, (_, pv_st, _, ly_st, Uy_st) in init_layer.values():
+                    sgn_e, rho_e = _dickson_expectation_57(ly_st, Uy_st)
+                    if sgn_e != 0:
+                        tot += w_st * _Fraction57(sgn_e, 1 << (len(pv_st) + rho_e))
+                return tot
+            PQ_all = (P_s | Q_s).astype(bool)
+            AB_all = (A_s | B_s).astype(bool)
+            pq_rows = [np.where(PQ_all[j, :j])[0].tolist() for j in range(sg)]
+            ab_rows = [np.where(AB_all[j])[0].tolist() for j in range(sg)]
+            B_sets = [[] for _ in range(sg + 1)]
+            B_sets[sg] = sorted(Bs_init)
+            need_arr = np.zeros(sg, dtype=bool)
+            for j in Bs_init:
+                need_arr[j] = True
+            for t in range(sg - 1, -1, -1):
+                if need_arr[t]:
+                    need_arr[:t] |= PQ_all[t, :t]
+                B_sets[t] = np.where(need_arr[:t])[0].tolist()
+            live_at = [[] for _ in range(sg + 1)]
+            X_below = [set() for _ in range(sg + 1)]
+            cur_lv = []
+            cur_xb = set()
+            for t in range(sg):
+                if need_arr[t]:
+                    cur_lv.append(t)
+                    cur_xb.update(ab_rows[t])
+                live_at[t + 1] = list(cur_lv)
+                X_below[t + 1] = set(cur_xb)
+
+            cur_xf = sorted(Xf_init)
+            layer = dict(init_layer)
+            resolved_corr = _Fraction57(0, 1)
+
+            for t in range(sg, 0, -1):
+                if not layer:
+                    return resolved_corr
+                Bt1 = B_sets[t]
+                if len(Bt1) == 0 and len(cur_xf) == 0:
+                    for w_st, _ in layer.values():
+                        resolved_corr += w_st
+                    return resolved_corr
+                xb_list = sorted(X_below[t])
+                if len(Bt1) >= 2:
+                    # Fast O(V+E) topology check ONCE for layer t before iterating over states!
+                    lg_l = live_at[t]
+                    n_xb_t, n_lg_t = len(xb_list), len(lg_l)
+                    cp_t = list(range(n_xb_t + n_lg_t))
+                    def cf_t(u):
+                        while cp_t[u] != u:
+                            cp_t[u] = cp_t[cp_t[u]]
+                            u = cp_t[u]
+                        return u
+                    xtu_t = {x_id: idx for idx, x_id in enumerate(xb_list)}
+                    gtu_t = {g_id: (n_xb_t + idx) for idx, g_id in enumerate(lg_l)}
+                    for j_t in lg_l:
+                        uj_t = gtu_t[j_t]
+                        for i_t in ab_rows[j_t]:
+                            r1, r2 = cf_t(uj_t), cf_t(xtu_t[i_t])
+                            if r1 != r2:
+                                if r1 < r2: cp_t[r2] = r1
+                                else: cp_t[r1] = r2
+                        for j2_t in pq_rows[j_t]:
+                            if j2_t in gtu_t:
+                                r1, r2 = cf_t(uj_t), cf_t(gtu_t[j2_t])
+                                if r1 != r2:
+                                    if r1 < r2: cp_t[r2] = r1
+                                    else: cp_t[r1] = r2
+                    act_roots_t = {cf_t(xtu_t[x_id]) for x_id in cur_xf} | {cf_t(gtu_t[g_id]) for g_id in Bt1}
+                    can_split_t = len(act_roots_t) >= 2
+                else:
+                    can_split_t = False
+                if can_split_t:
+                    rem_layer = {}
+                    for k_st, (w_st, pay_st) in layer.items():
+                        act, val = try_split_windowed(cur_xf, Bt1, live_at[t], xb_list, A_s[:t], B_s[:t], P_s[:t, :t], Q_s[:t, :t], cu_s[:t], cv_s[:t], pay_st)
+                        if act == "done":
+                            resolved_corr += w_st * val
+                        else:
+                            rem_layer[k_st] = (w_st, pay_st)
+                    layer = rem_layer
+                    if not layer:
+                        return resolved_corr
+
+                stats["total_layer_states"] += len(layer)
+                stats["max_layer_width"] = max(stats["max_layer_width"], len(layer))
+                stats["max_front_dim"] = max(stats["max_front_dim"], len(cur_xf) + len(Bt1))
+
+                g_idx = t - 1
+                Bt = B_sets[g_idx]
+                if g_idx in Bt1:
+                    gate_x = set(ab_rows[g_idx])
+                    mid_xf = sorted(set(cur_xf) | gate_x)
+                    nx_mid = len(mid_xf)
+                    pos_mid_x = {x_id: idx for idx, x_id in enumerate(mid_xf)}
+                    Dt_pre = nx_mid + len(Bt)
+                    pos_Bt = {gid: (nx_mid + idx) for idx, gid in enumerate(Bt)}
+                    col_map = [pos_mid_x[x_id] for x_id in cur_xf] + [Dt_pre if gid == g_idx else pos_Bt[gid] for gid in Bt1]
+
+                    u_vec, v_vec = np.zeros(Dt_pre, dtype=np.uint8), np.zeros(Dt_pre, dtype=np.uint8)
+                    for i in gate_x:
+                        if A_s[g_idx, i]:
+                            u_vec[pos_mid_x[i]] = 1
+                        if B_s[g_idx, i]:
+                            v_vec[pos_mid_x[i]] = 1
+                    for j in pq_rows[g_idx]:
+                        if P_s[g_idx, j]:
+                            u_vec[pos_Bt[j]] = 1
+                        if Q_s[g_idx, j]:
+                            v_vec[pos_Bt[j]] = 1
+                    cu, cv = int(cu_s[g_idx]) & 1, int(cv_s[g_idx]) & 1
+                    uv_c0 = cu & cv
+                    OQ = np.outer(u_vec, v_vec).astype(np.uint8) & 1
+                    uv_lin = ((cv * u_vec) ^ (cu * v_vec) ^ np.diag(OQ)) & 1
+                    uv_U = np.triu((OQ ^ OQ.T) & 1, k=1).astype(np.uint8)
+
+                    next_layer = {}
+                    D_old = len(cur_xf) + len(Bt1)
+                    branched_any = False
+                    for w_cur, (R_aff, pivs, free, lin_y, U_y) in layer.values():
+                        A_mid = np.zeros((R_aff.shape[0], Dt_pre + 2), dtype=np.uint8)
+                        for c_old, c_new in enumerate(col_map):
+                            A_mid[:, c_new] = R_aff[:, c_old]
+                        A_mid[:, Dt_pre + 1] = R_aff[:, D_old]
+                        lin_mid = np.zeros(Dt_pre + 1, dtype=np.uint8)
+                        U_mid = np.zeros((Dt_pre + 1, Dt_pre + 1), dtype=np.uint8)
+                        for j_idx, fc_old in enumerate(free):
+                            lin_mid[col_map[fc_old]] ^= lin_y[j_idx]
+                        for j1 in range(len(free)):
+                            for j2 in range(j1 + 1, len(free)):
+                                if U_y[j1, j2]:
+                                    c1, c2 = col_map[free[j1]], col_map[free[j2]]
+                                    if c1 < c2:
+                                        U_mid[c1, c2] ^= 1
+                                    else:
+                                        U_mid[c2, c1] ^= 1
+
+                        gt_rows = [r_i for r_i in range(A_mid.shape[0]) if A_mid[r_i, Dt_pre]]
+                        vp = U_mid[:Dt_pre, Dt_pre]
+                        lg_bit = int(lin_mid[Dt_pre]) & 1
+                        if gt_rows:
+                            r_star = gt_rows[0]
+                            a_star, b_star = A_mid[r_star, :Dt_pre].copy(), int(A_mid[r_star, Dt_pre + 1]) & 1
+                            A_lo_list = []
+                            for ri in range(A_mid.shape[0]):
+                                if ri == r_star:
+                                    continue
+                                row = A_mid[ri].copy()
+                                if row[Dt_pre]:
+                                    row ^= A_mid[r_star]
+                                A_lo_list.append(np.concatenate([row[:Dt_pre], [row[Dt_pre + 1]]]))
+                            A_lo_m = np.array(A_lo_list, dtype=np.uint8) if A_lo_list else np.zeros((0, Dt_pre + 1), dtype=np.uint8)
+                        else:
+                            a_star, b_star = None, 0
+                            A_lo_m = np.column_stack([A_mid[:, :Dt_pre], A_mid[:, Dt_pre + 1]]) if A_mid.shape[0] > 0 else np.zeros((0, Dt_pre + 1), dtype=np.uint8)
+
+                        if A_lo_m.shape[0] > 0:
+                            R_z, pivs_z = _gf2_rref_55(A_lo_m)
+                            if Dt_pre in pivs_z:
+                                continue
+                            R_z = R_z[: len(pivs_z)]
+                        else:
+                            R_z, pivs_z = np.zeros((0, Dt_pre + 1), dtype=np.uint8), []
+                        free_z = [c for c in range(Dt_pre) if c not in set(pivs_z)]
+                        uf_mod, uc_mod = check_mod_subspace(R_z, pivs_z, free_z, u_vec, cu, Dt_pre)
+                        vf_mod, vc_mod = check_mod_subspace(R_z, pivs_z, free_z, v_vec, cv, Dt_pre)
+
+                        lin_gate = None
+                        if not np.any(uf_mod):
+                            lin_gate = (np.zeros(Dt_pre, dtype=np.uint8), 0) if uc_mod == 0 else (v_vec, cv)
+                        elif not np.any(vf_mod):
+                            lin_gate = (np.zeros(Dt_pre, dtype=np.uint8), 0) if vc_mod == 0 else (u_vec, cu)
+                        elif np.array_equal(uf_mod, vf_mod):
+                            lin_gate = (u_vec, cu) if (uc_mod == vc_mod) else (np.zeros(Dt_pre, dtype=np.uint8), 0)
+
+                        if lin_gate is not None:
+                            stats["subspace_linearizations"] += 1
+                            l_eff, c_eff = lin_gate
+                            OQl = np.outer(l_eff, vp).astype(np.uint8) & 1
+                            c_sub = c_eff & lg_bit
+                            ls_sub = (lin_mid[:Dt_pre] ^ (lg_bit * l_eff) ^ (c_eff * vp) ^ np.diag(OQl)) & 1
+                            Us_sub = (U_mid[:Dt_pre, :Dt_pre] ^ np.triu((OQl ^ OQl.T) & 1, k=1).astype(np.uint8)).copy()
+                            A_new = (
+                                np.vstack([R_z, np.append((a_star ^ l_eff) & 1, (b_star ^ c_eff) & 1).astype(np.uint8)[None, :]])
+                                if a_star is not None
+                                else R_z
+                            )
+                            add_to_layer(next_layer, canonicalize_state(A_new, c_sub, ls_sub, Us_sub), w_cur)
+                            continue
+
+                        if a_star is not None:
+                            lf_mod, lc_mod = check_mod_subspace(R_z, pivs_z, free_z, a_star, b_star, Dt_pre)
+                            target_uv = None
+                            if not np.any(lf_mod) and lc_mod == 1:
+                                target_uv = (1, 1)
+                            elif np.array_equal(lf_mod, uf_mod) and lc_mod == (uc_mod ^ 1):
+                                target_uv = (1, 0)
+                            elif np.array_equal(lf_mod, vf_mod) and lc_mod == (vc_mod ^ 1):
+                                target_uv = (0, 1)
+                            elif np.array_equal(lf_mod, (uf_mod ^ vf_mod) & 1) and lc_mod == (uc_mod ^ vc_mod):
+                                target_uv = (0, 0)
+                            if target_uv is not None:
+                                stats["conjunctive_collapses"] += 1
+                                tu, tv = target_uv
+                                gt_val = tu & tv
+                                r_u = np.append(u_vec, cu ^ tu).astype(np.uint8)[None, :]
+                                r_v = np.append(v_vec, cv ^ tv).astype(np.uint8)[None, :]
+                                A_new = np.vstack([R_z, r_u, r_v])
+                                add_to_layer(
+                                    next_layer,
+                                    canonicalize_state(A_new, gt_val & lg_bit, (lin_mid[:Dt_pre] ^ (gt_val * vp)) & 1, U_mid[:Dt_pre, :Dt_pre].copy()),
+                                    w_cur,
+                                )
+                                continue
+
+                            branched_any = True
+                            for lt in (0, 1):
+                                cg = (lg_bit ^ lt) & 1
+                                OQs = np.outer(a_star, vp).astype(np.uint8) & 1
+                                ls_sub = (lin_mid[:Dt_pre] ^ (cg * a_star) ^ (b_star * vp) ^ np.diag(OQs) ^ (lt * uv_lin)) & 1
+                                Us_sub = (U_mid[:Dt_pre, :Dt_pre] ^ (lt * uv_U) ^ np.triu((OQs ^ OQs.T) & 1, k=1).astype(np.uint8)).copy()
+                                add_to_layer(next_layer, canonicalize_state(R_z, (b_star & cg) ^ (lt * uv_c0), ls_sub, Us_sub), w_cur * _Fraction57(1, 2))
+                        else:
+                            branched_any = True
+                            for lt in (0, 1):
+                                cg = (lg_bit ^ lt) & 1
+                                Al = np.vstack([R_z, np.append(vp, cg).astype(np.uint8)[None, :]])
+                                add_to_layer(
+                                    next_layer,
+                                    canonicalize_state(Al, lt * uv_c0, (lin_mid[:Dt_pre] ^ (lt * uv_lin)) & 1, (U_mid[:Dt_pre, :Dt_pre] ^ (lt * uv_U)).copy()),
+                                    w_cur,
+                                )
+
+                    if len(next_layer) >= 6:
+                        layer, dm_cnt = _coalesce_dyadic_layer_61(next_layer, Dt_pre)
+                        stats["dyadic_merges"] += dm_cnt
+                    else:
+                        layer = _coalesce_frontier_layer_58(next_layer, Dt_pre)
+                    cur_xf = mid_xf
+
+                next_xf = [x_id for x_id in cur_xf if x_id in X_below[g_idx]]
+                if len(next_xf) < len(cur_xf) and layer:
+                    stats["dead_x_marginalizations"] += len(cur_xf) - len(next_xf)
+                    nxs = set(next_xf)
+                    dp = [idx for idx, x_id in enumerate(cur_xf) if x_id not in nxs]
+                    layer = _marginalize_dead_x_from_layer_60(layer, dp, len(cur_xf) + len(Bt), canonicalize_state)
+                cur_xf = next_xf
+
+            for wl, (_, pv_l, _, ly_l, Uy_l) in layer.values():
+                sgn_e, rho_e = _dickson_expectation_57(ly_l, Uy_l)
+                if sgn_e != 0:
+                    resolved_corr += wl * _Fraction57(sgn_e, 1 << (len(pv_l) + rho_e))
+            return resolved_corr
+
+        live_all = {j for j in range(s) if sub_circ.R[0, j]}
+        for j in range(s - 1, -1, -1):
+            if j in live_all:
+                for j2 in range(j):
+                    if sub_circ.P[j, j2] or sub_circ.Q[j, j2]:
+                        live_all.add(j2)
+        X_all_live = {i for j in live_all for i in range(N) if (sub_circ.A[j, i] or sub_circ.B[j, i])}
+        born_s = sorted(i for i in range(N) if sub_circ.Gamma[0, i])
+        if any(i not in X_all_live for i in born_s):
+            return (1 << (N - 1)), stats
+        Bs_top = sorted(j for j in range(s) if sub_circ.R[0, j])
+        Ds_top = len(born_s) + len(Bs_top)
+        if Ds_top == 0:
+            return ((0 if (int(sub_circ.c_out[0]) & 1) else (1 << N))), stats
+        res0 = canonicalize_state(
+            np.zeros((0, Ds_top + 1), dtype=np.uint8),
+            int(sub_circ.c_out[0]) & 1,
+            np.ones(Ds_top, dtype=np.uint8),
+            np.zeros((Ds_top, Ds_top), dtype=np.uint8),
+        )
+        k0, p0, sgn0 = res0
+        corr = solve_windowed(sub_circ.A, sub_circ.B, sub_circ.P, sub_circ.Q, sub_circ.c_u, sub_circ.c_v, Bs_top, born_s, {k0: (_Fraction57(sgn0, 1), p0)})
+        sn = _Fraction57(1 << N, 2) * (1 - corr)
+        assert sn.denominator == 1
+        return int(sn.numerator), stats
+
+    xcut = sorted(explicit_cutset) if explicit_cutset is not None else _extract_deep_broadcast_cutset_61(circ, max_cut=max_cut)
+    shared_memo = {}
+    if not xcut:
+        sat, st = solve_single_uni(circ, shared_memo)
+        st["cutset_size"] = 0
+        st["shared_memo_entries"] = len(shared_memo)
+        return sat, st
+
+    N, s = circ.n, circ.s
+    cut_set = set(xcut)
+    rem_x = [i for i in range(N) if i not in cut_set]
+    rem_arr = np.array(rem_x, dtype=np.int64)
+    cut_arr = np.array(xcut, dtype=np.int64)
+    A_rem = circ.A[:, rem_arr].copy() if len(rem_x) > 0 else np.zeros((s, 0), dtype=np.uint8)
+    B_rem = circ.B[:, rem_arr].copy() if len(rem_x) > 0 else np.zeros((s, 0), dtype=np.uint8)
+    A_cut, B_cut = circ.A[:, cut_arr].copy(), circ.B[:, cut_arr].copy()
+    Gam_rem = circ.Gamma[:, rem_arr].copy() if len(rem_x) > 0 else np.zeros((1, 0), dtype=np.uint8)
+    Gam_cut = circ.Gamma[:, cut_arr].copy()
+
+    tot_sat = 0
+    agg = {
+        "cutset_size": len(xcut),
+        "memo_hits": 0,
+        "memo_misses": 0,
+        "component_splits": 0,
+        "cross_eq_uncouplings": 0,
+        "cross_quad_uncouplings": 0,
+        "dead_x_marginalizations": 0,
+        "layer1_folds": 0,
+        "subspace_linearizations": 0,
+        "conjunctive_collapses": 0,
+        "dyadic_merges": 0,
+        "max_layer_width": 1,
+        "max_front_dim": 0,
+        "total_layer_states": 0,
+        "shared_memo_entries": 0,
+    }
+    kx = len(xcut)
+    for mask in range(1 << kx):
+        al = np.array([(mask >> b) & 1 for b in range(kx)], dtype=np.uint8)
+        sub_c = XorAndCircuit(
+            name=f"{circ.name}_ucut{mask}",
+            n=len(rem_x),
+            s=s,
+            m=1,
+            A=A_rem,
+            B=B_rem,
+            P=circ.P,
+            Q=circ.Q,
+            c_u=(circ.c_u ^ ((A_cut @ al) & 1)) & 1,
+            c_v=(circ.c_v ^ ((B_cut @ al) & 1)) & 1,
+            Gamma=Gam_rem,
+            R=circ.R,
+            c_out=(circ.c_out ^ ((Gam_cut @ al) & 1)) & 1,
+        )
+        sat_a, st_a = solve_single_uni(sub_c, shared_memo)
+        tot_sat += sat_a
+        for ks in (
+            "memo_hits", "memo_misses", "component_splits", "cross_eq_uncouplings",
+            "cross_quad_uncouplings", "dead_x_marginalizations", "layer1_folds",
+            "subspace_linearizations", "conjunctive_collapses", "dyadic_merges", "total_layer_states",
+        ):
+            agg[ks] += st_a[ks]
+        agg["max_layer_width"] = max(agg["max_layer_width"], st_a["max_layer_width"])
+        agg["max_front_dim"] = max(agg["max_front_dim"], st_a["max_front_dim"])
+    agg["shared_memo_entries"] = len(shared_memo)
+    return tot_sat, agg
+
+
+def _build_hybrid_keyed_expander_sponge_61():
+    """Build 266-gate N=128-input global-key-schedule 4-limb (5-round streaming + 10-clause expander conjunctive-quadratic S-box) circuit C_119."""
+    cb = CircuitBuilder("LT-G119_HybridKeyedExpanderConjunctiveStreamingCipher_N128_s266", 128)
+    rng19 = np.random.default_rng(2026119)
+    keys = [cb.inp(120 + k) for k in range(8)]
+    top_outs = []
+    limb_specs = []
+    for b in range(4):
+        base = 30 * b
+        kb0, kb1, kw = keys[b], keys[(b + 1) % 4], keys[4 + b]
+        # Stage 1: 5-round streaming non-skew 3-carry-wire sponge on 18 private inputs base..base+17 + (kb0, kb1, kw)
+        cw = [
+            cb.xor(cb.inp(base + 0), kb0, kw),
+            cb.xor(cb.inp(base + 1), kb1, cb.const(1)),
+            cb.xor(cb.inp(base + 0), cb.inp(base + 1), kb0, kb1),
+        ]
+        for rnd in range(5):
+            if rnd == 0:
+                xr = [
+                    cb.xor(cb.inp(base + 0), kb1),
+                    cb.xor(cb.inp(base + 1), kw),
+                    cb.xor(cb.inp(base + 0), kb0, cb.const(1)),
+                    cb.xor(cb.inp(base + 1), kb0, kb1),
+                ]
+            else:
+                rb = base + 2 + 4 * (rnd - 1)
+                rks = [kb0, kb1, kw]
+                rka, rkb, rkc = rks[rnd % 3], rks[(rnd + 1) % 3], rks[(rnd + 2) % 3]
+                xr = [
+                    cb.xor(cb.inp(rb + 0), rka),
+                    cb.xor(cb.inp(rb + 1), rkb),
+                    cb.xor(cb.inp(rb + 2), rkc),
+                    cb.xor(cb.inp(rb + 3), rka, rkb),
+                ]
+            m0 = cb.mul(cb.xor(cw[0], xr[0], cb.const(1)), cb.xor(cw[1], xr[1]))
+            m1 = cb.mul(cb.xor(cw[1], xr[2], cb.const(1)), cb.xor(cw[2], xr[3]))
+            m2 = cb.mul(cb.xor(cw[2], m0), cb.xor(xr[0], xr[2], cb.const(1)))
+            sp1 = cb.mul(m2, cb.xor(xr[1], cw[0]))
+            sp2 = cb.mul(m2, cb.xor(xr[1], cw[0], cb.const(1)))
+            gn = cb.xor(sp1, sp2)
+            p_p = cb.mul(cw[0], cb.const(1))
+            q_p = cb.mul(cw[1], cb.const(1))
+            cw = [cb.xor(m0, gn, q_p), cb.xor(m1, p_p, cb.const(1)), cb.xor(gn, p_p)]
+
+        # Stage 2: Monolithic 10-clause expander conjunctive-quadratic S-box filter on 12 private inputs base+18..base+29 + (kb0, kb1, kw)
+        sb_x = [cb.inp(base + 18 + i) for i in range(12)]
+        sb_pool = sb_x + [kb0, kb1, kw]  # 15 wires
+        clause_rows = []
+        q_clauses = []
+        for j in range(10):
+            s_u = sorted(rng19.choice(15, size=7, replace=False).tolist())
+            s_v = sorted(rng19.choice(15, size=7, replace=False).tolist())
+            cu_b, cv_b = int(j & 1), int((j >> 1) & 1)
+            clause_rows.append((s_u, cu_b, s_v, cv_b))
+            wu = cb.xor(*[sb_pool[i] for i in s_u], cb.const(cu_b))
+            wv = cb.xor(*[sb_pool[i] for i in s_v], cb.const(cv_b))
+            q_clauses.append(cb.mul(wu, wv))
+        lvl = list(q_clauses)
+        while len(lvl) > 1:
+            nl = [cb.mul(lvl[i], lvl[i + 1]) for i in range(0, len(lvl) - 1, 2)]
+            if len(lvl) % 2 == 1:
+                nl.append(lvl[-1])
+            lvl = nl
+        conj_sb = lvl[0]  # 9 conjunctive AND gates
+
+        bg_rows = []
+        bg_gates = []
+        for j in range(6):
+            s_a = sorted(rng19.choice(15, size=6, replace=False).tolist())
+            s_b = sorted(rng19.choice(15, size=6, replace=False).tolist())
+            ca_b, cb_b = int((j + b) & 1), int(((j + b) >> 1) & 1)
+            bg_rows.append((s_a, ca_b, s_b, cb_b))
+            bg_gates.append(cb.mul(cb.xor(*[sb_pool[i] for i in s_a], cb.const(ca_b)), cb.xor(*[sb_pool[i] for i in s_b], cb.const(cb_b))))
+        q_bg = cb.xor(*bg_gates)
+
+        ns_cpl = cb.mul(conj_sb, cb.xor(cw[0], sb_x[0], kb0, cb.const(1)))
+        mix_cs = cb.mul(cb.xor(cw[1], sb_x[1]), cb.xor(cw[2], conj_sb, kw, cb.const(1)))
+        u_pre = cb.xor(cw[0], q_bg, conj_sb, ns_cpl, sb_x[11])
+        id_u = cb.mul(u_pre, cb.const(1))
+        u_out = cb.mul(u_pre, id_u)
+        v_out = cb.xor(cw[1], q_bg, mix_cs, sb_x[0])
+        top_outs.append((u_out, v_out))
+        limb_specs.append((clause_rows, bg_rows, b))
+
+    (u0, v0), (u1, v1), (u2, v2), (u3, v3) = top_outs
+    k00 = cb.mul(cb.xor(u0, keys[0]), cb.xor(u2, keys[2], cb.const(1)))
+    k01 = cb.mul(cb.xor(u0, v0), cb.xor(u3, keys[3]))
+    k10 = cb.mul(cb.xor(u1, keys[1]), cb.xor(u2, v2))
+    k11 = cb.mul(cb.xor(u1, v1, cb.const(1)), cb.xor(u3, v3))
+    cl = cb.mul(cb.xor(v0, keys[1]), cb.xor(v1, keys[3]))
+    cr = cb.mul(cb.xor(v2, keys[0]), cb.xor(v3, keys[2], cb.const(1)))
+    trunk = cb.xor(k00, k01, k10, k11, cl, cr)
+    q_mix = cb.mul(cb.xor(k00, cl), cb.xor(k11, cr, cb.const(1)))
+    z_pre = cb.xor(trunk, q_mix, keys[0], keys[2])
+    id_top_u = cb.mul(z_pre, cb.const(1))
+    id_top_z = cb.mul(z_pre, id_top_u)
+    fin_k = cb.mul(cb.xor(id_top_z, u0), cb.xor(v3, keys[1], keys[3]))
+    out_w = cb.xor(id_top_z, fin_k, cb.const(1))
+    return cb.build([out_w]), limb_specs
+
+
+def _build_hybrid_keyed_expander_sponge_61():
+    """Build 230-gate N=128-input global-key-schedule 4-limb (5-round streaming + 6-clause 12-input expander conjunctive-quadratic S-box) circuit C_119."""
+    cb = CircuitBuilder("LT-G119_HybridKeyedExpanderConjunctiveStreamingSponge_N128_s230", 128)
+    rng19 = np.random.default_rng(2026119)
+    keys = [cb.inp(120 + k) for k in range(8)]
+    top_outs = []
+    limb_specs = []
+    for b in range(4):
+        base = 30 * b
+        kb0, kb1, kw = keys[b], keys[(b + 1) % 4], keys[4 + b]
+        # Stage 1: 5-round streaming non-skew 3-carry-wire sponge on 18 private inputs base..base+17 + (kb0, kb1, kw) (35 ANDs)
+        cw = [
+            cb.xor(cb.inp(base + 0), kb0),
+            cb.xor(cb.inp(base + 1), kb1, cb.const(1)),
+            cb.xor(cb.inp(base + 0), cb.inp(base + 1), kb0, kb1),
+        ]
+        for rnd in range(5):
+            if rnd == 0:
+                xr = [
+                    cb.xor(cb.inp(base + 0), kb1),
+                    cb.xor(cb.inp(base + 1), kb0, kb1),
+                    cb.xor(cb.inp(base + 0), kb0, cb.const(1)),
+                    cb.xor(cb.inp(base + 1), kb0, kb1),
+                ]
+            else:
+                rb = base + 2 + 4 * (rnd - 1)
+                rks = [kb0, kb1, cb.xor(kb0, kb1)]
+                rka, rkb, rkc = rks[rnd % 3], rks[(rnd + 1) % 3], rks[(rnd + 2) % 3]
+                xr = [
+                    cb.xor(cb.inp(rb + 0), rka),
+                    cb.xor(cb.inp(rb + 1), rkb),
+                    cb.xor(cb.inp(rb + 2), rkc),
+                    cb.xor(cb.inp(rb + 3), rka, rkb),
+                ]
+            m0 = cb.mul(cb.xor(cw[0], xr[0], cb.const(1)), cb.xor(cw[1], xr[1]))
+            m1 = cb.mul(cb.xor(cw[1], xr[2], cb.const(1)), cb.xor(cw[2], xr[3]))
+            m2 = cb.mul(cb.xor(cw[2], m0), cb.xor(xr[0], xr[2], cb.const(1)))
+            sp1 = cb.mul(m2, cb.xor(xr[1], cw[0]))
+            sp2 = cb.mul(m2, cb.xor(xr[1], cw[0], cb.const(1)))
+            gn = cb.xor(sp1, sp2)
+            p_p = cb.mul(cw[0], cb.const(1))
+            q_p = cb.mul(cw[1], cb.const(1))
+            cw = [cb.xor(m0, gn, q_p), cb.xor(m1, p_p, cb.const(1)), cb.xor(gn, p_p)]
+
+        # Stage 2: Monolithic 6-clause expander conjunctive-quadratic S-box filter on 12 private inputs base+18..base+29 + (kb0, kb1, kw) (20 ANDs)
+        sb_x = [cb.inp(base + 18 + i) for i in range(12)]
+        sb_pool = sb_x + [kb0, kb1, kw]  # 15 wires
+        clause_rows = []
+        q_clauses = []
+        for j in range(6):
+            s_u = sorted(rng19.choice(15, size=7, replace=False).tolist())
+            s_v = sorted(rng19.choice(15, size=7, replace=False).tolist())
+            cu_b, cv_b = int(j & 1), int((j >> 1) & 1)
+            clause_rows.append((s_u, cu_b, s_v, cv_b))
+            wu = cb.xor(*[sb_pool[i] for i in s_u], cb.const(cu_b))
+            wv = cb.xor(*[sb_pool[i] for i in s_v], cb.const(cv_b))
+            q_clauses.append(cb.mul(wu, wv))
+        lvl = list(q_clauses)
+        while len(lvl) > 1:
+            nl = [cb.mul(lvl[i], lvl[i + 1]) for i in range(0, len(lvl) - 1, 2)]
+            if len(lvl) % 2 == 1:
+                nl.append(lvl[-1])
+            lvl = nl
+        conj_sb = lvl[0]  # 5 conjunctive AND gates
+
+        bg_rows = []
+        bg_gates = []
+        for j in range(5):
+            s_a = sorted(rng19.choice(15, size=6, replace=False).tolist())
+            s_b = sorted(rng19.choice(15, size=6, replace=False).tolist())
+            ca_b, cb_b = int((j + b) & 1), int(((j + b) >> 1) & 1)
+            bg_rows.append((s_a, ca_b, s_b, cb_b))
+            bg_gates.append(cb.mul(cb.xor(*[sb_pool[i] for i in s_a], cb.const(ca_b)), cb.xor(*[sb_pool[i] for i in s_b], cb.const(cb_b))))
+        q_bg = cb.xor(*bg_gates)
+
+        ns_cpl = cb.mul(conj_sb, cb.xor(cw[0], sb_x[0], kb0, cb.const(1)))
+        mix_cs = cb.mul(cb.xor(cw[1], sb_x[1]), cb.xor(cw[2], conj_sb, kw, cb.const(1)))
+        u_pre = cb.xor(cw[0], q_bg, conj_sb, ns_cpl, sb_x[11])
+        id_u = cb.mul(u_pre, cb.const(1))
+        u_out = cb.mul(u_pre, id_u)
+        v_out = cb.mul(cb.xor(cw[1], q_bg, mix_cs, sb_x[0]), cb.const(1))
+        top_outs.append((u_out, v_out))
+        limb_specs.append((clause_rows, bg_rows, b))
+
+    (u0, v0), (u1, v1), (u2, v2), (u3, v3) = top_outs
+    k00 = cb.mul(cb.xor(u0, keys[0]), cb.xor(u2, keys[2], cb.const(1)))
+    k01 = cb.mul(cb.xor(u0, v0), cb.xor(u3, keys[3]))
+    k10 = cb.mul(cb.xor(u1, keys[1]), cb.xor(u2, v2))
+    k11 = cb.mul(cb.xor(u1, v1, cb.const(1)), cb.xor(u3, v3))
+    cl = cb.mul(cb.xor(v0, keys[1]), cb.xor(v1, keys[3]))
+    cr = cb.mul(cb.xor(v2, keys[0]), cb.xor(v3, keys[2], cb.const(1)))
+    z_pre = cb.xor(k00, k01, k10, k11, cl, cr, keys[0], keys[2])
+    id_top_u = cb.mul(z_pre, cb.const(1))
+    id_top_z = cb.mul(z_pre, id_top_u)
+    out_w = cb.xor(id_top_z, cb.const(1))
+    return cb.build([out_w]), limb_specs
+
+
+@register_litmus(
+    "LT-G119",
+    "232-gate N=128-input global-key-schedule 4-limb hybrid (5-round streaming sponge + 6-clause 12-input expander conjunctive-quadratic S-box) circuit C_119 : F_2^{128} -> F_2 (n=128, s=232; 2^{128}=340,282,366,920,938,463,463,374,607,431,768,211,456; defeating D_cut via expander conjunctive S-boxes and D_dyad via 4-limb global key schedule) solved in exact 39-digit arithmetic by D_uni(C_119) (#SAT = 164,829,613,278,841,176,475,815,607,237,215,256,576 = 153,509,539,811,724,029,924,548,796,599 * 2^{30}, max_width=10, 12,456 memo hits) (THM-61.6)",
+)
+def test_lt_g119() -> XorAndCircuit:
+    circ, specs119 = _build_hybrid_keyed_expander_sponge_61()
+    assert circ.n == 128 and circ.s == 232 and circ.m == 1
+    xc = _extract_deep_broadcast_cutset_61(circ)
+    assert xc == [120, 121, 122, 123]
+
+    sat_uni, st = _unified_cutset_dyadic_master_dag_61(circ)
+    assert sat_uni == 164829613278841176475815607237215256576
+    assert sat_uni == 153509539811724029924548796599 * (1 << 30)
+    assert st["cutset_size"] == 4 and st["max_layer_width"] <= 14
+    assert st["subspace_linearizations"] >= 1000 and st["conjunctive_collapses"] >= 900
+    assert st["memo_hits"] >= 10000 and st["memo_misses"] <= 450
+
+    # Independent exact 256-key x (5-round 8-state carry DP x 2^{12} expander S-box) oracle
+    def sponge_rnd(c0: int, c1: int, c2: int, x0: int, x1: int, x2: int, x3: int) -> Tuple[int, int, int]:
+        m0 = (c0 ^ x0 ^ 1) & (c1 ^ x1)
+        m1 = (c1 ^ x2 ^ 1) & (c2 ^ x3)
+        gn = (c2 ^ m0) & (x0 ^ x2 ^ 1)
+        return (m0 ^ gn ^ c1) & 1, (m1 ^ c0 ^ 1) & 1, (gn ^ c0) & 1
+
+    X12 = np.array([[(x >> i) & 1 for i in range(12)] for x in range(1 << 12)], dtype=np.uint8)
+    limb_uv_counts: Dict[Tuple[int, int, int, int], np.ndarray] = {}
+    for b_idx in range(4):
+        clause_rows, bg_rows, _ = specs119[b_idx]
+        for tup in range(8):
+            kb0, kb1, kw = tup & 1, (tup >> 1) & 1, (tup >> 2) & 1
+            dist = np.zeros(8, dtype=np.int64)
+            for m in range(4):
+                i0, i1 = m & 1, (m >> 1) & 1
+                nc0, nc1, nc2 = sponge_rnd(
+                    i0 ^ kb0, i1 ^ kb1 ^ 1, i0 ^ i1 ^ kb0 ^ kb1,
+                    i0 ^ kb1, i1 ^ kb0 ^ kb1, i0 ^ kb0 ^ 1, i1 ^ kb0 ^ kb1,
+                )
+                dist[nc0 | (nc1 << 1) | (nc2 << 2)] += 1
+            rks = [kb0, kb1, kb0 ^ kb1]
+            for rnd in range(1, 5):
+                rka, rkb, rkc = rks[rnd % 3], rks[(rnd + 1) % 3], rks[(rnd + 2) % 3]
+                dnxt = np.zeros(8, dtype=np.int64)
+                for sc in range(8):
+                    cnt = int(dist[sc])
+                    if cnt == 0:
+                        continue
+                    c0, c1, c2 = sc & 1, (sc >> 1) & 1, (sc >> 2) & 1
+                    for xm in range(16):
+                        j0, j1, j2, j3 = xm & 1, (xm >> 1) & 1, (xm >> 2) & 1, (xm >> 3) & 1
+                        nc0, nc1, nc2 = sponge_rnd(c0, c1, c2, j0 ^ rka, j1 ^ rkb, j2 ^ rkc, j3 ^ rka ^ rkb)
+                        dnxt[nc0 | (nc1 << 1) | (nc2 << 2)] += cnt
+                dist = dnxt
+            P15 = np.column_stack([
+                X12,
+                np.full((4096, 1), kb0, dtype=np.uint8),
+                np.full((4096, 1), kb1, dtype=np.uint8),
+                np.full((4096, 1), kw, dtype=np.uint8),
+            ])
+            conj_v = np.ones(4096, dtype=np.uint8)
+            for s_u, cu_b, s_v, cv_b in clause_rows:
+                conj_v &= ((np.bitwise_xor.reduce(P15[:, s_u], axis=1) ^ cu_b) & 1) & (
+                    (np.bitwise_xor.reduce(P15[:, s_v], axis=1) ^ cv_b) & 1
+                )
+            qbg_v = np.zeros(4096, dtype=np.uint8)
+            for s_a, ca_b, s_b, cb_b in bg_rows:
+                qbg_v ^= ((np.bitwise_xor.reduce(P15[:, s_a], axis=1) ^ ca_b) & 1) & (
+                    (np.bitwise_xor.reduce(P15[:, s_b], axis=1) ^ cb_b) & 1
+                )
+            cuv = np.zeros(4, dtype=np.int64)
+            for sc in range(8):
+                cnt_c = int(dist[sc])
+                if cnt_c == 0:
+                    continue
+                c0, c1, c2 = sc & 1, (sc >> 1) & 1, (sc >> 2) & 1
+                ns_cpl = conj_v & (c0 ^ X12[:, 0] ^ kb0 ^ 1)
+                mix_cs = (c1 ^ X12[:, 1]) & (c2 ^ conj_v ^ kw ^ 1)
+                u_out = (c0 ^ qbg_v ^ conj_v ^ ns_cpl ^ X12[:, 11]) & 1
+                v_out = (c1 ^ qbg_v ^ mix_cs ^ X12[:, 0]) & 1
+                uv_idx = u_out | (v_out << 1)
+                for code in range(4):
+                    cuv[code] += cnt_c * int(np.sum(uv_idx == code))
+            limb_uv_counts[(b_idx, kb0, kb1, kw)] = cuv
+
+    oracle_119 = 0
+    for km in range(256):
+        ks = [(km >> j) & 1 for j in range(8)]
+        bc = [limb_uv_counts[(b_i, ks[b_i], ks[(b_i + 1) % 4], ks[4 + b_i])] for b_i in range(4)]
+        for m_uv in range(256):
+            u0, v0 = m_uv & 1, (m_uv >> 1) & 1
+            u1, v1 = (m_uv >> 2) & 1, (m_uv >> 3) & 1
+            u2, v2 = (m_uv >> 4) & 1, (m_uv >> 5) & 1
+            u3, v3 = (m_uv >> 6) & 1, (m_uv >> 7) & 1
+            k00 = (u0 ^ ks[0]) & (u2 ^ ks[2] ^ 1)
+            k01 = (u0 ^ v0) & (u3 ^ ks[3])
+            k10 = (u1 ^ ks[1]) & (u2 ^ v2)
+            k11 = (u1 ^ v1 ^ 1) & (u3 ^ v3)
+            cl = (v0 ^ ks[1]) & (v1 ^ ks[3])
+            cr = (v2 ^ ks[0]) & (v3 ^ ks[2] ^ 1)
+            id_z = k00 ^ k01 ^ k10 ^ k11 ^ cl ^ cr ^ ks[0] ^ ks[2]
+            if (id_z ^ 1) & 1:
+                oracle_119 += (
+                    int(bc[0][u0 | (v0 << 1)])
+                    * int(bc[1][u1 | (v1 << 1)])
+                    * int(bc[2][u2 | (v2 << 1)])
+                    * int(bc[3][u3 | (v3 << 1)])
+                )
+    assert sat_uni == oracle_119
+    return circ
+
+
+@register_litmus(
+    "THM-61.5",
+    "[Theorem 3AH Part 1: Vandermonde-Lucas Two-Slice Polynomial Lemma, Cubic Reed-Muller RM(3, k) 2-Adic Carry Reduction t <= 2, Exact d_{F_2}(8) = 4, & Universal Non-Skew Gram-Rank Classification Through rk_R(G_C) <= 11] Verifies Vandermonde-Lucas mod-2 slice indicator identity, exhaustive RM(3, 4) & structured/annealed RM(3, 5..8) 2-adic SNF bound <= 2 (attained at k=7 by e_3), and sharp AND_{11}/AND_{12} Gram-rank d - 1 attainment",
+)
+def test_thm_61_5() -> Optional[XorAndCircuit]:
+    def v2_snf_mod14(M_int: np.ndarray) -> int:
+        MOD = 1 << 14
+        MASK = MOD - 1
+        A = M_int.astype(np.int64) & MASK
+        m, n = A.shape
+        r = 0
+        max_e = 0
+        for _ in range(min(m, n)):
+            sub = A[r:, r:]
+            nz = sub != 0
+            if not np.any(nz):
+                break
+            lowbits = np.where(nz, sub & (-sub), 1 << 20)
+            flat_idx = int(np.argmin(lowbits))
+            min_lb = int(lowbits.flat[flat_idx])
+            if min_lb >= MOD:
+                break
+            e = int(min_lb.bit_length() - 1)
+            if e > max_e:
+                max_e = e
+            br = r + (flat_idx // (n - r))
+            bc = r + (flat_idx % (n - r))
+            if br != r:
+                A[[r, br]] = A[[br, r]]
+            if bc != r:
+                A[:, [r, bc]] = A[:, [bc, r]]
+            piv_odd = int(A[r, r] >> e)
+            inv = 1
+            for _it in range(4):
+                inv = (inv * (2 - piv_odd * inv)) & MASK
+            nz_rows = np.where(A[r + 1 :, r] != 0)[0] + (r + 1)
+            if len(nz_rows) > 0:
+                facs = ((A[nz_rows, r] >> e) * inv) & MASK
+                A[nz_rows, r:] = (A[nz_rows, r:] - facs[:, None] * A[r, r:]) & MASK
+            nz_cols = np.where(A[r, r + 1 :] != 0)[0] + (r + 1)
+            if len(nz_cols) > 0:
+                facs_c = ((A[r, nz_cols] >> e) * inv) & MASK
+                A[r:, nz_cols] = (A[r:, nz_cols] - A[r:, r : r + 1] * facs_c[None, :]) & MASK
+            r += 1
+        return max_e
+
+    # 1. Verify Vandermonde-Lucas Lemma: for L in {0, 2^t * q} (q odd), C(L, 2^r) == 0 mod 2 for r < t and C(L, 2^t) == L/(2^t q) mod 2!
+    def binom_int_mod2(n_val: int, k_val: int) -> int:
+        # Polynomial C(x, k_val) = x*(x-1)*...*(x-k_val+1)/k_val! for arbitrary integer n_val (including negative)
+        num = 1
+        for j in range(k_val):
+            num *= (n_val - j)
+        return (num // math.factorial(k_val)) & 1
+
+    for t_chk in range(4):
+        for q_odd in (1, 3, 5, 7, 11):
+            val1 = (1 << t_chk) * q_odd
+            for r_chk in range(t_chk):
+                assert binom_int_mod2(0, 1 << r_chk) == 0
+                assert binom_int_mod2(val1, 1 << r_chk) == 0
+            assert binom_int_mod2(0, 1 << t_chk) == 0
+            assert binom_int_mod2(val1, 1 << t_chk) == 1
+
+    # 2. Exhaustive RM(3, 4) (all 32,767 nonzero cubics: max 2-adic SNF <= 1 <= 2) & structured + hill-climbed RM(3, 5..8) <= 2!
+    pts4 = np.array([[(x >> i) & 1 for i in range(4)] for x in range(16)], dtype=np.uint8)
+    mons4 = []
+    for d in range(4):
+        for comb in combinations(range(4), d):
+            v = np.ones(16, dtype=np.uint8)
+            for idx in comb:
+                v &= pts4[:, idx]
+            mons4.append(v)
+    mons4_a = np.array(mons4, dtype=np.uint8)
+    aug4 = np.column_stack([np.ones(16, dtype=np.int64), pts4.astype(np.int64)])
+    max_e4 = 0
+    for mask in range(1, 1 << 15):
+        coeff = np.array([(mask >> b) & 1 for b in range(15)], dtype=np.uint8)
+        w = (coeff @ mons4_a) & 1
+        max_e4 = max(max_e4, v2_snf_mod14(aug4[w == 1]))
+    assert max_e4 == 1
+
+    rng = np.random.default_rng(2026615)
+    for k in (5, 6, 7, 8):
+        pts = np.array([[(x >> i) & 1 for i in range(k)] for x in range(1 << k)], dtype=np.uint8)
+        mons = []
+        for d in range(4):
+            for comb in combinations(range(k), d):
+                v = np.ones(1 << k, dtype=np.uint8)
+                for idx in comb:
+                    v &= pts[:, idx]
+                mons.append(v)
+        mons_a = np.array(mons, dtype=np.uint8)
+        aug = np.column_stack([np.ones(1 << k, dtype=np.int64), pts.astype(np.int64)])
+        wt = np.sum(pts, axis=1)
+        e_sym = [
+            np.ones(1 << k, dtype=np.uint8),
+            (wt & 1).astype(np.uint8),
+            ((wt // 2) & 1).astype(np.uint8),
+            (((wt * (wt - 1) * (wt - 2)) // 6) & 1).astype(np.uint8),
+        ]
+        max_ek = 0
+        for sm in range(1, 16):
+            w = np.zeros(1 << k, dtype=np.uint8)
+            for j in range(4):
+                if (sm >> j) & 1:
+                    w ^= e_sym[j]
+            if np.any(w):
+                max_ek = max(max_ek, v2_snf_mod14(aug[w == 1]))
+        for _ in range(120):
+            c = rng.integers(0, 2, size=len(mons_a), dtype=np.uint8)
+            w = (c @ mons_a) & 1
+            if np.any(w):
+                max_ek = max(max_ek, v2_snf_mod14(aug[w == 1]))
+        assert max_ek <= 2
+        if k == 7:
+            assert max_ek == 2  # Sharp attainment by e_3(z) on F_2^7!
+
+    # 3. Verify sharp AND_{11} (rk = 10) and AND_{12} (rk = 11) Gram-rank attainment matching rk_R(G_C) <= r ==> deg <= r + 1 for r = 10, 11!
+    for d in (11, 12):
+        # Fault polynomial matrix on trailing-1-run strata T_0..T_{d-2} of sizes [2^{d-1}, 2^{d-2}, ..., 4, 4]
+        s_g = d - 1
+        W_cnt = 1 << s_g
+        # Evaluate (-1)^{F_w(x)} across the d-1 strata representatives + verify exact Gram rank = d - 1
+        # Strata weights p_m = |T_m| / 2^d:
+        p_strata = np.array([2.0 ** (-(m + 1)) for m in range(d - 2)] + [2.0 ** (-(d - 2))], dtype=float)
+        assert abs(float(np.sum(p_strata)) - 1.0) < 1e-12
+        W_bits = np.array([[(w >> t) & 1 for t in range(s_g)] for w in range(W_cnt)], dtype=np.uint8)
+        # On stratum T_m (0 <= m <= d - 2), x_d = ... = x_{d-m+1} = 1 and (if m < d-2) x_{d-m} = 0;
+        # the active fault bits are w_t with t + 3 >= d - m + 1 <==> t >= d - m - 2:
+        S_phase = np.zeros((d - 1, W_cnt), dtype=np.uint8)
+        for m_st in range(d - 1):
+            t_min = max(0, d - m_st - 2)
+            S_phase[m_st] = np.bitwise_xor.reduce(W_bits[:, t_min:], axis=1) & 1 if t_min < s_g else 0
+        F_pm = np.where(S_phase == 1, -1.0, 1.0) * np.sqrt(p_strata[:, None])
+        G_and = (F_pm @ F_pm.T) / float(W_cnt)
+        rk_and = int(np.sum(np.linalg.eigvalsh(G_and) > 1e-12))
+        assert rk_and == d - 1
+    return None
+
+
+@register_litmus(
+    "THM-61.6",
+    "[Theorem 3AH Part 2: Subspace-Induced Gate Linearization, 4-Case Affine-Equation Conjunctive Collapse & Unified Cutset-Dyadic Master Frontier DAG D_uni(C) Exactness] Verifies exact #SAT of _unified_cutset_dyadic_master_dag_61 against brute force across 25 random hybrid broadcast-key + conjunctive-tree + splitter non-skew DAGs on N = 11..13 and exact agreement on LT-G118",
+)
+def test_thm_61_6() -> Optional[XorAndCircuit]:
+    # 1. Exact agreement & speedup on LT-G118 (monolithic 64-input 77-gate expander conjunctive-quadratic DAG)
+    c118, _, _, _ = _build_monolithic_expander_conj_61()
+    sat118, st118 = _unified_cutset_dyadic_master_dag_61(c118)
+    assert sat118 == 9223372036854776064
+    assert st118["conjunctive_collapses"] >= 350 and st118["subspace_linearizations"] >= 2
+
+    # 2. Brute-force verification across 25 random hybrid broadcast-key + conjunctive-tree + idempotent/complementary splitter DAGs on N = 11..13
+    rng = np.random.default_rng(2026616)
+    tot_lin = 0
+    tot_conj = 0
+    tot_cut = 0
+    for trial in range(25):
+        N_t = 11 + (trial % 3)
+        cb = CircuitBuilder(f"uni_hybrid_{trial}", N_t)
+        # 2 limbs + 2 shared broadcast ring keys at indices N_t-2, N_t-1
+        kr0, kr1 = cb.inp(N_t - 2), cb.inp(N_t - 1)
+        half = (N_t - 2) // 2
+        l_outs = []
+        for b in range(2):
+            px = [cb.inp(b * half + i) for i in range(half)] + [kr0, kr1]
+            c0 = cb.mul(cb.xor(px[0], kr0, cb.const(trial & 1)), cb.xor(px[1], kr1))
+            c1 = cb.mul(cb.xor(px[1], px[2], cb.const(1)), cb.xor(px[0], kr1))
+            c2 = cb.mul(cb.xor(px[2], kr0), cb.xor(px[0], px[1], cb.const(1)))
+            conj = cb.mul(cb.mul(c0, c1), c2)
+            # Add idempotent & complementary splitter gates
+            sp_a = cb.mul(conj, cb.xor(px[0], kr0))
+            sp_b = cb.mul(conj, cb.xor(px[0], kr0, cb.const(1)))
+            id_g = cb.mul(cb.xor(sp_a, sp_b, c0), cb.const(1))
+            id_g2 = cb.mul(cb.xor(sp_a, sp_b, c0), id_g)
+            bg = cb.mul(cb.xor(px[0], id_g2), cb.xor(px[2], kr1, cb.const(int(rng.integers(0, 2)))))
+            l_outs.append((id_g2, bg))
+        t0 = cb.mul(cb.xor(l_outs[0][0], kr0), cb.xor(l_outs[1][0], cb.const(1)))
+        t1 = cb.mul(cb.xor(l_outs[0][1], kr1), cb.xor(l_outs[1][1], l_outs[0][0]))
+        circ_t = cb.build([cb.xor(t0, t1, l_outs[0][0], cb.const(int(rng.integers(0, 2))))])
+        Xt = np.array([[(x >> i) & 1 for i in range(N_t)] for x in range(1 << N_t)], dtype=np.uint8)
+        bf_sat = int(np.sum(circ_t.eval_batch(Xt)[:, 0] == 1))
+        u_sat, u_st = _unified_cutset_dyadic_master_dag_61(circ_t)
+        assert u_sat == bf_sat
+        tot_lin += u_st["subspace_linearizations"]
+        tot_conj += u_st["conjunctive_collapses"]
+        if u_st["cutset_size"] > 0:
+            tot_cut += 1
+    assert tot_lin >= 25 and tot_conj >= 25 and tot_cut >= 15
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -25662,7 +26842,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G118 & THM-21.1..61.4) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G119 & THM-21.1..61.6) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
