@@ -6,9 +6,13 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.R
 noncomputable section
 set_option autoImplicit false
 open Matrix Set MeasureTheory MeasureTheory.Measure NumberField Topology Filter
-open scoped Classical ENNReal Pointwise
+open scoped Classical BigOperators ENNReal Pointwise
 open TruthMines.Core.MeasureTheory.InverseCoset
+open TruthMines.Core.MeasureTheory.DiscreteQuotient
 open TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
+open TruthMines.Core.NumberTheory.Automorphic.PatternUnipotent
+open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
@@ -310,6 +314,152 @@ theorem quotientConvolution_rapid (hn : 0<n)
         (pow_nonneg (quotientGLHeight_pos _).le _) (le_max_left _ _)⟩
     · obtain ⟨B,_,hB⟩ := quotientConvolution_rapid_higher (Nat.pos_of_ne_zero hr) μ T m
       exact ⟨B*‖x‖,hB x hx⟩
+
+private theorem integrable_quotientConvolution (T : RestrictedGLTest n K)
+    (x : normOneL2 n μ) (q : Q) :
+    Integrable (fun h : G=>T.eval h.val*x (h⁻¹ • q)) μ := by
+  obtain ⟨g,rfl⟩ := inverseCoset_surj H q
+  let A : Set G := {g}
+  let C := A*T.normOneSupport
+  have hC : IsCompact C := isCompact_singleton.mul T.isCompact_normOneSupport
+  have hI := (integrable_indicator_iff hC.measurableSet).mpr (integrable_kernel μ T x hC g)
+  have hK : Integrable (kernelIntegrand μ T x g) μ := by
+    apply hI.congr
+    filter_upwards [] with h
+    by_cases hh : h∈C
+    · rw [indicator_of_mem hh]
+    · rw [indicator_of_notMem hh,kernel_zero_outside μ T x (mem_singleton g) hh]
+  have h := (measurePreserving_mul_left μ g).integrable_comp_of_integrable hK
+  simpa only [Function.comp_def,kernelIntegrand,Subgroup.coe_mul,inv_mul_cancel_left,inverseCoset_mul] using h
+
+/-- The same rapid decrease theorem for the compact smooth test space
+presented as finite linear combinations of restricted tensor tests. The
+left side is the integral against the actual sum of test functions. -/
+theorem quotientConvolution_finiteSum_rapid {ι : Type*} (hn : 0<n)
+    (S : Finset ι) (a : ι→ℂ) (T : ι→RestrictedGLTest n K)
+    (x : normOneL2 n μ) (hx : x∈cuspidalHilbertSubmodule μ) :
+    let F := fun q : Q=>∫ h : G,(∑ i∈S,a i*(T i).eval h.val)*x (h⁻¹ • q) ∂μ
+    Continuous F ∧ ∀ m : ℕ,∃ B : ℝ,∀ g : G,‖F (π g)‖*quotientGLHeight g.val^m≤B := by
+  dsimp only
+  have he (q : Q) : (∫ h : G,(∑ i∈S,a i*(T i).eval h.val)*x (h⁻¹ • q) ∂μ)=
+      ∑ i∈S,a i*quotientConvolution μ (T i) x q := by
+    simp_rw [Finset.sum_mul,mul_assoc]
+    rw [integral_finsetSum S (fun i _=>(integrable_quotientConvolution μ (T i) x q).const_mul _)]
+    simp_rw [integral_const_mul,quotientConvolution]
+  simp_rw [he]
+  refine ⟨continuous_finsetSum _ (fun i _=>continuous_const.mul (continuous_quotientConvolution μ (T i) x)),?_⟩
+  intro m
+  choose B hB using fun i=>(quotientConvolution_rapid μ hn (T i) x hx).2 m
+  refine ⟨∑ i∈S,‖a i‖*B i,fun g=>?_⟩
+  have hH := pow_nonneg (quotientGLHeight_pos g.val).le m
+  calc
+    _ ≤ (∑ i∈S,‖a i*quotientConvolution μ (T i) x (π g)‖)*quotientGLHeight g.val^m :=
+      mul_le_mul_of_nonneg_right (norm_sum_le _ _) hH
+    _ ≤ _ := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_le_sum
+      intro i _
+      rw [norm_mul,mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hB i g) (norm_nonneg _)
+
+/-- Feed the smoothed vector into the existing global Rankin--Selberg
+integrals with all height moments, not an extra moment hypothesis. -/
+def GlobalRapidInput.ofClosedCuspConvolution (hn : 0<n) (T : RestrictedGLTest n K)
+    (x : normOneL2 n μ) (hx : x∈cuspidalHilbertSubmodule μ) : GlobalRapidInput μ := by
+  let F := quotientConvolution μ T x
+  let φ : AdelicGL n K→ℂ := fun g=>F (π (normOneProjection hn g))
+  obtain ⟨hc,hdecay⟩ := quotientConvolution_rapid μ hn T x hx
+  have he (g : G) : φ g.val=F (π g) := by dsimp only [φ];rw [normOneProjection_normOne]
+  have hcont : Continuous (fun g : G=>φ g.val) := (hc.comp (continuous_inverseCoset H)).congr (fun g=>(he g).symm)
+  refine ⟨φ,hcont,?_,?_⟩
+  · intro γ g
+    let u := rationalNormOneGL n K γ
+    have hu : normOneProjection hn (rationalGL n K γ)=u := normOneProjection_normOne hn u
+    dsimp only [φ]
+    rw [map_mul,hu,inverseCoset_subgroup_mul H ⟨u,γ,rfl⟩]
+  · obtain ⟨B,hB⟩ := hdecay 0
+    have hL : Integrable F ν := by
+      apply Integrable.mono' (integrable_const B) hc.aestronglyMeasurable
+      filter_upwards [] with q
+      obtain ⟨g,rfl⟩ := inverseCoset_surj H q
+      simpa only [pow_zero,mul_one] using hB g
+    change Integrable F ((μ.restrict (exactDomain H)).map π) at hL
+    have hI := (integrable_map_measure hc.aestronglyMeasurable
+      (measurable_inverseCoset H).aemeasurable).mp hL
+    apply hasQuotientHeightMoments_of_pointwise_decay μ φ hcont
+    · simpa only [IntegrableOn,Function.comp_def,he] using hI
+    · simpa only [he] using hdecay
+
+set_option maxHeartbeats 1000000 in
+/-- The full real-split-center-invariant lift of the convolution of a vector
+in the closed cusp space is genuinely cuspidal. Compact parabolic quotient
+integration commutes with the limit from the dense space of cusp forms. -/
+theorem closedCuspConvolution_cuspidal (hn : 0<n)
+    (T : RestrictedGLTest n K) (x : normOneL2 n μ) (hx : x∈cuspidalHilbertSubmodule μ) :
+    IsCuspidalAutomorphicFunction
+      (fun g=>quotientConvolution μ T x (π (normOneProjection hn g))) := by
+  let F := quotientConvolution μ T x
+  let φ : AdelicGL n K→ℂ := fun g=>F (π (normOneProjection hn g))
+  have hc : Continuous φ := (continuous_quotientConvolution μ T x).comp
+    ((continuous_inverseCoset H).comp (continuous_normOneProjection hn))
+  have hleft : IsLeftRationalGLInvariant φ := by
+    intro γ g
+    let u := rationalNormOneGL n K γ
+    have hu : normOneProjection hn (rationalGL n K γ)=u := normOneProjection_normOne hn u
+    dsimp only [φ]
+    rw [map_mul,hu,inverseCoset_subgroup_mul H ⟨u,γ,rfl⟩]
+  apply (isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero hc hleft).mpr
+  intro p hp1 hpn g
+  let pat := maximalParabolicPattern n p
+  let U := pat.grp (Adele K)
+  let D := fundamentalDomain pat K
+  let νU := (adelicHaar pat K).restrict D
+  obtain ⟨C,hC,hsub⟩ := fundamentalDomain_subset_compact (K:=K) pat
+  letI : IsFiniteMeasure νU := ⟨by
+    rw [Measure.restrict_apply_univ]
+    exact (measure_mono hsub).trans_lt hC.measure_lt_top⟩
+  let y (u : U) : G := normOneProjection hn (u.val*g)
+  have hy : Continuous y := (continuous_normOneProjection hn).comp
+    (continuous_subtype_val.mul continuous_const)
+  have huv (u : U) : (y u).val=u.val*(normOneProjection hn g).val := by
+    have hdu : determinantModulus n K u.val=1 := by
+      change unitModule K (Gn.det u.val)=1
+      rw [show Gn.det u.val=1 from Units.ext u.property.det,map_one]
+    let v : G := ⟨u.val,hdu⟩
+    change (normOneProjection hn (v.val*g)).val=_
+    rw [map_mul,normOneProjection_normOne]
+    rfl
+  let A := y '' C
+  obtain ⟨B,hB,hbound⟩ := kernel_bound_on_compact μ T (hC.image hy)
+  change x∈closure (LinearMap.range (cuspToL2 μ) : Set _) at hx
+  obtain ⟨w,hw,hw'⟩ := mem_closure_iff_seq_limit.mp hx
+  choose f hf using hw
+  obtain ⟨L,hL⟩ := (Metric.isBounded_range_of_tendsto w hw').exists_norm_le
+  let J (i : ℕ) (u : U) := quotientConvolution μ T (w i) (π (y u))
+  have hzero (i : ℕ) : (∫ u,J i u ∂νU)=0 := by
+    have he (u : U) : J i u=cuspConvolution μ T (f i).val.val
+        (u.val*(normOneProjection hn g).val) := by
+      change quotientConvolution μ T (w i) (π (y u))=_
+      rw [←hf i,quotientConvolution_cuspToL2,huv]
+    simp_rw [he]
+    exact (cuspConvolution_cuspidal μ T (f i).val.property).maximalConstantTerm_eq_zero
+      hp1 hpn _
+  have hlim : Tendsto (fun i=>∫ u,J i u ∂νU) atTop (𝓝 (∫ u,φ (u.val*g) ∂νU)) := by
+    apply tendsto_integral_of_dominated_convergence (fun _=>B*L)
+    · intro i
+      exact ((continuous_quotientConvolution μ T (w i)).comp
+        ((continuous_inverseCoset H).comp hy)).aestronglyMeasurable
+    · exact integrable_const _
+    · intro i
+      filter_upwards [ae_restrict_mem (measurableSet_fundamentalDomain pat K)] with u hu
+      exact (hbound (w i) (y u) ⟨u,hsub hu,rfl⟩).trans
+        (mul_le_mul_of_nonneg_left (hL (w i) ⟨i,rfl⟩) hB)
+    · filter_upwards [] with u
+      exact ((continuous_quotientConvolution_input μ T (π (y u))).tendsto x).comp hw'
+  simp_rw [hzero] at hlim
+  change (∫ u,φ (u.val*g) ∂νU)=0
+  exact tendsto_nhds_unique hlim tendsto_const_nhds
+
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
