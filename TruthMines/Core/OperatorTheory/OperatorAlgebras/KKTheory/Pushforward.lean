@@ -20,8 +20,8 @@ This file develops the module-theoretic operations needed for Kasparov's `KK`-gr
 (Kasparov 1980 / Blackadar Ch. VIII / Jensen–Thomsen Ch. 1–2):
 
 * **σ-unital C*-algebras** `IsSigmaUnital B` (defined as `CountablyGenerated B B`), holding
-  automatically for all unital C*-algebras, all separable C*-algebras, and `C(α, B)` for compact
-  `α`.
+  automatically for all unital C*-algebras, all separable C*-algebras, and `C(unitInterval, B)`
+  when `B` is σ-unital (`isSigmaUnital_continuousMap`).
 * **Pushforward** `Pushforward B B' E ψ` (`E ⊗_ψ B'`) along any non-unital `⋆`-homomorphism
   `ψ : B →⋆ₙₐ[ℂ] B'`, preserving completeness, countable generation
   (`countablyGenerated_pushforward` when `IsSigmaUnital B'`), adjointable operators

@@ -24,7 +24,8 @@ Building directly on Mathlib's `CStarModule`, this file develops right Hilbert `
   and the `CStarAlgebra` structure on `Adjointable B E E`.
 * Unitary equivalences `AdjointableEquiv B E F` (`E ≃_u F`).
 * The standard finite module `StdFinite n B := WithCStarModule (Bᵐᵒᵖ) (Fin n → Bᵐᵒᵖ)` and the standard
-  countably generated Hilbert `B`-module `StdHilbert B` (`ℓ²(ℕ, B)`), with coordinate embeddings
+  right Hilbert `B`-module `StdHilbert B` (`ℓ²(ℕ, B)`, countably generated when `B` is σ-unital),
+  with coordinate embeddings
   `stdSingle`, finite-rank projections `stdProj`, `stdHilbertAddEquiv`, and completeness.
 * Positivity of Gram matrices in `CStarMatrix (Fin n) (Fin n) B` and the positivity criterion
   `innerR_nonneg_of_nonneg` for adjointable operators.
@@ -1090,7 +1091,7 @@ lemma sqrt_norm_sum_star_add_le {ι : Type*} (s : Finset ι) (f g : ι → B) :
   rw [hsum, hnorm (fun i => f i + g i), hnorm f, hnorm g] at h
   exact h
 
-/-- The standard countably generated right Hilbert `B`-module
+/-- The standard right Hilbert `B`-module (countably generated when `B` is σ-unital)
 `ℋ_B = ℓ²(ℕ, B) = { f : ℕ → B | Summable (fun n => star (f n) * f n) }` (Lance Ch. 1). -/
 structure StdHilbert where
   seq : ℕ → B

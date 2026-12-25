@@ -11,11 +11,12 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.Suspe
 # The Classical Comparison Isomorphism `KK(ℂ, B) ≅ K₀(B)`
 
 This file establishes the classical isomorphism `KK(ℂ, B) ≃+ K₀(B)` for every σ-unital
-$C^*$-algebra $B$ (Kasparov 1980; Blackadar §17.5.5; Jensen–Thomsen Ch. 2), connecting directly
-to `CStarKTheory.K0` and `CStarKTheory.K1.indexMap`:
+$C^*$-algebra $B$ (Kasparov 1980; Blackadar, Corollary 18.5.4 and Theorem 18.5.3; Jensen–Thomsen Ch. 2),
+connecting directly to `CStarKTheory.K0` and `CStarKTheory.K1.indexMap`:
 
-- `CStarDouble` and `diffK0`: the difference-element class $[p, q]_0 \in K_0(I)$ for projections
-  $p, q \in M_n(A)$ with $p - q \in M_n(I)$, constructed via `CStarKTheory.K0.splitExactEquiv`.
+- `DoubleAlg` and `diffK0`: the difference-element class $[p, q]_0 \in K_0(I)$ for projections
+  $p, q \in M_n(A)$ with $p - q \in M_n(I)$, constructed via `CStarKTheory.K0.halfExact` and
+  `CStarKTheory.K0.map_injective_of_splitExact`.
 - `unitizationMatAction`: the unital $*$-representation $M_n(B^+) \to \mathcal{L}_B(B^n)$ mapping
   $M_n(B)$ into $\mathcal{K}_B(B^n)$.
 - `fredholmIndex`: the $K_0(B)$-valued index of a Fredholm operator $S \in \mathcal{L}_B(E_0, E_1)$
@@ -324,73 +325,6 @@ private lemma isUnitary_partialIsom_left {R : Type*} [Ring R] [StarRing R]
 
 section Double
 
-/-- The double C*-algebra `D(A, I) = { (x, y) ∈ A × A | x - y ∈ range φ }` associated to an
-injective `*-`homomorphism `φ : I →⋆ₙₐ[ℂ] A`. -/
-def CStarDouble {I A : Type v} [NonUnitalCStarAlgebra I] [CStarAlgebra A]
-    (φ : I →⋆ₙₐ[ℂ] A) : Type v :=
-  { p : A × A // p.1 - p.2 ∈ Set.range φ }
-
-namespace CStarDouble
-
-variable {I A : Type v} [NonUnitalCStarAlgebra I] [CStarAlgebra A]
-  {φ : I →⋆ₙₐ[ℂ] A}
-
-lemma ext {p q : CStarDouble φ} (h1 : p.1.1 = q.1.1) (h2 : p.1.2 = q.1.2) : p = q :=
-  Subtype.ext (Prod.ext h1 h2)
-
-lemma isClosed_range_of_injective (hφ : Function.Injective φ) :
-    IsClosed (Set.range φ) := by
-  have hisom : Isometry φ := AddMonoidHomClass.isometry_of_norm φ
-    (NonUnitalStarAlgHom.norm_map φ hφ)
-  exact hisom.isClosedEmbedding.isClosed_range
-
-instance : Zero (CStarDouble φ) := ⟨⟨(0, 0), 0, by simp⟩⟩
-instance : One (CStarDouble φ) := ⟨⟨(1, 1), 0, by simp⟩⟩
-
-instance : Add (CStarDouble φ) :=
-  ⟨fun p q => ⟨p.1 + q.1, by
-    obtain ⟨i, hi⟩ := p.2; obtain ⟨j, hj⟩ := q.2
-    exact ⟨i + j, by
-      rw [map_add, hi, hj]; change (p.1.1 - p.1.2) + (q.1.1 - q.1.2) = (p.1.1 + q.1.1) - (p.1.2 + q.1.2)
-      abel⟩⟩⟩
-
-instance : Neg (CStarDouble φ) :=
-  ⟨fun p => ⟨-p.1, by
-    obtain ⟨i, hi⟩ := p.2
-    exact ⟨-i, by rw [map_neg, hi]; change -(p.1.1 - p.1.2) = -p.1.1 - -p.1.2; abel⟩⟩⟩
-
-instance : Sub (CStarDouble φ) :=
-  ⟨fun p q => ⟨p.1 - q.1, by
-    obtain ⟨i, hi⟩ := p.2; obtain ⟨j, hj⟩ := q.2
-    exact ⟨i - j, by
-      rw [map_sub, hi, hj]; change (p.1.1 - p.1.2) - (q.1.1 - q.1.2) = (p.1.1 - q.1.1) - (p.1.2 - q.1.2)
-      abel⟩⟩⟩
-
-instance : SMul ℂ (CStarDouble φ) :=
-  ⟨fun c p => ⟨c • p.1, by
-    obtain ⟨i, hi⟩ := p.2
-    exact ⟨c • i, by rw [map_smul, hi]; change c • (p.1.1 - p.1.2) = c • p.1.1 - c • p.1.2; rw [smul_sub]⟩⟩⟩
-
-instance : Star (CStarDouble φ) :=
-  ⟨fun p => ⟨star p.1, by
-    obtain ⟨i, hi⟩ := p.2
-    exact ⟨star i, by rw [map_star, hi]; change star (p.1.1 - p.1.2) = star p.1.1 - star p.1.2; rw [star_sub]⟩⟩⟩
-
-/-- When `range φ` is a two-sided ideal of `A`, `CStarDouble φ` is closed under multiplication. -/
-@[instance_reducible]
-def mulOfIdeal (hideal : ∀ (a : A) (i : I), a * φ i ∈ Set.range φ ∧ φ i * a ∈ Set.range φ) :
-    Mul (CStarDouble φ) :=
-  ⟨fun p q => ⟨p.1 * q.1, by
-    obtain ⟨i, hi⟩ := p.2; obtain ⟨j, hj⟩ := q.2
-    obtain ⟨k₁, hk₁⟩ := (hideal p.1.1 j).1
-    obtain ⟨k₂, hk₂⟩ := (hideal q.1.2 i).2
-    refine ⟨k₁ + k₂, ?_⟩
-    rw [map_add, hk₁, hk₂, hi, hj]
-    change p.1.1 * (q.1.1 - q.1.2) + (p.1.1 - p.1.2) * q.1.2 = p.1.1 * q.1.1 - p.1.2 * q.1.2
-    noncomm_ring⟩⟩
-
-end CStarDouble
-
 /-- A closed two-sided *-ideal embedding `φ : I →⋆ₙₐ[ℂ] A` into a unital C*-algebra `A`. -/
 structure IdealEmbedding {I A : Type v} [NonUnitalCStarAlgebra I] [CStarAlgebra A]
     (φ : I →⋆ₙₐ[ℂ] A) : Prop where
@@ -460,9 +394,15 @@ def starSubalgebra (hφ : IdealEmbedding φ) : StarSubalgebra ℂ (A × A) where
     obtain ⟨i, hi⟩ := hp
     exact ⟨star i, by rw [map_star, hi]; exact star_sub p.1 p.2⟩
 
+private lemma isClosed_range_of_injective (hφ : Function.Injective φ) :
+    IsClosed (Set.range φ) := by
+  have hisom : Isometry φ := AddMonoidHomClass.isometry_of_norm φ
+    (NonUnitalStarAlgHom.norm_map φ hφ)
+  exact hisom.isClosedEmbedding.isClosed_range
+
 instance isClosed_starSubalgebra (hφ : IdealEmbedding φ) :
     IsClosed (starSubalgebra hφ : Set (A × A)) := by
-  have hc : IsClosed (Set.range φ) := CStarDouble.isClosed_range_of_injective hφ.injective
+  have hc : IsClosed (Set.range φ) := isClosed_range_of_injective hφ.injective
   exact hc.preimage (continuous_fst.sub continuous_snd)
 
 noncomputable instance instCStarAlgebra (hφ : IdealEmbedding φ) : CStarAlgebra (DoubleAlg hφ) :=
@@ -3110,73 +3050,47 @@ lemma toK0Raw_eq_of_unitaryEquiv {E₁ E₂ : KasparovBimodule ℂ B}
 
 /-! ### Block operators, compact stability naturality, and `KK.toK0` -/
 
-/-- The `2×2` block operator `[[A, B], [C, D]]` on `E₁ ⊕ E₂`. -/
-def blockOp2 {E₁ E₂ : Type v}
-    [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
-    [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂]
-    (a : Adjointable B E₁ E₁) (b : Adjointable B E₂ E₁)
-    (c : Adjointable B E₁ E₂) (d : Adjointable B E₂ E₂) :
-    Adjointable B (DirectSumMod B E₁ E₂) (DirectSumMod B E₁ E₂) where
-  toFun p :=
-    let xy := WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) p
-    (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂)).symm (a xy.1 + b xy.2, c xy.1 + d xy.2)
-  adjointFun p :=
-    let xy := WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) p
-    (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂)).symm (a.adj xy.1 + c.adj xy.2, b.adj xy.1 + d.adj xy.2)
-  inner_map_left p q := by
-    let x := WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) p
-    let y := WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) q
-    change innerR B (a x.1 + b x.2) y.1 + innerR B (c x.1 + d x.2) y.2 =
-      innerR B x.1 (a.adj y.1 + c.adj y.2) + innerR B x.2 (b.adj y.1 + d.adj y.2)
-    simp only [innerR_add_left, innerR_add_right]
-    change innerR B (a x.1) y.1 + innerR B (b x.2) y.1 +
-        (innerR B (c x.1) y.2 + innerR B (d x.2) y.2) =
-      innerR B x.1 (a.adjointFun y.1) + innerR B x.1 (c.adjointFun y.2) +
-        (innerR B x.2 (b.adjointFun y.1) + innerR B x.2 (d.adjointFun y.2))
-    rw [a.inner_map_left, b.inner_map_left, c.inner_map_left, d.inner_map_left]
-    abel
-
 @[simp]
-private lemma blockOp2_fst {E₁ E₂ : Type v}
+private lemma blockOp_fst {E₁ E₂ : Type v}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂]
     (a : Adjointable B E₁ E₁) (b : Adjointable B E₂ E₁)
     (c : Adjointable B E₁ E₂) (d : Adjointable B E₂ E₂)
     (p : DirectSumMod B E₁ E₂) :
-    (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) (blockOp2 a b c d p)).1 =
+    (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) (blockOp a b c d p)).1 =
       a (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) p).1 + b (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) p).2 := by
-  simp [blockOp2]
+  simp [blockOp]
 
 @[simp]
-private lemma blockOp2_snd {E₁ E₂ : Type v}
+private lemma blockOp_snd {E₁ E₂ : Type v}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂]
     (a : Adjointable B E₁ E₁) (b : Adjointable B E₂ E₁)
     (c : Adjointable B E₁ E₂) (d : Adjointable B E₂ E₂)
     (p : DirectSumMod B E₁ E₂) :
-    (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) (blockOp2 a b c d p)).2 =
+    (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) (blockOp a b c d p)).2 =
       c (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) p).1 + d (WithCStarModule.equiv Bᵐᵒᵖ (E₁ × E₂) p).2 := by
-  simp [blockOp2]
+  simp [blockOp]
 
 @[simp]
-private lemma blockOp2_fst_val {E₁ E₂ : Type v}
+private lemma blockOp_fst_val {E₁ E₂ : Type v}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂]
     (a : Adjointable B E₁ E₁) (b : Adjointable B E₂ E₁)
     (c : Adjointable B E₁ E₂) (d : Adjointable B E₂ E₂)
     (p : DirectSumMod B E₁ E₂) :
-    ((blockOp2 a b c d).toFun p).1 = a p.1 + b p.2 := by
-  simp [blockOp2]
+    ((blockOp a b c d).toFun p).1 = a p.1 + b p.2 := by
+  simp [blockOp]
 
 @[simp]
-private lemma blockOp2_snd_val {E₁ E₂ : Type v}
+private lemma blockOp_snd_val {E₁ E₂ : Type v}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂]
     (a : Adjointable B E₁ E₁) (b : Adjointable B E₂ E₁)
     (c : Adjointable B E₁ E₂) (d : Adjointable B E₂ E₂)
     (p : DirectSumMod B E₁ E₂) :
-    ((blockOp2 a b c d).toFun p).2 = c p.1 + d p.2 := by
-  simp [blockOp2]
+    ((blockOp a b c d).toFun p).2 = c p.1 + d p.2 := by
+  simp [blockOp]
 
 /-- Canonical embedding `K ↦ diagOp K 0` on `𝒦_B(E) →⋆ₙₐ 𝒦_B(E ⊕ E)`. -/
 def compactDiagInl (E : Type v)
@@ -3233,18 +3147,18 @@ noncomputable def mat2CompactEquiv (E : Type v)
     [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
     [CompleteSpace E] :
     Mat 2 (CompactOps B E) ≃⋆ₐ[ℂ] CompactOps B (DirectSumMod B E E) where
-  toFun M := ⟨blockOp2 (M 0 0).1 (M 0 1).1 (M 1 0).1 (M 1 1).1, by
+  toFun M := ⟨blockOp (M 0 0).1 (M 0 1).1 (M 1 0).1 (M 1 1).1, by
     let iL := inlOp B E E
     let iR := inrOp B E E
-    have heq : blockOp2 (M 0 0).1 (M 0 1).1 (M 1 0).1 (M 1 1).1 =
+    have heq : blockOp (M 0 0).1 (M 0 1).1 (M 1 0).1 (M 1 1).1 =
         iL.comp ((M 0 0).1.comp iL.adj) +
         iL.comp ((M 0 1).1.comp iR.adj) +
         iR.comp ((M 1 0).1.comp iL.adj) +
         iR.comp ((M 1 1).1.comp iR.adj) :=
       Adjointable.ext fun p =>
         (WithCStarModule.equiv Bᵐᵒᵖ (E × E)).injective (Prod.ext
-          (by simp [blockOp2, iL, iR, inlOp, inrOp, Adjointable.adj_apply])
-          (by simp [blockOp2, iL, iR, inlOp, inrOp, Adjointable.adj_apply]))
+          (by simp [blockOp, iL, iR, inlOp, inrOp, Adjointable.adj_apply])
+          (by simp [blockOp, iL, iR, inlOp, inrOp, Adjointable.adj_apply]))
     rw [heq]
     exact (compactClosedStarIdeal _ _).add_mem
       ((compactClosedStarIdeal _ _).add_mem
@@ -3259,7 +3173,7 @@ noncomputable def mat2CompactEquiv (E : Type v)
     ⟨(pi i).adj.comp (K.1.comp (pi j)), comp_compact_comp_r (pi i).adj (pi j) K.2⟩
   left_inv M := Matrix.ext fun i j => by
     fin_cases i <;> fin_cases j <;>
-      exact Subtype.ext (Adjointable.ext fun x => by simp [blockOp2, inlOp, inrOp])
+      exact Subtype.ext (Adjointable.ext fun x => by simp [blockOp, inlOp, inrOp])
   right_inv K := Subtype.ext (Adjointable.ext fun p => by
     apply (WithCStarModule.equiv Bᵐᵒᵖ _).injective
     ext
@@ -3276,7 +3190,7 @@ noncomputable def mat2CompactEquiv (E : Type v)
   map_mul' M N := Subtype.ext (Adjointable.ext fun p =>
     (WithCStarModule.equiv Bᵐᵒᵖ (E × E)).injective (Prod.ext
       (by
-        simp only [blockOp2_fst, blockOp2_snd, Matrix.mul_apply, Fin.sum_univ_two]
+        simp only [blockOp_fst, blockOp_snd, Matrix.mul_apply, Fin.sum_univ_two]
         change ((M 0 0).1 ((N 0 0).1 (WithCStarModule.equiv Bᵐᵒᵖ (E × E) p).1) +
               (M 0 1).1 ((N 1 0).1 (WithCStarModule.equiv Bᵐᵒᵖ (E × E) p).1)) +
             ((M 0 0).1 ((N 0 1).1 (WithCStarModule.equiv Bᵐᵒᵖ (E × E) p).2) +
@@ -3287,7 +3201,7 @@ noncomputable def mat2CompactEquiv (E : Type v)
               (N 1 1).1 (WithCStarModule.equiv Bᵐᵒᵖ (E × E) p).2)
         rw [(M 0 0).1.map_add, (M 0 1).1.map_add]; abel)
       (by
-        simp only [blockOp2_fst, blockOp2_snd, Matrix.mul_apply, Fin.sum_univ_two]
+        simp only [blockOp_fst, blockOp_snd, Matrix.mul_apply, Fin.sum_univ_two]
         change ((M 1 0).1 ((N 0 0).1 (WithCStarModule.equiv Bᵐᵒᵖ (E × E) p).1) +
               (M 1 1).1 ((N 1 0).1 (WithCStarModule.equiv Bᵐᵒᵖ (E × E) p).1)) +
             ((M 1 0).1 ((N 0 1).1 (WithCStarModule.equiv Bᵐᵒᵖ (E × E) p).2) +
@@ -3320,11 +3234,11 @@ lemma K0_map_compactDiagInl_injective (E : Type v)
       (mat2CompactEquiv (B := B) E).toNonUnitalStarAlgHom.comp
         (cornerHom (A := CompactOps B E) 2 (by norm_num)) :=
     NonUnitalStarAlgHom.ext fun K => Subtype.ext <| by
-      change diagOp K.1 0 = blockOp2 K.1 0 0 0
+      change diagOp K.1 0 = blockOp K.1 0 0 0
       exact Adjointable.ext fun p =>
         (WithCStarModule.equiv Bᵐᵒᵖ (E × E)).injective (Prod.ext
-          (by simp [diagOp_fst_val, blockOp2_fst_val])
-          (by simp [diagOp_snd_val, blockOp2_snd_val]))
+          (by simp [diagOp_fst_val, blockOp_fst_val])
+          (by simp [diagOp_snd_val, blockOp_snd_val]))
   rw [heq, K0.map_comp]
   have h1 : Function.Injective (K0.map (mat2CompactEquiv (B := B) E).toNonUnitalStarAlgHom) := by
     intro x y hxy
@@ -3366,7 +3280,7 @@ lemma K0_map_compactDiagInl_eq_inr (E : Type v)
   let rot (t : unitInterval) : AdjointableEquiv B (DirectSumMod B E E) (DirectSumMod B E E) :=
     let c : ℂ := Real.cos (Real.pi / 2 * (t : ℝ))
     let s : ℂ := Real.sin (Real.pi / 2 * (t : ℝ))
-    let R := blockOp2 (c • Adjointable.id B E) ((-s) • Adjointable.id B E)
+    let R := blockOp (c • Adjointable.id B E) ((-s) • Adjointable.id B E)
       (s • Adjointable.id B E) (c • Adjointable.id B E)
     have hcs : c * c + s * s = 1 := by
       have h := Real.cos_sq_add_sin_sq (Real.pi / 2 * (t : ℝ))
@@ -3415,8 +3329,8 @@ lemma K0_map_compactDiagInl_eq_inr (E : Type v)
         change (rot 0).toAdjointable.comp ((diagOp K.1 0).comp (rot 0).symm.toAdjointable) = diagOp K.1 0
         have hR0 : (rot 0).toAdjointable = Adjointable.id B (DirectSumMod B E E) :=
           Adjointable.ext fun p => (WithCStarModule.equiv Bᵐᵒᵖ (E × E)).injective (Prod.ext
-            (by simp [rot, blockOp2_fst_val, Real.cos_zero, Real.sin_zero])
-            (by simp [rot, blockOp2_snd_val, Real.cos_zero, Real.sin_zero]))
+            (by simp [rot, blockOp_fst_val, Real.cos_zero, Real.sin_zero])
+            (by simp [rot, blockOp_snd_val, Real.cos_zero, Real.sin_zero]))
         have hR0s : (rot 0).symm.toAdjointable = Adjointable.id B (DirectSumMod B E E) := by
           change (rot 0).toAdjointable.adj = Adjointable.id B (DirectSumMod B E E)
           rw [hR0, Adjointable.adj_id]
@@ -3424,18 +3338,18 @@ lemma K0_map_compactDiagInl_eq_inr (E : Type v)
       NonUnitalStarAlgHom.ext fun K => Subtype.ext <| by
         change (rot 1).toAdjointable.comp ((diagOp K.1 0).comp (rot 1).symm.toAdjointable) = diagOp 0 K.1
         let J : Adjointable B (DirectSumMod B E E) (DirectSumMod B E E) :=
-          blockOp2 0 (-Adjointable.id B E) (Adjointable.id B E) 0
+          blockOp 0 (-Adjointable.id B E) (Adjointable.id B E) 0
         have hR1 : (rot 1).toAdjointable = J :=
           Adjointable.ext fun p => (WithCStarModule.equiv Bᵐᵒᵖ (E × E)).injective (Prod.ext
-            (by simp [rot, J, blockOp2_fst_val, Real.cos_pi_div_two, Real.sin_pi_div_two])
-            (by simp [rot, J, blockOp2_snd_val, Real.cos_pi_div_two, Real.sin_pi_div_two]))
+            (by simp [rot, J, blockOp_fst_val, Real.cos_pi_div_two, Real.sin_pi_div_two])
+            (by simp [rot, J, blockOp_snd_val, Real.cos_pi_div_two, Real.sin_pi_div_two]))
         have hR1s : (rot 1).symm.toAdjointable = J.adj := by
           change (rot 1).toAdjointable.adj = J.adj; rw [hR1]
         rw [hR1, hR1s]
         exact Adjointable.ext fun p =>
           (WithCStarModule.equiv Bᵐᵒᵖ (E × E)).injective (Prod.ext
-            (by simp [J, blockOp2_fst_val, diagOp_snd_val])
-            (by simp [J, blockOp2_snd_val, diagOp_fst_val, blockOp2, Adjointable.adj_apply])),
+            (by simp [J, blockOp_fst_val, diagOp_snd_val])
+            (by simp [J, blockOp_snd_val, diagOp_fst_val, blockOp, Adjointable.adj_apply])),
       fun K => by
         have hcc : Continuous fun t : unitInterval => (Real.cos (Real.pi / 2 * (t : ℝ)) : ℂ) :=
           Complex.continuous_ofReal.comp (Real.continuous_cos.comp (continuous_const.mul continuous_subtype_val))
@@ -3445,10 +3359,10 @@ lemma K0_map_compactDiagInl_eq_inr (E : Type v)
           have : (fun t : unitInterval => (rot t).toAdjointable) = fun t : unitInterval =>
               (Real.cos (Real.pi / 2 * (t : ℝ)) : ℂ) • Adjointable.id B (DirectSumMod B E E) +
               (Real.sin (Real.pi / 2 * (t : ℝ)) : ℂ) •
-                blockOp2 0 (-Adjointable.id B E) (Adjointable.id B E) 0 := by
+                blockOp 0 (-Adjointable.id B E) (Adjointable.id B E) 0 := by
             funext t; exact Adjointable.ext fun p =>
               (WithCStarModule.equiv Bᵐᵒᵖ (E × E)).injective (Prod.ext
-                (by simp [rot, blockOp2]) (by simp [rot, blockOp2, add_comm]))
+                (by simp [rot, blockOp]) (by simp [rot, blockOp, add_comm]))
           rw [this]
           exact (hcc.smul continuous_const).add (hss.smul continuous_const)
         have hOpCont : Continuous fun t : unitInterval =>
@@ -4159,10 +4073,10 @@ private noncomputable def block2ConjHom
     (Φ₂ : AdjointableEquiv B (DirectSumMod B (StdHilbert B) (StdHilbert B)) (StdHilbert B)) :
     Mat 2 (Adjointable B (StdHilbert B) (StdHilbert B)) →⋆ₐ[ℂ]
       Adjointable B (StdHilbert B) (StdHilbert B) where
-  toFun M := Φ₂.toAdjointable.comp ((blockOp2 (M 0 0) (M 0 1) (M 1 0) (M 1 1)).comp Φ₂.symm.toAdjointable)
+  toFun M := Φ₂.toAdjointable.comp ((blockOp (M 0 0) (M 0 1) (M 1 0) (M 1 1)).comp Φ₂.symm.toAdjointable)
   map_one' := Adjointable.ext fun x => by
-    change Φ₂ (blockOp2 1 0 0 1 (Φ₂.symm x)) = x
-    have : blockOp2 (1 : Adjointable B (StdHilbert B) (StdHilbert B)) 0 0 1 =
+    change Φ₂ (blockOp 1 0 0 1 (Φ₂.symm x)) = x
+    have : blockOp (1 : Adjointable B (StdHilbert B) (StdHilbert B)) 0 0 1 =
         Adjointable.id B (DirectSumMod B (StdHilbert B) (StdHilbert B)) :=
       Adjointable.ext fun p => (WithCStarModule.equiv Bᵐᵒᵖ (StdHilbert B × StdHilbert B)).injective
         (Prod.ext
@@ -4170,7 +4084,7 @@ private noncomputable def block2ConjHom
           (by change (0 : Adjointable B _ _) p.1 + (1 : Adjointable B _ _) p.2 = p.2; simp))
     rw [this]; exact Φ₂.right_inv x
   map_mul' M N := Adjointable.ext fun x => by
-    change Φ₂ (blockOp2 _ _ _ _ (Φ₂.symm x)) = Φ₂ (blockOp2 _ _ _ _ (Φ₂.symm (Φ₂ (blockOp2 _ _ _ _ (Φ₂.symm x)))))
+    change Φ₂ (blockOp _ _ _ _ (Φ₂.symm x)) = Φ₂ (blockOp _ _ _ _ (Φ₂.symm (Φ₂ (blockOp _ _ _ _ (Φ₂.symm x)))))
     rw [Φ₂.left_inv]
     simp only [Matrix.mul_apply, Fin.sum_univ_two]
     let q := WithCStarModule.equiv Bᵐᵒᵖ (StdHilbert B × StdHilbert B) (Φ₂.symm.toAdjointable.toFun x)
@@ -4185,8 +4099,8 @@ private noncomputable def block2ConjHom
       simp only [Adjointable.add_apply, Adjointable.mul_apply]
       rw [(M 1 0).map_add, (M 1 1).map_add]; abel
   map_zero' := Adjointable.ext fun x => by
-    change Φ₂ (blockOp2 0 0 0 0 (Φ₂.symm x)) = 0
-    have : blockOp2 (0 : Adjointable B (StdHilbert B) (StdHilbert B)) 0 0 0 =
+    change Φ₂ (blockOp 0 0 0 0 (Φ₂.symm x)) = 0
+    have : blockOp (0 : Adjointable B (StdHilbert B) (StdHilbert B)) 0 0 0 =
         (0 : Adjointable B (DirectSumMod B (StdHilbert B) (StdHilbert B))
           (DirectSumMod B (StdHilbert B) (StdHilbert B))) :=
       Adjointable.ext fun p => (WithCStarModule.equiv Bᵐᵒᵖ (StdHilbert B × StdHilbert B)).injective
@@ -4195,8 +4109,8 @@ private noncomputable def block2ConjHom
           (by change (0 : Adjointable B _ _) p.1 + (0 : Adjointable B _ _) p.2 = 0; simp))
     rw [this]; exact Φ₂.toAdjointable.map_zero
   map_add' M N := Adjointable.ext fun x => by
-    change Φ₂ (blockOp2 _ _ _ _ (Φ₂.symm x)) =
-      Φ₂ (blockOp2 _ _ _ _ (Φ₂.symm x)) + Φ₂ (blockOp2 _ _ _ _ (Φ₂.symm x))
+    change Φ₂ (blockOp _ _ _ _ (Φ₂.symm x)) =
+      Φ₂ (blockOp _ _ _ _ (Φ₂.symm x)) + Φ₂ (blockOp _ _ _ _ (Φ₂.symm x))
     rw [← Φ₂.toAdjointable.map_add]; congr 1
     exact (WithCStarModule.equiv Bᵐᵒᵖ _).injective (Prod.ext (by
       change ((M 0 0) _ + (N 0 0) _) + ((M 0 1) _ + (N 0 1) _) =
@@ -4205,15 +4119,15 @@ private noncomputable def block2ConjHom
       change ((M 1 0) _ + (N 1 0) _) + ((M 1 1) _ + (N 1 1) _) =
         ((M 1 0) _ + (M 1 1) _) + ((N 1 0) _ + (N 1 1) _); abel))
   commutes' c := Adjointable.ext fun x => by
-    change Φ₂ (blockOp2 (c • Adjointable.id B (StdHilbert B)) 0 0
+    change Φ₂ (blockOp (c • Adjointable.id B (StdHilbert B)) 0 0
       (c • Adjointable.id B (StdHilbert B)) (Φ₂.symm x)) = c • x
-    have h : blockOp2 (c • Adjointable.id B (StdHilbert B)) 0 0
+    have h : blockOp (c • Adjointable.id B (StdHilbert B)) 0 0
         (c • Adjointable.id B (StdHilbert B)) (Φ₂.symm x) = c • Φ₂.symm x :=
       (WithCStarModule.equiv Bᵐᵒᵖ _).injective (Prod.ext (add_zero _) (zero_add _))
     rw [h, Φ₂.toAdjointable.map_smul, Φ₂.right_inv]
   map_star' M := Adjointable.ext fun x => by
-    change Φ₂ (blockOp2 (star M 0 0) (star M 0 1) (star M 1 0) (star M 1 1) (Φ₂.symm x)) =
-      (Φ₂.toAdjointable.comp ((blockOp2 (M 0 0) (M 0 1) (M 1 0) (M 1 1)).comp Φ₂.symm.toAdjointable)).adj x
+    change Φ₂ (blockOp (star M 0 0) (star M 0 1) (star M 1 0) (star M 1 1) (Φ₂.symm x)) =
+      (Φ₂.toAdjointable.comp ((blockOp (M 0 0) (M 0 1) (M 1 0) (M 1 1)).comp Φ₂.symm.toAdjointable)).adj x
     rw [Adjointable.adj_comp, Adjointable.adj_comp]; rfl
 
 private lemma indexMap_conj_diagOp_core
@@ -4524,7 +4438,7 @@ private lemma indexMap_conj_diagOp
     rw [← K0.map_comp]
     have hc : α2.comp (cornerCSHom K) = (compactConj Φ₂).comp (compactDiagInl (B := B) (StdHilbert B)) :=
       NonUnitalStarAlgHom.ext fun k => Subtype.ext (Adjointable.ext fun x => by
-        change Φ₂ (blockOp2 k.1 0 0 0 (Φ₂.symm x)) = Φ₂ (diagOp k.1 0 (Φ₂.symm x))
+        change Φ₂ (blockOp k.1 0 0 0 (Φ₂.symm x)) = Φ₂ (diagOp k.1 0 (Φ₂.symm x))
         rfl)
     rw [hc]; exact K0_map_compactConj_diagInl_eq_id Φ₂
   have hγ2_one : γ2 1 = 1 := by
@@ -4542,11 +4456,11 @@ private lemma indexMap_conj_diagOp
     refine hr.trans ?_
     change π (β2 (CStarMatrix.ofMatrix d1)) = 1
     have hβ2_d1 : β2 (CStarMatrix.ofMatrix d1) = 1 := Adjointable.ext fun x => by
-      change Φ₂ (blockOp2 (d1 0 0) (d1 0 1) (d1 1 0) (d1 1 1) (Φ₂.symm x)) = x
+      change Φ₂ (blockOp (d1 0 0) (d1 0 1) (d1 1 0) (d1 1 1) (Φ₂.symm x)) = x
       rw [hd1]
       simp only [Matrix.one_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte]
-      have h1' : blockOp2 (1 : L) 0 0 1 (Φ₂.symm x) = Φ₂.symm x :=
-        directSum_ext (by simp [blockOp2_fst_val]) (by simp [blockOp2_snd_val])
+      have h1' : blockOp (1 : L) 0 0 1 (Φ₂.symm x) = Φ₂.symm x :=
+        directSum_ext (by simp [blockOp_fst_val]) (by simp [blockOp_snd_val])
       rw [h1']; exact Φ₂.right_inv x
     rw [hβ2_d1, map_one]
   exact indexMap_conj_diagOp_core S₁' S₂'
@@ -8087,20 +8001,20 @@ private noncomputable def coreBimodule (E : KasparovBimodule ℂ B) : KasparovBi
           rw [Adjointable.adj_smul, Adjointable.adj_id] }
     leftAct_even := fun c => Adjointable.ext fun p => by
       apply (WithCStarModule.equiv Bᵐᵒᵖ _).injective; ext <;> simp [diagOp, blockOp]
-    op := blockOp2 0 S.adj S 0
+    op := blockOp 0 S.adj S 0
     op_odd := Adjointable.ext fun p => directSum_ext
-      (by rw [Adjointable.comp_apply, blockOp2_fst_val, diagOp_snd_val,
+      (by rw [Adjointable.comp_apply, blockOp_fst_val, diagOp_snd_val,
             Adjointable.neg_apply, Adjointable.zero_apply, zero_add,
             Adjointable.neg_apply, Adjointable.comp_apply]
-          show S.adj (-p.2) = -((diagOp (Adjointable.id B E0) (-Adjointable.id B E1m) (blockOp2 0 S.adj S 0 p)).1)
-          rw [diagOp_fst_val, Adjointable.id_apply, blockOp2_fst_val, Adjointable.zero_apply, zero_add, S.adj.map_neg])
-      (by rw [Adjointable.comp_apply, blockOp2_snd_val, diagOp_fst_val,
+          show S.adj (-p.2) = -((diagOp (Adjointable.id B E0) (-Adjointable.id B E1m) (blockOp 0 S.adj S 0 p)).1)
+          rw [diagOp_fst_val, Adjointable.id_apply, blockOp_fst_val, Adjointable.zero_apply, zero_add, S.adj.map_neg])
+      (by rw [Adjointable.comp_apply, blockOp_snd_val, diagOp_fst_val,
             Adjointable.id_apply, Adjointable.zero_apply, add_zero,
             Adjointable.neg_apply, Adjointable.comp_apply]
-          show S p.1 = -((diagOp (Adjointable.id B E0) (-Adjointable.id B E1m) (blockOp2 0 S.adj S 0 p)).2)
-          rw [diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply, blockOp2_snd_val, Adjointable.zero_apply, add_zero, neg_neg])
+          show S p.1 = -((diagOp (Adjointable.id B E0) (-Adjointable.id B E1m) (blockOp 0 S.adj S 0 p)).2)
+          rw [diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply, blockOp_snd_val, Adjointable.zero_apply, add_zero, neg_neg])
     selfAdj_compact := fun c => by
-      have h : (blockOp2 0 S.adj S 0).adj = blockOp2 0 S.adj S 0 :=
+      have h : (blockOp 0 S.adj S 0).adj = blockOp 0 S.adj S 0 :=
         Adjointable.ext fun p => (WithCStarModule.equiv Bᵐᵒᵖ (E0 × E1m)).injective (Prod.ext rfl rfl)
       rw [h, sub_self]
       change (c • Adjointable.id B (DirectSumMod B E0 E1m)).comp 0 ∈ _
@@ -8108,15 +8022,15 @@ private noncomputable def coreBimodule (E : KasparovBimodule ℂ B) : KasparovBi
         Adjointable.ext fun _ => smul_zero c]
       exact (compactClosedStarIdeal B (DirectSumMod B E0 E1m)).zero_mem
     sq_sub_one_compact := fun c => by
-      have h : (blockOp2 0 S.adj S 0).comp (blockOp2 0 S.adj S 0) -
+      have h : (blockOp 0 S.adj S 0).comp (blockOp 0 S.adj S 0) -
           Adjointable.id B (DirectSumMod B E0 E1m) =
           diagOp (S.adj.comp S - Adjointable.id B E0) (S.comp S.adj - Adjointable.id B E1m) :=
         Adjointable.ext fun p =>
           (WithCStarModule.equiv Bᵐᵒᵖ (E0 × E1m)).injective (Prod.ext
-            (by simp [blockOp2_fst_val, blockOp2_snd_val, diagOp_fst_val])
-            (by simp [blockOp2_fst_val, blockOp2_snd_val, diagOp_snd_val]))
+            (by simp [blockOp_fst_val, blockOp_snd_val, diagOp_fst_val])
+            (by simp [blockOp_fst_val, blockOp_snd_val, diagOp_snd_val]))
       change (c • Adjointable.id B (DirectSumMod B E0 E1m)).comp
-          ((blockOp2 0 S.adj S 0).comp (blockOp2 0 S.adj S 0) - Adjointable.id B (DirectSumMod B E0 E1m)) ∈ _
+          ((blockOp 0 S.adj S 0).comp (blockOp 0 S.adj S 0) - Adjointable.id B (DirectSumMod B E0 E1m)) ∈ _
       rw [h, adj_smul_comp, show (Adjointable.id B (DirectSumMod B E0 E1m)).comp
           (diagOp (S.adj.comp S - Adjointable.id B E0) (S.comp S.adj - Adjointable.id B E1m)) =
           diagOp (S.adj.comp S - Adjointable.id B E0) (S.comp S.adj - Adjointable.id B E1m) from
@@ -8124,12 +8038,12 @@ private noncomputable def coreBimodule (E : KasparovBimodule ℂ B) : KasparovBi
       exact (compactClosedStarIdeal B (DirectSumMod B E0 E1m)).smul_mem c
         (diagOp_mem_compact (fredholmOp_left_compact E) (fredholmOp_right_compact E))
     comm_compact := fun c => by
-      change (blockOp2 0 S.adj S 0).comp (c • Adjointable.id B (DirectSumMod B E0 E1m)) -
-          (c • Adjointable.id B (DirectSumMod B E0 E1m)).comp (blockOp2 0 S.adj S 0) ∈ _
+      change (blockOp 0 S.adj S 0).comp (c • Adjointable.id B (DirectSumMod B E0 E1m)) -
+          (c • Adjointable.id B (DirectSumMod B E0 E1m)).comp (blockOp 0 S.adj S 0) ∈ _
       rw [adj_comp_smul, adj_smul_comp,
-        show (blockOp2 0 S.adj S 0).comp (Adjointable.id B (DirectSumMod B E0 E1m)) = blockOp2 0 S.adj S 0 from
+        show (blockOp 0 S.adj S 0).comp (Adjointable.id B (DirectSumMod B E0 E1m)) = blockOp 0 S.adj S 0 from
           Adjointable.ext fun _ => rfl,
-        show (Adjointable.id B (DirectSumMod B E0 E1m)).comp (blockOp2 0 S.adj S 0) = blockOp2 0 S.adj S 0 from
+        show (Adjointable.id B (DirectSumMod B E0 E1m)).comp (blockOp 0 S.adj S 0) = blockOp 0 S.adj S 0 from
           Adjointable.ext fun _ => rfl,
         sub_self]
       exact (compactClosedStarIdeal B (DirectSumMod B E0 E1m)).zero_mem }
@@ -8480,7 +8394,7 @@ private lemma kasparov_mk_eq_core (E : KasparovBimodule ℂ B) :
         · refine directSum_ext (B := B) (E₁ := E0) (E₂ := E1m)
             (RangeProj.ext (hq := evenProj_isStarProjection E) ?_)
             (RangeProj.ext (hq := oddProj_isStarProjection E) ?_)
-          · simp only [U, E2, Ecore, Eker, KasparovBimodule.directSum, diagOp, blockOp, blockOp2,
+          · simp only [U, E2, Ecore, Eker, KasparovBimodule.directSum, diagOp, blockOp, blockOp,
               Adjointable.add_apply, Adjointable.zero_apply, add_zero, zero_add,
               Equiv.apply_symm_apply, directSum_symm_fst, directSum_symm_snd]
             have hEv_F_Ev : ∀ z, evenProj E (Fsa (evenProj E z)) = 0 := fun z => by
@@ -8504,7 +8418,7 @@ private lemma kasparov_mk_eq_core (E : KasparovBimodule ℂ B) :
             change evenProj E (P (Fsa (P v)) + Qp (Fsa (Qp v))) = (S.adj ⟨oddProj E v, hv_odd⟩).1
             refine Eq.trans ?_ (hSadj ⟨oddProj E v, hv_odd⟩).symm
             rw [(evenProj E).map_add, hEvQ, add_zero, hEvP, hsum, Fsa.map_add, (evenProj E).map_add, hEv_F_Ev, zero_add]
-          · simp only [U, E2, Ecore, Eker, KasparovBimodule.directSum, diagOp, blockOp, blockOp2,
+          · simp only [U, E2, Ecore, Eker, KasparovBimodule.directSum, diagOp, blockOp, blockOp,
               Adjointable.add_apply, Adjointable.zero_apply, add_zero, zero_add,
               Equiv.apply_symm_apply, directSum_symm_fst, directSum_symm_snd]
             have hOd_F_Od : ∀ z, oddProj E (Fsa (oddProj E z)) = 0 := fun z => by
@@ -8821,40 +8735,40 @@ private noncomputable def mkFredholmFinPair {k : ℕ}
           change c • (WithCStarModule.equiv Bᵐᵒᵖ _ (diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk) p)).2 =
             -(c • (WithCStarModule.equiv Bᵐᵒᵖ _ p).2)
           rw [diagOp_snd, Adjointable.neg_apply, Adjointable.id_apply, smul_neg]))
-    op := blockOp2 0 T.adj T 0
+    op := blockOp 0 T.adj T 0
     op_odd := Adjointable.ext fun p => (WithCStarModule.equiv Bᵐᵒᵖ (Hk × Hk)).injective (Prod.ext
-      (by change (blockOp2 0 T.adj T 0 ((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk)).toFun p)).1 =
-            -((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk) (blockOp2 0 T.adj T 0 p)).1)
-          rw [blockOp2_fst_val, diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply,
+      (by change (blockOp 0 T.adj T 0 ((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk)).toFun p)).1 =
+            -((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk) (blockOp 0 T.adj T 0 p)).1)
+          rw [blockOp_fst_val, diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply,
             Adjointable.zero_apply, zero_add, T.adj.map_neg, diagOp_fst_val, Adjointable.id_apply,
-            blockOp2_fst_val, Adjointable.zero_apply, zero_add])
-      (by change (blockOp2 0 T.adj T 0 ((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk)).toFun p)).2 =
-            -((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk) (blockOp2 0 T.adj T 0 p)).2)
-          rw [blockOp2_snd_val, diagOp_fst_val, Adjointable.id_apply, Adjointable.zero_apply, add_zero,
+            blockOp_fst_val, Adjointable.zero_apply, zero_add])
+      (by change (blockOp 0 T.adj T 0 ((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk)).toFun p)).2 =
+            -((diagOp (Adjointable.id B Hk) (-Adjointable.id B Hk) (blockOp 0 T.adj T 0 p)).2)
+          rw [blockOp_snd_val, diagOp_fst_val, Adjointable.id_apply, Adjointable.zero_apply, add_zero,
             diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply,
-            blockOp2_snd_val, Adjointable.zero_apply, add_zero]
+            blockOp_snd_val, Adjointable.zero_apply, add_zero]
           exact (neg_neg _).symm))
     selfAdj_compact := fun c => by
-      change (c • I_ds).comp (blockOp2 0 T.adj T 0 - (blockOp2 0 T.adj T 0).adj) ∈ _
-      have h : (blockOp2 0 T.adj T 0).adj = blockOp2 0 T.adj T 0 :=
+      change (c • I_ds).comp (blockOp 0 T.adj T 0 - (blockOp 0 T.adj T 0).adj) ∈ _
+      have h : (blockOp 0 T.adj T 0).adj = blockOp 0 T.adj T 0 :=
         Adjointable.ext fun p => directSum_ext
-          (by change ((blockOp2 0 T.adj T 0).adjointFun p).1 = _; simp [blockOp2, blockOp2_fst_val])
-          (by change ((blockOp2 0 T.adj T 0).adjointFun p).2 = _; simp [blockOp2, blockOp2_snd_val])
+          (by change ((blockOp 0 T.adj T 0).adjointFun p).1 = _; simp [blockOp, blockOp_fst_val])
+          (by change ((blockOp 0 T.adj T 0).adjointFun p).2 = _; simp [blockOp, blockOp_snd_val])
       rw [h, sub_self, show (c • I_ds).comp 0 = 0 from Adjointable.ext fun _ => by simp]
       exact (compactClosedStarIdeal _ _).zero_mem
     sq_sub_one_compact := fun c => by
-      change (c • I_ds).comp ((blockOp2 0 T.adj T 0).comp (blockOp2 0 T.adj T 0) - I_ds) ∈ _
-      have h : (blockOp2 0 T.adj T 0).comp (blockOp2 0 T.adj T 0) - I_ds =
+      change (c • I_ds).comp ((blockOp 0 T.adj T 0).comp (blockOp 0 T.adj T 0) - I_ds) ∈ _
+      have h : (blockOp 0 T.adj T 0).comp (blockOp 0 T.adj T 0) - I_ds =
           diagOp (T.adj.comp T - Adjointable.id B Hk) (T.comp T.adj - Adjointable.id B Hk) :=
         Adjointable.ext fun p => directSum_ext
-          (by simp [blockOp2_fst_val, blockOp2_snd_val, diagOp_fst_val, I_ds])
-          (by simp [blockOp2_fst_val, blockOp2_snd_val, diagOp_snd_val, I_ds])
+          (by simp [blockOp_fst_val, blockOp_snd_val, diagOp_fst_val, I_ds])
+          (by simp [blockOp_fst_val, blockOp_snd_val, diagOp_snd_val, I_ds])
       rw [h, adj_smul_comp, show I_ds.comp (diagOp (T.adj.comp T - Adjointable.id B Hk) (T.comp T.adj - Adjointable.id B Hk)) =
         diagOp (T.adj.comp T - Adjointable.id B Hk) (T.comp T.adj - Adjointable.id B Hk) from Adjointable.ext fun _ => rfl]
       exact (compactClosedStarIdeal _ _).smul_mem c (diagOp_mem_compact hLT hRT)
     comm_compact := fun c => by
-      change (blockOp2 0 T.adj T 0).comp (c • I_ds) - (c • I_ds).comp (blockOp2 0 T.adj T 0) ∈ _
-      have h : (blockOp2 0 T.adj T 0).comp (c • I_ds) - (c • I_ds).comp (blockOp2 0 T.adj T 0) = 0 :=
+      change (blockOp 0 T.adj T 0).comp (c • I_ds) - (c • I_ds).comp (blockOp 0 T.adj T 0) ∈ _
+      have h : (blockOp 0 T.adj T 0).comp (c • I_ds) - (c • I_ds).comp (blockOp 0 T.adj T 0) = 0 :=
         Adjointable.ext fun p => by simp [adj_comp_smul, adj_smul_comp, I_ds]
       rw [h]; exact (compactClosedStarIdeal _ _).zero_mem }
 
@@ -9124,12 +9038,12 @@ private lemma vshuffle_op_comm {k : ℕ} (hk_pos : 0 < k)
     let M1 := DirectSumMod B (StdHilbert B) (StdHilbert B)
     let Mtail := WithCStarModule Bᵐᵒᵖ (Fin (k - 1) → StdHilbert B)
     let Mrest := DirectSumMod B Mtail Mtail
-    let oCore : Adjointable B Mcore Mcore := blockOp2 0 S.adj S 0
-    let o1 : Adjointable B M1 M1 := blockOp2 0 (Adjointable.id B (StdHilbert B)) (Adjointable.id B (StdHilbert B)) 0
-    let oRest : Adjointable B Mrest Mrest := blockOp2 0 (Adjointable.id B Mtail) (Adjointable.id B Mtail) 0
+    let oCore : Adjointable B Mcore Mcore := blockOp 0 S.adj S 0
+    let o1 : Adjointable B M1 M1 := blockOp 0 (Adjointable.id B (StdHilbert B)) (Adjointable.id B (StdHilbert B)) 0
+    let oRest : Adjointable B Mrest Mrest := blockOp 0 (Adjointable.id B Mtail) (Adjointable.id B Mtail) 0
     let oSrc : Adjointable B (DirectSumMod B (DirectSumMod B Mcore M1) Mrest)
         (DirectSumMod B (DirectSumMod B Mcore M1) Mrest) := diagOp (diagOp oCore o1) oRest
-    let oDst : Adjointable B (DirectSumMod B Hk Hk) (DirectSumMod B Hk Hk) := blockOp2 0 SpadOp.adj SpadOp 0
+    let oDst : Adjointable B (DirectSumMod B Hk Hk) (DirectSumMod B Hk Hk) := blockOp 0 SpadOp.adj SpadOp 0
     Vshuffle.toAdjointable.comp oSrc = oDst.comp Vshuffle.toAdjointable := by
   intro Hk Mcore M1 Mtail Mrest oCore o1 oRest oSrc oDst
   have hS'_adj : S'.adj = U₀.toAdjointable.comp
@@ -9147,8 +9061,8 @@ private lemma vshuffle_op_comm {k : ℕ} (hk_pos : 0 < k)
     ((WithCStarModule.equiv Bᵐᵒᵖ _).injective (funext fun i => by
       rw [Adjointable.comp_apply, Adjointable.comp_apply, hV_coord1]
       change _ = WithCStarModule.equiv Bᵐᵒᵖ (Fin k → StdHilbert B)
-        ((blockOp2 0 SpadOp.adj SpadOp 0).toFun (Vshuffle p)).1 i
-      rw [blockOp2_fst_val, Adjointable.zero_apply, zero_add, hSpad_adj_coord]
+        ((blockOp 0 SpadOp.adj SpadOp 0).toFun (Vshuffle p)).1 i
+      rw [blockOp_fst_val, Adjointable.zero_apply, zero_add, hSpad_adj_coord]
       change _ = if hi : i.val = 0 then
           S'.adj (WithCStarModule.equiv Bᵐᵒᵖ (Fin k → StdHilbert B)
             (WithCStarModule.equiv Bᵐᵒᵖ (Hk × Hk) (Vshuffle p)).2 ⟨0, hk_pos⟩)
@@ -9161,20 +9075,20 @@ private lemma vshuffle_op_comm {k : ℕ} (hk_pos : 0 < k)
         rw [hS'_adj, Adjointable.comp_apply, Adjointable.comp_apply, U₁.left_inv]
         refine congrArg U₀.toAdjointable (directSum_ext ?_ ?_)
         · rw [directSum_symm_fst, diagOp_fst_val]
-          simp [oSrc, oCore, diagOp_fst_val, blockOp2_fst_val]
+          simp [oSrc, oCore, diagOp_fst_val, blockOp_fst_val]
         · rw [directSum_symm_snd, diagOp_snd_val]
-          simp [oSrc, o1, diagOp_fst_val, diagOp_snd_val, blockOp2_fst_val]
+          simp [oSrc, o1, diagOp_fst_val, diagOp_snd_val, blockOp_fst_val]
       · simp only [hi, ↓reduceDIte]
         have hv2 := hV_coord2 p i
         simp only [hi, ↓reduceDIte] at hv2
-        simp only [oSrc, diagOp_snd_val, oRest, blockOp2_fst_val, Adjointable.zero_apply,
+        simp only [oSrc, diagOp_snd_val, oRest, blockOp_fst_val, Adjointable.zero_apply,
           zero_add, Adjointable.id_apply]
         exact hv2.symm))
     ((WithCStarModule.equiv Bᵐᵒᵖ _).injective (funext fun i => by
       rw [Adjointable.comp_apply, Adjointable.comp_apply, hV_coord2]
       change _ = WithCStarModule.equiv Bᵐᵒᵖ (Fin k → StdHilbert B)
-        ((blockOp2 0 SpadOp.adj SpadOp 0).toFun (Vshuffle p)).2 i
-      rw [blockOp2_snd_val, Adjointable.zero_apply, add_zero, hSpad_coord]
+        ((blockOp 0 SpadOp.adj SpadOp 0).toFun (Vshuffle p)).2 i
+      rw [blockOp_snd_val, Adjointable.zero_apply, add_zero, hSpad_coord]
       change _ = if hi : i.val = 0 then
           S' (WithCStarModule.equiv Bᵐᵒᵖ (Fin k → StdHilbert B)
             (WithCStarModule.equiv Bᵐᵒᵖ (Hk × Hk) (Vshuffle p)).1 ⟨0, hk_pos⟩)
@@ -9187,13 +9101,13 @@ private lemma vshuffle_op_comm {k : ℕ} (hk_pos : 0 < k)
         rw [hS'_def, Adjointable.comp_apply, Adjointable.comp_apply, U₀.left_inv]
         refine congrArg U₁.toAdjointable (directSum_ext ?_ ?_)
         · rw [directSum_symm_fst, diagOp_fst_val]
-          simp [oSrc, oCore, diagOp_fst_val, blockOp2_snd_val]
+          simp [oSrc, oCore, diagOp_fst_val, blockOp_snd_val]
         · rw [directSum_symm_snd, diagOp_snd_val]
-          simp [oSrc, o1, diagOp_fst_val, diagOp_snd_val, blockOp2_snd_val]
+          simp [oSrc, o1, diagOp_fst_val, diagOp_snd_val, blockOp_snd_val]
       · simp only [hi, ↓reduceDIte]
         have hv1 := hV_coord1 p i
         simp only [hi, ↓reduceDIte] at hv1
-        simp only [oSrc, diagOp_snd_val, oRest, blockOp2_snd_val, Adjointable.zero_apply,
+        simp only [oSrc, diagOp_snd_val, oRest, blockOp_snd_val, Adjointable.zero_apply,
           add_zero, Adjointable.id_apply]
         exact hv1.symm)))
 
@@ -9368,26 +9282,26 @@ private lemma diagOp_smul_id {E₁ E₂ : Type v}
   Adjointable.ext fun p => directSum_ext
     (by rw [diagOp_fst_val]; rfl) (by rw [diagOp_snd_val]; rfl)
 
-private lemma blockOp2_anti_diagOp {E₁ E₂ : Type v}
+private lemma blockOp_anti_diagOp {E₁ E₂ : Type v}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
     [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂]
     (S : Adjointable B E₁ E₂) :
-    (blockOp2 0 S.adj S 0).comp (diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂)) =
-      -(diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂)).comp (blockOp2 0 S.adj S 0) :=
+    (blockOp 0 S.adj S 0).comp (diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂)) =
+      -(diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂)).comp (blockOp 0 S.adj S 0) :=
   Adjointable.ext fun p => directSum_ext
     (by
       change (0 : Adjointable B E₁ E₁) p.1 +
           S.adj ((diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂) p).2) =
-        -((diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂) (blockOp2 0 S.adj S 0 p)).1)
+        -((diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂) (blockOp 0 S.adj S 0 p)).1)
       rw [Adjointable.zero_apply, zero_add, diagOp_snd_val, Adjointable.neg_apply,
-        Adjointable.id_apply, diagOp_fst_val, Adjointable.id_apply, blockOp2_fst_val,
+        Adjointable.id_apply, diagOp_fst_val, Adjointable.id_apply, blockOp_fst_val,
         Adjointable.zero_apply, zero_add, S.adj.map_neg])
     (by
       change S ((diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂) p).1) +
           (0 : Adjointable B E₂ E₂) p.2 =
-        -((diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂) (blockOp2 0 S.adj S 0 p)).2)
+        -((diagOp (Adjointable.id B E₁) (-Adjointable.id B E₂) (blockOp 0 S.adj S 0 p)).2)
       rw [Adjointable.zero_apply, add_zero, diagOp_fst_val, Adjointable.id_apply,
-        diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply, blockOp2_snd_val,
+        diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply, blockOp_snd_val,
         Adjointable.zero_apply, add_zero, neg_neg])
 
 private lemma smul_id_comp_mem_compact {E : Type v}
@@ -9404,14 +9318,14 @@ private lemma comp_smul_id_mem_compact {E : Type v}
   have heq : K.comp (c • Adjointable.id B E) = c • K := Adjointable.ext fun p => K.map_smul c p
   rw [heq]; exact (compactClosedStarIdeal B E).smul_mem c hK
 
-private lemma swapOp_eq_blockOp2 {M : Type v}
+private lemma swapOp_eq_blockOp {M : Type v}
     [NormedAddCommGroup M] [NormedSpace ℂ M] [SMul Bᵐᵒᵖ M] [CStarModule Bᵐᵒᵖ M] :
-    swapOp (B := B) (E := M) = blockOp2 0 (Adjointable.id B M) (Adjointable.id B M) 0 :=
+    swapOp (B := B) (E := M) = blockOp 0 (Adjointable.id B M) (Adjointable.id B M) 0 :=
   Adjointable.ext fun p => directSum_ext
-    (by change p.2 = ((blockOp2 0 (Adjointable.id B M) (Adjointable.id B M) 0).toFun p).1
-        rw [blockOp2_fst_val, Adjointable.zero_apply, Adjointable.id_apply, zero_add])
-    (by change p.1 = ((blockOp2 0 (Adjointable.id B M) (Adjointable.id B M) 0).toFun p).2
-        rw [blockOp2_snd_val, Adjointable.zero_apply, Adjointable.id_apply, add_zero])
+    (by change p.2 = ((blockOp 0 (Adjointable.id B M) (Adjointable.id B M) 0).toFun p).1
+        rw [blockOp_fst_val, Adjointable.zero_apply, Adjointable.id_apply, zero_add])
+    (by change p.1 = ((blockOp 0 (Adjointable.id B M) (Adjointable.id B M) 0).toFun p).2
+        rw [blockOp_snd_val, Adjointable.zero_apply, Adjointable.id_apply, add_zero])
 
 private lemma diagOp_triple_smul_id {M₁ M₂ M₃ : Type v}
     [NormedAddCommGroup M₁] [NormedSpace ℂ M₁] [SMul Bᵐᵒᵖ M₁] [CStarModule Bᵐᵒᵖ M₁]
@@ -9439,56 +9353,56 @@ private lemma mkFredholmFinPair_eq_zero_of_compact_unitary {k : ℕ}
       compactClosedStarIdeal B (WithCStarModule Bᵐᵒᵖ (Fin k → StdHilbert B))) :
     KK.mk (mkFredholmFinPair SpadOp hSpad_L hSpad_R) = 0 := by
   let Hk := WithCStarModule Bᵐᵒᵖ (Fin k → StdHilbert B)
-  have hdiff_K : blockOp2 0 Uop.adj Uop 0 - blockOp2 0 SpadOp.adj SpadOp 0 ∈
+  have hdiff_K : blockOp 0 Uop.adj Uop 0 - blockOp 0 SpadOp.adj SpadOp 0 ∈
       compactClosedStarIdeal B (DirectSumMod B Hk Hk) := by
     let i1 : Adjointable B Hk (DirectSumMod B Hk Hk) := inlOp B Hk Hk
     let i2 : Adjointable B Hk (DirectSumMod B Hk Hk) := inrOp B Hk Hk
-    have heq : blockOp2 0 Uop.adj Uop 0 - blockOp2 0 SpadOp.adj SpadOp 0 =
+    have heq : blockOp 0 Uop.adj Uop 0 - blockOp 0 SpadOp.adj SpadOp 0 =
         i1.comp ((Uop - SpadOp).adj.comp i2.adj) + i2.comp ((Uop - SpadOp).comp i1.adj) :=
       Adjointable.ext fun p => directSum_ext (B := B) (E₁ := Hk) (E₂ := Hk)
-        (by simp [blockOp2_fst_val, i1, i2, inlOp, inrOp])
-        (by simp [blockOp2_snd_val, i1, i2, inlOp, inrOp])
+        (by simp [blockOp_fst_val, i1, i2, inlOp, inrOp])
+        (by simp [blockOp_snd_val, i1, i2, inlOp, inrOp])
     rw [heq]
     exact (compactClosedStarIdeal B (DirectSumMod B Hk Hk)).add_mem
       (comp_compact_comp_r i1 i2.adj ((compactClosedStarIdeal B Hk).star_mem _ hSU_K))
       (comp_compact_comp_r i2 i1.adj hSU_K)
   have hpert := KasparovBimodule.homotopic_replaceOp_of_compact
-    (mkFredholmFinPair SpadOp hSpad_L hSpad_R) (blockOp2 0 Uop.adj Uop 0)
-    (blockOp2_anti_diagOp Uop)
+    (mkFredholmFinPair SpadOp hSpad_L hSpad_R) (blockOp 0 Uop.adj Uop 0)
+    (blockOp_anti_diagOp Uop)
     (fun c => by
       have h : ((mkFredholmFinPair SpadOp hSpad_L hSpad_R).leftAct c).comp
-          (blockOp2 0 Uop.adj Uop 0 - blockOp2 0 SpadOp.adj SpadOp 0) =
-          c • (blockOp2 0 Uop.adj Uop 0 - blockOp2 0 SpadOp.adj SpadOp 0) :=
+          (blockOp 0 Uop.adj Uop 0 - blockOp 0 SpadOp.adj SpadOp 0) =
+          c • (blockOp 0 Uop.adj Uop 0 - blockOp 0 SpadOp.adj SpadOp 0) :=
         Adjointable.ext fun _ => rfl
       exact h ▸ (compactClosedStarIdeal B (DirectSumMod B Hk Hk)).smul_mem c hdiff_K)
     (fun c => by
-      have h : (blockOp2 0 Uop.adj Uop 0 - blockOp2 0 SpadOp.adj SpadOp 0).comp
+      have h : (blockOp 0 Uop.adj Uop 0 - blockOp 0 SpadOp.adj SpadOp 0).comp
           ((mkFredholmFinPair SpadOp hSpad_L hSpad_R).leftAct c) =
-          c • (blockOp2 0 Uop.adj Uop 0 - blockOp2 0 SpadOp.adj SpadOp 0) :=
-        Adjointable.ext fun p => (blockOp2 0 Uop.adj Uop 0 - blockOp2 0 SpadOp.adj SpadOp 0).map_smul c p
+          c • (blockOp 0 Uop.adj Uop 0 - blockOp 0 SpadOp.adj SpadOp 0) :=
+        Adjointable.ext fun p => (blockOp 0 Uop.adj Uop 0 - blockOp 0 SpadOp.adj SpadOp 0).map_smul c p
       exact h ▸ (compactClosedStarIdeal B (DirectSumMod B Hk Hk)).smul_mem c hdiff_K)
   have hU_deg : (mkFredholmFinPair Uop
       (by rw [hUop_unit.1, sub_self]; exact (compactClosedStarIdeal _ _).zero_mem)
       (by rw [hUop_unit.2, sub_self]; exact (compactClosedStarIdeal _ _).zero_mem)).IsDegenerate :=
     fun c =>
       let I_ds := Adjointable.id B (DirectSumMod B Hk Hk)
-      ⟨by change (c • I_ds).comp (blockOp2 0 Uop.adj Uop 0 - (blockOp2 0 Uop.adj Uop 0).adj) = 0
-          have h : (blockOp2 0 Uop.adj Uop 0).adj = blockOp2 0 Uop.adj Uop 0 :=
+      ⟨by change (c • I_ds).comp (blockOp 0 Uop.adj Uop 0 - (blockOp 0 Uop.adj Uop 0).adj) = 0
+          have h : (blockOp 0 Uop.adj Uop 0).adj = blockOp 0 Uop.adj Uop 0 :=
             Adjointable.ext fun p => directSum_ext (B := B) (E₁ := Hk) (E₂ := Hk)
-              (by change ((blockOp2 0 Uop.adj Uop 0).adjointFun p).1 = _; simp [blockOp2])
-              (by change ((blockOp2 0 Uop.adj Uop 0).adjointFun p).2 = _; simp [blockOp2])
+              (by change ((blockOp 0 Uop.adj Uop 0).adjointFun p).1 = _; simp [blockOp])
+              (by change ((blockOp 0 Uop.adj Uop 0).adjointFun p).2 = _; simp [blockOp])
           rw [h, sub_self]; exact Adjointable.ext fun _ => by simp,
-       by change (c • I_ds).comp ((blockOp2 0 Uop.adj Uop 0).comp (blockOp2 0 Uop.adj Uop 0) - I_ds) = 0
-          have h : (blockOp2 0 Uop.adj Uop 0).comp (blockOp2 0 Uop.adj Uop 0) = I_ds :=
+       by change (c • I_ds).comp ((blockOp 0 Uop.adj Uop 0).comp (blockOp 0 Uop.adj Uop 0) - I_ds) = 0
+          have h : (blockOp 0 Uop.adj Uop 0).comp (blockOp 0 Uop.adj Uop 0) = I_ds :=
             Adjointable.ext fun p => directSum_ext (B := B) (E₁ := Hk) (E₂ := Hk)
-              (by simp only [Adjointable.comp_apply, blockOp2_fst_val, blockOp2_snd_val,
+              (by simp only [Adjointable.comp_apply, blockOp_fst_val, blockOp_snd_val,
                     Adjointable.zero_apply, zero_add, add_zero, I_ds, Adjointable.id_apply]
                   exact congrArg (fun T : Adjointable B Hk Hk => T p.1) hUop_unit.1)
-              (by simp only [Adjointable.comp_apply, blockOp2_fst_val, blockOp2_snd_val,
+              (by simp only [Adjointable.comp_apply, blockOp_fst_val, blockOp_snd_val,
                     Adjointable.zero_apply, zero_add, add_zero, I_ds, Adjointable.id_apply]
                   exact congrArg (fun T : Adjointable B Hk Hk => T p.2) hUop_unit.2)
           rw [h, sub_self]; exact Adjointable.ext fun _ => by simp,
-       by change (blockOp2 0 Uop.adj Uop 0).comp (c • I_ds) - (c • I_ds).comp (blockOp2 0 Uop.adj Uop 0) = 0
+       by change (blockOp 0 Uop.adj Uop 0).comp (c • I_ds) - (c • I_ds).comp (blockOp 0 Uop.adj Uop 0) = 0
           exact Adjointable.ext fun _ => by simp [adj_comp_smul, adj_smul_comp, I_ds]⟩
   exact (Quotient.sound hpert).trans (KK.mk_zero_of_isDegenerate hU_deg)
 
@@ -9635,14 +9549,14 @@ private lemma kasparov_finPair_h3 {k : ℕ} (hk_pos : 0 < k)
   let D1 := swapKasparovMod (StdHilbert B) countablyGenerated_stdHilbert
   let Drest := swapKasparovMod Mtail (countablyGenerated_fin_stdHilbert (k - 1))
   have hsrc_op : (((coreBimodule E).directSum D1).directSum Drest).op =
-      diagOp (diagOp (blockOp2 0 (fredholmOp E).adj (fredholmOp E) 0)
-        (blockOp2 0 (Adjointable.id B (StdHilbert B)) (Adjointable.id B (StdHilbert B)) 0))
-        (blockOp2 0 (Adjointable.id B Mtail) (Adjointable.id B Mtail) 0) := by
+      diagOp (diagOp (blockOp 0 (fredholmOp E).adj (fredholmOp E) 0)
+        (blockOp 0 (Adjointable.id B (StdHilbert B)) (Adjointable.id B (StdHilbert B)) 0))
+        (blockOp 0 (Adjointable.id B Mtail) (Adjointable.id B Mtail) 0) := by
     rw [directSum_op_eq, directSum_op_eq,
-      show D1.op = blockOp2 0 (Adjointable.id B (StdHilbert B)) (Adjointable.id B (StdHilbert B)) 0 from
-        swapOp_eq_blockOp2,
-      show Drest.op = blockOp2 0 (Adjointable.id B Mtail) (Adjointable.id B Mtail) 0 from
-        swapOp_eq_blockOp2]
+      show D1.op = blockOp 0 (Adjointable.id B (StdHilbert B)) (Adjointable.id B (StdHilbert B)) 0 from
+        swapOp_eq_blockOp,
+      show Drest.op = blockOp 0 (Adjointable.id B Mtail) (Adjointable.id B Mtail) 0 from
+        swapOp_eq_blockOp]
     rfl
   exact (congrArg (Adjointable.comp Vshuffle.toAdjointable) hsrc_op).trans
     (vshuffle_op_comm hk_pos E U₀ U₁ Vshuffle hV_coord1 hV_coord2 (fredholmOp E) S' hS'_def
@@ -9938,7 +9852,7 @@ theorem KK.toK0_injective : Function.Injective (KK.toK0 (B := B)) := by
       _ = 0 := hzero
 
 /-- **Classical isomorphism `KK(ℂ, B) ≃+ K₀(B)`** for every σ-unital $C^*$-algebra $B$
-(Kasparov 1980; Blackadar §17.5.5). -/
+(Kasparov 1980; Blackadar, Corollary 18.5.4 and Theorem 18.5.3). -/
 noncomputable def KK.equivK0 (B : Type v) [NonUnitalCStarAlgebra B]
     [PartialOrder B] [StarOrderedRing B] [IsSigmaUnital B] :
     KK ℂ B ≃+ K0 B :=
