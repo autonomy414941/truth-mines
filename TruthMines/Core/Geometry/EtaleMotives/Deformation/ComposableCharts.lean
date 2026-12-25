@@ -52,7 +52,7 @@ def morphismWithIdeal (f : Y ⟶ X) (K : Y.IdealSheafData) (I : X.IdealSheafData
 
 private def mapOnChartWithIdeal (f : Y ⟶ X) (K : Y.IdealSheafData) (I : X.IdealSheafData)
     (h : K = I.comap f) (A : Pair f) : deformationScheme (K.ideal (src A)) ⟶ deformationScheme (I.ideal (tgt A)) :=
-  NormalDeformation.morphism (scalar A).hom _ _ (by subst K; exact (ideal_comap_affine_pair I f _ _ A.property).symm.le)
+  NormalDeformation.morphism (scalar A).hom _ _ (by subst K; exact (ideal_comap_chart f I _ _ A.property).symm.le)
 
 private theorem morphismWithIdeal_chart (f : Y ⟶ X) (K : Y.IdealSheafData) (I : X.IdealSheafData)
     (h : K = I.comap f) (A : Pair f) :
@@ -83,9 +83,9 @@ theorem morphism_comp (g : Z ⟶ Y) (f : Y ⟶ X) (I : X.IdealSheafData) :
   have hC : (I.ideal (tgt A.composite)).map (scalar A.composite).hom ≤ K.ideal (src A.composite) := by
     dsimp only [K,J]
     rw [←I.comap_comp g f]
-    exact (ideal_comap_affine_pair I (g ≫ f) _ _ A.composite.property).symm.le
-  change (map _ _ _ (ideal_comap_affine_pair J g _ _ A.first.property).symm.le
-    (map _ _ _ (ideal_comap_affine_pair I f _ _ A.outer.property).symm.le a)).val.coeff i =
+    exact (ideal_comap_chart (g ≫ f) I _ _ A.composite.property).symm.le
+  change (map _ _ _ (ideal_comap_chart g J _ _ A.first.property).symm.le
+    (map _ _ _ (ideal_comap_chart f I _ _ A.outer.property).symm.le a)).val.coeff i =
     (map _ _ _ hC a).val.coeff i
   simp only [map_coeff]
   have eq : scalar A.outer ≫ scalar A.first = scalar A.composite := Scheme.Hom.appLE_comp_appLE ..
