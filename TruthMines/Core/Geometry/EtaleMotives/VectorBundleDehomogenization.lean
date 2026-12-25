@@ -37,28 +37,35 @@ def scalarEvaluation : SymmetricAlgebra R W →ₐ[R] SymmetricAlgebra R M :=
 
 abbrev scalarChart := Away (gradedPiece R W) (scalarCoordinate e)
 
-def scalarChartMap : scalarChart e →+* SymmetricAlgebra R M :=
-  (IsLocalization.Away.lift (scalarCoordinate e)
-    (S := Localization.Away (scalarCoordinate e)) (g := (scalarEvaluation e).toRingHom)
-    (by simp)).comp (algebraMap _ _)
+/-- Evaluate a degree-zero localized symmetric algebra when the selected
+homogeneous generator maps to one in the target ring. -/
+def chartAtOne {D : Type u} [CommRing D] (t : SymmetricAlgebra R W)
+    (g : SymmetricAlgebra R W →+* D) (ht : g t = 1) : Away (gradedPiece R W) t →+* D :=
+  (IsLocalization.Away.lift t (S := Localization.Away t) (g := g) (by rw [ht]; exact isUnit_one)).comp (algebraMap _ _)
 
-theorem scalarChartMap_mk (n : ℕ) (p : SymmetricAlgebra R W) (hp : p ∈ gradedPiece R W (n • 1)) :
-    scalarChartMap e (Away.mk _ (scalarCoordinate_mem e) n p hp) = scalarEvaluation e p := by
-  let t := scalarCoordinate e
+theorem chartAtOne_mk {D : Type u} [CommRing D] (t : SymmetricAlgebra R W)
+    (g : SymmetricAlgebra R W →+* D) (ht : g t = 1) (ht' : t ∈ gradedPiece R W 1)
+    (n : ℕ) (p : SymmetricAlgebra R W) (hp : p ∈ gradedPiece R W (n • 1)) :
+    chartAtOne t g ht (Away.mk _ ht' n p hp) = g p := by
   let L := Localization.Away t
-  let F : L →+* SymmetricAlgebra R M := IsLocalization.Away.lift t
-    (g := (scalarEvaluation e).toRingHom) (by simp [t])
+  let F : L →+* D := IsLocalization.Away.lift t (g := g) (by rw [ht]; exact isUnit_one)
   let v : Submonoid.powers t := ⟨t^n,⟨n,rfl⟩⟩
   change F (Localization.mk p v) = _
   have h := congrArg F (IsLocalization.mk'_spec L p v)
   rw [map_mul] at h
   have hden : F (algebraMap (SymmetricAlgebra R W) L v) = 1 := by
     change IsLocalization.Away.lift t _ (algebraMap _ L (t^n)) = 1
-    rw [IsLocalization.Away.lift_eq,map_pow]
-    simp [t]
+    rw [IsLocalization.Away.lift_eq,map_pow,ht,one_pow]
   rw [hden,mul_one] at h
   rw [Localization.mk_eq_mk']
   exact h.trans (IsLocalization.Away.lift_eq _ _ _)
+
+def scalarChartMap : scalarChart e →+* SymmetricAlgebra R M :=
+  chartAtOne (scalarCoordinate e) (scalarEvaluation e).toRingHom (scalarEvaluation_coordinate e)
+
+theorem scalarChartMap_mk (n : ℕ) (p : SymmetricAlgebra R W) (hp : p ∈ gradedPiece R W (n • 1)) :
+    scalarChartMap e (Away.mk _ (scalarCoordinate_mem e) n p hp) = scalarEvaluation e p :=
+  chartAtOne_mk _ _ _ _ n p hp
 
 private theorem homogeneous_scale {S : Type*} [CommRing S] [Algebra R S]
     (f g : SymmetricAlgebra R W →ₐ[R] S) (u : S)

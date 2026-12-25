@@ -29,7 +29,7 @@ theorem changeChart_time (A : Pair f) :
     changeChart I A ≫ chartTime s I (tgt A) = chartTime (f ≫ s) (I.comap f) (src A) := by
   let _ := (scalarRestriction s (tgt A)).toAlgebra
   let _ := (scalarRestriction (f ≫ s) (src A)).toAlgebra
-  let hf := (ideal_comap_affine_pair I f _ _ A.property).symm.le
+  let hf := (ideal_comap_chart f I _ _ A.property).symm.le
   change Spec.map (CommRingCat.ofHom (map (scalar A).hom _ _ hf)) ≫
     Spec.map (CommRingCat.ofHom (baseParameter k (I.ideal (tgt A)))) =
       Spec.map (CommRingCat.ofHom (baseParameter k ((I.comap f).ideal (src A))))

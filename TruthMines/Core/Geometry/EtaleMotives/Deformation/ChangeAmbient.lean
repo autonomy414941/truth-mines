@@ -35,7 +35,7 @@ def scalar (A : Pair f) := f.appLE (tgt A).val (src A).val A.property
 
 def changeChart (A : Pair f) : deformationScheme ((I.comap f).ideal (src A)) ⟶
     deformationScheme (I.ideal (tgt A)) :=
-  morphism (scalar A).hom _ _ (ideal_comap_affine_pair I f _ _ A.property).symm.le
+  morphism (scalar A).hom _ _ (ideal_comap_chart f I _ _ A.property).symm.le
 
 theorem coeff_refine {A B : Pair f} (h : A ≤ B) :
     scalar B ≫ affineRestriction (show src A ≤ src B from h.1) =
@@ -51,8 +51,8 @@ theorem chart_refine {A B : Pair f} (h : A ≤ B) :
   congr 1
   refine CommRingCat.hom_ext (RingHom.ext fun z ↦ Subtype.ext (AddMonoidAlgebra.ext (Finsupp.ext fun i ↦ ?_)))
   change (map _ _ _ ((I.comap f).map_ideal (show src A ≤ src B from h.1)).le
-    (map _ _ _ (ideal_comap_affine_pair I f _ _ B.property).symm.le z)).val.coeff i =
-    (map _ _ _ (ideal_comap_affine_pair I f _ _ A.property).symm.le
+    (map _ _ _ (ideal_comap_chart f I _ _ B.property).symm.le z)).val.coeff i =
+    (map _ _ _ (ideal_comap_chart f I _ _ A.property).symm.le
     (map _ _ _ (I.map_ideal (show tgt A ≤ tgt B from h.2)).le z)).val.coeff i
   simp only [map_coeff]
   exact congrArg (fun a : Γ(X,(tgt B).val) ⟶ Γ(Y,(src A).val) ↦ a.hom (z.val.coeff i)) (coeff_refine h)

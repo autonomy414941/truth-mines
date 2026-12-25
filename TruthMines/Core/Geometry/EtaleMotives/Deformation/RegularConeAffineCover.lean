@@ -19,7 +19,7 @@ abbrev ambientAffine : X.affineOpens := ⟨j.opensRange,isAffineOpen_opensRange 
 abbrev ambientRead := (affineChartReadIso j j.opensRange rfl).commRingCatIsoToRingEquiv
 theorem affineIdeal_chart :
     affineIdeal (I.comap j) = (I.ideal (ambientAffine j)).map (ambientRead j).toRingHom := by
-  have q := ideal_comap_affine_pair I j (ambientAffine j)
+  have q := ideal_comap_chart j I (ambientAffine j)
     (⟨⊤,isAffineOpen_top _⟩ : (Spec R).affineOpens) (preimChart j _ rfl)
   unfold affineIdeal
   rw [q]
