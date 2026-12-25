@@ -1,4 +1,4 @@
-import TruthMines.Core.Algebra.GroupRingFrobenius
+import TruthMines.Core.GroupTheory.GroupRingFrobenius
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Linarith
 
@@ -13,7 +13,7 @@ detect a translate.
 
 namespace TruthMines.CyclicDifferenceSets
 
-open Finset AddMonoidAlgebra TruthMines.Core
+open Finset AddMonoidAlgebra TruthMines.Core.GroupTheory
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {D : Finset G} {k l n : ℕ}
 
 /-- The number of ordered pairs `(x,y)` of elements of `D` with `f x - y = t`.

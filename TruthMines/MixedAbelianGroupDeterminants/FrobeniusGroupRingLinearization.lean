@@ -1,4 +1,4 @@
-import TruthMines.Core.Algebra.GroupRingFrobenius
+import TruthMines.Core.GroupTheory.GroupRingFrobenius
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.Data.Nat.Choose.Lucas
 import TruthMines.MixedAbelianGroupDeterminants.MixedQuotientFourierReduction
@@ -136,7 +136,7 @@ private noncomputable def toAddMonoidAlgebra {p : ℕ} [NeZero p] :
       change (∑ y : ZMod p, AddMonoidAlgebra.single y ((a * b).fn y)).coeff z =
         ((∑ y : ZMod p, AddMonoidAlgebra.single y (a.fn y)) *
          (∑ y : ZMod p, AddMonoidAlgebra.single y (b.fn y))).coeff z
-      rw [hcoeff (a * b).fn z, TruthMines.Core.addMonoidAlgebra_coeff_mul_fintype]
+      rw [hcoeff (a * b).fn z, TruthMines.Core.GroupTheory.addMonoidAlgebra_coeff_mul_fintype]
       simp_rw [hcoeff]
       rfl
     map_add' := fun a b => by
@@ -199,7 +199,7 @@ theorem frobenius_pow_step {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p
       ∀ z : ZMod p, (d'.fn z : ZMod p) = (d.fn z : ZMod p) := by
   let e := toAddMonoidAlgebra (p := p)
   obtain ⟨dA', hpowA, hmodA⟩ :=
-    TruthMines.Core.addMonoidAlgebra_frobenius_pow_step hp hp_odd hm (e d)
+    TruthMines.Core.GroupTheory.addMonoidAlgebra_frobenius_pow_step hp hp_odd hm (e d)
   refine ⟨e.symm dA', ?_, fun z => ?_⟩
   · apply e.injective
     simpa [map_pow, map_add, map_mul, map_one] using hpowA
@@ -220,7 +220,7 @@ theorem frobenius_pow_iter {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p
   | s => by
     let e := toAddMonoidAlgebra (p := p)
     obtain ⟨dsA, hpowA, hmodA⟩ :=
-      TruthMines.Core.addMonoidAlgebra_frobenius_pow_iter hp hp_odd s (e d₀)
+      TruthMines.Core.GroupTheory.addMonoidAlgebra_frobenius_pow_iter hp hp_odd s (e d₀)
     refine ⟨e.symm dsA, ?_, fun z => ?_⟩
     · apply e.injective
       simpa [map_pow, map_add, map_mul, map_one] using hpowA

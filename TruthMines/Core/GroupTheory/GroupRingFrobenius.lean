@@ -27,7 +27,7 @@ Reusable group-ring lemmas built directly on Mathlib's `AddMonoidAlgebra R G`:
 
 @[expose] public section
 
-namespace TruthMines.Core
+namespace TruthMines.Core.GroupTheory
 
 open scoped BigOperators
 open Finset AddMonoidAlgebra
@@ -250,4 +250,4 @@ theorem addMonoidAlgebra_frobenius_pow_iter {p : â„•} (hp : p.Prime) (hp3 : 3 â‰
 
 end IntegralWittLinearization
 
-end TruthMines.Core
+end TruthMines.Core.GroupTheory

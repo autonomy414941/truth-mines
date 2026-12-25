@@ -37,7 +37,7 @@ Fourier diagonalization over arbitrary commutative rings, built directly on Math
 
 @[expose] public section
 
-namespace TruthMines.Core
+namespace TruthMines.Core.GroupTheory
 
 open scoped BigOperators
 open Finset Matrix Polynomial
@@ -603,4 +603,4 @@ def prod {G₁ G₂ R : Type*}
 
 end OrthogonalCharacterPairing
 
-end TruthMines.Core
+end TruthMines.Core.GroupTheory
