@@ -2215,6 +2215,10 @@ instance instFintypeMWWorkStruct (q w L r₀ T : ℕ) : Fintype (MWWorkStruct q 
   Fintype.ofEquiv (QubitBasis (mwWorkWidth q w L r₀ T)) (mwWorkEquiv q w L r₀ T).symm
 
 /-- All-zero `MWWorkStruct`. -/
+instance instDecidableEqMWWorkStruct (q w L r₀ T : ℕ) :
+    DecidableEq (MWWorkStruct q w L r₀ T) :=
+  Equiv.decidableEq (mwWorkEquiv q w L r₀ T)
+
 def initMwWork (q w L r₀ T : ℕ) : MWWorkStruct q w L r₀ T where
   idx := zeroQubits r₀
   trials := fun _ => zeroQubits (PerfectCompletenessQPCP.dummyTrialWidth q w L)
@@ -4141,9 +4145,7 @@ theorem runClassicalCircuit_mwFirstHitCircuit_routingState {M q w L r₀ T N_hal
           · intro h i _
             exact h ⟨i.val, Nat.lt_trans i.isLt tm.isLt⟩ i.isLt
         rw [hprev_eq]
-        by_cases hp1 : st.pathHit tm = true
-        · by_cases hp2 : ∀ i : Fin T, i.val < tm.val → st.pathHit i = false <;> simp [hp1, hp2]
-        · simp [hp1]
+        exact Bool.and_comm _ _
       have heq_upd :
           (fun z : Fin N =>
             if isTarg z then
@@ -5036,7 +5038,6 @@ lemma embStep_eq_mergeWires_embMeas {M q w L r₀ T N_half : ℕ}
     change embStep d meas p z = PerfectCompletenessQPCP.mergeWires _ _ _ cz.1
     rw [hr]
     dsimp [cz]
-    simp only [embStep_apply]
     unfold mkStrongVerState; dsimp only
     by_cases h0 : z.val < baseSelWires M q w L r₀
     · simp only [h0, ↓reduceDIte]
@@ -5070,6 +5071,7 @@ lemma evalTemplateCircuit_mwStepTemplate_meas_indep {M q w L r₀ T N_half : ℕ
   rw [embStep_eq_mergeWires_embMeas d meas₁ p₁, embStep_eq_mergeWires_embMeas d meas₁ p₂,
     embStep_eq_mergeWires_embMeas d meas₂ p₁, embStep_eq_mergeWires_embMeas d meas₂ p₂]
   exact evalTemplateCircuit_mergeWires_disjoint V (embMeas M q w L r₀ T N_half)
+    (mwStepTemplate M q w L r₀ T N_half)
     (fun g hg step => stepDisjointWire_mwStepTemplate_mwMeas M q w L r₀ T N_half step g hg)
     meas₁ meas₂ _ _
 
@@ -5210,17 +5212,23 @@ lemma evalTemplateCircuit_mwPrepCircuit_out_of_range {M q w L r₀ T N_half : �
       cases h : y oneW
       · exact False.elim (hzy h)
       · rfl
+    have hone_disj : ∀ (t : Fin T) u, mwTrialEmb M q w L r₀ T N_half t u ≠ oneW := fun t u =>
+      fin_ne_of_val_ne (by
+        have hone : oneW.val < baseSelWires M q w L r₀ :=
+          (PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0).isLt
+        simp only [mwTrialEmb_apply, mwTrialWire, PerfectCompletenessQPCP.mkBlockWire_val]
+        unfold offMwTrials offMwIdx offMwWork; omega)
     unfold mwPrepCircuit
     dsimp only
     set midC := ((List.finRange r₀).map fun b =>
         (PerfectCompletenessQPCP.TemplateStep.hadamard (mwIdxWire M q w L r₀ T N_half b) :
           PerfectCompletenessQPCP.TemplateStep q L w N)) ++
       ((List.finRange T).flatMap fun t =>
-        fullDummyTrialCircuit oneW (mwTrialEmb M q w L r₀ T N_half t) _)
+        fullDummyTrialCircuit oneW (mwTrialEmb M q w L r₀ T N_half t) (hone_disj t))
     have hassoc : ([.pauliX oneW] : PerfectCompletenessQPCP.TemplateCircuit q L w N) ++
         ((List.finRange r₀).map fun b => .hadamard (mwIdxWire M q w L r₀ T N_half b)) ++
         ((List.finRange T).flatMap fun t =>
-          fullDummyTrialCircuit oneW (mwTrialEmb M q w L r₀ T N_half t) _) ++
+          fullDummyTrialCircuit oneW (mwTrialEmb M q w L r₀ T N_half t) (hone_disj t)) ++
         [.pauliX oneW] =
         [.pauliX oneW] ++ midC ++ [.pauliX oneW] := by
       simp [midC, List.append_assoc]
@@ -5229,9 +5237,8 @@ lemma evalTemplateCircuit_mwPrepCircuit_out_of_range {M q w L r₀ T N_half : �
     have hclX : PerfectCompletenessQPCP.IsClassicalCircuit
         ([.pauliX oneW] : PerfectCompletenessQPCP.TemplateCircuit q L w N) := by
       intro g hg; simp only [List.mem_singleton] at hg; subst hg; rfl
-    rw [Matrix.mul_assoc,
-      PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_left V hclX,
-      PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_right V hclX]
+    rw [PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_left V hclX,
+      PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_right V _ hclX]
     refine evalTemplateCircuit_eq_zero_of_ne_preserved V midC (z := oneW) (fun g hg => ?_) ?_
     · rcases List.mem_append.mp hg with h1 | h2
       · rcases List.mem_map.mp h1 with ⟨b, _, rfl⟩
@@ -5241,7 +5248,7 @@ lemma evalTemplateCircuit_mwPrepCircuit_out_of_range {M q w L r₀ T N_half : �
           change offMwIdx M q w L r₀ + b.val ≠ oneW.val
           unfold offMwIdx offMwWork; omega)
       · rcases List.mem_flatMap.mp h2 with ⟨t, _, ht⟩
-        exact stepPreservesWire_fullDummyTrialCircuit oneW (mwTrialEmb M q w L r₀ T N_half t) _
+        exact stepPreservesWire_fullDummyTrialCircuit oneW (mwTrialEmb M q w L r₀ T N_half t) (hone_disj t)
           (fun u => fin_ne_of_val_ne (by
             have ho : oneW.val < baseSelWires M q w L r₀ :=
               (PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0).isLt
@@ -5250,7 +5257,7 @@ lemma evalTemplateCircuit_mwPrepCircuit_out_of_range {M q w L r₀ T N_half : �
             unfold offMwTrials offMwIdx offMwWork; omega)) g ht
     · simp [PerfectCompletenessQPCP.runClassicalCircuit,
         PerfectCompletenessQPCP.runClassicalStep, PerfectCompletenessQPCP.updateWire,
-        hy_one, hp_one]
+        oneW, hy_one, embStep_apply, mkStrongVerState_one]
   · refine evalTemplateCircuit_eq_zero_of_ne_preserved V (mwPrepCircuit M q w L r₀ T N_half)
       (z := z) (fun g hg => ?_) hzy
     unfold mwPrepCircuit at hg
@@ -5313,11 +5320,19 @@ lemma evalTemplateCircuit_mwStepTemplate_out_of_range {M q w L r₀ T N_half : �
     · rcases hx₁ with ⟨⟨wk₁, up₁⟩, rfl⟩
       rw [PerfectCompletenessQPCP.evalTemplateCircuit_of_isClassical V
         (isClassicalCircuit_mwRoutingFullCircuit M q w L r₀ T N_half)]
+      simp only [Matrix.of_apply]
       have hwk₁ : wk₁ = encodeMwWork (decodeMwWork wk₁) :=
         ((mwWorkEquiv q w L r₀ T).right_inv wk₁).symm
-      rw [hwk₁, runClassicalCircuit_mwRoutingFullCircuit_embStep V.hML d hd meas (decodeMwWork wk₁) up₁]
-      dsimp only
-      rw [ite_eq_right_iff.mpr (fun h => False.elim (hx₂ _ h)), zero_mul]
+      have hroute :
+          PerfectCompletenessQPCP.runClassicalCircuit (mwRoutingFullCircuit M q w L r₀ T N_half)
+            (embStep d meas (wk₁, up₁)) =
+          embStep d meas
+            (encodeMwWork (routedStatePure V.hML d hd (decodeMwWork wk₁) up₁).1,
+             (routedStatePure V.hML d hd (decodeMwWork wk₁) up₁).2) := by
+        conv_lhs => rw [hwk₁]
+        exact runClassicalCircuit_mwRoutingFullCircuit_embStep V.hML d hd meas
+          (decodeMwWork wk₁) up₁
+      rw [hroute, ite_eq_right_iff.mpr (fun h => False.elim (hx₂ _ h)), zero_mul]
     · push Not at hx₁
       rw [evalTemplateCircuit_mwPrepCircuit_out_of_range V d meas p hx₁, mul_zero]
 
@@ -5412,14 +5427,17 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
       PerfectCompletenessQPCP.runClassicalStep, PerfectCompletenessQPCP.updateWire]
     by_cases hzo : z = oneW
     · subst hzo
-      simp [embStep_apply, yTrue, mkStrongVerState_one]
+      simp only [↓reduceIte, embStep_apply]
+      dsimp only [yTrue]
+      rw [mkStrongVerState_one, mkStrongVerState_one]
+      rfl
     · simp only [hzo, ↓reduceIte, embStep_apply, yTrue]
       unfold mkStrongVerState; dsimp only
       have hne_val : z.val ≠ (PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0).val :=
         fun hv => hzo (Fin.ext hv)
       by_cases h0 : z.val < baseSelWires M q w L r₀
-      · simp [h0, hne_val]
-      · simp [h0]
+      · simp only [h0, ↓reduceDIte, hne_val, ↓reduceIte]
+      · simp only [h0, ↓reduceDIte]
   have hclX : PerfectCompletenessQPCP.IsClassicalCircuit
       ([.pauliX oneW] : PerfectCompletenessQPCP.TemplateCircuit q L w N) := by
     intro g hg; simp only [List.mem_singleton] at hg; subst hg; rfl
@@ -5439,11 +5457,14 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
       fullDummyTrialCircuit oneW (mwTrialEmb M q w L r₀ T N_half t) (hone_disj t)
   have hprep_eq : mwPrepCircuit M q w L r₀ T N_half =
       [.pauliX oneW] ++ (idxHad ++ trials) ++ [.pauliX oneW] := by
-    simp [mwPrepCircuit, idxHad, trials, idxEmb, oneW, List.append_assoc]
+    unfold mwPrepCircuit
+    dsimp only [idxHad, trials, idxEmb, oneW]
+    simp only [List.append_assoc]
+    rfl
   rw [hprep_eq, PerfectCompletenessQPCP.evalTemplateCircuit_append,
-    PerfectCompletenessQPCP.evalTemplateCircuit_append, Matrix.mul_assoc,
+    PerfectCompletenessQPCP.evalTemplateCircuit_append,
     PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_left V hclX,
-    PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_right V hclX]
+    PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_right V _ hclX]
   simp only [List.reverse_singleton]
   rw [hflipX (encodeMwWork st) u_pf', hflipX (zeroQubits _) u_pf,
     PerfectCompletenessQPCP.evalTemplateCircuit_append, Matrix.mul_apply]
@@ -5451,11 +5472,15 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
     intro b
     change mkStrongVerState _ _ _ _ _ _ _ _ (mwIdxWire M q w L r₀ T N_half b) = false
     rw [mwIdxWire_eq_mwWorkWire, mkStrongVerState_mwWork]; rfl
-  simp_rw [evalTemplateCircuit_hadamardBlock V idxEmb (yTrue (zeroQubits _) u_pf) hy0_idx]
+  refine Eq.trans (Finset.sum_congr rfl fun mid _ => by
+    rw [evalTemplateCircuit_hadamardBlock V idxEmb (yTrue (zeroQubits _) u_pf) hy0_idx mid]) ?_
   have hdisj_tr : ∀ (t₁ t₂ : Fin T) u₁ u₂,
       mwTrialEmb M q w L r₀ T N_half t₁ u₁ = mwTrialEmb M q w L r₀ T N_half t₂ u₂ → t₁ = t₂ :=
-    fun t₁ t₂ u₁ u₂ h => Fin.ext (PerfectCompletenessQPCP.pairIdx_inj u₁.isLt u₂.isLt
-      (PerfectCompletenessQPCP.mkBlockWire_inj h)).1
+    fun t₁ t₂ u₁ u₂ h => by
+      have h' : mwTrialWire M q w L r₀ T N_half t₁ u₁ =
+          mwTrialWire M q w L r₀ T N_half t₂ u₂ := h
+      exact Fin.ext (PerfectCompletenessQPCP.pairIdx_inj u₁.isLt u₂.isLt
+        (PerfectCompletenessQPCP.mkBlockWire_inj h')).1
   -- Unique surviving intermediate state `mid_star = yTrue (encodeMwWork (prepMwWork st.idx 0)) u_pf`
   let mid_star : QubitBasis N :=
     yTrue (encodeMwWork (prepMwWork st.idx (fun _ => zeroQubits _))) u_pf
@@ -5474,7 +5499,7 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
           let b : Fin r₀ := ⟨z.val - offMwWork M q w L r₀, hlt⟩
           refine hnz b (Fin.ext ?_)
           change offMwIdx M q w L r₀ + (z.val - offMwWork M q w L r₀) = z.val
-          unfold offMwIdx offMwWork at h0 ⊢; omega
+          unfold offMwIdx offMwWork; omega
         dsimp [encodeMwWork, prepMwWork, zeroQubits]
         split_ifs with hr
         · exact False.elim (hge_r0 hr)
@@ -5529,7 +5554,12 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
     intro t; funext u
     change mkStrongVerState _ _ _ _ _ _ _ _ (mwTrialWire M q w L r₀ T N_half t u) = st.trials t u
     rw [mwTrialWire_eq_mwWorkWire, mkStrongVerState_mwWork, encodeMwWork_trials]
-  simp_rw [htr_read]
+  have hprod_read :
+      (∏ t : Fin T, fullDummyAmp V
+        (fun u => yTrue (encodeMwWork st) u_pf' (mwTrialEmb M q w L r₀ T N_half t u))) =
+      ∏ t : Fin T, fullDummyAmp V (st.trials t) :=
+    Finset.prod_congr rfl fun t _ => by rw [htr_read t]
+  rw [hprod_read]
   have hcond_iff :
       (yTrue (encodeMwWork st) u_pf' oneW = true ∧
         ∀ z : Fin N, z ≠ oneW → (∀ (t : Fin T) u, z ≠ mwTrialEmb M q w L r₀ T N_half t u) →
@@ -5563,14 +5593,11 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
       have hst : st = prepMwWork st.idx st.trials := by
         apply (mwWorkEquiv q w L r₀ T).injective
         funext i
+        change encodeMwWork st i = encodeMwWork (prepMwWork st.idx st.trials) i
         by_cases h1 : i.val < r₀
-        · have hi_eq : encodeMwWork st i = st.idx ⟨i.val, h1⟩ := by
-            dsimp [encodeMwWork]; simp [h1]
-          have hp_eq : encodeMwWork (prepMwWork st.idx st.trials) i = st.idx ⟨i.val, h1⟩ := by
-            dsimp [encodeMwWork, prepMwWork]; simp [h1]
-          rw [hi_eq, hp_eq]
+        · unfold encodeMwWork prepMwWork; simp only [h1, ↓reduceDIte]
         · by_cases h2 : i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L
-          · dsimp [encodeMwWork, prepMwWork]; simp [h1, h2]
+          · unfold encodeMwWork prepMwWork; simp only [h1, h2, ↓reduceDIte]
           · have hi_ne1 : mwWorkWire M q w L r₀ T N_half i ≠ oneW := fin_ne_of_val_ne (by
               have ho : oneW.val < baseSelWires M q w L r₀ :=
                 (PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0).isLt
@@ -5587,7 +5614,7 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
             have hmw := hall _ hi_ne1 hi_netr
             simp only [yTrue, mid_star, mkStrongVerState_mwWork] at hmw
             rw [hmw]
-            dsimp [encodeMwWork, prepMwWork, zeroQubits]
+            unfold encodeMwWork prepMwWork
             simp only [h1, h2, ↓reduceDIte]
       exact ⟨hst, hup⟩
     · rintro ⟨hst, rfl⟩
@@ -5603,9 +5630,9 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
             unfold offCleanScr at h1; unfold offMwWork at h1 ⊢; omega⟩
           change encodeMwWork st idx = encodeMwWork (prepMwWork st.idx (fun _ => zeroQubits _)) idx
           conv_lhs => rw [hst]
-          dsimp [encodeMwWork, prepMwWork, zeroQubits]
+          unfold encodeMwWork prepMwWork
           by_cases ha1 : idx.val < r₀
-          · simp [ha1]
+          · simp only [ha1, ↓reduceDIte]
           · by_cases ha2 : idx.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L
             · exfalso
               have hWd : 0 < PerfectCompletenessQPCP.dummyTrialWidth q w L := by
@@ -5620,8 +5647,12 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
                 (t.val * PerfectCompletenessQPCP.dummyTrialWidth q w L + u.val)
               have hdm := Nat.div_add_mod k (PerfectCompletenessQPCP.dummyTrialWidth q w L)
               rw [Nat.mul_comm] at hdm
-              dsimp [t, u, k, idx] at hdm ⊢
-              unfold offMwTrials offMwIdx offMwWork; omega
+              have hk_val : k = z.val - offMwWork M q w L r₀ - r₀ := rfl
+              have htv : t.val * PerfectCompletenessQPCP.dummyTrialWidth q w L + u.val = k := hdm
+              have h0_wk : offMwWork M q w L r₀ ≤ z.val := by unfold offMwWork; omega
+              have ha1_wk : r₀ ≤ z.val - offMwWork M q w L r₀ := Nat.not_lt.mp ha1
+              rw [htv, hk_val]
+              unfold offMwTrials offMwIdx; omega
             · simp only [ha1, ha2, ↓reduceDIte]
         · simp only [h1, ↓reduceDIte]
   by_cases hR : st = prepMwWork st.idx st.trials ∧ u_pf' = u_pf
@@ -5630,7 +5661,4487 @@ theorem evalTemplateCircuit_mwPrepCircuit_init {M q w L r₀ T N_half : ℕ}
   · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hR (hcond_iff.mp hn))),
         ite_eq_right_iff.mpr (fun hn => False.elim (hR hn)), zero_mul]
 
+/-! ### Local Active-Subspace Postselection (`V₀_subᴴ P₁_sub V₀_sub`) -/
+
+/-- Orthogonal projector onto `isGoodWk wk = true` on the active subspace
+`QubitBasis (mwWorkWidth q w L r₀ T) × QubitBasis (compiledQueryCount M q (2 ^ r₀))`. -/
+def mwGoodSubProj (M q w L r₀ T : ℕ) :
+    Matrix
+      (QubitBasis (mwWorkWidth q w L r₀ T) ×
+        QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)))
+      (QubitBasis (mwWorkWidth q w L r₀ T) ×
+        QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) ℂ :=
+  Matrix.diagonal fun p => if isGoodWk p.1 then 1 else 0
+
+lemma mwGoodSubProj_isHermitian (M q w L r₀ T : ℕ) :
+    (mwGoodSubProj M q w L r₀ T).IsHermitian := by
+  ext p₁ p₂
+  simp only [mwGoodSubProj, Matrix.conjTranspose_apply, Matrix.diagonal_apply]
+  by_cases h : p₁ = p₂
+  · subst h
+    by_cases hg : isGoodWk p₁.1 <;> simp [hg]
+  · have h' : p₂ ≠ p₁ := Ne.symm h
+    simp [h, h']
+
+lemma mwGoodSubProj_idem (M q w L r₀ T : ℕ) :
+    mwGoodSubProj M q w L r₀ T * mwGoodSubProj M q w L r₀ T = mwGoodSubProj M q w L r₀ T := by
+  unfold mwGoodSubProj
+  rw [Matrix.diagonal_mul_diagonal]
+  congr 1; funext p
+  by_cases hg : isGoodWk p.1 <;> simp [hg]
+
+/-- Pulled-back single-step Marriott–Watrous projector `P₁_sub = U_stepᴴ P_good U_step` on the
+`q'`-qubit active subspace. -/
+def mwP1Sub {M q w L : ℕ} (r₀ T N_half : ℕ)
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)) :
+    Matrix
+      (QubitBasis (mwWorkWidth q w L r₀ T) ×
+        QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)))
+      (QubitBasis (mwWorkWidth q w L r₀ T) ×
+        QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) ℂ :=
+  (mwStepSubUnitary r₀ T N_half V d)ᴴ *
+    mwGoodSubProj M q w L r₀ T *
+    mwStepSubUnitary r₀ T N_half V d
+
+lemma mwP1Sub_herm_and_idem {M q w L r₀ T N_half : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r)) :
+    (mwP1Sub r₀ T N_half V d).IsHermitian ∧
+    mwP1Sub r₀ T N_half V d * mwP1Sub r₀ T N_half V d = mwP1Sub r₀ T N_half V d := by
+  have hU := (mwStepSubUnitary_props (T := T) (N_half := N_half) V d hd).2.1
+  refine ⟨?_, ?_⟩
+  · rw [Matrix.IsHermitian, mwP1Sub, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      Matrix.conjTranspose_conjTranspose, (mwGoodSubProj_isHermitian M q w L r₀ T).eq,
+      Matrix.mul_assoc]
+  · calc mwP1Sub r₀ T N_half V d * mwP1Sub r₀ T N_half V d
+        = (mwStepSubUnitary r₀ T N_half V d)ᴴ * mwGoodSubProj M q w L r₀ T *
+            (mwStepSubUnitary r₀ T N_half V d * (mwStepSubUnitary r₀ T N_half V d)ᴴ) *
+            mwGoodSubProj M q w L r₀ T * mwStepSubUnitary r₀ T N_half V d := by
+              simp only [mwP1Sub, Matrix.mul_assoc]
+      _ = (mwStepSubUnitary r₀ T N_half V d)ᴴ *
+            (mwGoodSubProj M q w L r₀ T * mwGoodSubProj M q w L r₀ T) *
+            mwStepSubUnitary r₀ T N_half V d := by
+              rw [hU.2, Matrix.mul_one]
+              simp only [Matrix.mul_assoc]
+      _ = mwP1Sub r₀ T N_half V d := by
+              rw [mwGoodSubProj_idem, mwP1Sub]
+
+/-- Predicate that dummy-trial tuple `tr` hits path `S` for the first time at trial `t_star`. -/
+def FirstHitAt (L : ℕ) {M q w T : ℕ} (S : Fin q ↪ Fin M)
+    (tr : Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (t_star : Fin T) : Prop :=
+  (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).1 =
+      PerfectCompletenessQPCP.encodePathBits L S ∧
+    ∀ i : Fin T, i.val < t_star.val →
+      (PerfectCompletenessQPCP.decodeDummyWires (tr i)).1 ≠
+        PerfectCompletenessQPCP.encodePathBits L S
+
+lemma firstHitAt_unique {M q w L T : ℕ} {S : Fin q ↪ Fin M}
+    {tr : Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)}
+    {t₁ t₂ : Fin T} (h₁ : FirstHitAt L S tr t₁) (h₂ : FirstHitAt L S tr t₂) :
+    t₁ = t₂ := by
+  by_contra hne
+  have hval : t₁.val ≠ t₂.val := fun hv => hne (Fin.ext hv)
+  rcases lt_or_gt_of_ne hval with hlt | hgt
+  · exact h₂.2 t₁ hlt h₁.1
+  · exact h₁.2 t₂ hgt h₂.1
+
+lemma exists_firstHitAt_of_exists_hit {M q w L T : ℕ} (S : Fin q ↪ Fin M)
+    (tr : Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hex : ∃ t : Fin T,
+      (PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 =
+        PerfectCompletenessQPCP.encodePathBits L S) :
+    ∃ t_star : Fin T, FirstHitAt L S tr t_star := by
+  classical
+  let hitSet : Finset (Fin T) :=
+    Finset.univ.filter fun t =>
+      (PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 =
+        PerfectCompletenessQPCP.encodePathBits L S
+  rcases hex with ⟨t₀, ht₀⟩
+  have hne : hitSet.Nonempty := ⟨t₀, Finset.mem_filter.mpr ⟨Finset.mem_univ t₀, ht₀⟩⟩
+  let t_star := hitSet.min' hne
+  refine ⟨t_star, (Finset.mem_filter.mp (Finset.min'_mem hitSet hne)).2, fun i hilt hhit => ?_⟩
+  have hle : t_star ≤ i := Finset.min'_le hitSet i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hhit⟩)
+  exact Nat.not_lt_of_ge hle hilt
+
+private lemma foldl_selectTrial_all_false {q w L T : ℕ} (fh : Fin T → Bool)
+    (l : List (Fin T)) (hl : ∀ t ∈ l, fh t = false)
+    (init : Bool × (Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)) × QubitBasis q) :
+    l.foldl
+      (fun ⟨ga, tr, ar⟩ t =>
+        if fh t then
+          let dec := PerfectCompletenessQPCP.decodeDummyWires (tr t)
+          (xor dec.2.1.2.1 ga,
+           fun t' => if t' = t then setEnvDummy (tr t) ar else tr t',
+           dec.2.2.2)
+        else (ga, tr, ar))
+      init = init := by
+  induction l generalizing init with
+  | nil => rfl
+  | cons a tl ih =>
+      have ha : fh a = false := hl a List.mem_cons_self
+      simp only [List.foldl_cons, ha, Bool.false_eq_true, ↓reduceIte]
+      exact ih (fun t ht => hl t (List.mem_cons_of_mem a ht)) init
+
+lemma runSelectTrialRefPure_noHit {q w L T : ℕ} {fh : Fin T → Bool}
+    (hno : ∀ t : Fin T, fh t = false)
+    (init : Bool × (Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)) × QubitBasis q) :
+    runSelectTrialRefPure fh init = init :=
+  foldl_selectTrial_all_false fh (List.finRange T) (fun t _ => hno t) init
+
+lemma runSelectTrialRefPure_single {q w L T : ℕ} {fh : Fin T → Bool} {t_star : Fin T}
+    (hfh : ∀ t : Fin T, fh t = decide (t = t_star))
+    (init : Bool × (Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)) × QubitBasis q) :
+    runSelectTrialRefPure fh init =
+      let dec := PerfectCompletenessQPCP.decodeDummyWires (init.2.1 t_star)
+      (xor dec.2.1.2.1 init.1,
+       fun t' => if t' = t_star then setEnvDummy (init.2.1 t_star) init.2.2 else init.2.1 t',
+       dec.2.2.2) := by
+  unfold runSelectTrialRefPure
+  suffices hlist : ∀ (l : List (Fin T)), l.Nodup → t_star ∈ l →
+      ∀ st : Bool × (Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)) × QubitBasis q,
+      l.foldl
+        (fun ⟨ga, tr, ar⟩ t =>
+          if fh t then
+            let dec := PerfectCompletenessQPCP.decodeDummyWires (tr t)
+            (xor dec.2.1.2.1 ga,
+             fun t' => if t' = t then setEnvDummy (tr t) ar else tr t',
+             dec.2.2.2)
+          else (ga, tr, ar))
+        st =
+        let dec := PerfectCompletenessQPCP.decodeDummyWires (st.2.1 t_star)
+        (xor dec.2.1.2.1 st.1,
+         fun t' => if t' = t_star then setEnvDummy (st.2.1 t_star) st.2.2 else st.2.1 t',
+         dec.2.2.2) from
+    hlist (List.finRange T) (List.nodup_finRange T) (List.mem_finRange t_star) init
+  intro l
+  induction l with
+  | nil => intro _ hm; exact False.elim (List.not_mem_nil hm)
+  | cons a tl ih =>
+      intro hnd hm st
+      rcases List.nodup_cons.mp hnd with ⟨ha_not, hnd_tl⟩
+      by_cases hat : a = t_star
+      · subst hat
+        have htrue : fh a = true := by rw [hfh]; simp
+        simp only [List.foldl_cons, htrue, ↓reduceIte]
+        exact foldl_selectTrial_all_false fh tl
+          (fun t ht => by rw [hfh]; exact decide_eq_false (fun h => ha_not (h ▸ ht))) _
+      · have hfalse : fh a = false := by rw [hfh]; exact decide_eq_false hat
+        have hmem_tl : t_star ∈ tl := by
+          rcases List.mem_cons.mp hm with h1 | h2
+          · exact False.elim (hat h1.symm)
+          · exact h2
+        simp only [List.foldl_cons, hfalse, Bool.false_eq_true, ↓reduceIte]
+        exact ih hnd_tl hmem_tl st
+
+lemma runRouteProofPure_zero {q q' : ℕ} (slot_r : Fin q ↪ Fin q') (u_pf : QubitBasis q') :
+    runRouteProofPure slot_r (zeroQubits q, u_pf) =
+      (fun s => u_pf (slot_r s),
+       fun a => if ∃ s : Fin q, slot_r s = a then false else u_pf a) := by
+  classical
+  unfold runRouteProofPure
+  suffices hlist : ∀ (l : List (Fin q)), l.Nodup →
+      ∀ (ap : QubitBasis q) (up : QubitBasis q'),
+      (∀ s ∈ l, ap s = false) →
+      let res := l.foldl
+        (fun ⟨ap0, up0⟩ s =>
+          let a := slot_r s
+          (updateWire ap0 s (up0 a), updateWire up0 a (ap0 s)))
+        (ap, up)
+      (∀ s ∈ l, res.1 s = up (slot_r s)) ∧
+      (∀ s ∉ l, res.1 s = ap s) ∧
+      (∀ s ∈ l, res.2 (slot_r s) = false) ∧
+      (∀ a : Fin q', (∀ s ∈ l, slot_r s ≠ a) → res.2 a = up a) by
+    have hfull := hlist (List.finRange q) (List.nodup_finRange q) (zeroQubits q) u_pf
+      (fun _ _ => rfl)
+    refine Prod.ext (funext fun s => hfull.1 s (List.mem_finRange s)) (funext fun a => ?_)
+    by_cases hex : ∃ s : Fin q, slot_r s = a
+    · simp only [hex, ↓reduceIte]
+      rcases hex with ⟨s, rfl⟩
+      exact hfull.2.2.1 s (List.mem_finRange s)
+    · simp only [hex, ↓reduceIte]
+      push Not at hex
+      exact hfull.2.2.2 a (fun s _ => hex s)
+  intro l
+  induction l with
+  | nil =>
+      intro _ ap up _
+      exact ⟨fun _ hm => False.elim (List.not_mem_nil hm),
+             fun _ _ => rfl,
+             fun _ hm => False.elim (List.not_mem_nil hm),
+             fun _ _ => rfl⟩
+  | cons s₀ tl ih =>
+      intro hnd ap up hap0
+      rcases List.nodup_cons.mp hnd with ⟨hs₀_not, hnd_tl⟩
+      let ap₁ := updateWire ap s₀ (up (slot_r s₀))
+      let up₁ := updateWire up (slot_r s₀) (ap s₀)
+      have hs₀_zero : ap s₀ = false := hap0 s₀ List.mem_cons_self
+      have hap₁_tl : ∀ s ∈ tl, ap₁ s = false := fun s hs => by
+        have hne : s ≠ s₀ := fun h => hs₀_not (h ▸ hs)
+        simp [ap₁, updateWire, hne, hap0 s (List.mem_cons_of_mem s₀ hs)]
+      have hih := ih hnd_tl ap₁ up₁ hap₁_tl
+      simp only [List.foldl_cons]
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · intro s hs
+        rcases List.mem_cons.mp hs with rfl | htl
+        · rw [hih.2.1 s hs₀_not]
+          simp [ap₁, updateWire]
+        · rw [hih.1 s htl]
+          have hne_slot : slot_r s ≠ slot_r s₀ :=
+            fun h => hs₀_not ((slot_r.injective h) ▸ htl)
+          simp [up₁, updateWire, hne_slot]
+      · intro s hns
+        have hne : s ≠ s₀ := fun h => hns (h ▸ List.mem_cons_self)
+        have hnot_tl : s ∉ tl := fun h => hns (List.mem_cons_of_mem s₀ h)
+        rw [hih.2.1 s hnot_tl]
+        simp [ap₁, updateWire, hne]
+      · intro s hs
+        rcases List.mem_cons.mp hs with rfl | htl
+        · rw [hih.2.2.2 (slot_r s) (fun s' hs' h => hs₀_not ((slot_r.injective h) ▸ hs'))]
+          simp [up₁, updateWire, hs₀_zero]
+        · exact hih.2.2.1 s htl
+      · intro a ha
+        rw [hih.2.2.2 a (fun s hs => ha s (List.mem_cons_of_mem s₀ hs))]
+        have hne0 : a ≠ slot_r s₀ := Ne.symm (ha s₀ List.mem_cons_self)
+        simp [up₁, updateWire, hne0]
+
+/-- Closed-form matrix entry of `mwStepSubUnitary` starting from `(zeroQubits, u_pf)`. -/
+lemma mwStepSubUnitary_init_entry {M q w L r₀ T N_half : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r))
+    (st_out : MWWorkStruct q w L r₀ T)
+    (up_out u_pf : QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    mwStepSubUnitary r₀ T N_half V d
+        (encodeMwWork st_out, up_out)
+        (zeroQubits (mwWorkWidth q w L r₀ T), u_pf) =
+      ∑ b_idx : QubitBasis r₀,
+        ∑ tr : Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L),
+          ((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr t)) *
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwBellRotCircuit M q w L r₀ T N_half)
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+              (embStep d (fun _ => false)
+                (encodeMwWork (routedStatePure V.hML d hd (prepMwWork b_idx tr) u_pf).1,
+                 (routedStatePure V.hML d hd (prepMwWork b_idx tr) u_pf).2)) := by
+  classical
+  let N := strongVerTotalWires M q w L r₀ T N_half
+  let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+  unfold mwStepSubUnitary
+  simp only [Matrix.of_apply]
+  rw [mwStepTemplate_eq_prep_route_bell,
+    PerfectCompletenessQPCP.evalTemplateCircuit_append,
+    PerfectCompletenessQPCP.evalTemplateCircuit_append,
+    ← Matrix.mul_assoc, Matrix.mul_apply]
+  let emb0 := embStep (M := M) (T := T) (N_half := N_half) d (fun _ => false)
+  have hrestrict :
+      (∑ y₀ : QubitBasis N,
+        (PerfectCompletenessQPCP.evalTemplateCircuit V (mwBellRotCircuit M q w L r₀ T N_half) *
+          PerfectCompletenessQPCP.evalTemplateCircuit V (mwRoutingFullCircuit M q w L r₀ T N_half))
+          (emb0 (encodeMwWork st_out, up_out)) y₀ *
+        PerfectCompletenessQPCP.evalTemplateCircuit V (mwPrepCircuit M q w L r₀ T N_half)
+          y₀ (emb0 (zeroQubits (mwWorkWidth q w L r₀ T), u_pf))) =
+      ∑ y₀ ∈ Finset.univ.map emb0,
+        (PerfectCompletenessQPCP.evalTemplateCircuit V (mwBellRotCircuit M q w L r₀ T N_half) *
+          PerfectCompletenessQPCP.evalTemplateCircuit V (mwRoutingFullCircuit M q w L r₀ T N_half))
+          (emb0 (encodeMwWork st_out, up_out)) y₀ *
+        PerfectCompletenessQPCP.evalTemplateCircuit V (mwPrepCircuit M q w L r₀ T N_half)
+          y₀ (emb0 (zeroQubits (mwWorkWidth q w L r₀ T), u_pf)) := by
+    symm
+    refine Finset.sum_subset (Finset.subset_univ _) fun y₀ _ hnot => ?_
+    have hout : ∀ b, y₀ ≠ emb0 b := fun b hb =>
+      hnot (Finset.mem_map.mpr ⟨b, Finset.mem_univ b, hb.symm⟩)
+    rw [evalTemplateCircuit_mwPrepCircuit_out_of_range V d (fun _ => false) _ hout, mul_zero]
+  rw [hrestrict, Finset.sum_map]
+  dsimp only [emb0]
+  let ePair : (MWWorkStruct q w L r₀ T × QubitBasis q') ≃
+      (QubitBasis (mwWorkWidth q w L r₀ T) × QubitBasis q') :=
+    (mwWorkEquiv q w L r₀ T).prodCongr (Equiv.refl _)
+  rw [← Equiv.sum_comp ePair, Fintype.sum_prod_type]
+  have hclR := isClassicalCircuit_mwRoutingFullCircuit M q w L r₀ T N_half
+  have hpt : ∀ (st₀ : MWWorkStruct q w L r₀ T) (up₀ : QubitBasis q'),
+      (PerfectCompletenessQPCP.evalTemplateCircuit V (mwBellRotCircuit M q w L r₀ T N_half) *
+        PerfectCompletenessQPCP.evalTemplateCircuit V (mwRoutingFullCircuit M q w L r₀ T N_half))
+        (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+        (embStep d (fun _ => false) (ePair (st₀, up₀))) *
+      PerfectCompletenessQPCP.evalTemplateCircuit V (mwPrepCircuit M q w L r₀ T N_half)
+        (embStep d (fun _ => false) (ePair (st₀, up₀)))
+        (embStep d (fun _ => false) (zeroQubits (mwWorkWidth q w L r₀ T), u_pf)) =
+      if st₀ = prepMwWork st₀.idx st₀.trials ∧ up₀ = u_pf then
+        ((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (st₀.trials t)) *
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            (mwBellRotCircuit M q w L r₀ T N_half)
+            (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+            (embStep d (fun _ => false)
+              (encodeMwWork (routedStatePure V.hML d hd st₀ up₀).1,
+               (routedStatePure V.hML d hd st₀ up₀).2))
+      else 0 := by
+    intro st₀ up₀
+    change _ * PerfectCompletenessQPCP.evalTemplateCircuit V (mwPrepCircuit M q w L r₀ T N_half)
+      (embStep d (fun _ => false) (encodeMwWork st₀, up₀)) _ = _
+    rw [PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_right V _ hclR,
+      show ePair (st₀, up₀) = (encodeMwWork st₀, up₀) from rfl,
+      runClassicalCircuit_mwRoutingFullCircuit_embStep V.hML d hd (fun _ => false) st₀ up₀,
+      evalTemplateCircuit_mwPrepCircuit_init V d st₀ up₀ u_pf]
+    by_cases hc : st₀ = prepMwWork st₀.idx st₀.trials ∧ up₀ = u_pf
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hc)),
+          ite_eq_left_iff.mpr (fun hn => False.elim (hn hc)), mul_comm]
+    · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hc hn)),
+          ite_eq_right_iff.mpr (fun hn => False.elim (hc hn)), mul_zero]
+  simp_rw [hpt]
+  have hcollapse_up : ∀ st₀ : MWWorkStruct q w L r₀ T,
+      (∑ up₀ : QubitBasis q',
+        if st₀ = prepMwWork st₀.idx st₀.trials ∧ up₀ = u_pf then
+          ((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (st₀.trials t)) *
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwBellRotCircuit M q w L r₀ T N_half)
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+              (embStep d (fun _ => false)
+                (encodeMwWork (routedStatePure V.hML d hd st₀ up₀).1,
+                 (routedStatePure V.hML d hd st₀ up₀).2))
+        else 0) =
+      if st₀ = prepMwWork st₀.idx st₀.trials then
+        ((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (st₀.trials t)) *
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            (mwBellRotCircuit M q w L r₀ T N_half)
+            (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+            (embStep d (fun _ => false)
+              (encodeMwWork (routedStatePure V.hML d hd st₀ u_pf).1,
+               (routedStatePure V.hML d hd st₀ u_pf).2))
+      else 0 := by
+    intro st₀
+    rw [Finset.sum_eq_single u_pf
+      (fun up₀ _ hne => ite_eq_right_iff.mpr (fun hc => False.elim (hne hc.2)))
+      (by simp)]
+    by_cases hs : st₀ = prepMwWork st₀.idx st₀.trials
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn ⟨hs, rfl⟩)),
+          ite_eq_left_iff.mpr (fun hn => False.elim (hn hs))]
+    · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hs hn.1)),
+          ite_eq_right_iff.mpr (fun hn => False.elim (hs hn))]
+  simp_rw [hcollapse_up]
+  let prepEmb :
+      (QubitBasis r₀ × (Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))) ↪
+      MWWorkStruct q w L r₀ T :=
+    { toFun := fun p => prepMwWork p.1 p.2
+      inj' := fun p₁ p₂ h => Prod.ext (congrArg MWWorkStruct.idx h) (congrArg MWWorkStruct.trials h) }
+  have hsub_prep :
+      (∑ st₀ : MWWorkStruct q w L r₀ T,
+        if st₀ = prepMwWork st₀.idx st₀.trials then
+          ((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (st₀.trials t)) *
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwBellRotCircuit M q w L r₀ T N_half)
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+              (embStep d (fun _ => false)
+                (encodeMwWork (routedStatePure V.hML d hd st₀ u_pf).1,
+                 (routedStatePure V.hML d hd st₀ u_pf).2))
+        else 0) =
+      ∑ st₀ ∈ Finset.univ.map prepEmb,
+        if st₀ = prepMwWork st₀.idx st₀.trials then
+          ((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (st₀.trials t)) *
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwBellRotCircuit M q w L r₀ T N_half)
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+              (embStep d (fun _ => false)
+                (encodeMwWork (routedStatePure V.hML d hd st₀ u_pf).1,
+                 (routedStatePure V.hML d hd st₀ u_pf).2))
+        else 0 := by
+    symm
+    refine Finset.sum_subset (Finset.subset_univ _) fun st₀ _ hnot => ?_
+    refine ite_eq_right_iff.mpr fun hs => False.elim (hnot ?_)
+    exact Finset.mem_map.mpr ⟨(st₀.idx, st₀.trials), Finset.mem_univ _, hs.symm⟩
+  rw [hsub_prep, Finset.sum_map, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun b_idx _ => Finset.sum_congr rfl fun tr _ => ?_
+  have hpe : prepEmb (b_idx, tr) = prepMwWork b_idx tr := rfl
+  rw [hpe]
+  have hself : prepMwWork b_idx tr =
+      prepMwWork (prepMwWork b_idx tr).idx (prepMwWork b_idx tr).trials := rfl
+  exact ite_eq_left_iff.mpr (fun hn => False.elim (hn hself))
+
+/-- Closed-form postselected Bell-rotation matrix entry `isGoodWk * mwBellRotCircuit`. -/
+lemma good_bell_entry {M q w L r₀ T N_half : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (st_out st_mid : MWWorkStruct q w L r₀ T)
+    (up_out up_mid : QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    (if isGoodWk (encodeMwWork st_out) then (1 : ℂ) else 0) *
+      PerfectCompletenessQPCP.evalTemplateCircuit V
+        (mwBellRotCircuit M q w L r₀ T N_half)
+        (embStep d (fun _ => false) (encodeMwWork st_out, up_out))
+        (embStep d (fun _ => false) (encodeMwWork st_mid, up_mid)) =
+      if st_out = { st_mid with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+         up_out = up_mid ∧
+         st_mid.goodAcc = true ∧
+         st_mid.actRef = st_mid.actPf then
+        (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q)
+      else 0 := by
+  classical
+  let N := strongVerTotalWires M q w L r₀ T N_half
+  have hgood_iff :
+      isGoodWk (encodeMwWork st_out) = true ↔
+      (st_out.goodAcc = true ∧ st_out.actRef = zeroQubits q ∧ st_out.actPf = zeroQubits q) := by
+    unfold isGoodWk
+    rw [decodeMwWork_encodeMwWork, Bool.and_eq_true, decide_eq_true_iff]
+    exact ⟨fun ⟨hga, hall⟩ => ⟨hga, funext fun s => (hall s).1, funext fun s => (hall s).2⟩,
+           fun ⟨hga, har, hap⟩ => ⟨hga, fun s => ⟨congrFun har s, congrFun hap s⟩⟩⟩
+  rw [evalTemplateCircuit_mwBellRotCircuit]
+  have hclean_nonbell : ∀ (i : Fin (mwWorkWidth q w L r₀ T)),
+      i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T + 1 →
+      ∀ st : MWWorkStruct q w L r₀ T,
+        encodeMwWork { st with actRef := zeroQubits q, actPf := zeroQubits q } i =
+          encodeMwWork st i := by
+    intro i hilt st
+    unfold encodeMwWork
+    by_cases c1 : i.val < r₀
+    · simp only [c1, ↓reduceDIte]
+    · by_cases c2 : i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L
+      · simp only [c1, c2, ↓reduceDIte]
+      · by_cases c3 : i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T
+        · simp only [c1, c2, c3, ↓reduceDIte]
+        · by_cases c4 : i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T
+          · simp only [c1, c2, c3, c4, ↓reduceDIte]
+          · have hi_eq : i.val = r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T := by omega
+            simp only [c1, c2, c3, c4, ↓reduceDIte]
+            simp only [hi_eq, ↓reduceDIte]
+  have hnonbell_iff :
+      (∀ z : Fin N, (∀ k : Fin (2 * q), mwActBellWire M q w L r₀ T N_half k ≠ z) →
+        embStep d (fun _ => false) (encodeMwWork st_out, up_out) z =
+          embStep d (fun _ => false) (encodeMwWork st_mid, up_mid) z) ↔
+      ({ st_out with actRef := zeroQubits q, actPf := zeroQubits q } =
+        { st_mid with actRef := zeroQubits q, actPf := zeroQubits q } ∧ up_out = up_mid) := by
+    constructor
+    · intro hall
+      have hup : up_out = up_mid := by
+        funext a
+        have ha : ∀ k : Fin (2 * q),
+            mwActBellWire M q w L r₀ T N_half k ≠ strongVerProofWire M q w L r₀ T N_half a :=
+          fun k => fin_ne_of_val_ne (by
+            have h0 := offMwActBell_end M q w L r₀ T
+            have h1 := offScrZero_end M q w L r₀ T
+            have h2 := offMwDP_end M q w L r₀ T N_half
+            dsimp [strongVerProofWire, mwActBellWire]
+            unfold offScrZero offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL
+              offScrCurPath offScrPrefR0 offCleanScr at h1
+            unfold offMwDP offMwStay offMwMeas offMwDeferred at h2
+            omega)
+        have h := hall (strongVerProofWire M q w L r₀ T N_half a) ha
+        simpa [embStep_apply, mkStrongVerState_proof] using h
+      have hst : { st_out with actRef := zeroQubits q, actPf := zeroQubits q } =
+          { st_mid with actRef := zeroQubits q, actPf := zeroQubits q } := by
+        apply (mwWorkEquiv q w L r₀ T).injective
+        funext i
+        change encodeMwWork { st_out with actRef := zeroQubits q, actPf := zeroQubits q } i =
+          encodeMwWork { st_mid with actRef := zeroQubits q, actPf := zeroQubits q } i
+        by_cases hbell : offMwActBell M q w L r₀ T ≤ offMwWork M q w L r₀ + i.val
+        · have hn1 : ¬ (i.val < r₀) := by
+            unfold offMwActBell offMwGoodAcc offMwFirstHit offMwPathHit offMwTrials offMwIdx at hbell
+            omega
+          have hn2 : ¬ (i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L) := by
+            unfold offMwActBell offMwGoodAcc offMwFirstHit offMwPathHit offMwTrials offMwIdx at hbell
+            omega
+          have hn3 : ¬ (i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T) := by
+            unfold offMwActBell offMwGoodAcc offMwFirstHit offMwPathHit offMwTrials offMwIdx at hbell
+            omega
+          have hn4 : ¬ (i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T) := by
+            unfold offMwActBell offMwGoodAcc offMwFirstHit offMwPathHit offMwTrials offMwIdx at hbell
+            omega
+          have hn5 : i.val ≠ r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T := by
+            unfold offMwActBell offMwGoodAcc offMwFirstHit offMwPathHit offMwTrials offMwIdx at hbell
+            omega
+          unfold encodeMwWork
+          simp only [hn1, hn2, hn3, hn4, hn5, ↓reduceDIte]
+        · have hnb : ∀ k : Fin (2 * q),
+              mwActBellWire M q w L r₀ T N_half k ≠ mwWorkWire M q w L r₀ T N_half i :=
+            fun k => fin_ne_of_val_ne (by
+              change offMwActBell M q w L r₀ T + k.val ≠ offMwWork M q w L r₀ + i.val
+              omega)
+          have h := hall (mwWorkWire M q w L r₀ T N_half i) hnb
+          simp only [embStep_apply, mkStrongVerState_mwWork] at h
+          have hilt : i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T + 1 := by
+            unfold offMwActBell offMwGoodAcc offMwFirstHit offMwPathHit offMwTrials offMwIdx at hbell
+            omega
+          rw [hclean_nonbell i hilt st_out, hclean_nonbell i hilt st_mid]
+          exact h
+      exact ⟨hst, hup⟩
+    · rintro ⟨hst, rfl⟩ z hnz
+      simp only [embStep_apply]
+      unfold mkStrongVerState; dsimp only
+      by_cases h0 : z.val < baseSelWires M q w L r₀
+      · simp only [h0, ↓reduceDIte]
+      · simp only [h0, ↓reduceDIte]
+        by_cases h1 : z.val < offCleanScr M q w L r₀ T
+        · simp only [h1, ↓reduceDIte]
+          let i : Fin (mwWorkWidth q w L r₀ T) := ⟨z.val - offMwWork M q w L r₀, by
+            unfold offCleanScr at h1; unfold offMwWork at h1 ⊢; omega⟩
+          change encodeMwWork st_out i = encodeMwWork st_mid i
+          have hn_bell : ¬ (offMwActBell M q w L r₀ T ≤ z.val) := by
+            intro hge
+            have hend := offMwActBell_end M q w L r₀ T
+            let k : Fin (2 * q) := ⟨z.val - offMwActBell M q w L r₀ T, by omega⟩
+            refine hnz k (Fin.ext ?_)
+            change offMwActBell M q w L r₀ T + (z.val - offMwActBell M q w L r₀ T) = z.val
+            omega
+          have hilt : i.val < r₀ + T * PerfectCompletenessQPCP.dummyTrialWidth q w L + T + T + 1 := by
+            dsimp [i]
+            unfold offMwActBell offMwGoodAcc offMwFirstHit offMwPathHit offMwTrials offMwIdx at hn_bell
+            omega
+          rw [← hclean_nonbell i hilt st_out, ← hclean_nonbell i hilt st_mid, hst]
+        · simp only [h1, ↓reduceDIte]
+  by_cases hg : isGoodWk (encodeMwWork st_out) = true
+  · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hg)), one_mul]
+    rcases hgood_iff.mp hg with ⟨hga_out, har_out, hap_out⟩
+    have hself_out : { st_out with actRef := zeroQubits q, actPf := zeroQubits q } = st_out := by
+      cases st_out; dsimp at har_out hap_out ⊢; subst har_out; subst hap_out; rfl
+    by_cases hnb : ∀ z : Fin N, (∀ k : Fin (2 * q), mwActBellWire M q w L r₀ T N_half k ≠ z) →
+        embStep d (fun _ => false) (encodeMwWork st_out, up_out) z =
+          embStep d (fun _ => false) (encodeMwWork st_mid, up_mid) z
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hnb))]
+      rcases hnonbell_iff.mp hnb with ⟨hst_eq, hup_eq⟩
+      rw [hself_out] at hst_eq
+      have hga_mid : st_mid.goodAcc = true := by
+        have := congrArg MWWorkStruct.goodAcc hst_eq
+        dsimp at this
+        exact this.symm.trans hga_out
+      have hread_out : ∀ s : Fin q,
+          embStep d (fun _ => false) (encodeMwWork st_out, up_out)
+            (mwActRefWire M q w L r₀ T N_half s) = false ∧
+          embStep d (fun _ => false) (encodeMwWork st_out, up_out)
+            (mwActPfWire M q w L r₀ T N_half s) = false := by
+        intro s
+        rw [mwActRefWire_eq_mwWorkWire, mwActPfWire_eq_mwWorkWire,
+          embStep_apply, mkStrongVerState_mwWork, mkStrongVerState_mwWork]
+        dsimp only
+        rw [encodeMwWork_actRef, encodeMwWork_actPf, har_out, hap_out]
+        exact ⟨rfl, rfl⟩
+      have hread_mid : ∀ s : Fin q,
+          embStep d (fun _ => false) (encodeMwWork st_mid, up_mid)
+            (mwActRefWire M q w L r₀ T N_half s) = st_mid.actRef s ∧
+          embStep d (fun _ => false) (encodeMwWork st_mid, up_mid)
+            (mwActPfWire M q w L r₀ T N_half s) = st_mid.actPf s := by
+        intro s
+        rw [mwActRefWire_eq_mwWorkWire, mwActPfWire_eq_mwWorkWire,
+          embStep_apply, mkStrongVerState_mwWork, mkStrongVerState_mwWork]
+        dsimp only
+        rw [encodeMwWork_actRef, encodeMwWork_actPf]
+        exact ⟨rfl, rfl⟩
+      have hprod :
+          (∏ s : Fin q,
+            bellPairRotAmp
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out)
+                (mwActRefWire M q w L r₀ T N_half s))
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out)
+                (mwActPfWire M q w L r₀ T N_half s))
+              (embStep d (fun _ => false) (encodeMwWork st_mid, up_mid)
+                (mwActRefWire M q w L r₀ T N_half s))
+              (embStep d (fun _ => false) (encodeMwWork st_mid, up_mid)
+                (mwActPfWire M q w L r₀ T N_half s))) =
+          if st_mid.actRef = st_mid.actPf then (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q) else 0 := by
+        have hterm : ∀ s : Fin q,
+            bellPairRotAmp
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out)
+                (mwActRefWire M q w L r₀ T N_half s))
+              (embStep d (fun _ => false) (encodeMwWork st_out, up_out)
+                (mwActPfWire M q w L r₀ T N_half s))
+              (embStep d (fun _ => false) (encodeMwWork st_mid, up_mid)
+                (mwActRefWire M q w L r₀ T N_half s))
+              (embStep d (fun _ => false) (encodeMwWork st_mid, up_mid)
+                (mwActPfWire M q w L r₀ T N_half s)) =
+            if st_mid.actRef s = st_mid.actPf s then ((1 / Real.sqrt 2 : ℝ) : ℂ) else 0 := by
+          intro s
+          rw [(hread_out s).1, (hread_out s).2, (hread_mid s).1, (hread_mid s).2,
+            bellPairRotAmp_false_false]
+        simp_rw [hterm]
+        by_cases heq_bell : st_mid.actRef = st_mid.actPf
+        · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn heq_bell))]
+          have hall_s : ∀ s : Fin q, st_mid.actRef s = st_mid.actPf s := congrFun heq_bell
+          simp [hall_s]
+        · rw [ite_eq_right_iff.mpr (fun hn => False.elim (heq_bell hn))]
+          have hex_s : ∃ s : Fin q, st_mid.actRef s ≠ st_mid.actPf s := by
+            by_contra hall_s; push Not at hall_s; exact heq_bell (funext hall_s)
+          rcases hex_s with ⟨s, hs⟩
+          exact Finset.prod_eq_zero (Finset.mem_univ s) (by simp [hs])
+      rw [hprod]
+      by_cases heq_bell : st_mid.actRef = st_mid.actPf
+      · have hR : st_out = { st_mid with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            up_out = up_mid ∧ st_mid.goodAcc = true ∧ st_mid.actRef = st_mid.actPf :=
+          ⟨hst_eq, hup_eq, hga_mid, heq_bell⟩
+        rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn heq_bell)),
+            ite_eq_left_iff.mpr (fun hn => False.elim (hn hR))]
+      · simp [heq_bell]
+    · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hnb hn))]
+      refine (ite_eq_right_iff.mpr fun hR => False.elim (hnb ?_)).symm
+      refine hnonbell_iff.mpr ⟨?_, hR.2.1⟩
+      rw [hself_out]
+      exact hR.1
+  · rw [ite_eq_right_iff.mpr (fun h => False.elim (hg h)), zero_mul]
+    refine (ite_eq_right_iff.mpr fun hR => False.elim (hg ?_)).symm
+    refine hgood_iff.mpr ?_
+    rw [hR.1]
+    exact ⟨hR.2.2.1, rfl, rfl⟩
+
+/-! ### Star-Algebra Lifting Properties of `embedLocalOp` -/
+
+lemma embedLocalOp_one {W : Type*} [DecidableEq W] {t M : ℕ}
+    (wires : Fin t ↪ Fin M) :
+    PerfectCompletenessQPCP.embedLocalOp (W := W) wires 1 = 1 := by
+  ext ⟨w₁, x₁⟩ ⟨w₂, x₂⟩
+  unfold PerfectCompletenessQPCP.embedLocalOp
+  simp only [Matrix.of_apply, Matrix.one_apply, Prod.mk.injEq]
+  by_cases hc : ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j
+  · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hc))]
+    have hx_iff : ((fun a : Fin t => x₁ (wires a)) = (fun a : Fin t => x₂ (wires a))) ↔ x₁ = x₂ := by
+      constructor
+      · intro hloc; funext j
+        by_cases hj : ∃ a : Fin t, wires a = j
+        · rcases hj with ⟨a, rfl⟩; exact congrFun hloc a
+        · push Not at hj; exact hc j hj
+      · intro h; subst h; rfl
+    by_cases hw : w₁ = w₂
+    · by_cases hx : x₁ = x₂
+      · simp [hw, hx]
+      · have hnx : (fun a : Fin t => x₁ (wires a)) ≠ (fun a : Fin t => x₂ (wires a)) :=
+          fun h => hx (hx_iff.mp h)
+        simp [hw, hx, hnx]
+    · simp [hw]
+  · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hc hn))]
+    have hnx : x₁ ≠ x₂ := fun h => hc (fun j _ => by rw [h])
+    simp [hnx]
+
+lemma embedLocalOp_sub {W : Type*} {t M : ℕ}
+    (wires : Fin t ↪ Fin M)
+    (A B : Matrix (W × QubitBasis t) (W × QubitBasis t) ℂ) :
+    PerfectCompletenessQPCP.embedLocalOp wires (A - B) =
+      PerfectCompletenessQPCP.embedLocalOp wires A -
+        PerfectCompletenessQPCP.embedLocalOp wires B := by
+  ext wx wy
+  unfold PerfectCompletenessQPCP.embedLocalOp
+  simp only [Matrix.of_apply, Matrix.sub_apply]
+  split_ifs <;> ring
+
+lemma embedLocalOp_conjTranspose {W : Type*} {t M : ℕ}
+    (wires : Fin t ↪ Fin M)
+    (A : Matrix (W × QubitBasis t) (W × QubitBasis t) ℂ) :
+    PerfectCompletenessQPCP.embedLocalOp wires Aᴴ =
+      (PerfectCompletenessQPCP.embedLocalOp wires A)ᴴ := by
+  ext wx wy
+  unfold PerfectCompletenessQPCP.embedLocalOp
+  simp only [Matrix.of_apply, Matrix.conjTranspose_apply]
+  have hiff :
+      (∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → wx.2 j = wy.2 j) ↔
+      (∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → wy.2 j = wx.2 j) :=
+    ⟨fun h j hj => (h j hj).symm, fun h j hj => (h j hj).symm⟩
+  by_cases hc : ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → wx.2 j = wy.2 j
+  · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hc)),
+        ite_eq_left_iff.mpr (fun hn => False.elim (hn (hiff.mp hc)))]
+  · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hc hn)),
+        ite_eq_right_iff.mpr (fun hn => False.elim (hc (hiff.mpr hn))), star_zero]
+
+lemma embedLocalOp_mul {W : Type*} [Fintype W] {t M : ℕ}
+    (wires : Fin t ↪ Fin M)
+    (A B : Matrix (W × QubitBasis t) (W × QubitBasis t) ℂ) :
+    PerfectCompletenessQPCP.embedLocalOp wires (A * B) =
+      PerfectCompletenessQPCP.embedLocalOp wires A *
+        PerfectCompletenessQPCP.embedLocalOp wires B := by
+  classical
+  ext ⟨w₁, x₁⟩ ⟨w₂, x₂⟩
+  symm
+  let eM : (QubitBasis t × (PerfectCompletenessQPCP.ComplWires wires → Bool)) ≃ QubitBasis M :=
+    { toFun := fun p => PerfectCompletenessQPCP.mergeWires wires p.1 p.2
+      invFun := (PerfectCompletenessQPCP.splitWiresEquiv wires).symm
+      left_inv := (PerfectCompletenessQPCP.splitWiresEquiv wires).left_inv
+      right_inv := (PerfectCompletenessQPCP.splitWiresEquiv wires).right_inv }
+  rw [Matrix.mul_apply, Fintype.sum_prod_type]
+  have hrow : ∀ w_m : W,
+      (∑ z : QubitBasis M,
+        PerfectCompletenessQPCP.embedLocalOp wires A (w₁, x₁) (w_m, z) *
+          PerfectCompletenessQPCP.embedLocalOp wires B (w_m, z) (w₂, x₂)) =
+      if ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j then
+        ∑ u : QubitBasis t,
+          A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a))
+      else 0 := by
+    intro w_m
+    rw [← Equiv.sum_comp eM, Fintype.sum_prod_type]
+    let v₁ : PerfectCompletenessQPCP.ComplWires wires → Bool := fun c => x₁ c.1
+    let v₂ : PerfectCompletenessQPCP.ComplWires wires → Bool := fun c => x₂ c.1
+    have hpt : ∀ (u : QubitBasis t) (v : PerfectCompletenessQPCP.ComplWires wires → Bool),
+        PerfectCompletenessQPCP.embedLocalOp wires A (w₁, x₁) (w_m, eM (u, v)) *
+          PerfectCompletenessQPCP.embedLocalOp wires B (w_m, eM (u, v)) (w₂, x₂) =
+        if v = v₁ ∧ v = v₂ then
+          A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a))
+        else 0 := by
+      intro u v
+      unfold PerfectCompletenessQPCP.embedLocalOp
+      simp only [Matrix.of_apply]
+      have hread : (fun a : Fin t => (eM (u, v)) (wires a)) = u :=
+        funext fun a => PerfectCompletenessQPCP.mergeWires_wires wires u v a
+      have hc1 : (∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = (eM (u, v)) j) ↔ v = v₁ := by
+        constructor
+        · intro h; funext c
+          have hc := h c.1 c.2
+          have hm := PerfectCompletenessQPCP.mergeWires_compl wires u v c
+          exact hm.symm.trans hc.symm
+        · intro hv j hj; subst hv
+          exact (PerfectCompletenessQPCP.mergeWires_compl wires u v₁ ⟨j, hj⟩).symm
+      have hc2 : (∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → (eM (u, v)) j = x₂ j) ↔ v = v₂ := by
+        constructor
+        · intro h; funext c
+          have hc := h c.1 c.2
+          have hm := PerfectCompletenessQPCP.mergeWires_compl wires u v c
+          exact hm.symm.trans hc
+        · intro hv j hj; subst hv
+          exact PerfectCompletenessQPCP.mergeWires_compl wires u v₂ ⟨j, hj⟩
+      by_cases h1 : v = v₁
+      · by_cases h2 : v = v₂
+        · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn (hc1.mpr h1))),
+              ite_eq_left_iff.mpr (fun hn => False.elim (hn (hc2.mpr h2))),
+              ite_eq_left_iff.mpr (fun hn => False.elim (hn ⟨h1, h2⟩)), hread]
+        · rw [ite_eq_right_iff.mpr (fun hn => False.elim (h2 (hc2.mp hn))), mul_zero]
+          simp [h2]
+      · rw [ite_eq_right_iff.mpr (fun hn => False.elim (h1 (hc1.mp hn))), zero_mul]
+        simp [h1]
+    simp_rw [hpt]
+    have hv_sum : ∀ u : QubitBasis t,
+        (∑ v : PerfectCompletenessQPCP.ComplWires wires → Bool,
+          if v = v₁ ∧ v = v₂ then
+            A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a))
+          else 0) =
+        if v₁ = v₂ then
+          A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a))
+        else 0 := by
+      intro u
+      rw [Finset.sum_eq_single v₁
+        (fun v _ hne => ite_eq_right_iff.mpr (fun hc => False.elim (hne hc.1)))
+        (by simp)]
+      by_cases hv : v₁ = v₂ <;> simp [hv]
+    simp_rw [hv_sum]
+    have hv_iff : v₁ = v₂ ↔ ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j :=
+      ⟨fun h j hj => congrFun h ⟨j, hj⟩, fun h => funext fun c => h c.1 c.2⟩
+    by_cases hc : ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hc))]
+      simp [hv_iff.mpr hc]
+    · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hc hn))]
+      have hnv : v₁ ≠ v₂ := fun h => hc (hv_iff.mp h)
+      simp [hnv]
+  rw [Finset.sum_congr rfl fun w_m _ => hrow w_m]
+  unfold PerfectCompletenessQPCP.embedLocalOp
+  simp only [Matrix.of_apply]
+  by_cases hc : ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j
+  · have hrow_hc : ∀ w_m : W,
+        (if ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j then
+          ∑ u : QubitBasis t,
+            A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a))
+         else 0) =
+        ∑ u : QubitBasis t,
+          A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a)) :=
+      fun _ => ite_eq_left_iff.mpr (fun hn => False.elim (hn hc))
+    have hsum_hc :
+        (∑ w_m : W,
+          if ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j then
+            ∑ u : QubitBasis t,
+              A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a))
+          else 0) =
+        ∑ w_m : W, ∑ u : QubitBasis t,
+          A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a)) :=
+      Finset.sum_congr rfl fun w_m _ => hrow_hc w_m
+    rw [hsum_hc, ite_eq_left_iff.mpr (fun hn => False.elim (hn hc)), Matrix.mul_apply]
+    exact (Fintype.sum_prod_type (fun p : W × QubitBasis t =>
+      A (w₁, fun a => x₁ (wires a)) p * B p (w₂, fun a => x₂ (wires a)))).symm
+  · have hrhs0 :
+        (if ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j then
+          (A * B) (w₁, fun a => x₁ (wires a)) (w₂, fun a => x₂ (wires a))
+         else (0 : ℂ)) = 0 :=
+      ite_eq_right_iff.mpr (fun hn => False.elim (hc hn))
+    have hsum0 :
+        (∑ w_m : W,
+          if ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j then
+            ∑ u : QubitBasis t,
+              A (w₁, fun a => x₁ (wires a)) (w_m, u) * B (w_m, u) (w₂, fun a => x₂ (wires a))
+          else (0 : ℂ)) = 0 :=
+      Finset.sum_eq_zero fun _ _ => ite_eq_right_iff.mpr (fun hn => False.elim (hc hn))
+    rw [hrhs0, hsum0]
+
+lemma embedLocalOp_ancillaInitProj {W : Type*} [DecidableEq W] {t M : ℕ}
+    (wires : Fin t ↪ Fin M) (w₀ : W) :
+    PerfectCompletenessQPCP.embedLocalOp wires (ancillaInitProj (ι := QubitBasis t) w₀) =
+      ancillaInitProj (ι := QubitBasis M) w₀ := by
+  ext ⟨w₁, x₁⟩ ⟨w₂, x₂⟩
+  unfold PerfectCompletenessQPCP.embedLocalOp ancillaInitProj
+  simp only [Matrix.of_apply, Matrix.diagonal_apply, Prod.mk.injEq]
+  by_cases hc : ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x₁ j = x₂ j
+  · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hc))]
+    have hx_iff : ((fun a : Fin t => x₁ (wires a)) = (fun a : Fin t => x₂ (wires a))) ↔ x₁ = x₂ := by
+      constructor
+      · intro hloc; funext j
+        by_cases hj : ∃ a : Fin t, wires a = j
+        · rcases hj with ⟨a, rfl⟩; exact congrFun hloc a
+        · push Not at hj; exact hc j hj
+      · intro h; subst h; rfl
+    by_cases hw : w₁ = w₂
+    · by_cases hx : x₁ = x₂
+      · simp [hw, hx]
+      · have hnx : (fun a : Fin t => x₁ (wires a)) ≠ (fun a : Fin t => x₂ (wires a)) :=
+          fun h => hx (hx_iff.mp h)
+        simp [hw, hx, hnx]
+    · simp [hw]
+  · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hc hn))]
+    have hnx : x₁ ≠ x₂ := fun h => hc (fun j _ => by rw [h])
+    simp [hnx]
+
+lemma embedLocalOp_mwStepsOp {W : Type*} [Fintype W] [DecidableEq W] {t M : ℕ}
+    (wires : Fin t ↪ Fin M) (w₀ : W)
+    (P₁_sub : Matrix (W × QubitBasis t) (W × QubitBasis t) ℂ) :
+    ∀ (m : ℕ) (rec : Fin m → Bool),
+      PerfectCompletenessQPCP.embedLocalOp wires
+          (mwStepsOp (ancillaInitProj (ι := QubitBasis t) w₀) P₁_sub m rec) =
+        mwStepsOp (ancillaInitProj (ι := QubitBasis M) w₀)
+          (PerfectCompletenessQPCP.embedLocalOp wires P₁_sub) m rec
+  | 0, _ => embedLocalOp_one wires
+  | m + 1, rec => by
+      simp only [mwStepsOp, embedLocalOp_mul, embedLocalOp_mwStepsOp wires w₀ P₁_sub m]
+      congr 1
+      unfold mwStepProj projBranch
+      split_ifs <;> simp [embedLocalOp_sub, embedLocalOp_one, embedLocalOp_ancillaInitProj]
+
+private lemma ancillaInitEmbed_conj_entry {W : Type*} [Fintype W] [DecidableEq W] {k : ℕ}
+    (w₀ : W) (C : Matrix (W × QubitBasis k) (W × QubitBasis k) ℂ)
+    (u₁ u₂ : QubitBasis k) :
+    ((ancillaInitEmbed (ι := QubitBasis k) w₀)ᴴ * C *
+      ancillaInitEmbed (ι := QubitBasis k) w₀) u₁ u₂ =
+      C (w₀, u₁) (w₀, u₂) := by
+  rw [Matrix.mul_apply, Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single w₀
+    (fun w₂ _ hw₂ => Finset.sum_eq_zero fun z₂ _ => by simp [ancillaInitEmbed, hw₂])
+    (by simp)]
+  rw [Finset.sum_eq_single u₂
+    (fun z₂ _ hz₂ => by simp [ancillaInitEmbed, hz₂])
+    (by simp)]
+  simp only [ancillaInitEmbed, Matrix.of_apply, true_and, ↓reduceIte, mul_one]
+  rw [Matrix.mul_apply, Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single w₀
+    (fun w₁ _ hw₁ => Finset.sum_eq_zero fun z₁ _ => by
+      simp [Matrix.conjTranspose_apply, hw₁])
+    (by simp)]
+  rw [Finset.sum_eq_single u₁
+    (fun z₁ _ hz₁ => by simp [Matrix.conjTranspose_apply, hz₁])
+    (by simp)]
+  simp [Matrix.conjTranspose_apply]
+
+lemma embedLocalOp_effOp {W : Type*} [Fintype W] [DecidableEq W] {t M : ℕ}
+    (wires : Fin t ↪ Fin M) (w₀ : W)
+    (B : Matrix (W × QubitBasis t) (W × QubitBasis t) ℂ)
+    (x y : QubitBasis M) :
+    ((ancillaInitEmbed (ι := QubitBasis M) w₀)ᴴ *
+      PerfectCompletenessQPCP.embedLocalOp wires B *
+      ancillaInitEmbed (ι := QubitBasis M) w₀) x y =
+    if ∀ j : Fin M, (∀ a : Fin t, wires a ≠ j) → x j = y j then
+      ((ancillaInitEmbed (ι := QubitBasis t) w₀)ᴴ * B *
+        ancillaInitEmbed (ι := QubitBasis t) w₀)
+        (fun a => x (wires a)) (fun a => y (wires a))
+    else 0 := by
+  rw [ancillaInitEmbed_conj_entry w₀ (PerfectCompletenessQPCP.embedLocalOp wires B) x y,
+    ancillaInitEmbed_conj_entry w₀ B (fun a => x (wires a)) (fun a => y (wires a))]
+  rfl
+
+/-! ### Exact Empirical Hamiltonian Identity `V₀_Mᴴ P₁_M V₀_M = empHam` -/
+
+private lemma star_inv_sqrt2_pow_mul (k : ℕ) :
+    star (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ k) * (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ k) =
+      (((1 / 2 : ℝ) ^ k : ℝ) : ℂ) := by
+  rw [← Complex.ofReal_pow, Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul,
+    ← mul_pow]
+  have hsq : (1 / Real.sqrt 2 : ℝ) * (1 / Real.sqrt 2 : ℝ) = 1 / 2 := by
+    rw [one_div_mul_one_div, Real.mul_self_sqrt (by norm_num)]
+  rw [hsq]
+
+private lemma geom_sum_one_sub_mul : ∀ (T : ℕ) (p : ℝ),
+    (∑ t : Fin T, (1 - p) ^ t.val) * p = 1 - (1 - p) ^ T
+  | 0, _ => by simp
+  | T + 1, p => by
+      rw [Fin.sum_univ_castSucc]
+      simp only [Fin.val_castSucc, Fin.val_last]
+      rw [add_mul, geom_sum_one_sub_mul T p, pow_succ]
+      ring
+
+private lemma sum_fullDummyAmp_hit_accept {M q w L : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (S : Fin q ↪ Fin M) (v₁ v₂ : QubitBasis q) :
+    (∑ d_t : QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L),
+      if (PerfectCompletenessQPCP.decodeDummyWires d_t).1 =
+           PerfectCompletenessQPCP.encodePathBits L S ∧
+         (PerfectCompletenessQPCP.decodeDummyWires d_t).2.1.2.1 = true ∧
+         (PerfectCompletenessQPCP.decodeDummyWires d_t).2.2.2 = v₁ then
+        star (fullDummyAmp V d_t) * fullDummyAmp V (setEnvDummy d_t v₂)
+      else 0) =
+    (((1 / 2 : ℝ) ^ q : ℝ) : ℂ) * ((locAcceptOp V S)ᴴ * locAcceptOp V S) v₁ v₂ := by
+  classical
+  rw [← Equiv.sum_comp (PerfectCompletenessQPCP.dummyWiresEquiv q w L), Fintype.sum_prod_type]
+  have hdec : ∀ (P : Fin q → QubitBasis L)
+      (rest : AdaptiveWorkspace L w × QubitBasis q × QubitBasis q),
+      PerfectCompletenessQPCP.decodeDummyWires
+        (PerfectCompletenessQPCP.dummyWiresEquiv q w L (P, rest)) = (P, rest) :=
+    fun P rest => (PerfectCompletenessQPCP.dummyWiresEquiv q w L).left_inv (P, rest)
+  rw [Finset.sum_eq_single (PerfectCompletenessQPCP.encodePathBits L S)
+    (fun P _ hne => Finset.sum_eq_zero fun rest _ => by
+      rw [hdec]; exact ite_eq_right_iff.mpr fun hc => False.elim (hne hc.1))
+    (by simp)]
+  rw [Fintype.sum_prod_type]
+  simp_rw [Fintype.sum_prod_type (α₁ := QubitBasis q) (α₂ := QubitBasis q)]
+  have hinner : ∀ (ws : AdaptiveWorkspace L w) (us : QubitBasis q),
+      (∑ ue : QubitBasis q,
+        if (PerfectCompletenessQPCP.decodeDummyWires
+              (PerfectCompletenessQPCP.dummyWiresEquiv q w L
+                (PerfectCompletenessQPCP.encodePathBits L S, (ws, (us, ue))))).1 =
+             PerfectCompletenessQPCP.encodePathBits L S ∧
+           (PerfectCompletenessQPCP.decodeDummyWires
+              (PerfectCompletenessQPCP.dummyWiresEquiv q w L
+                (PerfectCompletenessQPCP.encodePathBits L S, (ws, (us, ue))))).2.1.2.1 = true ∧
+           (PerfectCompletenessQPCP.decodeDummyWires
+              (PerfectCompletenessQPCP.dummyWiresEquiv q w L
+                (PerfectCompletenessQPCP.encodePathBits L S, (ws, (us, ue))))).2.2.2 = v₁ then
+          star (fullDummyAmp V
+            (PerfectCompletenessQPCP.dummyWiresEquiv q w L
+              (PerfectCompletenessQPCP.encodePathBits L S, (ws, (us, ue))))) *
+            fullDummyAmp V (setEnvDummy
+              (PerfectCompletenessQPCP.dummyWiresEquiv q w L
+                (PerfectCompletenessQPCP.encodePathBits L S, (ws, (us, ue)))) v₂)
+        else 0) =
+      (((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+        (star (locAcceptOp V S (ws, us) v₁) * locAcceptOp V S (ws, us) v₂) := by
+    intro ws us
+    rw [Finset.sum_eq_single v₁
+      (fun ue _ hne => by
+        rw [hdec]; exact ite_eq_right_iff.mpr fun hc => False.elim (hne hc.2.2))
+      (by simp)]
+    unfold fullDummyAmp locAcceptOp
+    dsimp only
+    rw [decodeDummyWires_setEnvDummy, hdec]
+    dsimp only
+    by_cases hw : ws.2.1 = true
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn ⟨rfl, hw, rfl⟩)),
+        Matrix.of_apply, Matrix.of_apply,
+        ite_eq_left_iff.mpr (fun hn => False.elim (hn hw)),
+        ite_eq_left_iff.mpr (fun hn => False.elim (hn hw)),
+        star_mul', ← star_inv_sqrt2_pow_mul q]
+      ring
+    · simp [hw]
+  simp_rw [hinner, ← Finset.mul_sum]
+  congr 1
+  rw [Matrix.mul_apply, Fintype.sum_prod_type (α₁ := AdaptiveWorkspace L w)]
+  rfl
+
+open scoped Classical in
+private lemma sum_trials_at_firstHit_eq {M q w L T : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (S : Fin q ↪ Fin M) (t_star : Fin T) (v₁ v₂ : QubitBasis q) :
+    (∑ tr : Fin T → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L),
+      if FirstHitAt L S tr t_star ∧
+         (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.1.2.1 = true ∧
+         (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.2.2 = v₁ then
+        (∏ t : Fin T,
+          star (fullDummyAmp V (tr t)) *
+            fullDummyAmp V (if t = t_star then setEnvDummy (tr t_star) v₂ else tr t))
+      else 0) =
+    (((1 - PerfectCompletenessQPCP.dummyPathProb V S : ℝ) : ℂ) ^ t_star.val) *
+      ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) * ((locAcceptOp V S)ᴴ * locAcceptOp V S) v₁ v₂) := by
+  classical
+  let W_d := PerfectCompletenessQPCP.dummyTrialWidth q w L
+  let factorFn (t : Fin T) (d_t : QubitBasis W_d) : ℂ :=
+    if t.val < t_star.val then
+      if (PerfectCompletenessQPCP.decodeDummyWires d_t).1 ≠
+          PerfectCompletenessQPCP.encodePathBits L S then
+        ((‖fullDummyAmp V d_t‖ ^ 2 : ℝ) : ℂ)
+      else 0
+    else if t = t_star then
+      if (PerfectCompletenessQPCP.decodeDummyWires d_t).1 =
+           PerfectCompletenessQPCP.encodePathBits L S ∧
+         (PerfectCompletenessQPCP.decodeDummyWires d_t).2.1.2.1 = true ∧
+         (PerfectCompletenessQPCP.decodeDummyWires d_t).2.2.2 = v₁ then
+        star (fullDummyAmp V d_t) * fullDummyAmp V (setEnvDummy d_t v₂)
+      else 0
+    else ((‖fullDummyAmp V d_t‖ ^ 2 : ℝ) : ℂ)
+  have hnorm_sq : ∀ z : ℂ, star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := fun z => by
+    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have hpt : ∀ tr : Fin T → QubitBasis W_d,
+      (if FirstHitAt L S tr t_star ∧
+          (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.1.2.1 = true ∧
+          (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.2.2 = v₁ then
+        (∏ t : Fin T,
+          star (fullDummyAmp V (tr t)) *
+            fullDummyAmp V (if t = t_star then setEnvDummy (tr t_star) v₂ else tr t))
+       else 0) =
+      ∏ t : Fin T, factorFn t (tr t) := by
+    intro tr
+    by_cases hc : FirstHitAt L S tr t_star ∧
+        (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.1.2.1 = true ∧
+        (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.2.2 = v₁
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hc))]
+      refine Finset.prod_congr rfl fun t _ => ?_
+      dsimp [factorFn]
+      by_cases hlt : t.val < t_star.val
+      · have hne : t ≠ t_star := fun h => by subst h; omega
+        have hnp : (PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 ≠
+            PerfectCompletenessQPCP.encodePathBits L S := hc.1.2 t hlt
+        simp only [hlt, hne, hnp, not_false_eq_true, ↓reduceIte]
+        exact hnorm_sq _
+      · simp only [hlt, ↓reduceIte]
+        by_cases heq : t = t_star
+        · subst heq
+          have h3 : (PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 =
+              PerfectCompletenessQPCP.encodePathBits L S ∧
+            (PerfectCompletenessQPCP.decodeDummyWires (tr t)).2.1.2.1 = true ∧
+            (PerfectCompletenessQPCP.decodeDummyWires (tr t)).2.2.2 = v₁ :=
+            ⟨hc.1.1, hc.2.1, hc.2.2⟩
+          rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn rfl)),
+              ite_eq_left_iff.mpr (fun hn => False.elim (hn h3))]
+          simp
+        · simp only [heq, ↓reduceIte]
+          exact hnorm_sq _
+    · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hc hn))]
+      symm
+      by_cases hfh : FirstHitAt L S tr t_star
+      · have hbad : ¬ ((PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).1 =
+             PerfectCompletenessQPCP.encodePathBits L S ∧
+           (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.1.2.1 = true ∧
+           (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.2.2 = v₁) :=
+          fun h3 => hc ⟨hfh, h3.2.1, h3.2.2⟩
+        refine Finset.prod_eq_zero (Finset.mem_univ t_star) ?_
+        dsimp [factorFn]
+        simp [hbad]
+      · unfold FirstHitAt at hfh
+        by_cases hh : (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).1 =
+            PerfectCompletenessQPCP.encodePathBits L S
+        · have hex : ∃ i : Fin T, i.val < t_star.val ∧
+              (PerfectCompletenessQPCP.decodeDummyWires (tr i)).1 =
+                PerfectCompletenessQPCP.encodePathBits L S := by
+            by_contra hall; push Not at hall
+            exact hfh ⟨hh, hall⟩
+          rcases hex with ⟨i, hilt, hi_eq⟩
+          refine Finset.prod_eq_zero (Finset.mem_univ i) ?_
+          dsimp [factorFn]
+          simp [hilt, hi_eq]
+        · refine Finset.prod_eq_zero (Finset.mem_univ t_star) ?_
+          dsimp [factorFn]
+          simp [hh]
+  simp_rw [hpt, ← Fintype.prod_sum]
+  have hsum_t : ∀ t : Fin T,
+      (∑ d_t : QubitBasis W_d, factorFn t d_t) =
+        if t.val < t_star.val then
+          ((1 - PerfectCompletenessQPCP.dummyPathProb V S : ℝ) : ℂ)
+        else if t = t_star then
+          (((1 / 2 : ℝ) ^ q : ℝ) : ℂ) * ((locAcceptOp V S)ᴴ * locAcceptOp V S) v₁ v₂
+        else 1 := by
+    intro t
+    dsimp [factorFn]
+    by_cases hlt : t.val < t_star.val
+    · simp only [hlt, ↓reduceIte]
+      have hne_p := sum_norm_sq_fullDummyAmp_ne_path V S
+      rw [← hne_p, Complex.ofReal_sum]
+      refine Finset.sum_congr rfl fun d_t _ => ?_
+      by_cases hnp : (PerfectCompletenessQPCP.decodeDummyWires d_t).1 ≠
+          PerfectCompletenessQPCP.encodePathBits L S <;> simp [hnp]
+    · simp only [hlt, ↓reduceIte]
+      by_cases heq : t = t_star
+      · simp only [heq, ↓reduceIte]
+        exact sum_fullDummyAmp_hit_accept V S v₁ v₂
+      · simp only [heq, ↓reduceIte]
+        have h1 := sum_norm_sq_fullDummyAmp_eq_one V
+        rw [← Complex.ofReal_one, ← h1, Complex.ofReal_sum]
+  rw [Finset.prod_congr rfl fun t _ => hsum_t t]
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ t_star)]
+  have hnlt_self : ¬ (t_star.val < t_star.val) := Nat.lt_irrefl _
+  rw [ite_eq_right_iff.mpr (fun h => False.elim (hnlt_self h)),
+    ite_eq_left_iff.mpr (fun h => False.elim (h rfl))]
+  have herase : ∀ t ∈ Finset.univ.erase t_star,
+      (if t.val < t_star.val then
+        ((1 - PerfectCompletenessQPCP.dummyPathProb V S : ℝ) : ℂ)
+       else if t = t_star then
+        (((1 / 2 : ℝ) ^ q : ℝ) : ℂ) * ((locAcceptOp V S)ᴴ * locAcceptOp V S) v₁ v₂
+       else 1) =
+      if t.val < t_star.val then
+        ((1 - PerfectCompletenessQPCP.dummyPathProb V S : ℝ) : ℂ)
+      else 1 := by
+    intro t ht
+    have hne : t ≠ t_star := (Finset.mem_erase.mp ht).1
+    simp [hne]
+  rw [Finset.prod_congr rfl herase, Finset.prod_ite, Finset.prod_const_one, mul_one,
+    Finset.prod_const]
+  let embLt : Fin t_star.val ↪ Fin T :=
+    ⟨fun i => ⟨i.val, Nat.lt_trans i.isLt t_star.isLt⟩, fun i₁ i₂ h => Fin.ext (Fin.mk.inj h)⟩
+  have hfilter_eq :
+      ((Finset.univ.erase t_star).filter fun t : Fin T => t.val < t_star.val) =
+        Finset.univ.map embLt := by
+    ext t
+    simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true, Finset.mem_map,
+      true_and]
+    constructor
+    · intro ⟨_, hlt⟩
+      exact ⟨⟨t.val, hlt⟩, Fin.ext rfl⟩
+    · rintro ⟨i, rfl⟩
+      exact ⟨fun h => Nat.ne_of_lt i.isLt (congrArg Fin.val h), i.isLt⟩
+  rw [hfilter_eq, Finset.card_map, Finset.card_univ, Fintype.card_fin, mul_comm]
+
+/-- Exact `q'`-qubit active-subspace evaluation of `V₀_subᴴ * mwP1Sub r₀ T N_half V d * V₀_sub`. -/
+theorem effOp_mwP1Sub_eq {M q w L r₀ T N_half : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r))
+    (u₁ u₂ : QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    let W_wk := mwWorkWidth q w L r₀ T
+    let V₀_sub := ancillaInitEmbed
+      (ι := QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)))
+      (zeroQubits W_wk)
+    (V₀_subᴴ * mwP1Sub r₀ T N_half V d * V₀_sub) u₁ u₂ =
+      (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+        ∑ r : Fin (2 ^ r₀),
+          let S_r := PerfectCompletenessQPCP.pathOfValidDummy (d r) (hd r)
+          let slot_r := PerfectCompletenessQPCP.selRoundSlotOf 0 V.hML d hd r
+          if ∀ a : Fin (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)),
+              (∀ s : Fin q, slot_r s ≠ a) → u₁ a = u₂ a then
+            (∑ t_star : Fin T,
+              (((1 - PerfectCompletenessQPCP.dummyPathProb V S_r : ℝ) : ℂ) ^ t_star.val)) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                  ((locAcceptOp V S_r)ᴴ * locAcceptOp V S_r)
+                    (fun s => u₁ (slot_r s)) (fun s => u₂ (slot_r s))))
+          else 0 := by
+  classical
+  intro W_wk V₀_sub
+  let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+  let W_d := PerfectCompletenessQPCP.dummyTrialWidth q w L
+  let K_sub := mwGoodSubProj M q w L r₀ T * mwStepSubUnitary r₀ T N_half V d * V₀_sub
+  have hgram : V₀_subᴴ * mwP1Sub r₀ T N_half V d * V₀_sub = K_subᴴ * K_sub := by
+    dsimp [K_sub, mwP1Sub]
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+      (mwGoodSubProj_isHermitian M q w L r₀ T).eq]
+    calc V₀_subᴴ *
+          ((mwStepSubUnitary r₀ T N_half V d)ᴴ * mwGoodSubProj M q w L r₀ T *
+            mwStepSubUnitary r₀ T N_half V d) * V₀_sub
+        = V₀_subᴴ *
+            ((mwStepSubUnitary r₀ T N_half V d)ᴴ *
+              (mwGoodSubProj M q w L r₀ T * mwGoodSubProj M q w L r₀ T) *
+              mwStepSubUnitary r₀ T N_half V d) * V₀_sub := by
+                rw [mwGoodSubProj_idem]
+      _ = (V₀_subᴴ * ((mwStepSubUnitary r₀ T N_half V d)ᴴ * mwGoodSubProj M q w L r₀ T)) *
+            (mwGoodSubProj M q w L r₀ T * mwStepSubUnitary r₀ T N_half V d * V₀_sub) := by
+                simp only [Matrix.mul_assoc]
+  rw [hgram, Matrix.mul_apply]
+  let ePair : (MWWorkStruct q w L r₀ T × QubitBasis q') ≃ (QubitBasis W_wk × QubitBasis q') :=
+    (mwWorkEquiv q w L r₀ T).prodCongr (Equiv.refl _)
+  rw [← Equiv.sum_comp ePair, Fintype.sum_prod_type]
+  have hK_entry : ∀ (st_out : MWWorkStruct q w L r₀ T) (up_out u : QubitBasis q'),
+      K_sub (ePair (st_out, up_out)) u =
+        ∑ b_idx : QubitBasis r₀,
+          ∑ tr : Fin T → QubitBasis W_d,
+            ((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr t)) *
+              (if st_out =
+                    { (routedStatePure V.hML d hd (prepMwWork b_idx tr) u).1 with
+                        actRef := zeroQubits q, actPf := zeroQubits q } ∧
+                  up_out = (routedStatePure V.hML d hd (prepMwWork b_idx tr) u).2 ∧
+                  (routedStatePure V.hML d hd (prepMwWork b_idx tr) u).1.goodAcc = true ∧
+                  (routedStatePure V.hML d hd (prepMwWork b_idx tr) u).1.actRef =
+                    (routedStatePure V.hML d hd (prepMwWork b_idx tr) u).1.actPf then
+                (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q)
+               else 0) := by
+    intro st_out up_out u
+    have hV0 : (mwStepSubUnitary r₀ T N_half V d * V₀_sub) (ePair (st_out, up_out)) u =
+        mwStepSubUnitary r₀ T N_half V d (encodeMwWork st_out, up_out)
+          (zeroQubits W_wk, u) := by
+      rw [Matrix.mul_apply, Fintype.sum_prod_type]
+      rw [Finset.sum_eq_single (zeroQubits W_wk)
+        (fun w₀ _ hw₀ => Finset.sum_eq_zero fun z₀ _ => by simp [V₀_sub, ancillaInitEmbed, hw₀])
+        (by simp)]
+      rw [Finset.sum_eq_single u
+        (fun z₀ _ hz₀ => by simp [V₀_sub, ancillaInitEmbed, hz₀])
+        (by simp)]
+      simp only [V₀_sub, ancillaInitEmbed, Matrix.of_apply, true_and, ↓reduceIte, mul_one]
+      rfl
+    have hK_assoc : K_sub =
+        mwGoodSubProj M q w L r₀ T * (mwStepSubUnitary r₀ T N_half V d * V₀_sub) := by
+      simp [K_sub, Matrix.mul_assoc]
+    rw [hK_assoc, mwGoodSubProj, Matrix.diagonal_mul, hV0]
+    change (if isGoodWk (encodeMwWork st_out) then (1 : ℂ) else 0) *
+        mwStepSubUnitary r₀ T N_half V d (encodeMwWork st_out, up_out)
+          (zeroQubits W_wk, u) = _
+    rw [mwStepSubUnitary_init_entry V d hd st_out up_out u, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b_idx _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun tr _ => ?_
+    rw [← mul_assoc, mul_comm (if isGoodWk (encodeMwWork st_out) then (1 : ℂ) else 0),
+      mul_assoc, good_bell_entry]
+  have hterm : ∀ (st_out : MWWorkStruct q w L r₀ T) (up_out : QubitBasis q'),
+      K_subᴴ u₁ (ePair (st_out, up_out)) * K_sub (ePair (st_out, up_out)) u₂ =
+        ∑ b₁ : QubitBasis r₀, ∑ tr₁ : Fin T → QubitBasis W_d,
+          ∑ b₂ : QubitBasis r₀, ∑ tr₂ : Fin T → QubitBasis W_d,
+            let r₁ := routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁
+            let r₂ := routedStatePure V.hML d hd (prepMwWork b₂ tr₂) u₂
+            star (((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr₁ t)) *
+              (if st_out = { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+                  up_out = r₁.2 ∧ r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf then
+                (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q) else 0)) *
+            (((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr₂ t)) *
+              (if st_out = { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+                  up_out = r₂.2 ∧ r₂.1.goodAcc = true ∧ r₂.1.actRef = r₂.1.actPf then
+                (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q) else 0)) := by
+    intro st_out up_out
+    rw [Matrix.conjTranspose_apply, hK_entry st_out up_out u₁, hK_entry st_out up_out u₂,
+      star_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun b₁ _ => ?_
+    rw [star_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun tr₁ _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b₂ _ => ?_
+    rw [Finset.mul_sum]
+  simp_rw [hterm]
+  have hswap24 : ∀ (F : MWWorkStruct q w L r₀ T → QubitBasis q' →
+      QubitBasis r₀ → (Fin T → QubitBasis W_d) → QubitBasis r₀ → (Fin T → QubitBasis W_d) → ℂ),
+      (∑ st_out, ∑ up_out, ∑ b₁, ∑ tr₁, ∑ b₂, ∑ tr₂, F st_out up_out b₁ tr₁ b₂ tr₂) =
+      (∑ b₁, ∑ tr₁, ∑ b₂, ∑ tr₂, ∑ st_out, ∑ up_out, F st_out up_out b₁ tr₁ b₂ tr₂) := by
+    intro F
+    calc (∑ st_out, ∑ up_out, ∑ b₁, ∑ tr₁, ∑ b₂, ∑ tr₂, F st_out up_out b₁ tr₁ b₂ tr₂)
+        = ∑ p : MWWorkStruct q w L r₀ T × QubitBasis q',
+            ∑ q_idx : (QubitBasis r₀ × (Fin T → QubitBasis W_d)) ×
+              (QubitBasis r₀ × (Fin T → QubitBasis W_d)),
+              F p.1 p.2 q_idx.1.1 q_idx.1.2 q_idx.2.1 q_idx.2.2 := by
+          rw [Fintype.sum_prod_type]
+          refine Finset.sum_congr rfl fun st_out _ => Finset.sum_congr rfl fun up_out _ => ?_
+          rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
+          refine Finset.sum_congr rfl fun b₁ _ => Finset.sum_congr rfl fun tr₁ _ => ?_
+          rw [Fintype.sum_prod_type]
+      _ = ∑ q_idx : (QubitBasis r₀ × (Fin T → QubitBasis W_d)) ×
+              (QubitBasis r₀ × (Fin T → QubitBasis W_d)),
+            ∑ p : MWWorkStruct q w L r₀ T × QubitBasis q',
+              F p.1 p.2 q_idx.1.1 q_idx.1.2 q_idx.2.1 q_idx.2.2 := Finset.sum_comm
+      _ = _ := by
+          rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
+          refine Finset.sum_congr rfl fun b₁ _ => Finset.sum_congr rfl fun tr₁ _ => ?_
+          rw [Fintype.sum_prod_type]
+          refine Finset.sum_congr rfl fun b₂ _ => Finset.sum_congr rfl fun tr₂ _ => ?_
+          rw [Fintype.sum_prod_type]
+  rw [hswap24]
+  have hstep1 :
+      (∑ b₁ : QubitBasis r₀, ∑ tr₁ : Fin T → QubitBasis W_d,
+        ∑ b₂ : QubitBasis r₀, ∑ tr₂ : Fin T → QubitBasis W_d,
+          ∑ st_out : MWWorkStruct q w L r₀ T, ∑ up_out : QubitBasis q',
+            let r₁ := routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁
+            let r₂ := routedStatePure V.hML d hd (prepMwWork b₂ tr₂) u₂
+            star (((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr₁ t)) *
+              (if st_out = { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+                  up_out = r₁.2 ∧ r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf then
+                (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q) else 0)) *
+            (((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr₂ t)) *
+              (if st_out = { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+                  up_out = r₂.2 ∧ r₂.1.goodAcc = true ∧ r₂.1.actRef = r₂.1.actPf then
+                (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q) else 0))) =
+      ∑ b₁ : QubitBasis r₀, ∑ tr₁ : Fin T → QubitBasis W_d,
+        ∑ b₂ : QubitBasis r₀, ∑ tr₂ : Fin T → QubitBasis W_d,
+          let r₁ := routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁
+          let r₂ := routedStatePure V.hML d hd (prepMwWork b₂ tr₂) u₂
+          if { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+                { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+              r₁.2 = r₂.2 ∧
+              r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf ∧ r₂.1.actRef = r₂.1.actPf then
+            (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                (∏ t : Fin T, star (fullDummyAmp V (tr₁ t)) * fullDummyAmp V (tr₂ t)))
+          else 0 := by
+    refine Finset.sum_congr rfl fun b₁ _ => ?_
+    refine Finset.sum_congr rfl fun tr₁ _ => ?_
+    refine Finset.sum_congr rfl fun b₂ _ => ?_
+    refine Finset.sum_congr rfl fun tr₂ _ => ?_
+    let r₁ := routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁
+    let r₂ := routedStatePure V.hML d hd (prepMwWork b₂ tr₂) u₂
+    rw [Finset.sum_eq_single ({ r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q })
+      (fun st_out _ hne => Finset.sum_eq_zero fun up_out _ => by
+        dsimp only
+        have hf : ¬ (st_out = { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            up_out = r₁.2 ∧ r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf) :=
+          fun hc => hne hc.1
+        rw [ite_eq_right_iff.mpr (fun hn => False.elim (hf hn)), mul_zero, star_zero, zero_mul])
+      (by simp)]
+    rw [Finset.sum_eq_single r₁.2
+      (fun up_out _ hne => by
+        dsimp only
+        have hf : ¬ ({ r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            up_out = r₁.2 ∧ r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf) :=
+          fun hc => hne hc.2.1
+        rw [ite_eq_right_iff.mpr (fun hn => False.elim (hf hn)), mul_zero, star_zero, zero_mul])
+      (by simp)]
+    have hcollapse_out :
+        star (((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr₁ t)) *
+          (if { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+                { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+              r₁.2 = r₁.2 ∧ r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf then
+            (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q) else 0)) *
+        (((((1 / Real.sqrt 2 : ℝ) : ℂ) ^ r₀) * ∏ t : Fin T, fullDummyAmp V (tr₂ t)) *
+          (if { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+                { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+              r₁.2 = r₂.2 ∧ r₂.1.goodAcc = true ∧ r₂.1.actRef = r₂.1.actPf then
+            (((1 / Real.sqrt 2 : ℝ) : ℂ) ^ q) else 0)) =
+        if { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            r₁.2 = r₂.2 ∧
+            r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf ∧ r₂.1.actRef = r₂.1.actPf then
+          (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+            ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+              (∏ t : Fin T, star (fullDummyAmp V (tr₁ t)) * fullDummyAmp V (tr₂ t)))
+        else 0 := by
+      by_cases hcond : { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+            { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+          r₁.2 = r₂.2 ∧
+          r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf ∧ r₂.1.actRef = r₂.1.actPf
+      · rcases hcond with ⟨hst12, hup12, hga1, hb1, hb2⟩
+        have hga2 : r₂.1.goodAcc = true := by
+          have := congrArg MWWorkStruct.goodAcc hst12
+          dsimp at this; exact this.symm.trans hga1
+        have hc1 : { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            r₁.2 = r₁.2 ∧ r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf :=
+          ⟨rfl, rfl, hga1, hb1⟩
+        have hc2 : { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            r₁.2 = r₂.2 ∧ r₂.1.goodAcc = true ∧ r₂.1.actRef = r₂.1.actPf :=
+          ⟨hst12, hup12, hga2, hb2⟩
+        have hcond' : { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            r₁.2 = r₂.2 ∧
+            r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf ∧ r₂.1.actRef = r₂.1.actPf :=
+          ⟨hst12, hup12, hga1, hb1, hb2⟩
+        rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hc1)),
+            ite_eq_left_iff.mpr (fun hn => False.elim (hn hc2)),
+            ite_eq_left_iff.mpr (fun hn => False.elim (hn hcond'))]
+        rw [star_mul, star_mul, star_prod, Finset.prod_mul_distrib,
+          ← star_inv_sqrt2_pow_mul r₀, ← star_inv_sqrt2_pow_mul q]
+        ring
+      · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hcond hn))]
+        by_cases hc1 : { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            r₁.2 = r₁.2 ∧ r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf
+        · have hnc2 : ¬ ({ r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+                { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+              r₁.2 = r₂.2 ∧ r₂.1.goodAcc = true ∧ r₂.1.actRef = r₂.1.actPf) :=
+            fun hc2 => hcond ⟨hc2.1, hc2.2.1, hc1.2.2.1, hc1.2.2.2, hc2.2.2.2⟩
+          rw [ite_eq_right_iff.mpr (fun hn => False.elim (hnc2 hn)), mul_zero, mul_zero]
+        · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hc1 hn)), mul_zero, star_zero, zero_mul]
+    exact hcollapse_out
+  rw [hstep1]
+  rw [← Equiv.sum_comp (bitVecEquivFin r₀).symm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  let b₁ : QubitBasis r₀ := (bitVecEquivFin r₀).symm r
+  have hb₁_r : bitVecEquivFin r₀ b₁ = r := (bitVecEquivFin r₀).apply_symm_apply r
+  let S_r := PerfectCompletenessQPCP.pathOfValidDummy (d r) (hd r)
+  let slot_r := PerfectCompletenessQPCP.selRoundSlotOf 0 V.hML d hd r
+  have hcollapse_b₂ : ∀ tr₁ : Fin T → QubitBasis W_d,
+      (∑ b₂ : QubitBasis r₀, ∑ tr₂ : Fin T → QubitBasis W_d,
+        let r₁ := routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁
+        let r₂ := routedStatePure V.hML d hd (prepMwWork b₂ tr₂) u₂
+        if { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            r₁.2 = r₂.2 ∧
+            r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf ∧ r₂.1.actRef = r₂.1.actPf then
+          (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+            ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+              (∏ t : Fin T, star (fullDummyAmp V (tr₁ t)) * fullDummyAmp V (tr₂ t)))
+        else 0) =
+      ∑ tr₂ : Fin T → QubitBasis W_d,
+        let r₁ := routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁
+        let r₂ := routedStatePure V.hML d hd (prepMwWork b₁ tr₂) u₂
+        if { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+              { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+            r₁.2 = r₂.2 ∧
+            r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf ∧ r₂.1.actRef = r₂.1.actPf then
+          (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+            ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+              (∏ t : Fin T, star (fullDummyAmp V (tr₁ t)) * fullDummyAmp V (tr₂ t)))
+        else 0 := by
+    intro tr₁
+    refine Finset.sum_eq_single b₁ (fun b₂ _ hne => Finset.sum_eq_zero fun tr₂ _ => ?_) (by simp)
+    refine ite_eq_right_iff.mpr fun hc => False.elim (hne ?_)
+    have hidx := congrArg MWWorkStruct.idx hc.1
+    simpa [routedStatePure, prepMwWork] using hidx.symm
+  change (∑ tr₁ : Fin T → QubitBasis W_d,
+      ∑ b₂ : QubitBasis r₀, ∑ tr₂ : Fin T → QubitBasis W_d, _) = _
+  rw [Finset.sum_congr rfl fun tr₁ _ => hcollapse_b₂ tr₁]
+  have hup_eq_iff : ∀ (tr₁ tr₂ : Fin T → QubitBasis W_d),
+      (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).2 =
+        (routedStatePure V.hML d hd (prepMwWork b₁ tr₂) u₂).2 ↔
+      (∀ a : Fin q', (∀ s : Fin q, slot_r s ≠ a) → u₁ a = u₂ a) := by
+    intro tr₁ tr₂
+    dsimp only [routedStatePure, prepMwWork]
+    simp only [hb₁_r]
+    change (runRouteProofPure slot_r (zeroQubits q, u₁)).2 =
+      (runRouteProofPure slot_r (zeroQubits q, u₂)).2 ↔ _
+    rw [runRouteProofPure_zero, runRouteProofPure_zero]
+    dsimp only
+    constructor
+    · intro h a ha
+      have ha' : ¬ ∃ s : Fin q, slot_r s = a := fun ⟨s, hs⟩ => ha s hs
+      have h1 := congrFun h a
+      simpa [ha'] using h1
+    · intro h; funext a
+      by_cases hex : ∃ s : Fin q, slot_r s = a
+      · simp [hex]
+      · simp only [hex, ↓reduceIte]
+        push Not at hex
+        exact h a hex
+  by_cases hcompl : ∀ a : Fin q', (∀ s : Fin q, slot_r s ≠ a) → u₁ a = u₂ a
+  · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hcompl))]
+    have hrouted_noHit : ∀ (tr : Fin T → QubitBasis W_d) (u : QubitBasis q'),
+        (¬ ∃ t_star : Fin T, FirstHitAt L S_r tr t_star) →
+        (routedStatePure V.hML d hd (prepMwWork b₁ tr) u).1.goodAcc = false := by
+      intro tr u hno
+      have hno_hit : ∀ t : Fin T,
+          (PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 ≠
+            PerfectCompletenessQPCP.encodePathBits L S_r := by
+        intro t hhit
+        exact hno (exists_firstHitAt_of_exists_hit S_r tr ⟨t, hhit⟩)
+      dsimp only [routedStatePure, prepMwWork]
+      simp only [hb₁_r, Bool.xor_false]
+      have hfh0 : ∀ t : Fin T,
+          decide (decide ((PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 =
+              PerfectCompletenessQPCP.encodePathBits L S_r) = true ∧
+            ∀ i : Fin T, i.val < t.val →
+              decide ((PerfectCompletenessQPCP.decodeDummyWires (tr i)).1 =
+                PerfectCompletenessQPCP.encodePathBits L S_r) = false) = false := by
+        intro t
+        exact decide_eq_false (fun hc => hno_hit t (of_decide_eq_true hc.1))
+      rw [runSelectTrialRefPure_noHit hfh0]
+    have hrouted_hit : ∀ (tr : Fin T → QubitBasis W_d) (u : QubitBasis q') (t_star : Fin T),
+        FirstHitAt L S_r tr t_star →
+        routedStatePure V.hML d hd (prepMwWork b₁ tr) u =
+          ({ idx := b₁
+             trials := fun t' => if t' = t_star then setEnvDummy (tr t_star) (zeroQubits q) else tr t'
+             pathHit := fun t => decide ((PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 =
+               PerfectCompletenessQPCP.encodePathBits L S_r)
+             firstHit := fun t => decide (t = t_star)
+             goodAcc := (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.1.2.1
+             actRef := (PerfectCompletenessQPCP.decodeDummyWires (tr t_star)).2.2.2
+             actPf := fun s => u (slot_r s) },
+           fun a => if ∃ s : Fin q, slot_r s = a then false else u a) := by
+      intro tr u t_star hfh_star
+      dsimp only [routedStatePure, prepMwWork]
+      simp only [hb₁_r, Bool.xor_false]
+      have hfh_eq : ∀ t : Fin T,
+          decide (decide ((PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 =
+              PerfectCompletenessQPCP.encodePathBits L S_r) = true ∧
+            ∀ i : Fin T, i.val < t.val →
+              decide ((PerfectCompletenessQPCP.decodeDummyWires (tr i)).1 =
+                PerfectCompletenessQPCP.encodePathBits L S_r) = false) =
+          decide (t = t_star) := by
+        intro t
+        by_cases ht : t = t_star
+        · subst ht
+          simp only [decide_true]
+          refine decide_eq_true ⟨decide_eq_true hfh_star.1, fun i hilt => ?_⟩
+          exact decide_eq_false (hfh_star.2 i hilt)
+        · rw [decide_eq_false ht]
+          refine decide_eq_false fun hc => ht ?_
+          have hfh_t : FirstHitAt L S_r tr t :=
+            ⟨of_decide_eq_true hc.1, fun i hilt => of_decide_eq_false (hc.2 i hilt)⟩
+          exact firstHitAt_unique hfh_t hfh_star
+      rw [runSelectTrialRefPure_single hfh_eq, runRouteProofPure_zero]
+      have hfh_fun :
+          (fun t : Fin T =>
+            decide (decide ((PerfectCompletenessQPCP.decodeDummyWires (tr t)).1 =
+                PerfectCompletenessQPCP.encodePathBits L S_r) = true ∧
+              ∀ i : Fin T, i.val < t.val →
+                decide ((PerfectCompletenessQPCP.decodeDummyWires (tr i)).1 =
+                  PerfectCompletenessQPCP.encodePathBits L S_r) = false)) =
+          (fun t : Fin T => decide (t = t_star)) := funext hfh_eq
+      dsimp only [S_r, slot_r] at hfh_fun ⊢
+      simp only [Bool.xor_false, hfh_fun]
+    have hpart_tstar : ∀ tr₁ : Fin T → QubitBasis W_d,
+        (∑ tr₂ : Fin T → QubitBasis W_d,
+          let r₁ := routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁
+          let r₂ := routedStatePure V.hML d hd (prepMwWork b₁ tr₂) u₂
+          if { r₁.1 with actRef := zeroQubits q, actPf := zeroQubits q } =
+                { r₂.1 with actRef := zeroQubits q, actPf := zeroQubits q } ∧
+              r₁.2 = r₂.2 ∧
+              r₁.1.goodAcc = true ∧ r₁.1.actRef = r₁.1.actPf ∧ r₂.1.actRef = r₂.1.actPf then
+            (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                (∏ t : Fin T, star (fullDummyAmp V (tr₁ t)) * fullDummyAmp V (tr₂ t)))
+          else 0) =
+        ∑ t_star : Fin T,
+          if FirstHitAt L S_r tr₁ t_star ∧
+             (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.1.2.1 = true ∧
+             (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.2.2 =
+               (fun s => u₁ (slot_r s)) then
+            (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                (∏ t : Fin T,
+                  star (fullDummyAmp V (tr₁ t)) *
+                    fullDummyAmp V
+                      (if t = t_star then setEnvDummy (tr₁ t_star) (fun s => u₂ (slot_r s))
+                       else tr₁ t)))
+          else 0 := by
+      intro tr₁
+      by_cases hex_t : ∃ t_star : Fin T, FirstHitAt L S_r tr₁ t_star
+      · rcases hex_t with ⟨t_star, hfh₁⟩
+        rw [Finset.sum_eq_single t_star
+          (fun t' _ hne => ite_eq_right_iff.mpr fun hc =>
+            False.elim (hne (firstHitAt_unique hc.1 hfh₁)))
+          (by simp)]
+        have hr₁ := hrouted_hit tr₁ u₁ t_star hfh₁
+        let tr₂_star : Fin T → QubitBasis W_d :=
+          fun t => if t = t_star then setEnvDummy (tr₁ t_star) (fun s => u₂ (slot_r s)) else tr₁ t
+        rw [Finset.sum_eq_single tr₂_star
+          (fun tr₂ _ hne => by
+            refine ite_eq_right_iff.mpr fun hc => False.elim (hne ?_)
+            have hex₂ : ∃ t₂ : Fin T, FirstHitAt L S_r tr₂ t₂ := by
+              by_contra hno₂
+              have hga₂ : (routedStatePure V.hML d hd (prepMwWork b₁ tr₂) u₂).1.goodAcc = false :=
+                hrouted_noHit tr₂ u₂ hno₂
+              have hga_eq := congrArg MWWorkStruct.goodAcc hc.1
+              dsimp at hga_eq
+              have := (hc.2.2.1.symm.trans hga_eq).trans hga₂
+              exact Bool.noConfusion this
+            rcases hex₂ with ⟨t₂, hfh₂⟩
+            have hr₂ := hrouted_hit tr₂ u₂ t₂ hfh₂
+            have hfh_field := congrArg MWWorkStruct.firstHit hc.1
+            rw [hr₁, hr₂] at hfh_field
+            dsimp at hfh_field
+            have ht₂_eq : t₂ = t_star := by
+              have := congrFun hfh_field t₂
+              simpa using this
+            subst ht₂_eq
+            have htr_field := congrArg MWWorkStruct.trials hc.1
+            rw [hr₁, hr₂] at htr_field
+            dsimp at htr_field
+            have har₂ := hc.2.2.2.2
+            rw [hr₂] at har₂
+            dsimp at har₂
+            funext t
+            by_cases ht : t = t₂
+            · subst ht
+              dsimp [tr₂_star]
+              simp only [↓reduceIte]
+              have h0 := congrFun htr_field t
+              simp only [↓reduceIte] at h0
+              apply (PerfectCompletenessQPCP.dummyWiresEquiv q w L).symm.injective
+              change PerfectCompletenessQPCP.decodeDummyWires (tr₂ t) =
+                PerfectCompletenessQPCP.decodeDummyWires (setEnvDummy (tr₁ t) (fun s => u₂ (slot_r s)))
+              have hd0 := congrArg PerfectCompletenessQPCP.decodeDummyWires h0
+              rw [decodeDummyWires_setEnvDummy, decodeDummyWires_setEnvDummy] at hd0
+              rw [decodeDummyWires_setEnvDummy]
+              refine Prod.ext (congrArg Prod.fst hd0).symm
+                (Prod.ext (congrArg (fun p => p.2.1) hd0).symm
+                  (Prod.ext (congrArg (fun p => p.2.2.1) hd0).symm har₂))
+            · have h0 := congrFun htr_field t
+              simpa [tr₂_star, ht] using h0.symm)
+          (by simp)]
+        have hfh₂ : FirstHitAt L S_r tr₂_star t_star := by
+          refine ⟨?_, fun i hilt => ?_⟩
+          · dsimp [tr₂_star]; simp [decodeDummyWires_setEnvDummy, hfh₁.1]
+          · have hne_i : i ≠ t_star := fun h => by subst h; omega
+            dsimp [tr₂_star]; simp [hne_i, hfh₁.2 i hilt]
+        have hr₂ := hrouted_hit tr₂_star u₂ t_star hfh₂
+        have hup12 : (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).2 =
+            (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).2 :=
+          (hup_eq_iff tr₁ tr₂_star).mpr hcompl
+        have hst12 :
+            { (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1 with
+                actRef := zeroQubits q, actPf := zeroQubits q } =
+            { (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1 with
+                actRef := zeroQubits q, actPf := zeroQubits q } := by
+          rw [hr₁, hr₂]
+          dsimp only
+          congr 1
+          · funext t'
+            by_cases ht' : t' = t_star
+            · subst ht'
+              dsimp [tr₂_star]; simp only [↓reduceIte]
+              apply (PerfectCompletenessQPCP.dummyWiresEquiv q w L).symm.injective
+              change PerfectCompletenessQPCP.decodeDummyWires (setEnvDummy (tr₁ t') (zeroQubits q)) =
+                PerfectCompletenessQPCP.decodeDummyWires
+                  (setEnvDummy (setEnvDummy (tr₁ t') (fun s => u₂ (slot_r s))) (zeroQubits q))
+              simp [decodeDummyWires_setEnvDummy]
+            · dsimp [tr₂_star]; simp [ht']
+          · funext t
+            by_cases ht : t = t_star
+            · subst ht; dsimp [tr₂_star]; simp [decodeDummyWires_setEnvDummy]
+            · dsimp [tr₂_star]; simp [ht]
+          · dsimp [tr₂_star]; simp [decodeDummyWires_setEnvDummy]
+        have hb₂ : (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1.actRef =
+            (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1.actPf := by
+          rw [hr₂]; dsimp [tr₂_star]; simp [decodeDummyWires_setEnvDummy]
+        by_cases h3 : (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.1.2.1 = true ∧
+            (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.2.2 =
+              (fun s => u₁ (slot_r s))
+        · have hL :
+              { (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1 with
+                  actRef := zeroQubits q, actPf := zeroQubits q } =
+                { (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1 with
+                    actRef := zeroQubits q, actPf := zeroQubits q } ∧
+              (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).2 =
+                (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).2 ∧
+              (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1.goodAcc = true ∧
+              (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1.actRef =
+                (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1.actPf ∧
+              (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1.actRef =
+                (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1.actPf := by
+            refine ⟨hst12, hup12, ?_, ?_, hb₂⟩
+            · rw [hr₁]; exact h3.1
+            · rw [hr₁]; exact h3.2
+          have hR : FirstHitAt L S_r tr₁ t_star ∧
+              (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.1.2.1 = true ∧
+              (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.2.2 =
+                (fun s => u₁ (slot_r s)) := ⟨hfh₁, h3.1, h3.2⟩
+          dsimp only
+          rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hL)),
+              ite_eq_left_iff.mpr (fun hn => False.elim (hn hR))]
+        · have hnL :
+              ¬ ({ (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1 with
+                    actRef := zeroQubits q, actPf := zeroQubits q } =
+                  { (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1 with
+                      actRef := zeroQubits q, actPf := zeroQubits q } ∧
+                (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).2 =
+                  (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).2 ∧
+                (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1.goodAcc = true ∧
+                (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1.actRef =
+                  (routedStatePure V.hML d hd (prepMwWork b₁ tr₁) u₁).1.actPf ∧
+                (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1.actRef =
+                  (routedStatePure V.hML d hd (prepMwWork b₁ tr₂_star) u₂).1.actPf) := by
+            intro hL
+            apply h3
+            have hga := hL.2.2.1; have har := hL.2.2.2.1
+            rw [hr₁] at hga har
+            exact ⟨hga, har⟩
+          have hnR : ¬ (FirstHitAt L S_r tr₁ t_star ∧
+              (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.1.2.1 = true ∧
+              (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.2.2 =
+                (fun s => u₁ (slot_r s))) := fun hR => h3 ⟨hR.2.1, hR.2.2⟩
+          dsimp only
+          rw [ite_eq_right_iff.mpr (fun hn => False.elim (hnL hn)),
+              ite_eq_right_iff.mpr (fun hn => False.elim (hnR hn))]
+      · have hga_false := hrouted_noHit tr₁ u₁ hex_t
+        rw [Finset.sum_eq_zero fun tr₂ _ => by
+          dsimp only
+          exact ite_eq_right_iff.mpr fun hc => Bool.noConfusion (hga_false.symm.trans hc.2.2.1)]
+        symm
+        exact Finset.sum_eq_zero fun t_star _ =>
+          ite_eq_right_iff.mpr fun hc => False.elim (hex_t ⟨t_star, hc.1⟩)
+    rw [Finset.sum_congr rfl fun tr₁ _ => hpart_tstar tr₁]
+    rw [Finset.sum_comm]
+    have hpull : ∀ t_star : Fin T,
+        (∑ tr₁ : Fin T → QubitBasis W_d,
+          if FirstHitAt L S_r tr₁ t_star ∧
+             (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.1.2.1 = true ∧
+             (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.2.2 =
+               (fun s => u₁ (slot_r s)) then
+            (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                (∏ t : Fin T,
+                  star (fullDummyAmp V (tr₁ t)) *
+                    fullDummyAmp V
+                      (if t = t_star then setEnvDummy (tr₁ t_star) (fun s => u₂ (slot_r s))
+                       else tr₁ t)))
+          else 0) =
+        (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+          ((((1 - PerfectCompletenessQPCP.dummyPathProb V S_r : ℝ) : ℂ) ^ t_star.val) *
+            ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                ((locAcceptOp V S_r)ᴴ * locAcceptOp V S_r)
+                  (fun s => u₁ (slot_r s)) (fun s => u₂ (slot_r s))))) := by
+      intro t_star
+      have hfactor : ∀ tr₁ : Fin T → QubitBasis W_d,
+          (if FirstHitAt L S_r tr₁ t_star ∧
+              (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.1.2.1 = true ∧
+              (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.2.2 =
+                (fun s => u₁ (slot_r s)) then
+            (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                (∏ t : Fin T,
+                  star (fullDummyAmp V (tr₁ t)) *
+                    fullDummyAmp V
+                      (if t = t_star then setEnvDummy (tr₁ t_star) (fun s => u₂ (slot_r s))
+                       else tr₁ t)))
+           else 0) =
+          ((((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) * (((1 / 2 : ℝ) ^ q : ℝ) : ℂ)) *
+            (if FirstHitAt L S_r tr₁ t_star ∧
+                (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.1.2.1 = true ∧
+                (PerfectCompletenessQPCP.decodeDummyWires (tr₁ t_star)).2.2.2 =
+                  (fun s => u₁ (slot_r s)) then
+              (∏ t : Fin T,
+                star (fullDummyAmp V (tr₁ t)) *
+                  fullDummyAmp V
+                    (if t = t_star then setEnvDummy (tr₁ t_star) (fun s => u₂ (slot_r s))
+                     else tr₁ t))
+             else 0) := by
+        intro tr₁
+        split_ifs <;> ring
+      rw [Finset.sum_congr rfl fun tr₁ _ => hfactor tr₁, ← Finset.mul_sum,
+        sum_trials_at_firstHit_eq V S_r t_star (fun s => u₁ (slot_r s)) (fun s => u₂ (slot_r s))]
+      ring
+    rw [Finset.sum_congr rfl fun t_star _ => hpull t_star, ← Finset.mul_sum, ← Finset.sum_mul]
+  · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hcompl hn)), mul_zero]
+    refine Finset.sum_eq_zero fun tr₁ _ => Finset.sum_eq_zero fun tr₂ _ => ?_
+    dsimp only
+    exact ite_eq_right_iff.mpr fun hc => False.elim (hcompl ((hup_eq_iff tr₁ tr₂).mp hc.2.1))
+/-- **Full `M`-Qubit Single-Step Teleportation Identity**:
+lifting `mwP1Sub` along `J = selQueryTupleOf 0 V.hML d hd` yields the exact truncated empirical
+Hamiltonian `empHam (2 ^ r₀) (fun ω => 2^{-q} • (1 - (1 - p ω)^T) • scaledPathEffect D ω) S`. -/
+theorem effOp_mwP1M_eq_empHam {q : ℕ} (r₀ T N_half : ℕ)
+    (D : GateAdaptiveVerifier q)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome D.M (d r)) :
+    let V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier D.M q D.w D.L := (toPCGateAdaptive D).toVerifier
+    let W_wk := mwWorkWidth q D.w D.L r₀ T
+    let J := PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d hd
+    let P₁_M := PerfectCompletenessQPCP.embedLocalOp J (mwP1Sub r₀ T N_half V d)
+    let V₀_M := ancillaInitEmbed (ι := QubitBasis D.M) (zeroQubits W_wk)
+    let p := PerfectCompletenessQPCP.dummyPathProb V
+    let S : Fin (2 ^ r₀) → (Fin q ↪ Fin D.M) :=
+      fun r => PerfectCompletenessQPCP.pathOfValidDummy (d r) (hd r)
+    V₀_Mᴴ * P₁_M * V₀_M =
+      empHam (2 ^ r₀)
+        (fun ω => ((((2 : ℝ) ^ q)⁻¹ : ℝ) : ℂ) •
+          ((((1 - (1 - p ω) ^ T : ℝ)) : ℂ) • scaledPathEffect D ω))
+        S := by
+  classical
+  intro V W_wk J P₁_M V₀_M p S
+  let q' := PerfectCompletenessQPCP.compiledQueryCount D.M q (2 ^ r₀)
+  ext x y
+  rw [embedLocalOp_effOp J (zeroQubits W_wk) (mwP1Sub r₀ T N_half V d) x y,
+    effOp_mwP1Sub_eq V d hd (fun a => x (J a)) (fun a => y (J a))]
+  unfold empHam
+  simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]
+  have hr0_inv : (((1 / 2 : ℝ) ^ r₀ : ℝ) : ℂ) = (((2 ^ r₀ : ℕ) : ℂ)⁻¹) := by
+    rw [one_div_pow, one_div, Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_ofNat,
+      Nat.cast_pow, Nat.cast_ofNat]
+  by_cases hJ_compl : ∀ j : Fin D.M, (∀ a : Fin q', J a ≠ j) → x j = y j
+  · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hJ_compl)), hr0_inv]
+    congr 1
+    refine Finset.sum_congr rfl fun r _ => ?_
+    let slot_r := PerfectCompletenessQPCP.selRoundSlotOf 0 V.hML d hd r
+    have hcomp_r : ∀ s : Fin q, J (slot_r s) = S r s :=
+      PerfectCompletenessQPCP.selQueryTupleOf_comp_roundSlot 0 V.hML d hd r
+    have hS_compl_iff :
+        (∀ a : Fin q', (∀ s : Fin q, slot_r s ≠ a) → x (J a) = y (J a)) ↔
+        (∀ j : Fin D.M, (∀ s : Fin q, S r s ≠ j) → x j = y j) := by
+      constructor
+      · intro h j hj
+        by_cases hja : ∃ a : Fin q', J a = j
+        · rcases hja with ⟨a, rfl⟩
+          exact h a fun s hs => hj s ((hcomp_r s).symm.trans (congrArg J hs))
+        · push Not at hja
+          exact hJ_compl j hja
+      · intro h a ha
+        exact h (J a) fun s hs => ha s (J.injective ((hcomp_r s).trans hs))
+    have hgram_Sr :
+        ((adaptiveOutcomeOp D (S r) true)ᴴ * adaptiveOutcomeOp D (S r) true) x y =
+          if ∀ j : Fin D.M, (∀ s : Fin q, S r s ≠ j) → x j = y j then
+            ((locAcceptOp V (S r))ᴴ * locAcceptOp V (S r))
+              (fun s => x (S r s)) (fun s => y (S r s))
+          else 0 := by
+      obtain ⟨⟨ux, vx⟩, hx⟩ := (PerfectCompletenessQPCP.splitWiresEquiv (S r)).surjective x
+      obtain ⟨⟨uy, vy⟩, hy⟩ := (PerfectCompletenessQPCP.splitWiresEquiv (S r)).surjective y
+      change PerfectCompletenessQPCP.mergeWires (S r) ux vx = x at hx
+      change PerfectCompletenessQPCP.mergeWires (S r) uy vy = y at hy
+      rw [← hx, ← hy, adaptiveOutcomeOp_gram_merge D (S r) ux uy vx vy]
+      have hux : (fun s : Fin q => (PerfectCompletenessQPCP.mergeWires (S r) ux vx) (S r s)) = ux :=
+        funext fun s => PerfectCompletenessQPCP.mergeWires_wires (S r) ux vx s
+      have huy : (fun s : Fin q => (PerfectCompletenessQPCP.mergeWires (S r) uy vy) (S r s)) = uy :=
+        funext fun s => PerfectCompletenessQPCP.mergeWires_wires (S r) uy vy s
+      have hv_iff :
+          (vx = vy) ↔
+          (∀ j : Fin D.M, (∀ s : Fin q, S r s ≠ j) →
+            PerfectCompletenessQPCP.mergeWires (S r) ux vx j =
+              PerfectCompletenessQPCP.mergeWires (S r) uy vy j) := by
+        constructor
+        · intro hv j hj
+          rw [PerfectCompletenessQPCP.mergeWires_compl (S r) ux vx ⟨j, hj⟩,
+            PerfectCompletenessQPCP.mergeWires_compl (S r) uy vy ⟨j, hj⟩, hv]
+        · intro h; funext c
+          have hc := h c.1 c.2
+          rwa [PerfectCompletenessQPCP.mergeWires_compl (S r) ux vx c,
+            PerfectCompletenessQPCP.mergeWires_compl (S r) uy vy c] at hc
+      rw [hux, huy]
+      by_cases hv : vx = vy
+      · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hv)),
+            ite_eq_left_iff.mpr (fun hn => False.elim (hn (hv_iff.mp hv)))]
+        rfl
+      · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hv hn)),
+            ite_eq_right_iff.mpr (fun hn => False.elim (hv (hv_iff.mpr hn)))]
+    have hread_x : (fun s : Fin q => x (J (slot_r s))) = (fun s : Fin q => x (S r s)) :=
+      funext fun s => congrArg x (hcomp_r s)
+    have hread_y : (fun s : Fin q => y (J (slot_r s))) = (fun s : Fin q => y (S r s)) :=
+      funext fun s => congrArg y (hcomp_r s)
+    rw [hread_x, hread_y]
+    have hscaled_def :
+        scaledPathEffect D (S r) x y =
+          if p (S r) = 0 then 0
+          else ((((2 : ℝ) ^ q * p (S r))⁻¹ : ℝ) : ℂ) *
+            ((adaptiveOutcomeOp D (S r) true)ᴴ * adaptiveOutcomeOp D (S r) true) x y := by
+      unfold scaledPathEffect
+      change (if p (S r) = 0 then (0 : Matrix (QubitBasis D.M) (QubitBasis D.M) ℂ)
+        else ((((2 : ℝ) ^ q * p (S r))⁻¹ : ℝ) : ℂ) •
+          ((adaptiveOutcomeOp D (S r) true)ᴴ * adaptiveOutcomeOp D (S r) true)) x y = _
+      by_cases hz : p (S r) = 0 <;> simp [hz]
+    rw [hscaled_def]
+    by_cases hp0 : p (S r) = 0
+    · have hA0 := adaptiveOutcomeOp_eq_zero_of_dummyPathProb_zero D (S r) hp0
+      have hloc0 : ((locAcceptOp V (S r))ᴴ * locAcceptOp V (S r))
+          (fun s => x (S r s)) (fun s => y (S r s)) = 0 := by
+        have hg := adaptiveOutcomeOp_gram_merge D (S r)
+          (fun s => x (S r s)) (fun s => y (S r s)) (fun _ => false) (fun _ => false)
+        rw [hA0] at hg
+        have hg' : (0 : ℂ) =
+            ((locAcceptOp (toPCGateAdaptive D).toVerifier (S r))ᴴ *
+              locAcceptOp (toPCGateAdaptive D).toVerifier (S r))
+              (fun s => x (S r s)) (fun s => y (S r s)) := by
+          simpa using hg
+        exact hg'.symm
+      change (if ∀ a : Fin q', (∀ s : Fin q, slot_r s ≠ a) → x (J a) = y (J a) then
+          (∑ t_star : Fin T, (((1 - p (S r) : ℝ) : ℂ) ^ t_star.val)) *
+            ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                ((locAcceptOp V (S r))ᴴ * locAcceptOp V (S r))
+                  (fun s => x (S r s)) (fun s => y (S r s))))
+        else 0) = _
+      rw [hloc0, ite_eq_left_iff.mpr (fun hn => False.elim (hn hp0)),
+        mul_zero, mul_zero, mul_zero, mul_zero, mul_zero]
+      split_ifs <;> rfl
+    · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hp0 hn)), hgram_Sr]
+      change (if ∀ a : Fin q', (∀ s : Fin q, slot_r s ≠ a) → x (J a) = y (J a) then
+          (∑ t_star : Fin T, (((1 - p (S r) : ℝ) : ℂ) ^ t_star.val)) *
+            ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                ((locAcceptOp V (S r))ᴴ * locAcceptOp V (S r))
+                  (fun s => x (S r s)) (fun s => y (S r s))))
+        else 0) = _
+      by_cases hSc : ∀ j : Fin D.M, (∀ s : Fin q, S r s ≠ j) → x j = y j
+      · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn (hS_compl_iff.mpr hSc))),
+            ite_eq_left_iff.mpr (fun hn => False.elim (hn hSc))]
+        have hgeom : (∑ t_star : Fin T, (1 - p (S r)) ^ t_star.val) =
+            (1 - (1 - p (S r)) ^ T) * (p (S r))⁻¹ := by
+          calc (∑ t_star : Fin T, (1 - p (S r)) ^ t_star.val)
+              = ((∑ t_star : Fin T, (1 - p (S r)) ^ t_star.val) * p (S r)) * (p (S r))⁻¹ := by
+                  rw [mul_assoc, mul_inv_cancel₀ hp0, mul_one]
+            _ = (1 - (1 - p (S r)) ^ T) * (p (S r))⁻¹ := by
+                  rw [geom_sum_one_sub_mul]
+        have hsum_cast :
+            (∑ t_star : Fin T, (((1 - p (S r) : ℝ) : ℂ) ^ t_star.val)) =
+              ((((1 - (1 - p (S r)) ^ T) * (p (S r))⁻¹ : ℝ)) : ℂ) := by
+          rw [← hgeom, Complex.ofReal_sum]
+          refine Finset.sum_congr rfl fun t_star _ => ?_
+          rw [Complex.ofReal_pow]
+        rw [hsum_cast]
+        have hscalar :
+            ((((1 - (1 - p (S r)) ^ T) * (p (S r))⁻¹ : ℝ)) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) * (((1 / 2 : ℝ) ^ q : ℝ) : ℂ)) =
+            ((((2 : ℝ) ^ q)⁻¹ : ℝ) : ℂ) *
+              ((((1 - (1 - p (S r)) ^ T : ℝ)) : ℂ) *
+                (((((2 : ℝ) ^ q * p (S r))⁻¹ : ℝ)) : ℂ)) := by
+          rw [← Complex.ofReal_mul, ← Complex.ofReal_mul,
+            ← Complex.ofReal_mul, ← Complex.ofReal_mul]
+          congr 1
+          rw [one_div_pow, mul_inv]
+          ring
+        calc ((((1 - (1 - p (S r)) ^ T) * (p (S r))⁻¹ : ℝ)) : ℂ) *
+              ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) *
+                  ((locAcceptOp V (S r))ᴴ * locAcceptOp V (S r))
+                    (fun s => x (S r s)) (fun s => y (S r s))))
+            = (((((1 - (1 - p (S r)) ^ T) * (p (S r))⁻¹ : ℝ)) : ℂ) *
+                ((((1 / 2 : ℝ) ^ q : ℝ) : ℂ) * (((1 / 2 : ℝ) ^ q : ℝ) : ℂ))) *
+              ((locAcceptOp V (S r))ᴴ * locAcceptOp V (S r))
+                (fun s => x (S r s)) (fun s => y (S r s)) := by ring
+          _ = _ := by rw [hscalar]; ring
+      · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hSc (hS_compl_iff.mp hn))),
+            ite_eq_right_iff.mpr (fun hn => False.elim (hSc hn)), mul_zero, mul_zero, mul_zero]
+  · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hJ_compl hn))]
+    symm
+    suffices hsum0 :
+        (∑ r : Fin (2 ^ r₀),
+          ((((2 : ℝ) ^ q)⁻¹ : ℝ) : ℂ) *
+            ((((1 - (1 - p (S r)) ^ T : ℝ)) : ℂ) *
+              scaledPathEffect D (S r) x y)) = 0 by
+      rw [hsum0, mul_zero]
+    refine Finset.sum_eq_zero fun r _ => ?_
+    have hnot_Sr : ¬ (∀ j : Fin D.M, (∀ s : Fin q, S r s ≠ j) → x j = y j) := by
+      intro hSr
+      apply hJ_compl
+      intro j hj
+      exact hSr j fun s hs =>
+        hj (PerfectCompletenessQPCP.selRoundSlotOf 0 V.hML d hd r s)
+          ((PerfectCompletenessQPCP.selQueryTupleOf_comp_roundSlot 0 V.hML d hd r s).trans hs)
+    have hA0 : ((adaptiveOutcomeOp D (S r) true)ᴴ * adaptiveOutcomeOp D (S r) true) x y = 0 := by
+      obtain ⟨⟨ux, vx⟩, hx⟩ := (PerfectCompletenessQPCP.splitWiresEquiv (S r)).surjective x
+      obtain ⟨⟨uy, vy⟩, hy⟩ := (PerfectCompletenessQPCP.splitWiresEquiv (S r)).surjective y
+      change PerfectCompletenessQPCP.mergeWires (S r) ux vx = x at hx
+      change PerfectCompletenessQPCP.mergeWires (S r) uy vy = y at hy
+      have hne_v : vx ≠ vy := by
+        intro hv
+        apply hnot_Sr
+        intro j hj
+        rw [← hx, ← hy,
+          PerfectCompletenessQPCP.mergeWires_compl (S r) ux vx ⟨j, hj⟩,
+          PerfectCompletenessQPCP.mergeWires_compl (S r) uy vy ⟨j, hj⟩, hv]
+      rw [← hx, ← hy, adaptiveOutcomeOp_gram_merge D (S r) ux uy vx vy]
+      exact ite_eq_right_iff.mpr fun hv => False.elim (hne_v hv)
+    change ((((2 : ℝ) ^ q)⁻¹ : ℝ) : ℂ) *
+        ((((1 - (1 - p (S r)) ^ T : ℝ)) : ℂ) *
+          (if p (S r) = 0 then (0 : Matrix (QubitBasis D.M) (QubitBasis D.M) ℂ)
+           else ((((2 : ℝ) ^ q * p (S r))⁻¹ : ℝ) : ℂ) •
+             ((adaptiveOutcomeOp D (S r) true)ᴴ * adaptiveOutcomeOp D (S r) true)) x y) = 0
+    by_cases hp0 : p (S r) = 0 <;> simp [hp0, hA0]
+
 end SingleStepTeleport
+
+
+/-! ## 5. Multi-Step Deferred Marriott–Watrous Filter and Main Strong Error Reduction Theorem -/
+
+section MultiStepFilterAndMain
+
+/-- Zero-padded `m`-bit measurement record representing an `s`-step prefix `rec : Fin s → Bool`
+(`s ≤ m`). -/
+def embMeasPrefix (m s : ℕ) (_hs : s ≤ m) (rec : Fin s → Bool) : Fin m → Bool :=
+  fun i => if h : i.val < s then rec ⟨i.val, h⟩ else false
+
+lemma embMeasPrefix_zero (m : ℕ) (rec : Fin 0 → Bool) :
+    embMeasPrefix m 0 (Nat.zero_le m) rec = fun _ => false := by
+  funext i; simp [embMeasPrefix]
+
+lemma embMeasPrefix_full (m : ℕ) (rec : Fin m → Bool) :
+    embMeasPrefix m m (le_refl m) rec = rec := by
+  funext i; simp [embMeasPrefix, i.isLt]
+
+lemma embMeasPrefix_at_step {m s : ℕ} (hs1 : s + 1 ≤ m) (rec : Fin s → Bool) :
+    embMeasPrefix m s (Nat.le_of_succ_le hs1) rec ⟨s, hs1⟩ = false := by
+  simp [embMeasPrefix]
+
+lemma updateWire_embMeasPrefix {m s : ℕ} (hs1 : s + 1 ≤ m) (rec : Fin (s + 1) → Bool) :
+    updateWire (embMeasPrefix m s (Nat.le_of_succ_le hs1) (fun i => rec i.castSucc))
+      ⟨s, hs1⟩ (rec (Fin.last s)) =
+      embMeasPrefix m (s + 1) hs1 rec := by
+  funext j
+  unfold updateWire embMeasPrefix
+  by_cases hj : j = ⟨s, hs1⟩
+  · subst hj
+    have hnlt : ¬ (s < s) := Nat.lt_irrefl s
+    have hlt1 : s < s + 1 := Nat.lt_succ_self s
+    simp only [↓reduceIte, hlt1, ↓reduceDIte]
+    rfl
+  · have hne_val : j.val ≠ s := fun hv => hj (Fin.ext hv)
+    simp only [hj, ↓reduceIte]
+    by_cases hlt1 : j.val < s + 1
+    · have hlt0 : j.val < s := by omega
+      simp only [hlt0, hlt1, ↓reduceDIte]
+      rfl
+    · have hnlt0 : ¬ (j.val < s) := by omega
+      simp only [hnlt0, hlt1, ↓reduceDIte]
+
+lemma embStep_embMeasPrefix_inj {M q w L r₀ T N_half s : ℕ} (hs : s ≤ 2 * N_half)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    {rec₁ rec₂ : Fin s → Bool}
+    {p₁ p₂ : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))}
+    (h : embStep d (embMeasPrefix (2 * N_half) s hs rec₁) p₁ =
+         embStep d (embMeasPrefix (2 * N_half) s hs rec₂) p₂) :
+    rec₁ = rec₂ ∧ p₁ = p₂ := by
+  have hrec : rec₁ = rec₂ := by
+    funext i
+    let step_i : Fin (2 * N_half) := ⟨i.val, Nat.lt_of_lt_of_le i.isLt hs⟩
+    have hi := congrFun h (mwMeasWire M q w L r₀ T N_half step_i)
+    rw [embStep_apply, mkStrongVerState_mwMeas, embStep_apply, mkStrongVerState_mwMeas] at hi
+    simpa [embMeasPrefix, step_i, i.isLt] using hi
+  subst hrec
+  exact ⟨rfl, (embStep d _).injective h⟩
+
+lemma updateWire_embStep_mwMeas {M q w L r₀ T N_half : ℕ}
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (meas : Fin (2 * N_half) → Bool)
+    (p : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)))
+    (step : Fin (2 * N_half)) (b : Bool) :
+    PerfectCompletenessQPCP.updateWire (embStep d meas p)
+        (mwMeasWire M q w L r₀ T N_half step) b =
+      embStep d (updateWire meas step b) p := by
+  funext z
+  unfold PerfectCompletenessQPCP.updateWire updateWire
+  by_cases hz : z = mwMeasWire M q w L r₀ T N_half step
+  · subst hz
+    simp [embStep_apply, mkStrongVerState_mwMeas]
+  · simp only [hz, ↓reduceIte, embStep_apply]
+    unfold mkStrongVerState; dsimp only
+    by_cases h0 : z.val < baseSelWires M q w L r₀
+    · simp only [h0, ↓reduceDIte]
+    · simp only [h0, ↓reduceDIte]
+      by_cases h1 : z.val < offCleanScr M q w L r₀ T
+      · simp only [h1, ↓reduceDIte]
+      · simp only [h1, ↓reduceDIte]
+        by_cases h2 : z.val < offMwDeferred M q w L r₀ T
+        · simp only [h2, ↓reduceDIte]
+        · simp only [h2, ↓reduceDIte]
+          by_cases h3 : z.val < offMwStay M q w L r₀ T N_half
+          · simp only [h3, ↓reduceDIte]
+            have hne_idx : (⟨z.val - offMwDeferred M q w L r₀ T, by
+                unfold offMwStay offMwMeas at h3; omega⟩ : Fin (2 * N_half)) ≠ step := by
+              intro heq
+              apply hz
+              apply Fin.ext
+              have hv := congrArg Fin.val heq
+              dsimp at hv
+              change z.val = offMwDeferred M q w L r₀ T + step.val
+              omega
+            simp only [hne_idx, ↓reduceIte]
+          · simp only [h3, ↓reduceDIte]
+
+lemma isClassicalCircuit_mwMeasGoodCopyCircuit (M q w L r₀ T N_half : ℕ)
+    (step : Fin (2 * N_half)) :
+    PerfectCompletenessQPCP.IsClassicalCircuit
+      (mwMeasGoodCopyCircuit M q w L r₀ T N_half step) := by
+  unfold mwMeasGoodCopyCircuit
+  dsimp only
+  refine PerfectCompletenessQPCP.isClassicalCircuit_append
+    (PerfectCompletenessQPCP.isClassicalCircuit_append
+      (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _) ?_)
+    (PerfectCompletenessQPCP.isClassicalCircuit_reverse
+      (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))
+  intro g hg; simp only [List.mem_singleton] at hg; subst hg; rfl
+
+lemma isClassicalCircuit_mwMeasZeroCopyCircuit (M q w L r₀ T N_half : ℕ)
+    (step : Fin (2 * N_half)) :
+    PerfectCompletenessQPCP.IsClassicalCircuit
+      (mwMeasZeroCopyCircuit M q w L r₀ T N_half step) := by
+  unfold mwMeasZeroCopyCircuit
+  dsimp only
+  refine PerfectCompletenessQPCP.isClassicalCircuit_append
+    (PerfectCompletenessQPCP.isClassicalCircuit_append
+      (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _) ?_)
+    (PerfectCompletenessQPCP.isClassicalCircuit_reverse
+      (PerfectCompletenessQPCP.isClassicalCircuit_prefixMatchCircuit _ _ _ _))
+  intro g hg; simp only [List.mem_singleton] at hg; subst hg; rfl
+
+lemma runClassicalCircuit_mwMeasGoodCopyCircuit_embStep {M q w L r₀ T N_half : ℕ}
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (meas : Fin (2 * N_half) → Bool) (step : Fin (2 * N_half))
+    (hmeas0 : meas step = false)
+    (p : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    PerfectCompletenessQPCP.runClassicalCircuit
+        (mwMeasGoodCopyCircuit M q w L r₀ T N_half step) (embStep d meas p) =
+      embStep d (updateWire meas step (isGoodWk p.1)) p := by
+  let N := strongVerTotalWires M q w L r₀ T N_half
+  let ms := mwMeasWire M q w L r₀ T N_half step
+  let isTarg : Fin N → Prop := fun z => z = ms
+  unfold mwMeasGoodCopyCircuit
+  dsimp only
+  set pmBell : PerfectCompletenessQPCP.TemplateCircuit q L w N :=
+    PerfectCompletenessQPCP.prefixMatchCircuit
+      (mwActBellWire M q w L r₀ T N_half) (fun _ => false)
+      (scrGoodEmb M q w L r₀ T N_half) _
+  set writeMeas : PerfectCompletenessQPCP.TemplateCircuit q L w N :=
+    [.toffoli (scrGoodWire M q w L r₀ T N_half (Fin.last (2 * q)))
+      (mwGoodAccWire M q w L r₀ T N_half) ms _ _ _]
+  have h1_end := offScrZero_end M q w L r₀ T
+  have h0_end := offMwActBell_end M q w L r₀ T
+  have hdisj_pm : ∀ z : Fin N, isTarg z →
+      ∀ g ∈ pmBell, PerfectCompletenessQPCP.stepDisjointWire g z := by
+    intro z hz; subst hz
+    refine PerfectCompletenessQPCP.stepDisjointWire_prefixMatchCircuit _ _ _ _ ms
+      (fun k => fin_ne_of_val_ne (by
+        change offMwDeferred M q w L r₀ T + step.val ≠ offMwActBell M q w L r₀ T + k.val
+        unfold offScrZero offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL
+          offScrCurPath offScrPrefR0 at h1_end
+        unfold offCleanScr at h0_end h1_end; omega))
+      (fun u => fin_ne_of_val_ne (by
+        change offMwDeferred M q w L r₀ T + step.val ≠ offScrGood M q w L r₀ T + u.val
+        unfold offScrZero at h1_end; omega))
+  have hcopy_untouched : ∀ (u : QubitBasis N) (z : Fin N), ¬ isTarg z →
+      PerfectCompletenessQPCP.runClassicalCircuit writeMeas u z = u z := by
+    intro u z hnz
+    dsimp [writeMeas, PerfectCompletenessQPCP.runClassicalCircuit,
+      PerfectCompletenessQPCP.runClassicalStep, PerfectCompletenessQPCP.updateWire]
+    exact ite_eq_right_iff.mpr fun h => False.elim (hnz h)
+  have hmcu := PerfectCompletenessQPCP.runClassicalCircuit_compute_multiCopy_uncompute
+    pmBell writeMeas isTarg hdisj_pm hcopy_untouched (embStep d meas p)
+  have hdisj_bell : ∀ (k : Fin (2 * q)) (u : Fin (2 * q + 1)),
+      mwActBellWire M q w L r₀ T N_half k ≠ scrGoodEmb M q w L r₀ T N_half u :=
+    fun k u => fin_ne_of_val_ne (by
+      simp only [scrGoodEmb_apply, mwActBellWire, scrGoodWire, PerfectCompletenessQPCP.mkBlockWire_val]
+      unfold offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL offScrCurPath
+        offScrPrefR0; omega)
+  have hpm := PerfectCompletenessQPCP.runClassicalCircuit_prefixMatchCircuit
+    (q := q) (L := L) (w := w)
+    (mwActBellWire M q w L r₀ T N_half) (fun _ => false)
+    (scrGoodEmb M q w L r₀ T N_half) hdisj_bell (embStep d meas p)
+    (fun s => by
+      rw [scrGoodEmb_apply, embStep_apply]
+      refine mkStrongVerState_cleanScr d false false meas (fun _ => false) (fun _ => false)
+        p.1 p.2 ?_ ?_
+      · change offCleanScr M q w L r₀ T ≤ offScrGood M q w L r₀ T + s.val
+        unfold offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL
+          offScrCurPath offScrPrefR0; omega
+      · change offScrGood M q w L r₀ T + s.val < offMwDeferred M q w L r₀ T
+        unfold offScrZero at h1_end; omega)
+  let y₁ := PerfectCompletenessQPCP.runClassicalCircuit pmBell (embStep d meas p)
+  have hy₁_last : y₁ (scrGoodWire M q w L r₀ T N_half (Fin.last (2 * q))) =
+      decide (∀ k : Fin (2 * q),
+        embStep d meas p (mwActBellWire M q w L r₀ T N_half k) = false) := by
+    have h2 := hpm.2 (Fin.last (2 * q))
+    change y₁ (scrGoodWire M q w L r₀ T N_half (Fin.last (2 * q))) = _ at h2
+    rw [h2]
+    apply Bool.decide_congr
+    simp [Fin.val_last, fun k : Fin (2 * q) => k.isLt]
+  have hy₁_ga : y₁ (mwGoodAccWire M q w L r₀ T N_half) =
+      (decodeMwWork p.1).goodAcc := by
+    change PerfectCompletenessQPCP.runClassicalCircuit
+      (PerfectCompletenessQPCP.prefixMatchCircuit (mwActBellWire M q w L r₀ T N_half)
+        (fun _ => false) (scrGoodEmb M q w L r₀ T N_half) hdisj_bell)
+      (embStep d meas p) (mwGoodAccWire M q w L r₀ T N_half) = _
+    rw [hpm.1 (mwGoodAccWire M q w L r₀ T N_half) (fun s => fin_ne_of_val_ne (by
+      rw [scrGoodEmb_apply]
+      change offScrGood M q w L r₀ T + s.val ≠ offMwGoodAcc M q w L r₀ T + 0
+      unfold offMwActBell at h0_end
+      unfold offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL
+        offScrCurPath offScrPrefR0; omega))]
+    have hwk : p.1 = encodeMwWork (decodeMwWork p.1) :=
+      ((mwWorkEquiv q w L r₀ T).right_inv p.1).symm
+    rw [mwGoodAccWire_eq_mwWorkWire, embStep_apply, mkStrongVerState_mwWork]
+    conv_lhs => rw [hwk]
+    exact encodeMwWork_goodAcc (decodeMwWork p.1)
+  have hy₁_ms : y₁ ms = false := by
+    change PerfectCompletenessQPCP.runClassicalCircuit
+      (PerfectCompletenessQPCP.prefixMatchCircuit (mwActBellWire M q w L r₀ T N_half)
+        (fun _ => false) (scrGoodEmb M q w L r₀ T N_half) hdisj_bell)
+      (embStep d meas p) ms = false
+    rw [hpm.1 ms (fun s => fin_ne_of_val_ne (by
+      rw [scrGoodEmb_apply]
+      change offScrGood M q w L r₀ T + s.val ≠ offMwDeferred M q w L r₀ T + step.val
+      unfold offScrZero at h1_end; omega))]
+    rw [embStep_apply, mkStrongVerState_mwMeas, hmeas0]
+  have hbell_iff :
+      (∀ k : Fin (2 * q),
+        embStep d meas p (mwActBellWire M q w L r₀ T N_half k) = false) ↔
+      (∀ s : Fin q,
+        (decodeMwWork p.1).actRef s = false ∧ (decodeMwWork p.1).actPf s = false) := by
+    have hwk : p.1 = encodeMwWork (decodeMwWork p.1) :=
+      ((mwWorkEquiv q w L r₀ T).right_inv p.1).symm
+    constructor
+    · intro hall s
+      have href := hall ⟨s.val, by omega⟩
+      have hpf := hall ⟨q + s.val, by omega⟩
+      have hrw1 : mwActBellWire M q w L r₀ T N_half ⟨s.val, by omega⟩ =
+          mwActRefWire M q w L r₀ T N_half s := rfl
+      have hrw2 : mwActBellWire M q w L r₀ T N_half ⟨q + s.val, by omega⟩ =
+          mwActPfWire M q w L r₀ T N_half s := rfl
+      rw [hrw1, mwActRefWire_eq_mwWorkWire, embStep_apply, mkStrongVerState_mwWork] at href
+      rw [hrw2, mwActPfWire_eq_mwWorkWire, embStep_apply, mkStrongVerState_mwWork] at hpf
+      conv at href => lhs; rw [hwk]
+      conv at hpf => lhs; rw [hwk]
+      rw [encodeMwWork_actRef] at href
+      rw [encodeMwWork_actPf] at hpf
+      exact ⟨href, hpf⟩
+    · intro hall k
+      by_cases hk : k.val < q
+      · let s : Fin q := ⟨k.val, hk⟩
+        have hrw : mwActBellWire M q w L r₀ T N_half k =
+            mwActRefWire M q w L r₀ T N_half s := Fin.ext rfl
+        rw [hrw, mwActRefWire_eq_mwWorkWire, embStep_apply, mkStrongVerState_mwWork]
+        conv_lhs => rw [hwk]
+        rw [encodeMwWork_actRef]
+        exact (hall s).1
+      · let s : Fin q := ⟨k.val - q, by omega⟩
+        have hrw : mwActBellWire M q w L r₀ T N_half k =
+            mwActPfWire M q w L r₀ T N_half s := Fin.ext (by
+          change offMwActBell M q w L r₀ T + k.val =
+            offMwActBell M q w L r₀ T + (q + (k.val - q))
+          omega)
+        rw [hrw, mwActPfWire_eq_mwWorkWire, embStep_apply, mkStrongVerState_mwWork]
+        conv_lhs => rw [hwk]
+        rw [encodeMwWork_actPf]
+        exact (hall s).2
+  have hval_ms : PerfectCompletenessQPCP.runClassicalCircuit writeMeas y₁ ms = isGoodWk p.1 := by
+    dsimp [writeMeas, PerfectCompletenessQPCP.runClassicalCircuit,
+      PerfectCompletenessQPCP.runClassicalStep, PerfectCompletenessQPCP.updateWire]
+    rw [ite_eq_left rfl, hy₁_last, hy₁_ga, hy₁_ms, Bool.xor_false, Bool.decide_congr hbell_iff,
+      Bool.and_comm]
+    rfl
+  rw [hmcu, ← updateWire_embStep_mwMeas]
+  funext z
+  unfold PerfectCompletenessQPCP.updateWire
+  by_cases hz : z = ms
+  · rw [hz, ite_eq_left (rfl : isTarg ms),
+      ite_eq_left (rfl : ms = mwMeasWire M q w L r₀ T N_half step)]
+    exact hval_ms
+  · rw [ite_eq_right hz, ite_eq_right hz]
+
+lemma runClassicalCircuit_mwMeasZeroCopyCircuit_embStep {M q w L r₀ T N_half : ℕ}
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (meas : Fin (2 * N_half) → Bool) (step : Fin (2 * N_half))
+    (hmeas0 : meas step = false)
+    (p : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    PerfectCompletenessQPCP.runClassicalCircuit
+        (mwMeasZeroCopyCircuit M q w L r₀ T N_half step) (embStep d meas p) =
+      embStep d (updateWire meas step (decide (p.1 = zeroQubits (mwWorkWidth q w L r₀ T)))) p := by
+  let N := strongVerTotalWires M q w L r₀ T N_half
+  let W_wk := mwWorkWidth q w L r₀ T
+  let ms := mwMeasWire M q w L r₀ T N_half step
+  let isTarg : Fin N → Prop := fun z => z = ms
+  unfold mwMeasZeroCopyCircuit
+  dsimp only
+  set pmWork : PerfectCompletenessQPCP.TemplateCircuit q L w N :=
+    PerfectCompletenessQPCP.prefixMatchCircuit
+      (mwWorkWire M q w L r₀ T N_half) (fun _ => false)
+      (scrZeroEmb M q w L r₀ T N_half) _
+  set writeMeas : PerfectCompletenessQPCP.TemplateCircuit q L w N :=
+    [.cnot (scrZeroWire M q w L r₀ T N_half (Fin.last W_wk)) ms _]
+  have h1_end := offScrZero_end M q w L r₀ T
+  have hdisj_pm : ∀ z : Fin N, isTarg z →
+      ∀ g ∈ pmWork, PerfectCompletenessQPCP.stepDisjointWire g z := by
+    intro z hz; subst hz
+    refine PerfectCompletenessQPCP.stepDisjointWire_prefixMatchCircuit _ _ _ _ ms
+      (fun i => fin_ne_of_val_ne (by
+        change offMwDeferred M q w L r₀ T + step.val ≠ offMwWork M q w L r₀ + i.val
+        unfold offScrZero offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL
+          offScrCurPath offScrPrefR0 offCleanScr at h1_end; omega))
+      (fun u => fin_ne_of_val_ne (by
+        change offMwDeferred M q w L r₀ T + step.val ≠ offScrZero M q w L r₀ T + u.val
+        omega))
+  have hcopy_untouched : ∀ (u : QubitBasis N) (z : Fin N), ¬ isTarg z →
+      PerfectCompletenessQPCP.runClassicalCircuit writeMeas u z = u z := by
+    intro u z hnz
+    dsimp [writeMeas, PerfectCompletenessQPCP.runClassicalCircuit,
+      PerfectCompletenessQPCP.runClassicalStep, PerfectCompletenessQPCP.updateWire]
+    exact ite_eq_right_iff.mpr fun h => False.elim (hnz h)
+  have hmcu := PerfectCompletenessQPCP.runClassicalCircuit_compute_multiCopy_uncompute
+    pmWork writeMeas isTarg hdisj_pm hcopy_untouched (embStep d meas p)
+  have hdisj_work : ∀ (i : Fin W_wk) (u : Fin (W_wk + 1)),
+      mwWorkWire M q w L r₀ T N_half i ≠ scrZeroEmb M q w L r₀ T N_half u :=
+    fun i u => fin_ne_of_val_ne (by
+      simp only [scrZeroEmb_apply, mwWorkWire, scrZeroWire, PerfectCompletenessQPCP.mkBlockWire_val]
+      unfold offScrZero offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL
+        offScrCurPath offScrPrefR0 offCleanScr; omega)
+  have hpm := PerfectCompletenessQPCP.runClassicalCircuit_prefixMatchCircuit
+    (q := q) (L := L) (w := w)
+    (mwWorkWire M q w L r₀ T N_half) (fun _ => false)
+    (scrZeroEmb M q w L r₀ T N_half) hdisj_work (embStep d meas p)
+    (fun s => by
+      rw [scrZeroEmb_apply, embStep_apply]
+      refine mkStrongVerState_cleanScr d false false meas (fun _ => false) (fun _ => false)
+        p.1 p.2 ?_ ?_
+      · change offCleanScr M q w L r₀ T ≤ offScrZero M q w L r₀ T + s.val
+        unfold offScrZero offScrGood offScrRouteMatch offScrEqL offScrPrefT offScrEqQL
+          offScrCurPath offScrPrefR0; omega
+      · change offScrZero M q w L r₀ T + s.val < offMwDeferred M q w L r₀ T
+        omega)
+  let y₁ := PerfectCompletenessQPCP.runClassicalCircuit pmWork (embStep d meas p)
+  have hy₁_last : y₁ (scrZeroWire M q w L r₀ T N_half (Fin.last W_wk)) =
+      decide (p.1 = zeroQubits W_wk) := by
+    have h2 := hpm.2 (Fin.last W_wk)
+    change y₁ (scrZeroWire M q w L r₀ T N_half (Fin.last W_wk)) = _ at h2
+    rw [h2]
+    apply Bool.decide_congr
+    constructor
+    · intro hall; funext i
+      have hi := hall i (by rw [Fin.val_last]; exact i.isLt)
+      rw [embStep_apply, mkStrongVerState_mwWork] at hi
+      exact hi
+    · intro hp0 i _
+      rw [embStep_apply, mkStrongVerState_mwWork, hp0]
+      rfl
+  have hy₁_ms : y₁ ms = false := by
+    change PerfectCompletenessQPCP.runClassicalCircuit
+      (PerfectCompletenessQPCP.prefixMatchCircuit (mwWorkWire M q w L r₀ T N_half)
+        (fun _ => false) (scrZeroEmb M q w L r₀ T N_half) hdisj_work)
+      (embStep d meas p) ms = false
+    rw [hpm.1 ms (fun s => fin_ne_of_val_ne (by
+      rw [scrZeroEmb_apply]
+      change offScrZero M q w L r₀ T + s.val ≠ offMwDeferred M q w L r₀ T + step.val
+      omega))]
+    rw [embStep_apply, mkStrongVerState_mwMeas, hmeas0]
+  have hval_ms : PerfectCompletenessQPCP.runClassicalCircuit writeMeas y₁ ms =
+      decide (p.1 = zeroQubits W_wk) := by
+    dsimp [writeMeas, PerfectCompletenessQPCP.runClassicalCircuit,
+      PerfectCompletenessQPCP.runClassicalStep, PerfectCompletenessQPCP.updateWire]
+    rw [ite_eq_left rfl, hy₁_last, hy₁_ms, Bool.xor_false]
+  rw [hmcu, ← updateWire_embStep_mwMeas]
+  funext z
+  unfold PerfectCompletenessQPCP.updateWire
+  by_cases hz : z = ms
+  · rw [hz, ite_eq_left (rfl : isTarg ms),
+      ite_eq_left (rfl : ms = mwMeasWire M q w L r₀ T N_half step)]
+    exact hval_ms
+  · rw [ite_eq_right hz, ite_eq_right hz]
+
+/-- Exact single-step evaluation of `mwDeferredStepCircuit step` from `embStep d meas p_in`
+when `meas step = false`. -/
+theorem evalTemplateCircuit_mwDeferredStepCircuit {M q w L r₀ T N_half : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r))
+    (step : Fin (2 * N_half))
+    (meas : Fin (2 * N_half) → Bool) (hmeas0 : meas step = false)
+    (p_in : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    let W_wk := mwWorkWidth q w L r₀ T
+    let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+    let P₀_sub := ancillaInitProj (ι := QubitBasis q') (zeroQubits W_wk)
+    let P₁_sub := mwP1Sub r₀ T N_half V d
+    (∀ y : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+      (∀ (b : Bool) (p_out : QubitBasis W_wk × QubitBasis q'),
+        y ≠ embStep d (updateWire meas step b) p_out) →
+      PerfectCompletenessQPCP.evalTemplateCircuit V
+        (mwDeferredStepCircuit M q w L r₀ T N_half step) y (embStep d meas p_in) = 0) ∧
+    (∀ (b : Bool) (p_out : QubitBasis W_wk × QubitBasis q'),
+      PerfectCompletenessQPCP.evalTemplateCircuit V
+        (mwDeferredStepCircuit M q w L r₀ T N_half step)
+        (embStep d (updateWire meas step b) p_out) (embStep d meas p_in) =
+      mwStepProj P₀_sub P₁_sub step.val b p_out p_in) := by
+  classical
+  intro W_wk q' P₀_sub P₁_sub
+  unfold mwDeferredStepCircuit
+  by_cases hpar : step.val % 2 = 0
+  · simp only [hpar, ↓reduceIte]
+    have hU := mwStepSubUnitary_props (T := T) (N_half := N_half) V d hd
+    have hclG := isClassicalCircuit_mwMeasGoodCopyCircuit M q w L r₀ T N_half step
+    let embM := embStep (M := M) (T := T) (N_half := N_half) d meas
+    -- Common expansion of `(U_inv * (U_copy * U_step)) y (embStep d meas p_in)` over `p_mid`
+    have hexpand : ∀ y : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+        PerfectCompletenessQPCP.evalTemplateCircuit V
+          (mwStepTemplate M q w L r₀ T N_half ++
+            mwMeasGoodCopyCircuit M q w L r₀ T N_half step ++
+            PerfectCompletenessQPCP.invertTemplateCircuit (mwStepTemplate M q w L r₀ T N_half))
+          y (embStep d meas p_in) =
+        ∑ p_mid : QubitBasis W_wk × QubitBasis q',
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            (PerfectCompletenessQPCP.invertTemplateCircuit (mwStepTemplate M q w L r₀ T N_half))
+            y (embStep d (updateWire meas step (isGoodWk p_mid.1)) p_mid) *
+          mwStepSubUnitary r₀ T N_half V d p_mid p_in := by
+      intro y
+      rw [PerfectCompletenessQPCP.evalTemplateCircuit_append,
+        PerfectCompletenessQPCP.evalTemplateCircuit_append,
+        ← Matrix.mul_assoc,
+        Matrix.mul_apply]
+      have hsub :
+          (∑ x₁ : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+            (PerfectCompletenessQPCP.evalTemplateCircuit V
+                (PerfectCompletenessQPCP.invertTemplateCircuit (mwStepTemplate M q w L r₀ T N_half)) *
+              PerfectCompletenessQPCP.evalTemplateCircuit V
+                (mwMeasGoodCopyCircuit M q w L r₀ T N_half step)) y x₁ *
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwStepTemplate M q w L r₀ T N_half) x₁ (embM p_in)) =
+          ∑ x₁ ∈ Finset.univ.map embM,
+            (PerfectCompletenessQPCP.evalTemplateCircuit V
+                (PerfectCompletenessQPCP.invertTemplateCircuit (mwStepTemplate M q w L r₀ T N_half)) *
+              PerfectCompletenessQPCP.evalTemplateCircuit V
+                (mwMeasGoodCopyCircuit M q w L r₀ T N_half step)) y x₁ *
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwStepTemplate M q w L r₀ T N_half) x₁ (embM p_in) := by
+        symm
+        refine Finset.sum_subset (Finset.subset_univ _) fun x₁ _ hnot => ?_
+        have hout : ∀ b, x₁ ≠ embM b := fun b hb =>
+          hnot (Finset.mem_map.mpr ⟨b, Finset.mem_univ b, hb.symm⟩)
+        rw [evalTemplateCircuit_mwStepTemplate_out_of_range V d hd meas p_in hout, mul_zero]
+      change (∑ x₁, _ * PerfectCompletenessQPCP.evalTemplateCircuit V _ x₁ (embM p_in)) = _
+      rw [hsub, Finset.sum_map]
+      refine Finset.sum_congr rfl fun p_mid _ => ?_
+      dsimp only [embM]
+      rw [PerfectCompletenessQPCP.evalTemplateCircuit_mul_classical_right V _ hclG,
+        runClassicalCircuit_mwMeasGoodCopyCircuit_embStep d meas step hmeas0 p_mid,
+        (hU.2.2 meas).1 p_mid p_in]
+    refine ⟨fun y hy => ?_, fun b p_out => ?_⟩
+    · rw [hexpand y]
+      refine Finset.sum_eq_zero fun p_mid _ => ?_
+      have hnot_b : ∀ p', y ≠ embStep d (updateWire meas step (isGoodWk p_mid.1)) p' :=
+        fun p' => hy (isGoodWk p_mid.1) p'
+      rw [(hU.2.2 (updateWire meas step (isGoodWk p_mid.1))).2.2 p_mid y hnot_b, zero_mul]
+    · rw [hexpand (embStep d (updateWire meas step b) p_out)]
+      have hterm : ∀ p_mid : QubitBasis W_wk × QubitBasis q',
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            (PerfectCompletenessQPCP.invertTemplateCircuit (mwStepTemplate M q w L r₀ T N_half))
+            (embStep d (updateWire meas step b) p_out)
+            (embStep d (updateWire meas step (isGoodWk p_mid.1)) p_mid) *
+          mwStepSubUnitary r₀ T N_half V d p_mid p_in =
+          (mwStepSubUnitary r₀ T N_half V d)ᴴ p_out p_mid *
+            ((if isGoodWk p_mid.1 = b then (1 : ℂ) else 0) *
+              mwStepSubUnitary r₀ T N_half V d p_mid p_in) := by
+        intro p_mid
+        by_cases hb : isGoodWk p_mid.1 = b
+        · have hinv :
+              PerfectCompletenessQPCP.evalTemplateCircuit V
+                (PerfectCompletenessQPCP.invertTemplateCircuit (mwStepTemplate M q w L r₀ T N_half))
+                (embStep d (updateWire meas step b) p_out)
+                (embStep d (updateWire meas step (isGoodWk p_mid.1)) p_mid) =
+              (mwStepSubUnitary r₀ T N_half V d)ᴴ p_out p_mid := by
+            rw [hb]
+            exact (hU.2.2 (updateWire meas step b)).2.1 p_out p_mid
+          rw [hinv, ite_eq_left_iff.mpr (fun hn => False.elim (hn hb)), one_mul]
+        · have hdisj_b : ∀ p',
+              embStep d (updateWire meas step b) p_out ≠
+                embStep d (updateWire meas step (isGoodWk p_mid.1)) p' := by
+            intro p' heq
+            have hms := congrFun heq (mwMeasWire M q w L r₀ T N_half step)
+            rw [embStep_apply, mkStrongVerState_mwMeas,
+              embStep_apply, mkStrongVerState_mwMeas] at hms
+            simp only [updateWire, ↓reduceIte] at hms
+            exact hb hms.symm
+          rw [(hU.2.2 (updateWire meas step (isGoodWk p_mid.1))).2.2 p_mid _ hdisj_b,
+            ite_eq_right_iff.mpr (fun hn => False.elim (hb hn))]
+          ring
+      rw [Finset.sum_congr rfl fun p_mid _ => hterm p_mid]
+      unfold mwStepProj projBranch
+      simp only [hpar, ↓reduceIte]
+      cases b
+      · -- `b = false`: `1 - mwP1Sub`
+        simp only [Bool.false_eq_true, ↓reduceIte, Matrix.sub_apply, Matrix.one_apply]
+        have h1 : (if p_out = p_in then (1 : ℂ) else 0) =
+            ((mwStepSubUnitary r₀ T N_half V d)ᴴ * mwStepSubUnitary r₀ T N_half V d) p_out p_in := by
+          rw [hU.2.1.1, Matrix.one_apply]
+        rw [h1]
+        dsimp only [P₁_sub]
+        unfold mwP1Sub mwGoodSubProj
+        rw [Matrix.mul_assoc, Matrix.mul_apply, Matrix.mul_apply, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun p_mid _ => ?_
+        rw [Matrix.diagonal_mul]
+        by_cases hg : isGoodWk p_mid.1 = true
+        · simp [hg]
+        · have hgf : isGoodWk p_mid.1 = false := Bool.eq_false_iff.mpr hg
+          simp [hgf]
+      · -- `b = true`: `mwP1Sub`
+        simp only [↓reduceIte]
+        dsimp only [P₁_sub]
+        unfold mwP1Sub mwGoodSubProj
+        rw [Matrix.mul_assoc, Matrix.mul_apply]
+        refine Finset.sum_congr rfl fun p_mid _ => ?_
+        rw [Matrix.diagonal_mul]
+  · simp only [hpar, ↓reduceIte]
+    have hclZ := isClassicalCircuit_mwMeasZeroCopyCircuit M q w L r₀ T N_half step
+    rw [PerfectCompletenessQPCP.evalTemplateCircuit_of_isClassical V hclZ]
+    refine ⟨fun y hy => ?_, fun b p_out => ?_⟩
+    · simp only [Matrix.of_apply]
+      rw [runClassicalCircuit_mwMeasZeroCopyCircuit_embStep d meas step hmeas0 p_in]
+      exact ite_eq_right_iff.mpr fun heq => False.elim (hy _ p_in heq)
+    · simp only [Matrix.of_apply]
+      rw [runClassicalCircuit_mwMeasZeroCopyCircuit_embStep d meas step hmeas0 p_in]
+      unfold mwStepProj projBranch
+      simp only [hpar, ↓reduceIte]
+      have hlhs_iff :
+          (embStep d (updateWire meas step b) p_out =
+            embStep d (updateWire meas step (decide (p_in.1 = zeroQubits W_wk))) p_in) ↔
+          (p_out = p_in ∧ b = decide (p_in.1 = zeroQubits W_wk)) := by
+        constructor
+        · intro heq
+          have hms := congrFun heq (mwMeasWire M q w L r₀ T N_half step)
+          rw [embStep_apply, mkStrongVerState_mwMeas,
+            embStep_apply, mkStrongVerState_mwMeas] at hms
+          simp only [updateWire, ↓reduceIte] at hms
+          rw [hms] at heq
+          exact ⟨(embStep d _).injective heq, hms⟩
+        · rintro ⟨rfl, rfl⟩; rfl
+      dsimp only [P₀_sub]
+      unfold ancillaInitProj
+      cases b
+      · simp only [Bool.false_eq_true, ↓reduceIte, Matrix.sub_apply, Matrix.one_apply,
+          Matrix.diagonal_apply]
+        by_cases hp : p_out = p_in
+        · subst hp
+          by_cases hz : p_out.1 = zeroQubits W_wk
+          · have hfalse : ¬ (embStep d (updateWire meas step false) p_out =
+                embStep d (updateWire meas step (decide (p_out.1 = zeroQubits W_wk))) p_out) := by
+              intro heq
+              have hb := (hlhs_iff.mp heq).2
+              simp [hz] at hb
+            rw [ite_eq_right_iff.mpr (fun hn => False.elim (hfalse hn))]
+            simp [hz]
+          · have htrue : embStep d (updateWire meas step false) p_out =
+                embStep d (updateWire meas step (decide (p_out.1 = zeroQubits W_wk))) p_out :=
+              hlhs_iff.mpr ⟨rfl, (decide_eq_false hz).symm⟩
+            rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn htrue))]
+            simp [hz]
+        · have hfalse : ¬ (embStep d (updateWire meas step false) p_out =
+              embStep d (updateWire meas step (decide (p_in.1 = zeroQubits W_wk))) p_in) :=
+            fun heq => hp (hlhs_iff.mp heq).1
+          rw [ite_eq_right_iff.mpr (fun hn => False.elim (hfalse hn))]
+          simp [hp]
+      · simp only [↓reduceIte, Matrix.diagonal_apply]
+        by_cases hp : p_out = p_in
+        · subst hp
+          by_cases hz : p_out.1 = zeroQubits W_wk
+          · have htrue : embStep d (updateWire meas step true) p_out =
+                embStep d (updateWire meas step (decide (p_out.1 = zeroQubits W_wk))) p_out :=
+              hlhs_iff.mpr ⟨rfl, (decide_eq_true hz).symm⟩
+            rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn htrue))]
+            simp [hz]
+          · have hfalse : ¬ (embStep d (updateWire meas step true) p_out =
+                embStep d (updateWire meas step (decide (p_out.1 = zeroQubits W_wk))) p_out) := by
+              intro heq
+              have hb := (hlhs_iff.mp heq).2
+              simp [hz] at hb
+            rw [ite_eq_right_iff.mpr (fun hn => False.elim (hfalse hn))]
+            simp [hz]
+        · have hfalse : ¬ (embStep d (updateWire meas step true) p_out =
+              embStep d (updateWire meas step (decide (p_in.1 = zeroQubits W_wk))) p_in) :=
+            fun heq => hp (hlhs_iff.mp heq).1
+          rw [ite_eq_right_iff.mpr (fun hn => False.elim (hfalse hn))]
+          simp [hp]
+
+/-- Prefix induction across `0 ≤ s ≤ 2 * N_half` deferred Marriott–Watrous measurement steps. -/
+theorem evalTemplateCircuit_mwDeferredSteps_prefix {M q w L r₀ T N_half : ℕ}
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r))
+    (u_pf_in : QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    let W_wk := mwWorkWidth q w L r₀ T
+    let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+    let P₀_sub := ancillaInitProj (ι := QubitBasis q') (zeroQubits W_wk)
+    let P₁_sub := mwP1Sub r₀ T N_half V d
+    let V₀_sub := ancillaInitEmbed (ι := QubitBasis q') (zeroQubits W_wk)
+    ∀ (s : ℕ) (hs : s ≤ 2 * N_half),
+      let C_pref := ((List.finRange (2 * N_half)).take s).flatMap
+        (mwDeferredStepCircuit M q w L r₀ T N_half)
+      (∀ y : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+        (∀ (rec : Fin s → Bool) (p_out : QubitBasis W_wk × QubitBasis q'),
+          y ≠ embStep d (embMeasPrefix (2 * N_half) s hs rec) p_out) →
+        PerfectCompletenessQPCP.evalTemplateCircuit V C_pref
+          y (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) = 0) ∧
+      (∀ (rec : Fin s → Bool) (p_out : QubitBasis W_wk × QubitBasis q'),
+        PerfectCompletenessQPCP.evalTemplateCircuit V C_pref
+          (embStep d (embMeasPrefix (2 * N_half) s hs rec) p_out)
+          (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) =
+        (mwStepsOp P₀_sub P₁_sub s rec * V₀_sub) p_out u_pf_in) := by
+  classical
+  intro W_wk q' P₀_sub P₁_sub V₀_sub s
+  induction s with
+  | zero =>
+      intro hs
+      dsimp only
+      simp only [List.take_zero, List.flatMap_nil]
+      refine ⟨fun y hy => ?_, fun rec p_out => ?_⟩
+      · change (1 : Matrix _ _ ℂ) y (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) = 0
+        rw [Matrix.one_apply]
+        refine ite_eq_right_iff.mpr fun heq => False.elim ?_
+        apply hy (fun i => Fin.elim0 i) (zeroQubits W_wk, u_pf_in)
+        rwa [embMeasPrefix_zero]
+      · rw [embMeasPrefix_zero]
+        change (1 : Matrix _ _ ℂ) (embStep d (fun _ => false) p_out)
+            (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) =
+          ((1 : Matrix (QubitBasis W_wk × QubitBasis q') (QubitBasis W_wk × QubitBasis q') ℂ) *
+            V₀_sub) p_out u_pf_in
+        rw [Matrix.one_mul, Matrix.one_apply]
+        dsimp only [V₀_sub]
+        unfold ancillaInitEmbed
+        simp only [Matrix.of_apply]
+        by_cases hp : p_out = (zeroQubits W_wk, u_pf_in)
+        · subst hp; simp
+        · have hne_emb : embStep d (fun _ : Fin (2 * N_half) => false) p_out ≠
+              embStep d (fun _ : Fin (2 * N_half) => false) (zeroQubits W_wk, u_pf_in) :=
+            fun h => hp ((embStep d (fun _ : Fin (2 * N_half) => false)).injective h)
+          rw [ite_eq_right_iff.mpr (fun hn => False.elim (hne_emb hn))]
+          exact (ite_eq_right_iff.mpr fun hc => False.elim (hp (Prod.ext hc.1 hc.2))).symm
+  | succ s ih =>
+      intro hs1
+      have hs : s ≤ 2 * N_half := Nat.le_of_succ_le hs1
+      have hih := ih hs
+      let step_s : Fin (2 * N_half) := ⟨s, hs1⟩
+      have htake : (List.finRange (2 * N_half)).take (s + 1) =
+          (List.finRange (2 * N_half)).take s ++ [step_s] := by
+        have hlt_len : s < (List.finRange (2 * N_half)).length := by
+          rw [List.length_finRange]; exact hs1
+        rw [List.take_add_one, List.getElem?_eq_getElem hlt_len, Option.toList_some,
+          List.getElem_finRange]
+        rfl
+      dsimp only
+      rw [htake, List.flatMap_append, List.flatMap_singleton,
+        PerfectCompletenessQPCP.evalTemplateCircuit_append]
+      let embPrefS : ((Fin s → Bool) × (QubitBasis W_wk × QubitBasis q')) ↪
+          QubitBasis (strongVerTotalWires M q w L r₀ T N_half) :=
+        { toFun := fun ⟨rec0, pm⟩ => embStep d (embMeasPrefix (2 * N_half) s hs rec0) pm
+          inj' := fun ⟨r1, p1⟩ ⟨r2, p2⟩ h => by
+            rcases embStep_embMeasPrefix_inj hs d h with ⟨hr, hp⟩
+            exact Prod.ext hr hp }
+      have hexpand : ∀ y : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+          (PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwDeferredStepCircuit M q w L r₀ T N_half step_s) *
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (((List.finRange (2 * N_half)).take s).flatMap
+                (mwDeferredStepCircuit M q w L r₀ T N_half)))
+            y (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) =
+          ∑ rec0 : Fin s → Bool, ∑ p_mid : QubitBasis W_wk × QubitBasis q',
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwDeferredStepCircuit M q w L r₀ T N_half step_s)
+              y (embStep d (embMeasPrefix (2 * N_half) s hs rec0) p_mid) *
+            (mwStepsOp P₀_sub P₁_sub s rec0 * V₀_sub) p_mid u_pf_in := by
+        intro y
+        rw [Matrix.mul_apply]
+        have hsub :
+            (∑ mid : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+              PerfectCompletenessQPCP.evalTemplateCircuit V
+                (mwDeferredStepCircuit M q w L r₀ T N_half step_s) y mid *
+              PerfectCompletenessQPCP.evalTemplateCircuit V
+                (((List.finRange (2 * N_half)).take s).flatMap
+                  (mwDeferredStepCircuit M q w L r₀ T N_half))
+                mid (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in))) =
+            ∑ mid ∈ Finset.univ.map embPrefS,
+              PerfectCompletenessQPCP.evalTemplateCircuit V
+                (mwDeferredStepCircuit M q w L r₀ T N_half step_s) y mid *
+              PerfectCompletenessQPCP.evalTemplateCircuit V
+                (((List.finRange (2 * N_half)).take s).flatMap
+                  (mwDeferredStepCircuit M q w L r₀ T N_half))
+                mid (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) := by
+          symm
+          refine Finset.sum_subset (Finset.subset_univ _) fun mid _ hnot => ?_
+          have hout : ∀ (rec0 : Fin s → Bool) p_mid,
+              mid ≠ embStep d (embMeasPrefix (2 * N_half) s hs rec0) p_mid :=
+            fun rec0 p_mid hm =>
+              hnot (Finset.mem_map.mpr ⟨(rec0, p_mid), Finset.mem_univ _, hm.symm⟩)
+          rw [hih.1 mid hout, mul_zero]
+        rw [hsub, Finset.sum_map, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun rec0 _ => Finset.sum_congr rfl fun p_mid _ => ?_
+        have hemb_eq : embPrefS (rec0, p_mid) =
+            embStep d (embMeasPrefix (2 * N_half) s hs rec0) p_mid := rfl
+        rw [hemb_eq, hih.2 rec0 p_mid]
+      refine ⟨fun y hy => ?_, fun rec p_out => ?_⟩
+      · rw [hexpand y]
+        refine Finset.sum_eq_zero fun rec0 _ => Finset.sum_eq_zero fun p_mid _ => ?_
+        have hstep := evalTemplateCircuit_mwDeferredStepCircuit V d hd step_s
+          (embMeasPrefix (2 * N_half) s hs rec0) (embMeasPrefix_at_step hs1 rec0) p_mid
+        have hout_step : ∀ (b : Bool) (p_out : QubitBasis W_wk × QubitBasis q'),
+            y ≠ embStep d (updateWire (embMeasPrefix (2 * N_half) s hs rec0) step_s b) p_out := by
+          intro b p_out
+          let rec1 : Fin (s + 1) → Bool := Fin.snoc rec0 b
+          have hcast : (fun i : Fin s => rec1 i.castSucc) = rec0 :=
+            funext fun i => by simp [rec1]
+          have hlast : rec1 (Fin.last s) = b := by simp [rec1]
+          have hupd := updateWire_embMeasPrefix hs1 rec1
+          rw [hcast, hlast] at hupd
+          rw [show step_s = ⟨s, hs1⟩ from rfl, hupd]
+          exact hy rec1 p_out
+        rw [hstep.1 y hout_step, zero_mul]
+      · rw [hexpand (embStep d (embMeasPrefix (2 * N_half) (s + 1) hs1 rec) p_out)]
+        let rec_init : Fin s → Bool := fun i => rec i.castSucc
+        let b_last : Bool := rec (Fin.last s)
+        have hy_upd : embStep d (embMeasPrefix (2 * N_half) (s + 1) hs1 rec) p_out =
+            embStep d (updateWire (embMeasPrefix (2 * N_half) s hs rec_init) step_s b_last)
+              p_out := by
+          rw [show step_s = ⟨s, hs1⟩ from rfl, updateWire_embMeasPrefix hs1 rec]
+        rw [Finset.sum_eq_single rec_init
+          (fun rec0 _ hne => Finset.sum_eq_zero fun p_mid _ => by
+            have hstep := evalTemplateCircuit_mwDeferredStepCircuit V d hd step_s
+              (embMeasPrefix (2 * N_half) s hs rec0) (embMeasPrefix_at_step hs1 rec0) p_mid
+            have hnot_y : ∀ (b : Bool) (p' : QubitBasis W_wk × QubitBasis q'),
+                embStep d (embMeasPrefix (2 * N_half) (s + 1) hs1 rec) p_out ≠
+                  embStep d (updateWire (embMeasPrefix (2 * N_half) s hs rec0) step_s b) p' := by
+              intro b p' heq
+              let rec1 : Fin (s + 1) → Bool := Fin.snoc rec0 b
+              have hcast : (fun i : Fin s => rec1 i.castSucc) = rec0 :=
+                funext fun i => by simp [rec1]
+              have hlast : rec1 (Fin.last s) = b := by simp [rec1]
+              have hupd := updateWire_embMeasPrefix hs1 rec1
+              rw [hcast, hlast] at hupd
+              rw [show step_s = ⟨s, hs1⟩ from rfl, hupd] at heq
+              have hrec_eq := (embStep_embMeasPrefix_inj hs1 d heq).1
+              apply hne
+              funext i
+              have hi := congrFun hrec_eq i.castSucc
+              simpa [rec_init, rec1] using hi.symm
+            rw [hstep.1 _ hnot_y, zero_mul])
+          (by simp)]
+        rw [hy_upd]
+        have hpt : ∀ p_mid : QubitBasis W_wk × QubitBasis q',
+            PerfectCompletenessQPCP.evalTemplateCircuit V
+              (mwDeferredStepCircuit M q w L r₀ T N_half step_s)
+              (embStep d (updateWire (embMeasPrefix (2 * N_half) s hs rec_init) step_s b_last)
+                p_out)
+              (embStep d (embMeasPrefix (2 * N_half) s hs rec_init) p_mid) *
+            (mwStepsOp P₀_sub P₁_sub s rec_init * V₀_sub) p_mid u_pf_in =
+            mwStepProj P₀_sub P₁_sub s b_last p_out p_mid *
+              (mwStepsOp P₀_sub P₁_sub s rec_init * V₀_sub) p_mid u_pf_in := by
+          intro p_mid
+          have hstep := evalTemplateCircuit_mwDeferredStepCircuit V d hd step_s
+            (embMeasPrefix (2 * N_half) s hs rec_init) (embMeasPrefix_at_step hs1 rec_init) p_mid
+          rw [hstep.2 b_last p_out]
+        rw [Finset.sum_congr rfl fun p_mid _ => hpt p_mid]
+        change (mwStepProj P₀_sub P₁_sub s b_last *
+            (mwStepsOp P₀_sub P₁_sub s rec_init * V₀_sub)) p_out u_pf_in =
+          ((mwStepProj P₀_sub P₁_sub s b_last *
+            mwStepsOp P₀_sub P₁_sub s rec_init) * V₀_sub) p_out u_pf_in
+        rw [Matrix.mul_assoc]
+
+/-! ### Stay-Count Popcount Suffix and Full `verifyTemplateStrong` Evaluation -/
+
+/-- Classical stay-indicator bit at step `step` of an `m`-bit measurement record `rec`:
+`rec 0` at `step = 0`, and `(rec step == rec (step - 1))` for `step > 0`. -/
+def stayBitsOf {m : ℕ} (rec : Fin m → Bool) (step : Fin m) : Bool :=
+  if h0 : step.val = 0 then rec step
+  else (rec step == rec ⟨step.val - 1, by omega⟩)
+
+lemma card_stayBitsOf_eq_stayCount : ∀ (m : ℕ) (rec : Fin m → Bool),
+    (Finset.univ.filter fun step : Fin m => stayBitsOf rec step = true).card =
+      stayCount m rec
+  | 0, _ => rfl
+  | m + 1, rec => by
+      rw [Finset.card_filter, Fin.sum_univ_castSucc]
+      have hcast : ∀ i : Fin m,
+          stayBitsOf rec i.castSucc = stayBitsOf (fun j => rec j.castSucc) i := by
+        intro i
+        unfold stayBitsOf
+        by_cases h0 : i.val = 0
+        · have h0' : i.castSucc.val = 0 := h0
+          simp only [h0, h0', ↓reduceDIte]
+        · have h0' : i.castSucc.val ≠ 0 := h0
+          simp only [h0, h0', ↓reduceDIte]
+          rfl
+      have hsum_init :
+          (∑ i : Fin m, if stayBitsOf rec i.castSucc = true then 1 else 0) =
+            stayCount m (fun j => rec j.castSucc) := by
+        rw [Finset.sum_congr rfl fun i _ => by rw [hcast i], ← Finset.card_filter]
+        exact card_stayBitsOf_eq_stayCount m (fun j => rec j.castSucc)
+      rw [hsum_init]
+      dsimp only [stayCount]
+      congr 1
+      cases m with
+      | zero =>
+          unfold stayBitsOf mwLastBit
+          have h0 : (Fin.last 0).val = 0 := rfl
+          simp only [h0, ↓reduceDIte]
+          cases rec (Fin.last 0) <;> rfl
+      | succ k =>
+          unfold stayBitsOf mwLastBit
+          have hne0 : (Fin.last (k + 1)).val ≠ 0 := by simp [Fin.val_last]
+          simp only [hne0, ↓reduceDIte]
+          have hprev : (⟨(Fin.last (k + 1)).val - 1, by omega⟩ : Fin (k + 2)) =
+              (Fin.last k).castSucc := Fin.ext (by simp [Fin.val_last])
+          rw [hprev]
+
+/-- DP table bits produced by `oneHotCountCircuit` on `stayBitsOf rec`. -/
+def dpBitsOf {m : ℕ} (rec : Fin m → Bool) (cell : Fin (m + 1) × Fin (m + 1)) : Bool :=
+  decide ((Finset.univ.filter fun i : Fin m =>
+    i.val < cell.1.val ∧ stayBitsOf rec i = true).card = cell.2.val)
+
+/-- Final wire configuration produced by `verifyTemplateStrong k_thresh` on outcome branch
+`(rec, p_out)`. -/
+def finalStrongVerState {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (rec : Fin (2 * N_half) → Bool)
+    (p_out : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    QubitBasis (strongVerTotalWires M q w L r₀ T N_half) :=
+  mkStrongVerState d false (decide (k_thresh ≤ stayCount (2 * N_half) rec))
+    rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2
+
+lemma finalStrongVerState_inj {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)) :
+    Function.Injective
+      (fun q_pair : (Fin (2 * N_half) → Bool) ×
+          (QubitBasis (mwWorkWidth q w L r₀ T) ×
+            QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) =>
+        finalStrongVerState k_thresh d q_pair.1 q_pair.2) := by
+  intro ⟨rec₁, wk₁, up₁⟩ ⟨rec₂, wk₂, up₂⟩ h
+  have hrec : rec₁ = rec₂ := by
+    funext step
+    have hs := congrFun h (mwMeasWire M q w L r₀ T N_half step)
+    simpa [finalStrongVerState, mkStrongVerState_mwMeas] using hs
+  have hwk : wk₁ = wk₂ := by
+    funext i
+    have hi := congrFun h (mwWorkWire M q w L r₀ T N_half i)
+    simpa [finalStrongVerState, mkStrongVerState_mwWork] using hi
+  have hup : up₁ = up₂ := by
+    funext a
+    have ha := congrFun h (strongVerProofWire M q w L r₀ T N_half a)
+    simpa [finalStrongVerState, mkStrongVerState_proof] using ha
+  subst hrec; subst hwk; subst hup; rfl
+
+/-- Classical post-measurement suffix `mwStayComputeCircuit ++ popcount ++ threshOut` of
+`verifyTemplateStrong`. -/
+def mwSuffixCircuit (M q w L r₀ T N_half k_thresh : ℕ) :
+    PerfectCompletenessQPCP.TemplateCircuit q L w (strongVerTotalWires M q w L r₀ T N_half) :=
+  let m := 2 * N_half
+  let popcount : PerfectCompletenessQPCP.TemplateCircuit q L w (strongVerTotalWires M q w L r₀ T N_half) :=
+    PerfectCompletenessQPCP.oneHotCountCircuit
+      (mwStayWire M q w L r₀ T N_half)
+      (mwDPEmb M q w L r₀ T N_half)
+      (fun step p => fin_ne_of_val_ne (by
+        simp only [mwDPEmb_apply, mwStayWire, mwDPWire, PerfectCompletenessQPCP.mkBlockWire_val]
+        unfold offMwDP; omega))
+  let threshOut : PerfectCompletenessQPCP.TemplateCircuit q L w (strongVerTotalWires M q w L r₀ T N_half) :=
+    (List.finRange (m + 1)).flatMap fun c =>
+      if k_thresh ≤ c.val then
+        [.cnot (mwDPWire M q w L r₀ T N_half (Fin.last m, c))
+          (strongVerNAOutWire M q w L r₀ T N_half)
+          (fin_ne_of_val_ne (by
+            have hout : (strongVerNAOutWire M q w L r₀ T N_half).val < baseSelWires M q w L r₀ :=
+              (PerfectCompletenessQPCP.selNAOutWire M q w L (2 ^ r₀) 0).isLt
+            simp only [mwDPWire, PerfectCompletenessQPCP.mkBlockWire_val]
+            unfold offMwDP offMwStay offMwMeas offMwDeferred offCleanScr offMwWork; omega))]
+      else []
+  mwStayComputeCircuit M q w L r₀ T N_half ++ popcount ++ threshOut
+
+lemma verifyTemplateStrong_eq_steps_append_suffix (M q w L r₀ T N_half k_thresh : ℕ) :
+    verifyTemplateStrong M q w L r₀ T N_half k_thresh =
+      (List.finRange (2 * N_half)).flatMap (mwDeferredStepCircuit M q w L r₀ T N_half) ++
+        mwSuffixCircuit M q w L r₀ T N_half k_thresh := by
+  simp [verifyTemplateStrong, mwSuffixCircuit, List.append_assoc]
+
+lemma isClassicalCircuit_mwStayComputeCircuit (M q w L r₀ T N_half : ℕ) :
+    PerfectCompletenessQPCP.IsClassicalCircuit
+      (mwStayComputeCircuit M q w L r₀ T N_half) := by
+  unfold mwStayComputeCircuit
+  refine PerfectCompletenessQPCP.isClassicalCircuit_flatMap _ _ fun step _ => ?_
+  by_cases h0 : step.val = 0
+  · simp only [h0, ↓reduceDIte]
+    intro g hg; simp only [List.mem_singleton] at hg; subst hg; rfl
+  · simp only [h0, ↓reduceDIte]
+    intro g hg
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
+    rcases hg with rfl | rfl | rfl <;> rfl
+
+lemma isClassicalCircuit_mwSuffixCircuit (M q w L r₀ T N_half k_thresh : ℕ) :
+    PerfectCompletenessQPCP.IsClassicalCircuit
+      (mwSuffixCircuit M q w L r₀ T N_half k_thresh) := by
+  unfold mwSuffixCircuit
+  dsimp only
+  refine PerfectCompletenessQPCP.isClassicalCircuit_append
+    (PerfectCompletenessQPCP.isClassicalCircuit_append
+      (isClassicalCircuit_mwStayComputeCircuit M q w L r₀ T N_half)
+      (PerfectCompletenessQPCP.isClassicalCircuit_oneHotCountCircuit _ _ _)) ?_
+  refine PerfectCompletenessQPCP.isClassicalCircuit_flatMap _ _ fun c _ g hg => ?_
+  split_ifs at hg
+  · simp only [List.mem_singleton] at hg; subst hg; rfl
+  · exact False.elim (List.not_mem_nil hg)
+
+private lemma runClassicalCircuit_flatMap_foldl {α : Type*} {q L w N : ℕ}
+    (l : List α) (f : α → PerfectCompletenessQPCP.TemplateCircuit q L w N)
+    (y : QubitBasis N) :
+    PerfectCompletenessQPCP.runClassicalCircuit (l.flatMap f) y =
+      l.foldl (fun acc a => PerfectCompletenessQPCP.runClassicalCircuit (f a) acc) y := by
+  induction l generalizing y with
+  | nil => rfl
+  | cons a tl ih =>
+      simp only [List.flatMap_cons, PerfectCompletenessQPCP.runClassicalCircuit_append,
+        List.foldl_cons]
+      exact ih _
+
+lemma runClassicalCircuit_mwStayComputeCircuit_embStep {M q w L r₀ T N_half : ℕ}
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (rec : Fin (2 * N_half) → Bool)
+    (p_out : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    PerfectCompletenessQPCP.runClassicalCircuit
+        (mwStayComputeCircuit M q w L r₀ T N_half) (embStep d rec p_out) =
+      mkStrongVerState d false false rec (stayBitsOf rec) (fun _ => false) p_out.1 p_out.2 := by
+  let m := 2 * N_half
+  let N := strongVerTotalWires M q w L r₀ T N_half
+  let stepFn (step : Fin m) : PerfectCompletenessQPCP.TemplateCircuit q L w N :=
+    if h0 : step.val = 0 then
+      [.cnot (mwMeasWire M q w L r₀ T N_half step) (mwStayWire M q w L r₀ T N_half step)
+        (fin_ne_of_val_ne (by
+          simp only [mwMeasWire, mwStayWire, PerfectCompletenessQPCP.mkBlockWire_val]
+          unfold offMwStay; omega))]
+    else
+      let prev : Fin m := ⟨step.val - 1, by omega⟩
+      [.pauliX (mwStayWire M q w L r₀ T N_half step),
+       .cnot (mwMeasWire M q w L r₀ T N_half prev) (mwStayWire M q w L r₀ T N_half step)
+         (fin_ne_of_val_ne (by
+           simp only [mwMeasWire, mwStayWire, PerfectCompletenessQPCP.mkBlockWire_val]
+           unfold offMwStay; omega)),
+       .cnot (mwMeasWire M q w L r₀ T N_half step) (mwStayWire M q w L r₀ T N_half step)
+         (fin_ne_of_val_ne (by
+           simp only [mwMeasWire, mwStayWire, PerfectCompletenessQPCP.mkBlockWire_val]
+           unfold offMwStay; omega))]
+  have hupd_stay : ∀ (stay : Fin m → Bool) (sk : Fin m) (b : Bool),
+      PerfectCompletenessQPCP.updateWire
+        (mkStrongVerState d false false rec stay (fun _ => false) p_out.1 p_out.2)
+        (mwStayWire M q w L r₀ T N_half sk) b =
+      mkStrongVerState d false false rec (updateWire stay sk b) (fun _ => false)
+        p_out.1 p_out.2 := by
+    intro stay sk b; funext z
+    unfold PerfectCompletenessQPCP.updateWire updateWire
+    by_cases hz : z = mwStayWire M q w L r₀ T N_half sk
+    · subst hz; simp [mkStrongVerState_mwStay]
+    · simp only [hz, ↓reduceIte]
+      unfold mkStrongVerState; dsimp only
+      by_cases h0 : z.val < baseSelWires M q w L r₀
+      · simp only [h0, ↓reduceDIte]
+      · simp only [h0, ↓reduceDIte]
+        by_cases h1 : z.val < offCleanScr M q w L r₀ T
+        · simp only [h1, ↓reduceDIte]
+        · simp only [h1, ↓reduceDIte]
+          by_cases h2 : z.val < offMwDeferred M q w L r₀ T
+          · simp only [h2, ↓reduceDIte]
+          · simp only [h2, ↓reduceDIte]
+            by_cases h3 : z.val < offMwStay M q w L r₀ T N_half
+            · simp only [h3, ↓reduceDIte]
+            · simp only [h3, ↓reduceDIte]
+              by_cases h4 : z.val < offMwDP M q w L r₀ T N_half
+              · simp only [h4, ↓reduceDIte]
+                have hne_sk : (⟨z.val - offMwStay M q w L r₀ T N_half, by
+                    unfold offMwDP at h4; omega⟩ : Fin m) ≠ sk := by
+                  intro heq; apply hz; apply Fin.ext
+                  have hv := congrArg Fin.val heq; dsimp at hv
+                  change z.val = offMwStay M q w L r₀ T N_half + sk.val
+                  omega
+                simp only [hne_sk, ↓reduceIte]
+              · simp only [h4, ↓reduceDIte]
+  unfold mwStayComputeCircuit
+  rw [runClassicalCircuit_flatMap_foldl]
+  suffices hpref : ∀ (k : ℕ) (hk : k ≤ m),
+      ((List.finRange m).take k).foldl
+        (fun acc step => PerfectCompletenessQPCP.runClassicalCircuit (stepFn step) acc)
+        (embStep d rec p_out) =
+      mkStrongVerState d false false rec
+        (fun step => if step.val < k then stayBitsOf rec step else false)
+        (fun _ => false) p_out.1 p_out.2 by
+    have hfull := hpref m (le_refl m)
+    have htake_all : (List.finRange m).take m = List.finRange m :=
+      List.take_of_length_le (by simp [List.length_finRange])
+    rw [htake_all] at hfull
+    rw [hfull]
+    have hst_eq : (fun step : Fin m => if step.val < m then stayBitsOf rec step else false) =
+        stayBitsOf rec := funext fun step => by simp [step.isLt]
+    rw [hst_eq]
+  intro k
+  induction k with
+  | zero =>
+      intro _
+      simp [embStep_apply]
+  | succ k ih =>
+      intro hk1
+      have hk : k ≤ m := Nat.le_of_succ_le hk1
+      let sk : Fin m := ⟨k, hk1⟩
+      have htake : (List.finRange m).take (k + 1) = (List.finRange m).take k ++ [sk] := by
+        have hlt : k < (List.finRange m).length := by rw [List.length_finRange]; exact hk1
+        rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some,
+          List.getElem_finRange]
+        rfl
+      let st_k : Fin m → Bool := fun step => if step.val < k then stayBitsOf rec step else false
+      have hsk0 : st_k sk = false := by dsimp [st_k, sk]; simp
+      rw [htake, List.foldl_append, List.foldl_cons, List.foldl_nil, ih hk]
+      have hstep_run :
+          PerfectCompletenessQPCP.runClassicalCircuit (stepFn sk)
+            (mkStrongVerState d false false rec st_k (fun _ => false) p_out.1 p_out.2) =
+          mkStrongVerState d false false rec
+            (updateWire st_k sk (stayBitsOf rec sk)) (fun _ => false) p_out.1 p_out.2 := by
+        dsimp only [stepFn]
+        by_cases h0 : sk.val = 0
+        · simp only [h0, ↓reduceDIte, PerfectCompletenessQPCP.runClassicalCircuit_cons,
+            PerfectCompletenessQPCP.runClassicalCircuit_nil]
+          change PerfectCompletenessQPCP.updateWire _ (mwStayWire M q w L r₀ T N_half sk) _ = _
+          rw [mkStrongVerState_mwMeas, mkStrongVerState_mwStay, hsk0, Bool.xor_false,
+            hupd_stay]
+          congr 2
+          unfold stayBitsOf
+          simp [h0]
+        · simp only [h0, ↓reduceDIte, PerfectCompletenessQPCP.runClassicalCircuit_cons,
+            PerfectCompletenessQPCP.runClassicalCircuit_nil]
+          let prev : Fin m := ⟨sk.val - 1, by omega⟩
+          set y₀ := mkStrongVerState d false false rec st_k (fun _ => false) p_out.1 p_out.2
+          have hc1 : PerfectCompletenessQPCP.runClassicalStep
+              (.pauliX (mwStayWire M q w L r₀ T N_half sk) :
+                PerfectCompletenessQPCP.TemplateStep q L w N) y₀ =
+              mkStrongVerState d false false rec (updateWire st_k sk true) (fun _ => false)
+                p_out.1 p_out.2 := by
+            change PerfectCompletenessQPCP.updateWire y₀ (mwStayWire M q w L r₀ T N_half sk)
+              (!y₀ (mwStayWire M q w L r₀ T N_half sk)) = _
+            dsimp only [y₀]
+            rw [mkStrongVerState_mwStay, hsk0, hupd_stay]
+            rfl
+          rw [hc1]
+          set y₁ := mkStrongVerState d false false rec (updateWire st_k sk true)
+            (fun _ => false) p_out.1 p_out.2
+          have hne_prev_sk : mwMeasWire M q w L r₀ T N_half prev ≠
+              mwStayWire M q w L r₀ T N_half sk :=
+            fin_ne_of_val_ne (by
+              simp only [mwMeasWire, mwStayWire, PerfectCompletenessQPCP.mkBlockWire_val]
+              unfold offMwStay; omega)
+          have hc2 : PerfectCompletenessQPCP.runClassicalStep
+              (.cnot (mwMeasWire M q w L r₀ T N_half prev)
+                (mwStayWire M q w L r₀ T N_half sk) hne_prev_sk :
+                PerfectCompletenessQPCP.TemplateStep q L w N) y₁ =
+              mkStrongVerState d false false rec
+                (updateWire st_k sk (xor (rec prev) true)) (fun _ => false)
+                p_out.1 p_out.2 := by
+            change PerfectCompletenessQPCP.updateWire y₁ (mwStayWire M q w L r₀ T N_half sk)
+              (xor (y₁ (mwMeasWire M q w L r₀ T N_half prev))
+                (y₁ (mwStayWire M q w L r₀ T N_half sk))) = _
+            dsimp only [y₁]
+            rw [mkStrongVerState_mwMeas, mkStrongVerState_mwStay, hupd_stay]
+            exact congrArg
+              (fun st => mkStrongVerState d false false rec st (fun _ => false) p_out.1 p_out.2)
+              (by funext j; unfold updateWire; by_cases hj : j = sk <;> simp [hj])
+          rw [hc2]
+          set y₂ := mkStrongVerState d false false rec
+            (updateWire st_k sk (xor (rec prev) true)) (fun _ => false) p_out.1 p_out.2
+          change PerfectCompletenessQPCP.updateWire y₂ (mwStayWire M q w L r₀ T N_half sk)
+            (xor (y₂ (mwMeasWire M q w L r₀ T N_half sk))
+              (y₂ (mwStayWire M q w L r₀ T N_half sk))) = _
+          dsimp only [y₂]
+          rw [mkStrongVerState_mwMeas, mkStrongVerState_mwStay, hupd_stay]
+          have hup_id : ∀ b : Bool,
+              updateWire (updateWire st_k sk (xor (rec prev) true)) sk b =
+                updateWire st_k sk b := by
+            intro b; funext j; unfold updateWire; by_cases hj : j = sk <;> simp [hj]
+          simp only [updateWire, ↓reduceIte]
+          change mkStrongVerState d false false rec
+              (updateWire (updateWire st_k sk (xor (rec prev) true)) sk
+                (xor (rec sk) (xor (rec prev) true)))
+              (fun _ => false) p_out.1 p_out.2 = _
+          rw [hup_id]
+          congr 2
+          unfold stayBitsOf
+          simp only [h0, ↓reduceDIte]
+          change xor (rec sk) (xor (rec prev) true) = (rec sk == rec prev)
+          cases rec sk <;> cases rec prev <;> rfl
+      rw [hstep_run]
+      congr 1
+      funext j
+      unfold updateWire
+      dsimp only [st_k]
+      by_cases hj : j = sk
+      · subst hj
+        have hlt1 : k < k + 1 := Nat.lt_succ_self k
+        simp [sk, hlt1]
+      · have hne_val : j.val ≠ k := fun hv => hj (Fin.ext hv)
+        simp only [hj, ↓reduceIte]
+        by_cases hlt1 : j.val < k + 1
+        · have hlt0 : j.val < k := by omega
+          simp [hlt1, hlt0]
+        · have hnlt0 : ¬ (j.val < k) := by omega
+          simp [hlt1, hnlt0]
+
+lemma runClassicalCircuit_mwSuffixCircuit_embStep {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (rec : Fin (2 * N_half) → Bool)
+    (p_out : QubitBasis (mwWorkWidth q w L r₀ T) ×
+      QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    PerfectCompletenessQPCP.runClassicalCircuit
+        (mwSuffixCircuit M q w L r₀ T N_half k_thresh) (embStep d rec p_out) =
+      finalStrongVerState k_thresh d rec p_out := by
+  let m := 2 * N_half
+  let N := strongVerTotalWires M q w L r₀ T N_half
+  unfold mwSuffixCircuit
+  dsimp only
+  rw [PerfectCompletenessQPCP.runClassicalCircuit_append,
+    PerfectCompletenessQPCP.runClassicalCircuit_append,
+    runClassicalCircuit_mwStayComputeCircuit_embStep d rec p_out]
+  let y_stay := mkStrongVerState d false false rec (stayBitsOf rec) (fun _ => false)
+    p_out.1 p_out.2
+  have hdisj_dp : ∀ (step : Fin m) (cell : Fin (m + 1) × Fin (m + 1)),
+      mwStayWire M q w L r₀ T N_half step ≠ mwDPEmb M q w L r₀ T N_half cell :=
+    fun step cell => fin_ne_of_val_ne (by
+      simp only [mwDPEmb_apply, mwStayWire, mwDPWire, PerfectCompletenessQPCP.mkBlockWire_val]
+      unfold offMwDP; omega)
+  have hoh := PerfectCompletenessQPCP.runClassicalCircuit_oneHotCountCircuit
+    (q := q) (L := L) (w := w)
+    (mwStayWire M q w L r₀ T N_half) (mwDPEmb M q w L r₀ T N_half) hdisj_dp y_stay
+    (fun cell => by
+      rw [mwDPEmb_apply]
+      exact mkStrongVerState_mwDP _ _ _ _ _ _ _ _ cell)
+  let y_dp := mkStrongVerState d false false rec (stayBitsOf rec) (dpBitsOf rec)
+    p_out.1 p_out.2
+  have hy_dp_eq :
+      PerfectCompletenessQPCP.runClassicalCircuit (q := q) (L := L) (w := w)
+        (PerfectCompletenessQPCP.oneHotCountCircuit (q := q) (L := L) (w := w)
+          (mwStayWire M q w L r₀ T N_half) (mwDPEmb M q w L r₀ T N_half) hdisj_dp) y_stay =
+        y_dp := by
+    funext z
+    by_cases hzc : ∃ cell, mwDPEmb M q w L r₀ T N_half cell = z
+    · rcases hzc with ⟨⟨j, c⟩, rfl⟩
+      rw [hoh.2 j c, mwDPEmb_apply]
+      dsimp only [y_dp]
+      rw [mkStrongVerState_mwDP]
+      unfold dpBitsOf
+      apply Bool.decide_congr
+      have hread : ∀ i : Fin m,
+          y_stay (mwStayWire M q w L r₀ T N_half i) = stayBitsOf rec i :=
+        fun i => mkStrongVerState_mwStay _ _ _ _ _ _ _ _ i
+      simp [hread]
+    · push Not at hzc
+      rw [hoh.1 z hzc]
+      dsimp only [y_stay, y_dp]
+      unfold mkStrongVerState; dsimp only
+      by_cases h0 : z.val < baseSelWires M q w L r₀
+      · simp only [h0, ↓reduceDIte]
+      · simp only [h0, ↓reduceDIte]
+        by_cases h1 : z.val < offCleanScr M q w L r₀ T
+        · simp only [h1, ↓reduceDIte]
+        · simp only [h1, ↓reduceDIte]
+          by_cases h2 : z.val < offMwDeferred M q w L r₀ T
+          · simp only [h2, ↓reduceDIte]
+          · simp only [h2, ↓reduceDIte]
+            by_cases h3 : z.val < offMwStay M q w L r₀ T N_half
+            · simp only [h3, ↓reduceDIte]
+            · simp only [h3, ↓reduceDIte]
+              by_cases h4 : z.val < offMwDP M q w L r₀ T N_half
+              · simp only [h4, ↓reduceDIte]
+              · simp only [h4, ↓reduceDIte]
+                have hn5 : ¬ (z.val < strongSelTotalWires M q w L r₀ T N_half) := by
+                  intro h5
+                  let m1 := m + 1
+                  have hm1 : 0 < m1 := by omega
+                  let k := z.val - offMwDP M q w L r₀ T N_half
+                  have hk : k < m1 * m1 := by
+                    have hend := offMwDP_end M q w L r₀ T N_half
+                    dsimp [m1, m] at hend ⊢; omega
+                  let cell : Fin (m + 1) × Fin (m + 1) :=
+                    (⟨k / m1, (Nat.div_lt_iff_lt_mul hm1).mpr hk⟩,
+                     ⟨k % m1, Nat.mod_lt k hm1⟩)
+                  apply hzc cell
+                  rw [mwDPEmb_apply]
+                  apply Fin.ext
+                  have hdm := Nat.div_add_mod k m1
+                  rw [Nat.mul_comm] at hdm
+                  change offMwDP M q w L r₀ T N_half +
+                    ((k / m1) * m1 + k % m1) = z.val
+                  omega
+                simp only [hn5, ↓reduceDIte]
+  rw [hy_dp_eq]
+  -- Evaluate `threshOut` on `y_dp`
+  let outW := strongVerNAOutWire M q w L r₀ T N_half
+  have hupd_out : ∀ (ob b : Bool),
+      PerfectCompletenessQPCP.updateWire
+        (mkStrongVerState d false ob rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2)
+        outW b =
+      mkStrongVerState d false b rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2 := by
+    intro ob b; funext z
+    unfold PerfectCompletenessQPCP.updateWire
+    by_cases hz : z = outW
+    · subst hz; simp [outW, mkStrongVerState_naOut]
+    · simp only [hz, ↓reduceIte]
+      have hne_val : z.val ≠ (PerfectCompletenessQPCP.selNAOutWire M q w L (2 ^ r₀) 0).val :=
+        fun hv => hz (Fin.ext hv)
+      unfold mkStrongVerState; dsimp only
+      by_cases h0 : z.val < baseSelWires M q w L r₀
+      · simp only [h0, ↓reduceDIte]
+        by_cases h1w : z.val = (PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0).val
+        · rw [ite_eq_left h1w, ite_eq_left h1w]
+        · rw [ite_eq_right h1w, ite_eq_right h1w, ite_eq_right hne_val, ite_eq_right hne_val]
+      · simp only [h0, ↓reduceDIte]
+  let c_star : Fin (m + 1) := ⟨stayCount m rec, Nat.lt_succ_of_le (stayCount_le m rec)⟩
+  have hdp_last : ∀ c : Fin (m + 1),
+      dpBitsOf rec (Fin.last m, c) = decide (c = c_star) := by
+    intro c
+    unfold dpBitsOf
+    apply Bool.decide_congr
+    have hfilt_eq :
+        (Finset.univ.filter fun i : Fin m =>
+          i.val < (Fin.last m).val ∧ stayBitsOf rec i = true) =
+        (Finset.univ.filter fun i : Fin m => stayBitsOf rec i = true) := by
+      ext i; simp [Fin.val_last]
+    rw [hfilt_eq, card_stayBitsOf_eq_stayCount]
+    exact ⟨fun h => Fin.ext h.symm, fun h => (congrArg Fin.val h).symm⟩
+  let threshStep (c : Fin (m + 1)) : PerfectCompletenessQPCP.TemplateCircuit q L w N :=
+    if k_thresh ≤ c.val then
+      [.cnot (mwDPWire M q w L r₀ T N_half (Fin.last m, c)) outW
+        (fin_ne_of_val_ne (by
+          have hout : outW.val < baseSelWires M q w L r₀ :=
+            (PerfectCompletenessQPCP.selNAOutWire M q w L (2 ^ r₀) 0).isLt
+          simp only [mwDPWire, PerfectCompletenessQPCP.mkBlockWire_val]
+          unfold offMwDP offMwStay offMwMeas offMwDeferred offCleanScr offMwWork; omega))]
+    else []
+  change PerfectCompletenessQPCP.runClassicalCircuit
+      ((List.finRange (m + 1)).flatMap threshStep) y_dp =
+    finalStrongVerState k_thresh d rec p_out
+  rw [runClassicalCircuit_flatMap_foldl]
+  have hstep_ob : ∀ (c : Fin (m + 1)) (ob : Bool),
+      PerfectCompletenessQPCP.runClassicalCircuit (threshStep c)
+        (mkStrongVerState d false ob rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2) =
+      mkStrongVerState d false
+        (if c = c_star ∧ k_thresh ≤ c.val then !ob else ob)
+        rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2 := by
+    intro c ob
+    dsimp only [threshStep]
+    by_cases hkc : k_thresh ≤ c.val
+    · simp only [hkc, ↓reduceIte, PerfectCompletenessQPCP.runClassicalCircuit_cons,
+        PerfectCompletenessQPCP.runClassicalCircuit_nil]
+      change PerfectCompletenessQPCP.updateWire _ outW _ = _
+      rw [mkStrongVerState_mwDP, mkStrongVerState_naOut, hdp_last c, hupd_out]
+      by_cases hc : c = c_star
+      · subst hc; simp
+      · simp [hc]
+    · simp [hkc, PerfectCompletenessQPCP.runClassicalCircuit_nil]
+  have hfold_no : ∀ (l : List (Fin (m + 1))), c_star ∉ l → ∀ ob : Bool,
+      l.foldl
+        (fun acc c => PerfectCompletenessQPCP.runClassicalCircuit (threshStep c) acc)
+        (mkStrongVerState d false ob rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2) =
+      mkStrongVerState d false ob rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2 := by
+    intro l
+    induction l with
+    | nil => intro _ _; rfl
+    | cons a tl ih =>
+        intro hnot ob
+        have hne : a ≠ c_star := fun h => hnot (h ▸ List.mem_cons_self)
+        have hnot_tl : c_star ∉ tl := fun h => hnot (List.mem_cons_of_mem a h)
+        simp only [List.foldl_cons, hstep_ob a ob, hne, false_and, ↓reduceIte]
+        exact ih hnot_tl ob
+  suffices hfold_in : ∀ (l : List (Fin (m + 1))), l.Nodup → c_star ∈ l → ∀ ob : Bool,
+      l.foldl
+        (fun acc c => PerfectCompletenessQPCP.runClassicalCircuit (threshStep c) acc)
+        (mkStrongVerState d false ob rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2) =
+      mkStrongVerState d false
+        (if k_thresh ≤ c_star.val then !ob else ob)
+        rec (stayBitsOf rec) (dpBitsOf rec) p_out.1 p_out.2 by
+    have hres := hfold_in (List.finRange (m + 1)) (List.nodup_finRange (m + 1))
+      (List.mem_finRange c_star) false
+    dsimp only [y_dp] at hres ⊢
+    rw [hres]
+    unfold finalStrongVerState
+    by_cases hk : k_thresh ≤ stayCount m rec
+    · have hk' : k_thresh ≤ c_star.val := hk
+      rw [ite_eq_left hk', decide_eq_true hk]; rfl
+    · have hk' : ¬ (k_thresh ≤ c_star.val) := hk
+      rw [ite_eq_right hk', decide_eq_false hk]
+  intro l
+  induction l with
+  | nil => intro _ hm; exact False.elim (List.not_mem_nil hm)
+  | cons a tl ih =>
+      intro hnd hm ob
+      rcases List.nodup_cons.mp hnd with ⟨ha_not, hnd_tl⟩
+      by_cases hac : a = c_star
+      · rw [List.foldl_cons, hac, hstep_ob c_star ob]
+        simp only [true_and]
+        exact hfold_no tl (hac ▸ ha_not) _
+      · have hmem_tl : c_star ∈ tl := by
+          rcases List.mem_cons.mp hm with h1 | h2
+          · exact False.elim (hac h1.symm)
+          · exact h2
+        simp only [List.foldl_cons, hstep_ob a ob, hac, false_and, ↓reduceIte]
+        exact ih hnd_tl hmem_tl ob
+
+/-- **Complete Matrix Evaluation of `verifyTemplateStrong`** starting from
+`embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)`. -/
+theorem evalTemplateCircuit_verifyTemplateStrong {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r))
+    (u_pf_in : QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    let W_wk := mwWorkWidth q w L r₀ T
+    let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+    let P₀_sub := ancillaInitProj (ι := QubitBasis q') (zeroQubits W_wk)
+    let P₁_sub := mwP1Sub r₀ T N_half V d
+    let V₀_sub := ancillaInitEmbed (ι := QubitBasis q') (zeroQubits W_wk)
+    (∀ y : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+      (∀ (rec : Fin (2 * N_half) → Bool) (p_out : QubitBasis W_wk × QubitBasis q'),
+        y ≠ finalStrongVerState k_thresh d rec p_out) →
+      PerfectCompletenessQPCP.evalTemplateCircuit V
+        (verifyTemplateStrong M q w L r₀ T N_half k_thresh)
+        y (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) = 0) ∧
+    (∀ (rec : Fin (2 * N_half) → Bool) (p_out : QubitBasis W_wk × QubitBasis q'),
+      PerfectCompletenessQPCP.evalTemplateCircuit V
+        (verifyTemplateStrong M q w L r₀ T N_half k_thresh)
+        (finalStrongVerState k_thresh d rec p_out)
+        (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) =
+      (mwStepsOp P₀_sub P₁_sub (2 * N_half) rec * V₀_sub) p_out u_pf_in) := by
+  classical
+  intro W_wk q' P₀_sub P₁_sub V₀_sub
+  let m := 2 * N_half
+  have hall := evalTemplateCircuit_mwDeferredSteps_prefix (T := T) V d hd u_pf_in m (le_refl m)
+  have htake_m : (List.finRange m).take m = List.finRange m :=
+    List.take_of_length_le (by simp [List.length_finRange])
+  dsimp only at hall
+  rw [htake_m] at hall
+  have hclS := isClassicalCircuit_mwSuffixCircuit M q w L r₀ T N_half k_thresh
+  let embFull : ((Fin m → Bool) × (QubitBasis W_wk × QubitBasis q')) ↪
+      QubitBasis (strongVerTotalWires M q w L r₀ T N_half) :=
+    { toFun := fun ⟨rec0, pm⟩ => embStep d rec0 pm
+      inj' := fun ⟨r1, p1⟩ ⟨r2, p2⟩ h => by
+        have h' : embStep d (embMeasPrefix m m (le_refl m) r1) p1 =
+            embStep d (embMeasPrefix m m (le_refl m) r2) p2 := by
+          simpa [embMeasPrefix_full] using h
+        rcases embStep_embMeasPrefix_inj (le_refl m) d h' with ⟨hr, hp⟩
+        exact Prod.ext hr hp }
+  have hexpand : ∀ y : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+      PerfectCompletenessQPCP.evalTemplateCircuit V
+        (verifyTemplateStrong M q w L r₀ T N_half k_thresh)
+        y (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) =
+      ∑ rec0 : Fin m → Bool, ∑ p_mid : QubitBasis W_wk × QubitBasis q',
+        (if y = finalStrongVerState k_thresh d rec0 p_mid then (1 : ℂ) else 0) *
+          (mwStepsOp P₀_sub P₁_sub m rec0 * V₀_sub) p_mid u_pf_in := by
+    intro y
+    rw [verifyTemplateStrong_eq_steps_append_suffix,
+      PerfectCompletenessQPCP.evalTemplateCircuit_append,
+      Matrix.mul_apply]
+    have hsub :
+        (∑ mid : QubitBasis (strongVerTotalWires M q w L r₀ T N_half),
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            (mwSuffixCircuit M q w L r₀ T N_half k_thresh) y mid *
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            ((List.finRange m).flatMap (mwDeferredStepCircuit M q w L r₀ T N_half))
+            mid (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in))) =
+        ∑ mid ∈ Finset.univ.map embFull,
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            (mwSuffixCircuit M q w L r₀ T N_half k_thresh) y mid *
+          PerfectCompletenessQPCP.evalTemplateCircuit V
+            ((List.finRange m).flatMap (mwDeferredStepCircuit M q w L r₀ T N_half))
+            mid (embStep d (fun _ => false) (zeroQubits W_wk, u_pf_in)) := by
+      symm
+      refine Finset.sum_subset (Finset.subset_univ _) fun mid _ hnot => ?_
+      have hout : ∀ (rec0 : Fin m → Bool) p_mid,
+          mid ≠ embStep d (embMeasPrefix m m (le_refl m) rec0) p_mid := by
+        intro rec0 p_mid hm
+        rw [embMeasPrefix_full] at hm
+        exact hnot (Finset.mem_map.mpr ⟨(rec0, p_mid), Finset.mem_univ _, hm.symm⟩)
+      rw [hall.1 mid hout, mul_zero]
+    rw [hsub, Finset.sum_map, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun rec0 _ => Finset.sum_congr rfl fun p_mid _ => ?_
+    have hemb_eq : embFull (rec0, p_mid) = embStep d rec0 p_mid := rfl
+    have h2 := hall.2 rec0 p_mid
+    rw [embMeasPrefix_full] at h2
+    rw [hemb_eq, h2, PerfectCompletenessQPCP.evalTemplateCircuit_of_isClassical V hclS]
+    simp only [Matrix.of_apply]
+    rw [runClassicalCircuit_mwSuffixCircuit_embStep k_thresh d rec0 p_mid]
+  refine ⟨fun y hy => ?_, fun rec p_out => ?_⟩
+  · rw [hexpand y]
+    refine Finset.sum_eq_zero fun rec0 _ => Finset.sum_eq_zero fun p_mid _ => ?_
+    rw [ite_eq_right_iff.mpr (fun heq => False.elim (hy rec0 p_mid heq)), zero_mul]
+  · rw [hexpand (finalStrongVerState k_thresh d rec p_out)]
+    rw [Finset.sum_eq_single rec
+      (fun rec0 _ hne => Finset.sum_eq_zero fun p_mid _ => by
+        have hne_y : finalStrongVerState k_thresh d rec p_out ≠
+            finalStrongVerState k_thresh d rec0 p_mid :=
+          fun heq => hne (congrArg Prod.fst
+            (@finalStrongVerState_inj M q w L r₀ T N_half k_thresh d
+              (rec, p_out) (rec0, p_mid) heq)).symm
+        rw [ite_eq_right hne_y, zero_mul])
+      (by simp)]
+    rw [Finset.sum_eq_single p_out
+      (fun p_mid _ hne => by
+        have hne_y : finalStrongVerState k_thresh d rec p_out ≠
+            finalStrongVerState k_thresh d rec p_mid :=
+          fun heq => hne (congrArg Prod.snd
+            (@finalStrongVerState_inj M q w L r₀ T N_half k_thresh d
+              (rec, p_out) (rec, p_mid) heq)).symm
+        rw [ite_eq_right hne_y, zero_mul])
+      (by simp)]
+    rw [ite_eq_left rfl, one_mul]
+
+/-! ### `naOutcomeOp` Factorization, `acceptProbNA` Filter Trace, and Main Compiler Theorem -/
+
+/-- Canonical final `NAWorkspace` state produced by `compileTemplateStrong` on valid dummy outcomes
+`d`, measurement record `rec`, and final `mwWork` configuration `wk`. -/
+def mkStrongFinalWorkspace {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (rec : Fin (2 * N_half) → Bool)
+    (wk : QubitBasis (mwWorkWidth q w L r₀ T)) :
+    PerfectCompletenessQPCP.NAWorkspace
+      (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)) L
+      (strongWorkspaceWidth M q w L r₀ T N_half) :=
+  let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+  let w' := strongWorkspaceWidth M q w L r₀ T N_half
+  PerfectCompletenessQPCP.decodeNAWorkspaceWires q' L w'
+    (fun z : Fin (strongSelTotalWires M q w L r₀ T N_half) =>
+      finalStrongVerState (N_half := N_half) k_thresh d rec (wk, zeroQubits q')
+        ⟨z.val, Nat.lt_of_lt_of_le z.isLt (strongSel_le_strongVer M q w L r₀ T N_half)⟩)
+
+lemma mkStrongFinalWorkspace_out {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (rec : Fin (2 * N_half) → Bool)
+    (wk : QubitBasis (mwWorkWidth q w L r₀ T)) :
+    (mkStrongFinalWorkspace (M := M) k_thresh d rec wk).2.1 =
+      decide (k_thresh ≤ stayCount (2 * N_half) rec) := by
+  let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+  have hwire :
+      (⟨q' * L, Nat.lt_of_lt_of_le
+          (by change q' * L < q' * L + 1 + strongWorkspaceWidth M q w L r₀ T N_half; omega)
+          (strongSel_le_strongVer M q w L r₀ T N_half)⟩ :
+        Fin (strongVerTotalWires M q w L r₀ T N_half)) =
+      strongVerNAOutWire M q w L r₀ T N_half := Fin.ext (by
+    simp [strongVerNAOutWire, embBaseToStrongVer, PerfectCompletenessQPCP.selNAOutWire,
+      PerfectCompletenessQPCP.offNAOut, q'])
+  change finalStrongVerState (M := M) k_thresh d rec (wk, zeroQubits q') ⟨q' * L, _⟩ = _
+  rw [hwire]
+  exact mkStrongVerState_naOut _ _ _ _ _ _ _ _
+
+lemma decodeNAVerifyWires_symm_mkStrongFinalWorkspace {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (rec : Fin (2 * N_half) → Bool)
+    (wk : QubitBasis (mwWorkWidth q w L r₀ T))
+    (u_pf : QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    (PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv
+        (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)) L
+        (strongWorkspaceWidth M q w L r₀ T N_half)).symm
+      (mkStrongFinalWorkspace (M := M) k_thresh d rec wk, u_pf) =
+    finalStrongVerState (M := M) k_thresh d rec (wk, u_pf) := by
+  let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+  let w' := strongWorkspaceWidth M q w L r₀ T N_half
+  let e_ws := PerfectCompletenessQPCP.decodeNAWorkspaceWiresEquiv q' L w'
+  funext z
+  dsimp only [PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv, Equiv.coe_fn_symm_mk]
+  by_cases hz : z.val < q' * L + 1 + w'
+  · rw [dite_eq_left hz]
+    change e_ws.symm (e_ws (fun idx : Fin (strongSelTotalWires M q w L r₀ T N_half) =>
+      finalStrongVerState (M := M) (N_half := N_half) k_thresh d rec (wk, zeroQubits q')
+        ⟨idx.val, Nat.lt_of_lt_of_le idx.isLt (strongSel_le_strongVer M q w L r₀ T N_half)⟩))
+      ⟨z.val, hz⟩ = _
+    rw [e_ws.symm_apply_apply]
+    have hidx : (⟨z.val, _⟩ : Fin (strongVerTotalWires M q w L r₀ T N_half)) = z := Fin.ext rfl
+    rw [hidx]
+    have hz_sel : z.val < strongSelTotalWires M q w L r₀ T N_half := hz
+    unfold finalStrongVerState mkStrongVerState; dsimp only
+    by_cases h0 : z.val < baseSelWires M q w L r₀
+    · simp only [h0, ↓reduceDIte]
+    · simp only [h0, ↓reduceDIte]
+      by_cases h1' : z.val < offCleanScr M q w L r₀ T
+      · simp only [h1', ↓reduceDIte]
+      · simp only [h1', ↓reduceDIte]
+        by_cases h2 : z.val < offMwDeferred M q w L r₀ T
+        · simp only [h2, ↓reduceDIte]
+        · simp only [h2, ↓reduceDIte]
+          by_cases h3 : z.val < offMwStay M q w L r₀ T N_half
+          · simp only [h3, ↓reduceDIte]
+          · simp only [h3, ↓reduceDIte]
+            by_cases h4 : z.val < offMwDP M q w L r₀ T N_half
+            · simp only [h4, ↓reduceDIte]
+            · simp only [h4, ↓reduceDIte, hz_sel]
+  · rw [dite_eq_right hz]
+    have hge : ¬ (z.val < strongSelTotalWires M q w L r₀ T N_half) := hz
+    have h2_end := offMwDP_end M q w L r₀ T N_half
+    unfold offMwDP offMwStay offMwMeas offMwDeferred offCleanScr offMwWork at h2_end
+    have hn0 : ¬ (z.val < baseSelWires M q w L r₀) := by omega
+    have hn1 : ¬ (z.val < offCleanScr M q w L r₀ T) := by unfold offCleanScr offMwWork; omega
+    have hn2 : ¬ (z.val < offMwDeferred M q w L r₀ T) := by
+      unfold offMwDeferred offCleanScr offMwWork; omega
+    have hn3 : ¬ (z.val < offMwStay M q w L r₀ T N_half) := by
+      unfold offMwStay offMwMeas offMwDeferred offCleanScr offMwWork; omega
+    have hn4 : ¬ (z.val < offMwDP M q w L r₀ T N_half) := by
+      unfold offMwDP offMwStay offMwMeas offMwDeferred offCleanScr offMwWork; omega
+    unfold finalStrongVerState mkStrongVerState; dsimp only
+    simp only [hn0, hn1, hn2, hn3, hn4, hge, ↓reduceDIte]
+
+lemma decodeNAVerifyWires_symm_strongSelFinalBits {M q w L r₀ T N_half : ℕ}
+    (hML : M ≤ 2 ^ L)
+    (d : Fin (2 ^ r₀) → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+    (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r))
+    (u_pf_in : QubitBasis (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀))) :
+    let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+    let w' := strongWorkspaceWidth M q w L r₀ T N_half
+    (PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv q' L w').symm
+      (PerfectCompletenessQPCP.decodeNAWorkspaceWires q' L w'
+        (strongSelFinalBits M q w L r₀ T N_half d), u_pf_in) =
+    embStep d (fun _ => false) (zeroQubits (mwWorkWidth q w L r₀ T), u_pf_in) := by
+  intro q' w'
+  let e_ws := PerfectCompletenessQPCP.decodeNAWorkspaceWiresEquiv q' L w'
+  have hp_props := PerfectCompletenessQPCP.selFinalBits_props 0 rfl hML d hd
+  funext z
+  dsimp only [PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv, Equiv.coe_fn_symm_mk]
+  by_cases hz : z.val < q' * L + 1 + w'
+  · rw [dite_eq_left hz]
+    change e_ws.symm (e_ws (strongSelFinalBits M q w L r₀ T N_half d)) ⟨z.val, hz⟩ = _
+    rw [e_ws.symm_apply_apply, embStep_apply]
+    have hz_sel : z.val < strongSelTotalWires M q w L r₀ T N_half := hz
+    unfold strongSelFinalBits mkStrongVerState; dsimp only
+    by_cases h0 : z.val < baseSelWires M q w L r₀
+    · simp only [h0, ↓reduceDIte]
+      have hw : (⟨z.val, hz⟩ : Fin (strongSelTotalWires M q w L r₀ T N_half)) =
+          embBaseToStrongSel M q w L r₀ T N_half ⟨z.val, h0⟩ := rfl
+      rw [hw, PerfectCompletenessQPCP.mergeWires_wires]
+      by_cases hone : z.val = (PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0).val
+      · rw [ite_eq_left hone]
+        have h1 : (⟨z.val, h0⟩ : Fin (baseSelWires M q w L r₀)) =
+            PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0 := Fin.ext hone
+        rw [h1]; exact hp_props.2.2.2.2.2.1
+      · rw [ite_eq_right hone]
+        by_cases hout : z.val = (PerfectCompletenessQPCP.selNAOutWire M q w L (2 ^ r₀) 0).val
+        · rw [ite_eq_left hout]
+          have h2 : (⟨z.val, h0⟩ : Fin (baseSelWires M q w L r₀)) =
+              PerfectCompletenessQPCP.selNAOutWire M q w L (2 ^ r₀) 0 := Fin.ext hout
+          rw [h2]; exact hp_props.2.2.2.2.1
+        · rw [ite_eq_right hout]
+    · simp only [h0, ↓reduceDIte]
+      have hnot_base : ∀ b : Fin (baseSelWires M q w L r₀),
+          embBaseToStrongSel M q w L r₀ T N_half b ≠ ⟨z.val, hz⟩ :=
+        fun b hb => h0 (by have := congrArg Fin.val hb; dsimp [embBaseToStrongSel] at this; omega)
+      have hc := PerfectCompletenessQPCP.mergeWires_compl
+        (embBaseToStrongSel M q w L r₀ T N_half)
+        (PerfectCompletenessQPCP.selFinalBits M q w L (2 ^ r₀) 0 d) (fun _ => false)
+        ⟨⟨z.val, hz⟩, hnot_base⟩
+      change PerfectCompletenessQPCP.mergeWires _ _ _ (⟨⟨z.val, hz⟩, hnot_base⟩ :
+          PerfectCompletenessQPCP.ComplWires _).1 = _
+      rw [hc]
+      by_cases h1 : z.val < offCleanScr M q w L r₀ T
+      · simp [h1, zeroQubits]
+      · by_cases h2 : z.val < offMwDeferred M q w L r₀ T
+        · simp [h1, h2]
+        · by_cases h3 : z.val < offMwStay M q w L r₀ T N_half
+          · simp [h1, h2, h3]
+          · by_cases h4 : z.val < offMwDP M q w L r₀ T N_half
+            · simp [h1, h2, h3, h4]
+            · simp [h1, h2, h3, h4, hz_sel]
+  · rw [dite_eq_right hz, embStep_apply]
+    have hge : ¬ (z.val < strongSelTotalWires M q w L r₀ T N_half) := hz
+    have h2_end := offMwDP_end M q w L r₀ T N_half
+    unfold offMwDP offMwStay offMwMeas offMwDeferred offCleanScr offMwWork at h2_end
+    have hn0 : ¬ (z.val < baseSelWires M q w L r₀) := by omega
+    have hn1 : ¬ (z.val < offCleanScr M q w L r₀ T) := by unfold offCleanScr offMwWork; omega
+    have hn2 : ¬ (z.val < offMwDeferred M q w L r₀ T) := by
+      unfold offMwDeferred offCleanScr offMwWork; omega
+    have hn3 : ¬ (z.val < offMwStay M q w L r₀ T N_half) := by
+      unfold offMwStay offMwMeas offMwDeferred offCleanScr offMwWork; omega
+    have hn4 : ¬ (z.val < offMwDP M q w L r₀ T N_half) := by
+      unfold offMwDP offMwStay offMwMeas offMwDeferred offCleanScr offMwWork; omega
+    unfold mkStrongVerState; dsimp only
+    simp only [hn0, hn1, hn2, hn3, hn4, hge, ↓reduceDIte]
+    rfl
+
+/-- Branch index type `(d_valid, rec, wk)` indexing all non-zero output workspace states of
+`compileTemplateStrong`. -/
+abbrev StrongBranchIdx (M q w L r₀ T N_half : ℕ) : Type :=
+  (Fin (2 ^ r₀) →
+    { d_r : QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L) //
+      PerfectCompletenessQPCP.ValidDummyOutcome M d_r }) ×
+  (Fin (2 * N_half) → Bool) ×
+  QubitBasis (mwWorkWidth q w L r₀ T)
+
+def mkBranchStrongWorkspace {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (b : StrongBranchIdx M q w L r₀ T N_half) :
+    PerfectCompletenessQPCP.NAWorkspace
+      (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)) L
+      (strongWorkspaceWidth M q w L r₀ T N_half) :=
+  mkStrongFinalWorkspace (M := M) k_thresh (fun r => (b.1 r).1) b.2.1 b.2.2
+
+lemma mkBranchStrongWorkspace_inj {M q w L r₀ T N_half : ℕ} (k_thresh : ℕ)
+    (hML : M ≤ 2 ^ L) :
+    Function.Injective
+      (mkBranchStrongWorkspace (M := M) (q := q) (w := w) (L := L)
+        (r₀ := r₀) (T := T) (N_half := N_half) k_thresh) := by
+  intro ⟨d₁, rec₁, wk₁⟩ ⟨d₂, rec₂, wk₂⟩ h
+  let q' := PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)
+  let w' := strongWorkspaceWidth M q w L r₀ T N_half
+  let e_ws := PerfectCompletenessQPCP.decodeNAWorkspaceWiresEquiv q' L w'
+  have hbits :
+      (fun z : Fin (strongSelTotalWires M q w L r₀ T N_half) =>
+        finalStrongVerState (M := M) (N_half := N_half) k_thresh (fun r => (d₁ r).1) rec₁
+          (wk₁, zeroQubits q')
+          ⟨z.val, Nat.lt_of_lt_of_le z.isLt (strongSel_le_strongVer M q w L r₀ T N_half)⟩) =
+      (fun z : Fin (strongSelTotalWires M q w L r₀ T N_half) =>
+        finalStrongVerState (M := M) (N_half := N_half) k_thresh (fun r => (d₂ r).1) rec₂
+          (wk₂, zeroQubits q')
+          ⟨z.val, Nat.lt_of_lt_of_le z.isLt (strongSel_le_strongVer M q w L r₀ T N_half)⟩) := by
+    have h0 := congrArg e_ws.symm h
+    change e_ws.symm (e_ws _) = e_ws.symm (e_ws _) at h0
+    rwa [e_ws.symm_apply_apply, e_ws.symm_apply_apply] at h0
+  have hd_eq : d₁ = d₂ := by
+    funext r
+    apply Subtype.ext
+    funext u
+    let db := PerfectCompletenessQPCP.selDummyBlockWire M q w L (2 ^ r₀) 0 r u
+    have hlt_base : db.val < baseSelWires M q w L r₀ := db.isLt
+    have hlt_sel : db.val < strongSelTotalWires M q w L r₀ T N_half :=
+      Nat.lt_of_lt_of_le hlt_base (baseSelWires_le_strongSel M q w L r₀ T N_half)
+    have hne_one : db.val ≠ (PerfectCompletenessQPCP.selOneWire M q w L (2 ^ r₀) 0).val := by
+      simp only [db, PerfectCompletenessQPCP.selDummyBlockWire, PerfectCompletenessQPCP.selOneWire,
+        PerfectCompletenessQPCP.mkBlockWire_val]
+      unfold PerfectCompletenessQPCP.offSelDummy PerfectCompletenessQPCP.offCtrlConsts; omega
+    have hne_out : db.val ≠ (PerfectCompletenessQPCP.selNAOutWire M q w L (2 ^ r₀) 0).val := by
+      simp only [db, PerfectCompletenessQPCP.selDummyBlockWire, PerfectCompletenessQPCP.selNAOutWire,
+        PerfectCompletenessQPCP.mkBlockWire_val]
+      unfold PerfectCompletenessQPCP.offSelDummy PerfectCompletenessQPCP.offCtrlConsts
+        PerfectCompletenessQPCP.offNAOut; omega
+    have hw := congrFun hbits ⟨db.val, hlt_sel⟩
+    dsimp only [finalStrongVerState] at hw
+    unfold mkStrongVerState at hw; dsimp only at hw
+    simp only [hlt_base, ↓reduceDIte, hne_one, hne_out, ↓reduceIte] at hw
+    have hdb_fin : (⟨db.val, hlt_base⟩ : Fin (baseSelWires M q w L r₀)) = db := Fin.ext rfl
+    rw [hdb_fin,
+      (PerfectCompletenessQPCP.selFinalBits_props 0 rfl hML
+        (fun r' => (d₁ r').1) (fun r' => (d₁ r').2)).1 r u,
+      (PerfectCompletenessQPCP.selFinalBits_props 0 rfl hML
+        (fun r' => (d₂ r').1) (fun r' => (d₂ r').2)).1 r u] at hw
+    exact hw
+  subst hd_eq
+  have hver_eq :
+      finalStrongVerState (N_half := N_half) k_thresh (fun r => (d₁ r).1) rec₁ (wk₁, zeroQubits q') =
+        finalStrongVerState (N_half := N_half) k_thresh (fun r => (d₁ r).1) rec₂ (wk₂, zeroQubits q') := by
+    rw [← decodeNAVerifyWires_symm_mkStrongFinalWorkspace,
+      ← decodeNAVerifyWires_symm_mkStrongFinalWorkspace]
+    exact congrArg (fun ws =>
+      (PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv q' L w').symm (ws, zeroQubits q')) h
+  have hinj := @finalStrongVerState_inj M q w L r₀ T N_half k_thresh (fun r => (d₁ r).1)
+    (rec₁, (wk₁, zeroQubits q')) (rec₂, (wk₂, zeroQubits q')) hver_eq
+  have hrec_eq : rec₁ = rec₂ := congrArg Prod.fst hinj
+  have hwk_eq : wk₁ = wk₂ := congrArg (fun p => p.2.1) hinj
+  subst hrec_eq; subst hwk_eq; rfl
+
+/-- Exact branch-by-branch matrix evaluation of `naOutcomeOp (compileTemplateStrong ...) J true`. -/
+theorem naOutcomeOp_compileTemplateStrong_true {M q w L : ℕ} (r₀ T N_half k_thresh : ℕ)
+    (V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier M q w L)
+    (hvalid : PerfectCompletenessQPCP.ValidDistinctQueries V)
+    (J : Fin (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)) ↪ Fin M)
+    (ws_out : PerfectCompletenessQPCP.NAWorkspace
+      (PerfectCompletenessQPCP.compiledQueryCount M q (2 ^ r₀)) L
+      (strongWorkspaceWidth M q w L r₀ T N_half))
+    (p_out p_in : QubitBasis M) :
+    let R := 2 ^ r₀
+    let m := 2 * N_half
+    let W_wk := mwWorkWidth q w L r₀ T
+    let q' := PerfectCompletenessQPCP.compiledQueryCount M q R
+    let V_T := compileTemplateStrong r₀ T N_half k_thresh V
+    ((∀ b : StrongBranchIdx M q w L r₀ T N_half,
+        ws_out ≠ mkBranchStrongWorkspace k_thresh b) →
+      PerfectCompletenessQPCP.naOutcomeOp V_T J true (ws_out, p_out) p_in = 0) ∧
+    (∀ b : StrongBranchIdx M q w L r₀ T N_half,
+      let d_raw := fun r : Fin R => (b.1 r).1
+      let hd := fun r : Fin R => (b.1 r).2
+      let P₀_sub := ancillaInitProj (ι := QubitBasis q') (zeroQubits W_wk)
+      let P₁_sub := mwP1Sub r₀ T N_half V d_raw
+      let V₀_M := ancillaInitEmbed (ι := QubitBasis M) (zeroQubits W_wk)
+      PerfectCompletenessQPCP.naOutcomeOp V_T J true
+        (mkBranchStrongWorkspace k_thresh b, p_out) p_in =
+      if PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd = J ∧
+          k_thresh ≤ stayCount m b.2.1 then
+        (∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d_raw r)) *
+          (PerfectCompletenessQPCP.embedLocalOp J (mwStepsOp P₀_sub P₁_sub m b.2.1) * V₀_M)
+            (b.2.2, p_out) p_in
+      else 0) := by
+  classical
+  intro R m W_wk q' V_T
+  let w' := strongWorkspaceWidth M q w L r₀ T N_half
+  let e_ws := PerfectCompletenessQPCP.decodeNAWorkspaceWiresEquiv q' L w'
+  let e_ver := PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv q' L w'
+  -- Step 1: evaluate `((naTupleProj * selectUnitary) ⊗ 1_M) * workspaceInitEmbed`
+  have hSJ : ∀ (ws_m : PerfectCompletenessQPCP.NAWorkspace q' L w') (pm : QubitBasis M),
+      (((PerfectCompletenessQPCP.naTupleProj q' L w' J * V_T.selectUnitary) ⊗ₖ
+        (1 : Matrix (QubitBasis M) (QubitBasis M) ℂ)) *
+        PerfectCompletenessQPCP.workspaceInitEmbed
+          (PerfectCompletenessQPCP.initNAWorkspace q' L w') M)
+        (ws_m, pm) p_in =
+      if pm = p_in then
+        let x_m := e_ws.symm ws_m
+        let d_m : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L) :=
+          fun r u => x_m (embBaseToStrongSel M q w L r₀ T N_half
+            (PerfectCompletenessQPCP.selDummyBlockWire M q w L R 0 r u))
+        if hd_m : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r) then
+          if ws_m = e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) ∧
+              PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m = J then
+            ∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d_m r)
+          else 0
+        else 0
+      else 0 := by
+    intro ws_m pm
+    rw [Matrix.mul_apply, Fintype.sum_prod_type]
+    rw [Finset.sum_eq_single (PerfectCompletenessQPCP.initNAWorkspace q' L w')
+      (fun w₀ _ hw₀ => Finset.sum_eq_zero fun q₀ _ => by
+        simp [PerfectCompletenessQPCP.workspaceInitEmbed, hw₀])
+      (by simp)]
+    rw [Finset.sum_eq_single p_in
+      (fun q₀ _ hq₀ => by simp [PerfectCompletenessQPCP.workspaceInitEmbed, hq₀])
+      (by simp)]
+    simp only [PerfectCompletenessQPCP.workspaceInitEmbed, Matrix.of_apply, true_and, ↓reduceIte,
+      mul_one, Matrix.kroneckerMap_apply, Matrix.one_apply]
+    by_cases hpm : pm = p_in
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hpm)),
+          ite_eq_left_iff.mpr (fun hn => False.elim (hn hpm)), mul_one]
+      simp only [PerfectCompletenessQPCP.naTupleProj, PerfectCompletenessQPCP.naRawTupleProj,
+        Matrix.diagonal_mul]
+      have hinit : e_ws.symm (PerfectCompletenessQPCP.initNAWorkspace q' L w') =
+          PerfectCompletenessQPCP.zeroQubits (strongSelTotalWires M q w L r₀ T N_half) := by
+        apply e_ws.injective; rw [e_ws.apply_symm_apply]; rfl
+      change (if ws_m.1 = _ then (1 : ℂ) else 0) *
+          (Matrix.reindex e_ws e_ws
+            (PerfectCompletenessQPCP.evalTemplateCircuit V
+              (selectTemplateStrong M q w L r₀ T N_half)))
+            ws_m (PerfectCompletenessQPCP.initNAWorkspace q' L w') = _
+      rw [Matrix.reindex_apply, Matrix.submatrix_apply, hinit,
+        evalTemplateCircuit_selectTemplateStrong r₀ T N_half V hvalid (e_ws.symm ws_m)]
+      let x_m := e_ws.symm ws_m
+      let d_m : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L) :=
+        fun r u => x_m (embBaseToStrongSel M q w L r₀ T N_half
+          (PerfectCompletenessQPCP.selDummyBlockWire M q w L R 0 r u))
+      dsimp only
+      by_cases hd_m : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r)
+      · rw [dite_eq_left hd_m]
+        by_cases hws_eq : x_m = strongSelFinalBits M q w L r₀ T N_half d_m
+        · have hws_m : ws_m = e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) := by
+            rw [← hws_eq]; exact (e_ws.apply_symm_apply ws_m).symm
+          have hcond_sel : (∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r)) ∧
+              x_m = strongSelFinalBits M q w L r₀ T N_half d_m := ⟨hd_m, hws_eq⟩
+          rw [ite_eq_left hcond_sel]
+          have hraw_iff :
+              (ws_m.1 = fun a => PerfectCompletenessQPCP.natToBitVec L (J a).val) ↔
+              PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m = J := by
+            have hws1 : ws_m.1 = fun a => PerfectCompletenessQPCP.natToBitVec L
+                ((PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m) a).val := by
+              rw [hws_m, ← PerfectCompletenessQPCP.selFinalBits_naQuery_eq 0 V.hML d_m hd_m]
+              funext a bit
+              dsimp [e_ws, PerfectCompletenessQPCP.decodeNAWorkspaceWiresEquiv,
+                PerfectCompletenessQPCP.decodeNAWorkspaceWires, strongSelFinalBits]
+              have hlt : a.val * L + bit.val < baseSelWires M q w L r₀ := by
+                simpa [PerfectCompletenessQPCP.selNAQueryWire] using
+                  (PerfectCompletenessQPCP.selNAQueryWire M q w L (2 ^ r₀) 0 a bit).isLt
+              have h1 : (⟨a.val * L + bit.val, _⟩ : Fin (q' * L + 1 + w')) =
+                  embBaseToStrongSel M q w L r₀ T N_half ⟨a.val * L + bit.val, hlt⟩ := rfl
+              rw [h1, PerfectCompletenessQPCP.mergeWires_wires]
+            rw [hws1]
+            constructor
+            · intro hraw
+              ext a
+              have ha := congrFun hraw a
+              have h1 := PerfectCompletenessQPCP.bitVecToNat_natToBitVec
+                (Nat.lt_of_lt_of_le
+                  ((PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m) a).isLt V.hML)
+              have h2 := PerfectCompletenessQPCP.bitVecToNat_natToBitVec
+                (Nat.lt_of_lt_of_le (J a).isLt V.hML)
+              rw [← h1, ha, h2]
+            · intro hJ; rw [hJ]
+          by_cases hJ : PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m = J
+          · rw [ite_eq_left (hraw_iff.mpr hJ), ite_eq_left ⟨hws_m, hJ⟩, one_mul]
+          · rw [ite_eq_right (fun hn => hJ (hraw_iff.mp hn)), ite_eq_right (fun hn => hJ hn.2), zero_mul]
+        · have hnot_ws : ws_m ≠ e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) :=
+            fun h => hws_eq (by dsimp [x_m]; rw [h, e_ws.symm_apply_apply])
+          have h2_zero :
+              (if (∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r)) ∧
+                  x_m = strongSelFinalBits M q w L r₀ T N_half d_m then
+                ∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d_m r)
+               else 0) = 0 := ite_eq_right (fun hn => hws_eq hn.2)
+          rw [h2_zero, mul_zero, eq_comm]
+          exact ite_eq_right (fun hn => hnot_ws hn.1)
+      · rw [dite_eq_right hd_m]
+        have h2_zero :
+            (if (∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r)) ∧
+                x_m = strongSelFinalBits M q w L r₀ T N_half d_m then
+              ∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d_m r)
+             else 0) = 0 := ite_eq_right (fun hn => hd_m hn.1)
+        rw [h2_zero, mul_zero]
+    · rw [ite_eq_right hpm, ite_eq_right hpm, mul_zero]
+  -- Step 2: expand `naOutcomeOp V_T J true (ws_0, p_out) p_in`
+  have hmain : ∀ ws_0 : PerfectCompletenessQPCP.NAWorkspace q' L w',
+      PerfectCompletenessQPCP.naOutcomeOp V_T J true (ws_0, p_out) p_in =
+        if ws_0.2.1 = true then
+          ∑ ws_m : PerfectCompletenessQPCP.NAWorkspace q' L w',
+            PerfectCompletenessQPCP.embedLocalOp J V_T.verifyUnitary (ws_0, p_out) (ws_m, p_in) *
+              (((PerfectCompletenessQPCP.naTupleProj q' L w' J * V_T.selectUnitary) ⊗ₖ
+                (1 : Matrix (QubitBasis M) (QubitBasis M) ℂ)) *
+                PerfectCompletenessQPCP.workspaceInitEmbed
+                  (PerfectCompletenessQPCP.initNAWorkspace q' L w') M) (ws_m, p_in) p_in
+        else 0 := by
+    intro ws_0
+    unfold PerfectCompletenessQPCP.naOutcomeOp
+    rw [Matrix.mul_assoc, Matrix.mul_apply, Fintype.sum_prod_type]
+    rw [Finset.sum_eq_single ws_0
+      (fun w₁ _ hw₁ => Finset.sum_eq_zero fun q₁ _ => by
+        simp [Matrix.kroneckerMap_apply, PerfectCompletenessQPCP.naOutProj, hw₁.symm])
+      (by simp)]
+    rw [Finset.sum_eq_single p_out
+      (fun q₁ _ hq₁ => by
+        simp [Matrix.kroneckerMap_apply, hq₁.symm])
+      (by simp)]
+    simp only [Matrix.kroneckerMap_apply, PerfectCompletenessQPCP.naOutProj,
+      Matrix.diagonal_apply, ↓reduceIte, Matrix.one_apply, mul_one]
+    by_cases hout : ws_0.2.1 = true
+    · rw [ite_eq_left hout, ite_eq_left hout, one_mul, Matrix.mul_apply, Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun ws_m _ => ?_
+      rw [Finset.sum_eq_single p_in
+        (fun pm _ hne => by
+          rw [hSJ ws_m pm, ite_eq_right hne, mul_zero])
+        (by simp)]
+    · rw [ite_eq_right hout, ite_eq_right hout, zero_mul]
+  -- Step 3: evaluate `embedLocalOp J V_T.verifyUnitary (ws_0, p_out) (e_ws (strongSelFinalBits d), p_in)`
+  have hread_d_strongSel : ∀ (d : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L))
+      (hd : ∀ r, PerfectCompletenessQPCP.ValidDummyOutcome M (d r)),
+      (fun (r : Fin R) (u : Fin (PerfectCompletenessQPCP.dummyTrialWidth q w L)) =>
+        (e_ws.symm (e_ws (strongSelFinalBits M q w L r₀ T N_half d)))
+          (embBaseToStrongSel M q w L r₀ T N_half
+            (PerfectCompletenessQPCP.selDummyBlockWire M q w L R 0 r u))) = d := by
+    intro d hd
+    funext r u
+    rw [e_ws.symm_apply_apply]
+    unfold strongSelFinalBits
+    rw [PerfectCompletenessQPCP.mergeWires_wires]
+    exact (PerfectCompletenessQPCP.selFinalBits_props 0 rfl V.hML d hd).1 r u
+  refine ⟨fun hnotin => ?_, fun b => ?_⟩
+  · rw [hmain ws_out]
+    by_cases ha : ws_out.2.1 = true
+    · rw [ite_eq_left ha]
+      refine Finset.sum_eq_zero fun ws_m _ => ?_
+      rw [hSJ ws_m p_in, ite_eq_left rfl]
+      let x_m := e_ws.symm ws_m
+      let d_m : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L) :=
+        fun r u => x_m (embBaseToStrongSel M q w L r₀ T N_half
+          (PerfectCompletenessQPCP.selDummyBlockWire M q w L R 0 r u))
+      dsimp only
+      by_cases hd_m : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r)
+      · rw [dite_eq_left hd_m]
+        by_cases hws_m : ws_m = e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) ∧
+            PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m = J
+        · suffices hfirst : PerfectCompletenessQPCP.embedLocalOp J V_T.verifyUnitary
+              (ws_out, p_out) (ws_m, p_in) = 0 by rw [hfirst, zero_mul]
+          rw [hws_m.1]
+          unfold PerfectCompletenessQPCP.embedLocalOp
+          simp only [Matrix.of_apply]
+          by_cases hcompl : ∀ j : Fin M, (∀ a : Fin q', J a ≠ j) → p_out j = p_in j
+          · rw [ite_eq_left hcompl]
+            change (Matrix.reindex e_ver e_ver
+                (PerfectCompletenessQPCP.evalTemplateCircuit V
+                  (verifyTemplateStrong M q w L r₀ T N_half k_thresh)))
+                (ws_out, fun a => p_out (J a))
+                (e_ws (strongSelFinalBits M q w L r₀ T N_half d_m), fun a => p_in (J a)) = 0
+            rw [Matrix.reindex_apply, Matrix.submatrix_apply,
+              show e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) =
+                PerfectCompletenessQPCP.decodeNAWorkspaceWires q' L w'
+                  (strongSelFinalBits M q w L r₀ T N_half d_m) from rfl,
+              decodeNAVerifyWires_symm_strongSelFinalBits V.hML d_m hd_m (fun a => p_in (J a))]
+            have hver := evalTemplateCircuit_verifyTemplateStrong (T := T) (N_half := N_half) k_thresh V d_m hd_m
+              (fun a => p_in (J a))
+            have hnot_ver : ∀ (rec : Fin m → Bool) (p_pair : QubitBasis W_wk × QubitBasis q'),
+                e_ver.symm (ws_out, fun a => p_out (J a)) ≠
+                  finalStrongVerState k_thresh d_m rec p_pair := by
+              intro rec ⟨wk, up⟩ heq
+              let b₀ : StrongBranchIdx M q w L r₀ T N_half :=
+                (fun r => ⟨d_m r, hd_m r⟩, rec, wk)
+              apply hnotin b₀
+              apply e_ws.symm.injective
+              funext z
+              have hz_lt : z.val < q' * L + 1 + w' := z.isLt
+              have h1 := congrFun heq ⟨z.val, Nat.lt_of_lt_of_le z.isLt
+                (strongSel_le_strongVer M q w L r₀ T N_half)⟩
+              dsimp only [e_ver, PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv,
+                Equiv.coe_fn_symm_mk] at h1
+              rw [dite_eq_left hz_lt] at h1
+              have h2 := congrFun (decodeNAVerifyWires_symm_mkStrongFinalWorkspace
+                (N_half := N_half) k_thresh d_m rec wk up)
+                ⟨z.val, Nat.lt_of_lt_of_le z.isLt
+                  (strongSel_le_strongVer M q w L r₀ T N_half)⟩
+              dsimp only [PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv,
+                Equiv.coe_fn_symm_mk] at h2
+              rw [dite_eq_left hz_lt] at h2
+              exact h1.trans h2.symm
+            exact hver.1 _ hnot_ver
+          · rw [ite_eq_right hcompl]
+        · rw [ite_eq_right hws_m, mul_zero]
+      · rw [dite_eq_right hd_m, mul_zero]
+    · rw [ite_eq_right ha]
+  · rcases b with ⟨d_val, rec, wk⟩
+    let d_raw : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L) :=
+      fun r => (d_val r).1
+    have hd : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_raw r) :=
+      fun r => (d_val r).2
+    let P₀_sub := ancillaInitProj (ι := QubitBasis q') (zeroQubits W_wk)
+    let P₁_sub := mwP1Sub r₀ T N_half V d_raw
+    let V₀_sub := ancillaInitEmbed (ι := QubitBasis q') (zeroQubits W_wk)
+    let V₀_M := ancillaInitEmbed (ι := QubitBasis M) (zeroQubits W_wk)
+    rw [hmain (mkBranchStrongWorkspace k_thresh (d_val, rec, wk))]
+    change (if (mkStrongFinalWorkspace (M := M) k_thresh d_raw rec wk).2.1 = true then _ else 0) = _
+    rw [mkStrongFinalWorkspace_out]
+    by_cases hstay : k_thresh ≤ stayCount m rec
+    · have hstay_dec : decide (k_thresh ≤ stayCount m rec) = true := decide_eq_true hstay
+      rw [ite_eq_left hstay_dec]
+      let ws_t := e_ws (strongSelFinalBits M q w L r₀ T N_half d_raw)
+      rw [Finset.sum_eq_single ws_t
+        (fun ws_m _ hne => by
+          rw [hSJ ws_m p_in, ite_eq_left rfl]
+          let x_m := e_ws.symm ws_m
+          let d_m : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L) :=
+            fun r u => x_m (embBaseToStrongSel M q w L r₀ T N_half
+              (PerfectCompletenessQPCP.selDummyBlockWire M q w L R 0 r u))
+          dsimp only
+          by_cases hd_m : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r)
+          · rw [dite_eq_left hd_m]
+            by_cases hws_m : ws_m = e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) ∧
+                PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m = J
+            · suffices hfirst : PerfectCompletenessQPCP.embedLocalOp J V_T.verifyUnitary
+                  (mkBranchStrongWorkspace k_thresh (d_val, rec, wk), p_out) (ws_m, p_in) = 0 by
+                rw [hfirst, zero_mul]
+              rw [hws_m.1]
+              unfold PerfectCompletenessQPCP.embedLocalOp
+              simp only [Matrix.of_apply]
+              by_cases hcompl : ∀ j : Fin M, (∀ a : Fin q', J a ≠ j) → p_out j = p_in j
+              · rw [ite_eq_left hcompl]
+                change (Matrix.reindex e_ver e_ver
+                    (PerfectCompletenessQPCP.evalTemplateCircuit V
+                      (verifyTemplateStrong M q w L r₀ T N_half k_thresh)))
+                    (mkBranchStrongWorkspace k_thresh (d_val, rec, wk), fun a => p_out (J a))
+                    (e_ws (strongSelFinalBits M q w L r₀ T N_half d_m), fun a => p_in (J a)) = 0
+                rw [Matrix.reindex_apply, Matrix.submatrix_apply,
+                  show e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) =
+                    PerfectCompletenessQPCP.decodeNAWorkspaceWires q' L w'
+                      (strongSelFinalBits M q w L r₀ T N_half d_m) from rfl,
+                  decodeNAVerifyWires_symm_strongSelFinalBits V.hML d_m hd_m (fun a => p_in (J a))]
+                have hver := evalTemplateCircuit_verifyTemplateStrong (T := T) (N_half := N_half) k_thresh V d_m hd_m
+                  (fun a => p_in (J a))
+                have hnot_ver : ∀ (rec' : Fin m → Bool) (p_pair : QubitBasis W_wk × QubitBasis q'),
+                    e_ver.symm (mkBranchStrongWorkspace k_thresh (d_val, rec, wk),
+                      fun a => p_out (J a)) ≠
+                      finalStrongVerState k_thresh d_m rec' p_pair := by
+                  intro rec' ⟨wk', up'⟩ heq
+                  have hws_eq : mkBranchStrongWorkspace k_thresh (d_val, rec, wk) =
+                      mkBranchStrongWorkspace k_thresh
+                        (fun r => ⟨d_m r, hd_m r⟩, rec', wk') := by
+                    apply e_ws.symm.injective
+                    funext z
+                    have hz_lt : z.val < q' * L + 1 + w' := z.isLt
+                    have h1 := congrFun heq ⟨z.val, Nat.lt_of_lt_of_le z.isLt
+                      (strongSel_le_strongVer M q w L r₀ T N_half)⟩
+                    dsimp only [e_ver, PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv,
+                      Equiv.coe_fn_symm_mk] at h1
+                    rw [dite_eq_left hz_lt] at h1
+                    have h2 := congrFun (decodeNAVerifyWires_symm_mkStrongFinalWorkspace
+                      (N_half := N_half) k_thresh d_m rec' wk' up')
+                      ⟨z.val, Nat.lt_of_lt_of_le z.isLt
+                        (strongSel_le_strongVer M q w L r₀ T N_half)⟩
+                    dsimp only [PerfectCompletenessQPCP.decodeNAVerifyWiresEquiv,
+                      Equiv.coe_fn_symm_mk] at h2
+                    rw [dite_eq_left hz_lt] at h2
+                    exact h1.trans h2.symm
+                  have hd_val_eq := congrArg Prod.fst
+                    (mkBranchStrongWorkspace_inj k_thresh V.hML hws_eq)
+                  have hd_raw_eq : d_raw = d_m :=
+                    funext fun r => congrArg Subtype.val (congrFun hd_val_eq r)
+                  apply hne
+                  rw [hws_m.1, ← hd_raw_eq]
+                exact hver.1 _ hnot_ver
+              · rw [ite_eq_right hcompl]
+            · rw [ite_eq_right hws_m, mul_zero]
+          · rw [dite_eq_right hd_m, mul_zero])
+        (by simp)]
+      -- Evaluate surviving `ws_t` term
+      rw [hSJ ws_t p_in, ite_eq_left rfl]
+      have hdm_t := hread_d_strongSel d_raw hd
+      have hSJ_val :
+          (let x_m := e_ws.symm ws_t
+           let d_m : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L) :=
+             fun r u => x_m (embBaseToStrongSel M q w L r₀ T N_half
+               (PerfectCompletenessQPCP.selDummyBlockWire M q w L R 0 r u))
+           if hd_m : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d_m r) then
+             if ws_t = e_ws (strongSelFinalBits M q w L r₀ T N_half d_m) ∧
+                 PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_m hd_m = J then
+               ∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d_m r)
+             else 0
+           else 0) =
+          if PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd = J then
+            ∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d_raw r)
+          else 0 := by
+        let evalBr (d' : Fin R → QubitBasis (PerfectCompletenessQPCP.dummyTrialWidth q w L)) : ℂ :=
+          if hd' : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome M (d' r) then
+            if ws_t = e_ws (strongSelFinalBits M q w L r₀ T N_half d') ∧
+                PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d' hd' = J then
+              ∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d' r)
+            else 0
+          else 0
+        change evalBr (fun r u => (e_ws.symm ws_t)
+            (embBaseToStrongSel M q w L r₀ T N_half
+              (PerfectCompletenessQPCP.selDummyBlockWire M q w L R 0 r u))) = _
+        rw [hdm_t]
+        dsimp only [evalBr]
+        rw [dite_eq_left hd]
+        have hws_t : ws_t = e_ws (strongSelFinalBits M q w L r₀ T N_half d_raw) := rfl
+        by_cases hJ : PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd = J
+        · rw [ite_eq_left ⟨hws_t, hJ⟩, ite_eq_left hJ]
+        · rw [ite_eq_right (fun hn => hJ hn.2), ite_eq_right hJ]
+      rw [hSJ_val]
+      by_cases hJ : PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd = J
+      · rw [ite_eq_left hJ, ite_eq_left ⟨hJ, hstay⟩, mul_comm]
+        congr 1
+        -- Show `embedLocalOp J V_T.verifyUnitary (...) = (embedLocalOp J (mwStepsOp ...) * V₀_M) ...`
+        have hv0_entry :
+            (PerfectCompletenessQPCP.embedLocalOp J (mwStepsOp P₀_sub P₁_sub m rec) * V₀_M)
+              (wk, p_out) p_in =
+            if ∀ j : Fin M, (∀ a : Fin q', J a ≠ j) → p_out j = p_in j then
+              (mwStepsOp P₀_sub P₁_sub m rec * V₀_sub)
+                (wk, fun a => p_out (J a)) (fun a => p_in (J a))
+            else 0 := by
+          rw [Matrix.mul_apply, Fintype.sum_prod_type]
+          rw [Finset.sum_eq_single (zeroQubits W_wk)
+            (fun w₀ _ hw₀ => Finset.sum_eq_zero fun z₀ _ => by
+              simp [V₀_M, ancillaInitEmbed, hw₀])
+            (by simp)]
+          rw [Finset.sum_eq_single p_in
+            (fun z₀ _ hz₀ => by simp [V₀_M, ancillaInitEmbed, hz₀])
+            (by simp)]
+          simp only [V₀_M, ancillaInitEmbed, Matrix.of_apply, true_and, ↓reduceIte, mul_one]
+          unfold PerfectCompletenessQPCP.embedLocalOp
+          simp only [Matrix.of_apply]
+          by_cases hc : ∀ j : Fin M, (∀ a : Fin q', J a ≠ j) → p_out j = p_in j
+          · rw [ite_eq_left hc, ite_eq_left hc]
+            rw [Matrix.mul_apply, Fintype.sum_prod_type]
+            rw [Finset.sum_eq_single (zeroQubits W_wk)
+              (fun w₀ _ hw₀ => Finset.sum_eq_zero fun z₀ _ => by
+                simp [V₀_sub, ancillaInitEmbed, hw₀])
+              (by simp)]
+            rw [Finset.sum_eq_single (fun a : Fin q' => p_in (J a))
+              (fun z₀ _ hz₀ => by
+                dsimp only [V₀_sub, ancillaInitEmbed, Matrix.of_apply]
+                rw [ite_eq_right (fun hc_eq => hz₀ hc_eq.2), mul_zero])
+              (by simp)]
+            dsimp only [V₀_sub, ancillaInitEmbed, Matrix.of_apply]
+            rw [ite_eq_left ⟨rfl, rfl⟩, mul_one]
+          · rw [ite_eq_right hc, ite_eq_right hc]
+        rw [hv0_entry]
+        unfold PerfectCompletenessQPCP.embedLocalOp
+        simp only [Matrix.of_apply]
+        by_cases hc : ∀ j : Fin M, (∀ a : Fin q', J a ≠ j) → p_out j = p_in j
+        · rw [ite_eq_left hc, ite_eq_left hc]
+          change (Matrix.reindex e_ver e_ver
+              (PerfectCompletenessQPCP.evalTemplateCircuit V
+                (verifyTemplateStrong M q w L r₀ T N_half k_thresh)))
+              (mkStrongFinalWorkspace (M := M) k_thresh d_raw rec wk, fun a => p_out (J a))
+              (e_ws (strongSelFinalBits M q w L r₀ T N_half d_raw), fun a => p_in (J a)) = _
+          rw [Matrix.reindex_apply, Matrix.submatrix_apply,
+            decodeNAVerifyWires_symm_mkStrongFinalWorkspace,
+            show e_ws (strongSelFinalBits M q w L r₀ T N_half d_raw) =
+              PerfectCompletenessQPCP.decodeNAWorkspaceWires q' L w'
+                (strongSelFinalBits M q w L r₀ T N_half d_raw) from rfl,
+            decodeNAVerifyWires_symm_strongSelFinalBits V.hML d_raw hd (fun a => p_in (J a))]
+          exact (evalTemplateCircuit_verifyTemplateStrong (T := T) (N_half := N_half) k_thresh V d_raw hd
+            (fun a => p_in (J a))).2 rec (wk, fun a => p_out (J a))
+        · rw [ite_eq_right hc, ite_eq_right hc]
+      · rw [ite_eq_right hJ, mul_zero, ite_eq_right (fun hn => hJ hn.1)]
+    · have hstay_dec : decide (k_thresh ≤ stayCount m rec) = false := decide_eq_false hstay
+      have hnot_true : ¬ (decide (k_thresh ≤ stayCount m rec) = true) := by
+        rw [hstay_dec]; decide
+      rw [ite_eq_right hnot_true, ite_eq_right (fun hn => hstay hn.2)]
+
+private lemma mwBinomFilterTrace_congr {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {M₁ M₂ : Matrix ι ι ℂ} (hEq : M₁ = M₂)
+    (hM₁ : M₁.IsHermitian) (hM₂ : M₂.IsHermitian)
+    (m k_thresh : ℕ) (ξ : DensityMatrix ι) :
+    mwBinomFilterTrace hM₁ m k_thresh ξ = mwBinomFilterTrace hM₂ m k_thresh ξ := by
+  subst hEq
+  rfl
+
+/-- Total acceptance Hamiltonian `H_NA = ∑_J A_Jᴴ A_J` of `compileTemplateStrong`. -/
+def compiledAcceptHam {q : ℕ} (r₀ T N_half k_thresh : ℕ) (D : GateAdaptiveVerifier q) :
+    Matrix (QubitBasis D.M) (QubitBasis D.M) ℂ :=
+  let V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier D.M q D.w D.L :=
+    (toPCGateAdaptive D).toVerifier
+  let V_T := compileTemplateStrong r₀ T N_half k_thresh V
+  ∑ J : Fin (PerfectCompletenessQPCP.compiledQueryCount D.M q (2 ^ r₀)) ↪ Fin D.M,
+    (PerfectCompletenessQPCP.naOutcomeOp V_T J true)ᴴ *
+      PerfectCompletenessQPCP.naOutcomeOp V_T J true
+
+lemma compiledAcceptHam_posSemidef {q : ℕ} (r₀ T N_half k_thresh : ℕ)
+    (D : GateAdaptiveVerifier q) :
+    (compiledAcceptHam r₀ T N_half k_thresh D).PosSemidef :=
+  posSemidef_sum_finset Finset.univ _ fun _ _ =>
+    Matrix.posSemidef_conjTranspose_mul_self _
+
+lemma compiledAcceptHam_trace_eq_acceptProbNA {q : ℕ} (r₀ T N_half k_thresh : ℕ)
+    (D : GateAdaptiveVerifier q) (hvalid : D.ValidDistinctQueries)
+    (ξ : DensityMatrix (QubitBasis D.M)) :
+    (compiledAcceptHam r₀ T N_half k_thresh D * ξ.mat).trace.re =
+      (compileGateStrong r₀ T N_half k_thresh D).acceptProbNA ξ := by
+  rw [compileGateStrong_acceptProbNA_eq r₀ T N_half k_thresh D hvalid ξ]
+  unfold compiledAcceptHam PerfectCompletenessQPCP.NonAdaptiveQPCPVerifier.acceptProbNA
+  rw [Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum]
+  rfl
+
+/-- **Exact Marriott–Watrous Binomial Filter Trace Formula for `compiledAcceptHam`**:
+connects the circuit-level operator `compiledAcceptHam r₀ T N_half k_thresh D` directly to the
+expectation over `S : Fin (2 ^ r₀) → (Fin q ↪ Fin D.M)` of `mwBinomFilterTrace`. -/
+theorem compiledAcceptHam_trace_eq_mwBinomFilter {q : ℕ} (r₀ T N_half k_thresh : ℕ)
+    (D : GateAdaptiveVerifier q) (hvalid : D.ValidDistinctQueries)
+    (ξ : DensityMatrix (QubitBasis D.M)) :
+    let R := 2 ^ r₀
+    let V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier D.M q D.w D.L :=
+      (toPCGateAdaptive D).toVerifier
+    let p := PerfectCompletenessQPCP.dummyPathProb V
+    let hp0 := PerfectCompletenessQPCP.dummyPathProb_nonneg V
+    let hp1 := PerfectCompletenessQPCP.sum_dummyPathProb_eq_one V
+      ((validDistinctQueries_iff_pc D).mp hvalid)
+    let hE0 := scaledPathEffect_posSemidef D
+    (compiledAcceptHam r₀ T N_half k_thresh D * ξ.mat).trace.re =
+      ∑ S : Fin R → (Fin q ↪ Fin D.M),
+        iidWeight R p S *
+          mwBinomFilterTrace
+            (empHam_scaled_trunc_posSemidef (q := q) (R := R) (T := T) hp0 hp1 hE0 S).isHermitian
+            (2 * N_half) k_thresh ξ := by
+  classical
+  intro R V p hp0 hp1 hE0
+  let m := 2 * N_half
+  let W_wk := mwWorkWidth q D.w D.L r₀ T
+  let W_d := PerfectCompletenessQPCP.dummyTrialWidth q D.w D.L
+  let q' := PerfectCompletenessQPCP.compiledQueryCount D.M q R
+  let w' := strongWorkspaceWidth D.M q D.w D.L r₀ T N_half
+  let V_T := compileTemplateStrong r₀ T N_half k_thresh V
+  have hvalidV : PerfectCompletenessQPCP.ValidDistinctQueries V :=
+    (validDistinctQueries_iff_pc D).mp hvalid
+  let P₀_M := ancillaInitProj (ι := QubitBasis D.M) (zeroQubits W_wk)
+  let V₀_M := ancillaInitEmbed (ι := QubitBasis D.M) (zeroQubits W_wk)
+  let ValD := { d_r : QubitBasis W_d // PerfectCompletenessQPCP.ValidDummyOutcome D.M d_r }
+  -- Step 1: decompose `compiledAcceptHam` across `(d_val : Fin R → ValD, rec)`
+  have hHam_decomp :
+      compiledAcceptHam r₀ T N_half k_thresh D =
+        ∑ d_val : Fin R → ValD,
+          ((∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2 : ℝ) : ℂ) •
+            (∑ rec ∈ Finset.univ.filter (fun r : Fin m → Bool => k_thresh ≤ stayCount m r),
+              let d_raw := fun r => (d_val r).1
+              let hd := fun r => (d_val r).2
+              let J_d := PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd
+              let P₁_M := PerfectCompletenessQPCP.embedLocalOp J_d (mwP1Sub r₀ T N_half V d_raw)
+              (mwStepsOp P₀_M P₁_M m rec * V₀_M)ᴴ * (mwStepsOp P₀_M P₁_M m rec * V₀_M)) := by
+    ext p₁ p₂
+    change (∑ J : Fin q' ↪ Fin D.M,
+        ((PerfectCompletenessQPCP.naOutcomeOp V_T J true)ᴴ *
+          PerfectCompletenessQPCP.naOutcomeOp V_T J true)) p₁ p₂ = _
+    rw [Matrix.sum_apply,
+      Finset.sum_congr rfl fun J _ => by rw [Matrix.mul_apply, Fintype.sum_prod_type],
+      Finset.sum_comm]
+    let embB : StrongBranchIdx D.M q D.w D.L r₀ T N_half ↪
+        PerfectCompletenessQPCP.NAWorkspace q' D.L w' :=
+      ⟨mkBranchStrongWorkspace k_thresh, mkBranchStrongWorkspace_inj k_thresh V.hML⟩
+    have hsub_ws :
+        (∑ ws_out : PerfectCompletenessQPCP.NAWorkspace q' D.L w',
+          ∑ J : Fin q' ↪ Fin D.M, ∑ p_out : QubitBasis D.M,
+            (PerfectCompletenessQPCP.naOutcomeOp V_T J true)ᴴ p₁ (ws_out, p_out) *
+              PerfectCompletenessQPCP.naOutcomeOp V_T J true (ws_out, p_out) p₂) =
+        ∑ ws_out ∈ Finset.univ.map embB,
+          ∑ J : Fin q' ↪ Fin D.M, ∑ p_out : QubitBasis D.M,
+            (PerfectCompletenessQPCP.naOutcomeOp V_T J true)ᴴ p₁ (ws_out, p_out) *
+              PerfectCompletenessQPCP.naOutcomeOp V_T J true (ws_out, p_out) p₂ := by
+      symm
+      refine Finset.sum_subset (Finset.subset_univ _) fun ws_out _ hnot => ?_
+      have hnotin : ∀ b : StrongBranchIdx D.M q D.w D.L r₀ T N_half,
+          ws_out ≠ mkBranchStrongWorkspace k_thresh b :=
+        fun b hb => hnot (Finset.mem_map.mpr ⟨b, Finset.mem_univ b, hb.symm⟩)
+      refine Finset.sum_eq_zero fun J _ => Finset.sum_eq_zero fun p_out _ => ?_
+      rw [Matrix.conjTranspose_apply,
+        (naOutcomeOp_compileTemplateStrong_true r₀ T N_half k_thresh V hvalidV J
+          ws_out p_out p₁).1 hnotin,
+        star_zero, zero_mul]
+    rw [hsub_ws, Finset.sum_map, Fintype.sum_prod_type]
+    rw [Matrix.sum_apply]
+    refine Finset.sum_congr rfl fun d_val _ => ?_
+    rw [Fintype.sum_prod_type, Matrix.smul_apply, smul_eq_mul, Matrix.sum_apply]
+    let d_raw : Fin R → QubitBasis W_d := fun r => (d_val r).1
+    have hd : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome D.M (d_raw r) :=
+      fun r => (d_val r).2
+    let J_d := PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd
+    let P₀_sub := ancillaInitProj (ι := QubitBasis q') (zeroQubits W_wk)
+    let P₁_sub := mwP1Sub r₀ T N_half V d_raw
+    let P₁_M := PerfectCompletenessQPCP.embedLocalOp J_d P₁_sub
+    let α : ℂ := ∏ r : Fin R, PerfectCompletenessQPCP.dummyTrialAmp V (d_raw r)
+    have hα_sq : star α * α =
+        ((∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_raw r)‖ ^ 2 : ℝ) : ℂ) := by
+      have hz : star α * α = ((‖α‖ ^ 2 : ℝ) : ℂ) := by
+        rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+      rw [hz]
+      congr 1
+      dsimp [α]
+      rw [norm_prod, ← Finset.prod_pow]
+    have hlift_steps : ∀ rec : Fin m → Bool,
+        PerfectCompletenessQPCP.embedLocalOp J_d (mwStepsOp P₀_sub P₁_sub m rec) =
+          mwStepsOp P₀_M P₁_M m rec :=
+      fun rec => embedLocalOp_mwStepsOp J_d (zeroQubits W_wk) P₁_sub m rec
+    have hrec_eval : ∀ rec : Fin m → Bool,
+        (∑ wk : QubitBasis W_wk, ∑ J : Fin q' ↪ Fin D.M, ∑ p_out : QubitBasis D.M,
+          (PerfectCompletenessQPCP.naOutcomeOp V_T J true)ᴴ p₁
+            (embB (d_val, rec, wk), p_out) *
+          PerfectCompletenessQPCP.naOutcomeOp V_T J true
+            (embB (d_val, rec, wk), p_out) p₂) =
+        if k_thresh ≤ stayCount m rec then
+          ((∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_raw r)‖ ^ 2 : ℝ) : ℂ) *
+            ((mwStepsOp P₀_M P₁_M m rec * V₀_M)ᴴ * (mwStepsOp P₀_M P₁_M m rec * V₀_M)) p₁ p₂
+        else 0 := by
+      intro rec
+      have hwk_J : ∀ wk : QubitBasis W_wk,
+          (∑ J : Fin q' ↪ Fin D.M, ∑ p_out : QubitBasis D.M,
+            (PerfectCompletenessQPCP.naOutcomeOp V_T J true)ᴴ p₁
+              (embB (d_val, rec, wk), p_out) *
+            PerfectCompletenessQPCP.naOutcomeOp V_T J true
+              (embB (d_val, rec, wk), p_out) p₂) =
+          if k_thresh ≤ stayCount m rec then
+            ((∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_raw r)‖ ^ 2 : ℝ) : ℂ) *
+              ∑ p_out : QubitBasis D.M,
+                star ((mwStepsOp P₀_M P₁_M m rec * V₀_M) (wk, p_out) p₁) *
+                  (mwStepsOp P₀_M P₁_M m rec * V₀_M) (wk, p_out) p₂
+          else 0 := by
+        intro wk
+        have hb_eq : embB (d_val, rec, wk) = mkBranchStrongWorkspace k_thresh (d_val, rec, wk) := rfl
+        rw [Finset.sum_eq_single J_d
+          (fun J _ hneJ => Finset.sum_eq_zero fun p_out _ => by
+            rw [Matrix.conjTranspose_apply, hb_eq,
+              (naOutcomeOp_compileTemplateStrong_true r₀ T N_half k_thresh V hvalidV J
+                (mkBranchStrongWorkspace k_thresh (d_val, rec, wk)) p_out p₁).2 (d_val, rec, wk)]
+            dsimp only
+            rw [ite_eq_right_iff.mpr (fun hc => False.elim (hneJ hc.1.symm)), star_zero, zero_mul])
+          (by simp)]
+        by_cases hst : k_thresh ≤ stayCount m rec
+        · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hst)), Finset.mul_sum]
+          refine Finset.sum_congr rfl fun p_out _ => ?_
+          rw [Matrix.conjTranspose_apply, hb_eq,
+            (naOutcomeOp_compileTemplateStrong_true r₀ T N_half k_thresh V hvalidV J_d
+              (mkBranchStrongWorkspace k_thresh (d_val, rec, wk)) p_out p₁).2 (d_val, rec, wk),
+            (naOutcomeOp_compileTemplateStrong_true r₀ T N_half k_thresh V hvalidV J_d
+              (mkBranchStrongWorkspace k_thresh (d_val, rec, wk)) p_out p₂).2 (d_val, rec, wk)]
+          dsimp only
+          have hcJ : PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd = J_d ∧
+              k_thresh ≤ stayCount m rec := ⟨rfl, hst⟩
+          rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hcJ)),
+              ite_eq_left_iff.mpr (fun hn => False.elim (hn hcJ)),
+              hlift_steps rec, star_mul, ← hα_sq]
+          ring
+        · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hst hn))]
+          refine Finset.sum_eq_zero fun p_out _ => ?_
+          rw [Matrix.conjTranspose_apply, hb_eq,
+            (naOutcomeOp_compileTemplateStrong_true r₀ T N_half k_thresh V hvalidV J_d
+              (mkBranchStrongWorkspace k_thresh (d_val, rec, wk)) p_out p₁).2 (d_val, rec, wk)]
+          dsimp only
+          rw [ite_eq_right_iff.mpr (fun hc => False.elim (hst hc.2)), star_zero, zero_mul]
+      rw [Finset.sum_congr rfl fun wk _ => hwk_J wk]
+      by_cases hst : k_thresh ≤ stayCount m rec
+      · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hst)),
+          Finset.sum_congr rfl fun wk _ => ite_eq_left_iff.mpr (fun hn => False.elim (hn hst)),
+          ← Finset.mul_sum]
+        congr 1
+        rw [Matrix.mul_apply, Fintype.sum_prod_type]
+        rfl
+      · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hst hn))]
+        exact Finset.sum_eq_zero fun wk _ => ite_eq_right_iff.mpr (fun hn => False.elim (hst hn))
+    rw [Finset.sum_congr rfl fun rec _ => hrec_eval rec, ← Finset.sum_filter, ← Finset.mul_sum]
+  -- Step 2: take trace against `ξ.mat`, apply `marriottWatrous_filter_trace` + `effOp_mwP1M_eq_empHam`
+  rw [hHam_decomp, Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum]
+  have hd_trace : ∀ d_val : Fin R → ValD,
+      let S_d : Fin R → (Fin q ↪ Fin D.M) :=
+        fun r => PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2
+      ((((∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2 : ℝ) : ℂ) •
+        (∑ rec ∈ Finset.univ.filter (fun r : Fin m → Bool => k_thresh ≤ stayCount m r),
+          let d_raw := fun r => (d_val r).1
+          let hd := fun r => (d_val r).2
+          let J_d := PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd
+          let P₁_M := PerfectCompletenessQPCP.embedLocalOp J_d (mwP1Sub r₀ T N_half V d_raw)
+          (mwStepsOp P₀_M P₁_M m rec * V₀_M)ᴴ * (mwStepsOp P₀_M P₁_M m rec * V₀_M))) *
+        ξ.mat).trace.re =
+      (∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2) *
+        mwBinomFilterTrace
+          (empHam_scaled_trunc_posSemidef (q := q) (R := R) (T := T) hp0 hp1 hE0 S_d).isHermitian
+          m k_thresh ξ := by
+    intro d_val S_d
+    let d_raw : Fin R → QubitBasis W_d := fun r => (d_val r).1
+    have hd : ∀ r : Fin R, PerfectCompletenessQPCP.ValidDummyOutcome D.M (d_raw r) :=
+      fun r => (d_val r).2
+    let J_d := PerfectCompletenessQPCP.selQueryTupleOf 0 V.hML d_raw hd
+    let P₁_sub := mwP1Sub r₀ T N_half V d_raw
+    let P₁_M := PerfectCompletenessQPCP.embedLocalOp J_d P₁_sub
+    have hP₁_sub := mwP1Sub_herm_and_idem (T := T) (N_half := N_half) V d_raw hd
+    have hP₁_M_herm : P₁_M.IsHermitian := by
+      rw [Matrix.IsHermitian, ← embedLocalOp_conjTranspose, hP₁_sub.1.eq]
+    have hP₁_M_idem : P₁_M * P₁_M = P₁_M := by
+      dsimp [P₁_M]
+      rw [← embedLocalOp_mul, hP₁_sub.2]
+    rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, Complex.mul_re,
+      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
+      Matrix.sum_mul, Matrix.trace_sum, Complex.re_sum]
+    congr 1
+    have hmw := marriottWatrous_filter_trace (zeroQubits W_wk) hP₁_M_herm hP₁_M_idem m k_thresh ξ
+    change (∑ rec ∈ Finset.univ.filter (fun r : Fin m → Bool => k_thresh ≤ stayCount m r),
+        (((mwStepsOp P₀_M P₁_M m rec * V₀_M)ᴴ * (mwStepsOp P₀_M P₁_M m rec * V₀_M)) *
+          ξ.mat).trace.re) = _
+    rw [hmw]
+    change mwBinomFilterTrace
+        (effOp_posSemidef_and_le_one (zeroQubits W_wk) hP₁_M_herm hP₁_M_idem).1.isHermitian
+        m k_thresh ξ = _
+    exact mwBinomFilterTrace_congr
+      (effOp_mwP1M_eq_empHam r₀ T N_half D d_raw hd) _ _ m k_thresh ξ
+  rw [Finset.sum_congr rfl fun d_val _ => hd_trace d_val]
+  -- Step 3: group `d_val : Fin R → ValD` by path tuple `S : Fin R → (Fin q ↪ Fin D.M)`
+  let f_filt (S : Fin R → (Fin q ↪ Fin D.M)) : ℝ :=
+    mwBinomFilterTrace
+      (empHam_scaled_trunc_posSemidef (q := q) (R := R) (T := T) hp0 hp1 hE0 S).isHermitian
+      m k_thresh ξ
+  have hgroup : ∀ d_val : Fin R → ValD,
+      (∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2) *
+        f_filt (fun r => PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2) =
+      ∑ S : Fin R → (Fin q ↪ Fin D.M),
+        (if ∀ r : Fin R, PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2 = S r then
+          ∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2
+         else 0) * f_filt S := by
+    intro d_val
+    let S_d : Fin R → (Fin q ↪ Fin D.M) :=
+      fun r => PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2
+    rw [Finset.sum_eq_single S_d
+      (fun S _ hne => by
+        have hnot : ¬ (∀ r : Fin R, S_d r = S r) := fun hall => hne (funext hall).symm
+        rw [ite_eq_right_iff.mpr (fun hn => False.elim (hnot hn)), zero_mul])
+      (by simp)]
+    rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn fun _ => rfl))]
+  change (∑ d_val : Fin R → ValD,
+      (∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2) *
+        f_filt (fun r => PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2)) =
+    ∑ S : Fin R → (Fin q ↪ Fin D.M), iidWeight R p S * f_filt S
+  rw [Finset.sum_congr rfl fun d_val _ => hgroup d_val, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [← Finset.sum_mul]
+  congr 1
+  -- Factor `∑ d_val : Fin R → ValD` into `∏ r : Fin R`
+  have hprod_ite : ∀ d_val : Fin R → ValD,
+      (if ∀ r : Fin R, PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2 = S r then
+        ∏ r : Fin R, ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2
+       else 0) =
+      ∏ r : Fin R,
+        (if PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2 = S r then
+          ‖PerfectCompletenessQPCP.dummyTrialAmp V (d_val r).1‖ ^ 2
+         else 0) := by
+    intro d_val
+    by_cases hall : ∀ r : Fin R,
+        PerfectCompletenessQPCP.pathOfValidDummy (d_val r).1 (d_val r).2 = S r
+    · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hall))]
+      exact Finset.prod_congr rfl fun r _ =>
+        (ite_eq_left_iff.mpr fun hn => False.elim (hn (hall r))).symm
+    · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hall hn))]
+      push Not at hall
+      rcases hall with ⟨r₀_bad, hbad⟩
+      symm
+      exact Finset.prod_eq_zero (Finset.mem_univ r₀_bad)
+        (ite_eq_right_iff.mpr fun hn => False.elim (hbad hn))
+  rw [Finset.sum_congr rfl fun d_val _ => hprod_ite d_val]
+  let g (r : Fin R) (dv : ValD) : ℝ :=
+    if PerfectCompletenessQPCP.pathOfValidDummy dv.1 dv.2 = S r then
+      ‖PerfectCompletenessQPCP.dummyTrialAmp V dv.1‖ ^ 2
+    else 0
+  change (∑ d_val : Fin R → ValD, ∏ r : Fin R, g r (d_val r)) = iidWeight R p S
+  rw [← Fintype.prod_sum g]
+  dsimp only [g]
+  unfold iidWeight
+  refine Finset.prod_congr rfl fun r _ => ?_
+  -- Single-round sum over `ValD` matches `sum_norm_sq_dummyTrialAmp_path V (S r)`
+  dsimp only [p]
+  rw [← PerfectCompletenessQPCP.sum_norm_sq_dummyTrialAmp_path V (S r)]
+  let valEmb : ValD ↪ QubitBasis W_d := ⟨Subtype.val, Subtype.val_injective⟩
+  have hvalid_of_path : ∀ d_r : QubitBasis W_d,
+      (PerfectCompletenessQPCP.decodeDummyWires d_r).1 =
+        PerfectCompletenessQPCP.encodePathBits D.L (S r) →
+      ∃ hd_r : PerfectCompletenessQPCP.ValidDummyOutcome D.M d_r,
+        PerfectCompletenessQPCP.pathOfValidDummy d_r hd_r = S r := by
+    intro d_r hbits
+    have hnat : ∀ s : Fin q,
+        PerfectCompletenessQPCP.bitVecToNat ((PerfectCompletenessQPCP.decodeDummyWires d_r).1 s) =
+          (S r s).val := by
+      intro s
+      rw [hbits]
+      exact PerfectCompletenessQPCP.bitVecToNat_natToBitVec
+        (Nat.lt_of_lt_of_le (S r s).isLt V.hML)
+    have hd_r : PerfectCompletenessQPCP.ValidDummyOutcome D.M d_r := by
+      refine ⟨fun s => ?_, fun s₁ s₂ hs => ?_⟩
+      · rw [hnat s]; exact (S r s).isLt
+      · dsimp only at hs
+        rw [hnat s₁, hnat s₂] at hs
+        exact (S r).injective (Fin.ext hs)
+    refine ⟨hd_r, ?_⟩
+    ext s
+    exact hnat s
+  have hsub_d :
+      (∑ d_r : QubitBasis W_d,
+        if (PerfectCompletenessQPCP.decodeDummyWires d_r).1 =
+            PerfectCompletenessQPCP.encodePathBits D.L (S r) then
+          ‖PerfectCompletenessQPCP.dummyTrialAmp V d_r‖ ^ 2
+        else 0) =
+      ∑ d_r ∈ Finset.univ.map valEmb,
+        if (PerfectCompletenessQPCP.decodeDummyWires d_r).1 =
+            PerfectCompletenessQPCP.encodePathBits D.L (S r) then
+          ‖PerfectCompletenessQPCP.dummyTrialAmp V d_r‖ ^ 2
+        else 0 := by
+    symm
+    refine Finset.sum_subset (Finset.subset_univ _) fun d_r _ hnot => ?_
+    refine ite_eq_right_iff.mpr fun hbits => False.elim ?_
+    rcases hvalid_of_path d_r hbits with ⟨hd_r, _⟩
+    exact hnot (Finset.mem_map.mpr ⟨⟨d_r, hd_r⟩, Finset.mem_univ _, rfl⟩)
+  rw [hsub_d, Finset.sum_map]
+  refine Finset.sum_congr rfl fun dv _ => ?_
+  dsimp only [valEmb, Function.Embedding.coeFn_mk]
+  have hiff :
+      (PerfectCompletenessQPCP.pathOfValidDummy dv.1 dv.2 = S r) ↔
+      ((PerfectCompletenessQPCP.decodeDummyWires dv.1).1 =
+        PerfectCompletenessQPCP.encodePathBits D.L (S r)) := by
+    constructor
+    · intro hp_eq
+      rw [← hp_eq, PerfectCompletenessQPCP.encodePathBits_pathOfValidDummy]
+    · intro hbits
+      rcases hvalid_of_path dv.1 hbits with ⟨_, hp_eq⟩
+      exact hp_eq
+  by_cases hp_eq : PerfectCompletenessQPCP.pathOfValidDummy dv.1 dv.2 = S r
+  · rw [ite_eq_left_iff.mpr (fun hn => False.elim (hn hp_eq)),
+        ite_eq_left_iff.mpr (fun hn => False.elim (hn (hiff.mp hp_eq)))]
+  · rw [ite_eq_right_iff.mpr (fun hn => False.elim (hp_eq hn)),
+        ite_eq_right_iff.mpr (fun hn => False.elim (hp_eq (hiff.mpr hn)))]
+
+/-- **Main Uniform Witness-Preserving QPCP Strong Error Reduction Proof**. -/
+theorem compileStrongInstance_correct :
+    Claim.uniform_qpcp_witness_preserving_strong_error_reduction := by
+  intro q p_s_num p_c_num p_den p_c_err p_s_exp c_in s_in pM pw pL pGates gen
+    hq hGap hGen hSpec
+  refine ⟨polyStrongWorkspace q pM pw pL p_den p_c_err p_s_exp,
+          pL,
+          polyStrongGates q pM pw pL pGates p_den p_c_err p_s_exp,
+          compileStrongInstance p_s_num p_c_num p_den p_c_err p_s_exp gen,
+          encodeGateAdaptive_injective,
+          encodeGateNonAdaptive_injective,
+          composeStrongUniformCompilerTM_nonempty p_s_num p_c_num p_den p_c_err p_s_exp gen hGen,
+          fun x => ?_⟩
+  rcases hSpec x with ⟨hs_in, hc_in, hM_le, hw_le, hL_le, hG_le, hvalid⟩
+  rcases hGap x.length with ⟨hsc, hcd⟩
+  have hpoly := compileStrongInstance_poly_bounds
+    p_s_num p_c_num p_den p_c_err p_s_exp pM pw pL pGates gen x
+    hsc hcd hM_le hw_le hL_le hG_le
+  let n := x.length
+  let s_num := p_s_num.eval n
+  let c_num := p_c_num.eval n
+  let den := p_den.eval n
+  let ec_err := p_c_err.eval n
+  let es_exp := p_s_exp.eval n
+  let D := gen x
+  let r₀ := strongLogR q s_num c_num den ec_err es_exp
+  let R := strongR q s_num c_num den ec_err es_exp
+  let T := strongT q D.M den ec_err
+  let N_half := strongN q den ec_err es_exp
+  let k_th := strongKThresh q s_num c_num den ec_err es_exp
+  have hvalidNA : (compileStrongInstance p_s_num p_c_num p_den p_c_err p_s_exp gen x).ValidDistinctQueriesNA :=
+    validDistinctQueriesNA_compileGateStrong r₀ T N_half k_th D hvalid
+  have hne_ι : Nonempty (QubitBasis D.M) := ⟨zeroQubits D.M⟩
+  have hΩ_card : Fintype.card (Fin q ↪ Fin D.M) ≤ D.M ^ q := by
+    calc Fintype.card (Fin q ↪ Fin D.M)
+        ≤ Fintype.card (Fin q → Fin D.M) :=
+          Fintype.card_le_of_injective DFunLike.coe DFunLike.coe_injective
+      _ = D.M ^ q := by simp [Fintype.card_pi, Fintype.card_fin]
+  let V : PerfectCompletenessQPCP.AdaptiveQPCPVerifier D.M q D.w D.L :=
+    (toPCGateAdaptive D).toVerifier
+  have hvalidV : PerfectCompletenessQPCP.ValidDistinctQueries V :=
+    (validDistinctQueries_iff_pc D).mp hvalid
+  have hsc_cast : ((((2 : ℝ) ^ q)⁻¹ : ℝ) : ℂ) = ((2 : ℂ) ^ q)⁻¹ := by
+    push_cast; rfl
+  have hmean_eq :
+      meanHam (PerfectCompletenessQPCP.dummyPathProb V) (scaledPathEffect D) =
+        ((2 : ℂ) ^ q)⁻¹ • adaptiveHam D :=
+    (meanHam_scaledPathEffect_eq D).trans (congrArg (· • adaptiveHam D) hsc_cast)
+  have hcore := @strong_error_reduction_analytic_core
+    (QubitBasis D.M) (Fin q ↪ Fin D.M) Pi.instFintype _ hne_ι Function.Embedding.fintype
+    q D.M s_num c_num den ec_err es_exp
+    hq hvalid.1 hsc hcd hΩ_card
+    (PerfectCompletenessQPCP.dummyPathProb V)
+    (PerfectCompletenessQPCP.dummyPathProb_nonneg V)
+    (PerfectCompletenessQPCP.sum_dummyPathProb_eq_one V hvalidV)
+    (adaptiveHam D)
+    (adaptiveHam_posSemidef D)
+    (adaptiveHam_trace_le_one D hvalid)
+    (scaledPathEffect D)
+    (scaledPathEffect_posSemidef D)
+    (one_sub_scaledPathEffect_posSemidef D)
+    hmean_eq
+    (compiledAcceptHam r₀ T N_half k_th D)
+    (compiledAcceptHam_posSemidef r₀ T N_half k_th D)
+    (fun ξ => compiledAcceptHam_trace_eq_mwBinomFilter r₀ T N_half k_th D hvalid ξ)
+  dsimp only at hpoly hcore
+  refine ⟨hpoly.1, hvalidNA, hpoly.2.1, hpoly.2.2.1, hpoly.2.2.2, ?_, ?_, ?_⟩
+  · exact hcore.1
+  · intro hYes
+    have hy := hcore.2.1 (c_in x) hc_in (by
+      rcases hYes with ⟨ξ, hξ⟩
+      exact ⟨ξ, by rwa [adaptiveHam_trace_eq_acceptProb]⟩)
+    refine ⟨?_, ?_⟩
+    · rcases hy.1 with ⟨ψ, hψ, hψ_in, hψ_na⟩
+      have heq_ψ := compiledAcceptHam_trace_eq_acceptProbNA r₀ T N_half k_th D hvalid
+        (DensityMatrix.pureVec hψ)
+      refine ⟨ψ, hψ, by rwa [← adaptiveHam_trace_eq_acceptProb],
+        fun _ => le_of_le_of_eq hψ_na heq_ψ⟩
+    · have hunif := hy.2
+      have hcard : (Fintype.card (QubitBasis D.M) : ℝ) = (2 : ℝ) ^ D.M := by
+        have hc_nat : Fintype.card (QubitBasis D.M) = 2 ^ D.M := by
+          unfold QubitBasis
+          simp [Fintype.card_pi, Fintype.card_bool, Fintype.card_fin]
+        rw [hc_nat, Nat.cast_pow, Nat.cast_ofNat]
+      rw [hcard] at hunif
+      exact le_of_le_of_eq hunif
+        (compiledAcceptHam_trace_eq_acceptProbNA r₀ T N_half k_th D hvalid
+          (DensityMatrix.uniform (QubitBasis D.M)))
+  · intro hNo ξ'
+    have hn := hcore.2.2 (s_in x) hs_in
+      (fun ξ => by rw [adaptiveHam_trace_eq_acceptProb]; exact hNo ξ) ξ'
+    exact le_of_eq_of_le
+      (compiledAcceptHam_trace_eq_acceptProbNA r₀ T N_half k_th D hvalid ξ').symm hn
+
+end MultiStepFilterAndMain
 
 end TruthMines.Results.StrongErrorReductionQPCP
 end
