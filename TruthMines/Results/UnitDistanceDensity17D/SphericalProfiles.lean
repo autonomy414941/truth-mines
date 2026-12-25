@@ -1,0 +1,288 @@
+module
+
+public import TruthMines.Core.Verification.BesselIntervalSoundness
+public import TruthMines.Core.Verification.SphericalBesselHorner
+public import TruthMines.Results.UnitDistanceDensity17D.SpectralDual
+public import TruthMines.Results.UnitDistanceDensity17D.IntervalChecker
+
+/-!
+# Odd-Dimensional Spherical Bessel Profiles `Ω₃, …, Ω₁₇`, Polynomial Numerator, and Series Remainders
+
+Analytic identities and quantitative bounds for the 17D 9-rung Bessel ladder:
+
+1. Exact closed-form `(sin x, cos x)` representations for `sphericalOmega d x` (`x ≠ 0`,
+   `d ∈ {3, 5, 7, 9, 11, 13, 15, 17}`) and the exact polynomial-trigonometric numerator identity
+   `W_DEN * t¹⁵ * dualProfile17D … t = evalTrigPoly (mkP0 p) (mkA0 p) (mkB0 p) t`.
+2. Near-origin quadratic deviation bounds `|Ω_d(x) - 1| ≤ x² / (2d)` (`d ≥ 2`) and
+   `|cos x - 1| ≤ x² / 2`.
+3. Exact nested-ratio Horner decomposition `evenOddHorner_eq_sphericalOmegaSeries` for all `d ≥ 1`
+   and 76-term truncation bounds `≤ 1 / 2⁷⁸` (`cos`) and `≤ 1 / 2⁸⁰` (`sin`) on `[0, 40]`.
+-/
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace TruthMines.Results.UnitDistanceDensity17D
+
+noncomputable section
+
+open TruthMines.KernelFixedPoint
+open TruthMines.Core.SphericalRotationalAverage
+open TruthMines.Core.BesselIntervalSoundness
+
+/-! ## Section 1: Closed-Form Trigonometric Identities (`d = 5, 7, 9, 11, 13, 15, 17`) -/
+
+theorem sphericalOmega_5_eq {x : ℝ} (hx : x ≠ 0) :
+    sphericalOmega 5 x = 3 * (Real.sin x - x * Real.cos x) / x ^ 3 := by
+  have h1 := mul_sphericalOmega_add_two (d := 3) (by omega) x
+  have h2 := mul_sphericalOmegaDeriv_3 x
+  have hsq : x ^ 2 * sphericalOmega 5 x = 3 * (sphericalOmega 3 x - Real.cos x) := by
+    calc x ^ 2 * sphericalOmega 5 x
+      _ = x * (x * sphericalOmega 5 x) := by ring
+      _ = x * (-(3 : ℝ) * sphericalOmegaDeriv 3 x) := by rw [h1]; norm_num
+      _ = -(3 : ℝ) * (x * sphericalOmegaDeriv 3 x) := by ring
+      _ = 3 * (sphericalOmega 3 x - Real.cos x) := by rw [h2]; ring
+  rw [sphericalOmega_3_eq hx] at hsq
+  apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+  rw [hsq]
+  field_simp [hx]
+
+theorem sphericalOmega_7_eq {x : ℝ} (hx : x ≠ 0) :
+    sphericalOmega 7 x =
+      15 * ((3 - x ^ 2) * Real.sin x - 3 * x * Real.cos x) / x ^ 5 := by
+  have hrec := sq_mul_sphericalOmega_add_two (d := 5) (by omega) x
+  rw [sphericalOmega_5_eq hx, sphericalOmega_3_eq hx] at hrec
+  apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+  rw [hrec]; norm_num; field_simp [hx]; ring
+
+theorem sphericalOmega_9_eq {x : ℝ} (hx : x ≠ 0) :
+    sphericalOmega 9 x =
+      105 * ((15 - 6 * x ^ 2) * Real.sin x - x * (15 - x ^ 2) * Real.cos x) / x ^ 7 := by
+  have hrec := sq_mul_sphericalOmega_add_two (d := 7) (by omega) x
+  rw [sphericalOmega_7_eq hx, sphericalOmega_5_eq hx] at hrec
+  apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+  rw [hrec]; norm_num; field_simp [hx]; ring
+
+theorem sphericalOmega_11_eq {x : ℝ} (hx : x ≠ 0) :
+    sphericalOmega 11 x =
+      945 * ((105 - 45 * x ^ 2 + x ^ 4) * Real.sin x -
+        x * (105 - 10 * x ^ 2) * Real.cos x) / x ^ 9 := by
+  have hrec := sq_mul_sphericalOmega_add_two (d := 9) (by omega) x
+  rw [sphericalOmega_9_eq hx, sphericalOmega_7_eq hx] at hrec
+  apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+  rw [hrec]; norm_num; field_simp [hx]; ring
+
+theorem sphericalOmega_13_eq {x : ℝ} (hx : x ≠ 0) :
+    sphericalOmega 13 x =
+      10395 * ((945 - 420 * x ^ 2 + 15 * x ^ 4) * Real.sin x -
+        x * (945 - 105 * x ^ 2 + x ^ 4) * Real.cos x) / x ^ 11 := by
+  have hrec := sq_mul_sphericalOmega_add_two (d := 11) (by omega) x
+  rw [sphericalOmega_11_eq hx, sphericalOmega_9_eq hx] at hrec
+  apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+  rw [hrec]; norm_num; field_simp [hx]; ring
+
+theorem sphericalOmega_15_eq {x : ℝ} (hx : x ≠ 0) :
+    sphericalOmega 15 x =
+      135135 * ((10395 - 4725 * x ^ 2 + 210 * x ^ 4 - x ^ 6) * Real.sin x -
+        x * (10395 - 1260 * x ^ 2 + 21 * x ^ 4) * Real.cos x) / x ^ 13 := by
+  have hrec := sq_mul_sphericalOmega_add_two (d := 13) (by omega) x
+  rw [sphericalOmega_13_eq hx, sphericalOmega_11_eq hx] at hrec
+  apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+  rw [hrec]; norm_num; field_simp [hx]; ring
+
+theorem sphericalOmega_17_eq {x : ℝ} (hx : x ≠ 0) :
+    sphericalOmega 17 x =
+      ((-56756700 * x ^ 6 + 6385128750 * x ^ 4 - 126425549250 * x ^ 2 + 273922023375) *
+          Real.sin x +
+        (2027025 * x ^ 7 - 766215450 * x ^ 5 + 35118208125 * x ^ 3 - 273922023375 * x) *
+          Real.cos x) / x ^ 15 := by
+  have hrec := sq_mul_sphericalOmega_add_two (d := 15) (by omega) x
+  rw [sphericalOmega_15_eq hx, sphericalOmega_13_eq hx] at hrec
+  apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+  rw [hrec]; norm_num; field_simp [hx]; ring
+
+/-! ## Section 2: Real Semantics of `CertParams17D` and Smooth Numerator `evalTrigPoly` -/
+
+/-- Real dual profile associated to `p : CertParams17D`. -/
+def certDualProfile17D (p : CertParams17D) (t : ℝ) : ℝ :=
+  dualProfile17D
+    ((p.bBoundNum : ℝ) / (W_DEN : ℝ))
+    (p.c17.toReal / (W_DEN : ℝ))
+    (p.c15.toReal / (W_DEN : ℝ))
+    (p.c13.toReal / (W_DEN : ℝ))
+    (p.c11.toReal / (W_DEN : ℝ))
+    (p.c9.toReal / (W_DEN : ℝ))
+    (p.c7.toReal / (W_DEN : ℝ))
+    (p.c5.toReal / (W_DEN : ℝ))
+    (p.c3.toReal / (W_DEN : ℝ))
+    (p.cCos.toReal / (W_DEN : ℝ)) t
+
+/-- Real polynomial evaluation `∑_j c_j t^j` of an ascending-degree `SInt` coefficient list. -/
+def evalPolyReal : List SInt → ℝ → ℝ
+  | [], _ => 0
+  | c :: cs, t => c.toReal + t * evalPolyReal cs t
+
+@[simp] theorem evalPolyReal_nil (t : ℝ) : evalPolyReal [] t = 0 := rfl
+
+@[simp] theorem evalPolyReal_cons (c : SInt) (cs : List SInt) (t : ℝ) :
+    evalPolyReal (c :: cs) t = c.toReal + t * evalPolyReal cs t := rfl
+
+/-- Real polynomial-trigonometric combination `P(t) + A(t) sin t + B(t) cos t`. -/
+def evalTrigPoly (P A B : List SInt) (t : ℝ) : ℝ :=
+  evalPolyReal P t + evalPolyReal A t * Real.sin t + evalPolyReal B t * Real.cos t
+
+theorem mul_pow15_certDualProfile17D_eq {p : CertParams17D} {t : ℝ} (ht : t ≠ 0) :
+    (W_DEN : ℝ) * t ^ 15 * certDualProfile17D p t =
+      evalTrigPoly (mkP0 p) (mkA0 p) (mkB0 p) t := by
+  have hw : (W_DEN : ℝ) ≠ 0 := by unfold W_DEN; norm_num
+  unfold certDualProfile17D dualProfile17D evalTrigPoly mkP0 mkA0 mkB0 smulK
+  rw [sphericalOmega_3_eq ht, sphericalOmega_5_eq ht, sphericalOmega_7_eq ht,
+    sphericalOmega_9_eq ht, sphericalOmega_11_eq ht, sphericalOmega_13_eq ht,
+    sphericalOmega_15_eq ht, sphericalOmega_17_eq ht]
+  simp only [evalPolyReal_cons, evalPolyReal_nil, sZero_toReal, sOfNat_toReal,
+    sAdd_toReal, sSub_toReal, sNeg_toReal, sMulNat_toReal]
+  field_simp [ht, hw]
+  ring
+
+/-! ## Section 3: Near-Origin Quadratic Deviation Bounds -/
+
+theorem abs_sphericalOmega_sub_one_le {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
+    |sphericalOmega d x - 1| ≤ x ^ 2 / (2 * (d : ℝ)) :=
+  TruthMines.Core.SphericalBesselHorner.abs_sphericalOmega_sub_one_le hd x
+
+theorem abs_cos_sub_one_le (x : ℝ) : |Real.cos x - 1| ≤ x ^ 2 / 2 := by
+  have h := abs_taylorRem_le 2 (f := fun k => sinSeq (k + 1))
+    (fun k y => hasDerivAt_sinSeq (k + 1) y) (x₀ := 0) (v := x) (M := 1)
+    zero_le_one (fun y _ => abs_sinSeq_le_one 3 y)
+  rw [sq_abs, one_mul] at h
+  unfold taylorRem at h
+  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
+    sinSeq, Nat.reduceMod, Real.cos_zero, Real.sin_zero, pow_zero, pow_one,
+    Nat.factorial, Nat.cast_one, Nat.cast_mul] at h
+  convert h using 2 <;> ring
+
+/-! ## Section 4: Nested-Ratio Horner Decomposition and 76-Term Truncation on `[0, 40]` -/
+
+private theorem omEvenDensFrom_eq_core (d : Nat) :
+    ∀ (m n : Nat), omEvenDensFrom d m n = TruthMines.Core.SphericalBesselChecker.omEvenDensFrom d m n
+  | _, 0 => rfl
+  | m, n + 1 => by
+    simp only [omEvenDensFrom, TruthMines.Core.SphericalBesselChecker.omEvenDensFrom,
+      nat_mul_def, nat_add_def, omEvenDensFrom_eq_core d (m + 1) n]
+
+private theorem omOddDensFrom_eq_core (d : Nat) :
+    ∀ (m n : Nat), omOddDensFrom d m n = TruthMines.Core.SphericalBesselChecker.omOddDensFrom d m n
+  | _, 0 => rfl
+  | m, n + 1 => by
+    simp only [omOddDensFrom, TruthMines.Core.SphericalBesselChecker.omOddDensFrom,
+      nat_mul_def, nat_add_def, omOddDensFrom_eq_core d (m + 1) n]
+
+theorem evenOddHorner_eq_sphericalOmegaSeries (d N : Nat) (hd : 1 ≤ d) (y : ℝ) :
+    realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom d 0 N) -
+      ((y ^ 2 / 2) / (d : ℝ)) * realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom d 0 N) =
+    sphericalOmegaSeries d (2 * N + 2) y := by
+  rw [omEvenDensFrom_eq_core, omOddDensFrom_eq_core]
+  exact TruthMines.Core.SphericalBesselHorner.evenOddHorner_eq_sphericalOmegaSeries d N hd y
+
+theorem sphericalOmegaCoeff_1_eq (k : Nat) :
+    sphericalOmegaCoeff 1 k = 1 / (((2 * k).factorial : Nat) : ℝ) :=
+  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_1_eq k
+
+theorem sphericalOmegaCoeff_3_eq (k : Nat) :
+    sphericalOmegaCoeff 3 k = 1 / (((2 * k + 1).factorial : Nat) : ℝ) :=
+  TruthMines.Core.SphericalBesselHorner.sphericalOmegaCoeff_3_eq k
+
+private theorem sinSeq_odd_zero (m : Nat) : sinSeq (2 * m + 1) 0 = (-1 : ℝ) ^ m := by
+  rcases Nat.even_or_odd' m with ⟨q, rfl | rfl⟩
+  · have hm : (2 * (2 * q) + 1) % 4 = 1 := by omega
+    unfold sinSeq; rw [hm]; simp [Even.neg_one_pow ⟨q, Nat.two_mul q⟩]
+  · have hm : (2 * (2 * q + 1) + 1) % 4 = 3 := by omega
+    unfold sinSeq; rw [hm]; simp [Odd.neg_one_pow ⟨q, rfl⟩]
+
+private theorem sinSeq_even_succ_zero (m : Nat) : sinSeq (2 * m + 2) 0 = 0 := by
+  rcases Nat.even_or_odd' m with ⟨q, rfl | rfl⟩
+  · have hm : (2 * (2 * q) + 2) % 4 = 2 := by omega
+    unfold sinSeq; rw [hm]; simp
+  · have hm : (2 * (2 * q + 1) + 2) % 4 = 0 := by omega
+    unfold sinSeq; rw [hm]; simp
+
+private theorem cos_taylorSum_eq_sphericalOmegaSeries : ∀ (M : Nat) (y : ℝ),
+    (∑ m ∈ Finset.range (2 * M), sinSeq (m + 1) 0 * y ^ m / (m.factorial : ℝ)) =
+      sphericalOmegaSeries 1 M y
+  | 0, _ => by simp [sphericalOmegaSeries]
+  | M + 1, y => by
+    have hrng : 2 * (M + 1) = (2 * M + 1) + 1 := by omega
+    rw [hrng, Finset.sum_range_succ, Finset.sum_range_succ,
+      cos_taylorSum_eq_sphericalOmegaSeries M y, sinSeq_odd_zero M, sinSeq_even_succ_zero M]
+    unfold sphericalOmegaSeries
+    rw [Finset.sum_range_succ, sphericalOmegaCoeff_1_eq M]
+    ring
+
+theorem abs_cos_sub_horner76_le {y : ℝ} (hy0 : 0 ≤ y) (hy40 : y ≤ 40) :
+    |Real.cos y -
+      (realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom 1 0 37) -
+        (y ^ 2 / 2) * realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom 1 0 37))| ≤
+      1 / 2 ^ 78 := by
+  have heq := evenOddHorner_eq_sphericalOmegaSeries 1 37 (by omega) y
+  simp only [Nat.cast_one, div_one] at heq
+  rw [heq]
+  have hrem := abs_taylorRem_le 152 (f := fun k => sinSeq (k + 1))
+    (fun k x => hasDerivAt_sinSeq (k + 1) x) (x₀ := 0) (v := y) (M := 1)
+    zero_le_one (fun x _ => abs_sinSeq_le_one 153 x)
+  unfold taylorRem at hrem
+  dsimp only at hrem
+  have h0 : sinSeq 1 (0 + y) = Real.cos y := by simp [sinSeq]
+  have hsum : (∑ m ∈ Finset.range 152, sinSeq (m + 1) 0 * y ^ m / (m.factorial : ℝ)) =
+      sphericalOmegaSeries 1 76 y := cos_taylorSum_eq_sphericalOmegaSeries 76 y
+  rw [h0, hsum, abs_of_nonneg hy0, one_mul] at hrem
+  have hpow : y ^ 152 ≤ 40 ^ 152 := pow_le_pow_left₀ hy0 hy40 152
+  have hfac_nat : 40 ^ 152 * 2 ^ 78 ≤ (152).factorial := by decide +kernel
+  have hfac_real : (40 : ℝ) ^ 152 / ((152).factorial : ℝ) ≤ 1 / 2 ^ 78 := by
+    have hfpos : (0 : ℝ) < ((152).factorial : ℝ) :=
+      Nat.cast_pos.mpr (Nat.factorial_pos 152)
+    rw [div_le_div_iff₀ hfpos (by positivity)]
+    have hcast : (40 : ℝ) ^ 152 * (2 : ℝ) ^ 78 ≤ ((152).factorial : ℝ) := by
+      exact_mod_cast hfac_nat
+    linarith
+  calc |Real.cos y - sphericalOmegaSeries 1 76 y|
+    _ ≤ y ^ 152 / ((152).factorial : ℝ) := hrem
+    _ ≤ 40 ^ 152 / ((152).factorial : ℝ) :=
+        div_le_div_of_nonneg_right hpow (Nat.cast_nonneg _)
+    _ ≤ 1 / 2 ^ 78 := hfac_real
+
+theorem sin_eq_mul_sphericalOmega_3 (y : ℝ) : Real.sin y = y * sphericalOmega 3 y := by
+  by_cases hy : y = 0
+  · subst hy; simp
+  · rw [sphericalOmega_3_eq hy]; field_simp [hy]
+
+theorem abs_sin_sub_horner76_le {y : ℝ} (hy0 : 0 ≤ y) (hy40 : y ≤ 40) :
+    |Real.sin y -
+      y * (realPosHorner ((y ^ 2 / 2) ^ 2) (omEvenDensFrom 3 0 37) -
+        ((y ^ 2 / 2) / 3) * realPosHorner ((y ^ 2 / 2) ^ 2) (omOddDensFrom 3 0 37))| ≤
+      1 / 2 ^ 80 := by
+  have heq := evenOddHorner_eq_sphericalOmegaSeries 3 37 (by omega) y
+  simp only [Nat.cast_ofNat] at heq
+  rw [heq, sin_eq_mul_sphericalOmega_3 y, ← mul_sub, abs_mul, abs_of_nonneg hy0]
+  have hrem := abs_sphericalOmega_sub_series_le (d := 3) (by omega) 76 y
+  rw [sphericalOmegaCoeff_3_eq 76] at hrem
+  have hpow : y ^ 152 ≤ 40 ^ 152 := pow_le_pow_left₀ hy0 hy40 152
+  have hfac_nat : 40 ^ 153 * 2 ^ 80 ≤ (153).factorial := by decide +kernel
+  have hfac_real : (40 : ℝ) * ((1 / ((153).factorial : ℝ)) * (40 : ℝ) ^ 152) ≤ 1 / 2 ^ 80 := by
+    have hfpos : (0 : ℝ) < ((153).factorial : ℝ) :=
+      Nat.cast_pos.mpr (Nat.factorial_pos 153)
+    have hrew : (40 : ℝ) * ((1 / ((153).factorial : ℝ)) * (40 : ℝ) ^ 152) =
+        (40 : ℝ) ^ 153 / ((153).factorial : ℝ) := by ring
+    rw [hrew, div_le_div_iff₀ hfpos (by positivity)]
+    have hcast : (40 : ℝ) ^ 153 * (2 : ℝ) ^ 80 ≤ ((153).factorial : ℝ) := by
+      exact_mod_cast hfac_nat
+    linarith
+  calc y * |sphericalOmega 3 y - sphericalOmegaSeries 3 76 y|
+    _ ≤ 40 * ((1 / ((153).factorial : ℝ)) * y ^ 152) :=
+        mul_le_mul hy40 hrem (abs_nonneg _) (by positivity)
+    _ ≤ 40 * ((1 / ((153).factorial : ℝ)) * 40 ^ 152) := by gcongr
+    _ ≤ 1 / 2 ^ 80 := hfac_real
+
+end
+
+end TruthMines.Results.UnitDistanceDensity17D
