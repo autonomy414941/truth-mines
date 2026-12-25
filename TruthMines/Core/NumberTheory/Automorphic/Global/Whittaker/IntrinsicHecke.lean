@@ -1,16 +1,17 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.CuspidalModel
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.IntrinsicHeckeBasic
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSummand
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.AdelicParameter
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.MinusculeCharacter
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanShalika
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurShape
 
 /-! # True spherical Hecke equations on global Whittaker periods -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
+set_option maxHeartbeats 250000
 
 open Matrix Set NumberField _root_.MeasureTheory
 open TruthMines.Core.NumberTheory.Arith
@@ -25,54 +26,42 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-/-- An element with trivial component at a given place commutes with
-the actual single-place image, including noncompact matrices. -/
-theorem placeGLEmbed_commutes_of_eval_one (v : Place K) (g : (AdelicGL (n+1) K))
-    (hg : adelicGLEval (n+1) v g=1) (x : PlaceGL (n+1) v) :
-    Commute (placeGLEmbed (n+1) v x) g := by
-  apply (adelicGLRestrictedProductEquiv (n+1) K).injective
-  apply Subtype.ext
-  funext w
-  change adelicGLEval (n+1) w (placeGLEmbed (n+1) v x*g)=
-    adelicGLEval (n+1) w (g*placeGLEmbed (n+1) v x)
-  rw [map_mul,map_mul]
-  rcases eq_or_ne w v with rfl | h
-  · rw [adelicGLEval_placeGLEmbed_same,hg,one_mul,mul_one]
-  · rw [adelicGLEval_placeGLEmbed_ne (n+1) h,one_mul,mul_one]
+/-- Lift the minuscule identity from the invariant closed subspace to
+the ambient Hilbert representation. Work with an abstract ambient space
+before specializing to the nested Petersson quotient. -/
+private theorem closedAction_minuscule_sum
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    (R : AdelicGL (n+1) K→*(V→L[ℂ] V)) (S : ClosedSubmodule ℂ V)
+    (hS : ∀ g x,x∈S→R g x∈S)
+    (v : FinPlace K) (α : Fin (n+1)→ℂˣ)
+    (ha : IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) (closedAction R S hS) v
+      (SatakeParameter.ofInducingValues α))
+    (x : V) (hxS : x∈S)
+    (hxK : ∀ k : Hyperspecial (n+1) v,R (placeGLEmbed (n+1) (.fin v) k.val) x=x)
+    (I : Finset (Fin (n+1))) :
+    (∑ c∈(sphericalCosetSupport_finite v (minusculeDiagonal v I)).toFinset,
+      R (placeGLEmbed (n+1) (.fin v) (Quotient.out c)) x)=
+      ((residueCardSqrt v : ℂ)^(I.card*((n+1)-I.card))*minusculeEulerCoefficient α I.card) • x := by
+  classical
+  let σ : AdelicGL (n+1) K→*(S→L[ℂ] S) := closedAction R S hS
+  let x' : S := ⟨x,hxS⟩
+  let j := placeGLEmbed (n+1) (.fin v)
+  let H := Hyperspecial (n+1) v
+  let P : Submodule ℂ S := hilbertFixed (E:=S) (G:=FinitePlaceGL (n+1) v) (σ.comp j) H
+  have hxP : x'∈P := by
+    change ∀ k : H,σ (j k.val) x'=x'
+    exact fun k=>Subtype.ext (hxK k)
+  let y : P := ⟨x',hxP⟩
+  have hcos := IsAdelicSatakeParameter.cosetSum (K:=K) (n:=n) (E:=S) (ρ:=σ)
+    (v:=v) (a:=SatakeParameter.ofInducingValues α) ha (minusculeDiagonal v I) y
+  rw [parameterCharacter_minuscule] at hcos
+  have h := congrArg S.toSubmodule.subtype hcos
+  rw [map_sum,map_smul] at h
+  exact h
 
 namespace FixedCusp
 variable {n : ℕ} (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
 variable (χ : Multiplicative ℝ→*Circle)
-
-/-- Evaluation of the actual Whittaker transform is linear on the genuine
-square-integrable fixed-character space, with no continuity premise on
-the corresponding Hilbert functional. -/
-def whittakerAt (g : (AdelicGL (n+1) K)) : (squareCuspWithCharacter χ μ)→ₗ[ℂ] ℂ :=
-  (LinearMap.proj g).comp
-    ((globalWhittakerFunctionSubmodule (n+1) K).subtype.comp
-      ((cuspidalWhittakerTransform (n+1) K).comp
-        ((squareIntegrableCusp μ).subtype.comp (squareCuspWithCharacter χ μ).subtype)))
-
-omit [μ.IsHaarMeasure] in
-@[simp] theorem whittakerAt_apply (g : (AdelicGL (n+1) K)) (f : (squareCuspWithCharacter χ μ)) :
-    whittakerAt μ χ g f=globalWhittakerCoeff f.val.val.val g := rfl
-
-/-- Actual hyperspecial invariance on the Petersson vector implies the
-pointwise right invariance of the original global cusp function. -/
-theorem function_right_fixed (f : (squareCuspWithCharacter χ μ)) (a : (AdelicGL (n+1) K))
-    (ha : (cuspHilbertAction μ (Nat.succ_pos n) χ) a (cuspidalPeterssonVector χ μ f)=cuspidalPeterssonVector χ μ f) :
-    ∀ g, f.val.val.val (g*a)=f.val.val.val g := by
-  obtain ⟨h,hh,hvec⟩ := cuspHilbertAction_intertwines (Nat.succ_pos n) χ μ f a
-  have hhf : h=f :=
-    centralCuspToL2_injective (Nat.succ_pos n) χ μ (congrArg Subtype.val (hvec.trans ha))
-  simpa only [hhf] using fun g=>(hh g).symm
-
-theorem whittaker_right_fixed (f : (squareCuspWithCharacter χ μ)) (a : (AdelicGL (n+1) K))
-    (ha : (cuspHilbertAction μ (Nat.succ_pos n) χ) a (cuspidalPeterssonVector χ μ f)=cuspidalPeterssonVector χ μ f) :
-    ∀ g,globalWhittakerCoeff f.val.val.val (g*a)=globalWhittakerCoeff f.val.val.val g := by
-  intro g
-  rw [←globalWhittakerCoeff_mulRight,show (fun x=>f.val.val.val (x*a))=f.val.val.val
-    from funext (function_right_fixed μ χ f a ha)]
 
 variable (S : ClosedSubmodule ℂ (cuspHilbert μ))
 variable (hS : ∀ g x,x∈S→(cuspHilbertAction μ (Nat.succ_pos n) χ) g x∈S)
@@ -90,33 +79,16 @@ theorem minusculeWhittaker_cosetSum (v : FinPlace K) (α : Fin (n+1)→ℂˣ)
       ((residueCardSqrt v : ℂ)^(I.card*((n+1)-I.card))*minusculeEulerCoefficient α I.card)*
         globalWhittakerCoeff f.val.val.val g := by
   classical
-  let x : S := ⟨cuspidalPeterssonVector χ μ f,hf⟩
-  let xf : hilbertFixed ((cuspidalSummandAction μ χ S hS).comp (placeGLEmbed (n+1) (.fin v))) (Hyperspecial (n+1) v) :=
-    ⟨x,fun k=>Subtype.ext (hfixed k)⟩
-  let a := minusculeDiagonal v I
-  let D := (sphericalCosetSupport_finite v a).toFinset
+  let D := (sphericalCosetSupport_finite v (minusculeDiagonal v I)).toFinset
+  let h := fun c : FinitePlaceGL (n+1) v ⧸ Hyperspecial (n+1) v=>
+    placeGLEmbed (n+1) (.fin v) (Quotient.out c)
   let e : ℂ := (residueCardSqrt v : ℂ)^(I.card*((n+1)-I.card))*minusculeEulerCoefficient α I.card
-  have hcos := ha.cosetSum a xf
-  rw [parameterCharacter_minuscule] at hcos
-  choose ft hfun hvec using fun h : (AdelicGL (n+1) K)=>cuspHilbertAction_intertwines (Nat.succ_pos n) χ μ f h
-  have hsum : (∑ c ∈ D,ft (placeGLEmbed (n+1) (.fin v) (Quotient.out c)))=e • f := by
-    apply centralCuspToL2_injective (Nat.succ_pos n) χ μ
-    rw [map_sum,map_smul]
-    have h := congrArg (fun y : S=>y.val.val) hcos
-    simp only [Submodule.coe_sum,Submodule.coe_smul] at h
-    change (∑ c ∈ D,((cuspHilbertAction μ (Nat.succ_pos n) χ) (placeGLEmbed (n+1) (.fin v) (Quotient.out c))
-        (cuspidalPeterssonVector χ μ f)).val)=e • (cuspidalPeterssonVector χ μ f).val at h
-    simp_rw [←hvec,cuspidalPeterssonVector] at h
-    exact h
-  have hw := congrArg (whittakerAt μ χ g) hsum
-  rw [map_sum,map_smul] at hw
-  simp only [whittakerAt_apply,smul_eq_mul] at hw
-  have hterm (h : (AdelicGL (n+1) K)) : globalWhittakerCoeff (ft h).val.val.val g=
-      globalWhittakerCoeff f.val.val.val (g*h) := by
-    rw [show (ft h).val.val.val=(fun x=>f.val.val.val (x*h)) from funext (hfun h),
-      globalWhittakerCoeff_mulRight]
-  simp_rw [hterm] at hw
-  exact hw
+  have hp : (∑ c∈D,cuspHilbertAction μ (Nat.succ_pos n) χ (h c)
+      (cuspidalPeterssonVector χ μ f))=e • cuspidalPeterssonVector χ μ f :=
+    closedAction_minuscule_sum (K:=K) (n:=n) (V:=cuspHilbert μ)
+      (cuspHilbertAction μ (Nat.succ_pos n) χ) S hS v α ha
+      (cuspidalPeterssonVector χ μ f) hf hfixed I
+  exact whittaker_sum_of_petersson_sum μ χ f D h e hp g
 
 /-- The actual one-place slice of a global cuspidal Whittaker function. -/
 def localWhittakerSlice (v : FinPlace K) (f : (squareCuspWithCharacter χ μ)) (g : (AdelicGL (n+1) K)) (x : FinitePlaceGL (n+1) v) : ℂ :=
