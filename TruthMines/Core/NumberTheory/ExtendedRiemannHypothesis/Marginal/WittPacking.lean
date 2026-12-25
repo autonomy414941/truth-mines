@@ -14,7 +14,8 @@ local notation "W" => TruncatedWittVector q e
 
 section Naturality
 
-variable {R S : Type} [CommRing R] [CommRing S]
+universe u v
+variable {R : Type u} {S : Type v} [CommRing R] [CommRing S]
 open WittVector (truncate truncate_surjective)
 
 private def via (g : WittVector q R →+* S) (f : W R → S)
