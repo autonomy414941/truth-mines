@@ -278,34 +278,45 @@ open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K) {d : ℕ}
 
 local notation "F" => v.place.Completion
-local notation "V" => Fin d → F
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace v.place.Completion X] [FiniteDimensional v.place.Completion X]
+variable [MeasurableSpace X] [BorelSpace X]
 
-/-- The exact local Jacobian formula over the native nonarchimedean
-completion, for every additive Haar normalization. -/
-theorem local_vectorHaar_jacobian (μ : Measure V) [μ.IsAddHaarMeasure]
-    {f : V → V} {a : V} (e : V ≃L[F] V)
+/-- The exact determinant multiplier for an invertible linear map on a
+finite-dimensional local vector space and any additive Haar measure. -/
+theorem map_localHaar_linear (μ : Measure X) [μ.IsAddHaarMeasure] (e : X ≃L[F] X) :
+    μ.map e = ENNReal.ofReal ((v.place.moduleCharacter (LinearMap.det e.toLinearEquiv.toLinearMap))⁻¹) • μ := by
+  let b := (Module.finBasis F X).equivFun.toContinuousLinearEquiv
+  let L := b.symm.trans (e.trans b)
+  let A := LinearMap.toMatrix' L.toLinearEquiv.toLinearMap
+  have hdetEq : A.det = LinearMap.det e.toLinearEquiv.toLinearMap := by
+    rw [show A.det=LinearMap.det L.toLinearEquiv.toLinearMap from LinearMap.det_toMatrix' _]
+    exact LinearMap.det_conj e.toLinearEquiv.toLinearMap b.toLinearEquiv
+  have hdet : A.det≠0 := by
+    rw [hdetEq]
+    intro h
+    exact (LinearMap.det_eq_zero_iff_ker_ne_bot.mp h)
+      (LinearMap.ker_eq_bot.mpr e.injective)
+  let ν := μ.map b
+  let : ν.IsAddHaarMeasure := b.isAddHaarMeasure_map μ
+  have hmap := map_vectorHaar_toLin v.place A hdet ν
+  rw [show Matrix.toLin' A = L.toLinearEquiv.toLinearMap from Matrix.toLin'_toMatrix' _,hdetEq] at hmap
+  apply b.toHomeomorph.toMeasurableEquiv.measurableEmbedding.map_injective
+  change (μ.map e).map b = (ENNReal.ofReal ((v.place.moduleCharacter (LinearMap.det e.toLinearEquiv.toLinearMap))⁻¹) • μ).map b
+  rw [Measure.map_map b.continuous.measurable e.continuous.measurable,
+    Measure.map_smul _ b.continuous.measurable.aemeasurable]
+  have he : b ∘ e = L ∘ b := by funext x; simp [L]
+  rw [he,← Measure.map_map L.continuous.measurable b.continuous.measurable]
+  exact hmap
+
+/-- The native local-field Jacobian on every sufficiently small closed
+ball, for an arbitrary additive Haar normalization in the chosen norm. -/
+theorem local_vectorHaar_jacobian [IsUltrametricDist X] [ProperSpace X] [SecondCountableTopology X]
+    (μ : Measure X) [μ.IsAddHaarMeasure] {f : X → X} {a : X} (e : X ≃L[F] X)
     (hf : HasStrictFDerivAt f e.toContinuousLinearMap a) :
     ∃ R>0, ∀ r, 0 < r → r ≤ R → (μ.restrict (closedBall a r)).map f =
       ENNReal.ofReal ((v.place.moduleCharacter (LinearMap.det e.toLinearEquiv.toLinearMap))⁻¹) •
-        μ.restrict (f '' closedBall a r) := by
-  let A := LinearMap.toMatrix' e.toLinearEquiv.toLinearMap
-  have hdet : A.det≠0 := by
-    rw [show A.det = LinearMap.det e.toLinearEquiv.toLinearMap by
-      exact LinearMap.det_toMatrix' _]
-    have hc : e.toLinearEquiv.toLinearMap.comp e.symm.toLinearEquiv.toLinearMap =
-        LinearMap.id := by
-      apply LinearMap.ext
-      intro x
-      exact e.apply_symm_apply x
-    have h := congrArg LinearMap.det hc
-    rw [LinearMap.det_comp,LinearMap.det_id] at h
-    intro hh
-    rw [hh,zero_mul] at h
-    exact zero_ne_one h
-  have hmap := map_vectorHaar_toLin v.place A hdet μ
-  rw [show Matrix.toLin' A = e.toLinearEquiv.toLinearMap from Matrix.toLin'_toMatrix' _,
-    show A.det = LinearMap.det e.toLinearEquiv.toLinearMap from LinearMap.det_toMatrix' _] at hmap
-  exact eventually_map_restrict_of_strict_equiv μ e hf _ hmap
+        μ.restrict (f '' closedBall a r) :=
+  eventually_map_restrict_of_strict_equiv μ e hf _ (map_localHaar_linear v μ e)
 
 end NativeLocalField
 
