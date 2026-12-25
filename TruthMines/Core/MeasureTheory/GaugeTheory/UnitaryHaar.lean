@@ -6,6 +6,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.Unita
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.Algebra.Star.Unitary
 public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-! # Normalized Haar probability on the full unitary group
 
@@ -52,25 +53,13 @@ instance instCompactSpaceUN (N : ℕ) [NeZero N] : CompactSpace (UN N) := by
   rw [Set.image_univ,Set.range_eq_univ.mpr (phaseTimesSUN_surjective (NeZero.pos N))] at hc
   exact ⟨hc⟩
 
-noncomputable instance instMeasurableSpaceUN (N : ℕ) : MeasurableSpace (UN N) :=
-  borel (UN N)
-
-instance instBorelSpaceUN (N : ℕ) : BorelSpace (UN N) := ⟨rfl⟩
-
-/-- The normalization set for Haar probability on the full unitary
-matrix group. -/
-def unUniv (N : ℕ) [NeZero N] : TopologicalSpace.PositiveCompacts (UN N) where
-  carrier := Set.univ
-  isCompact' := isCompact_univ
-  interior_nonempty' := by simp
-
 /-- Normalized Haar probability on the actual U(N). -/
-def unHaar (N : ℕ) [NeZero N] : Measure (UN N) := Measure.haarMeasure (unUniv N)
+def unHaar (N : ℕ) [NeZero N] : Measure (UN N) := Measure.haarMeasure ⊤
 
 instance instIsProbabilityMeasureUNHaar (N : ℕ) [NeZero N] :
     IsProbabilityMeasure (unHaar N) := ⟨Measure.haarMeasure_self⟩
 
 instance instIsHaarMeasureUNHaar (N : ℕ) [NeZero N] :
-    Measure.IsHaarMeasure (unHaar N) := Measure.isHaarMeasure_haarMeasure (unUniv N)
+    Measure.IsHaarMeasure (unHaar N) := Measure.isHaarMeasure_haarMeasure ⊤
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

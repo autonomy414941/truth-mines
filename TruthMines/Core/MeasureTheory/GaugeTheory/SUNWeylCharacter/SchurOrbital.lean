@@ -90,21 +90,6 @@ theorem matrixSchur_orbit_unitary (hN : 0<N) (s : SchurPartition N)
   rw [integral_const_mul, irrepCharacter_orbital_product, mul_pow]
   ring
 
-private theorem diagonal_mem_unitary_of_norm_one (z : Fin N → ℂ) (hz : ∀ i, ‖z i‖=1) :
-    diagonal z ∈ Matrix.unitaryGroup (Fin N) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
-    Matrix.diagonal_mul_diagonal]
-  ext i j
-  by_cases he : i=j
-  · subst j
-    simp only [Matrix.diagonal_apply_eq, Matrix.one_apply_eq]
-    change z i * star (z i) = 1
-    have h := complex_mul_star_eq_norm_sq (z i)
-    rw [hz i] at h
-    norm_num at h
-    exact h
-  · simp [Matrix.diagonal, he]
-
 private def entryFunction (i j : Fin N) : C(SUN N,ℂ) :=
   ⟨fun g => g.val i j, (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)⟩
 
@@ -200,8 +185,8 @@ theorem matrixSchur_orbit_diagonal (hN : 0<N) (s : SchurPartition N)
     intro z hz
     rw [hq,hqR]
     exact matrixSchur_orbit_unitary hN s
-      (diagonal_mem_unitary_of_norm_one _ (fun i => hz (Sum.inl i) (Set.mem_univ _)))
-      (diagonal_mem_unitary_of_norm_one _ (fun i => hz (Sum.inr i) (Set.mem_univ _)))
+      (SUNSchurWeingarten.diagonal_unitary _ (fun i => hz (Sum.inl i) (Set.mem_univ _)))
+      (SUNSchurWeingarten.diagonal_unitary _ (fun i => hz (Sum.inr i) (Set.mem_univ _)))
   let z : I → ℂ := Sum.elim x y
   have h := congrArg (MvPolynomial.eval z) hpol
   rw [hq,hqR] at h
