@@ -1232,3 +1232,50 @@ equation has integral coefficients and unit discriminant (`integralGoodModelAt`;
 `unramifiedGoodReduction_localCompletionH1_primaryTorsion_eq_zero`, Mazur,
 *Invent. Math.* 18 (1972), Proposition 4.3 and Corollary 4.4; Milne,
 *Arithmetic Duality Theorems*, Proposition I.3.8).
+
+## Characteristic-free Hasse bound and number-field Hasse–Weil L-series
+
+[LocalReduction/HasseBound.lean](LocalReduction/HasseBound.lean) proves Hasse's
+theorem (`hasse_bound_finiteField`) on the Frobenius trace of an elliptic
+Weierstrass curve over any finite field $F$, including characteristics $2$ and
+$3$:
+`((Nat.card F : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤ 4 * (Nat.card F : ℤ)`.
+The proof works directly on Mathlib's `WeierstrassCurve` via the
+characteristic-free projective $F[X]$ height parallelogram law on
+$\sigma$-anti-invariant function-field points, following H. Hasse, *Zur Theorie
+der abstrakten elliptischen Funktionenkörper. I–III*, J. Reine Angew. Math.
+175 (1936), 55–62, 69–88, 193–208, and J. H. Silverman, *The Arithmetic of
+Elliptic Curves*, 2nd ed., GTM 106, Ch. V, Theorem 1.1. It also derives
+`four_mul_prime_ne_sq` and the strict prime-field bound
+`hasse_bound_primeField_strict` ($a_p^2 < 4 p$).
+
+[LFunction/HasseWeilLSeries.lean](LFunction/HasseWeilLSeries.lean) builds the
+unconditional local and global Hasse–Weil $L$-series theory for an arbitrary
+Weierstrass curve `W : WeierstrassCurve K` over any number field $K$, directly
+on Mathlib's `WeierstrassCurve.LFunction` and `WeierstrassCurve.LSeries`
+(Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Ch. V,
+Theorem 1.1 and Appendix C, §16; Serre, *Facteurs locaux des fonctions zêta des
+variétés algébriques*, Séminaire Delange–Pisot–Poitou 1969/70, Exp. 19). It establishes:
+- canonical residue-field identification
+  `(A ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K)`
+  (`adicCompletionResidueFieldEquiv`, `adicCompletionResidueFieldEquiv_mk`),
+  residue cardinality `card_residueField_adicCompletionIntegers_eq_absNorm`, and
+  the `Northcott` property (`northcott_card_residueField_adicCompletionIntegers`);
+- uniform local DVR Euler power-series coefficient bounds
+  `abs_localPowerSeries_coeff_le` across good, multiplicative, and additive
+  reduction, with Hasse-disk convergence and non-vanishing
+  (`summable_localPowerSeries_eval`,
+  `tsum_localPowerSeries_mul_localPolynomial_eval`,
+  `localPolynomial_eval_ne_zero`, `hasSum_localPowerSeries_eval`);
+- global multiplicativity and prime-power place factorization of `W.LFunction`
+  (`numberField_LFunction_isMultiplicative`,
+  `numberField_LFunction_prime_pow_eq_prod_pPlaces`), the uniform coefficient
+  bound `abs_numberField_LFunction_le_zeta_pow_mul_sqrt` (and rational
+  specialization `abs_LFunction_le_card_divisors_mul_sqrt`), abscissa bound
+  `abscissaOfAbsConv_numberField_LFunction_le`, complex analyticity
+  `analyticOnNhd_numberField_LSeries`, absolutely convergent Euler product
+  (`numberFieldEulerFactor`, `summable_norm_numberFieldEulerFactor_sub_one`,
+  `multipliable_numberFieldEulerFactor`,
+  `hasProd_numberFieldEulerFactor_LSeries`,
+  `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`), and non-vanishing
+  `weierstrassLSeries_ne_zero` on `{s : ℂ | (3 : ℝ) / 2 < s.re}`.
