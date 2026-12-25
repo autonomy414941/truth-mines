@@ -61,12 +61,13 @@ theorem symbol_mul_right (x y z : Fˣ) : symbol p hp x (y*z) = symbol p hp x y *
 
 variable [IsLocalRing A] (hd : ringKrullDim A = 2)
 
-/-- Integer order on the residue field of the integral closed curve. The local
-surface need only be normal at height one, not necessarily regular at its center. -/
+/-- Integer length-order on the residue field of the integral closed curve.
+No normality of the local surface or of the curve is needed for this boundary. -/
 def residueOrder (x : κˣ) : ℤ := by
   have := surfacePrimeQuotient_krullDimLE hd p hp
   exact WithZero.log (Ring.ordFrac (A ⧸ p.asIdeal) (x : κ))
 
+omit [IsIntegrallyClosed A] in
 theorem residueOrder_mul (x y : κˣ) :
     residueOrder p hp hd (x*y) = residueOrder p hp hd x + residueOrder p hp hd y := by
   have := surfacePrimeQuotient_krullDimLE hd p hp
