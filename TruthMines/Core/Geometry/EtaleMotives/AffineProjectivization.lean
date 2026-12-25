@@ -6,6 +6,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveTwistIsomorphism
 
 /-! # Affine projectivization of a module, its structural map and positive twist -/
 @[expose] public noncomputable section
+open TruthMines.Core.Algebra.SymmetricGrading
 open AlgebraicGeometry CategoryTheory SymmetricAlgebra
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 universe u

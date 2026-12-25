@@ -11,6 +11,8 @@ The maps on symmetric algebras preserve the intrinsic grading. The induced
 scheme map commutes with its projection, without any frame or flatness hypothesis. -/
 
 @[expose] public noncomputable section
+open TruthMines.Core.Algebra.SymmetricGrading
+open TruthMines.Core.Algebra.SymmetricBaseChange
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HomogeneousIdeal SymmetricAlgebra
 open scoped TensorProduct
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization

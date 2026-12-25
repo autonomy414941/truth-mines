@@ -13,6 +13,7 @@ images of the local homogeneous-fraction sheaves. Every chart recovers its
 genuine twisting sheaf. In particular this applies to any separated scheme. -/
 
 @[expose] public noncomputable section
+open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry HomogeneousIdeal Opposite SymmetricAlgebra
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 universe u

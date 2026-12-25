@@ -12,6 +12,7 @@ algebra of the actual sections. Symmetric generators give the gluing identities;
 arbitrary affine inclusions, not only principal opens, yield Cartesian squares. -/
 
 @[expose] public noncomputable section
+open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 namespace Relative

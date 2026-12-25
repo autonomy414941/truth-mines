@@ -8,7 +8,7 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 @[expose] public noncomputable section
 open scoped DirectSum
-namespace SymmetricAlgebra
+namespace TruthMines.Core.Algebra.SymmetricGrading
 universe u
 variable (R M : Type u) [CommRing R] [AddCommGroup M] [Module R M]
 
@@ -39,7 +39,7 @@ theorem weight_pure (n : ℕ) (x : gradedPiece R M n) :
     exact DirectSum.of_eq_of_gradedMonoid_eq (Sigma.subtype_ext (add_comm _ _) rfl)
 
 /-- The intrinsic grading, with no choice of basis or freeness assumption. -/
-instance gradedSymmetric : GradedAlgebra (gradedPiece R M) :=
+scoped instance gradedSymmetric : GradedAlgebra (gradedPiece R M) :=
   GradedAlgebra.ofAlgHom _ (weightDecomposition R M)
     (by
       apply SymmetricAlgebra.algHom_ext
@@ -68,4 +68,4 @@ theorem degree_in_frame (b : Module.Basis ι R M) (n : ℕ) :
   change ((SymmetricAlgebra.ι R M).range ^ n).map e.toLinearMap = _
   rw [Submodule.map_pow _ e,h,MvPolynomial.homogeneousSubmodule_one_pow]
 
-end SymmetricAlgebra
+end TruthMines.Core.Algebra.SymmetricGrading

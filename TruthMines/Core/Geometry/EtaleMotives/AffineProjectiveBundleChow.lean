@@ -13,6 +13,7 @@ They identify the intrinsic Proj of its symmetric algebra and its positive twist
 line with the polarized projective bundle used in the integral Chow formula. -/
 
 @[expose] public noncomputable section
+open TruthMines.Core.Algebra.SymmetricGrading
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits ProjectiveSpectrum SymmetricAlgebra
 open scoped TensorProduct
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization

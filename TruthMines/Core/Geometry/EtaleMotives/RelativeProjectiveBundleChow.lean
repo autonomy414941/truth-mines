@@ -12,6 +12,7 @@ are all constructed from the input vector bundle. Stacks Project, Lemmas
 the flat pullback of integral cycles. The base can be singular or nonreduced. -/
 
 @[expose] public noncomputable section
+open TruthMines.Core.Algebra.SymmetricGrading
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 universe u
