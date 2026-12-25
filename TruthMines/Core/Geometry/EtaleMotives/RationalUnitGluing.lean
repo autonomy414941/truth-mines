@@ -82,14 +82,14 @@ theorem sectionUnit_exists_of_stalkUnit (U : X.Opens) [Nonempty U] (q : X.functi
 /-- Sections on any nonempty affine open of an integral scheme
 with normal stalks are integrally closed in the actual function field. -/
 theorem affineNormal_of_stalkNormal {U : X.Opens} (hU : IsAffineOpen U) [Nonempty U]
-    (hn : ∀ x : X, IsIntegrallyClosed (X.presheaf.stalk x)) :
+    (hn : ∀ x ∈ U, IsIntegrallyClosed (X.presheaf.stalk x)) :
     IsIntegrallyClosed Γ(X,U) := by
   letI := functionField_isFractionRing_of_isAffineOpen X U hU
   apply (isIntegrallyClosed_iff X.functionField).2
   intro q hq
   apply section_exists_of_stalkRegular U q
   intro x hx
-  letI := hn x
+  letI := hn x hx
   letI := X.presheaf.algebra_section_stalk ⟨x,hx⟩
   letI := functionField_isScalarTower X U ⟨x,hx⟩
   exact IsIntegrallyClosed.algebraMap_eq_of_integral (IsIntegral.tower_top (A := X.presheaf.stalk x) hq)

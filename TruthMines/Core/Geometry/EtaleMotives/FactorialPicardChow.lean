@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.PrimeDivisorChowClass
 public import TruthMines.Core.Geometry.EtaleMotives.EtalePicardH1
+public import TruthMines.Core.Geometry.EtaleMotives.ProperPrincipalCycle
 
 /-! # The Picard--Chow isomorphism on locally factorial schemes
 Actual prime-divisor ideal line modules give the negative of each
@@ -19,31 +20,6 @@ set_option backward.isDefEq.respectTransparency.types false
 
 variable {X : Scheme.{u}} [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
 variable (δ : CycleDimensionFunction X)
-
-/-- A point of degree one less than the generic dimension has actual
-Krull codimension one. -/
-theorem coheight_of_topSubOne (y : X)
-    (hy : δ.dim y = δ.dim (genericPoint X)-1) : coheight y = 1 := by
-  have hneq : y ≠ genericPoint X := by
-    intro he
-    rw [he] at hy
-    omega
-  have hle : y ≤ genericPoint X := Scheme.le_iff_specializes.mpr
-    ((genericPoint_spec X).specializes (Set.mem_univ y))
-  have hlt : y < genericPoint X := lt_of_le_not_ge hle
-    (fun h => hneq ((Scheme.le_iff_specializes.mp h).antisymm (Scheme.le_iff_specializes.mp hle)).eq)
-  have hlow := Order.coheight_add_one_le hlt
-  rw [generic_coheight_zero,zero_add] at hlow
-  refine le_antisymm ?_ hlow
-  apply Order.coheight_le_coe_iff.mpr
-  intro z hz
-  have hgen : z = genericPoint X := by
-    by_contra h
-    have H := δ.dim_lt_generic z h
-    have H' := δ.strictMono hz
-    omega
-  rw [hgen,generic_coheight_zero]
-  norm_num
 
 variable (hUF : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x))
 
@@ -70,7 +46,9 @@ theorem picardChowHom_surjective : Function.Surjective (picardChowHom δ) := by
   have ha : a.val ∈ H := cycle_mem_of_pointBasisOne H a.val (by
     intro y hy
     have hdy := (mem_degreeCycles δ p a.val).mp a.prop y hy
-    have hy1 := coheight_of_topSubOne δ y hdy
+    have hy1 : coheight y = 1 := ChowPush.coheight_one_of_dimension_step δ (by
+      dsimp [p] at hdy
+      omega)
     let M := primeDivisorIdealModule y
     let L : SiteLineBundle X.sheaf := ⟨M,(locallyInhabited_frame_iff_scheme M).2
       (primeDivisorIdeal_rankOne hUF y hy1)⟩

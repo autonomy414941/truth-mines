@@ -93,7 +93,7 @@ theorem affineUnit_of_ord_zero (hn : ∀ x : X, IsIntegrallyClosed (X.presheaf.s
   let K := X.functionField
   letI : IsFractionRing R K := functionField_isFractionRing_of_isAffineOpen X U hU
   letI : IsNoetherianRing R := IsLocallyNoetherian.component_noetherian ⟨U,hU⟩
-  letI : IsIntegrallyClosed R := affineNormal_of_stalkNormal hU hn
+  letI : IsIntegrallyClosed R := affineNormal_of_stalkNormal hU (fun x _ => hn x)
   have H (P : PrimeSpectrum R) (hP : P.asIdeal.height = 1) :
       q ∈ stalkRationalUnits X (hU.fromSpec P) := by
     have hx : coheight (hU.fromSpec P) = 1 := (affinePrime_height U hU P).symm.trans hP

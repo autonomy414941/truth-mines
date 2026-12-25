@@ -58,7 +58,7 @@ variable [IsIntegral Y] [AlgebraicGeometry.IsNoetherian Y]
 variable (δ : CycleDimensionFunction Y)
 variable (hUF : ∀ y : Y, UniqueFactorizationMonoid (Y.presheaf.stalk y))
 
-/-- Actual geometric (H^2(1)) cycle class on the integral Chow group
+/-- Actual geometric H²(1) cycle class on the integral Chow group
 in codimension one; rational equivalence is already quotiented out. -/
 def geometricChowChern : TopMinusOneChow δ →+ geometricTateInvariants K Ω f l 2 1 :=
   (geometricPicardChern K Ω l f).comp (picardChowAddEquiv δ hUF).symm.toAddMonoidHom
@@ -72,8 +72,8 @@ theorem geometricChowChern_lineBundle (M : SiteLineBundle Y.sheaf) :
   rw [AddEquiv.symm_apply_apply]
   rfl
 
-/-- Rational cycle class (CH^1(Y)_{mathbb Q}	o
-H^2(Y_{overline K},mathbb Q_l(1))^{G_K}) on the native groups.
+/-- Rational codimension-one cycle class into the geometric degree-two
+Tate-twisted Galois invariants, with rational scalar restriction.
 No descent to numerical equivalence or surjectivity is assumed. -/
 def rationalGeometricChowChern :
     RationalChowGroup δ (δ.dim (genericPoint Y)-1) →ₗ[ℚ]

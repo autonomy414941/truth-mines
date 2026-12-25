@@ -39,7 +39,7 @@ theorem affineRegular_of_ord_nonneg (hn : ∀ x : X, IsIntegrallyClosed (X.presh
   let K := X.functionField
   letI : IsFractionRing R K := functionField_isFractionRing_of_isAffineOpen X U hU
   letI : IsNoetherianRing R := IsLocallyNoetherian.component_noetherian ⟨U,hU⟩
-  letI : IsIntegrallyClosed R := affineNormal_of_stalkNormal hU hn
+  letI : IsIntegrallyClosed R := affineNormal_of_stalkNormal hU (fun x _ => hn x)
   apply (mem_range_iff_height_one R K q).2
   intro P hP
   have hx : coheight (hU.fromSpec P) = 1 := (affinePrime_height U hU P).symm.trans hP

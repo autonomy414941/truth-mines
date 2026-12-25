@@ -35,7 +35,7 @@ theorem chowKummerChern_lineBundle (M : SiteLineBundle X.sheaf) :
     (chowAddEquivEtaleH1 δ hUF (lineBundleChowClass δ _)) = _
   rw [chowAddEquivEtaleH1_lineBundle]
 
-/-- The kernel is exactly the subgroup of (n)-divisible divisor classes. -/
+/-- The kernel is exactly the subgroup of n-fold multiples of divisor classes. -/
 theorem chowKummerChern_eq_zero_iff (c : TopMinusOneChow δ) :
     chowKummerChern δ hUF n hu c = 0 ↔
       ∃ b : TopMinusOneChow δ, n • b = c := by
@@ -53,7 +53,7 @@ theorem chowKummerChern_eq_zero_iff (c : TopMinusOneChow δ) :
     exact congrArg (fun f ↦ f.hom (E b))
       ((Sheaf.H.longSequence_exact h 1 2 rfl).zero 1)
 
-/-- Kummer's injective cycle class (CH^1(X)/n hookrightarrow H^2(X,mu_n)). -/
+/-- Kummer's injective cycle class CH¹(X)/n ↪ H²(X, μₙ). -/
 def chowKummerMod :
     TopMinusOneChow δ ⧸ (nsmulAddMonoidHom n).range →+ (muSheaf X n).H 2 :=
   QuotientAddGroup.lift _ (chowKummerChern δ hUF n hu) (by
