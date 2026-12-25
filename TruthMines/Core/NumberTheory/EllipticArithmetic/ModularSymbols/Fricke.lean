@@ -144,6 +144,16 @@ theorem weightTwoFricke_mk (N : ℕ) [NeZero N] (x : CuspDegreeZero) :
   unfold weightTwoFricke
   rfl
 
+theorem weightTwoFricke_edge (N : ℕ) [NeZero N] (x y : ManinCusps) :
+    weightTwoFricke N (weightTwoCuspEdge N x y) =
+      weightTwoCuspEdge N (rationalCuspTranslate (ratGL (frickeMatrix N) (frickeMatrix_det_ne N)) x)
+        (rationalCuspTranslate (ratGL (frickeMatrix N) (frickeMatrix_det_ne N)) y) := by
+  change weightTwoFricke N (cuspQ N (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
+  rw [weightTwoFricke_mk]
+  unfold matrixAct
+  rw [rationalDegreeZeroRep_edge, weightTwoCuspEdge_eq_mk]
+  rfl
+
 /-- A left factor in the level subgroup does not change the Fricke
 output on coinvariants, so one may use a cusp-adapted representative. -/
 theorem weightTwoFricke_mk_left (N : ℕ) [NeZero N] (g : SL(2,ℤ)) (hg : g ∈ Gamma0 N)
