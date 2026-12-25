@@ -325,4 +325,3 @@ theorem exceptional_cartesian : IsPullback (exceptionalEmbedding I) (exceptional
   · simp
 
 end TruthMines.Core.AlgebraicGeometry.Blowup
-
