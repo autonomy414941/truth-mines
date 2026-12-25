@@ -189,7 +189,7 @@ def factorHomologyIso (i : ZMod 2) :
   have hIso : IsIso (HomologicalComplex.homologyMap S.g i) := isIso_of_mono_of_epi _
   exact @asIso _ _ _ _ (HomologicalComplex.homologyMap S.g i) hIso
 
-private theorem finite_exact_middle {S : ShortComplex (ModuleCat.{v} R)} (h : S.Exact)
+theorem finite_exact_middle {S : ShortComplex (ModuleCat.{v} R)} (h : S.Exact)
     (h1 : IsFiniteLength R S.X₁) (h3 : IsFiniteLength R S.X₃) : IsFiniteLength R S.X₂ := by
   have a := h1.of_surjective S.f.hom.surjective_rangeRestrict
   have b := h3.of_injective S.g.hom.range.injective_subtype
