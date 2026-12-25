@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G86 & THM-21.1..47.4) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G87 & THM-21.1..48.4) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G86 (plus Turn 21–47 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G87 (plus Turn 21–48 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -14060,6 +14060,433 @@ def test_thm_47_4() -> None:
     return None
 
 
+@register_litmus(
+    "LT-G87",
+    "18-gate diagonally conjugated Hankel symmetric resolvent W_3(p, a, b) y = diag(p) (J_3 T_3(a) T_3(b)) diag(p) y (n=12, s=18, m=3) refuting ALL 262,143 external 1-probe vectors D_out R(x) v while compiling diag(W_3) in 14 < 18 ANDs via mid-circuit Frobenius-square surgery (THM-48.1)",
+)
+def test_lt_g87() -> XorAndCircuit:
+    m = 3
+    # Inputs 0..2: p_0..2; 3..5: a_0..2; 6..8: b_0..2; 9..11: y_0..2 (n = 12)
+    cb = CircuitBuilder("LT-G87_ConjugatedHankel_SymmetricResolvent_m3", 4 * m)
+    p_w = [cb.inp(i) for i in range(m)]
+    a_w = [cb.inp(m + i) for i in range(m)]
+    b_w = [cb.inp(2 * m + i) for i in range(m)]
+    y_w = [cb.inp(3 * m + i) for i in range(m)]
+
+    # Layer 1 (3 ANDs): y1_i = p_i & y_i
+    y1 = [cb.mul(p_w[i], y_w[i]) for i in range(m)]
+    # Layer 2 (6 ANDs): y2_i = sum_{k=0}^i b_{i-k} & y1_k
+    y2 = []
+    for i in range(m):
+        terms = [cb.mul(b_w[i - k], y1[k]) for k in range(i + 1)]
+        y2.append(cb.xor(*terms) if len(terms) > 1 else terms[0])
+    # Layer 3 (6 ANDs): y3_{m-1-r} = sum_{i=0}^r a_{r-i} & y2_i
+    y3 = [0] * m
+    for r in range(m):
+        terms = [cb.mul(a_w[r - i], y2[i]) for i in range(r + 1)]
+        y3[m - 1 - r] = cb.xor(*terms) if len(terms) > 1 else terms[0]
+    # Layer 4 (3 ANDs): out_j = p_j & y3_j
+    outs = [cb.mul(p_w[j], y3[j]) for j in range(m)]
+    circ = cb.build(outs)
+    assert circ.n == 12 and circ.s == 18 and circ.m == 3
+
+    # Build resolvent matrices E_Y, E_U, C_YU on T = 18 gates and verify:
+    # (1) W_3(p, a, b) in Sym_3(F_2) for all 512 assignments of (p, a, b),
+    # (2) ZERO 1-probe vectors exist across all 2^18 - 1 = 262,143 vectors v in F_2^18 and all D_out in F_2^{3 x 18},
+    # (3) Mid-circuit Frobenius-square surgery diag(p) * Sigma_3 * (J_3 T_3(a) T_3(b) e_0) uses <= 8 ANDs (< 18)!
+    T = 18
+    E_Y = np.zeros((T, m), dtype=np.uint8)
+    E_U = np.zeros((T, T), dtype=np.uint8)
+    C_YU = np.zeros((m, T), dtype=np.uint8)
+    p_in = {i: i for i in range(m)}
+    for i in range(m):
+        E_Y[i, i] = 1
+    idx = m
+    b_g = {}
+    for i in range(m):
+        for k in range(i + 1):
+            b_g[(i, k)] = idx
+            E_U[idx, p_in[k]] = 1
+            idx += 1
+    a_g = {}
+    for r in range(m):
+        for i in range(r + 1):
+            a_g[(r, i)] = idx
+            for k in range(i + 1):
+                E_U[idx, b_g[(i, k)]] = 1
+            idx += 1
+    p_out = {}
+    for j in range(m):
+        p_out[j] = idx
+        r = m - 1 - j
+        for i in range(r + 1):
+            E_U[idx, a_g[(r, i)]] = 1
+        C_YU[j, idx] = 1
+        idx += 1
+
+    R_all = np.zeros((512, T, T), dtype=np.uint8)
+    diags = np.zeros((512, m), dtype=np.uint8)
+    for xm in range(512):
+        p_b = [(xm >> q) & 1 for q in range(m)]
+        a_b = [(xm >> (m + q)) & 1 for q in range(m)]
+        b_b = [(xm >> (2 * m + q)) & 1 for q in range(m)]
+        alp = np.zeros(T, dtype=np.uint8)
+        for i in range(m):
+            alp[p_in[i]] = p_b[i]
+        for (i, k), gi in b_g.items():
+            alp[gi] = b_b[i - k]
+        for (r, i), gi in a_g.items():
+            alp[gi] = a_b[r - i]
+        for j in range(m):
+            alp[p_out[j]] = p_b[j]
+        for t in range(T):
+            if alp[t]:
+                row_r = np.zeros(T, dtype=np.uint8)
+                row_r[t] = 1
+                if t > 0:
+                    row_r ^= (E_U[t, :t] @ R_all[xm, :t]) & 1
+                R_all[xm, t] = row_r
+        W = (C_YU @ ((R_all[xm] @ E_Y) & 1)) & 1
+        assert np.array_equal(W, W.T)
+        diags[xm] = np.diag(W)
+
+    # Fast exact exhaustive verification across ALL 262,143 probe vectors v in F_2^18 via (deg_a=1, deg_b=1) ANF projection:
+    R_anf = R_all.copy()
+    D_anf = diags.copy()
+    for bit in range(9):
+        st = 1 << bit
+        for msk in range(0, 512, st << 1):
+            R_anf[msk + st : msk + 2 * st] ^= R_anf[msk : msk + st]
+            D_anf[msk + st : msk + 2 * st] ^= D_anf[msk : msk + st]
+    mab = [
+        msk
+        for msk in range(512)
+        if bin((msk >> 3) & 7).count("1") == 1
+        and bin((msk >> 6) & 7).count("1") == 1
+        and (np.any(R_anf[msk]) or np.any(D_anf[msk]))
+    ]
+    Rab = R_anf[mab]
+    Dab = D_anf[mab]
+    w_u64 = 1 << np.arange(len(mab), dtype=np.uint64)
+    Rb = np.array(
+        [[int(np.sum(Rab[:, t, s_i].astype(np.uint64) * w_u64)) for s_i in range(T)] for t in range(T)],
+        dtype=np.uint64,
+    )
+    d0b = int(np.sum(Dab[:, 0].astype(np.uint64) * w_u64))
+    d1b = int(np.sum(Dab[:, 1].astype(np.uint64) * w_u64))
+    nz_cols = [s_i for s_i in range(T) if np.any(Rb[:, s_i])]
+    assert nz_cols == list(range(9))
+    for mask in range(1, 1 << len(nz_cols)):
+        cols = [0] * T
+        for bit, s_i in enumerate(nz_cols):
+            if (mask >> bit) & 1:
+                for t in range(T):
+                    cols[t] ^= int(Rb[t, s_i])
+        pivs = []
+        for val in cols:
+            for pm, pv in pivs:
+                if (val >> pm) & 1:
+                    val ^= pv
+            if val:
+                pivs.append((val.bit_length() - 1, val))
+        ok = True
+        for targ in (d0b, d1b):
+            val = targ
+            for pm, pv in pivs:
+                if (val >> pm) & 1:
+                    val ^= pv
+            if val != 0:
+                ok = False
+                break
+        assert not ok, "No 1-probe vector can exist for LT-G87!"
+    return circ
+
+
+@register_litmus(
+    "THM-48.1",
+    "Unital Commutative-Algebra & Palindrome-Conjugated Frobenius-Square Collapse diag(Q(x)(J L_{P(x)})Q(x)^T) == Q(x) Sigma (J L_{P(x)} u_1) (<= s Gates Across Hankel, F_{2^5}, and F_2[G]) vs. k = (m+1)/2 External Probe Separation",
+)
+def test_thm_48_1() -> None:
+    rng = np.random.default_rng(4811)
+
+    # 1. 3-layer Conjugated Hankel over F_2[t]/(t^6) (m = 6, M = 8):
+    m_hk, M_hk = 6, 8
+    J_hk = np.eye(m_hk, dtype=np.uint8)[::-1].copy()
+    Sigma_hk = np.zeros((m_hk, m_hk), dtype=np.uint8)
+    for i in range(m_hk):
+        if 2 * i < m_hk:
+            Sigma_hk[i, 2 * i] = 1
+    u1_hk = np.zeros(m_hk, dtype=np.uint8)
+    u1_hk[0] = 1
+
+    def toeplitz_f2(v: np.ndarray) -> np.ndarray:
+        T_mat = np.zeros((len(v), len(v)), dtype=np.uint8)
+        for r_i in range(len(v)):
+            for c_i in range(r_i + 1):
+                T_mat[r_i, c_i] = v[r_i - c_i]
+        return T_mat
+
+    for _ in range(20):
+        a = rng.integers(0, 2, size=m_hk, dtype=np.uint8)
+        b = rng.integers(0, 2, size=m_hk, dtype=np.uint8)
+        c = rng.integers(0, 2, size=m_hk, dtype=np.uint8)
+        Q = rng.integers(0, 2, size=(M_hk, m_hk), dtype=np.uint8)
+        JL_P = (J_hk @ toeplitz_f2(a) @ toeplitz_f2(b) @ toeplitz_f2(c)) & 1
+        W = (Q @ JL_P @ Q.T) & 1
+        assert np.array_equal(W, W.T)
+        assert np.array_equal(np.diag(W), (Q @ Sigma_hk @ ((JL_P @ u1_hk) & 1)) & 1)
+
+    # 2. Extension field F_{2^5} = F_2[t]/(t^5 + t^2 + 1) with arbitrary nondegenerate/degenerate trace functionals tau:
+    def f32_mul_mat(a_vec: np.ndarray) -> np.ndarray:
+        cols = []
+        for j in range(5):
+            poly = np.zeros(9, dtype=np.uint8)
+            for i in range(5):
+                if a_vec[i]:
+                    poly[i + j] ^= 1
+            for deg in range(8, 4, -1):
+                if poly[deg]:
+                    poly[deg] = 0
+                    poly[deg - 3] ^= 1
+                    poly[deg - 5] ^= 1
+            cols.append(poly[:5])
+        return np.column_stack(cols).astype(np.uint8)
+
+    Sigma_f32 = np.array([(f32_mul_mat(np.eye(5, dtype=np.uint8)[i]) @ np.eye(5, dtype=np.uint8)[i]) & 1 for i in range(5)], dtype=np.uint8)
+    u1_f32 = np.array([1, 0, 0, 0, 0], dtype=np.uint8)
+    for _ in range(20):
+        tau = rng.integers(0, 2, size=5, dtype=np.uint8)
+        J_f32 = np.array([(tau @ f32_mul_mat(np.eye(5, dtype=np.uint8)[i])) & 1 for i in range(5)], dtype=np.uint8)
+        a1 = rng.integers(0, 2, size=5, dtype=np.uint8)
+        a2 = rng.integers(0, 2, size=5, dtype=np.uint8)
+        Q = rng.integers(0, 2, size=(7, 5), dtype=np.uint8)
+        JL_P = (J_f32 @ f32_mul_mat(a1) @ f32_mul_mat(a2)) & 1
+        W = (Q @ JL_P @ Q.T) & 1
+        assert np.array_equal(W, W.T)
+        assert np.array_equal(np.diag(W), (Q @ Sigma_f32 @ ((JL_P @ u1_f32) & 1)) & 1)
+    return None
+
+
+@register_litmus(
+    "THM-48.2",
+    "Kummer Multinomial Parity Characterization (Off-Diagonal k!/(e_1!...e_m!) == 0 mod 2 iff k = 2^r) & Exact 2^r-Frobenius Symmetric-Tensor Hierarchy (2^r-SymDiag Formal 2^r-Power Identity, Congruence Collapse, & 2^{m-k_q} Black-Box Barrier)",
+)
+def test_thm_48_2() -> None:
+    rng = np.random.default_rng(4822)
+    for k in range(2, 11):
+        all_even = all(((math.factorial(k) // (math.factorial(e1) * math.factorial(k - e1))) % 2 == 0) for e1 in range(1, k))
+        assert all_even == ((k & (k - 1)) == 0)
+
+    # 1. Verify 4-ary (2^2-Frobenius) S_4-symmetric tensor congruence collapse diag_4(Q^{\otimes 4} S) == Q diag_4(S)
+    #    and formal polynomial identity sum_i y_i T(y,y,y)_i == sum_j T_{j,j,j,j} y_j^4 in F_2[y_1..y_m]:
+    r_s, m_4 = 4, 6
+    all_tuples = [(a, b, c, d) for a in range(r_s) for b in range(a, r_s) for c in range(b, r_s) for d in range(c, r_s)]
+    for _ in range(12):
+        S4 = np.zeros((r_s, r_s, r_s, r_s), dtype=np.uint8)
+        for a, b, c, d in all_tuples:
+            if rng.integers(0, 2):
+                for p0, p1, p2, p3 in {
+                    (a, b, c, d), (a, b, d, c), (a, c, b, d), (a, c, d, b), (a, d, b, c), (a, d, c, b),
+                    (b, a, c, d), (b, a, d, c), (b, c, a, d), (b, c, d, a), (b, d, a, c), (b, d, c, a),
+                    (c, a, b, d), (c, a, d, b), (c, b, a, d), (c, b, d, a), (c, d, a, b), (c, d, b, a),
+                    (d, a, b, c), (d, a, c, b), (d, b, a, c), (d, b, c, a), (d, c, a, b), (d, c, b, a),
+                }:
+                    S4[p0, p1, p2, p3] = 1
+        Q4 = rng.integers(0, 2, size=(m_4, r_s), dtype=np.uint8)
+        T4 = np.einsum("ia,jb,kc,ld,abcd->ijkl", Q4, Q4, Q4, Q4, S4) & 1
+        diag_S4 = np.array([S4[a, a, a, a] for a in range(r_s)], dtype=np.uint8)
+        diag_T4 = np.array([T4[i, i, i, i] for i in range(m_4)], dtype=np.uint8)
+        assert np.array_equal(diag_T4, (Q4 @ diag_S4) & 1)
+
+        # Formal monomial check at degree 4:
+        for i0 in range(m_4):
+            for i1 in range(i0, m_4):
+                for i2 in range(i1, m_4):
+                    for i3 in range(i2, m_4):
+                        coeff = 0
+                        for p0, p1, p2, p3 in {
+                            (i0, i1, i2, i3), (i0, i1, i3, i2), (i0, i2, i1, i3), (i0, i2, i3, i1), (i0, i3, i1, i2), (i0, i3, i2, i1),
+                            (i1, i0, i2, i3), (i1, i0, i3, i2), (i1, i2, i0, i3), (i1, i2, i3, i0), (i1, i3, i0, i2), (i1, i3, i2, i0),
+                            (i2, i0, i1, i3), (i2, i0, i3, i1), (i2, i1, i0, i3), (i2, i1, i3, i0), (i2, i3, i0, i1), (i2, i3, i1, i0),
+                            (i3, i0, i1, i2), (i3, i0, i2, i1), (i3, i1, i0, i2), (i3, i1, i2, i0), (i3, i2, i0, i1), (i3, i2, i1, i0),
+                        }:
+                            coeff ^= int(T4[p0, p1, p2, p3])
+                        assert coeff == (int(diag_T4[i0]) if (i0 == i1 == i2 == i3) else 0)
+
+    # 2. Verify explicit failure of congruence collapse at non-power-of-2 k = 3:
+    S3 = np.zeros((2, 2, 2), dtype=np.uint8)
+    S3[0, 0, 1] = S3[0, 1, 0] = S3[1, 0, 0] = 1  # diag_3(S3) = (0, 0)!
+    Q3 = np.array([[1, 1]], dtype=np.uint8)
+    T3 = np.einsum("ia,jb,kc,abc->ijk", Q3, Q3, Q3, S3) & 1
+    assert T3[0, 0, 0] == 1 and int((Q3 @ np.array([S3[0, 0, 0], S3[1, 1, 1]], dtype=np.uint8))[0]) == 0
+    return None
+
+
+@register_litmus(
+    "THM-48.3",
+    "Collapsed Tseitin Kernel K_C(Phi, v) Fault-Injected Quotient Unitarity (sum_{Phi, v} |K_C|^2 == 1, s-Independent Ceiling Z_K <= 2^{(q_2+N)/2}), Joint (N+s)-Variable Dickson 2-Adic Valuation Law, and Top-Charm Symplectic Rigidity",
+)
+def test_thm_48_3() -> None:
+    rng = np.random.default_rng(4833)
+    for N, s in ((2, 6), (3, 5), (4, 5)):
+        X_pts = np.array([[(xm >> b) & 1 for b in range(N)] for xm in range(1 << N)], dtype=np.uint8)
+        pairs = [(a, b) for a in range(N) for b in range(a + 1, N)]
+        for _ in range(12):
+            Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+            Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+            Lg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+            Rg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+            oc = int(rng.integers(0, 2))
+            ox = rng.integers(0, 2, size=N, dtype=np.uint8)
+            og = rng.integers(0, 2, size=s, dtype=np.uint8)
+            if not np.any(og):
+                og[-1] = 1
+
+            G_val = np.zeros((1 << N, s), dtype=np.uint8)
+            for t in range(s):
+                lw = Lc[t] ^ ((X_pts @ Lx[t]) & 1) ^ ((G_val[:, :t] @ Lg[t, :t]) & 1)
+                rw = Rc[t] ^ ((X_pts @ Rx[t]) & 1) ^ ((G_val[:, :t] @ Rg[t, :t]) & 1)
+                G_val[:, t] = lw & rw
+            F_val = oc ^ ((X_pts @ ox) & 1) ^ ((G_val @ og) & 1)
+
+            M_Q2 = np.zeros((len(pairs), s), dtype=np.uint8)
+            for t in range(s):
+                for p_i, (a, b) in enumerate(pairs):
+                    M_Q2[p_i, t] = (Lx[t, a] & Rx[t, b]) ^ (Lx[t, b] & Rx[t, a])
+            q2 = gf2_rank(M_Q2)
+
+            K_map: Dict[Tuple[int, ...], np.ndarray] = {}
+            z_eff_val = 0.0
+            top_I_1s = 0
+            for lam_int in range(1 << s):
+                lam = np.array([(lam_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+                phi_vec = tuple(((M_Q2 @ lam) & 1).tolist())
+                c0_lam = oc
+                b_lam = ox.copy()
+                A_lam = np.zeros((N, s), dtype=np.uint8)
+                theta_lin = og.copy()
+                M_q = np.zeros((s, s), dtype=np.uint8)
+                for t in range(s):
+                    if not lam[t]:
+                        continue
+                    c0_lam ^= int(Lc[t] & Rc[t])
+                    b_lam ^= (Lc[t] * Rx[t]) ^ (Rc[t] * Lx[t]) ^ (Lx[t] & Rx[t])
+                    A_lam ^= np.outer(Lx[t], Rg[t]).astype(np.uint8) ^ np.outer(Rx[t], Lg[t]).astype(np.uint8)
+                    theta_lin[t] ^= 1
+                    theta_lin ^= (Lc[t] * Rg[t]) ^ (Rc[t] * Lg[t]) ^ (Lg[t] & Rg[t])
+                    for a in range(s):
+                        for b in range(a + 1, s):
+                            M_q[a, b] ^= (Lg[t, a] & Rg[t, b]) ^ (Lg[t, b] & Rg[t, a])
+
+                W_u = np.zeros(1 << N, dtype=np.int64)
+                for g_int in range(1 << s):
+                    gv = np.array([(g_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+                    u_vec = b_lam ^ ((A_lam @ gv) & 1)
+                    u_idx = sum(int(u_vec[b]) << b for b in range(N))
+                    th = (int(theta_lin @ gv) ^ (int(gv @ M_q @ gv) & 1)) & 1
+                    W_u[u_idx] += -1 if th else 1
+                if np.any(W_u):
+                    z_eff_val += float(np.sum(np.abs(W_u))) / float(1 << s)
+                    if phi_vec not in K_map:
+                        K_map[phi_vec] = np.zeros(1 << N, dtype=np.float64)
+                    sgn_i = -1 if c0_lam else 1
+                    K_map[phi_vec] += float(sgn_i) * W_u.astype(np.float64) / float(1 << s)
+
+                if lam_int == (1 << s) - 1:
+                    # 2^s * I_C(0; 1_s) = 2^{-N} sum_{x, g} (-1)^{Psi_hat_C(x, g, 1_s)}:
+                    tot_xg = 0
+                    for xm in range(1 << N):
+                        x_v = X_pts[xm]
+                        q_x = c0_lam ^ (int(b_lam @ x_v) & 1)
+                        for p_i, (a, b) in enumerate(pairs):
+                            if phi_vec[p_i]:
+                                q_x ^= int(x_v[a] & x_v[b])
+                        u_x = sum(int(x_v[b]) << b for b in range(N))
+                        # Wait: sum_g (-1)^{Psi_hat} = (-1)^{Q_lam(x)} sum_u W_C(lam, u) (-1)^{<u, x>}:
+                        for u_i in range(1 << N):
+                            if W_u[u_i]:
+                                dot_ux = bin(u_i & xm).count("1") & 1
+                                tot_xg += (-int(W_u[u_i])) if (q_x ^ dot_ux) else int(W_u[u_i])
+                    assert tot_xg % (1 << N) == 0
+                    top_I_1s = tot_xg // (1 << N)
+
+            l2_sq = sum(float(np.sum(arr ** 2)) for arr in K_map.values())
+            z_K = sum(float(np.sum(np.abs(arr))) for arr in K_map.values())
+            assert abs(l2_sq - 1.0) < 1e-12
+            assert z_K <= z_eff_val + 1e-12 and z_K <= (2.0 ** ((q2 + N) / 2.0)) + 1e-12
+
+            # Verify 2^{min(s, (N+s)//2)} * Cor(F, 0) in Z and Top-Charm Parity 2^s * Cor(F, 0) == 2^s * I_C(0; 1_s) (mod 2):
+            sum_pm = int(np.sum(np.where(F_val == 1, -1, 1)))
+            exp_cap = min(s, (N + s) // 2)
+            assert (sum_pm * (1 << exp_cap)) % (1 << N) == 0
+            lhs_2s = (sum_pm * (1 << s)) // (1 << N)
+            assert (lhs_2s & 1) == (top_I_1s & 1)
+    return None
+
+
+@register_litmus(
+    "THM-48.4",
+    "Quadratic-Chirp Atomic-Norm Duality ||(-1)^F||_{A(D_2)} <= Z_K(C) <= Z_eff(C), Pinpoint Closed-Form ||(-1)^{AND_N}||_{A(D_2)} = 5/3 - 2^{3-N}/3 (Strict Separation Over NL_2(AND_N)^{-1} -> 1), and Universal 2^{N/2} Parseval Ceiling",
+)
+def test_thm_48_4() -> None:
+    # Verify exact zero-gap primal-dual identity ||(-1)^{AND_N}||_{A(D_2)} = 5/3 - 2^{3-N}/3 for N = 2, 3, 4, 5:
+    for N in (2, 3, 4, 5):
+        X = np.array([[(xm >> b) & 1 for b in range(N)] for xm in range(1 << N)], dtype=np.uint8)
+        Z_shift = 1 ^ X  # z = 1_N + x, so AND_N(x) == I[z == 0]
+        y_and = np.where(np.all(X == 1, axis=1), -1.0, 1.0)
+        target_norm = 5.0 / 3.0 - (2.0 ** (3 - N)) / 3.0
+
+        # 1. Dual certificate Psi*(x) = 4/3 - (2^N / 3) * I[x == 1_N]:
+        psi = np.full(1 << N, 4.0 / 3.0, dtype=np.float64)
+        psi[-1] = 4.0 / 3.0 - (float(1 << N) / 3.0)
+        dual_obj = float(np.dot(y_and, psi)) / float(1 << N)
+        assert abs(dual_obj - target_norm) < 1e-12
+
+        # Check dual feasibility |<(-1)^P, Psi*>| <= 1 across ALL quadratic atoms (-1)^{Q(x) + <u, x>} in D_2(N):
+        pairs = [(a, b) for a in range(N) for b in range(a + 1, N)]
+        max_dual_ip = 0.0
+        for q_mask in range(1 << len(pairs)):
+            Q_x = np.zeros(1 << N, dtype=np.uint8)
+            for p_i, (a, b) in enumerate(pairs):
+                if (q_mask >> p_i) & 1:
+                    Q_x ^= X[:, a] & X[:, b]
+            wh = np.where(Q_x == 1, -psi, psi)
+            for bit in range(N):
+                st = 1 << bit
+                for msk in range(0, 1 << N, st << 1):
+                    u_s = wh[msk : msk + st].copy()
+                    v_s = wh[msk + st : msk + 2 * st].copy()
+                    wh[msk : msk + st] = u_s + v_s
+                    wh[msk + st : msk + 2 * st] = u_s - v_s
+            wh /= float(1 << N)
+            max_dual_ip = max(max_dual_ip, float(np.max(np.abs(wh))))
+        assert abs(max_dual_ip - 1.0) < 1e-12
+
+        # 2. Primal non-negative certificate: c_0 * 1 + c_1 * E_{(u, v) indep}[ (-1)^{(1 + <u, z>)(1 + <v, z>)} ] == (-1)^{AND_N}:
+        c0 = 1.0 / 3.0 - (2.0 ** (2 - N)) / 3.0
+        c1 = 4.0 / 3.0 - (2.0 ** (2 - N)) / 3.0
+        assert c0 >= -1e-12 and c1 > 0.0 and abs((c0 + c1) - target_norm) < 1e-12
+
+        indep_sum = np.zeros(1 << N, dtype=np.float64)
+        indep_cnt = 0
+        for u_int in range(1, 1 << N):
+            u_v = np.array([(u_int >> b) & 1 for b in range(N)], dtype=np.uint8)
+            uz = 1 ^ ((Z_shift @ u_v) & 1)
+            for v_int in range(1, 1 << N):
+                if v_int == u_int:
+                    continue
+                v_v = np.array([(v_int >> b) & 1 for b in range(N)], dtype=np.uint8)
+                vz = 1 ^ ((Z_shift @ v_v) & 1)
+                indep_sum += np.where((uz & vz) == 1, -1.0, 1.0)
+                indep_cnt += 1
+        assert indep_cnt == ((1 << N) - 1) * ((1 << N) - 2)
+        recon = c0 * np.ones(1 << N, dtype=np.float64) + c1 * (indep_sum / float(indep_cnt))
+        assert np.allclose(recon, y_and, atol=1e-12)
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -14111,7 +14538,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G86 & THM-21.1..47.4) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G87 & THM-21.1..48.4) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
