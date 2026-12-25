@@ -12,23 +12,31 @@ variable {R S K : Type*} [CommRing R] [CommRing S] [IsDomain R] [IsDomain S]
   [IsDiscreteValuationRing R] [IsDiscreteValuationRing S] [Field K]
   [Algebra R K] [IsFractionRing R K] [Algebra S K] [IsFractionRing S K]
 
-/-- Changing the local-ring model inside a common fraction field transports
-the actual tame value by the induced residue-field isomorphism. -/
-theorem map_symbol_equiv (e : R ≃+* S)
-    (he : ∀ a : R, algebraMap R K a = algebraMap S K (e a)) (x y : Kˣ) :
-    Units.map (ResidueField.mapEquiv e).toMonoidHom (symbol R x y) = symbol S x y := by
-  have ho (z : Kˣ) : order S z = order R z :=
-    congrArg WithZero.log (order_fraction_map e (RingHom.id K) he (z : K))
-  have hc : crossPower S x y = crossPower R x y := by simp only [crossPower, ho]
+/-- Change both the DVR and its fraction-field model compatibly. This identifies
+the signed residue itself, including the residue-field map on its unit part. -/
+theorem map_symbol_models {L : Type*} [Field L] [Algebra S L] [IsFractionRing S L]
+    (e : R ≃+* S) (j : K →+* L)
+    (he : ∀ a : R, j (algebraMap R K a) = algebraMap S L (e a)) (x y : Kˣ) :
+    Units.map (ResidueField.mapEquiv e).toMonoidHom (symbol R x y) =
+      symbol S (Units.map j.toMonoidHom x) (Units.map j.toMonoidHom y) := by
+  let J := Units.map j.toMonoidHom
+  have ho (z : Kˣ) : order S (J z) = order R z :=
+    congrArg WithZero.log (order_fraction_map e j he (z : K))
+  have hc : crossPower S (J x) (J y) = J (crossPower R x y) := by
+    simp only [crossPower,ho,map_div,map_zpow]
   let u := localUnit R (crossPower R x y) (order_crossPower R x y)
-  let v := localUnit S (crossPower S x y) (order_crossPower S x y)
+  let v := localUnit S (crossPower S (J x) (J y)) (order_crossPower S _ _)
   have huv : Units.map e.toMonoidHom u = v := by
     apply Units.ext
-    apply IsFractionRing.injective S K
-    change algebraMap S K (e (u : R)) = algebraMap S K (v : S)
+    apply IsFractionRing.injective S L
+    change algebraMap S L (e (u : R)) = algebraMap S L (v : S)
     rw [← he]
-    exact ((congrArg Units.val (localUnit_map R (crossPower R x y) _)).trans
-      ((congrArg Units.val hc).symm.trans (congrArg Units.val (localUnit_map S (crossPower S x y) _)).symm))
+    have hu : algebraMap R K (u : R) = (crossPower R x y : Kˣ) :=
+      congrArg Units.val (localUnit_map R (crossPower R x y) _)
+    have hv : algebraMap S L (v : S) = (crossPower S (J x) (J y) : Lˣ) :=
+      congrArg Units.val (localUnit_map S (crossPower S (J x) (J y)) _)
+    rw [hu, hv,hc]
+    rfl
   have hres : Units.map (ResidueField.mapEquiv e).toMonoidHom (Units.map (residue R).toMonoidHom u) =
       Units.map (residue S).toMonoidHom v := by
     rw [← huv]
@@ -39,7 +47,13 @@ theorem map_symbol_equiv (e : R ≃+* S)
     simp
   change Units.map (ResidueField.mapEquiv e).toMonoidHom
     ((-1) ^ (order R x * order R y) * Units.map (residue R).toMonoidHom u) =
-    (-1) ^ (order S x * order S y) * Units.map (residue S).toMonoidHom v
+    (-1) ^ (order S (J x) * order S (J y)) * Units.map (residue S).toMonoidHom v
   rw [map_mul, map_zpow, hsign, hres, ho x, ho y]
+
+/-- The common fraction-field case. -/
+theorem map_symbol_equiv (e : R ≃+* S)
+    (he : ∀ a : R, algebraMap R K a = algebraMap S K (e a)) (x y : Kˣ) :
+    Units.map (ResidueField.mapEquiv e).toMonoidHom (symbol R x y) = symbol S x y := by
+  simpa using (map_symbol_models e (RingHom.id K) he x y)
 
 end TruthMines.Core.Geometry.EtaleMotives.DiscreteTame

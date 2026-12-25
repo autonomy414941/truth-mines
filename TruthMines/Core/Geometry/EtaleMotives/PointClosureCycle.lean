@@ -45,7 +45,7 @@ private theorem closure_generic_image (W : IntegralSubscheme X) :
   apply ((inseparable_iff_closure_eq).mpr ?_).eq
   rw [closure_generic_image,pointClosure_range]
 
-private theorem reducedSource_radical_ker (f : Z ⟶ X) [QuasiCompact f]
+theorem reducedSource_radical_ker (f : Z ⟶ X) [QuasiCompact f]
     [AlgebraicGeometry.IsReduced Z] : f.ker.radical = f.ker := by
   ext U : 2
   rw [Scheme.IdealSheafData.radical_ideal,Scheme.Hom.ker_apply,RingHom.ker_eq_comap_bot]
