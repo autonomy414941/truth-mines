@@ -692,5 +692,426 @@ theorem exists_smooth_of_ker_subextremalQShearCLM (b : ℝ) (hb : |b| < 1) (s : 
   exact ⟨f₁, f₂, g₀, xt 0, hev1, hev2, hevG, ho1, hw1, ho2, hw2,
     hx1, hx2, hxG, hxt_eq1 0, hxt_eq2 0, hxt_eqG 0, hxt_L 0⟩
 
+/-! ### 4. Coordinate-Free `SO(3)` Vector & Spin-2 Bochner Identities and Hodge Injectivity on `S²` -/
+
+lemma SmoothSphereFn.ext_of_eq_on_disk4 {g₁ g₂ : SmoothSphereFn}
+    (heq : ∀ (c : Bool), ∀ p ∈ stereoDisk2 4, g₁.chart c p = g₂.chart c p) :
+    g₁ = g₂ := by
+  ext c p
+  by_cases hp : normSq2 p < 4
+  · exact heq c p hp
+  · have hpos : 0 < normSq2 p := by linarith
+    have hne : normSq2 p ≠ 0 := ne_of_gt hpos
+    have htr_lt : normSq2 (stereoTransition2 p) < 4 := by
+      rw [normSq2_stereoTransition2 hne]
+      have hle : 1 / normSq2 p ≤ 1 / 4 := one_div_le_one_div_of_le (by norm_num) (not_lt.mp hp)
+      linarith
+    rw [← g₁.transition_bool c hne, ← g₂.transition_bool c hne]
+    exact heq (!c) (stereoTransition2 p) htr_lt
+
+/-- If all three `SO(3)` Killing derivatives `killL j f` vanish on `S²`, `f` is a global constant. -/
+lemma eq_const_of_killL_eq_zero (f : SmoothSphereFn) (hf : ∀ j : Fin 3, killL j f = 0) :
+    ∃ c₀ : ℝ, f = SmoothSphereFn.const c₀ := by
+  have hchart_const : ∀ (c : Bool) (p : Pt2), f.chart c p = f.chart c (0, 0) := by
+    intro c p
+    have hk0 : ∀ (j : Fin 3) (q : Pt2), killChart c j (f.chart c) q = 0 := fun j q => by
+      have h := congrFun (congrArg (fun g => g.chart c) (hf j)) q
+      simpa using h
+    have hpX : ∀ q : Pt2, pderivX (f.chart c) q = 0 := fun q => by
+      have h := (sum_killVec_mul_killChart (f.chart c) c q).1
+      simp only [hk0, mul_zero, Finset.sum_const_zero] at h
+      have hpos : (1 + normSq2 q) ^ 2 / 4 ≠ 0 :=
+        div_ne_zero (pow_ne_zero 2 (one_add_normSq2_ne_zero q)) (by norm_num)
+      exact (mul_eq_zero.mp h.symm).resolve_left hpos
+    have hpY : ∀ q : Pt2, pderivY (f.chart c) q = 0 := fun q => by
+      have h := (sum_killVec_mul_killChart (f.chart c) c q).2
+      simp only [hk0, mul_zero, Finset.sum_const_zero] at h
+      have hpos : (1 + normSq2 q) ^ 2 / 4 ≠ 0 :=
+        div_ne_zero (pow_ne_zero 2 (one_add_normSq2_ne_zero q)) (by norm_num)
+      exact (mul_eq_zero.mp h.symm).resolve_left hpos
+    have hfd0 : ∀ q ∈ (Set.univ : Set Pt2), fderivWithin ℝ (f.chart c) Set.univ q = 0 := by
+      intro q _
+      rw [fderivWithin_univ]
+      refine ContinuousLinearMap.ext fun v => ?_
+      rw [fderiv_pt2_apply, hpX q, hpY q]
+      simp
+    exact convex_univ.is_const_of_fderivWithin_eq_zero
+      (f.differentiable_chart c).differentiableOn hfd0 (Set.mem_univ p) (Set.mem_univ (0, 0))
+  refine ⟨f.chart true (0, 0), ?_⟩
+  have hmatch : f.chart false (0, 0) = f.chart true (0, 0) := by
+    have htr := f.transition (1, 0) (by simp [normSq2])
+    have hst : stereoTransition2 (1, 0) = (1, 0) := by ext <;> simp [stereoTransition2, normSq2]
+    rw [hst, hchart_const false (1, 0), hchart_const true (1, 0)] at htr
+    exact htr
+  ext c p
+  cases c
+  · simp [SmoothSphereFn.const, SmoothSphereFn.smul_chart, hchart_const false p, hmatch]
+  · simp [SmoothSphereFn.const, SmoothSphereFn.smul_chart, hchart_const true p]
+
+/-- A tangential vector field `V` (`∑_a ω_a V_a = 0`) with `killL k (V a) = 0` vanishes identically. -/
+lemma eq_zero_of_tangential_and_killL_eq_zero (V : Fin 3 → SmoothSphereFn)
+    (htan : ∑ a : Fin 3, SmoothSphereFn.sphereOmega a * V a = 0)
+    (hk : ∀ k a : Fin 3, killL k (V a) = 0) :
+    ∀ a : Fin 3, V a = 0 := by
+  choose c hc using fun a => eq_const_of_killL_eq_zero (V a) (fun k => hk k a)
+  have hev : ∀ p : Pt2,
+      (SmoothSphereFn.sphereOmega 0).chart true p * c 0 +
+      (SmoothSphereFn.sphereOmega 1).chart true p * c 1 +
+      (SmoothSphereFn.sphereOmega 2).chart true p * c 2 = 0 := fun p => by
+    have h := congrFun (congrArg (fun g => g.chart true) htan) p
+    simp only [Fin.sum_univ_three, hc, SmoothSphereFn.const, SmoothSphereFn.add_chart,
+      SmoothSphereFn.mul_chart, SmoothSphereFn.smul_chart, SmoothSphereFn.one_chart,
+      SmoothSphereFn.zero_chart, mul_one] at h
+    exact h
+  have h00 := hev (0, 0)
+  have h10 := hev (1, 0)
+  have h01 := hev (0, 1)
+  simp only [SmoothSphereFn.sphereOmega, poleSign, normSq2] at h00 h10 h01
+  norm_num at h00 h10 h01
+  intro a
+  rw [hc a]
+  fin_cases a <;> (ext ch p; simp [SmoothSphereFn.const, SmoothSphereFn.smul_chart, h00, h10, h01])
+
+/-- **Coordinate-Free `SO(3)` Vector Bochner Identity on `S²`**:
+For every tangential smooth vector field `V : Fin 3 → SmoothSphereFn` (`∑_a ω_a V_a = 0`),
+`∫ (∑_a L_a V_a)² + ∫ (∑_a D_a V_a)² = ∑_{k, a} ∫ (L_k V_a)²`. -/
+theorem sphereIntegral_div_sq_add_curl_sq_of_tangential (V : Fin 3 → SmoothSphereFn)
+    (htan : ∑ a : Fin 3, SmoothSphereFn.sphereOmega a * V a = 0) :
+    sphereIntegral ((∑ a : Fin 3, killL a (V a)) * (∑ a : Fin 3, killL a (V a))) +
+      sphereIntegral ((∑ a : Fin 3, tangentialGradL a (V a)) *
+        (∑ a : Fin 3, tangentialGradL a (V a))) =
+    ∑ k : Fin 3, ∑ a : Fin 3, sphereIntegral (killL k (V a) * killL k (V a)) := by
+  -- Step 1: Integrate `∫ (L_a V_a)(L_b V_b)` by parts twice using `[L_a, L_b] = -ε_{abc} L_c`:
+  have hibp_pair : ∀ (a b : Fin 3),
+      sphereIntegral (killL a (V a) * killL b (V b)) =
+        sphereIntegral (killL b (V a) * killL a (V b)) -
+          sphereIntegral (V a * (killL a (killL b (V b)) - killL b (killL a (V b)))) := by
+    intro a b
+    have h1 := sphereIntegral_killL_mul a (killL b (V b)) (V a)
+    have h2 := sphereIntegral_killL_mul b (V a) (killL a (V b))
+    rw [mul_comm (killL a (killL b (V b))) (V a), mul_comm (killL b (V b)) (killL a (V a))] at h1
+    have hsplit : V a * killL a (killL b (V b)) =
+        V a * killL b (killL a (V b)) + V a * (killL a (killL b (V b)) - killL b (killL a (V b))) := by
+      ring
+    have hlin := map_add sphereIntegralLM (V a * killL b (killL a (V b)))
+      (V a * (killL a (killL b (V b)) - killL b (killL a (V b))))
+    simp only [sphereIntegralLM_apply] at hlin
+    rw [hsplit] at h1
+    linarith
+  have hneg_int : ∀ g : SmoothSphereFn, sphereIntegral (-g) = -sphereIntegral g :=
+    map_neg sphereIntegralLM
+  have hdiv_ibp :
+      sphereIntegral ((∑ a : Fin 3, killL a (V a)) * (∑ b : Fin 3, killL b (V b))) =
+        sphereIntegral
+          ((∑ a : Fin 3, ∑ b : Fin 3, killL b (V a) * killL a (V b)) +
+           ((V 0 * killL 2 (V 1) - V 1 * killL 2 (V 0)) +
+            (V 1 * killL 0 (V 2) - V 2 * killL 0 (V 1)) +
+            (V 2 * killL 1 (V 0) - V 0 * killL 1 (V 2)))) := by
+    have hexp_l : (∑ a : Fin 3, killL a (V a)) * (∑ b : Fin 3, killL b (V b)) =
+        ∑ a : Fin 3, ∑ b : Fin 3, killL a (V a) * killL b (V b) := by
+      simp only [Fin.sum_univ_three]; ring
+    rw [hexp_l]
+    change sphereIntegralLM _ = sphereIntegralLM _
+    rw [map_sum]; simp_rw [map_sum]
+    rw [map_add, map_sum]; simp_rw [map_sum]
+    simp only [Fin.sum_univ_three, sphereIntegralLM_apply,
+      hibp_pair 0 1, hibp_pair 1 0, hibp_pair 1 2, hibp_pair 2 1, hibp_pair 2 0, hibp_pair 0 2,
+      killL_comm_01, killL_comm_12, killL_comm_20]
+    have c10 : killL 1 (killL 0 (V 0)) - killL 0 (killL 1 (V 0)) = killL 2 (V 0) := by
+      rw [← neg_sub, killL_comm_01, neg_neg]
+    have c21 : killL 2 (killL 1 (V 1)) - killL 1 (killL 2 (V 1)) = killL 0 (V 1) := by
+      rw [← neg_sub, killL_comm_12, neg_neg]
+    have c02 : killL 0 (killL 2 (V 2)) - killL 2 (killL 0 (V 2)) = killL 1 (V 2) := by
+      rw [← neg_sub, killL_comm_20, neg_neg]
+    rw [c10, c21, c02]
+    change _ = _ + sphereIntegralLM _
+    simp only [mul_neg, hneg_int, map_add, map_sub, map_neg, sphereIntegralLM_apply]
+    linarith
+  -- Step 2: Prove the exact pointwise algebraic identity on `SmoothSphereFn`:
+  have hpointwise :
+      ((∑ a : Fin 3, ∑ b : Fin 3, killL b (V a) * killL a (V b)) +
+       ((V 0 * killL 2 (V 1) - V 1 * killL 2 (V 0)) +
+        (V 1 * killL 0 (V 2) - V 2 * killL 0 (V 1)) +
+        (V 2 * killL 1 (V 0) - V 0 * killL 1 (V 2)))) +
+      (∑ a : Fin 3, tangentialGradL a (V a)) * (∑ a : Fin 3, tangentialGradL a (V a)) =
+      ∑ k : Fin 3, ∑ a : Fin 3, killL k (V a) * killL k (V a) := by
+    obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ := killL_sphereOmega
+    have hL0_tan : killL 0 (∑ a : Fin 3, SmoothSphereFn.sphereOmega a * V a) = 0 := by
+      rw [htan, map_zero]
+    have hL1_tan : killL 1 (∑ a : Fin 3, SmoothSphereFn.sphereOmega a * V a) = 0 := by
+      rw [htan, map_zero]
+    have hL2_tan : killL 2 (∑ a : Fin 3, SmoothSphereFn.sphereOmega a * V a) = 0 := by
+      rw [htan, map_zero]
+    simp only [Fin.sum_univ_three, map_add, killL_mul,
+      k00, k01, k02, k10, k11, k12, k20, k21, k22] at hL0_tan hL1_tan hL2_tan
+    have ho0 := sum_sphereOmega_mul_killL (V 0)
+    have ho1 := sum_sphereOmega_mul_killL (V 1)
+    have ho2 := sum_sphereOmega_mul_killL (V 2)
+    have hsq := sum_sphereOmega_sq_eq_one
+    simp only [Fin.sum_univ_three, tangentialGradL_0, tangentialGradL_1, tangentialGradL_2] at ho0 ho1 ho2 hsq htan ⊢
+    ext ch p
+    have e_sq := congrFun (congrArg (fun g => g.chart ch) hsq) p
+    have e_tan := congrFun (congrArg (fun g => g.chart ch) htan) p
+    have em0 := congrFun (congrArg (fun g => g.chart ch) hL0_tan) p
+    have em1 := congrFun (congrArg (fun g => g.chart ch) hL1_tan) p
+    have em2 := congrFun (congrArg (fun g => g.chart ch) hL2_tan) p
+    have eo0 := congrFun (congrArg (fun g => g.chart ch) ho0) p
+    have eo1 := congrFun (congrArg (fun g => g.chart ch) ho1) p
+    have eo2 := congrFun (congrArg (fun g => g.chart ch) ho2) p
+    simp only [SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart, SmoothSphereFn.neg_chart,
+      SmoothSphereFn.mul_chart, SmoothSphereFn.pow_chart, SmoothSphereFn.one_chart,
+      SmoothSphereFn.zero_chart] at e_sq e_tan em0 em1 em2 eo0 eo1 eo2 ⊢
+    let om0 := (SmoothSphereFn.sphereOmega 0).chart ch p
+    let om1 := (SmoothSphereFn.sphereOmega 1).chart ch p
+    let om2 := (SmoothSphereFn.sphereOmega 2).chart ch p
+    let V0 := (V 0).chart ch p
+    let V1 := (V 1).chart ch p
+    let V2 := (V 2).chart ch p
+    let M00 := (killL 0 (V 0)).chart ch p
+    let M01 := (killL 0 (V 1)).chart ch p
+    let M02 := (killL 0 (V 2)).chart ch p
+    let M10 := (killL 1 (V 0)).chart ch p
+    let M11 := (killL 1 (V 1)).chart ch p
+    let M12 := (killL 1 (V 2)).chart ch p
+    let M20 := (killL 2 (V 0)).chart ch p
+    let M21 := (killL 2 (V 1)).chart ch p
+    let M22 := (killL 2 (V 2)).chart ch p
+    linear_combination (
+      -((M00 * M00 + M01 * M10 + M02 * M20 + (M10 * M01 + M11 * M11 + M12 * M21) +
+         (M20 * M02 + M21 * M12 + M22 * M22)) +
+        (V0 * M21 - V1 * M20 + (V1 * M02 - V2 * M01) + (V2 * M10 - V0 * M12)) -
+        (M00 ^ 2 + M01 ^ 2 + M02 ^ 2 + (M10 ^ 2 + M11 ^ 2 + M12 ^ 2) +
+         (M20 ^ 2 + M21 ^ 2 + M22 ^ 2))) * e_sq -
+      ((om1 * M20 - om2 * M10) + (om2 * M01 - om0 * M21) + (om0 * M12 - om1 * M02)) * e_tan +
+      (om1 * (M10 - M01) + om2 * (M20 - M02)) * em0 +
+      (om0 * (M01 - M10) + om2 * (M21 - M12)) * em1 +
+      (om0 * (M02 - M20) + om1 * (M12 - M21)) * em2 +
+      (om1 * (M01 - M10) + om2 * (M02 - M20)) * eo0 +
+      (om0 * (M10 - M01) + om2 * (M12 - M21)) * eo1 +
+      (om0 * (M20 - M02) + om1 * (M21 - M12)) * eo2)
+  rw [hdiv_ibp]
+  have hlin_end := map_add sphereIntegralLM
+    ((∑ a : Fin 3, ∑ b : Fin 3, killL b (V a) * killL a (V b)) +
+      ((V 0 * killL 2 (V 1) - V 1 * killL 2 (V 0)) +
+       (V 1 * killL 0 (V 2) - V 2 * killL 0 (V 1)) +
+       (V 2 * killL 1 (V 0) - V 0 * killL 1 (V 2))))
+    ((∑ a : Fin 3, tangentialGradL a (V a)) * (∑ a : Fin 3, tangentialGradL a (V a)))
+  simp only [sphereIntegralLM_apply] at hlin_end
+  rw [← hlin_end, hpointwise]
+  change sphereIntegralLM _ = ∑ k : Fin 3, ∑ a : Fin 3, sphereIntegralLM _
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun k _ => map_sum sphereIntegralLM _ _
+
+/-- **Pointwise Spin-2 Row Curl-Divergence Duality on `S²`**:
+For every symmetric, tangential, tracefree smooth `3 × 3` tensor `S` on `S²`,
+`∑_a (∑_b D_b S_{ab})² = ∑_a (∑_b L_b S_{ab})²` identically on `S²`. -/
+lemma sum_row_curl_sq_eq_sum_row_div_sq (S : Fin 3 → Fin 3 → SmoothSphereFn)
+    (hsym : ∀ a b : Fin 3, S a b = S b a)
+    (htan : ∀ a : Fin 3, ∑ b : Fin 3, SmoothSphereFn.sphereOmega b * S a b = 0)
+    (htr : ∑ a : Fin 3, S a a = 0) :
+    (∑ a : Fin 3, (∑ b : Fin 3, tangentialGradL b (S a b)) *
+      (∑ b : Fin 3, tangentialGradL b (S a b))) =
+    (∑ a : Fin 3, (∑ b : Fin 3, killL b (S a b)) *
+      (∑ b : Fin 3, killL b (S a b))) := by
+  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ := killL_sphereOmega
+  have hNom : ∀ (k a : Fin 3),
+      killL k (∑ b : Fin 3, SmoothSphereFn.sphereOmega b * S a b) = 0 := fun k a => by
+    rw [htan a, map_zero]
+  have homN : ∀ (a b : Fin 3),
+      ∑ k : Fin 3, SmoothSphereFn.sphereOmega k * killL k (S a b) = 0 :=
+    fun a b => sum_sphereOmega_mul_killL (S a b)
+  have htrN : ∀ k : Fin 3, ∑ a : Fin 3, killL k (S a a) = 0 := fun k => by
+    rw [← map_sum, htr, map_zero]
+  have hsq := sum_sphereOmega_sq_eq_one
+  have s10 : S 1 0 = S 0 1 := hsym 1 0
+  have s20 : S 2 0 = S 0 2 := hsym 2 0
+  have s21 : S 2 1 = S 1 2 := hsym 2 1
+  ext ch p
+  have e_sq := congrFun (congrArg (fun g => g.chart ch) hsq) p
+  have e_trS := congrFun (congrArg (fun g => g.chart ch) htr) p
+  have e_trN0 := congrFun (congrArg (fun g => g.chart ch) (htrN 0)) p
+  have e_trN1 := congrFun (congrArg (fun g => g.chart ch) (htrN 1)) p
+  have e_trN2 := congrFun (congrArg (fun g => g.chart ch) (htrN 2)) p
+  have e_st0 := congrFun (congrArg (fun g => g.chart ch) (htan 0)) p
+  have e_st1 := congrFun (congrArg (fun g => g.chart ch) (htan 1)) p
+  have e_st2 := congrFun (congrArg (fun g => g.chart ch) (htan 2)) p
+  have en00 := congrFun (congrArg (fun g => g.chart ch) (hNom 0 0)) p
+  have en01 := congrFun (congrArg (fun g => g.chart ch) (hNom 0 1)) p
+  have en02 := congrFun (congrArg (fun g => g.chart ch) (hNom 0 2)) p
+  have en10 := congrFun (congrArg (fun g => g.chart ch) (hNom 1 0)) p
+  have en11 := congrFun (congrArg (fun g => g.chart ch) (hNom 1 1)) p
+  have en12 := congrFun (congrArg (fun g => g.chart ch) (hNom 1 2)) p
+  have en20 := congrFun (congrArg (fun g => g.chart ch) (hNom 2 0)) p
+  have en21 := congrFun (congrArg (fun g => g.chart ch) (hNom 2 1)) p
+  have en22 := congrFun (congrArg (fun g => g.chart ch) (hNom 2 2)) p
+  have eo00 := congrFun (congrArg (fun g => g.chart ch) (homN 0 0)) p
+  have eo01 := congrFun (congrArg (fun g => g.chart ch) (homN 0 1)) p
+  have eo02 := congrFun (congrArg (fun g => g.chart ch) (homN 0 2)) p
+  have eo11 := congrFun (congrArg (fun g => g.chart ch) (homN 1 1)) p
+  have eo12 := congrFun (congrArg (fun g => g.chart ch) (homN 1 2)) p
+  have eo22 := congrFun (congrArg (fun g => g.chart ch) (homN 2 2)) p
+  simp only [Fin.sum_univ_three, map_add, killL_mul,
+    k00, k01, k02, k10, k11, k12, k20, k21, k22,
+    tangentialGradL_0, tangentialGradL_1, tangentialGradL_2,
+    s10, s20, s21,
+    SmoothSphereFn.sum_chart, SmoothSphereFn.add_chart, SmoothSphereFn.sub_chart,
+    SmoothSphereFn.neg_chart, SmoothSphereFn.mul_chart, SmoothSphereFn.pow_chart,
+    SmoothSphereFn.one_chart, SmoothSphereFn.zero_chart] at e_sq e_trS e_trN0 e_trN1 e_trN2 e_st0 e_st1 e_st2 en00 en01 en02 en10 en11 en12 en20 en21 en22 eo00 eo01 eo02 eo11 eo12 eo22 ⊢
+  set om0 := (SmoothSphereFn.sphereOmega 0).chart ch p
+  set om1 := (SmoothSphereFn.sphereOmega 1).chart ch p
+  set om2 := (SmoothSphereFn.sphereOmega 2).chart ch p
+  set S00 := (S 0 0).chart ch p
+  set S01 := (S 0 1).chart ch p
+  set S02 := (S 0 2).chart ch p
+  set S11 := (S 1 1).chart ch p
+  set S12 := (S 1 2).chart ch p
+  have hs22 : (S 2 2).chart ch p = -S00 - S11 := by linarith
+  set N000 := (killL 0 (S 0 0)).chart ch p
+  set N001 := (killL 0 (S 0 1)).chart ch p
+  set N002 := (killL 0 (S 0 2)).chart ch p
+  set N011 := (killL 0 (S 1 1)).chart ch p
+  set N012 := (killL 0 (S 1 2)).chart ch p
+  have hn022 : (killL 0 (S 2 2)).chart ch p = -N000 - N011 := by linarith
+  set N100 := (killL 1 (S 0 0)).chart ch p
+  set N101 := (killL 1 (S 0 1)).chart ch p
+  set N102 := (killL 1 (S 0 2)).chart ch p
+  set N111 := (killL 1 (S 1 1)).chart ch p
+  set N112 := (killL 1 (S 1 2)).chart ch p
+  have hn122 : (killL 1 (S 2 2)).chart ch p = -N100 - N111 := by linarith
+  set N200 := (killL 2 (S 0 0)).chart ch p
+  set N201 := (killL 2 (S 0 1)).chart ch p
+  set N202 := (killL 2 (S 0 2)).chart ch p
+  set N211 := (killL 2 (S 1 1)).chart ch p
+  set N212 := (killL 2 (S 1 2)).chart ch p
+  have hn222 : (killL 2 (S 2 2)).chart ch p = -N200 - N211 := by linarith
+  simp only [hs22, hn022, hn122, hn222] at e_st2 en02 en12 en20 en21 en22 eo22 ⊢
+  let rd0 := N000 + N101 + N202
+  let rd1 := N001 + N111 + N212
+  let rd2 := N002 + N112 + (-N200 - N211)
+  let om_rd := om0 * rd0 + om1 * rd1 + om2 * rd2
+  linear_combination (
+    (rd0 ^ 2 + rd1 ^ 2 + rd2 ^ 2) * e_sq +
+    (2 * (om1 * rd2 - om2 * rd1) + (om0 * S00 + om1 * S01 + om2 * S02)) * e_st0 +
+    (2 * (om2 * rd0 - om0 * rd2) + (om0 * S01 + om1 * S11 + om2 * S12)) * e_st1 +
+    (2 * (om0 * rd1 - om1 * rd0) + (om0 * S02 + om1 * S12 + om2 * (-S00 - S11))) * e_st2 +
+    (2 * om0 * rd0 - om_rd) * en00 +
+    (om0 * (N001 - N100) + om1 * (N011 - N101) + om2 * (N012 - N102) + 2 * om1 * rd0 -
+       (om0 * S02 + om1 * S12 + om2 * (-S00 - S11))) * en01 +
+    (om0 * (N002 - N200) + om1 * (N012 - N201) + om2 * ((-N000 - N011) - N202) + 2 * om2 * rd0 +
+       (om0 * S01 + om1 * S11 + om2 * S12)) * en02 +
+    (om0 * (N100 - N001) + om1 * (N101 - N011) + om2 * (N102 - N012) + 2 * om0 * rd1 +
+       (om0 * S02 + om1 * S12 + om2 * (-S00 - S11))) * en10 +
+    (2 * om1 * rd1 - om_rd) * en11 +
+    (om0 * (N102 - N201) + om1 * (N112 - N211) + om2 * ((-N100 - N111) - N212) + 2 * om2 * rd1 -
+       (om0 * S00 + om1 * S01 + om2 * S02)) * en12 +
+    (om0 * (N200 - N002) + om1 * (N201 - N012) + om2 * (N202 - (-N000 - N011)) + 2 * om0 * rd2 -
+       (om0 * S01 + om1 * S11 + om2 * S12)) * en20 +
+    (om0 * (N201 - N102) + om1 * (N211 - N112) + om2 * (N212 - (-N100 - N111)) + 2 * om1 * rd2 +
+       (om0 * S00 + om1 * S01 + om2 * S02)) * en21 +
+    (2 * om2 * rd2 - om_rd) * en22 -
+    (2 * om0 * rd0) * eo00 -
+    2 * (om0 * rd1 + om1 * rd0) * eo01 -
+    2 * (om0 * rd2 + om2 * rd0) * eo02 -
+    (2 * om1 * rd1) * eo11 -
+    2 * (om1 * rd2 + om2 * rd1) * eo12 -
+    (2 * om2 * rd2) * eo22)
+
+/-- The divergence vector `V_a = ∑_b L_b S_{ab}` of a symmetric tangential tensor `S` is tangential. -/
+lemma sum_sphereOmega_div_symm_tangential (S : Fin 3 → Fin 3 → SmoothSphereFn)
+    (hsym : ∀ a b : Fin 3, S a b = S b a)
+    (htan : ∀ a : Fin 3, ∑ b : Fin 3, SmoothSphereFn.sphereOmega b * S a b = 0) :
+    ∑ a : Fin 3, SmoothSphereFn.sphereOmega a * (∑ b : Fin 3, killL b (S a b)) = 0 := by
+  obtain ⟨k00, k01, k02, k10, k11, k12, k20, k21, k22⟩ := killL_sphereOmega
+  have hL : ∀ b : Fin 3, killL b (∑ a : Fin 3, SmoothSphereFn.sphereOmega a * S a b) = 0 := fun b => by
+    have hba : (∑ a : Fin 3, SmoothSphereFn.sphereOmega a * S a b) =
+        ∑ a : Fin 3, SmoothSphereFn.sphereOmega a * S b a :=
+      Finset.sum_congr rfl fun a _ => by rw [hsym a b]
+    rw [hba, htan b, map_zero]
+  have h0 := hL 0; have h1 := hL 1; have h2 := hL 2
+  simp only [Fin.sum_univ_three, map_add, killL_mul,
+    k00, k01, k02, k10, k11, k12, k20, k21, k22,
+    hsym 1 0, hsym 2 0, hsym 2 1] at h0 h1 h2 ⊢
+  ext ch p
+  have e0 := congrFun (congrArg (fun g => g.chart ch) h0) p
+  have e1 := congrFun (congrArg (fun g => g.chart ch) h1) p
+  have e2 := congrFun (congrArg (fun g => g.chart ch) h2) p
+  simp only [SmoothSphereFn.add_chart, SmoothSphereFn.neg_chart, SmoothSphereFn.mul_chart,
+    SmoothSphereFn.zero_chart] at e0 e1 e2 ⊢
+  linarith
+
+/-- **Round-`S²` Spin-2 Hodge Injectivity on `SmoothSphereFn`**:
+Any smooth symmetric, tangential, `γ₀`-tracefree tensor `S` on `S²` with `divDivKillingL S = 0`
+and `curlDivKillingL S = 0` vanishes identically (`∀ a b, S a b = 0`). -/
+theorem eq_zero_of_divDiv_curlDiv_eq_zero (S : Fin 3 → Fin 3 → SmoothSphereFn)
+    (hsym : ∀ a b : Fin 3, S a b = S b a)
+    (htan : ∀ a : Fin 3, ∑ b : Fin 3, SmoothSphereFn.sphereOmega b * S a b = 0)
+    (htr : ∑ a : Fin 3, S a a = 0)
+    (hdiv : divDivKillingL S = 0)
+    (hcurl : curlDivKillingL S = 0) :
+    ∀ a b : Fin 3, S a b = 0 := by
+  let V : Fin 3 → SmoothSphereFn := fun a => ∑ b : Fin 3, killL b (S a b)
+  have hV_tan : ∑ a : Fin 3, SmoothSphereFn.sphereOmega a * V a = 0 :=
+    sum_sphereOmega_div_symm_tangential S hsym htan
+  have hV_div : ∑ a : Fin 3, killL a (V a) = 0 := hdiv
+  have hV_curl : ∑ a : Fin 3, tangentialGradL a (V a) = 0 :=
+    neg_eq_zero.mp hcurl
+  -- Step 1: Deduce `V a = 0` for all `a`:
+  have h0_int : sphereIntegral (0 : SmoothSphereFn) = 0 := map_zero sphereIntegralLM
+  have hV_boch := sphereIntegral_div_sq_add_curl_sq_of_tangential V hV_tan
+  rw [hV_div, hV_curl, zero_mul, h0_int, add_zero] at hV_boch
+  have hV_kill0 : ∀ k a : Fin 3, killL k (V a) = 0 := by
+    intro k a
+    rw [← sphereIntegral_mul_self_eq_zero_iff]
+    have hnn : ∀ i j : Fin 3, 0 ≤ sphereIntegral (killL i (V j) * killL i (V j)) :=
+      fun i j => sphereIntegral_nonneg fun ch p => by
+        rw [SmoothSphereFn.mul_chart]; exact mul_self_nonneg _
+    have hle1 : sphereIntegral (killL k (V a) * killL k (V a)) ≤
+        ∑ j : Fin 3, sphereIntegral (killL k (V j) * killL k (V j)) :=
+      Finset.single_le_sum (fun j _ => hnn k j) (Finset.mem_univ a)
+    have hle2 : ∑ j : Fin 3, sphereIntegral (killL k (V j) * killL k (V j)) ≤
+        ∑ i : Fin 3, ∑ j : Fin 3, sphereIntegral (killL i (V j) * killL i (V j)) :=
+      Finset.single_le_sum (fun i _ => Finset.sum_nonneg fun j _ => hnn i j) (Finset.mem_univ k)
+    exact le_antisymm ((hle1.trans hle2).trans (le_of_eq hV_boch.symm)) (hnn k a)
+  have hV_zero : ∀ a : Fin 3, V a = 0 :=
+    eq_zero_of_tangential_and_killL_eq_zero V hV_tan hV_kill0
+  -- Step 2: Apply the vector Bochner identity to each row `S a` and sum over `a`:
+  have hrow_sum :
+      ∑ a : Fin 3, ∑ k : Fin 3, ∑ b : Fin 3,
+        sphereIntegral (killL k (S a b) * killL k (S a b)) = 0 := by
+    have hrow_boch : ∀ a : Fin 3,
+        ∑ k : Fin 3, ∑ b : Fin 3, sphereIntegral (killL k (S a b) * killL k (S a b)) =
+        sphereIntegral ((V a) * (V a)) +
+          sphereIntegral ((∑ b : Fin 3, tangentialGradL b (S a b)) *
+            (∑ b : Fin 3, tangentialGradL b (S a b))) :=
+      fun a => (sphereIntegral_div_sq_add_curl_sq_of_tangential (S a) (htan a)).symm
+    simp_rw [hrow_boch, hV_zero, zero_mul, h0_int, zero_add]
+    change ∑ a : Fin 3, sphereIntegralLM _ = 0
+    rw [← map_sum, sum_row_curl_sq_eq_sum_row_div_sq S hsym htan htr]
+    have hsum_V : (∑ a : Fin 3, (∑ b : Fin 3, killL b (S a b)) * (∑ b : Fin 3, killL b (S a b))) = 0 := by
+      refine Finset.sum_eq_zero fun a _ => ?_
+      change V a * V a = 0; rw [hV_zero a, zero_mul]
+    rw [hsum_V, map_zero]
+  have hS_kill0 : ∀ a k b : Fin 3, killL k (S a b) = 0 := by
+    intro a k b
+    rw [← sphereIntegral_mul_self_eq_zero_iff]
+    have hnn : ∀ a' k' b' : Fin 3, 0 ≤ sphereIntegral (killL k' (S a' b') * killL k' (S a' b')) :=
+      fun a' k' b' => sphereIntegral_nonneg fun ch p => by
+        rw [SmoothSphereFn.mul_chart]; exact mul_self_nonneg _
+    have h1 : sphereIntegral (killL k (S a b) * killL k (S a b)) ≤
+        ∑ b' : Fin 3, sphereIntegral (killL k (S a b') * killL k (S a b')) :=
+      Finset.single_le_sum (fun b' _ => hnn a k b') (Finset.mem_univ b)
+    have h2 : ∑ b' : Fin 3, sphereIntegral (killL k (S a b') * killL k (S a b')) ≤
+        ∑ k' : Fin 3, ∑ b' : Fin 3, sphereIntegral (killL k' (S a b') * killL k' (S a b')) :=
+      Finset.single_le_sum (fun k' _ => Finset.sum_nonneg fun b' _ => hnn a k' b') (Finset.mem_univ k)
+    have h3 : ∑ k' : Fin 3, ∑ b' : Fin 3, sphereIntegral (killL k' (S a b') * killL k' (S a b')) ≤
+        ∑ a' : Fin 3, ∑ k' : Fin 3, ∑ b' : Fin 3,
+          sphereIntegral (killL k' (S a' b') * killL k' (S a' b')) :=
+      Finset.single_le_sum
+        (fun a' _ => Finset.sum_nonneg fun k' _ => Finset.sum_nonneg fun b' _ => hnn a' k' b')
+        (Finset.mem_univ a)
+    exact le_antisymm (((h1.trans h2).trans h3).trans (le_of_eq hrow_sum)) (hnn a k b)
+  intro a b
+  exact eq_zero_of_tangential_and_killL_eq_zero (S a) (htan a) (fun k b' => hS_kill0 a k b') b
+
 end TruthMines.SubextremalKerrHorizonGluing
 end
