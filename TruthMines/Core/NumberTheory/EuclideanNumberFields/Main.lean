@@ -33,8 +33,11 @@ rings of algebraic integers `𝓞 K` across all algebraic number fields `K`:
    `IsPrincipalIdealRing (𝓞 K) ∧ (Infinite (𝓞 K)ˣ ∨ (NumberField.discr K).natAbs ≤ 11)`.
 
 **Provenance note on ERH usage:** `exists_euclideanDomain_of_not_infinite_units_iff`,
-`MotzkinFiltration`, `LargeSieve`, and `HarperCriterion` are independent of
-`ExtendedRiemannHypothesis`. The density and infinite-unit Euclideanity theorems
+`MotzkinFiltration`, `ImaginaryQuadratic`, `LargeSieve` (which privately imports only the
+ERH-independent helpers `ExtendedRiemannHypothesis.Primes.Digit.{Balance,Coord}`), and
+`HarperCriterion` have no dependency on `dedekindZeta_criticalLine`. `KummerDensity`'s Range 1
+Chebotarev lower bound uses `ExtendedRiemannHypothesis.Primes.{frobAnalytic, chebotarev}`
+(`openai/math` commit `0a7d702b`). The density and infinite-unit / complete classification theorems
 (`numberField_artin_primitive_root_density`, `infinite_primes_surjective_units`,
 `weinberger_euclidean_conjecture`, `exists_euclideanDomain_ringOfIntegers_iff`) derive their
 Dedekind-zeta zero-free half-plane from the adapted upstream theorem

@@ -4,16 +4,14 @@ public import Mathlib.Analysis.Complex.BorelCaratheodory
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Complex.Hadamard
 public import Mathlib.Analysis.Complex.HasPrimitives
-public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-public import Mathlib.NumberTheory.NumberField.Discriminant.Different
-public import Mathlib.RingTheory.DedekindDomain.Different
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Thesis.CodifferentHaar
+import all TruthMines.Core.NumberTheory.Arith.Prime.PrimeIdeal
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Gaussian.Mellin
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Hecke
@@ -36,21 +34,23 @@ the Dedekind zeta function of `F` from the adapted upstream theorem
 
 ## Proof Architecture
 
-1. **Exact Adelic Functional-Equation Multiplier (`discFactor_le_natAbs_discr`, `norm_Z_standard_boundary_le`)**:
+1. **Exact Adelic Functional-Equation Multiplier (`discFactor_eq_natAbs_discr`, `norm_Z_standard_boundary_le`)**:
    Evaluates the local Fourier transform `Thesis.hat ((1 : Hecke F).standard)` at all real, complex,
-   and finite places of `F`, relates the local dual-ball volume factor `localDiscFactor w` to
-   `differentIdeal ℤ (𝓞 F)` via `(integralBasis F).traceDual` and `NumberField.absNorm_differentIdeal`,
-   and deduces `‖Z_F (-1 + y * I)‖ ≤ ((NumberField.discr F).natAbs : ℝ) ^ (3 / 2 : ℝ) * Z_F 2`.
+   and finite places of `F`, identifies `discFactor F = (NumberField.discr F).natAbs` from
+   `Arith.finiteLocalSelfDualProduct_square_eq_inv_discriminant` and the local self-dual Haar mass
+   identity `dx_closedBall_sq_eq_inv_localDiscFactor`, and deduces
+   `‖Z_F (-1 + y * I)‖ ≤ ((NumberField.discr F).natAbs : ℝ) ^ (3 / 2 : ℝ) * zetaThreeHalvesConst ^ (Module.finrank ℚ F)`.
 2. **Uniform Strip Convexity Bound (`exists_poleRemovedZeta_strip_growth_const`)**:
-   Combines a three-height rectangle maximum-modulus bound on `raw (thetaStar std) 1 a₀` with
-   Hadamard's three-lines theorem (`Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip'`)
-   on `[-1, 2]` and Deligne's reflection formula (`Complex.Gammaℝ_one_sub_mul_Gammaℝ_one_add`) to
-   bound the entire pole-removed Dedekind zeta continuation `g_F` across `1 / 2 < s.re ≤ 4`.
+   Applies Hadamard's three-lines theorem (`Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip'`)
+   on `[-1, 2]` to the centered Tate numerator with a two-regime height split (`|s.im| ≤ π` vs.
+   `|s.im| > π`), together with Deligne's reflection formula (`Complex.Gammaℝ_one_sub_mul_Gammaℝ_one_add`),
+   to bound the entire pole-removed Dedekind zeta continuation `g_F` across `1 / 2 < s.re ≤ 4`.
 3. **Borel–Carathéodory Log-Derivative Bound (`exists_logDeriv_poleRemovedZeta_bound`)**:
    Uses `dedekindZeta_criticalLine F` to guarantee `g_F s ≠ 0` on `{s : ℂ | 1 / 2 < s.re}`, constructs
-   a holomorphic branch of `log (g_F (c + ·) / g_F c)` on `Metric.ball 0 (3 / 2 - δ / 2)` via
+   a holomorphic branch of `log (g_F (c + ·) / g_F c)` on `Metric.ball (0 : ℂ) (3 / 2)` via
    `DifferentiableOn.isExactOn_ball`, and applies `Complex.borelCaratheodory_zero` together with
-   Cauchy's derivative estimate to bound `‖logDeriv g_F z‖` on `1 / 2 + δ ≤ z.re ≤ 2`.
+   Cauchy's derivative estimate on `Metric.ball w₀ (δ / 2)` to bound `‖logDeriv g_F z‖` on
+   `1 / 2 + δ ≤ z.re ≤ 2`.
 4. **Shifted Gaussian Contour Explicit Formula & Uniform Degree-One Prime Bound
    (`degreeOne_prime_log_sum_le_of_erh`, `degreeOne_primes_count_le_of_erh`)**:
    For `T = Real.log x` and `δ = 1 / T`, shifts `F_clean z * Gaussian.kernel 1 t z` to
@@ -144,288 +144,72 @@ private lemma discFactor_pos (F : Type*) [Field F] [NumberField F] :
     0 < discFactor F :=
   zero_lt_one.trans_le (one_le_discFactor F)
 
-/-- Every dual basis element `(integralBasis F).traceDual i` belongs to
-`FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F)`. -/
-private lemma traceDual_mem_fractionalIdeal_dual_one {F : Type*} [Field F] [NumberField F]
-    (i : Module.Free.ChooseBasisIndex ℤ (𝓞 F)) :
-    (integralBasis F).traceDual i ∈
-      FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F) := by
-  rw [FractionalIdeal.mem_dual one_ne_zero]
-  intro a ha
-  obtain ⟨b, rfl⟩ := (FractionalIdeal.mem_one_iff (𝓞 F)⁰).mp ha
-  have hb_sum : b = ∑ j, ((RingOfIntegers.basis F).repr b j) • (RingOfIntegers.basis F j) :=
-    ((RingOfIntegers.basis F).sum_repr b).symm
-  have ha_sum :
-      (algebraMap (𝓞 F) F b) =
-        ∑ j, (((RingOfIntegers.basis F).repr b j : ℤ) : ℚ) • (integralBasis F j) := by
-    conv_lhs => rw [hb_sum]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_zsmul, ← integralBasis_apply, ← Int.cast_smul_eq_zsmul ℚ]
-  rw [ha_sum, map_sum]
-  refine ⟨∑ j, (RingOfIntegers.basis F).repr b j * (if j = i then 1 else 0), ?_⟩
-  push_cast
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [LinearMap.map_smul, smul_eq_mul]
-  congr 1
-  have hdual := (integralBasis F).trace_traceDual_mul i j
-  simpa [Algebra.traceForm_apply, eq_comm] using hdual
-
-/-- At every finite place `w : FinPlace F`, `localDiscFactor w` is bounded above by the local
-different-ideal norm contribution `(Ideal.absNorm w.asIdeal : ℝ) ^ e_w`. -/
-private lemma localDiscFactor_le_differentIdeal_factor {F : Type*} [Field F] [NumberField F]
+/-- Local Haar mass identity: `((Place.fin w).dx.real (Metric.closedBall 0 1)) ^ 2 = (localDiscFactor w)⁻¹`. -/
+private lemma dx_closedBall_sq_eq_inv_localDiscFactor {F : Type*} [Field F] [NumberField F]
     (w : FinPlace F) :
-    localDiscFactor w ≤
-      (Ideal.absNorm w.asIdeal : ℝ) ^
-        (FractionalIdeal.count F w
-          ((differentIdeal ℤ (𝓞 F) : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F)).toNat := by
-  let 𝔇 : Ideal (𝓞 F) := differentIdeal ℤ (𝓞 F)
-  have h𝔇_ne : 𝔇 ≠ ⊥ := differentIdeal_ne_bot
-  let frac𝔇 : FractionalIdeal (𝓞 F)⁰ F := (𝔇 : FractionalIdeal (𝓞 F)⁰ F)
-  have hfrac𝔇_ne : frac𝔇 ≠ 0 := FractionalIdeal.coeIdeal_ne_zero.mpr h𝔇_ne
-  let e_w : ℕ := (FractionalIdeal.count F w frac𝔇).toNat
-  have he_cast : (e_w : ℤ) = FractionalIdeal.count F w frac𝔇 := by
-    dsimp [e_w, frac𝔇]
-    have hnn : 0 ≤ FractionalIdeal.count F w (𝔇 : FractionalIdeal (𝓞 F)⁰ F) := by
-      rw [FractionalIdeal.count_coe F w h𝔇_ne]
-      exact Nat.cast_nonneg _
-    exact Int.toNat_of_nonneg hnn
-  -- Choose `d ∈ 𝔇` with `d ∉ w.asIdeal ^ (e_w + 1)` so `w.ord d ≤ e_w`
-  have hnot_le : ¬ (𝔇 ≤ w.asIdeal ^ (e_w + 1)) := by
-    intro hle
-    have hdvd : w.asIdeal ^ (e_w + 1) ∣ 𝔇 := Ideal.dvd_iff_le.mpr hle
-    rcases hdvd with ⟨Q, hQ⟩
-    have hQ_ne : Q ≠ ⊥ := fun h0 => h𝔇_ne (by rw [hQ, h0, Ideal.mul_bot])
-    have hcount_eq :
-        FractionalIdeal.count F w frac𝔇 =
-          ((e_w + 1 : ℕ) : ℤ) + FractionalIdeal.count F w (Q : FractionalIdeal (𝓞 F)⁰ F) := by
-      dsimp [frac𝔇]
-      rw [hQ, FractionalIdeal.coeIdeal_mul, FractionalIdeal.coeIdeal_pow,
-        FractionalIdeal.count_mul F w
-          (pow_ne_zero _ (FractionalIdeal.coeIdeal_ne_zero.mpr w.ne_bot))
-          (FractionalIdeal.coeIdeal_ne_zero.mpr hQ_ne),
-        FractionalIdeal.count_pow, FractionalIdeal.count_maximal, ite_eq_left rfl, mul_one]
-      push_cast
-      ring
-    have hQ_nn : 0 ≤ FractionalIdeal.count F w (Q : FractionalIdeal (𝓞 F)⁰ F) := by
-      rw [FractionalIdeal.count_coe F w hQ_ne]
-      exact Nat.cast_nonneg _
-    omega
-  rw [IsConcreteLE.not_le_iff_exists] at hnot_le
-  obtain ⟨d, hd_mem, hd_not_pow⟩ := hnot_le
-  have hd_ne : d ≠ 0 := fun h0 => hd_not_pow (h0 ▸ (w.asIdeal ^ (e_w + 1)).zero_mem)
-  have hdF_ne : (algebraMap (𝓞 F) F d) ≠ 0 :=
-    (map_ne_zero_iff (algebraMap (𝓞 F) F) RingOfIntegers.coe_injective).mpr hd_ne
-  let d_unit : Fˣ := Units.mk0 (algebraMap (𝓞 F) F d) hdF_ne
-  have hord_le : w.ord (Place.algebraUnits (.fin w) d_unit) ≤ (e_w : ℤ) := by
-    rw [FinPlace.ord_algebraUnits]
-    have hspan_eq :
-        FractionalIdeal.spanSingleton (𝓞 F)⁰ d_unit.val =
-          ((Ideal.span ({d} : Set (𝓞 F)) : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F) := by
-      rw [FractionalIdeal.coeIdeal_span_singleton]
-      rfl
-    rw [hspan_eq]
-    by_contra hgt
-    push Not at hgt
-    have hge : ((e_w + 1 : ℕ) : ℤ) ≤
-        FractionalIdeal.count F w ((Ideal.span ({d} : Set (𝓞 F)) : Ideal (𝓞 F)) :
-          FractionalIdeal (𝓞 F)⁰ F) := by
-      omega
-    have hspan_ne : (Ideal.span ({d} : Set (𝓞 F)) : Ideal (𝓞 F)) ≠ ⊥ := by
-      rwa [ne_eq, Ideal.span_singleton_eq_bot]
-    let I_span : FractionalIdeal (𝓞 F)⁰ F :=
-      ((Ideal.span ({d} : Set (𝓞 F)) : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F)
-    let I_pow : FractionalIdeal (𝓞 F)⁰ F :=
-      ((w.asIdeal ^ (e_w + 1) : Ideal (𝓞 F)) : FractionalIdeal (𝓞 F)⁰ F)
-    have hI_span_ne : I_span ≠ 0 := FractionalIdeal.coeIdeal_ne_zero.mpr hspan_ne
-    have hI_pow_ne : I_pow ≠ 0 := FractionalIdeal.coeIdeal_ne_zero.mpr (pow_ne_zero _ w.ne_bot)
-    let J_quot : FractionalIdeal (𝓞 F)⁰ F := I_span * I_pow⁻¹
-    have hJ_ne : J_quot ≠ 0 := mul_ne_zero hI_span_ne (inv_ne_zero hI_pow_ne)
-    have hJ_le_one : J_quot ≤ 1 := by
-      rw [← FractionalIdeal.finprod_heightOneSpectrum_factorization' F hJ_ne]
-      have hfac_le : ∀ v : HeightOneSpectrum (𝓞 F),
-          (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ FractionalIdeal.count F v J_quot ≤ 1 := by
-        intro v
-        have hv_nn : 0 ≤ FractionalIdeal.count F v J_quot := by
-          dsimp [J_quot]
-          rw [FractionalIdeal.count_mul F v hI_span_ne (inv_ne_zero hI_pow_ne),
-            FractionalIdeal.count_inv]
-          dsimp [I_span, I_pow]
-          rw [FractionalIdeal.coeIdeal_pow,
-            FractionalIdeal.count_pow, FractionalIdeal.count_maximal]
-          by_cases hv : (w : HeightOneSpectrum (𝓞 F)) = v
-          · subst hv
-            rw [ite_eq_left rfl, mul_one]
-            linarith
-          · rw [ite_eq_right hv, mul_zero, neg_zero, add_zero]
-            exact FractionalIdeal.count_coe_nonneg F v _
-        have htoNat : (FractionalIdeal.count F v J_quot : ℤ) =
-            ((FractionalIdeal.count F v J_quot).toNat : ℤ) :=
-          (Int.toNat_of_nonneg hv_nn).symm
-        rw [htoNat, zpow_natCast]
-        exact pow_le_one' FractionalIdeal.coeIdeal_le_one _
-      have hsupp : Function.HasFiniteMulSupport
-          (fun v : HeightOneSpectrum (𝓞 F) =>
-            (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ FractionalIdeal.count F v J_quot) := by
-        have hfin : {v : HeightOneSpectrum (𝓞 F) | FractionalIdeal.count F v J_quot ≠ 0}.Finite :=
-          Filter.eventually_cofinite.mp (FractionalIdeal.finite_factors J_quot)
-        refine hfin.subset fun v hv => ?_
-        intro h0
-        apply hv
-        dsimp only
-        rw [h0, zpow_zero]
-      rw [finprod_eq_prod _ hsupp]
-      exact Finset.prod_le_one fun v _ => hfac_le v
-    have hle_frac : I_span ≤ I_pow := by
-      calc
-        I_span = I_pow * J_quot := by
-          dsimp [J_quot]
-          rw [mul_comm I_span, ← mul_assoc, mul_inv_cancel₀ hI_pow_ne, one_mul]
-        _ ≤ I_pow * 1 := mul_le_mul_right hJ_le_one I_pow
-        _ = I_pow := mul_one I_pow
-    have hle_id : Ideal.span ({d} : Set (𝓞 F)) ≤ w.asIdeal ^ (e_w + 1) :=
-      (FractionalIdeal.coeIdeal_le_coeIdeal F).mp hle_frac
-    exact hd_not_pow (hle_id (Ideal.mem_span_singleton_self d))
-  -- Lower bound `w.abv d ≥ w.step ^ (- (e_w : ℤ))`
-  have habv_d_ge : w.step ^ (-(e_w : ℤ)) ≤ w.abv (algebraMap (𝓞 F) F d) := by
-    have hnorm_eq : w.abv (algebraMap (𝓞 F) F d) =
-        ‖((Place.algebraUnits (.fin w) d_unit).val : (Place.fin w).Completion)‖ := by
-      rw [Place.coe_algebraUnits, ← Place.abv_fin, Place.norm_algebraMap]
-      rfl
-    rw [hnorm_eq, w.norm_eq]
-    exact zpow_le_zpow_right₀ w.one_lt_step.le (neg_le_neg hord_le)
-  -- Bound `w.abv ((integralBasis F).traceDual i) ≤ w.step ^ (e_w : ℤ)` for every `i`
-  have hdual_abv_le : ∀ i, w.abv ((integralBasis F).traceDual i) ≤ w.step ^ (e_w : ℤ) := by
-    intro i
-    have hmem_dual := traceDual_mem_fractionalIdeal_dual_one (F := F) i
-    have h𝔇_eq : frac𝔇 = (FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F))⁻¹ := by
-      dsimp [frac𝔇, 𝔇]
-      exact coeIdeal_differentIdeal ℤ ℚ F (𝓞 F)
-    have hprod_mem :
-        (algebraMap (𝓞 F) F d) * (integralBasis F).traceDual i ∈
-          (1 : FractionalIdeal (𝓞 F)⁰ F) := by
-      have hd_frac : (algebraMap (𝓞 F) F d) ∈ frac𝔇 :=
-        FractionalIdeal.mem_coeIdeal_of_mem (𝓞 F)⁰ hd_mem
-      have hmul_one :
-          frac𝔇 * FractionalIdeal.dual ℤ ℚ (1 : FractionalIdeal (𝓞 F)⁰ F) = 1 := by
-        rw [h𝔇_eq]
-        exact inv_mul_cancel₀ (FractionalIdeal.dual_ne_zero ℤ ℚ one_ne_zero)
-      rw [← hmul_one]
-      exact FractionalIdeal.mul_mem_mul hd_frac hmem_dual
-    obtain ⟨c_int, hc_int⟩ := (FractionalIdeal.mem_one_iff (𝓞 F)⁰).mp hprod_mem
-    have habv_prod_le1 : w.abv ((algebraMap (𝓞 F) F d) * (integralBasis F).traceDual i) ≤ 1 := by
-      rw [← hc_int]
-      exact w.abv_le_one c_int
-    rw [map_mul] at habv_prod_le1
-    have hstep_pos : 0 < w.step ^ (-(e_w : ℤ)) := zpow_pos w.step_pos _
-    have habv_d_pos : 0 < w.abv (algebraMap (𝓞 F) F d) := hstep_pos.trans_le habv_d_ge
-    calc
-      w.abv ((integralBasis F).traceDual i)
-        ≤ (w.abv (algebraMap (𝓞 F) F d))⁻¹ := by
-          rw [inv_eq_one_div, le_div_iff₀' habv_d_pos]
-          exact habv_prod_le1
-      _ ≤ (w.step ^ (-(e_w : ℤ)))⁻¹ := inv_anti₀ hstep_pos habv_d_ge
-      _ = w.step ^ (e_w : ℤ) := by rw [← zpow_neg, neg_neg]
-  -- Bound `ArchPart.denomBound w ≤ w.step ^ e_w`
-  have hdenom_le : ArchPart.denomBound w ≤ w.step ^ e_w := by
-    dsimp [ArchPart.denomBound]
-    have h1_le : (1 : ℝ) ≤ w.step ^ e_w := one_le_pow₀ w.one_lt_step.le
-    refine max_le h1_le ?_
-    refine ciSup_le fun i => ?_
-    simpa [zpow_natCast] using hdual_abv_le i
-  have ha_mem : (dualRadiusUnit w).val ∈ (Place.fin w).dualBall := by
-    rw [dualBall_eq_closedBall_dualRadiusUnit w]
-    simp
-  have ha_norm_le : ‖(dualRadiusUnit w).val‖ ≤ w.step ^ e_w :=
-    (Place.norm_le_of_mem_dualBall w _ ha_mem).trans hdenom_le
-  dsimp [localDiscFactor]
-  rw [Place.moduleCharacter_def, Place.deg_fin]
-  calc
-    ‖(dualRadiusUnit w).val‖ ^ w.deg
-      ≤ (w.step ^ e_w) ^ w.deg := pow_le_pow_left₀ (norm_nonneg _) ha_norm_le _
-    _ = (w.step ^ w.deg) ^ e_w := by rw [← pow_mul, mul_comm, pow_mul]
-    _ = (Ideal.absNorm w.asIdeal : ℝ) ^ e_w := by rw [w.step_pow_deg]
+    ((Place.fin w).dx.real (Metric.closedBall 0 1)) ^ 2 = (localDiscFactor w)⁻¹ := by
+  let a := dualRadiusUnit w
+  let vol0 : ℝ := (Place.fin w).dx.real (Metric.closedBall 0 1)
+  have hsmul_ball :
+      a • Metric.closedBall (0 : (Place.fin w).Completion) 1 =
+        Metric.closedBall 0 ‖a.val‖ := by
+    ext x
+    simp only [Set.mem_smul_set, Metric.mem_closedBall, dist_zero_right]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      change ‖a.val * y‖ ≤ ‖a.val‖
+      rw [norm_mul]
+      exact mul_le_of_le_one_right (norm_nonneg _) hy
+    · intro hx
+      refine ⟨a.val⁻¹ * x, ?_, ?_⟩
+      · rw [norm_mul, norm_inv, inv_mul_le_iff₀ (norm_pos_iff.mpr a.ne_zero), mul_one]
+        exact hx
+      · change a.val * (a.val⁻¹ * x) = x
+        rw [← mul_assoc, mul_inv_cancel₀ a.ne_zero, one_mul]
+  have hvol_dual :
+      (Place.fin w).dx.real (Place.fin w).dualBall = localDiscFactor w * vol0 := by
+    rw [dualBall_eq_closedBall_dualRadiusUnit w, ← hsmul_ball, Measure.real,
+      Place.dx_smul, ENNReal.toReal_mul,
+      ENNReal.toReal_ofReal ((Place.fin w).moduleCharacter_pos a).le]
+    rfl
+  have hprod_vol : vol0 * (localDiscFactor w * vol0) = 1 := by
+    rw [← hvol_dual]
+    exact Place.dx_dualBall w
+  apply mul_right_cancel₀ (localDiscFactor_pos w).ne'
+  rw [inv_mul_cancel₀ (localDiscFactor_pos w).ne']
+  linarith [hprod_vol]
 
-/-- Global upper bound `discFactor F ≤ (NumberField.discr F).natAbs`. -/
-private lemma discFactor_le_natAbs_discr (F : Type*) [Field F] [NumberField F] :
-    discFactor F ≤ ((NumberField.discr F).natAbs : ℝ) := by
-  let 𝔇 : Ideal (𝓞 F) := differentIdeal ℤ (𝓞 F)
-  have h𝔇_ne : 𝔇 ≠ ⊥ := differentIdeal_ne_bot
-  let frac𝔇 : FractionalIdeal (𝓞 F)⁰ F := (𝔇 : FractionalIdeal (𝓞 F)⁰ F)
-  have hfrac𝔇_ne : frac𝔇 ≠ 0 := FractionalIdeal.coeIdeal_ne_zero.mpr h𝔇_ne
-  let g : FinPlace F → ℝ := fun w =>
-    (Ideal.absNorm w.asIdeal : ℝ) ^ (FractionalIdeal.count F w frac𝔇).toNat
-  have hg_supp : Function.HasFiniteMulSupport g := by
-    have hfin : {v : HeightOneSpectrum (𝓞 F) | FractionalIdeal.count F v frac𝔇 ≠ 0}.Finite :=
-      Filter.eventually_cofinite.mp (FractionalIdeal.finite_factors frac𝔇)
-    refine hfin.subset fun w hw => ?_
-    change ¬ g w = 1 at hw
-    intro h0
-    apply hw
-    dsimp [g]
-    rw [h0]
-    simp
-  have hle_prod : discFactor F ≤ ∏ᶠ w : FinPlace F, g w :=
-    finprod_le_finprod₀ (finiteMulSupport_localDiscFactor F)
-      (fun w => (localDiscFactor_pos w).le) hg_supp
-      (fun w => localDiscFactor_le_differentIdeal_factor w)
-  -- Evaluate `∏ᶠ w, g w = Ideal.absNorm 𝔇 = (NumberField.discr F).natAbs`
-  let S : Finset (HeightOneSpectrum (𝓞 F)) := hg_supp.toFinset
-  have hprod_S : (∏ᶠ w : FinPlace F, g w) = ∏ w ∈ S, g w :=
-    finprod_eq_prod_of_mulSupport_subset g fun w hw => hg_supp.mem_toFinset.mpr hw
-  have hfac_frac := FractionalIdeal.finprod_heightOneSpectrum_factorization' F hfrac𝔇_ne
-  have hsupp_fac :
-      Function.mulSupport
-          (fun v : HeightOneSpectrum (𝓞 F) =>
-            (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ FractionalIdeal.count F v frac𝔇) ⊆
-        (S : Set (HeightOneSpectrum (𝓞 F))) := by
-    intro v hv
-    rw [Finset.mem_coe]
-    refine hg_supp.mem_toFinset.mpr ?_
-    rw [Function.mem_mulSupport] at hv ⊢
-    have hcount_ne : FractionalIdeal.count F v frac𝔇 ≠ 0 := by
-      intro h0
-      apply hv
-      rw [h0, zpow_zero]
-    have hnn : 0 ≤ FractionalIdeal.count F v frac𝔇 := by
-      dsimp [frac𝔇]
-      rw [FractionalIdeal.count_coe F v h𝔇_ne]
-      exact Nat.cast_nonneg _
-    have htoNat_pos : 0 < (FractionalIdeal.count F v frac𝔇).toNat := by omega
-    dsimp [g]
-    have hgt1 : (1 : ℝ) < (Ideal.absNorm v.asIdeal : ℝ) := by
-      exact_mod_cast HeightOneSpectrum.one_lt_absNorm v
-    exact (one_lt_pow₀ hgt1 htoNat_pos.ne').ne'
-  rw [finprod_eq_prod_of_mulSupport_subset _ hsupp_fac] at hfac_frac
-  have hcoe_finset_prod :
-      (((∏ v ∈ S, v.asIdeal ^ (FractionalIdeal.count F v frac𝔇).toNat : Ideal (𝓞 F)) :
-          FractionalIdeal (𝓞 F)⁰ F)) =
-        ∏ v ∈ S, ((v.asIdeal ^ (FractionalIdeal.count F v frac𝔇).toNat : Ideal (𝓞 F)) :
-          FractionalIdeal (𝓞 F)⁰ F) := by
-    induction S using Finset.cons_induction with
-    | empty => simp
-    | cons v T hv ih => rw [Finset.prod_cons, Finset.prod_cons, FractionalIdeal.coeIdeal_mul, ih]
-  have h𝔇_prod_id :
-      (∏ v ∈ S, v.asIdeal ^ (FractionalIdeal.count F v frac𝔇).toNat) = 𝔇 := by
-    apply FractionalIdeal.coeIdeal_injective (K := F)
-    dsimp only
-    rw [hcoe_finset_prod]
-    refine Eq.trans ?_ hfac_frac
-    refine Finset.prod_congr rfl fun v _ => ?_
-    rw [FractionalIdeal.coeIdeal_pow]
-    have hnn : 0 ≤ FractionalIdeal.count F v frac𝔇 := by
-      dsimp [frac𝔇]
-      rw [FractionalIdeal.count_coe F v h𝔇_ne]
-      exact Nat.cast_nonneg _
-    rw [← zpow_natCast, Int.toNat_of_nonneg hnn]
-  have hnorm_eq :
-      (∏ w ∈ S, g w) = ((NumberField.discr F).natAbs : ℝ) := by
-    have h𝔇_def : differentIdeal ℤ (𝓞 F) = 𝔇 := rfl
-    rw [← NumberField.absNorm_differentIdeal F (𝓞 F), h𝔇_def, ← h𝔇_prod_id, map_prod]
-    push_cast
-    refine Finset.prod_congr rfl fun v _ => ?_
-    rw [map_pow, Nat.cast_pow]
-  linarith [hle_prod, hprod_S, hnorm_eq]
+/-- Exact global discriminant identity `discFactor F = (NumberField.discr F).natAbs`,
+derived from `Arith.finiteLocalSelfDualProduct_square_eq_inv_discriminant`. -/
+private lemma discFactor_eq_natAbs_discr (F : Type*) [Field F] [NumberField F] :
+    discFactor F = ((NumberField.discr F).natAbs : ℝ) := by
+  let m (w : FinPlace F) : ℝ := (Place.fin w).dx.real (Place.fin w).subring
+  have hm_supp : Function.HasFiniteMulSupport m := by
+    have he : ∀ᶠ w : FinPlace F in cofinite, (Place.fin w).dx (Place.fin w).subring = 1 :=
+      Place.eventually_iff_fin.mp (Place.eventually_dx_subring (K := F))
+    exact eventually_cofinite.mp (he.mono fun w hv => by
+      change ((Place.fin w).dx (Place.fin w).subring).toReal = 1
+      rw [hv, ENNReal.toReal_one])
+  have hsub (w : FinPlace F) :
+      ((Place.fin w).subring : Set (Place.fin w).Completion) = Metric.closedBall 0 1 := by
+    ext x
+    change x ∈ (Place.fin w).subring ↔ x ∈ Metric.closedBall 0 1
+    rw [Place.mem_subring_fin, Metric.mem_closedBall, dist_zero_right]
+  have hprod_inv : (discFactor F)⁻¹ = ∏ᶠ w : FinPlace F, (localDiscFactor w)⁻¹ := by
+    let S : Finset (FinPlace F) := (finiteMulSupport_localDiscFactor F).toFinset
+    rw [discFactor,
+      finprod_eq_prod_of_mulSupport_subset _ (s := S) fun w hw =>
+        (finiteMulSupport_localDiscFactor F).mem_toFinset.mpr hw,
+      finprod_eq_prod_of_mulSupport_subset _ (s := S) fun w hw =>
+        (finiteMulSupport_localDiscFactor F).mem_toFinset.mpr (by
+          simpa [Function.mem_mulSupport] using hw),
+      Finset.prod_inv_distrib]
+  have hinv : (discFactor F)⁻¹ = |(NumberField.discr F : ℝ)|⁻¹ := by
+    rw [hprod_inv, ← finiteLocalSelfDualProduct_square_eq_inv_discriminant F, finprod_pow hm_supp]
+    refine finprod_congr fun w => ?_
+    simpa only [m, hsub w] using (dx_closedBall_sq_eq_inv_localDiscFactor w).symm
+  have hEq : discFactor F = |(NumberField.discr F : ℝ)| := inv_injective hinv
+  rw [hEq, ← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast]
 
 /-- Self-duality of `(1 : Hecke F).standard` at every infinite place `w : InfinitePlace F`. -/
 private lemma hat_standard_inf {F : Type*} [Field F] [NumberField F] (w : InfinitePlace F) :
@@ -510,38 +294,9 @@ private lemma localZeta_hat_standard_fin {F : Type*} [Field F] [NumberField F]
     · have hnot : x ∉ Metric.closedBall (0 : (Place.fin w).Completion) ‖a.val‖ := by
         simpa using hx
       rw [Set.indicator_of_notMem hnot, ite_eq_right hx, mul_zero]
-  -- Compute `vol0 ^ 2 * localDiscFactor w = 1`
-  have hsmul_ball :
-      a • Metric.closedBall (0 : (Place.fin w).Completion) 1 =
-        Metric.closedBall 0 ‖a.val‖ := by
-    ext x
-    simp only [Set.mem_smul_set, Metric.mem_closedBall, dist_zero_right]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      change ‖a.val * y‖ ≤ ‖a.val‖
-      rw [norm_mul]
-      exact mul_le_of_le_one_right (norm_nonneg _) hy
-    · intro hx
-      refine ⟨a.val⁻¹ * x, ?_, ?_⟩
-      · rw [norm_mul, norm_inv, inv_mul_le_iff₀ (norm_pos_iff.mpr a.ne_zero), mul_one]
-        exact hx
-      · change a.val * (a.val⁻¹ * x) = x
-        rw [← mul_assoc, mul_inv_cancel₀ a.ne_zero, one_mul]
-  have hvol_dual :
-      (Place.fin w).dx.real (Place.fin w).dualBall = localDiscFactor w * vol0 := by
-    rw [dualBall_eq_closedBall_dualRadiusUnit w, ← hsmul_ball, Measure.real,
-      Place.dx_smul, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal ((Place.fin w).moduleCharacter_pos a).le]
-    rfl
-  have hprod_vol : vol0 * (localDiscFactor w * vol0) = 1 := by
-    rw [← hvol_dual]
-    exact Place.dx_dualBall w
   have hvol0_nn : 0 ≤ vol0 := measureReal_nonneg
   have hvol0_eq : vol0 = (localDiscFactor w) ^ (-(1 / 2 : ℝ)) := by
-    have hsq : vol0 ^ 2 = (localDiscFactor w)⁻¹ := by
-      apply mul_right_cancel₀ (localDiscFactor_pos w).ne'
-      rw [inv_mul_cancel₀ (localDiscFactor_pos w).ne']
-      linarith [hprod_vol]
+    have hsq : vol0 ^ 2 = (localDiscFactor w)⁻¹ := dx_closedBall_sq_eq_inv_localDiscFactor w
     have hrpow_sq : ((localDiscFactor w) ^ (-(1 / 2 : ℝ))) ^ 2 = (localDiscFactor w)⁻¹ := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (localDiscFactor_pos w).le]
       norm_num
@@ -882,7 +637,7 @@ private lemma norm_Z_standard_boundary_le {F : Type*} [Field F] [NumberField F] 
     rw [Complex.norm_cpow_eq_rpow_re_of_pos (discFactor_pos F)]
     have hre : ((1 / 2 : ℂ) - z).re = 3 / 2 := by simp [hz]; norm_num
     rw [hre]
-    exact Real.rpow_le_rpow (discFactor_pos F).le (discFactor_le_natAbs_discr F) (by norm_num)
+    exact Real.rpow_le_rpow (discFactor_pos F).le (discFactor_eq_natAbs_discr F).le (by norm_num)
   exact mul_le_mul hdisc_pow (h2 (1 - z) h1z_re) (norm_nonneg _) (by positivity)
 
 /-- Hadamard three-lines convexity bound on the entire Tate numerator
@@ -2231,51 +1986,18 @@ private lemma tsum_nat_rpow_neg_one_sub_le {ε : ℝ} (hε_pos : 0 < ε) (hε_le
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hM_lt) (fun k _ _ => hf_nn k)
     _ ≤ 8 / ε := hpow_le M
 
-/-- Local Euler term `exp (-z * log (absNorm v))` for the trivial Hecke character on `F`. -/
-private def trivEulerX {F : Type*} [Field F] [NumberField F] (v : FinPlace F) (z : ℂ) : ℂ :=
-  Complex.exp (-z * Real.log (v.asIdeal.absNorm : ℝ))
-
-/-- Local Euler denominator `1 - trivEulerX v z = (1 : Hecke F).eulerDen v z`. -/
-private def trivEulerD {F : Type*} [Field F] [NumberField F] (v : FinPlace F) (z : ℂ) : ℂ :=
-  1 + -trivEulerX v z
-
-private lemma trivEulerD_eq_eulerDen {F : Type*} [Field F] [NumberField F]
-    (v : FinPlace F) (z : ℂ) :
-    trivEulerD v z = (1 : Hecke F).eulerDen v z := by
-  have hpos : (0 : ℝ) < (v.asIdeal.absNorm : ℝ) := by
-    have : 1 < v.asIdeal.absNorm := HeightOneSpectrum.one_lt_absNorm v
-    exact_mod_cast (zero_lt_one.trans this)
-  rw [Hecke.eulerDen, Hecke.euler_one, IntermediateField.coe_one, one_mul,
-    ← Complex.ofReal_natCast,
-    Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hpos.ne'),
-    ← Complex.ofReal_log hpos.le, mul_comm _ (-z)]
-  simp [trivEulerD, trivEulerX, sub_eq_add_neg]
-
-/-- Higher-power and higher-residue-degree local correction term at `v : FinPlace F`. -/
-private def trivErrLoc {F : Type*} [Field F] [NumberField F] (v : FinPlace F) (z : ℂ) : ℂ :=
-  Real.log (v.asIdeal.absNorm : ℝ) *
-    (trivEulerX v z) ^ (if v.f = 1 then 2 else 1 : ℕ) / trivEulerD v z
-
-/-- Prime-fiber higher-power/higher-degree correction `∑_{v | p} trivErrLoc v z`. -/
-private def trivErrPrime (F : Type*) [Field F] [NumberField F] (p : Nat.Primes) (z : ℂ) : ℂ :=
-  ∑ v ∈ pPlaces F p.val, trivErrLoc v z
-
-/-- Global higher-power/higher-degree correction `∑' p, trivErrPrime F p z`. -/
-private def trivErrTotal (F : Type*) [Field F] [NumberField F] (z : ℂ) : ℂ :=
-  ∑' p : Nat.Primes, trivErrPrime F p z
-
 /-- Holomorphy on `{z : ℂ | 1 / 2 < z.re}`, quantitative `[F : ℚ] / δ ^ 2` bound on
-`1 / 2 + δ ≤ z.re`, and right-half-plane Dirichlet series identity for `trivErrTotal F`. -/
-private lemma exists_trivErrTotal_properties :
+`1 / 2 + δ ≤ z.re`, and right-half-plane Dirichlet series identity for `PIT.Analytic.E F`. -/
+private lemma exists_analyticE_properties :
     ∃ C_err : ℝ, 1 ≤ C_err ∧
       ∀ (F : Type) [Field F] [NumberField F] {g : ℂ → ℂ},
         IsContinuation F g →
         (∀ s : ℂ, 0 < s.re → s.re < 1 → g s = 0 → s.re = 1 / 2) →
-          DifferentiableOn ℂ (trivErrTotal F) {z : ℂ | 1 / 2 < z.re} ∧
+          DifferentiableOn ℂ (Analytic.E F) {z : ℂ | 1 / 2 < z.re} ∧
           (∀ {δ : ℝ} {z : ℂ}, 0 < δ → δ ≤ 1 / 2 → 1 / 2 + δ ≤ z.re →
-            ‖trivErrTotal F z‖ ≤ (C_err / δ ^ 2) * (Module.finrank ℚ F : ℝ)) ∧
+            ‖Analytic.E F z‖ ≤ (C_err / δ ^ 2) * (Module.finrank ℚ F : ℝ)) ∧
           Gaussian.AtTwo
-            (fun z : ℂ => (z - 1)⁻¹ - logDeriv g z - trivErrTotal F z)
+            (fun z : ℂ => (z - 1)⁻¹ - logDeriv g z - Analytic.E F z)
             (fun p : Nat.Primes => ((ones F p).card : ℝ) * (Real.log p.val / p.val)) := by
   let c_d : ℝ := 1 - (2 : ℝ) ^ (-(1 / 2 : ℝ))
   have hc_d_pos : 0 < c_d :=
@@ -2283,57 +2005,39 @@ private lemma exists_trivErrTotal_properties :
   let C_err : ℝ := max 1 (32 / c_d)
   refine ⟨C_err, le_max_left _ _, ?_⟩
   intro F _ _ g hg hcrit
-  -- Helper properties of `trivEulerX` and `trivEulerD`
-  have hv_norm_ge2 : ∀ v : FinPlace F, (2 : ℝ) ≤ (v.asIdeal.absNorm : ℝ) := by
-    intro v
-    have : 2 ≤ v.asIdeal.absNorm := HeightOneSpectrum.one_lt_absNorm v
-    exact_mod_cast this
-  have hx_norm : ∀ (v : FinPlace F) (z : ℂ),
-      ‖trivEulerX v z‖ = (v.asIdeal.absNorm : ℝ) ^ (-z.re) := by
-    intro v z
-    have hpos : (0 : ℝ) < (v.asIdeal.absNorm : ℝ) := zero_lt_two.trans_le (hv_norm_ge2 v)
-    rw [trivEulerX, Complex.norm_exp, Complex.mul_re, Complex.neg_re, Complex.ofReal_re,
-      Complex.neg_im, Complex.ofReal_im, mul_zero, sub_zero,
-      Real.rpow_def_of_pos hpos, mul_comm]
-  have hd_lower : ∀ (v : FinPlace F) {z : ℂ}, 1 / 2 ≤ z.re → c_d ≤ ‖trivEulerD v z‖ := by
+  have hd_lower : ∀ (v : FinPlace F) {z : ℂ}, 1 / 2 ≤ z.re → c_d ≤ ‖Analytic.d v z‖ := by
     intro v z hz
-    have hpos : (0 : ℝ) < (v.asIdeal.absNorm : ℝ) := zero_lt_two.trans_le (hv_norm_ge2 v)
-    have htri := norm_add_le (trivEulerD v z) (trivEulerX v z)
-    have hsum1 : trivEulerD v z + trivEulerX v z = 1 := by simp [trivEulerD]
-    rw [hsum1, norm_one, hx_norm] at htri
-    have hx_le : (v.asIdeal.absNorm : ℝ) ^ (-z.re) ≤ (2 : ℝ) ^ (-(1 / 2 : ℝ)) :=
-      (Real.rpow_le_rpow_of_exponent_le (by linarith [hv_norm_ge2 v]) (neg_le_neg hz)).trans
-        (Real.rpow_le_rpow_of_nonpos zero_lt_two (hv_norm_ge2 v) (by norm_num))
+    have htri := norm_add_le (Analytic.d v z) (Analytic.x v z)
+    have hsum1 : Analytic.d v z + Analytic.x v z = 1 := by simp [Analytic.d]
+    rw [hsum1, norm_one] at htri
+    have hx_le : ‖Analytic.x v z‖ ≤ (2 : ℝ) ^ (-(1 / 2 : ℝ)) :=
+      (Analytic.x_bound v hz).trans
+        (Real.rpow_le_rpow_of_nonpos zero_lt_two (Analytic.norm_two v) (by norm_num))
     dsimp [c_d]
     linarith
   -- Pointwise local error bound for any `0 < ε` and `1 / 2 + 2 * ε ≤ z.re`
   have herr_loc_bound : ∀ {ε : ℝ} (hε : 0 < ε) (v : FinPlace F) {z : ℂ},
       1 / 2 + 2 * ε ≤ z.re →
-        ‖trivErrLoc v z‖ ≤ (1 / ε / c_d) * (v.resPrime.val : ℝ) ^ (-1 - 2 * ε) := by
+        ‖Analytic.error v z‖ ≤ (1 / ε / c_d) * (v.resPrime.val : ℝ) ^ (-1 - 2 * ε) := by
     intro ε hε v z hz
     let j : ℕ := if v.f = 1 then 2 else 1
-    have hv_pos : (0 : ℝ) < (v.asIdeal.absNorm : ℝ) := zero_lt_two.trans_le (hv_norm_ge2 v)
+    have hv_pos : (0 : ℝ) < Analytic.normReal v := Analytic.norm_pos v
     have hp_gt1 : (1 : ℝ) < (v.resPrime.val : ℝ) := by exact_mod_cast v.resPrime.prop.one_lt
-    rw [trivErrLoc, norm_div, norm_mul, norm_pow, Complex.norm_real,
-      Real.norm_of_nonneg (Real.log_nonneg (by linarith [hv_norm_ge2 v])), hx_norm]
-    have hx_le : (v.asIdeal.absNorm : ℝ) ^ (-z.re) ≤
-        (v.asIdeal.absNorm : ℝ) ^ (-(1 / 2 + 2 * ε)) :=
-      Real.rpow_le_rpow_of_exponent_le (by linarith [hv_norm_ge2 v]) (neg_le_neg hz)
+    rw [Analytic.error, norm_div, norm_mul, norm_pow, Complex.norm_real,
+      Real.norm_of_nonneg (Real.log_nonneg (by linarith [Analytic.norm_two v]))]
     calc
-      Real.log (v.asIdeal.absNorm : ℝ) * ((v.asIdeal.absNorm : ℝ) ^ (-z.re)) ^ j /
-          ‖trivEulerD v z‖
-        ≤ ((v.asIdeal.absNorm : ℝ) ^ ε / ε) *
-            ((v.asIdeal.absNorm : ℝ) ^ (-(1 / 2 + 2 * ε))) ^ j / c_d := by
+      Real.log (Analytic.normReal v) * ‖Analytic.x v z‖ ^ j / ‖Analytic.d v z‖
+        ≤ ((Analytic.normReal v) ^ ε / ε) *
+            ((Analytic.normReal v) ^ (-(1 / 2 + 2 * ε))) ^ j / c_d := by
           gcongr
           · exact Real.log_le_rpow_div hv_pos.le hε
+          · exact Analytic.x_bound v hz
           · exact hd_lower v (by linarith)
-      _ = (1 / ε / c_d) * (v.asIdeal.absNorm : ℝ) ^ (ε + -(1 / 2 + 2 * ε) * (j : ℝ)) := by
+      _ = (1 / ε / c_d) * (Analytic.normReal v) ^ (ε + -(1 / 2 + 2 * ε) * (j : ℝ)) := by
           rw [Real.rpow_add hv_pos, Real.rpow_mul_natCast hv_pos.le]
           ring
       _ ≤ (1 / ε / c_d) * (v.resPrime.val : ℝ) ^ (-1 - 2 * ε) := by
-          have habs_eq : (v.asIdeal.absNorm : ℝ) = (v.resPrime.val : ℝ) ^ v.f := by
-            exact_mod_cast v.absNorm_eq
-          rw [habs_eq, ← Real.rpow_natCast_mul (by positivity)]
+          rw [Analytic.norm_eq, ← Real.rpow_natCast_mul (by positivity)]
           refine mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hp_gt1.le ?_)
             (by positivity)
           dsimp [j]
@@ -2344,21 +2048,18 @@ private lemma exists_trivErrTotal_properties :
             nlinarith
   have herr_prime_bound : ∀ {ε : ℝ} (hε : 0 < ε) (p : Nat.Primes) {z : ℂ},
       1 / 2 + 2 * ε ≤ z.re →
-        ‖trivErrPrime F p z‖ ≤
+        ‖Analytic.term F p z‖ ≤
           (Module.finrank ℚ F : ℝ) * ((1 / ε / c_d) * (p.val : ℝ) ^ (-1 - 2 * ε)) := by
     intro ε hε p z hz
-    dsimp [trivErrPrime]
+    dsimp [Analytic.term]
     refine (norm_sum_le_of_le _
       (n := fun _ => (1 / ε / c_d) * (p.val : ℝ) ^ (-1 - 2 * ε)) fun v hv => ?_).trans ?_
     · have hp_eq : v.resPrime = p := Subtype.ext (mem_pPlaces.mp hv)
       exact hp_eq ▸ herr_loc_bound hε v hz
     · rw [Finset.sum_const, nsmul_eq_mul]
-      have : Fact p.val.Prime := ⟨p.prop⟩
-      have hcard : ((pPlaces F p.val).card : ℝ) ≤ Module.finrank ℚ F := by
-        exact_mod_cast card_pPlaces_le F p.val
-      exact mul_le_mul_of_nonneg_right hcard (by positivity)
-  -- 1. `DifferentiableOn ℂ (trivErrTotal F) {z : ℂ | 1 / 2 < z.re}`
-  have hdiff_E : DifferentiableOn ℂ (trivErrTotal F) {z : ℂ | 1 / 2 < z.re} := by
+      exact mul_le_mul_of_nonneg_right (Analytic.card_bound F p) (by positivity)
+  -- 1. `DifferentiableOn ℂ (Analytic.E F) {z : ℂ | 1 / 2 < z.re}`
+  have hdiff_E : DifferentiableOn ℂ (Analytic.E F) {z : ℂ | 1 / 2 < z.re} := by
     intro z₀ (hz₀ : 1 / 2 < z₀.re)
     let ε : ℝ := (z₀.re - 1 / 2) / 4
     have hε : 0 < ε := by dsimp [ε]; linarith
@@ -2369,13 +2070,13 @@ private lemma exists_trivErrTotal_properties :
       (Module.finrank ℚ F : ℝ) * ((1 / ε / c_d) * (p.val : ℝ) ^ (-1 - 2 * ε))
     have hmaj_sum : Summable maj :=
       (((Real.summable_nat_rpow.mpr (by linarith)).subtype Nat.Prime).mul_left _).mul_left _
-    have hdiff_W : DifferentiableOn ℂ (trivErrTotal F) W := by
+    have hdiff_W : DifferentiableOn ℂ (Analytic.E F) W := by
       refine Complex.differentiableOn_tsum_of_summable_norm hmaj_sum ?_ hW_open ?_
       · intro p
         refine DifferentiableOn.fun_sum fun v _ => ?_
-        unfold trivErrLoc
-        refine DifferentiableOn.div (by unfold trivEulerX; fun_prop)
-          (by unfold trivEulerD trivEulerX; fun_prop) ?_
+        unfold Analytic.error
+        refine DifferentiableOn.div (by unfold Analytic.x; fun_prop)
+          (by unfold Analytic.d Analytic.x; fun_prop) ?_
         intro z (hz : 1 / 2 + 2 * ε < z.re)
         exact norm_pos_iff.mp (hc_d_pos.trans_le (hd_lower v (by linarith)))
       · intro p z (hz : 1 / 2 + 2 * ε < z.re)
@@ -2383,7 +2084,7 @@ private lemma exists_trivErrTotal_properties :
     exact (hdiff_W.differentiableAt (hW_open.mem_nhds hz₀_W)).differentiableWithinAt
   -- 2. Quantitative `[F : ℚ] / δ ^ 2` bound for `1 / 2 + δ ≤ z.re` (`0 < δ ≤ 1 / 2`)
   have hbound_E : ∀ {δ : ℝ} {z : ℂ}, 0 < δ → δ ≤ 1 / 2 → 1 / 2 + δ ≤ z.re →
-      ‖trivErrTotal F z‖ ≤ (C_err / δ ^ 2) * (Module.finrank ℚ F : ℝ) := by
+      ‖Analytic.E F z‖ ≤ (C_err / δ ^ 2) * (Module.finrank ℚ F : ℝ) := by
     intro δ z hδ_pos hδ_le hz
     let ε : ℝ := δ / 2
     have hε_pos : 0 < ε := by dsimp [ε]; positivity
@@ -2396,9 +2097,9 @@ private lemma exists_trivErrTotal_properties :
     let maj_p : Nat.Primes → ℝ := fun p =>
       (Module.finrank ℚ F : ℝ) * ((1 / ε / c_d) * (p.val : ℝ) ^ (-1 - 2 * ε))
     have hmaj_sum : Summable maj_p := (hsum_p.mul_left _).mul_left _
-    have hterm_le : ∀ p : Nat.Primes, ‖trivErrPrime F p z‖ ≤ maj_p p :=
+    have hterm_le : ∀ p : Nat.Primes, ‖Analytic.term F p z‖ ≤ maj_p p :=
       fun p => herr_prime_bound hε_pos p hz_ε
-    have htsum_norm : ‖trivErrTotal F z‖ ≤ ∑' p : Nat.Primes, maj_p p :=
+    have htsum_norm : ‖Analytic.E F z‖ ≤ ∑' p : Nat.Primes, maj_p p :=
       (norm_tsum_le_tsum_norm (hmaj_sum.of_nonneg_of_le (fun _ => norm_nonneg _) hterm_le)).trans
         (Summable.tsum_le_tsum hterm_le
           (hmaj_sum.of_nonneg_of_le (fun _ => norm_nonneg _) hterm_le) hmaj_sum)
@@ -2408,7 +2109,7 @@ private lemma exists_trivErrTotal_properties :
         (fun n _ => Real.rpow_nonneg (Nat.cast_nonneg n) _) (fun _ => le_rfl) hsum_nat).trans ?_
       exact tsum_nat_rpow_neg_one_sub_le (by positivity) h2ε_le1
     calc
-      ‖trivErrTotal F z‖ ≤ ∑' p : Nat.Primes, maj_p p := htsum_norm
+      ‖Analytic.E F z‖ ≤ ∑' p : Nat.Primes, maj_p p := htsum_norm
       _ = (Module.finrank ℚ F : ℝ) * ((1 / ε / c_d) *
             ∑' p : Nat.Primes, (p.val : ℝ) ^ (-1 - 2 * ε)) := by
           dsimp [maj_p]
@@ -2426,79 +2127,26 @@ private lemma exists_trivErrTotal_properties :
             have : 16 / c_d ≤ 32 / c_d := by gcongr; norm_num
             exact this.trans (le_max_right _ _)
           gcongr
-  -- 3. `Gaussian.AtTwo` on `z.re = 2`
+  -- 3. `Gaussian.AtTwo` on `z.re = 2`, reusing `PIT.Analytic.F_sum`
   refine ⟨hdiff_E, hbound_E, ?_⟩
   intro z hz_re
-  have hz1 : 1 < z.re := by linarith
-  -- Log-derivative of Euler product of `(1 : Hecke F).L ∅` at `z`
-  let W : Set ℂ := {u : ℂ | (3 / 2 : ℝ) < u.re}
-  have hW_open : IsOpen W := isOpen_lt continuous_const Complex.continuous_re
-  have hz_W : z ∈ W := by change (3 / 2 : ℝ) < z.re; linarith
-  have hm_prod : MultipliableLocallyUniformlyOn (trivEulerD (F := F)) W := by
-    refine Summable.multipliableLocallyUniformlyOn_one_add hW_open
-      (FinPlace.summable_absNorm F (by norm_num : (1 : ℝ) < 3 / 2))
-      (Eventually.of_forall fun v u (hu : (3 / 2 : ℝ) < u.re) => ?_)
-      (fun _ => by unfold trivEulerX; fun_prop)
-    rw [norm_neg, hx_norm]
-    exact Real.rpow_le_rpow_of_exponent_le (by linarith [hv_norm_ge2 v]) (neg_le_neg hu.le)
-  have hL_ne : ∀ u ∈ W, (1 : Hecke F).L ∅ u ≠ 0 :=
-    fun u (hu : (3 / 2 : ℝ) < u.re) => (1 : Hecke F).L_ne_zero ∅ (by linarith)
-  have hhasProd_W : HasProdLocallyUniformlyOn (trivEulerD (F := F)) ((1 : Hecke F).L ∅)⁻¹ W := by
-    apply TendstoLocallyUniformlyOn.congr_right hm_prod.hasProdLocallyUniformlyOn
-    intro u (hu : (3 / 2 : ℝ) < u.re)
-    apply HasProd.tprod_eq
-    have h' : HasProd (fun v : FinPlace F => (trivEulerD v u)⁻¹) ((1 : Hecke F).L ∅ u) := by
-      simp_rw [trivEulerD_eq_eulerDen]
-      exact (1 : Hecke F).L_empty_hasProd (by linarith)
-    refine (Tendsto.inv₀ h' (hL_ne u hu)).congr fun T => ?_
-    simp
-  have hld_sum :
-      HasSum (fun v : FinPlace F => logDeriv (trivEulerD v) z)
-        (logDeriv ((1 : Hecke F).L ∅)⁻¹ z) := by
-    refine (Complex.logDeriv_tendsto hW_open hz_W hhasProd_W
-      (Eventually.of_forall fun v => by unfold trivEulerD trivEulerX; fun_prop)
-      (inv_ne_zero (hL_ne z hz_W))).congr fun T => ?_
-    exact logDeriv_fun_prod (f := trivEulerD (F := F))
-      (fun v _ => norm_pos_iff.mp (hc_d_pos.trans_le (hd_lower v (by linarith))))
-      (fun _ _ => by unfold trivEulerD trivEulerX; fun_prop)
-  -- Fiber `hld_sum` over `p : Nat.Primes`
-  let eev : ((p : Nat.Primes) × ↥(pPlaces F p.val)) ≃ FinPlace F :=
-    (Equiv.sigmaCongrRight fun _ => Equiv.subtypeEquivRight fun _ =>
-      mem_pPlaces.trans Subtype.ext_iff.symm).trans
-      (Equiv.sigmaFiberEquiv FinPlace.resPrime)
-  have hld_fiber :
-      HasSum (fun p : Nat.Primes => ∑ v ∈ pPlaces F p.val, logDeriv (trivEulerD v) z)
-        (logDeriv ((1 : Hecke F).L ∅)⁻¹ z) := by
-    refine (eev.hasSum_iff.mpr hld_sum).sigma fun p => ?_
-    rw [← Finset.sum_attach]
-    exact hasSum_fintype _
-  have herr_summable : Summable (fun p : Nat.Primes => trivErrPrime F p z) := by
-    let maj_p : Nat.Primes → ℝ := fun p =>
-      (Module.finrank ℚ F : ℝ) * ((1 / (1 / 4 : ℝ) / c_d) * (p.val : ℝ) ^ (-1 - 2 * (1 / 4 : ℝ)))
-    have hmaj : Summable maj_p :=
-      (((Real.summable_nat_rpow.mpr (by norm_num)).subtype Nat.Prime).mul_left _).mul_left _
-    exact hmaj.of_norm_bounded fun p =>
-      herr_prime_bound (by norm_num : (0 : ℝ) < 1 / 4) p (by linarith)
-  -- Identify `logDeriv ((1 : Hecke F).L ∅)⁻¹ z = (z - 1)⁻¹ - logDeriv g z`
-  have hld_L_eq : logDeriv ((1 : Hecke F).L ∅)⁻¹ z = (z - 1)⁻¹ - logDeriv g z := by
+  have hld_L_eq : logDeriv (Analytic.L F)⁻¹ z = (z - 1)⁻¹ - logDeriv g z := by
     have hne1 : z ≠ 1 := by intro h; rw [h] at hz_re; norm_num at hz_re
     have hgz_ne : g z ≠ 0 := poleRemovedZeta_ne_zero_of_one_half_lt_re hg hcrit (by linarith)
     let sub1 : ℂ → ℂ := fun u => u - 1
-    have hEq_nhds : ((1 : Hecke F).L ∅)⁻¹ =ᶠ[𝓝 z] (sub1 * g⁻¹) := by
+    have hEq_nhds : (Analytic.L F)⁻¹ =ᶠ[𝓝 z] (sub1 * g⁻¹) := by
       filter_upwards [isOpen_ne.mem_nhds hne1] with u _
       have hmero := congrFun hg.meromorphicZeta_eq_L u
       rw [meromorphicZeta] at hmero
       change ((1 : Hecke F).L ∅ u)⁻¹ = (u - 1) * (g u)⁻¹
       rw [← hmero, inv_div, div_eq_mul_inv]
-    have hld_congr : logDeriv ((1 : Hecke F).L ∅)⁻¹ z =
-        logDeriv (sub1 * g⁻¹) z := by
+    have hld_congr : logDeriv (Analytic.L F)⁻¹ z = logDeriv (sub1 * g⁻¹) z := by
       simp only [logDeriv, Pi.div_apply, hEq_nhds.deriv_eq, hEq_nhds.eq_of_nhds]
     rw [hld_congr]
     have hd1 : DifferentiableAt ℂ sub1 z := by dsimp [sub1]; fun_prop
     have hd2 : DifferentiableAt ℂ g⁻¹ z := (hg.entire z).inv hgz_ne
-    have hsub1_ne : sub1 z ≠ 0 := sub_ne_zero.mpr hne1
-    have hg_inv_ne : g⁻¹ z ≠ 0 := inv_ne_zero hgz_ne
-    have hmul_ld := logDeriv_mul (f := sub1) (g := g⁻¹) z hsub1_ne hg_inv_ne hd1 hd2
+    have hmul_ld := logDeriv_mul (f := sub1) (g := g⁻¹) z (sub_ne_zero.mpr hne1)
+      (inv_ne_zero hgz_ne) hd1 hd2
     have hinv_ld : logDeriv g⁻¹ z = -logDeriv g z := by
       have hd_inv : HasDerivAt g⁻¹ (-deriv g z / (g z) ^ 2) z :=
         (hg.entire z).hasDerivAt.inv hgz_ne
@@ -2513,54 +2161,18 @@ private lemma exists_trivErrTotal_properties :
     ring
   dsimp only
   rw [← hld_L_eq]
-  refine (hld_fiber.sub herr_summable.hasSum).congr_fun fun p => ?_
-  dsimp only [trivErrPrime]
-  rw [← Finset.sum_sub_distrib]
-  -- Evaluate `logDeriv (trivEulerD v) z - trivErrLoc v z` for each `v ∈ pPlaces F p.val`
-  have hv_diff : ∀ v : FinPlace F,
-      logDeriv (trivEulerD v) z - trivErrLoc v z =
-        if v.f = 1 then (Real.log (v.asIdeal.absNorm : ℝ) : ℂ) * trivEulerX v z else 0 := by
-    intro v
-    have hd_ne : trivEulerD v z ≠ 0 :=
-      norm_pos_iff.mp (hc_d_pos.trans_le (hd_lower v (by linarith)))
-    have hd_deriv : HasDerivAt (trivEulerD v)
-        (trivEulerX v z * Real.log (v.asIdeal.absNorm : ℝ)) z := by
-      unfold trivEulerD trivEulerX
-      simpa [mul_assoc] using
-        (((((hasDerivAt_id z).neg.mul_const (Real.log (v.asIdeal.absNorm : ℝ) : ℂ)).cexp).neg).const_add 1)
-    rw [logDeriv, Pi.div_apply, hd_deriv.deriv, trivErrLoc]
-    split
-    · field_simp [hd_ne]
-      unfold trivEulerD
-      ring
-    · field_simp [hd_ne]
-      ring
-  simp_rw [hv_diff, ← Finset.sum_filter]
+  refine (Analytic.F_sum F (by linarith : 1 < z.re)).congr_fun fun p => ?_
   have hp_pos : (0 : ℝ) < (p.val : ℝ) := by exact_mod_cast p.prop.pos
-  have hexp_p : Complex.exp (Real.log p.val) = (p.val : ℂ) := by
-    rw [← Complex.ofReal_exp, Real.exp_log hp_pos, Complex.ofReal_natCast]
   have hp_ne : (p.val : ℂ) ≠ 0 := by exact_mod_cast hp_pos.ne'
-  have hterm_eq : ∀ v ∈ (pPlaces F p.val).filter (fun v => v.f = 1),
-      (Real.log (v.asIdeal.absNorm : ℝ) : ℂ) * trivEulerX v z =
-        ((Real.log p.val : ℂ) / (p.val : ℂ)) * Complex.exp ((1 - z) * (Real.log p.val : ℂ)) := by
-    intro v hv
-    obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hv
-    have habs_p : (v.asIdeal.absNorm : ℝ) = (p.val : ℝ) := by
-      have : v.asIdeal.absNorm = p.val := by
-        rw [v.absNorm_eq, mem_pPlaces.mp h1, h2, pow_one]
-      exact_mod_cast this
-    rw [trivEulerX, habs_p]
-    have hexp_split :
-        Complex.exp ((1 - z) * (Real.log p.val : ℂ)) =
-          (p.val : ℂ) * Complex.exp (-z * (Real.log p.val : ℂ)) := by
-      rw [show (1 - z) * (Real.log p.val : ℂ) =
-        (Real.log p.val : ℂ) + (-z * (Real.log p.val : ℂ)) by ring,
-        Complex.exp_add, hexp_p]
-    rw [hexp_split]
-    field_simp [hp_ne]
-  rw [Finset.sum_congr rfl hterm_eq, Finset.sum_const, nsmul_eq_mul, ← mul_assoc]
-  congr 1
-  rw [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_natCast, Complex.ofReal_natCast, ones]
+  have hexp_split :
+      Complex.exp ((1 - z) * (Real.log p.val : ℂ)) =
+        (p.val : ℂ) * Complex.exp (-z * (Real.log p.val : ℂ)) := by
+    rw [show (1 - z) * (Real.log p.val : ℂ) =
+      (Real.log p.val : ℂ) + (-z * (Real.log p.val : ℂ)) by ring,
+      Complex.exp_add, ← Complex.ofReal_exp, Real.exp_log hp_pos, Complex.ofReal_natCast]
+  rw [Analytic.summand, Analytic.w, hexp_split]
+  push_cast
+  field_simp [hp_ne]
 
 /-- Pointwise Gaussian domination `(|y| + 1) * exp (-y ^ 2 / 2) ≤ 4 * exp (-(1 / 4) * y ^ 2)`. -/
 private lemma abs_add_one_mul_exp_neg_half_sq_le (y : ℝ) :
@@ -2684,16 +2296,16 @@ private lemma exists_shifted_gaussian_sum_bound :
             (Gaussian.vertical
               (fun z : ℂ =>
                 ((z - 1)⁻¹ - logDeriv (dedekindZeta_criticalLine F).choose z -
-                  trivErrTotal F z) * Gaussian.kernel 1 t z)).re ∧
+                  Analytic.E F z) * Gaussian.kernel 1 t z)).re ∧
           (Gaussian.vertical
             (fun z : ℂ =>
               ((z - 1)⁻¹ - logDeriv (dedekindZeta_criticalLine F).choose z -
-                trivErrTotal F z) * Gaussian.kernel 1 t z)).re ≤
+                Analytic.E F z) * Gaussian.kernel 1 t z)).re ≤
             1 + C_v * T ^ 2 *
               ((Module.finrank ℚ F : ℝ) + Real.log ((NumberField.discr F).natAbs : ℝ)) *
               Real.exp (-t / 2) := by
   obtain ⟨C_ld, hC_ld_ge1, hC_ld⟩ := exists_logDeriv_poleRemovedZeta_bound
-  obtain ⟨C_err, hC_err_ge1, hC_err⟩ := exists_trivErrTotal_properties
+  obtain ⟨C_err, hC_err_ge1, hC_err⟩ := exists_analyticE_properties
   let I_gauss : ℝ := ∫ y : ℝ, Real.exp (-(1 / 4 : ℝ) * y ^ 2)
   have hI_gauss_nn : 0 ≤ I_gauss :=
     integral_nonneg fun _ => (Real.exp_pos _).le
@@ -2708,7 +2320,7 @@ private lemma exists_shifted_gaussian_sum_bound :
   obtain ⟨hg_diff, hg1_ne, hg_eq, hg_crit⟩ := (dedekindZeta_criticalLine F).choose_spec
   have hg : IsContinuation F g := ⟨hg_diff, hg1_ne, hg_eq⟩
   obtain ⟨hE_diff, hE_bound, hAtTwo⟩ := hC_err F hg hg_crit
-  let F_clean : ℂ → ℂ := fun z => (z - 1)⁻¹ - logDeriv g z - trivErrTotal F z
+  let F_clean : ℂ → ℂ := fun z => (z - 1)⁻¹ - logDeriv g z - Analytic.E F z
   let w_F : Nat.Primes → ℝ := fun p => ((ones F p).card : ℝ) * (Real.log p.val / p.val)
   have hAtTwo' : Gaussian.AtTwo F_clean w_F := hAtTwo
   refine ⟨hAtTwo'.hasSum_density zero_lt_one t, ?_⟩
@@ -2731,7 +2343,7 @@ private lemma exists_shifted_gaussian_sum_bound :
     exact hg_deriv_diff.differentiableOn.div hg_diff.differentiableOn
       fun z hz => poleRemovedZeta_ne_zero_of_one_half_lt_re hg hg_crit hz
   have hreg_diffOn :
-      DifferentiableOn ℂ (fun z => logDeriv g z + trivErrTotal F z) {z : ℂ | 1 / 2 < z.re} :=
+      DifferentiableOn ℂ (fun z => logDeriv g z + Analytic.E F z) {z : ℂ | 1 / 2 < z.re} :=
     hld_diffOn.add hE_diff
   have hF_diffOn :
       DifferentiableOn ℂ F_clean ({z : ℂ | 1 / 2 < z.re} \ ({1} : Set ℂ)) := by
@@ -2740,7 +2352,7 @@ private lemma exists_shifted_gaussian_sum_bound :
       refine DifferentiableOn.inv (by fun_prop) ?_
       intro z hz
       exact sub_ne_zero.mpr hz.2
-    have hsub_eq : F_clean = fun z => (z - 1)⁻¹ - (logDeriv g z + trivErrTotal F z) := by
+    have hsub_eq : F_clean = fun z => (z - 1)⁻¹ - (logDeriv g z + Analytic.E F z) := by
       funext z; dsimp [F_clean]; ring
     rw [hsub_eq]
     exact hinv_diffOn.sub (hreg_diffOn.mono Set.sdiff_subset)
@@ -2767,9 +2379,9 @@ private lemma exists_shifted_gaussian_sum_bound :
       have hT_ne : T ≠ 0 := by linarith
       field_simp [hT_ne]
     rw [hdiv_δ] at hld_le hE_le
-    have htri : ‖F_clean z‖ ≤ ‖(z - 1)⁻¹‖ + ‖logDeriv g z‖ + ‖trivErrTotal F z‖ := by
+    have htri : ‖F_clean z‖ ≤ ‖(z - 1)⁻¹‖ + ‖logDeriv g z‖ + ‖Analytic.E F z‖ := by
       dsimp [F_clean]
-      linarith [norm_sub_le ((z - 1)⁻¹ - logDeriv g z) (trivErrTotal F z),
+      linarith [norm_sub_le ((z - 1)⁻¹ - logDeriv g z) (Analytic.E F z),
         norm_sub_le (z - 1)⁻¹ (logDeriv g z)]
     have hT2_ge1 : 1 ≤ T ^ 2 := by nlinarith
     have him1_ge1 : 1 ≤ |z.im| + 1 := by linarith [abs_nonneg z.im]
@@ -2831,7 +2443,7 @@ private lemma exists_shifted_gaussian_sum_bound :
       have hopen : IsOpen {z : ℂ | 1 / 2 < z.re} :=
         isOpen_lt continuous_const Complex.continuous_re
       have h1_mem : (1 : ℂ) ∈ {z : ℂ | 1 / 2 < z.re} := by change (1 / 2 : ℝ) < 1; norm_num
-      have hreg_cont : ContinuousAt (fun z => logDeriv g z + trivErrTotal F z) 1 :=
+      have hreg_cont : ContinuousAt (fun z => logDeriv g z + Analytic.E F z) 1 :=
         (hreg_diffOn.differentiableAt (hopen.mem_nhds h1_mem)).continuousAt
       have hker_cont : ContinuousAt (Gaussian.kernel 1 t) 1 :=
         (Gaussian.differentiable_kernel 1 t 1).continuousAt
@@ -2839,7 +2451,7 @@ private lemma exists_shifted_gaussian_sum_bound :
       have hlim_full :
           Tendsto
             (fun z : ℂ =>
-              (1 - (logDeriv g z + trivErrTotal F z) * (z - 1)) * Gaussian.kernel 1 t z)
+              (1 - (logDeriv g z + Analytic.E F z) * (z - 1)) * Gaussian.kernel 1 t z)
             (𝓝 (1 : ℂ)) (𝓝 (1 : ℂ)) := by
         have hsub0 : Tendsto (fun z : ℂ => z - 1) (𝓝 (1 : ℂ)) (𝓝 (0 : ℂ)) := by
           simpa using ((hasDerivAt_id (1 : ℂ)).sub_const (1 : ℂ)).continuousAt.tendsto

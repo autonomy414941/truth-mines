@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective
+public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 public import TruthMines.Core.NumberTheory.EuclideanNumberFields.KummerDensity
 public import TruthMines.Core.NumberTheory.EuclideanNumberFields.UniformDegreeOnePrimeBound
 

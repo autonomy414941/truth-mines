@@ -17,14 +17,12 @@ public import Mathlib.NumberTheory.NumberField.Ideal.Basic
 public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
 public import Mathlib.RingTheory.DedekindDomain.Different
 public import Mathlib.RingTheory.RootsOfUnity.Complex
-public import TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.BandOps
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.ChebotarevProof
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobHecke
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobRestrict
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobZeta
-public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 public import TruthMines.Core.NumberTheory.EuclideanNumberFields.HarperCriterion
 
 /-!
@@ -62,8 +60,6 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Prime.PIT
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes
-open TruthMines.Core.NumberTheory.Sieve
-open TruthMines.Core.NumberTheory.ExplicitPrimeBounds
 
 /-! ## Section 1: Primitive Unit, Maximal `2`-Power Torsion, and Kummer Discriminant Divisibility -/
 
