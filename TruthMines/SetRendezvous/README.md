@@ -39,7 +39,7 @@ remains open.
   There are sharper specialized results for
   [triples](../TripleRendezvous/README.md),
   [four states](../FourRendezvous/README.md) and
-  [resetting all states](../CernyCubicResetBound/README.md).
+  [resetting all states](../Results/CernyCubicResetBound/README.md).
 
 ## Why a new constraint is needed
 
@@ -140,7 +140,7 @@ $3, 2.282, 1.995, 1.880, 1.834, 1.816, 1.759, 1.601, 1.399, 1.300$.
 No two states of weight greater than $0.650n$ can merge in
 $\lfloor n^2/125\rfloor$ steps. There are
 $r\le (41/350)n$ remaining states by the deficit estimate. The
-[Pin–Frankl bound](../CernyCubicResetBound/PinFranklAndAvoiding.lean)
+[Pin–Frankl bound](../Results/CernyCubicResetBound/PinFranklAndAvoiding.lean)
 compresses a set of size $n-r$ within $\binom{r+2}{2}$ steps. Since
 $8(r+2)\le n$ for $n\ge300$, this is a contradiction.
 
@@ -219,5 +219,5 @@ For a general synchronizing automaton, work in the unique sink component
 if it contains at least $k$ states. If its size is $m<k$, move an
 arbitrary $k$-set into it in at most $kn$ letters and reset the component
 in at most $(m^3-m)/6$ more by
-[Pin–Frankl](../CernyCubicResetBound/PinFranklAndAvoiding.lean).
+[Pin–Frankl](../Results/CernyCubicResetBound/PinFranklAndAvoiding.lean).
 Both alternatives fit the same bound.
