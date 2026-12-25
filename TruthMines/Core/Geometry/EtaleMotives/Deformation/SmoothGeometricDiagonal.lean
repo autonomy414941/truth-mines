@@ -31,6 +31,7 @@ variable (f : X ⟶ S) (R B : Type u) [CommRing R] [CommRing B] [Algebra R B]
 variable (i : Spec (.of R) ⟶ S) [IsOpenImmersion i] (j : Spec (.of B) ⟶ X) [IsOpenImmersion j]
   (w : j ≫ f = Spec.map (CommRingCat.ofHom (algebraMap R B)) ≫ i)
 
+include i w in
 /-- An étale polynomial chart of relative dimension d cuts out the genuine
 diagonal on an affine open of the fibre square containing all its points
 above this chart. The base chart need only be open. -/
@@ -83,7 +84,7 @@ theorem locallyRegularSequence_diagonal (d : ℕ) [SmoothOfRelativeDimension d f
   let x := (inv δ.toImage) z
   have wx : δ x = δ.ker.subschemeι z := by
     have w : inv δ.toImage ≫ δ = δ.imageι := by
-      rw [←δ.toImage_imageι, IsIso.inv_hom_id_assoc]
+      exact (congrArg (inv δ.toImage ≫ ·) δ.toImage_imageι.symm).trans (IsIso.inv_hom_id_assoc _ _)
     exact congrArg (fun q : δ.image ⟶ pullback f f ↦ q z) w
   obtain ⟨U,hU,V,hV,hx,e,hα⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n:=d) (f:=f) x

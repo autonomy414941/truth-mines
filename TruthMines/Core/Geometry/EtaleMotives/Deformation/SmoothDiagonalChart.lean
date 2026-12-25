@@ -51,7 +51,7 @@ theorem chart_difference_regular (t : Envelope R B) :
   letI : Algebra (Envelope R A) U := f.toAlgebra
   have hρ : (algebraMap T U).Flat :=
     RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat U (Submonoid.powers t))
-  have h : f.Flat := hρ.comp (envelopeMap_flat R A B)
+  have h : f.Flat := (envelopeMap_flat R A B).comp hρ
   letI : Module.Flat (Envelope R A) U := RingHom.flat_algebraMap_iff.mp h
   exact (differences_regular R d).of_flat (S:=U)
 
