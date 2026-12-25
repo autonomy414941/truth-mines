@@ -5,7 +5,21 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.Spec
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.CuspidalModel
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.StagePair
 
-/-! # Full global Rankin--Selberg Whittaker unfolding and absolute convergence in all ranks. -/
+/-!
+# Global Rankin--Selberg Whittaker unfolding in every positive rank
+
+Jacquet--Shalika, *On Euler Products and the Classification of
+Automorphic Representations I* (1981), §4.4--4.5, pp. 550--551, (4)--(5).
+The already-established norm-one formulation of the mirabolic zeta
+integral unfolds to the genuine maximal-unipotent quotient, with
+the same normalization of Haar and idele class measure. Mixed
+compact-column Parseval for the cuspidal first form and Bessel for
+the other supply the finite absolute integral at every stage.
+The final product integral is absolutely convergent for `3 < s.re`,
+using the existing conservative initial mirabolic majorant. No
+pointwise absolutely convergent global Fourier series, Euler product
+factorization or analytic assertion at `s = 1` is postulated.
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -213,6 +227,44 @@ private theorem whittakerPairStageDiagonal_induction_le_end
   | succ m =>
     exact whittakerPairStageDiagonal_induction_le (r:=m) (le_refl (m+1)) μ hφc hφ hwc hw
 
+/-- Exact transport of the absolute first-stage pair to the genuine
+maximal-unipotent quotient. -/
+theorem lintegral_whittakerQuotient_pair_eq_stageOne
+    (hn : 1≤n) (μ : Measure G) [μ.IsHaarMeasure]
+    {φ ψ : AdelicGL n K→ℂ}
+    (hφc : Continuous φ) (hφ : IsLeftRationalGLInvariant φ)
+    (hψc : Continuous ψ) (hψ : IsLeftRationalGLInvariant ψ)
+    {w : G→ℂ} (hwc : Continuous w)
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
+    (∫⁻ q : G ⧸ adelicUnipotentNormOne n K,
+      ‖(globalWhittakerCoeff φ q.out⁻¹.val*
+        starRingEnd ℂ (globalWhittakerCoeff ψ q.out⁻¹.val))*w q.out⁻¹‖ₑ
+        ∂unipotentQuotientMeasure μ)=
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) hn),
+        ‖whittakerPairStage 1 φ ψ w g‖ₑ ∂μ := by
+  let H:=adelicUnipotentNormOne n K
+  let D:=exactDomain (rationalWhittakerNormOne (K:=K) hn)
+  let F:=whittakerPairStage 1 φ ψ w
+  have hF : Measurable F := (continuous_whittakerPairStage 1 hφc hψc hwc).measurable
+  have hInv (u : H) (g : G) : F (u.val*g)=F g :=
+    whittakerPairStage_one_radical_invariant hφ hψ hw u g
+  let f:=descend H F hInv
+  have hf : Measurable f := measurable_descend H hF hInv
+  have hEq (q : G ⧸ H) : f q =
+      (globalWhittakerCoeff φ q.out⁻¹.val*
+        starRingEnd ℂ (globalWhittakerCoeff ψ q.out⁻¹.val))*w q.out⁻¹ := by
+    rw [←inverseCoset_out_inv H q]
+    rw [show f (inverseCoset H q.out⁻¹)=F q.out⁻¹ from descend_inverseCoset _ _ _ _]
+    unfold F whittakerPairStage
+    rw [columnWhittakerPeriod_one,columnWhittakerPeriod_one,inverseCoset_out_inv]
+  calc
+    _ = ∫⁻ q,‖f q‖ₑ ∂unipotentQuotientMeasure μ := by simp_rw [hEq]
+    _ = ∫⁻ g in D,‖F g‖ₑ ∂μ := by
+      rw [←map_whittakerStageOne_quotient hn μ,
+        lintegral_map hf.enorm (measurable_inverseCoset H)]
+      simp only [f,descend_inverseCoset]
+      rfl
+
 /-- The actual norm-one Whittaker integral has diagonal absolute bounds
 from the mirabolic domain without assuming any convergence. -/
 theorem lintegral_whittakerQuotient_pair_le_diagonals
@@ -230,35 +282,11 @@ theorem lintegral_whittakerQuotient_pair_le_diagonals
         whittakerPairStageDiagonal n φ w g ∂μ)+
       (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (le_refl n)),
         whittakerPairStageDiagonal n ψ w g ∂μ) := by
-  let H:=adelicUnipotentNormOne n K
   let D:=exactDomain (rationalWhittakerNormOne (K:=K) hn)
-  let F:=whittakerPairStage 1 φ ψ w
-  have hF : Measurable F := (continuous_whittakerPairStage 1 hφc hψc hwc).measurable
-  have hInv (u : H) g : F (u.val*g)=F g := by
-    have he : H=(radicalNormOne (K:=K) (afterColumns n 1)).range := by
-      dsimp [H,adelicUnipotentNormOne]
-      rw [afterColumns_one]
-    let v : (radicalNormOne (K:=K) (afterColumns n 1)).range :=
-      ⟨u.val,he ▸ u.property⟩
-    exact whittakerPairStage_radical_invariant 1 hφ hψ hw v g
-  let f:=descend H F hInv
-  have hf : Measurable f := measurable_descend H hF hInv
-  have hEq (q : G ⧸ H) : f q =
-      (globalWhittakerCoeff φ q.out⁻¹.val*
-        starRingEnd ℂ (globalWhittakerCoeff ψ q.out⁻¹.val))*w q.out⁻¹ := by
-    rw [←inverseCoset_out_inv H q]
-    rw [show f (inverseCoset H q.out⁻¹)=F q.out⁻¹ from descend_inverseCoset _ _ _ _]
-    unfold F whittakerPairStage
-    rw [columnWhittakerPeriod_one,columnWhittakerPeriod_one,inverseCoset_out_inv]
   have h₁ := whittakerPairStageDiagonal_induction_le_end hn μ hφc hφ hwc hw
   have h₂ := whittakerPairStageDiagonal_induction_le_end hn μ hψc hψ hwc hw
+  rw [lintegral_whittakerQuotient_pair_eq_stageOne hn μ hφc hφ hψc hψ hwc hw]
   calc
-    _ = ∫⁻ q,‖f q‖ₑ ∂unipotentQuotientMeasure μ := by simp_rw [hEq]
-    _ = ∫⁻ g in D,‖F g‖ₑ ∂μ := by
-      rw [←map_whittakerStageOne_quotient hn μ,
-        lintegral_map hf.enorm (measurable_inverseCoset H)]
-      simp only [f,descend_inverseCoset]
-      rfl
     _ ≤ (∫⁻ g in D,whittakerPairStageDiagonal 1 φ w g ∂μ)+
         (∫⁻ g in D,whittakerPairStageDiagonal 1 ψ w g ∂μ) := by
       calc
@@ -269,7 +297,26 @@ theorem lintegral_whittakerQuotient_pair_le_diagonals
           (continuous_whittakerPairStageDiagonalReal 1 hφc hwc).measurable.ennreal_ofReal _
     _ ≤ _ := add_le_add h₁ h₂
 
-set_option maxHeartbeats 900000 in
+/-- The positive diagonal has exact mass, not just an upper bound,
+when the form is cuspidal. This is all-rank compact-column Parseval
+with the original mirabolic and maximal-unipotent Haar normalizations. -/
+theorem lintegral_whittakerQuotient_diagonal_eq
+    (μ : Measure A) [μ.IsHaarMeasure]
+    {φ : AdelicGL (n+1) K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
+    {w : A→ℂ} (hwc : Continuous w)
+    (hw : ∀ u : A,u.val∈mirabolicSubgroup (n+1) (Adele K)→∀ g,w (u*g)=w g) :
+    (∫⁻ q : A ⧸ adelicUnipotentNormOne (n+1) K,
+      ‖(globalWhittakerCoeff φ q.out⁻¹.val*
+        starRingEnd ℂ (globalWhittakerCoeff φ q.out⁻¹.val))*w q.out⁻¹‖ₑ
+        ∂unipotentQuotientMeasure μ)=
+    ∫⁻ g in mirabolicDomain n K,‖(φ g.val*starRingEnd ℂ (φ g.val))*w g‖ₑ ∂μ := by
+  rw [lintegral_whittakerQuotient_pair_eq_stageOne (by omega : 1≤n+1) μ
+    hφ.continuous hφ.left_invariant hφ.continuous hφ.left_invariant hwc hw]
+  simp only [whittakerPairStage_diag_enorm]
+  rw [whittakerPairStageDiagonal_induction (le_refl (n+1)) μ hφ hwc hw,
+    lintegral_terminal_diagonal μ hφ.left_invariant hw]
+
+set_option maxHeartbeats 500000 in
 /-- Joint continuity of the genuine unipotent quotient pair,
 for a continuous family of mirabolic-invariant weights. -/
 theorem continuous_whittakerQuotient_pair {X : Type*} [TopologicalSpace X]
@@ -292,13 +339,8 @@ theorem continuous_whittakerQuotient_pair {X : Type*} [TopologicalSpace X]
       continuous_fst).mul (continuous_star.comp
       (((continuous_columnWhittakerPeriod 1 hψc).comp continuous_subtype_val).comp
       continuous_fst))).mul hwC
-  have hInv (u : H) (g : G) (t : X) : P (u.val*g) t=P g t := by
-    have he : H=(radicalNormOne (K:=K) (afterColumns n 1)).range := by
-      dsimp [H,adelicUnipotentNormOne]
-      rw [afterColumns_one]
-    let v : (radicalNormOne (K:=K) (afterColumns n 1)).range :=
-      ⟨u.val,he ▸ u.property⟩
-    exact whittakerPairStage_radical_invariant 1 hφ hψ (hw t) v g
+  have hInv (u : H) (g : G) (t : X) : P (u.val*g) t=P g t :=
+    whittakerPairStage_one_radical_invariant hφ hψ (hw t) u g
   have hRep (g : G) (t : X) : F (inverseCoset H g) t=P g t := by
     let q:=inverseCoset H g
     obtain ⟨u,hu⟩ := (inverseCoset_eq_iff H g q.out⁻¹).mp
@@ -353,9 +395,6 @@ theorem integrable_globalRankinSelberg_whittaker
   let : IsClosed (H : Set A) := hH
   let : PolishSpace A := polish_of_lcsc_group A
   let : BorelSpace (A⧸H) := CosetSpace.borelSpace
-  let : IsFiniteMeasureOnCompacts ν :=
-    TruthMines.Core.MeasureTheory.Weil.quotientMeasureLCSC_finiteOnCompacts H μ
-      (radicalNormOneHaar (Pattern.full (n+1))) hH
   have hΦc : Continuous Φ := (schwartzBruhat_summation hΦ).1
   have htw : Continuous tw := ω.continuous_zetaTwist (((n+1:ℕ):ℂ)*s)
   have hwC : Continuous (fun p : A×Idele K=>w p.2 p.1) :=
@@ -414,6 +453,26 @@ theorem integrable_globalRankinSelberg_whittaker
     rw [mul_assoc]
   rw [he]
   exact hI
+
+/-- The full zeta integral as one absolutely convergent Bochner integral
+on the product of the actual continuous unipotent quotient and idelic
+class slice (rather than only an iterated equality). -/
+theorem globalRankinSelberg_whittaker_product_integral
+    {Φ : (Fin (n+1)→Adele K)→ℂ} (hΦ : Φ∈SchwartzBruhat (Fin (n+1)) K)
+    {μ : Measure A} [μ.IsHaarMeasure]
+    (ω : CFT.Hecke K) (φ₁ φ₂ : GlobalRapidInput μ)
+    (hφ₁ : IsCuspidalAutomorphicFunction φ₁.toFun) (hφ₂c : Continuous φ₂.toFun)
+    {s : ℂ} (hs : 3<s.re) :
+    globalRankinSelberg Φ ω φ₁ φ₂ s =
+      ∫ p,globalRankinSelbergWhittakerIntegrand Φ ω φ₁.toFun φ₂.toFun s p
+        ∂(unipotentQuotientMeasure μ).prod (Idele.classSlice K) := by
+  have hI := integrable_globalRankinSelberg_whittaker hΦ ω φ₁ φ₂ hφ₁.continuous hφ₂c hs
+  refine (globalRankinSelberg_whittaker_unfolding hΦ ω φ₁ φ₂ hφ₁ hφ₂c hs).trans ?_
+  rw [integral_prod_symm _ hI]
+  apply integral_congr_ae
+  filter_upwards [] with t
+  simp only [globalRankinSelbergWhittakerIntegrand,integral_mul_const]
+
 
 
 

@@ -233,13 +233,6 @@ matrices, not an abstract isomorphic substitute. -/
 def rationalWhittakerStage (n r : ℕ) (h : r≤n) (F : Type*) [Field F] :
     Subgroup (Gn n F) := tailLeviSubgroup h (mirabolicSubgroup r F)
 
-theorem rationalWhittakerStage_step (h : r<n) :
-    rationalWhittakerStage n r (Nat.le_of_lt h) F ≤
-      rationalWhittakerStage n (r+1) (Nat.succ_le_of_lt h) F := by
-  rw [rationalWhittakerStage,rationalWhittakerStage,tailLevi_mirabolic_step h]
-  exact tailLeviSubgroup_mono _ le_top
-
-
 /-- The actual leading projection of the unipotent-radical extension. -/
 def fullTailLeviHead (h : r≤n) :
     tailLeviSubgroup h (⊤ : Subgroup (Gn r F))→*Gn r F :=

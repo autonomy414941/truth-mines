@@ -647,10 +647,40 @@ theorem rationalWhittakerNormOne_one (hn : 1≤n) :
 abbrev adelicUnipotentNormOne (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     Subgroup (normOneGL n K) := (radicalNormOne (K:=K) (Pattern.full n)).range
 
+theorem whittakerPairStage_one_radical_invariant
+    {φ ψ : AdelicGL n K→ℂ} (hφ : IsLeftRationalGLInvariant φ)
+    (hψ : IsLeftRationalGLInvariant ψ) {w : G→ℂ}
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g)
+    (u : adelicUnipotentNormOne n K) (g : G) :
+    whittakerPairStage 1 φ ψ w (u.val*g)=whittakerPairStage 1 φ ψ w g := by
+  have he : adelicUnipotentNormOne n K=(radicalNormOne (K:=K) (afterColumns n 1)).range := by
+    rw [afterColumns_one]
+  let v : (radicalNormOne (K:=K) (afterColumns n 1)).range := ⟨u.val,he ▸ u.property⟩
+  exact whittakerPairStage_radical_invariant 1 hφ hψ hw v g
+
 def unipotentQuotientMeasure (μ : Measure G) [μ.IsHaarMeasure] :
     Measure (G ⧸ adelicUnipotentNormOne n K) :=
   TruthMines.Core.MeasureTheory.Weil.quotientMeasureLCSC (adelicUnipotentNormOne n K)
     μ (radicalNormOneHaar (Pattern.full n)) (isClosed_radicalNormOne_range (Pattern.full n))
+
+instance unipotentQuotientMeasure_finiteOnCompacts (μ : Measure G) [μ.IsHaarMeasure] :
+    IsFiniteMeasureOnCompacts (unipotentQuotientMeasure μ) := by
+  let H := adelicUnipotentNormOne n K
+  have hH : IsClosed (H : Set G) := isClosed_radicalNormOne_range (Pattern.full n)
+  let : IsClosed (H : Set G) := hH
+  let : PolishSpace G := polish_of_lcsc_group G
+  let : BorelSpace (G⧸H) := CosetSpace.borelSpace
+  exact TruthMines.Core.MeasureTheory.Weil.quotientMeasureLCSC_finiteOnCompacts H μ
+    (radicalNormOneHaar (Pattern.full n)) hH
+
+instance unipotentQuotientMeasure_sigmaFinite (μ : Measure G) [μ.IsHaarMeasure] :
+    SigmaFinite (unipotentQuotientMeasure μ) := by
+  let H := adelicUnipotentNormOne n K
+  have hH : IsClosed (H : Set G) := isClosed_radicalNormOne_range (Pattern.full n)
+  let : IsClosed (H : Set G) := hH
+  let : PolishSpace G := polish_of_lcsc_group G
+  let : BorelSpace (G⧸H) := CosetSpace.borelSpace
+  infer_instance
 
 /-- The normalized continuous maximal-unipotent quotient measure is
 literally the pushforward of the chosen exact domain for N(K). -/
@@ -683,35 +713,24 @@ theorem whittakerPairStage_one_to_adelicQuotient (hn : 1≤n)
       (globalWhittakerCoeff φ q.out⁻¹.val*
         starRingEnd ℂ (globalWhittakerCoeff ψ q.out⁻¹.val))*w q.out⁻¹
       ∂unipotentQuotientMeasure μ := by
-  let p:=Pattern.full n
   let H:=adelicUnipotentNormOne n K
-  let Λ:=radicalNormOneLattice (K:=K) p
   let F:=whittakerPairStage 1 φ ψ w
   have hF : Measurable F := (continuous_whittakerPairStage 1 hφc hψc hwc).measurable
-  have hInv (u : H) g : F (u.val*g)=F g := by
-    have he : p=afterColumns n 1 := (afterColumns_one n).symm
-    -- The subgroup carrier equality is exactly afterColumns_one.
-    have he' : H=(radicalNormOne (K:=K) (afterColumns n 1)).range := by
-      dsimp [H,adelicUnipotentNormOne,p]
-      rw [afterColumns_one]
-    let v : (radicalNormOne (K:=K) (afterColumns n 1)).range :=
-      ⟨u.val,he' ▸ u.property⟩
-    exact whittakerPairStage_radical_invariant 1 hφ hψ hw v g
-  have hUniq (g : G) : ∃! j : Λ.map H.subtype,j.val*g∈exactDomain (rationalWhittakerNormOne (K:=K) hn) := by
-    have hj : Λ.map H.subtype=rationalWhittakerNormOne (K:=K) hn :=
-      (rationalWhittakerNormOne_one hn).symm
-    rw [hj]
-    exact exactDomain_unique _ _
-  have h := TruthMines.Core.MeasureTheory.Weil.integral_normalized_lattice_quotient
-    H (isClosed_radicalNormOne_range p) Λ (radicalNormOneHaar p) μ
-    (measurableSet_exactDomain _) hUniq (fun _ hC=>radicalNormOneLattice_fundamentalDomain p hC)
-    F hF hInv
-  rw [h]
-  apply integral_congr_ae
-  filter_upwards [] with q
-  rw [←inverseCoset_out_inv H q,descend_inverseCoset]
-  unfold F whittakerPairStage
-  rw [columnWhittakerPeriod_one,columnWhittakerPeriod_one,inverseCoset_out_inv]
+  have hInv (u : H) (g : G) : F (u.val*g)=F g :=
+    whittakerPairStage_one_radical_invariant hφ hψ hw u g
+  calc
+    _ = ∫ q,descend H F hInv q ∂unipotentQuotientMeasure μ := by
+      rw [←map_whittakerStageOne_quotient hn μ,
+        integral_map (measurable_inverseCoset H).aemeasurable
+          (measurable_descend H hF hInv).aestronglyMeasurable]
+      simp only [descend_inverseCoset]
+      rfl
+    _ = _ := by
+      apply integral_congr_ae
+      filter_upwards [] with q
+      rw [←inverseCoset_out_inv H q,descend_inverseCoset]
+      unfold F whittakerPairStage
+      rw [columnWhittakerPeriod_one,columnWhittakerPeriod_one,inverseCoset_out_inv]
 
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

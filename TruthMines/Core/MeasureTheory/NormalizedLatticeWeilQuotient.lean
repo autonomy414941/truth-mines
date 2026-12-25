@@ -88,15 +88,5 @@ theorem map_restrict_normalized_lattice_quotient :
   rw [Set.inter_comm]
   exact h.symm
 
-include hD hUniq hVol in
-theorem integral_normalized_lattice_quotient (f : G→ℂ) (hf : Measurable f)
-    (hInv : ∀ (u : H) g,f (u.val*g)=f g) :
-    (∫ g in D,f g ∂μ)=
-      ∫ q,descend H f hInv q ∂quotientMeasureLCSC H μ η hH := by
-  rw [←map_restrict_normalized_lattice_quotient H hH Λ η μ hD hUniq hVol]
-  rw [integral_map (measurable_inverseCoset H).aemeasurable
-    (measurable_descend H hf hInv).aestronglyMeasurable]
-  simp_rw [descend_inverseCoset]
-
 end TruthMines.Core.MeasureTheory.Weil
 end

@@ -87,9 +87,6 @@ def radicalNormOne (p : Pattern n) : p.grp (Adele K)→*normOneGL n K where
   map_one' := Subtype.ext rfl
   map_mul' _ _ := Subtype.ext rfl
 
-theorem radicalNormOne_injective (p : Pattern n) : Function.Injective (radicalNormOne (K:=K) p) :=
-  fun _ _ he=>Subtype.ext (congrArg (fun a : normOneGL n K=>a.val) he)
-
 theorem radicalNormOne_rational (p : Pattern n) (u : p.grp K) :
     radicalNormOne p (PatternUnipotent.embedRational p K u)=rationalNormOneGL n K u.val :=
   Subtype.ext rfl
