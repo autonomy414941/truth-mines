@@ -22,6 +22,8 @@ open TensorProduct MulOpposite Module
 
 namespace TruthMines.Core.Algebra.BrauerGroup
 
+section Ring
+
 variable (K A B : Type*) [Field K] [Ring A] [Ring B] [Algebra K A] [Algebra K B]
 
 theorem mulLeftRight_preserves_ideal (I : TwoSidedIdeal A) (r : A ⊗[K] Aᵐᵒᵖ)
@@ -76,9 +78,12 @@ theorem azumaya_iff_centralSimple :
     let : FiniteDimensional K A := hF
     exact centralSimple_isAzumaya K A
 
+end Ring
+
 section EndTensor
 
-variable [FiniteDimensional K A] [FiniteDimensional K B]
+variable (K A B : Type*) [Field K] [AddCommGroup A] [AddCommGroup B]
+  [Module K A] [Module K B] [FiniteDimensional K A] [FiniteDimensional K B]
 
 private def endTensorMatrixEquiv : (Module.End K A ⊗[K] Module.End K B) ≃ₐ[K]
     Module.End K (A ⊗[K] B) :=
@@ -129,6 +134,9 @@ theorem endTensorEquiv_tmul (f : Module.End K A) (g : Module.End K B) :
 
 end EndTensor
 
+section Ring
+
+variable (K A B : Type*) [Field K] [Ring A] [Ring B] [Algebra K A] [Algebra K B]
 
 section EnvelopingTensor
 
@@ -208,5 +216,7 @@ theorem centralSimple_tensorProduct
   let : IsAzumaya K A := centralSimple_isAzumaya K A
   let : IsAzumaya K B := centralSimple_isAzumaya K B
   exact (azumaya_iff_centralSimple K _).1 (isAzumaya_tensorProduct K A B)
+
+end Ring
 
 end TruthMines.Core.Algebra.BrauerGroup

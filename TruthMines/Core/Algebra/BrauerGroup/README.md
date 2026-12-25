@@ -41,7 +41,8 @@ matrix-stabilization relation, not another definition of similarity.
 The results concern all fields and all native finite-dimensional
 central simple algebras; there are no splitting-field or
 characteristic restrictions. The quotient-level constructions are
-on the same-universe native Mathlib `CSA.{u,u}`. The enveloping
-and tensor theorems themselves are universe-polymorphic. This
+on the same-universe native Mathlib `CSA.{u,u}`. The enveloping, tensor, scalar-extension and square-dimension theorems
+are universe-polymorphic. The endomorphism comparison applies to arbitrary
+finite-dimensional vector spaces, not just algebras. This
 chapter does not assert the separate Galois-cohomological
 classification or the Skolem–Noether theorem.

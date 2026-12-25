@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Algebra.BrauerGroup.AzumayaTensor
 public import Mathlib.LinearAlgebra.Matrix.Unique
+public import Mathlib.Algebra.Central.Basic
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Data.Quot
 
@@ -26,20 +27,12 @@ universe u
 
 variable {K : Type u} [Field K]
 
-theorem central_opposite (A : Type u) [Ring A] [Algebra K A] [Algebra.IsCentral K A] :
-    Algebra.IsCentral K Aᵐᵒᵖ where
-  out := by
-    intro x hx
-    have hy : unop x ∈ Subalgebra.center K A := by
-      apply (Subalgebra.mem_center_iff).2
-      intro y
-      exact (congrArg unop ((Subalgebra.mem_center_iff).1 hx (op y))).symm
-    have hb : unop x ∈ (⊥ : Subalgebra K A) := Algebra.IsCentral.out hy
-    change unop x ∈ Set.range (algebraMap K A) at hb
-    obtain ⟨r,hr⟩ := hb
-    change x ∈ Set.range (algebraMap K Aᵐᵒᵖ)
-    refine ⟨r,unop_injective ?_⟩
-    exact hr
+/-- The native one-by-one matrix equivalence, with the canonical
+`Fin 1` fintype instance rather than the instance induced by `Unique`. -/
+private def matrixFinOneAlgEquiv (K A : Type*) [Field K] [Ring A] [Algebra K A] :
+    Matrix (Fin 1) (Fin 1) A ≃ₐ[K] A := by
+  convert (Matrix.uniqueAlgEquiv (m := Fin 1) (R := K) (A := A)) using 1 <;>
+    congr <;> apply Subsingleton.elim
 
 /-- The field itself as a central simple algebra. -/
 def fieldCSA (K : Type u) [Field K] : CSA.{u,u} K where
@@ -47,6 +40,12 @@ def fieldCSA (K : Type u) [Field K] : CSA.{u,u} K where
   isCentral := inferInstance
   isSimple := inferInstance
   fin_dim := inferInstance
+
+/-- A split central simple algebra is equivalent to the scalar field. -/
+theorem brauerEquivalent_field_of_matrixAlgEquiv {A : CSA.{u,u} K} {n : ℕ}
+    (hn : n ≠ 0) (e : A ≃ₐ[K] Matrix (Fin n) (Fin n) K) :
+    IsBrauerEquivalent A (fieldCSA K) :=
+  ⟨1,n,one_ne_zero,hn,⟨(matrixFinOneAlgEquiv K A).trans e⟩⟩
 
 /-- The genuine tensor product of two native central simple algebras. -/
 def tensorCSA (A B : CSA.{u,u} K) : CSA.{u,u} K where
@@ -58,7 +57,7 @@ def tensorCSA (A B : CSA.{u,u} K) : CSA.{u,u} K where
 /-- The genuine opposite of a native central simple algebra. -/
 def oppositeCSA (A : CSA.{u,u} K) : CSA.{u,u} K where
   toAlgCat := AlgCat.of K Aᵐᵒᵖ
-  isCentral := central_opposite A
+  isCentral := inferInstance
   isSimple := inferInstance
   fin_dim := inferInstance
 
@@ -99,14 +98,7 @@ theorem oppositeTensorCSA_equivalent_field (A : CSA.{u,u} K) :
       ((AlgEquiv.ofBijective (AlgHom.mulLeftRight K A)
         (centralSimple_mulLeftRight_bijective K A)).trans
         (LinearMap.toMatrixAlgEquiv (Module.finBasis K A)))
-  let e1 : Matrix (Fin 1) (Fin 1) (Aᵐᵒᵖ ⊗[K] A) ≃ₐ[K] (Aᵐᵒᵖ ⊗[K] A) :=
-    AlgEquiv.ofLinearEquiv Matrix.uniqueLinearEquiv
-      (by change (1 : Matrix (Fin 1) (Fin 1) (Aᵐᵒᵖ ⊗[K] A)) 0 0 = 1; simp)
-      (by
-        intro M N
-        change (M*N) 0 0 = M 0 0 * N 0 0
-        rw [Matrix.mul_apply,Fin.sum_univ_one])
-  exact ⟨1,d,one_ne_zero,hd,⟨e1.trans e⟩⟩
+  exact brauerEquivalent_field_of_matrixAlgEquiv hd e
 
 /-- The class of the field in the genuine Mathlib Brauer quotient. -/
 def brauerOne (K : Type u) [Field K] : _root_.BrauerGroup.{u,u} K :=

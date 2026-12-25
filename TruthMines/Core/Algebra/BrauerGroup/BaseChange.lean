@@ -80,6 +80,21 @@ theorem centralSimple_baseChange :
 
 end CentralSimple
 
+/-- Every finite central simple algebra has square dimension over its
+center, by scalar extension to the algebraic closure. -/
+theorem centralSimple_finrank_square (K A : Type*) [Field K] [Ring A]
+    [Algebra K A] [Algebra.IsCentral K A] [IsSimpleRing A] [FiniteDimensional K A] :
+    ∃ n : ℕ, n ≠ 0 ∧ Module.finrank K A = n ^ 2 := by
+  let L := AlgebraicClosure K
+  let : IsSimpleRing (L ⊗[K] A) := (centralSimple_baseChange K L A).2.1
+  let : FiniteDimensional L (L ⊗[K] A) := (centralSimple_baseChange K L A).2.2
+  obtain ⟨n,hn,⟨e⟩⟩ :=
+    IsSimpleRing.exists_algEquiv_matrix_of_isAlgClosed L (L ⊗[K] A)
+  refine ⟨n,hn.out,?_⟩
+  have he := e.toLinearEquiv.finrank_eq
+  rw [Module.finrank_baseChange, Module.finrank_matrix] at he
+  simpa [pow_two] using he
+
 universe u
 variable {K L M : Type u} [Field K] [Field L] [Field M] [Algebra K L]
 
@@ -175,27 +190,7 @@ theorem brauerGroup_subsingleton_of_isAlgClosed [IsAlgClosed K] :
     intro A
     obtain ⟨n,hn,⟨e⟩⟩ := IsSimpleRing.exists_algEquiv_matrix_of_isAlgClosed K A
     apply Quotient.sound
-    let e1 : Matrix (Fin 1) (Fin 1) A ≃ₐ[K] A :=
-      AlgEquiv.ofLinearEquiv Matrix.uniqueLinearEquiv
-        (by change (1 : Matrix (Fin 1) (Fin 1) A) 0 0 = 1; simp)
-        (by
-          intro X Y
-          change (X * Y) 0 0 = X 0 0 * Y 0 0
-          rw [Matrix.mul_apply,Fin.sum_univ_one])
-    exact ⟨1,n,one_ne_zero,hn.out,⟨e1.trans e⟩⟩
+    exact brauerEquivalent_field_of_matrixAlgEquiv hn.out e
   exact ⟨fun x y => (hs x).trans (hs y).symm⟩
-
-/-- Every finite central simple algebra has square dimension over its
-center, by scalar extension to the algebraic closure. -/
-theorem centralSimple_finrank_square (A : CSA.{u,u} K) :
-    ∃ n : ℕ, n ≠ 0 ∧ Module.finrank K A = n ^ 2 := by
-  let B := baseChangeCSA (L := AlgebraicClosure K) A
-  obtain ⟨n,hn,⟨e⟩⟩ :=
-    IsSimpleRing.exists_algEquiv_matrix_of_isAlgClosed (AlgebraicClosure K) B
-  refine ⟨n,hn.out,?_⟩
-  have he := e.toLinearEquiv.finrank_eq
-  change Module.finrank (AlgebraicClosure K) (AlgebraicClosure K ⊗[K] A) = _ at he
-  rw [Module.finrank_baseChange, Module.finrank_matrix] at he
-  simpa [pow_two] using he
 
 end TruthMines.Core.Algebra.BrauerGroup
