@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import TruthMines.SmoothExtremalKerrUniqueness.ExteriorMonodromy4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.ExteriorMonodromy4
 
 /-!
 # Asymptotic `SO(3)` Rotational Structure and Global Outer Bochner Linearization of `A.Z`
@@ -44,7 +44,7 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set Topology
 open scoped ContDiff
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -3878,4 +3878,4 @@ lemma endKillingVec4_asymptotic_so3_limit
     exact le_trans hb
       (div_le_div_of_nonneg_right (le_max_left (3 * C_gr) _) (le_of_lt hr_pos))
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

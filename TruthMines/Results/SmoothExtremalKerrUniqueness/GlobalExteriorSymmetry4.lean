@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.OuterPeriodicFlow4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.OuterPeriodicFlow4
 
 /-!
 # Global Exterior Rotational Symmetry via Concentric-Ball Continuation and Simply-Connected Monodromy
@@ -41,7 +41,7 @@ noncomputable section
 open Filter Finset Function Matrix Metric Set Topology
 open scoped ContDiff
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -890,4 +890,4 @@ theorem timelike_local_killing_ball_extension4
      fun x hx a b => hZ_2R_k.killing x (hcyl_0_2 hx) a b⟩,
     fun x hx => hZ_2R_c x (hcyl_0_2 hx), hagree_full⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

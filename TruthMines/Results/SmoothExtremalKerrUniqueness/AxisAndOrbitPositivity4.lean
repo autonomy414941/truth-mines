@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.Defs
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.Defs
 
 /-!
 # Timelike Vacuous `T`-Null Convexity, Sphere-Overlap Geometry, and Global Axis/Orbit Positivity
@@ -42,7 +42,7 @@ noncomputable section
 open Filter Finset Function Matrix Metric Set Topology
 open scoped ContDiff
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -1320,4 +1320,4 @@ theorem GlobalSmoothExteriorAxisymmetry4.axis_subset_timelike_region
       S.toExterior.isOpen_Q (isConnected_Q4 S.toExterior) Subset.rfl
       A.periodic_flow hx ⟨hx, heq0.symm⟩ hZx
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

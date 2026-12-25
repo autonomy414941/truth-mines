@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.ExteriorMonodromy4
-public import TruthMines.SmoothExtremalKerrUniqueness.ExtremalWeylMetricDetermination4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.ExteriorMonodromy4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.ExtremalWeylMetricDetermination4
 
 /-!
 # Global Weyl Horizontal Flows, Axis Smooth Extension, & Extremal Kerr Isometry
@@ -44,7 +44,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped BigOperators ContDiff Interval Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -1918,4 +1918,4 @@ lemma exists_exhaustWeylRectQ4_superset_of_compact
     rw [Set.not_nonempty_iff_eq_empty.mp hne]
     exact Set.empty_subset _
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

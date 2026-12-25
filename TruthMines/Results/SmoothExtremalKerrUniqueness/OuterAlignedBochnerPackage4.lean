@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.OuterAlignedAsymptotics4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.OuterAlignedAsymptotics4
 
 /-!
 # Complete Outer `SO(3)`-Aligned Bochner Chart Package (`OuterAlignedBochnerData4`)
@@ -22,7 +22,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -3926,4 +3926,4 @@ theorem exists_outer_aligned_bochner_data4
       weyl_conjugate_pullback_bound := fun w hw => aligned_setup_bound_F S A B hw
       twist_pullback_bound := fun w hw => aligned_setup_bound_G S A B hw }⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

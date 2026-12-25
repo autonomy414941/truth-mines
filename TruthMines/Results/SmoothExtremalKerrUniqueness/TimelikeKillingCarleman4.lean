@@ -4,7 +4,8 @@ public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import TruthMines.SmoothExtremalKerrUniqueness.GlobalExteriorSymmetry4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.GlobalExteriorSymmetry4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.CarlemanTransportHelpers4
 
 /-!
 # Finite-Dimensional `ad_{K_p}` Companion-Matrix Carleman Continuation Across Timelike-Killing Domains
@@ -46,7 +47,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Metric Set Topology
 open scoped ContDiff
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -5048,4 +5049,4 @@ theorem timelike_coupled_concentric_ball_killing_extension4
   have : r_next ≤ s_star := le_csSup hI_bdd hr_next_mem
   linarith
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

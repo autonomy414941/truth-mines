@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.WeylConjugateAndAxis4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylConjugateAndAxis4
 
 /-!
 # Global Smooth Weyl Conjugate Coordinate `z_Weyl`, Horizon Jets, & Axis Decomposition
@@ -35,7 +35,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -1753,4 +1753,4 @@ theorem exists_stationary_rot23_bochner_chart4
       axis_iff := haxis_iff }
   exact ⟨⟨C_out⟩, C_out, hVq_sub_W₀⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

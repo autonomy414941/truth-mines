@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.OuterAlignedBochnerChart4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.OuterAlignedBochnerChart4
 
 /-!
 # Outer `SO(3)`-Aligned Chart `Φ_align`, Two-Ray Symmetry Axis, and `ρ_w`-Factored Asymptotics
@@ -33,7 +33,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -1680,4 +1680,4 @@ lemma det_cases_of_transpose_mul_self_eq_one3
     nlinarith
   exact sq_eq_one_iff.mp hsq
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

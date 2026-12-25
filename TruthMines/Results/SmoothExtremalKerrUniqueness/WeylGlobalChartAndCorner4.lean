@@ -5,7 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.ErnstEquations
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.MazurDivergence
-public import TruthMines.SmoothExtremalKerrUniqueness.WeylConjugateCalibration4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylConjugateCalibration4
 
 /-!
 # Critical-Point-Free Covariant Weyl–Mazur Reduction, `κ = 0` Pole-Corner Bounds, & Extremal Kerr Ernst Uniqueness
@@ -41,7 +41,7 @@ noncomputable section
 open Filter Function MeasureTheory Matrix Set
 open scoped BigOperators ContDiff Topology Matrix.Norms.Frobenius
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -5760,4 +5760,4 @@ theorem local_circular_max_constancy4
   rw [← hGc_eq p hp_B, hGc_const p hp_B,
       hGc_eq 0 (Metric.mem_ball_self hr_b_pos), hφ_0]
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

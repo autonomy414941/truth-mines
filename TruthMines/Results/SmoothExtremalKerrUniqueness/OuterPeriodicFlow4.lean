@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.AxisAndOrbitPositivity4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.AxisAndOrbitPositivity4
 
 /-!
 # Global `2π`-Periodic Outer Killing Flow from Kaluza–Klein Speed Conservation and Collar Trapping
@@ -37,7 +37,7 @@ noncomputable section
 open Filter Finset Function Matrix Metric Set Topology
 open scoped ContDiff
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -2013,4 +2013,4 @@ theorem exists_outer_periodic_killing_flow4
       effective_period := hΦ_eff },
     hΦ_agree_W⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

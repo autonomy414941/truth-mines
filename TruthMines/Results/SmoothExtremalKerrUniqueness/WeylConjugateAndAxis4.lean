@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.WeylAxialTwist4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylAxialTwist4
 
 /-!
 # Global Weyl Conjugate Coordinate `z_Weyl`, Pole-Corner Extension, & Axis Decomposition
@@ -36,7 +36,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -3086,4 +3086,4 @@ theorem pderiv4_weylConjugateOneForm4_comm_of_vacuum
   dsimp only [β_g] at h0_final
   linarith
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

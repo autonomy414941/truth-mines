@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.WeylGlobalChartAndCorner4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylGlobalChartAndCorner4
 
 /-!
 # Boundary/Corner/Axis Boundedness, Outer Decay, & Global Exhaustion Uniqueness of Ernst Potentials
@@ -19,7 +19,7 @@ noncomputable section
 open Filter Function MeasureTheory Matrix Set
 open scoped BigOperators ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -1747,12 +1747,6 @@ private lemma Z_col_horizon_pole_zero4
 private lemma rot23Map4_fix_of_zero {z : Vec4} (hz2 : z 2 = 0) (hz3 : z 3 = 0) (θ : ℝ) :
     rot23Map4 θ z = z := by
   ext μ; fin_cases μ <;> simp [rot23Map4, hz2, hz3]
-
-private lemma contDiff_spacetimePoint4_zero :
-    ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => spacetimePoint4 0 q) := by
-  rw [contDiff_pi]; intro μ; cases μ using Fin.cases with
-  | zero => exact contDiff_const
-  | succ i => exact (coordCLM3 i).contDiff
 
 private lemma contDiffOn_X_ext_W₃_ext4
     (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4)
@@ -4522,4 +4516,4 @@ theorem ernst_potentials_eq_ekErnst_off_axis4
   linarith
 
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

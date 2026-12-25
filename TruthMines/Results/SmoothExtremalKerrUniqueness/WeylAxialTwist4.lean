@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Data.Matrix.Basic
-public import TruthMines.SmoothExtremalKerrUniqueness.OuterAlignedBochnerPackage4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.OuterAlignedBochnerPackage4
 
 /-!
 # Extended Horizon-Collar Axisymmetry, General Twist/Conjugate Pullbacks, & Global Axial Twist `u₃`
@@ -24,7 +24,7 @@ noncomputable section
 open Filter Finset MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -3101,4 +3101,4 @@ theorem exists_global_axial_twist_data4
       u₃_fderiv_zero_of_axis := hu₃_axis0
       u₃_on_horizon := hu₃_hor }⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

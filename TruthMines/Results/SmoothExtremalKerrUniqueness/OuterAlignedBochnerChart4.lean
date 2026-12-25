@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.AsymptoticKillingSO3_4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.AsymptoticKillingSO3_4
 
 /-!
 # Outer `SO(3)`-Aligned Bochner Linearization Chart, Unit Rotation Frequency, & Asymptotics
@@ -36,7 +36,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -2504,4 +2504,4 @@ lemma asymptotic_skew_freq_eq_one
     A.periodic_flow.effective_period θ₀ hθ₀_Icc.2.1 hθ₀_Icc.2.2
   exact hy_ne (hall_fix y_ne hy_ne_E)
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

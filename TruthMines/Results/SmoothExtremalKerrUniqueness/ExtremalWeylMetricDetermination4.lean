@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.WeylMazurGlobalUniqueness4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylMazurGlobalUniqueness4
 
 /-!
 # Off-Axis Connectedness, Frame-Dragging Identity, Conformal Factor Determination (`Φ_conf ≡ 1`), & Kerr–Schild Weyl Pullback
@@ -37,7 +37,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped BigOperators ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -5321,4 +5321,4 @@ theorem offAxis_invGradInner_eq_inv_ekConformalF4
   rw [hst_ρρ, hst_zz, hst_ρz, h_zz0, h_ρz0, hval_ρρ, ← hρ_x, ← hz_x]
   exact ⟨rfl, rfl, rfl⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

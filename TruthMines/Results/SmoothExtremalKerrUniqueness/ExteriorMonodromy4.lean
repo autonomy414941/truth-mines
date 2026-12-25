@@ -1,8 +1,8 @@
 
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.ChartKillingExtension4
-public import TruthMines.SmoothExtremalKerrUniqueness.OuterPeriodicFlow4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.ChartKillingExtension4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.OuterPeriodicFlow4
 
 /-!
 # Radial-Fiber Homotopy Monodromy & Global Smooth (`C^∞`) Exterior Axisymmetry
@@ -39,7 +39,7 @@ noncomputable section
 open Filter Function Matrix Metric Set Topology
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -1535,4 +1535,4 @@ theorem exists_global_smooth_exterior_axisymmetry4
     exists_outer_periodic_killing_flow4 S G hZ_glob_kill hZ_glob_comm hZ_glob_agree_W
   exact ⟨globalSmoothExteriorAxisymmetry_of_global_periodic_flow S P hflow_glob hZ_glob_agree_Cp⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

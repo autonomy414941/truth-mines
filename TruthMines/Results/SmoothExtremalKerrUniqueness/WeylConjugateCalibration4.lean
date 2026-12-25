@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.WeylConjugateHorizonAxis4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylConjugateHorizonAxis4
 
 /-!
 # Weyl Conjugate Horizon Calibration, Outward Null Jet, & Two-Component Axis Split
@@ -33,7 +33,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -4563,4 +4563,4 @@ theorem exists_weyl_conjugate_potential_data4
       u₃_on_Γ_plus := hu₃_Γ_plus
       u₃_on_Γ_minus := hu₃_Γ_minus }⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

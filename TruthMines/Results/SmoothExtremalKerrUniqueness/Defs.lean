@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.DegenerateErgoregionKillingExtension.Main
-public import TruthMines.BlackHoleUniqueness.WeylErnstBoundaryUnique
 
 /-!
 # Definitions for Smooth (`C^∞`, Non-Analytic) 4D Rotating Degenerate Vacuum Black Hole Uniqueness
@@ -44,7 +43,7 @@ noncomputable section
 open Set
 open scoped ContDiff
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -218,4 +217,44 @@ lemma extremal_parameters_unique_of_angular_velocity4
   obtain ⟨_, hM₂_eq, ha₂_eq⟩ := extremal_parameters_eq_of_angular_velocity4 hM₂ ha₂ hΩ₂
   exact ⟨hM₁_eq.trans hM₂_eq.symm, ha₁_eq.trans ha₂_eq.symm⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+lemma stationaryCylinder4_mono {A B : Set Vec3} (h : A ⊆ B) :
+    stationaryCylinder4 A ⊆ stationaryCylinder4 B :=
+  fun _ hx => h hx
+
+lemma contDiff_spacetimePoint4_zero :
+    ContDiff ℝ (⊤ : ℕ∞) (spacetimePoint4 0) := by
+  rw [contDiff_pi]
+  intro μ
+  refine Fin.cases ?_ ?_ μ
+  · exact contDiff_const
+  · intro i
+    exact (coordCLM3 i).contDiff
+
+lemma contDiffOn_matrix_inv_entry4 {g : Sym2Field4} {Ω : Set Vec4}
+    (hΩ : IsOpen Ω)
+    (hg : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
+    (hdet : ∀ x ∈ Ω, (g x).det ≠ 0) (μ ν : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (g x)⁻¹ μ ν) Ω := by
+  intro x hx
+  exact (contDiffAt_matrix_inv_entry4
+    (fun a b => (hg a b).contDiffAt (hΩ.mem_nhds hx))
+    (hdet x hx) μ ν).contDiffWithinAt
+
+lemma contDiffOn_inv_metric_entry4 {g : Sym2Field4} {U : Set Vec4}
+    (hg : IsSmoothLorentzianMetric4 g U) (μ ν : Fin 4) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => (g x)⁻¹ μ ν) U := by
+  intro x hx
+  exact (contDiffAt_matrix_inv_entry4
+    (fun a b => (hg.smooth a b).contDiffAt (hg.open_domain.mem_nhds hx))
+    (ne_of_lt (hg.lorentzian x hx).det_neg) μ ν).contDiffWithinAt
+
+lemma contDiffOn_sqrt_neg_det4 {g : Sym2Field4} {U : Set Vec4}
+    (hg : IsSmoothLorentzianMetric4 g U) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (fun x => Real.sqrt (-(g x).det)) U := by
+  intro x hx
+  have hdet : ContDiffAt ℝ (⊤ : ℕ∞) (fun z => (g z).det) x :=
+    contDiffAt_matrix_det4 fun a b => (hg.smooth a b).contDiffAt (hg.open_domain.mem_nhds hx)
+  have hpos : 0 < -(g x).det := neg_pos.mpr (hg.lorentzian x hx).det_neg
+  exact (hdet.neg.sqrt (ne_of_gt hpos)).contDiffWithinAt
+
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

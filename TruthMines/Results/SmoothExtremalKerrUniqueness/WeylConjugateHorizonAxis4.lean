@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SmoothExtremalKerrUniqueness.WeylConjugatePotential4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.WeylConjugatePotential4
 
 /-!
 # Covariant `σ_3²` Horizon Cancellation, Global `C^∞` Weyl Potential `z_Weyl`, & Axis Decomposition
@@ -35,7 +35,7 @@ noncomputable section
 open Filter Finset Function MeasureTheory Matrix Set
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -3759,4 +3759,4 @@ theorem exists_weyl_conjugate_potential_raw4
     fun q hq hW i => congr_fun (hβ_eq_U ⟨hq, hW⟩) i,
     hz_raw_cd, hz_raw_hd, hz_raw_p3, hz_raw_inv_Q, hz_raw_axis_ne⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal

@@ -3,7 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Dimension.Finite
-public import TruthMines.SmoothExtremalKerrUniqueness.TimelikeKillingCarleman4
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.TimelikeKillingCarleman4
 
 /-!
 # Global `K_p`-Flowbox Chart & Finite-Dimensional `∂₀`-Companion Killing Continuation on `S₀.Q`
@@ -23,7 +23,7 @@ noncomputable section
 open Filter Finset Matrix Metric Set Topology
 open scoped ContDiff Topology
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 open RotatingDegenerateVacuumExterior4
@@ -2107,5 +2107,5 @@ theorem exterior_local_killing_ball_extension4
         hZ_in_kill hag_sub_cyl
     exact ⟨Z_out, hZ_out_kill, hZ_out_comm, hagree_all⟩
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 

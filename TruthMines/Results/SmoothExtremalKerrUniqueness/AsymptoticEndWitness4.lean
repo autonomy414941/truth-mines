@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.DegenerateErgoregionKillingExtension.TwistAndErgosurface4
-public import TruthMines.SmoothExtremalKerrUniqueness.Defs
+public import TruthMines.Results.SmoothExtremalKerrUniqueness.Defs
 
 /-!
 # Stationary Asymptotically Flat End Witness on 4D Extremal Kerr (`|a| = M > 0`)
@@ -26,7 +26,7 @@ noncomputable section
 open Finset Filter Matrix Set Topology
 open scoped ContDiff
 
-namespace TruthMines.SmoothExtremalKerrUniqueness
+namespace TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
 
 open TruthMines.DegenerateErgoregionKillingExtension
 
@@ -1662,4 +1662,4 @@ def asymptoticallyFlatExtremalKerr4Impl
     C_af_pos := (Classical.choose_spec hp.2.2.2.2).1
     asymptotic_flatness_decay := (Classical.choose_spec hp.2.2.2.2).2 }
 
-end TruthMines.SmoothExtremalKerrUniqueness
+end TruthMines.Results.SmoothExtremalKerrUniqueness.Internal
