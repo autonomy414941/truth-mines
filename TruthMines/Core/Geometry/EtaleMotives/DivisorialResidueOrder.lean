@@ -51,8 +51,10 @@ theorem divisorialResidue_of_fraction (p : PrimeSpectrum R) {a b : R}
     IsLocalization.lift_eq _ _
   rw [← hmap,← hmap,← map_mul,he]
 
-private theorem log_ordFrac_regular {A : Type*} [CommRing A] [IsNoetherianRing A] [IsDomain A]
-    [IsLocalRing A] [Ring.KrullDimLE 1 A] {F : Type*} [Field F] [Algebra A F] [IsFractionRing A F]
+/-- On a nonzero regular element of a one-dimensional Noetherian domain,
+the fraction order is the length of its principal quotient. -/
+theorem log_ordFrac_regular {A : Type*} [CommRing A] [IsNoetherianRing A] [IsDomain A]
+    [Ring.KrullDimLE 1 A] {F : Type*} [Field F] [Algebra A F] [IsFractionRing A F]
     (a : A) (ha : a ≠ 0) :
     WithZero.log (Ring.ordFrac A (algebraMap A F a)) = ((Ring.ord A a).toNat : ℤ) := by
   have h := Ring.ordMonoidWithZeroHom_eq_coe A (mem_nonZeroDivisors_iff_ne_zero.mpr ha)

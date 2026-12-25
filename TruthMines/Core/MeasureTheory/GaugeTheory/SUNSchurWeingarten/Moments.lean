@@ -39,18 +39,32 @@ def tensorPowerRep (N k : ℕ) : SUN N →* Matrix.unitaryGroup (MultiIndex N k)
 theorem continuous_tensorPowerRep (N k : ℕ) : Continuous (tensorPowerRep N k) :=
   (continuous_tensorPower.comp continuous_subtype_val).subtype_mk _
 
-/-- The balanced defining representation, with k fundamental and k
-antifundamental slots, formed from the existing compact-group operations. -/
+/-- The actual multi-index basis of r defining and s conjugate tensor factors. -/
+abbrev MixedIndex (N r s : ℕ) := MultiIndex N r × MultiIndex N s
+
+/-- The genuine mixed tensor representation formed with the existing tensor and conjugate operations. -/
+def mixedRep (N r s : ℕ) : SUN N →* Matrix.unitaryGroup (MixedIndex N r s) ℂ :=
+  tensorUnitaryRep (tensorPowerRep N r) (conjugateMatrixRep (tensorPowerRep N s))
+
+theorem mixedRep_entry {r s : ℕ} (g : SUN N) (i j : MixedIndex N r s) :
+    (mixedRep N r s g).val i j =
+      tmat (Fin r) g.val i.1 j.1 * star (tmat (Fin s) g.val i.2 j.2) := rfl
+
+theorem continuous_mixedRep (N r s : ℕ) : Continuous (mixedRep N r s) :=
+  continuous_tensorUnitaryRep _ _ (continuous_tensorPowerRep N r)
+    (conjugateMatrixRep_continuous _ (continuous_tensorPowerRep N s))
+
+/-- The original balanced defining representation is the r=s specialization. -/
 def balancedRep (N k : ℕ) : SUN N →* Matrix.unitaryGroup (PairIndex N k) ℂ :=
-  tensorUnitaryRep (tensorPowerRep N k) (conjugateMatrixRep (tensorPowerRep N k))
+  mixedRep N k k
 
 theorem continuous_balancedRep (N k : ℕ) : Continuous (balancedRep N k) :=
-  continuous_tensorUnitaryRep _ _ (continuous_tensorPowerRep N k)
-    (conjugateMatrixRep_continuous _ (continuous_tensorPowerRep N k))
+  continuous_mixedRep N k k
 
 theorem balancedRep_entry (g : SUN N) (i j : PairIndex N k) :
     (balancedRep N k g).val i j =
-      tmat (Fin k) g.val i.1 j.1 * star (tmat (Fin k) g.val i.2 j.2) := rfl
+      tmat (Fin k) g.val i.1 j.1 * star (tmat (Fin k) g.val i.2 j.2) :=
+  mixedRep_entry g i j
 
 private theorem conjugation_entry (g : SUN N) (A : TensorMat N k) (i j : MultiIndex N k) :
     ((balancedRep N k g).val *ᵥ fun p => A p.1 p.2) (i,j) =
