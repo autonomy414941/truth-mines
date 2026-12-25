@@ -102,6 +102,7 @@ theorem mem_twistedCentralizer_iff_fixed_sub_one (σ : Gal(E/F)) (δ g : G) :
       Units.inv_mul,mul_one] at he'
     exact he'
 
+omit [CompleteSpace E] in
 /-- The complement coordinate vanishes exactly on the actual twisted
 centralizer subgroup, without a smallness assumption. -/
 theorem mem_twistedCentralizer_iff_coordinate_snd (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ=⊤)
