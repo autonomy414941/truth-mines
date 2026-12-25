@@ -20,6 +20,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Analysis.FluidKinetic.VelocityNondegeneracy
 
 /-!
 # Desvillettes–Villani coercive bounds for the 3D Landau–Coulomb operator
@@ -329,7 +330,8 @@ theorem continuous_cut1DDeriv : Continuous cut1DDeriv := by
     unfold cut1DDeriv
     rw [ite_eq_right (by linarith [hx.1]), ite_eq_right (by linarith [hx.2])]
 
-/-- Compactly supported `C¹` radial cutoff equal to `1` on `‖w‖ ≤ R` and `0` on `‖w‖ ≥ 2 R`. -/
+/-- For `R > 0`, compactly supported `C¹` radial cutoff equal to `1` on `‖w‖ ≤ R` and `0` on
+`‖w‖ ≥ 2 R` (at `R = 0`, Lean's division by zero makes it identically `1`). -/
 def radialCutoff (R : ℝ) (w : V3) : ℝ := cut1D (‖w‖ / R)
 
 theorem radialCutoff_nonneg (R : ℝ) (w : V3) : 0 ≤ radialCutoff R w := cut1D_nonneg _
@@ -731,80 +733,7 @@ theorem nonconcentration_ball_diff_lintegral {f : V3 → ℝ} (hf0 : ∀ v, 0 �
     rw [hsplit] at htot
     exact (ENNReal.add_le_add_iff_right ENNReal.ofReal_ne_top).1 htot
 
-/-! ### Box, cylinder, and slab Lebesgue measure bounds in `ℝ³` -/
-
-/-- Extend any unit vector `e0 ∈ V3` to a linear isometry equivalence sending `e_0` to `e0`. -/
-theorem exists_orthonormal_triple {e0 : V3} (he0 : ‖e0‖ = 1) :
-    ∃ (e1 e2 : V3), ‖e1‖ = 1 ∧ ‖e2‖ = 1 ∧ ⟪e0, e1⟫ = 0 ∧ ⟪e0, e2⟫ = 0 ∧ ⟪e1, e2⟫ = 0 := by
-  obtain ⟨e1, he1, h01⟩ := exists_unit_inner_eq_zero (by simp) e0
-  let e2 : V3 := WithLp.toLp 2 (crossProduct e0.ofLp e1.ofLp)
-  have hn2 : ‖e2‖ ^ 2 = 1 := by
-    have h := norm_sq_mul_sub_inner_sq_eq_sum_lt e0 e1
-    rw [he0, he1, h01] at h
-    have heq : ‖e2‖ ^ 2 = crossComp e0 e1 0 1 ^ 2 + crossComp e0 e1 0 2 ^ 2 +
-        crossComp e0 e1 1 2 ^ 2 := by
-      simp only [e2, crossProduct, crossComp, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
-      change (e0 1 * e1 2 - e0 2 * e1 1) ^ 2 + (e0 2 * e1 0 - e0 0 * e1 2) ^ 2 +
-        (e0 0 * e1 1 - e0 1 * e1 0) ^ 2 = _
-      ring
-    linarith
-  have he2 : ‖e2‖ = 1 := by
-    have : ‖e2‖ = Real.sqrt (‖e2‖ ^ 2) := (Real.sqrt_sq (norm_nonneg e2)).symm
-    rw [this, hn2, Real.sqrt_one]
-  have h02 : ⟪e0, e2⟫ = 0 := by
-    simp only [e2, crossProduct, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
-      Fin.sum_univ_three]
-    change (e0 1 * e1 2 - e0 2 * e1 1) * e0 0 + (e0 2 * e1 0 - e0 0 * e1 2) * e0 1 +
-      (e0 0 * e1 1 - e0 1 * e1 0) * e0 2 = 0
-    ring
-  have h12 : ⟪e1, e2⟫ = 0 := by
-    simp only [e2, crossProduct, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
-      Fin.sum_univ_three]
-    change (e0 1 * e1 2 - e0 2 * e1 1) * e1 0 + (e0 2 * e1 0 - e0 0 * e1 2) * e1 1 +
-      (e0 0 * e1 1 - e0 1 * e1 0) * e1 2 = 0
-    ring
-  exact ⟨e1, e2, he1, he2, h01, h02, h12⟩
-
-/-- Coordinate map associated with an orthonormal triple `(e0, e1, e2)` in `V3`. -/
-def tripleIsometry (e0 e1 e2 : V3)
-    (h0 : ‖e0‖ = 1) (h1 : ‖e1‖ = 1) (h2 : ‖e2‖ = 1)
-    (h01 : ⟪e0, e1⟫ = 0) (h02 : ⟪e0, e2⟫ = 0) (h12 : ⟪e1, e2⟫ = 0) : V3 ≃ₗᵢ[ℝ] V3 :=
-  LinearIsometryEquiv.ofSurjective
-    { toFun := fun x => WithLp.toLp 2 ![⟪x, e0⟫, ⟪x, e1⟫, ⟪x, e2⟫]
-      map_add' := fun x y => by ext i; fin_cases i <;> simp [inner_add_left]
-      map_smul' := fun r x => by ext i; fin_cases i <;> simp [real_inner_smul_left]
-      norm_map' := fun x => by
-        have hon : Orthonormal ℝ ![e0, e1, e2] := by
-          rw [orthonormal_iff_ite]
-          intro i j
-          fin_cases i <;> fin_cases j <;>
-            simp [h0, h1, h2, h01, h02, h12,
-              real_inner_comm e0 e1, real_inner_comm e0 e2, real_inner_comm e1 e2]
-        have hsq : ‖(WithLp.toLp 2 ![⟪x, e0⟫, ⟪x, e1⟫, ⟪x, e2⟫] : V3)‖ ^ 2 = ‖x‖ ^ 2 := by
-          have hbot : (Submodule.span ℝ (Set.range ![e0, e1, e2]))ᗮ = ⊥ := by
-            have := Submodule.finrank_add_finrank_orthogonal
-              (Submodule.span ℝ (Set.range ![e0, e1, e2]))
-            have hfr : finrank ℝ (Submodule.span ℝ (Set.range ![e0, e1, e2])) = 3 := by
-              rw [finrank_span_eq_card hon.linearIndependent, Fintype.card_fin]
-            rw [hfr, finrank_euclideanSpace_fin] at this
-            exact Submodule.finrank_eq_zero.1 (by omega)
-          let b : OrthonormalBasis (Fin 3) ℝ V3 := OrthonormalBasis.mkOfOrthogonalEqBot hon hbot
-          have hp := b.sum_sq_inner_right x
-          rw [Fin.sum_univ_three] at hp
-          simp only [b, OrthonormalBasis.coe_of_orthogonal_eq_bot_mk, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hp
-          rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
-          change ⟪x, e0⟫ ^ 2 + ⟪x, e1⟫ ^ 2 + ⟪x, e2⟫ ^ 2 = ‖x‖ ^ 2
-          rw [real_inner_comm x e0, real_inner_comm x e1, real_inner_comm x e2] at hp
-          linarith
-        change ‖(WithLp.toLp 2 ![⟪x, e0⟫, ⟪x, e1⟫, ⟪x, e2⟫] : V3)‖ = ‖x‖
-        nlinarith [norm_nonneg (WithLp.toLp 2 ![⟪x, e0⟫, ⟪x, e1⟫, ⟪x, e2⟫] : V3), norm_nonneg x] }
-    (fun y => by
-      refine ⟨y 0 • e0 + y 1 • e1 + y 2 • e2, ?_⟩
-      ext i
-      fin_cases i <;>
-        simp [inner_add_left, real_inner_smul_left, h0, h1, h2,
-          h01, h02, h12, real_inner_comm e0 e1, real_inner_comm e0 e2, real_inner_comm e1 e2])
+/-! ### Box and cylinder Lebesgue measure bounds in `ℝ³` -/
 
 theorem volume_box_V3 (a b : Fin 3 → ℝ) (hab : ∀ i, a i ≤ b i) :
     (volume : Measure V3) {x : V3 | ∀ i : Fin 3, x i ∈ Ioo (a i) (b i)} =
@@ -831,11 +760,27 @@ theorem volume_cylinder_inter_ball_le {R δ : ℝ} (hR : 0 < R) (hδ : 0 < δ)
     (v : V3) {e0 : V3} (he0 : ‖e0‖ = 1) :
     volume {w ∈ ball (0 : V3) R | ‖(v - w) - ⟪v - w, e0⟫ • e0‖ < δ} ≤
       ENNReal.ofReal (8 * R * δ ^ 2) := by
-  obtain ⟨e1, e2, h1, h2, h01, h02, h12⟩ := exists_orthonormal_triple he0
-  let O := tripleIsometry e0 e1 e2 he0 h1 h2 h01 h02 h12
-  have hO0 : ∀ w : V3, O w 0 = ⟪w, e0⟫ := fun w => by simp [O, tripleIsometry]; rfl
-  have hO1 : ∀ w : V3, O w 1 = ⟪w, e1⟫ := fun w => by simp [O, tripleIsometry]; rfl
-  have hO2 : ∀ w : V3, O w 2 = ⟪w, e2⟫ := fun w => by simp [O, tripleIsometry]; rfl
+  obtain ⟨basis, hbasis⟩ := Orthonormal.exists_orthonormalBasis_extension_of_card_eq
+    (𝕜 := ℝ) (E := V3) (ι := Fin 3) (by simp)
+    (v := fun _ => e0) (s := {(0 : Fin 3)})
+    (by refine ⟨fun _ => he0, fun i j hij => (hij (Subsingleton.elim i j)).elim⟩)
+  have hb0 : basis 0 = e0 := hbasis 0 rfl
+  let e1 : V3 := basis 1
+  let e2 : V3 := basis 2
+  have h1 : ‖e1‖ = 1 := basis.orthonormal.1 1
+  have h2 : ‖e2‖ = 1 := basis.orthonormal.1 2
+  have h01 : ⟪e0, e1⟫ = 0 := by rw [← hb0]; exact basis.orthonormal.2 (by decide)
+  have h02 : ⟪e0, e2⟫ = 0 := by rw [← hb0]; exact basis.orthonormal.2 (by decide)
+  let O : V3 ≃ₗᵢ[ℝ] V3 := basis.repr
+  have hO0 : ∀ w : V3, O w 0 = ⟪w, e0⟫ := fun w => by
+    change basis.repr w 0 = ⟪w, e0⟫
+    rw [basis.repr_apply_apply, hb0, real_inner_comm]
+  have hO1 : ∀ w : V3, O w 1 = ⟪w, e1⟫ := fun w => by
+    change basis.repr w 1 = ⟪w, e1⟫
+    rw [basis.repr_apply_apply, real_inner_comm]
+  have hO2 : ∀ w : V3, O w 2 = ⟪w, e2⟫ := fun w => by
+    change basis.repr w 2 = ⟪w, e2⟫
+    rw [basis.repr_apply_apply, real_inner_comm]
   let a : Fin 3 → ℝ := ![-R, ⟪v, e1⟫ - δ, ⟪v, e2⟫ - δ]
   let b : Fin 3 → ℝ := ![R, ⟪v, e1⟫ + δ, ⟪v, e2⟫ + δ]
   let box : Set V3 := {x : V3 | ∀ i : Fin 3, x i ∈ Ioo (a i) (b i)}
@@ -884,62 +829,6 @@ theorem volume_cylinder_inter_ball_le {R δ : ℝ} (hR : 0 < R) (hδ : 0 < δ)
     _ = ENNReal.ofReal ((b 0 - a 0) * (b 1 - a 1) * (b 2 - a 2)) :=
           volume_box_V3 a b fun i => by fin_cases i <;> simp [a, b] <;> linarith
     _ = ENNReal.ofReal (8 * R * δ ^ 2) := by
-          congr 1
-          simp only [a, b, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-            Matrix.head_cons, Matrix.tail_cons]
-          ring
-
-/-- Lebesgue measure of a slab `{w ∈ ball 0 R | |⟪w - u, e0⟫| < δ}` is at most `8 R² δ`. -/
-theorem volume_slab_inter_ball_le {R δ : ℝ} (hR : 0 < R) (hδ : 0 < δ)
-    (u : V3) {e0 : V3} (he0 : ‖e0‖ = 1) :
-    volume {w ∈ ball (0 : V3) R | |⟪w - u, e0⟫| < δ} ≤
-      ENNReal.ofReal (8 * R ^ 2 * δ) := by
-  obtain ⟨e1, e2, h1, h2, h01, h02, h12⟩ := exists_orthonormal_triple he0
-  let O := tripleIsometry e0 e1 e2 he0 h1 h2 h01 h02 h12
-  have hO0 : ∀ w : V3, O w 0 = ⟪w, e0⟫ := fun w => by simp [O, tripleIsometry]; rfl
-  have hO1 : ∀ w : V3, O w 1 = ⟪w, e1⟫ := fun w => by simp [O, tripleIsometry]; rfl
-  have hO2 : ∀ w : V3, O w 2 = ⟪w, e2⟫ := fun w => by simp [O, tripleIsometry]; rfl
-  let a : Fin 3 → ℝ := ![⟪u, e0⟫ - δ, -R, -R]
-  let b : Fin 3 → ℝ := ![⟪u, e0⟫ + δ, R, R]
-  let box : Set V3 := {x : V3 | ∀ i : Fin 3, x i ∈ Ioo (a i) (b i)}
-  have hsub : {w ∈ ball (0 : V3) R | |⟪w - u, e0⟫| < δ} ⊆ O ⁻¹' box := by
-    intro w ⟨hwR, hws⟩ i
-    rw [mem_ball_zero_iff] at hwR
-    fin_cases i
-    · change O w 0 ∈ Ioo (a 0) (b 0)
-      rw [hO0]
-      change ⟪w, e0⟫ ∈ Ioo (⟪u, e0⟫ - δ) (⟪u, e0⟫ + δ)
-      rw [inner_sub_left] at hws
-      have := abs_lt.1 hws
-      exact ⟨by linarith [this.1], by linarith [this.2]⟩
-    · change O w 1 ∈ Ioo (a 1) (b 1)
-      rw [hO1]
-      change ⟪w, e1⟫ ∈ Ioo (-R) R
-      exact abs_lt.1 (by
-        calc |⟪w, e1⟫| ≤ ‖w‖ * ‖e1‖ := abs_real_inner_le_norm _ _
-          _ = ‖w‖ := by rw [h1, mul_one]
-          _ < R := hwR)
-    · change O w 2 ∈ Ioo (a 2) (b 2)
-      rw [hO2]
-      change ⟪w, e2⟫ ∈ Ioo (-R) R
-      exact abs_lt.1 (by
-        calc |⟪w, e2⟫| ≤ ‖w‖ * ‖e2‖ := abs_real_inner_le_norm _ _
-          _ = ‖w‖ := by rw [h2, mul_one]
-          _ < R := hwR)
-  have hmp : MeasurePreserving O volume volume := O.measurePreserving
-  calc volume {w ∈ ball (0 : V3) R | |⟪w - u, e0⟫| < δ}
-      ≤ volume (O ⁻¹' box) := measure_mono hsub
-    _ = volume box := hmp.measure_preimage
-          (by
-            have : box = ⋂ i : Fin 3, (fun x : V3 => x i) ⁻¹' Ioo (a i) (b i) := by
-              ext x; simp [box]
-            rw [this]
-            exact (MeasurableSet.iInter fun i =>
-              measurableSet_Ioo.preimage (EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable)
-                |>.nullMeasurableSet)
-    _ = ENNReal.ofReal ((b 0 - a 0) * (b 1 - a 1) * (b 2 - a 2)) :=
-          volume_box_V3 a b fun i => by fin_cases i <;> simp [a, b] <;> linarith
-    _ = ENNReal.ofReal (8 * R ^ 2 * δ) := by
           congr 1
           simp only [a, b, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
             Matrix.head_cons, Matrix.tail_cons]
@@ -1603,10 +1492,21 @@ theorem covMatrix_eigenvalue_ge {f : V3 → ℝ} {α : ℝ} (hα : α ≤ 0)
       ((continuous_id.sub continuous_const).inner continuous_const).abs
     exact measurableSet_ball.inter (isOpen_lt hcont continuous_const).measurableSet
   have hslab_vol : volume slab ≤ ENNReal.ofReal (nonconcDelta E₀ H₀ (M₀ / 2)) := by
-    have h := volume_slab_inter_ball_le hRpos hδpos (meanVelocity h) he_norm
-    have heq : 8 * R ^ 2 * δ = nonconcDelta E₀ H₀ (M₀ / 2) := by
-      change 8 * R ^ 2 * (nonconcDelta E₀ H₀ (M₀ / 2) / (8 * R ^ 2)) = _
+    have hsub : slab ⊆ {w : V3 | ‖w‖ ≤ R ∧ |(-⟪meanVelocity h, e⟫) + ⟪e, w⟫| ≤ δ} := by
+      rintro w ⟨hwR, hws⟩
+      rw [mem_ball_zero_iff] at hwR
+      refine ⟨hwR.le, ?_⟩
+      have heq_in : -⟪meanVelocity h, e⟫ + ⟪e, w⟫ = ⟪w - meanVelocity h, e⟫ := by
+        rw [inner_sub_left, real_inner_comm e w]; ring
+      rw [heq_in]
+      exact hws.le
+    have h := (measure_mono hsub).trans
+      (volume_slab_le hRpos.le he_norm (-⟪meanVelocity h, e⟫) hδpos.le)
+    have heq : 2 * (2 * R) ^ (finrank ℝ V3 - 1) * δ = nonconcDelta E₀ H₀ (M₀ / 2) := by
+      rw [finrank_euclideanSpace_fin]
+      change 2 * (2 * R) ^ 2 * (nonconcDelta E₀ H₀ (M₀ / 2) / (8 * R ^ 2)) = _
       field_simp
+      ring
     rwa [heq] at h
   have hmass_l := nonconcentration_ball_diff_lintegral hf0 hf hE hH hE₀ (half_pos hM₀)
     hM_le hE_le hH_le hslab_m hslab_vol

@@ -58,7 +58,7 @@ namespace TruthMines.Core.Analysis.FluidKinetic.LandauCoulomb
 def landauFlux (γ : ℝ) (f : V3 → ℝ) (p : V3 × V3) : V3 :=
   landauMatrixVec γ (p.1 - p.2) (f p.2 • gradient f p.1 - f p.1 • gradient f p.2)
 
-/-- Bilinear weak Landau integrand
+/-- Weak Landau integrand (quadratic in `f` and linear in the differentiable test function `φ`):
 `-½ ⟨∇φ(v) - ∇φ(w), a^γ(v - w) (f(w) ∇f(v) - f(v) ∇f(w))⟩`. -/
 def landauWeakIntegrand (γ : ℝ) (f φ : V3 → ℝ) (p : V3 × V3) : ℝ :=
   -(2⁻¹ : ℝ) * ⟪gradient φ p.1 - gradient φ p.2, landauFlux γ f p⟫
