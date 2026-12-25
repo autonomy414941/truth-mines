@@ -122,7 +122,7 @@ Writing $M(N)=\max_{1\le d\le N}\tau(d)$,
 [Cover.lean](Cover.lean) and [Size.lean](Size.lean) give an explicit
 cover of size at most $4\lfloor\sqrt N\rfloor M(N)^3$. The third divisor
 count comes from $g\mid N$. [Count.lean](Count.lean) applies the existing
-[divisor estimate](../DegreeTwoIndexTwoManin/TailTruncation.lean)
+[divisor estimate](../Core/NumberTheory/Sieve/DivisorSubpower.lean)
 with exponent $\varepsilon/3$.
 
 The square-root exponent is intrinsic to **this arithmetic test alone**.

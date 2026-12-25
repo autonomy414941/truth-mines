@@ -33,7 +33,8 @@ using Mathlib's actual same-cycle equivalence relation. -/
 def cycleCount (σ : Equiv.Perm (Fin k)) : ℕ :=
   Nat.card (Quotient (Equiv.Perm.SameCycle.setoid σ))
 
-private def fixedColorEquiv (σ : Equiv.Perm (Fin k)) :
+/-- Colorings fixed by a place permutation are functions on its actual cycle quotient. -/
+def fixedColorEquiv (σ : Equiv.Perm (Fin k)) :
     {i : MultiIndex N k // i ∘ σ = i} ≃ (Quotient (Equiv.Perm.SameCycle.setoid σ) → Fin N) where
   toFun i := Quotient.lift i.val (fun a b hab => by
     change σ.SameCycle a b at hab
