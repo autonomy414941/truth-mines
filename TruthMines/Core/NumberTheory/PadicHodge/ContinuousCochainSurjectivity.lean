@@ -22,12 +22,15 @@ open CategoryTheory TopRep ContRepresentation ContinuousCohomology
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 
-variable {k G : Type} [CommRing k] [TopologicalSpace k]
+section UniverseGeneral
+
+universe u v w
+variable {k : Type u} {G : Type v} [CommRing k] [TopologicalSpace k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [LocallyCompactSpace G]
 
 /-- The joint action on every term of the genuine iterated resolution
 is continuous if the coefficient action is jointly continuous. -/
-theorem resolutionJointAction_continuous (X : TopRep k G)
+theorem resolutionJointAction_continuous (X : TopRep.{max v w} k G)
     (hX : Continuous (fun z : G × X => X.ρ z.1 z.2)) (n : ℕ) :
     Continuous (fun z : G × resolutionX X n => (resolutionX X n).ρ z.1 z.2) := by
   induction n with
@@ -43,6 +46,11 @@ theorem resolutionJointAction_continuous (X : TopRep k G)
     have hf : Continuous (fun z : (G × C(G, resolutionX X n)) × G => z.1.2) :=
       continuous_snd.comp continuous_fst
     exact ih.comp (h1.prodMk (continuous_eval.comp (hf.prodMk (h1.inv.mul continuous_snd))))
+
+end UniverseGeneral
+
+variable {k G : Type} [CommRing k] [TopologicalSpace k]
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [LocallyCompactSpace G]
 
 variable {X Y : TopRep k G} (f : X ⟶ Y)
 
