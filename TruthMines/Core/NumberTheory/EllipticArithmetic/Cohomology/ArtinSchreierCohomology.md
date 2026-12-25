@@ -24,6 +24,8 @@ fields, in the existing native continuous cohomology model.
   for a separably closed Galois extension in characteristic p.
   The accompanying computation on quotient classes proves that this
   isomorphism is induced by the canonical connecting homomorphism.
+  The theorem `artinSchreierH1Equiv_cocycle` computes it explicitly
+  as the class of g ↦ g(b) − b, where b solves b^p − b = a.
 - [ArtinSchreierTensor.lean](ArtinSchreierTensor.lean) and
   [ArtinSchreierPPrimary.lean](ArtinSchreierPPrimary.lean):
   `primaryGaloisCohomology_succ_succ_subsingleton` proves H^{n+2}=0
@@ -66,6 +68,11 @@ torsion of order prime to p nor claims that the dimension is exactly
 one for every field.
 
 ## Standard references
+
+- P. Gille and T. Szamuely, *Central Simple Algebras and Galois
+  Cohomology*, 1st ed., Proposition 4.3.10 (canonical Artin–Schreier
+  isomorphism and root cocycle), Lemma 4.3.11 (additive Hilbert 90),
+  and Proposition 6.1.9 (cd_p ≤ 1 in characteristic p).
 
 - R. Sharifi, *Group and Galois Cohomology*, Chapter 2,
   [Theorem 2.4.5](https://www.math.ucla.edu/~sharifi/notes/groupcoh-ch02.html):

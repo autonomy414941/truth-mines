@@ -159,4 +159,44 @@ theorem artinSchreierH1Equiv_mk (a : K) :
   rw [artinSchreierH1Equiv,LinearEquiv.trans_apply,Submodule.quotEquivOfEq_mk,
     LinearMap.quotKerEquivOfSurjective_apply_mk]
 
+
+/-- The canonical Artin–Schreier class of a base-field element is
+represented by the prime-field-valued cocycle g ↦ g(b) − b for any
+root b of the Artin–Schreier polynomial of that element. -/
+theorem artinSchreierH1Equiv_cocycle (a : K) (b : L)
+    (hb : b^p-b = algebraMap K L a) :
+    ∃ z : groupCohomology.cocycles₁ F,
+      (∀ g : AG, artinSchreierInclusion p L (z g) = g b-b) ∧
+      groupCohomology.H1π F z =
+        (discreteH1Comparison F (artinSchreierPrimeConstant_orbit (K := K) (L := L) p)
+          (artinSchreierH1Equiv (K := K) (L := L) p (Submodule.Quotient.mk a))).val := by
+  let S := artinSchreierGaloisSequence (K := K) (L := L) p
+  let hS := artinSchreierGaloisSequence_shortExact (K := K) (L := L) p
+  let hA := artinSchreierPrimeConstant_orbit (K := K) (L := L) p
+  let hB := additiveGaloisOrbit_locallyConstant K L
+  let f := baseAdditiveEquivInvariants (K := K) (L := L) a
+  have hb' : S.g.hom b = f.val := hb
+  have hgb (g : AG) :
+      artinSchreierDifference p L (g b-b) = 0 := by
+    rw [map_sub]
+    change (g b)^p-g b-(b^p-b) = 0
+    calc
+      _ = g (b^p-b)-(b^p-b) := by rw [map_sub,map_pow]
+      _ = 0 := by rw [hb,g.commutes,sub_self]
+  choose t ht using fun g => (artinSchreier_exact p L (g b-b)).1 (hgb g)
+  have hd : S.f.hom ∘ t = groupCohomology.d₀₁ S.X₂ b := funext ht
+  let z : groupCohomology.cocycles₁ F :=
+    ⟨t,groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ hS hd⟩
+  refine ⟨z,ht,?_⟩
+  rw [artinSchreierH1Equiv_mk]
+  have hδ := groupCohomology.δ₀_apply hS f b hb' t hd
+  have hcomp : (discreteH1Comparison F hA (nativeConnecting hS hA hB f)).val =
+      groupCohomology.δ hS 0 1 rfl ((groupCohomology.H0Iso S.X₃).inv f) := by
+    unfold nativeConnecting
+    simp only [LinearMap.comp_apply,LinearEquiv.coe_coe]
+    change ((discreteH1Comparison S.X₁ hA) ((discreteH1Comparison S.X₁ hA).symm _)).val = _
+    rw [LinearEquiv.apply_symm_apply]
+    rfl
+  exact hδ.symm.trans hcomp.symm
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
