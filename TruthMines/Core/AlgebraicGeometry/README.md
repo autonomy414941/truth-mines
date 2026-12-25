@@ -47,7 +47,7 @@ The proof uses the following integrated components.
 The generic constructions in
 [RestrictedAdjunction](../CategoryTheory/RestrictedAdjunction.lean),
 [DescentMates](../CategoryTheory/DescentMates.lean), and
-[AffineSectionBaseChange](../Algebra/AffineSectionBaseChange.lean)
+[AffineSectionBaseChange](../CategoryTheory/AffineSectionBaseChange.lean)
 are used by this proof. The starting module descent theorem is already
 present in [ModuleDescent](../Algebra/ModuleDescent.lean), corresponding to
 [Stacks, Proposition 35.3.9, Tag 023N](https://stacks.math.columbia.edu/tag/023N).

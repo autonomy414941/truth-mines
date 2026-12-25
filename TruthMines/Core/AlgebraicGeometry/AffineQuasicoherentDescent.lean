@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.AlgebraicGeometry.AffineQuasicoherentComparison
-public import TruthMines.Core.Algebra.AffineSectionBaseChange
+public import TruthMines.Core.CategoryTheory.AffineSectionBaseChange
 public import TruthMines.Core.CategoryTheory.CechReindex
 public import Mathlib.Algebra.Category.ModuleCat.Descent
 public import Mathlib.CategoryTheory.Adjunction.Limits
