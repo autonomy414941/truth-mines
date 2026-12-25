@@ -160,6 +160,38 @@ theorem continuous_normOne_orbit_boundedCuspConvolution (T : RestrictedGLTest n 
   rw [he] at hc
   exact hc
 
+/-- The ordinary compact test retains right hyperspecial invariance at
+all but finitely many finite places. -/
+theorem boundedCuspConvolution_cofinite_fixed (T : RestrictedGLTest n K)
+    (φ : boundedCusp n K) :
+    ∀ᶠ v : FinPlace K in cofinite,∀ k : finitePlaceIntegralSubgroup n v,
+      boundedCuspRightAction n K (placeGLEmbed n (.fin v) k.val)
+        (boundedCuspConvolution μ T φ)=boundedCuspConvolution μ T φ := by
+  filter_upwards [T.standard] with v hv k
+  let a := placeGLEmbed n (.fin v) k.val
+  have ha : determinantModulus n K a=1 :=
+    Reduction.determinantModulus_adelicCompactGL (Reduction.mem_adelicCompactGL.mpr
+      (fun w=>by
+        rcases eq_or_ne w (.fin v) with rfl | hw
+        · change adelicGLEval n (.fin v) (placeGLEmbed n (.fin v) k.val) ∈ finitePlaceIntegralSubgroup n v
+          rw [adelicGLEval_placeGLEmbed_same]; exact k.property
+        · rw [show a=placeGLEmbed n (.fin v) k.val from rfl,adelicGLEval_placeGLEmbed_ne n hw]
+          exact (Reduction.localCompactGL n w).one_mem))
+  let b : H := ⟨a,ha⟩
+  have htest (g : G) : T.eval (b⁻¹.val*g)=T.eval g := by
+    let ki : finitePlaceIntegralSubgroup n v := k⁻¹
+    change T.eval ((placeGLEmbed n (.fin v) k.val)⁻¹*g)=T.eval g
+    rw [←map_inv (placeGLEmbed n (.fin v))]
+    exact T.eval_mul_left_standard v hv ki g
+  apply Subtype.ext
+  ext g
+  change cuspConvolution μ T φ.val (g*b.val)=cuspConvolution μ T φ.val g
+  rw [cuspConvolution_shift μ T φ.val g b,cuspConvolution]
+  apply integral_congr_ae
+  exact Eventually.of_forall fun h=>by
+    change T.eval (b⁻¹.val*h.val)*φ.val (g*h.val)=T.eval h.val*φ.val (g*h.val)
+    rw [htest]
+
 variable (χ : Multiplicative ℝ→*Circle) (hn : 0<n)
 
 theorem boundedCuspConvolution_fixed (T : RestrictedGLTest n K)
