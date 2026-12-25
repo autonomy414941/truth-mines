@@ -908,6 +908,67 @@ theorem equalRankZeta_unramified_normalized
   rw [heq, integral_const_mul, equalRankZeta_unramified v α β ψ hψ s hs,
     inv_mul_cancel_left₀ (mul_ne_zero hα hβ)]
 
+/-- Exact inverse Euler polynomial at a pair of enumerations of the
+native unordered Satake parameters, with repeated eigenvalues retained. -/
+theorem tensor_eulerPolynomial_eval_of_enumeration
+    (a d : SatakeParameter (n+1)) (α β : Fin (n+1)→ℂˣ)
+    (hα_eq : Multiset.ofList (List.ofFn α)=a.eigenvalues)
+    (hβ_eq : Multiset.ofList (List.ofFn β)=d.eigenvalues) (z : ℂ) :
+    (SatakeParameter.tensor a d).eulerPolynomial.eval z =
+      ∏ i : Fin (n+1), ∏ j : Fin (n+1), (1-(α i : ℂ)*(β j : ℂ)*z) := by
+  unfold SatakeParameter.eulerPolynomial SatakeParameter.tensor SatakeParameter.eigenvalues
+  rw [Polynomial.eval_multiset_prod, Multiset.map_map]
+  change (((a.eigenvalues ×ˢ d.eigenvalues).map fun p => p.1 * p.2).map _).prod = _
+  rw [← hα_eq, ← hβ_eq]
+  have hofFn (γ : Fin (n + 1) → ℂˣ) :
+      Multiset.ofList (List.ofFn γ) = (Finset.univ : Finset (Fin (n + 1))).val.map γ := by
+    change Multiset.ofList (List.ofFn γ) = Multiset.map γ (Multiset.ofList (List.finRange (n + 1)))
+    rw [List.ofFn_eq_map]; rfl
+  have hmap_prod_ms : ∀ (m₁ m₂ : Multiset (Fin (n + 1))),
+      (m₁.map α) ×ˢ (m₂.map β) = (m₁ ×ˢ m₂).map (fun ij => (α ij.1, β ij.2)) := by
+    intro m₁ m₂
+    induction m₁ using Multiset.induction_on with
+    | empty => simp
+    | cons a s ih =>
+      rw [Multiset.map_cons, Multiset.cons_product, Multiset.cons_product,
+        Multiset.map_add, Multiset.map_map, Multiset.map_map, ih]; rfl
+  have hprod_ms :
+      ∀ (S T : Finset (Fin (n + 1))),
+        (((S.val.map α) ×ˢ (T.val.map β)).map fun p : ℂˣ × ℂˣ =>
+          Polynomial.eval z
+            (1 - Polynomial.C ((p.1 * p.2 : ℂˣ) : ℂ) * Polynomial.X)).prod =
+        ∏ i ∈ S, ∏ j ∈ T, (1 - (α i : ℂ) * (β j : ℂ) * z) := by
+    intro S T
+    rw [hmap_prod_ms S.val T.val]
+    rw [Multiset.map_map]
+    change ∏ ij ∈ S ×ˢ T, Polynomial.eval z
+      (1 - Polynomial.C ((α ij.1 * β ij.2 : ℂˣ) : ℂ) * Polynomial.X) = _
+    rw [Finset.prod_product]
+    simp [Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X, Units.val_mul]
+  have h1 := hprod_ms Finset.univ Finset.univ
+  rw [hofFn α, hofFn β]
+  simpa [Multiset.map_map, Function.comp_def] using h1
+
+/-- Arbitrary genuine spherical Whittaker eigenfunctions integrate to
+their identity values times the reciprocal of the native tensor Euler
+denominator. No nonvanishing of an induced Jacquet integral is needed. -/
+theorem intrinsicEqualRankZeta_tensor
+    {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ⁻¹ V)
+    (hψ : IsConductorZero v ψ) (α β : Fin (n+1)→ℂˣ)
+    (hWE : HasMinusculeEigenvalues v α W) (hVE : HasMinusculeEigenvalues v β V)
+    (a d : SatakeParameter (n+1))
+    (hα_eq : Multiset.ofList (List.ofFn α)=a.eigenvalues)
+    (hβ_eq : Multiset.ofList (List.ofFn β)=d.eigenvalues)
+    (s : ℂ) (hs : ∀ i j : Fin (n+1), ‖(α i : ℂ)*(β j : ℂ)*(spectralUnit v s : ℂ)‖<1) :
+    ∫ q,intrinsicEqualRankIntegrand v W V s q ∂leftUnipotentQuotientMeasure (n+1) v =
+      W 1*V 1*((a.tensor d).eulerDen v s)⁻¹ := by
+  rw [intrinsicEqualRankZeta v hW hV hψ α β hWE hVE s hs,
+    SatakeParameter.eulerDen,←spectralUnit_val,tensor_eulerPolynomial_eval_of_enumeration a d α β hα_eq hβ_eq]
+  simp only [Finset.prod_inv_distrib]
+
+
 /-- The reciprocal of the normalized unramified Rankin–Selberg integral is literally
 the local inverse Euler polynomial `(a.tensor d).eulerPolynomial` evaluated at `q_v^{-s}`. -/
 theorem equalRankZeta_unramified_mul_eulerPolynomial
@@ -924,42 +985,7 @@ theorem equalRankZeta_unramified_mul_eulerPolynomial
         ∂leftUnipotentQuotientMeasure (n + 1) v) *
       (SatakeParameter.tensor a d).eulerPolynomial.eval (spectralUnit v s : ℂ) = 1 := by
   rw [equalRankZeta_unramified_normalized v α β ψ hψ s hα_ne hβ_ne hs]
-  have heval : (SatakeParameter.tensor a d).eulerPolynomial.eval (spectralUnit v s : ℂ) =
-      ∏ i : Fin (n + 1), ∏ j : Fin (n + 1),
-        (1 - (α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ)) := by
-    unfold SatakeParameter.eulerPolynomial SatakeParameter.tensor SatakeParameter.eigenvalues
-    rw [Polynomial.eval_multiset_prod, Multiset.map_map]
-    change (((a.eigenvalues ×ˢ d.eigenvalues).map fun p => p.1 * p.2).map _).prod = _
-    rw [← hα_eq, ← hβ_eq]
-    have hofFn (γ : Fin (n + 1) → ℂˣ) :
-        Multiset.ofList (List.ofFn γ) = (Finset.univ : Finset (Fin (n + 1))).val.map γ := by
-      change Multiset.ofList (List.ofFn γ) = Multiset.map γ (Multiset.ofList (List.finRange (n + 1)))
-      rw [List.ofFn_eq_map]; rfl
-    have hmap_prod_ms : ∀ (m₁ m₂ : Multiset (Fin (n + 1))),
-        (m₁.map α) ×ˢ (m₂.map β) = (m₁ ×ˢ m₂).map (fun ij => (α ij.1, β ij.2)) := by
-      intro m₁ m₂
-      induction m₁ using Multiset.induction_on with
-      | empty => simp
-      | cons a s ih =>
-        rw [Multiset.map_cons, Multiset.cons_product, Multiset.cons_product,
-          Multiset.map_add, Multiset.map_map, Multiset.map_map, ih]; rfl
-    have hprod_ms :
-        ∀ (S T : Finset (Fin (n + 1))),
-          (((S.val.map α) ×ˢ (T.val.map β)).map fun p : ℂˣ × ℂˣ =>
-            Polynomial.eval (spectralUnit v s : ℂ)
-              (1 - Polynomial.C ((p.1 * p.2 : ℂˣ) : ℂ) * Polynomial.X)).prod =
-          ∏ i ∈ S, ∏ j ∈ T, (1 - (α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ)) := by
-      intro S T
-      rw [hmap_prod_ms S.val T.val]
-      rw [Multiset.map_map]
-      change ∏ ij ∈ S ×ˢ T, Polynomial.eval (spectralUnit v s : ℂ)
-        (1 - Polynomial.C ((α ij.1 * β ij.2 : ℂˣ) : ℂ) * Polynomial.X) = _
-      rw [Finset.prod_product]
-      simp [Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_mul, Polynomial.eval_C,
-        Polynomial.eval_X, Units.val_mul]
-    have h1 := hprod_ms Finset.univ Finset.univ
-    rw [hofFn α, hofFn β]
-    simpa [Multiset.map_map, Function.comp_def] using h1
+  have heval := tensor_eulerPolynomial_eval_of_enumeration a d α β hα_eq hβ_eq (spectralUnit v s : ℂ)
   rw [heval, ← Finset.prod_mul_distrib]
   apply Finset.prod_eq_one
   intro i _
