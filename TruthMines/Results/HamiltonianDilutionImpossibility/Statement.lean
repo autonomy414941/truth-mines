@@ -37,9 +37,9 @@ dilution, Aharonov and Zhou proved:
   algorithms finding `[r, O(n^{k - ξ}), J]`-diluters at `δ < 1 / √2` and `w̃ ≤ 1 / 2` under
   `coNP ⊈ NP/poly` and an `O(n^{k - ξ})`-bit encoding-description assumption on `V` (ITCS
   Theorem 16 / arXiv Theorem 5, proved in Appendix E, printed pp. 31–32, via `O(log(M / κ))`-bit
-  term rounding and Lemma 6 ground-space perturbation). Information-theoretically, *every*
-  classical diagonal Hamiltonian on `n` qudits admits a `1`-local `[1, n, γ]`-diluter with
-  `0`-unfaithfulness pinning one classical basis ground state.
+  term rounding and Lemma 6 ground-space perturbation). Information-theoretically, whenever
+  `n = o(M₀(n))`, *every* classical diagonal Hamiltonian on `n` qudits with `M₀(n)` terms admits a
+  `1`-local `[1, n, γ]`-diluter with `0`-unfaithfulness pinning one classical basis ground state.
 
 Aharonov and Zhou asked (arXiv §1.2 printed p. 3, §3.2 pp. 8–9, and §5 printed p. 13 / ITCS
 p. 2:17) whether one can establish an information-theoretic dilution impossibility theorem by
@@ -59,7 +59,8 @@ for any constant simulator locality `k̃`, any constant simulator qudit dimensio
 interaction-strength bound `J(n) = C_J n^{p_J}` (including `J = O(1)` at `p_J = 0`), and any
 constants satisfying `δ + 2η < 1` or `ε + 2η < 1` (at `η = 0`, a `1`-term ancilla projector
 trivially achieves `δ = 1` and `ε = 1`). Whether superpolynomial interaction strengths `J(n)` or
-explicit fixed families such as `H_B` admit constant-unfaithfulness diluters remains open.
+explicit polynomial-time constructible families admit constant-unfaithfulness diluters across
+bounded and polynomial interaction strengths remains open.
 -/
 
 @[expose] public section

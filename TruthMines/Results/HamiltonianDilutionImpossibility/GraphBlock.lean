@@ -67,19 +67,6 @@ lemma l2_opNorm_le_of_mulVec_sq {α β : Type*} [Fintype α] [Fintype β] [Decid
   rw [sq, sq] at hx
   exact nonneg_le_nonneg_of_sq_le_sq hmul hx
 
-/-- Rectangular product operator-norm submultiplicativity `‖A * B‖ ≤ ‖A‖ * ‖B‖`. -/
-lemma l2_opNorm_mul_le {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
-    [DecidableEq β] [DecidableEq γ]
-    (A : Matrix α β ℂ) (B : Matrix β γ ℂ) :
-    ‖A * B‖ ≤ ‖A‖ * ‖B‖ := by
-  refine l2_opNorm_le_of_mulVec_sq (A * B) (mul_nonneg (norm_nonneg A) (norm_nonneg B)) fun v => ?_
-  rw [← Matrix.mulVec_mulVec]
-  calc (∑ a : α, ‖(A *ᵥ (B *ᵥ v)) a‖ ^ 2)
-      ≤ ‖A‖ ^ 2 * (∑ b : β, ‖(B *ᵥ v) b‖ ^ 2) := l2_opNorm_mulVec_sq_le A (B *ᵥ v)
-    _ ≤ ‖A‖ ^ 2 * (‖B‖ ^ 2 * (∑ c : γ, ‖v c‖ ^ 2)) :=
-        mul_le_mul_of_nonneg_left (l2_opNorm_mulVec_sq_le B v) (sq_nonneg _)
-    _ = (‖A‖ * ‖B‖) ^ 2 * (∑ c : γ, ‖v c‖ ^ 2) := by ring
-
 /-- Cauchy–Schwarz bound `‖star u ⬝ᵥ v‖ ≤ √(∑ ‖u‖²) · √(∑ ‖v‖²)`. -/
 lemma norm_dotProduct_le {α : Type*} [Fintype α] (u v : α → ℂ) :
     ‖star u ⬝ᵥ v‖ ≤ Real.sqrt (∑ a : α, ‖u a‖ ^ 2) * Real.sqrt (∑ a : α, ‖v a‖ ^ 2) := by
@@ -104,44 +91,6 @@ lemma norm_dotProduct_mulVec_le {α β : Type*} [Fintype α] [Fintype β] [Decid
     _ = ‖A‖ * Real.sqrt (∑ a : α, ‖u a‖ ^ 2) * Real.sqrt (∑ b : β, ‖v b‖ ^ 2) := by
         rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (norm_nonneg A)]
         ring
-
-private lemma l2_opNorm_conjTranspose_le {γ δ : Type*} [Fintype γ] [Fintype δ]
-    [DecidableEq γ] [DecidableEq δ] (M : Matrix γ δ ℂ) :
-    ‖Mᴴ‖ ≤ ‖M‖ := by
-  refine l2_opNorm_le_of_mulVec_sq Mᴴ (norm_nonneg M) fun u => ?_
-  let S : ℝ := ∑ d : δ, ‖(Mᴴ *ᵥ u) d‖ ^ 2
-  change S ≤ ‖M‖ ^ 2 * ∑ c : γ, ‖u c‖ ^ 2
-  have hS_nn : 0 ≤ S := Finset.sum_nonneg fun _ _ => sq_nonneg _
-  by_cases h0 : S = 0
-  · rw [h0]; positivity
-  · have hpos : 0 < Real.sqrt S := Real.sqrt_pos.mpr (lt_of_le_of_ne hS_nn (Ne.symm h0))
-    have hdot : star (Mᴴ *ᵥ u) ⬝ᵥ (Mᴴ *ᵥ u) = star u ⬝ᵥ (M *ᵥ (Mᴴ *ᵥ u)) := by
-      let w := Mᴴ *ᵥ u
-      change star (Mᴴ *ᵥ u) ⬝ᵥ w = star u ⬝ᵥ (M *ᵥ w)
-      simp only [dotProduct, Matrix.mulVec, Matrix.conjTranspose_apply, Pi.star_apply,
-        star_sum, star_mul, star_star, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d _ => by ring
-    have hnorm : S = ‖star (Mᴴ *ᵥ u) ⬝ᵥ (Mᴴ *ᵥ u)‖ := by
-      have hs : star (Mᴴ *ᵥ u) ⬝ᵥ (Mᴴ *ᵥ u) = (S : ℂ) := by
-        simpa only [S, Kitaev.overlap, Kitaev.vectorNormSq] using (Kitaev.overlap_self (Mᴴ *ᵥ u))
-      rw [hs, Complex.norm_real, Real.norm_of_nonneg hS_nn]
-    have hcs : S ≤ ‖M‖ * Real.sqrt (∑ c : γ, ‖u c‖ ^ 2) * Real.sqrt S := by
-      have h1 := norm_dotProduct_mulVec_le M u (Mᴴ *ᵥ u)
-      rwa [← hdot, ← hnorm] at h1
-    have h1 : Real.sqrt S ≤ ‖M‖ * Real.sqrt (∑ c : γ, ‖u c‖ ^ 2) := by
-      have hsq : Real.sqrt S * Real.sqrt S = S := Real.mul_self_sqrt hS_nn
-      nlinarith
-    have h2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
-    rwa [Real.sq_sqrt hS_nn, mul_pow,
-      Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at h2
-
-/-- Rectangular conjugate-transpose norm invariance `‖Aᴴ‖ = ‖A‖`. -/
-lemma l2_opNorm_conjTranspose {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β] (A : Matrix α β ℂ) :
-    ‖Aᴴ‖ = ‖A‖ :=
-  le_antisymm (l2_opNorm_conjTranspose_le A)
-    (by simpa only [Matrix.conjTranspose_conjTranspose] using l2_opNorm_conjTranspose_le Aᴴ)
 
 /-- Any isometry matrix `V` (`Vᴴ * V = 1`) has operator norm `‖V‖ ≤ 1`. -/
 lemma l2_opNorm_isometry_le_one {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
@@ -791,7 +740,6 @@ def cOverlap : ℝ := 1 / 2000000
 
 lemma θBlock_pos : 0 < θBlock := by norm_num [θBlock]
 lemma γBlock_pos : 0 < γBlock := by norm_num [γBlock]
-lemma cOverlap_pos : 0 < cOverlap := by norm_num [cOverlap]
 
 /-- Valid `2`-uniform edge set on `Fin K`: nonempty, all edges of cardinality `2`, and no isolated
 vertices (`∀ v, ∃ e ∈ E, v ∈ e`). -/

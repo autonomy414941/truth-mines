@@ -116,7 +116,7 @@ theorem incoherent_of_coherent {B Bsim Anc : Type*}
         (isHermitianProjector_kronecker hP isHermitianProjector_one))
   calc ‖Psim - Q_full * Psim‖
       = ‖(1 - Q_full) * (Psim - Q_anc)‖ := by rw [hId]
-    _ ≤ ‖1 - Q_full‖ * ‖Psim - Q_anc‖ := l2_opNorm_mul_le _ _
+    _ ≤ ‖1 - Q_full‖ * ‖Psim - Q_anc‖ := Matrix.l2_opNorm_mul _ _
     _ ≤ 1 * ε := mul_le_mul (l2_opNorm_projector_le_one hProj_1mQ) hnorm
         (norm_nonneg _) (by norm_num)
     _ = ε := one_mul ε
@@ -366,11 +366,11 @@ theorem incoherent_localized_of_etaLocalized {n d_sim m d_anc a D g : ℕ}
     l2_opNorm_projector_le_one (isHermitianProjector_kronecker hP isHermitianProjector_one)
   have hPsim_le : ‖Psim‖ ≤ 1 := l2_opNorm_projector_le_one hQsim.2.2.2.2.1
   have hV_le : ‖Vᴴ‖ ≤ 1 := by
-    rw [l2_opNorm_conjTranspose]
+    rw [Matrix.l2_opNorm_conjTranspose]
     exact l2_opNorm_isometry_le_one hV_iso
   have hVL_le : ‖V_L‖ ≤ 1 := l2_opNorm_isometry_le_one hVL_iso
   have hdiff_adj : ‖(V - V_L)ᴴ‖ ≤ η := by
-    rw [l2_opNorm_conjTranspose]
+    rw [Matrix.l2_opNorm_conjTranspose]
     exact hV_diff
   have hdecomp :
       (Psim - V_L * PK * V_Lᴴ * Psim) =
@@ -383,27 +383,27 @@ theorem incoherent_localized_of_etaLocalized {n d_sim m d_anc a D g : ℕ}
     ring
   have hterm1 : ‖(V - V_L) * PK * Vᴴ * Psim‖ ≤ η := by
     have h1 : ‖(V - V_L) * PK‖ ≤ η := by
-      calc ‖(V - V_L) * PK‖ ≤ ‖V - V_L‖ * ‖PK‖ := l2_opNorm_mul_le _ _
+      calc ‖(V - V_L) * PK‖ ≤ ‖V - V_L‖ * ‖PK‖ := Matrix.l2_opNorm_mul _ _
         _ ≤ η * 1 := mul_le_mul hV_diff hPK_le (norm_nonneg _) hη_nn
         _ = η := mul_one η
     have h2 : ‖(V - V_L) * PK * Vᴴ‖ ≤ η := by
-      calc ‖(V - V_L) * PK * Vᴴ‖ ≤ ‖(V - V_L) * PK‖ * ‖Vᴴ‖ := l2_opNorm_mul_le _ _
+      calc ‖(V - V_L) * PK * Vᴴ‖ ≤ ‖(V - V_L) * PK‖ * ‖Vᴴ‖ := Matrix.l2_opNorm_mul _ _
         _ ≤ η * 1 := mul_le_mul h1 hV_le (norm_nonneg _) hη_nn
         _ = η := mul_one η
-    calc ‖(V - V_L) * PK * Vᴴ * Psim‖ ≤ ‖(V - V_L) * PK * Vᴴ‖ * ‖Psim‖ := l2_opNorm_mul_le _ _
+    calc ‖(V - V_L) * PK * Vᴴ * Psim‖ ≤ ‖(V - V_L) * PK * Vᴴ‖ * ‖Psim‖ := Matrix.l2_opNorm_mul _ _
       _ ≤ η * 1 := mul_le_mul h2 hPsim_le (norm_nonneg _) hη_nn
       _ = η := mul_one η
   have hterm2 : ‖V_L * PK * (V - V_L)ᴴ * Psim‖ ≤ η := by
     have h1 : ‖V_L * PK‖ ≤ 1 := by
-      calc ‖V_L * PK‖ ≤ ‖V_L‖ * ‖PK‖ := l2_opNorm_mul_le _ _
+      calc ‖V_L * PK‖ ≤ ‖V_L‖ * ‖PK‖ := Matrix.l2_opNorm_mul _ _
         _ ≤ 1 * 1 := mul_le_mul hVL_le hPK_le (norm_nonneg _) (by norm_num)
         _ = 1 := mul_one 1
     have h2 : ‖V_L * PK * (V - V_L)ᴴ‖ ≤ η := by
-      calc ‖V_L * PK * (V - V_L)ᴴ‖ ≤ ‖V_L * PK‖ * ‖(V - V_L)ᴴ‖ := l2_opNorm_mul_le _ _
+      calc ‖V_L * PK * (V - V_L)ᴴ‖ ≤ ‖V_L * PK‖ * ‖(V - V_L)ᴴ‖ := Matrix.l2_opNorm_mul _ _
         _ ≤ 1 * η := mul_le_mul h1 hdiff_adj (norm_nonneg _) (by norm_num)
         _ = η := one_mul η
     calc ‖V_L * PK * (V - V_L)ᴴ * Psim‖
-        ≤ ‖V_L * PK * (V - V_L)ᴴ‖ * ‖Psim‖ := l2_opNorm_mul_le _ _
+        ≤ ‖V_L * PK * (V - V_L)ᴴ‖ * ‖Psim‖ := Matrix.l2_opNorm_mul _ _
       _ ≤ η * 1 := mul_le_mul h2 hPsim_le (norm_nonneg _) hη_nn
       _ = η := mul_one η
   calc ‖Psim - V_L * PK * V_Lᴴ * Psim‖
@@ -515,36 +515,6 @@ lemma l2_opNorm_spinExtract_le {ι : Type*} [Fintype ι] [DecidableEq ι] {d : �
     _ ≤ ∑ y : SpinWord d, ‖(A *ᵥ v) y‖ ^ 2 := hsub
     _ ≤ ‖A‖ ^ 2 * ∑ y : SpinWord d, ‖v y‖ ^ 2 := l2_opNorm_mulVec_sq_le A v
     _ = ‖A‖ ^ 2 * ∑ u' : WordOn d X, ‖u u'‖ ^ 2 := by rw [hv_norm]
-
-/-- `spinExtract X z` preserves `PosSemidef`. -/
-lemma posSemidef_spinExtract {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
-    (X : Finset ι) (z : WordOff d X) {A : SpinOp d} (hA : A.PosSemidef) :
-    (spinExtract X z A).PosSemidef := by
-  let e := splitSpinSites d X
-  have hHerm : (spinExtract X z A).IsHermitian := by
-    change (spinExtract X z A)ᴴ = spinExtract X z A
-    rw [← spinExtract_adjoint, hA.isHermitian.eq]
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hHerm fun u => ?_
-  let v : SpinWord d → ℂ := fun y => if (e y).2 = z then u (e y).1 else 0
-  have hQuad : star u ⬝ᵥ (spinExtract X z A *ᵥ u) = star v ⬝ᵥ (A *ᵥ v) := by
-    simp only [dotProduct, Matrix.mulVec, spinExtract, Matrix.of_apply]
-    symm
-    rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun u₁ _ => ?_
-    rw [Finset.sum_eq_single z]
-    · have hv1 : v (e.symm (u₁, z)) = u u₁ := by simp [v]
-      simp only [Pi.star_apply, hv1]
-      congr 1
-      rw [← Equiv.sum_comp e.symm, Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun u₂ _ => ?_
-      rw [Finset.sum_eq_single z]
-      · simp [v, e]
-      · intro z₂ _ hne; simp [v, hne]
-      · intro hz; exact False.elim (hz (Finset.mem_univ _))
-    · intro z₁ _ hne; simp [v, hne]
-    · simp
-  rw [hQuad]
-  exact hA.dotProduct_mulVec_nonneg v
 
 /-! ## Section 2: Unitary Layer & Depth-`D` `g`-Local Circuit Lightcones -/
 
@@ -1404,7 +1374,7 @@ lemma exists_decodeHermMat_approx {G D_max : ℕ} (hG : 1 ≤ G) {J_max : ℝ} (
     linear_combination (1 / 2 : ℂ) * hr
   rw [hId, norm_smul, Complex.norm_real, Real.norm_of_nonneg (by norm_num)]
   have htri : ‖(A - M) + (A - M)ᴴ‖ ≤ ‖A - M‖ + ‖(A - M)ᴴ‖ := norm_add_le _ _
-  rw [l2_opNorm_conjTranspose] at htri
+  rw [Matrix.l2_opNorm_conjTranspose] at htri
   have hbound : ‖A - M‖ ≤ 2 * (D_max : ℝ) * J_max / (G : ℝ) := hgrid
   linarith
 
@@ -1543,13 +1513,13 @@ lemma prefBlockProd_norm_and_diff {B : Type*} [Fintype B] [DecidableEq B] {n : �
         | succ s ihs =>
           intro hs
           calc ‖prefBlockProd X s (Nat.le_of_succ_le hs) * X ⟨s, hs⟩‖
-              ≤ ‖prefBlockProd X s (Nat.le_of_succ_le hs)‖ * ‖X ⟨s, hs⟩‖ := l2_opNorm_mul_le _ _
+              ≤ ‖prefBlockProd X s (Nat.le_of_succ_le hs)‖ * ‖X ⟨s, hs⟩‖ := Matrix.l2_opNorm_mul _ _
             _ ≤ 1 * 1 := mul_le_mul (ihs _) (hX _) (norm_nonneg _) (by norm_num)
             _ = 1 := mul_one 1
       exact hself r hr'
     refine ⟨?_, ?_⟩
     · calc ‖prefBlockProd Y r hr' * Y i_r‖
-          ≤ ‖prefBlockProd Y r hr'‖ * ‖Y i_r‖ := l2_opNorm_mul_le _ _
+          ≤ ‖prefBlockProd Y r hr'‖ * ‖Y i_r‖ := Matrix.l2_opNorm_mul _ _
         _ ≤ 1 * 1 := mul_le_mul hPY (hY i_r) (norm_nonneg _) (by norm_num)
         _ = 1 := mul_one 1
     · let PX := prefBlockProd X r hr'
@@ -1559,13 +1529,13 @@ lemma prefBlockProd_norm_and_diff {B : Type*} [Fintype B] [DecidableEq B] {n : �
         ext b₁ b₂; simp only [Matrix.add_apply, Matrix.sub_apply]; ring
       have ht1 : ‖(PX - PY) * X i_r‖ ≤
           ∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < r), ‖X i - Y i‖ := by
-        calc ‖(PX - PY) * X i_r‖ ≤ ‖PX - PY‖ * ‖X i_r‖ := l2_opNorm_mul_le _ _
+        calc ‖(PX - PY) * X i_r‖ ≤ ‖PX - PY‖ * ‖X i_r‖ := Matrix.l2_opNorm_mul _ _
           _ ≤ (∑ i ∈ Finset.univ.filter (fun i : Fin n => i.val < r), ‖X i - Y i‖) * 1 :=
               mul_le_mul hDiff (hX i_r) (norm_nonneg _)
                 (Finset.sum_nonneg fun _ _ => norm_nonneg _)
           _ = _ := mul_one _
       have ht2 : ‖PY * (X i_r - Y i_r)‖ ≤ ‖X i_r - Y i_r‖ := by
-        calc ‖PY * (X i_r - Y i_r)‖ ≤ ‖PY‖ * ‖X i_r - Y i_r‖ := l2_opNorm_mul_le _ _
+        calc ‖PY * (X i_r - Y i_r)‖ ≤ ‖PY‖ * ‖X i_r - Y i_r‖ := Matrix.l2_opNorm_mul _ _
           _ ≤ 1 * ‖X i_r - Y i_r‖ :=
               mul_le_mul_of_nonneg_right hPY (norm_nonneg _)
           _ = ‖X i_r - Y i_r‖ := one_mul _
@@ -1911,7 +1881,7 @@ theorem blockTensorMatrix_norm_and_diff {n d_sim N_act : ℕ}
   rw [← hFactor Vi', ← hFactor Bi]
   refine ⟨?_, ?_⟩
   · calc ‖prefBlockProd (liftPad Bi) n le_rfl * E_emb‖
-        ≤ ‖prefBlockProd (liftPad Bi) n le_rfl‖ * ‖E_emb‖ := l2_opNorm_mul_le _ _
+        ≤ ‖prefBlockProd (liftPad Bi) n le_rfl‖ * ‖E_emb‖ := Matrix.l2_opNorm_mul _ _
       _ ≤ 1 * 1 := mul_le_mul hPB_norm hE_le (norm_nonneg _) (by norm_num)
       _ = 1 := mul_one 1
   · have hsub_mul : prefBlockProd (liftPad Vi') n le_rfl * E_emb -
@@ -1921,7 +1891,7 @@ theorem blockTensorMatrix_norm_and_diff {n d_sim N_act : ℕ}
     rw [hsub_mul]
     calc ‖(prefBlockProd (liftPad Vi') n le_rfl - prefBlockProd (liftPad Bi) n le_rfl) * E_emb‖
         ≤ ‖prefBlockProd (liftPad Vi') n le_rfl - prefBlockProd (liftPad Bi) n le_rfl‖ *
-            ‖E_emb‖ := l2_opNorm_mul_le _ _
+            ‖E_emb‖ := Matrix.l2_opNorm_mul _ _
       _ ≤ (∑ i : Fin n, ‖liftPad Vi' i - liftPad Bi i‖) * 1 :=
           mul_le_mul hP_diff hE_le (norm_nonneg _) (Finset.sum_nonneg fun _ _ => norm_nonneg _)
       _ = ∑ i : Fin n, ‖liftPad Vi' i - liftPad Bi i‖ := mul_one _
@@ -2193,7 +2163,7 @@ theorem netDecodedSum_le_one {n k_sim d_sim a D g M_max G_V G_H : ℕ}
       simpa only [Complex.ofReal_re] using (congrArg Complex.re h).symm.trans hϕ_unit
     let W_net := netBlockMatrix hd pt hwf
     have hW_le : ‖W_netᴴ‖ ≤ 1 := by
-      rw [l2_opNorm_conjTranspose]
+      rw [Matrix.l2_opNorm_conjTranspose]
       exact netBlockMatrix_norm_le_one hd pt hwf
     have hval : ∀ (p : NetSampleIdx pt) (x : UniformWord 2 n),
         netDecodedVec hd J_max pt p x = (W_netᴴ *ᵥ ϕ_act) ((x, p.1), p.2) := by
@@ -2254,7 +2224,7 @@ theorem exists_net_point_of_simulates
   obtain ⟨V_block, U, hBlock, hCirc, rfl⟩ := hLoc
   obtain ⟨hU_left, hU_right⟩ := isUnitary_of_isDepthBoundedCircuit hCirc
   have hU_le : ‖U‖ ≤ 1 := l2_opNorm_isometry_le_one hU_left
-  have hUH_le : ‖Uᴴ‖ ≤ 1 := by rw [l2_opNorm_conjTranspose]; exact hU_le
+  have hUH_le : ‖Uᴴ‖ ≤ 1 := by rw [Matrix.l2_opNorm_conjTranspose]; exact hU_le
   obtain ⟨S, dA, d_free, Vi, V_free, eAnc, hDisjS, hCardS, hVi_iso, hVfree_iso, hVblock_eq⟩ :=
     hBlock
   obtain ⟨_, _, hVL_iso, Psim, hQuasiSim, hUnfaith⟩ := hSim
@@ -2299,11 +2269,11 @@ theorem exists_net_point_of_simulates
         have h2 : ‖Uᴴ * spinLift (d := fun _ : Fin m => d_sim) Xt (Hsim.term Xt)‖ ≤ J_max := by
           calc ‖Uᴴ * spinLift (d := fun _ : Fin m => d_sim) Xt (Hsim.term Xt)‖
               ≤ ‖Uᴴ‖ * ‖spinLift (d := fun _ : Fin m => d_sim) Xt (Hsim.term Xt)‖ :=
-                l2_opNorm_mul_le _ _
+                Matrix.l2_opNorm_mul _ _
             _ ≤ 1 * J_max := mul_le_mul hUH_le h1 (norm_nonneg _) (by norm_num)
             _ = J_max := one_mul _
         calc ‖Opt‖ ≤ ‖Uᴴ * spinLift (d := fun _ : Fin m => d_sim) Xt (Hsim.term Xt)‖ * ‖U‖ :=
-              l2_opNorm_mul_le _ _
+              Matrix.l2_opNorm_mul _ _
           _ ≤ J_max * 1 := mul_le_mul h2 hU_le (norm_nonneg _) (le_of_lt hJ_pos)
           _ = J_max := mul_one _
       have hAt_le : ‖At‖ ≤ J_max := le_trans (l2_opNorm_spinExtract_le _ _ _) hOpt_le
@@ -3134,7 +3104,7 @@ theorem exists_net_point_of_simulates
       · intro hz; exact False.elim (hz (Finset.mem_univ _))
     -- Bound each `α_sys` slice by `‖V_freeᴴ‖ ≤ 1`:
     have hVfreeH_le : ‖V_freeᴴ‖ ≤ 1 := by
-      rw [l2_opNorm_conjTranspose]; exact l2_opNorm_isometry_le_one hVfree_iso
+      rw [Matrix.l2_opNorm_conjTranspose]; exact l2_opNorm_isometry_le_one hVfree_iso
     have hPerAlpha : ∀ α_sys : (i : Fin n) → Fin (dA i),
         (∑ β_free : Fin d_free,
           ‖∑ x : UniformWord 2 n,
@@ -3294,7 +3264,7 @@ theorem exists_net_point_of_simulates
     have hΔ_sq :
         (∑ q, ‖Δv q‖ ^ 2) ≤ ((n : ℝ) * ε_V) ^ 2 := by
       have h1 := l2_opNorm_mulVec_sq_le (W_true - W_net)ᴴ ϕ_act
-      rw [hϕ_act_normSq, mul_one, l2_opNorm_conjTranspose] at h1
+      rw [hϕ_act_normSq, mul_one, Matrix.l2_opNorm_conjTranspose] at h1
       exact le_trans h1 (pow_le_pow_left₀ (norm_nonneg _) hW_diff 2)
     have hnε_nn : 0 ≤ (n : ℝ) * ε_V := by
       have hGV_pos : (0 : ℝ) < (G_V : ℝ) := by exact_mod_cast (by omega : 0 < G_V)

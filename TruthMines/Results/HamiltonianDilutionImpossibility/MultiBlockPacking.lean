@@ -332,14 +332,6 @@ lemma BlockPartition.liftBlockOp_one {n B : ℕ} (P : BlockPartition n B) (b : F
     simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.one_apply]
   rw [h1, spinLift_one]
 
-lemma BlockPartition.liftBlockOp_add {n B : ℕ} (P : BlockPartition n B) (b : Fin B)
-    (M₁ M₂ : UniformOp 2 (P.blockLen b)) :
-    P.liftBlockOp b (M₁ + M₂) = P.liftBlockOp b M₁ + P.liftBlockOp b M₂ := by
-  ext x y
-  by_cases h : EqOutside (d := fun _ : Fin n => 2) (P.support b) x y
-  · simp [P.liftBlockOp_entry_of_eqOutside _ h]
-  · simp [P.liftBlockOp_entry_of_not_eqOutside _ h]
-
 lemma BlockPartition.liftBlockOp_sub {n B : ℕ} (P : BlockPartition n B) (b : Fin B)
     (M₁ M₂ : UniformOp 2 (P.blockLen b)) :
     P.liftBlockOp b (M₁ - M₂) = P.liftBlockOp b M₁ - P.liftBlockOp b M₂ := by
