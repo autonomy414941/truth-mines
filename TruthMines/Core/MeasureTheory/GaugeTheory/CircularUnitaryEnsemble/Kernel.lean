@@ -47,20 +47,6 @@ theorem kernel_self (z : UN 1) : kernel N z z = N := by
   simp_rw [complex_mul_star_eq_norm_sq,norm_pow,un1Entry_norm,one_pow]
   simp
 
-theorem character_orthogonality (a b : ℕ) :
-    (∫ z : UN 1, star (un1Entry z ^ a) * un1Entry z ^ b ∂unHaar 1) = if a=b then 1 else 0 := by
-  have h (z : UN 1) : star (un1Entry z) = (un1Entry z)⁻¹ := by
-    symm
-    apply (mul_eq_one_iff_inv_eq₀ (un1Entry_ne_zero z)).1
-    rw [complex_mul_star_eq_norm_sq,un1Entry_norm]
-    norm_num
-  have he (z : UN 1) : star (un1Entry z ^ a) * un1Entry z ^ b = un1Entry z ^ (-(a:ℤ)+(b:ℤ)) := by
-    rw [star_pow,h,zpow_add₀ (un1Entry_ne_zero z),_root_.zpow_neg,zpow_natCast,zpow_natCast,inv_pow]
-  simp_rw [he]
-  rw [integral_un1Entry_zpow]
-  have hz : -(a:ℤ)+(b:ℤ)=0 ↔ a=b := by omega
-  simp only [hz]
-
 theorem kernel_reproduce (z w : UN 1) :
     (∫ x, kernel N z x * kernel N x w ∂unHaar 1) = kernel N z w := by
   unfold kernel
@@ -82,11 +68,14 @@ theorem kernel_reproduce (z w : UN 1) :
           if a=b then un1Entry z ^ (a:ℕ) * star (un1Entry w ^ (b:ℕ)) else 0 := by
         calc
           _ = (∫ x, (un1Entry z ^ (a:ℕ) * star (un1Entry w ^ (b:ℕ))) *
-              (star (un1Entry x ^ (a:ℕ)) * un1Entry x ^ (b:ℕ)) ∂unHaar 1) := by
+              (un1Entry x ^ (b:ℕ) * (star (un1Entry x)) ^ (a:ℕ)) ∂unHaar 1) := by
             apply integral_congr_ae
             filter_upwards [] with x
+            rw [star_pow]
             ring
-          _ = _ := by rw [integral_const_mul,character_orthogonality]; simp [Fin.ext_iff]
+          _ = _ := by
+            rw [integral_const_mul,integral_un1Entry_mixed]
+            simp [Fin.ext_iff,eq_comm]
       simp_rw [he]
       simp
     · intro b hb

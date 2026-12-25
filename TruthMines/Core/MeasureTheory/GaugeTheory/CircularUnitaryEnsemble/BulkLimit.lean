@@ -41,13 +41,7 @@ def circlePhase (t : ℝ) : UN 1 :=
 
 private theorem circlePhase_conj (t : ℝ) :
     star (un1Entry (circlePhase t)) = Complex.exp (-((t:ℂ)*Complex.I)) := by
-  have h := un1Entry_norm (circlePhase t)
-  have he : star (un1Entry (circlePhase t)) = (un1Entry (circlePhase t))⁻¹ := by
-    symm
-    apply (mul_eq_one_iff_inv_eq₀ (un1Entry_ne_zero _)).1
-    rw [complex_mul_star_eq_norm_sq,h]
-    norm_num
-  rw [he,circlePhase_entry,Complex.exp_neg]
+  rw [un1Entry_star,circlePhase_entry,Complex.exp_neg]
 
 /-- Angular microscopic coordinate with mean eigenvalue spacing one. -/
 def microscopic (N : ℕ) (x : ℝ) : UN 1 := circlePhase (2 * Real.pi * x / N)
