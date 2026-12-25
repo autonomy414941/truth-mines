@@ -141,11 +141,55 @@ The following modules build directly on the package above, `Global/WhittakerPeri
     `cuspHilbertAction`-invariant irreducible line spanned by `rankOneUnitCusp μ`
     for every unitary central character `χ : Multiplicative ℝ →* Circle`).
 
+* [IntrinsicFactorization](../Whittaker/IntrinsicFactorization.lean) and
+  [IntrinsicWhittakerEuler](IntrinsicWhittakerEuler.lean) prove the actual
+  good-place Whittaker factorization and the convergent partial product, rather
+  than assuming a principal-series realization or separately chosen local
+  labels:
+  - `IsSphericalWhittaker.casselmanShalika` proves the intrinsic
+    Casselman–Shalika formula on the native finite-place group, with arbitrary
+    value at the identity, including zero, repeated roots, and all integral
+    torus weights. `IsSphericalWhittaker.eq_of_one_eq` gives uniqueness for
+    the actual native Hecke eigenfunctions with fixed identity value.
+    `intrinsicEqualRankZeta_tensor` and
+    `intrinsicEqualRankZeta_normalized_hermitian` evaluate the corresponding
+    genuine quotient integrals with the existing Haar and additive-character
+    normalizations.
+  - `cuspConstituent_exists_intrinsicWhittakerFactorization` constructs a
+    nonzero rapid Petersson representative in every nonzero irreducible
+    cuspidal summand, fixed simultaneously by the hyperspecials on a
+    cofinite set. Its actual global Whittaker function is the product of
+    the normalized local factors there and its actual restriction to the
+    remaining places. The parameters are the intrinsic Satake parameters
+    of the representation. The proof uses the native Hecke action and
+    continuity on the actual restricted product, not a presumed global
+    tensor-product presentation.
+  - `IsAdelicSatakeParameter.eigenvalue_growth` derives the uniform coarse
+    root bound `|α| ≤ q^(N + N² + 1)` at the good places directly from the
+    unitary Hecke action, Schubert-cell cardinalities and Mathlib's Cauchy
+    root bound, with no Ramanujan hypothesis.
+    `partialRankinSelbergL_hasProd_intrinsicWhittaker` identifies the
+    convergent product of normalized Hermitian local integrals with the
+    nonzero partial Euler product for the actual contragredient on
+    `Re(s) > 2(N + N² + 1) + 1`. This conservative convergence range
+    is not the sharp analytic range.
+  - **Literature:** Casselman–Shalika,
+    [Theorem 5.4 and Lemma 5.1](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22);
+    Jacquet–Shalika, *On Euler products and the classification of automorphic
+    representations*, I (1981), Proposition 2.3, and II (1981),
+    [§1.3, §1.4(3), pp. 780–781](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=5),
+    [§2.2, p. 792](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=17).
+    For the global product comparison, this package supplies the
+    good-place part of [p. 802](https://www.math.columbia.edu/~hj/On%20Euler%20products%20II.pdf#page=27);
+    it does not prove the completed product comparison or Theorem 4.4.
+
 **Scope boundaries.** These modules do not construct meromorphic continuations
 of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
 One. Remaining prerequisites for global `GL_n` Strong Multiplicity One
 (`n ≥ 2`) include automatic rapid decay of `K_∞`-finite cusp forms, the global
-Fourier–Whittaker expansion for `n ≥ 3`, local multiplicity one and
-factorizability of global Whittaker functionals, meromorphic factorization
-through partial Rankin–Selberg Euler products, and nonvanishing/analyticity
-of ramified and archimedean local factors at `s = 1`.
+pointwise absolutely convergent Fourier–Whittaker expansion when needed,
+local multiplicity one and factorization at the remaining exceptional and
+archimedean places, full-group quotient integration and its factorization
+against the global unfolding, meromorphic factorization through partial
+Rankin–Selberg Euler products, and nonvanishing/analyticity of ramified and
+archimedean local factors at `s = 1`.
