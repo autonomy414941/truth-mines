@@ -9,7 +9,7 @@ public import TruthMines.Core.Geometry.Hodge.HKR.BundleSheafTrace
 The zero-horizontal-differential HKR rows are tensor by actual sheaves of exterior forms; the bundle adjunctions give exactness on ordinary sheaf coefficients. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory CategoryTheory.Limits HomologicalComplex MonoidalCategory AlgebraicGeometry GlobalHKR ZariskiHKR
+open CategoryTheory CategoryTheory.Limits HomologicalComplex MonoidalCategory _root_.AlgebraicGeometry GlobalHKR ZariskiHKR
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

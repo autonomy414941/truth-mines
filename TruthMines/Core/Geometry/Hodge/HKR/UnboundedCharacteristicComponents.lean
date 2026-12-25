@@ -9,7 +9,7 @@ public import TruthMines.Core.Geometry.Hodge.HKR.UnboundedExteriorCharacter
 Evaluate the geometric characteristic on the signed HKR rows. Kernel naturality identifies the actual global derived projections with the normalized bar cocycles. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory CategoryTheory.Limits HomologicalComplex AlgebraicGeometry MonoidalCategory GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory CategoryTheory.Limits HomologicalComplex _root_.AlgebraicGeometry MonoidalCategory GlobalHKR ZariskiHKR Atiyah
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
