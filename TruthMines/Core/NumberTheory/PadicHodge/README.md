@@ -63,6 +63,20 @@ Crystalline representations are precisely the semistable representations with ze
 actual invariant periods, and semistable representations are de Rham. The converse descends the comparison
 map along evaluation at zero in the actual polynomial presentation.
 
+**The crystalline fundamental exact sequences** (Fontaine; [Fontaine–Ouyang, §6.2, Theorems 6.25(3) and 6.26(5)](https://mahalex.net/teaching/seminars/cristalline/Fontaine-Ouyang%20Theory%20of%20p-adic%20Galois%20representations.pdf#page=187)).
+For every prime `p`, including `p = 2`, and every integer `r`, the actual Hodge filtration
+`Fil^r B_cris = B_cris ∩ t^r B_dR⁺` over `ℂ_p` gives the exact sequence
+`0 → ℚ_p(r) → Fil^r B_cris → B_cris → 0` with last map `φ/p^r - 1` (the negative of the alternative convention `1 - φ/p^r`)
+and first map multiplication by `t^r` (using the cyclotomic scalar trivialization of the Tate line). With `B_e = (B_cris)^{φ=1}`, one consequently obtains
+`0 → ℚ_p → B_e → B_dR/B_dR⁺ → 0` using the actual subring and additive quotient.
+Both sequences have injective first maps, exact middle terms, surjective last maps and are Galois-equivariant
+(the actual restricted representations, cyclotomic action on the Tate line and the induced representation on the de Rham quotient).
+The crystalline filtration pulls back the existing Hodge–Tate/de Rham filtration and restricts to the existing integral filtration.
+The integral proof uses actual divided powers, inhomogeneous Frobenius equations on the tilt and Witt vectors,
+p-adic lifting in `A_cris` (for every integral b and nonnegative r, one obtains a filtered x satisfying
+`φ(x) = p^r (x+b)`, not a map integral on the entire filtration), and all-weight estimates for the simultaneous Frobenius filtration.
+This is independent of the Colmez–Fontaine admissibility theorem.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -107,6 +121,17 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [SemistableRepresentation.lean](SemistableRepresentation.lean) | For `K` finite over `ℚ_p`: the fixed ring (`isInvariant_bSt`), the actual invariant module `semistableModule`, **crystalline implies semistable implies de Rham** (`IsCrystalline.isSemistable`, `IsSemistable.isDeRham`), and **crystalline periods are exactly the monodromy-zero semistable periods** (`semistableMonodromy_exact`) |
 | [SemistableFrobenius.lean](SemistableFrobenius.lean) | The actual crystalline Frobenius fixes `ℚ_p` (`frobeniusBCris_algebraMap_padic`), is an automorphism of the actual finite fixed field (`frobeniusCrystallineBaseEquiv`); the induced semilinear Frobenius on `D_cris` and `D_st` (`crystallineFrobenius_semilinear`, `semistableFrobenius_semilinear`), and **`N φ = p φ N` on actual invariant periods** (`semistableMonodromy_frobenius`) |
 | [SemistableCriterion.lean](SemistableCriterion.lean) | The natural comparison base-change square with the actual invariant modules (`semistableComparison_square`), and **crystalline if and only if semistable with zero monodromy** (`isCrystalline_iff_isSemistable_monodromy_zero`) via descent of the bijective comparison map |
+| [CyclotomicFrobeniusFiltration.lean](CyclotomicFrobeniusFiltration.lean) | The simultaneous cyclotomic Witt kernel filtration under all Frobenius iterates, with principal ideals in every nonnegative degree |
+| [TiltFrobeniusEquation.lean](TiltFrobeniusEquation.lean) | Inhomogeneous additive Frobenius equations on the integral tilt and Witt vectors, by compatible lifting |
+| [CrystallineCyclotomicGenerators.lean](CrystallineCyclotomicGenerators.lean) | The normalized cyclotomic generator and its Frobenius, and the ratio between the actual period and cyclotomic numerator in the integral crystalline ring |
+| [AdicExpansion.lean](AdicExpansion.lean) | Finite-span approximation and p-adic expansion from generators modulo the adic ideal |
+| [CrystallineDividedExpansion.lean](CrystallineDividedExpansion.lean) | Restricted divided-power expansions in the actual completed crystalline envelope |
+| [CrystallineFrobeniusSurjectivity.lean](CrystallineFrobeniusSurjectivity.lean) | Integral filtered inhomogeneous crystalline Frobenius equation in every nonnegative degree |
+| [CrystallineFixedIntegral.lean](CrystallineFixedIntegral.lean) | The integral crystalline Frobenius-fixed ring is the image of the p-adic integers |
+| [CrystallineStableFiltration.lean](CrystallineStableFiltration.lean) | Uniform divisibility by powers of the period on Frobenius-stable crystalline filtrations, including residue characteristic two |
+| [CrystallineFundamentalSequence.lean](CrystallineFundamentalSequence.lean) | **Fontaine's two crystalline fundamental exact sequences** (`crystalline_fundamental_filtered_sequence`, `crystalline_fundamental_exact_sequence`), with the scalar and period Galois formulas |
+| [CrystallineFiltrationComparison.lean](CrystallineFiltrationComparison.lean) | Comparison of the integral and rational crystalline Hodge filtrations with the existing de Rham filtration; exhaustiveness, separatedness, antitonicity and multiplicativity |
+| [CrystallineGaloisSequences.lean](CrystallineGaloisSequences.lean) | The actual cyclotomic Tate-line, filtered and fixed crystalline, and de Rham quotient representations; equivariance on all maps of both exact sequences |
 
 ## Generality
 
@@ -115,6 +140,9 @@ surjective, and `ker θ` is generated by a nonzero element. The last condition e
 is a field.
 
 The Galois action is stated for `integers ℂ_[p]`, on which `Arith/Local` defines the action of `GQp p`.
+The integral crystalline Frobenius lifting arguments apply to every complete algebraically closed ultrametric extension `C` of `ℚ_p`.
+The two final sequences use `ℂ_p` because the native crystalline `ℚ_p`-algebra and Galois representation interfaces are constructed there.
+The sequences are algebraic Galois-equivariant exact sequences; no topological connecting map in continuous cohomology is asserted.
 
 The statements about `D_B`, `D_dR`, `D_HT`, `D_cris` and `D_st` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
 representation, is not assumed.
@@ -122,7 +150,7 @@ representation, is not assumed.
 Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
 weights, Fontaine's identification of `B_cris^{G_K}` with the maximal unramified extension of `ℚ_p` in `K`, regularity of
 `B_cris` and `B_st`, invertibility of Frobenius on admissible period modules, injectivity of `K ⊗_{K₀} B_st → B_dR`,
-the crystalline fundamental exact sequence for `1-φ`, and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
+and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
 
 
 ## Continuous Galois Kummer theory (Track 12.2)
