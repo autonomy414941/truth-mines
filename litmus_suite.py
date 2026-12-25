@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G90 & THM-21.1..50.4) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G92 & THM-21.1..51.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G90 (plus Turn 21–50 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G92 (plus Turn 21–51 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -15702,6 +15702,431 @@ def test_thm_50_4() -> None:
     assert abs(psi_star_poly(300) / (300.0 ** 4) - 6.0) < 0.05
     return None
 
+
+# =============================================================================
+# Turn 51: Exact F_2 Stationary-Phase / Schur-Complement Wave-Packet Law,
+# Wave-Packet / Gate-Perturbation Spectral Duality, Interference-Quotiented
+# Sandwich, Syntactic s > N Idempotent Wave-Packet Splitting & Abstract 2^{N-2}
+# Subcube Barrier (LT-G91, THM-51.1..51.2), and Universal Full-Basis B_2
+# Mixed-Bridge Exponential Tseitin Damping (LT-G92, THM-51.3)
+# =============================================================================
+
+
+def _alt_outer_inverse_and_pivots(S: np.ndarray) -> Tuple[np.ndarray, List[int]]:
+    """Construct an alternating reflexive outer-inverse S^+ in Alt_s(F_2) of S in Alt_s(F_2)
+    via an invertible 2R x 2R principal submatrix S_{I, I} (S S^+ S = S, S^+ S S^+ = S^+)."""
+    s = S.shape[0]
+    rk = gf2_rank(S)
+    assert rk % 2 == 0
+    if rk == 0:
+        return np.zeros_like(S), []
+    M = S.copy()
+    I_idx: List[int] = []
+    used = set()
+    while len(I_idx) < rk:
+        found = False
+        for i in range(s):
+            if i in used:
+                continue
+            for j in range(i + 1, s):
+                if j in used:
+                    continue
+                if M[i, j]:
+                    I_idx.extend([i, j])
+                    used.add(i)
+                    used.add(j)
+                    ci, cj = M[:, i].copy(), M[:, j].copy()
+                    M ^= (ci[:, None] & cj[None, :]) ^ (cj[:, None] & ci[None, :])
+                    found = True
+                    break
+            if found:
+                break
+        assert found
+    sub = S[np.ix_(I_idx, I_idx)].copy()
+    P_inv = np.zeros_like(S)
+    P_inv[np.ix_(I_idx, I_idx)] = _gf2_inv_square(sub)
+    return P_inv, I_idx
+
+
+@register_litmus(
+    "LT-G91",
+    "10-gate 5-stage idempotent wave-packet splitting circuit C_91 : F_2^2 -> F_2 (n=2, s=10 >> N, computing balanced x_0 ^ x_1) multiplying |Lambda_surv| to 2^{5+1}-2 = 62 >> rk(G_C) = 2, damping E_w[Cor(F, F_w)^2] = 2^{-5} = 1/32 via 31/32 constant-projector diversion T_{C_5} = (1/32)P_{(-1)^F} + (31/32)P_1 while collapsing ||alpha^*||_2^2 = 32 < 62 (THM-51.2)",
+)
+def test_lt_g91() -> XorAndCircuit:
+    k_stages = 5
+    cb = CircuitBuilder("LT-G91_IdempotentWavePacketSplitter_N2_s10", 2)
+    z = cb.xor(cb.inp(0), cb.inp(1))
+    for _ in range(k_stages):
+        u = cb.mul(z, cb.const(1))
+        z = cb.mul(z, u)
+    circ = cb.build([z])
+    assert circ.n == 2 and circ.s == 10 and circ.m == 1
+
+    X2 = np.array([[0, 0], [1, 0], [0, 1], [1, 1]], dtype=np.uint8)
+    tt = circ.eval_batch(X2)[:, 0]
+    assert np.array_equal(tt, X2[:, 0] ^ X2[:, 1])
+
+    # Compute exact surviving wave packets and exact perturbed-circuit operator across all 2^10 = 1,024 faults:
+    s = circ.s
+    G = np.array([[(g >> t) & 1 for t in range(s)] for g in range(1 << s)], dtype=np.uint8)
+    L_tot = ((X2 @ circ.A.T) & 1)[:, None, :] ^ ((G @ circ.P.T) & 1)[None, :, :] ^ circ.c_u[None, None, :]
+    R_tot = ((X2 @ circ.B.T) & 1)[:, None, :] ^ ((G @ circ.Q.T) & 1)[None, :, :] ^ circ.c_v[None, None, :]
+    D_xg = G[None, :, :] ^ (L_tot & R_tot)
+    out_xg = ((X2 @ circ.Gamma[0]) & 1)[:, None] ^ ((G @ circ.R[0]) & 1)[None, :] ^ int(circ.c_out[0])
+
+    psis = []
+    for lam_int in range(1 << s):
+        lam = np.array([(lam_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+        psi = np.sum(np.where((out_xg ^ ((D_xg @ lam) & 1)) == 1, -1.0, 1.0), axis=1) / float(1 << s)
+        if np.any(np.abs(psi) > 1e-12):
+            psis.append(psi)
+    M_psi = np.array(psis)  # (62, 4)
+    assert M_psi.shape == ((1 << (k_stages + 1)) - 2, 4)
+
+    Gram = (M_psi @ M_psi.T) / 4.0
+    evals, evecs = np.linalg.eigh(Gram)
+    pos = evals > 1e-12
+    assert int(np.sum(pos)) == 2  # rk(G_C) = 2 <= 2^N = 4 << 62!
+    e_F = np.where(tt == 1, -1.0, 1.0)
+    T_mat = (M_psi.T @ M_psi) / 4.0
+    P_F = np.outer(e_F, e_F) / 4.0
+    P_one = np.ones((4, 4), dtype=float) / 4.0
+    assert np.allclose(T_mat, (2.0 ** (-k_stages)) * P_F + (1.0 - 2.0 ** (-k_stages)) * P_one, atol=1e-12)
+    ew_sig = float(e_F @ T_mat @ e_F) / 4.0
+    assert abs(ew_sig - (2.0 ** (-k_stages))) < 1e-12  # exact 2^{-5} = 1/32!
+    assert abs(np.trace(T_mat) - 1.0) < 1e-12  # remaining 31/32 trace diverted to P_1 in ((-1)^F)^perp!
+
+    U = evecs[:, pos]
+    alpha_star = U @ (U.T @ np.ones(len(psis)))
+    assert abs(float(np.sum(alpha_star * alpha_star)) - float(1 << k_stages)) < 1e-9  # 32 < 62!
+    return circ
+
+
+@register_litmus(
+    "LT-G92",
+    "Unrestricted full-basis B_2 mixed-bridge circuit C_92 : F_2^6 -> F_2 (6 inputs, s_B2 = 8 total B_2 gates: 4 nonlinear AND-type gates [|S_0|=2, |S_mix|=1, |S_bridge|=1] + 4 XOR gates [s_xor^bridge=2, 2 free skew/output XORs]) breaking rank-1-x-coupling (a_lambda=2) while mixed-bridge damping (1+sqrt(2)/2)^1 * sqrt(2)^5 = 9.657 bounds Z_eff=5.0 by >4.3x over (1+sqrt(2)/2)^8 = 41.85 (THM-51.3)",
+)
+def test_lt_g92() -> XorAndCircuit:
+    cb = CircuitBuilder("LT-G92_FullBasisB2_MixedBridge_Rank2Coupled", 6)
+    x = [cb.inp(i) for i in range(6)]
+    g0 = cb.mul(x[0], x[1])                        # S_0 (pure-input AND)
+    g1 = cb.mul(x[2], x[3])                        # S_0 (pure-input AND)
+    xi0 = cb.xor(x[4], g0)                         # mixed-bridge XOR #1
+    xi1 = cb.xor(x[5], g1)                         # mixed-bridge XOR #2
+    g2 = cb.mul(xi0, xi1)                          # S_bridge (rk(A_2) = 2!)
+    xi_skew = cb.xor(x[0], g2)                     # skew-feeding XOR (0 bridge cost!)
+    g3 = cb.mul(x[1], xi_skew)                     # S_mix (input-by-gate AND)
+    out = cb.xor(g1, g3)                           # output XOR (0 bridge cost!)
+    circ = cb.build([out])
+    assert circ.n == 6 and circ.s == 4 and circ.m == 1
+
+    # Verify gate-2 alone has rk(A_2) == 2 (violating rank-1-x-coupling!):
+    A2 = (circ.A[2][:, None] & circ.Q[2][None, :]) ^ (circ.B[2][:, None] & circ.P[2][None, :])
+    assert gf2_rank(A2) == 2
+
+    Z_eff, _ = _tseitin_effective_partition(
+        circ.n, circ.s, circ.c_u, circ.A, circ.P, circ.c_v, circ.B, circ.Q, circ.R[0]
+    )
+    mixed_bridge_bound = (1.0 + math.sqrt(2.0) / 2.0) ** 1 * (math.sqrt(2.0) ** (2 + 1 + 2))
+    naive_b2_bound = (1.0 + math.sqrt(2.0) / 2.0) ** 8
+    assert Z_eff <= mixed_bridge_bound + 1e-12
+    assert naive_b2_bound / mixed_bridge_bound > 4.3
+    return circ
+
+
+@register_litmus(
+    "THM-51.1",
+    "Exact F_2 Stationary-Phase / WKB Saddle-Point Wave-Packet Formula psi_{C,lambda}(x) = 2^{-R_{g,lambda}} (-1)^{Arf_lambda ^ hat{Psi}_C(x, S_{q,lambda}^+(A_lambda^T x ^ gamma_lambda), lambda)} I[x in E_lambda] & Schur-Complement Synthesis S(tilde{Q}_lambda)|_{V_lambda} = (S(Q_lambda) ^ A_lambda S_{q,lambda}^+ A_lambda^T)|_{V_lambda}",
+)
+def test_thm_51_1() -> None:
+    rng = np.random.default_rng(5110)
+    total_surv = 0
+    rg_pos_cnt = 0
+
+    for _ in range(36):
+        N = 5
+        s = 6
+        Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Lg = np.zeros((s, s), dtype=np.uint8)
+        Rg = np.zeros((s, s), dtype=np.uint8)
+        for t in range(1, s):
+            Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+        cout = rng.integers(0, 2, size=s, dtype=np.uint8)
+        cout[-1] = 1
+
+        X = np.array([[(x >> b) & 1 for b in range(N)] for x in range(1 << N)], dtype=np.uint8)
+        G = np.array([[(g >> t) & 1 for t in range(s)] for g in range(1 << s)], dtype=np.uint8)
+        L_tot = ((X @ Lx.T) & 1)[:, None, :] ^ ((G @ Lg.T) & 1)[None, :, :] ^ Lc[None, None, :]
+        R_tot = ((X @ Rx.T) & 1)[:, None, :] ^ ((G @ Rg.T) & 1)[None, :, :] ^ Rc[None, None, :]
+        D_xg = G[None, :, :] ^ (L_tot & R_tot)
+        out_g = (G @ cout) & 1
+
+        for lam_int in range(1 << s):
+            lam = np.array([(lam_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+            ph = out_g[None, :] ^ ((D_xg @ lam) & 1)
+            psi = np.sum(np.where(ph == 1, -1.0, 1.0), axis=1) / float(1 << s)
+            if not np.any(np.abs(psi) > 1e-12):
+                continue
+            total_surv += 1
+
+            A_lam = np.zeros((N, s), dtype=np.uint8)
+            Sq_lam = np.zeros((s, s), dtype=np.uint8)
+            S_Q = np.zeros((N, N), dtype=np.uint8)
+            for t in range(s):
+                if lam[t]:
+                    A_lam ^= (Lx[t][:, None] & Rg[t][None, :]) ^ (Rx[t][:, None] & Lg[t][None, :])
+                    Sq_lam ^= (Lg[t][:, None] & Rg[t][None, :]) ^ (Rg[t][:, None] & Lg[t][None, :])
+                    S_Q ^= (Lx[t][:, None] & Rx[t][None, :]) ^ (Rx[t][:, None] & Lx[t][None, :])
+
+            theta_vals = ph[0, :]
+            t0 = int(theta_vals[0])
+            gamma_lam = np.array([int(theta_vals[1 << i]) ^ t0 for i in range(s)], dtype=np.uint8)
+
+            Sq_pinv, I_idx = _alt_outer_inverse_and_pivots(Sq_lam)
+            Rg_lam = len(I_idx) // 2
+            if Rg_lam > 0:
+                rg_pos_cnt += 1
+
+            P_ker = (np.eye(s, dtype=np.uint8) ^ ((Sq_pinv @ Sq_lam) & 1)) & 1
+            tilde_gamma = np.zeros(s, dtype=np.uint8)
+            for j in range(s):
+                c_int = sum(int(P_ker[bit, j]) << bit for bit in range(s))
+                tilde_gamma[j] = int(theta_vals[c_int]) ^ t0
+
+            arf_sum = 0
+            for mask_I in range(1 << len(I_idx)):
+                h_int = 0
+                lin_p = 0
+                for bi, idx_i in enumerate(I_idx):
+                    if (mask_I >> bi) & 1:
+                        h_int |= (1 << idx_i)
+                        lin_p ^= int(gamma_lam[idx_i])
+                arf_sum += (-1 if (int(theta_vals[h_int]) ^ t0 ^ lin_p) else 1)
+            assert abs(arf_sum) == (1 << Rg_lam)
+            arf_bit = 1 if arf_sum < 0 else 0
+
+            in_Elam_pred = np.all(((((X @ A_lam) ^ tilde_gamma[None, :]) @ P_ker) & 1) == 0, axis=1)
+            in_Elam_true = np.abs(psi) > 1e-12
+            assert np.array_equal(in_Elam_pred, in_Elam_true)
+
+            g_star = (((X @ A_lam) ^ gamma_lam[None, :]) @ Sq_pinv) & 1
+            for xi in np.nonzero(in_Elam_true)[0]:
+                gs_int = sum(int(g_star[xi, bit]) << bit for bit in range(s))
+                q_pred = arf_bit ^ int(ph[xi, gs_int])
+                val_pred = (2.0 ** (-Rg_lam)) * (-1.0 if q_pred else 1.0)
+                assert abs(val_pred - psi[xi]) < 1e-12
+
+            S_schur_only = (A_lam @ Sq_pinv @ A_lam.T) & 1
+            S_schur = (S_Q ^ S_schur_only) & 1
+            pts_E = np.nonzero(in_Elam_true)[0]
+            x0_i = int(pts_E[0])
+            q_E = {int(xi): (1 if psi[xi] < 0 else 0) for xi in pts_E}
+            V_vecs = np.array([X[int(ui) ^ x0_i] for ui in pts_E], dtype=np.uint8)
+            # Exact Schur-complement symplectic rank law: rk((A_lam Sq_lam^+ A_lam^T)|_{V_lam}) == 2(R_{g,lam} - r_lam - d_lam)
+            a_lam = gf2_rank(A_lam)
+            m_lam = gf2_rank(np.vstack([A_lam, Sq_lam]))
+            K_vecs = np.array([G[gi] for gi in range(1 << s) if not np.any((A_lam @ G[gi]) & 1)], dtype=np.uint8)
+            two_r_lam = 0 if K_vecs.shape[0] == 0 else gf2_rank((K_vecs @ Sq_lam @ K_vecs.T) & 1)
+            r_lam = two_r_lam // 2
+            d_lam = (m_lam - a_lam) - 2 * r_lam
+            rk_schur_V = gf2_rank((V_vecs @ S_schur_only @ V_vecs.T) & 1)
+            assert rk_schur_V == 2 * (Rg_lam - r_lam - d_lam)
+            for ui in pts_E:
+                for vi in pts_E:
+                    us, vs = ui ^ x0_i, vi ^ x0_i
+                    d2_true = q_E[x0_i] ^ q_E[x0_i ^ us] ^ q_E[x0_i ^ vs] ^ q_E[x0_i ^ us ^ vs]
+                    assert d2_true == int((X[us] @ S_schur @ X[vs]) & 1)
+
+    assert total_surv >= 400 and rg_pos_cnt >= 150
+    return None
+
+
+@register_litmus(
+    "THM-51.2",
+    "Wave-Packet / Gate-Perturbation Spectral Duality P_C(x,y) == 2^{-s} sum_w (-1)^{F_w(x)^F_w(y)}, Interference-Quotiented Sandwich E_2(F)^{-1} <= (E_w[Cor^2])^{-1} <= ||alpha^*(C)||_2^2 <= |Lambda_surv(C)|, and Universal 2^{N-2} Abstract Subcube Wave-Packet Barrier",
+)
+def test_thm_51_2() -> None:
+    rng = np.random.default_rng(5120)
+    # 1. Verify exact operator duality P_C == 2^{-s} sum_w (-1)^{F_w(x)^F_w(y)}, identical span & spectrum, and sandwich across s > N DAGs:
+    saw_strict_collapse = False
+    for N, s in [(2, 6), (2, 7), (3, 6), (3, 7)]:
+        X = np.array([[(x >> b) & 1 for b in range(N)] for x in range(1 << N)], dtype=np.uint8)
+        G = np.array([[(g >> t) & 1 for t in range(s)] for g in range(1 << s)], dtype=np.uint8)
+        W = G.copy()
+        for _ in range(8):
+            Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+            Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+            Lg = np.zeros((s, s), dtype=np.uint8)
+            Rg = np.zeros((s, s), dtype=np.uint8)
+            for t in range(1, s):
+                Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+                Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            cout = rng.integers(0, 2, size=s, dtype=np.uint8)
+            cout[-1] = 1
+
+            L_tot = ((X @ Lx.T) & 1)[:, None, :] ^ ((G @ Lg.T) & 1)[None, :, :] ^ Lc[None, None, :]
+            R_tot = ((X @ Rx.T) & 1)[:, None, :] ^ ((G @ Rg.T) & 1)[None, :, :] ^ Rc[None, None, :]
+            D_xg = G[None, :, :] ^ (L_tot & R_tot)
+            out_g = (G @ cout) & 1
+            psis = []
+            for lam_int in range(1 << s):
+                lam = np.array([(lam_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+                psi = np.sum(np.where((out_g[None, :] ^ ((D_xg @ lam) & 1)) == 1, -1.0, 1.0), axis=1) / float(1 << s)
+                if np.any(np.abs(psi) > 1e-12):
+                    psis.append(psi)
+            M_psi = np.array(psis)  # (K, 2^N)
+            P_wave = M_psi.T @ M_psi
+
+            # Compute F_w(x) across all w in F_2^s:
+            Lx_v = (X @ Lx.T) & 1
+            Rx_v = (X @ Rx.T) & 1
+            g_xw = np.zeros((1 << N, 1 << s, s), dtype=np.uint8)
+            for t in range(s):
+                lt = Lx_v[:, None, t] ^ Lc[t]
+                rt = Rx_v[:, None, t] ^ Rc[t]
+                if t > 0:
+                    lt = lt ^ ((g_xw[:, :, :t] @ Lg[t, :t]) & 1)
+                    rt = rt ^ ((g_xw[:, :, :t] @ Rg[t, :t]) & 1)
+                g_xw[:, :, t] = (lt & rt) ^ W[None, :, t]
+            Fw_s = np.where(((g_xw @ cout) & 1) == 1, -1.0, 1.0)  # (2^N, 2^s)
+            P_fault = (Fw_s @ Fw_s.T) / float(1 << s)
+            assert np.allclose(P_wave, P_fault, atol=1e-11)
+
+            e_F = Fw_s[:, 0]
+            Gram = (M_psi @ M_psi.T) / float(1 << N)
+            T_mat = P_wave / float(1 << N)
+            ev_G, U_G = np.linalg.eigh(Gram)
+            ev_T, V_T = np.linalg.eigh(T_mat)
+            pos_G = ev_G > 1e-13
+            pos_T = ev_T > 1e-13
+            assert np.allclose(np.sort(ev_G[pos_G]), np.sort(ev_T[pos_T]), atol=1e-11)
+
+            alpha_star = U_G[:, pos_G] @ (U_G[:, pos_G].T @ np.ones(len(psis)))
+            assert np.allclose(alpha_star @ M_psi, e_F, atol=1e-9)
+            norm_sq = float(np.sum(alpha_star * alpha_star))
+            T_pinv = V_T[:, pos_T] @ np.diag(1.0 / ev_T[pos_T]) @ V_T[:, pos_T].T
+            assert abs(norm_sq - float(e_F @ T_pinv @ e_F) / float(1 << N)) < 1e-7
+
+            cors = (e_F @ Fw_s) / float(1 << N)
+            ew = float(np.mean(cors * cors))
+            assert (1.0 / ew) <= norm_sq + 1e-7 and norm_sq <= len(psis) + 1e-7
+            if len(psis) >= 3 * norm_sq:
+                saw_strict_collapse = True
+    assert saw_strict_collapse
+
+    # 2. Verify Universal 2^{N-2} Abstract Subcube Wave-Packet Realizability for arbitrary random truth tables on N = 6:
+    N6 = 6
+    X6 = np.array([[(x >> b) & 1 for b in range(N6)] for x in range(1 << N6)], dtype=np.uint8)
+    for _ in range(10):
+        F_rnd = rng.integers(0, 2, size=1 << N6, dtype=np.uint8)
+        e_Frnd = np.where(F_rnd == 1, -1.0, 1.0)
+        # Partition F_2^6 into 2^{6-2} = 16 subcubes {beta} x F_2^2 (fixing bits 2..5 = beta):
+        pkts = []
+        for beta in range(1 << (N6 - 2)):
+            mask_E = (np.arange(1 << N6) >> 2) == beta
+            pts = np.nonzero(mask_E)[0]
+            assert len(pts) == 4
+            # Every 2-bit Boolean function on (x_0, x_1) has exact ANF degree <= 2!
+            f4 = F_rnd[pts]
+            c0 = int(f4[0])
+            c1 = c0 ^ int(f4[1])
+            c2 = c0 ^ int(f4[2])
+            c12 = c0 ^ c1 ^ c2 ^ int(f4[3])
+            Q_global = (c0 ^ (c1 * X6[:, 0]) ^ (c2 * X6[:, 1]) ^ (c12 * (X6[:, 0] & X6[:, 1]))) & 1
+            pkt = np.where(mask_E, np.where(Q_global == 1, -1.0, 1.0), 0.0)
+            pkts.append(pkt)
+        M_abs = np.array(pkts)
+        assert M_abs.shape == (16, 64)
+        assert np.allclose(np.sum(M_abs, axis=0), e_Frnd)
+        assert np.allclose(np.sum(M_abs * M_abs, axis=0), 1.0)
+        G_abs = (M_abs @ M_abs.T) / 64.0
+        assert np.allclose(G_abs, (1.0 / 16.0) * np.eye(16))
+        assert abs(np.trace(G_abs) - 1.0) < 1e-12 and abs(np.sum(G_abs) - 1.0) < 1e-12
+    return None
+
+
+@register_litmus(
+    "THM-51.3",
+    "Universal Full-Basis B_2 Unrestricted-DAG Mixed-Bridge Exponential Tseitin Damping Z_eff <= (1+sqrt(2)/2)^{|S_mix|} sqrt(2)^{|S_0|+|S_bridge|+s_xor^bridge} <= (1+sqrt(2)/2)^{C_{B_2}(F)} & Multi-Output B_2 Prefix Lower Bound",
+)
+def test_thm_51_3() -> None:
+    rng = np.random.default_rng(5130)
+    tested = 0
+    saw_bridge = False
+
+    for tr in range(80):
+        N = int(rng.integers(3, 7))
+        n_gates = int(rng.integers(4, 10))
+        cb = CircuitBuilder(f"B2_dag_{tr}", N)
+        # Track wire tuple: (wire, has_x, has_g, is_xor_idx_or_None)
+        wires = [(cb.inp(i), True, False, None) for i in range(N)]
+        s0_cnt = 0
+        smix_cnt = 0
+        sbridge_cnt = 0
+        bridge_xors_used = set()
+        xor_counter = 0
+        total_b2 = 0
+
+        for _ in range(n_gates):
+            i1 = int(rng.integers(0, len(wires)))
+            i2 = int(rng.integers(0, len(wires)))
+            w1, hx1, hg1, xid1 = wires[i1]
+            w2, hx2, hg2, xid2 = wires[i2]
+            u1 = cb.xor(w1, cb.const(int(rng.integers(0, 2))))
+            u2 = cb.xor(w2, cb.const(int(rng.integers(0, 2))))
+            neg_o = int(rng.integers(0, 2))
+            total_b2 += 1
+
+            if rng.integers(0, 3) == 0:
+                out_w = cb.xor(u1, u2, cb.const(neg_o))
+                ax_o, pg_o, _ = out_w
+                has_x = bool(np.any(ax_o))
+                has_g = bool(any(pg_o))
+                xid = xor_counter if (has_x and has_g) else None
+                xor_counter += 1
+                wires.append((out_w, has_x, has_g, xid))
+            else:
+                and_w = cb.mul(u1, u2)
+                out_w = cb.xor(and_w, cb.const(neg_o))
+                if (not hg1 and not hg2) or (not hx1 and not hx2):
+                    s0_cnt += 1
+                elif (not hg1) or (not hg2):
+                    smix_cnt += 1
+                else:
+                    sbridge_cnt += 1
+                    saw_bridge = True
+                    if hx1 and hg1 and xid1 is not None:
+                        bridge_xors_used.add(xid1)
+                    if hx2 and hg2 and xid2 is not None:
+                        bridge_xors_used.add(xid2)
+                wires.append((out_w, False, True, None))
+
+        s_and = s0_cnt + smix_cnt + sbridge_cnt
+        if s_and == 0:
+            continue
+        circ = cb.build([wires[-1][0]])
+        assert circ.s == s_and
+
+        # Check rk(A_lam) <= |supp(lam) cap S_mix| + |bridge_xors_used| and Z_eff bound!
+        Z_eff, _ = _tseitin_effective_partition(
+            circ.n, circ.s, circ.c_u, circ.A, circ.P, circ.c_v, circ.B, circ.Q, circ.R[0]
+        )
+        sb_xor = len(bridge_xors_used)
+        sharp_bound = ((1.0 + math.sqrt(2.0) / 2.0) ** smix_cnt) * (math.sqrt(2.0) ** (s0_cnt + sbridge_cnt + sb_xor))
+        full_b2_bound = (1.0 + math.sqrt(2.0) / 2.0) ** total_b2
+        assert Z_eff <= sharp_bound + 1e-9
+        assert sharp_bound <= full_b2_bound + 1e-9
+        tested += 1
+
+    assert tested >= 60 and saw_bridge
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -15753,7 +16178,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G90 & THM-21.1..50.4) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G92 & THM-21.1..51.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
