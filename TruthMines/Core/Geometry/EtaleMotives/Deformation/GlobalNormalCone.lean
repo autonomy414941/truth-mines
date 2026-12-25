@@ -110,16 +110,16 @@ theorem normalConeToCenter_ambient :
   intro U
   rw [chart_normalConeToCenter_assoc,coneChartCenter_ambient,← (coneChartCartesian I U).w_assoc]
 
-variable {k : Type u} [Field k] (s : X ⟶ Spec (CommRingCat.of k))
+variable {k : Type u} [CommRing k] (s : X ⟶ Spec (CommRingCat.of k))
 
 def chartConeOrigin (U : X.affineOpens) : coneChart (I.ideal U) ⟶ originPoint k := by
-  let _ := (fieldRestriction s U).toAlgebra
+  let _ := (scalarRestriction s U).toAlgebra
   exact coneToOrigin k (I.ideal U)
 
 theorem chartConeOriginSquare (U : X.affineOpens) :
     IsPullback (coneInclusion (I.ideal U)) (chartConeOrigin I s U) (chartTime s I U)
       (originInclusion k) := by
-  let _ := (fieldRestriction s U).toAlgebra
+  let _ := (scalarRestriction s U).toAlgebra
   exact coneOriginCartesian k (I.ideal U)
 
 theorem chartConeOrigin_compatible {U V : X.affineOpens} (a : U ≤ V) :

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.BaseLocalization
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.AffineFamily
 public import Mathlib.RingTheory.TensorProduct.MonoidAlgebra
 
 /-! # Flat base change for the deformation to the normal cone

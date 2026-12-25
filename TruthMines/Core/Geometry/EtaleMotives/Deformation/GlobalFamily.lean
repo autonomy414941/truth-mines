@@ -53,7 +53,7 @@ def chartFunctor : X.directedAffineCover.I₀ ⥤ Scheme.{u} where
       (X.presheaf.map_comp (homOfLE (show V.1 ≤ W.1 from leOfHom g)).op
         (homOfLE (show U.1 ≤ V.1 from leOfHom h)).op)
 
-private theorem chart_base_naturality {U V : X.affineOpens} (h : U ≤ V) :
+theorem chart_base_naturality {U V : X.affineOpens} (h : U ≤ V) :
     Spec.map (affineRestriction h) ≫ V.2.isoSpec.inv =
       U.2.isoSpec.inv ≫ X.homOfLE h := by
   rw [← cancel_epi U.2.isoSpec.hom]

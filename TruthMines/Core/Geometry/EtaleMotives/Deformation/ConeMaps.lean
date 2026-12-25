@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.BaseLocalization
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.AffineFamily
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GradedCone
 
 /-! # The normal-cone algebra over the actual closed centre -/

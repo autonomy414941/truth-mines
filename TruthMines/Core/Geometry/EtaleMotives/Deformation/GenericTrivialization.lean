@@ -14,11 +14,11 @@ namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 universe u
-variable {X : Scheme.{u}} {k : Type u} [Field k] (s : X ⟶ Spec (CommRingCat.of k))
+variable {X : Scheme.{u}} {k : Type u} [CommRing k] (s : X ⟶ Spec (CommRingCat.of k))
   (I : X.IdealSheafData)
 
-theorem fieldRestriction_spec (U : X.affineOpens) :
-    Spec.map (CommRingCat.ofHom (fieldRestriction s U)) = U.2.isoSpec.inv ≫ U.1.ι ≫ s := by
+theorem scalarRestriction_spec (U : X.affineOpens) :
+    Spec.map (CommRingCat.ofHom (scalarRestriction s U)) = U.2.isoSpec.inv ≫ U.1.ι ≫ s := by
   have h := IsAffineOpen.SpecMap_appLE_fromSpec s (isAffineOpen_top (Spec (CommRingCat.of k)))
     U.property (show U.1 ≤ s ⁻¹ᵁ ⊤ by simp)
   rw [IsAffineOpen.fromSpec_top,Scheme.isoSpec_Spec_inv] at h
@@ -34,12 +34,12 @@ def puncturedToTorus : globalPunctured s I ⟶ torus k := pullback.snd _ _
 
 def chartTorusTime (U : X.affineOpens) :
     Spec (CommRingCat.of (LaurentPolynomial (Γ(X,U.1)))) ⟶ torus k :=
-  letI := (fieldRestriction s U).toAlgebra
+  letI := (scalarRestriction s U).toAlgebra
   torusToTime
 
 theorem chartTorusSquare (U : X.affineOpens) :
     IsPullback (torusToChart (I.ideal U)) (chartTorusTime s U) (chartTime s I U) (torusInclusion k) := by
-  let _ := (fieldRestriction s U).toAlgebra
+  let _ := (scalarRestriction s U).toAlgebra
   exact torusChartCartesian (I.ideal U)
 
 def torusChartLift (U : X.affineOpens) :
@@ -74,13 +74,13 @@ theorem torusChartOverOriginal (U : X.affineOpens) :
 theorem torusAffineProduct (U : X.affineOpens) :
     IsPullback (torusToOriginal (Γ(X,U.1)) ≫ U.2.isoSpec.inv) (chartTorusTime s U)
       (U.1.ι ≫ s) (torusBase k) := by
-  let _ := (fieldRestriction s U).toAlgebra
+  let _ := (scalarRestriction s U).toAlgebra
   apply (torusProductCartesian (k := k) (R := Γ(X,U.1))).of_iso
     (.refl _) U.2.isoSpec.symm (.refl _) (.refl _)
   · simp
   · simp; rfl
   · simp only [Iso.refl_hom,Category.comp_id,Iso.symm_hom]
-    exact fieldRestriction_spec s U
+    exact scalarRestriction_spec s U
   · simp
 
 /-- Over the parameter torus the entire deformation is the constant family X × Gₘ. -/

@@ -84,7 +84,7 @@ theorem coneTransitionCartesian (f : R →+* S) (I : Ideal R) (J : Ideal S) (h :
     (normalPushout J (parameter I) _ _ _ (specialize_surjective I)
       (map_parameter f I J h) (specialize_parameter I) fun x ↦ (normalMap_specialize f I J h x).symm)
 
-def coneOriginRing (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
+def coneOriginRing (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
     (Polynomial k ⧸ originIdeal k) →+* normalRing I :=
   Ideal.Quotient.lift _ ((specialize I).comp (baseParameter k I)) fun x hx ↦ by
     have h : originIdeal k ≤ RingHom.ker ((specialize I).comp (baseParameter k I)) :=
@@ -94,11 +94,11 @@ def coneOriginRing (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
         rw [baseParameter_X,specialize_parameter]
     exact h hx
 
-def coneToOrigin (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
+def coneToOrigin (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
     coneChart I ⟶ originPoint k := Spec.map (CommRingCat.ofHom (coneOriginRing k I))
 
 /-- The independently defined affine cone, with its quotient map, is the scheme fibre. -/
-theorem coneOriginCartesian (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
+theorem coneOriginCartesian (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
     IsPullback (coneInclusion I) (coneToOrigin k I) (toAffineLine k I) (originInclusion k) :=
   isPullback_SpecMap_of_isPushout _ _ _ _
     (normalPushout I Polynomial.X _ _ _ Ideal.Quotient.mk_surjective (baseParameter_X k I)

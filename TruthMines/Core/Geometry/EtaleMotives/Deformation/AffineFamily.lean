@@ -20,7 +20,7 @@ namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 universe u
 variable {R : Type u} [CommRing R]
 
-def baseParameter (k : Type*) [Field k] [Algebra k R] (I : Ideal R) :
+def baseParameter (k : Type*) [CommRing k] [Algebra k R] (I : Ideal R) :
     Polynomial k →+* extendedRees I :=
   (((LaurentPolynomial.invert (R := R)).toRingEquiv.toRingHom.comp Polynomial.toLaurent).comp
     (Polynomial.mapRingHom (algebraMap k R))).codRestrict (extendedRees I).toSubring (by
@@ -31,7 +31,7 @@ def baseParameter (k : Type*) [Field k] [Algebra k R] (I : Ideal R) :
       · simp [Int.toNat_eq_zero.mpr h]
       · rw [toLaurent_coeff_neg _ _ (by omega)]; exact Ideal.zero_mem _)
 
-theorem baseParameter_X (k : Type*) [Field k] [Algebra k R] (I : Ideal R) :
+theorem baseParameter_X (k : Type*) [CommRing k] [Algebra k R] (I : Ideal R) :
     baseParameter k I Polynomial.X = parameter I := by
   apply Subtype.ext
   change LaurentPolynomial.invert (Polynomial.toLaurent (Polynomial.X.map (algebraMap k R))) = _
@@ -71,7 +71,7 @@ variable {S : Type u} [CommRing S]
 two separately assigned fibres. -/
 abbrev deformationScheme (I : Ideal R) := Spec (CommRingCat.of (extendedRees I))
 
-def toAffineLine (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
+def toAffineLine (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
     deformationScheme I ⟶ Spec (CommRingCat.of (Polynomial k)) :=
   Spec.map (CommRingCat.ofHom (baseParameter k I))
 
@@ -79,14 +79,14 @@ instance (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
     AlgebraicGeometry.Flat (toAffineLine k I) :=
   AlgebraicGeometry.Flat.SpecMap_iff.mpr (baseParameter_flat k I)
 
-abbrev originIdeal (k : Type u) [Field k] : Ideal (Polynomial k) := Ideal.span {Polynomial.X}
-abbrev originPoint (k : Type u) [Field k] := Spec (CommRingCat.of (Polynomial k ⧸ originIdeal k))
-abbrev originInclusion (k : Type u) [Field k] :
+abbrev originIdeal (k : Type u) [CommRing k] : Ideal (Polynomial k) := Ideal.span {Polynomial.X}
+abbrev originPoint (k : Type u) [CommRing k] := Spec (CommRingCat.of (Polynomial k ⧸ originIdeal k))
+abbrev originInclusion (k : Type u) [CommRing k] :
     originPoint k ⟶ Spec (CommRingCat.of (Polynomial k)) := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _))
 
 /-- The fibre of the actual flat morphism at the origin is the affine
 normal cone, on the Rees representative of its graded algebra. -/
-def zeroFiberIso (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
+def zeroFiberIso (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
     pullback (toAffineLine k I) (originInclusion k) ≅
       Spec (CommRingCat.of (reesAlgebra I ⧸ I.map (algebraMap R (reesAlgebra I)))) := by
   letI := (baseParameter k I).toAlgebra
@@ -109,6 +109,20 @@ def map (f : R →+* S) (I : Ideal R) (J : Ideal S) (h : I.map f ≤ J) :
       rw [AddMonoidAlgebra.coeff_mapRingHom]
       exact Ideal.pow_right_mono h _ (Ideal.map_pow f I _ ▸ Ideal.mem_map_of_mem f (z.property n)))
 
+@[simp] theorem map_coeff (f : R →+* S) (I : Ideal R) (J : Ideal S)
+    (h : I.map f ≤ J) (z : extendedRees I) (i : ℤ) :
+    (map f I J h z).val.coeff i = f (z.val.coeff i) :=
+  AddMonoidAlgebra.coeff_mapRingHom f z.val i
+
+@[simp] theorem map_constant (f : R →+* S) (I : Ideal R) (J : Ideal S)
+    (h : I.map f ≤ J) (r : R) :
+    map f I J h (algebraMap R (extendedRees I) r) =
+      algebraMap S (extendedRees J) (f r) := by
+  apply Subtype.ext
+  change AddMonoidAlgebra.mapRingHom ℤ f (AddMonoidAlgebra.single 0 r) =
+    AddMonoidAlgebra.single 0 (f r)
+  exact AddMonoidAlgebra.mapRingHom_single _ _ _
+
 @[simp] theorem map_parameter (f : R →+* S) (I : Ideal R) (J : Ideal S) (h : I.map f ≤ J) :
     map f I J h (parameter I) = parameter J := by
   apply Subtype.ext
@@ -126,7 +140,7 @@ def puncturedSchemeIso (I : Ideal R) :
   exact basicOpenIsoSpecAway (R := CommRingCat.of (extendedRees I)) (parameter I) ≪≫
     Scheme.Spec.mapIso e.symm.toRingEquiv.toCommRingCatIso.op
 
-theorem punctured_is_parameter_preimage (k : Type u) [Field k] [Algebra k R] (I : Ideal R) :
+theorem punctured_is_parameter_preimage (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
     (toAffineLine k I) ⁻¹ᵁ (PrimeSpectrum.basicOpen (Polynomial.X : Polynomial k)) =
         PrimeSpectrum.basicOpen (parameter I) := by
   change PrimeSpectrum.basicOpen (baseParameter k I Polynomial.X) = _

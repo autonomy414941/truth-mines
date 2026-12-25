@@ -13,18 +13,18 @@ namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 universe u
-variable {k R : Type u} [Field k] [CommRing R] [Algebra k R]
+variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R]
 
-abbrev torus (k : Type u) [Field k] := Spec (CommRingCat.of (LaurentPolynomial k))
+abbrev torus (k : Type u) [CommRing k] := Spec (CommRingCat.of (LaurentPolynomial k))
 
-def torusInclusion (k : Type u) [Field k] :
+def torusInclusion (k : Type u) [CommRing k] :
     torus k ⟶ Spec (CommRingCat.of (Polynomial k)) :=
   Spec.map (CommRingCat.ofHom (Polynomial.toLaurent (R := k)))
 
-def torusBase (k : Type u) [Field k] : torus k ⟶ Spec (CommRingCat.of k) :=
+def torusBase (k : Type u) [CommRing k] : torus k ⟶ Spec (CommRingCat.of k) :=
   Spec.map (CommRingCat.ofHom (LaurentPolynomial.C (R := k)))
 
-def torusScalar (k R : Type u) [Field k] [CommRing R] [Algebra k R] :
+def torusScalar (k R : Type u) [CommRing k] [CommRing R] [Algebra k R] :
     LaurentPolynomial k →+* LaurentPolynomial R :=
   (LaurentPolynomial.invert (R := R)).toRingEquiv.toRingHom.comp
     (AddMonoidAlgebra.mapRingHom ℤ (algebraMap k R))
