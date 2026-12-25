@@ -1,0 +1,99 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ArtinSchreierWittTruncation
+
+/-!
+# Artin–Schreier–Witt Frobenius
+
+Frobenius on the actual truncations of Witt vectors agrees with
+the native Witt Frobenius in characteristic p. Its additive difference
+from the identity commutes with the Witt filtration and all
+coefficient and truncation maps.
+-/
+
+@[expose] public noncomputable section
+
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
+
+variable (p : ℕ) [Fact p.Prime]
+variable {R S : Type*} [CommRing R] [CommRing S] [CharP R p] [CharP S p]
+
+local notation "W" => TruncatedWittVector p
+
+local instance wittExpChar (E : Type*) [CommRing E] [CharP E p] : ExpChar E p :=
+  ExpChar.prime (Fact.out : p.Prime)
+
+/-- The native Frobenius on truncated Witt vectors in characteristic p. -/
+def truncatedWittFrobenius (n : ℕ) : W n R →+* W n R :=
+  truncatedWittMap n (_root_.frobenius R p)
+
+@[simp]
+theorem truncatedWittFrobenius_coeff (n : ℕ) (x : W n R) (i : Fin n) :
+    (truncatedWittFrobenius p n x).coeff i = x.coeff i ^ p := rfl
+
+theorem truncatedWittFrobenius_truncate (n : ℕ) (x : WittVector p R) :
+    truncatedWittFrobenius p n (WittVector.truncate n x) =
+      WittVector.truncate n (WittVector.frobenius x) := by
+  rw [WittVector.frobenius_eq_map_frobenius]
+  exact truncatedWittMap_truncate n (_root_.frobenius R p) x
+
+/-- The additive Artin–Schreier–Witt map F−1 on the genuine truncated
+Witt-vector ring. -/
+def truncatedWittDifference (n : ℕ) : W n R →ₗ[ℤ] W n R :=
+  (truncatedWittFrobenius p n).toAddMonoidHom.toIntLinearMap - LinearMap.id
+
+theorem truncatedWittDifference_apply (n : ℕ) (x : W n R) :
+    truncatedWittDifference p n x = truncatedWittFrobenius p n x - x := rfl
+
+theorem truncatedWittFrobenius_map (n : ℕ) (f : R →+* S) (x : W n R) :
+    truncatedWittFrobenius p n (truncatedWittMap n f x) =
+      truncatedWittMap n f (truncatedWittFrobenius p n x) := by
+  ext i
+  simp only [truncatedWittMap_coeff,truncatedWittFrobenius_coeff,map_pow]
+
+theorem truncatedWittDifference_map (n : ℕ) (f : R →+* S) (x : W n R) :
+    truncatedWittDifference p n (truncatedWittMap n f x) =
+      truncatedWittMap n f (truncatedWittDifference p n x) := by
+  rw [truncatedWittDifference_apply,truncatedWittDifference_apply,map_sub,
+    truncatedWittFrobenius_map]
+
+theorem truncatedWittDifference_verschiebung (n : ℕ) (x : W n R) :
+    truncatedWittDifference p (n+1) (truncatedVerschiebung n x) =
+      truncatedVerschiebung n (truncatedWittDifference p n x) := by
+  rw [truncatedWittDifference_apply,truncatedWittDifference_apply,map_sub]
+  change truncatedWittMap _ (_root_.frobenius R p) _ - _ =
+    truncatedVerschiebung n (truncatedWittMap _ (_root_.frobenius R p) _) - _
+  rw [truncatedWittMap_verschiebung]
+
+theorem truncatedWittDifference_firstCoeff (n : ℕ) (x : W (n+1) R) :
+    truncatedFirstCoeff n (truncatedWittDifference p (n+1) x) =
+      (truncatedFirstCoeff n x)^p-truncatedFirstCoeff n x := by
+  rw [truncatedWittDifference_apply,map_sub]
+  rfl
+
+theorem truncatedWittDifference_truncation {m n : ℕ} (h : m ≤ n) (x : W n R) :
+    TruncatedWittVector.truncate h (truncatedWittDifference p n x) =
+      truncatedWittDifference p m (TruncatedWittVector.truncate h x) := by
+  rw [truncatedWittDifference_apply,truncatedWittDifference_apply,map_sub]
+  change TruncatedWittVector.truncate h (truncatedWittMap _ (_root_.frobenius R p) _) - _ =
+    truncatedWittMap _ (_root_.frobenius R p) (TruncatedWittVector.truncate h x) - _
+  rw [truncate_truncatedWittMap]
+
+/-- The constants in the Artin–Schreier–Witt sequence are the genuine
+cyclic ring Z/(p^n), via Mathlib's prime-field Witt comparison. -/
+def truncatedWittPrimeInclusion (n : ℕ) : ZMod (p^n) →+* W n R :=
+  (truncatedWittMap n (ZMod.castHom (m := p) (by rfl) R)).comp
+    (TruncatedWittVector.zmodEquivTrunc p n).toRingHom
+
+theorem truncatedWittPrimeInclusion_truncation {m n : ℕ} (h : m ≤ n)
+    (a : ZMod (p^n)) :
+    TruncatedWittVector.truncate h (truncatedWittPrimeInclusion (R := R) p n a) =
+      truncatedWittPrimeInclusion p m (ZMod.castHom (pow_dvd_pow p h) _ a) := by
+  let f : ZMod p →+* R := ZMod.castHom (m := p) (by rfl) R
+  change TruncatedWittVector.truncate h (truncatedWittMap n f
+    (TruncatedWittVector.zmodEquivTrunc p n a)) =
+    truncatedWittMap m f (TruncatedWittVector.zmodEquivTrunc p m (ZMod.castHom (pow_dvd_pow p h) _ a))
+  rw [truncate_truncatedWittMap,TruncatedWittVector.commutes']
+
+end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
