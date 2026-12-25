@@ -10,12 +10,12 @@ public import Mathlib.Data.Finset.Card
 public import TruthMines.Results.KriesellMinimallyTough.Statement
 
 /-!
-# Core Definitions and Component Lemmas for Minimally Unit-Tough Graphs
+# Component and Critical-Cut Lemmas for Minimally Unit-Tough Graphs
 
-This module defines connected-component counts after vertex deletion (`compCount`), unit-toughness
-(`IsUnitTough`), minimal unit-toughness (`IsMinimallyUnitTough`), and toughness-critical cuts
-(`IsCriticalCut`), together with reusable component-counting lemmas, existence of critical cuts,
-and the open-neighborhood bound for critical cuts.
+Building on `compCount`, `IsUnitTough`, `IsMinimallyUnitTough`, and `boundaryCard` from
+`Statement.lean`, this module defines toughness-critical cuts (`IsCriticalCut`) and component
+vertex sets (`compVerts`), together with reusable component-counting lemmas, existence of critical
+cuts, and the open-neighborhood bound for critical cuts.
 -/
 
 @[expose] public section

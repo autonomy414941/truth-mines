@@ -12,20 +12,12 @@ public import Mathlib.Order.LiminfLimsup
 public import TruthMines.Results.OneDimDirichletSpectrum.Statement
 
 /-!
-# The One-Dimensional Dirichlet Spectrum
+# Continued-Fraction and Gauss-Map Lemmas for the One-Dimensional Dirichlet Spectrum
 
-Formalizes the classical one-dimensional Dirichlet spectrum `𝒟 ⊂ ℝ` and the ray-origin
-constant `μ := inf { R : [R, +∞) ⊆ 𝒟 }`:
-
-- For an irrational real number `α = [a₀; a₁, a₂, ...]`, `gaussIter α n` is the `n`-th
-  Gauss-map iterate (`gaussIter α 0 = α`, `gaussIter α (n + 1) = (Int.fract (gaussIter α n))⁻¹`),
-  and `cfDigit α (n + 1) := Int.toNat ⌊gaussIter α (n + 1)⌋` matches Mathlib's
-  `(GenContFract.of α).partDens.get? n`.
-- `cfBack α n = [a_n; a_{n-1}, ..., a_1]` (`n ≥ 1`) and `cfTail α (n + 1) = [a_{n+1}; a_{n+2}, ...]`.
-- `dirichletTerm α n = [a_n; a_{n-1}, ..., a_1] * [a_{n+1}; a_{n+2}, ...]` (`d_n(α)`),
-  `dirichletValue α = limsup_{n → ∞} d_n(α)` (`d(α)`),
-  `dirichletSpectrum = { d(α) | α ∈ ℝ \ ℚ }` (`𝒟`), and
-  `dirichletRayOrigin = sInf { R : Set.Ici R ⊆ dirichletSpectrum }` (`μ`).
+Building on `gaussIter`, `cfDigit`, `evalFinCF`, `cfBack`, `dirichletTerm`, `dirichletValue`,
+`dirichletSpectrum`, and `dirichletRayOrigin` from `Statement.lean`, this module proves Gauss-map
+invariance lemmas and the bridge `gcf_partDens_get?_eq_cfDigit` linking `cfDigit α (n + 1)` to
+Mathlib's `(GenContFract.of α).partDens.get? n`.
 -/
 
 @[expose] public section

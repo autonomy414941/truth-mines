@@ -14,22 +14,13 @@ public import TruthMines.Core.OperatorTheory.Resolvent
 public import TruthMines.Results.ToeplitzSpectralValueJumps.Statement.Defs
 
 /-!
-# Half-Line Toeplitz Operators, Transfer Functions, and Spectral Value Sets
+# Helper Lemmas for Half-Line Toeplitz Operators and Spectral Value Sets
 
-Core definitions for our formalization of `experiments/toeplitz-spectral-value-jumps/README.md`:
-
-* `Ell2Nat` is the complex Hilbert space `ℓ²(ℕ)` (identified with the Hardy space `H²(𝔻)`).
-* `shiftOp` is the unilateral shift `S` on `Ell2Nat`, `backShiftOp` is its adjoint `S†`, and
-  `toeplitzOp a` is the half-line banded Toeplitz operator `∑ₖ aₖ S^{(k)}` for a Laurent polynomial
-  symbol `a : ℤ →₀ ℂ`.
-* For an analytic polynomial `p : Polynomial ℂ`, `toeplitzPolyOp p = Polynomial.aeval shiftOp p`
-  coincides with `toeplitzOp (laurentOfPoly p)` and has spectrum `p(closedBall 0 1)`.
-* `szegoKernel z hz` (`‖z‖ < 1`) is the reproducing kernel `n ↦ (star z)^n`, yielding the Hardy
-  evaluation `evalH2 f z = ∑' n, f n * z ^ n = ⟪szegoKernel z hz, f⟫_ℂ`, the sharp bound
-  `‖evalH2 f z‖ ≤ ‖f‖ / √(1 - ‖z‖²)`, and `evalH2 ((toeplitzPolyOp p - λI)⁻¹ e₀) z = (p(z) - λ)⁻¹`.
-* `transferOp A B C λ = C (A - λI)⁻¹ B`, `spectralValueSetOpen` (`U_<(ε)`),
-  `spectralValueSetClosed` (`U_≤(ε)`), and `SatisfiesBGConjecture23` formulate Böttcher–Grudsky's
-  spectral value sets and Conjecture 2.3 on any complex Hilbert space.
+Building on the Hilbert space `Ell2Nat`, shifts (`shiftOp`, `backShiftOp`), Toeplitz operators
+(`toeplitzOp`, `toeplitzPolyOp`), Szegő kernel `szegoKernel`, Hardy evaluation `evalH2`,
+`transferOp`, spectral value sets (`spectralValueSetOpen`, `spectralValueSetClosed`), and
+`SatisfiesBGConjecture23` defined in `Statement/Defs.lean`, this module proves shift, Toeplitz,
+spectral-mapping (`σ(a(S)) = a(closedBall 0 1)`), Hardy-resolvent, and rank-one projection lemmas.
 -/
 
 set_option autoImplicit false
@@ -279,15 +270,6 @@ theorem toeplitzOp_laurentOfPoly (p : Polynomial ℂ) :
 
 /-! ## The Szegő reproducing kernel and Hardy space evaluation -/
 
-/-- The Szegő kernel `k_z(n) = (star z)^n` in `ℓ²(ℕ)` for `‖z‖ < 1`. -/
-noncomputable def szegoKernel (z : ℂ) (hz : ‖z‖ < 1) : Ell2Nat :=
-  ⟨fun n => (star z) ^ n, by
-    have hlt : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
-    have hsum : Summable fun n : ℕ => (‖z‖ ^ 2) ^ n :=
-      summable_geometric_of_lt_one (sq_nonneg _) hlt
-    exact (memℓp_2_iff _).2 <| hsum.congr fun n => by
-      rw [norm_pow, norm_star, ← pow_mul, mul_comm, pow_mul]⟩
-
 @[simp]
 theorem szegoKernel_apply (z : ℂ) (hz : ‖z‖ < 1) (n : ℕ) :
     szegoKernel z hz n = (star z) ^ n := rfl
@@ -297,46 +279,16 @@ theorem szegoKernel_ne_zero (z : ℂ) (hz : ‖z‖ < 1) : szegoKernel z hz ≠ 
   have h0 : szegoKernel z hz 0 = 0 := by rw [h]; rfl
   simp [szegoKernel] at h0
 
-theorem norm_sq_szegoKernel (z : ℂ) (hz : ‖z‖ < 1) :
-    ‖szegoKernel z hz‖ ^ 2 = (1 - ‖z‖ ^ 2)⁻¹ := by
-  rw [norm_sq_eq_tsum]
-  have hlt : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
-  have hcongr : (fun n : ℕ => ‖szegoKernel z hz n‖ ^ 2) = fun n : ℕ => (‖z‖ ^ 2) ^ n := by
-    ext n
-    simp only [szegoKernel_apply, norm_pow, norm_star]
-    rw [← pow_mul, mul_comm, pow_mul]
-  rw [hcongr, tsum_geometric_of_lt_one (sq_nonneg _) hlt]
-
-theorem norm_szegoKernel (z : ℂ) (hz : ‖z‖ < 1) :
-    ‖szegoKernel z hz‖ = (Real.sqrt (1 - ‖z‖ ^ 2))⁻¹ := by
-  have hpos : 0 < 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
-  have hsq : ‖szegoKernel z hz‖ ^ 2 = ((Real.sqrt (1 - ‖z‖ ^ 2))⁻¹) ^ 2 := by
-    rw [norm_sq_szegoKernel, inv_pow, Real.sq_sqrt hpos.le]
-  have hrhs : 0 ≤ (Real.sqrt (1 - ‖z‖ ^ 2))⁻¹ := inv_nonneg.2 (Real.sqrt_nonneg _)
-  nlinarith [norm_nonneg (szegoKernel z hz), hrhs]
-
 theorem backShiftOp_szegoKernel (z : ℂ) (hz : ‖z‖ < 1) :
     backShiftOp (szegoKernel z hz) = (star z) • szegoKernel z hz := by
   ext n
   simp [pow_succ']
-
-theorem evalH2_eq_inner (f : Ell2Nat) {z : ℂ} (hz : ‖z‖ < 1) :
-    evalH2 f z = ⟪szegoKernel z hz, f⟫_ℂ := by
-  rw [lp.inner_eq_tsum]
-  unfold evalH2
-  refine tsum_congr fun n => ?_
-  simp [szegoKernel_apply, mul_comm]
 
 theorem summable_evalH2 (f : Ell2Nat) {z : ℂ} (hz : ‖z‖ < 1) :
     Summable fun n : ℕ => f n * z ^ n := by
   have hs := lp.summable_inner (𝕜 := ℂ) (szegoKernel z hz) f
   refine hs.congr fun n => ?_
   simp [szegoKernel_apply, mul_comm]
-
-theorem norm_evalH2_le (f : Ell2Nat) {z : ℂ} (hz : ‖z‖ < 1) :
-    ‖evalH2 f z‖ ≤ ‖f‖ / Real.sqrt (1 - ‖z‖ ^ 2) := by
-  rw [evalH2_eq_inner f hz, div_eq_inv_mul, ← norm_szegoKernel z hz]
-  exact norm_inner_le_norm (szegoKernel z hz) f
 
 theorem evalH2_add (f g : Ell2Nat) {z : ℂ} (hz : ‖z‖ < 1) :
     evalH2 (f + g) z = evalH2 f z + evalH2 g z := by

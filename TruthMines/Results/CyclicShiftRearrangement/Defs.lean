@@ -6,13 +6,12 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import TruthMines.Results.CyclicShiftRearrangement.Statement
 
 /-!
-# Core Definitions for Weighted Cyclic Shifts and Numerical Range Rearrangements
+# Helper Definitions and Lemmas for Weighted Cyclic Shifts
 
-This module defines the weighted cyclic shift matrix `S(w)` on `Fin n`, its action on
-`EuclideanSpace ℂ (Fin n)`, the true numerical range `W(A) = {⟪x, A x⟫_ℂ | ‖x‖ = 1}` (with no
-proxies), the least-rearrangement predicate `HasLeastRearrangement`, the doubled Hermitian part
+Building on `weightedCyclicShift`, `matApply`, `rayleigh`, `numericalRange`, and
+`HasLeastRearrangement` from `Statement.lean`, this module defines the doubled Hermitian part
 `H_θ(A) = e^{iθ} A + e^{-iθ} Aᴴ`, the directional support maximum `λ_θ(A)`, and the dihedral
-permutation predicate `IsDihedralPerm`.
+permutation predicate `IsDihedralPerm`, together with basic Rayleigh and Hermitian identities.
 -/
 
 @[expose] public section

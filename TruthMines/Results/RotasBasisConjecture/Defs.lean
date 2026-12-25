@@ -8,17 +8,12 @@ public import Mathlib.Data.Matrix.Basic
 public import TruthMines.Results.RotasBasisConjecture.Statement
 
 /-!
-# Core Definitions for Rota's Basis Conjecture
+# Helper Lemmas for Rota's Basis Conjecture
 
-This module sets up the general matroid and linear-algebraic formulations of Rota's Basis
-Conjecture (Rota 1989; Huang–Rota 1994) together with cyclic index arithmetic (`cycSub`) and the
-circulant rectangular Rota band decomposition property (`HasCirculantBandDecomposition`) for
-arbitrary abstract matroids `M : Matroid α`.
-
-Note on generality: `MatroidRotasBasisProp` and `HasCirculantBandDecomposition` take injective
-enumerations `B i : Fin n → α` of bases of `M` without requiring the sets `Set.range (B i)` to be
-pairwise disjoint across distinct rows `i ≠ i'`; the classical disjoint-bases formulation of
-Huang–Rota (1994) is the special case where the row ranges are pairwise disjoint.
+Building on `IsRotaDecomposition`, `IsPaving`, `ContiguousBlockDecomp`, `cycSub`, and
+`HasCirculantBandDecomposition` from `Statement.lean`, this module proves cyclic-index arithmetic
+and abstract matroid basis helper lemmas used across the rank-3 splice, circulant-band, and
+common-flag paving gluing proofs.
 -/
 
 set_option autoImplicit false

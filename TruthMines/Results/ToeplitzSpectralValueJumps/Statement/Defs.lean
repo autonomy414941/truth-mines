@@ -192,6 +192,45 @@ noncomputable def loopProfile (x : ℝ) : ℝ :=
 def loopInterior : Set ℂ :=
   {w : ℂ | -5 / 32 < w.re ∧ w.re < 1 / 32 ∧ w.im ^ 2 < loopProfile w.re}
 
+/-- The Szegő kernel `k_z(n) = (star z)^n` in `ℓ²(ℕ)` for `‖z‖ < 1`. -/
+noncomputable def szegoKernel (z : ℂ) (hz : ‖z‖ < 1) : Ell2Nat :=
+  ⟨fun n => (star z) ^ n, by
+    have hlt : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
+    have hsum : Summable fun n : ℕ => (‖z‖ ^ 2) ^ n :=
+      summable_geometric_of_lt_one (sq_nonneg _) hlt
+    exact (memℓp_2_iff _).2 <| hsum.congr fun n => by
+      rw [norm_pow, norm_star, ← pow_mul, mul_comm, pow_mul]⟩
+
+private theorem norm_sq_szegoKernel (z : ℂ) (hz : ‖z‖ < 1) :
+    ‖szegoKernel z hz‖ ^ 2 = (1 - ‖z‖ ^ 2)⁻¹ := by
+  rw [norm_sq_eq_tsum]
+  have hlt : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
+  have hcongr : (fun n : ℕ => ‖szegoKernel z hz n‖ ^ 2) = fun n : ℕ => (‖z‖ ^ 2) ^ n := by
+    ext n
+    change ‖(star z) ^ n‖ ^ 2 = (‖z‖ ^ 2) ^ n
+    rw [norm_pow, norm_star, ← pow_mul, mul_comm, pow_mul]
+  rw [hcongr, tsum_geometric_of_lt_one (sq_nonneg _) hlt]
+
+private theorem norm_szegoKernel (z : ℂ) (hz : ‖z‖ < 1) :
+    ‖szegoKernel z hz‖ = (Real.sqrt (1 - ‖z‖ ^ 2))⁻¹ := by
+  have hpos : 0 < 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
+  have hsq : ‖szegoKernel z hz‖ ^ 2 = ((Real.sqrt (1 - ‖z‖ ^ 2))⁻¹) ^ 2 := by
+    rw [norm_sq_szegoKernel, inv_pow, Real.sq_sqrt hpos.le]
+  have hrhs : 0 ≤ (Real.sqrt (1 - ‖z‖ ^ 2))⁻¹ := inv_nonneg.2 (Real.sqrt_nonneg _)
+  nlinarith [norm_nonneg (szegoKernel z hz), hrhs]
+
+theorem evalH2_eq_inner (f : Ell2Nat) {z : ℂ} (hz : ‖z‖ < 1) :
+    evalH2 f z = ⟪szegoKernel z hz, f⟫_ℂ := by
+  rw [lp.inner_eq_tsum]
+  unfold evalH2
+  refine tsum_congr fun n => ?_
+  simp [szegoKernel, mul_comm]
+
+private theorem norm_evalH2_le (f : Ell2Nat) {z : ℂ} (hz : ‖z‖ < 1) :
+    ‖evalH2 f z‖ ≤ ‖f‖ / Real.sqrt (1 - ‖z‖ ^ 2) := by
+  rw [evalH2_eq_inner f hz, div_eq_inv_mul, ← norm_szegoKernel z hz]
+  exact norm_inner_le_norm (szegoKernel z hz) f
+
 /-- Underlying map of the output functional `L(f) = (2πi)⁻¹ ∫_{-1/2}^{1/2} f(γ(t)) g'(t) dt`. -/
 noncomputable def cubicFunctionalFun (f : Ell2Nat) : ℂ :=
   (2 * Real.pi * Complex.I)⁻¹ *
@@ -214,22 +253,6 @@ noncomputable def cubicFunctional : Ell2Nat →L[ℂ] ℂ :=
   let hlt_gamma : ∀ {t : ℝ}, t ∈ Set.Icc (-1 / 2 : ℝ) (1 / 2) → ‖gammaSeg t‖ < 1 := fun {t} ht => by
     have hsq := hsq_gamma ht
     nlinarith [norm_nonneg (gammaSeg t)]
-  let h2 : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-  let hszego : ∀ (z : ℂ), ‖z‖ < 1 → Ell2Nat := fun z hz =>
-    ⟨fun n => (star z) ^ n, by
-      have hlt : ‖z‖ ^ 2 < 1 := by nlinarith [norm_nonneg z]
-      have hsum : Summable fun n : ℕ => (‖z‖ ^ 2) ^ n :=
-        summable_geometric_of_lt_one (sq_nonneg _) hlt
-      have hiff : ∀ g : ℕ → ℂ, Memℓp g 2 ↔ Summable fun n : ℕ => ‖g n‖ ^ 2 := fun g => by
-        rw [memℓp_gen_iff h2]
-        simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-      exact (hiff _).2 <| hsum.congr fun n => by rw [norm_pow, norm_star, ← pow_mul, mul_comm, pow_mul]⟩
-  let heval_inner : ∀ (f : Ell2Nat) {z : ℂ} (hz : ‖z‖ < 1),
-      evalH2 f z = ⟪hszego z hz, f⟫_ℂ := fun f z hz => by
-    rw [lp.inner_eq_tsum]
-    unfold evalH2
-    refine tsum_congr fun n => ?_
-    simp [hszego, mul_comm]
   let hint_eval : ∀ (f : Ell2Nat),
       IntervalIntegrable (fun t : ℝ => evalH2 f (gammaSeg t) * loopCurveDeriv t)
         volume (-1 / 2) (1 / 2) := fun f => by
@@ -263,7 +286,7 @@ noncomputable def cubicFunctional : Ell2Nat →L[ℂ] ℂ :=
           intervalIntegral.integral_congr fun t ht => by
             rw [Set.uIcc_of_le (by norm_num : (-1 / 2 : ℝ) ≤ 1 / 2)] at ht
             have hz := hlt_gamma ht
-            rw [heval_inner _ hz, heval_inner _ hz, heval_inner _ hz, inner_add_right, add_mul]
+            rw [evalH2_eq_inner _ hz, evalH2_eq_inner _ hz, evalH2_eq_inner _ hz, inner_add_right, add_mul]
         rw [hcongr]
         exact intervalIntegral.integral_add (hint_eval f) (hint_eval g)
       map_smul' := fun c f => by
@@ -278,7 +301,7 @@ noncomputable def cubicFunctional : Ell2Nat →L[ℂ] ℂ :=
           intervalIntegral.integral_congr fun t ht => by
             rw [Set.uIcc_of_le (by norm_num : (-1 / 2 : ℝ) ≤ 1 / 2)] at ht
             have hz := hlt_gamma ht
-            rw [heval_inner _ hz, heval_inner _ hz, inner_smul_right, mul_assoc]
+            rw [evalH2_eq_inner _ hz, evalH2_eq_inner _ hz, inner_smul_right, mul_assoc]
         rw [hcongr]
         exact intervalIntegral.integral_const_mul c _ }
     10 (fun f => by
@@ -310,29 +333,10 @@ noncomputable def cubicFunctional : Ell2Nat →L[ℂ] ℂ :=
         have hsqrt_ge : (1 / 10 : ℝ) ≤ Real.sqrt (1 - ‖gammaSeg t‖ ^ 2) := by
           have h1 : (1 / 10 : ℝ) ^ 2 ≤ 1 - ‖gammaSeg t‖ ^ 2 := by linarith
           simpa [Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1 / 10)] using Real.sqrt_le_sqrt h1
-        have hnorm_szego : ‖hszego (gammaSeg t) hlt‖ = (Real.sqrt (1 - ‖gammaSeg t‖ ^ 2))⁻¹ := by
-          have hpos : 0 < 1 - ‖gammaSeg t‖ ^ 2 := by nlinarith [norm_nonneg (gammaSeg t)]
-          have hsqk : ‖hszego (gammaSeg t) hlt‖ ^ 2 = (1 - ‖gammaSeg t‖ ^ 2)⁻¹ := by
-            rw [lp.norm_eq_tsum_rpow h2]
-            simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-            have hnn : 0 ≤ ∑' n : ℕ, ‖hszego (gammaSeg t) hlt n‖ ^ 2 := tsum_nonneg fun n => sq_nonneg _
-            rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
-            norm_num
-            have hcongr : (fun n : ℕ => ‖hszego (gammaSeg t) hlt n‖ ^ 2) =
-                fun n : ℕ => (‖gammaSeg t‖ ^ 2) ^ n := by
-              ext n
-              change ‖(star (gammaSeg t)) ^ n‖ ^ 2 = (‖gammaSeg t‖ ^ 2) ^ n
-              rw [norm_pow, norm_star, ← pow_mul, mul_comm, pow_mul]
-            rw [hcongr, tsum_geometric_of_lt_one (sq_nonneg _) (by nlinarith [norm_nonneg (gammaSeg t)])]
-          have hsq' : ‖hszego (gammaSeg t) hlt‖ ^ 2 = ((Real.sqrt (1 - ‖gammaSeg t‖ ^ 2))⁻¹) ^ 2 := by
-            rw [hsqk, inv_pow, Real.sq_sqrt hpos.le]
-          have hrhs : 0 ≤ (Real.sqrt (1 - ‖gammaSeg t‖ ^ 2))⁻¹ := inv_nonneg.2 (Real.sqrt_nonneg _)
-          nlinarith [norm_nonneg (hszego (gammaSeg t) hlt), hrhs]
         have hev : ‖evalH2 f (gammaSeg t)‖ ≤ 10 * ‖f‖ := by
           calc
-            ‖evalH2 f (gammaSeg t)‖ ≤ ‖f‖ / Real.sqrt (1 - ‖gammaSeg t‖ ^ 2) := by
-              rw [heval_inner f hlt, div_eq_inv_mul, ← hnorm_szego]
-              exact norm_inner_le_norm (hszego (gammaSeg t) hlt) f
+            ‖evalH2 f (gammaSeg t)‖ ≤ ‖f‖ / Real.sqrt (1 - ‖gammaSeg t‖ ^ 2) :=
+              norm_evalH2_le f hlt
             _ ≤ ‖f‖ / (1 / 10) := div_le_div_of_nonneg_left (norm_nonneg f) (by norm_num) hsqrt_ge
             _ = 10 * ‖f‖ := by ring
         have hd : ‖loopCurveDeriv t‖ ≤ 1 := by

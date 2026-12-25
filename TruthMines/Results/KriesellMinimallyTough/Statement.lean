@@ -53,8 +53,8 @@ def Claim.kriesellUniversalSlopeBound_proved : Prop :=
     IsMinimallyUnitTough G → 100 * G.minDegree < 33 * Fintype.card V + 600
 
 /-- **Universal Minimum-Degree Upper Bound (`minDegree` rational form).** -/
-def Claim.minimally_unit_tough_minDegree_lt_rat : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty V]
+def Claim.minimally_unit_tough_minDegree_lt_rat.{u} : Prop :=
+  ∀ (V : Type u) [Fintype V] [DecidableEq V] [Nonempty V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
     IsMinimallyUnitTough G → (G.minDegree : ℚ) < (33 / 100 : ℚ) * (Fintype.card V : ℚ) + 6
 
@@ -63,27 +63,27 @@ def Claim.minimally_unit_tough_strictly_improves_ksv : Prop :=
   ∀ n : ℕ, 1500 < n → (33 / 100 : ℚ) * (n : ℚ) + 6 < (n : ℚ) / 3 + 1
 
 /-- **No cubic graph is minimally unit-tough.** -/
-def Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_three : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty V]
+def Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_three.{u} : Prop :=
+  ∀ (V : Type u) [Fintype V] [DecidableEq V] [Nonempty V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
     G.IsRegularOfDegree 3 → ¬ IsMinimallyUnitTough G
 
 /-- **No 4-regular graph is minimally unit-tough.** -/
-def Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_four : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V] [Nonempty V]
+def Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_four.{u} : Prop :=
+  ∀ (V : Type u) [Fintype V] [DecidableEq V] [Nonempty V]
     (G : SimpleGraph V) [DecidableRel G.Adj],
     G.IsRegularOfDegree 4 → ¬ IsMinimallyUnitTough G
 
 /-- **Kriesell's conjecture for regular graphs of degree at most four.** -/
-def Claim.minDegree_eq_two_of_regular_of_isMinimallyUnitTough : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V]
+def Claim.minDegree_eq_two_of_regular_of_isMinimallyUnitTough.{u} : Prop :=
+  ∀ (V : Type u) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ),
     G.IsRegularOfDegree r → r ≤ 4 → 3 ≤ Fintype.card V → IsMinimallyUnitTough G → G.minDegree = 2
 
 /-- **Regular minimally unit-tough dichotomy:** degree two, or degree `r ≥ 5` with a vertex cut
 having strictly between `2` and `r` boundary edges. -/
-def Claim.regular_isMinimallyUnitTough_dichotomy : Prop :=
-  ∀ (V : Type) [Fintype V] [DecidableEq V]
+def Claim.regular_isMinimallyUnitTough_dichotomy.{u} : Prop :=
+  ∀ (V : Type u) [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (r : ℕ),
     G.IsRegularOfDegree r → 3 ≤ Fintype.card V → IsMinimallyUnitTough G →
     r = 2 ∨ (5 ≤ r ∧ ∃ X : Finset V, 2 < boundaryCard G X ∧ boundaryCard G X < r)
