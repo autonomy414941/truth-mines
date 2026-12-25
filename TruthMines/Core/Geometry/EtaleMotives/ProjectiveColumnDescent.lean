@@ -27,13 +27,11 @@ def sum (n : ℕ) (F : A →+ B) (C : B →+ B) : (Fin (n+1) → A) →+ B where
   map_zero' := by simp only [Pi.zero_apply,map_zero,← rep_apply,Finset.sum_const_zero]
   map_add' a b := by simp only [Pi.add_apply,map_add,← rep_apply,Finset.sum_add_distrib]
 
-/-- The low moments determine the coefficients one by one. Higher moments
-of already eliminated terms are never assumed to vanish. -/
-theorem independent (n : ℕ) (F : A →+ B) (C : B →+ B) (D : B →+ A)
+/-- Vanishing of the first n+1 moments forces all coefficients to vanish.
+No assumption on higher moments is needed. -/
+private theorem coefficients_zero (n : ℕ) (F : A →+ B) (C : B →+ B) (D : B →+ A)
     (H : ∀ (j : ℕ), j≤n → ∀ a : A, D (C^[j] (F a)) = if j=n then a else 0) :
-    Function.Injective (sum n F C) := by
-  suffices hker : ∀ a, sum n F C a = 0 → a = 0 by
-    intro a b he; apply sub_eq_zero.mp; apply hker; rw [map_sub,he,sub_self]
+    ∀ a, (∀ m : ℕ, m ≤ n → D (C^[m] (sum n F C a)) = 0) → a = 0 := by
   intro a ha
   have K (m : ℕ) : ∀ j : Fin (n+1), j.val < m → a j = 0 := by
     induction m with
@@ -43,9 +41,10 @@ theorem independent (n : ℕ) (F : A →+ B) (C : B →+ B) (D : B →+ A)
       by_cases hlt : z.val < m
       · exact ih z hlt
       have he : z.val = m := by omega
-      have obs := congrArg ((D.comp (rep C m)) : B →+ A) ha
+      have obs : (D.comp (rep C m)) (sum n F C a) = 0 := by
+        rw [AddMonoidHom.comp_apply,rep_apply]; exact ha m (by omega)
       change (D.comp (rep C m)) (∑ j : Fin (n+1), C^[n-j.val] (F (a j))) = _ at obs
-      rw [map_sum,map_zero] at obs
+      rw [map_sum] at obs
       have each (i : Fin (n+1)) : (D.comp (rep C m)) (C^[n-i.val] (F (a i))) = if i=z then a z else 0 := by
         simp only [AddMonoidHom.comp_apply,rep_apply,← Function.iterate_add_apply]
         by_cases hi : i.val < m
@@ -62,6 +61,25 @@ theorem independent (n : ℕ) (F : A →+ B) (C : B →+ B) (D : B →+ A)
       simp only [each,Finset.sum_ite_eq',Finset.mem_univ,ite_true] at obs
       exact obs
   funext j; exact K (n+1) j j.isLt
+
+/-- The Chern-power columns are independent. -/
+theorem independent (n : ℕ) (F : A →+ B) (C : B →+ B) (D : B →+ A)
+    (H : ∀ (j : ℕ), j≤n → ∀ a : A, D (C^[j] (F a)) = if j=n then a else 0) :
+    Function.Injective (sum n F C) := by
+  intro a b he
+  apply sub_eq_zero.mp
+  apply coefficients_zero n F C D H
+  intro m _
+  rw [map_sub,he,sub_self,← rep_apply,map_zero,map_zero]
+
+/-- When the columns span, all n+1 *proper pushforwards of Chern powers*
+jointly detect an arbitrary class, not just pullbacks from the base. -/
+theorem detect (n : ℕ) (F : A →+ B) (C : B →+ B) (D : B →+ A)
+    (H : ∀ (j : ℕ), j≤n → ∀ a : A, D (C^[j] (F a)) = if j=n then a else 0)
+    (spans : Function.Surjective (sum n F C)) (b : B)
+    (hb : ∀ m : ℕ, m ≤ n → D (C^[m] b) = 0) : b = 0 := by
+  obtain ⟨a,rfl⟩ := spans b
+  rw [coefficients_zero n F C D H a hb,map_zero]
 
 /-- Descent of surjectivity across the open/closed localization sequence.
 There is no assumed injectivity of a closed push or sheaf condition. -/

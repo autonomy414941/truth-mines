@@ -26,7 +26,8 @@ private theorem push_closed_apply (i : Z ⟶ Y) [IsClosedImmersion i] (s : Y ⟶
     congrArg CycleDimensionFunction.dim (ofField_onClosed i s).symm
   rw [hd]; exact closedCyclePush_eq_extend i _ _
 
-private theorem localization (s : Y ⟶ Spec (.of k)) [LocallyOfFiniteType s]
+/-- Exact closed/open localization on the family of all integer Chow degrees. -/
+theorem localization (s : Y ⟶ Spec (.of k)) [LocallyOfFiniteType s]
     (i : Z ⟶ Y) [IsClosedImmersion i] (o : U ⟶ Y) [IsOpenImmersion o] (h : Set.range i = (Set.range o)ᶜ)
     (z : Z ⟶ Spec (.of k)) [LocallyOfFiniteType z] (ez : i ≫ s = z)
     (u : U ⟶ Spec (.of k)) [LocallyOfFiniteType u] (eu : o ≫ s = u) :

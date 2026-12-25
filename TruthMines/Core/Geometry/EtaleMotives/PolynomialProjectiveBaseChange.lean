@@ -90,7 +90,8 @@ private theorem chartMap_as_away (T : Type u) [CommRing T] (i : ι) :
   simp only [chartMap,openChartIso,Iso.trans_inv,Iso.symm_inv,Proj.awayι,Category.assoc]
   rfl
 
-private theorem square_on_away {A B σ τ D E : Type u} [CommRing A] [CommRing B]
+/-- Verify a map between two dehomogenized affine charts on homogeneous numerators. -/
+theorem square_on_away {A B σ τ D E : Type u} [CommRing A] [CommRing B]
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
     {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
     (f : 𝒜 →+*ᵍ ℬ) (hf : irrelevant ℬ ≤ (irrelevant 𝒜).map f)
