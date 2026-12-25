@@ -38,12 +38,16 @@ theorem exists_pair (x : X) {V : X.Opens} {U : Y.Opens} (hx : x ∈ V) (hy : f x
     ∃ A : Pair f E d, x ∈ A.source.val ∧ A.source.val ≤ V ∧ A.target.val.val ≤ U :=
   RelativeAffinePair.exists_pair f (framedBasis E d) (isBasis_framedAffines E d hE) x hx hy
 
-abbrev pairCover := RelativeAffinePair.pairCover f (framedBasis E d) (isBasis_framedAffines E d hE)
+abbrev pairCover : X.OpenCover where
+  I₀ := Pair f E d
+  X A := A.source.val
+  f A := A.source.val.ι
+  mem₀ := (RelativeAffinePair.pairCover f (framedBasis E d) (isBasis_framedAffines E d hE)).mem₀
 
 instance : Preorder (pairCover f E d hE).I₀ := inferInstanceAs (Preorder (Pair f E d))
 
 instance : (pairCover f E d hE).LocallyDirected :=
-  inferInstanceAs (RelativeAffinePair.pairCover f (framedBasis E d) _).LocallyDirected
+  inferInstanceAs (RelativeAffinePair.pairCover f (framedBasis E d) (isBasis_framedAffines E d hE)).LocallyDirected
 
 @[simp] theorem pairCover_trans {A B : Pair f E d} (h : A ≤ B) :
     Scheme.Cover.trans (pairCover f E d hE) (homOfLE h) = X.homOfLE (show A.source.val ≤ B.source.val from h.1) :=
