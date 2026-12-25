@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
 public import Mathlib.MeasureTheory.Group.LIntegral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -2547,60 +2548,6 @@ theorem tendsto_imagQuadUnramifiedCubicExt_total :
     push_cast; ring
   rwa [hrew] at h
 
-/-- Every finite commutative group `H` of cardinality `3` is isomorphic to
-`Multiplicative (ZMod 3)`. -/
-theorem nonempty_mulEquiv_zmod_three_of_card_eq_three
-    (H : Type) [CommGroup H] [Fintype H] (hcard : Fintype.card H = 3) :
-    Nonempty (Multiplicative (ZMod 3) ≃* H) := by
-  classical
-  have hgt : 1 < Fintype.card H := by omega
-  obtain ⟨g, hg_ne⟩ := Fintype.exists_ne_of_one_lt_card hgt (1 : H)
-  have hg3 : g ^ 3 = 1 := by
-    rw [← hcard]
-    exact pow_card_eq_one
-  let φ : Multiplicative (ZMod 3) →* H :=
-    { toFun := fun x => g ^ (Multiplicative.toAdd x).val
-      map_one' := by
-        change g ^ (0 : ZMod 3).val = 1
-        simp
-      map_mul' := fun x y => by
-        change g ^ (Multiplicative.toAdd x + Multiplicative.toAdd y).val =
-          g ^ (Multiplicative.toAdd x).val * g ^ (Multiplicative.toAdd y).val
-        rw [ZMod.val_add]
-        have hmod := Nat.div_add_mod
-          ((Multiplicative.toAdd x).val + (Multiplicative.toAdd y).val) 3
-        conv_rhs => rw [← pow_add, ← hmod]
-        rw [pow_add, pow_mul, hg3, one_pow, one_mul] }
-  have h3 : ∀ x : Multiplicative (ZMod 3),
-      x = 1 ∨ x = Multiplicative.ofAdd 1 ∨ x = Multiplicative.ofAdd 2 := by decide
-  have hinj : Function.Injective φ := by
-    rw [← MonoidHom.ker_eq_bot_iff, Subgroup.eq_bot_iff_forall]
-    intro x hx
-    rw [MonoidHom.mem_ker] at hx
-    rcases h3 x with rfl | rfl | rfl
-    · rfl
-    · exfalso
-      have hval : (Multiplicative.toAdd (Multiplicative.ofAdd (1 : ZMod 3))).val = 1 := rfl
-      change g ^ (Multiplicative.toAdd (Multiplicative.ofAdd (1 : ZMod 3))).val = 1 at hx
-      rw [hval, pow_one] at hx
-      exact hg_ne hx
-    · exfalso
-      have hval : (Multiplicative.toAdd (Multiplicative.ofAdd (2 : ZMod 3))).val = 2 := rfl
-      change g ^ (Multiplicative.toAdd (Multiplicative.ofAdd (2 : ZMod 3))).val = 1 at hx
-      rw [hval] at hx
-      have hg1 : g = 1 := by
-        calc
-          g = g * 1 := (mul_one g).symm
-          _ = g * g ^ 2 := by rw [hx]
-          _ = g ^ 3 := by group
-          _ = 1 := hg3
-      exact hg_ne hg1
-  have hcard_z3 : Fintype.card (Multiplicative (ZMod 3)) = Fintype.card H := by
-    rw [Fintype.card_multiplicative, ZMod.card 3, hcard]
-  have hbij : Function.Bijective φ :=
-    (Fintype.bijective_iff_injective_and_card φ).mpr ⟨hinj, hcard_z3⟩
-  exact ⟨MulEquiv.ofBijective φ hbij⟩
-
 /-- Isomorphic target groups have identical empirical surjection moments. -/
 theorem imagQuadSurjMoment_congr {H₁ H₂ : Type} [CommGroup H₁] [CommGroup H₂]
     (e : H₁ ≃* H₂) (X : ℕ) :
@@ -2639,7 +2586,11 @@ theorem imagQuadHomMoment_congr {H₁ H₂ : Type} [CommGroup H₁] [CommGroup H
 theorem tendsto_imagQuadHomMoment_of_card_eq_three
     (H : Type) [CommGroup H] [Fintype H] (hcard : Fintype.card H = 3) :
     Tendsto (imagQuadHomMoment H) atTop (𝓝 (Fintype.card (Subgroup H) : ℝ)) := by
-  obtain ⟨e⟩ := nonempty_mulEquiv_zmod_three_of_card_eq_three H hcard
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  let e : Multiplicative (ZMod 3) ≃* H :=
+    mulEquivOfPrimeCardEq (p := 3)
+      (by rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card 3])
+      (by rw [Nat.card_eq_fintype_card, hcard])
   have hsub_card : Fintype.card (Subgroup H) = 2 := by
     rw [← card_subgroup_zmod_three]
     exact Fintype.card_congr (MulEquiv.mapSubgroup e).symm.toEquiv

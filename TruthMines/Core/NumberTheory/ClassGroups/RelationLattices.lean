@@ -270,16 +270,6 @@ theorem four_lt_imagQuadAbsDiscr_iff {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
         rw [Int.isUnit_iff]; omega
       exact h2 (hsf 2 ⟨-1, by ring⟩)
 
-/-- Quadratic norm `x.re ^ 2 - d * x.im ^ 2` on `ImagQuadField d` as a `MonoidHom` into `ℚ`. -/
-def imagQuadNormQ (d : ℤ) : ImagQuadField d →* ℚ where
-  toFun x := x.re ^ 2 - (d : ℚ) * x.im ^ 2
-  map_one' := by
-    change (1 : ℚ) ^ 2 - (d : ℚ) * (0 : ℚ) ^ 2 = 1
-    ring
-  map_mul' x y := by
-    simp only [QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul]
-    ring
-
 /-- Multiplied by `4`, the quadratic norm of any `z ∈ 𝓞 (ImagQuadField d)` expressed in the
 integral basis `![1, ω_d]` equals `(2 c₀ + c₁)^2 - d c₁^2` if `d ≡ 1 (mod 4)` and
 `4 (c₀^2 - d c₁^2)` otherwise. -/
@@ -291,7 +281,7 @@ private theorem four_mul_imagQuadNormQ_intBasis {d : ℤ} (hd : d < 0) :
       (_hb1 : ((b 1 : NumberField.RingOfIntegers (ImagQuadField d)) : ImagQuadField d) =
         imagQuadGenVal d)
       (c₀ c₁ : ℤ),
-      (4 : ℚ) * imagQuadNormQ d (((c₀ • b 0 + c₁ • b 1 :
+      (4 : ℚ) * QuadraticAlgebra.norm (((c₀ • b 0 + c₁ • b 1 :
         NumberField.RingOfIntegers (ImagQuadField d)) : ImagQuadField d)) =
         if d % 4 = 1 then (((2 * c₀ + c₁) ^ 2 - d * c₁ ^ 2 : ℤ) : ℚ)
         else ((4 * (c₀ ^ 2 - d * c₁ ^ 2) : ℤ) : ℚ) := by
@@ -306,15 +296,16 @@ private theorem four_mul_imagQuadNormQ_intBasis {d : ℤ} (hd : d < 0) :
     push_cast
     rfl
   rw [hval]
-  unfold imagQuadNormQ imagQuadGenVal
+  rw [QuadraticAlgebra.norm_def]
+  unfold imagQuadGenVal
   split_ifs with hd1
-  · simp only [MonoidHom.coe_mk, OneHom.coe_mk, mul_one,
+  · simp only [mul_one,
       QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
       QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul,
       imagQuad_intCast_re, imagQuad_intCast_im]
     push_cast
     ring
-  · simp only [MonoidHom.coe_mk, OneHom.coe_mk, mul_one,
+  · simp only [mul_one,
       QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
       QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul,
       imagQuad_intCast_re, imagQuad_intCast_im]
@@ -327,7 +318,7 @@ theorem exists_nat_imagQuadNormQ {d : ℤ} (hd : d < 0) (hsf : Squarefree d) :
     letI := imagQuadField_fact hd
     letI := imagQuadField_numberField hd
     ∀ z : NumberField.RingOfIntegers (ImagQuadField d),
-      ∃ n : ℕ, imagQuadNormQ d (z : ImagQuadField d) = (n : ℚ) := by
+      ∃ n : ℕ, QuadraticAlgebra.norm (z : ImagQuadField d) = (n : ℚ) := by
   let _ := imagQuadField_fact hd
   let _ := imagQuadField_numberField hd
   obtain ⟨b, hb0, hb1⟩ := exists_imagQuadIntBasis hd hsf
@@ -364,7 +355,7 @@ theorem exists_nat_imagQuadNormQ {d : ℤ} (hd : d < 0) (hsf : Squarefree d) :
     have hkQ : ((k.toNat : ℕ) : ℚ) = (k : ℚ) := by
       exact_mod_cast Int.toNat_of_nonneg hk_nn
     rw [hkQ]
-    have h4' : (4 : ℚ) * imagQuadNormQ d (z : ImagQuadField d) = 4 * (k : ℚ) := by
+    have h4' : (4 : ℚ) * QuadraticAlgebra.norm (z : ImagQuadField d) = 4 * (k : ℚ) := by
       dsimp [k]
       push_cast at h4 ⊢
       linarith

@@ -440,7 +440,7 @@ theorem mem_quadFormRawIdeal_iff {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
 theorem imagQuadNormQ_quadFormLinearComb {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
     {a b c : ℤ} (hdisc : b ^ 2 - 4 * a * c = imagQuadDiscr d) (x y : ℤ) :
     letI := imagQuadField_fact hd
-    imagQuadNormQ d
+    QuadraticAlgebra.norm
       (((x • (a : NumberField.RingOfIntegers (ImagQuadField d)) +
           y • gaussThetaInt hd hsf b :
         NumberField.RingOfIntegers (ImagQuadField d)) : ImagQuadField d)) =
@@ -458,19 +458,18 @@ theorem imagQuadNormQ_quadFormLinearComb {d : ℤ} (hd : d < 0) (hsf : Squarefre
     rw [algebraCast_gaussThetaInt hd hsf hdisc]
     simp
   rw [hcoe]
-  unfold imagQuadNormQ gaussThetaVal imagQuadDiscr at *
+  rw [QuadraticAlgebra.norm_def]
+  unfold gaussThetaVal imagQuadDiscr at *
   split_ifs at hdisc ⊢ with hd1
   · have hdQ : (d : ℚ) = (b : ℚ) ^ 2 - 4 * (a : ℚ) * (c : ℚ) := by exact_mod_cast hdisc.symm
-    simp only [MonoidHom.coe_mk, OneHom.coe_mk,
-      QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
+    simp only [QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
       QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul,
       imagQuad_intCast_re, imagQuad_intCast_im]
     rw [hdQ]
     push_cast
     ring
   · have hdQ : 4 * (d : ℚ) = (b : ℚ) ^ 2 - 4 * (a : ℚ) * (c : ℚ) := by exact_mod_cast hdisc.symm
-    simp only [MonoidHom.coe_mk, OneHom.coe_mk,
-      QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
+    simp only [QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
       QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul,
       imagQuad_intCast_re, imagQuad_intCast_im]
     have h4 : 4 * (((x : ℚ) * (a : ℚ) + (y : ℚ) * ((b : ℚ) / 2)) ^ 2 -
@@ -515,18 +514,16 @@ noncomputable def gaussFormToClass {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
 /-! ### Section 3: Bijection `GaussReducedForm d ≃ ClassGroup (𝓞 (ℚ(√d)))` -/
 
 private theorem imagQuadNormQ_nonneg {d : ℤ} (hd : d < 0) (z : ImagQuadField d) :
-    0 ≤ imagQuadNormQ d z := by
-  unfold imagQuadNormQ
-  simp only [MonoidHom.coe_mk, OneHom.coe_mk]
+    0 ≤ QuadraticAlgebra.norm z := by
+  rw [QuadraticAlgebra.norm_def]
   have hdQ : (d : ℚ) < 0 := Int.cast_lt_zero.mpr hd
   nlinarith [sq_nonneg z.re, sq_nonneg z.im]
 
 private theorem imagQuadNormQ_eq_zero_iff {d : ℤ} (hd : d < 0) (z : ImagQuadField d) :
-    imagQuadNormQ d z = 0 ↔ z = 0 := by
+    QuadraticAlgebra.norm z = 0 ↔ z = 0 := by
   constructor
   · intro h0
-    unfold imagQuadNormQ at h0
-    simp only [MonoidHom.coe_mk, OneHom.coe_mk] at h0
+    rw [QuadraticAlgebra.norm_def] at h0
     have hdQ : (d : ℚ) < 0 := Int.cast_lt_zero.mpr hd
     have hre2 : z.re ^ 2 = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im]
     have him2 : z.im ^ 2 = 0 := by nlinarith [sq_nonneg z.re, sq_nonneg z.im]
@@ -534,15 +531,14 @@ private theorem imagQuadNormQ_eq_zero_iff {d : ℤ} (hd : d < 0) (z : ImagQuadFi
     · exact sq_eq_zero_iff.mp hre2
     · exact sq_eq_zero_iff.mp him2
   · rintro rfl
-    change (0 : ℚ) ^ 2 - (d : ℚ) * (0 : ℚ) ^ 2 = 0
-    ring
+    simp
 
 private theorem a_sq_le_norm_of_mem_gaussFormIdeal {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
     (f : GaussReducedForm d) :
     letI := imagQuadField_fact hd
     ∀ z : NumberField.RingOfIntegers (ImagQuadField d),
       z ∈ quadFormRawIdeal hd hsf f.a f.b → z ≠ 0 →
-        ((f.a ^ 2 : ℤ) : ℚ) ≤ imagQuadNormQ d (z : ImagQuadField d) := by
+        ((f.a ^ 2 : ℤ) : ℚ) ≤ QuadraticAlgebra.norm (z : ImagQuadField d) := by
   let _ := imagQuadField_fact hd
   intro z hz hzne
   obtain ⟨x, y, rfl⟩ := (mem_quadFormRawIdeal_iff hd hsf f.discr_eq z).mp hz
@@ -802,23 +798,20 @@ theorem gaussFormToClass_injective {d : ℤ} (hd : d < 0) (hsf : Squarefree d) :
     exact f₂.a_pos.ne' (by exact_mod_cast this)
   have hz₂_ne : z₂ ≠ 0 := fun h0 => mul_ne_zero hα0 ha₁_ne (by rw [← hz₂_eq, h0, mul_zero])
   have hz₁_ne : z₁ ≠ 0 := fun h0 => mul_ne_zero hβ0 ha₂_ne (by rw [← hz₁_eq, h0, mul_zero])
-  have hnorm_a : ∀ m : ℤ, imagQuadNormQ d ((m : R) : ImagQuadField d) = (m : ℚ) ^ 2 := by
-    intro m
-    unfold imagQuadNormQ
-    change (((m : ImagQuadField d)).re ^ 2 - (d : ℚ) * ((m : ImagQuadField d)).im ^ 2) = _
-    simp
-  have hnorm12 : (nβ : ℚ) * imagQuadNormQ d (z₂ : ImagQuadField d) =
+  have hnorm_a : ∀ m : ℤ, QuadraticAlgebra.norm ((m : R) : ImagQuadField d) = (m : ℚ) ^ 2 :=
+    fun m => by simp
+  have hnorm12 : (nβ : ℚ) * QuadraticAlgebra.norm (z₂ : ImagQuadField d) =
       (nα : ℚ) * (f₁.a : ℚ) ^ 2 := by
-    have h1 := congrArg (fun w : R => imagQuadNormQ d (w : ImagQuadField d)) hz₂_eq
-    change imagQuadNormQ d ((β : ImagQuadField d) * (z₂ : ImagQuadField d)) =
-      imagQuadNormQ d ((α : ImagQuadField d) * ((f₁.a : R) : ImagQuadField d)) at h1
+    have h1 := congrArg (fun w : R => QuadraticAlgebra.norm (w : ImagQuadField d)) hz₂_eq
+    change QuadraticAlgebra.norm ((β : ImagQuadField d) * (z₂ : ImagQuadField d)) =
+      QuadraticAlgebra.norm ((α : ImagQuadField d) * ((f₁.a : R) : ImagQuadField d)) at h1
     rw [map_mul, map_mul, hnβ, hnα, hnorm_a f₁.a] at h1
     exact h1
-  have hnorm21 : (nα : ℚ) * imagQuadNormQ d (z₁ : ImagQuadField d) =
+  have hnorm21 : (nα : ℚ) * QuadraticAlgebra.norm (z₁ : ImagQuadField d) =
       (nβ : ℚ) * (f₂.a : ℚ) ^ 2 := by
-    have h1 := congrArg (fun w : R => imagQuadNormQ d (w : ImagQuadField d)) hz₁_eq
-    change imagQuadNormQ d ((α : ImagQuadField d) * (z₁ : ImagQuadField d)) =
-      imagQuadNormQ d ((β : ImagQuadField d) * ((f₂.a : R) : ImagQuadField d)) at h1
+    have h1 := congrArg (fun w : R => QuadraticAlgebra.norm (w : ImagQuadField d)) hz₁_eq
+    change QuadraticAlgebra.norm ((α : ImagQuadField d) * (z₁ : ImagQuadField d)) =
+      QuadraticAlgebra.norm ((β : ImagQuadField d) * ((f₂.a : R) : ImagQuadField d)) at h1
     rw [map_mul, map_mul, hnα, hnβ, hnorm_a f₂.a] at h1
     exact h1
   have hge₂ := a_sq_le_norm_of_mem_gaussFormIdeal hd hsf f₂ z₂ hz₂_mem hz₂_ne
@@ -828,9 +821,9 @@ theorem gaussFormToClass_injective {d : ℤ} (hd : d < 0) (hsf : Squarefree d) :
     nlinarith
   have hle_ratio2 : (nα : ℚ) * (f₁.a : ℚ) ^ 2 ≤ (nβ : ℚ) * (f₂.a : ℚ) ^ 2 := by
     nlinarith
-  have hnorm_z₂ : imagQuadNormQ d (z₂ : ImagQuadField d) = (f₂.a : ℚ) ^ 2 := by
+  have hnorm_z₂ : QuadraticAlgebra.norm (z₂ : ImagQuadField d) = (f₂.a : ℚ) ^ 2 := by
     nlinarith
-  have hnorm_z₁ : imagQuadNormQ d (z₁ : ImagQuadField d) = (f₁.a : ℚ) ^ 2 := by
+  have hnorm_z₁ : QuadraticAlgebra.norm (z₁ : ImagQuadField d) = (f₁.a : ℚ) ^ 2 := by
     nlinarith
   have hprod_z : z₁ * z₂ = (f₁.a : R) * (f₂.a : R) := by
     apply mul_left_cancel₀ hβ0
@@ -1294,16 +1287,15 @@ private theorem exists_triple_of_ideal {d : ℤ} (hd : d < 0) (hsf : Squarefree 
       simp only [map_mul, map_sub]
       change (z_ne : ImagQuadField d) * ((t : ImagQuadField d) - (z_ne : ImagQuadField d)) =
         (M : ImagQuadField d)
-      have hMQ : (M : ℚ) = imagQuadNormQ d (z_ne : ImagQuadField d) := hM_norm.symm
+      have hMQ : (M : ℚ) = QuadraticAlgebra.norm (z_ne : ImagQuadField d) := hM_norm.symm
       rw [hzK]
       dsimp [t]
-      unfold imagQuadNormQ at hMQ
+      rw [QuadraticAlgebra.norm_def] at hMQ
       rw [hzK] at hMQ
       unfold imagQuadGenVal at hMQ ⊢
       split_ifs at hMQ ⊢ with hd1
       · ext
-        · simp only [MonoidHom.coe_mk, OneHom.coe_mk,
-            QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
+        · simp only [QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
             QuadraticAlgebra.re_sub, QuadraticAlgebra.im_sub,
             QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul,
             imagQuad_intCast_re, imagQuad_intCast_im,
@@ -1318,8 +1310,7 @@ private theorem exists_triple_of_ideal {d : ℤ} (hd : d < 0) (hsf : Squarefree 
           push_cast
           ring
       · ext
-        · simp only [MonoidHom.coe_mk, OneHom.coe_mk,
-            QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
+        · simp only [QuadraticAlgebra.re_add, QuadraticAlgebra.im_add,
             QuadraticAlgebra.re_sub, QuadraticAlgebra.im_sub,
             QuadraticAlgebra.re_mul, QuadraticAlgebra.im_mul,
             imagQuad_intCast_re, imagQuad_intCast_im,

@@ -167,32 +167,21 @@ noncomputable def imagQuadSurjMoment (H : Type) [CommGroup H] (X : ℕ) : ℝ :=
 
 open scoped Matrix
 
-/-- Galois conjugation `a + b√d ↦ a - b√d` on `ImagQuadField d` as a `ℚ`-algebra homomorphism. -/
+/-- Galois conjugation `star : a + b√d ↦ a - b√d` on `ImagQuadField d` bundled as a
+`ℚ`-algebra homomorphism. -/
 def imagQuadConj (d : ℤ) : ImagQuadField d →ₐ[ℚ] ImagQuadField d where
-  toFun x := ⟨x.re, -x.im⟩
-  map_one' := by
-    ext
-    · rfl
-    · change -(0 : ℚ) = 0; ring
-  map_mul' x y := by
-    ext
-    · simp
-    · simp; ring
-  map_zero' := by
-    ext
-    · rfl
-    · change -(0 : ℚ) = 0; ring
-  map_add' x y := by
-    ext
-    · simp
-    · simp; ring
-  commutes' r := by
-    ext
-    · rfl
-    · change -(0 : ℚ) = 0; ring
+  toFun := star
+  map_one' := star_one _
+  map_mul' x y := by rw [star_mul, mul_comm]
+  map_zero' := star_zero _
+  map_add' := star_add
+  commutes' r := by ext <;> simp
+
+@[simp] theorem imagQuadConj_apply (d : ℤ) (x : ImagQuadField d) :
+    imagQuadConj d x = star x := rfl
 
 @[simp] theorem imagQuadConj_re (d : ℤ) (x : ImagQuadField d) :
-    (imagQuadConj d x).re = x.re := rfl
+    (imagQuadConj d x).re = x.re := by simp [imagQuadConj]
 
 @[simp] theorem imagQuadConj_im (d : ℤ) (x : ImagQuadField d) :
     (imagQuadConj d x).im = -x.im := rfl

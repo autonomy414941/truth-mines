@@ -5,6 +5,7 @@ public import Mathlib.RingTheory.ClassGroup.ExtendedHom
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 public import TruthMines.Core.NumberTheory.ClassGroups.RadicandDensity
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
+public import TruthMines.Core.NumberTheory.Arith.Arch
 public import TruthMines.Core.NumberTheory.Arith.CFT.Dual
 public import TruthMines.Core.NumberTheory.Arith.CFT.FieldLocal
 public import TruthMines.Core.NumberTheory.Arith.CFT.HeckeFinite
@@ -14,14 +15,15 @@ import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFie
 /-!
 # Global class field theory bridge to everywhere-unramified abelian extensions
 
-For every negative radicand `d < 0`, this module embeds `ImagQuadField d = QuadraticAlgebra ℚ d 0`
-canonically into `ℂ` as `imagQuadIntermediateField hd : IntermediateField ℚ ℂ` (mapping `√d` to
-`i √|d|`), proves that every archimedean place of `imagQuadIntermediateField hd` is complex, and
-uses the unconditional global class field theory correspondence (`CFT.Full` from
+For every number field `K : IntermediateField ℚ ℂ`, this module uses the unconditional global
+class field theory correspondence (`CFT.Full` from
 `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.classFieldTheory`) to establish the exact
-Hilbert class field bijection between subgroups of `ClassGroup (𝓞 (ℚ(√d)))` with quotient
-isomorphic to a finite abelian group `H` and unmarked everywhere-unramified Galois `H`-extensions
-`L : IntermediateField ℚ ℂ` of `imagQuadIntermediateField hd`.
+Hilbert class field bijection between subgroups of `ClassGroup (𝓞 K)` with quotient isomorphic to
+a finite abelian group `H` and unmarked everywhere-unramified (at all finite and archimedean places)
+Galois `H`-extensions `L : IntermediateField ℚ ℂ` of `K`.
+
+Specializing via the canonical embedding `imagQuadIntermediateField hd : IntermediateField ℚ ℂ` of
+`ImagQuadField d = QuadraticAlgebra ℚ d 0` (`d < 0`, mapping `√d` to `i √|d|`), we deduce:
 
 As a consequence, for every finite commutative group `H` and every `d : ℤ`,
 
@@ -182,56 +184,38 @@ noncomputable def imagQuadClassGroupEquiv {d : ℤ} (hd : d < 0) :
   ClassGroup.mulEquiv
     (NumberField.RingOfIntegers.mapRingEquiv (imagQuadAlgEquiv hd).toRingEquiv)
 
-/-- Every archimedean place of `imagQuadIntermediateField hd` (`d < 0`) is complex. -/
-theorem imagQuadIntermediateField_isComplex {d : ℤ} (hd : d < 0)
-    (w : NumberField.InfinitePlace (imagQuadIntermediateField hd)) :
-    w.IsComplex := by
-  let _ := imagQuadField_fact hd
-  rw [NumberField.InfinitePlace.isComplex_iff]
-  intro hreal
-  let u : imagQuadIntermediateField hd := imagQuadAlgEquiv hd (⟨0, 1⟩ : ImagQuadField d)
-  have hu_sq : u * u = (d : imagQuadIntermediateField hd) := by
-    change imagQuadAlgEquiv hd (⟨0, 1⟩ : ImagQuadField d) *
-      imagQuadAlgEquiv hd (⟨0, 1⟩ : ImagQuadField d) = _
-    rw [← map_mul]
-    have hω : (⟨0, 1⟩ : ImagQuadField d) * (⟨0, 1⟩ : ImagQuadField d) = (d : ImagQuadField d) := by
-      ext
-      · simp
-      · simp
-    rw [hω, map_intCast]
-  have hw_sq : w.embedding u * w.embedding u = (d : ℂ) := by
-    rw [← map_mul, hu_sq, map_intCast]
-  have him0 : (w.embedding u).im = 0 := Complex.conj_eq_iff_im.mp (DFunLike.congr_fun hreal u)
-  have hre : ((w.embedding u * w.embedding u)).re = (w.embedding u).re * (w.embedding u).re := by
-    simp [Complex.mul_re, him0]
-  have hd_re : ((d : ℂ)).re = (d : ℝ) := Complex.intCast_re d
-  have hsq_nn : (0 : ℝ) ≤ (w.embedding u).re * (w.embedding u).re :=
-    mul_self_nonneg (w.embedding u).re
-  have hd_neg : (d : ℝ) < 0 := Int.cast_lt_zero.mpr hd
-  rw [hw_sq, hd_re] at hre
-  linarith
-
 /-! ### Section 3: Unconditional global CFT Hilbert class field correspondence -/
 
-/-- Subgroup of everywhere-unramified continuous Galois characters of a number field
-`K : IntermediateField ℚ ℂ`. -/
+/-- Subgroup of everywhere-unramified (at all finite and archimedean places) continuous Galois
+characters of a number field `K : IntermediateField ℚ ℂ`. -/
 def unramGalChars (K : IntermediateField ℚ ℂ) [NumberField K] :
     Subgroup (Arith.CFT.GalChar K) where
-  carrier := {χ | ∀ v : Arith.FinPlace K, χ.IsUnramified v}
-  one_mem' := fun _ _ _ => rfl
-  mul_mem' := fun {χ η} hχ hη v g hg => by
-    have h1 : χ g = 1 := (Arith.CFT.Char.mem_ker χ).mp (hχ v hg)
-    have h2 : η g = 1 := (Arith.CFT.Char.mem_ker η).mp (hη v hg)
-    exact (Arith.CFT.Char.mem_ker (χ * η)).mpr
-      (by rw [Arith.CFT.Char.mul_apply, h1, h2, mul_one])
-  inv_mem' := fun {χ} hχ v g hg => by
-    have h1 : χ g = 1 := (Arith.CFT.Char.mem_ker χ).mp (hχ v hg)
-    exact (Arith.CFT.Char.mem_ker χ⁻¹).mpr
-      (by rw [Arith.CFT.Char.inv_apply, h1, inv_one])
+  carrier := {χ | (∀ v : Arith.FinPlace K, χ.IsUnramified v) ∧
+    ∀ (g : Transcendence.GQ) (hg : Arith.archConj g ∈ Transcendence.GK K),
+      χ ⟨Arith.archConj g, hg⟩ = 1}
+  one_mem' := ⟨fun _ _ _ => rfl, fun _ _ => rfl⟩
+  mul_mem' := fun {χ η} hχ hη =>
+    ⟨fun v g hg => by
+      have h1 : χ g = 1 := (Arith.CFT.Char.mem_ker χ).mp (hχ.1 v hg)
+      have h2 : η g = 1 := (Arith.CFT.Char.mem_ker η).mp (hη.1 v hg)
+      exact (Arith.CFT.Char.mem_ker (χ * η)).mpr
+        (by rw [Arith.CFT.Char.mul_apply, h1, h2, mul_one]),
+     fun g hg => by
+      rw [Arith.CFT.Char.mul_apply, hχ.2 g hg, hη.2 g hg, mul_one]⟩
+  inv_mem' := fun {χ} hχ =>
+    ⟨fun v g hg => by
+      have h1 : χ g = 1 := (Arith.CFT.Char.mem_ker χ).mp (hχ.1 v hg)
+      exact (Arith.CFT.Char.mem_ker χ⁻¹).mpr
+        (by rw [Arith.CFT.Char.inv_apply, h1, inv_one]),
+     fun g hg => by
+      rw [Arith.CFT.Char.inv_apply, hχ.2 g hg, inv_one]⟩
 
 @[simp] theorem mem_unramGalChars_iff {K : IntermediateField ℚ ℂ} [NumberField K]
     {χ : Arith.CFT.GalChar K} :
-    χ ∈ unramGalChars K ↔ ∀ v : Arith.FinPlace K, χ.IsUnramified v := Iff.rfl
+    χ ∈ unramGalChars K ↔
+      (∀ v : Arith.FinPlace K, χ.IsUnramified v) ∧
+      (∀ (g : Transcendence.GQ) (hg : Arith.archConj g ∈ Transcendence.GK K),
+        χ ⟨Arith.archConj g, hg⟩ = 1) := Iff.rfl
 
 /-- Under global reciprocity, a Galois character `χ` is unramified at `v : FinPlace K` if and only
 if its associated Hecke character `χ.hecke` is unramified at `v`. -/
@@ -250,18 +234,52 @@ private theorem isUnramified_iff_hecke_unramified [Arith.CFT.Reciprocity]
   · rintro h _ ⟨g, hg, rfl⟩
     exact h g hg
 
-/-- For a totally complex number field `K`, a Hecke character `ψ : Hecke K` vanishes on
-`Idele.level ∅` if and only if it is unramified at every finite place `v : FinPlace K`. -/
-private theorem level_empty_le_hecke_ker_iff {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex)
-    (ψ : Arith.CFT.Hecke K) :
-    Arith.Idele.level ∅ ≤ ψ.ker ↔ ∀ v : Arith.FinPlace K, ψ.Unramified v := by
+/-- Under global reciprocity, a Galois character `χ` is trivial on every complex conjugation fixing
+`K` if and only if `χ.hecke.parity v = 1` at every archimedean place `v` of `K`. -/
+private theorem archUnramified_iff_hecke_parity [Arith.CFT.Reciprocity]
+    {K : IntermediateField ℚ ℂ} [NumberField K]
+    (χ : Arith.CFT.GalChar K) :
+    (∀ (g : Transcendence.GQ) (hg : Arith.archConj g ∈ Transcendence.GK K),
+      χ ⟨Arith.archConj g, hg⟩ = 1) ↔
+    ∀ v : NumberField.InfinitePlace K, χ.hecke.parity v = 1 := by
   constructor
-  · intro hle v x hx
-    have hmem : Arith.Idele.single (.fin v) x ∈ Arith.Idele.level (∅ : Set (Arith.Place K)) :=
-      (Arith.Idele.single_mem_level x).mpr fun _ => hx
-    exact hle hmem
-  · intro hunram x hx
+  · intro harch v
+    by_cases hr : v.IsReal
+    · obtain ⟨g, hg⟩ := Arith.archEmb_surjective K v.embedding
+      have hreal_emb : NumberField.ComplexEmbedding.IsReal (Arith.archEmb K g) := by
+        rw [hg]
+        exact NumberField.InfinitePlace.isReal_iff.mp hr
+      have hg_mem : Arith.archConj g ∈ Transcendence.GK K :=
+        (Arith.archConj_mem_GK_iff K g).mpr hreal_emb
+      have hmk : NumberField.InfinitePlace.mk (Arith.archEmb K g) = v := by
+        rw [hg, NumberField.InfinitePlace.mk_embedding]
+      have hpar := (χ.match_hecke).parity g hg_mem
+      rw [hmk] at hpar
+      rw [hpar]
+      exact harch g hg_mem
+    · exact χ.hecke.parity_complex (NumberField.InfinitePlace.not_isReal_iff_isComplex.mp hr)
+  · intro hpar g hg
+    rw [← (χ.match_hecke).parity g hg]
+    exact hpar (NumberField.InfinitePlace.mk (Arith.archEmb K g))
+
+/-- For any number field `K`, a Hecke character `ψ : Hecke K` vanishes on `Idele.level ∅` if and
+only if it is unramified at every finite place and has trivial parity at every archimedean place. -/
+private theorem level_empty_le_hecke_ker_iff {K : IntermediateField ℚ ℂ} [NumberField K]
+    (ψ : Arith.CFT.Hecke K) :
+    Arith.Idele.level ∅ ≤ ψ.ker ↔
+      (∀ v : Arith.FinPlace K, ψ.Unramified v) ∧
+      (∀ v : NumberField.InfinitePlace K, ψ.parity v = 1) := by
+  constructor
+  · intro hle
+    refine ⟨fun v x hx => ?_, fun v => ?_⟩
+    · have hmem : Arith.Idele.single (.fin v) x ∈ Arith.Idele.level (∅ : Set (Arith.Place K)) :=
+        (Arith.Idele.single_mem_level x).mpr fun _ => hx
+      exact hle hmem
+    · change ψ.component (.inf v) (-1) = 1
+      have hmem : Arith.Idele.single (.inf v) (-1) ∈ Arith.Idele.level (∅ : Set (Arith.Place K)) :=
+        (Arith.Idele.single_mem_level (-1)).mpr fun _ => by simp
+      exact hle hmem
+  · rintro ⟨hunram, hpar⟩ x hx
     refine Arith.Idele.mem_of_single (ψ.ker.isClosed_of_isOpen ψ.isOpen_ker) fun w => ?_
     cases w with
     | fin v =>
@@ -273,31 +291,33 @@ private theorem level_empty_le_hecke_ker_iff {K : IntermediateField ℚ ℂ} [Nu
       rw [ψ.component_inf v (x (.inf v))]
       split_ifs
       · rfl
-      · exact ψ.parity_complex (hComplex v)
+      · exact hpar v
 
-/-- Helper lifting an everywhere-unramified Hecke character on a totally complex number field `K`
-to `ClassGroup (𝓞 K) →* (↥qbar)ˣ`. -/
+/-- Helper lifting an everywhere-unramified Hecke character on any number field `K` to
+`ClassGroup (𝓞 K) →* (↥qbar)ˣ`. -/
 private noncomputable def heckeToClassChar {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex)
-    (ψ : Arith.CFT.Hecke K) (hψ : ∀ v : Arith.FinPlace K, ψ.Unramified v) :
+    (ψ : Arith.CFT.Hecke K)
+    (hψ : (∀ v : Arith.FinPlace K, ψ.Unramified v) ∧
+      (∀ v : NumberField.InfinitePlace K, ψ.parity v = 1)) :
     ClassGroup (NumberField.RingOfIntegers K) →* (↥Transcendence.qbar)ˣ :=
   have hker : (Arith.Idele.classMap (K := K)).ker ≤ ψ.toChar.toUnits.ker := by
     rw [Arith.Idele.ker_classMap, Arith.CFT.Char.ker_toUnits]
-    exact sup_le ((level_empty_le_hecke_ker_iff hComplex ψ).mpr hψ) ψ.le_ker_diag
+    exact sup_le ((level_empty_le_hecke_ker_iff ψ).mpr hψ) ψ.le_ker_diag
   Arith.Idele.classMap.liftOfSurjective Arith.Idele.classMap_surjective ⟨ψ.toChar.toUnits, hker⟩
 
 private theorem heckeToClassChar_classMap {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex)
-    (ψ : Arith.CFT.Hecke K) (hψ : ∀ v : Arith.FinPlace K, ψ.Unramified v)
+    (ψ : Arith.CFT.Hecke K)
+    (hψ : (∀ v : Arith.FinPlace K, ψ.Unramified v) ∧
+      (∀ v : NumberField.InfinitePlace K, ψ.parity v = 1))
     (x : Arith.Idele K) :
-    ((heckeToClassChar hComplex ψ hψ (Arith.Idele.classMap x) : (↥Transcendence.qbar)ˣ) :
+    ((heckeToClassChar ψ hψ (Arith.Idele.classMap x) : (↥Transcendence.qbar)ˣ) :
       Transcendence.qbar) = ψ x := by
   have heq := DFunLike.congr_fun
     (congrArg Subtype.val
       ((Arith.Idele.classMap.liftOfSurjective Arith.Idele.classMap_surjective).symm_apply_apply
         ⟨ψ.toChar.toUnits, by
           rw [Arith.Idele.ker_classMap, Arith.CFT.Char.ker_toUnits]
-          exact sup_le ((level_empty_le_hecke_ker_iff hComplex ψ).mpr hψ) ψ.le_ker_diag⟩)) x
+          exact sup_le ((level_empty_le_hecke_ker_iff ψ).mpr hψ) ψ.le_ker_diag⟩)) x
   exact congrArg Units.val heq
 
 /-- Helper pulling back a character of `ClassGroup (𝓞 K)` to an everywhere-unramified Hecke
@@ -320,41 +340,46 @@ private noncomputable def classCharToHecke {K : IntermediateField ℚ ℂ} [Numb
       Transcendence.qbar) = 1
     rw [Arith.Idele.classMap_diag, map_one, Units.val_one]
 
-private theorem classCharToHecke_unramified {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex)
-    (φ : ClassGroup (NumberField.RingOfIntegers K) →* (↥Transcendence.qbar)ˣ)
-    (v : Arith.FinPlace K) :
-    (classCharToHecke φ).Unramified v := by
-  refine (level_empty_le_hecke_ker_iff hComplex (classCharToHecke φ)).mp (fun x hx => ?_) v
+private theorem classCharToHecke_everywhere_unramified {K : IntermediateField ℚ ℂ} [NumberField K]
+    (φ : ClassGroup (NumberField.RingOfIntegers K) →* (↥Transcendence.qbar)ˣ) :
+    (∀ v : Arith.FinPlace K, (classCharToHecke φ).Unramified v) ∧
+      (∀ v : NumberField.InfinitePlace K, (classCharToHecke φ).parity v = 1) := by
+  refine (level_empty_le_hecke_ker_iff (classCharToHecke φ)).mp (fun x hx => ?_)
   change ((φ (Arith.Idele.classMap x) : (↥Transcendence.qbar)ˣ) : Transcendence.qbar) = 1
   have hcm : Arith.Idele.classMap x = 1 := by
     rw [← MonoidHom.mem_ker, Arith.Idele.ker_classMap]
     exact Subgroup.mem_sup_left hx
   rw [hcm, map_one, Units.val_one]
 
-/-- Unconditional global CFT isomorphism between everywhere-unramified Galois characters of a
-totally complex number field `K : IntermediateField ℚ ℂ` and characters of `ClassGroup (𝓞 K)`. -/
-private noncomputable def unramGalCharEquivClassChar {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex) :
+/-- Unconditional global CFT isomorphism between everywhere-unramified Galois characters of any
+number field `K : IntermediateField ℚ ℂ` and characters of `ClassGroup (𝓞 K)`. -/
+private noncomputable def unramGalCharEquivClassChar {K : IntermediateField ℚ ℂ} [NumberField K] :
     unramGalChars K ≃* (ClassGroup (NumberField.RingOfIntegers K) →* (↥Transcendence.qbar)ˣ) := by
   haveI : Arith.CFT.Full := ExtendedRiemannHypothesis.classFieldTheory
   refine
     { toFun := fun χ =>
-        heckeToClassChar hComplex χ.1.hecke fun v =>
-          (isUnramified_iff_hecke_unramified χ.1 v).mp (χ.2 v)
+        heckeToClassChar χ.1.hecke
+          ⟨fun v => (isUnramified_iff_hecke_unramified χ.1 v).mp (χ.2.1 v),
+           (archUnramified_iff_hecke_parity χ.1).mp χ.2.2⟩
       invFun := fun φ =>
-        ⟨(classCharToHecke φ).galois, fun v => by
-          rw [isUnramified_iff_hecke_unramified, Arith.CFT.Hecke.hecke_galois]
-          exact classCharToHecke_unramified hComplex φ v⟩
+        ⟨(classCharToHecke φ).galois,
+          ⟨fun v => by
+            rw [isUnramified_iff_hecke_unramified, Arith.CFT.Hecke.hecke_galois]
+            exact (classCharToHecke_everywhere_unramified φ).1 v,
+           (archUnramified_iff_hecke_parity (classCharToHecke φ).galois).mpr fun v => by
+            rw [Arith.CFT.Hecke.hecke_galois]
+            exact (classCharToHecke_everywhere_unramified φ).2 v⟩⟩
       left_inv := fun χ => by
         apply Subtype.ext
         dsimp only
         have hEq : classCharToHecke
-            (heckeToClassChar hComplex χ.1.hecke fun v =>
-              (isUnramified_iff_hecke_unramified χ.1 v).mp (χ.2 v)) = χ.1.hecke :=
+            (heckeToClassChar χ.1.hecke
+              ⟨fun v => (isUnramified_iff_hecke_unramified χ.1 v).mp (χ.2.1 v),
+               (archUnramified_iff_hecke_parity χ.1).mp χ.2.2⟩) = χ.1.hecke :=
           Arith.CFT.Hecke.ext fun x =>
-            heckeToClassChar_classMap hComplex χ.1.hecke
-              (fun v => (isUnramified_iff_hecke_unramified χ.1 v).mp (χ.2 v)) x
+            heckeToClassChar_classMap χ.1.hecke
+              ⟨fun v => (isUnramified_iff_hecke_unramified χ.1 v).mp (χ.2.1 v),
+               (archUnramified_iff_hecke_parity χ.1).mp χ.2.2⟩ x
         rw [hEq]
         exact Arith.CFT.GalChar.galois_hecke χ.1
       right_inv := fun φ =>
@@ -369,18 +394,18 @@ private noncomputable def unramGalCharEquivClassChar {K : IntermediateField ℚ 
         MonoidHom.ext fun c => by
           obtain ⟨x, rfl⟩ := Arith.Idele.classMap_surjective c
           apply Units.ext
-          change (heckeToClassChar hComplex (χ₁ * χ₂).1.hecke _ (Arith.Idele.classMap x) :
+          change (heckeToClassChar (χ₁ * χ₂).1.hecke _ (Arith.Idele.classMap x) :
             Transcendence.qbar) =
-            (heckeToClassChar hComplex χ₁.1.hecke _ (Arith.Idele.classMap x) :
+            (heckeToClassChar χ₁.1.hecke _ (Arith.Idele.classMap x) :
               Transcendence.qbar) *
-            (heckeToClassChar hComplex χ₂.1.hecke _ (Arith.Idele.classMap x) :
+            (heckeToClassChar χ₂.1.hecke _ (Arith.Idele.classMap x) :
               Transcendence.qbar)
           rw [heckeToClassChar_classMap, heckeToClassChar_classMap, heckeToClassChar_classMap]
           change (χ₁.1 * χ₂.1).hecke x = χ₁.1.hecke x * χ₂.1.hecke x
           rw [Arith.CFT.GalChar.hecke_mul, Arith.CFT.Hecke.mul_apply] }
 
 /-- The Hilbert class field kernel in `GK K`, defined as the intersection of the kernels of all
-everywhere-unramified Galois characters of `K`. -/
+everywhere-unramified (at finite and archimedean places) Galois characters of `K`. -/
 noncomputable def hilbertKer (K : IntermediateField ℚ ℂ) [NumberField K] :
     Subgroup (Transcendence.GK K) :=
   ⨅ χ : unramGalChars K, χ.1.ker
@@ -389,9 +414,8 @@ instance hilbertKer_normal (K : IntermediateField ℚ ℂ) [NumberField K] :
     (hilbertKer K).Normal :=
   Subgroup.normal_iInf_normal fun _ => inferInstance
 
-/-- For a totally complex number field `K`, `unramGalChars K` is finite. -/
-theorem finite_unramGalChars {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex) :
+/-- For every number field `K : IntermediateField ℚ ℂ`, `unramGalChars K` is finite. -/
+theorem finite_unramGalChars {K : IntermediateField ℚ ℂ} [NumberField K] :
     Finite (unramGalChars K) := by
   have hcard_pos :
       0 < Nat.card (ClassGroup (NumberField.RingOfIntegers K) →* (↥Transcendence.qbar)ˣ) := by
@@ -399,13 +423,13 @@ theorem finite_unramGalChars {K : IntermediateField ℚ ℂ} [NumberField K]
     exact Nat.card_pos
   have _ : Finite (ClassGroup (NumberField.RingOfIntegers K) →* (↥Transcendence.qbar)ˣ) :=
     (Nat.card_pos_iff.mp hcard_pos).2
-  exact Finite.of_equiv _ (unramGalCharEquivClassChar hComplex).symm.toEquiv
+  exact Finite.of_equiv _ (unramGalCharEquivClassChar (K := K)).symm.toEquiv
 
-/-- For a totally complex number field `K`, `hilbertKer K` is an open subgroup of `GK K`. -/
-theorem isOpen_hilbertKer {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex) :
+/-- For every number field `K : IntermediateField ℚ ℂ`, `hilbertKer K` is an open subgroup of
+`GK K`. -/
+theorem isOpen_hilbertKer {K : IntermediateField ℚ ℂ} [NumberField K] :
     IsOpen (hilbertKer K : Set (Transcendence.GK K)) := by
-  have _ : Finite (unramGalChars K) := finite_unramGalChars hComplex
+  have _ : Finite (unramGalChars K) := finite_unramGalChars
   have hset : (hilbertKer K : Set (Transcendence.GK K)) = ⋂ χ : unramGalChars K, (χ.1.ker : Set _) := by
     ext g
     simp [hilbertKer]
@@ -429,26 +453,32 @@ instance hilbertQuot_isMulCommutative (K : IntermediateField ℚ ℂ) [NumberFie
     exact (Arith.CFT.Char.mem_ker χ.1).mpr (congrArg Units.val hunit)
 
 /-- A Galois character `χ : GalChar K` vanishes on `hilbertKer K` if and only if `χ` is unramified
-at every finite place of `K`. -/
+at every finite and archimedean place of `K`. -/
 theorem hilbertKer_le_ker_iff {K : IntermediateField ℚ ℂ} [NumberField K]
     (χ : Arith.CFT.GalChar K) :
     hilbertKer K ≤ χ.ker ↔ χ ∈ unramGalChars K := by
   constructor
-  · intro hle v g hg
-    apply hle
-    unfold hilbertKer
-    rw [Subgroup.mem_iInf]
-    intro χ₀
-    exact χ₀.2 v hg
+  · intro hle
+    refine ⟨fun v g hg => ?_, fun g hg => ?_⟩
+    · apply hle
+      unfold hilbertKer
+      rw [Subgroup.mem_iInf]
+      intro χ₀
+      exact χ₀.2.1 v hg
+    · exact (Arith.CFT.Char.mem_ker χ).mp <| hle <| by
+        unfold hilbertKer
+        rw [Subgroup.mem_iInf]
+        intro χ₀
+        exact (Arith.CFT.Char.mem_ker χ₀.1).mpr (χ₀.2.2 g hg)
   · intro hχ
     exact iInf_le (fun χ₀ : unramGalChars K => χ₀.1.ker) ⟨χ, hχ⟩
 
-/-- Unconditional Artin isomorphism between the maximal unramified abelian Galois quotient
-`GK K ⧸ hilbertKer K` of a totally complex number field `K` and `ClassGroup (𝓞 K)`. -/
-theorem nonempty_hilbertQuot_mulEquiv_classGroup {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex) :
+/-- Unconditional Artin isomorphism between the maximal everywhere-unramified abelian Galois
+quotient `GK K ⧸ hilbertKer K` of any number field `K : IntermediateField ℚ ℂ` and
+`ClassGroup (𝓞 K)`. -/
+theorem nonempty_hilbertQuot_mulEquiv_classGroup {K : IntermediateField ℚ ℂ} [NumberField K] :
     Nonempty ((Transcendence.GK K ⧸ hilbertKer K) ≃* ClassGroup (NumberField.RingOfIntegers K)) := by
-  have hopen : IsOpen (hilbertKer K : Set (Transcendence.GK K)) := isOpen_hilbertKer hComplex
+  have hopen : IsOpen (hilbertKer K : Set (Transcendence.GK K)) := isOpen_hilbertKer
   have _ : DiscreteTopology (Transcendence.GK K ⧸ hilbertKer K) :=
     QuotientGroup.discreteTopology_iff.mpr hopen
   have _ : Finite (Transcendence.GK K ⧸ hilbertKer K) := finite_of_compact_of_discrete
@@ -462,7 +492,7 @@ theorem nonempty_hilbertQuot_mulEquiv_classGroup {K : IntermediateField ℚ ℂ}
       ((Transcendence.GK K ⧸ hilbertKer K) →* (↥Transcendence.qbar)ˣ) ≃*
         (ClassGroup (NumberField.RingOfIntegers K) →* (↥Transcendence.qbar)ˣ) :=
     (Arith.CFT.Char.dualEquiv hopen).trans
-      (annEquivUnram.trans (unramGalCharEquivClassChar hComplex))
+      (annEquivUnram.trans (unramGalCharEquivClassChar (K := K)))
   obtain ⟨eQ⟩ :=
     CommGroup.monoidHom_mulEquiv_of_hasEnoughRootsOfUnity
       (Transcendence.GK K ⧸ hilbertKer K) Transcendence.qbar
@@ -473,15 +503,18 @@ theorem nonempty_hilbertQuot_mulEquiv_classGroup {K : IntermediateField ℚ ℂ}
 
 /-! ### Section 4: Everywhere-unramified Galois `H`-extensions and surjection moment equivalence -/
 
-/-- Predicate that `L : IntermediateField ℚ ℂ` is an everywhere-unramified finite Galois extension
-of `K` inside `ℂ` whose Galois group `Gal(L/K)` is isomorphic to `H`. Because `K` and `L` are
-subfields of `ℂ`, two extensions are identified precisely when they are equal as subfields of `ℂ`
-(i.e., unmarked extensions without a chosen isomorphism `Gal(L/K) ≃* H`). -/
+/-- Predicate that `L : IntermediateField ℚ ℂ` is an everywhere-unramified (at all finite and
+archimedean places) finite Galois extension of `K` inside `ℂ` whose Galois group `Gal(L/K)` is
+isomorphic to `H`. Because `K` and `L` are subfields of `ℂ`, two extensions are identified
+precisely when they are equal as subfields of `ℂ` (i.e., unmarked extensions without a chosen
+isomorphism `Gal(L/K) ≃* H`). -/
 def IsUnramifiedGaloisExtIso (K : IntermediateField ℚ ℂ) [NumberField K]
     (H : Type*) [Group H] (L : IntermediateField ℚ ℂ) : Prop :=
   ∃ (_ : NumberField L) (hKL : K ≤ L) (_ : (GKrel K L).Normal),
     (∀ (v : Arith.FinPlace K) (w : Arith.FinPlace L),
       w.comap (inc hKL) = v → w.relE (inc hKL) = 1) ∧
+    (∀ (g : Transcendence.GQ) (hg : Arith.archConj g ∈ Transcendence.GK K),
+      ⟨Arith.archConj g, hg⟩ ∈ GKrel K L) ∧
     (letI := incAlg hKL; Nonempty (Gal(L/K) ≃* H))
 
 /-- Number of unmarked everywhere-unramified Galois extensions `L : IntermediateField ℚ ℂ` of `K`
@@ -497,11 +530,9 @@ noncomputable def imagQuadUnramifiedExtCount (H : Type) [CommGroup H] (d : ℤ) 
     unramifiedExtCount (imagQuadIntermediateField hd) H
   else 0
 
-/-- Exact bijection between unmarked everywhere-unramified abelian `H`-extensions of a totally
-complex number field `K` inside `ℂ` and subgroups `M ≤ GK K ⧸ hilbertKer K` with quotient
-isomorphic to `H`. -/
+/-- Exact bijection between unmarked everywhere-unramified abelian `H`-extensions of any number field
+`K` inside `ℂ` and subgroups `M ≤ GK K ⧸ hilbertKer K` with quotient isomorphic to `H`. -/
 private noncomputable def unramifiedExtEquivHilbertSubgroups {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex)
     (H : Type*) [CommGroup H] :
     {L : IntermediateField ℚ ℂ // IsUnramifiedGaloisExtIso K H L} ≃
       {M : Subgroup (Transcendence.GK K ⧸ hilbertKer K) //
@@ -509,10 +540,10 @@ private noncomputable def unramifiedExtEquivHilbertSubgroups {K : IntermediateFi
   let π : Transcendence.GK K →* Transcendence.GK K ⧸ hilbertKer K := QuotientGroup.mk' (hilbertKer K)
   have hπ_surj : Function.Surjective π := QuotientGroup.mk'_surjective (hilbertKer K)
   have hπ_ker : π.ker = hilbertKer K := QuotientGroup.ker_mk' (hilbertKer K)
-  have hopen_hilb : IsOpen (hilbertKer K : Set (Transcendence.GK K)) := isOpen_hilbertKer hComplex
+  have hopen_hilb : IsOpen (hilbertKer K : Set (Transcendence.GK K)) := isOpen_hilbertKer
   have hhilb_le : ∀ L : {L : IntermediateField ℚ ℂ // IsUnramifiedGaloisExtIso K H L},
       hilbertKer K ≤ GKrel K L.1 := by
-    intro ⟨L, hNF, hKL, hNorm, hunram, ⟨eGal⟩⟩
+    intro ⟨L, hNF, hKL, hNorm, hunram, harch, ⟨eGal⟩⟩
     let _ : NumberField L := hNF
     let _ : (GKrel K L).Normal := hNorm
     let eQuot : (Transcendence.GK K ⧸ GKrel K L) ≃* H :=
@@ -535,7 +566,9 @@ private noncomputable def unramifiedExtEquivHilbertSubgroups {K : IntermediateFi
     intro g hg
     by_contra hgU
     obtain ⟨χ, hU_ker, hχg⟩ := Arith.CFT.Char.separates hU_open hgU
-    have hχ_unram : χ ∈ unramGalChars K := fun v => (hinert v).trans hU_ker
+    have hχ_unram : χ ∈ unramGalChars K :=
+      ⟨fun v => (hinert v).trans hU_ker,
+       fun g₀ hg₀ => (Arith.CFT.Char.mem_ker χ).mp (hU_ker (harch g₀ hg₀))⟩
     have hχ_one : χ g = 1 := ((hilbertKer_le_ker_iff χ).mpr hχ_unram) hg
     exact hχg hχ_one
   have hhilb_comap : ∀ M : Subgroup (Transcendence.GK K ⧸ hilbertKer K),
@@ -570,7 +603,7 @@ private noncomputable def unramifiedExtEquivHilbertSubgroups {K : IntermediateFi
         let hNF : NumberField L.1 := L.2.choose
         let hKL : K ≤ L.1 := L.2.choose_spec.choose
         let hNorm : (GKrel K L.1).Normal := L.2.choose_spec.choose_spec.choose
-        let eGal := L.2.choose_spec.choose_spec.choose_spec.2.some
+        let eGal := L.2.choose_spec.choose_spec.choose_spec.2.2.some
         letI : NumberField L.1 := hNF
         letI : (GKrel K L.1).Normal := hNorm
         let M : Subgroup (Transcendence.GK K ⧸ hilbertKer K) := (GKrel K L.1).map π
@@ -611,7 +644,14 @@ private noncomputable def unramifiedExtEquivHilbertSubgroups {K : IntermediateFi
             unfold hilbertKer
             rw [Subgroup.mem_iInf]
             intro χ₀
-            exact χ₀.2 v hg,
+            exact χ₀.2.1 v hg,
+           fun g₀ hg₀ => by
+            rw [hGK]
+            exact hhilb_U (by
+              unfold hilbertKer
+              rw [Subgroup.mem_iInf]
+              intro χ₀
+              exact (Arith.CFT.Char.mem_ker χ₀.1).mpr (χ₀.2.2 g₀ hg₀)),
            by
             let _ : NumberField L₀ := hNF
             let _ : (GKrel K L₀).Normal := hNormL
@@ -644,21 +684,20 @@ private noncomputable def unramifiedExtEquivHilbertSubgroups {K : IntermediateFi
         rw [hex.choose_spec.2.2]
         exact Subgroup.map_comap_eq_self_of_surjective hπ_surj M.1 }
 
-/-- For every totally complex number field `K : IntermediateField ℚ ℂ` and every finite commutative
-group `H`, `surjCount (ClassGroup (𝓞 K)) H = |Aut(H)| * unramifiedExtCount K H`. -/
+/-- For every number field `K : IntermediateField ℚ ℂ` and every finite commutative group `H`,
+`surjCount (ClassGroup (𝓞 K)) H = |Aut(H)| * unramifiedExtCount K H`. -/
 theorem surjCount_classGroup_eq_aut_mul_unramifiedExtCount
     {K : IntermediateField ℚ ℂ} [NumberField K]
-    (hComplex : ∀ w : NumberField.InfinitePlace K, w.IsComplex)
     (H : Type*) [CommGroup H] [Fintype H] :
     surjCount (ClassGroup (NumberField.RingOfIntegers K)) H =
       Fintype.card (H ≃* H) * unramifiedExtCount K H := by
-  obtain ⟨eHilb⟩ := nonempty_hilbertQuot_mulEquiv_classGroup hComplex
+  obtain ⟨eHilb⟩ := nonempty_hilbertQuot_mulEquiv_classGroup (K := K)
   have _ : Finite (Transcendence.GK K ⧸ hilbertKer K) :=
     Finite.of_equiv _ eHilb.symm.toEquiv
   rw [← surjCount_congr eHilb (MulEquiv.refl H),
     surjCount_eq_aut_card_mul_card_quotientIso (Transcendence.GK K ⧸ hilbertKer K) H]
   congr 1
-  exact Nat.card_congr (unramifiedExtEquivHilbertSubgroups hComplex H).symm
+  exact Nat.card_congr (unramifiedExtEquivHilbertSubgroups H).symm
 
 /-- Exact global CFT identity for imaginary quadratic fields: for every finite commutative group `H`
 and every integer `d`, the number of surjections `Cl(𝓞_{ℚ(√d)}) →* H` equals `|Aut(H)|` times the
@@ -673,8 +712,7 @@ theorem imagQuadClassSurjCount_eq_aut_mul_unramifiedExtCount
     let _ := imagQuadField_fact hd
     let _ := imagQuadField_numberField hd
     rw [surjCount_congr (imagQuadClassGroupEquiv hd) (MulEquiv.refl H)]
-    exact surjCount_classGroup_eq_aut_mul_unramifiedExtCount
-      (imagQuadIntermediateField_isComplex hd) H
+    exact surjCount_classGroup_eq_aut_mul_unramifiedExtCount H
   · unfold imagQuadClassSurjCount imagQuadUnramifiedExtCount
     rw [dite_eq_right hd, dite_eq_right hd, mul_zero]
 

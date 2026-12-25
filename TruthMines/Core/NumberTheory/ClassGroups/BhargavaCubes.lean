@@ -26,7 +26,7 @@ without localization or non-maximality exceptions:
    `I(a₁, b₁) * I(a₂, b₂) * I(a₃, b₃) = Ideal.span {β}`.
 3. **Symmetric Hessian parametrization for `H = C₃` (Davenport–Heilbronn)**:
    When all three slices coincide with a `GaussReducedForm d`, the cube is automatically symmetric
-   (`bhargavaCube_symmetric_of_eq_slices`) and reduces to an integer quadruple `(p, q₁, r₁, s) ∈ ℤ⁴`
+   (`bhargavaCube_eq_hessian_of_eq_slices`) and reduces to an integer quadruple `(p, q₁, r₁, s) ∈ ℤ⁴`
    whose Hessian `(q₁^2 - p r₁, q₁ r₁ - p s, r₁^2 - q₁ s)` is Gauss reduced
    (`HessianReducedCubicTuple d`). For `d ∉ {-1, -3}`, `HessianReducedCubicTuple d` has cardinality
    `2 * imagQuadClassHomCount (Multiplicative (ZMod 3)) d`, separating into `2` trivial-class tuples
@@ -150,28 +150,17 @@ theorem imagQuadConjInt_involutive {d : ℤ} (hd : d < 0) :
   let _ := imagQuadField_fact hd
   intro z
   apply Subtype.ext
-  change imagQuadConj d (imagQuadConj d (z : ImagQuadField d)) = (z : ImagQuadField d)
-  ext
-  · rfl
-  · simp
+  exact star_star (z : ImagQuadField d)
 
 theorem imagQuadConjInt_mul_self_coe {d : ℤ} (hd : d < 0) :
     letI := imagQuadField_fact hd
     ∀ z : NumberField.RingOfIntegers (ImagQuadField d),
       ((z * imagQuadConjInt hd z : NumberField.RingOfIntegers (ImagQuadField d)) :
         ImagQuadField d) =
-        algebraMap ℚ (ImagQuadField d) (imagQuadNormQ d (z : ImagQuadField d)) := by
+        algebraMap ℚ (ImagQuadField d) (QuadraticAlgebra.norm (z : ImagQuadField d)) := by
   let _ := imagQuadField_fact hd
   intro z
-  change (z : ImagQuadField d) * imagQuadConj d (z : ImagQuadField d) = _
-  unfold imagQuadNormQ
-  ext
-  · simp only [MonoidHom.coe_mk, OneHom.coe_mk, QuadraticAlgebra.re_mul,
-      imagQuadConj_re, imagQuadConj_im, imagQuad_algebraMap_re]
-    ring
-  · simp only [QuadraticAlgebra.im_mul, imagQuadConj_re, imagQuadConj_im,
-      imagQuad_algebraMap_im]
-    ring
+  exact (QuadraticAlgebra.algebraMap_norm_eq_mul_star (z : ImagQuadField d)).symm
 
 theorem imagQuadConjInt_gaussThetaInt {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
     {a b c : ℤ} (hdisc : b ^ 2 - 4 * a * c = imagQuadDiscr d) :
@@ -313,7 +302,7 @@ theorem map_imagQuadConjInt_quadFormRawIdeal {d : ℤ} (hd : d < 0) (hsf : Squar
 
 /-- Whenever three positive-definite ideals `I(a_k, b_k)` (`0 < a_k`, `b_k^2 - 4 a_k c_k = Δ`)
 satisfy `I₁ * I₂ * I₃ = Ideal.span {β}`, `β * z̄ = a₁ * a₂ * a₃` in `𝓞 (ℚ(√d))`,
-`imagQuadNormQ d (β : ℚ(√d)) = a₁ * a₂ * a₃`, and `β ≠ 0`. -/
+`QuadraticAlgebra.norm (β : ℚ(√d)) = a₁ * a₂ * a₃`, and `β ≠ 0`. -/
 theorem norm_eq_of_triple_mul_eq_span {d : ℤ} (hd : d < 0) (hsf : Squarefree d)
     {a₁ b₁ c₁ a₂ b₂ c₂ a₃ b₃ c₃ : ℤ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₃ : 0 < a₃)
@@ -326,7 +315,7 @@ theorem norm_eq_of_triple_mul_eq_span {d : ℤ} (hd : d < 0) (hsf : Squarefree d
           quadFormRawIdeal hd hsf a₃ b₃ = Ideal.span {β} →
         β * imagQuadConjInt hd β =
             ((a₁ * a₂ * a₃ : ℤ) : NumberField.RingOfIntegers (ImagQuadField d)) ∧
-          imagQuadNormQ d (β : ImagQuadField d) = ((a₁ * a₂ * a₃ : ℤ) : ℚ) ∧
+          QuadraticAlgebra.norm (β : ImagQuadField d) = ((a₁ * a₂ * a₃ : ℤ) : ℚ) ∧
           β ≠ 0 := by
   let _ := imagQuadField_fact hd
   let _ := imagQuadField_numberField hd
@@ -368,17 +357,16 @@ theorem norm_eq_of_triple_mul_eq_span {d : ℤ} (hd : d < 0) (hsf : Squarefree d
     Ideal.mem_span_singleton.mp (by rw [hprod_span]; exact Ideal.subset_span rfl)
   have hdvd2 : ((nβ : ℤ) : R) ∣ ((a₁ * a₂ * a₃ : ℤ) : R) :=
     Ideal.mem_span_singleton.mp (by rw [← hprod_span]; exact Ideal.subset_span rfl)
-  have hnorm_int : ∀ m : ℤ, imagQuadNormQ d ((m : R) : ImagQuadField d) = (m : ℚ) ^ 2 := by
+  have hnorm_int : ∀ m : ℤ, QuadraticAlgebra.norm ((m : R) : ImagQuadField d) = (m : ℚ) ^ 2 := by
     intro m
-    unfold imagQuadNormQ
-    change (((m : ImagQuadField d)).re ^ 2 - (d : ℚ) * ((m : ImagQuadField d)).im ^ 2) = _
-    simp
+    change QuadraticAlgebra.norm (m : ImagQuadField d) = (m : ℚ) ^ 2
+    rw [QuadraticAlgebra.norm_intCast, sq]
   have hnat_dvd1 : (a₁ * a₂ * a₃).natAbs ^ 2 ∣ nβ ^ 2 := by
     obtain ⟨r, hr⟩ := hdvd1
     obtain ⟨nr, hnr⟩ := exists_nat_imagQuadNormQ hd hsf r
-    have h1 := congrArg (fun w : R => imagQuadNormQ d (w : ImagQuadField d)) hr
-    change imagQuadNormQ d (((nβ : ℤ) : R) : ImagQuadField d) =
-      imagQuadNormQ d ((((a₁ * a₂ * a₃ : ℤ) : R) : ImagQuadField d) * (r : ImagQuadField d)) at h1
+    have h1 := congrArg (fun w : R => QuadraticAlgebra.norm (w : ImagQuadField d)) hr
+    change QuadraticAlgebra.norm (((nβ : ℤ) : R) : ImagQuadField d) =
+      QuadraticAlgebra.norm ((((a₁ * a₂ * a₃ : ℤ) : R) : ImagQuadField d) * (r : ImagQuadField d)) at h1
     rw [map_mul, hnorm_int, hnorm_int, hnr] at h1
     have hZ : (nβ : ℤ) ^ 2 = (a₁ * a₂ * a₃) ^ 2 * (nr : ℤ) := by exact_mod_cast h1
     refine ⟨nr, ?_⟩
@@ -388,9 +376,9 @@ theorem norm_eq_of_triple_mul_eq_span {d : ℤ} (hd : d < 0) (hsf : Squarefree d
   have hnat_dvd2 : nβ ^ 2 ∣ (a₁ * a₂ * a₃).natAbs ^ 2 := by
     obtain ⟨r, hr⟩ := hdvd2
     obtain ⟨nr, hnr⟩ := exists_nat_imagQuadNormQ hd hsf r
-    have h1 := congrArg (fun w : R => imagQuadNormQ d (w : ImagQuadField d)) hr
-    change imagQuadNormQ d ((((a₁ * a₂ * a₃ : ℤ) : R) : ImagQuadField d)) =
-      imagQuadNormQ d ((((nβ : ℤ) : R) : ImagQuadField d) * (r : ImagQuadField d)) at h1
+    have h1 := congrArg (fun w : R => QuadraticAlgebra.norm (w : ImagQuadField d)) hr
+    change QuadraticAlgebra.norm ((((a₁ * a₂ * a₃ : ℤ) : R) : ImagQuadField d)) =
+      QuadraticAlgebra.norm ((((nβ : ℤ) : R) : ImagQuadField d) * (r : ImagQuadField d)) at h1
     rw [map_mul, hnorm_int, hnorm_int, hnr] at h1
     have hZ : (a₁ * a₂ * a₃) ^ 2 = (nβ : ℤ) ^ 2 * (nr : ℤ) := by exact_mod_cast h1
     refine ⟨nr, ?_⟩
@@ -748,8 +736,7 @@ theorem triple_mul_eq_span_bhargavaCubeGen {d : ℤ} (hd : d < 0) (hsf : Squaref
       · simp only [QuadraticAlgebra.im_sub, QuadraticAlgebra.im_mul,
           imagQuad_intCast_re, imagQuad_intCast_im]
         ring
-    rw [hcoe_gen]
-    unfold imagQuadNormQ
+    rw [hcoe_gen, QuadraticAlgebra.norm_def]
     have hη := four_mul_d_mul_imagQuadEta_sq d
     rw [← hΔ] at hη
     have hsyz : ((bhargavaCubeTrace A : ℚ)) ^ 2 -
@@ -758,7 +745,7 @@ theorem triple_mul_eq_span_bhargavaCubeGen {d : ℤ} (hd : d < 0) (hsf : Squaref
           ((bhargavaSlice₃ A).1 : ℚ) := by
       exact_mod_cast bhargavaCubeTrace_sq_sub_discr A
     ext
-    · simp only [MonoidHom.coe_mk, OneHom.coe_mk, imagQuad_algebraMap_re, imagQuad_intCast_re]
+    · simp only [imagQuad_algebraMap_re, imagQuad_intCast_re]
       push_cast
       nlinarith
     · simp only [imagQuad_algebraMap_im, imagQuad_intCast_im]
@@ -937,9 +924,7 @@ private theorem eight_mul_tripleGenToBhargavaCube {d : ℤ} (hd : d < 0) (hsf : 
   have hnorm_U : U ^ 2 - imagQuadDiscr d * V ^ 2 = 4 * a₁ * a₂ * a₃ := by
     have hQ : (U : ℚ) ^ 2 - (imagQuadDiscr d : ℚ) * (V : ℚ) ^ 2 =
         4 * (a₁ : ℚ) * (a₂ : ℚ) * (a₃ : ℚ) := by
-      rw [hβ_coe] at hβ_norm
-      unfold imagQuadNormQ at hβ_norm
-      simp only [MonoidHom.coe_mk, OneHom.coe_mk] at hβ_norm
+      rw [hβ_coe, QuadraticAlgebra.norm_def] at hβ_norm
       push_cast at hβ_norm
       nlinarith
     exact_mod_cast hQ

@@ -11,7 +11,7 @@ This module proves unconditionally that the number `(imagQuadRadicands X).card` 
 imaginary quadratic fields `ℚ(√d)` (`d < 0` squarefree) with `|disc(ℚ(√d))| ≤ X` satisfies the
 classical asymptotic formula
 
-`|((imagQuadRadicands X).card : ℝ) - (3 / π ^ 2) * (X : ℝ)| ≤ 16 * √(X : ℝ) + 16`
+`|((imagQuadRadicands X).card : ℝ) - (3 / π ^ 2) * (X : ℝ)| ≤ 12 * √(X : ℝ) + 8`
 
 and hence `((imagQuadRadicands X).card : ℝ) / (X : ℝ) → 3 / π ^ 2` as `X → ∞`. Consequently, for
 every finite commutative group `H`, `Tendsto (imagQuadSurjMoment H) atTop (𝓝 1)` holds if and only

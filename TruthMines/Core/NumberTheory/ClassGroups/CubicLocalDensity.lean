@@ -16,7 +16,7 @@ congruence conditions:
    discriminants `-D < 0` (`(-D) % 4 ∈ {0, 1}`, `(-D) % 16 ∉ {0, 4}`, and `(l : ℤ) ^ 2 ∤ D` for all
    odd primes `l ≥ 3`), constructs the finite set `posHessianFundFinset X` of positive-`p`
    Hessian-reduced integer quadruples `(p, q₁, r₁, s) ∈ ℤ⁴` with fundamental discriminant and
-   `0 < D ≤ X`, and proves `abs_sum_surjCount_zmod_three_sub_card_le` bounding the difference
+   `0 < D ≤ X`, and proves `exists_const_abs_sum_surjCount_zmod_three_sub_card_le` bounding the difference
    between `∑_{d ∈ imagQuadRadicands X} imagQuadClassSurjCount C₃ d` and `(posHessianFundFinset X).card`
    by an absolute constant independent of `X` (accounting only for `d ∈ {-1, -3}`).
 2. **Exact local prime densities and CRT product** (`Section 2`):

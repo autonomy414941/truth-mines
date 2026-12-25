@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Polynomial.RingDivision
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import TruthMines.Core.NumberTheory.ClassGroups.CubicSquarefulTail
 
 /-!
@@ -14,7 +15,7 @@ This module completes the uniform squareful-discriminant tail bound for binary c
    `c/l` to prove `#(typeIFinset l X) ≤ 6 * X^{7/4} / l^3 + 6 * X^{5/4} / l^2`.
 2. **`SL₂(ℤ)` covariance, general Gauss reduction, and `≤ 9` orbit bound**:
    - `actCubicMat` and `actQuadMat` covariance for arbitrary `2 × 2` integer matrices,
-   - `SL2Z` group operations, constructive Gauss reduction `exists_sl2z_gauss_reduced`,
+   - `SL(2, ℤ)` (`Matrix.SpecialLinearGroup (Fin 2) ℤ`) covariance and constructive Gauss reduction `exists_sl2z_gauss_reduced`,
    - `genReducedCubicFinset Y` (`p > 0`, `p < 0`, `p = 0`) with `#(genReducedCubicFinset Y) ≤ C * Y`,
    - `card_sl2z_orbit_posHessianBox_le` (`≤ 9` reduced representatives per `SL₂(ℤ)`-orbit).
 3. **8-line Davenport Type-II reduction** (`card_typeII_le`): maps every Type-II tuple for an odd
@@ -33,6 +34,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.ClassGroups
 
 open Polynomial
+open scoped MatrixGroups
 
 /-! ### Part 1: Type-I Finset and large-prime Type-I bound -/
 
@@ -495,111 +497,82 @@ theorem hessianAbsDiscr_actCubicMat (u v w z : ℤ) (t : ℤ × ℤ × ℤ × �
           (4 * (hessianForm t).1 * (hessianForm t).2.2 - (hessianForm t).2.1 ^ 2) := by
         rw [hq]; ring
 
-/-- Concrete `SL₂(ℤ)` matrices `((u, v), (w, z))` with `u * z - v * w = 1`. -/
-@[ext]
-structure SL2Z where
-  u : ℤ
-  v : ℤ
-  w : ℤ
-  z : ℤ
-  det_eq : u * z - v * w = 1
-deriving DecidableEq
+private theorem sl2z_det_eq (g : SL(2, ℤ)) :
+    g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
+  have h := g.2
+  rwa [Matrix.det_fin_two] at h
 
-def SL2Z.id : SL2Z := ⟨1, 0, 0, 1, by ring⟩
+private def sl2zLower (k : ℤ) : SL(2, ℤ) :=
+  ⟨!![1, 0; k, 1], by simp [Matrix.det_fin_two_of]⟩
 
-def SL2Z.mul (g₁ g₂ : SL2Z) : SL2Z :=
-  ⟨g₁.u * g₂.u + g₁.v * g₂.w, g₁.u * g₂.v + g₁.v * g₂.z,
-   g₁.w * g₂.u + g₁.z * g₂.w, g₁.w * g₂.v + g₁.z * g₂.z, by
-    calc (g₁.u * g₂.u + g₁.v * g₂.w) * (g₁.w * g₂.v + g₁.z * g₂.z) -
-          (g₁.u * g₂.v + g₁.v * g₂.z) * (g₁.w * g₂.u + g₁.z * g₂.w)
-        = (g₁.u * g₁.z - g₁.v * g₁.w) * (g₂.u * g₂.z - g₂.v * g₂.w) := by ring
-      _ = 1 := by rw [g₁.det_eq, g₂.det_eq]; ring⟩
+def actCubic (g : SL(2, ℤ)) (t : ℤ × ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ × ℤ :=
+  actCubicMat (g.1 0 0) (g.1 0 1) (g.1 1 0) (g.1 1 1) t
 
-def SL2Z.inv (g : SL2Z) : SL2Z :=
-  ⟨g.z, -g.v, -g.w, g.u, by have := g.det_eq; linarith⟩
+def actQuad (g : SL(2, ℤ)) (q : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
+  actQuadMat (g.1 0 0) (g.1 0 1) (g.1 1 0) (g.1 1 1) q
 
-def SL2Z.S : SL2Z := ⟨0, -1, 1, 0, by ring⟩
+theorem actCubic_one (t : ℤ × ℤ × ℤ × ℤ) : actCubic 1 t = t := by
+  unfold actCubic
+  simpa using actCubicMat_id t
 
-def SL2Z.T_upper (k : ℤ) : SL2Z := ⟨1, k, 0, 1, by ring⟩
+theorem actQuad_one (q : ℤ × ℤ × ℤ) : actQuad 1 q = q := by
+  unfold actQuad
+  simpa using actQuadMat_id q
 
-def SL2Z.T_lower (k : ℤ) : SL2Z := ⟨1, 0, k, 1, by ring⟩
+theorem actCubic_mul (g₁ g₂ : SL(2, ℤ)) (t : ℤ × ℤ × ℤ × ℤ) :
+    actCubic (g₁ * g₂) t = actCubic g₂ (actCubic g₁ t) := by
+  unfold actCubic
+  rw [actCubicMat_comp]
+  simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-def actCubic (g : SL2Z) (t : ℤ × ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ × ℤ :=
-  actCubicMat g.u g.v g.w g.z t
+theorem actQuad_mul (g₁ g₂ : SL(2, ℤ)) (q : ℤ × ℤ × ℤ) :
+    actQuad (g₁ * g₂) q = actQuad g₂ (actQuad g₁ q) := by
+  unfold actQuad
+  rw [actQuadMat_comp]
+  simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-def actQuad (g : SL2Z) (q : ℤ × ℤ × ℤ) : ℤ × ℤ × ℤ :=
-  actQuadMat g.u g.v g.w g.z q
+theorem actCubic_inv_cancel (g : SL(2, ℤ)) (t : ℤ × ℤ × ℤ × ℤ) :
+    actCubic g⁻¹ (actCubic g t) = t := by
+  rw [← actCubic_mul, mul_inv_cancel, actCubic_one]
 
-theorem actCubic_id (t : ℤ × ℤ × ℤ × ℤ) : actCubic SL2Z.id t = t :=
-  actCubicMat_id t
+theorem actCubic_inv_left (g : SL(2, ℤ)) (t : ℤ × ℤ × ℤ × ℤ) :
+    actCubic g (actCubic g⁻¹ t) = t := by
+  rw [← actCubic_mul, inv_mul_cancel, actCubic_one]
 
-theorem actQuad_id (q : ℤ × ℤ × ℤ) : actQuad SL2Z.id q = q :=
-  actQuadMat_id q
+theorem actQuad_inv_cancel (g : SL(2, ℤ)) (q : ℤ × ℤ × ℤ) :
+    actQuad g⁻¹ (actQuad g q) = q := by
+  rw [← actQuad_mul, mul_inv_cancel, actQuad_one]
 
-theorem actCubic_mul (g₁ g₂ : SL2Z) (t : ℤ × ℤ × ℤ × ℤ) :
-    actCubic (g₁.mul g₂) t = actCubic g₂ (actCubic g₁ t) :=
-  (actCubicMat_comp g₁.u g₁.v g₁.w g₁.z g₂.u g₂.v g₂.w g₂.z t).symm
-
-theorem actQuad_mul (g₁ g₂ : SL2Z) (q : ℤ × ℤ × ℤ) :
-    actQuad (g₁.mul g₂) q = actQuad g₂ (actQuad g₁ q) :=
-  (actQuadMat_comp g₁.u g₁.v g₁.w g₁.z g₂.u g₂.v g₂.w g₂.z q).symm
-
-theorem mul_inv_sl2z (g : SL2Z) : g.mul g.inv = SL2Z.id := by
-  cases g with
-  | mk u v w z hdet =>
-    unfold SL2Z.mul SL2Z.inv SL2Z.id
-    dsimp only
-    congr 1 <;> linarith
-
-theorem inv_mul_sl2z (g : SL2Z) : g.inv.mul g = SL2Z.id := by
-  cases g with
-  | mk u v w z hdet =>
-    unfold SL2Z.mul SL2Z.inv SL2Z.id
-    dsimp only
-    congr 1 <;> linarith
-
-theorem actCubic_inv_cancel (g : SL2Z) (t : ℤ × ℤ × ℤ × ℤ) :
-    actCubic g.inv (actCubic g t) = t := by
-  rw [← actCubic_mul, mul_inv_sl2z, actCubic_id]
-
-theorem actCubic_inv_left (g : SL2Z) (t : ℤ × ℤ × ℤ × ℤ) :
-    actCubic g (actCubic g.inv t) = t := by
-  rw [← actCubic_mul, inv_mul_sl2z, actCubic_id]
-
-theorem actQuad_inv_cancel (g : SL2Z) (q : ℤ × ℤ × ℤ) :
-    actQuad g.inv (actQuad g q) = q := by
-  rw [← actQuad_mul, mul_inv_sl2z, actQuad_id]
-
-theorem hessianForm_actCubic (g : SL2Z) (t : ℤ × ℤ × ℤ × ℤ) :
+theorem hessianForm_actCubic (g : SL(2, ℤ)) (t : ℤ × ℤ × ℤ × ℤ) :
     hessianForm (actCubic g t) = actQuad g (hessianForm t) := by
   unfold actCubic actQuad
-  rw [hessianForm_actCubicMat, g.det_eq]
+  rw [hessianForm_actCubicMat, sl2z_det_eq g]
   simp
 
-theorem hessianAbsDiscr_actCubic (g : SL2Z) (t : ℤ × ℤ × ℤ × ℤ) :
+theorem hessianAbsDiscr_actCubic (g : SL(2, ℤ)) (t : ℤ × ℤ × ℤ × ℤ) :
     hessianAbsDiscr (actCubic g t) = hessianAbsDiscr t := by
   unfold actCubic
-  rw [hessianAbsDiscr_actCubicMat, g.det_eq]
+  rw [hessianAbsDiscr_actCubicMat, sl2z_det_eq g]
   simp
 
-theorem quadDiscr_actQuad (g : SL2Z) (q : ℤ × ℤ × ℤ) :
+theorem quadDiscr_actQuad (g : SL(2, ℤ)) (q : ℤ × ℤ × ℤ) :
     4 * (actQuad g q).1 * (actQuad g q).2.2 - (actQuad g q).2.1 ^ 2 =
       4 * q.1 * q.2.2 - q.2.1 ^ 2 := by
   unfold actQuad
-  rw [quadDiscr_actQuadMat, g.det_eq]
+  rw [quadDiscr_actQuadMat, sl2z_det_eq g]
   simp
 
 /-- Constructive `SL₂(ℤ)` Gauss reduction for any positive-definite integer binary quadratic form
 `q = (a, b, c)` (`0 < a`, `0 < 4 a c - b^2`). -/
 theorem exists_sl2z_gauss_reduced (q : ℤ × ℤ × ℤ)
     (ha : 0 < q.1) (hD : 0 < 4 * q.1 * q.2.2 - q.2.1 ^ 2) :
-    ∃ g : SL2Z,
+    ∃ g : SL(2, ℤ),
       let q' := actQuad g q
       0 < q'.1 ∧ q'.1 ≤ q'.2.2 ∧ -q'.1 < q'.2.1 ∧ q'.2.1 ≤ q'.1 ∧
         (q'.1 = q'.2.2 → 0 ≤ q'.2.1) := by
   suffices h : ∀ n : ℕ, ∀ q : ℤ × ℤ × ℤ, q.1.toNat = n → 0 < q.1 →
       0 < 4 * q.1 * q.2.2 - q.2.1 ^ 2 →
-      ∃ g : SL2Z,
+      ∃ g : SL(2, ℤ),
         let q' := actQuad g q
         0 < q'.1 ∧ q'.1 ≤ q'.2.2 ∧ -q'.1 < q'.2.1 ∧ q'.2.1 ≤ q'.1 ∧
           (q'.1 = q'.2.2 → 0 ≤ q'.2.1) from
@@ -615,12 +588,13 @@ theorem exists_sl2z_gauss_reduced (q : ℤ × ℤ × ℤ)
     have hdiv_mod : (2 * a) * m + r = b + a - 1 := Int.mul_ediv_add_emod (b + a - 1) (2 * a)
     have hr_nn : 0 ≤ r := Int.emod_nonneg _ h2a_pos.ne'
     have hr_lt : r < 2 * a := Int.emod_lt_of_pos _ h2a_pos
-    let gT := SL2Z.T_upper (-m)
+    let gT : SL(2, ℤ) := ModularGroup.T ^ (-m)
     let q₁ := actQuad gT (a, b, c)
-    have hq₁_a : q₁.1 = a := by dsimp [q₁, actQuad, actQuadMat, gT, SL2Z.T_upper]; ring
+    have hq₁_a : q₁.1 = a := by
+      simp [q₁, actQuad, actQuadMat, gT, ModularGroup.coe_T_zpow]
     have hq₁_b : q₁.2.1 = r - a + 1 := by
       have : q₁.2.1 = b + 2 * a * (-m) := by
-        dsimp [q₁, actQuad, actQuadMat, gT, SL2Z.T_upper]; ring
+        simp [q₁, actQuad, actQuadMat, gT, ModularGroup.coe_T_zpow]; ring
       linarith
     have hb₁_lo : -a < q₁.2.1 := by linarith
     have hb₁_hi : q₁.2.1 ≤ a := by linarith
@@ -631,13 +605,14 @@ theorem exists_sl2z_gauss_reduced (q : ℤ × ℤ × ℤ)
       nlinarith [sq_nonneg q₁.2.1]
     by_cases hca : q₁.2.2 < a
     · -- Apply `S` to swap `(a, c₁)` into `(c₁, a)` with `0 < c₁ < a`
-      let q₂ := actQuad SL2Z.S q₁
-      have hq₂_a : q₂.1 = q₁.2.2 := by dsimp [q₂, actQuad, actQuadMat, SL2Z.S]; ring
+      let q₂ := actQuad ModularGroup.S q₁
+      have hq₂_a : q₂.1 = q₁.2.2 := by
+        simp [q₂, actQuad, actQuadMat, ModularGroup.S]
       have hlt_nat : q₂.1.toNat < a.toNat := by rw [hq₂_a]; omega
       have hD₂ : 0 < 4 * q₂.1 * q₂.2.2 - q₂.2.1 ^ 2 := by
         rw [quadDiscr_actQuad]; exact hD₁
       obtain ⟨g', hg'⟩ := ih q₂.1.toNat hlt_nat q₂ rfl (by rw [hq₂_a]; exact hc₁_pos) hD₂
-      refine ⟨(gT.mul SL2Z.S).mul g', ?_⟩
+      refine ⟨(gT * ModularGroup.S) * g', ?_⟩
       dsimp only at hg' ⊢
       rwa [actQuad_mul, actQuad_mul]
     · push Not at hca
@@ -651,15 +626,15 @@ theorem exists_sl2z_gauss_reduced (q : ℤ × ℤ × ℤ)
           exact ⟨ha, hca, hb₁_lo, hb₁_hi, fun _ => hb0⟩
         · -- `a = c₁` and `-a < b₁ < 0`: applying `S` sends `(a, b₁, a)` to `(a, -b₁, a)`
           push Not at hb0
-          refine ⟨gT.mul SL2Z.S, ?_⟩
+          refine ⟨gT * ModularGroup.S, ?_⟩
           dsimp only
           rw [actQuad_mul]
-          have hs_a : (actQuad SL2Z.S q₁).1 = a := by
-            dsimp [actQuad, actQuadMat, SL2Z.S]; linarith
-          have hs_b : (actQuad SL2Z.S q₁).2.1 = -q₁.2.1 := by
-            dsimp [actQuad, actQuadMat, SL2Z.S]; ring
-          have hs_c : (actQuad SL2Z.S q₁).2.2 = a := by
-            dsimp [actQuad, actQuadMat, SL2Z.S]; linarith [hq₁_a]
+          have hs_a : (actQuad ModularGroup.S q₁).1 = a := by
+            simp [actQuad, actQuadMat, ModularGroup.S]; linarith
+          have hs_b : (actQuad ModularGroup.S q₁).2.1 = -q₁.2.1 := by
+            simp [actQuad, actQuadMat, ModularGroup.S]
+          have hs_c : (actQuad ModularGroup.S q₁).2.2 = a := by
+            simp [actQuad, actQuadMat, ModularGroup.S]; linarith [hq₁_a]
           rw [hs_a, hs_b, hs_c]
           refine ⟨ha, le_rfl, by linarith, by linarith, fun _ => by linarith⟩
       · refine ⟨gT, ?_⟩
@@ -1048,7 +1023,7 @@ theorem card_genReducedCubicFinset_le (Y : ℕ) :
 forms intersects `posHessianBoxFinset X` in at most `9` tuples. -/
 theorem card_sl2z_orbit_posHessianBox_le (X : ℕ) (t₀ : ℤ × ℤ × ℤ × ℤ)
     (Orb : Finset (ℤ × ℤ × ℤ × ℤ)) (hsub : Orb ⊆ posHessianBoxFinset X)
-    (horb : ∀ t ∈ Orb, ∃ g : SL2Z, actCubic g t₀ = t) :
+    (horb : ∀ t ∈ Orb, ∃ g : SL(2, ℤ), actCubic g t₀ = t) :
     Orb.card ≤ 9 := by
   classical
   by_cases hne : Orb.Nonempty
@@ -1057,16 +1032,16 @@ theorem card_sl2z_orbit_posHessianBox_le (X : ℕ) (t₀ : ℤ × ℤ × ℤ × 
     have ht₁B : t₁_raw ∈ posHessianBoxFinset X := hsub ht₁_mem
     obtain ⟨g₁, rfl⟩ := horb t₁_raw ht₁_mem
     set t₁ := actCubic g₁ t₀
-    have htrans : ∀ t ∈ Orb, ∃ g : SL2Z, actCubic g t₁ = t := by
+    have htrans : ∀ t ∈ Orb, ∃ g : SL(2, ℤ), actCubic g t₁ = t := by
       intro t ht
       obtain ⟨g₂, rfl⟩ := horb t ht
-      refine ⟨g₁.inv.mul g₂, ?_⟩
+      refine ⟨g₁⁻¹ * g₂, ?_⟩
       rw [actCubic_mul, actCubic_inv_cancel]
-    let gOf : (t : ℤ × ℤ × ℤ × ℤ) → t ∈ Orb → SL2Z := fun t ht => Classical.choose (htrans t ht)
+    let gOf : (t : ℤ × ℤ × ℤ × ℤ) → t ∈ Orb → SL(2, ℤ) := fun t ht => Classical.choose (htrans t ht)
     have hgOf_spec : ∀ t (ht : t ∈ Orb), actCubic (gOf t ht) t₁ = t :=
       fun t ht => Classical.choose_spec (htrans t ht)
     let colOf : ℤ × ℤ × ℤ × ℤ → ℤ × ℤ := fun t =>
-      if ht : t ∈ Orb then ((gOf t ht).u, (gOf t ht).w) else (0, 0)
+      if ht : t ∈ Orb then ((gOf t ht).1 0 0, (gOf t ht).1 1 0) else (0, 0)
     -- 1. Every `t ∈ Orb` maps into `{-1, 0, 1} × {-1, 0, 1}`
     have hcol_mem : Orb.image colOf ⊆ Finset.Icc (-1 : ℤ) 1 ×ˢ Finset.Icc (-1 : ℤ) 1 := by
       intro uw huw
@@ -1085,37 +1060,39 @@ theorem card_sl2z_orbit_posHessianBox_le (X : ℕ) (t₀ : ℤ × ℤ × ℤ × 
       have hb₁_lo : -a₁ < b₁ := hr₁.2.2.2.1
       have hb₁_hi : b₁ ≤ a₁ := hr₁.2.2.2.2.1
       have h3a₁ : 3 * a₁ ^ 2 ≤ 4 * a₁ * c₁ - b₁ ^ 2 := three_mul_a_sq_le_hessianAbsDiscr hr₁
-      have ha₂_eq : (hessianForm t₂).1 = a₁ * g.u ^ 2 + b₁ * g.u * g.w + c₁ * g.w ^ 2 := by
+      have ha₂_eq : (hessianForm t₂).1 =
+          a₁ * (g.1 0 0) ^ 2 + b₁ * (g.1 0 0) * (g.1 1 0) + c₁ * (g.1 1 0) ^ 2 := by
         rw [← hg_eq, hessianForm_actCubic]; rfl
       have hid : 4 * a₁ * (hessianForm t₂).1 =
-          (2 * a₁ * g.u + b₁ * g.w) ^ 2 + (4 * a₁ * c₁ - b₁ ^ 2) * g.w ^ 2 := by
+          (2 * a₁ * (g.1 0 0) + b₁ * (g.1 1 0)) ^ 2 + (4 * a₁ * c₁ - b₁ ^ 2) * (g.1 1 0) ^ 2 := by
         rw [ha₂_eq]; ring
-      have hineq : (2 * a₁ * g.u + b₁ * g.w) ^ 2 + 3 * a₁ ^ 2 * g.w ^ 2 ≤ 4 * a₁ ^ 2 := by
-        have h1 : (3 * a₁ ^ 2) * g.w ^ 2 ≤ (4 * a₁ * c₁ - b₁ ^ 2) * g.w ^ 2 :=
+      have hineq : (2 * a₁ * (g.1 0 0) + b₁ * (g.1 1 0)) ^ 2 +
+          3 * a₁ ^ 2 * (g.1 1 0) ^ 2 ≤ 4 * a₁ ^ 2 := by
+        have h1 : (3 * a₁ ^ 2) * (g.1 1 0) ^ 2 ≤ (4 * a₁ * c₁ - b₁ ^ 2) * (g.1 1 0) ^ 2 :=
           mul_le_mul_of_nonneg_right h3a₁ (sq_nonneg _)
         have h2 : 4 * a₁ * (hessianForm t₂).1 ≤ 4 * a₁ ^ 2 := by nlinarith
         linarith
-      have hw_sq : g.w ^ 2 ≤ 1 := by
-        have : 3 * g.w ^ 2 ≤ 4 := by
-          have : a₁ ^ 2 * (3 * g.w ^ 2) ≤ a₁ ^ 2 * 4 := by
-            nlinarith [sq_nonneg (2 * a₁ * g.u + b₁ * g.w)]
+      have hw_sq : (g.1 1 0) ^ 2 ≤ 1 := by
+        have : 3 * (g.1 1 0) ^ 2 ≤ 4 := by
+          have : a₁ ^ 2 * (3 * (g.1 1 0) ^ 2) ≤ a₁ ^ 2 * 4 := by
+            nlinarith [sq_nonneg (2 * a₁ * (g.1 0 0) + b₁ * (g.1 1 0))]
           exact le_of_mul_le_mul_left this (by positivity)
         nlinarith
-      have hw_bounds : -1 ≤ g.w ∧ g.w ≤ 1 := abs_le_of_sq_le_sq' (by linarith) zero_le_one
-      have hu_bounds : -1 ≤ g.u ∧ g.u ≤ 1 := by
-        have hw_cases : g.w = -1 ∨ g.w = 0 ∨ g.w = 1 := by omega
+      have hw_bounds : -1 ≤ g.1 1 0 ∧ g.1 1 0 ≤ 1 := abs_le_of_sq_le_sq' (by linarith) zero_le_one
+      have hu_bounds : -1 ≤ g.1 0 0 ∧ g.1 0 0 ≤ 1 := by
+        have hw_cases : g.1 1 0 = -1 ∨ g.1 1 0 = 0 ∨ g.1 1 0 = 1 := by omega
         rcases hw_cases with hw1 | hw0 | hw1
         · rw [hw1] at hineq
-          have hsq : (2 * a₁ * g.u - b₁) ^ 2 ≤ a₁ ^ 2 := by nlinarith
+          have hsq : (2 * a₁ * (g.1 0 0) - b₁) ^ 2 ≤ a₁ ^ 2 := by nlinarith
           have habs := abs_le_of_sq_le_sq' hsq (by omega)
           constructor <;> nlinarith
         · rw [hw0] at hineq
-          have hsq : g.u ^ 2 ≤ 1 := by
-            have : (4 * a₁ ^ 2) * g.u ^ 2 ≤ (4 * a₁ ^ 2) * 1 := by nlinarith
+          have hsq : (g.1 0 0) ^ 2 ≤ 1 := by
+            have : (4 * a₁ ^ 2) * (g.1 0 0) ^ 2 ≤ (4 * a₁ ^ 2) * 1 := by nlinarith
             exact le_of_mul_le_mul_left this (by positivity)
           exact abs_le_of_sq_le_sq' (by linarith) zero_le_one
         · rw [hw1] at hineq
-          have hsq : (2 * a₁ * g.u + b₁) ^ 2 ≤ a₁ ^ 2 := by nlinarith
+          have hsq : (2 * a₁ * (g.1 0 0) + b₁) ^ 2 ≤ a₁ ^ 2 := by nlinarith
           have habs := abs_le_of_sq_le_sq' hsq (by omega)
           constructor <;> nlinarith
       simp only [Finset.mem_product, Finset.mem_Icc]
@@ -1129,21 +1106,26 @@ theorem card_sl2z_orbit_posHessianBox_le (X : ℕ) (t₀ : ℤ × ℤ × ℤ × 
       simp only [ht₂, ht₂', ↓reduceDIte] at hcol
       set g := gOf t₂ ht₂
       set g' := gOf t₂' ht₂'
-      have hu_eq : g.u = g'.u := congr_arg Prod.fst hcol
-      have hw_eq : g.w = g'.w := congr_arg Prod.snd hcol
-      let k : ℤ := g.z * g'.v - g.v * g'.z
-      have hmul_T : g.inv.mul g' = SL2Z.T_upper k := by
-        have hd1 := g.det_eq
-        have hd2 := g'.det_eq
+      have hu_eq : g.1 0 0 = g'.1 0 0 := congr_arg Prod.fst hcol
+      have hw_eq : g.1 1 0 = g'.1 1 0 := congr_arg Prod.snd hcol
+      let k : ℤ := g.1 1 1 * g'.1 0 1 - g.1 0 1 * g'.1 1 1
+      have hmul_T : g⁻¹ * g' = ModularGroup.T ^ k := by
+        have hd1 := sl2z_det_eq g
+        have hd2 := sl2z_det_eq g'
         rw [← hu_eq, ← hw_eq] at hd2
-        ext <;> dsimp [SL2Z.mul, SL2Z.inv, SL2Z.T_upper, k] <;>
+        apply Subtype.ext
+        rw [ModularGroup.coe_T_zpow, Matrix.SpecialLinearGroup.coe_mul,
+          Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
+        ext i j
+        fin_cases i <;> fin_cases j <;>
+          simp [Matrix.mul_apply, Fin.sum_univ_two, k] <;>
           (try rw [← hu_eq]) <;> (try rw [← hw_eq]) <;> linarith
-      have ht₂_eq : t₂' = actCubic (SL2Z.T_upper k) t₂ := by
+      have ht₂_eq : t₂' = actCubic (ModularGroup.T ^ k) t₂ := by
         calc t₂' = actCubic g' t₁ := (hgOf_spec t₂' ht₂').symm
-          _ = actCubic g' (actCubic g.inv t₂) := by
+          _ = actCubic g' (actCubic g⁻¹ t₂) := by
               rw [← hgOf_spec t₂ ht₂, actCubic_inv_cancel]
-          _ = actCubic (g.inv.mul g') t₂ := (actCubic_mul g.inv g' t₂).symm
-          _ = actCubic (SL2Z.T_upper k) t₂ := by rw [hmul_T]
+          _ = actCubic (g⁻¹ * g') t₂ := (actCubic_mul g⁻¹ g' t₂).symm
+          _ = actCubic (ModularGroup.T ^ k) t₂ := by rw [hmul_T]
       have hr₂ := (mem_posHessianBoxFinset_iff X t₂).mp (hsub ht₂) |>.1
       have hr₂' := (mem_posHessianBoxFinset_iff X t₂').mp (hsub ht₂') |>.1
       set a₂ := (hessianForm t₂).1
@@ -1151,18 +1133,18 @@ theorem card_sl2z_orbit_posHessianBox_le (X : ℕ) (t₀ : ℤ × ℤ × ℤ × 
       have ha₂_pos : 1 ≤ a₂ := hr₂.2.1
       have hb₂_bounds : -a₂ < b₂ ∧ b₂ ≤ a₂ := ⟨hr₂.2.2.2.1, hr₂.2.2.2.2.1⟩
       have ha₂'_eq : (hessianForm t₂').1 = a₂ := by
-        rw [ht₂_eq, hessianForm_actCubic]; dsimp [actQuad, actQuadMat, SL2Z.T_upper]; ring
+        rw [ht₂_eq, hessianForm_actCubic]
+        simp [actQuad, actQuadMat, ModularGroup.coe_T_zpow, a₂]
       have hb₂'_eq : (hessianForm t₂').2.1 = b₂ + 2 * a₂ * k := by
-        rw [ht₂_eq, hessianForm_actCubic]; dsimp [actQuad, actQuadMat, SL2Z.T_upper]; ring
+        rw [ht₂_eq, hessianForm_actCubic]
+        simp [actQuad, actQuadMat, ModularGroup.coe_T_zpow, a₂, b₂]; ring
       have hb₂'_bounds : -a₂ < b₂ + 2 * a₂ * k ∧ b₂ + 2 * a₂ * k ≤ a₂ := by
         have h1 := hr₂'.2.2.2.1
         have h2 := hr₂'.2.2.2.2.1
         rw [ha₂'_eq, hb₂'_eq] at h1 h2
         exact ⟨h1, h2⟩
       have hk0 : k = 0 := by nlinarith
-      rw [ht₂_eq, hk0]
-      have hT0 : SL2Z.T_upper 0 = SL2Z.id := rfl
-      rw [hT0, actCubic_id]
+      rw [ht₂_eq, hk0, zpow_zero, actCubic_one]
     calc Orb.card = (Orb.image colOf).card := (Finset.card_image_of_injOn hinj).symm
       _ ≤ (Finset.Icc (-1 : ℤ) 1 ×ˢ Finset.Icc (-1 : ℤ) 1).card := Finset.card_le_card hcol_mem
       _ = 9 := by rw [Finset.card_product, Int.card_Icc]; norm_num
@@ -1379,14 +1361,14 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
         ¬ ((l : ℤ) ∣ (hessianForm r).1 ∧ (l : ℤ) ∣ (hessianForm r).2.1 ∧
            (l : ℤ) ∣ (hessianForm r).2.2)),
       ∃ c ∈ validCosets l r,
-        ∃ g : SL2Z, actCubic g (cosetCandidate l r c) = t := by
+        ∃ g : SL(2, ℤ), actCubic g (cosetCandidate l r c) = t := by
   obtain ⟨htB, hl2_D, hnot_typeI⟩ := Finset.mem_filter.mp ht
   obtain ⟨hred, hD_le⟩ := (mem_posHessianBoxFinset_iff X t).mp htB
   have hlZ_prime : Prime (l : ℤ) := Nat.prime_iff_prime_int.mp hl
   have hlZ_pos : (0 : ℤ) < (l : ℤ) := by have := hl.pos; omega
   have hlZ_ne : (l : ℤ) ≠ 0 := hlZ_pos.ne'
-  -- Step 1: pick `g₀ ∈ {id, S}` so `C₀ = (hessianForm (actCubic g₀ t)).2.2 > 0` and `¬ (l ∣ C₀)`
-  have hg₀_exists : ∃ g₀ : SL2Z,
+  -- Step 1: pick `g₀ ∈ {1, S}` so `C₀ = (hessianForm (actCubic g₀ t)).2.2 > 0` and `¬ (l ∣ C₀)`
+  have hg₀_exists : ∃ g₀ : SL(2, ℤ),
       0 < (hessianForm (actCubic g₀ t)).2.2 ∧
       ¬ ((l : ℤ) ∣ (hessianForm (actCubic g₀ t)).2.2) := by
     by_cases hlc : (l : ℤ) ∣ (hessianForm t).2.2
@@ -1404,13 +1386,13 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
             unfold hessianAbsDiscr; ring
           rw [this]; exact dvd_sub h4ac hl2_D
         exact hlZ_prime.dvd_of_dvd_pow (dvd_trans (dvd_pow_self _ (by norm_num)) hb2)
-      refine ⟨SL2Z.S, ?_⟩
-      have hc_eq : (hessianForm (actCubic SL2Z.S t)).2.2 = (hessianForm t).1 := by
-        rw [hessianForm_actCubic]; dsimp [actQuad, actQuadMat, SL2Z.S]; ring
+      refine ⟨ModularGroup.S, ?_⟩
+      have hc_eq : (hessianForm (actCubic ModularGroup.S t)).2.2 = (hessianForm t).1 := by
+        rw [hessianForm_actCubic]; simp [actQuad, actQuadMat, ModularGroup.S]
       rw [hc_eq]
       exact ⟨hred.2.1, hnla⟩
-    · refine ⟨SL2Z.id, ?_⟩
-      rw [actCubic_id]
+    · refine ⟨1, ?_⟩
+      rw [actCubic_one]
       exact ⟨lt_of_lt_of_le hred.2.1 hred.2.2.1, hlc⟩
   obtain ⟨g₀, hC₀_pos, hC₀_ndvd⟩ := hg₀_exists
   set t₀ := actCubic g₀ t
@@ -1434,14 +1416,14 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
   have hcop_C₀_l2 : IsCoprime C₀ ((l : ℤ) ^ 2) := hcop_C₀_l.pow_right
   obtain ⟨u₀, v₀, huv₀⟩ := hcop_2C₀_l2
   let k : ℤ := -B₀ * u₀
-  let g₁ := g₀.mul (SL2Z.T_lower k)
+  let g₁ : SL(2, ℤ) := g₀ * sl2zLower k
   let t₁ := actCubic g₁ t
-  have ht₁_eq : t₁ = actCubic (SL2Z.T_lower k) t₀ := actCubic_mul g₀ (SL2Z.T_lower k) t
+  have ht₁_eq : t₁ = actCubic (sl2zLower k) t₀ := actCubic_mul g₀ (sl2zLower k) t
   have hC₁_eq : (hessianForm t₁).2.2 = C₀ := by
-    rw [ht₁_eq, hessianForm_actCubic]; dsimp [actQuad, actQuadMat, SL2Z.T_lower, C₀]; ring
+    rw [ht₁_eq, hessianForm_actCubic]; simp [actQuad, actQuadMat, sl2zLower, C₀]
   have hB₁_dvd : (l : ℤ) ^ 2 ∣ (hessianForm t₁).2.1 := by
     have hBeq : (hessianForm t₁).2.1 = B₀ + 2 * C₀ * k := by
-      rw [ht₁_eq, hessianForm_actCubic]; dsimp [actQuad, actQuadMat, SL2Z.T_lower, B₀, C₀]; ring
+      rw [ht₁_eq, hessianForm_actCubic]; simp [actQuad, actQuadMat, sl2zLower, B₀, C₀]
     rw [hBeq]
     refine ⟨B₀ * v₀, ?_⟩
     dsimp [k]
@@ -1534,21 +1516,21 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
                     (l : ℤ) ∣ (hessianForm r).2.2) := by
     rintro ⟨ha_r, hb_r, hc_r⟩
     apply hC₀_ndvd
-    have ht'_hess : hessianForm t' = actQuad h.inv (hessianForm r) := by
+    have ht'_hess : hessianForm t' = actQuad h⁻¹ (hessianForm r) := by
       rw [hessianForm_actCubic, actQuad_inv_cancel]
     rw [← hC'_eq, ht'_hess]
     unfold actQuad actQuadMat; dsimp only
     exact dvd_add (dvd_add (dvd_mul_of_dvd_left ha_r _) (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hb_r _) _))
       (dvd_mul_of_dvd_left hc_r _)
-  -- Step 4: factor `((α * l, β), (γ * l, δ))` with `h.inv = ((α, β), (γ, δ))` into `δ_c * diag(l, 1) * γ₀`
-  let α := h.inv.u
-  let β := h.inv.v
-  let γ := h.inv.w
-  let δ := h.inv.z
-  have hdet_inv : α * δ - β * γ = 1 := h.inv.det_eq
+  -- Step 4: factor `((α * l, β), (γ * l, δ))` with `h⁻¹ = ((α, β), (γ, δ))` into `δ_c * diag(l, 1) * γ₀`
+  let α := h⁻¹.1 0 0
+  let β := h⁻¹.1 0 1
+  let γ := h⁻¹.1 1 0
+  let δ := h⁻¹.1 1 1
+  have hdet_inv : α * δ - β * γ = 1 := sl2z_det_eq h⁻¹
   have hM_eq : scaleCubicTuple (l : ℤ) t₁ =
       actCubicMat (α * (l : ℤ)) β (γ * (l : ℤ)) δ r := by
-    have ht'_r : t' = actCubic h.inv r := (actCubic_inv_cancel h t').symm
+    have ht'_r : t' = actCubic h⁻¹ r := (actCubic_inv_cancel h t').symm
     rw [hlt₁_eq, ht'_r]
     unfold actCubic
     rw [actCubicMat_comp]
@@ -1556,16 +1538,20 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
   by_cases hlβ : (l : ℤ) ∣ β
   · -- Case A (`c = none`): `β = l * β₀`
     obtain ⟨β₀, hβ₀⟩ := hlβ
-    let γ₀ : SL2Z := ⟨α, β₀, γ * (l : ℤ), δ, by rw [hβ₀] at hdet_inv; linarith⟩
+    let γ₀ : SL(2, ℤ) := ⟨!![α, β₀; γ * (l : ℤ), δ], by
+      simp only [Matrix.det_fin_two_of]
+      rw [hβ₀] at hdet_inv; linarith⟩
     have hcompA : actCubicMat (α * (l : ℤ)) β (γ * (l : ℤ)) δ r =
         actCubic γ₀ (cosetRawTuple l r none) := by
       unfold actCubic cosetRawTuple
       rw [actCubicMat_comp]
       dsimp only [γ₀]
+      simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one]
       rw [hβ₀]
       congr 1 <;> ring
-    have hraw_eq : cosetRawTuple l r none = scaleCubicTuple (l : ℤ) (actCubic γ₀.inv t₁) := by
-      have h1 : actCubic γ₀.inv (scaleCubicTuple (l : ℤ) t₁) = cosetRawTuple l r none := by
+    have hraw_eq : cosetRawTuple l r none = scaleCubicTuple (l : ℤ) (actCubic γ₀⁻¹ t₁) := by
+      have h1 : actCubic γ₀⁻¹ (scaleCubicTuple (l : ℤ) t₁) = cosetRawTuple l r none := by
         rw [hM_eq, hcompA, actCubic_inv_cancel]
       rw [← h1]
       unfold actCubic
@@ -1575,11 +1561,11 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
       rw [Finset.mem_filter]
       refine ⟨Finset.mem_insert_self _ _, ?_⟩
       rw [hraw_eq]
-      exact ⟨(actCubic γ₀.inv t₁).2.2.2, rfl⟩
-    have hcand_eq : cosetCandidate l r none = actCubic γ₀.inv t₁ := by
+      exact ⟨(actCubic γ₀⁻¹ t₁).2.2.2, rfl⟩
+    have hcand_eq : cosetCandidate l r none = actCubic γ₀⁻¹ t₁ := by
       unfold cosetCandidate
       rw [hraw_eq, divCubicTuple_scaleCubicTuple hlZ_ne]
-    refine ⟨r, Finset.mem_filter.mpr ⟨hr_mem, hr_ndvd⟩, none, hc_valid, γ₀.mul g₁.inv, ?_⟩
+    refine ⟨r, Finset.mem_filter.mpr ⟨hr_mem, hr_ndvd⟩, none, hc_valid, γ₀ * g₁⁻¹, ?_⟩
     rw [actCubic_mul, hcand_eq, actCubic_inv_left, actCubic_inv_cancel]
   · -- Case B (`c = some j`): `¬ (l ∣ β)`, choose `j < l` with `l ∣ (j * β + δ)`
     have hcop_β : IsCoprime β (l : ℤ) := ((hlZ_prime.coprime_iff_not_dvd).mpr hlβ).symm
@@ -1602,7 +1588,8 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
         rw [h1_u, hj_sub]; ring
       rw [h1]; ring
     obtain ⟨m₀, hm₀⟩ := hdvd_jβδ
-    let γ₀ : SL2Z := ⟨(j.val : ℤ) * α + γ, m₀, -α * (l : ℤ), -β, by
+    let γ₀ : SL(2, ℤ) := ⟨!![(j.val : ℤ) * α + γ, m₀; -α * (l : ℤ), -β], by
+      simp only [Matrix.det_fin_two_of]
       calc ((j.val : ℤ) * α + γ) * (-β) - m₀ * (-α * (l : ℤ))
           = -(j.val : ℤ) * α * β - β * γ + α * ((l : ℤ) * m₀) := by ring
         _ = -(j.val : ℤ) * α * β - β * γ + α * ((j.val : ℤ) * β + δ) := by rw [← hm₀]
@@ -1613,14 +1600,16 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
       unfold actCubic cosetRawTuple
       rw [actCubicMat_comp]
       dsimp only [γ₀]
+      simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_fin_one]
       have h4 : (l : ℤ) * m₀ + (j.val : ℤ) * -β = δ := by linarith
       congr 1
       · ring
       · ring
       · ring
       · exact h4.symm
-    have hraw_eq : cosetRawTuple l r (some j) = scaleCubicTuple (l : ℤ) (actCubic γ₀.inv t₁) := by
-      have h1 : actCubic γ₀.inv (scaleCubicTuple (l : ℤ) t₁) = cosetRawTuple l r (some j) := by
+    have hraw_eq : cosetRawTuple l r (some j) = scaleCubicTuple (l : ℤ) (actCubic γ₀⁻¹ t₁) := by
+      have h1 : actCubic γ₀⁻¹ (scaleCubicTuple (l : ℤ) t₁) = cosetRawTuple l r (some j) := by
         rw [hM_eq, hcompB, actCubic_inv_cancel]
       rw [← h1]
       unfold actCubic
@@ -1630,11 +1619,11 @@ private theorem exists_typeII_reduced_rep {l X : ℕ} (hl : l.Prime) (hl2 : l �
       rw [Finset.mem_filter]
       refine ⟨Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨j, Finset.mem_univ j, rfl⟩), ?_⟩
       rw [hraw_eq]
-      exact ⟨(actCubic γ₀.inv t₁).2.2.2, rfl⟩
-    have hcand_eq : cosetCandidate l r (some j) = actCubic γ₀.inv t₁ := by
+      exact ⟨(actCubic γ₀⁻¹ t₁).2.2.2, rfl⟩
+    have hcand_eq : cosetCandidate l r (some j) = actCubic γ₀⁻¹ t₁ := by
       unfold cosetCandidate
       rw [hraw_eq, divCubicTuple_scaleCubicTuple hlZ_ne]
-    refine ⟨r, Finset.mem_filter.mpr ⟨hr_mem, hr_ndvd⟩, some j, hc_valid, γ₀.mul g₁.inv, ?_⟩
+    refine ⟨r, Finset.mem_filter.mpr ⟨hr_mem, hr_ndvd⟩, some j, hc_valid, γ₀ * g₁⁻¹, ?_⟩
     rw [actCubic_mul, hcand_eq, actCubic_inv_left, actCubic_inv_cancel]
 
 /-- **Davenport Type-II uniform `O(X / l^2)` theorem**: for every prime `l ≥ 5` and `X : ℕ`,
@@ -1649,7 +1638,7 @@ theorem card_typeII_le {l : ℕ} (hl : l.Prime) (hl5 : 5 ≤ l) (X : ℕ) :
        (l : ℤ) ∣ (hessianForm r).2.2)
   let Pairs := R_set.sigma fun r => validCosets l r
   let orbOf : (Σ _r : ℤ × ℤ × ℤ × ℤ, Option (Fin l)) → Finset (ℤ × ℤ × ℤ × ℤ) := fun rc =>
-    (typeIIFinset l X).filter fun t => ∃ g : SL2Z, actCubic g (cosetCandidate l rc.1 rc.2) = t
+    (typeIIFinset l X).filter fun t => ∃ g : SL(2, ℤ), actCubic g (cosetCandidate l rc.1 rc.2) = t
   have hcover : typeIIFinset l X ⊆ Pairs.biUnion orbOf := by
     intro t ht
     obtain ⟨r, hr, c, hc, g, hg⟩ := exists_typeII_reduced_rep hl hl2 ht
