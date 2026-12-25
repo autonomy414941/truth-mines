@@ -6,7 +6,7 @@ description = "Integral Fröberg flags over every field and one principal open o
 id = "integral-5-variable-sextics"
 summary = "A single sequence of integral degree-6 forms in 5 variables attains the Fröberg series at every prefix over every field."
 tier = "standard"
-lean_reduction = ["TruthMines.FrobergIntegralFlags.Main"]
+lean_reduction = ["TruthMines.Results.FrobergIntegralFlags.Solution"]
 
 [[claims.inputs]]
 path = "sextics.json"
@@ -68,7 +68,7 @@ expect_stdout_contains = ["insufficient determinant bound"]
 id = "integral-5-variable-septics"
 summary = "A single sequence of integral degree-7 forms in 5 variables attains the Fröberg series at every prefix over every field."
 tier = "standard"
-lean_reduction = ["TruthMines.FrobergIntegralFlags.Main"]
+lean_reduction = ["TruthMines.Results.FrobergIntegralFlags.Solution"]
 
 [[claims.inputs]]
 path = "septics.json"
@@ -108,7 +108,7 @@ expect_stdout_contains = ["square block is not unimodular"]
 id = "integral-6-variable-quintics"
 summary = "A single sequence of integral degree-5 forms in 6 variables attains the Fröberg series at every prefix over every field."
 tier = "standard"
-lean_reduction = ["TruthMines.FrobergIntegralFlags.Main"]
+lean_reduction = ["TruthMines.Results.FrobergIntegralFlags.Solution"]
 
 [[claims.inputs]]
 path = "quintics.json"

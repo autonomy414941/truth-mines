@@ -6,7 +6,7 @@ description = "Survival from one wet site for oriented site percolation on the s
 id = "oriented-site-upper-577-800"
 summary = "The critical site probability is at most 577/800, with conditional survival at least one half there."
 tier = "standard"
-lean_reduction = ["TruthMines.OrientedSiteSurvival.Certified"]
+lean_reduction = ["TruthMines.Results.OrientedSiteSurvival.Solution"]
 
 [[claims.inputs]]
 path = "tables.json"
