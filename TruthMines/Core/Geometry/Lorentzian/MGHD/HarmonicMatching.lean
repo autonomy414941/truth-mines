@@ -31,6 +31,8 @@ open scoped Matrix Matrix.Norms.Operator ContDiff Topology BigOperators
 
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+
 noncomputable section
 
 open Analysis.HyperbolicPDE.Quasilinear
@@ -513,11 +515,11 @@ private theorem perturbed_solution_shift
       let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀') δ₀' ∧ spacePart y ∈ Metric.ball 0 δ₀'}
       ContDiffOn ℝ ∞ v box ∧
       (∀ y ∈ box, ∀ k : Fin 4,
-        ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * partialDeriv (partialDeriv (fun z => v z k) b) a y =
-          ∑ a : Fin 4, B y a * partialDeriv (fun z => v z k) a y) ∧
+        ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet (fun z => v z k) _pd_y b)) y a =
+          ∑ a : Fin 4, B y a * chartJet (fun z => v z k) y a) ∧
       (∀ x ∈ Metric.ball 0 δ₀',
         v (pack4 (-ε) x) = pack4 (-ε) x + w₀ x ∧
-        ∀ k : Fin 4, partialDeriv (fun z => v z k) 0 (pack4 (-ε) x) =
+        ∀ k : Fin 4, chartJet (fun z => v z k) (pack4 (-ε) x) 0 =
           (if k = 0 then 1 else 0) + w₁ x k) ∧
       (∀ y ∈ box, ‖fderiv ℝ v y - ContinuousLinearMap.id ℝ Vec4‖ ≤ η) := by
   let U₀ : Set Vec4 := Metric.ball 0 rU
@@ -542,7 +544,7 @@ private theorem perturbed_solution_shift
     nlinarith [norm_nonneg x, hR_pos, hRτ]
   have hinit_z (x : Vec3) (hx : (∑ i : Fin 3, (x i) ^ 2) ≤ r₀ ^ 2) :
       w (pack4 0 x) (Fin.last 4) = ε ∧
-      partialDeriv (fun y => w y (Fin.last 4)) 0 (pack4 0 x) = 0 := by
+      chartJet (fun y => w y (Fin.last 4)) (pack4 0 x) 0 = 0 := by
     have hr0τ : r₀ ≤ τ / 3 := min_le_left _ _
     have hr0r : r₀ ≤ rU / 2 := min_le_right _ _
     have hr0_pos : 0 < r₀ := lt_min (by linarith) (by linarith)
@@ -564,7 +566,7 @@ private theorem perturbed_solution_shift
         pad4to5 (w₀ x) (Fin.last 4) = ε
       rw [pad4to5_last, add_zero]; exact toLp_snoc_last _ _
     · have h1k := congrFun (congrArg WithLp.ofLp h1) (Fin.last 4)
-      have hd_last : partialDeriv (fun y => w y (Fin.last 4)) 0 (initialSlice x) =
+      have hd_last : chartJet (fun y => w y (Fin.last 4)) (initialSlice x) 0 =
           chartJet w (initialSlice x) 0 (Fin.last 4) := by
         have hd := ((EuclideanSpace.proj (Fin.last 4) : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).hasFDerivAt.comp
           (initialSlice x) (((hw_sm.contDiffAt (oDom.mem_nhds hmem0)).differentiableAt (by simp)).hasFDerivAt)).fderiv
@@ -642,8 +644,8 @@ private theorem perturbed_solution_shift
   · intro y hy k
     have hraw := linear_wave_of_shifted_eq oDom oBox hmap_dom hz_box hpde hw_sm k hy
     let ck : ℝ := (ε • EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) k
-    have hd1_ev (b : Fin 4) : partialDeriv (fun z => v z k) b =ᶠ[𝓝 y]
-        partialDeriv (fun z => w (shiftMap z) k.castSucc) b :=
+    have hd1_ev (b : Fin 4) : (fun _pd_y => chartJet (fun z => v z k) _pd_y b) =ᶠ[𝓝 y]
+        (fun _pd_y => chartJet (fun z => w (shiftMap z) k.castSucc) _pd_y b) :=
       Filter.mem_of_superset (oBox.mem_nhds hy) fun r hr => by
         have hd : DifferentiableAt ℝ (fun z => w (shiftMap z) k.castSucc) r :=
           ((hw_comp_sm k).contDiffAt (oBox.mem_nhds hr)).differentiableAt (by simp)
@@ -652,11 +654,11 @@ private theorem perturbed_solution_shift
         have hvk : (fun z => v z k) = fun z => w (shiftMap z) k.castSucc - ck := by
           funext z; simp [v, hu_eq, ck]
         change fderiv ℝ (fun z => v z k) r _ = _; rw [hvk, hsub_fd.fderiv]; rfl
-    have hd1 (a : Fin 4) : partialDeriv (fun z => v z k) a y =
-        partialDeriv (fun z => w (shiftMap z) k.castSucc) a y := (hd1_ev a).self_of_nhds
-    have hd2 (a b : Fin 4) : partialDeriv (partialDeriv (fun z => v z k) b) a y =
-        partialDeriv (partialDeriv (fun z => w (shiftMap z) k.castSucc) b) a y := by
-      change fderiv ℝ (partialDeriv (fun z => v z k) b) y _ = _; rw [(hd1_ev b).fderiv_eq]; rfl
+    have hd1 (a : Fin 4) : chartJet (fun z => v z k) y a =
+        chartJet (fun z => w (shiftMap z) k.castSucc) y a := (hd1_ev a).self_of_nhds
+    have hd2 (a b : Fin 4) : chartJet ((fun _pd_y => chartJet (fun z => v z k) _pd_y b)) y a =
+        chartJet ((fun _pd_y => chartJet (fun z => w (shiftMap z) k.castSucc) _pd_y b)) y a := by
+      change fderiv ℝ ((fun _pd_y => chartJet (fun z => v z k) _pd_y b)) y _ = _; rw [(hd1_ev b).fderiv_eq]; rfl
     simp_rw [hd2, hd1]; exact hraw
   · intro x hx
     have hxB : x ∈ Metric.ball (0 : Vec3) (min τ rU) := Metric.ball_subset_ball (le_min (by linarith) (by linarith)) hx
@@ -688,7 +690,7 @@ private theorem perturbed_solution_shift
       have hcomp_fd : HasFDerivAt (fun r => wk (shiftMap r))
           ((fderiv ℝ wk (shiftMap (pack4 (-ε) x))).comp (ContinuousLinearMap.id ℝ Vec4)) (pack4 (-ε) x) :=
         HasFDerivAt.comp (g := wk) (pack4 (-ε) x) hdw.hasFDerivAt htr
-      have hd_eq : partialDeriv (fun z => v z k) 0 (pack4 (-ε) x) =
+      have hd_eq : chartJet (fun z => v z k) (pack4 (-ε) x) 0 =
           chartJet w (initialSlice x) 0 k.castSucc := by
         change fderiv ℝ (fun z => v z k) (pack4 (-ε) x) (EuclideanSpace.single 0 1) = _
         rw [hvk, (hcomp_fd.sub_const ck).fderiv, hsh]
@@ -753,11 +755,11 @@ theorem exists_harmonic_coords_with_perturbed_data
         let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀) δ₀ ∧ spacePart y ∈ Metric.ball 0 δ₀}
         ContDiffOn ℝ ∞ u box ∧
         (∀ y ∈ box, ∀ k : Fin 4,
-          ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * partialDeriv (partialDeriv (fun z => u z k) b) a y =
-            ∑ a : Fin 4, B y a * partialDeriv (fun z => u z k) a y) ∧
+          ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet (fun z => u z k) _pd_y b)) y a =
+            ∑ a : Fin 4, B y a * chartJet (fun z => u z k) y a) ∧
         (∀ x ∈ Metric.ball 0 δ₀,
           u (pack4 (-ε) x) = pack4 (-ε) x + w₀ x ∧
-          ∀ k : Fin 4, partialDeriv (fun z => u z k) 0 (pack4 (-ε) x) =
+          ∀ k : Fin 4, chartJet (fun z => u z k) (pack4 (-ε) x) 0 =
             (if k = 0 then 1 else 0) + w₁ x k) ∧
         (∀ y ∈ box, ‖fderiv ℝ u y - ContinuousLinearMap.id ℝ Vec4‖ ≤ η) := by
   classical

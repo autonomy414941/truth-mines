@@ -4,10 +4,31 @@ This directory formalizes the classical **Choquet-Bruhat--Geroch Maximal Globall
 Hyperbolic Development Theorem** (1969) in Lean 4 on top of
 `TruthMines.Core.Geometry.Lorentzian` and `TruthMines.Core.Analysis.HyperbolicPDE`.
 
-It belongs to **Track 3, target 3 (`lorentzian-einstein-pde`)** of
-[FOUNDATIONS.md](../../FOUNDATIONS.md).
+> **Unconditional 4D statement:** See `choquet_bruhat_geroch_mghd` (existence and
+> uniqueness) and `choquet_bruhat_geroch_mghd_extends` (universal extension property,
+> Sbierski Theorem 2.8) in `TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment`,
+> which discharge the `HarmonicVacuumWaveSystem` and `CommonSubdev` hypotheses of
+> `mghd_unique` directly from the existing 4D vacuum PDE infrastructure.
 
 ## Headline Results
+
+### Unconditional 4D instantiation (`TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment`)
+
+Connecting `MGHD` directly to the ten-component harmonic-gauge vacuum reduction
+in `TruthMines.BlackHoleUniqueness.TenComponentHarmonicWave`, local uniqueness in
+`TruthMines.VacuumTrappedSurfaces.CommonCauchyDevelopment`, and whole-slice vacuum
+existence in `TruthMines.VacuumTrappedSurfaces.WholeInitialCauchyDevelopment` gives:
+
+- `choquet_bruhat_geroch_mghd`
+- `choquet_bruhat_geroch_mghd_exists`
+- `choquet_bruhat_geroch_mghd_unique`
+- `choquet_bruhat_geroch_mghd_extends`
+- `harmonicVacuumWaveSystem4 : HarmonicVacuumWaveSystem 10`
+- `commonSubdev_of_ghDevelopments`
+- `exists_ghDevelopment_of_vacuumInitialData`
+
+for any smooth, connected, Hausdorff, second-countable, nonempty 3-manifold `S`
+carrying smooth constrained vacuum initial data `a : VacuumInitialData Vec3 S`.
 
 ### General MGHD theory (`TruthMines.Core.Geometry.Lorentzian.MGHD.MGHD`)
 
@@ -22,38 +43,24 @@ It belongs to **Track 3, target 3 (`lorentzian-einstein-pde`)** of
   `CommonSubdev D₁ D₂` are related by a **unique** Cauchy-fixing time-oriented
   global isometry `ι : D₁.M → D₂.M` (via `MaximalCommon`, `GluedHausdorff`,
   `GluedManifold`, and `IsometryRigidity`).
-
-### Unconditional 4D instantiation (`TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment`)
-
-Connecting `MGHD` directly to the ten-component harmonic-gauge vacuum reduction
-in `TruthMines.BlackHoleUniqueness.TenComponentHarmonicWave`, local uniqueness in
-`TruthMines.VacuumTrappedSurfaces.CommonCauchyDevelopment`, and whole-slice vacuum
-existence in `TruthMines.VacuumTrappedSurfaces.WholeInitialCauchyDevelopment` gives:
-
-- `harmonicVacuumWaveSystem4 : HarmonicVacuumWaveSystem 10`
-- `commonSubdev_of_ghDevelopments`
-- `exists_ghDevelopment_of_vacuumInitialData`
-- `choquet_bruhat_geroch_mghd_exists`
-- `choquet_bruhat_geroch_mghd_unique`
-- `choquet_bruhat_geroch_mghd`
-
-for any smooth, connected, Hausdorff, second-countable, nonempty 3-manifold `S`
-carrying smooth constrained vacuum initial data `a : VacuumInitialData Vec3 S`.
+- `IsCauchyFixingIsometry.symm`: Symmetry of Cauchy-fixing time-oriented global
+  isometries.
 
 ## Module Structure
 
 All modules under `TruthMines/Core/Geometry/Lorentzian/MGHD/` stay strictly within
 `Mathlib.*` and `TruthMines.Core.*` (no upward imports):
 
-- `Development.lean`: `GHDevelopment`, `CommonSubdev`, `IsCauchyFixingIsometry`,
-  `IsMaximalDevelopment`, and order/embedding infrastructure.
+- `Development.lean`: `GHDevelopment`, `IsCauchyFixingEmbedding`,
+  `IsCauchyFixingIsometry`, `IsMaximalDevelopment`, and small-carrier transport.
 - `IsometryRigidity.lean`: Uniqueness of Cauchy-fixing time-oriented local isometries
   on connected Lorentzian manifolds.
 - `CausalConvexity.lean`, `CausalCompactness.lean`, `CauchyCover.lean`: Global
   hyperbolicity, time-reversal (`reverseTime`), compactness of `J⁻(p) ∩ J⁺(A)`,
   and Cauchy covers.
-- `MaximalCommon.lean`: Zorn's lemma for maximal common globally hyperbolic
-  subdevelopments.
+- `MaximalCommon.lean`: `CommonSubdev` and construction of the maximal common
+  globally hyperbolic subdevelopment (`exists_maximal_common_subdev`) as the union
+  of all common subdevelopments.
 - `ChainLimit.lean`: Direct-limit manifold construction proving Zorn's lemma for
   existence of a maximal globally hyperbolic development.
 - `GluedManifold.lean`: Quotient manifold structure on `GluedSpace C`, smooth

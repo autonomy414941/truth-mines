@@ -186,8 +186,8 @@ theorem CommonSubdev.connected [Nonempty S] (C : CommonSubdev D₁ D₂) :
   classical
   haveI : Nonempty D₁.M := D₁.nonempty
   haveI : Nonempty D₂.M := D₂.nonempty
-  let e₁ := openPartialHomeomorphOfOpenEmbedding C.inl_isOpenEmbedding
-  let e₂ := openPartialHomeomorphOfOpenEmbedding C.inr_isOpenEmbedding
+  let e₁ := C.inl_isOpenEmbedding.toOpenPartialHomeomorph C.inl
+  let e₂ := C.inr_isOpenEmbedding.toOpenPartialHomeomorph C.inr
   let mkChart (p : GluedSpace C) : OpenPartialHomeomorph (GluedSpace C) V :=
     if h : p ∈ range C.inl then
       e₁.symm.trans (chartAt V (e₁.symm p))
@@ -199,10 +199,10 @@ theorem CommonSubdev.connected [Nonempty S] (C : CommonSubdev D₁ D₂) :
     mem_chart_source := fun p => by
       dsimp only [mkChart]
       split_ifs with h
-      · exact ⟨by simpa [e₁, openPartialHomeomorphOfOpenEmbedding_target] using h,
+      · exact ⟨by simpa [e₁, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] using h,
           mem_chart_source V (e₁.symm p)⟩
       · have h2 : p ∈ range C.inr := (C.range_inl_union_range_inr.symm ▸ mem_univ p).resolve_left h
-        exact ⟨by simpa [e₂, openPartialHomeomorphOfOpenEmbedding_target] using h2,
+        exact ⟨by simpa [e₂, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] using h2,
           mem_chart_source V (e₂.symm p)⟩
     chart_mem_atlas := fun p => mem_range_self p
   }
@@ -214,8 +214,8 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
   let _ : ChartedSpace V (GluedSpace C) := C.chartedSpace
   have : Nonempty D₁.M := D₁.nonempty
   have : Nonempty D₂.M := D₂.nonempty
-  let e₁ := openPartialHomeomorphOfOpenEmbedding C.inl_isOpenEmbedding
-  let e₂ := openPartialHomeomorphOfOpenEmbedding C.inr_isOpenEmbedding
+  let e₁ := C.inl_isOpenEmbedding.toOpenPartialHomeomorph C.inl
+  let e₂ := C.inr_isOpenEmbedding.toOpenPartialHomeomorph C.inr
   refine { compatible := fun hc hc' => ?_ }
   obtain ⟨p, rfl⟩ := hc
   obtain ⟨q, rfl⟩ := hc'
@@ -233,7 +233,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
       change (v ∈ (chartAt V x).target ∧ (chartAt V x).symm v ∈ e₁.source) ∧
           (e₁ ((chartAt V x).symm v) ∈ e₁.target ∧ e₁.symm (e₁ ((chartAt V x).symm v)) ∈ (chartAt V y).source) ↔
         v ∈ (chartAt V x).target ∧ (chartAt V x).symm v ∈ (chartAt V y).source
-      simp only [hsrc, hlinv, show e₁.source = univ from openPartialHomeomorphOfOpenEmbedding_source C.inl_isOpenEmbedding,
+      simp only [hsrc, hlinv, show e₁.source = univ from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ C.inl_isOpenEmbedding,
         mem_univ, and_true, true_and]
   have hcont_22 (x y : D₂.M) :
       ((e₂.symm.trans (chartAt V x)).symm.trans (e₂.symm.trans (chartAt V y))) =
@@ -249,7 +249,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
       change (v ∈ (chartAt V x).target ∧ (chartAt V x).symm v ∈ e₂.source) ∧
           (e₂ ((chartAt V x).symm v) ∈ e₂.target ∧ e₂.symm (e₂ ((chartAt V x).symm v)) ∈ (chartAt V y).source) ↔
         v ∈ (chartAt V x).target ∧ (chartAt V x).symm v ∈ (chartAt V y).source
-      simp only [hsrc, hlinv, show e₂.source = univ from openPartialHomeomorphOfOpenEmbedding_source C.inr_isOpenEmbedding,
+      simp only [hsrc, hlinv, show e₂.source = univ from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ C.inr_isOpenEmbedding,
         mem_univ, and_true, true_and]
   have hmem_12 (x : D₁.M) (y : D₂.M) :
       (e₁.symm.trans (chartAt V x)).symm.trans (e₂.symm.trans (chartAt V y)) ∈ contDiffGroupoid ∞ 𝓘(ℝ, V) := by
@@ -263,7 +263,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
       have hsrc : (chartAt V x).symm v ∈ C.map.source := by
         obtain ⟨y', hy'⟩ := hv.2.1
         have heq : C.inl ((chartAt V x).symm v) = C.inr y' := by
-          simpa [e₁, openPartialHomeomorphOfOpenEmbedding_apply] using hy'.symm
+          simpa [e₁, eq_comm, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using hy'
         exact ((C.inl_eq_inr_iff _ _).1 heq).1
       have hev : (((e₁.symm.trans (chartAt V x)).symm.trans (e₂.symm.trans (chartAt V y))) : V → V) =ᶠ[𝓝 v]
           (chartAt V y ∘ C.map ∘ (chartAt V x).symm) := by
@@ -278,7 +278,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
           have hcy : e₂.symm (e₁ ((chartAt V x).symm v)) = C.map ((chartAt V x).symm v) := by
             apply C.inr_injective
             rw [show C.inr (e₂.symm (e₁ ((chartAt V x).symm v))) = e₂ (e₂.symm (e₁ ((chartAt V x).symm v))) from rfl,
-                e₂.right_inv (by rw [openPartialHomeomorphOfOpenEmbedding_target]; exact hv.2.1)]
+                e₂.right_inv (show e₁ ((chartAt V x).symm v) ∈ e₂.target from hv.2.1)]
             exact (C.inl_eq_inr_iff _ _).2 ⟨hsrc, rfl⟩
           change C.map ((chartAt V x).symm v) ∈ (chartAt V y).source
           rw [← hcy]; exact hv.2.2⟩
@@ -286,7 +286,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
         change chartAt V y (e₂.symm (e₁ ((chartAt V x).symm w))) = chartAt V y (C.map ((chartAt V x).symm w))
         congr 1; apply C.inr_injective
         have hin2 : e₁ ((chartAt V x).symm w) ∈ e₂.target := by
-          rw [openPartialHomeomorphOfOpenEmbedding_target]
+          rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
           exact ⟨C.map ((chartAt V x).symm w), ((C.inl_eq_inr_iff _ _).2 ⟨hw.1.2, rfl⟩).symm⟩
         rw [show C.inr (e₂.symm (e₁ ((chartAt V x).symm w))) = e₂ (e₂.symm (e₁ ((chartAt V x).symm w))) from rfl,
             e₂.right_inv hin2]
@@ -297,7 +297,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
         have hcy : e₂.symm (e₁ ((chartAt V x).symm v)) = C.map ((chartAt V x).symm v) := by
           apply C.inr_injective
           rw [show C.inr (e₂.symm (e₁ ((chartAt V x).symm v))) = e₂ (e₂.symm (e₁ ((chartAt V x).symm v))) from rfl,
-              e₂.right_inv (by rw [openPartialHomeomorphOfOpenEmbedding_target]; exact hv.2.1)]
+              e₂.right_inv (show e₁ ((chartAt V x).symm v) ∈ e₂.target from hv.2.1)]
           exact (C.inl_eq_inr_iff _ _).2 ⟨hsrc, rfl⟩
         rw [← hcy]; exact hv.2.2
       have hcy := contMDiffAt_of_mem_maximalAtlas (I := 𝓘(ℝ, V)) (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℝ, V)) (n := ∞) y) hcy_mem
@@ -312,7 +312,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
       have htgt : (chartAt V y).symm w ∈ C.map.target := by
         obtain ⟨x', hx'⟩ := hw.2.1
         have heq : C.inl x' = C.inr ((chartAt V y).symm w) := by
-          simpa [e₂, openPartialHomeomorphOfOpenEmbedding_apply] using hx'
+          simpa [e₂, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using hx'
         obtain ⟨hxs, hmy⟩ := (C.inl_eq_inr_iff _ _).1 heq
         exact hmy ▸ C.map.map_source hxs
       have hev : (((e₁.symm.trans (chartAt V x)).symm.trans (e₂.symm.trans (chartAt V y))).symm : V → V) =ᶠ[𝓝 w]
@@ -328,7 +328,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
           have hcx : e₁.symm (e₂ ((chartAt V y).symm w)) = C.map.symm ((chartAt V y).symm w) := by
             apply C.inl_injective
             rw [show C.inl (e₁.symm (e₂ ((chartAt V y).symm w))) = e₁ (e₁.symm (e₂ ((chartAt V y).symm w))) from rfl,
-                e₁.right_inv (by rw [openPartialHomeomorphOfOpenEmbedding_target]; exact hw.2.1)]
+                e₁.right_inv (show e₂ ((chartAt V y).symm w) ∈ e₁.target from hw.2.1)]
             exact ((C.inl_eq_inr_iff _ _).2 ⟨C.map.map_target htgt, C.map.right_inv htgt⟩).symm
           change C.map.symm ((chartAt V y).symm w) ∈ (chartAt V x).source
           rw [← hcx]; exact hw.2.2⟩
@@ -336,7 +336,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
         change chartAt V x (e₁.symm (e₂ ((chartAt V y).symm u))) = chartAt V x (C.map.symm ((chartAt V y).symm u))
         congr 1; apply C.inl_injective
         have hin1 : e₂ ((chartAt V y).symm u) ∈ e₁.target := by
-          rw [openPartialHomeomorphOfOpenEmbedding_target]
+          rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
           exact ⟨C.map.symm ((chartAt V y).symm u), (C.inl_eq_inr_iff _ _).2 ⟨C.map.map_target hu.1.2, C.map.right_inv hu.1.2⟩⟩
         rw [show C.inl (e₁.symm (e₂ ((chartAt V y).symm u))) = e₁ (e₁.symm (e₂ ((chartAt V y).symm u))) from rfl,
             e₁.right_inv hin1]
@@ -347,7 +347,7 @@ theorem CommonSubdev.isManifold [Nonempty S] (C : CommonSubdev D₁ D₂) :
         have hcx : e₁.symm (e₂ ((chartAt V y).symm w)) = C.map.symm ((chartAt V y).symm w) := by
           apply C.inl_injective
           rw [show C.inl (e₁.symm (e₂ ((chartAt V y).symm w))) = e₁ (e₁.symm (e₂ ((chartAt V y).symm w))) from rfl,
-              e₁.right_inv (by rw [openPartialHomeomorphOfOpenEmbedding_target]; exact hw.2.1)]
+              e₁.right_inv (show e₂ ((chartAt V y).symm w) ∈ e₁.target from hw.2.1)]
           exact ((C.inl_eq_inr_iff _ _).2 ⟨C.map.map_target htgt, C.map.right_inv htgt⟩).symm
         rw [← hcx]; exact hw.2.2
       have hcx := contMDiffAt_of_mem_maximalAtlas (I := 𝓘(ℝ, V)) (IsManifold.chart_mem_maximalAtlas (I := 𝓘(ℝ, V)) (n := ∞) x) hcx_mem
@@ -429,8 +429,8 @@ def transportMarking
     {G₀ : LorentzianMetric 𝓘(ℝ, V) M₀} {T₀ : TimeOrientation G₀}
     (D : GHDevelopment.{uM, uX, uS, uV} a V)
     {emb : D.M → M₀} (hopen : Topology.IsOpenEmbedding emb)
-    (hiso : D.metric.IsLocalIsometry G₀ (openPartialHomeomorphOfOpenEmbedding hopen))
-    (hori : D.orient.Preserves T₀ (openPartialHomeomorphOfOpenEmbedding hopen)) :
+    (hiso : D.metric.IsLocalIsometry G₀ (hopen.toOpenPartialHomeomorph emb))
+    (hori : D.orient.Preserves T₀ (hopen.toOpenPartialHomeomorph emb)) :
     { m₀ : SpacelikeMarking G₀ X S //
         m₀.map = emb ∘ D.marking.map ∧
         (∀ s : S, m₀.normal s =
@@ -439,9 +439,9 @@ def transportMarking
         (∀ (s : S) (u v : TangentSpace 𝓘(ℝ, X) s),
           G₀.sliceFlat 𝓘(ℝ, X) m₀.map s u v = a.metric.form s u v) ∧
         m₀.HasSecondForm a.second } := by
-  let e : OpenPartialHomeomorph D.M M₀ := openPartialHomeomorphOfOpenEmbedding hopen
-  have he_src : e.source = univ := openPartialHomeomorphOfOpenEmbedding_source hopen
-  have he_coe : (e : D.M → M₀) = emb := funext (openPartialHomeomorphOfOpenEmbedding_apply hopen)
+  let e : OpenPartialHomeomorph D.M M₀ := hopen.toOpenPartialHomeomorph emb
+  have he_src : e.source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ hopen
+  have he_coe : (e : D.M → M₀) = emb := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ hopen
   have hsm_e : ContMDiff 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ emb := fun x => by
     rw [← he_coe]; exact hiso.1.contMDiffAt (e.open_source.mem_nhds (he_src ▸ mem_univ x))
   have hmd_e (x : D.M) : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) emb x :=
@@ -515,14 +515,14 @@ def transportMarking
     let Y' : PseudoRiemannianMetric.TangentField 𝓘(ℝ, V) D.M := pushField e.symm Y
     have hY'_md : MDifferentiableAt 𝓘(ℝ, V) (𝓘(ℝ, V)).tangent (fun x : D.M => TotalSpace.mk' V x (Y' x)) (D.marking.map s) := by
       have hm : emb (D.marking.map s) ∈ e.symm.source := by
-        rw [OpenPartialHomeomorph.symm_source, openPartialHomeomorphOfOpenEmbedding_target]
+        rw [OpenPartialHomeomorph.symm_source, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
         exact mem_range_self _
       have h := pushField_mdiffAt hiso.inverse hm (hY.mdifferentiableAt (by simp))
       rwa [show e.symm (emb (D.marking.map s)) = D.marking.map s by
         rw [← he_coe]; exact e.left_inv (he_src ▸ mem_univ _)] at h
     have hY'_sm : ContMDiffAt 𝓘(ℝ, V) (𝓘(ℝ, V)).tangent ∞ (T% Y') (D.marking.map s) := by
       have hmem_t : emb (D.marking.map s) ∈ e.target := by
-        rw [openPartialHomeomorphOfOpenEmbedding_target]; exact mem_range_self _
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact mem_range_self _
       have hY_c : ContMDiffAt 𝓘(ℝ, V) (𝓘(ℝ, V)).tangent ∞
           ((fun y : M₀ => TotalSpace.mk' V y (Y y)) ∘ emb) (D.marking.map s) :=
         hY.comp (D.marking.map s) (hsm_e (D.marking.map s))
@@ -548,7 +548,7 @@ def transportMarking
     have hpush_eq : pushField e Y' =ᶠ[𝓝 (m₀.map s)] Y := by
       have hopen_t : IsOpen e.target := e.open_target
       have hmem_t : m₀.map s ∈ e.target := by
-        rw [openPartialHomeomorphOfOpenEmbedding_target]; exact ⟨D.marking.map s, rfl⟩
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact ⟨D.marking.map s, rfl⟩
       filter_upwards [hopen_t.mem_nhds hmem_t] with y hy
       unfold pushField
       change mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) e (e.symm y) (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) e.symm (e (e.symm y)) (Y (e (e.symm y)))) = Y y
@@ -626,14 +626,14 @@ def GluedSpace.glued (C : CommonSubdev D₁ D₂)
   haveI : SigmaCompactSpace (GluedSpace C) := inferInstance
   haveI : Nonempty D₁.M := D₁.nonempty
   haveI : Nonempty D₂.M := D₂.nonempty
-  let e₁ : OpenPartialHomeomorph D₁.M (GluedSpace C) := openPartialHomeomorphOfOpenEmbedding C.inl_isOpenEmbedding
-  let e₂ : OpenPartialHomeomorph D₂.M (GluedSpace C) := openPartialHomeomorphOfOpenEmbedding C.inr_isOpenEmbedding
-  have he₁_src : e₁.source = univ := openPartialHomeomorphOfOpenEmbedding_source C.inl_isOpenEmbedding
-  have he₂_src : e₂.source = univ := openPartialHomeomorphOfOpenEmbedding_source C.inr_isOpenEmbedding
-  have he₁_tgt : e₁.target = range C.inl := openPartialHomeomorphOfOpenEmbedding_target C.inl_isOpenEmbedding
-  have he₂_tgt : e₂.target = range C.inr := openPartialHomeomorphOfOpenEmbedding_target C.inr_isOpenEmbedding
-  have he₁_coe : (e₁ : D₁.M → GluedSpace C) = C.inl := funext (openPartialHomeomorphOfOpenEmbedding_apply C.inl_isOpenEmbedding)
-  have he₂_coe : (e₂ : D₂.M → GluedSpace C) = C.inr := funext (openPartialHomeomorphOfOpenEmbedding_apply C.inr_isOpenEmbedding)
+  let e₁ : OpenPartialHomeomorph D₁.M (GluedSpace C) := C.inl_isOpenEmbedding.toOpenPartialHomeomorph C.inl
+  let e₂ : OpenPartialHomeomorph D₂.M (GluedSpace C) := C.inr_isOpenEmbedding.toOpenPartialHomeomorph C.inr
+  have he₁_src : e₁.source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ C.inl_isOpenEmbedding
+  have he₂_src : e₂.source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ C.inr_isOpenEmbedding
+  have he₁_tgt : e₁.target = range C.inl := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ C.inl_isOpenEmbedding
+  have he₂_tgt : e₂.target = range C.inr := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ C.inr_isOpenEmbedding
+  have he₁_coe : (e₁ : D₁.M → GluedSpace C) = C.inl := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ C.inl_isOpenEmbedding
+  have he₂_coe : (e₂ : D₂.M → GluedSpace C) = C.inr := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ C.inr_isOpenEmbedding
   -- Smoothness of e₁, e₂ and their inverses
   have hsm₁ : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (e₁ : D₁.M → GluedSpace C) e₁.source := by
     intro x _
@@ -1233,11 +1233,11 @@ def GluedSpace.glued (C : CommonSubdev D₁ D₂)
     rcases C.range_inl_union_range_inr.symm ▸ mem_univ p with h1 | h2
     · exact ⟨false, h1⟩
     · exact ⟨true, h2⟩
-  have hisofam : ∀ b : Bool, (Dfam b).metric.IsLocalIsometry G (openPartialHomeomorphOfOpenEmbedding (hopenfam b)) := fun b => by
+  have hisofam : ∀ b : Bool, (Dfam b).metric.IsLocalIsometry G ((hopenfam b).toOpenPartialHomeomorph _) := fun b => by
     cases b with
     | false => exact hiso₁
     | true => exact hiso₂
-  have horifam : ∀ b : Bool, (Dfam b).orient.Preserves T (openPartialHomeomorphOfOpenEmbedding (hopenfam b)) := fun b => by
+  have horifam : ∀ b : Bool, (Dfam b).orient.Preserves T ((hopenfam b).toOpenPartialHomeomorph _) := fun b => by
     cases b with
     | false => exact hori₁
     | true => exact hori₂

@@ -111,9 +111,9 @@ private lemma localIsometry_exponential_eq
           (geodesicTimeDomain_zero DM₂ hreg₂ v) (t₁ := 1)
           (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) ι u.1 i_v) := by
   intro v
-  let e : OpenPartialHomeomorph D₁.M D₂.M := openPartialHomeomorphOfOpenEmbedding hι.openEmbedding
-  have he_src : e.source = univ := openPartialHomeomorphOfOpenEmbedding_source hι.openEmbedding
-  have he_coe : (e : D₁.M → D₂.M) = ι := funext (openPartialHomeomorphOfOpenEmbedding_apply hι.openEmbedding)
+  let e : OpenPartialHomeomorph D₁.M D₂.M := hι.openEmbedding.toOpenPartialHomeomorph ι
+  have he_src : e.source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ hι.openEmbedding
+  have he_coe : (e : D₁.M → D₂.M) = ι := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ hι.openEmbedding
   let γ₁ := maximalGeodesic DM₁ hreg₁ u
   let J₁ := geodesicTimeDomain DM₁ hreg₁ u
   have oJ₁ : IsOpen J₁ := geodesicTimeDomain_open DM₁ hreg₁ u
@@ -124,7 +124,7 @@ private lemma localIsometry_exponential_eq
   have hgeo_push : IsGeodesicOn DM₂ (ι ∘ γ₁) J₁ := by
     rw [← he_coe]
     exact localIsometry_preserves_geodesic hι.isometry DM₁ DM₂ hcomp₁ htor₁ hcomp₂ htor₂
-      oJ₁ hgeo₁ (fun _ _ => he_src ▸ mem_univ _)
+      oJ₁ (fun _ _ => he_src ▸ mem_univ _) hgeo₁
   have hinit_push : tangentLift (E := V) (ι ∘ γ₁) 0 = v := by
     have hinit₁ : tangentLift (E := V) γ₁ 0 = u := maximalGeodesic_initial DM₁ hreg₁ u
     apply TotalSpace.ext
@@ -420,21 +420,21 @@ noncomputable abbrev chainChartedSpace (hdim : Module.finrank ℝ (ℝ × X) = M
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
     (hchain : IsChain devLE c) : ChartedSpace V (ChainSpace hdim hchain) where
   atlas := ⋃ D : c, (fun ch : OpenPartialHomeomorph D.val.M V =>
-    (openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)).symm.trans ch) ''
+    ((chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)).symm.trans ch) ''
     atlas V D.val.M
   chartAt p :=
     let D : c := (Quotient.out p).1
     let x : D.val.M := (Quotient.out p).2
-    (openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)).symm.trans (chartAt V x)
+    ((chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)).symm.trans (chartAt V x)
   mem_chart_source p := by
     let D : c := (Quotient.out p).1
     let x : D.val.M := (Quotient.out p).2
     have hpx : chainIn hdim hchain D x = p := Quotient.out_eq p
-    let e := openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
+    let e := (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
     have hsymm : e.symm p = x := by
-      have : e x = p := (openPartialHomeomorphOfOpenEmbedding_apply _ x).trans hpx
-      rw [← this]; exact e.left_inv (by simp [e, openPartialHomeomorphOfOpenEmbedding_source])
-    exact ⟨by change p ∈ e.target; rw [openPartialHomeomorphOfOpenEmbedding_target, ← hpx]; exact mem_range_self x,
+      have : e x = p := (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) x).trans hpx
+      rw [← this]; exact e.left_inv (by simp [e, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
+    exact ⟨by change p ∈ e.target; rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, ← hpx]; exact mem_range_self x,
       by change e.symm p ∈ (chartAt V x).source; rw [hsymm]; exact mem_chart_source V x⟩
   chart_mem_atlas p := by
     refine mem_iUnion.2 ⟨(Quotient.out p).1, chartAt V (Quotient.out p).2, chart_mem_atlas V _, rfl⟩
@@ -458,10 +458,10 @@ theorem chainIsManifold (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank �
         · exact ⟨D₂, h, devLE_refl _⟩
         · exact ⟨D₁, devLE_refl _, h⟩
     obtain ⟨D₃, h₁₃, h₂₃⟩ := hdom
-    let e₁ := openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D₁)
-    let e₂ := openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D₂)
-    let f₁ := openPartialHomeomorphOfOpenEmbedding (devEmb_spec h₁₃).openEmbedding
-    let f₂ := openPartialHomeomorphOfOpenEmbedding (devEmb_spec h₂₃).openEmbedding
+    let e₁ := (chainIn_isOpenEmbedding hdim hchain D₁).toOpenPartialHomeomorph (chainIn hdim hchain D₁)
+    let e₂ := (chainIn_isOpenEmbedding hdim hchain D₂).toOpenPartialHomeomorph (chainIn hdim hchain D₂)
+    let f₁ := (devEmb_spec h₁₃).openEmbedding.toOpenPartialHomeomorph (devEmb h₁₃)
+    let f₂ := (devEmb_spec h₂₃).openEmbedding.toOpenPartialHomeomorph (devEmb h₂₃)
     let T₁ := e₁.symm.trans c₁
     let T₂ := e₂.symm.trans c₂
     have hsm_f₁ : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (f₁ : D₁.val.M → D₃.val.M) f₁.source := (devEmb_spec h₁₃).isometry.1
@@ -476,25 +476,25 @@ theorem chainIsManifold (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank �
       have hq_c2 : e₂.symm (e₁ (c₁.symm v)) ∈ c₂.source := hv.2.2
       have hmem_f2t : f₁ (c₁.symm v) ∈ f₂.target := by
         obtain ⟨y, hy⟩ : ∃ y, e₂ y = e₁ (c₁.symm v) := by
-          rwa [openPartialHomeomorphOfOpenEmbedding_target] at hq_in2
+          rwa [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hq_in2
         have hyeq : chainIn hdim hchain D₃ (devEmb h₂₃ y) = chainIn hdim hchain D₃ (devEmb h₁₃ (c₁.symm v)) := by
           rw [chainIn_compat hdim hchain h₂₃ y, chainIn_compat hdim hchain h₁₃ (c₁.symm v)]
-          exact (openPartialHomeomorphOfOpenEmbedding_apply _ y).symm.trans
-            (hy.trans (openPartialHomeomorphOfOpenEmbedding_apply _ _))
+          exact (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) y).symm.trans
+            (hy.trans (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) _))
         have heqy := chainIn_injective hdim hchain D₃ hyeq
-        rw [openPartialHomeomorphOfOpenEmbedding_target]
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
         exact ⟨y, heqy⟩
       have hev : (T₁.symm.trans T₂ : V → V) =ᶠ[𝓝 v] (c₂ : D₂.val.M → V) ∘ f₂.symm ∘ f₁ ∘ c₁.symm := by
         filter_upwards [(T₁.symm.trans T₂).open_source.mem_nhds hv] with w hw
         have hmem2 : f₁ (c₁.symm w) ∈ f₂.target := by
           have hw2 : e₁ (c₁.symm w) ∈ e₂.target := hw.2.1
           obtain ⟨y, hy⟩ : ∃ y, e₂ y = e₁ (c₁.symm w) := by
-            rwa [openPartialHomeomorphOfOpenEmbedding_target] at hw2
+            rwa [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hw2
           have hyeq : chainIn hdim hchain D₃ (devEmb h₂₃ y) = chainIn hdim hchain D₃ (devEmb h₁₃ (c₁.symm w)) := by
             rw [chainIn_compat hdim hchain h₂₃ y, chainIn_compat hdim hchain h₁₃ (c₁.symm w)]
-            exact (openPartialHomeomorphOfOpenEmbedding_apply _ y).symm.trans
-              (hy.trans (openPartialHomeomorphOfOpenEmbedding_apply _ _))
-          rw [openPartialHomeomorphOfOpenEmbedding_target]
+            exact (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) y).symm.trans
+              (hy.trans (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) _))
+          rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
           exact ⟨y, chainIn_injective hdim hchain D₃ hyeq⟩
         have hrel : e₂.symm (e₁ (c₁.symm w)) = f₂.symm (f₁ (c₁.symm w)) := by
           have h1 : e₂ (f₂.symm (f₁ (c₁.symm w))) = e₁ (c₁.symm w) := by
@@ -502,7 +502,7 @@ theorem chainIsManifold (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank �
             change chainIn hdim hchain D₂ (f₂.symm (f₁ (c₁.symm w))) = chainIn hdim hchain D₁ (c₁.symm w)
             rw [← chainIn_compat hdim hchain h₂₃, ← chainIn_compat hdim hchain h₁₃]
             exact congrArg (chainIn hdim hchain D₃) this
-          rw [← h1]; exact e₂.left_inv (by rw [openPartialHomeomorphOfOpenEmbedding_source]; exact mem_univ _)
+          rw [← h1]; exact e₂.left_inv (by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]; exact mem_univ _)
         exact congrArg c₂ hrel
       have hcmd : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ ((c₂ : D₂.val.M → V) ∘ f₂.symm ∘ f₁ ∘ c₁.symm) v := by
         have hrel0 : f₂.symm (f₁ (c₁.symm v)) = e₂.symm (e₁ (c₁.symm v)) := by
@@ -510,9 +510,9 @@ theorem chainIsManifold (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank �
             change chainIn hdim hchain D₂ (f₂.symm (f₁ (c₁.symm v))) = chainIn hdim hchain D₁ (c₁.symm v)
             rw [← chainIn_compat hdim hchain h₂₃, ← chainIn_compat hdim hchain h₁₃]
             exact congrArg (chainIn hdim hchain D₃) (f₂.right_inv hmem_f2t)
-          rw [← h1]; exact (e₂.left_inv (x := f₂.symm (f₁ (c₁.symm v))) (by rw [openPartialHomeomorphOfOpenEmbedding_source]; exact mem_univ _)).symm
+          rw [← h1]; exact (e₂.left_inv (x := f₂.symm (f₁ (c₁.symm v))) (by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]; exact mem_univ _)).symm
         have h_c1i : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (c₁.symm : V → D₁.val.M) v := contMDiffAt_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas hc₁) hv1
-        have h_f1 := hsm_f₁.contMDiffAt (f₁.open_source.mem_nhds (by simp [f₁, openPartialHomeomorphOfOpenEmbedding_source] : c₁.symm v ∈ f₁.source))
+        have h_f1 := hsm_f₁.contMDiffAt (f₁.open_source.mem_nhds (by simp [f₁, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source] : c₁.symm v ∈ f₁.source))
         have h_f2i := hsm_f₂i.contMDiffAt (f₂.open_target.mem_nhds hmem_f2t)
         have h_c2 : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (c₂ : D₂.val.M → V) (f₂.symm (f₁ (c₁.symm v))) := contMDiffAt_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas hc₂) (show f₂.symm (f₁ (c₁.symm v)) ∈ c₂.source by rw [hrel0]; exact hq_c2)
         exact h_c2.comp v (h_f2i.comp v (h_f1.comp v h_c1i))
@@ -524,31 +524,31 @@ theorem chainIsManifold (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank �
       have hq_c1 : e₁.symm (e₂ (c₂.symm v)) ∈ c₁.source := hv.2.2
       have hmem_f1t : f₂ (c₂.symm v) ∈ f₁.target := by
         obtain ⟨y, hy⟩ : ∃ y, e₁ y = e₂ (c₂.symm v) := by
-          rwa [openPartialHomeomorphOfOpenEmbedding_target] at hq_in1
+          rwa [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hq_in1
         have hyeq : chainIn hdim hchain D₃ (devEmb h₁₃ y) = chainIn hdim hchain D₃ (devEmb h₂₃ (c₂.symm v)) := by
           rw [chainIn_compat hdim hchain h₁₃ y, chainIn_compat hdim hchain h₂₃ (c₂.symm v)]
-          exact (openPartialHomeomorphOfOpenEmbedding_apply _ y).symm.trans
-            (hy.trans (openPartialHomeomorphOfOpenEmbedding_apply _ _))
-        rw [openPartialHomeomorphOfOpenEmbedding_target]
+          exact (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) y).symm.trans
+            (hy.trans (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) _))
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
         exact ⟨y, chainIn_injective hdim hchain D₃ hyeq⟩
       have hev : (T₂.symm.trans T₁ : V → V) =ᶠ[𝓝 v] (c₁ : D₁.val.M → V) ∘ f₁.symm ∘ f₂ ∘ c₂.symm := by
         filter_upwards [(T₂.symm.trans T₁).open_source.mem_nhds hv] with w hw
         have hmem1 : f₂ (c₂.symm w) ∈ f₁.target := by
           have hw1 : e₂ (c₂.symm w) ∈ e₁.target := hw.2.1
           obtain ⟨y, hy⟩ : ∃ y, e₁ y = e₂ (c₂.symm w) := by
-            rwa [openPartialHomeomorphOfOpenEmbedding_target] at hw1
+            rwa [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hw1
           have hyeq : chainIn hdim hchain D₃ (devEmb h₁₃ y) = chainIn hdim hchain D₃ (devEmb h₂₃ (c₂.symm w)) := by
             rw [chainIn_compat hdim hchain h₁₃ y, chainIn_compat hdim hchain h₂₃ (c₂.symm w)]
-            exact (openPartialHomeomorphOfOpenEmbedding_apply _ y).symm.trans
-              (hy.trans (openPartialHomeomorphOfOpenEmbedding_apply _ _))
-          rw [openPartialHomeomorphOfOpenEmbedding_target]
+            exact (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) y).symm.trans
+              (hy.trans (congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) _))
+          rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
           exact ⟨y, chainIn_injective hdim hchain D₃ hyeq⟩
         have hrel : e₁.symm (e₂ (c₂.symm w)) = f₁.symm (f₂ (c₂.symm w)) := by
           have h1 : e₁ (f₁.symm (f₂ (c₂.symm w))) = e₂ (c₂.symm w) := by
             change chainIn hdim hchain D₁ (f₁.symm (f₂ (c₂.symm w))) = chainIn hdim hchain D₂ (c₂.symm w)
             rw [← chainIn_compat hdim hchain h₁₃, ← chainIn_compat hdim hchain h₂₃]
             exact congrArg (chainIn hdim hchain D₃) (f₁.right_inv hmem1)
-          rw [← h1]; exact e₁.left_inv (by rw [openPartialHomeomorphOfOpenEmbedding_source]; exact mem_univ _)
+          rw [← h1]; exact e₁.left_inv (by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]; exact mem_univ _)
         exact congrArg c₁ hrel
       have hcmd : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ ((c₁ : D₁.val.M → V) ∘ f₁.symm ∘ f₂ ∘ c₂.symm) v := by
         have hrel0 : f₁.symm (f₂ (c₂.symm v)) = e₁.symm (e₂ (c₂.symm v)) := by
@@ -556,9 +556,9 @@ theorem chainIsManifold (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank �
             change chainIn hdim hchain D₁ (f₁.symm (f₂ (c₂.symm v))) = chainIn hdim hchain D₂ (c₂.symm v)
             rw [← chainIn_compat hdim hchain h₁₃, ← chainIn_compat hdim hchain h₂₃]
             exact congrArg (chainIn hdim hchain D₃) (f₁.right_inv hmem_f1t)
-          rw [← h1]; exact (e₁.left_inv (x := f₁.symm (f₂ (c₂.symm v))) (by rw [openPartialHomeomorphOfOpenEmbedding_source]; exact mem_univ _)).symm
+          rw [← h1]; exact (e₁.left_inv (x := f₁.symm (f₂ (c₂.symm v))) (by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]; exact mem_univ _)).symm
         have h_c2i : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (c₂.symm : V → D₂.val.M) v := contMDiffAt_symm_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas hc₂) hv2
-        have h_f2 := hsm_f₂.contMDiffAt (f₂.open_source.mem_nhds (by simp [f₂, openPartialHomeomorphOfOpenEmbedding_source] : c₂.symm v ∈ f₂.source))
+        have h_f2 := hsm_f₂.contMDiffAt (f₂.open_source.mem_nhds (by simp [f₂, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source] : c₂.symm v ∈ f₂.source))
         have h_f1i := hsm_f₁i.contMDiffAt (f₁.open_target.mem_nhds hmem_f1t)
         have h_c1 : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (c₁ : D₁.val.M → V) (f₁.symm (f₂ (c₂.symm v))) := contMDiffAt_of_mem_maximalAtlas (IsManifold.subset_maximalAtlas hc₁) (show f₁.symm (f₂ (c₂.symm v)) ∈ c₁.source by rw [hrel0]; exact hq_c1)
         exact h_c1.comp v (h_f1i.comp v (h_f2.comp v h_c2i))
@@ -580,21 +580,21 @@ theorem chainIn_contMDiff (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank
   let := chainChartedSpace hdim hchain
   have := chainIsManifold hdim hchain
   intro x
-  let eD := openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
+  let eD := (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
   let cD := eD.symm.trans (chartAt V x)
   have hcD_mem : cD ∈ IsManifold.maximalAtlas 𝓘(ℝ, V) ∞ (ChainSpace hdim hchain) :=
     IsManifold.subset_maximalAtlas (mem_iUnion.2 ⟨D, chartAt V x, chart_mem_atlas V x, rfl⟩)
   have hx_c : x ∈ (chartAt V x).source := mem_chart_source V x
   have hpx_cD : chainIn hdim hchain D x ∈ cD.source := by
-    have h1 : eD x = chainIn hdim hchain D x := openPartialHomeomorphOfOpenEmbedding_apply _ x
-    have h2 : eD.symm (eD x) = x := eD.left_inv (by simp [eD, openPartialHomeomorphOfOpenEmbedding_source])
-    exact ⟨by change chainIn hdim hchain D x ∈ eD.target; rw [openPartialHomeomorphOfOpenEmbedding_target]; exact mem_range_self x,
+    have h1 : eD x = chainIn hdim hchain D x := congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) x
+    have h2 : eD.symm (eD x) = x := eD.left_inv (by simp [eD, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
+    exact ⟨by change chainIn hdim hchain D x ∈ eD.target; rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact mem_range_self x,
       by change eD.symm (chainIn hdim hchain D x) ∈ (chartAt V x).source; rw [← h1, h2]; exact hx_c⟩
   have hsm_cs : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (cD.symm : V → ChainSpace hdim hchain) (chartAt V x x) := by
     have hval : cD (chainIn hdim hchain D x) = chartAt V x x := by
-      have h1 : eD x = chainIn hdim hchain D x := openPartialHomeomorphOfOpenEmbedding_apply _ x
+      have h1 : eD x = chainIn hdim hchain D x := congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) x
       change chartAt V x (eD.symm (chainIn hdim hchain D x)) = chartAt V x x
-      rw [← h1, eD.left_inv (by simp [eD, openPartialHomeomorphOfOpenEmbedding_source])]
+      rw [← h1, eD.left_inv (by simp [eD, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])]
     rw [← hval]
     exact contMDiffAt_symm_of_mem_maximalAtlas hcD_mem (cD.map_source hpx_cD)
   have hsm_c : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (chartAt V x : D.val.M → V) x :=
@@ -602,19 +602,19 @@ theorem chainIn_contMDiff (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank
   refine (hsm_cs.comp x hsm_c).congr_of_eventuallyEq ?_
   filter_upwards [(chartAt V x).open_source.mem_nhds hx_c] with y hy
   change chainIn hdim hchain D y = eD ((chartAt V x).symm (chartAt V x y))
-  rw [(chartAt V x).left_inv hy, openPartialHomeomorphOfOpenEmbedding_apply]
+  rw [(chartAt V x).left_inv hy, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
 
 /-- The partial inverse of `chainIn D` is `C^∞` on its open range. -/
 theorem chainIn_symm_contMDiffOn (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)} (hchain : IsChain devLE c) (D : c) :
     letI := chainChartedSpace hdim hchain
-    let eD := openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
+    let eD := (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
     ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (eD.symm : ChainSpace hdim hchain → D.val.M) eD.target := by
   let := chainChartedSpace hdim hchain
   have := chainIsManifold hdim hchain
   dsimp only
   intro p hp
-  let eD := openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
+  let eD := (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
   let x := eD.symm p
   let cD := eD.symm.trans (chartAt V x)
   have hcD_mem : cD ∈ IsManifold.maximalAtlas 𝓘(ℝ, V) ∞ (ChainSpace hdim hchain) :=
@@ -638,11 +638,11 @@ theorem mfderiv_chainIn_bijective (hdim : Module.finrank ℝ (ℝ × X) = Module
     Function.Bijective (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (chainIn hdim hchain D) x) := by
   let := chainChartedSpace hdim hchain
   have := chainIsManifold hdim hchain
-  let eD := openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
-  have hsrc : x ∈ eD.source := by simp [eD, openPartialHomeomorphOfOpenEmbedding_source]
+  let eD := (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
+  have hsrc : x ∈ eD.source := by simp [eD, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]
   have htgt : eD x ∈ eD.target := eD.map_source hsrc
   have hcoe : (eD : D.val.M → ChainSpace hdim hchain) = chainIn hdim hchain D :=
-    funext (openPartialHomeomorphOfOpenEmbedding_apply _)
+    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _
   have hd1 : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) (eD : D.val.M → ChainSpace hdim hchain) x :=
     (hcoe ▸ chainIn_contMDiff hdim hchain D x).mdifferentiableAt (by simp)
   have hd2 : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) (eD.symm : ChainSpace hdim hchain → D.val.M) (eD x) :=
@@ -791,8 +791,8 @@ theorem chainSpace_secondCountable (hdim : Module.finrank ℝ (ℝ × X) = Modul
       funext (chainIn_compat hdim hchain h)
     have hd2 := (chainIn_contMDiff hdim hchain D₂ (devEmb h x)).mdifferentiableAt (by simp)
     have hd1 := ((devEmb_spec h).isometry.1.contMDiffAt
-      ((openPartialHomeomorphOfOpenEmbedding (devEmb_spec h).openEmbedding).open_source.mem_nhds
-        (by simp [openPartialHomeomorphOfOpenEmbedding_source] : x ∈ (openPartialHomeomorphOfOpenEmbedding (devEmb_spec h).openEmbedding).source))).mdifferentiableAt (by simp)
+      (((devEmb_spec h).openEmbedding.toOpenPartialHomeomorph (devEmb h)).open_source.mem_nhds
+        (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source] : x ∈ ((devEmb_spec h).openEmbedding.toOpenPartialHomeomorph (devEmb h)).source))).mdifferentiableAt (by simp)
     have hch := mfderiv_comp_apply x hd2 hd1 v
     rw [hcomp_eq] at hch; exact hch.symm
   let d : ℕ := Module.finrank ℝ V
@@ -1297,7 +1297,7 @@ private theorem chainLimit_metric (hdim : Module.finrank ℝ (ℝ × X) = Module
     have _ := chainIsManifold hdim hchain
     ∃ G : LorentzianMetric 𝓘(ℝ, V) (ChainSpace hdim hchain),
       ∀ D : c, D.val.metric.IsLocalIsometry G
-        (openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)) := by
+        ((chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)) := by
   classical
   let := chainChartedSpace hdim hchain
   have := chainIsManifold hdim hchain
@@ -1312,12 +1312,12 @@ private theorem chainLimit_metric (hdim : Module.finrank ℝ (ℝ × X) = Module
       · exact ⟨D₂, h, devLE_refl _⟩
       · exact ⟨D₁, devLE_refl _, h⟩
   let eD (D : c) : OpenPartialHomeomorph D.val.M (ChainSpace hdim hchain) :=
-    openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
-  have heD_src (D : c) : (eD D).source = univ := openPartialHomeomorphOfOpenEmbedding_source _
+    (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
+  have heD_src (D : c) : (eD D).source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ _
   have heD_tgt (D : c) : (eD D).target = range (chainIn hdim hchain D) :=
-    openPartialHomeomorphOfOpenEmbedding_target _
+    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ _
   have heD_coe (D : c) (x : D.val.M) : (eD D) x = chainIn hdim hchain D x :=
-    openPartialHomeomorphOfOpenEmbedding_apply _ x
+    congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) x
   have hsm (D : c) : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (eD D : D.val.M → ChainSpace hdim hchain) (eD D).source :=
     fun x _ => (funext (heD_coe D) ▸ chainIn_contMDiff hdim hchain D x).contMDiffWithinAt
   have hsm_i (D : c) : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ ((eD D).symm : ChainSpace hdim hchain → D.val.M) (eD D).target :=
@@ -1361,14 +1361,14 @@ private theorem chainLimit_metric (hdim : Module.finrank ℝ (ℝ × X) = Module
             mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (devEmb hA) ((eD A).symm p) (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (eD A).symm p u) := by
         have h1 := congrArg (fun L => L u) (hev.mfderiv_eq (I := 𝓘(ℝ, V)) (I' := 𝓘(ℝ, V)))
         have hd_f := ((devEmb_spec hA).isometry.1.contMDiffAt
-          ((openPartialHomeomorphOfOpenEmbedding (devEmb_spec hA).openEmbedding).open_source.mem_nhds
-            (by rw [openPartialHomeomorphOfOpenEmbedding_source]; exact mem_univ ((eD A).symm p)))).mdifferentiableAt (by simp)
+          (((devEmb_spec hA).openEmbedding.toOpenPartialHomeomorph (devEmb hA)).open_source.mem_nhds
+            (by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]; exact mem_univ ((eD A).symm p)))).mdifferentiableAt (by simp)
         have hd_i := ((hsm_i A).contMDiffAt ((eD A).open_target.mem_nhds (heD_tgt A ▸ hpA))).mdifferentiableAt (by simp)
         exact h1.trans (mfderiv_comp_apply p hd_f hd_i u)
-      have hiso := (devEmb_spec hA).isometry.2.2 ((eD A).symm p) (by simp [openPartialHomeomorphOfOpenEmbedding_source])
+      have hiso := (devEmb_spec hA).isometry.2.2 ((eD A).symm p) (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
         (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (eD A).symm p v) (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (eD A).symm p w)
-      have hcoe_f : ((openPartialHomeomorphOfOpenEmbedding (devEmb_spec hA).openEmbedding : OpenPartialHomeomorph _ _) : A.val.M → D₃.val.M) = devEmb hA :=
-        funext (openPartialHomeomorphOfOpenEmbedding_apply _)
+      have hcoe_f : (((devEmb_spec hA).openEmbedding.toOpenPartialHomeomorph (devEmb hA) : OpenPartialHomeomorph _ _) : A.val.M → D₃.val.M) = devEmb hA :=
+        Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _
       rw [hcoe_f] at hiso
       rw [← hiso, ← hmf v, ← hmf w, hpt]
     exact (hpull D₁ h13 h₁).trans (hpull D₂ h23 h₂).symm
@@ -1501,12 +1501,12 @@ private theorem chainLimit_orient (hdim : Module.finrank ℝ (ℝ × X) = Module
          LorentzianMetric 𝓘(ℝ, V) (ChainSpace hdim hchain))
     (hiso : let _ := chainChartedSpace hdim hchain; have _ := chainIsManifold hdim hchain;
             ∀ D : c, D.val.metric.IsLocalIsometry G
-              (openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D))) :
+              ((chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D))) :
     let _ := chainChartedSpace hdim hchain
     have _ := chainIsManifold hdim hchain
     ∃ T : TimeOrientation G,
       ∀ D : c, D.val.orient.Preserves T
-        (openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)) := by
+        ((chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)) := by
   classical
   let := chainChartedSpace hdim hchain
   have := chainIsManifold hdim hchain
@@ -1520,12 +1520,12 @@ private theorem chainLimit_orient (hdim : Module.finrank ℝ (ℝ × X) = Module
       · exact ⟨D₂, h, devLE_refl _⟩
       · exact ⟨D₁, devLE_refl _, h⟩
   let eD (D : c) : OpenPartialHomeomorph D.val.M (ChainSpace hdim hchain) :=
-    openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
-  have heD_src (D : c) : (eD D).source = univ := openPartialHomeomorphOfOpenEmbedding_source _
+    (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
+  have heD_src (D : c) : (eD D).source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ _
   have heD_tgt (D : c) : (eD D).target = range (chainIn hdim hchain D) :=
-    openPartialHomeomorphOfOpenEmbedding_target _
+    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ _
   have heD_coe (D : c) (x : D.val.M) : (eD D) x = chainIn hdim hchain D x :=
-    openPartialHomeomorphOfOpenEmbedding_apply _ x
+    congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) x
   have hsm (D : c) : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (eD D : D.val.M → ChainSpace hdim hchain) (eD D).source :=
     fun x _ => (funext (heD_coe D) ▸ chainIn_contMDiff hdim hchain D x).contMDiffWithinAt
   have hsm_i (D : c) : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ ((eD D).symm : ChainSpace hdim hchain → D.val.M) (eD D).target :=
@@ -1559,8 +1559,8 @@ private theorem chainLimit_orient (hdim : Module.finrank ℝ (ℝ × X) = Module
           funext fun x => (heD_coe D₃ _).trans ((chainIn_compat hdim hchain hA x).trans (heD_coe A x).symm)
         have hd3 := ((hsm D₃).contMDiffAt ((eD D₃).open_source.mem_nhds (heD_src D₃ ▸ mem_univ (devEmb hA ((eD A).symm p))))).mdifferentiableAt (by simp)
         have hda := ((devEmb_spec hA).isometry.1.contMDiffAt
-          ((openPartialHomeomorphOfOpenEmbedding (devEmb_spec hA).openEmbedding).open_source.mem_nhds
-            (by simp [openPartialHomeomorphOfOpenEmbedding_source] : (eD A).symm p ∈ (openPartialHomeomorphOfOpenEmbedding (devEmb_spec hA).openEmbedding).source))).mdifferentiableAt (by simp)
+          (((devEmb_spec hA).openEmbedding.toOpenPartialHomeomorph (devEmb hA)).open_source.mem_nhds
+            (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source] : (eD A).symm p ∈ ((devEmb_spec hA).openEmbedding.toOpenPartialHomeomorph (devEmb hA)).source))).mdifferentiableAt (by simp)
         have h1 := mfderiv_comp_apply ((eD A).symm p) hd3 hda (A.val.orient.field ((eD A).symm p))
         rw [hce] at h1; exact h1.symm
       have h := (hiso D₃).2.2 (devEmb hA ((eD A).symm p)) (heD_src D₃ ▸ mem_univ _)
@@ -1581,7 +1581,7 @@ private theorem chainLimit_orient (hdim : Module.finrank ℝ (ℝ × X) = Module
         rw [hcg_g hpt_r.symm (fD A p : V) (fD D₃ p : V)]
         rw [← hchain_eq, ← hf3_eq]; exact h
       rw [h', D₃.val.metric.symmetric]
-      exact (devEmb_spec hA).preserves_orient ((eD A).symm p) (by simp [openPartialHomeomorphOfOpenEmbedding_source])
+      exact (devEmb_spec hA).preserves_orient ((eD A).symm p) (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
     have h13_f := hf_push D₁ h13 h₁
     have h23_f := hf_push D₂ h23 h₂
     have hft1 := hfD_tl D₁ p h₁
@@ -1683,12 +1683,12 @@ theorem chain_upper_bound (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank
       · exact ⟨D₂, h, devLE_refl _⟩
       · exact ⟨D₁, devLE_refl _, h⟩
   let eD (D : c) : OpenPartialHomeomorph D.val.M (ChainSpace hdim hchain) :=
-    openPartialHomeomorphOfOpenEmbedding (chainIn_isOpenEmbedding hdim hchain D)
-  have heD_src (D : c) : (eD D).source = univ := openPartialHomeomorphOfOpenEmbedding_source _
+    (chainIn_isOpenEmbedding hdim hchain D).toOpenPartialHomeomorph (chainIn hdim hchain D)
+  have heD_src (D : c) : (eD D).source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ _
   have heD_tgt (D : c) : (eD D).target = range (chainIn hdim hchain D) :=
-    openPartialHomeomorphOfOpenEmbedding_target _
+    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ _
   have heD_coe (D : c) (x : D.val.M) : (eD D) x = chainIn hdim hchain D x :=
-    openPartialHomeomorphOfOpenEmbedding_apply _ x
+    congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _) x
   have hsm (D : c) : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (eD D : D.val.M → ChainSpace hdim hchain) (eD D).source :=
     fun x _ => (funext (heD_coe D) ▸ chainIn_contMDiff hdim hchain D x).contMDiffWithinAt
   have hsm_i (D : c) : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ ((eD D).symm : ChainSpace hdim hchain → D.val.M) (eD D).target :=
@@ -1856,8 +1856,8 @@ theorem chain_upper_bound (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank
   let emb (D : c) : D.val.M → M₀ := he₀ ∘ chainIn hdim hchain D
   have hopen (D : c) : Topology.IsOpenEmbedding (emb D) :=
     he₀.isOpenEmbedding.comp (chainIn_isOpenEmbedding hdim hchain D)
-  let eM (D : c) : OpenPartialHomeomorph D.val.M M₀ := openPartialHomeomorphOfOpenEmbedding (hopen D)
-  have heM_coe (D : c) (x : D.val.M) : eM D x = emb D x := openPartialHomeomorphOfOpenEmbedding_apply (hopen D) x
+  let eM (D : c) : OpenPartialHomeomorph D.val.M M₀ := (hopen D).toOpenPartialHomeomorph (emb D)
+  have heM_coe (D : c) (x : D.val.M) : eM D x = emb D x := congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ (hopen D)) x
   have hisoM (D : c) : D.val.metric.IsLocalIsometry G₀ (eM D) := by
     refine ⟨fun x _ => ((hhe_sm _).comp x (chainIn_contMDiff hdim hchain D x)).contMDiffWithinAt,
       fun p hp => by
@@ -1866,18 +1866,18 @@ theorem chain_upper_bound (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank
           apply he₀.injective
           change emb D ((eM D).symm p) = he₀ (eD D ((eD D).symm (he₀.symm p)))
           rw [← heM_coe, (eM D).right_inv hp, (eD D).right_inv (by
-            obtain ⟨x, hx⟩ := (openPartialHomeomorphOfOpenEmbedding_target (hopen D)) ▸ hp
+            obtain ⟨x, hx⟩ := (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (hopen D)) ▸ hp
             rw [heD_tgt]; exact ⟨x, he₀.injective (hx.trans (he₀.apply_symm_apply p).symm)⟩), he₀.apply_symm_apply]
         have hsm_i' : ContMDiffAt 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ ((eD D).symm ∘ he₀.symm) p :=
           ((hsm_i D).contMDiffAt ((eD D).open_target.mem_nhds (by
-            obtain ⟨x, hx⟩ := (openPartialHomeomorphOfOpenEmbedding_target (hopen D)) ▸ hp
+            obtain ⟨x, hx⟩ := (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (hopen D)) ▸ hp
             rw [heD_tgt]; exact ⟨x, he₀.injective (hx.trans (he₀.apply_symm_apply p).symm)⟩))).comp p (hhe_sym_sm p)
         refine (hsm_i'.congr_of_eventuallyEq ?_).contMDiffWithinAt
         filter_upwards [(eM D).open_target.mem_nhds hp] with q hq
         apply (chainIn_isOpenEmbedding hdim hchain D).injective; apply he₀.injective
         change emb D ((eM D).symm q) = he₀ (eD D ((eD D).symm (he₀.symm q)))
         rw [← heM_coe, (eM D).right_inv hq, (eD D).right_inv (by
-          obtain ⟨x, hx⟩ := (openPartialHomeomorphOfOpenEmbedding_target (hopen D)) ▸ hq
+          obtain ⟨x, hx⟩ := (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (hopen D)) ▸ hq
           rw [heD_tgt]; exact ⟨x, he₀.injective (hx.trans (he₀.apply_symm_apply q).symm)⟩), he₀.apply_symm_apply],
       fun x _ v w => by
         change G.form (he₀.symm (he₀ (chainIn hdim hchain D x))) _ _ = _
@@ -2007,8 +2007,8 @@ theorem chain_upper_bound (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank
       mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (emb A) (A.val.marking.map s) (A.val.marking.normal s) := by
     have hd3 := ((hhe_sm (chainIn hdim hchain D₃ (devEmb hA (A.val.marking.map s)))).comp (devEmb hA (A.val.marking.map s)) (chainIn_contMDiff hdim hchain D₃ (devEmb hA (A.val.marking.map s)))).mdifferentiableAt (by simp)
     have hda := ((devEmb_spec hA).isometry.1.contMDiffAt (x := A.val.marking.map s)
-      ((openPartialHomeomorphOfOpenEmbedding (devEmb_spec hA).openEmbedding).open_source.mem_nhds
-        (by simp [openPartialHomeomorphOfOpenEmbedding_source]))).mdifferentiableAt (by simp)
+      (((devEmb_spec hA).openEmbedding.toOpenPartialHomeomorph (devEmb hA)).open_source.mem_nhds
+        (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]))).mdifferentiableAt (by simp)
     have hc := mfderiv_comp_apply (A.val.marking.map s) hd3 hda (A.val.marking.normal s)
     rw [hcomp_emb A hA] at hc
     rw [← (devEmb_spec hA).fixes_normal s]

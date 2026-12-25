@@ -22,7 +22,10 @@ we prove:
    maximal common subdevelopment (`exists_maximal_common_subdev`,
    `GluedSpace.t2Space_of_maximal`, `GluedSpace.glued`) yields a **unique**
    Cauchy-fixing time-oriented global isometry `ι : D₁.M → D₂.M`.
-3. **`mghd_exists_unique`**: Existence and uniqueness combined.
+3. Unconditional 4D existence, uniqueness, combined statement
+   (`choquet_bruhat_geroch_mghd`), and the universal extension property
+   (`choquet_bruhat_geroch_mghd_extends`, Sbierski Theorem 2.8) are established
+   in `TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment`.
 
 References:
 - Y. Choquet-Bruhat and R. Geroch, *Global aspects of the Cauchy problem in
@@ -60,11 +63,11 @@ theorem IsCauchyFixingIsometry.symm
       IsCauchyFixingIsometry D₂ D₁ ψ ∧
       (∀ x : D₁.M, ψ (ι x) = x) ∧
       (∀ y : D₂.M, ι (ψ y) = y) := by
-  let e := openPartialHomeomorphOfOpenEmbedding hι.1.openEmbedding
-  have he_src : e.source = univ := openPartialHomeomorphOfOpenEmbedding_source _
+  let e := hι.1.openEmbedding.toOpenPartialHomeomorph ι
+  have he_src : e.source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ _
   have he_tgt : e.target = univ := by
-    rw [openPartialHomeomorphOfOpenEmbedding_target, hι.2.range_eq]
-  have he_coe : (e : D₁.M → D₂.M) = ι := funext (openPartialHomeomorphOfOpenEmbedding_apply _)
+    rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, hι.2.range_eq]
+  have he_coe : (e : D₁.M → D₂.M) = ι := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _
   let ψ : D₂.M → D₁.M := e.symm
   have hleft (x : D₁.M) : ψ (ι x) = x := by
     rw [← he_coe]; exact e.left_inv (he_src ▸ mem_univ x)
@@ -81,12 +84,12 @@ theorem IsCauchyFixingIsometry.symm
           rw [← continuousOn_univ, ← he_tgt]
           exact e.continuousOn_symm }
     exact he.symm.isOpenEmbedding
-  let eψ := openPartialHomeomorphOfOpenEmbedding hopen_ψ
-  have heψ_src : eψ.source = univ := openPartialHomeomorphOfOpenEmbedding_source _
+  let eψ := hopen_ψ.toOpenPartialHomeomorph ψ
+  have heψ_src : eψ.source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ _
   have heψ_tgt : eψ.target = univ := by
     have hψ_surj : Function.Surjective ψ := fun x => ⟨ι x, hleft x⟩
-    rw [openPartialHomeomorphOfOpenEmbedding_target, hψ_surj.range_eq]
-  have heψ_coe : (eψ : D₂.M → D₁.M) = ψ := funext (openPartialHomeomorphOfOpenEmbedding_apply _)
+    rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, hψ_surj.range_eq]
+  have heψ_coe : (eψ : D₂.M → D₁.M) = ψ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _
   have hsm_ι : ContMDiff 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ ι := fun x => by
     have := hι.1.isometry.1.contMDiffAt (e.open_source.mem_nhds (he_src ▸ mem_univ x))
     rwa [he_coe] at this
@@ -212,20 +215,20 @@ theorem mghd_unique {m : ℕ}
   obtain ⟨e₂i, he₂i, he₂_l, he₂_r⟩ := he₂.symm
   obtain ⟨C₀⟩ := hcommon
   -- Transport `C₀` to a common subdevelopment between `D₁s` and `D₂s`.
-  let fe₁i := openPartialHomeomorphOfOpenEmbedding he₁i.1.openEmbedding
-  let fe₂o := openPartialHomeomorphOfOpenEmbedding he₂.1.openEmbedding
+  let fe₁i := he₁i.1.openEmbedding.toOpenPartialHomeomorph e₁i
+  let fe₂o := he₂.1.openEmbedding.toOpenPartialHomeomorph e₂
   have hfe₂_symm (y : D₂s.M) : fe₂o.symm y = e₂i y := by
     apply he₂.1.openEmbedding.injective
-    have ht : y ∈ fe₂o.target := by rw [openPartialHomeomorphOfOpenEmbedding_target, he₂.2.range_eq]; exact mem_univ y
-    rw [← openPartialHomeomorphOfOpenEmbedding_apply he₂.1.openEmbedding, fe₂o.right_inv ht, he₂_r y]
+    have ht : y ∈ fe₂o.target := by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, he₂.2.range_eq]; exact mem_univ y
+    rw [← congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ he₂.1.openEmbedding) _, fe₂o.right_inv ht, he₂_r y]
   have hfe₁i_symm (z : D₁.M) : fe₁i.symm z = e₁ z := by
     apply he₁i.1.openEmbedding.injective
-    have ht : z ∈ fe₁i.target := by rw [openPartialHomeomorphOfOpenEmbedding_target, he₁i.2.range_eq]; exact mem_univ z
-    rw [← openPartialHomeomorphOfOpenEmbedding_apply he₁i.1.openEmbedding, fe₁i.right_inv ht, he₁_l z]
+    have ht : z ∈ fe₁i.target := by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, he₁i.2.range_eq]; exact mem_univ z
+    rw [← congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ he₁i.1.openEmbedding) _, fe₁i.right_inv ht, he₁_l z]
   let map_s : OpenPartialHomeomorph D₁s.M D₂s.M := fe₁i.trans (C₀.map.trans fe₂o)
   have hmap_s_coe : (map_s : D₁s.M → D₂s.M) = e₂ ∘ C₀.map ∘ e₁i := funext fun x => by
     change fe₂o (C₀.map (fe₁i x)) = e₂ (C₀.map (e₁i x))
-    rw [openPartialHomeomorphOfOpenEmbedding_apply, openPartialHomeomorphOfOpenEmbedding_apply]
+    rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
   have hmap_s_src : map_s.source = e₁ '' C₀.map.source := by
     ext x; constructor
     · rintro ⟨_, h1, _⟩
@@ -239,32 +242,32 @@ theorem mghd_unique {m : ℕ}
     · rintro ⟨⟨_, h2⟩, _⟩
       exact ⟨e₂i y, by rwa [← hfe₂_symm y], he₂_r y⟩
     · rintro ⟨w, hw, rfl⟩
-      refine ⟨⟨by rw [openPartialHomeomorphOfOpenEmbedding_target, he₂.2.range_eq]; exact mem_univ _, ?_⟩,
-        by rw [openPartialHomeomorphOfOpenEmbedding_target, he₁i.2.range_eq]; exact mem_univ _⟩
+      refine ⟨⟨by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, he₂.2.range_eq]; exact mem_univ _, ?_⟩,
+        by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, he₁i.2.range_eq]; exact mem_univ _⟩
       change fe₂o.symm (e₂ w) ∈ C₀.map.target
       rw [hfe₂_symm, he₂_l]; exact hw
   have hsm_e₁i (x : D₁s.M) : ContMDiffAt 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ e₁i x := by
-    have h := he₁i.1.isometry.1.contMDiffAt (x := x) (by simp [openPartialHomeomorphOfOpenEmbedding_source])
-    rwa [show (fe₁i : D₁s.M → D₁.M) = e₁i from funext (openPartialHomeomorphOfOpenEmbedding_apply _)] at h
+    have h := he₁i.1.isometry.1.contMDiffAt (x := x) (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
+    rwa [show (fe₁i : D₁s.M → D₁.M) = e₁i from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _] at h
   have hsm_e₁ (z : D₁.M) : ContMDiffAt 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ e₁ z := by
-    have h := he₁.1.isometry.1.contMDiffAt (x := z) (by simp [openPartialHomeomorphOfOpenEmbedding_source])
-    rwa [show ((openPartialHomeomorphOfOpenEmbedding he₁.1.openEmbedding : OpenPartialHomeomorph D₁.M D₁s.M) : D₁.M → D₁s.M) = e₁ from funext (openPartialHomeomorphOfOpenEmbedding_apply _)] at h
+    have h := he₁.1.isometry.1.contMDiffAt (x := z) (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
+    rwa [show ((he₁.1.openEmbedding.toOpenPartialHomeomorph e₁ : OpenPartialHomeomorph D₁.M D₁s.M) : D₁.M → D₁s.M) = e₁ from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _] at h
   have hsm_e₂i (y : D₂s.M) : ContMDiffAt 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ e₂i y := by
-    have h := he₂i.1.isometry.1.contMDiffAt (x := y) (by simp [openPartialHomeomorphOfOpenEmbedding_source])
-    rwa [show ((openPartialHomeomorphOfOpenEmbedding he₂i.1.openEmbedding : OpenPartialHomeomorph D₂s.M D₂.M) : D₂s.M → D₂.M) = e₂i from funext (openPartialHomeomorphOfOpenEmbedding_apply _)] at h
+    have h := he₂i.1.isometry.1.contMDiffAt (x := y) (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
+    rwa [show ((he₂i.1.openEmbedding.toOpenPartialHomeomorph e₂i : OpenPartialHomeomorph D₂s.M D₂.M) : D₂s.M → D₂.M) = e₂i from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _] at h
   have hsm_e₂ (w : D₂.M) : ContMDiffAt 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ e₂ w := by
-    have h := he₂.1.isometry.1.contMDiffAt (x := w) (by simp [openPartialHomeomorphOfOpenEmbedding_source])
-    rwa [show (fe₂o : D₂.M → D₂s.M) = e₂ from funext (openPartialHomeomorphOfOpenEmbedding_apply _)] at h
+    have h := he₂.1.isometry.1.contMDiffAt (x := w) (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
+    rwa [show (fe₂o : D₂.M → D₂s.M) = e₂ from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _] at h
   have hiso_e₁i (x : D₁s.M) (v w : Vec4) :
       D₁.metric.form (e₁i x) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₁i x v)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₁i x w) = D₁s.metric.form x v w := by
-    have h := he₁i.1.isometry.2.2 x (by simp [openPartialHomeomorphOfOpenEmbedding_source]) v w
-    rwa [show (fe₁i : D₁s.M → D₁.M) = e₁i from funext (openPartialHomeomorphOfOpenEmbedding_apply _)] at h
+    have h := he₁i.1.isometry.2.2 x (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]) v w
+    rwa [show (fe₁i : D₁s.M → D₁.M) = e₁i from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _] at h
   have hiso_e₂ (w : D₂.M) (v₁ v₂ : Vec4) :
       D₂s.metric.form (e₂ w) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₂ w v₁)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₂ w v₂) = D₂.metric.form w v₁ v₂ := by
-    have h := he₂.1.isometry.2.2 w (by simp [openPartialHomeomorphOfOpenEmbedding_source]) v₁ v₂
-    rwa [show (fe₂o : D₂.M → D₂s.M) = e₂ from funext (openPartialHomeomorphOfOpenEmbedding_apply _)] at h
+    have h := he₂.1.isometry.2.2 w (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source]) v₁ v₂
+    rwa [show (fe₂o : D₂.M → D₂s.M) = e₂ from Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ _] at h
   have hC₀_s : CommonSubdev D₁s D₂s :=
     { map := map_s
       isometry := by
@@ -317,7 +320,7 @@ theorem mghd_unique {m : ℕ}
           (hiso_e₁i x _ _).trans_lt htl₁
         have hpair₁ : D₁.metric.form (e₁i x) (D₁.orient.field (e₁i x))
             (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₁i x (D₁s.orient.field x)) < 0 :=
-          he₁i.1.preserves_orient x (by simp [openPartialHomeomorphOfOpenEmbedding_source])
+          he₁i.1.preserves_orient x (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
         have hmid_eq := hiso_e₂ (C₀.map (e₁i x))
           (D₂.orient.field (C₀.map (e₁i x)))
           (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) C₀.map (e₁i x) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₁i x (D₁s.orient.field x)))
@@ -341,7 +344,7 @@ theorem mghd_unique {m : ℕ}
           have hnz2 : mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) C₀.map (e₁i x) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₁i x (D₁s.orient.field x)) ≠ 0 := by
             intro hz; rw [hz, map_zero] at htl_v2; exact lt_irrefl 0 htl_v2
           exact D₂.metric.pair_neg_of_future htl_C (D₂.orient.timelike _) (by rw [D₂.metric.symmetric]; exact hfut) hfc_v2 hnz2
-        have htl_e2 := he₂.1.preserves_orient (C₀.map (e₁i x)) (by simp [openPartialHomeomorphOfOpenEmbedding_source])
+        have htl_e2 := he₂.1.preserves_orient (C₀.map (e₁i x)) (by simp [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source])
         have htl_v3 : D₂s.metric.form (e₂ (C₀.map (e₁i x)))
             (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₂ (C₀.map (e₁i x)) (D₂.orient.field (C₀.map (e₁i x))))
             (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₂ (C₀.map (e₁i x)) (D₂.orient.field (C₀.map (e₁i x)))) < 0 :=
@@ -392,20 +395,20 @@ theorem mghd_unique {m : ℕ}
             D₂s.marking.normal s := (hcg3 hpt2 _).trans (he₂.1.fixes_normal s)
         exact (congrArg (fun u => (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) e₂ (C₀.map (e₁i (D₁s.marking.map s))) u : Vec4)) h2).trans h3
       cauchy_source := by
-        let fe₁ := (openPartialHomeomorphOfOpenEmbedding he₁.1.openEmbedding).restrOpen C₀.map.source C₀.map.open_source
+        let fe₁ := (he₁.1.openEmbedding.toOpenPartialHomeomorph e₁).restrOpen C₀.map.source C₀.map.open_source
         have hsrc_eq : fe₁.source = C₀.map.source := inter_eq_right.2 fun _ _ => mem_univ _
         have htgt_eq : fe₁.target = map_s.source := by
           rw [hmap_s_src]; ext x; constructor
           · rintro ⟨hx, hxs⟩
-            exact ⟨fe₁.symm x, hxs, by simpa [fe₁, openPartialHomeomorphOfOpenEmbedding_apply] using fe₁.right_inv ⟨hx, hxs⟩⟩
+            exact ⟨fe₁.symm x, hxs, by simpa [fe₁, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using fe₁.right_inv ⟨hx, hxs⟩⟩
           · rintro ⟨z, hz, rfl⟩
             exact fe₁.map_source (hsrc_eq ▸ hz)
         have hmark_img : fe₁ '' range D₁.marking.map = range D₁s.marking.map := by
           ext x; constructor
           · rintro ⟨_, ⟨s, rfl⟩, rfl⟩
-            exact ⟨s, by simpa [fe₁, openPartialHomeomorphOfOpenEmbedding_apply] using (he₁.1.fixes_marking s).symm⟩
+            exact ⟨s, by simpa [fe₁, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using (he₁.1.fixes_marking s).symm⟩
           · rintro ⟨s, rfl⟩
-            exact ⟨D₁.marking.map s, mem_range_self s, by simpa [fe₁, openPartialHomeomorphOfOpenEmbedding_apply] using he₁.1.fixes_marking s⟩
+            exact ⟨D₁.marking.map s, mem_range_self s, by simpa [fe₁, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using he₁.1.fixes_marking s⟩
         have hiso_fe₁ : D₁.metric.IsLocalIsometry D₁s.metric fe₁ :=
           ⟨he₁.1.isometry.1.mono fun _ h => h.1, he₁.1.isometry.2.1.mono fun _ h => h.1,
            fun x hx => he₁.1.isometry.2.2 x hx.1⟩
@@ -413,20 +416,20 @@ theorem mghd_unique {m : ℕ}
         rw [← htgt_eq, ← hmark_img]
         exact (hsrc_eq.symm ▸ C₀.cauchy_source).image_isometry hiso_fe₁ hori_fe₁
       cauchy_target := by
-        let fe₂ := (openPartialHomeomorphOfOpenEmbedding he₂.1.openEmbedding).restrOpen C₀.map.target C₀.map.open_target
+        let fe₂ := (he₂.1.openEmbedding.toOpenPartialHomeomorph e₂).restrOpen C₀.map.target C₀.map.open_target
         have hsrc_eq : fe₂.source = C₀.map.target := inter_eq_right.2 fun _ _ => mem_univ _
         have htgt_eq : fe₂.target = map_s.target := by
           rw [hmap_s_tgt]; ext y; constructor
           · rintro ⟨hy, hyt⟩
-            exact ⟨fe₂.symm y, hyt, by simpa [fe₂, openPartialHomeomorphOfOpenEmbedding_apply] using fe₂.right_inv ⟨hy, hyt⟩⟩
+            exact ⟨fe₂.symm y, hyt, by simpa [fe₂, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using fe₂.right_inv ⟨hy, hyt⟩⟩
           · rintro ⟨w, hw, rfl⟩
             exact fe₂.map_source (hsrc_eq ▸ hw)
         have hmark_img : fe₂ '' range D₂.marking.map = range D₂s.marking.map := by
           ext y; constructor
           · rintro ⟨_, ⟨s, rfl⟩, rfl⟩
-            exact ⟨s, by simpa [fe₂, openPartialHomeomorphOfOpenEmbedding_apply] using (he₂.1.fixes_marking s).symm⟩
+            exact ⟨s, by simpa [fe₂, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using (he₂.1.fixes_marking s).symm⟩
           · rintro ⟨s, rfl⟩
-            exact ⟨D₂.marking.map s, mem_range_self s, by simpa [fe₂, openPartialHomeomorphOfOpenEmbedding_apply] using he₂.1.fixes_marking s⟩
+            exact ⟨D₂.marking.map s, mem_range_self s, by simpa [fe₂, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply] using he₂.1.fixes_marking s⟩
         have hiso_fe₂ : D₂.metric.IsLocalIsometry D₂s.metric fe₂ :=
           ⟨he₂.1.isometry.1.mono fun _ h => h.1, he₂.1.isometry.2.1.mono fun _ h => h.1,
            fun y hy => he₂.1.isometry.2.2 y hy.1⟩

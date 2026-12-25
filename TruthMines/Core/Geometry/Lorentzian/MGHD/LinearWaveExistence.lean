@@ -36,6 +36,8 @@ open scoped Matrix Matrix.Norms.Operator ContDiff Topology BigOperators
 
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+
 noncomputable section
 
 open Analysis.HyperbolicPDE.Quasilinear
@@ -76,8 +78,8 @@ theorem timeReflect_pack4 (t : ℝ) (x : Vec3) : timeReflect (pack4 t x) = pack4
 
 theorem partialDeriv_timeReflect {f : Vec4 → ℝ} {y : Vec4} (hf : DifferentiableAt ℝ f (timeReflect y))
     (a : Fin 4) :
-    partialDeriv (f ∘ timeReflect) a y =
-      (if a = 0 then (-1 : ℝ) else 1) * partialDeriv f a (timeReflect y) := by
+    chartJet (f ∘ timeReflect) y a =
+      (if a = 0 then (-1 : ℝ) else 1) * chartJet f (timeReflect y) a := by
   let L : Vec4 →L[ℝ] Vec4 :=
     { toFun := timeReflect
       map_add' := fun u v => by
@@ -97,7 +99,7 @@ theorem partialDeriv_timeReflect {f : Vec4 → ℝ} {y : Vec4} (hf : Differentia
     | succ i =>
       cases b using Fin.cases <;> simp [L, timeReflect, pack4, spacePart, EuclideanSpace.single]
   have := congrArg (fun T => T (EuclideanSpace.single a 1)) hcomp
-  unfold partialDeriv
+  unfold chartJet
   by_cases ha : a = 0
   · subst ha
     have hs0 : L (EuclideanSpace.single 0 1) = -EuclideanSpace.single 0 1 := by simpa using hsingle
@@ -142,7 +144,7 @@ theorem dummy_shift_constant
     (heq : ∀ y ∈ D, WaveEquation (shiftedPrincipal m gInv) (shiftedSource m B) w y)
     (hinit : ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) ≤ r₀ ^ 2 →
       w (pack4 0 x) (Fin.last m) = ε ∧
-      partialDeriv (fun y => w y (Fin.last m)) 0 (pack4 0 x) = 0) :
+      chartJet (fun y => w y (Fin.last m)) (pack4 0 x) 0 = 0) :
     ∀ t ∈ Icc 0 T, ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) < (r₀ - 2 * t) ^ 2 →
       w (pack4 t x) (Fin.last m) = ε := by
   let z (y : Vec4) : ℝ := w y (Fin.last m) - ε
@@ -158,12 +160,12 @@ theorem dummy_shift_constant
     (((EuclideanSpace.proj (Fin.last m) : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ).contDiff.comp_contDiffOn hw_sm).of_le
       (by simp : (2 : WithTop ℕ∞) ≤ ∞)).sub contDiffOn_const
   have hz_wave : ∀ y ∈ D, ∑ a : Fin 4, ∑ b : Fin 4,
-      A y a b * partialDeriv (partialDeriv z b) a y = 0 := by
+      A y a b * chartJet ((fun _pd_y => chartJet z _pd_y b)) y a = 0 := by
     intro y hy
     have he := heq y hy (Fin.last m)
     simp only [principalValue, shiftedSource, WithLp.ofLp_toLp, ↓reduceIte,
       shiftedPrincipal] at he
-    have hd_eq (b : Fin 4) : partialDeriv z b =ᶠ[𝓝 y]
+    have hd_eq (b : Fin 4) : (fun _pd_y => chartJet z _pd_y b) =ᶠ[𝓝 y]
         fun s => chartJet (fun r => w r (Fin.last m)) s b := by
       filter_upwards [oD.mem_nhds hy] with s hs
       have hd : DifferentiableAt ℝ (fun r => w r (Fin.last m)) s :=
@@ -175,9 +177,9 @@ theorem dummy_shift_constant
       change fderiv ℝ (fun r => w r (Fin.last m) - ε) s (EuclideanSpace.single b 1) =
         fderiv ℝ (fun r => w r (Fin.last m)) s (EuclideanSpace.single b 1)
       exact congrArg (fun L => L (EuclideanSpace.single b 1)) hfd
-    have h2 (a b : Fin 4) : partialDeriv (partialDeriv z b) a y =
+    have h2 (a b : Fin 4) : chartJet ((fun _pd_y => chartJet z _pd_y b)) y a =
         chartJet (fun s => chartJet (fun r => w r (Fin.last m)) s b) y a := by
-      change fderiv ℝ (partialDeriv z b) y (EuclideanSpace.single a 1) = _
+      change fderiv ℝ ((fun _pd_y => chartJet z _pd_y b)) y (EuclideanSpace.single a 1) = _
       rw [(hd_eq b).fderiv_eq]; rfl
     simpa [A, h2] using he
   have hres := linear_wave_zero_on_cone oD hT0 hTr hRr hbig hA_sm
@@ -219,7 +221,7 @@ theorem dummy_shift_constant_neg
     (heq : ∀ y ∈ D, WaveEquation (shiftedPrincipal m gInv) (shiftedSource m B) w y)
     (hinit : ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) ≤ r₀ ^ 2 →
       w (pack4 0 x) (Fin.last m) = ε ∧
-      partialDeriv (fun y => w y (Fin.last m)) 0 (pack4 0 x) = 0) :
+      chartJet (fun y => w y (Fin.last m)) (pack4 0 x) 0 = 0) :
     ∀ t ∈ Icc (-T) 0, ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) < (r₀ + 2 * t) ^ 2 →
       w (pack4 t x) (Fin.last m) = ε := by
   let D' : Set Vec4 := timeReflect ⁻¹' D
@@ -247,30 +249,30 @@ theorem dummy_shift_constant_neg
   have hz'_sm : ContDiffOn ℝ 2 z' D' :=
     hz_sm.comp (timeReflect_contDiff.of_le (by simp : (2 : WithTop ℕ∞) ≤ ∞)).contDiffOn fun _ hy => hy
   have hz'_wave : ∀ y ∈ D', ∑ a : Fin 4, ∑ b : Fin 4,
-      A' y a b * partialDeriv (partialDeriv z' b) a y = 0 := by
+      A' y a b * chartJet ((fun _pd_y => chartJet z' _pd_y b)) y a = 0 := by
     intro y hy
-    have hd_ev (b : Fin 4) : partialDeriv z' b =ᶠ[𝓝 y]
-        fun s => (if b = 0 then (-1 : ℝ) else 1) * partialDeriv z b (timeReflect s) := by
+    have hd_ev (b : Fin 4) : (fun _pd_y => chartJet z' _pd_y b) =ᶠ[𝓝 y]
+        fun s => (if b = 0 then (-1 : ℝ) else 1) * chartJet z (timeReflect s) b := by
       filter_upwards [oD'.mem_nhds hy] with s hs
       have hd := (hz_sm.contDiffAt (oD.mem_nhds hs)).differentiableAt (by simp)
       exact partialDeriv_timeReflect hd b
-    have h2 (a b : Fin 4) : partialDeriv (partialDeriv z' b) a y =
+    have h2 (a b : Fin 4) : chartJet ((fun _pd_y => chartJet z' _pd_y b)) y a =
         (if a = 0 then (-1 : ℝ) else 1) * (if b = 0 then (-1 : ℝ) else 1) *
-          partialDeriv (partialDeriv z b) a (timeReflect y) := by
+          chartJet ((fun _pd_y => chartJet z _pd_y b)) (timeReflect y) a := by
       have hd_pb := ((partialDeriv_contDiffOn oD (show ContDiffOn ℝ (1 + 1) z D by norm_num; exact hz_sm) b).contDiffAt
         (oD.mem_nhds hy)).differentiableAt one_ne_zero
-      change fderiv ℝ (partialDeriv z' b) y (EuclideanSpace.single a 1) = _
-      have hcomp_d : DifferentiableAt ℝ (fun s => partialDeriv z b (timeReflect s)) y :=
+      change fderiv ℝ ((fun _pd_y => chartJet z' _pd_y b)) y (EuclideanSpace.single a 1) = _
+      have hcomp_d : DifferentiableAt ℝ (fun s => chartJet z (timeReflect s) b) y :=
         hd_pb.comp y (timeReflect_contDiff.contDiffAt.differentiableAt (by simp))
       rw [(hd_ev b).fderiv_eq, fderiv_const_mul hcomp_d (if b = 0 then (-1 : ℝ) else 1)]
       simp only [smul_apply, smul_eq_mul]
       have hrefl := partialDeriv_timeReflect hd_pb a
-      change _ * partialDeriv (partialDeriv z b ∘ timeReflect) a y = _
+      change _ * chartJet ((fun _pd_y => chartJet z _pd_y b) ∘ timeReflect) y a = _
       rw [hrefl]; ring
     have he := heq (timeReflect y) hy (Fin.last m)
     simp only [principalValue, shiftedSource, WithLp.ofLp_toLp, ↓reduceIte,
       shiftedPrincipal] at he
-    have hd_z (b : Fin 4) : partialDeriv z b =ᶠ[𝓝 (timeReflect y)]
+    have hd_z (b : Fin 4) : (fun _pd_y => chartJet z _pd_y b) =ᶠ[𝓝 (timeReflect y)]
         fun s => chartJet (fun r => w r (Fin.last m)) s b := by
       filter_upwards [oD.mem_nhds hy] with s hs
       have hd := (((EuclideanSpace.proj (Fin.last m) : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ).contDiff.comp_contDiffOn
@@ -281,13 +283,13 @@ theorem dummy_shift_constant_neg
           fderiv ℝ (fun r => (w r).ofLp (Fin.last m)) s :=
         (hd.hasFDerivAt.sub_const ε).fderiv
       exact congrArg (fun L => L (EuclideanSpace.single b 1)) hfd'
-    have hz2 (a b : Fin 4) : partialDeriv (partialDeriv z b) a (timeReflect y) =
+    have hz2 (a b : Fin 4) : chartJet ((fun _pd_y => chartJet z _pd_y b)) (timeReflect y) a =
         chartJet (fun s => chartJet (fun r => w r (Fin.last m)) s b) (timeReflect y) a := by
-      change fderiv ℝ (partialDeriv z b) (timeReflect y) (EuclideanSpace.single a 1) = _
+      change fderiv ℝ ((fun _pd_y => chartJet z _pd_y b)) (timeReflect y) (EuclideanSpace.single a 1) = _
       rw [(hd_z b).fderiv_eq]; rfl
     have hsign (a b : Fin 4) :
-        A' y a b * partialDeriv (partialDeriv z' b) a y =
-          A (timeReflect y) a b * partialDeriv (partialDeriv z b) a (timeReflect y) := by
+        A' y a b * chartJet ((fun _pd_y => chartJet z' _pd_y b)) y a =
+          A (timeReflect y) a b * chartJet ((fun _pd_y => chartJet z _pd_y b)) (timeReflect y) a := by
       rw [h2 a b]
       change ((if a = 0 then (-1 : ℝ) else 1) * (if b = 0 then (-1 : ℝ) else 1) *
         A (timeReflect y) a b) * _ = _
@@ -328,10 +330,10 @@ theorem dummy_shift_constant_neg
       have hfd : fderiv ℝ (fun r => (w r).ofLp (Fin.last m) - ε) (pack4 0 x) =
           fderiv ℝ (fun r => (w r).ofLp (Fin.last m)) (pack4 0 x) :=
         (hdw.hasFDerivAt.sub_const ε).fderiv
-      have hdz0 : partialDeriv z 0 (pack4 0 x) = 0 := by
+      have hdz0 : chartJet z (pack4 0 x) 0 = 0 := by
         change fderiv ℝ (fun r => w r (Fin.last m) - ε) (pack4 0 x) (EuclideanSpace.single 0 1) = 0
         rw [hfd]; exact hd0
-      have hr : partialDeriv z' 0 (pack4 0 x) = -partialDeriv z 0 (timeReflect (pack4 0 x)) := by
+      have hr : chartJet z' (pack4 0 x) 0 = -chartJet z (timeReflect (pack4 0 x)) 0 := by
         simpa using hrefl
       rw [hr, timeReflect_pack4, neg_zero, hdz0, neg_zero])
   intro t ht x hlt
@@ -659,15 +661,15 @@ theorem linear_wave_of_shifted_eq {m : ℕ}
     (heq : ∀ q ∈ D, WaveEquation (shiftedPrincipal m gInv) (shiftedSource m B) w q)
     (hw_sm : ContDiffOn ℝ ∞ w D) (k : Fin m) {y : Vec4} (hy : y ∈ box) :
     let v (z : Vec4) : ℝ := w (timeShift z (-ε)) k.castSucc
-    ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * partialDeriv (partialDeriv v b) a y =
-      ∑ a : Fin 4, B y a * partialDeriv v a y := by
+    ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
+      ∑ a : Fin 4, B y a * chartJet v y a := by
   intro v
   let q := timeShift y (-ε)
   have hqD : q ∈ D := hmap y hy
   have hq_shift : timeShift q (w q (Fin.last m)) = y := by
     dsimp [q]; rw [hz y hy, timeShift_timeShift]; simp [timeShift]
   have hd_shift (f : Vec4 → ℝ) (z : Vec4) (hf : DifferentiableAt ℝ f (timeShift z (-ε))) (b : Fin 4) :
-      partialDeriv (fun r => f (timeShift r (-ε))) b z = partialDeriv f b (timeShift z (-ε)) := by
+      chartJet (fun r => f (timeShift r (-ε))) z b = chartJet f (timeShift z (-ε)) b := by
     have htr : HasFDerivAt (fun r : Vec4 => timeShift r (-ε)) (ContinuousLinearMap.id ℝ Vec4) z := by
       have : (fun r : Vec4 => timeShift r (-ε)) = fun r => r + ε • EuclideanSpace.single 0 1 := by
         ext r a; simp [timeShift]
@@ -675,20 +677,20 @@ theorem linear_wave_of_shifted_eq {m : ℕ}
     have hcomp := (hf.hasFDerivAt.comp z htr).fderiv
     change fderiv ℝ (f ∘ fun r => timeShift r (-ε)) z (EuclideanSpace.single b 1) = _
     rw [hcomp]; rfl
-  have hd1_ev (b : Fin 4) : partialDeriv v b =ᶠ[𝓝 y]
+  have hd1_ev (b : Fin 4) : (fun _pd_y => chartJet v _pd_y b) =ᶠ[𝓝 y]
       fun r => chartJet (fun s => w s k.castSucc) (timeShift r (-ε)) b := by
     filter_upwards [oBox.mem_nhds hy] with r hr
     have hdw := (((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ).contDiff.comp_contDiffOn
       hw_sm).contDiffAt (oD.mem_nhds (hmap r hr))).differentiableAt (by simp)
     exact hd_shift (fun s => w s k.castSucc) r hdw b
-  have hd1 (a : Fin 4) : partialDeriv v a y = chartJet (fun s => w s k.castSucc) q a :=
+  have hd1 (a : Fin 4) : chartJet v y a = chartJet (fun s => w s k.castSucc) q a :=
     (hd1_ev a).self_of_nhds
-  have hd2 (a b : Fin 4) : partialDeriv (partialDeriv v b) a y =
+  have hd2 (a b : Fin 4) : chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
       chartJet (fun s => chartJet (fun r => w r k.castSucc) s b) q a := by
     have hsm_b : ContDiffAt ℝ ∞ (fun s => chartJet (fun r => w r k.castSucc) s b) q :=
       (((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ).contDiff.comp_contDiffOn
         hw_sm).contDiffAt (oD.mem_nhds hqD)).fderiv_right (by simp) |>.clm_apply contDiffAt_const
-    change fderiv ℝ (partialDeriv v b) y (EuclideanSpace.single a 1) = _
+    change fderiv ℝ ((fun _pd_y => chartJet v _pd_y b)) y (EuclideanSpace.single a 1) = _
     rw [(hd1_ev b).fderiv_eq]
     exact hd_shift (fun s => chartJet (fun r => w r k.castSucc) s b) y
       (hsm_b.differentiableAt (by simp)) a
@@ -732,10 +734,10 @@ theorem exists_linear_wave_on_fixed_neighborhood
       ∃ v : Vec4 → ℝ,
         let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀) δ₀ ∧ spacePart y ∈ Metric.ball 0 δ₀}
         ContDiffOn ℝ ∞ v box ∧
-        (∀ y ∈ box, ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * partialDeriv (partialDeriv v b) a y =
-          ∑ a : Fin 4, B y a * partialDeriv v a y) ∧
+        (∀ y ∈ box, ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
+          ∑ a : Fin 4, B y a * chartJet v y a) ∧
         (∀ x ∈ Metric.ball 0 δ₀,
-          v (pack4 (-ε) x) = u₀ x ∧ partialDeriv v 0 (pack4 (-ε) x) = u₁ x) := by
+          v (pack4 (-ε) x) = u₀ x ∧ chartJet v (pack4 (-ε) x) 0 = u₁ x) := by
   have hclose_ev : ∀ᶠ y in 𝓝 (0 : Vec4), y ∈ U ∧ ∀ a b : Fin 4, |gInv y a b - minkowskiMat a b| ≤ 1 / 64 := by
     refine Filter.inter_mem (oU.mem_nhds h0U) ?_
     change ∀ᶠ x in 𝓝 (0 : Vec4), ∀ a b : Fin 4, |gInv x a b - minkowskiMat a b| ≤ 1 / 64
@@ -939,7 +941,7 @@ theorem exists_linear_wave_on_fixed_neighborhood
     (isOpen_Ioo.prod Metric.isOpen_ball).preimage splitChart.continuous
   have hr₀_pos : 0 < r₀ := lt_min (by linarith [c.positive]) (by linarith)
   have hinit_z (x : Vec3) (hx : ∑ i : Fin 3, (x i) ^ 2 ≤ r₀ ^ 2) :
-      w (pack4 0 x) (Fin.last 1) = ε ∧ partialDeriv (fun y => w y (Fin.last 1)) 0 (pack4 0 x) = 0 := by
+      w (pack4 0 x) (Fin.last 1) = ε ∧ chartJet (fun y => w y (Fin.last 1)) (pack4 0 x) 0 = 0 := by
     have hnorm_le : ‖x‖ ≤ r₀ := by
       have : ‖x‖ ^ 2 ≤ r₀ ^ 2 := by rwa [norm_sq_vec3]
       nlinarith [norm_nonneg x, hr₀_pos]
@@ -1045,37 +1047,37 @@ theorem exists_linear_wave_on_fixed_neighborhood
         (timeShift_contDiff.comp (contDiff_id.prodMk contDiff_const)).contDiffOn hmap_box)
   · intro y hy
     have hraw := linear_wave_of_shifted_eq oDom oBox hmap_box hz_box (fun z hz => (hsol.2.2.1 z hz).2) hsol.2.1 (0 : Fin 1) hy
-    have hd1 (a : Fin 4) : partialDeriv v a y = α⁻¹ * partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) a y := by
+    have hd1 (a : Fin 4) : chartJet v y a = α⁻¹ * chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) y a := by
       have hd : DifferentiableAt ℝ (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) y :=
         ((((EuclideanSpace.proj (0 : Fin 1).castSucc : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).contDiff.comp_contDiffOn
           hsol.2.1).comp (timeShift_contDiff.comp (contDiff_id.prodMk contDiff_const)).contDiffOn hmap_box).contDiffAt
           (oBox.mem_nhds hy)).differentiableAt (by simp)
       change fderiv ℝ (fun z => α⁻¹ * w (timeShift z (-ε)) (0 : Fin 1).castSucc) y _ = _
-      rw [fderiv_const_mul hd α⁻¹]; simp [partialDeriv]
-    have hd2 (a b : Fin 4) : partialDeriv (partialDeriv v b) a y =
-        α⁻¹ * partialDeriv (partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) b) a y := by
-      have hev : partialDeriv v b =ᶠ[𝓝 y]
-          fun r => α⁻¹ * partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) b r :=
+      rw [fderiv_const_mul hd α⁻¹]; simp [chartJet]
+    have hd2 (a b : Fin 4) : chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
+        α⁻¹ * chartJet ((fun _pd_y => chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) _pd_y b)) y a := by
+      have hev : (fun _pd_y => chartJet v _pd_y b) =ᶠ[𝓝 y]
+          fun r => α⁻¹ * chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) r b :=
         Filter.mem_of_superset (oBox.mem_nhds hy) fun r hr => by
           have hd : DifferentiableAt ℝ (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) r :=
             ((((EuclideanSpace.proj (0 : Fin 1).castSucc : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).contDiff.comp_contDiffOn
               hsol.2.1).comp (timeShift_contDiff.comp (contDiff_id.prodMk contDiff_const)).contDiffOn hmap_box).contDiffAt
               (oBox.mem_nhds hr)).differentiableAt (by simp)
           change fderiv ℝ (fun z => α⁻¹ * w (timeShift z (-ε)) (0 : Fin 1).castSucc) r _ = _
-          rw [fderiv_const_mul hd α⁻¹]; simp [partialDeriv]
-      have hdb : DifferentiableAt ℝ (partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) b) y :=
+          rw [fderiv_const_mul hd α⁻¹]; simp [chartJet]
+      have hdb : DifferentiableAt ℝ ((fun _pd_y => chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) _pd_y b)) y :=
         ((((EuclideanSpace.proj (0 : Fin 1).castSucc : EuclideanSpace ℝ (Fin 2) →L[ℝ] ℝ).contDiff.comp_contDiffOn
           hsol.2.1).comp (timeShift_contDiff.comp (contDiff_id.prodMk contDiff_const)).contDiffOn hmap_box).contDiffAt
           (oBox.mem_nhds hy)).fderiv_right (m := 1) (by simp) |>.clm_apply contDiffAt_const |>.differentiableAt (by simp)
-      change fderiv ℝ (partialDeriv v b) y _ = _
-      rw [hev.fderiv_eq, fderiv_const_mul hdb α⁻¹]; simp [partialDeriv]
+      change fderiv ℝ ((fun _pd_y => chartJet v _pd_y b)) y _ = _
+      rw [hev.fderiv_eq, fderiv_const_mul hdb α⁻¹]; simp [chartJet]
     simp_rw [hd2, hd1]
-    have hL : ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * (α⁻¹ * partialDeriv (partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) b) a y) =
-        α⁻¹ * ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * partialDeriv (partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) b) a y := by
+    have hL : ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * (α⁻¹ * chartJet ((fun _pd_y => chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) _pd_y b)) y a) =
+        α⁻¹ * ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) _pd_y b)) y a := by
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ => ?_
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun b _ => by ring
-    have hR : ∑ a : Fin 4, B y a * (α⁻¹ * partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) a y) =
-        α⁻¹ * ∑ a : Fin 4, B y a * partialDeriv (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) a y := by
+    have hR : ∑ a : Fin 4, B y a * (α⁻¹ * chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) y a) =
+        α⁻¹ * ∑ a : Fin 4, B y a * chartJet (fun z => w (timeShift z (-ε)) (0 : Fin 1).castSucc) y a := by
       rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun a _ => by ring
     rw [hL, hR, hraw]
   · intro x hx
@@ -1101,7 +1103,7 @@ theorem exists_linear_wave_on_fixed_neighborhood
           ext r a; simp [timeShift]
         rw [this]; exact (hasFDerivAt_id _).add_const _
       have hcomp := (hdw.hasFDerivAt.comp (pack4 (-ε) x) htr).fderiv
-      have hd_v : partialDeriv v 0 (pack4 (-ε) x) =
+      have hd_v : chartJet v (pack4 (-ε) x) 0 =
           α⁻¹ * chartJet (fun z => w z (0 : Fin 1).castSucc) (initialSlice x) 0 := by
         have hcomp_d : DifferentiableAt ℝ (fun r => w (timeShift r (-ε)) (0 : Fin 1).castSucc) (pack4 (-ε) x) :=
           (HasFDerivAt.comp (g := fun z => w z (0 : Fin 1).castSucc) (pack4 (-ε) x) hdw.hasFDerivAt htr).differentiableAt
@@ -1146,11 +1148,11 @@ theorem exists_harmonic_coords_near_zero
         let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀) δ₀ ∧ spacePart y ∈ Metric.ball 0 δ₀}
         ContDiffOn ℝ ∞ u box ∧
         (∀ y ∈ box, ∀ k : Fin 4,
-          ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * partialDeriv (partialDeriv (fun z => u z k) b) a y =
-            ∑ a : Fin 4, B y a * partialDeriv (fun z => u z k) a y) ∧
+          ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet (fun z => u z k) _pd_y b)) y a =
+            ∑ a : Fin 4, B y a * chartJet (fun z => u z k) y a) ∧
         (∀ x ∈ Metric.ball 0 δ₀,
           u (pack4 (-ε) x) = pack4 (-ε) x ∧
-          ∀ k : Fin 4, partialDeriv (fun z => u z k) 0 (pack4 (-ε) x) = if k = 0 then 1 else 0) ∧
+          ∀ k : Fin 4, chartJet (fun z => u z k) (pack4 (-ε) x) 0 = if k = 0 then 1 else 0) ∧
         (∀ y ∈ box, ‖fderiv ℝ u y - ContinuousLinearMap.id ℝ Vec4‖ ≤ η) := by
   have hclose_ev : ∀ᶠ y in 𝓝 (0 : Vec4), y ∈ U ∧ ∀ a b : Fin 4, |gInv y a b - minkowskiMat a b| ≤ 1 / 64 := by
     refine Filter.inter_mem (oU.mem_nhds h0U) ?_
@@ -1587,7 +1589,7 @@ theorem exists_harmonic_coords_near_zero
         _ < c.τ ^ 2 := by have : R ≤ c.τ / 2 := min_le_left _ _; have : 0 < R := lt_min (by linarith [c.positive]) (by linarith); nlinarith [c.positive]
     nlinarith [norm_nonneg x, c.positive]
   have hinit_z (x : Vec3) (hx : ∑ i : Fin 3, (x i) ^ 2 ≤ r₀ ^ 2) :
-      w (pack4 0 x) (Fin.last 4) = ε ∧ partialDeriv (fun y => w y (Fin.last 4)) 0 (pack4 0 x) = 0 := by
+      w (pack4 0 x) (Fin.last 4) = ε ∧ chartJet (fun y => w y (Fin.last 4)) (pack4 0 x) 0 = 0 := by
     have hxB : x ∈ Metric.ball (0 : Vec3) c.τ := by
       rw [Metric.mem_ball, dist_zero_right]
       have hsq : ‖x‖ ^ 2 < c.τ ^ 2 := by
@@ -1609,7 +1611,7 @@ theorem exists_harmonic_coords_near_zero
     · have h0k := congrFun (congrArg WithLp.ofLp h0) (Fin.last 4)
       exact h0k.trans (by dsimp only [pad0, WithLp.ofLp_toLp]; exact Fin.snoc_last (α := fun _ => ℝ) _ _)
     · have h1k := congrFun (congrArg WithLp.ofLp h1) (Fin.last 4)
-      have hd_last : partialDeriv (fun y => w y (Fin.last 4)) 0 (initialSlice x) =
+      have hd_last : chartJet (fun y => w y (Fin.last 4)) (initialSlice x) 0 =
           chartJet w (initialSlice x) 0 (Fin.last 4) := by
         have hd := ((EuclideanSpace.proj (Fin.last 4) : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).hasFDerivAt.comp (initialSlice x)
           (((hsol.2.1.contDiffAt (oDom.mem_nhds hmem0)).differentiableAt (by simp)).hasFDerivAt)).fderiv
@@ -1689,8 +1691,8 @@ theorem exists_harmonic_coords_near_zero
   · intro y hy k
     have hraw := linear_wave_of_shifted_eq oDom oBox hmap_dom hz_box (fun q hq => (hsol.2.2.1 q hq).2) hsol.2.1 k hy
     let ck : ℝ := (ε • EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) k
-    have hd1_ev (b : Fin 4) : partialDeriv (fun z => v z k) b =ᶠ[𝓝 y]
-        partialDeriv (fun z => w (timeShift z (-ε)) k.castSucc) b :=
+    have hd1_ev (b : Fin 4) : (fun _pd_y => chartJet (fun z => v z k) _pd_y b) =ᶠ[𝓝 y]
+        (fun _pd_y => chartJet (fun z => w (timeShift z (-ε)) k.castSucc) _pd_y b) :=
       Filter.mem_of_superset (oBox.mem_nhds hy) fun r hr => by
         have hd : DifferentiableAt ℝ (fun z => w (timeShift z (-ε)) k.castSucc) r :=
           ((((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).contDiff.comp_contDiffOn
@@ -1698,11 +1700,11 @@ theorem exists_harmonic_coords_near_zero
             (oBox.mem_nhds hr)).differentiableAt (by simp)
         change fderiv ℝ (fun z => w (timeShift z (-ε)) k.castSucc - ck) r _ = _
         rw [(hd.hasFDerivAt.sub_const ck).fderiv]; rfl
-    have hd1 (a : Fin 4) : partialDeriv (fun z => v z k) a y =
-        partialDeriv (fun z => w (timeShift z (-ε)) k.castSucc) a y := (hd1_ev a).self_of_nhds
-    have hd2 (a b : Fin 4) : partialDeriv (partialDeriv (fun z => v z k) b) a y =
-        partialDeriv (partialDeriv (fun z => w (timeShift z (-ε)) k.castSucc) b) a y := by
-      change fderiv ℝ (partialDeriv (fun z => v z k) b) y _ = _
+    have hd1 (a : Fin 4) : chartJet (fun z => v z k) y a =
+        chartJet (fun z => w (timeShift z (-ε)) k.castSucc) y a := (hd1_ev a).self_of_nhds
+    have hd2 (a b : Fin 4) : chartJet ((fun _pd_y => chartJet (fun z => v z k) _pd_y b)) y a =
+        chartJet ((fun _pd_y => chartJet (fun z => w (timeShift z (-ε)) k.castSucc) _pd_y b)) y a := by
+      change fderiv ℝ ((fun _pd_y => chartJet (fun z => v z k) _pd_y b)) y _ = _
       rw [(hd1_ev b).fderiv_eq]; rfl
     simp_rw [hd2, hd1]; exact hraw
   · intro x hx

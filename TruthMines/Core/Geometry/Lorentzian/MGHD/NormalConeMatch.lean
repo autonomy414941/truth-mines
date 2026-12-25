@@ -1086,7 +1086,7 @@ private lemma reversed_geodesic_mem_source
   have hchr_r : D₁.orient.Chronological (σ τ) r₁ := hcau_p.trans_chronological hchr_pr
   have hne_r : σ τ ≠ r₁ := fun heq => by
     rw [heq] at hchr_r
-    exact stronglyCausal_not_chronological_self D₁.stronglyCausal r₁ hchr_r
+    exact GeodesicExponential.stronglyCausal_chronological_ne D₁.stronglyCausal hchr_r rfl
   exact hpast_sub (σ τ) (hσ_in_fut τ hτ) hchr_r.causal hne_r
 
 omit [Nonempty S] in
@@ -1425,7 +1425,7 @@ private lemma match_strict_past_cone
     have hmaps_sub : MapsTo σ (Ioo (-δs) (1 + δs)) C.map.source := fun t ht => (hI_s_sub ht).2
     have hgp : IsGeodesicOn DM₂ ((C.map : D₁.M → D₂.M) ∘ σ) (Ioo (-δs) (1 + δs)) :=
       localIsometry_preserves_geodesic (e := C.map) C.isometry DM₁ DM₂ hcomp₁ htor₁ hcomp₂ htor₂
-        isOpen_Ioo hgeo_sub hmaps_sub
+        isOpen_Ioo hmaps_sub hgeo_sub
     have hinit_p : tangentLift (E := Vec4) ((C.map : D₁.M → D₂.M) ∘ σ) 0 =
         TotalSpace.mk' Vec4 (E := TangentSpace 𝓘(ℝ, Vec4)) (γ₂ (tstar - sn n)) (∑ j : Fin 4, αs n j • E₂ (tstar - sn n) j) := by
       apply TotalSpace.ext
@@ -1682,7 +1682,7 @@ theorem normal_charts_past_cone_eq
   have h0_Isub : (0 : ℝ) ∈ Isub := ⟨by linarith, htstar_pos⟩
   have hγ_eq_sub : EqOn ((C.map : D₁.M → D₂.M) ∘ γ₁) γ₂ Isub := by
     have hgp := localIsometry_preserves_geodesic C.isometry DM₁ DM₂ hcomp₁ htor₁ hcomp₂ htor₂
-      isOpen_Ioo (isGeodesicOn_mono hgeo₁ (hIsub_I.trans hIopen₁)) hIsub_src
+      isOpen_Ioo hIsub_src (isGeodesicOn_mono hgeo₁ (hIsub_I.trans hIopen₁))
     have hinit_p : tangentLift (E := Vec4) ((C.map : D₁.M → D₂.M) ∘ γ₁) 0 = u₂ := by
       apply TotalSpace.ext
       · change C.map (γ₁ 0) = u₂.1; rw [hγ₁_0, hC_u]

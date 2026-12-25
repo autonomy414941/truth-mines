@@ -13,7 +13,7 @@ public import TruthMines.Core.Geometry.Lorentzian.MGHD.IsometryRigidity
 Core types and small-carrier transport for the Choquet-Bruhat--Geroch
 maximal globally hyperbolic development (MGHD) theorem (1969), following
 Ringström (*The Cauchy Problem in General Relativity*, Ch. 16) and
-Sbierski (2016, *Ann. Henri Poincaré* 17:1671--1719).
+Sbierski (2016, *Ann. Henri Poincaré* 17:301--329).
 
 All structures use the repository's native `LorentzianMetric`,
 `IsVacuum`, `TimeOrientation`, `SpacelikeMarking`, `VacuumInitialData`,
@@ -95,55 +95,6 @@ theorem GHDevelopment.nonempty [Nonempty S] (D : GHDevelopment.{uM, uX, uS, uV} 
     Nonempty D.M :=
   ⟨D.marking.map (Classical.choice ‹Nonempty S›)⟩
 
-/-- Convert a smooth open embedding `ι : α → β` into the corresponding
-`OpenPartialHomeomorph` with source `univ` and target `range ι`. -/
-def openPartialHomeomorphOfOpenEmbedding {α β : Type*}
-    [TopologicalSpace α] [TopologicalSpace β] [Nonempty α]
-    {ι : α → β} (hι : Topology.IsOpenEmbedding ι) : OpenPartialHomeomorph α β := by
-  classical
-  exact {
-    toFun := ι
-    invFun := fun y => if h : y ∈ range ι then hι.toHomeomorph.symm ⟨y, h⟩ else Classical.arbitrary α
-    source := univ
-    target := range ι
-    map_source' := fun x _ => mem_range_self x
-    map_target' := fun _ _ => mem_univ _
-    left_inv' := fun x _ => by
-      simp only [mem_range_self, ↓reduceDIte]
-      exact hι.toHomeomorph.symm_apply_apply x
-    right_inv' := fun y hy => by
-      simp only [hy, ↓reduceDIte]
-      exact congrArg Subtype.val (hι.toHomeomorph.apply_symm_apply ⟨y, hy⟩)
-    open_source := isOpen_univ
-    open_target := hι.isOpen_range
-    continuousOn_toFun := hι.continuous.continuousOn
-    continuousOn_invFun := by
-      have hcont : Continuous (fun y : range ι => hι.toHomeomorph.symm y) :=
-        hι.toHomeomorph.symm.continuous
-      rw [continuousOn_iff_continuous_domRestrict]
-      exact hcont.congr fun ⟨y, hy⟩ => by
-        change hι.toHomeomorph.symm ⟨y, hy⟩ = if h : y ∈ range ι then hι.toHomeomorph.symm ⟨y, h⟩ else Classical.arbitrary α
-        simp only [hy, ↓reduceDIte]
-  }
-
-@[simp]
-theorem openPartialHomeomorphOfOpenEmbedding_source {α β : Type*}
-    [TopologicalSpace α] [TopologicalSpace β] [Nonempty α]
-    {ι : α → β} (hι : Topology.IsOpenEmbedding ι) :
-    (openPartialHomeomorphOfOpenEmbedding hι).source = univ := rfl
-
-@[simp]
-theorem openPartialHomeomorphOfOpenEmbedding_target {α β : Type*}
-    [TopologicalSpace α] [TopologicalSpace β] [Nonempty α]
-    {ι : α → β} (hι : Topology.IsOpenEmbedding ι) :
-    (openPartialHomeomorphOfOpenEmbedding hι).target = range ι := rfl
-
-@[simp]
-theorem openPartialHomeomorphOfOpenEmbedding_apply {α β : Type*}
-    [TopologicalSpace α] [TopologicalSpace β] [Nonempty α]
-    {ι : α → β} (hι : Topology.IsOpenEmbedding ι) (x : α) :
-    openPartialHomeomorphOfOpenEmbedding hι x = ι x := rfl
-
 /-- A smooth time-orientation-preserving isometric open embedding between
 globally hyperbolic developments fixing the marked hypersurface and its normal. -/
 structure IsCauchyFixingEmbedding.{uM₁, uM₂} (D₁ : GHDevelopment.{uM₁, uX, uS, uV} a V) (D₂ : GHDevelopment.{uM₂, uX, uS, uV} a V)
@@ -151,10 +102,10 @@ structure IsCauchyFixingEmbedding.{uM₁, uM₂} (D₁ : GHDevelopment.{uM₁, u
   /-- `ι` is a topological open embedding (hence injective, continuous, and open). -/
   openEmbedding : Topology.IsOpenEmbedding ι
   /-- `ι` is a smooth Lorentzian local isometry onto its open image. -/
-  isometry : D₁.metric.IsLocalIsometry D₂.metric (openPartialHomeomorphOfOpenEmbedding openEmbedding)
+  isometry : D₁.metric.IsLocalIsometry D₂.metric (openEmbedding.toOpenPartialHomeomorph ι)
   /-- `ι` preserves the future timelike cone everywhere. -/
   preserves_orient :
-    D₁.orient.Preserves D₂.orient (openPartialHomeomorphOfOpenEmbedding openEmbedding)
+    D₁.orient.Preserves D₂.orient (openEmbedding.toOpenPartialHomeomorph ι)
   /-- `ι` fixes every point of the marked initial hypersurface. -/
   fixes_marking : ∀ s : S, ι (D₁.marking.map s) = D₂.marking.map s
   /-- `ι` maps the chosen unit future normal of `D₁` to that of `D₂`. -/
@@ -179,10 +130,10 @@ theorem IsCauchyFixingEmbedding.id (D : GHDevelopment.{uM, uX, uS, uV} a V) :
   openEmbedding := Topology.IsOpenEmbedding.id
   isometry := by
     refine ⟨contMDiff_id.contMDiffOn, ?_, ?_⟩
-    · have heq : ((openPartialHomeomorphOfOpenEmbedding Topology.IsOpenEmbedding.id).symm :
+    · have heq : ((Topology.IsOpenEmbedding.id.toOpenPartialHomeomorph _root_.id).symm :
           D.M → D.M) = _root_.id := by
         ext x
-        exact (openPartialHomeomorphOfOpenEmbedding Topology.IsOpenEmbedding.id).left_inv (mem_univ x)
+        exact (Topology.IsOpenEmbedding.id.toOpenPartialHomeomorph _root_.id).left_inv (mem_univ x)
       rw [heq]; exact contMDiff_id.contMDiffOn
     · intro x _ v w
       change D.metric.form x (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) _root_.id x v)
@@ -206,9 +157,9 @@ theorem IsCauchyFixingEmbedding.comp.{uM₁, uM₂, uM₃}
     IsCauchyFixingEmbedding D₁ D₃ (κ ∘ ι) where
   openEmbedding := hκ.openEmbedding.comp hι.openEmbedding
   isometry := by
-    let e₁ := openPartialHomeomorphOfOpenEmbedding hι.openEmbedding
-    let e₂ := openPartialHomeomorphOfOpenEmbedding hκ.openEmbedding
-    let e₁₂ := openPartialHomeomorphOfOpenEmbedding (hκ.openEmbedding.comp hι.openEmbedding)
+    let e₁ := hι.openEmbedding.toOpenPartialHomeomorph ι
+    let e₂ := hκ.openEmbedding.toOpenPartialHomeomorph κ
+    let e₁₂ := (hκ.openEmbedding.comp hι.openEmbedding).toOpenPartialHomeomorph (κ ∘ ι)
     have hsm : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (e₁₂ : D₁.M → D₃.M) e₁₂.source := by
       have : (e₁₂ : D₁.M → D₃.M) = (e₂ : D₂.M → D₃.M) ∘ (e₁ : D₁.M → D₂.M) := rfl
       rw [this]
@@ -217,7 +168,7 @@ theorem IsCauchyFixingEmbedding.comp.{uM₁, uM₂, uM₃}
       have heq : EqOn (e₁₂.symm : D₃.M → D₁.M) ((e₁.symm : D₂.M → D₁.M) ∘ (e₂.symm : D₃.M → D₂.M))
           e₁₂.target := by
         intro z hz
-        rw [openPartialHomeomorphOfOpenEmbedding_target] at hz
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hz
         obtain ⟨x, rfl⟩ := hz
         have h1 : e₁₂.symm (κ (ι x)) = x := e₁₂.left_inv (by simp [e₁₂])
         have h2 : e₂.symm (κ (ι x)) = ι x := e₂.left_inv (mem_univ (ι x))
@@ -225,15 +176,15 @@ theorem IsCauchyFixingEmbedding.comp.{uM₁, uM₂, uM₃}
         exact h1.trans (h3.symm.trans (congrArg e₁.symm h2.symm))
       have hmaps : MapsTo (e₂.symm : D₃.M → D₂.M) e₁₂.target e₁.target := by
         intro z hz
-        rw [openPartialHomeomorphOfOpenEmbedding_target] at hz
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hz
         obtain ⟨x, rfl⟩ := hz
         change e₂.symm (κ (ι x)) ∈ e₁.target
         have h2 : e₂.symm (κ (ι x)) = ι x := e₂.left_inv (mem_univ (ι x))
-        rw [h2, openPartialHomeomorphOfOpenEmbedding_target]
+        rw [h2, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
         exact mem_range_self x
       have hsub : e₁₂.target ⊆ e₂.target := by
         intro z hz
-        rw [openPartialHomeomorphOfOpenEmbedding_target] at hz ⊢
+        rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hz ⊢
         obtain ⟨x, rfl⟩ := hz
         exact mem_range_self (ι x)
       exact (hι.isometry.2.1.comp (hκ.isometry.2.1.mono hsub) hmaps).congr heq
@@ -253,8 +204,8 @@ theorem IsCauchyFixingEmbedding.comp.{uM₁, uM₂, uM₃}
     exact (hκ.isometry.2.2 (ι x) (by simp) _ _).trans (hι.isometry.2.2 x (by simp) v w)
   preserves_orient := by
     intro x _
-    let e₁ := openPartialHomeomorphOfOpenEmbedding hι.openEmbedding
-    let e₂ := openPartialHomeomorphOfOpenEmbedding hκ.openEmbedding
+    let e₁ := hι.openEmbedding.toOpenPartialHomeomorph ι
+    let e₂ := hκ.openEmbedding.toOpenPartialHomeomorph κ
     have dι : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) ι x :=
       (hι.isometry.1.contMDiffAt (by simp)).mdifferentiableAt (by simp)
     have dκ : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) κ (ι x) :=
@@ -491,11 +442,11 @@ theorem GHDevelopment.exists_small_copy (D : GHDevelopment.{uM, uX, uS, uV} a V)
       symmetric := fun y u v => D.metric.symmetric (he.symm y) u v
       nondegenerate := fun y => D.metric.nondegenerate (he.symm y)
       index_one := fun y => D.metric.index_one (he.symm y) }
-  let eH : OpenPartialHomeomorph D.M M₀ := openPartialHomeomorphOfOpenEmbedding he.isOpenEmbedding
+  let eH : OpenPartialHomeomorph D.M M₀ := he.isOpenEmbedding.toOpenPartialHomeomorph he
   have hIso : D.metric.IsLocalIsometry G₀ eH := by
     refine ⟨hhe_sm.contMDiffOn, ?_, ?_⟩
     · intro y hy
-      rw [openPartialHomeomorphOfOpenEmbedding_target] at hy
+      rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target] at hy
       have hev : (eH.symm : M₀ → D.M) =ᶠ[𝓝 y] he.symm :=
         Filter.mem_of_superset (he.isOpenEmbedding.isOpen_range.mem_nhds hy) fun z hz => by
           obtain ⟨x, rfl⟩ := hz
@@ -526,7 +477,7 @@ theorem GHDevelopment.exists_small_copy (D : GHDevelopment.{uM, uX, uS, uV} a V)
       (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (he : D.M → M₀) x (D.orient.field x)) < 0
     rw [hmf, he.symm_apply_apply]; exact D.orient.timelike x
   have hvac₀ : G₀.IsVacuum :=
-    isVacuum_of_isometry hIso.inverse (by rw [OpenPartialHomeomorph.symm_source, openPartialHomeomorphOfOpenEmbedding_target]; exact he.surjective.range_eq) D.vacuum
+    isVacuum_of_isometry hIso.inverse (by rw [OpenPartialHomeomorph.symm_source, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact he.surjective.range_eq) D.vacuum
   let m₀ : SpacelikeMarking G₀ X S :=
     { map := he ∘ D.marking.map
       embedded := ⟨D.marking.embedded.isImmersion.comp_diffeomorph heD,
@@ -596,7 +547,7 @@ theorem GHDevelopment.exists_small_copy (D : GHDevelopment.{uM, uX, uS, uV} a V)
       ext y
       have hev : (eH : D.M → M₀) = he := rfl
       have hsy : eH.symm y = he.symm y := by
-        have h := eH.right_inv (by rw [openPartialHomeomorphOfOpenEmbedding_target]; exact ⟨he.symm y, he.apply_symm_apply y⟩)
+        have h := eH.right_inv (by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact ⟨he.symm y, he.apply_symm_apply y⟩)
         exact he.injective (h.trans (he.apply_symm_apply y).symm)
       unfold pushField
       rw [hev, hsy]
@@ -628,7 +579,7 @@ theorem GHDevelopment.exists_small_copy (D : GHDevelopment.{uM, uX, uS, uV} a V)
     ext y; simp [eH, m₀, range]
   have hcau₀ : T₀.IsCauchyOn (range m₀.map) univ := by
     have := D.cauchy.image_isometry hIso hOr
-    rwa [himg_cauchy, openPartialHomeomorphOfOpenEmbedding_target, he.surjective.range_eq] at this
+    rwa [himg_cauchy, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, he.surjective.range_eq] at this
   have hcv_fwd (γ : ℝ → D.M) (t : ℝ) (hγ : ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, V) ∞ γ t) :
       curveVelocity (I := 𝓘(ℝ, V)) (he ∘ γ) t = curveVelocity (I := 𝓘(ℝ, V)) γ t :=
     (mfderiv_comp_apply t (hhe_sm.mdifferentiableAt (x := γ t) (by simp))

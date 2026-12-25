@@ -46,6 +46,8 @@ open scoped Topology Manifold ContDiff BigOperators Matrix
 
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+
 universe uM uX uS
 
 section SmoothHelpers
@@ -189,10 +191,10 @@ private theorem linear_wave_zero_on_disk
     (hB_cont : ∀ a, ContinuousOn (fun y => B y a) {y | |y 0 - t₀| < δmax ∧ ‖spacePart y‖ < r₀ + δmax})
     (hv_sm : ContDiffOn ℝ 2 v {y | |y 0 - t₀| < δmax ∧ ‖spacePart y‖ < r₀ + δmax})
     (hwave : ∀ y, |y 0 - t₀| < δmax → ‖spacePart y‖ < r₀ + δmax →
-      ∑ a : Fin 4, ∑ b : Fin 4, A y a b * partialDeriv (partialDeriv v b) a y =
-        ∑ a : Fin 4, B y a * partialDeriv v a y)
+      ∑ a : Fin 4, ∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
+        ∑ a : Fin 4, B y a * chartJet v y a)
     (hinit : ∀ x ∈ Metric.ball (0 : Vec3) r₀,
-      v (pack4 t₀ x) = 0 ∧ partialDeriv v 0 (pack4 t₀ x) = 0) :
+      v (pack4 t₀ x) = 0 ∧ chartJet v (pack4 t₀ x) 0 = 0) :
     ∀ t ∈ Icc (t₀ - δ₁) (t₀ + δ₁), ∀ x : Vec3,
       (∑ i : Fin 3, (x i) ^ 2) < (r₀ - 2 * |t - t₀|) ^ 2 →
       v (pack4 t x) = 0 := by
@@ -253,7 +255,7 @@ private theorem linear_wave_zero_on_disk
         _ ≤ ‖x‖ + 2 * r_loc := by linarith
         _ < r₀ + δmax := by linarith
   have hpd_shift (f : Vec4 → ℝ) (y : Vec4) (a : Fin 4) :
-      partialDeriv (fun z => f (z + shift)) a y = partialDeriv f a (y + shift) := by
+      chartJet (fun z => f (z + shift)) y a = chartJet f (y + shift) a := by
     change fderiv ℝ (fun z => f (z + shift)) y (EuclideanSpace.single a 1) = _
     rw [fderiv_comp_add_right]; rfl
   have hzero := linear_wave_zero_both_sides oU habs_pos hr_pos h2t_lt
@@ -266,11 +268,11 @@ private theorem linear_wave_zero_on_disk
     (hv_sm.comp (contDiff_id.add contDiff_const).contDiffOn fun _ h => h)
     (fun y hy => by
       have hpd2 (a b : Fin 4) :
-          partialDeriv (partialDeriv (fun z => v (z + shift)) b) a y =
-            partialDeriv (partialDeriv v b) a (y + shift) := by
-        have heq : partialDeriv (fun z => v (z + shift)) b = fun z => partialDeriv v b (z + shift) :=
+          chartJet ((fun _pd_y => chartJet (fun z => v (z + shift)) _pd_y b)) y a =
+            chartJet ((fun _pd_y => chartJet v _pd_y b)) (y + shift) a := by
+        have heq : (fun _pd_y => chartJet (fun z => v (z + shift)) _pd_y b) = fun z => chartJet v (z + shift) b :=
           funext fun z => hpd_shift v z b
-        rw [heq, hpd_shift]
+        rw [heq]; exact hpd_shift (fun w => chartJet v w b) y a
       simp_rw [hpd2, hpd_shift]
       exact hwave _ hy.1 hy.2)
     (fun z hz => by
@@ -569,7 +571,7 @@ private theorem bootstrap_wave_eq_on_hyperboloid {m : ℕ}
       ∀ w : Fin 4 → ℝ, matQuad (g₁_y y) (fun i => y i) w = matQuad minkowskiMat (fun i => y i) w)
     (hinit : ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) - (-ε - τ') ^ 2 + c' ≤ 0 →
       w₁ (u₁ (pack4 (-ε) x)) = w₂ (u₁ (pack4 (-ε) x)) ∧
-        ∀ k : Fin m, partialDeriv (fun y => w₁ (u₁ y) k - w₂ (u₁ y) k) 0 (pack4 (-ε) x) = 0) :
+        ∀ k : Fin m, chartJet (fun y => w₁ (u₁ y) k - w₂ (u₁ y) k) (pack4 (-ε) x) 0 = 0) :
     ∀ y : Vec4, y 0 ∈ Icc (-ε) (τ' / 2) → (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ') ^ 2 + c' < 0 →
       w₁ (u₁ y) = w₂ (u₁ y) := by
   let φ' (y : Vec4) : ℝ := (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ') ^ 2 + c'
@@ -585,7 +587,7 @@ private theorem bootstrap_wave_eq_on_hyperboloid {m : ℕ}
     let dw' (p : Fin 4) : EuclideanSpace ℝ (Fin m) := ∑ a : Fin 4, Jinv q.1 a p • q.2.2 a
     H.source (u₁ q.1, q.2.1, dw') +
       ∑ c : Fin 4, (∑ a : Fin 4, ∑ b : Fin 4, A (q.1, q.2.1) a b *
-        partialDeriv (partialDeriv (fun z => u₁ z c) b) a q.1) • dw' c
+        chartJet ((fun _pd_y => chartJet (fun z => u₁ z c) _pd_y b)) q.1 a) • dw' c
   let W : Set (Vec4 × EuclideanSpace ℝ (Fin m)) := {z | z.1 ∈ Uy ∧ (u₁ z.1, z.2) ∈ H.dom}
   let W_sub : Set (Vec4 × EuclideanSpace ℝ (Fin m)) :=
     W ∩ {z | ∀ i j : Fin 4, |A z i j - minkowskiMat i j| < 1 / 16}
@@ -704,7 +706,7 @@ private theorem bootstrap_wave_eq_on_hyperboloid {m : ℕ}
     have hC_T_sub : C_T ⊆ K' := fun y hy => ⟨⟨hy.1 ▸ T.2.1, hy.1 ▸ (hT_lt.le.trans htTop_lt.le)⟩, hy.2⟩
     have hT_init (x : Vec3) (hφ : φ' (pack4 T.1 x) ≤ 0) :
         w₁ (u₁ (pack4 T.1 x)) = w₂ (u₁ (pack4 T.1 x)) ∧
-        ∀ k : Fin m, partialDeriv (fun y => w₁ (u₁ y) k - w₂ (u₁ y) k) 0 (pack4 T.1 x) = 0 := by
+        ∀ k : Fin m, chartJet (fun y => w₁ (u₁ y) k - w₂ (u₁ y) k) (pack4 T.1 x) 0 = 0 := by
       by_cases hT0 : T.1 = -ε
       · rw [hT0] at hφ ⊢; exact hinit x hφ
       have hT_gt : -ε < T.1 := lt_of_le_of_ne T.2.1 (Ne.symm hT0)
@@ -729,7 +731,7 @@ private theorem bootstrap_wave_eq_on_hyperboloid {m : ℕ}
         exact tendsto_nhds_unique ht1 (ht2.congr' (hleft_ev.mono fun _ h => h.symm))
       refine ⟨hval_eq, fun k => ?_⟩
       have hdiff_t : HasDerivAt (fun t : ℝ => w₁ (u₁ (pack4 t x)) k - w₂ (u₁ (pack4 t x)) k)
-          (partialDeriv (fun y => w₁ (u₁ y) k - w₂ (u₁ y) k) 0 (pack4 T.1 x)) T.1 := by
+          (chartJet (fun y => w₁ (u₁ y) k - w₂ (u₁ y) k) (pack4 T.1 x) 0) T.1 := by
         have hsm_k : ContDiffAt ℝ 2 (fun y => w₁ (u₁ y) k - w₂ (u₁ y) k) (pack4 T.1 x) :=
           ((EuclideanSpace.proj k).contDiff.contDiffAt.comp _ (hv₁_sm.contDiffAt (oUy.mem_nhds hpt_U))).sub
             ((EuclideanSpace.proj k).contDiff.contDiffAt.comp _ (hv₂_sm.contDiffAt (oUy.mem_nhds hpt_U)))
@@ -917,23 +919,23 @@ private theorem vec4_diff_zero_on_disk
     (hf₁_sm : ContDiffOn ℝ ∞ f₁ U₁)
     (hf₂_sm : ContDiffOn ℝ ∞ f₂ Sδ)
     (hf₁_harm : ∀ y ∈ U₁, ∀ k : Fin 4,
-      ∑ a : Fin 4, ∑ b : Fin 4, A y a b * partialDeriv (partialDeriv (fun z => f₁ z k) b) a y =
-        ∑ a : Fin 4, B y a * partialDeriv (fun z => f₁ z k) a y)
+      ∑ a : Fin 4, ∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet (fun z => f₁ z k) _pd_y b)) y a =
+        ∑ a : Fin 4, B y a * chartJet (fun z => f₁ z k) y a)
     (hf₂_harm : ∀ y ∈ Sδ, ∀ k : Fin 4,
-      ∑ a : Fin 4, ∑ b : Fin 4, A y a b * partialDeriv (partialDeriv (fun z => f₂ z k) b) a y =
-        ∑ a : Fin 4, B y a * partialDeriv (fun z => f₂ z k) a y)
+      ∑ a : Fin 4, ∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet (fun z => f₂ z k) _pd_y b)) y a =
+        ∑ a : Fin 4, B y a * chartJet (fun z => f₂ z k) y a)
     (hinit : ∀ x ∈ Metric.ball (0 : Vec3) r₀,
       f₁ (pack4 t₀ x) = f₂ (pack4 t₀ x) ∧
       ∀ k : Fin 4,
-        partialDeriv (fun y => f₁ y k) 0 (pack4 t₀ x) =
-          partialDeriv (fun y => f₂ y k) 0 (pack4 t₀ x))
+        chartJet (fun y => f₁ y k) (pack4 t₀ x) 0 =
+          chartJet (fun y => f₂ y k) (pack4 t₀ x) 0)
     (hpack_in : ∀ x ∈ Metric.ball (0 : Vec3) r₀, pack4 t₀ x ∈ Sδ) :
     ∀ t ∈ Icc (t₀ - δ₁) (t₀ + δ₁), ∀ x : Vec3,
       (∑ i : Fin 3, (x i) ^ 2) < (r₀ - 2 * |t - t₀|) ^ 2 →
       f₁ (pack4 t x) = f₂ (pack4 t x) := by
   have hpd1 (k : Fin 4) (a : Fin 4) (z : Vec4) (hz : z ∈ Sδ) :
-      partialDeriv (fun w => f₁ w k - f₂ w k) a z =
-        partialDeriv (fun w => f₁ w k) a z - partialDeriv (fun w => f₂ w k) a z := by
+      chartJet (fun w => f₁ w k - f₂ w k) z a =
+        chartJet (fun w => f₁ w k) z a - chartJet (fun w => f₂ w k) z a := by
     have d1 : DifferentiableAt ℝ (fun w => f₁ w k) z :=
       (((EuclideanSpace.proj k : Vec4 →L[ℝ] ℝ).contDiff.comp_contDiffOn hf₁_sm).contDiffAt
         (oU₁.mem_nhds (hSδ_U₁ hz))).differentiableAt (by simp)
@@ -962,20 +964,20 @@ private theorem vec4_diff_zero_on_disk
           (((EuclideanSpace.proj k : Vec4 →L[ℝ] ℝ).contDiff.comp_contDiffOn hf₂_sm).contDiffAt
             (oSδ.mem_nhds hyS)).of_le (by simp)
         have hpd2 (a b : Fin 4) :
-            partialDeriv (partialDeriv (fun w => f₁ w k - f₂ w k) b) a y =
-              partialDeriv (partialDeriv (fun w => f₁ w k) b) a y -
-                partialDeriv (partialDeriv (fun w => f₂ w k) b) a y := by
-          have hev : partialDeriv (fun w => f₁ w k - f₂ w k) b =ᶠ[𝓝 y]
-              (fun z => partialDeriv (fun w => f₁ w k) b z - partialDeriv (fun w => f₂ w k) b z) :=
+            chartJet ((fun _pd_y => chartJet (fun w => f₁ w k - f₂ w k) _pd_y b)) y a =
+              chartJet ((fun _pd_y => chartJet (fun w => f₁ w k) _pd_y b)) y a -
+                chartJet ((fun _pd_y => chartJet (fun w => f₂ w k) _pd_y b)) y a := by
+          have hev : (fun _pd_y => chartJet (fun w => f₁ w k - f₂ w k) _pd_y b) =ᶠ[𝓝 y]
+              (fun z => chartJet (fun w => f₁ w k) z b - chartJet (fun w => f₂ w k) z b) :=
             Filter.mem_of_superset (oSδ.mem_nhds hyS) fun z hz => hpd1 k b z hz
           let ev : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single b 1)
-          have d1 : DifferentiableAt ℝ (partialDeriv (fun w => f₁ w k) b) y :=
+          have d1 : DifferentiableAt ℝ ((fun _pd_y => chartJet (fun w => f₁ w k) _pd_y b)) y :=
             (ev.contDiff.contDiffAt.comp y (h1_sm.fderiv_right (m := 1) (by norm_num))).differentiableAt (by norm_num)
-          have d2 : DifferentiableAt ℝ (partialDeriv (fun w => f₂ w k) b) y :=
+          have d2 : DifferentiableAt ℝ ((fun _pd_y => chartJet (fun w => f₂ w k) _pd_y b)) y :=
             (ev.contDiff.contDiffAt.comp y (h2_sm.fderiv_right (m := 1) (by norm_num))).differentiableAt (by norm_num)
-          change fderiv ℝ (partialDeriv (fun w => f₁ w k - f₂ w k) b) y _ = _
+          change fderiv ℝ ((fun _pd_y => chartJet (fun w => f₁ w k - f₂ w k) _pd_y b)) y _ = _
           rw [hev.fderiv_eq]
-          change fderiv ℝ (partialDeriv (fun w => f₁ w k) b - partialDeriv (fun w => f₂ w k) b) y _ = _
+          change fderiv ℝ ((fun _pd_y => chartJet (fun w => f₁ w k) _pd_y b) - (fun _pd_y => chartJet (fun w => f₂ w k) _pd_y b)) y _ = _
           rw [fderiv_sub d1 d2]; rfl
         simp_rw [hpd2, hpd1 k _ y hyS, mul_sub, Finset.sum_sub_distrib]
         linarith [hf₁_harm y (hSδ_U₁ hyS) k, hf₂_harm y hyS k])
@@ -1017,13 +1019,13 @@ private theorem pullback_harmonic_coords
     (hu₂_harm : ∀ y ∈ box₂, ∀ k : Fin 4,
       ∑ a : Fin 4, ∑ b : Fin 4,
         (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y)⁻¹ a b *
-          partialDeriv (partialDeriv (fun z => u₂ z k) b) a y =
+          chartJet ((fun _pd_y => chartJet (fun z => u₂ z k) _pd_y b)) y a =
         ∑ a : Fin 4,
           (∑ p : Fin 4, ∑ r : Fin 4,
             (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y)⁻¹ p r *
               (AtlasChart.connectionSymbol (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis exp₂.symm DM₂
                 (exp₂ y) (EuclideanSpace.single p 1) (EuclideanSpace.single r 1)) a) *
-            partialDeriv (fun z => u₂ z k) a y)
+            chartJet (fun z => u₂ z k) y a)
     (hu₂_close : ∀ y ∈ box₂, ‖fderiv ℝ u₂ y - ContinuousLinearMap.id ℝ Vec4‖ ≤ 1 / 64)
     (eu₂ euθ : OpenPartialHomeomorph Vec4 Vec4)
     (heu₂_src : eu₂.source = box₂ ∩ Metric.ball 0 ρ₀)
@@ -1045,13 +1047,13 @@ private theorem pullback_harmonic_coords
     ∀ k : Fin 4,
       ∑ a : Fin 4, ∑ b : Fin 4,
         (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y)⁻¹ a b *
-          partialDeriv (partialDeriv (fun z => u₂ (exp₂.symm (C.map (exp₁ z))) k) b) a y =
+          chartJet ((fun _pd_y => chartJet (fun z => u₂ (exp₂.symm (C.map (exp₁ z))) k) _pd_y b)) y a =
         ∑ a : Fin 4,
           (∑ p : Fin 4, ∑ r : Fin 4,
             (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y)⁻¹ p r *
               (AtlasChart.connectionSymbol (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis exp₁.symm DM₁
                 (exp₁ y) (EuclideanSpace.single p 1) (EuclideanSpace.single r 1)) a) *
-            partialDeriv (fun z => u₂ (exp₂.symm (C.map (exp₁ z))) k) a y := by
+            chartJet (fun z => u₂ (exp₂.symm (C.map (exp₁ z))) k) y a := by
   let θ (z : Vec4) : Vec4 := exp₂.symm (C.map (exp₁ z))
   let c₂' := exp₂.symm.trans eu₂
   let c₁θ := exp₁.symm.trans euθ
@@ -1132,13 +1134,13 @@ private theorem pullback_harmonic_coords
   have hwave₂ : ∀ k : Fin 4,
       ∑ a : Fin 4, ∑ b : Fin 4,
         (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm (θ y))⁻¹ a b *
-          partialDeriv (partialDeriv (fun w => (eu₂ : Vec4 → Vec4) w k) b) a (θ y) =
+          chartJet ((fun _pd_y => chartJet (fun w => (eu₂ : Vec4 → Vec4) w k) _pd_y b)) (θ y) a =
         ∑ a : Fin 4,
           (∑ p : Fin 4, ∑ r : Fin 4,
             (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm (θ y))⁻¹ p r *
               (AtlasChart.connectionSymbol (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis exp₂.symm DM₂
                 (exp₂ (θ y)) (EuclideanSpace.single p 1) (EuclideanSpace.single r 1)) a) *
-            partialDeriv (fun w => (eu₂ : Vec4 → Vec4) w k) a (θ y) := by
+            chartJet (fun w => (eu₂ : Vec4 → Vec4) w k) (θ y) a := by
     have h := hu₂_harm (θ y) hy_b2.1
     rwa [show (eu₂ : Vec4 → Vec4) = u₂ from funext heu₂_coe]
   have hc₂'_harm : ∀ k : Fin 4,
@@ -1345,20 +1347,20 @@ private lemma metric_eq_on_hyperboloid {m : ℕ}
     (hu₁_sm : ContDiffOn ℝ ∞ u₁ box₁)
     (hu₁_harm : ∀ y ∈ box₁, ∀ k : Fin 4,
       ∑ a : Fin 4, ∑ b : Fin 4, (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y)⁻¹ a b *
-        partialDeriv (partialDeriv (fun z => u₁ z k) b) a y =
+        chartJet ((fun _pd_y => chartJet (fun z => u₁ z k) _pd_y b)) y a =
       ∑ a : Fin 4,
         (∑ p : Fin 4, ∑ r : Fin 4, (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y)⁻¹ p r *
           (AtlasChart.connectionSymbol (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis exp₁.symm DM₁ (exp₁ y)
             (EuclideanSpace.single p 1) (EuclideanSpace.single r 1)) a) *
-        partialDeriv (fun z => u₁ z k) a y)
+        chartJet (fun z => u₁ z k) y a)
     (hu₂_harm : ∀ y ∈ box₂, ∀ k : Fin 4,
       ∑ a : Fin 4, ∑ b : Fin 4, (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y)⁻¹ a b *
-        partialDeriv (partialDeriv (fun z => u₂ z k) b) a y =
+        chartJet ((fun _pd_y => chartJet (fun z => u₂ z k) _pd_y b)) y a =
       ∑ a : Fin 4,
         (∑ p : Fin 4, ∑ r : Fin 4, (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y)⁻¹ p r *
           (AtlasChart.connectionSymbol (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis exp₂.symm DM₂ (exp₂ y)
             (EuclideanSpace.single p 1) (EuclideanSpace.single r 1)) a) *
-        partialDeriv (fun z => u₂ z k) a y)
+        chartJet (fun z => u₂ z k) y a)
     (hu₁_close : ∀ y ∈ box₁, ‖fderiv ℝ u₁ y - ContinuousLinearMap.id ℝ Vec4‖ ≤ 1 / 64)
     (hu₂_close : ∀ y ∈ box₂, ‖fderiv ℝ u₂ y - ContinuousLinearMap.id ℝ Vec4‖ ≤ 1 / 64)
     (hu₁_img_sub : u₁ '' Uy ⊆ u₂ '' (box₂ ∩ Metric.ball 0 ρ₀))
@@ -2141,20 +2143,20 @@ private theorem hyperboloid_extension_contradiction {m : ℕ}
     (hu₂_sm : ContDiffOn ℝ ∞ u₂ {y | y 0 ∈ Ioo (-ε - δ₂₀) δ₂₀ ∧ spacePart y ∈ Metric.ball 0 δ₂₀})
     (hu₁_harm : ∀ y ∈ {y | y 0 ∈ Ioo (-ε - δ₁₀) δ₁₀ ∧ spacePart y ∈ Metric.ball 0 δ₁₀}, ∀ k : Fin 4,
       ∑ a : Fin 4, ∑ b : Fin 4, (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y)⁻¹ a b *
-        partialDeriv (partialDeriv (fun z => u₁ z k) b) a y =
+        chartJet ((fun _pd_y => chartJet (fun z => u₁ z k) _pd_y b)) y a =
       ∑ a : Fin 4,
         (∑ p : Fin 4, ∑ r : Fin 4, (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y)⁻¹ p r *
           (AtlasChart.connectionSymbol (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis exp₁.symm DM₁ (exp₁ y)
             (EuclideanSpace.single p 1) (EuclideanSpace.single r 1)) a) *
-        partialDeriv (fun z => u₁ z k) a y)
+        chartJet (fun z => u₁ z k) y a)
     (hu₂_harm : ∀ y ∈ {y | y 0 ∈ Ioo (-ε - δ₂₀) δ₂₀ ∧ spacePart y ∈ Metric.ball 0 δ₂₀}, ∀ k : Fin 4,
       ∑ a : Fin 4, ∑ b : Fin 4, (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y)⁻¹ a b *
-        partialDeriv (partialDeriv (fun z => u₂ z k) b) a y =
+        chartJet ((fun _pd_y => chartJet (fun z => u₂ z k) _pd_y b)) y a =
       ∑ a : Fin 4,
         (∑ p : Fin 4, ∑ r : Fin 4, (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y)⁻¹ p r *
           (AtlasChart.connectionSymbol (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis exp₂.symm DM₂ (exp₂ y)
             (EuclideanSpace.single p 1) (EuclideanSpace.single r 1)) a) *
-        partialDeriv (fun z => u₂ z k) a y)
+        chartJet (fun z => u₂ z k) y a)
     (hu₁_close : ∀ y ∈ {y | y 0 ∈ Ioo (-ε - δ₁₀) δ₁₀ ∧ spacePart y ∈ Metric.ball 0 δ₁₀},
       ‖fderiv ℝ u₁ y - ContinuousLinearMap.id ℝ Vec4‖ ≤ 1 / 64)
     (hu₂_close : ∀ y ∈ {y | y 0 ∈ Ioo (-ε - δ₂₀) δ₂₀ ∧ spacePart y ∈ Metric.ball 0 δ₂₀},
@@ -2609,7 +2611,7 @@ private theorem not_future_frontier_pair {m : ℕ}
   -- Step 6: Extract boundary difference `h₀, h₁` on `ball 0 (ε + δmax)`, cutoff with small jets.
   let h₀ (x : Vec3) : Vec4 := u₂ (θ (pack4 (-ε) x)) - pack4 (-ε) x
   let h₁ (x : Vec3) : Vec4 := WithLp.toLp 2 fun k =>
-    partialDeriv (fun y => u₂ (θ y) k) 0 (pack4 (-ε) x) - (if k = 0 then 1 else 0)
+    chartJet (fun y => u₂ (θ y) k) (pack4 (-ε) x) 0 - (if k = 0 then 1 else 0)
   have hp_maps : MapsTo (fun x : Vec3 => pack4 (-ε) x) (Metric.ball 0 (ε + δmax)) Sδ := fun x hx =>
     ⟨by rw [pack4_zero]; simp [hδmax_pos], by rw [spacePart_pack4]; simpa [Metric.mem_ball, dist_zero_right] using hx⟩
   have hh₀_sm : ContDiffOn ℝ ∞ h₀ (Metric.ball 0 (ε + δmax)) :=
@@ -2617,10 +2619,10 @@ private theorem not_future_frontier_pair {m : ℕ}
       (pack4_contDiff.comp (contDiff_const.prodMk contDiff_id)).contDiffOn
   have hh₁_sm : ContDiffOn ℝ ∞ h₁ (Metric.ball 0 (ε + δmax)) := by
     have hcomp_k (k : Fin 4) : ContDiffOn ℝ ∞ (fun x : Vec3 =>
-        partialDeriv (fun y => u₂ (θ y) k) 0 (pack4 (-ε) x) - (if k = 0 then 1 else 0)) (Metric.ball 0 (ε + δmax)) := by
+        chartJet (fun y => u₂ (θ y) k) (pack4 (-ε) x) 0 - (if k = 0 then 1 else 0)) (Metric.ball 0 (ε + δmax)) := by
       have hk_sm : ContDiffOn ℝ ∞ (fun y => u₂ (θ y) k) Sδ :=
         (EuclideanSpace.proj k : Vec4 →L[ℝ] ℝ).contDiff.comp_contDiffOn hSδ_u₂θ_sm
-      have hpd_sm : ContDiffOn ℝ ∞ (partialDeriv (fun y => u₂ (θ y) k) 0) Sδ := fun y hy => by
+      have hpd_sm : ContDiffOn ℝ ∞ ((fun _pd_y => chartJet (fun y => u₂ (θ y) k) _pd_y 0)) Sδ := fun y hy => by
         let ev : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single 0 1)
         exact (ev.contDiff.contDiffAt.comp y ((hk_sm.contDiffAt (oSδ.mem_nhds hy)).fderiv_right (m := ∞) (by simp))).contDiffWithinAt
       exact (hpd_sm.comp (pack4_contDiff.comp (contDiff_const.prodMk contDiff_id)).contDiffOn hp_maps).sub contDiffOn_const
@@ -2634,7 +2636,7 @@ private theorem not_future_frontier_pair {m : ℕ}
     rw [(hu₂_init x hx_δ2).1]; simp
   have hh₁_zero : ∀ x ∈ Metric.closedBall (0 : Vec3) ε, h₁ x = 0 := fun x hx => by
     ext k
-    change partialDeriv (fun y => u₂ (θ y) k) 0 (pack4 (-ε) x) - (if k = 0 then 1 else 0) = 0
+    change chartJet (fun y => u₂ (θ y) k) (pack4 (-ε) x) 0 - (if k = 0 then 1 else 0) = 0
     have hy_good := hKε_good ⟨x, hx, rfl⟩
     have hθ_eq := hKε_θ_id x hx
     have hθ_in_box : θ (pack4 (-ε) x) ∈ box₂ := by rw [hθ_eq]; exact hy_good.2.1
@@ -2727,8 +2729,8 @@ private theorem not_future_frontier_pair {m : ℕ}
         (heu₂_smi.contMDiffOn.contMDiffAt (eu₂.open_target.mem_nhds hz.1))).contMDiffWithinAt)
   -- `u₂ ∘ θ` satisfies the harmonic wave equation in chart `exp₁.symm` on `Sδ`.
   have hu₂θ_harm : ∀ y ∈ Sδ, ∀ k : Fin 4,
-      ∑ a : Fin 4, ∑ b : Fin 4, (g₁ y)⁻¹ a b * partialDeriv (partialDeriv (fun z => u₂ (θ z) k) b) a y =
-        ∑ a : Fin 4, B₁ y a * partialDeriv (fun z => u₂ (θ z) k) a y :=
+      ∑ a : Fin 4, ∑ b : Fin 4, (g₁ y)⁻¹ a b * chartJet ((fun _pd_y => chartJet (fun z => u₂ (θ z) k) _pd_y b)) y a =
+        ∑ a : Fin 4, B₁ y a * chartJet (fun z => u₂ (θ z) k) y a :=
     fun _ hy => pullback_harmonic_coords C DM₁ DM₂ hmet₁ htor₁ hmet₂ htor₂ exp₁ exp₂
       hexp₁_atlas hexp₂_atlas hball₁ hball₂ hu₂_harm hu₂_close eu₂ euθ heu₂_src heuθ_src
       heu₂_coe heuθ_coe heu₂_sm heu₂_smi heuθ_sm heuθ_smi heu₂_sub heu₂_tgt hSδ_ball
@@ -2761,8 +2763,8 @@ private theorem not_future_frontier_pair {m : ℕ}
         rw [h1.2 k, hw₁_eq x hx_c1]
         dsimp only [Function.comp_apply]
         change (if k = 0 then (1 : ℝ) else 0) +
-          (partialDeriv (fun y => u₂ (θ y) k) 0 (pack4 (-ε) x) - (if k = 0 then 1 else 0)) =
-          partialDeriv (fun y => u₂ (θ y) k) 0 (pack4 (-ε) x)
+          (chartJet (fun y => u₂ (θ y) k) (pack4 (-ε) x) 0 - (if k = 0 then 1 else 0)) =
+          chartJet (fun y => u₂ (θ y) k) (pack4 (-ε) x) 0
         ring)
       (fun x hx => hp_maps (by rw [Metric.mem_ball, dist_zero_right] at hx ⊢; linarith))
   exact hyperboloid_extension_contradiction H C hmax hr₁_fr exp₁ exp₂ hρ₀ hball₁ hball₂ hexp₁_0

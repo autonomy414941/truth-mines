@@ -2419,5 +2419,23 @@ theorem choquet_bruhat_geroch_mghd.{uS}
   obtain ⟨D_max, hmax⟩ := choquet_bruhat_geroch_mghd_exists a
   exact ⟨D_max, hmax, fun _ hmax' => choquet_bruhat_geroch_mghd_unique hmax hmax'⟩
 
+/-- **Universal extension property of the 4D MGHD** (Sbierski 2016, Theorem 2.8):
+every globally hyperbolic vacuum development `D'` of the same initial data
+embeds into any maximal globally hyperbolic development `D_max` via a **unique**
+Cauchy-fixing time-oriented isometric open embedding. -/
+theorem choquet_bruhat_geroch_mghd_extends.{uM₁, uM₂, uS}
+    {S : Type uS} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
+    [Nonempty S] {a : VacuumInitialData Vec3 S}
+    {D_max : GHDevelopment.{uM₁, 0, uS, 0} a Vec4}
+    (hmax : IsMaximalDevelopment.{0, uS, 0, 0, uM₁} D_max)
+    (D' : GHDevelopment.{uM₂, 0, uS, 0} a Vec4) :
+    ∃! ι : D'.M → D_max.M, IsCauchyFixingEmbedding D' D_max ι := by
+  have hdim : Module.finrank ℝ (ℝ × Vec3) = Module.finrank ℝ Vec4 :=
+    splitChart.symm.toLinearEquiv.finrank_eq
+  obtain ⟨D_max', ι₁, hι₁, hmax'⟩ := mghd_exists hdim D'
+  obtain ⟨ι₂, hι₂, _⟩ := choquet_bruhat_geroch_mghd_unique hmax' hmax
+  exact ⟨ι₂ ∘ ι₁, hι₁.comp hι₂.1, fun ι' hι' =>
+    IsCauchyFixingEmbedding.unique hdim hι' (hι₁.comp hι₂.1)⟩
+
 end
 end TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment

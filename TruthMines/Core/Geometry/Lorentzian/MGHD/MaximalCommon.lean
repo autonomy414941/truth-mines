@@ -34,17 +34,6 @@ noncomputable section
 
 universe uM₁ uM₂ uX uS uV
 
-/-- A connected component `J_U` of `J ∩ γ ⁻¹' U` inherits endpoint-freeness in `U`
-whenever `γ` is continuous on the open interval `J` and endpoint-free in a larger
-set `W ⊇ U`. -/
-theorem endpointFreeOn_connectedComponentIn {M : Type*} [TopologicalSpace M] [T2Space M]
-    {γ : ℝ → M} {J : Set ℝ} {W U : Set M} {t₀ : ℝ}
-    (oJ : IsOpen J) (ordJ : J.OrdConnected) (oU : IsOpen U) (hUW : U ⊆ W)
-    (hcont : ContinuousOn γ J) (hfree : EndpointFreeOn γ J W)
-    (ht₀ : t₀ ∈ J ∩ γ ⁻¹' U) :
-    EndpointFreeOn γ (connectedComponentIn (J ∩ γ ⁻¹' U) t₀) U :=
-  CausalCurve.no_endpoints_component oJ ordJ hcont oU hUW hfree ht₀
-
 variable {X : Type uX} {S : Type uS}
   [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] [FiniteDimensional ℝ X]
   [TopologicalSpace S] [ChartedSpace X S] [IsManifold 𝓘(ℝ, X) ∞ S]
@@ -242,8 +231,8 @@ theorem CommonSubdev.eqOn_inter
       ⟨F.orbitDomain_zero x, by simpa [γ, F.native.initial] using hxC⟩
     have oJC : IsOpen (connectedComponentIn (J₀ ∩ γ ⁻¹' C.map.source) 0) :=
       (hcont₀.isOpen_inter_preimage (F.orbitDomain_open x) C.map.open_source).connectedComponentIn
-    have hfreeC := endpointFreeOn_connectedComponentIn (F.orbitDomain_open x)
-      (F.orbitDomain_ordConnected x) C.map.open_source (subset_univ _) hcont₀ hfree_univ h0C
+    have hfreeC := CausalCurve.no_endpoints_component (F.orbitDomain_open x)
+      (F.orbitDomain_ordConnected x) hcont₀ C.map.open_source (subset_univ _) hfree_univ h0C
     obtain ⟨t, ⟨htJ, htA⟩, _⟩ := C.cauchy_source.2 _ ⟨0, mem_connectedComponentIn h0C⟩
       oJC isPreconnected_connectedComponentIn.ordConnected γ
       ((F.orbit_timelike x).mono fun _ h => (connectedComponentIn_subset _ _ h).1)
@@ -464,8 +453,8 @@ theorem exists_maximal_common_subdev
     have hcontJ : ContinuousOn γ J := htim.1.continuousOn
     let JC := connectedComponentIn (J ∩ γ ⁻¹' C.map.source) t₀
     have oJC : IsOpen JC := (hcontJ.isOpen_inter_preimage oJ C.map.open_source).connectedComponentIn
-    have hfreeC := endpointFreeOn_connectedComponentIn oJ ordJ C.map.open_source
-      (subset_iUnion (fun C' : CommonSubdev D₁ D₂ => C'.map.source) C) hcontJ hfree ⟨ht₀, hC₀⟩
+    have hfreeC := CausalCurve.no_endpoints_component oJ ordJ hcontJ C.map.open_source
+      (subset_iUnion (fun C' : CommonSubdev D₁ D₂ => C'.map.source) C) hfree ⟨ht₀, hC₀⟩
     obtain ⟨r, ⟨hrJC, hrA⟩, _⟩ := C.cauchy_source.2 JC ⟨t₀, mem_connectedComponentIn ⟨ht₀, hC₀⟩⟩
       oJC isPreconnected_connectedComponentIn.ordConnected γ
       (htim.mono fun _ ht => (connectedComponentIn_subset _ _ ht).1)
@@ -486,8 +475,8 @@ theorem exists_maximal_common_subdev
     have hcontJ : ContinuousOn γ J := htim.1.continuousOn
     let JC := connectedComponentIn (J ∩ γ ⁻¹' C.map.target) t₀
     have oJC : IsOpen JC := (hcontJ.isOpen_inter_preimage oJ C.map.open_target).connectedComponentIn
-    have hfreeC := endpointFreeOn_connectedComponentIn oJ ordJ C.map.open_target
-      (subset_iUnion (fun C' : CommonSubdev D₁ D₂ => C'.map.target) C) hcontJ hfree ⟨ht₀, hC₀⟩
+    have hfreeC := CausalCurve.no_endpoints_component oJ ordJ hcontJ C.map.open_target
+      (subset_iUnion (fun C' : CommonSubdev D₁ D₂ => C'.map.target) C) hfree ⟨ht₀, hC₀⟩
     obtain ⟨r, ⟨hrJC, hrA⟩, _⟩ := C.cauchy_target.2 JC ⟨t₀, mem_connectedComponentIn ⟨ht₀, hC₀⟩⟩
       oJC isPreconnected_connectedComponentIn.ordConnected γ
       (htim.mono fun _ ht => (connectedComponentIn_subset _ _ ht).1)

@@ -18,7 +18,7 @@ Given two globally hyperbolic vacuum Einstein developments `D₁ D₂ : GHDevelo
 proves that the glued quotient `GluedSpace C` is Hausdorff (`T2Space`), following
 Choquet-Bruhat--Geroch (1969, *Comm. Math. Phys.* 14:329--335), Ringström
 (*The Cauchy Problem in General Relativity*, Ch. 16), and Sbierski (2016,
-*Ann. Henri Poincaré* 17:1671--1719).
+*Ann. Henri Poincaré* 17:301--329).
 
 To keep `TruthMines/Core/Geometry/Lorentzian/MGHD/` strictly acyclic (no upward
 imports into `TruthMines/BlackHoleUniqueness/`), the harmonic-gauge vacuum
@@ -34,6 +34,8 @@ open Set Filter Bundle
 open scoped Topology Manifold ContDiff BigOperators Matrix
 
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
+
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
 
 noncomputable section
 set_option autoImplicit false
@@ -353,10 +355,10 @@ theorem exact_hyperboloid_spacelike
     (hy_neg : y 0 < τ)
     (hφ0 : (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c = 0) :
     let φ : Vec4 → ℝ := fun z => (∑ i : Fin 3, (z i.succ) ^ 2) - (z 0 - τ) ^ 2 + c
-    0 < partialDeriv φ 0 y ∧
-      matQuad (gInv y) (fun a => partialDeriv φ a y) (fun a => partialDeriv φ a y) < 0 := by
+    0 < chartJet φ y 0 ∧
+      matQuad (gInv y) (fun a => chartJet φ y a) (fun a => chartJet φ y a) < 0 := by
   intro φ
-  have hpd0 : partialDeriv φ 0 y = -2 * (y 0 - τ) := by
+  have hpd0 : chartJet φ y 0 = -2 * (y 0 - τ) := by
     have h1 : HasFDerivAt φ
         ((∑ i : Fin 3, (2 * y i.succ) • (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ)) -
           (2 * (y 0 - τ)) • (EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ)) y := by
@@ -368,10 +370,10 @@ theorem exact_hyperboloid_spacelike
           ((2 * (y 0 - τ)) • (EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ)) y := by
         simpa using (((EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ).hasFDerivAt (x := y)).sub_const τ).pow 2
       simpa [φ] using (hs.sub ht).add_const c
-    unfold partialDeriv
+    unfold chartJet
     rw [h1.fderiv]
     simp [EuclideanSpace.single, Fin.succ_ne_zero]
-  have hpds (j : Fin 3) : partialDeriv φ j.succ y = 2 * y j.succ := by
+  have hpds (j : Fin 3) : chartJet φ y j.succ = 2 * y j.succ := by
     have h1 : HasFDerivAt φ
         ((∑ i : Fin 3, (2 * y i.succ) • (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ)) -
           (2 * (y 0 - τ)) • (EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ)) y := by
@@ -383,14 +385,14 @@ theorem exact_hyperboloid_spacelike
           ((2 * (y 0 - τ)) • (EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ)) y := by
         simpa using (((EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ).hasFDerivAt (x := y)).sub_const τ).pow 2
       simpa [φ] using (hs.sub ht).add_const c
-    unfold partialDeriv
+    unfold chartJet
     rw [h1.fderiv]
     simp [EuclideanSpace.single, Fin.succ_inj, Fin.succ_ne_zero]
   refine ⟨by rw [hpd0]; linarith, ?_⟩
   -- Decompose dφ = dr + 2 τ e₀ where dr = 2 η y
   let dr : Fin 4 → ℝ := fun a => 2 * (minkowskiMat.mulVec (fun b => y b)) a
   let e0 : Fin 4 → ℝ := fun a => if a = 0 then 1 else 0
-  have hdφ_eq : (fun a => partialDeriv φ a y) = fun a => dr a + 2 * τ * e0 a := by
+  have hdφ_eq : (fun a => chartJet φ y a) = fun a => dr a + 2 * τ * e0 a := by
     funext a
     refine Fin.cases ?_ ?_ a
     · simp only [dr, e0, ↓reduceIte, mul_one, Matrix.mulVec, dotProduct, minkowskiMat,
@@ -490,170 +492,6 @@ end ExactHyperboloid
 
 
 section FrontierHelpers
-
-/-- Smooth local isometries preserve intrinsic geodesics. -/
-theorem localIsometry_preserves_geodesic {V : Type uV}
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
-    {M N : Type uM}
-    [TopologicalSpace M] [ChartedSpace V M] [IsManifold 𝓘(ℝ, V) ∞ M] [T2Space M]
-    [TopologicalSpace N] [ChartedSpace V N] [IsManifold 𝓘(ℝ, V) ∞ N] [T2Space N]
-    {G : LorentzianMetric 𝓘(ℝ, V) M} {H : LorentzianMetric 𝓘(ℝ, V) N}
-    {e : OpenPartialHomeomorph M N} (iso : G.IsLocalIsometry H e)
-    (DM : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : M → Type _))
-    (DN : CovariantDerivative 𝓘(ℝ, V) V (TangentSpace 𝓘(ℝ, V) : N → Type _))
-    (hGM : G.toPseudoRiemannianMetric.Compatible DM) (htM : DM.torsion = 0)
-    (hHN : H.toPseudoRiemannianMetric.Compatible DN) (htN : DN.torsion = 0)
-    {γ : ℝ → M} {J : Set ℝ} (oJ : IsOpen J)
-    (hgeo : GeodesicExponential.IsGeodesicOn DM γ J)
-    (hinto : MapsTo γ J e.source) :
-    GeodesicExponential.IsGeodesicOn DN ((e : M → N) ∘ γ) J := by
-  have heγ_sm : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, V) ∞ ((e : M → N) ∘ γ) J :=
-    iso.1.comp hgeo.1 hinto
-  refine ⟨heγ_sm, fun c hc t ht hsrc => ?_⟩
-  let b := Module.finBasis ℝ V
-  let c' : OpenPartialHomeomorph M V := e.trans c
-  have hc' : c' ∈ IsManifold.maximalAtlas 𝓘(ℝ, V) ∞ M :=
-    OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn c'
-      (fun x hx => ((contMDiffAt_of_mem_maximalAtlas hc hx.2).comp x
-        (iso.1.contMDiffAt (e.open_source.mem_nhds hx.1))).contMDiffWithinAt)
-      (fun y hy => ((iso.2.1.contMDiffAt (e.open_target.mem_nhds hy.2)).comp y
-        (contMDiffAt_symm_of_mem_maximalAtlas hc hy.1)).contMDiffWithinAt)
-  have hsrc' : γ t ∈ c'.source := ⟨hinto ht, hsrc⟩
-  have hhd := hgeo.2 c' hc' t ht hsrc'
-  rw [← AtlasChart.connectionSymbol_apply b c' hc' DM hsrc'] at hhd
-  have hvel_ev : GeodesicExponential.chartVelocity c ((e : M → N) ∘ γ) =ᶠ[𝓝 t]
-      GeodesicExponential.chartVelocity c' γ :=
-    Filter.mem_of_superset (Filter.inter_mem (oJ.mem_nhds ht)
-      ((hgeo.1.contMDiffAt (oJ.mem_nhds ht)).continuousAt.preimage_mem_nhds (c'.open_source.mem_nhds hsrc')))
-      fun s hs => by
-        have hd_e := (iso.1.contMDiffAt (e.open_source.mem_nhds hs.2.1)).mdifferentiableAt (by simp)
-        have hd_c := (contMDiffAt_of_mem_maximalAtlas hc hs.2.2).mdifferentiableAt (by simp)
-        have hd_γ := (hgeo.1.contMDiffAt (oJ.mem_nhds hs.1)).mdifferentiableAt (by simp)
-        have hcv : curveVelocity (I := 𝓘(ℝ, V)) ((e : M → N) ∘ γ) s =
-            mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (e : M → N) (γ s) (curveVelocity (I := 𝓘(ℝ, V)) γ s) :=
-          mfderiv_comp_apply s hd_e hd_γ (1 : ℝ)
-        change mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (c : N → V) (e (γ s))
-            (curveVelocity (I := 𝓘(ℝ, V)) ((e : M → N) ∘ γ) s) =
-          mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) ((c : N → V) ∘ (e : M → N)) (γ s)
-            (curveVelocity (I := 𝓘(ℝ, V)) γ s)
-        have hcmp := mfderiv_comp_apply (γ s) hd_c hd_e (curveVelocity (I := 𝓘(ℝ, V)) γ s)
-        exact (congrArg _ hcv).trans hcmp.symm
-  have hpush_f (a : V) :
-      pushField e (AtlasChart.field c' a) =ᶠ[𝓝 (e (γ t))] AtlasChart.field c a := by
-    filter_upwards [(e.open_target.inter c.open_source).mem_nhds ⟨e.map_source hsrc'.1, hsrc'.2⟩]
-      with q hq
-    have hp : e.symm q ∈ c'.source := ⟨e.map_target hq.1, by simpa [e.right_inv hq.1] using hq.2⟩
-    have hpush := AtlasChart.push_field c' hc' a hp
-    have hde := (iso.1.contMDiffAt (e.open_source.mem_nhds hp.1)).mdifferentiableAt (by simp)
-    have hdc := (contMDiffAt_of_mem_maximalAtlas hc hq.2).mdifferentiableAt (by simp)
-    have hch := mfderiv_comp_apply (e.symm q) (by rwa [e.right_inv hq.1]) hde
-      (AtlasChart.field c' a (e.symm q))
-    have hres : mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (c : N → V) q (pushField e (AtlasChart.field c' a) q) = a := by
-      have heq_q : e (e.symm q) = q := e.right_inv hq.1
-      rw [heq_q] at hch
-      exact hch.symm.trans hpush
-    exact (AtlasChart.deriv_invertible c hc hq.2).injective
-      (hres.trans (AtlasChart.push_field c hc a hq.2).symm)
-  have hconn_eq (i j : Fin (Module.finrank ℝ V)) :
-      mvfderiv 𝓘(ℝ, V) c (e (γ t)) (DN (AtlasChart.field c (b j)) (e (γ t)) (AtlasChart.field c (b i) (e (γ t)))) =
-      mvfderiv 𝓘(ℝ, V) c' (γ t) (DM (AtlasChart.field c' (b j)) (γ t) (AtlasChart.field c' (b i) (γ t))) := by
-    have hpre := localIsometry_preserves_connection iso DM DN hGM htM hHN htN hsrc'.1
-      (AtlasChart.field c' (b j)) (AtlasChart.field_mdifferentiable c' hc' (b j) hsrc')
-      (AtlasChart.field c' (b i) (γ t))
-    have hd_e := (iso.1.contMDiffAt (e.open_source.mem_nhds hsrc'.1)).mdifferentiableAt (by simp)
-    have hd_c := (contMDiffAt_of_mem_maximalAtlas hc hsrc'.2).mdifferentiableAt (by simp)
-    have hbi : mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (e : M → N) (γ t) (AtlasChart.field c' (b i) (γ t)) =
-        AtlasChart.field c (b i) (e (γ t)) := by
-      have hself := (hpush_f (b i)).self_of_nhds
-      change mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (e : M → N) (e.symm (e (γ t)))
-          (AtlasChart.field c' (b i) (e.symm (e (γ t)))) =
-        AtlasChart.field c (b i) (e (γ t)) at hself
-      have hcast : ∀ q : M, q = γ t →
-          (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (e : M → N) q (AtlasChart.field c' (b i) q) =
-            AtlasChart.field c (b i) (e (γ t))) →
-          mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (e : M → N) (γ t) (AtlasChart.field c' (b i) (γ t)) =
-            AtlasChart.field c (b i) (e (γ t)) := by
-        rintro _ rfl h; exact h
-      exact hcast _ (e.left_inv hsrc'.1) hself
-    have hmd1 := pushField_mdiffAt iso hsrc'.1 (AtlasChart.field_mdifferentiable c' hc' (b j) hsrc')
-    have hmd2 := AtlasChart.field_mdifferentiable c hc (b j) hsrc'.2
-    have hDN_eq : DN (pushField e (AtlasChart.field c' (b j))) (e (γ t)) =
-        DN (AtlasChart.field c (b j)) (e (γ t)) :=
-      DN.isCovariantDerivativeOn.congr_of_eventuallyEq hmd1 hmd2 Filter.univ_mem (hpush_f (b j))
-    rw [hbi, hDN_eq] at hpre
-    have hch := mfderiv_comp_apply (γ t) hd_c hd_e
-      (DM (AtlasChart.field c' (b j)) (γ t) (AtlasChart.field c' (b i) (γ t)))
-    change mvfderiv 𝓘(ℝ, V) (c : N → V) (e (γ t)) _ =
-      mvfderiv 𝓘(ℝ, V) ((c : N → V) ∘ (e : M → N)) (γ t) _
-    rw [← hpre]; exact hch.symm
-  have hΓ_eq (u w : V) :
-      AtlasChart.connectionSymbol b c DN (e (γ t)) u w =
-        AtlasChart.connectionSymbol b c' DM (γ t) u w := by
-    rw [(b.sum_repr u).symm, (b.sum_repr w).symm]
-    simp only [map_sum, map_smul, sum_apply, smul_apply]
-    refine Finset.sum_congr rfl fun j _ => congrArg (b.repr w j • ·)
-      (Finset.sum_congr rfl fun i _ => congrArg (b.repr u i • ·) ?_)
-    rw [AtlasChart.connectionSymbol_basis, AtlasChart.connectionSymbol_basis]
-    exact hconn_eq j i
-  rw [← AtlasChart.connectionSymbol_apply b c hc DN hsrc, hvel_ev.self_of_nhds]
-  change HasDerivAt _ (-(AtlasChart.connectionSymbol b c DN (e (γ t)) _ _)) t
-  rw [hΓ_eq]
-  exact hhd.congr_of_eventuallyEq hvel_ev
-
-/-- Strong causality excludes chronological loops `p ≪ p`. -/
-theorem stronglyCausal_not_chronological_self {V : Type uV}
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
-    {M : Type uM} [TopologicalSpace M] [ChartedSpace V M] [IsManifold 𝓘(ℝ, V) ∞ M] [T2Space M]
-    {G : LorentzianMetric 𝓘(ℝ, V) M} {T : TimeOrientation G}
-    (strong : T.StronglyCausal) (p : M) (h : T.Chronological p p) : False := by
-  have hne_pair : ∀ {x y : M}, T.Chronological x y →
-      x ≠ y ∨ ∃ z : M, z ≠ x ∧ T.Chronological x z ∧ T.Chronological z y := by
-    intro x y hxy
-    induction hxy with
-    | single hp =>
-      obtain ⟨c, hc⟩ := hp
-      by_cases hxy' : c.curve c.start = c.curve c.finish
-      · right
-        let tm := (c.start + c.finish) / 2
-        have h1 : c.start < tm := by dsimp [tm]; linarith [c.ordered]
-        have h2 : tm < c.finish := by dsimp [tm]; linarith [c.ordered]
-        have hne_or : c.curve tm ≠ c.curve c.start ∨
-            ∃ t ∈ Ioo c.start tm, c.curve t ≠ c.curve c.start := by
-          by_contra hall
-          push Not at hall
-          let tmid := (c.start + tm) / 2
-          have hm1 : c.start < tmid := by dsimp [tmid]; linarith
-          have hm2 : tmid < tm := by dsimp [tmid]; linarith
-          have hev : c.curve =ᶠ[𝓝 tmid] fun _ => c.curve c.start :=
-            Filter.mem_of_superset (Ioo_mem_nhds hm1 hm2) fun t ht => hall.2 t ht
-          have hzero : curveVelocity (I := 𝓘(ℝ, V)) c.curve tmid = 0 := by
-            change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, V) c.curve tmid (1 : ℝ) = 0
-            rw [hev.mfderiv_eq, mfderiv_const]; rfl
-          have hneg := (hc.2 tmid ⟨hm1.le, (hm2.trans h2).le⟩).1
-          rw [hzero] at hneg; simp at hneg
-        rcases hne_or with hne | ⟨t, ht, hne⟩
-        · refine ⟨c.curve tm, fun h => hne (h.trans c.start_eq.symm), ?_, ?_⟩
-          · have h1p : T.Chronological (c.curve c.start) (c.curve tm) :=
-              Relation.TransGen.single ⟨c.restrict le_rfl h2.le h1, hc.restrict le_rfl h2.le h1⟩
-            rwa [c.start_eq] at h1p
-          · have h2p : T.Chronological (c.curve tm) (c.curve c.finish) :=
-              Relation.TransGen.single ⟨c.restrict h1.le le_rfl h2, hc.restrict h1.le le_rfl h2⟩
-            rwa [c.finish_eq] at h2p
-        · refine ⟨c.curve t, fun h => hne (h.trans c.start_eq.symm), ?_, ?_⟩
-          · have h1p : T.Chronological (c.curve c.start) (c.curve t) :=
-              Relation.TransGen.single ⟨c.restrict le_rfl (ht.2.trans h2).le ht.1, hc.restrict le_rfl (ht.2.trans h2).le ht.1⟩
-            rwa [c.start_eq] at h1p
-          · have h2p : T.Chronological (c.curve t) (c.curve c.finish) :=
-              Relation.TransGen.single ⟨c.restrict ht.1.le le_rfl (ht.2.trans h2), hc.restrict ht.1.le le_rfl (ht.2.trans h2)⟩
-            rwa [c.finish_eq] at h2p
-      · left; exact fun h => hxy' (c.start_eq.trans (h.trans c.finish_eq.symm))
-    | @tail b d hub hbd ih =>
-      rcases ih with hne | ⟨z, hzx, h1, h2⟩
-      · exact Or.inr ⟨b, hne.symm, hub, Relation.TransGen.single hbd⟩
-      · exact Or.inr ⟨z, hzx, h1, h2.trans (Relation.TransGen.single hbd)⟩
-  rcases hne_pair h with hne | ⟨z, hne, h1, h2⟩
-  · exact hne rfl
-  · exact hne (GeodesicExponential.stronglyCausal_antisymm strong h2.causal h1.causal)
 
 private theorem timelikePiece_properTime_pos {V : Type uV}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
@@ -1219,7 +1057,7 @@ theorem exists_minimal_frontier_pair {V : Type uV}
         rw [← hγ₁_tstar]
         exact geodesic_chronological_between D₁.orient DM₁ hreg₁ hGM₁ u₁ hu₁_ft ht_dom hts_dom ht.2
       rw [heq] at hlt
-      exact stronglyCausal_not_chronological_self D₁.stronglyCausal r₁ hlt
+      exact GeodesicExponential.stronglyCausal_chronological_ne D₁.stronglyCausal hlt rfl
     exact hpast_sub (γ₁ t) h1 h2 hne
   have hs₁U : s₁ ∈ U := C.marking_sub hs₁
   let u₂ : TangentBundle 𝓘(ℝ, V) D₂.M :=
@@ -1248,7 +1086,7 @@ theorem exists_minimal_frontier_pair {V : Type uV}
      fun c hc t ht hsrc => hspec₁.2 c hc t (connectedComponentIn_subset _ _ ht).1 hsrc⟩
   have hpush_geo : GeodesicExponential.IsGeodesicOn DM₂ ((C.map : D₁.M → D₂.M) ∘ γ₁) Iopen :=
     localIsometry_preserves_geodesic C.isometry DM₁ DM₂ hGM₁ htM₁ hGM₂ htM₂ hIopen_open
-      hgeo_Iopen (fun _ ht => (connectedComponentIn_subset _ _ ht).2)
+      (fun _ ht => (connectedComponentIn_subset _ _ ht).2) hgeo_Iopen
   have hpush_init : GeodesicFlow.tangentLift (E := V) ((C.map : D₁.M → D₂.M) ∘ γ₁) 0 = u₂ := by
     have h0 := GeodesicFlow.maximalGeodesic_initial DM₁ hreg₁ u₁
     refine TotalSpace.ext (by change C.map (γ₁ 0) = C.map s₁; rw [hp0]) ?_

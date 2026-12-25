@@ -27,6 +27,8 @@ open scoped Manifold ContDiff
 
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+
 universe uM uX uS
 
 section DiffeoHelper
@@ -360,10 +362,10 @@ private lemma hyperboloid_deriv_pos_nhd {g gInv : Vec4 → Matrix (Fin 4) (Fin 4
     ∃ δ > 0, ∀ y ∈ Metric.ball yStar δ ∩ U, ∀ v : Vec4,
       matQuad (g y) (fun i => v i) (fun i => v i) < 0 →
       ∑ j : Fin 4, g y 0 j * v j < 0 →
-      0 < ∑ a : Fin 4, partialDeriv φ a y * v a := by
+      0 < ∑ a : Fin 4, chartJet φ y a * v a := by
   intro φ
   have hpd_eq (y : Vec4) (a : Fin 4) :
-      partialDeriv φ a y = if a = 0 then -2 * (y 0 - τ) else 2 * y a := by
+      chartJet φ y a = if a = 0 then -2 * (y 0 - τ) else 2 * y a := by
     have hf : HasFDerivAt φ
         (∑ i : Fin 3, (2 * y i.succ) • (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ) -
           (2 * (y 0 - τ)) • (EuclideanSpace.proj (0 : Fin 4) : Vec4 →L[ℝ] ℝ)) y := by
@@ -380,7 +382,7 @@ private lemma hyperboloid_deriv_pos_nhd {g gInv : Vec4 → Matrix (Fin 4) (Fin 4
         refine (hsub.pow 2).congr_fderiv ?_
         ext v; simp [pow_one]
       exact (hsp.sub htm).add_const c
-    unfold partialDeriv
+    unfold chartJet
     rw [hf.fderiv]
     by_cases ha : a = 0
     · subst ha; simp [EuclideanSpace.single, Fin.succ_ne_zero]
@@ -390,33 +392,33 @@ private lemma hyperboloid_deriv_pos_nhd {g gInv : Vec4 → Matrix (Fin 4) (Fin 4
     have h := hclose_inv yStar hyStar 0 0; simp [minkowskiMat_entry] at h; linarith
   obtain ⟨hpd0, hgrad_neg⟩ := exact_hyperboloid_spacelike
     (hinv yStar hyStar) (hg_sym yStar hyStar) (hinv_sym yStar hyStar) hgauss hg00 hc hτ_def hy_neg hφ0
-  let ξ (y : Vec4) : Vec4 := WithLp.toLp 2 (fun a => -∑ b : Fin 4, gInv y a b * partialDeriv φ b y)
+  let ξ (y : Vec4) : Vec4 := WithLp.toLp 2 (fun a => -∑ b : Fin 4, gInv y a b * chartJet φ y b)
   have hpair_ξ (y : Vec4) (hy : y ∈ U) (w : Vec4) :
-      ∑ a : Fin 4, ∑ b : Fin 4, g y a b * ξ y a * w b = -∑ b : Fin 4, partialDeriv φ b y * w b := by
-    have hcol (b : Fin 4) : ∑ a : Fin 4, g y a b * ξ y a = -partialDeriv φ b y := by
+      ∑ a : Fin 4, ∑ b : Fin 4, g y a b * ξ y a * w b = -∑ b : Fin 4, chartJet φ y b * w b := by
+    have hcol (b : Fin 4) : ∑ a : Fin 4, g y a b * ξ y a = -chartJet φ y b := by
       calc ∑ a : Fin 4, g y a b * ξ y a
-          = -∑ a : Fin 4, ∑ k : Fin 4, g y b a * gInv y a k * partialDeriv φ k y := by
+          = -∑ a : Fin 4, ∑ k : Fin 4, g y b a * gInv y a k * chartJet φ y k := by
             rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun a _ => ?_
             have hsy : g y a b = g y b a := by
               simpa [Matrix.IsSymm, Matrix.transpose_apply] using congrFun (congrFun (hg_sym y hy) b) a
-            change g y a b * (-∑ k : Fin 4, gInv y a k * partialDeriv φ k y) = _
+            change g y a b * (-∑ k : Fin 4, gInv y a k * chartJet φ y k) = _
             rw [hsy, mul_neg, Finset.mul_sum]; congr 1
             exact Finset.sum_congr rfl fun k _ => by ring
-        _ = -∑ k : Fin 4, (g y * gInv y) b k * partialDeriv φ k y := by
+        _ = -∑ k : Fin 4, (g y * gInv y) b k * chartJet φ y k := by
             congr 1; rw [Finset.sum_comm]
             exact Finset.sum_congr rfl fun k _ => by rw [Matrix.mul_apply, Finset.sum_mul]
-        _ = -partialDeriv φ b y := by rw [hinv y hy]; simp [Matrix.one_apply]
+        _ = -chartJet φ y b := by rw [hinv y hy]; simp [Matrix.one_apply]
     calc ∑ a : Fin 4, ∑ b : Fin 4, g y a b * ξ y a * w b
         = ∑ b : Fin 4, (∑ a : Fin 4, g y a b * ξ y a) * w b := by
           rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun b _ => (Finset.sum_mul _ _ _).symm
-      _ = -∑ b : Fin 4, partialDeriv φ b y * w b := by simp_rw [hcol, neg_mul, Finset.sum_neg_distrib]
+      _ = -∑ b : Fin 4, chartJet φ y b * w b := by simp_rw [hcol, neg_mul, Finset.sum_neg_distrib]
   have hξ_tl_star : matQuad (g yStar) (fun a => ξ yStar a) (fun a => ξ yStar a) < 0 := by
     have h := hpair_ξ yStar hyStar (ξ yStar)
-    have hr : -∑ b : Fin 4, partialDeriv φ b yStar * ξ yStar b =
-        matQuad (gInv yStar) (fun a => partialDeriv φ a yStar) (fun a => partialDeriv φ a yStar) := by
+    have hr : -∑ b : Fin 4, chartJet φ yStar b * ξ yStar b =
+        matQuad (gInv yStar) (fun a => chartJet φ yStar a) (fun a => chartJet φ yStar a) := by
       unfold matQuad; rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun b _ => ?_
-      change -(partialDeriv φ b yStar * (-∑ k : Fin 4, gInv yStar b k * partialDeriv φ k yStar)) = _
+      change -(chartJet φ yStar b * (-∑ k : Fin 4, gInv yStar b k * chartJet φ yStar k)) = _
       rw [mul_neg, neg_neg, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
     change ∑ a : Fin 4, ∑ b : Fin 4, g yStar a b * ξ yStar a * ξ yStar b < 0
     rw [h, hr]; exact hgrad_neg
@@ -434,21 +436,21 @@ private lemma hyperboloid_deriv_pos_nhd {g gInv : Vec4 → Matrix (Fin 4) (Fin 4
       have hsy : g yStar j 0 = g yStar 0 j := by
         simpa [Matrix.IsSymm, Matrix.transpose_apply] using congrFun (congrFun (hg_sym yStar hyStar) 0) j
       rw [hsy]
-    have hr : -∑ b : Fin 4, partialDeriv φ b yStar * (EuclideanSpace.single 0 (1 : ℝ)) b =
-        -partialDeriv φ 0 yStar := by
+    have hr : -∑ b : Fin 4, chartJet φ yStar b * (EuclideanSpace.single 0 (1 : ℝ)) b =
+        -chartJet φ yStar 0 := by
       congr 1; rw [Finset.sum_eq_single 0]
       · simp [EuclideanSpace.single]
       · intro b _ hb; simp [EuclideanSpace.single, hb]
       · intro h0; exact absurd (Finset.mem_univ 0) h0
     linarith [h, hl, hr, hpd0]
-  have hpd_cont (b : Fin 4) : Continuous (fun y => partialDeriv φ b y) := by
-    have heq : (fun y => partialDeriv φ b y) = fun y => if b = 0 then -2 * (y 0 - τ) else 2 * y b :=
+  have hpd_cont (b : Fin 4) : Continuous (fun y => chartJet φ y b) := by
+    have heq : (fun y => chartJet φ y b) = fun y => if b = 0 then -2 * (y 0 - τ) else 2 * y b :=
       funext fun y => hpd_eq y b
     rw [heq]; split_ifs
     · exact continuous_const.mul ((EuclideanSpace.proj (0 : Fin 4)).continuous.sub continuous_const)
     · exact continuous_const.mul (EuclideanSpace.proj b).continuous
   have hξ_cont (a : Fin 4) : ContinuousAt (fun y => ξ y a) yStar := by
-    change ContinuousAt (fun y => -∑ b : Fin 4, gInv y a b * partialDeriv φ b y) yStar
+    change ContinuousAt (fun y => -∑ b : Fin 4, gInv y a b * chartJet φ y b) yStar
     exact (tendsto_finsetSum _ fun b _ =>
       ((hinv_cont a b).continuousAt (oU.mem_nhds hyStar)).mul (hpd_cont b).continuousAt).neg
   have hq_cont : ContinuousAt (fun y => matQuad (g y) (fun a => ξ y a) (fun a => ξ y a)) yStar :=
@@ -963,7 +965,7 @@ theorem isCauchyOn_union_hyperboloid_cap {M : Type uM} [TopologicalSpace M]
               (by obtain ⟨y, hy, hyγ⟩ := hγ_U₀ s hs; rw [← hyγ]; exact exp.map_source (hU₀_sub hy))).comp s
               (htim.1.contMDiffAt (oJ.mem_nhds hs))).mdifferentiableAt (by simp) |>.differentiableAt
           have hφ_hd (s : ℝ) (hs : s ∈ J) :
-              HasDerivAt (fun r => φ (yc r)) (∑ i : Fin 4, partialDeriv φ i (yc s) * (fderiv ℝ yc s 1) i) s := by
+              HasDerivAt (fun r => φ (yc r)) (∑ i : Fin 4, chartJet φ (yc s) i * (fderiv ℝ yc s 1) i) s := by
             have h1 := ((hφ_cd.differentiable (by simp)).differentiableAt.hasFDerivAt.comp s (hyc_d s hs).hasFDerivAt).hasDerivAt
             refine h1.congr_deriv ?_
             change fderiv ℝ φ (yc s) (fderiv ℝ yc s 1) = _

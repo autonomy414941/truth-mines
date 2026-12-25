@@ -247,61 +247,6 @@ theorem push_chronological_of_source_univ {E M N : Type*}
   | single hstep => obtain ⟨c, _, htim⟩ := hstep; exact Relation.TransGen.single (push_piece c htim)
   | tail _ hstep ih => obtain ⟨c, _, htim⟩ := hstep; exact ih.tail (push_piece c htim)
 
-/-- Concatenate two causal chains in `univ`. -/
-def causalChainAppend {E M : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G}
-    {x y z : M} (P : T.CausalChainWithin univ x y) (Q : T.CausalChainWithin univ y z) :
-    T.CausalChainWithin univ x z :=
-  match Q with
-  | .nil _ _ => P
-  | .snoc prev c hc hin => .snoc (causalChainAppend P prev) c hc hin
-
-theorem causalChain_of_causal {E M : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G}
-    {x y : M} (h : T.Causal x y) : Nonempty (T.CausalChainWithin univ x y) := by
-  induction h with
-  | refl => exact ⟨.nil x (mem_univ x)⟩
-  | tail _ hstep ih => obtain ⟨P⟩ := ih; obtain ⟨c, hc⟩ := hstep; exact ⟨.snoc P c hc (fun _ _ => mem_univ _)⟩
-
-theorem causal_of_mem_causalChain_image {E M : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G}
-    {x y z : M} (P : T.CausalChainWithin univ x y) (hz : z ∈ P.image) :
-    T.Causal x z ∧ T.Causal z y := by
-  induction P with
-  | nil _ =>
-    simp only [TimeOrientation.CausalChainWithin.image, mem_singleton_iff] at hz
-    subst hz; exact ⟨.refl, .refl⟩
-  | @snoc w r prev c hc _ ih =>
-    have hw_r : T.Causal w r := Relation.ReflTransGen.single ⟨c, hc⟩
-    simp only [TimeOrientation.CausalChainWithin.image] at hz
-    rcases hz with h1 | ⟨t, ht, rfl⟩
-    · obtain ⟨hxz, hzw⟩ := ih h1; exact ⟨hxz, hzw.trans hw_r⟩
-    · have hx_w : T.Causal x w :=
-        Relation.ReflTransGen.mono (fun _ _ ⟨c₀, hc₀, _⟩ => ⟨c₀, hc₀⟩) _ _ prev.causalWithin.2
-      have hw_t : T.Causal w (c.curve t) := by
-        by_cases hts : t = c.start
-        · rw [hts, c.start_eq]; exact .refl
-        · exact Relation.ReflTransGen.single ⟨{
-            start := c.start, finish := t, ordered := lt_of_le_of_ne ht.1 (Ne.symm hts)
-            curve := c.curve, start_eq := c.start_eq, finish_eq := rfl
-            smooth := fun s hs => c.smooth s ⟨hs.1, hs.2.trans ht.2⟩ },
-            fun s hs => hc s ⟨hs.1, hs.2.trans ht.2⟩⟩
-      have ht_r : T.Causal (c.curve t) r := by
-        by_cases htf : t = c.finish
-        · rw [htf, c.finish_eq]; exact .refl
-        · exact Relation.ReflTransGen.single ⟨{
-            start := t, finish := c.finish, ordered := lt_of_le_of_ne ht.2 htf
-            curve := c.curve, start_eq := rfl, finish_eq := c.finish_eq
-            smooth := fun s hs => c.smooth s ⟨ht.1.trans hs.1, hs.2⟩ },
-            fun s hs => hc s ⟨ht.1.trans hs.1, hs.2⟩⟩
-      exact ⟨hx_w.trans hw_t, ht_r⟩
-
 theorem pullback_causalChain {E M N : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -486,19 +431,6 @@ theorem exists_subpiece_in_open {E M : Type*}
   refine ⟨r / 2, half_pos hr_pos, fun t ht hle => hsub ⟨?_, ht⟩⟩
   rw [Metric.mem_ball, Real.dist_eq]; linarith
 
-theorem causal_piece_restrict {E M : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G}
-    {p q : M} (c : SmoothCurvePiece 𝓘(ℝ, E) p q) (hc : c.IsFutureCausal T)
-    {s₁ s₂ : ℝ} (h1 : c.start ≤ s₁) (h2 : s₂ ≤ c.finish) (hlt : s₁ < s₂) :
-    ∃ c' : SmoothCurvePiece 𝓘(ℝ, E) (c.curve s₁) (c.curve s₂),
-      c'.start = s₁ ∧ c'.finish = s₂ ∧ c'.curve = c.curve ∧ c'.IsFutureCausal T :=
-  ⟨{ start := s₁, finish := s₂, ordered := hlt, curve := c.curve, start_eq := rfl, finish_eq := rfl
-     smooth := fun t ht => c.smooth t ⟨h1.trans ht.1, ht.2.trans h2⟩ },
-   rfl, rfl, rfl,
-   fun t ht => hc t ⟨h1.trans ht.1, ht.2.trans h2⟩⟩
-
 theorem reverseTime_piece_of_futureCausal {E M : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -531,15 +463,6 @@ theorem reverseTime_piece_of_futureCausal {E M : Type*}
     by change G.form _ (-T.field _) (-_) ≤ 0; simpa only [map_neg, neg_apply, neg_neg] using hf.1.2⟩,
     neg_ne_zero.2 hf.2⟩
 
-theorem causalChain_finish_mem_image {E M : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G}
-    {p q : M} (C : T.CausalChainWithin univ p q) : q ∈ C.image := by
-  cases C with
-  | nil _ => simp [TimeOrientation.CausalChainWithin.image]
-  | snoc _ c _ _ => simp only [TimeOrientation.CausalChainWithin.image, mem_union]; exact Or.inr ⟨c.finish, ⟨c.ordered.le, le_rfl⟩, c.finish_eq⟩
-
 theorem causalChain_hits_boundary {E M : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -557,7 +480,7 @@ theorem causalChain_hits_boundary {E M : Type*}
     rcases hcov w with hwF | hwA | hwP
     · obtain ⟨y, hy, hyA⟩ := ih (Or.inl hwF)
       exact ⟨y, by simp only [TimeOrientation.CausalChainWithin.image, mem_union]; exact Or.inl hy, hyA⟩
-    · exact ⟨w, by simp only [TimeOrientation.CausalChainWithin.image, mem_union]; exact Or.inl (causalChain_finish_mem_image prev), hwA⟩
+    · exact ⟨w, by simp only [TimeOrientation.CausalChainWithin.image, mem_union]; exact Or.inl prev.finish_mem, hwA⟩
     · rcases hq with hqF | hqA
       · let B : Set ℝ := Icc c.start c.finish ∩ c.curve ⁻¹' Pᶜ
         have hB_ne : B.Nonempty := ⟨c.finish, ⟨c.ordered.le, le_rfl⟩,
@@ -586,19 +509,6 @@ theorem causalChain_hits_boundary {E M : Type*}
         exact ⟨c.curve t₀, by simp only [TimeOrientation.CausalChainWithin.image, mem_union]; exact Or.inr ⟨t₀, ht₀.1, rfl⟩, ht₀_A⟩
       · exact ⟨r, by simp only [TimeOrientation.CausalChainWithin.image, mem_union]; exact Or.inr ⟨c.finish, ⟨c.ordered.le, le_rfl⟩, c.finish_eq⟩, hqA⟩
 
-theorem chronological_causal {E M : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G} {x y : M}
-    (h : T.Chronological x y) : T.Causal x y := by
-  induction h with
-  | single hs =>
-    obtain ⟨c, hc⟩ := hs
-    exact Relation.ReflTransGen.single ⟨c, hc.isFutureCausal⟩
-  | tail _ hs ih =>
-    obtain ⟨c, hc⟩ := hs
-    exact ih.tail ⟨c, hc.isFutureCausal⟩
-
 /-- Assemble a `GHDevelopment` on a smooth, connected, Hausdorff,
 second-countable, time-oriented Lorentzian manifold with a marked slice
 whenever it is covered by open isometric time-oriented embeddings of
@@ -622,8 +532,8 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
     (emb : ∀ i, (D i).M → M)
     (hopen : ∀ i, Topology.IsOpenEmbedding (emb i))
     (hcov : ⋃ i, range (emb i) = univ)
-    (hiso : ∀ i, (D i).metric.IsLocalIsometry G (openPartialHomeomorphOfOpenEmbedding (hopen i)))
-    (hori : ∀ i, (D i).orient.Preserves T (openPartialHomeomorphOfOpenEmbedding (hopen i)))
+    (hiso : ∀ i, (D i).metric.IsLocalIsometry G ((hopen i).toOpenPartialHomeomorph (emb i)))
+    (hori : ∀ i, (D i).orient.Preserves T ((hopen i).toOpenPartialHomeomorph (emb i)))
     (hmark : ∀ i s, emb i ((D i).marking.map s) = m.map s)
     (hF_compat : ∀ i j (x : (D i).M) (y : (D j).M), emb i x = emb j y →
       (x ∈ (D i).orient.chronologicalFuture (range (D i).marking.map) ↔
@@ -637,10 +547,10 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
   haveI (i : ι) : SigmaCompactSpace (D i).M := inferInstance
   let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace V M
   let : SigmaCompactSpace M := inferInstance
-  let e (i : ι) : OpenPartialHomeomorph (D i).M M := openPartialHomeomorphOfOpenEmbedding (hopen i)
-  have he_src (i : ι) : (e i).source = univ := openPartialHomeomorphOfOpenEmbedding_source (hopen i)
-  have he_tgt (i : ι) : (e i).target = range (emb i) := openPartialHomeomorphOfOpenEmbedding_target (hopen i)
-  have he_coe (i : ι) (x : (D i).M) : (e i) x = emb i x := openPartialHomeomorphOfOpenEmbedding_apply (hopen i) x
+  let e (i : ι) : OpenPartialHomeomorph (D i).M M := (hopen i).toOpenPartialHomeomorph (emb i)
+  have he_src (i : ι) : (e i).source = univ := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source _ (hopen i)
+  have he_tgt (i : ι) : (e i).target = range (emb i) := Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target _ (hopen i)
+  have he_coe (i : ι) (x : (D i).M) : (e i) x = emb i x := congrFun (Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply _ (hopen i)) x
   have he_symm_emb (i : ι) (x : (D i).M) : (e i).symm (emb i x) = x := by
     rw [← he_coe]; exact (e i).left_inv (he_src i ▸ mem_univ x)
   have he_emb_symm (i : ι) {p : M} (hp : p ∈ range (emb i)) : emb i ((e i).symm p) = p := by
@@ -716,11 +626,12 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
       have hs_F : c.curve s ∈ F := by
         by_contra hn
         exact not_lt_of_ge (csInf_le ⟨c.start, fun _ ht => ht.1.1⟩ (show s ∈ B from ⟨hs_mem, hn⟩)) hs_lt
-      obtain ⟨c', hc's, hc'f, hc'v, hc'c⟩ := causal_piece_restrict c hc (le_max_left _ _) ht₀.1.2 hs_lt
+      let c' := c.restrict (le_max_left _ _) ht₀.1.2 hs_lt
+      have hc'c : c'.IsFutureCausal T := hc.restrict (le_max_left _ _) ht₀.1.2 hs_lt
       have hc'_in : ∀ t ∈ Icc c'.start c'.finish, c'.curve t ∈ (e i).target := fun t ht => by
-        rw [he_tgt, hc'v]
-        exact hsub t ⟨(le_max_left _ _).trans (hc's ▸ ht.1), (hc'f ▸ ht.2).trans ht₀.1.2⟩
-          (by rw [abs_le]; constructor <;> linarith [le_max_right c.start (t₀ - δ), hc's ▸ ht.1, hc'f ▸ ht.2])
+        rw [he_tgt]
+        exact hsub t ⟨(le_max_left _ _).trans ht.1, ht.2.trans ht₀.1.2⟩
+          (by rw [abs_le]; constructor <;> linarith [le_max_right c.start (t₀ - δ), show s ≤ t from ht.1, show t ≤ t₀ from ht.2])
       have hc_di : (D i).orient.Causal ((e i).symm (c.curve s)) ((e i).symm (c.curve t₀)) :=
         pullback_piece_causal (hiso i) (hori i) c' hc'c hc'_in
       have hxs_F : (e i).symm (c.curve s) ∈ (D i).orient.chronologicalFuture (Ai i) := by
@@ -757,11 +668,12 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
       have hs_P : cr.curve s ∈ P := by
         by_contra hn
         exact not_lt_of_ge (csInf_le ⟨cr.start, fun _ ht => ht.1.1⟩ (show s ∈ B from ⟨hs_mem, hn⟩)) hs_lt
-      obtain ⟨c', hc's, hc'f, hc'v, hc'c⟩ := causal_piece_restrict cr hcr (le_max_left _ _) ht₀.1.2 hs_lt
+      let c' := cr.restrict (le_max_left _ _) ht₀.1.2 hs_lt
+      have hc'c : c'.IsFutureCausal (reverseTime T) := hcr.restrict (le_max_left _ _) ht₀.1.2 hs_lt
       have hc'_in : ∀ t ∈ Icc c'.start c'.finish, c'.curve t ∈ (e i).target := fun t ht => by
-        rw [he_tgt, hc'v]
-        exact hsub t ⟨(le_max_left _ _).trans (hc's ▸ ht.1), (hc'f ▸ ht.2).trans ht₀.1.2⟩
-          (by rw [abs_le]; constructor <;> linarith [le_max_right cr.start (t₀ - δ), hc's ▸ ht.1, hc'f ▸ ht.2])
+        rw [he_tgt]
+        exact hsub t ⟨(le_max_left _ _).trans ht.1, ht.2.trans ht₀.1.2⟩
+          (by rw [abs_le]; constructor <;> linarith [le_max_right cr.start (t₀ - δ), show s ≤ t from ht.1, show t ≤ t₀ from ht.2])
       have hori_r : (reverseTime (D i).orient).Preserves (reverseTime T) (e i) := fun x hx => by
         change G.form _ (-T.field _) (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (e i) x (-((D i).orient.field x))) < 0
         simp only [map_neg, neg_apply]
@@ -814,17 +726,19 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
         rwa [he_emb_symm i hmem_s] at h1
       by_cases hsf : s = c.finish
       · rw [← c.finish_eq, ← hsf]; exact hs_F
-      · obtain ⟨cr, _, _, _, hcr⟩ := causal_piece_restrict c
-          (fun t ht => ⟨⟨(htim t ht).1.le, (htim t ht).2.le⟩, fun hz => by
-            have h1 := (htim t ht).1; rw [hz, map_zero] at h1; exact lt_irrefl 0 h1⟩)
-          hlt.le le_rfl (lt_of_le_of_ne (min_le_left _ _) hsf)
+      · let cr := c.restrict hlt.le le_rfl (lt_of_le_of_ne (min_le_left _ _) hsf)
+        have hcr : cr.IsFutureCausal T :=
+          SmoothCurvePiece.IsFutureCausal.restrict
+            (fun t ht => ⟨⟨(htim t ht).1.le, (htim t ht).2.le⟩, fun hz => by
+              have h1 := (htim t ht).1; rw [hz, map_zero] at h1; exact lt_irrefl 0 h1⟩)
+            hlt.le le_rfl (lt_of_le_of_ne (min_le_left _ _) hsf)
         rw [← c.finish_eq]
         exact hF_causal hs_F (Relation.ReflTransGen.single ⟨cr, hcr⟩)
     have haux : ∀ {u v : M}, T.Chronological u v → u ∈ A → v ∈ F := by
       intro u v huv hu
       induction huv using Relation.TransGen.head_induction_on with
       | single hstep => obtain ⟨c, _, htim⟩ := hstep; exact hstep_F hu c htim
-      | head hstep hrest _ => obtain ⟨c, _, htim⟩ := hstep; exact hF_causal (hstep_F hu c htim) (chronological_causal hrest)
+      | head hstep hrest _ => obtain ⟨c, _, htim⟩ := hstep; exact hF_causal (hstep_F hu c htim) (TimeOrientation.Chronological.causal hrest)
     exact haux hpq hp
   have hA_achronal : CauchySplitting.Achronal T A := fun x hx y hy hxy =>
     disjoint_left.1 hdisj_AF hy (hF_of_A_chron hx hxy)
@@ -918,11 +832,12 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
           obtain ⟨δ, hδ_pos, hsub⟩ := exists_subpiece_in_open c (hopen i).isOpen_range ht₀.1 (hK_sub ht₀.2)
           let s := max c.start (t₀ - δ)
           have hs_lt : s < t₀ := max_lt hst_lt (by linarith)
-          obtain ⟨c', hc's, hc'f, hc'v, hc'c⟩ := causal_piece_restrict c hc (le_max_left _ _) ht₀.1.2 hs_lt
+          let c' := c.restrict (le_max_left _ _) ht₀.1.2 hs_lt
+          have hc'c : c'.IsFutureCausal T := hc.restrict (le_max_left _ _) ht₀.1.2 hs_lt
           have hc'_in : ∀ t ∈ Icc c'.start c'.finish, c'.curve t ∈ (e i).target := fun t ht => by
-            rw [he_tgt, hc'v]
-            exact hsub t ⟨(le_max_left _ _).trans (hc's ▸ ht.1), (hc'f ▸ ht.2).trans ht₀.1.2⟩
-              (by rw [abs_le]; constructor <;> linarith [le_max_right c.start (t₀ - δ), hc's ▸ ht.1, hc'f ▸ ht.2])
+            rw [he_tgt]
+            exact hsub t ⟨(le_max_left _ _).trans ht.1, ht.2.trans ht₀.1.2⟩
+              (by rw [abs_le]; constructor <;> linarith [le_max_right c.start (t₀ - δ), show s ≤ t from ht.1, show t ≤ t₀ from ht.2])
           have hc_di : (D i).orient.Causal ((e i).symm (c.curve s)) ((e i).symm (c.curve t₀)) :=
             pullback_piece_causal (hiso i) (hori i) c' hc'c hc'_in
           obtain ⟨xt₀, ⟨⟨wq, hwq, hxt₀_q⟩, _⟩, hxt₀_eq⟩ := ht₀.2
@@ -932,7 +847,9 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
           have hs_FA : c.curve s ∈ F ∪ A := by
             by_cases hsc : s = c.start
             · rwa [hsc, c.start_eq]
-            · obtain ⟨c1, _, _, _, hc1⟩ := causal_piece_restrict c hc le_rfl (hs_lt.le.trans ht₀.1.2)
+            · let c1 := c.restrict le_rfl (hs_lt.le.trans ht₀.1.2)
+                (lt_of_le_of_ne (le_max_left _ _) (Ne.symm hsc))
+              have hc1 : c1.IsFutureCausal T := hc.restrict le_rfl (hs_lt.le.trans ht₀.1.2)
                 (lt_of_le_of_ne (le_max_left _ _) (Ne.symm hsc))
               have hcs : T.Causal (c.curve c.start) (c.curve s) := Relation.ReflTransGen.single ⟨c1, hc1⟩
               exact hFA_of_causal hwFA (by rwa [c.start_eq] at hcs)
@@ -998,11 +915,12 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
           obtain ⟨δ, hδ_pos, hsub⟩ := exists_subpiece_in_open cr (hopen j).isOpen_range ht₀.1 (hK_sub ht₀.2)
           let s := max cr.start (t₀ - δ)
           have hs_lt : s < t₀ := max_lt hst_lt (by linarith)
-          obtain ⟨c', hc's, hc'f, hc'v, hc'c⟩ := causal_piece_restrict cr hcr (le_max_left _ _) ht₀.1.2 hs_lt
+          let c' := cr.restrict (le_max_left _ _) ht₀.1.2 hs_lt
+          have hc'c : c'.IsFutureCausal (reverseTime T) := hcr.restrict (le_max_left _ _) ht₀.1.2 hs_lt
           have hc'_in : ∀ t ∈ Icc c'.start c'.finish, c'.curve t ∈ (e j).target := fun t ht => by
-            rw [he_tgt, hc'v]
-            exact hsub t ⟨(le_max_left _ _).trans (hc's ▸ ht.1), (hc'f ▸ ht.2).trans ht₀.1.2⟩
-              (by rw [abs_le]; constructor <;> linarith [le_max_right cr.start (t₀ - δ), hc's ▸ ht.1, hc'f ▸ ht.2])
+            rw [he_tgt]
+            exact hsub t ⟨(le_max_left _ _).trans ht.1, ht.2.trans ht₀.1.2⟩
+              (by rw [abs_le]; constructor <;> linarith [le_max_right cr.start (t₀ - δ), show s ≤ t from ht.1, show t ≤ t₀ from ht.2])
           have hc_di : (D j).orient.Causal ((e j).symm (cr.curve t₀)) ((e j).symm (cr.curve s)) :=
             (reverseTime_causal (D j).orient).1 (pullback_piece_causal (hiso j) hori_r c' hc'c hc'_in)
           obtain ⟨xt₀, ⟨⟨wp, hwp, hxt₀_p⟩, _⟩, hxt₀_eq⟩ := ht₀.2
@@ -1012,7 +930,9 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
           have hs_PA : cr.curve s ∈ P ∪ A := by
             by_cases hsc : s = cr.start
             · rwa [hsc, cr.start_eq]
-            · obtain ⟨c1, _, _, _, hc1⟩ := causal_piece_restrict cr hcr le_rfl (hs_lt.le.trans ht₀.1.2)
+            · let c1 := cr.restrict le_rfl (hs_lt.le.trans ht₀.1.2)
+                (lt_of_le_of_ne (le_max_left _ _) (Ne.symm hsc))
+              have hc1 : c1.IsFutureCausal (reverseTime T) := hcr.restrict le_rfl (hs_lt.le.trans ht₀.1.2)
                 (lt_of_le_of_ne (le_max_left _ _) (Ne.symm hsc))
               have hcs : (reverseTime T).Causal (cr.curve cr.start) (cr.curve s) := Relation.ReflTransGen.single ⟨c1, hc1⟩
               exact hPA_of_causal hwPA ((reverseTime_causal T).1 (by rwa [cr.start_eq] at hcs))
@@ -1061,7 +981,7 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
       obtain ⟨b₀, hb₀, rfl⟩ := hv
       have hC_in : C.image ⊆ (e i).target := fun z hz => by
         rw [he_tgt]
-        obtain ⟨haz, hzb⟩ := causal_of_mem_causalChain_image C hz
+        obtain ⟨haz, hzb⟩ := C.image_subset_causalDiamond hz
         have hzF : z ∈ F := hF_causal (hmem_F_iff.2 (hV₀W₁ ha₀).2) haz
         obtain ⟨z₀, _, rfl⟩ := hloc_past i b₀ (Or.inl hzF) hzb
         exact mem_range_self z₀
@@ -1087,38 +1007,33 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
       obtain ⟨qNeg, hqNeg_V, wn, hwn, hqNeg_chr⟩ := mem_closure_iff.1 hcl_past V₁ oV₁ hx₀V₁
       rw [mem_singleton_iff] at hwp hwn
       subst wp; subst wn
-      have h1_sub : ∀ {x₁ x₂ x₃ : (D i).M} (A' : (D i).orient.CausalChainWithin univ x₁ x₂)
-          (B' : (D i).orient.CausalChainWithin univ x₂ x₃), A'.image ⊆ (causalChainAppend A' B').image := by
-        intro x₁ x₂ x₃ A' B'; induction B' with
-        | nil _ => exact Subset.rfl
-        | snoc _ _ _ _ ih =>
-          intro w hw; dsimp only [causalChainAppend]; rw [TimeOrientation.CausalChainWithin.image.eq_2]; exact Or.inl (ih hw)
+
       let V₀ : Set (D i).M := (D i).orient.chronologicalFuture {qNeg} ∩ (D i).orient.chronologicalPast {qPos}
       have oV₀ : IsOpen V₀ := (TimeOrientation.isOpen_chronologicalFuture (D i).orient {qNeg}).inter (TimeOrientation.isOpen_chronologicalPast (D i).orient {qPos})
       have hx₀V₀ : x₀ ∈ V₀ := ⟨⟨qNeg, rfl, hqNeg_chr⟩, ⟨qPos, rfl, hqPos_chr⟩⟩
       refine ⟨emb i '' V₀, (hopen i).isOpenMap _ oV₀, ⟨x₀, hx₀V₀, rfl⟩, ?_, fun {u v} hu hv C => ?_⟩
       · rintro _ ⟨y, ⟨⟨_, rfl, h1⟩, ⟨_, rfl, h2⟩⟩, rfl⟩
-        obtain ⟨Q1⟩ := causalChain_of_causal (chronological_causal h1)
-        obtain ⟨Q2⟩ := causalChain_of_causal (chronological_causal h2)
-        exact (hcap hqNeg_V hqPos_V (causalChainAppend Q1 Q2) (h1_sub Q1 Q2 (causalChain_finish_mem_image Q1))).1
+        obtain ⟨Q1⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp ((TimeOrientation.causalWithin_univ_iff _).2 (h1.causal))
+        obtain ⟨Q2⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp ((TimeOrientation.causalWithin_univ_iff _).2 (h2.causal))
+        exact (hcap hqNeg_V hqPos_V (Q1.append Q2) (Q1.image_prefix_append Q2 Q1.finish_mem)).1
       · obtain ⟨a₀, ⟨⟨wa1, hwa1, ha1⟩, ⟨wa2, hwa2, ha2⟩⟩, rfl⟩ := hu
         obtain ⟨b₀, ⟨⟨wb1, hwb1, hb1⟩, ⟨wb2, hwb2, hb2⟩⟩, rfl⟩ := hv
         rw [mem_singleton_iff] at hwa1 hwa2 hwb1 hwb2
         subst wa1; subst wa2; subst wb1; subst wb2
         have hC_in : C.image ⊆ (e i).target := fun z hz => by
           rw [he_tgt]
-          obtain ⟨haz, hzb⟩ := causal_of_mem_causalChain_image C hz
+          obtain ⟨haz, hzb⟩ := C.image_subset_causalDiamond hz
           rcases hcov_FAP z with hzF | hzA | hzP
           · have hzq : T.Causal z (emb i qPos) :=
-              hzb.trans (push_causal_of_source_univ (hiso i) (hori i) (he_src i) (chronological_causal hb2))
+              hzb.trans (push_causal_of_source_univ (hiso i) (hori i) (he_src i) (hb2.causal))
             obtain ⟨z₀, _, rfl⟩ := hloc_past i qPos (Or.inl hzF) (by simpa [he_coe] using hzq)
             exact mem_range_self z₀
           · have hzq : T.Causal z (emb i qPos) :=
-              hzb.trans (push_causal_of_source_univ (hiso i) (hori i) (he_src i) (chronological_causal hb2))
+              hzb.trans (push_causal_of_source_univ (hiso i) (hori i) (he_src i) (hb2.causal))
             obtain ⟨z₀, _, rfl⟩ := hloc_past i qPos (Or.inr hzA) (by simpa [he_coe] using hzq)
             exact mem_range_self z₀
           · have hqz : T.Causal (emb i qNeg) z :=
-              (push_causal_of_source_univ (hiso i) (hori i) (he_src i) (chronological_causal ha1)).trans haz
+              (push_causal_of_source_univ (hiso i) (hori i) (he_src i) (ha1.causal)).trans haz
             obtain ⟨z₀, _, rfl⟩ := hloc_future i qNeg (Or.inl hzP) (by simpa [he_coe] using hqz)
             exact mem_range_self z₀
         obtain ⟨Q, hQ_img⟩ := pullback_causalChain (hiso i) (hori i) C hC_in
@@ -1127,26 +1042,26 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
             ∃ R' : (D i).orient.CausalChainWithin univ a₂ b₂, R'.image = R.image := by
           rintro _ _ _ _ rfl rfl R; exact ⟨R, rfl⟩
         obtain ⟨Q', hQ'_img⟩ := hQ_eq_cast (he_symm_emb i a₀) (he_symm_emb i b₀) Q
-        obtain ⟨Q1⟩ := causalChain_of_causal (chronological_causal ha1)
-        obtain ⟨Q2⟩ := causalChain_of_causal (chronological_causal hb2)
-        have hQ_all : (causalChainAppend (causalChainAppend Q1 Q') Q2).image ⊆ W₀ :=
+        obtain ⟨Q1⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp ((TimeOrientation.causalWithin_univ_iff _).2 (ha1.causal))
+        obtain ⟨Q2⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp ((TimeOrientation.causalWithin_univ_iff _).2 (hb2.causal))
+        have hQ_all : ((Q1.append Q').append Q2).image ⊆ W₀ :=
           hcap hqNeg_V hqPos_V _
-        have hQ_sub_big : Q'.image ⊆ (causalChainAppend (causalChainAppend Q1 Q') Q2).image := by
+        have hQ_sub_big : Q'.image ⊆ ((Q1.append Q').append Q2).image := by
           have h2 : ∀ {x₁ x₂ x₃ : (D i).M} (A' : (D i).orient.CausalChainWithin univ x₁ x₂)
-              (B' : (D i).orient.CausalChainWithin univ x₂ x₃), B'.image ⊆ (causalChainAppend A' B').image := by
+              (B' : (D i).orient.CausalChainWithin univ x₂ x₃), B'.image ⊆ (A'.append B').image := by
             intro x₁ x₂ x₃ A' B'; induction B' with
             | nil _ =>
               intro w hw
               simp only [TimeOrientation.CausalChainWithin.image, mem_singleton_iff] at hw
-              subst hw; exact causalChain_finish_mem_image A'
+              subst hw; exact A'.finish_mem
             | snoc prev' c' _ _ ih =>
               intro w hw
-              dsimp only [causalChainAppend]
+              dsimp only [TimeOrientation.CausalChainWithin.append]
               rw [TimeOrientation.CausalChainWithin.image.eq_2] at hw ⊢
               rcases hw with hw1 | hw2
               · exact Or.inl (ih hw1)
               · exact Or.inr hw2
-          exact (h2 Q1 Q').trans (h1_sub _ Q2)
+          exact (h2 Q1 Q').trans ((Q1.append Q').image_prefix_append Q2)
         intro z hz
         have hmem : (e i).symm z ∈ Q'.image := hQ'_img ▸ hQ_img ▸ ⟨z, hz, rfl⟩
         have h1 : emb i ((e i).symm z) ∈ W ∩ range (emb i) := hQ_all (hQ_sub_big hmem)
@@ -1161,7 +1076,7 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
       obtain ⟨b₀, hb₀, rfl⟩ := hv
       have hC_in : C.image ⊆ (e i).target := fun z hz => by
         rw [he_tgt]
-        obtain ⟨haz, hzb⟩ := causal_of_mem_causalChain_image C hz
+        obtain ⟨haz, hzb⟩ := C.image_subset_causalDiamond hz
         have hzP : z ∈ P := hP_causal (hmem_P_iff.2 (hV₀W₁ hb₀).2) hzb
         obtain ⟨z₀, _, rfl⟩ := hloc_future i a₀ (Or.inl hzP) haz
         exact mem_range_self z₀
@@ -1183,9 +1098,9 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
     have hpull_causal {i : ι} {x₀ y₀ : (D i).M} (hxy : T.Causal (emb i x₀) (emb i y₀))
         (hsub : ∀ z : M, T.Causal (emb i x₀) z → T.Causal z (emb i y₀) → z ∈ range (emb i)) :
         (D i).orient.Causal x₀ y₀ := by
-      obtain ⟨C⟩ := causalChain_of_causal hxy
+      obtain ⟨C⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp ((TimeOrientation.causalWithin_univ_iff _).2 hxy)
       have hin : C.image ⊆ (e i).target := fun z hz => by
-        rw [he_tgt]; obtain ⟨h1, h2⟩ := causal_of_mem_causalChain_image C hz; exact hsub z h1 h2
+        rw [he_tgt]; obtain ⟨h1, h2⟩ := C.image_subset_causalDiamond hz; exact hsub z h1 h2
       obtain ⟨Q, _⟩ := pullback_causalChain (hiso i) (hori i) C hin
       have h := Q.ambient_causal
       rwa [he_symm_emb, he_symm_emb] at h
@@ -1253,9 +1168,9 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
             emb i '' (Prod.snd '' ((K₁A ×ˢ K₁) ∩ {z | (D i).orient.Causal z.1 z.2})) := by
           ext x; constructor
           · rintro ⟨⟨hpx, hxq⟩, hxFA⟩
-            obtain ⟨C⟩ := causalChain_of_causal hpx
+            obtain ⟨C⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp ((TimeOrientation.causalWithin_univ_iff _).2 hpx)
             obtain ⟨y, hyC, hyA⟩ := causalChain_hits_boundary hF_open hP_open hcov_FAP hdisj_AP hdisj_FP hpP hxFA C
-            obtain ⟨hpy, hyx⟩ := causal_of_mem_causalChain_image C hyC
+            obtain ⟨hpy, hyx⟩ := C.image_subset_causalDiamond hyC
             obtain ⟨x₀, hx₀, rfl⟩ := hloc_past i q₀ hxFA hxq
             obtain ⟨y₀, ⟨hy₀_q, _⟩, rfl⟩ := hloc_past i q₀ (Or.inr hyA) (hyx.trans hxq)
             have hy₀_KA : y₀ ∈ K₁A := ⟨⟨hy₀_q, hmem_A_iff.1 hyA⟩, by
@@ -1298,7 +1213,7 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
             emb j '' (Prod.fst '' ((K₂ ×ˢ K₂A) ∩ {z | (D j).orient.Causal z.1 z.2})) := by
           ext x; constructor
           · rintro ⟨⟨hpx, hxq⟩, hxPA⟩
-            obtain ⟨C⟩ := causalChain_of_causal hxq
+            obtain ⟨C⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp ((TimeOrientation.causalWithin_univ_iff _).2 hxq)
             have hxr : ∃ y ∈ C.image, y ∈ A := by
               rcases hxPA with hxP | hxA
               · exact causalChain_hits_boundary hF_open hP_open hcov_FAP hdisj_AP hdisj_FP hxP (Or.inl hqF) C
@@ -1308,7 +1223,7 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
                   | snoc _ _ _ _ ih => simp only [TimeOrientation.CausalChainWithin.image]; exact Or.inl ih
                 exact ⟨x, hstart C, hxA⟩
             obtain ⟨y, hyC, hyA⟩ := hxr
-            obtain ⟨hxy, hyq⟩ := causal_of_mem_causalChain_image C hyC
+            obtain ⟨hxy, hyq⟩ := C.image_subset_causalDiamond hyC
             obtain ⟨x₀, hx₀, rfl⟩ := hloc_future j p₀ hxPA hpx
             obtain ⟨y₀, ⟨hy₀_p, _⟩, rfl⟩ := hloc_future j p₀ (Or.inr hyA) (hpx.trans hxy)
             have hy₀_KA : y₀ ∈ K₂A := ⟨⟨hy₀_p, hmem_A_iff.1 hyA⟩, by
