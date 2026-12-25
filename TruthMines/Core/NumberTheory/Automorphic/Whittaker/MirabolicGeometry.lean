@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
 public import TruthMines.Core.NumberTheory.Automorphic.MirabolicSubgroup
+import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 
 /-!
 # Last-row orbits of the mirabolic subgroup
@@ -192,13 +193,37 @@ end Blocks
 
 section RowChart
 
-private theorem det_updateRow_one {m : ℕ} (j : Fin m) (x : Fin m → F) :
-    (Matrix.updateRow (1 : Matrix (Fin m) (Fin m) F) j x).det = x j := by
-  have he : (∑ k, (x k) • (1 : Matrix (Fin m) (Fin m) F) k) = x := by
+theorem det_updateRow_one {R : Type*} [CommRing R] {m : ℕ} (j : Fin m) (x : Fin m → R) :
+    (Matrix.updateRow (1 : Matrix (Fin m) (Fin m) R) j x).det = x j := by
+  have he : (∑ k, (x k) • (1 : Matrix (Fin m) (Fin m) R) k) = x := by
     funext i
     simp [Matrix.one_apply, mul_ite]
   simpa only [he, Matrix.det_one, smul_eq_mul, mul_one] using
-    Matrix.det_updateRow_sum (1 : Matrix (Fin m) (Fin m) F) j x
+    Matrix.det_updateRow_sum (1 : Matrix (Fin m) (Fin m) R) j x
+
+/-- Integral completion of a row with a unit pivot. -/
+theorem integral_row_completion_of_unit_pivot {R : Type*} [CommRing R] {n : ℕ} (i j : Fin n) (row : Fin n → R)
+    (hj : IsUnit (row j)) :
+    ∃ g : GeneralLinearGroup (Fin n) R, ∀ k, g i k = row k := by
+  let A := Matrix.updateRow (1 : Matrix (Fin n) (Fin n) R) j row
+  have hA : IsUnit A.det := by simpa [A,det_updateRow_one] using hj
+  let a := GeneralLinearGroup.mk'' A hA
+  refine ⟨TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.perm R (Equiv.swap i j) * a,fun k => ?_⟩
+  change (((TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.perm R (Equiv.swap i j)).val)*A) i k = row k
+  have hsw (l : Fin n) : i = Equiv.swap i j l ↔ l = j := by
+    constructor
+    · intro h
+      exact (Equiv.swap i j).injective (h.symm.trans (Equiv.swap_apply_right i j).symm)
+    · intro hl
+      rw [hl,Equiv.swap_apply_right]
+  simp only [Matrix.mul_apply,TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.perm_apply,hsw,ite_mul,one_mul,zero_mul]
+  rw [Finset.sum_eq_single j]
+  · simp [A]
+  · intro b _ hb
+    simp [hb]
+  · simp
+
+
 
 /-- Select a matrix with prescribed nonzero last row, on the chart where
 its j-th coordinate does not vanish. -/
