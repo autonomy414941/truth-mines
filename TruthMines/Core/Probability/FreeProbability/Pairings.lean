@@ -86,7 +86,7 @@ private theorem split_block (P : NCPairing s) {a b : α} (ha : a∈s) (hb : b∈
     exact hxb (nc_interval_const P.val.val P.val.property ha hb hyS hxS hab hAB hyx
       (by rw [P.val.val.part_eq_of_mem hB hy,← hp];exact hneq) ⟨hay,hyb⟩).2
 
-private theorem restrict_parts_closed (P : Finpartition s) {t : Finset α} (ht : t⊆s)
+theorem restrict_parts_closed (P : Finpartition s) {t : Finset α} (ht : t⊆s)
     (h : ∀ B∈P.parts, (B∩t).Nonempty→B⊆t) :
     (P.restrict ht).parts=P.parts.filter (fun B=>B⊆t) := by
   ext B

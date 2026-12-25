@@ -245,3 +245,52 @@ first moment of $ab$ is the product of those of $a,b$ and is nonzero.
 The approach uses native Mathlib formal power series, their unit inverses
 and substitution inverses, and the existing Core definition of free
 independence; it does not postulate a boxed-convolution or transform law.
+
+## The canonical formal R-transform
+
+**Primary references:** A. Nica and R. Speicher, *Lectures on the
+Combinatorics of Free Probability* (2006), Lecture 16, Theorem 16.6
+(the scalar specialization of the moment–cumulant functional equation);
+R. Speicher, *Free Probability Theory and Random Matrices* (2013),
+Theorem 3.7 and the preceding noncrossing root-block decomposition
+([author's notes](https://www.math.uni-sb.de/ag/speicher/surveys/speicher/bielefeld.pdf)).
+The corresponding S-transform relationship is in Nica–Speicher,
+Lecture 18, Remark 18.16.
+
+The construction is for any complex unital algebra with a normalized
+complex-linear expectation; it does not require positivity, traciality
+or a topological algebra. It is the formal expansion at infinity,
+not an analytic convergence or continuation theorem.
+
+* `RootBlock.rootDecomposition` is a genuine bijection: a noncrossing
+  partition of a positive-length ordered word is determined by the
+  composition whose starts constitute the initial point's block, and
+  independently by the noncrossing partitions on all complementary
+  gaps. The composition and its canonical embeddings are Mathlib's
+  `Composition`; each gap is a concrete subset of the same ordered word.
+  `sum_root_weights` proves the weighted factorization.
+* `RootBlock.coeff_pow_compositions` identifies the coefficients of the
+  powers of a zero-constant series with positive-composition weights,
+  directly through Mathlib's coefficient convolution antidiagonal.
+  `cumulantSeries_moment_equation` combines this with the actual
+  noncrossing moment–cumulant formula to give
+  $C_a(XM_a(X))=M_a(X)-1$, where $M_a$ includes the constant moment
+  and $C_a$ has the nth free cumulant at degree n for positive n.
+* `RTransform.reciprocalCauchy` is $F_a(X)=XM_a(X)$, the Cauchy
+  transform in reciprocal coordinate. Its composition inverse is
+  `cauchyInverse`, with both inverse identities proved and linear
+  coefficient one. Its unit slope $l_a$ satisfies $Xl_a=F_a^{-1}(X)$.
+  The canonical R-transform is the coefficient shift of $l_a^{-1}-1$,
+  so the inverse Cauchy transform is $X^{-1}+R_a(X)$ (the pole-removed
+  equality is `cauchyInverse_mul_regular`).
+* `X_mul_rTransform_eq_cumulantSeries` and `rTransform_coeff`
+  identify this specific formal inverse-Cauchy definition, in every
+  degree, with the existing Möbius-inversion free cumulants, not a
+  second definition of cumulants. `rTransform_add` proves Voiculescu's
+  additivity for arbitrary freely independent elements by reusing
+  `freeCum_add_free`. `rTransform_sTransform_inverse` identifies
+  $XR_a(X)$ and $XS_a(X)$ as mutual composition inverses whenever
+  the first moment is nonzero.
+
+No analytic Cauchy transform, analytic continuation, or support
+assumption is asserted at this formal algebraic level.
