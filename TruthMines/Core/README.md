@@ -21,7 +21,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Algebra
 
 * **Tensor / polynomial rank & strength**: [SliceRank](Algebra/SliceRank.lean), [PartitionRank](Algebra/PartitionRank.lean), [TensorStrength](Algebra/TensorStrength.lean), [PolynomialStrength](Algebra/PolynomialStrength.lean)
-* **Groups, characters & power sums**: [AbelianCharacterFourier](Algebra/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [FiniteAbelianTwoTorsion](Algebra/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](Algebra/GroupRingFrobenius.lean), [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
+* **Power sums & finite differences**: [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
 * **Commutative / formal algebra**: [ArtinianMinorEngine](Algebra/ArtinianMinorEngine.lean) (Fröberg Hilbert series, Koszul pairs), [Polynomial/](Algebra/Polynomial) *(Apache-2.0)* (matroid circuits, Wronskians), [PowerSeries/](Algebra/PowerSeries) *(Apache-2.0)* (matrix ODE IVPs)
 
 ### Analysis
@@ -69,6 +69,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Spherical harmonic & periodic geometry**: [SphericalRotationalAverage](Geometry/SphericalRotationalAverage.lean) (`sphericalOmega`), [SphericalBesselProfiles](Geometry/SphericalBesselProfiles.lean), [TorusSpectralDual](Geometry/TorusSpectralDual.lean) (Parseval, planar hypermetric cuts), [EuclideanPeriodization](Geometry/EuclideanPeriodization.lean)
 * **Convex / discrete geometry & rotations**: [Jung](Geometry/Jung.lean), [RadoBallCovering](Geometry/RadoBallCovering.lean), [TolerantPartition](Geometry/TolerantPartition.lean) (Tverberg), [QuaternionRotation](Geometry/QuaternionRotation.lean) ($\mathrm{SO}(3)$, $B^4$ cap)
 * *Cross-domain*: normed-space packing / $\varepsilon$-nets live in [NumberTheory/Transcendence/Packing.lean](NumberTheory/Transcendence/Packing.lean) *(Apache-2.0)*.
+
+### GroupTheory
+
+* **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean)
 
 ### InformationTheory
 
@@ -126,4 +130,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `GroupTheory`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory`, `Topology` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory`, `Topology` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).

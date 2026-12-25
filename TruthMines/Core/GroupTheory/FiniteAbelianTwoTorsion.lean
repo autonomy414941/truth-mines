@@ -25,7 +25,7 @@ In that case the group has a cyclic quotient of 2-power order with odd kernel.
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.FiniteAbelianTwoTorsion
+namespace TruthMines.Core.GroupTheory.FiniteAbelianTwoTorsion
 
 open scoped BigOperators
 
@@ -624,4 +624,4 @@ theorem exists_surjective_hom_zmod_two_pow_of_card_twoTorsion_eq_two
     simp_rw [hfiber_card, Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul]
   exact ⟨b, K.card, proj2, hb_pos, hOddK, htot_card, hfiber_card⟩
 
-end TruthMines.Core.FiniteAbelianTwoTorsion
+end TruthMines.Core.GroupTheory.FiniteAbelianTwoTorsion
