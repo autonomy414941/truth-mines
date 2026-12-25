@@ -11,12 +11,12 @@ public import TruthMines.Results.BlackHoleUniqueness.Statement
 /-!
 # Pointwise Kerr–Schild Model-Fidelity Calibration for `TruthMines.Results.BlackHoleUniqueness`
 
-Machine-verifies (`0 sorry`) the algebraic, causal, horizon, ergoregion, temporal-coordinate, and
-spin-parity properties of the unified pole-free 4D Cartesian Kerr–Schild target family in
-`Statement.lean` across the entire physical black-hole parameter triangle `0 < M_mass`,
-`|a_spin| ≤ M_mass` (complemented by full manifold `LorentzianMetric` vacuum realization, Kerr `NT`
-proofs, and a complete `SmoothStationaryVacuumBlackHole4` inhabitant in `KerrNontrapping.lean` and
-`Inhabitant.lean`):
+Machine-verifies (zero proof placeholders) the algebraic, causal, horizon, ergoregion,
+temporal-coordinate, and spin-parity properties of the unified pole-free 4D Cartesian Kerr–Schild
+target family in `Statement.lean` across the entire physical black-hole parameter triangle
+`0 < M_mass`, `|a_spin| ≤ M_mass` (complemented by full manifold `LorentzianMetric` vacuum
+realization and a complete `SmoothStationaryVacuumBlackHole4` + `IsStationaryKerrExteriorIsometry4`
+Schwarzschild inhabitant in `Inhabitant.lean`):
 
 1. **Unified Parameter Coverage & Exclusion of Unphysical Regimes**:
    * Schwarzschild (`a_spin = 0`): `kerrHorizonRadius M 0 = 2 M`, `kerrSchildRadius 0 x = ‖spatialProj4 x‖`,

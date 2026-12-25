@@ -47,7 +47,7 @@ p. 18, which allows multiple ends, electromagnetic fields, Minkowski `∂𝒮 = 
 a single stationary asymptotically flat end normalized to `O_3(r⁻¹)` decay per eq. `(2.9)` of the
 survey, `∂𝒮 ≠ ∅` (excluding Minkowski), and Chruściel–Costa `I⁺`-regularity (Definition 2.1,
 `∂𝒮 ⊆ ℰ⁺` meeting each maximal generator of `ℰ⁺` once; see `Bridges.lean` for the implication from
-Conjecture 3.4's weaker `∂𝒮 ⊆ M \ ⟨⟨M_ext⟩⟩` formulation).
+Conjecture 3.4's weaker `∂𝒮 ⊆ M \ ⟨⟨M_ext⟩⟩` uniqueness claim to this `I⁺`-regular claim).
 
 Within that `I⁺`-regular pure-vacuum class, `SmoothStationaryVacuumBlackHole4` assumes **none** of
 the auxiliary hypotheses used in conditional or partial uniqueness theorems:
@@ -58,7 +58,7 @@ the auxiliary hypotheses used in conditional or partial uniqueness theorems:
 2. **No global or local axial symmetry**: neither a global rotational Killing field nor a local
    axisymmetric horizon collar is assumed at entry (contrast axisymmetric multi-black-hole
    exclusion in Han–Khuri–Weinstein–Xiong `arXiv:2608.23325`).
-3. **No orthogonal non-trapping (`NT`) or ergoregion condition `(E)`**: neither Radu's
+3. **No orthogonal non-trapping (`NT`) or ergoregion condition `(E)`**: neither A. F. Radu's
    `T`-orthogonal null-geodesic non-trapping hypothesis (`arXiv:2609.23872`, §1.1, Assumption `NT`)
    nor Alexakis's non-degenerate ergosurface gradient condition `(E)` and "no islands of
    ergoregion" hypothesis (`arXiv:2612.32747v1`) is imposed.
@@ -71,15 +71,15 @@ the auxiliary hypotheses used in conditional or partial uniqueness theorems:
    `arXiv:2611.16853v1`, who prove `NT`-free uniqueness for a single rotating non-degenerate
    black hole assuming a smooth bifurcation `2`-sphere and an exterior maximal slice, leaving open
    smooth degenerate rotating horizons and smooth multi-component configurations; §1.3).
-6. **No smallness or near-Kerr closeness**: no small spin, small ADM angular momentum (Radu
+6. **No smallness or near-Kerr closeness**: no small spin, small ADM angular momentum (A. F. Radu,
    `arXiv:2610.09729`), or Mars–Simon tensor smallness is assumed.
 
 ## Companion Anchor Modules
-Recorded on the specification anchor branch `black-hole-uniqueness-target` (`0 sorry`, accompanied
-by pointwise Kerr–Schild calibration in `Witness.lean`, causality/fidelity/ergosurface-`(E)` and
-two-way `NT`-equivalence bridges in `Bridges.lean` and `KerrNontrapping.lean`, and a complete
-manifold `LorentzianMetric` + `SmoothStationaryVacuumBlackHole4` Schwarzschild inhabitant in
-`Inhabitant.lean`; not submitted as a definition-only PR to `upstream`).
+Recorded on the specification anchor branch `black-hole-uniqueness-target` (zero proof placeholders,
+accompanied by pointwise Kerr–Schild calibration in `Witness.lean`, causality/fidelity/ergosurface-`(E)`
+and Conjecture 3.4 weak-boundary bridges in `Bridges.lean`, and a complete kernel-verified manifold
+`LorentzianMetric` + `SmoothStationaryVacuumBlackHole4` + `IsStationaryKerrExteriorIsometry4`
+Schwarzschild inhabitant in `Inhabitant.lean`; not submitted as a definition-only PR to `upstream`).
 -/
 
 @[expose] public section
@@ -300,7 +300,7 @@ single asymptotically flat end `M_ext` with non-empty black hole event horizon):
 * `closure 𝒮` in `M` is a `3`-dimensional topological manifold-with-boundary with interior `𝒮` and
   non-empty compact boundary `∂𝒮 = closure 𝒮 \ 𝒮 ⊆ ℰ⁺ = ∂I⁻(M_ext) ∩ I⁺(M_ext)`;
 * `closure 𝒮` consists of a compact interior region together with the single outer spatial end
-  `{Φ_end(0, u) | ‖u‖ > R_slice}`; and
+  `{Φ_end(τ_slice(u), u) | ‖u‖ > R_slice}` for a smooth graph `τ_slice : ℝ³ → ℝ`; and
 * `ℰ⁺` is covered by its maximal future-inextendible null geodesic generators (allowing past
   endpoints in `ℰ⁺`), each of which intersects `∂𝒮 = closure 𝒮 \ 𝒮` at a unique parameter. -/
 structure IsIPlusRegularSlice
@@ -336,10 +336,12 @@ structure IsIPlusRegularSlice
         (∀ u ∈ W ∩ {u : Vec3 | 0 ≤ u 0}, φ (ψ u) = u) ∧
         (∀ q ∈ closure 𝒮 ∩ V, q ∈ 𝒮 ↔ 0 < (φ q) 0)
   end_containment_and_compact_interior :
-    ∃ R_slice ≥ R_end,
-      ({p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 0 u)} ⊆ 𝒮) ∧
+    ∃ (R_slice : ℝ) (τ_slice : Vec3 → ℝ),
+      R_end ≤ R_slice ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) τ_slice {u : Vec3 | R_slice < ‖u‖} ∧
+      ({p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 (τ_slice u) u)} ⊆ 𝒮) ∧
       IsCompact (closure 𝒮 \
-        {p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 0 u)})
+        {p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 (τ_slice u) u)})
   boundary_nonempty : (closure 𝒮 \ 𝒮).Nonempty
   boundary_sub_future_horizon :
     closure 𝒮 \ 𝒮 ⊆ futureEventHorizon g T_orient M_ext

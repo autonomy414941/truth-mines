@@ -15,7 +15,7 @@ public import TruthMines.Results.BlackHoleUniqueness.Witness
 
 Connects `TruthMines.Results.BlackHoleUniqueness.Statement` directly to `TruthMines.Core`,
 machine-verifying (zero proof placeholders) the specification-fidelity identities from Chruściel–Lopes Costa–
-Heusler (*Living Rev. Relativ.* **15**:7 (2012)), Radu's stationary flow properness and
+Heusler (*Living Rev. Relativ.* **15**:7 (2012)), A. F. Radu's stationary flow properness and
 nowhere-vanishing Killing theorem on `⟨⟨M_ext⟩⟩` (`arXiv:2609.23872`, Prop. 2.1), ergoregion
 confinement of `T`-orthogonal null geodesics, and the unconditional implication from Orthogonal
 Non-Trapping (`NT`) to Alexakis's non-degenerate ergosurface gradient condition `(E)`
@@ -271,7 +271,7 @@ theorem IsIPlusRegularSlice.isCompact_sliceBoundary
     {R_end : ℝ} {M_ext : Set M} {Φ_end : Vec4 → M} {𝒮 : Set M}
     (hS : IsIPlusRegularSlice g T_orient R_end M_ext Φ_end 𝒮) :
     IsCompact (closure 𝒮 \ 𝒮) := by
-  rcases hS.end_containment_and_compact_interior with ⟨R_slice, _, hend_sub, hK_compact⟩
+  rcases hS.end_containment_and_compact_interior with ⟨R_slice, τ_slice, _, _, hend_sub, hK_compact⟩
   refine hK_compact.of_isClosed_subset hS.isClosed_sliceBoundary ?_
   intro p hp
   exact ⟨hp.1, fun hp_end => hp.2 (hend_sub hp_end)⟩
@@ -310,10 +310,12 @@ structure IsWeakConjecture34Slice
         (∀ u ∈ W ∩ {u : Vec3 | 0 ≤ u 0}, φ (ψ u) = u) ∧
         (∀ q ∈ closure 𝒮 ∩ V, q ∈ 𝒮 ↔ 0 < (φ q) 0)
   end_containment_and_compact_interior :
-    ∃ R_slice ≥ R_end,
-      ({p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 0 u)} ⊆ 𝒮) ∧
+    ∃ (R_slice : ℝ) (τ_slice : Vec3 → ℝ),
+      R_end ≤ R_slice ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) τ_slice {u : Vec3 | R_slice < ‖u‖} ∧
+      ({p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 (τ_slice u) u)} ⊆ 𝒮) ∧
       IsCompact (closure 𝒮 \
-        {p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 0 u)})
+        {p : M | ∃ u : Vec3, R_slice < ‖u‖ ∧ p = Φ_end (spacetimePoint4 (τ_slice u) u)})
   boundary_nonempty : (closure 𝒮 \ 𝒮).Nonempty
   boundary_disjoint_doc :
     closure 𝒮 \ 𝒮 ⊆ (domainOfOuterCommunications g T_orient M_ext)ᶜ
@@ -337,6 +339,140 @@ theorem IsIPlusRegularSlice.toIsWeakConjecture34Slice
   boundary_disjoint_doc := fun _ hp hdoc =>
     Set.disjoint_left.mp (disjoint_futureEventHorizon_doc g T_orient M_ext)
       (hS.boundary_sub_future_horizon hp) hdoc
+
+/-- Weaker-boundary single-end non-empty-boundary pure-vacuum counterpart of
+`SmoothStationaryVacuumBlackHole4` matching Conjecture 3.4 (`arXiv:1205.6112`, p. 18), replacing
+Definition 2.1 `I⁺`-regularity (`IsIPlusRegularSlice`) with `IsWeakConjecture34Slice`
+(`∂𝒮 ⊆ M \ ⟨⟨M_ext⟩⟩`). -/
+structure SmoothWeakConjecture34VacuumBlackHole4
+    (M : Type) [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    (g : LorentzianMetric 𝓘(ℝ, Vec4) M)
+    (T_orient : TimeOrientation g)
+    (T : PseudoRiemannianMetric.TangentField 𝓘(ℝ, Vec4) M)
+    (Φ_T : ℝ → M → M) where
+  connected_spacetime : ConnectedSpace M
+  vacuum : g.IsVacuum
+  T_smooth :
+    ContMDiff 𝓘(ℝ, Vec4) (𝓘(ℝ, Vec4).prod 𝓘(ℝ, Vec4)) ∞
+      (fun p : M => Bundle.TotalSpace.mk' Vec4 p (T p))
+  T_killing : g.toPseudoRiemannianMetric.IsIntrinsicKillingOn T Set.univ
+  Φ_T_smooth :
+    ContMDiff (𝓘(ℝ, ℝ).prod 𝓘(ℝ, Vec4)) 𝓘(ℝ, Vec4) ∞ (Function.uncurry Φ_T)
+  Φ_T_zero : ∀ p : M, Φ_T 0 p = p
+  Φ_T_add : ∀ (s₁ s₂ : ℝ) (p : M), Φ_T (s₁ + s₂) p = Φ_T s₁ (Φ_T s₂ p)
+  Φ_T_velocity :
+    ∀ p : M, curveVelocity (I := 𝓘(ℝ, Vec4)) (fun s => Φ_T s p) 0 = T p
+  Φ_T_isometry :
+    ∀ (s : ℝ) (p : M) (u v : TangentSpace 𝓘(ℝ, Vec4) p),
+      g.form (Φ_T s p)
+        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (Φ_T s) p u)
+        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (Φ_T s) p v) = g.form p u v
+  R_end : ℝ
+  R_end_pos : 0 < R_end
+  M_ext : Set M
+  M_ext_open : IsOpen M_ext
+  Φ_end : Vec4 → M
+  Φ_end_inv : M → Vec4
+  Φ_end_smooth : ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ Φ_end (outerEndCylinder4 R_end)
+  Φ_end_inv_smooth : ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ Φ_end_inv M_ext
+  Φ_end_maps : MapsTo Φ_end (outerEndCylinder4 R_end) M_ext
+  Φ_end_inv_maps : MapsTo Φ_end_inv M_ext (outerEndCylinder4 R_end)
+  Φ_end_left_inv : ∀ x ∈ outerEndCylinder4 R_end, Φ_end_inv (Φ_end x) = x
+  Φ_end_right_inv : ∀ p ∈ M_ext, Φ_end (Φ_end_inv p) = p
+  Φ_end_equivariant_T :
+    ∀ (s : ℝ), ∀ x ∈ outerEndCylinder4 R_end,
+      Φ_end (spacetimePoint4 (x 0 + s) (spatialProj4 x)) = Φ_T s (Φ_end x)
+  T_timelike_on_end :
+    ∀ p ∈ M_ext,
+      g.form p (T p) (T p) < 0 ∧
+      g.form p (T_orient.field p) (T p) < 0
+  C_af : ℝ
+  C_af_pos : 0 < C_af
+  asymptotic_flatness_decay :
+    let g_end : Vec4 → Fin 4 → Fin 4 → ℝ := fun z μ ν =>
+      g.form (Φ_end z)
+        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) Φ_end z (basisVec4 μ))
+        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) Φ_end z (basisVec4 ν))
+    ∀ x ∈ outerEndCylinder4 R_end,
+      let r : ℝ := ‖spatialProj4 x‖
+      (∀ μ ν : Fin 4, |g_end x μ ν - minkowskiMat4 μ ν| ≤ C_af / r) ∧
+      (∀ (k : Fin 3) (μ ν : Fin 4),
+        |pderiv4 k.succ (fun z => g_end z μ ν) x| ≤ C_af / r ^ 2) ∧
+      (∀ (j k : Fin 3) (μ ν : Fin 4),
+        |pderiv4 j.succ (pderiv4 k.succ (fun z => g_end z μ ν)) x| ≤ C_af / r ^ 3) ∧
+      (∀ (i j k : Fin 3) (μ ν : Fin 4),
+        |pderiv4 i.succ (pderiv4 j.succ (pderiv4 k.succ (fun z => g_end z μ ν))) x| ≤
+          C_af / r ^ 4)
+  doc_globally_hyperbolic :
+    IsGloballyHyperbolicDomain g T_orient
+      (domainOfOuterCommunications g T_orient M_ext)
+  weak_conjecture34_slice :
+    ∃ 𝒮 : Set M, IsWeakConjecture34Slice g T_orient R_end M_ext Φ_end 𝒮
+
+/-- Every `I⁺`-regular `SmoothStationaryVacuumBlackHole4` satisfies the weaker-boundary Conjecture
+3.4 structure `SmoothWeakConjecture34VacuumBlackHole4`. -/
+def SmoothStationaryVacuumBlackHole4.toSmoothWeakConjecture34VacuumBlackHole4
+    {M : Type} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    {g : LorentzianMetric 𝓘(ℝ, Vec4) M} {T_orient : TimeOrientation g}
+    {T : PseudoRiemannianMetric.TangentField 𝓘(ℝ, Vec4) M} {Φ_T : ℝ → M → M}
+    (hBH : SmoothStationaryVacuumBlackHole4 M g T_orient T Φ_T) :
+    SmoothWeakConjecture34VacuumBlackHole4 M g T_orient T Φ_T where
+  connected_spacetime := hBH.connected_spacetime
+  vacuum := hBH.vacuum
+  T_smooth := hBH.T_smooth
+  T_killing := hBH.T_killing
+  Φ_T_smooth := hBH.Φ_T_smooth
+  Φ_T_zero := hBH.Φ_T_zero
+  Φ_T_add := hBH.Φ_T_add
+  Φ_T_velocity := hBH.Φ_T_velocity
+  Φ_T_isometry := hBH.Φ_T_isometry
+  R_end := hBH.R_end
+  R_end_pos := hBH.R_end_pos
+  M_ext := hBH.M_ext
+  M_ext_open := hBH.M_ext_open
+  Φ_end := hBH.Φ_end
+  Φ_end_inv := hBH.Φ_end_inv
+  Φ_end_smooth := hBH.Φ_end_smooth
+  Φ_end_inv_smooth := hBH.Φ_end_inv_smooth
+  Φ_end_maps := hBH.Φ_end_maps
+  Φ_end_inv_maps := hBH.Φ_end_inv_maps
+  Φ_end_left_inv := hBH.Φ_end_left_inv
+  Φ_end_right_inv := hBH.Φ_end_right_inv
+  Φ_end_equivariant_T := hBH.Φ_end_equivariant_T
+  T_timelike_on_end := hBH.T_timelike_on_end
+  C_af := hBH.C_af
+  C_af_pos := hBH.C_af_pos
+  asymptotic_flatness_decay := hBH.asymptotic_flatness_decay
+  doc_globally_hyperbolic := hBH.doc_globally_hyperbolic
+  weak_conjecture34_slice :=
+    let ⟨𝒮, h𝒮⟩ := hBH.iplus_regular_slice
+    ⟨𝒮, h𝒮.toIsWeakConjecture34Slice⟩
+
+/-- Single-end, non-empty-boundary, pure-vacuum formulation of Conjecture 3.4
+(Chruściel–Lopes Costa–Heusler *Living Rev. Relativ.* **15**:7 (2012), p. 18), assuming only
+`∂𝒮 ⊆ M \ ⟨⟨M_ext⟩⟩` (`IsWeakConjecture34Slice`) rather than `Definition 2.1` `I⁺`-regularity. -/
+def WeakConjecture34BlackHoleUniqueness : Prop :=
+  ∀ (M : Type) [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
+    [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    (g : LorentzianMetric 𝓘(ℝ, Vec4) M)
+    (T_orient : TimeOrientation g)
+    (T : PseudoRiemannianMetric.TangentField 𝓘(ℝ, Vec4) M)
+    (Φ_T : ℝ → M → M)
+    (hBH : SmoothWeakConjecture34VacuumBlackHole4 M g T_orient T Φ_T),
+    ∃ M_mass a_spin : ℝ,
+      Nonempty (IsStationaryKerrExteriorIsometry4 g T_orient Φ_T
+        (domainOfOuterCommunications g T_orient hBH.M_ext) M_mass a_spin)
+
+/-- Conjecture 3.4's weaker-boundary pure-vacuum uniqueness (`WeakConjecture34BlackHoleUniqueness`)
+immediately implies the `I⁺`-regular uniqueness conjecture
+`Claim.smooth_stationary_vacuum_black_hole_uniqueness`. -/
+theorem claim_of_weakConjecture34BlackHoleUniqueness
+    (hWeak : WeakConjecture34BlackHoleUniqueness) :
+    Claim.smooth_stationary_vacuum_black_hole_uniqueness :=
+  fun M _ _ _ _ _ g T_orient T Φ_T hBH =>
+    hWeak M g T_orient T Φ_T hBH.toSmoothWeakConjecture34VacuumBlackHole4
 
 /-- Canonical spin-sign normalization `0 ≤ a_spin ≤ M_mass` for any global stationary Kerr exterior
 isometry on `⟨⟨M_ext⟩⟩`, obtained via `IsStationaryKerrExteriorIsometry4.negSpin`. -/
@@ -1198,7 +1334,7 @@ private theorem chronological_implies_transGen_causalPiece
   | single hs => exact Relation.TransGen.single hs.causalPiece
   | tail _ hs ih => exact ih.tail hs.causalPiece
 
-/-- **Radu Stationary Flow Endpoint-Freeness on `⟨⟨M_ext⟩⟩`** (`arXiv:2609.23872`, Prop. 2.1):
+/-- **A. F. Radu Stationary Flow Endpoint-Freeness on `⟨⟨M_ext⟩⟩`** (`arXiv:2609.23872`, Prop. 2.1):
 No stationary Killing orbit `s ↦ Φ_T s p` (`p ∈ ⟨⟨M_ext⟩⟩`) has a future (`atTop`) or past
 (`atBot`) endpoint in `⟨⟨M_ext⟩⟩`. -/
 theorem SmoothStationaryVacuumBlackHole4.stationary_orbit_endpointFreeOn_doc
@@ -1416,8 +1552,8 @@ def IsInextendibleOrthogonalNullGeodesic
         (curveVelocity (I := 𝓘(ℝ, Vec4)) γ t) = 0
 
 /-- **Intrinsic Orthogonal Non-Trapping (`NT`)** on `D` modulo the stationary flow `Φ_T`
-(Ionescu–Klainerman *Surv. Differ. Geom.* **20** (2015), 123–156; Radu `arXiv:2609.23872`, §1.1,
-Assumption `NT`, p. 3): no inextendible future-directed `T`-orthogonal null geodesic in `D` has its
+(Ionescu–Klainerman *Surv. Differ. Geom.* **20** (2015), 123–156; A. F. Radu, `arXiv:2609.23872`,
+§1.1, Assumption `NT`): no inextendible future-directed `T`-orthogonal null geodesic in `D` has its
 entire orbit trapped inside `stationaryCylinder Φ_T K` for a compact subset `K ⊆ D`. -/
 def SatisfiesOrthogonalNontrapping
     {M : Type} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
@@ -2131,9 +2267,7 @@ def NTConditionalBlackHoleUniqueness : Prop :=
         (domainOfOuterCommunications g T_orient hBH.M_ext) M_mass a_spin)
 
 /-- **Global Orthogonal Non-Trapping (`NT`) on Smooth Stationary Pure-Vacuum Black Hole Exteriors**:
-Every `SmoothStationaryVacuumBlackHole4` satisfies `SatisfiesOrthogonalNontrapping` on `⟨⟨M_ext⟩⟩`.
-Proved necessary for `Claim.smooth_stationary_vacuum_black_hole_uniqueness` in
-`KerrNontrapping.lean`. -/
+Every `SmoothStationaryVacuumBlackHole4` satisfies `SatisfiesOrthogonalNontrapping` on `⟨⟨M_ext⟩⟩`. -/
 def StationaryVacuumOrthogonalNontrapping : Prop :=
   ∀ (M : Type) [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
@@ -2146,8 +2280,7 @@ def StationaryVacuumOrthogonalNontrapping : Prop :=
       (domainOfOuterCommunications g T_orient hBH.M_ext)
 
 /-- Decomposition of the unconditional flagship conjecture into `NTConditionalBlackHoleUniqueness`
-plus `StationaryVacuumOrthogonalNontrapping` (paired with the converse necessity proof in
-`KerrNontrapping.lean`). -/
+plus `StationaryVacuumOrthogonalNontrapping`. -/
 theorem claim_of_nt_conditional_uniqueness_and_nt_elimination
     (hUniqNT : NTConditionalBlackHoleUniqueness)
     (hNT : StationaryVacuumOrthogonalNontrapping) :
