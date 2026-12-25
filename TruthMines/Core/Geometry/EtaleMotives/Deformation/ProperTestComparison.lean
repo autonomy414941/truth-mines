@@ -27,8 +27,8 @@ instance testBundle_proper (r : ℕ) (h : LocallyRegularSequence I r) : IsProper
   MorphismProperty.of_isPullback (testBundle_cartesian g f I r h).flip (inferInstance : IsProper (testCenterMap g f I))
 
 variable {k : Type u} [Field k] (s : Y ⟶ Spec (.of k))
-local notation "bY" => (J).subschemeι ≫ s
-local notation "bZ" => (L).subschemeι ≫ g ≫ s
+local notation "bY" => Scheme.IdealSheafData.subschemeι (J) ≫ s
+local notation "bZ" => Scheme.IdealSheafData.subschemeι (L) ≫ g ≫ s
 local notation "cY" => globalConeInclusion (J) ≫ globalToOriginal (J) ≫ s
 local notation "cZ" => globalConeInclusion (L) ≫ globalToOriginal (L) ≫ g ≫ s
 theorem testCenter_field : testCenterMap g f I ≫ (bY) = (bZ) := by rw [←Category.assoc,testCenter_ambient,Category.assoc]

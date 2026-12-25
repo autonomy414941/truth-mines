@@ -52,7 +52,8 @@ def testConeMap : globalNormalCone (L) ⟶ globalNormalCone (J) :=
   have hc : coneMap g (J) ≫ normalConeToCenter (J) = normalConeToCenter (K) ≫ centerMap g (J) := by
     apply (cancel_mono (J).subschemeι).mp
     rw [Category.assoc,normalConeToCenter_ambient,←Category.assoc,coneMap_inclusion,Category.assoc,morphism_over,
-      Category.assoc,←(centerCartesian g (J)).w,←Category.assoc,normalConeToCenter_ambient,Category.assoc]
+      Category.assoc,←(centerCartesian g (J)).w]
+    simp only [←Category.assoc,normalConeToCenter_ambient]
   rw [testConeMap,Category.assoc,hc,←Category.assoc,coneToCenterTransport (I.comap_comp g f),testCenterMap,Category.assoc]
 
 variable (r : ℕ) (h : LocallyRegularSequence I r)

@@ -74,8 +74,8 @@ local notation "π'" => pulledNormalProjection (g ≫ f) I r h
 local notation "c" => testConeMap g f I
 local notation "b" => testBundleMap g f I r h
 local notation "w" => testCenterMap g f I
-local notation "sW" => (J).subschemeι ≫ s
-local notation "sW'" => (K).subschemeι ≫ g ≫ s
+local notation "sW" => Scheme.IdealSheafData.subschemeι (J) ≫ s
+local notation "sW'" => Scheme.IdealSheafData.subschemeι (K) ≫ g ≫ s
 local notation "sC" => globalConeInclusion (J) ≫ globalToOriginal (J) ≫ s
 local notation "sC'" => globalConeInclusion (K) ≫ globalToOriginal (K) ≫ g ≫ s
 
@@ -101,8 +101,11 @@ theorem refinedGysin_proper (p : ℤ) (a : ChowGroup (.ofField (g ≫ s)) (p+r))
   change properChowPushOver (b) _ _ _ _ (chowFlatPull (π') (sW') _ p
     (refinedGysin (g ≫ f) I r h (g ≫ s) p a)) = _
   rw [flatPull_refinedGysin]
-  change properChowPushOver (b) _ _ _ _ (properChowPushOver (e') _ _ _ _ a') = _
-  rw [G,testCone_specialization]
+  change properChowPushOver (b) ((π) ≫ sW) ((π') ≫ sW') (testBundle_field g f I s r h) (p+r)
+    (properChowPushOver (e') ((π') ≫ sW') (sC') (refinedConeEmbedding_over_field (g ≫ f) I r h (g ≫ s)) (p+r) a') = _
+  rw [G]
+  dsimp only [a']
+  rw [testCone_specialization]
   rfl
 
 end
