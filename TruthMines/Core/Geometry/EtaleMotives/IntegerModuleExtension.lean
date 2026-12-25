@@ -13,9 +13,9 @@ public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 /-!
 # Integer scalar extension on a ringed site
 
-The native diagram extension is a left adjoint, exact for pointwise
-torsion-free rings. A hom-universe lift allows using that existing
-construction on the large pro-étale site without changing its objects.
+The native diagram extension is a left adjoint. A hom-universe lift
+allows using that existing construction on the large pro-étale site
+without changing its objects.
 -/
 
 @[expose] public section
@@ -111,35 +111,6 @@ def integerToDiagram : integerDiagram D ⟶ R where
     change (x.down : R.obj V) = R.map f (x.down : R.obj U)
     exact (map_intCast _ _).symm
 
-theorem integerToDiagram_flat (U : Dᵒᵖ) [Module.IsTorsionFree ℤ (R.obj U)] :
-    ((integerToDiagram D R).app U).hom.Flat := by
-  have h : (Int.castRingHom (R.obj U)).Flat := by
-    change (algebraMap ℤ (R.obj U)).Flat
-    exact RingHom.flat_algebraMap_iff.mpr (inferInstanceAs (Module.Flat ℤ (R.obj U)))
-  have hf : ((ULift.ringEquiv : ULift.{w} ℤ ≃+* ℤ).toRingHom).Flat :=
-    RingHom.Flat.of_bijective (f := (ULift.ringEquiv : ULift.{w} ℤ ≃+* ℤ).toRingHom)
-      (ULift.ringEquiv : ULift.{w} ℤ ≃+* ℤ).bijective
-  exact hf.comp h
-
-section ExistingDiagram
-variable {C : Type w} [Category.{w} C] {P Q : Cᵒᵖ ⥤ CommRingCat.{w}} (a : P ⟶ Q)
-
-theorem diagramExtension_finiteLimits_of_flat
-    (ha : ∀ U, (a.app U).hom.Flat) : PreservesFiniteLimits (diagramExtension a) := by
-  let G := PresheafOfModules.toPresheaf.{w} (Q ⋙ forget₂ CommRingCat RingCat)
-  letI : PreservesFiniteLimits (diagramExtension a ⋙ G) :=
-    preservesFiniteLimits_of_evaluation _ (fun U => by
-      let E := PresheafOfModules.evaluation.{w} (P ⋙ forget₂ CommRingCat RingCat) U
-      let T := ModuleCat.extendScalars (a.app U).hom
-      letI : PreservesFiniteLimits T := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (ha U)
-      have h : PreservesFiniteLimits (E ⋙ T ⋙ forget₂ (ModuleCat (Q.obj U)) Ab.{w}) := inferInstance
-      exact preservesFiniteLimits_of_natIso (show
-        E ⋙ T ⋙ forget₂ (ModuleCat (Q.obj U)) Ab.{w} ≅
-          (diagramExtension a ⋙ G) ⋙ (evaluation Cᵒᵖ Ab.{w}).obj U from
-        NatIso.ofComponents (fun _ => Iso.refl _) (by intro A B g; ext x; rfl)))
-  exact preservesFiniteLimits_of_reflects_of_preserves _ G
-end ExistingDiagram
-
 section UniverseBridge
 variable {C : Type (u+1)} [Category.{u} C] (S : Cᵒᵖ ⥤ CommRingCat.{u+1})
 
@@ -190,17 +161,6 @@ def highModuleEquivalence :
 
 instance : (lowModule S).IsEquivalence :=
   (highModuleEquivalence S).symm.isEquivalence_functor
-
-instance [∀ U : Cᵒᵖ, Module.IsTorsionFree ℤ (S.obj U)] :
-    PreservesFiniteLimits (lowExtension S) := by
-  letI : PreservesFiniteLimits (diagramExtension (integerToDiagram (highHomSite C) (highRing S))) :=
-    diagramExtension_finiteLimits_of_flat _ (fun U => by
-      letI : Module.IsTorsionFree ℤ ((highRing S).obj U) := by
-        change Module.IsTorsionFree ℤ (S.obj ((highHomDown (C := C)).op.obj U))
-        infer_instance
-      exact integerToDiagram_flat _ _ U)
-  unfold lowExtension highExtension
-  infer_instance
 
 end UniverseBridge
 

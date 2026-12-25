@@ -5,12 +5,12 @@ public import TruthMines.Core.Geometry.EtaleMotives.AdicDegreeZero
 public import Mathlib.Algebra.Category.Ring.Limits
 
 /-!
-# Yoneda cup product on genuine adic cohomology
+# Ringed-site comparison on genuine adic cohomology
 
 The actual continuous coefficient functions form a sheaf of rings. Its
 underlying abelian sheaf is the existing coefficient sheaf, not a second
-model of cohomology. Transport the Yoneda product using the exact
-ringed-site comparison.
+model of cohomology. Apply the general ringed-site comparison in every
+degree, including finite torsion and integral or rational adic coefficients.
 -/
 
 @[expose] public section
@@ -39,6 +39,7 @@ def adicCommRingPresheafIso (X : Scheme.{u}) :
       (adicCoeff R X).obj :=
   NatIso.ofComponents (fun U => Iso.refl _) (by intro U V f; ext x; rfl)
 
+/-- The actual sheaf of continuous commutative-ring-valued functions on the pro-étale site. -/
 def adicCommRingSheaf (X : Scheme.{u}) : Sheaf (Scheme.ProEt.topology X) CommRingCat.{u+1} :=
   ⟨adicCommRingPresheaf R X, by
     have h : Presheaf.IsSheaf (Scheme.ProEt.topology X)
@@ -57,63 +58,19 @@ def adicUnitAbIso :
       adicCoeff R X :=
   (fullyFaithfulSheafToPresheaf _ _).preimageIso (adicCommRingPresheafIso R X)
 
-instance [Module.IsTorsionFree ℤ R] (U : X.ProEtᵒᵖ) :
-    Module.IsTorsionFree ℤ ((adicCommRingSheaf R X).obj.obj U) := by
-  change Module.IsTorsionFree ℤ (ULift.{u+1} C(U.unop.left,R))
-  exact ⟨fun r hr x y eq => by
-    ext p
-    exact hr.isSMulRegular (show r • x.down p = r • y.down p from congrArg (fun a => a.down p) eq)⟩
-
 instance : HasExt.{u+2} (SheafOfModules.{u+1} (asRingSheaf (adicCommRingSheaf R X))) :=
   HasExt.standard _
 
-variable [Module.IsTorsionFree ℤ R]
 
+/-- All-degree comparison for genuine pro-étale coefficient cohomology. -/
 def adicRingCohomologyEquiv (n : ℕ) :
     Ext.{u+2} (adicRingUnit R X) (adicRingUnit R X) n ≃+ CoeffCohomology R X n :=
-  (moduleCohomologyEquiv (adicCommRingSheaf R X) (isTerminalProEt X) (adicRingUnit R X) n).trans
+  (moduleCohomologyEquiv (adicCommRingSheaf R X) (adicRingUnit R X) n).trans
     { toFun := Sheaf.H.map (adicUnitAbIso R X).hom n
       invFun := Sheaf.H.map (adicUnitAbIso R X).inv n
       left_inv x := by rw [← Sheaf.H.map_comp_apply, Iso.hom_inv_id, Sheaf.H.map_id_apply]
       right_inv x := by rw [← Sheaf.H.map_comp_apply, Iso.inv_hom_id, Sheaf.H.map_id_apply]
       map_add' := by intros; apply _root_.map_add }
-
-def adicCupAt {m n k : ℕ} (h : m+n=k) (x : CoeffCohomology R X m)
-    (y : CoeffCohomology R X n) : CoeffCohomology R X k :=
-  adicRingCohomologyEquiv R X k
-    (((adicRingCohomologyEquiv R X m).symm x).comp ((adicRingCohomologyEquiv R X n).symm y) h)
-
-abbrev adicCup {m n : ℕ} (x : CoeffCohomology R X m) (y : CoeffCohomology R X n) :=
-  adicCupAt R X rfl x y
-
-theorem adicCup_add_left {m n k : ℕ} (h : m+n=k) (x x' : CoeffCohomology R X m)
-    (y : CoeffCohomology R X n) :
-    adicCupAt R X h (x+x') y = adicCupAt R X h x y + adicCupAt R X h x' y := by
-  simp [adicCupAt]
-
-theorem adicCup_add_right {m n k : ℕ} (h : m+n=k) (x : CoeffCohomology R X m)
-    (y y' : CoeffCohomology R X n) :
-    adicCupAt R X h x (y+y') = adicCupAt R X h x y + adicCupAt R X h x y' := by
-  simp [adicCupAt]
-
-theorem adicCup_assoc {m n k mn nk t : ℕ} (hmn : m+n=mn) (hnk : n+k=nk)
-    (ht : m+n+k=t) (x : CoeffCohomology R X m) (y : CoeffCohomology R X n)
-    (z : CoeffCohomology R X k) :
-    adicCupAt R X (show mn+k=t by omega) (adicCupAt R X hmn x y) z =
-      adicCupAt R X (show m+nk=t by omega) x (adicCupAt R X hnk y z) := by
-  simp only [adicCupAt, AddEquiv.symm_apply_apply]
-  exact congrArg (adicRingCohomologyEquiv R X t) (Ext.comp_assoc _ _ _ hmn hnk ht)
-
-def adicCupUnit : CoeffCohomology R X 0 :=
-  adicRingCohomologyEquiv R X 0 (Ext.mk₀ (𝟙 (adicRingUnit R X)))
-
-theorem adicCup_one_left {n : ℕ} (x : CoeffCohomology R X n) :
-    adicCupAt R X (zero_add n) (adicCupUnit R X) x = x := by
-  simp [adicCupAt, adicCupUnit]
-
-theorem adicCup_one_right {n : ℕ} (x : CoeffCohomology R X n) :
-    adicCupAt R X (add_zero n) x (adicCupUnit R X) = x := by
-  simp [adicCupAt, adicCupUnit]
 
 end Adic
 end TruthMines.Core.Geometry.EtaleMotives

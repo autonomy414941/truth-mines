@@ -333,33 +333,34 @@ References: Fulton, *Intersection Theory*, §1.7; Stacks Project,
 [flat pullback](https://stacks.math.columbia.edu/tag/02S0) and
 [affine bundles](https://stacks.math.columbia.edu/tag/02TS).
 
-### Native adic cup products
+### Ringed-site cohomology and finite or adic coefficients
 
-On the actual pro-étale site of any scheme, continuous functions into a
-torsion-free topological commutative coefficient ring form a ring
-sheaf with the existing coefficient abelian sheaf as its underlying
-sheaf. The exact integer-induction adjunction gives the canonical
-module Ext comparison `moduleCohomologyEquiv` (the sections are
-torsion-free over the integers). It uses the native sheafification
-adjunction and the existing diagram scalar-extension construction of
-the HKR modules, not an alternative cohomology theory.
+For an arbitrary commutative ring sheaf, `moduleCohomologyEquiv` identifies
+Ext from the actual unit module with cohomology of the underlying
+abelian sheaf in every nonnegative degree. No terminal object or
+torsion-freeness of the coefficient ring is required. The comparison is
+the exact forgetful functor on Ext precomposed with the canonical
+integer-to-unit map. It is natural in the coefficient module, commutes
+with connecting homomorphisms, and agrees with global-section
+evaluation in degree zero.
 
-For every pair of cohomological degrees, `adicCupAt` transports the
-Yoneda product from Ext of the actual unit module to the existing
-cohomology groups. Its unit, associativity, addition and the bilinear
-map `adicCupLinear` are proved; `cohomZeroEquiv_cup` identifies its
-degree-zero product with ordinary multiplication of continuous global
-functions. `cohomPullback_adicCup` compares actual cohomological pullback
-under scheme isomorphisms with this product. In particular
-`twistedGeometricCohomology_cup` and `geometricTateCupLinear` respect
-the existing geometric Galois action and add arbitrary integer Tate
-weights. These use the native rational adic cohomology and invariant
-submodules, including negative twists.
+The proof establishes `ext_forget_injective_vanishes`: positive Ext
+from any pointwise torsion-free abelian sheaf to the underlying
+abelian sheaf of an injective module sheaf vanishes. The canonical
+comparison is deduced by dimension shifting. The induction uses the
+native sheafification adjunction and the existing diagram scalar
+extension, preserving a monomorphism whenever its quotient is
+torsion-free. It does not require flatness of the coefficient rings.
 
-References: Stacks Project, Cohomology on Sites, [Lemma 21.12.4](https://stacks.math.columbia.edu/tag/03FD)
-(the torsion-free coefficient comparison) and [Section 21.33](https://stacks.math.columbia.edu/tag/0FPJ)
-(the unit-coefficient cup product and its associative law in the
-Yoneda formulation). We do not claim the general derived tensor
-comparison, graded commutativity, finite-torsion coefficients,
-multiplicativity under arbitrary scheme morphisms, or a cycle-class/duality
-theorem in this section.
+`adicCommRingSheaf` is the actual ring sheaf of continuous functions on
+the pro-étale site, whose underlying coefficient sheaf is the one
+already used by the native cohomology groups.
+`adicRingCohomologyEquiv` applies the comparison in every degree to
+any topological commutative ring, including discrete `ZMod (ℓ^n)`,
+integral and rational ℓ-adic coefficients.
+
+References: Stacks Project, Cohomology on Sites,
+[Stacks Lemma 21.12.4](https://stacks.math.columbia.edu/tag/03FD);
+Bhatt–Scholze, *The pro-étale topology for schemes*, Lemma 4.2.12 and
+Definition 6.8.1. No cup product, graded-commutativity, cycle-class or
+duality theorem is claimed here.
