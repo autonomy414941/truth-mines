@@ -20,7 +20,7 @@ variable (f : Y ⟶ X) [IsProper f] (s : X ⟶ Spec (.of k)) [LocallyOfFiniteTyp
 attribute [local instance] morphism_proper_of_proper coneMap_proper_of_proper
 local notation "J" => I.comap f
 local notation "M" => morphism f I
-local notation "u" => productMap f s I
+local notation "μG" => productMap f s I
 local notation "G" => torusBase k
 local notation "πX" => pullback.fst s (G)
 local notation "πY" => pullback.fst (f ≫ s) (G)
@@ -30,10 +30,10 @@ local notation "sX" => globalToOriginal I ≫ s
 local notation "sY" => globalToOriginal (J) ≫ f ≫ s
 local notation "ΔX" => CycleDimensionFunction.ofField (sX)
 local notation "ΔY" => CycleDimensionFunction.ofField (sY)
-local notation "εX" => (ΔX).onOpen (jX)
-local notation "εY" => (ΔY).onOpen (jY)
+local notation "εX" => CycleDimensionFunction.onOpen (ΔX) (jX)
+local notation "εY" => CycleDimensionFunction.onOpen (ΔY) (jY)
 
-private def properPushPresentation {A B : Scheme.{u}}
+def properPushPresentation {A B : Scheme.{u}}
     [AlgebraicGeometry.IsNoetherian A] [AlgebraicGeometry.IsNoetherian B] (g : A ⟶ B) [IsProper g]
     (b : B ⟶ Spec (.of k)) [LocallyOfFiniteType b] {δ ε}
     (eδ : δ = CycleDimensionFunction.ofField (g ≫ b)) (eε : ε = CycleDimensionFunction.ofField b)
@@ -49,19 +49,19 @@ private theorem properPushPresentation_mk {A B : Scheme.{u}}
 theorem productOpenGrading : (εX) = .ofField ((πX) ≫ s) :=
   (ofField_onOpen (jX) (sX)).trans (ofField_congr (productInclusion_toOriginal_assoc s I s))
 
-instance productMap_proper : IsProper (u) :=
+instance productMap_proper : IsProper (μG) :=
   MorphismProperty.of_isPullback (productMap_projectionCartesian f s I).flip (inferInstance : IsProper f)
 
-theorem productSourceGrading : (εY) = .ofField ((u) ≫ (πX) ≫ s) :=
+theorem productSourceGrading : (εY) = .ofField ((μG) ≫ (πX) ≫ s) :=
   (productOpenGrading (f ≫ s) (J)).trans (ofField_congr (productMap_fst_assoc f s I s).symm)
 
 def productProperPush (p : ℤ) : ChowGroup (εY) p →+ ChowGroup (εX) p :=
-  properPushPresentation (u) ((πX) ≫ s) (productSourceGrading f s I) (productOpenGrading s I) p
+  properPushPresentation (μG) ((πX) ≫ s) (productSourceGrading f s I) (productOpenGrading s I) p
 
 theorem productProperPush_mk (p : ℤ) (a : degreeCycles (εY) p) :
     productProperPush f s I p (QuotientAddGroup.mk a) =
-      QuotientAddGroup.mk (gradedPush (u) (εY) (εX) p a) :=
-  properPushPresentation_mk ..
+      QuotientAddGroup.mk (gradedPush (μG) (εY) (εX) p a) :=
+  properPushPresentation_mk (μG) ((πX) ≫ s) _ _ p a
 
 theorem pullToPunctured_mk_fiberCycle (p : ℤ) (a : degreeCycles (.ofField s) p) :
     ∃ h : fiberPullCycle (πX) a.val ∈ degreeCycles (εX) (p+1),
@@ -91,27 +91,34 @@ theorem productProperPush_pullToPunctured (p : ℤ) :
   rw [ha,hb,productProperPush_mk]
   apply congrArg (QuotientAddGroup.mk' _)
   apply Subtype.ext
-  change nativePushHom (u) (εY).dim (εX).dim (fiberPullCycle (πY) a.val) = _
+  change nativePushHom (μG) (εY).dim (εX).dim (fiberPullCycle (πY) a.val) =
+    fiberPullCycle (πX) (nativePushHom f (.ofField (f ≫ s) : CycleDimensionFunction Y).dim (.ofField s : CycleDimensionFunction X).dim a.val)
   rw [productSourceGrading f s I,productOpenGrading s I]
   exact properFlat_cycle_square (productMap_projectionCartesian f s I) s a.val
+
+private theorem overPush_base_eq {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
+    [AlgebraicGeometry.IsNoetherian B] (g : A ⟶ B) [IsProper g]
+    {b b' : B ⟶ Spec (.of k)} [LocallyOfFiniteType b] [LocallyOfFiniteType b'] (eq : b = b') :
+    overPush g b = overPush g b' := by subst b'; rfl
 
 /-- Proper pushforward of any whole-family lift restricts to the pushforward of its open restriction. -/
 theorem productProperPush_openRestrict (p : ℤ) :
     (productProperPush f s I p).comp (openChowRestrict (jY) (ΔY) p) =
     (openChowRestrict (jX) (ΔX) p).comp
-      (properChowPushOver (M) (sX) (sY) (morphism_base f s I) p) := by
+      (properChowPushOver (M) (sX) (sY) (morphism_over_assoc f I s) p) := by
   apply ChowGroup.hom_ext
   intro a
   change productProperPush f s I p (QuotientAddGroup.mk (openGradedRestrict (jY) (ΔY) p a)) = _
   rw [productProperPush_mk]
   apply congrArg (QuotientAddGroup.mk' _)
   apply Subtype.ext
-  change nativePushHom (u) (εY).dim (εX).dim (cycleRestrict _ a.val) =
+  change nativePushHom (μG) (εY).dim (εX).dim (cycleRestrict _ a.val) =
     cycleRestrict _ (nativePushHom (M) (ΔY).dim (ΔX).dim a.val)
-  rw [productSourceGrading f s I,productOpenGrading s I,←ofField_congr (morphism_base f s I)]
-  have h := cycleRestrict_overPush_immersion (jY) (u) (M) (jX)
-    (productMap_inclusionCartesian f s I).flip (sX) a.val
-  rw [productInclusion_toOriginal_assoc] at h
+  generalize hval : (a.val : AlgebraicCycle _ ℤ) = x
+  rw [productSourceGrading f s I,productOpenGrading s I,←ofField_congr (morphism_over_assoc f I s)]
+  have h := cycleRestrict_overPush_immersion (jY) (μG) (M) (jX)
+    (productMap_inclusionCartesian f s I).flip (sX) x
+  rw [overPush_base_eq (μG) (productInclusion_toOriginal_assoc s I s)] at h
   exact h.symm
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ChangeAmbient

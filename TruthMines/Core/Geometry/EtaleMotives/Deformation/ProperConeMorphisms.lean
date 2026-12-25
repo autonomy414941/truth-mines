@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalConeBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalDeformationBaseChange
 

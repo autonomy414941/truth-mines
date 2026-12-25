@@ -66,7 +66,7 @@ private theorem pointCut_eq_closure :
   rfl
 
 omit y in
-private theorem transferRestrict (z : AlgebraicCycle T ℤ) :
+theorem coneTimeZero_transferRestrict (z : AlgebraicCycle T ℤ) :
     cycleExtend (X := D) (Y := C) ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩
       (cycleRestrict ⟨(ι),(ι).isClosedEmbedding.injective⟩ z) =
     cycleRestrict ⟨(i),(i).isClosedEmbedding.injective⟩ z := by
@@ -95,7 +95,7 @@ theorem productChowSpecialization_point (δ : CycleDimensionFunction T) (n : ℤ
     (fun x ↦ congrArg (fun f : D ⟶ T ↦ δ.dim (f x)) (coneTimeZeroIso_inv_fac I)) z
   have he : c.val = closureTimeCycle base I y := by
     change cycleExtend _ (cycleRestrict _ (SingularTame.scalarCut (t) d.val)) = _
-    rw [hd,transferRestrict I,pointCut_eq_closure]; rfl
+    rw [hd,coneTimeZero_transferRestrict I,pointCut_eq_closure]; rfl
   refine ⟨he ▸ c.prop,?_⟩
   rw [productChowSpecialization_mk]
   change toConeChow I δ n (zeroSupportCycleCap (hO) (v) δ n d) = _

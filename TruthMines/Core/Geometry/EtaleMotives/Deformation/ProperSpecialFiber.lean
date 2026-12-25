@@ -26,9 +26,7 @@ local notation "sX" => globalToOriginal I ≫ s
 local notation "sY" => globalToOriginal (J) ≫ f ≫ s
 
 omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] [IsProper f] [LocallyOfFiniteType s] in
-theorem morphism_base : (M) ≫ sX = sY := morphism_over_assoc f I s
-omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] [IsProper f] [LocallyOfFiniteType s] in
-theorem coneMap_base : (C) ≫ (i) ≫ sX = (j) ≫ sY := by rw [coneMap_inclusion_assoc,morphism_base]
+theorem coneMap_base : (C) ≫ (i) ≫ sX = (j) ≫ sY := by rw [coneMap_inclusion_assoc,morphism_over_assoc]
 
 private theorem overPush_regrade {T S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian T] [AlgebraicGeometry.IsNoetherian S]
     (g : T ⟶ S) [IsProper g] (b : S ⟶ Spec (.of k)) [LocallyOfFiniteType b]
@@ -42,7 +40,7 @@ theorem specializeAmbientClass_proper (p : ℤ) :
     (properChowPushOver (C) ((i) ≫ sX) ((j) ≫ sY) (coneMap_base f s I) p).comp
       (specializeAmbientClass (f ≫ s) (J) p) =
     (specializeAmbientClass s I p).comp
-      (properChowPushOver (M) (sX) (sY) (morphism_base f s I) (p+1)) := by
+      (properChowPushOver (M) (sX) (sY) (morphism_over_assoc f I s) (p+1)) := by
   apply ChowGroup.hom_ext
   intro a
   let b := gradedPush (M) (.ofField (sY)) (.ofField (sX)) (p+1) a
@@ -57,7 +55,7 @@ theorem specializeAmbientClass_proper (p : ℤ) :
   let ej := (⟨(j),(j).isClosedEmbedding.injective⟩ : globalNormalCone (J) ↪ globalDeformation (J))
   change nativePushHom (C) _ _ (cycleRestrict ej (SingularTame.scalarCut (timeSection (J)) a.val)) =
     cycleRestrict ei (SingularTame.scalarCut (timeSection I) (nativePushHom (M) _ _ a.val))
-  rw [←overPush_regrade (M) (sX) (sY) (morphism_base f s I),
+  rw [←overPush_regrade (M) (sX) (sY) (morphism_over_assoc f I s),
     ←overPush_regrade (C) ((i) ≫ sX) ((j) ≫ sY) (coneMap_base f s I)]
   rw [←cycleRestrict_overPush_immersion (j) (C) (M) (i) (coneMapCartesian f I).flip,
     ←morphism_timeSection f I,SingularTame.scalarCut_proper]

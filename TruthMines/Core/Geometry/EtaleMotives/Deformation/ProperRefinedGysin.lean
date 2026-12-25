@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ProperTestComparison
 /-! # The refined Gysin map commutes with arbitrary proper pushforward
-Fulton, Intersection Theory, Proposition 6.2(a). For the same regular closed immersion, test
+Fulton, Intersection Theory, Theorem 6.2(a). For the same regular closed immersion, test
 schemes may be singular and nonreduced, and the proper map between them need not be flat. -/
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ChangeAmbient

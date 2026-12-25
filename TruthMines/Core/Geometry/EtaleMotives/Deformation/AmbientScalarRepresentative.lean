@@ -32,13 +32,8 @@ theorem timeCycleCap_mk_cycle (Δ : CycleDimensionFunction T) (n : ℤ) (d : deg
   let c := extendGraded (Δ.onClosed (i)) (Δ.onClosed (j)) n ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩
     (fun x ↦ congrArg (fun f : D ⟶ T ↦ (Δ).dim (f x)) (coneTimeZeroIso_inv_fac I)) z
   have he : c.val = cycleRestrict ⟨(j),(j).isClosedEmbedding.injective⟩
-      (SingularTame.scalarCut (t) d.val) := by
-    ext x
-    obtain ⟨w,rfl⟩ := (e).inv.surjective x
-    change cycleExtend _ z.val ((e).inv w) = _
-    rw [show cycleExtend _ _ ((e).inv w) = _ from cycleExtend_apply_image (X := D) (Y := C)
-      ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩ z.val w]
-    exact congrArg (fun b : D ⟶ T ↦ (SingularTame.scalarCut (t) d.val) (b w)) (coneTimeZeroIso_inv_fac I).symm
+      (SingularTame.scalarCut (t) d.val) :=
+    coneTimeZero_transferRestrict I _
   have hc := c.prop
   rw [he] at hc
   refine ⟨hc,?_⟩

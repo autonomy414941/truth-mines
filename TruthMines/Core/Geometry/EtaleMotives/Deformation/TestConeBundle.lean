@@ -15,7 +15,7 @@ universe u
 variable {X Y Z : Scheme.{u}} (g : Z ⟶ Y) (f : Y ⟶ X) (I : X.IdealSheafData)
 local notation "J" => I.comap f
 local notation "L" => I.comap (g ≫ f)
-local notation "K" => (I.comap f).comap g
+local notation "K" => Scheme.IdealSheafData.comap (I.comap f) g
 
 private theorem centerTransport {P Q : Z.IdealSheafData} (e : P = Q) :
     eqToHom (congrArg Scheme.IdealSheafData.subscheme e) ≫ Q.subschemeι = P.subschemeι := by subst Q; simp
@@ -33,7 +33,7 @@ def testConeMap : globalNormalCone (L) ⟶ globalNormalCone (J) :=
 
 @[reassoc] theorem testCenter_ambient :
     testCenterMap g f I ≫ (J).subschemeι = (L).subschemeι ≫ g := by
-  rw [testCenterMap,Category.assoc,←(centerCartesian g (J)).w,←Category.assoc,centerTransport]
+  rw [testCenterMap,Category.assoc,←(centerCartesian g (J)).w,←Category.assoc,centerTransport (I.comap_comp g f)]
 @[reassoc] theorem testCenter_base :
     testCenterMap g f I ≫ centerMap f I = centerMap (g ≫ f) I := by
   apply (cancel_mono I.subschemeι).mp
@@ -44,7 +44,7 @@ def testConeMap : globalNormalCone (L) ⟶ globalNormalCone (J) :=
     testConeMap g f I ≫ coneMap f I = coneMap (g ≫ f) I := by
   apply (cancel_mono (globalConeInclusion I)).mp
   simp only [testConeMap,Category.assoc,coneMap_inclusion,coneMap_inclusion_assoc]
-  rw [←Category.assoc,coneTransport,Category.assoc,morphism_comp g f I]
+  rw [←Category.assoc,coneTransport (I.comap_comp g f),Category.assoc,morphism_comp g f I]
   simp [morphismWithIdeal,Category.assoc]
 @[reassoc] theorem testCone_center :
     testConeMap g f I ≫ normalConeToCenter (J) =
@@ -53,7 +53,7 @@ def testConeMap : globalNormalCone (L) ⟶ globalNormalCone (J) :=
     apply (cancel_mono (J).subschemeι).mp
     rw [Category.assoc,normalConeToCenter_ambient,←Category.assoc,coneMap_inclusion,Category.assoc,morphism_over,
       Category.assoc,←(centerCartesian g (J)).w,←Category.assoc,normalConeToCenter_ambient,Category.assoc]
-  rw [testConeMap,Category.assoc,hc,←Category.assoc,coneToCenterTransport,testCenterMap,Category.assoc]
+  rw [testConeMap,Category.assoc,hc,←Category.assoc,coneToCenterTransport (I.comap_comp g f),testCenterMap,Category.assoc]
 
 variable (r : ℕ) (h : LocallyRegularSequence I r)
 def bundleToOriginalCone : pulledNormalBundle f I r h ⟶ globalNormalCone I :=

@@ -32,7 +32,7 @@ theorem specializationToNormalCone_proper (p : ℤ) (a : ChowGroup (.ofField (f 
       (specializationToNormalCone (f ≫ s) (J) p a) =
     specializationToNormalCone s I p (properChowPush f s p a) := by
   obtain ⟨b,hb,hs⟩ := specializationToNormalCone_exists_lift (f ≫ s) (J) p a
-  let b' := properChowPushOver (M) (sX) (sY) (morphism_base f s I) (p+1) b
+  let b' := properChowPushOver (M) (sX) (sY) (morphism_over_assoc f I s) (p+1) b
   have hres := DFunLike.congr_fun (productProperPush_openRestrict f s I (p+1)) b
   have hflat := DFunLike.congr_fun (productProperPush_pullToPunctured f s I p) a
   simp only [AddMonoidHom.comp_apply] at hres hflat
