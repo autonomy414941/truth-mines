@@ -18,12 +18,12 @@ used for comparison only.
 
 ## Reduction in Lean
 
-The modules in [HardCoreEntropy](../../TruthMines/HardCoreEntropy/) prove
+The modules in [HardCoreEntropy](../../TruthMines/Results/HardCoreEntropy/) prove
 the lattice reduction from the definitions, including the existence of the
 limit. The periodic cross-section estimate is the relevant special case of
 [Friedland and Peled, Theorem 3.4](https://arxiv.org/pdf/math/0402009#page=8).
 
-* `Layers.lean` starts with a finite state space and symmetric compatibility.
+* `Statement.lean` defines the finite state space, symmetric compatibility (`Layer`), stacks, torus, and `Majorant` predicate; `Layers.lean` proves the closed-walk trace identity.
   A stack of length $n+1$ has $n$ joins and optionally one across the seam.
   Compatibility of two stacks holds at every position. Iteration from one
   Boolean site forbidding adjacent occupied sites gives exactly the lattice
@@ -39,7 +39,7 @@ limit. The periodic cross-section estimate is the relevant special case of
   permuting coordinates gives $Z_{4m-1}\le (|\mathcal S| b^{4m})^{m^3}$.
   Here $\mathcal S$ is the set of independent sets of the periodic
   $4\times4\times4$ grid, and $T_{S,I}=1$ if $S\cap I=\varnothing$, zero otherwise.
-* `Tiling.lean` and `Entropy.lean` prove convergence of $L^{-4}\log Z_L$ to
+* `Tiling.lean` and `Solution.lean` prove convergence of $L^{-4}\log Z_L$ to
   its infimum by cutting free boxes into padded blocks of arbitrary side.
   Passing to the limit in the periodic bound gives $\log\kappa_4\le(\log b)/64$.
   For $b=5027694421$, Lean checks $b\cdot 10^{11\cdot64}\le 141769852873^{64}$
@@ -134,8 +134,8 @@ whole parity class are exactly the $2^{32}$ subsets of the opposite class.
 From the repository root, using Lean and a C++20 compiler with signed 128-bit integers,
 
 ```sh
-lake build TruthMines.HardCoreEntropy.Entropy
-python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/HardCoreEntropy/*.lean
+lake build TruthMines.Results.HardCoreEntropy.Solution
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Results/HardCoreEntropy/*.lean
 python3 -E -B -O tools/verify_certificates.py certificates/hard-core-four-cube --tier standard
 ```
 
