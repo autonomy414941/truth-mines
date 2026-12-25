@@ -93,3 +93,17 @@ intertwiner projector is introduced.
 This package is the classical all-N coefficient identity and
 finite-lattice character expansion, not a new external result,
 continuum reconstruction, or mass-gap proof.
+
+## Scalar phase and ordinary Bessel series
+
+The same Laurent expansion now also supplies
+`hasSum_modifiedBesselI_taylor` (the absolutely convergent ordinary
+Taylor series of the already-defined angular-integral Bessel function),
+`hasSum_phase_wilson_torus` and `hasSum_phase_wilson_torus_moment`
+for a fixed unit-modulus scalar multiplying the matrix trace, and
+`hasSum_phaseWilson_trivial_toeplitz` for its central trivial
+coefficient with every integer sector retaining its scalar phase power.
+The ordinary Wilson statements are the phase-one specializations.
+The fixed-charge equal-mass compact unitary partition integral uses
+this phase-resolved result directly to select one sector by scalar
+Haar orthogonality.
