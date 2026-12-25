@@ -10,7 +10,7 @@ The rational multiplier belongs to the function field of the entire scheme;
 the chart only separates the finitely many height-one local rings. -/
 
 @[expose] public noncomputable section
-open AlgebraicGeometry CategoryTheory AlgebraicGeometry.Scheme Order TopCat
+open AlgebraicGeometry CategoryTheory AlgebraicGeometry.Scheme Order TopCat TopologicalSpace
 open scoped Classical
 namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
@@ -84,5 +84,43 @@ theorem cartier_moveAway_on_commonAffine (D : cartierDivisors X) (P : Finset X)
   have he : hU.fromSpec j.val = x := hU.fromSpec_primeIdealOf (ix i)
   rw [he] at hloc
   exact div_eq_one.mpr (hloc.trans hqg.symm)
+
+private theorem rational_unit_on_open (q : X.functionFieldˣ) :
+    ∃ U : X.Opens, genericPoint X ∈ U ∧ ∀ x ∈ U, q ∈ stalkRationalUnits X x := by
+  obtain ⟨U,_,a,hn,he,hu⟩ := exists_isUnit_germ_eq X q.val q.ne_zero
+  letI : Nonempty U := hn
+  have hη : genericPoint X ∈ U := ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using hn)
+  refine ⟨U,hη,fun x hx ↦ ?_⟩
+  refine ⟨Units.map (X.presheaf.germ U x hx).hom.toMonoidHom hu.unit,?_⟩
+  apply Units.ext
+  change algebraMap (X.presheaf.stalk x) X.functionField (X.presheaf.germ U x hx hu.unit.val) = q.val
+  rw [hu.unit_spec,X.algebraMap_germ_eq_germToFunctionField]
+  exact he
+
+/-- Finiteness holds for the support of the actual Cartier germs, even
+when order zero at a singular prime does not imply that the germ is trivial. -/
+theorem finite_codimensionOne_cartierSupport (D : cartierDivisors X) :
+    {x : X | coheight x = 1 ∧ D.val x ≠ 1}.Finite := by
+  obtain ⟨V,hV,q,hq⟩ := D.prop (genericPoint X)
+  obtain ⟨U,hU,hu⟩ := rational_unit_on_open q
+  apply (finite_codimensionOne_outside (V ⊓ U) ⟨⟨genericPoint X,hV,hU⟩⟩).subset
+  intro x hx
+  refine ⟨fun h ↦ hx.2 ((hq x h.1).trans ((QuotientGroup.eq_one_iff _).mpr (hu x h.2))),hx.1⟩
+
+/-- Move one Cartier divisor off the full codimension-one Cartier support
+of the other, not merely off its smaller Weil support. -/
+theorem cartier_moveApart_on_commonAffine (D E : cartierDivisors X) {U : X.Opens}
+    (hU : IsAffineOpen U) (hcover : ∀ x : X, coheight x = 1 → E.val x ≠ 1 → x ∈ U) :
+    ∃ q : X.functionFieldˣ, ∀ x : X, coheight x = 1 →
+      (D / principalCartier X q).val x = 1 ∨ E.val x = 1 := by
+  let h := finite_codimensionOne_cartierSupport E
+  let P := h.toFinset
+  have hp (x : X) : x ∈ P ↔ coheight x = 1 ∧ E.val x ≠ 1 := h.mem_toFinset
+  obtain ⟨q,hq⟩ := cartier_moveAway_on_commonAffine D P (fun x hx ↦ ((hp x).mp hx).1) hU
+    (fun x hx ↦ hcover x ((hp x).mp hx).1 ((hp x).mp hx).2)
+  refine ⟨q,fun x hx ↦ ?_⟩
+  by_cases htriv : E.val x = 1
+  · exact Or.inr htriv
+  · exact Or.inl (hq x ((hp x).mpr ⟨hx,htriv⟩))
 
 end TruthMines.Core.Geometry.EtaleMotives
