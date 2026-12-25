@@ -29,12 +29,16 @@ local instance : DecidableEq Gal(L/K) := Classical.decEq _
 
 variable (j : L →ₐ[K] A)
 
-/-- A full-degree embedded Galois field gives a genuine crossed-product
-presentation, using its actual cohomology factor set and preserving
-the embedded field. -/
-theorem exists_crossedProduct_equiv (hd : Module.finrank K A = Module.finrank K L ^ 2) :
-    ∃ (z : FactorSet K L) (e : algebra z ≃ₐ[K] A), ∀ a : L, e (fieldEmbedding z a) = j a := by
-  obtain ⟨w,z,ht,hp⟩ := exists_galois_factorSet j hd
+omit [IsSimpleRing A] [Algebra.IsCentral K A] in
+/-- A homogeneous implementing family with the actual factor set
+and full-degree field embedding gives a crossed-product presentation.
+This version uses the specified units and factor set, so it is
+compatible with an explicit change of splitting field. -/
+theorem exists_crossedProduct_equiv_of_factorSet [Nontrivial A] (w : Gal(L/K) → Aˣ)
+    (z : FactorSet K L) (ht : ∀ g a, (w g : A)*j a = j (g a)*(w g : A))
+    (hp : ∀ g h, (w g : A)*(w h : A) = j (factor z g h)*(w (g*h) : A))
+    (hd : Module.finrank K A = Module.finrank K L ^ 2) :
+    ∃ e : algebra z ≃ₐ[K] A, ∀ a : L, e (fieldEmbedding z a) = j a := by
   let F := (coordinates z).symm.trans (galoisHomogeneousEquiv j w ht hd)
   have hF (g : Gal(L/K)) (a : L) : F (mono z g a) = j a * (w g : A) := by
     change galoisHomogeneousEquiv j w ht hd ((coordinates z).symm (coordinates z (Pi.single g a))) = _
@@ -64,6 +68,15 @@ theorem exists_crossedProduct_equiv (hd : Module.finrank K A = Module.finrank K 
   have hfield (a : L) : F (fieldEmbedding z a) = j a := by
     rw [fieldEmbedding_eq_mono,hF,hone_unit,← map_mul,div_mul_cancel₀ _ (factor_ne_zero z 1 1)]
   let e := AlgEquiv.ofLinearEquiv F (by simpa only [map_one] using hfield 1) hmul
-  exact ⟨z,e,hfield⟩
+  exact ⟨e,hfield⟩
+
+/-- A full-degree embedded Galois field gives a genuine crossed-product
+presentation, using its actual cohomology factor set and preserving
+the embedded field. -/
+theorem exists_crossedProduct_equiv (hd : Module.finrank K A = Module.finrank K L ^ 2) :
+    ∃ (z : FactorSet K L) (e : algebra z ≃ₐ[K] A), ∀ a : L, e (fieldEmbedding z a) = j a := by
+  obtain ⟨w,z,ht,hp⟩ := exists_galois_factorSet j hd
+  obtain ⟨e,he⟩ := exists_crossedProduct_equiv_of_factorSet j w z ht hp hd
+  exact ⟨z,e,he⟩
 
 end TruthMines.Core.Algebra.CentralSimple
