@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G92 & THM-21.1..51.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G94 & THM-21.1..52.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G92 (plus Turn 21–51 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G94 (plus Turn 21–52 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -16127,6 +16127,509 @@ def test_thm_51_3() -> None:
     assert tested >= 60 and saw_bridge
     return None
 
+
+# =============================================================================
+# Turn 52 Suites: Fault-Walsh Duality, Depth-2/3 Symplectic Correlation Laws,
+# Syntactic s-Pencil Subspace Confinement & Skew Horner-Lupanov Scaling
+# =============================================================================
+
+@register_litmus(
+    "LT-G93",
+    "12-gate multiplicative-depth-2 wide-top circuit C_93 : F_2^4 -> F_2 (n=4, s=12 >> N: s_1=3 Layer-1 AND gates + s_2=9 Layer-2 sink AND gates) collapsing all 9 Layer-2 gates to zero wave-packet branching (|Lambda_surv| = 8 = 2^{s_1}, uniform parallel cosets, integer P_C in {0, +-1}) (THM-52.2)",
+)
+def test_lt_g93() -> XorAndCircuit:
+    cb = CircuitBuilder("LT-G93_Depth2WideTop_ParallelCosetCollapse_N4_s12", 4)
+    x = [cb.inp(i) for i in range(4)]
+    # Layer 1 (s_1 = 3 pure-input AND gates):
+    g1_0 = cb.mul(cb.xor(x[0], x[2]), cb.xor(x[1], x[3]))
+    g1_1 = cb.mul(x[0], cb.xor(x[1], x[2], cb.const(1)))
+    g1_2 = cb.mul(cb.xor(x[2], cb.const(1)), x[3])
+    # Layer 2 (s_2 = 9 sink AND gates mixing Layer-1 wires and primary inputs):
+    l2 = [
+        cb.mul(g1_0, x[0]),
+        cb.mul(g1_1, x[1]),
+        cb.mul(g1_2, x[2]),
+        cb.mul(cb.xor(g1_0, x[3]), cb.xor(g1_1, x[0])),
+        cb.mul(cb.xor(g1_1, x[2]), cb.xor(g1_2, x[1])),
+        cb.mul(cb.xor(g1_0, g1_2, x[1]), cb.xor(g1_1, x[3], cb.const(1))),
+        cb.mul(g1_0, g1_2),
+        cb.mul(cb.xor(g1_0, g1_1), cb.xor(x[0], x[2], x[3])),
+        cb.mul(cb.xor(g1_2, x[0]), cb.xor(x[1], x[2])),
+    ]
+    out = cb.xor(x[0], *l2)
+    circ = cb.build([out])
+    assert circ.n == 4 and circ.s == 12 and circ.m == 1
+
+    X4 = np.array([[(xi >> b) & 1 for b in range(4)] for xi in range(16)], dtype=np.uint8)
+    G12 = np.array([[(gi >> t) & 1 for t in range(12)] for gi in range(1 << 12)], dtype=np.uint8)
+    L_tot = ((X4 @ circ.A.T) & 1)[:, None, :] ^ ((G12 @ circ.P.T) & 1)[None, :, :] ^ circ.c_u[None, None, :]
+    R_tot = ((X4 @ circ.B.T) & 1)[:, None, :] ^ ((G12 @ circ.Q.T) & 1)[None, :, :] ^ circ.c_v[None, None, :]
+    D_xg = G12[None, :, :] ^ (L_tot & R_tot)
+    out_xg = ((X4 @ circ.Gamma[0]) & 1)[:, None] ^ ((G12 @ circ.R[0]) & 1)[None, :] ^ int(circ.c_out[0])
+
+    psis = []
+    amps = set()
+    dirs = set()
+    for lam_int in range(1 << 12):
+        # In depth-2 with all 9 Layer-2 gates feeding output, bits 3..11 must all be 1 to survive!
+        if (lam_int >> 3) != 0x1FF:
+            lam = G12[lam_int]
+            # Spot-check non-all-1 top multipliers vanish identically:
+            if (lam_int & 0x3F) == 0:
+                psi0 = np.sum(np.where((out_xg ^ ((D_xg @ lam) & 1)) == 1, -1.0, 1.0), axis=1) / 4096.0
+                assert not np.any(np.abs(psi0) > 1e-12)
+            continue
+        lam = G12[lam_int]
+        psi = np.sum(np.where((out_xg ^ ((D_xg @ lam) & 1)) == 1, -1.0, 1.0), axis=1) / 4096.0
+        if np.any(np.abs(psi) > 1e-12):
+            psis.append(psi)
+            nz = np.nonzero(np.abs(psi) > 1e-12)[0]
+            amps.add(round(float(abs(psi[nz[0]])), 9))
+            x0 = int(nz[0])
+            dirs.add(tuple(sorted(int(xi) ^ x0 for xi in nz)))
+
+    assert len(psis) == 8  # exact 2^{m_*} = 2^3 <= 2^{s_1}, completely independent of s_2 = 9!
+    assert len(amps) == 1 and len(dirs) == 1  # uniform amplitude & parallel cosets of ONE subspace V_*!
+    M_psi = np.array(psis)
+    P_C = M_psi.T @ M_psi
+    assert np.allclose(P_C, np.rint(P_C), atol=1e-11)
+    assert set(np.rint(P_C).astype(int).flatten()).issubset({-1, 0, 1})
+    return circ
+
+
+@register_litmus(
+    "LT-G94",
+    "11-gate universal skew Horner-Lupanov circuit C_94 : F_2^6 -> F_2 (n=6, s=11 = 2*2^3-5, R_{g,lambda}=0, single-variable-gated skew DAG) synthesizing full-degree-6 high-nonlinearity target F_94 while verifying exact dual adjoint sensitivity resolvent lambda^*(x) == nabla_w F_w(x)|_{w=0} == (I ^ P_skew D_{ell(x)})^{-1} c_out (THM-52.3)",
+)
+def test_lt_g94() -> XorAndCircuit:
+    N = 6
+    k = 3
+    X6 = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+    # Explicit full-degree-6 target F_94(x) = x0 x1 x2 x3 x4 x5 ^ x0 x3 ^ x1 x4 ^ x2 x5 ^ x0 x1 x3 ^ x2 x4 x5:
+    F_tt = (
+        (X6[:, 0] & X6[:, 1] & X6[:, 2] & X6[:, 3] & X6[:, 4] & X6[:, 5])
+        ^ (X6[:, 0] & X6[:, 3])
+        ^ (X6[:, 1] & X6[:, 4])
+        ^ (X6[:, 2] & X6[:, 5])
+        ^ (X6[:, 0] & X6[:, 1] & X6[:, 3])
+        ^ (X6[:, 2] & X6[:, 4] & X6[:, 5])
+    ) & 1
+
+    cb = CircuitBuilder("LT-G94_SkewHornerLupanov_UniversalSynthesis_N6_s11", N)
+    y_w = [cb.inp(i) for i in range(k)]
+    z_w = [cb.inp(k + j) for j in range(k)]
+    y_mon = {0: cb.const(1), 1: y_w[0], 2: y_w[1], 4: y_w[2]}
+    for mask in [3, 5, 6, 7]:
+        hi = mask.bit_length() - 1
+        y_mon[mask] = cb.mul(y_mon[mask ^ (1 << hi)], y_w[hi])
+
+    leaf_wires = []
+    for z_int in range(1 << k):
+        anf = np.array([F_tt[y_int | (z_int << k)] for y_int in range(1 << k)], dtype=np.uint8)
+        for bit in range(k):
+            step = 1 << bit
+            for start in range(0, 1 << k, step << 1):
+                anf[start + step : start + (step << 1)] ^= anf[start : start + step]
+        terms = [y_mon[m] for m in range(1 << k) if anf[m]]
+        leaf_wires.append(cb.xor(*terms) if terms else cb.const(0))
+
+    cur = leaf_wires
+    for j in range(k):
+        nxt = []
+        for idx in range(0, len(cur), 2):
+            diff = cb.xor(cur[idx], cur[idx + 1])
+            nxt.append(cb.xor(cur[idx], cb.mul(diff, z_w[j])))
+        cur = nxt
+
+    circ = cb.build([cur[0]])
+    assert circ.n == 6 and circ.s == 11 and circ.m == 1
+    assert not np.any(circ.Q) and np.all(np.sum(circ.B, axis=1) == 1)
+    assert np.array_equal(circ.eval_batch(X6)[:, 0], F_tt)
+
+    # Verify exact dual adjoint sensitivity resolvent lambda^*(x) == nabla_w F_w(x)|_{w=0} == (I ^ P_skew D_{ell(x)})^{-1} c_out:
+    s = circ.s
+    P_skew = circ.P.T.copy()  # strictly upper-triangular (since Q == 0, cL = 1, cR = 0 -> ell_eff(x) = R_{t,0}(x))
+    R0_x = ((X6 @ circ.B.T) & 1) ^ circ.c_v[None, :]
+    L0_x = ((X6 @ circ.A.T) & 1) ^ circ.c_u[None, :]
+    P0_x = ((X6 @ circ.Gamma[0]) & 1) ^ int(circ.c_out[0])
+    Pt_x = (L0_x & R0_x) & 1
+
+    W_probes = np.zeros((s + 1, s), dtype=np.uint8)
+    for t in range(s):
+        W_probes[t + 1, t] = 1
+    g_xp = np.zeros((1 << N, s + 1, s), dtype=np.uint8)
+    for t in range(s):
+        lt = L0_x[:, None, t]
+        rt = R0_x[:, None, t]
+        if t > 0:
+            lt = lt ^ ((g_xp[:, :, :t] @ circ.P[t, :t]) & 1)
+        g_xp[:, :, t] = (lt & rt) ^ W_probes[None, :, t]
+    F_xp = P0_x[:, None] ^ ((g_xp @ circ.R[0]) & 1)
+    grad_w = F_xp[:, 1:] ^ F_xp[:, :1]
+
+    for xi in range(1 << N):
+        Mat = (np.eye(s, dtype=np.uint8) ^ (P_skew @ np.diag(R0_x[xi]))) & 1
+        lam_res = (_gf2_inv_square(Mat) @ circ.R[0]) & 1
+        assert np.array_equal(lam_res, grad_w[xi])
+        assert (int(P0_x[xi]) ^ int((lam_res @ Pt_x[xi]) & 1)) == int(F_tt[xi])
+    return circ
+
+
+@register_litmus(
+    "THM-52.1",
+    "Pointwise Fault-Walsh Duality psi_{C,lambda}(x) == hat{(-1)^{F_.(x)}}(lambda), Bonami-Beckner rho-Damped Semigroup f_{C,rho} == sum_lambda rho^{|lambda|} psi_{C,lambda}, Noisy Gate-Influence Law E_x[sum_t Inf_t] == sum_lambda |lambda| 2^{-m_lambda} & Kraft Single-Packet Guarantee",
+)
+def test_thm_52_1() -> None:
+    rng = np.random.default_rng(52100)
+    for _ in range(30):
+        N, s = 4, 6
+        Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Lg = np.zeros((s, s), dtype=np.uint8)
+        Rg = np.zeros((s, s), dtype=np.uint8)
+        for t in range(1, s):
+            Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+        cout = rng.integers(0, 2, size=s, dtype=np.uint8)
+        cout[-1] = 1
+        Gamma0 = rng.integers(0, 2, size=N, dtype=np.uint8)
+
+        X = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+        G = np.array([[(gi >> t) & 1 for t in range(s)] for gi in range(1 << s)], dtype=np.uint8)
+        L_tot = ((X @ Lx.T) & 1)[:, None, :] ^ ((G @ Lg.T) & 1)[None, :, :] ^ Lc[None, None, :]
+        R_tot = ((X @ Rx.T) & 1)[:, None, :] ^ ((G @ Rg.T) & 1)[None, :, :] ^ Rc[None, None, :]
+        D_xg = G[None, :, :] ^ (L_tot & R_tot)
+        out_xg = ((X @ Gamma0) & 1)[:, None] ^ ((G @ cout) & 1)[None, :]
+
+        Lx_v = (X @ Lx.T) & 1
+        Rx_v = (X @ Rx.T) & 1
+        g_xw = np.zeros((1 << N, 1 << s, s), dtype=np.uint8)
+        for t in range(s):
+            lt = Lx_v[:, None, t] ^ Lc[t]
+            rt = Rx_v[:, None, t] ^ Rc[t]
+            if t > 0:
+                lt = lt ^ ((g_xw[:, :, :t] @ Lg[t, :t]) & 1)
+                rt = rt ^ ((g_xw[:, :, :t] @ Rg[t, :t]) & 1)
+            g_xw[:, :, t] = (lt & rt) ^ G[None, :, t]
+        Fw_pm = np.where((((X @ Gamma0) & 1)[:, None] ^ ((g_xw @ cout) & 1)) == 1, -1.0, 1.0)
+        e_F = Fw_pm[:, 0]
+
+        H_char = np.where(((G @ G.T) & 1) == 1, -1.0, 1.0)
+        walsh_Fw = (Fw_pm @ H_char) / float(1 << s)
+
+        surv_inf_pred = 0.0
+        max_kraft_score = -1.0
+        for lam_int in range(1 << s):
+            lam = G[lam_int]
+            psi = np.sum(np.where((out_xg ^ ((D_xg @ lam) & 1)) == 1, -1.0, 1.0), axis=1) / float(1 << s)
+            assert np.allclose(psi, walsh_Fw[:, lam_int], atol=1e-12)
+            if not np.any(np.abs(psi) > 1e-12):
+                continue
+            A_lam = np.zeros((N, s), dtype=np.uint8)
+            Sq_lam = np.zeros((s, s), dtype=np.uint8)
+            for t in range(s):
+                if lam[t]:
+                    A_lam ^= (Lx[t][:, None] & Rg[t][None, :]) ^ (Rx[t][:, None] & Lg[t][None, :])
+                    Sq_lam ^= (Lg[t][:, None] & Rg[t][None, :]) ^ (Rg[t][:, None] & Lg[t][None, :])
+            m_lam = gf2_rank(np.vstack([A_lam, Sq_lam]))
+            Rg_lam = gf2_rank(Sq_lam) // 2
+            c_lam = m_lam - 2 * Rg_lam
+            w_lam = int(np.sum(lam))
+            assert m_lam <= 2 * w_lam
+            surv_inf_pred += w_lam * (2.0 ** (-m_lam))
+            # Kraft score 2^{R_{g,lam}} Cor_{E_lam}(F, tilde{Q}_lam) = 2^{m_lam} <(-1)^F, psi_{C,lam}>:
+            kraft_score = (2.0 ** m_lam) * float(np.mean(e_F * psi))
+            if kraft_score > max_kraft_score:
+                max_kraft_score = kraft_score
+        assert max_kraft_score >= 1.0 - 1e-12
+
+        for eps in [0.05, 0.25]:
+            rho = 1.0 - 2.0 * eps
+            w_weights = np.sum(G, axis=1)
+            prob_w = ((1.0 - eps) ** (s - w_weights)) * (eps ** w_weights)
+            f_rho = Fw_pm @ prob_w
+            assert np.allclose(f_rho, walsh_Fw @ (rho ** w_weights), atol=1e-12)
+            assert np.all(e_F * f_rho >= 2.0 * ((1.0 - eps) ** s) - 1.0 - 1e-12)
+
+        total_inf = 0.0
+        for t in range(s):
+            flip_idx = np.arange(1 << s) ^ (1 << t)
+            total_inf += float(np.mean(Fw_pm != Fw_pm[:, flip_idx]))
+        assert abs(total_inf - surv_inf_pred) < 1e-12
+    return None
+
+
+@register_litmus(
+    "THM-52.2",
+    "General 2^{max(0,s-3)} P_C Quantization, Multiplicative-Depth-2 Parallel-Coset Law (|Lambda_surv| = 2^{m_*} <= 2^{s_1}, P_C in {0, +-1}), Depth-3 Symplectic Signed-Power-of-2 Law (r <= min(s_2, floor((s_1 + min(s_1, 2 floor(s_2/2)))/2))) & Depth-4 Non-Monomial Onset",
+)
+def test_thm_52_2() -> None:
+    rng = np.random.default_rng(52200)
+    X3 = np.array([[(xi >> b) & 1 for b in range(3)] for xi in range(8)], dtype=np.uint8)
+
+    # 1. General unbounded-depth 2^{max(0, s_int - 2)} * P_C in Z across s = 1..7:
+    for s in range(1, 8):
+        G = np.array([[(gi >> t) & 1 for t in range(s)] for gi in range(1 << s)], dtype=np.uint8)
+        for _ in range(20):
+            Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Lx = rng.integers(0, 2, size=(s, 3), dtype=np.uint8)
+            Rx = rng.integers(0, 2, size=(s, 3), dtype=np.uint8)
+            Lg = np.zeros((s, s), dtype=np.uint8)
+            Rg = np.zeros((s, s), dtype=np.uint8)
+            for t in range(1, s):
+                Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+                Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            cout = rng.integers(0, 2, size=s, dtype=np.uint8)
+            cout[-1] = 1
+            Lx_v = (X3 @ Lx.T) & 1
+            Rx_v = (X3 @ Rx.T) & 1
+            g_xw = np.zeros((8, 1 << s, s), dtype=np.uint8)
+            for t in range(s):
+                lt = Lx_v[:, None, t] ^ Lc[t]
+                rt = Rx_v[:, None, t] ^ Rc[t]
+                if t > 0:
+                    lt = lt ^ ((g_xw[:, :, :t] @ Lg[t, :t]) & 1)
+                    rt = rt ^ ((g_xw[:, :, :t] @ Rg[t, :t]) & 1)
+                g_xw[:, :, t] = (lt & rt) ^ G[None, :, t]
+            Fw_s = np.where(((g_xw @ cout) & 1) == 1, -1.0, 1.0)
+            P_C = (Fw_s @ Fw_s.T) / float(1 << s)
+            scaled = P_C * float(1 << max(0, s - 3))
+            assert np.allclose(scaled, np.rint(scaled), atol=1e-11)
+
+    # 2. Multiplicative-Depth-3 signed-power-of-2 law & alternating-rank exponent bound (including (3,3,2) -> r <= 2!):
+    for s1, s2, s3 in [(3, 3, 2), (4, 2, 2), (2, 4, 2), (4, 3, 2)]:
+        s = s1 + s2 + s3
+        G = np.array([[(gi >> t) & 1 for t in range(s)] for gi in range(1 << s)], dtype=np.uint8)
+        r_bound = min(s2, (s1 + min(s1, 2 * (s2 // 2))) // 2)
+        for _ in range(35):
+            Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Lx = rng.integers(0, 2, size=(s, 3), dtype=np.uint8)
+            Rx = rng.integers(0, 2, size=(s, 3), dtype=np.uint8)
+            Lg = np.zeros((s, s), dtype=np.uint8)
+            Rg = np.zeros((s, s), dtype=np.uint8)
+            Lg[s1:s1+s2, :s1] = rng.integers(0, 2, size=(s2, s1), dtype=np.uint8)
+            Rg[s1:s1+s2, :s1] = rng.integers(0, 2, size=(s2, s1), dtype=np.uint8)
+            Lg[s1+s2:, :s1+s2] = rng.integers(0, 2, size=(s3, s1+s2), dtype=np.uint8)
+            Rg[s1+s2:, :s1+s2] = rng.integers(0, 2, size=(s3, s1+s2), dtype=np.uint8)
+            cout = np.zeros(s, dtype=np.uint8)
+            cout[s1+s2:] = 1
+            Lx_v = (X3 @ Lx.T) & 1
+            Rx_v = (X3 @ Rx.T) & 1
+            g_xw = np.zeros((8, 1 << s, s), dtype=np.uint8)
+            for t in range(s):
+                lt = Lx_v[:, None, t] ^ Lc[t]
+                rt = Rx_v[:, None, t] ^ Rc[t]
+                if t > 0:
+                    lt = lt ^ ((g_xw[:, :, :t] @ Lg[t, :t]) & 1)
+                    rt = rt ^ ((g_xw[:, :, :t] @ Rg[t, :t]) & 1)
+                g_xw[:, :, t] = (lt & rt) ^ G[None, :, t]
+            Fw_s = np.where(((g_xw @ cout) & 1) == 1, -1, 1)
+            S_int = Fw_s @ Fw_s.T
+            for val in np.abs(S_int[S_int != 0]):
+                v = int(val)
+                assert (v & (v - 1)) == 0  # strictly a power of 2!
+                assert s - (v.bit_length() - 1) <= r_bound
+
+    # 3. Depth-4 onset of non-power-of-2 interference (3/4 at s = 6, Depth 4):
+    saw_three_quarters = False
+    G6 = np.array([[(gi >> t) & 1 for t in range(6)] for gi in range(64)], dtype=np.uint8)
+    for _ in range(80):
+        Lc = rng.integers(0, 2, size=6, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=6, dtype=np.uint8)
+        Lx = rng.integers(0, 2, size=(6, 3), dtype=np.uint8)
+        Rx = rng.integers(0, 2, size=(6, 3), dtype=np.uint8)
+        Lg = np.zeros((6, 6), dtype=np.uint8)
+        Rg = np.zeros((6, 6), dtype=np.uint8)
+        Lg[2:4, :2] = rng.integers(0, 2, size=(2, 2), dtype=np.uint8)
+        Rg[2:4, :2] = rng.integers(0, 2, size=(2, 2), dtype=np.uint8)
+        Lg[4:5, :4] = rng.integers(0, 2, size=(1, 4), dtype=np.uint8)
+        Rg[4:5, :4] = rng.integers(0, 2, size=(1, 4), dtype=np.uint8)
+        Lg[5:6, :5] = rng.integers(0, 2, size=(1, 5), dtype=np.uint8)
+        Rg[5:6, :5] = rng.integers(0, 2, size=(1, 5), dtype=np.uint8)
+        Lx_v = (X3 @ Lx.T) & 1
+        Rx_v = (X3 @ Rx.T) & 1
+        g_xw = np.zeros((8, 64, 6), dtype=np.uint8)
+        for t in range(6):
+            lt = Lx_v[:, None, t] ^ Lc[t]
+            rt = Rx_v[:, None, t] ^ Rc[t]
+            if t > 0:
+                lt = lt ^ ((g_xw[:, :, :t] @ Lg[t, :t]) & 1)
+                rt = rt ^ ((g_xw[:, :, :t] @ Rg[t, :t]) & 1)
+            g_xw[:, :, t] = (lt & rt) ^ G6[None, :, t]
+        Fw_s = np.where(g_xw[:, :, 5] == 1, -1.0, 1.0)
+        P_C = np.abs((Fw_s @ Fw_s.T) / 64.0)
+        if np.any(np.abs(P_C - 0.75) < 1e-12):
+            saw_three_quarters = True
+            break
+    assert saw_three_quarters
+    return None
+
+
+@register_litmus(
+    "THM-52.3",
+    "Syntactic s-Pencil Quadratic-Subspace Confinement Omega_2(tilde{Q}_lambda) in Q_2(C) + Lambda^2(U_coup(C)), Pure-Internal Bent 4^k Overlap Explosion, Dual Adjoint Skew Sensitivity Resolvent & Universal Skew Horner-Lupanov Scaling",
+)
+def test_thm_52_3() -> None:
+    rng = np.random.default_rng(52300)
+
+    # 1. Verify Omega_2(tilde{Q}_lambda) in Q_2(C) + Lambda^2(U_coup(C)) across random general DAGs:
+    N, s = 5, 6
+    X5 = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+    G6 = np.array([[(gi >> t) & 1 for t in range(s)] for gi in range(1 << s)], dtype=np.uint8)
+    for tr in range(20):
+        r_t = tr % 3
+        U_b = rng.integers(0, 2, size=(r_t, N), dtype=np.uint8) if r_t > 0 else np.zeros((0, N), dtype=np.uint8)
+        Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Lx = np.zeros((s, N), dtype=np.uint8)
+        Rx = np.zeros((s, N), dtype=np.uint8)
+        Lg = np.zeros((s, s), dtype=np.uint8)
+        Rg = np.zeros((s, s), dtype=np.uint8)
+        for t in range(s):
+            if t == 0 or rng.integers(0, 3) == 0:
+                Lx[t] = rng.integers(0, 2, size=N, dtype=np.uint8)
+                Rx[t] = rng.integers(0, 2, size=N, dtype=np.uint8)
+            elif r_t == 0 or rng.integers(0, 2) == 0:
+                Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+                Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            else:
+                Lx[t] = (rng.integers(0, 2, size=r_t, dtype=np.uint8) @ U_b) & 1
+                Rx[t] = (rng.integers(0, 2, size=r_t, dtype=np.uint8) @ U_b) & 1
+                Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+                Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+        cout = rng.integers(0, 2, size=s, dtype=np.uint8)
+        cout[-1] = 1
+
+        # Build basis vectors in Lambda^2(F_2^N) (length N*(N-1)//2 = 10) for Q_2(C) + Lambda^2(U_coup(C)):
+        A_cols = []
+        Qtot_gens = []
+        for t in range(s):
+            At = (Lx[t][:, None] & Rg[t][None, :]) ^ (Rx[t][:, None] & Lg[t][None, :])
+            for j in range(s):
+                if np.any(At[:, j]):
+                    A_cols.append(At[:, j])
+            St_x = (Lx[t][:, None] & Rx[t][None, :]) ^ (Rx[t][:, None] & Lx[t][None, :])
+            Qtot_gens.append([St_x[i, j] for i in range(N) for j in range(i + 1, N)])
+        for idx_a in range(len(A_cols)):
+            for idx_b in range(idx_a + 1, len(A_cols)):
+                Sab = (A_cols[idx_a][:, None] & A_cols[idx_b][None, :]) ^ (A_cols[idx_b][:, None] & A_cols[idx_a][None, :])
+                Qtot_gens.append([Sab[i, j] for i in range(N) for j in range(i + 1, N)])
+        Qtot_mat = np.array(Qtot_gens, dtype=np.uint8) if Qtot_gens else np.zeros((0, 10), dtype=np.uint8)
+        rk_Qtot = gf2_rank(Qtot_mat) if Qtot_mat.shape[0] > 0 else 0
+
+        for lam_int in range(1 << s):
+            lam = G6[lam_int]
+            A_lam = np.zeros((N, s), dtype=np.uint8)
+            Sq_lam = np.zeros((s, s), dtype=np.uint8)
+            S_Q = np.zeros((N, N), dtype=np.uint8)
+            for t in range(s):
+                if lam[t]:
+                    A_lam ^= (Lx[t][:, None] & Rg[t][None, :]) ^ (Rx[t][:, None] & Lg[t][None, :])
+                    Sq_lam ^= (Lg[t][:, None] & Rg[t][None, :]) ^ (Rg[t][:, None] & Lg[t][None, :])
+                    S_Q ^= (Lx[t][:, None] & Rx[t][None, :]) ^ (Rx[t][:, None] & Lx[t][None, :])
+            Sq_pinv, _ = _alt_outer_inverse_and_pivots(Sq_lam)
+            S_tilde = (S_Q ^ ((A_lam @ Sq_pinv @ A_lam.T) & 1)) & 1
+            v_tilde = np.array([[S_tilde[i, j] for i in range(N) for j in range(i + 1, N)]], dtype=np.uint8)
+            aug = np.vstack([Qtot_mat, v_tilde]) if Qtot_mat.shape[0] > 0 else v_tilde
+            assert gf2_rank(aug) == rk_Qtot  # S(tilde{Q}_lam) lies strictly inside Q_2(C) + Lambda^2(U_coup(C))!
+
+    # 2. Pure-internal synthesis of F_bent(x0..x5) = x0 x1 ^ x2 x3 ^ x4 x5 (k = 3, s_quad = r_coup = 0, s = 9):
+    # Verify pinpoint |A_C(x_0)| = 4^k = 64 active affine-linear wave packets at EVERY x_0 in F_2^6!
+    cb_b = CircuitBuilder("PureInternal_Bent6", 6)
+    copies = [cb_b.mul(cb_b.inp(i), cb_b.const(1)) for i in range(6)]
+    prods = [cb_b.mul(copies[2 * j], copies[2 * j + 1]) for j in range(3)]
+    c_bent = cb_b.build([cb_b.xor(*prods)])
+    assert c_bent.s == 9
+    X6 = np.array([[(xi >> b) & 1 for b in range(6)] for xi in range(64)], dtype=np.uint8)
+    G9 = np.array([[(gi >> t) & 1 for t in range(9)] for gi in range(512)], dtype=np.uint8)
+    Lb = ((X6 @ c_bent.A.T) & 1)[:, None, :] ^ ((G9 @ c_bent.P.T) & 1)[None, :, :] ^ c_bent.c_u[None, None, :]
+    Rb = ((X6 @ c_bent.B.T) & 1)[:, None, :] ^ ((G9 @ c_bent.Q.T) & 1)[None, :, :] ^ c_bent.c_v[None, None, :]
+    Db = G9[None, :, :] ^ (Lb & Rb)
+    outb = (G9 @ c_bent.R[0]) & 1
+    active_per_x = np.zeros(64, dtype=int)
+    for lam_int in range(512):
+        if (lam_int >> 6) != 7:
+            continue
+        psi = np.sum(np.where((outb[None, :] ^ ((Db @ G9[lam_int]) & 1)) == 1, -1.0, 1.0), axis=1) / 512.0
+        active_per_x += (np.abs(psi) > 1e-12).astype(int)
+    assert np.all(active_per_x == 64)  # pinpoint 4^k = 64 active wave packets at every x_0!
+
+    # 3. Verify Dual Adjoint Skew Sensitivity Resolvent across general skew gates (including cL = cR = 1) & Universal Skew Horner-Lupanov across N = 4, 5, 7:
+    for tr in range(15):
+        Ns, ss = 4, 6
+        Xs = np.array([[(xi >> b) & 1 for b in range(Ns)] for xi in range(1 << Ns)], dtype=np.uint8)
+        Gs = np.array([[(gi >> t) & 1 for t in range(ss)] for gi in range(1 << ss)], dtype=np.uint8)
+        Lc = rng.integers(0, 2, size=ss, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=ss, dtype=np.uint8)
+        Lx = rng.integers(0, 2, size=(ss, Ns), dtype=np.uint8)
+        Rx = rng.integers(0, 2, size=(ss, Ns), dtype=np.uint8)
+        Lg = np.zeros((ss, ss), dtype=np.uint8)
+        Rg = np.zeros((ss, ss), dtype=np.uint8)
+        P_skew = np.zeros((ss, ss), dtype=np.uint8)
+        cL_a = np.zeros(ss, dtype=np.uint8)
+        cR_a = np.zeros(ss, dtype=np.uint8)
+        for t in range(1, ss):
+            pt = rng.integers(0, 2, size=t, dtype=np.uint8)
+            cL, cR = int(rng.integers(0, 2)), int(rng.integers(0, 2))
+            Lg[t, :t] = cL * pt
+            Rg[t, :t] = cR * pt
+            P_skew[:t, t] = pt
+            cL_a[t], cR_a[t] = cL, cR
+        cout = rng.integers(0, 2, size=ss, dtype=np.uint8)
+        cout[-1] = 1
+        L_tot = ((Xs @ Lx.T) & 1)[:, None, :] ^ ((Gs @ Lg.T) & 1)[None, :, :] ^ Lc[None, None, :]
+        R_tot = ((Xs @ Rx.T) & 1)[:, None, :] ^ ((Gs @ Rg.T) & 1)[None, :, :] ^ Rc[None, None, :]
+        D_xg = Gs[None, :, :] ^ (L_tot & R_tot)
+        out_g = (Gs @ cout) & 1
+        L0_x = ((Xs @ Lx.T) & 1) ^ Lc[None, :]
+        R0_x = ((Xs @ Rx.T) & 1) ^ Rc[None, :]
+        ell_eff = ((cR_a[None, :] & L0_x) ^ (cL_a[None, :] & R0_x) ^ (cL_a & cR_a)[None, :]) & 1
+        Pt_x = (L0_x & R0_x) & 1
+        for xi in range(1 << Ns):
+            Mat = (np.eye(ss, dtype=np.uint8) ^ (P_skew @ np.diag(ell_eff[xi]))) & 1
+            lam_res = (_gf2_inv_square(Mat) @ cout) & 1
+            psi_xi = np.sum(np.where((out_g ^ ((D_xg[xi] @ lam_res) & 1)) == 1, -1.0, 1.0)) / float(1 << ss)
+            f_pred = int((lam_res @ Pt_x[xi]) & 1)
+            assert abs(psi_xi - (-1.0 if f_pred else 1.0)) < 1e-12
+
+    for Nh in [4, 5, 7]:
+        kh = Nh // 2
+        kph = Nh - kh
+        budget = (1 << kh) - kh - 1 + (1 << kph) - 1
+        Xh = np.array([[(xi >> b) & 1 for b in range(Nh)] for xi in range(1 << Nh)], dtype=np.uint8)
+        F_rnd = rng.integers(0, 2, size=1 << Nh, dtype=np.uint8)
+        cb_h = CircuitBuilder(f"SkewHL_{Nh}", Nh)
+        yw = [cb_h.inp(i) for i in range(kh)]
+        zw = [cb_h.inp(kh + j) for j in range(kph)]
+        ym = {0: cb_h.const(1)}
+        for i in range(kh):
+            ym[1 << i] = yw[i]
+        for mask in range(1, 1 << kh):
+            if mask & (mask - 1) == 0:
+                continue
+            hi = mask.bit_length() - 1
+            ym[mask] = cb_h.mul(ym[mask ^ (1 << hi)], yw[hi])
+        leaves = []
+        for z_int in range(1 << kph):
+            anf = np.array([F_rnd[y_int | (z_int << kh)] for y_int in range(1 << kh)], dtype=np.uint8)
+            for bit in range(kh):
+                step = 1 << bit
+                for start in range(0, 1 << kh, step << 1):
+                    anf[start + step : start + (step << 1)] ^= anf[start : start + step]
+            terms = [ym[m] for m in range(1 << kh) if anf[m]]
+            leaves.append(cb_h.xor(*terms) if terms else cb_h.const(0))
+        cur = leaves
+        for j in range(kph):
+            cur = [cb_h.xor(cur[i], cb_h.mul(cb_h.xor(cur[i], cur[i + 1]), zw[j])) for i in range(0, len(cur), 2)]
+        ch = cb_h.build([cur[0]])
+        assert ch.s <= budget and not np.any(ch.Q)
+        assert np.array_equal(ch.eval_batch(Xh)[:, 0], F_rnd)
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -16178,7 +16681,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G92 & THM-21.1..51.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G94 & THM-21.1..52.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
