@@ -3,6 +3,7 @@ module
 public import Mathlib.RingTheory.Polynomial.Ideal
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Affine
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ReesRegularStep
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.CenterFamily
 
 /-! # The time chart of the blowup along a closed centre in the zero fibre
 
@@ -78,9 +79,6 @@ def timeGenerator : center I :=
   ⟨X, (le_sup_right : Ideal.span ({X} : Set R[X]) ≤ center I)
     (Ideal.subset_span (Set.mem_singleton _))⟩
 
-def timeMap : R[X] →+* extendedRees I :=
-  Polynomial.eval₂RingHom (algebraMap R (extendedRees I)) (TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.parameter I)
-
 private theorem direction_mul_parameter (b : I) :
     extendedDirection I b * TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.parameter I = algebraMap R (extendedRees I) b.val := by
   apply Subtype.ext
@@ -89,40 +87,40 @@ private theorem direction_mul_parameter (b : I) :
   simp
 
 private theorem center_maps_into_parameter : center I ≤
-    (Ideal.span ({TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.parameter I} : Set (extendedRees I))).comap (timeMap I) := by
+    (Ideal.span ({TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.parameter I} : Set (extendedRees I))).comap (polynomialTime I) := by
   apply sup_le
   · rw [Ideal.map_le_iff_le_comap]
     intro r hr
-    change timeMap I (C r) ∈ Ideal.span _
+    change polynomialTime I (C r) ∈ Ideal.span _
     rw [Ideal.mem_span_singleton']
     refine ⟨extendedDirection I ⟨r,hr⟩,?_⟩
-    simpa [timeMap] using direction_mul_parameter I ⟨r,hr⟩
+    simpa [polynomialTime_X,polynomialTime_C] using direction_mul_parameter I ⟨r,hr⟩
   · apply Ideal.span_le.mpr
     rintro _ (rfl : _ = X)
-    change timeMap I X ∈ Ideal.span _
-    simp [timeMap]
+    change polynomialTime I X ∈ Ideal.span _
+    simp [polynomialTime_X]
 
 theorem lift_exists :
     ∃ g : affineAlgebra (center I) (timeGenerator I) →+* extendedRees I,
-      g.comp (algebraMap R[X] _) = timeMap I := by
-  apply (existsUnique_lift (center I) (timeGenerator I) (timeMap I) ?_ ?_).exists
-  · change timeMap I X ∈ _
-    simpa [timeMap] using (isRegular_iff_mem_nonZeroDivisors.mp (parameter_regular I))
+      g.comp (algebraMap R[X] _) = polynomialTime I := by
+  apply (existsUnique_lift (center I) (timeGenerator I) (polynomialTime I) ?_ ?_).exists
+  · change polynomialTime I X ∈ _
+    simpa [polynomialTime_X,polynomialTime_C] using (isRegular_iff_mem_nonZeroDivisors.mp (parameter_regular I))
   · intro b
-    change timeMap I X ∣ timeMap I b.val
-    simpa [timeMap] using
+    change polynomialTime I X ∣ polynomialTime I b.val
+    simpa [polynomialTime_X,polynomialTime_C] using
       (Ideal.mem_span_singleton.mp (center_maps_into_parameter I b.property))
 
 def comparison : affineAlgebra (center I) (timeGenerator I) →+* extendedRees I :=
   (lift_exists I).choose
 
 @[simp] theorem comparison_base (r : R[X]) :
-    comparison I (algebraMap R[X] _ r) = timeMap I r :=
+    comparison I (algebraMap R[X] _ r) = polynomialTime I r :=
   DFunLike.congr_fun (lift_exists I).choose_spec r
 
 @[simp] theorem comparison_time :
     comparison I (algebraMap R[X] _ X) = TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.parameter I := by
-  simp [timeMap]
+  simp [polynomialTime_X]
 
 def spatialGenerator (b : I) : center I :=
   ⟨C b.val,(le_sup_left : I.map Polynomial.C ≤ center I) (Ideal.mem_map_of_mem _ b.property)⟩
@@ -135,20 +133,11 @@ def spatialGenerator (b : I) : center I :=
   rw [map_mul,comparison_base,comparison_base] at e
   dsimp only
   rw [direction_mul_parameter]
-  simpa [timeGenerator,spatialGenerator,timeMap] using e
+  simpa [timeGenerator,spatialGenerator,polynomialTime_X,polynomialTime_C] using e
 
-private theorem timeMap_injective : Function.Injective (timeMap I) := by
-  have h : (extendedRees I).val.toRingHom.comp (timeMap I) =
-      LaurentPolynomial.invert.toRingEquiv.toRingHom.comp Polynomial.toLaurent := by
-    apply Polynomial.ringHom_ext
-    · intro r
-      simp [timeMap]
-    · simp [timeMap,TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.parameter]
-  intro x y he
-  apply Polynomial.toLaurent_injective
-  apply LaurentPolynomial.invert.injective
-  exact ((DFunLike.congr_fun h x).symm.trans (congrArg Subtype.val he)).trans
-    (DFunLike.congr_fun h y)
+private theorem timeMap_injective : Function.Injective (polynomialTime I) := by
+  intro p q h
+  exact Polynomial.toLaurent_injective (LaurentPolynomial.invert.injective (congrArg Subtype.val h))
 
 theorem comparison_injective : Function.Injective (comparison I) := by
   apply (RingHom.injective_iff_ker_eq_bot _).mpr
@@ -173,7 +162,7 @@ theorem comparison_injective : Function.Injective (comparison I) := by
 theorem comparison_surjective : Function.Surjective (comparison I) := by
   let P : Subalgebra R (extendedRees I) :=
     { (comparison I).range with
-      algebraMap_mem' := fun r ↦ ⟨algebraMap R[X] _ (C r), by simp [timeMap]⟩ }
+      algebraMap_mem' := fun r ↦ ⟨algebraMap R[X] _ (C r), by simp [polynomialTime_C]⟩ }
   have hdir (a : I) : extendedDirection I a ∈ P :=
     ⟨generator (center I) (timeGenerator I) (spatialGenerator I a),comparison_direction I a⟩
   let B := (P.comap (positiveEmbedding I)).map (reesAlgebra I).val

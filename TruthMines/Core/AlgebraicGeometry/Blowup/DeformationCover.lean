@@ -13,7 +13,7 @@ cover the blowup even for an infinitely generated centre. -/
 open AlgebraicGeometry CategoryTheory Polynomial
 open scoped Polynomial
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.TimeChart
-open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation (deformationScheme)
+open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation (deformationScheme polynomialTime)
 universe u
 variable {R : Type u} [CommRing R] (I : Ideal R)
 local notation "J" => center I
@@ -35,7 +35,7 @@ theorem deformationInclusion_range :
   (Scheme.Hom.opensRange_comp_of_isIso _ _).trans (chartInclusion_range J tJ)
 
 theorem deformationInclusion_projection :
-    deformationInclusion I ≫ blowupProjection J = Spec.map (CommRingCat.ofHom (timeMap I)) := by
+    deformationInclusion I ≫ blowupProjection J = Spec.map (CommRingCat.ofHom (polynomialTime I)) := by
   rw [deformationInclusion,Category.assoc,chartInclusion_projection]
   change Spec.map (CommRingCat.ofHom (comparison I)) ≫
     Spec.map (CommRingCat.ofHom (algebraMap R[X] _)) = _
