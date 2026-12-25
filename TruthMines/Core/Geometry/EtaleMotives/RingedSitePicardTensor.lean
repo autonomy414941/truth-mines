@@ -184,12 +184,21 @@ variable (S : Sheaf J CommRingCat.{w})
 variable [HasSheafify J Ab.{w}] [J.WEqualsLocallyBijective Ab.{w}]
 variable [HasExt.{max u v w} (Sheaf J Ab.{w})] [EnoughInjectives (Sheaf J Ab.{w})]
 
-noncomputable instance sitePicardAddCommGroup : AddCommGroup (SitePicardClasses S) :=
+/-- The Picard group structure on the actual quotient of module sheaves. -/
+noncomputable def sitePicardAddCommGroup : AddCommGroup (SitePicardClasses S) :=
   (sitePicardEquivH1 S).addCommGroup
+
+/-- The native bundled abelian group of line bundles on the ringed site. -/
+noncomputable def sitePicardGroup : Ab.{max u v (w+1)} := by
+  letI := sitePicardAddCommGroup S
+  exact AddCommGrpCat.of (SitePicardClasses S)
+
+/-- The element of the Picard group represented by a line bundle. -/
+def sitePicardGroupMk (M : SiteLineBundle S) : sitePicardGroup S := sitePicardMk S M
 
 /-- The Picard group identifies with ordinary degree-one cohomology of
 the units sheaf. Its group law is the actual sheaf tensor, proved below. -/
-def sitePicardAddEquivH1 : SitePicardClasses S ≃+ (unitSheaf S).H 1 where
+def sitePicardAddEquivH1 : (sitePicardGroup S : Type _) ≃+ (unitSheaf S).H 1 where
   toEquiv := sitePicardEquivH1 S
   map_add' x y := by
     change sitePicardEquivH1 S ((sitePicardEquivH1 S).symm
@@ -197,17 +206,16 @@ def sitePicardAddEquivH1 : SitePicardClasses S ≃+ (unitSheaf S).H 1 where
     exact (sitePicardEquivH1 S).apply_symm_apply _
 
 theorem sitePicard_add_mk (M N : SiteLineBundle S) :
-    (Quotient.mk (siteLineBundleSetoid S) M : SitePicardClasses S) +
-        Quotient.mk _ N =
-      Quotient.mk _ ⟨((PresheafOfModules.sheafification (R := asRingSheaf S)
+    sitePicardGroupMk S M + sitePicardGroupMk S N =
+      sitePicardGroupMk S ⟨((PresheafOfModules.sheafification (R := asRingSheaf S)
         (𝟙 (asRingSheaf S).obj)).obj (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := S.obj) (M.1).val (N.1).val)),
         productFrame_locallyInhabited S M.1 N.1 M.2 N.2⟩ := by
   apply (sitePicardAddEquivH1 S).injective
   rw [map_add]
   exact (lineBundleClass_tensor S M.1 N.1 M.2 N.2).symm
 
-theorem sitePicard_zero : (0 : SitePicardClasses S) =
-    Quotient.mk _ ⟨SheafOfModules.unit (asRingSheaf S),unitFrame_locallyInhabited S⟩ := by
+theorem sitePicard_zero : (0 : sitePicardGroup S) =
+    sitePicardGroupMk S ⟨SheafOfModules.unit (asRingSheaf S),unitFrame_locallyInhabited S⟩ := by
   apply (sitePicardAddEquivH1 S).injective
   rw [map_zero]
   exact (lineBundleClass_unit S).symm
@@ -217,7 +225,9 @@ theorem siteLineBundle_tensor_inverse (M : SiteLineBundle S) :
     ∃ N : SiteLineBundle S, Nonempty
       (((PresheafOfModules.sheafification (R := asRingSheaf S)
         (𝟙 (asRingSheaf S).obj)).obj (PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := S.obj) (M.1).val (N.1).val)) ≅ SheafOfModules.unit (asRingSheaf S)) := by
-  obtain ⟨N,hN⟩ := Quotient.exists_rep (-(Quotient.mk (siteLineBundleSetoid S) M : SitePicardClasses S))
+  let invM : sitePicardGroup S := -sitePicardGroupMk S M
+  obtain ⟨N,hN⟩ := sitePicardMk_surjective S invM
+  have hN' : sitePicardGroupMk S N = -sitePicardGroupMk S M := hN
   refine ⟨N, ?_⟩
   let T : SiteLineBundle S := ⟨((PresheafOfModules.sheafification (R := asRingSheaf S)
       (𝟙 (asRingSheaf S).obj)).obj
@@ -225,8 +235,8 @@ theorem siteLineBundle_tensor_inverse (M : SiteLineBundle S) :
     productFrame_locallyInhabited S M.1 N.1 M.2 N.2⟩
   let E : SiteLineBundle S := ⟨SheafOfModules.unit (asRingSheaf S),unitFrame_locallyInhabited S⟩
   change (siteLineBundleSetoid S).r T E
-  have he : Quotient.mk (siteLineBundleSetoid S) T = Quotient.mk _ E := by
-    exact (sitePicard_add_mk S M N).symm.trans (by rw [hN,add_neg_cancel]; exact sitePicard_zero S)
-  exact Quotient.exact he
+  have he : sitePicardGroupMk S T = sitePicardGroupMk S E := by
+    exact (sitePicard_add_mk S M N).symm.trans (by rw [hN',add_neg_cancel]; exact sitePicard_zero S)
+  exact (sitePicardMk_eq_iff S T E).1 he
 
 end TruthMines.Core.Geometry.EtaleMotives

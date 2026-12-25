@@ -466,14 +466,31 @@ def siteLineBundleSetoid : Setoid (SiteLineBundle S) where
 /-- Isomorphism classes of actual locally free rank-one module sheaves. -/
 abbrev SitePicardClasses := Quotient (siteLineBundleSetoid S)
 
+/-- The class of a native rank-one module sheaf. -/
+def sitePicardMk (M : SiteLineBundle S) : SitePicardClasses S :=
+  Quotient.mk (siteLineBundleSetoid S) M
+
+theorem sitePicardMk_eq_iff (M N : SiteLineBundle S) :
+    sitePicardMk S M = sitePicardMk S N ↔ Nonempty (M.1 ≅ N.1) := by
+  constructor
+  · intro h
+    exact Quotient.exact h
+  · intro h
+    exact Quotient.sound h
+
+theorem sitePicardMk_surjective : Function.Surjective (sitePicardMk S) :=
+  fun X => Quotient.exists_rep X
+
 def sitePicardClass : SitePicardClasses S → (unitSheaf S).H 1 :=
   Quotient.lift (fun M => lineBundleClass S M.1 M.2)
     (fun M N ⟨e⟩ => (lineBundleClass_iso S e M.2 N.2).symm)
 
 theorem sitePicardClass_injective : Function.Injective (sitePicardClass S) := by
   intro x y
-  refine Quotient.inductionOn₂ x y (fun M N h => ?_)
-  exact Quotient.sound ((lineBundleClass_eq_iff S M.2 N.2).1 h)
+  obtain ⟨M,rfl⟩ := sitePicardMk_surjective S x
+  obtain ⟨N,rfl⟩ := sitePicardMk_surjective S y
+  intro h
+  exact (sitePicardMk_eq_iff S M N).2 ((lineBundleClass_eq_iff S M.2 N.2).1 h)
 
 variable [EnoughInjectives (Sheaf J Ab.{w})]
 
@@ -481,14 +498,14 @@ theorem sitePicardClass_surjective :
     Function.Surjective (sitePicardClass S : SitePicardClasses S → (unitSheaf S).H 1) := by
   intro c
   obtain ⟨M,hM,h⟩ := lineBundleClass_surjective S c
-  exact ⟨Quotient.mk _ ⟨M,hM⟩,h⟩
+  exact ⟨sitePicardMk S ⟨M,hM⟩,h⟩
 
 def sitePicardEquivH1 : SitePicardClasses S ≃ (unitSheaf S).H 1 :=
   Equiv.ofBijective (sitePicardClass S)
     ⟨sitePicardClass_injective S,sitePicardClass_surjective S⟩
 
 @[simp] theorem sitePicardEquivH1_mk (M : SiteLineBundle S) :
-    sitePicardEquivH1 S (Quotient.mk _ M) = (lineBundleClass S M.1 M.2 : (unitSheaf S).H 1) := rfl
+    sitePicardEquivH1 S (sitePicardMk S M) = (lineBundleClass S M.1 M.2 : (unitSheaf S).H 1) := rfl
 
 end TruthMines.Core.Geometry.EtaleMotives
 

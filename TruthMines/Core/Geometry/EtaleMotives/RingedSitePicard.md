@@ -30,10 +30,13 @@ On schemes the local condition is exactly the existing
   local linear maps. The class is invariant under module isomorphism
   and `lineBundleClass_eq_iff`, `lineBundleClass_surjective` establish
   exact injectivity and surjectivity. `sitePicardEquivH1` is the resulting
-  bijection. The quotient is by actual sheaf-module isomorphisms.
+  bijection. The quotient is by actual sheaf-module isomorphisms, with
+  its representative equality proved by `sitePicardMk_eq_iff`.
 * **RingedSitePicardTensor:** `lineBundleClass_tensor` proves that the
   existing native tensor (pointwise tensor followed by module
   sheafification) maps to the sum of the input classes.
+  `sitePicardGroup` is the actual native bundled abelian group and
+  `sitePicardGroupMk` its line-bundle class constructor.
   `sitePicardAddEquivH1` is the resulting additive equivalence;
   `sitePicard_add_mk`, `sitePicard_zero`, and
   `siteLineBundle_tensor_inverse` identify the actual tensor, unit,
