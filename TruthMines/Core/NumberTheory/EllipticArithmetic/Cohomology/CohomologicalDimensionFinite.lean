@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousCorestriction
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeContinuousLongExact
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.TupleTransport
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.Finiteness
@@ -32,38 +33,10 @@ set_option backward.isDefEq.respectTransparency false
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [T2Space G]
 
-private theorem tupleBoundary_iff (A : Rep.{0,0,0} ℤ G) (n : ℕ) :
-    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) ↔
-    (∀ c : equivariantTupleSubmodule A G (n+1),
-      (equivariantTupleComplex A G).d (n+1) (n+2) c = 0 →
-      ∃ b, (equivariantTupleComplex A G).d n (n+1) b = c) := by
-  let C := equivariantTupleComplex A G
-  let e := nativeContinuousTupleCohomologyEquiv A (n+1)
-  have he : Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) ↔
-      (C.sc (n+1)).Exact := by
-    rw [(C.sc (n+1)).exact_iff_isZero_homology, ModuleCat.isZero_iff_subsingleton]
-    exact ⟨fun h => ⟨fun a b => e.symm.injective (h.elim _ _)⟩,
-      fun h => ⟨fun a b => e.injective (h.elim _ _)⟩⟩
-  rw [he]
-  constructor
-  · intro h c hc
-    have he' := (ShortComplex.exact_iff_of_iso (C.isoSc' (i := n) (j := n+1) (k := n+2)
-      (CochainComplex.prev_nat_succ n) (CochainComplex.next ℕ (n+1)))).1 h
-    exact ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).1 he' c).1 hc
-  · intro h
-    apply (ShortComplex.exact_iff_of_iso (C.isoSc' (i := n) (j := n+1) (k := n+2)
-      (CochainComplex.prev_nat_succ n) (CochainComplex.next ℕ (n+1)))).2
-    apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).2
-    intro c
-    constructor
-    · exact h c
-    · rintro ⟨b,rfl⟩
-      exact congrArg (fun f => f b) (C.d_comp_d n (n+1) (n+2))
-
 private theorem cohom_subsingleton_of_coeff_subsingleton
     (A : Rep.{0,0,0} ℤ G) [Subsingleton A] (n : ℕ) :
     Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) := by
-  apply (tupleBoundary_iff A n).2
+  apply (nativeTupleBoundary_iff A n).2
   intro c _
   refine ⟨0,?_⟩
   apply Subtype.ext
@@ -318,7 +291,7 @@ theorem primeTorsion_vanish_of_finite (n : ℕ)
     (ht : ∀ a : A, p • a = 0) :
     Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) := by
   classical
-  apply (tupleBoundary_iff A n).2
+  apply (nativeTupleBoundary_iff A n).2
   intro c hc
   letI : Module (ZMod p) A := AddCommGroup.zmodModule ht
   let U : Set A := ⋃ a ∈ Set.range c.val, Set.range (fun g : G => A.ρ g a)
@@ -386,7 +359,7 @@ theorem primeTorsion_vanish_of_finite (n : ℕ)
     rw [map_sum]
     simp only [map_zsmul]
     exact hz
-  obtain ⟨b',hb'⟩ := (tupleBoundary_iff B n).1 (hfinite B hB htB) c' hc'
+  obtain ⟨b',hb'⟩ := (nativeTupleBoundary_iff B n).1 (hfinite B hB htB) c' hc'
   let b : equivariantTupleSubmodule A G n :=
     ⟨fun v => (b'.val v).val,b'.prop.1.comp Subtype.val,
       fun g v => congrArg Subtype.val (b'.prop.2 g v)⟩

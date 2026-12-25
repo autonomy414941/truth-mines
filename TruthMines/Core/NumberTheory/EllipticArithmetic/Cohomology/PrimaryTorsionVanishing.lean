@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeContinuousLongExact
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.TupleTransport
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.Representation
 
 /-!
@@ -174,15 +175,7 @@ private theorem primaryTuple_boundary (A : Rep.{0,0,0} ℤ G)
     exact hz
   have hB := boundedPrimaryCohomology_succ_subsingleton p n hvanish r B
     (repTorsion_locallyConstant A (p^r) hA) (fun a => Subtype.ext a.prop)
-  let e := nativeContinuousTupleCohomologyEquiv B (n+1)
-  have hZ : Subsingleton (C.sc (n+1)).homology := e.symm.injective.subsingleton
-  have hex : (C.sc (n+1)).Exact := (C.sc (n+1)).exact_iff_isZero_homology.2
-    ((ModuleCat.isZero_iff_subsingleton).2 hZ)
-  have he : Function.Exact (C.d (n) (n+1)) (C.d (n+1) (n+2)) := by
-    have he' := (ShortComplex.exact_iff_of_iso (C.isoSc' (i := n) (j := n+1) (k := n+2)
-      (CochainComplex.prev_nat_succ n) (CochainComplex.next ℕ (n+1)))).1 hex
-    exact (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact (C.sc' (n) (n+1) (n+2))).1 he'
-  obtain ⟨b',hb'⟩ := (he c').1 hc'
+  obtain ⟨b',hb'⟩ := (nativeTupleBoundary_iff B n).1 hB c' hc'
   let b : equivariantTupleSubmodule A G (n) :=
     ⟨fun v => (b'.val v).val,b'.prop.1.comp Subtype.val,fun g v => congrArg Subtype.val (b'.prop.2 g v)⟩
   refine ⟨b,?_⟩
@@ -201,20 +194,7 @@ implies vanishing for every discrete p-primary torsion coefficient module. -/
 theorem primaryCohomology_succ_subsingleton (A : Rep.{0,0,0} ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (ht : ∀ a : A, ∃ r : ℕ, (p^r) • a = 0) :
-    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) := by
-  let C := equivariantTupleComplex A G
-  have he : (C.sc (n+1)).Exact := by
-    apply (ShortComplex.exact_iff_of_iso (C.isoSc' (i := n) (j := n+1) (k := n+2)
-      (CochainComplex.prev_nat_succ n) (CochainComplex.next ℕ (n+1)))).2
-    apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).2
-    change Function.Exact (C.d (n) (n+1)) (C.d (n+1) (n+2))
-    intro c
-    constructor
-    · exact primaryTuple_boundary p n hvanish A hA ht c
-    · rintro ⟨b,rfl⟩
-      exact congrArg (fun f => f b) (C.d_comp_d (n) (n+1) (n+2))
-  have h := (ModuleCat.isZero_iff_subsingleton).1 ((C.sc (n+1)).exact_iff_isZero_homology.1 he)
-  let e := nativeContinuousTupleCohomologyEquiv A (n+1)
-  exact ⟨fun a b => e.injective (h.elim _ _)⟩
+    Subsingleton (continuousCohomology (n+1) (discreteTopRep A)) :=
+  (nativeTupleBoundary_iff A n).2 (primaryTuple_boundary p n hvanish A hA ht)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
