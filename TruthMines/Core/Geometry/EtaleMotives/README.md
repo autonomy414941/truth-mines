@@ -576,3 +576,26 @@ V(E) = Spec Sym(E), the normal fiber is dual to E, and the inverse
 homotopy applied to the zero-section pushforward acts by (−1)ʳ cᵣ(E).
 No general excess-intersection theorem or arbitrary-base bivariant
 theory is asserted.
+
+[VectorSubbundlePush](VectorSubbundlePush.lean) proves the nonzero subbundle
+case as well: [Stacks, Lemma 42.44.2 (0FAA)](https://stacks.math.columbia.edu/tag/0FAA)
+over every field on separated finite-type bases, with constant ranks but
+without a splitting assumption. Given an exact sequence of locally free
+sheaves K → E → F, the closed immersion i : V(F) → V(E) sends the flat
+pullback of any integral Chow class to the flat pullback of its product
+with (−1)ʳ cᵣ(K), where r is the kernel rank. In the total space convention
+Spec Sym(E), the normal quotient is dual to K; see
+[Stacks, Lemma 42.43.3 (0FA5)](https://stacks.math.columbia.edu/tag/0FA5).
+The individual-group formula is `VectorTotalSpace.affineQuotient_push_chow`;
+`affineQuotient_on_chart` identifies the immersion with Spec of the actual
+induced map of symmetric algebras, not a chosen coordinate embedding.
+
+[ProjectiveSegreMoments](ProjectiveSegreMoments.lean) implements the geometric
+Segre operations of Fulton, *Intersection Theory*, §§3.1–3.2. In quotient
+projectivization the coefficient of the inverse Chern series has sign
+(−1)ⁱ before the i-th excess hyperplane moment. The completion formula
+`totalSegre_coeff_completion` includes bundles of rank zero. For positive
+quotient rank, `projectiveQuotientPush_of_exact` calculates the entire
+projective direct image in the positive hyperplane basis. Neither construction
+assumes the general excess-intersection formula or a bivariant theory over
+arbitrary bases.

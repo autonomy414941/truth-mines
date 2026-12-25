@@ -78,10 +78,6 @@ local notation "H" => isPolarizedBundle A (n+1) hA s
 local notation "hr" => polarized_pureDimension (n+1) K π s _ H
 local notation "C" => Graded.cap (π ≫ s) (IsPolarizedBundle.rankOne (n+1) K π s _ H)
 local notation "F" => Graded.pull π s (π ≫ s) rfl hr
-omit [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] in
-private theorem v_over : o ≫ π ≫ s = v ≫ s :=
-  (Category.assoc ..).symm.trans ((affineEmbedding_over E (n+1) he) =≫ s)
-
 theorem affineEmbedding_restrict_hyperplane_column :
     letI : X.IsSeparated := ⟨by rw [←terminal.comp_from s]; infer_instance⟩
     letI := noetherianOverField s
@@ -89,7 +85,7 @@ theorem affineEmbedding_restrict_hyperplane_column :
     letI : Flat π := (IsPolarizedBundle.proper_flat (n+1) K π s _ H).2
     letI := noetherianOverField (π ≫ s)
     letI := noetherianOverField (v ≫ s)
-    ∀ a, Graded.restrict o (π ≫ s) (v ≫ s) (v_over E s n he) (C (F a)) = 0 := by
+    ∀ a, Graded.restrict o (π ≫ s) (v ≫ s) ((Category.assoc ..).symm.trans (affineEmbedding_over E (n+1) he =≫ s)) (C (F a)) = 0 := by
   have : X.IsSeparated := ⟨by rw [←terminal.comp_from s]; infer_instance⟩
   let := noetherianOverField s
   have : IsProper π := (IsPolarizedBundle.proper_flat (n+1) K π s _ H).1
@@ -113,7 +109,7 @@ theorem affineEmbedding_restrict_hyperplane_column :
   have hz := Graded.cap_of_globalFrame s hL (Iso.refl O)
   rw [hz,AddMonoidHom.zero_apply,map_zero,sub_zero] at hq
   apply ((Graded.localization (π ≫ s) i o hc (ρ ≫ s) (Projectivization.Quotient.map_over_assoc hA he _ s)
-    (v ≫ s) (v_over E s n he)).1 _).mpr
+    (v ≫ s) ((Category.assoc ..).symm.trans (affineEmbedding_over E (n+1) he =≫ s))).1 _).mpr
   exact ⟨_,hq.symm⟩
 
 end Positive

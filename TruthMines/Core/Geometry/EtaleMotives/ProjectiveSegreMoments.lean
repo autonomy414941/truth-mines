@@ -3,10 +3,18 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.ChowChernMonicRelation
 public import TruthMines.Core.Geometry.EtaleMotives.WhitneyChowCoefficients
 public import TruthMines.Core.Geometry.EtaleMotives.RelativeQuotientTwist
+public import TruthMines.Core.Geometry.EtaleMotives.ZeroSectionProjectiveClass
 public import TruthMines.Core.Geometry.EtaleMotives.VectorBundleComplementMoments
 public import Mathlib.RingTheory.PowerSeries.Inverse
 
-/-! # Geometric Segre operators from all projective fiber moments -/
+/-! # All projective Segre moments and direct image by a quotient projectivization
+
+Fulton, *Intersection Theory*, §§3.1–3.2: the inverse of the total Chern
+class is recovered geometrically by pushforward of powers of the hyperplane
+class. We use Grothendieck quotient projectivization (Fulton uses lines);
+this accounts for the sign in degree i. For an exact sequence, the inverse
+identity computes the pushforward through the closed quotient projectivization
+without assuming a split sequence or an algebraically closed residue field. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Function
 namespace TruthMines.Core.Geometry.EtaleMotives
@@ -301,7 +309,7 @@ private theorem exactMomentSum (j : ℕ) (a : fieldChowFamily s) :
     exact seriesRec_of_signed (fun t ↦ JE (b+k+t)) (fun t ↦ JF (b+t)) (chowChernFamily S.X₁ s k hk) hw
 
 include hs in
-theorem projectiveQuotientPush_of_exact (a : fieldChowFamily s) :
+private theorem projectiveQuotientPush_aux (a : fieldChowFamily s) :
     LQ (FF a) = ChernPolynomial.evaluate TE FE k (fun i ↦ chowChernFamily S.X₁ s k hk i a) := by
   let y := LQ (FF a)
   let z := ChernPolynomial.evaluate TE FE k (fun i ↦ chowChernFamily S.X₁ s k hk i a)
@@ -327,5 +335,77 @@ theorem projectiveQuotientPush_of_exact (a : fieldChowFamily s) :
   rw [←Columns.rep_apply TE j, map_sub, map_sub,sub_eq_zero]
   simpa only [Columns.rep_apply] using ey.trans ez.symm
 end QuotientPush
+
+section Public
+variable {K' : Type u} [Field K'] {Y : Scheme.{u}} (t : Y ⟶ Spec (.of K'))
+  [LocallyOfFiniteType t] [QuasiCompact t] [IsSeparated t]
+
+/-- A coefficient of the inverse total Chern series, computed by the honest
+hyperplane on the projective completion P(E ⊕ O). This uniform formula also
+makes geometric sense at rank zero. -/
+theorem totalSegre_coeff_completion (V : Y.Modules) (d : ℕ) (hV : HasLocalFrames V d)
+    (i : ℕ) (a : fieldChowFamily t) :
+    let hA := VectorTotalSpace.augmented_hasLocalFrames V d hV
+    let piV := VectorTotalSpace.completionProjection V d hV
+    let pol := isPolarizedBundle (VectorTotalSpace.augmented V) d hA t
+    letI := noetherianOverField t
+    letI : IsProper piV := (pol.proper_flat _ _ _ _ _).1
+    letI : Flat piV := (pol.proper_flat _ _ _ _ _).2
+    letI := noetherianOverField (piV ≫ t)
+    PowerSeries.coeff i (totalSegre t V d hV) a =
+      ((-1:ℤ)^i) • Graded.integrate piV t (piV ≫ t) rfl
+        (polarized_pureDimension d K' piV t _ pol) (pol.rankOne d K' piV t _) (d+i) a := by
+  let A := VectorTotalSpace.augmented V
+  let hA := VectorTotalSpace.augmented_hasLocalFrames V d hV
+  let p := VectorTotalSpace.completionProjection V d hV
+  let pol := isPolarizedBundle A d hA t
+  let := noetherianOverField t
+  have : IsProper (Relative.projection A (d+1) hA) := (pol.proper_flat _ _ _ _ _).1
+  have : Flat (Relative.projection A (d+1) hA) := (pol.proper_flat _ _ _ _ _).2
+  have : AlgebraicGeometry.IsNoetherian (projectivization A (d+1) hA) := noetherianOverField (p ≫ t)
+  have eqs : totalSegre t V d hV = geometricSegreSeries A t d hA := by
+    rw [geometricSegreSeries_eq,totalSegre,totalSegre,VectorTotalSpace.augmented_totalChern V d hV t]
+  rw [eqs,geometricSegreSeries,PowerSeries.coeff_mk]
+  rfl
+
+/-- The projective direct image through P(F) → P(E), expressed in the usual
+positive hyperplane basis. It is the signed Chern polynomial of the kernel
+applied to the arbitrary input family. -/
+theorem projectiveQuotientPush_of_exact (S : ShortComplex Y.Modules) (hs : S.ShortExact) (b k : ℕ)
+    (hk : HasLocalFrames S.X₁ k) (he : HasLocalFrames S.X₂ (b+k+1)) (hF0 : HasLocalFrames S.X₃ (b+1))
+    (a : fieldChowFamily t) :
+    letI := hs.epi_g
+    letI := noetherianOverField t
+    letI : Y.IsSeparated := ⟨by rw [←terminal.comp_from t]; infer_instance⟩
+    let piE := Relative.projection S.X₂ (b+k+1) he
+    let piF := Relative.projection S.X₃ (b+1) hF0
+    let ePol := isPolarizedBundle S.X₂ (b+k) he t
+    let fPol := isPolarizedBundle S.X₃ b hF0 t
+    letI : IsProper piE := (ePol.proper_flat _ _ _ _ _).1
+    letI : Flat piE := (ePol.proper_flat _ _ _ _ _).2
+    letI : IsProper piF := (fPol.proper_flat _ _ _ _ _).1
+    letI : Flat piF := (fPol.proper_flat _ _ _ _ _).2
+    letI := noetherianOverField (piE ≫ t)
+    letI := noetherianOverField (piF ≫ t)
+    Graded.push (Projectivization.Quotient.map he hF0 S.g) (piE ≫ t) (piF ≫ t)
+      (Projectivization.Quotient.map_over_assoc he hF0 S.g t)
+      (Graded.pull piF t (piF ≫ t) rfl (polarized_pureDimension b K' piF t _ fPol) a) =
+      ChernPolynomial.evaluate (Graded.cap (piE ≫ t) (ePol.rankOne (b+k) K' piE t _))
+        (Graded.pull piE t (piE ≫ t) rfl (polarized_pureDimension (b+k) K' piE t _ ePol))
+        k (fun z ↦ chowChernFamily S.X₁ t k hk z a) := by
+  dsimp only
+  let := hs.epi_g
+  let := noetherianOverField t
+  have : Y.IsSeparated := ⟨by rw [←terminal.comp_from t]; infer_instance⟩
+  let ePol := isPolarizedBundle S.X₂ (b+k) he t
+  let fPol := isPolarizedBundle S.X₃ b hF0 t
+  have : IsProper (Relative.projection S.X₂ (b+k+1) he) := (ePol.proper_flat _ _ _ _ _).1
+  have : Flat (Relative.projection S.X₂ (b+k+1) he) := (ePol.proper_flat _ _ _ _ _).2
+  have : IsProper (Relative.projection S.X₃ (b+1) hF0) := (fPol.proper_flat _ _ _ _ _).1
+  have : Flat (Relative.projection S.X₃ (b+1) hF0) := (fPol.proper_flat _ _ _ _ _).2
+  let := noetherianOverField (Relative.projection S.X₂ (b+k+1) he ≫ t)
+  let := noetherianOverField (Relative.projection S.X₃ (b+1) hF0 ≫ t)
+  exact projectiveQuotientPush_aux t S hs b k hk he hF0 a
+end Public
 
 end TruthMines.Core.Geometry.EtaleMotives
