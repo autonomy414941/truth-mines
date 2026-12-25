@@ -4,6 +4,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.WindingWitness
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Logic.Function.DependsOn
 
 /-! # The actual Wilson active-plaquette activities
 
@@ -47,17 +48,7 @@ theorem continuous_plaquetteActionDefect (p : Plaquette4D L) :
     Continuous (fun U : GaugeConfig N L=>plaquetteActionDefect U p) := by
   apply continuous_const.sub
   apply Continuous.div_const
-  have htr : (fun U : GaugeConfig N L => (plaquetteHolonomy U p).1.trace.re)=
-      fun U=>∑ i : Fin N,((plaquetteHolonomy U p).1 i i).re := by
-    funext U
-    change Complex.reAddGroupHom (∑ i : Fin N,(plaquetteHolonomy U p).1 i i)=_
-    exact map_sum _ _ _
-  rw [htr]
-  refine continuous_finsetSum _ fun i _ => ?_
-  have hentry : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M i i) := by
-    change Continuous (fun M : Fin N → Fin N → ℂ => M i i)
-    exact (continuous_apply i).comp (continuous_apply i)
-  exact Complex.continuous_re.comp (hentry.comp (continuous_subtype_val.comp (continuous_plaquetteHolonomy p)))
+  exact Complex.continuous_re.comp ((continuous_plaquetteHolonomy p).subtype_val.matrix_trace)
 
 /-- The true complex Wilson factor at a positive face, minus its free
 value. No character or plaquette independence approximation. -/
@@ -92,15 +83,18 @@ theorem continuous_occupiedProduct (β : ℂ) (A : Finset (Plaquette4D L)) :
 def occupiedActivity (N : ℕ) (β : ℂ) (A : Finset (Plaquette4D L)) : ℂ :=
   ∫ U,occupiedProduct β A U ∂configHaar N L
 
+theorem norm_occupiedProduct_le (hN : 1≤N) (β : ℂ) (hβ : ‖β‖≤1/2)
+    (A : Finset (Plaquette4D L)) (U : GaugeConfig N L) :
+    ‖occupiedProduct β A U‖≤(4*‖β‖)^A.card := by
+  rw [occupiedProduct,norm_prod]
+  exact (Finset.prod_le_prod₀ (fun _ _=>norm_nonneg _) (fun p _=>norm_activePlaquette_le hN β hβ U p)).trans_eq
+    (Finset.prod_const _)
+
 theorem norm_occupiedActivity_le (hN : 1≤N) (β : ℂ) (hβ : ‖β‖≤1/2)
     (A : Finset (Plaquette4D L)) :
     ‖occupiedActivity N β A‖≤(4*‖β‖)^A.card := by
-  have hB : ∀ᵐ U ∂configHaar N L, ‖occupiedProduct β A U‖≤(4*‖β‖)^A.card := by
-    apply Filter.Eventually.of_forall
-    intro U
-    rw [occupiedProduct,norm_prod]
-    exact (Finset.prod_le_prod₀ (fun _ _=>norm_nonneg _) (fun p _=>norm_activePlaquette_le hN β hβ U p)).trans_eq
-      (Finset.prod_const _)
+  have hB : ∀ᵐ U ∂configHaar N L, ‖occupiedProduct β A U‖≤(4*‖β‖)^A.card :=
+    Filter.Eventually.of_forall (norm_occupiedProduct_le hN β hβ A)
   simpa [occupiedActivity,Measure.real] using norm_integral_le_of_norm_le_const hB
 
 @[simp] theorem occupiedActivity_empty (β : ℂ) :
@@ -161,38 +155,94 @@ private theorem continuous_extendLinks (K : Finset (Link4D L)) :
   · simp only [extendLinks,he,dif_neg]
     exact continuous_const
 
-private theorem occupiedProduct_restrict (β : ℂ) (A : Finset (Plaquette4D L)) :
-    occupiedProduct (N:=N) β A =
-      (occupiedProduct β A ∘ extendLinks (occupiedLinks A)) ∘
-        (fun U (e : occupiedLinks A)=>U e) := by
+/-- The product of occupied factors depends on exactly the indicated
+link support (possibly a nonminimal support). -/
+theorem dependsOn_occupiedProduct (β : ℂ) (A : Finset (Plaquette4D L)) :
+    DependsOn (occupiedProduct (N:=N) β A) (occupiedLinks A : Set (Link4D L)) :=
+  fun _ _ h=>occupiedProduct_eq_of_agreement β A h
+
+private theorem linkLocal_restrict (f : GaugeConfig N L→ℂ) (S : Finset (Link4D L))
+    (hf : DependsOn f (S : Set (Link4D L))) :
+    f=(f ∘ extendLinks S) ∘ (fun U (e : S)=>U e) := by
   funext U
-  apply occupiedProduct_eq_of_agreement β A
+  apply hf
   intro e he
+  change e∈S at he
   simp [extendLinks,he]
 
-/-- Exact Haar factorization across occupied sets with genuinely
-disjoint link coordinates. The same full Wilson configuration space
-occurs in both activities. -/
-theorem occupiedActivity_union_of_disjoint (β : ℂ) (A B : Finset (Plaquette4D L))
-    (hAB : Disjoint A B) (hLinks : Disjoint (occupiedLinks A) (occupiedLinks B)) :
-    occupiedActivity N β (A∪B)=occupiedActivity N β A*occupiedActivity N β B := by
+/-- Independent native Haar coordinates factor continuous functions
+with disjoint actual link supports. This includes a marked local
+observable times its occupied-face factors. -/
+theorem integral_mul_linkLocal_eq {S T : Finset (Link4D L)} (hST : Disjoint S T)
+    {f g : GaugeConfig N L→ℂ} (hf : Continuous f) (hg : Continuous g)
+    (hfS : DependsOn f (S : Set (Link4D L))) (hgT : DependsOn g (T : Set (Link4D L))) :
+    (∫ U,f U*g U ∂configHaar N L)=(∫ U,f U ∂configHaar N L)*(∫ U,g U ∂configHaar N L) := by
   have hPi : iIndepFun (fun e (U : GaugeConfig N L)=>U e) (configHaar N L) := by
     unfold configHaar
     exact iIndepFun_pi (X:=fun _=>id) (fun _=>aemeasurable_id)
-  have hInd := hPi.indepFun_finset (occupiedLinks A) (occupiedLinks B) hLinks
-    (fun e=>measurable_pi_apply e)
-  have hInd' := hInd.comp (φ:=occupiedProduct (N:=N) β A ∘ extendLinks (occupiedLinks A))
-    (ψ:=occupiedProduct (N:=N) β B ∘ extendLinks (occupiedLinks B))
-    ((continuous_occupiedProduct (N:=N) β A).comp (continuous_extendLinks (N:=N) _)).measurable
-    ((continuous_occupiedProduct (N:=N) β B).comp (continuous_extendLinks (N:=N) _)).measurable
-  rw [←occupiedProduct_restrict β A,←occupiedProduct_restrict β B] at hInd'
-  have hInt := hInd'.integral_fun_mul_eq_mul_integral
-    (continuous_occupiedProduct (N:=N) β A).aestronglyMeasurable
-    (continuous_occupiedProduct (N:=N) β B).aestronglyMeasurable
+  have hInd := hPi.indepFun_finset S T hST (fun e=>measurable_pi_apply e)
+  have hInd' := hInd.comp (φ:=f ∘ extendLinks S) (ψ:=g ∘ extendLinks T)
+    ((hf.comp (continuous_extendLinks S)).measurable)
+    ((hg.comp (continuous_extendLinks T)).measurable)
+  rw [←linkLocal_restrict f S hfS,←linkLocal_restrict g T hgT] at hInd'
+  exact hInd'.integral_fun_mul_eq_mul_integral hf.aestronglyMeasurable hg.aestronglyMeasurable
+
+/-- Exact Haar factorization across occupied sets with genuinely
+disjoint link coordinates. -/
+theorem occupiedActivity_union_of_disjoint (β : ℂ) (A B : Finset (Plaquette4D L))
+    (hAB : Disjoint A B) (hLinks : Disjoint (occupiedLinks A) (occupiedLinks B)) :
+    occupiedActivity N β (A∪B)=occupiedActivity N β A*occupiedActivity N β B := by
+  have hInt := integral_mul_linkLocal_eq hLinks
+    (continuous_occupiedProduct (N:=N) β A) (continuous_occupiedProduct (N:=N) β B)
+    (dependsOn_occupiedProduct β A) (dependsOn_occupiedProduct β B)
   rw [occupiedActivity,occupiedActivity,occupiedActivity,←hInt]
   apply integral_congr_ae
   filter_upwards with U
   exact Finset.prod_union hAB
+
+/-- An actual Haar coefficient with a marked local observable. -/
+def occupiedSourceActivity (N : ℕ) (β : ℂ) (A : Finset (Plaquette4D L))
+    (f : GaugeConfig N L→ℂ) : ℂ :=
+  ∫ U,f U*occupiedProduct β A U ∂configHaar N L
+
+theorem occupiedSourceActivity_one (N : ℕ) (β : ℂ) (A : Finset (Plaquette4D L)) :
+    occupiedSourceActivity N β A (fun _=>1)=occupiedActivity N β A := by
+  simp [occupiedSourceActivity,occupiedActivity]
+
+theorem norm_occupiedSourceActivity_le (hN : 1≤N) (β : ℂ) (hβ : ‖β‖≤1/2)
+    (A : Finset (Plaquette4D L)) (f : GaugeConfig N L→ℂ)
+    (M : ℝ) (hM : 0≤M) (hf : ∀ U,‖f U‖≤M) :
+    ‖occupiedSourceActivity N β A f‖≤M*(4*‖β‖)^A.card := by
+  have hB : ∀ᵐ U ∂configHaar N L,‖f U*occupiedProduct β A U‖≤M*(4*‖β‖)^A.card :=
+    Filter.Eventually.of_forall fun U=>by
+      rw [norm_mul]
+      exact mul_le_mul (hf U) (norm_occupiedProduct_le hN β hβ A U) (norm_nonneg _) hM
+  simpa [occupiedSourceActivity,Measure.real] using norm_integral_le_of_norm_le_const hB
+
+/-- The actual unnormalized source expectation at complex coupling in
+the partial Wilson model. -/
+def complexWilsonNumerator (N : ℕ) (β : ℂ) (A : Finset (Plaquette4D L))
+    (f : GaugeConfig N L→ℂ) : ℂ :=
+  ∫ U,f U*(∏ p∈A,Complex.exp (-β*(plaquetteActionDefect U p:ℂ))) ∂configHaar N L
+
+theorem complexWilsonNumerator_eq_sum (β : ℂ) (A : Finset (Plaquette4D L))
+    {f : GaugeConfig N L→ℂ} (hf : Continuous f) :
+    complexWilsonNumerator N β A f=∑ B∈A.powerset,occupiedSourceActivity N β B f := by
+  rw [complexWilsonNumerator]
+  simp only [occupiedSourceActivity]
+  have hI (B : Finset (Plaquette4D L)) (_ : B∈A.powerset) :
+      Integrable (fun U=>f U*occupiedProduct β B U) (configHaar N L) :=
+    (hf.mul (continuous_occupiedProduct (N:=N) β B)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  rw [←integral_finsetSum A.powerset hI]
+  apply integral_congr_ae
+  filter_upwards with U
+  simp only [occupiedProduct]
+  rw [←Finset.mul_sum,←Finset.prod_one_add]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro p hp
+  simp [activePlaquette]
 
 /-- The exact complex Wilson partition with arbitrary occupied interaction
 domain and otherwise independent Haar links. At full domain and real
@@ -202,17 +252,19 @@ def complexWilsonPartition (N : ℕ) (β : ℂ) (A : Finset (Plaquette4D L)) : �
 
 theorem complexWilsonPartition_eq_sum (β : ℂ) (A : Finset (Plaquette4D L)) :
     complexWilsonPartition N β A=∑ B∈A.powerset,occupiedActivity N β B := by
-  rw [complexWilsonPartition]
-  simp only [occupiedActivity]
-  rw [←integral_finsetSum A.powerset (fun B _=>
-    (continuous_occupiedProduct (N:=N) β B).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
-  apply integral_congr_ae
-  filter_upwards with U
-  simp only [occupiedProduct]
-  rw [←Finset.prod_one_add]
-  apply Finset.prod_congr rfl
-  intro p hp
-  simp [activePlaquette]
+  have h := complexWilsonNumerator_eq_sum (N:=N) β A (f:=fun _=>1) continuous_const
+  simpa [complexWilsonNumerator,complexWilsonPartition,occupiedSourceActivity_one] using h
+
+/-- Pointwise equality with the native real Wilson Boltzmann factor. -/
+theorem complexWilsonProduct_real_univ (β : ℝ) (U : GaugeConfig N L) :
+    (∏ p : Plaquette4D L,Complex.exp (-(β:ℂ)*(plaquetteActionDefect U p:ℂ)))=
+      (boltzmannWeight β U:ℂ) := by
+  rw [←Complex.exp_sum]
+  rw [boltzmannWeight,Complex.ofReal_exp]
+  congr 1
+  simp [wilsonAction,plaquetteActionDefect,Complex.ofReal_neg,Complex.ofReal_mul,Complex.ofReal_sum,
+    Finset.sum_neg_distrib,neg_mul,Finset.mul_sum,mul_sub,Finset.sum_sub_distrib,Finset.sum_add_distrib,
+    nsmul_eq_mul,mul_comm] <;> ring
 
 theorem complexWilsonPartition_real_univ (β : ℝ) :
     complexWilsonPartition N (β:ℂ) (Finset.univ : Finset (Plaquette4D L))=
@@ -222,14 +274,7 @@ theorem complexWilsonPartition_real_univ (β : ℝ) :
     _=∫ U : GaugeConfig N L,(boltzmannWeight β U:ℂ) ∂configHaar N L := by
       apply integral_congr_ae
       filter_upwards with U
-      rw [←Complex.exp_sum]
-      change Complex.exp (∑ p : Plaquette4D L,-(β:ℂ)*(plaquetteActionDefect U p:ℂ))=
-        (boltzmannWeight β U:ℂ)
-      rw [boltzmannWeight,Complex.ofReal_exp]
-      congr 1
-      simp [wilsonAction,plaquetteActionDefect,Complex.ofReal_neg,Complex.ofReal_mul,
-        Complex.ofReal_sum,Finset.mul_sum,Finset.sum_neg_distrib,neg_mul]
-      simp [mul_sub,Finset.sum_sub_distrib,Finset.mul_sum,mul_comm]
+      exact complexWilsonProduct_real_univ β U
     _=_ := integral_ofReal
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPolymer

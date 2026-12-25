@@ -42,10 +42,12 @@ private theorem rootedWeight_nonneg (N : ℕ) (β : ℂ) (p : Plaquette4D L) (c 
     0≤rootedWeight N β p c :=
   Set.indicator_nonneg (fun _ _=>by positivity) _
 
-private theorem rootedWeight_bound {N : ℕ} (hN : 1≤N) (β : ℂ)
-    (hβ : ‖β‖≤strongCouplingRadius) (p : Plaquette4D L) :
-    Summable (rootedWeight N β p) ∧ ∑' c,rootedWeight N β p c≤1 := by
-  obtain ⟨hs,hm⟩ := touching_cluster_weighted_bound hN β hβ p
+private theorem rootedWeight_bound {N : ℕ} (β : ℂ) (aRate : ℝ)
+    (hk : KoteckyPreissCondition (incompatGraph (faceGraph L))
+      (fun P : FacePolymer L=>‖occupiedActivity N β P.val‖*Real.exp (P.val.card:ℝ))
+      (fun P=>aRate*(P.val.card:ℝ))) (p : Plaquette4D L) :
+    Summable (rootedWeight N β p) ∧ ∑' c,rootedWeight N β p c≤aRate := by
+  obtain ⟨hs,hm⟩ := touching_cluster_weighted_bound_of_condition β aRate hk p
   exact ⟨summable_subtype_iff_indicator.mp hs,by
     rw [rootedWeight,←_root_.tsum_subtype]
     exact hm⟩
@@ -67,13 +69,17 @@ private theorem summable_domain {N : ℕ} (hN : 1≤N) (β : ℂ)
 
 /-- The actual boundary deletion estimate, at any complex coupling in
 the common closed strong-coupling disk. -/
-theorem norm_log_sub_log_le_deleted {N : ℕ} (hN : 1≤N) (β : ℂ)
-    (hβ : ‖β‖≤strongCouplingRadius) {A B : Finset (Plaquette4D L)} (hAB : A⊆B) :
-    ‖wilsonClusterLog N β B-wilsonClusterLog N β A‖≤((B\A).card:ℝ) := by
+theorem norm_log_sub_log_le_deleted_of_condition {N : ℕ} (hN : 1≤N) (β : ℂ)
+    (hβ : ‖β‖≤strongCouplingRadius) (aRate : ℝ)
+    (hk : KoteckyPreissCondition (incompatGraph (faceGraph L))
+      (fun P : FacePolymer L=>‖occupiedActivity N β P.val‖*Real.exp (P.val.card:ℝ))
+      (fun P=>aRate*(P.val.card:ℝ)))
+    {A B : Finset (Plaquette4D L)} (hAB : A⊆B) :
+    ‖wilsonClusterLog N β B-wilsonClusterLog N β A‖≤aRate*((B\A).card:ℝ) := by
   classical
   let D := B\A
-  have hs (p : Plaquette4D L) := (rootedWeight_bound hN β hβ p).1
-  have hb (p : Plaquette4D L) := (rootedWeight_bound hN β hβ p).2
+  have hs (p : Plaquette4D L) := (rootedWeight_bound β aRate hk p).1
+  have hb (p : Plaquette4D L) := (rootedWeight_bound β aRate hk p).2
   have hsum : Summable (fun c=>∑ p∈D,rootedWeight N β p c) :=
     summable_sum fun p _=>hs p
   have heq (Q : Finset (Plaquette4D L)) :
@@ -96,7 +102,14 @@ theorem norm_log_sub_log_le_deleted {N : ℕ} (hN : 1≤N) (β : ℂ)
         (fun hA=>hB (logDomain_mono hAB hA)),sub_self,norm_zero]
       exact hnonneg
   · rw [Summable.tsum_finsetSum fun p _=>hs p]
-    simpa [D] using Finset.sum_le_sum (s:=D) (fun p _=>hb p)
+    simpa [D,nsmul_eq_mul,mul_comm] using Finset.sum_le_sum (s:=D) (fun p _=>hb p)
+
+/-- The original common-disk boundary deletion bound. -/
+theorem norm_log_sub_log_le_deleted {N : ℕ} (hN : 1≤N) (β : ℂ)
+    (hβ : ‖β‖≤strongCouplingRadius) {A B : Finset (Plaquette4D L)} (hAB : A⊆B) :
+    ‖wilsonClusterLog N β B-wilsonClusterLog N β A‖≤((B\A).card:ℝ) := by
+  simpa only [one_mul] using norm_log_sub_log_le_deleted_of_condition hN β hβ 1
+    (by simpa only [one_mul] using wilson_weighted_kp_condition (L:=L) hN β hβ) hAB
 
 /-- The normalized analytic branch has its free-coupling value zero. -/
 theorem wilsonClusterLog_zero (N : ℕ) (A : Finset (Plaquette4D L)) :
