@@ -97,7 +97,7 @@ theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ
   change sphericalWhittaker v α ψ hψ.smoothGeneric (d * (schubertRepresentative v I c).val) = _
   rw [he,sphericalWhittaker_left,hu',Units.val_one,one_mul]
 
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 800000 in
 theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
     ((residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card) *
@@ -131,7 +131,10 @@ theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     have ha : πG x w.val = πG y w.val :=
       sphericalAction_eq_of_coset_eq (n := n) (V := UnramifiedPrincipalSeriesSpace v α)
         v πG w (x := x) (y := y) eq
-    exact (hL x).symm.trans ((congrArg (fun z : UnramifiedPrincipalSeriesSpace v α => l z) ha).trans (hL y))
+    calc
+      W (d*x) = l (πG x w.val) := (hL x).symm
+      _ = l (πG y w.val) := congrArg l ha
+      _ = W (d*y) := hL y
   have hq : Fintype.card (Local.res Fv) = v.asIdeal.absNorm := by
     exact Nat.card_eq_fintype_card.symm.trans v.card_res
   change t * W d = _
