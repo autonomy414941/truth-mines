@@ -68,7 +68,7 @@ one for every field.
 ## Standard references
 
 - R. Sharifi, *Group and Galois Cohomology*, Chapter 2,
-  [Theorem 2.4.5](https://www.math.ucla.edu/~sharifi/notes/groupcoh-ch02.html#theorem-2-4-5):
+  [Theorem 2.4.5](https://www.math.ucla.edu/~sharifi/notes/groupcoh-ch02.html):
   higher-degree additive Hilbert 90. The semilinear weighted contraction
   above is a proof using the trace, rather than normal-basis freeness.
 - Stacks Project, [Section 59.63 (0A3J)](https://stacks.math.columbia.edu/tag/0A3J),
