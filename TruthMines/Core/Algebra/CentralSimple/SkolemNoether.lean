@@ -5,6 +5,7 @@ public import TruthMines.Core.Algebra.CentralSimple.SimpleArtinianModules
 public import TruthMines.Core.Algebra.CentralSimple.EmbeddingBimodule
 public import TruthMines.Core.Algebra.CentralSimple.TensorSimple
 public import Mathlib.RingTheory.SimpleRing.Congr
+public import Mathlib.Algebra.Central.Basic
 
 /-!
 # The Skolem–Noether conjugacy argument
@@ -45,5 +46,32 @@ theorem exists_unit_conj_of_opposite_enveloping_surjective
   obtain ⟨e⟩ := simpleArtinian_exists_linearEquiv_of_finrank_eq
     K E (EmbeddingBimodule f) (EmbeddingBimodule g) hdim
   exact exists_unit_conj_of_embeddingBimodule_equiv f g e
+
+omit [FiniteDimensional K A] in
+/-- Two units implementing the same conjugation on a central algebra
+differ by multiplication by a nonzero scalar. -/
+theorem conjugatingUnit_eq_scalar_mul [Algebra.IsCentral K A]
+    (u v : Aˣ)
+    (h : ∀ a : A, (u : A) * a * (↑u⁻¹ : A) = (v : A) * a * (↑v⁻¹ : A)) :
+    ∃ k : K, k ≠ 0 ∧ (u : A) = algebraMap K A k * (v : A) := by
+  let w : A := (↑v⁻¹ : A) * (u : A)
+  have hc : w ∈ Subalgebra.center K A := by
+    apply (Subalgebra.mem_center_iff).2
+    intro a
+    have hh := congrArg (fun z : A => (↑v⁻¹ : A) * z * (u : A)) (h a)
+    simp only [mul_assoc, Units.inv_mul, mul_one] at hh
+    simpa [w, mul_assoc] using hh.symm
+  have hw : w ∈ (⊥ : Subalgebra K A) := Algebra.IsCentral.out hc
+  change w ∈ Set.range (algebraMap K A) at hw
+  obtain ⟨k,hk⟩ := hw
+  have hkn : k ≠ 0 := by
+    intro hz
+    have hz' : w = 0 := by simpa [hz] using hk.symm
+    exact (Units.ne_zero (v⁻¹ * u)) hz'
+  refine ⟨k,hkn,?_⟩
+  calc
+    (u : A) = (v : A) * w := by simp [w]
+    _ = (v : A) * algebraMap K A k := by rw [hk]
+    _ = algebraMap K A k * (v : A) := (Algebra.commutes k (v : A)).symm
 
 end TruthMines.Core.Algebra.CentralSimple
