@@ -552,3 +552,25 @@ The closed immersion `P(F) → P(E)` is formed from the actual epimorphism. For 
 ## Chern character on rational Chow groups
 
 For finite locally free sheaves of specified constant ranks on a separated finite-type scheme over any field, [HomogeneousChowCharacter](HomogeneousChowCharacter.lean) proves exact-sequence additivity (`chowCharacterAt_shortExact`) and tensor multiplicativity (`chowCharacterAt_tensor`) on ordinary rational Chow homology in every integer dimension. These are the Chow-homological statements of [Stacks, §42.45, Lemmas 2–3](https://stacks.math.columbia.edu/tag/02UM). The tensor is the actual sheaf tensor product; neither a global decomposition nor smoothness or reducedness is assumed. A simultaneous flag tower detects equality after pullback. [NewtonTensorDescent](NewtonTensorDescent.lean) first proves the binomial tensor formula integrally, before division by factorials; [RationalChowCharacter](RationalChowCharacter.lean) packages the normalized components as a series. [ChowCharacterNormalization](ChowCharacterNormalization.lean) gives the signed Newton recurrence, identifies the first two integral numerators with c₁ and c₁²−2c₂, and gives `chowNewtonAt_tensor` directly on the integral groups including torsion, and [ChowCharacterFunctoriality](ChowCharacterFunctoriality.lean) gives proper pushforward and flat pullback of pure relative dimension on the individual rational groups. This does not assert a comparison with Hochschild homology, a general bivariant Chow theory, or Riemann–Roch.
+
+## Top Chern class of the zero scheme of a section
+
+[TopChernExpectedZeros](TopChernExpectedZeros.lean) proves the integral Chow
+homology form over a field of [Stacks, Lemma 42.44.1 (0FA9)](https://stacks.math.columbia.edu/tag/0FA9).
+On a separated finite-type test scheme of dimension at most n, a section
+of a rank-r bundle with zeros of dimension at most n−r computes the top
+Chern operation on the n-dimensional fundamental cycle. The regular-sequence
+condition is imposed only at generic points of the zero scheme of dimension
+n−r. Lower-dimensional components, nilpotents, and characteristic are not
+excluded. The result in the individual Chow group is
+`chowChern_of_section_zeros`; the test morphism need not be flat. The zero
+ideal is the image of evaluation by the dual, and its scheme-theoretic
+formation commutes with arbitrary base change.
+
+[VectorZeroSelfIntersection](VectorZeroSelfIntersection.lean) also gives
+`VectorTotalSpace.zeroSection_selfIntersection` on every integral Chow
+class and in every rank, including zero. Because the convention is
+V(E) = Spec Sym(E), the normal fiber is dual to E, and the inverse
+homotopy applied to the zero-section pushforward acts by (−1)ʳ cᵣ(E).
+No general excess-intersection theorem or arbitrary-base bivariant
+theory is asserted.
