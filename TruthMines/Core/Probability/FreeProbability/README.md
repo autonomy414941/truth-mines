@@ -162,3 +162,45 @@ two free families, in arbitrary order and at every positive order.
 
 These are the classical combinatorial multiplication formulas, without
 an analytic S-transform convergence claim or a new external result.
+
+## Independent Gaussian unitary ensembles
+
+**Primary references:** J. A. Mingo and R. Speicher, *Free Probability
+and Random Matrices* (Springer, 2017),
+[authors' edition](https://rolandspeicher.com/wp-content/uploads/2019/02/mingo-speicher.pdf),
+Chapter 1, Lemma 1.9 (the full colored noncrossing pairing limit), Chapter 4,
+§4.1, equation (4.2) (joint convergence to free semicircular elements), and
+Chapter 5, Remark 19 (the summable normalized covariance argument for almost
+sure convergence). The matrix model is the actual Hermitian symmetrization
+of a standard complex Ginibre matrix, scaled by (1/\sqrt{N}): equivalently
+((Z+Z^*)/\sqrt{2N}) for independent variance-one complex Gaussian entries.
+This is the usual GUE construction, also described in the Gaussian unitary
+ensemble discussion of [arXiv:2011.02994](https://arxiv.org/abs/2011.02994).
+Different colors have independent Gaussian coordinates. The diagonal
+variance is (1/N) and the off-diagonal real and imaginary component
+variances are (1/(2N)).
+
+* `GaussianWick.gaussian_wick` proves the full Gaussian pairing formula for
+  arbitrary ordinary homogeneous linear combinations of the independent
+  coordinates and their conjugates. The expectation is the genuine
+  Bochner integral of the evaluated polynomial.
+* `GaussianWick.cycle_card_eq_iff_nc` is the exact extremal cycle-count
+  characterization of noncrossing pairings, using actual permutation
+  cycle quotients, the adopted Kreweras complement, and an actual finite
+  graph tree/bridge argument.
+* `GaussianWick.expectation_permTrace` is the exact finite-rank formula
+  for all permutation trace networks, with ordinary matrix entries, all
+  colors, and all pairings; `gueWordTrace_expected_limit` and
+  `gueLaw_expected_limit` prove the colored free semicircular limit of
+  every normalized word, including the empty word.
+* `permTrace_covariance_connected` identifies the exact two-trace covariance
+  with pairings having a connection between traces. `normalized_trace_variance_bound`
+  proves the full complex-centered squared norm variance is at most the
+  number of pairings of the doubled word divided by (N^2).
+* `gue_asymptotic_freeness_almostSure` proves simultaneously for every
+  word length and every color word the almost-sure convergence of normalized
+  traces, for any coupling across ranks with the actual GUE family law at
+  each rank. No rank-to-rank independence or operator-norm bound is assumed.
+
+This is the classical joint moment and almost sure asymptotic freeness
+theorem, not strong operator-norm convergence or a novel result.
