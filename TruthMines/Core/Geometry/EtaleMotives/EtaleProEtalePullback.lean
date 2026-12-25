@@ -151,9 +151,6 @@ def constLiftIso : (liftEtale X).obj (constEtaleLower X) ≅ constEtaleUpper X :
     (constantSheaf X.smallEtaleTopology Ab.{u+1}).mapIso doubledLiftIso
 
 
-abbrev terminalEtale (X : Scheme.{u}) : X.Etale := Scheme.Etale.mk (𝟙 X)
-def isTerminalEtale (X : Scheme.{u}) : IsTerminal (terminalEtale X) :=
-  MorphismProperty.Over.mkIdTerminal (@Etale : MorphismProperty Scheme.{u}) X
 abbrev etaleSectionsUpper (X : Scheme.{u}) : Sheaf X.smallEtaleTopology Ab.{u+1} ⥤ Ab.{u+1} :=
   (sheafSections X.smallEtaleTopology Ab.{u+1}).obj (op (terminalEtale X))
 abbrev etaleConstAdj (X : Scheme.{u}) :

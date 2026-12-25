@@ -38,8 +38,10 @@ The relevant statements are in the namespace
 The finite Chern construction and representability of roots are the
 classical Kummer theory of [Stacks 59.28](https://stacks.math.columbia.edu/tag/03PK)
 and its reference to Groupoids, Example 39.5.2. The common Picard
-identification is the geometric Hilbert 90 theorem of
-[Stacks 59.24.1](https://stacks.math.columbia.edu/tag/03P7).
+identification uses geometric Hilbert 90 for the étale topology
+([Stacks 59.24.1](https://stacks.math.columbia.edu/tag/03P7)) and the
+native pro-étale identification already established in
+[ProEtalePicardH1.lean](ProEtalePicardH1.lean).
 
 This package does not claim the general inverse-image formula for
 arbitrary sheaves in 61.19.1, the derived direct-image theorem in
