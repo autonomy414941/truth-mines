@@ -21,7 +21,7 @@ universe u
 set_option backward.isDefEq.respectTransparency false
 variable {X Y Z : Scheme.{u}} [IsIntegral X] [IsIntegral Y] [IsIntegral Z]
 
-private theorem fraction_pull_comp (f : X ⟶ Y) (g : Y ⟶ Z)
+theorem fraction_pull_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : f (genericPoint X) = genericPoint Y) (hg : g (genericPoint Y) = genericPoint Z) :
     functionFieldMapOfGeneric (f ≫ g) (by simpa [Scheme.Hom.comp_apply,hf] using hg) =
       functionFieldMapOfGeneric g hg ≫ functionFieldMapOfGeneric f hf := by
@@ -37,7 +37,7 @@ private theorem fraction_pull_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     Scheme.Hom.stalkMap_comp]
   rfl
 
-private theorem field_map_congr {f g : X ⟶ Y} (h : f = g)
+theorem field_map_congr {f g : X ⟶ Y} (h : f = g)
     (hf : f (genericPoint X) = genericPoint Y) (hg : g (genericPoint X) = genericPoint Y) :
     functionFieldMapOfGeneric f hf = functionFieldMapOfGeneric g hg := by subst g; rfl
 

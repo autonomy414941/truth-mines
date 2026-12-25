@@ -160,4 +160,16 @@ def chartEquiv (b : Bool) : Chart K b ≃+* K[X] :=
 @[simp] theorem chartEquiv_coord (b : Bool) : chartEquiv K b (coord K b) = Polynomial.X :=
   dehom_coord K b
 
+@[simp] theorem chartEquiv_scalar (b : Bool) (a : K) :
+    chartEquiv K b (fromZeroRingHom (grading K) _ (scalarZero K a)) = Polynomial.C a := by
+  change dehom K b _ = _
+  let h := MvPolynomial.isHomogeneous_X K b
+  have he : fromZeroRingHom (grading K) _ (scalarZero K a) =
+      Away.mk (grading K) h 0 (MvPolynomial.C a) (by simp) := by
+    apply HomogeneousLocalization.val_injective
+    apply congrArg (fun d : Submonoid.powers (variableAt K b) ↦ Localization.mk (MvPolynomial.C a) d)
+    exact Subtype.ext (pow_zero _).symm
+  rw [he,dehom_mk]
+  simp [binaryEval]
+
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine

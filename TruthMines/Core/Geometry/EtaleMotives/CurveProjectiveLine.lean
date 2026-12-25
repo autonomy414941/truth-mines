@@ -105,4 +105,19 @@ private theorem line_irreducible : IrreducibleSpace (lineScheme K) := by
 instance : IsIntegral (lineScheme K) := (isIntegral_iff_irreducibleSpace_and_isReduced _).mpr
   ⟨line_irreducible K,line_reduced K⟩
 
+theorem chartMap_eq_away (b : Bool) : chartMap K b =
+    (chartIso K b).hom ≫ Proj.awayι (grading K) _ (MvPolynomial.isHomogeneous_X K b) zero_lt_one := by
+  simp only [chartMap,openChartIso,Iso.trans_inv,Iso.symm_inv,Category.assoc,Proj.awayι]
+
+theorem chartMap_toBase (b : Bool) : chartMap K b ≫ toBase K =
+    Spec.map (CommRingCat.ofHom (Polynomial.C : K →+* K[X])) := by
+  rw [chartMap_eq_away,toBase,Category.assoc,Proj.awayι_toSpecZero_assoc (grading K) (variableAt K b)
+    (MvPolynomial.isHomogeneous_X K b) zero_lt_one]
+  change Spec.map (CommRingCat.ofHom (chartEquiv K b).toRingHom) ≫ _ = _
+  simp only [← Spec.map_comp,← CommRingCat.ofHom_comp]
+  apply congrArg (fun h : K →+* K[X] ↦ Spec.map (CommRingCat.ofHom h))
+  apply RingHom.ext
+  intro a
+  exact chartEquiv_scalar K b a
+
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
