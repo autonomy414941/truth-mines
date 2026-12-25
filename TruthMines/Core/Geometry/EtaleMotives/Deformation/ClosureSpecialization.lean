@@ -66,7 +66,7 @@ private theorem pointCut_eq_closure :
   rfl
 
 omit y in
-private theorem transferRestrict (z : AlgebraicCycle T ℤ) :
+private theorem coneTimeZero_transferRestrict (z : AlgebraicCycle T ℤ) :
     cycleExtend (X := D) (Y := C) ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩
       (cycleRestrict ⟨(ι),(ι).isClosedEmbedding.injective⟩ z) =
     cycleRestrict ⟨(i),(i).isClosedEmbedding.injective⟩ z := by
@@ -75,6 +75,25 @@ private theorem transferRestrict (z : AlgebraicCycle T ℤ) :
   rw [show cycleExtend _ _ ((e).inv d) = _ from cycleExtend_apply_image (X := D) (Y := C)
     ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩ (cycleRestrict ⟨(ι),(ι).isClosedEmbedding.injective⟩ z) d]
   exact congrArg (fun f : D ⟶ T ↦ z (f d)) (coneTimeZeroIso_inv_fac I).symm
+
+omit y in
+theorem timeCycleCap_mk_cycle (Δ : CycleDimensionFunction T) (n : ℤ) (d : degreeCycles Δ (n+1)) :
+    ∃ h : cycleRestrict ⟨(i),(i).isClosedEmbedding.injective⟩
+      (SingularTame.scalarCut (t) d.val) ∈ degreeCycles (Δ.onClosed (i)) n,
+    timeCycleCap I Δ n d = QuotientAddGroup.mk (⟨_,h⟩ : degreeCycles (Δ.onClosed (i)) n) := by
+  let z := restrictGraded (Δ.onClosed (ι)) Δ n ⟨(ι),(ι).isClosedEmbedding.injective⟩
+    (fun _ ↦ rfl) (SingularTame.gradedScalarCut (t) Δ n d)
+  let c := extendGraded (Δ.onClosed (ι)) (Δ.onClosed (i)) n ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩
+    (fun x ↦ congrArg (fun f : D ⟶ T ↦ (Δ).dim (f x)) (coneTimeZeroIso_inv_fac I)) z
+  have he : c.val = cycleRestrict ⟨(i),(i).isClosedEmbedding.injective⟩
+      (SingularTame.scalarCut (t) d.val) :=
+    coneTimeZero_transferRestrict I _
+  have hc := c.prop
+  rw [he] at hc
+  refine ⟨hc,?_⟩
+  change toConeChow I Δ n (zeroSupportCycleCap (hO) (v) Δ n d) = _
+  rw [SingularTame.scalarSupportCap_representation]
+  exact congrArg (QuotientAddGroup.mk' _) (Subtype.ext he)
 
 /-- On every integral generator of the punctured family, the integral Chow map
 is the cycle of the entire scheme-theoretic zero locus on the irreducible
@@ -89,17 +108,12 @@ theorem productChowSpecialization_point (δ : CycleDimensionFunction T) (n : ℤ
   let d := extendGraded (δ.onOpen (j)) δ (n+1) ⟨(j),(j).isOpenEmbedding.injective⟩ (fun _ ↦ rfl)
     ⟨pointBasisOne (G) y,pointBasisOne_mem_degree _ _ _ hy⟩
   have hd : d.val = pointBasisOne T ((j) y) := cycleExtend_pointBasisOne _ y
-  let z := restrictGraded (δ.onClosed (ι)) δ n ⟨(ι),(ι).isClosedEmbedding.injective⟩ (fun _ ↦ rfl)
-    (SingularTame.gradedScalarCut (t) δ n d)
-  let c := extendGraded (δ.onClosed (ι)) (δ.onClosed (i)) n ⟨(e).inv,(e).inv.isClosedEmbedding.injective⟩
-    (fun x ↦ congrArg (fun f : D ⟶ T ↦ δ.dim (f x)) (coneTimeZeroIso_inv_fac I)) z
-  have he : c.val = closureTimeCycle base I y := by
-    change cycleExtend _ (cycleRestrict _ (SingularTame.scalarCut (t) d.val)) = _
-    rw [hd,transferRestrict I,pointCut_eq_closure]; rfl
-  refine ⟨he ▸ c.prop,?_⟩
+  obtain ⟨hr,hv⟩ := timeCycleCap_mk_cycle I δ n d
+  have he : cycleRestrict ⟨(i),(i).isClosedEmbedding.injective⟩
+      (SingularTame.scalarCut (t) d.val) = closureTimeCycle base I y := by
+    rw [hd,pointCut_eq_closure]; rfl
+  refine ⟨he ▸ hr,?_⟩
   rw [productChowSpecialization_mk]
-  change toConeChow I δ n (zeroSupportCycleCap (hO) (v) δ n d) = _
-  rw [SingularTame.scalarSupportCap_representation]
-  exact congrArg (QuotientAddGroup.mk' _) (Subtype.ext he)
+  exact hv.trans (congrArg (QuotientAddGroup.mk' _) (Subtype.ext he))
 
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
