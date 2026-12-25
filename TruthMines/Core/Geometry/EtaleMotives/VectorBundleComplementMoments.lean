@@ -70,9 +70,11 @@ theorem complement_pull_injective (n : ℕ) (i : D ⟶ T) [IsClosedImmersion i]
     (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [IsSeparated s]
     {M : T.Modules} (hM : IsRankOneSchemeModule M) (hT : IsPolarizedBundle (n+1) k π s M)
     (hD : IsPolarizedBundle n k (i ≫ π) s ((Scheme.Modules.pullback i).obj M))
-    (rT : FibersOfPureDimension π (n+1)) (rD : FibersOfPureDimension (i ≫ π) n) :
-    Function.Injective ((Graded.restrict j (π ≫ s) (j ≫ π ≫ s) rfl).comp
+    (rT : FibersOfPureDimension π (n+1)) (rD : FibersOfPureDimension (i ≫ π) n)
+    (v : V ⟶ Spec (.of k)) [LocallyOfFiniteType v] (ev : j ≫ π ≫ s = v) :
+    Function.Injective ((Graded.restrict j (π ≫ s) v ev).comp
       (Graded.pull π s (π ≫ s) rfl rT)) := by
+  subst v
   intro x y hxy
   apply sub_eq_zero.mp
   have h0 : Graded.restrict j (π ≫ s) (j ≫ π ≫ s) rfl (Graded.pull π s (π ≫ s) rfl rT (x-y)) = 0 := by

@@ -48,7 +48,7 @@ theorem augmented_hasLocalFrames (he : HasLocalFrames E d) :
   exact ⟨U,hx,⟨augmentFrame E d b⟩⟩
 
 /-- Framed affine opens of E form a common basis for E and E ⊕ O. -/
-def augmentOpen (U : FramedAffine E d) : FramedAffine (augmented E) (d+1) :=
+abbrev augmentOpen (U : FramedAffine E d) : FramedAffine (augmented E) (d+1) :=
   ⟨U.val,by obtain ⟨W,h,⟨e⟩⟩ := U.property; exact ⟨W,h,⟨augmentFrame E d e⟩⟩⟩
 
 /-- The sections of the actual augmented sheaf split as vectors and scalars. -/
