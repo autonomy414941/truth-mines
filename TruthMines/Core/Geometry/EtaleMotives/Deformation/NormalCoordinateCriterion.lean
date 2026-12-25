@@ -20,39 +20,49 @@ local notation "A" => SymmetricAlgebra B V
 def symmetricCoordinates : MvPolynomial σ B →ₐ[B] A :=
   MvPolynomial.aeval (fun i ↦ SymmetricAlgebra.ι B V (I.toCotangent (v i)))
 
-theorem symmetricCoordinates_surjective (hv : Ideal.span (Set.range fun i ↦ (v i).val) = I) :
-    Function.Surjective (symmetricCoordinates I v) := by
-  let P := (symmetricCoordinates I v).range
-  have hgen (z : R) (hz : z ∈ Ideal.span (Set.range fun i ↦ (v i).val)) :
-      ∀ (hI : z ∈ I), SymmetricAlgebra.ι B V (I.toCotangent ⟨z,hI⟩) ∈ P := by
-    induction hz using Submodule.span_induction with
+theorem cotangent_span_of_generators (hv : Ideal.span (Set.range fun i ↦ (v i).val) = I) :
+    Submodule.span B (Set.range fun i ↦ I.toCotangent (v i)) = ⊤ := by
+  apply top_unique
+  intro m _
+  obtain ⟨z,rfl⟩ := I.toCotangent_surjective m
+  let W := Submodule.span B (Set.range fun i ↦ I.toCotangent (v i))
+  have hgen (r : R) (hr : r ∈ Ideal.span (Set.range fun i ↦ (v i).val)) :
+      ∀ (hi : r ∈ I), I.toCotangent ⟨r,hi⟩ ∈ W := by
+    induction hr using Submodule.span_induction with
     | mem a ha =>
       obtain ⟨i,rfl⟩ := ha
-      exact fun _ ↦ ⟨MvPolynomial.X i,MvPolynomial.aeval_X _ _⟩
+      exact fun _ ↦ Submodule.subset_span ⟨i,rfl⟩
     | zero =>
-      intro hz
-      change SymmetricAlgebra.ι B V (I.toCotangent 0) ∈ P
-      rw [map_zero,map_zero]; exact P.zero_mem
-    | add a b ha hb h₁ h₂ =>
+      intro _
+      change I.toCotangent 0 ∈ W
+      rw [map_zero]; exact W.zero_mem
+    | add a b ha hb ih₁ ih₂ =>
       intro _
       have ha' : a ∈ I := hv ▸ ha
       have hb' : b ∈ I := hv ▸ hb
-      change SymmetricAlgebra.ι B V (I.toCotangent (⟨a,ha'⟩ + ⟨b,hb'⟩)) ∈ P
-      simp only [map_add]
-      exact P.add_mem (h₁ ha') (h₂ hb')
+      change I.toCotangent (⟨a,ha'⟩ + ⟨b,hb'⟩) ∈ W
+      rw [map_add]; exact W.add_mem (ih₁ _) (ih₂ _)
     | smul r a ha ih =>
       intro _
       have ha' : a ∈ I := hv ▸ ha
-      change SymmetricAlgebra.ι B V (I.toCotangent (r • (⟨a,ha'⟩ : I))) ∈ P
-      rw [map_smul,← IsScalarTower.algebraMap_smul B r, map_smul]
-      exact P.smul_mem (ih ha') _
+      change I.toCotangent (r • (⟨a,ha'⟩ : I)) ∈ W
+      rw [map_smul,← IsScalarTower.algebraMap_smul B r]
+      exact W.smul_mem _ (ih ha')
+  exact hgen z.val (hv.symm ▸ z.property) z.property
+
+theorem symmetricCoordinates_surjective (hv : Ideal.span (Set.range fun i ↦ (v i).val) = I) :
+    Function.Surjective (symmetricCoordinates I v) := by
+  let P := (symmetricCoordinates I v).range
+  let W := P.toSubmodule.comap (SymmetricAlgebra.ι B V)
+  have hW : Submodule.span B (Set.range fun i ↦ I.toCotangent (v i)) ≤ W :=
+    Submodule.span_le.mpr (fun _ ⟨i,hi⟩ ↦ hi ▸ (show SymmetricAlgebra.ι B V (I.toCotangent (v i)) ∈ P from
+      ⟨MvPolynomial.X i,MvPolynomial.aeval_X _ _⟩))
+  rw [cotangent_span_of_generators I v hv] at hW
   intro z
   change z ∈ P
   induction z using SymmetricAlgebra.induction with
   | algebraMap b => exact P.algebraMap_mem b
-  | ι m =>
-    obtain ⟨z,rfl⟩ := I.toCotangent_surjective m
-    exact hgen z.val (hv.symm ▸ z.property) z.property
+  | ι m => exact hW (show m ∈ (⊤ : Submodule B V) from trivial)
   | add a b ha hb => exact P.add_mem ha hb
   | mul a b ha hb => exact P.mul_mem ha hb
 
