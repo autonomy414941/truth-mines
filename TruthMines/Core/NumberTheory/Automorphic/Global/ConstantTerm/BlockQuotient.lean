@@ -1,6 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.NumberTheory.Automorphic.Global.Reduction.BlockHaar
+public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm.BlockHaar
 
 @[expose] public section
 noncomputable section
@@ -240,6 +240,59 @@ theorem blockRationalDomain_integral
   have hmp := blockRationalDomain_preserving (K:=K) b hb
   rw [←hmp.integral_comp e.measurableEmbedding F]
   exact integral_prod_symm _ (hmp.integrable_comp_of_integrable hF)
+
+
+/-- A compact bound for the exact rational fundamental domain. -/
+theorem fundamentalDomain_subset_compact (r : Pattern n) :
+    ∃ S : Set (r.grp (Adele K)), IsCompact S ∧ fundamentalDomain r K ⊆ S := by
+  obtain ⟨S,hS,hs⟩ := (exists_compact_exact_adele_domain K).choose_spec.2.1
+  let e := homeomorphCoords r K
+  have hc : IsCompact (Set.pi Set.univ fun _ : Index r => S) := isCompact_univ_pi fun _ => hS
+  refine ⟨e ⁻¹' (Set.pi Set.univ fun _ : Index r => S), e.isCompact_preimage.mpr hc,?_⟩
+  exact fun u hu i hi => hs (hu i hi)
+
+/-- Transfer the disintegration to the existing exact rational domain of
+the full upper unipotent group for a rational-left-invariant function. -/
+theorem fundamentalDomain_block_integral
+    (F : (Pattern.full n).grp (Adele K)→ℂ)
+    (hinv : ∀ γ : rationalSubgroup (Pattern.full n) K,∀ u,F (γ • u)=F u)
+    (hF : IntegrableOn F (fundamentalDomain (Pattern.full n) K) (adelicHaar (Pattern.full n) K)) :
+    (∫ u in fundamentalDomain (Pattern.full n) K,F u ∂adelicHaar (Pattern.full n) K) =
+      ∫ w in fundamentalDomain (internalPattern b) K,
+        (∫ v in fundamentalDomain (Pattern.ofLT b) K,F (blockRadicalHomeomorph b hb (v,w))
+          ∂adelicHaar (Pattern.ofLT b) K) ∂adelicHaar (internalPattern b) K := by
+  let hD := isFundamentalDomain_fundamentalDomain (Pattern.full n) K
+  let hB := blockRationalDomain_fundamental (K:=K) b hb
+  rw [hD.setIntegral_eq hB hinv]
+  exact blockRationalDomain_integral b hb F ((hD.integrableOn_iff hB hinv).mp hF)
+
+include hb in
+/-- The normalized full unipotent constant term has the actual iterated
+standard parabolic radical/Levi quotient integral (Goldfeld--Jacquet §8,
+pp. 33--34). The full-rational-left invariance and continuity are explicit. -/
+theorem constantTerm_full_eq_iterated
+    {φ : AdelicGL n K→ℂ} (hc : Continuous φ)
+    (hφ : ∀ γ : (Pattern.full n).grp K,∀ h,φ (rationalGL n K γ.val*h)=φ h)
+    (g : AdelicGL n K) :
+    constantTerm (Pattern.full n) φ g =
+      ∫ w in fundamentalDomain (internalPattern b) K,
+        constantTerm (Pattern.ofLT b) φ (w.val*g) ∂adelicHaar (internalPattern b) K := by
+  let F (u : (Pattern.full n).grp (Adele K)) := φ (u.val*g)
+  have hinv : ∀ γ : rationalSubgroup (Pattern.full n) K,∀ u,F (γ • u)=F u := by
+    rintro ⟨_,⟨γ,rfl⟩⟩ u
+    change φ ((rationalGL n K γ.val*u.val)*g)=φ (u.val*g)
+    rw [mul_assoc,hφ]
+  obtain ⟨S,hS,hsub⟩ := fundamentalDomain_subset_compact (K:=K) (Pattern.full n)
+  have hF : IntegrableOn F (fundamentalDomain (Pattern.full n) K) (adelicHaar (Pattern.full n) K) :=
+    ((hc.comp (continuous_subtype_val.mul continuous_const)).continuousOn.integrableOn_compact hS).mono_set hsub
+  change (∫ u in fundamentalDomain (Pattern.full n) K,F u ∂adelicHaar (Pattern.full n) K)=_
+  rw [fundamentalDomain_block_integral b hb F hinv hF]
+  apply integral_congr_ae
+  filter_upwards [] with w
+  apply integral_congr_ae
+  filter_upwards [] with v
+  change φ ((v.val*w.val)*g)=φ (v.val*(w.val*g))
+  rw [mul_assoc]
 
 
 end TruthMines.Core.NumberTheory.Automorphic.PatternUnipotent

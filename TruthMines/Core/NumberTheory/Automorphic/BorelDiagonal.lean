@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.NumberTheory.Automorphic.LocalGL
-public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
+public import TruthMines.Core.LinearAlgebra.GeneralLinear.Unitriangular
 public import Mathlib.Topology.Algebra.Group.Matrix
 
 /-! The classical diagonal projection of the standard upper Borel,
@@ -14,6 +14,16 @@ open TruthMines.Core.LinearAlgebra.GeneralLinear
 namespace TruthMines.Core.NumberTheory.Automorphic
 
 variable {F : Type*} [CommRing F] {n : ℕ}
+
+/-- The actual upper unitriangular group lies in the upper Borel. -/
+theorem mem_upperBorel_of_mem_unipotent (g : Gn n F)
+    (hg : g ∈ Gn.N n F) : g ∈ upperBorel (F := F) n := by
+  apply mem_upperBorel_of_triangular
+  intro i j hij
+  have he := (Gn.mem_N g).mp hg hij.le
+  change g.val i j = 0
+  simpa only [id_eq, Matrix.one_apply_ne hij.ne'] using he
+
 
 private theorem upperBorel_upper (b : upperBorel (F := F) n) {i j : Fin n}
     (h : j < i) : b.val i j = 0 :=
@@ -86,7 +96,7 @@ theorem upperBorelDiagonal_det (b : upperBorel (F:=F) n) :
   rw [map_prod]
   rfl
 
-theorem isClosed_upperBorel [TopologicalSpace F] [T2Space F] [IsTopologicalRing F] :
+theorem isClosed_upperBorel [TopologicalSpace F] [T1Space F] [IsTopologicalRing F] :
     IsClosed (upperBorel (F:=F) n : Set (Gn n F)) := by
   have he : (upperBorel (F:=F) n : Set (Gn n F)) =
       ⋂ ij : {ij : Fin n × Fin n // ij.2 < ij.1},{g | g.val ij.val.1 ij.val.2=0} := by
@@ -100,7 +110,7 @@ theorem isClosed_upperBorel [TopologicalSpace F] [T2Space F] [IsTopologicalRing 
       intro i j hij
       exact hg ⟨(i,j),hij⟩
   rw [he]
-  exact isClosed_iInter fun ij=>isClosed_eq (Units.continuous_val.matrix_elem ij.val.1 ij.val.2) continuous_const
+  exact isClosed_iInter fun ij=>isClosed_singleton.preimage (Units.continuous_val.matrix_elem ij.val.1 ij.val.2)
 
 theorem continuous_upperBorelDiagonal [TopologicalSpace F] [IsTopologicalRing F] :
     Continuous (upperBorelDiagonal (F:=F) n) := by

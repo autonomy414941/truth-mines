@@ -33,6 +33,12 @@ theorem continuous_torusModule : Continuous (torusModule n K) := by
 theorem isClosed_normOneTorus : IsClosed (normOneTorus n K : Set (Fin n→Idele K)) :=
   isClosed_eq continuous_torusModule continuous_const
 
+instance normOneTorus_locallyCompactSpace : LocallyCompactSpace (normOneTorus n K) :=
+  isClosed_normOneTorus.locallyCompactSpace
+
+instance normOneTorus_secondCountableTopology : SecondCountableTopology (normOneTorus n K) :=
+  Topology.IsEmbedding.subtypeVal.secondCountableTopology
+
 def normOneBorel (n : ℕ) (K : Type*) [Field K] [NumberField K] : Subgroup (normOneGL n K) :=
   (upperBorel (F:=Adele K) n).comap (normOneGL n K).subtype
 
@@ -56,14 +62,28 @@ local notation "N" => Pattern.grp (Pattern.full n) (Adele K)
 
 def borelForget (b : B) : upperBorel (F:=Adele K) n := ⟨b.val.val,b.property⟩
 
-def borelDiagonal (b : B) : D := ⟨fun i=>Idele.unitsEquiv.symm (upperBorelDiagonal n (borelForget b) i),by
-  have h := b.val.property
-  change determinantModulus n K b.val.val=1 at h
-  change torusModule n K _=1
-  change unitModule K (Gn.det b.val.val)=1 at h
-  rw [show Gn.det b.val.val=∏ i,upperBorelDiagonal n (borelForget b) i from upperBorelDiagonal_det (borelForget b),
-    map_prod] at h
-  exact h⟩
+def borelDiagonal : B →* D where
+  toFun b := ⟨fun i=>Idele.unitsEquiv.symm (upperBorelDiagonal n (borelForget b) i),by
+    have h := b.val.property
+    change determinantModulus n K b.val.val=1 at h
+    change torusModule n K _=1
+    change unitModule K (Gn.det b.val.val)=1 at h
+    rw [show Gn.det b.val.val=∏ i,upperBorelDiagonal n (borelForget b) i from upperBorelDiagonal_det (borelForget b),
+      map_prod] at h
+    exact h⟩
+  map_one' := by
+    apply Subtype.ext
+    funext i
+    change Idele.unitsEquiv.symm (upperBorelDiagonal n 1 i)=1
+    simp
+  map_mul' x y := by
+    apply Subtype.ext
+    funext i
+    change Idele.unitsEquiv.symm (upperBorelDiagonal n (borelForget (x*y)) i)=
+      Idele.unitsEquiv.symm (upperBorelDiagonal n (borelForget x) i)*
+      Idele.unitsEquiv.symm (upperBorelDiagonal n (borelForget y) i)
+    rw [show borelForget (x*y)=borelForget x*borelForget y from rfl,map_mul]
+    exact map_mul Idele.unitsEquiv.symm _ _
 
 theorem borelDiagonal_val (b : B) (i : Fin n) :
     Idele.toAdele ((borelDiagonal b).val i)=b.val.val i i := rfl
@@ -107,17 +127,12 @@ theorem unipotent_detModule (u : N) : determinantModulus n K u.val=1 := by
   change unitModule K (Gn.det u.val)=1
   rw [show Gn.det u.val=1 from Units.ext u.property.det,map_one]
 
-theorem unipotent_upperBorel (u : N) : u.val∈upperBorel (F:=Adele K) n := by
-  apply mem_upperBorel_of_triangular
-  intro i j hij
-  exact (u.property hij.not_gt).trans (Matrix.one_apply_ne hij.ne')
-
 def borelElement (t : D) (u : N) : B :=
   ⟨⟨u.val*ideleDiag t.val,by
     change determinantModulus n K _=1
     rw [map_mul,unipotent_detModule,one_mul,ideleDiag_detModulus]
     exact t.property⟩,
-    (upperBorel (F:=Adele K) n).mul_mem (unipotent_upperBorel u)
+    (upperBorel (F:=Adele K) n).mul_mem (mem_upperBorel_of_mem_unipotent u.val u.property)
       (by rw [ideleDiag,←diagonalInBorel_val];exact (diagonalInBorel _).property)⟩
 
 @[simp] theorem borelElement_val (t : D) (u : N) :

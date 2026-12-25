@@ -104,9 +104,9 @@ included.
 ## Full adelic Iwasawa Haar integration and standard unipotent disintegration
 
 Goldfeld–Jacquet, [*Automorphic Representations and L-functions for GL(n)*](https://www.math.columbia.edu/~goldfeld/LanglandsBookChapter.pdf#page=32),
-§5 (p. 22) and §8 (pp. 32–33), use the actual norm-one Iwasawa measure
+§5 (p. 22) and §8 (pp. 32–34), use the actual norm-one Iwasawa measure
 $du\,\delta(b)^{-1}db\,dk$ and the standard decomposition
-$N=N_\theta V_\theta$ into the Levi upper unipotent group and the unipotent radical.
+$N=N_\theta V_\theta$ into the Levi upper unipotent group and the unipotent radical. The equivalent radical-first chart $V_\theta N_\theta$ is used here.
 Both integration structures now use the existing adelic group and
 its actual Haar measures over every number field and positive rank.
 
@@ -122,7 +122,7 @@ its actual Haar measures over every number field and positive rank.
   It handles the real compact intersection, rather than claiming a
   unique Iwasawa product. Its integral forms are `iwasawa_integral`,
   `iwasawa_integrable`, and `iwasawa_lintegral`.
-* [BlockHaar](BlockHaar.lean) and [BlockQuotient](BlockQuotient.lean):
+* [BlockHaar](../ConstantTerm/BlockHaar.lean) and [BlockQuotient](../ConstantTerm/BlockQuotient.lean):
   `blockRadicalHomeomorph_preserving`,
   `blockRationalDomain_fundamental`, `blockRationalDomain_preserving`,
   `blockRationalDomain_integral` and `blockRationalDomain_lintegral`
@@ -132,12 +132,11 @@ its actual Haar measures over every number field and positive rank.
   the triangular shear in the root-entry coordinates has Jacobian one.
   The genuine rational domain has exactly one representative for each
   left orbit, and Tonelli and Fubini hold with the actual restricted
-  Haar measures. The algebraic decomposition is in
+  Haar measures, including the actual full normalized `constantTerm_full_eq_iterated` in the existing constant-term API. The algebraic decomposition is in
   [ParabolicBlocks](../../ParabolicBlocks.lean).
-* The common coordinate-dilation Jacobian and its Fourier change of
-  variables are in
-  [AdelicPoisson/CoordinateScale](../../GodementJacquet/AdelicPoisson/CoordinateScale.lean).
-  They use the established additive vector Haar measure, rather than a
+* The common coordinate-dilation Jacobian is in
+  [CyclicBaseChange/CoordinateScale](../CyclicBaseChange/CoordinateScale.lean).
+  It uses the established additive vector Haar measure, rather than a
   new normalization.
 
 These are unconditional measure and quotient integration statements.

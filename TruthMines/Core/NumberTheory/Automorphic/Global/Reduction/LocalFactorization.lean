@@ -105,7 +105,7 @@ theorem local_lineParabolic_factorization (n : ℕ) (v : Place K)
   exact ⟨b,k,hg,fun j=>hb.1 (Fin.castSucc_lt_last j),hk⟩
 
 /-- Assemble the actual local compact factors in the restricted product.
-The remaining adelic matrix has its last row on the last standard line. -/
+The remaining adelic matrix is in the actual upper Borel. -/
 theorem adelic_upperBorel_factorization (n : ℕ) (g : AdelicGL (n+1) K) :
     ∃ b k : AdelicGL (n+1) K, g=b*k ∧
       b∈upperBorel (F:=Adele K) (n+1) ∧ k∈adelicCompactGL (n+1) K := by

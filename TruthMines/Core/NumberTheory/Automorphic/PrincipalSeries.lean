@@ -32,14 +32,6 @@ open TruthMines.Core.NumberTheory.Arith
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-/-- The actual upper unitriangular group lies in the upper Borel. -/
-theorem mem_upperBorel_of_mem_unipotent (g : Gn n F)
-    (hg : g ∈ Gn.N n F) : g ∈ upperBorel (F := F) n := by
-  apply mem_upperBorel_of_triangular
-  intro i j hij
-  have he := (Gn.mem_N g).mp hg hij.le
-  change g.val i j = 0
-  simpa only [id_eq, Matrix.one_apply_ne hij.ne'] using he
 
 variable {K : Type*} [Field K] [NumberField K]
 

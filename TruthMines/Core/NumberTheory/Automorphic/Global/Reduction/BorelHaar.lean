@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Reduction.BorelCoordinates
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.CoordinateScale
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.CoordinateScale
 public import TruthMines.Core.MeasureTheory.FactorizationHaar
 
 @[expose] public section
@@ -14,6 +14,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Global
 open TruthMines.Core.NumberTheory.Automorphic.PatternUnipotent
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
+open TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 
@@ -176,7 +177,8 @@ theorem map_normOneBorelHaar_left (μD : Measure D) [μD.IsHaarMeasure] (b : B) 
   rfl
 
 set_option maxHeartbeats 800000 in
-theorem normOneBorelHaar_isHaar (μD : Measure D) [μD.IsHaarMeasure] [SigmaFinite μD] : (normOneBorelHaar (n:=n) (K:=K) μD).IsHaarMeasure := by
+theorem normOneBorelHaar_isHaar (μD : Measure D) [μD.IsHaarMeasure] : (normOneBorelHaar (n:=n) (K:=K) μD).IsHaarMeasure := by
+  let : SigmaFinite μD := IsHaarMeasure.sigmaFinite μD
   let e := normOneBorelHomeomorph (n:=n) (K:=K)
   let base := μD.prod μN
   let : base.IsOpenPosMeasure := by unfold base;infer_instance
