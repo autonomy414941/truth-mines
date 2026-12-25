@@ -23,10 +23,9 @@ on periodic Fourier sequences and on `PeriodicSobolev d s`, and proves:
 * **Finite-overlap orthogonality**: `dyadicSymbol_mul_eq_zero` (`|j - k| ≥ 2`),
   `freqBlockCLM_comp_eq_zero`, and the uniform square-sum equivalence
   `1 / 2 ≤ ∑' n : ℕ, (dyadicSymbol d ((n : ℤ) - 1) ξ) ^ 2 ≤ 1`.
-* **Sobolev-weight comparability** on dyadic supports (`sobolevWeight_ge_on_dyadicSymbol`,
-  `sobolevWeight_le_on_dyadicSymbol`), and sharp `L²` Bernstein inequalities
-  (`norm_partialDeriv_freqBlock_le`, `norm_freqBlock_le_sum_partialDeriv`,
-  `norm_toContinuousMap_freqBlock_le`).
+* **Sobolev-weight comparability** on dyadic supports (`sobolevWeight_bounds_on_dyadicSymbol`),
+  and `L²` Bernstein inequalities (`norm_partialDeriv_freqBlock_le`,
+  `norm_sq_freqBlock_le_sum_partialDeriv`, `norm_blockPoly_le_l2_bernstein`).
 * **Bony spectral localization**: exact annulus support of `S_{j-1} u · Δ_j v`
   (`dyadicSymbol_mul_low_mul_dyadic_eq_zero`) and exact ball support of `Δ_j u · Δ_k v` for
   `|j - k| ≤ 1` (`dyadicSymbol_remainder_eq_zero`).
@@ -1269,7 +1268,8 @@ theorem norm_sq_freqBlock_le_sum_partialDeriv {d : ℕ} (s : ℝ) {j : ℤ} (hj 
     rw [norm_torusFreq_eq] at hstep'
     linarith
 
-/-- Sharp `L² → L^∞` Bernstein inequality on a dyadic block `Δ_j f` (`j ≥ -1`):
+/-- `L² → L^∞` Bernstein inequality on a dyadic block `Δ_j f` (`j ≥ -1`) with sharp frequency scaling
+(constant from an enclosing cube cardinality bound):
 `‖Δ_j f‖_{L^∞} ≤ 7^(d / 2) * 2^(max j 0 * d / 2) * ‖Δ_j f‖_{L²}`. -/
 theorem norm_blockPoly_le_l2_bernstein {d : ℕ} {j : ℤ} (hj : -1 ≤ j)
     (c : (Fin d → ℤ) → ℂ) :

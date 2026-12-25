@@ -16,8 +16,8 @@ construction in `LittlewoodPaley`:
 1. **Exact dyadic isolation of powers of `2`**: for `k = Pi.single 0 (2 ^ (a + 1))` (`a : ℕ`,
    `d ≥ 1`), `dyadicSymbol d a (intFreq k) = 1` and `dyadicSymbol d j (intFreq k) = 0` for all
    `j ≠ a`.
-2. **Pure Fourier-mode Besov elements** (`modeBesov`) with positive norm, and a nonzero
-   `B^{d/2}_{2,1}(𝕋^d) ↪ C(𝕋^d)` witness (`modeBesov_zero_toContinuousMap_eq_one`).
+2. **Zero-mode Besov element** (`modeZeroBesov`) with positive norm, giving a nonzero
+   `B^{d/2}_{2,1}(𝕋^d) ↪ C(𝕋^d)` witness (`modeZeroBesov_toContinuousMap_eq_one`).
 3. **Strict critical embedding `B^{d/2}_{2,1}(𝕋^d) ⊊ B^{d/2}_{2,∞}(𝕋^d)`** (`d ≥ 1`):
    the lacunary distribution `lacunaryBesov d` has `‖lacunaryBesov d‖_{B^{d/2}_{2,∞}} = 1` while
    no element of `B^{d/2}_{2,1}(𝕋^d)` has the same Fourier coefficients.

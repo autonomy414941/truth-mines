@@ -34,8 +34,7 @@ Bony paraproduct calculus on `UnitAddTorus (Fin d)`:
    * `bonyRemainderCLM : B^{s₁}_{∞,∞}(𝕋^d) →L[ℂ] B^{s₂}_{p,q}(𝕋^d) →L[ℂ] B^{s₁+s₂}_{p,q}(𝕋^d)`
      (all `s₁ + s₂ > 0`).
 5. **Kato–Ponce / Moser tame product estimates**:
-   * `norm_mul_besov_tame_B0inf` and `norm_mul_besov_tame` in `B^s_{p,q}(𝕋^d)` (`s > 0`,
-     `1 ≤ p, q ≤ ∞`).
+   * `norm_mul_besov_tame` in `B^s_{p,q}(𝕋^d)` (`s > 0`, `1 ≤ p, q ≤ ∞`).
    * `norm_mul_sobolev_tame_of_memLinf` in `H^s(𝕋^d)` (`s > 0`, `u, v ∈ H^s ∩ L^∞`).
    * `norm_mul_sobolev_tame` in `H^s(𝕋^d)` (`s > d / 2`, directly on `FluidKinetic.mul`).
 -/
@@ -1457,11 +1456,18 @@ def bonyParaproductLinfCLM (d : ℕ) (s : ℝ) (p q : ℝ≥0∞) [Fact (1 ≤ p
       dsimp only [dom, sh, S]
       rw [lp.coeFn_smul, lp.coeFn_sum, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
       exact hterm u v n
-    have hm := memℓp_of_nonneg_le (besovSeq_nonneg _ _ _ _) hdom_le dom.2
+    have hm : Memℓp (besovSeq d s p (bonyParaproductCoeff d (UnitAddTorus.mFourierCoeff (⇑u)) v.coeff)) q :=
+      dom.2.mono fun n => by
+        rw [Real.norm_of_nonneg (besovSeq_nonneg _ _ _ _ n)]
+        exact hdom_le n
     refine ⟨hm, fun _ => ?_⟩
     calc ‖(⟨besovSeq d s p (bonyParaproductCoeff d (UnitAddTorus.mFourierCoeff (⇑u)) v.coeff), hm⟩ :
             lp (fun _ : ℕ => ℝ) q)‖
-        ≤ ‖dom‖ := lp_norm_le_of_nonneg_le (besovSeq_nonneg _ _ _ _) hdom_le dom.2
+        ≤ ‖dom‖ := lp.norm_mono (lt_of_lt_of_le zero_lt_one Fact.out).ne' fun n => by
+            change ‖besovSeq d s p (bonyParaproductCoeff d (UnitAddTorus.mFourierCoeff (⇑u)) v.coeff) n‖ ≤
+              ‖dom n‖
+            rw [Real.norm_of_nonneg (besovSeq_nonneg _ _ _ _ n)]
+            exact (hdom_le n).trans (Real.le_norm_self _)
       _ ≤ (lpKernelConst d ^ 2 * (2 : ℝ) ^ (3 * |s|) * ‖u‖) * ∑ δ ∈ S, ‖sh δ‖ := by
           dsimp [dom]; rw [norm_smul, Real.norm_of_nonneg (by positivity)]
           exact mul_le_mul_of_nonneg_left (norm_sum_le S sh) (by positivity)
@@ -1818,9 +1824,15 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
         dsimp only [dom, sh, S, c₀]
         rw [lp.coeFn_smul, lp.coeFn_sum, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
         exact hterm u v n
-    have hm := memℓp_of_nonneg_le (besovSeq_nonneg _ _ _ _) hdom_le dom.2
+    have hm : Memℓp (besovSeq d (s + t) p (bonyParaproductCoeff d u.coeff v.coeff)) q :=
+      dom.2.mono fun n => by
+        rw [Real.norm_of_nonneg (besovSeq_nonneg _ _ _ _ n)]
+        exact hdom_le n
     refine ⟨hm, fun _ => ?_⟩
-    calc _ ≤ ‖dom‖ := lp_norm_le_of_nonneg_le (besovSeq_nonneg _ _ _ _) hdom_le dom.2
+    calc _ ≤ ‖dom‖ := lp.norm_mono (lt_of_lt_of_le zero_lt_one Fact.out).ne' fun n => by
+            change ‖besovSeq d (s + t) p (bonyParaproductCoeff d u.coeff v.coeff) n‖ ≤ ‖dom n‖
+            rw [Real.norm_of_nonneg (besovSeq_nonneg _ _ _ _ n)]
+            exact (hdom_le n).trans (Real.le_norm_self _)
       _ ≤ c₀ * ∑ δ ∈ S, ‖sh δ‖ := by
           dsimp [dom]; rw [norm_smul, Real.norm_of_nonneg hc₀_nn]
           exact mul_le_mul_of_nonneg_left (norm_sum_le S sh) hc₀_nn
@@ -1878,6 +1890,27 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
       map_add' := fun u₁ u₂ => by ext v ξ; exact hadd_pl u₁.coeff u₂.coeff v.coeff ξ
       map_smul' := fun a u => by ext v ξ; exact hsmul_pl a u.coeff v.coeff ξ }
     C fun u v => (hmem_and_norm u v).2 _
+
+@[simp]
+theorem coeff_bonyParaproductNegCLM {d : ℕ} {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ≥0∞)
+    [Fact (1 ≤ p)] [Fact (1 ≤ q)] (u : PeriodicBesov d t ⊤ ⊤) (v : PeriodicBesov d s p q)
+    (ξ : Fin d → ℤ) :
+    (bonyParaproductNegCLM d ht s p q u v).coeff ξ =
+      bonyParaproductCoeff d u.coeff v.coeff ξ := rfl
+
+theorem norm_bonyParaproductNegCLM_le {d : ℕ} {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ≥0∞)
+    [Fact (1 ≤ p)] [Fact (1 ≤ q)] (u : PeriodicBesov d t ⊤ ⊤) (v : PeriodicBesov d s p q) :
+    ‖bonyParaproductNegCLM d ht s p q u v‖ ≤ bonyParaproductNegConst d t s * ‖u‖ * ‖v‖ := by
+  have h2t_lt : (2 : ℝ) ^ t < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) ht
+  have hC : 0 ≤ bonyParaproductNegConst d t s := by
+    unfold bonyParaproductNegConst
+    exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) (lpKernelConst_nonneg d))
+      (by positivity)) (inv_nonneg.mpr (sub_nonneg.mpr h2t_lt.le))) (by positivity)
+  unfold bonyParaproductNegCLM
+  exact (ContinuousLinearMap.le_opNorm₂ _ u v).trans
+    (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (LinearMap.mkContinuous₂_norm_le _ hC _) (norm_nonneg u))
+      (norm_nonneg v))
 
 private theorem bonyRemainder_slice_bound {d : ℕ} {s₁ s₂ : ℝ} (p q : ℝ≥0∞)
     [Fact (1 ≤ p)] [Fact (1 ≤ q)]
@@ -2426,13 +2459,17 @@ theorem bonyRemainder_mem_and_norm {d : ℕ} {s₁ s₂ : ℝ} (hs : 0 < s₁ + 
       dsimp only [dom, cLP, c₀, c]
       rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
       exact bonyRemainder_lp_bound hs p q u v n
-  have hm := memℓp_of_nonneg_le
-    (besovSeq_nonneg d (s₁ + s₂) p (bonyRemainderCoeff d u.coeff v.coeff)) hdom_le dom.2
+  have hm : Memℓp (besovSeq d (s₁ + s₂) p (bonyRemainderCoeff d u.coeff v.coeff)) q :=
+    dom.2.mono fun n => by
+      rw [Real.norm_of_nonneg (besovSeq_nonneg _ _ _ _ n)]
+      exact hdom_le n
   refine ⟨hm, fun _ => ?_⟩
   calc ‖(⟨besovSeq d (s₁ + s₂) p (bonyRemainderCoeff d u.coeff v.coeff), hm⟩ :
           lp (fun _ : ℕ => ℝ) q)‖
-      ≤ ‖dom‖ := lp_norm_le_of_nonneg_le
-          (besovSeq_nonneg d (s₁ + s₂) p (bonyRemainderCoeff d u.coeff v.coeff)) hdom_le dom.2
+      ≤ ‖dom‖ := lp.norm_mono (lt_of_lt_of_le zero_lt_one Fact.out).ne' fun n => by
+          change ‖besovSeq d (s₁ + s₂) p (bonyRemainderCoeff d u.coeff v.coeff) n‖ ≤ ‖dom n‖
+          rw [Real.norm_of_nonneg (besovSeq_nonneg _ _ _ _ n)]
+          exact (hdom_le n).trans (Real.le_norm_self _)
     _ = c₀ * ‖cLP‖ := by dsimp [dom]; rw [norm_smul, Real.norm_of_nonneg hc₀_nn]
     _ ≤ c₀ * (W * ‖v‖) := mul_le_mul_of_nonneg_left (hc_norm hc_mem) hc₀_nn
     _ = bonyRemainderConst d s₁ s₂ * ‖u‖ * ‖v‖ := by dsimp [c₀, bonyRemainderConst, W]; ring

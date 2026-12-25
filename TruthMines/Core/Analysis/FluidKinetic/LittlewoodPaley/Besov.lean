@@ -202,87 +202,11 @@ theorem norm_coeff_le_two_mul_blockLpNorm {d : ℕ} {p : ℝ≥0∞} (hp : 1 ≤
   have h3 := blockLpNorm_mono_p hp c n
   linarith
 
-/-! ## Helper `ℓ^q` Monotonicity Lemmas -/
-
-theorem memℓp_of_nonneg_le {q : ℝ≥0∞} {a b : ℕ → ℝ}
-    (ha : ∀ n, 0 ≤ a n) (hle : ∀ n, a n ≤ b n) (hb : Memℓp b q) :
-    Memℓp a q := by
-  by_cases hqt : q = ⊤
-  · subst hqt
-    refine memℓp_infty ?_
-    obtain ⟨M, hM⟩ := hb.bddAbove
-    refine ⟨M, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    dsimp only
-    rw [Real.norm_of_nonneg (ha n)]
-    exact (hle n).trans (le_trans (le_abs_self _) (by simpa only [Real.norm_eq_abs] using hM ⟨n, rfl⟩))
-  · by_cases hq0 : q = 0
-    · subst hq0
-      rw [memℓp_zero_iff] at hb ⊢
-      exact hb.subset fun n hn => by
-        simp only [ne_eq] at hn ⊢
-        intro h0; exact hn (le_antisymm (h0 ▸ hle n) (ha n))
-    · rw [memℓp_gen_iff (ENNReal.toReal_pos hq0 hqt)]
-      have hsb := (memℓp_gen_iff (ENNReal.toReal_pos hq0 hqt)).mp hb
-      refine hsb.of_nonneg_of_le (fun _ => by positivity) fun n => ?_
-      rw [Real.norm_of_nonneg (ha n), Real.norm_of_nonneg ((ha n).trans (hle n))]
-      exact Real.rpow_le_rpow (ha n) (hle n) (ENNReal.toReal_pos hq0 hqt).le
-
-theorem lp_norm_le_of_nonneg_le {q : ℝ≥0∞} [Fact (1 ≤ q)] {a b : ℕ → ℝ}
-    (ha : ∀ n, 0 ≤ a n) (hle : ∀ n, a n ≤ b n) (hb : Memℓp b q) :
-    ‖(⟨a, memℓp_of_nonneg_le ha hle hb⟩ : lp (fun _ : ℕ => ℝ) q)‖ ≤
-      ‖(⟨b, hb⟩ : lp (fun _ : ℕ => ℝ) q)‖ := by
-  by_cases hqt : q = ⊤
-  · subst hqt
-    refine lp.norm_le_of_forall_le (norm_nonneg _) fun n => ?_
-    rw [Real.norm_of_nonneg (ha n)]
-    exact (hle n).trans ((le_abs_self _).trans
-      (by simpa only [Real.norm_eq_abs] using
-        lp.norm_apply_le_norm (by simp) (⟨b, hb⟩ : lp (fun _ : ℕ => ℝ) ⊤) n))
-  · have hq_pos : 0 < q.toReal :=
-      ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one Fact.out).ne' hqt
-    have ha_m := memℓp_of_nonneg_le ha hle hb
-    have ha_eq := lp.norm_rpow_eq_tsum hq_pos ⟨a, ha_m⟩
-    have hb_eq := lp.norm_rpow_eq_tsum hq_pos ⟨b, hb⟩
-    have hts : ‖(⟨a, ha_m⟩ : lp (fun _ : ℕ => ℝ) q)‖ ^ q.toReal ≤
-        ‖(⟨b, hb⟩ : lp (fun _ : ℕ => ℝ) q)‖ ^ q.toReal := by
-      rw [ha_eq, hb_eq]
-      exact ((memℓp_gen_iff hq_pos).mp ha_m).tsum_le_tsum (fun n => by
-        rw [Real.norm_of_nonneg (ha n), Real.norm_of_nonneg ((ha n).trans (hle n))]
-        exact Real.rpow_le_rpow (ha n) (hle n) hq_pos.le) ((memℓp_gen_iff hq_pos).mp hb)
-    exact (Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) hq_pos).mp hts
-
-theorem memℓp_mono_q_mem {q₁ q₂ : ℝ≥0∞} [Fact (1 ≤ q₁)] (hq : q₁ ≤ q₂)
-    {a : ℕ → ℝ} (hm : Memℓp a q₁) : Memℓp a q₂ := by
-  by_cases h2 : q₂ = ⊤
-  · subst h2
-    refine memℓp_infty ⟨‖(⟨a, hm⟩ : lp (fun _ : ℕ => ℝ) q₁)‖, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    exact lp.norm_apply_le_norm (lt_of_lt_of_le zero_lt_one Fact.out).ne' ⟨a, hm⟩ n
-  · have h1 : q₁ ≠ ⊤ := ne_top_of_le_ne_top h2 hq
-    have hq1_pos : 0 < q₁.toReal :=
-      ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one Fact.out).ne' h1
-    have hq2_pos : 0 < q₂.toReal :=
-      ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one ((Fact.out : 1 ≤ q₁).trans hq)).ne' h2
-    have hq_le : q₁.toReal ≤ q₂.toReal := ENNReal.toReal_mono h2 hq
-    rw [memℓp_gen_iff hq2_pos]
-    refine (((memℓp_gen_iff hq1_pos).mp hm).mul_left
-      (‖(⟨a, hm⟩ : lp (fun _ : ℕ => ℝ) q₁)‖ ^ (q₂.toReal - q₁.toReal))).of_nonneg_of_le
-        (fun _ => by positivity) fun n => ?_
-    have hle_n : ‖a n‖ ≤ ‖(⟨a, hm⟩ : lp (fun _ : ℕ => ℝ) q₁)‖ :=
-      lp.norm_apply_le_norm (lt_of_lt_of_le zero_lt_one Fact.out).ne' ⟨a, hm⟩ n
-    calc ‖a n‖ ^ q₂.toReal
-        = ‖a n‖ ^ (q₂.toReal - q₁.toReal) * ‖a n‖ ^ q₁.toReal := by
-          by_cases hz : ‖a n‖ = 0
-          · rw [hz, Real.zero_rpow hq2_pos.ne', Real.zero_rpow hq1_pos.ne', mul_zero]
-          · rw [← Real.rpow_add (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz)), sub_add_cancel]
-      _ ≤ ‖(⟨a, hm⟩ : lp (fun _ : ℕ => ℝ) q₁)‖ ^ (q₂.toReal - q₁.toReal) * ‖a n‖ ^ q₁.toReal :=
-          mul_le_mul_of_nonneg_right
-            (Real.rpow_le_rpow (norm_nonneg _) hle_n (sub_nonneg.mpr hq_le)) (by positivity)
+/-! ## Helper `ℓ^q` Monotonicity Lemma -/
 
 theorem memℓp_mono_q {q₁ q₂ : ℝ≥0∞} [Fact (1 ≤ q₁)] (hq : q₁ ≤ q₂)
     {a : ℕ → ℝ} (hm : Memℓp a q₁) :
-    ‖(⟨a, memℓp_mono_q_mem hq hm⟩ : lp (fun _ : ℕ => ℝ) q₂)‖ ≤
+    ‖(⟨a, hm.of_exponent_ge hq⟩ : lp (fun _ : ℕ => ℝ) q₂)‖ ≤
       ‖(⟨a, hm⟩ : lp (fun _ : ℕ => ℝ) q₁)‖ := by
   have : Fact (1 ≤ q₂) := ⟨(Fact.out : 1 ≤ q₁).trans hq⟩
   by_cases h2 : q₂ = ⊤
@@ -295,7 +219,7 @@ theorem memℓp_mono_q {q₁ q₂ : ℝ≥0∞} [Fact (1 ≤ q₁)] (hq : q₁ �
     have hq2_pos : 0 < q₂.toReal :=
       ENNReal.toReal_pos (lt_of_lt_of_le zero_lt_one ((Fact.out : 1 ≤ q₁).trans hq)).ne' h2
     have hq_le : q₁.toReal ≤ q₂.toReal := ENNReal.toReal_mono h2 hq
-    have hmem : Memℓp a q₂ := memℓp_mono_q_mem hq hm
+    have hmem : Memℓp a q₂ := hm.of_exponent_ge hq
     set M := ‖(⟨a, hm⟩ : lp (fun _ : ℕ => ℝ) q₁)‖
     have hpow : ‖(⟨a, hmem⟩ : lp (fun _ : ℕ => ℝ) q₂)‖ ^ q₂.toReal ≤ M ^ q₂.toReal := by
       rw [lp.norm_rpow_eq_tsum hq2_pos ⟨a, hmem⟩]
@@ -353,8 +277,9 @@ instance : Zero (PeriodicBesov d s p q) where
 
 instance : Add (PeriodicBesov d s p q) where
   add f g := ⟨f.coeff + g.coeff,
-    memℓp_of_nonneg_le (besovSeq_nonneg d s p _) (besovSeq_add_le s Fact.out f.coeff g.coeff)
-      (f.toLpSeq + g.toLpSeq).2⟩
+    (f.toLpSeq + g.toLpSeq).2.mono fun n => by
+      rw [Real.norm_of_nonneg (besovSeq_nonneg d s p _ n)]
+      exact besovSeq_add_le s Fact.out f.coeff g.coeff n⟩
 
 @[simp] theorem coeff_add (f g : PeriodicBesov d s p q) (k : Fin d → ℤ) :
     (f + g).coeff k = f.coeff k + g.coeff k := rfl
@@ -480,8 +405,11 @@ instance : NormedAddCommGroup (PeriodicBesov d s p q) :=
       add_le' := fun f g => by
         calc ‖f + g‖
             ≤ ‖f.toLpSeq + g.toLpSeq‖ :=
-              lp_norm_le_of_nonneg_le (besovSeq_nonneg d s p _)
-                (besovSeq_add_le s Fact.out f.coeff g.coeff) (f.toLpSeq + g.toLpSeq).2
+              lp.norm_mono (lt_of_lt_of_le zero_lt_one Fact.out).ne' fun n => by
+                change ‖besovSeq d s p (f.coeff + g.coeff) n‖ ≤
+                  ‖besovSeq d s p f.coeff n + besovSeq d s p g.coeff n‖
+                rw [Real.norm_of_nonneg (besovSeq_nonneg d s p _ n)]
+                exact (besovSeq_add_le s Fact.out f.coeff g.coeff n).trans (Real.le_norm_self _)
           _ ≤ ‖f.toLpSeq‖ + ‖g.toLpSeq‖ := norm_add_le _ _
       neg' := fun f => by
         change ‖(-f).toLpSeq‖ = ‖f.toLpSeq‖
@@ -500,7 +428,8 @@ instance : NormedSpace ℝ (PeriodicBesov d s p q) where
     change ‖((r : ℂ) • f)‖ ≤ ‖r‖ * ‖f‖
     simpa only [Complex.norm_real] using norm_smul_le (r : ℂ) f
 
-theorem norm_coeff_le_mul_norm (_f : PeriodicBesov d s p q) (k : Fin d → ℤ) :
+theorem norm_coeff_le_mul_norm (d : ℕ) (s : ℝ) (p q : ℝ≥0∞) [Fact (1 ≤ p)] [Fact (1 ≤ q)]
+    (k : Fin d → ℤ) :
     ∃ C : ℝ, 0 < C ∧ ∀ g : PeriodicBesov d s p q, ‖g.coeff k‖ ≤ C * ‖g‖ := by
   obtain ⟨n, hn⟩ := exists_dyadicSymbol_ge_half k
   refine ⟨2 * (2 : ℝ) ^ (-(((n : ℝ) - 1) * s)), by positivity, fun g => ?_⟩
@@ -664,12 +593,12 @@ instance : CompleteSpace (PeriodicBesov d s p q) := by
     have h1 : Memℓp (besovSeq d s p ((u N₀).coeff - c)) q := (hN₀ N₀ le_rfl).1
     have hrew : c = (u N₀).coeff + -((u N₀).coeff - c) := by abel
     rw [hrew]
-    refine memℓp_of_nonneg_le (besovSeq_nonneg d s p _)
-      (besovSeq_add_le s Fact.out (u N₀).coeff (-((u N₀).coeff - c))) ?_
     have hneg : besovSeq d s p (-((u N₀).coeff - c)) = besovSeq d s p ((u N₀).coeff - c) :=
       funext (besovSeq_neg d s p _)
     let v : lp (fun _ : ℕ => ℝ) q := ⟨besovSeq d s p (-((u N₀).coeff - c)), by rwa [hneg]⟩
-    exact ((u N₀).toLpSeq + v).2
+    exact ((u N₀).toLpSeq + v).2.mono fun n => by
+      rw [Real.norm_of_nonneg (besovSeq_nonneg d s p _ n)]
+      exact besovSeq_add_le s Fact.out (u N₀).coeff (-((u N₀).coeff - c)) n
   refine ⟨⟨c, hc_mem⟩, Metric.tendsto_atTop.mpr fun ε hε => ?_⟩
   obtain ⟨N, hN⟩ := cauchySeq_besovSeq_tail hu hc (half_pos hε)
   refine ⟨N, fun i hi => ?_⟩
@@ -687,26 +616,6 @@ instance : CompleteSpace (PeriodicBesov d s p q) := by
 end PeriodicBesov
 
 /-! ## Canonical Maps and Monotonicity / Bernstein Embeddings -/
-
-/-- Bounded linear embedding `C(𝕋^d, ℂ) →L[ℂ] L^p(𝕋^d)` (operator norm `≤ 1`). -/
-def continuousMapToLpCLM (d : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
-    C(UnitAddTorus (Fin d), ℂ) →L[ℂ]
-      Lp ℂ p (volume : Measure (UnitAddTorus (Fin d))) :=
-  LinearMap.mkContinuous
-    { toFun := fun f => ContinuousMap.toLp p volume ℂ f
-      map_add' := fun f g => map_add (ContinuousMap.toLp p volume ℂ) f g
-      map_smul' := fun a f => map_smul (ContinuousMap.toLp p volume ℂ) a f }
-    1 fun f => by
-      rw [one_mul, Lp.norm_def]
-      change (eLpNorm (⇑(ContinuousMap.toLp p volume ℂ f)) p volume).toReal ≤ ‖f‖
-      rw [eLpNorm_congr_ae (ContinuousMap.coeFn_toLp (𝕜 := ℂ) (p := p) volume f)]
-      have hle : eLpNorm (⇑f) p volume ≤ ENNReal.ofReal ‖f‖ :=
-        (eLpNorm_le_eLpNorm_of_exponent_le le_top).trans
-          (by rw [eLpNorm_exponent_top f.continuous.aestronglyMeasurable]
-              exact eLpNormEssSup_le_of_ae_bound
-                (ae_of_all _ fun x => ContinuousMap.norm_coe_le_norm f x))
-      exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq
-        (ENNReal.toReal_ofReal (norm_nonneg f))
 
 /-- Canonical bounded embedding `L^p(𝕋^d) ↪ B^0_{p,∞}(𝕋^d)` (`1 ≤ p ≤ ∞`). -/
 def ofLpCLM (d : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
@@ -769,7 +678,7 @@ theorem coeff_ofLpCLM {d : ℕ} (p : ℝ≥0∞) [Fact (1 ≤ p)]
 /-- Canonical bounded embedding `C(𝕋^d, ℂ) ↪ B^0_{p,∞}(𝕋^d)` (`1 ≤ p ≤ ∞`). -/
 def ofContinuousMapToBesovCLM (d : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     C(UnitAddTorus (Fin d), ℂ) →L[ℂ] PeriodicBesov d 0 p ⊤ :=
-  (ofLpCLM d p).comp (continuousMapToLpCLM d p)
+  (ofLpCLM d p).comp (ContinuousMap.toLp p volume ℂ)
 
 @[simp]
 theorem coeff_ofContinuousMapToBesovCLM {d : ℕ} (p : ℝ≥0∞) [Fact (1 ≤ p)]
@@ -806,7 +715,7 @@ def embeddingQCLM (d : ℕ) (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     {q₁ q₂ : ℝ≥0∞} [Fact (1 ≤ q₁)] [Fact (1 ≤ q₂)] (hq : q₁ ≤ q₂) :
     PeriodicBesov d s p q₁ →L[ℂ] PeriodicBesov d s p q₂ :=
   LinearMap.mkContinuous
-    { toFun := fun f => ⟨f.coeff, memℓp_mono_q_mem hq f.memℓp⟩
+    { toFun := fun f => ⟨f.coeff, f.memℓp.of_exponent_ge hq⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
     1 fun f => by
@@ -826,17 +735,19 @@ def embeddingPCLM (d : ℕ) (s : ℝ) {p₁ p₂ : ℝ≥0∞} [Fact (1 ≤ p₁
     PeriodicBesov d s p₂ q →L[ℂ] PeriodicBesov d s p₁ q :=
   LinearMap.mkContinuous
     { toFun := fun f => ⟨f.coeff,
-        memℓp_of_nonneg_le (besovSeq_nonneg d s p₁ f.coeff)
-          (fun n => mul_le_mul_of_nonneg_left (blockLpNorm_mono_p hp f.coeff n) (by positivity))
-          f.memℓp⟩
+        f.memℓp.mono fun n => by
+          rw [Real.norm_of_nonneg (besovSeq_nonneg d s p₁ f.coeff n)]
+          exact mul_le_mul_of_nonneg_left (blockLpNorm_mono_p hp f.coeff n) (by positivity)⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
     1 fun f => by
       dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
       rw [one_mul, PeriodicBesov.norm_def, PeriodicBesov.norm_def]
-      exact lp_norm_le_of_nonneg_le (besovSeq_nonneg d s p₁ f.coeff)
-        (fun n => mul_le_mul_of_nonneg_left (blockLpNorm_mono_p hp f.coeff n) (by positivity))
-        f.memℓp
+      exact lp.norm_mono (lt_of_lt_of_le zero_lt_one Fact.out).ne' fun n => by
+        change ‖besovSeq d s p₁ f.coeff n‖ ≤ ‖besovSeq d s p₂ f.coeff n‖
+        rw [Real.norm_of_nonneg (besovSeq_nonneg d s p₁ f.coeff n)]
+        exact (mul_le_mul_of_nonneg_left (blockLpNorm_mono_p hp f.coeff n) (by positivity)).trans
+          (Real.le_norm_self _)
 
 @[simp]
 theorem coeff_embeddingPCLM {d : ℕ} (s : ℝ) {p₁ p₂ : ℝ≥0∞} [Fact (1 ≤ p₁)] [Fact (1 ≤ p₂)]
@@ -861,13 +772,23 @@ def embeddingSLeCLM (d : ℕ) {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) (p q : ℝ�
     nlinarith
   LinearMap.mkContinuous
     { toFun := fun f => ⟨f.coeff,
-        memℓp_of_nonneg_le (besovSeq_nonneg d s₁ p f.coeff) (hle f.coeff)
-          (f.memℓp.const_smul C)⟩
+        (f.memℓp.const_smul C).mono fun n => by
+          rw [Real.norm_of_nonneg (besovSeq_nonneg d s₁ p f.coeff n)]
+          exact hle f.coeff n⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
     C fun f => by
-      have h1 := lp_norm_le_of_nonneg_le (besovSeq_nonneg d s₁ p f.coeff) (hle f.coeff)
-        (f.memℓp.const_smul C)
+      have hmem : Memℓp (besovSeq d s₁ p f.coeff) q :=
+        (f.memℓp.const_smul C).mono fun n => by
+          rw [Real.norm_of_nonneg (besovSeq_nonneg d s₁ p f.coeff n)]
+          exact hle f.coeff n
+      have h1 : ‖(⟨besovSeq d s₁ p f.coeff, hmem⟩ : lp (fun _ : ℕ => ℝ) q)‖ ≤
+          ‖(⟨fun n => C * besovSeq d s₂ p f.coeff n, f.memℓp.const_smul C⟩ :
+            lp (fun _ : ℕ => ℝ) q)‖ :=
+        lp.norm_mono (lt_of_lt_of_le zero_lt_one Fact.out).ne' fun n => by
+          change ‖besovSeq d s₁ p f.coeff n‖ ≤ ‖C * besovSeq d s₂ p f.coeff n‖
+          rw [Real.norm_of_nonneg (besovSeq_nonneg d s₁ p f.coeff n)]
+          exact (hle f.coeff n).trans (Real.le_norm_self _)
       have h2 : (⟨fun n => C * besovSeq d s₂ p f.coeff n, f.memℓp.const_smul C⟩ :
           lp (fun _ : ℕ => ℝ) q) = C • f.toLpSeq := rfl
       rw [h2, norm_smul, Real.norm_of_nonneg (by positivity : 0 ≤ C)] at h1
@@ -1002,12 +923,23 @@ def embeddingBernsteinCLM (d : ℕ) (s : ℝ) {p r : ℝ≥0∞} [Fact (1 ≤ p)
           ring
   LinearMap.mkContinuous
     { toFun := fun f => ⟨f.coeff,
-        memℓp_of_nonneg_le (besovSeq_nonneg d s r f.coeff) (hterm f.coeff) (f.memℓp.const_smul C)⟩
+        (f.memℓp.const_smul C).mono fun n => by
+          rw [Real.norm_of_nonneg (besovSeq_nonneg d s r f.coeff n)]
+          exact hterm f.coeff n⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
     C fun f => by
-      have h1 := lp_norm_le_of_nonneg_le (besovSeq_nonneg d s r f.coeff) (hterm f.coeff)
-        (f.memℓp.const_smul C)
+      have hmem : Memℓp (besovSeq d s r f.coeff) q :=
+        (f.memℓp.const_smul C).mono fun n => by
+          rw [Real.norm_of_nonneg (besovSeq_nonneg d s r f.coeff n)]
+          exact hterm f.coeff n
+      have h1 : ‖(⟨besovSeq d s r f.coeff, hmem⟩ : lp (fun _ : ℕ => ℝ) q)‖ ≤
+          ‖(⟨fun n => C * besovSeq d (s + δ) p f.coeff n, f.memℓp.const_smul C⟩ :
+            lp (fun _ : ℕ => ℝ) q)‖ :=
+        lp.norm_mono (lt_of_lt_of_le zero_lt_one Fact.out).ne' fun n => by
+          change ‖besovSeq d s r f.coeff n‖ ≤ ‖C * besovSeq d (s + δ) p f.coeff n‖
+          rw [Real.norm_of_nonneg (besovSeq_nonneg d s r f.coeff n)]
+          exact (hterm f.coeff n).trans (Real.le_norm_self _)
       have h2 : (⟨fun n => C * besovSeq d (s + δ) p f.coeff n, f.memℓp.const_smul C⟩ :
           lp (fun _ : ℕ => ℝ) q) = C • f.toLpSeq := rfl
       rw [h2, norm_smul, Real.norm_of_nonneg hC_nn] at h1
@@ -1479,7 +1411,7 @@ theorem mFourierCoeff_toContinuousMapOfBesovCLM {d : ℕ} (p : ℝ≥0∞) [Fact
 def toLinftyOfBesovCLM (d : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] :
     PeriodicBesov d ((d : ℝ) / p.toReal) p 1 →L[ℂ]
       Lp ℂ ⊤ (volume : Measure (UnitAddTorus (Fin d))) :=
-  (continuousMapToLpCLM d ⊤).comp (toContinuousMapOfBesovCLM d p)
+  (ContinuousMap.toLp ⊤ volume ℂ).comp (toContinuousMapOfBesovCLM d p)
 
 /-- Specialization of the critical embedding to `p = 2`: `B^{d / 2}_{2, 1}(𝕋^d) ↪ C(𝕋^d, ℂ)`. -/
 def toContinuousMapOfBesov21CLM (d : ℕ) :
