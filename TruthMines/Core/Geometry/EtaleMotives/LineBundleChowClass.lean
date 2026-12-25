@@ -10,6 +10,7 @@ The Cartier divisor of a rational section of a rank-one locally free scheme modu
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory TopologicalSpace Order
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives
 noncomputable section
 universe u
@@ -37,7 +38,7 @@ theorem frameSectionCartier_transport (i : M ≅ N) (hM : IsRankOneSchemeModule 
       frameSectionCartier_eval _ e _ (mem_pointFrame hM x),rationalFrameRatio_transport]
 
 def RationalFrame.tensor (e : RationalFrame M) (f : RationalFrame N) :
-    RationalFrame (schemeModuleTensor M N) :=
+    RationalFrame (sheafTensor X.sheaf M N) :=
   ⟨e.U ⊓ f.U,⟨⟨genericPoint X,
        nonemptyPointGenericOpen e.U e.nonempty,nonemptyPointGenericOpen f.U f.nonempty⟩⟩,
     tensorOpenFrame M N (restrictOpenModuleFrame e.frame inf_le_left)
