@@ -16,7 +16,7 @@ There are no restrictions on the alphabet size, group diameter or
 relative sizes of the orbits. The cutoff is existential, through
 Dickson's lemma.
 
-We use the [complete deterministic automaton model](../CernyCubicResetBound/AutomataAndCorank.lean).
+We use the [complete deterministic automaton model](../Results/CernyCubicResetBound/AutomataAndCorank.lean).
 [FewOrbits](Means.lean) asks for a coloring by $r$ colors in which
 two states have the same color exactly when one can be taken to
 the other by a word of injective letters. On a finite state set

@@ -6,7 +6,7 @@ number field and in every rank (rank zero is trivial). This is the finite-covolu
 conclusion of Goldfeld–Jacquet, [*Automorphic Representations and
 L-functions for GL(n)*](https://www.math.columbia.edu/~goldfeld/LanglandsBookChapter.pdf#page=23),
 §5, p. 23, immediately following Theorem 5.1 and in the context of
-Theorem 5.2. No finite-intersection theorem for Siegel sets is claimed.
+Theorem 5.2. This finite-volume argument is independent of the subsequent complete Siegel reduction theorem below.
 
 The headline declarations in `TruthMines.Core.NumberTheory.Automorphic.Global.Reduction`
 are:
@@ -49,3 +49,54 @@ Modules:
 
 The general trailing matrix unit is in `GodementJacquet/TrailingBlock`. The real and complex upper-triangular/compact decomposition (`Iwasawa/Unitary`) uses a shared
 Gram–Schmidt proof with the existing real Whittaker Iwasawa module.
+
+
+## Full Siegel reduction and finite intersections
+
+`SiegelIntersection` proves both conclusions of [Goldfeld–Jacquet,
+*Automorphic Representations and L-functions for GL(n)*, §5, Theorem 5.1,
+p. 23](https://www.math.columbia.edu/~goldfeld/LanglandsBookChapter.pdf#page=23).
+The declarations `adelic_siegel_reduction`, `exists_siegelSet_cover`,
+and `finite_siegelSet_intersections` use the existing adelic GL and
+actual determinant-module-one group in every positive rank over every
+number field. Finiteness applies to arbitrary compact unipotent and
+diagonal-coordinate families and arbitrary real logarithmic chamber
+threshold. The latter is equivalent to an arbitrary positive simple
+root module threshold. The diagonal coordinates use the actual
+norm-one ideles; their order relative to the positive split diagonal
+is immaterial because the torus is abelian.
+
+For covering, the homogeneous module of a rational row multiplied by
+an adelic matrix is the product of local maximum coordinate modules.
+An idele realizing the local maxima exists by primitive local
+integrality away from finitely many places. Compact distortion and
+the product formula give an approximately shortest rational row.
+Additive quotient recurrence uniformly shortens lifts of small
+projected rows, so the last-row section and actual line-parabolic
+factorization give adjacent module lower bounds by induction. Compact
+idele-class normalization and the exact upper-unitriangular rational
+domain give the genuine Siegel covering.
+
+For intersections, a nonzero rational entry satisfies an archimedean
+upper exponential estimate and a uniform finite-place height bound.
+The product formula gives a lower bound on the cross-chamber exponent
+difference. A nonzero determinant permutation compares the ordered
+exponents, and their zero sums bound the reverse differences. Large
+adjacent gaps then force the translating matrix to preserve a
+coordinate flag. The intervening local unitary factor preserves both
+the flag and its orthogonal complement, so all its nonzero entries
+have uniformly bounded exponent differences. This gives uniform
+full adelic height bounds for every translating matrix entry. Compact
+height sublevels and the discrete principal-adele subgroup imply
+finiteness of the actual rational translating matrices.
+
+The supporting modules are `RowModule`, `AdditivePigeonhole`,
+`ProjectionNormalization`, `SmallProjectedRow`, `LineSeparation`,
+`TriangularReduction`, `SiegelCover`, `ChamberComparison`,
+`ArchimedeanIntersection`, and `SiegelCoordinates`. The general
+finite/infinite height comparison and rational-entry finiteness live
+in `Arith/Thesis/HeightComparison`. The exact rational unipotent domain
+is reused from `Global/ConstantTerm`, and the split-center evaluation
+is in its existing `Global/NormOne` home. No assertion of global
+cuspidal rapid decay, the trace formula, or automorphic induction is
+included.

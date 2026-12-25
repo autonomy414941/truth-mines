@@ -1,7 +1,0 @@
-module
-
-public import TruthMines.SelfDualConverseSharpness.LocalField
-public import TruthMines.SelfDualConverseSharpness.TateGamma
-public import TruthMines.SelfDualConverseSharpness.AdmissiblePairs
-public import TruthMines.SelfDualConverseSharpness.MiddleSelfDualFamily
-public import TruthMines.SelfDualConverseSharpness.Main
