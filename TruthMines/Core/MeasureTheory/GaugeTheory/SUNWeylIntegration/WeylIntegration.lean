@@ -88,10 +88,11 @@ private theorem imageAlgebra_separates (N : ℕ) : (traceImageAlgebra N).Separat
   obtain ⟨n,hn⟩ := hn
   exact ⟨_,⟨imageCoordinate N n,imageCoordinate_mem N n,rfl⟩,hn⟩
 
-/-- The normalized Haar and weighted means agree for every continuous
-class function on the actual group SU(N). -/
-theorem class_means_eq (hN : 0 < N) (f : C(SUN N,ℂ)) (hf : CompactHarmonic.IsCentral f) :
-    groupMean N f = torusMean N f := by
+/-- The signed trace-polynomial filtration is dense among all
+continuous class functions on the actual group. -/
+theorem class_mem_closure_traceSpan (hN : 0 < N) (f : C(SUN N,ℂ))
+    (hf : CompactHarmonic.IsCentral f) :
+    f ∈ closure {g : C(SUN N,ℂ) | ∃ d, g ∈ traceSpan N d} := by
   let q := traceImageMap N
   have hq : IsQuotientMap q := IsQuotientMap.of_surjective_continuous
     (traceImageMap_surj N) q.continuous
@@ -101,23 +102,33 @@ theorem class_means_eq (hN : 0 < N) (f : C(SUN N,ℂ)) (hf : CompactHarmonic.IsC
       congrFun (congrArg Subtype.val he) n
     exact class_eq_of_trace_eq hN f hf g h ht
   let F := hq.lift f hfac
-  let E : Set C(TraceImage N,ℂ) := {u | groupMean N (tracePull N u) = torusMean N (tracePull N u)}
-  have hcont := ContinuousMap.compRightAlgHom_continuous ℂ ℂ q
-  have hclosed : IsClosed E := isClosed_eq ((groupMean N).continuous.comp hcont)
-    ((torusMean N).continuous.comp hcont)
-  have hsub : (traceImageAlgebra N : Set C(TraceImage N,ℂ)) ⊆ E := by
-    rintro u ⟨d,hd⟩
-    exact traceSpan_means_eq hN d ⟨tracePull N u,hd⟩
   have hdense := ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints
     (traceImageAlgebra N) (imageAlgebra_separates N)
   have hF : F ∈ closure (traceImageAlgebra N : Set C(TraceImage N,ℂ)) := by
     change F ∈ (traceImageAlgebra N).topologicalClosure
     rw [hdense]
     exact Set.mem_univ F
-  have hEq := closure_minimal hsub hclosed hF
-  change groupMean N (F.comp q) = torusMean N (F.comp q) at hEq
-  rw [hq.lift_comp f hfac] at hEq
-  exact hEq
+  have hcont := ContinuousMap.compRightAlgHom_continuous ℂ ℂ q
+  have him := mem_closure_image hcont.continuousAt hF
+  have hsub : (tracePull N) '' (traceImageAlgebra N : Set C(TraceImage N,ℂ)) ⊆
+      {g : C(SUN N,ℂ) | ∃ d, g ∈ traceSpan N d} := by
+    rintro _ ⟨u,hu,rfl⟩
+    exact hu
+  have h := closure_mono hsub him
+  change F.comp q ∈ _ at h
+  rw [hq.lift_comp f hfac] at h
+  exact h
+
+/-- The normalized Haar and weighted means agree for every continuous
+class function on the actual group SU(N). -/
+theorem class_means_eq (hN : 0 < N) (f : C(SUN N,ℂ)) (hf : CompactHarmonic.IsCentral f) :
+    groupMean N f = torusMean N f := by
+  let E : Set C(SUN N,ℂ) := {u | groupMean N u = torusMean N u}
+  have hclosed : IsClosed E := isClosed_eq (groupMean N).continuous (torusMean N).continuous
+  have hsub : {g : C(SUN N,ℂ) | ∃ d, g ∈ traceSpan N d} ⊆ E := by
+    rintro u ⟨d,hd⟩
+    exact traceSpan_means_eq hN d ⟨u,hd⟩
+  exact closure_minimal hsub hclosed (class_mem_closure_traceSpan hN f hf)
 
 /-- **Weyl integration formula for SU(N).** For every positive rank and
 every continuous class function on the native special unitary group,

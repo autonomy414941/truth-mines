@@ -149,7 +149,7 @@ theorem spatialWilsonSourceOrderedTransfer_eq_star {r : ℕ} [NeZero r]
         (funext fun i => (hAB i).symm)
     _ = _ := (star_operators_prod (List.ofFn A)).symm
 
-private theorem orderedProduct_toLp {n : ℕ}
+theorem orderedProduct_toLp {n : ℕ}
     (O : Fin n → (gaugeFixed (S := S) (N := N) →L[ℂ] gaugeFixed (S := S) (N := N)))
     (A : Fin n → C(SliceSpace S N, ℂ) → C(SliceSpace S N, ℂ))
     (hO : ∀ i f q, f.1 = sliceToLp q → (O i f).1 = sliceToLp (A i q))

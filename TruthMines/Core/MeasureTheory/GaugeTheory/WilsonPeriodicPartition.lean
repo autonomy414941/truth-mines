@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSliceObservables
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTemporalPlaquette
 import Mathlib.MeasureTheory.Integral.Pi
 import TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.ProductChart
 
@@ -423,22 +424,25 @@ theorem continuous_spatialSliceAt {N : ℕ} {L : Fin 4 → ℕ} (t : ZMod (L 0))
     Continuous (fun U : GaugeConfig N L => spatialSliceAt U t) :=
   continuous_pi fun _ => continuous_apply _
 
+private theorem timeSite_insertTime {T : ℕ} {S : Fin 3 → ℕ} (t : ZMod T)
+    (x : Site4D (lay 1 S)) :
+    timeSite T S (Fin.cons t (fun j => x j.succ)) = (t, x) := by
+  apply Prod.ext
+  · rw [timeSite_fst]
+    rfl
+  · funext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · exact @Subsingleton.elim (ZMod 1) inferInstance _ _
+    · rw [timeSite_succ]
+      rfl
+
 private theorem spatialSliceAt_lay {N T : ℕ} {S : Fin 3 → ℕ} (U : GaugeConfig N (lay T S))
     (t : ZMod T) :
     spatialSliceAt U t = (blockField N T S U).2 t := by
   funext p
   let q : SliceLink S := p
   let u : Site4D (lay T S) := Fin.cons t (fun j => q.1.1 j.succ)
-  have hx : timeSite T S u = (t, q.1.1) := by
-    apply Prod.ext
-    · rw [timeSite_fst]
-      rfl
-    · funext j
-      refine Fin.cases ?_ (fun k => ?_) j
-      · change ((timeSite T S u).2 0 : ZMod 1) = q.1.1 0
-        exact @Subsingleton.elim (ZMod 1) inferInstance _ _
-      · rw [timeSite_succ]
-        rfl
+  have hx : timeSite T S u = (t, q.1.1) := timeSite_insertTime t q.1.1
   have hLink : timeLink T S (u, q.1.2) = (t, q.1) := by
     change ((timeSite T S u).1, (timeSite T S u).2, q.1.2) = (t, q.1)
     rw [hx]
@@ -455,18 +459,90 @@ def spatialWilsonPeriodicObservable {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero
     GaugeConfig N L → ℂ :=
   fun U => ∏ t : ZMod (L 0), F t (spatialSliceAt U t)
 
-private theorem continuous_spatialWilsonPeriodicObservable {N : ℕ} {L : Fin 4 → ℕ}
-    [∀ i, NeZero (L i)] (F : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ)) :
-    Continuous (spatialWilsonPeriodicObservable F) :=
-  continuous_finsetProd _ fun t _ => (F t).continuous.comp (continuous_spatialSliceAt t)
+/-- The original temporal links on a given periodic slice, indexed by
+the vertices of the existing spatial slice. -/
+def temporalVertexFieldAt {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) (t : ZMod (L 0)) :
+    Site4D (sliceLengths (fun j : Fin 3 => L j.succ)) → SUN N :=
+  fun x => U (Fin.cons (α := fun i : Fin 4 => ZMod (L i)) t (fun j => x j.succ), 0)
 
-set_option maxHeartbeats 1000000 in
-private theorem actualWilsonObservable_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
-    [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) (F : ZMod T → C(SliceSpace S N, ℂ)) :
+theorem continuous_temporalVertexFieldAt {N : ℕ} {L : Fin 4 → ℕ} (t : ZMod (L 0)) :
+    Continuous (fun U : GaugeConfig N L => temporalVertexFieldAt U t) :=
+  continuous_pi fun _ => continuous_apply _
+
+private theorem temporalVertexFieldAt_lay {N T : ℕ} {S : Fin 3 → ℕ}
+    (U : GaugeConfig N (lay T S)) (t : ZMod T) :
+    temporalVertexFieldAt U t = (blockField N T S U).1 t := by
+  funext x
+  let y : Site4D (lay 1 S) := x
+  let u : Site4D (lay T S) := Fin.cons t (fun j => y j.succ)
+  have hx : timeSite T S u = (t, y) := timeSite_insertTime t y
+  have hLink : timeLink T S (u, 0) = (t, y, 0) :=
+    congrArg (fun z : ZMod T × Site4D (lay 1 S) => (z.1, z.2, (0 : Fin 4))) hx
+  change U (u, 0) = (blockField N T S U).1 t y
+  rw [existingTemporalFieldProjection (N := N) (T := T) (S := S) U t y]
+  change U (u, 0) =
+    (MeasurableEquiv.piCongrLeft (fun _ => SUN N) (timeLink T S) U) (t, y, 0)
+  rw [constPiCongrApply, ← hLink, Equiv.symm_apply_apply]
+
+/-- The actual period-`T` Wilson configuration, reorganized into its
+time-indexed temporal links and spatial slice fields. -/
+@[no_expose] def originalTemporalSpatialEquiv (N T : ℕ) (S : Fin 3 → ℕ) :
+    GaugeConfig N (Fin.cons T S) ≃ᵐ
+      (ZMod T → SliceGaugeGroup (S := S) (N := N)) × (ZMod T → SliceSpace S N) :=
+  blockField N T S
+
+theorem originalTemporalSpatialEquiv_apply {N T : ℕ} {S : Fin 3 → ℕ}
+    (U : GaugeConfig N (Fin.cons T S)) :
+    originalTemporalSpatialEquiv N T S U =
+      ((fun t => temporalVertexFieldAt U t), (fun t => spatialSliceAt U t)) := by
+  unfold originalTemporalSpatialEquiv
+  exact Prod.ext (funext fun t => (temporalVertexFieldAt_lay U t).symm)
+    (funext fun t => (spatialSliceAt_lay U t).symm)
+
+theorem measurePreserving_originalTemporalSpatialEquiv {N T : ℕ} {S : Fin 3 → ℕ}
+    [NeZero T] [∀ j, NeZero (S j)] [∀ i, NeZero ((Fin.cons T S : Fin 4 → ℕ) i)] :
+    MeasurePreserving (originalTemporalSpatialEquiv N T S) (configHaar N (Fin.cons T S))
+      ((Measure.pi fun _ : ZMod T => vertexHaar S N).prod
+        (Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S))) := by
+  unfold originalTemporalSpatialEquiv
+  exact existingProductHaar_reindexes_time_space
+
+/-- The unmodified Wilson weight is the exact product over the
+original spatial slices and oriented temporal vertex links. -/
+theorem boltzmannWeight_eq_temporalSpatial_product {N T : ℕ} {S : Fin 3 → ℕ}
+    [NeZero T] [∀ j, NeZero (S j)] [∀ i, NeZero ((Fin.cons T S : Fin 4 → ℕ) i)]
+    (β : ℝ) (U : GaugeConfig N (Fin.cons T S)) :
+    boltzmannWeight β U = ∏ t : ZMod T,
+      slabWilsonWeight (S := S) β (spatialSliceAt U t) (spatialSliceAt U (t+1 : ZMod T))
+        (temporalVertexFieldAt U t) := by
+  simpa only [spatialSliceAt_lay, temporalVertexFieldAt_lay] using actualWeight_separated β U
+
+/-- The original configuration observable with the outgoing spatial
+field transported by the actual temporal links on every periodic slab. -/
+def wilsonPeriodicSlabObservable {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
+    (Q : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N ×
+                           SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ)) :
+    GaugeConfig N L → ℂ :=
+  fun U => ∏ t : ZMod (L 0), Q t
+    (spatialSliceAt U t, sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t + 1)))
+
+private theorem continuous_wilsonPeriodicSlabObservable {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
+    (Q : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N ×
+                           SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ)) :
+    Continuous (wilsonPeriodicSlabObservable Q) :=
+  continuous_finsetProd _ fun t _ => (Q t).continuous.comp
+    ((continuous_spatialSliceAt t).prodMk
+      (continuous_sliceGauge_pair.comp ((continuous_temporalVertexFieldAt t).prodMk
+        (continuous_spatialSliceAt (t + 1)))))
+
+set_option maxHeartbeats 1500000 in
+private theorem actualWilsonSlabObservable_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
+    [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) (Q : ZMod T → C(SliceSpace S N × SliceSpace S N, ℂ)) :
     (∫ U : GaugeConfig N (lay T S),
-      (boltzmannWeight β U : ℂ) * spatialWilsonPeriodicObservable F U ∂(configHaar N (lay T S))) =
-      ∫ V : ZMod T → SliceSpace S N, ∏ t : ZMod T, F t (V t) *
-        (∫ W : SliceGaugeGroup (S := S) (N := N),
+      (boltzmannWeight β U : ℂ) * wilsonPeriodicSlabObservable Q U ∂(configHaar N (lay T S))) =
+      ∫ V : ZMod T → SliceSpace S N, ∏ t : ZMod T,
+        (∫ W : SliceGaugeGroup (S := S) (N := N), Q t (V t, sliceGauge W (V (t + 1))) *
           (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
         ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) := by
   let Wt := ZMod T → Site4D (lay 1 S) → SUN N
@@ -474,22 +550,26 @@ private theorem actualWilsonObservable_cyclicProjectedKernel {N T : ℕ} {S : Fi
   let μW : Measure Wt := Measure.pi fun _ : ZMod T => Measure.pi fun _ : Site4D (lay 1 S) => sunHaar N
   let μV : Measure Vt := Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)
   let H : Wt × Vt → ℂ := fun z =>
-    ∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) * F t (z.2 t)
+    ∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) *
+      Q t (z.2 t, sliceGauge (z.1 t) (z.2 (t + 1)))
   have hPres : MeasurePreserving (blockField N T S) (configHaar N (lay T S)) (μW.prod μV) :=
     existingProductHaar_reindexes_time_space
   have hExact : H ∘ blockField N T S =
-      fun U => (boltzmannWeight β U : ℂ) * spatialWilsonPeriodicObservable F U := by
+      fun U => (boltzmannWeight β U : ℂ) * wilsonPeriodicSlabObservable Q U := by
     funext U
     let z := blockField N T S U
-    change (∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) * F t (z.2 t)) =
-      (boltzmannWeight β U : ℂ) * ∏ t : ZMod T, F t (spatialSliceAt U t)
+    change (∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) *
+      Q t (z.2 t, sliceGauge (z.1 t) (z.2 (t + 1)))) =
+      (boltzmannWeight β U : ℂ) *
+        ∏ t : ZMod T, Q t (spatialSliceAt U t, sliceGauge (temporalVertexFieldAt U t)
+          (spatialSliceAt U (t + (1 : ZMod T))))
     rw [Finset.prod_mul_distrib, ← Complex.ofReal_prod, ← actualWeight_separated β U]
-    simp only [spatialSliceAt_lay, z]
+    simp only [spatialSliceAt_lay, temporalVertexFieldAt_lay, z]
   have hInt : Integrable H (μW.prod μV) := by
     apply (hPres.integrable_comp_emb (blockField N T S).measurableEmbedding).mp
     rw [hExact]
     exact ((Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul
-      (continuous_spatialWilsonPeriodicObservable (N := N) (L := lay T S) F)).integrable_of_hasCompactSupport
+      (continuous_wilsonPeriodicSlabObservable (N := N) (L := lay T S) Q)).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
   calc
     _ = ∫ U, H (blockField N T S U) ∂(configHaar N (lay T S)) :=
@@ -500,11 +580,28 @@ private theorem actualWilsonObservable_cyclicProjectedKernel {N T : ℕ} {S : Fi
       apply integral_congr_ae
       refine Filter.Eventually.of_forall fun V => ?_
       change (∫ W, ∏ t : ZMod T, (slabWilsonWeight β (V t) (V (t + 1)) (W t) : ℂ) *
-        F t (V t) ∂μW) = _
-      rw [integral_fintype_prod_eq_prod
-        (fun t W => (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) * F t (V t))]
-      refine Finset.prod_congr rfl fun t _ => ?_
-      rw [integral_mul_const, mul_comm]
+        Q t (V t, sliceGauge (W t) (V (t + 1))) ∂μW) = _
+      rw [integral_fintype_prod_eq_prod (fun t W =>
+        (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) * Q t (V t, sliceGauge W (V (t + 1))))]
+      simp only [mul_comm]
+
+private theorem actualWilsonObservable_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
+    [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) (F : ZMod T → C(SliceSpace S N, ℂ)) :
+    (∫ U : GaugeConfig N (lay T S),
+      (boltzmannWeight β U : ℂ) * spatialWilsonPeriodicObservable F U ∂(configHaar N (lay T S))) =
+      ∫ V : ZMod T → SliceSpace S N, ∏ t : ZMod T, F t (V t) *
+        (∫ W : SliceGaugeGroup (S := S) (N := N),
+          (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
+        ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) := by
+  let Q (t : ZMod T) : C(SliceSpace S N × SliceSpace S N, ℂ) :=
+    (F t).comp ⟨Prod.fst, continuous_fst⟩
+  have hObs (U : GaugeConfig N (lay T S)) :
+      wilsonPeriodicSlabObservable Q U = spatialWilsonPeriodicObservable F U := by
+    unfold wilsonPeriodicSlabObservable spatialWilsonPeriodicObservable
+    refine Finset.prod_congr rfl fun t _ => ?_
+    rfl
+  simpa only [hObs, Q, ContinuousMap.comp_apply, ContinuousMap.coe_mk, integral_const_mul] using
+    actualWilsonSlabObservable_cyclicProjectedKernel (N := N) (T := T) (S := S) β Q
 
 /-- The uninserted reduction is the unit-observable case of the same
 product-Haar computation and uses precisely the same slab convention. -/
@@ -658,6 +755,116 @@ theorem wilsonExpectationC_hasSum_sourceOrderedTransfer
   rw [spatialWilsonSourceOrderedTransfer_eq_star hβ, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right, star_div₀, star_wilsonReal]
   exact congrArg (fun z : ℂ => z / (partitionFunction N L β : ℂ)) (inner_conj_symm _ _).symm
+
+private theorem wilsonExpectationC_hasSum_slabCons
+    {N T : ℕ} {S : Fin 3 → ℕ} [NeZero T] [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
+    (Q : ZMod T → C(SliceSpace S N × SliceSpace S N, ℂ))
+    (hQ : ∀ t (g : SliceGaugeGroup (S := S) (N := N)) U V,
+      Q t (sliceGauge g U, sliceGauge g V) = Q t (U, V))
+    (hSep : IsSeparatedSlabObservable (Q (-1)))
+    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := S) (N := N))) :
+    HasSum (fun j => ⟪e j, orderedWilsonSlabTransfer β Q (e j)⟫_ℂ /
+      (partitionFunction N (lay T S) β : ℂ))
+      (wilsonExpectationC N (lay T S) β (wilsonPeriodicSlabObservable Q)) := by
+  cases T with
+  | zero => exact ((NeZero.ne 0) rfl).elim
+  | succ n =>
+    let r := ZMod.finEquiv (n + 1)
+    have hlast : Fin.last n + 1 = 0 := by
+      apply Fin.ext
+      rw [Fin.val_add, Fin.val_one', Nat.add_mod_mod, Fin.val_last, Nat.mod_self, Fin.val_zero]
+    have hz : r (Fin.last n) + 1 = 0 := by
+      simpa only [map_add, map_one, map_zero] using congrArg r hlast
+    have htlast : r (Fin.last n) = -1 :=
+      add_right_cancel (hz.trans (neg_add_cancel (1 : ZMod (n + 1))).symm)
+    have hSep' : IsSeparatedSlabObservable (Q (r (Fin.last n))) := by
+      rw [htlast]
+      exact hSep
+    have ht := orderedWilsonSlabTransfer_hasSum_periodicKernel (S := S) (N := N) hβ n Q hQ hSep' e
+    have hC := actualWilsonSlabObservable_cyclicProjectedKernel (N := N) (T := n + 1) (S := S) β Q
+    unfold wilsonExpectationC
+    rw [hC, div_eq_mul_inv]
+    simpa only [div_eq_mul_inv] using ht.mul_right ((partitionFunction N (lay (n + 1) S) β : ℂ)⁻¹)
+
+set_option maxHeartbeats 1000000 in
+/-- The original finite periodic Wilson Gibbs observable on complete
+time slabs is the normalized trace of the corresponding ordered
+physical transfers. A separated closing slab includes the actual
+time-like plaquette and supports even a time extent of one. -/
+theorem wilsonExpectationC_hasSum_orderedWilsonSlabTransfer
+    {N : ℕ} {L : Fin 4 → ℕ} [hL : ∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
+    (Q : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N ×
+                           SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ))
+    (hQ : ∀ t g U V, Q t (sliceGauge g U, sliceGauge g V) = Q t (U, V))
+    (hSep : IsSeparatedSlabObservable (Q (-1)))
+    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
+    HasSum (fun j => ⟪e j, orderedWilsonSlabTransfer β Q (e j)⟫_ℂ /
+      (partitionFunction N L β : ℂ)) (wilsonExpectationC N L β (wilsonPeriodicSlabObservable Q)) := by
+  let P (M : Fin 4 → ℕ) : Prop :=
+    ∀ [hM : ∀ i, NeZero (M i)]
+      (Q' : ZMod (M 0) → C(SliceSpace (fun j : Fin 3 => M j.succ) N ×
+                             SliceSpace (fun j : Fin 3 => M j.succ) N, ℂ))
+      (hQ' : ∀ t g U V, Q' t (sliceGauge g U, sliceGauge g V) = Q' t (U, V))
+      (hSep' : IsSeparatedSlabObservable (Q' (-1)))
+      (e' : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => M j.succ) (N := N))),
+        HasSum (fun j => ⟪e' j, orderedWilsonSlabTransfer β Q' (e' j)⟫_ℂ /
+          (partitionFunction N M β : ℂ)) (wilsonExpectationC N M β (wilsonPeriodicSlabObservable Q'))
+  have h : P L := by
+    refine periodicExtents_cases (P := P) L ?_
+    intro T S
+    dsimp only [P]
+    intro hTS Q' hQ' hSep' e'
+    have hT : NeZero T := hTS 0
+    have hS : ∀ j, NeZero (S j) := fun j => hTS j.succ
+    exact @wilsonExpectationC_hasSum_slabCons N T S hT hS β hβ Q' hQ' hSep' J e'
+  exact @h hL Q hQ hSep e
+
+/-- Actual time-like plaquette insertions therefore give the normalized
+physical ordered trace, with one whole transfer step per plaquette. -/
+theorem wilsonExpectationC_hasSum_orderedTimelikePlaquettes
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
+    (p : ZMod (L 0) → SliceLink (fun j : Fin 3 => L j.succ))
+    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
+    HasSum (fun j => ⟪e j, orderedWilsonSlabTransfer β
+      (fun t => timelikePlaquetteOnPair (p t)) (e j)⟫_ℂ / (partitionFunction N L β : ℂ))
+      (wilsonExpectationC N L β (wilsonPeriodicSlabObservable (fun t => timelikePlaquetteOnPair (p t)))) :=
+  wilsonExpectationC_hasSum_orderedWilsonSlabTransfer hβ (fun t => timelikePlaquetteOnPair (p t))
+    (fun t g U V => timelikePlaquetteOnPair_gaugeBoth (p t) U V g)
+    (timelikePlaquetteOnPair_isSeparated (p (-1))) e
+
+/-- On an actual four-dimensional configuration the slab formula for a
+time-like plaquette is the existing periodic plaquette holonomy at that
+site, with the original spatial and temporal link orientations. -/
+theorem timelikePlaquetteOnOriginalField_matchesHolonomy
+    {N T : ℕ} {S : Fin 3 → ℕ} [∀ j, NeZero (S j)]
+    (U : GaugeConfig N (Fin.cons T S)) (t : ZMod T) (x : Site4D (sliceLengths S)) (j : Fin 3) :
+    timelikePlaquetteOnPair (N := N) ⟨(x, j.succ), Fin.succ_ne_zero j⟩
+        (spatialSliceAt U t, sliceGauge (temporalVertexFieldAt U t) (spatialSliceAt U (t + (1 : ZMod T)))) =
+      ((1 - (plaquetteHolonomy U
+        ⟨(Fin.cons t (fun k => x k.succ), 0, j.succ), Fin.succ_pos j⟩).1.trace.re / (N : ℝ) : ℝ) : ℂ) := by
+  let p : SliceLink S := ⟨(x, j.succ), Fin.succ_ne_zero j⟩
+  let u : Site4D (lay T S) := Fin.cons t (fun k => x k.succ)
+  have hx : timeSite T S u = (t, x) := timeSite_insertTime t x
+  let V := timeLayer N T S U
+  let B := blockField N T S U
+  have hHol : plaquetteHolonomy U ⟨(u, 0, j.succ), Fin.succ_pos j⟩ =
+      V t (x, 0) * V (t + 1) (x, j.succ) *
+        (V t (shiftSite x j.succ, 0))⁻¹ * (V t (x, j.succ))⁻¹ := by
+    have h := actualTemporalPlaquette_reindexes U u j
+    dsimp only at h
+    simpa only [hx] using h
+  calc
+    _ = timelikePlaquetteOnPair p (B.2 t, sliceGauge (B.1 t) (B.2 (t + 1))) :=
+      congrArg (timelikePlaquetteOnPair p) <|
+        Prod.ext (spatialSliceAt_lay U t) <|
+          congrArg₂ (@sliceGauge S inferInstance N) (temporalVertexFieldAt_lay U t)
+            (spatialSliceAt_lay U (t + 1))
+    _ = _ := by
+      rw [timelikePlaquetteOnPair_apply, sliceGauge_apply]
+      change ((1 - (B.1 t x * B.2 (t + 1) p * (B.1 t (shiftSite x j.succ))⁻¹ *
+        (B.2 t p)⁻¹).1.trace.re / (N : ℝ) : ℝ) : ℂ) = _
+      rw [hHol]
+      simp only [B, V, existingSpatialFieldProjection, existingTemporalFieldProjection, p]
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
