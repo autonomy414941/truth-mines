@@ -8,19 +8,19 @@ public import TruthMines.Core.Geometry.Lorentzian.LocalIsometry
 public import TruthMines.Core.Analysis.ODE.SmoothFlow
 public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.IsometryRigidity
+import TruthMines.Core.Geometry.Lorentzian.Jacobi.LinearData
 
 /-!
-# Parallel transport along smooth curves and geodesic families
+# Parallel transport along smooth curves
 
-Using `Jacobi.alongRate` and the parameter-dependent smooth local ODE flow
-(`ODE.exists_localFlow`, `ODE.LocalFlow.contDiffOn_flow`), we construct native
-parallel transport along any smooth curve defined on an open interval, with:
+Using `Jacobi.alongRate` and a chart-local parameter-dependent smooth ODE flow
+(`local_chart_parallel_flow`, via `ODE.exists_localFlow` and
+`ODE.LocalFlow.contDiffOn_flow`), we construct native parallel transport along
+any smooth curve defined on an open interval (`parallelTransport_exists`), with:
 
 - global existence and uniqueness by linearity rescaling of the local flow,
 - linearity (`LinearEquiv`), cocycle law, and metric/time-orientation preservation,
-- equivariance under local isometries (`IsometryRigidity`),
-- joint `C^∞` parameter dependence along smooth curve families (in particular
-  `GeodesicFlow.maximalGeodesic`).
+- equivariance under local isometries (`IsometryRigidity`).
 -/
 
 @[expose] public section
@@ -707,70 +707,26 @@ private theorem isParallelOn_add
     (hg : ContMDiffOn 𝓘(ℝ, ℝ) I₀ ∞ γ J)
     {V W : (t : ℝ) → TangentSpace I₀ (γ t)}
     (hV : IsParallelOn D γ V J) (hW : IsParallelOn D γ W J) :
-    IsParallelOn D γ (fun t => V t + W t) J := by
-  have hsm : Jacobi.SmoothOn γ (fun t => V t + W t) J := fun t ht => by
-    apply ContMDiffAt.contMDiffWithinAt
-    let d := chartAt E (γ t)
-    have hd : d ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas _
-    have hγt := hg.contMDiffAt (oJ.mem_nhds ht)
-    have hvd := Jacobi.chartField_smoothAt d hd (mem_chart_source E _) (hV.1.contMDiffAt (oJ.mem_nhds ht))
-    have hwd := Jacobi.chartField_smoothAt d hd (mem_chart_source E _) (hW.1.contMDiffAt (oJ.mem_nhds ht))
-    apply Jacobi.smoothAt_of_chartField hγt
-    have heq : GeodesicExponential.chartField d γ (fun s => V s + W s) =
-        fun s => GeodesicExponential.chartField d γ V s + GeodesicExponential.chartField d γ W s := by
-      funext s; exact map_add (mvfderiv I₀ d (γ s)) (V s) (W s)
-    rw [heq]; exact hvd.add hwd
-  have hVc := (isParallelOn_iff_chart D oJ hg hV.1).1 hV
-  have hWc := (isParallelOn_iff_chart D oJ hg hW.1).1 hW
-  refine (isParallelOn_iff_chart D oJ hg hsm).2 fun c hc t ht hsrc => ?_
-  have hdv := hVc c hc t ht hsrc
-  have hdw := hWc c hc t ht hsrc
-  have heq : GeodesicExponential.chartField c γ (fun s => V s + W s) =
-      fun s => GeodesicExponential.chartField c γ V s + GeodesicExponential.chartField c γ W s := by
-    funext s; exact map_add (mvfderiv I₀ c (γ s)) (V s) (W s)
-  rw [heq]
-  have hlin :
-      -AtlasChart.connectionSymbol (Module.finBasis ℝ E) c D (γ t)
-          (GeodesicExponential.chartField c γ V t + GeodesicExponential.chartField c γ W t)
-          (GeodesicExponential.chartVelocity c γ t) =
-        -AtlasChart.connectionSymbol (Module.finBasis ℝ E) c D (γ t)
-          (GeodesicExponential.chartField c γ V t) (GeodesicExponential.chartVelocity c γ t) +
-        -AtlasChart.connectionSymbol (Module.finBasis ℝ E) c D (γ t)
-          (GeodesicExponential.chartField c γ W t) (GeodesicExponential.chartVelocity c γ t) := by
-    simp only [map_add, add_apply]; abel
-  rw [hlin]; exact hdv.add hdw
+    IsParallelOn D γ (fun t => V t + W t) J :=
+  ⟨fun t ht => (Jacobi.smoothAt_add (hg.contMDiffAt (oJ.mem_nhds ht))
+      (hV.1.contMDiffAt (oJ.mem_nhds ht))
+      (hW.1.contMDiffAt (oJ.mem_nhds ht))).contMDiffWithinAt,
+   fun t ht => by
+    change Jacobi.alongRate D γ (V + W) t = 0
+    rw [Jacobi.alongRate_add D (hV.1.contMDiffAt (oJ.mem_nhds ht))
+          (hW.1.contMDiffAt (oJ.mem_nhds ht)), hV.2 t ht, hW.2 t ht, add_zero]⟩
 
 private theorem isParallelOn_smul
     (D : ConnM) {γ : ℝ → M} {J : Set ℝ} (oJ : IsOpen J)
     (hg : ContMDiffOn 𝓘(ℝ, ℝ) I₀ ∞ γ J) (a : ℝ)
     {V : (t : ℝ) → TangentSpace I₀ (γ t)}
     (hV : IsParallelOn D γ V J) :
-    IsParallelOn D γ (fun t => a • V t) J := by
-  have hsm : Jacobi.SmoothOn γ (fun t => a • V t) J := fun t ht => by
-    apply ContMDiffAt.contMDiffWithinAt
-    let d := chartAt E (γ t)
-    have hd : d ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas _
-    have hγt := hg.contMDiffAt (oJ.mem_nhds ht)
-    have hvd := Jacobi.chartField_smoothAt d hd (mem_chart_source E _) (hV.1.contMDiffAt (oJ.mem_nhds ht))
-    apply Jacobi.smoothAt_of_chartField hγt
-    have heq : GeodesicExponential.chartField d γ (fun s => a • V s) =
-        fun s => a • GeodesicExponential.chartField d γ V s := by
-      funext s; exact map_smul (mvfderiv I₀ d (γ s)) a (V s)
-    rw [heq]; exact hvd.const_smul a
-  have hVc := (isParallelOn_iff_chart D oJ hg hV.1).1 hV
-  refine (isParallelOn_iff_chart D oJ hg hsm).2 fun c hc t ht hsrc => ?_
-  have hdv := hVc c hc t ht hsrc
-  have heq : GeodesicExponential.chartField c γ (fun s => a • V s) =
-      fun s => a • GeodesicExponential.chartField c γ V s := by
-    funext s; exact map_smul (mvfderiv I₀ c (γ s)) a (V s)
-  rw [heq]
-  have hlin :
-      -AtlasChart.connectionSymbol (Module.finBasis ℝ E) c D (γ t)
-          (a • GeodesicExponential.chartField c γ V t) (GeodesicExponential.chartVelocity c γ t) =
-        a • (-AtlasChart.connectionSymbol (Module.finBasis ℝ E) c D (γ t)
-          (GeodesicExponential.chartField c γ V t) (GeodesicExponential.chartVelocity c γ t)) := by
-    simp only [map_smul, smul_apply, smul_neg]
-  rw [hlin]; exact hdv.const_smul a
+    IsParallelOn D γ (fun t => a • V t) J :=
+  ⟨fun t ht => (Jacobi.smoothAt_smul a (hg.contMDiffAt (oJ.mem_nhds ht))
+      (hV.1.contMDiffAt (oJ.mem_nhds ht))).contMDiffWithinAt,
+   fun t ht => by
+    change Jacobi.alongRate D γ (a • V) t = 0
+    rw [Jacobi.alongRate_smul D a (hV.1.contMDiffAt (oJ.mem_nhds ht)), hV.2 t ht, smul_zero]⟩
 
 /-- Parallel transport as a linear equivalence between tangent spaces. -/
 def parallelTransportEquiv

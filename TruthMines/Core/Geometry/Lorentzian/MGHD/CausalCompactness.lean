@@ -10,6 +10,8 @@ public import TruthMines.Core.Geometry.Lorentzian.GeodesicFlow.CausalEscape
 public import TruthMines.Core.Geometry.Lorentzian.CauchyTime.NonImprisonment
 public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.AvezSeifert
 public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.TimeSeparation
+import TruthMines.Core.Geometry.Lorentzian.CauchyChart
+import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -555,50 +557,14 @@ theorem reverseTime_isCauchyOn (T : TimeOrientation G) {A U : Set M}
 
 
 
-private def prependCausalChain {S : TimeOrientation G} {U : Set M}
-    {a b : M} (p : SmoothCurvePiece 𝓘(ℝ, E) a b) (hp : p.IsFutureCausal S)
-    (hmap : MapsTo p.curve (Icc p.start p.finish) U) :
-    ∀ {c : M}, S.CausalChainWithin U b c → S.CausalChainWithin U a c
-  | _, .nil _ _ => TimeOrientation.CausalChainWithin.snoc (.nil a (p.start_eq ▸ hmap ⟨le_rfl, p.ordered.le⟩)) p hp hmap
-  | _, .snoc prev q hq hqmap => TimeOrientation.CausalChainWithin.snoc (prependCausalChain p hp hmap prev) q hq hqmap
-
-private theorem image_prependCausalChain {S : TimeOrientation G} {U : Set M}
-    {a b c : M} (p : SmoothCurvePiece 𝓘(ℝ, E) a b) (hp : p.IsFutureCausal S)
-    (hmap : MapsTo p.curve (Icc p.start p.finish) U) (Q : S.CausalChainWithin U b c) :
-    (prependCausalChain p hp hmap Q).image = p.curve '' Icc p.start p.finish ∪ Q.image := by
-  induction Q with
-  | nil _ =>
-    ext x; simp only [prependCausalChain, TimeOrientation.CausalChainWithin.image, mem_union, mem_singleton_iff]
-    constructor
-    · rintro (rfl | hx)
-      · exact Or.inl ⟨p.start, ⟨le_rfl, p.ordered.le⟩, p.start_eq⟩
-      · exact Or.inl hx
-    · rintro (hx | rfl)
-      · exact Or.inr hx
-      · exact Or.inr ⟨p.finish, ⟨p.ordered.le, le_rfl⟩, p.finish_eq⟩
-  | snoc prev q hq hqmap ih =>
-    simp only [prependCausalChain, TimeOrientation.CausalChainWithin.image, ih, union_assoc]
-
 theorem reverseTime_stronglyCausal (T : TimeOrientation G) (strong : T.StronglyCausal) :
     (reverseTime T).StronglyCausal := by
-  have hrev : ∀ {a b : M} (P : (reverseTime T).CausalChainWithin univ a b),
-      ∃ Q : T.CausalChainWithin univ b a, Q.image = P.image := by
-    intro a b P
-    induction P with
-    | nil _ => exact ⟨.nil a (mem_univ a), by simp [TimeOrientation.CausalChainWithin.image]⟩
-    | snoc prev c hc _ ih =>
-      obtain ⟨Q, hQ⟩ := ih
-      obtain ⟨c', hc', himg⟩ := reverseCausalPiece (reverseTime T) c hc
-      have hc'' : c'.IsFutureCausal T := fun t ht => by
-        obtain ⟨⟨h1, h2⟩, h3⟩ := hc' t ht
-        exact ⟨⟨h1, by simpa [reverseTime] using h2⟩, h3⟩
-      refine ⟨prependCausalChain c' hc'' (mapsTo_univ _ _) Q, ?_⟩
-      rw [image_prependCausalChain, himg, hQ, TimeOrientation.CausalChainWithin.image, union_comm]
   intro p U oU hpU
   obtain ⟨V, oV, hpV, hVU, hcap⟩ := strong p U oU hpU
-  exact ⟨V, oV, hpV, hVU, fun hx hy P => by
-    obtain ⟨Q, hQ⟩ := hrev P
-    rw [← hQ]; exact hcap hy hx Q⟩
+  refine ⟨V, oV, hpV, hVU, fun {a b} hx hy P z hz => ?_⟩
+  have hmem := P.image_subset_causalDiamond hz
+  exact GeodesicExponential.captured_between hcap hy hx
+    ((reverseTime_causal T).1 hmem.2) ((reverseTime_causal T).1 hmem.1)
 
 theorem reverseTime_causalDiamond (T : TimeOrientation G) (p q : M) :
     (reverseTime T).causalDiamond p q = T.causalDiamond q p := by
@@ -694,45 +660,11 @@ private theorem causal_maximalGeodesic_no_limit_atBot
   let f (t : ℝ) : ℝ := B (c y) C.axis (x t)
   have hxd (t : ℝ) (hle : t ≤ t₁) : HasDerivAt x (v t) t := by
     obtain ⟨htJ, hsrc, _⟩ := ht_in hle
-    have hgt := hgeo.1.contMDiffAt (oJ.mem_nhds htJ)
-    have hmd := (contMDiffAt_of_mem_maximalAtlas hc hsrc).mdifferentiableAt (by simp)
-    have hgd := hgt.mdifferentiableAt (by simp)
-    have hdiff := (hmd.comp t hgd).differentiableAt
-    have hcγ : HasDerivAt x (fderiv ℝ (c ∘ γ) t 1) t := by
-      rw [fderiv_apply_one_eq_deriv]; exact hdiff.hasDerivAt
-    have hch : fderiv ℝ (c ∘ γ) t 1 = mfderiv I₀ I₀ c (γ t) (curveVelocity (I := I₀) γ t) := by
-      have hm := mfderiv_comp_apply t hmd hgd ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t)
-      rw [mfderiv_eq_fderiv] at hm; exact hm
-    change HasDerivAt x (mvfderiv I₀ c (γ t) (curveVelocity (I := I₀) γ t)) t
-    exact hcγ.congr_deriv hch
+    exact chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas hc hsrc) (hgeo.1.contMDiffAt (oJ.mem_nhds htJ))
   have hvd (t : ℝ) (hle : t ≤ t₁) : HasDerivAt v (-Γ (γ t) (v t) (v t)) t := by
     obtain ⟨htJ, hsrc, _⟩ := ht_in hle
-    have hgt := hgeo.1.contMDiffAt (oJ.mem_nhds htJ)
-    have hgd_v := hgeo.2 c hc t htJ hsrc
-    have hY_md : MDifferentiableAt I₀ 𝓘(ℝ, E).tangent
-        (fun q => TotalSpace.mk' E q (AtlasChart.field c (v t) q)) (γ t) :=
-      AtlasChart.field_mdifferentiable c hc (v t) hsrc
-    have hproj := AtlasChart.projected_covariant_action_vec (Module.finBasis ℝ E) c hc D hsrc
-      (AtlasChart.field c (v t)) hY_md (AtlasChart.field c (v t) (γ t))
-    have hcv_const : AtlasConnection.coordinateVelocity c (AtlasChart.field c (v t)) =ᶠ[𝓝 (γ t)]
-        fun _ => v t :=
-      Filter.mem_of_superset (c.open_source.mem_nhds hsrc) fun q hq =>
-        AtlasChart.push_field c hc (v t) hq
-    have hmv_zero : mvfderiv I₀ (AtlasConnection.coordinateVelocity c (AtlasChart.field c (v t)))
-        (γ t) (AtlasChart.field c (v t) (γ t)) = 0 := by
-      have : mvfderiv I₀ (AtlasConnection.coordinateVelocity c (AtlasChart.field c (v t))) (γ t) = 0 := by
-        change mfderiv I₀ I₀ _ (γ t) = 0
-        rw [hcv_const.mfderiv_eq]; exact mfderiv_const (c := v t)
-      rw [this]; rfl
-    have hpush := AtlasChart.push_field c hc (v t) hsrc
-    have hsym_eq : mvfderiv I₀ c (γ t)
-        (D (AtlasChart.field c (v t)) (γ t) (AtlasChart.field c (v t) (γ t))) =
-        Γ (γ t) (v t) (v t) := by
-      have hcv_eq : AtlasConnection.coordinateVelocity c (AtlasChart.field c (v t)) (γ t) = v t := hpush
-      have hpf : mvfderiv I₀ c (γ t) (AtlasChart.field c (v t) (γ t)) = v t := hpush
-      rw [hproj, hmv_zero, zero_add, hcv_eq]
-      dsimp only [mvfderiv] at hpf ⊢; rw [hpf]
-    exact hgd_v.congr_deriv (congrArg Neg.neg hsym_eq)
+    exact (hgeo.2 c hc t htJ hsrc).congr_deriv
+      (congrArg Neg.neg (AtlasChart.connectionSymbol_apply (Module.finBasis ℝ E) c hc D hsrc (v t) (v t)).symm)
   have hv_nz (t : ℝ) (hle : t ≤ t₁) : v t ≠ 0 := by
     obtain ⟨htJ, hsrc, _⟩ := ht_in hle
     intro hz
@@ -2035,60 +1967,17 @@ theorem isCompact_causalPast_inter_cauchyFuture [SigmaCompactSpace M]
   have ordJη : Jη.OrdConnected := ⟨fun r₁ hr₁ r₂ hr₂ r hr =>
     ⟨by nlinarith [hr₁.1, hr.1], by nlinarith [hr₂.2, hr.2]⟩⟩
   have h0Jη : (0 : ℝ) ∈ Jη := by simpa [Jη] using hfin_mem
+  have hη_aff : η = cseg.curve ∘ fun r => α * r + cseg.finish := by
+    funext r; change cseg.curve (cseg.finish + α * r) = cseg.curve (α * r + cseg.finish); rw [add_comm]
   have hη_geod : GeodesicExponential.IsGeodesicOn D η Jη := by
-    refine ⟨hgeo_ab.1.comp (contDiff_const.add (contDiff_const.mul contDiff_id)).contMDiff.contMDiffOn
-      (fun _ hr => hr), fun c' hc' r hr hsr' => ?_⟩
-    have hhd := hgeo_ab.2 c' hc' (cseg.finish + α * r) hr hsr'
-    have haff_d : HasDerivAt (fun s : ℝ => cseg.finish + α * s) α r :=
-      ((hasDerivAt_id r |>.const_mul α).const_add cseg.finish).congr_deriv (by ring)
-    have hcomp := HasDerivAt.scomp r hhd haff_d
-    have hscale := hcomp.const_smul α
-    have hev_v : GeodesicExponential.chartVelocity c' η =ᶠ[𝓝 r]
-        fun s => α • GeodesicExponential.chartVelocity c' cseg.curve (cseg.finish + α * s) :=
-      Filter.mem_of_superset (oJη.mem_nhds hr) fun s hs => by
-        have hsm_s := (hgeo_ab.1.contMDiffAt (isOpen_Ioo.mem_nhds hs)).mdifferentiableAt (by simp)
-        have haff := ((hasDerivAt_id s |>.const_mul α).const_add cseg.finish).differentiableAt.mdifferentiableAt
-        have hm := mfderiv_comp_apply s hsm_s haff ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s)
-        have hd1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun u => cseg.finish + α * u) s ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s) = α := by
-          rw [mfderiv_eq_fderiv]; change fderiv ℝ (fun u => cseg.finish + α * u) s 1 = α
-          rw [fderiv_apply_one_eq_deriv]
-          simp
-        have hm' : mfderiv 𝓘(ℝ, ℝ) I₀ (cseg.curve ∘ fun u => cseg.finish + α * u) s ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s) =
-            mfderiv 𝓘(ℝ, ℝ) I₀ cseg.curve (cseg.finish + α * s)
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun u => cseg.finish + α * u) s ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s)) := hm
-        change mvfderiv I₀ c' (cseg.curve (cseg.finish + α * s))
-          (mfderiv 𝓘(ℝ, ℝ) I₀ (cseg.curve ∘ fun u => cseg.finish + α * u) s ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s)) = _
-        rw [hm', hd1, show (α : ℝ) = α • (1 : ℝ) by simp, map_smul, map_smul]; simp only [GeodesicExponential.chartVelocity, smul_eq_mul, mul_one]; rfl
-    have hvel_eq : GeodesicExponential.chartVelocity c' η r =
-        α • GeodesicExponential.chartVelocity c' cseg.curve (cseg.finish + α * r) := hev_v.self_of_nhds
-    have hsym_of (u : E) :
-        mvfderiv I₀ c' (η r) (D (AtlasChart.field c' u) (η r) (AtlasChart.field c' u (η r))) =
-          AtlasChart.connectionSymbol (Module.finBasis ℝ E) c' D (η r) u u :=
-      (AtlasChart.connectionSymbol_apply (Module.finBasis ℝ E) c' hc' D hsr' u u).symm
-    refine (hscale.congr_of_eventuallyEq hev_v).congr_deriv ?_
-    rw [hsym_of, hsym_of, hvel_eq]
-    simp only [map_smul, smul_apply, smul_neg]
+    rw [hη_aff]
+    exact hgeo_ab.affine_comp isOpen_Ioo oJη α cseg.finish fun r hr => by simpa [Jη, add_comm] using hr
   have hη_init : GeodesicFlow.tangentLift (E := E) η 0 = liftV w := by
     have hbase : η 0 = pPlus := by simpa [η] using cseg.finish_eq
-    have hvel : curveVelocity (I := I₀) η 0 = α • curveVelocity (I := I₀) cseg.curve cseg.finish := by
-      have hsm0 : ContMDiffAt 𝓘(ℝ, ℝ) I₀ ∞ cseg.curve cseg.finish := hgeo_ab.1.contMDiffAt (isOpen_Ioo.mem_nhds hfin_mem)
-      have hd := ((hasDerivAt_id (0 : ℝ) |>.const_mul α).const_add cseg.finish).differentiableAt.mdifferentiableAt
-      have h := mfderiv_comp_apply (0 : ℝ) (by simpa using hsm0.mdifferentiableAt (by simp)) hd ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ))
-      have hd1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun s => cseg.finish + α * s) (0 : ℝ) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ)) = α := by
-        rw [mfderiv_eq_fderiv]; change fderiv ℝ (fun s => cseg.finish + α * s) 0 1 = α
-        rw [fderiv_apply_one_eq_deriv]
-        simp
-      change mfderiv 𝓘(ℝ, ℝ) I₀ (cseg.curve ∘ fun s => cseg.finish + α * s) (0 : ℝ) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ)) = _
-      have h' : mfderiv 𝓘(ℝ, ℝ) I₀ (cseg.curve ∘ fun s => cseg.finish + α * s) (0 : ℝ) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ)) =
-          mfderiv 𝓘(ℝ, ℝ) I₀ cseg.curve (cseg.finish + α * 0)
-            (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun s => cseg.finish + α * s) (0 : ℝ) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ))) := h
-      rw [h', hd1]
-      change mfderiv 𝓘(ℝ, ℝ) I₀ cseg.curve (cseg.finish + α * 0) ((α : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (cseg.finish + α * 0)) =
-        α • curveVelocity (I := I₀) cseg.curve cseg.finish
-      generalize hs' : cseg.finish + α * 0 = s₁
-      have hs_eq : s₁ = cseg.finish := by rw [← hs']; ring
-      subst hs_eq
-      rw [show (α : ℝ) = α • (1 : ℝ) by simp, map_smul]; simp only [curveVelocity, smul_eq_mul, mul_one]
+    have hvel : (curveVelocity (I := I₀) η 0 : E) = α • (curveVelocity (I := I₀) cseg.curve (α * 0 + cseg.finish) : E) := by
+      rw [hη_aff]
+      exact curveVelocity_affine_comp (γ := cseg.curve) (a := α) (b := cseg.finish) (t := 0)
+        (by simpa using (hgeo_ab.1.contMDiffAt (isOpen_Ioo.mem_nhds hfin_mem)).mdifferentiableAt (by simp))
     refine TotalSpace.ext hbase ?_
     have hgen_heq : ∀ {p₁ p₂ : M} (hp : p₁ = p₂) (v₁ : TangentSpace I₀ p₁) (v₂ : TangentSpace I₀ p₂),
         (hp ▸ v₁) = v₂ → HEq v₁ v₂ := by rintro _ _ rfl _ _ h; exact heq_of_eq h
@@ -2098,35 +1987,22 @@ theorem isCompact_causalPast_inter_cauchyFuture [SigmaCompactSpace M]
       have hpf : mfderiv I₀ 𝓘(ℝ, E) c pPlus (AtlasChart.field c w pPlus) = w :=
         AtlasChart.push_field c hc w hp_src
       rw [hpf, map_smul]; rfl
-    change hbase ▸ curveVelocity (I := I₀) η 0 = AtlasChart.field c w pPlus
-    have hgen_t : ∀ (s₁ : ℝ) (hs₁ : s₁ = cseg.finish) (h1 : cseg.curve s₁ = pPlus),
-        (h1 ▸ (mfderiv 𝓘(ℝ, ℝ) I₀ cseg.curve s₁ ((α : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s₁))) =
+    have htrans : ∀ (s₁ : ℝ) (hs₁ : s₁ = cseg.finish) (h1 : cseg.curve s₁ = pPlus),
+        (h1 ▸ (α • curveVelocity (I := I₀) cseg.curve s₁)) =
           α • (cseg.finish_eq ▸ curveVelocity (I := I₀) cseg.curve cseg.finish) := by
       rintro _ rfl h1
-      have hsm_eq : ((α : ℝ) : TangentSpace 𝓘(ℝ, ℝ) cseg.finish) = α • ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) cseg.finish) := by
-        change α = α * 1; ring
-      conv_lhs => rw [hsm_eq]
-      rw [map_smul]
-      have htrans : ∀ {q : M} (hq : q = pPlus) (w : TangentSpace I₀ q), hq ▸ (α • w) = α • (hq ▸ w) := by
+      have : ∀ {q : M} (hq : q = pPlus) (u : TangentSpace I₀ q), hq ▸ (α • u) = α • (hq ▸ u) := by
         rintro _ rfl _; rfl
-      exact htrans h1 (mfderiv 𝓘(ℝ, ℝ) I₀ cseg.curve cseg.finish ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) cseg.finish))
-    have h0_eq : mfderiv 𝓘(ℝ, ℝ) I₀ η (0 : ℝ) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ)) =
-        mfderiv 𝓘(ℝ, ℝ) I₀ cseg.curve (cseg.finish + α * (0 : ℝ)) ((α : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (cseg.finish + α * (0 : ℝ))) := by
-      have hsm0 : ContMDiffAt 𝓘(ℝ, ℝ) I₀ ∞ cseg.curve cseg.finish := hgeo_ab.1.contMDiffAt (isOpen_Ioo.mem_nhds hfin_mem)
-      have hd : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun s : ℝ => cseg.finish + α * s) (0 : ℝ) :=
-        (((hasDerivAt_id (0 : ℝ)).const_mul α).const_add cseg.finish).differentiableAt.mdifferentiableAt
-      have h := mfderiv_comp_apply (0 : ℝ)
-        (show MDifferentiableAt 𝓘(ℝ, ℝ) I₀ cseg.curve (cseg.finish + α * (0 : ℝ)) by
-          rw [mul_zero, add_zero]; exact hsm0.mdifferentiableAt (by simp))
-        hd ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ))
-      have hd1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun s : ℝ => cseg.finish + α * s) (0 : ℝ) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ)) = α := by
-        rw [mfderiv_eq_fderiv]; change fderiv ℝ (fun s : ℝ => cseg.finish + α * s) 0 1 = α
-        rw [fderiv_apply_one_eq_deriv]; simp
-      exact h.trans (by rw [hd1])
-    have hgoal_eq : hbase ▸ mfderiv 𝓘(ℝ, ℝ) I₀ η (0 : ℝ) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (0 : ℝ)) =
-        AtlasChart.field c w pPlus := by
-      rw [h0_eq, hgen_t (cseg.finish + α * (0 : ℝ)) (by ring) hbase, ← hf_eq]
-    exact hgoal_eq
+      exact this h1 _
+    have hbase' : cseg.curve (α * 0 + cseg.finish) = pPlus := by
+      simpa using cseg.finish_eq
+    have hcast_eq : ∀ {q₁ q₂ : M} (h₁ : q₁ = pPlus) (h₂ : q₂ = pPlus)
+        (v₁ : TangentSpace I₀ q₁) (v₂ : TangentSpace I₀ q₂),
+        (v₁ : E) = (v₂ : E) → (h₁ ▸ v₁) = (h₂ ▸ v₂) := by
+      rintro _ _ rfl rfl _ _ hv; exact hv
+    change hbase ▸ curveVelocity (I := I₀) η 0 = AtlasChart.field c w pPlus
+    rw [hf_eq]
+    exact (hcast_eq hbase hbase' _ _ hvel).trans (htrans (α * 0 + cseg.finish) (by ring) hbase')
   have hmax := GeodesicFlow.maximalGeodesic_maximal D hreg (liftV w) oJη ordJη h0Jη hη_geod hη_init
   let sx : ℝ := -‖w0‖ * (cseg.finish - cseg.start)
   have hsx_neg : sx < 0 := mul_neg_of_neg_of_pos (neg_neg_of_pos hwn_pos) (sub_pos.2 cseg.ordered)
@@ -2659,32 +2535,12 @@ theorem IsCauchyFixingEmbedding.causalPast_inter_cauchyFuture_subset_range
       ⟨by linarith [hu.1], by linarith [hu.2]⟩
     have hη₁_geo : GeodesicExponential.IsGeodesicOn D₁conn η₁ J₁ := by
       have hshift : GeodesicExponential.IsGeodesicOn D₂conn (fun u => cseg.curve (s₀ + u)) J₁ := by
-        have hsm_s : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, V) ∞ (fun u => cseg.curve (s₀ + u)) J₁ :=
-          hgeo_ab.1.comp (contDiff_const.add contDiff_id).contMDiff.contMDiffOn
-            fun u hu => ⟨ha₀.trans_le (hs_ge.trans (hmap_J₁ u hu).1.le), (hmap_J₁ u hu).2.trans_lt hb₀⟩
-        refine ⟨hsm_s, fun c hc u hu hsrc => ?_⟩
-        have hmem_ab : s₀ + u ∈ Ioo a₀ b₀ :=
-          ⟨ha₀.trans_le (hs_ge.trans (hmap_J₁ u hu).1.le), (hmap_J₁ u hu).2.trans_lt hb₀⟩
-        have hhd := hgeo_ab.2 c hc (s₀ + u) hmem_ab hsrc
-        have heq_vel : GeodesicExponential.chartVelocity c (fun v => cseg.curve (s₀ + v)) =ᶠ[𝓝 u]
-            fun v => GeodesicExponential.chartVelocity c cseg.curve (s₀ + v) :=
-          Filter.mem_of_superset (oJ₁.mem_nhds hu) fun v hv => by
-            have hm : s₀ + v ∈ Ioo a₀ b₀ :=
-              ⟨ha₀.trans_le (hs_ge.trans (hmap_J₁ v hv).1.le), (hmap_J₁ v hv).2.trans_lt hb₀⟩
-            have hd1 := (hgeo_ab.1.contMDiffAt (isOpen_Ioo.mem_nhds hm)).mdifferentiableAt (by simp)
-            have hd2 := (hasDerivAt_id v |>.const_add s₀).differentiableAt.mdifferentiableAt
-            have hcv := mfderiv_comp_apply v hd1 hd2 ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) v)
-            have hid1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun w => s₀ + w) v ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) v) =
-                ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (s₀ + v)) := by
-              rw [mfderiv_eq_fderiv]; change fderiv ℝ (fun w => s₀ + w) v 1 = 1
-              rw [fderiv_apply_one_eq_deriv]; exact (hasDerivAt_id v |>.const_add s₀).deriv
-            change mvfderiv 𝓘(ℝ, V) c (cseg.curve (s₀ + v))
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, V) (cseg.curve ∘ fun w => s₀ + w) v ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) v)) = _
-            rw [hcv, hid1]; rfl
-        have hcomp := HasDerivAt.scomp u hhd (hasDerivAt_id u |>.const_add s₀)
-        rw [one_smul] at hcomp
-        rw [heq_vel.self_of_nhds]
-        exact hcomp.congr_of_eventuallyEq heq_vel
+        have haff : (fun u => cseg.curve (s₀ + u)) = cseg.curve ∘ fun u => 1 * u + s₀ := by
+          funext u; simp [add_comm]
+        rw [haff]
+        exact hgeo_ab.affine_comp isOpen_Ioo oJ₁ 1 s₀ fun u hu => by
+          dsimp only; rw [one_mul, add_comm]
+          exact ⟨ha₀.trans_le (hs_ge.trans (hmap_J₁ u hu).1.le), (hmap_J₁ u hu).2.trans_lt hb₀⟩
       have hgeo_inv := localIsometry_preserves_geodesic hι.isometry.inverse D₂conn D₁conn
         met₂ tor₂ met₁ tor₁ oJ₁ (fun u hu => by
           change cseg.curve (s₀ + u) ∈ e.target
@@ -2913,32 +2769,12 @@ theorem IsCauchyFixingEmbedding.causalFuture_inter_cauchyPast_subset_range
       ⟨by linarith [hu.1], by linarith [hu.2]⟩
     have hη₁_geo : GeodesicExponential.IsGeodesicOn D₁conn η₁ J₁ := by
       have hshift : GeodesicExponential.IsGeodesicOn D₂conn (fun u => cseg.curve (s₀ + u)) J₁ := by
-        have hsm_s : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, V) ∞ (fun u => cseg.curve (s₀ + u)) J₁ :=
-          hgeo_ab.1.comp (contDiff_const.add contDiff_id).contMDiff.contMDiffOn
-            fun u hu => ⟨ha₀.trans_le (hmap_J₁ u hu).1, ((hmap_J₁ u hu).2.le.trans hs_le).trans_lt hb₀⟩
-        refine ⟨hsm_s, fun c hc u hu hsrc => ?_⟩
-        have hmem_ab : s₀ + u ∈ Ioo a₀ b₀ :=
-          ⟨ha₀.trans_le (hmap_J₁ u hu).1, ((hmap_J₁ u hu).2.le.trans hs_le).trans_lt hb₀⟩
-        have hhd := hgeo_ab.2 c hc (s₀ + u) hmem_ab hsrc
-        have heq_vel : GeodesicExponential.chartVelocity c (fun v => cseg.curve (s₀ + v)) =ᶠ[𝓝 u]
-            fun v => GeodesicExponential.chartVelocity c cseg.curve (s₀ + v) :=
-          Filter.mem_of_superset (oJ₁.mem_nhds hu) fun v hv => by
-            have hm : s₀ + v ∈ Ioo a₀ b₀ :=
-              ⟨ha₀.trans_le (hmap_J₁ v hv).1, ((hmap_J₁ v hv).2.le.trans hs_le).trans_lt hb₀⟩
-            have hd1 := (hgeo_ab.1.contMDiffAt (isOpen_Ioo.mem_nhds hm)).mdifferentiableAt (by simp)
-            have hd2 := (hasDerivAt_id v |>.const_add s₀).differentiableAt.mdifferentiableAt
-            have hcv := mfderiv_comp_apply v hd1 hd2 ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) v)
-            have hid1 : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) (fun w => s₀ + w) v ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) v) =
-                ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (s₀ + v)) := by
-              rw [mfderiv_eq_fderiv]; change fderiv ℝ (fun w => s₀ + w) v 1 = 1
-              rw [fderiv_apply_one_eq_deriv]; exact (hasDerivAt_id v |>.const_add s₀).deriv
-            change mvfderiv 𝓘(ℝ, V) c (cseg.curve (s₀ + v))
-              (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, V) (cseg.curve ∘ fun w => s₀ + w) v ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) v)) = _
-            rw [hcv, hid1]; rfl
-        have hcomp := HasDerivAt.scomp u hhd (hasDerivAt_id u |>.const_add s₀)
-        rw [one_smul] at hcomp
-        rw [heq_vel.self_of_nhds]
-        exact hcomp.congr_of_eventuallyEq heq_vel
+        have haff : (fun u => cseg.curve (s₀ + u)) = cseg.curve ∘ fun u => 1 * u + s₀ := by
+          funext u; simp [add_comm]
+        rw [haff]
+        exact hgeo_ab.affine_comp isOpen_Ioo oJ₁ 1 s₀ fun u hu => by
+          dsimp only; rw [one_mul, add_comm]
+          exact ⟨ha₀.trans_le (hmap_J₁ u hu).1, ((hmap_J₁ u hu).2.le.trans hs_le).trans_lt hb₀⟩
       exact localIsometry_preserves_geodesic hι.isometry.inverse D₂conn D₁conn
         met₂ tor₂ met₁ tor₁ oJ₁ (fun u hu => by
           change cseg.curve (s₀ + u) ∈ e.target

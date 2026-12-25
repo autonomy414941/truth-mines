@@ -9,6 +9,7 @@ public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.AvezSeifert
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.ParallelFrame
 public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonObserver
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicFlow.CausalEscape
+import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 /-!
 # Boundary-extension setup for the maximal common subdevelopment
@@ -152,23 +153,6 @@ variable {X : Type uX} {S : Type uS}
   {V : Type uV} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [CompleteSpace V] [FiniteDimensional ℝ V]
 
-private theorem contMDiffAt_neg_section
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {Z : M → Type*} [∀ x, AddCommGroup (Z x)] [∀ x, TopologicalSpace (Z x)] [∀ x, Module ℝ (Z x)]
-    [TopologicalSpace (TotalSpace F Z)] [FiberBundle F Z] [VectorBundle ℝ F Z]
-    {s : ∀ x, Z x} {x₀ : M}
-    (hs : ContMDiffAt 𝓘(ℝ, E) (ModelWithCorners.prod 𝓘(ℝ, E) 𝓘(ℝ, F)) ∞
-      (fun x => TotalSpace.mk' F x (s x)) x₀) :
-    ContMDiffAt 𝓘(ℝ, E) (ModelWithCorners.prod 𝓘(ℝ, E) 𝓘(ℝ, F)) ∞
-      (fun x => TotalSpace.mk' F x (-(s x))) x₀ := by
-  rw [contMDiffAt_section] at hs ⊢
-  refine hs.neg.congr_of_eventuallyEq ?_
-  filter_upwards [(trivializationAt F Z x₀).open_baseSet.mem_nhds (mem_baseSet_trivializationAt F Z x₀)] with x hx
-  change ((trivializationAt F Z x₀) ⟨x, -(s x)⟩).2 = -((trivializationAt F Z x₀) ⟨x, s x⟩).2
-  exact ((trivializationAt F Z x₀).linear ℝ hx).map_neg (s x)
-
 /-- Reverse the sign of the prescribed second fundamental form on vacuum initial data.
 Both the Hamiltonian constraint (quadratic in `K`) and the momentum constraint
 (linear in `K`) remain satisfied. -/
@@ -176,10 +160,7 @@ def negSecondData (a : VacuumInitialData X S) : VacuumInitialData X S where
   metric := a.metric
   positive := a.positive
   second := fun s => -(a.second s)
-  second_smooth := by
-    have hneg := a.second_smooth
-    intro s
-    exact (contMDiffAt_neg_section (hneg s))
+  second_smooth := fun s => ContMDiffAt.neg_section (a.second_smooth s)
   second_symmetric := fun s u v => by
     simp [a.second_symmetric s u v]
   constraints := by

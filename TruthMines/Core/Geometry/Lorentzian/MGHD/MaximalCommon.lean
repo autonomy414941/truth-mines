@@ -447,45 +447,31 @@ theorem exists_maximal_common_subdev
   have hcauchy_src : D₁.orient.IsCauchyOn (range D₁.marking.map) Ω₁ := by
     refine ⟨C₀.marking_sub.trans (subset_iUnion (fun C : CommonSubdev D₁ D₂ => C.map.source) C₀), ?_⟩
     intro J hJne oJ ordJ γ htim hJsub hfree
-    obtain ⟨t₀, ht₀⟩ := hJne
-    obtain ⟨C, hC₀⟩ := mem_iUnion.1 (hJsub ht₀)
-    have hcontJ : ContinuousOn γ J := htim.1.continuousOn
-    let JC := connectedComponentIn (J ∩ γ ⁻¹' C.map.source) t₀
-    have oJC : IsOpen JC := (hcontJ.isOpen_inter_preimage oJ C.map.open_source).connectedComponentIn
-    have hfreeC := CausalCurve.no_endpoints_component oJ ordJ hcontJ C.map.open_source
-      (subset_iUnion (fun C' : CommonSubdev D₁ D₂ => C'.map.source) C) hfree ⟨ht₀, hC₀⟩
-    obtain ⟨r, ⟨hrJC, hrA⟩, _⟩ := C.cauchy_source.2 JC ⟨t₀, mem_connectedComponentIn ⟨ht₀, hC₀⟩⟩
-      oJC isPreconnected_connectedComponentIn.ordConnected γ
-      (htim.mono fun _ ht => (connectedComponentIn_subset _ _ ht).1)
-      (fun _ ht => (connectedComponentIn_subset _ _ ht).2) hfreeC
-    refine ⟨r, ⟨(connectedComponentIn_subset _ _ hrJC).1, hrA⟩, ?_⟩
-    intro s ⟨hsJ, hsA⟩
+    obtain ⟨r, hrJ, hrA⟩ := TimeOrientation.exists_hit_of_cauchy_cover D₁.orient
+      (fun C : CommonSubdev D₁ D₂ => C.map.source) (fun C => C.map.open_source)
+      (range D₁.marking.map)
+      (fun C => by rw [inter_eq_left.2 C.marking_sub]; exact C.cauchy_source)
+      hJne oJ ordJ htim hJsub hfree
+    refine ⟨r, ⟨hrJ, hrA⟩, fun s ⟨hsJ, hsA⟩ => ?_⟩
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact D₁.achronal _ hsA _ hrA (chron_of_futureTimelikeOn oJ ordJ htim hsJ (connectedComponentIn_subset _ _ hrJC).1 hlt)
-    · exact D₁.achronal _ hrA _ hsA (chron_of_futureTimelikeOn oJ ordJ htim (connectedComponentIn_subset _ _ hrJC).1 hsJ hgt)
+    · exact D₁.achronal _ hsA _ hrA (chron_of_futureTimelikeOn oJ ordJ htim hsJ hrJ hlt)
+    · exact D₁.achronal _ hrA _ hsA (chron_of_futureTimelikeOn oJ ordJ htim hrJ hsJ hgt)
   have hcauchy_tgt : D₂.orient.IsCauchyOn (range D₂.marking.map) Ω₂ := by
-    have hm₂ : range D₂.marking.map ⊆ C₀.map.target := by
-      rintro _ ⟨s, rfl⟩; rw [← C₀.fixes_marking s]; exact C₀.map.map_source (C₀.marking_sub (mem_range_self s))
-    refine ⟨hm₂.trans (subset_iUnion (fun C : CommonSubdev D₁ D₂ => C.map.target) C₀), ?_⟩
+    have hmark_tgt (C : CommonSubdev D₁ D₂) : range D₂.marking.map ⊆ C.map.target := by
+      rintro _ ⟨s, rfl⟩; rw [← C.fixes_marking s]; exact C.map.map_source (C.marking_sub (mem_range_self s))
+    refine ⟨(hmark_tgt C₀).trans (subset_iUnion (fun C : CommonSubdev D₁ D₂ => C.map.target) C₀), ?_⟩
     intro J hJne oJ ordJ γ htim hJsub hfree
-    obtain ⟨t₀, ht₀⟩ := hJne
-    obtain ⟨C, hC₀⟩ := mem_iUnion.1 (hJsub ht₀)
-    have hcontJ : ContinuousOn γ J := htim.1.continuousOn
-    let JC := connectedComponentIn (J ∩ γ ⁻¹' C.map.target) t₀
-    have oJC : IsOpen JC := (hcontJ.isOpen_inter_preimage oJ C.map.open_target).connectedComponentIn
-    have hfreeC := CausalCurve.no_endpoints_component oJ ordJ hcontJ C.map.open_target
-      (subset_iUnion (fun C' : CommonSubdev D₁ D₂ => C'.map.target) C) hfree ⟨ht₀, hC₀⟩
-    obtain ⟨r, ⟨hrJC, hrA⟩, _⟩ := C.cauchy_target.2 JC ⟨t₀, mem_connectedComponentIn ⟨ht₀, hC₀⟩⟩
-      oJC isPreconnected_connectedComponentIn.ordConnected γ
-      (htim.mono fun _ ht => (connectedComponentIn_subset _ _ ht).1)
-      (fun _ ht => (connectedComponentIn_subset _ _ ht).2) hfreeC
-    refine ⟨r, ⟨(connectedComponentIn_subset _ _ hrJC).1, hrA⟩, ?_⟩
-    intro s ⟨hsJ, hsA⟩
+    obtain ⟨r, hrJ, hrA⟩ := TimeOrientation.exists_hit_of_cauchy_cover D₂.orient
+      (fun C : CommonSubdev D₁ D₂ => C.map.target) (fun C => C.map.open_target)
+      (range D₂.marking.map)
+      (fun C => by rw [inter_eq_left.2 (hmark_tgt C)]; exact C.cauchy_target)
+      hJne oJ ordJ htim hJsub hfree
+    refine ⟨r, ⟨hrJ, hrA⟩, fun s ⟨hsJ, hsA⟩ => ?_⟩
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
-    · exact D₂.achronal _ hsA _ hrA (chron_of_futureTimelikeOn oJ ordJ htim hsJ (connectedComponentIn_subset _ _ hrJC).1 hlt)
-    · exact D₂.achronal _ hrA _ hsA (chron_of_futureTimelikeOn oJ ordJ htim (connectedComponentIn_subset _ _ hrJC).1 hsJ hgt)
+    · exact D₂.achronal _ hsA _ hrA (chron_of_futureTimelikeOn oJ ordJ htim hsJ hrJ hlt)
+    · exact D₂.achronal _ hrA _ hsA (chron_of_futureTimelikeOn oJ ordJ htim hrJ hsJ hgt)
   refine ⟨⟨ψ, hiso, horient,
     C₀.marking_sub.trans (subset_iUnion (fun C : CommonSubdev D₁ D₂ => C.map.source) C₀),
     fun s => (hto_eq C₀ (C₀.marking_sub (mem_range_self s))).trans (C₀.fixes_marking s),

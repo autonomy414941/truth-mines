@@ -245,22 +245,6 @@ theorem CommonSubdev.mem_chronological_iff
 
 /-! ### Global hyperbolicity from a compatible cover by `GHDevelopment`s -/
 
-theorem causal_of_mem_chronologicalFuture_cauchy {E M : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M] [T2Space M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G} [SigmaCompactSpace M]
-    (strong : T.StronglyCausal) {A : Set M}
-    (hA : CauchySplitting.Achronal T A) (hC : T.IsCauchyOn A univ)
-    {x y : M} (hx : x ∈ T.chronologicalFuture A) (hxy : T.Causal x y) :
-    y ∈ T.chronologicalFuture A := by
-  rcases mem_or_chronological_of_cauchy strong hC y with hyA | hyF | hyP
-  · exact (disjoint_left.1 (disjoint_causalPast_chronologicalFuture T strong hA hC)
-      ⟨y, hyA, hxy⟩ hx).elim
-  · exact hyF
-  · obtain ⟨a, ha, hya⟩ := hyP
-    exact (disjoint_left.1 (disjoint_causalPast_chronologicalFuture T strong hA hC)
-      ⟨a, ha, hxy.trans hya.causal⟩ hx).elim
-
 theorem pullback_piece_causal {E M N : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -497,7 +481,7 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
         rw [he_emb_symm i hmem_s]
         exact hs_F
       have hx₀_F : (e i).symm (c.curve t₀) ∈ (D i).orient.chronologicalFuture (Ai i) :=
-        causal_of_mem_chronologicalFuture_cauchy (D i).stronglyCausal (D i).achronal (D i).cauchy hxs_F hc_di
+        let ⟨a, ha, hax⟩ := hxs_F; ⟨a, ha, hax.trans_causal hc_di⟩
       have hmem_t₀ : c.curve t₀ ∈ range (emb i) := ⟨x₀, hx₀⟩
       exact ht₀.2 (by have h1 := hmem_F_iff.2 hx₀_F; rwa [he_emb_symm i hmem_t₀] at h1)
   have hP_causal {p q : M} (hq : q ∈ P) (hpq : T.Causal p q) : p ∈ P := by
@@ -546,11 +530,7 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
         exact hs_P
       have hx₀_P : (e i).symm (cr.curve t₀) ∈ (D i).orient.chronologicalPast (Ai i) := by
         rw [← reverseTime_chronologicalFuture]
-        exact causal_of_mem_chronologicalFuture_cauchy
-          (reverseTime_stronglyCausal (D i).orient (D i).stronglyCausal)
-          (reverseTime_achronal (D i).orient (D i).achronal)
-          (reverseTime_isCauchyOn (D i).orient (D i).cauchy)
-          hxs_P hc_di
+        exact let ⟨a, ha, hax⟩ := hxs_P; ⟨a, ha, hax.trans_causal hc_di⟩
       have hmem_t₀ : cr.curve t₀ ∈ range (emb i) := ⟨x₀, hx₀⟩
       exact ht₀.2 (by have h1 := hmem_P_iff.2 hx₀_P; rwa [he_emb_symm i hmem_t₀] at h1)
   -- 4. Achronality and Cauchy property of A
@@ -603,31 +583,15 @@ def gh_of_cauchy_cover {X : Type uX} {S : Type uS}
     obtain ⟨r, hrJ, hrA⟩ := TimeOrientation.exists_hit_of_cauchy_cover T (fun i => range (emb i))
       (fun i => (hopen i).isOpen_range) A
       (fun i => by
-        refine ⟨inter_subset_right, fun J₀ hJ₀ oJ₀ ordJ₀ γ₀ hfut₀ hmap₀ hfree₀ => ?_⟩
-        let γ₁ : ℝ → (D i).M := (e i).symm ∘ γ₀
-        have hγ₁_sm : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, V) ∞ γ₁ J₀ :=
-          (hiso i).inverse.1.comp hfut₀.1 fun t ht => by
-            rw [OpenPartialHomeomorph.symm_source, he_tgt]; exact hmap₀ ht
-        have hγ₁_fut : (D i).orient.IsFutureTimelikeCurveOn J₀ γ₁ := ⟨hγ₁_sm, fun t ht => by
-          have hd_e := ((hiso i).inverse.1.contMDiffAt
-            ((e i).symm.open_source.mem_nhds (by rw [OpenPartialHomeomorph.symm_source, he_tgt]; exact hmap₀ ht))).mdifferentiableAt (by simp)
-          have hd_g := (hfut₀.1.contMDiffAt (oJ₀.mem_nhds ht)).mdifferentiableAt (by simp)
-          have hch := mfderiv_comp_apply t hd_e hd_g ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t)
-          change (D i).orient.FutureTimelikeAt _ (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, V) ((e i).symm ∘ γ₀) t ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t))
-          rw [hch]
-          exact localIsometry_maps_futureTimelike (hiso i).inverse ((hori i).inverse (hiso i))
-            (by rw [OpenPartialHomeomorph.symm_source, he_tgt]; exact hmap₀ ht) (hfut₀.2 t ht)⟩
-        have hγ₁_free : EndpointFreeOn γ₁ J₀ univ := by
-          intro y _
-          refine ⟨fun hlim => (hfree₀ (emb i y) (mem_range_self y)).1 ?_,
-            fun hlim => (hfree₀ (emb i y) (mem_range_self y)).2 ?_⟩
-          · exact ((hopen i).continuous.continuousAt.tendsto.comp hlim).congr
-              (fun t => he_emb_symm i (hmap₀ t.2))
-          · exact ((hopen i).continuous.continuousAt.tendsto.comp hlim).congr
-              (fun t => he_emb_symm i (hmap₀ t.2))
-        obtain ⟨r, ⟨hrJ, hrA⟩, huniq⟩ := (D i).cauchy.2 J₀ hJ₀ oJ₀ ordJ₀ γ₁ hγ₁_fut (fun _ _ => mem_univ _) hγ₁_free
-        refine ⟨r, ⟨hrJ, by have h1 := hmem_A_iff.2 hrA; rwa [show γ₁ r = (e i).symm (γ₀ r) from rfl, he_emb_symm i (hmap₀ hrJ)] at h1, hmap₀ hrJ⟩,
-          fun r' ⟨hr'J, hr'A, _⟩ => huniq r' ⟨hr'J, hmem_A_iff.1 (by change emb i ((e i).symm (γ₀ r')) ∈ A; rwa [he_emb_symm i (hmap₀ hr'J)])⟩⟩)
+        have himg : (e i) '' Ai i = A ∩ range (emb i) := by
+          ext p; constructor
+          · rintro ⟨x, hx, rfl⟩
+            rw [he_coe]; exact ⟨hmem_A_iff.2 hx, mem_range_self x⟩
+          · rintro ⟨hpA, hpR⟩
+            refine ⟨(e i).symm p, hmem_A_iff.1 ?_, by rw [he_coe, he_emb_symm i hpR]⟩
+            rwa [he_emb_symm i hpR]
+        rw [← himg, ← he_tgt i]
+        exact (D i).cauchy.image_isometry (hiso i) (hori i))
       hJ oJ ordJ hfutγ (fun _ _ => by rw [hcov]; exact mem_univ _) (by rwa [hcov])
     refine ⟨r, ⟨hrJ, hrA⟩, fun r' ⟨hr'J, hr'A⟩ => ?_⟩
     rcases lt_trichotomy r' r with hlt | rfl | hgt
