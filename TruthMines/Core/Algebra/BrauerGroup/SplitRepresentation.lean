@@ -49,7 +49,7 @@ def splitScalars (K L : Type*) [Field K] [Field L] [Algebra K L] (n : ℕ) :
     L →ₐ[K] Module.End K (Fin n → L) :=
   (endRestrict K L _).comp (IsScalarTower.toAlgHom K L _)
 
-/-- The Galois field action and the original algebra action commute;
+/-- The extension-field action and the original algebra action commute;
 this holds for arbitrary extensions, not only Galois ones. -/
 theorem splitScalars_commute (e : L ⊗[K] A ≃ₐ[L] Matrix (Fin n) (Fin n) L)
     (l : L) (a : A) : Commute (splitScalars K L n l) (splitRepresentation e a) := by
