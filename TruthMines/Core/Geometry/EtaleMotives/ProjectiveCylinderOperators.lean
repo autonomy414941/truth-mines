@@ -31,6 +31,13 @@ private theorem closed_graded_value {A B : Scheme.{u}} [AlgebraicGeometry.IsNoet
   rw [he]
   exact closedCyclePush_eq_extend i _ _
 
+theorem markedPush_mk_of_cycle (b : Bool) (k : ℤ) (a : degreeCycles (.ofField s) k)
+    (z : degreeCycles (.ofField (overBase s)) k) (hz : z.val =
+      cycleExtend ⟨marked K s b,(marked K s b).isClosedEmbedding.injective⟩ a.val) :
+    markedPush s b k (QuotientAddGroup.mk' _ a) = QuotientAddGroup.mk' _ z := by
+  apply congrArg (QuotientAddGroup.mk' _)
+  exact Subtype.ext ((closed_graded_value _ _ _ (marked_overBase s b) k a).trans hz.symm)
+
 theorem cap_cylinderPull (b : Bool) (hX : HasFiniteAffineNeighborhoods X) (k : ℤ)
     (a : ChowGroup (.ofField s) k) :
     affineNeighborhoodChowCap (relativeFiniteAffineNeighborhoods K s hX) (overBase s) k
