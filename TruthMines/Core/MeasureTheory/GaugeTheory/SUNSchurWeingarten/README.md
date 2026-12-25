@@ -122,3 +122,57 @@ are compressed along this intertwiner; the invariant-space equality
 is proved in both directions. All tensor index splits are native finite
 type equivalences. No representation, invariant, or Haar evaluation
 is assumed as a hypothesis.
+
+## Deterministic Haar rotation and asymptotic freeness
+
+**Source:** J. A. Mingo and R. Speicher, *Free Probability and Random
+Matrices*, Springer (2017), Chapter 4, Theorem 9, p. 111
+([authors' text](https://rolandspeicher.com/wp-content/uploads/2019/02/mingo-speicher.pdf)).
+
+The rank parameter is `n+1` (so every ordinary normalized trace is
+defined). Two separately convergent deterministic matrix sequence
+star-subalgebras `S,T` have limiting normalized traces for every element
+of each algebra, including all noncommutative star-polynomials in any
+chosen generating families. No joint convergence is assumed for the
+unrotated pair. The actual Haar unitary `U(n+1)` multiplies the second
+family by conjugation. The theorem establishes:
+
+* existence of every mixed normalized trace moment, in expectation and
+  almost surely, with unchanged separate marginal distributions
+  (`haar_rotation_asymptotic_freeness`);
+* zero limit for all alternating words with zero limiting marginal
+  means, including odd lengths (`alternating_centered_limit`,
+  `odd_alternating_limits`);
+* joint convergence on a single full-measure set for **every** word of
+  any countable (in particular finite) two generating families
+  (`haar_rotation_joint_moments`). Including adjoints gives the joint
+  star-distribution. The common probability space has actual normalized
+  unitary Haar marginals, with no cross-rank independence assumption.
+
+The even alternating estimates use the existing balanced Haar
+Weingarten integration and the actual unitary Haar measure: scalar
+phase invariance transfers this balanced formula from special unitary
+Haar. The scaled finite permutation Gram tends to identity, so its
+inverse is uniformly bounded at high rank. Centered permutation
+contractions are bounded by the product of the Frobenius norms, whose
+squared norms are controlled by the separate star-moments. Doubling a
+word with its adjoint bounds its genuine normalized trace second moment
+by a constant times rank to the power minus two. Summability gives
+almost-sure convergence, and Jensen gives expectation convergence.
+Exact centering expansion, cyclicity and merging a neighboring block at
+an inserted unit give the all-word induction. Cyclic merging and
+subtracting the limiting scalar mean of the merged block also proves
+the odd alternating criterion.
+
+| Module | Content |
+|---|---|
+| `AsymptoticGram.lean` | Scaled native Weingarten inverse asymptotic |
+| `TraceContraction*.lean` | Exact permutation trace splicing, Frobenius bound, ordinary trace and adjoint/disjoint-sum recovery |
+| `HaarConjugation*.lean` | Native Haar contraction formula, centered expectation and squared-trace bounds, summable almost-sure limit |
+| `HaarMarginalMoments.lean`, `HaarWordLimits.lean` | Deterministic star-marginals, actual alternating words, normalized matrix means |
+| `HaarCenteringExpansion.lean`, `HaarWordReduction.lean` | Exact expansion and cyclic unit reduction |
+| `HaarAsymptoticFreeness.lean`, `HaarAlternatingOdd.lean` | Full joint moment convergence and tracial freeness criteria |
+
+This is ordinary convergence in noncommutative distribution, not
+strong convergence in operator norm or any continuum gauge-theory
+existence or mass-gap assertion.

@@ -77,7 +77,7 @@ central-simple-algebra classes. The existing crossed-product chapter
 explicitly leaves the full relative group equivalence as a follow-up.
 No claim of first-ever formalization is made.
 
-The present theorem is finite and does not claim the absolute
-continuous Galois-cohomology comparison or compatibility with
-inflation along every tower of extensions; those are separate
-statements.
+This module's theorem is finite. The separate [absolute comparison](AbsoluteCohomology.md)
+proves compatibility with actual inflation along finite Galois
+towers and identifies the Brauer group with native continuous
+absolute Galois cohomology over any field.
