@@ -30,26 +30,6 @@ variable [IsUltrametricDist (V × W)] [CompleteSpace V] [CompleteSpace W]
 variable [ProperSpace V] [ProperSpace W]
 variable (e : (V × W) ≃L[k] A)
 
-omit [CompleteSpace A] [IsUltrametricDist (V × W)] [CompleteSpace V] [CompleteSpace W] [ProperSpace V] [ProperSpace W] in
-theorem smallUnitBallData_exists (ε : ℝ) (hε : 0 < ε) :
-    ∃ r>0, r≤ε ∧ SmallUnitBallData e r := by
-  let M := 1+‖e.toContinuousLinearMap‖+coordMulBound e
-  have hC : 0≤coordMulBound e := by unfold coordMulBound; positivity
-  have hM : 0<M := by dsimp [M]; positivity
-  let r := min ε (1/(2*M))
-  have hr : 0<r := lt_min hε (by positivity)
-  have hr' : r≤1/(2*M) := min_le_right _ _
-  have hbound : M*r≤1/2 := by
-    have hh := mul_le_mul_of_nonneg_left hr' hM.le
-    calc
-      M*r ≤ M*(1/(2*M)) := hh
-      _ = 1/2 := by field_simp
-  refine ⟨r,hr,min_le_left _ _,⟨hr,?_,?_⟩⟩
-  · have hle : ‖e.toContinuousLinearMap‖≤M := by dsimp [M]; linarith [norm_nonneg e.toContinuousLinearMap]
-    exact ((mul_le_mul_of_nonneg_right hle hr.le).trans hbound).trans_lt (by norm_num)
-  · have hle : coordMulBound e≤M := by dsimp [M]; linarith [norm_nonneg e.toContinuousLinearMap]
-    exact (mul_le_mul_of_nonneg_right hle hr.le).trans hbound
-
 /-- Multiplication of the two actual unit factors in adapted coordinates. -/
 def coordinateProduct (p : V × W) : V × W :=
   p + coordMul e (p.1,0) (0,p.2)
@@ -137,31 +117,5 @@ theorem unitCoord_product {r : ℝ} (h : SmallUnitBallData e r)
     exact ⟨mem_closedBall_self h.pos.le,hp'.2⟩
   rw [unitCoord_mul,unitCoord_coordUnit e h h₁,unitCoord_coordUnit e h h₂]
   simp [coordLeft,coordinateProduct]
-
-variable [SecondCountableTopology V] [SecondCountableTopology W]
-variable [MeasurableSpace V] [BorelSpace V] [MeasurableSpace W] [BorelSpace W]
-variable [MeasurableSpace A] [BorelSpace A] [MeasurableSpace Aˣ] [BorelSpace Aˣ]
-
-omit [IsUltrametricDist (V × W)] [CompleteSpace V] [CompleteSpace W] [ProperSpace V] [ProperSpace W] in
-omit [SecondCountableTopology V] [MeasurableSpace A] [BorelSpace A] in
-theorem measurable_coordUnit : Measurable (coordUnit e) := by
-  let S := (fun p : V×W => 1+e p) ⁻¹' {a : A | IsUnit a}
-  have hS : IsOpen S := Units.isOpen.preimage (continuous_const.add e.continuous)
-  have hc : ContinuousOn (coordUnit e) S := by
-    apply Units.isOpenEmbedding_val.isEmbedding.continuousOn_iff.mpr
-    have hcont : Continuous (fun p : V×W => 1+e p) := continuous_const.add e.continuous
-    apply hcont.continuousOn.congr
-    intro p hp
-    change IsUnit (1+e p) at hp
-    exact (by rw [Function.comp_apply,coordUnit,dite_eq_left hp,IsUnit.unit_spec])
-  have hm := hc.measurable_piecewise (g:=fun _=> (1:Aˣ)) continuous_const.continuousOn hS.measurableSet
-  have he : S.piecewise (coordUnit e) (fun _ => (1:Aˣ)) = coordUnit e := by
-    funext p
-    by_cases hp : p∈S
-    · exact Set.piecewise_eq_of_mem _ _ _ hp
-    · rw [Set.piecewise_eq_of_notMem _ _ _ hp,coordUnit]
-      change ¬IsUnit (1+e p) at hp
-      rw [dite_eq_right hp]
-  rwa [he] at hm
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration

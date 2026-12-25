@@ -38,12 +38,6 @@ theorem measurable_productUnit : Measurable (productUnit e) :=
   ((measurable_coordUnit e).comp (measurable_fst.prodMk measurable_const)).mul
     ((measurable_coordUnit e).comp (measurable_const.prodMk measurable_snd))
 
-omit [ProperSpace V] [ProperSpace W] [SecondCountableTopology V] [SecondCountableTopology W] [MeasurableSpace V] [BorelSpace V] [MeasurableSpace W] [BorelSpace W] [SecondCountableTopology Aˣ] in
-theorem ae_coordUnit_unitCoord {r : ℝ} (h : SmallUnitBallData e r) (μ : Measure Aˣ) :
-    (coordUnit e ∘ unitCoord e) =ᵐ[μ.restrict (coordinateUnitBall e h : Set Aˣ)] id := by
-  filter_upwards [ae_restrict_mem (isOpen_coordinateUnitBall e h).measurableSet] with g hg
-  exact unitCoord_injective e (unitCoord_coordUnit e h hg)
-
 theorem map_productUnit_restrict {r : ℝ} (h : SmallUnitBallData e r)
     (μ : Measure Aˣ) [μ.IsHaarMeasure]
     (ν : Measure V) [ν.IsAddHaarMeasure] (ω : Measure W) [ω.IsAddHaarMeasure] :
@@ -70,15 +64,18 @@ theorem map_productUnit_restrict {r : ℝ} (h : SmallUnitBallData e r)
       rw [show unitCoord e (productUnit e p) = coordinateProduct e p from unitCoord_product e h hp]
       exact (unitCoord_coordUnit e h ((coordinateProduct_ball_bijective e h).2.mapsTo hp)).symm
     rw [Measure.map_congr h₁,← Measure.map_map (measurable_coordUnit e) hcont.measurable,hm]
-  have hcoord : Measurable (unitCoord e) :=
-    (e.symm.continuous.comp (Units.continuous_val.sub continuous_const)).measurable
-  have hμ := map_restrict_coordinateUnitBall e h μ m
-  have he : (μ.restrict (K:Set Aˣ)).map (coordUnit e ∘ unitCoord e) =
-      μ.restrict (K:Set Aˣ) := by rw [Measure.map_congr (ae_coordUnit_unitCoord e h μ),Measure.map_id]
-  rw [← Measure.map_map (measurable_coordUnit e) hcoord,hμ,
-    Measure.map_smul _ (measurable_coordUnit e).aemeasurable] at he
-  rw [← hmap] at he
-  exact he.symm
+  have hfull := map_coordUnit_restrict_subset e h μ m
+    (S:=B) isClosed_closedBall.measurableSet subset_rfl
+  have himage : coordUnit e '' B = (K:Set Aˣ) := by
+    ext g
+    constructor
+    · rintro ⟨x,hx,rfl⟩
+      change unitCoord e (coordUnit e x)∈B
+      rw [unitCoord_coordUnit e h hx]; exact hx
+    · intro hg
+      exact ⟨unitCoord e g,hg,unitCoord_injective e (unitCoord_coordUnit e h hg)⟩
+  rw [himage,← hmap] at hfull
+  exact hfull
 
 /-- A local section of the left coset quotient, using the second adapted
 coordinate factor. -/

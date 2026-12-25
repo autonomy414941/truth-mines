@@ -25,6 +25,27 @@ variable [NormedAddCommGroup V] [NormedSpace k V] [IsUltrametricDist V]
 variable [CompleteSpace V] [ProperSpace V] [SecondCountableTopology V]
 variable [MeasurableSpace V] [BorelSpace V] [MeasurableSpace Aˣ] [BorelSpace Aˣ] [SecondCountableTopology Aˣ]
 
+omit [IsUltrametricDist V] [CompleteSpace V] [ProperSpace V] [SecondCountableTopology V] [SecondCountableTopology Aˣ] in
+theorem measurable_coordUnit (e : V ≃L[k] A) : Measurable (coordUnit e) := by
+  let S := (fun p : V => 1+e p) ⁻¹' {a : A | IsUnit a}
+  have hS : IsOpen S := Units.isOpen.preimage (continuous_const.add e.continuous)
+  have hc : ContinuousOn (coordUnit e) S := by
+    apply Units.isOpenEmbedding_val.isEmbedding.continuousOn_iff.mpr
+    have hcont : Continuous (fun p : V => 1+e p) := continuous_const.add e.continuous
+    apply hcont.continuousOn.congr
+    intro p hp
+    change IsUnit (1+e p) at hp
+    exact (by rw [Function.comp_apply,coordUnit,dite_eq_left hp,IsUnit.unit_spec])
+  have hm := hc.measurable_piecewise (g:=fun _=> (1:Aˣ)) continuous_const.continuousOn hS.measurableSet
+  have he : S.piecewise (coordUnit e) (fun _ => (1:Aˣ)) = coordUnit e := by
+    funext p
+    by_cases hp : p∈S
+    · exact Set.piecewise_eq_of_mem _ _ _ hp
+    · rw [Set.piecewise_eq_of_notMem _ _ _ hp,coordUnit]
+      change ¬IsUnit (1+e p) at hp
+      rw [dite_eq_right hp]
+  rwa [he] at hm
+
 /-- Actual multiplicative Haar, in the coordinate ball about the identity,
 is a constant multiple of the additive Haar restriction; the constant
 is the ratio of the masses of the full balls. -/
@@ -116,5 +137,57 @@ theorem map_restrict_coordinateUnitBall (e : V ≃L[k] A) {r : ℝ}
   change _ = _ • _
   rw [show νK = νB.map E from rfl,
     Measure.map_map (hcoord.comp hj.measurable) E.continuous.measurable,he,hνB]
+
+/-- Change of variables on any measurable portion of the actual small
+unit ball; the same density works even when the portion is much smaller. -/
+theorem map_coordUnit_restrict_subset (e : V ≃L[k] A) {r : ℝ} (h : SmallUnitBallData e r)
+    (μ : Measure Aˣ) [μ.IsHaarMeasure] (ν : Measure V) [ν.IsAddHaarMeasure]
+    {S : Set V} (hS : MeasurableSet S) (hsub : S⊆closedBall 0 r) :
+    μ.restrict (coordUnit e '' S) =
+      (μ (coordinateUnitBall e h : Set Aˣ) / ν (closedBall 0 r)) •
+        ((ν.restrict S).map (coordUnit e)) := by
+  let K := coordinateUnitBall e h
+  let B := closedBall (0:V) r
+  let c := μ (K:Set Aˣ)/ν B
+  have hcoord : Measurable (unitCoord e) :=
+    (e.symm.continuous.comp (Units.continuous_val.sub continuous_const)).measurable
+  have hmap := map_restrict_coordinateUnitBall e h μ ν
+  have he : (coordUnit e ∘ unitCoord e) =ᵐ[μ.restrict (K:Set Aˣ)] id := by
+    filter_upwards [ae_restrict_mem (isOpen_coordinateUnitBall e h).measurableSet] with g hg
+    exact unitCoord_injective e (unitCoord_coordUnit e h hg)
+  have hfull : μ.restrict (K:Set Aˣ) = c • (ν.restrict B).map (coordUnit e) := by
+    have hh := congrArg (Measure.map (coordUnit e)) hmap
+    rw [Measure.map_map (measurable_coordUnit e) hcoord,Measure.map_congr he,Measure.map_id,
+      Measure.map_smul _ (measurable_coordUnit e).aemeasurable] at hh
+    exact hh
+  have himage : coordUnit e '' S = (K:Set Aˣ) ∩ unitCoord e ⁻¹' S := by
+    ext g
+    constructor
+    · rintro ⟨x,hx,rfl⟩
+      have hb := hsub hx
+      exact ⟨by change unitCoord e (coordUnit e x)∈B; rw [unitCoord_coordUnit e h hb]; exact hb,
+        by change unitCoord e (coordUnit e x)∈S; rw [unitCoord_coordUnit e h hb]; exact hx⟩
+    · rintro ⟨hg,hs⟩
+      exact ⟨unitCoord e g,hs,unitCoord_injective e (unitCoord_coordUnit e h hg)⟩
+  have hD : MeasurableSet (coordUnit e '' S) := by
+    rw [himage]; exact (isOpen_coordinateUnitBall e h).measurableSet.inter (hcoord hS)
+  have hpre : coordUnit e ⁻¹' (coordUnit e '' S) ∩ B = S := by
+    ext x
+    constructor
+    · rintro ⟨⟨y,hy,hEq⟩,hx⟩
+      have hc := congrArg (unitCoord e) hEq
+      rw [unitCoord_coordUnit e h (hsub hy),unitCoord_coordUnit e h hx] at hc
+      exact hc ▸ hy
+    · intro hx; exact ⟨⟨x,hx,rfl⟩,hsub hx⟩
+  calc
+    _ = (μ.restrict (K:Set Aˣ)).restrict (coordUnit e '' S) := by
+      rw [Measure.restrict_restrict hD]
+      have hi : coordUnit e '' S ∩ (K:Set Aˣ) = coordUnit e '' S :=
+        inter_eq_left.mpr (by rw [himage]; exact inter_subset_left)
+      rw [hi]
+    _ = _ := by
+      rw [hfull,Measure.restrict_smul,
+        Measure.restrict_map (measurable_coordUnit e) hD,
+        Measure.restrict_restrict ((measurable_coordUnit e) hD),hpre]
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration

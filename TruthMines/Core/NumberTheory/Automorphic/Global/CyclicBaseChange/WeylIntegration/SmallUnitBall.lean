@@ -39,6 +39,26 @@ structure SmallUnitBallData (e : V ≃L[k] A) (r : ℝ) : Prop where
   unitSmall : ‖e.toContinuousLinearMap‖ * r < 1
   mulSmall : coordMulBound e * r ≤ 1/2
 
+omit [CompleteSpace A] [IsUltrametricDist V] [CompleteSpace V] [ProperSpace V] in
+theorem smallUnitBallData_exists (e : V ≃L[k] A) (ε : ℝ) (hε : 0 < ε) :
+    ∃ r>0, r≤ε ∧ SmallUnitBallData e r := by
+  let M := 1+‖e.toContinuousLinearMap‖+coordMulBound e
+  have hC : 0≤coordMulBound e := by unfold coordMulBound; positivity
+  have hM : 0<M := by dsimp [M]; positivity
+  let r := min ε (1/(2*M))
+  have hr : 0<r := lt_min hε (by positivity)
+  have hr' : r≤1/(2*M) := min_le_right _ _
+  have hbound : M*r≤1/2 := by
+    have hh := mul_le_mul_of_nonneg_left hr' hM.le
+    calc
+      M*r ≤ M*(1/(2*M)) := hh
+      _ = 1/2 := by field_simp
+  refine ⟨r,hr,min_le_left _ _,⟨hr,?_,?_⟩⟩
+  · have hle : ‖e.toContinuousLinearMap‖≤M := by dsimp [M]; linarith [norm_nonneg e.toContinuousLinearMap]
+    exact ((mul_le_mul_of_nonneg_right hle hr.le).trans hbound).trans_lt (by norm_num)
+  · have hle : coordMulBound e≤M := by dsimp [M]; linarith [norm_nonneg e.toContinuousLinearMap]
+    exact (mul_le_mul_of_nonneg_right hle hr.le).trans hbound
+
 variable (e : V ≃L[k] A)
 
 def unitCoord (g : Aˣ) : V := e.symm (g.val-1)
