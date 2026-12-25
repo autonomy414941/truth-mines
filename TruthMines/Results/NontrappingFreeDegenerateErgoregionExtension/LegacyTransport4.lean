@@ -142,7 +142,7 @@ lemma exteriorBall3_image_toLeg3 {R : ℝ} (hR : 0 ≤ R) :
       exact hu
     nlinarith [norm_nonneg (toLeg3.symm u)]
 
-/-! ### 1. Unconditional Derivative and Operator Transport Across `toLeg4` -/
+/-! ### 1. Coordinate Derivative and Operator Transport Across `toLeg4` -/
 
 /-- Pushforward of a 4D metric field `g : Sym2Field4` to `LegSym2Field4`. -/
 def toLegMetric4 (g : Sym2Field4) : LegSym2Field4 :=
@@ -174,7 +174,7 @@ lemma toLegVecField4_stationaryVec4 :
   funext y
   exact toLeg4_basisVec4 0
 
-/-- Unconditional coordinate partial-derivative transport across `toLeg4` (valid whether or not
+/-- Coordinate partial-derivative transport across `toLeg4` (valid whether or not
 `f` is differentiable at `x`). -/
 lemma leg_pderiv4_comp (μ : Fin 4) (f : Vec4 → ℝ) (x : Vec4) :
     TruthMines.DegenerateErgoregionKillingExtension.pderiv4 μ (fun y => f (toLeg4.symm y))
