@@ -16,7 +16,7 @@ private theorem push_congr (f g : P ⟶ X) [IsProper f] [IsProper g] (e : f = g)
     (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] (t : P ⟶ Spec (.of k)) [LocallyOfFiniteType t]
     (ef : f ≫ s = t) (eg : g ≫ s = t) : push f s t ef = push g s t eg := by subst g; rfl
 
-private theorem pull_congr (f g : P ⟶ X) [LocallyOfFiniteType f] [QuasiCompact f] [Flat f]
+theorem pull_congr (f g : P ⟶ X) [LocallyOfFiniteType f] [QuasiCompact f] [Flat f]
     [LocallyOfFiniteType g] [QuasiCompact g] [Flat g] (e : f=g)
     (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] (t : P ⟶ Spec (.of k)) [LocallyOfFiniteType t]
     (ef : f ≫ s=t) (eg : g ≫ s=t) {r v : ℕ} (er : r=v) (hf : FibersOfPureDimension f r)

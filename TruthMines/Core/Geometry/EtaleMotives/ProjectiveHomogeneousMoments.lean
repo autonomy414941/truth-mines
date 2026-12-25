@@ -41,7 +41,7 @@ def momentHom (j : ℕ) : Family s →+ Family s where
   map_zero' := by simp only [integrate,map_zero,iterate_zero]
   map_add' a b := by simp only [integrate,map_add,iterate_add]
 
-private theorem cap_iterate_depends (j : ℕ) (p : ℤ) (a b : Family t) (h : a (p+j) = b (p+j)) :
+theorem cap_iterate_depends (j : ℕ) (p : ℤ) (a b : Family t) (h : a (p+j) = b (p+j)) :
     (cap t hM)^[j] a p = (cap t hM)^[j] b p := by
   induction j generalizing p with
   | zero =>
