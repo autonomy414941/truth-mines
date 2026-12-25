@@ -77,12 +77,12 @@ private def liftedUnipotentLongest (I : Finset (Fin n))
     exact mem_upperUnipotent_of_diagonal_one v (liftedUnipotentBorel v I c)
       (liftedUnipotentBorel_diagonal v I c)⟩
 
-theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+theorem IsSphericalWhittaker.schubert_cell {ψ : Nv→*ℂˣ}
+    {W : Gv→ℂ} (hW : IsSphericalWhittaker v ψ W) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n))
     (c : minusculeFreePositions I → Local.res Fv) :
-    sphericalWhittaker v α ψ hψ.smoothGeneric
-      (iwasawaDiagonal v m * (schubertRepresentative v I c).val) =
-    sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v (m+stepTuple I)) := by
+    W (iwasawaDiagonal v m * (schubertRepresentative v I c).val) =
+      W (iwasawaDiagonal v (m+stepTuple I)) := by
   let u := liftedUnipotentLongest v I c
   let u' := diagConjUpper v (torusUnits v m) u
   let d := iwasawaDiagonal v m
@@ -94,59 +94,88 @@ theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ
     change d * (u.val * minusculeDiagonal v I) =
       (d*u.val*d⁻¹)*(d*minusculeDiagonal v I)
     group
-  change sphericalWhittaker v α ψ hψ.smoothGeneric (d * (schubertRepresentative v I c).val) = _
-  rw [he,sphericalWhittaker_left,hu',Units.val_one,one_mul]
+  change W (d * (schubertRepresentative v I c).val) = _
+  rw [he,hW.left,hu',Units.val_one,one_mul]
+
+theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+    (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n))
+    (c : minusculeFreePositions I → Local.res Fv) :
+    sphericalWhittaker v α ψ hψ.smoothGeneric
+      (iwasawaDiagonal v m * (schubertRepresentative v I c).val) =
+    sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v (m+stepTuple I)) :=
+  (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric).schubert_cell v hψ m hm I c
+
+/-- The minuscule double-coset eigen-equations on an actual right
+hyperspecial-invariant function. They are the standard spherical Hecke
+operators, not the Schur formula to be proved. -/
+def HasMinusculeEigenvalues (W : Gv→ℂ) : Prop :=
+  ∀ (I : Finset (Fin n)) (g : Gv),
+    (∑ c ∈ (sphericalCosetSupport_finite v (minusculeDiagonal v I)).toFinset,
+      W (g*Quotient.out c)) =
+      ((residueCardSqrt v : ℂ)^(I.card*(n-I.card))*minusculeEulerCoefficient α I.card)*W g
 
 set_option maxHeartbeats 800000 in
-theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
-    (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
-    ((residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card) *
-       sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v m) =
-    ∑ J : {J : Finset (Fin n) // J.card = I.card},
-      (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions J.val).card *
-        sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v (m+stepTuple J.val)) := by
+theorem sphericalWhittaker_hasMinusculeEigenvalues (ψ : Nv→*ℂˣ) (hψ : SmoothGeneric ψ) :
+    HasMinusculeEigenvalues v α (sphericalWhittaker v α ψ hψ) := by
+  intro I d
   classical
   let a := minusculeDiagonal v I
-  let d := iwasawaDiagonal v m
   let πG := unramifiedPrincipalSeries v α
   let w := normalizedSphericalVector v α
-  let W := sphericalWhittaker v α ψ hψ.smoothGeneric
+  let W := sphericalWhittaker v α ψ hψ
   let hS := sphericalCosetSupport_finite v a
-  let : Fintype (Local.res Fv) := Fintype.ofFinite _
-  let JType := {J : Finset (Fin n) // J.card = I.card}
   let l : UnramifiedPrincipalSeriesSpace v α →ₗ[ℂ] ℂ :=
-    (whittakerFunctional v α ψ hψ.smoothGeneric).comp (πG d)
+    (whittakerFunctional v α ψ hψ).comp (πG d)
   let t : ℂ := (residueCardSqrt v : ℂ)^(I.card*(n-I.card))*minusculeEulerCoefficient α I.card
   have hHecke := congrArg (fun w : UnramifiedSphericalSpace v α => l w.val)
     (sphericalHeckeOperator_minuscule_apply v α I w)
   change l (∑ c ∈ hS.toFinset, πG (Quotient.out c) w.val) = l (t • w.val) at hHecke
   rw [map_sum,map_smul] at hHecke
   have hL (x : Gv) : l (πG x w.val) = W (d*x) := by
-    change _ = whittakerFunctional v α ψ hψ.smoothGeneric (πG (d*x) w.val)
+    change _ = whittakerFunctional v α ψ hψ (πG (d*x) w.val)
     rw [map_mul]
     rfl
   simp only [hL,smul_eq_mul] at hHecke
-  have hc (x y : Gv) (eq : QuotientGroup.mk (s := Kv) x = QuotientGroup.mk y) :
-      W (d*x) = W (d*y) := by
-    have ha : πG x w.val = πG y w.val :=
-      sphericalAction_eq_of_coset_eq (n := n) (V := UnramifiedPrincipalSeriesSpace v α)
-        v πG w (x := x) (y := y) eq
-    calc
-      W (d*x) = l (πG x w.val) := (hL x).symm
-      _ = l (πG y w.val) := congrArg l ha
-      _ = W (d*y) := hL y
-  have hq : Fintype.card (Local.res Fv) = v.asIdeal.absNorm := by
-    exact Nat.card_eq_fintype_card.symm.trans v.card_res
-  change t * W d = _
+  exact hHecke
+
+set_option maxHeartbeats 800000 in
+theorem IsSphericalWhittaker.minuscule_raw {ψ : Nv→*ℂˣ} {W : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hψ : IsConductorZero v ψ)
+    (hEigen : HasMinusculeEigenvalues v α W)
+    (m : Fin n→ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
+    ((residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card) *
+      W (iwasawaDiagonal v m) =
+    ∑ J : {J : Finset (Fin n) // J.card=I.card},
+      (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions J.val).card *
+        W (iwasawaDiagonal v (m+stepTuple J.val)) := by
+  classical
+  let d := iwasawaDiagonal v m
+  let : Fintype (Local.res Fv) := Fintype.ofFinite _
+  let JType := {J : Finset (Fin n) // J.card=I.card}
+  have hc (x y : Gv) (eq : QuotientGroup.mk (s:=Kv) x=QuotientGroup.mk y) :
+      W (d*x)=W (d*y) := hW.right_coset_eq v d x y eq
+  have hq : Fintype.card (Local.res Fv)=v.asIdeal.absNorm :=
+    Nat.card_eq_fintype_card.symm.trans v.card_res
   calc
-    _ = ∑ c ∈ hS.toFinset, W (d*Quotient.out c) := hHecke.symm
-    _ = ∑ J : JType, ∑ c : minusculeFreePositions J.val → Local.res Fv,
-        W (d * (schubertRepresentative v J.val c).val) :=
-      minusculeCosetSum_eq_schubert (M := ℂ) v I (fun x => W (d*x)) hc
+    _ = ∑ c ∈ (sphericalCosetSupport_finite v (minusculeDiagonal v I)).toFinset,
+        W (d*Quotient.out c) := (hEigen I d).symm
+    _ = ∑ J : JType, ∑ c : minusculeFreePositions J.val→Local.res Fv,
+        W (d*(schubertRepresentative v J.val c).val) :=
+      minusculeCosetSum_eq_schubert (M:=ℂ) v I (fun x=>W (d*x)) hc
     _ = _ := by
-      simp only [W,d,whittaker_schubert_cell v α ψ hψ m hm,Finset.sum_const,Finset.card_univ,
+      simp only [d,hW.schubert_cell v hψ m hm,Finset.sum_const,Finset.card_univ,
         nsmul_eq_mul,Fintype.card_fun,Fintype.card_coe,hq,Nat.cast_pow]
       rfl
+
+theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+    (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
+    ((residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card) *
+       sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v m) =
+    ∑ J : {J : Finset (Fin n) // J.card = I.card},
+      (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions J.val).card *
+        sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v (m+stepTuple J.val)) :=
+  (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric).minuscule_raw v α hψ
+    (sphericalWhittaker_hasMinusculeEigenvalues v α ψ hψ.smoothGeneric) m hm I
 
 end
 
@@ -182,43 +211,59 @@ private theorem torusHalf_step (I : Finset (Fin n)) :
   rw [← residueCardSqrt_sq v,← pow_mul]
   exact congrArg (Units.coeHom ℂ) h
 
+/-- Divide an actual spherical eigenfunction on the torus by the
+existing modulus half-character. -/
+def normalizedEigenTorusValue (W : FinitePlaceGL n v→ℂ) (m : Fin n→ℤ) : ℂ :=
+  W (iwasawaDiagonal v m) / torusHalf v m
+
+theorem eigenTorus_value_eq (W : FinitePlaceGL n v→ℂ) (m : Fin n→ℤ) :
+    W (iwasawaDiagonal v m)=torusHalf v m * normalizedEigenTorusValue v W m := by
+  unfold normalizedEigenTorusValue
+  rw [mul_comm,div_mul_cancel₀ _ (torusHalf_ne_zero v m)]
+
 def normalizedTorusValue (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) : ℂ :=
   sphericalWhittaker v α ψ hψ (iwasawaDiagonal v m) / torusHalf v m
 
 /-- Recover the ordinary value from the modulus-normalized value. -/
 theorem torus_value_eq (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) :
     sphericalWhittaker v α ψ hψ (iwasawaDiagonal v m) =
-      torusHalf v m * normalizedTorusValue v α ψ hψ m := by
-  unfold normalizedTorusValue
-  rw [mul_comm,div_mul_cancel₀ _ (torusHalf_ne_zero v m)]
+      torusHalf v m * normalizedTorusValue v α ψ hψ m :=
+  eigenTorus_value_eq v (sphericalWhittaker v α ψ hψ) m
 
-theorem normalizedTorusValue_non_dominant (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
-    (m : Fin n → ℤ) (hm : ¬ Antitone m) : normalizedTorusValue v α ψ hψ.smoothGeneric m = 0 := by
+theorem IsSphericalWhittaker.normalized_non_dominant {ψ : Nv→*ℂˣ}
+    {W : FinitePlaceGL n v→ℂ} (hW : IsSphericalWhittaker v ψ W)
+    (hψ : IsConductorZero v ψ) (m : Fin n→ℤ) (hm : ¬ Antitone m) :
+    normalizedEigenTorusValue v W m=0 := by
   by_contra h
   have hstep (i j : Fin n) (hij : IsSimpleRoot i j) : m j ≤ m i := by
     by_contra hle
-    have hzero := sphericalWhittaker_torus_eq_zero_of_adjacent_ascent v α ψ hψ m hij (lt_of_not_ge hle)
-    exact h (by unfold normalizedTorusValue; rw [hzero,zero_div])
+    have hzero := hW.torus_eq_zero_of_adjacent_ascent v hψ m hij (lt_of_not_ge hle)
+    exact h (by unfold normalizedEigenTorusValue; rw [hzero,zero_div])
   apply hm
   cases n with
   | zero => exact fun i => Fin.elim0 i
   | succ n =>
     exact Fin.antitone_iff_succ_le.mpr (fun i => hstep i.castSucc i.succ rfl)
 
-theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
-    (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
-    minusculeEulerCoefficient α I.card * normalizedTorusValue v α ψ hψ.smoothGeneric m =
-    ∑ J : {J : Finset (Fin n) // J.card = I.card},
-      normalizedTorusValue v α ψ hψ.smoothGeneric (m + stepTuple J.val) := by
+theorem normalizedTorusValue_non_dominant (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+    (m : Fin n → ℤ) (hm : ¬ Antitone m) : normalizedTorusValue v α ψ hψ.smoothGeneric m = 0 :=
+  (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric).normalized_non_dominant v hψ m hm
+
+theorem IsSphericalWhittaker.pieri {ψ : Nv→*ℂˣ} {W : FinitePlaceGL n v→ℂ}
+    (hWh : IsSphericalWhittaker v ψ W) (hψ : IsConductorZero v ψ)
+    (hEigen : HasMinusculeEigenvalues v α W)
+    (m : Fin n→ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
+    minusculeEulerCoefficient α I.card*normalizedEigenTorusValue v W m =
+      ∑ J : {J : Finset (Fin n) // J.card=I.card},
+        normalizedEigenTorusValue v W (m+stepTuple J.val) := by
   classical
   let C : ℂ := (residueCardSqrt v : ℂ)^(I.card*(n-I.card))
   let D := torusHalf v m
   let e := minusculeEulerCoefficient α I.card
-  let F := normalizedTorusValue v α ψ hψ.smoothGeneric
-  let W := sphericalWhittaker v α ψ hψ.smoothGeneric
+  let F := normalizedEigenTorusValue v W
   let JT := {J : Finset (Fin n) // J.card = I.card}
   have hW (x : Fin n → ℤ) : W (iwasawaDiagonal v x) = torusHalf v x * F x :=
-    torus_value_eq v α ψ hψ.smoothGeneric x
+    eigenTorus_value_eq v W x
   have hC : C ≠ 0 := pow_ne_zero _ (residueCardSqrt v).ne_zero
   have hD : D ≠ 0 := torusHalf_ne_zero v m
   change e*F m = ∑ J : JT, F (m+stepTuple J.val)
@@ -229,7 +274,7 @@ theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v �
       change (C*D)*(e*F m) = (C*e)*(D*F m)
       ring
     _ = ∑ J : JT, (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions J.val).card *
-      W (iwasawaDiagonal v (m+stepTuple J.val)) := minusculeWhittaker_raw v α ψ hψ m hm I
+      W (iwasawaDiagonal v (m+stepTuple J.val)) := hWh.minuscule_raw v α hψ hEigen m hm I
     _ = ∑ J : JT, (C*D) * F (m+stepTuple J.val) := by
       apply Finset.sum_congr rfl
       intro J _
@@ -242,6 +287,14 @@ theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v �
       rw [← hq]
       ring
     _ = _ := (Finset.mul_sum _ _ _).symm
+
+theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+    (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
+    minusculeEulerCoefficient α I.card * normalizedTorusValue v α ψ hψ.smoothGeneric m =
+    ∑ J : {J : Finset (Fin n) // J.card = I.card},
+      normalizedTorusValue v α ψ hψ.smoothGeneric (m + stepTuple J.val) :=
+  (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric).pieri v α hψ
+    (sphericalWhittaker_hasMinusculeEigenvalues v α ψ hψ.smoothGeneric) m hm I
 
 end
 
@@ -682,30 +735,41 @@ theorem schurPolynomial_eq_triangular (s : SchurPartition n) :
   mul_left_cancel₀ polynomialAlternant_zero_ne_zero
     ((schurPolynomial_bialternant s).symm.trans (schurTriangular_polynomial_bialternant s))
 
-/-- The actual normalized dominant value satisfies the Schur formula. -/
-theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
-    (s : SchurPartition n) :
-    normalizedTorusValue v α ψ hψ.smoothGeneric (castShape s.val) =
-      normalizedTorusValue v α ψ hψ.smoothGeneric 0 * ev (schurTriangular s) := by
+/-- The intrinsic spherical Whittaker value has the Schur formula on
+every polynomial dominant weight, directly from the native Hecke
+recurrence, with no principal-series realization or nonzero Euler factor. -/
+theorem IsSphericalWhittaker.schur_shape {ψ : Nv→*ℂˣ} {W : FinitePlaceGL n v→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hψ : IsConductorZero v ψ)
+    (hEigen : HasMinusculeEigenvalues v α W) (s : SchurPartition n) :
+    normalizedEigenTorusValue v W (castShape s.val) =
+      normalizedEigenTorusValue v W 0 * ev (schurTriangular s) := by
   classical
-  let F (p : Fin n → ℕ) := normalizedTorusValue v α ψ hψ.smoothGeneric (castShape p)
+  let F (p : Fin n → ℕ) := normalizedEigenTorusValue v W (castShape p)
   have hzero (p : Fin n → ℕ) (hp : ¬ Antitone p) : F p = 0 :=
-    normalizedTorusValue_non_dominant v α ψ hψ _ (hp ∘ (castShape_antitone p).mp)
+    hW.normalized_non_dominant v hψ _ (hp ∘ (castShape_antitone p).mp)
   have hP (p : Fin n → ℕ) (hp : Antitone p) (J : Finset (Fin n)) :
       ev (MvPolynomial.esymm (Fin n) ℂ J.card) * F p =
         ∑ I : StripSet (n := n) J.card, F (addStrip p I.val) := by
     rw [eval_elem_eq_Euler]
-    change _ * normalizedTorusValue v α ψ hψ.smoothGeneric (castShape p) = _
-    rw [minusculeWhittaker_pieri v α ψ hψ _ ((castShape_antitone p).mpr hp) J]
+    change _ * normalizedEigenTorusValue v W (castShape p) = _
+    rw [hW.pieri v α hψ hEigen _ ((castShape_antitone p).mpr hp) J]
     apply Finset.sum_congr rfl
     intro I _
-    change _ = normalizedTorusValue v α ψ hψ.smoothGeneric (castShape (addStrip p I.val))
+    change _ = normalizedEigenTorusValue v W (castShape (addStrip p I.val))
     rw [castShape_addStrip]
   have hh := eq_eval_schurTriangular_of_pieri (fun i => (α i : ℂ)) F hzero hP s
   change F s.val = _
-  rw [show F 0 = normalizedTorusValue v α ψ hψ.smoothGeneric 0 from
-    congrArg (normalizedTorusValue v α ψ hψ.smoothGeneric) castShape_zero] at hh
+  rw [show F 0 = normalizedEigenTorusValue v W 0 from
+    congrArg (normalizedEigenTorusValue v W) castShape_zero] at hh
   exact hh
+
+/-- The actual normalized dominant value satisfies the Schur formula. -/
+theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+    (s : SchurPartition n) :
+    normalizedTorusValue v α ψ hψ.smoothGeneric (castShape s.val) =
+      normalizedTorusValue v α ψ hψ.smoothGeneric 0 * ev (schurTriangular s) :=
+  (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric).schur_shape v α hψ
+    (sphericalWhittaker_hasMinusculeEigenvalues v α ψ hψ.smoothGeneric) s
 
 end SchurShapePart
 
