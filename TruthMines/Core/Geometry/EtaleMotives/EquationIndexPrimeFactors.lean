@@ -39,14 +39,18 @@ theorem localEquationIndex_zero_of_finiteLength (a : R) (h : IsFiniteLength R M)
 
 variable [IsNoetherianRing R] [Ring.KrullDimLE 1 R]
 
-theorem localEquationIndex_equiv (ha : a ∈ nonZeroDivisors R) [Module.Finite R M]
+theorem localParameterIndex_equiv (ha : IsFiniteLength R (R ⧸ Ideal.span {a})) [Module.Finite R M]
     [Module.Finite R N] (e : M ≃ₗ[R] N) : localEquationIndex a M = localEquationIndex a N := by
   let g : N →ₗ[R] PUnit.{v+1} := 0
-  have h := localEquationIndex_exact ha e.toLinearMap g e.injective
+  have h := localParameterIndex_exact ha e.toLinearMap g e.injective
     (Function.surjective_to_subsingleton _) ((e.toLinearMap.exact_zero_iff_surjective _).2 e.surjective)
   have hz : localEquationIndex a PUnit.{v+1} = 0 :=
     localEquationIndex_zero_of_finiteLength a (Module.length_ne_top_iff.mp (by simp))
   rwa [hz, add_zero,eq_comm] at h
+
+theorem localEquationIndex_equiv (ha : a ∈ nonZeroDivisors R) [Module.Finite R M]
+    [Module.Finite R N] (e : M ≃ₗ[R] N) : localEquationIndex a M = localEquationIndex a N :=
+  localParameterIndex_equiv (isFiniteLength_quotient_span_singleton R ha) e
 
 omit [IsNoetherianRing R] [Ring.KrullDimLE 1 R] in
 /-- If the scalar acts regularly on a quotient ring, its index is that ring's

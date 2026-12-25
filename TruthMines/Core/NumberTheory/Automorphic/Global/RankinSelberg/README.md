@@ -51,3 +51,73 @@ theorems are not consequences of this package alone.
 
 The integrated numerator and initial height estimates are adapted from the
 [MIT-licensed formalization](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/RankinSelberg.lean).
+
+## Global unfolding, partial Euler products, and Hilbert Schur dichotomy
+
+Two modules build directly on the package above, `Global/WhittakerPeriod.lean`,
+`Global/CompressedCharacter.lean`, `Global/CuspidalSummand.lean`,
+`RankinSelberg/UnramifiedEqualRank.lean`, and `SatakeEulerUniqueness.lean`:
+
+* [WhittakerUnfolding](WhittakerUnfolding.lean) proves the classical global
+  unfolding theorems of Jacquet–Shalika (1981, I, §4.4–4.5):
+  - **All-rank mirabolic unfolding** (`mirabolicDomain_integrable_ae`,
+    `globalRankinSelberg_mirabolic_unfolding`): for every rank `n + 1 ≥ 1`,
+    Schwartz–Bruhat test `Φ`, Hecke character `ω`, rapid-input functions
+    `φ₁, φ₂`, and `s : ℂ` with `3 < s.re`, the global pairing unfolds from
+    `GL_{n+1}(K) \ GL_{n+1}^1(𝔸_K)` to
+    `P_{n+1}(K) \ GL_{n+1}^1(𝔸_K) × (K^× \ 𝔸_K^×)` using the explicit
+    fundamental domain `mirabolicDomain` (`isFundamentalDomain_mirabolicDomain`)
+    and the unconditional small-idele absolute majorant
+    `tsum_norm_rowScaleRight_le_one_le`. The threshold `3 < s.re` comes from
+    the `|t|^{-3n}` majorant, not from the natural convergence range `1 < s.re`.
+  - **Rank-two Whittaker unfolding**
+    (`rankTwo_inner_unipotent_eq_whittaker_tsum`,
+    `globalRankinSelberg_rankTwo_whittaker_unfolding`): for `GL_2`, combining
+    mirabolic unfolding with an unconditional `L²(K \ 𝔸_K)` Fourier–Parseval
+    expansion built from `Arith.Thesis.span_dense` and `Adele.psi_separates`,
+    Bessel's inequality and AM–GM on the diagonal tiles, and general Weil
+    integration unfolds the pairing unconditionally (with no external
+    integrability or summability hypotheses) to the global Whittaker integral
+    over `K^× \ 𝔸_K^× × N_2(𝔸_K) \ GL_2^1(𝔸_K)` with exact Haar constant `1`.
+  - **Witness:** `globalRankinSelberg_mirabolic_unfolding_witness_rankOne`.
+
+* [EulerProductAndSchur](EulerProductAndSchur.lean) establishes two foundation
+  components connecting `Global/RankinSelberg/`,
+  `RankinSelberg/UnramifiedEqualRank`, `Global/WhittakerPeriod`,
+  `Global/CompressedCharacter`, `Global/CuspidalSummand`, and
+  `SatakeEulerUniqueness`:
+  - **Partial Rankin–Selberg Euler products** (`partialRankinSelbergL`):
+    defined as a raw `∏'`, valid as an Euler product only in its half-plane of
+    absolute convergence `Re(s) > σ₀ + τ₀ + 1` (not a meromorphic continuation;
+    outside convergence Mathlib's `tprod_eq_one_of_not_multipliable` returns
+    `1`). Within that half-plane we prove agreement outside `S`
+    (`partialRankinSelbergL_eq_of_eq_outside`), absolute convergence and
+    nonvanishing (`partialRankinSelbergL_hasProd_and_ne_zero`), holomorphy
+    (`partialRankinSelbergL_analyticAt`), positivity for Hermitian self-pairs
+    on real `σ > 2 σ₀ + 1` (`partialRankinSelbergL_self_real_ge_one`),
+    restriction compatibility between `globalGenericChar` and
+    `StandardCharacter.standardGenericCharacter`
+    (`globalGenericChar_comp_placeUnipotentEmbed_eq_standardGeneric`), and
+    local–global matching of each unramified factor with the normalized local
+    equal-rank integral (`equalRankZeta_unramified_represented`,
+    `partialRankinSelbergL_eq_prod_unramifiedEqualRank`).
+  - **Unconditional Hilbert Schur dichotomy**
+    (`cuspidalSummand_unitaryEquiv_or_orthogonal`,
+    `adelicSatake_iff_of_unitaryEquiv`): any two nonzero closed irreducible
+    `cuspHilbertAction`-invariant subspaces of `cuspHilbert μ` are either
+    unitarily equivalent as `AdelicGL (n + 1) K`-representations (sharing
+    identical `IsAdelicSatakeParameter`s at every finite place) or orthogonal
+    in the Petersson inner product.
+  - **Witnesses:** `partialRankinSelbergL_witness_trivial` and
+    `cuspidalSummand_dichotomy_witness_rankOne` (the one-dimensional closed
+    `cuspHilbertAction`-invariant irreducible line spanned by `rankOneUnitCusp μ`
+    for every unitary central character `χ : Multiplicative ℝ →* Circle`).
+
+**Scope boundaries.** These modules do not construct meromorphic continuations
+of partial Rankin–Selberg Euler products and do not assert Strong Multiplicity
+One. Remaining prerequisites for global `GL_n` Strong Multiplicity One
+(`n ≥ 2`) include automatic rapid decay of `K_∞`-finite cusp forms, the global
+Fourier–Whittaker expansion for `n ≥ 3`, local multiplicity one and
+factorizability of global Whittaker functionals, meromorphic factorization
+through partial Rankin–Selberg Euler products, and nonvanishing/analyticity
+of ramified and archimedean local factors at `s = 1`.

@@ -41,21 +41,29 @@ private theorem term_outside (η : genericPoints T) (q : X.functionField) (z : T
   rw [pointClosure_range]
   exact fun hs ↦ h (specializes_iff_mem_closure.mpr hs)
 
-private theorem principalSum_apply (q : X.functionField) (z : T) :
-    flatComponentDivisor j q z =
-      ∑ η : {η : genericPoints T // η.val ⤳ z}, (genericMultiplicity T η.1.val : ℤ) *
-        componentPrincipalCycle j η.1 q z := by
+/-- Restrict a weighted sum of component-supported cycles to the components
+actually passing through the evaluation point. -/
+theorem componentCycleSum_apply (c : genericPoints T → AlgebraicCycle T ℤ)
+    (h : ∀ η z, ¬η.val ⤳ z → c η z = 0) (z : T) :
+    (∑ η : genericPoints T, (genericMultiplicity T η.val : ℤ) • c η) z =
+      ∑ η : {η : genericPoints T // η.val ⤳ z},
+        (genericMultiplicity T η.1.val : ℤ) * c η.1 z := by
   classical
-  let v : genericPoints T → ℤ := fun η ↦ (genericMultiplicity T η.val : ℤ) * componentPrincipalCycle j η q z
+  let v : genericPoints T → ℤ := fun η ↦ (genericMultiplicity T η.val : ℤ) * c η z
   have hzero : ∑ η : {η : genericPoints T // ¬η.val ⤳ z}, v η.1 = 0 := by
     apply Finset.sum_eq_zero
     intro η _
-    simp [v,term_outside j η.val q z η.prop]
+    simp [v,h η.val z η.prop]
   have ht := Fintype.sum_subtype_add_sum_subtype (fun η : genericPoints T ↦ η.val ⤳ z) v
   rw [hzero,add_zero] at ht
   refine Eq.trans ?_ ht.symm
-  change (∑ η : genericPoints T, (genericMultiplicity T η.val : ℤ) • componentPrincipalCycle j η q) z = _
   simp [v,Function.locallyFinsuppWithin.coe_sum,Finset.sum_apply]
+
+private theorem principalSum_apply (q : X.functionField) (z : T) :
+    flatComponentDivisor j q z =
+      ∑ η : {η : genericPoints T // η.val ⤳ z}, (genericMultiplicity T η.1.val : ℤ) *
+        componentPrincipalCycle j η.1 q z :=
+  componentCycleSum_apply (fun η ↦ componentPrincipalCycle j η q) (fun η w ↦ term_outside j η q w) z
 
 private theorem geometric_summand (z : T) (hz : coheight z = 1)
     (a b : X.presheaf.stalk (j z)) (ha : a ≠ 0) (hb : b ≠ 0)
