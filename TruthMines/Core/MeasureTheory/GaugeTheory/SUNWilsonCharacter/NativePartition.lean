@@ -1,5 +1,7 @@
 module
 
+import TruthMines.Core.Analysis.FiniteProductSum
+
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWilsonCharacter.UniformExpansion
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSpinFoam.PlaquetteContraction
 public import TruthMines.Core.MeasureTheory.GaugeTheory.PlaquetteIncidence
@@ -130,8 +132,9 @@ theorem native_wilson_partition_duality (hN : 0<N) (β : ℝ) (hβ : 0≤β) :
     ((weylIrrepEquiv hN k).dimension:ℝ)
   have hM (k : AlternantIndex N) : 0 ≤ M k := mul_nonneg (norm_nonneg _) (Nat.cast_nonneg _)
   have hMn (k : AlternantIndex N) : ‖(M k:ℂ)‖ = M k := Complex.norm_of_nonneg (hM k)
-  have hmajor0 := fintype_product_norm_summable (fun (_ : Plaquette4D L) k => (M k:ℂ))
-    (fun _ => by simpa only [hMn] using nativeMajorant_summable hN β hβ)
+  have hmajor0 := (TruthMines.Core.Analysis.summable_norm_prod_and_tsum
+    (fun (_ : Plaquette4D L) k => (M k:ℂ))
+    (fun _ => by simpa only [hMn] using nativeMajorant_summable hN β hβ)).1
   have hmajor : Summable (fun k : Plaquette4D L → AlternantIndex N => ∏ p, M (k p)) := by
     simpa only [norm_prod,hMn] using hmajor0
   have hb : Summable (fun k : Plaquette4D L → AlternantIndex N => ∫ U,
@@ -144,12 +147,14 @@ theorem native_wilson_partition_duality (hN : 0<N) (β : ℝ) (hβ : 0≤β) :
   have h := hasSum_integral_of_summable_integral_norm (coloringTerm_integrable hN β) hb
   have hpt (U : GaugeConfig N L) : (∑' k, coloringTerm hN β k U) = (boltzmannWeight β U:ℂ) := by
     rw [boltzmannWeight_eq_nativeProduct]
-    exact (fintype_product_hasSum (fun p k => nativeCoefficient hN β k *
-      irrepCharacter (weylIrrepEquiv hN k) (plaquetteHolonomy U p)) _
-      (fun p => hasSum_nativeWeight hN β hβ (plaquetteHolonomy U p))
+    have hab := TruthMines.Core.Analysis.summable_norm_prod_and_tsum
+      (fun p k => nativeCoefficient hN β k *
+        irrepCharacter (weylIrrepEquiv hN k) (plaquetteHolonomy U p))
       (fun p => Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => by
         rw [norm_mul]; exact mul_le_mul_of_nonneg_left (character_norm_point _ _) (norm_nonneg _))
-        (nativeMajorant_summable hN β hβ))).tsum_eq
+        (nativeMajorant_summable hN β hβ))
+    exact hab.2.trans (Finset.prod_congr rfl fun p _ =>
+      (hasSum_nativeWeight hN β hβ (plaquetteHolonomy U p)).tsum_eq)
   simp_rw [hpt,integral_coloring_eq_foam,integral_complex_ofReal] at h
   refine ⟨h,?_⟩
   simp_rw [← integral_coloring_eq_foam]

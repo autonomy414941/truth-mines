@@ -31,8 +31,8 @@ $$
  \det\left[I_{|q+k_i-j|}(\beta/N)\right]_{0\le i,j<N}.
 $$
 In the usual descending partition notation the corresponding exponents
-are k_i = λ_(N-1-i)+i. Reversing both row and column orders gives
-Drouffe–Zuber's determinant, with a common shift summed over all
+are k_i = λ_(N-1-i)+i. Reversing both row and column orders and
+transposing gives Drouffe–Zuber's determinant, with a common shift summed over all
 integers. No U(N)-only q=0 truncation is made. The modified Bessel
 function is the existing `SU2WilsonBessel.modifiedBesselI`, defined
 by the angular integral.

@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWilsonCharacter.BesselLaurent
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNWeylCharacter.WeylCharacterFormula
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import TruthMines.Core.Analysis.FiniteProductSum
 
 /-! # The Wilson Fourier coefficients on the determinant-one torus
 
@@ -47,64 +48,6 @@ theorem wilsonUnshifted_central (β : ℝ) : IsCentral (wilsonUnshifted (N := N)
   rw [Matrix.trace_mul_cycle,show v.valᴴ*v.val=1 from
     Matrix.mem_unitaryGroup_iff'.mp (Matrix.mem_specialUnitaryGroup_iff.mp v.prop).1,one_mul]
 
-private theorem finProduct_norm_summable {α : Type*} {n : ℕ} (f : Fin n → α → ℂ)
-    (hf : ∀ i, Summable (fun a => ‖f i a‖)) :
-    Summable (fun m : Fin n → α => ‖∏ i, f i (m i)‖) := by
-  classical
-  induction n with
-  | zero => exact (hasSum_fintype _).summable
-  | succ n ih =>
-    let e := Fin.consEquiv (fun _ : Fin (n+1) => α)
-    have h := (hf 0).mul_norm (ih (fun i => f i.succ) (fun i => hf i.succ))
-    apply e.summable_iff.mp
-    simpa only [Function.comp_def,e,Fin.consEquiv_apply,Fin.prod_univ_succ,Fin.cons_zero,Fin.cons_succ] using h
-
-private theorem finProduct_hasSum {α : Type*} {n : ℕ} (f : Fin n → α → ℂ)
-    (b : Fin n → ℂ) (h : ∀ i, HasSum (f i) (b i))
-    (hf : ∀ i, Summable (fun a => ‖f i a‖)) :
-    HasSum (fun m : Fin n → α => ∏ i, f i (m i)) (∏ i, b i) := by
-  classical
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    let e := Fin.consEquiv (fun _ : Fin (n+1) => α)
-    have ht := ih (fun i => f i.succ) (fun i => b i.succ)
-      (fun i => h i.succ) (fun i => hf i.succ)
-    have hs := summable_mul_of_summable_norm (hf 0)
-      (finProduct_norm_summable (fun i => f i.succ) (fun i => hf i.succ))
-    rw [Fin.prod_univ_succ]
-    apply e.hasSum_iff.mp
-    simpa only [Function.comp_def,e,Fin.consEquiv_apply,Fin.prod_univ_succ,Fin.cons_zero,Fin.cons_succ] using
-      (h 0).mul ht hs
-
-theorem fintype_product_norm_summable {α I : Type*} [Fintype I] (f : I → α → ℂ)
-    (hf : ∀ i, Summable (fun a => ‖f i a‖)) :
-    Summable (fun m : I → α => ‖∏ i, f i (m i)‖) := by
-  classical
-  let e := (Fintype.equivFin I).symm
-  let E := Equiv.arrowCongr e (Equiv.refl α)
-  apply E.summable_iff.mp
-  convert finProduct_norm_summable (fun i => f (e i)) (fun i => hf (e i)) using 1
-  funext m
-  change ‖∏ j : I, f j (E m j)‖ = ‖∏ i, f (e i) (m i)‖
-  apply congrArg norm
-  symm
-  exact Fintype.prod_equiv e _ _ fun i => by simp [E]
-
-theorem fintype_product_hasSum {α I : Type*} [Fintype I] (f : I → α → ℂ) (b : I → ℂ)
-    (h : ∀ i, HasSum (f i) (b i)) (hf : ∀ i, Summable (fun a => ‖f i a‖)) :
-    HasSum (fun m : I → α => ∏ i, f i (m i)) (∏ i, b i) := by
-  classical
-  let e := (Fintype.equivFin I).symm
-  let E := Equiv.arrowCongr e (Equiv.refl α)
-  apply E.hasSum_iff.mp
-  convert finProduct_hasSum (fun i => f (e i)) (fun i => b (e i))
-    (fun i => h (e i)) (fun i => hf (e i)) using 1
-  · funext m
-    symm
-    exact Fintype.prod_equiv e _ _ fun i => by simp [E]
-  · exact (Fintype.prod_equiv e _ _ fun _ => rfl).symm
-
 /-- Product of the standard Bessel coefficients for a signed torus
 exponent vector. -/
 def besselProduct (α : ℝ) (m : Fin N → ℤ) : ℂ :=
@@ -113,9 +56,9 @@ def besselProduct (α : ℝ) (m : Fin N → ℤ) : ℂ :=
 theorem besselProduct_norm_summable (α : ℝ) :
     Summable (fun m : Fin N → ℤ => ‖besselProduct α m‖) := by
   change Summable (fun m : Fin N → ℤ => ‖∏ i, (modifiedBesselI (m i).natAbs α:ℂ)‖)
-  apply finProduct_norm_summable (fun (_ : Fin N) (m : ℤ) => (modifiedBesselI m.natAbs α:ℂ))
-  intro i
-  simpa only [Complex.norm_real] using summable_modifiedBesselI_norm α
+  exact (TruthMines.Core.Analysis.summable_norm_prod_and_tsum
+    (fun (_ : Fin N) (m : ℤ) => (modifiedBesselI m.natAbs α:ℂ))
+    (fun _ => by simpa only [Complex.norm_real] using summable_modifiedBesselI_norm α)).1
 
 private theorem torusMonomial_norm (m : Fin N → ℤ) (t : Torus N) :
     ‖torusMonomial m t‖ = 1 := by
@@ -138,7 +81,14 @@ theorem hasSum_wilson_torus (β : ℝ) (t : Torus N) :
   have hs (i : Fin N) : Summable (fun q => ‖f i q‖) := by
     simpa only [f,norm_mul,Complex.norm_real,norm_zpow,coord_norm,one_zpow,mul_one]
       using summable_modifiedBesselI_norm α
-  have h := finProduct_hasSum f _ (fun i => hasSum_modifiedBesselI_laurent α (coord_norm t i)) hs
+  obtain ⟨hab,hprod⟩ := TruthMines.Core.Analysis.summable_norm_prod_and_tsum f hs
+  have h : HasSum (fun m : Fin N → ℤ => ∏ i, f i (m i))
+      (∏ i : Fin N, Complex.exp ((α/2:ℝ)*(coord t i+(coord t i)⁻¹))) := by
+    have hp (i : Fin N) : (∑' q : ℤ, f i q) =
+        Complex.exp ((α/2:ℝ)*(coord t i+(coord t i)⁻¹)) :=
+      (hasSum_modifiedBesselI_laurent α (coord_norm t i)).tsum_eq
+    simp_rw [hp] at hprod
+    exact hprod ▸ hab.of_norm.hasSum
   have he :
       (∏ i : Fin N, Complex.exp ((α/2:ℝ)*(coord t i+(coord t i)⁻¹))) =
         wilsonUnshifted β t.val := by
