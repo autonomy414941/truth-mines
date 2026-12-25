@@ -11,11 +11,11 @@ namespace TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace.Columns
 universe u v
 variable {A : Type u} [AddCommGroup A] {B : Type v} [AddCommGroup B]
 
-private def rep (C : B →+ B) : ℕ → B →+ B
+def rep (C : B →+ B) : ℕ → B →+ B
   | 0 => AddMonoidHom.id _
   | n+1 => (rep C n).comp C
 
-private theorem rep_apply (C : B →+ B) (j : ℕ) (x : B) : rep C j x = C^[j] x := by
+theorem rep_apply (C : B →+ B) (j : ℕ) (x : B) : rep C j x = C^[j] x := by
   induction j generalizing x with
   | zero => rfl
   | succ j ih => exact ih (C x)
