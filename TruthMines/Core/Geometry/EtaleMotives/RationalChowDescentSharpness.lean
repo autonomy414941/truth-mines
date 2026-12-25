@@ -31,23 +31,26 @@ theorem fieldExtension_degree_range (n : ℤ) :
     have h := fieldDimension_quasiFinite s (𝟙 _) x
     rw [ofField_congr (Category.comp_id s)] at h
     exact h.trans (point_dim K _)
+  let e : degreeCycles (.ofField s) 0 :=
+    ⟨pointBasisOne (Spec (.of L)) x,pointBasisOne_mem_degree _ _ x dx⟩
+  let v : ChowGroup (.ofField s) 0 := QuotientAddGroup.mk' _ e
+  have hv : chowDegree s v = (Module.finrank K L : ℤ) := chowDegree_field_extension (K := K) L
   constructor
-  · rintro ⟨v,rfl⟩
-    obtain ⟨a,rfl⟩ := QuotientAddGroup.mk'_surjective _ v
-    rw [chowDegree_eq_finsum,finsum_unique]
+  · rintro ⟨c,rfl⟩
+    obtain ⟨a,rfl⟩ := QuotientAddGroup.mk'_surjective _ c
+    have hpoint : a = a.val x • e := by
+      apply Subtype.ext
+      ext y
+      obtain rfl := Subsingleton.elim x y
+      change a.val x = (a.val x) • pointBasisOne (Spec (.of L)) x x
+      simp [pointBasisOne_apply]
     refine ⟨a.val x,?_⟩
-    change (s.residueDegree x : ℕ) • a.val x = _
-    let q : PrimeSpectrum L := x
-    have he : s.residueDegree x = Module.finrank K L := calc
-      s.residueDegree x = q.asIdeal.inertiaDeg K := spec_residueDegree_eq_inertiaDeg (A := K) q
-      _ = Module.finrank K L := by rw [Ideal.eq_bot_of_prime q.asIdeal,Ideal.inertiaDeg_bot_eq_finrank]
-    rw [he,nsmul_eq_mul]
+    conv_lhs => rw [hpoint,map_zsmul,map_zsmul]
+    change a.val x • chowDegree s v = _
+    rw [hv,zsmul_eq_mul,mul_comm]; simp
   · rintro ⟨m,rfl⟩
-    let v : ChowGroup (.ofField s) 0 := QuotientAddGroup.mk' _
-      ⟨pointBasisOne (Spec (.of L)) x,pointBasisOne_mem_degree _ _ x dx⟩
     refine ⟨m • v,?_⟩
-    rw [map_zsmul,show chowDegree s v = (Module.finrank K L : ℤ) from chowDegree_field_extension (K := K) L,zsmul_eq_mul,mul_comm]
-    simp
+    rw [map_zsmul,hv,zsmul_eq_mul,mul_comm]; simp
 
 /-- A finite surjection of field points of degree greater than one is
 not integrally Chow-surjective. -/

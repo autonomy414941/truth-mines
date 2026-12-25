@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Geometry.EtaleMotives.FiniteResidueCechLift
 public import TruthMines.Core.Geometry.EtaleMotives.RationalGradedCycles
 public import TruthMines.Core.Geometry.EtaleMotives.ChowEnvelopeDescent
 

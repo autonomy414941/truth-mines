@@ -1,10 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.FiniteResidueRelationTransfer
-public import TruthMines.Core.Geometry.EtaleMotives.ProperCapProjection
+public import TruthMines.Core.Geometry.EtaleMotives.FiniteResidueLift
+public import TruthMines.Core.Geometry.EtaleMotives.GradedPointOperations
+public import TruthMines.Core.Geometry.EtaleMotives.PointCycleExpansion
 public import Mathlib.LinearAlgebra.TensorProduct.Lift
-public import Mathlib.RingTheory.Flat.Basic
 
 /-! # Rational dimension-graded cycles
 
@@ -18,7 +18,7 @@ open AlgebraicGeometry CategoryTheory
 open scoped TensorProduct Classical
 namespace TruthMines.Core.Geometry.EtaleMotives.ChowPush
 universe u
-variable {X Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
+variable {X Y : Scheme.{u}} [CompactSpace X] [CompactSpace Y]
 
 /-- Rationalization of an integer-linear map. -/
 abbrev ratMap {A B : Type*} [AddCommGroup A] [AddCommGroup B] (g : A →+ B) :

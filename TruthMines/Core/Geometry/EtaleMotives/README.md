@@ -274,7 +274,8 @@ no claim is made for non-quasi-compact schemes or arbitrary dimension-function b
 
 The [ordinary rational Chow descent theorem](RationalChowDescent.md) proves that
 proper pushforward is onto and identifies its kernel with differences of the
-two proper Čech projections, in every dimension over every field.
+two proper Čech projections, for Noetherian schemes locally of finite type
+over any field and in every dimension.
 
 ### Proper pushforward and degree
 

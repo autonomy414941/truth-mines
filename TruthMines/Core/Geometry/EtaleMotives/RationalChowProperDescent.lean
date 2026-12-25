@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Geometry.EtaleMotives.FiniteResidueRelationTransfer
 public import TruthMines.Core.Geometry.EtaleMotives.RationalChowQuotient
 
 /-! # Rational Chow descent for a proper surjection
@@ -79,7 +80,9 @@ private theorem comparison_composed :
 
 /-- The degree-zero proper descent sequence with rational coefficients
 (Gillet–Soulé, *Motivic weight complexes for arithmetic varieties*,
-Proposition 3.7 and §5.5, ordinary-Chow case over a field).
+§3, Lemma 3.2 and Proposition 3.7, ordinary-Chow edge statement).
+The cited source works with separated schemes; the proof here also
+applies to nonseparated schemes locally of finite type over any field.
 The right-hand arrow is surjective and its full kernel consists of
 differences of the two proper projections. -/
 theorem rationalChow_properSurjective_exact :
