@@ -530,3 +530,9 @@ and projective pushforwards of successive powers of the hyperplane
 class detect a class in the kernel, without a splitting of `E` or
 injectivity of the hyperplane pushforward. In rank zero the projection
 itself is an isomorphism. No Gysin maps are asserted here.
+
+## Grothendieck’s integral Chern operations
+
+For a finite locally free scheme module `E` of constant rank `r` on a separated finite-type scheme over any field, `Projectivization.Relative.chowChern` gives the integral homomorphism from `CH_p(X)` to `CH_{p-i}(X)` in every degree. These are the higher Chern operations on **ordinary** Chow groups, not Bloch’s higher Chow groups. The construction uses the unique coefficients of the signed projective relation for the quotient convention on the genuine `P(E)` and its tautological `O(1)`. Order zero is the identity even in rank zero, orders above the rank vanish, and for a line module the first Chern operation is its Cartier cap on every integral Chow dimension.
+
+The arbitrary scheme base-change map gives a Cartesian square and identifies the actual pulled `O(1)` and quotient epimorphism. On frame charts the comparison is the homogeneous map sending a vector to its transported linear polynomial; preserving a common epimorphism rules out an undetected twist by a line from the base. Thus `chowChern_proper` and `chowChern_flat` use the actual proper push and flat pull without requiring a separate comparison square or a polarization isomorphism. The flat formula uses the specified pure relative dimension. See [Stacks Definition 42.37.1](https://stacks.math.columbia.edu/tag/02U0) and [§42.38, Lemmas 2–5](https://stacks.math.columbia.edu/tag/02U4). No Whitney formula, refined Gysin compatibility, or general bivariant Chern-class construction is asserted.

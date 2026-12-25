@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.ModuleSectionPullback
+public import TruthMines.Core.Geometry.EtaleMotives.PullbackLocalLinearForm
 public import TruthMines.Core.Geometry.EtaleMotives.LineBundleFrames
 
 /-! # A pulled local generator of an invertible module is a basis in every frame -/
@@ -16,69 +16,45 @@ universe u
 variable {T Y : Scheme.{u}} {M : Y.Modules} {U : Y.Opens}
 
 def frameOnIntersection (e : OpenModuleFrame M U) (V : Y.Opens) (m : Γ(M,V)) : Γ(Y,V ⊓ U) :=
-  (openFrameEquiv e inf_le_right).symm (M.presheaf.map (homOfLE (inf_le_left (a := V) (b := U))).op m)
+  LocalLinearForm.intersection e.inv V m
 
 theorem frameOnIntersection_res (e : OpenModuleFrame M U) {V W : Y.Opens} (h : W ≤ V) (m : Γ(M,V)) :
     Y.presheaf.map (homOfLE (inf_le_inf_right U h)).op (frameOnIntersection e V m) =
-      frameOnIntersection e W (M.presheaf.map (homOfLE h).op m) := by
-  unfold frameOnIntersection
-  rw [openFrameEquiv_inv_restrict]
-  congr 1
-  rw [← ConcreteCategory.comp_apply,← ConcreteCategory.comp_apply,← Functor.map_comp,← Functor.map_comp]
-  rfl
+      frameOnIntersection e W (M.presheaf.map (homOfLE h).op m) :=
+  LocalLinearForm.intersection_res e.inv h m
 
 theorem chartInput (g : T ⟶ Y) (hg : ∀ t, g t ∈ U) (V : Y.Opens) : g ⁻¹ᵁ V ≤ g ⁻¹ᵁ (V ⊓ U) :=
-  fun t ht ↦ ⟨ht,hg t⟩
+  LocalLinearForm.input g hg V
 
 def frameFunctionalValue (g : T ⟶ Y) (hg : ∀ t, g t ∈ U) (e : OpenModuleFrame M U)
     (V : Y.Opens) (m : Γ(M,V)) : Γ(T,g ⁻¹ᵁ V) :=
-  g.appLE (V ⊓ U) (g ⁻¹ᵁ V) (chartInput g hg V) (frameOnIntersection e V m)
+  LocalLinearForm.value g hg e.inv V m
 
 theorem frameFunctionalValue_add (g : T ⟶ Y) (hg : ∀ t, g t ∈ U) (e : OpenModuleFrame M U)
     (V : Y.Opens) (m n : Γ(M,V)) :
     frameFunctionalValue g hg e V (m+n) = frameFunctionalValue g hg e V m + frameFunctionalValue g hg e V n := by
-  simp only [frameFunctionalValue,frameOnIntersection,map_add]
+  simp only [frameFunctionalValue,LocalLinearForm.value,LocalLinearForm.intersection,map_add]
 
 theorem frameFunctionalValue_smul (g : T ⟶ Y) (hg : ∀ t, g t ∈ U) (e : OpenModuleFrame M U)
     (V : Y.Opens) (r : Γ(Y,V)) (m : Γ(M,V)) :
-    frameFunctionalValue g hg e V (r • m) = g.app V r * frameFunctionalValue g hg e V m := by
-  unfold frameFunctionalValue frameOnIntersection
-  rw [M.map_smul,map_smul,smul_eq_mul,map_mul]
-  congr 1
-  apply congrArg (fun k : Γ(Y,V) ⟶ Γ(T,g ⁻¹ᵁ V) ↦ k r)
-    (show Y.presheaf.map (homOfLE (inf_le_left (a := V) (b := U))).op ≫ g.appLE _ _ _ = g.app V from
-      (g.map_appLE _ _).trans g.appLE_eq_app)
+    frameFunctionalValue g hg e V (r • m) = g.app V r * frameFunctionalValue g hg e V m :=
+  LocalLinearForm.value_smul g hg e.inv V r m
 
 theorem frameFunctionalValue_res (g : T ⟶ Y) (hg : ∀ t, g t ∈ U) (e : OpenModuleFrame M U)
     {W V : Y.Opens} (h : W ≤ V) (m : Γ(M,V)) :
     T.presheaf.map ((Opens.map g.base).map (homOfLE h)).op (frameFunctionalValue g hg e V m) =
-      frameFunctionalValue g hg e W (M.presheaf.map (homOfLE h).op m) := by
-  unfold frameFunctionalValue
-  rw [← frameOnIntersection_res e h]
-  exact congrArg (fun k : Γ(Y,V ⊓ U) ⟶ Γ(T,g ⁻¹ᵁ W) ↦ k (frameOnIntersection e V m))
-    ((g.appLE_map _ _).trans (g.map_appLE _ _).symm)
+      frameFunctionalValue g hg e W (M.presheaf.map (homOfLE h).op m) :=
+  LocalLinearForm.value_res g hg e.inv h m
 
 def frameFunctional (g : T ⟶ Y) (hg : ∀ t, g t ∈ U) (e : OpenModuleFrame M U) :
-    M ⟶ (Scheme.Modules.pushforward g).obj (SheafOfModules.unit T.ringCatSheaf) where
-  val.app := by
-    rintro ⟨V⟩
-    let h : Γ(M,V) →+ Γ(T,g ⁻¹ᵁ V) :=
-      { toFun := frameFunctionalValue g hg e V
-        map_add' := frameFunctionalValue_add g hg e V
-        map_zero' := by simp [frameFunctionalValue,frameOnIntersection] }
-    refine ModuleCat.homMk (AddCommGrpCat.ofHom h) ?_
-    intro r
-    ext m
-    exact (frameFunctionalValue_smul g hg e V r m).symm
-  val.naturality := by
-    rintro ⟨V⟩ ⟨W⟩ i
-    ext m
-    exact (frameFunctionalValue_res g hg e i.unop.le m).symm
+    M ⟶ (Scheme.Modules.pushforward g).obj (SheafOfModules.unit T.ringCatSheaf) :=
+  LocalLinearForm.beforePullback g hg e.inv
 
 theorem frameFunctional_on_generator (g : T ⟶ Y) (hg : ∀ t, g t ∈ U) (e : OpenModuleFrame M U) :
     frameFunctionalValue g hg e U (openFrameEquiv e le_rfl (1 : Γ(Y,U))) = 1 := by
-  unfold frameFunctionalValue frameOnIntersection
-  rw [openFrameEquiv_restrict,LinearEquiv.symm_apply_apply,map_one,map_one]
+  rw [frameFunctionalValue,LocalLinearForm.value_on g hg e.inv le_rfl]
+  change g.app U ((openFrameEquiv e le_rfl).symm ((openFrameEquiv e le_rfl) (1 : Γ(Y,U)))) = 1
+  rw [LinearEquiv.symm_apply_apply,map_one]
 
 end
 end TruthMines.Core.Geometry.EtaleMotives
