@@ -307,6 +307,42 @@ References: Fulton, *Intersection Theory*, §§1.4, 1.7; Stacks Project
 [02S2](https://stacks.math.columbia.edu/tag/02S2), and
 [0AZ1](https://stacks.math.columbia.edu/tag/0AZ1).
 
+### Cartier projection formulas and mixed intersection numbers
+
+For finite-type schemes over any field, `ChowPush.proper_lineBundleCapCycles`
+and `ChowPush.flat_lineBundleCapCycles` prove the two projection formulas
+of [Stacks, §42.26](https://stacks.math.columbia.edu/tag/0AYA). The input
+is any integral-coefficient cycle, not necessarily the fundamental cycle;
+the equality takes place in the ordinary integral Chow group. The flat
+map has pure relative dimension, but its source and fibres need not be
+reduced or irreducible. The proper map may contract components;
+inseparable degrees are included.
+
+For a proper scheme, `ChowPush.curveIntersectionNumber` evaluates the
+zero-dimensional cap by the structural degree. Under finite flat pullback
+of both the curve and line bundle, this integer scales by the full
+constant rank. Under arbitrary proper surjective pullback, a line bundle
+is numerically trivial exactly when its pullback is, and
+`ChowPush.isNefLineBundle_properSurjective_iff` gives the corresponding
+nefness test (Lazarsfeld, *Positivity in Algebraic Geometry I*, Definition
+1.4.1 and Example 1.4.4). These curve tests require neither generic
+finiteness of the surjection nor an algebraically closed field.
+
+On schemes in which every finite set of points lies in an affine open
+(in particular all quasi-projective schemes), the formulas are equalities
+of maps between Chow groups, not just evaluations on cycles:
+`ChowPush.proper_affineNeighborhoodChowCap` and
+`ChowPush.flat_affineNeighborhoodChowCap`. The line bundle is the actual
+rank-one module sheaf; the ground field, dimension shift (flat case),
+and residue-field factors are not specialized. For an ordered tuple of
+line bundles on an integral class, `ChowPush.mixedChowIntersection` caps
+successively and then takes the structural degree.
+`ChowPush.mixedIntersectionNumber_genericDegree` shows that a dominant
+proper map of integral schemes of the same dimension scales the resulting
+number by the full degree of its function field extension. This does not
+require the map to be finite, flat, or separable. No
+higher-codimension numerical-equivalence quotient is asserted here.
+
 ### Proper-flat base change and exterior products
 
 For every Cartesian square of finite-type schemes over any field with a
