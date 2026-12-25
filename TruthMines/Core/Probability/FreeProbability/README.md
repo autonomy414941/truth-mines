@@ -435,3 +435,62 @@ trace, not just powers of a single matrix or abstract formal words.
 No deterministic-matrix extension, full second-order freeness for
 arbitrary ensembles, or analytic weak convergence of the fluctuation
 law is claimed by these cumulant limit theorems.
+
+## Multiannular Wishart trace cumulants and second-order asymptotics
+
+**Primary reference:** J. A. Mingo and A. Nica,
+[*Annular non-crossing permutations and partitions, and second-order
+asymptotics for random matrices*](https://arxiv.org/pdf/math/0303312),
+International Mathematics Research Notices (2004), Theorem 6.1(1)
+(annular cycle criterion), Theorem 7.5, equations (7.3)–(7.5), and
+Proposition 9.3 and the multiannular bound (8.1). The matrix families
+are independent complex rectangular Wishart ensembles with a common
+row and column dimension; word lengths and colors are arbitrary.
+
+* `coloredWishMatrix` uses the actual sample covariance
+  $XX^*/N$ of the adopted independent standard complex Gaussian
+  coordinate measure, with disjoint color coordinates for each matrix.
+  The exact Wick contraction is zero unless the two edges have
+  opposite orientations, equal colors, and matching row/column
+  indices. `sum_coloredWishPairingWeight` reuses the native
+  alternating-cycle assignment count.
+* `oppositePairingEquiv` is a genuine bijection between every
+  opposite-orientation Wick pairing of the doubled word positions
+  and an ordinary permutation $\sigma$ of the undoubled
+  positions. The actual row and column cycle quotients have
+  respectively the sizes of the cycles of $\sigma^{-1}\delta$
+  and $\sigma$, where $\delta$ is the word-boundary permutation.
+  `permutationPairing_connected` identifies connectedness
+  exactly with the joint action of $\delta$ and $\sigma$.
+  `wishWordEuler_bound` gives the full connected multiannular
+  inequality, with the number of boundaries subtracted.
+* `wishWordJointCumulant_permutations` and
+  `normalizedWishWordJointCumulant_permutations` prove the exact
+  finite-size all-order classical cumulant formula of Proposition 9.3:
+  the actual ordinary traces and normalized traces of products of
+  native matrices, not merely powers of a single matrix, are
+  represented by the connected color-preserving permutation sum.
+  They use the full-partition Möbius cancellation of the adopted
+  GUE theory and scalar multilinearity.
+* `wishWord_normalizedMean_limit` and
+  `wishWordGenusLimit_single` give the disc geodesic weighted sum for
+  a single word. `wishWordNormalizedProduct_limit` proves the
+  normalized two-word product moment factorization in (7.4).
+  `wishWordJointCumulant_two_covariance` proves the literal identity
+  with the bilinear covariance of the two actual trace integrals.
+  `wishWordNormalizedCovariance_scaled_limit` proves (7.5) as the
+  exact $N^2$-scaled normalized covariance limit: the sum of
+  $c^{\#(\sigma)}$ over connected color-preserving annular
+  noncrossing permutations expressed by the cycle equality of
+  Theorem 6.1(1).
+* `wishWordJointCumulant_higher_vanish` proves that every higher
+  joint classical cumulant of unnormalized traces vanishes, for
+  all orders greater than two. The row sizes may be any positive
+  integer sequence tending to infinity, with any column sizes
+  whose ratio to the rows converges (including a ratio of zero).
+
+This proves the first and second order limiting distribution of
+the classical colored Wishart family in the joint cumulant sense.
+The deterministic centering correction under the extra condition
+in Corollary 9.4 is not asserted, nor is a compound Wishart or
+non-Gaussian universality extension.
