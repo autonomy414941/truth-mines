@@ -1,5 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
+public import TruthMines.Core.Geometry.EtaleMotives.TameFlagCompatibility
 
 public import TruthMines.Core.Geometry.EtaleMotives.SurfaceTameComparison
 
@@ -65,7 +66,7 @@ theorem reciprocity_regular (a b : A) (ha : a ≠ 0) (hb : b ≠ 0)
     have hf := quotientBranch_homology_finite a b hra hrb q
     exact branchIndex_eq_neg_tame (F := F) g Ideal.Quotient.mk_surjective q hh hd a b ha hb
       (Ideal.mk_ker (I := I)) (fun x ↦ principalQuotient_branchOrd (a*b) x ⟨q.val,q.property.isPrime⟩) h hf
-  have total := sum_branchIndex_zero a b hra hrb
+  have total := surface_branchIndex_zero a b hd hra hrb
   simp_rw [eq] at total
   rw [Finset.sum_neg_distrib,neg_eq_zero] at total
   change ∑ q ∈ S,term q = 0
@@ -127,13 +128,8 @@ theorem finsum_tame_orders_eq_zero (x y : Fˣ) :
   rw [←reciprocity hd x y P hP]
   apply finsum_eq_sum_of_support_subset
   intro p hp
-  by_contra h
-  have H : flagTerm p hd x y = 0 := by
-    by_cases hd' : p.asIdeal.height = 1
-    · apply flagTerm_localUnits
-      · by_contra hx; exact h (hP p hd' (Or.inl hx))
-      · by_contra hy; exact h (hP p hd' (Or.inr hy))
-    · simp [flagTerm,hd']
-  exact hp H
+  rcases flagTerm_support_subset hd x y hp with H|H
+  · exact hP p H.1 (Or.inl H.2)
+  · exact hP p H.1 (Or.inr H.2)
 
 end TruthMines.Core.Geometry.EtaleMotives.DivisorTame

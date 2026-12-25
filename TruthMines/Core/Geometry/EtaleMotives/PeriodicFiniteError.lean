@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.PeriodicParameterChange
-public import TruthMines.Core.Geometry.EtaleMotives.CurveBranchSeparation
 
 /-! # Invariance of the periodic scalar index under finite-length errors -/
 

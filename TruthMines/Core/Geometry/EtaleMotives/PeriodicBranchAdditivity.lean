@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.PeriodicFiniteError
+public import TruthMines.Core.Geometry.EtaleMotives.CurveBranchSeparation
 public import Mathlib.Data.ENat.BigOperators
 
 /-! # The scalar index is the sum of the indices of the generic branch lattices

@@ -89,16 +89,15 @@ theorem sum_branchIndex_zero [Ring.KrullDimLE 1 B]
 even if it has nilpotents.  The product of the two equations need not cut
 a reduced curve and their branches are not required to be disjoint. -/
 theorem surface_branchIndex_zero [IsLocalRing A] (hd : ringKrullDim A = 2)
-    (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A)
-    (ht : a*b ∈ IsLocalRing.maximalIdeal A) :
+    (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A) :
     ∑ p : minimalPrimes B, quotientBranchIndex a b p = 0 := by
-  have dim := ringKrullDim_quotient_span_singleton_succ_eq_ringKrullDim_of_mem_nonZeroDivisors
-    ((nonZeroDivisors A).mul_mem ha hb) ht
+  have dim := ringKrullDim_quotient_succ_le_of_nonZeroDivisor ((nonZeroDivisors A).mul_mem ha hb)
   have : Ring.KrullDimLE 1 B := by
     rw [Ring.krullDimLE_iff]
     apply ENat.WithBot.add_le_add_one_right_iff.mp
     change ringKrullDim B + 1 ≤ 1 + 1
-    rw [dim,hd,one_add_one_eq_two]
+    rw [hd] at dim
+    exact dim
   exact sum_branchIndex_zero a b ha hb
 
 end TruthMines.Core.Geometry.EtaleMotives.PeriodicIndex

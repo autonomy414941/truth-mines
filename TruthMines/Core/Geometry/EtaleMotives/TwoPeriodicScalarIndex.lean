@@ -46,6 +46,8 @@ theorem alternating_length (h : S.ShortExact) :
       length_at_exact _ _ (h.homology_exact₂ 1)]
   ac_rfl
 
+/-- Even-minus-odd Euler characteristic when the two homology modules have finite length.
+The totalized expression uses `ENat.toNat`; it is not an Euler characteristic at infinite length. -/
 def euler (K : ChainComplex (ModuleCat.{v} R) (ZMod 2)) : ℤ :=
   ((length R (K.homology 0)).toNat : ℤ) - ((length R (K.homology 1)).toNat : ℤ)
 

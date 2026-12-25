@@ -7,7 +7,7 @@ public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 /-! # The tame symbol on a discretely valued field
 The value is the residue of the signed quotient of cross-powers. Recovering
 an actual local unit uses the kernel of the normalized valuation, not a
-choice of uniformizer. See Milnor, Introduction to Algebraic K-Theory, §2. -/
+choice of uniformizer. See Stacks Project, §42.5, formula (42.5.0.1). -/
 
 @[expose] public noncomputable section
 open WithZero
@@ -94,27 +94,34 @@ theorem symbol_of_orders_zero (x y : Kˣ) (hx : order R x = 0) (hy : order R y =
 @[simp] theorem order_natPow (x : Kˣ) (n : ℕ) : order R (x^n) = (n:ℤ)*order R x := by
   simpa only [zpow_natCast] using order_pow R x (n:ℤ)
 
-/-- Textbook uniformizer computation. It is a theorem about the choice-free
-field symbol, not a definition depending on these unit-power presentations. -/
+/-- Identify the canonical lift of an order-zero fraction by its field image. -/
+theorem localUnit_eq_of_map {x : Kˣ} (h : order R x = 0) (u : Rˣ)
+    (e : x = Units.map (algebraMap R K).toMonoidHom u) : localUnit R x h = u := by
+  apply Units.ext
+  apply IsFractionRing.injective R K
+  exact congrArg Units.val ((localUnit_map R x h).trans e)
+
+/-- Tame symbol in unit-power coordinates, including poles of either argument. -/
+theorem symbol_uniformizer_zpow (t : Kˣ) (ht : order R t = 1)
+    (u v : Rˣ) (i j : ℤ) :
+    let embed := Units.map (algebraMap R K).toMonoidHom
+    let res := Units.map (IsLocalRing.residue R).toMonoidHom
+    symbol R (embed u*t^i) (embed v*t^j) = (-1)^(i*j) * (res u)^j / (res v)^i := by
+  let ι := Units.map (algebraMap R K).toMonoidHom
+  have eo (w : Rˣ) (k : ℤ) : order R (ι w*t^k) = k := by
+    rw [order_mul,order_pow,ht,show order R (ι w)=0 from order_of_unit (K := K) R w]; ring
+  have cp : crossPower R (ι u*t^i) (ι v*t^j) = ι (u^j/v^i) := by
+    simp only [crossPower,eo,mul_zpow,map_div,map_zpow,←zpow_mul]
+    rw [mul_comm i j,mul_div_mul_right_eq_div]
+  change symbol R (ι u*t^i) (ι v*t^j) = _
+  rw [symbol,localUnit_eq_of_map R _ _ cp,eo,eo,map_div,map_zpow,map_zpow,mul_div_assoc]
+
+/-- The nonnegative-exponent form is directly suited to regular equations. -/
 theorem symbol_on_uniformizerPowers (t : Kˣ) (ht : order R t = 1)
     (u v : Rˣ) (i j : ℕ) :
     let embed := Units.map (algebraMap R K).toMonoidHom
     let res := Units.map (IsLocalRing.residue R).toMonoidHom
     symbol R (embed u*t^i) (embed v*t^j) = (-1)^((i:ℤ)*(j:ℤ)) * (res u)^j / (res v)^i := by
-  let ι := Units.map (algebraMap R K).toMonoidHom
-  have ei : order R (ι u*t^i) = (i:ℤ) := by
-    rw [order_mul,order_natPow,ht,show order R (ι u)=0 from order_of_unit (K := K) R u]; ring
-  have ej : order R (ι v*t^j) = (j:ℤ) := by
-    rw [order_mul,order_natPow,ht,show order R (ι v)=0 from order_of_unit (K := K) R v]; ring
-  have cp : crossPower R (ι u*t^i) (ι v*t^j) = ι (u^j/v^i) := by
-    simp only [crossPower,ei,ej,zpow_natCast,mul_pow,map_div,map_pow,←pow_mul]
-    rw [Nat.mul_comm i j,mul_div_mul_right_eq_div]
-  have ee : localUnit R (crossPower R (ι u*t^i) (ι v*t^j)) (order_crossPower R _ _) = u^j/v^i := by
-    apply localUnit_ext (K := K) R
-    rw [localUnit_map,cp]
-  change (-1)^(_*_) * (Units.map (IsLocalRing.residue R).toMonoidHom)
-    (localUnit R (crossPower R (ι u*t^i) (ι v*t^j)) _) = _
-  rw [ei,ej,ee,map_div,map_pow,map_pow,mul_div_assoc]
-
+  simpa only [zpow_natCast] using symbol_uniformizer_zpow R t ht u v (i:ℤ) (j:ℤ)
 
 end TruthMines.Core.Geometry.EtaleMotives.DiscreteTame

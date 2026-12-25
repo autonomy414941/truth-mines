@@ -102,10 +102,7 @@ theorem residueOrder_of_ring {x : A} (hx : x ∉ p.asIdeal) :
   let y := Ideal.Quotient.mk p.asIdeal x
   have hy : y ≠ 0 := fun h ↦ hx (Ideal.Quotient.eq_zero_iff_mem.mp h)
   change WithZero.log (Ring.ordFrac (A ⧸ p.asIdeal) (algebraMap (A ⧸ p.asIdeal) κ y)) = _
-  have H := Ring.ordMonoidWithZeroHom_eq_coe (A ⧸ p.asIdeal) (mem_nonZeroDivisors_iff_ne_zero.mpr hy)
-    (ENat.natCast_toNat (Ring.ord_ne_top (mem_nonZeroDivisors_iff_ne_zero.mpr hy))).symm
-  rw [Ring.ordFrac_eq_ord _ hy,H]
-  rfl
+  exact log_ordFrac_regular y hy
 
 /-- Evaluate the residue of a unit in the height-one localization by an actual
 fraction. Both ordinary orders are measured on the prime divisor A/p. -/

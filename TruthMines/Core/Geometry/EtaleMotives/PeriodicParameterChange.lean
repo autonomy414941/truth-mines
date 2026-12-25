@@ -151,7 +151,8 @@ theorem scaledFirst_finite
 
 /-- Stacks' sign convention has positive cokernel and negative kernel when a=0.
 Our chain differential in odd degree is multiplication by a; hence its signed
-Herbrand index is the negative of the even-minus-odd chain Euler characteristic. -/
+Herbrand index is the negative of the even-minus-odd chain Euler characteristic when both
+homologies have finite length. No index interpretation is asserted for infinite length. -/
 def herbrand : ℤ := -euler (scalarComplex a b M h)
 
 theorem herbrand_swap (h' : ∀ y : M, (b*a) • y = 0) :

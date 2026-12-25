@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Geometry.EtaleMotives.DivisorialResidueOrder
+
 public import TruthMines.Core.Geometry.EtaleMotives.ClearedTameIndex
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 
@@ -39,10 +41,7 @@ theorem branchResidueOrder_map {x : R} (hx : x ∉ P.val) :
   let y : Q := Ideal.Quotient.mk P.val x
   have hy : y ≠ 0 := fun h ↦ hx (Ideal.Quotient.eq_zero_iff_mem.mp h)
   change WithZero.log (Ring.ordFrac Q (algebraMap Q κ y)) = _
-  have H := Ring.ordMonoidWithZeroHom_eq_coe Q (mem_nonZeroDivisors_iff_ne_zero.mpr hy)
-    (ENat.natCast_toNat (Ring.ord_ne_top (mem_nonZeroDivisors_iff_ne_zero.mpr hy))).symm
-  rw [Ring.ordFrac_eq_ord Q hy,H]
-  rfl
+  exact log_ordFrac_regular y hy
 
 section Localization
 variable {A : Type u} [CommRing A]
