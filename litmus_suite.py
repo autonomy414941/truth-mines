@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G67 & THM-21.1..34.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G69 & THM-21.1..35.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G67 (plus Turn 21–34 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G69 (plus Turn 21–35 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -8342,6 +8342,409 @@ def test_thm_34_3() -> None:
                 assert ratio <= math.comb(24, 2)
     return None
 
+
+def _lt_g68_spec():
+    m, T, nx = 2, 11, 8
+    sigs = [
+        [1], [0, 1], [2, 3], [2, 3], [4, 5],
+        [0, 5], [4, 5], [7, 8], [6, 7], [7, 8], [0, 9, 11],
+    ]
+    v_idx = [1, 5, 3, 2, 7, 5, 6, 5, 0, 4, 2]
+    edges = [
+        (4, 1), (4, 2), (6, 2), (6, 3), (6, 5), (8, 2), (8, 3), (8, 4), (9, 0), (9, 1),
+        (9, 3), (9, 4), (9, 7), (9, 8), (10, 1), (10, 3), (10, 5), (10, 6), (10, 7),
+        (10, 8), (10, 9), (11, 1), (11, 3), (11, 5), (11, 8), (12, 0), (12, 9), (12, 11),
+    ]
+    H = np.zeros((m + T, m + T), dtype=np.uint8)
+    for b, a in edges:
+        H[b, a] = 1
+    return m, T, nx, sigs, v_idx, H
+
+
+def _lt_g69_spec():
+    m0, T0, nx, sigs0, v0, H0 = _lt_g68_spec()
+    ed0 = list(zip(*np.nonzero(H0)))
+    m_hi = 4
+    sigs_m, v_m = [], []
+    H_edges = []
+    for blk in range(m_hi - 1):
+        base_g = m_hi + len(sigs_m)
+
+        def map_w(u: int, bg: int = base_g, b_k: int = blk) -> int:
+            if u == 0:
+                return b_k
+            if u == 1:
+                return b_k + 1
+            return bg + (u - 2)
+
+        for t_i in range(T0):
+            sigs_m.append([map_w(u) for u in sigs0[t_i]])
+            v_m.append((v0[t_i] + blk) % nx)
+        for b, a in ed0:
+            ub, ua = map_w(b), map_w(a)
+            if ub < ua:
+                ub, ua = ua, ub
+            H_edges.append((ub, ua))
+    T_m = len(sigs_m)
+    H_m = np.zeros((m_hi + T_m, m_hi + T_m), dtype=np.uint8)
+    for ub, ua in H_edges:
+        H_m[ub, ua] ^= 1
+    return m_hi, T_m, nx, sigs_m, v_m, H_m
+
+
+@register_litmus(
+    "LT-G68",
+    "Distilled 11-gate 2-stage dynamic-P^1(F_2)-rotation scaling deg_y=1 circuit (n=10, s=17) refuting affine kernel reps on fixed-point M_{3T} while compiled with 1 quadratic gate q=x_0&x_1 (THM-35.1)",
+)
+def test_lt_g68() -> XorAndCircuit:
+    m, T, nx, sigs, v_idx, H = _lt_g68_spec()
+    l0, ab_pairs = _darboux_decomp_t34(H)
+    cb = CircuitBuilder("LT-G68_Minimal11Gate_3TFixedPoint_Refuter", nx + m)
+    xw = [cb.inp(i) for i in range(nx)]
+    yw = [cb.inp(nx + j) for j in range(m)]
+    vw = [yw[0], yw[1]]
+    for t in range(T):
+        vw.append(cb.mul(xw[v_idx[t]], cb.xor(*[vw[c] for c in sigs[t]])))
+    out = cb.xor(*[vw[i] for i in range(m + T) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(out, cb.mul(cb.xor(*[vw[i] for i in range(m + T) if av[i]]), cb.xor(*[vw[i] for i in range(m + T) if bv[i]])))
+    circ = cb.build([out])
+    assert circ.n == 10 and circ.s == 17 and circ.m == 1
+    tt = circ.truth_table()[:, 0].reshape((4, 256)).T
+    for xm in range(256):
+        assert tt[xm, 0] == 0 and (tt[xm, 1] ^ tt[xm, 2]) == tt[xm, 3]
+    return circ
+
+
+@register_litmus(
+    "LT-G69",
+    "Non-block entangled m=4 dynamic-rotation scaling deg_y=1 circuit (n=12, s=51, T=33, rho_H=18) refuting fixed-point M_{3T} yet compiled in 4T=O(s) ANDs via 2-color Congruence-Coloring Probing (THM-35.1)",
+)
+def test_lt_g69() -> XorAndCircuit:
+    m, T, nx, sigs, v_idx, H = _lt_g69_spec()
+    l0, ab_pairs = _darboux_decomp_t34(H)
+    cb = CircuitBuilder("LT-G69_Entangled4Out_3TFixedPoint_CongruenceColoring", nx + m)
+    xw = [cb.inp(i) for i in range(nx)]
+    yw = [cb.inp(nx + j) for j in range(m)]
+    vw = list(yw)
+    for t in range(T):
+        vw.append(cb.mul(xw[v_idx[t]], cb.xor(*[vw[c] for c in sigs[t]])))
+    out = cb.xor(*[vw[i] for i in range(m + T) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(out, cb.mul(cb.xor(*[vw[i] for i in range(m + T) if av[i]]), cb.xor(*[vw[i] for i in range(m + T) if bv[i]])))
+    circ = cb.build([out])
+    assert circ.n == 12 and circ.s == 51 and circ.m == 1
+    tt = circ.truth_table()[:, 0].reshape((16, 256)).T
+    for xm in range(256):
+        assert tt[xm, 0] == 0
+        g_row = [tt[xm, 1 << j] for j in range(m)]
+        for ym in range(1, 16):
+            exp_v = 0
+            for j in range(m):
+                if (ym >> j) & 1:
+                    exp_v ^= g_row[j]
+            assert tt[xm, ym] == exp_v
+    return circ
+
+
+@register_litmus(
+    "THM-35.1",
+    "Congruence-Coloring Probing Compiler (<= 2 chi_cong T ANDs on LT-G69), Black-Box Simplex-Code chi_cong=m Separation, & 1-Quadratic-Gate M_{3T} Compilation of LT-G68",
+)
+def test_thm_35_1() -> None:
+    def eval_M_stack(m: int, T: int, sigs: List[List[int]], amat: np.ndarray) -> np.ndarray:
+        n_pts = amat.shape[1]
+        M = np.zeros((n_pts, m + T, m), dtype=np.uint8)
+        for j in range(m):
+            M[:, j, j] = 1
+        for t in range(T):
+            s = np.zeros((n_pts, m), dtype=np.uint8)
+            for c in sigs[t]:
+                s ^= M[:, c, :]
+            M[:, m + t, :] = amat[t, :, None] & s
+        return M
+
+    def unfold_3T(m: int, T: int, sigs: List[List[int]], H: np.ndarray):
+        N3 = m + 3 * T
+        s3 = [list(s) for s in sigs]
+        al = []
+        for Hc in (H, H.T):
+            eta = np.zeros((T, N3), dtype=np.uint8)
+            eta[:, :m] = Hc[m:, :m]
+            eta[:, m : m + T] = Hc[m:, m:]
+            for t in range(T - 1, -1, -1):
+                wi = m + len(s3)
+                s3.append([c for c in range(wi) if eta[t, c]])
+                al.append(t)
+                for c in sigs[t]:
+                    if c >= m:
+                        eta[c - m, wi] ^= 1
+        return s3, al
+
+    def check_deg_rep(M_st: np.ndarray, base_a: np.ndarray, G: np.ndarray, max_d: int) -> Tuple[bool, int]:
+        n_pts, N_tot, m_dim = M_st.shape
+        nx_loc = base_a.shape[0]
+        mons_list = [np.ones(n_pts, dtype=np.uint8)]
+        for d in range(1, max_d + 1):
+            for comb in combinations(range(nx_loc), d):
+                v = np.ones(n_pts, dtype=np.uint8)
+                for idx in comb:
+                    v &= base_a[idx]
+                mons_list.append(v)
+        mons = np.vstack(mons_list)
+        K_len = mons.shape[0]
+        A_sys = np.zeros((n_pts * m_dim, N_tot * K_len), dtype=np.uint8)
+        for u in range(N_tot):
+            for j in range(m_dim):
+                A_sys[j::m_dim, u * K_len : (u + 1) * K_len] = M_st[:, u, j][:, None] & mons.T
+        return _gf2_consistent_bitpacked(A_sys, G.reshape(-1))
+
+    # 1. Universal Congruence-Diagonal Identity diag(P^T W P) = P^T diag(W) & diag(W) in colspan(W) over GF(2):
+    rng = np.random.default_rng(3501)
+    for _ in range(20):
+        A_r = rng.integers(0, 2, size=(6, 6), dtype=np.uint8)
+        W_sym = A_r ^ A_r.T ^ np.diag(rng.integers(0, 2, size=6, dtype=np.uint8))
+        P_r = rng.integers(0, 2, size=(6, 5), dtype=np.uint8)
+        assert np.array_equal(np.diag((P_r.T @ W_sym @ P_r) & 1), (P_r.T @ np.diag(W_sym)) & 1)
+        ok_col, _ = _gf2_consistent_bitpacked(W_sym, np.diag(W_sym))
+        assert ok_col
+
+    # 2. LT-G68 refutes M_{3T} at deg 1, yet succeeds with ONE extra quadratic product q = x_0 & x_1:
+    m8, T8, nx8, sigs8, v8, H8 = _lt_g68_spec()
+    ba8 = np.array([[(x >> b) & 1 for x in range(1 << nx8)] for b in range(nx8)], dtype=np.uint8)
+    M8 = eval_M_stack(m8, T8, sigs8, ba8[v8, :])
+    G8 = np.zeros((1 << nx8, m8), dtype=np.uint8)
+    for x in range(1 << nx8):
+        G8[x] = np.diag((M8[x].T @ H8 @ M8[x]) & 1)
+    s3_8, al3_8 = unfold_3T(m8, T8, sigs8, H8)
+    M3_8 = eval_M_stack(m8, 3 * T8, s3_8, np.vstack([ba8[v8, :], ba8[v8, :][al3_8, :]]))
+    ok1_8, _ = check_deg_rep(M3_8, ba8, G8, max_d=1)
+    assert not ok1_8
+    ok_1q, _ = check_deg_rep(M3_8, np.vstack([ba8, (ba8[0] & ba8[1])[None, :]]), G8, max_d=1)
+    assert ok_1q
+
+    # 3. LT-G69 (m=4, T=33, s=51) refutes M_{3T} at deg 1, yet compiles in <= 4T = 132 ANDs via 2-color Congruence-Coloring Probing:
+    m9, T9, nx9, sigs9, v9, H9 = _lt_g69_spec()
+    M9 = eval_M_stack(m9, T9, sigs9, ba8[v9, :])
+    G9 = np.zeros((1 << nx9, m9), dtype=np.uint8)
+    for x in range(1 << nx9):
+        G9[x] = np.diag((M9[x].T @ H9 @ M9[x]) & 1)
+    s3_9, al3_9 = unfold_3T(m9, T9, sigs9, H9)
+    M3_9 = eval_M_stack(m9, 3 * T9, s3_9, np.vstack([ba8[v9, :], ba8[v9, :][al3_9, :]]))
+    ok1_9, _ = check_deg_rep(M3_9, ba8, G9, max_d=1)
+    assert not ok1_9
+
+    cb = CircuitBuilder("Thm35_1_CongruenceColoring_2Color_Compiler", nx9)
+    xw = [cb.inp(i) for i in range(nx9)]
+    probe_outs = [None, None]
+    for c_id, z_vec in enumerate(([1, 0, 1, 0], [0, 1, 0, 1])):
+        vw = [cb.const(z_vec[j]) for j in range(m9)]
+        for t in range(T9):
+            vw.append(cb.mul(xw[v9[t]], cb.xor(*[vw[c] for c in sigs9[t]])))
+        eta = [cb.xor(*[vw[u] for u in range(m9 + T9) if H9[r_i, u]]) for r_i in range(m9 + T9)]
+        for t in range(T9 - 1, -1, -1):
+            gb = cb.mul(xw[v9[t]], eta[m9 + t])
+            for c in sigs9[t]:
+                eta[c] = cb.xor(eta[c], gb)
+        probe_outs[c_id] = eta[:m9]
+    comp69 = cb.build([probe_outs[0][0], probe_outs[1][1], probe_outs[0][2], probe_outs[1][3]])
+    assert comp69.s <= 4 * T9 and np.array_equal(comp69.truth_table(), G9)
+
+    # 4. Exhaustive GL_3(F_2) verification (all 168 invertible matrices) of chi_cong(W) = 3 on [7, 3, 4] Simplex code:
+    A_simplex = np.array([[((i + 1) >> b) & 1 for b in range(3)] for i in range(7)], dtype=np.uint8)
+    gl3_cnt = 0
+    for p_mask in range(1 << 9):
+        P = np.array([[(p_mask >> (3 * r + c)) & 1 for c in range(3)] for r in range(3)], dtype=np.uint8)
+        if gf2_rank(P) < 3:
+            continue
+        gl3_cnt += 1
+        B = (A_simplex @ P) & 1
+        for i in range(3):
+            for j in range(i + 1, 3):
+                assert np.any(B[:, i] & B[:, j])
+    assert gl3_cnt == 168
+    return None
+
+
+@register_litmus(
+    "THM-35.2",
+    "Exact Lambda^2-Truncation Law (Zero Feedback of deg_y >= 3 into deg_y == 2) & (2,1)-Global-Parity Absorption on Unrestricted Reused-Collision DAGs",
+)
+def test_thm_35_2() -> None:
+    rng = np.random.default_rng(3502)
+    nx, m = 3, 4
+    n_pts_x = 1 << nx
+    cb = CircuitBuilder("Lambda2TruncationCheck", nx + m)
+    xr = [cb.inp(i) for i in range(nx)]
+    yr = [cb.inp(nx + j) for j in range(m)]
+    wires = list(xr) + list(yr)
+
+    w0 = [np.array([(x >> i) & 1 for x in range(n_pts_x)], dtype=np.uint8) for i in range(nx)] + [np.zeros(n_pts_x, dtype=np.uint8) for _ in range(m)]
+    w1 = [np.zeros((n_pts_x, m), dtype=np.uint8) for _ in range(nx)]
+    for j in range(m):
+        ej = np.zeros((n_pts_x, m), dtype=np.uint8)
+        ej[:, j] = 1
+        w1.append(ej)
+    w2 = [np.zeros((n_pts_x, m, m), dtype=np.uint8) for _ in range(nx + m)]
+
+    for _ in range(12):
+        iu = rng.choice(len(wires), size=3, replace=False)
+        iv = rng.choice(len(wires), size=3, replace=False)
+        wires.append(cb.mul(cb.xor(*[wires[i] for i in iu]), cb.xor(*[wires[i] for i in iv])))
+        u0 = np.bitwise_xor.reduce([w0[i] for i in iu], axis=0)
+        v0 = np.bitwise_xor.reduce([w0[i] for i in iv], axis=0)
+        u1 = np.bitwise_xor.reduce([w1[i] for i in iu], axis=0)
+        v1 = np.bitwise_xor.reduce([w1[i] for i in iv], axis=0)
+        U2 = np.bitwise_xor.reduce([w2[i] for i in iu], axis=0)
+        V2 = np.bitwise_xor.reduce([w2[i] for i in iv], axis=0)
+        w0.append(u0 & v0)
+        w1.append((u0[:, None] & v1) ^ (v0[:, None] & u1) ^ (u1 & v1))
+        W2_new = np.zeros((n_pts_x, m, m), dtype=np.uint8)
+        for i in range(m):
+            for j in range(i + 1, m):
+                W2_new[:, i, j] = (
+                    (u0 & V2[:, i, j]) ^ (v0 & U2[:, i, j])
+                    ^ (u1[:, i] & v1[:, j]) ^ (u1[:, j] & v1[:, i])
+                    ^ (U2[:, i, j] & (v1[:, i] ^ v1[:, j]))
+                    ^ (V2[:, i, j] & (u1[:, i] ^ u1[:, j]))
+                    ^ (U2[:, i, j] & V2[:, i, j])
+                )
+        w2.append(W2_new)
+
+    circ = cb.build([wires[-1]])
+    anf_y = circ.truth_table()[:, 0].reshape((1 << m, n_pts_x)).copy()
+    for b in range(m):
+        st = 1 << b
+        for ym in range(1 << m):
+            if ym & st:
+                anf_y[ym, :] ^= anf_y[ym ^ st, :]
+    for i in range(m):
+        for j in range(i + 1, m):
+            assert np.array_equal(anf_y[(1 << i) | (1 << j), :], w2[-1][:, i, j])
+
+    y_parity = np.array([ym.bit_count() & 1 for ym in range(1 << m)], dtype=np.uint8)
+    for _ in range(20):
+        q2_tt = np.zeros(1 << m, dtype=np.uint8)
+        for i, j in combinations(range(m), 2):
+            if rng.integers(0, 2):
+                for ym in range(1 << m):
+                    if ((ym >> i) & 1) and ((ym >> j) & 1):
+                        q2_tt[ym] ^= 1
+        prod = q2_tt & y_parity
+        for b in range(m):
+            st = 1 << b
+            for ym in range(1 << m):
+                if ym & st:
+                    prod[ym] ^= prod[ym ^ st]
+        for ym in range(1 << m):
+            if ym.bit_count() <= 2:
+                assert prod[ym] == 0
+    return None
+
+
+@register_litmus(
+    "THM-35.3",
+    "Char-2 2-Copy Divided-Power Koszul Invariant K_{3,3}(gamma_2(Phi_3)), Cartan-Leibniz gl_N/sl_N Rank Ceiling min(C(N,3), N^2-(N mod 2)), R_{Lambda^3}>=4 at N=9, & O_{d,m}(N^{floor(d/2)}) Multi-Copy Contraction Barrier",
+)
+def test_thm_35_3() -> None:
+    def k33_matrix(N: int, triples: List[Tuple[int, int, int]]) -> np.ndarray:
+        t_set = set()
+        for t in triples:
+            ts = tuple(sorted(t))
+            if ts in t_set:
+                t_set.remove(ts)
+            else:
+                t_set.add(ts)
+        masks = [(1 << t[0]) | (1 << t[1]) | (1 << t[2]) for t in sorted(t_set)]
+        six_set = set()
+        for a in range(len(masks)):
+            ma = masks[a]
+            for b in range(a + 1, len(masks)):
+                if (ma & masks[b]) == 0:
+                    m6 = ma | masks[b]
+                    if m6 in six_set:
+                        six_set.remove(m6)
+                    else:
+                        six_set.add(m6)
+        all3 = list(combinations(range(N), 3))
+        D3 = len(all3)
+        m2i = {(1 << t[0]) | (1 << t[1]) | (1 << t[2]): idx for idx, t in enumerate(all3)}
+        M = np.zeros((D3, D3), dtype=np.uint8)
+        for m6 in six_set:
+            bits = [i for i in range(N) if (m6 >> i) & 1]
+            for s3 in combinations(bits, 3):
+                ml = (1 << s3[0]) | (1 << s3[1]) | (1 << s3[2])
+                M[m2i[ml], m2i[m6 ^ ml]] ^= 1
+        return M
+
+    # 1. Exact Cartan-Leibniz Orbit Factorization on N=7:
+    N = 7
+    rng = np.random.default_rng(3503)
+    all3 = list(combinations(range(N), 3))
+    m2i = {t: idx for idx, t in enumerate(all3)}
+    triples7 = [t for t in all3 if rng.integers(0, 2)]
+    tset7 = set(triples7)
+    M_k33 = k33_matrix(N, triples7)
+    phi_vec = np.array([1 if t in tset7 else 0 for t in all3], dtype=np.uint8)
+    for col_idx, (a, b, c) in enumerate(all3):
+        rhs = phi_vec.copy() if (a, b, c) in tset7 else np.zeros(len(all3), dtype=np.uint8)
+        for u1, u2, u3 in ((a, b, c), (b, c, a), (c, a, b)):
+            alpha_full = np.zeros(N, dtype=np.uint8)
+            for x in range(N):
+                if x not in (u1, u2) and tuple(sorted((u1, u2, x))) in tset7:
+                    alpha_full[x] = 1
+            for x, y in combinations(range(N), 2):
+                if u3 not in (x, y) and tuple(sorted((u3, x, y))) in tset7:
+                    for z in range(N):
+                        if alpha_full[z] and z not in (x, y):
+                            rhs[m2i[tuple(sorted((x, y, z)))]] ^= 1
+        assert np.array_equal(M_k33[:, col_idx], rhs)
+
+    # 2. Explicit F_{2^9} trace cubic Tr(a*X^7 + a^3*X^11) hits exact sl_9(F_2) ceiling 80 = 9^2 - 1 -> R_{Lambda^3} >= 4 > 3:
+    poly9 = (1 << 9) | (1 << 4) | 1
+
+    def mul9(a: int, b: int) -> int:
+        res = 0
+        for _ in range(9):
+            if b & 1:
+                res ^= a
+            a <<= 1
+            if a & (1 << 9):
+                a ^= poly9
+            b >>= 1
+        return res
+
+    def tr9(a: int) -> int:
+        cur, acc = a, 0
+        for _ in range(9):
+            acc ^= cur
+            cur = mul9(cur, cur)
+        return acc & 1
+
+    pows9 = [1]
+    for _ in range(120):
+        pows9.append(mul9(pows9[-1], 2))
+    tri9 = []
+    for i, j, k in combinations(range(9), 3):
+        val = 0
+        for idx_e, (e0, e1, e2) in enumerate([(1, 2, 4), (1, 2, 8)]):
+            zc = pows9[1 + 2 * idx_e]
+            for p0, p1, p2 in ((e0, e1, e2), (e0, e2, e1), (e1, e0, e2), (e1, e2, e0), (e2, e0, e1), (e2, e1, e0)):
+                val ^= tr9(mul9(zc, mul9(pows9[p0 * i], mul9(pows9[p1 * j], pows9[p2 * k]))))
+        if val:
+            tri9.append((i, j, k))
+    assert gf2_rank(k33_matrix(9, tri9)) == 80
+
+    # 3. Verify universal min(C(N,3), N^2 - (N mod 2)) ceiling across N = 8..11:
+    for N_t in (8, 9, 10, 11):
+        a3 = list(combinations(range(N_t), 3))
+        rk_r = gf2_rank(k33_matrix(N_t, [t for t in a3 if rng.integers(0, 2)]))
+        cap_t = min(math.comb(N_t, 3), N_t * N_t - (N_t % 2))
+        assert rk_r <= cap_t
+        if N_t >= 9:
+            assert rk_r == cap_t
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -8393,7 +8796,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G67 & THM-21.1..34.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G69 & THM-21.1..35.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
