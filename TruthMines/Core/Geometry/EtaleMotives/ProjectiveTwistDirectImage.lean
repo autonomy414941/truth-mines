@@ -109,4 +109,13 @@ theorem pushedMap_comp_of_eq (g : ℬ →+*ᵍ 𝒞) (hg : 𝒞₊ ≤ ℬ₊.ma
     pushedMap t ht n i k e₃ = pushedMap f hf n i j e₁ ≫ pushedMap g hg n j k e₂ := by
   subst t; exact (pushedMap_comp f hf n g hg i j k e₁ e₂ e₃).symm
 
+/-- Direct image transitions preserve homogeneous polynomial sections on every open. -/
+theorem pushedMap_polynomialSection (i : Proj 𝒜 ⟶ Z) (j : Proj ℬ ⟶ Z)
+    (e : Proj.map f hf ≫ i = j) (W : Z.Opens) (a : 𝒜 n) :
+    (pushedMap f hf n i j e).app W (polynomialSection 𝒜 n (op (i ⁻¹ᵁ W)) a) =
+      polynomialSection ℬ n (op (j ⁻¹ᵁ W)) (f.gradedAddHom n a) := by
+  subst j
+  apply Subtype.ext; funext x
+  exact Localization.localRingHom_to_map _ _ _ _ a.val
+
 end TruthMines.Core.Geometry.EtaleMotives.ProjTwist

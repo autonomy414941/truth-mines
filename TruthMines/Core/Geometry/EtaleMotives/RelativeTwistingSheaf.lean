@@ -36,14 +36,9 @@ theorem chartIn_intersection (U V : FramedAffine E d) :
     (chartIn E d he (U ⊓ V)).opensRange = (chartIn E d he U).opensRange ⊓ (chartIn E d he V).opensRange := by
   rw [chartRange,chartRange,chartRange]; rfl
 
-/-- Every degree is transported to the native twist on each projective chart;
-no line sheaf or compatibility datum is required from the caller. -/
-def twistOnChart (U : FramedAffine E d) :
-    (Scheme.Modules.pullback (chartIn E d he U)).obj (twist E d he n) ≅
-      ProjTwist.moduleSheaf (gradedPiece (sectionRing E d U) (sectionModule E d U)) n := by
-  apply ChartDescent.chartPullbackIso (twistDiagram E d he n) U (chartIn E d he U)
-    (ProjTwist.moduleSheaf (gradedPiece (sectionRing E d U) (sectionModule E d U)) n) (Iso.refl _)
-  intro W hW V
+theorem chartRestriction_isIsoOn (U : FramedAffine E d) (W : (projectivization E d he).Opens)
+    (hW : W ≤ (chartIn E d he U).opensRange) (V : FramedAffine E d) :
+    IsIso (((twistDiagram E d he n).map (homOfLE (inf_le_right : U ⊓ V ≤ V)).op).app W) := by
   let T := U ⊓ V
   let a : T ≤ V := inf_le_right
   let f := chartGraded E d a
@@ -64,5 +59,18 @@ def twistOnChart (U : FramedAffine E d) :
       exact ⟨t,(congrArg (fun m : _ ⟶ projectivization E d he ↦ m t) (chartOver E d he a)).symm⟩
   rw [← hz,show T = U ⊓ V from rfl,chartIn_intersection]
   exact fun x hx ↦ ⟨hW hx,⟨x,rfl⟩⟩
+
+theorem chartProjection_isIsoOn (U : FramedAffine E d) (W : (projectivization E d he).Opens)
+    (hW : W ≤ (chartIn E d he U).opensRange) :
+    IsIso ((limit.π (twistDiagram E d he n) (op U)).app W) :=
+  ChartDescent.isIso_limit_sections (twistDiagram E d he n) U W (chartRestriction_isIsoOn E d he n U W hW)
+
+/-- Every degree is transported to the native twist on each projective chart. -/
+def twistOnChart (U : FramedAffine E d) :
+    (Scheme.Modules.pullback (chartIn E d he U)).obj (twist E d he n) ≅
+      ProjTwist.moduleSheaf (gradedPiece (sectionRing E d U) (sectionModule E d U)) n :=
+  ChartDescent.chartPullbackIso (twistDiagram E d he n) U (chartIn E d he U)
+    (ProjTwist.moduleSheaf (gradedPiece (sectionRing E d U) (sectionModule E d U)) n) (Iso.refl _)
+    (chartRestriction_isIsoOn E d he n U)
 
 end TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
