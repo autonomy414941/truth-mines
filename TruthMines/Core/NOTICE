@@ -467,7 +467,7 @@ for Lean 4.35.0. The specification from Model is included in Main.
 DescentMap generalizes the Kummer map calculations to fields of
 characteristic zero for use in both the original and new proofs.
 The proof gives a single-fold representation with natural-number witnesses.
-[TotallyRealFiniteFold](../TotallyRealFiniteFold/) uses that theorem and the
+[TotallyRealFiniteFold](../Results/TotallyRealFiniteFold/) uses that theorem and the
 quadratic height construction.
 
 ## Polynomial jets and short integer vectors (Apache-2.0)
