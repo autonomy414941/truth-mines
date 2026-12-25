@@ -21,31 +21,48 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [LocallyCompactSpace G]
 variable {A B C : Rep.{u} k G}
 
-/-- The actual coefficient map of the continuous complex, transported
-along the existing equivariant tuple comparison. -/
-def tupleCoefficientMap (f : A ⟶ B) :
-    equivariantTupleComplex A G ⟶ equivariantTupleComplex B G :=
+section GroupMap
+
+variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    [LocallyCompactSpace H]
+variable {D : Rep.{u} k H}
+
+/-- The actual continuous cochain map for a continuous group homomorphism
+and an intertwiner, transported through the native tuple comparison. -/
+def nativeContinuousTupleMap (φ : H →ₜ* G) (f : Rep.res φ A ⟶ D) :
+    equivariantTupleComplex A G ⟶ equivariantTupleComplex D H :=
   (nativeContinuousTupleComplexIso A).inv ≫
     ((forget₂ (TopModuleCat.{u} k) (ModuleCat.{u} k)).mapHomologicalComplex
       (ComplexShape.up ℕ)).map
-      (_root_.ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id G)
-        (discreteTopHom (f := MonoidHom.id G) f)) ≫
-    (nativeContinuousTupleComplexIso B).hom
+      (_root_.ContinuousCohomology.cochainsMap φ (discreteTopHom f)) ≫
+    (nativeContinuousTupleComplexIso D).hom
 
 set_option backward.isDefEq.respectTransparency false in
+theorem nativeContinuousTupleMap_eval (φ : H →ₜ* G) (f : Rep.res φ A ⟶ D)
+    (n : ℕ) (c : equivariantTupleSubmodule A G n) (x : Fin (n+1) → H) :
+    (((nativeContinuousTupleMap φ f).f n c : equivariantTupleSubmodule D H n).val x) =
+      f.hom (c.val (φ ∘ x)) := by
+  let a := (nativeContinuousTupleEquiv A n).symm c
+  have hc := (nativeContinuousTupleEquiv A n).apply_symm_apply c
+  have h := congrArg (fun t : equivariantTupleSubmodule A G n => t.val (φ ∘ x)) hc
+  change resolutionEval (discreteTopRep A) (n+1) a.val (φ ∘ x) = c.val (φ ∘ x) at h
+  change resolutionEval (discreteTopRep D) (n+1)
+    ((resolutionMap φ (discreteTopHom f) (n+1)).hom a.val) x = _
+  rw [resolutionEval_map]
+  exact congrArg f.hom h
+
+end GroupMap
+
+/-- The actual coefficient map, the identity-group specialization. -/
+def tupleCoefficientMap (f : A ⟶ B) :
+    equivariantTupleComplex A G ⟶ equivariantTupleComplex B G :=
+  nativeContinuousTupleMap (ContinuousMonoidHom.id G) f
+
 theorem tupleCoefficientMap_eval (f : A ⟶ B) (n : ℕ)
     (c : equivariantTupleSubmodule A G n) (x : Fin (n+1) → G) :
     (((tupleCoefficientMap f).f n c : equivariantTupleSubmodule B G n).val x) =
-      f.hom (c.val x) := by
-  let a := (nativeContinuousTupleEquiv A n).symm c
-  have hc := (nativeContinuousTupleEquiv A n).apply_symm_apply c
-  have h := congrArg (fun t : equivariantTupleSubmodule A G n => t.val x) hc
-  change resolutionEval (discreteTopRep A) (n+1) a.val x = c.val x at h
-  change resolutionEval (discreteTopRep B) (n+1)
-    ((resolutionMap (ContinuousMonoidHom.id G)
-      (discreteTopHom (f := MonoidHom.id G) f) (n+1)).hom a.val) x = _
-  rw [resolutionEval_map]
-  exact congrArg f.hom h
+      f.hom (c.val x) :=
+  nativeContinuousTupleMap_eval (ContinuousMonoidHom.id G) f n c x
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The equivariant tuple comparison is natural in the coefficient
@@ -88,39 +105,54 @@ instance tupleCoefficientFunctor_additive : (tupleCoefficientFunctor (k := k) (G
     rw [tupleCoefficientMap_eval, tupleCoefficientMap_eval, tupleCoefficientMap_eval]
     rfl
 
+section GroupMap
+
+variable {H : Type u} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
+    [LocallyCompactSpace H]
+variable {D : Rep.{u} k H}
+
 /-- The native continuous tuple comparison intertwines the actual
-coefficient map and the induced map on tuple homology. -/
+group-and-coefficient map and the induced map on tuple homology. -/
+theorem nativeContinuousTupleCohomologyEquiv_map (φ : H →ₜ* G) (f : Rep.res φ A ⟶ D) (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep A)) :
+    nativeContinuousTupleCohomologyEquiv D n
+      (_root_.ContinuousCohomology.map φ (discreteTopHom f) n x) =
+      homologyMap (nativeContinuousTupleMap φ f) n (nativeContinuousTupleCohomologyEquiv A n x) := by
+  let g := _root_.ContinuousCohomology.cochainsMap φ (discreteTopHom f)
+  let U := forget₂ (TopModuleCat.{u} k) (ModuleCat.{u} k)
+  let h := (U.mapHomologicalComplex (ComplexShape.up ℕ)).map g
+  let e := (nativeContinuousTupleComplexIso A).hom
+  let e' := (nativeContinuousTupleComplexIso D).hom
+  let iA := (((homogeneousCochains (discreteTopRep A)).sc n).mapHomologyIso U).inv
+  let iB := (((homogeneousCochains (discreteTopRep D)).sc n).mapHomologyIso U).inv
+  have h₁ : U.map (homologyMap g n) ≫ iB = iA ≫ homologyMap h n :=
+    ShortComplex.mapHomologyIso_inv_naturality (F := U)
+      ((shortComplexFunctor (TopModuleCat.{u} k) (ComplexShape.up ℕ) n).map g)
+  have h₂ : h ≫ e' = e ≫ nativeContinuousTupleMap φ f := by
+    simp [nativeContinuousTupleMap,e,e',h,g,U]
+  have h₃ : homologyMap h n ≫ homologyMap e' n =
+      homologyMap e n ≫ homologyMap (nativeContinuousTupleMap φ f) n := by
+    rw [← homologyMap_comp, ← homologyMap_comp,h₂]
+  have h₄ : U.map (homologyMap g n) ≫ iB ≫ homologyMap e' n =
+      iA ≫ homologyMap e n ≫ homologyMap (nativeContinuousTupleMap φ f) n := by
+    have hA : (U.map (homologyMap g n) ≫ iB) ≫ homologyMap e' n =
+        (iA ≫ homologyMap h n) ≫ homologyMap e' n :=
+      congrArg (fun t => t ≫ homologyMap e' n) h₁
+    have hB : iA ≫ (homologyMap h n ≫ homologyMap e' n) =
+        iA ≫ (homologyMap e n ≫ homologyMap (nativeContinuousTupleMap φ f) n) :=
+      congrArg (fun t => iA ≫ t) h₃
+    exact (Category.assoc _ _ _).symm.trans (hA.trans ((Category.assoc _ _ _).trans hB))
+  exact congrArg (fun q => q x) h₄
+
+end GroupMap
+
+/-- Coefficient naturality for the identity group homomorphism. -/
 theorem nativeContinuousTupleCohomologyEquiv_natural (f : A ⟶ B) (n : ℕ)
     (x : continuousCohomology n (discreteTopRep A)) :
     nativeContinuousTupleCohomologyEquiv B n
       (_root_.ContinuousCohomology.map (ContinuousMonoidHom.id G)
         (discreteTopHom (f := MonoidHom.id G) f) n x) =
-      homologyMap (tupleCoefficientMap f) n (nativeContinuousTupleCohomologyEquiv A n x) := by
-  let g := _root_.ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id G)
-    (discreteTopHom (f := MonoidHom.id G) f)
-  let U := forget₂ (TopModuleCat.{u} k) (ModuleCat.{u} k)
-  let h := (U.mapHomologicalComplex (ComplexShape.up ℕ)).map g
-  let e := (nativeContinuousTupleComplexIso A).hom
-  let e' := (nativeContinuousTupleComplexIso B).hom
-  let iA := (((homogeneousCochains (discreteTopRep A)).sc n).mapHomologyIso U).inv
-  let iB := (((homogeneousCochains (discreteTopRep B)).sc n).mapHomologyIso U).inv
-  have h₁ : U.map (homologyMap g n) ≫ iB = iA ≫ homologyMap h n :=
-    ShortComplex.mapHomologyIso_inv_naturality (F := U)
-      ((shortComplexFunctor (TopModuleCat.{u} k) (ComplexShape.up ℕ) n).map g)
-  have h₂ : h ≫ e' = e ≫ tupleCoefficientMap f := by
-    simp [tupleCoefficientMap,e,e',h,g,U]
-  have h₃ : homologyMap h n ≫ homologyMap e' n =
-      homologyMap e n ≫ homologyMap (tupleCoefficientMap f) n := by
-    rw [← homologyMap_comp, ← homologyMap_comp,h₂]
-  have h₄ : U.map (homologyMap g n) ≫ iB ≫ homologyMap e' n =
-      iA ≫ homologyMap e n ≫ homologyMap (tupleCoefficientMap f) n := by
-    have hA : (U.map (homologyMap g n) ≫ iB) ≫ homologyMap e' n =
-        (iA ≫ homologyMap h n) ≫ homologyMap e' n :=
-      congrArg (fun t => t ≫ homologyMap e' n) h₁
-    have hB : iA ≫ (homologyMap h n ≫ homologyMap e' n) =
-        iA ≫ (homologyMap e n ≫ homologyMap (tupleCoefficientMap f) n) :=
-      congrArg (fun t => iA ≫ t) h₃
-    exact (Category.assoc _ _ _).symm.trans (hA.trans ((Category.assoc _ _ _).trans hB))
-  exact congrArg (fun q => q x) h₄
+      homologyMap (tupleCoefficientMap f) n (nativeContinuousTupleCohomologyEquiv A n x) :=
+  nativeContinuousTupleCohomologyEquiv_map (ContinuousMonoidHom.id G) f n x
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
