@@ -65,20 +65,28 @@ private theorem appLE_congr {X Y : Scheme.{u}} {f g : X ⟶ Y} (e : f = g)
     (U : Y.Opens) (V : X.Opens) (h : V ≤ f ⁻¹ᵁ U) (k : V ≤ g ⁻¹ᵁ U) :
     f.appLE U V h = g.appLE U V k := by subst g; rfl
 
+theorem affineChartRead_overLE {X Y : Scheme.{u}} {R S : CommRingCat.{u}}
+    (p : Y ⟶ X) (i : Spec S ⟶ Y) [IsOpenImmersion i] (j : Spec R ⟶ X) [IsOpenImmersion j]
+    (U : X.Opens) (V : Y.Opens) (h : V ≤ p ⁻¹ᵁ U)
+    (hi : i.opensRange = V) (hj : j.opensRange = U) (φ : R ⟶ S)
+    (e : i ≫ p = Spec.map φ ≫ j) :
+    p.appLE U V h ≫ affineChartRead i V hi = affineChartRead j U hj ≫ φ := by
+  unfold affineChartRead
+  rw [Category.assoc,←Scheme.ΓSpecIso_naturality,←Category.assoc,←Category.assoc]
+  apply congrArg (· ≫ (Scheme.ΓSpecIso S).hom)
+  have left := Scheme.Hom.appLE_comp_appLE i p U V ⊤ h (preimChart i _ hi)
+  have right := Scheme.Hom.appLE_comp_appLE (Spec.map φ) j U ⊤ ⊤ (preimChart j U hj)
+    (show (⊤ : (Spec S).Opens) ≤ (Spec.map φ) ⁻¹ᵁ (⊤ : (Spec R).Opens) by simp)
+  exact left.trans ((appLE_congr e U ⊤ _ _).trans right.symm)
+
 theorem affineChartRead_over {X Y : Scheme.{u}} {R S : CommRingCat.{u}}
     (p : Y ⟶ X) (i : Spec S ⟶ Y) [IsOpenImmersion i] (j : Spec R ⟶ X) [IsOpenImmersion j]
     (U : X.Opens) (hi : i.opensRange = p ⁻¹ᵁ U) (hj : j.opensRange = U) (φ : R ⟶ S)
     (e : i ≫ p = Spec.map φ ≫ j) :
     p.app U ≫ affineChartRead i (p ⁻¹ᵁ U) hi = affineChartRead j U hj ≫ φ := by
-  unfold affineChartRead
-  rw [Category.assoc,←Scheme.ΓSpecIso_naturality,←Category.assoc,←Category.assoc]
-  apply congrArg (· ≫ (Scheme.ΓSpecIso S).hom)
-  have left := Scheme.Hom.appLE_comp_appLE i p U (p ⁻¹ᵁ U) ⊤ (le_refl _) (preimChart i _ hi)
-  have right := Scheme.Hom.appLE_comp_appLE (Spec.map φ) j U ⊤ ⊤ (preimChart j U hj)
-    (show (⊤ : (Spec S).Opens) ≤ (Spec.map φ) ⁻¹ᵁ (⊤ : (Spec R).Opens) by simp)
+  have eq := affineChartRead_overLE p i j U _ (le_refl _) hi hj φ e
   have l0 : p.appLE U (p ⁻¹ᵁ U) (le_refl _) = p.app U := by simp [Scheme.Hom.appLE]
-  rw [l0] at left
-  exact left.trans ((appLE_congr e U ⊤ _ _).trans right.symm)
+  rwa [l0] at eq
 
 theorem affineChartRead_fromSpec {X : Scheme.{u}} (U : X.Opens) (h : IsAffineOpen U) :
     affineChartRead h.fromSpec U h.opensRange_fromSpec = 𝟙 _ := by
