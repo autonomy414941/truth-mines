@@ -5,6 +5,8 @@ public import TruthMines.Core.CategoryTheory.DescentComparison
 public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Restrict
+public import Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 
 /-!
 # Adjunction-valued pseudofunctors restricted to full subcategories
@@ -28,88 +30,12 @@ variable {B : Type u} [Bicategory B] (F : B ⥤ᵖ Cat.{v',u'})
 variable (P : ∀ x : B, ObjectProperty (F.obj x))
 variable (h : ∀ {a b : B} (f : a ⟶ b) (M : F.obj a), P a M → P b ((F.map f).toFunctor.obj M))
 
-abbrev subcat (a : B) := (P a).FullSubcategory
-
-def restrictMap {a b : B} (f : a ⟶ b) : (Cat.of (subcat F P a)) ⟶ (Cat.of (subcat F P b)) :=
-  ((P b).lift ((P a).ι ⋙ (F.map f).toFunctor) (fun M ↦ h f M.obj M.property)).toCatHom
-
-def restrictMap₂ {a b : B} {f g : a ⟶ b} (t : f ⟶ g) :
-    restrictMap F P h f ⟶ restrictMap F P h g :=
-  { toNatTrans :=
-      { app M := ObjectProperty.homMk ((F.map₂ t).toNatTrans.app M.obj)
-        naturality {_ _} m := (P b).hom_ext ((F.map₂ t).toNatTrans.naturality m.hom) } }
-
-def restrictMapId (a : B) : restrictMap F P h (𝟙 a) ≅ 𝟙 (Cat.of (subcat F P a)) :=
-  Cat.Hom.isoMk (NatIso.ofComponents
-    (fun M ↦ (P a).isoMk ((Cat.Hom.toNatIso (F.mapId a)).app M.obj))
-    (fun m ↦ (P a).hom_ext ((F.mapId a).hom.toNatTrans.naturality m.hom)))
-
-def restrictMapComp {a b c : B} (f : a ⟶ b) (g : b ⟶ c) :
-    restrictMap F P h (f ≫ g) ≅ restrictMap F P h f ≫ restrictMap F P h g :=
-  Cat.Hom.isoMk (NatIso.ofComponents
-    (fun M ↦ (P c).isoMk ((Cat.Hom.toNatIso (F.mapComp f g)).app M.obj))
-    (fun m ↦ (P c).hom_ext ((F.mapComp f g).hom.toNatTrans.naturality m.hom)))
-
-theorem restrictMap₂_id {a b : B} (f : a ⟶ b) :
-    restrictMap₂ F P h (𝟙 f) = 𝟙 (restrictMap F P h f) := by
-  apply Cat.Hom₂.ext
-  apply NatTrans.ext
-  funext M
-  apply (P b).hom_ext
-  change (F.map₂ (𝟙 f)).toNatTrans.app M.obj = 𝟙 _
-  rw [F.map₂_id]
-  rfl
-
-theorem restrictMap₂_comp {a b : B} {f g k : a ⟶ b} (t : f ⟶ g) (s : g ⟶ k) :
-    restrictMap₂ F P h (t ≫ s) = restrictMap₂ F P h t ≫ restrictMap₂ F P h s := by
-  apply Cat.Hom₂.ext
-  apply NatTrans.ext
-  funext M
-  apply (P b).hom_ext
-  change (F.map₂ (t ≫ s)).toNatTrans.app M.obj =
-    (F.map₂ t).toNatTrans.app M.obj ≫ (F.map₂ s).toNatTrans.app M.obj
-  rw [F.map₂_comp, Cat.Hom₂.comp_app]
-
-/-- Restrict the fibers of a pseudofunctor to full subcategories preserved by pullback. -/
-def restrictPseudofunctor : B ⥤ᵖ Cat.{v',u'} where
-  obj a := (Cat.of (subcat F P a))
-  map := restrictMap F P h
-  map₂ := restrictMap₂ F P h
-  mapId := restrictMapId F P h
-  mapComp := restrictMapComp F P h
-  map₂_id := restrictMap₂_id F P h
-  map₂_comp := restrictMap₂_comp F P h
-  map₂_whisker_left {a b c} f g k t := by
-    apply Cat.Hom₂.ext
-    apply NatTrans.ext
-    funext M
-    apply (P c).hom_ext
-    change _ = _
-    exact congrArg (fun η ↦ η.toNatTrans.app M.obj) (F.map₂_whisker_left f t)
-  map₂_whisker_right {a b c} f g t k := by
-    apply Cat.Hom₂.ext
-    apply NatTrans.ext
-    funext M
-    apply (P c).hom_ext
-    exact congrArg (fun η ↦ η.toNatTrans.app M.obj) (F.map₂_whisker_right t k)
-  map₂_associator {a b c d} f g k := by
-    apply Cat.Hom₂.ext
-    apply NatTrans.ext
-    funext M
-    apply (P d).hom_ext
-    exact congrArg (fun η ↦ η.toNatTrans.app M.obj) (F.map₂_associator f g k)
-  map₂_left_unitor {a b} f := by
-    apply Cat.Hom₂.ext
-    apply NatTrans.ext
-    funext M
-    apply (P b).hom_ext
-    exact congrArg (fun η ↦ η.toNatTrans.app M.obj) (F.map₂_left_unitor f)
-  map₂_right_unitor {a b} f := by
-    apply Cat.Hom₂.ext
-    apply NatTrans.ext
-    funext M
-    apply (P b).hom_ext
-    exact congrArg (fun η ↦ η.toNatTrans.app M.obj) (F.map₂_right_unitor f)
+/-- Supply a stability witness explicitly to Mathlib's native
+`Pseudofunctor.ObjectProperty.fullsubcategory`. -/
+abbrev restrictPseudofunctor : B ⥤ᵖ Cat.{v',u'} :=
+  let Q : F.ObjectProperty := ⟨P⟩
+  letI : Q.IsClosedUnderMapObj := ⟨fun hM f ↦ h f _ hM⟩
+  Q.fullsubcategory
 
 end TruthMines.Core.CategoryTheory.RestrictedPseudofunctor
 end
@@ -132,9 +58,9 @@ abbrev restrictedFunctor (F : C ⥤ D) (h : ∀ M : C, P M → Q (F.obj M)) :
 
 def restrictedNatTrans {F G : C ⥤ D} (hF : ∀ M, P M → Q (F.obj M))
     (hG : ∀ M, P M → Q (G.obj M)) (α : F ⟶ G) :
-    restrictedFunctor P Q F hF ⟶ restrictedFunctor P Q G hG where
-  app M := ObjectProperty.homMk (α.app M.obj)
-  naturality {_ _} f := Q.hom_ext (α.naturality f.hom)
+    restrictedFunctor P Q F hF ⟶ restrictedFunctor P Q G hG :=
+  ((Q.fullyFaithfulι.whiskeringRight _).preimage
+    (Functor.whiskerLeft P.ι α))
 
 variable {L : C ⥤ D} {R : D ⥤ C} (a : L ⊣ R)
 variable (hL : ∀ M, P M → Q (L.obj M)) (hR : ∀ N, Q N → P (R.obj N))
@@ -142,30 +68,21 @@ variable (hL : ∀ M, P M → Q (L.obj M)) (hR : ∀ N, Q N → P (R.obj N))
 /-- Restrict both ends of an adjunction to full subcategories stable
 under the respective functors. -/
 def restrictedAdjunction : restrictedFunctor P Q L hL ⊣ restrictedFunctor Q P R hR :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv := fun M N ↦
-        { toFun := fun f ↦ ObjectProperty.homMk (a.homEquiv M.obj N.obj f.hom)
-          invFun := fun g ↦ ObjectProperty.homMk ((a.homEquiv M.obj N.obj).symm g.hom)
-          left_inv := fun f ↦ Q.hom_ext ((a.homEquiv M.obj N.obj).symm_apply_apply f.hom)
-          right_inv := fun g ↦ P.hom_ext ((a.homEquiv M.obj N.obj).apply_symm_apply g.hom) }
-      homEquiv_naturality_left_symm := by
-        intro M' M N f g
-        apply Q.hom_ext
-        exact a.homEquiv_naturality_left_symm f.hom g.hom
-      homEquiv_naturality_right := by
-        intro M N N' f g
-        apply P.hom_ext
-        exact a.homEquiv_naturality_right f.hom g.hom }
+  a.restrictFullyFaithful P.fullyFaithfulι Q.fullyFaithfulι (Iso.refl _) (Iso.refl _)
 
 theorem restrictedAdjunction_unit (M : P.FullSubcategory) :
     ((restrictedAdjunction P Q a hL hR).unit.app M).hom = a.unit.app M.obj := by
-  change a.homEquiv _ _ (𝟙 _) = _
-  simp [Adjunction.homEquiv_unit]
+  change P.ι.map ((restrictedAdjunction P Q a hL hR).unit.app M) = _
+  unfold restrictedAdjunction
+  rw [Adjunction.map_restrictFullyFaithful_unit_app]
+  simp
 
 theorem restrictedAdjunction_counit (N : Q.FullSubcategory) :
     ((restrictedAdjunction P Q a hL hR).counit.app N).hom = a.counit.app N.obj := by
-  change (a.homEquiv _ _).symm (𝟙 _) = _
-  simp [Adjunction.homEquiv_counit]
+  change Q.ι.map ((restrictedAdjunction P Q a hL hR).counit.app N) = _
+  unfold restrictedAdjunction
+  rw [Adjunction.map_restrictFullyFaithful_counit_app]
+  simp
 
 variable {L' : C ⥤ D} {R' : D ⥤ C} (a' : L' ⊣ R')
 variable (hL' : ∀ M, P M → Q (L'.obj M)) (hR' : ∀ N, Q N → P (R'.obj N))
@@ -281,7 +198,7 @@ theorem restrictedAdjPseudo_mapComp_right_hom {a b c : B} (f : a ⟶ b) (g : b �
       restrictedNatTrans (P a) (P c) (hL (f ≫ g)) (fun M hm ↦ hL g _ (hL f M hm))
         (F.mapComp f g).hom.τl.toNatTrans := by
     ext M
-    simp [restrictedLeftPseudo, restrictPseudofunctor, restrictMapComp, restrictedNatTrans,
+    simp [restrictedLeftPseudo, restrictPseudofunctor, restrictedNatTrans,
       Pseudofunctor.comp, Adj.forget₁, PrelaxFunctor.map₂Iso]
   rw [hLcomp]
   refine h.trans ?_

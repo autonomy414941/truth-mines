@@ -39,7 +39,6 @@ variable (ΓB : CB ⥤ ModuleCat.{u} B) (ΓP : CP ⥤ ModuleCat.{u} P)
 variable (γa : Ra ⋙ ΓR ≅ ΓA ⋙ restrictScalars a.hom)
 variable (γb : Rb ⋙ ΓR ≅ ΓB ⋙ restrictScalars b.hom)
 variable (γp : Rp ⋙ ΓA ≅ ΓP ⋙ restrictScalars p.hom)
-variable (γq : Rq ⋙ ΓB ≅ ΓP ⋙ restrictScalars q.hom)
 
 variable (extA : ∀ M : CR, (extendScalars a.hom).obj (ΓR.obj M) ≅ ΓA.obj (La.obj M))
 variable (extQ : ∀ M : CB, (extendScalars q.hom).obj (ΓB.obj M) ≅ ΓP.obj (Lq.obj M))
@@ -56,18 +55,9 @@ def sectionBaseChange (N : CB) :
     (extA (Rb.obj N)).hom ≫ ΓA.map ((β adjB adjP α).app N) ≫
       γp.hom.app (Lq.obj N) ≫ (restrictScalars p.hom).map (extQ N).inv
 
-private theorem iso_inv_HEq {R : Type u} [Ring R] {M N : ModuleCat.{u} R} (e : M ≅ N)
-    (h : ∀ m : M, HEq (e.hom m) m) (n : N) : HEq (e.inv n) n := by
-  have h' : e.hom (e.inv n) = n := by
-    change (e.inv ≫ e.hom) n = n
-    rw [e.inv_hom_id]
-    rfl
-  exact (h (e.inv n)).symm.trans (heq_of_eq h')
-
 variable (ha : ∀ (N : CA) (m : ΓR.obj (Ra.obj N)), HEq (γa.hom.app N m) m)
 variable (hb : ∀ (N : CB) (m : ΓR.obj (Rb.obj N)), HEq (γb.hom.app N m) m)
 variable (hp : ∀ (N : CP) (m : ΓA.obj (Rp.obj N)), HEq (γp.hom.app N m) m)
-variable (hq : ∀ (N : CP) (m : ΓB.obj (Rq.obj N)), HEq (γq.hom.app N m) m)
 variable (hExtA : ∀ (M : CR) (m : ΓR.obj M),
   HEq ((extA M).hom ((1 : A) ⊗ₜ[R,a.hom] m))
     (ΓR.map (adjA.unit.app M) m))

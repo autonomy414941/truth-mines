@@ -31,24 +31,15 @@ variable {R S : CommRingCat.{u}} (φ : R ⟶ S)
 /-- Restriction of the actual scheme-module adjunction to the native
 quasi-coherent full subcategories. -/
 def qcPullPushAdjunction : qcPullback φ ⊣ qcPushforward φ :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv := fun M N ↦
-        { toFun := fun f ↦ ObjectProperty.homMk
-            ((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).homEquiv M.obj N.obj f.hom)
-          invFun := fun g ↦ ObjectProperty.homMk
-            (((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).homEquiv M.obj N.obj).symm g.hom)
-          left_inv := fun f ↦ (affineQCProperty S).hom_ext
-            (((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).homEquiv M.obj N.obj).symm_apply_apply f.hom)
-          right_inv := fun g ↦ (affineQCProperty R).hom_ext
-            (((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).homEquiv M.obj N.obj).apply_symm_apply g.hom) }
-      homEquiv_naturality_left_symm := by
-        intro M' M N f g
-        apply (affineQCProperty S).hom_ext
-        exact (Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).homEquiv_naturality_left_symm f.hom g.hom
-      homEquiv_naturality_right := by
-        intro M N N' f g
-        apply (affineQCProperty R).hom_ext
-        exact (Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).homEquiv_naturality_right f.hom g.hom }
+  TruthMines.Core.CategoryTheory.RestrictedAdjunction.restrictedAdjunction
+    (affineQCProperty R) (affineQCProperty S)
+    (Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ))
+    (fun M h ↦ by
+      letI : M.IsQuasicoherent := h
+      exact pullback_isQuasicoherent φ M)
+    (fun N h ↦ by
+      letI : N.IsQuasicoherent := h
+      exact pushforward_isQuasicoherent φ N)
 
 theorem qcPullback_preservesFiniteLimits (hf : φ.hom.Flat) :
     PreservesFiniteLimits (qcPullback φ) := by
