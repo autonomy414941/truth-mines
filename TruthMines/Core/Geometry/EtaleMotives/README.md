@@ -468,3 +468,44 @@ Source: [Stacks Project, §42.36, Lemmas 1–2](https://stacks.math.columbia.edu
 Writing rank `r=n+1`, the source's indices are `k=p−n` and `i=n−j`.
 The positive-line convention agrees with
 [Stacks, §27.21](https://stacks.math.columbia.edu/tag/01OA).
+
+## Projectivization of a locally free sheaf
+
+Start with an actual sheaf of modules `E` on a scheme `X`, locally
+isomorphic to a fixed finite direct sum of the structure sheaf. The
+[relative construction](RelativeProjectivization.lean) glues the schemes
+`Proj(Sym Γ(U,E))` on affine frame opens via the maps induced by
+restriction of sections. The theorem `Relative.affineChart_isPullback`
+identifies these charts as Cartesian squares over the base. This construction
+does not require a preferred frame or a globally free sheaf. The
+[frame comparison](NativeVectorFrames.lean) identifies fixed-rank frames
+with native free sheaf isomorphisms, implies native local freeness, and
+recovers the existing line-bundle predicate in rank one.
+
+On a semi-separated base, the [twists](RelativeTwistingSheaf.lean)
+restrict to the ordinary sheaves of homogeneous fractions in every
+nonnegative degree (`Relative.twistOnChart`); all of them are
+[invertible](RelativeProjectiveBundle.lean) (`Relative.twist_isLine`). In degree one they carry
+the [tautological epimorphism](RelativeTautologicalEpimorphism.lean)
+`Relative.tautologicalQuotient : π*E ⟶ O(1)`. On any affine frame open
+the adjoint maps a section to its homogeneous linear function. The
+epimorphism is local on the projective bundle; it does not assert
+surjectivity on global sections.
+
+For a separated finite-type scheme over any field and a locally free sheaf
+of rank `n+1`, [`Relative.projectiveBundleFormula`](RelativeProjectiveBundleChow.lean)
+gives the integral Chow equivalence in every dimension, with the column
+formula described above. No projective-space bundle, chart-to-Chow
+identification, or polarization is assumed as an additional input.
+Over an affine base the [module version](AffineProjectiveBundleChow.lean)
+takes any finite projective module of constant positive rank and uses its
+symmetric-algebra Proj directly, without a global freeness hypothesis.
+
+The construction follows [Stacks §27.15](https://stacks.math.columbia.edu/tag/01NM)
+(gluing) and [§27.21](https://stacks.math.columbia.edu/tag/01OA)
+(quotient convention). The Chow statement is the field-base case of
+[Stacks Lemma 42.36.2](https://stacks.math.columbia.edu/tag/02TX) and
+Fulton, *Intersection Theory*, Theorem 3.3(b). The full universal property
+of relative Proj for arbitrary graded algebras, higher Chern classes, and
+homotopy invariance for the total space of an arbitrary vector bundle
+are not claims of this chapter.
