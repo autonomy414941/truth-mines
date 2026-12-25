@@ -40,7 +40,7 @@ theorem constantDiagonal_mem_center (v : FinPlace K) (m : ℤ) :
   rw [Matrix.mul_diagonal,Matrix.diagonal_mul]
   exact mul_comm _ _
 
-private theorem constantDoubleCosetSupport (v : FinPlace K) (m : ℤ) :
+theorem constantDoubleCosetSupport (v : FinPlace K) (m : ℤ) :
     doubleCosetSupport (Hyperspecial n v) (uniformizerDiagonal v (constantCartanWeight n m).val) =
       {QuotientGroup.mk (uniformizerDiagonal v (constantCartanWeight n m).val)} := by
   let a := uniformizerDiagonal v (constantCartanWeight n m).val

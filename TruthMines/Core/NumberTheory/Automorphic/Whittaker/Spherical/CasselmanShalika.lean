@@ -8,6 +8,7 @@ import TruthMines.Core.LinearAlgebra.Unitriangular.Determinant
 import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupHausdorffYoung
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurShape
+import TruthMines.Core.NumberTheory.Automorphic.Spherical.CentralClass
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.Functional
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.JointRationality
 
@@ -457,13 +458,6 @@ open Whittaker.Genericity Whittaker.Support
 def centralMonomial (α : Fin n → ℂˣ) (z : ℤ) : ℂ :=
   ∏ i, (α i : ℂ)^z
 
-private theorem diagonalUniform_commute (z : ℤ) (g : Gv) :
-    g * iwasawaDiagonal v (fun _ => z) = iwasawaDiagonal v (fun _ => z) * g := by
-  have h : iwasawaDiagonal v (fun _ : Fin n => z) = Gn.scalar n (v.uniformizer ^ z) :=
-    Units.ext rfl
-  rw [h]
-  exact (Matrix.GeneralLinearGroup.scalar_commute _ g).symm
-
 private theorem borelHalfModulus_constant (z : ℤ) :
     borelHalfModulus v n (diagonalInBorel (torusUnits v (fun _ : Fin n => z))) = 1 := by
   rw [borelHalfModulus_eq_zpow, borel_diag_orders]
@@ -474,52 +468,83 @@ private theorem torusHalf_uniform (m : Fin n → ℤ) (z : ℤ) :
   rw [torusHalf_add]
   simp [torusHalf, borelHalfModulus_constant]
 
-private theorem center_character (α : Fin n → ℂˣ) (z : ℤ) :
-    (normalizedUnramifiedCharacter v α
-      (diagonalInBorel (torusUnits v (fun _ : Fin n => z))) : ℂ) = centralMonomial α z := by
-  let b := diagonalInBorel (torusUnits v (fun _ : Fin n => z))
-  have horders := borel_diag_orders v (fun _ : Fin n => z)
-  have hHalf : borelHalfModulus v n b = 1 := borelHalfModulus_constant v z
-  change (normalizedUnramifiedCharacter v α b : ℂ) = centralMonomial α z
-  rw [show normalizedUnramifiedCharacter v α b =
-    unramifiedBorelCharacter v α b * borelHalfModulus v n b from rfl,hHalf,mul_one]
-  change (Units.coeHom ℂ) (∏ i : Fin n, (α i)^v.ord (upperBorelDiagonal n b i)) = _
-  rw [map_prod]
-  simp only [Units.coeHom_apply,Units.val_zpow_eq_zpow_val]
-  unfold centralMonomial
-  exact Finset.prod_congr rfl (fun i _ => by rw [congrFun horders i])
+theorem IsSphericalWhittaker.central_one {ψ : Nv→*ℂˣ} {W : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (α : Fin n→ℂˣ)
+    (hEigen : HasMinusculeEigenvalues v α W) (g : Gv) :
+    W (g*iwasawaDiagonal v (fun _=>1))=(∏ i,(α i : ℂ))*W g := by
+  classical
+  let a := iwasawaDiagonal v (fun _ : Fin n=>1)
+  have hD : minusculeDiagonal v (Finset.univ : Finset (Fin n))=a := by
+    apply Units.ext
+    rw [Minuscule.minusculeDiagonal_matrix]
+    simp [a,iwasawaDiagonal]
+  have hS : (sphericalCosetSupport_finite v (minusculeDiagonal v (Finset.univ : Finset (Fin n)))).toFinset={QuotientGroup.mk a} := by
+    ext c
+    simp only [Set.Finite.mem_toFinset,Finset.mem_singleton,sphericalCosetSupport]
+    rw [hD]
+    change c∈doubleCosetSupport (finitePlaceIntegralSubgroup n v)
+      (Automorphic.Spherical.uniformizerDiagonal v
+        (Automorphic.Spherical.constantCartanWeight n 1).val) ↔ _
+    rw [Automorphic.Spherical.constantDoubleCosetSupport,Set.mem_singleton_iff]
+    rfl
+  have h := hEigen Finset.univ g
+  rw [hS,Finset.sum_singleton] at h
+  simp only [Finset.card_univ,Fintype.card_fin,Nat.sub_self,mul_zero,pow_zero,one_mul,
+    minusculeEulerCoefficient_top] at h
+  rw [hW.right_coset_eq v g (Quotient.out (QuotientGroup.mk a)) a (by simp)] at h
+  exact h
 
-private theorem center_acts (α : Fin n → ℂˣ) (z : ℤ) (f : UnramifiedPrincipalSeriesSpace v α) :
-    unramifiedPrincipalSeries v α (iwasawaDiagonal v (fun _ => z)) f =
-      centralMonomial α z • f := by
-  apply Subtype.ext
-  apply Subtype.ext
-  funext g
-  change value v α (g * iwasawaDiagonal v (fun _ => z)) f = centralMonomial α z * value v α g f
-  rw [diagonalUniform_commute]
-  let b := diagonalInBorel (torusUnits v (fun _ : Fin n => z))
-  change value v α (b.val*g) f = _
-  rw [value_borel_mul,center_character]
+/-- Central translation of any actual spherical eigenfunction. The single
+central double coset forces this identity; a chosen principal-series model
+or a separate hypothesis about its central character is unnecessary. -/
+theorem IsSphericalWhittaker.uniform_shift {ψ : Nv→*ℂˣ} {W : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (α : Fin n→ℂˣ)
+    (hEigen : HasMinusculeEigenvalues v α W) (m : Fin n→ℤ) (z : ℤ) :
+    normalizedEigenTorusValue v W (m+fun _=>z)=
+      centralMonomial α z*normalizedEigenTorusValue v W m := by
+  classical
+  let F := normalizedEigenTorusValue v W
+  let P : ℂ := ∏ i,(α i : ℂ)
+  have hP : P≠0 := Finset.prod_ne_zero_iff.mpr fun i _=>(α i).ne_zero
+  have hstep (k : Fin n→ℤ) : F (k+fun _=>1)=P*F k := by
+    unfold F normalizedEigenTorusValue
+    rw [torusHalf_uniform,torusDiagonal_mul,hW.central_one v α hEigen,mul_div_assoc]
+  change F (m+fun _=>z)=centralMonomial α z*F m
+  rw [centralMonomial,Finset.prod_zpow]
+  change F (m+fun _=>z)=P^z*F m
+  induction z using Int.induction_on with
+  | zero =>
+    change F (m+0)=P^(0:ℤ)*F m
+    simp
+  | succ j ih =>
+    change F (m+(fun _ : Fin n=>(j:ℤ)+1))=P^((j:ℤ)+1)*F m
+    have he : m+(fun _ : Fin n=>(j:ℤ)+1)=
+        (m+fun _ : Fin n=>(j:ℤ))+(fun _ : Fin n=>1) := by
+      funext i
+      simp only [Pi.add_apply]
+      ring
+    rw [he,hstep,ih,zpow_add_one₀ hP]
+    ring
+  | pred j ih =>
+    change F (m+(fun _ : Fin n=>-(j:ℤ)-1))=P^(-(j:ℤ)-1)*F m
+    have he : (m+(fun _ : Fin n=>-(j:ℤ)-1))+(fun _ : Fin n=>1)=
+        m+(fun _ : Fin n=>-(j:ℤ)) := by
+      funext i
+      simp only [Pi.add_apply]
+      ring
+    have ht := hstep (m+fun _ : Fin n=>-(j:ℤ)-1)
+    rw [he,ih] at ht
+    apply mul_left_cancel₀ hP
+    rw [←ht,zpow_sub_one₀ hP]
+    field_simp
 
 /-- Central translation in the true spherical Whittaker function. -/
 theorem normalizedTorusValue_uniform_shift (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
     (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) (z : ℤ) :
     normalizedTorusValue v α ψ hψ (m + fun _ => z) =
-      centralMonomial α z * normalizedTorusValue v α ψ hψ m := by
-  unfold normalizedTorusValue
-  rw [torusHalf_uniform]
-  have hW :
-      sphericalWhittaker v α ψ hψ (iwasawaDiagonal v (m + fun _ => z)) =
-        centralMonomial α z * sphericalWhittaker v α ψ hψ (iwasawaDiagonal v m) := by
-    rw [torusDiagonal_mul]
-    unfold sphericalWhittaker
-    rw [map_mul]
-    change whittakerFunctional v α ψ hψ
-      (unramifiedPrincipalSeries v α (iwasawaDiagonal v m)
-        (unramifiedPrincipalSeries v α (iwasawaDiagonal v (fun _ => z))
-          (normalizedSphericalVector v α).val)) = _
-    rw [center_acts,LinearMap.map_smul,LinearMap.map_smul,smul_eq_mul]
-  rw [hW,mul_div_assoc]
+      centralMonomial α z * normalizedTorusValue v α ψ hψ m :=
+  (sphericalWhittaker_isSpherical v α ψ hψ).uniform_shift v α
+    (sphericalWhittaker_hasMinusculeEigenvalues v α ψ hψ) m z
 
 end
 
@@ -610,9 +635,8 @@ def integralSchur (α : Fin n → ℂˣ) (m : Fin n → ℤ) (hm : Antitone m) :
     MvPolynomial.eval (fun i => (α i : ℂ)) (schurPolynomial (shiftedPartition m hm))
 
 omit [NeZero n] in
-private theorem normalizedTorusValue_zero (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
-    (hψ : SmoothGeneric ψ) :
-    normalizedTorusValue v α ψ hψ 0 = sphericalWhittaker v α ψ hψ 1 := by
+theorem normalizedEigenTorusValue_zero (W : Gv→ℂ) :
+    normalizedEigenTorusValue v W 0 = W 1 := by
   have hT : iwasawaDiagonal v (0 : Fin n → ℤ) = 1 := by
     unfold iwasawaDiagonal
     have h : (fun i : Fin n => v.uniformizer ^ (0 : Fin n → ℤ) i) = 1 := by
@@ -623,7 +647,45 @@ private theorem normalizedTorusValue_zero (α : Fin n → ℂˣ) (ψ : Nv →* �
   have hδ : torusHalf v (0 : Fin n → ℤ) = 1 := by
     unfold torusHalf
     simp [borelHalfModulus,torusUnits]
-  rw [normalizedTorusValue,hT,hδ,div_one]
+  rw [normalizedEigenTorusValue,hT,hδ,div_one]
+
+/-- The intrinsic Casselman--Shalika formula on every integral torus
+weight, including repeated Satake values, negative weights, and the
+case of vanishing value at one. No induced-model realization and no
+nonvanishing unnormalized Jacquet integral are hypotheses. -/
+theorem IsSphericalWhittaker.casselmanShalika {ψ : Nv→*ℂˣ} {W : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hψ : IsConductorZero v ψ)
+    (α : Fin n→ℂˣ) (hEigen : HasMinusculeEigenvalues v α W) (m : Fin n→ℤ) :
+    W (iwasawaDiagonal v m)=
+      if hm : Antitone m then torusHalf v m * W 1 * integralSchur α m hm else 0 := by
+  classical
+  have hT := eigenTorus_value_eq v W m
+  by_cases hm : Antitone m
+  · rw [dite_eq_left hm,hT]
+    have hshift := hW.uniform_shift v α hEigen (castShape (shiftedPartition m hm).val) (centralShift m)
+    rw [castShape_shiftedPartition_add m hm,hW.schur_shape v α hψ hEigen,
+      normalizedEigenTorusValue_zero] at hshift
+    rw [hshift]
+    unfold integralSchur
+    rw [schurPolynomial_eq_triangular]
+    ring
+  · rw [dite_eq_right hm,hT,hW.normalized_non_dominant v hψ m hm,mul_zero]
+
+/-- Two genuine spherical Whittaker eigenfunctions with the same
+parameter and value at the identity agree everywhere by actual
+unipotent--diagonal--hyperspecial Iwasawa decomposition. -/
+theorem IsSphericalWhittaker.eq_of_one_eq {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ V)
+    (hψ : IsConductorZero v ψ) (α : Fin n→ℂˣ)
+    (hw : HasMinusculeEigenvalues v α W) (hv : HasMinusculeEigenvalues v α V)
+    (he : W 1=V 1) : W=V := by
+  funext g
+  obtain ⟨u,m,k,hg⟩ := exists_unipotent_diagonal_hyperspecial v g
+  let u' : Nv := ⟨u.val,(longestInversion_eq_upperUnipotent (F:=Fv) (n:=n)).symm ▸ u.property⟩
+  rw [hg]
+  change W ((u'.val*iwasawaDiagonal v m)*k.val)=V ((u'.val*iwasawaDiagonal v m)*k.val)
+  rw [hW.right,hV.right,hW.left,hV.left,
+    hW.casselmanShalika v hψ α hw,hV.casselmanShalika v hψ α hv,he]
 
 /-- The full Haar-normalized formula, including repeated parameters and off-chamber vanishing. -/
 theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
@@ -632,21 +694,10 @@ theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsCo
       if hm : Antitone m then
         torusHalf v m * casselmanShalikaEuler v α * integralSchur α m hm
       else 0 := by
-  classical
-  have hW := torus_value_eq v α ψ hψ.smoothGeneric m
-  by_cases hm : Antitone m
-  · rw [dite_eq_left hm,hW]
-    have hshift := normalizedTorusValue_uniform_shift v α ψ hψ.smoothGeneric
-      (castShape (shiftedPartition m hm).val) (centralShift m)
-    rw [castShape_shiftedPartition_add m hm,
-      normalizedTorusValue_schur_shape v α ψ hψ (shiftedPartition m hm),
-      normalizedTorusValue_zero v α ψ hψ.smoothGeneric,
-      sphericalWhittaker_at_one v α ψ hψ] at hshift
-    rw [hshift]
-    unfold integralSchur
-    rw [schurPolynomial_eq_triangular]
-    ring
-  · rw [dite_eq_right hm,hW, normalizedTorusValue_non_dominant v α ψ hψ m hm,mul_zero]
+  have h := (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric).casselmanShalika v hψ α
+    (sphericalWhittaker_hasMinusculeEigenvalues v α ψ hψ.smoothGeneric) m
+  rw [sphericalWhittaker_at_one v α ψ hψ] at h
+  exact h
 
 end PositiveRank
 

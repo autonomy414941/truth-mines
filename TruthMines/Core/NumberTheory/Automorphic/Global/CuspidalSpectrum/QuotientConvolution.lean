@@ -63,6 +63,20 @@ private theorem quotientConvolution_kernel (T : RestrictedGLTest n K)
   simpa only [kernelIntegrand,quotientConvolution,Subgroup.coe_mul,inv_mul_cancel_left,
     inverseCoset_mul] using h
 
+/-- A left-invariant convolution test gives a right-fixed representative
+on the actual norm-one automorphic quotient. -/
+theorem quotientConvolution_right_fixed_of_test
+    (T : RestrictedGLTest n K) (x : normOneL2 n μ) (k g : G)
+    (hk : ∀ h : AdelicGL n K,T.eval (k⁻¹.val*h)=T.eval h) :
+    quotientConvolution μ T x (π (g*k))=quotientConvolution μ T x (π g) := by
+  rw [quotientConvolution_kernel,quotientConvolution_kernel]
+  apply integral_congr_ae
+  filter_upwards [] with h
+  unfold kernelIntegrand
+  rw [Subgroup.coe_mul,_root_.mul_inv_rev,mul_assoc]
+  change T.eval (k⁻¹.val*(g.val⁻¹*h.val))*x (π h)=_
+  rw [hk]
+
 private theorem kernel_zero_outside (T : RestrictedGLTest n K) (x : normOneL2 n μ)
     {A : Set G} {g : G} (hg : g∈A) {h : G} (hh : h∉A*T.normOneSupport) :
     kernelIntegrand μ T x g h=0 := by
