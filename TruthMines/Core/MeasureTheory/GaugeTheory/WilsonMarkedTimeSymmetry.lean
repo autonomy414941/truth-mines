@@ -107,44 +107,18 @@ private theorem temporalVertexFieldAt_siteReflect {T : ℕ} (U : GaugeConfig N (
   exact congrArg (fun x : Site4D (Fin.cons T S) => (U (x,0))⁻¹)
     (siteReflectShift_cons (L := Fin.cons T S) t (fun i => j i.succ))
 
-private def timeReflectionEquiv (N : ℕ) (L : Fin 4 → ℕ) :
-    GaugeConfig N L ≃ᵐ GaugeConfig N L where
-  toEquiv := ⟨siteReflectConfig,siteReflectConfig,siteReflectConfig_involutive,
-    siteReflectConfig_involutive⟩
-  measurable_toFun := measurable_siteReflectConfig
-  measurable_invFun := measurable_siteReflectConfig
-
 /-- Time translation preserves the original normalized Wilson probability. -/
 theorem measurePreserving_wilsonTimeShift {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
     (β : ℝ) (τ : ZMod (L 0)) :
-    MeasurePreserving (timeShiftConfig (N := N) τ) (wilsonMeasure N L β) (wilsonMeasure N L β) := by
-  refine ⟨(timeShiftConfig τ).measurable, ?_⟩
-  have hEq : wilsonDensityENN N L β = wilsonDensityENN N L β ∘ timeShiftConfig τ := by
-    funext U
-    simp only [Function.comp_apply, wilsonDensityENN, boltzmannWeight, wilsonAction_timeShiftConfig]
-  unfold wilsonMeasure
-  calc
-    _ = Measure.map (timeShiftConfig τ) ((configHaar N L).withDensity
-        (wilsonDensityENN N L β ∘ timeShiftConfig τ)) :=
-      congrArg (fun d => Measure.map (timeShiftConfig τ) ((configHaar N L).withDensity d)) hEq
-    _ = _ := map_weighted_from_equiv (timeShiftConfig τ) (measurePreserving_timeShiftConfig N L τ)
-      (wilsonDensityENN N L β)
+    MeasurePreserving (timeShiftConfig (N := N) τ) (wilsonMeasure N L β) (wilsonMeasure N L β) :=
+  measurePreserving_wilsonMeasure_of_configHaar β
+    (measurePreserving_timeShiftConfig N L τ) (wilsonAction_timeShiftConfig β τ)
 
 private theorem measurePreserving_wilsonTimeReflection {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
     (β : ℝ) :
-    MeasurePreserving (timeReflectionEquiv N L) (wilsonMeasure N L β) (wilsonMeasure N L β) := by
-  let e := timeReflectionEquiv N L
-  refine ⟨e.measurable, ?_⟩
-  have hEq : wilsonDensityENN N L β = wilsonDensityENN N L β ∘ e := by
-    funext U
-    change _ = wilsonDensityENN N L β (siteReflectConfig U)
-    simp only [wilsonDensityENN, boltzmannWeight, wilsonAction_siteReflectConfig]
-  unfold wilsonMeasure
-  calc
-    _ = Measure.map e ((configHaar N L).withDensity (wilsonDensityENN N L β ∘ e)) :=
-      congrArg (fun d => Measure.map e ((configHaar N L).withDensity d)) hEq
-    _ = _ := map_weighted_from_equiv e (measurePreserving_siteReflectConfig N L)
-      (wilsonDensityENN N L β)
+    MeasurePreserving (siteReflectMeasurableEquiv N L) (wilsonMeasure N L β) (wilsonMeasure N L β) :=
+  measurePreserving_wilsonMeasure_of_configHaar β
+    (measurePreserving_siteReflectConfig N L) (wilsonAction_siteReflectConfig β)
 
 /-- A shift of the original integer-time cylinder coordinates. -/
 def markedTimeTranslation (a : ℤ) (x : ℤ → Cfg × Gg) (t : ℤ) : Cfg × Gg := x (t+a)
@@ -183,7 +157,7 @@ theorem periodicWilsonTimePath_timeShift {T : ℕ}
 omit [∀ j, NeZero (S j)] in
 private theorem periodicWilsonTimePath_timeReflection {T : ℕ}
     (U : GaugeConfig N (Fin.cons T S)) :
-    periodicWilsonTimePath (timeReflectionEquiv N (Fin.cons T S) U) =
+    periodicWilsonTimePath (siteReflectMeasurableEquiv N (Fin.cons T S) U) =
       markedTimeReversal (periodicWilsonTimePath U) := by
   funext t
   change periodicWilsonTimePath (siteReflectConfig U) t = _
@@ -248,7 +222,7 @@ theorem periodicWilsonTimeLaw_reversible (β : ℝ) (T : ℕ) [NeZero T]
   have hG := measurable_markedTimeReversal (S := S) (N := N)
   have hm := measurePreserving_wilsonTimeReflection (N := N) (L := Fin.cons T S) β
   rw [Measure.map_map hG hF,
-    ← show periodicWilsonTimePath (S := S) (N := N) ∘ timeReflectionEquiv N (Fin.cons T S) =
+    ← show periodicWilsonTimePath (S := S) (N := N) ∘ siteReflectMeasurableEquiv N (Fin.cons T S) =
       markedTimeReversal ∘ periodicWilsonTimePath from funext periodicWilsonTimePath_timeReflection,
     ← Measure.map_map hF hm.measurable, hm.map_eq]
   rfl

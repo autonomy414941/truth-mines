@@ -1,75 +1,36 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSlabKernel
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonThermal.FixedBox
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.DenseSpectrum
 public import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.Analysis.Normed.Operator.Compact.FredholmAlternative
 
 /-!
 # The fixed-spatial-volume Wilson vacuum
 
-The true Gauss-fixed Wilson transfer on a finite spatial torus has a
-one-dimensional vacuum eigenspace. Positivity of the actual kernel gives
-a strictly positive continuous vacuum representative and maximum
-principle; compactness gives norm convergence of the normalized powers.
+Combines the simple top mode and Hopf spectral interval of
+`WilsonThermal.FixedBox` with the strict pointwise positivity of the
+continuous Wilson slab kernel to construct the unique normalized vacuum
+together with its strictly positive continuous representative `r > 0`,
+and derives geometric operator-norm convergence of normalized transfer
+powers to the rank-one vacuum projection.
 
 Reference: M. Lüscher, *Selected Topics in Lattice Field Theory*,
-p. 461, Eq. (2.16). Neither spatial volume nor lattice spacing varies.
+Les Houches 1988, p. 461, Eq. (2.16); E. Seiler, *Gauge Theories as a
+Problem of Constructive Quantum Field Theory and Statistical Mechanics*,
+Lecture Notes in Physics 159 (1982), Ch. 3. Neither spatial volume nor
+lattice spacing varies.
 -/
 
 @[expose] public section
 
-open MeasureTheory InnerProductSpace
+open MeasureTheory InnerProductSpace Filter Topology
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped ENNReal InnerProductSpace
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer.FixedSpatialVacuum
 
 noncomputable section
-section CompactTop
-
-open Module End
-open scoped ComplexConjugate
-
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-/-- The positive spectral edge of a nonzero compact positive operator is
-an eigenvalue, via the existing spectral-radius and Fredholm theorems. -/
-private theorem exists_eigenvector_opNorm_of_positive_compact (T : H →L[ℂ] H)
-    (hP : T.IsPositive) (hC : IsCompactOperator T) (hT : T ≠ 0) :
-    ∃ v : H, v ≠ 0 ∧ T v = (‖T‖ : ℂ) • v := by
-  have hr := T.spectralRadius_eq_nnnorm hP.isSelfAdjoint
-  have hNE : (spectrum ℂ T).Nonempty := by
-    by_contra he
-    have he' := Set.not_nonempty_iff_eq_empty.mp he
-    rw [spectralRadius_eq_of_unital, he'] at hr
-    have hzero : (‖T‖₊ : ℝ≥0∞) = 0 := by simpa using hr.symm
-    exact hT (nnnorm_eq_zero.mp (ENNReal.coe_eq_zero.mp hzero))
-  obtain ⟨μ, hμ, hNorm⟩ := spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty hNE
-  have hn : ‖μ‖₊ = ‖T‖₊ := ENNReal.coe_injective (hNorm.trans hr)
-  have h0 : μ ≠ 0 := by
-    intro he
-    exact hT (nnnorm_eq_zero.mp (by simpa [he] using hn.symm))
-  have hm := (hC.hasEigenvalue_iff_mem_spectrum h0).2 hμ
-  have hreal : ((μ.re : ℝ) : ℂ) = μ := by
-    have hconj : starRingEnd ℂ μ = μ := hP.isSymmetric.conj_eigenvalue_eq_self hm
-    have him : μ.im = 0 := by
-      have h := congrArg Complex.im hconj
-      rw [Complex.conj_im] at h
-      linarith
-    exact Complex.ext (by simp) (by simp [him])
-  have hrEig : HasEigenvalue (T : End ℂ H) (μ.re : ℂ) := hreal.symm ▸ hm
-  have hpos := eigenvalue_nonneg_of_nonneg hrEig hP.re_inner_nonneg_right
-  have hre : μ.re = ‖T‖ := by
-    calc
-      _ = ‖((μ.re : ℝ) : ℂ)‖ := by
-        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hpos]
-      _ = ‖μ‖ := congrArg norm hreal
-      _ = ‖T‖ := congrArg NNReal.toReal hn
-  obtain ⟨v, hv, hv0⟩ := hrEig.exists_hasEigenvector
-  rw [mem_eigenspace_iff, hre] at hv
-  exact ⟨v, hv0, hv⟩
-
-end CompactTop
 
 variable {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
 
@@ -94,6 +55,13 @@ theorem vacuumKernel_eq_ofReal_slab (β : ℝ) (U V : Cfg) :
   change projectedWilsonSlabKernel β (1 : C(Cfg × Cfg, ℂ)) (U,V) = _
   rw [projectedWilsonSlabKernel_eq_integral β 1 (fun _ _ _ => rfl)]
   simp only [ContinuousMap.one_apply, one_mul, integral_complex_ofReal]
+
+/-- The jointly continuous complex vacuum kernel agrees pointwise with the
+real projected Wilson kernel of `WilsonThermal`. -/
+theorem vacuumKernel_eq_thermalKernel (β : ℝ) (U V : Cfg) :
+    vacuumKernel β (U, V) = (WilsonThermal.kernel β U V : ℂ) := by
+  rw [vacuumKernel_eq_ofReal_slab, WilsonThermal.kernel_complex]
+  exact integral_complex_ofReal.symm
 
 theorem vacuumKernel_real (β : ℝ) (U V : Cfg) :
     ((vacuumKernel β (U,V)).re : ℂ) = vacuumKernel β (U,V) := by
@@ -306,94 +274,191 @@ private theorem positive_modulus_ground {β top : ℝ} (hβ : 0 ≤ β) (htop : 
     rw [← hGR U, hNormPt, Complex.ofReal_mul]
     rfl
 
-private theorem realGroundRatio_constant (β top : ℝ) (f g : C(Cfg, ℝ))
-    (hgPos : ∀ U, 0 < g U)
-    (hf : ∀ U, (∫ V, (vacuumKernel β (U,V)).re * f V ∂μs) = top * f U)
-    (hg : ∀ U, (∫ V, (vacuumKernel β (U,V)).re * g V ∂μs) = top * g U) :
-    ∃ c : ℝ, ∀ U, f U = c * g U := by
-  let r : C(Cfg, ℝ) := ⟨fun U => f U / g U,
-    f.continuous.div g.continuous (fun U => (hgPos U).ne')⟩
-  have hr (U : Cfg) : r U * g U = f U := div_mul_cancel₀ (f U) (hgPos U).ne'
-  obtain ⟨U, _, hmax⟩ := isCompact_univ.exists_isMaxOn
-    (Set.univ_nonempty : (Set.univ : Set Cfg).Nonempty) r.continuous.continuousOn
-  let w : Cfg → ℝ := fun V => (vacuumKernel β (U,V)).re * g V
-  have hWcont : Continuous w := (continuous_vacuumKernel_re β U).mul g.continuous
-  have hWpos (V : Cfg) : 0 < w V := mul_pos (vacuumKernel_pos β U V) (hgPos V)
-  have hWint : ∫ V, w V ∂μs = top * g U := hg U
-  have hWrInt : ∫ V, w V * r V ∂μs = top * f U := by
-    calc
-      _ = ∫ V, (vacuumKernel β (U,V)).re * f V ∂μs := by
-        apply integral_congr_ae
-        exact Filter.Eventually.of_forall fun V => by
-          change (vacuumKernel β (U,V)).re * g V * r V = (vacuumKernel β (U,V)).re * f V
-          rw [mul_assoc, mul_comm (g V), hr V]
-      _ = _ := hf U
-  let d : Cfg → ℝ := fun V => w V * (r U - r V)
-  have hDcont : Continuous d := hWcont.mul (continuous_const.sub r.continuous)
-  have hDnn (V : Cfg) : 0 ≤ d V :=
-    mul_nonneg (hWpos V).le (sub_nonneg.mpr (hmax (Set.mem_univ V)))
-  have hDint : ∫ V, d V ∂μs = 0 := by
-    calc
-      _ = ∫ V, (r U * w V - w V * r V) ∂μs := by
-        apply integral_congr_ae
-        exact Filter.Eventually.of_forall fun V => by show w V * (r U - r V) = _; ring
-      _ = r U * (top * g U) - top * f U := by
-        have hi₁ : Integrable (fun V => r U * w V) μs :=
-          cfgContinuousIntegrable (continuous_const.mul hWcont)
-        have hi₂ : Integrable (fun V => w V * r V) μs :=
-          cfgContinuousIntegrable (hWcont.mul r.continuous)
-        rw [integral_sub hi₁ hi₂, integral_const_mul, hWint, hWrInt]
-      _ = 0 := by rw [← hr U]; ring
-  have hDae := (integral_eq_zero_iff_of_nonneg hDnn (cfgContinuousIntegrable hDcont)).mp hDint
-  have hd : d = 0 := (Continuous.ae_eq_iff_eq μs hDcont continuous_const).mp hDae
-  refine ⟨r U, fun V => ?_⟩
-  have hV : w V * (r U - r V) = 0 := congrFun hd V
-  have he := sub_eq_zero.mp ((mul_eq_zero.mp hV).resolve_left (hWpos V).ne')
-  rw [he, hr V]
 
-private theorem realKernel_eigen_of_continuous_eigen {β top : ℝ} (hβ : 0 ≤ β)
-    (L : ℂ →L[ℝ] ℝ) (f : C(Cfg, ℂ))
-    (hf : transferRepresentative β (sliceToLp f) = (top : ℂ) • f) (U : Cfg) :
-    (∫ V, (vacuumKernel β (U,V)).re * L (f V) ∂μs) = top * L (f U) := by
-  have hKcont := (vacuumKernel β).continuous.comp (continuous_const.prodMk continuous_id :
-    Continuous (fun V : Cfg => (U,V)))
-  have hInt : Integrable (fun V => vacuumKernel β (U,V) * f V) μs :=
-    cfgContinuousIntegrable (hKcont.mul f.continuous)
-  calc
-    _ = ∫ V, L (vacuumKernel β (U,V) * f V) ∂μs := by
-      apply integral_congr_ae
-      exact Filter.Eventually.of_forall fun V => by
-        calc
-          _ = L ((vacuumKernel β (U,V)).re • f V) := (L.map_smul _ _).symm
-          _ = _ := congrArg L (congrArg (fun z : ℂ => z * f V) (vacuumKernel_real β U V))
-    _ = L (transferRepresentative β (sliceToLp f) U) := by
-      rw [L.integral_comp_comm hInt, transferRepresentative_apply hβ]
-    _ = _ := by
-      rw [hf, ContinuousMap.smul_apply]
-      change L (top • f U) = _
-      exact L.map_smul top (f U)
+private theorem thermalTransfer_opNorm_eq_top
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    (T : ThermalTransfer E) (i : T.Index)
+    (hi : 0 < T.value i) (htop : ∀ j, T.value j ≤ T.value i) :
+    ‖T.op‖ = T.value i := by
+  apply le_antisymm
+  · refine ContinuousLinearMap.opNorm_le_bound _ hi.le fun x => ?_
+    exact T.norm_op_le x hi.le (fun j _ => htop j)
+  · have h1 := T.op.le_opNorm (T.basis i)
+    rw [T.eigen, norm_smul, Complex.norm_real,
+      Real.norm_of_nonneg hi.le, T.basis.orthonormal.1 i, mul_one, mul_one] at h1
+    exact h1
 
-private theorem groundLine_of_continuous_eigen {β top : ℝ} (hβ : 0 ≤ β)
-    (g : C(Cfg, ℝ)) (hgPos : ∀ U, 0 < g U)
-    (hg : transferRepresentative β (sliceToLp (realSlice g)) = (top : ℂ) • realSlice g)
-    (f : C(Cfg, ℂ)) (hf : transferRepresentative β (sliceToLp f) = (top : ℂ) • f) :
-    ∃ z : ℂ, f = z • realSlice g := by
-  let fr : C(Cfg, ℝ) := ⟨fun U => (f U).re, Complex.continuous_re.comp f.continuous⟩
-  let fi : C(Cfg, ℝ) := ⟨fun U => (f U).im, Complex.continuous_im.comp f.continuous⟩
-  have hg' (U : Cfg) : (∫ V, (vacuumKernel β (U,V)).re * g V ∂μs) = top * g U := by
-    simpa only [Complex.reCLM_apply, realSlice_apply, Complex.ofReal_re] using
-      realKernel_eigen_of_continuous_eigen hβ Complex.reCLM (realSlice g) hg U
-  obtain ⟨a, ha⟩ := realGroundRatio_constant β top fr g hgPos
-    (realKernel_eigen_of_continuous_eigen hβ Complex.reCLM f hf) hg'
-  obtain ⟨b, hb⟩ := realGroundRatio_constant β top fi g hgPos
-    (realKernel_eigen_of_continuous_eigen hβ Complex.imCLM f hf) hg'
-  refine ⟨⟨a,b⟩, ?_⟩
-  apply ContinuousMap.ext
-  intro U
-  simp only [ContinuousMap.smul_apply, smul_eq_mul, realSlice_apply]
-  apply Complex.ext
-  · simpa only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero] using (show (f U).re = a * g U from ha U)
-  · simpa only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero, zero_add] using (show (f U).im = b * g U from hb U)
+private theorem thermalTransfer_eq_smul_of_eigen
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    (T : ThermalTransfer E) (i : T.Index) {b : ℝ}
+    (hi : 0 < T.value i) (hb : b ∈ Set.Ico 0 1)
+    (hrest : ∀ j, j ≠ i → T.value j ≤ b * T.value i)
+    (w : E) (hw : T.op w = (T.value i : ℂ) • w) :
+    w = ⟪T.basis i, w⟫_ℂ • T.basis i := by
+  classical
+  have hZero (j : T.Index) (hne : j ≠ i) : ⟪T.basis j, w⟫_ℂ = 0 := by
+    have hlt : T.value j < T.value i :=
+      (hrest j hne).trans_lt (mul_lt_of_lt_one_left hi hb.2)
+    have h1 : ⟪T.basis j, T.op w⟫_ℂ = (T.value i : ℂ) * ⟪T.basis j, w⟫_ℂ := by
+      rw [hw, inner_smul_right]
+    have h2 : ⟪T.basis j, T.op w⟫_ℂ = (T.value j : ℂ) * ⟪T.basis j, w⟫_ℂ := by
+      have hsym : ⟪T.basis j, T.op w⟫_ℂ = ⟪T.op (T.basis j), w⟫_ℂ := by
+        simpa only [pow_one] using (T.self_pow 1 (T.basis j) w).symm
+      rw [hsym, T.eigen, inner_smul_left, Complex.conj_ofReal]
+    have hsub : ((T.value i - T.value j : ℝ) : ℂ) * ⟪T.basis j, w⟫_ℂ = 0 := by
+      push_cast
+      linear_combination h1.symm.trans h2
+    exact (mul_eq_zero.mp hsub).resolve_left
+      (Complex.ofReal_ne_zero.mpr (sub_pos.mpr hlt).ne')
+  have hRepr : HasSum (fun j => ⟪T.basis j, w⟫_ℂ • T.basis j) w := by
+    simpa only [T.basis.repr_apply_apply] using T.basis.hasSum_repr w
+  have hSingle : HasSum (fun j => ⟪T.basis j, w⟫_ℂ • T.basis j)
+      (⟪T.basis i, w⟫_ℂ • T.basis i) := by
+    refine (hasSum_ite_eq i (⟪T.basis i, w⟫_ℂ • T.basis i)).congr_fun fun j => ?_
+    by_cases hji : j = i
+    · subst hji; simp
+    · simp [hji, hZero j hji]
+  exact hRepr.unique hSingle
+
+private theorem thermalTransfer_eigen_collinear
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    (T : ThermalTransfer E) (i : T.Index) {b : ℝ}
+    (hi : 0 < T.value i) (hb : b ∈ Set.Ico 0 1)
+    (hrest : ∀ j, j ≠ i → T.value j ≤ b * T.value i)
+    {ω w : E} (hω0 : ω ≠ 0) (hω : T.op ω = (T.value i : ℂ) • ω)
+    (hw : T.op w = (T.value i : ℂ) • w) :
+    ∃ z : ℂ, w = z • ω := by
+  set α : ℂ := ⟪T.basis i, ω⟫_ℂ
+  set γ : ℂ := ⟪T.basis i, w⟫_ℂ
+  have hωLine : ω = α • T.basis i := thermalTransfer_eq_smul_of_eigen T i hi hb hrest ω hω
+  have hwLine : w = γ • T.basis i := thermalTransfer_eq_smul_of_eigen T i hi hb hrest w hw
+  have hα : α ≠ 0 := by
+    intro h0
+    rw [h0, zero_smul] at hωLine
+    exact hω0 hωLine
+  refine ⟨γ / α, ?_⟩
+  rw [hwLine, hωLine, smul_smul, div_mul_cancel₀ _ hα]
+
+private theorem thermalTransfer_opNorm_sub_groundProjection_le
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    (T : ThermalTransfer E) (i : T.Index) {b : ℝ}
+    (hi : 0 < T.value i) (hb : b ∈ Set.Ico 0 1)
+    (hrest : ∀ j, j ≠ i → T.value j ≤ b * T.value i)
+    (ω : E) (hNorm : ‖ω‖ = 1) (hω : T.op ω = (T.value i : ℂ) • ω) (n : ℕ) :
+    ‖(((T.value i : ℂ)⁻¹) • T.op) ^ n - (ℂ ∙ ω).starProjection‖ ≤ b ^ n := by
+  have htopC : (T.value i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hi.ne'
+  let M : E →L[ℂ] E := ((T.value i : ℂ)⁻¹) • T.op
+  let P : E →L[ℂ] E := (ℂ ∙ ω).starProjection
+  set α : ℂ := ⟪T.basis i, ω⟫_ℂ
+  have hωLine : ω = α • T.basis i :=
+    thermalTransfer_eq_smul_of_eigen T i hi hb hrest ω hω
+  have hα : α ≠ 0 := by
+    intro h0
+    rw [h0, zero_smul] at hωLine
+    rw [hωLine, norm_zero] at hNorm
+    norm_num at hNorm
+  have hSpan : (ℂ ∙ ω) = (ℂ ∙ T.basis i) := by
+    apply le_antisymm
+    · rw [Submodule.span_singleton_le_iff_mem, hωLine]
+      exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
+    · rw [Submodule.span_singleton_le_iff_mem]
+      have hti : T.basis i = α⁻¹ • ω := by
+        rw [hωLine, smul_smul, inv_mul_cancel₀ hα, one_smul]
+      rw [hti]
+      exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
+  have hSpec := T.vacuum_interval i (mul_nonneg hb.1 hi.le) hrest
+  have hRestrNorm : ‖vacuumRestriction T.op (T.basis i)‖ ≤ b * T.value i :=
+    (real_spectrum_subset_iff_norm_le _ (T.positive.orthogonalProjectionOnto_comp _)
+      (mul_nonneg hb.1 hi.le)).mp hSpec
+  have hOrthInv : ∀ y ∈ (ℂ ∙ ω)ᗮ, M y ∈ (ℂ ∙ ω)ᗮ := by
+    intro y hy
+    rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hy ⊢
+    dsimp only [M]
+    have hsym : ⟪ω, T.op y⟫_ℂ = ⟪T.op ω, y⟫_ℂ := by
+      simpa only [pow_one] using (T.self_pow 1 ω y).symm
+    rw [smul_apply, inner_smul_right, hsym, hω, inner_smul_left, hy, mul_zero, mul_zero]
+  have hOrthNorm : ∀ y ∈ (ℂ ∙ ω)ᗮ, ‖M y‖ ≤ b * ‖y‖ := by
+    intro y hy
+    have hy' : y ∈ vacuumOrthogonal (T.basis i) := by
+      change y ∈ (ℂ ∙ T.basis i)ᗮ
+      rwa [← hSpan]
+    have hAy' : T.op y ∈ vacuumOrthogonal (T.basis i) := by
+      have hMy := hOrthInv y hy
+      rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hMy
+      change T.op y ∈ (ℂ ∙ T.basis i)ᗮ
+      rw [← hSpan, Submodule.mem_orthogonal_singleton_iff_inner_right]
+      dsimp only [M] at hMy
+      rw [smul_apply, inner_smul_right] at hMy
+      exact (mul_eq_zero.mp hMy).resolve_left (inv_ne_zero htopC)
+    have hEqRestr : (vacuumRestriction T.op (T.basis i) ⟨y, hy'⟩ : E) = T.op y := by
+      change ((vacuumOrthogonal (T.basis i)).starProjection (T.op y)) = T.op y
+      exact Submodule.starProjection_eq_self_iff.mpr hAy'
+    have hAyNorm : ‖T.op y‖ ≤ b * T.value i * ‖y‖ := by
+      rw [← hEqRestr]
+      exact ((vacuumRestriction T.op (T.basis i)).le_opNorm ⟨y, hy'⟩).trans
+        (mul_le_mul_of_nonneg_right hRestrNorm (norm_nonneg _))
+    dsimp only [M]
+    rw [smul_apply, norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hi.le]
+    calc
+      (T.value i)⁻¹ * ‖T.op y‖ ≤ (T.value i)⁻¹ * (b * T.value i * ‖y‖) :=
+        mul_le_mul_of_nonneg_left hAyNorm (inv_nonneg.mpr hi.le)
+      _ = b * ‖y‖ := by
+        field_simp [hi.ne']
+  have hOrthPow : ∀ (m : ℕ) (y : E), y ∈ (ℂ ∙ ω)ᗮ → ‖(M ^ m) y‖ ≤ b ^ m * ‖y‖ := by
+    intro m
+    induction m with
+    | zero =>
+      intro y _
+      simp
+    | succ m ih =>
+      intro y hy
+      rw [pow_succ', mul_apply_eq_comp, pow_succ']
+      have hMy : (M ^ m) y ∈ (ℂ ∙ ω)ᗮ := by
+        clear ih
+        induction m with
+        | zero => simpa using hy
+        | succ m ihm =>
+          rw [pow_succ', mul_apply_eq_comp]
+          exact hOrthInv _ ihm
+      calc
+        ‖M ((M ^ m) y)‖ ≤ b * ‖(M ^ m) y‖ := hOrthNorm _ hMy
+        _ ≤ b * (b ^ m * ‖y‖) := mul_le_mul_of_nonneg_left (ih y hy) hb.1
+        _ = b * b ^ m * ‖y‖ := by rw [mul_assoc]
+  have hMP : ∀ m : ℕ, (M ^ m) ω = ω := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [pow_succ', mul_apply_eq_comp, ih]
+      dsimp only [M]
+      rw [smul_apply, hω, smul_smul, inv_mul_cancel₀ htopC, one_smul]
+  refine ContinuousLinearMap.opNorm_le_bound _ (pow_nonneg hb.1 n) fun x => ?_
+  have hPxMem : P x ∈ (ℂ ∙ ω) := (ℂ ∙ ω).starProjection_apply_mem x
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hPxMem
+  have hMPx : (M ^ n) (P x) = P x := by
+    rw [← hc, map_smul, hMP n]
+  have hSubOrth : x - P x ∈ (ℂ ∙ ω)ᗮ := Submodule.sub_starProjection_mem_orthogonal x
+  have hDiff : ((M ^ n) - P) x = (M ^ n) (x - P x) := by
+    simp only [sub_apply, map_sub, hMPx]
+  have hNormSub : ‖x - P x‖ ≤ ‖x‖ := by
+    have hEq : x - P x = (ℂ ∙ ω)ᗮ.starProjection x := by
+      have hSum := Submodule.starProjection_add_starProjection_orthogonal (K := (ℂ ∙ ω)) x
+      exact (eq_sub_of_add_eq' hSum).symm
+    rw [hEq]
+    exact Submodule.norm_starProjection_apply_le _ x
+  rw [hDiff]
+  exact (hOrthPow n (x - P x) hSubOrth).trans
+    (mul_le_mul_of_nonneg_left hNormSub (pow_nonneg hb.1 n))
+
+/-- The operator norm of the physical Wilson transfer equals the top
+eigenvalue selected by `WilsonThermal.exists_wilson_vacuum`. -/
+theorem opNorm_spatialPhysicalWilsonTransfer_eq_top {β : ℝ} (hβ : 0 ≤ β) :
+    ‖A β‖ = (WilsonThermal.transfer N S hβ).value
+      (WilsonThermal.exists_wilson_vacuum N S hβ).choose := by
+  obtain ⟨hi, htop, _⟩ := (WilsonThermal.exists_wilson_vacuum N S hβ).choose_spec
+  rw [← WilsonThermal.op_eq N S hβ]
+  exact thermalTransfer_opNorm_eq_top (WilsonThermal.transfer N S hβ)
+    (WilsonThermal.exists_wilson_vacuum N S hβ).choose hi htop
 
 /-- At fixed finite spatial volume the physical Wilson transfer has a
 simple strictly positive top eigenstate. The phase is chosen by its real,
@@ -403,196 +468,96 @@ theorem exists_unique_positive_Wilson_ground {β : ℝ} (hβ : 0 ≤ β) :
       ‖ω‖ = 1 ∧ ω.1 = sliceToLp (realSlice r) ∧ (∀ U, 0 < r U) ∧
       A β ω = (‖A β‖ : ℂ) • ω ∧
       ∀ w : H, A β w = (‖A β‖ : ℂ) • w → ∃ z : ℂ, w = z • ω := by
-  let top := ‖A β‖
-  have hNZ := spatialPhysicalWilsonTransfer_ne_zero (S := S) (N := N) hβ
-  have htop : 0 < top := by
-    change 0 < ‖A β‖
-    exact (norm_pos_iff (a := (A β : H →L[ℂ] H))).mpr hNZ
-  have htopC : (top : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr htop.ne'
-  obtain ⟨v, hv0, hv⟩ := exists_eigenvector_opNorm_of_positive_compact (A β)
-    (spatialPhysicalWilsonTransfer_positive hβ) (spatialPhysicalWilsonTransfer_compact hβ) hNZ
-  obtain ⟨f, hfInv, hfLp, hfEig⟩ := representative_of_physical_eigenvalue β htopC v hv
+  obtain ⟨i, hi, htop, hrest⟩ := WilsonThermal.exists_wilson_vacuum N S hβ
+  have hop : (WilsonThermal.transfer N S hβ).op = A β := WilsonThermal.op_eq N S hβ
+  have hNormEq : ‖A β‖ = (WilsonThermal.transfer N S hβ).value i := by
+    rw [← hop]
+    exact thermalTransfer_opNorm_eq_top (WilsonThermal.transfer N S hβ) i hi htop
+  have htopPos : 0 < ‖A β‖ := hNormEq.symm ▸ hi
+  have htopC : (‖A β‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr htopPos.ne'
+  have hb := WilsonThermal.hopfRatio_mem S hβ
+  have hvEig : A β ((WilsonThermal.transfer N S hβ).basis i) =
+      (‖A β‖ : ℂ) • (WilsonThermal.transfer N S hβ).basis i := by
+    rw [hNormEq, ← hop]
+    exact (WilsonThermal.transfer N S hβ).eigen i
+  have hv0 : (WilsonThermal.transfer N S hβ).basis i ≠ 0 := by
+    intro h0
+    have h1 := (WilsonThermal.transfer N S hβ).basis.orthonormal.1 i
+    rw [h0, norm_zero] at h1
+    norm_num at h1
+  obtain ⟨f, hfInv, hfLp, hfEig⟩ :=
+    representative_of_physical_eigenvalue β htopC ((WilsonThermal.transfer N S hβ).basis i) hvEig
   have hf0 : f ≠ 0 := by
     intro hz
     apply hv0
     apply Subtype.ext
     simpa [hz] using hfLp.symm
   obtain ⟨r, hrpos, hrInv, hrEig⟩ :=
-    positive_modulus_ground hβ htop rfl f hf0 hfInv hfEig
+    positive_modulus_ground hβ htopPos rfl f hf0 hfInv hfEig
   let v₀ : H := ⟨sliceToLp (realSlice r),
     sliceToLp_mem_gaugeFixed_of_invariant _ fun g U => congrArg Complex.ofReal (hrInv g U)⟩
-  have hv₀ : A β v₀ = (top : ℂ) • v₀ := by
+  have hv₀ : A β v₀ = (‖A β‖ : ℂ) • v₀ := by
     apply Subtype.ext
-    change (A β v₀).1 = (top : ℂ) • sliceToLp (realSlice r)
+    change (A β v₀).1 = (‖A β‖ : ℂ) • sliceToLp (realSlice r)
     rw [transferRepresentative_toLp]
     change sliceToLp (transferRepresentative β (sliceToLp (realSlice r))) = _
     rw [hrEig, map_smul]
   have hv₀ne : v₀ ≠ 0 := by
     intro hz
-    have hL : sliceToLp (realSlice r) = sliceToLp (0 : C(Cfg, ℂ)) := by
-      have h : v₀.1 = (0 : L²) := congrArg (fun v : H => v.1) hz
-      change sliceToLp (realSlice r) = 0 at h
-      rw [map_zero]
-      exact h
-    have h : (r (1 : Cfg) : ℂ) = 0 :=
-      congrArg (fun f : C(Cfg, ℂ) => f (1 : Cfg)) (sliceToLp_inj hL)
-    exact (Complex.ofReal_ne_zero.mpr (hrpos (1 : Cfg)).ne') h
-  let c := ‖v₀‖
-  have hc : 0 < c := by
-    change 0 < ‖v₀‖
-    exact norm_pos_iff.mpr hv₀ne
-  have hcC : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
-  let ω : H := (c : ℂ)⁻¹ • v₀
-  let p : C(Cfg, ℝ) := c⁻¹ • r
-  refine ⟨ω,p,?_,?_,?_,?_,?_⟩
-  · dsimp only [ω]
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hc.le, inv_mul_cancel₀ hc.ne']
-  · have he : realSlice p = (c : ℂ)⁻¹ • realSlice r := by
-      apply ContinuousMap.ext
-      intro U
-      change ((c⁻¹ * r U : ℝ) : ℂ) = (c : ℂ)⁻¹ * (r U : ℂ)
-      rw [Complex.ofReal_mul, Complex.ofReal_inv]
-    rw [he, map_smul]
+    have h0 : realSlice r = 0 := sliceToLp_inj (congrArg Subtype.val hz)
+    have hU : r (fun _ => 1) = 0 := by
+      have hc := congrFun (congrArg DFunLike.coe h0) (fun _ => 1)
+      exact Complex.ofReal_eq_zero.mp hc
+    exact (hrpos (fun _ => 1)).ne' hU
+  let c : ℝ := ‖v₀‖⁻¹
+  have hc : 0 < c := inv_pos.mpr (norm_pos_iff.mpr hv₀ne)
+  let ω : H := (c : ℂ) • v₀
+  let r' : C(Cfg, ℝ) := c • r
+  have hωNorm : ‖ω‖ = 1 := by
+    dsimp only [ω, c]
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg v₀)),
+      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv₀ne)]
+  have hωRep : ω.1 = sliceToLp (realSlice r') := by
+    have hreal : realSlice r' = (c : ℂ) • realSlice r := by
+      ext U
+      change ((c * r U : ℝ) : ℂ) = (c : ℂ) * (r U : ℂ)
+      exact Complex.ofReal_mul c (r U)
+    rw [hreal, map_smul]
     rfl
-  · intro U
-    change 0 < c⁻¹ * r U
-    exact mul_pos (inv_pos.mpr hc) (hrpos U)
-  · change A β ((c : ℂ)⁻¹ • v₀) = (top : ℂ) • ((c : ℂ)⁻¹ • v₀)
-    rw [map_smul, hv₀, smul_smul, smul_smul, mul_comm]
-  · intro w hw
-    obtain ⟨g, _, hgLp, hgEig⟩ := representative_of_physical_eigenvalue β htopC w hw
-    obtain ⟨z, hz⟩ := groundLine_of_continuous_eigen hβ r hrpos hrEig g hgEig
-    have hwz : w = z • v₀ := by
-      apply Subtype.ext
-      change w.1 = z • sliceToLp (realSlice r)
-      rw [← hgLp, hz, map_smul]
-    refine ⟨z * (c : ℂ), ?_⟩
-    change w = (z * (c : ℂ)) • ((c : ℂ)⁻¹ • v₀)
-    rw [hwz, smul_smul, mul_assoc, mul_inv_cancel₀ hcC, mul_one]
+  have hr'pos (U : Cfg) : 0 < r' U := mul_pos hc (hrpos U)
+  have hωEig : A β ω = (‖A β‖ : ℂ) • ω := by
+    dsimp only [ω]
+    rw [map_smul, hv₀, smul_comm]
+  have hω0 : ω ≠ 0 := fun h0 => by rw [h0, norm_zero] at hωNorm; norm_num at hωNorm
+  refine ⟨ω, r', hωNorm, hωRep, hr'pos, hωEig, fun w hw => ?_⟩
+  clear_value ω
+  have hωT : (WilsonThermal.transfer N S hβ).op ω =
+      ((WilsonThermal.transfer N S hβ).value i : ℂ) • ω := by
+    rw [hop, ← hNormEq]; exact hωEig
+  have hwT : (WilsonThermal.transfer N S hβ).op w =
+      ((WilsonThermal.transfer N S hβ).value i : ℂ) • w := by
+    rw [hop, ← hNormEq]; exact hw
+  exact thermalTransfer_eigen_collinear (WilsonThermal.transfer N S hβ) i hi hb hrest hω0 hωT hwT
 
-private theorem compactPositive_gap_on_orthogonal {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (T : E →L[ℂ] E) (hP : T.IsPositive) (hC : IsCompactOperator T)
-    (htop : 0 < ‖T‖) (ω : E) (hUnit : ‖ω‖ = 1) (hω : T ω = (‖T‖ : ℂ) • ω)
-    (hLine : ∀ v, T v = (‖T‖ : ℂ) • v → ∃ z : ℂ, v = z • ω) :
-    ∃ c : ℝ, 0 ≤ c ∧ c < ‖T‖ ∧ ∀ v, ⟪ω,v⟫_ℂ = 0 → ‖T v‖ ≤ c * ‖v‖ := by
-  let W : Submodule ℂ E := (ℂ ∙ ω)ᗮ
-  let R : W →L[ℂ] W := W.orthogonalProjectionOnto.comp (T.comp W.subtypeL)
-  have hMem (v : W) : T v.1 ∈ W := by
-    have hv := Submodule.mem_orthogonal_singleton_iff_inner_right.mp v.2
-    apply Submodule.mem_orthogonal_singleton_iff_inner_right.mpr
-    calc
-      _ = ⟪T ω,v.1⟫_ℂ := (hP.isSymmetric ω v.1).symm
-      _ = 0 := by rw [hω, inner_smul_left, hv, mul_zero]
-  have hR (v : W) : (R v).1 = T v.1 :=
-    W.starProjection_eq_self_iff.mpr (hMem v)
-  have hPos : R.IsPositive := hP.orthogonalProjectionOnto_comp W
-  have hComp : IsCompactOperator R :=
-    (hC.comp_clm W.subtypeL).clm_comp W.orthogonalProjectionOnto
-  have hLe : ‖R‖ ≤ ‖T‖ := by
-    apply R.opNorm_le_bound (norm_nonneg T)
-    intro v
-    change ‖(R v).1‖ ≤ ‖T‖ * ‖v.1‖
-    rw [hR v]
-    exact T.le_opNorm v.1
-  have hLt : ‖R‖ < ‖T‖ := by
-    refine lt_of_le_of_ne hLe fun he => ?_
-    have hRn : R ≠ 0 := (norm_pos_iff (a := R)).mp (he ▸ htop)
-    obtain ⟨u, hu0, hu⟩ := exists_eigenvector_opNorm_of_positive_compact R hPos hComp hRn
-    rw [he] at hu
-    have hw : T u.1 = (‖T‖ : ℂ) • u.1 :=
-      (hR u).symm.trans (congrArg (fun x : W => x.1) hu)
-    obtain ⟨z, hz⟩ := hLine u.1 hw
-    have hOrth := Submodule.mem_orthogonal_singleton_iff_inner_right.mp u.2
-    have hSelf : ⟪ω,ω⟫_ℂ = 1 := (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ω).trans (by
-      rw [hUnit]; norm_num)
-    rw [hz, inner_smul_right, hSelf, mul_one] at hOrth
-    apply hu0
-    apply Subtype.ext
-    change u.1 = 0
-    rw [hz,hOrth,zero_smul]
-  refine ⟨‖R‖, norm_nonneg R, hLt, fun v hv => ?_⟩
-  let u : W := ⟨v, Submodule.mem_orthogonal_singleton_iff_inner_right.mpr hv⟩
-  have h := R.le_opNorm u
-  change ‖(R u).1‖ ≤ ‖R‖ * ‖v‖ at h
-  rwa [hR u] at h
-
-open Filter
-open scoped Topology
-
-private theorem normalizedPowers_tendsto_groundProjection {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (T : E →L[ℂ] E) (hP : T.IsPositive) (hC : IsCompactOperator T)
-    (htop : 0 < ‖T‖) (ω : E) (hUnit : ‖ω‖ = 1) (hω : T ω = (‖T‖ : ℂ) • ω)
-    (hLine : ∀ v, T v = (‖T‖ : ℂ) • v → ∃ z : ℂ, v = z • ω) :
-    Tendsto (fun n : ℕ => (((‖T‖ : ℂ)⁻¹) • T) ^ n) atTop
-      (𝓝 (ℂ ∙ ω).starProjection) := by
-  let M : E →L[ℂ] E := ((‖T‖ : ℂ)⁻¹) • T
-  let P : E →L[ℂ] E := (ℂ ∙ ω).starProjection
-  let Z := M - P
-  have ht : (‖T‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr htop.ne'
-  have hMp (x : E) : M (P x) = P x := by
-    change (‖T‖ : ℂ)⁻¹ • T ((ℂ ∙ ω).starProjection x) = (ℂ ∙ ω).starProjection x
-    rw [Submodule.starProjection_unit_singleton ℂ hUnit, map_smul, hω]
-    simp only [smul_smul]
-    have h : (‖T‖ : ℂ)⁻¹ * (⟪ω, x⟫_ℂ * (‖T‖ : ℂ)) = ⟪ω,x⟫_ℂ := by
-      field_simp
-    rw [h]
-  have hPm (x : E) : P (M x) = P x := by
-    have hTx : ⟪ω,T x⟫_ℂ = (‖T‖ : ℂ) * ⟪ω,x⟫_ℂ := by
-      calc
-        _ = ⟪T ω,x⟫_ℂ := (hP.isSymmetric ω x).symm
-        _ = _ := by
-          have he : starRingEnd ℂ (‖T‖ : ℂ) = (‖T‖ : ℂ) := Complex.conj_ofReal ‖T‖
-          rw [hω, inner_smul_left, he]
-    change (ℂ ∙ ω).starProjection ((‖T‖ : ℂ)⁻¹ • T x) = (ℂ ∙ ω).starProjection x
-    rw [Submodule.starProjection_unit_singleton ℂ hUnit, Submodule.starProjection_unit_singleton ℂ hUnit,
-      inner_smul_right, hTx, ← mul_assoc, inv_mul_cancel₀ ht, one_mul]
-  have hMP : M * P = P := ContinuousLinearMap.ext hMp
-  have hPM : P * M = P := ContinuousLinearMap.ext hPm
-  have hPP : P * P = P := (ℂ ∙ ω).isIdempotentElem_starProjection
-  have hPZ : P * Z = 0 := by dsimp [Z]; rw [mul_sub,hPM,hPP,sub_self]
-  have hZP : Z * P = 0 := by dsimp [Z]; rw [sub_mul,hMP,hPP,sub_self]
-  have hDec : M = P + Z := by dsimp [Z]; abel
-  obtain ⟨c, hc, hcLt, hCnorm⟩ := compactPositive_gap_on_orthogonal T hP hC htop ω hUnit hω hLine
-  have hNormZ : ‖Z‖ ≤ c / ‖T‖ := by
-    apply Z.opNorm_le_bound (div_nonneg hc htop.le)
-    intro x
-    let y := (ℂ ∙ ω)ᗮ.starProjection x
-    have hym : y ∈ (ℂ ∙ ω)ᗮ := ((ℂ ∙ ω)ᗮ.orthogonalProjectionOnto x).2
-    have hyn : ‖y‖ ≤ ‖x‖ := (ℂ ∙ ω)ᗮ.norm_starProjection_apply_le x
-    have hQx : Z x = M y := by
-      dsimp only [y]
-      rw [Submodule.starProjection_orthogonal_val, map_sub, hMp]
-      rfl
-    have ha : ‖T y‖ ≤ c * ‖x‖ :=
-      (hCnorm y (Submodule.mem_orthogonal_singleton_iff_inner_right.mp hym)).trans
-        (mul_le_mul_of_nonneg_left hyn hc)
-    calc
-      _ = ‖T‖⁻¹ * ‖T y‖ := by
-        rw [hQx]
-        change ‖(‖T‖ : ℂ)⁻¹ • T y‖ = _
-        rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg htop.le]
-      _ ≤ ‖T‖⁻¹ * (c * ‖x‖) := mul_le_mul_of_nonneg_left ha (inv_nonneg.mpr htop.le)
-      _ = (c / ‖T‖) * ‖x‖ := by rw [div_eq_mul_inv]; ring
-  have hNormLt : ‖Z‖ < 1 := hNormZ.trans_lt ((div_lt_iff₀ htop).mpr (by simpa using hcLt))
-  have hPow (n : ℕ) : M ^ (n + 1) = P + Z ^ (n + 1) := by
-    induction n with
-    | zero => simpa only [Nat.zero_add, pow_one] using hDec
-    | succ n ih =>
-      have hcross : Z ^ (n + 1) * P = 0 := by rw [pow_succ, mul_assoc, hZP, mul_zero]
-      calc
-        _ = (P + Z ^ (n + 1)) * (P + Z) := by nth_rewrite 1 [pow_succ]; rw [ih, hDec]
-        _ = _ := by rw [add_mul, mul_add P, mul_add (Z ^ (n + 1)), hPP, hPZ, hcross,
-            add_zero, zero_add, ← pow_succ]
-  have hev : (fun n : ℕ => M ^ n) =ᶠ[atTop] fun n => P + Z ^ n :=
-    eventually_atTop.mpr ⟨1, fun n hn => by
-      obtain ⟨k,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-      exact hPow k⟩
-  have hz' := tendsto_pow_atTop_nhds_zero_of_norm_lt_one hNormLt
-  have hp' : Tendsto (fun n : ℕ => P + Z ^ n) atTop (𝓝 P) := by
-    simpa only [add_zero] using tendsto_const_nhds.add hz'
-  exact hp'.congr' hev.symm
+/-- Quantitative geometric operator-norm convergence of normalized
+physical Wilson transfer powers to the rank-one vacuum projection,
+with the explicit `WilsonThermal.hopfRatio` rate `tanh(β * |E_spatial|)`. -/
+theorem opNorm_normalizedTransfer_sub_groundProjection_le {β : ℝ} (hβ : 0 ≤ β)
+    (ω : H) (hNorm : ‖ω‖ = 1) (hω : A β ω = (‖A β‖ : ℂ) • ω) (n : ℕ) :
+    ‖(((‖A β‖ : ℂ)⁻¹) • A β) ^ n - (ℂ ∙ ω).starProjection‖ ≤
+      WilsonThermal.hopfRatio S β ^ n := by
+  obtain ⟨i, hi, htop, hrest⟩ := WilsonThermal.exists_wilson_vacuum N S hβ
+  have hop : (WilsonThermal.transfer N S hβ).op = A β := WilsonThermal.op_eq N S hβ
+  have hNormEq : ‖A β‖ = (WilsonThermal.transfer N S hβ).value i := by
+    rw [← hop]
+    exact thermalTransfer_opNorm_eq_top (WilsonThermal.transfer N S hβ) i hi htop
+  have hωT : (WilsonThermal.transfer N S hβ).op ω =
+      ((WilsonThermal.transfer N S hβ).value i : ℂ) • ω := by
+    rw [hop, ← hNormEq]
+    exact hω
+  have hRes := thermalTransfer_opNorm_sub_groundProjection_le
+    (WilsonThermal.transfer N S hβ) i hi (WilsonThermal.hopfRatio_mem S hβ) hrest ω hNorm hωT n
+  simpa only [hop, ← hNormEq] using hRes
 
 /-- The strictly positive continuous Wilson vacuum and the operator-norm
 limit use the same unit physical eigenvector and the same normalization. -/
@@ -602,27 +567,13 @@ theorem exists_Wilson_positive_ground_operatorNorm_limit {β : ℝ} (hβ : 0 ≤
       A β ω = (‖A β‖ : ℂ) • ω ∧
       Tendsto (fun n : ℕ => (((‖A β‖ : ℂ)⁻¹) • A β) ^ n) atTop
         (𝓝 (ℂ ∙ ω).starProjection) := by
-  obtain ⟨ω,r,hNorm,hRep,hr,hEv,hLine⟩ :=
-    exists_unique_positive_Wilson_ground (S := S) (N := N) hβ
-  have htop : 0 < ‖A β‖ :=
-    (norm_pos_iff (a := (A β : H →L[ℂ] H))).mpr (spatialPhysicalWilsonTransfer_ne_zero hβ)
-  exact ⟨ω, r, hNorm, hRep, hr, hEv, normalizedPowers_tendsto_groundProjection (A β)
-    (spatialPhysicalWilsonTransfer_positive hβ) (spatialPhysicalWilsonTransfer_compact hβ)
-    htop ω hNorm hEv hLine⟩
-
-/-- Normalized powers approach the true finite-volume one-dimensional
-vacuum projection in operator norm. The spatial torus and coupling are
-fixed throughout this limit. -/
-theorem exists_Wilson_ground_operatorNorm_limit {β : ℝ} (hβ : 0 ≤ β) :
-    ∃ ω : H, ‖ω‖ = 1 ∧ A β ω = (‖A β‖ : ℂ) • ω ∧
-      Tendsto (fun n : ℕ => (((‖A β‖ : ℂ)⁻¹) • A β) ^ n) atTop
-        (𝓝 (ℂ ∙ ω).starProjection) := by
-  obtain ⟨ω,_,hNorm,_,_,hEv,hLine⟩ := exists_unique_positive_Wilson_ground (S := S) (N := N) hβ
-  have htop : 0 < ‖A β‖ :=
-    (norm_pos_iff (a := (A β : H →L[ℂ] H))).mpr (spatialPhysicalWilsonTransfer_ne_zero hβ)
-  exact ⟨ω, hNorm, hEv, normalizedPowers_tendsto_groundProjection (A β)
-    (spatialPhysicalWilsonTransfer_positive hβ) (spatialPhysicalWilsonTransfer_compact hβ)
-    htop ω hNorm hEv hLine⟩
+  obtain ⟨ω, r, hNorm, hRep, hrpos, hω, _⟩ := exists_unique_positive_Wilson_ground (S := S) (N := N) hβ
+  refine ⟨ω, r, hNorm, hRep, hrpos, hω, ?_⟩
+  have hb := WilsonThermal.hopfRatio_mem S hβ
+  exact (@tendsto_iff_norm_sub_tendsto_zero ℕ (H →L[ℂ] H) _ _ _ _).mpr <|
+    squeeze_zero (fun _ => @norm_nonneg (H →L[ℂ] H) _ _)
+      (opNorm_normalizedTransfer_sub_groundProjection_le hβ ω hNorm hω)
+      (tendsto_pow_atTop_nhds_zero_of_lt_one hb.1 hb.2)
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer.FixedSpatialVacuum

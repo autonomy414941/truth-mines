@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonFiniteSpatialVacuum
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import Mathlib.Probability.Kernel.Composition.WithDensity
 
 /-!
@@ -53,22 +54,23 @@ theorem reverse_WilsonSlab (β : ℝ) (U V : Cfg) (W : Gg) :
       (rawWilsonSlabKernel_gaugeBoth β W⁻¹ (sliceGauge W V) U).symm
     _ = _ := by rw [h]
 
+private theorem vertexHaar_measurePreserving_inverse :
+    MeasurePreserving (MeasurableEquiv.inv Gg) νg νg := by
+  change MeasurePreserving (fun (g : Gg) i => (g i)⁻¹) νg νg
+  refine measurePreserving_pi
+    (μ := fun _ : Site4D (sliceLengths S) => sunHaar N)
+    (ν := fun _ : Site4D (sliceLengths S) => sunHaar N)
+    (f := fun (_ : Site4D (sliceLengths S)) (g : SUN N) => g⁻¹) fun _ => ?_
+  exact Measure.measurePreserving_inv (sunHaar N)
+
 theorem vacuumKernel_swap (β : ℝ) (U V : Cfg) :
     vacuumKernel β (U,V) = vacuumKernel β (V,U) := by
   rw [vacuumKernel_eq_ofReal_slab, vacuumKernel_eq_ofReal_slab]
   apply congrArg Complex.ofReal
-  let E := MeasurableEquiv.inv Gg
-  have hInv : MeasurePreserving E νg νg := by
-    change MeasurePreserving (fun (g : Gg) i => (g i)⁻¹) νg νg
-    refine measurePreserving_pi
-      (μ := fun _ : Site4D (sliceLengths S) => sunHaar N)
-      (ν := fun _ : Site4D (sliceLengths S) => sunHaar N)
-      (f := fun (_ : Site4D (sliceLengths S)) (g : SUN N) => g⁻¹) fun _ => ?_
-    exact Measure.measurePreserving_inv (sunHaar N)
   calc
     _ = ∫ W : Gg, slabWilsonWeight β V U W⁻¹ ∂νg :=
       integral_congr_ae (Filter.Eventually.of_forall fun W => reverse_WilsonSlab β U V W)
-    _ = _ := hInv.integral_comp' (slabWilsonWeight β V U)
+    _ = _ := vertexHaar_measurePreserving_inverse.integral_comp' (slabWilsonWeight β V U)
 
 /-- Joint continuity of the original, unaveraged marked Wilson slab weight. -/
 theorem continuous_unaveragedSlab (β : ℝ) :
@@ -100,7 +102,9 @@ configuration and its temporal vertex links. -/
 def vacuumSlabDensity (β top : ℝ) (r : C(Cfg, ℝ)) (U : Cfg) (z : Cfg × Gg) : ℝ :=
   slabWilsonWeight β U z.1 z.2 * r z.1 / (top * r U)
 
-private theorem continuous_vacuumSlabDensity (β top : ℝ) (r : C(Cfg, ℝ))
+/-- The real vacuum slab density is jointly continuous in the current slice
+and next slice-mark pair. -/
+theorem continuous_vacuumSlabDensity (β top : ℝ) (r : C(Cfg, ℝ))
     (htop : 0 < top) (hr : ∀ U, 0 < r U) :
     Continuous (fun p : Cfg × (Cfg × Gg) => vacuumSlabDensity β top r p.1 p.2) :=
   ((continuous_unaveragedSlab β).mul (r.continuous.comp continuous_snd.fst)).div
@@ -123,8 +127,20 @@ theorem integral_originalSlab_mul_ground (β : ℝ) (r : C(Cfg, ℝ)) (U : Cfg) 
 
 /-- The original temporal-link Haar distribution tilted by the physical
 vacuum density is a genuine Markov kernel on the fixed spatial torus. -/
-@[no_expose] def vacuumSlabKernel (β top : ℝ) (r : C(Cfg, ℝ)) : Kernel Cfg (Cfg × Gg) :=
+def vacuumSlabKernel (β top : ℝ) (r : C(Cfg, ℝ)) : Kernel Cfg (Cfg × Gg) :=
   (Kernel.const Cfg (Measure.prod μs νg)).withDensity fun U z => ENNReal.ofReal (vacuumSlabDensity β top r U z)
+
+/-- Explicit density characterization of the one-slab Markov kernel at
+every starting spatial slice. -/
+theorem vacuumSlabKernel_apply (β top : ℝ) (r : C(Cfg, ℝ))
+    (htop : 0 < top) (hr : ∀ U, 0 < r U) (U : Cfg) :
+    vacuumSlabKernel β top r U =
+      (Measure.prod μs νg).withDensity (fun z => ENNReal.ofReal (vacuumSlabDensity β top r U z)) := by
+  have hMeas : Measurable (Function.uncurry (fun U z =>
+      ENNReal.ofReal (vacuumSlabDensity β top r U z))) :=
+    (ENNReal.continuous_ofReal.comp (continuous_vacuumSlabDensity β top r htop hr)).measurable
+  unfold vacuumSlabKernel
+  rw [ProbabilityTheory.Kernel.withDensity_apply _ hMeas, ProbabilityTheory.Kernel.const_apply]
 
 private theorem normalized_density_isMarkovKernel {X Y : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] (ρ : Measure Y) [IsFiniteMeasure ρ]
@@ -188,15 +204,6 @@ theorem vacuumSpatialMeasure_isProbability (ω : H) (r : C(Cfg, ℝ))
     ← ofReal_integral_eq_lintegral_ofReal hI (Filter.Eventually.of_forall fun U => sq_nonneg (r U)),
     hMass, ENNReal.ofReal_one]
 
-private theorem vertexHaar_measurePreserving_inverse :
-    MeasurePreserving (MeasurableEquiv.inv Gg) νg νg := by
-  change MeasurePreserving (fun (g : Gg) i => (g i)⁻¹) νg νg
-  refine measurePreserving_pi
-    (μ := fun _ : Site4D (sliceLengths S) => sunHaar N)
-    (ν := fun _ : Site4D (sliceLengths S) => sunHaar N)
-    (f := fun (_ : Site4D (sliceLengths S)) (g : SUN N) => g⁻¹) fun _ => ?_
-  exact Measure.measurePreserving_inv (sunHaar N)
-
 local notation "Triple" => (Cfg × (Cfg × Gg))
 local notation "ρref" => (Measure.prod μs (Measure.prod μs νg))
 
@@ -216,25 +223,12 @@ private theorem reverseWilsonEdge_measurePreserving :
       (Measure.prod μs μs) (Measure.prod μs μs) := Measure.measurePreserving_swap
   h.symm.trans ((hS.prod vertexHaar_measurePreserving_inverse).trans h)
 
-private theorem preserves_density_of_preserves {X : Type*} [MeasurableSpace X]
-    {ρ : Measure X} (e : X ≃ᵐ X) (he : MeasurePreserving e ρ ρ) (f : X → ℝ≥0∞)
-    (hf : ∀ x, f (e x) = f x) : MeasurePreserving e (ρ.withDensity f) (ρ.withDensity f) := by
-  refine ⟨e.measurable, ?_⟩
-  ext s hs
-  rw [Measure.map_apply e.measurable hs, withDensity_apply _ (e.measurable hs),
-    withDensity_apply _ hs, ← lintegral_indicator (e.measurable hs), ← lintegral_indicator hs]
-  refine Eq.trans ?_ (he.lintegral_comp_emb e.measurableEmbedding (s.indicator f))
-  apply lintegral_congr
-  intro x
-  by_cases hx : e x ∈ s
-  · simp [hx, Set.indicator_of_mem, hf x]
-  · simp [hx, Set.indicator_of_notMem]
-
 /-- The one-edge joint law with the spatial vacuum law as input. -/
-@[no_expose] def vacuumWilsonEdgeLaw (β top : ℝ) (r : C(Cfg, ℝ)) : Measure Triple :=
+def vacuumWilsonEdgeLaw (β top : ℝ) (r : C(Cfg, ℝ)) : Measure Triple :=
   (vacuumSpatialMeasure r).compProd (vacuumSlabKernel β top r)
 
-private theorem vacuumWilsonEdgeLaw_density {β : ℝ} (hβ : 0 ≤ β)
+/-- Explicit Haar-density characterization of the stationary one-edge Wilson law. -/
+theorem vacuumWilsonEdgeLaw_density {β : ℝ} (hβ : 0 ≤ β)
     (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U) (hRep : ω.1 = sliceToLp (realSlice r))
     (hω : A β ω = (‖A β‖ : ℂ) • ω) :
     vacuumWilsonEdgeLaw β ‖A β‖ r = Measure.withDensity ρref (fun z =>
@@ -268,11 +262,19 @@ theorem vacuumWilsonEdgeLaw_reversible {β : ℝ} (hβ : 0 ≤ β)
     MeasurePreserving (reverseWilsonEdge (S := S) (N := N))
       (vacuumWilsonEdgeLaw β ‖A β‖ r) (vacuumWilsonEdgeLaw β ‖A β‖ r) := by
   rw [vacuumWilsonEdgeLaw_density hβ ω r hr hRep hω]
-  apply preserves_density_of_preserves _ reverseWilsonEdge_measurePreserving
-  intro z
-  rw [reverseWilsonEdge_apply]
-  congr 1
-  rw [← reverse_WilsonSlab β z.1 z.2.1 z.2.2, mul_comm (r z.2.1) (r z.1)]
+  let d : Triple → ℝ≥0∞ := fun z =>
+    ENNReal.ofReal (r z.1 * r z.2.1 * slabWilsonWeight β z.1 z.2.1 z.2.2 / ‖A β‖)
+  have hd : Measurable d :=
+    (ENNReal.continuous_ofReal.comp
+      ((((r.continuous.comp continuous_fst).mul (r.continuous.comp continuous_snd.fst)).mul
+        (continuous_unaveragedSlab β)).div_const _)).measurable
+  have hInv : d ∘ reverseWilsonEdge (S := S) (N := N) = d := by
+    funext z
+    change ENNReal.ofReal (r z.2.1 * r z.1 * slabWilsonWeight β z.2.1 z.1 z.2.2⁻¹ / ‖A β‖) = _
+    congr 1
+    rw [← reverse_WilsonSlab β z.1 z.2.1 z.2.2, mul_comm (r z.2.1) (r z.1)]
+  simpa only [hInv] using
+    measurePreserving_withDensity_pullback (reverseWilsonEdge_measurePreserving (S := S) (N := N)) hd
 
 /-- In the reversible joint law, the outgoing spatial field has exactly
 the original vacuum marginal. -/

@@ -108,50 +108,6 @@ private theorem hasSum_diagonal_of_rankOne {I : Type v} {J : Type w}
       (∑' i, (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ) :=
   hasSum_diagonal_of_pairedRankOne a v v ha hm hm T S hT b
 
-omit [CompleteSpace H] in
-set_option maxHeartbeats 950000 in
-/-- Fixing an absolutely summable positive rank-one transfer gives a
-bounded linear trace functional on the bounded prefix operator. Its value
-is the actual summable physical diagonal in any Hilbert basis. -/
-theorem exists_continuous_diagonalTrace_of_rankOne {I : Type v} (a : I → ℝ) (v : I → H)
-    (ha : ∀ i, 0 ≤ a i) (hm : Summable (fun i => a i * ‖v i‖ ^ 2))
-    (T : H →L[ℂ] H) (hT : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T) :
-    ∃ τ : (H →L[ℂ] H) →L[ℂ] ℂ, ∀ (S : H →L[ℂ] H) {J : Type w} (b : HilbertBasis J ℂ H),
-      HasSum (fun j => ⟪b j, S (T (b j))⟫_ℂ) (τ S) := by
-  let ev (x : H) : (H →L[ℂ] H) →L[ℂ] ℂ :=
-    (innerSL ℂ x).comp (ContinuousLinearMap.apply ℂ H x)
-  have hEv (x : H) : ‖ev x‖ ≤ ‖x‖ ^ 2 := by
-    apply (ev x).opNorm_le_bound (sq_nonneg _)
-    intro S
-    change ‖⟪x, S x⟫_ℂ‖ ≤ ‖x‖ ^ 2 * ‖S‖
-    calc
-      _ ≤ ‖x‖ * ‖S x‖ := norm_inner_le_norm x (S x)
-      _ ≤ ‖x‖ * (‖S‖ * ‖x‖) := mul_le_mul_of_nonneg_left (S.le_opNorm x) (norm_nonneg x)
-      _ = _ := by ring
-  let term (i : I) := (a i : ℂ) • ev (v i)
-  have hTerm (i : I) : ‖term i‖ ≤ a i * ‖v i‖ ^ 2 := by
-    apply (term i).opNorm_le_bound (mul_nonneg (ha i) (sq_nonneg _))
-    intro S
-    change ‖(a i : ℂ) * (ev (v i)) S‖ ≤ (a i * ‖v i‖ ^ 2) * ‖S‖
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (ha i)]
-    calc
-      _ ≤ a i * (‖ev (v i)‖ * ‖S‖) := mul_le_mul_of_nonneg_left ((ev (v i)).le_opNorm S) (ha i)
-      _ ≤ a i * (‖v i‖ ^ 2 * ‖S‖) := mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_right (hEv (v i)) (norm_nonneg S)) (ha i)
-      _ = _ := by ring
-  have hSumm : Summable term :=
-    Summable.of_norm (Summable.of_nonneg_of_le (fun i => norm_nonneg (term i)) hTerm hm)
-  let τ := ∑' i, term i
-  refine ⟨τ, fun S J b => ?_⟩
-  let L : ((H →L[ℂ] H) →L[ℂ] ℂ) →L[ℂ] ℂ := ContinuousLinearMap.apply ℂ ℂ S
-  have hEval := (L.hasSum hSumm.hasSum).tsum_eq
-  have he : (∑' i, (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ) = τ S := by
-    simpa only [Function.comp_apply, ContinuousLinearMap.apply_apply,
-      ContinuousLinearMap.comp_apply, smul_apply,
-      innerSL_apply_apply, smul_eq_mul, term, ev, τ, L] using hEval
-  rw [← he]
-  exact hasSum_diagonal_of_rankOne a v ha hm T S hT b
-
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
 

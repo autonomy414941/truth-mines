@@ -558,6 +558,17 @@ integer times at the same fixed spatial extent and coupling. -/
   let _ : ∀ i, NeZero ((Fin.cons (n+2) S : Fin 4 → ℕ) i) := periodicConsLengths_positive S (n+2)
   exact periodicWilsonTimeLaw (S := S) (N := N) β (n+2)
 
+/-- Each term of `periodicMarkedWilsonSequence` is the genuine periodic
+Wilson time-path probability law at temporal extent `n + 2`. -/
+theorem periodicMarkedWilsonSequence_eq (β : ℝ) (n : ℕ)
+    [hL : ∀ i, NeZero ((Fin.cons (n+2) S : Fin 4 → ℕ) i)] :
+    periodicMarkedWilsonSequence (S := S) (N := N) β n =
+      periodicWilsonTimeLaw (S := S) (N := N) β (n+2) := by
+  unfold periodicMarkedWilsonSequence
+  have hInst : periodicConsLengths_positive S (n + 2) = hL := Subsingleton.elim _ _
+  subst hInst
+  rfl
+
 omit [∀ j, NeZero (S j)] in
 private theorem visibleWilsonBlock_eq_timeBlock_zero {k n : ℕ}
     (U : GaugeConfig N (Fin.cons (blockPeriod k n) S)) :
@@ -632,6 +643,17 @@ theorem exists_fixedSpatialWilson_marked_time_limit {β : ℝ} (hβ : 0 ≤ β) 
       A β ω = (‖A β‖ : ℂ) • ω ∧
       Tendsto (periodicMarkedWilsonSequence β) atTop (𝓝 η) ∧
       (∀ a k, (η.map (integerTimeBlock a k)).toMeasure = stationaryMarkedBlockMeasure β ‖A β‖ r k) ∧
+      (∀ a k,
+        (((η.map (integerTimeBlock a k)).toMeasure).compProd
+          ((vacuumSlabKernel β ‖A β‖ r).comap
+            (fun q : VisibleWilsonBlock S N k => q.1 (Fin.last k))
+            ((measurable_pi_apply (Fin.last k)).comp measurable_fst))).map
+          (appendMarkedBlock Cfg Gg k) =
+        (η.map (integerTimeBlock a (k + 1))).toMeasure) ∧
+      (∀ a,
+        ((η.map (integerTimeBlock a 1)).toMeasure).map
+          (fun q : VisibleWilsonBlock S N 1 => (q.1 0, (q.1 1, q.2 0))) =
+        vacuumWilsonEdgeLaw β ‖A β‖ r) ∧
       (∀ a, η.map (markedTimeTranslation a) = η) ∧ η.map markedTimeReversal = η ∧
       (∀ a k (ε : ℝ), 0 < ε →
         ∀ᶠ n in atTop, ∀ B : Set (VisibleWilsonBlock S N k), MeasurableSet B →
@@ -667,7 +689,22 @@ theorem exists_fixedSpatialWilson_marked_time_limit {β : ℝ} (hβ : 0 ≤ β) 
         periodicConsLengths_positive S (n+2)
       exact (periodicWilsonTimeLaw_reversible (S := S) (N := N) β (n+2)).symm
     exact tendsto_nhds_unique h h'
-  refine ⟨ω,r,η,hNorm,hRep,hr,hω,hη,hB,hS,hR,?_⟩
+  have hM (a : ℤ) (k : ℕ) :
+      (((η.map (integerTimeBlock a k)).toMeasure).compProd
+        ((vacuumSlabKernel β ‖A β‖ r).comap
+          (fun q : VisibleWilsonBlock S N k => q.1 (Fin.last k))
+          ((measurable_pi_apply (Fin.last k)).comp measurable_fst))).map
+        (appendMarkedBlock Cfg Gg k) =
+      (η.map (integerTimeBlock a (k + 1))).toMeasure := by
+    rw [hB a k, hB a (k + 1)]
+    exact stationaryMarkedBlock_compProd_vacuumSlabKernel hβ ω r hr hRep hNorm hω k
+  have hE (a : ℤ) :
+      ((η.map (integerTimeBlock a 1)).toMeasure).map
+        (fun q : VisibleWilsonBlock S N 1 => (q.1 0, (q.1 1, q.2 0))) =
+      vacuumWilsonEdgeLaw β ‖A β‖ r := by
+    rw [hB a 1]
+    exact stationaryMarkedBlock_one_map_eq_edgeLaw hβ ω r hr hRep hω
+  refine ⟨ω,r,η,hNorm,hRep,hr,hω,hη,hB,hM,hE,hS,hR,?_⟩
   intro a k ε hε
   rw [hB a k]
   exact periodicMarkedWilsonSequence_totalVariation hβ ω r hr hRep hNorm hω hPowers a k ε hε

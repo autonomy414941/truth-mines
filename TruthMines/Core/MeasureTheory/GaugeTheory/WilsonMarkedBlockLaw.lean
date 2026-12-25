@@ -50,7 +50,7 @@ private theorem measurePreserving_piSnocMeasurableEquiv (μ : Measure X) [SigmaF
       ((Fin (k+2) → X) × (Fin (k+1) → Y)) :=
   reorderFour.trans ((piSnocMeasurableEquiv X (k+1)).prodCongr (piSnocMeasurableEquiv Y k))
 
-private theorem appendMarkedBlock_apply (k : ℕ)
+theorem appendMarkedBlock_apply (k : ℕ)
     (z : ((Fin (k+1) → X) × (Fin k → Y)) × (X × Y)) :
     appendMarkedBlock X Y k z = (Fin.snoc z.1.1 z.2.1, Fin.snoc z.1.2 z.2.2) := by
   unfold appendMarkedBlock
@@ -148,18 +148,6 @@ private theorem stationaryMarkedBlock_zero_isProbability {β : ℝ}
 
 
 
-private theorem map_weighted_precomp {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure X} {ν : Measure Y} {g : X → Y} (hg : MeasurePreserving g μ ν)
-    (d : Y → ℝ≥0∞) (hd : Measurable d) :
-    (μ.withDensity (d ∘ g)).map g = ν.withDensity d := by
-  ext s hs
-  rw [Measure.map_apply hg.measurable hs, withDensity_apply _ (hg.measurable hs),
-    withDensity_apply _ hs, ← lintegral_indicator (hg.measurable hs), ← lintegral_indicator hs]
-  refine Eq.trans ?_ (hg.lintegral_comp (hd.indicator hs))
-  apply lintegral_congr
-  intro x
-  by_cases hx : g x ∈ s <;> simp [hx]
-
 /-- The initial spatial marginal of the marked block law is exactly the
 normalized Haar law tilted by the square of the Wilson vacuum. -/
 theorem stationaryMarkedBlock_zero_map (β top : ℝ) (r : C(Cfg, ℝ)) :
@@ -180,7 +168,7 @@ theorem stationaryMarkedBlock_zero_map (β top : ℝ) (r : C(Cfg, ℝ)) :
   change Measure.map q0 (m.withDensity fun q => ENNReal.ofReal
     (stationaryMarkedBlockDensity β top r 0 q)) = _
   rw [hEq]
-  exact map_weighted_precomp hEval d hd
+  exact (measurePreserving_withDensity_pullback hEval hd).map_eq
 
 section DirectMass
 
@@ -291,7 +279,147 @@ theorem stationaryMarkedBlock_append_density (β top : ℝ) (htop : 0 < top)
   have hEq : densityProduct = d ∘ e := funext hp
   change Measure.map e (m.withDensity densityProduct) = _
   rw [hEq]
-  exact map_weighted_from_equiv e (measurePreserving_appendMarkedBlock μs νg k) d
+  have hd : Measurable d :=
+    (ENNReal.continuous_ofReal.comp
+      (continuous_stationaryMarkedBlockDensity (S := S) (N := N) β top r (k + 1))).measurable
+  exact (measurePreserving_withDensity_pullback
+    (measurePreserving_appendMarkedBlock μs νg k) hd).map_eq
+
+
+private theorem compProd_withDensity_eq_prod_withDensity
+    {α γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
+    (μ : Measure α) [SFinite μ] (ν : Measure γ) [SFinite ν]
+    (f : α → ℝ≥0∞) (hf : Measurable f)
+    (g : α → γ → ℝ≥0∞) (hg : Measurable (Function.uncurry g))
+    (κ : ProbabilityTheory.Kernel α γ) [ProbabilityTheory.IsSFiniteKernel κ]
+    (hκ : ∀ a, κ a = ν.withDensity (g a))
+    [SFinite (μ.withDensity f)] :
+    (μ.withDensity f).compProd κ =
+      (μ.prod ν).withDensity (fun p => f p.1 * g p.1 p.2) := by
+  have hKerEq : κ = (ProbabilityTheory.Kernel.const α ν).withDensity g := by
+    ext a s hs
+    rw [hκ a, ProbabilityTheory.Kernel.withDensity_apply _ hg, ProbabilityTheory.Kernel.const_apply]
+  have : ProbabilityTheory.IsSFiniteKernel ((ProbabilityTheory.Kernel.const α ν).withDensity g) := by
+    rw [← hKerEq]
+    infer_instance
+  rw [hKerEq, Measure.withDensity_compProd_withDensity hf hg, Measure.compProd_const]
+
+private theorem stationaryMarkedBlock_compProd_vacuumSlabKernel_of_top (β top : ℝ) (htop : 0 < top)
+    (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U) (k : ℕ)
+    (hProb : IsProbabilityMeasure (stationaryMarkedBlockMeasure β top r k))
+    (hMarkov : ProbabilityTheory.IsMarkovKernel (vacuumSlabKernel β top r)) :
+    ((stationaryMarkedBlockMeasure β top r k).compProd
+      ((vacuumSlabKernel β top r).comap
+        (fun q : VisibleWilsonBlock S N k => q.1 (Fin.last k))
+        ((measurable_pi_apply (Fin.last k)).comp measurable_fst))).map
+      (appendMarkedBlock Cfg Gg k) =
+      stationaryMarkedBlockMeasure β top r (k + 1) := by
+  have : IsProbabilityMeasure (stationaryMarkedBlockMeasure β top r k) := hProb
+  have : ProbabilityTheory.IsMarkovKernel (vacuumSlabKernel β top r) := hMarkov
+  have hSFinM : SFinite ((visibleWilsonBlockHaar S N k).withDensity
+      (fun q => ENNReal.ofReal (stationaryMarkedBlockDensity β top r k q))) := by
+    change SFinite (stationaryMarkedBlockMeasure β top r k)
+    infer_instance
+  have hLastMeas : Measurable (fun q : VisibleWilsonBlock S N k => q.1 (Fin.last k)) :=
+    (measurable_pi_apply (Fin.last k)).comp measurable_fst
+  have hF : Measurable (fun q : VisibleWilsonBlock S N k =>
+      ENNReal.ofReal (stationaryMarkedBlockDensity β top r k q)) :=
+    (ENNReal.continuous_ofReal.comp
+      (continuous_stationaryMarkedBlockDensity (S := S) (N := N) β top r k)).measurable
+  have hDMeas : Measurable (fun p : Cfg × (Cfg × Gg) => vacuumSlabDensity β top r p.1 p.2) :=
+    (continuous_vacuumSlabDensity (S := S) (N := N) β top r htop hr).measurable
+  have hG : Measurable (Function.uncurry fun (q : VisibleWilsonBlock S N k) (z : Cfg × Gg) =>
+      ENNReal.ofReal (vacuumSlabDensity β top r (q.1 (Fin.last k)) z)) := by
+    have hEq : (Function.uncurry fun (q : VisibleWilsonBlock S N k) (z : Cfg × Gg) =>
+        ENNReal.ofReal (vacuumSlabDensity β top r (q.1 (Fin.last k)) z)) =
+        (fun p : (VisibleWilsonBlock S N k) × (Cfg × Gg) =>
+          ENNReal.ofReal (vacuumSlabDensity β top r (p.1.1 (Fin.last k)) p.2)) := by
+      funext ⟨q, z⟩; rfl
+    rw [hEq]
+    have hPair : Measurable (fun p : (VisibleWilsonBlock S N k) × (Cfg × Gg) =>
+        (p.1.1 (Fin.last k), p.2)) :=
+      (hLastMeas.comp (measurable_fst (α := VisibleWilsonBlock S N k) (β := Cfg × Gg))).prodMk
+        (measurable_snd (α := VisibleWilsonBlock S N k) (β := Cfg × Gg))
+    have hCompM := ENNReal.continuous_ofReal.measurable.comp (hDMeas.comp hPair)
+    exact hCompM
+  have hComp := @compProd_withDensity_eq_prod_withDensity
+    (VisibleWilsonBlock S N k) (Cfg × Gg) _ _
+    (visibleWilsonBlockHaar S N k) _ (Measure.prod μs νg) _
+    (fun q => ENNReal.ofReal (stationaryMarkedBlockDensity β top r k q)) hF
+    (fun q z => ENNReal.ofReal (vacuumSlabDensity β top r (q.1 (Fin.last k)) z)) hG
+    ((vacuumSlabKernel β top r).comap (fun q => q.1 (Fin.last k)) hLastMeas)
+    inferInstance
+    (fun q => by
+      rw [ProbabilityTheory.Kernel.comap_apply,
+        vacuumSlabKernel_apply β top r htop hr (q.1 (Fin.last k))])
+    hSFinM
+  exact (congrArg (Measure.map (appendMarkedBlock Cfg Gg k)) hComp).trans
+    (stationaryMarkedBlock_append_density β top htop r hr k)
+
+/-- Extending the stationary `k`-block law by `vacuumSlabKernel` from its
+last spatial slice produces the stationary `(k + 1)`-block law. -/
+theorem stationaryMarkedBlock_compProd_vacuumSlabKernel {β : ℝ} (hβ : 0 ≤ β)
+    (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U)
+    (hRep : ω.1 = sliceToLp (realSlice r)) (hNorm : ‖ω‖ = 1)
+    (hω : A β ω = (‖A β‖ : ℂ) • ω) (k : ℕ) :
+    ((stationaryMarkedBlockMeasure β ‖A β‖ r k).compProd
+      ((vacuumSlabKernel β ‖A β‖ r).comap
+        (fun q : VisibleWilsonBlock S N k => q.1 (Fin.last k))
+        ((measurable_pi_apply (Fin.last k)).comp measurable_fst))).map
+      (appendMarkedBlock Cfg Gg k) =
+      stationaryMarkedBlockMeasure β ‖A β‖ r (k + 1) :=
+  stationaryMarkedBlock_compProd_vacuumSlabKernel_of_top β ‖A β‖
+    ((norm_pos_iff (a := (A β : H →L[ℂ] H))).mpr (spatialPhysicalWilsonTransfer_ne_zero hβ))
+    r hr k
+    (actualStationaryMarkedBlock_isProbability hβ ω r hr hRep hNorm hω k)
+    (vacuumSlabKernel_isMarkov hβ ω r hr hRep hω)
+
+/-- Reading the endpoints and mark `(U₀, (U₁, W₀))` of the one-step
+stationary block law recovers `vacuumWilsonEdgeLaw`. -/
+theorem stationaryMarkedBlock_one_map_eq_edgeLaw {β : ℝ} (hβ : 0 ≤ β)
+    (ω : H) (r : C(Cfg, ℝ)) (hr : ∀ U, 0 < r U)
+    (hRep : ω.1 = sliceToLp (realSlice r))
+    (hω : A β ω = (‖A β‖ : ℂ) • ω) :
+    (stationaryMarkedBlockMeasure β ‖A β‖ r 1).map
+      (fun q : VisibleWilsonBlock S N 1 => (q.1 0, (q.1 1, q.2 0))) =
+      vacuumWilsonEdgeLaw β ‖A β‖ r := by
+  let f : VisibleWilsonBlock S N 1 → Cfg × (Cfg × Gg) := fun q => (q.1 0, (q.1 1, q.2 0))
+  let e1 : (Fin 2 → Cfg) ≃ᵐ Cfg × Cfg :=
+    (MeasurableEquiv.piFinTwo (fun _ => Cfg))
+  let e2 : (Fin 1 → Gg) ≃ᵐ Gg :=
+    (MeasurableEquiv.funUnique (Fin 1) Gg)
+  have hPres1 : MeasurePreserving e1 (Measure.pi fun _ : Fin 2 => μs) (Measure.prod μs μs) :=
+    measurePreserving_piFinTwo (fun _ : Fin 2 => μs)
+  have hPres2 : MeasurePreserving e2 (Measure.pi fun _ : Fin 1 => νg) νg :=
+    measurePreserving_funUnique νg (Fin 1)
+  have hPres : MeasurePreserving f (visibleWilsonBlockHaar S N 1)
+      (Measure.prod μs (Measure.prod μs νg)) := by
+    have hComp : f = (MeasurableEquiv.prodAssoc : (Cfg × Cfg) × Gg ≃ᵐ Cfg × (Cfg × Gg)) ∘
+        (e1.prodCongr e2) := by
+      funext q; rfl
+    rw [hComp]
+    exact (measurePreserving_prodAssoc μs μs νg).comp (hPres1.prod hPres2)
+  let d : Cfg × (Cfg × Gg) → ℝ≥0∞ := fun z =>
+    ENNReal.ofReal (r z.1 * r z.2.1 * slabWilsonWeight β z.1 z.2.1 z.2.2 / ‖A β‖)
+  have hd : Measurable d :=
+    (ENNReal.continuous_ofReal.comp
+      ((((r.continuous.comp continuous_fst).mul (r.continuous.comp continuous_snd.fst)).mul
+        (continuous_unaveragedSlab β)).div_const _)).measurable
+  have hEq : (fun q : VisibleWilsonBlock S N 1 =>
+      ENNReal.ofReal (stationaryMarkedBlockDensity β ‖A β‖ r 1 q)) = d ∘ f := by
+    funext q
+    change ENNReal.ofReal (stationaryMarkedBlockDensity β ‖A β‖ r 1 q) =
+      ENNReal.ofReal (r (q.1 0) * r (q.1 1) * slabWilsonWeight β (q.1 0) (q.1 1) (q.2 0) / ‖A β‖)
+    congr 1
+    unfold stationaryMarkedBlockDensity visibleWilsonBlockWeight
+    rw [Fin.prod_univ_one, pow_one]
+    have h0 : ((0 : Fin 1).castSucc : Fin 2) = 0 := rfl
+    have h1 : ((0 : Fin 1).succ : Fin 2) = 1 := rfl
+    have hlast : (Fin.last 1 : Fin 2) = 1 := rfl
+    rw [h0, h1, hlast]
+    ring
+  rw [vacuumWilsonEdgeLaw_density hβ ω r hr hRep hω, stationaryMarkedBlockMeasure, hEq]
+  exact (measurePreserving_withDensity_pullback hPres hd).map_eq
 
 end WilsonStationaryBlocks
 

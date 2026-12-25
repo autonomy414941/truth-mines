@@ -352,18 +352,6 @@ private theorem originalWeight_eq_visible_cut {k n : ℕ} (β : ℝ)
 
 
 
-/-- A measure-preserving equivalence transports a pulled-back density. -/
-theorem map_weighted_from_equiv {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure X} {ν : Measure Y} (e : X ≃ᵐ Y) (he : MeasurePreserving e μ ν)
-    (d : Y → ℝ≥0∞) : (μ.withDensity (d ∘ e)).map e = ν.withDensity d := by
-  ext s hs
-  rw [Measure.map_apply e.measurable hs, withDensity_apply _ (e.measurable hs),
-    withDensity_apply _ hs, ← lintegral_indicator (e.measurable hs), ← lintegral_indicator hs]
-  refine Eq.trans ?_ (he.lintegral_comp_emb e.measurableEmbedding (s.indicator d))
-  apply lintegral_congr
-  intro x
-  by_cases hx : e x ∈ s <;> simp [hx]
-
 /-- The unaveraged closing weight is nonnegative. -/
 theorem rawClosingTailWeight_nonneg (β : ℝ) (U V : Cfg) (n : ℕ)
     (z : WilsonClosingBlock S N n) : 0 ≤ rawClosingTailWeight β U V n z := by
@@ -464,7 +452,7 @@ theorem map_periodicVisibleWilsonBlock_eq_withDensity {β : ℝ} (hβ : 0 ≤ β
   rw [hProj, ← Measure.map_map measurable_fst e.measurable, wilsonMeasure]
   change Measure.map Prod.fst (Measure.map e
     ((configHaar N L).withDensity (wilsonDensityENN N L β))) = _
-  rw [hDorig, map_weighted_from_equiv e he D, map_fst_withDensity_prod_eq _ _ D hM]
+  rw [hDorig, (measurePreserving_withDensity_pullback he hM).map_eq, map_fst_withDensity_prod_eq _ _ D hM]
   congr 1
   funext q
   exact integrate_rawClosing_density hβ (q.1 (Fin.last k)) (q.1 0) n

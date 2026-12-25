@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonFiniteSpatialVacuum
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicPartition
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Thermal.Connected
 import Mathlib.Data.List.OfFn
 
 /-!
@@ -133,52 +134,39 @@ theorem orderedWilsonSlabTransfer_padded {k : ℕ} {β : ℝ} (hβ : 0 ≤ β)
         insertedWilsonSlabTransfer_one hβ]
     rw [h, List.ofFn_const, List.prod_replicate]
 
-private theorem traceOnWilsonVacuumProjection {β : ℝ} (hβ : 0 ≤ β)
-    (ω : H) (hUnit : ‖ω‖ = 1) (hω : A β ω = (‖A β‖ : ℂ) • ω)
-    (τ : EndH →L[ℂ] ℂ) {J : Type*} (e : HilbertBasis J ℂ H)
-    (hτ : ∀ B : EndH, HasSum (fun j => ⟪e j, B (A β (e j))⟫_ℂ) (τ B))
-    (B : EndH) :
-    τ (B * (ℂ ∙ ω).starProjection) = (‖A β‖ : ℂ) * ⟪ω,B ω⟫_ℂ := by
-  have hP := spatialPhysicalWilsonTransfer_positive (S := S) (N := N) hβ
-  have hSym (x : H) : ⟪ω,A β x⟫_ℂ = (‖A β‖ : ℂ) * ⟪ω,x⟫_ℂ := by
-    calc
-      _ = ⟪A β ω,x⟫_ℂ := (hP.isSymmetric ω x).symm
-      _ = _ := by
-        have he : starRingEnd ℂ (‖A β‖ : ℂ) = (‖A β‖ : ℂ) := Complex.conj_ofReal _
-        rw [hω]
-        exact (inner_smul_left (𝕜 := ℂ) ω x (‖A β‖ : ℂ)).trans
-          (congrArg (fun z : ℂ => z * ⟪ω,x⟫_ℂ) he)
-  have hDiag (j : J) :
-      ⟪e j, (B * (ℂ ∙ ω).starProjection) (A β (e j))⟫_ℂ =
-      (‖A β‖ : ℂ) * (⟪ω,e j⟫_ℂ * ⟪e j,B ω⟫_ℂ) := by
-    change ⟪e j, B ((ℂ ∙ ω).starProjection (A β (e j)))⟫_ℂ = _
-    rw [Submodule.starProjection_unit_singleton ℂ hUnit, hSym, map_smul]
-    exact (inner_smul_right (𝕜 := ℂ) (e j) (B ω)
-      ((‖A β‖ : ℂ) * ⟪ω,e j⟫_ℂ)).trans (mul_assoc _ _ _)
-  apply (hτ (B * (ℂ ∙ ω).starProjection)).unique
-  simpa only [hDiag] using (e.hasSum_inner_mul_inner ω (B ω)).mul_left (‖A β‖ : ℂ)
 
-private theorem scalar_normalized_powers {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (T : E →L[ℂ] E) (t : ℂ) (ht : t ≠ 0) (n : ℕ) :
-    t ^ n • (t⁻¹ • T) ^ n = T ^ n := by
-  let M : E →L[ℂ] E := t⁻¹ • T
-  have hM (x : E) : M x = t⁻¹ • T x := rfl
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    apply ContinuousLinearMap.ext
-    intro x
-    change (t ^ (n+1) • M ^ (n+1)) x = (T ^ (n+1)) x
-    calc
-      _ = t ^ (n+1) • (t⁻¹ • T ((M ^ n) x)) := by
-        rw [smul_apply, pow_succ' M n, mul_apply_eq_comp, hM]
-      _ = T (t ^ n • (M ^ n) x) := by
-        rw [map_smul, smul_smul, pow_succ t n, mul_assoc, mul_inv_cancel₀ ht, mul_one]
-      _ = _ := by
-        rw [pow_succ' T, mul_apply_eq_comp]
-        exact congrArg T (congrArg (fun F : E →L[ℂ] E => F x) ih)
+private theorem thermalTransfer_mean_tendsto_of_ground
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
+    (T : TruthMines.Core.OperatorTheory.OsterwalderSchrader.ThermalTransfer E) (i : T.Index) {b : ℝ}
+    (hi : 0 < T.value i) (hb : b ∈ Set.Ico 0 1)
+    (hrest : ∀ j, j ≠ i → T.value j ≤ b * T.value i)
+    (ω : E) (hNorm : ‖ω‖ = 1)
+    (hUniq : ∀ w : E, T.op w = (T.value i : ℂ) • w → ∃ z : ℂ, w = z • ω)
+    (k : ℕ) (B : E →L[ℂ] E) (f : ℕ → ℂ)
+    (hSum : ∀ n : ℕ, HasSum
+      (fun j => ⟪T.basis j, (B * T.op ^ (n + 1)) (T.basis j)⟫_ℂ / (T.Z (k + (n + 1)) : ℂ))
+      (f n)) :
+    Tendsto f atTop (𝓝 (⟪ω, B ω⟫_ℂ / (T.value i : ℂ) ^ k)) := by
+  obtain ⟨c, hc⟩ := hUniq (T.basis i) (T.eigen i)
+  have hcNorm : ‖c‖ = 1 := by
+    have h1 := T.basis.orthonormal.1 i
+    rw [hc, norm_smul, hNorm, mul_one] at h1
+    exact h1
+  have hInnerEq : ⟪T.basis i, B (T.basis i)⟫_ℂ = ⟪ω, B ω⟫_ℂ := by
+    rw [hc, map_smul, inner_smul_left, inner_smul_right, ← mul_assoc,
+      Complex.conj_mul', hcNorm, Complex.ofReal_one, one_pow, one_mul]
+  have hstrict : ∀ j, j ≠ i → T.value j < T.value i := fun j hj =>
+    (hrest j hj).trans_lt (mul_lt_of_lt_one_left hi hb.2)
+  have hEqMean (n : ℕ) : f n = T.mean (k + (n + 1)) k B := by
+    have hMean := T.hasSum_mean_ordered (p := k + (n + 1)) (w := k) (by omega) B
+    have hSub : k + (n + 1) - k = n + 1 := by omega
+    rw [hSub] at hMean
+    exact (hSum n).unique hMean
+  have hShift : Tendsto (fun n : ℕ => k + (n + 1)) atTop atTop :=
+    tendsto_atTop_atTop.mpr fun m => ⟨m, fun n hn => by omega⟩
+  rw [← hInnerEq]
+  exact ((T.mean_tendsto_vacuum hi hstrict k B).comp hShift).congr fun n => (hEqMean n).symm
 
-set_option maxHeartbeats 1600000 in
 /-- With spatial volume fixed, the original periodic Wilson Gibbs
 correlation of any finitely placed simultaneous-gauge-invariant continuous
 slab insertions tends to the vacuum matrix coefficient. The right tail
@@ -191,88 +179,54 @@ theorem wilsonExpectationC_tendsto_fixedSpatialVacuum {β : ℝ} (hβ : 0 ≤ β
         (_hQ : ∀ j (g : Gg) U V, Q j (sliceGauge g U, sliceGauge g V) = Q j (U,V)),
       Tendsto (paddedWilsonExpectation β Q) atTop
         (𝓝 (⟪ω,wilsonSlabPrefix β Q ω⟫_ℂ / (‖A β‖ : ℂ) ^ k)) := by
-  obtain ⟨ω,hNorm,hω,hMlim⟩ := exists_Wilson_ground_operatorNorm_limit (S := S) (N := N) hβ
-  obtain ⟨I,a,_,v,_,ha,hm,_,hRank,_,_⟩ := spatialPhysicalWilsonTransfer_squareExpansion
-    (S := S) (N := N) hβ
-  obtain ⟨τ,hτ⟩ := FiniteKernelTrace.exists_continuous_diagonalTrace_of_rankOne a v ha hm (A β) hRank
-  obtain ⟨J,e,_⟩ := exists_hilbertBasis (𝕜 := ℂ) (E := H)
-  let top : ℂ := (‖A β‖ : ℂ)
-  let M : EndH := top⁻¹ • A β
-  let P : EndH := (ℂ ∙ ω).starProjection
-  have h0 : top ≠ 0 := Complex.ofReal_ne_zero.mpr
-    ((norm_ne_zero_iff (a := (A β : EndH))).mpr
-      (spatialPhysicalWilsonTransfer_ne_zero (S := S) (N := N) hβ))
-  have hTrace (B : EndH) : HasSum (fun j => ⟪e j, B (A β (e j))⟫_ℂ) (τ B) := hτ B e
-  have hP (B : EndH) : τ (B * P) = top * ⟪ω,B ω⟫_ℂ :=
-    traceOnWilsonVacuumProjection hβ ω hNorm hω τ e hTrace B
-  have hLim (B : EndH) :
-      Tendsto (fun n : ℕ => τ (B * M ^ n)) atTop (𝓝 (top * ⟪ω,B ω⟫_ℂ)) := by
-    rw [← hP B]
-    let L : EndH →L[ℂ] EndH := ContinuousLinearMap.compL ℂ H H H B
-    have hprod : Tendsto (fun n : ℕ => L (M ^ n)) atTop (𝓝 (L P)) :=
-      L.continuous.continuousAt.tendsto.comp hMlim
-    exact τ.continuous.continuousAt.tendsto.comp hprod
-  have hScale (n : ℕ) : top ^ n • M ^ n = (A β) ^ n :=
-    scalar_normalized_powers (A β) top h0 n
-  have hLongTrace (B : EndH) (n : ℕ) :
-      HasSum (fun j => ⟪e j, (B * (A β) ^ (n + 1)) (e j)⟫_ℂ)
-        (top ^ n * τ (B * M ^ n)) := by
-    have hAlg : B * (A β) ^ (n + 1) = top ^ n • ((B * M ^ n) * A β) := by
-      rw [pow_succ, ← hScale n]
-      apply ContinuousLinearMap.ext
-      intro x
-      change B (top ^ n • (M ^ n) (A β x)) = top ^ n • B ((M ^ n) (A β x))
-      exact B.map_smul _ _
-    have hDiag (j : J) : ⟪e j, (B * (A β) ^ (n + 1)) (e j)⟫_ℂ =
-        top ^ n * ⟪e j, (B * M ^ n) (A β (e j))⟫_ℂ := by
-      rw [hAlg]
-      exact inner_smul_right (𝕜 := ℂ) (e j) ((B * M ^ n) (A β (e j))) (top ^ n)
-    simpa only [hDiag] using (hTrace (B * M ^ n)).mul_left (top ^ n)
-  refine ⟨ω,hNorm,hω,?_⟩
+  obtain ⟨ω, _, hNorm, _, _, hω, hUniq⟩ :=
+    exists_unique_positive_Wilson_ground (S := S) (N := N) hβ
+  have hop : (WilsonThermal.transfer N S hβ).op = A β := WilsonThermal.op_eq N S hβ
+  have hNormEq : ‖A β‖ = (WilsonThermal.transfer N S hβ).value
+      (WilsonThermal.exists_wilson_vacuum N S hβ).choose :=
+    opNorm_spatialPhysicalWilsonTransfer_eq_top hβ
+  obtain ⟨hi, _, hrest⟩ := (WilsonThermal.exists_wilson_vacuum N S hβ).choose_spec
+  have hb := WilsonThermal.hopfRatio_mem S hβ
+  have hUniqT : ∀ w : H, (WilsonThermal.transfer N S hβ).op w =
+      ((WilsonThermal.transfer N S hβ).value
+        (WilsonThermal.exists_wilson_vacuum N S hβ).choose : ℂ) • w →
+      ∃ z : ℂ, w = z • ω := by
+    intro w hw
+    rw [hop, ← hNormEq] at hw
+    exact hUniq w hw
+  refine ⟨ω, hNorm, hω, ?_⟩
   intro k Q hQ
-  let B := wilsonSlabPrefix β Q
-  let Z (n : ℕ) : ℂ := (@partitionFunction N (Fin.cons (k + (n + 1)) S) (tailLengthsNeZero k n) β : ℂ)
-  have hZ (n : ℕ) : Z n = top ^ n * τ ((A β) ^ k * M ^ n) := by
-    have hz := @partitionFunction_hasSum_physicalWilsonTransfer
-      N (Fin.cons (k + (n + 1)) S) (tailLengthsNeZero k n) β hβ _ e
-    change HasSum (fun j => ⟪e j, ((A β) ^ (k+(n+1))) (e j)⟫_ℂ) (Z n) at hz
-    rw [pow_add] at hz
-    exact hz.unique (hLongTrace ((A β) ^ k) n)
   have hPosSep (n : ℕ) : IsSeparatedSlabObservable (paddedWilsonSlabObservables Q n (-1)) := by
     rw [paddedWilsonSlabObservables_last]
     exact one_isSeparatedSlabObservable
-  have hObs (n : ℕ) : paddedWilsonExpectation β Q n =
-        τ (B * M ^ n) / τ ((A β) ^ k * M ^ n) := by
+  have hSumGen {ι : Type} (e : HilbertBasis ι ℂ H) (op : EndH) (Z : ℕ → ℝ)
+      (hop' : op = A β)
+      (hZ' : ∀ n, Z (k + (n + 1)) =
+        @partitionFunction N (Fin.cons (k + (n + 1)) S) (tailLengthsNeZero k n) β) (n : ℕ) :
+      HasSum
+        (fun j =>
+          ⟪e j, (wilsonSlabPrefix β Q * op ^ (n + 1)) (e j)⟫_ℂ / (Z (k + (n + 1)) : ℂ))
+        (paddedWilsonExpectation β Q n) := by
+    subst hop'
+    rw [hZ' n]
     have hh := @wilsonExpectationC_hasSum_orderedWilsonSlabTransfer
       N (Fin.cons (k + (n + 1)) S) (tailLengthsNeZero k n) β hβ (paddedWilsonSlabObservables Q n)
       (paddedWilsonSlabObservables_gauge Q hQ n) (hPosSep n) _ e
     change HasSum (fun j =>
-      ⟪e j, orderedWilsonSlabTransfer β (paddedWilsonSlabObservables Q n) (e j)⟫_ℂ / Z n)
+      ⟪e j, orderedWilsonSlabTransfer β (paddedWilsonSlabObservables Q n) (e j)⟫_ℂ /
+        (@partitionFunction N (Fin.cons (k + (n + 1)) S) (tailLengthsNeZero k n) β : ℂ))
       (paddedWilsonExpectation β Q n) at hh
-    have hn := orderedWilsonSlabTransfer_padded hβ Q n
-    rw [hn] at hh
-    have he := hh.unique ((hLongTrace B n).div_const (Z n))
-    calc
-      _ = (top ^ n * τ (B * M ^ n)) / Z n := he
-      _ = _ := by
-        rw [hZ n]
-        exact mul_div_mul_left (τ (B * M ^ n)) (τ ((A β) ^ k * M ^ n)) (pow_ne_zero n h0)
-  have hEigPow (m : ℕ) : (A β ^ m) ω = top ^ m • ω := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hω, smul_smul, pow_succ]
-  have hSelf : ⟪ω,ω⟫_ℂ = 1 :=
-    (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ω).trans (by
-      rw [hNorm]; norm_num)
-  have hDen : Tendsto (fun n : ℕ => τ ((A β) ^ k * M ^ n)) atTop (𝓝 (top * top ^ k)) := by
-    have he : ⟪ω, ((A β) ^ k) ω⟫_ℂ = top ^ k := by
-      rw [hEigPow k]
-      exact (inner_smul_right (𝕜 := ℂ) ω ω (top ^ k)).trans (by rw [hSelf, mul_one])
-    simpa only [he] using hLim ((A β) ^ k)
-  have hEnd := (hLim B).div hDen (mul_ne_zero h0 (pow_ne_zero _ h0))
-  rw [mul_div_mul_left _ _ h0] at hEnd
-  exact hEnd.congr (fun n => (hObs n).symm)
+    rw [orderedWilsonSlabTransfer_padded (S := S) (N := N) hβ Q n] at hh
+    exact hh
+  have hSum := hSumGen (WilsonThermal.transfer N S hβ).basis
+    (WilsonThermal.transfer N S hβ).op (WilsonThermal.transfer N S hβ).Z
+    hop (fun n => by
+      have h := WilsonThermal.Z_eq N S hβ (k + (n + 1))
+      convert h using 1)
+  have hLim := thermalTransfer_mean_tendsto_of_ground
+    (WilsonThermal.transfer N S hβ) (WilsonThermal.exists_wilson_vacuum N S hβ).choose
+    hi hb hrest ω hNorm hUniqT k (wilsonSlabPrefix β Q) (paddedWilsonExpectation β Q) hSum
+  rwa [← hNormEq] at hLim
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer.FixedSpatialVacuum
