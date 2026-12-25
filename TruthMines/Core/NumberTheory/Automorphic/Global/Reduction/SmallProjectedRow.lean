@@ -122,7 +122,6 @@ theorem exists_shortened_projectedRow (ε : ℝ) (hε : 0<ε) :
   let u := ((m:Adele K)*Idele.toAdele (Idele.diag a))*w+algebraMap K (Adele K) b
   have hu : Idele.toAdele z⁻¹*u∈U := by
     change (m:Adele K)*(Idele.toAdele (Idele.diag a)*w)+algebraMap K (Adele K) b∈N at hb
-    change Idele.toAdele z⁻¹*u∈U
     unfold u
     rw [mul_assoc]
     exact hb

@@ -194,7 +194,7 @@ theorem exists_projectedLineModule_lowerBound (n : ℕ) :
   have htpos := Idele.moduleCharacter_pos t
   have hεeq : B*(2*(B*ε))=1/2 := by
     dsimp [ε]
-    field_simp [hBp.ne'] <;> norm_num
+    field_simp [hBp.ne']; norm_num
   have hfin : Idele.moduleCharacter t≤(Idele.moduleCharacter t)/2 := by
     calc
       _ ≤ _ := hfinal

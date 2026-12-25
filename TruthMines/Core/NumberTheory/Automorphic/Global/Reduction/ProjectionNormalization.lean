@@ -43,28 +43,6 @@ theorem exists_compact_moduleRepresentatives (K : Type*) [Field K] [NumberField 
       _ = _ := by simp
   exact ⟨δ⁻¹,c.val,⟨c,hc,rfl⟩,by simpa [s,mul_comm] using he⟩
 
-private theorem realCenter_eval_fin (w : FinPlace K) (s : ℝ) :
-    realCenterIdele (K:=K) s (.fin w)=1 := by
-  unfold realCenterIdele
-  change Idele.eval (.fin w) (∏ x : InfinitePlace K, Idele.single (.inf x)
-    (Units.map (algebraMap ℝ (Place.inf x).Completion).toMonoidHom
-      (Units.mk0 (Real.exp s) (Real.exp_ne_zero s)))) = 1
-  rw [map_prod]
-  exact Finset.prod_eq_one fun x _=>by simp [Idele.eval,Idele.single]
-
-private theorem realCenter_eval_inf (w : InfinitePlace K) (s : ℝ) :
-    realCenterIdele (K:=K) s (.inf w) =
-      Units.map (algebraMap ℝ (Place.inf w).Completion).toMonoidHom
-        (Units.mk0 (Real.exp s) (Real.exp_ne_zero s)) := by
-  unfold realCenterIdele
-  change Idele.eval (.inf w) (∏ x : InfinitePlace K, Idele.single (.inf x)
-    (Units.map (algebraMap ℝ (Place.inf x).Completion).toMonoidHom
-      (Units.mk0 (Real.exp s) (Real.exp_ne_zero s)))) = _
-  rw [map_prod,Finset.prod_eq_single w]
-  · simp [Idele.eval,Idele.single]
-  · intro x _ hx; simp [Idele.eval,Idele.single,hx]
-  · exact fun h=>(h (Finset.mem_univ w)).elim
-
 /-- Multiplying a sufficiently small real split center by an integer
 bounded by M leaves the actual scalar in the universal compact
 adelic height-one box. The center has finite components exactly one. -/

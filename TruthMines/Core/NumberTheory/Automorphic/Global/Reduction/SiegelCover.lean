@@ -66,16 +66,16 @@ def siegelDiagonal (s : Fin n→ℝ) : AdelicGL n K :=
 linear group, using the actual compact, unipotent and torus factors.
 The chamber bound is expressed in logarithmic idelic module units
 (the common archimedean scalar uses the field degree normalization). -/
-def siegelSet (U : Set ((Pattern.full n).grp (Adele K))) (T : Set (Idele K))
+def siegelSet (U : Set ((Pattern.full n).grp (Adele K))) (T : Set (Fin n→Idele K))
     (c : ℝ) : Set (AdelicGL n K) :=
   {g | ∃ u ∈ U, ∃ q : Fin n→Idele K,
-      (∀ i,q i∈T ∧ Idele.moduleCharacter (q i)=1) ∧
+      (q ∈ T ∧ ∀ i, Idele.moduleCharacter (q i)=1) ∧
       ∃ s : Fin n→ℝ, (∑ i,s i)=0 ∧
         (∀ i j : Fin n, i.val+1=j.val → c≤s i-s j) ∧
       ∃ k∈adelicCompactGL n K, g=u.val*ideleDiag q*siegelDiagonal s*k}
 
 theorem siegelSet_subset_normOne (U : Set ((Pattern.full n).grp (Adele K)))
-    (T : Set (Idele K)) (c : ℝ) : siegelSet U T c ⊆ normOneGL n K := by
+    (T : Set (Fin n→Idele K)) (c : ℝ) : siegelSet U T c ⊆ normOneGL n K := by
   intro g hg
   obtain ⟨u,hu,q,hq,s,hs,hr,k,hk,rfl⟩ := hg
   have hdu : GeneralLinearGroup.det u.val=1 := by
@@ -86,7 +86,7 @@ theorem siegelSet_subset_normOne (U : Set ((Pattern.full n).grp (Adele K)))
     show determinantModulus n K u.val=1 from by
       change unitModule K (GeneralLinearGroup.det u.val)=1
       rw [hdu,map_one]]
-  simp only [hq,Finset.prod_const_one,one_mul,mul_one,siegelDiagonal,ideleDiag_detModulus,
+  simp only [hq.2,Finset.prod_const_one,one_mul,mul_one,siegelDiagonal,ideleDiag_detModulus,
     moduleCenter_module]
   rw [← Real.exp_sum,hs,Real.exp_zero]
 
@@ -134,7 +134,7 @@ private theorem upper_unipotent_factor (B : AdelicGL n K) (d : Fin n→(Adele K)
       rw [hd,Matrix.one_apply_eq]
       exact (d i).val_inv
     · have hlt : j < i := lt_of_le_of_ne (le_of_not_gt hij) (Ne.symm h)
-      simp [hB i j hlt,Matrix.one_apply,h]
+      simp [hB i j hlt,h]
   exact ⟨⟨x,hx⟩,by change B=B*(Gn.diag d)⁻¹*Gn.diag d; group⟩
 
 private theorem rational_diagonal (α : Fin n→Kˣ) :
@@ -146,14 +146,16 @@ private theorem rational_diagonal (α : Fin n→Kˣ) :
 determinant-module-one adelic GL, uniformly at every place. -/
 theorem exists_siegelSet_cover (r : ℕ) :
     ∃ U : Set ((Pattern.full (r+1)).grp (Adele K)),
-    ∃ T : Set (Idele K), ∃ c : ℝ,
+    ∃ T : Set (Fin (r+1)→Idele K), ∃ c : ℝ,
     IsCompact U ∧ IsCompact T ∧
       ∀ g : normOneGL (r+1) K, ∃ γ : GeneralLinearGroup (Fin (r+1)) K,
         rationalGL (r+1) K γ*g.val ∈ siegelSet U T c := by
   obtain ⟨c,hc,hreduce⟩ := exists_upperTriangular_reduction (K:=K) r
   obtain ⟨U,hU,hUC⟩ := exists_compact_unipotentCover (K:=K) (r+1)
   obtain ⟨T,hT,hTC⟩ := exists_compact_moduleRepresentatives K
-  refine ⟨U,T,Real.log c,hU,hT,?_⟩
+  let Q : Set (Fin (r+1)→Idele K) := Set.univ.pi fun _=>T
+  have hQ : IsCompact Q := isCompact_univ_pi fun _=>hT
+  refine ⟨U,Q,Real.log c,hU,hQ,?_⟩
   intro g
   obtain ⟨γ,B,k,d,hg,hk,hB,hd,hRatio⟩ := hreduce g
   let t : Fin (r+1)→Idele K := fun i=>Idele.unitsEquiv.symm (d i)
@@ -195,7 +197,7 @@ theorem exists_siegelSet_cover (r : ℕ) :
   obtain ⟨δ,hδ⟩ := hUC u
   let v := PatternUnipotent.embedRational (Pattern.full (r+1)) K δ*u
   have hv : v∈U := hδ
-  refine ⟨δ.val*Gn.diag α*γ,v,hv,q,fun i=>⟨hq i,hqone i⟩,s,hs,hlog,k,hk,?_⟩
+  refine ⟨δ.val*Gn.diag α*γ,v,hv,q,⟨fun i _=>hq i,hqone⟩,s,hs,hlog,k,hk,?_⟩
   have he : Gn.diag d'=ideleDiag q*siegelDiagonal s := by
     rw [siegelDiagonal,← ideleDiag_mul]
     rfl

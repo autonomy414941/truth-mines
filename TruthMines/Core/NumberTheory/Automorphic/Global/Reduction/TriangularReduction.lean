@@ -37,11 +37,11 @@ private theorem unitary_lineLift {U : GeneralLinearGroup (Fin n) ℂ}
   induction i using Fin.lastCases with
   | last =>
     induction j using Fin.lastCases with
-    | last => simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.star_apply,Matrix.one_apply]
-    | cast j => simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.star_apply,Matrix.one_apply,Ne.symm (Fin.castSucc_ne_last j)]
+    | last => simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.star_apply]
+    | cast j => simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.star_apply,Ne.symm (Fin.castSucc_ne_last j)]
   | cast i =>
     induction j using Fin.lastCases with
-    | last => simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.star_apply,Matrix.one_apply]
+    | last => simp [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.star_apply]
     | cast j =>
       simpa [Matrix.mul_apply,Fin.sum_univ_castSucc,Matrix.star_apply,Matrix.one_apply] using
         congrArg (fun M : Matrix (Fin n) (Fin n) ℂ=>M i j) hU
@@ -80,7 +80,7 @@ private theorem lineLift_mem_compact (g : AdelicGL n K) (hg : g ∈ adelicCompac
       exact unitary_lineLift hx
     refine ⟨aux _ hg.1,?_⟩
     rw [lineParabolicElement_inv]
-    simp only [inv_one,Matrix.mulVec_zero,smul_zero,neg_zero]
+    simp only [inv_one,Matrix.mulVec_zero,smul_zero]
     exact aux _ hg.2
 
 private theorem lineParabolic_upper {A : AdelicGL n K} (a : (Adele K)ˣ)
@@ -178,7 +178,7 @@ theorem exists_upperTriangular_reduction (n : ℕ) :
       omega
     · intro i
       change g.val.val i i=g.val.val.det
-      simpa [Fin.fin_one_eq_zero i] using (Matrix.det_fin_one g.val.val).symm
+      simp [Fin.fin_one_eq_zero i]
     · intro i j h
       omega
   | succ n ih =>
@@ -251,7 +251,7 @@ theorem exists_upperTriangular_reduction (n : ℕ) :
     have hP : rationalGL (n+2) K (lineParabolicElement δ 1 0)*
         (lineParabolicElement (normalizedLevi h a) a u) = P*L := by
       rw [rationalGL_lineLift,lineParabolicElement_mul,lineParabolicElement_mul,hδA]
-      simp [P,L]
+      simp
     refine ⟨lineParabolicElement δ 1 0*γ,P,L*k.val.val,D,?_,
       (adelicCompactGL _ _).mul_mem hL k.property,?_,?_,?_⟩
     · rw [map_mul,mul_assoc,hg',← mul_assoc,hP,mul_assoc]
