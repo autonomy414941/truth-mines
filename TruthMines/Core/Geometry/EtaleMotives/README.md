@@ -270,6 +270,13 @@ have norm equal to the original downstairs function. Thus
 This is the field-base case of the [Stacks Project, Tag 0GU8](https://stacks.math.columbia.edu/tag/0GU8);
 no claim is made for non-quasi-compact schemes or arbitrary dimension-function bases.
 
+### Rational descent for any proper surjection
+
+The [ordinary rational Chow descent theorem](RationalChowDescent.md) proves that
+proper pushforward is onto and identifies its kernel with differences of the
+two proper Čech projections, for Noetherian schemes locally of finite type
+over any field and in every dimension.
+
 ### Proper pushforward and degree
 
 Import [ProperChowPush.lean](ProperChowPush.lean) and open
@@ -389,3 +396,36 @@ internal intersection product.
 References: Fulton, *Intersection Theory*, §1.7; Stacks Project,
 [flat pullback](https://stacks.math.columbia.edu/tag/02S0) and
 [affine bundles](https://stacks.math.columbia.edu/tag/02TS).
+
+## First Chern operators without a projective embedding
+
+[SeparatedChowCap](SeparatedChowCap.lean) and
+[SeparatedChernCommutation](SeparatedChernCommutation.lean) give, for an
+arbitrary separated finite-type scheme over a field, the integral first
+Chern operator of an invertible scheme module in every degree. The
+scheme can be reducible or nonreduced. There is no common-affine
+neighborhood hypothesis. The operators of two sheaves commute on
+arbitrary integral Chow classes, not only on fundamental classes or
+after taking degrees.
+
+- `separatedChowCap s k hM` maps `ChowGroup (.ofField s) (k+1)` to
+  `ChowGroup (.ofField s) k`; `separatedChowCap_mk` computes on any
+  cycle representative, and `separatedChowCap_eq_affineNeighborhood`
+  identifies the earlier construction on its domain.
+- `ChowPush.separatedChowCap_comm` is the full two-operator identity.
+  `ChowPush.proper_separatedChowCap` and
+  `ChowPush.flat_separatedChowCap` express compatibility with proper
+  direct image and flat inverse image of a fixed pure fiber dimension.
+- [ChowBirationalModel](ChowBirationalModel.lean) constructs
+  `ChowPush.exists_proper_birational_AF_model`: an integral separated
+  variety has an integral proper birational modification with common
+  affine neighborhoods for finite sets of points. This is the particular
+  consequence of Chow's lemma needed here. It is not a claim that all
+  finite sets downstairs have affine neighborhoods or that a projective
+  embedding of the modified scheme is constructed.
+
+See [Stacks 42.28.2](https://stacks.math.columbia.edu/tag/02TI) and
+[42.28.3](https://stacks.math.columbia.edu/tag/02TG) for the first
+Chern assertions and [30.18.1](https://stacks.math.columbia.edu/tag/02O2)
+for the proper graph construction. General bases and nonseparated
+schemes are outside these statements.

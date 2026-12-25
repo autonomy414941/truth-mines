@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.FundamentalChowCap
+public import TruthMines.Core.Geometry.EtaleMotives.GradedPointOperations
 
 /-! # The first Chern cap and closed immersions
 
@@ -100,23 +101,6 @@ private theorem closureIsoAt (W : IntegralSubscheme X) (y : X)
     ∃ e : W.carrier ≅ (pointClosure X y).carrier, e.hom ≫ (pointClosure X y).inclusion = W.inclusion := by
   subst y
   exact ⟨pointClosureIso W,pointClosureIso_over W⟩
-
-/-- An additive map out of the dimension-graded cycle group is determined by its point cycles. -/
-theorem degreeHom_ext_on_points {G : Type*} [AddCommGroup G] (δ : CycleDimensionFunction X)
-    (p : ℤ) (a b : degreeCycles δ p →+ G)
-    (h : ∀ x : X, ∀ hx : δ.dim x = p,
-      a ⟨pointBasisOne X x,pointBasisOne_mem_degree δ p x hx⟩ =
-      b ⟨pointBasisOne X x,pointBasisOne_mem_degree δ p x hx⟩) : a = b := by
-  ext c
-  let H := (a-b).ker.map (degreeCycles δ p).subtype
-  have hc : c.val ∈ H := cycle_mem_of_pointBasisOne H c.val (by
-    intro x hx
-    have hd := (mem_degreeCycles _ _ _).mp c.property x hx
-    refine ⟨⟨pointBasisOne X x,pointBasisOne_mem_degree δ p x hd⟩,?_,rfl⟩
-    exact sub_eq_zero.mpr (h x hd))
-  obtain ⟨v,hv,he⟩ := hc
-  have e : v = c := Subtype.ext he
-  exact sub_eq_zero.mp (show a c - b c = 0 from e ▸ hv)
 
 /-- The first Chern cap commutes with closed pushforward, before descending
 the source cycles modulo rational equivalence. -/
