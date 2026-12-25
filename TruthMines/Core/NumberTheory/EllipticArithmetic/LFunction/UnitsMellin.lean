@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.CyclotomicCoordinate
 import Mathlib.Data.ZMod.Units
+import Mathlib.Topology.Algebra.Group.Units
 import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 
@@ -10,8 +11,8 @@ import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
 
 Translating the principal-unit cyclotomic coordinate `x ↦ γ^x` to each finite residue
 coset in `(ZMod (p ^ depth p))ˣ` (`depth p = 1` for odd `p`, `depth 2 = 2`) decomposes
-`ℤ_[p]ˣ` into finitely many clopen copies of `ℤ_[p]` (`residueHomeomorph`,
-`compactSpace_units`). Transporting an arbitrary `p`-adic measure `μ : D(ℤ_[p]ˣ, R)`
+`ℤ_[p]ˣ` into finitely many clopen copies of `ℤ_[p]` (`residueHomeomorph`).
+Transporting an arbitrary `p`-adic measure `μ : D(ℤ_[p]ˣ, R)`
 onto each residue chart (`residueMeasure`) yields the convergent Amice power-series
 expansion of the Mellin transform of `μ` at every continuous multiplicative character
 `κ : ℤ_[p]ˣ →* R` into a complete nonarchimedean normed `ℤ_[p]`-algebra `R`
@@ -22,7 +23,7 @@ expansion of the Mellin transform of `μ` at every continuous multiplicative cha
 * B. Mazur, J. Tate, and J. Teitelbaum, *On p-adic analogues of the conjectures of
   Birch and Swinnerton-Dyer*, Invent. Math. 84 (1986), §§I.11–I.13.
 * L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., GTM 83, Springer (1997),
-  §§7.1, 12.1.
+  §§7.1, 12.1–12.2 (Theorem 12.4).
 * Y. Amice, *Interpolation p-adique*, Bull. Soc. Math. France 92 (1964), 117–180.
 * P. Colmez, *Fonctions d'une variable p-adique*, Astérisque 330 (2010), §II.2.
 -/
@@ -133,15 +134,6 @@ private theorem divide_mem (a : ResidueUnits p) (u : residueFiber p a) :
   rfl
 
 
-/-- The clopen residue charts are a finite compact cover of the unit group. -/
-theorem compactSpace_units : CompactSpace ℤ_[p]ˣ := by
-  have hc : (⋃ a : ResidueUnits p, residueFiber p a) = univ := by
-    ext u
-    simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
-    exact ⟨unitReduction p u, rfl⟩
-  refine ⟨hc ▸ isCompact_iUnion (fun a : ResidueUnits p ↦ ?_)⟩
-  exact isCompact_iff_compactSpace.mpr (residueHomeomorph p a).compactSpace
-
 section Mellin
 
 open scoped AbstractMeasure PowerSeries BigOperators
@@ -187,7 +179,6 @@ variable {R : Type*} [NormedCommRing R]
 /-- The zero extension of a residue test is a contraction for the supremum norm. -/
 @[no_expose] def residueTestCLM (a : ResidueUnits p) : C(ℤ_[p], R) →L[R] C(ℤ_[p]ˣ, R) := by
   classical
-  letI := compactSpace_units p
   let L : C(ℤ_[p], R) →ₗ[R] C(ℤ_[p]ˣ, R) :=
     { toFun := residueTest p a
       map_add' := fun f g ↦ ContinuousMap.ext fun x ↦ by

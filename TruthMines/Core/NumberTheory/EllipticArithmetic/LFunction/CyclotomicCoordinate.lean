@@ -24,9 +24,9 @@ Amice transform (`hasSum_amiceTransform_character`).
 
 ## References
 
-* J.-P. Serre, *A Course in Arithmetic*, GTM 7, Springer (1973), Ch. II, §3.3, Proposition 8.
+* J.-P. Serre, *A Course in Arithmetic*, GTM 7, Springer (1973), Ch. II, §3.2, Proposition 8.
 * L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., GTM 83, Springer (1997),
-  §§5.1, 7.1, 12.1.
+  §§5.1, 7.1, 12.1–12.2 (Theorem 12.4).
 * Y. Amice, *Interpolation p-adique*, Bull. Soc. Math. France 92 (1964), 117–180.
 * P. Colmez, *Fonctions d'une variable p-adique*, Astérisque 330 (2010), §II.2.
 -/

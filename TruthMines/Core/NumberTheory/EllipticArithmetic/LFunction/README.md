@@ -94,8 +94,8 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
   principal `p`-adic units (`bijective_principalHom`, `principalMulEquiv`, `principalHomeomorph`,
   `generator_topologically_generates`, handling both odd `p` with `γ = 1 + p` and `p = 2` with
   `γ = 5`), convergent character evaluation of Mathlib's Amice transform
-  (`hasSum_amiceTransform_character`), compactness and clopen coset charts on `ℤ_[p]ˣ`
-  (`residueHomeomorph`, `compactSpace_units`), and the Amice power-series Mellin transform formula
+  (`hasSum_amiceTransform_character`), clopen coset charts on `ℤ_[p]ˣ` (`residueHomeomorph`), and
+  the Amice power-series Mellin transform formula
   for continuous multiplicative characters on `ℤ_[p]ˣ` (`residueMeasure`, `hasSum_residueAmice`,
   `mellin_eq_sum_residueAmice`).
 
@@ -115,11 +115,11 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
   §§14.5, 14.7–14.8 (Hecke `L`-functions, root numbers, and Dirichlet twists:
   `rootNumber_parity_of_fricke`, `twistedFrickeRootNumber_quadratic`,
   `twisted_rootNumber_parity_of_quadratic`).
-- J.-P. Serre, *A Course in Arithmetic*, GTM 7, Springer (1973), Ch. II, §3.3, Proposition 8
+- J.-P. Serre, *A Course in Arithmetic*, GTM 7, Springer (1973), Ch. II, §3.2, Proposition 8
   (principal-unit structure of `ℤ_[p]ˣ`: `bijective_principalHom`, `principalMulEquiv`,
   `generator_topologically_generates`).
 - L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., GTM 83, Springer (1997),
-  §§5.1, 7.1, 12.1 (cyclotomic coordinates on `ℤ_[p]ˣ` and power-series representation of
+  §§5.1, 7.1, 12.1–12.2 (Theorem 12.4) (cyclotomic coordinates on `ℤ_[p]ˣ` and power-series representation of
   `p`-adic measures: `bijective_principalHom`, `hasSum_amiceTransform_character`,
   `mellin_eq_sum_residueAmice`).
 - Y. Amice, *Interpolation p-adique*, Bull. Soc. Math. France 92 (1964), 117–180, and P. Colmez,
