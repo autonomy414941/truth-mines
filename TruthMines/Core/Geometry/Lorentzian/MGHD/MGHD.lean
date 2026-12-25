@@ -191,7 +191,7 @@ theorem mghd_exists
   have hD's_mem : D's ∈ S_up := devLE_trans hD₀s_le hmax_le
   have hback : devLE D's D_max := hmax.le_of_ge hD's_mem hmax_le
   obtain ⟨j, hj⟩ := hback
-  have hsurj_comp := (IsCauchyFixingEmbedding.isMaximal_of_mutual_embeddings hdim (hι.comp he'.1) hj).2
+  have hsurj_comp := (IsCauchyFixingEmbedding.isometry_of_mutual_embeddings hdim (hι.comp he'.1) hj).2
   intro y
   obtain ⟨x, hx⟩ := hsurj_comp (e' y)
   exact ⟨x, he'.1.openEmbedding.injective hx⟩

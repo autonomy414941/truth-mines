@@ -260,11 +260,6 @@ theorem acausal_of_spacelike_achronal_cauchy {X S : Type*}
     have hmc : m.map s ∈ c₀.source := mem_chart_source E (m.map s)
     obtain ⟨W, e, oW, hsW, hW_bd, he_fn, h0e, _het_sub, _he_src, he_sm, he_inv_sm, hder⟩ :=
       m.local_collar dim u₀ c₀ hu₀ hc₀ hsu hmc
-    have hrel_open : IsOpen (u₀.source ∩ u₀ ⁻¹' W) :=
-      u₀.continuousOn.isOpen_inter_preimage u₀.open_source oW
-    obtain ⟨O, oO, hO_pre⟩ := m.embedded.isEmbedding.toIsInducing.isOpen_iff.1 hrel_open
-    have hms_O : m.map s ∈ O := by
-      change s ∈ m.map ⁻¹' O; rw [hO_pre]; exact ⟨hsu, hsW⟩
     have hsm : ContMDiffAt 𝓘(ℝ, ℝ) I₀ ∞ c.curve c.start :=
       c.smooth c.start ⟨le_rfl, c.ordered.le⟩
     have hps_tgt : c₀ (m.map s) ∈ e.target := by
@@ -283,7 +278,6 @@ theorem acausal_of_spacelike_achronal_cauchy {X S : Type*}
       u₀.continuousOn.isOpen_inter_preimage u₀.open_source hW'_open
     obtain ⟨O', oO', hO'_pre⟩ :=
       (m.embedded.isEmbedding.isInducing.isOpen_iff.1 hrel'_open)
-    have _ := oO; have _ := hO_pre; have _ := hms_O
     have hms_O' : m.map s ∈ O' := by
       change s ∈ m.map ⁻¹' O'; rw [hO'_pre]; exact ⟨hsu, hsW'⟩
     have hval : ∀ᶠ t in 𝓝[Icc c.start c.finish] c.start,
@@ -579,7 +573,6 @@ theorem timelike_maximalGeodesic_component_endpointFree
   have hJsub : J ⊆ J₀ ∩ γ ⁻¹' U := connectedComponentIn_subset _ _
   have hJsub₀ : J ⊆ J₀ := fun _ ht => (hJsub ht).1
   have hJne : J.Nonempty := ⟨t₀, mem_connectedComponentIn ht₀⟩
-  have : Nonempty J := ⟨⟨t₀, mem_connectedComponentIn ht₀⟩⟩
   have : Nonempty J := ⟨⟨t₀, mem_connectedComponentIn ht₀⟩⟩
   have oJ : IsOpen J := oS.connectedComponentIn
   have ordJ : J.OrdConnected := (isPreconnected_connectedComponentIn).ordConnected

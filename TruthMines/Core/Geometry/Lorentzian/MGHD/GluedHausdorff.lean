@@ -104,19 +104,6 @@ private theorem spacePart_continuous : Continuous (fun _y => (splitChart _y).2) 
   (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous.comp
     (continuous_pi fun i : Fin 3 => (EuclideanSpace.proj i.succ).continuous)
 
-/-- Smoothness of a finite product of `ContDiffOn` scalar functions. -/
-private theorem contDiffOn_finset_prod {ι : Type*} {s : Finset ι} {f : ι → Vec4 → ℝ}
-    {U : Set Vec4} (hf : ∀ i ∈ s, ContDiffOn ℝ ∞ (f i) U) :
-    ContDiffOn ℝ ∞ (fun y => ∏ i ∈ s, f i y) U := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (contDiffOn_const (c := (1 : ℝ)) : ContDiffOn ℝ ∞ (fun _ : Vec4 => (1 : ℝ)) U)
-  | @insert a s ha ih =>
-    have heq : (fun y => ∏ i ∈ insert a s, f i y) = fun y => f a y * ∏ i ∈ s, f i y :=
-      funext fun y => Finset.prod_insert ha
-    rw [heq]
-    exact (hf a (Finset.mem_insert_self a s)).mul (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
-
 /-- Entrywise smoothness of the inverse of a smooth matrix-valued map where `det ≠ 0`. -/
 private theorem contDiffOn_matrix_inv_entry {U : Set Vec4} (oU : IsOpen U)
     {M : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
@@ -128,7 +115,7 @@ private theorem contDiffOn_matrix_inv_entry {U : Set Vec4} (oU : IsOpen U)
         (Equiv.Perm.sign σ : ℝ) * ∏ i : Fin 4, M y (σ i) i := funext fun y => by
       simp [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
     rw [heq]
-    exact ContDiffOn.sum fun σ _ => contDiffOn_const.mul (contDiffOn_finset_prod fun i _ => hM (σ i) i)
+    exact ContDiffOn.sum fun σ _ => contDiffOn_const.mul (contDiffOn_prod fun i _ => hM (σ i) i)
   have hadj_sm : ContDiffOn ℝ ∞ (fun y => (M y).adjugate a b) U := by
     have heq : (fun y => (M y).adjugate a b) = fun y => ∑ σ : Equiv.Perm (Fin 4),
         (Equiv.Perm.sign σ : ℝ) * ∏ i : Fin 4,
@@ -139,7 +126,7 @@ private theorem contDiffOn_matrix_inv_entry {U : Set Vec4} (oU : IsOpen U)
       · rw [h, Matrix.updateRow_self, ite_eq_left rfl]
       · rw [Matrix.updateRow_ne h, ite_eq_right h]
     rw [heq]
-    refine ContDiffOn.sum fun σ _ => contDiffOn_const.mul (contDiffOn_finset_prod fun i _ => ?_)
+    refine ContDiffOn.sum fun σ _ => contDiffOn_const.mul (contDiffOn_prod fun i _ => ?_)
     by_cases h : σ i = b
     · simp only [ite_eq_left h]; exact contDiffOn_const
     · simp only [ite_eq_right h]; exact hM (σ i) i
@@ -1623,9 +1610,14 @@ private lemma u₁_image_subset_u₂_image
       (fun z hz => (hu₂_close z (hcb_box₂ hz)).trans (by norm_num))
     simpa only [show u₂ p₀ = p₀ from hu₂_p₀] using h
   rintro _ ⟨y, hy, rfl⟩
-  have hlip := (dist_bounds_of_fderiv_close hconv₁ (by norm_num : (0 : ℝ) ≤ 1 / 64)
-    (fun z hz => (hu₁_sm.contDiffAt (obox₁.mem_nhds hz)).differentiableAt (by simp)) hu₁_close).2.2
-    y (hUy_box₁ hy) p₀ hp₀_box₁
+  have happ₁ := approximatesLinearOn_id_of_fderiv_close hconv₁ (by norm_num : (0 : ℝ) ≤ 1 / 64)
+    (fun z hz => (hu₁_sm.contDiffAt (obox₁.mem_nhds hz)).differentiableAt (by simp)) hu₁_close
+  have hlip : ‖u₁ y - u₁ p₀‖ ≤ (1 + 1 / 64 : ℝ) * ‖y - p₀‖ := by
+    have hsub : ‖u₁ y - u₁ p₀ - (y - p₀)‖ ≤ (1 / 64 : ℝ) * ‖y - p₀‖ :=
+      happ₁ y (hUy_box₁ hy) p₀ hp₀_box₁
+    have htri : ‖u₁ y - u₁ p₀‖ ≤ ‖y - p₀‖ + ‖u₁ y - u₁ p₀ - (y - p₀)‖ := by
+      simpa using norm_add_le (y - p₀) (u₁ y - u₁ p₀ - (y - p₀))
+    linarith only [hsub, htri]
   have hyb := hUy_bounds y hy
   have hny : ‖y - p₀‖ < 6 * ε := by
     have hsq : ‖y - p₀‖ ^ 2 = (y 0 + ε) ^ 2 + ‖(splitChart y).2‖ ^ 2 := by

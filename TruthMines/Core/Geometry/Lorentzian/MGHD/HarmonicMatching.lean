@@ -537,7 +537,7 @@ private theorem perturbed_solution_shift
     rw [Metric.mem_ball, dist_zero_right]
     have hR_pos : 0 < R := lt_min (half_pos hτ_pos) (by linarith)
     have hsq : ‖x‖ ^ 2 ≤ 3 * R ^ 2 := by
-      rw [norm_sq_vec3, Fin.sum_univ_three]
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
       have h0 := hx 0; have h1 := hx 1; have h2 := hx 2
       nlinarith [h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
     have hRτ : R ≤ τ / 2 := min_le_left _ _
@@ -548,7 +548,7 @@ private theorem perturbed_solution_shift
     have hr0τ : r₀ ≤ τ / 3 := min_le_left _ _
     have hr0r : r₀ ≤ rU / 2 := min_le_right _ _
     have hr0_pos : 0 < r₀ := lt_min (by linarith) (by linarith)
-    have hx_norm : ‖x‖ ≤ r₀ := by rw [← norm_sq_vec3] at hx; nlinarith [norm_nonneg x]
+    have hx_norm : ‖x‖ ≤ r₀ := by rw [← EuclideanSpace.real_norm_sq_eq] at hx; nlinarith [norm_nonneg x]
     have hxB : x ∈ Metric.ball (0 : Vec3) (min τ rU) := by
       rw [Metric.mem_ball, dist_zero_right]; exact lt_min (by linarith) (by linarith)
     have hpk : splitChart.symm (0, x) = initialSlice x := by apply splitChart.injective; rw [splitChart.apply_symm_apply, WaveEvolution.split_initial]
@@ -618,7 +618,7 @@ private theorem perturbed_solution_shift
         (by ext i; simp [shiftMap, timeShift, WaveEvolution.split_space, EuclideanSpace.single])
     rw [hsh_eq]
     have hnorm : (∑ i : Fin 3, ((splitChart y).2 i) ^ 2) < δ₀' ^ 2 := by
-      rw [← norm_sq_vec3]
+      rw [← EuclideanSpace.real_norm_sq_eq]
       have hsp : ‖(splitChart y).2‖ < δ₀' := by simpa [Metric.mem_ball, dist_zero_right] using hy.2
       nlinarith [norm_nonneg ((splitChart y).2)]
     have hTτ : T ≤ τ / 8 := min_le_left _ _
@@ -1003,7 +1003,7 @@ theorem exists_harmonic_coords_with_perturbed_data
       have hδle : δ₁ ≤ rK / 4 := min_le_right _ _
       have hnorm : ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(splitChart y).2‖ ^ 2 := by
         rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _),
-            Fin.sum_univ_succ, norm_sq_vec3]
+            Fin.sum_univ_succ, EuclideanSpace.real_norm_sq_eq]
         simp [Real.norm_eq_abs, sq_abs, WaveEvolution.split_space]
       rw [hnorm]; nlinarith [sq_abs (y 0), abs_nonneg (y 0), norm_nonneg ((splitChart y).2)]
     nlinarith [norm_nonneg y]

@@ -69,8 +69,9 @@ All modules under `TruthMines/Core/Geometry/Lorentzian/MGHD/` stay strictly with
   Lorentzian metric, vacuum equation, time orientation, and global hyperbolicity
   conditional on `T2Space (GluedSpace C)`.
 - `LinearWaveExistence.lean`, `HyperboloidUniqueness.lean`,
-  `HyperboloidCorollaries.lean`: Linear wave existence and uniqueness up to
-  spacelike hyperboloid caps.
+  `HyperboloidCorollaries.lean`: Dummy-shift reduction and jet-convergence
+  helpers (for `HarmonicMatching.lean`), and wave uniqueness up to spacelike
+  hyperboloid caps.
 - `ParallelFrame.lean`, `NormalConeMatch.lean`: Normal exponential charts and
   matching Gaussian normal coordinates along the punctured past null cone of a
   minimal frontier pair.

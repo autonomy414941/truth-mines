@@ -500,40 +500,6 @@ end ExactHyperboloid
 
 section FrontierHelpers
 
-private theorem timelikePiece_properTime_pos {V : Type uV}
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
-    {M : Type uM} [TopologicalSpace M] [ChartedSpace V M] [IsManifold 𝓘(ℝ, V) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, V) M} {T : TimeOrientation G}
-    {p q : M} (h : T.TimelikePiece p q) :
-    ∃ P : T.CausalChainWithin univ p q, 0 < P.length := by
-  obtain ⟨σ, hσ⟩ := h
-  have hsp_pos (t : ℝ) (ht : t ∈ Icc σ.start σ.finish) : 0 < σ.properTimeSpeed G t := by
-    unfold SmoothCurvePiece.properTimeSpeed
-    exact Real.sqrt_pos.2 (neg_pos.2 (hσ.2 t ht).1)
-  have hσ_int : 0 < σ.properTime G := by
-    unfold SmoothCurvePiece.properTime
-    exact intervalIntegral.integral_pos σ.ordered
-      σ.properTimeSpeed_continuousOn
-      (fun t ht => (hsp_pos t ⟨ht.1.le, ht.2⟩).le)
-      ⟨(σ.start + σ.finish) / 2, ⟨by linarith [σ.ordered], by linarith [σ.ordered]⟩,
-       hsp_pos _ ⟨by linarith [σ.ordered], by linarith [σ.ordered]⟩⟩
-  refine ⟨σ.asChain hσ.isFutureCausal, ?_⟩
-  rw [σ.length_asChain]; exact hσ_int
-
-private theorem chronological_pos_chain {V : Type uV}
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
-    {M : Type uM} [TopologicalSpace M] [ChartedSpace V M] [IsManifold 𝓘(ℝ, V) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, V) M} {T : TimeOrientation G}
-    {p q : M} (h : T.Chronological p q) :
-    ∃ P : T.CausalChainWithin univ p q, 0 < P.length := by
-  induction h with
-  | single hw => exact timelikePiece_properTime_pos hw
-  | tail _ hbd ih =>
-    obtain ⟨P, hP⟩ := ih
-    obtain ⟨Q, hQ⟩ := timelikePiece_properTime_pos hbd
-    refine ⟨P.append Q, ?_⟩
-    rw [TimeOrientation.CausalChainWithin.length_append]; linarith
-
 /-- Points strictly ordered along a future timelike maximal geodesic are chronologically related. -/
 theorem geodesic_chronological_between {V : Type uV}
     [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V] [FiniteDimensional ℝ V]
@@ -926,14 +892,16 @@ theorem exists_minimal_frontier_pair {V : Type uV}
   have hr₁_I_keep : r₁ ∈ D₁.orient.chronologicalFuture S₁ := hr₁_I
   obtain ⟨s₁, hs₁, hs₁r₁⟩ := hr₁_I
   have hne_sr : s₁ ≠ r₁ := fun h => hr₁_notU (h ▸ C.marking_sub hs₁)
-  obtain ⟨DM₁, hGM₁, htM₁, c₀, hc₀_fc, hc₀_geo, hc₀_max⟩ :=
-    GeodesicExponential.avez_seifert D₁.stronglyCausal hs₁r₁.causal hne_sr (D₁.compactDiamonds s₁ r₁)
+  obtain ⟨DM₁, hGM₁, htM₁, c₀, hc₀_fc, hc₀_geo, hc₀_eq⟩ :=
+    GeodesicExponential.avez_seifert_timeSeparation D₁.stronglyCausal hs₁r₁.causal hne_sr (D₁.compactDiamonds s₁ r₁)
   have hreg₁ := D₁.metric.toPseudoRiemannianMetric.compatible_torsionFree_smooth DM₁ hGM₁ htM₁
   obtain ⟨DM₂, hGM₂, htM₂⟩ := AtlasConnection.existsCompatibleTorsionFree D₂.metric.toPseudoRiemannianMetric
   have hreg₂ := D₂.metric.toPseudoRiemannianMetric.compatible_torsionFree_smooth DM₂ hGM₂ htM₂
   have hc₀_pos : 0 < c₀.properTime D₁.metric := by
-    obtain ⟨P, hP⟩ := chronological_pos_chain hs₁r₁
-    exact hP.trans_le (hc₀_max P)
+    have hpos := GeodesicExponential.chronological_positive_distance hs₁r₁
+    rwa [hc₀_eq, ENNReal.ofReal_pos] at hpos
+  have hc₀_ft : c₀.IsFutureTimelike D₁.orient :=
+    c₀.timelike_of_affine_positive_length hGM₁ hc₀_geo hc₀_fc hc₀_pos
   obtain ⟨a₀, b₀, ha₀, hb₀, hgeo₀⟩ := hc₀_geo
   let v₀ : TangentSpace 𝓘(ℝ, V) s₁ := c₀.start_eq ▸ curveVelocity (I := 𝓘(ℝ, V)) c₀.curve c₀.start
   have hcast_gg : ∀ {x y : D₁.M} (h : x = y) (v : TangentSpace 𝓘(ℝ, V) x),
@@ -944,26 +912,8 @@ theorem exists_minimal_frontier_pair {V : Type uV}
     rintro _ _ rfl _; rfl
   have hmem0 : c₀.start ∈ Ioo a₀ b₀ := ⟨ha₀, c₀.ordered.trans hb₀⟩
   have hv₀_neg : D₁.metric.form s₁ v₀ v₀ < 0 := by
-    by_contra hnn; push Not at hnn
-    have hzero : D₁.metric.form s₁ v₀ v₀ = 0 := le_antisymm
-      (by rw [hcast_gg c₀.start_eq]; exact (hc₀_fc c₀.start ⟨le_rfl, c₀.ordered.le⟩).1.1) hnn
-    have hspd0 (t : ℝ) (ht : t ∈ Icc c₀.start c₀.finish) : c₀.properTimeSpeed D₁.metric t = 0 := by
-      unfold SmoothCurvePiece.properTimeSpeed
-      have heq := isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-        (fun r hr => (hgeo₀.energy_deriv_zero (G := D₁.metric) hGM₁ isOpen_Ioo hr).differentiableAt.differentiableWithinAt)
-        (fun r hr => (hgeo₀.energy_deriv_zero (G := D₁.metric) hGM₁ isOpen_Ioo hr).deriv)
-        ⟨lt_of_lt_of_le ha₀ ht.1, lt_of_le_of_lt ht.2 hb₀⟩ hmem0
-      have h0 : D₁.metric.form (c₀.curve t) (curveVelocity (I := 𝓘(ℝ, V)) c₀.curve t)
-          (curveVelocity (I := 𝓘(ℝ, V)) c₀.curve t) = 0 :=
-        heq.trans (by rw [← hcast_gg c₀.start_eq]; exact hzero)
-      simp [h0]
-    have hpt0 : c₀.properTime D₁.metric = 0 := by
-      unfold SmoothCurvePiece.properTime
-      rw [intervalIntegral.integral_congr (fun t ht => by
-        have h := hspd0 t (by simpa [Set.uIcc_of_le c₀.ordered.le] using ht)
-        exact h)]
-      simp
-    linarith
+    rw [hcast_gg c₀.start_eq]
+    exact (hc₀_ft.2 c₀.start ⟨le_rfl, c₀.ordered.le⟩).1
   let spd : ℝ := Real.sqrt (-D₁.metric.form s₁ v₀ v₀)
   have hspd_pos : 0 < spd := Real.sqrt_pos.2 (neg_pos.2 hv₀_neg)
   let tstar : ℝ := (c₀.finish - c₀.start) * spd

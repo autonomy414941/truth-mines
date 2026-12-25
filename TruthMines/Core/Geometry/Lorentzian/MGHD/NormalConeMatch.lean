@@ -572,7 +572,7 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
       rw [hquad_y (-y)]
       have hsq : Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => (-y) i) =
           (y 0) ^ 2 - ‖(splitChart y).2‖ ^ 2 := by
-        simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat_entry, norm_sq_vec3, Fin.sum_univ_three, split_space,
+        simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat_entry, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, split_space,
           PiLp.neg_apply, Fin.isValue, ite_true, ite_false, Fin.reduceEq]
         change _ = y 0 ^ 2 - (y 1 ^ 2 + y 2 ^ 2 + y 3 ^ 2)
         ring
@@ -1314,7 +1314,7 @@ private lemma match_strict_past_cone
     have hq0 : Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => y i) < 0 := by
       have hsq : Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => y i) =
           -(y 0) ^ 2 + ‖(splitChart y).2‖ ^ 2 := by
-        simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat_entry, norm_sq_vec3, Fin.sum_univ_three, split_space, Fin.isValue, ite_true, ite_false, Fin.reduceEq]; change _ = -(y 0 ^ 2) + (y 1 ^ 2 + y 2 ^ 2 + y 3 ^ 2); ring
+        simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat_entry, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, split_space, Fin.isValue, ite_true, ite_false, Fin.reduceEq]; change _ = -(y 0 ^ 2) + (y 1 ^ 2 + y 2 ^ 2 + y 3 ^ 2); ring
       rw [hsq]; nlinarith [norm_nonneg ((splitChart y).2)]
     have hy0_lt : y 0 < 0 := by linarith [norm_nonneg ((splitChart y).2)]
     have hq_lim : Tendsto (fun n => Matrix.toBilin' minkowskiMat (αs n) (αs n)) atTop

@@ -118,7 +118,7 @@ def IsCauchyFixingIsometry.{uM₁, uM₂} (D₁ : GHDevelopment.{uM₁, uX, uS, 
     (ι : D₁.M → D₂.M) : Prop :=
   IsCauchyFixingEmbedding D₁ D₂ ι ∧ Function.Surjective ι
 
-/-- A globally hyperbolic development `D` is maximal (across all carrier universes)
+/-- A globally hyperbolic development `D` is maximal (within carrier universe `uT`)
 if every Cauchy-fixing time-oriented isometric open embedding out of `D` is surjective. -/
 def IsMaximalDevelopment.{uT, uM₁} (D : GHDevelopment.{uM₁, uX, uS, uV} a V) : Prop :=
   ∀ (D' : GHDevelopment.{uT, uX, uS, uV} a V) (ι : D.M → D'.M),

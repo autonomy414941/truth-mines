@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.BoundaryExtension
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.HyperboloidCorollaries
-import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
@@ -12,8 +12,8 @@ import Mathlib.Analysis.Calculus.ContDiff.Bounds
 Helper lemmas for the Hausdorffness proof of the glued maximal globally hyperbolic
 development (`GluedHausdorff.lean`):
 1. `contDiffOn_fderiv_inverse_of_close` (using Mathlib's `Matrix.toEuclideanCLM`).
-2. `dist_bounds_of_fderiv_close` and `ball_subset_image_of_fderiv_close` (quantitative
-   inverse function theorem via Banach's contraction theorem).
+2. `approximatesLinearOn_id_of_fderiv_close` and `ball_subset_image_of_fderiv_close`
+   (quantitative inverse function theorem via Mathlib's `ApproximatesLinearOn`).
 3. `linear_wave_zero_both_sides`: two-sided uniqueness for homogeneous linear wave
    equations with lower-order drift from vanishing Cauchy data on a constant-time disk.
 4. `chart_is_harmonic_iff_wave`: exact equivalence between harmonicity of a chart
@@ -115,74 +115,53 @@ theorem contDiffOn_fderiv_inverse_of_close {U : Set Vec4} (oU : IsOpen U) {u : V
     Filter.mem_of_superset (oU.mem_nhds hy) hinv_eq
   exact ((eMat.toAlgEquiv.toLinearEquiv.toLinearMap.toContinuousLinearMap.contDiff.contDiffAt.comp y hinv_mat_sm).congr_of_eventuallyEq hev).contDiffWithinAt
 
-/-- Quantitative expansion and Lipschitz bounds from `‖fderiv ℝ u - id‖ ≤ η` on a convex set. -/
-theorem dist_bounds_of_fderiv_close {C : Set Vec4} (hC : Convex ℝ C)
-    {u : Vec4 → Vec4} {η : ℝ} (_hη : 0 ≤ η)
+/-- `ApproximatesLinearOn` estimate from `‖fderiv ℝ u - id‖ ≤ η` on a convex set. -/
+theorem approximatesLinearOn_id_of_fderiv_close {C : Set Vec4} (hC : Convex ℝ C)
+    {u : Vec4 → Vec4} {η : ℝ} (hη : 0 ≤ η)
     (hdiff : ∀ y ∈ C, DifferentiableAt ℝ u y)
     (hclose : ∀ y ∈ C, ‖fderiv ℝ u y - ContinuousLinearMap.id ℝ Vec4‖ ≤ η) :
-    (∀ x ∈ C, ∀ y ∈ C, ‖(u x - u y) - (x - y)‖ ≤ η * ‖x - y‖) ∧
-    (∀ x ∈ C, ∀ y ∈ C, (1 - η) * ‖x - y‖ ≤ ‖u x - u y‖) ∧
-    (∀ x ∈ C, ∀ y ∈ C, ‖u x - u y‖ ≤ (1 + η) * ‖x - y‖) := by
-  let g (z : Vec4) : Vec4 := u z - z
-  have hg_bound : ∀ x ∈ C, ∀ y ∈ C, ‖g x - g y‖ ≤ η * ‖x - y‖ := fun x hx y hy => by
-    refine Convex.norm_image_sub_le_of_norm_fderiv_le (fun z hz =>
-      (hdiff z hz).sub differentiableAt_id) (fun z hz => ?_) hC hy hx
-    have hfd : fderiv ℝ g z = fderiv ℝ u z - ContinuousLinearMap.id ℝ Vec4 :=
-      ((hdiff z hz).hasFDerivAt.sub (hasFDerivAt_id z)).fderiv
-    rw [hfd]; exact hclose z hz
-  refine ⟨fun x hx y hy => by simpa [g, sub_sub_sub_comm] using hg_bound x hx y hy,
-    fun x hx y hy => ?_, fun x hx y hy => ?_⟩
-  · have h := hg_bound x hx y hy
-    have htri : ‖x - y‖ ≤ ‖u x - u y‖ + ‖g x - g y‖ := by
-      have : x - y = (u x - u y) - (g x - g y) := by simp [g]; abel
-      rw [this]; exact norm_sub_le _ _
-    linarith
-  · have h := hg_bound x hx y hy
-    have htri : ‖u x - u y‖ ≤ ‖x - y‖ + ‖g x - g y‖ := by
-      have : u x - u y = (x - y) + (g x - g y) := by simp [g]; abel
-      rw [this]; exact norm_add_le _ _
-    linarith
+    ApproximatesLinearOn u (ContinuousLinearMap.id ℝ Vec4) C ⟨η, hη⟩ := by
+  intro x hx y hy
+  have hg := Convex.norm_image_sub_le_of_norm_fderiv_le (f := fun z => u z - z) (C := η)
+    (fun z hz => (hdiff z hz).sub differentiableAt_id)
+    (fun z hz => by
+      have hfd : fderiv ℝ (fun w => u w - w) z = fderiv ℝ u z - ContinuousLinearMap.id ℝ Vec4 :=
+        ((hdiff z hz).hasFDerivAt.sub (hasFDerivAt_id z)).fderiv
+      rw [hfd]; exact hclose z hz)
+    hC hy hx
+  change ‖u x - u y - (x - y)‖ ≤ η * ‖x - y‖
+  simpa [sub_sub_sub_comm] using hg
 
-/-- Quantitative inverse-function lemma via Banach's contraction theorem on a closed ball. -/
+/-- Quantitative inverse-function lemma via Mathlib's `ApproximatesLinearOn` surjectivity. -/
 theorem ball_subset_image_of_fderiv_close {p : Vec4} {r : ℝ} (hr : 0 < r)
     {u : Vec4 → Vec4}
     (hdiff : ∀ y ∈ Metric.closedBall p r, DifferentiableAt ℝ u y)
     (hclose : ∀ y ∈ Metric.closedBall p r, ‖fderiv ℝ u y - ContinuousLinearMap.id ℝ Vec4‖ ≤ 1 / 4) :
     Metric.ball (u p) (r / 2) ⊆ u '' Metric.ball p r := by
-  have hlip := (dist_bounds_of_fderiv_close (convex_closedBall p r) (by norm_num) hdiff hclose).1
-  intro z hz
-  let s : Set Vec4 := Metric.closedBall p (3 * r / 4)
-  have hs_sub : s ⊆ Metric.closedBall p r := Metric.closedBall_subset_closedBall (by linarith)
-  let T (x : Vec4) : Vec4 := x + (z - u x)
-  have hT_dist (x y : Vec4) (hx : x ∈ s) (hy : y ∈ s) : dist (T x) (T y) ≤ (1 / 4 : ℝ) * dist x y := by
-    rw [dist_eq_norm, dist_eq_norm]
-    have heq : T x - T y = -((u x - u y) - (x - y)) := by simp [T]; abel
-    rw [heq, norm_neg]
-    exact hlip x (hs_sub hx) y (hs_sub hy)
-  have hmaps : MapsTo T s s := fun x hx => by
-    rw [Metric.mem_closedBall] at hx ⊢
-    calc dist (T x) p ≤ dist (T x) (T p) + dist (T p) p := dist_triangle _ _ _
-      _ ≤ (1 / 4) * dist x p + dist z (u p) := by
-          refine add_le_add (hT_dist x p hx (Metric.mem_closedBall_self (by linarith))) ?_
-          simp [T, dist_eq_norm]
-      _ ≤ (1 / 4) * (3 * r / 4) + r / 2 := by
-          have hz' : dist z (u p) < r / 2 := by simpa [Metric.mem_ball] using hz
-          linarith
-      _ ≤ 3 * r / 4 := by linarith
-  have hcontr : ContractingWith (⟨1 / 4, by norm_num⟩ : NNReal) (hmaps.restrict T s s) := by
-    refine ⟨show (1 / 4 : ℝ) < 1 by norm_num, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
-    exact hT_dist x.1 y.1 x.2 y.2
-  obtain ⟨y, hy, hfix, _, _⟩ := ContractingWith.exists_fixedPoint'
-    Metric.isClosed_closedBall.isComplete hmaps hcontr
-    (Metric.mem_closedBall_self (by linarith)) (edist_ne_top _ _)
-  have huy : u y = z := by
-    have : y + (z - u y) = y := hfix
-    have : z - u y = 0 := by simpa using congrArg (fun w => w - y) this
-    exact (sub_eq_zero.1 this).symm
-  refine ⟨y, ?_, huy⟩
-  rw [Metric.mem_ball]
-  have hy' : dist y p ≤ 3 * r / 4 := by simpa [s, Metric.mem_closedBall] using hy
-  linarith
+  let eId : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.refl ℝ Vec4
+  have happ : ApproximatesLinearOn u (eId : Vec4 →L[ℝ] Vec4)
+      (Metric.closedBall p r) ⟨1 / 4, by norm_num⟩ :=
+    approximatesLinearOn_id_of_fderiv_close (convex_closedBall p r) (by norm_num) hdiff hclose
+  have hsurj := happ.surjOn_closedBall_of_nonlinearRightInverse
+    eId.toNonlinearRightInverse (ε := 3 * r / 4) (by linarith)
+    (Metric.closedBall_subset_closedBall (by linarith))
+  have hnn_eq : (eId.toNonlinearRightInverse.nnnorm : ℝ) = 1 := by
+    have hle : (eId.toNonlinearRightInverse.nnnorm : ℝ) ≤ 1 := by
+      change ‖(ContinuousLinearMap.id ℝ Vec4)‖ ≤ 1
+      exact ContinuousLinearMap.norm_id_le
+    have hge : 1 ≤ (eId.toNonlinearRightInverse.nnnorm : ℝ) := by
+      let e₀ : Vec4 := EuclideanSpace.single (0 : Fin 4) (1 : ℝ)
+      have he₀ : ‖e₀‖ = 1 := by
+        simp [e₀]
+      have h := eId.toNonlinearRightInverse.bound e₀
+      have hlhs : ‖eId.toNonlinearRightInverse e₀‖ = 1 := by
+        change ‖e₀‖ = 1; exact he₀
+      rwa [hlhs, he₀, mul_one] at h
+    exact le_antisymm hle hge
+  have hrad : r / 2 ≤ ((eId.toNonlinearRightInverse.nnnorm : ℝ)⁻¹ - 1 / 4) * (3 * r / 4) := by
+    rw [hnn_eq]; norm_num; linarith
+  exact (Metric.ball_subset_closedBall.trans (Metric.closedBall_subset_closedBall hrad)).trans
+    (hsurj.trans (image_mono (Metric.closedBall_subset_ball (by linarith))))
 
 /-- Spatial coercivity and cone spacelikeness from `|A y a b - minkowskiMat a b| ≤ 1/64`. -/
 private lemma cone_grad_spacelike_of_close {M : Matrix (Fin 4) (Fin 4) ℝ}
@@ -199,9 +178,7 @@ private lemma cone_grad_spacelike_of_close {M : Matrix (Fin 4) (Fin 4) ℝ}
     have h1 : dφ 1 = 2 * x 0 := rfl
     have h2 : dφ 2 = 2 * x 1 := rfl
     have h3 : dφ 3 = 2 * x 2 := rfl
-    have hme (i j : Fin 4) : minkowskiMat i j = if i = j then (if i = 0 then (-1 : ℝ) else 1) else 0 := by
-      fin_cases i <;> fin_cases j <;> norm_num [minkowskiMat, Matrix.diagonal] <;> rfl
-    simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, hme, h0, h1, h2, h3]
+    simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat_entry, h0, h1, h2, h3]
     simp only [Fin.isValue, ite_true, ite_false, Fin.reduceEq]
     nlinarith [hx']
   have hl1 : ∑ a : Fin 4, |dφ a| ≤ 8 * s := by

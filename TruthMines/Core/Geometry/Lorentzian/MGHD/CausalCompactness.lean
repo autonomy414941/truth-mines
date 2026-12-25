@@ -3755,7 +3755,7 @@ theorem IsCauchyFixingEmbedding.unique [Nonempty S]
 
 /-- Mutual Cauchy-fixing embeddings between connected globally hyperbolic developments
 are automatically mutually inverse global isometries. -/
-theorem IsCauchyFixingEmbedding.isMaximal_of_mutual_embeddings [Nonempty S]
+theorem IsCauchyFixingEmbedding.isometry_of_mutual_embeddings [Nonempty S]
     (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {D₁ : GHDevelopment.{uM₁, uX, uS, uV} a V} {D₂ : GHDevelopment.{uM₂, uX, uS, uV} a V}
     {ι₁ : D₁.M → D₂.M} {ι₂ : D₂.M → D₁.M}

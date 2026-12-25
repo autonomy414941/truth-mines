@@ -6,6 +6,7 @@ public import TruthMines.Core.Geometry.Lorentzian.MGHD.BoundaryExtension
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.ParallelFrame
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.GluedManifold
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.Whitehead
+public import Mathlib.Order.DirectedInverseSystem
 import Mathlib.Topology.Compactness.Lindelof
 
 /-!
@@ -229,46 +230,59 @@ private lemma localIsometry_exponential_eq
     have huniq := isParallelOn_unique DM₂ hreg₂ oJ₁ ordJ₁ hgeo_push.1 hV₁_push hV₂_on_push h0_J₁ h0_eq 1 h1_J₁
     exact huniq
 
-/-- Relation on the disjoint union of a nonempty chain of developments. -/
-def chainRel (c : Set (GHDevelopment.{0, uX, uS, uV} a V))
-    (x y : Σ D : c, D.val.M) : Prop :=
-  ∃ (D₃ : c) (h₁ : devLE x.1.val D₃.val) (h₂ : devLE y.1.val D₃.val),
-    devEmb h₁ x.2 = devEmb h₂ y.2
+/-- Preorder on members of a chain ordered by Cauchy-fixing embeddings. -/
+@[instance_reducible]
+def chainPreorder (c : Set (GHDevelopment.{0, uX, uS, uV} a V)) : Preorder c where
+  le D₁ D₂ := devLE D₁.val D₂.val
+  le_refl D := devLE_refl D.val
+  le_trans _ _ _ := devLE_trans
 
-def chainSetoid (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
+omit [Nonempty S] in
+/-- Directed-order witness for a chain `c` under `chainPreorder`. -/
+theorem chainDirectedOrder {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
+    (hchain : IsChain devLE c) :
+    @IsDirectedOrder c (chainPreorder c).toLE :=
+  letI : Preorder c := chainPreorder c
+  { directed := fun D₁ D₂ => by
+      by_cases heq : D₁.val = D₂.val
+      · exact ⟨D₁, devLE_refl D₁.val, by change devLE D₂.val D₁.val; rw [heq]; exact devLE_refl D₂.val⟩
+      · rcases hchain D₁.property D₂.property heq with h | h
+        · exact ⟨D₂, h, devLE_refl D₂.val⟩
+        · exact ⟨D₁, devLE_refl D₁.val, h⟩ }
+
+/-- Canonical transition embedding between members of a chain. -/
+noncomputable def chainEmb {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
+    {D₁ D₂ : c} (h : (chainPreorder c).le D₁ D₂) : D₁.val.M ↪ D₂.val.M :=
+  ⟨devEmb h, (devEmb_spec h).openEmbedding.injective⟩
+
+/-- `DirectedSystem` instance on a chain of developments via `devEmb_refl`/`devEmb_comp`. -/
+theorem chainDirectedSystem (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
+    (c : Set (GHDevelopment.{0, uX, uS, uV} a V)) :
+    @DirectedSystem c (chainPreorder c) (fun D => D.val.M) (fun _ _ h => chainEmb h) :=
+  letI : Preorder c := chainPreorder c
+  { map_self := fun _ x => congrFun (devEmb_refl hdim _) x
+    map_map := fun _ _ _ hij hjk x => congrFun (devEmb_comp hdim hij hjk) x }
+
+/-- Direct-limit setoid on the disjoint union of a chain via Mathlib's `DirectLimit.setoid`. -/
+@[instance_reducible]
+noncomputable def chainSetoid (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
-    (hchain : IsChain devLE c) : Setoid (Σ D : c, D.val.M) where
-  r := chainRel c
-  iseqv :=
-    { refl := fun ⟨D, x⟩ => ⟨D, devLE_refl D.val, devLE_refl D.val, rfl⟩
-      symm := fun ⟨D₃, h₁, h₂, heq⟩ => ⟨D₃, h₂, h₁, heq.symm⟩
-      trans := by
-        rintro ⟨D₁, x⟩ ⟨D₂, y⟩ ⟨D₃, z⟩ ⟨A, h1A, h2A, hxy⟩ ⟨B, h2B, h3B, hyz⟩
-        have hAB : devLE A.val B.val ∨ devLE B.val A.val := by
-          by_cases heq : A.val = B.val
-          · left; rw [heq]; exact devLE_refl B.val
-          · exact hchain A.property B.property heq
-        rcases hAB with h | h
-        · refine ⟨B, devLE_trans h1A h, h3B, ?_⟩
-          have hc1 : devEmb h (devEmb h1A x) = devEmb (devLE_trans h1A h) x :=
-            congrFun (devEmb_comp hdim h1A h) x
-          have hc2 : devEmb h (devEmb h2A y) = devEmb h2B y := by
-            change (devEmb h ∘ devEmb h2A) y = devEmb h2B y
-            rw [devEmb_comp hdim h2A h, devEmb_eq hdim _ h2B]
-          exact hc1.symm.trans ((congrArg (devEmb h) hxy).trans (hc2.trans hyz))
-        · refine ⟨A, h1A, devLE_trans h3B h, ?_⟩
-          have hc2 : devEmb h (devEmb h2B y) = devEmb h2A y := by
-            change (devEmb h ∘ devEmb h2B) y = devEmb h2A y
-            rw [devEmb_comp hdim h2B h, devEmb_eq hdim _ h2A]
-          have hc3 : devEmb h (devEmb h3B z) = devEmb (devLE_trans h3B h) z :=
-            congrFun (devEmb_comp hdim h3B h) z
-          exact hxy.trans (hc2.symm.trans ((congrArg (devEmb h) hyz).trans hc3)) }
+    (hchain : IsChain devLE c) : Setoid (Σ D : c, D.val.M) :=
+  letI : Preorder c := chainPreorder c
+  letI : IsDirectedOrder c := chainDirectedOrder hchain
+  letI : DirectedSystem (fun D : c => D.val.M) (fun _ _ h => chainEmb h) :=
+    chainDirectedSystem hdim c
+  DirectLimit.setoid (fun _ _ h => chainEmb h)
 
 /-- The direct-limit spacetime of a chain of small globally hyperbolic developments. -/
 def ChainSpace (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
     (hchain : IsChain devLE c) :=
-  Quotient (chainSetoid hdim hchain)
+  letI : Preorder c := chainPreorder c
+  letI : IsDirectedOrder c := chainDirectedOrder hchain
+  letI : DirectedSystem (fun D : c => D.val.M) (fun _ _ h => chainEmb h) :=
+    chainDirectedSystem hdim c
+  DirectLimit (fun D : c => D.val.M) (fun _ _ h => chainEmb h)
 
 instance chainSpaceTopology (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
@@ -276,7 +290,7 @@ instance chainSpaceTopology (hdim : Module.finrank ℝ (ℝ × X) = Module.finra
   inferInstanceAs (TopologicalSpace (Quotient (chainSetoid hdim hchain)))
 
 /-- Canonical inclusion of a member `D ∈ c` into the direct limit. -/
-def chainIn (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
+noncomputable def chainIn (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
     (hchain : IsChain devLE c) (D : c) (x : D.val.M) : ChainSpace hdim hchain :=
   Quotient.mk (chainSetoid hdim hchain) ⟨D, x⟩
@@ -292,17 +306,22 @@ theorem chainIn_eq_iff (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank �
 theorem chainIn_compat (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
     (hchain : IsChain devLE c) {D₁ D₂ : c} (h : devLE D₁.val D₂.val) (x : D₁.val.M) :
-    chainIn hdim hchain D₂ (devEmb h x) = chainIn hdim hchain D₁ x :=
-  (chainIn_eq_iff hdim hchain D₂ D₁ _ x).2 ⟨D₂, devLE_refl _, h, congrFun (devEmb_refl hdim D₂.val) _⟩
+    chainIn hdim hchain D₂ (devEmb h x) = chainIn hdim hchain D₁ x := by
+  let _ : Preorder c := chainPreorder c
+  let _ : IsDirectedOrder c := chainDirectedOrder hchain
+  let _ : DirectedSystem (fun D : c => D.val.M) (fun _ _ h => chainEmb h) :=
+    chainDirectedSystem hdim c
+  exact DirectLimit.mk_apply (F := fun D : c => D.val.M) (f := fun _ _ h => chainEmb h) D₁ D₂ x h
 
 theorem chainIn_injective (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}
     (hchain : IsChain devLE c) (D : c) :
     Function.Injective (chainIn hdim hchain D) := by
-  intro x y hxy
-  obtain ⟨D₃, h₁, h₂, heq⟩ := (chainIn_eq_iff hdim hchain D D x y).1 hxy
-  rw [devEmb_eq hdim h₂ h₁] at heq
-  exact (devEmb_spec h₁).openEmbedding.injective heq
+  let _ : Preorder c := chainPreorder c
+  let _ : IsDirectedOrder c := chainDirectedOrder hchain
+  let _ : DirectedSystem (fun D : c => D.val.M) (fun _ _ h => chainEmb h) :=
+    chainDirectedSystem hdim c
+  exact DirectLimit.mk_injective (fun _ _ h => chainEmb h) (fun _ _ h => (chainEmb h).injective) D
 
 theorem chainIn_isOpenEmbedding (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
     {c : Set (GHDevelopment.{0, uX, uS, uV} a V)}

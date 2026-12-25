@@ -8,6 +8,7 @@ import TruthMines.Core.Geometry.Lorentzian.MGHD.CauchyCover
 import TruthMines.Core.Geometry.Lorentzian.MGHD.MaximalCommon
 import TruthMines.Core.Geometry.Lorentzian.CausalDiamond
 import TruthMines.Core.Geometry.Lorentzian.CauchyTime.NonImprisonment
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
 /-!
@@ -43,104 +44,38 @@ theorem partialHomeomorph_of_fderiv_close {U : Set Vec4} (oU : IsOpen U) (hconv 
       e.source = U ∧ e.target = u '' U ∧ (∀ y : Vec4, e y = u y) ∧
       ContDiffOn ℝ ∞ (e : Vec4 → Vec4) e.source ∧
       ContDiffOn ℝ ∞ (e.symm : Vec4 → Vec4) e.target := by
-  classical
+  let eId : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.refl ℝ Vec4
   have hdiff : ∀ y ∈ U, DifferentiableAt ℝ u y := fun y hy =>
     (hu_sm.contDiffAt (oU.mem_nhds hy)).differentiableAt (by simp)
-  have hlow := (dist_bounds_of_fderiv_close hconv (by norm_num) hdiff hclose).2.1
-  have hinj : InjOn u U := fun x hx y hy hxy => by
-    have h := hlow x hx y hy
-    rw [hxy, sub_self, norm_zero] at h
-    exact sub_eq_zero.1 (norm_le_zero_iff.1 (by linarith))
-  have hlocal (y : Vec4) (hy : y ∈ U) :
-      ∃ f : OpenPartialHomeomorph Vec4 Vec4,
-        y ∈ f.source ∧ f.source ⊆ U ∧ (∀ x, f x = u x) ∧
-        ContDiffOn ℝ ∞ (f.symm : Vec4 → Vec4) f.target := by
-    let D := ContinuousLinearMap.id ℝ Vec4 - fderiv ℝ u y
-    have hD : ‖D‖ < 1 := by
-      calc ‖D‖ = ‖fderiv ℝ u y - ContinuousLinearMap.id ℝ Vec4‖ := norm_sub_rev _ _
-        _ ≤ 1 / 4 := hclose y hy
-        _ < 1 := by norm_num
-    have hu_eq : fderiv ℝ u y = 1 - D := by ext v; simp [D]
-    have hunit : IsUnit (fderiv ℝ u y) := hu_eq ▸ isUnit_one_sub_of_norm_lt_one hD
-    obtain ⟨eu, heu⟩ := hunit
-    let eL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse eu.val eu.inv
-      (fun w => by change (eu.inv * eu.val) w = w; rw [eu.inv_val]; rfl)
-      (fun w => by change (eu.val * eu.inv) w = w; rw [eu.val_inv]; rfl)
-    have hstrict : HasStrictFDerivAt u (eL : Vec4 →L[ℝ] Vec4) y := by
-      have hc := hu_sm.contDiffAt (oU.mem_nhds hy)
-      have hs := hc.hasStrictFDerivAt (by simp)
-      have hfd : (eL : Vec4 →L[ℝ] Vec4) = fderiv ℝ u y := heu
-      exact hfd ▸ hs
-    let f₀ := hstrict.toOpenPartialHomeomorph u
-    let f := f₀.restrOpen U oU
-    refine ⟨f, ⟨hstrict.mem_toOpenPartialHomeomorph_source, hy⟩, fun _ hx => hx.2,
-      fun _ => rfl, fun z hz => ?_⟩
-    have hzf : z ∈ f₀.target := hz.1
-    have hxz : f₀.symm z ∈ f.source := f.map_target hz
-    have hsm_at : ContDiffAt ℝ ∞ (u : Vec4 → Vec4) (f₀.symm z) :=
-      hu_sm.contDiffAt (oU.mem_nhds hxz.2)
-    have hloc_eq : (f₀.symm : Vec4 → Vec4) =ᶠ[𝓝 z] (f.symm : Vec4 → Vec4) :=
-      Filter.mem_of_superset (f.open_target.mem_nhds hz) fun _ _ => rfl
-    have hsm_inv : ContDiffAt ℝ ∞ (f₀.symm : Vec4 → Vec4) z := by
-      have hunit_x : IsUnit (fderiv ℝ u (f₀.symm z)) := by
-        let Dx := ContinuousLinearMap.id ℝ Vec4 - fderiv ℝ u (f₀.symm z)
-        have hDx : ‖Dx‖ < 1 := by
-          calc ‖Dx‖ = ‖fderiv ℝ u (f₀.symm z) - ContinuousLinearMap.id ℝ Vec4‖ := norm_sub_rev _ _
-            _ ≤ 1 / 4 := hclose _ hxz.2
-            _ < 1 := by norm_num
-        have hx_eq : fderiv ℝ u (f₀.symm z) = 1 - Dx := by ext v; simp [Dx]
-        exact hx_eq ▸ isUnit_one_sub_of_norm_lt_one hDx
-      obtain ⟨ex, hex⟩ := hunit_x
-      let eLx : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse ex.val ex.inv
-        (fun w => by change (ex.inv * ex.val) w = w; rw [ex.inv_val]; rfl)
-        (fun w => by change (ex.val * ex.inv) w = w; rw [ex.val_inv]; rfl)
-      have hdf : HasFDerivAt u (eLx : Vec4 →L[ℝ] Vec4) (f₀.symm z) := by
-        have := (hsm_at.differentiableAt (by simp)).hasFDerivAt
-        have hfd : (eLx : Vec4 →L[ℝ] Vec4) = fderiv ℝ u (f₀.symm z) := hex
-        exact hfd ▸ this
-      exact f₀.contDiffAt_symm hzf hdf hsm_at
-    exact (hsm_inv.congr_of_eventuallyEq hloc_eq).contDiffWithinAt
-  have ho_tgt : IsOpen (u '' U) := isOpen_iff_mem_nhds.2 fun z ⟨y, hy, hyz⟩ => by
-    obtain ⟨f, hyf, hfU, hf_eq, _⟩ := hlocal y hy
-    have hz_f : z ∈ f.target := by rw [← hyz, ← hf_eq y]; exact f.map_source hyf
-    refine Filter.mem_of_superset (f.open_target.mem_nhds hz_f) fun w hw => ?_
-    refine ⟨f.symm w, hfU (f.map_target hw), ?_⟩
-    rw [← hf_eq (f.symm w)]; exact f.right_inv hw
-  let invF : Vec4 → Vec4 := Function.invFunOn u U
-  have hleft : ∀ y ∈ U, invF (u y) = y := fun y hy => hinj.leftInvOn_invFunOn hy
-  have hright : ∀ z ∈ u '' U, u (invF z) = z := fun _ ⟨y, hy, hyz⟩ => by rw [← hyz, hleft y hy]
-  have hinv_mem : ∀ z ∈ u '' U, invF z ∈ U := fun _ ⟨y, hy, hyz⟩ => by rw [← hyz, hleft y hy]; exact hy
-  have hinv_sm : ContDiffOn ℝ ∞ invF (u '' U) := fun z hz => by
-    have hy := hinv_mem z hz
-    obtain ⟨f, hyf, hfU, hf_eq, hf_sm⟩ := hlocal (invF z) hy
-    have hz_f : z ∈ f.target := by rw [← hright z hz, ← hf_eq (invF z)]; exact f.map_source hyf
-    have hev : (f.symm : Vec4 → Vec4) =ᶠ[𝓝 z] invF :=
-      Filter.mem_of_superset (f.open_target.mem_nhds hz_f) fun w hw => by
-        have hxU : f.symm w ∈ U := hfU (f.map_target hw)
-        have hu_x : u (f.symm w) = w := by rw [← hf_eq (f.symm w)]; exact f.right_inv hw
-        have hl : invF (u (f.symm w)) = f.symm w := hleft (f.symm w) hxU
-        rw [hu_x] at hl; exact hl.symm
-    exact ((hf_sm.contDiffAt (f.open_target.mem_nhds hz_f)).congr_of_eventuallyEq hev.symm).contDiffWithinAt
-  exact ⟨{
-    toFun := u
-    invFun := invF
-    source := U
-    target := u '' U
-    map_source' := fun y hy => ⟨y, hy, rfl⟩
-    map_target' := hinv_mem
-    left_inv' := hleft
-    right_inv' := hright
-    open_source := oU
-    open_target := ho_tgt
-    continuousOn_toFun := hu_sm.continuousOn
-    continuousOn_invFun := hinv_sm.continuousOn
-  }, rfl, rfl, fun _ => rfl, hu_sm, hinv_sm⟩
+  have happ : ApproximatesLinearOn u (eId : Vec4 →L[ℝ] Vec4) U ⟨1 / 4, by norm_num⟩ :=
+    approximatesLinearOn_id_of_fderiv_close hconv (by norm_num) hdiff hclose
+  have hc : Subsingleton Vec4 ∨ (⟨1 / 4, by norm_num⟩ : NNReal) < ‖(eId.symm : Vec4 →L[ℝ] Vec4)‖₊⁻¹ := by
+    right
+    have hnn : ‖(eId.symm : Vec4 →L[ℝ] Vec4)‖₊ = 1 := ContinuousLinearMap.nnnorm_id
+    rw [hnn, inv_one]; exact NNReal.coe_lt_coe.1 (by change (1 / 4 : ℝ) < 1; norm_num)
+  let e := happ.toOpenPartialHomeomorph u U hc oU
+  refine ⟨e, rfl, rfl, fun _ => rfl, hu_sm, fun z hz => ?_⟩
+  have hyU : e.symm z ∈ U := e.map_target hz
+  have hsm_at : ContDiffAt ℝ ∞ u (e.symm z) := hu_sm.contDiffAt (oU.mem_nhds hyU)
+  let D := ContinuousLinearMap.id ℝ Vec4 - fderiv ℝ u (e.symm z)
+  have hD : ‖D‖ < 1 := (norm_sub_rev _ _).trans_lt ((hclose _ hyU).trans_lt (by norm_num))
+  have hunit : IsUnit (fderiv ℝ u (e.symm z)) := by
+    have : fderiv ℝ u (e.symm z) = 1 - D := by ext v; simp [D]
+    exact this ▸ isUnit_one_sub_of_norm_lt_one hD
+  obtain ⟨eu, heu⟩ := hunit
+  let eL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse eu.val eu.inv
+    (fun w => by change (eu.inv * eu.val) w = w; rw [eu.inv_val]; rfl)
+    (fun w => by change (eu.val * eu.inv) w = w; rw [eu.val_inv]; rfl)
+  have hdf : HasFDerivAt u (eL : Vec4 →L[ℝ] Vec4) (e.symm z) := by
+    have hfd : (eL : Vec4 →L[ℝ] Vec4) = fderiv ℝ u (e.symm z) := heu
+    exact hfd ▸ (hsm_at.differentiableAt (by simp)).hasFDerivAt
+  exact (e.contDiffAt_symm hz hdf hsm_at).contDiffWithinAt
 
 end DiffeoHelper
 
 section HyperboloidCausality
 
-private lemma matQuad_diff_bound {g : Matrix (Fin 4) (Fin 4) ℝ}
+private lemma toBilin_diff_bound {g : Matrix (Fin 4) (Fin 4) ℝ}
     (hclose : ∀ i j : Fin 4, |g i j - minkowskiMat i j| ≤ 1 / 64) (w : Vec4) :
     |Matrix.toBilin' g (fun i => w i) (fun i => w i) - Matrix.toBilin' minkowskiMat (fun i => w i) (fun i => w i)| ≤
       (1 / 16 : ℝ) * ∑ i : Fin 4, (w i) ^ 2 := by
@@ -169,7 +104,7 @@ private lemma spatial_nonneg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     simp only [Matrix.toBilin'_apply]; rw [Fin.sum_univ_four]; simp_rw [Fin.sum_univ_four]
     simp [minkowskiMat_entry, hz0, Fin.sum_univ_three]; ring
   have hsq : ∑ i : Fin 4, (z i) ^ 2 = ∑ i : Fin 3, (z i.succ) ^ 2 := by rw [Fin.sum_univ_succ, hz0]; ring
-  have hdiff := matQuad_diff_bound hclose z
+  have hdiff := toBilin_diff_bound hclose z
   rw [hmink, hsq] at hdiff
   have hnn : 0 ≤ ∑ i : Fin 3, (z i.succ) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
   linarith [(abs_le.1 hdiff).1, hnn]
@@ -187,7 +122,7 @@ theorem time_pos_and_speed_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     simp [minkowskiMat_entry, Fin.sum_univ_three]; ring
   have hsq_all : ∑ i : Fin 4, (v i) ^ 2 = (v 0) ^ 2 + ∑ i : Fin 3, (v i.succ) ^ 2 := by
     rw [Fin.sum_univ_succ]
-  have hbd := (abs_le.1 (matQuad_diff_bound hclose v)).1
+  have hbd := (abs_le.1 (toBilin_diff_bound hclose v)).1
   have hspace_lt : ∑ i : Fin 3, (v i.succ) ^ 2 < 2 * (v 0) ^ 2 := by
     have hnn : 0 ≤ ∑ i : Fin 3, (v i.succ) ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg (v i.succ)
     linarith [hv_tl, hmink, hsq_all, hbd, sq_nonneg (v 0), hnn]

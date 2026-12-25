@@ -20,8 +20,9 @@ Connects the general MGHD theory in `TruthMines.Core.Geometry.Lorentzian.MGHD` t
    compact-exhaustion spacelike-boundary slab to obtain a genuine globally hyperbolic
    vacuum development (`exists_ghDevelopment_of_vacuumInitialData`).
 4. The unconditional 4D Choquet-Bruhat--Geroch theorems
-   `choquet_bruhat_geroch_mghd_exists`, `choquet_bruhat_geroch_mghd_unique`, and
-   `choquet_bruhat_geroch_mghd` for any smooth, connected, Hausdorff,
+   `choquet_bruhat_geroch_mghd_exists`, `choquet_bruhat_geroch_mghd_unique`,
+   `choquet_bruhat_geroch_mghd`, and `choquet_bruhat_geroch_mghd_extends`
+   for any smooth, connected, Hausdorff,
    second-countable, nonempty 3-manifold carrying smooth vacuum initial data.
 
 References:
