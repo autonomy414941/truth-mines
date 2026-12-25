@@ -13,7 +13,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 The short exact principal-parts sequence of an arbitrary unbounded coefficient complex defines its Atiyah class. Naturality descends it to the ordinary derived category. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory CategoryTheory.Limits HomologicalComplex DerivedCategory AlgebraicGeometry GlobalHKR ZariskiHKR Atiyah
+open CategoryTheory CategoryTheory.Limits HomologicalComplex DerivedCategory _root_.AlgebraicGeometry GlobalHKR ZariskiHKR Atiyah
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

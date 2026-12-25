@@ -10,7 +10,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 Split Hodge rows show that the exterior functor preserves quasi-isomorphisms; independent HKR then proves the same for the geometric reduced bar action. -/
 @[expose] public noncomputable section
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
-open CategoryTheory CategoryTheory.Limits MonoidalCategory AlgebraicGeometry HomologicalComplex GlobalHKR ZariskiHKR
+open CategoryTheory CategoryTheory.Limits MonoidalCategory _root_.AlgebraicGeometry HomologicalComplex GlobalHKR ZariskiHKR
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
