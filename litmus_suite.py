@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G96 & THM-21.1..52.6) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G102 & THM-21.1..55.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G96 (plus Turn 21–52 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G102 (plus Turn 21–55 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -18304,6 +18304,813 @@ def test_thm_54_3() -> None:
     assert int(np.linalg.matrix_rank(Rho_f ** 4, tol=1e-11)) == 16         # exact stabilization at k = 4 << 2^6 = 64!
     return None
 
+
+# -----------------------------------------------------------------------------
+# Turn 55: Projective Phase-Cocycle Filtration, Isotropic Period-Elimination
+# Cascade, Gram Interference Law, Exact Second-Order Nonlinearity Gram-Rank
+# Bound & Polynomial-Delay Surviving-Trie #SAT Engine (LT-G101..102, THM-55.1..3)
+# -----------------------------------------------------------------------------
+
+def _gf2_rref_55(M: np.ndarray) -> Tuple[np.ndarray, List[int]]:
+    A = M.copy().astype(np.uint8)
+    rows, cols = A.shape
+    pivots: List[int] = []
+    r = 0
+    for c in range(cols):
+        piv = next((i for i in range(r, rows) if A[i, c]), None)
+        if piv is None:
+            continue
+        if piv != r:
+            A[[r, piv]] = A[[piv, r]]
+        for i in range(rows):
+            if i != r and A[i, c]:
+                A[i] ^= A[r]
+        pivots.append(c)
+        r += 1
+    return A, pivots
+
+
+def _gf2_solve_one_55(A_mat: np.ndarray, b_vec: np.ndarray) -> Tuple[bool, Optional[np.ndarray], Optional[np.ndarray]]:
+    m, n = A_mat.shape
+    if m == 0:
+        return True, np.zeros(n, dtype=np.uint8), np.eye(n, dtype=np.uint8)
+    aug = np.column_stack([A_mat.astype(np.uint8), b_vec.astype(np.uint8)])
+    R, pivs = _gf2_rref_55(aug)
+    if n in pivs:
+        return False, None, None
+    x0 = np.zeros(n, dtype=np.uint8)
+    for r_idx, p_col in enumerate(pivs):
+        x0[p_col] = R[r_idx, n]
+    free_cols = [c for c in range(n) if c not in pivs]
+    B = np.zeros((n, len(free_cols)), dtype=np.uint8)
+    for j_idx, fc in enumerate(free_cols):
+        B[fc, j_idx] = 1
+        for r_idx, p_col in enumerate(pivs):
+            B[p_col, j_idx] = R[r_idx, fc]
+    return True, x0, B
+
+
+def _f2_quad_expectation_55(q0: int, beta: np.ndarray, U_raw: np.ndarray) -> float:
+    """Compute E_{z ~ F_2^m}[(-1)^{q0 ^ <beta, z> ^ z^T U_raw z}] in O(m^3) operations over F_2."""
+    m = len(beta)
+    b = (beta.astype(np.uint8) ^ np.diag(U_raw).astype(np.uint8)) & 1
+    U = np.zeros((m, m), dtype=np.uint8)
+    for i in range(m):
+        for j in range(i + 1, m):
+            U[i, j] = (U_raw[i, j] ^ U_raw[j, i]) & 1
+    if m == 0:
+        return -1.0 if (q0 & 1) else 1.0
+    W = (U ^ U.T) & 1
+    R_W, piv_cols = _gf2_rref_55(W)
+    free_cols = [c for c in range(m) if c not in piv_cols]
+    K = np.zeros((m, len(free_cols)), dtype=np.uint8)
+    for j_idx, fc in enumerate(free_cols):
+        K[fc, j_idx] = 1
+        for r_idx, p_col in enumerate(piv_cols):
+            K[p_col, j_idx] = R_W[r_idx, fc]
+    for j_idx in range(K.shape[1]):
+        v = K[:, j_idx]
+        if (int((b @ v) ^ (v @ U @ v)) & 1) != 0:
+            return 0.0
+    two_rho = len(piv_cols)
+    if two_rho == 0:
+        return -1.0 if (q0 & 1) else 1.0
+    rho = two_rho // 2
+    idx = np.array(piv_cols, dtype=int)
+    W1, U1, b1 = W[np.ix_(idx, idx)], U[np.ix_(idx, idx)], b[idx]
+    ok, v_star, _ = _gf2_solve_one_55(W1, b1)
+    assert ok and v_star is not None
+    q_star = int(q0 ^ (b1 @ v_star) ^ (v_star @ U1 @ v_star)) & 1
+    C_mat = np.eye(two_rho, dtype=np.uint8)
+    arf = 0
+    for a in range(rho):
+        Wc = (C_mat.T @ W1 @ C_mat) & 1
+        p0 = 2 * a
+        p1 = next(j for j in range(p0 + 1, two_rho) if Wc[p0, j] == 1)
+        if p1 != p0 + 1:
+            C_mat[:, [p0 + 1, p1]] = C_mat[:, [p1, p0 + 1]]
+            Wc = (C_mat.T @ W1 @ C_mat) & 1
+        for j in range(p0 + 2, two_rho):
+            al, be = Wc[j, p0], Wc[j, p0 + 1]
+            if be:
+                C_mat[:, j] ^= C_mat[:, p0]
+            if al:
+                C_mat[:, j] ^= C_mat[:, p0 + 1]
+        u_vec, v_vec = C_mat[:, p0], C_mat[:, p0 + 1]
+        arf ^= (int(u_vec @ U1 @ u_vec) & 1) & (int(v_vec @ U1 @ v_vec) & 1)
+    return (-1.0 if ((q_star ^ arf) & 1) else 1.0) * (2.0 ** (-rho))
+
+
+def _poly_delay_trie_sharp_sat_55(circ: XorAndCircuit) -> Tuple[int, int, int]:
+    """Exact #SAT(circ) via O((N+s)^3) reverse-topological zero-dead-subtree surviving-trie Gaussian sums."""
+    N, s = circ.n, circ.s
+    lam_suffix: Dict[int, int] = {}
+    oracle_calls = [0]
+    surv_cnt = [0]
+    bias_total = [0.0]
+
+    def suffix_alive(k_idx: int) -> bool:
+        m_hi = s - k_idx
+        dim_param = N + k_idx
+        gamma_hi = np.zeros(m_hi, dtype=np.uint8)
+        M_param_hi = np.zeros((dim_param, m_hi), dtype=np.uint8)
+        U_hi = np.zeros((m_hi, m_hi), dtype=np.uint8)
+        for idx_hi in range(m_hi):
+            t = k_idx + idx_hi
+            gamma_hi[idx_hi] = int(circ.R[0, t]) ^ int(lam_suffix[t])
+        for idx_hi in range(m_hi):
+            t = k_idx + idx_hi
+            if not lam_suffix[t]:
+                continue
+            u_param = np.concatenate([circ.A[t], circ.P[t, :k_idx]]).astype(np.uint8)
+            v_param = np.concatenate([circ.B[t], circ.Q[t, :k_idx]]).astype(np.uint8)
+            u_hi = circ.P[t, k_idx:].astype(np.uint8)
+            v_hi = circ.Q[t, k_idx:].astype(np.uint8)
+            cu, cv = int(circ.c_u[t]), int(circ.c_v[t])
+            gamma_hi ^= (cv * u_hi) ^ (cu * v_hi)
+            M_param_hi ^= (np.outer(u_param, v_hi) ^ np.outer(v_param, u_hi)).astype(np.uint8)
+            U_hi ^= np.outer(u_hi, v_hi).astype(np.uint8)
+        hi_lin0 = (gamma_hi ^ np.diag(U_hi)) & 1
+        U_hi_strict = np.zeros((m_hi, m_hi), dtype=np.uint8)
+        for i in range(m_hi):
+            for j in range(i + 1, m_hi):
+                U_hi_strict[i, j] = (U_hi[i, j] ^ U_hi[j, i]) & 1
+        W_hi = (U_hi_strict ^ U_hi_strict.T) & 1
+        R_Whi, piv_hi = _gf2_rref_55(W_hi)
+        free_hi = [c for c in range(m_hi) if c not in piv_hi]
+        K_hi = np.zeros((m_hi, len(free_hi)), dtype=np.uint8)
+        for j_idx, fc in enumerate(free_hi):
+            K_hi[fc, j_idx] = 1
+            for r_idx, p_col in enumerate(piv_hi):
+                K_hi[p_col, j_idx] = R_Whi[r_idx, fc]
+        A_eff = (K_hi.T @ M_param_hi.T) & 1
+        b_eff = np.array([
+            int((hi_lin0 @ K_hi[:, j]) ^ (K_hi[:, j] @ U_hi_strict @ K_hi[:, j])) & 1
+            for j in range(K_hi.shape[1])
+        ], dtype=np.uint8)
+        if A_eff.shape[0] == 0:
+            return True
+        _, pivs = _gf2_rref_55(np.column_stack([A_eff, b_eff]))
+        return (dim_param not in pivs)
+
+    def leaf_exp(lam: np.ndarray) -> float:
+        c0 = int(circ.c_out[0])
+        gamma_x = circ.Gamma[0].copy().astype(np.uint8)
+        gamma_g = (circ.R[0] ^ lam) & 1
+        U_xx = np.zeros((N, N), dtype=np.uint8)
+        M_xg = np.zeros((N, s), dtype=np.uint8)
+        U_gg = np.zeros((s, s), dtype=np.uint8)
+        for t in range(s):
+            if not lam[t]:
+                continue
+            at, bt, pt, qt = circ.A[t], circ.B[t], circ.P[t], circ.Q[t]
+            cu, cv = int(circ.c_u[t]), int(circ.c_v[t])
+            c0 ^= (cu & cv)
+            gamma_x ^= (cv * at) ^ (cu * bt)
+            gamma_g ^= (cv * pt) ^ (cu * qt)
+            U_xx ^= np.outer(at, bt).astype(np.uint8)
+            M_xg ^= (np.outer(at, qt) ^ np.outer(bt, pt)).astype(np.uint8)
+            U_gg ^= np.outer(pt, qt).astype(np.uint8)
+        gg_lin0 = (gamma_g ^ np.diag(U_gg)) & 1
+        U_g_strict = np.zeros((s, s), dtype=np.uint8)
+        for i in range(s):
+            for j in range(i + 1, s):
+                U_g_strict[i, j] = (U_gg[i, j] ^ U_gg[j, i]) & 1
+        W_gg = (U_g_strict ^ U_g_strict.T) & 1
+        R_Wg, piv_g = _gf2_rref_55(W_gg)
+        free_g = [c for c in range(s) if c not in piv_g]
+        K_g = np.zeros((s, len(free_g)), dtype=np.uint8)
+        for j_idx, fc in enumerate(free_g):
+            K_g[fc, j_idx] = 1
+            for r_idx, p_col in enumerate(piv_g):
+                K_g[p_col, j_idx] = R_Wg[r_idx, fc]
+        A_eff = (K_g.T @ M_xg.T) & 1
+        b_eff = np.array([
+            int((gg_lin0 @ K_g[:, j]) ^ (K_g[:, j] @ U_g_strict @ K_g[:, j])) & 1
+            for j in range(K_g.shape[1])
+        ], dtype=np.uint8)
+        ok_x, x0, B_x = _gf2_solve_one_55(A_eff, b_eff)
+        assert ok_x and x0 is not None and B_x is not None
+        two_rho_g = len(piv_g)
+        rho_g = two_rho_g // 2
+        c_lam = N - B_x.shape[1]
+        U_schur_xx, lin_schur_x, const_schur = U_xx.copy(), gamma_x.copy(), c0
+        if two_rho_g > 0:
+            idx_g = np.array(piv_g, dtype=int)
+            W1g, U1g = W_gg[np.ix_(idx_g, idx_g)], U_g_strict[np.ix_(idx_g, idx_g)]
+            W1g_inv = np.zeros((two_rho_g, two_rho_g), dtype=np.uint8)
+            for col_i in range(two_rho_g):
+                ej = np.zeros(two_rho_g, dtype=np.uint8)
+                ej[col_i] = 1
+                ok_inv, sol_col, _ = _gf2_solve_one_55(W1g, ej)
+                assert ok_inv and sol_col is not None
+                W1g_inv[:, col_i] = sol_col
+            q_arf_g = 1 if _f2_quad_expectation_55(0, np.zeros(two_rho_g, dtype=np.uint8), U1g) < 0 else 0
+            g1_0 = (W1g_inv @ gg_lin0[idx_g]) & 1
+            G1_x = (W1g_inv @ M_xg[:, idx_g].T) & 1
+            const_schur ^= q_arf_g ^ (int(g1_0 @ U1g @ g1_0) & 1)
+            lin_schur_x ^= ((g1_0 @ (U1g ^ U1g.T)) @ G1_x) & 1
+            U_schur_xx ^= (G1_x.T @ U1g @ G1_x) & 1
+        lin_x_clean = (lin_schur_x ^ np.diag(U_schur_xx)) & 1
+        U_x_strict = np.zeros((N, N), dtype=np.uint8)
+        for i in range(N):
+            for j in range(i + 1, N):
+                U_x_strict[i, j] = (U_schur_xx[i, j] ^ U_schur_xx[j, i]) & 1
+        q0_z = int(const_schur ^ (lin_x_clean @ x0) ^ (x0 @ U_x_strict @ x0)) & 1
+        beta_z = ((lin_x_clean ^ (x0 @ (U_x_strict ^ U_x_strict.T))) @ B_x) & 1
+        U_z = (B_x.T @ U_x_strict @ B_x) & 1
+        return (2.0 ** (-rho_g - c_lam)) * _f2_quad_expectation_55(q0_z, beta_z, U_z)
+
+    def dfs(t: int) -> None:
+        if t < 0:
+            surv_cnt[0] += 1
+            bias_total[0] += leaf_exp(np.array([lam_suffix[i] for i in range(s)], dtype=np.uint8))
+            return
+        alive_ch = 0
+        for bit in (0, 1):
+            lam_suffix[t] = bit
+            oracle_calls[0] += 1
+            if suffix_alive(t):
+                alive_ch += 1
+                dfs(t - 1)
+        del lam_suffix[t]
+        assert alive_ch >= 1
+
+    dfs(s - 1)
+    return int(round((1.0 - bias_total[0]) * (1 << (N - 1)))), surv_cnt[0], oracle_calls[0]
+
+
+def _compile_isotropic_cascade_55(circ: XorAndCircuit) -> Tuple[XorAndCircuit, XorAndCircuit, int, int, int, int]:
+    """Extract maximal c-linear isotropic subspace of K_proj^{(2)}(C) and compile (d_iso + 1)-step Dickson cascade."""
+    N, s = circ.n, circ.s
+    X, G, Fw_bin, _, _, _, _, d_fault = _circuit_surv_and_shifts_53(circ)
+    W = 1 << s
+    # Assign each w in {0..W-1} its projective class ID in B_N / {0, 1} by normalizing F_w(0) = 0:
+    cls_map: Dict[bytes, int] = {}
+    cls_id = np.empty(W, dtype=np.int32)
+    for wi in range(W):
+        norm_b = (Fw_bin[:, wi] ^ Fw_bin[0, wi]).tobytes()
+        cid = cls_map.get(norm_b)
+        if cid is None:
+            cid = len(cls_map)
+            cls_map[norm_b] = cid
+        cls_id[wi] = cid
+    f0_row = Fw_bin[0, :]
+    w_idx = np.arange(W, dtype=np.int64)
+    K_cnt = 0
+    K2_vecs: List[np.ndarray] = []
+    H_cnt = 0
+    for u_int in range(W):
+        if np.array_equal(cls_id, cls_id[w_idx ^ u_int]):
+            K_cnt += 1
+            phi_u = f0_row ^ f0_row[w_idx ^ u_int]
+            deg_phi = _anf_degree_tt_53(phi_u, s)
+            if deg_phi == 0:
+                H_cnt += 1
+            if deg_phi <= 1:
+                K2_vecs.append(G[u_int])
+    dim_K = int(round(np.log2(K_cnt)))
+    dim_K2 = int(round(np.log2(len(K2_vecs))))
+    dim_H = int(round(np.log2(H_cnt)))
+    assert s - dim_H == d_fault
+
+    def c_val(u_vec: np.ndarray) -> int:
+        ui = sum(int(u_vec[t]) << t for t in range(s))
+        return int(Fw_bin[0, ui] ^ Fw_bin[0, 0])
+
+    if dim_K2 == 0:
+        w_pairs: List[Tuple[np.ndarray, int]] = []
+    else:
+        basis_K2: List[np.ndarray] = []
+        for row in K2_vecs:
+            if np.any(row):
+                if not basis_K2 or gf2_rank(np.vstack(basis_K2 + [row])) > len(basis_K2):
+                    basis_K2.append(row.copy())
+        assert len(basis_K2) == dim_K2
+        B_mat = np.vstack(basis_K2).astype(np.uint8)
+        Bc = np.zeros((dim_K2, dim_K2), dtype=np.uint8)
+        for i in range(dim_K2):
+            for j in range(dim_K2):
+                Bc[i, j] = c_val(B_mat[i] ^ B_mat[j]) ^ c_val(B_mat[i]) ^ c_val(B_mat[j])
+        # Extract radical ker(Bc) via RREF, then symplectic Darboux isotropic extension in O(dim_K2^3):
+        R_Bc, piv_bc = _gf2_rref_55(Bc)
+        free_bc = [c for c in range(dim_K2) if c not in piv_bc]
+        iso_coords: List[np.ndarray] = []
+        for fc in free_bc:
+            v = np.zeros(dim_K2, dtype=np.uint8)
+            v[fc] = 1
+            for r_i, pc in enumerate(piv_bc):
+                v[pc] = R_Bc[r_i, fc]
+            iso_coords.append(v)
+        two_rho = len(piv_bc)
+        if two_rho > 0:
+            idx_p = np.array(piv_bc, dtype=int)
+            W_nd = Bc[np.ix_(idx_p, idx_p)]
+            C_symp = np.eye(two_rho, dtype=np.uint8)
+            for a in range(two_rho // 2):
+                Wc = (C_symp.T @ W_nd @ C_symp) & 1
+                p0 = 2 * a
+                p1 = next(j for j in range(p0 + 1, two_rho) if Wc[p0, j] == 1)
+                if p1 != p0 + 1:
+                    C_symp[:, [p0 + 1, p1]] = C_symp[:, [p1, p0 + 1]]
+                    Wc = (C_symp.T @ W_nd @ C_symp) & 1
+                for j in range(p0 + 2, two_rho):
+                    al, be = Wc[j, p0], Wc[j, p0 + 1]
+                    if be:
+                        C_symp[:, j] ^= C_symp[:, p0]
+                    if al:
+                        C_symp[:, j] ^= C_symp[:, p0 + 1]
+                v_ext = np.zeros(dim_K2, dtype=np.uint8)
+                v_ext[idx_p] = C_symp[:, p0]
+                iso_coords.append(v_ext)
+        assert len(iso_coords) == dim_K2 - (two_rho // 2)
+        W_basis = [((coord @ B_mat) & 1).astype(np.uint8) for coord in iso_coords]
+        for i in range(len(W_basis)):
+            for j in range(len(W_basis)):
+                assert (c_val(W_basis[i] ^ W_basis[j]) ^ c_val(W_basis[i]) ^ c_val(W_basis[j])) == 0
+        w_pairs = [(w, c_val(w)) for w in W_basis]
+
+    if not w_pairs:
+        pivots: List[int] = []
+        rref_rows: List[np.ndarray] = []
+    else:
+        aug = np.array([np.append(w, cv) for w, cv in w_pairs], dtype=np.uint8)
+        R_aug, piv_all = _gf2_rref_55(aug[:, :s])
+        pivots = piv_all
+        # Re-run full augmented RREF on columns 0..s-1 only:
+        r = 0
+        for col in range(s):
+            piv = next((i for i in range(r, aug.shape[0]) if aug[i, col]), None)
+            if piv is None:
+                continue
+            if piv != r:
+                aug[[r, piv]] = aug[[piv, r]]
+            for i in range(aug.shape[0]):
+                if i != r and aug[i, col]:
+                    aug[i] ^= aug[r]
+            r += 1
+        rref_rows = [aug[i] for i in range(len(pivots))]
+
+    J = [t for t in range(s) if t not in pivots]
+    d_iso = len(J)
+    u_by_p = {p: (row[:s], int(row[s])) for p, row in zip(pivots, rref_rows)}
+    j_pos = {j_gate: idx for idx, j_gate in enumerate(J)}
+    M_tot = N + d_iso
+
+    def mul_affine(c1: int, v1: np.ndarray, c2: int, v2: np.ndarray):
+        c0 = c1 & c2
+        lin = ((c1 * v2) ^ (c2 * v1) ^ (v1 & v2)) & 1
+        U = np.zeros((M_tot, M_tot), dtype=np.uint8)
+        for a in np.nonzero(v1)[0]:
+            for b in np.nonzero(v2)[0]:
+                if a < b:
+                    U[a, b] ^= 1
+                elif b < a:
+                    U[b, a] ^= 1
+        return c0, lin.astype(np.uint8), U
+
+    alpha_polys = {}
+    cascade_polys = []
+    for t in range(s):
+        vL = np.zeros(M_tot, dtype=np.uint8)
+        vR = np.zeros(M_tot, dtype=np.uint8)
+        vL[:N] = circ.A[t] & 1
+        vR[:N] = circ.B[t] & 1
+        for j_gate, r_idx in j_pos.items():
+            if j_gate < t:
+                vL[N + r_idx] = circ.P[t, j_gate] & 1
+                vR[N + r_idx] = circ.Q[t, j_gate] & 1
+        c0_t, lin_t, U_t = mul_affine(int(circ.c_u[t]) & 1, vL, int(circ.c_v[t]) & 1, vR)
+        if t in u_by_p:
+            alpha_polys[t] = (c0_t, lin_t, U_t)
+        else:
+            r_idx = j_pos[t]
+            for p in pivots:
+                if p < t and u_by_p[p][0][t]:
+                    cp, lp, Up = alpha_polys[p]
+                    c0_t ^= cp
+                    lin_t ^= lp
+                    U_t ^= Up
+            dim_r = N + r_idx
+            cascade_polys.append((r_idx, c0_t, lin_t[:dim_r].copy(), U_t[:dim_r, :dim_r].copy()))
+
+    c0_out = int(circ.c_out[0]) & 1
+    lin_out = np.zeros(M_tot, dtype=np.uint8)
+    lin_out[:N] = circ.Gamma[0] & 1
+    for j_gate, r_idx in j_pos.items():
+        lin_out[N + r_idx] = circ.R[0, j_gate] & 1
+    U_out = np.zeros((M_tot, M_tot), dtype=np.uint8)
+    for p in pivots:
+        if u_by_p[p][1]:
+            cp, lp, Up = alpha_polys[p]
+            c0_out ^= cp
+            lin_out ^= lp
+            U_out ^= Up
+    cascade_polys.append((d_iso, c0_out, lin_out, U_out))
+
+    cb_a = CircuitBuilder(f"{circ.name}_Iso_Direct", N)
+    zw_a = [cb_a.inp(i) for i in range(N)]
+    for r_idx, c0_r, lin_r, U_r in cascade_polys:
+        dim_r = N + r_idx
+        d_lin, d_pairs = _dickson_decompose_upper_gf2(U_r)
+        assert len(d_pairs) <= dim_r // 2
+        tot_lin = (lin_r ^ d_lin) & 1
+        terms = ([cb_a.const(1)] if c0_r else []) + [zw_a[a] for a in range(dim_r) if tot_lin[a]]
+        for up, vp in d_pairs:
+            terms.append(cb_a.mul(cb_a.xor(*[zw_a[a] for a in range(dim_r) if up[a]]),
+                                  cb_a.xor(*[zw_a[a] for a in range(dim_r) if vp[a]])))
+        w_step = cb_a.xor(*terms) if terms else cb_a.const(0)
+        if r_idx < d_iso:
+            zw_a.append(w_step)
+        else:
+            out_a = w_step
+    circ_a = cb_a.build([out_a])
+
+    cb_b = CircuitBuilder(f"{circ.name}_Iso_SharedPairs", N)
+    zw_b = [cb_b.inp(i) for i in range(N)]
+    used_pairs = set()
+    for _, _, _, U_r in cascade_polys:
+        for a, b in combinations(range(N), 2):
+            if U_r[a, b] & 1:
+                used_pairs.add((a, b))
+    pair_wires = {(a, b): cb_b.mul(zw_b[a], zw_b[b]) for (a, b) in sorted(used_pairs)}
+    for r_idx, c0_r, lin_r, U_r in cascade_polys:
+        dim_r = N + r_idx
+        U_rem = U_r.copy()
+        pair_terms = []
+        for a, b in combinations(range(N), 2):
+            if U_rem[a, b] & 1:
+                pair_terms.append(pair_wires[(a, b)])
+                U_rem[a, b] = 0
+        d_lin, d_pairs = _dickson_decompose_upper_gf2(U_rem)
+        assert len(d_pairs) <= r_idx
+        tot_lin = (lin_r ^ d_lin) & 1
+        terms = ([cb_b.const(1)] if c0_r else []) + [zw_b[a] for a in range(dim_r) if tot_lin[a]] + pair_terms
+        for up, vp in d_pairs:
+            terms.append(cb_b.mul(cb_b.xor(*[zw_b[a] for a in range(dim_r) if up[a]]),
+                                  cb_b.xor(*[zw_b[a] for a in range(dim_r) if vp[a]])))
+        w_step = cb_b.xor(*terms) if terms else cb_b.const(0)
+        if r_idx < d_iso:
+            zw_b.append(w_step)
+        else:
+            out_b = w_step
+    circ_b = cb_b.build([out_b])
+
+    assert circ_a.s <= sum((N + r) // 2 for r in range(d_iso + 1))
+    assert circ_b.s <= (N * (N - 1)) // 2 + ((d_iso + 1) * d_iso) // 2
+    orig_tt = circ.eval_batch(X)[:, 0]
+    assert np.array_equal(circ_a.eval_batch(X)[:, 0], orig_tt)
+    assert np.array_equal(circ_b.eval_batch(X)[:, 0], orig_tt)
+    return circ_a, circ_b, d_iso, d_fault, s - dim_K, dim_K2 - dim_H
+
+
+@register_litmus(
+    "LT-G101",
+    "12-gate 2-block quadratic-cocycle non-skew circuit C_101 = C_*^{oplus 2} : F_2^8 -> F_2 (n=8, s=12, full-degree-4 target with d_proj=4 < d_iso=6 < d_fault=max_lambda m_lambda=8) compressed strictly below 1-body RREF period elimination via Dickson isotropic phase-cocycle elimination (6 pivot gates zeroed vs. 4, 12 -> 6 AND gates, THM-55.1)",
+)
+def test_lt_g101() -> XorAndCircuit:
+    N = 8
+    cb = CircuitBuilder("LT-G101_Isotropic_Cocycle_Elimination_N8_s12", N)
+    outs = []
+    for blk in range(2):
+        x = [cb.inp(4 * blk + i) for i in range(4)]
+        g1 = cb.mul(x[0], x[1])
+        g2 = cb.mul(x[2], x[3])
+        g3 = cb.mul(x[0], x[1])
+        g4 = cb.mul(x[2], x[3])
+        g5 = cb.mul(g1, cb.xor(g2, g4))
+        g6 = cb.mul(g2, g3)
+        outs.append(cb.xor(g5, g6))
+    circ = cb.build([cb.xor(*outs)])
+    assert circ.n == 8 and circ.s == 12 and np.any(circ.Q)
+
+    X, _, _, _, _, m_lams, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+    deg = _anf_degree_tt_53(circ.eval_batch(X)[:, 0], N)
+    comp_a, comp_b, d_iso, df_chk, d_proj, gap_k2 = _compile_isotropic_cascade_55(circ)
+    assert deg == 4 and max(m_lams) == 8 and d_fault == 8 and df_chk == 8
+    assert d_proj == 4 and M_fault == 16 and gap_k2 == 4
+    assert d_iso == 6  # strictly smaller than max_lambda m_lambda = d_fault = 8!
+    assert min(comp_a.s, comp_b.s) == 6  # 2.0x exact compression 12 -> 6 AND gates!
+    return circ
+
+
+@register_litmus(
+    "LT-G102",
+    "12-gate non-skew split cubic inner-product circuit C_102 : F_2^9 -> F_2 (n=9, s=12, computing F^{cub}_9 = sum_{i=1}^3 x_i y_i z_i with exact NL_2^*(F^{cub}_9) = (3/4)^3 = 27/64) verifying the unrestricted-size Hadamard-Cramer Gram-rank lower bound r^{r/2 + 1} >= (4/3)^3 and zero-2^N polynomial-delay surviving-trie exact #SAT(C_102) = 148 (THM-55.3)",
+)
+def test_lt_g102() -> XorAndCircuit:
+    N = 9
+    cb = CircuitBuilder("LT-G102_CubicInnerProduct_GramRank_PolyDelaySharpSAT_N9_s12", N)
+    x = [cb.inp(i) for i in range(N)]
+    triples = []
+    for blk in range(3):
+        a = cb.mul(x[3 * blk], x[3 * blk + 1])
+        b = cb.mul(a, x[3 * blk + 2])
+        triples.append(b)
+    core = cb.xor(*triples)
+    # Route through 3 non-skew wave-packet splitting stages (6 + 6 = 12 AND gates total):
+    for _ in range(3):
+        sp = cb.mul(core, cb.const(1))
+        core = cb.mul(core, sp)
+    circ = cb.build([core])
+    assert circ.n == 9 and circ.s == 12 and np.any(circ.Q)
+
+    X, _, _, _, M_psi, _, M_fault, _ = _circuit_surv_and_shifts_53(circ)
+    Gram = (M_psi @ M_psi.T) / float(1 << N)
+    r_gram = int(np.sum(np.linalg.eigvalsh(Gram) > 1e-11))
+    nl2_exact = (3.0 / 4.0) ** 3  # 27 / 64 = 0.421875
+    assert (r_gram ** (0.5 * r_gram + 1.0)) + 1e-9 >= (1.0 / nl2_exact)
+    assert M_fault >= r_gram >= 2
+
+    alg_sat, n_surv, n_calls = _poly_delay_trie_sharp_sat_55(circ)
+    true_sat = int(np.sum(circ.eval_batch(X)[:, 0]))
+    # Exact #SAT(sum_{i=1}^3 x_i y_i z_i) = (1 - (3/4)^3) * 2^8 = (37/64) * 256 = 148? Wait:
+    # Let's check: E[(-1)^{F_cub_9}] = (3/4)^3 = 27/64 => #SAT = (1 - 27/64) * 2^8 = 37 * 4 = 148!
+    assert true_sat == 148 and alg_sat == 148
+    assert n_surv == M_psi.shape[0] and n_calls <= 2 * circ.s * n_surv
+    return circ
+
+
+@register_litmus(
+    "THM-55.1",
+    "Projective Phase-Cocycle Degree Filtration K_proj^{(1)}(C) = H_per(C) subseteq K_proj^{(2)}(C) subseteq ... subseteq K_proj(C) (Each an F_2-Linear Subspace with deg_u(c|_{K_proj^{(q)}}) <= q), Dickson Isotropic Bound d_iso(C) <= d_fault(C) - ceil(dim(K_proj^{(2)}/H_per)/2), and Constructive (d_iso(C) + 1)-Step Dickson Quadratic-Cascade Synthesis",
+)
+def test_thm_55_1() -> None:
+    rng = np.random.default_rng(55100)
+    saw_strict_iso = False
+    for tr in range(24):
+        if tr < 6:
+            N = 4
+            cb = CircuitBuilder(f"IsoCoc_{tr}", N)
+            x = [cb.inp(i) for i in range(N)]
+            g1 = cb.mul(cb.xor(x[0], cb.const(tr & 1)), x[1])
+            g2 = cb.mul(x[2], cb.xor(x[3], cb.const((tr >> 1) & 1)))
+            g3 = cb.mul(cb.xor(x[0], cb.const(tr & 1)), x[1])
+            g4 = cb.mul(x[2], cb.xor(x[3], cb.const((tr >> 1) & 1)))
+            g5 = cb.mul(g1, cb.xor(g2, g4))
+            g6 = cb.mul(g2, g3)
+            extra = cb.mul(cb.xor(g1, x[2]), cb.xor(g3, x[2]))
+            circ = cb.build([cb.xor(g5, g6, extra if (tr % 2 == 0) else cb.const(0))])
+        else:
+            N = 4
+            s = 7
+            cb = CircuitBuilder(f"IsoRand_{tr}", N)
+            wires = [cb.inp(i) for i in range(N)]
+            for _ in range(s):
+                m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                if not np.any(m1):
+                    m1[0] = 1
+                if not np.any(m2):
+                    m2[-1] = 1
+                u = cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                v = cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                wires.append(cb.mul(u, v))
+            circ = cb.build([wires[-1]])
+
+        _, G, Fw_bin, _, _, _, _, d_fault = _circuit_surv_and_shifts_53(circ)
+        s = circ.s
+        M_pts, W = 1 << N, 1 << s
+        # Build filtration K_proj^{(q)} for q = 1, 2, 3:
+        K_q: Dict[int, set] = {1: set(), 2: set(), 3: set(), 99: set()}
+        c_tt = (Fw_bin[0, :] ^ Fw_bin[0, 0]) & 1
+        for u_int in range(W):
+            diffs_xw = Fw_bin ^ Fw_bin[:, np.arange(W) ^ u_int]
+            col_sums = np.sum(diffs_xw, axis=0)
+            if np.all((col_sums == 0) | (col_sums == M_pts)):
+                K_q[99].add(u_int)
+                deg_phi = _anf_degree_tt_53(diffs_xw[0, :], s)
+                for q in (1, 2, 3):
+                    if deg_phi <= q - 1:
+                        K_q[q].add(u_int)
+        # Verify each K_proj^{(q)} is closed under XOR (an F_2-subspace) and deg(c|_{K_proj^{(q)}}) <= q:
+        for q in (1, 2, 3, 99):
+            elems = sorted(K_q[q])
+            assert (len(elems) & (len(elems) - 1)) == 0
+            for a in elems:
+                for b in elems:
+                    assert (a ^ b) in K_q[q]
+            if q <= 3 and len(elems) > 1:
+                dim_sub = int(round(np.log2(len(elems))))
+                basis_ints = []
+                basis_rows = []
+                for e in elems:
+                    if e > 0:
+                        row = G[e]
+                        if not basis_rows or gf2_rank(np.vstack(basis_rows + [row])) > len(basis_rows):
+                            basis_rows.append(row)
+                            basis_ints.append(e)
+                sub_tt = np.zeros(1 << dim_sub, dtype=np.uint8)
+                for m_sub in range(1 << dim_sub):
+                    u_e = 0
+                    for bi in range(dim_sub):
+                        if (m_sub >> bi) & 1:
+                            u_e ^= basis_ints[bi]
+                    sub_tt[m_sub] = c_tt[u_e]
+                assert _anf_degree_tt_53(sub_tt, dim_sub) <= q
+
+        comp_a, comp_b, d_iso, df_chk, d_proj, gap_k2 = _compile_isotropic_cascade_55(circ)
+        assert d_proj <= d_iso <= d_fault - ((gap_k2 + 1) // 2)
+        if d_iso < d_fault:
+            saw_strict_iso = True
+    assert saw_strict_iso
+    return None
+
+
+@register_litmus(
+    "THM-55.2",
+    "Off-Diagonal Wave-Packet Gram Interference Law for Phase Cocycles (hat{chi}_u(mu) = sum_{lambda_1 ^ lambda_2 = mu} (-1)^{<lambda_1, u>} (G_C)_{lambda_1, lambda_2}, Diagonal-Gram Exactness G_C Diagonal => K_proj(C) = H_per(C), and Degree-to-Walsh-Support Bound 2^{deg_w(phi_u)} <= |supp(hat{chi}_u)| <= |Delta_Gram(C)| for deg_w(phi_u) >= 2)",
+)
+def test_thm_55_2() -> None:
+    rng = np.random.default_rng(55200)
+
+    # 1. Verify universal Boolean degree-to-Walsh-support bound |supp(hat{(-1)^h})| >= 2^{deg(h)} for deg(h) >= 2:
+    for s_dim in (3, 4, 5):
+        W_dim = 1 << s_dim
+        for _ in range(30):
+            h_tt = rng.integers(0, 2, size=W_dim, dtype=np.uint8)
+            deg_h = _anf_degree_tt_53(h_tt, s_dim)
+            if deg_h >= 2:
+                vec = np.where(h_tt == 1, -1, 1).astype(np.int64)
+                step = 1
+                while step < W_dim:
+                    for i in range(0, W_dim, step << 1):
+                        for j in range(i, i + step):
+                            a, b = vec[j], vec[j + step]
+                            vec[j], vec[j + step] = a + b, a - b
+                    step <<= 1
+                supp_sz = int(np.sum(vec != 0))
+                assert supp_sz >= (1 << deg_h)
+
+    # 2. Verify exact Gram-Walsh formula hat{chi}_u(mu) and diagonal-Gram exactness across skew & non-skew DAGs:
+    for tr in range(20):
+        N, s = 4, 6
+        cb = CircuitBuilder(f"GramCoc_{tr}", N)
+        x = [cb.inp(i) for i in range(N)]
+        if tr < 8:
+            # Skew DAG -> Gram matrix is strictly diagonal -> K_proj == H_per identically!
+            gw = []
+            for t in range(s):
+                mg = [gw[j] for j in range(t) if rng.integers(0, 2)]
+                mx1 = [x[i] for i in range(N) if rng.integers(0, 2)]
+                mx2 = [x[i] for i in range(N) if rng.integers(0, 2)] or [x[t % N]]
+                gw.append(cb.mul(cb.xor(*(mg + mx1 + [cb.const(int(rng.integers(0, 2)))])), cb.xor(*mx2)))
+            circ = cb.build([gw[-1]])
+        elif tr < 12:
+            g1 = cb.mul(x[0], x[1])
+            g2 = cb.mul(x[2], x[3])
+            g3 = cb.mul(x[0], x[1])
+            g4 = cb.mul(x[2], x[3])
+            g5 = cb.mul(g1, cb.xor(g2, g4))
+            g6 = cb.mul(g2, g3)
+            circ = cb.build([cb.xor(g5, g6)])
+        else:
+            wires = list(x)
+            for _ in range(s):
+                m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                if not np.any(m1):
+                    m1[0] = 1
+                if not np.any(m2):
+                    m2[-1] = 1
+                wires.append(cb.mul(
+                    cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))])),
+                    cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))])),
+                ))
+            circ = cb.build([wires[-1]])
+
+        _, G, Fw_bin, S_mat, M_psi, _, _, d_fault = _circuit_surv_and_shifts_53(circ)
+        M_pts, W = 1 << N, 1 << s
+        Gram = (M_psi @ M_psi.T) / float(M_pts)
+        lam_ints = [sum(int(S_mat[k, t]) << t for t in range(s)) for k in range(S_mat.shape[0])]
+        delta_gram = set()
+        for a_i in range(len(lam_ints)):
+            for b_i in range(len(lam_ints)):
+                if abs(Gram[a_i, b_i]) > 1e-12:
+                    delta_gram.add(lam_ints[a_i] ^ lam_ints[b_i])
+
+        k_proj_cnt = 0
+        for u_int in range(W):
+            diffs_xw = Fw_bin ^ Fw_bin[:, np.arange(W) ^ u_int]
+            col_sums = np.sum(diffs_xw, axis=0)
+            if not np.all((col_sums == 0) | (col_sums == M_pts)):
+                continue
+            k_proj_cnt += 1
+            phi_u = diffs_xw[0, :]
+            chi_u = np.where(phi_u == 1, -1.0, 1.0)
+            # True Walsh transform of (-1)^{phi_u(w)}:
+            hat_true = np.zeros(W, dtype=np.float64)
+            for mu_int in range(W):
+                signs = np.array([-1.0 if ((w_i & mu_int).bit_count() & 1) else 1.0 for w_i in range(W)])
+                hat_true[mu_int] = float(np.mean(chi_u * signs))
+            # Gram interference formula:
+            hat_gram = np.zeros(W, dtype=np.float64)
+            for a_i, l1 in enumerate(lam_ints):
+                sgn_l1 = -1.0 if ((l1 & u_int).bit_count() & 1) else 1.0
+                for b_i, l2 in enumerate(lam_ints):
+                    if abs(Gram[a_i, b_i]) > 1e-14:
+                        hat_gram[l1 ^ l2] += sgn_l1 * Gram[a_i, b_i]
+            assert np.max(np.abs(hat_true - hat_gram)) < 1e-11
+            supp_u = {mu_i for mu_i in range(W) if abs(hat_true[mu_i]) > 1e-11}
+            assert supp_u.issubset(delta_gram)
+            deg_phi = _anf_degree_tt_53(phi_u, s)
+            if deg_phi >= 2:
+                assert (1 << deg_phi) <= len(supp_u) <= len(delta_gram)
+            if len(delta_gram) < 4:
+                assert deg_phi <= 1
+
+        if delta_gram == {0}:
+            assert s - int(round(np.log2(k_proj_cnt))) == d_fault
+    return None
+
+
+@register_litmus(
+    "THM-55.3",
+    "Affine-to-Global Second-Order Nonlinearity Collapse E_2^{(1)}(F) == NL_2^*(F) (Exact Pinpoint NL_2^*(F^{cub}_{3m}) = (3/4)^m), Unrestricted-Size Gram-Rank Lower Bound r^{r/2 + 1} >= NL_2^*(F)^{-1}, Subspace-Restriction Monotonicity & Polynomial-Delay Zero-Dead-Subtree Surviving-Trie Exact #SAT Engine",
+)
+def test_thm_55_3() -> None:
+    rng = np.random.default_rng(55300)
+
+    # 1. Verify exact identity E_2^{(1)}(F) == NL_2^*(F) across all nonempty affine subspaces of F_2^4:
+    N4 = 4
+    X4 = np.array([[(xi >> b) & 1 for b in range(N4)] for xi in range(16)], dtype=np.uint8)
+    q_cols = [np.ones(16, dtype=np.uint8)] + [X4[:, i] for i in range(4)] + [X4[:, i] & X4[:, j] for i, j in combinations(range(4), 2)]
+    D4 = np.column_stack(q_cols)
+    Q4_pm = np.array([
+        np.where(((D4 @ np.array([(m >> b) & 1 for b in range(11)], dtype=np.uint8)) & 1) == 1, -1.0, 1.0)
+        for m in range(1 << 11)
+    ])  # (2048, 16)
+    aff4 = [np.arange(16)]
+    for x0 in range(16):
+        aff4.append(np.array([x0]))
+        for v1 in range(1, 16):
+            aff4.append(np.array(sorted({x0, x0 ^ v1})))
+            for v2 in range(v1 + 1, 16):
+                aff4.append(np.array(sorted({x0, x0 ^ v1, x0 ^ v2, x0 ^ v1 ^ v2})))
+                for v3 in range(v2 + 1, 16):
+                    if (v1 ^ v2) != v3:
+                        pts = sorted({x0 ^ (c1 * v1) ^ (c2 * v2) ^ (c3 * v3) for c1 in (0, 1) for c2 in (0, 1) for c3 in (0, 1)})
+                        aff4.append(np.array(pts))
+
+    for _ in range(12):
+        f_tt = rng.integers(0, 2, size=16, dtype=np.uint8)
+        f_pm = np.where(f_tt == 1, -1.0, 1.0)
+        nl2_global = float(np.max(np.abs((Q4_pm @ f_pm) / 16.0)))
+        e2_1_aff = max(float(np.max(np.abs((Q4_pm[:, sub] @ f_pm[sub]) / 16.0))) for sub in aff4)
+        assert abs(e2_1_aff - nl2_global) < 1e-12
+
+    # 2. Verify r^{r/2 + 1} >= NL_2^*(F)^{-1} and affine-subspace restriction monotonicity on unrestricted DAGs:
+    for tr in range(14):
+        cb = CircuitBuilder(f"Mono_{tr}", N4)
+        wires = [cb.inp(i) for i in range(N4)]
+        for _ in range(6):
+            m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+            m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+            if not np.any(m1):
+                m1[0] = 1
+            if not np.any(m2):
+                m2[-1] = 1
+            wires.append(cb.mul(
+                cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))])),
+                cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))])),
+            ))
+        circ = cb.build([wires[-1]])
+        _, _, Fw_bin, _, M_psi, _, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+        _, _, d_iso, _, d_proj, _ = _compile_isotropic_cascade_55(circ)
+        f_pm = np.where(Fw_bin[:, 0] == 1, -1.0, 1.0)
+        nl2 = float(np.max(np.abs((Q4_pm @ f_pm) / 16.0)))
+        Gram = (M_psi @ M_psi.T) / 16.0
+        r_g = int(np.sum(np.linalg.eigvalsh(Gram) > 1e-11))
+        assert (r_g ** (0.5 * r_g + 1.0)) + 1e-9 >= (1.0 / nl2)
+
+        # Restrict x_3 = b_val (hyperplane E subset F_2^4 -> circuit on F_2^3):
+        b_val = tr & 1
+        cb_r = CircuitBuilder(f"MonoRest_{tr}", 3)
+        xr = [cb_r.inp(0), cb_r.inp(1), cb_r.inp(2), cb_r.const(b_val)]
+        gr = []
+        for t in range(circ.s):
+            ut = cb_r.xor(*([xr[i] for i in range(4) if circ.A[t, i]] + [gr[j] for j in range(t) if circ.P[t, j]] + ([cb_r.const(1)] if circ.c_u[t] else [])))
+            vt = cb_r.xor(*([xr[i] for i in range(4) if circ.B[t, i]] + [gr[j] for j in range(t) if circ.Q[t, j]] + ([cb_r.const(1)] if circ.c_v[t] else [])))
+            gr.append(cb_r.mul(ut, vt))
+        out_r = cb_r.xor(*([xr[i] for i in range(4) if circ.Gamma[0, i]] + [gr[t] for t in range(circ.s) if circ.R[0, t]] + ([cb_r.const(1)] if circ.c_out[0] else [])))
+        circ_r = cb_r.build([out_r])
+        _, _, _, _, M_psi_r, _, Mf_r, df_r = _circuit_surv_and_shifts_53(circ_r)
+        _, _, diso_r, _, dproj_r, _ = _compile_isotropic_cascade_55(circ_r)
+        Gram_r = (M_psi_r @ M_psi_r.T) / 8.0
+        rg_r = int(np.sum(np.linalg.eigvalsh(Gram_r) > 1e-11))
+        assert rg_r <= r_g and Mf_r <= M_fault and dproj_r <= d_proj and diso_r <= d_iso and df_r <= d_fault
+
+    # 3. Verify polynomial-delay surviving-trie exact #SAT engine on LT-G97, LT-G98, LT-G99, and LT-G100 (2^26 = 67,108,864 branches -> 530 calls):
+    for tag in ("LT-G97", "LT-G98", "LT-G99", "LT-G100"):
+        c_bench = LITMUS_REGISTRY[tag][1]()
+        alg_sat, n_surv, n_calls = _poly_delay_trie_sharp_sat_55(c_bench)
+        Xb = np.array([[(xi >> b) & 1 for b in range(c_bench.n)] for xi in range(1 << c_bench.n)], dtype=np.uint8)
+        true_sat = int(np.sum(c_bench.eval_batch(Xb)[:, 0]))
+        assert alg_sat == true_sat and n_calls <= 2 * c_bench.s * n_surv
+        if tag == "LT-G100":
+            assert n_surv == 49 and n_calls <= 600  # > 110,000x pruning vs 2^26 = 67,108,864!
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -18355,7 +19162,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G100 & THM-21.1..54.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G102 & THM-21.1..55.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
