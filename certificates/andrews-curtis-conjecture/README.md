@@ -1,6 +1,6 @@
 # Andrews–Curtis 26-Class Benchmark Merges and Length-14 `Aut(F₂)` / Census Ledgers
 
-This certificate family pairs with `TruthMines/AndrewsCurtisConjecture/` to provide independent,
+This certificate family pairs with `TruthMines/Results/AndrewsCurtisConjecture/` to provide independent,
 zero-dependency atomic move replay (`AC1` inversion, `AC2` right multiplication, single-generator
 `AC3` conjugation) with step-by-step single-relator and total-length checks across both the 550
 unsolved Miller–Schupp presentations / 261 open equivalence classes of Fagan, Tarquini, Shehper,
