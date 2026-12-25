@@ -7,14 +7,15 @@ and unique simple positive zero theorem, and sharp log-concavity half-line from
 region of **Kalmykov–Karp (arXiv:1206.4814, 2012, Conjecture 1)** together with **Liu's `d < 1`
 refutation**:
 
-1. **Core definitions and gamma convexity** (`Defs.lean`): defines admissible weight sequences
-   `IsAdmissibleSeq h` (nonzero, nonnegative, interval positive support, log-concave), unit weights
-   `unitSeq`, the true reciprocal gamma series `reciprocalGammaSeries h u x = ∑' k, h k * x^k / Real.Gamma (k + u)`
-   via Mathlib's `Real.Gamma` and `tsum` (zero proxies), the Turánian `turanian a α β h x` and its
-   Cauchy-product coefficients `turanCoeff a α β h m`, the triangle kernel `triangleKernel u v z`
-   and difference kernel `diffKernel a α β z`, the single positive-to-negative sign-change predicate
-   `HasSinglePosToNegSignChange`, strict convexity of `Real.log ∘ Real.Gamma` on `(0, ∞)`
-   (`strictConvexOn_log_Gamma`), and `turanCoeff_unit_zero_pos`.
+1. **Core definitions and gamma convexity** (`Statement.lean`, `Defs.lean`): `Statement.lean`
+   defines admissible weight sequences `IsAdmissibleSeq h` (nonzero, nonnegative, interval positive
+   support, log-concave), unit weights `unitSeq`, the true reciprocal gamma series
+   `reciprocalGammaSeries h u x = ∑' k, h k * x^k / Real.Gamma (k + u)` via Mathlib's `Real.Gamma`
+   and `tsum` (zero proxies), the Turánian `turanian a α β h x`, its Cauchy-product coefficients
+   `turanCoeff a α β h m`, and the single positive-to-negative sign-change predicate
+   `HasSinglePosToNegSignChange`; `Defs.lean` defines the triangle kernel `triangleKernel u v z`
+   and difference kernel `diffKernel a α β z`, and proves strict convexity of
+   `Real.log ∘ Real.Gamma` on `(0, ∞)` (`strictConvexOn_log_Gamma`) and `turanCoeff_unit_zero_pos`.
 2. **Entire convergence and Cauchy-product link** (`Series.lean`): proves exponential growth bounds
    for admissible sequences (`IsAdmissibleSeq.exists_exp_bound`), absolute summability of
    `reciprocalGammaSeries` for all `u > 0` and `x : ℝ` (`summable_norm_reciprocalGammaTerm`),

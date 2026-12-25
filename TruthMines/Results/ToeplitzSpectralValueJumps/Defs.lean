@@ -43,19 +43,6 @@ namespace TruthMines.Results.ToeplitzSpectralValueJumps
 
 /-! ## The Hilbert space `ℓ²(ℕ)` and its standard basis vector `e₀` -/
 
-theorem two_toReal_pos : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-
-theorem memℓp_2_iff (f : ℕ → ℂ) : Memℓp f 2 ↔ Summable fun n : ℕ => ‖f n‖ ^ 2 := by
-  rw [memℓp_gen_iff two_toReal_pos]
-  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-
-theorem norm_sq_eq_tsum (f : Ell2Nat) : ‖f‖ ^ 2 = ∑' n : ℕ, ‖f n‖ ^ 2 := by
-  rw [lp.norm_eq_tsum_rpow two_toReal_pos]
-  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-  have hnn : 0 ≤ ∑' n : ℕ, ‖f n‖ ^ 2 := tsum_nonneg fun n => sq_nonneg _
-  rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
-  norm_num
-
 @[simp]
 theorem e0_apply_zero : e0 0 = 1 := by
   simp [e0, lp.single_apply]
@@ -89,15 +76,6 @@ theorem inner_e0_right (f : Ell2Nat) : ⟪f, e0⟫_ℂ = star (f 0) := by
 @[simp] theorem shiftFun_apply_zero (f : Ell2Nat) : shiftFun f 0 = 0 := rfl
 @[simp] theorem shiftFun_apply_succ (f : Ell2Nat) (n : ℕ) : shiftFun f (n + 1) = f n := rfl
 
-theorem norm_shiftFun (f : Ell2Nat) : ‖shiftFun f‖ = ‖f‖ := by
-  have hsq : ‖shiftFun f‖ ^ 2 = ‖f‖ ^ 2 := by
-    rw [norm_sq_eq_tsum, norm_sq_eq_tsum]
-    have hs : Summable fun n : ℕ => ‖shiftFun f n‖ ^ 2 :=
-      (memℓp_2_iff _).1 (lp.memℓp (shiftFun f))
-    rw [hs.tsum_eq_zero_add]
-    simp [shiftFun]
-  nlinarith [norm_nonneg (shiftFun f), norm_nonneg f]
-
 @[simp] theorem shiftOp_apply_zero (f : Ell2Nat) : shiftOp f 0 = 0 := rfl
 @[simp] theorem shiftOp_apply_succ (f : Ell2Nat) (n : ℕ) : shiftOp f (n + 1) = f n := rfl
 
@@ -113,14 +91,6 @@ theorem norm_shiftOp : ‖shiftOp‖ = 1 := by
     simpa [norm_shiftOp_apply, norm_e0] using h
 
 @[simp] theorem backShiftFun_apply (f : Ell2Nat) (n : ℕ) : backShiftFun f n = f (n + 1) := rfl
-
-theorem norm_backShiftFun_le (f : Ell2Nat) : ‖backShiftFun f‖ ≤ ‖f‖ := by
-  have hsq : ‖backShiftFun f‖ ^ 2 ≤ ‖f‖ ^ 2 := by
-    rw [norm_sq_eq_tsum, norm_sq_eq_tsum]
-    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_2_iff _).1 (lp.memℓp f)
-    rw [hf.tsum_eq_zero_add]
-    exact le_add_of_nonneg_left (sq_nonneg _)
-  nlinarith [norm_nonneg (backShiftFun f), norm_nonneg f]
 
 @[simp] theorem backShiftOp_apply (f : Ell2Nat) (n : ℕ) : backShiftOp f n = f (n + 1) := rfl
 

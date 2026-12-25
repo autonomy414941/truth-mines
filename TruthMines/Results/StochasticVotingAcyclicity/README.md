@@ -27,11 +27,12 @@ The proof is completely elementary (no Stirling approximation, no `π`, no asymp
 
 ## File inventory
 
-- `Model.lean`: `binomProb`, `centralBinom`, `upperTail`, `SocietyState`, `halfWeight`, `indEcgRat`, `groupNumerRat`, real-valued ECGs (`indEcg`, `leftGroupEcg`, `rightGroupEcg`), exact real-to-squared-rational equivalences, `StrictTransition`, and `HasDirectedCycle`.
+- `Statement.lean`: `binomProb`, `centralBinom`, `upperTail`, `SocietyState`, `halfWeight`, `indEcgRat`, `groupNumerRat`, real-valued ECGs (`indEcg`, `leftGroupEcg`, `rightGroupEcg`), `StrictTransition`, `HasDirectedCycle`, and the public claims `Claim.chebotarevIvanovaStrictMajorityAcyclicityConjecture_proved` and `Claim.not_hasDirectedCycle`.
+- `Model.lean`: exact real-to-squared-rational ECG equivalences and transition-sign helper lemmas.
 - `BinomialBounds.lean`: pure rational binomial identities, unimodality, Wallis bounds, central-binomial ratio bounds, log-concavity, and strong Mill's-ratio inequality.
 - `Barriers.lean`: `inLowerZone`, `inLowerZone_downward`, `no_polar_reversal_transfer`, `upperZone_entry_barrier_rat`, `upperZone_entry_barrier`, and `lowerZone_largeExit_barrier`.
-- `Acyclicity.lean`: `orientedPath_acyclic`, `strictTransition_classified`, zone invariance and monotonicity lemmas, `strictTransition_acyclic`, and `not_hasDirectedCycle`.
-- `Statement.lean`, `Solution.lean`: public specifications and proofs for `Claim.chebotarevIvanovaStrictMajorityAcyclicityConjecture_proved` and `Claim.not_hasDirectedCycle`.
+- `Acyclicity.lean`: `orientedPath_acyclic`, `strictTransition_classified`, zone invariance and monotonicity lemmas, `strictTransition_acyclic`, and `not_hasDirectedCycle_aux`.
+- `Solution.lean`: kernel-checked public proofs of `chebotarevIvanovaStrictMajorityAcyclicityConjecture_proved` and `not_hasDirectedCycle`.
 
 ## Verification
 

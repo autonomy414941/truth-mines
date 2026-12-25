@@ -46,27 +46,32 @@ All objects use faithful Mathlib definitions with no toy proxies:
 
 ## Proof structure
 
-1. `Defs.lean`: `Ell2Nat`, unilateral/backward shifts, banded and polynomial Toeplitz operators,
-   Szegő kernel and Hardy evaluation `evalH2`, spectral mapping `σ(a(S)) = a(closedBall 0 1)`,
-   transfer operator, spectral value sets `U_<(ε)` / `U_≤(ε)`, `SatisfiesBGConjecture23`, and
-   rank-one orthogonal projections.
-2. `CubicLoop.lean`: algebraic Jordan-loop analysis of `g(t) = a(-17/20 + i t)` on `[-1/2, 1/2]`,
-   explicit open path-connected interior `loopInterior` (`D_J`) and exterior `loopExterior`, and
-   exact winding integral `windingInt = 1_{D_J}` off the loop.
-3. `CubicCounterexample.lean`: bounded integral functional `cubicFunctional`, rank-one feedback
+1. `Statement/Defs.lean`, `Statement.lean`: `Ell2Nat`, unilateral/backward shifts (`shiftOp`,
+   `backShiftOp`), banded and polynomial Toeplitz operators (`toeplitzOp`, `toeplitzPolyOp`),
+   Hardy evaluation `evalH2`, `transferOp`, spectral value sets `U_<(ε)` / `U_≤(ε)`,
+   `SatisfiesBGConjecture23`, rank-one projections (`projOnVec`, `projE0`), the cubic witness
+   objects (`cubicPoly`, `cubicSpec`, `loopInterior`, `cubicFunctional`, `cubicB`, `cubicC`,
+   `cubicRieszVec`, `cubicCProj`), and the three public `Claim.*` specifications.
+2. `Defs.lean`: shift/Toeplitz operator helper lemmas, Szegő kernel reproducing identity for
+   `evalH2`, spectral mapping `σ(a(S)) = a(closedBall 0 1)`, and rank-one projection properties.
+3. `CubicLoop.lean`: algebraic Jordan-loop analysis of `g(t) = a(-17/20 + i t)` on `[-1/2, 1/2]`,
+   path-connectedness of `loopInterior` (`D_J`) and `loopExterior`, and exact winding integral
+   `windingInt = 1_{D_J}` off the loop.
+4. `CubicCounterexample.lean`: evaluation identities for `cubicFunctional`, rank-one feedback
    determinant identity `mem_spectrum_add_rankOne_iff`, exact `U_<(ε)` / `U_≤(ε)` table,
    Hausdorff jump lower bound `≥ 1 / 1000`, and orthogonal-projection realization `B = P_{e₀}`,
    `C = P_v`.
-4. `ConnectedResolvent.lean`: Böttcher–Grudsky Theorem 2.1 (connected resolvent + compact channel
+5. `ConnectedResolvent.lean`: Böttcher–Grudsky Theorem 2.1 (connected resolvent + compact channel
    implies `SatisfiesBGConjecture23`, using weak compactness of the closed unit ball in a Hilbert
    space and the maximum modulus principle), plus connectivity of `(σ(T(a)))ᶜ` for all Laurent
    symbols of band span `p + q ≤ 2` (analytic/coanalytic degree `≤ 2` and tridiagonal `p = q = 1`).
-5. `HoleSelection.lean`: boundary inclusion `∂G ⊆ a(S¹)` via the open mapping theorem,
+6. `HoleSelection.lean`: boundary inclusion `∂G ⊆ a(S¹)` via the open mapping theorem,
    rectangular-grid Cauchy boundary integral estimate (bypassing a general planar graph
    decomposition), `ℓ¹` resolvent regularity and Parseval identity on the circle, bounded linear
    extension onto the closed span of resolvent columns via orthogonal projection, and the exact
    criterion `exists_compact_counterexample_iff_not_isConnected_resolventSet`.
-6. `Main.lean`, `Statement/Defs.lean`, `Statement.lean`, and `Solution.lean`: bundled flagship theorems and public `Claim.*` interface.
+7. `Main.lean`, `Solution.lean`: bundled flagship theorems and kernel-checked proofs of all three
+   public `Claim.*` theorems.
 
 ## Verification
 

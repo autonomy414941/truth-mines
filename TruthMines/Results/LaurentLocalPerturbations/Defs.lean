@@ -21,13 +21,6 @@ theorem memℓp_two_iff (f : ∀ _ : ℤ, ℂ) : Memℓp f 2 ↔ Summable fun i 
   rw [memℓp_gen_iff two_toReal_pos]
   simp only [ENNReal.toReal_ofNat, Real.rpow_two]
 
-theorem translateFun_apply (k : ℤ) (v : Ell2) (i : ℤ) : translateFun k v i = v (i - k) := rfl
-
-theorem norm_translateFun (k : ℤ) (v : Ell2) : ‖translateFun k v‖ = ‖v‖ := by
-  rw [lp.norm_eq_tsum_rpow two_toReal_pos, lp.norm_eq_tsum_rpow two_toReal_pos]
-  congr 1
-  exact (Equiv.subRight k).tsum_eq (fun i => ‖v i‖ ^ (2 : ℝ≥0∞).toReal)
-
 @[simp] theorem translate_apply (k : ℤ) (v : Ell2) (i : ℤ) : translate k v i = v (i - k) := rfl
 
 theorem laurentOp_apply (a : ℤ →₀ ℂ) (v : Ell2) (i : ℤ) :

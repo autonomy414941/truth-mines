@@ -37,8 +37,8 @@ unit-tough graph `G : SimpleGraph V`:
 
 ## Proof architecture
 
-- **Definitions and Critical Cuts (`Defs.lean`)**:
-  - Defines `compCount`, `IsUnitTough`, `IsMinimallyUnitTough`, `IsCriticalCut`, and `compVerts`.
+- **Definitions and Critical Cuts (`Statement.lean`, `Defs.lean`)**:
+  - `Statement.lean` defines `compCount`, `IsUnitTough`, `IsMinimallyUnitTough`, and `boundaryCard`; `Defs.lean` defines `IsCriticalCut` and `compVerts`.
   - Proves reusable component-counting lemmas: monotonicity under edge addition, single-edge
     deletion increase by at most one (`compCount_deleteEdges_singleton_le`), vertex restoration
     subadditivity (`compCount_le_add_sdiff`), and exact additivity across edge-separated partitions
@@ -76,8 +76,8 @@ unit-tough graph `G : SimpleGraph V`:
 
 ## Regular graphs (`RegularGraphs.lean`)
 
-`RegularGraphs.lean` is independent of the degree bound above and uses only `Defs.lean`. For an
-`r`-regular graph it writes `boundaryCard G X` for the number of edges with exactly one end in
+`RegularGraphs.lean` is independent of the degree bound above and uses only `Statement.lean` and `Defs.lean`. For an
+`r`-regular graph it uses `boundaryCard G X` (defined in `Statement.lean`) for the number of edges with exactly one end in
 `X`, and calls a nonempty vertex set an atom (`IsAtom G r A`) if it has fewer than `r` boundary
 edges while each of its nonempty proper subsets has at least `r`. It proves:
 
@@ -101,8 +101,8 @@ The paper proofs and the computer checks are in `experiments/kriesell-regular-gr
 
 ## File inventory
 
-- `Defs.lean`: `compCount`, `IsUnitTough`, `IsMinimallyUnitTough`, `IsCriticalCut`, `compVerts`,
-  `exists_critical_cut`, `card_union_neighbors_le_of_critical_cut`.
+- `Statement.lean`: core definitions `compCount`, `IsUnitTough`, `IsMinimallyUnitTough`, and `boundaryCard`, together with the 7 public `Claim.*` specifications (`Claim.kriesellUniversalSlopeBound_proved`, `Claim.minimally_unit_tough_minDegree_lt_rat`, `Claim.minimally_unit_tough_strictly_improves_ksv`, `Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_three`, `Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_four`, `Claim.minDegree_eq_two_of_regular_of_isMinimallyUnitTough`, `Claim.regular_isMinimallyUnitTough_dichotomy`).
+- `Defs.lean`: `IsCriticalCut`, `compVerts`, `exists_critical_cut`, `card_union_neighbors_le_of_critical_cut`.
 - `CutSizeBound.lean`: `exists_min_compVerts`, `critical_cut_ge_deg_sub_pair`.
 - `EdgeCounting.lean`: `crossEdgeCount`, `missingEdgeCount`, `lowerPoly`, `upperLeftPoly`,
   `upperRightPoly`, `splitBeta`, `CutCountingBounds`, `cut_counting_bounds`,
@@ -110,16 +110,16 @@ The paper proofs and the computer checks are in `experiments/kriesell-regular-gr
 - `CornerElimination.lean`: `card_comps_le_card_of_hit`, `common_neighbor_mem_critical_cut`,
   `absurd_low_beta_corner`, `absurd_high_beta_corner`.
 - `Main.lean`: `minimally_unit_tough_deg_bound`, `minimally_unit_tough_minDegree_lt`,
-  `minimally_unit_tough_minDegree_lt_rat`, `minimally_unit_tough_strictly_improves_ksv`.
-- `RegularGraphs.lean`: `boundaryCard`, `IsClosedFamily`, `IsAtom`,
+  `minimally_unit_tough_minDegree_lt_rat_aux`, `minimally_unit_tough_strictly_improves_ksv_aux`.
+- `RegularGraphs.lean`: `IsClosedFamily`, `IsAtom`,
   `isUnitTough_deleteEdges_of_no_small_cut`, `isUnitTough_deleteEdges_of_atom`,
   `exists_edge_deleteEdges_isUnitTough_of_two_edge_atom`,
   `exists_edge_deleteEdges_isUnitTough_of_regular`, `not_isMinimallyUnitTough_of_regular`,
-  `not_isMinimallyUnitTough_of_isRegularOfDegree_three`,
-  `not_isMinimallyUnitTough_of_isRegularOfDegree_four`,
-  `minDegree_eq_two_of_regular_of_isMinimallyUnitTough`,
-  `regular_isMinimallyUnitTough_dichotomy`.
-- `Statement.lean`, `Solution.lean`: public `Claim.*` specifications and proofs for the universal slope bound (`Claim.kriesellUniversalSlopeBound_proved`, `Claim.minimally_unit_tough_minDegree_lt_rat`, `Claim.minimally_unit_tough_strictly_improves_ksv`) and the regular-graph exclusions and dichotomy (`Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_three`, `Claim.not_isMinimallyUnitTough_of_isRegularOfDegree_four`, `Claim.minDegree_eq_two_of_regular_of_isMinimallyUnitTough`, `Claim.regular_isMinimallyUnitTough_dichotomy`).
+  `not_isMinimallyUnitTough_of_isRegularOfDegree_three_aux`,
+  `not_isMinimallyUnitTough_of_isRegularOfDegree_four_aux`,
+  `minDegree_eq_two_of_regular_of_isMinimallyUnitTough_aux`,
+  `regular_isMinimallyUnitTough_dichotomy_aux`.
+- `Solution.lean`: public proofs of all 7 `Claim.*` theorems (`kriesellUniversalSlopeBound_proved`, `minimally_unit_tough_minDegree_lt_rat`, `minimally_unit_tough_strictly_improves_ksv`, `not_isMinimallyUnitTough_of_isRegularOfDegree_three`, `not_isMinimallyUnitTough_of_isRegularOfDegree_four`, `minDegree_eq_two_of_regular_of_isMinimallyUnitTough`, `regular_isMinimallyUnitTough_dichotomy`).
 
 ## Verification
 

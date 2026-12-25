@@ -35,15 +35,33 @@ abbrev Ell2Nat : Type := lp (fun _ : ℕ => ℂ) 2
 /-- The first standard basis vector `e₀ ∈ ℓ²(ℕ)`, corresponding to `1 ∈ H²(𝔻)`. -/
 noncomputable def e0 : Ell2Nat := lp.single 2 (0 : ℕ) (1 : ℂ)
 
+theorem two_toReal_pos : 0 < (2 : ℝ≥0∞).toReal := by norm_num
+
+theorem memℓp_2_iff (f : ℕ → ℂ) : Memℓp f 2 ↔ Summable fun n : ℕ => ‖f n‖ ^ 2 := by
+  rw [memℓp_gen_iff two_toReal_pos]
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
+
+theorem norm_sq_eq_tsum (f : Ell2Nat) : ‖f‖ ^ 2 = ∑' n : ℕ, ‖f n‖ ^ 2 := by
+  rw [lp.norm_eq_tsum_rpow two_toReal_pos]
+  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
+  have hnn : 0 ≤ ∑' n : ℕ, ‖f n‖ ^ 2 := tsum_nonneg fun n => sq_nonneg _
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
+  norm_num
+
 /-- Underlying sequence map of the unilateral shift: `(S f) 0 = 0`, `(S f) (n + 1) = f n`. -/
 def shiftFun (f : Ell2Nat) : Ell2Nat :=
   ⟨fun n => match n with | 0 => 0 | n + 1 => f n, by
-    have h2 : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-    have hiff : ∀ g : ℕ → ℂ, Memℓp g 2 ↔ Summable fun n : ℕ => ‖g n‖ ^ 2 := fun g => by
-      rw [memℓp_gen_iff h2]
-      simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (hiff _).1 (lp.memℓp f)
-    exact (hiff _).2 ((summable_nat_add_iff 1).1 (by simpa using hf))⟩
+    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_2_iff _).1 (lp.memℓp f)
+    exact (memℓp_2_iff _).2 ((summable_nat_add_iff 1).1 (by simpa using hf))⟩
+
+theorem norm_shiftFun (f : Ell2Nat) : ‖shiftFun f‖ = ‖f‖ := by
+  have hsq : ‖shiftFun f‖ ^ 2 = ‖f‖ ^ 2 := by
+    rw [norm_sq_eq_tsum, norm_sq_eq_tsum]
+    have hs : Summable fun n : ℕ => ‖shiftFun f n‖ ^ 2 :=
+      (memℓp_2_iff _).1 (lp.memℓp (shiftFun f))
+    rw [hs.tsum_eq_zero_add]
+    simp [shiftFun]
+  nlinarith [norm_nonneg (shiftFun f), norm_nonneg f]
 
 /-- The unilateral shift `S : ℓ²(ℕ) →L[ℂ] ℓ²(ℕ)` (multiplication by `z` on `H²(𝔻)`). -/
 noncomputable def shiftOp : Ell2Nat →L[ℂ] Ell2Nat :=
@@ -57,32 +75,21 @@ noncomputable def shiftOp : Ell2Nat →L[ℂ] Ell2Nat :=
         cases n <;> simp [shiftFun] }
     1 (fun f => by
       change ‖shiftFun f‖ ≤ 1 * ‖f‖
-      rw [one_mul]
-      have h2 : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-      have hnorm_sq : ∀ g : Ell2Nat, ‖g‖ ^ 2 = ∑' n : ℕ, ‖g n‖ ^ 2 := fun g => by
-        rw [lp.norm_eq_tsum_rpow h2]
-        simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-        have hnn : 0 ≤ ∑' n : ℕ, ‖g n‖ ^ 2 := tsum_nonneg fun n => sq_nonneg _
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
-        norm_num
-      have hsq : ‖shiftFun f‖ ^ 2 = ‖f‖ ^ 2 := by
-        rw [hnorm_sq, hnorm_sq]
-        have hs : Summable fun n : ℕ => ‖shiftFun f n‖ ^ 2 := by
-          have := (memℓp_gen_iff h2).1 (lp.memℓp (shiftFun f))
-          simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using this
-        rw [hs.tsum_eq_zero_add]
-        simp [shiftFun]
-      nlinarith [norm_nonneg (shiftFun f), norm_nonneg f])
+      rw [one_mul, norm_shiftFun])
 
 /-- Underlying sequence map of the backward shift: `(S† f) n = f (n + 1)`. -/
 def backShiftFun (f : Ell2Nat) : Ell2Nat :=
   ⟨fun n => f (n + 1), by
-    have h2 : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-    have hiff : ∀ g : ℕ → ℂ, Memℓp g 2 ↔ Summable fun n : ℕ => ‖g n‖ ^ 2 := fun g => by
-      rw [memℓp_gen_iff h2]
-      simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (hiff _).1 (lp.memℓp f)
-    exact (hiff _).2 ((summable_nat_add_iff 1).2 hf)⟩
+    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_2_iff _).1 (lp.memℓp f)
+    exact (memℓp_2_iff _).2 ((summable_nat_add_iff 1).2 hf)⟩
+
+theorem norm_backShiftFun_le (f : Ell2Nat) : ‖backShiftFun f‖ ≤ ‖f‖ := by
+  have hsq : ‖backShiftFun f‖ ^ 2 ≤ ‖f‖ ^ 2 := by
+    rw [norm_sq_eq_tsum, norm_sq_eq_tsum]
+    have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := (memℓp_2_iff _).1 (lp.memℓp f)
+    rw [hf.tsum_eq_zero_add]
+    exact le_add_of_nonneg_left (sq_nonneg _)
+  nlinarith [norm_nonneg (backShiftFun f), norm_nonneg f]
 
 /-- The backward shift `S† : ℓ²(ℕ) →L[ℂ] ℓ²(ℕ)`. -/
 noncomputable def backShiftOp : Ell2Nat →L[ℂ] Ell2Nat :=
@@ -93,21 +100,7 @@ noncomputable def backShiftOp : Ell2Nat →L[ℂ] Ell2Nat :=
     1 (fun f => by
       change ‖backShiftFun f‖ ≤ 1 * ‖f‖
       rw [one_mul]
-      have h2 : 0 < (2 : ℝ≥0∞).toReal := by norm_num
-      have hnorm_sq : ∀ g : Ell2Nat, ‖g‖ ^ 2 = ∑' n : ℕ, ‖g n‖ ^ 2 := fun g => by
-        rw [lp.norm_eq_tsum_rpow h2]
-        simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-        have hnn : 0 ≤ ∑' n : ℕ, ‖g n‖ ^ 2 := tsum_nonneg fun n => sq_nonneg _
-        rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
-        norm_num
-      have hsq : ‖backShiftFun f‖ ^ 2 ≤ ‖f‖ ^ 2 := by
-        rw [hnorm_sq, hnorm_sq]
-        have hf : Summable fun n : ℕ => ‖f n‖ ^ 2 := by
-          have := (memℓp_gen_iff h2).1 (lp.memℓp f)
-          simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using this
-        rw [hf.tsum_eq_zero_add]
-        exact le_add_of_nonneg_left (sq_nonneg _)
-      nlinarith [norm_nonneg (backShiftFun f), norm_nonneg f])
+      exact norm_backShiftFun_le f)
 
 /-- Integer shift powers for half-line Toeplitz operators: `S^k` for `k ≥ 0` and `(S†)^(-k)` for
 `k < 0`. -/

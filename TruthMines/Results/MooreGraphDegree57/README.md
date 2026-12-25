@@ -79,13 +79,14 @@ This package builds on and credits the following mathematical literature and pri
 
 ## Module Structure
 
-- `Automorphisms.lean` — `IsMooreGraph`, `fixSet`, `dispSet`, `a0`, `a1`, girth-$5$ $C_4$-freeness, $|V| = d^2 + 1 = 3250$, edge-grid faithfulness, order-$3$ zero-displacement, Frobenius orbit independence, conditional order-$7$ star-complement bound, abelian $C_4$-free Cayley bound, and tight-interlacing quotient polynomial.
+- `Statement.lean` — core definitions `IsMooreGraph`, `fixSet`, `dispSet`, `a0`, `a1`, and `internalDeg`, together with the public `Claim.*` definitions (`Claim.mooreGraphDegree57NoAbelianOrder135`, `Claim.mooreGraphDegree57BrauerAndNonabelianExclusions`, `Claim.mooreGraphDegree57SpectralAndGeodeticBounds`).
+- `Automorphisms.lean` — girth-$5$ $C_4$-freeness, $|V| = d^2 + 1 = 3250$, edge-grid faithfulness, order-$3$ zero-displacement, Frobenius orbit independence, conditional order-$7$ star-complement bound, abelian $C_4$-free Cayley bound, and tight-interlacing quotient polynomial.
 - `SpectralProjectors.lean` — `idempotent_matrix_trace_eq_nat`, `trace_pow_coprime_of_pow_eq_one`, `IsMooreGraph.adjMatrix_sq_add_adjMatrix`, `IsMooreGraph.degree_mem`, `IsMooreGraph.a1_le_500`, `IsMooreGraph.subgroup_neg8_trace_eq_nat`, and `IsMooreGraph.a0_a1_pow_coprime`.
 - `GeodeticSubgraphs.lean` — `IsMooreGraph.geodetic_closed_classification`, `IsMooreGraph.order3_fixSet_petersen`, `IsMooreGraph.order5_fixSet_card`, and `IsMooreGraph.petersen_order5_disp_card_eq_five`.
 - `AbelianOrder135.lean` — `torsion27`, `IsMooreGraph.no_commGroup_card_135_injective`, and `IsMooreGraph.orderOf_aut_ne_135`.
 - `BrauerTraceRank.lean` — `finrank_range_zmod_eq_rat_of_mul_self`, `int_quasiIdempotent_prime_trace_eq_zmod_rank`, `IsMooreGraph.no_involution`, `IsMooreGraph.odd_natCard_aut`, `IsMooreGraph.order7_brauer_displacement`, `IsMooreGraph.order7_a0_unconditional`, `IsMooreGraph.order11_brauer_displacement`, `IsMooreGraph.order13_brauer_displacement`, and `IsMooreGraph.order19_brauer_displacement`.
 - `NonabelianAutomorphisms.lean` — `IsMooreGraph.petersen_subset_fixSet_of_prime_gt_three`, `IsMooreGraph.no_order3_comm_order7_aut`, `IsMooreGraph.no_order3_comm_order13_aut`, `IsMooreGraph.no_order3_comm_order19_aut`, `IsMooreGraph.no_group_card_171_exponent_57_injective`, `IsMooreGraph.orderOf_aut_ne_49`, `IsMooreGraph.no_order49_in_group_injective`, `IsMooreGraph.no_commGroup_card_147_injective`, `IsMooreGraph.no_normal_order3_with_25_dvd_card_injective`, `IsMooreGraph.card_75_sylow3_count_eq_25`, `IsMooreGraph.card_375_sylow3_count_eq_25`, `IsMooreGraph.order55_fixSet_card`, `IsMooreGraph.no_commGroup_card_275_injective`, `IsMooreGraph.no_group_card_275_with_order25_injective`, and `IsMooreGraph.group135_universal_structure`.
-- `Statement.lean`, `Solution.lean` — public `Claim.*` definitions (`Claim.mooreGraphDegree57NoAbelianOrder135`, `Claim.mooreGraphDegree57BrauerAndNonabelianExclusions`, `Claim.mooreGraphDegree57SpectralAndGeodeticBounds`) and their kernel-checked proofs.
+- `Solution.lean` — kernel-checked proofs of all three public `Claim.*` theorems.
 
 ## Verification
 

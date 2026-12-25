@@ -35,12 +35,12 @@ $$\mu := \inf \{ R \in \mathbb{R} \mid [R, +\infty) \subseteq \mathcal{D} \}.$$
 
 ## Main Machine-Checked Results
 
-1. **Continued-Fraction Formalization and Mathlib `GenContFract.of` Bridge** (`Definitions.lean`):
-   * Defines Gauss-map iterates `gaussIter α n`, partial quotients `cfDigit α n`, backward finite
-     continued fractions `cfBack α n = [a_n; a_{n-1}, ..., a_1]`, Dirichlet terms
+1. **Continued-Fraction Formalization and Mathlib `GenContFract.of` Bridge** (`Statement.lean`, `Definitions.lean`):
+   * `Statement.lean` defines Gauss-map iterates `gaussIter α n`, partial quotients `cfDigit α n`,
+     backward finite continued fractions `cfBack α n = [a_n; a_{n-1}, ..., a_1]`, Dirichlet terms
      `dirichletTerm α n`, `EReal`-valued `dirichletValue α`, `dirichletSpectrum`, and
-     `dirichletRayOrigin`, and proves `gcf_partDens_get?_eq_cfDigit` linking `cfDigit α (n + 1)`
-     directly to `(GenContFract.of α).partDens.get? n`.
+     `dirichletRayOrigin`; `Definitions.lean` proves `gcf_partDens_get?_eq_cfDigit` linking
+     `cfDigit α (n + 1)` directly to `(GenContFract.of α).partDens.get? n`.
 
 2. **Admissible-Alphabet Reduction and Explicit Open Spectral Gap `(6.008, 6.011)`**
    (`ContinuedFractionBounds.lean`, `GapCertificate.lean`):
@@ -85,8 +85,11 @@ $$\mu := \inf \{ R \in \mathbb{R} \mid [R, +\infty) \subseteq \mathcal{D} \}.$$
 
 ## Module Layout
 
-* `Definitions.lean` — Gauss-map iterates, Mathlib `GenContFract.of` partial-quotient bridge,
-  `dirichletTerm`, `dirichletValue`, `dirichletSpectrum`, and `dirichletRayOrigin`.
+* `Statement.lean` — `gaussIter`, `cfDigit`, `evalFinCF`, `cfBack`, `dirichletTerm`,
+  `dirichletValue`, `dirichletSpectrum`, `dirichletRayOrigin`, and public
+  `Claim.oneDimDirichletSpectrumGapAndRayOrigin6011_proved`.
+* `Definitions.lean` — Gauss-map helper lemmas and Mathlib `GenContFract.of` partial-quotient
+  bridge (`gcf_partDens_get?_eq_cfDigit`).
 * `ContinuedFractionBounds.lean` — asymptotic digit cap `≤ 4`, `AdmissiblePair` reduction below
   `6049 / 1000`, Fibonacci denominator growth, and rational outer envelopes `[mRat, MRat]`.
 * `GapCertificate.lean` — pure-kernel rational interval certificate `checkNoSurvivors` (`by decide`)
@@ -97,7 +100,7 @@ $$\mu := \inf \{ R \in \mathbb{R} \mid [R, +\infty) \subseteq \mathcal{D} \}.$$
 * `RayRealization.lean` — supporting Hall orbit product extraction `exists_KN_mul_KN'`,
   `Ici_52_subset_dirichletSpectrum`, `dirichletRaySet_nonempty`, and the main lower bound
   `dirichletRayOrigin_ge_6011`.
-* `Statement.lean`, `Solution.lean` — public specification and proof of `Claim.oneDimDirichletSpectrumGapAndRayOrigin6011_proved`.
+* `Solution.lean` — kernel-checked proof of `Claim.oneDimDirichletSpectrumGapAndRayOrigin6011_proved`.
 
 ## Verification
 
