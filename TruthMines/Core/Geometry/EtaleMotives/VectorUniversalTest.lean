@@ -60,5 +60,14 @@ theorem restrictForm_test_over {Y Z : Scheme.{u}} {p : Y ⟶ X} (g : Y ⟶ total
   subst p'
   exact restrictForm_comp_test he g hg t
 
+theorem restrictForm_congr {T : Scheme.{u}} {p : T ⟶ X} {a b : T ⟶ total E e he}
+    (w : a = b) (ha : a ≫ projection E e he = p) (hb : b ≫ projection E e he = p) :
+    restrictForm he a ha = restrictForm he b hb := by subst b; rfl
+
+theorem eq_of_restrictForm_eq {T : Scheme.{u}} {p : T ⟶ X} {a b : T ⟶ total E e he}
+    (ha : a ≫ projection E e he = p) (hb : b ≫ projection E e he = p)
+    (w : restrictForm he a ha = restrictForm he b hb) : a = b :=
+  (lift_restrictForm he a ha).symm.trans ((congrArg (fun z ↦ lift z he) w).trans (lift_restrictForm he b hb))
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal

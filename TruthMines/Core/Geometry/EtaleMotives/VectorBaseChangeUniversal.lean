@@ -19,6 +19,12 @@ def baseAdjoint (p : T ⟶ Y) (a : (Scheme.Modules.pullback f).obj E ⟶ directS
     E ⟶ directStructure (p ≫ f) :=
   (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _ a ≫ (Scheme.Modules.pushforwardComp p f).hom.app _
 
+theorem baseAdjoint_injective (p : T ⟶ Y) :
+    Function.Injective (baseAdjoint (E:=E) f p) := by
+  intro a b z
+  apply ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv E (directStructure p)).injective
+  exact (cancel_mono ((Scheme.Modules.pushforwardComp p f).hom.app _)).mp z
+
 theorem baseAdjoint_on (p : T ⟶ Y) (a : (Scheme.Modules.pullback f).obj E ⟶ directStructure p)
     (U : X.Opens) (V : Y.Opens) (hv : V ≤ f ⁻¹ᵁ U) (z : Γ(E,U)) :
     T.presheaf.map (homOfLE ((Opens.map p.base).monotone hv)).op ((baseAdjoint f p a).app U z) =
