@@ -367,26 +367,32 @@ local notation "Kv" => finitePlaceIntegralSubgroup (n + 1) v
 local notation "Nv" =>
   Intertwining.inversionUnipotent Fv (Fin.revPerm (n := n + 1))
 
+/-- The actual equal-rank unramified zeta kernel for any pair of
+spherical Whittaker Hecke eigenfunctions, without a principal-series model. -/
+def intrinsicEqualRankIntegrand
+    (W V : Gv→ℂ) (s : ℂ) (q : LeftUnipotentQuotient (n + 1) v) : ℂ :=
+  let g:=q.out⁻¹
+  W g * V g * basicVec (Fin (n+1)) v (lastMatrixRow g) *
+    (finitePlaceDetModule v g : ℂ)^s
+
 /-- The unramified equal-rank Rankin–Selberg integrand on the genuine left-unipotent
 quotient `N_{n+1}(F_v) \ GL_{n+1}(F_v)` with standard integral row test
 `basicVec (Fin (n + 1)) v`. -/
 def equalRankUnramifiedIntegrand
     (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (s : ℂ) (q : LeftUnipotentQuotient (n + 1) v) : ℂ :=
-  let g := q.out⁻¹
-  sphericalWhittaker v α ψ hψ.smoothGeneric g *
-    sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric g *
-    basicVec (Fin (n + 1)) v (lastMatrixRow g) *
-    (finitePlaceDetModule v g : ℂ) ^ s
+  intrinsicEqualRankIntegrand v (sphericalWhittaker v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) s q
 
 /-- Because the integrand is left `N_{n+1}(F_v)`-invariant, it evaluates at every
 actual matrix `g` without dependence on the quotient representative. -/
-theorem equalRankUnramifiedIntegrand_projection
-    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+theorem intrinsicEqualRankIntegrand_projection
+    {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ⁻¹ V)
     (s : ℂ) (g : Gv) :
-    equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v g) =
-      sphericalWhittaker v α ψ hψ.smoothGeneric g *
-        sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric g *
+    intrinsicEqualRankIntegrand v W V s (leftUnipotentProjection v g) =
+      W g *
+        V g *
         basicVec (Fin (n + 1)) v (lastMatrixRow g) *
         (finitePlaceDetModule v g : ℂ) ^ s := by
   have hcos : (leftUnipotentProjection v g).out⁻¹ ∈ Set.range (fun u : Gn.N (n + 1) Fv => u.val * g) := by
@@ -399,20 +405,20 @@ theorem equalRankUnramifiedIntegrand_projection
   obtain ⟨u, hu⟩ := hcos
   let u' : Nv := Subgroup.inclusion
     (Exhaustion.longestInversion_eq_upperUnipotent (F := Fv) (n := n + 1)).ge u
-  change sphericalWhittaker v α ψ hψ.smoothGeneric ((leftUnipotentProjection v g).out⁻¹) *
-      sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric
+  change W ((leftUnipotentProjection v g).out⁻¹) *
+      V
         ((leftUnipotentProjection v g).out⁻¹) *
       basicVec (Fin (n + 1)) v (lastMatrixRow (leftUnipotentProjection v g).out⁻¹) *
       (finitePlaceDetModule v (leftUnipotentProjection v g).out⁻¹ : ℂ) ^ s = _
   rw [← hu]
-  have hW₁ : sphericalWhittaker v α ψ hψ.smoothGeneric (u.val * g) =
-      (ψ u' : ℂ) * sphericalWhittaker v α ψ hψ.smoothGeneric g :=
-    sphericalWhittaker_left v α ψ hψ.smoothGeneric u' g
-  have hW₂ : sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric (u.val * g) =
-      ((ψ u')⁻¹ : ℂ) * sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric g := by
-    change sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric (u'.val * g) = _
+  have hW₁ : W (u.val * g) =
+      (ψ u' : ℂ) * W g :=
+    hW.left u' g
+  have hW₂ : V (u.val * g) =
+      ((ψ u')⁻¹ : ℂ) * V g := by
+    change V (u'.val * g) = _
     simpa [MonoidHom.inv_apply] using
-      sphericalWhittaker_left v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric u' g
+      hV.left u' g
   have hrow : lastMatrixRow (u.val * g) = lastMatrixRow g := lastMatrixRow_unipotent_mul v u g
   have hdet_u : u.val.val.det = 1 := by
     have hup : u.val.val.BlockTriangular id := fun i j hij => by
@@ -429,55 +435,89 @@ theorem equalRankUnramifiedIntegrand_projection
       one_mul]
   rw [hW₁, hW₂, hrow, hdet]
   have hψne : (ψ u' : ℂ) ≠ 0 := (ψ u').ne_zero
-  calc ((ψ u' : ℂ) * sphericalWhittaker v α ψ hψ.smoothGeneric g) *
-        ((ψ u' : ℂ)⁻¹ * sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric g) *
+  calc ((ψ u' : ℂ) * W g) *
+        ((ψ u' : ℂ)⁻¹ * V g) *
         basicVec (Fin (n + 1)) v (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s
       = ((ψ u' : ℂ) * (ψ u' : ℂ)⁻¹) *
-          (sphericalWhittaker v α ψ hψ.smoothGeneric g *
-            sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric g *
+          (W g *
+            V g *
             basicVec (Fin (n + 1)) v (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s) := by
         ring
     _ = _ := by rw [mul_inv_cancel₀ hψne, one_mul]
+
+/-- Because the integrand is left `N_{n+1}(F_v)`-invariant, it evaluates at every
+actual matrix `g` without dependence on the quotient representative. -/
+theorem equalRankUnramifiedIntegrand_projection
+    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+    (s : ℂ) (g : Gv) :
+    equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v g) =
+      sphericalWhittaker v α ψ hψ.smoothGeneric g *
+        sphericalWhittaker v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric g *
+        basicVec (Fin (n + 1)) v (lastMatrixRow g) *
+        (finitePlaceDetModule v g : ℂ) ^ s :=
+  intrinsicEqualRankIntegrand_projection v (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker_isSpherical v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) s g
+
+/-- Right `GL_{n+1}(O_v)`-invariance of the unramified integrand. -/
+theorem intrinsicEqualRankIntegrand_right_integral
+    {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ⁻¹ V)
+    (s : ℂ) (g : Gv) (k : Kv) :
+    intrinsicEqualRankIntegrand v W V s (leftUnipotentProjection v (g * k.val)) =
+      intrinsicEqualRankIntegrand v W V s (leftUnipotentProjection v g) := by
+  rw [intrinsicEqualRankIntegrand_projection v hW hV, intrinsicEqualRankIntegrand_projection v hW hV,
+    hW.right k g,
+    hV.right k g,
+    basicVec_lastMatrixRow_right_integral v g k,
+    finitePlaceDetModule_mul, finitePlaceDetModule_eq_one_of_integral v k.property, mul_one]
 
 /-- Right `GL_{n+1}(O_v)`-invariance of the unramified integrand. -/
 theorem equalRankUnramifiedIntegrand_right_integral
     (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (s : ℂ) (g : Gv) (k : Kv) :
     equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v (g * k.val)) =
-      equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v g) := by
-  rw [equalRankUnramifiedIntegrand_projection, equalRankUnramifiedIntegrand_projection,
-    sphericalWhittaker_right v α ψ hψ.smoothGeneric k g,
-    sphericalWhittaker_right v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric k g,
-    basicVec_lastMatrixRow_right_integral v g k,
-    finitePlaceDetModule_mul, finitePlaceDetModule_eq_one_of_integral v k.property, mul_one]
+      equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v g) :=
+  intrinsicEqualRankIntegrand_right_integral v (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker_isSpherical v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) s g k
 
 /-- Because the integrand is constant on every open Iwasawa orbit, it is measurable. -/
-theorem measurable_equalRankUnramifiedIntegrand
-    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ) (s : ℂ) :
-    Measurable (equalRankUnramifiedIntegrand v α β ψ hψ s) := by
+theorem measurable_intrinsicEqualRankIntegrand
+    {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ⁻¹ V) (s : ℂ) :
+    Measurable (intrinsicEqualRankIntegrand v W V s) := by
   refine Continuous.measurable (continuous_iff_continuousAt.mpr fun q => ?_)
   obtain ⟨_, hcover⟩ := iwasawaQuotientOrbit_partition (n := n + 1) v
   have hmem : q ∈ ⋃ ell : Fin (n + 1) → ℤ, iwasawaQuotientOrbit v ell := hcover ▸ Set.mem_univ q
   obtain ⟨ell, hell⟩ := Set.mem_iUnion.mp hmem
   have hconst : ∀ y ∈ iwasawaQuotientOrbit v ell,
-      equalRankUnramifiedIntegrand v α β ψ hψ s y =
-        equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v (iwasawaDiagonal v ell)) := by
+      intrinsicEqualRankIntegrand v W V s y =
+        intrinsicEqualRankIntegrand v W V s (leftUnipotentProjection v (iwasawaDiagonal v ell)) := by
     intro y hy
     obtain ⟨k, rfl⟩ := (mem_iwasawaQuotientOrbit_iff v ell y).mp hy
-    exact equalRankUnramifiedIntegrand_right_integral v α β ψ hψ s (iwasawaDiagonal v ell) k
-  have hev : equalRankUnramifiedIntegrand v α β ψ hψ s =ᶠ[𝓝 q]
-      fun _ => equalRankUnramifiedIntegrand v α β ψ hψ s
+    exact intrinsicEqualRankIntegrand_right_integral v hW hV s (iwasawaDiagonal v ell) k
+  have hev : intrinsicEqualRankIntegrand v W V s =ᶠ[𝓝 q]
+      fun _ => intrinsicEqualRankIntegrand v W V s
         (leftUnipotentProjection v (iwasawaDiagonal v ell)) :=
     Filter.eventually_of_mem ((isOpen_iwasawaQuotientOrbit (n := n + 1) v ell).mem_nhds hell) hconst
   exact continuousAt_const.congr hev.symm
 
-private theorem weighted_iwasawa_term
-    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
+/-- Because the integrand is constant on every open Iwasawa orbit, it is measurable. -/
+theorem measurable_equalRankUnramifiedIntegrand
+    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ) (s : ℂ) :
+    Measurable (equalRankUnramifiedIntegrand v α β ψ hψ s) :=
+  measurable_intrinsicEqualRankIntegrand v (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker_isSpherical v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) s
+
+private theorem intrinsic_weighted_iwasawa_term
+    {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ⁻¹ V)
+    (hψ : IsConductorZero v ψ) (α β : Fin (n+1)→ℂˣ)
+    (hWE : HasMinusculeEigenvalues v α W) (hVE : HasMinusculeEigenvalues v β V)
     (s : ℂ) (m : Fin (n + 1) → ℤ) :
     ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m)) •
-      equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v (iwasawaDiagonal v m)) =
+      intrinsicEqualRankIntegrand v W V s (leftUnipotentProjection v (iwasawaDiagonal v m)) =
       if hm : Antitone m ∧ 0 ≤ m (Fin.last n) then
-        (casselmanShalikaEuler v α * casselmanShalikaEuler v β) *
+        (W 1 * V 1) *
           (MvPolynomial.eval (fun i => (α i : ℂ))
               (schurPolynomial ⟨fun i => (m i).toNat,
                 fun _ _ hij => Int.toNat_le_toNat (hm.1 hij)⟩) *
@@ -486,9 +526,9 @@ private theorem weighted_iwasawa_term
                 fun _ _ hij => Int.toNat_le_toNat (hm.1 hij)⟩) *
             (spectralUnit v s : ℂ) ^ (∑ i : Fin (n + 1), (m i).toNat))
       else 0 := by
-  rw [equalRankUnramifiedIntegrand_projection,
-    casselmanShalika v α ψ hψ m,
-    casselmanShalika v β ψ⁻¹ (isConductorZero_inv v hψ) m,
+  rw [intrinsicEqualRankIntegrand_projection v hW hV,
+    hW.casselmanShalika v hψ α hWE m,
+    hV.casselmanShalika v (isConductorZero_inv v hψ) β hVE m,
     basicVec_lastMatrixRow_iwasawaDiagonal v m,
     finitePlaceDetModule_iwasawaDiagonal_cpow v m s]
   by_cases hm : Antitone m ∧ 0 ≤ m (Fin.last n)
@@ -514,14 +554,14 @@ private theorem weighted_iwasawa_term
     rw [hS1, hS2]
     have hcancel := torusHalf_sq_mul_orbitWeight v m
     calc (((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m) : ℝ) : ℂ) *
-          ((torusHalf v m * casselmanShalikaEuler v α *
+          ((torusHalf v m * W 1 *
               MvPolynomial.eval (fun i => (α i : ℂ)) (schurPolynomial p)) *
-            (torusHalf v m * casselmanShalikaEuler v β *
+            (torusHalf v m * V 1 *
               MvPolynomial.eval (fun i => (β i : ℂ)) (schurPolynomial p)) * 1 *
             (spectralUnit v s : ℂ) ^ (∑ i : Fin (n + 1), p.val i))
         = ((((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m) : ℝ) : ℂ) *
             (torusHalf v m * torusHalf v m)) *
-          ((casselmanShalikaEuler v α * casselmanShalikaEuler v β) *
+          ((W 1 * V 1) *
             (MvPolynomial.eval (fun i => (α i : ℂ)) (schurPolynomial p) *
               MvPolynomial.eval (fun i => (β i : ℂ)) (schurPolynomial p) *
               (spectralUnit v s : ℂ) ^ (∑ i : Fin (n + 1), p.val i))) := by ring
@@ -534,29 +574,32 @@ private theorem weighted_iwasawa_term
 
 /-- Absolute integrability of the unramified equal-rank Rankin–Selberg integral on
 the sharp chamber `∀ i j, ‖α i * β j * q_v^{-s}‖ < 1`. -/
-theorem equalRankZeta_unramified_integrable
-    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ) (s : ℂ)
+theorem intrinsicEqualRankZeta_integrable
+    {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ⁻¹ V)
+    (hψ : IsConductorZero v ψ) (α β : Fin (n+1)→ℂˣ)
+    (hWE : HasMinusculeEigenvalues v α W) (hVE : HasMinusculeEigenvalues v β V) (s : ℂ)
     (hs : ∀ i j : Fin (n + 1), ‖(α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ)‖ < 1) :
-    Integrable (equalRankUnramifiedIntegrand v α β ψ hψ s)
+    Integrable (intrinsicEqualRankIntegrand v W V s)
       (leftUnipotentQuotientMeasure (n + 1) v) := by
-  have hm := measurable_equalRankUnramifiedIntegrand v α β ψ hψ s
+  have hm := measurable_intrinsicEqualRankIntegrand v hW hV s
   refine ⟨hm.aestronglyMeasurable, ?_⟩
   rw [hasFiniteIntegral_iff_enorm]
   rw [lintegral_leftUnipotentQuotient_iwasawa_arithmetic v hm.enorm]
   have horbit (ell : Fin (n + 1) → ℤ) :
       ENNReal.ofReal ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum ell)) *
-        ∫⁻ k in Kv, ‖equalRankUnramifiedIntegrand v α β ψ hψ s
+        ∫⁻ k in Kv, ‖intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v ell * k))‖ₑ
           ∂finitePlaceSphericalHaar (n + 1) v =
       ‖((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum ell)) •
-        equalRankUnramifiedIntegrand v α β ψ hψ s
+        intrinsicEqualRankIntegrand v W V s
           (leftUnipotentProjection v (iwasawaDiagonal v ell))‖ₑ := by
     have hconst : ∀ k ∈ (Kv : Set Gv),
-        ‖equalRankUnramifiedIntegrand v α β ψ hψ s
+        ‖intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v ell * k))‖ₑ =
-        ‖equalRankUnramifiedIntegrand v α β ψ hψ s
+        ‖intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v ell))‖ₑ := fun k hk => by
-      rw [equalRankUnramifiedIntegrand_right_integral v α β ψ hψ s _ ⟨k, hk⟩]
+      rw [intrinsicEqualRankIntegrand_right_integral v hW hV s _ ⟨k, hk⟩]
     rw [setLIntegral_congr_fun
       (finitePlaceIntegralSubgroup_isOpen (n + 1) v).measurableSet hconst,
       setLIntegral_const, finitePlaceSphericalHaar_unitMass, mul_one]
@@ -566,7 +609,7 @@ theorem equalRankZeta_unramified_integrable
       norm_smul, Real.norm_of_nonneg hpos]
   simp_rw [horbit]
   let f (p : SchurPartition (n + 1)) : ℂ :=
-    (casselmanShalikaEuler v α * casselmanShalikaEuler v β) *
+    (W 1 * V 1) *
       (MvPolynomial.eval (fun i => (α i : ℂ)) (schurPolynomial p) *
         MvPolynomial.eval (fun i => (β i : ℂ)) (schurPolynomial p) *
         (spectralUnit v s : ℂ) ^ (∑ i : Fin (n + 1), p.val i))
@@ -574,20 +617,20 @@ theorem equalRankZeta_unramified_integrable
   have htsum_sub :
       (∑' m : Fin (n + 1) → ℤ,
         ‖((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m)) •
-          equalRankUnramifiedIntegrand v α β ψ hψ s
+          intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v m))‖ₑ) =
       ∑' p : SchurPartition (n + 1), ‖f p‖ₑ := by
     have hsupp : Function.support (fun m : Fin (n + 1) → ℤ =>
         ‖((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m)) •
-          equalRankUnramifiedIntegrand v α β ψ hψ s
+          intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v m))‖ₑ) ⊆ dom := by
       intro m hm'
       by_contra hnot
       apply hm'
-      have hw := weighted_iwasawa_term v α β ψ hψ s m
+      have hw := intrinsic_weighted_iwasawa_term v hW hV hψ α β hWE hVE s m
       rw [dite_eq_right (show ¬ (Antitone m ∧ 0 ≤ m (Fin.last n)) from hnot)] at hw
       change ‖((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m)) •
-        equalRankUnramifiedIntegrand v α β ψ hψ s (leftUnipotentProjection v (iwasawaDiagonal v m))‖ₑ = 0
+        intrinsicEqualRankIntegrand v W V s (leftUnipotentProjection v (iwasawaDiagonal v m))‖ₑ = 0
       rw [hw, enorm_zero]
     rw [← tsum_subtype_eq_of_support_subset hsupp]
     let e : SchurPartition (n + 1) ≃ dom :=
@@ -601,7 +644,7 @@ theorem equalRankZeta_unramified_integrable
     rw [← e.tsum_eq]
     apply tsum_congr
     intro p
-    have hw := weighted_iwasawa_term v α β ψ hψ s (e p).val
+    have hw := intrinsic_weighted_iwasawa_term v hW hV hψ α β hWE hVE s (e p).val
     rw [dite_eq_left (show Antitone (e p).val ∧ 0 ≤ (e p).val (Fin.last n) from (e p).property)] at hw
     rw [hw]
     have hp_eq : (⟨fun i => ((e p).val i).toNat,
@@ -613,7 +656,7 @@ theorem equalRankZeta_unramified_integrable
   rw [htsum_sub]
   have hsum : Summable (fun p : SchurPartition (n + 1) => ‖f p‖) := by
     have h := (cauchy_schur_summable_norm (fun i => (α i : ℂ)) (fun i => (β i : ℂ))
-      (spectralUnit v s : ℂ) hs).mul_left ‖casselmanShalikaEuler v α * casselmanShalikaEuler v β‖
+      (spectralUnit v s : ℂ) hs).mul_left ‖W 1 * V 1‖
     simpa only [f, norm_mul] using h
   have heq : (∑' p : SchurPartition (n + 1), ‖f p‖ₑ) =
       ENNReal.ofReal (∑' p : SchurPartition (n + 1), ‖f p‖) := by
@@ -622,35 +665,49 @@ theorem equalRankZeta_unramified_integrable
   rw [heq]
   exact ENNReal.ofReal_lt_top
 
+/-- Absolute integrability of the unramified equal-rank Rankin–Selberg integral on
+the sharp chamber `∀ i j, ‖α i * β j * q_v^{-s}‖ < 1`. -/
+theorem equalRankZeta_unramified_integrable
+    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ) (s : ℂ)
+    (hs : ∀ i j : Fin (n + 1), ‖(α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ)‖ < 1) :
+    Integrable (equalRankUnramifiedIntegrand v α β ψ hψ s)
+      (leftUnipotentQuotientMeasure (n + 1) v) :=
+  intrinsicEqualRankZeta_integrable v (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker_isSpherical v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) hψ α β (sphericalWhittaker_hasMinusculeEigenvalues v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker_hasMinusculeEigenvalues v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) s hs
+
 /-- **Unramified equal-rank Rankin–Selberg evaluation** (Jacquet–Shalika 1981, I, Prop. 2.3;
 Shintani 1976; JPSS 1981, §2.7). Holds for every rank `n + 1 ≥ 1`, every finite place `v`,
 every conductor-zero character `ψ`, and all Satake tuples `α, β : Fin (n + 1) → ℂˣ`
 (including repeated eigenvalues) in the sharp open chamber `∀ i j, ‖α i * β j * q_v^{-s}‖ < 1`. -/
-theorem equalRankZeta_unramified
-    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ) (s : ℂ)
+theorem intrinsicEqualRankZeta
+    {ψ : Nv→*ℂˣ} {W V : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (hV : IsSphericalWhittaker v ψ⁻¹ V)
+    (hψ : IsConductorZero v ψ) (α β : Fin (n+1)→ℂˣ)
+    (hWE : HasMinusculeEigenvalues v α W) (hVE : HasMinusculeEigenvalues v β V) (s : ℂ)
     (hs : ∀ i j : Fin (n + 1), ‖(α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ)‖ < 1) :
-    ∫ q, equalRankUnramifiedIntegrand v α β ψ hψ s q
+    ∫ q, intrinsicEqualRankIntegrand v W V s q
         ∂leftUnipotentQuotientMeasure (n + 1) v =
-      casselmanShalikaEuler v α * casselmanShalikaEuler v β *
+      W 1 * V 1 *
         ∏ i : Fin (n + 1), ∏ j : Fin (n + 1),
           (1 - (α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ))⁻¹ := by
-  have hi := equalRankZeta_unramified_integrable v α β ψ hψ s hs
+  have hi := intrinsicEqualRankZeta_integrable v hW hV hψ α β hWE hVE s hs
   have hhas := hasSum_integral_leftUnipotentQuotient_iwasawa_arithmetic v
-    (measurable_equalRankUnramifiedIntegrand v α β ψ hψ s) hi
+    (measurable_intrinsicEqualRankIntegrand v hW hV s) hi
   have horbit (ell : Fin (n + 1) → ℤ) :
       ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum ell)) •
-        ∫ k in Kv, equalRankUnramifiedIntegrand v α β ψ hψ s
+        ∫ k in Kv, intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v ell * k))
           ∂finitePlaceSphericalHaar (n + 1) v =
       ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum ell)) •
-        equalRankUnramifiedIntegrand v α β ψ hψ s
+        intrinsicEqualRankIntegrand v W V s
           (leftUnipotentProjection v (iwasawaDiagonal v ell)) := by
     have hconst : ∀ k ∈ (Kv : Set Gv),
-        equalRankUnramifiedIntegrand v α β ψ hψ s
+        intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v ell * k)) =
-        equalRankUnramifiedIntegrand v α β ψ hψ s
+        intrinsicEqualRankIntegrand v W V s
             (leftUnipotentProjection v (iwasawaDiagonal v ell)) := fun k hk =>
-      equalRankUnramifiedIntegrand_right_integral v α β ψ hψ s _ ⟨k, hk⟩
+      intrinsicEqualRankIntegrand_right_integral v hW hV s _ ⟨k, hk⟩
     rw [setIntegral_congr_fun
       (finitePlaceIntegralSubgroup_isOpen (n + 1) v).measurableSet hconst,
       setIntegral_const, Measure.real_def, finitePlaceSphericalHaar_unitMass,
@@ -658,19 +715,19 @@ theorem equalRankZeta_unramified
   rw [← hhas.tsum_eq]
   simp_rw [horbit]
   let f (p : SchurPartition (n + 1)) : ℂ :=
-    (casselmanShalikaEuler v α * casselmanShalikaEuler v β) *
+    (W 1 * V 1) *
       (MvPolynomial.eval (fun i => (α i : ℂ)) (schurPolynomial p) *
         MvPolynomial.eval (fun i => (β i : ℂ)) (schurPolynomial p) *
         (spectralUnit v s : ℂ) ^ (∑ i : Fin (n + 1), p.val i))
   let dom : Set (Fin (n + 1) → ℤ) := {m | Antitone m ∧ 0 ≤ m (Fin.last n)}
   have hsupp : Function.support (fun m : Fin (n + 1) → ℤ =>
       ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum m)) •
-        equalRankUnramifiedIntegrand v α β ψ hψ s
+        intrinsicEqualRankIntegrand v W V s
           (leftUnipotentProjection v (iwasawaDiagonal v m))) ⊆ dom := by
     intro m hm'
     by_contra hnot
     apply hm'
-    have hw := weighted_iwasawa_term v α β ψ hψ s m
+    have hw := intrinsic_weighted_iwasawa_term v hW hV hψ α β hWE hVE s m
     rw [dite_eq_right (show ¬ (Antitone m ∧ 0 ≤ m (Fin.last n)) from hnot)] at hw
     exact hw
   rw [← tsum_subtype_eq_of_support_subset hsupp]
@@ -685,10 +742,10 @@ theorem equalRankZeta_unramified
   rw [← e.tsum_eq]
   have hterm : (fun p : SchurPartition (n + 1) =>
       ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum (e p).val)) •
-        equalRankUnramifiedIntegrand v α β ψ hψ s
+        intrinsicEqualRankIntegrand v W V s
           (leftUnipotentProjection v (iwasawaDiagonal v (e p).val))) = f := by
     funext p
-    have hw := weighted_iwasawa_term v α β ψ hψ s (e p).val
+    have hw := intrinsic_weighted_iwasawa_term v hW hV hψ α β hWE hVE s (e p).val
     rw [dite_eq_left (show Antitone (e p).val ∧ 0 ≤ (e p).val (Fin.last n) from (e p).property)] at hw
     have hp_eq : (⟨fun i => ((e p).val i).toNat,
         fun i j hij => Int.toNat_le_toNat ((e p).property.1 hij)⟩ : SchurPartition (n + 1)) = p :=
@@ -699,7 +756,26 @@ theorem equalRankZeta_unramified
   rw [hterm]
   exact ((cauchy_schur_hasSum (fun i => (α i : ℂ)) (fun i => (β i : ℂ))
     (spectralUnit v s : ℂ) hs).mul_left
-    (casselmanShalikaEuler v α * casselmanShalikaEuler v β)).tsum_eq
+    (W 1 * V 1)).tsum_eq
+
+/-- **Unramified equal-rank Rankin–Selberg evaluation** (Jacquet–Shalika 1981, I, Prop. 2.3;
+Shintani 1976; JPSS 1981, §2.7). Holds for every rank `n + 1 ≥ 1`, every finite place `v`,
+every conductor-zero character `ψ`, and all Satake tuples `α, β : Fin (n + 1) → ℂˣ`
+(including repeated eigenvalues) in the sharp open chamber `∀ i j, ‖α i * β j * q_v^{-s}‖ < 1`. -/
+theorem equalRankZeta_unramified
+    (α β : Fin (n + 1) → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ) (s : ℂ)
+    (hs : ∀ i j : Fin (n + 1), ‖(α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ)‖ < 1) :
+    ∫ q, equalRankUnramifiedIntegrand v α β ψ hψ s q
+        ∂leftUnipotentQuotientMeasure (n + 1) v =
+      casselmanShalikaEuler v α * casselmanShalikaEuler v β *
+        ∏ i : Fin (n + 1), ∏ j : Fin (n + 1),
+          (1 - (α i : ℂ) * (β j : ℂ) * (spectralUnit v s : ℂ))⁻¹ := by
+  have h := intrinsicEqualRankZeta v (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker_isSpherical v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) hψ α β (sphericalWhittaker_hasMinusculeEigenvalues v α ψ hψ.smoothGeneric)
+    (sphericalWhittaker_hasMinusculeEigenvalues v β ψ⁻¹ (isConductorZero_inv v hψ).smoothGeneric) s hs
+  rw [sphericalWhittaker_at_one v α ψ hψ,
+    sphericalWhittaker_at_one v β ψ⁻¹ (isConductorZero_inv v hψ)] at h
+  exact h
 
 /-- Bridge identifying `equalRankUnramifiedIntegrand` for the standard generic
 character directly with `RankinSelberg.equalRankZetaKernel` on the genuine
@@ -827,7 +903,7 @@ theorem equalRankZeta_unramified_normalized
       fun q => (casselmanShalikaEuler v α * casselmanShalikaEuler v β)⁻¹ *
         equalRankUnramifiedIntegrand v α β ψ hψ s q := by
     funext q
-    simp only [normalizedSphericalWhittaker, equalRankUnramifiedIntegrand, mul_inv]
+    simp only [normalizedSphericalWhittaker, equalRankUnramifiedIntegrand, intrinsicEqualRankIntegrand, mul_inv]
     ring
   rw [heq, integral_const_mul, equalRankZeta_unramified v α β ψ hψ s hs,
     inv_mul_cancel_left₀ (mul_ne_zero hα hβ)]
