@@ -331,4 +331,26 @@ theorem strong_szego_finite_complex {L : UN 1 → ℝ}
   simp_rw [← normalizedToeplitzDet_coe _ hExp]
   exact Complex.continuous_ofReal.continuousAt.tendsto.comp (strong_szego_finite hL hExp hE)
 
+/-- Source-facing finite form with entries c_{j-i} exactly as in Simon,
+Theorem 1.1. The determinant equality is checked rather than assumed. -/
+theorem strong_szego_finite_source {L : UN 1 → ℝ}
+    (hL : Integrable L (unHaar 1)) (hExp : Integrable (fun u => Real.exp (L u)) (unHaar 1))
+    (hE : Summable (positiveFourierEnergy L)) :
+    Tendsto (fun n : ℕ => (Real.exp (-((n+1:ℕ):ℝ)*logMean L):ℂ)*
+      (Matrix.of (fun i j : Fin (n+1) => fourierCoefficient
+        (fun u => (Real.exp (L u):ℂ)) ((j.val:ℤ)-i.val))).det)
+      atTop (𝓝 ((Real.exp (∑' j, positiveFourierEnergy L j)):ℂ)) := by
+  simp_rw [← toeplitz_det_source_fourier]
+  exact strong_szego_finite_complex hL hExp hE
+
+/-- Source-facing infinite-energy form of the same true determinant. -/
+theorem strong_szego_infinite_source {L : UN 1 → ℝ}
+    (hL : Integrable L (unHaar 1)) (hExp : Integrable (fun u => Real.exp (L u)) (unHaar 1))
+    (hE : ¬Summable (positiveFourierEnergy L)) :
+    Tendsto (fun n : ℕ => Real.exp (-((n+1:ℕ):ℝ)*logMean L)*
+      (Matrix.of (fun i j : Fin (n+1) => fourierCoefficient
+        (fun u => (Real.exp (L u):ℂ)) ((j.val:ℤ)-i.val))).det.re) atTop atTop := by
+  simp_rw [← toeplitz_det_source_fourier]
+  exact strong_szego_infinite hL hExp hE
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.CircularUnitaryEnsemble

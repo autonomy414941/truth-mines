@@ -39,6 +39,16 @@ theorem toeplitzMatrix_fourier (w : UN 1 → ℂ) (i j : Fin N) :
   rw [show -((i.val:ℤ)-j.val)=-(i.val:ℤ)+j.val by omega,
     zpow_add₀ (un1Entry_ne_zero u),_root_.zpow_neg,zpow_natCast,zpow_natCast,inv_pow]
 
+/-- Simon's j-i Fourier convention is the transpose of the Gram-entry
+matrix above, so the genuine determinants agree exactly. -/
+theorem toeplitz_det_source_fourier (w : UN 1 → ℂ) :
+    (toeplitzMatrix N w).det =
+      (Matrix.of (fun i j : Fin N => fourierCoefficient w ((j.val:ℤ)-i.val))).det := by
+  rw [← Matrix.det_transpose (toeplitzMatrix N w)]
+  congr 1
+  ext i j
+  exact toeplitzMatrix_fourier w j i
+
 private theorem vandermonde_full_expansion (z : FullTorus N) :
     (Matrix.vandermonde (fun i => un1Entry (z i))).det =
       ∑ σ : Equiv.Perm (Fin N), permSign σ * ∏ i, (un1Entry (z i))^(σ⁻¹ i).val := by
