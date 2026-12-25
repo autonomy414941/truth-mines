@@ -1,15 +1,14 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Algebra.FiniteNormalization.FractionCover
-public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import TruthMines.Core.RingTheory.FiniteNormalization.FractionCover
 
 /-! # The finite separable compositum after a Frobenius change of coordinates
 Only finitely many coefficients need lifts, even when the ground field has infinite p-rank.
 -/
 @[expose] public noncomputable section
 open Algebra Function Polynomial Module
-namespace TruthMines.Core.Algebra.FiniteNormalization
+namespace TruthMines.Core.RingTheory.FiniteNormalization
 
 /-- Finitely many separable basis vectors generate a finite separable compositum
 containing the entire image of the original field. -/
@@ -21,7 +20,7 @@ theorem exists_finite_separable_compositum {K L K' Ω ι : Type*}
     ∃ E : IntermediateField K' Ω, FiniteDimensional K' E ∧ Algebra.IsSeparable K' E ∧
       ∀ z, f z ∈ E := by
   classical
-  letI := Fintype.ofFinite ι
+  let := Fintype.ofFinite ι
   let S := Set.range (fun i ↦ f (b i))
   let E := IntermediateField.adjoin K' S
   refine ⟨E, IntermediateField.finiteDimensional_adjoin (fun z _ ↦
@@ -53,4 +52,4 @@ theorem isSeparable_image_of_roots {K L K' Ω : Type*}
   · rw [Polynomial.aeval_map_algebraMap, ← map_pow, Polynomial.aeval_algHom_apply]
     simp [g]
 
-end TruthMines.Core.Algebra.FiniteNormalization
+end TruthMines.Core.RingTheory.FiniteNormalization

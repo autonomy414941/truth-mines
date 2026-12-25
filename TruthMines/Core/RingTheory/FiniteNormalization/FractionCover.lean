@@ -1,14 +1,14 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.Algebra.FiniteNormalization.CoordinateCover
-public import TruthMines.Core.Algebra.FiniteNormalization.SeparatingOverring
+public import TruthMines.Core.RingTheory.FiniteNormalization.CoordinateCover
+public import TruthMines.Core.RingTheory.FiniteNormalization.SeparatingOverring
 
 /-! # Recovering a fixed finite list of rational-function coefficients by Frobenius
 Both the new polynomial ring and its field of fractions are concrete, and the
-new ring remains finite over the old one. -/
+new ring remains finite over the old one when the set of variables is finite. -/
 @[expose] public noncomputable section
 open Algebra Function MvPolynomial
-namespace TruthMines.Core.Algebra.FiniteNormalization
+namespace TruthMines.Core.RingTheory.FiniteNormalization
 variable {k k' σ : Type*} [Field k] [Field k'] [Algebra k k']
 
 def fractionRootCover {q : ℕ} (hq : 0 < q) :
@@ -57,4 +57,4 @@ theorem finite_fraction_root_cover (Ω : Type*) [Field Ω] [Algebra k Ω] [Algeb
   rw [←hab z,map_div₀,fractionRootCover_map,fractionRootCover_map,div_pow,
     ←map_pow,←map_pow,hg,hh]
 
-end TruthMines.Core.Algebra.FiniteNormalization
+end TruthMines.Core.RingTheory.FiniteNormalization

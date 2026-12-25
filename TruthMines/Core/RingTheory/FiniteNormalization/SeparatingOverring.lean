@@ -2,7 +2,6 @@
 module
 
 public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
-public import Mathlib.RingTheory.NoetherNormalization
 public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 public import Mathlib.Algebra.Polynomial.Eval.Subring
 
@@ -10,7 +9,7 @@ public import Mathlib.Algebra.Polynomial.Eval.Subring
 Finite coefficient lists need only a finite extension of constants, even over an imperfect field. -/
 @[expose] public noncomputable section
 open Algebra Function Polynomial Module
-namespace TruthMines.Core.Algebra.FiniteNormalization
+namespace TruthMines.Core.RingTheory.FiniteNormalization
 
 /-- Bound an integral closure by embedding it in a finite normalized overring.
 The formula does not require separability or even flatness of the lower map. -/
@@ -20,9 +19,9 @@ theorem finite_of_normalized_overring {R S L Ω : Type*}
     [Algebra S Ω] [IsScalarTower R S Ω] (ι : L →ₐ[R] Ω)
     [Module.Finite S (integralClosure S Ω)] : Module.Finite R (integralClosure R L) := by
   let C := integralClosure S Ω
-  letI : Algebra R C := ((algebraMap S C).comp (algebraMap R S)).toAlgebra
-  letI : IsScalarTower R S C := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
-  letI : Module.Finite R C := Module.Finite.trans S C
+  let : Algebra R C := ((algebraMap S C).comp (algebraMap R S)).toAlgebra
+  let : IsScalarTower R S C := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
+  let : Module.Finite R C := Module.Finite.trans S C
   let f : integralClosure R L →ₗ[R] C :=
     { toFun := fun t ↦ ⟨ι t, IsIntegral.tower_top (t.prop.map ι)⟩
       map_add' := fun x y ↦ Subtype.ext (map_add ι (x:L) (y:L))
@@ -39,8 +38,8 @@ theorem finite_of_separating_overring {R S K L E : Type*}
     [Algebra S K] [IsFractionRing S K] [Algebra K E] [Algebra S E] [IsScalarTower S K E]
     [FiniteDimensional K E] [Algebra.IsSeparable K E] [Algebra R L] [Algebra R E]
     [IsScalarTower R S E] (ι : L →ₐ[R] E) : Module.Finite R (integralClosure R L) := by
-  haveI := IsNoetherianRing.of_finite R S
-  haveI : Module.Finite S (integralClosure S E) := IsIntegralClosure.finite S K E _
+  have := IsNoetherianRing.of_finite R S
+  have : Module.Finite S (integralClosure S E) := IsIntegralClosure.finite S K E _
   exact finite_of_normalized_overring (S := S) ι
 
 /-- Over an imperfect ground field, removing the inseparable exponent requires
@@ -70,7 +69,7 @@ theorem exists_separable_power_finset {K E : Type*} [Field K] [Field E]
     ∃ n : ℕ, ∀ z ∈ S, IsSeparable K (z^(p^n)) := by
   classical
   let k := separableClosure K E
-  haveI : ExpChar k p := expChar_of_injective_algebraMap (algebraMap K k).injective p
+  have : ExpChar k p := expChar_of_injective_algebraMap (algebraMap K k).injective p
   have h (z : E) : ∃ n : ℕ, z^(p^n) ∈ k := by
     obtain ⟨n,h⟩ := IsPurelyInseparable.pow_mem k p z
     rcases h with ⟨a,ha⟩
@@ -101,4 +100,4 @@ theorem finite_constant_root_extension (k Ω : Type*) [Field k] [Field Ω]
   change (iterateFrobeniusEquiv Ω p e) ((iterateFrobeniusEquiv Ω p e).symm _) = _
   exact RingEquiv.apply_symm_apply _ _
 
-end TruthMines.Core.Algebra.FiniteNormalization
+end TruthMines.Core.RingTheory.FiniteNormalization

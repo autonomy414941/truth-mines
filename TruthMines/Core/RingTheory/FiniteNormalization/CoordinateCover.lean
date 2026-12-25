@@ -4,12 +4,11 @@ module
 public import Mathlib.Algebra.MvPolynomial.Expand
 public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
-public import Mathlib.RingTheory.NoetherNormalization
 
 /-! # Finite changes of polynomial coordinates for normalization over imperfect fields -/
 @[expose] public noncomputable section
 open Algebra Function
-namespace TruthMines.Core.Algebra.FiniteNormalization
+namespace TruthMines.Core.RingTheory.FiniteNormalization
 open MvPolynomial
 variable {k k' σ : Type*} [Field k] [Field k'] [Algebra k k']
 
@@ -37,12 +36,12 @@ theorem polynomialRootCover_finite [FiniteDimensional k k'] [Finite σ] {q : ℕ
   let R := MvPolynomial σ k
   let B := MvPolynomial σ k'
   let f := polynomialRootCover (σ := σ) (k := k) (k' := k') q
-  letI : Algebra R B := f.toAlgebra
-  letI : IsScalarTower k R B := IsScalarTower.of_algebraMap_eq (fun x ↦ by
+  let : Algebra R B := f.toAlgebra
+  let : IsScalarTower k R B := IsScalarTower.of_algebraMap_eq (fun x ↦ by
     change MvPolynomial.C (algebraMap k k' x) = f (MvPolynomial.C x)
     exact (polynomialRootCover_C q x).symm)
-  haveI : Algebra.FiniteType k B := (inferInstance : Algebra.FiniteType k k').trans (inferInstance : Algebra.FiniteType k' B)
-  haveI : Algebra.FiniteType R B := Algebra.FiniteType.of_restrictScalars_finiteType k R B
+  have : Algebra.FiniteType k B := (inferInstance : Algebra.FiniteType k k').trans (inferInstance : Algebra.FiniteType k' B)
+  have : Algebra.FiniteType R B := Algebra.FiniteType.of_restrictScalars_finiteType k R B
   have hc (b : k') : IsIntegral R (MvPolynomial.C b : B) := by
     apply IsIntegral.tower_top (R := k)
     exact (IsIntegral.of_finite k b).map (IsScalarTower.toAlgHom k k' B)
@@ -75,4 +74,4 @@ theorem polynomialRootCover_has_root (p e : ℕ) [ExpChar k' p] (f : MvPolynomia
   intro i hi
   simp [iterateFrobenius_def,MvPolynomial.monomial_pow,hr,polynomialRootCover]
 
-end TruthMines.Core.Algebra.FiniteNormalization
+end TruthMines.Core.RingTheory.FiniteNormalization
