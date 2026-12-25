@@ -49,6 +49,19 @@ theorem openPrincipalChowSpecialization_restrict (hc : Set.range (ι) = (Set.ran
   | _ c => exact openSectionCycleSpecialization_restrict j hO v hc (schemeUnitPullback (ι)).symm δ n c
 end Open
 
+/-- Transport an integral Chow group along equality of dimension functions without
+changing any cycle or modulus. -/
+def specializationChowRegrade {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X]
+    {δ η : CycleDimensionFunction X} (h : δ = η) (n : ℤ) : ChowGroup δ n →+ ChowGroup η n := by
+  subst η
+  exact AddMonoidHom.id _
+
+theorem specializationChowRegrade_mk {X : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X]
+    {δ η : CycleDimensionFunction X} (h : δ = η) (n : ℤ) (c : AlgebraicCycle X ℤ)
+    (hc : c ∈ degreeCycles δ n) (hc' : c ∈ degreeCycles η n) :
+    specializationChowRegrade h n (QuotientAddGroup.mk (⟨c,hc⟩ : degreeCycles δ n)) =
+      QuotientAddGroup.mk (⟨c,hc'⟩ : degreeCycles η n) := by subst η; rfl
+
 section HomLaws
 variable {A B U V W G : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup U]
   [AddCommGroup V] [AddCommGroup W] [AddCommGroup G]
@@ -135,17 +148,16 @@ local notation "π" => pullback.fst base (torusBase F)
 /-- Pull the class on the original scheme back to the actual product with the torus;
 in particular this is the ordinary flat Chow pullback, with no dimension hypothesis. -/
 def pullToPunctured (n : ℤ) :
-    ChowGroup (.ofField base) n →+ ChowGroup ((Δ).onOpen (j)) (n+1) := by
-  rw [ofField_onOpen]
-  exact fieldFlatChowPull (π) base ((j) ≫ sT) (by rw [← Category.assoc,productInclusion_toOriginal])
-    (productProjection_pureOne F base) n (n+1) rfl
+    ChowGroup (.ofField base) n →+ ChowGroup ((Δ).onOpen (j)) (n+1) :=
+  (specializationChowRegrade (ofField_onOpen (j) (sT)).symm (n+1)).comp
+    (fieldFlatChowPull (π) base ((j) ≫ sT) (by rw [← Category.assoc,productInclusion_toOriginal])
+      (productProjection_pureOne F base) n (n+1) rfl)
 
 /-- Change only the grading presentation on the target: at every point of the cone
 the dimension restricted from the deformation equals its intrinsic residue-field dimension. -/
 def intrinsicConeGrading (n : ℤ) :
-    ChowGroup ((Δ).onClosed (ιC)) n →+ ChowGroup (.ofField ((ιC) ≫ sT)) n := by
-  rw [ofField_onClosed]
-  exact AddMonoidHom.id _
+    ChowGroup ((Δ).onClosed (ιC)) n →+ ChowGroup (.ofField ((ιC) ≫ sT)) n :=
+  specializationChowRegrade (ofField_onClosed (ιC) (sT)) n
 
 /-- The specialization and its evaluation rules originate from the same supported descent. -/
 def normalConeSpecializationPrescription (n : ℤ) :=
