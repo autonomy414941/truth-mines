@@ -30,13 +30,19 @@ local notation "G" => FinitePlaceGL n w
 local notation "D" => MulAction.stabilizer Gal(L/K) w.place
 local notation "φ" => GeneralLinearGroup.map (Place.map (algebraMap K L) hw)
 
+/-- The genuine twisted orbit quotient measure with stabilizer Haar
+transported from the rational torus. -/
+def nativeWeylQuotient (u : B) (K₀ : Subgroup G) (μ : Measure G) (τ : Measure (rationalTorus u)) :
+    Measure (G⧸(rationalTorus u).map φ) :=
+  let e := subgroupImageContinuousMulEquiv φ (baseGLMap_isEmbedding hw) (rationalTorus u)
+  quotientMeasure ((rationalTorus u).map φ) K₀ μ (τ.map e)
+
 /-- The actual Haar product on the rational torus and its twisted orbit
 quotient, weighted by the ordinary discriminant. The two stabilizer
 Haar measures are compatible via the scalar-extension embedding. -/
 def nativeWeylSource (u : B) (K₀ : Subgroup G) (μ : Measure G) (τ : Measure (rationalTorus u)) :
     Measure (rationalTorus u × (G⧸(rationalTorus u).map φ)) :=
-  let e := subgroupImageContinuousMulEquiv φ (baseGLMap_isEmbedding hw) (rationalTorus u)
-  (τ.prod (quotientMeasure ((rationalTorus u).map φ) K₀ μ (τ.map e))).withDensity
+  (τ.prod (nativeWeylQuotient hw u K₀ μ τ)).withDensity
     (weylWeight v u ∘ Prod.fst)
 
 set_option maxHeartbeats 600000 in
