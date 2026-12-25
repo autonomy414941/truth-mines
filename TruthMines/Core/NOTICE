@@ -438,7 +438,7 @@ under the [MIT License](../../LICENSE).
 
 Distills the domain-general ring-universal probabilistic polynomial engine into
 `TruthMines.Core.ProbabilisticPolynomials` for Lean and Mathlib v4.35.0, used across
-`TruthMines/FullBasisFormulaDegree/`:
+`TruthMines/Results/FullBasisFormulaDegree/`:
 
 * Uniform probabilistic polynomials over arbitrary commutative rings (`ProbPoly`, `RInd`),
   weighted Hamming-ball Möbius interpolation over heterogeneous finite product alphabets
@@ -450,11 +450,10 @@ Distills the domain-general ring-universal probabilistic polynomial engine into
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.FullBasisFormulaDegree
+lake build TruthMines.Results.FullBasisFormulaDegree.Solution
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   TruthMines/Core/Probability/ProbabilisticPolynomials.lean \
-  TruthMines/FullBasisFormulaDegree.lean \
-  $(find TruthMines/FullBasisFormulaDegree -name '*.lean' | sort)
+  $(find TruthMines/Results/FullBasisFormulaDegree -name '*.lean' | sort)
 ```
 
 ## Single-fold Diophantine representations (Apache-2.0)
