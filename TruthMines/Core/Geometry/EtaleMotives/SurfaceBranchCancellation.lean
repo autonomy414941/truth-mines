@@ -52,20 +52,36 @@ def quotientBranchIndex (p : minimalPrimes B) : ℤ :=
   herbrand ā b̄ (ModuleCat.of B (lattice B p))
     (branchAnnihilator ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b) p)
 
+private theorem quotientComplex_subsingleton (ha : a ∈ nonZeroDivisors A)
+    (hb : b ∈ nonZeroDivisors A) (i : ZMod 2) :
+    Subsingleton ((scalarComplex ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b)).homology i) :=
+  ModuleCat.isZero_iff_subsingleton.mp ((quotientComplex_acyclic a b ha hb i).isZero_homology)
+
+private theorem quotientComplex_finite (ha : a ∈ nonZeroDivisors A)
+    (hb : b ∈ nonZeroDivisors A) (i : ZMod 2) :
+    IsFiniteLength B ((scalarComplex ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b)).homology i) := by
+  let := quotientComplex_subsingleton a b ha hb i
+  exact length_ne_top_iff.mp (by simp)
+
+/-- Finiteness on each branch follows from regularity of the two ambient equations;
+their intersections may still have a common irreducible component. -/
+theorem quotientBranch_homology_finite [Ring.KrullDimLE 1 B]
+    (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A) (p : minimalPrimes B) (i : ZMod 2) :
+    IsFiniteLength B ((scalarComplex ā b̄ (ModuleCat.of B (lattice B p))
+      (branchAnnihilator ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b) p)).homology i) :=
+  (herbrand_branches ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b)
+    (quotientComplex_finite a b ha hb)).1 p i
+
 theorem sum_branchIndex_zero [Ring.KrullDimLE 1 B]
     (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A) :
     ∑ p : minimalPrimes B, quotientBranchIndex a b p = 0 := by
   let K := scalarComplex ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b)
-  have z (i : ZMod 2) : Subsingleton (K.homology i) :=
-    ModuleCat.isZero_iff_subsingleton.mp ((quotientComplex_acyclic a b ha hb i).isZero_homology)
-  have hf (i : ZMod 2) : IsFiniteLength B (K.homology i) := by
-    let := z i
-    exact length_ne_top_iff.mp (by simp)
-  have H := (herbrand_branches ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b) hf).2
+  have H := (herbrand_branches ā b̄ (ModuleCat.of B B) (quotientAnnihilator a b)
+    (quotientComplex_finite a b ha hb)).2
   change _ = ∑ p : minimalPrimes B, quotientBranchIndex a b p at H
   rw [← H]
-  let := z 0
-  let := z 1
+  let := quotientComplex_subsingleton a b ha hb 0
+  let := quotientComplex_subsingleton a b ha hb 1
   change -((↑(length B (K.homology 0)).toNat : ℤ) - ↑(length B (K.homology 1)).toNat) = 0
   simp
 
