@@ -79,15 +79,19 @@ private theorem omega_mul_dpow_mem_filtration (j n : ℕ) :
   exact Ideal.mul_mem_mul (Ideal.pow_mem_pow (cyclotomicOmega_mem_maximalIdeal p C eps heps) j)
     (normalizedCyclotomicDivPow_mem_filtration p C eps heps n)
 
+theorem frobenius_cyclotomicPi_factor (u : W)
+    (hu : Φ (ι ω) = (p : A)*(ι u+z)) :
+    Φ (ι π₀) = (p : A)*(ι u+z)*ι π₀ := by
+  have hπ : ω*π₁ = π₀ := by
+    simpa [cyclotomicOmegaIter] using cyclotomicOmegaIter_mul_pi p C eps 0
+  rw [← hπ,map_mul,map_mul,hu,frobeniusACris_wittToACris]
+  change _ * ι (φ π₁) = _
+  rw [frobenius_cyclotomicPi_succ p C eps 0,← map_mul,hπ]
+
 theorem frobenius_normalizedCyclotomicDivPow (u : W)
     (hu : Φ (ι ω) = (p : A)*(ι u+z)) (n : ℕ) :
     Φ (γz n) = (p : A)^((p-1)*n)*(ι u+z)^((p-1)*n)*γz n := by
-  have hπ : ω*π₁ = π₀ := by
-    simpa [cyclotomicOmegaIter] using cyclotomicOmegaIter_mul_pi p C eps 0
-  have hfπ : Φ (ι π₀) = (p : A)*(ι u+z)*ι π₀ := by
-    rw [← hπ,map_mul,map_mul,hu,frobeniusACris_wittToACris]
-    change _ * ι (φ π₁) = _
-    rw [frobenius_cyclotomicPi_succ p C eps 0,← map_mul,hπ]
+  have hfπ := frobenius_cyclotomicPi_factor p C eps heps u hu
   have hfz : Φ z = (p : A)^(p-1)*(ι u+z)^(p-1)*z := by
     apply mul_left_cancel₀ (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
     have h := congrArg Φ (p_mul_normalizedCyclotomicPi p C eps heps)
@@ -263,6 +267,15 @@ theorem crystallineFiltration_mem_of_adic_approx (r : ℕ) (x : A)
   have he : (x : B⁺)-(p : B⁺)^m*(v : B⁺) = y := by linear_combination hB
   rw [he,← hspan]
   exact hy
+
+/-- The p-adic sum of elements of the induced crystalline filtration remains
+in that filtration. -/
+theorem crystallineFiltration_mem_of_hasAdicSum (r : ℕ) {f : ℕ → A} {x : A}
+    (h : HasAdicSum (span {(p : A)}) f x) (hf : ∀ n, f n ∈ Fil r) : x ∈ Fil r := by
+  apply crystallineFiltration_mem_of_adic_approx p C r x
+  intro m
+  obtain ⟨n,hn⟩ := (h m).exists
+  exact ⟨_,(Fil r).sum_mem (fun k _ => hf k),hn⟩
 
 include heps
 

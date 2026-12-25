@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.DividedPowerCompletion
+import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Expanding in topological generators
@@ -95,5 +96,37 @@ theorem exists_adic_expansion_of_finite_mod
     exact (dvd_mul_right _ _).mul_right _
   convert add_mem hrem hdiff using 1
   ring
+
+/-- A finite linear combination of a countable family can be written over an
+initial segment of its index set. -/
+theorem exists_sum_range_of_mem_span {K V : Type*} [Semiring K] [AddCommMonoid V] [Module K V]
+    (v : ℕ → V) {x : V} (hx : x ∈ Submodule.span K (Set.range v)) :
+    ∃ N : ℕ, ∃ a : ℕ → K, (∑ j ∈ range N, a j • v j) = x := by
+  classical
+  obtain ⟨b,hb⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hx
+  let N := b.support.sup id+1
+  have he : b.support ⊆ range N := fun k hk => mem_range.mpr
+    (Nat.lt_succ_of_le (le_sup (f := id) hk))
+  refine ⟨N,b,?_⟩
+  rw [← sum_subset he (fun k hk hnot => by simp [Finsupp.notMem_support_iff.mp hnot])]
+  exact hb
+
+/-- Deleting the first term of an adically convergent series. -/
+theorem HasAdicSum.tail {T : Type*} [CommRing T] {I : Ideal T} {b : ℕ → T} {x : T}
+    (hx : HasAdicSum I b x) : HasAdicSum I (fun n => b (n+1)) (x-b 0) := by
+  intro m
+  obtain ⟨N,hN⟩ := eventually_atTop.mp (hx m)
+  filter_upwards [eventually_ge_atTop N] with n hn
+  have h := hN (n+1) (hn.trans n.le_succ)
+  rw [sum_range_succ'] at h
+  convert h using 1
+  ring
+
+/-- The tail of a sequence tending to zero still tends to zero. -/
+theorem IsAdicNull.tail {T : Type*} [CommRing T] {I : Ideal T} {b : ℕ → T}
+    (hb : IsAdicNull I b) : IsAdicNull I (fun n => b (n+1)) := by
+  intro m
+  obtain ⟨N,hN⟩ := eventually_atTop.mp (hb m)
+  exact (eventually_ge_atTop N).mono (fun n hn => hN (n+1) (hn.trans n.le_succ))
 
 end TruthMines.Core.NumberTheory.PadicHodge

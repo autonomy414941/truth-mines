@@ -230,15 +230,9 @@ private theorem exists_cyclotomic_finite_mod (x : A) :
   have hm : (∑ j ∈ range n, ι (a j)*g j) ∈ M :=
     (M).sum_mem fun j _ => witt_mul_mem_cyclotomicSpan p C eps heps _
       (xi_dpow_mem_cyclotomicSpan p C eps heps j)
-  obtain ⟨b,hb⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hm
-  let N := b.support.sup id+1
-  have he : b.support ⊆ range N := fun k hk => mem_range.mpr
-    (Nat.lt_succ_of_le (le_sup (f := id) hk))
-  have hb' : ∑ j ∈ range N, ι (b j)*γz j = ∑ j ∈ range n, ι (a j)*g j := by
-    rw [← sum_subset he (fun k hk hnot => by
-      simp [Finsupp.notMem_support_iff.mp hnot])]
-    exact hb
-  exact ⟨N,b,r,by rw [hb',← hr]; ring⟩
+  obtain ⟨N,b,hb⟩ := exists_sum_range_of_mem_span γz hm
+  change (∑ j ∈ range N, ι (b j)*γz j) = _ at hb
+  exact ⟨N,b,r,by rw [hb,← hr]; ring⟩
 
 /-- Every actual integral crystalline period is a convergent restricted Witt
 series in the divided powers of the normalized cyclotomic generator. -/
