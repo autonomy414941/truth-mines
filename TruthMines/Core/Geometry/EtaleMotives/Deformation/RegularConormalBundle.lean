@@ -50,29 +50,33 @@ def LocallyRegularSequence (I : X.IdealSheafData) (c : ℕ) : Prop :=
     I.subschemeι z ∈ Set.range j ∧ rs.length = c ∧
       RingTheory.Sequence.IsWeaklyRegular R rs ∧ affineIdeal (I.comap j) = Ideal.ofList rs
 
+theorem frameOfAffineRegularSequence (I : X.IdealSheafData) {R : CommRingCat.{u}}
+    (j : Spec R ⟶ X) [IsOpenImmersion j] (rs : List R) (h : RingTheory.Sequence.IsWeaklyRegular R rs)
+    (eq : affineIdeal (I.comap j) = Ideal.ofList rs) :
+    Nonempty (OpenVectorFrame (conormalModule I) ((I.subschemeι ⁻¹ᵁ j.opensRange)) rs.length) := by
+  let J := I.comap j
+  let q := (affineCenterIso J).hom
+  let r := centerOpenMap I j
+  let f := q ≫ r
+  let fr : (Scheme.Modules.pullback f).obj (conormalModule I) ≅
+      finiteFreeModule (Spec (CommRingCat.of (R ⧸ affineIdeal J))) rs.length :=
+    ((Scheme.Modules.pullbackComp q r).app _).symm ≪≫
+      (Scheme.Modules.pullback q).mapIso (conormalOpenIso I j) ≪≫ affineRegularFiniteFree J rs h eq
+  let e := affineCenterIso J ≪≫ I.comapIso j
+  have hf : f = e.hom ≫ pullback.snd j I.subschemeι := (Category.assoc ..).symm
+  have hr : f.opensRange = (I.subschemeι ⁻¹ᵁ j.opensRange) := by
+    change _ = I.subschemeι ⁻¹ᵁ j.opensRange
+    have er {T : Scheme.{u}} (a b : T ⟶ I.subscheme) [IsOpenImmersion a] [IsOpenImmersion b] (w : a=b) : a.opensRange=b.opensRange := by subst b; rfl
+    exact (er _ _ hf).trans ((Scheme.Hom.opensRange_comp_of_isIso _ _).trans (Scheme.Hom.opensRange_pullbackSnd ..))
+  rw [←hr]
+  exact ⟨openImageFrame f fr⟩
+
 theorem locallyFree_conormal (I : X.IdealSheafData) (c : ℕ) (h : LocallyRegularSequence I c) :
     HasLocalFrames (conormalModule I) c := by
   intro z
   obtain ⟨R,j,hj,rs,hz,rfl,hr,he⟩ := h z
   let : IsOpenImmersion j := hj
-  let J := I.comap j
-  let q := (affineCenterIso J).hom
-  let r := centerOpenMap I j
-  let f := q ≫ r
-  have fr : (Scheme.Modules.pullback f).obj (conormalModule I) ≅
-      finiteFreeModule (Spec (CommRingCat.of (R ⧸ affineIdeal J))) rs.length :=
-    ((Scheme.Modules.pullbackComp q r).app _).symm ≪≫
-      (Scheme.Modules.pullback q).mapIso (conormalOpenIso I j) ≪≫ affineRegularFiniteFree J rs hr he
-  have hrange : z ∈ Set.range (pullback.snd j I.subschemeι) :=
-    (IsOpenImmersion.range_pullbackSnd j I.subschemeι).ge hz
-  obtain ⟨y,hy⟩ := hrange
-  let e := affineCenterIso J ≪≫ I.comapIso j
-  have hf : f = e.hom ≫ pullback.snd j I.subschemeι := (Category.assoc ..).symm
-  have hzr : z ∈ Set.range f := by
-    refine ⟨e.inv y,?_⟩
-    rw [hf]
-    simp [hy]
-  exact ⟨f.opensRange,hzr,⟨openImageFrame f fr⟩⟩
+  exact ⟨I.subschemeι ⁻¹ᵁ j.opensRange,hz,frameOfAffineRegularSequence I j rs hr he⟩
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
