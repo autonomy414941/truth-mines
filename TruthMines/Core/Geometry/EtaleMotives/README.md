@@ -248,6 +248,43 @@ two points. These checks use actual scheme points and local rings. Internal
 intersections (diagonal Gysin), numerical equivalence and motives are not
 asserted by this construction.
 
+### Proper pushforward and degree
+
+Import [ProperChowPush.lean](ProperChowPush.lean) and open
+`TruthMines.Core.Geometry.EtaleMotives.ChowPush`. For a proper morphism
+`f : X ⟶ Y` over a field, `properChowPush f s k` acts on the actual
+integer Chow groups in **every** dimension. For a commuting triangle with a
+separately specified source structure map, use `properChowPushOver`.
+`properChowPush_id` and `properChowPush_comp` give the functor laws.
+
+On geometrically defined rational equivalences the proof factors through the
+integral schematic image. In equal dimension the pushed divisor is the
+divisor of the function-field norm; local orders are lengths, not DVR
+valuations assumed on a singular scheme. In relative dimension one the
+remaining coefficient is a principal-divisor degree on the integral proper
+generic fiber. The proof of that degree formula passes through a graph over
+the projective line and the actual divisor `[0] - [∞]`; it does not assume
+that a rational function defines a morphism on the original curve.
+Larger dimension drops give zero. Neither normality, smoothness, geometric
+integrality nor separability is imposed on the morphism or its ambient schemes.
+
+For `s : X ⟶ Spec K` proper, `chowDegree s : CH₀(X) →+ ℤ` evaluates a
+cycle by weighting each multiplicity by its actual residue extension degree.
+`chowDegree_eq_structural` identifies this with proper pushforward followed
+by the canonical `CH₀(Spec K) ≃+ ℤ`, and `chowDegree_push` proves compatibility
+with intermediate proper maps. `finite_residue_of_equal_dimension` and
+`finite_generic_extension` prove that the degrees and the norm use genuinely
+finite extensions whenever the dimension is preserved. The ambient schemes
+may be nonreduced. This supplies the numerical degree map, not an internal
+intersection product, a numerical-equivalence quotient, or a proof of a
+standard conjecture.
+
+References: Fulton, *Intersection Theory*, §§1.4, 1.7; Stacks Project
+[02R3](https://stacks.math.columbia.edu/tag/02R3),
+[02RS](https://stacks.math.columbia.edu/tag/02RS),
+[02S2](https://stacks.math.columbia.edu/tag/02S2), and
+[0AZ1](https://stacks.math.columbia.edu/tag/0AZ1).
+
 ### Flat pullback and affine bundles
 
 For a flat finite-type morphism of pure relative dimension `r`,

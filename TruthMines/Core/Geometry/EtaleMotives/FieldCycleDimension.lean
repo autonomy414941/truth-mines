@@ -29,7 +29,8 @@ def pointScalar (f : X ⟶ Spec (.of K)) (x : X) : CommRingCat.of K ⟶ X.residu
     Spec.map (pointScalar f x) = X.fromSpecResidueField x ≫ f :=
   Scheme.Spec.map_preimage _
 
-private theorem pointScalar_comp (g : X ⟶ Y) (f : Y ⟶ Spec (.of K)) (x : X) :
+/-- The scalar map to the actual residue field is functorial under a scheme morphism. -/
+theorem pointScalar_comp (g : X ⟶ Y) (f : Y ⟶ Spec (.of K)) (x : X) :
     pointScalar f (g x) ≫ g.residueFieldMap x = pointScalar (g ≫ f) x := by
   apply Spec.map_inj.mp
   simp [Spec.map_comp]
