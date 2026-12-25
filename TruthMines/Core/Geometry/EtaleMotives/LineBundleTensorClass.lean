@@ -19,6 +19,8 @@ open CategoryTheory Limits Opposite AlgebraicGeometry
 
 universe u
 noncomputable section
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+
 namespace TruthMines.Core.Geometry.EtaleMotives
 
 set_option backward.isDefEq.respectTransparency false
@@ -70,7 +72,7 @@ variable {U : X.ProEt}
 /-- Two actual choices give a choice of product frame on the
 intersection of their charts. -/
 def tensorFrameChoice (p : ProEtaleFrameChoice M U) (q : ProEtaleFrameChoice N U) :
-    ProEtaleFrameChoice (schemeModuleTensor M N) U :=
+    ProEtaleFrameChoice (sheafTensor X.sheaf M N) U :=
   ULift.up ⟨⟨(chartOf p).1 ⊓ (chartOf q).1,
     tensorOpenFrame M N (restrictOpenModuleFrame (chartOf p).2 inf_le_left)
       (restrictOpenModuleFrame (chartOf q).2 inf_le_right)⟩,
@@ -79,7 +81,7 @@ def tensorFrameChoice (p : ProEtaleFrameChoice M U) (q : ProEtaleFrameChoice N U
 /-- The simultaneous choices refine those of the actual tensor
 product sheaf. -/
 def commonFrameChoiceTensor :
-    commonProEtaleFrameChoices M N ⟶ proEtaleFrameChoices (schemeModuleTensor M N) where
+    commonProEtaleFrameChoices M N ⟶ proEtaleFrameChoices (sheafTensor X.sheaf M N) where
   app U := ↾fun p => tensorFrameChoice M N p.1 p.2
   naturality U V f := by
     apply ConcreteCategory.hom_ext
@@ -135,7 +137,7 @@ theorem proEtaleFrameRatio_tensor (p p' : ProEtaleFrameChoice M U) (q q' : ProEt
 /-- On simultaneous trivializations, the actual tensor transition
 cocycle is the sum of the actual factor cocycles. -/
 theorem proEtaleFrameCocycle_tensor :
-    (proEtaleFrameCocycle (schemeModuleTensor M N)).refine (commonFrameChoiceTensor M N) =
+    (proEtaleFrameCocycle (sheafTensor X.sheaf M N)).refine (commonFrameChoiceTensor M N) =
       ((proEtaleFrameCocycle M).refine (commonFrameChoiceFst M N)).add
         ((proEtaleFrameCocycle N).refine (commonFrameChoiceSnd M N)) := by
   apply CechExt.Cocycle.ext
@@ -148,15 +150,15 @@ theorem proEtaleFrameCocycle_tensor :
 /-- The actual sheaf tensor corresponds to addition of the genuine
 multiplicative-group cohomology classes. -/
 theorem lineBundleProEtaleClass_tensor_add (hM : IsRankOneSchemeModule M) (hN : IsRankOneSchemeModule N) :
-    lineBundleProEtaleClass (schemeModuleTensor M N) (isRankOneSchemeModule_tensor hM hN) =
+    lineBundleProEtaleClass (sheafTensor X.sheaf M N) (isRankOneSchemeModule_tensor hM hN) =
       lineBundleProEtaleClass M hM + lineBundleProEtaleClass N hN := by
   let J := Scheme.ProEt.topology X
   let B := gmProEtaleSheaf X
   have hC := commonProEtaleFrameChoices_locallyInhabited M N hM hN
-  have hT := proEtaleFrameChoices_locallyInhabited (schemeModuleTensor M N)
+  have hT := proEtaleFrameChoices_locallyInhabited (sheafTensor X.sheaf M N)
     (isRankOneSchemeModule_tensor hM hN)
-  have eT := CechExt.cocycleClass_refine (proEtaleFrameChoices (schemeModuleTensor M N)) J B
-    hT hC (proEtaleFrameCocycle (schemeModuleTensor M N)) (commonFrameChoiceTensor M N)
+  have eT := CechExt.cocycleClass_refine (proEtaleFrameChoices (sheafTensor X.sheaf M N)) J B
+    hT hC (proEtaleFrameCocycle (sheafTensor X.sheaf M N)) (commonFrameChoiceTensor M N)
   have eM := CechExt.cocycleClass_refine (proEtaleFrameChoices M) J B
     (proEtaleFrameChoices_locallyInhabited M hM) hC (proEtaleFrameCocycle M) (commonFrameChoiceFst M N)
   have eN := CechExt.cocycleClass_refine (proEtaleFrameChoices N) J B

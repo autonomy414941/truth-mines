@@ -164,9 +164,9 @@ claimed here.
 multiplicative-group cohomology class of a Zariski locally free
 rank-one scheme module via genuine frame transitions and native
 Ext, with invariance under isomorphism and triviality on globally
-trivial modules. The actual sheaf tensor product has its native
-bilinear universal property and product frames on common
-trivializing opens, giving additivity of the class. Applying the
+trivial modules. The existing geometric HKR sheaf tensor has
+product frames on common trivializing opens, via its native
+pointwise restriction comparison, giving additivity of the class. Applying the
 Kummer connecting maps gives integral, finite and rational first
 Chern classes, finite reduction and actual geometric twist-one
 Galois-invariant classes, including tensor additivity. Full Picard

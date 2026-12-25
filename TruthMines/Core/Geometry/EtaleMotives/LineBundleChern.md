@@ -51,18 +51,20 @@ module isomorphisms and zero for a globally trivial module.
 
 ## Tensor additivity
 
-[SchemeModuleTensor.lean](SchemeModuleTensor.lean) constructs the
-actual tensor product sheaf of scheme modules: genuine tensors of
-sections over their structure rings, with semilinear restriction
-maps, followed by Mathlib's sheafification of modules. The native
-universal property for bilinear pairings of sections which respect
-restriction is proved.
+[SchemeModuleTensor.lean](SchemeModuleTensor.lean) uses the
+existing [geometric HKR sheaf tensor](../Hodge/HKR/DenseModuleTensor.lean)
+`DenseModuleSite.sheafTensor X.sheaf M N`, whose pointwise tensor
+is Mathlib's native presheaf tensor. The actual product frame
+equivalence and its restriction law are proved for the existing
+`sectionTensor`. No parallel tensor constructor is introduced.
 
 [TensorModuleFrames.lean](TensorModuleFrames.lean) proves that
 over a common trivializing open the actual tensor presheaf is
 isomorphic to the unit presheaf of modules. The global
 sheafification map restricts to a locally bijective map on the
-slice, hence an isomorphism there. The product frame is therefore
+slice. The existing Core `pointwiseRestrictTensorIso` supplies the
+canonical isomorphism there, using Mathlib's slice locality results.
+The product frame is therefore
 a genuine frame of the sheafified tensor, and the tensor of two
 rank-one modules is rank-one locally free. Its frame ratios are
 exactly the products of the two original ratios.

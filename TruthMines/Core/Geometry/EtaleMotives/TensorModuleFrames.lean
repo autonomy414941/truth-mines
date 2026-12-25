@@ -1,21 +1,21 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.SchemeModuleTensor
-public import Mathlib.CategoryTheory.Sites.LocallyBijective
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-!
 # Actual product frames of the sheaf tensor product
 
-The sheafification map restricts to a locally bijective map on every
-open slice. The pointwise tensor presheaf is already a sheaf over a
-common frame chart, where it is identified with the unit module.
-Consequently the actual sheaf tensor product has the product frame
-there, and is rank-one locally free.
+On a common frame chart the pointwise tensor presheaf is identified
+with the unit module. The existing Core comparison for the restriction
+of sheaf tensors then identifies this pointwise sheaf with the actual
+sheaf tensor. This gives its rank-one product frame and transition laws.
 -/
 
 @[expose] public section
 
 open CategoryTheory Limits Opposite AlgebraicGeometry TensorProduct
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 
 universe u v w
 noncomputable section
@@ -24,63 +24,18 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-section LocalRestriction
-
-variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-variable {A B : Cᵒᵖ ⥤ Ab.{w}} (φ : A ⟶ B) (U : C)
-
-/-- Local surjectivity of a presheaf map restricts to a native slice
-site. The proof uses the actual equivalence of covering sieves. -/
-theorem locallySurjective_over [Presheaf.IsLocallySurjective J φ] :
-    Presheaf.IsLocallySurjective (J.over U) (Functor.whiskerLeft (Over.forget U).op φ) := by
-  constructor
-  intro V s
-  rw [GrothendieckTopology.mem_over_iff]
-  have h : Presheaf.imageSieve φ (U := V.left) s ∈ J V.left :=
-    Presheaf.imageSieve_mem J φ s
-  convert h using 1
-  ext W f
-  rw [Sieve.overEquiv_iff]
-  rfl
-
-/-- Local injectivity likewise restricts to each genuine slice. -/
-theorem locallyInjective_over [Presheaf.IsLocallyInjective J φ] :
-    Presheaf.IsLocallyInjective (J.over U) (Functor.whiskerLeft (Over.forget U).op φ) := by
-  constructor
-  intro V x y hxy
-  rw [GrothendieckTopology.mem_over_iff]
-  have h : Presheaf.equalizerSieve (X := op V.unop.left) x y ∈ J V.unop.left :=
-    Presheaf.equalizerSieve_mem J φ x y hxy
-  convert h using 1
-  ext W f
-  rw [Sieve.overEquiv_iff]
-  rfl
-
-end LocalRestriction
-
 variable {X : Scheme.{u}} (M N : X.Modules)
 
 section OverTensor
 
 variable (U : X.Opens)
 
-/-- The genuine pointwise tensor presheaf restricted to the native
-slice over an open. -/
-def overModuleTensorPresheaf : PresheafOfModules.{u} (X.ringCatSheaf.over U).obj :=
-  (PresheafOfModules.pushforward (F := Over.forget U) (𝟙 _)).obj (moduleTensorPresheaf M N)
-
-/-- Restriction to an open slice of the actual module sheafification map. -/
-def overTensorPresheafToSheaf :
-    overModuleTensorPresheaf M N U ⟶
-      ((schemeModuleTensor M N : SheafOfModules X.ringCatSheaf).over U).val :=
-  (PresheafOfModules.pushforward (F := Over.forget U) (𝟙 _)).map (tensorPresheafToSheaf M N)
-
 variable {U}
 
 /-- On a common frame chart the actual pointwise tensor presheaf is
 isomorphic to the native unit presheaf of modules. -/
 def tensorFramePresheafIso (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U) :
-    (SheafOfModules.unit (X.ringCatSheaf.over U)).val ≅ overModuleTensorPresheaf M N U :=
+    (SheafOfModules.unit (X.ringCatSheaf.over U)).val ≅ sectionTensor (X.sheaf.over U) (M.over U) (N.over U) :=
   PresheafOfModules.isoMk (fun W =>
     (tensorFrameEquiv M N e e' (leOfHom W.unop.hom)).toModuleIso) (by
       intro V W f
@@ -92,57 +47,29 @@ def tensorFramePresheafIso (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U) 
 
 theorem overTensorPresheaf_isSheaf (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U) :
     Presheaf.IsSheaf ((Opens.grothendieckTopology X).over U)
-      (overModuleTensorPresheaf M N U).presheaf :=
+      (sectionTensor (X.sheaf.over U) (M.over U) (N.over U)).presheaf :=
   (Presheaf.isSheaf_of_iso_iff
     ((PresheafOfModules.toPresheaf _).mapIso (tensorFramePresheafIso M N e e'))).mp
     (SheafOfModules.unit (X.ringCatSheaf.over U)).isSheaf
 
-/-- The pointwise tensor on a common frame chart is already a sheaf
-of modules. -/
-def overTensorSheaf (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U) :
-    SheafOfModules (X.ringCatSheaf.over U) :=
-  ⟨overModuleTensorPresheaf M N U, overTensorPresheaf_isSheaf M N e e'⟩
-
-def overTensorSheafMap (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U) :
-    overTensorSheaf M N e e' ⟶ (schemeModuleTensor M N : SheafOfModules X.ringCatSheaf).over U :=
-  ⟨overTensorPresheafToSheaf M N U⟩
-
-/-- The native sheafification map is an isomorphism on a common
-frame chart, since it is locally bijective and the pointwise tensor
-there is already a sheaf. -/
-theorem overTensorSheafMap_isIso (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U) :
-    IsIso (overTensorSheafMap M N e e') := by
-  let F := SheafOfModules.toSheaf (X.ringCatSheaf.over U)
-  let φ := F.map (overTensorSheafMap M N e e')
-  let J := Opens.grothendieckTopology X
-  let η := toSheafify J (moduleTensorPresheaf M N).presheaf
-  have hφ : φ.hom = Functor.whiskerLeft (Over.forget U).op η := rfl
-  have hI : Sheaf.IsLocallyInjective φ := by
-    change Presheaf.IsLocallyInjective (J.over U) φ.hom
-    rw [hφ]
-    exact locallyInjective_over J η U
-  have hS : Sheaf.IsLocallySurjective φ := by
-    change Presheaf.IsLocallySurjective (J.over U) φ.hom
-    rw [hφ]
-    exact locallySurjective_over J η U
-  let _ : IsIso φ := (Sheaf.isLocallyBijective_iff_isIso φ).mp ⟨hI,hS⟩
-  exact isIso_of_reflects_iso (overTensorSheafMap M N e e') F
-
-/-- The actual tensor sheaf has the product frame on every common
-frame chart. -/
+/-- The actual Core tensor sheaf has the product frame on every common
+frame chart, by the existing pointwise-to-sheaf tensor comparison. -/
 def tensorOpenFrame (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U) :
-    OpenModuleFrame (schemeModuleTensor M N) U := by
-  let _ := overTensorSheafMap_isIso M N e e'
-  let e₀ : SheafOfModules.unit (X.ringCatSheaf.over U) ≅ overTensorSheaf M N e e' :=
+    OpenModuleFrame (sheafTensor X.sheaf M N) U := by
+  let h := overTensorPresheaf_isSheaf M N e e'
+  let e₀ : SheafOfModules.unit (X.ringCatSheaf.over U) ≅
+      pointwiseTensorSheaf (X.sheaf.over U) (M.over U) (N.over U) h :=
     (SheafOfModules.fullyFaithfulForget _).preimageIso (tensorFramePresheafIso M N e e')
-  exact e₀ ≪≫ asIso (overTensorSheafMap M N e e')
+  exact e₀ ≪≫ pointwiseRestrictTensorIso
+    (J := (Opens.grothendieckTopology X).over U) (K := Opens.grothendieckTopology X)
+    (Over.forget U) X.sheaf M N h
 
 /-- Evaluating the product frame on any smaller open gives the
 sheafification of the product of the two genuine frame sections. -/
 theorem tensorOpenFrame_eval (e : OpenModuleFrame M U) (e' : OpenModuleFrame N U)
     {V : X.Opens} (h : V ≤ U) (a : Γ(X,V)) :
     openFrameEquiv (tensorOpenFrame M N e e') h a =
-      (tensorPresheafToSheaf M N).app (op V) (tensorFrameEquiv M N e e' h a) := rfl
+      ((moduleSheafifyAdj X.sheaf).unit.app (sectionTensor X.sheaf M N)).app (op V) (tensorFrameEquiv M N e e' h a) := rfl
 
 end OverTensor
 
@@ -166,7 +93,7 @@ theorem openFrameEquiv_restrictFrame (e : OpenModuleFrame M U) (h : V ≤ U)
 modules is again rank-one locally free. -/
 theorem isRankOneSchemeModule_tensor (hM : IsRankOneSchemeModule M)
     (hN : IsRankOneSchemeModule N) :
-    IsRankOneSchemeModule (schemeModuleTensor M N) := by
+    IsRankOneSchemeModule (sheafTensor X.sheaf M N) := by
   intro x
   obtain ⟨V,hV,⟨e⟩⟩ := hM x
   obtain ⟨W,hW,⟨e'⟩⟩ := hN x
@@ -207,7 +134,7 @@ theorem tensorOpenFrameTransition_mul (e : OpenModuleFrame M U) (e' : OpenModule
         (openFrameEquiv (tensorOpenFrame M N f f') hV) : Γ(X,W)) =
     openFrameEquiv (tensorOpenFrame M N e e') hU ((a : Γ(X,W)) * (b : Γ(X,W)))
   rw [basisTransitionUnit_spec, tensorOpenFrame_eval, tensorOpenFrame_eval]
-  exact congrArg (fun x => (tensorPresheafToSheaf M N).app (op W) x) eq.symm
+  exact congrArg (fun x => ((moduleSheafifyAdj X.sheaf).unit.app (sectionTensor X.sheaf M N)).app (op W) x) eq.symm
 
 
 end TruthMines.Core.Geometry.EtaleMotives

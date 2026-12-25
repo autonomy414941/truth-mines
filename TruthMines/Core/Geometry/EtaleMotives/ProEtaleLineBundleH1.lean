@@ -7,8 +7,9 @@ public import TruthMines.Core.Geometry.EtaleMotives.ProEtaleFrameChoices
 
 Actual frame charts give a transition-unit cocycle in the genuine
 pro-étale multiplicative-group sheaf. Its native degree-one class is
-independent of presentation and isomorphism invariant. The native class is built by the actual short-exact augmentation
-construction and its natural refinement comparison.
+independent of presentation and isomorphism invariant. The native
+class is built by the actual short-exact augmentation construction
+and its natural refinement comparison.
 -/
 
 @[expose] public section
@@ -25,7 +26,9 @@ set_option backward.isDefEq.respectTransparency.types false
 variable {X : Scheme.{u}} (M : X.Modules)
 
 /-- The actual multiplicative-group cohomology class of a rank-one
-scheme module, defined through its genuine frame-unit cocycle. -/
+scheme module, defined through its genuine frame-unit cocycle.
+The kernel difference `[q] - [p]` maps to the unit comparing the
+first frame with the second, in the convention (e_q(1) = g e_p(1)). -/
 def lineBundleProEtaleClass (hM : IsRankOneSchemeModule M) :
     (gmProEtaleSheaf X).H 1 :=
   CechExt.cocycleClass (proEtaleFrameChoices M) (Scheme.ProEt.topology X)

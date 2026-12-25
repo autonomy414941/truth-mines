@@ -18,6 +18,8 @@ open CategoryTheory Limits Opposite AlgebraicGeometry
 
 universe u
 noncomputable section
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
+
 namespace TruthMines.Core.Geometry.EtaleMotives
 
 set_option backward.isDefEq.respectTransparency false
@@ -95,21 +97,21 @@ theorem integralLineBundleChern_localize :
 /-- The known first Chern class additivity for the actual sheaf
 tensor product, in native integral Tate cohomology. -/
 theorem integralLineBundleChern_tensor_add (N : X.Modules) (hN : IsRankOneSchemeModule N) :
-    integralLineBundleChern (schemeModuleTensor M N) (isRankOneSchemeModule_tensor hM hN) l hl hu =
+    integralLineBundleChern (sheafTensor X.sheaf M N) (isRankOneSchemeModule_tensor hM hN) l hl hu =
       integralLineBundleChern M hM l hl hu + integralLineBundleChern N hN l hl hu := by
   exact (congrArg (fun x => (integralProEtaleKummerConnecting X l hl hu 1) x)
     (lineBundleProEtaleClass_tensor_add M N hM hN)).trans
       (map_add (integralProEtaleKummerConnecting X l hl hu 1) _ _)
 
 theorem finiteLineBundleChern_tensor_add (N : X.Modules) (hN : IsRankOneSchemeModule N) (n : ℕ) :
-    finiteLineBundleChern (schemeModuleTensor M N) (isRankOneSchemeModule_tensor hM hN) l hl hu n =
+    finiteLineBundleChern (sheafTensor X.sheaf M N) (isRankOneSchemeModule_tensor hM hN) l hl hu n =
       finiteLineBundleChern M hM l hl hu n + finiteLineBundleChern N hN l hl hu n := by
   exact (congrArg (fun x => (finiteProEtaleKummerConnecting X l hl hu n 1) x)
     (lineBundleProEtaleClass_tensor_add M N hM hN)).trans
       (map_add (finiteProEtaleKummerConnecting X l hl hu n 1) _ _)
 
 theorem rationalLineBundleChern_tensor_add (N : X.Modules) (hN : IsRankOneSchemeModule N) :
-    rationalLineBundleChern (schemeModuleTensor M N) (isRankOneSchemeModule_tensor hM hN) l hl hu =
+    rationalLineBundleChern (sheafTensor X.sheaf M N) (isRankOneSchemeModule_tensor hM hN) l hl hu =
       rationalLineBundleChern M hM l hl hu + rationalLineBundleChern N hN l hl hu := by
   exact (congrArg (fun x => (rationalProEtaleKummerConnecting X l hl hu 1) x)
     (lineBundleProEtaleClass_tensor_add M N hM hN)).trans
@@ -148,7 +150,7 @@ theorem geometricLineBundleChern_trivial
 /-- The actual geometric Galois invariant first Chern class is
 additive under the genuine sheaf tensor product. -/
 theorem geometricLineBundleChern_tensor_add (L' : Y.Modules) (hL' : IsRankOneSchemeModule L') :
-    geometricLineBundleChern K Ω l f (schemeModuleTensor L L')
+    geometricLineBundleChern K Ω l f (sheafTensor Y.sheaf L L')
       (isRankOneSchemeModule_tensor hL hL') =
       geometricLineBundleChern K Ω l f L hL + geometricLineBundleChern K Ω l f L' hL' := by
   exact (congrArg (fun x => (geometricKummerInvariantClass K Ω l f 1) x)

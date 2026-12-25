@@ -17,7 +17,9 @@ the augmentation kernel: evaluation relative to a choice is independent
 of it because the augmentation is zero. The Ext class of the resulting
 short exact sequence, followed by the coefficient map, is the genuine
 degree-one cohomology class. These classes are additive, vanish on
-coboundaries, and agree under refinement.
+coboundaries, and agree under refinement. Unlike the cover-indexed
+nonabelian one-cocycle in Mathlib, the additive cocycle here is
+indexed by a presheaf of choices, and the comparison is with native Ext.
 -/
 
 @[expose] public section
