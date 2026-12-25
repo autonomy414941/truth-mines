@@ -29,8 +29,9 @@ variable {L : Fin 4→ℕ} [∀ μ,NeZero (L μ)]
 /-- Each occupied coefficient is entire. Compactness of the link
 configuration space gives a locally uniform integrable bound for the
 derivative of the actual product of active factors. -/
-theorem differentiable_occupiedActivity (N : ℕ) (A : Finset (Plaquette4D L)) :
-    Differentiable ℂ (fun β=>occupiedActivity N β A) := by
+theorem differentiable_occupiedSourceActivity (N : ℕ) (A : Finset (Plaquette4D L))
+    {F₀ : GaugeConfig N L→ℂ} (hF₀ : Continuous F₀) :
+    Differentiable ℂ (fun β=>occupiedSourceActivity N β A F₀) := by
   classical
   let f (p : Plaquette4D L) (z : ℂ) (U : GaugeConfig N L) :=
     activePlaquette z U p
@@ -51,15 +52,15 @@ theorem differentiable_occupiedActivity (N : ℕ) (A : Finset (Plaquette4D L)) :
     dsimp [f,d,activePlaquette]
     have hh := ((hasDerivAt_id z).neg.mul_const (plaquetteActionDefect U p:ℂ)).cexp.sub_const 1
     simpa [id,Pi.neg_apply,mul_comm,mul_left_comm,mul_assoc] using hh
-  let F (z : ℂ) (U : GaugeConfig N L) := ∏ p∈A,f p z U
-  let D (z : ℂ) (U : GaugeConfig N L) := ∑ p∈A,(∏ q∈A.erase p,f q z U)*d p z U
-  have hF (z : ℂ) : Continuous (F z) := continuous_occupiedProduct z A
+  let F (z : ℂ) (U : GaugeConfig N L) := F₀ U*(∏ p∈A,f p z U)
+  let D (z : ℂ) (U : GaugeConfig N L) := F₀ U*(∑ p∈A,(∏ q∈A.erase p,f q z U)*d p z U)
+  have hF (z : ℂ) : Continuous (F z) := hF₀.mul (continuous_occupiedProduct z A)
   have hD : Continuous (fun s : ℂ × GaugeConfig N L=>D s.1 s.2) :=
-    continuous_finsetSum A fun p _=>
-      (continuous_finset_prod (A.erase p) fun q _=>hf q).mul (hd p)
+    (hF₀.comp continuous_snd).mul (continuous_finsetSum A fun p _=>
+      (continuous_finsetProd (A.erase p) fun q _=>hf q).mul (hd p))
   have hDF (z : ℂ) (U : GaugeConfig N L) : HasDerivAt (fun w=>F w U) (D z U) z := by
     simpa [F,D,Pi.single,smul_eq_mul] using
-      (HasDerivAt.fun_finsetProd (u:=A) (fun p _=>hderiv p z U))
+      ((HasDerivAt.fun_finsetProd (u:=A) (fun p _=>hderiv p z U)).const_mul (F₀ U))
   intro z
   have hCpt := (isCompact_closedBall z 1).prod (isCompact_univ : IsCompact (Set.univ : Set (GaugeConfig N L)))
   obtain ⟨C,hC⟩ := hCpt.exists_bound_of_continuousOn hD.continuousOn
@@ -73,6 +74,26 @@ theorem differentiable_occupiedActivity (N : ℕ) (A : Finset (Plaquette4D L)) :
     (Eventually.of_forall fun U w hw=>hC (w,U) ⟨Metric.ball_subset_closedBall hw,mem_univ U⟩)
     (integrable_const C)
     (Eventually.of_forall fun U w _=>hDF w U)).2
+
+/-- Entire ordinary occupied activities are the constant-source
+specialization. -/
+theorem differentiable_occupiedActivity (N : ℕ) (A : Finset (Plaquette4D L)) :
+    Differentiable ℂ (fun β=>occupiedActivity N β A) := by
+  simpa only [occupiedSourceActivity_one] using
+    differentiable_occupiedSourceActivity N A (F₀:=fun _=>1) continuous_const
+
+theorem differentiable_complexWilsonNumerator (N : ℕ) (A : Finset (Plaquette4D L))
+    {f : GaugeConfig N L→ℂ} (hf : Continuous f) :
+    Differentiable ℂ (fun β=>complexWilsonNumerator N β A f) := by
+  simp_rw [complexWilsonNumerator_eq_sum _ _ hf]
+  exact Differentiable.fun_sum (u:=A.powerset)
+    (fun B _=>differentiable_occupiedSourceActivity N B hf)
+
+theorem differentiable_complexWilsonPartition (N : ℕ) (A : Finset (Plaquette4D L)) :
+    Differentiable ℂ (fun β=>complexWilsonPartition N β A) := by
+  simp_rw [complexWilsonPartition_eq_sum]
+  exact Differentiable.fun_sum (u:=A.powerset)
+    (fun B _=>differentiable_occupiedActivity N B)
 
 /-- The summable positive envelope of the exact finite-volume
 coefficients. This is a mathematical majorant, not a replacement

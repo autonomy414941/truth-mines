@@ -65,3 +65,41 @@ Comm. Math. Phys. 103 (1986), 491–498,
 The target is the strong-coupling analyticity of the thermodynamic
 pressure with an explicit conservative disk and surface estimate.
 No new external result is claimed.
+
+## Analytic local expectations
+
+[SourceMeasure.lean](SourceMeasure.lean) inserts any continuous
+complex observable depending on a finite link support $S$ into the
+actual Wilson expectation at complex coupling. The marked occupied
+components are exactly those meeting faces incident on $S$; the
+remaining components sum to the actual partial Wilson partition on
+the compatible outside domain, not a comparison measure. The sharper
+weighted Kotecký--Preiss estimate with rates $a(P)=|P|/21$ and $d(P)=|P|$
+gives a log deletion cost of $1/21$ per face on $|\beta|\le\rho/2$.
+Consequently, uniformly in every positive period vector and rank
+$N\ge1$,
+
+$$
+|\langle f\rangle_{L,\beta}|\le M\exp(12|S|),\qquad
+\sup |f|\le M.
+$$
+
+[MarkedComponents.lean](MarkedComponents.lean) proves the exact marked
+decomposition and geometric rooted-family majorant;
+[SourceRadius.lean](SourceRadius.lean) gives the sharper common
+coupling disk. The numerator and normalized expectation are genuine
+holomorphic Haar integrals and agree exactly with the native real
+Wilson expectation on the real axis.
+
+[Vitali.lean](Vitali.lean) supplies the classical disk Vitali–Porter
+mechanism for countably generated filters, from compact arrays of
+normalized Cauchy coefficients, the Tannery dominated sum theorem,
+and the analytic identity principle. The direct consumer
+[StrongCouplingAnalyticity.lean](../../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCouplingAnalyticity.lean)
+combines this with the **existing** real Dobrushin weak-convergence
+theorem, proving the locally uniform analytic infinite-volume
+expectation for every continuous finite-link observable on
+$|\beta|<\rho/4$ along the full positive rectangular directed net.
+The limit agrees with the original real infinite-volume Wilson
+probability for all $0\le\beta<\rho/4$. No new external result,
+physical mass gap, or weak-coupling claim is made.
