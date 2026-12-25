@@ -82,7 +82,7 @@ for a basis $b$ of the extension. These are
   differences of the two copies of each root. Their $p$-th powers vanish.
   Three factors of total degree individually greater than $m(p-1)$
   therefore have zero product. [Nilpotent](Nilpotent.lean) uses the
-  [monomial estimate](../CubicStrength/Counting.lean) to bound the cost
+  [monomial estimate](../Core/Algebra/TensorStrength.lean) to bound the cost
   of this product of subspaces. The identity above converts this into
   an estimate for the square over $K$ itself.
 
@@ -103,7 +103,7 @@ a cover to an algebraic closure using the Nullstellensatz on its basis
 and dual coordinates ([Specialize](Specialize.lean)). A finite set of
 entries fits into a tower of at most $r+1$ simple steps by
 [SliceBoundary](../SliceBoundary/README.md). Over the infinite ground
-field, the [interpolation construction](../PartitionStability/README.md)
+field, the [interpolation construction](../Results/PartitionStability/README.md)
 gives weights in a finite extension of degree $D$ which separately detect
 $h$ copies of the form, with $D\le d^{r+1}h$. Pull back the extension
 cover along the weighted sum of the copies. This costs at most $D$ times
