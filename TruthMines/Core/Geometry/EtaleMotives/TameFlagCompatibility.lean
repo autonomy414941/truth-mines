@@ -36,7 +36,8 @@ theorem symbol_uniformizer_zpow (π : T) (hπ : Irreducible π) (u v : Tˣ) (i j
   change WithZero.log (Ring.ordFrac T (algebraMap T F π)) = 1
   rw [Ring.ordFrac_irreducible hπ,WithZero.log_exp]
 
-private theorem unit_representative (y : Fˣ) (hy : isLocalFractionUnit p (y:F)) :
+/-- Represent a divisorial unit in the native localized ring, compatibly with its residue. -/
+theorem unit_representative (y : Fˣ) (hy : isLocalFractionUnit p (y:F)) :
     ∃ u : Tˣ, Units.map (algebraMap T F).toMonoidHom u = y ∧
       Units.map (residue T).toMonoidHom u = divisorialResidue p (y:F) hy := by
   let B := divisorialLocalRing (K := F) p

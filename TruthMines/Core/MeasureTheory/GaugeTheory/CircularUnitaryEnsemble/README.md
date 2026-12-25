@@ -55,6 +55,36 @@ All CUE declarations are in the namespace
   fixed-order correlation limit, not a claim about convergence of point
   processes in distribution or a new physical result.
 
+- **TraceMoments.lean**: `tracePower_mixed_moment` proves the sharp
+  stable-range Diaconis–Shahshahani/Diaconis–Evans mixed moments:
+  for \(a,b\) nonnegative integer vectors indexed by powers \(j=1,\ldots,k\),
+  \[
+     \mathbb E\prod_j (\operatorname{Tr}U^j)^{a_j}
+       \overline{(\operatorname{Tr}U^j)^{b_j}}
+       = \mathbf 1_{a=b}\prod_j j^{a_j} a_j!,
+  \]
+  whenever \(N\geq\max(\sum_j j a_j,\sum_j j b_j)\), and
+  `tracePower_mixed_moment_unequal` proves zero at **every** positive
+  rank when the two weighted degrees differ. The Haar projection and
+  ordinary stable-range Gram inverse come from the accepted
+  Schur–Weingarten API. The permutation trace counts actual conjugators
+  in the symmetric group, and its centralizer order gives the factorials.
+- **TracePolynomials.lean**: `eventual_trace_polynomial` proves eventual
+  exact expectation equality for every polynomial in the trace powers
+  and their conjugates against the finite product of independent complex
+  normals. The new
+  `TruthMines.Core.Probability.ComplexGaussian.cGaussian_realProd`
+  identifies the radial Lebesgue law of variance \(v>0\) with two
+  independent actual real Gaussian laws of variance \(v/2\).
+- **TraceFluctuations.lean**: `traceLaw_tendsto_gaussianLaw` proves
+  joint weak convergence of the actual pushforward of Haar U(N), with
+  genuine Euclidean real and imaginary coordinates, to that product
+  normal. Taylor remainders on the imaginary axis and elementary
+  Gaussian moment bounds yield pointwise characteristic function
+  convergence; Mathlib's Lévy theorem then proves weak convergence.
+  This is a joint distribution theorem for all fixed finite orders,
+  not just moment convergence, and not a Yang–Mills mass-gap claim.
+
 ## References
 
 - P. J. Forrester, *Log-Gases and Random Matrices*, Princeton University
@@ -67,3 +97,10 @@ All CUE declarations are in the namespace
   angular kernel by a diagonal phase and the choice of probability Haar;
   both factors are explicitly accounted for in the determinant and
   microscopic normalization.
+
+- P. Diaconis and M. Shahshahani, *On the eigenvalues of random matrices*,
+  Journal of Applied Probability 31A (1994), 49–62, Lemma 1 and
+  Theorems 1–2, [DOI: 10.1017/S0021900200106989](https://doi.org/10.1017/S0021900200106989).
+- P. Diaconis and S. N. Evans, *Linear functionals of eigenvalues of random
+  matrices*, Transactions of the American Mathematical Society 353
+  (2001), 2615–2633, Theorem 2.1(a) and §4.
