@@ -1,4 +1,4 @@
-import TruthMines.Core.Algebra.AbelianCharacterFourier
+import TruthMines.Core.GroupTheory.AbelianCharacterFourier
 import TruthMines.MixedAbelianGroupDeterminants.CyclicPowerExtensionTransfer
 
 /-!
@@ -32,7 +32,7 @@ open Finset Matrix Polynomial TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## General Cyclotomic Root Identities for Arbitrary Order `N ≥ 1` -/
 
-export TruthMines.Core (
+export TruthMines.Core.GroupTheory (
   exists_charZero_primitiveRoot_pos
   prod_one_sub_pow_isPrimitiveRoot
   sum_zmod_pow_isPrimitiveRoot
@@ -48,8 +48,8 @@ theorem groupDet_prod_zmod_eq_prod_fourier {K : Type*} [Field K] [CharZero K]
       ∏ χ : ZMod N × ZMod M,
         ∑ g : ZMod N × ZMod M,
           (v g : K) * ω ^ (χ.1 * g.1).val * ζ ^ (χ.2 * g.2).val := by
-  let P := (TruthMines.Core.OrthogonalCharacterPairing.ofZModPrimitiveRoot hω).prod
-    (TruthMines.Core.OrthogonalCharacterPairing.ofZModPrimitiveRoot hζ)
+  let P := (TruthMines.Core.GroupTheory.OrthogonalCharacterPairing.ofZModPrimitiveRoot hω).prod
+    (TruthMines.Core.GroupTheory.OrthogonalCharacterPairing.ofZModPrimitiveRoot hζ)
   have hcard : (Fintype.card (ZMod N × ZMod M) : K) ≠ 0 := by
     rw [Fintype.card_prod, ZMod.card, ZMod.card]
     exact Nat.cast_ne_zero.mpr (mul_ne_zero (NeZero.ne N) (NeZero.ne M))
@@ -62,8 +62,8 @@ theorem groupDet_prod_zmod_eq_prod_fourier {K : Type*} [Field K] [CharZero K]
   rw [hmap, hdet]
   refine Finset.prod_congr rfl fun χ _ => ?_
   refine Finset.sum_congr rfl fun g _ => ?_
-  dsimp [P, TruthMines.Core.OrthogonalCharacterPairing.prod,
-    TruthMines.Core.OrthogonalCharacterPairing.ofZModPrimitiveRoot]
+  dsimp [P, TruthMines.Core.GroupTheory.OrthogonalCharacterPairing.prod,
+    TruthMines.Core.GroupTheory.OrthogonalCharacterPairing.ofZModPrimitiveRoot]
   rw [mul_comm χ.1 g.1, mul_comm χ.2 g.2, mul_assoc]
 
 /-! ## Mixed Pullback Ansatz and Exact Rank-2 Companion Reduction -/
