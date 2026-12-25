@@ -84,21 +84,6 @@ abbrev originPoint (k : Type u) [CommRing k] := Spec (CommRingCat.of (Polynomial
 abbrev originInclusion (k : Type u) [CommRing k] :
     originPoint k ⟶ Spec (CommRingCat.of (Polynomial k)) := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _))
 
-/-- The fibre of the actual flat morphism at the origin is the affine
-normal cone, on the Rees representative of its graded algebra. -/
-def zeroFiberIso (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
-    pullback (toAffineLine k I) (originInclusion k) ≅
-      Spec (CommRingCat.of (reesAlgebra I ⧸ I.map (algebraMap R (reesAlgebra I)))) := by
-  letI := (baseParameter k I).toAlgebra
-  let J := originIdeal k
-  have he : J.map (algebraMap (Polynomial k) (extendedRees I)) = Ideal.span {parameter I} := by
-    change Ideal.map (baseParameter k I) (Ideal.span _) = _
-    rw [Ideal.map_span,Set.image_singleton,baseParameter_X]
-  let H := Algebra.TensorProduct.quotIdealMapEquivTensorQuot (extendedRees I) J
-  let e := (normalConeSpecialFiber I).trans ((Ideal.quotEquivOfEq he.symm).trans H.toRingEquiv)
-  exact pullbackSpecIso (Polynomial k) (extendedRees I) (Polynomial k ⧸ J) ≪≫
-    Scheme.Spec.mapIso e.toCommRingCatIso.op
-
 /-- Coefficient maps preserving the ideal give actual maps of deformation
 algebras, including maps preserving powers only by inclusion. -/
 def map (f : R →+* S) (I : Ideal R) (J : Ideal S) (h : I.map f ≤ J) :
@@ -128,22 +113,5 @@ def map (f : R →+* S) (I : Ideal R) (J : Ideal S) (h : I.map f ≤ J) :
   apply Subtype.ext
   change AddMonoidAlgebra.mapRingHom ℤ f (T (-1)) = T (-1)
   simp only [T,AddMonoidAlgebra.mapRingHom_single,map_one]
-
-/-- Over the punctured parameter line the actual scheme is the affine
-Laurent extension of the original ring. -/
-def puncturedSchemeIso (I : Ideal R) :
-    Scheme.Opens.toScheme (X := deformationScheme I) (PrimeSpectrum.basicOpen (parameter I)) ≅
-      Spec (CommRingCat.of (LaurentPolynomial R)) := by
-  letI := away_isLocalization I
-  let e := IsLocalization.algEquiv (Submonoid.powers (parameter I))
-    (Localization.Away (parameter I)) (LaurentPolynomial R)
-  exact basicOpenIsoSpecAway (R := CommRingCat.of (extendedRees I)) (parameter I) ≪≫
-    Scheme.Spec.mapIso e.symm.toRingEquiv.toCommRingCatIso.op
-
-theorem punctured_is_parameter_preimage (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
-    (toAffineLine k I) ⁻¹ᵁ (PrimeSpectrum.basicOpen (Polynomial.X : Polynomial k)) =
-        PrimeSpectrum.basicOpen (parameter I) := by
-  change PrimeSpectrum.basicOpen (baseParameter k I Polynomial.X) = _
-  rw [baseParameter_X]
 
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation

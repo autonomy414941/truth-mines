@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalFibers
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalTime
 public import Mathlib.Algebra.Category.Ring.Constructions
 
 /-! # Trivialization on the parameter torus, with its projections -/

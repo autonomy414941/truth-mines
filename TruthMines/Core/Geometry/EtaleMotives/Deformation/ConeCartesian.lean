@@ -84,6 +84,13 @@ theorem coneTransitionCartesian (f : R →+* S) (I : Ideal R) (J : Ideal S) (h :
     (normalPushout J (parameter I) _ _ _ (specialize_surjective I)
       (map_parameter f I J h) (specialize_parameter I) fun x ↦ (normalMap_specialize f I J h x).symm)
 
+/-- The origin used in the scheme pullback is the ordinary rational zero point. -/
+def originBaseIso (k : Type u) [CommRing k] : originPoint k ≅ Spec (CommRingCat.of k) := by
+  let e : (Polynomial k ⧸ originIdeal k) ≃+* k :=
+    (Ideal.quotEquivOfEq (show originIdeal k = Ideal.span {Polynomial.X - Polynomial.C (0:k)} by
+      simp [originIdeal])).trans (Polynomial.quotientSpanXSubCAlgEquiv (0:k)).toRingEquiv
+  exact Scheme.Spec.mapIso e.symm.toCommRingCatIso.op
+
 def coneOriginRing (k : Type u) [CommRing k] [Algebra k R] (I : Ideal R) :
     (Polynomial k ⧸ originIdeal k) →+* normalRing I :=
   Ideal.Quotient.lift _ ((specialize I).comp (baseParameter k I)) fun x hx ↦ by
