@@ -99,8 +99,10 @@ The following modules build directly on the package above, `Global/WhittakerPeri
   - `integrable_globalRankinSelberg_whittaker` proves joint absolute
     convergence, and `globalRankinSelberg_whittaker_product_integral`
     identifies the original zeta pairing with a single Bochner integral
-    on `N(𝔸_K) \ GL_n^1(𝔸_K) × (K^× \ 𝔸_K^×)`, with the existing
-    normalized unipotent Haar and class slice. The inherited conservative
+    on `N(𝔸_K) \ GL_n^1(𝔸_K)` times the chosen principal-idele
+    fundamental-domain slice in the idele group, with the existing normalized
+    unipotent Haar and restricted multiplicative Haar measure. The row test is
+    not asserted invariant under changing the idele representative alone. The inherited conservative
     range is `3 < s.re`. This is the normalized unfolding of
     Jacquet–Shalika I, §4.4–4.5, pp. 550–551, (4)–(5), not a pointwise
     absolutely convergent Fourier expansion, the full-group Euler

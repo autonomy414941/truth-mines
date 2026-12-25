@@ -27,9 +27,6 @@ variable {n r : ℕ} {K : Type*} [Field K] [NumberField K]
 local notation "G" => normOneGL n K
 local notation "B" => Gn n K
 
-theorem rationalNormOne_injective : Function.Injective (rationalNormOneGL n K) :=
-  fun _ _ he=>rationalGL_injective n K (congrArg Subtype.val he)
-
 /-- The rational Whittaker stage, as an actual subgroup of norm-one GL. -/
 def rationalWhittakerNormOne (h : r≤n) : Subgroup G :=
   (rationalWhittakerStage n r h K).map (rationalNormOneGL n K)
@@ -112,7 +109,7 @@ def stageLatticeLeviEquiv (h : r≤n) :
         fun a=>⟨a.val,Subtype.ext rfl⟩⟩)).trans
     ((tailLeviCoordinates h ⊤).trans
       ((tailLeviSubgroup h (⊤ : Subgroup (Gn r K))).equivMapOfInjective
-        (rationalNormOneGL n K) (rationalNormOne_injective (n:=n) (K:=K))).toEquiv)
+        (rationalNormOneGL n K) (rationalNormOneGL_injective (E:=K) n)).toEquiv)
 
 theorem stageLatticeLeviEquiv_val (h : r≤n)
     (u : radicalNormOneLattice (K:=K) (afterColumns n r)) (a : Gn r K) :
@@ -369,7 +366,7 @@ theorem stageRelative_lintegral (h : r≤n) (μ : Measure G) [μ.IsHaarMeasure]
     (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) h),F g ∂μ)=
       ∫⁻ g in D h,∑' q : Gn r K ⧸ M,F (rationalLeadingNormOne h q.out⁻¹*g) ∂μ := by
   let i:=ι h
-  have hi : Function.Injective i := (rationalNormOne_injective (n:=n) (K:=K)).comp Subtype.val_injective
+  have hi : Function.Injective i := (rationalNormOneGL_injective (E:=K) n).comp Subtype.val_injective
   let : Countable K := (Module.finBasis ℚ K).equivFun.toEquiv.countable_iff.mpr inferInstance
   let : Countable (Matrix (Fin n) (Fin n) K) := inferInstanceAs (Countable (Fin n→Fin n→K))
   let : Countable B := Units.val_injective.countable
@@ -403,7 +400,7 @@ theorem stageRelative_integral (h : r≤n) (μ : Measure G) [μ.IsHaarMeasure]
     (∫ g in exactDomain (rationalWhittakerNormOne (K:=K) h),F g ∂μ)=
       ∫ g in D h,∑' q : Gn r K ⧸ M,F (rationalLeadingNormOne h q.out⁻¹*g) ∂μ := by
   let i:=ι h
-  have hi : Function.Injective i := (rationalNormOne_injective (n:=n) (K:=K)).comp Subtype.val_injective
+  have hi : Function.Injective i := (rationalNormOneGL_injective (E:=K) n).comp Subtype.val_injective
   let : Countable K := (Module.finBasis ℚ K).equivFun.toEquiv.countable_iff.mpr inferInstance
   let : Countable (Matrix (Fin n) (Fin n) K) := inferInstanceAs (Countable (Fin n→Fin n→K))
   let : Countable B := Units.val_injective.countable
