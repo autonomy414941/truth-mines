@@ -119,7 +119,7 @@ def adelicGLMulEquiv (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     funext v
     exact map_mul (adelicGLEval n v) g h
 
-private theorem placeGLSubgroup_isOpen (n : ℕ) (v : Place K) :
+theorem placeGLSubgroup_isOpen (n : ℕ) (v : Place K) :
     IsOpen (placeGLSubgroup n v : Set (PlaceGL n v)) := by
   cases v with
   | inf w => rw [placeGLSubgroup_inf, Subgroup.coe_top]; exact isOpen_univ

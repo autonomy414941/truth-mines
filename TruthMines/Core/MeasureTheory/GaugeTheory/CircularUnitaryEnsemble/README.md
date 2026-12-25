@@ -116,6 +116,34 @@ All CUE declarations are in the namespace
   Rotation invariance, Jensen's inequality and Fatou's lemma are applied
   to the true CUE law, not to an auxiliary limiting measure.
 
+- **LogKernel.lean**, **LogKernelBoundary.lean**, **LogEnergy.lean**:
+  the circle Coulomb logarithm, its controlled radial approximation and
+  exact cosine Fourier coefficients, atomlessness and Haar integrability,
+  and negative definiteness of radial energy on differences of
+  probabilities. Corrected potentials of atomless measures converge
+  uniformly to continuous genuine logarithmic potentials.
+- **GrossWittenWeights.lean**, **GrossWittenArc.lean**,
+  **GrossWittenPotential.lean**, **GrossWittenEquilibrium.lean**:
+  the full-circle weak phase and the arc-supported strong phase,
+  using the actual normalized Haar density and semicircle pushforward.
+  The exact singular logarithmic potential is computed on and outside
+  the support; its effective-field inequality holds everywhere with
+  equality almost everywhere under the equilibrium probability.
+- **LogEnergySmoothing.lean**, **LogGasProduct.lean**,
+  **LogGasPartition.lean**, **LogGasLimit.lean**: Fejér smoothing and
+  energy convergence, exact empirical and independent torus samples,
+  the Vandermonde-squared log-gas identity, finite-rank upper and lower
+  bounds, and the variational free-energy limit under the stated
+  equilibrium conditions.
+- **GrossWittenLimit.lean**: `gross_witten_wadia` proves the full
+  classical **Gross–Witten–Wadia large-rank single-plaquette free
+  energy** for the genuine normalized Haar U(N) integral of
+  exp(N t Re Tr U), for every nonnegative t, with limit t²/4 for
+  t ≤ 1 and t − (log t)/2 − 3/4 for t ≥ 1. The exact source coupling
+  convention λ = 2/t is supplied by `gross_witten_wadia_source_coupling`
+  for every positive λ. This is the classical single-plaquette
+  theorem, not a higher-dimensional continuum gauge-theory claim.
+
 ## References
 
 - P. J. Forrester, *Log-Gases and Random Matrices*, Princeton University
@@ -138,3 +166,8 @@ All CUE declarations are in the namespace
 
 - B. Simon, *The sharp form of the strong Szegő theorem*, Contemporary
   Mathematics 387 (2005), Theorem 1.1, [arXiv:math/0402110](https://arxiv.org/abs/math/0402110).
+
+- D. J. Gross and E. Witten, *Possible third-order phase transition in the
+  large-N lattice gauge theory*, Physical Review D **21** (1980),
+  446–453, equations (8), (14), (30), (32), (33),
+  [DOI: 10.1103/PhysRevD.21.446](https://doi.org/10.1103/PhysRevD.21.446).
