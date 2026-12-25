@@ -55,6 +55,67 @@ All CUE declarations are in the namespace
   fixed-order correlation limit, not a claim about convergence of point
   processes in distribution or a new physical result.
 
+- **TraceMoments.lean**: `tracePower_mixed_moment` proves the sharp
+  stable-range Diaconis–Shahshahani/Diaconis–Evans mixed moments:
+  for \(a,b\) nonnegative integer vectors indexed by powers \(j=1,\ldots,k\),
+  \[
+     \mathbb E\prod_j (\operatorname{Tr}U^j)^{a_j}
+       \overline{(\operatorname{Tr}U^j)^{b_j}}
+       = \mathbf 1_{a=b}\prod_j j^{a_j} a_j!,
+  \]
+  whenever \(N\geq\max(\sum_j j a_j,\sum_j j b_j)\), and
+  `tracePower_mixed_moment_unequal` proves zero at **every** positive
+  rank when the two weighted degrees differ. The Haar projection and
+  ordinary stable-range Gram inverse come from the accepted
+  Schur–Weingarten API. The permutation trace counts actual conjugators
+  in the symmetric group, and its centralizer order gives the factorials.
+- **TracePolynomials.lean**: `eventual_trace_polynomial` proves eventual
+  exact expectation equality for every polynomial in the trace powers
+  and their conjugates against the finite product of independent complex
+  normals. The new
+  `TruthMines.Core.Probability.ComplexGaussian.cGaussian_realProd`
+  identifies the radial Lebesgue law of variance \(v>0\) with two
+  independent actual real Gaussian laws of variance \(v/2\).
+- **TraceFluctuations.lean**: `traceLaw_tendsto_gaussianLaw` proves
+  joint weak convergence of the actual pushforward of Haar U(N), with
+  genuine Euclidean real and imaginary coordinates, to that product
+  normal. Taylor remainders on the imaginary axis and elementary
+  Gaussian moment bounds yield pointwise characteristic function
+  convergence; Mathlib's Lévy theorem then proves weak convergence.
+  This is a joint distribution theorem for all fixed finite orders,
+  not just moment convergence, and not a Yang–Mills mass-gap claim.
+
+- **TraceNorm.lean**: `traceCombination_norm_bound` establishes the
+  all-rank Hilbert-space norm contraction for arbitrary finite holomorphic
+  trace polynomials. It uses the genuine (possibly singular) Schur–Weingarten
+  Gram projection, actual group-algebra conjugation averaging, weighted
+  degree orthogonality, and the stable moments of TraceMoments.lean.
+- **SzegoExponent.lean**: `traceExpNorm_le` and `traceExpNorm_tendsto`
+  prove the sharp uniform normalized Haar exponential estimate and the
+  exact limit for every finite analytic Fourier polynomial. Weighted
+  homogeneous truncations are essential: this is not an inference from
+  weak Gaussian convergence alone.
+- **SzegoToeplitz.lean**: `heine_szego` proves the Heine–Szegő identity
+  for every integrable complex symbol, with the true Toeplitz matrix
+  indexed by the standard integer Fourier coefficients, and the actual
+  product-symbol expectation under the CUE law.
+- **SzegoFejer.lean**, **SzegoFejerApproximation.lean**: the genuine
+  normalized nonnegative Fejér kernel, its exact triangular Fourier
+  coefficients, L1 contraction, approximation, and a.e.-convergent
+  subsequence for integrable logarithms.
+- **SzegoLimit.lean**, **SzegoStrongLimit.lean**:
+  `strong_szego_finite`, `strong_szego_finite_complex`, and
+  `strong_szego_infinite` give the **sharp strong Szegő theorem**
+  on the actual circle Haar probability, including general real
+  integrable L with integrable exp L and both finite and infinite
+  positive-frequency energy. In the finite case the normalized genuine
+  Toeplitz determinant tends to
+  `exp (∑' j, (j+1) * |Lhat(j+1)|²)`; in the infinite case it diverges
+  to positive infinity. `normalizedToeplitzDet_coe` identifies the positive
+  real determinant with the actual complex Toeplitz determinant.
+  Rotation invariance, Jensen's inequality and Fatou's lemma are applied
+  to the true CUE law, not to an auxiliary limiting measure.
+
 ## References
 
 - P. J. Forrester, *Log-Gases and Random Matrices*, Princeton University
@@ -67,3 +128,13 @@ All CUE declarations are in the namespace
   angular kernel by a diagonal phase and the choice of probability Haar;
   both factors are explicitly accounted for in the determinant and
   microscopic normalization.
+
+- P. Diaconis and M. Shahshahani, *On the eigenvalues of random matrices*,
+  Journal of Applied Probability 31A (1994), 49–62, Lemma 1 and
+  Theorems 1–2, [DOI: 10.1017/S0021900200106989](https://doi.org/10.1017/S0021900200106989).
+- P. Diaconis and S. N. Evans, *Linear functionals of eigenvalues of random
+  matrices*, Transactions of the American Mathematical Society 353
+  (2001), 2615–2633, Theorem 2.1(a) and §4.
+
+- B. Simon, *The sharp form of the strong Szegő theorem*, Contemporary
+  Mathematics 387 (2005), Theorem 1.1, [arXiv:math/0402110](https://arxiv.org/abs/math/0402110).

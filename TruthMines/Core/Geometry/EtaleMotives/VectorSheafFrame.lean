@@ -47,7 +47,7 @@ private theorem biproductIsoPi_coord {R : Type u} [Ring R] (f : Fin d → Module
   rw [← ModuleCat.comp_apply,Iso.inv_hom_id]
   exact (ModuleCat.biproductIsoPi_inv_comp_π_apply f i z).symm
 
-private theorem coordinates_apply (e : OpenVectorFrame E U d) (h : V ≤ U) (v : Γ(E,V)) (i : Fin d) :
+theorem coordinates_apply (e : OpenVectorFrame E U d) (h : V ≤ U) (v : Γ(E,V)) (i : Fin d) :
     frameCoordinates e h v i = (e.inv ≫ biproduct.π _ i).val.app (op (Over.mk (homOfLE h))) v := by
   let F := SheafOfModules.evaluation (R := X.ringCatSheaf.over U) (op (Over.mk (homOfLE h)))
   let f := fun _ : Fin d ↦ SheafOfModules.unit (X.ringCatSheaf.over U)

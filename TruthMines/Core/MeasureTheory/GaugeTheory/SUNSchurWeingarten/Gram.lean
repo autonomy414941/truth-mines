@@ -33,7 +33,8 @@ using Mathlib's actual same-cycle equivalence relation. -/
 def cycleCount (σ : Equiv.Perm (Fin k)) : ℕ :=
   Nat.card (Quotient (Equiv.Perm.SameCycle.setoid σ))
 
-private def fixedColorEquiv (σ : Equiv.Perm (Fin k)) :
+/-- Colorings fixed by a place permutation are functions on its actual cycle quotient. -/
+def fixedColorEquiv (σ : Equiv.Perm (Fin k)) :
     {i : MultiIndex N k // i ∘ σ = i} ≃ (Quotient (Equiv.Perm.SameCycle.setoid σ) → Fin N) where
   toFun i := Quotient.lift i.val (fun a b hab => by
     change σ.SameCycle a b at hab
@@ -178,5 +179,19 @@ theorem weingartenProjection_idempotent (N k : ℕ) :
   change weingartenProjection N k * (synthesis N k * weingartenMatrix N k * (synthesis N k)ᴴ) = _
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, weingartenProjection_synthesis]
   rfl
+
+/-- Orthogonal projection onto the permutation Gram range, valid also at
+singular low ranks. -/
+def gramRangeProjection (N r : ℕ) : Matrix (Equiv.Perm (Fin r)) (Equiv.Perm (Fin r)) ℂ :=
+  weingartenMatrix N r * gram N r
+
+theorem gramRangeProjection_herm (N r : ℕ) : (gramRangeProjection N r).IsHermitian := by
+  unfold gramRangeProjection Matrix.IsHermitian
+  rw [Matrix.conjTranspose_mul,(gram_hermitian N r).eq,(weingartenMatrix_hermitian N r).eq]
+  exact (gram_weingarten_commute N r).eq
+
+theorem gramRangeProjection_idem (N r : ℕ) : gramRangeProjection N r * gramRangeProjection N r = gramRangeProjection N r := by
+  unfold gramRangeProjection
+  rw [← Matrix.mul_assoc,weingarten_gram_weingarten]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
