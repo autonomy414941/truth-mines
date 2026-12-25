@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EuclideanNumberFields.KummerDensity
+public import TruthMines.Core.NumberTheory.EuclideanNumberFields.UniformDegreeOnePrimeBound
 
 /-!
 # Four-Range Analytic & Sieve Synthesis and Universe Transfer for Quantitative Artin Density

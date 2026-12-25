@@ -26,7 +26,6 @@ public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Frob
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobZeta
 public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 public import TruthMines.Core.NumberTheory.EuclideanNumberFields.HarperCriterion
-public import TruthMines.Core.NumberTheory.EuclideanNumberFields.UniformDegreeOnePrimeBound
 
 /-!
 # Cutoff-Independent Kummer Non-Splitting Frobenius Proportion & Range 1 Chebotarev Lower Bound
@@ -2827,9 +2826,11 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Prime.PIT
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 
-/-- A degree-one prime ideal `𝔭 : FinPlace K` *fails unit surjectivity at prime `ℓ`* if `ℓ` is
-prime, `ℓ ∣ (𝔭.resPrime.val - 1)`, and every global unit `u : (𝓞 K)ˣ` reduces modulo `𝔭.asIdeal`
-to an `ℓ`-th power in `(𝓞 K ⧸ 𝔭.asIdeal)ˣ` (in the sense that its `((p - 1) / ℓ)`-th power is `1`). -/
+/-- A finite place `𝔭 : FinPlace K` *fails unit surjectivity at prime `ℓ`* if `ℓ` is prime,
+`ℓ ∣ (𝔭.resPrime.val - 1)`, and every global unit `u : (𝓞 K)ˣ` reduces modulo `𝔭.asIdeal` so that
+its `((p - 1) / ℓ)`-th power is `1` in `(𝓞 K ⧸ 𝔭.asIdeal)ˣ`. Callers (such as
+`range1_chebotarev_lower_bound` and `nonSurjective_ones_dichotomy`) apply this predicate to
+degree-one places `𝔭 ∈ ones K p` (where `𝔭.f = 1` is supplied externally). -/
 def failsAtPrime (K : Type*) [Field K] [NumberField K] (𝔭 : FinPlace K) (ℓ : ℕ) : Prop :=
   ℓ.Prime ∧ ℓ ∣ (𝔭.resPrime.val - 1) ∧
     ∀ u : (𝓞 K)ˣ, (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom u) ^ ((𝔭.resPrime.val - 1) / ℓ) = 1

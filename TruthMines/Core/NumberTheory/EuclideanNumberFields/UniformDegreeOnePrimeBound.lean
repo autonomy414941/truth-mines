@@ -53,9 +53,10 @@ the Dedekind zeta function of `F` from the adapted upstream theorem
    Cauchy's derivative estimate to bound `‖logDeriv g_F z‖` on `1 / 2 + δ ≤ z.re ≤ 2`.
 4. **Shifted Gaussian Contour Explicit Formula & Uniform Degree-One Prime Bound
    (`degreeOne_prime_log_sum_le_of_erh`, `degreeOne_primes_count_le_of_erh`)**:
-   Shifts `F_clean z * Gaussian.kernel 1 t z` to `Re z = 1 / 2 + 1 / log X` (`X = e * x`) via
-   `Rectangle.residues` (crossing only the simple pole at `z = 1` of residue `1`, with zero nontrivial
-   zeros crossed!) and integrates `e^t` over `t ∈ [0, log X]`.
+   For `T = Real.log x` and `δ = 1 / T`, shifts `F_clean z * Gaussian.kernel 1 t z` to
+   `Re z = 1 / 2 + δ` via `Rectangle.residues` (crossing only the simple pole at `z = 1` of
+   residue `1`, with no nontrivial zeros crossed) and sums over discrete unit-log buckets
+   `k ∈ Finset.range (⌊Real.log x⌋₊ + 1)` at `t = k`.
 -/
 
 @[expose] public section

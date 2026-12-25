@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -8,12 +7,12 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.NumberTheory.NumberField.Discriminant.Defs
-public import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
 public import Mathlib.NumberTheory.NumberField.Norm
-public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 public import Mathlib.RingTheory.Trace.Basic
 public import TruthMines.Core.NumberTheory.EuclideanNumberFields.Defs
+import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Balance
+import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Coord
 
 /-!
 # Multidimensional Large Sieve and Wilson's Missing-Residue Bound for Number Fields
@@ -30,10 +29,11 @@ this module provides a multidimensional discrete-grid torus large sieve (`torus_
    `Fin n → Fin L` of modulus `L = max (16 * n * (N + 1)) (⌈4 / δ⌉₊ + 1)`, expands the residual
    exponential shift `exp(2πi ⟨m, Δ_r⟩)` in its convergent power series, and applies Cauchy–Schwarz
    together with exact discrete Fourier orthogonality on `(ℤ / Lℤ)^n`.
-2. **Dirichlet Unit-Lattice Balancing (`exists_unit_balanced_generator`)**:
-   Uses `NumberField.Units.unitLattice K` together with Cramer's rule on `Algebra.traceMatrix`
-   to choose for every nonzero `β₀ ∈ 𝓞 K` an associate `u * β₀` whose `RingOfIntegers.basis K`
-   integer coordinates are `O_K(|N(β₀)|^{1/n})`.
+2. **Balanced Principal Generators (`exists_unit_balanced_generator`)**:
+   Combines `ExtendedRiemannHypothesis.exists_balanced_generator` (`Primes/Digit/Balance.lean`)
+   and `WidthLE.coord` (`Primes/Digit/Coord.lean`, both ERH-independent) to choose for every
+   nonzero `β₀ ∈ 𝓞 K` an associate `u * β₀` whose `intBasisFin K` integer coordinates are
+   `O_K(|N(β₀)|^{1/n})`.
 3. **Dual-Trace Spacing & Missing-Residue Large Sieve (`wilson_degree_one_missing_classes_sum_le`)**:
    Embeds additive characters of `𝓞 K ⧸ 𝔭.asIdeal ≃+* ZMod p` (`N𝔭 = p` prime) into `(ℝ/ℤ)^n`,
    proves `c_K Q^{-2/n}` well-spacing via the adjugate trace linear form and principal-ideal
@@ -47,7 +47,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.EuclideanNumberFields
 
 open scoped Classical BigOperators Matrix
-open NumberField NumberField.InfinitePlace Module
+open NumberField Module
 
 /-! ## Section 1: Discrete Fourier Orthogonality on `(Fin n → Fin L)` and Torus Large Sieve -/
 
@@ -250,23 +250,6 @@ private lemma discrete_grid_parseval {n N L : ℕ} (hNL : 2 * N < L)
     _ = ∑ x ∈ intBox n N, ((L : ℂ) ^ n) * (b x * (starRingEnd ℂ) (b x)) := by
         refine Finset.sum_congr rfl fun x hx => ?_
         simp [hx]
-
-/-- Expansion `(∑ j : Fin n, x j) ^ k = ∑ idx : Fin k → Fin n, ∏ s : Fin k, x (idx s)`. -/
-private lemma sum_fin_pow_eq_sum_pi {R : Type*} [CommSemiring R] {n : ℕ}
-    (x : Fin n → R) (k : ℕ) :
-    (∑ j : Fin n, x j) ^ k = ∑ idx : (Fin k → Fin n), ∏ s : Fin k, x (idx s) := by
-  induction k with
-  | zero =>
-    simp
-  | succ k ih =>
-    rw [pow_succ', ih, Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
-    let e : Fin n × (Fin k → Fin n) ≃ (Fin (k + 1) → Fin n) :=
-      Fin.consEquiv fun _ => Fin n
-    rw [← Fintype.sum_prod_type', ← Equiv.sum_comp e]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    rw [Fin.prod_univ_succ]
-    simp [e]
 
 /-- Weighted Cauchy–Schwarz for nonnegative series `(∑' k, w k * Y k)^2 ≤ (∑' k, w k) * (∑' k, w k * Y k^2)`. -/
 private lemma tsum_mul_sq_le_tsum_mul_tsum_sq {w Y : ℕ → ℝ}
@@ -571,7 +554,7 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
               dsimp [z_m]
               rw [Finset.mul_sum]
               refine Finset.sum_congr rfl fun j _ => by ring
-            rw [hpull_2pi, mul_pow, sum_fin_pow_eq_sum_pi]
+            rw [hpull_2pi, mul_pow, Fintype.sum_pow]
             congr 1
             refine Finset.sum_congr rfl fun idx _ => Finset.prod_mul_distrib
           calc
@@ -868,7 +851,7 @@ noncomputable def intBasisFin (K : Type*) [Field K] [NumberField K] :
 
 /-- Adjugate Cramer formula reconstructing integer coordinates `(intBasisFin K).repr y` from
 traces `Algebra.trace ℤ (𝓞 K) (y * intBasisFin K j)`. -/
-lemma discr_mul_intBasisFin_repr {K : Type*} [Field K] [NumberField K]
+private lemma discr_mul_intBasisFin_repr {K : Type*} [Field K] [NumberField K]
     (y : 𝓞 K) (i : Fin (Module.finrank ℚ K)) :
     NumberField.discr K * (intBasisFin K).repr y i =
       ∑ j : Fin (Module.finrank ℚ K),
@@ -896,7 +879,7 @@ lemma discr_mul_intBasisFin_repr {K : Type*} [Field K] [NumberField K]
 algebraic integer `ξ = ∑ k, (M.adjugate *ᵥ L) k • b k ∈ 𝓞 K` satisfies
 `Algebra.trace ℤ (𝓞 K) (ξ * y) = NumberField.discr K * ∑ j, b.repr y j * L j` for all `y ∈ 𝓞 K`,
 is nonzero whenever `L ≠ 0`, and has complex embeddings bounded linearly in `‖L‖_∞`. -/
-lemma exists_dual_trace_element (K : Type*) [Field K] [NumberField K] :
+private lemma exists_dual_trace_element (K : Type*) [Field K] [NumberField K] :
     ∃ C_dual : ℝ, 1 ≤ C_dual ∧
       ∀ L : Fin (Module.finrank ℚ K) → ℤ,
         ∃ ξ : 𝓞 K,
@@ -997,7 +980,7 @@ lemma exists_dual_trace_element (K : Type*) [Field K] [NumberField K] :
             rw [hrewrite]
             linarith
 
-/-- **Dirichlet Unit-Lattice Generator Balancing**:
+/-- **Balanced Principal Generator Coordinates**:
 for every algebraic number field `K`, there exists a constant `C_bal ≥ 1` such that every nonzero
 `β₀ ∈ 𝓞 K` has an associate `u * β₀` (`u : (𝓞 K)ˣ`) whose `intBasisFin K` coordinates satisfy
 `|((intBasisFin K).repr (u * β₀) i : ℝ)| ≤ C_bal * (Ideal.absNorm (Ideal.span {β₀}) : ℝ) ^ (1 / n)`. -/
@@ -1009,310 +992,47 @@ theorem exists_unit_balanced_generator (K : Type*) [Field K] [NumberField K] :
             C_bal * ((Ideal.absNorm (Ideal.span ({β₀} : Set (𝓞 K))) : ℝ) ^
               (1 / (Module.finrank ℚ K : ℝ))) := by
   let n : ℕ := Module.finrank ℚ K
-  have hn_pos : 0 < n := Module.finrank_pos
-  have hnR_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn_pos
-  let L_unit := NumberField.Units.unitLattice K
-  let bZ := NumberField.Units.basisUnitLattice K
-  let bU := bZ.ofZLatticeBasis ℝ L_unit
-  let R₀ : ℝ := ∑ idx, ‖bU idx‖
-  have hR₀_nn : 0 ≤ R₀ := Finset.sum_nonneg fun _ _ => norm_nonneg _
-  let M_exp : ℝ := Real.exp (((Fintype.card (InfinitePlace K) : ℝ) + 1) * R₀)
-  let b := intBasisFin K
-  let M_tr := Algebra.traceMatrix ℤ b
-  let C_tr : ℝ :=
-    ∑ i : Fin n, ∑ j : Fin n,
-      |(M_tr.adjugate i j : ℝ)| * (1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖)
-  let C_bal : ℝ := 1 + C_tr * M_exp
-  have hC_bal_ge1 : 1 ≤ C_bal := by
-    have hCtr_nn : 0 ≤ C_tr :=
-      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
-        mul_nonneg (abs_nonneg _)
-          (add_nonneg zero_le_one (Finset.sum_nonneg fun _ _ => norm_nonneg _))
-    have hM_pos : 0 < M_exp := Real.exp_pos _
-    dsimp [C_bal]
-    nlinarith
-  refine ⟨C_bal, hC_bal_ge1, fun β₀ hβ₀ => ?_⟩
-  let N₀ : ℕ := Ideal.absNorm (Ideal.span ({β₀} : Set (𝓞 K)))
-  have hβ₀K : (β₀ : K) ≠ 0 :=
-    (map_ne_zero_iff (algebraMap (𝓞 K) K) RingOfIntegers.coe_injective).mpr hβ₀
-  have hN₀_eq : (N₀ : ℝ) = |(Algebra.norm ℚ (β₀ : K) : ℝ)| := by
-    have h1 : ((N₀ : ℕ) : ℤ) = |Algebra.norm ℤ β₀| := by
-      rw [show N₀ = (Algebra.norm ℤ β₀).natAbs from Ideal.absNorm_span_singleton β₀,
-        Int.natCast_natAbs]
-    have h2 : ((N₀ : ℕ) : ℚ) = |(Algebra.norm ℤ β₀ : ℚ)| := by
-      rw [← Int.cast_abs]
-      exact_mod_cast h1
-    rw [Algebra.coe_norm_int β₀] at h2
-    have h3 : ((N₀ : ℕ) : ℝ) = ((|Algebra.norm ℚ (β₀ : K)| : ℚ) : ℝ) := by
-      exact_mod_cast h2
-    simpa only [Rat.cast_abs] using h3
-  have hN₀_pos : (0 : ℝ) < (N₀ : ℝ) := by
-    rw [hN₀_eq]
-    have hne : Algebra.norm ℚ (β₀ : K) ≠ 0 := mt Algebra.norm_eq_zero_iff.mp hβ₀K
-    exact_mod_cast abs_pos.mpr hne
-  let y : NumberField.Units.dirichletUnitTheorem.logSpace K := fun w =>
-    (mult w.val : ℝ) * (Real.log (w.val (β₀ : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ))
-  -- Round `y` in `bU`
-  let z_sub : L_unit := ∑ idx, ⌊bU.repr y idx⌋ • bZ idx
-  rcases z_sub.property with ⟨u_add, -, hu_add⟩
-  let u : (𝓞 K)ˣ := (Additive.toMul u_add)⁻¹
-  have hlog_u :
-      NumberField.Units.logEmbedding K (Additive.ofMul u) = -(z_sub : NumberField.Units.dirichletUnitTheorem.logSpace K) := by
-    have : Additive.ofMul u = -u_add := by rfl
-    rw [this, map_neg]
-    exact neg_inj.mpr hu_add
-  have hy_shift_norm :
-      ‖y + NumberField.Units.logEmbedding K (Additive.ofMul u)‖ ≤ R₀ := by
-    rw [hlog_u, ← sub_eq_add_neg]
-    have hdecomp : y - (z_sub : NumberField.Units.dirichletUnitTheorem.logSpace K) =
-        ∑ idx, (bU.repr y idx - (⌊bU.repr y idx⌋ : ℝ)) • bU idx := by
-      conv_lhs => rw [← bU.sum_repr y]
-      have hz_coe : (z_sub : NumberField.Units.dirichletUnitTheorem.logSpace K) =
-          ∑ idx, (⌊bU.repr y idx⌋ : ℝ) • bU idx := by
-        simp only [z_sub, Submodule.coe_sum]
-        refine Finset.sum_congr rfl fun idx _ => ?_
-        have hbU_eq : bU idx = (bZ idx : NumberField.Units.dirichletUnitTheorem.logSpace K) :=
-          bZ.ofZLatticeBasis_apply ℝ L_unit idx
-        rw [hbU_eq, Submodule.coe_smul_of_tower, ← Int.cast_smul_eq_zsmul ℝ]
-      rw [hz_coe, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun idx _ => (sub_smul _ _ _).symm
-    rw [hdecomp]
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun idx _ => ?_)
-    rw [norm_smul, Real.norm_eq_abs]
-    have hfract1 : 0 ≤ bU.repr y idx - (⌊bU.repr y idx⌋ : ℝ) :=
-      sub_nonneg.mpr (Int.floor_le _)
-    have hfract2 : bU.repr y idx - (⌊bU.repr y idx⌋ : ℝ) ≤ 1 := by
-      linarith [Int.lt_floor_add_one (bU.repr y idx)]
-    have habs_le1 : |bU.repr y idx - (⌊bU.repr y idx⌋ : ℝ)| ≤ 1 :=
-      abs_le.mpr ⟨by linarith, hfract2⟩
-    exact mul_le_of_le_one_left (norm_nonneg _) habs_le1
-  let β : 𝓞 K := (u : 𝓞 K) * β₀
-  have hβK : (β : K) = (u : K) * (β₀ : K) := by
-    simp [β, RingOfIntegers.coe_eq_algebraMap]
-  have huK_ne : (u : K) ≠ 0 :=
-    (map_ne_zero_iff (algebraMap (𝓞 K) K) RingOfIntegers.coe_injective).mpr u.ne_zero
-  have hβK_ne : (β : K) ≠ 0 := by rw [hβK]; exact mul_ne_zero huK_ne hβ₀K
-  have hNβ_eq : |(Algebra.norm ℚ (β : K) : ℝ)| = (N₀ : ℝ) := by
-    rw [hN₀_eq, hβK, map_mul]
-    have hu_norm : |(Algebra.norm ℚ (u : K) : ℝ)| = 1 := by
-      have h1 : |Algebra.norm ℤ (u : 𝓞 K)| = 1 :=
-        Int.isUnit_iff_abs_eq.mp (u.isUnit.map (Algebra.norm ℤ))
-      have h2 : |(Algebra.norm ℤ (u : 𝓞 K) : ℚ)| = 1 := by
-        rw [← Int.cast_abs]
-        exact_mod_cast h1
-      rw [Algebra.coe_norm_int (u : 𝓞 K)] at h2
-      have h3 : ((|Algebra.norm ℚ (u : K)| : ℚ) : ℝ) = 1 := by
-        exact_mod_cast h2
-      simpa only [Rat.cast_abs] using h3
-    push_cast
-    rw [abs_mul, hu_norm, one_mul]
-  -- Bound `|Real.log (w (β : K)) - (1 / n) * Real.log N₀|` at all infinite places `w`
-  let w₀ : InfinitePlace K := NumberField.Units.dirichletUnitTheorem.w₀ (K := K)
-  have hplace_not_w₀ : ∀ (w : InfinitePlace K) (hw : w ≠ w₀),
-      |(mult w : ℝ) * (Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ))| ≤ R₀ := by
-    intro w hw
-    have hcomp :
-        (y + NumberField.Units.logEmbedding K (Additive.ofMul u)) ⟨w, hw⟩ =
-          (mult w : ℝ) * (Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)) := by
-      simp only [Pi.add_apply, y, NumberField.Units.dirichletUnitTheorem.logEmbedding_component]
-      have hw_mul : w (β : K) = w (u : K) * w (β₀ : K) := by rw [hβK, map_mul]
-      have hw_u_pos : 0 < w (u : K) := InfinitePlace.pos_iff.mpr huK_ne
-      have hw_β₀_pos : 0 < w (β₀ : K) := InfinitePlace.pos_iff.mpr hβ₀K
-      rw [hw_mul, Real.log_mul hw_u_pos.ne' hw_β₀_pos.ne']
-      ring
-    rw [← hcomp, ← Real.norm_eq_abs]
-    exact (norm_le_pi_norm (y + NumberField.Units.logEmbedding K (Additive.ofMul u)) ⟨w, hw⟩).trans
-      hy_shift_norm
-  have hsum_zero :
-      ∑ w : InfinitePlace K,
-        (mult w : ℝ) * (Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)) = 0 := by
-    have hprod_β := InfinitePlace.prod_eq_abs_norm (β : K)
-    have hprod_pos : ∀ w : InfinitePlace K, 0 < w (β : K) ^ mult w := fun w =>
-      pow_pos (InfinitePlace.pos_iff.mpr hβK_ne) _
-    have hlog_prod :
-        Real.log (∏ w : InfinitePlace K, w (β : K) ^ mult w) =
-          ∑ w : InfinitePlace K, (mult w : ℝ) * Real.log (w (β : K)) := by
-      rw [Real.log_prod (fun w _ => (hprod_pos w).ne')]
-      refine Finset.sum_congr rfl fun w _ => Real.log_pow _ _
-    have hcast_norm : ((|Algebra.norm ℚ (β : K)| : ℚ) : ℝ) = (N₀ : ℝ) := by
-      simpa only [Rat.cast_abs] using hNβ_eq
-    rw [hcast_norm] at hprod_β
-    have hsum_mult : (∑ w : InfinitePlace K, (mult w : ℝ)) = (n : ℝ) := by
-      exact_mod_cast InfinitePlace.sum_mult_eq (K := K)
-    calc
-      (∑ w : InfinitePlace K,
-          (mult w : ℝ) * (Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)))
-        = (∑ w : InfinitePlace K, (mult w : ℝ) * Real.log (w (β : K))) -
-            (∑ w : InfinitePlace K, (mult w : ℝ)) * ((1 / (n : ℝ)) * Real.log (N₀ : ℝ)) := by
-          rw [Finset.sum_mul]
-          rw [← Finset.sum_sub_distrib]
-          refine Finset.sum_congr rfl fun w _ => by ring
-      _ = Real.log (N₀ : ℝ) - (n : ℝ) * ((1 / (n : ℝ)) * Real.log (N₀ : ℝ)) := by
-          rw [← hlog_prod, hprod_β, hsum_mult]
-      _ = 0 := by field_simp [hnR_pos.ne']; ring
-  have hplace_all : ∀ w : InfinitePlace K,
-      |Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)| ≤
-        ((Fintype.card (InfinitePlace K) : ℝ) + 1) * R₀ := by
-    intro w
-    have hmult_ge1 : (1 : ℝ) ≤ (mult w : ℝ) := by
-      have : 1 ≤ mult w := by rw [InfinitePlace.mult]; split_ifs <;> omega
-      exact_mod_cast this
-    suffices hmult_bound :
-        |(mult w : ℝ) * (Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ))| ≤
-          ((Fintype.card (InfinitePlace K) : ℝ) + 1) * R₀ by
-      rw [abs_mul, abs_of_pos (lt_of_lt_of_le zero_lt_one hmult_ge1)] at hmult_bound
-      calc
-        |Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)|
-          ≤ (mult w : ℝ) * |Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)| :=
-            le_mul_of_one_le_left (abs_nonneg _) hmult_ge1
-        _ ≤ ((Fintype.card (InfinitePlace K) : ℝ) + 1) * R₀ := hmult_bound
-    by_cases hw : w = w₀
-    · rw [hw]
-      have hsplit := Fintype.sum_eq_add_sum_subtype_ne
-        (fun v : InfinitePlace K =>
-          (mult v : ℝ) * (Real.log (v (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ))) w₀
-      rw [hsum_zero] at hsplit
-      have hw0_eq :
-          (mult w₀ : ℝ) * (Real.log (w₀ (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)) =
-            - ∑ v : {v : InfinitePlace K // v ≠ w₀},
-                (mult v.val : ℝ) * (Real.log (v.val (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ)) := by
-        linarith
-      rw [hw0_eq, abs_neg]
-      calc
-        |∑ v : {v : InfinitePlace K // v ≠ w₀},
-            (mult v.val : ℝ) * (Real.log (v.val (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ))|
-          ≤ ∑ v : {v : InfinitePlace K // v ≠ w₀},
-              |(mult v.val : ℝ) * (Real.log (v.val (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ))| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _v : {v : InfinitePlace K // v ≠ w₀}, R₀ :=
-            Finset.sum_le_sum fun v _ => hplace_not_w₀ v.val v.property
-        _ = (Fintype.card {v : InfinitePlace K // v ≠ w₀} : ℝ) * R₀ := by simp
-        _ ≤ ((Fintype.card (InfinitePlace K) : ℝ) + 1) * R₀ := by
-            have hcard_le : (Fintype.card {v : InfinitePlace K // v ≠ w₀} : ℝ) ≤
-                (Fintype.card (InfinitePlace K) : ℝ) + 1 := by
-              have : Fintype.card {v : InfinitePlace K // v ≠ w₀} ≤ Fintype.card (InfinitePlace K) :=
-                Fintype.card_subtype_le _
-              exact_mod_cast this.trans (Nat.le_succ _)
-            exact mul_le_mul_of_nonneg_right hcard_le hR₀_nn
-    · calc
-        |(mult w : ℝ) * (Real.log (w (β : K)) - (1 / (n : ℝ)) * Real.log (N₀ : ℝ))|
-          ≤ R₀ := hplace_not_w₀ w hw
-        _ = 1 * R₀ := (one_mul R₀).symm
-        _ ≤ ((Fintype.card (InfinitePlace K) : ℝ) + 1) * R₀ :=
-            mul_le_mul_of_nonneg_right
-              (by linarith [Nat.cast_nonneg (α := ℝ) (Fintype.card (InfinitePlace K))]) hR₀_nn
-  have hemb_bound : ∀ φ : (K →+* ℂ),
-      ‖φ (β : K)‖ ≤ M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ)) := by
-    intro φ
-    let w : InfinitePlace K := InfinitePlace.mk φ
-    have hw_val : w (β : K) = ‖φ (β : K)‖ := InfinitePlace.apply φ (β : K)
-    have hw_pos : 0 < w (β : K) := InfinitePlace.pos_iff.mpr hβK_ne
-    have hlog_le : Real.log (w (β : K)) ≤
-        ((Fintype.card (InfinitePlace K) : ℝ) + 1) * R₀ + (1 / (n : ℝ)) * Real.log (N₀ : ℝ) := by
-      have := (abs_le.mp (hplace_all w)).2
-      linarith
-    have hexp_le := Real.exp_le_exp.mpr hlog_le
-    rw [Real.exp_log hw_pos, Real.exp_add, mul_comm (1 / (n : ℝ)), ← Real.rpow_def_of_pos hN₀_pos]
-      at hexp_le
-    rwa [← hw_val]
+  have hnR_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr Module.finrank_pos
+  obtain ⟨C, _, hbal⟩ :=
+    TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.exists_balanced_generator K
+  let C_coord : ℝ :=
+    TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.widthCoordCost K
+  refine ⟨max 1 (Real.exp (C + C_coord)), le_max_left _ _, fun β₀ hβ₀ => ?_⟩
+  let I : Ideal (𝓞 K) := Ideal.span ({β₀} : Set (𝓞 K))
+  have hN_pos : (0 : ℝ) < (Ideal.absNorm I : ℝ) := by
+    have hne : Ideal.absNorm I ≠ 0 := by
+      rw [show I = Ideal.span {β₀} from rfl, Ideal.absNorm_span_singleton]
+      exact Int.natAbs_ne_zero.mpr (Algebra.norm_ne_zero_iff.mpr hβ₀)
+    exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero hne)
+  let h : ℝ := Real.log (Ideal.absNorm I : ℝ) / (n : ℝ)
+  have hnorm_eq : (Ideal.absNorm I : ℝ) = Real.exp ((n : ℝ) * h) := by
+    dsimp [h]
+    rw [mul_div_cancel₀ _ hnR_pos.ne', Real.exp_log hN_pos]
+  obtain ⟨y, hy_span, hy_bound⟩ := hbal I h ⟨β₀, rfl⟩ hnorm_eq
+  obtain ⟨u, hu⟩ := Ideal.span_singleton_eq_span_singleton.mp hy_span.symm
+  have hu_eq : (u : 𝓞 K) * β₀ = y := by rw [mul_comm]; exact hu
+  have hy_width :
+      TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.WidthLE y (h + C) :=
+    fun σ => (hy_bound σ).2
   refine ⟨u, fun i => ?_⟩
-  have hdiscr_ge1 : (1 : ℝ) ≤ |(NumberField.discr K : ℝ)| := by
-    have hne : NumberField.discr K ≠ 0 := NumberField.discr_ne_zero K
-    have h1 : (1 : ℤ) ≤ |NumberField.discr K| := Int.one_le_abs hne
-    exact_mod_cast h1
-  have hdiscr_repr := congrArg (Int.cast : ℤ → ℝ) (discr_mul_intBasisFin_repr β i)
-  push_cast at hdiscr_repr
-  have habs_repr :
-      |(b.repr β i : ℝ)| ≤
-        ∑ j : Fin n, |(M_tr.adjugate i j : ℝ)| * |(Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ)| := by
-    calc
-      |(b.repr β i : ℝ)|
-        ≤ |(NumberField.discr K : ℝ)| * |(b.repr β i : ℝ)| :=
-          le_mul_of_one_le_left (abs_nonneg _) hdiscr_ge1
-      _ = |(NumberField.discr K : ℝ) * (b.repr β i : ℝ)| := (abs_mul _ _).symm
-      _ = |∑ j : Fin n, (M_tr.adjugate i j : ℝ) * (Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ)| := by
-          rw [hdiscr_repr]
-      _ ≤ ∑ j : Fin n, |(M_tr.adjugate i j : ℝ)| * |(Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ)| := by
-          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-          rw [abs_mul]
-  have htr_bound : ∀ j : Fin n,
-      |(Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ)| ≤
-        (1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖) * (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ))) := by
-    intro j
-    have htrC : ((Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ) : ℂ) =
-        ∑ φ : (K →+* ℂ), φ (β : K) * φ (b j : K) := by
-      have hQ : (Algebra.trace ℤ (𝓞 K) (β * b j) : ℚ) = Algebra.trace ℚ K ((β * b j : 𝓞 K) : K) :=
-        Algebra.coe_trace_int (β * b j)
-      have hC := trace_eq_sum_embeddings ℂ (K := ℚ) (L := K) (x := ((β * b j : 𝓞 K) : K))
-      let hEquiv : (K →ₐ[ℚ] ℂ) ≃ (K →+* ℂ) :=
-        { toFun := AlgHom.toRingHom
-          invFun := fun f => f.toRatAlgHom
-          left_inv := fun f => by ext; rfl
-          right_inv := fun f => by ext; rfl }
-      calc
-        ((Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ) : ℂ)
-          = algebraMap ℚ ℂ (Algebra.trace ℚ K ((β * b j : 𝓞 K) : K)) := by
-            rw [← hQ]; simp
-        _ = ∑ σ : (K →ₐ[ℚ] ℂ), σ ((β * b j : 𝓞 K) : K) := hC
-        _ = ∑ φ : (K →+* ℂ), φ ((β * b j : 𝓞 K) : K) :=
-            Equiv.sum_comp hEquiv (fun φ : (K →+* ℂ) => φ ((β * b j : 𝓞 K) : K))
-        _ = ∑ φ : (K →+* ℂ), φ (β : K) * φ (b j : K) := by
-            refine Finset.sum_congr rfl fun φ _ => ?_
-            simp [RingOfIntegers.coe_eq_algebraMap]
-    have hnormC : |(Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ)| =
-        ‖∑ φ : (K →+* ℂ), φ (β : K) * φ (b j : K)‖ := by
-      rw [← htrC, Complex.norm_real, Real.norm_eq_abs]
-    rw [hnormC]
-    calc
-      ‖∑ φ : (K →+* ℂ), φ (β : K) * φ (b j : K)‖
-        ≤ ∑ φ : (K →+* ℂ), ‖φ (β : K) * φ (b j : K)‖ := norm_sum_le _ _
-      _ ≤ ∑ φ : (K →+* ℂ), (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ))) * ‖φ (b j : K)‖ := by
-          refine Finset.sum_le_sum fun φ _ => ?_
-          rw [norm_mul]
-          exact mul_le_mul_of_nonneg_right (hemb_bound φ) (norm_nonneg _)
-      _ = (∑ φ : (K →+* ℂ), ‖φ (b j : K)‖) * (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ))) := by
-          rw [← Finset.mul_sum, mul_comm]
-      _ ≤ (1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖) * (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ))) := by
-          refine mul_le_mul_of_nonneg_right (by linarith) ?_
-          exact mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hN₀_pos.le _)
+  let e : Module.Free.ChooseBasisIndex ℤ (𝓞 K) ≃ Fin (Module.finrank ℚ K) :=
+    Fintype.equivFinOfCardEq <| by
+      rw [← Module.finrank_eq_card_chooseBasisIndex, RingOfIntegers.rank]
+  have hrepr : (intBasisFin K).repr ((u : 𝓞 K) * β₀) i =
+      (RingOfIntegers.basis K).repr y (e.symm i) := by
+    simp [hu_eq, intBasisFin, e]
+  rw [hrepr]
   calc
-    |(b.repr β i : ℝ)|
-      ≤ ∑ j : Fin n, |(M_tr.adjugate i j : ℝ)| * |(Algebra.trace ℤ (𝓞 K) (β * b j) : ℝ)| :=
-        habs_repr
-    _ ≤ ∑ j : Fin n, |(M_tr.adjugate i j : ℝ)| *
-          ((1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖) * (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ)))) :=
-        Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (htr_bound j) (abs_nonneg _)
-    _ ≤ C_tr * (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ))) := by
-        have hrow_le :
-            (∑ j : Fin n, |(M_tr.adjugate i j : ℝ)| * (1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖)) ≤ C_tr :=
-          Finset.single_le_sum
-            (f := fun i' : Fin n =>
-              ∑ j : Fin n, |(M_tr.adjugate i' j : ℝ)| * (1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖))
-            (fun i' _ => Finset.sum_nonneg fun j _ =>
-              mul_nonneg (abs_nonneg _)
-                (add_nonneg zero_le_one (Finset.sum_nonneg fun _ _ => norm_nonneg _)))
-            (Finset.mem_univ i)
-        calc
-          (∑ j : Fin n, |(M_tr.adjugate i j : ℝ)| *
-              ((1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖) * (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ)))))
-            = (∑ j : Fin n, |(M_tr.adjugate i j : ℝ)| * (1 + ∑ φ : (K →+* ℂ), ‖φ (b j : K)‖)) *
-                (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ))) := by
-              rw [Finset.sum_mul]
-              refine Finset.sum_congr rfl fun j _ => by ring
-          _ ≤ C_tr * (M_exp * (N₀ : ℝ) ^ (1 / (n : ℝ))) :=
-              mul_le_mul_of_nonneg_right hrow_le
-                (mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hN₀_pos.le _))
-    _ ≤ C_bal * (N₀ : ℝ) ^ (1 / (n : ℝ)) := by
-        have hN_ge1 : (1 : ℝ) ≤ (N₀ : ℝ) ^ (1 / (n : ℝ)) := by
-          have h1 : (1 : ℝ) ≤ (N₀ : ℝ) := by
-            have : 1 ≤ N₀ := Nat.one_le_iff_ne_zero.mpr (by
-              have : (0 : ℝ) < (N₀ : ℝ) := hN₀_pos
-              exact_mod_cast this.ne')
-            exact_mod_cast this
-          exact Real.one_le_rpow h1 (by positivity)
-        dsimp [C_bal]
-        nlinarith
-
+    |((RingOfIntegers.basis K).repr y (e.symm i) : ℝ)|
+        ≤ Real.exp (h + C + C_coord) := hy_width.coord (e.symm i)
+    _ = Real.exp (C + C_coord) * Real.exp h := by rw [← Real.exp_add]; ring_nf
+    _ = Real.exp (C + C_coord) * ((Ideal.absNorm I : ℝ) ^ (1 / (n : ℝ))) := by
+        rw [Real.rpow_def_of_pos hN_pos]
+        congr 2
+        dsimp [h]
+        ring
+    _ ≤ max 1 (Real.exp (C + C_coord)) * ((Ideal.absNorm I : ℝ) ^ (1 / (n : ℝ))) :=
+        mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hN_pos.le _)
 
 /-! ## Section 3: Degree-1 Quotient Characters, Dual-Trace Spacing, and Wilson's Bound -/
 

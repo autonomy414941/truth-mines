@@ -9,11 +9,14 @@ prime bounds, and the Weinberger–Lenstra classification and positive lower-den
 for unit-surjective primes (Weinberger 1973; Lenstra 1977).
 
 > **Provenance note on ERH usage:** `Defs.lean`, `MotzkinFiltration.lean`, `UniverseTransfer.lean`,
-> `ImaginaryQuadratic.lean`, `LargeSieve.lean`, and `HarperCriterion.lean` are completely
-> independent of `ExtendedRiemannHypothesis`. `UniformDegreeOnePrimeBound.lean`,
-> `KummerDensity.lean`, `KummerSynthesis.lean`, and the infinite-unit / complete classification
-> theorems in `Main.lean` derive their Dedekind-zeta zero-free half-plane `Re s > 1 / 2` from the
-> adapted upstream theorem `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.dedekindZeta_criticalLine`
+> `ImaginaryQuadratic.lean`, `LargeSieve.lean` (using only the ERH-independent helpers
+> `Primes/Digit/{Balance,Coord}.lean`), and `HarperCriterion.lean` have no dependency on
+> `dedekindZeta_criticalLine`. `KummerDensity.lean`'s Range 1 Chebotarev lower bound uses
+> `ExtendedRiemannHypothesis.Primes.{frobAnalytic, chebotarev}` (`openai/math` commit `0a7d702b`).
+> `UniformDegreeOnePrimeBound.lean`—and via it `KummerSynthesis.lean` and the infinite-unit /
+> complete classification theorems in `Main.lean`—derives its Dedekind-zeta zero-free half-plane
+> `Re s > 1 / 2` from the adapted upstream theorem
+> `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.dedekindZeta_criticalLine`
 > (`openai/math` commit `0a7d702b`), matching the classical GRH/ERH theorems of Weinberger (1973)
 > and Lenstra (1977).
 
@@ -28,8 +31,8 @@ for unit-surjective primes (Weinberger 1973; Lenstra 1977).
 | [LargeSieve.lean](LargeSieve.lean) | None | Multidimensional discrete-grid torus large sieve (`torus_large_sieve`, distinct from the 1D `Analytic/LargeSieve/`), Dirichlet unit-lattice generator balancing (`exists_unit_balanced_generator`), and Wilson's missing-residue large-sieve bound for degree-one prime ideals of `𝓞 K` (`wilson_degree_one_missing_classes_sum_le`, Harper 2004, Prop. 9 & Cor. 9.1) |
 | [HarperCriterion.lean](HarperCriterion.lean) | None | Harper's Euclidean criterion (`harper_murty_criterion`, Harper 2004, Theorem 1 & Lemma 2): a PID `𝓞 K` with `Infinite (𝓞 K)ˣ` and at least `c * x / (Real.log x) ^ 2` unit-surjective primes of norm `≤ x` is Euclidean, proved via stage-weighted Motzkin induction, Gupta–Murty's `t = 1` bound, Wilson's large sieve, and ray-class prime density |
 | [UniformDegreeOnePrimeBound.lean](UniformDegreeOnePrimeBound.lean) | Via `ExtendedRiemannHypothesis.Main` | Field-uniform Lagarias–Odlyzko-type ERH upper bound on degree-one primes (`degreeOne_prime_log_sum_le_of_erh`, `degreeOne_primes_count_le_of_erh`) with explicit dependence on `[F : ℚ]` and $\log\lvert\operatorname{disc}(F)\rvert$, proved via adelic functional-equation multiplier, Hadamard three-lines convexity, Borel–Carathéodory log-derivative bounds, and shifted Gaussian contour integration |
-| [KummerDensity.lean](KummerDensity.lean) | Via `ExtendedRiemannHypothesis.Main` | Primitive fundamental unit extraction, sharp Kummer discriminant bounds (`kummerStep_finrank_and_discr`), cutoff-independent Kummer non-splitting Frobenius proportion (`kummer_nonsplitting_proportion_ge`), and Range 1 Chebotarev lower bound (`range1_chebotarev_lower_bound`) |
-| [KummerSynthesis.lean](KummerSynthesis.lean) | Via `ExtendedRiemannHypothesis.Main` | Four-range Lagrange dichotomy, Range 2 uniform ERH Kummer-step bound, Range 3 Selberg linear-forms sieve (`Sieve.SelbergLinearForms`) + Chebyshev bound, Range 4 Gupta–Murty small-image bound, and universe transfer (`numberField_artin_primitive_root_density_proved`) |
+| [KummerDensity.lean](KummerDensity.lean) | Range 1 via `ExtendedRiemannHypothesis.Primes.{frobAnalytic, chebotarev}` | Primitive fundamental unit extraction, sharp Kummer discriminant bounds (`kummerStep_finrank_and_discr`), cutoff-independent Kummer non-splitting Frobenius proportion (`kummer_nonsplitting_proportion_ge`), and Range 1 Chebotarev lower bound (`range1_chebotarev_lower_bound`) |
+| [KummerSynthesis.lean](KummerSynthesis.lean) | Via `UniformDegreeOnePrimeBound` & `KummerDensity` | Four-range Lagrange dichotomy, Range 2 uniform ERH Kummer-step bound, Range 3 Selberg linear-forms sieve (`Sieve.SelbergLinearForms`) + Chebyshev bound, Range 4 Gupta–Murty small-image bound, and universe transfer (`numberField_artin_primitive_root_density_proved`) |
 | [Main.lean](Main.lean) | Infinite-unit & combined theorems via `KummerSynthesis` (`exists_euclideanDomain_of_not_infinite_units_iff` is ERH-independent) | Assembled entry points: `numberField_artin_primitive_root_density` (Lenstra 1977, Thms. 3.1 & 4.6, Cor. 4.8), `infinite_primes_surjective_units` (Lenstra 1977; Murty–Petersen 2013, Conj. 1.2), `weinberger_euclidean_conjecture` / `weinberger_isEuclideanDomain_iff` (Weinberger 1973; Lenstra 1977, Thm. 9.1), `exists_euclideanDomain_of_not_infinite_units_iff` (ERH-independent), and `exists_euclideanDomain_ringOfIntegers_iff` / `isEuclideanDomain_ringOfIntegers_iff` |
 
 ## Standard Literature References

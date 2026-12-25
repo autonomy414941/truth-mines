@@ -73,17 +73,6 @@ def stageTwoPrimes (K : Type*) [Field K] [NumberField K] : Set (HeightOneSpectru
   {𝔭 : HeightOneSpectrum (𝓞 K) |
     ∀ a : 𝓞 K, ∃ r ∈ stageOneGenerators K, r - a ∈ 𝔭.asIdeal}
 
-private lemma span_singleton_unit_mul {R : Type*} [CommRing R] (u : Rˣ) (x : R) :
-    Ideal.span ({(u : R) * x} : Set R) = Ideal.span ({x} : Set R) := by
-  apply le_antisymm
-  · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
-    exact ⟨(u : R), mul_comm _ _⟩
-  · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_span_singleton]
-    refine ⟨(↑(u⁻¹) : R), ?_⟩
-    calc
-      x = ((u : R) * (↑(u⁻¹) : R)) * x := by rw [Units.mul_inv, one_mul]
-      _ = ((u : R) * x) * (↑(u⁻¹) : R) := by ring
-
 /-- Multiplication by any unit `u : (𝓞 K)ˣ` preserves `stageOneGenerators K`. -/
 private lemma stageOneGenerators_mul_unit {K : Type*} [Field K] [NumberField K]
     (u : (𝓞 K)ˣ) {x : 𝓞 K} (hx : x ∈ stageOneGenerators K) :
@@ -91,7 +80,7 @@ private lemma stageOneGenerators_mul_unit {K : Type*} [Field K] [NumberField K]
   rcases hx with rfl | hu | ⟨𝔭, hsurj, hspan⟩
   · exact Or.inl (mul_zero _)
   · exact Or.inr (Or.inl (u.isUnit.mul hu))
-  · exact Or.inr (Or.inr ⟨𝔭, hsurj, hspan.trans (span_singleton_unit_mul u x).symm⟩)
+  · exact Or.inr (Or.inr ⟨𝔭, hsurj, hspan.trans (Ideal.span_singleton_mul_left_unit u.isUnit x).symm⟩)
 
 /-- If `𝔭 ∉ stageTwoPrimes K` and `A ⊆ stageOneGenerators K`, then `A` misses at least
 `Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range` residue classes in `𝓞 K ⧸ 𝔭.asIdeal`. -/
@@ -497,7 +486,7 @@ private lemma card_not_stageTwo_degreeOne_le (K : Type*) [Field K] [NumberField 
       rw [← hspan₀, h0]
       simp
     obtain ⟨u, hu⟩ := hbal β₀ hβ₀_ne
-    refine ⟨(u : 𝓞 K) * β₀, hspan₀.symm.trans (span_singleton_unit_mul u β₀).symm, ?_⟩
+    refine ⟨(u : 𝓞 K) * β₀, hspan₀.symm.trans (Ideal.span_singleton_mul_left_unit u.isUnit β₀).symm, ?_⟩
     intro i
     simpa only [hspan₀] using hu i
   choose genFn hgenFn using hgen_choice
