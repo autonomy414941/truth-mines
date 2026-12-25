@@ -22,7 +22,7 @@ def pullbackNormalLinearSpace (T : Type u) [CommRing T] [Algebra (R ⧸ I) T] :
     pullback (Spec.map (CommRingCat.ofHom (algebraMap (R ⧸ I) T))) (affineNormalProjection I) ≅
       Spec (CommRingCat.of (SymmetricAlgebra T (T ⊗[R ⧸ I] I.Cotangent))) :=
   pullbackSpecIso (R ⧸ I) T (SymmetricAlgebra (R ⧸ I) I.Cotangent) ≪≫
-    Scheme.Spec.mapIso (SymmetricAlgebra.scalarExtensionEquiv (R ⧸ I) T I.Cotangent).symm.toRingEquiv.toCommRingCatIso.op
+    Scheme.Spec.mapIso (TruthMines.Core.Algebra.SymmetricBaseChange.scalarExtensionEquiv (R ⧸ I) T I.Cotangent).symm.toRingEquiv.toCommRingCatIso.op
 
 def normalToAmbient : affineNormalLinearSpace I ⟶ Spec (CommRingCat.of R) :=
   affineNormalProjection I ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))

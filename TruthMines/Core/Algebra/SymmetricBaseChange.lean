@@ -10,10 +10,10 @@ public import Mathlib.Algebra.Algebra.Operations
 The algebra comparison is canonical for every module and scalar extension, without a
 basis, flatness or finite generation assumption. -/
 
-open TensorProduct
+open TensorProduct SymmetricAlgebra
 open scoped TensorProduct Pointwise
 @[expose] public noncomputable section
-namespace SymmetricAlgebra
+namespace TruthMines.Core.Algebra.SymmetricBaseChange
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u v w
@@ -114,4 +114,4 @@ theorem scalarExtensionEquiv_gradedPiece (n : ℕ) :
     _ = _ := congrArg (fun p : Submodule S A ↦ p^n) (scalarExtensionEquiv_linearRange R S M)
 
 
-end SymmetricAlgebra
+end TruthMines.Core.Algebra.SymmetricBaseChange
