@@ -152,46 +152,6 @@ theorem northcott_card_residueField_adicCompletionIntegers
     simpa only [card_residueField_adicCompletionIntegers_eq_absNorm] using
       Ring.HasFiniteQuotients.finite_absNorm_heightOneSpectrum_le (S := 𝓞 K) B
 
-/-- Over `ℚ`, every `v : HeightOneSpectrum (𝓞 ℚ)` has prime absolute ideal norm. -/
-theorem prime_absNorm_heightOneSpectrum_rat (v : HeightOneSpectrum (𝓞 ℚ)) :
-    v.asIdeal.absNorm.Prime := by
-  have _ : v.asIdeal.IsMaximal := v.isMaximal
-  obtain ⟨p, k, hk_pos, hp_mem, hp_prime, hnorm⟩ :=
-    Ideal.exists_prime_and_absNorm_eq_pow v.asIdeal
-  have hle : Ideal.span {(p : 𝓞 ℚ)} ≤ v.asIdeal :=
-    (Ideal.span_singleton_le_iff_mem v.asIdeal).mpr hp_mem
-  have hdvd : v.asIdeal.absNorm ∣ (Ideal.span {(p : 𝓞 ℚ)}).absNorm :=
-    Ideal.absNorm_dvd_absNorm_of_le hle
-  rw [Ideal.absNorm_span_natCast, RingOfIntegers.rank, Module.finrank_self, pow_one, hnorm] at hdvd
-  have hk1 : k = 1 := by
-    rcases (Nat.dvd_prime hp_prime).mp hdvd with h_one | h_eq
-    · exfalso
-      exact (ne_of_gt (one_lt_pow₀ hp_prime.one_lt hk_pos.ne')) h_one
-    · exact Nat.pow_right_injective hp_prime.one_lt (h_eq.trans (pow_one p).symm)
-  simpa [hnorm, hk1] using hp_prime
-
-/-- Over `ℚ`, `v ↦ v.asIdeal.absNorm` on `HeightOneSpectrum (𝓞 ℚ)` is injective. -/
-theorem absNorm_heightOneSpectrum_rat_injective :
-    Function.Injective (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ v.asIdeal.absNorm) := by
-  intro v₁ v₂ hEq
-  dsimp only at hEq
-  have hp₁ : v₁.asIdeal.absNorm.Prime := prime_absNorm_heightOneSpectrum_rat v₁
-  have hp₂ : v₂.asIdeal.absNorm.Prime := prime_absNorm_heightOneSpectrum_rat v₂
-  have hcomap₁ := Ideal.span_singleton_absNorm hp₁
-  have hcomap₂ := Ideal.span_singleton_absNorm hp₂
-  rw [hEq] at hcomap₁
-  have hcomap_eq :
-      v₁.asIdeal.comap (algebraMap ℤ (𝓞 ℚ)) = v₂.asIdeal.comap (algebraMap ℤ (𝓞 ℚ)) :=
-    hcomap₁.symm.trans hcomap₂
-  have hsurj : Function.Surjective (algebraMap ℤ (𝓞 ℚ)) := by
-    intro x
-    refine ⟨Rat.ringOfIntegersEquiv x, ?_⟩
-    apply Rat.ringOfIntegersEquiv.injective
-    simp
-  ext x
-  obtain ⟨z, rfl⟩ := hsurj x
-  exact Ideal.ext_iff.mp hcomap_eq z
-
 end AdicCompletionResidue
 
 /-! ## Section 2: Local DVR Euler Power-Series Bounds and Hasse-Disk Convergence -/
@@ -736,7 +696,7 @@ theorem numberField_LFunction_prime_pow_eq_prod_pPlaces
     exact hnot (Nat.mem_divisorsAntidiagonal.mpr ⟨mul_one (ℓ ^ k), (pow_pos hℓ.out.pos k).ne'⟩)
 
 /-- `(ArithmeticFunction.zeta ^ 2) n = n.divisors.card` for all `n : ℕ`. -/
-theorem zeta_sq_apply (n : ℕ) :
+private theorem zeta_sq_apply (n : ℕ) :
     (ArithmeticFunction.zeta ^ 2) n = n.divisors.card := by
   rw [sq, ArithmeticFunction.mul_zeta_apply]
   by_cases hn : n = 0

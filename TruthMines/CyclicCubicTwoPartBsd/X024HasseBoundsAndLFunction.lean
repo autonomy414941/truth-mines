@@ -11,6 +11,7 @@ public import Mathlib.NumberTheory.LSeries.Convolution
 public import Mathlib.NumberTheory.LSeries.Deriv
 public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+import TruthMines.Core.NumberTheory.Arith.Place.QBot
 
 /-!
 # Characteristic-Free Hasse Bound, `{3 / 2 < s.re}` Twisted `LSeries` Analyticity, Adic-Completion Euler Factors, and the `X₀(24)^{(q)}` Quadratic-Twist `L`-Function Identity
@@ -75,10 +76,23 @@ alias constantCoeff_localPowerSeries :=
   TruthMines.Core.NumberTheory.EllipticArithmetic.RationalEuler.dvr_constantCoeff_localPowerSeries
 export TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
   (northcott_card_residueField_adicCompletionIntegers
-   prime_absNorm_heightOneSpectrum_rat absNorm_heightOneSpectrum_rat_injective
    constantCoeff_localPolynomial abs_localPowerSeries_coeff_le
    abs_LFunction_le_card_divisors_mul_sqrt abscissaOfAbsConv_LFunction_le
    analyticOnNhd_LSeries)
+
+/-- Over `ℚ`, every `v : HeightOneSpectrum (𝓞 ℚ)` has prime absolute ideal norm. -/
+theorem prime_absNorm_heightOneSpectrum_rat (v : HeightOneSpectrum (𝓞 ℚ)) :
+    v.asIdeal.absNorm.Prime := by
+  rw [TruthMines.Core.NumberTheory.Arith.FinPlace.absNorm_of_rank_one v (Module.finrank_self ℚ)]
+  exact (TruthMines.Core.NumberTheory.Arith.FinPlace.resPrime (K := ℚ) v).property
+
+/-- Over `ℚ`, `v ↦ v.asIdeal.absNorm` on `HeightOneSpectrum (𝓞 ℚ)` is injective. -/
+theorem absNorm_heightOneSpectrum_rat_injective :
+    Function.Injective (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ v.asIdeal.absNorm) := by
+  intro v₁ v₂ hEq
+  apply TruthMines.Core.NumberTheory.Arith.FinPlace.resPrime_injective (K := ℚ) (Module.finrank_self ℚ)
+  apply Subtype.ext
+  simpa [TruthMines.Core.NumberTheory.Arith.FinPlace.absNorm_of_rank_one _ (Module.finrank_self ℚ)] using hEq
 
 section PadicMinimalHelper
 
