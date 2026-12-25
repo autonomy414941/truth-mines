@@ -40,16 +40,21 @@ private theorem away_surjective {s : A} {n : ℕ} (hs : s ∈ 𝒜 n) :
   obtain ⟨a,ha,rfl⟩ := lift_homogeneous f hf hb
   exact ⟨Away.mk 𝒜 hs k a ha,Away.map_mk f s hs k a ha⟩
 
-/-- The closed immersion induced by a surjective graded ring map on projective spectra. -/
-theorem isClosedImmersion_projMap : IsClosedImmersion (Proj.map f (quotient_irrelevant f hf)) := by
-  let g := Proj.map f (quotient_irrelevant f hf)
+omit hf in
+/-- A target-local property of a projective morphism is detected on all its
+ordinary positive-degree affine charts. -/
+theorem of_projMap_charts (hirr : irrelevant ℬ ≤ (irrelevant 𝒜).map f)
+    (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtTarget P]
+    (hchart : ∀ {d : ℕ} (a : A), a ∈ 𝒜 d → 0 < d →
+      P (Spec.map (CommRingCat.ofHom (Away.map f a)))) : P (Proj.map f hirr) := by
+  let g := Proj.map f (hirr)
   let U (t : Σ n : PNat, 𝒜 n) := Proj.basicOpen 𝒜 t.2.val
   have hU : ⨆ t, U t = ⊤ := by
     apply Proj.iSup_basicOpen_eq_top
     apply (toIdeal_irrelevant_le 𝒜).mpr
     intro n hn a ha
     exact Ideal.subset_span ⟨⟨⟨n,hn⟩,a,ha⟩,rfl⟩
-  apply (IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsClosedImmersion) U hU).mpr
+  apply (IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := P) U hU).mpr
   intro t
   let a := t.2.val
   let e := Proj.basicOpenIsoSpec 𝒜 a t.2.property t.1.property
@@ -60,12 +65,16 @@ theorem isClosedImmersion_projMap : IsClosedImmersion (Proj.map f (quotient_irre
     change d.inv ≫ (Proj.basicOpen ℬ (f a)).ι ≫ g =
       Spec.map _ ≫ e.inv ≫ (Proj.basicOpen 𝒜 a).ι
     rw [← Category.assoc]
-    exact Proj.awayι_comp_map f (quotient_irrelevant f hf) t.1.property a t.2.property
-  have : IsClosedImmersion (Spec.map (CommRingCat.ofHom (Away.map f a))) :=
-    IsClosedImmersion.spec_of_surjective _ (away_surjective f hf t.2.property)
-  apply (MorphismProperty.cancel_left_of_respectsIso @IsClosedImmersion d.inv _).mp
+    exact Proj.awayι_comp_map f (hirr) t.1.property a t.2.property
+  apply (MorphismProperty.cancel_left_of_respectsIso P d.inv _).mp
   rw [h]
-  infer_instance
+  exact (MorphismProperty.cancel_right_of_respectsIso P _ e.inv).mpr (hchart t.2.val t.2.property t.1.property)
+
+/-- The closed immersion induced by a surjective graded ring map on projective spectra. -/
+theorem isClosedImmersion_projMap : IsClosedImmersion (Proj.map f (quotient_irrelevant f hf)) := by
+  apply of_projMap_charts f (quotient_irrelevant f hf) @IsClosedImmersion
+  intro d a ha _
+  exact IsClosedImmersion.spec_of_surjective _ (away_surjective f hf ha)
 
 /-- The underlying space is precisely the projective zero set of the kernel. -/
 theorem mem_range_projMap (x : Proj 𝒜) :
