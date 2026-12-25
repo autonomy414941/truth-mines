@@ -132,16 +132,6 @@ private theorem proper_cap_point (f : X ⟶ Y) [IsProper f] (s : Y ⟶ Spec (.of
     push_component_over g (j ≫ s) t _ p dx' hN,map_nsmul,residueDegree_pointClosure_map g H]
   exact dx
 
-/-- Direct image of the fundamental cycle of a reduced point closure. -/
-theorem push_pointBasisOne (f : X ⟶ Y) [IsProper f] (δ : CycleDimensionFunction X)
-    (ε : CycleDimensionFunction Y) (x : X) :
-    nativePushHom f δ.dim ε.dim (pointBasisOne X x) =
-      AlgebraicCycle.mapCoeff f δ.dim ε.dim x • pointBasisOne Y (f x) := by
-  rw [nativePushHom_single,one_mul]
-  change (cycleFiniteEquiv Y).symm _ = _ • (cycleFiniteEquiv Y).symm _
-  rw [← map_nsmul]
-  simp [Finsupp.smul_single]
-
 /-- Stacks Project, Lemma 42.26.4 (over an arbitrary field). For every
 proper map, every invertible sheaf and every integral graded cycle, pushing
 after intersection with the pulled sheaf equals intersecting its push.

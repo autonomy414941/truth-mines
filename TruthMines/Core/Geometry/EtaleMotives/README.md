@@ -270,6 +270,13 @@ have norm equal to the original downstairs function. Thus
 This is the field-base case of the [Stacks Project, Tag 0GU8](https://stacks.math.columbia.edu/tag/0GU8);
 no claim is made for non-quasi-compact schemes or arbitrary dimension-function bases.
 
+### Rational descent for any proper surjection
+
+The [ordinary rational Chow descent theorem](RationalChowDescent.md) proves that
+proper pushforward is onto and identifies its kernel with differences of the
+two proper Čech projections, for Noetherian schemes locally of finite type
+over any field and in every dimension.
+
 ### Proper pushforward and degree
 
 Import [ProperChowPush.lean](ProperChowPush.lean) and open
