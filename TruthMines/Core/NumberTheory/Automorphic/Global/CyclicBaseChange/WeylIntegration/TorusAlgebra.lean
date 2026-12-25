@@ -155,14 +155,16 @@ theorem one_mem_powerChart_target (d : ℕ) (hd : d ≠ 0) :
 include k in
 /-- The degree power map on actual units has a continuous local right
 inverse on an open neighborhood of one. -/
-theorem exists_local_unit_root (d : ℕ) (hd : d ≠ 0) :
-    ∃ U : Set Aˣ, IsOpen U ∧ 1 ∈ U ∧ ∃ r : U → Aˣ,
-      Continuous r ∧ ∀ a : U, r a ^ d = a.val := by
+theorem exists_local_unit_power_chart (d : ℕ) (hd : d ≠ 0) :
+    ∃ S U : Set Aˣ, IsOpen S ∧ IsOpen U ∧ 1 ∈ S ∧ 1 ∈ U ∧ ∃ r : U → Aˣ,
+      Continuous r ∧ (∀ a : U, r a ∈ S ∧ r a ^ d = a.val) ∧
+      (∀ b : Aˣ, b ∈ S → ∃ h : b^d ∈ U, r ⟨b^d,h⟩ = b) := by
   let : CompleteSpace A := FiniteDimensional.complete k A
   let e := powerChart k A d hd
   let S := e.source ∩ {a : A | IsUnit a}
   let W := e '' S
   let U : Set Aˣ := Units.val ⁻¹' W
+  let S' : Set Aˣ := Units.val ⁻¹' S
   have hS : IsOpen S := e.open_source.inter Units.isOpen
   have hW : IsOpen W := e.isOpen_image_of_subset_source hS inter_subset_left
   have hU : IsOpen U := hW.preimage Units.continuous_val
@@ -173,23 +175,35 @@ theorem exists_local_unit_root (d : ℕ) (hd : d ≠ 0) :
     obtain ⟨x,hx,he⟩ := a.prop
     rw [← he]
     exact e.map_source hx.1
-  have hu (a : U) : IsUnit (e.symm a.val.val) := by
+  have hm (a : U) : e.symm a.val.val ∈ S := by
     obtain ⟨x,hx,he⟩ := a.prop
-    rw [← he,e.left_inv hx.1]
-    exact hx.2
+    rwa [← he,e.left_inv hx.1]
+  have hu (a : U) : IsUnit (e.symm a.val.val) := (hm a).2
   let r : U → Aˣ := fun a => (hu a).unit
   have hr (a : U) : (r a).val = e.symm a.val.val := (hu a).unit_spec
-  refine ⟨U,hU,h1,r,?_,?_⟩
+  refine ⟨S',U,hS.preimage Units.continuous_val,hU,
+    ⟨one_mem_powerChart_source k A d hd,isUnit_one⟩,h1,r,?_,?_,?_⟩
   · apply Units.isOpenEmbedding_val.isEmbedding.continuous_iff.mpr
     let z : U → e.target := fun a => ⟨a.val.val,ht a⟩
     have hz : Continuous z := (Units.continuous_val.comp continuous_subtype_val).subtype_mk _
     have hcont := (continuousOn_iff_continuous_domRestrict.mp e.continuousOn_symm).comp hz
     exact hcont.congr (fun a => (hr a).symm)
   · intro a
-    apply Units.ext
-    change (r a).val^d = a.val.val
-    rw [hr,← powerChart_apply k A d hd]
-    exact e.right_inv (ht a)
+    refine ⟨?_,?_⟩
+    · change (r a).val ∈ S
+      rw [hr]
+      exact hm a
+    · apply Units.ext
+      change (r a).val^d = a.val.val
+      rw [hr,← powerChart_apply k A d hd]
+      exact e.right_inv (ht a)
+  · intro b hb
+    have h : b^d ∈ U := ⟨b.val,hb,by change e b.val = b.val^d; rfl⟩
+    refine ⟨h,Units.ext ?_⟩
+    rw [hr]
+    change e.symm (b.val^d) = b.val
+    change e.symm (e b.val) = b.val
+    exact e.left_inv hb.1
 
 end Power
 
