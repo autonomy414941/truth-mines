@@ -555,9 +555,16 @@ This is the classical Hilbert realization underlying Borel–Jacquet,
 invariant quotient-measure construction of Folland, *A Course in Abstract
 Harmonic Analysis*, 2nd ed., §2.6. The closure here is defined from continuous cuspidal functions, not
 identified with an independently defined almost-everywhere kernel. The
-result is not reduction theory, finite
-covolume, discrete spectral decomposition, strong multiplicity one or
-analytic continuation of Rankin–Selberg integrals.
+Hilbert realization does not itself prove discrete spectral decomposition,
+strong multiplicity one or analytic continuation of Rankin–Selberg integrals.
+
+[Global/Reduction/README.md](Global/Reduction/README.md) proves finite
+covolume for the actual rational norm-one adelic GL quotient in every
+rank over every number field, for arbitrary Haar normalization. Its exact
+finite-measure Borel domain and quotient finiteness are the classical
+finite-volume conclusion of Goldfeld–Jacquet, §5, p. 23. The stronger
+finite-intersection theorem for Siegel sets and spectral decomposition
+are not asserted.
 
 ## The finite residue Shintani norm
 
