@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.Probability.FreeProbability.MarchenkoPastur
 public import TruthMines.Core.Probability.FreeProbability.RTransform
 public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.RingTheory.PowerSeries.Catalan
 
 /-! # Free Poisson moment and cumulant identities
 
@@ -77,21 +78,21 @@ theorem mpState_one (r : ℝ) (hr : 0≤r) : mpState r hr 1=1 := by
   have := mpLaw_probability hr
   exact polynomialLawState_one _ _
 
-private def catalanSeries : ℂ⟦X⟧ := PowerSeries.mk (fun n=>(catalan n:ℂ))
+private abbrev complexCatalanSeries : ℂ⟦X⟧ :=
+  PowerSeries.map (Nat.castRingHom ℂ) PowerSeries.catalanSeries
 
-private theorem catalanSeries_quadratic : catalanSeries=1+X*catalanSeries^2 := by
-  ext n
-  cases n with
-  | zero => simp [catalanSeries,PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  | succ n =>
-    rw [map_add,PowerSeries.coeff_succ_X_mul,pow_two,PowerSeries.coeff_mul]
-    simp only [catalanSeries,PowerSeries.coeff_mk,PowerSeries.coeff_one,Nat.succ_ne_zero,
-      ite_false,zero_add]
-    exact_mod_cast catalan_succ' n
+private theorem complexCatalanSeries_quadratic :
+    complexCatalanSeries=1+X*complexCatalanSeries^2 := by
+  have h := congrArg (PowerSeries.map (Nat.castRingHom ℂ)) PowerSeries.catalanSeries_sq_mul_X_add_one
+  rw [map_add,map_mul,map_pow,map_one,PowerSeries.map_X] at h
+  change complexCatalanSeries^2*X+1=complexCatalanSeries at h
+  calc
+    _ = complexCatalanSeries^2*X+1 := h.symm
+    _ = _ := by ring
 
 private theorem semicircle_powerMoments (r : ℝ) :
     powerMoments (semicircleState r) Polynomial.X=
-      PowerSeries.rescale (r:ℂ) (PowerSeries.subst (X^2 : ℂ⟦X⟧) catalanSeries) := by
+      PowerSeries.rescale (r:ℂ) (PowerSeries.subst (X^2 : ℂ⟦X⟧) complexCatalanSeries) := by
   ext n
   rw [PowerSeries.coeff_rescale,PowerSeries.coeff_subst_X_pow (by decide : (2:ℕ)≠0),
     powerMoments_coeff,semicircleState,polynomialLawState_X_pow]
@@ -99,7 +100,7 @@ private theorem semicircle_powerMoments (r : ℝ) :
   · have he : n=2*k := by omega
     rw [he,ite_eq_left (dvd_mul_right 2 k),Nat.mul_div_cancel_left _ (by decide : 0<2),
       semicircleLaw_even_moment]
-    simp [catalanSeries]
+    simp [complexCatalanSeries]
     ring
   · have he : n=2*k+1 := by omega
     rw [he,ite_eq_right (show ¬2∣2*k+1 by omega),semicircleLaw_odd_moment]
@@ -110,7 +111,7 @@ theorem semicircle_moment_quadratic (r : ℝ) :
     G=1+PowerSeries.C ((r:ℂ)^2)*X^2*G^2 := by
   dsimp
   let hX := PowerSeries.HasSubst.X_pow (R:=ℂ) (by decide : (2:ℕ)≠0)
-  have h := congrArg (PowerSeries.substAlgHom hX) catalanSeries_quadratic
+  have h := congrArg (PowerSeries.substAlgHom hX) complexCatalanSeries_quadratic
   simp only [map_add,map_one,map_mul,map_pow,PowerSeries.coe_substAlgHom,PowerSeries.subst_X hX] at h
   have h' := congrArg (PowerSeries.rescale (r:ℂ)) h
   rw [map_add,map_one,map_mul,map_pow,map_pow,PowerSeries.rescale_X,← semicircle_powerMoments] at h'

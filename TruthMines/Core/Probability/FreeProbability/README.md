@@ -307,8 +307,8 @@ Definition 2.11 and the free Poisson examples.
   of rate $r^2$ for $r\ge0$. Its continuous component is the probability
   semicircle measure of variance $r^2$, translated by $1+r^2$ and
   reweighted by $r^2/x$ (`mpContinuous_shifted_density`). The atom has
-  mass $\max(1-r^2,0)$ at zero. The weighted circle representation has
-  a continuous extension at $r=1$; Haar Fourier orthogonality with a
+  mass $\max(1-r^2,0)$ at zero. At $r=1$ the weighted representation has
+  a continuous extension in the circle variable (not in the rate parameter); Haar Fourier orthogonality with a
   uniformly bounded geometric remainder gives its exact mass
   $\min(r^2,1)$. `mpLaw_probability`, `mpLaw_zero_atom` and
   `mpLaw_supported` prove normalization, the precise atom and compact

@@ -306,16 +306,6 @@ theorem mpLaw_supported {r : ℝ} (hr : 0≤r) :
   · apply Measure.ae_smul_measure
     simp [ae_dirac_eq]
 
-private theorem un1_entry_inj : Function.Injective un1Entry := by
-  intro u v h
-  apply Subtype.ext
-  ext i j
-  have hi : i=0 := Subsingleton.elim _ _
-  have hj : j=0 := Subsingleton.elim _ _
-  subst i
-  subst j
-  exact h
-
 theorem shiftedCircle_zero_null (μ : Measure (UN 1)) [NullSingletonClass μ]
     {r : ℝ} (hr : 0≤r) : μ (shiftedCircle r ⁻¹' ({0}:Set ℝ))=0 := by
   by_cases h : r=1
@@ -333,7 +323,7 @@ theorem shiftedCircle_zero_null (μ : Measure (UN 1)) [NullSingletonClass μ]
           rw [un1Entry_norm,one_pow,Complex.normSq_apply,hre u hu] at hnorm
           nlinarith
         apply Set.mem_singleton_iff.mpr
-        apply un1_entry_inj
+        apply un1Entry_injective
         apply Complex.ext
         · rw [hre v hv',hre v0 hv0]
         · rw [him v hv',him v0 hv0]
