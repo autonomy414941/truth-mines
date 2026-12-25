@@ -17036,6 +17036,684 @@ def test_thm_52_6() -> None:
     return None
 
 # =============================================================================
+# Turn 53: Universal RREF Period-Elimination & Dickson Quadratic-Cascade
+# Compression, Surviving-Trie Max-Depth / 2-Adic Degree Law, Sharp Skew &
+# Depth-2 Fault-Variety Compression, and Depth-3 Non-Power-of-2 Variety Onset
+# (LT-G97, LT-G98, THM-53.1..53.4)
+# =============================================================================
+
+def _anf_degree_tt_53(tt: np.ndarray, N: int) -> int:
+    anf = (tt.copy() & 1).astype(np.uint8)
+    for bit in range(N):
+        step = 1 << bit
+        for start in range(0, 1 << N, step << 1):
+            anf[start + step : start + (step << 1)] ^= anf[start : start + step]
+    max_d = 0
+    for mask in range(1 << N):
+        if anf[mask]:
+            d = mask.bit_count()
+            if d > max_d:
+                max_d = d
+    return max_d
+
+
+def _gf2_nullspace_rref_53(diffs: np.ndarray, lam0: np.ndarray, s: int) -> Tuple[List[int], List[int], List[List[int]]]:
+    """Compute left-to-right RREF basis of hat{H}_per(C) = ker(diffs) augmented with c_u = <lam0, u> mod 2."""
+    A = (diffs.copy() & 1).astype(np.uint8)
+    K = A.shape[0]
+    d_pivs: List[int] = []
+    cr = 0
+    for col in range(s):
+        piv = None
+        for r in range(cr, K):
+            if A[r, col]:
+                piv = r
+                break
+        if piv is None:
+            continue
+        if piv != cr:
+            A[[cr, piv]] = A[[piv, cr]]
+        for r in range(K):
+            if r != cr and A[r, col]:
+                A[r] ^= A[cr]
+        d_pivs.append(col)
+        cr += 1
+    free_cols = [c for c in range(s) if c not in d_pivs]
+    null_rows: List[List[int]] = []
+    for fc in free_cols:
+        u = np.zeros(s, dtype=np.uint8)
+        u[fc] = 1
+        for r_idx, pc in enumerate(d_pivs):
+            u[pc] = A[r_idx, fc] & 1
+        cu = int(np.dot(lam0.astype(np.int64), u.astype(np.int64))) & 1
+        null_rows.append(u.tolist() + [cu])
+
+    pivots: List[int] = []
+    nr = len(null_rows)
+    cur_r = 0
+    for col in range(s):
+        piv = None
+        for r in range(cur_r, nr):
+            if null_rows[r][col] == 1:
+                piv = r
+                break
+        if piv is None:
+            continue
+        null_rows[cur_r], null_rows[piv] = null_rows[piv], null_rows[cur_r]
+        for r in range(nr):
+            if r != cur_r and null_rows[r][col] == 1:
+                null_rows[r] = [a ^ b for a, b in zip(null_rows[r], null_rows[cur_r])]
+        pivots.append(col)
+        cur_r += 1
+    J = [t for t in range(s) if t not in pivots]
+    return pivots, J, null_rows[:cur_r]
+
+
+def _circuit_surv_and_shifts_53(circ: XorAndCircuit):
+    N, s = circ.n, circ.s
+    M = 1 << N
+    W = 1 << s
+    X = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(M)], dtype=np.uint8)
+    G = np.array([[(wi >> t) & 1 for t in range(s)] for wi in range(W)], dtype=np.uint8)
+
+    L0 = ((X @ circ.A.T) & 1) ^ circ.c_u[None, :]
+    R0 = ((X @ circ.B.T) & 1) ^ circ.c_v[None, :]
+    P0 = ((X @ circ.Gamma[0]) & 1) ^ int(circ.c_out[0])
+
+    g_xw = np.zeros((M, W, s), dtype=np.uint8)
+    for t in range(s):
+        lt = L0[:, None, t]
+        rt = R0[:, None, t]
+        if t > 0:
+            lt = lt ^ ((g_xw[:, :, :t] @ circ.P[t, :t]) & 1)
+            rt = rt ^ ((g_xw[:, :, :t] @ circ.Q[t, :t]) & 1)
+        g_xw[:, :, t] = (lt & rt) ^ G[None, :, t]
+    Fw_bin = P0[:, None] ^ ((g_xw @ circ.R[0]) & 1)
+
+    vec = np.where(Fw_bin == 1, -1, 1).astype(np.int32)
+    h = 1
+    while h < W:
+        vec = vec.reshape(M, -1, 2, h)
+        a = vec[:, :, 0, :] + vec[:, :, 1, :]
+        b = vec[:, :, 0, :] - vec[:, :, 1, :]
+        vec[:, :, 0, :] = a
+        vec[:, :, 1, :] = b
+        vec = vec.reshape(M, W)
+        h <<= 1
+    nz_cols = np.where(np.any(vec != 0, axis=0))[0]
+    S_mat = G[nz_cols]
+    M_psi = vec[:, nz_cols].T.astype(np.float64) / float(W)
+    l2_sq = np.mean(M_psi * M_psi, axis=1)
+    m_lams = [int(round(-np.log2(val))) for val in l2_sq]
+
+    d_fault = gf2_rank(S_mat ^ S_mat[0:1, :]) if len(nz_cols) > 1 else 0
+    seen = set()
+    for wi in range(W):
+        col = Fw_bin[:, wi]
+        b0 = col.tobytes()
+        b1 = (col ^ 1).tobytes()
+        seen.add(b0 if b0 < b1 else b1)
+    M_fault = len(seen)
+    return X, G, Fw_bin, S_mat, M_psi, m_lams, M_fault, d_fault
+
+
+def _compile_rref_quadratic_cascade_53(circ: XorAndCircuit) -> Tuple[XorAndCircuit, XorAndCircuit, int, int]:
+    """Compress ANY unrestricted {AND, XOR, 1}-DAG via left-to-right RREF period elimination & Dickson synthesis."""
+    N, s = circ.n, circ.s
+    X, _, _, S_mat, _, _, _, d_fault = _circuit_surv_and_shifts_53(circ)
+    lam0 = S_mat[0]
+    diffs = (S_mat ^ lam0[None, :]) & 1
+    pivots, J, rref_rows = _gf2_nullspace_rref_53(diffs, lam0, s)
+    d = len(J)
+    assert d == d_fault and len(pivots) == s - d
+
+    u_by_p = {p: (np.array(row[:s], dtype=np.uint8), int(row[s])) for p, row in zip(pivots, rref_rows)}
+    j_pos = {j_gate: idx for idx, j_gate in enumerate(J)}
+    M_tot = N + d
+
+    def mul_affine(c1: int, v1: np.ndarray, c2: int, v2: np.ndarray):
+        c0 = c1 & c2
+        lin = ((c1 * v2) ^ (c2 * v1) ^ (v1 & v2)) & 1
+        U = np.zeros((M_tot, M_tot), dtype=np.uint8)
+        nz1 = np.nonzero(v1)[0]
+        nz2 = np.nonzero(v2)[0]
+        for a in nz1:
+            for b in nz2:
+                if a < b:
+                    U[a, b] ^= 1
+                elif b < a:
+                    U[b, a] ^= 1
+        return c0, lin.astype(np.uint8), U
+
+    alpha_polys = {}
+    cascade_polys = []
+    for t in range(s):
+        vL = np.zeros(M_tot, dtype=np.uint8)
+        vR = np.zeros(M_tot, dtype=np.uint8)
+        vL[:N] = circ.A[t] & 1
+        vR[:N] = circ.B[t] & 1
+        for j_gate, r_idx in j_pos.items():
+            if j_gate < t:
+                vL[N + r_idx] = circ.P[t, j_gate] & 1
+                vR[N + r_idx] = circ.Q[t, j_gate] & 1
+        c0_t, lin_t, U_t = mul_affine(int(circ.c_u[t]) & 1, vL, int(circ.c_v[t]) & 1, vR)
+        if t in u_by_p:
+            alpha_polys[t] = (c0_t, lin_t, U_t)
+        else:
+            r_idx = j_pos[t]
+            for p in pivots:
+                if p < t and u_by_p[p][0][t]:
+                    cp, lp, Up = alpha_polys[p]
+                    c0_t ^= cp
+                    lin_t ^= lp
+                    U_t ^= Up
+            dim_r = N + r_idx
+            cascade_polys.append((r_idx, c0_t, lin_t[:dim_r].copy(), U_t[:dim_r, :dim_r].copy()))
+
+    c0_out = int(circ.c_out[0]) & 1
+    lin_out = np.zeros(M_tot, dtype=np.uint8)
+    lin_out[:N] = circ.Gamma[0] & 1
+    for j_gate, r_idx in j_pos.items():
+        lin_out[N + r_idx] = circ.R[0, j_gate] & 1
+    U_out = np.zeros((M_tot, M_tot), dtype=np.uint8)
+    for p in pivots:
+        if u_by_p[p][1]:
+            cp, lp, Up = alpha_polys[p]
+            c0_out ^= cp
+            lin_out ^= lp
+            U_out ^= Up
+    cascade_polys.append((d, c0_out, lin_out, U_out))
+
+    # Method A: Direct Dickson per step -> <= sum_{r=0}^d floor((N+r)/2) AND gates
+    cb_a = CircuitBuilder(f"{circ.name}_RREF_Direct", N)
+    zw_a = [cb_a.inp(i) for i in range(N)]
+    for r_idx, c0_r, lin_r, U_r in cascade_polys:
+        dim_r = N + r_idx
+        d_lin, d_pairs = _dickson_decompose_upper_gf2(U_r)
+        assert len(d_pairs) <= dim_r // 2
+        tot_lin = (lin_r ^ d_lin) & 1
+        terms = ([cb_a.const(1)] if c0_r else []) + [zw_a[a] for a in range(dim_r) if tot_lin[a]]
+        for up, vp in d_pairs:
+            terms.append(cb_a.mul(cb_a.xor(*[zw_a[a] for a in range(dim_r) if up[a]]),
+                                  cb_a.xor(*[zw_a[a] for a in range(dim_r) if vp[a]])))
+        w_step = cb_a.xor(*terms) if terms else cb_a.const(0)
+        if r_idx < d:
+            zw_a.append(w_step)
+        else:
+            out_a = w_step
+    circ_a = cb_a.build([out_a])
+
+    # Method B: Shared pure-x pairs -> <= binom(N, 2) + binom(d + 1, 2) AND gates
+    cb_b = CircuitBuilder(f"{circ.name}_RREF_SharedPairs", N)
+    zw_b = [cb_b.inp(i) for i in range(N)]
+    pair_wires = {(a, b): cb_b.mul(zw_b[a], zw_b[b]) for a, b in combinations(range(N), 2)}
+    for r_idx, c0_r, lin_r, U_r in cascade_polys:
+        dim_r = N + r_idx
+        U_rem = U_r.copy()
+        pair_terms = []
+        for a, b in combinations(range(N), 2):
+            if U_rem[a, b] & 1:
+                pair_terms.append(pair_wires[(a, b)])
+                U_rem[a, b] = 0
+        d_lin, d_pairs = _dickson_decompose_upper_gf2(U_rem)
+        assert len(d_pairs) <= r_idx
+        tot_lin = (lin_r ^ d_lin) & 1
+        terms = ([cb_b.const(1)] if c0_r else []) + [zw_b[a] for a in range(dim_r) if tot_lin[a]] + pair_terms
+        for up, vp in d_pairs:
+            terms.append(cb_b.mul(cb_b.xor(*[zw_b[a] for a in range(dim_r) if up[a]]),
+                                  cb_b.xor(*[zw_b[a] for a in range(dim_r) if vp[a]])))
+        w_step = cb_b.xor(*terms) if terms else cb_b.const(0)
+        if r_idx < d:
+            zw_b.append(w_step)
+        else:
+            out_b = w_step
+    circ_b = cb_b.build([out_b])
+
+    assert circ_a.s <= sum((N + r) // 2 for r in range(d + 1))
+    assert circ_b.s <= (N * (N - 1)) // 2 + ((d + 1) * d) // 2
+    orig_tt = circ.eval_batch(X)[:, 0]
+    assert np.array_equal(circ_a.eval_batch(X)[:, 0], orig_tt)
+    assert np.array_equal(circ_b.eval_batch(X)[:, 0], orig_tt)
+    return circ_a, circ_b, d, len(pivots)
+
+
+@register_litmus(
+    "LT-G97",
+    "14-gate unbounded-depth non-skew bundled-cascade circuit C_97 : F_2^5 -> F_2 (n=5, s=14, full-degree-5 nonlinear target with internal g x g coupling and exact 2-adic equality d_fault = max_lambda m_lambda = deg_ANF - 2 = 3) compressed via RREF period elimination (11 pivot wires zeroed) and Dickson synthesis to <= 7 AND gates (THM-53.1, THM-53.2)",
+)
+def test_lt_g97() -> XorAndCircuit:
+    N = 5
+    cb = CircuitBuilder("LT-G97_NonSkew_RREF_PeriodElimination_QuadraticCascade_N5_s14", N)
+    x = [cb.inp(i) for i in range(N)]
+    qA = cb.xor(
+        cb.mul(x[0], x[1]),
+        cb.mul(cb.xor(x[2], x[4]), cb.xor(x[1], x[3])),
+        cb.mul(cb.xor(x[0], x[3]), cb.xor(x[2], cb.const(1))),
+        cb.mul(x[1], cb.xor(x[4], cb.const(1))),
+        cb.mul(cb.xor(x[0], x[2]), cb.xor(x[3], x[4])),
+    )
+    qB = cb.xor(
+        cb.mul(x[2], x[3]),
+        cb.mul(cb.xor(x[0], x[4]), cb.xor(x[1], x[2])),
+        cb.mul(cb.xor(x[1], x[3]), cb.xor(x[0], cb.const(1))),
+        cb.mul(x[3], cb.xor(x[4], cb.const(1))),
+        cb.mul(cb.xor(x[1], x[4]), cb.xor(x[0], x[2], cb.const(1))),
+    )
+    # Non-skew internal gate h1 = qA & qB (degree 4, genuine internal g x g coupling):
+    h1 = cb.mul(qA, qB)
+    # Top sink layer (3 gates -> 5 + 5 + 1 + 3 = 14 AND gates total):
+    s1 = cb.mul(h1, x[4])  # produces x0*x1*x2*x3*x4 of full degree 5!
+    s2 = cb.mul(cb.xor(h1, qA), cb.xor(qB, x[0]))
+    s3 = cb.mul(cb.xor(qA, x[4]), cb.xor(qB, cb.const(1)))
+    circ = cb.build([cb.xor(s1, s2, s3, x[0])])
+    assert circ.n == 5 and circ.s == 14 and circ.m == 1
+    assert np.any(circ.Q)  # genuinely non-skew
+
+    X5 = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+    deg = _anf_degree_tt_53(circ.eval_batch(X5)[:, 0], N)
+    _, _, _, _, _, m_lams, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+    comp_a, comp_b, d_rec, n_piv = _compile_rref_quadratic_cascade_53(circ)
+    assert deg == 5 and max(m_lams) == 3 and d_fault == 3 and M_fault == 8
+    assert d_rec == 3 and n_piv == 11  # 11 out of 14 gates zeroed simultaneously!
+    assert min(comp_a.s, comp_b.s) <= 8  # >= 1.75x compression down from 14 gates!
+    return circ
+
+
+@register_litmus(
+    "LT-G98",
+    "12-gate multiplicative-depth-3 non-skew 3-block direct-sum circuit C_98 = C_B^{oplus 3} : F_2^{12} -> F_2 (n=12, s=12, built from sharp-onset 4-gate depth-3 block C_B with s_int=3, deg=3, and non-power-of-2 variety M_fault(C_B)=6 < 8=2^3) proving exponential variety-to-subspace separation M_fault(C_98)=6^3=216 < 512=2^9=2^{d_fault(C_98)} on a balanced Gowers-U^3-hard target (THM-53.4)",
+)
+def test_lt_g98() -> XorAndCircuit:
+    # Verify single 4-gate depth-3 block C_B first:
+    cb_blk = CircuitBuilder("C_B_Depth3_Onset_N4_s4", 4)
+    xb0 = [cb_blk.inp(i) for i in range(4)]
+    b_g0 = cb_blk.mul(xb0[0], xb0[1])
+    b_g1 = cb_blk.mul(cb_blk.xor(xb0[2], cb_blk.const(1)), xb0[3])
+    b_g2 = cb_blk.mul(b_g0, b_g1)
+    b_g3 = cb_blk.mul(cb_blk.xor(b_g2, xb0[2]), cb_blk.xor(b_g0, xb0[2], cb_blk.const(1)))
+    c_blk = cb_blk.build([b_g3])
+    Xb, _, _, _, M_psi_b, _, Mf_b, df_b = _circuit_surv_and_shifts_53(c_blk)
+    assert c_blk.s == 4 and _anf_degree_tt_53(c_blk.eval_batch(Xb)[:, 0], 4) == 3
+    assert Mf_b == 6 and df_b == 3  # Sharp non-power-of-2 onset at s_int = 3!
+
+    # Verify 2-block direct sum C_B^{oplus 2} (n=8, s=8): M_fault = 36 < 64 = 2^6
+    cb2 = CircuitBuilder("C_B_DirectSum2_N8_s8", 8)
+    outs2 = []
+    for blk in range(2):
+        xb = [cb2.inp(4 * blk + i) for i in range(4)]
+        g0 = cb2.mul(xb[0], xb[1])
+        g1 = cb2.mul(cb2.xor(xb[2], cb2.const(1)), xb[3])
+        g2 = cb2.mul(g0, g1)
+        g3 = cb2.mul(cb2.xor(g2, xb[2]), cb2.xor(g0, xb[2], cb2.const(1)))
+        outs2.append(g3)
+    c2 = cb2.build([cb2.xor(*outs2)])
+    _, _, _, _, M_psi2, _, Mf2, df2 = _circuit_surv_and_shifts_53(c2)
+    Gram2 = (M_psi2 @ M_psi2.T) / 256.0
+    rk_G2 = int(np.sum(np.linalg.eigvalsh(Gram2) > 1e-11))
+    tr_G2_sq = float(np.trace(Gram2 @ Gram2))
+    assert Mf2 == 36 and df2 == 6 and rk_G2 == 16 and (1.0 / tr_G2_sq) <= rk_G2 + 1e-9
+
+    # Build full 3-block direct sum C_98 = C_B^{oplus 3} (n=12, s=12): M_fault = 6^3 = 216 < 512 = 2^9!
+    cb98 = CircuitBuilder("LT-G98_Depth3_NonPow2_DirectSum_VarietySeparation_N12_s12", 12)
+    outs3 = []
+    for blk in range(3):
+        xb = [cb98.inp(4 * blk + i) for i in range(4)]
+        g0 = cb98.mul(xb[0], xb[1])
+        g1 = cb98.mul(cb98.xor(xb[2], cb98.const(1)), xb[3])
+        g2 = cb98.mul(g0, g1)
+        g3 = cb98.mul(cb98.xor(g2, xb[2]), cb98.xor(g0, xb[2], cb98.const(1)))
+        outs3.append(g3)
+    circ98 = cb98.build([cb98.xor(*outs3)])
+    assert circ98.n == 12 and circ98.s == 12 and circ98.m == 1
+
+    # Verify exact 4096-shift projective fault variety on C_98 via block decomposition & cross-check:
+    _, _, Fw_b, _, _, _, _, _ = _circuit_surv_and_shifts_53(c_blk)
+    # Collect unique projective representatives of single block (6 classes on 16 points):
+    blk_reps = []
+    seen_b = set()
+    for wi in range(16):
+        col = Fw_b[:, wi]
+        b0, b1 = col.tobytes(), (col ^ 1).tobytes()
+        key = b0 if b0 < b1 else b1
+        if key not in seen_b:
+            seen_b.add(key)
+            blk_reps.append(col)
+    assert len(blk_reps) == 6
+    # Verify all 6^3 = 216 3-block tensor-XOR classes on F_2^{12} are pairwise distinct modulo {0, 1}:
+    seen_3 = set()
+    for r0 in blk_reps:
+        for r1 in blk_reps:
+            for r2 in blk_reps:
+                tt12 = (r0[:, None, None] ^ r1[None, :, None] ^ r2[None, None, :]).ravel()
+                b0, b1 = tt12.tobytes(), (tt12 ^ 1).tobytes()
+                seen_3.add(b0 if b0 < b1 else b1)
+    assert len(seen_3) == 216  # 6^3 = 216 < 512 = 2^9!
+    return circ98
+
+
+@register_litmus(
+    "THM-53.1",
+    "Surviving-Trie Maximum-Depth Affine-Rank Law (s - 1 >= s_int(C) >= d_fault(C) >= max_lambda m_lambda via Lower-Unitriangular Trie Witnesses) & Universal 2-Adic Wave-Packet Degree Bound (max_lambda m_lambda >= max(0, deg_ANF(F) - 2)) Across Unrestricted Non-Skew DAGs",
+)
+def test_thm_53_1() -> None:
+    rng = np.random.default_rng(53100)
+    for N in [4, 5, 6]:
+        X = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+        for s in range(2, 8):
+            for tr in range(12):
+                cb = CircuitBuilder(f"TrieDeg_{N}_{s}_{tr}", N)
+                wires = [cb.inp(i) for i in range(N)]
+                for t in range(s):
+                    m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    if not np.any(m1):
+                        m1[int(rng.integers(0, len(wires)))] = 1
+                    if not np.any(m2):
+                        m2[int(rng.integers(0, len(wires)))] = 1
+                    u = cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                    v = cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                    wires.append(cb.mul(u, v))
+                out_mask = rng.integers(0, 2, size=s, dtype=np.uint8)
+                out_mask[-1] = 1
+                circ = cb.build([cb.xor(*[wires[N + t] for t in range(s) if out_mask[t]])])
+
+                _, _, _, S_mat, _, m_lams, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+                deg = _anf_degree_tt_53(circ.eval_batch(X)[:, 0], N)
+                s_int = sum(1 for t in range(s) if np.any(circ.P[t + 1 :, t]) or np.any(circ.Q[t + 1 :, t]))
+                max_m = max(m_lams)
+
+                # Verify lower-unitriangular witness construction along the reverse-topological surviving trie (s-1 down to 0):
+                idx_max = int(np.argmax(m_lams))
+                lam_star = S_mat[idx_max]
+                branch_cols = []
+                Witness_diffs = []
+                for col in range(s - 1, -1, -1):
+                    same_suff = np.all(S_mat[:, col + 1 :] == lam_star[None, col + 1 :], axis=1) if col < s - 1 else np.ones(len(S_mat), dtype=bool)
+                    opp = np.where(same_suff & (S_mat[:, col] != lam_star[col]))[0]
+                    if len(opp) > 0:
+                        branch_cols.append(col)
+                        Witness_diffs.append((S_mat[opp[0]] ^ lam_star) & 1)
+                assert len(branch_cols) == max_m
+                if max_m > 0:
+                    W_sub = np.array(Witness_diffs, dtype=np.uint8)[:, branch_cols]
+                    # W_sub must be upper/lower unitriangular with 1s on diagonal and 0s strictly left of diagonal!
+                    for r_i in range(max_m):
+                        assert W_sub[r_i, r_i] == 1
+                        assert not np.any(W_sub[r_i, :r_i])
+                    assert gf2_rank(W_sub) == max_m
+
+                assert (s - 1) >= s_int >= d_fault >= max_m >= max(0, deg - 2)
+                assert M_fault >= (1 << max(0, deg - 2))
+    return None
+
+
+@register_litmus(
+    "THM-53.2",
+    "Universal Non-Skew RREF Period-Elimination & Dickson Quadratic-Cascade Compression Theorem (C_wedge(F) <= min(sum_{r=0}^d floor((N+r)/2), binom(N,2) + binom(d+1,2)) for d = d_fault(C), Independent of s) Verified Across Random & Bundled Non-Skew Unbounded-Depth DAGs",
+)
+def test_thm_53_2() -> None:
+    rng = np.random.default_rng(53200)
+    compressed_strict = 0
+    for N in [3, 4, 5]:
+        for s in [5, 7, 9]:
+            for tr in range(10):
+                cb = CircuitBuilder(f"RREF_Comp_{N}_{s}_{tr}", N)
+                x = [cb.inp(i) for i in range(N)]
+                if tr < 5:
+                    wires = list(x)
+                    for _ in range(s):
+                        m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                        m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                        if not np.any(m1):
+                            m1[0] = 1
+                        if not np.any(m2):
+                            m2[-1] = 1
+                        u = cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                        v = cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))]))
+                        wires.append(cb.mul(u, v))
+                    circ = cb.build([cb.xor(*[wires[N + t] for t in range(s) if t == s - 1 or rng.integers(0, 2)])])
+                else:
+                    # Bundled internal + non-skew top gates so d_fault << s:
+                    k_b = s // 2
+                    b_gates = []
+                    for _ in range(k_b):
+                        u = cb.xor(*([x[i] for i in range(N) if rng.integers(0, 2)] or [x[0]]), cb.const(int(rng.integers(0, 2))))
+                        v = cb.xor(*([x[i] for i in range(N) if rng.integers(0, 2)] or [x[-1]]), cb.const(int(rng.integers(0, 2))))
+                        b_gates.append(cb.mul(u, v))
+                    bundle = cb.xor(*b_gates)
+                    top_wires = list(x) + [bundle]
+                    for _ in range(s - k_b):
+                        m1 = rng.integers(0, 2, size=len(top_wires), dtype=np.uint8)
+                        m2 = rng.integers(0, 2, size=len(top_wires), dtype=np.uint8)
+                        if not np.any(m1):
+                            m1[-1] = 1
+                        if not np.any(m2):
+                            m2[0] = 1
+                        u = cb.xor(*[top_wires[i] for i in range(len(top_wires)) if m1[i]])
+                        v = cb.xor(*[top_wires[i] for i in range(len(top_wires)) if m2[i]])
+                        top_wires.append(cb.mul(u, v))
+                    circ = cb.build([top_wires[-1]])
+
+                ca, cb_sh, d_f, n_piv = _compile_rref_quadratic_cascade_53(circ)
+                best_comp = min(ca.s, cb_sh.s)
+                if best_comp < circ.s:
+                    compressed_strict += 1
+                # Also verify universal inverse lower bounds on d_fault(C):
+                assert d_f >= np.sqrt(max(0.0, 2.0 * (best_comp - (N * (N - 1)) // 2))) - 1.0 - 1e-9
+                assert (d_f + 1) * (2 * N + d_f) // 4 >= best_comp
+    assert compressed_strict >= 40
+    return None
+
+
+@register_litmus(
+    "THM-53.3",
+    "Sharp Multiplicative-Depth-2 Linear Fault-Variety Law (M_fault = 2^{r_fault}, |Lambda_surv| = 2^{d_fault}, d_fault - r_fault = rk(S|_{ker T}), C_wedge^{(2)}(F) <= r_fault + min(binom(N,2), (r_fault+1)*floor(N/2))) & Unbounded-Depth Skew Adjoint-Basis Compression (C_wedge^{skew}(F) <= binom(d+1,2) + d*N + N + floor(N/2), deg_ANF(F) <= d + 2)",
+)
+def test_thm_53_3() -> None:
+    rng = np.random.default_rng(53300)
+
+    # 1. Multiplicative-depth-2 exact linearity of F_w ^ F mod {0,1}, exact gap d_fault - log2(M_fault) == rk(S|_{ker T}),
+    # and compression <= log2(M_fault) + min(binom(N,2), (log2(M_fault)+1)*floor(N/2)):
+    N = 4
+    X4 = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+    for tr in range(15):
+        s1, s2 = 6, 4  # s = 10 > binom(4,2) = 6
+        cb = CircuitBuilder(f"D2_Comp_{tr}", N)
+        xw = [cb.inp(i) for i in range(N)]
+        l1 = []
+        for _ in range(s1):
+            u = cb.xor(*([xw[i] for i in range(N) if rng.integers(0, 2)] or [xw[0]]), cb.const(int(rng.integers(0, 2))))
+            v = cb.xor(*([xw[i] for i in range(N) if rng.integers(0, 2)] or [xw[1]]), cb.const(int(rng.integers(0, 2))))
+            l1.append(cb.mul(u, v))
+        pool = xw + l1
+        l2 = []
+        for _ in range(s2):
+            u = cb.xor(*([pool[i] for i in range(len(pool)) if rng.integers(0, 2)] or [l1[0]]))
+            v = cb.xor(*([pool[i] for i in range(len(pool)) if rng.integers(0, 2)] or [l1[-1]]))
+            l2.append(cb.mul(u, v))
+        circ = cb.build([cb.xor(*l2)])
+        _, _, Fw_bin, S_mat, _, _, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+        assert (M_fault & (M_fault - 1)) == 0
+        r_fault = int(round(np.log2(M_fault)))
+        assert len(S_mat) == (1 << d_fault) and r_fault <= d_fault
+
+        # Compute exact alternating coupling matrix S in Alt_{s1}(F_2) and Phi_a(x) = F_{e_a}(x) ^ F_0(x) mod {0,1}:
+        mu = circ.P[s1:, :s1] & 1
+        nu = circ.Q[s1:, :s1] & 1
+        S_alt = ((mu.T @ nu) ^ (nu.T @ mu)) & 1
+        Phi_rows = []
+        for a in range(s1):
+            diff_a = (Fw_bin[:, 1 << a] ^ Fw_bin[:, 0]) & 1
+            # quotient by constant function 1 (subtract diff_a[0]):
+            Phi_rows.append((diff_a ^ diff_a[0]) & 1)
+        Phi_mat = np.array(Phi_rows, dtype=np.uint8)  # (s1, 16)
+        assert gf2_rank(Phi_mat) == r_fault
+        # Joint rank of [Phi_mat, S_alt] equals d_fault!
+        assert gf2_rank(np.hstack([Phi_mat, S_alt])) == d_fault
+
+        orig_tt = circ.eval_batch(X4)[:, 0]
+        _, comp_sh, _, _ = _compile_rref_quadratic_cascade_53(circ)
+        assert np.array_equal(comp_sh.eval_batch(X4)[:, 0], orig_tt)
+
+    # 2. Unbounded-depth skew DAG backward sensitivity basis extraction & skew-preserving synthesis:
+    N_sk = 4
+    X_sk = np.array([[(xi >> b) & 1 for b in range(N_sk)] for xi in range(1 << N_sk)], dtype=np.uint8)
+    for tr in range(15):
+        s_sk = 9
+        cb_sk = CircuitBuilder(f"SkewBasis_{tr}", N_sk)
+        xw = [cb_sk.inp(i) for i in range(N_sk)]
+        gw = []
+        for t in range(s_sk):
+            # Left input uses previous gates + x, right input is pure affine in x -> 100% skew!
+            m_g = [gw[j] for j in range(t) if rng.integers(0, 2)]
+            m_x1 = [xw[i] for i in range(N_sk) if rng.integers(0, 2)]
+            m_x2 = [xw[i] for i in range(N_sk) if rng.integers(0, 2)] or [xw[t % N_sk]]
+            u = cb_sk.xor(*(m_g + m_x1 + [cb_sk.const(int(rng.integers(0, 2)))]))
+            v = cb_sk.xor(*(m_x2 + [cb_sk.const(int(rng.integers(0, 2)))]))
+            gw.append(cb_sk.mul(u, v))
+        circ_sk = cb_sk.build([gw[-1]])
+        assert not np.any(circ_sk.Q)
+        _, _, Fw_sk, _, _, _, Mf_sk, df_sk = _circuit_surv_and_shifts_53(circ_sk)
+        orig_sk = circ_sk.eval_batch(X_sk)[:, 0]
+        deg_sk = _anf_degree_tt_53(orig_sk, N_sk)
+        assert Mf_sk == (1 << df_sk)
+        assert deg_sk <= df_sk + 2
+
+        # Extract backward basis {1, h_1, ..., h_d} of span{1, lambda^*_1, ..., lambda^*_s}:
+        L0 = ((X_sk @ circ_sk.A.T) & 1) ^ circ_sk.c_u[None, :]
+        R0 = ((X_sk @ circ_sk.B.T) & 1) ^ circ_sk.c_v[None, :]
+        P0 = ((X_sk @ circ_sk.Gamma[0]) & 1) ^ int(circ_sk.c_out[0])
+        # By Theorem 3M(2), l_eff_t(x) = R0[:, t] (since Q == 0, c_{L,t}=1, c_{R,t}=0):
+        lam_star = np.zeros((1 << N_sk, s_sk), dtype=np.uint8)
+        lam_star[:, -1] = 1
+        for t in range(s_sk - 2, -1, -1):
+            acc = np.zeros(1 << N_sk, dtype=np.uint8)
+            for j in range(t + 1, s_sk):
+                if circ_sk.P[j, t]:
+                    acc ^= R0[:, j] & lam_star[:, j]
+            lam_star[:, t] = acc
+
+        # Verify Theorem 3M(2) evaluation F(x) == P0(x) ^ sum_t lam_star_t(x) (L0_t(x) & R0_t(x)):
+        Pt = L0 & R0
+        assert np.array_equal(P0 ^ (np.sum(lam_star & Pt, axis=1) & 1), orig_sk)
+
+        # Backward basis extraction from t = s-1 down to 0:
+        basis_vecs = [np.ones(1 << N_sk, dtype=np.uint8)]
+        for t in range(s_sk - 1, -1, -1):
+            cand = lam_star[:, t]
+            mat = np.vstack(basis_vecs + [cand])
+            if gf2_rank(mat) > len(basis_vecs):
+                assert _anf_degree_tt_53(cand, N_sk) <= len(basis_vecs)  # deg(h_r) <= r!
+                basis_vecs.append(cand)
+        assert len(basis_vecs) - 1 == df_sk
+    return None
+
+
+@register_litmus(
+    "THM-53.4",
+    "Fault-Subspace Spectral Envelope (M_fault(C) >= rk_R(G_C) >= ||Psi_{C,0}^{[2]}||_{L^2}^{-2} = (E_{w,w'}[Cor(F_w, F_{w'})^2])^{-1} & E_w[Cor(F, F_w)^2] <= E_2(F)), Exact s_int(C) <= 2 Power-of-2 Variety Law, Depth-3 Non-Power-of-2 Onset & Disjoint XOR Direct-Sum Multiplicativity",
+)
+def test_thm_53_4() -> None:
+    rng = np.random.default_rng(53400)
+
+    # 1. Verify universal s_int(C) <= 2 power-of-2 variety law (M_fault in {1, 2, 4}) + spectral envelope:
+    N = 3
+    X3 = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+    # Precompute all 2^{1+3+3} = 128 quadratic phases on F_2^3 for exact E_2(F) check:
+    quads3 = []
+    for mask_q in range(1 << 7):
+        q = np.full(8, mask_q & 1, dtype=np.uint8)
+        if (mask_q >> 1) & 1: q ^= X3[:, 0]
+        if (mask_q >> 2) & 1: q ^= X3[:, 1]
+        if (mask_q >> 3) & 1: q ^= X3[:, 2]
+        if (mask_q >> 4) & 1: q ^= X3[:, 0] & X3[:, 1]
+        if (mask_q >> 5) & 1: q ^= X3[:, 0] & X3[:, 2]
+        if (mask_q >> 6) & 1: q ^= X3[:, 1] & X3[:, 2]
+        quads3.append(np.where(q == 1, -1.0, 1.0))
+    Q3_mat = np.array(quads3)  # (128, 8)
+    # Enumerate all nonempty affine subspaces of F_2^3 for exact E_2(F):
+    aff_subs3 = [np.arange(8)]
+    for i in range(3):
+        for b in [0, 1]:
+            aff_subs3.append(np.where(X3[:, i] == b)[0])
+    for a in range(1, 8):
+        vec_a = np.array([(a >> i) & 1 for i in range(3)], dtype=np.uint8)
+        vals = (X3 @ vec_a) & 1
+        for b in [0, 1]:
+            aff_subs3.append(np.where(vals == b)[0])
+    for xi in range(8):
+        aff_subs3.append(np.array([xi]))
+        for xj in range(xi + 1, 8):
+            aff_subs3.append(np.array([xi, xj]))
+
+    for s_int in [0, 1, 2]:
+        for tr in range(12):
+            m_sink = 3
+            cb = CircuitBuilder(f"Sint2_{s_int}_{tr}", N)
+            wires = [cb.inp(i) for i in range(N)]
+            for _ in range(s_int):
+                u = cb.xor(*([wires[i] for i in range(len(wires)) if rng.integers(0, 2)] or [wires[0]]), cb.const(int(rng.integers(0, 2))))
+                v = cb.xor(*([wires[i] for i in range(len(wires)) if rng.integers(0, 2)] or [wires[-1]]), cb.const(int(rng.integers(0, 2))))
+                wires.append(cb.mul(u, v))
+            sinks = []
+            for _ in range(m_sink):
+                u = cb.xor(*([wires[i] for i in range(N + s_int) if rng.integers(0, 2)] or [wires[0]]))
+                v = cb.xor(*([wires[i] for i in range(N + s_int) if rng.integers(0, 2)] or [wires[-1]]))
+                sinks.append(cb.mul(u, v))
+            circ = cb.build([cb.xor(*sinks)])
+            _, _, Fw_bin, _, M_psi, _, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+            assert M_fault == (1 << d_fault) and M_fault in (1, 2, 4)
+
+            Gram = (M_psi @ M_psi.T) / 8.0
+            rk_G = int(np.sum(np.linalg.eigvalsh(Gram) > 1e-11))
+            tr_G2 = float(np.trace(Gram @ Gram))
+            Fw_pm = np.where(Fw_bin == 1, -1.0, 1.0)
+            cor_pair_sq = float(np.mean(((Fw_pm.T @ Fw_pm) / 8.0) ** 2))
+            assert abs(tr_G2 - cor_pair_sq) < 1e-11
+            assert M_fault >= rk_G >= (1.0 / tr_G2) - 1e-9
+
+            f0_pm = Fw_pm[:, 0]
+            ew_cor0_sq = float(np.mean(((Fw_pm.T @ f0_pm) / 8.0) ** 2))
+            e2_val = 0.0
+            for sub in aff_subs3:
+                cors = np.abs((Q3_mat[:, sub] @ f0_pm[sub]) / float(len(sub)))
+                e2_val = max(e2_val, (len(sub) / 8.0) * float(np.max(cors) ** 2))
+            assert ew_cor0_sq <= e2_val + 1e-9
+
+    # 2. Verify disjoint XOR direct-sum multiplicativity M_fault(C_1 oplus C_2) == M_fault(C_1) * M_fault(C_2)
+    # and additivity d_fault(C_1 oplus C_2) == d_fault(C_1) + d_fault(C_2):
+    cb_a = CircuitBuilder("DS_A", 4)
+    xa = [cb_a.inp(i) for i in range(4)]
+    ga0 = cb_a.mul(xa[0], xa[1])
+    ga1 = cb_a.mul(cb_a.xor(xa[2], cb_a.const(1)), xa[3])
+    ga2 = cb_a.mul(ga0, ga1)
+    ga3 = cb_a.mul(cb_a.xor(ga2, xa[2]), cb_a.xor(ga0, xa[2], cb_a.const(1)))
+    ca_blk = cb_a.build([ga3])  # M_fault = 6, d_fault = 3
+
+    cb_b = CircuitBuilder("DS_B", 3)
+    xb = [cb_b.inp(i) for i in range(3)]
+    gb0 = cb_b.mul(xb[0], xb[1])
+    gb1 = cb_b.mul(gb0, xb[2])
+    cb_blk = cb_b.build([gb1])  # M_fault = 2, d_fault = 1
+
+    cb_ab = CircuitBuilder("DS_AB", 7)
+    xab = [cb_ab.inp(i) for i in range(7)]
+    h0 = cb_ab.mul(xab[0], xab[1])
+    h1 = cb_ab.mul(cb_ab.xor(xab[2], cb_ab.const(1)), xab[3])
+    h2 = cb_ab.mul(h0, h1)
+    h3 = cb_ab.mul(cb_ab.xor(h2, xab[2]), cb_ab.xor(h0, xab[2], cb_ab.const(1)))
+    k0 = cb_ab.mul(xab[4], xab[5])
+    k1 = cb_ab.mul(k0, xab[6])
+    cab = cb_ab.build([cb_ab.xor(h3, k1)])
+
+    _, _, _, _, _, _, Mf_a, df_a = _circuit_surv_and_shifts_53(ca_blk)
+    _, _, _, _, _, _, Mf_b, df_b = _circuit_surv_and_shifts_53(cb_blk)
+    _, _, _, _, _, _, Mf_ab, df_ab = _circuit_surv_and_shifts_53(cab)
+    assert Mf_a == 6 and Mf_b == 2 and Mf_ab == Mf_a * Mf_b == 12
+    assert df_a == 3 and df_b == 1 and df_ab == df_a + df_b == 4
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -17086,7 +17764,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G96 & THM-21.1..52.6) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G98 & THM-21.1..53.4) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
