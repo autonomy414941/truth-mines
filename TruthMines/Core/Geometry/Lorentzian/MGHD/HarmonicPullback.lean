@@ -11,13 +11,13 @@ import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 Helper lemmas for the Hausdorffness proof of the glued maximal globally hyperbolic
 development (`GluedHausdorff.lean`):
-1. `clmToMat4` / `mat4ToClm` and `contDiffOn_fderiv_inverse_of_close`.
+1. `contDiffOn_fderiv_inverse_of_close` (using Mathlib's `Matrix.toEuclideanCLM`).
 2. `dist_bounds_of_fderiv_close` and `ball_subset_image_of_fderiv_close` (quantitative
    inverse function theorem via Banach's contraction theorem).
 3. `linear_wave_zero_both_sides`: two-sided uniqueness for homogeneous linear wave
    equations with lower-order drift from vanishing Cauchy data on a constant-time disk.
-4. `chart_is_harmonic_of_wave`, `wave_of_harmonic_chart`, and
-   `localIsometry_pullback_wave`: exact coordinate invariance of harmonic coordinates.
+4. `chart_is_harmonic_iff_wave`: exact equivalence between harmonicity of a chart
+   and the scalar wave equation for its coordinate functions.
 5. `diffeo_pullback_wave`: exact pullback of a `HarmonicVacuumWaveSystem` along any
    smooth diffeomorphism `u : Vec4 → Vec4`, preserving `A_new(y, pack (g̃(u y))) = (g(y))⁻¹`.
 -/
@@ -31,76 +31,19 @@ open scoped Matrix Matrix.Norms.Operator ContDiff Manifold Topology
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution (splitChart split_time split_space)
 
 noncomputable section
 
 universe uM
 
-/-- Matrix representation of a continuous linear endomorphism on `Vec4` in the
-standard basis. -/
-def clmToMat4 (L : Vec4 →L[ℝ] Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.of fun i j => (L (EuclideanSpace.single j 1)) i
-
-/-- Continuous linear map on `Vec4` associated to a `4 × 4` real matrix. -/
-def mat4ToClm (M : Matrix (Fin 4) (Fin 4) ℝ) : Vec4 →L[ℝ] Vec4 :=
-  (Matrix.toLin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
-    (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis M).toContinuousLinearMap
-
-lemma mat4ToClm_apply (M : Matrix (Fin 4) (Fin 4) ℝ) (v : Vec4) (i : Fin 4) :
-    mat4ToClm M v i = ∑ j : Fin 4, M i j * v j := by
-  simp [mat4ToClm, Matrix.toLin_apply, Matrix.mulVec, dotProduct, Pi.single_apply, Finset.sum_ite_eq]
-
-lemma clmToMat4_apply (L : Vec4 →L[ℝ] Vec4) (v : Vec4) (i : Fin 4) :
-    L v i = ∑ j : Fin 4, clmToMat4 L i j * v j := by
-  have hv : v = ∑ j : Fin 4, v j • EuclideanSpace.single j (1 : ℝ) := by
-    ext r; simp [EuclideanSpace.single, Pi.single_apply]
-  conv_lhs => rw [hv]
-  rw [map_sum]
-  change (EuclideanSpace.proj i : Vec4 →L[ℝ] ℝ) (∑ j : Fin 4, L (v j • EuclideanSpace.single j 1)) = _
-  simp only [map_sum, map_smul, smul_eq_mul, clmToMat4, Matrix.of_apply]
-  exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-
-lemma clmToMat4_mul (L₁ L₂ : Vec4 →L[ℝ] Vec4) :
-    clmToMat4 (L₁.comp L₂) = clmToMat4 L₁ * clmToMat4 L₂ := by
-  ext i j
-  change L₁ (L₂ (EuclideanSpace.single j 1)) i =
-    ∑ k : Fin 4, clmToMat4 L₁ i k * clmToMat4 L₂ k j
-  exact clmToMat4_apply L₁ (L₂ (EuclideanSpace.single j 1)) i
-
-lemma clmToMat4_id : clmToMat4 (ContinuousLinearMap.id ℝ Vec4) = 1 := by
-  ext i j; simp [clmToMat4, Matrix.one_apply]
-
-lemma clmToMat4_mat4ToClm (M : Matrix (Fin 4) (Fin 4) ℝ) :
-    clmToMat4 (mat4ToClm M) = M := by
-  ext i j
-  simp [clmToMat4, mat4ToClm_apply]
-
-lemma mat4ToClm_clmToMat4 (L : Vec4 →L[ℝ] Vec4) :
-    mat4ToClm (clmToMat4 L) = L := by
-  ext v i; rw [mat4ToClm_apply, ← clmToMat4_apply]
-
-lemma clmToMat4_inv_of_equiv (e : Vec4 ≃L[ℝ] Vec4) :
-    (clmToMat4 e.toContinuousLinearMap)⁻¹ = clmToMat4 e.symm.toContinuousLinearMap := by
-  refine Matrix.inv_eq_right_inv ?_
-  rw [← clmToMat4_mul]
-  have h : e.toContinuousLinearMap.comp e.symm.toContinuousLinearMap = ContinuousLinearMap.id ℝ Vec4 := by
-    ext v; simp
-  rw [h, clmToMat4_id]
-
-lemma contDiff_clmToMat4 : ContDiff ℝ ∞ clmToMat4 := by
-  let lin : (Vec4 →L[ℝ] Vec4) →ₗ[ℝ] Matrix (Fin 4) (Fin 4) ℝ :=
-    { toFun := clmToMat4
-      map_add' := fun L₁ L₂ => by ext i j; simp [clmToMat4]
-      map_smul' := fun r L => by ext i j; simp [clmToMat4] }
-  exact lin.toContinuousLinearMap.contDiff
-
-lemma contDiff_mat4ToClm : ContDiff ℝ ∞ (mat4ToClm : Matrix (Fin 4) (Fin 4) ℝ → Vec4 →L[ℝ] Vec4) := by
-  let lin : Matrix (Fin 4) (Fin 4) ℝ →ₗ[ℝ] (Vec4 →L[ℝ] Vec4) :=
-    { toFun := mat4ToClm
-      map_add' := fun M N => by ext v i; simp [mat4ToClm_apply, add_mul, Finset.sum_add_distrib]
-      map_smul' := fun r M => by
-        ext v i; simp [mat4ToClm_apply, mul_assoc, Finset.mul_sum] }
-  exact lin.toContinuousLinearMap.contDiff
+private lemma toEuclideanCLM_symm_entry (L : Vec4 →L[ℝ] Vec4) (i j : Fin 4) :
+    (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm L i j = (L (EuclideanSpace.single j 1)) i := by
+  have h := congrArg (fun T : Vec4 →L[ℝ] Vec4 => (T (EuclideanSpace.single j 1)) i)
+    ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).apply_symm_apply L)
+  change (((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm L) *ᵥ
+    (EuclideanSpace.single j (1 : ℝ)).ofLp) i = _ at h
+  simpa [Matrix.mulVec, dotProduct, EuclideanSpace.single, Pi.single_apply] using h
 
 /-- Smoothness of matrix inversion at any nonsingular `4 × 4` matrix. -/
 theorem contDiffAt_matrix_inv {M : Matrix (Fin 4) (Fin 4) ℝ} (hdet : M.det ≠ 0) :
@@ -114,7 +57,7 @@ theorem contDiffAt_matrix_inv {M : Matrix (Fin 4) (Fin 4) ℝ} (hdet : M.det ≠
 theorem contDiffOn_fderiv_inverse_of_close {U : Set Vec4} (oU : IsOpen U) {u : Vec4 → Vec4}
     (hu : ContDiffOn ℝ ∞ u U)
     (hclose : ∀ y ∈ U, ‖fderiv ℝ u y - ContinuousLinearMap.id ℝ Vec4‖ ≤ 1 / 4) :
-    (∀ y ∈ U, (clmToMat4 (fderiv ℝ u y)).det ≠ 0) ∧
+    (∀ y ∈ U, ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y)).det ≠ 0) ∧
     (∀ y ∈ U, ∀ v : Vec4, fderiv ℝ u y ((fderiv ℝ u y).inverse v) = v ∧
       (fderiv ℝ u y).inverse (fderiv ℝ u y v) = v) ∧
     ContDiffOn ℝ ∞ (fun y => (fderiv ℝ u y).inverse) U := by
@@ -127,23 +70,29 @@ theorem contDiffOn_fderiv_inverse_of_close {U : Set Vec4} (oU : IsOpen U) {u : V
     have hu_eq : fderiv ℝ u y = 1 - D := by ext v; simp [D]
     rw [hu_eq]
     exact isUnit_one_sub_of_norm_lt_one hD
-  have hmat_det (y : Vec4) (hy : y ∈ U) : (clmToMat4 (fderiv ℝ u y)).det ≠ 0 := by
+  let eMat := Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)
+  have hmat_det (y : Vec4) (hy : y ∈ U) : (eMat.symm (fderiv ℝ u y)).det ≠ 0 := by
     obtain ⟨e, he⟩ := hunit y hy
-    have hmul : clmToMat4 (fderiv ℝ u y) * clmToMat4 e.inv = 1 := by
-      rw [← clmToMat4_mul, ← he]
-      exact (congrArg clmToMat4 e.val_inv).trans clmToMat4_id
+    have hmul : eMat.symm (fderiv ℝ u y) * eMat.symm e.inv = 1 := by
+      rw [← map_mul, ← he, e.val_inv, map_one]
     intro h0
     have := congrArg Matrix.det hmul
     rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
     exact zero_ne_one this
   have hinv_eq (y : Vec4) (hy : y ∈ U) :
-      (fderiv ℝ u y).inverse = mat4ToClm (clmToMat4 (fderiv ℝ u y))⁻¹ := by
+      (fderiv ℝ u y).inverse = eMat (eMat.symm (fderiv ℝ u y))⁻¹ := by
     obtain ⟨e, he⟩ := hunit y hy
     let heCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse e.val e.inv
       (fun v => by change (e.inv * e.val) v = v; rw [e.inv_val]; rfl)
       (fun v => by change (e.val * e.inv) v = v; rw [e.val_inv]; rfl)
     have hfe : fderiv ℝ u y = heCL.toContinuousLinearMap := he.symm
-    rw [hfe, ContinuousLinearMap.inverse_equiv heCL, clmToMat4_inv_of_equiv heCL, mat4ToClm_clmToMat4]
+    have hinv_mat : (eMat.symm heCL.toContinuousLinearMap)⁻¹ = eMat.symm heCL.symm.toContinuousLinearMap := by
+      refine Matrix.inv_eq_right_inv ?_
+      rw [← map_mul]
+      have h1 : heCL.toContinuousLinearMap * heCL.symm.toContinuousLinearMap = 1 := by
+        ext v; exact congrFun (congrArg WithLp.ofLp (heCL.apply_symm_apply v)) _
+      rw [h1, map_one]
+    rw [hfe, ContinuousLinearMap.inverse_equiv heCL, hinv_mat, eMat.apply_symm_apply]
   have hlr (y : Vec4) (hy : y ∈ U) (v : Vec4) :
       fderiv ℝ u y ((fderiv ℝ u y).inverse v) = v ∧
       (fderiv ℝ u y).inverse (fderiv ℝ u y v) = v := by
@@ -157,14 +106,14 @@ theorem contDiffOn_fderiv_inverse_of_close {U : Set Vec4} (oU : IsOpen U) {u : V
   refine ⟨hmat_det, hlr, fun y hy => ?_⟩
   have hfd_sm : ContDiffAt ℝ ∞ (fun z => fderiv ℝ u z) y :=
     (hu.contDiffAt (oU.mem_nhds hy)).fderiv_right (by simp)
-  have hmat_sm : ContDiffAt ℝ ∞ (fun z => clmToMat4 (fderiv ℝ u z)) y :=
-    contDiff_clmToMat4.contDiffAt.comp y hfd_sm
-  have hinv_mat_sm : ContDiffAt ℝ ∞ (fun z => (clmToMat4 (fderiv ℝ u z))⁻¹) y :=
+  have hmat_sm : ContDiffAt ℝ ∞ (fun z => eMat.symm (fderiv ℝ u z)) y :=
+    eMat.symm.toAlgEquiv.toLinearEquiv.toLinearMap.toContinuousLinearMap.contDiff.contDiffAt.comp y hfd_sm
+  have hinv_mat_sm : ContDiffAt ℝ ∞ (fun z => (eMat.symm (fderiv ℝ u z))⁻¹) y :=
     (contDiffAt_matrix_inv (hmat_det y hy)).comp y hmat_sm
   have hev : (fun z => (fderiv ℝ u z).inverse) =ᶠ[𝓝 y]
-      fun z => mat4ToClm (clmToMat4 (fderiv ℝ u z))⁻¹ :=
+      fun z => eMat (eMat.symm (fderiv ℝ u z))⁻¹ :=
     Filter.mem_of_superset (oU.mem_nhds hy) hinv_eq
-  exact ((contDiff_mat4ToClm.contDiffAt.comp y hinv_mat_sm).congr_of_eventuallyEq hev).contDiffWithinAt
+  exact ((eMat.toAlgEquiv.toLinearEquiv.toLinearMap.toContinuousLinearMap.contDiff.contDiffAt.comp y hinv_mat_sm).congr_of_eventuallyEq hev).contDiffWithinAt
 
 /-- Quantitative expansion and Lipschitz bounds from `‖fderiv ℝ u - id‖ ≤ η` on a convex set. -/
 theorem dist_bounds_of_fderiv_close {C : Set Vec4} (hC : Convex ℝ C)
@@ -240,10 +189,10 @@ private lemma cone_grad_spacelike_of_close {M : Matrix (Fin 4) (Fin 4) ℝ}
     (hclose : ∀ a b : Fin 4, |M a b - minkowskiMat a b| ≤ 1 / 64)
     {x : Vec3} {s : ℝ} (hs : 0 < s) (hφ0 : (∑ i : Fin 3, (x i) ^ 2) - s ^ 2 = 0) :
     let dφ : Fin 4 → ℝ := fun a => Fin.cases (4 * s) (fun i => 2 * x i) a
-    matQuad M dφ dφ < 0 := by
+    Matrix.toBilin' M dφ dφ < 0 := by
   intro dφ
   have hx_sq : ∑ i : Fin 3, (x i) ^ 2 = s ^ 2 := sub_eq_zero.1 hφ0
-  have hmink : matQuad minkowskiMat dφ dφ = -12 * s ^ 2 := by
+  have hmink : Matrix.toBilin' minkowskiMat dφ dφ = -12 * s ^ 2 := by
     have hx' : x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 = s ^ 2 := by
       have := hx_sq; rw [Fin.sum_univ_three] at this; exact this
     have h0 : dφ 0 = 4 * s := rfl
@@ -252,7 +201,7 @@ private lemma cone_grad_spacelike_of_close {M : Matrix (Fin 4) (Fin 4) ℝ}
     have h3 : dφ 3 = 2 * x 2 := rfl
     have hme (i j : Fin 4) : minkowskiMat i j = if i = j then (if i = 0 then (-1 : ℝ) else 1) else 0 := by
       fin_cases i <;> fin_cases j <;> norm_num [minkowskiMat, Matrix.diagonal] <;> rfl
-    simp only [matQuad, Fin.sum_univ_four, hme, h0, h1, h2, h3]
+    simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, hme, h0, h1, h2, h3]
     simp only [Fin.isValue, ite_true, ite_false, Fin.reduceEq]
     nlinarith [hx']
   have hl1 : ∑ a : Fin 4, |dφ a| ≤ 8 * s := by
@@ -271,10 +220,11 @@ private lemma cone_grad_spacelike_of_close {M : Matrix (Fin 4) (Fin 4) ℝ}
     rw [h0, h1, h2, h3, abs_of_pos (by linarith : 0 < 4 * s), abs_mul, abs_mul, abs_mul,
       abs_of_pos (by norm_num : (0 : ℝ) < 2)]
     linarith
-  have herr : |matQuad M dφ dφ - matQuad minkowskiMat dφ dφ| ≤ (1 / 64 : ℝ) * (∑ a : Fin 4, |dφ a|) ^ 2 := by
-    have heq : matQuad M dφ dφ - matQuad minkowskiMat dφ dφ =
+  have herr : |Matrix.toBilin' M dφ dφ - Matrix.toBilin' minkowskiMat dφ dφ| ≤ (1 / 64 : ℝ) * (∑ a : Fin 4, |dφ a|) ^ 2 := by
+    have heq : Matrix.toBilin' M dφ dφ - Matrix.toBilin' minkowskiMat dφ dφ =
         ∑ a : Fin 4, ∑ b : Fin 4, (M a b - minkowskiMat a b) * dφ a * dφ b := by
-      simp only [matQuad, ← Finset.sum_sub_distrib, sub_mul]
+      simp only [Matrix.toBilin'_apply, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
     rw [heq]
     calc |∑ a : Fin 4, ∑ b : Fin 4, (M a b - minkowskiMat a b) * dφ a * dφ b|
         ≤ ∑ a : Fin 4, ∑ b : Fin 4, |(M a b - minkowskiMat a b) * dφ a * dφ b| :=
@@ -289,7 +239,7 @@ private lemma cone_grad_spacelike_of_close {M : Matrix (Fin 4) (Fin 4) ℝ}
           refine Finset.sum_congr rfl fun a _ => ?_
           rw [Finset.mul_sum, Finset.mul_sum]
           exact Finset.sum_congr rfl fun b _ => by ring
-  have hbound : matQuad M dφ dφ - matQuad minkowskiMat dφ dφ ≤ s ^ 2 := by
+  have hbound : Matrix.toBilin' M dφ dφ - Matrix.toBilin' minkowskiMat dφ dφ ≤ s ^ 2 := by
     have h1 := (abs_le.1 herr).2
     have h2 : (∑ a : Fin 4, |dφ a|) ^ 2 ≤ (8 * s) ^ 2 :=
       pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => abs_nonneg _) hl1 2
@@ -304,7 +254,7 @@ private theorem linear_wave_zero_forward_of_close
     {A : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     {B : Vec4 → Fin 4 → ℝ}
     {v : Vec4 → ℝ}
-    (hbig : ∀ t ∈ Icc t₀ (t₀ + δ), ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → pack4 t x ∈ U)
+    (hbig : ∀ t ∈ Icc t₀ (t₀ + δ), ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → splitChart.symm (t, x) ∈ U)
     (hA_sm : ∀ a b, ContDiffOn ℝ 1 (fun y => A y a b) U)
     (hA_sym : ∀ y ∈ U, (A y).IsSymm)
     (hA_close : ∀ y ∈ U, ∀ a b : Fin 4, |A y a b - minkowskiMat a b| ≤ 1 / 64)
@@ -313,9 +263,9 @@ private theorem linear_wave_zero_forward_of_close
     (hwave : ∀ y ∈ U, ∑ a : Fin 4, ∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
       ∑ a : Fin 4, B y a * chartJet v y a)
     (hinit : ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) ≤ r₁ ^ 2 →
-      v (pack4 t₀ x) = 0 ∧ chartJet v (pack4 t₀ x) 0 = 0) :
+      v (splitChart.symm (t₀, x)) = 0 ∧ chartJet v (splitChart.symm (t₀, x)) 0 = 0) :
     ∀ t ∈ Icc t₀ (t₀ + δ), ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) < (r₁ - 2 * (t - t₀)) ^ 2 →
-      v (pack4 t x) = 0 := by
+      v (splitChart.symm (t, x)) = 0 := by
   have hR : 0 < R := by linarith
   let φ : Vec4 → ℝ := fun y => (∑ i : Fin 3, (y i.succ) ^ 2) - (r₁ - 2 * (y 0 - t₀)) ^ 2
   have hφ_sm : ContDiffOn ℝ 1 φ U :=
@@ -403,25 +353,33 @@ private theorem linear_wave_zero_forward_of_close
       calc R ^ 2 = (x j) ^ 2 := by rw [← sq_abs (x j), hj]
         _ ≤ ∑ i : Fin 3, (x i) ^ 2 :=
           Finset.single_le_sum (fun i _ => sq_nonneg (x i)) (Finset.mem_univ j)
-    have hφ_eq : φ (pack4 t x) = (∑ i : Fin 3, (x i) ^ 2) - (r₁ - 2 * (t - t₀)) ^ 2 := by
-      simp [φ, pack4]
+    have hφ_eq : φ (splitChart.symm (t, x)) = (∑ i : Fin 3, (x i) ^ 2) - (r₁ - 2 * (t - t₀)) ^ 2 := by
+      have ht' : (splitChart.symm (t, x)) 0 = t := by rw [← split_time, splitChart.apply_symm_apply]
+      have hx' (i : Fin 3) : (splitChart.symm (t, x)) i.succ = x i := by rw [← split_space, splitChart.apply_symm_apply]
+      dsimp only [φ]; simp_rw [ht', hx']
     rw [hφ_eq]; nlinarith
   · intro t ht x _ _
-    rw [hpd_φ]; simp [pack4]; linarith [ht.2]
+    rw [hpd_φ]
+    have ht' : (splitChart.symm (t, x)) 0 = t := by rw [← split_time, splitChart.apply_symm_apply]
+    rw [ht']; simp only [Fin.cases_zero]; linarith [ht.2]
   · intro t ht x hx hφ0
     have hmem := hbig t ht x hx
-    have hfn : (fun a => chartJet φ (pack4 t x) a) =
+    have hfn : (fun a => chartJet φ (splitChart.symm (t, x)) a) =
         fun a => Fin.cases (4 * (r₁ - 2 * (t - t₀))) (fun i => 2 * x i) a := by
-      funext a; rw [hpd_φ]; cases a using Fin.cases <;> simp [pack4]
+      have ht' : (splitChart.symm (t, x)) 0 = t := by rw [← split_time, splitChart.apply_symm_apply]
+      have hx' (i : Fin 3) : (splitChart.symm (t, x)) i.succ = x i := by rw [← split_space, splitChart.apply_symm_apply]
+      funext a; rw [hpd_φ]; cases a using Fin.cases <;> simp [ht', hx']
     rw [hfn]
     have hφ_eq : (∑ i : Fin 3, (x i) ^ 2) - (r₁ - 2 * (t - t₀)) ^ 2 = 0 := by
-      simpa [φ, pack4] using hφ0
+      have ht' : (splitChart.symm (t, x)) 0 = t := by rw [← split_time, splitChart.apply_symm_apply]
+      have hx' (i : Fin 3) : (splitChart.symm (t, x)) i.succ = x i := by rw [← split_space, splitChart.apply_symm_apply]
+      dsimp only [φ] at hφ0; simpa only [ht', hx'] using hφ0
     exact cone_grad_spacelike_of_close (hA_close _ hmem) (by linarith [ht.2]) hφ_eq
   · intro x _ hφ_le
     exact hinit x (by change (∑ i : Fin 3, (x i) ^ 2) - (r₁ - 2 * (t₀ - t₀)) ^ 2 ≤ 0 at hφ_le; linarith)
 
 /-- Two-sided uniqueness for a linear homogeneous wave equation with drift from
-vanishing Cauchy data on a constant-time closed disk `{pack4 t₀ x | ‖x‖ ≤ r₀}`,
+vanishing Cauchy data on a constant-time closed disk `{splitChart.symm (t₀, x) | ‖x‖ ≤ r₀}`,
 assuming `|A y a b - minkowskiMat a b| ≤ 1/64` everywhere on `U`. -/
 theorem linear_wave_zero_both_sides
     {U : Set Vec4} (oU : IsOpen U)
@@ -429,7 +387,7 @@ theorem linear_wave_zero_both_sides
     {A : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     {B : Vec4 → Fin 4 → ℝ}
     {v : Vec4 → ℝ}
-    (hbig : ∀ t ∈ Icc (t₀ - δ) (t₀ + δ), ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-r₀) r₀) → pack4 t x ∈ U)
+    (hbig : ∀ t ∈ Icc (t₀ - δ) (t₀ + δ), ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-r₀) r₀) → splitChart.symm (t, x) ∈ U)
     (hA_sm : ∀ a b, ContDiffOn ℝ 1 (fun y => A y a b) U)
     (hA_sym : ∀ y ∈ U, (A y).IsSymm)
     (hA_close : ∀ y ∈ U, ∀ a b : Fin 4, |A y a b - minkowskiMat a b| ≤ 1 / 64)
@@ -438,9 +396,9 @@ theorem linear_wave_zero_both_sides
     (hwave : ∀ y ∈ U, ∑ a : Fin 4, ∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
       ∑ a : Fin 4, B y a * chartJet v y a)
     (hinit : ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) ≤ r₀ ^ 2 →
-      v (pack4 t₀ x) = 0 ∧ chartJet v (pack4 t₀ x) 0 = 0) :
+      v (splitChart.symm (t₀, x)) = 0 ∧ chartJet v (splitChart.symm (t₀, x)) 0 = 0) :
     ∀ t ∈ Icc (t₀ - δ) (t₀ + δ), ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) < (r₀ - 2 * |t - t₀|) ^ 2 →
-      v (pack4 t x) = 0 := by
+      v (splitChart.symm (t, x)) = 0 := by
   intro t ht x hx
   have hpos_r : 0 < r₀ - 2 * |t - t₀| := by
     have : 2 * |t - t₀| ≤ 2 * δ := mul_le_mul_of_nonneg_left (abs_le.2 ⟨by linarith [ht.1], by linarith [ht.2]⟩) (by norm_num)
@@ -467,12 +425,16 @@ theorem linear_wave_zero_both_sides
       (fun y hy => hinit y (hy.trans (by nlinarith))) t ⟨hs, ht.2⟩ x hx_r₁
   · push Not at hs
     rw [abs_of_neg (sub_neg.2 hs)] at hx_r₁
-    -- Time-reflection `ρ(y) = (2 t₀ - y 0, spacePart y)` reduces the past slab to the forward slab.
-    let ρ : Vec4 → Vec4 := fun y => pack4 (2 * t₀ - y 0) (spacePart y)
+    -- Time-reflection `ρ(y) = (2 t₀ - y 0, (splitChart y).2)` reduces the past slab to the forward slab.
+    let ρ : Vec4 → Vec4 := fun y => splitChart.symm ((2 * t₀ - y 0), (splitChart y).2)
     have hρ_inv (y : Vec4) : ρ (ρ y) = y := by
-      ext a; cases a using Fin.cases <;> simp [ρ, pack4, spacePart]
+      apply splitChart.injective
+      simp only [ρ, splitChart.apply_symm_apply]
+      apply Prod.ext
+      · rw [split_time, ← split_time, splitChart.apply_symm_apply]; ring
+      · rfl
     have hρ_sm : ContDiff ℝ ∞ ρ :=
-      pack4_contDiff.comp ((contDiff_const.sub (EuclideanSpace.proj (0 : Fin 4) : Vec4 →L[ℝ] ℝ).contDiff).prodMk
+      splitChart.symm.contDiff.comp ((contDiff_const.sub (EuclideanSpace.proj (0 : Fin 4) : Vec4 →L[ℝ] ℝ).contDiff).prodMk
         ((WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.contDiff.comp
           (contDiff_pi.2 fun i => (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ).contDiff)))
     have hρ_fd (y : Vec4) (a : Fin 4) :
@@ -480,19 +442,34 @@ theorem linear_wave_zero_both_sides
           (if a = 0 then (-1 : ℝ) else 1) • EuclideanSpace.single a 1 := by
       let L : Vec4 →L[ℝ] Vec4 :=
         { toLinearMap :=
-            { toFun := fun z => pack4 (-z 0) (spacePart z)
+            { toFun := fun z => splitChart.symm ((-z 0), (splitChart z).2)
               map_add' := fun z w => by
-                ext k; cases k using Fin.cases <;> simp [pack4, spacePart]; ring
+                apply splitChart.injective
+                simp only [map_add, splitChart.apply_symm_apply, Prod.mk_add_mk]
+                exact Prod.ext (by simp; ring) rfl
               map_smul' := fun r z => by
-                ext k; cases k using Fin.cases <;> simp [pack4, spacePart] }
-          cont := pack4_contDiff.continuous.comp ((EuclideanSpace.proj (0 : Fin 4)).continuous.neg.prodMk
+                apply splitChart.injective
+                simp only [map_smul, splitChart.apply_symm_apply, RingHom.id_apply, Prod.smul_mk]
+                exact Prod.ext (by simp) rfl }
+          cont := splitChart.symm.continuous.comp ((EuclideanSpace.proj (0 : Fin 4)).continuous.neg.prodMk
             ((WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous.comp
               (continuous_pi fun i => (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ).continuous))) }
-      have hρ_aff : ρ = fun z => pack4 (2 * t₀) 0 + L z := by
-        ext z k; cases k using Fin.cases <;> simp [ρ, L, pack4, spacePart]; ring
+      have hρ_aff : ρ = fun z => splitChart.symm ((2 * t₀), 0) + L z := by
+        funext z; apply splitChart.injective
+        simp only [ρ, L, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
+          map_add, splitChart.apply_symm_apply, Prod.mk_add_mk, zero_add]
+        exact Prod.ext (by ring) rfl
       rw [hρ_aff, ((L.hasFDerivAt (x := y)).const_add _).fderiv]
-      ext k; cases a using Fin.cases <;> cases k using Fin.cases <;>
-        simp [L, pack4, spacePart, EuclideanSpace.single, Fin.succ_ne_zero]
+      apply splitChart.injective
+      cases a using Fin.cases with
+      | zero =>
+        simp only [L, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
+          splitChart.apply_symm_apply, ↓reduceIte, neg_one_smul, map_neg]
+        exact Prod.ext (by simp [EuclideanSpace.single]) (by ext i; simp [EuclideanSpace.single])
+      | succ i =>
+        simp only [L, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk,
+          splitChart.apply_symm_apply, Fin.succ_ne_zero, ↓reduceIte, one_smul]
+        exact Prod.ext (by simp [EuclideanSpace.single]) (by simp)
     let sgn (a : Fin 4) : ℝ := if a = 0 then -1 else 1
     let U' : Set Vec4 := ρ ⁻¹' U
     let A' (y : Vec4) : Matrix (Fin 4) (Fin 4) ℝ := Matrix.of fun a b => sgn a * sgn b * A (ρ y) a b
@@ -545,9 +522,9 @@ theorem linear_wave_zero_both_sides
       rw [hlhs, hrhs]; exact hwave (ρ y) hy
     have hres := linear_wave_zero_forward_of_close (hρ_sm.continuous.isOpen_preimage U oU) hδ hδr₁ hr₁_lt
       (fun s hs' y hy => by
-        change ρ (pack4 s y) ∈ U
-        have hsp : ρ (pack4 s y) = pack4 (2 * t₀ - s) y := by
-          ext k; cases k using Fin.cases <;> simp [ρ, pack4, spacePart]
+        change ρ (splitChart.symm (s, y)) ∈ U
+        have hsp : ρ (splitChart.symm (s, y)) = splitChart.symm ((2 * t₀ - s), y) := by
+          dsimp only [ρ]; rw [← split_time, splitChart.apply_symm_apply]
         rw [hsp]; exact hbig (2 * t₀ - s) ⟨by linarith [hs'.2], by linarith [hs'.1]⟩ y hy)
       (fun a b => contDiffOn_const.mul ((hA_sm a b).comp (hρ_sm.contDiffOn.of_le (by simp)) (fun _ h => h)))
       (fun y hy => by ext a b; change sgn b * sgn a * A (ρ y) b a = sgn a * sgn b * A (ρ y) a b; rw [(hA_sym (ρ y) hy).apply b a]; ring)
@@ -563,21 +540,21 @@ theorem linear_wave_zero_both_sides
       (fun a => continuousOn_const.mul ((hB_cont a).comp hρ_sm.continuous.continuousOn (fun _ h => h)))
       (hv_sm.comp (hρ_sm.contDiffOn.of_le (by simp)) (fun _ h => h)) hwave'
       (fun y hy => by
-        have hfix : ρ (pack4 t₀ y) = pack4 t₀ y := by
-          ext k; cases k using Fin.cases <;> simp [ρ, pack4, spacePart]; ring
-        have hmem : pack4 t₀ y ∈ U := hbig t₀ ⟨by linarith, by linarith⟩ y (fun j => by
+        have hfix : ρ (splitChart.symm (t₀, y)) = splitChart.symm (t₀, y) := by
+          dsimp only [ρ]; rw [← split_time, splitChart.apply_symm_apply, show 2 * t₀ - t₀ = t₀ by ring]
+        have hmem : splitChart.symm (t₀, y) ∈ U := hbig t₀ ⟨by linarith, by linarith⟩ y (fun j => by
           have hj : (y j) ^ 2 ≤ r₀ ^ 2 :=
             (Finset.single_le_sum (fun i _ => sq_nonneg (y i)) (Finset.mem_univ j)).trans
               (hy.trans (by nlinarith))
           exact abs_le.1 (by nlinarith [abs_nonneg (y j), sq_abs (y j)]))
         obtain ⟨h0, h1⟩ := hinit y (hy.trans (by nlinarith))
-        refine ⟨by change v (ρ (pack4 t₀ y)) = 0; rw [hfix, h0], ?_⟩
+        refine ⟨by change v (ρ (splitChart.symm (t₀, y))) = 0; rw [hfix, h0], ?_⟩
         rw [hpd1 v ((hv_sm.contDiffAt (oU.mem_nhds (by rwa [hfix]))).differentiableAt (by norm_num)) 0,
           hfix, h1, mul_zero])
       (2 * t₀ - t) ⟨by linarith, by linarith [ht.1]⟩ x (by linarith)
-    have hback : ρ (pack4 (2 * t₀ - t) x) = pack4 t x := by
-      ext k; cases k using Fin.cases <;> simp [ρ, pack4, spacePart]
-    change v (ρ (pack4 (2 * t₀ - t) x)) = 0 at hres
+    have hback : ρ (splitChart.symm ((2 * t₀ - t), x)) = splitChart.symm (t, x) := by
+      dsimp only [ρ]; rw [← split_time, splitChart.apply_symm_apply, show 2 * t₀ - (2 * t₀ - t) = t by ring]
+    change v (ρ (splitChart.symm ((2 * t₀ - t), x))) = 0 at hres
     rwa [hback] at hres
 
 /-- A chart `c.trans u` (where `u` is a smooth diffeomorphism on `u.source ⊆ c.target`)
@@ -646,7 +623,7 @@ theorem chart_is_harmonic_iff_wave
     have := congrArg (mvfderiv 𝓘(ℝ, Vec4) c' (c.symm z)).inverse hmul
     rw [h1.inverse_apply_self] at this; exact this.symm
   let gMat' := metricMatInChart G.toPseudoRiemannianMetric c'
-  have hg'_mat : gMat' (u y) = (clmToMat4 (K y))ᵀ * gMat y * clmToMat4 (K y) := by
+  have hg'_mat : gMat' (u y) = ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y))ᵀ * gMat y * (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y) := by
     ext i j
     have hcs : c'.symm (u y) = p := by
       change c.symm (u.symm (u y)) = c.symm y; rw [u.left_inv hy]
@@ -679,27 +656,27 @@ theorem chart_is_harmonic_iff_wave
         unfold AtlasChart.metricInChart; dsimp only; rw [show c.symm y = p from rfl]; rfl
       rw [hentry]; ring
     rw [hbil]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, clmToMat4, Matrix.of_apply]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, toEuclideanCLM_symm_entry]
     simp_rw [Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun r _ => by ring
-  have hK_det : (clmToMat4 (K y)).det ≠ 0 := by
-    have hmul : clmToMat4 (J y) * clmToMat4 (K y) = 1 := by
-      rw [← clmToMat4_mul]
-      have : (J y).comp (K y) = ContinuousLinearMap.id ℝ Vec4 := by ext v i; exact congrFun (congrArg WithLp.ofLp (hJK y hy v).1) i
-      rw [this, clmToMat4_id]
+  have hK_det : ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y)).det ≠ 0 := by
+    have hmul : (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y) * (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y) = 1 := by
+      rw [← map_mul]
+      have : J y * K y = 1 := ContinuousLinearMap.ext fun v => (hJK y hy v).1
+      rw [this, map_one]
     intro h0
     have := congrArg Matrix.det hmul
     rw [Matrix.det_mul, h0, mul_zero, Matrix.det_one] at this
     exact zero_ne_one this
-  have hK_inv_mat : (clmToMat4 (K y))⁻¹ = clmToMat4 (J y) := by
+  have hK_inv_mat : ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y))⁻¹ = (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y) := by
     refine Matrix.inv_eq_right_inv ?_
-    rw [← clmToMat4_mul]
-    have : (K y).comp (J y) = ContinuousLinearMap.id ℝ Vec4 := ContinuousLinearMap.ext fun v => (hJK y hy v).2
-    rw [this, clmToMat4_id]
-  have hginv' : (gMat' (u y))⁻¹ = clmToMat4 (J y) * (gMat y)⁻¹ * (clmToMat4 (J y))ᵀ := by
+    rw [← map_mul]
+    have : K y * J y = 1 := ContinuousLinearMap.ext fun v => (hJK y hy v).2
+    rw [this, map_one]
+  have hginv' : (gMat' (u y))⁻¹ = (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y) * (gMat y)⁻¹ * ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y))ᵀ := by
     rw [hg'_mat]
-    have hKt : ((clmToMat4 (K y))ᵀ)⁻¹ = (clmToMat4 (J y))ᵀ := by
+    have hKt : (((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y))ᵀ)⁻¹ = ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y))ᵀ := by
       rw [← Matrix.transpose_nonsing_inv, hK_inv_mat]
     rw [Matrix.mul_inv_rev, Matrix.mul_inv_rev, hK_inv_mat, hKt, Matrix.mul_assoc]
   -- Contraction identity: `∑ a b, g̃^{ab} (K e_a)^p (K e_b)^q = g^{pq}`.
@@ -707,20 +684,20 @@ theorem chart_is_harmonic_iff_wave
       ∑ a : Fin 4, ∑ b : Fin 4, (gMat' (u y))⁻¹ a b *
         (K y (EuclideanSpace.single a 1) p') * (K y (EuclideanSpace.single b 1) q') =
       (gMat y)⁻¹ p' q' := by
-    have hKJ : clmToMat4 (K y) * clmToMat4 (J y) = 1 := by
-      rw [← clmToMat4_mul]
-      have : (K y).comp (J y) = ContinuousLinearMap.id ℝ Vec4 := by ext v i; exact congrFun (congrArg WithLp.ofLp (hJK y hy v).2) i
-      rw [this, clmToMat4_id]
-    have hJKt : (clmToMat4 (J y))ᵀ * (clmToMat4 (K y))ᵀ = 1 := by
+    have hKJ : (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y) * (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y) = 1 := by
+      rw [← map_mul]
+      have : K y * J y = 1 := ContinuousLinearMap.ext fun v => (hJK y hy v).2
+      rw [this, map_one]
+    have hJKt : ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y))ᵀ * ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y))ᵀ = 1 := by
       rw [← Matrix.transpose_mul, hKJ, Matrix.transpose_one]
-    have hmat_id : clmToMat4 (K y) * (gMat' (u y))⁻¹ * (clmToMat4 (K y))ᵀ = (gMat y)⁻¹ := by
+    have hmat_id : (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y) * (gMat' (u y))⁻¹ * ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y))ᵀ = (gMat y)⁻¹ := by
       rw [hginv']
-      calc _ = (clmToMat4 (K y) * clmToMat4 (J y)) * (gMat y)⁻¹ * ((clmToMat4 (J y))ᵀ * (clmToMat4 (K y))ᵀ) := by
+      calc _ = ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y) * (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y)) * (gMat y)⁻¹ * (((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (J y))ᵀ * ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (K y))ᵀ) := by
             simp only [Matrix.mul_assoc]
         _ = (gMat y)⁻¹ := by rw [hKJ, hJKt, Matrix.one_mul, Matrix.mul_one]
     have h := congrFun (congrFun hmat_id p') q'
     rw [← h]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, clmToMat4, Matrix.of_apply, Finset.sum_mul]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, toEuclideanCLM_symm_entry, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun b _ => ?_
     refine Finset.sum_congr rfl fun a _ => by ring
@@ -931,7 +908,7 @@ theorem diffeo_pullback_wave {m : ℕ}
     {w : Vec4 → EuclideanSpace ℝ (Fin m)} (hw_sm : ContDiffOn ℝ 2 w (u '' Uy))
     (_hw_dom : ∀ z ∈ u '' Uy, (z, w z) ∈ H.dom)
     (hw_eq : ∀ z ∈ u '' Uy, Analysis.HyperbolicPDE.Quasilinear.WaveEquation H.principal H.source w z) :
-    let Jinv (y : Vec4) : Matrix (Fin 4) (Fin 4) ℝ := clmToMat4 (fderiv ℝ u y).inverse
+    let Jinv (y : Vec4) : Matrix (Fin 4) (Fin 4) ℝ := (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y).inverse
     let A (z : Vec4 × EuclideanSpace ℝ (Fin m)) : Matrix (Fin 4) (Fin 4) ℝ :=
       Jinv z.1 * H.principal (u z.1, z.2) * (Jinv z.1)ᵀ
     let F (q : Vec4 × EuclideanSpace ℝ (Fin m) × (Fin 4 → EuclideanSpace ℝ (Fin m))) : EuclideanSpace ℝ (Fin m) :=
@@ -1030,7 +1007,14 @@ theorem diffeo_pullback_wave {m : ℕ}
         EuclideanSpace.single p (1 : ℝ) := by
       have heq_v : ∑ a : Fin 4, Jinv y a p • EuclideanSpace.single a (1 : ℝ) =
           (fderiv ℝ u y).inverse (EuclideanSpace.single p 1) := by
-        ext r; simp [Jinv, clmToMat4, EuclideanSpace.single, Pi.single_apply]
+        ext r
+        change (∑ a : Fin 4, Jinv y a p • EuclideanSpace.single a (1 : ℝ)).ofLp r = _
+        simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+          Jinv, toEuclideanCLM_symm_entry]
+        have hs (a : Fin 4) : (EuclideanSpace.single a (1 : ℝ)).ofLp r = if r = a then 1 else 0 := by
+          change (Pi.single a (1 : ℝ) : Fin 4 → ℝ) r = if r = a then 1 else 0
+          exact Pi.single_apply a (1 : ℝ) r
+        simp_rw [hs, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
       rw [heq_v, (hJK y hy _).1]
     rw [hsum]; rfl
   intro k
@@ -1105,20 +1089,20 @@ theorem diffeo_pullback_wave {m : ℕ}
       ∑ a : Fin 4, ∑ b : Fin 4, A (y, (w ∘ u) y) a b *
         (chartJet (fun z => u z p) y a * chartJet (fun z => u z q) y b) =
       H.principal (u y, w (u y)) p q := by
-    have hJM : clmToMat4 (fderiv ℝ u y) * Jinv y = 1 := by
-      rw [show Jinv y = clmToMat4 (fderiv ℝ u y).inverse from rfl, ← clmToMat4_mul]
-      have : (fderiv ℝ u y).comp (fderiv ℝ u y).inverse = ContinuousLinearMap.id ℝ Vec4 :=
+    have hJM : (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y) * Jinv y = 1 := by
+      rw [show Jinv y = (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y).inverse from rfl, ← map_mul]
+      have : fderiv ℝ u y * (fderiv ℝ u y).inverse = 1 :=
         ContinuousLinearMap.ext fun v => (hJK y hy v).1
-      rw [this, clmToMat4_id]
-    have hMt : (Jinv y)ᵀ * (clmToMat4 (fderiv ℝ u y))ᵀ = 1 := by
+      rw [this, map_one]
+    have hMt : (Jinv y)ᵀ * ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y))ᵀ = 1 := by
       rw [← Matrix.transpose_mul, hJM, Matrix.transpose_one]
-    have hmat_id : clmToMat4 (fderiv ℝ u y) * A (y, (w ∘ u) y) * (clmToMat4 (fderiv ℝ u y))ᵀ =
+    have hmat_id : (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y) * A (y, (w ∘ u) y) * ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y))ᵀ =
         H.principal (u y, w (u y)) := by
       dsimp only [A, Function.comp_apply]
-      calc _ = (clmToMat4 (fderiv ℝ u y) * Jinv y) * H.principal (u y, w (u y)) * ((Jinv y)ᵀ * (clmToMat4 (fderiv ℝ u y))ᵀ) := by
+      calc _ = ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y) * Jinv y) * H.principal (u y, w (u y)) * ((Jinv y)ᵀ * ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y))ᵀ) := by
             simp only [Matrix.mul_assoc]
         _ = _ := by rw [hJM, hMt, Matrix.one_mul, Matrix.mul_one]
-    have hpd_u (r s : Fin 4) : chartJet (fun z => u z r) y s = clmToMat4 (fderiv ℝ u y) r s := by
+    have hpd_u (r s : Fin 4) : chartJet (fun z => u z r) y s = (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm (fderiv ℝ u y) r s := by
       have hr := ((EuclideanSpace.proj r : Vec4 →L[ℝ] ℝ).hasFDerivAt.comp y hdu.hasFDerivAt).fderiv
       exact congrArg (fun L => L (EuclideanSpace.single s 1)) hr
     rw [← hmat_id]

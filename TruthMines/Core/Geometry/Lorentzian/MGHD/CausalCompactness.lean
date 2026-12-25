@@ -2486,41 +2486,6 @@ private theorem cauchy_image_eq_range
   · rintro ⟨_, ⟨s, rfl⟩, rfl⟩; exact ⟨s, (hι.fixes_marking s).symm⟩
   · rintro ⟨s, rfl⟩; exact ⟨D₁.marking.map s, mem_range_self s, hι.fixes_marking s⟩
 
-private theorem localIsometry_symm {E M N : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    [TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℝ, E) ∞ N]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {H : LorentzianMetric 𝓘(ℝ, E) N}
-    {e : OpenPartialHomeomorph M N} (iso : G.IsLocalIsometry H e) :
-    H.IsLocalIsometry G e.symm := by
-  refine ⟨iso.2.1, iso.1, fun y hy v w => ?_⟩
-  have h1 := iso.2.2 (e.symm y) (e.map_target hy)
-    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm y v) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm y w)
-  have hcast : ∀ {z : N} (hz : z = y) (u : TangentSpace 𝓘(ℝ, E) y),
-      tangentSpaceCast 𝓘(ℝ, E) y z u = hz.symm ▸ u := by rintro _ rfl _; rfl
-  have hcomp_id (u : TangentSpace 𝓘(ℝ, E) y) :
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (e.symm y) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm y u) = (e.right_inv hy).symm ▸ u := by
-    have hcomp := mfderiv_comp_apply y
-      (iso.1.contMDiffAt (e.open_source.mem_nhds (e.map_target hy)) |>.mdifferentiableAt (by simp))
-      (iso.2.1.contMDiffAt (e.open_target.mem_nhds hy) |>.mdifferentiableAt (by simp)) u
-    have hev : (e ∘ e.symm : N → N) =ᶠ[𝓝 y] id :=
-      Filter.mem_of_superset (e.open_target.mem_nhds hy) fun z hz => e.right_inv hz
-    rw [← hcomp, hev.mfderiv_eq]; simp [mfderiv_id, hcast (e.right_inv hy)]
-  have hgen : ∀ {z : N} (hz : z = y) (a b : TangentSpace 𝓘(ℝ, E) y),
-      H.form z (hz.symm ▸ a) (hz.symm ▸ b) = H.form y a b := by rintro _ rfl _ _; rfl
-  rw [hcomp_id v, hcomp_id w, hgen (e.right_inv hy)] at h1
-  exact h1.symm
-
-private theorem timelikePiece_causal {E M : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G}
-    {p q : M} (h : T.TimelikePiece p q) : T.Causal p q := by
-  obtain ⟨c, hc⟩ := h
-  exact Relation.ReflTransGen.single ⟨c, fun t ht =>
-    ⟨⟨(hc.2 t ht).1.le, (hc.2 t ht).2.le⟩,
-      fun hz => by have := (hc.2 t ht).1; rw [hz, map_zero] at this; exact lt_irrefl 0 this⟩⟩
-
 private theorem inverse_tangent_apply {E M N : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -2602,7 +2567,9 @@ private theorem image_chronological_imp
   | single hp => exact Relation.TransGen.single (hpiece hp)
   | tail _ hp ih => exact Relation.TransGen.tail ih (hpiece hp)
 
-private theorem localIsometry_preserves_futureCausal {E M N : Type*}
+/-- Forward-image of a future-causal tangent vector under an orientation-preserving
+local isometry. -/
+theorem localIsometry_maps_futureCausal {E M N : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
     [TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℝ, E) ∞ N]
@@ -2659,7 +2626,7 @@ private theorem image_causal_imp
       mfderiv_comp_apply t hd_ι hd_c (1 : ℝ)
     rw [hch]
     have hfc := hc t ht
-    refine ⟨localIsometry_preserves_futureCausal hι.isometry hι.preserves_orient (mem_univ _) hfc.1, ?_⟩
+    refine ⟨localIsometry_maps_futureCausal hι.isometry hι.preserves_orient (mem_univ _) hfc.1, ?_⟩
     intro hz
     have hzero := congrArg (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) e.symm (e (c.curve t))) hz
     rw [forward_inverse_tangent_apply hι.isometry (mem_univ _), map_zero] at hzero
@@ -2987,7 +2954,7 @@ theorem IsCauchyFixingEmbedding.causalPast_inter_cauchyFuture_subset_range
         rw [one_smul] at hcomp
         rw [heq_vel.self_of_nhds]
         exact hcomp.congr_of_eventuallyEq heq_vel
-      have hgeo_inv := localIsometry_preserves_geodesic (localIsometry_symm hι.isometry) D₂conn D₁conn
+      have hgeo_inv := localIsometry_preserves_geodesic hι.isometry.inverse D₂conn D₁conn
         met₂ tor₂ met₁ tor₁ oJ₁ (fun u hu => by
           change cseg.curve (s₀ + u) ∈ e.target
           rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
@@ -3020,7 +2987,7 @@ theorem IsCauchyFixingEmbedding.causalPast_inter_cauchyFuture_subset_range
           mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (e.symm : D₂.M → D₁.M) (cseg.curve s₀) (curveVelocity (I := 𝓘(ℝ, V)) cseg.curve s₀) := by
           rintro _ rfl; rfl
         subst heq'; simp only [Function.comp_apply]; exact heq_f _ (add_zero s₀)
-      have hres := localIsometry_preserves_futureCausal (localIsometry_symm hι.isometry)
+      have hres := localIsometry_maps_futureCausal hι.isometry.inverse
         (hι.preserves_orient.inverse hι.isometry) (by
           change cseg.curve s₀ ∈ e.target; rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact hmem_Ioc s₀ hs₀_Ioc)
         (hcseg s₀ hs₀_Icc).1
@@ -3241,7 +3208,7 @@ theorem IsCauchyFixingEmbedding.causalFuture_inter_cauchyPast_subset_range
         rw [one_smul] at hcomp
         rw [heq_vel.self_of_nhds]
         exact hcomp.congr_of_eventuallyEq heq_vel
-      exact localIsometry_preserves_geodesic (localIsometry_symm hι.isometry) D₂conn D₁conn
+      exact localIsometry_preserves_geodesic hι.isometry.inverse D₂conn D₁conn
         met₂ tor₂ met₁ tor₁ oJ₁ (fun u hu => by
           change cseg.curve (s₀ + u) ∈ e.target
           rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]
@@ -3273,7 +3240,7 @@ theorem IsCauchyFixingEmbedding.causalFuture_inter_cauchyPast_subset_range
         rintro _ rfl; rfl
       subst heq'; simp only [Function.comp_apply]; exact heq_f _ (add_zero s₀)
     have hu₀_fut : D₁.metric.FutureCausalAt (D₁.orient.field u₀.1) u₀.2 := by
-      have hres := localIsometry_preserves_futureCausal (localIsometry_symm hι.isometry)
+      have hres := localIsometry_maps_futureCausal hι.isometry.inverse
         (hι.preserves_orient.inverse hι.isometry) (by
           change cseg.curve s₀ ∈ e.target; rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact hmem_Ico s₀ hs₀_Ico)
         (hcseg s₀ hs₀_Icc).1
@@ -3431,7 +3398,7 @@ theorem IsCauchyFixingEmbedding.chronological_iff
       ∃ x y : D₁.M, ι x = u ∧ ι y = v ∧ D₁.orient.Chronological x y := by
     induction huv with
     | @single w hpw =>
-      have hpw_c : D₂.orient.Causal u w := timelikePiece_causal hpw
+      have hpw_c : D₂.orient.Causal u w := hpw.chronological.causal
       obtain ⟨x, hx⟩ := hι.causalDiamond_subset_range ⟨hpu, hpw_c.trans hvq⟩
       obtain ⟨y, hy⟩ := hι.causalDiamond_subset_range ⟨hpu.trans hpw_c, hvq⟩
       obtain ⟨c, hc⟩ := hpw
@@ -3500,7 +3467,7 @@ theorem IsCauchyFixingEmbedding.chronological_iff
         rw [map_neg] at hnonpos; linarith
       exact ⟨hnorm, hfut⟩
     | @tail w z hpw hwz ih =>
-      have hwz_c : D₂.orient.Causal w z := timelikePiece_causal hwz
+      have hwz_c : D₂.orient.Causal w z := hwz.chronological.causal
       obtain ⟨x, y, hx, hy, hxy⟩ := ih (hwz_c.trans hvq)
       obtain ⟨c, hc⟩ := hwz
       have hpu_w : D₂.orient.Causal (ι p) w := hpu.trans (TimeOrientation.Chronological.causal hpw)
@@ -3619,7 +3586,7 @@ theorem IsCauchyFixingEmbedding.causal_iff
       rw [hv₁ t ht, hc₁_eq t]
       dsimp only [hc'] at ht ⊢
       have htgt : c.curve t ∈ e.target := by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact hin t ht
-      have hres := localIsometry_preserves_futureCausal (localIsometry_symm hι.isometry)
+      have hres := localIsometry_maps_futureCausal hι.isometry.inverse
         (hι.preserves_orient.inverse hι.isometry) htgt (hc t ht).1
       refine ⟨hres, fun hz => ?_⟩
       have hback := congrArg (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) e (e.symm (c.curve t))) hz
@@ -3682,7 +3649,7 @@ theorem IsCauchyFixingEmbedding.timeSeparation_eq
         have hch := mfderiv_comp_apply t hd_ι hd_c ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t)
         change D₂.metric.FutureCausalAt _ (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, V) ((e : D₁.M → D₂.M) ∘ c.curve) t ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t)) ∧ _
         rw [hch]
-        refine ⟨localIsometry_preserves_futureCausal hι.isometry hι.preserves_orient (mem_univ _) (hc t ht).1, fun hz => ?_⟩
+        refine ⟨localIsometry_maps_futureCausal hι.isometry hι.preserves_orient (mem_univ _) (hc t ht).1, fun hz => ?_⟩
         have hzero := congrArg (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) e.symm (e (c.curve t))) hz
         have hvel_eq : curveVelocity (I := 𝓘(ℝ, V)) c'.curve t =
             mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) e (c.curve t) (curveVelocity (I := 𝓘(ℝ, V)) c.curve t) := hch
@@ -3740,7 +3707,7 @@ theorem IsCauchyFixingEmbedding.timeSeparation_eq
       have hc₁_fut : c₁.IsFutureCausal D₁.orient := fun t ht => by
         rw [hs₁, hf₁] at ht; rw [hv₁ t ht, hc₁_eq t]
         have htgt : c.curve t ∈ e.target := by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact hin t ht
-        refine ⟨localIsometry_preserves_futureCausal (localIsometry_symm hι.isometry)
+        refine ⟨localIsometry_maps_futureCausal hι.isometry.inverse
           (hι.preserves_orient.inverse hι.isometry) htgt (hc t ht).1, fun hz => ?_⟩
         have hback := congrArg (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) e (e.symm (c.curve t))) hz
         rw [inverse_tangent_apply hι.isometry (by rw [Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target]; exact hin t ht), map_zero] at hback

@@ -27,12 +27,17 @@ open scoped ContDiff Topology BigOperators
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution (splitChart)
 
 noncomputable section
 
 /-- Minkowski metric matrix `diag(-1, 1, 1, 1)`. -/
 def minkowskiMat : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal (Fin.cons (-1 : ℝ) (fun _ : Fin 3 => (1 : ℝ)))
+
+theorem minkowskiMat_entry (i j : Fin 4) :
+    minkowskiMat i j = if i = j then (if i = 0 then (-1 : ℝ) else 1) else 0 := by
+  fin_cases i <;> fin_cases j <;> norm_num [minkowskiMat, Matrix.diagonal] <;> rfl
 
 theorem minkowskiMat_symm : minkowskiMat.IsSymm := by
   ext a b; simp only [Matrix.transpose_apply, minkowskiMat, Matrix.diagonal_apply]; split_ifs with h1 h2 <;> simp_all
@@ -60,41 +65,41 @@ theorem cone_spacelike_of_close {A : Matrix (Fin 4) (Fin 4) ℝ}
     {r₀ t : ℝ} {x : Vec3} (ht : t < r₀ / 2)
     (hzero : (∑ i : Fin 3, (x i) ^ 2) - (r₀ - 2 * t) ^ 2 = 0) :
     let φ : Vec4 → ℝ := fun y => (∑ i : Fin 3, (y i.succ) ^ 2) - (r₀ - 2 * y 0) ^ 2
-    0 < chartJet φ (pack4 t x) 0 ∧
-      matQuad A (fun a => chartJet φ (pack4 t x) a)
-        (fun a => chartJet φ (pack4 t x) a) < 0 := by
+    0 < chartJet φ (splitChart.symm (t, x)) 0 ∧
+      Matrix.toBilin' A (fun a => chartJet φ (splitChart.symm (t, x)) a)
+        (fun a => chartJet φ (splitChart.symm (t, x)) a) < 0 := by
   intro φ
   have hs_pos : 0 < r₀ - 2 * t := by linarith
   have hx_sq : ∑ i : Fin 3, (x i) ^ 2 = (r₀ - 2 * t) ^ 2 := by linarith
-  have hd_eq : ∀ a : Fin 4, chartJet φ (pack4 t x) a =
+  have hd_eq : ∀ a : Fin 4, chartJet φ (splitChart.symm (t, x)) a =
       match a with
       | ⟨0, _⟩ => 4 * (r₀ - 2 * t)
       | ⟨i + 1, hi⟩ => 2 * x ⟨i, by omega⟩ := by
     intro a
     have hsum_d : HasFDerivAt (fun y : Vec4 => ∑ i : Fin 3, (y i.succ) ^ 2)
-        (∑ i : Fin 3, (2 * (pack4 t x i.succ)) • (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ))
-        (pack4 t x) := by
+        (∑ i : Fin 3, (2 * (splitChart.symm (t, x) i.succ)) • (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ))
+        (splitChart.symm (t, x)) := by
       refine HasFDerivAt.fun_sum fun i _ => ?_
-      have hp := (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ).hasFDerivAt (x := pack4 t x)
+      have hp := (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ).hasFDerivAt (x := splitChart.symm (t, x))
       convert hp.mul hp using 1
       · funext y; change (y i.succ) ^ 2 = y i.succ * y i.succ; ring
-      · ext v; simp only [smul_apply, add_apply, smul_eq_mul]; change 2 * pack4 t x i.succ * v i.succ = pack4 t x i.succ * v i.succ + pack4 t x i.succ * v i.succ; ring
+      · ext v; simp only [smul_apply, add_apply, smul_eq_mul]; change 2 * splitChart.symm (t, x) i.succ * v i.succ = splitChart.symm (t, x) i.succ * v i.succ + splitChart.symm (t, x) i.succ * v i.succ; ring
     have ht_d : HasFDerivAt (fun y : Vec4 => (r₀ - 2 * y 0) ^ 2)
-        ((-4 * (r₀ - 2 * pack4 t x 0)) • (EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ))
-        (pack4 t x) := by
-      have hp := (EuclideanSpace.proj (0 : Fin 4) : Vec4 →L[ℝ] ℝ).hasFDerivAt (x := pack4 t x)
+        ((-4 * (r₀ - 2 * splitChart.symm (t, x) 0)) • (EuclideanSpace.proj 0 : Vec4 →L[ℝ] ℝ))
+        (splitChart.symm (t, x)) := by
+      have hp := (EuclideanSpace.proj (0 : Fin 4) : Vec4 →L[ℝ] ℝ).hasFDerivAt (x := splitChart.symm (t, x))
       have hlin := (hp.const_mul (-2 : ℝ)).const_add r₀
       have hsq := hlin.mul hlin
       convert hsq using 1
       · funext y; change (r₀ - 2 * y 0) ^ 2 = (r₀ + -2 * y 0) * (r₀ + -2 * y 0); ring
-      · ext v; simp only [smul_apply, add_apply, smul_eq_mul]; change (-4 * (r₀ - 2 * pack4 t x 0)) * v 0 = (r₀ + -2 * pack4 t x 0) * (-2 * v 0) + (r₀ + -2 * pack4 t x 0) * (-2 * v 0); ring
+      · ext v; simp only [smul_apply, add_apply, smul_eq_mul]; change (-4 * (r₀ - 2 * splitChart.symm (t, x) 0)) * v 0 = (r₀ + -2 * splitChart.symm (t, x) 0) * (-2 * v 0) + (r₀ + -2 * splitChart.symm (t, x) 0) * (-2 * v 0); ring
     have htot := (hsum_d.sub ht_d).fderiv
-    change fderiv ℝ φ (pack4 t x) (EuclideanSpace.single a 1) = _
-    change fderiv ℝ ((fun y : Vec4 => ∑ i : Fin 3, (y i.succ) ^ 2) - fun y : Vec4 => (r₀ - 2 * y 0) ^ 2) (pack4 t x) (EuclideanSpace.single a 1) = _
+    change fderiv ℝ φ (splitChart.symm (t, x)) (EuclideanSpace.single a 1) = _
+    change fderiv ℝ ((fun y : Vec4 => ∑ i : Fin 3, (y i.succ) ^ 2) - fun y : Vec4 => (r₀ - 2 * y 0) ^ 2) (splitChart.symm (t, x)) (EuclideanSpace.single a 1) = _
     rw [htot]
     cases a using Fin.cases with
     | zero =>
-      simp only [sub_apply, sum_apply, smul_apply, smul_eq_mul, pack4_zero]
+      simp only [sub_apply, sum_apply, smul_apply, smul_eq_mul, ← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time, splitChart.apply_symm_apply]
       have hs0 (i : Fin 3) : (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ) (EuclideanSpace.single (0 : Fin 4) 1) = 0 := by
         change (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) i.succ = 0
         simp [EuclideanSpace.single, Fin.succ_ne_zero]
@@ -103,7 +108,7 @@ theorem cone_spacelike_of_close {A : Matrix (Fin 4) (Fin 4) ℝ}
         simp [EuclideanSpace.single]
       simp [hs0, h00]
     | succ i =>
-      simp only [sub_apply, sum_apply, smul_apply, smul_eq_mul, pack4_succ]
+      simp only [sub_apply, sum_apply, smul_apply, smul_eq_mul, ← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_space, splitChart.apply_symm_apply]
       have h0s : (EuclideanSpace.proj (0 : Fin 4) : Vec4 →L[ℝ] ℝ) (EuclideanSpace.single i.succ 1) = 0 := by
         change (EuclideanSpace.single i.succ (1 : ℝ)) 0 = 0
         simp [EuclideanSpace.single, (Fin.succ_ne_zero i).symm]
@@ -115,17 +120,17 @@ theorem cone_spacelike_of_close {A : Matrix (Fin 4) (Fin 4) ℝ}
       · simp; rfl
       · intro j _ hji; simp [hji]
       · intro hi; exact (hi (Finset.mem_univ i)).elim
-  have hd0 : chartJet φ (pack4 t x) 0 = 4 * (r₀ - 2 * t) := hd_eq 0
-  have hd_succ (i : Fin 3) : chartJet φ (pack4 t x) i.succ = 2 * x i := hd_eq i.succ
+  have hd0 : chartJet φ (splitChart.symm (t, x)) 0 = 4 * (r₀ - 2 * t) := hd_eq 0
+  have hd_succ (i : Fin 3) : chartJet φ (splitChart.symm (t, x)) i.succ = 2 * x i := hd_eq i.succ
   refine ⟨by rw [hd0]; positivity, ?_⟩
-  let dφ : Fin 4 → ℝ := fun a => chartJet φ (pack4 t x) a
+  let dφ : Fin 4 → ℝ := fun a => chartJet φ (splitChart.symm (t, x)) a
   have hd_sq : ∑ a : Fin 4, (dφ a) ^ 2 = 20 * (r₀ - 2 * t) ^ 2 := by
     rw [Fin.sum_univ_succ]
     simp only [dφ, hd0, hd_succ]
     have h1 : ∑ i : Fin 3, (2 * x i) ^ 2 = 4 * ∑ i : Fin 3, (x i) ^ 2 := by
       rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
     rw [h1, hx_sq]; ring
-  have hmink : matQuad minkowskiMat dφ dφ = -12 * (r₀ - 2 * t) ^ 2 := by
+  have hmink : Matrix.toBilin' minkowskiMat dφ dφ = -12 * (r₀ - 2 * t) ^ 2 := by
     have h1 : ∑ i : Fin 3, ∑ j : Fin 3,
         (if i.succ = j.succ then (1 : ℝ) else 0) * (2 * x i) * (2 * x j) =
         4 * ∑ i : Fin 3, (x i) ^ 2 := by
@@ -136,10 +141,10 @@ theorem cone_spacelike_of_close {A : Matrix (Fin 4) (Fin 4) ℝ}
       · intro j _ hji; simp [Fin.succ_inj, Ne.symm hji]
       · intro hi; exact (hi (Finset.mem_univ i)).elim
     
-    have hmink_eq : matQuad minkowskiMat dφ dφ =
+    have hmink_eq : Matrix.toBilin' minkowskiMat dφ dφ =
         -(4 * (r₀ - 2 * t)) ^ 2 +
           ∑ i : Fin 3, ∑ j : Fin 3, (if i.succ = j.succ then (1 : ℝ) else 0) * (2 * x i) * (2 * x j) := by
-      rw [matQuad, Fin.sum_univ_succ]
+      rw [Matrix.toBilin'_apply, Fin.sum_univ_succ]
       have hrow0 : ∑ b : Fin 4, minkowskiMat 0 b * dφ 0 * dφ b = -(4 * (r₀ - 2 * t)) ^ 2 := by
         rw [Fin.sum_univ_succ]
         simp [minkowskiMat, dφ, hd0, (Fin.succ_ne_zero _).symm]
@@ -149,13 +154,18 @@ theorem cone_spacelike_of_close {A : Matrix (Fin 4) (Fin 4) ℝ}
         rw [Fin.sum_univ_succ]
         simp only [minkowskiMat, Matrix.diagonal_apply, Fin.succ_ne_zero, ↓reduceIte, zero_mul,
           zero_add, Fin.cons_succ, dφ, hd_succ]
-      rw [hrow0, Finset.sum_congr rfl fun i _ => hrow i]
+      have hcomm : ∑ j : Fin 4, dφ 0 * minkowskiMat 0 j * dφ j + ∑ i : Fin 3, ∑ j : Fin 4, dφ i.succ * minkowskiMat i.succ j * dφ j =
+          ∑ b : Fin 4, minkowskiMat 0 b * dφ 0 * dφ b + ∑ i : Fin 3, ∑ b : Fin 4, minkowskiMat i.succ b * dφ i.succ * dφ b := by
+        congr 1
+        · exact Finset.sum_congr rfl fun j _ => by ring
+        · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+      rw [hcomm, hrow0, Finset.sum_congr rfl fun i _ => hrow i]
     rw [hmink_eq, h1, hx_sq]; ring
-  have hdiff : |matQuad A dφ dφ - matQuad minkowskiMat dφ dφ| ≤
+  have hdiff : |Matrix.toBilin' A dφ dφ - Matrix.toBilin' minkowskiMat dφ dφ| ≤
       (1 / 64 : ℝ) * (∑ a : Fin 4, |dφ a|) ^ 2 := by
-    have heq : matQuad A dφ dφ - matQuad minkowskiMat dφ dφ =
+    have heq : Matrix.toBilin' A dφ dφ - Matrix.toBilin' minkowskiMat dφ dφ =
         ∑ a : Fin 4, ∑ b : Fin 4, (A a b - minkowskiMat a b) * dφ a * dφ b := by
-      simp only [matQuad, ← Finset.sum_sub_distrib]
+      simp only [Matrix.toBilin'_apply, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
     rw [heq]
     calc _ ≤ ∑ a : Fin 4, ∑ b : Fin 4, |(A a b - minkowskiMat a b) * dφ a * dφ b| :=
@@ -174,7 +184,7 @@ theorem cone_spacelike_of_close {A : Matrix (Fin 4) (Fin 4) ℝ}
   have hcs : (∑ a : Fin 4, |dφ a|) ^ 2 ≤ 4 * ∑ a : Fin 4, (dφ a) ^ 2 := by
     have h := sq_sum_le_card_mul_sum_sq (s := (Finset.univ : Finset (Fin 4))) (f := fun a => |dφ a|)
     simpa [Finset.card_univ, Fintype.card_fin, sq_abs] using h
-  have hbd : matQuad A dφ dφ ≤ matQuad minkowskiMat dφ dφ + (1 / 64 : ℝ) * (4 * (20 * (r₀ - 2 * t) ^ 2)) := by
+  have hbd : Matrix.toBilin' A dφ dφ ≤ Matrix.toBilin' minkowskiMat dφ dφ + (1 / 64 : ℝ) * (4 * (20 * (r₀ - 2 * t) ^ 2)) := by
     have h1 := (le_abs_self _).trans hdiff
     have h2 : (1 / 64 : ℝ) * (∑ a : Fin 4, |dφ a|) ^ 2 ≤ (1 / 64 : ℝ) * (4 * ∑ a : Fin 4, (dφ a) ^ 2) :=
       mul_le_mul_of_nonneg_left hcs (by norm_num)
@@ -189,16 +199,16 @@ theorem linear_wave_zero_on_cone
     (hT0 : 0 ≤ T) (hTr : T < r₀ / 2) (hRr : r₀ < R)
     {A : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     {v : Vec4 → ℝ}
-    (hbig : ∀ t ∈ Icc 0 T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → pack4 t x ∈ U)
+    (hbig : ∀ t ∈ Icc 0 T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → splitChart.symm (t, x) ∈ U)
     (hA_sm : ∀ a b, ContDiffOn ℝ 1 (fun y => A y a b) U)
     (hA_sym : ∀ y ∈ U, (A y).IsSymm)
     (hA_close : ∀ y ∈ U, ∀ a b : Fin 4, |A y a b - minkowskiMat a b| ≤ 1 / 64)
     (hv_sm : ContDiffOn ℝ 2 v U)
     (hwave : ∀ y ∈ U, ∑ a : Fin 4, ∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) y a = 0)
     (hinit : ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) ≤ r₀ ^ 2 →
-      v (pack4 0 x) = 0 ∧ chartJet v (pack4 0 x) 0 = 0) :
+      v (splitChart.symm (0, x)) = 0 ∧ chartJet v (splitChart.symm (0, x)) 0 = 0) :
     ∀ t ∈ Icc 0 T, ∀ x : Vec3, (∑ i : Fin 3, (x i) ^ 2) < (r₀ - 2 * t) ^ 2 →
-      v (pack4 t x) = 0 := by
+      v (splitChart.symm (t, x)) = 0 := by
   have hR : 0 < R := by linarith
   let φ : Vec4 → ℝ := fun y => (∑ i : Fin 3, (y i.succ) ^ 2) - (r₀ - 2 * y 0) ^ 2
   have hφ_sm : ContDiffOn ℝ 1 φ U :=
@@ -259,15 +269,15 @@ theorem linear_wave_zero_on_cone
       change 0 < (∑ i : Fin 3, (x i) ^ 2) - (r₀ - 2 * t) ^ 2
       linarith)
     hA_sm hA_sym hA_time hA_space hφ_sm
-    (fun t ht x hx h0 => (cone_spacelike_of_close (hA_close _ (hbig t ht x hx)) (by rw [pack4_zero]; linarith [ht.2, hTr]) h0).1)
-    (fun t ht x hx h0 => (cone_spacelike_of_close (hA_close _ (hbig t ht x hx)) (by rw [pack4_zero]; linarith [ht.2, hTr]) h0).2)
+    (fun t ht x hx h0 => (cone_spacelike_of_close (hA_close _ (hbig t ht x hx)) (by rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time, splitChart.apply_symm_apply]; linarith [ht.2, hTr]) h0).1)
+    (fun t ht x hx h0 => (cone_spacelike_of_close (hA_close _ (hbig t ht x hx)) (by rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time, splitChart.apply_symm_apply]; linarith [ht.2, hTr]) h0).2)
     hw_sm
     (fun t ht x hx _ k => by
       have h0 : k = 0 := Subsingleton.elim _ _
       subst h0
-      have hv := hwave (pack4 t x) (hbig t ht x hx)
-      change |∑ a : Fin 4, ∑ b : Fin 4, A (pack4 t x) a b *
-        chartJet ((fun _pd_y => chartJet v _pd_y b)) (pack4 t x) a| ≤ _
+      have hv := hwave (splitChart.symm (t, x)) (hbig t ht x hx)
+      change |∑ a : Fin 4, ∑ b : Fin 4, A (splitChart.symm (t, x)) a b *
+        chartJet ((fun _pd_y => chartJet v _pd_y b)) (splitChart.symm (t, x)) a| ≤ _
       rw [hv, abs_zero]; exact mul_nonneg le_rfl (Finset.sum_nonneg fun _ _ => add_nonneg (abs_nonneg _) (Finset.sum_nonneg fun _ _ => abs_nonneg _)))
     (fun x _ hφ => by
       have hsq : ∑ i : Fin 3, (x i) ^ 2 ≤ r₀ ^ 2 := by
@@ -292,9 +302,9 @@ theorem linear_wave_zero_on_sublevel
     {A : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     {B : Vec4 → Fin 4 → ℝ}
     {φ v : Vec4 → ℝ}
-    (hbig : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → pack4 t x ∈ U)
+    (hbig : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → splitChart.symm (t, x) ∈ U)
     (hlat : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      (∃ j : Fin 3, |x j| = R) → 0 < φ (pack4 t x))
+      (∃ j : Fin 3, |x j| = R) → 0 < φ (splitChart.symm (t, x)))
     (hA_sm : ∀ a b, ContDiffOn ℝ 1 (fun y => A y a b) U)
     (hA_sym : ∀ y ∈ U, (A y).IsSymm)
     (hA_time : ∀ y ∈ U, A y 0 0 < 0)
@@ -303,20 +313,20 @@ theorem linear_wave_zero_on_sublevel
     (hB_cont : ∀ a, ContinuousOn (fun y => B y a) U)
     (hφ_sm : ContDiffOn ℝ 1 φ U)
     (hφ_d0 : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) = 0 → 0 < chartJet φ (pack4 t x) 0)
+      φ (splitChart.symm (t, x)) = 0 → 0 < chartJet φ (splitChart.symm (t, x)) 0)
     (hφ_neg : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) = 0 →
-      matQuad (A (pack4 t x)) (fun a => chartJet φ (pack4 t x) a)
-        (fun a => chartJet φ (pack4 t x) a) < 0)
+      φ (splitChart.symm (t, x)) = 0 →
+      Matrix.toBilin' (A (splitChart.symm (t, x))) (fun a => chartJet φ (splitChart.symm (t, x)) a)
+        (fun a => chartJet φ (splitChart.symm (t, x)) a) < 0)
     (hv_sm : ContDiffOn ℝ 2 v U)
     (hwave : ∀ y ∈ U, ∑ a : Fin 4, ∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) y a =
       ∑ a : Fin 4, B y a * chartJet v y a)
-    (hinit : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → φ (pack4 t₀ x) ≤ 0 →
-      v (pack4 t₀ x) = 0 ∧ chartJet v (pack4 t₀ x) 0 = 0) :
+    (hinit : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → φ (splitChart.symm (t₀, x)) ≤ 0 →
+      v (splitChart.symm (t₀, x)) = 0 ∧ chartJet v (splitChart.symm (t₀, x)) 0 = 0) :
     ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) < 0 → v (pack4 t x) = 0 := by
+      φ (splitChart.symm (t, x)) < 0 → v (splitChart.symm (t, x)) = 0 := by
   let box3 : Set Vec3 := {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R}
-  let big : Set Vec4 := (fun p : ℝ × Vec3 => pack4 p.1 p.2) '' (Icc t₀ T ×ˢ box3)
+  let big : Set Vec4 := (fun p : ℝ × Vec3 => splitChart.symm (p.1, p.2)) '' (Icc t₀ T ×ˢ box3)
   have hbox3_cpt : IsCompact box3 := by
     have heq : box3 = (WithLp.equiv 2 (Fin 3 → ℝ)).symm ''
         (Set.univ.pi fun _ : Fin 3 => Icc (-R) R) := by
@@ -326,9 +336,9 @@ theorem linear_wave_zero_on_sublevel
     rw [heq]
     exact (isCompact_univ_pi fun _ => isCompact_Icc).image
       (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous
-  have hbig_cpt : IsCompact big := (isCompact_Icc.prod hbox3_cpt).image pack4_contDiff.continuous
+  have hbig_cpt : IsCompact big := (isCompact_Icc.prod hbox3_cpt).image splitChart.symm.continuous
   have hbigU : big ⊆ U := by rintro _ ⟨⟨t, x⟩, ⟨ht, hx⟩, rfl⟩; exact hbig t ht x hx
-  have hne : big.Nonempty := ⟨pack4 t₀ 0, ⟨(t₀, 0), ⟨⟨le_rfl, ht₀T⟩, fun _ => by change -R ≤ 0 ∧ 0 ≤ R; constructor <;> linarith⟩, rfl⟩⟩
+  have hne : big.Nonempty := ⟨splitChart.symm (t₀, 0), ⟨(t₀, 0), ⟨⟨le_rfl, ht₀T⟩, fun _ => by change -R ≤ 0 ∧ 0 ≤ R; constructor <;> linarith⟩, rfl⟩⟩
   have hbd (a : Fin 4) : ∃ M : ℝ, 0 ≤ M ∧ ∀ y ∈ big, |B y a| ≤ M := by
     obtain ⟨y₀, _, hmax⟩ := hbig_cpt.exists_isMaxOn hne ((hB_cont a).mono hbigU).abs
     exact ⟨max 0 |B y₀ a|, le_max_left _ _, fun y hy => (hmax hy).trans (le_max_right _ _)⟩
@@ -342,19 +352,19 @@ theorem linear_wave_zero_on_sublevel
     hbig hlat hA_sm hA_sym hA_time hA_space hφ_sm hφ_d0 hφ_neg hw_sm
     (fun t ht x hx _ k => by
       have hk : k = 0 := Subsingleton.elim _ _; subst hk
-      have hybig : pack4 t x ∈ big := ⟨(t, x), ⟨ht, hx⟩, rfl⟩
-      change |∑ a : Fin 4, ∑ b : Fin 4, A (pack4 t x) a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) (pack4 t x) a| ≤ _
-      rw [hwave (pack4 t x) (hbig t ht x hx)]
-      calc |∑ a : Fin 4, B (pack4 t x) a * chartJet v (pack4 t x) a|
-          ≤ ∑ a : Fin 4, |B (pack4 t x) a| * |chartJet v (pack4 t x) a| :=
+      have hybig : splitChart.symm (t, x) ∈ big := ⟨(t, x), ⟨ht, hx⟩, rfl⟩
+      change |∑ a : Fin 4, ∑ b : Fin 4, A (splitChart.symm (t, x)) a b * chartJet ((fun _pd_y => chartJet v _pd_y b)) (splitChart.symm (t, x)) a| ≤ _
+      rw [hwave (splitChart.symm (t, x)) (hbig t ht x hx)]
+      calc |∑ a : Fin 4, B (splitChart.symm (t, x)) a * chartJet v (splitChart.symm (t, x)) a|
+          ≤ ∑ a : Fin 4, |B (splitChart.symm (t, x)) a| * |chartJet v (splitChart.symm (t, x)) a| :=
             (Finset.abs_sum_le_sum_abs _ _).trans
               (Finset.sum_le_sum fun a _ => (abs_mul _ _).le)
-        _ ≤ ∑ a : Fin 4, M * |chartJet v (pack4 t x) a| :=
+        _ ≤ ∑ a : Fin 4, M * |chartJet v (splitChart.symm (t, x)) a| :=
             Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_right
               ((hMa a _ hybig).trans (Finset.single_le_sum (fun b _ => hMa0 b) (Finset.mem_univ a)))
               (abs_nonneg _)
-        _ = M * ∑ a : Fin 4, |chartJet v (pack4 t x) a| := (Finset.mul_sum _ _ _).symm
-        _ ≤ M * ∑ l : Fin 1, (|w (pack4 t x) l| + ∑ a : Fin 4, |chartJet (fun y => w y l) (pack4 t x) a|) := by
+        _ = M * ∑ a : Fin 4, |chartJet v (splitChart.symm (t, x)) a| := (Finset.mul_sum _ _ _).symm
+        _ ≤ M * ∑ l : Fin 1, (|w (splitChart.symm (t, x)) l| + ∑ a : Fin 4, |chartJet (fun y => w y l) (splitChart.symm (t, x)) a|) := by
             refine mul_le_mul_of_nonneg_left ?_ (Finset.sum_nonneg fun a _ => hMa0 a)
             simp [w, abs_nonneg])
     (fun x hx hφ => ⟨by ext k; exact (hinit x hx hφ).1, fun k => (hinit x hx hφ).2⟩)
@@ -415,7 +425,7 @@ private theorem second_partial_sub_eq {m : ℕ} {U : Set Vec4} (oU : IsOpen U)
       chartJet ((fun _pd_y => chartJet (fun z => u₂ z k) _pd_y b)) y a := by
   have hd_sub (u : Vec4 → EuclideanSpace ℝ (Fin m)) (hu : ContDiffOn ℝ 2 u U) :
       ContDiffAt ℝ 1 ((fun _pd_y => chartJet (fun z => u z k) _pd_y b)) y :=
-    ((partialDeriv_contDiffOn oU
+    ((chartJet_contDiffOn oU
       (show ContDiffOn ℝ (1 + 1) _ U by
         norm_num; exact (EuclideanSpace.proj k : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn hu)
       b).contDiffAt (oU.mem_nhds hy))
@@ -492,8 +502,8 @@ private theorem exists_bound_d2_u2 {m : ℕ} {U D : Set Vec4} (oU : IsOpen U)
         |chartJet ((fun _pd_y => chartJet (fun z => u₂ z p.1) _pd_y p.2.2)) y p.2.1| ≤ B := by
       have hcomp : ContDiffOn ℝ 2 (fun z => u₂ z p.1) U :=
         (EuclideanSpace.proj p.1 : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn hu₂
-      have hd1 := partialDeriv_contDiffOn oU (show ContDiffOn ℝ (1 + 1) _ U by norm_num; exact hcomp) p.2.2
-      have hd2 := (partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hd1) p.2.1).continuousOn.mono
+      have hd1 := chartJet_contDiffOn oU (show ContDiffOn ℝ (1 + 1) _ U by norm_num; exact hcomp) p.2.2
+      have hd2 := (chartJet_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hd1) p.2.1).continuousOn.mono
         hsub |>.abs
       obtain ⟨y₀, _, hmax⟩ := hcpt.exists_isMaxOn hne hd2
       exact ⟨max 0 |chartJet ((fun _pd_y => chartJet (fun z => u₂ z p.1) _pd_y p.2.2)) y₀ p.2.1|,
@@ -691,9 +701,9 @@ theorem quasilinear_wave_eq_on_sublevel {m : ℕ}
     {F : Analysis.HyperbolicPDE.Quasilinear.Source m}
     {φ : Vec4 → ℝ}
     {u₁ u₂ : Vec4 → EuclideanSpace ℝ (Fin m)}
-    (hbig : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → pack4 t x ∈ U)
+    (hbig : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → splitChart.symm (t, x) ∈ U)
     (hlat : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      (∃ j : Fin 3, |x j| = R) → 0 < φ (pack4 t x))
+      (∃ j : Fin 3, |x j| = R) → 0 < φ (splitChart.symm (t, x)))
     (hA_reg : ∀ a b, ContDiffOn ℝ 1 (fun z => A z a b) W)
     (hF_reg : ContDiffOn ℝ 1 F {q | (q.1, q.2.1) ∈ W})
     (hA_sym : ∀ z ∈ W, (A z).IsSymm)
@@ -706,24 +716,24 @@ theorem quasilinear_wave_eq_on_sublevel {m : ℕ}
     (hu₂_eq : ∀ y ∈ U, Analysis.HyperbolicPDE.Quasilinear.WaveEquation A F u₂ y)
     (hφ_sm : ContDiffOn ℝ 1 φ U)
     (hφ_d0 : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) = 0 → 0 < chartJet φ (pack4 t x) 0)
+      φ (splitChart.symm (t, x)) = 0 → 0 < chartJet φ (splitChart.symm (t, x)) 0)
     (hφ_neg : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) = 0 →
-      matQuad (A (pack4 t x, u₁ (pack4 t x))) (fun a => chartJet φ (pack4 t x) a)
-        (fun a => chartJet φ (pack4 t x) a) < 0)
+      φ (splitChart.symm (t, x)) = 0 →
+      Matrix.toBilin' (A (splitChart.symm (t, x), u₁ (splitChart.symm (t, x)))) (fun a => chartJet φ (splitChart.symm (t, x)) a)
+        (fun a => chartJet φ (splitChart.symm (t, x)) a) < 0)
     (hseg_W : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) ≤ 0 → ∀ s ∈ Icc (0 : ℝ) 1,
-      (pack4 t x, (1 - s) • u₂ (pack4 t x) + s • u₁ (pack4 t x)) ∈ W)
-    (hinit : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → φ (pack4 t₀ x) ≤ 0 →
-      u₁ (pack4 t₀ x) = u₂ (pack4 t₀ x) ∧
-        ∀ k : Fin m, chartJet (fun y => u₁ y k - u₂ y k) (pack4 t₀ x) 0 = 0) :
+      φ (splitChart.symm (t, x)) ≤ 0 → ∀ s ∈ Icc (0 : ℝ) 1,
+      (splitChart.symm (t, x), (1 - s) • u₂ (splitChart.symm (t, x)) + s • u₁ (splitChart.symm (t, x))) ∈ W)
+    (hinit : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → φ (splitChart.symm (t₀, x)) ≤ 0 →
+      u₁ (splitChart.symm (t₀, x)) = u₂ (splitChart.symm (t₀, x)) ∧
+        ∀ k : Fin m, chartJet (fun y => u₁ y k - u₂ y k) (splitChart.symm (t₀, x)) 0 = 0) :
     ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) < 0 → u₁ (pack4 t x) = u₂ (pack4 t x) := by
+      φ (splitChart.symm (t, x)) < 0 → u₁ (splitChart.symm (t, x)) = u₂ (splitChart.symm (t, x)) := by
   let D : Set Vec4 := {y : Vec4 | y 0 ∈ Icc t₀ T ∧ (∀ j : Fin 3, y j.succ ∈ Icc (-R) R) ∧ φ y ≤ 0}
-  let big : Set Vec4 := (fun p : ℝ × Vec3 => pack4 p.1 p.2) '' (Icc t₀ T ×ˢ {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R})
-  have hbig_cpt : IsCompact big := (isCompact_Icc.prod (isCompact_box3 R)).image pack4_contDiff.continuous
+  let big : Set Vec4 := (fun p : ℝ × Vec3 => splitChart.symm (p.1, p.2)) '' (Icc t₀ T ×ˢ {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R})
+  have hbig_cpt : IsCompact big := (isCompact_Icc.prod (isCompact_box3 R)).image splitChart.symm.continuous
   have hbigU : big ⊆ U := by rintro _ ⟨⟨t, x⟩, ⟨ht, hx⟩, rfl⟩; exact hbig t ht x hx
-  have hDsub : D ⊆ big := fun y hy => ⟨(y 0, spacePart y), ⟨hy.1, hy.2.1⟩, pack4_spacePart y⟩
+  have hDsub : D ⊆ big := fun y hy => ⟨(y 0, (splitChart y).2), ⟨hy.1, hy.2.1⟩, by dsimp only; rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time y]; exact splitChart.symm_apply_apply y⟩
   have hD_cl : IsClosed D := by
     refine IsSeqClosed.isClosed fun seq y hseq hy => ?_
     obtain ⟨⟨t, x⟩, ⟨ht, hx⟩, htx⟩ := hbig_cpt.isClosed.mem_of_tendsto hy
@@ -737,7 +747,9 @@ theorem quasilinear_wave_eq_on_sublevel {m : ℕ}
     (fun p : Vec4 × ℝ => (p.1, (1 - p.2) • u₂ p.1 + p.2 • u₁ p.1)) '' (D ×ˢ Icc (0 : ℝ) 1)
   have hseg_sub : segSet ⊆ W := by
     rintro _ ⟨⟨y, s⟩, ⟨hy, hs⟩, rfl⟩
-    simpa using hseg_W (y 0) hy.1 (spacePart y) hy.2.1 (by simpa using hy.2.2) s hs
+    have hrec : splitChart.symm (y 0, (splitChart y).2) = y := by
+      rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time y]; exact splitChart.symm_apply_apply y
+    simpa [hrec] using hseg_W (y 0) hy.1 ((splitChart y).2) hy.2.1 (by rw [hrec]; exact hy.2.2) s hs
   have hseg_cpt : IsCompact segSet :=
     (hD_cpt.prod isCompact_Icc).image_of_continuousOn
       (continuous_fst.continuousOn.prodMk
@@ -781,8 +793,8 @@ theorem quasilinear_wave_eq_on_sublevel {m : ℕ}
     (fun t ht x hx hφle k =>
       quasilinear_diff_step oU oW hA_reg hF_reg hu₁_sm hu₂_sm hu₁_eq hu₂_eq (hbig t ht x hx)
         hLA0 hLF0 (hseg_W t ht x hx hφle)
-        (fun a b s hs => hLA a b _ ⟨(pack4 t x, s), ⟨⟨ht, hx, hφle⟩, hs⟩, rfl⟩)
-        (fun s hs => hLF _ ⟨(pack4 t x, s), ⟨⟨ht, hx, hφle⟩, hs⟩, rfl⟩)
+        (fun a b s hs => hLA a b _ ⟨(splitChart.symm (t, x), s), ⟨⟨ht, hx, hφle⟩, hs⟩, rfl⟩)
+        (fun s hs => hLF _ ⟨(splitChart.symm (t, x), s), ⟨⟨ht, hx, hφle⟩, hs⟩, rfl⟩)
         (hH2 _ ⟨ht, hx, hφle⟩) k)
     (fun x hx hφ => ⟨sub_eq_zero.2 (hinit x hx hφ).1, (hinit x hx hφ).2⟩)
   intro t ht x hx hlt

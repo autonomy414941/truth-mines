@@ -19,6 +19,8 @@ open scoped Matrix Manifold ContDiff Topology BigOperators
 
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution (splitChart split_space)
+
 noncomputable section
 
 private lemma clm_sum_left {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -29,10 +31,6 @@ private lemma clm_sum_right {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ 
     (f : V →L[ℝ] V →L[ℝ] ℝ) {ι : Type*} (s : Finset ι) (g : ι → V) (u : V) :
     f (∑ i ∈ s, g i) u = ∑ i ∈ s, f (g i) u := by
   rw [clm_sum_left, _root_.sum_apply]
-
-private lemma minkowskiMat_entry (i j : Fin 4) :
-    minkowskiMat i j = if i = j then (if i = 0 then (-1 : ℝ) else 1) else 0 := by
-  fin_cases i <;> fin_cases j <;> norm_num [minkowskiMat, Matrix.diagonal] <;> rfl
 
 
 open GeodesicExponential GeodesicFlow
@@ -152,8 +150,8 @@ private theorem exists_framed_gauss_chart {M : Type uM}
           maximalGeodesic DM hreg ⟨p, basisFrameEquiv b y⟩ τ = exp (τ • y)) ∧
         Icc (-1 : ℝ) 1 ⊆ geodesicTimeDomain DM hreg ⟨p, basisFrameEquiv b y⟩) ∧
       (∀ y ∈ exp.source, ∀ w : Fin 4 → ℝ,
-        matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
-          matQuad minkowskiMat (fun i => y i) w) ∧
+        Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
+          Matrix.toBilin' minkowskiMat (fun i => y i) w) ∧
       metricMatInChart G.toPseudoRiemannianMetric exp.symm 0 = minkowskiMat ∧
       (∀ y : Vec4,
         mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) 0 y = basisFrameEquiv b y) := by
@@ -162,14 +160,13 @@ private theorem exists_framed_gauss_chart {M : Type uM}
     intrinsic_gauss_lemma G.toPseudoRiemannianMetric p
   let exp := framedExp L exp'
   have hL_gram (u v : Vec4) : G.form p (L u) (L v) =
-      matQuad minkowskiMat (fun i => u i) (fun i => v i) := by
+      Matrix.toBilin' minkowskiMat (fun i => u i) (fun i => v i) := by
     have hsum (w : Vec4) : L w = ∑ i : Fin 4, w i • b i := basisFrameEquiv_apply_sum b w
     let B : Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ := G.form p
-    change B (L u) (L v) = matQuad minkowskiMat (fun i => u i) (fun i => v i)
-    rw [hsum u, hsum v, clm_sum_right]
+    change B (L u) (L v) = Matrix.toBilin' minkowskiMat (fun i => u i) (fun i => v i)
+    rw [hsum u, hsum v, clm_sum_right, Matrix.toBilin'_apply]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_smul, _root_.smul_apply, smul_eq_mul, clm_sum_left, Finset.mul_sum]
-    dsimp only [matQuad]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_smul, smul_eq_mul, show B (b i) (b j) = minkowskiMat i j from hb_gram i j]; ring
   have hsrc_open : IsOpen exp.source := exp.open_source
@@ -240,7 +237,7 @@ private theorem exists_framed_gauss_chart {M : Type uM}
       let f : Vec4 →L[ℝ] Vec4 := mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y
       change (∑ i : Fin 4, u i • f (EuclideanSpace.single i 1)) = f (WithLp.toLp 2 u)
       rw [hu, map_sum]; exact Finset.sum_congr rfl fun i _ => (f.map_smul _ _).symm
-    have hquad_eq : matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
+    have hquad_eq : Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
         G.form (exp y) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y y)
           (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y (WithLp.toLp 2 w)) := by
       let B : Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ := G.form (exp y)
@@ -249,9 +246,9 @@ private theorem exists_framed_gauss_chart {M : Type uM}
         (hvec_sum (fun i => y i)).symm
       have h2 : f (WithLp.toLp 2 w) = ∑ j : Fin 4, w j • f (EuclideanSpace.single j 1) :=
         (hvec_sum w).symm
-      change matQuad _ _ _ = B (f y) (f (WithLp.toLp 2 w))
+      change Matrix.toBilin' _ _ _ = B (f y) (f (WithLp.toLp 2 w))
       rw [h1, h2, clm_sum_right]
-      simp only [matQuad]
+      simp only [Matrix.toBilin'_apply]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [map_smul, _root_.smul_apply, smul_eq_mul, clm_sum_left, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -415,15 +412,15 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
     (hsrc : Metric.ball (0 : Vec4) ρ ⊆ exp.source)
     (hsm : ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ (exp : Vec4 → M) exp.source)
     (hgauss : ∀ y ∈ exp.source, ∀ w : Fin 4 → ℝ,
-      matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
-        matQuad minkowskiMat (fun i => y i) w)
+      Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
+        Matrix.toBilin' minkowskiMat (fun i => y i) w)
     (hmax : exp.symm ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M)
     (hfut0 : ∀ y ∈ Metric.ball (0 : Vec4) ρ,
       T.FutureTimelikeAt (exp y)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y (EuclideanSpace.single 0 1)))
     (hg0 : metricMatInChart G.toPseudoRiemannianMetric exp.symm 0 = minkowskiMat)
     {y : Vec4} (hy : y ∈ Metric.ball (0 : Vec4) ρ)
-    (hpast : y 0 ≤ -‖spacePart y‖) (hne : y ≠ 0) :
+    (hpast : y 0 ≤ -‖(splitChart y).2‖) (hne : y ≠ 0) :
     T.Causal (exp y) (exp 0) ∧ exp y ≠ exp 0 := by
   refine ⟨?_, fun heq => hne (exp.injOn (hsrc hy) (hsrc (Metric.mem_ball_self hρ)) heq)⟩
   let γ : ℝ → M := fun τ => exp ((1 - τ) • y)
@@ -480,23 +477,23 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
     have hquad_y (v : Vec4) :
         G.form (exp z) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z v)
           (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z (-y)) =
-        -matQuad minkowskiMat (fun i => y i) (fun i => v i) := by
+        -Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => v i) := by
       by_cases hs : 1 - τ = 0
       · have hz0 : z = 0 := by dsimp [z]; rw [hs, zero_smul]
         rw [hz0]
         have h0_eq (u w : Vec4) :
             G.form (exp 0) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) 0 u)
               (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) 0 w) =
-            matQuad minkowskiMat (fun i => u i) (fun i => w i) := by
+            Matrix.toBilin' minkowskiMat (fun i => u i) (fun i => w i) := by
           have h0 : (0 : Vec4) ∈ exp.source := hsrc (Metric.mem_ball_self hρ)
           have hsum (a : Vec4) : a = ∑ i : Fin 4, a i • EuclideanSpace.single i (1 : ℝ) := by
             ext j; simp [EuclideanSpace.single, Pi.single_apply]
           let B : Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ := G.form (exp 0)
           let f : Vec4 →L[ℝ] Vec4 := mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) 0
-          change B (f u) (f w) = matQuad minkowskiMat (fun i => u i) (fun i => w i)
+          change B (f u) (f w) = Matrix.toBilin' minkowskiMat (fun i => u i) (fun i => w i)
           conv_lhs => rw [hsum u, hsum w]
           rw [clm_sum_left f, clm_sum_left f, clm_sum_right B]
-          simp only [matQuad]
+          simp only [Matrix.toBilin'_apply]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [map_smul, map_smul, _root_.smul_apply, smul_eq_mul, clm_sum_left, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
@@ -517,7 +514,7 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
             exact congrFun (congrFun hg0 i) j
           rw [show B (f (EuclideanSpace.single i 1)) (f (EuclideanSpace.single j 1)) = minkowskiMat i j from hentry i j]; ring
         rw [h0_eq v (-y)]
-        simp only [matQuad, PiLp.neg_apply, mul_neg, Finset.sum_neg_distrib]
+        simp only [Matrix.toBilin'_apply, PiLp.neg_apply, mul_neg, Finset.sum_neg_distrib]
         rw [Finset.sum_comm]
         refine congrArg Neg.neg (Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_)
         have hs : minkowskiMat j i = minkowskiMat i j := by
@@ -530,7 +527,7 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
           ext j; simp [EuclideanSpace.single, Pi.single_apply]
         have hmat_z : G.form (exp z) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z z)
             (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z v) =
-            matQuad minkowskiMat (fun i => z i) (fun i => v i) := by
+            Matrix.toBilin' minkowskiMat (fun i => z i) (fun i => v i) := by
           have hg := hgauss z (hsrc hz) (fun i => v i)
           rw [← hg]
           let B : Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ := G.form (exp z)
@@ -538,9 +535,9 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
           have hvec (a : Vec4) : f a = ∑ i : Fin 4, a i • f (EuclideanSpace.single i 1) := by
             conv_lhs => rw [hsum a]
             rw [clm_sum_left f]; exact Finset.sum_congr rfl fun i _ => map_smul f _ _
-          change B (f z) (f v) = matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm z) (fun i => z i) (fun i => v i)
+          change B (f z) (f v) = Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm z) (fun i => z i) (fun i => v i)
           rw [hvec z, hvec v, clm_sum_right B]
-          simp only [matQuad]
+          simp only [Matrix.toBilin'_apply]
           refine Finset.sum_congr rfl fun i _ => ?_
           rw [map_smul, _root_.smul_apply, smul_eq_mul, clm_sum_left, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
@@ -563,8 +560,8 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
         have hsm_fz : fz ((-(1 - τ)⁻¹) • z) = (-(1 - τ)⁻¹) • fz z := map_smul fz _ _
         rw [hz_eq]
         change Bz (fz v) (fz ((-(1 - τ)⁻¹) • z)) = _
-        rw [hsm_fz, map_smul (Bz (fz v)), smul_eq_mul, show Bz (fz v) (fz z) = Bz (fz z) (fz v) from G.symmetric (exp z) (fz v) (fz z), show Bz (fz z) (fz v) = matQuad minkowskiMat (fun i => z i) (fun i => v i) from hmat_z]
-        simp only [matQuad, z, PiLp.smul_apply, smul_eq_mul]
+        rw [hsm_fz, map_smul (Bz (fz v)), smul_eq_mul, show Bz (fz v) (fz z) = Bz (fz z) (fz v) from G.symmetric (exp z) (fz v) (fz z), show Bz (fz z) (fz v) = Matrix.toBilin' minkowskiMat (fun i => z i) (fun i => v i) from hmat_z]
+        simp only [Matrix.toBilin'_apply, z, PiLp.smul_apply, smul_eq_mul]
         rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
@@ -573,34 +570,34 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
     have hnorm_le : G.form (exp z) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z (-y))
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z (-y)) ≤ 0 := by
       rw [hquad_y (-y)]
-      have hsq : matQuad minkowskiMat (fun i => y i) (fun i => (-y) i) =
-          (y 0) ^ 2 - ‖spacePart y‖ ^ 2 := by
-        simp only [matQuad, Fin.sum_univ_four, minkowskiMat_entry, norm_sq_vec3, Fin.sum_univ_three, spacePart,
+      have hsq : Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => (-y) i) =
+          (y 0) ^ 2 - ‖(splitChart y).2‖ ^ 2 := by
+        simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat_entry, norm_sq_vec3, Fin.sum_univ_three, split_space,
           PiLp.neg_apply, Fin.isValue, ite_true, ite_false, Fin.reduceEq]
         change _ = y 0 ^ 2 - (y 1 ^ 2 + y 2 ^ 2 + y 3 ^ 2)
         ring
       rw [hsq]
       have hy0_neg : y 0 < 0 := by
         by_contra h; push Not at h
-        have hs0 : ‖spacePart y‖ = 0 := le_antisymm (by linarith [norm_nonneg (spacePart y)]) (norm_nonneg _)
+        have hs0 : ‖(splitChart y).2‖ = 0 := le_antisymm (by linarith [norm_nonneg ((splitChart y).2)]) (norm_nonneg _)
         have hy00 : y 0 = 0 := le_antisymm (by linarith) h
         apply hne; ext i; cases i using Fin.cases with
         | zero => exact hy00
         | succ j =>
-          have hsp : spacePart y = 0 := norm_eq_zero.1 hs0
+          have hsp : (splitChart y).2 = 0 := norm_eq_zero.1 hs0
           exact congrFun (congrArg WithLp.ofLp hsp) j
-      nlinarith [norm_nonneg (spacePart y)]
+      nlinarith [norm_nonneg ((splitChart y).2)]
     have hpair_e0 : G.form (exp z)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z (EuclideanSpace.single 0 1))
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z (-y)) < 0 := by
       rw [hquad_y (EuclideanSpace.single 0 1)]
-      have : matQuad minkowskiMat (fun i => y i) (fun i => (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) i) =
+      have : Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) i) =
           -(y 0) := by
-        simp [matQuad, Fin.sum_univ_four, minkowskiMat, EuclideanSpace.single]
+        simp [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat, EuclideanSpace.single]
       rw [this]
       have hy0_neg : y 0 < 0 := by
         by_contra h; push Not at h
-        have hs0 : ‖spacePart y‖ = 0 := le_antisymm (by linarith [norm_nonneg (spacePart y)]) (norm_nonneg _)
+        have hs0 : ‖(splitChart y).2‖ = 0 := le_antisymm (by linarith [norm_nonneg ((splitChart y).2)]) (norm_nonneg _)
         have hy00 : y 0 = 0 := le_antisymm (by linarith) h
         apply hne; ext i; cases i using Fin.cases with
         | zero => exact hy00
@@ -1156,16 +1153,16 @@ private lemma match_strict_past_cone
     (hball₁_W : exp₁ '' Metric.ball (0 : Vec4) ρ₀ ⊆ cw.symm '' Metric.ball (cw r₁) rw_)
     (hr₀_pos : 0 < r₀) (hr₀_ρ : r₀ ≤ ρ₀ / 2) (hr₀_ηs : r₀ ≤ ηs / 2)
     (hγ₁_exp : ∀ s ∈ Icc (0 : ℝ) r₀, γ₁ (tstar - s) = exp₁ ((-s) • EuclideanSpace.single 0 1))
-    (hcone_src : ∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 ≤ -‖spacePart y‖ → y ≠ 0 → exp₁ y ∈ C.map.source)
+    (hcone_src : ∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 ≤ -‖(splitChart y).2‖ → y ≠ 0 → exp₁ y ∈ C.map.source)
     (y : Vec4) (hy : y ∈ Metric.ball (0 : Vec4) ρ₀)
-    (hstrict : y 0 < -‖spacePart y‖) : C.map (exp₁ y) = exp₂ y := by
+    (hstrict : y 0 < -‖(splitChart y).2‖) : C.map (exp₁ y) = exp₂ y := by
   let Bw : Set Vec4 := Metric.ball (cw r₁) rw_
   let Ww : Set D₁.M := cw.symm '' Bw
   let : T2Space D₁.M := D₁.t2
   let : T2Space D₂.M := D₂.t2
   have hne : y ≠ 0 := by
     intro h0
-    have hsp : spacePart (0 : Vec4) = 0 := by ext i; rfl
+    have hsp : (splitChart (0 : Vec4)).2 = 0 := by ext i; rfl
     rw [h0, hsp, norm_zero] at hstrict
     simp at hstrict
   have hy_src : exp₁ y ∈ C.map.source := hcone_src y hy hstrict.le hne
@@ -1313,17 +1310,18 @@ private lemma match_strict_past_cone
     exact tendsto_const_nhds.mul hg_lim
   -- For large `n`, `σ_n` is strictly past timelike, stays in `C.map.source`, and maps to `DM₂` flow!
   have hev_neg : ∀ᶠ n in atTop,
-      matQuad minkowskiMat (αs n) (αs n) < 0 ∧ αs n 0 < 0 := by
-    have hq0 : matQuad minkowskiMat (fun i => y i) (fun i => y i) < 0 := by
-      have hsq : matQuad minkowskiMat (fun i => y i) (fun i => y i) =
-          -(y 0) ^ 2 + ‖spacePart y‖ ^ 2 := by
-        simp only [matQuad, Fin.sum_univ_four, minkowskiMat_entry, norm_sq_vec3, Fin.sum_univ_three, spacePart, Fin.isValue, ite_true, ite_false, Fin.reduceEq]; change _ = -(y 0 ^ 2) + (y 1 ^ 2 + y 2 ^ 2 + y 3 ^ 2); ring
-      rw [hsq]; nlinarith [norm_nonneg (spacePart y)]
-    have hy0_lt : y 0 < 0 := by linarith [norm_nonneg (spacePart y)]
-    have hq_lim : Tendsto (fun n => matQuad minkowskiMat (αs n) (αs n)) atTop
-        (𝓝 (matQuad minkowskiMat (fun i => y i) (fun i => y i))) :=
-      tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
-        (tendsto_const_nhds.mul (hα_lim i)).mul (hα_lim j)
+      Matrix.toBilin' minkowskiMat (αs n) (αs n) < 0 ∧ αs n 0 < 0 := by
+    have hq0 : Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => y i) < 0 := by
+      have hsq : Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => y i) =
+          -(y 0) ^ 2 + ‖(splitChart y).2‖ ^ 2 := by
+        simp only [Matrix.toBilin'_apply, Fin.sum_univ_four, minkowskiMat_entry, norm_sq_vec3, Fin.sum_univ_three, split_space, Fin.isValue, ite_true, ite_false, Fin.reduceEq]; change _ = -(y 0 ^ 2) + (y 1 ^ 2 + y 2 ^ 2 + y 3 ^ 2); ring
+      rw [hsq]; nlinarith [norm_nonneg ((splitChart y).2)]
+    have hy0_lt : y 0 < 0 := by linarith [norm_nonneg ((splitChart y).2)]
+    have hq_lim : Tendsto (fun n => Matrix.toBilin' minkowskiMat (αs n) (αs n)) atTop
+        (𝓝 (Matrix.toBilin' minkowskiMat (fun i => y i) (fun i => y i))) := by
+      simp only [Matrix.toBilin'_apply]
+      exact tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
+        ((hα_lim i).mul tendsto_const_nhds).mul (hα_lim j)
     exact (hq_lim.eventually (Iio_mem_nhds hq0)).and ((hα_lim 0).eventually (Iio_mem_nhds hy0_lt))
   have hconst_eq : ∀ᶠ n in atTop,
       C.map q = maximalGeodesic DM₂ hreg₂
@@ -1383,6 +1381,7 @@ private lemma match_strict_past_cone
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [map_smul, smul_eq_mul, hBpg i j]; ring
       simp_rw [hterm]
+      simp only [Matrix.toBilin'_apply] at hneg_q
       convert hneg_q using 1
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
     have hws_past : 0 < Bp (ws n) (E₁ (tstar - sn n) 0) := by
@@ -1542,10 +1541,10 @@ private lemma match_closed_of_open
     (hball₂_src : Metric.ball (0 : Vec4) ρ₀ ⊆ exp₂.source)
     (hsm₁ : ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ (exp₁ : Vec4 → D₁.M) exp₁.source)
     (hsm₂ : ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ (exp₂ : Vec4 → D₂.M) exp₂.source)
-    (hcone_src : ∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 ≤ -‖spacePart y‖ → y ≠ 0 → exp₁ y ∈ C.map.source)
-    (hmatch_open : ∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 < -‖spacePart y‖ → C.map (exp₁ y) = exp₂ y)
+    (hcone_src : ∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 ≤ -‖(splitChart y).2‖ → y ≠ 0 → exp₁ y ∈ C.map.source)
+    (hmatch_open : ∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 < -‖(splitChart y).2‖ → C.map (exp₁ y) = exp₂ y)
     (y : Vec4) (hy : y ∈ Metric.ball (0 : Vec4) ρ₀)
-    (hpast : y 0 ≤ -‖spacePart y‖) (hne : y ≠ 0) :
+    (hpast : y 0 ≤ -‖(splitChart y).2‖) (hne : y ≠ 0) :
     exp₁ y ∈ C.map.source ∧ C.map (exp₁ y) = exp₂ y := by
   let : T2Space D₂.M := D₂.t2
   have hsrc_y := hcone_src y hy hpast hne
@@ -1566,12 +1565,12 @@ private lemma match_closed_of_open
     (hsm₂.continuousOn.continuousAt (exp₂.open_source.mem_nhds (hball₂_src hy))).tendsto.comp ht
   have heq_ev : (fun n : ℕ => C.map (exp₁ (seq n))) =ᶠ[atTop] (fun n : ℕ => exp₂ (seq n)) :=
     hyn_mem.mono fun n hn => hmatch_open (seq n) hn (by
-      have hsp : spacePart (seq n) = spacePart y := by
-        ext i; simp [seq, spacePart, EuclideanSpace.single, Fin.succ_ne_zero]
+      have hsp : (splitChart (seq n)).2 = (splitChart y).2 := by
+        ext i; simp [seq, split_space, EuclideanSpace.single]
       rw [hsp]
-      change (y - (1 / (n + 1 : ℝ)) • EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) 0 < -‖spacePart y‖
+      change (y - (1 / (n + 1 : ℝ)) • EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) 0 < -‖(splitChart y).2‖
       have h0e : (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) 0 = 1 := by simp [EuclideanSpace.single]
-      change y 0 - (1 / (n + 1 : ℝ)) * (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) 0 < -‖spacePart y‖
+      change y 0 - (1 / (n + 1 : ℝ)) * (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) 0 < -‖(splitChart y).2‖
       rw [h0e, mul_one]
       have : (0 : ℝ) < 1 / (n + 1 : ℝ) := by positivity
       linarith)
@@ -1605,11 +1604,11 @@ theorem normal_charts_past_cone_eq
       metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm 0 = minkowskiMat ∧
       metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm 0 = minkowskiMat ∧
       (∀ y ∈ exp₁.source, ∀ w : Fin 4 → ℝ,
-        matQuad (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y) (fun i => y i) w =
-          matQuad minkowskiMat (fun i => y i) w) ∧
+        Matrix.toBilin' (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y) (fun i => y i) w =
+          Matrix.toBilin' minkowskiMat (fun i => y i) w) ∧
       (∀ y ∈ exp₂.source, ∀ w : Fin 4 → ℝ,
-        matQuad (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y) (fun i => y i) w =
-          matQuad minkowskiMat (fun i => y i) w) ∧
+        Matrix.toBilin' (metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y) (fun i => y i) w =
+          Matrix.toBilin' minkowskiMat (fun i => y i) w) ∧
       (∀ y ∈ Metric.ball (0 : Vec4) ρ₀,
         (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y).det ≠ 0 ∧
         (∀ i j, |metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y i j - minkowskiMat i j| ≤ 1 / 64) ∧
@@ -1622,7 +1621,7 @@ theorem normal_charts_past_cone_eq
         (∀ i j, |(metricMatInChart D₂.metric.toPseudoRiemannianMetric exp₂.symm y)⁻¹ i j - minkowskiMat i j| ≤ 1 / 64) ∧
         D₂.orient.FutureTimelikeAt (exp₂ y)
           (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp₂ : Vec4 → D₂.M) y (EuclideanSpace.single 0 1))) ∧
-      (∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 ≤ -‖spacePart y‖ → y ≠ 0 →
+      (∀ y ∈ Metric.ball (0 : Vec4) ρ₀, y 0 ≤ -‖(splitChart y).2‖ → y ≠ 0 →
         exp₁ y ∈ C.map.source ∧ C.map (exp₁ y) = exp₂ y) := by
   classical
   let : T2Space D₁.M := D₁.t2
@@ -1910,7 +1909,7 @@ theorem normal_charts_past_cone_eq
     rintro _ ⟨y, hy, rfl⟩; exact hρ₂F_sub (Metric.ball_subset_ball hρ₀_2F hy)
   -- Helper: `exp₁ y ∈ C.map.source` for every `y ∈ ball 0 ρ₀` in the punctured closed past cone.
   have hcone_src (y : Vec4) (hy : y ∈ Metric.ball (0 : Vec4) ρ₀)
-      (hpast : y 0 ≤ -‖spacePart y‖) (hne : y ≠ 0) : exp₁ y ∈ C.map.source := by
+      (hpast : y 0 ≤ -‖(splitChart y).2‖) (hne : y ≠ 0) : exp₁ y ∈ C.map.source := by
     obtain ⟨hcau, hne_r⟩ := exp_mem_causalPast_of_pastCone D₁.metric D₁.orient exp₁ hρ₀_pos
       hball₁_src hsm₁ hgauss₁ hmax₁ (fun z hz => (hρ₁_ok z (Metric.ball_subset_ball hρ₀_1 hz)).2.2.2)
       hg₁_0 hy hpast hne
@@ -1981,7 +1980,7 @@ theorem normal_charts_past_cone_eq
     dsimp only [γrev] at heq
     rwa [ht1, ht2] at heq
   have hmatch_open (y : Vec4) (hy : y ∈ Metric.ball (0 : Vec4) ρ₀)
-      (hstrict : y 0 < -‖spacePart y‖) : C.map (exp₁ y) = exp₂ y :=
+      (hstrict : y 0 < -‖(splitChart y).2‖) : C.map (exp₁ y) = exp₂ y :=
     match_strict_past_cone C DM₁ DM₂ hreg₁ hreg₂ hcomp₁ htor₁ hcomp₂ htor₂
       rfl hIopen₁ htstar_pos ht_I hγ₁_sm hγ₂_sm hγ₁_t hγ₂_t hIsub_I hγ_eq_sub hpast_sub
       hE₁_par hE₂_par hE₁_match hE₁_gram hE₁_vel hu₁_fut
@@ -1994,7 +1993,7 @@ theorem normal_charts_past_cone_eq
       hr₀_pos (min_le_left _ _) (((min_le_right _ _).trans (min_le_right _ _)).trans (min_le_left _ _))
       hγ₁_exp hcone_src y hy hstrict
   have hmatch_closed (y : Vec4) (hy : y ∈ Metric.ball (0 : Vec4) ρ₀)
-      (hpast : y 0 ≤ -‖spacePart y‖) (hne : y ≠ 0) :
+      (hpast : y 0 ≤ -‖(splitChart y).2‖) (hne : y ≠ 0) :
       exp₁ y ∈ C.map.source ∧ C.map (exp₁ y) = exp₂ y :=
     match_closed_of_open C hρ₀_pos hball₁_src hball₂_src hsm₁ hsm₂ hcone_src hmatch_open y hy hpast hne
   exact ⟨r₁, r₂, exp₁, exp₂, ρ₀, hr₁_fr, hr₁_F, hr₂_fr, hr₂_F, hpast_sub,

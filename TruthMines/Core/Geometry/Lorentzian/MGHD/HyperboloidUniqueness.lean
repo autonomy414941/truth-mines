@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.Cauchy
+public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Calculus.Monotone
@@ -35,107 +37,61 @@ open scoped ContDiff Topology BigOperators
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution (splitChart)
 
 noncomputable section
 
 abbrev Vec4 := EuclideanSpace ℝ (Fin 4)
 abbrev Vec3 := EuclideanSpace ℝ (Fin 3)
 
-/-- Pack a time coordinate and spatial vector into `Vec4`. -/
-def pack4 (t : ℝ) (x : Vec3) : Vec4 := WithLp.toLp 2 (Fin.cons t x.ofLp)
-
-/-- Spatial projection of `Vec4`. -/
-def spacePart (y : Vec4) : Vec3 := WithLp.toLp 2 (fun i : Fin 3 => y i.succ)
-
-@[simp] theorem pack4_zero (t : ℝ) (x : Vec3) : pack4 t x 0 = t := rfl
-@[simp] theorem pack4_succ (t : ℝ) (x : Vec3) (i : Fin 3) : pack4 t x i.succ = x i := rfl
-@[simp] theorem pack4_spacePart (y : Vec4) : pack4 (y 0) (spacePart y) = y := by
-  ext a; cases a using Fin.cases <;> rfl
-@[simp] theorem spacePart_pack4 (t : ℝ) (x : Vec3) : spacePart (pack4 t x) = x := by
-  ext i; rfl
-
-theorem pack4_contDiff : ContDiff ℝ ∞ (fun p : ℝ × Vec3 => pack4 p.1 p.2) := by
-  let L : ℝ × Vec3 →ₗ[ℝ] Vec4 :=
-    { toFun := fun p => pack4 p.1 p.2
-      map_add' := fun p q => by ext a; cases a using Fin.cases <;> simp [pack4]
-      map_smul' := fun r p => by ext a; cases a using Fin.cases <;> simp [pack4] }
-  exact L.toContinuousLinearMap.contDiff
-
-/-- Bilinear evaluation of a `4 × 4` real matrix on `Fin 4 → ℝ`. -/
-def matQuad (A : Matrix (Fin 4) (Fin 4) ℝ) (ξ η : Fin 4 → ℝ) : ℝ :=
-  ∑ a : Fin 4, ∑ b : Fin 4, A a b * ξ a * η b
-
-theorem matQuad_symm {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.IsSymm) (ξ η : Fin 4 → ℝ) :
-    matQuad A ξ η = matQuad A η ξ := by
-  unfold matQuad
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-  have h := congrFun (congrFun hA b) a
-  simp only [Matrix.transpose_apply] at h
-  rw [h]; ring
-
-theorem matQuad_add_left (A : Matrix (Fin 4) (Fin 4) ℝ) (ξ₁ ξ₂ η : Fin 4 → ℝ) :
-    matQuad A (ξ₁ + ξ₂) η = matQuad A ξ₁ η + matQuad A ξ₂ η := by
-  simp only [matQuad, Pi.add_apply, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
-
-theorem matQuad_add_right (A : Matrix (Fin 4) (Fin 4) ℝ) (ξ η₁ η₂ : Fin 4 → ℝ) :
-    matQuad A ξ (η₁ + η₂) = matQuad A ξ η₁ + matQuad A ξ η₂ := by
-  simp only [matQuad, Pi.add_apply, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
-
-theorem matQuad_smul_left (A : Matrix (Fin 4) (Fin 4) ℝ) (c : ℝ) (ξ η : Fin 4 → ℝ) :
-    matQuad A (c • ξ) η = c * matQuad A ξ η := by
-  simp only [matQuad, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
-
-theorem matQuad_smul_right (A : Matrix (Fin 4) (Fin 4) ℝ) (c : ℝ) (ξ η : Fin 4 → ℝ) :
-    matQuad A ξ (c • η) = c * matQuad A ξ η := by
-  simp only [matQuad, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
-
 /-- Algebraic boundary coercivity for the standard wave energy current across
 any spacelike hypersurface `{φ = const}` (`dφ 0 > 0`, `A(dφ, dφ) < 0`) for any
 symmetric matrix `A` with positive-definite spatial block. -/
 theorem boundary_flux_nonneg {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.IsSymm)
     (hpos : ∀ v : Fin 3 → ℝ, 0 ≤ ∑ i : Fin 3, ∑ j : Fin 3, A i.succ j.succ * v i * v j)
-    {dφ : Fin 4 → ℝ} (hd0 : 0 < dφ 0) (hdneg : matQuad A dφ dφ < 0) (ξ : Fin 4 → ℝ) :
-    0 ≤ (1 / 2 : ℝ) * dφ 0 * matQuad A ξ ξ - ξ 0 * matQuad A dφ ξ := by
+    {dφ : Fin 4 → ℝ} (hd0 : 0 < dφ 0) (hdneg : Matrix.toBilin' A dφ dφ < 0) (ξ : Fin 4 → ℝ) :
+    0 ≤ (1 / 2 : ℝ) * dφ 0 * Matrix.toBilin' A ξ ξ - ξ 0 * Matrix.toBilin' A dφ ξ := by
   let t : ℝ := ξ 0 / dφ 0
   let w : Fin 4 → ℝ := ξ - t • dφ
   have hw0 : w 0 = 0 := by simp [w, t, div_mul_cancel₀ _ hd0.ne']
   have hξ : ξ = t • dφ + w := by simp [w]
-  have hww : 0 ≤ matQuad A w w := by
-    have hsum : matQuad A w w =
+  have hww : 0 ≤ Matrix.toBilin' A w w := by
+    have hsum : Matrix.toBilin' A w w =
         ∑ i : Fin 3, ∑ j : Fin 3, A i.succ j.succ * w i.succ * w j.succ := by
-      simp [matQuad, Fin.sum_univ_succ, hw0]
+      rw [Matrix.toBilin'_apply, Fin.sum_univ_succ]
+      simp only [hw0, zero_mul, Finset.sum_const_zero, zero_add]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Fin.sum_univ_succ]
+      simp only [hw0, mul_zero, zero_add]
+      exact Finset.sum_congr rfl fun j _ => by ring
     rw [hsum]
     exact hpos (fun i => w i.succ)
-  have hquad : matQuad A ξ ξ = t ^ 2 * matQuad A dφ dφ + 2 * t * matQuad A dφ w + matQuad A w w := by
-    rw [hξ, matQuad_add_left, matQuad_add_right, matQuad_add_right,
-        matQuad_smul_left, matQuad_smul_right, matQuad_smul_left, matQuad_smul_right,
-        matQuad_symm hA w dφ]
+  have hquad : Matrix.toBilin' A ξ ξ = t ^ 2 * Matrix.toBilin' A dφ dφ + 2 * t * Matrix.toBilin' A dφ w + Matrix.toBilin' A w w := by
+    have hsym : Matrix.toBilin' A w dφ = Matrix.toBilin' A dφ w :=
+      (Matrix.isSymm_toBilin'_iff_isSymm.2 hA).eq w dφ
+    rw [hξ]
+    simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hsym]
     ring
-  have hcross : matQuad A dφ ξ = t * matQuad A dφ dφ + matQuad A dφ w := by
-    rw [hξ, matQuad_add_right, matQuad_smul_right]
+  have hcross : Matrix.toBilin' A dφ ξ = t * Matrix.toBilin' A dφ dφ + Matrix.toBilin' A dφ w := by
+    rw [hξ]; simp only [map_add, map_smul, smul_eq_mul]
   have hξ0 : ξ 0 = t * dφ 0 := by simp [t, div_mul_cancel₀ _ hd0.ne']
   rw [hquad, hcross, hξ0]
-  have hid : (1 / 2 : ℝ) * dφ 0 * (t ^ 2 * matQuad A dφ dφ + 2 * t * matQuad A dφ w + matQuad A w w) -
-      t * dφ 0 * (t * matQuad A dφ dφ + matQuad A dφ w) =
-      (1 / 2 : ℝ) * dφ 0 * (t ^ 2 * (-matQuad A dφ dφ) + matQuad A w w) := by ring
+  have hid : (1 / 2 : ℝ) * dφ 0 * (t ^ 2 * Matrix.toBilin' A dφ dφ + 2 * t * Matrix.toBilin' A dφ w + Matrix.toBilin' A w w) -
+      t * dφ 0 * (t * Matrix.toBilin' A dφ dφ + Matrix.toBilin' A dφ w) =
+      (1 / 2 : ℝ) * dφ 0 * (t ^ 2 * (-Matrix.toBilin' A dφ dφ) + Matrix.toBilin' A w w) := by ring
   rw [hid]
   exact mul_nonneg (by positivity)
     (add_nonneg (mul_nonneg (sq_nonneg t) (neg_nonneg.2 hdneg.le)) hww)
 
 /-- Energy density identity for any symmetric matrix `A`. -/
 theorem energy_density_eq {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.IsSymm) (ξ : Fin 4 → ℝ) :
-    (1 / 2 : ℝ) * matQuad A ξ ξ - ξ 0 * (∑ b : Fin 4, A 0 b * ξ b) =
+    (1 / 2 : ℝ) * Matrix.toBilin' A ξ ξ - ξ 0 * (∑ b : Fin 4, A 0 b * ξ b) =
       (1 / 2 : ℝ) * ((-A 0 0) * (ξ 0) ^ 2 +
         ∑ i : Fin 3, ∑ j : Fin 3, A i.succ j.succ * ξ i.succ * ξ j.succ) := by
-  have h1 : matQuad A ξ ξ = A 0 0 * (ξ 0) ^ 2 +
+  have h1 : Matrix.toBilin' A ξ ξ = A 0 0 * (ξ 0) ^ 2 +
       2 * ξ 0 * (∑ j : Fin 3, A 0 j.succ * ξ j.succ) +
       ∑ i : Fin 3, ∑ j : Fin 3, A i.succ j.succ * ξ i.succ * ξ j.succ := by
-    simp only [matQuad, Fin.sum_univ_succ]
+    simp only [Matrix.toBilin'_apply]
     have hsym (i : Fin 3) : A i.succ 0 = A 0 i.succ := by
       have h := congrFun (congrFun hA 0) i.succ
       simpa [Matrix.transpose_apply] using h
@@ -147,6 +103,10 @@ theorem energy_density_eq {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.IsSymm) (ξ :
         ξ 0 * ∑ j : Fin 3, A 0 j.succ * ξ j.succ := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => by ring
+    have hcomm : ∑ a : Fin 4, ∑ b : Fin 4, ξ a * A a b * ξ b =
+        ∑ a : Fin 4, ∑ b : Fin 4, A a b * ξ a * ξ b :=
+      Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    rw [hcomm]
     calc ∑ a : Fin 4, ∑ b : Fin 4, A a b * ξ a * ξ b
         = (∑ b : Fin 4, A 0 b * ξ 0 * ξ b) +
             ∑ i : Fin 3, ∑ b : Fin 4, A i.succ b * ξ i.succ * ξ b := Fin.sum_univ_succ _
@@ -162,56 +122,38 @@ theorem energy_density_eq {A : Matrix (Fin 4) (Fin 4) ℝ} (hA : A.IsSymm) (ξ :
     simp [Fin.sum_univ_succ]
   rw [h1, h2]; ring
 
-theorem hasDerivAt_pack4_time (t : ℝ) (x : Vec3) :
-    HasDerivAt (fun s : ℝ => pack4 s x) (EuclideanSpace.single 0 1) t := by
-  have h : (fun s : ℝ => pack4 s x) = fun s => pack4 0 x + s • EuclideanSpace.single 0 (1 : ℝ) := by
-    ext s a; cases a using Fin.cases <;> simp [pack4, EuclideanSpace.single]
-  rw [h]
-  simpa using ((hasDerivAt_id t).smul_const (EuclideanSpace.single 0 (1 : ℝ))).const_add (pack4 0 x)
+theorem chartJet_space_split {f : Vec4 → ℝ} {t : ℝ} {x : Vec3} (i : Fin 3)
+    (hf : DifferentiableAt ℝ f (splitChart.symm (t, x))) :
+    chartJet f (splitChart.symm (t, x)) i.succ =
+      fderiv ℝ (fun y : Vec3 => f (splitChart.symm (t, y))) x (EuclideanSpace.single i 1) := by
+  have hd : DifferentiableAt ℝ (fun p : ℝ × Vec3 => f (splitChart.symm p)) (splitChart (splitChart.symm (t, x))) := by
+    rw [splitChart.apply_symm_apply]
+    exact hf.comp (t, x) splitChart.symm.differentiableAt
+  have h := Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.chartJet_space
+    (fun p : ℝ × Vec3 => f (splitChart.symm p)) (splitChart.symm (t, x)) hd i
+  have hcomp : (fun p : ℝ × Vec3 => f (splitChart.symm p)) ∘ splitChart = f :=
+    funext fun z => congrArg f (splitChart.symm_apply_apply z)
+  rw [hcomp, splitChart.apply_symm_apply] at h
+  exact h
 
-theorem partialDeriv_time_eq_deriv {f : Vec4 → ℝ} {t : ℝ} {x : Vec3}
-    (hf : DifferentiableAt ℝ f (pack4 t x)) :
-    chartJet f (pack4 t x) 0 = deriv (fun s : ℝ => f (pack4 s x)) t := by
-  exact (hf.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_pack4_time t x)).deriv.symm
-
-theorem partialDeriv_space_eq_fderiv {f : Vec4 → ℝ} {t : ℝ} {x : Vec3} (i : Fin 3)
-    (hf : DifferentiableAt ℝ f (pack4 t x)) :
-    chartJet f (pack4 t x) i.succ =
-      fderiv ℝ (fun y : Vec3 => f (pack4 t y)) x (EuclideanSpace.single i 1) := by
-  let L : Vec3 →ₗ[ℝ] Vec4 :=
-    { toFun := fun y => pack4 0 y
-      map_add' := fun y z => by ext a; cases a using Fin.cases <;> simp [pack4]
-      map_smul' := fun r y => by ext a; cases a using Fin.cases <;> simp [pack4] }
-  have heq : (fun y : Vec3 => pack4 t y) = fun y => pack4 t 0 + L y := by
-    ext y a; cases a using Fin.cases <;> simp [pack4, L]
-  have hL : HasFDerivAt (fun y : Vec3 => pack4 t y) L.toContinuousLinearMap x := by
-    rw [heq]; exact L.toContinuousLinearMap.hasFDerivAt.const_add (pack4 t 0)
-  have hcomp := (hf.hasFDerivAt.comp x hL).fderiv
-  have hsingle : L (EuclideanSpace.single i 1) = EuclideanSpace.single i.succ (1 : ℝ) := by
-    ext a; cases a using Fin.cases <;> simp [pack4, L, EuclideanSpace.single, Pi.single_apply]
-  have := congrArg (fun T => T (EuclideanSpace.single i 1)) hcomp
-  change fderiv ℝ f (pack4 t x) (EuclideanSpace.single i.succ 1) =
-    fderiv ℝ (f ∘ pack4 t) x (EuclideanSpace.single i 1)
-  simpa [ContinuousLinearMap.comp_apply, hsingle] using this.symm
-
-theorem partialDeriv_add {f g : Vec4 → ℝ} {x : Vec4} (hf : DifferentiableAt ℝ f x)
+theorem chartJet_add {f g : Vec4 → ℝ} {x : Vec4} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) (a : Fin 4) :
     chartJet (fun y => f y + g y) x a = chartJet f x a + chartJet g x a := by
   rw [chartJet, fderiv_fun_add hf hg]; rfl
 
-theorem partialDeriv_mul {f g : Vec4 → ℝ} {x : Vec4} (hf : DifferentiableAt ℝ f x)
+theorem chartJet_mul {f g : Vec4 → ℝ} {x : Vec4} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) (a : Fin 4) :
     chartJet (fun y => f y * g y) x a = chartJet f x a * g x + f x * chartJet g x a := by
   rw [chartJet, fderiv_fun_mul hf hg]
   simp only [add_apply, smul_apply, smul_eq_mul, chartJet]
   ring
 
-theorem partialDeriv_finset_sum {ι : Type*} (s : Finset ι) {f : ι → Vec4 → ℝ} {x : Vec4}
+theorem chartJet_finset_sum {ι : Type*} (s : Finset ι) {f : ι → Vec4 → ℝ} {x : Vec4}
     (hf : ∀ i ∈ s, DifferentiableAt ℝ (f i) x) (a : Fin 4) :
     chartJet (fun y => ∑ i ∈ s, f i y) x a = ∑ i ∈ s, chartJet (f i) x a := by
   simp [chartJet, fderiv_fun_sum hf]
 
-theorem partialDeriv_contDiffOn {f : Vec4 → ℝ} {U : Set Vec4} (oU : IsOpen U) {n : ℕ∞ω}
+theorem chartJet_contDiffOn {f : Vec4 → ℝ} {U : Set Vec4} (oU : IsOpen U) {n : ℕ∞ω}
     (hf : ContDiffOn ℝ (n + 1) f U) (a : Fin 4) :
     ContDiffOn ℝ n ((fun _pd_y => chartJet f _pd_y a)) U :=
   ((ContinuousLinearMap.apply ℝ ℝ (EuclideanSpace.single a (1 : ℝ))).contDiff.comp_contDiffOn
@@ -567,13 +509,75 @@ private theorem vec_zero_of_energy_zero {m : ℕ} {cmin χv : ℝ} {Psum : ℝ}
   have hsum_nn : 0 ≤ ∑ a : Fin 4, (dw k a) ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
   exact sq_eq_zero_iff.1 (le_antisymm (by linarith) (sq_nonneg _))
 
+private theorem integral_time_part_eq_div {m : ℕ} {U : Set Vec4} (oU : IsOpen U) {R t : ℝ} (hR : 0 < R)
+    {P : Fin m → Fin 4 → Vec4 → ℝ} (hP_sm : ∀ k a, ContDiffOn ℝ 1 (P k a) U)
+    (hbox3_cpt : IsCompact ({y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}))
+    (hsub : ∀ x ∈ ({y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}), splitChart.symm (t, x) ∈ U)
+    (hbdry : ∀ x ∈ ({y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}), (∃ j : Fin 3, |x j| = R) → ∀ k a, P k a (splitChart.symm (t, x)) = 0) :
+    ∫ x in {y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}, ∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0 =
+      ∫ x in {y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}, ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (splitChart.symm (t, x)) a := by
+  let box3 : Set Vec3 := {y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}
+  have hP_cd (k : Fin m) (a : Fin 4) : ContinuousOn (fun y => chartJet (P k a) y a) U :=
+    (chartJet_contDiffOn oU (n := (0 : ℕ∞ω)) (by rw [zero_add]; exact hP_sm k a) a).continuousOn
+  have hslice_cont : Continuous (fun x : Vec3 => splitChart.symm (t, x)) :=
+    splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id)
+  have hP_int (k : Fin m) (a : Fin 4) :
+      IntegrableOn (fun x => chartJet (P k a) (splitChart.symm (t, x)) a) box3 :=
+    ((hP_cd k a).comp hslice_cont.continuousOn (fun x hx => hsub x hx)).integrableOn_compact hbox3_cpt
+  have hsp_zero (i : Fin 3) :
+      ∫ x in box3, ∑ k : Fin m, chartJet (P k i.succ) (splitChart.symm (t, x)) i.succ = 0 := by
+    rw [integral_finsetSum Finset.univ (fun k _ => hP_int k i.succ)]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    have heq_f : EqOn (fun x : Vec3 => chartJet (P k i.succ) (splitChart.symm (t, x)) i.succ)
+        (fun x : Vec3 => fderiv ℝ (fun y : Vec3 => P k i.succ (splitChart.symm (t, y))) x (EuclideanSpace.single i 1)) box3 :=
+      fun x hx => chartJet_space_split i
+        (((hP_sm k i.succ).contDiffAt (oU.mem_nhds (hsub x hx))).differentiableAt one_ne_zero)
+    rw [setIntegral_congr_fun hbox3_cpt.isClosed.measurableSet heq_f]
+    refine integral_partial_box_zero hR i ?_ ?_
+    · intro x hx
+      have hmem := hsub x hx
+      have hdiff_p := ((hP_sm k i.succ).contDiffAt (oU.mem_nhds hmem)).differentiableAt one_ne_zero
+      have hdiff_pack : ContDiffAt ℝ 1 (fun y : Vec3 => splitChart.symm (t, y)) x :=
+        ((splitChart.symm.contDiff.of_le (by simp : (1 : WithTop ℕ∞) ≤ ∞)).comp (contDiff_const.prodMk contDiff_id)).contDiffAt
+      refine ⟨DifferentiableAt.comp (g := P k i.succ) (f := fun y : Vec3 => splitChart.symm (t, y))
+        x hdiff_p (hdiff_pack.differentiableAt one_ne_zero), ?_⟩
+      have hc : ContinuousAt (fun y : Vec3 => chartJet (P k i.succ) (splitChart.symm (t, y)) i.succ) x :=
+        ContinuousAt.comp (g := fun z => chartJet (P k i.succ) z i.succ) (f := fun y : Vec3 => splitChart.symm (t, y))
+          ((hP_cd k i.succ).continuousAt (oU.mem_nhds hmem)) hdiff_pack.continuousAt
+      have hev : (fun y : Vec3 => fderiv ℝ (fun z => P k i.succ (splitChart.symm (t, z))) y (EuclideanSpace.single i 1)) =ᶠ[𝓝 x]
+          (fun y : Vec3 => chartJet (P k i.succ) (splitChart.symm (t, y)) i.succ) := by
+        filter_upwards [(oU.preimage hslice_cont).mem_nhds hmem] with y hy
+        exact (chartJet_space_split i
+          (((hP_sm k i.succ).contDiffAt (oU.mem_nhds hy)).differentiableAt one_ne_zero)).symm
+      exact hc.congr hev.symm
+    · intro x hx hbd
+      exact hbdry x hx hbd k i.succ
+  have hswap : (fun x => ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (splitChart.symm (t, x)) a) =
+      fun x => (∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0) +
+        ∑ i : Fin 3, ∑ k : Fin m, chartJet (P k i.succ) (splitChart.symm (t, x)) i.succ := by
+    ext x
+    trans ∑ k : Fin m, (chartJet (P k 0) (splitChart.symm (t, x)) 0 +
+        ∑ i : Fin 3, chartJet (P k i.succ) (splitChart.symm (t, x)) i.succ)
+    · exact Finset.sum_congr rfl fun k _ => Fin.sum_univ_succ _
+    · rw [Finset.sum_add_distrib, Finset.sum_comm]
+  change ∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0 =
+    ∫ x in box3, ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (splitChart.symm (t, x)) a
+  rw [hswap, integral_add]
+  · rw [integral_finsetSum Finset.univ (f := fun (i : Fin 3) x => ∑ k : Fin m, chartJet (P k i.succ) (splitChart.symm (t, x)) i.succ)]
+    · simp only [hsp_zero, Finset.sum_const_zero, add_zero]
+    · intro (i : Fin 3) _
+      exact integrable_finsetSum Finset.univ (fun k _ => hP_int k i.succ)
+  · exact integrable_finsetSum Finset.univ (fun k _ => hP_int k 0)
+  · exact integrable_finsetSum Finset.univ (fun i _ =>
+      integrable_finsetSum Finset.univ (fun k _ => hP_int k i.succ))
+
 /-- **Unified finite-speed-of-propagation uniqueness on spacelike sublevel sets.**
 If `w : Vec4 → EuclideanSpace ℝ (Fin m)` is `C²` on an open neighborhood `U` of
 the compact box `[t₀, T] × [-R, R]³`, satisfies
 `|∑ a b, A y a b * ∂_a ∂_b w_k y| ≤ M * ∑ l, (|w_l y| + ∑ a, |∂_a w_l y|)`,
 vanishes with zero time derivative on `{t₀} × {φ ≤ 0}`, `φ > 0` on the lateral
 boundary `[t₀, T] × ∂[-R, R]³`, and `{φ = 0}` is strictly spacelike for `A`
-(`∂_0 φ > 0`, `A(dφ, dφ) < 0`), then `w = 0` on `{pack4 t x | t ∈ [t₀, T], φ < 0}`. -/
+(`∂_0 φ > 0`, `A(dφ, dφ) < 0`), then `w = 0` on `{splitChart.symm (t, x) | t ∈ [t₀, T], φ < 0}`. -/
 theorem wave_zero_on_sublevel {m : ℕ}
     {U : Set Vec4} (oU : IsOpen U)
     {t₀ T R : ℝ} (ht₀T : t₀ ≤ T) (hR : 0 < R)
@@ -581,9 +585,9 @@ theorem wave_zero_on_sublevel {m : ℕ}
     {φ : Vec4 → ℝ}
     {w : Vec4 → EuclideanSpace ℝ (Fin m)}
     {M : ℝ} (hM : 0 ≤ M)
-    (hbig_sub : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → pack4 t x ∈ U)
+    (hbig_sub : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → splitChart.symm (t, x) ∈ U)
     (hlat_pos : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      (∃ j : Fin 3, |x j| = R) → 0 < φ (pack4 t x))
+      (∃ j : Fin 3, |x j| = R) → 0 < φ (splitChart.symm (t, x)))
     (hA_sm : ∀ a b, ContDiffOn ℝ 1 (fun y => A y a b) U)
     (hA_sym : ∀ y ∈ U, (A y).IsSymm)
     (hA_time : ∀ y ∈ U, A y 0 0 < 0)
@@ -591,24 +595,24 @@ theorem wave_zero_on_sublevel {m : ℕ}
       0 < ∑ i : Fin 3, ∑ j : Fin 3, A y i.succ j.succ * v i * v j)
     (hφ_sm : ContDiffOn ℝ 1 φ U)
     (hφ_d0 : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) = 0 → 0 < chartJet φ (pack4 t x) 0)
+      φ (splitChart.symm (t, x)) = 0 → 0 < chartJet φ (splitChart.symm (t, x)) 0)
     (hφ_neg : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) = 0 →
-      matQuad (A (pack4 t x)) (fun a => chartJet φ (pack4 t x) a)
-        (fun a => chartJet φ (pack4 t x) a) < 0)
+      φ (splitChart.symm (t, x)) = 0 →
+      Matrix.toBilin' (A (splitChart.symm (t, x))) (fun a => chartJet φ (splitChart.symm (t, x)) a)
+        (fun a => chartJet φ (splitChart.symm (t, x)) a) < 0)
     (hw_sm : ContDiffOn ℝ 2 w U)
     (hwave : ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) ≤ 0 → ∀ k : Fin m,
-      |∑ a : Fin 4, ∑ b : Fin 4, A (pack4 t x) a b *
-          chartJet ((fun _pd_y => chartJet (fun y => w y k) _pd_y b)) (pack4 t x) a| ≤
-        M * ∑ l : Fin m, (|w (pack4 t x) l| +
-          ∑ a : Fin 4, |chartJet (fun y => w y l) (pack4 t x) a|))
-    (hinit : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → φ (pack4 t₀ x) ≤ 0 →
-      w (pack4 t₀ x) = 0 ∧ ∀ k : Fin m, chartJet (fun y => w y k) (pack4 t₀ x) 0 = 0) :
+      φ (splitChart.symm (t, x)) ≤ 0 → ∀ k : Fin m,
+      |∑ a : Fin 4, ∑ b : Fin 4, A (splitChart.symm (t, x)) a b *
+          chartJet ((fun _pd_y => chartJet (fun y => w y k) _pd_y b)) (splitChart.symm (t, x)) a| ≤
+        M * ∑ l : Fin m, (|w (splitChart.symm (t, x)) l| +
+          ∑ a : Fin 4, |chartJet (fun y => w y l) (splitChart.symm (t, x)) a|))
+    (hinit : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → φ (splitChart.symm (t₀, x)) ≤ 0 →
+      w (splitChart.symm (t₀, x)) = 0 ∧ ∀ k : Fin m, chartJet (fun y => w y k) (splitChart.symm (t₀, x)) 0 = 0) :
     ∀ t ∈ Icc t₀ T, ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      φ (pack4 t x) < 0 → w (pack4 t x) = 0 := by
+      φ (splitChart.symm (t, x)) < 0 → w (splitChart.symm (t, x)) = 0 := by
   let box3 : Set Vec3 := {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R}
-  let big : Set Vec4 := (fun p : ℝ × Vec3 => pack4 p.1 p.2) '' (Icc t₀ T ×ˢ box3)
+  let big : Set Vec4 := (fun p : ℝ × Vec3 => splitChart.symm (p.1, p.2)) '' (Icc t₀ T ×ˢ box3)
   have hbox3_cpt : IsCompact box3 := by
     have heq : box3 = (WithLp.equiv 2 (Fin 3 → ℝ)).symm ''
         (Set.univ.pi fun _ : Fin 3 => Icc (-R) R) := by
@@ -618,7 +622,7 @@ theorem wave_zero_on_sublevel {m : ℕ}
     rw [heq]
     exact (isCompact_univ_pi fun _ => isCompact_Icc).image
       (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous
-  have hbig_cpt : IsCompact big := (isCompact_Icc.prod hbox3_cpt).image pack4_contDiff.continuous
+  have hbig_cpt : IsCompact big := (isCompact_Icc.prod hbox3_cpt).image splitChart.symm.continuous
   have hbigU : big ⊆ U := by
     rintro _ ⟨⟨t, x⟩, ⟨ht, hx⟩, rfl⟩
     exact hbig_sub t ht x hx
@@ -628,7 +632,7 @@ theorem wave_zero_on_sublevel {m : ℕ}
     (fun y hy => hA_time y (hbigU hy))
     (fun y hy => hA_space y (hbigU hy))
   have hdA_cont (a b c : Fin 4) : ContinuousOn ((fun _pd_y => chartJet (fun y => A y b c) _pd_y a)) big :=
-    ((partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hA_sm b c) a).continuousOn).mono hbigU
+    ((chartJet_contDiffOn oU (by rw [zero_add]; exact hA_sm b c) a).continuousOn).mono hbigU
   obtain ⟨CA, hCA_nonneg, hCA⟩ : ∃ CA : ℝ, 0 ≤ CA ∧ ∀ y ∈ big, ∀ a b c : Fin 4,
       |chartJet (fun z => A z b c) y a| ≤ CA := by
     by_cases hne : big.Nonempty
@@ -647,11 +651,12 @@ theorem wave_zero_on_sublevel {m : ℕ}
   -- Step 2: Strip width `lam₀ > 0` where `{φ ∈ [-lam₀, 0]}` is strictly spacelike on `big`.
   let dφ (y : Vec4) : Fin 4 → ℝ := fun a => chartJet φ y a
   have hdφ_cont (a : Fin 4) : ContinuousOn (fun y => dφ y a) big :=
-    ((partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hφ_sm) a).continuousOn).mono hbigU
-  have hQ_cont : ContinuousOn (fun y => matQuad (A y) (dφ y) (dφ y)) big :=
-    continuousOn_finsetSum _ fun a _ => continuousOn_finsetSum _ fun b _ =>
-      (((hA_sm a b).continuousOn.mono hbigU).mul (hdφ_cont a)).mul (hdφ_cont b)
-  let bad : Set Vec4 := big ∩ {y | φ y ≤ 0 ∧ ¬ (0 < dφ y 0 ∧ matQuad (A y) (dφ y) (dφ y) < 0)}
+    ((chartJet_contDiffOn oU (by rw [zero_add]; exact hφ_sm) a).continuousOn).mono hbigU
+  have hQ_cont : ContinuousOn (fun y => Matrix.toBilin' (A y) (dφ y) (dφ y)) big := by
+    simp only [Matrix.toBilin'_apply]
+    exact continuousOn_finsetSum _ fun a _ => continuousOn_finsetSum _ fun b _ =>
+      ((hdφ_cont a).mul ((hA_sm a b).continuousOn.mono hbigU)).mul (hdφ_cont b)
+  let bad : Set Vec4 := big ∩ {y | φ y ≤ 0 ∧ ¬ (0 < dφ y 0 ∧ Matrix.toBilin' (A y) (dφ y) (dφ y) < 0)}
   have hbad_cl : IsClosed bad := by
     refine IsSeqClosed.isClosed fun seq y hseq hy => ?_
     have hy_big : y ∈ big := hbig_cpt.isClosed.mem_of_tendsto hy (Eventually.of_forall fun n => (hseq n).1)
@@ -661,22 +666,23 @@ theorem wave_zero_on_sublevel {m : ℕ}
     refine ⟨hy_big, hφ_le, ?_⟩
     rintro ⟨hd0, hqn⟩
     have hbad_open : IsOpen (Ioi (0 : ℝ) ×ˢ Iio (0 : ℝ)) := isOpen_Ioi.prod isOpen_Iio
-    have hpair : Tendsto (fun n => (dφ (seq n) 0, matQuad (A (seq n)) (dφ (seq n)) (dφ (seq n))))
-        atTop (𝓝 (dφ y 0, matQuad (A y) (dφ y) (dφ y))) := by
+    have hpair : Tendsto (fun n => (dφ (seq n) 0, Matrix.toBilin' (A (seq n)) (dφ (seq n)) (dφ (seq n))))
+        atTop (𝓝 (dφ y 0, Matrix.toBilin' (A y) (dφ y) (dφ y))) := by
       have hc1 : ContinuousAt (fun z => dφ z 0) y :=
-        (partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hφ_sm) 0).continuousOn.continuousAt
+        (chartJet_contDiffOn oU (by rw [zero_add]; exact hφ_sm) 0).continuousOn.continuousAt
           (oU.mem_nhds (hbigU hy_big))
-      have hc2 : ContinuousAt (fun z => matQuad (A z) (dφ z) (dφ z)) y := by
+      have hc2 : ContinuousAt (fun z => Matrix.toBilin' (A z) (dφ z) (dφ z)) y := by
         refine (ContinuousOn.continuousAt ?_ (oU.mem_nhds (hbigU hy_big)))
+        simp only [Matrix.toBilin'_apply]
         exact continuousOn_finsetSum _ fun a _ => continuousOn_finsetSum _ fun b _ =>
-          (((hA_sm a b).continuousOn).mul
-            (partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hφ_sm) a).continuousOn).mul
-            (partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hφ_sm) b).continuousOn
+          ((chartJet_contDiffOn oU (by rw [zero_add]; exact hφ_sm) a).continuousOn.mul
+            (hA_sm a b).continuousOn).mul
+            (chartJet_contDiffOn oU (by rw [zero_add]; exact hφ_sm) b).continuousOn
       exact (hc1.tendsto.comp hy).prodMk_nhds (hc2.tendsto.comp hy)
     obtain ⟨n, hn⟩ := (hpair.eventually (hbad_open.mem_nhds ⟨hd0, hqn⟩)).exists
     exact (hseq n).2.2 hn
   obtain ⟨lam₀, hlam₀_pos, hstrip⟩ : ∃ lam₀ : ℝ, 0 < lam₀ ∧ ∀ y ∈ big, φ y ∈ Icc (-lam₀) 0 →
-      0 < dφ y 0 ∧ matQuad (A y) (dφ y) (dφ y) < 0 := by
+      0 < dφ y 0 ∧ Matrix.toBilin' (A y) (dφ y) (dφ y) < 0 := by
     by_cases hbne : bad.Nonempty
     · obtain ⟨y₀, hy₀, hmax⟩ := (hbig_cpt.of_isClosed_subset hbad_cl inter_subset_left).exists_isMaxOn
         hbne (hφ_sm.continuousOn.mono (inter_subset_left.trans hbigU))
@@ -692,9 +698,9 @@ theorem wave_zero_on_sublevel {m : ℕ}
     · refine ⟨1, one_pos, fun y hy hφy => ?_⟩
       by_contra hnot
       exact hbne ⟨y, hy, hφy.2, hnot⟩
-  -- Step 3: Prove `w (pack4 t₀' x₀') = 0` for any target point with `φ < 0`.
+  -- Step 3: Prove `w (splitChart.symm (t₀', x₀')) = 0` for any target point with `φ < 0`.
   intro tstar htstar xstar hxstar hφstar
-  let lam : ℝ := min lam₀ (-φ (pack4 tstar xstar))
+  let lam : ℝ := min lam₀ (-φ (splitChart.symm (tstar, xstar)))
   have hlam_pos : 0 < lam := lt_min hlam₀_pos (neg_pos.2 hφstar)
   let χ : Vec4 → ℝ := fun y => Real.smoothTransition (-φ y / lam)
   have hχ_sm : ContDiffOn ℝ 1 χ U :=
@@ -724,11 +730,11 @@ theorem wave_zero_on_sublevel {m : ℕ}
   have hwk_sm (k : Fin m) : ContDiffOn ℝ 2 (wk k) U :=
     (EuclideanSpace.proj k : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn hw_sm
   have hdw_sm (k : Fin m) (a : Fin 4) : ContDiffOn ℝ 1 (fun y => dw k y a) U :=
-    partialDeriv_contDiffOn oU (show ContDiffOn ℝ (1 + 1) _ U by norm_num; exact hwk_sm k) a
+    chartJet_contDiffOn oU (show ContDiffOn ℝ (1 + 1) _ U by norm_num; exact hwk_sm k) a
   -- Energy current `P k a y`.
   let fluxComp (k : Fin m) (a : Fin 4) (y : Vec4) : ℝ :=
     -(∑ b : Fin 4, A y a b * dw k y b * dw k y 0) +
-      if a = 0 then (1 / 2 : ℝ) * matQuad (A y) (dw k y) (dw k y) + (1 / 2 : ℝ) * (wk k y) ^ 2 else 0
+      if a = 0 then (1 / 2 : ℝ) * Matrix.toBilin' (A y) (dw k y) (dw k y) + (1 / 2 : ℝ) * (wk k y) ^ 2 else 0
   let P (k : Fin m) (a : Fin 4) (y : Vec4) : ℝ := χ y * fluxComp k a y
   have hflux_sm (k : Fin m) (a : Fin 4) : ContDiffOn ℝ 1 (fluxComp k a) U := by
     have h1 : ContDiffOn ℝ 1 (fun y => -(∑ b : Fin 4, A y a b * dw k y b * dw k y 0)) U :=
@@ -736,10 +742,11 @@ theorem wave_zero_on_sublevel {m : ℕ}
     by_cases ha : a = 0
     · subst ha
       simp only [fluxComp, ↓reduceIte]
-      have h2 : ContDiffOn ℝ 1 (fun y => (1 / 2 : ℝ) * matQuad (A y) (dw k y) (dw k y) +
-          (1 / 2 : ℝ) * (wk k y) ^ 2) U :=
-        (contDiffOn_const.mul (ContDiffOn.sum fun c _ => ContDiffOn.sum fun b _ =>
-          ((hA_sm c b).mul (hdw_sm k c)).mul (hdw_sm k b))).add
+      have h2 : ContDiffOn ℝ 1 (fun y => (1 / 2 : ℝ) * Matrix.toBilin' (A y) (dw k y) (dw k y) +
+          (1 / 2 : ℝ) * (wk k y) ^ 2) U := by
+        simp only [Matrix.toBilin'_apply]
+        exact (contDiffOn_const.mul (ContDiffOn.sum fun c _ => ContDiffOn.sum fun b _ =>
+          ((hdw_sm k c).mul (hA_sm c b)).mul (hdw_sm k b))).add
           (contDiffOn_const.mul (((hwk_sm k).of_le (by norm_num)).pow 2))
       exact h1.add h2
     · simpa [fluxComp, ha] using h1
@@ -753,7 +760,7 @@ theorem wave_zero_on_sublevel {m : ℕ}
     have hsingle (k : Fin m) : cmin * ((wk k y) ^ 2 + ∑ a : Fin 4, (dw k y a) ^ 2) ≤ fluxComp k 0 y := by
       have hid := energy_density_eq (hA_sym y (hbigU hy)) (dw k y)
       have hfeq : fluxComp k 0 y =
-          ((1 / 2 : ℝ) * matQuad (A y) (dw k y) (dw k y) -
+          ((1 / 2 : ℝ) * Matrix.toBilin' (A y) (dw k y) (dw k y) -
             dw k y 0 * ∑ b : Fin 4, A y 0 b * dw k y b) + (1 / 2 : ℝ) * (wk k y) ^ 2 := by
         have hswap : ∑ b : Fin 4, A y 0 b * dw k y b * dw k y 0 =
             dw k y 0 * ∑ b : Fin 4, A y 0 b * dw k y b := by
@@ -777,9 +784,9 @@ theorem wave_zero_on_sublevel {m : ℕ}
   let C1 : ℝ := 16 * CA + (5 * m : ℝ) * M + 1
   let K : ℝ := C1 / cmin
   have hdiv_le {t : ℝ} (ht : t ∈ Icc t₀ T) {x : Vec3} (hx : x ∈ box3) :
-      ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (pack4 t x) a ≤
-        K * ∑ k : Fin m, P k 0 (pack4 t x) := by
-    let y := pack4 t x
+      ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (splitChart.symm (t, x)) a ≤
+        K * ∑ k : Fin m, P k 0 (splitChart.symm (t, x)) := by
+    let y := splitChart.symm (t, x)
     have hybig : y ∈ big := ⟨(t, x), ⟨ht, hx⟩, rfl⟩
     have hyU : y ∈ U := hbigU hybig
     have hbdry (k : Fin m) : ∑ a : Fin 4, chartJet χ y a * fluxComp k a y ≤ 0 := by
@@ -792,9 +799,13 @@ theorem wave_zero_on_sublevel {m : ℕ}
           · exact (hA_space y hyU v hv).le
         have hq := boundary_flux_nonneg (hA_sym y hyU) hpos_sp hst.1 hst.2 (dw k y)
         have hsum : ∑ a : Fin 4, dφ y a * fluxComp k a y =
-            ((1 / 2 : ℝ) * dφ y 0 * matQuad (A y) (dw k y) (dw k y) -
-              dw k y 0 * matQuad (A y) (dφ y) (dw k y)) + (1 / 2 : ℝ) * dφ y 0 * (wk k y) ^ 2 := by
-          simp only [fluxComp, matQuad, mul_add, mul_ite, mul_zero, Finset.sum_add_distrib,
+            ((1 / 2 : ℝ) * dφ y 0 * Matrix.toBilin' (A y) (dw k y) (dw k y) -
+              dw k y 0 * Matrix.toBilin' (A y) (dφ y) (dw k y)) + (1 / 2 : ℝ) * dφ y 0 * (wk k y) ^ 2 := by
+          have htb (ξ η : Fin 4 → ℝ) : Matrix.toBilin' (A y) ξ η =
+              ∑ a : Fin 4, ∑ b : Fin 4, A y a b * ξ a * η b := by
+            rw [Matrix.toBilin'_apply]
+            exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+          simp only [fluxComp, htb, mul_add, mul_ite, mul_zero, Finset.sum_add_distrib,
             Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.mul_sum]
           have h1 : ∑ a : Fin 4, dφ y a * -(∑ b : Fin 4, A y a b * dw k y b * dw k y 0) =
               -(dw k y 0 * ∑ a : Fin 4, ∑ b : Fin 4, A y a b * dφ y a * dw k y b) := by
@@ -856,7 +867,7 @@ theorem wave_zero_on_sublevel {m : ℕ}
             -fderiv ℝ (fun z => ∑ b : Fin 4, A z a b * dw k z b * dw k z 0) y :=
           fderiv_neg
         simp only [chartJet, hneg_d, neg_apply]
-        have hsd := partialDeriv_finset_sum Finset.univ
+        have hsd := chartJet_finset_sum Finset.univ
           (f := fun b z => A z a b * dw k z b * dw k z 0)
           (fun b _ => ((hdA a a b).mul (hdd a b)).mul (hdd a 0)) a
         change -(chartJet (fun z => ∑ b : Fin 4, A z a b * dw k z b * dw k z 0) y a) = _
@@ -877,26 +888,27 @@ theorem wave_zero_on_sublevel {m : ℕ}
         simp only [add_apply, smul_apply, smul_eq_mul, dw, chartJet]
         ring
       have hpart2 :
-          chartJet (fun z => (1 / 2 : ℝ) * matQuad (A z) (dw k z) (dw k z) +
+          chartJet (fun z => (1 / 2 : ℝ) * Matrix.toBilin' (A z) (dw k z) (dw k z) +
               (1 / 2 : ℝ) * (wk k z) ^ 2) y 0 =
             (1 / 2 : ℝ) * (∑ a : Fin 4, ∑ b : Fin 4, chartJet (fun z => A z a b) y 0 * dw k y a * dw k y b) +
             (∑ a : Fin 4, ∑ b : Fin 4, A y a b * dw k y b * chartJet ((fun _pd_y => chartJet (wk k) _pd_y a)) y 0) +
             wk k y * dw k y 0 := by
-        have hmq_d : DifferentiableAt ℝ (fun z => matQuad (A z) (dw k z) (dw k z)) y :=
-          DifferentiableAt.fun_sum fun a _ => DifferentiableAt.fun_sum fun b _ =>
-            ((hdA 0 a b).mul (hdd 0 a)).mul (hdd 0 b)
-        have hfd_add : fderiv ℝ (fun z => (1 / 2 : ℝ) * matQuad (A z) (dw k z) (dw k z) +
+        have hmq_d : DifferentiableAt ℝ (fun z => Matrix.toBilin' (A z) (dw k z) (dw k z)) y := by
+          simp only [Matrix.toBilin'_apply]
+          exact DifferentiableAt.fun_sum fun a _ => DifferentiableAt.fun_sum fun b _ =>
+            ((hdd 0 a).mul (hdA 0 a b)).mul (hdd 0 b)
+        have hfd_add : fderiv ℝ (fun z => (1 / 2 : ℝ) * Matrix.toBilin' (A z) (dw k z) (dw k z) +
               (1 / 2 : ℝ) * (wk k z) ^ 2) y =
-            fderiv ℝ (fun z => (1 / 2 : ℝ) * matQuad (A z) (dw k z) (dw k z)) y +
+            fderiv ℝ (fun z => (1 / 2 : ℝ) * Matrix.toBilin' (A z) (dw k z) (dw k z)) y +
               fderiv ℝ (fun z => (1 / 2 : ℝ) * (wk k z) ^ 2) y :=
           fderiv_fun_add (hmq_d.const_mul (1 / 2 : ℝ)) ((hdw_at.pow 2).const_mul (1 / 2 : ℝ))
         have hfd_m1 := fderiv_const_mul hmq_d (1 / 2 : ℝ)
         have hfd_m2 : fderiv ℝ (fun z => (1 / 2 : ℝ) * (wk k z) ^ 2) y =
             (1 / 2 : ℝ) • fderiv ℝ (fun z => (wk k z) ^ 2) y :=
           fderiv_const_mul (hdw_at.pow 2) (1 / 2 : ℝ)
-        have hlin : chartJet (fun z => (1 / 2 : ℝ) * matQuad (A z) (dw k z) (dw k z) +
+        have hlin : chartJet (fun z => (1 / 2 : ℝ) * Matrix.toBilin' (A z) (dw k z) (dw k z) +
             (1 / 2 : ℝ) * (wk k z) ^ 2) y 0 =
-            (1 / 2 : ℝ) * chartJet (fun z => matQuad (A z) (dw k z) (dw k z)) y 0 +
+            (1 / 2 : ℝ) * chartJet (fun z => Matrix.toBilin' (A z) (dw k z) (dw k z)) y 0 +
             (1 / 2 : ℝ) * chartJet (fun z => (wk k z) ^ 2) y 0 := by
           unfold chartJet
           rw [hfd_add]
@@ -906,12 +918,14 @@ theorem wave_zero_on_sublevel {m : ℕ}
           have h := fderiv_fun_mul hdw_at hdw_at
           simp only [chartJet, pow_two, h, add_apply, smul_apply, smul_eq_mul, dw]
           ring
-        have hmq : chartJet (fun z => matQuad (A z) (dw k z) (dw k z)) y 0 =
+        have hmq : chartJet (fun z => Matrix.toBilin' (A z) (dw k z) (dw k z)) y 0 =
             (∑ a : Fin 4, ∑ b : Fin 4, chartJet (fun z => A z a b) y 0 * dw k y a * dw k y b) +
             2 * ∑ a : Fin 4, ∑ b : Fin 4, A y a b * dw k y b * chartJet ((fun _pd_y => chartJet (wk k) _pd_y a)) y 0 := by
-          rw [show (fun z => matQuad (A z) (dw k z) (dw k z)) =
-              fun z => ∑ a : Fin 4, ∑ b : Fin 4, A z a b * dw k z a * dw k z b from rfl]
-          rw [partialDeriv_finset_sum Finset.univ
+          rw [show (fun z => Matrix.toBilin' (A z) (dw k z) (dw k z)) =
+              fun z => ∑ a : Fin 4, ∑ b : Fin 4, A z a b * dw k z a * dw k z b from funext fun z => by
+                rw [Matrix.toBilin'_apply]
+                exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring]
+          rw [chartJet_finset_sum Finset.univ
             (f := fun a z => ∑ b : Fin 4, A z a b * dw k z a * dw k z b)
             (fun a _ => DifferentiableAt.fun_sum fun b _ =>
               ((hdA 0 a b).mul (hdd 0 a)).mul (hdd 0 b)) 0]
@@ -920,7 +934,7 @@ theorem wave_zero_on_sublevel {m : ℕ}
                 (∑ b : Fin 4, chartJet (fun z => A z a b) y 0 * dw k y a * dw k y b) +
                 (∑ b : Fin 4, A y a b * chartJet ((fun _pd_y => chartJet (wk k) _pd_y a)) y 0 * dw k y b) +
                 (∑ b : Fin 4, A y a b * dw k y a * chartJet ((fun _pd_y => chartJet (wk k) _pd_y b)) y 0) := by
-            rw [partialDeriv_finset_sum Finset.univ (f := fun b z => A z a b * dw k z a * dw k z b)
+            rw [chartJet_finset_sum Finset.univ (f := fun b z => A z a b * dw k z a * dw k z b)
                   (fun b _ => ((hdA 0 a b).mul (hdd 0 a)).mul (hdd 0 b)) 0,
                 ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
             refine Finset.sum_congr rfl fun b _ => ?_
@@ -959,19 +973,21 @@ theorem wave_zero_on_sublevel {m : ℕ}
           rw [chartJet_comm ((hwk_sm k).contDiffAt (oU.mem_nhds hyU)) a 0]
       have hsplit : ∑ a : Fin 4, chartJet (fluxComp k a) y a =
           (∑ a : Fin 4, chartJet (fun z => -(∑ b : Fin 4, A z a b * dw k z b * dw k z 0)) y a) +
-          chartJet (fun z => (1 / 2 : ℝ) * matQuad (A z) (dw k z) (dw k z) +
+          chartJet (fun z => (1 / 2 : ℝ) * Matrix.toBilin' (A z) (dw k z) (dw k z) +
             (1 / 2 : ℝ) * (wk k z) ^ 2) y 0 := by
         have hsum_add : ∀ a : Fin 4, chartJet (fluxComp k a) y a =
             chartJet (fun z => -(∑ b : Fin 4, A z a b * dw k z b * dw k z 0)) y a +
-            if a = 0 then chartJet (fun z => (1 / 2 : ℝ) * matQuad (A z) (dw k z) (dw k z) +
+            if a = 0 then chartJet (fun z => (1 / 2 : ℝ) * Matrix.toBilin' (A z) (dw k z) (dw k z) +
               (1 / 2 : ℝ) * (wk k z) ^ 2) y 0 else 0 := by
           intro a; by_cases ha : a = 0
           · subst ha
             simp only [fluxComp, ↓reduceIte]
-            exact partialDeriv_add
+            exact chartJet_add
               ((DifferentiableAt.fun_sum fun b _ => ((hdA 0 0 b).mul (hdd 0 b)).mul (hdd 0 0)).neg)
-              (((differentiableAt_const _).mul (DifferentiableAt.fun_sum fun c _ =>
-                DifferentiableAt.fun_sum fun b _ => ((hdA 0 c b).mul (hdd 0 c)).mul (hdd 0 b))).add
+              (((differentiableAt_const _).mul (by
+                simp only [Matrix.toBilin'_apply]
+                exact DifferentiableAt.fun_sum fun c _ =>
+                  DifferentiableAt.fun_sum fun b _ => ((hdd 0 c).mul (hdA 0 c b)).mul (hdd 0 b))).add
                 ((differentiableAt_const _).mul (hdw_at.pow 2))) 0
           · simp [fluxComp, ha]
         simp only [hsum_add, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
@@ -990,7 +1006,7 @@ theorem wave_zero_on_sublevel {m : ℕ}
         χ y * ∑ a : Fin 4, chartJet (fluxComp k a) y a := by
       rw [Finset.mul_sum, ← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun a _ =>
-        partialDeriv_mul ((hχ_sm.contDiffAt (oU.mem_nhds hyU)).differentiableAt one_ne_zero)
+        chartJet_mul ((hχ_sm.contDiffAt (oU.mem_nhds hyU)).differentiableAt one_ne_zero)
           ((hflux_sm k a).contDiffAt (oU.mem_nhds hyU) |>.differentiableAt one_ne_zero) a
     have hstep1 : ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) y a ≤
         χ y * ∑ k : Fin m, ∑ a : Fin 4, chartJet (fluxComp k a) y a := by
@@ -1143,22 +1159,24 @@ theorem wave_zero_on_sublevel {m : ℕ}
     · have hχ0 : χ y = 0 := hχ_zero (le_of_not_ge hφle)
       have hP0z : ∑ k : Fin m, P k 0 y = 0 := Finset.sum_eq_zero fun k _ => by simp [P, hχ0]
       exact hstep1.trans_eq (by rw [hχ0, hP0z]; norm_num)
-  -- Step 4: Integrate `E(t) = ∫_{box3} ∑_k P k 0 (pack4 t x)` and apply `e^{-Kt}` monotonicity.
-  let E (t : ℝ) : ℝ := ∫ x in box3, ∑ k : Fin m, P k 0 (pack4 t x)
+  -- Step 4: Integrate `E(t) = ∫_{box3} ∑_k P k 0 (splitChart.symm (t, x))` and apply `e^{-Kt}` monotonicity.
+  let E (t : ℝ) : ℝ := ∫ x in box3, ∑ k : Fin m, P k 0 (splitChart.symm (t, x))
   have hE_nonneg (t : ℝ) (ht : t ∈ Icc t₀ T) : 0 ≤ E t :=
     setIntegral_nonneg hbox3_cpt.isClosed.measurableSet fun x hx =>
       hP0_nonneg ⟨(t, x), ⟨ht, hx⟩, rfl⟩
   have hE_zero : E t₀ = 0 := by
     refine setIntegral_eq_zero_of_forall_eq_zero fun x hx => Finset.sum_eq_zero fun k _ => ?_
-    by_cases hlt : φ (pack4 t₀ x) < 0
+    by_cases hlt : φ (splitChart.symm (t₀, x)) < 0
     · obtain ⟨h0, h0d⟩ := hinit x hx hlt.le
-      have hwk0 : wk k (pack4 t₀ x) = 0 := congrFun (congrArg WithLp.ofLp h0) k
-      have hdw0 : dw k (pack4 t₀ x) 0 = 0 := h0d k
-      have hdw_sp (i : Fin 3) : dw k (pack4 t₀ x) i.succ = 0 := by
-        have hopen : ∀ᶠ z in 𝓝 x, z ∈ box3 ∧ φ (pack4 t₀ z) < 0 := by
-          have hc1 : ContinuousAt (fun z : Vec3 => φ (pack4 t₀ z)) x :=
-            (hφ_sm.continuousOn.continuousAt (oU.mem_nhds (hbig_sub t₀ ⟨le_rfl, ht₀T⟩ x hx))).comp
-              (pack4_contDiff.continuous.comp (continuous_const.prodMk continuous_id)).continuousAt
+      have hwk0 : wk k (splitChart.symm (t₀, x)) = 0 := congrFun (congrArg WithLp.ofLp h0) k
+      have hdw0 : dw k (splitChart.symm (t₀, x)) 0 = 0 := h0d k
+      have hdw_sp (i : Fin 3) : dw k (splitChart.symm (t₀, x)) i.succ = 0 := by
+        have hopen : ∀ᶠ z in 𝓝 x, z ∈ box3 ∧ φ (splitChart.symm (t₀, z)) < 0 := by
+          have hc1 : ContinuousAt (fun z : Vec3 => φ (splitChart.symm (t₀, z))) x := by
+            have hcs : ContinuousAt (fun z : Vec3 => splitChart.symm (t₀, z)) x :=
+              (splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id)).continuousAt
+            exact ContinuousAt.comp (g := φ) (f := fun z : Vec3 => splitChart.symm (t₀, z))
+              (hφ_sm.continuousOn.continuousAt (oU.mem_nhds (hbig_sub t₀ ⟨le_rfl, ht₀T⟩ x hx))) hcs
           have hlat := hlat_pos t₀ ⟨le_rfl, ht₀T⟩ x hx
           have hxin : ∀ j : Fin 3, x j ∈ Ioo (-R) R := fun j =>
             ⟨lt_of_le_of_ne (hx j).1 fun heq => not_lt.2 hlt.le (hlat ⟨j, by rw [← heq, abs_neg, abs_of_pos hR]⟩),
@@ -1170,53 +1188,53 @@ theorem wave_zero_on_sublevel {m : ℕ}
               rw [heq]; exact isOpen_iInter_of_finite fun j => isOpen_Ioo.preimage (EuclideanSpace.proj j).continuous
             exact Filter.mem_of_superset (hopenI.mem_nhds hxin) fun z hz j => ⟨(hz j).1.le, (hz j).2.le⟩
           exact Filter.inter_mem hbox_nhd (hc1.eventually (Iio_mem_nhds hlt))
-        have hfeq : (fun z : Vec3 => wk k (pack4 t₀ z)) =ᶠ[𝓝 x] 0 :=
+        have hfeq : (fun z : Vec3 => wk k (splitChart.symm (t₀, z))) =ᶠ[𝓝 x] 0 :=
           hopen.mono fun z ⟨hzb, hzf⟩ => congrFun (congrArg WithLp.ofLp (hinit z hzb hzf.le).1) k
         have hdiff := ((hwk_sm k).contDiffAt (oU.mem_nhds (hbig_sub t₀ ⟨le_rfl, ht₀T⟩ x hx))).of_le
           (by norm_num) |>.differentiableAt one_ne_zero
-        rw [show dw k (pack4 t₀ x) i.succ = chartJet (wk k) (pack4 t₀ x) i.succ from rfl,
-            partialDeriv_space_eq_fderiv i hdiff, hfeq.fderiv_eq]
+        rw [show dw k (splitChart.symm (t₀, x)) i.succ = chartJet (wk k) (splitChart.symm (t₀, x)) i.succ from rfl,
+            chartJet_space_split i hdiff, hfeq.fderiv_eq]
         simp
-      have hdw_all : dw k (pack4 t₀ x) = 0 := by
+      have hdw_all : dw k (splitChart.symm (t₀, x)) = 0 := by
         ext a; cases a using Fin.cases with
         | zero => exact hdw0
         | succ i => exact hdw_sp i
-      simp [P, fluxComp, matQuad, hwk0, hdw_all]
+      simp [P, fluxComp, Matrix.toBilin'_apply, hwk0, hdw_all]
     · simp [P, hχ_zero (le_of_not_gt hlt)]
   -- Differentiate `E` on `[t₀, T]` using dominated differentiation on compact `box3`.
   have hE_deriv (t : ℝ) (ht : t ∈ Icc t₀ T) :
-      HasDerivAt E (∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (pack4 t x) 0) t := by
-    have ht_open : ∀ᶠ s in 𝓝 t, ∀ x ∈ box3, pack4 s x ∈ U := by
-      have htube : {t} ×ˢ box3 ⊆ (fun p : ℝ × Vec3 => pack4 p.1 p.2) ⁻¹' U := by
+      HasDerivAt E (∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0) t := by
+    have ht_open : ∀ᶠ s in 𝓝 t, ∀ x ∈ box3, splitChart.symm (s, x) ∈ U := by
+      have htube : {t} ×ˢ box3 ⊆ (fun p : ℝ × Vec3 => splitChart.symm (p.1, p.2)) ⁻¹' U := by
         rintro ⟨s, x⟩ ⟨hs, hx⟩
         have hst : s = t := mem_singleton_iff.1 hs
         subst hst; exact hbig_sub s ht x hx
       obtain ⟨V₁, V₂, oV₁, _, htV₁, hbox_sub, hprod_sub⟩ :=
-        generalized_tube_lemma isCompact_singleton hbox3_cpt (oU.preimage pack4_contDiff.continuous) htube
+        generalized_tube_lemma isCompact_singleton hbox3_cpt (oU.preimage splitChart.symm.continuous) htube
       exact Filter.mem_of_superset (oV₁.mem_nhds (htV₁ rfl)) fun s hs x hx =>
         hprod_sub (Set.mk_mem_prod hs (hbox_sub hx))
     obtain ⟨δ, hδ, hδ_sub⟩ := Metric.mem_nhds_iff.1 ht_open
     have hK_cpt : IsCompact (Metric.closedBall t (δ / 2) ×ˢ box3) :=
       (isCompact_closedBall t (δ / 2)).prod hbox3_cpt
-    have hK_U : ∀ p ∈ Metric.closedBall t (δ / 2) ×ˢ box3, pack4 p.1 p.2 ∈ U := fun p hp =>
+    have hK_U : ∀ p ∈ Metric.closedBall t (δ / 2) ×ˢ box3, splitChart.symm (p.1, p.2) ∈ U := fun p hp =>
       hδ_sub (Metric.closedBall_subset_ball (by linarith) hp.1) p.2 hp.2
-    have hcont_f : ContinuousOn (fun p : ℝ × Vec3 => ∑ k : Fin m, P k 0 (pack4 p.1 p.2))
+    have hcont_f : ContinuousOn (fun p : ℝ × Vec3 => ∑ k : Fin m, P k 0 (splitChart.symm (p.1, p.2)))
         (Metric.closedBall t (δ / 2) ×ˢ box3) :=
       (continuousOn_finsetSum _ fun k _ => (hP_sm k 0).continuousOn).comp
-        pack4_contDiff.continuous.continuousOn hK_U
-    have hcont_df : ContinuousOn (fun p : ℝ × Vec3 =>
-        ∑ k : Fin m, chartJet (P k 0) (pack4 p.1 p.2) 0) (Metric.closedBall t (δ / 2) ×ˢ box3) :=
+        splitChart.symm.continuous.continuousOn hK_U
+    let df : ℝ × Vec3 → ℝ := fun p => ∑ k : Fin m, chartJet (P k 0) (splitChart.symm p) 0
+    have hcont_df : ContinuousOn df (Metric.closedBall t (δ / 2) ×ˢ box3) :=
       (continuousOn_finsetSum _ fun k _ =>
-        (partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hP_sm k 0) 0).continuousOn).comp
-        pack4_contDiff.continuous.continuousOn hK_U
+        (chartJet_contDiffOn oU (by rw [zero_add]; exact hP_sm k 0) 0).continuousOn).comp
+        splitChart.symm.continuous.continuousOn hK_U
     obtain ⟨p₀, _, hbound⟩ := hK_cpt.exists_isMaxOn ⟨(t, 0), Metric.mem_closedBall_self (by positivity),
       fun _ => ⟨by change -R ≤ 0; linarith, by change 0 ≤ R; linarith⟩⟩ hcont_df.norm
     have hmeas_box : MeasurableSet box3 := hbox3_cpt.isClosed.measurableSet
     have hfin_box : volume box3 < ⊤ := hbox3_cpt.measure_lt_top
     have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      (F := fun s x => ∑ k : Fin m, P k 0 (pack4 s x))
-      (F' := fun s x => ∑ k : Fin m, chartJet (P k 0) (pack4 s x) 0)
-      (bound := fun _ => ‖∑ k : Fin m, chartJet (P k 0) (pack4 p₀.1 p₀.2) 0‖)
+      (F := fun s x => ∑ k : Fin m, P k 0 (splitChart.symm (s, x)))
+      (F' := fun s x => df (s, x))
+      (bound := fun _ => ‖df p₀‖)
       (μ := volume.restrict box3) (s := Metric.ball t (δ / 2))
       (Metric.ball_mem_nhds t (by positivity))
       (Filter.mem_of_superset (Metric.closedBall_mem_nhds t (by positivity)) fun s hs =>
@@ -1225,86 +1243,34 @@ theorem wave_zero_on_sublevel {m : ℕ}
         (fun x hx => ⟨Metric.mem_closedBall_self (by positivity), hx⟩)).integrableOn_compact hbox3_cpt)
       ((hcont_df.comp (continuousOn_const.prodMk continuousOn_id)
         (fun x hx => ⟨Metric.mem_closedBall_self (by positivity), hx⟩)).aestronglyMeasurable hmeas_box)
-      (ae_restrict_of_forall_mem hmeas_box fun x hx s hs => by
-        have hmemK : (s, x) ∈ Metric.closedBall t (δ / 2) ×ˢ box3 := ⟨Metric.ball_subset_closedBall hs, hx⟩
-        exact hbound hmemK)
+      (ae_restrict_of_forall_mem hmeas_box fun x hx s hs =>
+        hbound (show (s, x) ∈ Metric.closedBall t (δ / 2) ×ˢ box3 from ⟨Metric.ball_subset_closedBall hs, hx⟩))
       (integrableOn_const (hs := hfin_box.ne))
       (ae_restrict_of_forall_mem hmeas_box fun x hx s hs => by
         have hmemU := hK_U (s, x) ⟨Metric.ball_subset_closedBall hs, hx⟩
+        have hline : HasDerivAt (fun r : ℝ => splitChart.symm (r, x)) (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) s := by
+          have h := splitChart.symm.hasFDerivAt.comp_hasDerivAt s
+            ((hasDerivAt_id s).prodMk (hasDerivAt_const s x))
+          have he1 : splitChart.symm ((1 : ℝ), (0 : Vec3)) = EuclideanSpace.single (0 : Fin 4) (1 : ℝ) :=
+            splitChart.injective (by simp [Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time_axis])
+          exact (show HasDerivAt (fun r : ℝ => splitChart.symm (r, x)) (splitChart.symm ((1 : ℝ), (0 : Vec3))) s from h).congr_deriv he1
         have hsum_d := HasDerivAt.fun_sum (u := Finset.univ) (fun k _ =>
-          (((hP_sm k 0).contDiffAt (oU.mem_nhds hmemU)).differentiableAt one_ne_zero).hasFDerivAt.comp_hasDerivAt s
-            (hasDerivAt_pack4_time s x))
-        simpa [chartJet] using hsum_d)
+          (((hP_sm k 0).contDiffAt (oU.mem_nhds hmemU)).differentiableAt one_ne_zero).hasFDerivAt.comp_hasDerivAt s hline)
+        simpa [df, chartJet] using hsum_d)
     exact h.2
   have hE_le (t : ℝ) (ht : t ∈ Icc t₀ T) :
-      ∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (pack4 t x) 0 ≤ K * E t := by
-    have hsp_zero (i : Fin 3) :
-        ∫ x in box3, ∑ k : Fin m, chartJet (P k i.succ) (pack4 t x) i.succ = 0 := by
-      have hint_k (k : Fin m) : IntegrableOn (fun x => chartJet (P k i.succ) (pack4 t x) i.succ) box3 :=
-        (((partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hP_sm k i.succ) i.succ).continuousOn).comp
-          (pack4_contDiff.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
-          (fun x hx => hbig_sub t ht x hx)).integrableOn_compact hbox3_cpt
-      rw [integral_finsetSum _ fun k _ => hint_k k]
-      refine Finset.sum_eq_zero fun k _ => ?_
-      have heq_f : EqOn (fun x => chartJet (P k i.succ) (pack4 t x) i.succ)
-          (fun x => fderiv ℝ (fun y => P k i.succ (pack4 t y)) x (EuclideanSpace.single i 1)) box3 :=
-        fun x hx => partialDeriv_space_eq_fderiv i
-          (((hP_sm k i.succ).contDiffAt (oU.mem_nhds (hbig_sub t ht x hx))).differentiableAt one_ne_zero)
-      rw [setIntegral_congr_fun hbox3_cpt.isClosed.measurableSet heq_f]
-      refine integral_partial_box_zero hR i ?_ ?_
-      · intro x hx
-        have hmem := hbig_sub t ht x hx
-        have hdiff_p := ((hP_sm k i.succ).contDiffAt (oU.mem_nhds hmem)).differentiableAt one_ne_zero
-        have hdiff_pack : ContDiffAt ℝ 1 (fun y : Vec3 => pack4 t y) x :=
-          ((pack4_contDiff.of_le (by simp : (1 : WithTop ℕ∞) ≤ ∞)).comp (contDiff_const.prodMk contDiff_id)).contDiffAt
-        refine ⟨hdiff_p.comp x (hdiff_pack.differentiableAt one_ne_zero), ?_⟩
-        have hc : ContinuousAt (fun y : Vec3 => chartJet (P k i.succ) (pack4 t y) i.succ) x :=
-          ((partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hP_sm k i.succ) i.succ).continuousOn.continuousAt
-            (oU.mem_nhds hmem)).comp hdiff_pack.continuousAt
-        have hev : (fun y : Vec3 => fderiv ℝ (fun z => P k i.succ (pack4 t z)) y (EuclideanSpace.single i 1)) =ᶠ[𝓝 x]
-            (fun y : Vec3 => chartJet (P k i.succ) (pack4 t y) i.succ) := by
-          filter_upwards [(oU.preimage (pack4_contDiff.continuous.comp
-            (continuous_const.prodMk continuous_id))).mem_nhds hmem] with y hy
-          exact (partialDeriv_space_eq_fderiv i
-            (((hP_sm k i.succ).contDiffAt (oU.mem_nhds hy)).differentiableAt one_ne_zero)).symm
-        exact hc.congr hev.symm
-      · intro x hx hbd
-        exact by simp [P, hχ_zero (hlat_pos t ht x hx hbd).le]
-    have hdiv_int : ∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (pack4 t x) 0 =
-        ∫ x in box3, ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (pack4 t x) a := by
-      have hswap : (fun x => ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (pack4 t x) a) =
-          fun x => (∑ k : Fin m, chartJet (P k 0) (pack4 t x) 0) +
-            ∑ i : Fin 3, ∑ k : Fin m, chartJet (P k i.succ) (pack4 t x) i.succ := by
-        ext x
-        have h4 (k : Fin m) : ∑ a : Fin 4, chartJet (P k a) (pack4 t x) a =
-            chartJet (P k 0) (pack4 t x) 0 +
-              ∑ i : Fin 3, chartJet (P k i.succ) (pack4 t x) i.succ :=
-          Fin.sum_univ_succ _
-        simp_rw [h4, Finset.sum_add_distrib]
-        congr 1; exact Finset.sum_comm
-      have hP_cd (k : Fin m) (a : Fin 4) : ContinuousOn (fun y => chartJet (P k a) y a) U :=
-        (partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hP_sm k a) a).continuousOn
-      have hslice_cont : Continuous (fun x : Vec3 => pack4 t x) :=
-        pack4_contDiff.continuous.comp (continuous_const.prodMk continuous_id)
-      have hP_int (k : Fin m) (a : Fin 4) :
-          IntegrableOn (fun x => chartJet (P k a) (pack4 t x) a) box3 :=
-        ((hP_cd k a).comp hslice_cont.continuousOn (fun x hx => hbig_sub t ht x hx)).integrableOn_compact hbox3_cpt
-      rw [hswap, integral_add]
-      · rw [integral_finsetSum Finset.univ (f := fun (i : Fin 3) x => ∑ k : Fin m, chartJet (P k i.succ) (pack4 t x) i.succ)]
-        · simp [hsp_zero]
-        · intro (i : Fin 3) _
-          exact integrable_finsetSum Finset.univ (fun k _ => hP_int k i.succ)
-      · exact integrable_finsetSum Finset.univ (fun k _ => hP_int k 0)
-      · exact integrable_finsetSum Finset.univ (fun i _ =>
-          integrable_finsetSum Finset.univ (fun k _ => hP_int k i.succ))
-    have hP_cd (k : Fin m) (a : Fin 4) : ContinuousOn (fun y => chartJet (P k a) y a) U :=
-      (partialDeriv_contDiffOn oU (show ContDiffOn ℝ (0 + 1) _ U by simpa using hP_sm k a) a).continuousOn
-    have hslice_cont : Continuous (fun x : Vec3 => pack4 t x) :=
-      pack4_contDiff.continuous.comp (continuous_const.prodMk continuous_id)
-    rw [hdiv_int, show K * E t = ∫ x in box3, K * ∑ k : Fin m, P k 0 (pack4 t x) from (integral_const_mul K _).symm]
+      ∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0 ≤ K * E t := by
+    have hdiv_int := integral_time_part_eq_div oU hR hP_sm hbox3_cpt (fun x hx => hbig_sub t ht x hx)
+      (fun x hx hbd k a => by simp [P, hχ_zero (hlat_pos t ht x hx hbd).le])
+    have hslice_cont : Continuous (fun x : Vec3 => splitChart.symm (t, x)) :=
+      splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id)
+    have hP_int (k : Fin m) (a : Fin 4) :
+        IntegrableOn (fun x => chartJet (P k a) (splitChart.symm (t, x)) a) box3 :=
+      (((chartJet_contDiffOn oU (n := (0 : ℕ∞ω)) (by rw [zero_add]; exact hP_sm k a) a).continuousOn).comp
+        hslice_cont.continuousOn (fun x hx => hbig_sub t ht x hx)).integrableOn_compact hbox3_cpt
+    rw [hdiv_int, show K * E t = ∫ x in box3, K * ∑ k : Fin m, P k 0 (splitChart.symm (t, x)) from (integral_const_mul K _).symm]
     refine setIntegral_mono_on ?_ ?_ hbox3_cpt.isClosed.measurableSet (fun x hx => hdiv_le ht hx)
-    · exact integrable_finsetSum Finset.univ fun k _ => integrable_finsetSum Finset.univ fun a _ =>
-        ((hP_cd k a).comp hslice_cont.continuousOn (fun x hx => hbig_sub t ht x hx)).integrableOn_compact hbox3_cpt
+    · exact integrable_finsetSum Finset.univ fun k _ => integrable_finsetSum Finset.univ fun a _ => hP_int k a
     · exact (integrable_finsetSum Finset.univ fun k _ =>
         ((hP_sm k 0).continuousOn.comp hslice_cont.continuousOn (fun x hx => hbig_sub t ht x hx)).integrableOn_compact hbox3_cpt).const_mul K
   have hE_star_zero : E tstar = 0 :=
@@ -1314,17 +1280,17 @@ theorem wave_zero_on_sublevel {m : ℕ}
         (hlat_pos tstar htstar xstar hxstar ⟨j, by rw [← heq, abs_neg, abs_of_pos hR]⟩),
      lt_of_le_of_ne (hxstar j).2 fun heq => not_lt.2 hφstar.le
         (hlat_pos tstar htstar xstar hxstar ⟨j, by rw [heq, abs_of_pos hR]⟩)⟩
-  have hf_zero : ∑ k : Fin m, P k 0 (pack4 tstar xstar) = 0 :=
+  have hf_zero : ∑ k : Fin m, P k 0 (splitChart.symm (tstar, xstar)) = 0 :=
     pointwise_zero_of_box_integral_zero hbox3_cpt
       ((continuousOn_finsetSum _ fun k _ => (hP_sm k 0).continuousOn).comp
-        (pack4_contDiff.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
+        (splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
         (fun x hx => hbig_sub tstar htstar x hx))
       (fun x hx => hP0_nonneg ⟨(tstar, x), ⟨htstar, hx⟩, rfl⟩)
       hE_star_zero hxstar_int
-  have hχ_eq1 : χ (pack4 tstar xstar) = 1 :=
-    hχ_one (le_neg_of_le_neg (min_le_right lam₀ (-φ (pack4 tstar xstar))))
+  have hχ_eq1 : χ (splitChart.symm (tstar, xstar)) = 1 :=
+    hχ_one (le_neg_of_le_neg (min_le_right lam₀ (-φ (splitChart.symm (tstar, xstar)))))
   exact vec_zero_of_energy_zero hcmin_pos hχ_eq1
-    (hP0_lower (y := pack4 tstar xstar) ⟨(tstar, xstar), ⟨htstar, hxstar⟩, rfl⟩) hf_zero
+    (hP0_lower (y := splitChart.symm (tstar, xstar)) ⟨(tstar, xstar), ⟨htstar, hxstar⟩, rfl⟩) hf_zero
 
 end
 

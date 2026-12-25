@@ -28,6 +28,7 @@ open scoped Manifold ContDiff
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution (splitChart)
 
 universe uM uX uS
 
@@ -141,11 +142,11 @@ section HyperboloidCausality
 
 private lemma matQuad_diff_bound {g : Matrix (Fin 4) (Fin 4) ℝ}
     (hclose : ∀ i j : Fin 4, |g i j - minkowskiMat i j| ≤ 1 / 64) (w : Vec4) :
-    |matQuad g (fun i => w i) (fun i => w i) - matQuad minkowskiMat (fun i => w i) (fun i => w i)| ≤
+    |Matrix.toBilin' g (fun i => w i) (fun i => w i) - Matrix.toBilin' minkowskiMat (fun i => w i) (fun i => w i)| ≤
       (1 / 16 : ℝ) * ∑ i : Fin 4, (w i) ^ 2 := by
-  have h1 : matQuad g (fun i => w i) (fun i => w i) - matQuad minkowskiMat (fun i => w i) (fun i => w i) =
+  have h1 : Matrix.toBilin' g (fun i => w i) (fun i => w i) - Matrix.toBilin' minkowskiMat (fun i => w i) (fun i => w i) =
       ∑ i : Fin 4, ∑ j : Fin 4, (g i j - minkowskiMat i j) * w i * w j := by
-    unfold matQuad; rw [← Finset.sum_sub_distrib]
+    simp only [Matrix.toBilin'_apply]; rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun i _ => by
       rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun j _ => by ring
   rw [h1]
@@ -161,18 +162,11 @@ private lemma matQuad_diff_bound {g : Matrix (Fin 4) (Fin 4) ℝ}
     _ = (1 / 16 : ℝ) * ∑ i : Fin 4, (w i) ^ 2 := by
         simp only [Fin.sum_univ_four]; ring
 
-private lemma minkowskiMat_entry (i j : Fin 4) :
-    minkowskiMat i j = if i = j then (if i = 0 then -1 else 1) else 0 := by
-  simp only [minkowskiMat, Matrix.diagonal_apply]
-  by_cases h : i = j
-  · subst h; fin_cases i <;> rfl
-  · simp [h]
-
 private lemma spatial_nonneg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     (hclose : ∀ i j : Fin 4, |g i j - minkowskiMat i j| ≤ 1 / 64)
-    {z : Vec4} (hz0 : z 0 = 0) : 0 ≤ matQuad g (fun i => z i) (fun i => z i) := by
-  have hmink : matQuad minkowskiMat (fun i => z i) (fun i => z i) = ∑ i : Fin 3, (z i.succ) ^ 2 := by
-    unfold matQuad; rw [Fin.sum_univ_four]; simp_rw [Fin.sum_univ_four]
+    {z : Vec4} (hz0 : z 0 = 0) : 0 ≤ Matrix.toBilin' g (fun i => z i) (fun i => z i) := by
+  have hmink : Matrix.toBilin' minkowskiMat (fun i => z i) (fun i => z i) = ∑ i : Fin 3, (z i.succ) ^ 2 := by
+    simp only [Matrix.toBilin'_apply]; rw [Fin.sum_univ_four]; simp_rw [Fin.sum_univ_four]
     simp [minkowskiMat_entry, hz0, Fin.sum_univ_three]; ring
   have hsq : ∑ i : Fin 4, (z i) ^ 2 = ∑ i : Fin 3, (z i.succ) ^ 2 := by rw [Fin.sum_univ_succ, hz0]; ring
   have hdiff := matQuad_diff_bound hclose z
@@ -181,15 +175,15 @@ private lemma spatial_nonneg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
   linarith [(abs_le.1 hdiff).1, hnn]
 
 /-- In a coordinate system where `|g - η| ≤ 1/64` and `e₀` is future timelike,
-every future timelike vector `v` satisfies `v 0 > 0` and `‖spacePart v‖ < 2 * v 0`. -/
+every future timelike vector `v` satisfies `v 0 > 0` and `‖(splitChart v).2‖ < 2 * v 0`. -/
 theorem time_pos_and_speed_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     (hclose : ∀ i j : Fin 4, |g i j - minkowskiMat i j| ≤ 1 / 64)
-    {v : Vec4} (hv_tl : matQuad g (fun i => v i) (fun i => v i) < 0)
+    {v : Vec4} (hv_tl : Matrix.toBilin' g (fun i => v i) (fun i => v i) < 0)
     (hv_fut : ∑ j : Fin 4, g 0 j * v j < 0) :
-    0 < v 0 ∧ ‖spacePart v‖ < 2 * v 0 := by
-  have hmink : matQuad minkowskiMat (fun i => v i) (fun i => v i) =
+    0 < v 0 ∧ ‖(splitChart v).2‖ < 2 * v 0 := by
+  have hmink : Matrix.toBilin' minkowskiMat (fun i => v i) (fun i => v i) =
       -(v 0) ^ 2 + ∑ i : Fin 3, (v i.succ) ^ 2 := by
-    unfold matQuad; rw [Fin.sum_univ_four]; simp_rw [Fin.sum_univ_four]
+    simp only [Matrix.toBilin'_apply]; rw [Fin.sum_univ_four]; simp_rw [Fin.sum_univ_four]
     simp [minkowskiMat_entry, Fin.sum_univ_three]; ring
   have hsq_all : ∑ i : Fin 4, (v i) ^ 2 = (v 0) ^ 2 + ∑ i : Fin 3, (v i.succ) ^ 2 := by
     rw [Fin.sum_univ_succ]
@@ -197,7 +191,7 @@ theorem time_pos_and_speed_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
   have hspace_lt : ∑ i : Fin 3, (v i.succ) ^ 2 < 2 * (v 0) ^ 2 := by
     have hnn : 0 ≤ ∑ i : Fin 3, (v i.succ) ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg (v i.succ)
     linarith [hv_tl, hmink, hsq_all, hbd, sq_nonneg (v 0), hnn]
-  have hsp_norm_sq : ‖spacePart v‖ ^ 2 = ∑ i : Fin 3, (v i.succ) ^ 2 := by
+  have hsp_norm_sq : ‖(splitChart v).2‖ ^ 2 = ∑ i : Fin 3, (v i.succ) ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq]
     exact Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs]; rfl
   have hv0_ne : v 0 ≠ 0 := fun h0 => by
@@ -227,17 +221,17 @@ theorem time_pos_and_speed_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     have hoff_l := (abs_le.1 hoff).1
     rw [habs] at hoff_l; linarith
   refine ⟨hv0_pos, ?_⟩
-  have hsq : ‖spacePart v‖ ^ 2 < (2 * v 0) ^ 2 := by rw [hsp_norm_sq]; nlinarith [hspace_lt]
-  nlinarith [norm_nonneg (spacePart v), hv0_pos, hsq]
+  have hsq : ‖(splitChart v).2‖ ^ 2 < (2 * v 0) ^ 2 := by rw [hsp_norm_sq]; nlinarith [hspace_lt]
+  nlinarith [norm_nonneg ((splitChart v).2), hv0_pos, hsq]
 
 /-- Any two future timelike vectors for a symmetric matrix close to Minkowski have
 strictly negative pairing. -/
 private lemma timelike_pair_neg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     (hg_sym : g.IsSymm) (hclose : ∀ i j : Fin 4, |g i j - minkowskiMat i j| ≤ 1 / 64)
     {ξ v : Vec4}
-    (hξ_tl : matQuad g (fun i => ξ i) (fun i => ξ i) < 0)
+    (hξ_tl : Matrix.toBilin' g (fun i => ξ i) (fun i => ξ i) < 0)
     (hξ_fut : ∑ j : Fin 4, g 0 j * ξ j < 0)
-    (hv_tl : matQuad g (fun i => v i) (fun i => v i) < 0)
+    (hv_tl : Matrix.toBilin' g (fun i => v i) (fun i => v i) < 0)
     (hv_fut : ∑ j : Fin 4, g 0 j * v j < 0) :
     ∑ a : Fin 4, ∑ b : Fin 4, g a b * ξ a * v b < 0 := by
   obtain ⟨hξ0, _⟩ := time_pos_and_speed_of_close hclose hξ_tl hξ_fut
@@ -245,17 +239,17 @@ private lemma timelike_pair_neg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     have h := (abs_le.1 (hclose 0 0)).2; simp [minkowskiMat_entry] at h; linarith
   have hsym (a b : Fin 4) : g a b = g b a := by
     simpa [Matrix.IsSymm, Matrix.transpose_apply] using congrFun (congrFun hg_sym b) a
-  have hne_zero (w : Vec4) (hw_tl : matQuad g (fun a => w a) (fun a => w a) < 0)
+  have hne_zero (w : Vec4) (hw_tl : Matrix.toBilin' g (fun a => w a) (fun a => w a) < 0)
       (hw_fut : ∑ j : Fin 4, g 0 j * w j < 0) :
       ∑ a : Fin 4, ∑ b : Fin 4, g a b * ξ a * w b ≠ 0 := by
     intro h0
     obtain ⟨hw0, _⟩ := time_pos_and_speed_of_close hclose hw_tl hw_fut
     let z : Vec4 := (w 0) • ξ - (ξ 0) • w
     have hz_pos := spatial_nonneg_of_close hclose (z := z) (by simp [z]; ring)
-    have hz_neg : matQuad g (fun a => z a) (fun a => z a) =
-        (w 0) ^ 2 * matQuad g (fun a => ξ a) (fun a => ξ a) +
-        (ξ 0) ^ 2 * matQuad g (fun a => w a) (fun a => w a) := by
-      unfold matQuad
+    have hz_neg : Matrix.toBilin' g (fun a => z a) (fun a => z a) =
+        (w 0) ^ 2 * Matrix.toBilin' g (fun a => ξ a) (fun a => ξ a) +
+        (ξ 0) ^ 2 * Matrix.toBilin' g (fun a => w a) (fun a => w a) := by
+      simp only [Matrix.toBilin'_apply]
       have h0sym : ∑ a : Fin 4, ∑ b : Fin 4, g a b * w a * ξ b = 0 := by
         rw [Finset.sum_comm]
         have : ∑ b : Fin 4, ∑ a : Fin 4, g a b * w a * ξ b = ∑ a : Fin 4, ∑ b : Fin 4, g a b * ξ a * w b :=
@@ -265,6 +259,9 @@ private lemma timelike_pair_neg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
           (w 0) ^ 2 * (g a b * ξ a * ξ b) + (ξ 0) ^ 2 * (g a b * w a * w b) -
           (w 0 * ξ 0) * (g a b * ξ a * w b + g a b * w a * ξ b) := by
         simp [z]; ring
+      have hsw (u : Fin 4 → ℝ) : ∑ i : Fin 4, ∑ j : Fin 4, u i * g i j * u j = ∑ a : Fin 4, ∑ b : Fin 4, g a b * u a * u b :=
+        Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      rw [hsw]
       calc ∑ a : Fin 4, ∑ b : Fin 4, g a b * z a * z b
           = ∑ a : Fin 4, ∑ b : Fin 4, ((w 0) ^ 2 * (g a b * ξ a * ξ b) + (ξ 0) ^ 2 * (g a b * w a * w b) -
               (w 0 * ξ 0) * (g a b * ξ a * w b + g a b * w a * ξ b)) :=
@@ -281,6 +278,8 @@ private lemma timelike_pair_neg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
           simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
         _ = (w 0) ^ 2 * ∑ a : Fin 4, ∑ b : Fin 4, g a b * ξ a * ξ b +
             (ξ 0) ^ 2 * ∑ a : Fin 4, ∑ b : Fin 4, g a b * w a * w b := by rw [h0, h0sym]; ring
+        _ = (w 0) ^ 2 * ∑ i : Fin 4, ∑ j : Fin 4, ξ i * g i j * ξ j +
+            (ξ 0) ^ 2 * ∑ i : Fin 4, ∑ j : Fin 4, w i * g i j * w j := by rw [hsw ξ, hsw w]
     nlinarith [hz_pos, hz_neg, sq_pos_of_pos hw0, sq_pos_of_pos hξ0, hξ_tl, hw_tl]
   let f (s : ℝ) : ℝ := (1 - s) * (∑ j : Fin 4, g 0 j * ξ j) + s * (∑ a : Fin 4, ∑ b : Fin 4, g a b * ξ a * v b)
   by_contra hge; push Not at hge
@@ -289,11 +288,14 @@ private lemma timelike_pair_neg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
   let w : Vec4 := (1 - s) • EuclideanSpace.single 0 1 + s • v
   have hwe (a : Fin 4) : w a = (1 - s) * (if a = 0 then 1 else 0) + s * v a := by
     simp [w, EuclideanSpace.single]
-  have hw_tl : matQuad g (fun a => w a) (fun a => w a) < 0 := by
-    have hquad : matQuad g (fun a => w a) (fun a => w a) =
+  have hw_tl : Matrix.toBilin' g (fun a => w a) (fun a => w a) < 0 := by
+    have hquad : Matrix.toBilin' g (fun a => w a) (fun a => w a) =
         (1 - s) ^ 2 * g 0 0 + 2 * (1 - s) * s * (∑ j : Fin 4, g 0 j * v j) +
-          s ^ 2 * matQuad g (fun a => v a) (fun a => v a) := by
-      unfold matQuad; simp_rw [hwe]
+          s ^ 2 * Matrix.toBilin' g (fun a => v a) (fun a => v a) := by
+      simp only [Matrix.toBilin'_apply]
+      have hsw (u : Fin 4 → ℝ) : ∑ i : Fin 4, ∑ j : Fin 4, u i * g i j * u j = ∑ a : Fin 4, ∑ b : Fin 4, g a b * u a * u b :=
+        Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      rw [hsw, hsw]; simp_rw [hwe]
       have ht (a b : Fin 4) : g a b * ((1 - s) * (if a = 0 then 1 else 0) + s * v a) *
           ((1 - s) * (if b = 0 then 1 else 0) + s * v b) =
           (1 - s) ^ 2 * (if a = 0 then if b = 0 then g a b else 0 else 0) +
@@ -317,7 +319,7 @@ private lemma timelike_pair_neg_of_close {g : Matrix (Fin 4) (Fin 4) ℝ}
     · have h1s : 0 ≤ 1 - s := sub_nonneg.2 hs.2
       have hm1 : (1 - s) ^ 2 * g 0 0 ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) hg00'.le
       have hm2 : 2 * (1 - s) * s * ∑ j : Fin 4, g 0 j * v j ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) hv_fut.le
-      have hm3 : s ^ 2 * matQuad g (fun a => v a) (fun a => v a) < 0 := mul_neg_of_pos_of_neg (sq_pos_of_pos hsp) hv_tl
+      have hm3 : s ^ 2 * Matrix.toBilin' g (fun a => v a) (fun a => v a) < 0 := mul_neg_of_pos_of_neg (sq_pos_of_pos hsp) hv_tl
       linarith
   have hw_fut : ∑ j : Fin 4, g 0 j * w j < 0 := by
     simp_rw [hwe, mul_add, Finset.sum_add_distrib]
@@ -355,12 +357,12 @@ private lemma hyperboloid_deriv_pos_nhd {g gInv : Vec4 → Matrix (Fin 4) (Fin 4
     (hclose : ∀ y ∈ U, ∀ i j : Fin 4, |g y i j - minkowskiMat i j| ≤ 1 / 64)
     (hclose_inv : ∀ y ∈ U, ∀ i j : Fin 4, |gInv y i j - minkowskiMat i j| ≤ 1 / 64)
     (hgauss : ∀ w : Fin 4 → ℝ,
-      matQuad (g yStar) (fun a => yStar a) w = matQuad minkowskiMat (fun a => yStar a) w)
+      Matrix.toBilin' (g yStar) (fun a => yStar a) w = Matrix.toBilin' minkowskiMat (fun a => yStar a) w)
     {c τ : ℝ} (hc : 0 < c) (hτ_def : τ ^ 2 = (121 / 100 : ℝ) * c) (hy_neg : yStar 0 < τ)
     (hφ0 : (∑ i : Fin 3, (yStar i.succ) ^ 2) - (yStar 0 - τ) ^ 2 + c = 0) :
     let φ : Vec4 → ℝ := fun z => (∑ i : Fin 3, (z i.succ) ^ 2) - (z 0 - τ) ^ 2 + c
     ∃ δ > 0, ∀ y ∈ Metric.ball yStar δ ∩ U, ∀ v : Vec4,
-      matQuad (g y) (fun i => v i) (fun i => v i) < 0 →
+      Matrix.toBilin' (g y) (fun i => v i) (fun i => v i) < 0 →
       ∑ j : Fin 4, g y 0 j * v j < 0 →
       0 < ∑ a : Fin 4, chartJet φ y a * v a := by
   intro φ
@@ -412,15 +414,18 @@ private lemma hyperboloid_deriv_pos_nhd {g gInv : Vec4 → Matrix (Fin 4) (Fin 4
         = ∑ b : Fin 4, (∑ a : Fin 4, g y a b * ξ y a) * w b := by
           rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun b _ => (Finset.sum_mul _ _ _).symm
       _ = -∑ b : Fin 4, chartJet φ y b * w b := by simp_rw [hcol, neg_mul, Finset.sum_neg_distrib]
-  have hξ_tl_star : matQuad (g yStar) (fun a => ξ yStar a) (fun a => ξ yStar a) < 0 := by
+  have hξ_tl_star : Matrix.toBilin' (g yStar) (fun a => ξ yStar a) (fun a => ξ yStar a) < 0 := by
     have h := hpair_ξ yStar hyStar (ξ yStar)
     have hr : -∑ b : Fin 4, chartJet φ yStar b * ξ yStar b =
-        matQuad (gInv yStar) (fun a => chartJet φ yStar a) (fun a => chartJet φ yStar a) := by
-      unfold matQuad; rw [← Finset.sum_neg_distrib]
+        Matrix.toBilin' (gInv yStar) (fun a => chartJet φ yStar a) (fun a => chartJet φ yStar a) := by
+      simp only [Matrix.toBilin'_apply]; rw [← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun b _ => ?_
       change -(chartJet φ yStar b * (-∑ k : Fin 4, gInv yStar b k * chartJet φ yStar k)) = _
       rw [mul_neg, neg_neg, Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ => by ring
-    change ∑ a : Fin 4, ∑ b : Fin 4, g yStar a b * ξ yStar a * ξ yStar b < 0
+    simp only [Matrix.toBilin'_apply]
+    have hsw : ∑ a : Fin 4, ∑ b : Fin 4, ξ yStar a * g yStar a b * ξ yStar b = ∑ a : Fin 4, ∑ b : Fin 4, g yStar a b * ξ yStar a * ξ yStar b :=
+      Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    rw [hsw]
     rw [h, hr]; exact hgrad_neg
   have hξ_fut_star : ∑ j : Fin 4, g yStar 0 j * ξ yStar j < 0 := by
     have h := hpair_ξ yStar hyStar (EuclideanSpace.single 0 1)
@@ -453,12 +458,13 @@ private lemma hyperboloid_deriv_pos_nhd {g gInv : Vec4 → Matrix (Fin 4) (Fin 4
     change ContinuousAt (fun y => -∑ b : Fin 4, gInv y a b * chartJet φ y b) yStar
     exact (tendsto_finsetSum _ fun b _ =>
       ((hinv_cont a b).continuousAt (oU.mem_nhds hyStar)).mul (hpd_cont b).continuousAt).neg
-  have hq_cont : ContinuousAt (fun y => matQuad (g y) (fun a => ξ y a) (fun a => ξ y a)) yStar :=
-    tendsto_finsetSum _ fun a _ => tendsto_finsetSum _ fun b _ =>
-      (((hg_cont a b).continuousAt (oU.mem_nhds hyStar)).mul (hξ_cont a)).mul (hξ_cont b)
+  have hq_cont : ContinuousAt (fun y => Matrix.toBilin' (g y) (fun a => ξ y a) (fun a => ξ y a)) yStar := by
+    simp only [Matrix.toBilin'_apply]
+    exact tendsto_finsetSum _ fun a _ => tendsto_finsetSum _ fun b _ =>
+      ((hξ_cont a).mul ((hg_cont a b).continuousAt (oU.mem_nhds hyStar))).mul (hξ_cont b)
   have hf_cont : ContinuousAt (fun y => ∑ j : Fin 4, g y 0 j * ξ y j) yStar :=
     tendsto_finsetSum _ fun j _ => ((hg_cont 0 j).continuousAt (oU.mem_nhds hyStar)).mul (hξ_cont j)
-  have hev : ∀ᶠ y in 𝓝 yStar, matQuad (g y) (fun a => ξ y a) (fun a => ξ y a) < 0 ∧
+  have hev : ∀ᶠ y in 𝓝 yStar, Matrix.toBilin' (g y) (fun a => ξ y a) (fun a => ξ y a) < 0 ∧
       ∑ j : Fin 4, g y 0 j * ξ y j < 0 :=
     Filter.inter_mem (hq_cont.eventually (gt_mem_nhds hξ_tl_star)) (hf_cont.eventually (gt_mem_nhds hξ_fut_star))
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 hev
@@ -525,10 +531,10 @@ private lemma curve_coord_bounds {M : Type uM} [TopologicalSpace M] [ChartedSpac
     let yc : ℝ → Vec4 := fun t => exp.symm (γ t)
     ∀ t ∈ J,
       HasDerivAt (fun s => yc s 0) (deriv (fun s => yc s 0) t) t ∧
-      HasDerivAt (fun s => spacePart (yc s)) (deriv (fun s => spacePart (yc s)) t) t ∧
+      HasDerivAt (fun s => (splitChart (yc s)).2) (deriv (fun s => (splitChart (yc s)).2) t) t ∧
       0 < deriv (fun s => yc s 0) t ∧
-      ‖deriv (fun s => spacePart (yc s)) t‖ < 2 * deriv (fun s => yc s 0) t ∧
-      matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm (yc t))
+      ‖deriv (fun s => (splitChart (yc s)).2) t‖ < 2 * deriv (fun s => yc s 0) t ∧
+      Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm (yc t))
         (fun i => (fderiv ℝ yc t (1 : ℝ)) i) (fun i => (fderiv ℝ yc t (1 : ℝ)) i) < 0 ∧
       ∑ j : Fin 4, metricMatInChart G.toPseudoRiemannianMetric exp.symm (yc t) 0 j *
         (fderiv ℝ yc t (1 : ℝ)) j < 0 ∧
@@ -560,7 +566,7 @@ private lemma curve_coord_bounds {M : Type uM} [TopologicalSpace M] [ChartedSpac
     have hm := congrArg (fun L => L (EuclideanSpace.single 0 (1 : ℝ))) (hev.mfderiv_eq (I := 𝓘(ℝ, Vec4)) (I' := 𝓘(ℝ, Vec4)))
     rw [mfderiv_id] at hm; exact hm
   have hft := hγ_ft t ht
-  have hquad_v : matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => cv i) (fun i => cv i) < 0 := by
+  have hquad_v : Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => cv i) (fun i => cv i) < 0 := by
     let v_y : TangentSpace 𝓘(ℝ, Vec4) (exp y) := curveVelocity (I := 𝓘(ℝ, Vec4)) γ t
     have hq := metricMatInChart_quad G exp hexp_atlas (hU_sub hyU) v_y v_y
     have hcv' : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp.symm : M → Vec4) (exp y) v_y : Vec4) = cv := by
@@ -573,19 +579,25 @@ private lemma curve_coord_bounds {M : Type uM} [TopologicalSpace M] [ChartedSpac
       have : ∀ {p₁ p₂ : M} (hp : p₁ = p₂) (u : Vec4), G.form p₁ u u = G.form p₂ u u := by rintro _ _ rfl _; rfl
       exact this hyγ _
     rw [hcv'] at hq
-    change ∑ i, ∑ j, metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i * cv j < 0
-    rw [← hq, hG_eq]; exact hft.1
+    rw [Matrix.toBilin'_apply]
+    have hsw : ∑ i, ∑ j, cv i * metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv j =
+        ∑ i, ∑ j, metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i * cv j :=
+      Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+    rw [hsw, ← hq, hG_eq]; exact hft.1
   have hfut_v : ∑ j : Fin 4, metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 j * cv j < 0 := by
     let v_y : TangentSpace 𝓘(ℝ, Vec4) (exp y) := curveVelocity (I := 𝓘(ℝ, Vec4)) γ t
     have h0f := hfut0 y hyU
-    have he0_quad : matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y)
+    have he0_quad : Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y)
         (fun i => (EuclideanSpace.single 0 (1 : ℝ)) i) (fun i => (EuclideanSpace.single 0 (1 : ℝ)) i) < 0 := by
       have hq := metricMatInChart_quad G exp hexp_atlas (hU_sub hyU)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y (EuclideanSpace.single 0 1))
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y (EuclideanSpace.single 0 1))
       rw [he0_eq] at hq
-      change ∑ i, ∑ j, metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * (EuclideanSpace.single 0 (1 : ℝ)) i * (EuclideanSpace.single 0 (1 : ℝ)) j < 0
-      rw [← hq]; exact h0f.1
+      rw [Matrix.toBilin'_apply]
+      have hsw : ∑ i, ∑ j, (EuclideanSpace.single 0 (1 : ℝ)) i * metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * (EuclideanSpace.single 0 (1 : ℝ)) j =
+          ∑ i, ∑ j, metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * (EuclideanSpace.single 0 (1 : ℝ)) i * (EuclideanSpace.single 0 (1 : ℝ)) j :=
+        Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+      rw [hsw, ← hq]; exact h0f.1
     have hcast_eq : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp.symm : M → Vec4) (exp y) v_y : Vec4) = cv := by
       have : ∀ {p₁ p₂ : M} (hp : p₁ = p₂) (u : Vec4),
           (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp.symm : M → Vec4) p₁ u : Vec4) =
@@ -618,10 +630,10 @@ private lemma curve_coord_bounds {M : Type uM} [TopologicalSpace M] [ChartedSpac
         have hg00_neg : metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 0 < 0 := by
           have h := (abs_le.1 (hclose y hyU 0 0)).2; simp [minkowskiMat_entry] at h; linarith
         have hsym_m := metricMatInChart_symm G.toPseudoRiemannianMetric exp.symm y
-        have hw_eq : matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => w i) (fun i => w i) =
-            matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => cv i) (fun i => cv i) +
+        have hw_eq : Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => w i) (fun i => w i) =
+            Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => cv i) (fun i => cv i) +
             (cv 0) ^ 2 * metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 0 := by
-          unfold matQuad
+          simp only [Matrix.toBilin'_apply]
           have hwi (i : Fin 4) : w i = cv i - cv 0 * (if i = 0 then 1 else 0) := by
             simp [w, EuclideanSpace.single]
           simp_rw [hwi]
@@ -632,6 +644,10 @@ private lemma curve_coord_bounds {M : Type uM} [TopologicalSpace M] [ChartedSpac
                       (if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i else 0)) +
               (cv 0) ^ 2 * (if i = 0 then if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j else 0 else 0) := by
             split_ifs <;> ring
+          have hsw (u : Fin 4 → ℝ) : ∑ i : Fin 4, ∑ j : Fin 4, u i * metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * u j =
+              ∑ i : Fin 4, ∑ j : Fin 4, metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * u i * u j :=
+            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+          rw [hsw, hsw]
           simp_rw [ht', Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
           have hs1 : ∑ i : Fin 4, ∑ j : Fin 4, (if i = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv j else 0) = 0 := by
             simp [h01']
@@ -670,7 +686,7 @@ private lemma curve_coord_bounds {M : Type uM} [TopologicalSpace M] [ChartedSpac
   let spL : Vec4 →L[ℝ] Vec3 :=
     ((WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toLinearMap.comp
       (LinearMap.pi fun i : Fin 3 => (EuclideanSpace.proj i.succ : Vec4 →L[ℝ] ℝ).toLinearMap)).toContinuousLinearMap
-  have hprojs : HasDerivAt (fun s => spacePart (yc s)) (spL cv) t :=
+  have hprojs : HasDerivAt (fun s => (splitChart (yc s)).2) (spL cv) t :=
     spL.hasFDerivAt.comp_hasDerivAt t hyc_d.hasFDerivAt.hasDerivAt
   rw [hy_eq]
   refine ⟨(hproji 0).deriv ▸ hproji 0, hprojs.deriv ▸ hprojs, ?_, ?_, hquad_v, hfut_v, fun i => (hproji i).deriv⟩
@@ -699,8 +715,8 @@ theorem isCauchyOn_union_hyperboloid_cap {M : Type uM} [TopologicalSpace M]
     (hW_eq : W = exp '' {y : Vec4 | y 0 ∈ Ioo (-ε) (τ / 2) ∧ (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c < 0})
     (hbot : exp '' {y : Vec4 | y 0 = -ε ∧ (∑ i : Fin 3, (y i.succ) ^ 2) - (-ε - τ) ^ 2 + c ≤ 0} ⊆ U)
     (hgauss : ∀ y ∈ {y : Vec4 | y 0 ∈ Icc (-ε) (τ / 2) ∧ (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c ≤ 0},
-      ∀ w : Fin 4 → ℝ, matQuad (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
-        matQuad minkowskiMat (fun i => y i) w) :
+      ∀ w : Fin 4 → ℝ, Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => y i) w =
+        Matrix.toBilin' minkowskiMat (fun i => y i) w) :
     T.IsCauchyOn A (U ∪ W) := by
   obtain ⟨U₀, oU₀, hU₀_sub, hK_U₀, hclose, hclose_inv, hfut0⟩ := hK_open
   let φ (y : Vec4) : ℝ := (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c
@@ -843,9 +859,9 @@ theorem isCauchyOn_union_hyperboloid_cap {M : Type uM} [TopologicalSpace M]
           (fun s hs => (hcb s hs).1.continuousAt.continuousWithinAt)
           (fun s hs => (hcb s (interior_subset hs)).2.2.1)
       have := hsm_t.monotoneOn a.2 b.2 hab; linarith
-    have hspeed : ∀ a b : J, a ≤ b → ‖spacePart (yc b.1) - spacePart (yc a.1)‖ ≤ 2 * ((yc b.1 0 + ε) - (yc a.1 0 + ε)) := by
+    have hspeed : ∀ a b : J, a ≤ b → ‖(splitChart (yc b.1)).2 - (splitChart (yc a.1)).2‖ ≤ 2 * ((yc b.1 0 + ε) - (yc a.1 0 + ε)) := by
       intro a b hab
-      set w : Vec3 := spacePart (yc b.1) - spacePart (yc a.1)
+      set w : Vec3 := (splitChart (yc b.1)).2 - (splitChart (yc a.1)).2
       by_cases hw : w = 0
       · rw [hw, norm_zero]
         have := hmono_t hab; linarith
@@ -853,9 +869,9 @@ theorem isCauchyOn_union_hyperboloid_cap {M : Type uM} [TopologicalSpace M]
       let u : Vec3 := ‖w‖⁻¹ • w
       have hun : ‖u‖ = 1 := by simp [u, norm_smul, inv_mul_cancel₀ hwn.ne']
       have hIcc : Icc a.1 b.1 ⊆ J := ordJ.out a.2 b.2
-      let g : ℝ → ℝ := fun s => 2 * yc s 0 - @inner ℝ Vec3 _ u (spacePart (yc s))
+      let g : ℝ → ℝ := fun s => 2 * yc s 0 - @inner ℝ Vec3 _ u ((splitChart (yc s)).2)
       have hg_d (s : ℝ) (hs : s ∈ Icc a.1 b.1) :
-          HasDerivAt g (2 * deriv (fun r => yc r 0) s - @inner ℝ Vec3 _ u (deriv (fun r => spacePart (yc r)) s)) s :=
+          HasDerivAt g (2 * deriv (fun r => yc r 0) s - @inner ℝ Vec3 _ u (deriv (fun r => (splitChart (yc r)).2) s)) s :=
         ((hcb s (hIcc hs)).1.const_mul 2).sub (by convert (hasDerivAt_const s u).inner ℝ (hcb s (hIcc hs)).2.1 using 1; rw [inner_zero_left, add_zero])
       have hg_mono : MonotoneOn g (Icc a.1 b.1) :=
         monotoneOn_of_deriv_nonneg (convex_Icc a.1 b.1)
@@ -863,38 +879,38 @@ theorem isCauchyOn_union_hyperboloid_cap {M : Type uM} [TopologicalSpace M]
           (fun s hs => (hg_d s (interior_subset hs)).differentiableAt.differentiableWithinAt)
           (fun s hs => by
             rw [(hg_d s (interior_subset hs)).deriv]
-            have hcs := real_inner_le_norm u (deriv (fun r => spacePart (yc r)) s)
+            have hcs := real_inner_le_norm u (deriv (fun r => (splitChart (yc r)).2) s)
             rw [hun, one_mul] at hcs
             linarith [(hcb s (hIcc (interior_subset hs))).2.2.2.1])
       have hle := hg_mono ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
       have hinner_w : @inner ℝ Vec3 _ u w = ‖w‖ := by
         simp only [u, inner_smul_left, RCLike.conj_to_real, real_inner_self_eq_norm_sq, sq]
         exact inv_mul_cancel_left₀ hwn.ne' ‖w‖
-      have hsub : @inner ℝ Vec3 _ u (spacePart (yc b.1)) - @inner ℝ Vec3 _ u (spacePart (yc a.1)) = ‖w‖ := by
+      have hsub : @inner ℝ Vec3 _ u ((splitChart (yc b.1)).2) - @inner ℝ Vec3 _ u ((splitChart (yc a.1)).2) = ‖w‖ := by
         rw [← inner_sub_right]; exact hinner_w
-      change 2 * yc a.1 0 - @inner ℝ Vec3 _ u (spacePart (yc a.1)) ≤ 2 * yc b.1 0 - @inner ℝ Vec3 _ u (spacePart (yc b.1)) at hle
+      change 2 * yc a.1 0 - @inner ℝ Vec3 _ u ((splitChart (yc a.1)).2) ≤ 2 * yc b.1 0 - @inner ℝ Vec3 _ u ((splitChart (yc b.1)).2) at hle
       linarith
     have : Nonempty J := hJne.to_subtype
     obtain ⟨tStar, ySp, _, htLim, hspLim⟩ := CausalDiamond.past_endpoint_of_nonnegative_time
-      (fun s : J => yc s.1 0 + ε) (fun s : J => spacePart (yc s.1)) hmono_t 2 (5 * ε + τ + 1) 0
+      (fun s : J => yc s.1 0 + ε) (fun s : J => (splitChart (yc s.1)).2) hmono_t 2 (5 * ε + τ + 1) 0
       hspeed (fun s => by
         have hy := hyc_K s.1 s.2
-        have h1 : ‖spacePart (yc s.1)‖ ≤ ε + τ := by
-          have hsq : ‖spacePart (yc s.1)‖ ^ 2 ≤ (ε + τ) ^ 2 := by
+        have h1 : ‖(splitChart (yc s.1)).2‖ ≤ ε + τ := by
+          have hsq : ‖(splitChart (yc s.1)).2‖ ^ 2 ≤ (ε + τ) ^ 2 := by
             rw [EuclideanSpace.norm_sq_eq]
-            have : ∑ i : Fin 3, ‖spacePart (yc s.1) i‖ ^ 2 = ∑ i : Fin 3, (yc s.1 i.succ) ^ 2 :=
+            have : ∑ i : Fin 3, ‖(splitChart (yc s.1)).2 i‖ ^ 2 = ∑ i : Fin 3, (yc s.1 i.succ) ^ 2 :=
               Finset.sum_congr rfl fun i _ => by rw [Real.norm_eq_abs, sq_abs]; rfl
             rw [this]; nlinarith [hy.1.1, hy.1.2, hy.2, hε, hτ, hτ_ε, hc]
-          nlinarith [norm_nonneg (spacePart (yc s.1)), hε, hτ, hsq]
+          nlinarith [norm_nonneg ((splitChart (yc s.1)).2), hε, hτ, hsq]
         have h2 : |yc s.1 0 + ε| ≤ 2 * ε := abs_le.2 ⟨by linarith [hy.1.1, hε], by linarith [hy.1.2, hτ_ε, hε]⟩
         rw [sub_zero]; linarith)
       (fun s => by linarith [(hyc_K s.1 s.2).1.1])
-    let yStar : Vec4 := pack4 (tStar - ε) ySp
+    let yStar : Vec4 := splitChart.symm ((tStar - ε), ySp)
     have hyc_lim : Tendsto (fun s : J => yc s.1) atBot (𝓝 yStar) := by
       have h0 : Tendsto (fun s : J => yc s.1 0) atBot (𝓝 (tStar - ε)) := by
         simpa using htLim.sub_const ε
-      exact (pack4_contDiff.continuous.continuousAt.tendsto.comp (h0.prodMk_nhds hspLim)).congr
-        fun s => pack4_spacePart (yc s.1)
+      exact (splitChart.symm.continuous.continuousAt.tendsto.comp (h0.prodMk_nhds hspLim)).congr
+        fun s => by dsimp only [Function.comp_apply]; rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time (yc s.1)]; exact splitChart.symm_apply_apply (yc s.1)
     have hyStar_K : yStar ∈ K := hK_cpt.isClosed.mem_of_tendsto hyc_lim (Eventually.of_forall fun s => hyc_K s.1 s.2)
     obtain ⟨t₀, ht₀⟩ := hJne
     have hyStar_lt : yStar 0 < τ / 2 := by
@@ -1023,8 +1039,8 @@ theorem common_extension_of_hyperboloid_isometry
     (hfut₁ : ∀ y ∈ U₀, D₁.orient.FutureTimelikeAt (exp₁ y)
       (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp₁ : Vec4 → D₁.M) y (EuclideanSpace.single 0 1)))
     (hgauss₁ : ∀ y ∈ {y : Vec4 | y 0 ∈ Icc (-ε) (τ / 2) ∧ (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c ≤ 0},
-      ∀ w : Fin 4 → ℝ, matQuad (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y) (fun i => y i) w =
-        matQuad minkowskiMat (fun i => y i) w)
+      ∀ w : Fin 4 → ℝ, Matrix.toBilin' (metricMatInChart D₁.metric.toPseudoRiemannianMetric exp₁.symm y) (fun i => y i) w =
+        Matrix.toBilin' minkowskiMat (fun i => y i) w)
     (hiso_ψ : D₁.metric.IsLocalIsometry D₂.metric eψ)
     (hori_ψ : D₁.orient.Preserves D₂.orient eψ)
     (hψ_src : exp₁ '' U₀ ⊆ eψ.source)
@@ -1171,21 +1187,21 @@ theorem common_extension_of_hyperboloid_isometry
     have hs₀_gt : -ε < s₀ := by dsimp [s₀]; have := lt_min hyS.1.1 (by linarith : -ε < -ε + δ'); linarith
     have hs₀_lt_y : s₀ < y 0 := by dsimp [s₀]; linarith [hyS.1.1, min_le_left (y 0) (-ε + δ')]
     have hs₀_lt_col : s₀ < -ε + δ' := by dsimp [s₀]; linarith [min_le_right (y 0) (-ε + δ'), hyS.1.1]
-    let σ : ℝ → D_a.M := fun t => expa (pack4 t (spacePart y))
-    have hseg_Sφ : ∀ t ∈ Icc s₀ (y 0), pack4 t (spacePart y) ∈ Sφ := fun t ht => by
+    let σ : ℝ → D_a.M := fun t => expa (splitChart.symm (t, (splitChart y).2))
+    have hseg_Sφ : ∀ t ∈ Icc s₀ (y 0), splitChart.symm (t, (splitChart y).2) ∈ Sφ := fun t ht => by
       have ht_lo : -ε < t := lt_of_lt_of_le hs₀_gt ht.1
       have ht_hi : t < τ / 2 := lt_of_le_of_lt ht.2 hyS.1.2
-      have hφ_le : φ (pack4 t (spacePart y)) ≤ φ y := by
-        have h1 : ∑ i : Fin 3, (pack4 t (spacePart y) i.succ) ^ 2 = ∑ i : Fin 3, (y i.succ) ^ 2 := rfl
-        have h2 : (pack4 t (spacePart y) 0 - τ) ^ 2 ≥ (y 0 - τ) ^ 2 := by
-          rw [pack4_zero]; nlinarith [ht.2, hyS.1.2, hτ]
-        change (∑ i : Fin 3, (pack4 t (spacePart y) i.succ) ^ 2) - (pack4 t (spacePart y) 0 - τ) ^ 2 + c ≤ (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c
+      have hφ_le : φ (splitChart.symm (t, (splitChart y).2)) ≤ φ y := by
+        have h1 : ∑ i : Fin 3, (splitChart.symm (t, (splitChart y).2) i.succ) ^ 2 = ∑ i : Fin 3, (y i.succ) ^ 2 := rfl
+        have h2 : (splitChart.symm (t, (splitChart y).2) 0 - τ) ^ 2 ≥ (y 0 - τ) ^ 2 := by
+          rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time, splitChart.apply_symm_apply]; nlinarith [ht.2, hyS.1.2, hτ]
+        change (∑ i : Fin 3, (splitChart.symm (t, (splitChart y).2) i.succ) ^ 2) - (splitChart.symm (t, (splitChart y).2) 0 - τ) ^ 2 + c ≤ (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c
         linarith [h1, h2]
       exact ⟨⟨ht_lo, ht_hi⟩, lt_of_le_of_lt hφ_le hyS.2⟩
-    have hseg_open : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ t ∈ Ioo (s₀ - δ₁) (y 0 + δ₁), pack4 t (spacePart y) ∈ Sφ := by
-      have hcont : Continuous (fun t : ℝ => pack4 t (spacePart y)) :=
-        pack4_contDiff.continuous.comp (continuous_id.prodMk continuous_const)
-      have ho : IsOpen ((fun t : ℝ => pack4 t (spacePart y)) ⁻¹' Sφ) := hSφ_open.preimage hcont
+    have hseg_open : ∃ δ₁ : ℝ, 0 < δ₁ ∧ ∀ t ∈ Ioo (s₀ - δ₁) (y 0 + δ₁), splitChart.symm (t, (splitChart y).2) ∈ Sφ := by
+      have hcont : Continuous (fun t : ℝ => splitChart.symm (t, (splitChart y).2)) :=
+        splitChart.symm.continuous.comp (continuous_id.prodMk continuous_const)
+      have ho : IsOpen ((fun t : ℝ => splitChart.symm (t, (splitChart y).2)) ⁻¹' Sφ) := hSφ_open.preimage hcont
       obtain ⟨d1, hd1, hb1⟩ := Metric.mem_nhds_iff.1 (ho.mem_nhds (hseg_Sφ s₀ ⟨le_rfl, hs₀_lt_y.le⟩))
       obtain ⟨d2, hd2, hb2⟩ := Metric.mem_nhds_iff.1 (ho.mem_nhds (hseg_Sφ (y 0) ⟨hs₀_lt_y.le, le_rfl⟩))
       refine ⟨min d1 d2, lt_min hd1 hd2, fun t ht => ?_⟩
@@ -1200,21 +1216,22 @@ theorem common_extension_of_hyperboloid_isometry
     have hIcc_J : Icc s₀ (y 0) ⊆ J := fun t ht => ⟨by linarith [ht.1, hδ₁], by linarith [ht.2, hδ₁]⟩
     have hσ_sub : ∀ t ∈ J, σ t ∈ expa '' U₀ := fun t ht => ⟨_, hK_U₀ (hSφ_K (hJ_Sφ t ht)), rfl⟩
     have hσ_sm : ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ σ J := fun t ht => by
-      have hp_sm : ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ (fun r : ℝ => pack4 r (spacePart y)) t :=
-        (pack4_contDiff.comp (contDiff_id.prodMk contDiff_const)).contMDiff.contMDiffAt
+      have hp_sm : ContMDiffAt 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ (fun r : ℝ => splitChart.symm (r, (splitChart y).2)) t :=
+        (splitChart.symm.contDiff.comp (contDiff_id.prodMk contDiff_const)).contMDiff.contMDiffAt
       exact ((hsma.contMDiffAt (expa.open_source.mem_nhds (ha_sub (hK_U₀ (hSφ_K (hJ_Sφ t ht)))))).comp t hp_sm).contMDiffWithinAt
     have hσ_ft : ∀ t ∈ J, D_a.orient.FutureTimelikeAt (σ t) (curveVelocity (I := 𝓘(ℝ, Vec4)) σ t) := fun t ht => by
-      have hp_d : HasDerivAt (fun r : ℝ => pack4 r (spacePart y)) (EuclideanSpace.single 0 (1 : ℝ)) t := by
-        have hlin : (fun r : ℝ => pack4 r (spacePart y)) = fun r => r • EuclideanSpace.single 0 (1 : ℝ) + pack4 0 (spacePart y) := by
-          funext r; ext i; refine Fin.cases ?_ ?_ i <;> simp [pack4, EuclideanSpace.single]
+      have hp_d : HasDerivAt (fun r : ℝ => splitChart.symm (r, (splitChart y).2)) (EuclideanSpace.single 0 (1 : ℝ)) t := by
+        have hlin : (fun r : ℝ => splitChart.symm (r, (splitChart y).2)) = fun r => r • EuclideanSpace.single 0 (1 : ℝ) + splitChart.symm (0, (splitChart y).2) := by
+          funext r; apply splitChart.injective; rw [splitChart.apply_symm_apply, map_add, map_smul, splitChart.apply_symm_apply]
+          exact Prod.ext (by simp [EuclideanSpace.single]) (by ext i; simp [EuclideanSpace.single])
         rw [hlin]
-        simpa using ((hasDerivAt_id t).smul_const (EuclideanSpace.single 0 (1 : ℝ))).add_const (pack4 0 (spacePart y))
+        simpa using ((hasDerivAt_id t).smul_const (EuclideanSpace.single 0 (1 : ℝ))).add_const (splitChart.symm (0, (splitChart y).2))
       have hde := (hsma.contMDiffAt (expa.open_source.mem_nhds (ha_sub (hK_U₀ (hSφ_K (hJ_Sφ t ht)))))).mdifferentiableAt (by simp)
       have hvel : curveVelocity (I := 𝓘(ℝ, Vec4)) σ t =
-          mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (expa : Vec4 → D_a.M) (pack4 t (spacePart y)) (EuclideanSpace.single 0 1) := by
-        change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ((expa : Vec4 → D_a.M) ∘ fun r => pack4 r (spacePart y)) t (1 : ℝ) = _
+          mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (expa : Vec4 → D_a.M) (splitChart.symm (t, (splitChart y).2)) (EuclideanSpace.single 0 1) := by
+        change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ((expa : Vec4 → D_a.M) ∘ fun r => splitChart.symm (r, (splitChart y).2)) t (1 : ℝ) = _
         rw [mfderiv_comp_apply t hde hp_d.differentiableAt.mdifferentiableAt (1 : ℝ)]
-        have hp_mf : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) (fun r => pack4 r (spacePart y)) t (1 : ℝ) = EuclideanSpace.single 0 1 := by
+        have hp_mf : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) (fun r => splitChart.symm (r, (splitChart y).2)) t (1 : ℝ) = EuclideanSpace.single 0 1 := by
           rw [mfderiv_eq_fderiv]; exact congrArg (fun L : ℝ →L[ℝ] Vec4 => L 1) hp_d.hasFDerivAt.fderiv |>.trans (by simp)
         rw [hp_mf]
       rw [hvel]; exact hfut_a _ (hK_U₀ (hSφ_K (hJ_Sφ t ht)))
@@ -1224,15 +1241,16 @@ theorem common_extension_of_hyperboloid_isometry
         let ⟨s, hs, hst⟩ := hfut_Ka ⟨_, hSφ_K (hseg_Sφ t ht), rfl⟩; ⟨s, hs, hst.causal⟩
       have hσ_past : D_a.orient.Causal (σ t) (expa y) := by
         rcases eq_or_lt_of_le ht.2 with rfl | hlt
-        · rw [show σ (y 0) = expa y by simp [σ, pack4_spacePart]]; exact Relation.ReflTransGen.refl
+        · rw [show σ (y 0) = expa y by dsimp only [σ]; rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time y, splitChart.symm_apply_apply]]; exact Relation.ReflTransGen.refl
         · have hc := (chron_of_futureTimelikeOn oJ ordConnected_Ioo ⟨hσ_sm, hσ_ft⟩ (hIcc_J ht) (hIcc_J ⟨hs₀_lt_y.le, le_rfl⟩) hlt).causal
-          simpa [σ, pack4_spacePart] using hc
+          have hσy : σ (y 0) = expa y := by dsimp only [σ]; rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time y, splitChart.symm_apply_apply]
+          rwa [hσy] at hc
       have : SecondCountableTopology D_a.M := D_a.secondCountable
       have : LocallyCompactSpace D_a.M := ChartedSpace.locallyCompactSpace Vec4 D_a.M
       have : SigmaCompactSpace D_a.M := inferInstance
       exact causalPast_inter_cauchyFuture_subset D_a.stronglyCausal D_a.compactDiamonds
         D_a.achronal D_a.cauchy Cab.map.open_source Cab.cauchy_source hpC hσ_fut hσ_past
-    have hU_sub_y : ∀ t ∈ Icc s₀ (y 0), pack4 t (spacePart y) ∈ Sφ ∩ (expa ⁻¹' Cab.map.source) :=
+    have hU_sub_y : ∀ t ∈ Icc s₀ (y 0), splitChart.symm (t, (splitChart y).2) ∈ Sφ ∩ (expa ⁻¹' Cab.map.source) :=
       fun t ht => ⟨hseg_Sφ t ht, hIcc_C ⟨t, ht, rfl⟩⟩
     have ho_y : IsOpen (Sφ ∩ (expa ⁻¹' Cab.map.source)) :=
       isOpen_iff_mem_nhds.2 fun z ⟨hzS, hzC⟩ =>
@@ -1240,12 +1258,12 @@ theorem common_extension_of_hyperboloid_isometry
           ((hsma.continuousOn.continuousAt (expa.open_source.mem_nhds (ha_sub (hK_U₀ (hSφ_K hzS))))).preimage_mem_nhds
             (Cab.map.open_source.mem_nhds hzC))
     have htube_pre : ∃ (a1 b1 r1 : ℝ), a1 < s₀ ∧ y 0 < b1 ∧ 0 < r1 ∧
-        ∀ z : Vec4, z 0 ∈ Ioo a1 b1 → spacePart z ∈ Metric.ball (spacePart y) r1 →
+        ∀ z : Vec4, z 0 ∈ Ioo a1 b1 → (splitChart z).2 ∈ Metric.ball ((splitChart y).2) r1 →
           z ∈ Sφ ∩ (expa ⁻¹' Cab.map.source) := by
-      have hopen_p : IsOpen ((fun p : ℝ × Vec3 => pack4 p.1 p.2) ⁻¹' (Sφ ∩ (expa ⁻¹' Cab.map.source))) :=
-        ho_y.preimage pack4_contDiff.continuous
-      have hsub_p : Icc s₀ (y 0) ×ˢ ({spacePart y} : Set Vec3) ⊆
-          (fun p : ℝ × Vec3 => pack4 p.1 p.2) ⁻¹' (Sφ ∩ (expa ⁻¹' Cab.map.source)) := by
+      have hopen_p : IsOpen ((fun p : ℝ × Vec3 => splitChart.symm (p.1, p.2)) ⁻¹' (Sφ ∩ (expa ⁻¹' Cab.map.source))) :=
+        ho_y.preimage splitChart.symm.continuous
+      have hsub_p : Icc s₀ (y 0) ×ˢ ({(splitChart y).2} : Set Vec3) ⊆
+          (fun p : ℝ × Vec3 => splitChart.symm (p.1, p.2)) ⁻¹' (Sφ ∩ (expa ⁻¹' Cab.map.source)) := by
         rintro ⟨t, x⟩ ⟨ht, hx⟩; simp only [mem_singleton_iff] at hx; subst hx; exact hU_sub_y t ht
       obtain ⟨U1, V1, oU1, oV1, hIcc_U1, hsp_V1, hprod⟩ :=
         generalized_tube_lemma isCompact_Icc isCompact_singleton hopen_p hsub_p
@@ -1261,10 +1279,11 @@ theorem common_extension_of_hyperboloid_isometry
           · exact hbb (by rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith [hz0.2, min_le_right da db])
           · exact hIcc_U1 ⟨not_lt.1 h1, not_lt.1 h2⟩
       have hres := hprod (Set.mk_mem_prod hmemU1 (hbr hzx))
-      change pack4 (z 0) (spacePart z) ∈ Sφ ∩ (expa ⁻¹' Cab.map.source) at hres
-      rw [← pack4_spacePart z]; exact hres
+      change splitChart.symm ((z 0), (splitChart z).2) ∈ Sφ ∩ (expa ⁻¹' Cab.map.source) at hres
+      have hz : splitChart.symm (z 0, (splitChart z).2) = z := by rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time z]; exact splitChart.symm_apply_apply z
+      rwa [hz] at hres
     obtain ⟨a1, b1, r1, ha1, hb1, hr1, hcyl_sub⟩ := htube_pre
-    let Cyl : Set Vec4 := {z : Vec4 | z 0 ∈ Ioo a1 b1 ∧ spacePart z ∈ Metric.ball (spacePart y) r1}
+    let Cyl : Set Vec4 := {z : Vec4 | z 0 ∈ Ioo a1 b1 ∧ (splitChart z).2 ∈ Metric.ball ((splitChart y).2) r1}
     have hCyl_open : IsOpen Cyl :=
       (isOpen_Ioo.preimage (EuclideanSpace.proj (0 : Fin 4)).continuous).inter
         (Metric.isOpen_ball.preimage (by
@@ -1273,9 +1292,9 @@ theorem common_extension_of_hyperboloid_isometry
             (continuous_pi fun i => (EuclideanSpace.proj i.succ).continuous)))
     have hCyl_conv : Convex ℝ Cyl := fun z1 hz1 z2 hz2 α β hα hβ hαβ =>
       ⟨convex_Ioo a1 b1 hz1.1 hz2.1 hα hβ hαβ, by
-        have hsp : spacePart (α • z1 + β • z2) = α • spacePart z1 + β • spacePart z2 := by
-          ext i; simp [spacePart]
-        rw [hsp]; exact (convex_ball (spacePart y) r1) hz1.2 hz2.2 hα hβ hαβ⟩
+        have hsp : (splitChart (α • z1 + β • z2)).2 = α • (splitChart z1).2 + β • (splitChart z2).2 := by
+          ext i; simp [Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_space]
+        rw [hsp]; exact (convex_ball ((splitChart y).2) r1) hz1.2 hz2.2 hα hβ hαβ⟩
     let U_seg : Set D_a.M := expa '' Cyl
     have hU_seg_open : IsOpen U_seg :=
       expa.isOpen_image_of_subset_source hCyl_open (fun z hz => ha_sub (hK_U₀ (hSφ_K (hcyl_sub z hz.1 hz.2).1)))
@@ -1300,7 +1319,7 @@ theorem common_extension_of_hyperboloid_isometry
             L₁ = hq ▸ L₂ := by
         rintro _ _ rfl _ _ h; exact h.trans (ContinuousLinearMap.ext fun _ => rfl)
       exact haux hval0 _ _ hmf
-    have hs₀_U : σ s₀ ∈ U_seg := ⟨pack4 s₀ (spacePart y), ⟨⟨ha1, hs₀_lt_y.trans hb1⟩, Metric.mem_ball_self hr1⟩, rfl⟩
+    have hs₀_U : σ s₀ ∈ U_seg := ⟨splitChart.symm (s₀, (splitChart y).2), ⟨⟨ha1, hs₀_lt_y.trans hb1⟩, Metric.mem_ball_self hr1⟩, rfl⟩
     have hy_U : expa y ∈ U_seg := ⟨y, ⟨⟨hs₀_lt_y.trans' ha1, hb1⟩, Metric.mem_ball_self hr1⟩, rfl⟩
     exact localIsometry_agrees_on_preconnected hf_iso Cab.isometry hU_seg_open hU_seg_conn
       hU_seg_sub_f hU_seg_sub_C hs₀_U hval0 hdiff0 hy_U

@@ -10,15 +10,17 @@ public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonObserver
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicFlow.CausalEscape
 
 /-!
-# Hausdorffness of the glued manifold for a maximal common subdevelopment
+# Boundary-extension setup for the maximal common subdevelopment
 
 Given two globally hyperbolic vacuum Einstein developments `D₁ D₂ : GHDevelopment a V`
-(with `finrank ℝ V = 4`) and a maximal common globally hyperbolic subdevelopment
-`C : CommonSubdev D₁ D₂` (provided by `exists_maximal_common_subdev`), this module
-proves that the glued quotient `GluedSpace C` is Hausdorff (`T2Space`), following
-Choquet-Bruhat--Geroch (1969, *Comm. Math. Phys.* 14:329--335), Ringström
-(*The Cauchy Problem in General Relativity*, Ch. 16), and Sbierski (2016,
-*Ann. Henri Poincaré* 17:301--329).
+(with `finrank ℝ V = 4`) and a common globally hyperbolic subdevelopment
+`C : CommonSubdev D₁ D₂`, this module establishes the minimal frontier pair,
+spacelike hyperboloid criterion (`exact_hyperboloid_spacelike`), and harmonic-gauge
+interface (`HarmonicVacuumWaveSystem`) used by `GluedExtension.lean` and
+`GluedHausdorff.lean` (`GluedSpace.t2Space_of_maximal`) to prove Hausdorffness of
+`GluedSpace C`, following Choquet-Bruhat--Geroch (1969, *Comm. Math. Phys.*
+14:329--335), Ringström (*The Cauchy Problem in General Relativity*, Ch. 16), and
+Sbierski (2016, *Ann. Henri Poincaré* 17:301--329).
 
 To keep `TruthMines/Core/Geometry/Lorentzian/MGHD/` strictly acyclic (no upward
 imports into `TruthMines/BlackHoleUniqueness/`), the harmonic-gauge vacuum
@@ -36,6 +38,7 @@ open scoped Topology Manifold ContDiff BigOperators Matrix
 namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
 open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear (chartJet chartJet_comm)
+open TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution (splitChart)
 
 noncomputable section
 set_option autoImplicit false
@@ -336,7 +339,7 @@ section ExactHyperboloid
 
 /-- **Exact Gauss-lemma hyperboloid coercivity.**
 In normal coordinates at `r₁` with `g(0) = diag(-1, 1, 1, 1)`, let
-`r_τ(y) = ‖spacePart y‖² - (y 0 - τ)² + c` with `τ = (11/10) √c`.
+`r_τ(y) = ‖(splitChart y).2‖² - (y 0 - τ)² + c` with `τ = (11/10) √c`.
 By `intrinsic_gauss_lemma` (`g(y)(y, w) = η(y, w)` identically for all `y, w`),
 both the quadratic term `g⁻¹(y)(dr, dr) = 4 (‖x‖² - t²)` and the cross term
 `g⁻¹(y)(dr, dt) = 2 t` hold *with zero curvature error*, yielding
@@ -349,14 +352,14 @@ theorem exact_hyperboloid_spacelike
     (hg_sym : (gMat y).IsSymm)
     (hsym : (gInv y).IsSymm)
     (hgauss : ∀ w : Fin 4 → ℝ,
-      matQuad (gMat y) (fun a => y a) w = matQuad minkowskiMat (fun a => y a) w)
+      Matrix.toBilin' (gMat y) (fun a => y a) w = Matrix.toBilin' minkowskiMat (fun a => y a) w)
     (hg00 : |gInv y 0 0 + 1| ≤ 1 / 4)
     {c τ : ℝ} (hc : 0 < c) (hτ_def : τ ^ 2 = (121 / 100 : ℝ) * c)
     (hy_neg : y 0 < τ)
     (hφ0 : (∑ i : Fin 3, (y i.succ) ^ 2) - (y 0 - τ) ^ 2 + c = 0) :
     let φ : Vec4 → ℝ := fun z => (∑ i : Fin 3, (z i.succ) ^ 2) - (z 0 - τ) ^ 2 + c
     0 < chartJet φ y 0 ∧
-      matQuad (gInv y) (fun a => chartJet φ y a) (fun a => chartJet φ y a) < 0 := by
+      Matrix.toBilin' (gInv y) (fun a => chartJet φ y a) (fun a => chartJet φ y a) < 0 := by
   intro φ
   have hpd0 : chartJet φ y 0 = -2 * (y 0 - τ) := by
     have h1 : HasFDerivAt φ
@@ -405,7 +408,7 @@ theorem exact_hyperboloid_spacelike
   -- Exact Gauss identity: gInv * dr = 2 y
   have hg_vec (b : Fin 4) : (gMat y).mulVec (fun a => y a) b = (minkowskiMat.mulVec (fun a => y a)) b := by
     have h := hgauss (fun a => if a = b then 1 else 0)
-    simp only [matQuad, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
+    simp only [Matrix.toBilin'_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at h
     change ∑ a, gMat y b a * y a = ∑ a, minkowskiMat b a * y a
     have h1 : (∑ a, gMat y b a * y a) = ∑ a, gMat y a b * y a :=
       Finset.sum_congr rfl fun a _ => by rw [hg_sym.apply a b]
@@ -414,7 +417,7 @@ theorem exact_hyperboloid_spacelike
         by_cases hab : a = b
         · subst hab; rfl
         · simp [minkowskiMat, hab, Ne.symm hab]
-    rw [h1, h2]; simpa only [ite_true] using h
+    rw [h1, h2]; simp_rw [mul_comm _ (y _)]; simpa only [ite_true] using h
   have hinv_sym_mul : gInv y * gMat y = 1 :=
     (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl (Fin 4))).1 hinv
   have hinv_dr : (gInv y).mulVec dr = fun a => 2 * y a := by
@@ -423,11 +426,11 @@ theorem exact_hyperboloid_spacelike
     rw [hdr_eq, Matrix.mulVec_smul, Matrix.mulVec_mulVec, hinv_sym_mul, Matrix.one_mulVec]
     rfl
   -- Expand quadratic form
-  have hexp : matQuad (gInv y) (fun a => dr a + 2 * τ * e0 a) (fun a => dr a + 2 * τ * e0 a) =
-      matQuad (gInv y) dr dr + 4 * τ * dotProduct dr ((gInv y).mulVec e0) +
+  have hexp : Matrix.toBilin' (gInv y) (fun a => dr a + 2 * τ * e0 a) (fun a => dr a + 2 * τ * e0 a) =
+      Matrix.toBilin' (gInv y) dr dr + 4 * τ * dotProduct dr ((gInv y).mulVec e0) +
         4 * τ ^ 2 * gInv y 0 0 := by
     have hsym_e : ∀ a b, gInv y a b = gInv y b a := fun a b => hsym.apply b a
-    have h1 : matQuad (gInv y) (fun a => dr a + 2 * τ * e0 a) (fun a => dr a + 2 * τ * e0 a) =
+    have h1 : Matrix.toBilin' (gInv y) (fun a => dr a + 2 * τ * e0 a) (fun a => dr a + 2 * τ * e0 a) =
         (∑ a, dr a * ((gInv y).mulVec dr a)) +
         4 * τ * (∑ a, dr a * ((gInv y).mulVec e0 a)) +
         4 * τ ^ 2 * (∑ a, e0 a * ((gInv y).mulVec e0 a)) := by
@@ -435,7 +438,11 @@ theorem exact_hyperboloid_spacelike
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by
           rw [hsym_e b a]; ring
-      unfold matQuad Matrix.mulVec dotProduct
+      have hsw : ∑ a, ∑ b, (dr a + 2 * τ * e0 a) * gInv y a b * (dr b + 2 * τ * e0 b) =
+          ∑ a, ∑ b, gInv y a b * (dr a + 2 * τ * e0 a) * (dr b + 2 * τ * e0 b) :=
+        Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+      simp only [Matrix.toBilin'_apply, Matrix.mulVec, dotProduct]
+      rw [hsw]
       simp only [Finset.mul_sum]
       calc
         ∑ a, ∑ b, gInv y a b * (dr a + 2 * τ * e0 a) * (dr b + 2 * τ * e0 b)
@@ -453,17 +460,17 @@ theorem exact_hyperboloid_spacelike
               · exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
               · rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ => ?_; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun b _ => by ring
               · rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun a _ => ?_; rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun b _ => by ring
-    have hq_dr : matQuad (gInv y) dr dr = ∑ a, dr a * ((gInv y).mulVec dr a) := by
-      unfold matQuad Matrix.mulVec dotProduct
+    have hq_dr : Matrix.toBilin' (gInv y) dr dr = ∑ a, dr a * ((gInv y).mulVec dr a) := by
+      simp only [Matrix.toBilin'_apply, Matrix.mulVec, dotProduct]
       simp only [Finset.mul_sum]
       exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
     have he0_q : (∑ a, e0 a * ((gInv y).mulVec e0 a)) = gInv y 0 0 := by
       simp [e0, Matrix.mulVec, dotProduct]
     rw [h1, hq_dr, he0_q]; rfl
   -- Evaluate the two exact Gauss terms
-  have hterm1 : matQuad (gInv y) dr dr = 4 * ((∑ i : Fin 3, (y i.succ) ^ 2) - (y 0) ^ 2) := by
-    have : matQuad (gInv y) dr dr = ∑ a, dr a * ((gInv y).mulVec dr a) := by
-      unfold matQuad Matrix.mulVec dotProduct; simp only [Finset.mul_sum]
+  have hterm1 : Matrix.toBilin' (gInv y) dr dr = 4 * ((∑ i : Fin 3, (y i.succ) ^ 2) - (y 0) ^ 2) := by
+    have : Matrix.toBilin' (gInv y) dr dr = ∑ a, dr a * ((gInv y).mulVec dr a) := by
+      simp only [Matrix.toBilin'_apply, Matrix.mulVec, dotProduct]; simp only [Finset.mul_sum]
       exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
     rw [this, hinv_dr]
     rw [Fin.sum_univ_succ]

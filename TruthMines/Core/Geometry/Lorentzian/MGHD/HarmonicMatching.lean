@@ -19,7 +19,7 @@ boundary in the Hausdorffness proof of the Choquet-Bruhat--Geroch theorem:
   for every `ε ∈ (0, ε₀)` there exist `N : ℕ` and `μ > 0` such that any globally
   smooth initial-data perturbation `(w₀, w₁)` with `C^N` norm at most `μ` yields
   smooth harmonic coordinates `u : Vec4 → Vec4` on the fixed box around `0`
-  matching `(pack4 (-ε) x + w₀ x, e₀ + w₁ x)` on `{y 0 = -ε}` and satisfying
+  matching `(splitChart.symm ((-ε), x) + w₀ x, e₀ + w₁ x)` on `{y 0 = -ε}` and satisfying
   `‖fderiv ℝ u y - id‖ ≤ η` everywhere on the box.
 -/
 
@@ -492,7 +492,7 @@ private theorem perturbed_solution_shift
     (hδ₀'_τ : δ₀' ≤ τ / 16) (hδ₀'_rU : δ₀' ≤ rU / 16)
     (hε_τ : ε < τ / 16) (hε_rU : ε < rU / 16)
     {dom : Set Vec4} (oDom : IsOpen dom)
-    (hdom_eq : ∀ y : Vec4, y ∈ dom ↔ y 0 ∈ Ioo (-τ) τ ∧ spacePart y ∈ Metric.ball (0 : Vec3) τ)
+    (hdom_eq : ∀ y : Vec4, y ∈ dom ↔ y 0 ∈ Ioo (-τ) τ ∧ (splitChart y).2 ∈ Metric.ball (0 : Vec3) τ)
     {w : Vec4 → EuclideanSpace ℝ (Fin 5)} {u uε u0 : Vec4 → Vec4}
     {w₀ w₁ : Vec3 → Vec4}
     (hw_sm : ContDiffOn ℝ ∞ w dom)
@@ -501,25 +501,25 @@ private theorem perturbed_solution_shift
     (hW : ∀ y ∈ dom, timeShift y (w y (Fin.last 4)) ∈ Metric.ball (0 : Vec4) rU)
     (hpde : ∀ y ∈ dom, WaveEquation (shiftedPrincipal 4 gInv) (shiftedSource 4 B) w y)
     (hinit : ∀ x ∈ Metric.ball (0 : Vec3) (min τ rU),
-      w (initialSlice x) = WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (pack4 0 x).ofLp ε) + pad4to5 (w₀ x) ∧
+      w (initialSlice x) = WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (splitChart.symm (0, x)).ofLp ε) + pad4to5 (w₀ x) ∧
       chartJet w (initialSlice x) 0 =
         WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (EuclideanSpace.single (0 : Fin 4) (1 : ℝ)).ofLp 0) + pad4to5 (w₁ x))
-    (hfd_pert : ∀ y, y 0 ∈ Icc (-δ₀') (δ₀' + ε) → spacePart y ∈ Metric.closedBall (0 : Vec3) δ₀' →
+    (hfd_pert : ∀ y, y 0 ∈ Icc (-δ₀') (δ₀' + ε) → (splitChart y).2 ∈ Metric.closedBall (0 : Vec3) δ₀' →
       ‖fderiv ℝ u y - fderiv ℝ uε y‖ ≤ η / 4)
-    (hfd_shift : ∀ y, y 0 ∈ Icc (-δ₀') (δ₀' + ε) → spacePart y ∈ Metric.closedBall (0 : Vec3) δ₀' →
+    (hfd_shift : ∀ y, y 0 ∈ Icc (-δ₀') (δ₀' + ε) → (splitChart y).2 ∈ Metric.closedBall (0 : Vec3) δ₀' →
       ‖fderiv ℝ uε y - fderiv ℝ u0 y‖ ≤ η / 4)
-    (hfd_base : ∀ y, y 0 ∈ Icc (-δ₀') (δ₀' + ε) → spacePart y ∈ Metric.closedBall (0 : Vec3) δ₀' →
+    (hfd_base : ∀ y, y 0 ∈ Icc (-δ₀') (δ₀' + ε) → (splitChart y).2 ∈ Metric.closedBall (0 : Vec3) δ₀' →
       ‖fderiv ℝ u0 y - ContinuousLinearMap.id ℝ Vec4‖ ≤ η / 2)
     (hT_le : δ₀' + ε ≤ τ / 8) :
     ∃ v : Vec4 → Vec4,
-      let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀') δ₀' ∧ spacePart y ∈ Metric.ball 0 δ₀'}
+      let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀') δ₀' ∧ (splitChart y).2 ∈ Metric.ball 0 δ₀'}
       ContDiffOn ℝ ∞ v box ∧
       (∀ y ∈ box, ∀ k : Fin 4,
         ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet (fun z => v z k) _pd_y b)) y a =
           ∑ a : Fin 4, B y a * chartJet (fun z => v z k) y a) ∧
       (∀ x ∈ Metric.ball 0 δ₀',
-        v (pack4 (-ε) x) = pack4 (-ε) x + w₀ x ∧
-        ∀ k : Fin 4, chartJet (fun z => v z k) (pack4 (-ε) x) 0 =
+        v (splitChart.symm ((-ε), x)) = splitChart.symm ((-ε), x) + w₀ x ∧
+        ∀ k : Fin 4, chartJet (fun z => v z k) (splitChart.symm ((-ε), x)) 0 =
           (if k = 0 then 1 else 0) + w₁ x k) ∧
       (∀ y ∈ box, ‖fderiv ℝ v y - ContinuousLinearMap.id ℝ Vec4‖ ≤ η) := by
   let U₀ : Set Vec4 := Metric.ball 0 rU
@@ -527,10 +527,10 @@ private theorem perturbed_solution_shift
   let r₀ : ℝ := min (τ / 3) (rU / 2)
   let T : ℝ := min (τ / 8) (rU / 8)
   have hbig (t : ℝ) (ht : t ∈ Icc (-T) T) (x : Vec3) (hx : ∀ j : Fin 3, x j ∈ Icc (-R) R) :
-      pack4 t x ∈ dom := by
+      splitChart.symm (t, x) ∈ dom := by
     rw [hdom_eq]
-    have hsp : spacePart (pack4 t x) = x := by ext i; simp [spacePart, pack4]
-    have ht0 : (pack4 t x) 0 = t := by simp [pack4]
+    have hsp : (splitChart (splitChart.symm (t, x))).2 = x := by rw [splitChart.apply_symm_apply]
+    have ht0 : (splitChart.symm (t, x)) 0 = t := by rw [← WaveEvolution.split_time, splitChart.apply_symm_apply]
     rw [ht0, hsp]
     have hTτ : T ≤ τ / 8 := min_le_left _ _
     refine ⟨⟨by linarith [ht.1, hTτ], by linarith [ht.2, hTτ]⟩, ?_⟩
@@ -543,26 +543,26 @@ private theorem perturbed_solution_shift
     have hRτ : R ≤ τ / 2 := min_le_left _ _
     nlinarith [norm_nonneg x, hR_pos, hRτ]
   have hinit_z (x : Vec3) (hx : (∑ i : Fin 3, (x i) ^ 2) ≤ r₀ ^ 2) :
-      w (pack4 0 x) (Fin.last 4) = ε ∧
-      chartJet (fun y => w y (Fin.last 4)) (pack4 0 x) 0 = 0 := by
+      w (splitChart.symm (0, x)) (Fin.last 4) = ε ∧
+      chartJet (fun y => w y (Fin.last 4)) (splitChart.symm (0, x)) 0 = 0 := by
     have hr0τ : r₀ ≤ τ / 3 := min_le_left _ _
     have hr0r : r₀ ≤ rU / 2 := min_le_right _ _
     have hr0_pos : 0 < r₀ := lt_min (by linarith) (by linarith)
     have hx_norm : ‖x‖ ≤ r₀ := by rw [← norm_sq_vec3] at hx; nlinarith [norm_nonneg x]
     have hxB : x ∈ Metric.ball (0 : Vec3) (min τ rU) := by
       rw [Metric.mem_ball, dist_zero_right]; exact lt_min (by linarith) (by linarith)
-    have hpk : pack4 0 x = initialSlice x := by ext a; cases a using Fin.cases <;> simp [pack4, initialSlice]
+    have hpk : splitChart.symm (0, x) = initialSlice x := by apply splitChart.injective; rw [splitChart.apply_symm_apply, WaveEvolution.split_initial]
     have hmem0 : initialSlice x ∈ dom := by
       rw [hdom_eq]
       have h0 : initialSlice x 0 = 0 := by simp [initialSlice]
-      have hsp : spacePart (initialSlice x) = x := by ext i; simp [spacePart, initialSlice]
+      have hsp : (splitChart (initialSlice x)).2 = x := by rw [WaveEvolution.split_initial]
       rw [h0, hsp]; exact ⟨⟨by linarith, hτ_pos⟩, by rw [Metric.mem_ball, dist_zero_right]; linarith⟩
     obtain ⟨h0, h1⟩ := hinit x hxB
     rw [hpk]
     refine ⟨?_, ?_⟩
     · have h0k := congrFun (congrArg WithLp.ofLp h0) (Fin.last 4)
       refine h0k.trans ?_
-      change (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (pack4 0 x).ofLp ε)) (Fin.last 4) +
+      change (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (splitChart.symm (0, x)).ofLp ε)) (Fin.last 4) +
         pad4to5 (w₀ x) (Fin.last 4) = ε
       rw [pad4to5_last, add_zero]; exact toLp_snoc_last _ _
     · have h1k := congrFun (congrArg WithLp.ofLp h1) (Fin.last 4)
@@ -595,7 +595,7 @@ private theorem perturbed_solution_shift
     hw_sm hW (fun a b => (hg_sm a b).mono fun y hy => (hrU_sub y hy).1)
     (fun y hy => hg_sym _ (hrU_sub y hy).1) (fun y hy => (hrU_sub y hy).2)
     hpde hinit_z
-  let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀') δ₀' ∧ spacePart y ∈ Metric.ball 0 δ₀'}
+  let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀') δ₀' ∧ (splitChart y).2 ∈ Metric.ball 0 δ₀'}
   have oBox : IsOpen box :=
     (isOpen_Ioo.preimage (EuclideanSpace.proj (0 : Fin 4)).continuous).inter
       (Metric.isOpen_ball.preimage
@@ -606,19 +606,21 @@ private theorem perturbed_solution_shift
   have hmap_dom : MapsTo shiftMap box dom := fun y hy => by
     rw [hdom_eq]
     have h0 : shiftMap y 0 = y 0 + ε := by simp [shiftMap, timeShift, EuclideanSpace.single]
-    have hsp : spacePart (shiftMap y) = spacePart y := by
-      ext i; simp [shiftMap, timeShift, spacePart, EuclideanSpace.single, Fin.succ_ne_zero]
+    have hsp : (splitChart (shiftMap y)).2 = (splitChart y).2 := by
+      ext i; simp [shiftMap, timeShift, WaveEvolution.split_space, EuclideanSpace.single]
     rw [h0, hsp]
     refine ⟨⟨by linarith [hy.1.1], by linarith [hy.1.2]⟩,
       Metric.ball_subset_ball (by linarith) hy.2⟩
   have hz_box (y : Vec4) (hy : y ∈ box) : w (shiftMap y) (Fin.last 4) = ε := by
-    have hsh_eq : shiftMap y = pack4 (y 0 + ε) (spacePart y) := by
-      ext a; cases a using Fin.cases <;> simp [shiftMap, timeShift, pack4, spacePart, EuclideanSpace.single]
+    have hsh_eq : shiftMap y = splitChart.symm ((y 0 + ε), (splitChart y).2) := by
+      apply splitChart.injective; rw [splitChart.apply_symm_apply]
+      exact Prod.ext (by simp [shiftMap, timeShift, WaveEvolution.split_time, EuclideanSpace.single])
+        (by ext i; simp [shiftMap, timeShift, WaveEvolution.split_space, EuclideanSpace.single])
     rw [hsh_eq]
-    have hnorm : (∑ i : Fin 3, (spacePart y i) ^ 2) < δ₀' ^ 2 := by
+    have hnorm : (∑ i : Fin 3, ((splitChart y).2 i) ^ 2) < δ₀' ^ 2 := by
       rw [← norm_sq_vec3]
-      have hsp : ‖spacePart y‖ < δ₀' := by simpa [Metric.mem_ball, dist_zero_right] using hy.2
-      nlinarith [norm_nonneg (spacePart y)]
+      have hsp : ‖(splitChart y).2‖ < δ₀' := by simpa [Metric.mem_ball, dist_zero_right] using hy.2
+      nlinarith [norm_nonneg ((splitChart y).2)]
     have hTτ : T ≤ τ / 8 := min_le_left _ _
     have hTrU : T ≤ rU / 8 := min_le_right _ _
     have hδ_lt_r0 : δ₀' < r₀ - 2 * T := by
@@ -633,8 +635,8 @@ private theorem perturbed_solution_shift
       have : δ₀' + ε ≤ T := le_min hT_le (by linarith)
       linarith
     by_cases hs : 0 ≤ y 0 + ε
-    · exact hpos_z (y 0 + ε) ⟨hs, ht_hi⟩ (spacePart y) (by nlinarith)
-    · exact hneg_z (y 0 + ε) ⟨ht_lo, le_of_not_ge hs⟩ (spacePart y) (by nlinarith)
+    · exact hpos_z (y 0 + ε) ⟨hs, ht_hi⟩ ((splitChart y).2) (by nlinarith)
+    · exact hneg_z (y 0 + ε) ⟨ht_lo, le_of_not_ge hs⟩ ((splitChart y).2) (by nlinarith)
   have hw_comp_sm (k : Fin 4) : ContDiffOn ℝ ∞ (fun z => w (shiftMap z) k.castSucc) box :=
     ((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).contDiff.comp_contDiffOn
       hw_sm).comp hshift_sm.contDiffOn hmap_dom
@@ -662,37 +664,49 @@ private theorem perturbed_solution_shift
     simp_rw [hd2, hd1]; exact hraw
   · intro x hx
     have hxB : x ∈ Metric.ball (0 : Vec3) (min τ rU) := Metric.ball_subset_ball (le_min (by linarith) (by linarith)) hx
-    have hsh : shiftMap (pack4 (-ε) x) = initialSlice x := by
-      ext a; cases a using Fin.cases <;> simp [shiftMap, timeShift, pack4, initialSlice, EuclideanSpace.single]
+    have hsh : shiftMap (splitChart.symm ((-ε), x)) = initialSlice x := by
+      apply splitChart.injective; rw [WaveEvolution.split_initial]
+      exact Prod.ext (by rw [WaveEvolution.split_time]; simp [shiftMap, timeShift, EuclideanSpace.single]; rw [← WaveEvolution.split_time, splitChart.apply_symm_apply]; ring)
+        (by ext i; rw [WaveEvolution.split_space]; simp [shiftMap, timeShift, EuclideanSpace.single]; rw [← WaveEvolution.split_space, splitChart.apply_symm_apply])
     obtain ⟨h0, h1⟩ := hinit x hxB
     refine ⟨?_, ?_⟩
     · ext k
       have hk := congrFun (congrArg WithLp.ofLp h0) k.castSucc
-      have hpk : (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (pack4 0 x).ofLp ε)) k.castSucc +
-          pad4to5 (w₀ x) k.castSucc = pack4 0 x k + w₀ x k := by
+      have hpk : (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (splitChart.symm (0, x)).ofLp ε)) k.castSucc +
+          pad4to5 (w₀ x) k.castSucc = splitChart.symm (0, x) k + w₀ x k := by
         rw [toLp_snoc_cast, pad4to5_cast]
-      change u (shiftMap (pack4 (-ε) x)) k - (ε • EuclideanSpace.single 0 1) k = pack4 (-ε) x k + w₀ x k
+      change u (shiftMap (splitChart.symm ((-ε), x))) k - (ε • EuclideanSpace.single 0 1) k = splitChart.symm ((-ε), x) k + w₀ x k
       rw [hsh, hu_eq]; change w (initialSlice x) k.castSucc - _ = _
       rw [hk.trans hpk]
-      cases k using Fin.cases <;> (simp [pack4, EuclideanSpace.single]; try ring)
+      cases k using Fin.cases with
+      | zero =>
+        have h0' : (splitChart.symm (0, x)) 0 = 0 := by rw [← WaveEvolution.split_time, splitChart.apply_symm_apply]
+        have hε' : (splitChart.symm ((-ε), x)) 0 = -ε := by rw [← WaveEvolution.split_time, splitChart.apply_symm_apply]
+        simp [h0', hε', EuclideanSpace.single]; ring
+      | succ i =>
+        have h0' : (splitChart.symm (0, x)) i.succ = x i := by rw [← WaveEvolution.split_space, splitChart.apply_symm_apply]
+        have hε' : (splitChart.symm ((-ε), x)) i.succ = x i := by rw [← WaveEvolution.split_space, splitChart.apply_symm_apply]
+        simp [h0', hε', EuclideanSpace.single]
     · intro k
-      have hmem : pack4 (-ε) x ∈ box :=
-        ⟨⟨by simp [pack4]; linarith, by simp [pack4]; linarith⟩, by simpa [spacePart, pack4] using hx⟩
-      have hdw : DifferentiableAt ℝ (fun z => w z k.castSucc) (shiftMap (pack4 (-ε) x)) :=
+      have hmem : splitChart.symm ((-ε), x) ∈ box :=
+        ⟨⟨by rw [← WaveEvolution.split_time, splitChart.apply_symm_apply]; linarith,
+          by rw [← WaveEvolution.split_time, splitChart.apply_symm_apply]; linarith⟩,
+         by rw [splitChart.apply_symm_apply]; exact hx⟩
+      have hdw : DifferentiableAt ℝ (fun z => w z k.castSucc) (shiftMap (splitChart.symm ((-ε), x))) :=
         (((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).contDiff.comp_contDiffOn
           hw_sm).contDiffAt (oDom.mem_nhds (hmap_dom hmem))).differentiableAt (by simp)
-      have htr : HasFDerivAt shiftMap (ContinuousLinearMap.id ℝ Vec4) (pack4 (-ε) x) := by
+      have htr : HasFDerivAt shiftMap (ContinuousLinearMap.id ℝ Vec4) (splitChart.symm ((-ε), x)) := by
         have : shiftMap = fun r => r + ε • EuclideanSpace.single 0 1 := by ext r a; simp [shiftMap, timeShift]
         rw [this]; exact (hasFDerivAt_id _).add_const _
       let wk : Vec4 → ℝ := fun z => w z k.castSucc
       let ck : ℝ := (ε • EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) k
       have hvk : (fun z => v z k) = fun z => wk (shiftMap z) - ck := by funext z; simp [v, hu_eq, wk, ck]
       have hcomp_fd : HasFDerivAt (fun r => wk (shiftMap r))
-          ((fderiv ℝ wk (shiftMap (pack4 (-ε) x))).comp (ContinuousLinearMap.id ℝ Vec4)) (pack4 (-ε) x) :=
-        HasFDerivAt.comp (g := wk) (pack4 (-ε) x) hdw.hasFDerivAt htr
-      have hd_eq : chartJet (fun z => v z k) (pack4 (-ε) x) 0 =
+          ((fderiv ℝ wk (shiftMap (splitChart.symm ((-ε), x)))).comp (ContinuousLinearMap.id ℝ Vec4)) (splitChart.symm ((-ε), x)) :=
+        HasFDerivAt.comp (g := wk) (splitChart.symm ((-ε), x)) hdw.hasFDerivAt htr
+      have hd_eq : chartJet (fun z => v z k) (splitChart.symm ((-ε), x)) 0 =
           chartJet w (initialSlice x) 0 k.castSucc := by
-        change fderiv ℝ (fun z => v z k) (pack4 (-ε) x) (EuclideanSpace.single 0 1) = _
+        change fderiv ℝ (fun z => v z k) (splitChart.symm ((-ε), x)) (EuclideanSpace.single 0 1) = _
         rw [hvk, (hcomp_fd.sub_const ck).fderiv, hsh]
         have hdw' := (hw_sm.contDiffAt (oDom.mem_nhds (by simpa [hsh] using hmap_dom hmem))).differentiableAt (by simp)
         have hd := ((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).hasFDerivAt.comp
@@ -708,9 +722,9 @@ private theorem perturbed_solution_shift
     have h0_mem : shiftMap y 0 ∈ Icc (-δ₀') (δ₀' + ε) := by
       have h0 : shiftMap y 0 = y 0 + ε := by simp [shiftMap, timeShift, EuclideanSpace.single]
       rw [h0]; exact ⟨by linarith [hy.1.1], by linarith [hy.1.2]⟩
-    have hsp_mem : spacePart (shiftMap y) ∈ Metric.closedBall (0 : Vec3) δ₀' := by
-      have hsp : spacePart (shiftMap y) = spacePart y := by
-        ext i; simp [shiftMap, timeShift, spacePart, EuclideanSpace.single, Fin.succ_ne_zero]
+    have hsp_mem : (splitChart (shiftMap y)).2 ∈ Metric.closedBall (0 : Vec3) δ₀' := by
+      have hsp : (splitChart (shiftMap y)).2 = (splitChart y).2 := by
+        ext i; simp [shiftMap, timeShift, WaveEvolution.split_space, EuclideanSpace.single]
       rw [hsp]; exact Metric.ball_subset_closedBall hy.2
     have htr : HasFDerivAt shiftMap (ContinuousLinearMap.id ℝ Vec4) y := by
       have : shiftMap = fun r => r + ε • EuclideanSpace.single 0 1 := by ext r a; simp [shiftMap, timeShift]
@@ -752,14 +766,14 @@ theorem exists_harmonic_coords_with_perturbed_data
       ∀ (w₀ w₁ : Vec3 → Vec4), ContDiff ℝ ∞ w₀ → ContDiff ℝ ∞ w₁ →
         (∀ r ≤ N, ∀ x : Vec3, ‖iteratedFDeriv ℝ r w₀ x‖ ≤ μ ∧ ‖iteratedFDeriv ℝ r w₁ x‖ ≤ μ) →
       ∃ u : Vec4 → Vec4,
-        let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀) δ₀ ∧ spacePart y ∈ Metric.ball 0 δ₀}
+        let box := {y : Vec4 | y 0 ∈ Ioo (-ε - δ₀) δ₀ ∧ (splitChart y).2 ∈ Metric.ball 0 δ₀}
         ContDiffOn ℝ ∞ u box ∧
         (∀ y ∈ box, ∀ k : Fin 4,
           ∑ a : Fin 4, ∑ b : Fin 4, gInv y a b * chartJet ((fun _pd_y => chartJet (fun z => u z k) _pd_y b)) y a =
             ∑ a : Fin 4, B y a * chartJet (fun z => u z k) y a) ∧
         (∀ x ∈ Metric.ball 0 δ₀,
-          u (pack4 (-ε) x) = pack4 (-ε) x + w₀ x ∧
-          ∀ k : Fin 4, chartJet (fun z => u z k) (pack4 (-ε) x) 0 =
+          u (splitChart.symm ((-ε), x)) = splitChart.symm ((-ε), x) + w₀ x ∧
+          ∀ k : Fin 4, chartJet (fun z => u z k) (splitChart.symm ((-ε), x)) 0 =
             (if k = 0 then 1 else 0) + w₁ x k) ∧
         (∀ y ∈ box, ‖fderiv ℝ u y - ContinuousLinearMap.id ℝ Vec4‖ ≤ η) := by
   classical
@@ -779,13 +793,13 @@ theorem exists_harmonic_coords_with_perturbed_data
   have oW : IsOpen W := Metric.isOpen_ball.preimage (timeShift_contDiff.continuous.comp
     (continuous_fst.prodMk ((EuclideanSpace.proj (Fin.last 4)).continuous.comp continuous_snd)))
   let Ω : Set Vec3 := Metric.ball 0 rU
-  let b₀ : Vec3 → Vec4 := fun x => pack4 0 x
+  let b₀ : Vec3 → Vec4 := fun x => splitChart.symm (0, x)
   let b₁ : Vec3 → Vec4 := fun _ => EuclideanSpace.single (0 : Fin 4) (1 : ℝ)
   let pad0 (c : ℝ) (w₀ : Vec3 → Vec4) (x : Vec3) : EuclideanSpace ℝ (Fin 5) :=
     WithLp.toLp 2 (Fin.snoc (b₀ x).ofLp c) + pad4to5 (w₀ x)
   let pad1 (w₁ : Vec3 → Vec4) (x : Vec3) : EuclideanSpace ℝ (Fin 5) :=
     WithLp.toLp 2 (Fin.snoc (b₁ x).ofLp 0) + pad4to5 (w₁ x)
-  have hb₀_sm : ContDiff ℝ ∞ b₀ := pack4_contDiff.comp (contDiff_const.prodMk contDiff_id)
+  have hb₀_sm : ContDiff ℝ ∞ b₀ := splitChart.symm.contDiff.comp (contDiff_const.prodMk contDiff_id)
   have hpad0_sm (c : ℝ) {w₀ : Vec3 → Vec4} (hw : ContDiff ℝ ∞ w₀) : ContDiff ℝ ∞ (pad0 c w₀) :=
     ((WithLp.linearEquiv 2 ℝ (Fin 5 → ℝ)).symm.toContinuousLinearMap.contDiff.comp
       (contDiff_pi.2 fun j => by
@@ -905,10 +919,10 @@ theorem exists_harmonic_coords_with_perturbed_data
         exact (congrArg (fun L => L (EuclideanSpace.single 0 1)) hd).trans hk
       simpa [pad1, pad4to5, b₁, EuclideanSpace.single, Pi.single_apply] using hk'
     | succ i =>
-      have hev : (fun x : Vec3 => u_of 0 (fun _ => 0) (fun _ => 0) (pack4 0 x)) =ᶠ[𝓝 (0 : Vec3)]
-          fun x => pack4 0 x :=
+      have hev : (fun x : Vec3 => u_of 0 (fun _ => 0) (fun _ => 0) (splitChart.symm (0, x))) =ᶠ[𝓝 (0 : Vec3)]
+          fun x => splitChart.symm (0, x) :=
         Filter.mem_of_superset (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self (lt_min c.positive hrU_pos))) fun x hx => by
-          have hpk : pack4 0 x = initialSlice x := by ext b; cases b using Fin.cases <;> simp [pack4, initialSlice]
+          have hpk : splitChart.symm (0, x) = initialSlice x := by apply splitChart.injective; rw [splitChart.apply_symm_apply, WaveEvolution.split_initial]
           have hmem_x : initialSlice x ∈ c.domain := by
             change splitChart (initialSlice x) ∈ Ioo (-c.τ) c.τ ×ˢ Metric.ball 0 c.τ
             rw [WaveEvolution.split_initial]
@@ -916,23 +930,23 @@ theorem exists_harmonic_coords_with_perturbed_data
           have h0 := (hsol_0.2.2.2 x (Metric.ball_subset_ball (min_le_right _ _) hx) hmem_x).1
           ext k
           have hk := congrFun (congrArg WithLp.ofLp h0) k.castSucc
-          have hpk_eq : pad0 0 (fun _ => 0) x k.castSucc = pack4 0 x k := by
-            change (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₀ x).ofLp 0)) k.castSucc + pad4to5 0 k.castSucc = pack4 0 x k
-            rw [pad4to5_cast, toLp_snoc_cast]; exact add_zero (pack4 0 x k)
-          change u_of 0 (fun _ => 0) (fun _ => 0) (pack4 0 x) k = pack4 0 x k
-          rw [hpk]; exact hk.trans hpk_eq
+          have hpk_eq : pad0 0 (fun _ => 0) x k.castSucc = splitChart.symm (0, x) k := by
+            change (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₀ x).ofLp 0)) k.castSucc + pad4to5 0 k.castSucc = splitChart.symm (0, x) k
+            rw [pad4to5_cast, toLp_snoc_cast]; exact add_zero (splitChart.symm (0, x) k)
+          change u_of 0 (fun _ => 0) (fun _ => 0) (splitChart.symm (0, x)) k = splitChart.symm (0, x) k
+          rw [hpk]; exact hk.trans (hpk_eq.trans (congrFun (congrArg WithLp.ofLp hpk) k))
       let Lin : Vec3 →L[ℝ] Vec4 :=
-        { toFun := fun x => pack4 0 x
-          map_add' := fun x y => by ext b; cases b using Fin.cases <;> simp [pack4]
-          map_smul' := fun r x => by ext b; cases b using Fin.cases <;> simp [pack4]
-          cont := (pack4_contDiff.comp (contDiff_const.prodMk contDiff_id)).continuous }
-      have hL0 : Lin 0 = 0 := by ext b; cases b using Fin.cases <;> simp [Lin, pack4]
+        { toFun := fun x => splitChart.symm (0, x)
+          map_add' := fun x y => by apply splitChart.injective; simp only [map_add, splitChart.apply_symm_apply, Prod.mk_add_mk, add_zero]
+          map_smul' := fun r x => by apply splitChart.injective; simp only [map_smul, splitChart.apply_symm_apply, RingHom.id_apply, Prod.smul_mk, smul_zero]
+          cont := splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id) }
+      have hL0 : Lin 0 = 0 := by apply splitChart.injective; simp [Lin]
       have hcomp := ((hL0.symm ▸ hdiff.hasFDerivAt).comp (0 : Vec3) Lin.hasFDerivAt).fderiv
       have hLin_s : Lin (EuclideanSpace.single i 1) = EuclideanSpace.single i.succ (1 : ℝ) := by
-        ext b; cases b using Fin.cases with
-        | zero => simp [Lin, pack4, EuclideanSpace.single]
-        | succ j => simp [Lin, pack4, EuclideanSpace.single, Pi.single_apply, Fin.succ_inj]
-      have hlhs : fderiv ℝ (fun x : Vec3 => u_of 0 (fun _ => 0) (fun _ => 0) (pack4 0 x)) 0
+        apply splitChart.injective
+        simp only [Lin, ContinuousLinearMap.coe_mk', LinearMap.coe_mk, AddHom.coe_mk, splitChart.apply_symm_apply]
+        exact Prod.ext (by simp [EuclideanSpace.single]) (by ext j; simp [EuclideanSpace.single])
+      have hlhs : fderiv ℝ (fun x : Vec3 => u_of 0 (fun _ => 0) (fun _ => 0) (splitChart.symm (0, x))) 0
           (EuclideanSpace.single i 1) = EuclideanSpace.single i.succ (1 : ℝ) := by
         rw [hev.fderiv_eq]; change fderiv ℝ Lin 0 _ = _; rw [Lin.hasFDerivAt.fderiv]; exact hLin_s
       have hrhs := congrArg (fun L => L (EuclideanSpace.single i 1)) hcomp
@@ -955,20 +969,22 @@ theorem exists_harmonic_coords_with_perturbed_data
   let δ₁ : ℝ := min δ₀ (rK / 4)
   have hT'_pos : 0 < T' := lt_min (lt_min (by linarith [c.positive]) (by linarith [hrU_pos])) (by positivity)
   have hδ₁_pos : 0 < δ₁ := lt_min hδ₀_pos (by positivity)
-  let K' : Set Vec4 := {y : Vec4 | y 0 ∈ Icc (-T') T' ∧ spacePart y ∈ Metric.closedBall 0 δ₁}
+  let K' : Set Vec4 := {y : Vec4 | y 0 ∈ Icc (-T') T' ∧ (splitChart y).2 ∈ Metric.closedBall 0 δ₁}
   have hK'_cpt : IsCompact K' := by
-    have heq : K' = (fun p : ℝ × Vec3 => pack4 p.1 p.2) '' (Icc (-T') T' ×ˢ Metric.closedBall 0 δ₁) := by
+    have heq : K' = (fun p : ℝ × Vec3 => splitChart.symm (p.1, p.2)) '' (Icc (-T') T' ×ˢ Metric.closedBall 0 δ₁) := by
       ext y; constructor
-      · intro hy; exact ⟨(y 0, spacePart y), ⟨hy.1, hy.2⟩, pack4_spacePart y⟩
+      · intro hy; refine ⟨(y 0, (splitChart y).2), ⟨hy.1, hy.2⟩, ?_⟩
+        rw [← WaveEvolution.split_time y]; exact splitChart.symm_apply_apply y
       · rintro ⟨⟨t, x⟩, ⟨ht, hx⟩, rfl⟩
-        exact ⟨by simpa [pack4] using ht, by simpa [spacePart, pack4] using hx⟩
-    rw [heq]; exact (isCompact_Icc.prod (isCompact_closedBall 0 δ₁)).image pack4_contDiff.continuous
+        exact ⟨by rw [← WaveEvolution.split_time, splitChart.apply_symm_apply]; exact ht,
+               by rw [splitChart.apply_symm_apply]; exact hx⟩
+    rw [heq]; exact (isCompact_Icc.prod (isCompact_closedBall 0 δ₁)).image splitChart.symm.continuous
   have hK'_dom : K' ⊆ c.domain := fun y hy => by
     change splitChart y ∈ Ioo (-c.τ) c.τ ×ˢ Metric.ball 0 c.τ
-    have hsp : splitChart y = (y 0, spacePart y) := by
+    have hsp : splitChart y = (y 0, (splitChart y).2) := by
       apply Prod.ext
       · simp [WaveEvolution.split_time]
-      · ext i; simp [WaveEvolution.split_space, spacePart]
+      · rfl
     rw [hsp]
     have h1 : T' ≤ T := min_le_left _ _
     have hTτ : T ≤ c.τ / 8 := min_le_left _ _
@@ -982,14 +998,14 @@ theorem exists_harmonic_coords_with_perturbed_data
     rw [Metric.mem_ball, dist_zero_right]
     have hsq : ‖y‖ ^ 2 < rK ^ 2 := by
       have hy0 : |y 0| ≤ T' := abs_le.2 hy.1
-      have hs : ‖spacePart y‖ ≤ δ₁ := by simpa [Metric.mem_closedBall, dist_zero_right] using hy.2
+      have hs : ‖(splitChart y).2‖ ≤ δ₁ := by simpa [Metric.mem_closedBall, dist_zero_right] using hy.2
       have hTle : T' ≤ rK / 4 := min_le_right _ _
       have hδle : δ₁ ≤ rK / 4 := min_le_right _ _
-      have hnorm : ‖y‖ ^ 2 = (y 0) ^ 2 + ‖spacePart y‖ ^ 2 := by
+      have hnorm : ‖y‖ ^ 2 = (y 0) ^ 2 + ‖(splitChart y).2‖ ^ 2 := by
         rw [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _),
             Fin.sum_univ_succ, norm_sq_vec3]
-        simp [Real.norm_eq_abs, sq_abs, spacePart]
-      rw [hnorm]; nlinarith [sq_abs (y 0), abs_nonneg (y 0), norm_nonneg (spacePart y)]
+        simp [Real.norm_eq_abs, sq_abs, WaveEvolution.split_space]
+      rw [hnorm]; nlinarith [sq_abs (y 0), abs_nonneg (y 0), norm_nonneg ((splitChart y).2)]
     nlinarith [norm_nonneg y]
   -- Pick `ε₁ > 0` so `(pad0 ε 0, pad1 0)` is strictly inside the JetClose ball and `‖fderiv - fderiv₀‖ ≤ η/4` on `K'`.
   obtain ⟨_, ε_j, hαj_pos, hεj_pos, hεj⟩ := jetClose_pad_small (k := 5) c.raw.compact Metric.isOpen_ball c.raw.subset_domain

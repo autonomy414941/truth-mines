@@ -8,7 +8,9 @@ Hyperbolic Development Theorem** (1969) in Lean 4 on top of
 > uniqueness) and `choquet_bruhat_geroch_mghd_extends` (universal extension property,
 > Sbierski Theorem 2.8) in `TruthMines.VacuumTrappedSurfaces.MaximalVacuumDevelopment`,
 > which discharge the `HarmonicVacuumWaveSystem` and `CommonSubdev` hypotheses of
-> `mghd_unique` directly from the existing 4D vacuum PDE infrastructure.
+> `mghd_unique` directly from the existing 4D vacuum PDE infrastructure (placed
+> outside `TruthMines/Core/` because those PDE modules live in
+> `TruthMines/BlackHoleUniqueness/` and `TruthMines/VacuumTrappedSurfaces/`).
 
 ## Headline Results
 

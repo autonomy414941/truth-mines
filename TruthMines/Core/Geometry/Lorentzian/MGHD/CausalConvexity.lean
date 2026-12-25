@@ -43,20 +43,6 @@ namespace TruthMines.Core.Geometry.Lorentzian.MGHD
 
 noncomputable section
 
-private theorem csInf_mem_closure' {s : Set ℝ} (hne : s.Nonempty) (hbb : BddBelow s) :
-    sInf s ∈ closure s := by
-  rw [Metric.mem_closure_iff]
-  intro ε hε
-  obtain ⟨x, hx, hlt⟩ := exists_lt_of_csInf_lt hne (by linarith : sInf s < sInf s + ε)
-  exact ⟨x, hx, by rw [Real.dist_eq, abs_of_nonpos (by linarith [csInf_le hbb hx])]; linarith⟩
-
-private theorem csSup_mem_closure' {s : Set ℝ} (hne : s.Nonempty) (hba : BddAbove s) :
-    sSup s ∈ closure s := by
-  rw [Metric.mem_closure_iff]
-  intro ε hε
-  obtain ⟨x, hx, hlt⟩ := exists_lt_of_lt_csSup hne (by linarith : sSup s - ε < sSup s)
-  exact ⟨x, hx, by rw [Real.dist_eq, abs_of_nonneg (by linarith [le_csSup hba hx])]; linarith⟩
-
 variable {E M : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [CompleteSpace E] [FiniteDimensional ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
@@ -602,7 +588,7 @@ theorem timelike_maximalGeodesic_component_endpointFree
   · by_cases hbb : BddBelow J
     · intro hlim
       let a := sInf J
-      have ha_cl : a ∈ closure J := csInf_mem_closure' hJne hbb
+      have ha_cl : a ∈ closure J := csInf_mem_closure hJne hbb
       have ha_cl₀ : a ∈ closure J₀ := closure_mono hJsub₀ ha_cl
       have ha_notJ : a ∉ J := fun haJ => by
         obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oJ a haJ
@@ -650,7 +636,7 @@ theorem timelike_maximalGeodesic_component_endpointFree
   · by_cases hba : BddAbove J
     · intro hlim
       let b := sSup J
-      have hb_cl : b ∈ closure J := csSup_mem_closure' hJne hba
+      have hb_cl : b ∈ closure J := csSup_mem_closure hJne hba
       have hb_cl₀ : b ∈ closure J₀ := closure_mono hJsub₀ hb_cl
       have hb_notJ : b ∉ J := fun hbJ => by
         obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oJ b hbJ
