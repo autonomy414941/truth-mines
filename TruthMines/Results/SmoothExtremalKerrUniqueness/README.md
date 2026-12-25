@@ -1,8 +1,9 @@
 # Global Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum Black Holes under `NT`
 
-Work-in-progress formalization of global smooth (`C^∞`, without real analyticity) uniqueness of
-4D asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) rotating degenerate (`κ = 0`)
-black hole exteriors under orthogonal nontrapping (`NT`), building directly on
+Lean 4 formalization (`Statement.lean`, `Solution.lean`) of global smooth (`C^∞`, without real
+analyticity) uniqueness of 4D asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`)
+rotating degenerate (`κ = 0`) black hole exteriors under orthogonal nontrapping (`NT`) and a
+two-sided smooth `2π`-periodic Killing collar, building directly on
 `TruthMines.DegenerateErgoregionKillingExtension`,
 `TruthMines.Core.Geometry.Lorentzian.Ernst`, and
 `TruthMines.Core.Geometry.Lorentzian.KillingTransport`.
