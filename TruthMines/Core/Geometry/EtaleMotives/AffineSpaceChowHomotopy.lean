@@ -67,10 +67,10 @@ private theorem reflects_congr {i j : T ⟶ X} [LocallyOfFiniteType i] [QuasiCom
   subst j; subst q; exact h
 
 theorem chowAffinePull_injective (n : Type u) [Finite n] (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s]
-    (hX : HasFiniteAffineNeighborhoods X) (p : ℤ) :
+    [IsSeparated s] (p : ℤ) :
     letI := noetherian_affineSpace n X
     Function.Injective (chowAffinePull n s p) := by
-  haveI := noetherian_affineSpace n X
+  have := noetherian_affineSpace n X
   apply (reflects_iff _ s (affineBundle_pureDimension n X)).mp _ p
   let Q (m : Type u) := ∀ [Finite m], letI := noetherian_affineSpace m X
     ReflectsRelations (𝔸(m; X) ↘ X) s (Nat.card m)
@@ -78,24 +78,24 @@ theorem chowAffinePull_injective (n : Type u) [Finite n] (s : X ⟶ Spec (.of K)
   apply Finite.induction_empty_option (P := Q)
   · intro a b e H hb
     have : Finite a := Finite.of_equiv b e.symm
-    haveI := noetherian_affineSpace a X
-    haveI := noetherian_affineSpace b X
+    have := noetherian_affineSpace a X
+    have := noetherian_affineSpace b X
     let E := affineReindexIso X a e
     have h := reflects_comp E.hom (𝔸(a; X) ↘ X) s (affineBundle_pureDimension a X)
       (reflects_iso E _) (H : ReflectsRelations _ s _)
     exact reflects_congr (i := E.hom ≫ (𝔸(a; X) ↘ X)) s (AffineSpace.reindex_over _ _) (by simpa using Nat.card_congr e) h
   · intro hp
-    haveI := noetherian_affineSpace PEmpty.{u+1} X
+    have := noetherian_affineSpace PEmpty.{u+1} X
     exact reflects_congr s rfl (by simp) (reflects_iso (affineEmptyIso X PEmpty.{u+1}) s)
   · intro a ha H hO
-    haveI := noetherian_affineSpace a X
-    haveI := noetherian_affineSpace (Option a) X
+    have := noetherian_affineSpace a X
+    have := noetherian_affineSpace (Option a) X
     let A := 𝔸(a; X)
     let g := A ↘ X
     let j := 𝔸(PUnit.{u+1}; A) ↘ A
-    haveI := noetherian_affineSpace PUnit.{u+1} A
+    have := noetherian_affineSpace PUnit.{u+1} A
     have hj := (reflects_iff j (g ≫ s) (affineLine_pureOne _ A)).mpr
-      (chowAffineLinePull_injective _ (g ≫ s) (finiteAffineNeighborhoods_of_affineMap g hX))
+      (chowAffineLinePull_injective _ (g ≫ s))
     have h := reflects_comp j g s (affineBundle_pureDimension a X) hj (H : ReflectsRelations g s (Nat.card a))
     let e := affineOptionIso X a
     have hc := reflects_comp e.hom (j ≫ g) s
@@ -106,11 +106,11 @@ theorem chowAffinePull_injective (n : Type u) [Finite n] (s : X ⟶ Spec (.of K)
 /-- For any finite rank, flat pullback along the native projection of the
 trivial affine-space bundle is an integral isomorphism, in every degree. -/
 def chowAffineSpaceHomotopyEquiv (n : Type u) [Finite n] (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s]
-    (hX : HasFiniteAffineNeighborhoods X) (p : ℤ) :
+    [IsSeparated s] (p : ℤ) :
     letI := noetherian_affineSpace n X
     ChowGroup (.ofField s) p ≃+ ChowGroup (.ofField ((𝔸(n; X) ↘ X) ≫ s)) (p+Nat.card n) := by
-  haveI := noetherian_affineSpace n X
-  exact AddEquiv.ofBijective _ ⟨chowAffinePull_injective n s hX p,chowAffinePull_surjective n s p⟩
+  have := noetherian_affineSpace n X
+  exact AddEquiv.ofBijective _ ⟨chowAffinePull_injective n s p,chowAffinePull_surjective n s p⟩
 
 end TruthMines.Core.Geometry.EtaleMotives
 

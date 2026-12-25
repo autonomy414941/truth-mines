@@ -61,41 +61,50 @@ theorem originParameterIdeal_eq_maximal (b : Bool) :
   rw [origin_prime_chart,Ideal.map_span,Set.image_singleton] at h
   exact h
 
-theorem mark_coheight_one (b : Bool) : coheight (mark K b) = 1 := by
-  by_contra h
-  have hh := order_own_chart K b (affineOrigin K)
-  rw [(lineScheme K).ord_eq_zero_of_coheight_neq_one h] at hh
-  simp at hh
-
-theorem chartParam_stalk_order_one (b : Bool) :
-    Ring.ord ((lineScheme K).presheaf.stalk (mark K b))
-      ((lineScheme K).presheaf.germ _ (mark K b) (mark_in_chart K b) (chartParam K b)) = 1 := by
-  rw [Ring.ord,show Ideal.span {_} = maximalIdeal _ from originParameterIdeal_eq_maximal K b]
-  rw [Module.length_eq_one_iff,isSimpleModule_iff_isCoatom,← Ideal.isMaximal_def]
-  infer_instance
-
-def chartParamFunction (b : Bool) : (lineScheme K).functionField := by
-  letI : Nonempty (openOfChart K b) := ⟨⟨mark K b,mark_in_chart K b⟩⟩
-  exact (lineScheme K).germToFunctionField (openOfChart K b) (chartParam K b)
-
-theorem chartParamFunction_order_one (b : Bool) :
-    (lineScheme K).ord (chartParamFunction K b) (mark K b) = 1 := by
+/-- The coordinate section used in the parameter ideal gives exactly the
+existing projective-line rational coordinate, not a second normalization. -/
+theorem chartParam_genericGerm (b : Bool) :
+    letI : Nonempty (openOfChart K b) := ⟨⟨mark K b,mark_in_chart K b⟩⟩
+    (lineScheme K).germToFunctionField (openOfChart K b) (chartParam K b) = parameter K b := by
   let U := openOfChart K b
-  let P := mark K b
-  let T := (lineScheme K).presheaf.stalk P
-  let v : T := (lineScheme K).presheaf.germ U P (mark_in_chart K b) (chartParam K b)
-  let : Nonempty U := ⟨⟨P,mark_in_chart K b⟩⟩
-  have hv : v ≠ 0 := (map_ne_zero_iff _ (germ_injective_of_isIntegral _ P (mark_in_chart K b))).mpr (chartParam_ne_zero K b)
-  have hf : chartParamFunction K b ≠ 0 := (map_ne_zero_iff _ ((lineScheme K).germToFunctionField_injective U)).mpr (chartParam_ne_zero K b)
-  have h1 := mark_coheight_one K b
-  let : Ring.KrullDimLE 1 T := krullDimLE_of_coheight_le h1.le
-  apply ((lineScheme K).ord_eq_iff h1 hf).mpr
-  have he : chartParamFunction K b = algebraMap T (lineScheme K).functionField v :=
-    ((lineScheme K).algebraMap_germ_eq_germToFunctionField (x := P) (mark_in_chart K b) (chartParam K b)).symm
-  change Ring.ordFrac T (chartParamFunction K b) = WithZero.exp 1
-  rw [he,Ring.ordFrac_eq_ord _ hv]
-  have hv' : v ∈ nonZeroDivisors T := mem_nonZeroDivisors_of_ne_zero hv
-  simp [Ring.ordMonoidWithZeroHom,hv',show Ring.ord T v = 1 from chartParam_stalk_order_one K b]
-  rfl
+  let : Nonempty U := ⟨⟨mark K b,mark_in_chart K b⟩⟩
+  let E := openChartIso K b
+  let A := CommRingCat.of K[X]
+  let v := CommRingCat.ofHom (chartParamMap K b)
+  let j := chartMap K b
+  have hc : (Scheme.ΓSpecIso A).inv ≫ E.hom.appTop = v ≫ U.topIso.inv := by
+    change (Scheme.ΓSpecIso A).inv ≫ (openChartIso K b).hom.appTop = _
+    rw [openChartIso_param, Scheme.Hom.comp_appTop, Scheme.Opens.toSpecΓ_appTop]
+    simp only [A,v,U,Scheme.ΓSpecIso_naturality_assoc, Iso.inv_hom_id_assoc]
+  have hf : v ≫ U.topIso.inv ≫ E.inv.appTop = (Scheme.ΓSpecIso A).inv := by
+    rw [← Category.assoc, ← hc, Category.assoc, ← Scheme.Hom.comp_appTop, E.inv_hom_id]
+    simp [A,affineScheme]
+  have hU : (⊤ : U.toScheme.Opens) ≤ U.ι ⁻¹ᵁ U := fun x _ ↦ x.property
+  have hι : U.ι.appLE U ⊤ hU = U.topIso.inv := by
+    rw [Scheme.Opens.ι_appLE, Scheme.Opens.topIso_inv]
+    rfl
+  have hx : (⊤ : (affineScheme K).Opens) ≤ E.inv ⁻¹ᵁ ⊤ := by simp
+  have hi : E.inv.appLE ⊤ ⊤ hx = E.inv.appTop := by simp [Scheme.Hom.appLE]
+  have hj : (⊤ : (affineScheme K).Opens) ≤ j ⁻¹ᵁ U := fun x _ ↦ (E.inv x).property
+  have hr : j.appLE U ⊤ hj = U.topIso.inv ≫ E.inv.appTop := by
+    change (E.inv ≫ U.ι).appLE U ⊤ _ = _
+    have he := Scheme.Hom.appLE_comp_appLE E.inv U.ι U ⊤ ⊤ hU hx
+    rw [hι,hi] at he
+    exact he.symm
+  have hval : j.appLE U ⊤ hj (chartParam K b) = (Scheme.ΓSpecIso A).inv Polynomial.X := by
+    rw [hr]
+    exact congrArg (fun f : A ⟶ Γ(affineScheme K, ⊤) ↦ f Polynomial.X) hf
+  apply (openFunctionFieldIso j).hom.hom.injective
+  rw [restrict_parameter]
+  let : Nonempty (⊤ : (affineScheme K).Opens) := ⟨⟨affineOrigin K,trivial⟩⟩
+  let x := affineOrigin K
+  have hy : j x ∈ U := hj (x := x) trivial
+  have hv := (affineScheme K).presheaf.germ_res_apply (homOfLE hj) x trivial (j.app U (chartParam K b))
+  change functionFieldMapOfGeneric j (genericPoint_eq_of_isOpenImmersion j) ((lineScheme K).germToFunctionField U (chartParam K b)) = affineParameter K
+  rw [← (lineScheme K).algebraMap_germ_eq_germToFunctionField hy, functionFieldMapOfGeneric_algebraMap,
+    Scheme.Hom.germ_stalkMap_apply]
+  change (affineScheme K).presheaf.germ ⊤ x trivial (j.appLE U ⊤ hj (chartParam K b)) = _ at hv
+  rw [← hv,hval]
+  exact (affineScheme K).algebraMap_germ_eq_germToFunctionField (U := ⊤) (x := x) trivial _
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine

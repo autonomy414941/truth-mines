@@ -15,6 +15,7 @@ variable {K : Type u} [Field K] {X : Scheme.{u}}
 variable (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X]
 variable (n : Type u) [Unique n] [AlgebraicGeometry.IsNoetherian 𝔸(n; X)]
 
+omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian 𝔸(n; X)] in
 private theorem affineOver_degree (b : Bool) (z : 𝔸(n; X)) :
     (CycleDimensionFunction.ofField (overBase s)).dim (affineChartOver K n s (!b) z) =
       (CycleDimensionFunction.ofField ((𝔸(n; X) ↘ X) ≫ s)).dim z := by
@@ -66,7 +67,7 @@ def chowSplitMap (b : Bool) (k : ℤ) :
   map_add' a c := by simp only [Prod.fst_add,Prod.snd_add,map_add]; abel
 
 include n in
-theorem chowSplitMap_bijective (b : Bool) (hX : HasFiniteAffineNeighborhoods X) (k : ℤ) :
+theorem chowSplitMap_bijective (b : Bool) [IsSeparated s] (k : ℤ) :
     Function.Bijective (chowSplitMap s b k) := by
   constructor
   · apply (injective_iff_map_eq_zero _).mpr
@@ -77,7 +78,7 @@ theorem chowSplitMap_bijective (b : Bool) (hX : HasFiniteAffineNeighborhoods X) 
       (hcut _).mpr ⟨u,rfl⟩
     have hv := congrArg (chartRestrict s n b (k+1)) h
     rw [map_add,hzero,zero_add,restrict_pull,map_zero] at hv
-    have hv' : v = 0 := (chowAffineLinePull_injective n s hX k) (hv.trans (map_zero _).symm)
+    have hv' : v = 0 := (chowAffineLinePull_injective n s k) (hv.trans (map_zero _).symm)
     subst v
     rw [map_zero,add_zero] at h
     have hu := project_markedPush s b (k+1) u
@@ -92,10 +93,10 @@ theorem chowSplitMap_bijective (b : Bool) (hX : HasFiniteAffineNeighborhoods X) 
 
 /-- The projective bundle formula for the genuine product with the
 projective line. Either rational chart origin may be used. -/
-def projectiveLineChowEquiv (b : Bool) (hX : HasFiniteAffineNeighborhoods X) (k : ℤ) :
+def projectiveLineChowEquiv (b : Bool) [IsSeparated s] (k : ℤ) :
     ChowGroup (.ofField s) (k+1) × ChowGroup (.ofField s) k ≃+ ChowGroup (.ofField (overBase s)) (k+1) := by
   haveI := noetherian_affineSpace PUnit.{u+1} X
-  exact AddEquiv.ofBijective _ (chowSplitMap_bijective s PUnit.{u+1} b hX k)
+  exact AddEquiv.ofBijective _ (chowSplitMap_bijective s PUnit.{u+1} b k)
 
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush.ProjectiveLine
 

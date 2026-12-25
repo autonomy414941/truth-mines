@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ConstantLineChowCap
 public import TruthMines.Core.Geometry.EtaleMotives.RelativeProjectiveLine
+public import TruthMines.Core.Geometry.EtaleMotives.SeparatedChowCap
 
 /-! The two normalizations for the marked-point ideal: its cap on the fundamental curve and the restriction of its Chern operator to a constant marked section. -/
 
@@ -38,17 +39,6 @@ theorem lineBundleCapCycles_integral_fundamental [IsIntegral X] [AlgebraicGeomet
 namespace ProjectiveLine
 variable (K)
 
-theorem genusZeroIdealCap (b : Bool) :
-    let δ := CycleDimensionFunction.ofField (toBase K)
-    let p : ℤ := δ.dim (genericPoint (lineScheme K))-1
-    let e : δ.dim (genericPoint (lineScheme K)) = p+1 := by dsimp [p]; omega
-    lineBundleCapCycles δ p (originIdealModule_rankOne K b)
-      ⟨pointBasisOne (lineScheme K) (genericPoint _),pointBasisOne_mem_degree _ _ _ e⟩ =
-        -(QuotientAddGroup.mk' _ (gradedMark K δ b)) := by
-  dsimp only
-  rw [lineBundleCapCycles_integral_fundamental _ _ (by omega)]
-  exact lineBundleChowClass_originIdeal K _ b
-
 variable (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X]
 
 instance : AlgebraicGeometry.IsNoetherian (overScheme K s) := by
@@ -57,18 +47,18 @@ instance : AlgebraicGeometry.IsNoetherian (overScheme K s) := by
 
 /-- The restriction to the marked section of a class pulled back from
 the projective factor acts by zero, in integral Chow groups. -/
-theorem cap_marked_pullback_zero (hX : HasFiniteAffineNeighborhoods X) (k : ℤ) (b : Bool)
+theorem cap_marked_pullback_zero [IsSeparated s] (k : ℤ) (b : Bool)
     {M : (lineScheme K).Modules} (hM : IsRankOneSchemeModule M) :
-    affineNeighborhoodChowCap hX s k (isRankOneSchemeModule_pullback (marked K s b)
+    separatedChowCap s k (isRankOneSchemeModule_pullback (marked K s b)
       (isRankOneSchemeModule_pullback (first K s) hM)) = 0 := by
   let e := (Scheme.Modules.pullbackComp (marked K s b) (first K s)).app M ≪≫
     (Scheme.Modules.pullbackCongr (marked_first K s b)).app M ≪≫
     ((Scheme.Modules.pullbackComp s (markSection K b)).app M).symm
-  rw [affineNeighborhoodChowCap_iso hX s k e (isRankOneSchemeModule_pullback (marked K s b)
-    (isRankOneSchemeModule_pullback (first K s) hM))
-    (isRankOneSchemeModule_pullback s (isRankOneSchemeModule_pullback (markSection K b) hM))]
-  exact affineNeighborhoodChowCap_of_constant hX s k (isRankOneSchemeModule_pullback (markSection K b) hM)
+  obtain ⟨u⟩ := fieldSpectrum_hasGlobalFrame K (isRankOneSchemeModule_pullback (markSection K b) hM)
+  let w := pullGlobalLineFrame s u ≪≫ e.symm
+  apply ChowGroup.hom_ext
+  intro a
+  exact DFunLike.congr_fun (lineBundleCapCycles_of_globalFrame (.ofField s) k w) a
 
 end ProjectiveLine
 end TruthMines.Core.Geometry.EtaleMotives.ChowPush
-

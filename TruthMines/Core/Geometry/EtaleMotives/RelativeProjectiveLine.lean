@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveLineSections
 public import TruthMines.Core.Geometry.EtaleMotives.FieldExtensionSchemeDimension
 public import TruthMines.Core.Geometry.EtaleMotives.FlatChowCoverDescent
-public import TruthMines.Core.Geometry.EtaleMotives.AffineNeighborhoodProduct
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
 
 /-! # The true relative projective line and its affine chart at a rational section -/
 open AlgebraicGeometry CategoryTheory Limits TopologicalSpace
@@ -51,11 +51,6 @@ theorem pureOne : FibersOfPureDimension (toBase K) 1 := by
 theorem relativePureOne : FibersOfPureDimension (projection K s) 1 :=
   pureDimension_of_cartesian (IsPullback.of_hasPullback (toBase K) s) (pureOne K)
 
-theorem relativeFiniteAffineNeighborhoods (hX : HasFiniteAffineNeighborhoods X) :
-    HasFiniteAffineNeighborhoods (overScheme K s) :=
-  finiteAffineNeighborhoods_pullback (toBase K) s
-    (finiteAffineNeighborhoods_affine_over_proj (grading K) (𝟙 _)) hX
-
 /-- The actual rational closed section after arbitrary base change. -/
 def marked (b : Bool) : X ⟶ overScheme K s :=
   pullback.lift (s ≫ markSection K b) (𝟙 _) (by rw [Category.assoc,markSection_toBase,Category.comp_id,Category.id_comp])
@@ -74,17 +69,6 @@ theorem marked_cartesian (b : Bool) :
 
 instance (b : Bool) : IsClosedImmersion (marked K s b) :=
   MorphismProperty.of_isPullback (P := @IsClosedImmersion) (marked_cartesian K s b).flip (inferInstanceAs (IsClosedImmersion (markSection K b)))
-
-abbrev affinePart (b : Bool) := pullback (first K s) (chartMap K (!b))
-abbrev affineInclusion (b : Bool) : affinePart K s b ⟶ overScheme K s := pullback.fst _ _
-
-theorem marked_complement (b : Bool) :
-    Set.range (marked K s b) = (Set.range (affineInclusion K s b))ᶜ := by
-  rw [range_of_pullback_square (marked_cartesian K s b),Scheme.Pullback.range_fst,
-    markSection_range]
-  rw [show Set.range (chartMap K (!b)) = (openOfChart K (!b) : Set (lineScheme K)) from
-    congrArg (fun U : (lineScheme K).Opens ↦ (U : Set (lineScheme K))) (chartMap_range K (!b))]
-  rfl
 
 end ChowPush.ProjectiveLine
 end TruthMines.Core.Geometry.EtaleMotives

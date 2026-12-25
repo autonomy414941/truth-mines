@@ -42,6 +42,7 @@ namespace Closed
 variable [IsClosedImmersion i] [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X]
     [AlgebraicGeometry.IsNoetherian Y]
 
+omit [LocallyOfFiniteType s] in
 theorem marked_cycleExtend (b : Bool) (c : AlgebraicCycle Y ℤ) :
     cycleExtend (X := X) (Y := overScheme K s) ⟨marked K s b,(marked K s b).isClosedEmbedding.injective⟩
       (cycleExtend (X := Y) (Y := X) ⟨i,i.isClosedEmbedding.injective⟩ c) =

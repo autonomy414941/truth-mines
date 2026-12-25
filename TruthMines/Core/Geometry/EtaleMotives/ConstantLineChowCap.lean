@@ -62,22 +62,4 @@ theorem lineBundleCapCycles_of_globalFrame (δ : CycleDimensionFunction X) (k : 
   change closedChowPush W.inclusion δ k (hd ▸ lineBundleChowClass (δ.onClosed W.inclusion) _) = 0
   rw [he,hz,map_zero]
 
-theorem affineNeighborhoodChowCap_of_globalFrame {K : Type u} [Field K]
-    (hX : HasFiniteAffineNeighborhoods X) (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s]
-    (k : ℤ) {M : X.Modules} (e : SheafOfModules.unit X.ringCatSheaf ≅ (M : SheafOfModules _)) :
-    affineNeighborhoodChowCap hX s k (isRankOneSchemeModule_of_globalFrame e) = 0 := by
-  apply ChowGroup.hom_ext
-  intro a
-  exact DFunLike.congr_fun (lineBundleCapCycles_of_globalFrame (.ofField s) k e) a
-
-/-- A line pulled back from a rational point has zero Chern operator over
-any field, in every integral Chow degree. -/
-theorem affineNeighborhoodChowCap_of_constant {K : Type u} [Field K]
-    (hX : HasFiniteAffineNeighborhoods X) (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s]
-    (k : ℤ) {M : (Spec (.of K)).Modules} (hM : IsRankOneSchemeModule M) :
-    affineNeighborhoodChowCap hX s k (isRankOneSchemeModule_pullback s hM) = 0 := by
-  obtain ⟨e⟩ := fieldSpectrum_hasGlobalFrame K hM
-  exact affineNeighborhoodChowCap_of_globalFrame hX s k (pullGlobalLineFrame s e)
-
 end TruthMines.Core.Geometry.EtaleMotives
-

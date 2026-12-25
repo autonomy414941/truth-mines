@@ -44,7 +44,7 @@ theorem complement_param_transition (b : Bool) {V : (lineScheme K).Opens}
 
 theorem complement_param_ratio (b : Bool) :
     (rationalFrameRatio (complementRatFrame K b) (paramRatFrame K b) :
-      (lineScheme K).functionField) = chartParamFunction K b := by
+      (lineScheme K).functionField) = parameter K b := by
   let c := complementRatFrame K b
   let p := paramRatFrame K b
   let W := c.U ⊓ p.U
@@ -55,8 +55,8 @@ theorem complement_param_ratio (b : Bool) :
     (openFrameTransition (originComplementFrame K b) (originParamFrame K b)
       (show W ≤ openOfChart K (!b) from inf_le_left) (show W ≤ openOfChart K b from inf_le_right)).val = _
   rw [complement_param_transition]
-  exact (lineScheme K).presheaf.germ_res_apply (homOfLE (show W ≤ openOfChart K b from inf_le_right))
-    (genericPoint _) (nonemptyPointGenericOpen W hn) (chartParam K b)
+  exact ((lineScheme K).presheaf.germ_res_apply (homOfLE (show W ≤ openOfChart K b from inf_le_right))
+    (genericPoint _) (nonemptyPointGenericOpen W hn) (chartParam K b)).trans (chartParam_genericGerm K b)
 
 private theorem rationalFrame_self {X : Scheme.{u}} [IsIntegral X] {M : X.Modules} (e : RationalFrame M) :
     rationalFrameRatio e e = 1 := by
@@ -82,7 +82,7 @@ theorem originIdeal_denseFrame_cycle (b : Bool) :
       ((frameSectionCartier (originIdealModule_rankOne K b) (complementRatFrame K b)).val _)).toAdd = -pointBasisOne _ _ _
     rw [frameSectionCartier_eval _ (paramRatFrame K b) _ (mark_in_chart K b),param_complement_ratio,map_inv,map_inv]
     change - (lineScheme K).ord (rationalFrameRatio (complementRatFrame K b) (paramRatFrame K b)).val (mark K b) = _
-    rw [complement_param_ratio,chartParamFunction_order_one,pointBasisOne_apply,ite_eq_left rfl]
+    rw [complement_param_ratio,show (lineScheme K).ord (parameter K b) (mark K b) = 1 from by simpa [mark] using order_own_chart K b (affineOrigin K),pointBasisOne_apply,ite_eq_left rfl]
   · have hc : x ∈ (complementRatFrame K b).U := by
       change x ∈ openOfChart K (!b)
       by_contra hh
@@ -96,8 +96,8 @@ theorem originIdeal_denseFrame_cycle (b : Bool) :
 
 theorem mark_dim (δ : CycleDimensionFunction (lineScheme K)) (b : Bool) :
     δ.dim (mark K b) = δ.dim (genericPoint (lineScheme K)) - 1 := by
-  have h := dimension_order_support δ (chartParamFunction K b) (x := mark K b)
-    (by rw [chartParamFunction_order_one]; decide)
+  have h := dimension_order_support δ (parameter K b) (x := mark K b)
+    (by simp [mark,order_own_chart])
   omega
 
 def gradedMark (δ : CycleDimensionFunction (lineScheme K)) (b : Bool) :

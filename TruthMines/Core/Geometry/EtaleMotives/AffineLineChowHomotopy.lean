@@ -7,9 +7,11 @@ public import TruthMines.Core.Geometry.EtaleMotives.RelativeAffineChart
 /-! # Homotopy invariance for integral Chow groups of the affine line
 
 The actual flat pullback to the relative affine line is an isomorphism over
-every field for Noetherian finite-type schemes satisfying (AF). The base
+every field for separated finite-type schemes. The base
 may be singular, nonreduced or reducible. No supplied inverse, numerical
 equivalence, or choice of a representative on the source is assumed.
+This is the trivial-line-bundle case of Stacks 42.32.2 (0B74); its
+finite-rank extension is the constant-bundle case of 42.36.3 (02TY).
 -/
 
 open AlgebraicGeometry CategoryTheory Limits
@@ -55,7 +57,7 @@ open ChowPush.ProjectiveLine
 /-- Homotopy invariance, in the injective direction missing from the
 localization generation theorem. The group is graded by the dimension
 of the algebraic cycles; the affine coordinate shifts the degree by one. -/
-theorem chowAffineLinePull_injective (hX : HasFiniteAffineNeighborhoods X) (k : ℤ) :
+theorem chowAffineLinePull_injective [IsSeparated s] (k : ℤ) :
     Function.Injective (chowFlatPull (𝔸(n; X) ↘ X) s (affineLine_pureOne n X) k) := by
   apply (injective_iff_map_eq_zero _).mpr
   intro a ha
@@ -65,21 +67,21 @@ theorem chowAffineLinePull_injective (hX : HasFiniteAffineNeighborhoods X) (k : 
   let t := overBase s
   have hcut := (chow_localization_over_field t m j (marked_affineChartOver_complement K n s b) (k+1)).1
   obtain ⟨w,hw⟩ := (hcut (cylinderPull s k a)).mp (restrict_cylinder_zero n s b k a ha)
-  have hz := cap_closedMarked s b hX k w
-  rw [hw,cap_cylinderPull s b hX k a] at hz
+  have hz := cap_closedMarked s b k w
+  rw [hw,cap_cylinderPull s b k a] at hz
   have hp : markedPush s b k a = 0 := neg_eq_zero.mp hz
   have hproj := project_markedPush s b k a
   rwa [hp,map_zero,eq_comm] at hproj
 
 /-- All-degree integral additive equivalence induced by the genuine
-flat pullback of the native relative affine line over an (AF)-scheme. -/
-def chowAffineLineHomotopyEquiv (hX : HasFiniteAffineNeighborhoods X) (k : ℤ) :
+flat pullback of the native relative affine line over a separated finite-type scheme. -/
+def chowAffineLineHomotopyEquiv [IsSeparated s] (k : ℤ) :
     ChowGroup (.ofField s) k ≃+ ChowGroup (.ofField ((𝔸(n; X) ↘ X) ≫ s)) (k+1) :=
-  AddEquiv.ofBijective _ ⟨chowAffineLinePull_injective n s hX k,chowAffineLinePull_surjective n s k⟩
+  AddEquiv.ofBijective _ ⟨chowAffineLinePull_injective n s k,chowAffineLinePull_surjective n s k⟩
 
-@[simp] theorem chowAffineLineHomotopyEquiv_apply (hX : HasFiniteAffineNeighborhoods X) (k : ℤ)
+@[simp] theorem chowAffineLineHomotopyEquiv_apply [IsSeparated s] (k : ℤ)
     (a : ChowGroup (.ofField s) k) :
-    chowAffineLineHomotopyEquiv n s hX k a = chowFlatPull (𝔸(n; X) ↘ X) s (affineLine_pureOne n X) k a := rfl
+    chowAffineLineHomotopyEquiv n s k a = chowFlatPull (𝔸(n; X) ↘ X) s (affineLine_pureOne n X) k a := rfl
 
 end TruthMines.Core.Geometry.EtaleMotives
 

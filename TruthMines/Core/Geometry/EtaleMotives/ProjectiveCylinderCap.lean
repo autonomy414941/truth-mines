@@ -71,9 +71,9 @@ theorem relative_ideal_fundamental (b : Bool) {r : ℕ} (hX : PureFieldDimension
     let t := f ≫ toBase K
     let δ := CycleDimensionFunction.ofField t
     let m := marked K s b
-    ∀ (p : ℤ) (hp : p = r),
-    ∀ (a : degreeCycles δ (p+1)) (ha : a.val = fundamentalCycle (overScheme K s)),
-    ∀ (z : degreeCycles δ p) (hz : z.val = cycleExtend ⟨m,m.isClosedEmbedding.injective⟩ (fundamentalCycle X)),
+    ∀ (p : ℤ) (_ : p = r),
+    ∀ (a : degreeCycles δ (p+1)) (_ : a.val = fundamentalCycle (overScheme K s)),
+    ∀ (z : degreeCycles δ p) (_ : z.val = cycleExtend ⟨m,m.isClosedEmbedding.injective⟩ (fundamentalCycle X)),
     lineBundleCapCycles δ p (isRankOneSchemeModule_pullback f (originIdealModule_rankOne K b)) a =
       -(QuotientAddGroup.mk' _ z) := by
   dsimp only
@@ -85,7 +85,7 @@ theorem relative_ideal_fundamental (b : Bool) {r : ℕ} (hX : PureFieldDimension
   have hr : FibersOfPureDimension (first K s) r :=
     pureDimension_of_cartesian (IsPullback.of_hasPullback (toBase K) s).flip (fibersOfPureDimension_fieldStructure s hX)
   have h := DFunLike.congr_fun (flat_lineBundleCapCycles (first K s) (toBase K) hr 0 (originIdealModule_rankOne K b)) (fundamentalOne K)
-  simp only [AddMonoidHom.comp_apply,normalized_idealCap,map_neg,fieldFlatChowPull_mk] at h
+  simp only [AddMonoidHom.comp_apply] at h
   convert h using 1
   · apply congrArg _
     apply Subtype.ext

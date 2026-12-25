@@ -14,6 +14,7 @@ variable (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [AlgebraicGeometry.IsN
 
 abbrev overBase := projection K s ≫ s
 
+omit [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X] in
 theorem marked_overBase (b : Bool) : marked K s b ≫ overBase s = s := by
   rw [overBase,← Category.assoc,marked_projection,Category.id_comp]
 
@@ -38,9 +39,9 @@ theorem markedPush_mk_of_cycle (b : Bool) (k : ℤ) (a : degreeCycles (.ofField 
   apply congrArg (QuotientAddGroup.mk' _)
   exact Subtype.ext ((closed_graded_value _ _ _ (marked_overBase s b) k a).trans hz.symm)
 
-theorem cap_cylinderPull (b : Bool) (hX : HasFiniteAffineNeighborhoods X) (k : ℤ)
+theorem cap_cylinderPull (b : Bool) [IsSeparated s] (k : ℤ)
     (a : ChowGroup (.ofField s) k) :
-    affineNeighborhoodChowCap (relativeFiniteAffineNeighborhoods K s hX) (overBase s) k
+    separatedChowCap (overBase s) k
       (isRankOneSchemeModule_pullback (first K s) (originIdealModule_rankOne K b)) (cylinderPull s k a) =
       -(markedPush s b k a) := by
   let hM := isRankOneSchemeModule_pullback (first K s) (originIdealModule_rankOne K b)
@@ -69,13 +70,12 @@ theorem project_markedPush (b : Bool) (k : ℤ) (a : ChowGroup (.ofField s) k) :
     exact AlgebraicCycle.map_id _ _
   exact h.trans (hId _ (marked_projection K s b))
 
-theorem cap_closedMarked (b : Bool) (hX : HasFiniteAffineNeighborhoods X) (k : ℤ)
+theorem cap_closedMarked (b : Bool) [IsSeparated s] (k : ℤ)
     (a : ChowGroup (.ofField (marked K s b ≫ overBase s)) (k+1)) :
-    affineNeighborhoodChowCap (relativeFiniteAffineNeighborhoods K s hX) (overBase s) k
+    separatedChowCap (overBase s) k
       (isRankOneSchemeModule_pullback (first K s) (originIdealModule_rankOne K b))
       (fieldClosedChowPush (overBase s) (marked K s b) (k+1) a) = 0 := by
   let m := marked K s b
-  let H := relativeFiniteAffineNeighborhoods K s hX
   let hL := isRankOneSchemeModule_pullback (first K s) (originIdealModule_rankOne K b)
   have e : fieldClosedChowPush (overBase s) m (k+1) = properChowPush m (overBase s) (k+1) := by
     apply ChowGroup.hom_ext
@@ -83,15 +83,15 @@ theorem cap_closedMarked (b : Bool) (hX : HasFiniteAffineNeighborhoods X) (k : �
     apply congrArg (QuotientAddGroup.mk' _)
     apply Subtype.ext
     exact (closed_graded_value m _ _ rfl (k+1) c).symm
-  have ht (t : X ⟶ Spec (.of K)) [LocallyOfFiniteType t] (e : t = s) :
-      affineNeighborhoodChowCap hX t k (isRankOneSchemeModule_pullback m hL) = 0 := by
+  have ht (t : X ⟶ Spec (.of K)) [LocallyOfFiniteType t] [IsSeparated t] (e : t = s) :
+      separatedChowCap t k (isRankOneSchemeModule_pullback m hL) = 0 := by
     subst t
-    exact cap_marked_pullback_zero K s hX k b (originIdealModule_rankOne K b)
+    exact cap_marked_pullback_zero K s k b (originIdealModule_rankOne K b)
   have hz := ht _ (marked_overBase s b)
-  have h := DFunLike.congr_fun (proper_affineNeighborhoodChowCap hX H m (overBase s) k hL) a
+  have h := DFunLike.congr_fun (proper_separatedChowCap m (overBase s) k hL) a
   rw [e]
-  change (affineNeighborhoodChowCap H (overBase s) k hL) (properChowPush m (overBase s) (k+1) a) = 0
-  trans properChowPush m (overBase s) k ((affineNeighborhoodChowCap hX (m ≫ overBase s) k (isRankOneSchemeModule_pullback m hL)) a)
+  change (separatedChowCap (overBase s) k hL) (properChowPush m (overBase s) (k+1) a) = 0
+  trans properChowPush m (overBase s) k ((separatedChowCap (m ≫ overBase s) k (isRankOneSchemeModule_pullback m hL)) a)
   · exact h.symm
   · rw [hz,AddMonoidHom.zero_apply,map_zero]
 
