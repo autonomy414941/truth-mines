@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.FieldTheory.Galois.Abelian
-public import Mathlib.FieldTheory.Galois.GaloisClosure
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.FieldTheory.KummerExtension
 public import Mathlib.FieldTheory.KummerPolynomial
@@ -17,6 +16,7 @@ public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
 public import Mathlib.RingTheory.DedekindDomain.Different
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.BandOps
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.ChebotarevProof
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobAPI
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.FrobHecke
@@ -480,7 +480,7 @@ lemma isIntegral_rat_primRootComplex {n : ℕ} (hn : n ≠ 0) :
 abbrev ratCyclotomicField (n : ℕ) : IntermediateField ℚ ℂ :=
   IntermediateField.adjoin ℚ ({primRootComplex n} : Set ℂ)
 
-instance instFiniteDimensionalRatCyclotomic (n : ℕ) [NeZero n] :
+scoped instance instFiniteDimensionalRatCyclotomic (n : ℕ) [NeZero n] :
     FiniteDimensional ℚ (ratCyclotomicField n) :=
   IntermediateField.finiteDimensional_adjoin fun z hz => by
     rw [Set.mem_singleton_iff.mp hz]
@@ -853,50 +853,6 @@ lemma mem_and_isGalois_ratCyclotomicField {n : ℕ} (hn : 0 < n) :
   have hgal0 : IsGalois ℚ L0 := {}
   exact ⟨hmem_of_pow, hQ_eq.symm ▸ hgal0⟩
 
-/-- Explicit Galois closure of `K₀ : IntermediateField ℚ ℂ` inside `ℂ`, constructed as the
-splitting field of the minimal polynomial over `ℚ` of a primitive element of `K₀`
-(avoiding `normalClosure ℚ K₀ ℂ`, since `ℂ` is not algebraic over `ℚ`). -/
-def galoisClosureOfField (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] :
-    IntermediateField ℚ ℂ :=
-  IntermediateField.adjoin ℚ
-    ((minpoly ℚ ((Field.powerBasisOfFiniteOfSeparable ℚ K₀).gen : ℂ)).rootSet ℂ)
-
-lemma galoisClosureOfField_props (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] :
-    K₀ ≤ galoisClosureOfField K₀ ∧
-      FiniteDimensional ℚ (galoisClosureOfField K₀) ∧
-      IsGalois ℚ (galoisClosureOfField K₀) := by
-  let pb := Field.powerBasisOfFiniteOfSeparable ℚ K₀
-  let P : ℚ[X] := minpoly ℚ (pb.gen : ℂ)
-  let N₀ := galoisClosureOfField K₀
-  have hsplit : (P.map (algebraMap ℚ ℂ)).Splits := IsAlgClosed.splits _
-  have _ : Polynomial.IsSplittingField ℚ N₀ P :=
-    IntermediateField.adjoin_rootSet_isSplittingField hsplit
-  have hfd : FiniteDimensional ℚ N₀ := Polynomial.IsSplittingField.finiteDimensional N₀ P
-  have _ : Normal ℚ N₀ := Normal.of_isSplittingField P
-  have _ : Algebra.IsSeparable ℚ N₀ := Algebra.IsSeparable.of_integral ℚ N₀
-  have hgal : IsGalois ℚ N₀ := {}
-  have hle : K₀ ≤ N₀ := by
-    intro x hx
-    let A' : Subalgebra ℚ K₀ := N₀.toSubalgebra.comap K₀.val
-    have hint_gen : IsIntegral ℚ (pb.gen : ℂ) :=
-      IsIntegral.algebraMap (Algebra.IsIntegral.isIntegral pb.gen)
-    have hgen_in_roots : (pb.gen : ℂ) ∈ P.rootSet ℂ :=
-      mem_rootSet.mpr ⟨minpoly.ne_zero hint_gen, minpoly.aeval ℚ (pb.gen : ℂ)⟩
-    have hgen_mem : pb.gen ∈ A' := IntermediateField.subset_adjoin ℚ (P.rootSet ℂ) hgen_in_roots
-    have htopA : (⊤ : Subalgebra ℚ K₀) ≤ A' := by
-      rw [← pb.adjoin_gen_eq_top, Algebra.adjoin_le_iff, Set.singleton_subset_iff]
-      exact hgen_mem
-    exact htopA (Algebra.mem_top : (⟨x, hx⟩ : K₀) ∈ ⊤)
-  exact ⟨hle, hfd, hgal⟩
-
-instance instFiniteDimensionalGaloisClosure (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] :
-    FiniteDimensional ℚ (galoisClosureOfField K₀) :=
-  (galoisClosureOfField_props K₀).2.1
-
-instance instIsGaloisGaloisClosure (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] :
-    IsGalois ℚ (galoisClosureOfField K₀) :=
-  (galoisClosureOfField_props K₀).2.2
-
 /-- Every complex conjugate (root of `minpoly ℚ (((ε : K₀) : ℂ))` in `ℂ`) of an algebraic unit
 `ε : (𝓞 K₀)ˣ` lies in any normal `L : IntermediateField ℚ ℂ` containing `K₀`, is nonzero, and has
 both `e` and `e⁻¹` integral over `ℤ` (hence gives a unit in `(𝓞 F)ˣ` for every `F ≥ L`). -/
@@ -1077,11 +1033,11 @@ lemma galoisPiece_props
   exact ⟨hfd, hgal, hζ_mem, hα_mem⟩
 
 /-- Recursive factorial-free Galois Kummer splitting field `M_Z` over `ℚ` inside `ℂ`:
-- `M_0 = galoisClosureOfField K₀ ⊔ ratCyclotomicField (2 ^ (a₂ + 1))`,
+- `M_0 = IntermediateField.normalClosure ℚ K₀ ℂ ⊔ ratCyclotomicField (2 ^ (a₂ + 1))`,
 - `M_{n+1} = M_n ⊔ galoisPiece ε (n + 1)` when `n + 1 ≥ 3` is prime, and `M_n` otherwise. -/
 def kummerSplittingField (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) : ℕ → IntermediateField ℚ ℂ
-  | 0 => galoisClosureOfField K₀ ⊔ ratCyclotomicField (2 ^ (a₂ + 1))
+  | 0 => IntermediateField.normalClosure ℚ K₀ ℂ ⊔ ratCyclotomicField (2 ^ (a₂ + 1))
   | n + 1 =>
       if (n + 1).Prime ∧ 3 ≤ n + 1 then
         kummerSplittingField K₀ a₂ ε n ⊔ galoisPiece ε (n + 1)
@@ -1091,7 +1047,7 @@ def kummerSplittingField (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional �
 lemma kummerSplittingField_zero
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) :
     kummerSplittingField K₀ a₂ ε 0 =
-      galoisClosureOfField K₀ ⊔ ratCyclotomicField (2 ^ (a₂ + 1)) :=
+      IntermediateField.normalClosure ℚ K₀ ℂ ⊔ ratCyclotomicField (2 ^ (a₂ + 1)) :=
   rfl
 
 lemma kummerSplittingField_succ_pos
@@ -1118,6 +1074,11 @@ lemma kummerSplittingField_finiteDimensional_and_isGalois
       have _ : NeZero (2 ^ (a₂ + 1)) := ⟨hpos.ne'⟩
       obtain ⟨_, hgal_cyc⟩ := mem_and_isGalois_ratCyclotomicField hpos
       have _ : IsGalois ℚ (ratCyclotomicField (2 ^ (a₂ + 1))) := hgal_cyc
+      have _ : IsNormalClosure ℚ K₀ (IntermediateField.normalClosure ℚ K₀ ℂ) :=
+        Algebra.IsAlgebraic.isNormalClosure_normalClosure (fun _ => IsAlgClosed.splits _)
+      have _ : Normal ℚ (IntermediateField.normalClosure ℚ K₀ ℂ) :=
+        IsNormalClosure.normal (K := K₀)
+      have _ : IsGalois ℚ (IntermediateField.normalClosure ℚ K₀ ℂ) := {}
       rw [kummerSplittingField_zero]
       exact ⟨inferInstance, inferInstance⟩
   | succ n ih =>
@@ -1133,13 +1094,13 @@ lemma kummerSplittingField_finiteDimensional_and_isGalois
       · rw [kummerSplittingField_succ_neg K₀ a₂ ε hq]
         exact ⟨hfd_n, hgal_n⟩
 
-instance instFiniteDimensionalKummerSplitting
+scoped instance instFiniteDimensionalKummerSplitting
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) (Z : ℕ) :
     FiniteDimensional ℚ (kummerSplittingField K₀ a₂ ε Z) :=
   (kummerSplittingField_finiteDimensional_and_isGalois K₀ a₂ ε Z).1
 
-instance instIsGaloisKummerSplitting
+scoped instance instIsGaloisKummerSplitting
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) (Z : ℕ) :
     IsGalois ℚ (kummerSplittingField K₀ a₂ ε Z) :=
@@ -1171,8 +1132,8 @@ lemma kummerSplittingField_containments
   have h0_le : kummerSplittingField K₀ a₂ ε 0 ≤ kummerSplittingField K₀ a₂ ε Z :=
     kummerSplittingField_mono K₀ a₂ ε (Nat.zero_le Z)
   have hK_le : K₀ ≤ kummerSplittingField K₀ a₂ ε Z :=
-    (galoisClosureOfField_props K₀).1.trans
-      ((le_sup_left : galoisClosureOfField K₀ ≤ kummerSplittingField K₀ a₂ ε 0).trans h0_le)
+    (IntermediateField.le_normalClosure (F := ℚ) (K := K₀) (L := ℂ)).trans
+      ((le_sup_left : IntermediateField.normalClosure ℚ K₀ ℂ ≤ kummerSplittingField K₀ a₂ ε 0).trans h0_le)
   have hpos : 0 < 2 ^ (a₂ + 1) := pow_pos zero_lt_two _
   obtain ⟨hcyc_mem, _⟩ := mem_and_isGalois_ratCyclotomicField hpos
   have hξ_pow : ξ ^ (2 ^ (a₂ + 1)) = 1 := by
@@ -1199,20 +1160,20 @@ def kummerBaseCutoff (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K
   max 3 (max (NumberField.discr (kummerSplittingField K₀ a₂ ε 0)).natAbs
     (Module.finrank ℚ (kummerSplittingField K₀ a₂ ε 0)))
 
-/-- Adjoining `galoisPiece ε q` to any `ℚ`-Galois `L ≥ galoisClosureOfField K₀` introduces only
+/-- Adjoining `galoisPiece ε q` to any `ℚ`-Galois `L ≥ IntermediateField.normalClosure ℚ K₀ ℂ` introduces only
 prime factors `≤ q` into `[L ⊔ G_q : ℚ]` and `(NumberField.discr (L ⊔ G_q)).natAbs`. -/
 lemma sup_galoisPiece_prime_factors
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (ε : (𝓞 K₀)ˣ) {q B : ℕ} (hq : q.Prime) (hqB : q ≤ B)
     (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L] [IsGalois ℚ L]
-    (hNL : galoisClosureOfField K₀ ≤ L)
+    (hNL : IntermediateField.normalClosure ℚ K₀ ℂ ≤ L)
     (hdeg_L : ∀ p : ℕ, p.Prime → p ∣ Module.finrank ℚ L → p ≤ B)
     (hdiscr_L : ∀ p : ℕ, p.Prime → p ∣ (NumberField.discr L).natAbs → p ≤ B) :
     let _ : FiniteDimensional ℚ (galoisPiece ε q) := (galoisPiece_props ε hq).1
     (∀ p : ℕ, p.Prime → p ∣ Module.finrank ℚ ↥(L ⊔ galoisPiece ε q) → p ≤ B) ∧
       (∀ p : ℕ, p.Prime → p ∣ (NumberField.discr ↥(L ⊔ galoisPiece ε q)).natAbs → p ≤ B) := by
   intro _
-  have hKL : K₀ ≤ L := (galoisClosureOfField_props K₀).1.trans hNL
+  have hKL : K₀ ≤ L := (IntermediateField.le_normalClosure (F := ℚ) (K := K₀) (L := ℂ)).trans hNL
   have hconj := conjugates_of_unit_are_units K₀ ε L hKL
   -- Step 1: Adjoin `ζ_q := primRootComplex q` to `L`
   let L₀ : IntermediateField ℚ ℂ := adjoinComplex L (primRootComplex q)
@@ -1442,8 +1403,8 @@ lemma kummerSplittingField_prime_factors_le
       by_cases hq : (n + 1).Prime ∧ 3 ≤ n + 1
       · have _ : FiniteDimensional ℚ (galoisPiece ε (n + 1)) := (galoisPiece_props ε hq.1).1
         obtain ⟨heq_deg, heq_discr⟩ := htr _ _ (kummerSplittingField_succ_pos K₀ a₂ ε hq)
-        have hNL : galoisClosureOfField K₀ ≤ kummerSplittingField K₀ a₂ ε n :=
-          (le_sup_left : galoisClosureOfField K₀ ≤ kummerSplittingField K₀ a₂ ε 0).trans
+        have hNL : IntermediateField.normalClosure ℚ K₀ ℂ ≤ kummerSplittingField K₀ a₂ ε n :=
+          (le_sup_left : IntermediateField.normalClosure ℚ K₀ ℂ ≤ kummerSplittingField K₀ a₂ ε 0).trans
             (kummerSplittingField_mono K₀ a₂ ε (Nat.zero_le n))
         obtain ⟨h1, h2⟩ := sup_galoisPiece_prime_factors K₀ ε hq.1 (le_max_right _ _)
           (kummerSplittingField K₀ a₂ ε n) hNL hdeg_n hdiscr_n
@@ -1458,7 +1419,7 @@ lemma three_le_kummerBaseCutoff
     3 ≤ kummerBaseCutoff K₀ a₂ ε :=
   le_max_left 3 _
 
-attribute [irreducible] kummerBaseCutoff kummerSplittingField galoisPiece galoisClosureOfField
+attribute [irreducible] kummerBaseCutoff kummerSplittingField galoisPiece
 
 /-! ### Abstract Galois Fiber Counting and Linearly Disjoint Galois Group Products -/
 
@@ -3100,7 +3061,7 @@ prime, `ℓ ∣ (𝔭.resPrime.val - 1)`, and every global unit `u : (𝓞 K)ˣ`
 to an `ℓ`-th power in `(𝓞 K ⧸ 𝔭.asIdeal)ˣ` (in the sense that its `((p - 1) / ℓ)`-th power is `1`). -/
 def failsAtPrime (K : Type*) [Field K] [NumberField K] (𝔭 : FinPlace K) (ℓ : ℕ) : Prop :=
   ℓ.Prime ∧ ℓ ∣ (𝔭.resPrime.val - 1) ∧
-    ∀ u : (𝓞 K)ˣ, (unitQuotientMap (𝓞 K) 𝔭.asIdeal u) ^ ((𝔭.resPrime.val - 1) / ℓ) = 1
+    ∀ u : (𝓞 K)ˣ, (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom u) ^ ((𝔭.resPrime.val - 1) / ℓ) = 1
 
 /-- Every finite place `v ∈ pPlaces F p` over a rational prime `p > |discr F|` is unramified
 (`v.e = 1`). -/
@@ -3272,7 +3233,7 @@ lemma good_comap_of_isKummerGoodFrob
           (((u : 𝓞 K₀) ^ ((p.val - 1) / ℓ)) - 1) = 0 := by
         rw [map_sub, map_one, map_pow]
         have hqval : (Ideal.Quotient.mk (v.comap i).asIdeal (u : 𝓞 K₀)) ^ ((p.val - 1) / ℓ) = 1 := by
-          simpa [unitQuotientMap] using congrArg Units.val hq1
+          simpa using congrArg Units.val hq1
         rw [hqval, sub_self]
       have hmem_comap : (u : 𝓞 K₀) ^ ((p.val - 1) / ℓ) - 1 ∈ (v.comap i).asIdeal :=
         Ideal.Quotient.eq_zero_iff_mem.mp hval1
@@ -3330,25 +3291,16 @@ lemma good_comap_of_isKummerGoodFrob
     exact hg_good.2.2 ℓ hℓ hℓ3 hℓ_le hζM hαM ⟨hg_ζ_val, hg_α_val⟩
 
 /-- Single-interval dyadic band `B = [1 / 2, 1]` of logarithmic length `Real.log 2`. -/
-def dyadicHalfBand : Primes.Band where
-  intervals := {((1 / 2 : ℝ), (1 : ℝ))}
-  pos i hi := by
-    rw [Finset.mem_singleton] at hi; rw [hi]; norm_num
-  lt i hi := by
-    rw [Finset.mem_singleton] at hi; rw [hi]; norm_num
-  separated i hi j hj hij := by
-    rw [Finset.mem_singleton] at hi hj
-    exact False.elim (hij (hi.trans hj.symm))
+def dyadicHalfBand : Primes.Band :=
+  Primes.Band.single (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)
 
 lemma dyadicHalfBand_logLength : dyadicHalfBand.logLength = Real.log 2 := by
-  dsimp [Primes.Band.logLength, dyadicHalfBand]
-  rw [Finset.sum_singleton, Real.log_one, zero_sub,
+  rw [dyadicHalfBand, Primes.Band.logLength_single, Real.log_one, zero_sub,
     show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv, neg_neg]
 
 lemma mem_dyadicHalfBand_primes_inv {x : ℝ} (hx : 0 < x) {p : Nat.Primes} :
     p ∈ dyadicHalfBand.primes (1 / x) ↔ x / 2 ≤ (p.val : ℝ) ∧ (p.val : ℝ) ≤ x := by
-  rw [Primes.Band.mem_primes, Primes.Band.mem_carrier]
-  simp only [dyadicHalfBand, Finset.mem_singleton, exists_eq_left, Set.mem_Icc]
+  rw [Primes.Band.mem_primes, dyadicHalfBand, Primes.Band.carrier_single, Set.mem_Icc]
   constructor
   · rintro ⟨h1, h2⟩
     have hm1 := mul_le_mul_of_nonneg_left h1 hx.le

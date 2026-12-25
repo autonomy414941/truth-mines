@@ -81,12 +81,12 @@ lemma isUnitSurjectivePrime_iff_of_ringEquiv {K L : Type*} [Field K] [NumberFiel
     Ideal.quotientEquiv 𝔭.asIdeal J f (Ideal.map_comap_of_equiv f).symm
   let uTop : (𝓞 K)ˣ ≃* (𝓞 L)ˣ := Units.mapEquiv f.toMulEquiv
   let uBot : (𝓞 K ⧸ 𝔭.asIdeal)ˣ ≃* (𝓞 L ⧸ J)ˣ := Units.mapEquiv qEquiv.toMulEquiv
-  have hcomm : ∀ u : (𝓞 K)ˣ, unitQuotientMap (𝓞 L) J (uTop u) = uBot (unitQuotientMap (𝓞 K) 𝔭.asIdeal u) := by
+  have hcomm : ∀ u : (𝓞 K)ˣ, (Units.map (Ideal.Quotient.mk J).toMonoidHom) (uTop u) = uBot ((Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom) u) := by
     intro u
     ext
     rfl
-  change Function.Surjective (unitQuotientMap (𝓞 L) J) ↔
-    Function.Surjective (unitQuotientMap (𝓞 K) 𝔭.asIdeal)
+  change Function.Surjective ((Units.map (Ideal.Quotient.mk J).toMonoidHom)) ↔
+    Function.Surjective ((Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom))
   constructor
   · intro hsurj y
     obtain ⟨v, hv⟩ := hsurj (uBot y)
@@ -123,8 +123,8 @@ lemma image_unitSurjectivePrimesUpTo_eq {K L : Type*} [Field K] [NumberField K]
 /-- Every algebraic number field `(K : Type u)` is `ℚ`-algebra isomorphic to a number field
 `K₀ : Type 0` living in universe `0`. -/
 theorem exists_typeZero_numberField_algEquiv (K : Type*) [Field K] [NumberField K] :
-    ∃ (K₀ : Type) (_ : Field K₀) (_ : NumberField K₀) (_ : Algebra ℚ K₀),
-      Nonempty (K ≃ₐ[ℚ] K₀) := by
+    ∃ (K₀ : Type) (_ : Field K₀) (_ : NumberField K₀),
+      Nonempty (@AlgEquiv ℚ K K₀ _ _ _ DivisionRing.toRatAlgebra DivisionRing.toRatAlgebra) := by
   let pb : PowerBasis ℚ K := Field.powerBasisOfFiniteOfSeparable ℚ K
   let g : ℚ[X] := minpoly ℚ pb.gen
   have hirr : Irreducible g := minpoly.irreducible (Algebra.IsIntegral.isIntegral pb.gen)
@@ -143,6 +143,8 @@ theorem exists_typeZero_numberField_algEquiv (K : Type*) [Field K] [NumberField 
   let hnf : NumberField K₀ :=
     { to_charZero := hchar
       to_finiteDimensional := hfd }
-  exact ⟨K₀, inferInstance, hnf, inferInstance, ⟨e.symm⟩⟩
+  let f : K ≃+* K₀ := e.symm.toRingEquiv
+  exact ⟨K₀, inferInstance, hnf,
+    ⟨AlgEquiv.ofRingEquiv (f := f) (fun q => RingHom.map_rat_algebraMap f.toRingHom q)⟩⟩
 
 end TruthMines.Core.NumberTheory.EuclideanNumberFields

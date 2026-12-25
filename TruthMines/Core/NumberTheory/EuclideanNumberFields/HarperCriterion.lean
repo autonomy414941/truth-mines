@@ -26,7 +26,7 @@ some `c > 0` and all `x ≥ X₀`, then `IsEuclideanDomain (𝓞 K)`.
    prime ideals `B₁`) and `stageTwoPrimes K` (`B₂`, prime ideals modulo which every residue class has
    a representative in `stageOneGenerators K`). By `(𝓞 K)ˣ`-invariance of `stageOneGenerators K`,
    every `𝔭 ∉ stageTwoPrimes K` misses an entire `(𝓞 K)ˣ`-coset of size
-   `f(𝔭) = Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range`.
+   `f(𝔭) = Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range`.
 2. **Gupta–Murty `t = 1` Bound, Wilson Large Sieve & Dyadic Summability
    (`summable_not_stageTwo_degreeOne`)**:
    Bounds `#{𝔭 : f(𝔭) ≤ Y} ≤ C_GM * Y^2` using an infinite-order unit `u ∈ (𝓞 K)ˣ`, combines
@@ -93,11 +93,11 @@ private lemma stageOneGenerators_mul_unit {K : Type*} [Field K] [NumberField K]
   · exact Or.inr (Or.inr ⟨𝔭, hsurj, hspan.trans (span_singleton_unit_mul u x).symm⟩)
 
 /-- If `𝔭 ∉ stageTwoPrimes K` and `A ⊆ stageOneGenerators K`, then `A` misses at least
-`Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range` residue classes in `𝓞 K ⧸ 𝔭.asIdeal`. -/
+`Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range` residue classes in `𝓞 K ⧸ 𝔭.asIdeal`. -/
 private lemma missing_classes_ge_unitRange_of_not_stageTwo {K : Type*} [Field K] [NumberField K]
     {𝔭 : HeightOneSpectrum (𝓞 K)} (hnot : 𝔭 ∉ stageTwoPrimes K)
     (A : Finset (𝓞 K)) (hA : ∀ x ∈ A, x ∈ stageOneGenerators K) :
-    Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤
+    Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤
       Ideal.absNorm 𝔭.asIdeal - (A.image (Ideal.Quotient.mk 𝔭.asIdeal)).card := by
   have hcard_Q : Nat.card (𝓞 K ⧸ 𝔭.asIdeal) = Ideal.absNorm 𝔭.asIdeal := by
     rw [Ideal.absNorm_apply, Submodule.cardQuot_apply]
@@ -108,7 +108,7 @@ private lemma missing_classes_ge_unitRange_of_not_stageTwo {K : Type*} [Field K]
   let _ : Fintype (𝓞 K ⧸ 𝔭.asIdeal) := Fintype.ofFinite _
   have _ : 𝔭.asIdeal.IsMaximal := 𝔭.isMaximal
   let _ : Field (𝓞 K ⧸ 𝔭.asIdeal) := Ideal.Quotient.field 𝔭.asIdeal
-  let _ : Fintype (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range := Fintype.ofFinite _
+  let _ : Fintype (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range := Fintype.ofFinite _
   have hex_miss : ∃ a₀ : 𝓞 K, ∀ r ∈ stageOneGenerators K, r - a₀ ∉ 𝔭.asIdeal := by
     by_contra hall
     push Not at hall
@@ -121,7 +121,7 @@ private lemma missing_classes_ge_unitRange_of_not_stageTwo {K : Type*} [Field K]
   have hq₀_ne : Ideal.Quotient.mk 𝔭.asIdeal a₀ ≠ 0 :=
     mt Ideal.Quotient.eq_zero_iff_mem.mp ha₀_not
   let w₀ : (𝓞 K ⧸ 𝔭.asIdeal)ˣ := Units.mk0 (Ideal.Quotient.mk 𝔭.asIdeal a₀) hq₀_ne
-  let ι : (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ↪ (𝓞 K ⧸ 𝔭.asIdeal) :=
+  let ι : (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ↪ (𝓞 K ⧸ 𝔭.asIdeal) :=
     ⟨fun y => ((w₀ * y.val : (𝓞 K ⧸ 𝔭.asIdeal)ˣ) : 𝓞 K ⧸ 𝔭.asIdeal),
       fun y₁ y₂ h => by
         have hu : w₀ * y₁.val = w₀ * y₂.val := Units.ext h
@@ -155,7 +155,7 @@ private lemma missing_classes_ge_unitRange_of_not_stageTwo {K : Type*} [Field K]
     have h1 : (C ∪ A.image (Ideal.Quotient.mk 𝔭.asIdeal)).card ≤ Fintype.card (𝓞 K ⧸ 𝔭.asIdeal) :=
       Finset.card_le_univ _
     rwa [← Nat.card_eq_fintype_card, hcard_Q] at h1
-  have hC_card : C.card = Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range := by
+  have hC_card : C.card = Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range := by
     dsimp [C]
     rw [Finset.card_map, Finset.card_univ, ← Nat.card_eq_fintype_card]
   omega
@@ -250,13 +250,13 @@ private lemma ideal_le_prod_of_forall_le {R : Type*} [CommRing R] [IsDedekindDom
 /-- **Gupta–Murty `t = 1` Small-Image Bound**:
 for any number field `K` with `Infinite (𝓞 K)ˣ`, there exists `C_GM ≥ 1` such that for every
 `Y ≥ 1` and every `Finset` `S` of prime ideals `𝔭` of `𝓞 K` with
-`Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ Y`, we have `(S.card : ℝ) ≤ C_GM * (Y : ℝ) ^ 2`. -/
+`Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ Y`, we have `(S.card : ℝ) ≤ C_GM * (Y : ℝ) ^ 2`. -/
 lemma card_primes_small_unitRange_le (K : Type*) [Field K] [NumberField K]
     [Infinite (𝓞 K)ˣ] :
     ∃ C_GM : ℝ, 1 ≤ C_GM ∧
       ∀ (Y : ℕ), 1 ≤ Y →
       ∀ (S : Finset (HeightOneSpectrum (𝓞 K))),
-        (∀ 𝔭 ∈ S, Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ Y) →
+        (∀ 𝔭 ∈ S, Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ Y) →
         (S.card : ℝ) ≤ C_GM * (Y : ℝ) ^ 2 := by
   obtain ⟨u, hu_ord⟩ := exists_infinite_order_unit K
   let n : ℕ := Module.finrank ℚ K
@@ -294,7 +294,7 @@ lemma card_primes_small_unitRange_le (K : Type*) [Field K] [NumberField K]
       lt_trans zero_lt_one (HeightOneSpectrum.one_lt_absNorm 𝔭)
     have _ : Finite (𝓞 K ⧸ 𝔭.asIdeal) :=
       Nat.finite_of_card_ne_zero (by rw [hcard_Q]; exact hQ_pos.ne')
-    let G_𝔭 := (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range
+    let G_𝔭 := (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range
     let fG : Fintype G_𝔭 := Fintype.ofFinite G_𝔭
     let m_𝔭 : ℕ := Nat.card G_𝔭
     have hm_pos : 1 ≤ m_𝔭 := by
@@ -303,12 +303,12 @@ lemma card_primes_small_unitRange_le (K : Type*) [Field K] [NumberField K]
       exact Fintype.card_pos
     have hm_le : m_𝔭 ≤ Y := hS 𝔭 h𝔭
     have hm_mem : m_𝔭 ∈ Finset.Icc 1 Y := Finset.mem_Icc.mpr ⟨hm_pos, hm_le⟩
-    let g_u : G_𝔭 := ⟨unitQuotientMap (𝓞 K) 𝔭.asIdeal u, ⟨u, rfl⟩⟩
+    let g_u : G_𝔭 := ⟨(Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom) u, ⟨u, rfl⟩⟩
     have hg_pow : g_u ^ m_𝔭 = 1 := by
       dsimp [m_𝔭]
       rw [Nat.card_eq_fintype_card]
       exact pow_card_eq_one
-    have hu_mod : unitQuotientMap (𝓞 K) 𝔭.asIdeal (u ^ m_𝔭) = 1 := by
+    have hu_mod : (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom) (u ^ m_𝔭) = 1 := by
       rw [map_pow]
       exact congrArg Subtype.val hg_pow
     have hfac_mem : factorFn m_𝔭 ∈ 𝔭.asIdeal := by
@@ -521,11 +521,11 @@ private lemma card_not_stageTwo_degreeOne_le (K : Type*) [Field K] [NumberField 
   have hx14_lt_Y1 : x ^ (1 / 4 : ℝ) < ((Y + 1 : ℕ) : ℝ) := by
     dsimp [Y]; push_cast
     exact Nat.lt_floor_add_one (x ^ (1 / 4 : ℝ))
-  let P_small := P.filter fun 𝔭 => Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ Y
-  let P_large := P.filter fun 𝔭 => ¬ (Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ Y)
+  let P_small := P.filter fun 𝔭 => Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ Y
+  let P_large := P.filter fun 𝔭 => ¬ (Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ Y)
   have hP_split : (P.card : ℝ) = (P_small.card : ℝ) + (P_large.card : ℝ) := by
     exact_mod_cast (Finset.card_filter_add_card_filter_not
-      (fun 𝔭 => Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ Y) (s := P)).symm
+      (fun 𝔭 => Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ Y) (s := P)).symm
   -- Bound `P_small` via Gupta–Murty
   have hsmall_le : (P_small.card : ℝ) ≤ C_GM * x ^ (7 / 8 : ℝ) := by
     have hgm := hGM Y hY_ge1 P_small (fun 𝔭 h𝔭 => (Finset.mem_filter.mp h𝔭).2)

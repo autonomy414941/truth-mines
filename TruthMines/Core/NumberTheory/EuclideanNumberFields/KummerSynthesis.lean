@@ -14,7 +14,7 @@ Lenstra 1977, Theorems 3.1 & 4.6, Corollary 4.8) for every algebraic number fiel
 1. **Lagrange Four-Range Dichotomy (`nonSurjective_ones_dichotomy`)**:
    Every degree-one prime `𝔭 ∈ ones K₀ p` failing `IsUnitSurjectivePrime K₀ 𝔭` either satisfies
    `failsAtPrime K₀ 𝔭 ℓ` for some prime `ℓ ≤ Y₂` (split into `ℓ ≤ Z₀`, `Z₀ < ℓ ≤ Y₁`, and
-   `Y₁ < ℓ ≤ Y₂`) or has `Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤ p.val / (Y₂ + 1)`.
+   `Y₁ < ℓ ≤ Y₂`) or has `Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ p.val / (Y₂ + 1)`.
 2. **Range 2 Uniform ERH Upper Bound (`range2_kummerStep_upper_bound`)**:
    Lifts `failsAtPrime K₀ 𝔭 ℓ` (`Z₀ < ℓ ≤ Y₁ := ⌊√x / (log x)^4⌋₊`) to complete splitting in
    `H_ℓ = kummerStep K₀ ℓ (kummerRoot ε ℓ)` via `IsArithFrobAt.exists_of_isInvariant` and
@@ -25,7 +25,7 @@ Lenstra 1977, Theorems 3.1 & 4.6, Corollary 4.8) for every algebraic number fiel
    `Sieve.linearFormsPrimeCount_one_le_of_cutoff` (`z = ⌊x^{1/8}⌋₊`) and dyadic block summation
    with `ExplicitPrimeBounds.chebyshev_psi_le`.
 4. **Range 4 Small-Image Bound (`range4_small_range_upper_bound`)**:
-   Bounds degree-one primes with `|(unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range| ≤ p / (Y₂ + 1)` via
+   Bounds degree-one primes with `|(Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range| ≤ p / (Y₂ + 1)` via
    `HarperCriterion.card_primes_small_unitRange_le`.
 5. **Four-Range Synthesis & Universe Transfer (`numberField_artin_primitive_root_density_proved`)**:
    Combines Ranges 1–4 on `K₀ : IntermediateField ℚ ℂ` and transfers across universes via
@@ -66,12 +66,12 @@ lemma ramificationIdx_eq_one_of_not_dvd_natAbs_discr
 /-- **Lagrange Four-Range Dichotomy (`nonSurjective_ones_dichotomy`)**:
 for any number field `K`, rational prime `p : Nat.Primes`, degree-one prime ideal `𝔭 ∈ ones K p`,
 and cutoff `Y₂ : ℕ`, if `¬ IsUnitSurjectivePrime K 𝔭`, then either `failsAtPrime K 𝔭 ℓ` holds for
-some `ℓ ≤ Y₂`, or `Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ p.val / (Y₂ + 1)`. -/
+some `ℓ ≤ Y₂`, or `Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ p.val / (Y₂ + 1)`. -/
 lemma nonSurjective_ones_dichotomy
     {K : Type*} [Field K] [NumberField K] {p : Nat.Primes} {𝔭 : FinPlace K}
     (h𝔭 : 𝔭 ∈ ones K p) (Y₂ : ℕ) (hnot : ¬ IsUnitSurjectivePrime K 𝔭) :
     (∃ ℓ : ℕ, ℓ ≤ Y₂ ∧ failsAtPrime K 𝔭 ℓ) ∨
-      Nat.card (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range ≤ p.val / (Y₂ + 1) := by
+      Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ p.val / (Y₂ + 1) := by
   have h𝔭_p : 𝔭.resPrime = p := Primes.mem_pPlaces_iff.mp (Finset.mem_filter.mp h𝔭).1
   have h𝔭_f : 𝔭.f = 1 := (Finset.mem_filter.mp h𝔭).2
   let _ : Field (𝓞 K ⧸ 𝔭.asIdeal) := Ideal.Quotient.field 𝔭.asIdeal
@@ -84,7 +84,7 @@ lemma nonSurjective_ones_dichotomy
   let G := (𝓞 K ⧸ 𝔭.asIdeal)ˣ
   have hcard_G : Nat.card G = p.val - 1 := by
     rw [Nat.card_eq_fintype_card, Fintype.card_units, hcard_F]
-  let R : Subgroup G := (unitQuotientMap (𝓞 K) 𝔭.asIdeal).range
+  let R : Subgroup G := (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range
   have hlagrange : Nat.card R * R.index = p.val - 1 :=
     (Subgroup.card_mul_index R).trans hcard_G
   have hp_ge2 : 2 ≤ p.val := p.prop.two_le
@@ -114,7 +114,7 @@ lemma nonSurjective_ones_dichotomy
         rw [h1, Nat.mul_div_cancel_left _ hℓ_prime.pos]
       rw [hdiv_eq]
       let _ : Fintype R := Fintype.ofFinite R
-      let y : R := ⟨unitQuotientMap (𝓞 K) 𝔭.asIdeal u, ⟨u, rfl⟩⟩
+      let y : R := ⟨(Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom) u, ⟨u, rfl⟩⟩
       have hy_pow : y ^ Nat.card R = 1 := by
         rw [Nat.card_eq_fintype_card]
         exact pow_card_eq_one
@@ -236,7 +236,7 @@ lemma abstract_kummerStep_place_mem_ones
     have hval1 : Ideal.Quotient.mk 𝔭.asIdeal (((ε : 𝓞 K₀) ^ ((p.val - 1) / ℓ)) - 1) = 0 := by
       rw [map_sub, map_one, map_pow]
       have hqval : (Ideal.Quotient.mk 𝔭.asIdeal (ε : 𝓞 K₀)) ^ ((p.val - 1) / ℓ) = 1 := by
-        simpa [unitQuotientMap] using congrArg Units.val hq1
+        simpa using congrArg Units.val hq1
       rw [hqval, sub_self]
     have hmem_𝔭 : (ε : 𝓞 K₀) ^ ((p.val - 1) / ℓ) - 1 ∈ 𝔭.asIdeal :=
       Ideal.Quotient.eq_zero_iff_mem.mp hval1
@@ -1306,7 +1306,7 @@ private lemma div_sqrt_mul_eq {x s p4 : ℝ} (hs : s ≠ 0) (hp4 : p4 ≠ 0) (hx
 for any number field `K₀` with `Infinite (𝓞 K₀)ˣ`, there exists `C_R4 > 0` such that for all
 `x ≥ max 16 ((4 * 64 ^ 4) ^ 16)`, setting `Y₂ := ⌊Real.sqrt x * (Real.log x) ^ 4⌋₊`, the total
 number of degree-one primes `𝔭 ∈ ones K₀ p` (`p ∈ dyadicHalfBand.primes (1 / x)`) with
-`Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤ p.val / (Y₂ + 1)` is at most
+`Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ p.val / (Y₂ + 1)` is at most
 `C_R4 * (x / (Real.log x) ^ 2)`. -/
 lemma range4_small_range_upper_bound
     (K₀ : Type*) [Field K₀] [NumberField K₀] [Infinite (𝓞 K₀)ˣ] :
@@ -1315,7 +1315,7 @@ lemma range4_small_range_upper_bound
         let Y₂ : ℕ := ⌊Real.sqrt x * (Real.log x) ^ 4⌋₊
         (∑ p ∈ dyadicHalfBand.primes (1 / x),
           (((ones K₀ p).filter
-            (fun 𝔭 => Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤
+            (fun 𝔭 => Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤
               p.val / (Y₂ + 1))).card : ℝ)) ≤
           C_R4 * (x / (Real.log x) ^ 2) := by
   obtain ⟨C_GM, hCGM_ge1, hGM⟩ := card_primes_small_unitRange_le K₀
@@ -1360,7 +1360,7 @@ lemma range4_small_range_upper_bound
     exact max_le (by linarith only [hratio_ge1, hpos_r]) (by linarith only [hfl, hpos_r])
   let F_p : Nat.Primes → Finset (FinPlace K₀) :=
     fun p => (ones K₀ p).filter
-      (fun 𝔭 => Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤ p.val / (Y₂ + 1))
+      (fun 𝔭 => Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ p.val / (Y₂ + 1))
   have hdisj_Fp : (dyadicHalfBand.primes (1 / x) : Set Nat.Primes).PairwiseDisjoint F_p := by
     intro p₁ _ p₂ _ hne
     refine Finset.disjoint_left.mpr fun 𝔭 h₁ h₂ => hne ?_
@@ -1374,11 +1374,11 @@ lemma range4_small_range_upper_bound
       (∑ p ∈ dyadicHalfBand.primes (1 / x), ((F_p p).card : ℝ)) = (S_R4.card : ℝ) := by
     dsimp [S_R4]
     rw [Finset.card_biUnion hdisj_Fp, Nat.cast_sum]
-  have hS_bound : ∀ 𝔭 ∈ S_R4, Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤ Y_GM := by
+  have hS_bound : ∀ 𝔭 ∈ S_R4, Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ Y_GM := by
     intro 𝔭 h𝔭
     rcases Finset.mem_biUnion.mp h𝔭 with ⟨p, hp_band, h𝔭_F⟩
     have hp_hi : (p.val : ℝ) ≤ x := (mem_dyadicHalfBand_primes_inv hx_pos).mp hp_band |>.2
-    have hle_div : Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤ p.val / (Y₂ + 1) :=
+    have hle_div : Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ p.val / (Y₂ + 1) :=
       (Finset.mem_filter.mp h𝔭_F).2
     have hdiv_le_YGM : p.val / (Y₂ + 1) ≤ Y_GM := by
       have hY₂_gt : Real.sqrt x * (Real.log x) ^ 4 < (Y₂ : ℝ) + 1 := Nat.lt_floor_add_one _
@@ -1515,7 +1515,7 @@ lemma artin_density_for_intermediateField
           (∑ ℓ ∈ (Finset.Ioc Y₁ Y₂).filter Nat.Prime,
             (((ones K₀ p).filter (fun 𝔭 => failsAtPrime K₀ 𝔭 ℓ)).card : ℝ)) +
           (((ones K₀ p).filter
-            (fun 𝔭 => Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤
+            (fun 𝔭 => Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤
               p.val / (Y₂ + 1))).card : ℝ) := by
     intro p _
     let A := (ones K₀ p).filter (fun 𝔭 => ∀ ℓ : ℕ, ℓ ≤ Z₀ → ¬ failsAtPrime K₀ 𝔭 ℓ)
@@ -1525,7 +1525,7 @@ lemma artin_density_for_intermediateField
     let S_3 := ((Finset.Ioc Y₁ Y₂).filter Nat.Prime).biUnion
       (fun ℓ => (ones K₀ p).filter (fun 𝔭 => failsAtPrime K₀ 𝔭 ℓ))
     let S_4 := (ones K₀ p).filter
-      (fun 𝔭 => Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤ p.val / (Y₂ + 1))
+      (fun 𝔭 => Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤ p.val / (Y₂ + 1))
     have hsub_A : A ⊆ S_surj ∪ S_2 ∪ S_3 ∪ S_4 := by
       intro 𝔭 h𝔭
       obtain ⟨h_ones, h_noZ₀⟩ := Finset.mem_filter.mp h𝔭
@@ -1576,7 +1576,7 @@ lemma artin_density_for_intermediateField
           (((ones K₀ p).filter (fun 𝔭 => failsAtPrime K₀ 𝔭 ℓ)).card : ℝ)) +
       (∑ p ∈ dyadicHalfBand.primes (1 / x),
         (((ones K₀ p).filter
-          (fun 𝔭 => Nat.card (unitQuotientMap (𝓞 K₀) 𝔭.asIdeal).range ≤
+          (fun 𝔭 => Nat.card (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom).range ≤
             p.val / (Y₂ + 1))).card : ℝ)) := by
     refine (Finset.sum_le_sum hper_p_union).trans (le_of_eq ?_)
     simp only [Finset.sum_add_distrib]

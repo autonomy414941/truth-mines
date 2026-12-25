@@ -3068,17 +3068,6 @@ private lemma card_ones_eq_of_ringEquiv {F F₀ : Type*} [Field F] [NumberField 
     rw [E.apply_symm_apply] at habs
     exact habs.symm.trans hw
 
-private lemma exists_typeZero_ratAlgEquiv (F : Type*) [Field F] [NumberField F] :
-    ∃ (F₀ : Type) (_ : Field F₀) (_ : NumberField F₀),
-      Nonempty (@AlgEquiv ℚ F F₀ _ _ _ DivisionRing.toRatAlgebra DivisionRing.toRatAlgebra) := by
-  obtain ⟨F₀, hField₀, hNF₀, _hAlg₀, ⟨e_raw⟩⟩ := exists_typeZero_numberField_algEquiv F
-  let _ : Field F₀ := hField₀
-  let _ : NumberField F₀ := hNF₀
-  obtain ⟨f⟩ : Nonempty (F ≃+* F₀) := ⟨e_raw.toRingEquiv⟩
-  clear e_raw _hAlg₀
-  exact ⟨F₀, hField₀, hNF₀,
-    ⟨AlgEquiv.ofRingEquiv (f := f) (fun q => RingHom.map_rat_algebraMap f.toRingHom q)⟩⟩
-
 /-- **Uniform ERH Degree-One Prime Log-Weighted Upper Bound**:
 there exists an absolute constant `C > 0` such that for every algebraic number field `F` and every
 `x ≥ 2`,
@@ -3096,8 +3085,8 @@ theorem degreeOne_prime_log_sum_le_of_erh :
   have hC_main_pos : 0 < C_main := by dsimp [C_main]; positivity
   refine ⟨C_main, hC_main_pos, ?_⟩
   intro F _ _ x hx_ge2
-  -- Transfer `F : Type*` to `F₀ : Type` via `exists_typeZero_ratAlgEquiv`
-  obtain ⟨F₀, hField₀, hNF₀, ⟨e⟩⟩ := exists_typeZero_ratAlgEquiv F
+  -- Transfer `F : Type*` to `F₀ : Type` via `exists_typeZero_numberField_algEquiv`
+  obtain ⟨F₀, hField₀, hNF₀, ⟨e⟩⟩ := exists_typeZero_numberField_algEquiv F
   let _ : Field F₀ := hField₀
   let _ : NumberField F₀ := hNF₀
   have hdeg_eq : Module.finrank ℚ F = Module.finrank ℚ F₀ :=

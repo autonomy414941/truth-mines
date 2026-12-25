@@ -26,9 +26,9 @@ Motzkin's Euclidean filtration (Motzkin 1949; Samuel 1971), Harper's Euclidean c
 * `motzkinSet R n`: Motzkin's inductive Euclidean filtration on a commutative ring `R`, with
   `motzkinSet R 0 = {0}` and `motzkinSet R (n + 1)` extending `motzkinSet R n` by all nonzero
   `b ∈ R` every residue class modulo which has a representative in `motzkinSet R n`.
-* `unitQuotientMap R I`: the canonical unit-reduction homomorphism `Rˣ →* (R ⧸ I)ˣ`.
 * `IsUnitSurjectivePrime K 𝔭`: the primitive-root unit-surjectivity predicate
-  `Function.Surjective (unitQuotientMap (𝓞 K) 𝔭.asIdeal)` on a nonzero prime ideal `𝔭` of `𝓞 K`.
+  `Function.Surjective (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom)` on a nonzero prime
+  ideal `𝔭` of `𝓞 K`.
 * `unitSurjectivePrimesUpTo K x`: the set `B₁(x)` of unit-surjective nonzero prime ideals `𝔭` of
   `𝓞 K` with `(Ideal.absNorm 𝔭.asIdeal : ℝ) ≤ x`.
 -/
@@ -57,16 +57,12 @@ def motzkinSet (R : Type*) [CommRing R] : ℕ → Set R
   | n + 1 =>
       motzkinSet R n ∪ {b : R | b ≠ 0 ∧ ∀ a : R, ∃ r ∈ motzkinSet R n, b ∣ (a - r)}
 
-/-- The canonical unit-reduction homomorphism `Rˣ →* (R ⧸ I)ˣ` modulo an ideal `I` of `R`. -/
-def unitQuotientMap (R : Type*) [CommRing R] (I : Ideal R) : Rˣ →* (R ⧸ I)ˣ :=
-  Units.map (Ideal.Quotient.mk I).toMonoidHom
-
 /-- A nonzero prime ideal `𝔭` of the ring of integers `𝓞 K` is *unit-surjective* if the global unit
 group `(𝓞 K)ˣ` maps surjectively onto the multiplicative group `(𝓞 K ⧸ 𝔭.asIdeal)ˣ` of nonzero
 residue classes modulo `𝔭` (Weinberger 1973; Lenstra 1977; Harper 2004; Murty–Petersen 2013, Conjecture 1.2). -/
 def IsUnitSurjectivePrime (K : Type*) [Field K] [NumberField K]
     (𝔭 : HeightOneSpectrum (𝓞 K)) : Prop :=
-  Function.Surjective (unitQuotientMap (𝓞 K) 𝔭.asIdeal)
+  Function.Surjective (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom)
 
 /-- The set `B₁(x)` of unit-surjective nonzero prime ideals `𝔭` of `𝓞 K` of absolute norm at most
 `x` (`(Ideal.absNorm 𝔭.asIdeal : ℝ) ≤ x`). -/
