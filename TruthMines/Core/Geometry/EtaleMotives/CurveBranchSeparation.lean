@@ -68,7 +68,7 @@ def diagonal : M →ₗ[R] ∀ p : minimalPrimes R, lattice M p :=
   LinearMap.pi (component M)
 
 omit [IsNoetherianRing R] in
-private theorem separation (p q : minimalPrimes R) (hpq : p ≠ q) :
+theorem exists_generic_annihilator (p q : minimalPrimes R) (hpq : p ≠ q) :
     ∃ c ∉ p.1, ∀ z : lattice M q, c • z = 0 := by
   have nh : ¬ q.1 ≤ p.1 := by
     intro h
@@ -105,7 +105,7 @@ private theorem simultaneous (p : minimalPrimes R) :
   | insert q T _ ih =>
     intro h
     have hpq : p ≠ q := by aesop
-    obtain ⟨x,hx,hxz⟩ := separation M p q hpq
+    obtain ⟨x,hx,hxz⟩ := exists_generic_annihilator M p q hpq
     obtain ⟨y,hy,hyz⟩ := ih (by aesop)
     refine ⟨x*y,p.2.isPrime.mul_notMem hx hy,?_⟩
     intro w hw z
