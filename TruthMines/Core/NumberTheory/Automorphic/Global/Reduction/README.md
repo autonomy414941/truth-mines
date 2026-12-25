@@ -100,3 +100,45 @@ is reused from `Global/ConstantTerm`, and the split-center evaluation
 is in its existing `Global/NormOne` home. No assertion of global
 cuspidal rapid decay, the trace formula, or automorphic induction is
 included.
+
+## Full adelic Iwasawa Haar integration and standard unipotent disintegration
+
+Goldfeld–Jacquet, [*Automorphic Representations and L-functions for GL(n)*](https://www.math.columbia.edu/~goldfeld/LanglandsBookChapter.pdf#page=32),
+§5 (p. 22) and §8 (pp. 32–34), use the actual norm-one Iwasawa measure
+$du\,\delta(b)^{-1}db\,dk$ and the standard decomposition
+$N=N_\theta V_\theta$ into the Levi upper unipotent group and the unipotent radical. The equivalent radical-first chart $V_\theta N_\theta$ is used here.
+Both integration structures now use the existing adelic group and
+its actual Haar measures over every number field and positive rank.
+
+* [BorelCoordinates](BorelCoordinates.lean) and [BorelHaar](BorelHaar.lean):
+  `normOne_borel_factorization`, `normOneBorelHomeomorph`,
+  `map_torusConjugation`, and `normOneBorelHaar_isHaar` give the actual
+  Borel coordinates and the modular inverse density. The ordinary
+  Borel and diagonal projection have been generalized to arbitrary
+  commutative rings, without redefining the existing local groups.
+* [IwasawaHaar](IwasawaHaar.lean): `normOne_iwasawa_measure` is the
+  positive finite scalar equality of measures, for arbitrary genuine
+  Haar choices on the norm-one group, diagonal group and compact group.
+  It handles the real compact intersection, rather than claiming a
+  unique Iwasawa product. Its integral forms are `iwasawa_integral`,
+  `iwasawa_integrable`, and `iwasawa_lintegral`.
+* [BlockHaar](../ConstantTerm/BlockHaar.lean) and [BlockQuotient](../ConstantTerm/BlockQuotient.lean):
+  `blockRadicalHomeomorph_preserving`,
+  `blockRationalDomain_fundamental`, `blockRationalDomain_preserving`,
+  `blockRationalDomain_integral` and `blockRationalDomain_lintegral`
+  express the actual full unitriangular Haar measure and its exact
+  rational domain in the radical–Levi coordinates of every monotone
+  standard block map. These formulas use normalized additive Haar;
+  the triangular shear in the root-entry coordinates has Jacobian one.
+  The genuine rational domain has exactly one representative for each
+  left orbit, and Tonelli and Fubini hold with the actual restricted
+  Haar measures, including the actual full normalized `constantTerm_full_eq_iterated` in the existing constant-term API. The algebraic decomposition is in
+  [ParabolicBlocks](../../ParabolicBlocks.lean).
+* The common coordinate-dilation Jacobian is in
+  [CyclicBaseChange/CoordinateScale](../CyclicBaseChange/CoordinateScale.lean).
+  It uses the established additive vector Haar measure, rather than a
+  new normalization.
+
+These are unconditional measure and quotient integration statements.
+They do not assert cuspidal rapid decay or the global discrete spectral
+decomposition.
