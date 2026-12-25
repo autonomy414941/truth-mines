@@ -44,15 +44,15 @@ def chartGraded {U V : FramedAffine E d} (h : U ≤ V) :
     gradedPiece (sectionRing E d V) (sectionModule E d V) →+*ᵍ gradedPiece (sectionRing E d U) (sectionModule E d U) :=
   framedGraded (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
 
-private theorem chart_scalar {U V : FramedAffine E d} (h : U ≤ V) (r : sectionRing E d V) :
+theorem chart_scalar {U V : FramedAffine E d} (h : U ≤ V) (r : sectionRing E d V) :
     chartGraded E d h (algebraMap (sectionRing E d V) _ r) = algebraMap (sectionRing E d U) _ (scalarRes E d h r) :=
   framedGraded_scalar _ _ _ _
 
-private theorem chart_generator {U V : FramedAffine E d} (h : U ≤ V) (v : sectionModule E d V) :
+theorem chart_generator {U V : FramedAffine E d} (h : U ≤ V) (v : sectionModule E d V) :
     chartGraded E d h (ι (sectionRing E d V) (sectionModule E d V) v) = ι (sectionRing E d U) _ (res E d h v) :=
   framedGraded_generator _ _ _ _ (res_basis E d h) v
 
-private theorem chart_id (U : FramedAffine E d) :
+theorem chart_id (U : FramedAffine E d) :
     chartGraded E d (le_refl U) = GradedRingHom.id _ := by
   apply DFunLike.ext; intro z
   change chartGraded E d (le_refl U) z = z
@@ -68,7 +68,7 @@ private theorem chart_id (U : FramedAffine E d) :
   | mul _ _ ha hb => simp [map_mul,ha,hb]
   | add _ _ ha hb => simp [map_add,ha,hb]
 
-private theorem chart_comp {U V W : FramedAffine E d} (a : U ≤ V) (b : V ≤ W) :
+theorem chart_comp {U V W : FramedAffine E d} (a : U ≤ V) (b : V ≤ W) :
     chartGraded E d (a.trans b) = (chartGraded E d a).comp (chartGraded E d b) := by
   apply DFunLike.ext; intro z
   change chartGraded E d (a.trans b) z = chartGraded E d a (chartGraded E d b z)

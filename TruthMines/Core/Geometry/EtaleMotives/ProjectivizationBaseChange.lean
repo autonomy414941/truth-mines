@@ -85,18 +85,24 @@ theorem generator_cover :
     | mul x y hx hy => exact mul_mem (hx trivial) (hy trivial)
     | add x y hx hy => exact add_mem (hx trivial) (hy trivial)
 
+/-- Standard symmetric generators trivialize every twist, hence any everywhere
+defined morphism out of its graded ring pulls back the actual twisting sheaf. -/
+theorem isIso_mapPullback_fromSymmetric {B' σ : Type u} [CommRing B'] [SetLike σ B']
+    [AddSubgroupClass σ B'] {ℬ : ℕ → σ} [GradedRing ℬ] (f : gradedPiece R M →+*ᵍ ℬ)
+    (hf : irrelevant ℬ ≤ (irrelevant (gradedPiece R M)).map f) (n : ℕ) :
+    IsIso (ProjTwist.mapPullback f hf n) := by
+  let b (m : M) : gradedPiece R M 1 :=
+    ⟨ι R M m,by simpa only [gradedPiece,pow_one] using LinearMap.mem_range_self (ι R M) m⟩
+  apply ProjTwist.isIso_mapPullback_of_cover f hf n b
+  change ⨆ m : M, (Proj.map f hf) ⁻¹ᵁ Proj.basicOpen (gradedPiece R M) (ι R M m) = ⊤
+  rw [← Scheme.Hom.preimage_iSup,generator_cover,Scheme.Hom.preimage_top]
+
 /-- Scalar extension pulls back the genuine positive twisting sheaf. -/
 def extendTwistIso :
     (Scheme.Modules.pullback (extendMap R S M)).obj (affineTwist (R := R) (M := M)) ≅
-      affineTwist (R := S) (M := V) := by
-  let f := extendGraded R S M
-  let b (m : M) : gradedPiece R M 1 :=
-    ⟨ι R M m,by simpa only [gradedPiece,pow_one] using LinearMap.mem_range_self (ι R M) m⟩
-  have h : ⨆ m : M, Proj.basicOpen (gradedPiece S V) (f (b m).val) = ⊤ := by
-    change ⨆ m : M, extendMap R S M ⁻¹ᵁ Proj.basicOpen (gradedPiece R M) (ι R M m) = ⊤
-    rw [← Scheme.Hom.preimage_iSup,generator_cover,Scheme.Hom.preimage_top]
-  exact @asIso (affineProjectivization S V).Modules _ _ _ (ProjTwist.mapPullback f (extendGraded_irrelevant R S M) 1)
-    (ProjTwist.isIso_mapPullback_of_cover f _ 1 b h)
+      affineTwist (R := S) (M := V) :=
+  @asIso (affineProjectivization S V).Modules _ _ _ (ProjTwist.mapPullback _ (extendGraded_irrelevant R S M) 1)
+    (isIso_mapPullback_fromSymmetric R M _ (extendGraded_irrelevant R S M) 1)
 
 /-- On a principal affine open the relative projectivization square is Cartesian,
 including rings with zero divisors and modules with no basis. -/
