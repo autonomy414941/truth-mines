@@ -23,7 +23,8 @@ open TraceContraction
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-private theorem ae_tendsto_zero_of_sq_bound (μ : Measure Ω) [IsProbabilityMeasure μ]
+/-- Summable inverse-square mean bounds imply almost sure convergence to zero. -/
+theorem ae_tendsto_zero_of_sq_bound (μ : Measure Ω) [IsProbabilityMeasure μ]
     (f : ℕ→Ω→ℂ) (hf : ∀ n, Integrable (fun ω => ‖f n ω‖^2) μ) (C : ℝ) (hC : 0≤C)
     (hb : ∀ᶠ n : ℕ in atTop, (∫ ω,‖f n ω‖^2 ∂μ)≤C/((n:ℝ)+1)^2) :
     ∀ᵐ ω ∂μ, Tendsto (fun n => f n ω) atTop (𝓝 0) := by
