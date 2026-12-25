@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Pi
 
 Shared higher-order scalar-tensor slice-rank definitions and slotwise partial-evaluation
 functionals used across finite-field slice-rank extension-loss bounds (`TruthMines.SharpSlice`)
-and Kronecker-product / imperfect-field slice-rank classifications (`TruthMines.SliceProduct`):
+and Kronecker-product / imperfect-field slice-rank classifications (`TruthMines.Results.SliceProduct`):
 
 * **Multilinear forms and subspace-box slice rank**: `form`, `change`, `Box`, `cost`,
   `Vanishes`, `HasCover`, `sliceRank`, `sliceRank_le`, and `optimal`.

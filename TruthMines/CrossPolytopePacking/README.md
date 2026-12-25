@@ -152,7 +152,7 @@ $$
 for every $0<\kappa<4\sqrt{\exp(0.89510)/0.85172}=6.7807864\ldots$.
 The theorem `infinitely_many_exceptional_67807` specializes this to
 $6.7807$. Compare [Bright, Theorem 3.1](https://arxiv.org/pdf/2301.11056#page=8)
-with $6.56338$ and the [earlier logistic construction](../ExceptionalAbc/README.md)
+with $6.56338$ and the [earlier logistic construction](../Results/ExceptionalAbc/README.md)
 with $4\sqrt{e}=6.594885\ldots$.
 
 Use the [shared odd-prime supply lemma](../Core/NumberTheory/AbcCounting/OddPrimeSupply.lean) (`exists_oddPrimes`) at arbitrarily

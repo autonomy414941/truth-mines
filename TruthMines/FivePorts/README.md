@@ -11,7 +11,7 @@ sequence of legal requests, as in Definition 8 of
 
 This supplies the obstruction in the [classification for three
 decisions](../CycleAgreement/README.md). The averaging argument in
-[`AgreementExtraction`](../AgreementExtraction/README.md) stops at
+[`AgreementExtraction`](../Results/AgreementExtraction/README.md) stops at
 six ports. At five, the adversary can preserve two other solo replies
 after every first request. The additional information comes from
 **a sequence of replies to the same process**.
