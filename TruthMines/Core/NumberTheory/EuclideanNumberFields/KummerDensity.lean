@@ -10,6 +10,7 @@ public import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 public import Mathlib.FieldTheory.Normal.Closure
 public import Mathlib.NumberTheory.Cyclotomic.Basic
 public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.NumberTheory.NumberField.Discriminant.Different
 public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
@@ -67,7 +68,7 @@ open TruthMines.Core.NumberTheory.ExplicitPrimeBounds
 /-! ## Section 1: Primitive Unit, Maximal `2`-Power Torsion, and Kummer Discriminant Divisibility -/
 
 /-- Any `ℚ`-finite-dimensional `IntermediateField ℚ ℂ` is an algebraic `NumberField`. -/
-lemma numberField_of_intermediateField (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L] :
+private lemma numberField_of_intermediateField (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L] :
     NumberField L where
   to_charZero := inferInstance
   to_finiteDimensional := inferInstance
@@ -96,7 +97,7 @@ lemma finiteDimensional_adjoinComplex (F : IntermediateField ℚ ℂ) [FiniteDim
   infer_instance
 /-- Fast kernel-friendly `IsScalarTower ℚ A B` for any `ℚ`-algebras `A` and `B`
 (avoiding expensive kernel `rfl` unfolding of `DivisionRing.toRatAlgebra`). -/
-lemma isScalarTower_rat (A B : Type*) [Field A] [CharZero A]
+private lemma isScalarTower_rat (A B : Type*) [Field A] [CharZero A]
     [Field B] [CharZero B] [Algebra ℚ A] [Algebra ℚ B] [Algebra A B] :
     IsScalarTower ℚ A B :=
   IsScalarTower.of_algebraMap_eq fun q => (RingHom.map_rat_algebraMap (algebraMap A B) q).symm
@@ -480,11 +481,14 @@ lemma isIntegral_rat_primRootComplex {n : ℕ} (hn : n ≠ 0) :
 abbrev ratCyclotomicField (n : ℕ) : IntermediateField ℚ ℂ :=
   IntermediateField.adjoin ℚ ({primRootComplex n} : Set ℂ)
 
+scoped instance instIsCyclotomicExtensionRatCyclotomic (n : ℕ) [NeZero n] :
+    IsCyclotomicExtension {n} ℚ (ratCyclotomicField n) :=
+  (IntermediateField.isCyclotomicExtension_singleton_iff_eq_adjoin n ℚ ℂ
+    (ratCyclotomicField n) (isPrimitiveRoot_primRootComplex (NeZero.ne n))).mpr rfl
+
 scoped instance instFiniteDimensionalRatCyclotomic (n : ℕ) [NeZero n] :
     FiniteDimensional ℚ (ratCyclotomicField n) :=
-  IntermediateField.finiteDimensional_adjoin fun z hz => by
-    rw [Set.mem_singleton_iff.mp hz]
-    exact isIntegral_rat_primRootComplex (NeZero.ne n)
+  IsCyclotomicExtension.finiteDimensional {n} ℚ (ratCyclotomicField n)
 
 /-- Degree, Galois property, and discriminant prime factors of `ℚ(ζ_ℓ) ⊆ ℂ` for prime `ℓ`. -/
 lemma finrank_and_galois_rat_cyclotomic {ℓ : ℕ} (hℓ : ℓ.Prime) :
@@ -493,83 +497,15 @@ lemma finrank_and_galois_rat_cyclotomic {ℓ : ℕ} (hℓ : ℓ.Prime) :
       Module.finrank ℚ (ratCyclotomicField ℓ) = ℓ - 1 ∧
       ∀ p : ℕ, p.Prime → p ∣ (NumberField.discr (ratCyclotomicField ℓ)).natAbs → p = ℓ := by
   intro _
-  let Q_ℓ := ratCyclotomicField ℓ
-  have _ : NeZero (ℓ : ℚ) := ⟨Nat.cast_ne_zero.mpr hℓ.ne_zero⟩
-  have hζ : IsPrimitiveRoot (primRootComplex ℓ) ℓ := isPrimitiveRoot_primRootComplex hℓ.ne_zero
-  have hint : IsIntegral ℚ (primRootComplex ℓ) := isIntegral_rat_primRootComplex hℓ.ne_zero
-  have hmin : minpoly ℚ (primRootComplex ℓ) = Polynomial.cyclotomic ℓ ℚ :=
-    (hζ.minpoly_eq_cyclotomic_of_irreducible (Polynomial.cyclotomic.irreducible_rat hℓ.pos)).symm
-  have hdeg : Module.finrank ℚ Q_ℓ = ℓ - 1 := by
-    dsimp [Q_ℓ, ratCyclotomicField]
-    rw [IntermediateField.adjoin.finrank hint, hmin, Polynomial.natDegree_cyclotomic,
-      Nat.totient_prime hℓ]
-  -- `Q_ℓ` is the splitting field of `X ^ ℓ - 1` over `ℚ`
-  have hQ_eq_rootSet :
-      Q_ℓ = IntermediateField.adjoin ℚ (((X : ℚ[X]) ^ ℓ - 1).rootSet ℂ) := by
-    apply le_antisymm
-    · dsimp [Q_ℓ, ratCyclotomicField]
-      rw [IntermediateField.adjoin_le_iff, Set.singleton_subset_iff]
-      refine IntermediateField.subset_adjoin ℚ _ ?_
-      rw [mem_rootSet_of_ne (by
-        simpa using X_pow_sub_C_ne_zero hℓ.pos (1 : ℚ))]
-      simp [hζ.pow_eq_one]
-    · rw [IntermediateField.adjoin_le_iff]
-      intro z hz
-      rw [mem_rootSet_of_ne (by simpa using X_pow_sub_C_ne_zero hℓ.pos (1 : ℚ))] at hz
-      have hz_pow : z ^ ℓ = 1 := by
-        have : z ^ ℓ - 1 = 0 := by simpa using hz
-        exact sub_eq_zero.mp this
-      have hprod := X_pow_sub_C_eq_prod hζ hℓ.pos (one_pow ℓ)
-      have heval : Polynomial.eval z ((X : ℂ[X]) ^ ℓ - C (1 : ℂ)) = 0 := by
-        simp [hz_pow]
-      rw [hprod, Polynomial.eval_prod] at heval
-      rcases Finset.prod_eq_zero_iff.mp heval with ⟨j, -, hj⟩
-      simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, mul_one,
-        sub_eq_zero] at hj
-      rw [hj]
-      exact pow_mem (IntermediateField.mem_adjoin_simple_self ℚ (primRootComplex ℓ)) j
-  have hgal : IsGalois ℚ Q_ℓ := by
-    let P0 : ℚ[X] := X ^ ℓ - 1
-    let L0 : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ (P0.rootSet ℂ)
-    have hsplit : (P0.map (algebraMap ℚ ℂ)).Splits := IsAlgClosed.splits _
-    have _ : Polynomial.IsSplittingField ℚ L0 P0 :=
-      IntermediateField.adjoin_rootSet_isSplittingField hsplit
-    have _ : Normal ℚ L0 := Normal.of_isSplittingField P0
-    have _ : FiniteDimensional ℚ L0 :=
-      Polynomial.IsSplittingField.finiteDimensional L0 P0
-    have _ : Algebra.IsSeparable ℚ L0 := Algebra.IsSeparable.of_integral ℚ L0
-    have hgal0 : IsGalois ℚ L0 := {}
-    have hEq : Q_ℓ = L0 := hQ_eq_rootSet
-    exact hEq ▸ hgal0
-  refine ⟨hgal, hdeg, fun p hp hp_dvd => ?_⟩
-  let ζ_Q : Q_ℓ := ⟨primRootComplex ℓ, IntermediateField.mem_adjoin_simple_self ℚ _⟩
-  have hζ_Q_pow : ζ_Q ^ ℓ = 1 := Subtype.ext hζ.pow_eq_one
-  let θ_Q : 𝓞 Q_ℓ := ⟨ζ_Q, IsIntegral.of_pow hℓ.pos (hζ_Q_pow ▸ isIntegral_one)⟩
-  have hpow_θ : θ_Q ^ ℓ = algebraMap (𝓞 ℚ) (𝓞 Q_ℓ) ((1 : (𝓞 ℚ)ˣ) : 𝓞 ℚ) := by
-    rw [Units.val_one, map_one]
-    exact Subtype.ext hζ_Q_pow
-  have hgen_θ : Algebra.adjoin ℚ ({(algebraMap (𝓞 Q_ℓ) Q_ℓ) θ_Q} : Set Q_ℓ) = ⊤ := by
-    have hsub := IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
-      (Algebra.IsAlgebraic.isAlgebraic (R := ℚ) ((algebraMap (𝓞 Q_ℓ) Q_ℓ) θ_Q))
-    have htop_if : IntermediateField.adjoin ℚ ({(algebraMap (𝓞 Q_ℓ) Q_ℓ) θ_Q} : Set Q_ℓ) = ⊤ := by
-      rw [eq_top_iff]
-      intro y _
-      let J : IntermediateField ℚ ℂ :=
-        (IntermediateField.adjoin ℚ ({(algebraMap (𝓞 Q_ℓ) Q_ℓ) θ_Q} : Set Q_ℓ)).map Q_ℓ.val
-      have hQ_le_J : Q_ℓ ≤ J := by
-        dsimp [Q_ℓ, ratCyclotomicField]
-        rw [IntermediateField.adjoin_le_iff, Set.singleton_subset_iff]
-        exact ⟨(algebraMap (𝓞 Q_ℓ) Q_ℓ) θ_Q,
-          IntermediateField.mem_adjoin_simple_self ℚ _, rfl⟩
-      obtain ⟨w, hw_mem, hw_eq⟩ := hQ_le_J y.2
-      have : w = y := Subtype.ext hw_eq
-      exact this ▸ hw_mem
-    rw [← hsub, htop_if]
-    rfl
-  have hdvd := natAbs_discr_dvd_of_pow_eq_unit hℓ.one_le (1 : (𝓞 ℚ)ˣ) θ_Q hpow_θ hgen_θ
-  rw [NumberField.discr_rat, Int.natAbs_one, mul_one] at hdvd
-  have hp_dvd_ℓ : p ∣ ℓ := hp.dvd_of_dvd_pow (hp_dvd.trans hdvd)
-  exact ((hℓ.dvd_iff_eq hp.ne_one).mp hp_dvd_ℓ).symm
+  have _ : Fact ℓ.Prime := ⟨hℓ⟩
+  refine ⟨IsCyclotomicExtension.isGalois {ℓ} ℚ (ratCyclotomicField ℓ), ?_, fun p hp hp_dvd => ?_⟩
+  · rw [IsCyclotomicExtension.Rat.finrank ℓ (ratCyclotomicField ℓ), Nat.totient_prime hℓ]
+  · have hdiscr : NumberField.discr (ratCyclotomicField ℓ) =
+        (-1) ^ ((ℓ - 1) / 2) * (ℓ : ℤ) ^ (ℓ - 2) := by
+      convert IsCyclotomicExtension.Rat.discr_prime ℓ (ratCyclotomicField ℓ)
+    rw [hdiscr, Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_one, one_pow,
+      one_mul, Int.natAbs_pow, Int.natAbs_natCast] at hp_dvd
+    exact ((hℓ.dvd_iff_eq hp.ne_one).mp (hp.dvd_of_dvd_pow hp_dvd)).symm
 
 /-- Choice of a complex `m`-th root (`m ≥ 1`) of any `z : ℂ`, integral over `ℤ` (and `ℚ`) whenever
 `z` is integral over `ℤ`. -/
@@ -818,40 +754,12 @@ lemma mem_and_isGalois_ratCyclotomicField {n : ℕ} (hn : 0 < n) :
     (∀ z : ℂ, z ^ n = 1 → z ∈ ratCyclotomicField n) ∧
       IsGalois ℚ (ratCyclotomicField n) := by
   intro _
-  have hζ : IsPrimitiveRoot (primRootComplex n) n := isPrimitiveRoot_primRootComplex hn.ne'
-  have hmem_of_pow : ∀ z : ℂ, z ^ n = 1 → z ∈ ratCyclotomicField n := by
-    intro z hz
-    have hprod := X_pow_sub_C_eq_prod hζ hn (one_pow n)
-    have heval : Polynomial.eval z ((X : ℂ[X]) ^ n - Polynomial.C (1 : ℂ)) = 0 := by
-      simp [hz]
-    rw [hprod, Polynomial.eval_prod] at heval
-    rcases Finset.prod_eq_zero_iff.mp heval with ⟨j, -, hj⟩
-    simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, mul_one,
-      sub_eq_zero] at hj
-    rw [hj]
-    exact pow_mem (IntermediateField.mem_adjoin_simple_self ℚ (primRootComplex n)) j
-  have hQ_eq :
-      ratCyclotomicField n = IntermediateField.adjoin ℚ (((X : ℚ[X]) ^ n - 1).rootSet ℂ) := by
-    apply le_antisymm
-    · rw [IntermediateField.adjoin_le_iff, Set.singleton_subset_iff]
-      refine IntermediateField.subset_adjoin ℚ _ ?_
-      rw [mem_rootSet_of_ne (by simpa using X_pow_sub_C_ne_zero hn (1 : ℚ))]
-      simp [hζ.pow_eq_one]
-    · rw [IntermediateField.adjoin_le_iff]
-      intro z hz
-      rw [mem_rootSet_of_ne (by simpa using X_pow_sub_C_ne_zero hn (1 : ℚ))] at hz
-      have hz_pow : z ^ n = 1 := sub_eq_zero.mp (by simpa using hz)
-      exact hmem_of_pow z hz_pow
-  let P0 : ℚ[X] := X ^ n - 1
-  let L0 : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ (P0.rootSet ℂ)
-  have hsplit : (P0.map (algebraMap ℚ ℂ)).Splits := IsAlgClosed.splits _
-  have _ : Polynomial.IsSplittingField ℚ L0 P0 :=
-    IntermediateField.adjoin_rootSet_isSplittingField hsplit
-  have _ : Normal ℚ L0 := Normal.of_isSplittingField P0
-  have _ : FiniteDimensional ℚ L0 := Polynomial.IsSplittingField.finiteDimensional L0 P0
-  have _ : Algebra.IsSeparable ℚ L0 := Algebra.IsSeparable.of_integral ℚ L0
-  have hgal0 : IsGalois ℚ L0 := {}
-  exact ⟨hmem_of_pow, hQ_eq.symm ▸ hgal0⟩
+  have _ : IsCyclotomicExtension {n} ℚ (ratCyclotomicField n).toSubalgebra :=
+    inferInstanceAs (IsCyclotomicExtension {n} ℚ (ratCyclotomicField n))
+  exact ⟨fun _ hz =>
+    IsCyclotomicExtension.mem_of_pow_eq_one {n} (ratCyclotomicField n).toSubalgebra
+      (Set.mem_singleton n) hn.ne' hz,
+    IsCyclotomicExtension.isGalois {n} ℚ (ratCyclotomicField n)⟩
 
 /-- Every complex conjugate (root of `minpoly ℚ (((ε : K₀) : ℂ))` in `ℂ`) of an algebraic unit
 `ε : (𝓞 K₀)ˣ` lies in any normal `L : IntermediateField ℚ ℂ` containing `K₀`, is nonzero, and has
@@ -1627,83 +1535,11 @@ lemma isAbelianGalois_adjoin_primRoot
     let C_q := IntermediateField.adjoin K₀ ({ζ} : Set M)
     FiniteDimensional K₀ C_q ∧ IsAbelianGalois K₀ C_q := by
   intro C_q
-  have hint : IsIntegral K₀ ζ :=
-    IsIntegral.of_pow hq.pos (hζ.pow_eq_one ▸ isIntegral_one)
-  have hfd : FiniteDimensional K₀ C_q :=
-    IntermediateField.finiteDimensional_adjoin fun z hz => by
-      rw [Set.mem_singleton_iff.mp hz]; exact hint
-  have _ : FiniteDimensional K₀ C_q := hfd
-  let ζ_C : C_q := ⟨ζ, IntermediateField.mem_adjoin_simple_self K₀ ζ⟩
-  have hζ_C : IsPrimitiveRoot ζ_C q := by
-    rw [IsPrimitiveRoot.iff_def] at hζ ⊢
-    exact ⟨Subtype.ext hζ.1, fun l hl => hζ.2 l (congrArg Subtype.val hl)⟩
-  have hC_top : IntermediateField.adjoin K₀ ({ζ_C} : Set C_q) = ⊤ := by
-    rw [eq_top_iff]
-    intro z _
-    let J : IntermediateField K₀ M := (IntermediateField.adjoin K₀ ({ζ_C} : Set C_q)).map C_q.val
-    have hle : C_q ≤ J := by
-      dsimp [C_q]
-      rw [IntermediateField.adjoin_le_iff, Set.singleton_subset_iff]
-      exact ⟨ζ_C, IntermediateField.mem_adjoin_simple_self K₀ ζ_C, rfl⟩
-    obtain ⟨w, hw_mem, hw_eq⟩ := hle z.2
-    have : w = z := Subtype.ext hw_eq
-    exact this ▸ hw_mem
-  have hsub := IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
-    (Algebra.IsAlgebraic.isAlgebraic (R := K₀) ζ_C)
-  have halg_top : Algebra.adjoin K₀ ({ζ_C} : Set C_q) = ⊤ := by
-    rw [← hsub, hC_top]; rfl
-  let P0 : K₀[X] := X ^ q - Polynomial.C 1
-  have hsplit : (P0.map (algebraMap K₀ C_q)).Splits := by
-    dsimp [P0]
-    rw [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C, map_one]
-    exact X_pow_sub_C_splits_of_isPrimitiveRoot hζ_C (one_pow q)
-  have hsp : Polynomial.IsSplittingField K₀ C_q P0 := by
-    refine ⟨hsplit, ?_⟩
-    rw [eq_top_iff, ← halg_top, Algebra.adjoin_le_iff, Set.singleton_subset_iff]
-    refine Algebra.subset_adjoin ?_
-    rw [mem_rootSet_of_ne (X_pow_sub_C_ne_zero hq.pos (1 : K₀))]
-    rw [map_sub, aeval_X_pow, aeval_C, map_one, hζ_C.pow_eq_one, sub_self]
-  have _ : Polynomial.IsSplittingField K₀ C_q P0 := hsp
-  have _ : Normal K₀ C_q := Normal.of_isSplittingField P0
-  have _ : Algebra.IsSeparable K₀ C_q := Algebra.IsSeparable.of_integral K₀ C_q
-  have _ : IsGalois K₀ C_q := {}
-  have hpow_root : ∀ σ : Gal(C_q/K₀), ∃ a : ℕ, σ ζ_C = ζ_C ^ a := by
-    intro σ
-    have hpow1 : (σ ζ_C) ^ q = 1 := by
-      rw [← map_pow, hζ_C.pow_eq_one, map_one]
-    have hprod := X_pow_sub_C_eq_prod hζ_C hq.pos (one_pow q)
-    have heval : Polynomial.eval (σ ζ_C) ((X : C_q[X]) ^ q - Polynomial.C (1 : C_q)) = 0 := by
-      simp [hpow1]
-    rw [hprod, Polynomial.eval_prod] at heval
-    rcases Finset.prod_eq_zero_iff.mp heval with ⟨a, -, ha⟩
-    simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, mul_one,
-      sub_eq_zero] at ha
-    exact ⟨a, ha⟩
-  have _ : IsMulCommutative Gal(C_q/K₀) :=
-    .of_comm fun σ τ => by
-      obtain ⟨a, ha⟩ := hpow_root σ
-      obtain ⟨b, hb⟩ := hpow_root τ
-      have hζ_comm : (σ * τ) ζ_C = (τ * σ) ζ_C := by
-        change σ (τ ζ_C) = τ (σ ζ_C)
-        rw [hb, map_pow, ha, ← pow_mul, mul_comm a b, pow_mul, ← hb, ← map_pow, ← ha]
-      let Eq_sub : Subalgebra K₀ C_q :=
-        { carrier := {x : C_q | (σ * τ) x = (τ * σ) x}
-          mul_mem' := fun {x y} hx hy => by
-            change (σ * τ) (x * y) = (τ * σ) (x * y); rw [map_mul, map_mul, hx, hy]
-          one_mem' := by change (σ * τ) 1 = (τ * σ) 1; rw [map_one, map_one]
-          add_mem' := fun {x y} hx hy => by
-            change (σ * τ) (x + y) = (τ * σ) (x + y); rw [map_add, map_add, hx, hy]
-          zero_mem' := by change (σ * τ) 0 = (τ * σ) 0; rw [map_zero, map_zero]
-          algebraMap_mem' := fun k => by
-            change (σ * τ) (algebraMap K₀ C_q k) = (τ * σ) (algebraMap K₀ C_q k)
-            rw [(σ * τ).commutes, (τ * σ).commutes] }
-      have htop : (⊤ : Subalgebra K₀ C_q) ≤ Eq_sub := by
-        rw [← halg_top, Algebra.adjoin_le_iff, Set.singleton_subset_iff]
-        exact hζ_comm
-      apply AlgEquiv.ext
-      intro z
-      exact htop (Algebra.mem_top : z ∈ ⊤)
-  exact ⟨hfd, {}⟩
+  have _ : NeZero q := ⟨hq.ne_zero⟩
+  have _ : IsCyclotomicExtension {q} K₀ C_q :=
+    (IntermediateField.isCyclotomicExtension_singleton_iff_eq_adjoin q K₀ M C_q hζ).mpr rfl
+  exact ⟨IsCyclotomicExtension.finiteDimensional {q} K₀ C_q,
+    IsCyclotomicExtension.isAbelianGalois {q} K₀ C_q⟩
 
 /-- Adjoining a square root `ξ ∈ M` of a nonsquare `η ∈ K₀` over a characteristic-zero field `K₀`
 yields an abelian Galois quadratic extension `K₀⟮ξ⟯ / K₀` of degree `2`. -/
@@ -1727,45 +1563,8 @@ lemma isAbelianGalois_adjoin_nonsquare
     rw [map_sub, aeval_X_pow, aeval_C, hξ, sub_self]
   have hdeg : Module.finrank K₀ U₂ = 2 := by
     rw [IntermediateField.adjoin.finrank hint, hmin, natDegree_X_pow_sub_C]
-  let ξ_U : U₂ := ⟨ξ, IntermediateField.mem_adjoin_simple_self K₀ ξ⟩
-  have hξ_U : ξ_U ^ 2 = algebraMap K₀ U₂ η := Subtype.ext hξ
-  have hU_top : IntermediateField.adjoin K₀ ({ξ_U} : Set U₂) = ⊤ := by
-    rw [eq_top_iff]
-    intro z _
-    let J : IntermediateField K₀ M := (IntermediateField.adjoin K₀ ({ξ_U} : Set U₂)).map U₂.val
-    have hle : U₂ ≤ J := by
-      dsimp [U₂]
-      rw [IntermediateField.adjoin_le_iff, Set.singleton_subset_iff]
-      exact ⟨ξ_U, IntermediateField.mem_adjoin_simple_self K₀ ξ_U, rfl⟩
-    obtain ⟨w, hw_mem, hw_eq⟩ := hle z.2
-    have : w = z := Subtype.ext hw_eq
-    exact this ▸ hw_mem
-  have hsub := IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
-    (Algebra.IsAlgebraic.isAlgebraic (R := K₀) ξ_U)
-  have halg_top : Algebra.adjoin K₀ ({ξ_U} : Set U₂) = ⊤ := by
-    rw [← hsub, hU_top]; rfl
-  let P2 : K₀[X] := X ^ 2 - Polynomial.C η
-  have hsplit : (P2.map (algebraMap K₀ U₂)).Splits := by
-    dsimp [P2]
-    rw [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C]
-    have _ : CharP U₂ 0 := CharP.ofCharZero U₂
-    have hneg1 : IsPrimitiveRoot (-1 : U₂) 2 :=
-      IsPrimitiveRoot.neg_one (p := 0) (by norm_num : (0 : ℕ) ≠ 2)
-    exact X_pow_sub_C_splits_of_isPrimitiveRoot hneg1 hξ_U
-  have hsp : Polynomial.IsSplittingField K₀ U₂ P2 := by
-    refine ⟨hsplit, ?_⟩
-    rw [eq_top_iff, ← halg_top, Algebra.adjoin_le_iff, Set.singleton_subset_iff]
-    refine Algebra.subset_adjoin ?_
-    rw [mem_rootSet_of_ne (X_pow_sub_C_ne_zero (by norm_num) η)]
-    rw [map_sub, aeval_X_pow, aeval_C, hξ_U, sub_self]
-  have _ : Polynomial.IsSplittingField K₀ U₂ P2 := hsp
-  have _ : Normal K₀ U₂ := Normal.of_isSplittingField P2
+  have _ : Algebra.IsQuadraticExtension K₀ U₂ := { finrank_eq_two' := hdeg }
   have _ : Algebra.IsSeparable K₀ U₂ := Algebra.IsSeparable.of_integral K₀ U₂
-  have _ : IsGalois K₀ U₂ := {}
-  have hcard : Nat.card Gal(U₂/K₀) = 2 := by
-    rw [IsGalois.card_aut_eq_finrank, hdeg]
-  have _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have _ : IsCyclic Gal(U₂/K₀) := isCyclic_of_prime_card hcard
   exact ⟨hfd, hdeg, IsAbelianGalois.of_isCyclic K₀ U₂⟩
 
 /-- Two-generator Kummer subextension `K₀⟮ζ, α⟯` (`ζ` primitive `q`-th root of unity, `α ^ q = ε`)
@@ -2280,7 +2079,12 @@ lemma phaseA_exists_good_galK
 
 /-- Joint non-splitting predicate on `Gal(M / K₀)` up to prime cutoff `Z`:
 `τ` moves `ξ` (`ξ^2 = η`) and does not fix both `ζ_ℓ` and `α_ℓ` (`α_ℓ^ℓ = ε`) for any odd prime
-`3 ≤ ℓ ≤ Z`. -/
+`3 ≤ ℓ ≤ Z`.
+
+The movement clauses quantify over membership proofs (`ξ ∈ M`, `primRootComplex ℓ ∈ M`,
+`kummerRoot ε ℓ ∈ M`) and are intended for splitting fields `M` containing `ξ` and all `{ζ_ℓ, α_ℓ}`
+for odd primes `3 ≤ ℓ ≤ Z` (as established in `kummer_nonsplitting_proportion_ge` and the Frobenius
+application below), where each condition is non-vacuous. -/
 def isKummerGoodGalK (K₀ : IntermediateField ℚ ℂ) (ξ : ℂ) (ε : (𝓞 K₀)ˣ)
     (Z : ℕ) (M : IntermediateField ℚ ℂ) [Algebra K₀ M] (τ : Gal(M/K₀)) : Prop :=
   (∀ hξM : ξ ∈ M, (τ ⟨ξ, hξM⟩ : ℂ) ≠ ξ) ∧
@@ -2291,7 +2095,11 @@ def isKummerGoodGalK (K₀ : IntermediateField ℚ ℂ) (ξ : ℂ) (ε : (𝓞 K
 
 /-- Joint non-splitting Frobenius predicate on `Gal(M / ℚ)` up to prime cutoff `Z`:
 `g` fixes `K₀` pointwise, moves `ξ`, and does not fix both `ζ_ℓ` and `α_ℓ` for any odd prime
-`3 ≤ ℓ ≤ Z`. -/
+`3 ≤ ℓ ≤ Z`.
+
+As in `isKummerGoodGalK`, the clauses quantify over containment proofs in `M` and are non-vacuous
+under the splitting-field containment preconditions (`K₀ ≤ M`, `ξ ∈ M`, and `ζ_ℓ, α_ℓ ∈ M` for all
+odd primes `3 ≤ ℓ ≤ Z`) established by `kummer_nonsplitting_proportion_ge` and its callers. -/
 def isKummerGoodFrob (K₀ : IntermediateField ℚ ℂ) (ξ : ℂ) (ε : (𝓞 K₀)ˣ)
     (Z : ℕ) (M : IntermediateField ℚ ℂ) (g : Gal(M/ℚ)) : Prop :=
   (∀ x : ℂ, x ∈ K₀ → ∀ hxM : x ∈ M, (g ⟨x, hxM⟩ : ℂ) = x) ∧

@@ -1211,7 +1211,6 @@ private lemma exists_sub_one_mul_Z_standard_strip_bound :
       rw [hden_eq]
       intro h0
       rw [h0, div_zero, norm_zero] at hratio_le
-      -- Wait: if denom = 0, div_zero gives 0 ≤ C_q (no contradiction), so check `denom ≠ 0` directly!
       have h1 : (1 : ℂ) - Complex.exp (-(1 / 4 : ℂ) * s) ≠ 0 := by
         intro he
         have hnorm : ‖Complex.exp (-(1 / 4 : ℂ) * s)‖ = 1 := by

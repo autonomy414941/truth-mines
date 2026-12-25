@@ -705,7 +705,7 @@ lemma range2_kummerStep_upper_bound
 /-! ## Section 4C: Range 3 Selberg Linear-Form Sieve + Dyadic Chebyshev Bound -/
 
 /-- Elementary logarithm bound `(Real.log t) ^ 2 ≤ 4 * t` for all `t ≥ 1`. -/
-lemma sq_log_le_four_mul {t : ℝ} (ht : 1 ≤ t) : (Real.log t) ^ 2 ≤ 4 * t := by
+private lemma sq_log_le_four_mul {t : ℝ} (ht : 1 ≤ t) : (Real.log t) ^ 2 ≤ 4 * t := by
   have ht_pos : 0 < t := lt_of_lt_of_le zero_lt_one ht
   have h1 : Real.log t = 2 * Real.log (Real.sqrt t) := by
     rw [Real.log_sqrt ht_pos.le]; ring
@@ -720,7 +720,7 @@ lemma sq_log_le_four_mul {t : ℝ} (ht : 1 ≤ t) : (Real.log t) ^ 2 ≤ 4 * t :
 
 /-- Elementary Fractional-Power Log Bound: for every `r > 0` and `x > 0`,
 `Real.log x ≤ (1 / r) * x ^ r`. -/
-lemma log_le_inv_mul_rpow {r x : ℝ} (hr : 0 < r) (hx : 0 < x) :
+private lemma log_le_inv_mul_rpow {r x : ℝ} (hr : 0 < r) (hx : 0 < x) :
     Real.log x ≤ (1 / r) * x ^ r := by
   have hxr_pos : 0 < x ^ r := Real.rpow_pos_of_pos hx r
   have h1 : Real.log (x ^ r) ≤ x ^ r :=
@@ -731,7 +731,7 @@ lemma log_le_inv_mul_rpow {r x : ℝ} (hr : 0 < r) (hx : 0 < x) :
   linarith only [hmul, hcancelL]
 
 /-- Explicit upper bound `chebyshevConst ≤ 2`. -/
-lemma chebyshevConst_le_two : chebyshevConst ≤ 2 := by
+private lemma chebyshevConst_le_two : chebyshevConst ≤ 2 := by
   have h := chebyshev_theta_error_bounds (Q := 15500) (by norm_num)
   have h1 := h.1 15500 (by norm_num) le_rfl
   have h2 := h.2 15500 (by norm_num) le_rfl
@@ -739,7 +739,7 @@ lemma chebyshevConst_le_two : chebyshevConst ≤ 2 := by
 
 /-- Dyadic prime-reciprocal sum bound via `chebyshev_psi_le`:
 for every `U ≥ 2`, `∑_{ℓ ∈ (U, 2 U] prime} 1 / ℓ ≤ 30 / log U`. -/
-lemma sum_Ioc_primes_inv_le_of_dyadic {U : ℕ} (hU : 2 ≤ U) :
+private lemma sum_Ioc_primes_inv_le_of_dyadic {U : ℕ} (hU : 2 ≤ U) :
     (∑ ℓ ∈ (Finset.Ioc U (2 * U)).filter Nat.Prime, (1 : ℝ) / (ℓ : ℝ)) ≤
       30 / Real.log (U : ℝ) := by
   have hU_pos : (0 : ℝ) < (U : ℝ) := by exact_mod_cast (by omega : 0 < U)
