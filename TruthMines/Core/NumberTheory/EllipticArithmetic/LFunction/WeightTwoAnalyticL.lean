@@ -56,8 +56,9 @@ No modularity theorem for elliptic curves is asserted here.
   `completedL_functionalEquation`, `completedL_functionalEquation_of_fricke`,
   `normalizedCompletedL_functionalEquation_of_fricke`).
 * F. Diamond and J. Shurman, *A First Course in Modular Forms*, GTM 228, Springer (2005), §5.10
-  (Proposition 5.10.1: Mellin representation and functional equation, `analyticL_eq_LSeries`,
-  `completedL_eq_dirichletCompletion`, `completedL_functionalEquation_of_fricke`).
+  (Proposition 5.10.1: Mellin representation, `analyticL_eq_LSeries`,
+  `completedL_eq_dirichletCompletion`; Theorem 5.10.2: analytic continuation and functional
+  equation, `completedL_functionalEquation_of_fricke`).
 * T. Miyake, *Modular Forms*, Springer (1989), §4.3 (Theorem 4.3.12: functional equation for
   primitive Dirichlet twists, `twistedCompletedL_functionalEquation_of_fricke`,
   `twistedNormalizedCompletedL_functionalEquation_of_fricke`).
@@ -116,9 +117,6 @@ private theorem archimedeanFactor_one_ne_zero (D : ℕ) [NeZero D] :
     (mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (.inl hD))
       (Complex.cpow_ne_zero_iff.mpr (.inl h2pi)))
     (by simp [Complex.Gamma_one])
-
-private theorem isPrimitive_one_mod_one : (1 : DirichletCharacter ℂ 1).IsPrimitive := by
-  rw [DirichletCharacter.IsPrimitive, DirichletCharacter.conductor_one]
 
 /-- Parity of the order of vanishing at `s = 1` for a nonzero entire function `L` whose product
 with a nonvanishing analytic factor satisfies `u (2 - s) * L (2 - s) = w * (u s * L s)` on a
@@ -350,12 +348,13 @@ The level `N` is the scale in this functional equation, not necessarily the mini
 def normalizedCompletedL (f : CuspForm (Gamma0 N) 2) (s : ℂ) : ℂ :=
   (N : ℂ) ^ (s / 2) * completedL f s
 
-/-- The global root number `-ε` associated to a Fricke eigenvalue `ε ∈ {1, -1}`. -/
+/-- The sign `-ε` of the level-`N` functional equation associated to a Fricke eigenvalue
+`ε ∈ {1, -1}` (this is the global root number for a newform). -/
 def frickeRootNumber (ε : ℂ) : ℂ := -ε
 
 /-- `f` is a Fricke eigenform of eigenvalue `ε ∈ {1, -1}`, i.e. `frickeMate f = ε • f`
-(equivalently `f ∣[2] W_N = ε • f`). Its global root number in `Λ*(f, 2 - s) = w Λ*(f, s)`
-is `w = -ε`. -/
+(equivalently `f ∣[2] W_N = ε • f`). The sign in `Λ*(f, 2 - s) = w Λ*(f, s)` is `w = -ε`
+(the global root number for a newform). -/
 def IsFrickeEigenform (f : CuspForm (Gamma0 N) 2) (ε : ℂ) : Prop :=
   (ε = 1 ∨ ε = -1) ∧ frickeMate f = ε • f
 
@@ -458,7 +457,7 @@ theorem normalizedCompletion_one_eq_completedL (f : CuspForm (Gamma0 N) 2) (s : 
   have hev : normalizedCompletion f (1 : DirichletCharacter ℂ 1) =ᶠ[𝓝 (3 : ℂ)] completedL f := by
     filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
       (by norm_num : (2 : ℝ) < (3 : ℂ).re)] with w hw
-    rw [normalizedCompletion_eq_dirichletCompletion f _ isPrimitive_one_mod_one hw,
+    rw [normalizedCompletion_eq_dirichletCompletion f _ DirichletCharacter.isPrimitive_one_level_one hw,
       completedL_eq_dirichletCompletion f (by linarith)]
     congr 1
     funext n
@@ -469,7 +468,7 @@ theorem normalizedCompletion_one_eq_completedL (f : CuspForm (Gamma0 N) 2) (s : 
 theorem completedL_functionalEquation (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     completedL f s = -((N : ℂ) ^ (1 - s)) * completedL (frickeMate f) (2 - s) := by
   have h := normalizedCompletion_functionalEquation f (Nat.coprime_one_left N)
-    (1 : DirichletCharacter ℂ 1) isPrimitive_one_mod_one s
+    (1 : DirichletCharacter ℂ 1) DirichletCharacter.isPrimitive_one_level_one s
   rw [normalizedCompletion_one_eq_completedL, inv_one,
     normalizedCompletion_one_eq_completedL] at h
   have hgs : gaussSum (1 : DirichletCharacter ℂ 1) ZMod.stdAddChar = 1 := by
@@ -550,18 +549,17 @@ theorem analyticL_eq_zero_iff (f : CuspForm (Gamma0 N) 2) :
       eq_zero_of_LSeries_eq_zero_aux (weightTwoCoeffs_zero f)
         (lseriesSummable_weightTwoCoeffs f (by norm_num : (3 / 2 : ℝ) < 2))
         (fun s hs ↦ by rw [← analyticL_eq_LSeries f (by linarith), hz s])
-    apply CuspForm.ext
-    intro z
-    have hs := ModularForm.hasSum_qExpansion f
-      (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictWidthInfty_pos
-      (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictWidthInfty_mem_strictPeriods z
-    rw [strictWidthInfty_Gamma0] at hs
-    have hzero : HasSum
-        (fun n : ℕ ↦ (qExpansion 1 f).coeff n • Function.Periodic.qParam 1 (z : ℂ) ^ n) 0 := by
-      have : (fun n : ℕ ↦ (qExpansion 1 f).coeff n • Function.Periodic.qParam 1 (z : ℂ) ^ n) = 0 := by
-        funext n; change weightTwoCoeffs f n * _ = 0; rw [hcoeff n, zero_mul]
-      rw [this]; exact hasSum_zero
-    exact hs.unique hzero
+    have hper : (1 : ℝ) ∈ (Gamma0 N : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by simp
+    have hq : qExpansion 1 (f : ℍ → ℂ) = 0 := by
+      ext n
+      exact hcoeff n
+    have : Fact (IsCusp OnePoint.infty (Gamma0 N : Subgroup (GL (Fin 2) ℝ))) :=
+      ⟨(Gamma0 N : Subgroup (GL (Fin 2) ℝ)).isCusp_of_mem_strictPeriods one_pos hper⟩
+    have hf0 : (f : ℍ → ℂ) = 0 :=
+      (UpperHalfPlane.qExpansion_eq_zero_iff one_pos
+        (SlashInvariantFormClass.periodic_comp_ofComplex f hper)
+        (ModularFormClass.holo f) (ModularFormClass.bdd_at_infty f)).mp hq
+    exact CuspForm.ext fun z ↦ congrFun hf0 z
   · rintro rfl s
     rw [analyticL, ModularForm.L, CuspForm.Λ_eq_mellin]
     change mellin (fun _ : ℝ ↦ (0 : ℂ)) s * _ = 0

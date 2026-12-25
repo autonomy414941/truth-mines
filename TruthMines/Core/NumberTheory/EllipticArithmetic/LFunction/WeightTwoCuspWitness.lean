@@ -91,35 +91,14 @@ private theorem chi4_of_even {n : ℤ} (hn : n % 2 = 0) : chi4 n = 0 := by
 private theorem tendsto_im_atImInfty' : Tendsto UpperHalfPlane.im atImInfty atTop :=
   tendsto_comap
 
-private theorem denom_SL_eq (γ : SL(2, ℤ)) (z : ℍ) :
-    denom (γ : GL (Fin 2) ℝ) z = (γ.1 1 0 : ℂ) * (z : ℂ) + (γ.1 1 1 : ℂ) := by
-  simp [denom]
-
-private theorem SL_smul_coe' (γ : SL(2, ℤ)) (z : ℍ) :
-    ((γ • z : ℍ) : ℂ) = ((γ.1 0 0 : ℂ) * (z : ℂ) + (γ.1 0 1 : ℂ)) / denom (γ : GL (Fin 2) ℝ) z := by
-  have hdet : 0 < ((γ : GL (Fin 2) ℝ)).det.val := by
-    change 0 < (γ.1.map (Int.castRingHom ℝ)).det
-    have h1 := γ.prop
-    rw [Matrix.det_fin_two] at h1 ⊢
-    simp only [Matrix.map_apply, Int.coe_castRingHom]
-    exact_mod_cast (show (0 : ℤ) < γ.1 0 0 * γ.1 1 1 - γ.1 0 1 * γ.1 1 0 by omega)
-  change (((γ : GL (Fin 2) ℝ) • z : ℍ) : ℂ) = _
-  rw [UpperHalfPlane.coe_smul_of_det_pos hdet]
-  simp [num, denom]
-
 private theorem denom_T_zpow' (n : ℤ) (z : ℍ) :
     denom ((ModularGroup.T ^ n : SL(2, ℤ)) : GL (Fin 2) ℝ) z = 1 := by
-  rw [denom_SL_eq, ModularGroup.coe_T_zpow]
+  rw [ModularGroup.denom_apply, ModularGroup.coe_T_zpow]
   simp
 
 private theorem denom_T' (z : ℍ) :
     denom ((ModularGroup.T : SL(2, ℤ)) : GL (Fin 2) ℝ) z = 1 := by
   simpa using denom_T_zpow' 1 z
-
-private theorem SL_neg_one_smul' (z : ℍ) : (-1 : SL(2, ℤ)) • z = z := by
-  apply UpperHalfPlane.ext
-  rw [SL_smul_coe', denom_SL_eq]
-  simp
 
 private def thetaSq (z : ℍ) : ℂ := jacobiTheta (z : ℂ) ^ 2
 
@@ -145,8 +124,8 @@ private theorem thetaSq_T_sq_slash : thetaSq ∣[(1 : ℤ)] (ModularGroup.T ^ 2)
 private theorem thetaSq_neg_one_slash : thetaSq ∣[(1 : ℤ)] (-1 : SL(2, ℤ)) = (-1 : ℂ) • thetaSq := by
   ext z
   have hden : denom ((-1 : SL(2, ℤ)) : GL (Fin 2) ℝ) z = -1 := by
-    rw [denom_SL_eq]; simp
-  rw [SL_slash_apply, hden, SL_neg_one_smul']
+    rw [ModularGroup.denom_apply]; simp
+  rw [SL_slash_apply, hden, ModularGroup.SL_neg_smul, one_smul]
   simp
 
 private theorem jacobiTheta_add_one_eq {w : ℂ} (hw : 0 < w.im) :
@@ -573,14 +552,15 @@ private theorem thetaSq2_U_slash :
   rw [SL_slash_apply]
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   have hden : denom (gamma0U : GL (Fin 2) ℝ) z = 4 * (z : ℂ) + 1 := by
-    rw [denom_SL_eq]; simp [gamma0U]
+    rw [ModularGroup.denom_apply]; simp [gamma0U]
   have hden_ne : 4 * (z : ℂ) + 1 ≠ 0 := hden ▸ denom_ne_zero (gamma0U : GL (Fin 2) ℝ) z
   let w : ℍ := ⟨2 * (z : ℂ), by simpa using mul_pos (by norm_num : (0 : ℝ) < 2) z.im_pos⟩
   have hsmul : 2 * ((gamma0U • z : ℍ) : ℂ) =
       ((ModularGroup.S • (ModularGroup.T ^ (-2 : ℤ) • (ModularGroup.S • w)) : ℍ) : ℂ) := by
-    simp only [SL_smul_coe', hden, UpperHalfPlane.modular_S_smul, UpperHalfPlane.modular_T_zpow_smul,
-      UpperHalfPlane.coe_vadd, w]
-    simp only [gamma0U, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [UpperHalfPlane.coe_specialLinearGroup_apply]
+    simp only [UpperHalfPlane.modular_S_smul, UpperHalfPlane.modular_T_zpow_smul,
+      UpperHalfPlane.coe_vadd, w, gamma0U, Matrix.of_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, eq_intCast]
     push_cast
     field_simp [hz, hden_ne]
     rw [show (-(2 ^ 2 * (z : ℂ)) + -1) = -((z : ℂ) * 4 + 1) by ring, div_neg, neg_neg, add_zero]
@@ -646,8 +626,8 @@ private theorem thetaSq2_slash_gamma0_four (γ : SL(2, ℤ)) (hγ : γ ∈ Gamma
   have hneg : thetaSqScale 2 ∣[(1 : ℤ)] (-1 : SL(2, ℤ)) = (-1 : ℂ) • thetaSqScale 2 := by
     ext z
     have hden : denom ((-1 : SL(2, ℤ)) : GL (Fin 2) ℝ) z = -1 := by
-      rw [denom_SL_eq]; simp
-    rw [SL_slash_apply, hden, SL_neg_one_smul']
+      rw [ModularGroup.denom_apply]; simp
+    rw [SL_slash_apply, hden, ModularGroup.SL_neg_smul, one_smul]
     simp
   have hmul_law : ∀ g₁ g₂ : SL(2, ℤ), g₁ ∈ Gamma0 4 → g₂ ∈ Gamma0 4 →
       thetaSqScale 2 ∣[(1 : ℤ)] g₁ = chi4 (g₁ 1 1) • thetaSqScale 2 →
@@ -849,17 +829,23 @@ private theorem thetaSqScale_two_mul_slash_gamma0 (m : ℕ) (hm : 0 < m)
   have hbw := congrFun hbase w
   simp only [SL_slash_apply, Pi.smul_apply, smul_eq_mul, thetaSqScale] at hbw ⊢
   have hden : denom (γ' : GL (Fin 2) ℝ) w = denom (γ : GL (Fin 2) ℝ) z := by
-    rw [denom_SL_eq, denom_SL_eq]
+    rw [ModularGroup.denom_apply, ModularGroup.denom_apply]
     change ((4 * k : ℤ) : ℂ) * ((m : ℂ) * (z : ℂ)) + (γ 1 1 : ℂ) =
       (γ 1 0 : ℂ) * (z : ℂ) + (γ 1 1 : ℂ)
     push_cast at hk; rw [hk]; push_cast; ring
   have harg : (2 : ℂ) * ((γ' • w : ℍ) : ℂ) = ((2 * m : ℕ) : ℂ) * ((γ • z : ℍ) : ℂ) := by
-    rw [SL_smul_coe', SL_smul_coe', hden]
+    have hden' : (γ'.1 1 0 : ℂ) * (w : ℂ) + (γ'.1 1 1 : ℂ) =
+        (γ.1 1 0 : ℂ) * (z : ℂ) + (γ.1 1 1 : ℂ) := by
+      simpa only [ModularGroup.denom_apply] using hden
+    rw [UpperHalfPlane.coe_specialLinearGroup_apply, UpperHalfPlane.coe_specialLinearGroup_apply]
+    simp only [eq_intCast]
+    push_cast
+    rw [hden']
     have hnum : ((γ'.1 0 0 : ℂ) * (w : ℂ) + (γ'.1 0 1 : ℂ)) =
         (m : ℂ) * ((γ.1 0 0 : ℂ) * (z : ℂ) + (γ.1 0 1 : ℂ)) := by
       simp [γ', w]; ring
     rw [← mul_div_assoc, ← mul_div_assoc, hnum]
-    push_cast; ring
+    ring
   rw [show ((2 : ℕ) : ℂ) = (2 : ℂ) by norm_num, harg, hden] at hbw
   simpa only [show ((2 * m : ℕ) : ℂ) * (z : ℂ) = 2 * (w : ℂ) by
     change ((2 * m : ℕ) : ℂ) * (z : ℂ) = 2 * ((m : ℂ) * (z : ℂ)); push_cast; ring,
@@ -935,7 +921,7 @@ private theorem tendsto_thetaSqScale_slash_atImInfty (m : ℕ) (hm : 0 < m) (γ 
     have hg_ne : (g : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hg_pos.ne'
     have hm_ne : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
     have hden_eq : denom (γ : GL (Fin 2) ℝ) z = (m' : ℂ) * denom (γt : GL (Fin 2) ℝ) (tri z) := by
-      rw [denom_SL_eq, denom_SL_eq]
+      rw [ModularGroup.denom_apply, ModularGroup.denom_apply]
       change (c : ℂ) * (z : ℂ) + (d : ℂ) =
         (m' : ℂ) * ((c' : ℂ) * (((g : ℂ) * (z : ℂ) + (β : ℂ)) / (m' : ℂ)) + (v : ℂ))
       field_simp [hm'_ne]
@@ -950,8 +936,13 @@ private theorem tendsto_thetaSqScale_slash_atImInfty (m : ℕ) (hm : 0 < m) (γ 
         exact_mod_cast hmat01
       linear_combination (z : ℂ) * h1 + h2
     have harg_eq : (m : ℂ) * ((γ • z : ℍ) : ℂ) = ((γt • tri z : ℍ) : ℂ) := by
-      rw [SL_smul_coe', SL_smul_coe', ← mul_div_assoc, hnum_eq, hden_eq,
-        mul_div_mul_left _ _ hm'_ne]
+      have hden_eq' : (γ.1 1 0 : ℂ) * (z : ℂ) + (γ.1 1 1 : ℂ) =
+          (m' : ℂ) * ((γt.1 1 0 : ℂ) * ((tri z : ℍ) : ℂ) + (γt.1 1 1 : ℂ)) := by
+        simpa only [ModularGroup.denom_apply] using hden_eq
+      rw [UpperHalfPlane.coe_specialLinearGroup_apply, UpperHalfPlane.coe_specialLinearGroup_apply]
+      simp only [eq_intCast]
+      push_cast
+      rw [← mul_div_assoc, hnum_eq, hden_eq', mul_div_mul_left _ _ hm'_ne]
       simp [γt, tri]
     simp only [SL_slash_apply, thetaSqScale, thetaSq, zpow_neg_one]
     rw [harg_eq, hden_eq]

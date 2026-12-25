@@ -10,9 +10,12 @@ cusp-form L-functions.
 The modules below provide standalone graduate-level `TruthMines/Core` infrastructure for the
 analytic continuation, functional equation, and root-number parity of weight-two cusp-form
 L-functions, building directly on Mathlib's `ModularForm.Λ`, `ModularForm.L`,
-`ModularForm.mul_slash_SL2`, `Complex.differentiable_Gammaℂ_inv`,
-`CuspFormClass.qExpansion_coeff_zero`, `CuspFormClass.exists_sum_range_norm_sq_qExpansion_coeff_le`,
-`LSeries_eventually_eq_zero_iff'`, `ZMod.χ₄`, `MulChar.ringHomComp`, and `Nat.Coprime.mul_gcd`,
+`ModularForm.mul_slash_SL2`, `UpperHalfPlane.qExpansion_eq_zero_iff`,
+`Complex.differentiable_Gammaℂ_inv`, `CuspFormClass.qExpansion_coeff_zero`,
+`CuspFormClass.exists_sum_range_norm_sq_qExpansion_coeff_le`,
+`LSeries_eventually_eq_zero_iff'`, `DirichletCharacter.isPrimitive_one_level_one`,
+`UpperHalfPlane.coe_specialLinearGroup_apply`, `ModularGroup.denom_apply`,
+`ModularGroup.SL_neg_smul`, `ZMod.χ₄`, `MulChar.ringHomComp`, and `Nat.Coprime.mul_gcd`,
 and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
 `primitive_of_prime_nonprincipal`), and `LargeSieve.norm_gaussSum_sq`:
 
@@ -94,8 +97,9 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
   `completedL_functionalEquation`, `completedL_functionalEquation_of_fricke`,
   `normalizedCompletedL_functionalEquation_of_fricke`).
 - F. Diamond and J. Shurman, *A First Course in Modular Forms*, GTM 228, Springer (2005), §5.10
-  (Proposition 5.10.1: Mellin representation and functional equation, `analyticL_eq_LSeries`,
-  `completedL_eq_dirichletCompletion`, `completedL_functionalEquation_of_fricke`).
+  (Proposition 5.10.1: Mellin representation, `analyticL_eq_LSeries`,
+  `completedL_eq_dirichletCompletion`; Theorem 5.10.2: analytic continuation and functional
+  equation, `completedL_functionalEquation_of_fricke`).
 - T. Miyake, *Modular Forms*, Springer (1989), §4.3 (Theorem 4.3.12: functional equation for
   primitive Dirichlet twists, `twistedCompletedL_functionalEquation_of_fricke`,
   `twistedNormalizedCompletedL_functionalEquation_of_fricke`).
