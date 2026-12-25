@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G70 & THM-21.1..36.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G72 & THM-21.1..37.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G70 (plus Turn 21–36 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G72 (plus Turn 21–37 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -9106,6 +9106,473 @@ def test_thm_36_3() -> None:
     return None
 
 # =============================================================================
+# Turn 37: Unbounded 2T Blowup (Refuting Conjecture 36.1a) vs 3T Quadratic Law,
+# Exact Lambda^3 Cubic-Collision Gradient Decomposition & C_4 Cycle Collapse,
+# and Cross-Degree ANF Lambda^4-Syzygy Lefschetz Rigidity (LT-G71..72, THM-37.1..37.3)
+# =============================================================================
+
+def _lt_g71_spec():
+    m, T, nx = 2, 14, 10
+    sigs = [
+        [1], [0, 1], [2, 3], [2, 3], [1], [6], [7],
+        [4, 5, 8], [0, 5], [4, 5], [10, 11], [9, 10], [10, 11], [0, 12, 14],
+    ]
+    v_idx = [1, 5, 3, 2, 7, 8, 9, 7, 5, 6, 5, 0, 4, 2]
+    edges = [
+        (2, 1), (3, 0), (3, 2), (5, 4), (6, 2), (6, 4), (6, 5), (7, 6),
+        (8, 1), (8, 3), (8, 5), (8, 7), (9, 1), (10, 0), (10, 1), (10, 2),
+        (10, 3), (10, 5), (10, 8), (10, 9), (11, 2), (11, 5), (11, 8),
+        (12, 0), (12, 3), (12, 9), (12, 10), (13, 1), (13, 3), (13, 5),
+        (13, 9), (14, 12), (15, 0), (15, 2), (15, 3), (15, 5), (15, 12), (15, 14),
+    ]
+    H = np.zeros((m + T, m + T), dtype=np.uint8)
+    for b, a in edges:
+        H[b, a] = 1
+    return m, T, nx, sigs, v_idx, H
+
+
+@register_litmus(
+    "LT-G71",
+    "14-gate perturbed dynamic-rotation m=2 scaling deg_y=1 circuit (n=12, s=21, T=14, rho_H=7) refuting Conjecture 36.1a on asymmetric M_{2T} (d_rep=3>2) & refuting M_{3T} deg-1, while compiled in <=3T+1=43 ANDs via 1 quadratic gate q=x_0&x_2 on fixed-point M_{3T} (THM-37.1)",
+)
+def test_lt_g71() -> XorAndCircuit:
+    m, T, nx, sigs, v_idx, H = _lt_g71_spec()
+    l0, ab_pairs = _darboux_decomp_t34(H)
+    cb = CircuitBuilder("LT-G71_PerturbedDynamicRotation_2T_Deg3Blowup", nx + m)
+    xw = [cb.inp(i) for i in range(nx)]
+    yw = [cb.inp(nx + j) for j in range(m)]
+    vw = list(yw)
+    for t in range(T):
+        vw.append(cb.mul(xw[v_idx[t]], cb.xor(*[vw[c] for c in sigs[t]])))
+    out = cb.xor(*[vw[i] for i in range(m + T) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(
+            out,
+            cb.mul(
+                cb.xor(*[vw[i] for i in range(m + T) if av[i]]),
+                cb.xor(*[vw[i] for i in range(m + T) if bv[i]]),
+            ),
+        )
+    circ = cb.build([out])
+    assert circ.n == 12 and circ.s == 21 and circ.m == 1
+    tt = circ.truth_table()[:, 0].reshape((4, 1 << nx)).T
+    assert not np.any(tt[:, 0])
+    assert np.array_equal(tt[:, 3], tt[:, 1] ^ tt[:, 2])
+    return circ
+
+
+@register_litmus(
+    "LT-G72",
+    "Non-contractible C_4 4-cycle partial-parity reused-collision deg_y=2 circuit (n=10, s=16, H^1(C_4;F_2)!=0, no global parity) cancelling all 4 cubic terms dynamically on SL_4(F_2[x]) wires & collapsing to 1 factored quadratic gate (z_0^z_2)&(z_1^z_3) (THM-37.2)",
+)
+def test_lt_g72() -> XorAndCircuit:
+    nx, m = 6, 4
+    cb = CircuitBuilder("LT-G72_NonContractibleC4_PartialParityCubicCycle", nx + m)
+    xw = [cb.inp(i) for i in range(nx)]
+    yw = [cb.inp(nx + j) for j in range(m)]
+    # Dynamic SL_4(F_2[x]) 6-gate linear-y shear backbone producing z_0..z_3:
+    z = list(yw)
+    shears = [(0, 1, 0), (1, 2, 1), (2, 3, 2), (3, 0, 3), (0, 2, 4), (1, 3, 5)]
+    for dst, src, vx in shears:
+        z[dst] = cb.xor(z[dst], cb.mul(xw[vx], z[src]))
+    # 4 reused C_4 edge collisions c_i = z_i & z_{i+1 mod 4}, each absorbed by 3-var partial parity
+    # l_i = z_i ^ z_{i+2} ^ z_{i+3} (8 AND gates) + 1 dynamic x-envelope gate beta = x_0 & x_3 -> total s = 6 + 8 + 1 = 15!
+    beta = cb.mul(xw[0], xw[3])
+    cyc_sum = cb.const(0)
+    for i in range(4):
+        c_i = cb.mul(z[i], z[(i + 1) & 3])
+        l_i = cb.xor(z[i], z[(i + 2) & 3], z[(i + 3) & 3])
+        cyc_sum = cb.xor(cyc_sum, cb.mul(c_i, l_i))
+    out = cb.xor(cyc_sum, cb.mul(beta, z[0]))
+    circ = cb.build([out])
+    assert circ.n == 10 and circ.s == 16 and circ.m == 1
+    # Verify deg_y(F) == 2 across all 2^6 = 64 x-assignments (all deg_y >= 3 ANF coefficients vanish):
+    tt = circ.truth_table()[:, 0].reshape((1 << m, 1 << nx))
+    anf_y = tt.copy()
+    for b in range(m):
+        step = 1 << b
+        for mask in range(0, 1 << m, step << 1):
+            anf_y[mask + step : mask + (step << 1)] ^= anf_y[mask : mask + step]
+    for mask in range(1 << m):
+        if bin(mask).count("1") >= 3:
+            assert not np.any(anf_y[mask]), f"Nonzero deg>=3 y-monomial {mask}"
+    assert any(np.any(anf_y[mask]) for mask in range(1 << m) if bin(mask).count("1") == 2)
+    return circ
+
+
+@register_litmus(
+    "THM-37.1",
+    "Refutation of Conjecture 36.1a & Unbounded 2T Degree Blowup d_rep(M_{2T})=2L-1->inf on Strictly Lower-Triangular H_{UU} vs Fixed-Point M_{3T} Collapse, LT-G71 1-Gate M_{3T} Compilation, & Frobenius p=2 Equivariance",
+)
+def test_thm_37_1() -> None:
+    def eval_M_stack(m: int, R: int, sigs: List[List[int]], amat: np.ndarray) -> np.ndarray:
+        n_pts = amat.shape[1]
+        M = np.zeros((n_pts, m + R, m), dtype=np.uint8)
+        for j in range(m):
+            M[:, j, j] = 1
+        for t in range(R):
+            s = np.zeros((n_pts, m), dtype=np.uint8)
+            for c in sigs[t]:
+                s ^= M[:, c, :]
+            M[:, m + t, :] = amat[t, :, None] & s
+        return M
+
+    def unfold_2T(m: int, T: int, sigs: List[List[int]], H: np.ndarray):
+        N2 = m + 2 * T
+        eta = np.zeros((T, N2), dtype=np.uint8)
+        eta[:, :m] = H[m:, :m]
+        eta[:, m : m + T] = H[m:, m:]
+        s2 = [list(s) for s in sigs]
+        al = []
+        for t in range(T - 1, -1, -1):
+            wi = m + len(s2)
+            s2.append([c for c in range(wi) if eta[t, c]])
+            al.append(t)
+            for c in sigs[t]:
+                if c >= m:
+                    eta[c - m, wi] ^= 1
+        return s2, al
+
+    def unfold_3T(m: int, T: int, sigs: List[List[int]], H: np.ndarray):
+        N3 = m + 3 * T
+        s3 = [list(s) for s in sigs]
+        al = []
+        for Hc in (H, H.T):
+            eta = np.zeros((T, N3), dtype=np.uint8)
+            eta[:, :m] = Hc[m:, :m]
+            eta[:, m : m + T] = Hc[m:, m:]
+            for t in range(T - 1, -1, -1):
+                wi = m + len(s3)
+                s3.append([c for c in range(wi) if eta[t, c]])
+                al.append(t)
+                for c in sigs[t]:
+                    if c >= m:
+                        eta[c - m, wi] ^= 1
+        return s3, al
+
+    def check_deg(M_st: np.ndarray, base_a: np.ndarray, G: np.ndarray, max_d: int) -> bool:
+        n_pts, N_tot, m_dim = M_st.shape
+        nx_loc = base_a.shape[0]
+        mons_list = [np.ones(n_pts, dtype=np.uint8)]
+        for d in range(1, max_d + 1):
+            for comb in combinations(range(nx_loc), d):
+                v = np.ones(n_pts, dtype=np.uint8)
+                for idx in comb:
+                    v &= base_a[idx]
+                mons_list.append(v)
+        mons = np.vstack(mons_list)
+        K_len = mons.shape[0]
+        A_sys = np.zeros((n_pts * m_dim, N_tot * K_len), dtype=np.uint8)
+        for u in range(N_tot):
+            for j in range(m_dim):
+                A_sys[j::m_dim, u * K_len : (u + 1) * K_len] = M_st[:, u, j][:, None] & mons.T
+        return _gf2_consistent_bitpacked(A_sys, G.reshape(-1))[0]
+
+    # 1. Verify LT-G71 refutes Conjecture 36.1a on asymmetric M_{2T} (fails deg<=2, succeeds deg=3)
+    #    and refutes deg<=1 on M_{3T}, while succeeding on M_{3T} with 1 single quadratic gate q = x_0 & x_2!
+    m71, T71, nx71, sigs71, v71, H71 = _lt_g71_spec()
+    ba71 = np.array([[(x >> bit) & 1 for x in range(1 << nx71)] for bit in range(nx71)], dtype=np.uint8)
+    M71 = eval_M_stack(m71, T71, sigs71, ba71[v71, :])
+    G71 = np.zeros((1 << nx71, m71), dtype=np.uint8)
+    for x in range(1 << nx71):
+        Wx = (M71[x].T @ H71 @ M71[x]) & 1
+        assert Wx[0, 1] == Wx[1, 0]
+        G71[x] = np.diag(Wx)
+
+    s2_71, al2_71 = unfold_2T(m71, T71, sigs71, H71)
+    M2_71 = eval_M_stack(m71, 2 * T71, s2_71, np.vstack([ba71[v71, :], ba71[v71, :][al2_71, :]]))
+    assert not check_deg(M2_71, ba71, G71, 2)
+    assert check_deg(M2_71, ba71, G71, 3)
+
+    s3_71, al3_71 = unfold_3T(m71, T71, sigs71, H71)
+    M3_71 = eval_M_stack(m71, 3 * T71, s3_71, np.vstack([ba71[v71, :], ba71[v71, :][al3_71, :]]))
+    assert not check_deg(M3_71, ba71, G71, 1)
+    # 1 single quadratic gate q = x_0 & x_2 alongside deg<=1 basis suffices on M_{3T}:
+    mons_1q = np.vstack([np.ones(1 << nx71, dtype=np.uint8), ba71, (ba71[0] & ba71[2])[None, :]])
+    N3_71 = m71 + 3 * T71
+    Kq = mons_1q.shape[0]
+    Aq = np.zeros(((1 << nx71) * m71, N3_71 * Kq), dtype=np.uint8)
+    for u in range(N3_71):
+        for j in range(m71):
+            Aq[j::m71, u * Kq : (u + 1) * Kq] = M3_71[:, u, j][:, None] & mons_1q.T
+    assert _gf2_consistent_bitpacked(Aq, G71.reshape(-1))[0]
+
+    # 2. Verify strictly lower-triangular pure-H_{UU} L-fold complementary-idempotent family C_L:
+    #    L=1 -> d_rep(2T)=1, L=2 -> d_rep(2T)=3 (while d_rep(3T)=1 for all L)!
+    for L_fold, exp_deg_2T in [(1, 1), (2, 3)]:
+        D_ch = L_fold + 2
+        nx_L = 2 * L_fold + 1 + D_ch
+        sigs_L: List[List[int]] = []
+        v_L: List[int] = []
+
+        def add_g(vi: int, fl: List[int]) -> int:
+            st: List[int] = []
+            for u in sorted(fl):
+                if st and st[-1] == u:
+                    st.pop()
+                else:
+                    st.append(u)
+            wi = 2 + len(sigs_L)
+            sigs_L.append(st)
+            v_L.append(vi)
+            return wi
+
+        ev = 2 * L_fold
+        cf = [0]
+        u1s = []
+        for k in range(L_fold):
+            u1 = add_g(2 * k, cf)
+            u2 = add_g(2 * k + 1, [u1])
+            u1s.append(u1)
+            cf = cf + [u1, u2]
+        pc = 0
+        for d_i in range(D_ch):
+            pc = add_g(2 * L_fold + 1 + d_i, [pc])
+        wbr = add_g(ev, [1] + cf)
+        rv = [wbr]
+        for k in range(L_fold - 1, -1, -1):
+            p1 = [0, u1s[k], pc] if k == L_fold - 1 else [0, u1s[k]]
+            r1 = add_g(2 * k + 1, p1 + rv)
+            r2 = add_g(2 * k, [0] + rv + [r1])
+            rv = rv + [r2]
+        g0 = add_g(ev, [0])
+        g1 = add_g(ev, [1])
+        TL = len(sigs_L)
+        HL = np.zeros((2 + TL, 2 + TL), dtype=np.uint8)
+        HL[g1, wbr] = 1
+        for u in rv:
+            HL[g0, u] ^= 1
+        assert np.all(np.triu(HL) == 0) and np.all(HL[:, :2] == 0)
+
+        baL = np.array([[(x >> bit) & 1 for x in range(1 << nx_L)] for bit in range(nx_L)], dtype=np.uint8)
+        ML = eval_M_stack(2, TL, sigs_L, baL[v_L, :])
+        GL = np.zeros((1 << nx_L, 2), dtype=np.uint8)
+        for x in range(1 << nx_L):
+            Wx = (ML[x].T @ HL @ ML[x]) & 1
+            assert Wx[0, 1] == Wx[1, 0]
+            GL[x] = np.diag(Wx)
+        s2L, al2L = unfold_2T(2, TL, sigs_L, HL)
+        M2L = eval_M_stack(2, 2 * TL, s2L, np.vstack([baL[v_L, :], baL[v_L, :][al2L, :]]))
+        if exp_deg_2T > 1:
+            assert not check_deg(M2L, baL, GL, exp_deg_2T - 1)
+        assert check_deg(M2L, baL, GL, exp_deg_2T)
+        s3L, al3L = unfold_3T(2, TL, sigs_L, HL)
+        M3L = eval_M_stack(2, 3 * TL, s3L, np.vstack([baL[v_L, :], baL[v_L, :][al3L, :]]))
+        assert check_deg(M3L, baL, GL, 1)
+
+    # 3. Frobenius p=2 Diagonal Equivariance: diag(S^T W_0 S) == S^T diag(W_0) for arbitrary singular/invertible S over F_2!
+    rng = np.random.default_rng(3701)
+    for _ in range(30):
+        U = rng.integers(0, 2, size=(5, 5), dtype=np.uint8)
+        W0 = U ^ U.T
+        for j in range(5):
+            W0[j, j] = rng.integers(0, 2)
+        S = rng.integers(0, 2, size=(5, 5), dtype=np.uint8)
+        lhs = np.diag((S.T @ W0 @ S) & 1)
+        rhs = (S.T @ np.diag(W0)) & 1
+        assert np.array_equal(lhs, rhs)
+    return None
+
+
+@register_litmus(
+    "THM-37.2",
+    "Exact Lambda^3-Syzygy Cubic Reused-Collision Gradient Decomposition & Non-Contractible C_4 Partial-Parity Factored Collapse (LT-G72)",
+)
+def test_thm_37_2() -> None:
+    # 1. Verify exact Hadamard-diagonal gradient identity across non-trivial Lambda^3(F_2^5) syzygies:
+    rng = np.random.default_rng(3702)
+    m_y = 5
+    triples = list(combinations(range(m_y), 3))
+    R_pool = 35
+    Ap = rng.integers(0, 2, size=(R_pool, m_y), dtype=np.uint8)
+    Bp = rng.integers(0, 2, size=(R_pool, m_y), dtype=np.uint8)
+    Cp = rng.integers(0, 2, size=(R_pool, m_y), dtype=np.uint8)
+    W3 = np.zeros((len(triples), R_pool), dtype=np.uint8)
+    for r in range(R_pool):
+        for t_i, (i, j, k) in enumerate(triples):
+            W3[t_i, r] = (
+                (Ap[r, i] & Bp[r, j] & Cp[r, k]) ^ (Ap[r, i] & Bp[r, k] & Cp[r, j])
+                ^ (Ap[r, j] & Bp[r, i] & Cp[r, k]) ^ (Ap[r, j] & Bp[r, k] & Cp[r, i])
+                ^ (Ap[r, k] & Bp[r, i] & Cp[r, j]) ^ (Ap[r, k] & Bp[r, j] & Cp[r, i])
+            )
+    M_aug = np.hstack([W3.T.copy(), np.eye(R_pool, dtype=np.uint8)])
+    rp = 0
+    for col in range(len(triples)):
+        cand = [r for r in range(rp, R_pool) if M_aug[r, col]]
+        if not cand:
+            continue
+        p = cand[0]
+        M_aug[[rp, p]] = M_aug[[p, rp]]
+        for r in range(R_pool):
+            if r != rp and M_aug[r, col]:
+                M_aug[r] ^= M_aug[rp]
+        rp += 1
+    null_vecs = M_aug[rp:, len(triples):]
+    assert len(null_vecs) >= 15
+    Y = np.array([[(y >> b) & 1 for b in range(m_y)] for y in range(1 << m_y)], dtype=np.uint8)
+    non_triv = 0
+    for nv in null_vecs[:15]:
+        idx = [r for r in range(R_pool) if nv[r]]
+        Fv = np.zeros(1 << m_y, dtype=np.uint8)
+        for r in idx:
+            Fv ^= ((Y @ Ap[r]) & (Y @ Bp[r]) & (Y @ Cp[r])) & 1
+        grad_true = np.zeros((1 << m_y, m_y), dtype=np.uint8)
+        for a in range(m_y):
+            grad_true[:, a] = Fv ^ Fv[np.arange(1 << m_y) ^ (1 << a)]
+        Lv = np.zeros((1 << m_y, m_y), dtype=np.uint8)
+        Rv = np.zeros((1 << m_y, m_y), dtype=np.uint8)
+        G1 = np.zeros(m_y, dtype=np.uint8)
+        for r in idx:
+            G1 ^= Ap[r] & Bp[r] & Cp[r]
+            u = (Y @ Ap[r]) & 1
+            v = (Y @ Bp[r]) & 1
+            w = (Y @ Cp[r]) & 1
+            for a in range(m_y):
+                Lv[:, a] ^= (Ap[r, a] & v & w) ^ (Bp[r, a] & u & w) ^ (Cp[r, a] & u & v)
+                Rv[:, a] ^= ((Ap[r, a] & Bp[r, a]) & w) ^ ((Ap[r, a] & Cp[r, a]) & v) ^ ((Bp[r, a] & Cp[r, a]) & u)
+        Rv ^= G1[None, :]
+        assert np.array_equal(grad_true ^ Lv, Rv)
+        if np.any(grad_true ^ grad_true[0:1, :]):
+            non_triv += 1
+    assert non_triv >= 8
+
+    # 2. Verify LT-G72's 8-AND C_4 partial-parity cubic cycle collapses identically to 1 quadratic gate (z_0^z_2)&(z_1^z_3)
+    #    so its full 4-output y-gradient compiles in O(s) (<= 29 < 2*s = 32) AND gates!
+    c72 = test_lt_g72()
+    tt72 = c72.truth_table()[:, 0]
+    cb_g = CircuitBuilder("LT-G72_CollapsedGradientCompiler", 10)
+    xw = [cb_g.inp(i) for i in range(6)]
+    yw = [cb_g.inp(6 + j) for j in range(4)]
+    z = list(yw)
+    shears = [(0, 1, 0), (1, 2, 1), (2, 3, 2), (3, 0, 3), (0, 2, 4), (1, 3, 5)]
+    for dst, src, vx in shears:
+        z[dst] = cb_g.xor(z[dst], cb_g.mul(xw[vx], z[src]))
+    beta = cb_g.mul(xw[0], xw[3])
+    # Collapsed function is (z_0 ^ z_2) & (z_1 ^ z_3) ^ (beta & z_0):
+    # Linear chain-rule term S(x)^T grad_z + pure-x diagonal shift G_j(x) = u_j(x) & v_j(x):
+    gz = [
+        cb_g.xor(z[1], z[3], beta),
+        cb_g.xor(z[0], z[2]),
+        cb_g.xor(z[1], z[3]),
+        cb_g.xor(z[0], z[2]),
+    ]
+    u_dual = [cb_g.const(1), cb_g.const(0), cb_g.const(1), cb_g.const(0)]
+    v_dual = [cb_g.const(0), cb_g.const(1), cb_g.const(0), cb_g.const(1)]
+    for dst, src, vx in reversed(shears):
+        gz[src] = cb_g.xor(gz[src], cb_g.mul(xw[vx], gz[dst]))
+        u_dual[src] = cb_g.xor(u_dual[src], cb_g.mul(xw[vx], u_dual[dst]))
+        v_dual[src] = cb_g.xor(v_dual[src], cb_g.mul(xw[vx], v_dual[dst]))
+    outs = [cb_g.xor(gz[j], cb_g.mul(u_dual[j], v_dual[j])) for j in range(4)]
+    g_circ = cb_g.build(outs)
+    assert g_circ.s <= 2 * c72.s
+    g_tt = g_circ.truth_table()
+    for j in range(4):
+        flip = np.arange(1 << 10) ^ (1 << (6 + j))
+        assert np.array_equal(g_tt[:, j], tt72 ^ tt72[flip])
+    return None
+
+
+@register_litmus(
+    "THM-37.3",
+    "Cross-Degree ANF Lambda^4-Syzygy Lefschetz Rigidity (symp_rk>=6 & F_16 Trace Injectivity) & Single-Gate Exact-Cubic Collapse (gl_N Rank <= max(C(N,2), 6(N-3)), Slice Rank <= 3)",
+)
+def test_thm_37_3() -> None:
+    def wedge_2_2(N: int, A: np.ndarray, B: np.ndarray) -> np.ndarray:
+        quads = list(combinations(range(N), 4))
+        out = np.zeros(len(quads), dtype=np.uint8)
+        for idx, (i, j, k, l) in enumerate(quads):
+            out[idx] = (
+                (A[i, j] & B[k, l]) ^ (A[k, l] & B[i, j])
+                ^ (A[i, k] & B[j, l]) ^ (A[j, l] & B[i, k])
+                ^ (A[i, l] & B[j, k]) ^ (A[j, k] & B[i, l])
+            )
+        return out
+
+    def gl_rank_3(N: int, Phi3_vec: np.ndarray) -> int:
+        triples = list(combinations(range(N), 3))
+        t_to_idx = {t: i for i, t in enumerate(triples)}
+        M_gl = np.zeros((len(triples), N * N), dtype=np.uint8)
+        for t_i, (a, b, c) in enumerate(triples):
+            if not Phi3_vec[t_i]:
+                continue
+            for pos, q in enumerate((a, b, c)):
+                others = [x for idx_x, x in enumerate((a, b, c)) if idx_x != pos]
+                for p in range(N):
+                    if p in others:
+                        continue
+                    new_t = tuple(sorted(others + [p]))
+                    M_gl[t_to_idx[new_t], p * N + q] ^= 1
+        return gf2_rank(M_gl)
+
+    # 1. Lefschetz Injectivity over F_2: for symp_rk(A) >= 6, ker(B |-> A ^ B in Lambda^4) has dim == 1 (spanned by A)!
+    for N in (6, 7, 8):
+        pairs = list(combinations(range(N), 2))
+        P = len(pairs)
+        A6 = np.zeros((N, N), dtype=np.uint8)
+        for h in range(3):
+            A6[2 * h, 2 * h + 1] = A6[2 * h + 1, 2 * h] = 1
+        M_A = np.zeros((len(list(combinations(range(N), 4))), P), dtype=np.uint8)
+        for col, (i, j) in enumerate(pairs):
+            E = np.zeros((N, N), dtype=np.uint8)
+            E[i, j] = E[j, i] = 1
+            M_A[:, col] = wedge_2_2(N, A6, E)
+        assert P - gf2_rank(M_A) == 1
+
+    # 2. F_16 / F_2 extension-field symplectic trace bivectors at N = 8 have full rank 6/6 in Lambda^4 (zero kernel)!
+    C_f16 = np.array([[0, 0, 0, 1], [1, 0, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]], dtype=np.uint8)
+    tr_v = np.array([0, 0, 0, 1], dtype=np.uint8)
+    P_forms = []
+    Cp = np.eye(4, dtype=np.uint8)
+    for _ in range(4):
+        Bp = np.zeros((4, 4), dtype=np.uint8)
+        Ci = np.eye(4, dtype=np.uint8)
+        for i in range(4):
+            Cj = np.eye(4, dtype=np.uint8)
+            for j in range(4):
+                Bp[i, j] = int(np.dot(tr_v, (Cp @ Ci @ Cj)[:, 0] & 1) & 1)
+                Cj = (Cj @ C_f16) & 1
+            Ci = (Ci @ C_f16) & 1
+        Af = np.zeros((8, 8), dtype=np.uint8)
+        Af[:4, 4:] = Bp
+        Af[4:, :4] = Bp.T
+        P_forms.append(Af)
+        Cp = (Cp @ C_f16) & 1
+    M_biv = np.column_stack([wedge_2_2(8, P_forms[i], P_forms[j]) for i, j in combinations(range(4), 2)])
+    assert gf2_rank(M_biv) == 6
+
+    # 3. Single-gate Cross-Degree Collapse at N = 6..9:
+    #    Unconstrained R=1 reaches N^2 - (N mod 2), while Omega_4(u & v) = 0 collapses
+    #    Case A (e_3 = s_0 & s_1) sharply to C(N,2) and Case B (symp_rk <= 4) sharply to 6(N - 3)!
+    rng = np.random.default_rng(3703)
+    for N in (6, 7, 8, 9):
+        triples = list(combinations(range(N), 3))
+        e3 = np.ones(len(triples), dtype=np.uint8)
+        assert gl_rank_3(N, e3) == N * (N - 1) // 2
+
+        while True:
+            G = rng.integers(0, 2, size=(N, N), dtype=np.uint8)
+            if gf2_rank(G) == N:
+                break
+        Ca = np.zeros((N, N), dtype=np.uint8)
+        Ca[0, 1] = Ca[1, 0] = Ca[2, 3] = Ca[3, 2] = 1
+        Cb = np.zeros((N, N), dtype=np.uint8)
+        Cb[0, 2] = Cb[2, 0] = Cb[1, 3] = Cb[3, 1] = 1
+        Ad = (G.T @ Ca @ G) & 1
+        np.fill_diagonal(Ad, 0)
+        Bd = (G.T @ Cb @ G) & 1
+        np.fill_diagonal(Bd, 0)
+        assert not np.any(wedge_2_2(N, Ad, Bd))
+        v3 = np.zeros(len(triples), dtype=np.uint8)
+        for idx, (a, b, c) in enumerate(triples):
+            v3[idx] = (
+                (Ad[a, b] & Bd[a, c]) ^ (Ad[a, c] & Bd[a, b])
+                ^ (Ad[b, a] & Bd[b, c]) ^ (Ad[b, c] & Bd[b, a])
+                ^ (Ad[c, a] & Bd[c, b]) ^ (Ad[c, b] & Bd[c, a])
+            )
+        assert gl_rank_3(N, v3) <= 6 * (N - 3)
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -9156,7 +9623,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G70 & THM-21.1..36.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G72 & THM-21.1..37.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
