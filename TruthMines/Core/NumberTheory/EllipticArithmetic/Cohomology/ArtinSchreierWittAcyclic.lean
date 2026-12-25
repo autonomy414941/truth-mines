@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ArtinSchreierWittRepresentation
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ArtinSchreierSequence
 
 /-!
 # Acyclicity along the truncated Witt filtration
@@ -64,5 +65,12 @@ private theorem truncatedWittCohomology_of_additive
       rw [ih.elim x 0,map_zero] at hx
       exact hx.symm
     exact ⟨fun a b => (hz a).trans (hz b).symm⟩
+
+
+/-- The actual additive truncated Witt-vector Galois module is acyclic
+in every positive degree, over any Galois extension and at every length. -/
+theorem truncatedWittGaloisCohomology_succ_subsingleton (n q : ℕ) :
+    Subsingleton (continuousCohomology (q+1) (discreteTopRep (V n))) :=
+  truncatedWittCohomology_of_additive p (additiveGaloisCohomology_succ_subsingleton K L) n q
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
