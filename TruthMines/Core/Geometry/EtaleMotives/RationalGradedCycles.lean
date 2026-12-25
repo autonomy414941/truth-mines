@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteResidueRelationTransfer
+public import TruthMines.Core.Geometry.EtaleMotives.ProperCapProjection
 public import Mathlib.LinearAlgebra.TensorProduct.Lift
 public import Mathlib.RingTheory.Flat.Basic
 
@@ -17,7 +18,7 @@ open AlgebraicGeometry CategoryTheory
 open scoped TensorProduct Classical
 namespace TruthMines.Core.Geometry.EtaleMotives.ChowPush
 universe u
-variable {X Y : Scheme.{u}} [CompactSpace X] [CompactSpace Y]
+variable {X Y : Scheme.{u}} [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
 
 /-- Rationalization of an integer-linear map. -/
 abbrev ratMap {A B : Type*} [AddCommGroup A] [AddCommGroup B] (g : A →+ B) :
@@ -54,16 +55,8 @@ theorem ratCycleHom_ext {V : Type*} [AddCommGroup V] [Module ℚ V] (δ : CycleD
   let j := (TensorProduct.mk ℤ ℚ (degreeCycles δ k) 1).toAddMonoidHom
   let α := a.toAddMonoidHom.comp j
   let β := b.toAddMonoidHom.comp j
-  have he (c : degreeCycles δ k) : α c = β c := by
-    let H := (α-β).ker.map (degreeCycles δ k).subtype
-    have hc : c.val ∈ H := cycle_mem_of_pointBasisOne H c.val (by
-      intro x hx
-      have hd := (mem_degreeCycles _ _ _).mp c.property x hx
-      refine ⟨⟨pointBasisOne X x,pointBasisOne_mem_degree δ k x hd⟩,?_,rfl⟩
-      exact sub_eq_zero.mpr (h x hd))
-    obtain ⟨v,hv,eq⟩ := hc
-    have ev : v = c := Subtype.ext eq
-    exact sub_eq_zero.mp (show α c - β c = 0 from ev ▸ hv)
+  have hf : α = β := degreeHom_ext_on_points δ k α β (fun x hx ↦ h x hx)
+  have he (c : degreeCycles δ k) : α c = β c := DFunLike.congr_fun hf c
   apply LinearMap.ext
   intro z
   induction z using TensorProduct.inductionOn with
@@ -86,9 +79,7 @@ theorem ratGradedPush_point {K : Type u} [Field K] (f : Y ⟶ X) [IsProper f]
   let a : degreeCycles δ k := ⟨pointBasisOne Y y,pointBasisOne_mem_degree δ k y hy⟩
   have hpush : nativePushHom f δ.dim ε.dim (pointBasisOne Y y) =
       f.residueDegree y • pointBasisOne X (f y) := by
-    rw [nativePushHom_single,one_mul,field_mapCoeff_eq_residueDegree]
-    change (cycleFiniteEquiv X).symm _ = _ • (cycleFiniteEquiv X).symm _
-    rw [← map_nsmul]; simp [Finsupp.smul_single]
+    rw [push_pointBasisOne,field_mapCoeff_eq_residueDegree]
   change (1 : ℚ) ⊗ₜ[ℤ] gradedPush f δ ε k a = _
   split_ifs with h
   · let b : degreeCycles ε k := ⟨pointBasisOne X (f y),pointBasisOne_mem_degree ε k _ h⟩

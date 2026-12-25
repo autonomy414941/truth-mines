@@ -60,6 +60,7 @@ def ratCycleBoundary :
       ℚ ⊗[ℤ] degreeCycles (.ofField (f ≫ s)) k :=
   ratMap (gradedPush (pullback.fst f f) _ _ k) - ratMap (gradedPush (pullback.snd f f) _ _ k)
 
+omit [AlgebraicGeometry.IsNoetherian X] in
 theorem ratChowQuot_boundary :
     (ratChowQuot (.ofField (f ≫ s)) k).comp (ratCycleBoundary f s k) =
       (ratMap (envelopeBoundary f s k)).comp (ratChowQuot (.ofField (pullback.fst f f ≫ f ≫ s)) k) := by
@@ -80,18 +81,11 @@ theorem properChowPush_envelopeBoundary_zero :
   intro a
   let p := pullback.fst f f
   let q := pullback.snd f f
-  have eqt : p ≫ f ≫ s = q ≫ f ≫ s := by
-    change pullback.fst f f ≫ f ≫ s = pullback.snd f f ≫ f ≫ s
-    rw [← Category.assoc,pullback.condition,Category.assoc]
   change properChowPush f s k (QuotientAddGroup.mk' _ (gradedPush p _ _ k a) -
     QuotientAddGroup.mk' _ (gradedPush q _ _ k a)) = 0
   rw [map_sub,properChowPush_mk,properChowPush_mk,sub_eq_zero]
   apply congrArg (QuotientAddGroup.mk' _)
-  apply Subtype.ext
-  change nativePushHom f _ _ (nativePushHom p _ _ a.val) = nativePushHom f _ _ (nativePushHom q _ _ a.val)
-  rw [nativePushHom_comp_ofField]
-  have e := nativePushHom_comp_ofField q f s a.val
-  simpa only [p,q,ofField_congr eqt,pullback.condition] using e.symm
+  exact cech_gradedPush_agree f s k a
 
 theorem ratChowPush_boundary_zero :
     (ratMap (properChowPush f s k)).comp (ratMap (envelopeBoundary f s k)) = 0 := by

@@ -35,7 +35,8 @@ def envelopeBoundary (k : ℤ) :
   properChowPush (pullback.fst f f) (f ≫ s) k -
     properChowPushOver (pullback.snd f f) (f ≫ s) _ (by rw [← Category.assoc,← pullback.condition,Category.assoc]) k
 
-private theorem pushes_agree (k : ℤ) (a : degreeCycles (.ofField (pullback.fst f f ≫ f ≫ s)) k) :
+/-- The two projections induce the same composite to the base, even without the envelope hypothesis. -/
+theorem cech_gradedPush_agree (k : ℤ) (a : degreeCycles (.ofField (pullback.fst f f ≫ f ≫ s)) k) :
     gradedPush f (.ofField (f ≫ s)) (.ofField s) k (gradedPush (pullback.fst f f) _ _ k a) =
       gradedPush f (.ofField (f ≫ s)) (.ofField s) k (gradedPush (pullback.snd f f) _ _ k a) := by
   apply Subtype.ext
@@ -59,7 +60,7 @@ theorem cycle_envelope_exact (hf : IsCompletelyDecomposed f) (k : ℤ) :
   intro a
   refine ⟨envelope_gradedPush_kernel_lift f hf s k a,?_⟩
   rintro ⟨b,rfl⟩
-  rw [AddMonoidHom.sub_apply,map_sub,pushes_agree,sub_self]
+  rw [AddMonoidHom.sub_apply,map_sub,cech_gradedPush_agree,sub_self]
 
 /-- **Integral Chow descent for envelopes** (Stacks, Tag 0GU8, over a field).
 For every dimension, the Chow group of the target is the coequalizer
@@ -87,7 +88,7 @@ theorem chow_envelope_exact (hf : IsCompletelyDecomposed f) (k : ℤ) :
       obtain ⟨a,rfl⟩ := QuotientAddGroup.mk'_surjective _ z
       change properChowPush f s k (QuotientAddGroup.mk' (rationalEquivalences (.ofField (f ≫ s)) k) (gradedPush (pullback.fst f f) _ _ k a) -
         QuotientAddGroup.mk' (rationalEquivalences (.ofField (f ≫ s)) k) (gradedPush (pullback.snd f f) _ _ k a)) = 0
-      rw [map_sub,properChowPush_mk,properChowPush_mk,pushes_agree,sub_self]
+      rw [map_sub,properChowPush_mk,properChowPush_mk,cech_gradedPush_agree,sub_self]
   · intro x
     obtain ⟨a,rfl⟩ := QuotientAddGroup.mk'_surjective _ x
     obtain ⟨b,hb⟩ := envelope_gradedPush_surjective f hf s k a

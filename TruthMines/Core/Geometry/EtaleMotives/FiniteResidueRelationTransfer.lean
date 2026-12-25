@@ -18,15 +18,6 @@ universe u
 variable {K : Type u} [Field K] {X Y : Scheme.{u}}
 set_option backward.isDefEq.respectTransparency false
 
-/-- The intrinsic point grading is unchanged for positive finite residue degree. -/
-theorem fieldDimension_eq_of_residueDegree_pos (f : Y ⟶ X) [LocallyOfFiniteType f]
-    (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] (y : Y) (hd : 0 < f.residueDegree y) :
-    (CycleDimensionFunction.ofField (f ≫ s)).dim y = (CycleDimensionFunction.ofField s).dim (f y) := by
-  by_contra hn
-  have e := field_mapCoeff_eq_residueDegree f s y
-  simp only [AlgebraicCycle.mapCoeff,ite_eq_right hn] at e
-  exact hd.ne' e.symm
-
 /-- Every integral closed subscheme of the target has a proper dominating
 integral closed lift of finite generic degree. -/
 theorem exists_finite_generic_lift (f : Y ⟶ X) [IsProper f] [AlgebraicGeometry.Surjective f]
