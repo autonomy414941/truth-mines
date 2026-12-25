@@ -975,8 +975,9 @@ theorem landau_dissipation_eq_convolved_sub_drift {γ : ℝ} (hγ : 0 ≤ γ)
           ∑ i : Fin 3, ∑ j : Fin 3,
             gradient f p.1 i * (landauMatrix γ (p.1 - p.2) i j * gradient f p.2 j) := by
       intro p
-      rw [inner_eq_sum, Finset.mul_sum]
+      rw [PiLp.inner_apply, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => ?_
+      rw [RCLike.inner_apply, conj_trivial, mul_comm (landauMatrixVec γ (p.1 - p.2) (g p.2) i)]
       change f p.1 * f p.2 * (g p.1 i * ∑ j : Fin 3, landauMatrix γ (p.1 - p.2) i j * g p.2 j) = _
       rw [Finset.mul_sum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -1320,8 +1321,9 @@ theorem integral_centered_coord_mul_partial_eq_neg {f : V3 → ℝ}
     linarith
   have hfd : ∀ v : V3, fderiv ℝ (fun z : V3 => z j - u j) v (EuclideanSpace.single j 1) = 1 := by
     intro v
-    have hd := ((hasFDerivAt_coord j v).sub_const (u j)).fderiv
-    rw [hd]; simp
+    have hd : HasFDerivAt (fun z : V3 => z j - u j) (EuclideanSpace.proj (𝕜 := ℝ) j) v :=
+      ((EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt (x := v)).sub_const (u j)
+    rw [hd.fderiv]; simp
   have hibp := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
     (hf_int.congr (ae_of_all _ fun v => by
       change f v = fderiv ℝ (fun z : V3 => z j - u j) v (EuclideanSpace.single j 1) * f v
@@ -1421,9 +1423,9 @@ theorem relativeFisherInfo_eq_integral_log_ratio {f : V3 → ℝ}
     have hsum : (fun v : V3 => ⟪v - u, gradient f v⟫) = fun v : V3 =>
         ∑ j : Fin 3, (v j - u j) * fderiv ℝ f v (EuclideanSpace.single j 1) := by
       ext v
-      rw [inner_eq_sum]
+      rw [PiLp.inner_apply]
       refine Finset.sum_congr rfl fun j _ => ?_
-      rw [PiLp.sub_apply, partial_eq_gradient_coord (hf.differentiable one_ne_zero) j v]
+      rw [RCLike.inner_apply, conj_trivial, mul_comm, PiLp.sub_apply, partial_eq_gradient_coord (hf.differentiable one_ne_zero) j v]
     rw [hsum, integral_finsetSum _ fun j _ => by
       refine (((hf_int.add hE).const_mul (2 + 2 * ‖u‖ ^ 2)).add hI).mono'
         (((EuclideanSpace.proj (𝕜 := ℝ) j).continuous.sub continuous_const).mul
@@ -1538,8 +1540,8 @@ private lemma maxwell_cutoff_ibp_eq {f' : V3 → ℝ} {u v : V3} {i j : Fin 3}
         (v i - w i) * (w i - u i) * (f' w * g' w j) := by
     intro w
     have hfd : HasFDerivAt (fun z : V3 => (v i - z i) * (z i - u i) * f' z) _ w :=
-      ((((hasFDerivAt_const (v i) w).sub (hasFDerivAt_coord i w)).mul
-        ((hasFDerivAt_coord i w).sub_const (u i))).mul
+      ((((hasFDerivAt_const (v i) w).sub (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt).mul
+        ((EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.sub_const (u i))).mul
         (hf'_c1.differentiable one_ne_zero w).hasFDerivAt)
     rw [hfd.fderiv]
     simp only [add_apply, sub_apply, smul_apply, zero_apply, Pi.mul_apply, Pi.sub_apply,
@@ -1550,8 +1552,8 @@ private lemma maxwell_cutoff_ibp_eq {f' : V3 → ℝ} {u v : V3} {i j : Fin 3}
         ((v j - u j) - (w j - u j)) * f' w + (v j - w j) * (w i - u i) * (f' w * g' w i) := by
     intro w
     have hfd : HasFDerivAt (fun z : V3 => (v j - z j) * (z i - u i) * f' z) _ w :=
-      ((((hasFDerivAt_const (v j) w).sub (hasFDerivAt_coord j w)).mul
-        ((hasFDerivAt_coord i w).sub_const (u i))).mul
+      ((((hasFDerivAt_const (v j) w).sub (EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt).mul
+        ((EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.sub_const (u i))).mul
         (hf'_c1.differentiable one_ne_zero w).hasFDerivAt)
     rw [hfd.fderiv]
     simp only [add_apply, sub_apply, smul_apply, zero_apply, Pi.mul_apply, Pi.sub_apply,

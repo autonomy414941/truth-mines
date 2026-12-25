@@ -104,10 +104,6 @@ def landauDrift (γ : ℝ) (z : V3) : V3 :=
 
 /-! ### Algebraic identities -/
 
-theorem inner_eq_sum (z ξ : V3) : ⟪z, ξ⟫ = ∑ i : Fin 3, z i * ξ i := by
-  rw [EuclideanSpace.inner_eq_star_dotProduct]
-  simp [dotProduct, mul_comm]
-
 theorem landauMatrix_apply (γ : ℝ) (z : V3) (i j : Fin 3) :
     landauMatrix γ z i j = ‖z‖ ^ γ * (‖z‖ ^ 2 * (if i = j then 1 else 0) - z i * z j) := rfl
 
@@ -134,7 +130,8 @@ theorem landauMatrixVec_eq (γ : ℝ) (z ξ : V3) :
   ext i
   change ∑ j : Fin 3, landauMatrix γ z i j * ξ j =
     ‖z‖ ^ γ * (‖z‖ ^ 2 * ξ i - ⟪z, ξ⟫ * z i)
-  simp only [landauMatrix_apply, inner_eq_sum, Fin.sum_univ_three]
+  simp only [landauMatrix_apply, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+    Fin.sum_univ_three]
   fin_cases i <;> simp <;> ring
 
 theorem landauMatrixVec_zero (γ : ℝ) (ξ : V3) : landauMatrixVec γ 0 ξ = 0 := by
@@ -155,8 +152,9 @@ theorem landauMatrix_mulVec_eq_proj {γ : ℝ} {z : V3} (hz : z ≠ 0) (ξ : V3)
 
 theorem landauQuadForm_eq_inner (γ : ℝ) (z ξ : V3) :
     landauQuadForm γ z ξ = ⟪ξ, landauMatrixVec γ z ξ⟫ := by
-  rw [landauQuadForm, inner_eq_sum]
+  rw [landauQuadForm, PiLp.inner_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
+  rw [RCLike.inner_apply, conj_trivial, mul_comm]
   change ∑ j : Fin 3, landauMatrix γ z i j * ξ i * ξ j =
     ξ i * ∑ j : Fin 3, landauMatrix γ z i j * ξ j
   rw [Finset.mul_sum]
@@ -176,7 +174,8 @@ def crossComp (z ξ : V3) (i j : Fin 3) : ℝ := z i * ξ j - z j * ξ i
 theorem norm_sq_mul_sub_inner_sq_eq_sum_lt (z ξ : V3) :
     ‖z‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪z, ξ⟫ ^ 2 =
       crossComp z ξ 0 1 ^ 2 + crossComp z ξ 0 2 ^ 2 + crossComp z ξ 1 2 ^ 2 := by
-  simp only [EuclideanSpace.real_norm_sq_eq, inner_eq_sum, crossComp, Fin.sum_univ_three]
+  simp only [EuclideanSpace.real_norm_sq_eq, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+    crossComp, Fin.sum_univ_three]
   ring
 
 theorem norm_sq_mul_sub_inner_sq_eq_half_sum (z ξ : V3) :
@@ -362,10 +361,6 @@ theorem abs_landauDrift_coord_le (γ : ℝ) (z : V3) (i : Fin 3) :
 
 /-! ### Differential identities and divergence -/
 
-theorem hasFDerivAt_coord (i : Fin 3) (z : V3) :
-    HasFDerivAt (fun w : V3 => w i) (EuclideanSpace.proj (𝕜 := ℝ) i) z :=
-  (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt
-
 theorem hasFDerivAt_norm_rpow {γ : ℝ} {z : V3} (hz : z ≠ 0) :
     HasFDerivAt (fun w : V3 => ‖w‖ ^ γ) ((γ * ‖z‖ ^ (γ - 2)) • innerSL ℝ z) z := by
   have hzn : 0 < ‖z‖ := norm_pos_iff.2 hz
@@ -394,7 +389,8 @@ theorem hasFDerivAt_landauMatrix_entry {γ : ℝ} {z : V3} (hz : z ≠ 0) (i j :
         (‖z‖ ^ γ * z i) • EuclideanSpace.proj (𝕜 := ℝ) j) z := by
   have h1 := hasFDerivAt_norm_rpow (γ := γ) hz
   have h2 := ((hasStrictFDerivAt_norm_sq z).hasFDerivAt.mul_const (if i = j then (1 : ℝ) else 0)).sub
-    ((hasFDerivAt_coord i z).mul (hasFDerivAt_coord j z))
+    ((EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.mul
+      (EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt)
   have hprod := h1.mul h2
   refine hprod.congr_fderiv ?_
   ext v
@@ -429,7 +425,7 @@ theorem hasFDerivAt_landauDrift_coord {γ : ℝ} {z : V3} (hz : z ≠ 0) (i : Fi
       ((-2 * γ * ‖z‖ ^ (γ - 2) * z i) • innerSL ℝ z +
         (-2 * ‖z‖ ^ γ) • EuclideanSpace.proj (𝕜 := ℝ) i) z := by
   have h1 := (hasFDerivAt_norm_rpow (γ := γ) hz).const_mul (-2)
-  have h2 := hasFDerivAt_coord i z
+  have h2 := (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt (x := z)
   have hprod := h1.mul h2
   refine hprod.congr_fderiv ?_
   ext v

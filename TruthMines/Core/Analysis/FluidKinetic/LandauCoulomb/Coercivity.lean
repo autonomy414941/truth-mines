@@ -752,14 +752,16 @@ theorem exists_orthonormal_triple {e0 : V3} (he0 : ‖e0‖ = 1) :
     have : ‖e2‖ = Real.sqrt (‖e2‖ ^ 2) := (Real.sqrt_sq (norm_nonneg e2)).symm
     rw [this, hn2, Real.sqrt_one]
   have h02 : ⟪e0, e2⟫ = 0 := by
-    simp only [e2, crossProduct, inner_eq_sum, Fin.sum_univ_three]
-    change e0 0 * (e0 1 * e1 2 - e0 2 * e1 1) + e0 1 * (e0 2 * e1 0 - e0 0 * e1 2) +
-      e0 2 * (e0 0 * e1 1 - e0 1 * e1 0) = 0
+    simp only [e2, crossProduct, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+      Fin.sum_univ_three]
+    change (e0 1 * e1 2 - e0 2 * e1 1) * e0 0 + (e0 2 * e1 0 - e0 0 * e1 2) * e0 1 +
+      (e0 0 * e1 1 - e0 1 * e1 0) * e0 2 = 0
     ring
   have h12 : ⟪e1, e2⟫ = 0 := by
-    simp only [e2, crossProduct, inner_eq_sum, Fin.sum_univ_three]
-    change e1 0 * (e0 1 * e1 2 - e0 2 * e1 1) + e1 1 * (e0 2 * e1 0 - e0 0 * e1 2) +
-      e1 2 * (e0 0 * e1 1 - e0 1 * e1 0) = 0
+    simp only [e2, crossProduct, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+      Fin.sum_univ_three]
+    change (e0 1 * e1 2 - e0 2 * e1 1) * e1 0 + (e0 2 * e1 0 - e0 0 * e1 2) * e1 1 +
+      (e0 0 * e1 1 - e0 1 * e1 0) * e1 2 = 0
     ring
   exact ⟨e1, e2, he1, he2, h01, h02, h12⟩
 
@@ -1540,11 +1542,11 @@ theorem covMatrix_quad_eq {h : V3 → ℝ} (hh0 : ∀ w, 0 ≤ h w)
     integrable_finsetSum _ fun j _ => (hint i j).const_mul (e i * e j)]
   refine integral_congr_ae (ae_of_all _ fun w => ?_)
   dsimp only
-  rw [inner_eq_sum, sq, Finset.sum_mul]
-  simp_rw [Finset.mul_sum, Finset.sum_mul]
+  rw [PiLp.inner_apply, sq, Finset.sum_mul]
+  simp_rw [Finset.mul_sum, Finset.sum_mul, RCLike.inner_apply, conj_trivial]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   change e i * e j * ((w i - meanVelocity h i) * (w j - meanVelocity h j) * h w) =
-    (w i - meanVelocity h i) * e i * ((w j - meanVelocity h j) * e j) * h w
+    e i * (w i - meanVelocity h i) * (e j * (w j - meanVelocity h j)) * h w
   ring
 
 theorem covMatrix_eigenvalue_ge {f : V3 → ℝ} {α : ℝ} (hα : α ≤ 0)
@@ -1747,11 +1749,11 @@ theorem covMatrix_comp_eigenvectorBasis (h : V3 → ℝ) (hh0 : ∀ w, 0 ≤ h w
       integrable_finsetSum _ fun b _ => (hint a b).const_mul (ei a * ej b)]
     refine integral_congr_ae (ae_of_all _ fun w => ?_)
     dsimp only
-    rw [inner_eq_sum, inner_eq_sum, Finset.sum_mul]
-    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    rw [PiLp.inner_apply, PiLp.inner_apply, Finset.sum_mul]
+    simp_rw [Finset.mul_sum, Finset.sum_mul, RCLike.inner_apply, conj_trivial]
     refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
     change ei a * ej b * ((w a - meanVelocity h a) * (w b - meanVelocity h b) * h w) =
-      (w a - meanVelocity h a) * ei a * ((w b - meanVelocity h b) * ej b) * h w
+      ei a * (w a - meanVelocity h a) * (ej b * (w b - meanVelocity h b)) * h w
     ring
   rw [hbil, mul_eq_zero, or_iff_right (inv_ne_zero hm.ne')] at hzero
   exact hzero
@@ -1848,10 +1850,11 @@ private lemma weighted_cutoff_ibp_eq {f η : V3 → ℝ} {u v : V3} {i j : Fin 3
       (v i - w i) * (w i - u i) * η w * (f w * g w j) := by
     intro w
     have hsub1 : HasFDerivAt (fun z : V3 => v i - z i) (-EuclideanSpace.proj (𝕜 := ℝ) i) w := by
-      refine ((hasFDerivAt_const (v i) w).sub (hasFDerivAt_coord i w)).congr_fderiv ?_
+      refine ((hasFDerivAt_const (v i) w).sub
+        (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt).congr_fderiv ?_
       ext x; simp
     have hsub2 : HasFDerivAt (fun z : V3 => z i - u i) (EuclideanSpace.proj (𝕜 := ℝ) i) w :=
-      (hasFDerivAt_coord i w).sub_const (u i)
+      (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.sub_const (u i)
     have hfd_ψ1 : HasFDerivAt ψ1 _ w :=
       (hsub1.mul hsub2).mul (hη_c1.differentiable one_ne_zero w).hasFDerivAt
     have hfd := (hfd_ψ1.mul (hf.differentiable one_ne_zero w).hasFDerivAt).fderiv
@@ -1866,10 +1869,11 @@ private lemma weighted_cutoff_ibp_eq {f η : V3 → ℝ} {u v : V3} {i j : Fin 3
       (v j - w j) * (w i - u i) * η w * (f w * g w i) := by
     intro w
     have hsub1 : HasFDerivAt (fun z : V3 => v j - z j) (-EuclideanSpace.proj (𝕜 := ℝ) j) w := by
-      refine ((hasFDerivAt_const (v j) w).sub (hasFDerivAt_coord j w)).congr_fderiv ?_
+      refine ((hasFDerivAt_const (v j) w).sub
+        (EuclideanSpace.proj (𝕜 := ℝ) j).hasFDerivAt).congr_fderiv ?_
       ext x; simp
     have hsub2 : HasFDerivAt (fun z : V3 => z i - u i) (EuclideanSpace.proj (𝕜 := ℝ) i) w :=
-      (hasFDerivAt_coord i w).sub_const (u i)
+      (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt.sub_const (u i)
     have hfd_ψ2 : HasFDerivAt ψ2 _ w :=
       (hsub1.mul hsub2).mul (hη_c1.differentiable one_ne_zero w).hasFDerivAt
     have hfd := (hfd_ψ2.mul (hf.differentiable one_ne_zero w).hasFDerivAt).fderiv

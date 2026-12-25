@@ -376,13 +376,14 @@ theorem gradient_log_anisoGaussian (v : V3) :
   have hgrad : HasGradientAt (fun w : V3 => -(w 0 ^ 2 + w 1 ^ 2 + 2 * w 2 ^ 2) / 2)
       (WithLp.toLp 2 ![-v 0, -v 1, -2 * v 2]) v := by
     rw [hasGradientAt_iff_hasFDerivAt]
-    have h0 := (hasFDerivAt_coord 0 v).pow 2
-    have h1 := (hasFDerivAt_coord 1 v).pow 2
-    have h2 := ((hasFDerivAt_coord 2 v).pow 2).const_mul 2
+    have h0 := ((EuclideanSpace.proj (𝕜 := ℝ) 0).hasFDerivAt (x := v)).pow 2
+    have h1 := ((EuclideanSpace.proj (𝕜 := ℝ) 1).hasFDerivAt (x := v)).pow 2
+    have h2 := (((EuclideanSpace.proj (𝕜 := ℝ) 2).hasFDerivAt (x := v)).pow 2).const_mul 2
     have hd := (((h0.add h1).add h2).neg).mul_const (2⁻¹ : ℝ)
     refine (hd.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w => by simp [div_eq_mul_inv])).congr_fderiv ?_
     ext x
-    simp only [InnerProductSpace.toDual_apply_apply, inner_eq_sum, Fin.sum_univ_three,
+    simp only [InnerProductSpace.toDual_apply_apply, PiLp.inner_apply, RCLike.inner_apply,
+      conj_trivial, Fin.sum_univ_three,
       add_apply, smul_apply, neg_apply, PiLp.proj_apply, smul_eq_mul,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
@@ -812,7 +813,10 @@ private lemma abs_fderiv_landauDrift_coord_le_nonneg {γ : ℝ} (hγ_lo : 0 ≤ 
     · rw [hz]
       have heq : (fun z : V3 => landauDrift 0 z i) = fun z : V3 => (-2 : ℝ) * z i := by
         ext z; simp [landauDrift]
-      rw [heq, ((hasFDerivAt_coord i 0).const_mul (-2)).fderiv]
+      have hd : HasFDerivAt (fun z : V3 => (-2 : ℝ) * z i)
+          ((-2 : ℝ) • EuclideanSpace.proj (𝕜 := ℝ) i) 0 :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt (x := 0)).const_mul (-2)
+      rw [heq, hd.fderiv]
       simp
     · rw [hz, (hasFDerivAt_landauDrift_coord_zero hpos i).fderiv]
       simp only [zero_apply, abs_zero, norm_zero]
