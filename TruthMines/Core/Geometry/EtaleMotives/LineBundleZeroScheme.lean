@@ -12,7 +12,7 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace Order Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives
 noncomputable section
 universe u
-variable {X : Scheme.{u}} [IsIntegral X] {M : X.Modules}
+variable {X : Scheme.{u}} {M : X.Modules}
 
 def frameSectionIdeal (s : Γ(M,⊤)) (e : RationalFrame M) : e.U.toScheme.IdealSheafData :=
   openSectionIdeal e.U (sectionFrameCoordinate e s e.U le_rfl)
@@ -31,7 +31,6 @@ theorem frameSectionIdeal_overlap (s : Γ(M,⊤)) (e f : RationalFrame M)
 
 variable [AlgebraicGeometry.IsNoetherian X]
 
-omit [IsIntegral X] in
 theorem exists_finite_frame_atlas (hM : IsRankOneSchemeModule M) :
     ∃ (n : ℕ) (e : Fin n → RationalFrame M), ∀ x : X, ∃ i, x ∈ (e i).U := by
   classical

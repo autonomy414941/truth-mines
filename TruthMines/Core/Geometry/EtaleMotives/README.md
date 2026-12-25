@@ -270,6 +270,13 @@ have norm equal to the original downstairs function. Thus
 This is the field-base case of the [Stacks Project, Tag 0GU8](https://stacks.math.columbia.edu/tag/0GU8);
 no claim is made for non-quasi-compact schemes or arbitrary dimension-function bases.
 
+### Rational descent for any proper surjection
+
+The [ordinary rational Chow descent theorem](RationalChowDescent.md) proves that
+proper pushforward is onto and identifies its kernel with differences of the
+two proper Čech projections, for Noetherian schemes locally of finite type
+over any field and in every dimension.
+
 ### Proper pushforward and degree
 
 Import [ProperChowPush.lean](ProperChowPush.lean) and open
@@ -306,6 +313,42 @@ References: Fulton, *Intersection Theory*, §§1.4, 1.7; Stacks Project
 [02RS](https://stacks.math.columbia.edu/tag/02RS),
 [02S2](https://stacks.math.columbia.edu/tag/02S2), and
 [0AZ1](https://stacks.math.columbia.edu/tag/0AZ1).
+
+### Cartier projection formulas and mixed intersection numbers
+
+For finite-type schemes over any field, `ChowPush.proper_lineBundleCapCycles`
+and `ChowPush.flat_lineBundleCapCycles` prove the two projection formulas
+of [Stacks, §42.26](https://stacks.math.columbia.edu/tag/0AYA). The input
+is any integral-coefficient cycle, not necessarily the fundamental cycle;
+the equality takes place in the ordinary integral Chow group. The flat
+map has pure relative dimension, but its source and fibres need not be
+reduced or irreducible. The proper map may contract components;
+inseparable degrees are included.
+
+For a proper scheme, `ChowPush.curveIntersectionNumber` evaluates the
+zero-dimensional cap by the structural degree. Under finite flat pullback
+of both the curve and line bundle, this integer scales by the full
+constant rank. Under arbitrary proper surjective pullback, a line bundle
+is numerically trivial exactly when its pullback is, and
+`ChowPush.isNefLineBundle_properSurjective_iff` gives the corresponding
+nefness test (Lazarsfeld, *Positivity in Algebraic Geometry I*, Definition
+1.4.1 and Example 1.4.4). These curve tests require neither generic
+finiteness of the surjection nor an algebraically closed field.
+
+On schemes in which every finite set of points lies in an affine open
+(in particular all quasi-projective schemes), the formulas are equalities
+of maps between Chow groups, not just evaluations on cycles:
+`ChowPush.proper_affineNeighborhoodChowCap` and
+`ChowPush.flat_affineNeighborhoodChowCap`. The line bundle is the actual
+rank-one module sheaf; the ground field, dimension shift (flat case),
+and residue-field factors are not specialized. For an ordered tuple of
+line bundles on an integral class, `ChowPush.mixedChowIntersection` caps
+successively and then takes the structural degree.
+`ChowPush.mixedIntersectionNumber_genericDegree` shows that a dominant
+proper map of integral schemes of the same dimension scales the resulting
+number by the full degree of its function field extension. This does not
+require the map to be finite, flat, or separable. No
+higher-codimension numerical-equivalence quotient is asserted here.
 
 ### Proper-flat base change and exterior products
 
@@ -354,55 +397,35 @@ References: Fulton, *Intersection Theory*, §1.7; Stacks Project,
 [flat pullback](https://stacks.math.columbia.edu/tag/02S0) and
 [affine bundles](https://stacks.math.columbia.edu/tag/02TS).
 
-### Ringed-site cohomology and finite or adic coefficients
+## First Chern operators without a projective embedding
 
-For a commutative ring sheaf on a site whose native abelian and
-module sheaf categories have enough injectives, `moduleCohomologyEquiv`
-identifies Ext from the
-actual unit module with cohomology of the underlying abelian sheaf in
-every nonnegative degree. No terminal object or torsion-freeness of
-the coefficient ring is required. The site object, site morphism and
-coefficient universes are independent; the native equivalence of
-module-sheaf categories with a small model proves their Grothendieck
-abelian property on essentially small sites. The existing dense
-module-sheaf equivalence with the essentially small affine étale
-basis proves the same for actual modules on the small étale site.
-Forgetting commutative rings preserves any existing limit, irrespective
-of the diagram object universe, so the actual ring-valued sheaf
-also exists without raising the ordinary small étale coefficients.
-The comparison is the exact forgetful functor on Ext
-precomposed with the canonical integer-to-unit map. It is natural in
-the coefficient module, commutes with connecting homomorphisms, and
-agrees with global-section evaluation in degree zero.
+[SeparatedChowCap](SeparatedChowCap.lean) and
+[SeparatedChernCommutation](SeparatedChernCommutation.lean) give, for an
+arbitrary separated finite-type scheme over a field, the integral first
+Chern operator of an invertible scheme module in every degree. The
+scheme can be reducible or nonreduced. There is no common-affine
+neighborhood hypothesis. The operators of two sheaves commute on
+arbitrary integral Chow classes, not only on fundamental classes or
+after taking degrees.
 
-The comparison over each site object U is also proved:
-`moduleSectionsGeneratorHomEquiv` identifies the free module sheaf
-on the universe-resized representable with the representing object
-for actual sections over U. `moduleObjectCohomologyEquiv` identifies
-its Ext with the Ext defining abelian cohomology over U. When
-coefficients occupy the site hom universe,
-`moduleObjectCohomologyEquiv_native` has exactly Mathlib's existing
-`Sheaf.H'` as target, and the unlifted representable free module has
-its actual section-representing universal property. These give both
-global and object-local comparisons in Stacks Lemma 21.12.4.
+- `separatedChowCap s k hM` maps `ChowGroup (.ofField s) (k+1)` to
+  `ChowGroup (.ofField s) k`; `separatedChowCap_mk` computes on any
+  cycle representative, and `separatedChowCap_eq_affineNeighborhood`
+  identifies the earlier construction on its domain.
+- `ChowPush.separatedChowCap_comm` is the full two-operator identity.
+  `ChowPush.proper_separatedChowCap` and
+  `ChowPush.flat_separatedChowCap` express compatibility with proper
+  direct image and flat inverse image of a fixed pure fiber dimension.
+- [ChowBirationalModel](ChowBirationalModel.lean) constructs
+  `ChowPush.exists_proper_birational_AF_model`: an integral separated
+  variety has an integral proper birational modification with common
+  affine neighborhoods for finite sets of points. This is the particular
+  consequence of Chow's lemma needed here. It is not a claim that all
+  finite sets downstairs have affine neighborhoods or that a projective
+  embedding of the modified scheme is constructed.
 
-The proof establishes `ext_forget_injective_vanishes`: positive Ext
-from any pointwise torsion-free abelian sheaf to the underlying
-abelian sheaf of an injective module sheaf vanishes. The canonical
-comparison is deduced by dimension shifting. The induction uses the
-native sheafification adjunction and the existing diagram scalar
-extension, preserving a monomorphism whenever its quotient is
-torsion-free. It does not require flatness of the coefficient rings.
-
-`adicCommRingSheaf` is the actual ring sheaf of continuous functions on
-the pro-étale site, whose underlying coefficient sheaf is the one
-already used by the native cohomology groups.
-`adicRingCohomologyEquiv` applies the comparison in every degree to
-any topological commutative ring, including discrete `ZMod (ℓ^n)`,
-integral and rational ℓ-adic coefficients.
-
-References: Stacks Project, Cohomology on Sites,
-[Stacks Lemma 21.12.4](https://stacks.math.columbia.edu/tag/03FD);
-Bhatt–Scholze, *The pro-étale topology for schemes*, Lemma 4.2.12 and
-Definition 6.8.1. No cup product, graded-commutativity, cycle-class or
-duality theorem is claimed here.
+See [Stacks 42.28.2](https://stacks.math.columbia.edu/tag/02TI) and
+[42.28.3](https://stacks.math.columbia.edu/tag/02TG) for the first
+Chern assertions and [30.18.1](https://stacks.math.columbia.edu/tag/02O2)
+for the proper graph construction. General bases and nonseparated
+schemes are outside these statements.

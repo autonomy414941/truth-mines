@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.LineBundlePullbackGenerators
 public import TruthMines.Core.Geometry.EtaleMotives.LineBundleChowClass
 public import TruthMines.Core.Geometry.EtaleMotives.CartierFlatPull
+public import TruthMines.Core.Geometry.EtaleMotives.CartierProperRestriction
 
 /-! # Rational changes of frame for the pullback of an invertible sheaf -/
 
@@ -118,17 +119,47 @@ theorem rationalUnitPull_section (U : Y.Opens) (V : X.Opens) (hu : Nonempty U) (
     (X.presheaf.germ_res_apply (homOfLE h) x hx (f.app U q.val)).symm
   rw [heq]
 
-def rationalPullFrameUnit (b : RationalFrame ((Scheme.Modules.pullback f).obj M)) (e : RationalFrame M) :
-    X.functionFieldˣ :=
+/-- At the image of the source generic point a unit section specializes
+to the ordinary pullback section, without dominance. -/
+theorem restrictRationalUnit_section (U : Y.Opens) (V : X.Opens) (hu : Nonempty U) (hv : Nonempty V)
+    (h : V ≤ f ⁻¹ᵁ U) (q : Γ(Y,U)ˣ) :
+    restrictRationalUnit f ⟨sectionRationalUnit U hu q,
+      sectionRationalUnit_local (U := U) hu q (h (nonemptyPointGenericOpen V hv))⟩ =
+        sectionRationalUnit V hv (Units.map (f.appLE U V h).hom.toMonoidHom q) := by
+  let η := genericPoint X
+  have hη : η ∈ V := nonemptyPointGenericOpen V hv
+  have hy : f η ∈ U := h hη
+  let a := Units.map (Y.presheaf.germ U (f η) hy).hom.toMonoidHom q
+  letI : Nonempty U := hu
+  letI : Nonempty V := hv
+  have he : stalkUnitRangeEquiv (f η) a = ⟨sectionRationalUnit U hu q,sectionRationalUnit_local (U := U) hu q hy⟩ := by
+    apply Subtype.ext
+    apply Units.ext
+    exact Y.algebraMap_germ_eq_germToFunctionField hy q.val
+  rw [← he]
+  change Units.map _ ((stalkUnitRangeEquiv (f η)).symm ((stalkUnitRangeEquiv (f η)) a)) = _
+  rw [MulEquiv.symm_apply_apply]
+  apply Units.ext
+  change f.stalkMap η (Y.presheaf.germ U (f η) hy q.val) = X.presheaf.germ V η hη (f.appLE U V h q.val)
+  rw [Scheme.Hom.germ_stalkMap_apply]
+  exact (X.presheaf.germ_res_apply (homOfLE h) η hη (f.app U q.val)).symm
+
+/-- The transition function of two frames defined at a specified point,
+as a unit in the actual local ring inside the function field. -/
+def frameRatioRegularAt (z : Y) (e c : RationalFrame M) (he : z ∈ e.U) (hc : z ∈ c.U) :
+    stalkRationalUnits Y z := ⟨rationalFrameRatio e c,sectionRationalUnit_local _ _ ⟨he,hc⟩⟩
+
+def rationalPullFrameUnit (b : RationalFrame ((Scheme.Modules.pullback f).obj M)) (e : RationalFrame M)
+    (hη : f (genericPoint X) ∈ e.U) : X.functionFieldˣ :=
   sectionRationalUnit (b.U ⊓ f ⁻¹ᵁ e.U)
-    ⟨⟨genericPoint X,nonemptyPointGenericOpen b.U b.nonempty, sourceGenericPreimage f hf e.U e.nonempty⟩⟩
+    ⟨⟨genericPoint X,nonemptyPointGenericOpen b.U b.nonempty, hη⟩⟩
     (pulledFrameUnit f e.frame b.frame _ inf_le_right inf_le_left)
 
 theorem rationalPullFrameUnit_on (b : RationalFrame ((Scheme.Modules.pullback f).obj M)) (e : RationalFrame M)
-    (W : X.Opens) (hw : Nonempty W) (hb : W ≤ b.U) (he : W ≤ f ⁻¹ᵁ e.U) :
-    rationalPullFrameUnit f hf b e = sectionRationalUnit W hw (pulledFrameUnit f e.frame b.frame W he hb) := by
+    (hη : f (genericPoint X) ∈ e.U) (W : X.Opens) (hw : Nonempty W) (hb : W ≤ b.U) (he : W ≤ f ⁻¹ᵁ e.U) :
+    rationalPullFrameUnit f b e hη = sectionRationalUnit W hw (pulledFrameUnit f e.frame b.frame W he hb) := by
   let V := b.U ⊓ f ⁻¹ᵁ e.U
-  have hV : Nonempty V := ⟨⟨genericPoint X,nonemptyPointGenericOpen b.U b.nonempty, sourceGenericPreimage f hf e.U e.nonempty⟩⟩
+  have hV : Nonempty V := ⟨⟨genericPoint X,nonemptyPointGenericOpen b.U b.nonempty, hη⟩⟩
   let h : W ≤ V := le_inf hb he
   unfold rationalPullFrameUnit
   rw [← sectionRationalUnit_res h hV hw]
@@ -139,38 +170,42 @@ theorem rationalPullFrameUnit_on (b : RationalFrame ((Scheme.Modules.pullback f)
     pullFrameCoordinate_restrict f e.frame b.frame h (show V ≤ f ⁻¹ᵁ e.U from inf_le_right) (show V ≤ b.U from inf_le_left)
 
 theorem rationalPullFrameUnit_local (b : RationalFrame ((Scheme.Modules.pullback f).obj M)) (e : RationalFrame M)
-    {x : X} (hb : x ∈ b.U) (he : f x ∈ e.U) : rationalPullFrameUnit f hf b e ∈ stalkRationalUnits X x :=
+    (hη : f (genericPoint X) ∈ e.U) {x : X} (hb : x ∈ b.U) (he : f x ∈ e.U) : rationalPullFrameUnit f b e hη ∈ stalkRationalUnits X x :=
   sectionRationalUnit_local _ _ (show x ∈ b.U ⊓ f ⁻¹ᵁ e.U from ⟨hb,he⟩)
 
 theorem rationalPullFrameUnit_target_change (b : RationalFrame ((Scheme.Modules.pullback f).obj M))
-    (e c : RationalFrame M) :
-    rationalPullFrameUnit f hf b c = rationalUnitPull f hf (rationalFrameRatio e c) * rationalPullFrameUnit f hf b e := by
+    (e c : RationalFrame M) (hη : f (genericPoint X) ∈ e.U) (hη' : f (genericPoint X) ∈ c.U) :
+    rationalPullFrameUnit f b c hη' = restrictRationalUnit f (frameRatioRegularAt _ e c hη hη') *
+      rationalPullFrameUnit f b e hη := by
   let S := e.U ⊓ c.U
   have hs : Nonempty S := ⟨⟨genericPoint Y,nonemptyPointGenericOpen e.U e.nonempty,nonemptyPointGenericOpen c.U c.nonempty⟩⟩
   let W := b.U ⊓ f ⁻¹ᵁ S
-  have hw : Nonempty W := ⟨⟨genericPoint X,nonemptyPointGenericOpen b.U b.nonempty,sourceGenericPreimage f hf S hs⟩⟩
+  have hw : Nonempty W := ⟨⟨genericPoint X,nonemptyPointGenericOpen b.U b.nonempty,⟨hη,hη'⟩⟩⟩
   have hW : W ≤ f ⁻¹ᵁ S := inf_le_right
   have he : S ≤ e.U := inf_le_left
   have hc : S ≤ c.U := inf_le_right
   have hb : W ≤ b.U := inf_le_left
-  rw [rationalPullFrameUnit_on f hf b c W hw hb (hW.trans ((Opens.map f.base).monotone hc)),
-    rationalPullFrameUnit_on f hf b e W hw hb (hW.trans ((Opens.map f.base).monotone he)),
-    rationalFrameRatio_on e c S hs he hc,rationalUnitPull_section f hf S W hs hw hW,← map_mul]
+  rw [rationalPullFrameUnit_on f b c hη' W hw hb (hW.trans ((Opens.map f.base).monotone hc)),
+    rationalPullFrameUnit_on f b e hη W hw hb (hW.trans ((Opens.map f.base).monotone he)),
+    show frameRatioRegularAt (f (genericPoint X)) e c hη hη' =
+      ⟨sectionRationalUnit S hs (openFrameTransition e.frame c.frame he hc),
+        sectionRationalUnit_local (U := S) hs _ (hW (nonemptyPointGenericOpen W hw))⟩ from rfl,
+    restrictRationalUnit_section f S W hs hw hW,← map_mul]
   apply congrArg (sectionRationalUnit W hw)
   apply Units.ext
   exact pullFrameCoordinate_target_change f e.frame c.frame b.frame he hc hW hb
 
 theorem rationalPullFrameUnit_source_change (b c : RationalFrame ((Scheme.Modules.pullback f).obj M))
-    (e : RationalFrame M) :
-    rationalPullFrameUnit f hf b e = rationalFrameRatio b c * rationalPullFrameUnit f hf c e := by
+    (e : RationalFrame M) (hη : f (genericPoint X) ∈ e.U) :
+    rationalPullFrameUnit f b e hη = rationalFrameRatio b c * rationalPullFrameUnit f c e hη := by
   let S := b.U ⊓ c.U
   let W := S ⊓ f ⁻¹ᵁ e.U
   have hW : W ≤ f ⁻¹ᵁ e.U := inf_le_right
   have hb : W ≤ b.U := inf_le_left.trans inf_le_left
   have hc : W ≤ c.U := inf_le_left.trans inf_le_right
   have hw : Nonempty W := ⟨⟨genericPoint X,⟨nonemptyPointGenericOpen b.U b.nonempty,nonemptyPointGenericOpen c.U c.nonempty⟩,
-    sourceGenericPreimage f hf e.U e.nonempty⟩⟩
-  rw [rationalPullFrameUnit_on f hf b e W hw hb hW,rationalPullFrameUnit_on f hf c e W hw hc hW,
+    hη⟩⟩
+  rw [rationalPullFrameUnit_on f b e hη W hw hb hW,rationalPullFrameUnit_on f c e hη W hw hc hW,
     rationalFrameRatio_on b c W hw hb hc,← map_mul]
   apply congrArg (sectionRationalUnit W hw)
   apply Units.ext

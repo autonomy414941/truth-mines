@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.LineBundlePullbackCoordinates
+public import TruthMines.Core.Geometry.EtaleMotives.LineBundleChowProperRestriction
 public import TruthMines.Core.Geometry.EtaleMotives.LineBundlePullbackFrames
 
 /-! # Flat naturality of the first Chow class of an invertible sheaf
@@ -23,25 +23,10 @@ theorem pullCartierDivisor_frame (f : X ⟶ Y) (hf : f (genericPoint X) = generi
     (b₀ : RationalFrame ((Scheme.Modules.pullback f).obj M)) :
     pullCartierDivisor f hf (frameSectionCartier hM e₀) =
       frameSectionCartier (isRankOneSchemeModule_pullback f hM) b₀ *
-        principalCartier X (rationalPullFrameUnit f hf b₀ e₀) := by
-  let hN := isRankOneSchemeModule_pullback f hM
-  apply Subtype.ext
-  funext x
-  let e := pointFrame hM (f x)
-  let b := pointFrame hN x
-  have he : f x ∈ e.U := mem_pointFrame hM (f x)
-  have hb : x ∈ b.U := mem_pointFrame hN x
-  change cartierGermPull f hf x ((frameSectionCartier hM e₀).val (f x)) =
-    (frameSectionCartier hN b₀).val x * principalCartierGerm X x _
-  rw [frameSectionCartier_eval hM e e₀ he,cartierGermPull_principal,
-      frameSectionCartier_eval hN b b₀ hb]
-  let g := principalCartierGerm X x
-  have hl : g (rationalPullFrameUnit f hf b e) = 1 :=
-    (QuotientGroup.eq_one_iff _).mpr (rationalPullFrameUnit_local f hf b e hb he)
-  have h₁ := congrArg g (rationalPullFrameUnit_target_change f hf b e e₀)
-  have h₂ := congrArg g (rationalPullFrameUnit_source_change f hf b b₀ e₀)
-  simp only [map_mul,hl] at h₁ h₂
-  exact (mul_one (g (rationalUnitPull f hf (rationalFrameRatio e e₀)))).symm.trans (h₁.symm.trans h₂)
+        principalCartier X (rationalPullFrameUnit f b₀ e₀ (sourceGenericPreimage f hf e₀.U e₀.nonempty)) := by
+  let hη := sourceGenericPreimage f hf e₀.U e₀.nonempty
+  rw [dominantCartier_eq_properRestriction f hf _ (frameSectionCartier_on_frame hM e₀ hη),
+    cartierProperRestriction_frame f hM e₀ hη b₀]
 
 /-- The first Chow class commutes with flat pullback, for the actual
 scheme-module pullback and the canonical cycle-dimension function over a field. -/

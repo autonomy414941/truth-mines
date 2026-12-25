@@ -25,15 +25,10 @@ universe u
 
 variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X] [NoetherianSpace X]
 
-/-- Finiteness of the support of the divisor of a rational function on a
-Noetherian integral scheme. -/
-theorem finite_support_order (f : X.functionField) : (Function.support (X.ord f)).Finite := by
-  classical
-  by_cases hf : f = 0
-  · subst f
-    simp
-  obtain ⟨U, _, a, hU, ha, hua⟩ := exists_isUnit_germ_eq X f hf
-  let : Nonempty U := hU
+/-- Only finitely many ambient codimension-one points can lie outside one
+nonempty open of an integral Noetherian scheme. -/
+theorem finite_codimensionOne_outside (U : X.Opens) (hU : Nonempty U) :
+    {x : X | x ∉ U ∧ coheight x = 1}.Finite := by
   let F : Set X := (U : Set X)ᶜ
   have hc : IsClosed F := U.isOpen.isClosed_compl
   let : QuasiSober F := hc.isClosedEmbedding_subtypeVal.quasiSober
@@ -43,7 +38,18 @@ theorem finite_support_order (f : X.functionField) : (Function.support (X.ord f)
     obtain ⟨x⟩ := hU
     have hx : x.1 ∈ F := h.symm ▸ Set.mem_univ x.1
     exact hx x.2
-  apply (NoetherianSpace.finite_coheight_one_of_closure_ne_univ hproper).subset
+  exact NoetherianSpace.finite_coheight_one_of_closure_ne_univ (p := F) hproper
+
+/-- Finiteness of the support of the divisor of a rational function on a
+Noetherian integral scheme. -/
+theorem finite_support_order (f : X.functionField) : (Function.support (X.ord f)).Finite := by
+  classical
+  by_cases hf : f = 0
+  · subst f
+    simp
+  obtain ⟨U, _, a, hU, ha, hua⟩ := exists_isUnit_germ_eq X f hf
+  let : Nonempty U := hU
+  apply (finite_codimensionOne_outside U hU).subset
   intro z hz
   have hn : X.ord f z ≠ 0 := hz
   refine ⟨?_, by_contra fun h ↦ hn (X.ord_eq_zero_of_coheight_neq_one h f)⟩
