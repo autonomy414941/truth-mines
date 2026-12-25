@@ -389,3 +389,49 @@ The theorem is for the classical complex Gaussian Wishart ensemble
 (including zero aspect ratio); it does not assert edge-eigenvalue
 convergence or a universality theorem for non-Gaussian entries, and
 does not claim a new physical Yang–Mills mass-gap theorem.
+
+## GUE second-order limiting distribution
+
+**Primary reference:** J. A. Mingo and R. Speicher,
+[*Free Probability and Random Matrices*](https://rolandspeicher.com/wp-content/uploads/2019/02/mingo-speicher.pdf)
+(2017), Chapter 5, §5.1, Definition 2 and Theorems 8, 9 and 11;
+§5.2 for the extension to independent GUE colors. This package proves
+the second-order limiting distribution for arbitrary positive-length words
+in a finite independent Gaussian unitary family with its actual matrix
+trace, not just powers of a single matrix or abstract formal words.
+
+* `classicalCumulant` is the ordinary joint cumulant defined by Möbius
+  inversion on the lattice of all set partitions. Its order-two case
+  is proved to be ordinary bilinear covariance (`classicalCumulant_two`).
+  `classicalCumulant_grouped_wick` proves connected Wick cancellation:
+  grouping pairings by the components they induce on the trace
+  boundaries and applying the partition Möbius identity leaves exactly
+  the connected pairings.
+* `connected_pairing_euler` proves the Euler bound in Theorem 9 for
+  any full Wick pairing connected with a boundary permutation. The primal
+  and dual incidence matrices of the actual pairing share their edge
+  index; the dual boundary telescoping identity gives orthogonality.
+  Their kernels are precisely the constant potentials, and the matrix
+  rank inequality yields the required bound on the sum of boundary and
+  face cycle counts.
+* `traceBoundaryCumulant_connected` gives the exact finite-size joint
+  cumulant of products of actual trace integrals and arbitrary true
+  boundary cycles as a connected color-respecting Wick sum.
+* `gueWordJointCumulant` specializes those boundaries to disjoint
+  ordinary matrix words of any positive lengths. It uses unnormalized
+  matrix traces and the adopted independent GUE probability measure.
+  `gueWordJointCumulant_two_covariance` identifies its two-argument
+  instance directly with ordinary covariance of those traces.
+* `gueWordJointCumulant_second_limit` proves that for two words their
+  covariance tends to the number of color-respecting connected annular
+  noncrossing pairings, expressed by the algebraic genus-zero criterion
+  of Theorem 8. `gueWordJointCumulant_higher_vanish` proves the
+  simultaneous theorem for every joint cumulant order greater than two:
+  its limit is zero. The existing `gueWordTrace_expected_limit`
+  supplies the normalized first-order moment limit. Together these are
+  the second-order limiting distribution of the genuine colored GUE
+  family in the sense of Definition 2.
+
+No deterministic-matrix extension, full second-order freeness for
+arbitrary ensembles, or analytic weak convergence of the fluctuation
+law is claimed by these cumulant limit theorems.
