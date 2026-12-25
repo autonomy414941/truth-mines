@@ -249,7 +249,7 @@ independence; it does not postulate a boxed-convolution or transform law.
 ## The canonical formal R-transform
 
 **Primary references:** A. Nica and R. Speicher, *Lectures on the
-Combinatorics of Free Probability* (2006), Lecture 16, Theorem 16.6
+Combinatorics of Free Probability* (2006), Lecture 12, Theorem 12.5 and Lecture 16, Theorem 16.15
 (the scalar specialization of the moment–cumulant functional equation);
 R. Speicher, *Free Probability Theory and Random Matrices* (2013),
 Theorem 3.7 and the preceding noncrossing root-block decomposition
@@ -294,3 +294,46 @@ not an analytic convergence or continuation theorem.
 
 No analytic Cauchy transform, analytic continuation, or support
 assumption is asserted at this formal algebraic level.
+
+## The free Poisson limit theorem
+
+**Primary reference:** A. Nica and R. Speicher, *Lectures on the
+Combinatorics of Free Probability* (2006), Lecture 12, Proposition
+12.11 and equations (12.14)–(12.15). See also J. A. Mingo and R.
+Speicher, *Free Probability and Random Matrices* (2017), Chapter 2,
+Definition 2.11 and the free Poisson examples.
+
+* `MarchenkoPastur.mpLaw r` is the actual Marchenko–Pastur measure
+  of rate $r^2$ for $r\ge0$. Its continuous component is the probability
+  semicircle measure of variance $r^2$, translated by $1+r^2$ and
+  reweighted by $r^2/x$ (`mpContinuous_shifted_density`). The atom has
+  mass $\max(1-r^2,0)$ at zero. At $r=1$ the weighted representation has
+  a continuous extension in the circle variable (not in the rate parameter); Haar Fourier orthogonality with a
+  uniformly bounded geometric remainder gives its exact mass
+  $\min(r^2,1)$. `mpLaw_probability`, `mpLaw_zero_atom` and
+  `mpLaw_supported` prove normalization, the precise atom and compact
+  support on the nonnegative axis, including both endpoints.
+* `mpState` is the actual polynomial expectation of this probability
+  measure. The exact moments of the semicircle give the Catalan
+  generating-function equation. The scalar translation identity and
+  shifted moment equation, together with the reciprocal Cauchy
+  substitution theorem, prove `mpState_cumulant`: every positive-order
+  free cumulant is $r^2$. `mpLaw_moments` identifies all its moments
+  with the true noncrossing partition weights.
+* `freePoissonLaw rate alpha` is the image of that measure (with
+  $r=\sqrt{\mathrm{rate}}$) by multiplication by the real jump size
+  $\alpha$. `freePoissonState_cumulant` proves exactly the prescribed
+  cumulants $\mathrm{rate}\,\alpha^n$ for every positive order and
+  all nonnegative rates and real jumps, also zero or negative jumps.
+* `freePoisson_limit` proves the free Poisson limit theorem for
+  arbitrary freely independent triangular Bernoulli rows, with
+  each row allowed a distinct complex probability algebra. The
+  Bernoulli moments need only hold eventually. The existing mixed
+  cumulant vanishing and finite sum theorem give the cumulants of
+  the row sums; Möbius inversion makes every degree of the scaled
+  Bernoulli cumulants a finite expression whose top block is the
+  sole surviving term. All sum moments converge to those of the
+  actual free Poisson probability measure.
+
+This is a theorem of convergence in moments, not a new physical
+mass-gap theorem or a claim about finite random Wishart matrices.

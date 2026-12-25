@@ -112,7 +112,7 @@ theorem freeCum_const_card {α : Type*} [LinearOrder α] (s : Finset α)
   exact h
 
 omit [Algebra ℂ A] in
-private theorem wordProd_constant {α : Type*} [LinearOrder α] (s : Finset α) (a : A) :
+theorem wordProd_constant {α : Type*} [LinearOrder α] (s : Finset α) (a : A) :
     wordProd s (fun _=>a)=a^s.card := by
   unfold wordProd
   change ((s.sort).map (Function.const α a)).prod=_
