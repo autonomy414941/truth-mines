@@ -14,33 +14,6 @@ open scoped Matrix.Norms.Operator
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
 
-section Projection
-variable {k X : Type*} [Field k] [AddCommGroup X] [Module k X] [FiniteDimensional k X]
-
-/-- The determinant of the identity on the fixed space plus the
-adjoint difference on its complement is the quotient determinant. -/
-theorem det_fixed_projection (A P : End k X) (H : Submodule k X)
-    (hA : ∀ x∈H, A x=x) (hP : ∀ x∈H, P x=x) (hPmem : ∀ x, P x∈H) :
-    (LinearMap.id-A.comp (LinearMap.id-P)).det = (LinearMap.id-quotientOfFixed A H hA).det := by
-  let L := LinearMap.id-A.comp (LinearMap.id-P)
-  have hfix (x : X) (hx : x∈H) : L x=x := by simp [L,hP x hx]
-  have hstable : H≤H.comap L := fun x hx => by change L x∈H; rwa [hfix x hx]
-  have hr : L.restrict hstable=LinearMap.id := by
-    apply LinearMap.ext
-    intro x
-    exact Subtype.ext (hfix x.val x.prop)
-  have hq : H.mapQ H L hstable = LinearMap.id-quotientOfFixed A H hA := by
-    apply LinearMap.ext
-    intro y
-    obtain ⟨x,rfl⟩ := H.mkQ_surjective y
-    change H.mkQ (L x) = H.mkQ x-H.mkQ (A x)
-    have hz : H.mkQ (P x)=0 := (Submodule.Quotient.mk_eq_zero _).mpr (hPmem x)
-    simp only [L,LinearMap.sub_apply,LinearMap.comp_apply,LinearMap.id_apply,
-      map_sub,hA _ (hPmem x),hz,sub_zero]
-  change L.det=_
-  rw [LinearMap.det_eq_det_mul_det H L hstable,hr,hq,LinearMap.det_id,one_mul]
-
-end Projection
 
 variable {F : Type*} [NontriviallyNormedField F] [CompleteSpace F] {n : ℕ}
 local notation "G" => GeneralLinearGroup (Fin n) F

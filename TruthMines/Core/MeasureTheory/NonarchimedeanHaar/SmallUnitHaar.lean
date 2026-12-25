@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.SmallUnitBall
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.SmallUnitBall
 
 /-!
 # Haar normalization in small unit charts
@@ -17,7 +17,7 @@ noncomputable section
 open Set Metric MeasureTheory MeasureTheory.Measure
 open scoped NNReal ENNReal Classical
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 variable {k A V : Type*} [NontriviallyNormedField k]
 variable [NormedRing A] [NormedAlgebra k A] [CompleteSpace A]
@@ -235,4 +235,4 @@ theorem map_unitJacobian (e : V≃L[k] A) {r R : ℝ}
   congr 1
   rw [mul_assoc,ENNReal.mul_inv_cancel hJ hJ',mul_one]
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

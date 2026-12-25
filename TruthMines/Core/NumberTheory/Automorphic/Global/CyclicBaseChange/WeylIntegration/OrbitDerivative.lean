@@ -41,31 +41,10 @@ def orbitDifferential (σ : Gal(E/F)) (δ : G) : End F ME :=
 omit [CompleteSpace F] [CompleteSpace E] [IsGalois F E] in
 theorem orbitDifferential_det (σ : Gal(E/F)) (δ : G) :
     (orbitDifferential σ δ).det = twistedWeylDiscriminant σ δ := by
-  let H := twistedLieTorus σ δ
-  let L := orbitDifferential σ δ
-  have hfix (x : ME) (hx : x∈H) : L x=x := by
-    have hP : fixedProjection σ δ x=x := Submodule.projection_apply_of_mem_left _ hx
-    simp [L,orbitDifferential,transverseProjection,hP]
-  have hstable : H≤H.comap L := fun x hx => by change L x∈H; rwa [hfix x hx]
-  have hr : L.restrict hstable=LinearMap.id := by
-    apply LinearMap.ext
-    intro x
-    apply Subtype.ext
-    exact hfix x.val x.prop
-  have hq : H.mapQ H L hstable =
-      LinearMap.id-quotientOfFixed (twistedAdjoint σ δ) H (twistedAdjoint_fixes_lieTorus σ δ) := by
-    apply LinearMap.ext
-    intro a
-    obtain ⟨x,rfl⟩ := H.mkQ_surjective a
-    change H.mkQ (L x) = H.mkQ x - H.mkQ (twistedAdjoint σ δ x)
-    have hP : fixedProjection σ δ x∈H := Submodule.projection_apply_mem _ _
-    have hP' := twistedAdjoint_fixes_lieTorus σ δ _ hP
-    have hzero : H.mkQ (fixedProjection σ δ x)=0 := (Submodule.Quotient.mk_eq_zero _).mpr hP
-    simp only [L,orbitDifferential,transverseProjection,LinearMap.sub_apply,
-      LinearMap.comp_apply,LinearMap.id_apply,map_sub,hP',hzero,sub_zero]
-  change L.det=_
-  rw [LinearMap.det_eq_det_mul_det H L hstable,hr,hq,LinearMap.det_id,one_mul]
-  rfl
+  exact det_fixed_projection (twistedAdjoint σ δ) (fixedProjection σ δ)
+    (twistedLieTorus σ δ) (twistedAdjoint_fixes_lieTorus σ δ)
+    (fun _ hx=>Submodule.projection_apply_of_mem_left _ hx)
+    (fun x=>Submodule.projection_apply_mem _ x)
 
 /-- An actual invertible linear map, with determinant the twisted Weyl
 discriminant, at any regular exact norm. -/

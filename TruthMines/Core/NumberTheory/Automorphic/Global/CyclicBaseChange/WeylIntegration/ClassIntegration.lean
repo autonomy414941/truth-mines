@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.DiscriminantTopology
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.PatchOrbitChart
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.OrbitFiberTransfer
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.CountableChartGlue
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.CountableChartGlue
 public import Mathlib.MeasureTheory.Measure.WithDensity
 
 @[expose] public section
@@ -15,6 +15,8 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.MeasureTheory.CompactOpenWeil
 open TruthMines.Core.NumberTheory.Automorphic.Shintani
 open scoped Matrix.Norms.Operator ENNReal Classical Function
+
+open TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
 

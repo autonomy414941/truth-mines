@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.LocalChangeOfVariables
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.LocalChangeOfVariables
 public import Mathlib.Analysis.Normed.Ring.Units
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 
@@ -21,7 +21,7 @@ noncomputable section
 open Set Metric MeasureTheory MeasureTheory.Measure
 open scoped NNReal ENNReal Classical
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 variable {k A V : Type*} [NontriviallyNormedField k]
 variable [NormedRing A] [NormedAlgebra k A] [CompleteSpace A]
@@ -222,4 +222,4 @@ theorem isCompact_coordinateUnitBall {r : ℝ} (h : SmallUnitBallData e r) :
   simpa only [Set.image_univ,hRange] using hcmp.image
     (continuous_subtype_val : Continuous (Subtype.val : coordinateUnitBall e h → Aˣ))
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

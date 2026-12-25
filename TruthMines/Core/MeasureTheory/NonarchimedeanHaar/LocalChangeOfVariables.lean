@@ -14,8 +14,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoi
 /-!
 # Haar changes of variables in ultrametric analytic coordinates
 
-The measure comparison for the local charts of a cyclically twisted
-conjugation map. Normalizing an invertible derivative gives an isometric
+The measure comparison for local strictly differentiable coordinate maps. Normalizing an invertible derivative gives an isometric
 bijection on a sufficiently small ball. The measure statement concerns
 the actual restrictions of additive Haar, rather than postulated chart
 densities.
@@ -27,7 +26,7 @@ noncomputable section
 open Metric Set Filter MeasureTheory MeasureTheory.Measure
 open scoped Topology NNReal ENNReal
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 section HaarBalls
 
@@ -332,4 +331,4 @@ theorem local_vectorHaar_jacobian [IsUltrametricDist X] [ProperSpace X] [SecondC
 
 end NativeLocalField
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

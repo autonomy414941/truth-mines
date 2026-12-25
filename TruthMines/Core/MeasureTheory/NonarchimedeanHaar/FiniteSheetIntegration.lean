@@ -9,8 +9,7 @@ public import Mathlib.MeasureTheory.Measure.Map
 # Countable local measure charts of finite constant multiplicity
 
 Disjointifying a countable covering of injective charts and counting
-the sheets gives the global pushforward formula. This applies to the
-actual regular twisted conjugation map.
+the sheets gives the global pushforward formula. This gives the change-of-variables rule for charts with finite constant multiplicity.
 -/
 
 @[expose] public section
@@ -19,7 +18,7 @@ noncomputable section
 open Set MeasureTheory MeasureTheory.Measure
 open scoped ENNReal Classical Function
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 variable (f : X→Y) (μ : Measure X) (ν : Measure Y)
@@ -113,4 +112,4 @@ theorem finiteSheet_pushforward (hf : Measurable f) (S₀ : Set X) (U : ℕ→Se
       intro y
       by_cases h₁ : y∈f '' S₀ <;> by_cases h₂ : y∈S <;> simp [h₁,h₂]
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

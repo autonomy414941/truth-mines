@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.ChartTopology
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.ChartTopology
 
 @[expose] public section
 noncomputable section
@@ -9,7 +9,7 @@ noncomputable section
 open Set MeasureTheory MeasureTheory.Measure
 open scoped ENNReal Classical
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 section Transfer
 variable {X X' Y : Type*} [TopologicalSpace X] [TopologicalSpace X'] [TopologicalSpace Y]
@@ -94,4 +94,4 @@ theorem restrict_measureChart {U : Set X} {Z : Set Y} (hU : IsOpen U) (hZ : IsOp
         Measure.restrict_restrict₀ (hf.nullMeasurable hm),hpre]
 
 end Transfer
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

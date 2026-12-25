@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.LocalHaarAssembly
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.SmallQuotientChart
 public import Mathlib.Topology.MetricSpace.Ultra.Pi
 public import Mathlib.Topology.Algebra.ProperAction.Basic
 
@@ -11,7 +11,7 @@ noncomputable section
 open Set Metric
 open scoped Classical
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 /-- Product max coordinates remain ultrametric. -/
 theorem ultraProd {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
@@ -79,4 +79,4 @@ theorem smallUnitBallData.mono (e : V≃L[k] A) {r R : ℝ} (h : SmallUnitBallDa
   ⟨hr,(mul_le_mul_of_nonneg_left hrR (norm_nonneg _)).trans_lt h.unitSmall,
     (mul_le_mul_of_nonneg_left hrR (by unfold coordMulBound; positivity)).trans h.mulSmall⟩
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

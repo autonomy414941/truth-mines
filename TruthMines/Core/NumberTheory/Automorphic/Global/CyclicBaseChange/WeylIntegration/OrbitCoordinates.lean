@@ -18,6 +18,8 @@ open Matrix Module Metric Set
 open scoped Matrix.Norms.Operator
 open TruthMines.Core.NumberTheory.Automorphic.Shintani
 
+open TruthMines.Core.MeasureTheory.NonarchimedeanHaar
+
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
 
 variable {F E : Type*} [NontriviallyNormedField F] [NontriviallyNormedField E]

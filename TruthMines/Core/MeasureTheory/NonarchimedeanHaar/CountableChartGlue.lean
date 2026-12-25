@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.FiniteSheetIntegration
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.FiniteSheetIntegration
 public import Mathlib.Topology.Compactness.Lindelof
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.Data.Nat.Pairing
@@ -12,7 +12,7 @@ noncomputable section
 open Set MeasureTheory MeasureTheory.Measure
 open scoped ENNReal Classical
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 variable {X Y : Type*} [TopologicalSpace X] [SecondCountableTopology X]
 variable [MeasurableSpace X] [BorelSpace X] [TopologicalSpace Y] [MeasurableSpace Y] [BorelSpace Y]
@@ -102,4 +102,4 @@ theorem finiteSheet_of_localCharts (μ : Measure X) (ν : Measure Y)
     rw [him,hmap]
     exact ⟨hm,heq⟩
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

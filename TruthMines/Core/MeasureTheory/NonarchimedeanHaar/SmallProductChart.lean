@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.SmallUnitHaar
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.SmallUnitHaar
 public import TruthMines.Core.MeasureTheory.WeilIntegration
 
 /-!
@@ -20,7 +20,7 @@ noncomputable section
 open Set Metric MeasureTheory MeasureTheory.Measure
 open scoped NNReal ENNReal Classical
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 variable {k A V W : Type*} [NontriviallyNormedField k]
 variable [NormedRing A] [NormedAlgebra k A] [CompleteSpace A]
@@ -118,4 +118,4 @@ theorem unitCoord_product {r : ℝ} (h : SmallUnitBallData e r)
   rw [unitCoord_mul,unitCoord_coordUnit e h h₁,unitCoord_coordUnit e h h₂]
   simp [coordLeft,coordinateProduct]
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

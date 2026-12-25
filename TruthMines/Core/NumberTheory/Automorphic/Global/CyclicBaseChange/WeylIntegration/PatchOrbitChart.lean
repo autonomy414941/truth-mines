@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.NativeLocalChart
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.ChartMeasureTransport
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.ChartMeasureTransport
 
 @[expose] public section
 noncomputable section
@@ -13,6 +13,8 @@ open TruthMines.Core.MeasureTheory.CompactOpenWeil
 open TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.NumberTheory.Automorphic.Shintani
 open scoped Matrix.Norms.Operator ENNReal Classical
+
+open TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
 

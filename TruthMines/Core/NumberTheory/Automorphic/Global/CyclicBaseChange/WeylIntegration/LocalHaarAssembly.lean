@@ -19,6 +19,8 @@ open TruthMines.Core.MeasureTheory.CompactOpenWeil
 open TruthMines.Core.MeasureTheory.InverseCoset
 open scoped ENNReal Classical
 
+open TruthMines.Core.MeasureTheory.NonarchimedeanHaar
+
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
 
 variable {k A B V W : Type*} [NontriviallyNormedField k]

@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.ChartTopology
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.ChartTopology
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.LocalHaarAssembly
 
 @[expose] public section
 noncomputable section
@@ -10,6 +11,8 @@ open Set Metric MeasureTheory MeasureTheory.Measure
 open TruthMines.Core.MeasureTheory.CompactOpenWeil
 open TruthMines.Core.MeasureTheory.InverseCoset
 open scoped ENNReal Classical Topology
+
+open TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
 

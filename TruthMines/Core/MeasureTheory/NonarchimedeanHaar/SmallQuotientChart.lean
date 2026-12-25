@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.SmallProductChart
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.SmallProductChart
 
 /-!
 # Haar disintegration in an adapted quotient chart
@@ -19,7 +19,7 @@ open TruthMines.Core.MeasureTheory.CompactOpenWeil
 open TruthMines.Core.MeasureTheory.InverseCoset
 open scoped NNReal ENNReal Classical
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+namespace TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 variable {k A V W : Type*} [NontriviallyNormedField k]
 variable [NormedRing A] [NormedAlgebra k A] [CompleteSpace A]
@@ -184,4 +184,4 @@ theorem map_quotientCoord_restrict (H : Subgroup Aˣ) (hclosed : IsClosed (H : S
     smul_smul,smul_smul] at hw
   exact hw
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
+end TruthMines.Core.MeasureTheory.NonarchimedeanHaar

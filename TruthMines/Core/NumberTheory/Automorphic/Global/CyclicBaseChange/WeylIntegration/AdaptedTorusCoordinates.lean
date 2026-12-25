@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.TorusNormSection
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.SmallQuotientChart
+public import TruthMines.Core.MeasureTheory.NonarchimedeanHaar.SmallQuotientChart
 
 /-!
 # Coordinates adapted to the actual regular norm torus
@@ -18,6 +18,8 @@ noncomputable section
 open Matrix Module Set Metric
 open scoped Matrix.Norms.Operator
 open TruthMines.Core.NumberTheory.Automorphic.Shintani
+
+open TruthMines.Core.MeasureTheory.NonarchimedeanHaar
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
 
