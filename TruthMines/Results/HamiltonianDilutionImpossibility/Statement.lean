@@ -4,6 +4,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
+public import TruthMines.Core.InformationTheory.Quantum.Stinespring
 public import TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.SupportCalculus
 
 /-!
@@ -12,46 +13,53 @@ public import TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.SupportCalcul
 Dorit Aharonov and Leo Zhou (*Hamiltonian Sparsification and Gap-Simulation*, *10th Innovations in
 Theoretical Computer Science Conference (ITCS 2019)*, LIPIcs **124**, pp. 2:1–2:21,
 `https://doi.org/10.4230/LIPIcs.ITCS.2019.2`; extended version *Hamiltonian Sparsification and
-Gap-Simulations*, `arXiv:1804.11084v2`) introduced the framework of coherent (`ε`-incoherence,
-Definition 2) and incoherent (`δ`-unfaithfulness, Definition 3) *gap-simulation* for local quantum
-Hamiltonians and studied two primary sparsification objectives (ITCS Definition 9 / arXiv
-Definition 5): *degree-reduction* (`r = O(1)`) and *dilution* (`M = o(M₀(n))`, where `M₀(n)` is the
-number of distinct local interaction terms of the target `n`-qubit Hamiltonian `H(n)`).
+Gap-Simulations*, `arXiv:1804.11084v2`) introduced coherent (`ε`-incoherence, Definition 2) and
+incoherent (`δ`-unfaithfulness, Definition 3) *gap-simulation* for local quantum Hamiltonians and
+studied two sparsification tasks (ITCS Definition 9 / arXiv Definition 5, printed p. 6):
+*degree-reduction* (`r = O(1)`) and *dilution* (`M = o(M₀(n))`, where `M₀(n)` is the number of
+distinct local interaction terms of the target `n`-qubit Hamiltonian `H(n)`).
 
 While Aharonov and Zhou proved an unconditional information-theoretic impossibility theorem for
-degree-reduction at small constant unfaithfulness `δ` and energy spread `w̃` via a generalized
-Hastings–Koma exponential clustering bound (Theorem 1), Hastings–Koma fails for dilution because a
-diluter may have unbounded vertex degree and constant graph diameter (such as a star graph). For
+degree-reduction at bounded interaction strength `J = O(1)` and small constant error via a
+generalized Hastings–Koma exponential clustering bound (Theorem 1: ruling out constant-incoherence
+degree-reduction on `H_A` and constant-unfaithfulness degree-reduction on the unique-ground-state
+Dicke Hamiltonian `H_B`), Hastings–Koma does not apply to dilution because a diluter can have
+unbounded vertex degree and constant interaction-graph diameter (arXiv §3.2, printed pp. 8–9). For
 dilution, Aharonov and Zhou proved:
 
-* an information-theoretic impossibility theorem only at zero or inverse-polynomially small
-  incoherence `ε` on `H_A` (ITCS Theorem 15 / arXiv Theorem 4 and Lemma 7), whereas `H_A` admits an
-  explicit `3`-local incoherent `[2, n - 1, 1]`-diluter with `0`-unfaithfulness (ITCS Proposition 17
-  / arXiv Proposition 2) and an explicit `6`-local coherent `[6, O(n / ε²), O(poly(n, ε⁻¹))]`-diluter
-  with polynomial interaction strength (ITCS Proposition 18 / arXiv Proposition 3); and
-* a conditional *computational* impossibility theorem ruling out polynomial-time classical dilution
-  algorithms at unfaithfulness `δ < 1 / √2` and `M = O(n^{k - ξ})` under `coNP ⊈ NP/poly` (ITCS
-  Theorem 16 / arXiv Theorem 5; note that information-theoretically, *every* classical diagonal
-  Hamiltonian admits a `1`-local `[1, n, γ]`-diluter with `0`-unfaithfulness pinning one classical
-  ground state).
+* an information-theoretic impossibility theorem on `H_A` only at `0`-incoherence or
+  inverse-polynomially small incoherence `ε` (ITCS Theorem 15 / arXiv Theorem 4 and Lemma 7),
+  whereas `H_A` admits an explicit `3`-local incoherent `[2, n - 1, 1]`-diluter (and
+  degree-reducer) with `0`-unfaithfulness (ITCS Proposition 17 / arXiv Proposition 2) and an
+  explicit `6`-local coherent `[6, O(n / ε²), O(poly(n, ε⁻¹))]`-diluter at polynomial interaction
+  strength (ITCS Proposition 18 / arXiv Proposition 3); and
+* a conditional *computational* impossibility theorem ruling out polynomial-time classical
+  algorithms finding `[r, O(n^{k - ξ}), J]`-diluters at `δ < 1 / √2` and `w̃ ≤ 1 / 2` under
+  `coNP ⊈ NP/poly` and an `O(n^{k - ξ})`-bit encoding-description assumption on `V` (ITCS
+  Theorem 16 / arXiv Theorem 5, proved in Appendix E, printed pp. 31–32, via `O(log(M / κ))`-bit
+  term rounding and Lemma 6 ground-space perturbation). Information-theoretically, *every*
+  classical diagonal Hamiltonian on `n` qudits admits a `1`-local `[1, n, γ]`-diluter with
+  `0`-unfaithfulness pinning one classical basis ground state.
 
-Aharonov and Zhou posed as an explicit open question (Section 1.2, Section 3.2, and Section 5,
-ITCS p. 2:17 / arXiv p. 16): whether there exists a spectrally gapped quantum Hamiltonian family
-for which *information-theoretically* no diluter exists even at constant incoherence `ε` or constant
-unfaithfulness `δ`, with bounded or large interaction strengths.
+Aharonov and Zhou asked (arXiv §1.2 printed p. 3, §3.2 pp. 8–9, and §5 printed p. 13 / ITCS
+p. 2:17) whether one can establish an information-theoretic dilution impossibility theorem by
+finding a quantum Hamiltonian for which no diluter exists even with constant incoherence or
+constant unfaithfulness.
 
-This module specifies the unconditional affirmative resolution of that open question
-(`Claim.impossibility_of_constant_unfaithfulness_quantum_dilution`): there exists a spectrally
-gapped family of `2`-local `n`-qubit quantum Hamiltonians `H(n)` with `M₀(n)` nonzero bounded-norm
-terms on distinct `2`-qubit pairs (`M₀(n) / n → ∞`, exact zero energy spread `w_n = 0`, unique
-ground state `rank P(n) = 1`, and uniform constant spectral gap `γ_n ≥ γ_∞ > 0`) that admits *no*
-`k̃`-local `[r, M(n), J(n)]`-diluter (`M(n) = o(M₀(n))`) for any constant simulator locality `k̃`,
-any constant simulator local qudit dimension `d̃ ≥ 2`, any `(a, D, g)`-localized (or `η`-localized)
-isometric encoding `V`, any maximum degree `r` (including unbounded degree), any constant energy
-spread `w̃ ∈ [0, 1)`, any polynomial interaction-strength bound `J(n) = C_J n^{p_J}` (covering both
-bounded physical strengths `J = O(1)` and polynomial overheads `J = O(poly(n))`), and *any*
-constant unfaithfulness `δ ≥ 0` with `δ + 2η < 1` (as well as any constant incoherence `ε ≥ 0`
-with `ε + 2η < 1`—sharp up to the trivial `1`-term boundary `δ = 1` / `ε = 1`).
+This module specifies an unconditional existential answer across arbitrary polynomial interaction
+strengths (`Claim.impossibility_of_constant_unfaithfulness_quantum_dilution`): there exists a
+spectrally gapped family of `2`-local `n`-qubit quantum Hamiltonians `H(n)` with `M₀(n)` genuine
+two-site bounded-norm interaction terms on distinct `2`-qubit pairs (`M₀(n) / n → +∞`, exact zero
+energy spread `w_n = 0`, unique many-body entangled ground state `IsRankOneProjector (P n)`, and
+uniform constant spectral gap `spectralGap (H n).matrix ≥ γ_inf > 0`) that self-simulates with
+`M₀(n)` terms at `δ = ε = 0`, yet admits *no* `k̃`-local `[r, M(n), J(n)]`-diluter (`M(n) = o(M₀(n))`)
+for any constant simulator locality `k̃`, any constant simulator qudit dimension `d̃ ≥ 2`, any
+`(a, D, g)`-localized or `η`-localized isometric encoding `V` (with no bit-length assumption on
+`V`), any maximum degree `r`, any constant energy spread `w̃ ∈ [0, 1)`, any polynomial
+interaction-strength bound `J(n) = C_J n^{p_J}` (including `J = O(1)` at `p_J = 0`), and any
+constants satisfying `δ + 2η < 1` or `ε + 2η < 1` (at `η = 0`, a `1`-term ancilla projector
+trivially achieves `δ = 1` and `ε = 1`). Whether superpolynomial interaction strengths `J(n)` or
+explicit fixed families such as `H_B` admit constant-unfaithfulness diluters remains open.
 -/
 
 @[expose] public section
@@ -63,6 +71,7 @@ open scoped BigOperators Matrix Kronecker Matrix.Norms.L2Operator Topology Compl
 
 namespace TruthMines.Results.HamiltonianDilutionImpossibility
 
+open TruthMines.Core.InformationTheory.Quantum
 open TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson
 
 /-! ## Uniform spin registers and `k`-local Hamiltonians (Aharonov–Zhou §2.1–2.2) -/
@@ -97,6 +106,14 @@ def LocalHamiltonian.numTerms {d n k : ℕ} (H : LocalHamiltonian d n k) : ℕ :
 active local terms `X ∈ H.supports` (Aharonov–Zhou §2.2, parameter 4). -/
 def LocalHamiltonian.HasStrengthBound {d n k : ℕ} (H : LocalHamiltonian d n k) (J : ℝ) : Prop :=
   ∀ X ∈ H.supports, ‖H.term X‖ ≤ J
+
+/-- Genuine multi-site coupling criterion on a local term `A` supported on `X`: `A` has a nonzero
+transition amplitude between two local configurations `u, v` that differ at *every* site in `X`
+(ruling out scalar multiples of the identity and lower-locality terms padded with tensor-product
+identities; Aharonov–Zhou §2.1). -/
+def HasSimultaneousSiteFlip {d n : ℕ} {X : Finset (Fin n)}
+    (A : Matrix (UniformWordOn d n X) (UniformWordOn d n X) ℂ) : Prop :=
+  ∃ u v : UniformWordOn d n X, (∀ i : {j // j ∈ X}, u i ≠ v i) ∧ A u v ≠ 0
 
 /-- Full operator matrix `∑_{X ∈ supports} (term X ⊗ I_{Xᶜ})` on the `n`-qudit Hilbert space. -/
 def LocalHamiltonian.matrix {d n k : ℕ} (H : LocalHamiltonian d n k) : UniformOp d n :=
@@ -149,11 +166,6 @@ def IsQuasiGroundspace {B : Type*} [Fintype B] [DecidableEq B]
 
 /-! ## Coherent and incoherent gap-simulation & localized encodings (Aharonov–Zhou Defs. 2–4) -/
 
-/-- `V : H_src → H_dst` is an isometric linear embedding (`Vᴴ V = I`). -/
-def IsIsometry {B₁ B₂ : Type*} [Fintype B₁] [DecidableEq B₁] [Fintype B₂]
-    (V : Matrix B₂ B₁ ℂ) : Prop :=
-  Vᴴ * V = 1
-
 /-- Coherent gap-simulation of `(H, P)` with quasi-spectral gap `γ` by `Hsim` via encoding `V`,
 incoherence `ε ≥ 0`, and simulator energy spread `0 ≤ w_sim < 1`
 (Aharonov–Zhou Definition 2, Eqs. (2.2)–(2.3)). -/
@@ -163,7 +175,7 @@ def CoherentGapSimulates {B Bsim Anc : Type*}
     (V : Matrix Bsim (B × Anc) ℂ) (ε w_sim : ℝ) : Prop :=
   (∃ w : ℝ, IsQuasiGroundspace H P γ w) ∧
   0 ≤ ε ∧
-  IsIsometry V ∧
+  IsIsometryMatrix V ∧
   ∃ (Psim : Matrix Bsim Bsim ℂ) (Panc : Matrix Anc Anc ℂ),
     IsQuasiGroundspace Hsim Psim γ w_sim ∧
     IsHermitianProjector Panc ∧
@@ -178,7 +190,7 @@ def IncoherentGapSimulates {B Bsim Anc : Type*}
     (V : Matrix Bsim (B × Anc) ℂ) (δ w_sim : ℝ) : Prop :=
   (∃ w : ℝ, IsQuasiGroundspace H P γ w) ∧
   0 ≤ δ ∧
-  IsIsometry V ∧
+  IsIsometryMatrix V ∧
   ∃ Psim : Matrix Bsim Bsim ℂ,
     IsQuasiGroundspace Hsim Psim γ w_sim ∧
     ‖Psim - V * (P ⊗ₖ (1 : Matrix Anc Anc ℂ)) * Vᴴ * Psim‖ ≤ δ
@@ -216,8 +228,8 @@ def IsBlockIsometricEncoding {n d_sim m d_anc : ℕ} (a : ℕ)
     (eAnc : Fin d_anc ≃ ((i : Fin n) → Fin (dA i)) × Fin d_free),
     Pairwise (fun i₁ i₂ => Disjoint (S i₁) (S i₂)) ∧
     (∀ i : Fin n, (S i).card ≤ a) ∧
-    (∀ i : Fin n, IsIsometry (Vi i)) ∧
-    IsIsometry V_free ∧
+    (∀ i : Fin n, IsIsometryMatrix (Vi i)) ∧
+    IsIsometryMatrix V_free ∧
     V = Matrix.of fun y (x, α) =>
       (∏ i : Fin n,
         Vi i (restrictWord (d := fun _ : Fin m => d_sim) (S i) y) (x i, (eAnc α).1 i)) *
@@ -243,37 +255,45 @@ encoding `V_L` (Aharonov–Zhou Definition 4). -/
 def IsEtaLocalizedEncoding {n d_sim m d_anc : ℕ} (a D g : ℕ) (η : ℝ)
     (V : Matrix (UniformWord d_sim m) (UniformWord 2 n × Fin d_anc) ℂ) : Prop :=
   0 ≤ η ∧
-  IsIsometry V ∧
+  IsIsometryMatrix V ∧
   ∃ V_L : Matrix (UniformWord d_sim m) (UniformWord 2 n × Fin d_anc) ℂ,
     IsLocalizedEncoding a D g V_L ∧ ‖V - V_L‖ ≤ η
 
 /-! ## Headline Claim: Resolution of the Aharonov–Zhou (ITCS 2019) Dilution Open Question -/
 
-/-- Unconditional information-theoretic impossibility of constant-unfaithfulness and
-constant-incoherence quantum Hamiltonian dilution (resolving the open question of Aharonov and
-Zhou, *ITCS 2019*, LIPIcs **124**, §1.2, §3.2, and §5, p. 2:17; `arXiv:1804.11084v2`, p. 16):
+/-- Unconditional existential impossibility of constant-unfaithfulness and constant-incoherence
+quantum Hamiltonian dilution across arbitrary polynomial interaction strengths (answering the
+open question of Aharonov and Zhou, *ITCS 2019*, LIPIcs **124**, §1.2, §3.2, and §5, p. 2:17;
+`arXiv:1804.11084v2`, §1.2 printed p. 3, §3.2 pp. 8–9, and §5 printed p. 13):
 
 There exists a spectrally gapped family of `2`-local `n`-qubit quantum Hamiltonians `H n` with
-superlinearly many nonzero bounded-norm interaction terms (`M₀(n) / n → +∞`) on distinct `2`-qubit
-pairs, unique ground state (`IsRankOneProjector (P n)`, exact zero energy spread `w_n = 0`), and
-uniform positive spectral gap `spectralGap (H n).matrix ≥ γ_inf > 0`, such that for every fixed
-simulator locality `k_sim ≥ 1`, every simulator local qudit dimension `d_sim ≥ 2`, every
-`(a, D, g)`-localized (or `η`-localized) isometric encoding `V`, every constant unfaithfulness
-`δ ≥ 0` with `δ + 2η < 1`, every constant incoherence `ε ≥ 0` with `ε + 2η < 1`, every constant
-simulator energy spread `w_sim ∈ [0, 1)`, every polynomial interaction-strength bound
-`J(n) = C_J n^{p_J}`, and every diluted term budget `M(n) = o(M₀(n))` (Aharonov–Zhou Definition 5),
-for all sufficiently large `n` no `k_sim`-local `[r, M(n), J(n)]`-diluter `Hsim` (of any vertex
-degree `r` and on any number `m` of simulator qudits with any ancilla dimension `d_anc ≥ 1`) can
-either incoherently (`δ`-unfaithfulness) or coherently (`ε`-incoherence) gap-simulate `H n`. -/
+superlinearly many genuine two-site bounded-norm interaction terms (`M₀(n) / n → +∞`) on distinct
+`2`-qubit pairs, unique ground state (`IsRankOneProjector (P n)`, exact zero energy spread
+`w_n = 0`), uniform positive spectral gap `spectralGap (H n).matrix ≥ γ_inf > 0`, and exact
+`M₀(n)`-term trivial self-simulation (`δ = ε = w_sim = 0`), such that for every fixed simulator
+locality `k_sim ≥ 1`, every simulator local qudit dimension `d_sim ≥ 2`, every `(a, D, g)`-localized
+(or `η`-localized) isometric encoding `V`, every constant unfaithfulness `δ ≥ 0` with
+`δ + 2η < 1`, every constant incoherence `ε ≥ 0` with `ε + 2η < 1`, every constant simulator
+energy spread `w_sim ∈ [0, 1)`, every polynomial interaction-strength bound `J(n) = C_J n^{p_J}`,
+and every diluted term budget `M(n) = o(M₀(n))` (Aharonov–Zhou Definition 5), for all sufficiently
+large `n` no `k_sim`-local `[r, M(n), J(n)]`-diluter `Hsim` (of any vertex degree `r` and on any
+number `m` of simulator qudits with any ancilla dimension `d_anc ≥ 1`) can either incoherently
+(`δ`-unfaithfulness) or coherently (`ε`-incoherence) gap-simulate `H n`. -/
 def Claim.impossibility_of_constant_unfaithfulness_quantum_dilution : Prop :=
   ∃ (γ_inf : ℝ) (H : (n : ℕ) → LocalHamiltonian 2 n 2) (P : (n : ℕ) → UniformOp 2 n),
     0 < γ_inf ∧
     (∀ n : ℕ, 4 ≤ n →
-      (∀ X ∈ (H n).supports, X.card = 2 ∧ (H n).term X ≠ 0) ∧
+      (∀ X ∈ (H n).supports, X.card = 2 ∧ HasSimultaneousSiteFlip ((H n).term X)) ∧
       (H n).HasStrengthBound 1 ∧
       IsRankOneProjector (P n) ∧
       γ_inf ≤ spectralGap (H n).matrix ∧
-      IsQuasiGroundspace (H n).matrix (P n) (spectralGap (H n).matrix) 0) ∧
+      IsQuasiGroundspace (H n).matrix (P n) (spectralGap (H n).matrix) 0 ∧
+      (∃ V_self : Matrix (UniformWord 2 n) (UniformWord 2 n × Fin 1) ℂ,
+        IsEtaLocalizedEncoding 1 0 1 0 V_self ∧
+        IncoherentGapSimulates (H n).matrix (P n) (spectralGap (H n).matrix)
+          (H n).matrix V_self 0 0 ∧
+        CoherentGapSimulates (H n).matrix (P n) (spectralGap (H n).matrix)
+          (H n).matrix V_self 0 0)) ∧
     Tendsto (fun n : ℕ => ((H n).numTerms : ℝ) / (n : ℝ)) atTop atTop ∧
     ∀ (k_sim d_sim a D g : ℕ),
       1 ≤ k_sim → 2 ≤ d_sim → 1 ≤ a → 1 ≤ g →
