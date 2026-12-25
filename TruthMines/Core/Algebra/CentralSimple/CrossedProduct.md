@@ -39,10 +39,12 @@ Main API in `TruthMines.Core.Algebra.CentralSimple.CrossedProduct`:
 
 The reusable scalar-descent results `isCentral_of_baseChange` and
 `isSimpleRing_of_baseChange` apply to arbitrary field extensions.
-The marked classification is not a claim of the full isomorphism
-between the relative Brauer group and H2 (which also requires the
-existence of crossed-product representatives for arbitrary relative
-Brauer classes and compatibility with tensor products).
+The marked classification alone does not prove the full relative
+Brauer isomorphism. The later complete [finite relative comparison](../BrauerGroup/RelativeCohomology.md)
+proves existence of crossed-product representatives and tensor
+compatibility. The [absolute comparison](../BrauerGroup/AbsoluteCohomology.md)
+then proves inflation compatibility for finite towers and identifies
+the actual Brauer group with continuous absolute Galois cohomology.
 
 ## Reference
 
