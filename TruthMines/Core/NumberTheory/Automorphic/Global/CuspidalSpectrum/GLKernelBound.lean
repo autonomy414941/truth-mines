@@ -58,6 +58,42 @@ structure RestrictedGLTest (n : ℕ) (K : Type*) [Field K] [NumberField K] where
 def RestrictedGLTest.eval (T : RestrictedGLTest n K) (g : AdelicGL n K) : ℂ :=
   T.arch (archGLEntries (archGLProjection g))*∏ᶠ w, T.fin w (adelicGLEval n (.fin w) g)
 
+/-- The restricted compact test is exactly left hyperspecial-invariant
+at each place where its local test is the prescribed unit indicator. -/
+theorem RestrictedGLTest.eval_mul_left_standard (T : RestrictedGLTest n K)
+    (v : FinPlace K) (hv : T.fin v=basicGL n v)
+    (k : finitePlaceIntegralSubgroup n v) (g : AdelicGL n K) :
+    T.eval (placeGLEmbed n (.fin v) k.val*g)=T.eval g := by
+  unfold RestrictedGLTest.eval
+  have harch : archGLProjection (placeGLEmbed n (.fin v) k.val*g)=archGLProjection g := by
+    funext w
+    change adelicGLEval n (.inf w) (placeGLEmbed n (.fin v) k.val*g)=adelicGLEval n (.inf w) g
+    rw [map_mul,adelicGLEval_placeGLEmbed_ne n (by simp),one_mul]
+  rw [harch]
+  have hfin : (fun w : FinPlace K=>T.fin w (adelicGLEval n (.fin w)
+      (placeGLEmbed n (.fin v) k.val*g)))=
+      (fun w : FinPlace K=>T.fin w (adelicGLEval n (.fin w) g)) := by
+    funext w
+    rw [map_mul]
+    rcases eq_or_ne w v with heq | hw
+    · subst w
+      rw [adelicGLEval_placeGLEmbed_same,hv]
+      unfold basicGL
+      have hk : k.val∈placeGLSubgroup n (.fin v) := k.property
+      have he : k.val*adelicGLEval n (.fin v) g∈placeGLSubgroup n (.fin v) ↔
+          adelicGLEval n (.fin v) g∈placeGLSubgroup n (.fin v) :=
+        by
+        constructor
+        · intro h; simpa using (placeGLSubgroup n (.fin v)).mul_mem
+            ((placeGLSubgroup n (.fin v)).inv_mem hk) h
+        · intro h; exact (placeGLSubgroup n (.fin v)).mul_mem hk h
+      by_cases hl : adelicGLEval n (.fin v) g∈placeGLSubgroup n (.fin v)
+      · rw [indicator_of_mem (he.mpr hl),indicator_of_mem hl]
+      · rw [indicator_of_notMem (mt he.mp hl),indicator_of_notMem hl]
+    · rw [adelicGLEval_placeGLEmbed_ne n (by simpa using hw),one_mul]
+  rw [hfin]
+
+
 theorem RestrictedGLTest.continuous (T : RestrictedGLTest n K) : Continuous T.eval := by
   let f (v : Place K) : PlaceGL n v→ℂ :=
     match v with | .inf _=>fun _=>1 | .fin w=>T.fin w

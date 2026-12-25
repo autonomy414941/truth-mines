@@ -116,6 +116,24 @@ theorem sphericalWhittaker_right (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (
     (normalizedSphericalVector v α).val at hu
   rw [hu]
 
+/-- A Whittaker function with its actual left generic covariance and
+right hyperspecial invariance, independent of a particular induced model. -/
+structure IsSphericalWhittaker (ψ : Nv →* ℂˣ) (W : Gv→ℂ) : Prop where
+  left : ∀ (u : Nv) (g : Gv), W (u.val*g)=(ψ u : ℂ)*W g
+  right : ∀ (k : Kv) (g : Gv), W (g*k.val)=W g
+
+theorem IsSphericalWhittaker.right_coset_eq {ψ : Nv→*ℂˣ} {W : Gv→ℂ}
+    (hW : IsSphericalWhittaker v ψ W) (g x y : Gv)
+    (h : QuotientGroup.mk (s:=Kv) x=QuotientGroup.mk y) :
+    W (g*x)=W (g*y) := by
+  let k : Kv := ⟨x⁻¹*y,QuotientGroup.eq.mp h⟩
+  have hy : y=x*k.val := by change y=x*(x⁻¹*y); group
+  rw [hy,←mul_assoc,hW.right]
+
+theorem sphericalWhittaker_isSpherical (ψ : Nv→*ℂˣ) (hψ : SmoothGeneric ψ) :
+    IsSphericalWhittaker v ψ (sphericalWhittaker v α ψ hψ) :=
+  ⟨sphericalWhittaker_left v α ψ hψ,sphericalWhittaker_right v α ψ hψ⟩
+
 theorem torusDiagonal_conj_upperRoot (m : Fin n → ℤ) {i j : Fin n} (h : i < j) (x : Fv) :
     (iwasawaDiagonal v m)⁻¹ * (upperUnipotentRoot h x).val * iwasawaDiagonal v m =
       (upperUnipotentRoot h (π ^ (m j - m i) * x)).val := by
@@ -128,11 +146,13 @@ theorem torusDiagonal_conj_upperRoot (m : Fin n → ℤ) {i j : Fin n} (h : i < 
     rw [div_eq_mul_inv,← _root_.zpow_sub,Units.val_zpow_eq_zpow_val]
   rw [he]
 
-/-- Adjacent dominance obstruction on the actual spherical Whittaker function. -/
-theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
-    (hψ : IsConductorZero v ψ) (m : Fin n → ℤ)
+/-- Adjacent dominance obstruction for every genuine spherical
+Whittaker function, using only the two group covariance laws. -/
+theorem IsSphericalWhittaker.torus_eq_zero_of_adjacent_ascent {ψ : Nv→*ℂˣ}
+    {W : Gv→ℂ} (hW : IsSphericalWhittaker v ψ W)
+    (hψ : IsConductorZero v ψ) (m : Fin n→ℤ)
     {i j : Fin n} (hij : IsSimpleRoot i j) (hm : m i < m j) :
-    sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v m) = 0 := by
+    W (iwasawaDiagonal v m)=0 := by
   obtain ⟨x,hx,hne⟩ := hψ.simple_witness i j hij
   let d := iwasawaDiagonal v m
   let u := upperUnipotentRoot hij.lt x
@@ -152,11 +172,21 @@ theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
   have he : u.val * d = d*k.val := by
     change u.val*d = d*(d⁻¹*u.val*d)
     group
-  have hp := sphericalWhittaker_left v α ψ hψ.smoothGeneric u d
-  rw [he,sphericalWhittaker_right] at hp
+  have hp := hW.left u d
+  rw [he,hW.right] at hp
   by_contra hz
   have hp' : (ψ u : ℂ) = 1 := mul_right_cancel₀ hz (hp.symm.trans (one_mul _).symm)
   exact hne (Units.ext hp')
+
+
+/-- Adjacent dominance obstruction on the normalized induced spherical
+Whittaker function. -/
+theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
+    (hψ : IsConductorZero v ψ) (m : Fin n → ℤ)
+    {i j : Fin n} (hij : IsSimpleRoot i j) (hm : m i < m j) :
+    sphericalWhittaker v α ψ hψ.smoothGeneric (iwasawaDiagonal v m) = 0 :=
+  (sphericalWhittaker_isSpherical v α ψ hψ.smoothGeneric).torus_eq_zero_of_adjacent_ascent
+    v hψ m hij hm
 
 end
 

@@ -119,19 +119,13 @@ theorem pairingWeight_trace (N : ℕ) [NeZero N] (P : FullPairing α)
     apply if_neg
     tauto
 
-theorem expectation_permTrace (N : ℕ) [NeZero N] (γ : Equiv.Perm α) (c : α→ι) :
-    (∫ z,permTrace (fun i=>gueMatrix N z (c i)) γ ∂iidComplexGaussian (GUECoordinates ι N)) =
-    ∑ P : FullPairing α, if colorRespect P c then
-      (N:ℂ)^Nat.card (PairCycleVertex P γ)*((N:ℂ)⁻¹)^P.val.parts.card else 0 := by
+theorem sum_pairingWeight_trace (N : ℕ) [NeZero N] (P : FullPairing α)
+    (γ : Equiv.Perm α) (c : α→ι) :
+    (∑ x : α→Fin N,pairingWeight (traceLinear N γ c x) P)=
+      if colorRespect P c then
+        (N:ℂ)^Nat.card (PairCycleVertex P γ)*((N:ℂ)⁻¹)^P.val.parts.card else 0 := by
   classical
-  simp_rw [← tracePolynomial_realize]
-  change expectation (tracePolynomial N γ c)=_
-  unfold tracePolynomial
-  rw [map_sum]
-  simp_rw [gaussian_wick, pairingWeight_trace]
-  rw [sum_comm]
-  apply sum_congr rfl
-  intro P _
+  simp_rw [pairingWeight_trace]
   by_cases hc : colorRespect P c
   · simp only [hc,true_and,ite_true]
     letI : Fintype {x : α→Fin N // x∘(γ*pairingPerm P)=x} := Fintype.ofFinite _
@@ -147,6 +141,19 @@ theorem expectation_permTrace (N : ℕ) [NeZero N] (γ : Equiv.Perm α) (c : α�
     rw [Nat.card_eq_fintype_card,Fintype.card_fun,Fintype.card_fin,Nat.cast_pow,
       Nat.card_eq_fintype_card]
   · simp [hc]
+
+theorem expectation_permTrace (N : ℕ) [NeZero N] (γ : Equiv.Perm α) (c : α→ι) :
+    (∫ z,permTrace (fun i=>gueMatrix N z (c i)) γ ∂iidComplexGaussian (GUECoordinates ι N)) =
+    ∑ P : FullPairing α, if colorRespect P c then
+      (N:ℂ)^Nat.card (PairCycleVertex P γ)*((N:ℂ)⁻¹)^P.val.parts.card else 0 := by
+  classical
+  simp_rw [← tracePolynomial_realize]
+  change expectation (tracePolynomial N γ c)=_
+  unfold tracePolynomial
+  rw [map_sum]
+  simp_rw [gaussian_wick]
+  rw [sum_comm]
+  exact sum_congr rfl (fun P _=>sum_pairingWeight_trace N P γ c)
 
 end TruthMines.Core.Probability.GaussianWick
 

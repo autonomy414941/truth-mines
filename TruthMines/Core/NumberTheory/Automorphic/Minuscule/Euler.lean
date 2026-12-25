@@ -76,6 +76,13 @@ theorem minusculeEulerCoefficient_eq_sum (α : Fin n → ℂˣ) (r : ℕ) :
   rw [hcard, ← mul_assoc, ← mul_pow]
   simp
 
+theorem minusculeEulerCoefficient_top (α : Fin n → ℂˣ) :
+    minusculeEulerCoefficient α n = ∏ i, (α i : ℂ) := by
+  have hp : (Finset.univ : Finset (Fin n)).powersetCard n = {Finset.univ} := by
+    simpa using Finset.powersetCard_self (Finset.univ : Finset (Fin n))
+  rw [minusculeEulerCoefficient_eq_sum,hp,Finset.sum_singleton]
+
+
 end
 
 end TruthMines.Core.NumberTheory.Automorphic
