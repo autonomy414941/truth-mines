@@ -77,7 +77,7 @@ theorem cusp_unipotent_unfold_corrected
     ((hP.mul hφc).continuousOn.integrableOn_compact hC).mono_set hsub
   have hzero := integral_mul_cusp_vanish b hb hφ hproper g (radicalPeriodAverage b hb F)
     (radicalPeriodAverage_invariant b hb F) hA
-  change (∫ u,J u ∂μ)=∫ u in D, (unipotentPeriod (Pattern.full n) F u-radicalPeriodAverage b hb F u)*φ (u.val*g) ∂μ 
+  change (∫ u,J u ∂μ)=∫ u in D, (unipotentPeriod (Pattern.full n) F u-radicalPeriodAverage b hb F u)*φ (u.val*g) ∂μ
   simp only [sub_mul]
   rw [integral_sub hiP hiA,hzero,sub_zero,hEq]
 
