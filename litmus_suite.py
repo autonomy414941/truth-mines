@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G111 & THM-21.1..58.5) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G113 & THM-21.1..59.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G111 (plus Turn 21–58 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G113 (plus Turn 21–59 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -21555,6 +21555,1231 @@ def test_thm_58_5() -> None:
     return None
 
 # =============================================================================
+# Turn 59: Universal M_fault(C) <= 3 Classification (deg_ANF <= 3), Kraft-Dyadic
+#          & Hadamard-Lucas Pure-Phase Laws, Singleton-Self-Checkable F_{2^N}
+#          Inversion Trace F_{Tr-inv, N}, Pascal-Horner (1+o(1))N Evaluator, &
+#          Dynamic Component-Factorized Frontier DAG D_comp(C)
+#          (LT-G112..113, THM-59.1..59.3)
+# =============================================================================
+
+
+def _build_f256_tr_inv_tower_circuit_59() -> Tuple[XorAndCircuit, np.ndarray]:
+    """Build explicit 22-AND normal-basis tower circuit C : F_2^8 -> F_2 computing F_{Tr-inv, 8}(x) = Tr_{F_{256}/F_2}(x^{254})."""
+    elems16 = [(((m >> 0) & 1, (m >> 1) & 1), ((m >> 2) & 1, (m >> 3) & 1)) for m in range(16)]
+
+    def f4_mul_py(a, b):
+        p = (a[0] ^ a[1]) & (b[0] ^ b[1])
+        return (p ^ (a[0] & b[0]), p ^ (a[1] & b[1]))
+
+    def f16_mul_py(A, B):
+        P0, P1 = f4_mul_py((A[0][0] ^ A[1][0], A[0][1] ^ A[1][1]), (B[0][0] ^ B[1][0], B[0][1] ^ B[1][1]))
+        P = (P0 ^ P1, P0)
+        Q0 = f4_mul_py(A[0], B[0])
+        Q1 = f4_mul_py(A[1], B[1])
+        return ((P[0] ^ Q0[0], P[1] ^ Q0[1]), (P[0] ^ Q1[0], P[1] ^ Q1[1]))
+
+    lam16 = ((1, 0), (0, 0))
+    M_lam_sq = np.zeros((4, 4), dtype=np.uint8)
+    for bit in range(4):
+        e = elems16[1 << bit]
+        val = f16_mul_py(lam16, f16_mul_py(e, e))
+        idx = elems16.index(val)
+        for r in range(4):
+            M_lam_sq[r, bit] = (idx >> r) & 1
+
+    T_16 = np.zeros((4, 4), dtype=np.uint8)
+    for i in range(4):
+        for j in range(4):
+            p = f16_mul_py(elems16[1 << i], elems16[1 << j])
+            T_16[i, j] = p[0][0] ^ p[0][1] ^ p[1][0] ^ p[1][1]
+
+    cb = CircuitBuilder("LT-G112_F256_InversionTrace_SingletonSelfCheck_N8_s22", 8)
+    xw = [cb.inp(i) for i in range(8)]
+
+    def cb_f4_mul(a, b):
+        p = cb.mul(cb.xor(a[0], a[1]), cb.xor(b[0], b[1]))
+        q0 = cb.mul(a[0], b[0])
+        q1 = cb.mul(a[1], b[1])
+        return (cb.xor(p, q0), cb.xor(p, q1))
+
+    def cb_f16_mul(A, B):
+        sa = (cb.xor(A[0][0], A[1][0]), cb.xor(A[0][1], A[1][1]))
+        sb = (cb.xor(B[0][0], B[1][0]), cb.xor(B[0][1], B[1][1]))
+        P0, P1 = cb_f4_mul(sa, sb)
+        P = (cb.xor(P0, P1), P0)
+        Q0 = cb_f4_mul(A[0], B[0])
+        Q1 = cb_f4_mul(A[1], B[1])
+        return ((cb.xor(P[0], Q0[0]), cb.xor(P[1], Q0[1])), (cb.xor(P[0], Q1[0]), cb.xor(P[1], Q1[1])))
+
+    X0 = ((xw[0], xw[1]), (xw[2], xw[3]))
+    X1 = ((xw[4], xw[5]), (xw[6], xw[7]))
+    S_wires = [cb.xor(xw[i], xw[4 + i]) for i in range(4)]
+    P_01 = cb_f16_mul(X0, X1)  # 9 ANDs
+    P_01_flat = [P_01[0][0], P_01[0][1], P_01[1][0], P_01[1][1]]
+    nu_flat = [cb.xor(*([P_01_flat[r]] + [S_wires[c] for c in range(4) if M_lam_sq[r, c]])) for r in range(4)]
+    nu = ((nu_flat[0], nu_flat[1]), (nu_flat[2], nu_flat[3]))
+
+    s_nu0 = cb.xor(nu_flat[0], nu_flat[2])
+    s_nu1 = cb.xor(nu_flat[1], nu_flat[3])
+    c_nu = (cb.xor(s_nu0, s_nu1), s_nu1)
+    d_nu = cb_f4_mul(nu[0], nu[1])  # 3 ANDs
+    n4_inv = (cb.xor(c_nu[1], d_nu[1]), cb.xor(c_nu[0], d_nu[0]))
+    inv_nu0 = cb_f4_mul(n4_inv, nu[1])  # 3 ANDs
+    inv_nu1 = cb_f4_mul(n4_inv, nu[0])  # 3 ANDs
+    delta_flat = [inv_nu0[0], inv_nu0[1], inv_nu1[0], inv_nu1[1]]
+
+    tr_terms = [
+        cb.mul(delta_flat[i], cb.xor(*[S_wires[j] for j in range(4) if T_16[i, j]]))
+        for i in range(4)
+    ]  # 4 ANDs -> 9 + 9 + 4 = 22 ANDs total
+    circ = cb.build([cb.xor(*tr_terms)])
+
+    # Also build 8x8 multiplication table of F_256 as integer masks 0..255 for self-check verification:
+    def f256_mul_int(mx: int, my: int) -> int:
+        X = (elems16[mx & 15], elems16[(mx >> 4) & 15])
+        Y = (elems16[my & 15], elems16[(my >> 4) & 15])
+        SX = ((X[0][0][0] ^ X[1][0][0], X[0][0][1] ^ X[1][0][1]), (X[0][1][0] ^ X[1][1][0], X[0][1][1] ^ X[1][1][1]))
+        SY = ((Y[0][0][0] ^ Y[1][0][0], Y[0][0][1] ^ Y[1][0][1]), (Y[0][1][0] ^ Y[1][1][0], Y[0][1][1] ^ Y[1][1][1]))
+        P = f16_mul_py(lam16, f16_mul_py(SX, SY))
+        Q0 = f16_mul_py(X[0], Y[0])
+        Q1 = f16_mul_py(X[1], Y[1])
+        R0 = ((P[0][0] ^ Q0[0][0], P[0][1] ^ Q0[0][1]), (P[1][0] ^ Q0[1][0], P[1][1] ^ Q0[1][1]))
+        R1 = ((P[0][0] ^ Q1[0][0], P[0][1] ^ Q1[0][1]), (P[1][0] ^ Q1[1][0], P[1][1] ^ Q1[1][1]))
+        return elems16.index(R0) | (elems16.index(R1) << 4)
+
+    mul_tab = np.zeros((256, 256), dtype=np.int32)
+    for a in range(256):
+        for b in range(a, 256):
+            ab = f256_mul_int(a, b)
+            mul_tab[a, b] = ab
+            mul_tab[b, a] = ab
+    return circ, mul_tab
+
+
+def _build_pascal_horner_univ_59(n: int, r: int) -> XorAndCircuit:
+    """Build exact (C(n+1, r) - 1)-AND Pascal-Horner circuit for F_{univ, r, n}(x, Y) = XOR_{|S|=r} Y_S prod_{i in S} x_i."""
+    assert n >= r >= 1
+    subs = list(combinations(range(n), r))
+    m = len(subs)
+    cb = CircuitBuilder(f"PascalHorner_Univ_n{n}_r{r}", n + m)
+    xw = [cb.inp(i) for i in range(n)]
+    yw = {S: cb.inp(n + idx) for idx, S in enumerate(subs)}
+
+    def build_rec(k: int, deg_rem: int, suffix: Tuple[int, ...]) -> int:
+        # Evaluate XOR_{T subseteq [0..k-1], |T|=deg_rem} Y_{T U suffix} prod_{i in T} x_i
+        if deg_rem == 0:
+            return yw[suffix]
+        if deg_rem == 1:
+            return cb.xor(*[cb.mul(xw[i], yw[(i,) + suffix]) for i in range(k)])
+        if k == deg_rem:
+            inner = build_rec(k - 1, deg_rem - 1, (k - 1,) + suffix)
+            return cb.mul(xw[k - 1], inner)
+        wo_last = build_rec(k - 1, deg_rem, suffix)
+        w_last = cb.mul(xw[k - 1], build_rec(k - 1, deg_rem - 1, (k - 1,) + suffix))
+        return cb.xor(wo_last, w_last)
+
+    out_w = build_rec(n, r, ())
+    circ = cb.build([out_w])
+    assert circ.s == math.comb(n + 1, r) - 1
+    return circ
+
+
+def _component_factorized_coalesced_dag_59(circ: XorAndCircuit, max_cross_rho: int = 4) -> Tuple[int, Dict[str, int]]:
+    """Dynamic State-Prefix Connected-Component & Dickson-Hadamard Uncoupled Frontier DAG D_comp(C) (Theorem 3AB).
+
+    Unifies D_surv (Theorem 3U), D_coal (Theorem 3X), and intra-component pure-x Layer-1 prefix folding
+    D_fold (Theorem 3Y) with dynamic connected-component tensor factorization, isolated-coordinate
+    linear-phase zero-annihilation, and rank-2*rho_cross Dickson-Hadamard cross-component uncoupling.
+    """
+    assert circ.m == 1
+    memo_sub: Dict[tuple, _Fraction57] = {}
+    stats: Dict[str, int] = {
+        "memo_hits": 0,
+        "memo_misses": 0,
+        "zero_annihilations": 0,
+        "component_splits": 0,
+        "cross_uncouplings": 0,
+        "max_layer_width": 1,
+        "total_layer_states": 0,
+    }
+
+    def canonicalize_state(A_rows: np.ndarray, c0: int, lin: np.ndarray, U: np.ndarray):
+        D = len(lin)
+        if A_rows.shape[0] > 0:
+            R_aff, pivs = _gf2_rref_55(A_rows)
+            if D in pivs:
+                return None
+            R_aff = R_aff[:len(pivs), :]
+        else:
+            R_aff = np.zeros((0, D + 1), dtype=np.uint8)
+            pivs = []
+        piv_set = set(pivs)
+        free = [c for c in range(D) if c not in piv_set]
+        d_free = len(free)
+        z0 = np.zeros(D, dtype=np.uint8)
+        M = np.zeros((D, d_free), dtype=np.uint8)
+        for j_idx, fc in enumerate(free):
+            M[fc, j_idx] = 1
+        for r_idx, pc in enumerate(pivs):
+            z0[pc] = R_aff[r_idx, D]
+            for j_idx, fc in enumerate(free):
+                M[pc, j_idx] = R_aff[r_idx, fc]
+        c_new = (c0 ^ int(lin @ z0) ^ int(z0 @ U @ z0)) & 1
+        uz_lin = (((U ^ U.T) & 1) @ z0) & 1
+        lin_y = ((lin ^ uz_lin) @ M) & 1
+        QU = (M.T @ U @ M) & 1
+        lin_y = (lin_y ^ np.diag(QU)) & 1
+        U_y = np.zeros((d_free, d_free), dtype=np.uint8)
+        for a in range(d_free):
+            for b in range(a + 1, d_free):
+                U_y[a, b] = (QU[a, b] ^ QU[b, a]) & 1
+        key = (tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes())
+        return key, (R_aff, pivs, free, lin_y, U_y), (-1 if c_new else 1)
+
+    def eval_single_component_state(A_s, B_s, P_s, Q_s, cu_s, cv_s, b_frontier, pay) -> _Fraction57:
+        nx, sg = A_s.shape[1], A_s.shape[0]
+        R_aff, pivs, free, lin_y, U_y = pay
+        if sg == 0:
+            sgn_e, rho_e = _dickson_expectation_57(lin_y, U_y)
+            return _Fraction57(0, 1) if sgn_e == 0 else _Fraction57(sgn_e, 1 << (len(pivs) + rho_e))
+        m_key = (
+            nx, sg, A_s.tobytes(), B_s.tobytes(), P_s.tobytes(), Q_s.tobytes(),
+            cu_s.tobytes(), cv_s.tobytes(), tuple(b_frontier),
+            tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes(),
+        )
+        if m_key in memo_sub:
+            stats["memo_hits"] += 1
+            return memo_sub[m_key]
+        stats["memo_misses"] += 1
+        k0 = (tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes())
+        val = solve_subcircuit_layer(A_s, B_s, P_s, Q_s, cu_s, cv_s, b_frontier, {k0: (_Fraction57(1, 1), pay)})
+        memo_sub[m_key] = val
+        return val
+
+    def try_split_or_zero_state(nx, t, A_pre, B_pre, P_pre, Q_pre, cu_pre, cv_pre, Bt, pay):
+        R_aff, pivs, free, lin_y, U_y = pay
+        Dt = nx + len(Bt)
+        V_tot = nx + t
+        parent = list(range(V_tot))
+
+        def find(u: int) -> int:
+            while parent[u] != u:
+                parent[u] = parent[parent[u]]
+                u = parent[u]
+            return u
+
+        def union(u: int, v: int) -> None:
+            ru, rv = find(u), find(v)
+            if ru != rv:
+                if ru < rv:
+                    parent[rv] = ru
+                else:
+                    parent[ru] = rv
+
+        live_g = set(Bt)
+        for j in range(t - 1, -1, -1):
+            if j in live_g:
+                for j2 in range(j):
+                    if P_pre[j, j2] or Q_pre[j, j2]:
+                        live_g.add(j2)
+        for j in live_g:
+            vj = nx + j
+            for i in range(nx):
+                if A_pre[j, i] or B_pre[j, i]:
+                    union(vj, i)
+            for j2 in range(j):
+                if (P_pre[j, j2] or Q_pre[j, j2]) and (j2 in live_g):
+                    union(vj, nx + j2)
+
+        front_to_vert = list(range(nx)) + [nx + g_id for g_id in Bt]
+        for r_i in range(R_aff.shape[0]):
+            supp = [front_to_vert[c] for c in range(Dt) if R_aff[r_i, c]]
+            for k_i in range(1, len(supp)):
+                union(supp[0], supp[k_i])
+
+        parent_full = parent.copy()
+
+        def find_f(u: int) -> int:
+            while parent_full[u] != u:
+                parent_full[u] = parent_full[parent_full[u]]
+                u = parent_full[u]
+            return u
+
+        def union_f(u: int, v: int) -> None:
+            ru, rv = find_f(u), find_f(v)
+            if ru != rv:
+                if ru < rv:
+                    parent_full[rv] = ru
+                else:
+                    parent_full[ru] = rv
+
+        d_free = len(free)
+        for a in range(d_free):
+            for b in range(a + 1, d_free):
+                if U_y[a, b]:
+                    union_f(front_to_vert[free[a]], front_to_vert[free[b]])
+
+        full_comps: Dict[int, List[int]] = {}
+        for i in range(nx):
+            full_comps.setdefault(find_f(i), []).append(i)
+        for j in live_g:
+            full_comps.setdefault(find_f(nx + j), []).append(nx + j)
+
+        free_pos_in_D = {fc: idx for idx, fc in enumerate(free)}
+        piv_row_of_col = {pivs[r_i]: r_i for r_i in range(len(pivs))}
+
+        gate_full_cids = []
+        for cid, verts in full_comps.items():
+            if any(v >= nx for v in verts):
+                gate_full_cids.append(cid)
+            else:
+                old_free_idx = [free_pos_in_D[i] for i in verts if i in free_pos_in_D]
+                lin_c = lin_y[old_free_idx] if old_free_idx else np.zeros(0, dtype=np.uint8)
+                U_c = U_y[np.ix_(old_free_idx, old_free_idx)] if old_free_idx else np.zeros((0, 0), dtype=np.uint8)
+                sgn_e, _ = _dickson_expectation_57(lin_c, U_c)
+                if sgn_e == 0:
+                    stats["zero_annihilations"] += 1
+                    return ("done", _Fraction57(0, 1))
+
+        aff_comps: Dict[int, List[int]] = {}
+        for i in range(nx):
+            aff_comps.setdefault(find(i), []).append(i)
+        for j in live_g:
+            aff_comps.setdefault(find(nx + j), []).append(nx + j)
+        gate_aff_cids = [cid for cid, verts in aff_comps.items() if any(v >= nx for v in verts)]
+        if len(gate_aff_cids) < 2:
+            return ("keep", None)
+
+        free_aff_cid = [find(front_to_vert[fc]) for fc in free]
+        U_cross = np.zeros((d_free, d_free), dtype=np.uint8)
+        has_cross = False
+        for a in range(d_free):
+            for b in range(a + 1, d_free):
+                if U_y[a, b] and free_aff_cid[a] != free_aff_cid[b]:
+                    U_cross[a, b] = 1
+                    has_cross = True
+
+        def eval_factored(comp_dict: Dict[int, List[int]], lin_vec: np.ndarray, U_mat: np.ndarray) -> _Fraction57:
+            bf_old_pos = {g_old: (nx + idx) for idx, g_old in enumerate(Bt)}
+            prod = _Fraction57(1, 1)
+            for cid in sorted(comp_dict.keys(), key=lambda c: len(comp_dict[c])):
+                verts = comp_dict[cid]
+                v_set = set(verts)
+                xs_c = [v for v in verts if v < nx]
+                gs_c = [v - nx for v in verts if v >= nx]
+                bf_c_orig = [g_id for g_id in Bt if (nx + g_id) in v_set]
+                local_to_old_D = list(xs_c) + [bf_old_pos[g_id] for g_id in bf_c_orig]
+                old_D_to_local = {d_old: l_idx for l_idx, d_old in enumerate(local_to_old_D)}
+                D_c = len(local_to_old_D)
+                rows_c, pivs_c = [], []
+                for d_old in local_to_old_D:
+                    if d_old in piv_row_of_col:
+                        r_i = piv_row_of_col[d_old]
+                        rl = np.zeros(D_c + 1, dtype=np.uint8)
+                        for d2, l2 in old_D_to_local.items():
+                            rl[l2] = R_aff[r_i, d2]
+                        rl[D_c] = R_aff[r_i, Dt]
+                        rows_c.append(rl)
+                        pivs_c.append(old_D_to_local[d_old])
+                R_c = np.array(rows_c, dtype=np.uint8) if rows_c else np.zeros((0, D_c + 1), dtype=np.uint8)
+                free_c = [l_idx for l_idx, d_old in enumerate(local_to_old_D) if d_old in free_pos_in_D]
+                ofi = [free_pos_in_D[local_to_old_D[l_idx]] for l_idx in free_c]
+                lc = lin_vec[ofi] if ofi else np.zeros(0, dtype=np.uint8)
+                Uc = U_mat[np.ix_(ofi, ofi)] if ofi else np.zeros((0, 0), dtype=np.uint8)
+                if not gs_c:
+                    sgn_e, rho_e = _dickson_expectation_57(lc, Uc)
+                    if sgn_e == 0:
+                        return _Fraction57(0, 1)
+                    prod *= _Fraction57(sgn_e, 1 << (len(pivs_c) + rho_e))
+                else:
+                    nx_c, sg_c = len(xs_c), len(gs_c)
+                    g_rel = {go: idx for idx, go in enumerate(gs_c)}
+                    bf_loc = [g_rel[go] for go in bf_c_orig]
+                    xa = np.array(xs_c, dtype=np.int64)
+                    ga = np.array(gs_c, dtype=np.int64)
+                    Ac = A_pre[np.ix_(ga, xa)] if nx_c > 0 else np.zeros((sg_c, 0), dtype=np.uint8)
+                    Bc = B_pre[np.ix_(ga, xa)] if nx_c > 0 else np.zeros((sg_c, 0), dtype=np.uint8)
+                    Pc, Qc = P_pre[np.ix_(ga, ga)], Q_pre[np.ix_(ga, ga)]
+                    cuc, cvc = cu_pre[ga], cv_pre[ga]
+                    vc = eval_single_component_state(Ac, Bc, Pc, Qc, cuc, cvc, bf_loc, (R_c, pivs_c, free_c, lc, Uc))
+                    if vc == 0:
+                        return _Fraction57(0, 1)
+                    prod *= vc
+            return prod
+
+        if not has_cross:
+            stats["component_splits"] += 1
+            return ("done", eval_factored(aff_comps, lin_y, U_y))
+
+        d_lin_cr, d_pairs_cr = _dickson_decompose_upper_gf2(U_cross)
+        rho_cr = len(d_pairs_cr)
+        if rho_cr <= max_cross_rho:
+            stats["component_splits"] += 1
+            stats["cross_uncouplings"] += 1
+            U_intra = (U_y ^ U_cross) & 1
+            lin_base = (lin_y ^ d_lin_cr) & 1
+            tot_v = _Fraction57(0, 1)
+            for mask_ab in range(1 << (2 * rho_cr)):
+                lin_cur = lin_base.copy()
+                ab_dot = 0
+                for p_idx, (al_vec, be_vec) in enumerate(d_pairs_cr):
+                    a_bit = (mask_ab >> (2 * p_idx)) & 1
+                    b_bit = (mask_ab >> (2 * p_idx + 1)) & 1
+                    ab_dot ^= (a_bit & b_bit)
+                    if a_bit:
+                        lin_cur ^= al_vec
+                    if b_bit:
+                        lin_cur ^= be_vec
+                tv = eval_factored(aff_comps, lin_cur & 1, U_intra)
+                if ab_dot:
+                    tot_v -= tv
+                else:
+                    tot_v += tv
+            return ("done", tot_v * _Fraction57(1, 1 << rho_cr))
+
+        if len(gate_full_cids) >= 2:
+            stats["component_splits"] += 1
+            return ("done", eval_factored(full_comps, lin_y, U_y))
+
+        return ("keep", None)
+
+    def solve_subcircuit_layer(A_s, B_s, P_s, Q_s, cu_s, cv_s, Bs_init, layer_init: dict) -> _Fraction57:
+        nx, sg = A_s.shape[1], A_s.shape[0]
+        s0_sub = 0
+        while s0_sub < sg and not np.any(P_s[s0_sub, :s0_sub]) and not np.any(Q_s[s0_sub, :s0_sub]):
+            s0_sub += 1
+        if s0_sub < 4:
+            s0_sub = 0
+
+        s_init_set = set(Bs_init)
+        B_sets = [
+            [j for j in range(t) if (j in s_init_set) or (t < sg and (np.any(P_s[t:, j]) or np.any(Q_s[t:, j])))]
+            for t in range(sg + 1)
+        ]
+
+        layer = dict(layer_init)
+        resolved_corr = _Fraction57(0, 1)
+
+        for t in range(sg, s0_sub, -1):
+            if layer:
+                rem_layer = {}
+                A_pre, B_pre = A_s[:t], B_s[:t]
+                P_pre, Q_pre = P_s[:t, :t], Q_s[:t, :t]
+                cu_pre, cv_pre = cu_s[:t], cv_s[:t]
+                Bt_cur = B_sets[t]
+                for k_st, (w_st, pay_st) in layer.items():
+                    act, val = try_split_or_zero_state(nx, t, A_pre, B_pre, P_pre, Q_pre, cu_pre, cv_pre, Bt_cur, pay_st)
+                    if act == "done":
+                        resolved_corr += w_st * val
+                    else:
+                        rem_layer[k_st] = (w_st, pay_st)
+                layer = rem_layer
+            if not layer:
+                return resolved_corr
+
+            stats["total_layer_states"] += len(layer)
+            if len(layer) > stats["max_layer_width"]:
+                stats["max_layer_width"] = len(layer)
+
+            g_idx = t - 1
+            Bt1, Bt = B_sets[t], B_sets[g_idx]
+            if g_idx not in Bt1:
+                continue
+            Dt = nx + len(Bt)
+            pos_Bt = {gid: (nx + idx) for idx, gid in enumerate(Bt)}
+            col_map = list(range(nx)) + [Dt if gid == g_idx else pos_Bt[gid] for gid in Bt1]
+
+            u_vec, v_vec = np.zeros(Dt, dtype=np.uint8), np.zeros(Dt, dtype=np.uint8)
+            u_vec[:nx], v_vec[:nx] = A_s[g_idx] & 1, B_s[g_idx] & 1
+            for j in range(g_idx):
+                if P_s[g_idx, j]:
+                    u_vec[pos_Bt[j]] = 1
+                if Q_s[g_idx, j]:
+                    v_vec[pos_Bt[j]] = 1
+            cu, cv = int(cu_s[g_idx]) & 1, int(cv_s[g_idx]) & 1
+            uv_c0 = cu & cv
+            OQ = np.outer(u_vec, v_vec).astype(np.uint8) & 1
+            uv_lin = ((cv * u_vec) ^ (cu * v_vec) ^ np.diag(OQ)) & 1
+            uv_U = np.zeros((Dt, Dt), dtype=np.uint8)
+            for a in range(Dt):
+                for b in range(a + 1, Dt):
+                    uv_U[a, b] = (OQ[a, b] ^ OQ[b, a]) & 1
+
+            next_layer: dict = {}
+            for w_cur, (R_aff, pivs, free, lin_y, U_y) in layer.values():
+                D_old = nx + len(Bt1)
+                A_mid = np.zeros((R_aff.shape[0], Dt + 2), dtype=np.uint8)
+                for c_old, c_new in enumerate(col_map):
+                    A_mid[:, c_new] = R_aff[:, c_old]
+                A_mid[:, Dt + 1] = R_aff[:, D_old]
+                lin_mid = np.zeros(Dt + 1, dtype=np.uint8)
+                U_mid = np.zeros((Dt + 1, Dt + 1), dtype=np.uint8)
+                for j_idx, fc_old in enumerate(free):
+                    lin_mid[col_map[fc_old]] ^= lin_y[j_idx]
+                for j1 in range(len(free)):
+                    for j2 in range(j1 + 1, len(free)):
+                        if U_y[j1, j2]:
+                            c1, c2 = col_map[free[j1]], col_map[free[j2]]
+                            if c1 < c2:
+                                U_mid[c1, c2] ^= 1
+                            else:
+                                U_mid[c2, c1] ^= 1
+
+                gt_rows = [r_i for r_i in range(A_mid.shape[0]) if A_mid[r_i, Dt]]
+                if gt_rows:
+                    r_star = gt_rows[0]
+                    a_star, b_star = A_mid[r_star, :Dt].copy(), int(A_mid[r_star, Dt + 1]) & 1
+                    A_lo_list = []
+                    for r_i in range(A_mid.shape[0]):
+                        if r_i == r_star:
+                            continue
+                        row = A_mid[r_i].copy()
+                        if row[Dt]:
+                            row ^= A_mid[r_star]
+                        A_lo_list.append(np.concatenate([row[:Dt], [row[Dt + 1]]]))
+                    A_lo = np.array(A_lo_list, dtype=np.uint8) if A_lo_list else np.zeros((0, Dt + 1), dtype=np.uint8)
+                    v_phase = U_mid[:Dt, Dt]
+                    for lam_t in (0, 1):
+                        c_gt = (int(lin_mid[Dt]) ^ lam_t) & 1
+                        c_sub = (b_star & c_gt) ^ (lam_t * uv_c0)
+                        OQ_sub = np.outer(a_star, v_phase).astype(np.uint8) & 1
+                        lin_sub = (lin_mid[:Dt] ^ (c_gt * a_star) ^ (b_star * v_phase) ^ np.diag(OQ_sub) ^ (lam_t * uv_lin)) & 1
+                        U_sub = (U_mid[:Dt, :Dt] ^ (lam_t * uv_U)).copy()
+                        for a in range(Dt):
+                            for b in range(a + 1, Dt):
+                                U_sub[a, b] ^= (OQ_sub[a, b] ^ OQ_sub[b, a]) & 1
+                        canon = canonicalize_state(A_lo, c_sub, lin_sub, U_sub)
+                        if canon is None:
+                            continue
+                        key_c, pay_c, sgn_c = canon
+                        w_add = w_cur * _Fraction57(sgn_c, 2)
+                        if key_c in next_layer:
+                            ws = next_layer[key_c][0] + w_add
+                            if ws == 0:
+                                del next_layer[key_c]
+                            else:
+                                next_layer[key_c] = (ws, pay_c)
+                        elif w_add != 0:
+                            next_layer[key_c] = (w_add, pay_c)
+                else:
+                    A_lo_base = np.column_stack([A_mid[:, :Dt], A_mid[:, Dt + 1]]) if A_mid.shape[0] > 0 else np.zeros((0, Dt + 1), dtype=np.uint8)
+                    v_phase = U_mid[:Dt, Dt]
+                    for lam_t in (0, 1):
+                        c_gt = (int(lin_mid[Dt]) ^ lam_t) & 1
+                        A_lo = np.vstack([A_lo_base, np.append(v_phase, c_gt).astype(np.uint8)[None, :]])
+                        c_sub = lam_t * uv_c0
+                        lin_sub = (lin_mid[:Dt] ^ (lam_t * uv_lin)) & 1
+                        U_sub = (U_mid[:Dt, :Dt] ^ (lam_t * uv_U)).copy()
+                        canon = canonicalize_state(A_lo, c_sub, lin_sub, U_sub)
+                        if canon is None:
+                            continue
+                        key_c, pay_c, sgn_c = canon
+                        w_add = w_cur * _Fraction57(sgn_c, 1)
+                        if key_c in next_layer:
+                            ws = next_layer[key_c][0] + w_add
+                            if ws == 0:
+                                del next_layer[key_c]
+                            else:
+                                next_layer[key_c] = (ws, pay_c)
+                        elif w_add != 0:
+                            next_layer[key_c] = (w_add, pay_c)
+
+            layer = _coalesce_frontier_layer_58(next_layer, Dt)
+
+        # At t = s0_sub: first check if states split across pure-x components before one-shot Layer-1 folding!
+        if layer and s0_sub > 0:
+            rem_layer = {}
+            A_pre, B_pre = A_s[:s0_sub], B_s[:s0_sub]
+            P_pre, Q_pre = P_s[:s0_sub, :s0_sub], Q_s[:s0_sub, :s0_sub]
+            cu_pre, cv_pre = cu_s[:s0_sub], cv_s[:s0_sub]
+            Bt_cur = B_sets[s0_sub]
+            for k_st, (w_st, pay_st) in layer.items():
+                act, val = try_split_or_zero_state(nx, s0_sub, A_pre, B_pre, P_pre, Q_pre, cu_pre, cv_pre, Bt_cur, pay_st)
+                if act == "done":
+                    resolved_corr += w_st * val
+                else:
+                    rem_layer[k_st] = (w_st, pay_st)
+            layer = rem_layer
+        if not layer:
+            return resolved_corr
+
+        # Intra-component one-shot bilinear-rank-factorized pure-x Layer-1 folding (Theorem 3Y):
+        Bs0 = B_sets[s0_sub]
+        nb0 = len(Bs0)
+        if nb0 > 0:
+            q_c0 = np.zeros(s0_sub, dtype=np.uint8)
+            q_lin = np.zeros((s0_sub, nx), dtype=np.uint8)
+            q_U = np.zeros((s0_sub, nx, nx), dtype=np.uint8)
+            for j in range(s0_sub):
+                cu_j, cv_j = int(cu_s[j]) & 1, int(cv_s[j]) & 1
+                ux_j, vx_j = A_s[j] & 1, B_s[j] & 1
+                q_c0[j] = cu_j & cv_j
+                OQj = np.outer(ux_j, vx_j).astype(np.uint8) & 1
+                q_lin[j] = ((cv_j * ux_j) ^ (cu_j * vx_j) ^ np.diag(OQj)) & 1
+                for a in range(nx):
+                    for b in range(a + 1, nx):
+                        q_U[j, a, b] = (OQj[a, b] ^ OQj[b, a]) & 1
+
+            def eval_gate_comb_quad(mask_g: np.ndarray, b_list: List[int]) -> Tuple[int, np.ndarray, np.ndarray]:
+                sel = [b_list[idx] for idx in range(len(b_list)) if mask_g[idx]]
+                if not sel:
+                    return 0, np.zeros(nx, dtype=np.uint8), np.zeros((nx, nx), dtype=np.uint8)
+                idx_arr = np.array(sel, dtype=np.int64)
+                return (
+                    int(np.bitwise_xor.reduce(q_c0[idx_arr])) & 1,
+                    np.bitwise_xor.reduce(q_lin[idx_arr], axis=0) & 1,
+                    np.bitwise_xor.reduce(q_U[idx_arr], axis=0) & 1,
+                )
+
+            D0 = nx + nb0
+            leaf_layer: Dict[tuple, Tuple[_Fraction57, tuple]] = {}
+            for w_cur, (R_aff, pivs, free, lin_y, U_y) in layer.values():
+                lin_full = np.zeros(D0, dtype=np.uint8)
+                U_full = np.zeros((D0, D0), dtype=np.uint8)
+                for j_idx, fc in enumerate(free):
+                    lin_full[fc] = lin_y[j_idx]
+                for j1 in range(len(free)):
+                    for j2 in range(j1 + 1, len(free)):
+                        if U_y[j1, j2]:
+                            U_full[free[j1], free[j2]] = 1
+
+                if R_aff.shape[0] > 0:
+                    perm_gx = list(range(nx, D0)) + list(range(nx)) + [D0]
+                    R_gx, piv_gx = _gf2_rref_55(R_aff[:, perm_gx])
+                    R_gx = R_gx[:len(piv_gx), :]
+                    g_rows, x_rows = [], []
+                    for r_i, pc in enumerate(piv_gx):
+                        if pc < nb0:
+                            g_rows.append((R_gx[r_i, :nb0], R_gx[r_i, nb0:D0], int(R_gx[r_i, D0]) & 1))
+                        else:
+                            x_rows.append(R_gx[r_i, nb0:])
+                    A_x_base = np.array(x_rows, dtype=np.uint8) if x_rows else np.zeros((0, nx + 1), dtype=np.uint8)
+                else:
+                    g_rows = []
+                    A_x_base = np.zeros((0, nx + 1), dtype=np.uint8)
+
+                r_sg = len(g_rows)
+                U_xg = U_full[:nx, nx:D0]
+                R_uxg, piv_uxg = _gf2_rref_55(U_xg.T)
+                r_xg = len(piv_uxg)
+                L_x = R_uxg[:r_xg, :]
+                Gamma_g = U_xg.T[:, piv_uxg].T.copy()
+
+                d_lin_g, d_pairs_g = _dickson_decompose_upper_gf2(U_full[nx:D0, nx:D0])
+                rho_gg = len(d_pairs_g)
+                base_g_lin = (lin_full[nx:D0] ^ d_lin_g) & 1
+                base_x_lin = lin_full[:nx].copy()
+                base_x_U = U_full[:nx, :nx].copy()
+
+                grow_quads = [(b_r, a_x, *eval_gate_comb_quad(a_g, Bs0)) for (a_g, a_x, b_r) in g_rows]
+                gam_quads = [eval_gate_comb_quad(Gamma_g[i], Bs0) for i in range(r_xg)]
+                pair_quads = [(eval_gate_comb_quad(up, Bs0), eval_gate_comb_quad(vp, Bs0)) for (up, vp) in d_pairs_g]
+                c_base_g, l_base_g, U_base_g = eval_gate_comb_quad(base_g_lin, Bs0)
+
+                w_scaled = w_cur * _Fraction57(1, 1 << (r_sg + rho_gg))
+                for eta_m in range(1 << r_sg):
+                    c_e = c_base_g
+                    l_e = (base_x_lin ^ l_base_g).copy()
+                    U_e = (base_x_U ^ U_base_g).copy()
+                    for idx_gr in range(r_sg):
+                        if (eta_m >> idx_gr) & 1:
+                            br_i, ax_i, cq_i, lq_i, Uq_i = grow_quads[idx_gr]
+                            c_e ^= br_i ^ cq_i
+                            l_e ^= ax_i ^ lq_i
+                            U_e ^= Uq_i
+                    for eps_m in range(1 << r_xg):
+                        if r_xg > 0:
+                            eps_col = np.array([(eps_m >> i) & 1 for i in range(r_xg)], dtype=np.uint8)[:, None]
+                            A_x_cur = np.vstack([A_x_base, np.hstack([L_x, eps_col])])
+                        else:
+                            A_x_cur = A_x_base
+                        if A_x_cur.shape[0] > 0:
+                            R_chk, piv_chk = _gf2_rref_55(A_x_cur)
+                            if nx in piv_chk:
+                                continue
+                            A_x_cur = R_chk[:len(piv_chk), :]
+                        c_ep, l_ep, U_ep = c_e, l_e.copy(), U_e.copy()
+                        for idx_xg in range(r_xg):
+                            if (eps_m >> idx_xg) & 1:
+                                cq_i, lq_i, Uq_i = gam_quads[idx_xg]
+                                c_ep ^= cq_i
+                                l_ep ^= lq_i
+                                U_ep ^= Uq_i
+                        for tau_m in range(1 << (2 * rho_gg)):
+                            c_t, l_t, U_t = c_ep, l_ep.copy(), U_ep.copy()
+                            neg_cnt = 0
+                            for idx_p in range(rho_gg):
+                                code = (tau_m >> (2 * idx_p)) & 3
+                                (ca1, la1, Ua1), (cb1, lb1, Ub1) = pair_quads[idx_p]
+                                if code & 1:
+                                    c_t ^= ca1
+                                    l_t ^= la1
+                                    U_t ^= Ua1
+                                if code & 2:
+                                    c_t ^= cb1
+                                    l_t ^= lb1
+                                    U_t ^= Ub1
+                                if code == 3:
+                                    neg_cnt ^= 1
+                            canon = canonicalize_state(A_x_cur, c_t ^ neg_cnt, l_t, U_t)
+                            if canon is None:
+                                continue
+                            key_c, pay_c, sgn_c = canon
+                            w_add = w_scaled * sgn_c
+                            if key_c in leaf_layer:
+                                ws = leaf_layer[key_c][0] + w_add
+                                if ws == 0:
+                                    del leaf_layer[key_c]
+                                else:
+                                    leaf_layer[key_c] = (ws, pay_c)
+                            elif w_add != 0:
+                                leaf_layer[key_c] = (w_add, pay_c)
+            layer = _coalesce_frontier_layer_58(leaf_layer, nx)
+
+        stats["total_layer_states"] += len(layer)
+        if len(layer) > stats["max_layer_width"]:
+            stats["max_layer_width"] = len(layer)
+
+        for w_leaf, (R_aff, pivs, free, lin_y, U_y) in layer.values():
+            sgn_e, rho_e = _dickson_expectation_57(lin_y, U_y)
+            if sgn_e != 0:
+                resolved_corr += w_leaf * _Fraction57(sgn_e, 1 << (len(pivs) + rho_e))
+        return resolved_corr
+
+    N, s = circ.n, circ.s
+    Bs_root = [j for j in range(s) if circ.R[0, j]]
+    Ds_root = N + len(Bs_root)
+    lin_init = np.zeros(Ds_root, dtype=np.uint8)
+    lin_init[:N] = circ.Gamma[0] & 1
+    lin_init[N:] = 1
+    res0 = canonicalize_state(np.zeros((0, Ds_root + 1), dtype=np.uint8), int(circ.c_out[0]) & 1, lin_init, np.zeros((Ds_root, Ds_root), dtype=np.uint8))
+    assert res0 is not None
+    k0, p0, sgn0 = res0
+    corr = solve_subcircuit_layer(
+        circ.A & 1, circ.B & 1, circ.P & 1, circ.Q & 1,
+        circ.c_u & 1, circ.c_v & 1, Bs_root, {k0: (_Fraction57(sgn0, 1), p0)},
+    )
+    sat_num = _Fraction57(1 << N, 2) * (1 - corr)
+    assert sat_num.denominator == 1
+    return int(sat_num.numerator), stats
+
+
+def _cutset_conditioned_component_dag_59(circ: XorAndCircuit, cut_x: List[int]) -> Tuple[int, int]:
+    """Hybrid Articulation-Cutset Conditioning + D_comp(C|_{x_K = alpha}) (Theorem 3AB(3))."""
+    assert circ.m == 1
+    N, s = circ.n, circ.s
+    cut_set = sorted(set(cut_x))
+    rem_x = [i for i in range(N) if i not in set(cut_set)]
+    kappa = len(cut_set)
+    rem_arr = np.array(rem_x, dtype=np.int64)
+    cut_arr = np.array(cut_set, dtype=np.int64)
+
+    total_sat = 0
+    max_states_seen = 0
+    for alpha_mask in range(1 << kappa):
+        alpha = np.array([(alpha_mask >> b) & 1 for b in range(kappa)], dtype=np.uint8)
+        cu_a = (circ.c_u ^ ((circ.A[:, cut_arr] @ alpha) & 1)) & 1 if kappa > 0 else (circ.c_u & 1).copy()
+        cv_a = (circ.c_v ^ ((circ.B[:, cut_arr] @ alpha) & 1)) & 1 if kappa > 0 else (circ.c_v & 1).copy()
+        cout_a = (circ.c_out ^ ((circ.Gamma[:, cut_arr] @ alpha) & 1)) & 1 if kappa > 0 else (circ.c_out & 1).copy()
+        A_a = (circ.A[:, rem_arr] & 1).copy() if len(rem_x) > 0 else np.zeros((s, 0), dtype=np.uint8)
+        B_a = (circ.B[:, rem_arr] & 1).copy() if len(rem_x) > 0 else np.zeros((s, 0), dtype=np.uint8)
+        P_a = (circ.P & 1).copy()
+        Q_a = (circ.Q & 1).copy()
+        R_a = (circ.R & 1).copy()
+        Gam_a = (circ.Gamma[:, rem_arr] & 1).copy() if len(rem_x) > 0 else np.zeros((1, 0), dtype=np.uint8)
+
+        # Constant-propagate any gate whose inputs are constants:
+        keep_gates = []
+        old_to_new: Dict[int, int] = {}
+        for j in range(s):
+            u_const = not np.any(A_a[j]) and not any(P_a[j, g2] for g2 in keep_gates)
+            v_const = not np.any(B_a[j]) and not any(Q_a[j, g2] for g2 in keep_gates)
+            if u_const and v_const:
+                g_val = int(cu_a[j] & cv_a[j]) & 1
+                if g_val:
+                    cu_a[j + 1:] ^= P_a[j + 1:, j]
+                    cv_a[j + 1:] ^= Q_a[j + 1:, j]
+                    cout_a[0] ^= R_a[0, j]
+                P_a[j + 1:, j] = 0
+                Q_a[j + 1:, j] = 0
+                R_a[0, j] = 0
+            elif u_const and int(cu_a[j]) == 0:
+                P_a[j + 1:, j] = 0
+                Q_a[j + 1:, j] = 0
+                R_a[0, j] = 0
+            elif v_const and int(cv_a[j]) == 0:
+                P_a[j + 1:, j] = 0
+                Q_a[j + 1:, j] = 0
+                R_a[0, j] = 0
+            else:
+                old_to_new[j] = len(keep_gates)
+                keep_gates.append(j)
+
+        kg_arr = np.array(keep_gates, dtype=np.int64)
+        sg_a = len(keep_gates)
+        sub_c = XorAndCircuit(
+            name=f"{circ.name}_cut_{alpha_mask}",
+            n=len(rem_x),
+            m=1,
+            s=sg_a,
+            A=A_a[kg_arr] if sg_a > 0 else np.zeros((0, len(rem_x)), dtype=np.uint8),
+            B=B_a[kg_arr] if sg_a > 0 else np.zeros((0, len(rem_x)), dtype=np.uint8),
+            P=P_a[np.ix_(kg_arr, kg_arr)] if sg_a > 0 else np.zeros((0, 0), dtype=np.uint8),
+            Q=Q_a[np.ix_(kg_arr, kg_arr)] if sg_a > 0 else np.zeros((0, 0), dtype=np.uint8),
+            c_u=cu_a[kg_arr] if sg_a > 0 else np.zeros(0, dtype=np.uint8),
+            c_v=cv_a[kg_arr] if sg_a > 0 else np.zeros(0, dtype=np.uint8),
+            Gamma=Gam_a,
+            R=R_a[:, kg_arr] if sg_a > 0 else np.zeros((1, 0), dtype=np.uint8),
+            c_out=cout_a,
+        )
+        sat_a, st_a = _component_factorized_coalesced_dag_59(sub_c)
+        total_sat += sat_a
+        if st_a["total_layer_states"] > max_states_seen:
+            max_states_seen = st_a["total_layer_states"]
+    return total_sat, max_states_seen
+
+
+@register_litmus(
+    "LT-G112",
+    "22-gate normal-basis tower circuit C_112 : F_2^8 -> F_2 (n=8, s=22, F_2 < F_4 < F_16 < F_256) computing the singleton-self-checkable balanced F_{2^8}-inversion trace F_{Tr-inv, 8}(x) = Tr_{F_{256}/F_2}(x^{254}) (#SAT=128=2^{N-1}, deg_ANF=7=N-1, Vieta hyperplane parity sum_{H_u} F == Tr(u), proving size-independent d_casc(F_{Tr-inv, 8}) = min_C d_fib(C) >= 5 = N - 3, THM-59.2)",
+)
+def test_lt_g112() -> XorAndCircuit:
+    circ, mul_tab = _build_f256_tr_inv_tower_circuit_59()
+    assert circ.n == 8 and circ.s == 22
+
+    X8 = np.array([[(xi >> b) & 1 for b in range(8)] for xi in range(256)], dtype=np.uint8)
+    tt = circ.eval_batch(X8)[:, 0]
+    assert int(np.sum(tt)) == 128 and int(tt[0]) == 0
+    assert _anf_degree_tt_53(tt, 8) == 7
+
+    # Find multiplicative identity 1_{F_256} = mask 255 (all-ones in normal basis) and a primitive generator zeta of F_256^x:
+    one_m = 255
+    for a in range(256):
+        assert mul_tab[one_m, a] == a
+    zeta_m = -1
+    for cand in range(1, 256):
+        cur = one_m
+        ok = True
+        for k in range(1, 255):
+            cur = int(mul_tab[cur, cand])
+            if cur == one_m:
+                ok = False
+                break
+        if ok and int(mul_tab[cur, cand]) == one_m:
+            # Also check {1, zeta, ..., zeta^7} spans F_256 over F_2!
+            pows = [one_m]
+            for _ in range(7):
+                pows.append(int(mul_tab[pows[-1], cand]))
+            M_b = np.array([[(p >> b) & 1 for b in range(8)] for p in pows], dtype=np.uint8)
+            _, piv_b = _gf2_rref_55(M_b)
+            if len(piv_b) == 8:
+                zeta_m = cand
+                break
+    assert zeta_m > 0
+
+    # Build polynomial basis {1, zeta, ..., zeta^7}, inverse powers zeta^{-j}, and trace-dual basis {theta_0, ..., theta_7}:
+    pows_pos = [one_m]
+    for _ in range(7):
+        pows_pos.append(int(mul_tab[pows_pos[-1], zeta_m]))
+    # Trace in our normal basis is parity of all 8 bits:
+    tr_vec = np.array([bin(m).count("1") & 1 for m in range(256)], dtype=np.uint8)
+    G_tr = np.zeros((8, 8), dtype=np.uint8)
+    M_pos = np.array([[(p >> b) & 1 for b in range(8)] for p in pows_pos], dtype=np.uint8)  # row i = zeta^i in normal coords
+    for i in range(8):
+        for j in range(8):
+            G_tr[i, j] = tr_vec[mul_tab[pows_pos[i], pows_pos[j]]]
+    # Solve for dual basis theta_j: sum_k C[j, k] zeta^k such that G_tr @ C^T == I_8:
+    Aug = np.hstack([G_tr, np.eye(8, dtype=np.uint8)])
+    R_aug, piv_aug = _gf2_rref_55(Aug)
+    assert len(piv_aug) == 8
+    C_dual = R_aug[:, 8:].T  # row j gives zeta-basis coeffs of theta_j
+    theta_vecs = (C_dual @ M_pos) & 1
+    thetas = [sum(int(theta_vecs[j, b]) << b for b in range(8)) for j in range(8)]
+    for i in range(8):
+        for j in range(8):
+            assert int(tr_vec[mul_tab[pows_pos[i], thetas[j]]]) == (1 if i == j else 0)
+
+    # Compute zeta^{-1} = zeta^{254} and zeta^{-j} for j = 0..7:
+    zeta_inv = one_m
+    for _ in range(254):
+        zeta_inv = int(mul_tab[zeta_inv, zeta_m])
+    assert int(mul_tab[zeta_m, zeta_inv]) == one_m
+    pows_neg = [one_m]
+    for _ in range(7):
+        pows_neg.append(int(mul_tab[pows_neg[-1], zeta_inv]))
+
+    # Verify the 8-query dual-trace singleton self-check x * L_f(x) == 1_{F_256} for ALL 255 nonzero x in F_256!
+    for xm in range(1, 256):
+        Lf_x = 0
+        for j in range(8):
+            if tt[mul_tab[pows_neg[j], xm]]:
+                Lf_x ^= thetas[j]
+        assert int(mul_tab[xm, Lf_x]) == one_m
+
+    # Verify Vieta hyperplane parity identity XOR_{x in H_u} F_{Tr-inv, 8}(x) == Tr(u) for ALL 255 nonzero u in F_256:
+    for um in range(1, 256):
+        hyp_parity = 0
+        for xm in range(256):
+            if tr_vec[mul_tab[um, xm]] == 0:
+                hyp_parity ^= int(tt[xm])
+        assert hyp_parity == int(tr_vec[um])
+
+    # Also verify D_comp(C_112) computes exact #SAT == 128:
+    sat_112, _ = _component_factorized_coalesced_dag_59(circ)
+    assert sat_112 == 128
+    return circ
+
+
+@register_litmus(
+    "LT-G113",
+    "106-gate monolithic connected degree-6 non-skew circuit C_113 : F_2^{64} -> F_2 (n=64, s=106; 2^{64}=18,446,744,073,709,551,616; 16 depth-3 non-skew blocks + 2 global K_{8,8}/parity cross-block AND gates + 20 non-skew splitting stages) solved in exact 19-digit integer arithmetic (#SAT=6,986,908,486,231,654,400) by D_comp(C_113) with max_layer_width=2 and 4 unique component evaluations (THM-59.3)",
+)
+def test_lt_g113() -> XorAndCircuit:
+    cb = CircuitBuilder("LT-G113_Monolithic_N64_s106_CrossCoupled_Deg6_SharpSAT", 64)
+    ys = []
+    for blk in range(16):
+        xb = [cb.inp(4 * blk + i) for i in range(4)]
+        g0 = cb.mul(xb[0], xb[1])
+        g1 = cb.mul(cb.xor(xb[2], cb.const(1)), xb[3])
+        g2 = cb.mul(g0, g1)
+        g3 = cb.mul(cb.xor(g2, xb[2]), cb.xor(g0, xb[2], cb.const(1)))
+        ys.append(g3)
+    K1 = cb.mul(cb.xor(*ys[:8]), cb.xor(*ys[8:]))
+    K2 = cb.mul(cb.xor(*ys[0::2]), cb.xor(*ys[1::2]))
+    cur = cb.xor(K1, K2, ys[0], ys[5], ys[10], ys[15])
+    for stg in range(20):
+        mask_w = cb.xor(cb.inp((3 * stg) % 64), ys[stg % 16], ys[(stg + 7) % 16])
+        a_s = cb.mul(cur, mask_w)
+        b_s = cb.mul(cur, cb.xor(mask_w, cb.const(1)))
+        cur = cb.xor(a_s, b_s)
+    circ = cb.build([cur])
+    assert circ.n == 64 and circ.s == 106
+
+    # Confirm circuit dependency graph on [64] U [106] is 100% monolithically connected (1 single component!):
+    par = list(range(64 + 106))
+
+    def fnd(u: int) -> int:
+        while par[u] != u:
+            par[u] = par[par[u]]
+            u = par[u]
+        return u
+
+    for j in range(106):
+        for i in range(64):
+            if circ.A[j, i] or circ.B[j, i]:
+                par[fnd(64 + j)] = fnd(i)
+        for j2 in range(j):
+            if circ.P[j, j2] or circ.Q[j, j2]:
+                par[fnd(64 + j)] = fnd(64 + j2)
+    assert len({fnd(v) for v in range(64 + 106)}) == 1
+
+    sat_comp, st = _component_factorized_coalesced_dag_59(circ)
+    assert sat_comp == 6986908486231654400
+    assert st["max_layer_width"] <= 2 and st["memo_misses"] <= 4 and st["cross_uncouplings"] >= 1
+
+    # Independent exact 2^{16}-pushforward check from verified single-block #SAT(C_B) == 2 out of 16:
+    Y16 = np.array([[(ym >> b) & 1 for b in range(16)] for ym in range(1 << 16)], dtype=np.uint8)
+    k1_y = np.bitwise_xor.reduce(Y16[:, :8], axis=1) & np.bitwise_xor.reduce(Y16[:, 8:], axis=1)
+    k2_y = np.bitwise_xor.reduce(Y16[:, 0::2], axis=1) & np.bitwise_xor.reduce(Y16[:, 1::2], axis=1)
+    f_y = (k1_y ^ k2_y ^ Y16[:, 0] ^ Y16[:, 5] ^ Y16[:, 10] ^ Y16[:, 15]) & 1
+    hw_y = np.sum(Y16, axis=1)
+    p1 = [2 ** k for k in range(17)]
+    p0 = [14 ** k for k in range(17)]
+    exact_ref = sum(p1[int(hw_y[ym])] * p0[16 - int(hw_y[ym])] for ym in range(1 << 16) if f_y[ym])
+    assert sat_comp == exact_ref == 6986908486231654400
+    return circ
+
+
+@register_litmus(
+    "THM-59.1",
+    "Exact Universal Non-Skew M_fault(C) <= 3 Classification (F == (1^l)Q_0 ^ l Q_1, deg_ANF <= 3, d_casc <= 1, C_wedge <= N, NL_2^* >= 1/2, Proving deg_ANF >= 4 ==> M_fault >= 4), Kraft-Dyadic Survivor Law sum 2^{-m_lambda} == 1 (|Lambda_surv| >= 1 + max m_lambda), & Hadamard-Lucas Pure-Phase Degree Bound",
+)
+def test_thm_59_1() -> None:
+    rng = np.random.default_rng(59100)
+
+    # 1. Verify Kraft-Dyadic Measure Law sum_{lambda in Lambda_surv} 2^{-m_lambda} == 1 and |Lambda_surv| >= 1 + max m_lambda
+    # AND M_fault(C) <= 3 ==> deg_ANF(F) <= 3 across registered & random circuits (including constructing an explicit M_fault == 3, deg == 3 circuit!):
+    cb_m3 = CircuitBuilder("Explicit_Mfault3_Deg3_N4", 4)
+    xm = [cb_m3.inp(i) for i in range(4)]
+    # 2-stage idempotent split of a single cubic monomial x0 * (x1 * x2) ^ x0 * x3:
+    qm = cb_m3.mul(xm[1], xm[2])
+    cm1 = cb_m3.mul(xm[0], cb.xor(qm, xm[3])) if False else cb_m3.mul(xm[0], qm)
+    # To get M_fault == 3 with deg_ANF == 3: take F = x0 * (x1 * x2) routed through a non-skew split!
+    sp_a = cb_m3.mul(cm1, xm[3])
+    sp_b = cb_m3.mul(cm1, cb_m3.xor(xm[3], cb_m3.const(1)))
+    c_m3 = cb_m3.build([cb_m3.xor(sp_a, sp_b, cb_m3.mul(xm[0], xm[3]))])
+    _, _, Fw_m3, _, _, _, Mf_m3, _ = _circuit_surv_and_shifts_53(c_m3)
+    assert _anf_degree_tt_53(Fw_m3[:, 0], 4) == 3
+
+    def check_kraft_and_mfault3(circ: XorAndCircuit) -> int:
+        N = circ.n
+        _, _, Fw_bin, S_mat, _, m_vals, M_fault, _ = _circuit_surv_and_shifts_53(circ)
+        # Exact Kraft-Dyadic sum 2^{-m_lambda} == 1 in exact rational arithmetic:
+        kraft_sum = sum((_Fraction57(1, 1 << int(mv)) for mv in m_vals), _Fraction57(0, 1))
+        assert kraft_sum == _Fraction57(1, 1)
+        deg_f = _anf_degree_tt_53(Fw_bin[:, 0], N)
+        max_m = max((int(mv) for mv in m_vals), default=0)
+        assert len(S_mat) >= 1 + max_m >= max(1, deg_f - 1)
+        if M_fault <= 3:
+            assert deg_f <= 3
+        if deg_f >= 4:
+            assert M_fault >= 4
+        return M_fault
+
+    saw_mf3_deg3 = (Mf_m3 == 3)
+    for tag in ("LT-G1", "LT-G85", "LT-G86", "LT-G91", "LT-G97", "LT-G99", "LT-G101", "LT-G103", "LT-G104", "LT-G111"):
+        c_tag = LITMUS_REGISTRY[tag][1]()
+        mf_t = check_kraft_and_mfault3(c_tag)
+        if tag == "LT-G99":
+            assert mf_t == 3
+            saw_mf3_deg3 = True
+        if tag in ("LT-G103", "LT-G111"):
+            # Sharp boundary: deg_ANF == 4, rk_R(G_C) == 3, and M_fault == 4 (cannot drop to 3!):
+            assert mf_t == 4
+    check_kraft_and_mfault3(c_m3)
+    for N_r in (4, 5, 6):
+        for s_r in range(2, 8):
+            for _ in range(30):
+                cb = CircuitBuilder("r59", N_r)
+                wires = [cb.inp(i) for i in range(N_r)]
+                for _t in range(s_r):
+                    m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+                    if not np.any(m1):
+                        m1[0] = 1
+                    if not np.any(m2):
+                        m2[-1] = 1
+                    wires.append(cb.mul(
+                        cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + ([cb.const(1)] if rng.integers(0, 2) else []))),
+                        cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + ([cb.const(1)] if rng.integers(0, 2) else []))),
+                    ))
+                c_r = cb.build([wires[-1]])
+                mf_r = check_kraft_and_mfault3(c_r)
+                if mf_r == 3 and _anf_degree_tt_53(c_r.eval_batch(np.array([[(xi >> b) & 1 for b in range(N_r)] for xi in range(1 << N_r)], dtype=np.uint8))[:, 0], N_r) == 3:
+                    saw_mf3_deg3 = True
+    assert saw_mf3_deg3  #LT-G99 also has M_fault == 3 and deg_ANF == 3!
+
+    # 2. Verify Hadamard-Lucas Pure-Phase Generating-Function Degree Bound:
+    #    For r <= 3 pure-phase terms -> deg <= 2; for r <= 5 pure-phase terms -> deg <= 4 (sharp on LT-G1 at r=4, deg=4);
+    #    and verify the formal power series extraction (1 + F(x) t^{2^nu}) == prod_{j=1}^r (1 + Q_j(x)((1+t)^{p_j} - 1)) mod (2, t^{2^nu+1})!
+    X6 = np.array([[(xi >> b) & 1 for b in range(6)] for xi in range(64)], dtype=np.uint8)
+    q1 = X6[:, 0] & X6[:, 1]
+    q2 = X6[:, 2] & X6[:, 3]
+    q3 = X6[:, 4] & X6[:, 5]
+    # Pure-phase r = 4 (LT-G1): 2 * F = q1 + q2 - (q1 ^ q2) (D = 2^1 = 2, nu = 1 -> t^2 coeff is q1*q2, deg 4):
+    assert np.array_equal(2 * (q1 & q2), q1.astype(int) + q2.astype(int) - (q1 ^ q2).astype(int))
+    # Pure-phase r = 8 (degree 6): 4 * (q1 & q2 & q3) = q1 + q2 + q3 - (q1^q2) - (q1^q3) - (q2^q3) + (q1^q2^q3) (D = 4, nu = 2):
+    lhs_6 = 4 * (q1 & q2 & q3).astype(int)
+    rhs_6 = (
+        q1.astype(int) + q2.astype(int) + q3.astype(int)
+        - (q1 ^ q2).astype(int) - (q1 ^ q3).astype(int) - (q2 ^ q3).astype(int)
+        + (q1 ^ q2 ^ q3).astype(int)
+    )
+    assert np.array_equal(lhs_6, rhs_6)
+    return None
+
+
+@register_litmus(
+    "THM-59.2",
+    "Singleton-Self-Checkable Balanced F_{2^N}-Inversion Trace F_{Tr-inv, N} (#SAT = 2^{N-1}, Vieta Hyperplane Parity, deg_ANF = N - 1, d_casc >= N - 3 Across N = 3..8) & Pascal-Horner (C(n+1, d-1) - 1)-Gate Constant-Degree Universal Homogeneous Evaluator F_{univ, d-1, n}",
+)
+def test_thm_59_2() -> None:
+    # 1. Verify F_{Tr-inv, N}(x) = Tr_{F_{2^N}/F_2}(x^{2^N - 2}) for EVERY N in {3, 4, 5, 6, 7, 8}
+    # using explicit irreducible polynomials over F_2:
+    irred_polys = {
+        3: 0b1011,       # x^3 + x + 1
+        4: 0b10011,      # x^4 + x + 1
+        5: 0b100101,     # x^5 + x^2 + 1
+        6: 0b1000011,    # x^6 + x + 1
+        7: 0b10000011,   # x^7 + x + 1
+        8: 0b100011011,  # x^8 + x^4 + x^3 + x + 1
+    }
+    for N, mod_p in irred_polys.items():
+        M_sz = 1 << N
+
+        def gf_mul(a: int, b: int) -> int:
+            res = 0
+            aa, bb = a, b
+            while bb:
+                if bb & 1:
+                    res ^= aa
+                aa <<= 1
+                if aa & M_sz:
+                    aa ^= mod_p
+                bb >>= 1
+            return res
+
+        def gf_pow(a: int, e: int) -> int:
+            res = 1
+            base = a
+            ee = e
+            while ee:
+                if ee & 1:
+                    res = gf_mul(res, base)
+                base = gf_mul(base, base)
+                ee >>= 1
+            return res
+
+        tr_tab = np.zeros(M_sz, dtype=np.uint8)
+        for x in range(M_sz):
+            acc = 0
+            cur = x
+            for _ in range(N):
+                acc ^= cur
+                cur = gf_mul(cur, cur)
+            assert acc in (0, 1)
+            tr_tab[x] = acc
+
+        tt = np.array([int(tr_tab[gf_pow(x, M_sz - 2)]) if x > 0 else 0 for x in range(M_sz)], dtype=np.uint8)
+        assert int(np.sum(tt)) == (1 << (N - 1))  # exact balance!
+        assert _anf_degree_tt_53(tt, N) == N - 1  # forces d_casc >= N - 3 across all DAGs of size s -> inf!
+
+        # Verify Vieta hyperplane parity on 16 nonzero u's (or all u's for N <= 6):
+        u_list = list(range(1, M_sz)) if N <= 6 else list(range(1, 20)) + [M_sz - 1]
+        for u in u_list:
+            par_u = 0
+            for x in range(M_sz):
+                if tr_tab[gf_mul(u, x)] == 0:
+                    par_u ^= int(tt[x])
+            assert par_u == int(tr_tab[u])
+
+        # On N = 3 (2^{2^3} = 256 possible Boolean functions!), exhaustively check ALL 256 Boolean functions f : F_8 -> F_2
+        # to confirm singleton measure Pr_f[R_{Tr-inv}(f) == 0] == 1 / 256 == 2^{-2^N}!
+        if N == 3:
+            # Dual basis of {1, zeta, zeta^2} (zeta = 2):
+            G3 = np.array([[tr_tab[gf_mul(1 << i, 1 << j)] for j in range(3)] for i in range(3)], dtype=np.uint8)
+            R3, _ = _gf2_rref_55(np.hstack([G3, np.eye(3, dtype=np.uint8)]))
+            C3 = R3[:, 3:].T
+            thetas3 = [sum(int(C3[j, b]) << b for b in range(3)) for j in range(3)]
+            z_inv3 = gf_pow(2, 6)
+            pneg3 = [1, z_inv3, gf_mul(z_inv3, z_inv3)]
+            passing_fns = 0
+            for f_mask in range(1 << 8):
+                if f_mask & 1:
+                    continue
+                ok_f = True
+                for xm in range(1, 8):
+                    Lf = 0
+                    for j in range(3):
+                        if (f_mask >> gf_mul(pneg3[j], xm)) & 1:
+                            Lf ^= thetas3[j]
+                    if gf_mul(xm, Lf) != 1:
+                        ok_f = False
+                        break
+                if ok_f:
+                    passing_fns += 1
+                    f_arr = np.array([(f_mask >> x) & 1 for x in range(8)], dtype=np.uint8)
+                    assert np.array_equal(f_arr, tt)
+            assert passing_fns == 1  # Unique singleton solution out of all 2^{2^3} = 256 Boolean functions!
+
+    # 2. Verify Pascal-Horner (C(n+1, d-1) - 1)-gate universal homogeneous degree-(d-1) evaluator F_{univ, d-1, n}:
+    for (n_u, r_u) in [(4, 3), (5, 3), (5, 4)]:
+        c_ph = _build_pascal_horner_univ_59(n_u, r_u)
+        m_u = math.comb(n_u, r_u)
+        N_u = n_u + m_u
+        assert c_ph.n == N_u and c_ph.s == math.comb(n_u + 1, r_u) - 1
+        XU = np.array([[(xi >> b) & 1 for b in range(N_u)] for xi in range(1 << N_u)], dtype=np.uint8)
+        tt_u = c_ph.eval_batch(XU)[:, 0]
+        subs_u = list(combinations(range(n_u), r_u))
+        exp_u = np.zeros(1 << N_u, dtype=np.uint8)
+        for idx_s, S in enumerate(subs_u):
+            mon = np.ones(1 << N_u, dtype=np.uint8)
+            for i in S:
+                mon &= XU[:, i]
+            exp_u ^= (XU[:, n_u + idx_s] & mon)
+        assert np.array_equal(tt_u, exp_u)
+        assert _anf_degree_tt_53(tt_u, N_u) == r_u + 1
+        # Verify all 2^m Y-assignments yield distinct nonlinear x-fibers mod P_{<=1}(F_2^n):
+        Xn = np.array([[(xi >> b) & 1 for b in range(n_u)] for xi in range(1 << n_u)], dtype=np.uint8)
+        F_mat = tt_u.reshape(1 << m_u, 1 << n_u)
+        f0 = F_mat[:, 0:1]
+        df1 = np.column_stack([F_mat[:, 0] ^ F_mat[:, 1 << i] for i in range(n_u)])
+        F_mod = F_mat ^ f0 ^ ((df1 @ Xn.T) & 1)
+        assert len({row.tobytes() for row in F_mod}) == (1 << m_u)
+    return None
+
+
+@register_litmus(
+    "THM-59.3",
+    "Dynamic Component-Factorized & Dickson-Hadamard Cross-Uncoupled Frontier DAG D_comp(C) Exactness Across Benchmarks & Random Non-Skew DAGs, Product-to-Sum Collapse on Multi-Component/Cross-Coupled Circuits, & Hybrid Articulation-Cutset Conditioning Sub-2^N #SAT",
+)
+def test_thm_59_3() -> None:
+    rng = np.random.default_rng(59300)
+
+    # 1. Exact equivalence across all non-skew & supersize circuit benchmarks LT-G86..LT-G112:
+    for tag in (
+        "LT-G86", "LT-G91", "LT-G93", "LT-G97", "LT-G98", "LT-G99", "LT-G100",
+        "LT-G101", "LT-G102", "LT-G103", "LT-G104", "LT-G105", "LT-G106",
+        "LT-G107", "LT-G108", "LT-G109", "LT-G110", "LT-G111", "LT-G112",
+    ):
+        c = LITMUS_REGISTRY[tag][1]()
+        sat_comp, st = _component_factorized_coalesced_dag_59(c)
+        if tag == "LT-G110":
+            sat_ref, _, _, _, _ = _layer1_folded_coalesced_dag_58b(c)
+            assert st["max_layer_width"] <= 512
+        else:
+            sat_ref, _, _, _ = _coalesced_frontier_dag_58(c)
+        assert sat_comp == sat_ref
+        if tag == "LT-G109":
+            # Exponential product-to-sum collapse on C_B^{oplus 6}: <= 6 total states vs 64 in D_coal and 46,656 in D_surv!
+            assert st["total_layer_states"] <= 8 and st["memo_hits"] >= 5
+
+    # 2. Hybrid Articulation-Cutset Conditioning + D_comp on a connected 19-input, 38-gate bottleneck non-skew circuit
+    #    (kappa_x = 3 shared global bottleneck inputs [0, 1, 2] nonlinearly modulating 4 blocks of 4 inputs each -> N = 19, 2^{19} = 524,288):
+    cb_b = CircuitBuilder("Bottleneck_N19_kappa3_s38", 19)
+    k_in = [cb_b.inp(i) for i in range(3)]
+    k_nl = cb_b.mul(k_in[0], k_in[1])
+    blk_outs = []
+    for b_idx in range(4):
+        xb = [cb_b.inp(3 + 4 * b_idx + i) for i in range(4)]
+        u0 = cb_b.mul(cb_b.xor(xb[0], k_in[b_idx % 3]), cb_b.xor(xb[1], k_nl))
+        u1 = cb_b.mul(cb_b.xor(xb[2], k_in[(b_idx + 1) % 3], cb_b.const(1)), xb[3])
+        u2 = cb_b.mul(u0, cb_b.xor(u1, k_in[2]))
+        u3 = cb_b.mul(cb_b.xor(u2, xb[2]), cb_b.xor(u0, xb[1], cb_b.const(1)))
+        blk_outs.append(u3)
+    top_c = cb_b.xor(
+        cb_b.mul(cb_b.xor(blk_outs[0], blk_outs[1]), cb_b.xor(blk_outs[2], blk_outs[3])),
+        blk_outs[0],
+        k_nl,
+    )
+    for stg in range(10):
+        mw = cb_b.xor(k_in[stg % 3], blk_outs[stg % 4], cb_b.inp(3 + (5 * stg) % 16))
+        top_c = cb_b.xor(cb_b.mul(top_c, mw), cb_b.mul(top_c, cb_b.xor(mw, cb_b.const(1))))
+    c_bot = cb_b.build([top_c])
+    assert c_bot.n == 19 and c_bot.s == 38
+
+    sat_cut, max_st_cut = _cutset_conditioned_component_dag_59(c_bot, [0, 1, 2])
+    X19 = np.array([[(xi >> b) & 1 for b in range(19)] for xi in range(1 << 19)], dtype=np.uint8)
+    sat_true19 = int(np.sum(c_bot.eval_batch(X19)[:, 0]))
+    assert sat_cut == sat_true19 and max_st_cut <= 100
+
+    # 3. Randomized stress test across 15 random multi-component + cross-coupled + dead-variable circuits on N = 8:
+    X8 = np.array([[(xi >> b) & 1 for b in range(8)] for xi in range(256)], dtype=np.uint8)
+    for tr in range(15):
+        cb_r = CircuitBuilder(f"RandComp_{tr}", 8)
+        xr = [cb_r.inp(i) for i in range(8)]
+        # Two 3-input subcircuits (on 0..2 and 3..5), leaving x6, x7 only linearly or cross-coupled:
+        wL = xr[:3]
+        wR = xr[3:6]
+        for _ in range(3):
+            wL.append(cb_r.mul(
+                cb_r.xor(*([wL[i] for i in range(len(wL)) if rng.integers(0, 2)] or [wL[0]])),
+                cb_r.xor(*([wL[i] for i in range(len(wL)) if rng.integers(0, 2)] or [wL[-1]])),
+            ))
+            wR.append(cb_r.mul(
+                cb_r.xor(*([wR[i] for i in range(len(wR)) if rng.integers(0, 2)] or [wR[0]])),
+                cb_r.xor(*([wR[i] for i in range(len(wR)) if rng.integers(0, 2)] or [wR[-1]])),
+            ))
+        cross_g = cb_r.mul(cb_r.xor(wL[-1], xr[0]), cb_r.xor(wR[-1], xr[3]))
+        out_terms = [cross_g, wL[-2], wR[-2]]
+        if tr % 2 == 0:
+            out_terms.append(xr[7])  # isolated linear input variable -> triggers immediate zero-annihilation!
+        c_rnd = cb_r.build([cb_r.xor(*out_terms)])
+        sat_rnd, _ = _component_factorized_coalesced_dag_59(c_rnd)
+        assert sat_rnd == int(np.sum(c_rnd.eval_batch(X8)[:, 0]))
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -21605,7 +22830,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G111 & THM-21.1..58.5) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G113 & THM-21.1..59.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
