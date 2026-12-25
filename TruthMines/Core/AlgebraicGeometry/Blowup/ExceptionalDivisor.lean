@@ -24,10 +24,10 @@ private theorem chart_over_spec (U : X.affineOpens) :
     IsPullback (blowupProjection (I.ideal U)) ((relativeReesData I).cover.f U)
       U.property.fromSpec (projection I) := by
   apply (affineSquare I U).of_iso (.refl _) U.property.isoSpec (.refl _) (.refl _)
-  · simp
-  · simp
+  · simp only [Iso.refl_hom,Category.id_comp,Category.assoc,Iso.inv_hom_id,Category.comp_id]
+  · simp only [Iso.refl_hom,Category.id_comp,Category.comp_id]
   · simp only [Iso.refl_hom,Category.comp_id,IsAffineOpen.fromSpec,Iso.hom_inv_id_assoc]
-  · simp
+  · simp only [Iso.refl_hom,Category.id_comp,Category.comp_id]
 
 private theorem center_square (U : X.affineOpens) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal U))) ≫ U.property.fromSpec =
@@ -37,7 +37,7 @@ private theorem center_square (U : X.affineOpens) :
 private theorem full_chart (U : X.affineOpens) :
     IsPullback (exceptionalEmbedding (I.ideal U) ≫ (relativeReesData I).cover.f U)
       (exceptionalProjection (I.ideal U)) (projection I) (I.subschemeCover.f U ≫ I.subschemeι) := by
-  rw [←center_square]
+  rw [←center_square I U]
   exact (exceptional_cartesian (I.ideal U)).paste_horiz (chart_over_spec I U).flip
 
 /-- The canonical map from the unmodified projective spectrum of
@@ -45,7 +45,7 @@ the associated graded algebra on an affine open into the exceptional divisor. -/
 def exceptionalChartInclusion (U : X.affineOpens) : projectivizedNormal (I.ideal U) ⟶ exceptional I :=
   pullback.lift (exceptionalEmbedding (I.ideal U) ≫ (relativeReesData I).cover.f U)
     (exceptionalProjection (I.ideal U) ≫ I.subschemeCover.f U)
-    (by rw [Category.assoc]; exact (full_chart I U).w)
+    (by exact (full_chart I U).w.trans (Category.assoc ..).symm)
 
 @[reassoc (attr := simp)] theorem exceptionalChartInclusion_toBlowup (U : X.affineOpens) :
     exceptionalChartInclusion I U ≫ divisorInBlowup I =
@@ -71,7 +71,8 @@ theorem projectivizedNormal_chart (U : X.affineOpens) :
 associated graded algebras. The index ranges over all affine opens of the ambient scheme;
 nothing is assumed about generation or the existence of a single affine centre. -/
 def exceptionalProjectiveCover : (exceptional I).OpenCover :=
-  (I.subschemeCover.openCover.pullback₁ (divisorOverCenter I)).copy X.affineOpens
+  Scheme.Cover.copy (P := @IsOpenImmersion)
+    (I.subschemeCover.openCover.pullback₁ (divisorOverCenter I)) X.affineOpens
     (fun U ↦ projectivizedNormal (I.ideal U)) (exceptionalChartInclusion I) (Equiv.refl _)
     (fun U ↦ (projectivizedNormal_chart I U).flip.isoPullback)
     (fun U ↦ (projectivizedNormal_chart I U).flip.isoPullback_hom_fst.symm)
