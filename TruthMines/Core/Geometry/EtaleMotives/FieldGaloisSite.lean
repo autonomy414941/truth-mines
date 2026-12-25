@@ -13,8 +13,8 @@ an equivalence of sites and of their abelian sheaf categories, and
 identifies the geometric fibres with the point used for the existing
 field étale cohomology theory.
 
-The category of all discrete continuous Galois modules and its comparison
-with the abelian sheaves on this site are separate goals.
+The comparison with arbitrary discrete continuous Galois modules is
+constructed in FieldGaloisModuleEquivalence using this site equivalence.
 -/
 
 @[expose] public section

@@ -57,20 +57,24 @@ package.
   `fieldEtaleHZeroGaloisEquiv` is the corresponding additive
   isomorphism for Core's native `etaleH` in degree zero.
 
-These are the abelian comparison of Stacks 59.59.1 and the degree-zero
-and global-section assertions of 59.59.2. In particular, the result is
+These are the abelian comparison of Stacks 59.59.1, the global-section
+assertion of Lemma 59.56.5 (04JM), and the degree-zero assertion of
+Lemma 59.59.2(2) (03QU). In particular, the result is
 not merely a correspondence between finite sets or finite coefficients.
 It uses the existing native schemes, finite Galois actions, transported
-topology, and geometric point. Positive-degree comparison with the
-actual continuous cochain model, and geometric base change, duality, and
-cycle-class maps, are not asserted.
+topology, and geometric point. The [all-degree comparison](FieldEtaleContinuousCohomology.md) identifies
+actual étale cohomology with the native continuous cochain model.
+Geometric base change, duality, and cycle-class maps on general schemes
+are separate results.
 
 ## References and formalization context
 
 * [Stacks Project, Theorem 59.56.3 (03QT)](https://stacks.math.columbia.edu/tag/03QT),
   Galois interpretation of sheaves over a field.
 * [Stacks Project, Section 59.59 (03QQ)](https://stacks.math.columbia.edu/tag/03QQ),
-  especially Lemmas 59.59.1 and 59.59.2(1–2).
+  especially Lemmas 59.59.1 and 59.59.2(2).
+* [Stacks Project, Lemma 59.56.5 (04JM)](https://stacks.math.columbia.edu/tag/04JM),
+  the global-sections comparison.
 * [Core's finite étale Galois theory](FieldGalois.md), direct input.
 * [AxiomMath/Stacks, StalkEquivalence/AbelianSheafStalk.lean at 0fda2261](https://github.com/AxiomMath/Stacks/blob/0fda2261/StacksFrontier/AlgebraicGeometry/EtaleCohomology/StalkEquivalence/AbelianSheafStalk.lean)
   registers a related formalization with its own small-site presentation
