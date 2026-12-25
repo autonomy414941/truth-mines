@@ -39,34 +39,21 @@ measurable choice of the phase decomposition is needed. -/
 theorem hcizUN_eq_hcizSUN [NeZero N] (t : ℂ) (A B : Matrix (Fin N) (Fin N) ℂ) :
     hcizUN t A B = hcizSUN t A B := by
   let f (U : UN N) := Complex.exp (t*(A*U.val*B*U.valᴴ).trace)
-  let F (v : SUN N) (U : UN N) := f (sunUnitaryInclusion N v * U)
   have cf : Continuous f := by
     apply Complex.continuous_exp.comp
     apply continuous_const.mul
     exact (((continuous_const.mul continuous_subtype_val).mul continuous_const).mul
       continuous_subtype_val.star).matrix_trace
-  have cF : Continuous (Function.uncurry F) := cf.comp
-    (((continuous_sunUnitaryInclusion N).comp continuous_fst).mul continuous_snd)
-  have hu (U : UN N) : (∫ v : SUN N, F v U ∂sunHaar N) = hcizSUN t A B := by
-    obtain ⟨z,w,hz,hU⟩ := SUNSchurWeingarten.scalar_times_sun (NeZero.pos N) U.prop
-    have he (v : SUN N) :
-        F v U = Complex.exp (t*(A*(v*w).val*B*(v*w).valᴴ).trace) := by
-      change Complex.exp (t*(A*(v.val*U.val)*B*(v.val*U.val)ᴴ).trace) = _
-      rw [hU,Matrix.mul_smul]
-      have h := phase_orbit_cancel hz (v.val*w.val) B
-      change Complex.exp (t*(A*(z • (v.val*w.val))*B*(z • (v.val*w.val))ᴴ).trace) =
-        Complex.exp (t*(A*(v.val*w.val)*B*(v.val*w.val)ᴴ).trace)
-      simp only [Matrix.mul_assoc] at h ⊢
-      rw [h]
-    simp_rw [he]
-    exact integral_mul_right_eq_self (μ:=sunHaar N)
-      (fun v : SUN N => Complex.exp (t*(A*v.val*B*v.valᴴ).trace)) w
-  have hv (v : SUN N) : (∫ U : UN N, F v U ∂unHaar N) = hcizUN t A B :=
-    integral_mul_left_eq_self (μ:=unHaar N) f (sunUnitaryInclusion N v)
-  calc hcizUN t A B = ∫ v : SUN N, ∫ U : UN N, F v U ∂unHaar N ∂sunHaar N := by simp_rw [hv]; simp
-    _ = ∫ U : UN N, ∫ v : SUN N, F v U ∂sunHaar N ∂unHaar N :=
-      integral_integral_swap_of_hasCompactSupport cF (HasCompactSupport.of_compactSpace _)
-    _ = _ := by simp_rw [hu]; simp
+  change (∫ U, f U ∂unHaar N) = _
+  rw [integral_unPhaseProduct f cf]
+  have he (z : UN 1) (g : SUN N) : f (unPhaseProductHom N (z,g)) =
+      Complex.exp (t*(A*g.val*B*g.valᴴ).trace) := by
+    change Complex.exp (t*(A*(un1Entry z • g.val)*B*(un1Entry z • g.val)ᴴ).trace) = _
+    have hh := phase_orbit_cancel (un1Entry_norm z) g.val B
+    simp only [Matrix.mul_assoc] at hh ⊢
+    rw [hh]
+  simp_rw [he]
+  simp [hcizSUN]
 
 /-- The full ordinary U(N) formula on arbitrary complex diagonal
 spectral data, including repeated roots. -/

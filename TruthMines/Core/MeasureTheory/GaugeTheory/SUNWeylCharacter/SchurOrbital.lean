@@ -93,15 +93,19 @@ theorem matrixSchur_orbit_unitary (hN : 0<N) (s : SchurPartition N)
 private def entryFunction (i j : Fin N) : C(SUN N,ℂ) :=
   ⟨fun g => g.val i j, (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)⟩
 
-private theorem integral_polynomial_eval {I : Type*}
-    (p : MvPolynomial I C(SUN N,ℂ)) (z : I → ℂ) :
+/-- Integrating a polynomial with continuous-map coefficients is coefficientwise
+integration on a compact space with finite measure. -/
+theorem integral_polynomial_eval {I G : Type*} [TopologicalSpace G]
+    [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    (μ : Measure G) [IsFiniteMeasure μ]
+    (p : MvPolynomial I C(G,ℂ)) (z : I → ℂ) :
     MvPolynomial.eval z (∑ m ∈ p.support,
-      MvPolynomial.monomial m (∫ g, p.coeff m g ∂sunHaar N)) =
-      ∫ g, MvPolynomial.eval₂ (ContinuousMap.evalAlgHom ℂ ℂ g).toRingHom z p ∂sunHaar N := by
+      MvPolynomial.monomial m (∫ g, p.coeff m g ∂μ)) =
+      ∫ g, MvPolynomial.eval₂ (ContinuousMap.evalAlgHom ℂ ℂ g).toRingHom z p ∂μ := by
   classical
   rw [map_sum]
   simp_rw [MvPolynomial.eval_monomial]
-  have hp (g : SUN N) :
+  have hp (g : G) :
       MvPolynomial.eval₂ (ContinuousMap.evalAlgHom ℂ ℂ g).toRingHom z p =
         ∑ m ∈ p.support, p.coeff m g * m.prod (fun i e => z i ^ e) := by
     conv_lhs => rw [p.as_sum]
@@ -166,7 +170,7 @@ theorem matrixSchur_orbit_diagonal (hN : 0<N) (s : SchurPartition N)
   have hq (z : I → ℂ) : MvPolynomial.eval z q =
       ∫ g : SUN N, matrixSchur s (diagonal (fun i => z (Sum.inl i))*g.val*
         diagonal (fun i => z (Sum.inr i))*g.valᴴ) ∂sunHaar N := by
-    rw [integral_polynomial_eval]
+    rw [integral_polynomial_eval (sunHaar N)]
     simp_rw [he]
   have hqR (z : I → ℂ) : MvPolynomial.eval z qR =
       matrixSchur s (diagonal (fun i => z (Sum.inl i))) *

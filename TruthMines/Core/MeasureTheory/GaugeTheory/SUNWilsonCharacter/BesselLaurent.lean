@@ -236,6 +236,27 @@ private theorem b_eq_modifiedBessel (t : ℝ) (m : ℤ) : b t m = modifiedBessel
   rw [modifiedBesselI,h]
   field_simp [Real.pi_ne_zero]
 
+/-- Ordinary modified Bessel Taylor expansion, with absolute convergence,
+for every nonnegative integral order and every real argument. -/
+theorem hasSum_modifiedBesselI_taylor (t : ℝ) (n : ℕ) :
+    HasSum (fun r : ℕ => (t/2)^(n+2*r)/((r.factorial:ℝ)*((n+r).factorial:ℝ)))
+      (modifiedBesselI n t) ∧
+    Summable (fun r : ℕ => ‖(t/2)^(n+2*r)/((r.factorial:ℝ)*((n+r).factorial:ℝ))‖) := by
+  have he (r : ℕ) : bTerm t (n:ℤ) r =
+      (t/2)^(n+2*r)/((r.factorial:ℝ)*((n+r).factorial:ℝ)) := by
+    simp only [bTerm,a,Int.toNat_natCast,Int.toNat_of_nonpos (by omega : -(n:ℤ)≤0),zero_add]
+    rw [div_mul_div_comm,← pow_add]
+    have h : n+r+r=n+2*r := by omega
+    rw [mul_comm (↑(n+r).factorial:ℝ),h]
+  have hs := bTerm_fiber_norm_summable t (n:ℤ)
+  have hh := hs.of_norm.hasSum
+  change HasSum (bTerm t (n:ℤ)) (b t (n:ℤ)) at hh
+  rw [b_eq_modifiedBessel,Int.natAbs_natCast] at hh
+  have heF : bTerm t (n:ℤ) = fun r : ℕ =>
+      (t/2)^(n+2*r)/((r.factorial:ℝ)*((n+r).factorial:ℝ)) := funext he
+  rw [heF] at hh hs
+  exact ⟨hh,hs⟩
+
 /-- The standard angular-integral modified Bessel coefficients form
 an absolutely summable sequence over all integer Laurent modes. -/
 theorem summable_modifiedBesselI_norm (t : ℝ) :
