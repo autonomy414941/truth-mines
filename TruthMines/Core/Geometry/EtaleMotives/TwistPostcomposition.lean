@@ -89,4 +89,37 @@ theorem pushedMap_square_post {C D ψ ω : Type u} [CommRing C] [CommRing D]
     (pushedMap_post b hb n k l eb p eb')
 
 
+/-- The chart object after an optional common direct image.  Giving this
+object a uniform presentation keeps morphism transports independent of the
+order in which the two direct image functors are evaluated. -/
+def entryImage {Z : Scheme.{u}} (i : Proj 𝒜 ⟶ Z) {D : Type*} [Category* D]
+    (P : Z.Modules ⥤ D) (n : ℕ) : D :=
+  P.obj ((Scheme.Modules.pushforward i).obj (moduleSheaf 𝒜 n))
+
+/-- Restriction of a chart entry in its fixed object presentation. -/
+def entryArrow {Z : Scheme.{u}} (i : Proj 𝒜 ⟶ Z) (j : Proj ℬ ⟶ Z)
+    (e : Proj.map f hf ≫ i = j) {D : Type*} [Category* D] (P : Z.Modules ⥤ D) (n : ℕ) :
+    entryImage i P n ⟶ entryImage j P n := P.map (pushedMap f hf n i j e)
+
+/-- Change of base, expressed between the very same chart objects as the
+restriction arrows, including the canonical composition comparison. -/
+def entryChange {Z T : Scheme.{u}} (i : Proj 𝒜 ⟶ Z) (k : Proj ℬ ⟶ T) (p : T ⟶ Z)
+    (e : Proj.map f hf ≫ i = k ≫ p) (n : ℕ) :
+    entryImage i (𝟭 Z.Modules) n ⟶ entryImage k (Scheme.Modules.pushforward p) n :=
+  pushedMap f hf n i (k ≫ p) e ≫ (Scheme.Modules.pushforwardComp k p).inv.app (moduleSheaf ℬ n)
+
+set_option maxHeartbeats 25000 in
+theorem entrySquare {C D ψ ω : Type u} [CommRing C] [CommRing D]
+    [SetLike ψ C] [SetLike ω D] [AddSubgroupClass ψ C] [AddSubgroupClass ω D]
+    {𝒞 : ℕ → ψ} {𝒟 : ℕ → ω} [GradedRing 𝒞] [GradedRing 𝒟]
+    (g : ℬ →+*ᵍ 𝒟) (hg : 𝒟₊ ≤ ℬ₊.map g)
+    (a : 𝒜 →+*ᵍ 𝒞) (ha : 𝒞₊ ≤ 𝒜₊.map a) (b : 𝒞 →+*ᵍ 𝒟) (hb : 𝒟₊ ≤ 𝒞₊.map b)
+    (comm : g.comp f = b.comp a) (n : ℕ) {Z T : Scheme.{u}}
+    (i : Proj 𝒜 ⟶ Z) (j : Proj ℬ ⟶ Z) (k : Proj 𝒞 ⟶ T) (l : Proj 𝒟 ⟶ T) (p : T ⟶ Z)
+    (ef : Proj.map f hf ≫ i = j) (eg : Proj.map g hg ≫ j = l ≫ p)
+    (ea : Proj.map a ha ≫ i = k ≫ p) (eb : Proj.map b hb ≫ k = l) :
+    entryArrow f hf i j ef (𝟭 Z.Modules) n ≫ entryChange g hg j l p eg n =
+    entryChange a ha i k p ea n ≫ entryArrow b hb k l eb (Scheme.Modules.pushforward p) n :=
+  pushedMap_square_post f hf g hg a ha b hb comm n i j k l p ef eg ea eb
+
 end TruthMines.Core.Geometry.EtaleMotives.ProjTwist
