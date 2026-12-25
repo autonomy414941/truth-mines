@@ -1,10 +1,12 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Topology.Algebra.Module.ClosedSubmodule
-public import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
-public import Mathlib.Order.Zorn
+import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
+import Mathlib.Order.Zorn
 
 /-! Auxiliary geometric argument for the discrete cuspidal spectrum. In a
 unitary representation, a separating compact integrated action admits
@@ -308,6 +310,7 @@ private theorem commutes_adjoint_of_adjoint_commutes (L T : E→L[ℂ]E)
 /-- Isometric equivalence of the actual restricted unitary actions. -/
 def InvariantUnitaryEquiv (ρ : G→* (E→L[ℂ]E))
     (S R : ClosedSubmodule ℂ E) : Prop :=
+    IsClosedInvariant ρ S ∧ IsClosedInvariant ρ R ∧
     ∃ e : S.toSubmodule ≃ₗᵢ[ℂ] R.toSubmodule,
       ∀ g (x : S.toSubmodule) (hx : ρ g x.val∈S),
         (e ⟨ρ g x.val,hx⟩).val=ρ g (e x).val
@@ -330,8 +333,8 @@ private theorem invariant_finite_multiplicity {ι : Type*}
     ContinuousLinearMap.finite_dimensional_eigenspace ((hT i).clm_comp (T i).adjoint) elam helam
   let B : Set (ClosedSubmodule ℂ E) := {S | S∈A ∧ InvariantUnitaryEquiv ρ W S}
   let z : W.toSubmodule := ⟨y,hyW⟩
-  let Q (S : B) := Classical.choose S.property.2
-  have hQ (S : B) := Classical.choose_spec S.property.2
+  let Q (S : B) := Classical.choose S.property.2.2.2
+  have hQ (S : B) := Classical.choose_spec S.property.2.2.2
   let L (S : B) : E→L[ℂ]E :=
     S.val.toSubmodule.subtypeL.comp ((Q S).toContinuousLinearEquiv.toContinuousLinearMap.comp
       W.toSubmodule.orthogonalProjectionOnto)

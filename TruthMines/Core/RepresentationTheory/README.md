@@ -6,7 +6,10 @@
 unitary Hilbert spectrum. Actual closed invariant subspaces and unitary
 intertwiners carry the statement; the conclusion is Mathlib's
 `IsHilbertSum` of nonzero irreducible closed subspaces with finite
-multiplicity of each unitary equivalence class.
+multiplicity of each unitary equivalence class. The unitary equivalence
+predicate includes invariance of both closed subspaces, and in the
+adelic application it agrees exactly with the restricted-action
+unitary intertwiner formulation.
 
 The key argument is finite-dimensional nonzero eigenspaces of compact
 positive operators, followed by a minimal invariant subspace and a

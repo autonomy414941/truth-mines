@@ -1,9 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.CompactConvolution
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.CuspCriterion
 public import TruthMines.Core.RepresentationTheory.CompactBicommutant
-public import TruthMines.Core.NumberTheory.Automorphic.Spherical.CofiniteParameter
-public import Mathlib.MeasureTheory.Measure.SeparableMeasure
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSummand
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalFixedCharacter
+import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-! # Discrete spectrum of the actual cuspidal Petersson space
 
@@ -48,6 +49,22 @@ theorem cuspHilbertAction_normOne (g : G) (x : cuspHilbert μ) :
     _ = normOneRightRegular μ g x.val := by rw [hχ,one_smul,normOneProjection_normOne hn g]
     _ = _ := (cuspNormOneAction_val μ g x).symm
 
+/-- The invariant-subspace unitary equivalence is exactly the usual
+unitary intertwiner condition on the two actual closed restricted actions. -/
+theorem invariantUnitaryEquiv_iff_closedAction {J E : Type*}
+    [Group J] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (σ : J→* (E→L[ℂ]E)) (S R : ClosedSubmodule ℂ E)
+    (hS : IsClosedInvariant σ S) (hR : IsClosedInvariant σ R) :
+    InvariantUnitaryEquiv σ S R ↔
+      ∃ e : S.toSubmodule ≃ₗᵢ[ℂ] R.toSubmodule,
+        ∀ g x,e (closedAction σ S hS g x)=closedAction σ R hR g (e x) := by
+  constructor
+  · rintro ⟨_,_,e,he⟩
+    exact ⟨e,fun g x=>Subtype.ext (he g x (hS g x.val x.property))⟩
+  · rintro ⟨e,he⟩
+    refine ⟨hS,hR,e,fun g x hx=>?_⟩
+    exact congrArg Subtype.val (he g x)
+
 private theorem countable_nonzero_hilbertSummands {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     [TopologicalSpace.SeparableSpace E] (A : Set (ClosedSubmodule ℂ E))
@@ -76,7 +93,8 @@ set_option maxHeartbeats 1000000 in
 /-- The fixed split-center character cuspidal Petersson representation
 decomposes into genuine irreducible closed invariant Hilbert summands;
 each unitary equivalence class has finite multiplicity. -/
-theorem discreteCuspidalSpectrum :
+theorem discreteCuspidalSpectrum (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t)) :
+    (∀ x : cuspHilbert μ,Continuous fun g=>ρ g x) ∧
     ∃ A : Set (ClosedSubmodule ℂ (cuspHilbert μ)),
       A.Countable ∧
       (∀ S∈A,IsClosedInvariant ρ S ∧ S≠⊥ ∧
@@ -86,6 +104,7 @@ theorem discreteCuspidalSpectrum :
         (fun i : A=>i.val.toSubmodule.subtypeₗᵢ) ∧
       ∀ W : ClosedSubmodule ℂ (cuspHilbert μ), IsClosedInvariant ρ W → W≠⊥ →
         {S | S∈A ∧ InvariantUnitaryEquiv ρ W S}.Finite := by
+  refine ⟨cuspHilbertAction_strongContinuous μ hn χ hχ,?_⟩
   have hcomm (T : RestrictedGLTest n K) (L : cuspHilbert μ→L[ℂ]cuspHilbert μ)
       (hL : ∀ g x,L (ρ g x)=ρ g (L x)) (x : cuspHilbert μ) :
       L (compactCuspTest μ hn T x)=compactCuspTest μ hn T (L x) := by
@@ -163,8 +182,9 @@ theorem cuspConstituent_cyclic (S : ClosedSubmodule ℂ (cuspHilbert μ))
 set_option maxHeartbeats 800000 in
 /-- In every irreducible summand from the actual cuspidal discrete
 spectrum, the intrinsic Satake parameter exists uniquely at almost all
-finite places. This uses the canonical genuine adelic action. -/
-theorem cuspConstituent_eventuallySatake {r : ℕ}
+finite places with the reciprocal parameter on the actual Hilbert dual.
+This uses the existing genuine cuspidal summand action and theorem. -/
+theorem cuspConstituent_cofiniteReciprocalParameter {r : ℕ}
     (μ : Measure (normOneGL (r+1) K)) [μ.IsHaarMeasure]
     (χ : Multiplicative ℝ→*Circle) (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (S : ClosedSubmodule ℂ (cuspHilbert μ))
@@ -172,33 +192,56 @@ theorem cuspConstituent_eventuallySatake {r : ℕ}
     (hmin : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
       IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos r) χ) R → R≤S → R≠⊥ → R=S)
     (hS₀ : S≠⊥) :
-    ∀ᶠ v : FinPlace K in cofinite,
-      ∃! a : SatakeParameter (r+1),
-        Spherical.IsAdelicSatakeParameter (K:=K) (E:=S.toSubmodule) (closedAction (cuspHilbertAction μ (Nat.succ_pos r) χ) S hS) v a := by
-  let : CompleteSpace S.toSubmodule := S.isClosed.completeSpace_coe
-  let : Nontrivial S.toSubmodule := Submodule.nontrivial_iff_ne_bot.mpr
+    let _ : CompleteSpace S := S.isClosed.completeSpace_coe
+    HasCofiniteReciprocalParameter (K:=K) (n:=r) (E:=S)
+      (cuspidalSummandAction μ χ S hS) := by
+  let : CompleteSpace S := S.isClosed.completeSpace_coe
+  let : Nontrivial S := Submodule.nontrivial_iff_ne_bot.mpr
     (fun he=>hS₀ (ClosedSubmodule.toSubmodule_injective he))
-  exact (Spherical.eventually_existsUnique_adelicSatakeParameter _
-    (closedAction_continuous _ _ _ (cuspHilbertAction_strongContinuous μ (Nat.succ_pos r) χ hχ))
-    (closedAction_unitary _ _ _ (cuspHilbertAction_unitary μ (Nat.succ_pos r) χ))
-    (cuspConstituent_cyclic μ (Nat.succ_pos r) χ S hS hmin)).mono fun _ h=>h.2
+  exact cuspidalSummand_unramified_reciprocal μ χ S hS hχ
+    (cuspConstituent_cyclic μ (Nat.succ_pos r) χ S hS hmin)
 
-set_option maxHeartbeats 1000000 in
-/-- Each nonzero closed invariant cusp summand contains a nonzero
-genuine integrated test vector with a continuous cuspidal representative
-satisfying every quotient height moment. -/
-theorem cuspConstituent_exists_rapidVector (S : ClosedSubmodule ℂ (cuspHilbert μ))
+set_option maxHeartbeats 1300000 in
+/-- Each nonzero closed invariant cusp summand of a continuous fixed
+split-center-character representation contains a nonzero actual compact-test
+vector represented by a genuine square-integrable cusp function with that
+same character and all intrinsic quotient height moments. -/
+theorem cuspConstituent_exists_rapidVector
+    (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
+    (S : ClosedSubmodule ℂ (cuspHilbert μ))
     (hS : IsClosedInvariant ρ S) (hS₀ : S≠⊥) :
-    ∃ T : RestrictedGLTest n K,∃ x : cuspHilbert μ,x∈S ∧
-      compactCuspTest μ hn T x∈S ∧ compactCuspTest μ hn T x≠0 ∧
-      IsCuspidalAutomorphicFunction
-        (fun g=>quotientConvolution μ T x.val (π (normOneProjection hn g))) ∧
-      HasQuotientHeightMoments μ (fun g=>quotientConvolution μ T x.val (π (normOneProjection hn g))) := by
+    ∃ T : RestrictedGLTest n K,∃ x : cuspHilbert μ,∃ f : squareCuspWithCharacter χ μ,
+      x∈S ∧ compactCuspTest μ hn T x∈S ∧ compactCuspTest μ hn T x≠0 ∧
+      cuspidalPeterssonVector χ μ f=compactCuspTest μ hn T x ∧
+      HasQuotientHeightMoments μ f.val.val.val := by
   obtain ⟨x,hx,hx₀⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
     (show S.toSubmodule≠⊥ from fun he=>hS₀ (ClosedSubmodule.toSubmodule_injective he))
   obtain ⟨T,hT⟩ := compactCuspTest_separates μ hn x hx₀
-  refine ⟨T,x,hx,?_,hT,closedCuspConvolution_cuspidal μ hn T x.val x.property,
-    (GlobalRapidInput.ofClosedCuspConvolution μ hn T x.val x.property).height_moments⟩
+  have hc := closedCuspConvolution_cuspidal μ hn T x.val x.property
+  have hr := integratedCuspTest_mem_range_of_cuspidal μ hn T x.val hc
+  rw [←centralCuspToL2_range_eq hn χ μ hχ] at hr
+  obtain ⟨f,hf⟩ := hr
+  have hfv : cuspidalPeterssonVector χ μ f=compactCuspTest μ hn T x :=
+    Subtype.ext (hf.trans (compactCuspTest_val μ hn T x).symm)
+  have hfAE : descentCusp f.val.val =ᵐ[normOneAutomorphicMeasure n μ]
+      quotientConvolution μ T x.val := by
+    have he := (cuspToL2_ae μ f.val).symm
+    change (cuspToL2 μ f.val)=integratedCuspTest μ T x.val at hf
+    rw [hf] at he
+    exact he.trans (integratedCuspTest_ae μ T x.val)
+  have hfun := Measure.eq_of_ae_eq hfAE (continuous_descentCusp f.val.val)
+    (continuous_quotientConvolution μ T x.val)
+  have hrest (g : G) : f.val.val.val g.val=quotientConvolution μ T x.val (π g) :=
+    (descentCusp_inverseCoset f.val.val g).symm.trans (congrFun hfun (π g))
+  have hM := (GlobalRapidInput.ofClosedCuspConvolution μ hn T x.val x.property).height_moments
+  have hm : HasQuotientHeightMoments μ f.val.val.val := by
+    intro N
+    have h := hM N
+    change IntegrableOn (fun g : G=>‖quotientConvolution μ T x.val (π (normOneProjection hn g.val))‖^2 *
+      quotientGLHeight g.val^N) _ _ at h
+    simp_rw [normOneProjection_normOne] at h
+    simpa only [HasQuotientHeightMoments,hrest] using h
+  refine ⟨T,x,f,hx,?_,hT,hfv,hm⟩
   let P := S.toSubmodule.starProjection
   apply (S.toSubmodule.starProjection_eq_self_iff).mp
   rw [compactCuspTest_apply μ hn T x,←P.integral_comp_comm (integrable_closedCuspTest μ T x)]

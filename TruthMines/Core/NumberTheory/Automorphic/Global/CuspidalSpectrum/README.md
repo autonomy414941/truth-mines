@@ -81,11 +81,14 @@ XII §3, Theorem 6.
   coordinates; there is no abstract test-density hypothesis.
 * `cuspConvolutionBCF` is the bounded operator into genuine bounded
   continuous quotient functions. The finite-measure
-  `boundedContinuous_toL2_summable_sq` and
+  `boundedContinuous_toL2_summable_sq`,
+  `boundedContinuous_toL2_tsum_sq_le` (explicit Hilbert–Schmidt bound), and
   `boundedContinuous_toL2_compact` prove the cited Hilbert–Schmidt
   implication by Hilbert-basis truncation. Thus
   `isCompactOperator_compactCuspTest` and `compactCuspTest_apply`
   give the actual compact integrated norm-one right regular action.
+  `compactCuspTest_val` and `compactCuspTest_ae` expose the exact Petersson
+  class and continuous representative.
 * `exists_restrictedTest_approx_action` and
   `exists_compactCuspTest_approx` prove the actual approximate identity
   estimate using positive integral normalization, including separation
@@ -97,25 +100,28 @@ XII §3, Theorem 6.
   function range, and normalized convolutions approximate every
   original L² vector. No unproved equivalence of cusp conditions is
   used in the spectral theorem.
-* `discreteCuspidalSpectrum` gives the actual fixed split-center-character
-  full adelic representation as a countable Hilbert sum of genuine
+* `discreteCuspidalSpectrum` gives the actual full adelic representation
+  with prescribed continuous split-center character as a countable Hilbert sum of genuine
   nonzero minimal invariant closed subspaces, with finite multiplicity
   of each unitary equivalence class. The general
   `discreteHilbertSum_of_compact_bicommutant` argument uses finite
   eigenspaces of a positive compact operator, the descending-chain
   intersection argument, and a maximal orthogonal family. The
   finite-multiplicity proof transports a nonzero eigenvector through
-  actual unitary intertwiners to one finite-dimensional eigenspace.
+  actual unitary intertwiners to one finite-dimensional eigenspace. The
+  unitary equivalence predicate requires invariance of both subspaces and agrees with actual restricted-action
+  unitary intertwiners.
   Countability comes from the separability of genuine quotient L².
 * `cuspConstituent_cyclic` and
-  `cuspConstituent_eventuallySatake` connect the actual irreducible
-  constituents to the canonical unramified Satake theorem at almost
-  all finite places.
+  `cuspConstituent_cofiniteReciprocalParameter` connect the actual irreducible
+  constituents to the canonical unramified Satake theorem and its
+  reciprocal on the genuine Hilbert contragredient at almost all finite places.
 * `cuspConstituent_exists_rapidVector` supplies a nonzero integrated
   test vector in every nonzero invariant closed summand, with a
-  genuine continuous cuspidal representative and all quotient
-  height moments. This is an actual input to the global
-  Rankin–Selberg pairing, not a separately stipulated moment bound.
+  genuine square-integrable cusp representative transforming by the
+  prescribed continuous split-central character, equality to its actual
+  Petersson vector, and all quotient height moments. This is an actual
+  input to the global Rankin–Selberg pairing, not a separately stipulated moment bound.
 
 The convolution characterization above uses smooth restricted norm-one
 tests and the norm-one realization of the original closed cusp space.
@@ -123,7 +129,8 @@ A full adelic compact test involves positive split-center averaging,
 not mere restriction. We have not yet identified arbitrary such full
 test averages with this restricted-test interface, nor claimed the
 full-group version of the test characterization or compactness for
-every arbitrary full adelic compact test. The countable irreducible
+every arbitrary full adelic compact test, nor an unsmoothed a.e.
+constant-term characterization. The countable irreducible
 decomposition and finite multiplicity are proved for the genuine
 fixed split-center-character representation itself.
 

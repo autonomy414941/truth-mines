@@ -51,7 +51,7 @@ def cuspConvolutionBCF (hn : 0<n) (T : RestrictedGLTest n K) :
   exact L.mkContinuous B fun x=> (BoundedContinuousFunction.norm_le (show 0≤B*‖x‖ by positivity)).mpr
     (hbd x)
 
-private theorem cuspConvolutionBCF_apply (hn : 0<n) (T : RestrictedGLTest n K)
+theorem cuspConvolutionBCF_apply (hn : 0<n) (T : RestrictedGLTest n K)
     (x : cuspHilbert μ) (q : Q) :
     cuspConvolutionBCF μ hn T x q = quotientConvolution μ T x.val q := rfl
 
@@ -88,6 +88,25 @@ private theorem cuspConvolution_toLp_eq (hn : 0<n) (T : RestrictedGLTest n K)
   rw [hq,cuspConvolutionBCF_apply]
   exact hq'.symm
 
+/-- The compact test operator is the actual integrated Petersson class. -/
+theorem compactCuspTest_val (hn : 0<n) (T : RestrictedGLTest n K) (x : cuspHilbert μ) :
+    (compactCuspTest μ hn T x).val=integratedCuspTest μ T x.val := by
+  let S := (cuspHilbert μ).toSubmodule
+  let F := (BoundedContinuousFunction.toLp 2 ν ℂ) (cuspConvolutionBCF μ hn T x)
+  have hF : F=integratedCuspTest μ T x.val := cuspConvolution_toLp_eq μ hn T x
+  have hmem : F∈S := hF.symm ▸ integratedCuspTest_mem_cuspHilbert μ T x.val x.property
+  calc
+    _ = S.starProjection F := rfl
+    _ = F := S.starProjection_eq_self_iff.mpr hmem
+    _ = _ := hF
+
+/-- The continuous scalar convolution is an actual representative of
+the vector returned by compact integrated cusp smoothing. -/
+theorem compactCuspTest_ae (hn : 0<n) (T : RestrictedGLTest n K) (x : cuspHilbert μ) :
+    (compactCuspTest μ hn T x).val =ᵐ[ν] quotientConvolution μ T x.val := by
+  rw [compactCuspTest_val μ hn T x]
+  exact integratedCuspTest_ae μ T x.val
+
 theorem integrable_closedCuspTest (T : RestrictedGLTest n K)
     (x : cuspHilbert μ) :
     Integrable (fun g : G=>T.eval g.val • cuspNormOneAction μ g x) μ :=
@@ -103,11 +122,7 @@ theorem compactCuspTest_apply (hn : 0<n) (T : RestrictedGLTest n K)
   apply Subtype.ext
   let S := (cuspHilbert μ).toSubmodule
   let : CompleteSpace S := (cuspHilbert μ).isClosed.completeSpace_coe
-  let F := (BoundedContinuousFunction.toLp 2 ν ℂ) (cuspConvolutionBCF μ hn T x)
   have hI := integrable_closedCuspTest μ T x
-  have hF : F=integratedCuspTest μ T x.val := cuspConvolution_toLp_eq μ hn T x
-  have hmem : F∈S := hF.symm ▸ integratedCuspTest_mem_cuspHilbert μ T x.val x.property
-  have hp : S.starProjection F=F := S.starProjection_eq_self_iff.mpr hmem
   have hsub : S.subtypeL (∫ g : G,T.eval g.val • cuspNormOneAction μ g x ∂μ) =
       ∫ g : G,T.eval g.val • normOneRightRegular μ g x.val ∂μ := by
     rw [←S.subtypeL.integral_comp_comm hI]
@@ -116,9 +131,7 @@ theorem compactCuspTest_apply (hn : 0<n) (T : RestrictedGLTest n K)
     rw [map_smul]
     exact congrArg (T.eval g.val • ·) (cuspNormOneAction_val μ g x)
   calc
-    (compactCuspTest μ hn T x).val = S.starProjection F := rfl
-    _ = F := hp
-    _ = integratedCuspTest μ T x.val := hF
+    (compactCuspTest μ hn T x).val = integratedCuspTest μ T x.val := compactCuspTest_val μ hn T x
     _ = S.subtypeL (∫ g : G,T.eval g.val • cuspNormOneAction μ g x ∂μ) := hsub.symm
 
 set_option maxHeartbeats 900000 in

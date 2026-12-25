@@ -129,12 +129,9 @@ private theorem eval_sum_sq_bound (A : E →L[ℂ] (X →ᵇ ℂ)) (b : HilbertB
   simp_rw [he]
   exact h.trans (pow_le_pow_left₀ (norm_nonneg _) hz 2)
 
-/-- Goldfeld--Jacquet, Lemma 7.2. Every bounded operator into bounded continuous
-functions on a finite Borel measure space gives square-summable images of
-every Hilbert basis under the actual inclusion into L². -/
-theorem boundedContinuous_toL2_summable_sq
-    (A : E →L[ℂ] (X →ᵇ ℂ)) (b : HilbertBasis ι ℂ E) :
-    Summable fun i=>‖(BoundedContinuousFunction.toLp 2 ν ℂ) (A (b i))‖^2 := by
+private theorem boundedContinuous_toL2_sum_sq_le
+    (A : E →L[ℂ] (X →ᵇ ℂ)) (b : HilbertBasis ι ℂ E) (s : Finset ι) :
+    (∑ i∈s,‖(BoundedContinuousFunction.toLp 2 ν ℂ) (A (b i))‖^2)≤ν.real univ*‖A‖^2 := by
   let T := (BoundedContinuousFunction.toLp 2 ν ℂ).comp A
   have he (i : ι) : ‖T (b i)‖^2=∫ q,‖A (b i) q‖^2 ∂ν := by
     let y := T (b i)
@@ -144,8 +141,6 @@ theorem boundedContinuous_toL2_summable_sq
     filter_upwards [BoundedContinuousFunction.coeFn_toLp 2 ν ℂ (A (b i))] with q hq
     change y q=A (b i) q at hq
     rw [hq,inner_self_eq_norm_sq_to_K,←RCLike.ofReal_pow,RCLike.ofReal_re]
-  apply summable_of_sum_le (c:=ν.real univ*‖A‖^2) (fun _=>sq_nonneg _)
-  intro s
   change (∑ i∈s,‖T (b i)‖^2)≤ν.real univ*‖A‖^2
   simp_rw [he]
   have hi (i : ι) : Integrable (fun q=>‖A (b i) q‖^2) ν := by
@@ -161,6 +156,21 @@ theorem boundedContinuous_toL2_summable_sq
       (integrable_finsetSum s fun i _=>hi i)
       (integrable_const _) (Eventually.of_forall (eval_sum_sq_bound A b s))
     _ = _ := by simp [Measure.real]
+
+/-- Goldfeld--Jacquet, Lemma 7.2. Every bounded operator into bounded continuous
+functions on a finite Borel measure space gives square-summable images of
+every Hilbert basis under the actual inclusion into L². -/
+theorem boundedContinuous_toL2_summable_sq
+    (A : E →L[ℂ] (X →ᵇ ℂ)) (b : HilbertBasis ι ℂ E) :
+    Summable fun i=>‖(BoundedContinuousFunction.toLp 2 ν ℂ) (A (b i))‖^2 :=
+  summable_of_sum_le (c:=ν.real univ*‖A‖^2) (fun _=>sq_nonneg _)
+    (boundedContinuous_toL2_sum_sq_le ν A b)
+
+/-- Quantitative Hilbert--Schmidt bound for the actual included operator. -/
+theorem boundedContinuous_toL2_tsum_sq_le
+    (A : E →L[ℂ] (X →ᵇ ℂ)) (b : HilbertBasis ι ℂ E) :
+    (∑' i,‖(BoundedContinuousFunction.toLp 2 ν ℂ) (A (b i))‖^2)≤ν.real univ*‖A‖^2 :=
+  Real.tsum_le_of_sum_le (fun _=>sq_nonneg _) (boundedContinuous_toL2_sum_sq_le ν A b)
 
 /-- The actual bounded-continuous inclusion of this Hilbert operator into
 L² is compact. No finite-dimensional hypothesis on the input is needed. -/
