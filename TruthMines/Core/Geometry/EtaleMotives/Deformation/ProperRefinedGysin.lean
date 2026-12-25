@@ -24,7 +24,7 @@ private theorem properComp {A B C : Scheme.{u}}
   subst a
   exact properChowPush_comp i j c p
 
-private theorem properSquare {A B C D : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
+theorem properSquare {A B C D : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
     [AlgebraicGeometry.IsNoetherian B] [AlgebraicGeometry.IsNoetherian C] [AlgebraicGeometry.IsNoetherian D]
     (i : A ⟶ B) (j : B ⟶ D) (l : A ⟶ C) (m : C ⟶ D)
     [IsProper i] [IsProper j] [IsProper l] [IsProper m] (sq : i ≫ j = l ≫ m)
