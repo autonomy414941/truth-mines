@@ -36,17 +36,17 @@ the Dedekind zeta function of `F` from the adapted upstream theorem
 
 ## Proof Architecture
 
-1. **Exact Adelic Functional-Equation Multiplier (`discFactor_le_natAbs_discr`, `Z_standard_neg_one`)**:
+1. **Exact Adelic Functional-Equation Multiplier (`discFactor_le_natAbs_discr`, `norm_Z_standard_boundary_le`)**:
    Evaluates the local Fourier transform `Thesis.hat ((1 : Hecke F).standard)` at all real, complex,
    and finite places of `F`, relates the local dual-ball volume factor `localDiscFactor w` to
    `differentIdeal ℤ (𝓞 F)` via `(integralBasis F).traceDual` and `NumberField.absNorm_differentIdeal`,
    and deduces `‖Z_F (-1 + y * I)‖ ≤ ((NumberField.discr F).natAbs : ℝ) ^ (3 / 2 : ℝ) * Z_F 2`.
-2. **Uniform Strip Convexity Bound (`norm_poleRemovedZeta_le_of_strip`)**:
+2. **Uniform Strip Convexity Bound (`exists_poleRemovedZeta_strip_growth_const`)**:
    Combines a three-height rectangle maximum-modulus bound on `raw (thetaStar std) 1 a₀` with
    Hadamard's three-lines theorem (`Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip'`)
    on `[-1, 2]` and Deligne's reflection formula (`Complex.Gammaℝ_one_sub_mul_Gammaℝ_one_add`) to
    bound the entire pole-removed Dedekind zeta continuation `g_F` across `1 / 2 < s.re ≤ 4`.
-3. **Borel–Carathéodory Log-Derivative Bound (`norm_logDeriv_poleRemovedZeta_le`)**:
+3. **Borel–Carathéodory Log-Derivative Bound (`exists_logDeriv_poleRemovedZeta_bound`)**:
    Uses `dedekindZeta_criticalLine F` to guarantee `g_F s ≠ 0` on `{s : ℂ | 1 / 2 < s.re}`, constructs
    a holomorphic branch of `log (g_F (c + ·) / g_F c)` on `Metric.ball 0 (3 / 2 - δ / 2)` via
    `DifferentiableOn.isExactOn_ball`, and applies `Complex.borelCaratheodory_zero` together with

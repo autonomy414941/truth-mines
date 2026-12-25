@@ -49,20 +49,6 @@ open TruthMines.Core.NumberTheory.ExplicitPrimeBounds
 
 /-! ## Section 4A: Lagrange Four-Range Dichotomy and Unramifiedness by Discriminant Non-Divisibility -/
 
-/-- If a rational prime `p` does not divide `(NumberField.discr F).natAbs`, every place
-`v ∈ pPlaces F p` is unramified (`v.e = 1`). -/
-lemma ramificationIdx_eq_one_of_not_dvd_natAbs_discr
-    {F : Type*} [Field F] [NumberField F] {p : ℕ} (hp : p.Prime)
-    (hnd : ¬ p ∣ (NumberField.discr F).natAbs) {v : FinPlace F} (hv : v ∈ pPlaces F p) :
-    v.e = 1 := by
-  have hnd_int : ¬ (p : ℤ) ∣ NumberField.discr F := by
-    rw [Int.natCast_dvd]
-    exact hnd
-  have hun := (NumberField.not_dvd_discr_iff_isUnramifiedIn F (𝓞 F)
-    (Nat.prime_iff_prime_int.mp hp)).mp hnd_int
-  have hvp : v.resPrime.val = p := mem_pPlaces.mp hv
-  exact hun.ramificationIdx_eq_one ⟨by rw [v.under_int, hvp]⟩
-
 /-- **Lagrange Four-Range Dichotomy (`nonSurjective_ones_dichotomy`)**:
 for any number field `K`, rational prime `p : Nat.Primes`, degree-one prime ideal `𝔭 ∈ ones K p`,
 and cutoff `Y₂ : ℕ`, if `¬ IsUnitSurjectivePrime K 𝔭`, then either `failsAtPrime K 𝔭 ℓ` holds for
@@ -165,62 +151,13 @@ lemma abstract_kummerStep_place_mem_ones
     rwa [hcard_base] at h
   rcases hfail with ⟨_, hℓ_dvd_𝔭, hpow_all⟩
   rw [h𝔭_res] at hℓ_dvd_𝔭 hpow_all
-  have hp_ge2 : 2 ≤ p.val := p.prop.two_le
-  have hmul_div : ℓ * ((p.val - 1) / ℓ) = p.val - 1 := Nat.mul_div_cancel' hℓ_dvd_𝔭
-  have hp_eq : (p.val - 1) + 1 = p.val := by omega
-  -- Helper showing `σ` fixes any `θ : 𝓞 H` with `θ ^ ℓ = (u : 𝓞 H)` for `u : (𝓞 H)ˣ` fixed by `σ`
-  -- and `(u : 𝓞 H) ^ ((p - 1) / ℓ) - 1 ∈ w.asIdeal`
+  have hℓ_dvd_w : ℓ ∣ (w.resPrime.val - 1) := by rwa [hw_res]
   have hfix_root :
       ∀ (u : (𝓞 H)ˣ), σ • (u : 𝓞 H) = (u : 𝓞 H) →
         (u : 𝓞 H) ^ ((p.val - 1) / ℓ) - 1 ∈ w.asIdeal →
-        ∀ (θ : 𝓞 H), θ ^ ℓ = (u : 𝓞 H) → σ • θ = θ := by
-    intro u hu_fix hu_congr θ hθ
-    have hθ_p1 : θ ^ (p.val - 1) - 1 ∈ w.asIdeal := by
-      have hpow_eq : θ ^ (p.val - 1) = (u : 𝓞 H) ^ ((p.val - 1) / ℓ) := by
-        conv_lhs => rw [← hmul_div, pow_mul, hθ]
-      rwa [hpow_eq]
-    have hθ_p : θ ^ p.val - θ ∈ w.asIdeal := by
-      have hfac : θ ^ p.val - θ = θ * (θ ^ (p.val - 1) - 1) := by
-        conv_lhs => rw [← hp_eq, pow_succ']
-        ring
-      rw [hfac]; exact w.asIdeal.mul_mem_left θ hθ_p1
-    have hσ_sub : σ • θ - θ ∈ w.asIdeal := by
-      have hsum := w.asIdeal.add_mem (hσ_frob θ) hθ_p
-      have hEq : (σ • θ - θ ^ p.val) + (θ ^ p.val - θ) = σ • θ - θ := by ring
-      rwa [hEq] at hsum
-    let θ_inv : 𝓞 H := θ ^ (ℓ - 1) * ((u⁻¹ : (𝓞 H)ˣ) : 𝓞 H)
-    have hθ_mul_inv : θ * θ_inv = 1 := by
-      dsimp [θ_inv]; rw [← mul_assoc]
-      have hpow_ell : θ * θ ^ (ℓ - 1) = θ ^ ℓ := by
-        have hℓ1 : 1 + (ℓ - 1) = ℓ := by have := hℓ.one_le; omega
-        conv_rhs => rw [← hℓ1, pow_add, pow_one]
-      rw [hpow_ell, hθ]; exact Units.mul_inv u
-    let z : 𝓞 H := (σ • θ) * θ_inv
-    have hz_sub : z - 1 ∈ w.asIdeal := by
-      have hfac : z - 1 = (σ • θ - θ) * θ_inv := by dsimp [z]; rw [sub_mul, hθ_mul_inv]
-      rw [hfac]; exact w.asIdeal.mul_mem_right θ_inv hσ_sub
-    have hz_pow : z ^ ℓ = 1 := by
-      dsimp [z, θ_inv]; rw [mul_pow, mul_pow]
-      have hsmul_pow : (σ • θ) ^ ℓ = (u : 𝓞 H) := by
-        have hhom : ((σ • θ) ^ ℓ : 𝓞 H) = σ • (θ ^ ℓ) := by
-          apply Subtype.ext; change (σ (θ : H)) ^ ℓ = σ (((θ ^ ℓ : 𝓞 H) : H)); rw [← map_pow]; rfl
-        rw [hhom, hθ, hu_fix]
-      have hinv_pow : (θ ^ (ℓ - 1)) ^ ℓ * (((u⁻¹ : (𝓞 H)ˣ) : 𝓞 H) ^ ℓ) = ((u⁻¹ : (𝓞 H)ˣ) : 𝓞 H) := by
-        rw [← pow_mul, mul_comm (ℓ - 1) ℓ, pow_mul, hθ]
-        have hcancel : (u : 𝓞 H) * ((u⁻¹ : (𝓞 H)ˣ) : 𝓞 H) = 1 := Units.mul_inv u
-        have hℓ_split : ℓ = (ℓ - 1) + 1 := by have := hℓ.one_le; omega
-        conv_lhs => rw [show (((u⁻¹ : (𝓞 H)ˣ) : 𝓞 H) ^ ℓ) =
-          (((u⁻¹ : (𝓞 H)ˣ) : 𝓞 H) ^ (ℓ - 1)) * ((u⁻¹ : (𝓞 H)ˣ) : 𝓞 H) by
-            conv_lhs => rw [hℓ_split, pow_add, pow_one]]
-        rw [← mul_assoc, ← mul_pow, hcancel, one_pow, one_mul]
-      rw [hsmul_pow, hinv_pow]; exact Units.mul_inv u
-    have hz1 : z = 1 := eq_one_of_pow_prime_eq_one_of_sub_one_mem hℓ hw_ne_ℓ hz_pow hz_sub
-    calc
-      σ • θ = (σ • θ) * 1 := (mul_one _).symm
-      _ = (σ • θ) * (θ_inv * θ) := by rw [mul_comm θ_inv θ, hθ_mul_inv]
-      _ = z * θ := (mul_assoc _ _ _).symm
-      _ = 1 * θ := by rw [hz1]
-      _ = θ := one_mul _
+        ∀ (θ : 𝓞 H), θ ^ ℓ = (u : 𝓞 H) → σ • θ = θ := fun u hu_fix hu_congr θ hθ =>
+    frob_fixes_nth_root_of_unit_pow_congr σ hℓ hw_ne_ℓ hℓ_dvd_w u hu_fix
+      (by rwa [hw_res]) θ hθ (by rw [hw_res]; exact hσ_frob θ)
   -- Apply `hfix_root` to `ζ` (`u = 1`) and `α` (`u = map ε`)
   let θ_ζ : 𝓞 H := ⟨ζ, IsIntegral.of_pow hℓ.pos (hζ.symm ▸ isIntegral_one)⟩
   have hσ_ζ : σ ζ = ζ := by
@@ -1420,27 +1357,9 @@ lemma range4_small_range_upper_bound
 /-- Finiteness of `unitSurjectivePrimesUpTo K x` for every algebraic number field `K` and `x : ℝ`. -/
 lemma finite_unitSurjectivePrimesUpTo
     (K : Type*) [Field K] [NumberField K] (x : ℝ) :
-    (unitSurjectivePrimesUpTo K x).Finite := by
-  by_cases hx : 0 ≤ x
-  · let U : Finset (FinPlace K) := (Finset.Icc 1 ⌊x⌋₊).biUnion (fun p => pPlaces K p)
-    refine U.finite_toSet.subset ?_
-    intro 𝔭 h𝔭
-    have hnorm_le : (Ideal.absNorm 𝔭.asIdeal : ℝ) ≤ x := h𝔭.2
-    have hp_le_norm : (𝔭 : FinPlace K).resPrime.val ≤ Ideal.absNorm 𝔭.asIdeal := by
-      rw [FinPlace.absNorm_eq]
-      conv_lhs => rw [← pow_one (𝔭 : FinPlace K).resPrime.val]
-      exact Nat.pow_le_pow_right (𝔭 : FinPlace K).resPrime.prop.pos (𝔭 : FinPlace K).f_pos
-    have hp_le_fl : (𝔭 : FinPlace K).resPrime.val ≤ ⌊x⌋₊ :=
-      (Nat.le_floor_iff hx).mpr ((Nat.cast_le.mpr hp_le_norm).trans hnorm_le)
-    rw [Finset.mem_coe]
-    exact Finset.mem_biUnion.mpr
-      ⟨(𝔭 : FinPlace K).resPrime.val,
-       Finset.mem_Icc.mpr ⟨(𝔭 : FinPlace K).resPrime.prop.one_le, hp_le_fl⟩,
-       mem_pPlaces.mpr rfl⟩
-  · refine Set.finite_empty.subset ?_
-    intro 𝔭 h𝔭
-    have hnn : (0 : ℝ) ≤ (Ideal.absNorm 𝔭.asIdeal : ℝ) := Nat.cast_nonneg _
-    exact False.elim ((not_le.mp hx).not_ge (hnn.trans h𝔭.2))
+    (unitSurjectivePrimesUpTo K x).Finite :=
+  (Ring.HasFiniteQuotients.finite_absNorm_heightOneSpectrum_le (S := 𝓞 K) ⌊x⌋₊).subset
+    fun _ h𝔭 => Nat.le_floor h𝔭.2
 
 /-- Four-range quantitative Artin primitive-root density lower bound on an embedded subfield
 `K₀ : IntermediateField ℚ ℂ` with `Infinite (𝓞 K₀)ˣ`. -/

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
@@ -167,33 +168,10 @@ multiplicative order (`∀ m ≥ 1, u ^ m ≠ 1`). -/
 private lemma exists_infinite_order_unit (K : Type*) [Field K] [NumberField K]
     [Infinite (𝓞 K)ˣ] :
     ∃ u : (𝓞 K)ˣ, ∀ m : ℕ, 1 ≤ m → u ^ m ≠ 1 := by
-  let B_set : Set (𝓞 K)ˣ := {u : (𝓞 K)ˣ | ∀ φ : (K →+* ℂ), ‖φ (u : K)‖ ≤ 1}
-  have hB_fin : B_set.Finite := by
-    let S_K : Set K := {z : K | IsIntegral ℤ z ∧ ∀ φ : (K →+* ℂ), ‖φ z‖ ≤ 1}
-    have hSK_fin : S_K.Finite := NumberField.Embeddings.finite_of_norm_le K ℂ 1
-    let toK : (𝓞 K)ˣ → K := fun u => ((u : 𝓞 K) : K)
-    have htoK_inj : Function.Injective toK := fun u₁ u₂ h =>
-      Units.ext (RingOfIntegers.coe_injective h)
-    refine Set.Finite.of_finite_image (hSK_fin.subset ?_) htoK_inj.injOn
-    rintro _ ⟨u, hu, rfl⟩
-    exact ⟨(u : 𝓞 K).2, hu⟩
-  have hcompl_inf : (Set.univ \ B_set).Infinite := Set.infinite_univ.sdiff hB_fin
-  obtain ⟨u, -, hu_not⟩ := hcompl_inf.nonempty
-  have hex_φ : ∃ φ : (K →+* ℂ), 1 < ‖φ (u : K)‖ := by
-    by_contra hall
-    push Not at hall
-    exact hu_not hall
-  obtain ⟨φ, hφ_gt1⟩ := hex_φ
-  refine ⟨u, fun m hm hpow => ?_⟩
-  have hnorm_pow : ‖φ (((u ^ m : (𝓞 K)ˣ) : 𝓞 K) : K)‖ = ‖φ (u : K)‖ ^ m := by
-    have hcoe : (((u ^ m : (𝓞 K)ˣ) : 𝓞 K) : K) = (u : K) ^ m := by
-      simp [RingOfIntegers.coe_eq_algebraMap]
-    rw [hcoe, map_pow, norm_pow]
-  have hgt1 : 1 < ‖φ (u : K)‖ ^ m := one_lt_pow₀ hφ_gt1 (by omega)
-  rw [← hnorm_pow, hpow] at hgt1
-  have hone : (((1 : (𝓞 K)ˣ) : 𝓞 K) : K) = 1 := rfl
-  rw [hone, map_one, norm_one] at hgt1
-  exact lt_irrefl _ hgt1
+  have htor_fin : (NumberField.Units.torsion K : Set (𝓞 K)ˣ).Finite :=
+    Set.finite_coe_iff.mp (inferInstance : Finite (NumberField.Units.torsion K))
+  obtain ⟨u, -, hu⟩ := (Set.infinite_univ.sdiff htor_fin).nonempty
+  exact ⟨u, fun m hm hpow => hu (isOfFinOrder_iff_pow_eq_one.mpr ⟨m, hm, hpow⟩)⟩
 
 /-- Helper: if an ideal `I` is contained in every prime ideal `𝔭` of a `Finset` `S`, then `I` is
 contained in their product `∏ 𝔭 ∈ S, 𝔭.asIdeal`. -/
@@ -201,51 +179,10 @@ private lemma ideal_le_prod_of_forall_le {R : Type*} [CommRing R] [IsDedekindDom
     {I : Ideal R} (S : Finset (HeightOneSpectrum R))
     (hS : ∀ 𝔭 ∈ S, I ≤ 𝔭.asIdeal) :
     I ≤ ∏ 𝔭 ∈ S, 𝔭.asIdeal := by
-  induction S using Finset.induction_on with
-  | empty => simp
-  | @insert 𝔭₀ S' h𝔭₀ ih =>
-    rw [Finset.prod_insert h𝔭₀]
-    have hI₀ : I ≤ 𝔭₀.asIdeal := hS 𝔭₀ (Finset.mem_insert_self _ _)
-    have hIS : I ≤ ∏ 𝔭 ∈ S', 𝔭.asIdeal :=
-      ih (fun 𝔭 h𝔭 => hS 𝔭 (Finset.mem_insert_of_mem h𝔭))
-    set J : Ideal R := ∏ 𝔭 ∈ S', 𝔭.asIdeal
-    have hnot_le : ¬ (J ≤ 𝔭₀.asIdeal) := by
-      intro hJ_le
-      have hex_le : ∀ T : Finset (HeightOneSpectrum R),
-          (∏ 𝔭 ∈ T, 𝔭.asIdeal) ≤ 𝔭₀.asIdeal → ∃ 𝔭 ∈ T, 𝔭.asIdeal ≤ 𝔭₀.asIdeal := by
-        intro T
-        induction T using Finset.induction_on with
-        | empty =>
-          intro h1
-          simp only [Finset.prod_empty, Ideal.one_eq_top] at h1
-          exact False.elim (𝔭₀.isPrime.ne_top (top_unique h1))
-        | @insert q T' hq ihT =>
-          rw [Finset.prod_insert hq]
-          intro hmul
-          rcases 𝔭₀.isPrime.mul_le.mp hmul with hq_le | hT_le
-          · exact ⟨q, Finset.mem_insert_self _ _, hq_le⟩
-          · obtain ⟨q', hq'T, hq'_le⟩ := ihT hT_le
-            exact ⟨q', Finset.mem_insert_of_mem hq'T, hq'_le⟩
-      obtain ⟨𝔭, h𝔭_mem, h𝔭_le⟩ := hex_le S' hJ_le
-      have heq : 𝔭.asIdeal = 𝔭₀.asIdeal :=
-        𝔭.isMaximal.eq_of_le 𝔭₀.isPrime.ne_top h𝔭_le
-      exact h𝔭₀ (HeightOneSpectrum.ext heq ▸ h𝔭_mem)
-    have hsup_top : 𝔭₀.asIdeal ⊔ J = ⊤ := by
-      by_contra hne_top
-      have heq := 𝔭₀.isMaximal.eq_of_le hne_top le_sup_left
-      exact hnot_le (le_sup_right.trans heq.symm.le)
-    have h1_mem : (1 : R) ∈ 𝔭₀.asIdeal ⊔ J := by rw [hsup_top]; trivial
-    rcases Submodule.mem_sup.mp h1_mem with ⟨a, ha, b, hb, hab⟩
-    intro x hx
-    have hx_eq : x = a * x + x * b := by
-      calc
-        x = 1 * x := (one_mul x).symm
-        _ = (a + b) * x := by rw [hab]
-        _ = a * x + x * b := by ring
-    rw [hx_eq]
-    exact (𝔭₀.asIdeal * J).add_mem
-      (Ideal.mul_mem_mul ha (hIS hx))
-      (Ideal.mul_mem_mul (hI₀ hx) hb)
+  have h := HeightOneSpectrum.inf_pow_eq_prod S (fun _ => 1) id (fun _ _ _ _ hne => hne)
+  simp only [id_eq, pow_one] at h
+  rw [← h]
+  exact Finset.le_inf hS
 
 /-- **Gupta–Murty `t = 1` Small-Image Bound**:
 for any number field `K` with `Infinite (𝓞 K)ˣ`, there exists `C_GM ≥ 1` such that for every

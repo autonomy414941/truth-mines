@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.Cyclotomic.PrimitiveRoots
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.NumberTheory.NumberField.Discriminant.Different
+public import Mathlib.NumberTheory.NumberField.Ideal.Basic
 public import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
 public import Mathlib.RingTheory.DedekindDomain.Different
 public import Mathlib.RingTheory.RootsOfUnity.Complex
@@ -234,38 +235,22 @@ lemma exists_max_two_pow_primitiveRoot (K : Type*) [Field K] [NumberField K] :
       IsPrimitiveRoot (η : K) (2 ^ a₂) ∧
       (∀ z : K, ¬ IsPrimitiveRoot z (2 ^ (a₂ + 1))) ∧
       (∀ b : K, b ^ 2 ≠ (η : K)) := by
-  -- Every `2^a`-th root of unity in `K` lies in the finite set `S_K` of norm-1 algebraic integers
-  let S_K : Set K := {z : K | IsIntegral ℤ z ∧ ∀ φ : (K →+* ℂ), ‖φ z‖ ≤ 1}
-  have hSK_fin : S_K.Finite := NumberField.Embeddings.finite_of_norm_le K ℂ 1
-  have hprim_bound : ∀ a : ℕ, (∃ z : K, IsPrimitiveRoot z (2 ^ a)) → a ≤ hSK_fin.toFinset.card := by
+  -- Every `2^a`-th root of unity in `K` lies in `NumberField.Units.torsion K`
+  have hprim_bound : ∀ a : ℕ, (∃ z : K, IsPrimitiveRoot z (2 ^ a)) →
+      a ≤ NumberField.Units.torsionOrder K := by
     intro a ⟨z, hz⟩
     have hpow_pos : 0 < 2 ^ a := pow_pos zero_lt_two a
-    let f : Fin (2 ^ a) → K := fun j => z ^ (j : ℕ)
-    have hf_mem : ∀ j : Fin (2 ^ a), f j ∈ hSK_fin.toFinset := by
-      intro j
-      rw [Set.Finite.mem_toFinset]
-      have hz_pow1 : (f j) ^ (2 ^ a) = 1 := by
-        dsimp [f]
-        rw [← pow_mul, mul_comm, pow_mul, hz.pow_eq_one, one_pow]
-      refine ⟨IsIntegral.of_pow hpow_pos (hz_pow1 ▸ isIntegral_one), fun φ => ?_⟩
-      have hn : ‖φ (f j)‖ ^ (2 ^ a) = 1 := by
-        rw [← norm_pow, ← map_pow, hz_pow1, map_one, norm_one]
-      by_contra hgt
-      push Not at hgt
-      have : 1 < ‖φ (f j)‖ ^ (2 ^ a) := one_lt_pow₀ hgt hpow_pos.ne'
-      linarith
-    have hf_inj : Function.Injective f := by
-      intro i j hij
-      ext
-      exact hz.pow_inj i.2 j.2 hij
-    have hcard : 2 ^ a ≤ hSK_fin.toFinset.card := by
-      have hsub : (Finset.univ.image f) ⊆ hSK_fin.toFinset := by
-        intro y hy
-        rcases Finset.mem_image.mp hy with ⟨j, -, rfl⟩
-        exact hf_mem j
-      simpa [Finset.card_image_of_injective _ hf_inj] using Finset.card_le_card hsub
-    exact (Nat.lt_two_pow_self (n := a)).le.trans hcard
-  let M : ℕ := hSK_fin.toFinset.card + 1
+    let zO : 𝓞 K := ⟨z, IsIntegral.of_pow hpow_pos (hz.pow_eq_one ▸ isIntegral_one)⟩
+    have hzO_pow : zO ^ (2 ^ a) = 1 := Subtype.ext hz.pow_eq_one
+    let u : (𝓞 K)ˣ := (rootsOfUnity.mkOfPowEq zO hzO_pow : (𝓞 K)ˣ)
+    have hu_tor : u ∈ NumberField.Units.torsion K :=
+      isOfFinOrder_iff_pow_eq_one.mpr ⟨2 ^ a, hpow_pos, Units.ext hzO_pow⟩
+    have hpow_t : z ^ NumberField.Units.torsionOrder K = 1 :=
+      congrArg (fun x : (𝓞 K)ˣ => ((x : 𝓞 K) : K))
+        (NumberField.Units.pow_torsionOrder_eq_one K hu_tor)
+    exact (Nat.lt_two_pow_self (n := a)).le.trans
+      (Nat.le_of_dvd (NumberField.Units.torsionOrder_pos K) (hz.dvd_of_pow_eq_one _ hpow_t))
+  let M : ℕ := NumberField.Units.torsionOrder K + 1
   let good : Finset ℕ := (Finset.Icc 1 M).filter (fun a => ∃ z : K, IsPrimitiveRoot z (2 ^ a))
   have h1_mem : 1 ∈ good := by
     rw [Finset.mem_filter, Finset.mem_Icc]
@@ -278,7 +263,7 @@ lemma exists_max_two_pow_primitiveRoot (K : Type*) [Field K] [NumberField K] :
   obtain ⟨z₀, hz₀⟩ := (Finset.mem_filter.mp ha₂_mem).2
   have hno_succ : ∀ z : K, ¬ IsPrimitiveRoot z (2 ^ (a₂ + 1)) := by
     intro z hz
-    have hle : a₂ + 1 ≤ hSK_fin.toFinset.card := hprim_bound (a₂ + 1) ⟨z, hz⟩
+    have hle : a₂ + 1 ≤ NumberField.Units.torsionOrder K := hprim_bound (a₂ + 1) ⟨z, hz⟩
     have hmem : a₂ + 1 ∈ good :=
       Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by dsimp [M]; omega⟩, ⟨z, hz⟩⟩
     have hmax : a₂ + 1 ≤ a₂ := Finset.le_max' good (a₂ + 1) hmem
@@ -323,7 +308,7 @@ lemma exists_max_two_pow_primitiveRoot (K : Type*) [Field K] [NumberField K] :
 for any extension of algebraic number fields `F ⊆ E`, integer `m ≥ 1`, unit `u : (𝓞 F)ˣ`, and
 generator `θ : 𝓞 E` with `θ ^ m = algebraMap (𝓞 F) (𝓞 E) (u : 𝓞 F)` and `F[θ] = ⊤`, we have
 `(m : 𝓞 E) ∈ differentIdeal (𝓞 F) (𝓞 E)`. -/
-lemma natCast_mem_differentIdeal_of_pow_eq_unit
+private lemma natCast_mem_differentIdeal_of_pow_eq_unit
     {F E : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] {m : ℕ} (hm : 1 ≤ m) (u : (𝓞 F)ˣ) (θ : 𝓞 E)
     (hpow : θ ^ m = algebraMap (𝓞 F) (𝓞 E) (u : 𝓞 F))
@@ -365,7 +350,7 @@ lemma natCast_mem_differentIdeal_of_pow_eq_unit
     (aeval_derivative_mem_differentIdeal (𝓞 F) F E θ hgen)
 
 /-- If `(N : 𝓞 E) ∈ differentIdeal ℤ (𝓞 E)`, then `(NumberField.discr E).natAbs ∣ N ^ [E : ℚ]`. -/
-lemma natAbs_discr_dvd_of_natCast_mem_differentIdeal_int
+private lemma natAbs_discr_dvd_of_natCast_mem_differentIdeal_int
     {E : Type*} [Field E] [NumberField E] {N : ℕ}
     (hmem : (N : 𝓞 E) ∈ differentIdeal ℤ (𝓞 E)) :
     (NumberField.discr E).natAbs ∣ N ^ (Module.finrank ℚ E) := by
@@ -381,7 +366,7 @@ lemma natAbs_discr_dvd_of_natCast_mem_differentIdeal_int
 attribute [local instance] FractionRing.liftAlgebra FractionRing.isScalarTower_liftAlgebra in
 /-- Multiplying a relative different element `(m : 𝓞 E)` by an absolute different element
 `(N : 𝓞 F)` puts `((m * N : ℕ) : 𝓞 E)` into `differentIdeal ℤ (𝓞 E)`. -/
-lemma natCast_mul_mem_differentIdeal_int
+private lemma natCast_mul_mem_differentIdeal_int
     {F E : Type*} [Field F] [NumberField F] [Field E] [NumberField E] [Algebra F E]
     {m N : ℕ} (hm : (m : 𝓞 E) ∈ differentIdeal (𝓞 F) (𝓞 E))
     (hN : (N : 𝓞 F) ∈ differentIdeal ℤ (𝓞 F)) :
@@ -394,7 +379,7 @@ lemma natCast_mul_mem_differentIdeal_int
 for any extension of algebraic number fields `F ⊆ E`, integer `m ≥ 1`, unit `u : (𝓞 F)ˣ`, and
 generator `θ : 𝓞 E` with `θ ^ m = algebraMap (𝓞 F) (𝓞 E) (u : 𝓞 F)` and `F[θ] = ⊤`, we have
 `(NumberField.discr E).natAbs ∣ (m * (NumberField.discr F).natAbs) ^ (Module.finrank ℚ E)`. -/
-lemma natAbs_discr_dvd_of_pow_eq_unit
+private lemma natAbs_discr_dvd_of_pow_eq_unit
     {F E : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] {m : ℕ} (hm : 1 ≤ m) (u : (𝓞 F)ˣ) (θ : 𝓞 E)
     (hpow : θ ^ m = algebraMap (𝓞 F) (𝓞 E) (u : 𝓞 F))
@@ -409,7 +394,7 @@ lemma natAbs_discr_dvd_of_pow_eq_unit
 
 /-- Two-step monogenic radical tower discriminant divisibility on abstract number fields
 (preventing `RingOfIntegers.instAlgebra` from unfolding concrete `IntermediateField` towers). -/
-lemma natAbs_discr_dvd_of_two_step_generators
+private lemma natAbs_discr_dvd_of_two_step_generators
     {K F E : Type*} [Field K] [NumberField K] [Field F] [NumberField F]
     [Field E] [NumberField E] [Algebra K F] [Algebra F E]
     {m₁ m₂ : ℕ} (hm₁ : 1 ≤ m₁) (hm₂ : 1 ≤ m₂)
@@ -468,7 +453,7 @@ lemma isPrimitiveRoot_primRootComplex {n : ℕ} (hn : n ≠ 0) :
     IsPrimitiveRoot (primRootComplex n) n :=
   Complex.isPrimitiveRoot_exp n hn
 
-lemma isIntegral_primRootComplex {n : ℕ} (hn : n ≠ 0) :
+private lemma isIntegral_primRootComplex {n : ℕ} (hn : n ≠ 0) :
     IsIntegral ℤ (primRootComplex n) :=
   IsIntegral.of_pow (Nat.pos_of_ne_zero hn)
     ((isPrimitiveRoot_primRootComplex hn).pow_eq_one ▸ isIntegral_one)
@@ -491,7 +476,7 @@ scoped instance instFiniteDimensionalRatCyclotomic (n : ℕ) [NeZero n] :
   IsCyclotomicExtension.finiteDimensional {n} ℚ (ratCyclotomicField n)
 
 /-- Degree, Galois property, and discriminant prime factors of `ℚ(ζ_ℓ) ⊆ ℂ` for prime `ℓ`. -/
-lemma finrank_and_galois_rat_cyclotomic {ℓ : ℕ} (hℓ : ℓ.Prime) :
+private lemma finrank_and_galois_rat_cyclotomic {ℓ : ℕ} (hℓ : ℓ.Prime) :
     let _ : NeZero ℓ := ⟨hℓ.ne_zero⟩
     IsGalois ℚ (ratCyclotomicField ℓ) ∧
       Module.finrank ℚ (ratCyclotomicField ℓ) = ℓ - 1 ∧
@@ -552,7 +537,7 @@ lemma finiteDimensional_kummerStep
 /-- Abstract Kummer tower step on bare `Type*` number fields `K₀ ⊆ C ⊆ H`
 (keeping `K₀, C, H` abstract so neither the elaborator nor the kernel ever unfolds `IntermediateField`
 suprema during polynomial, Galois, or different-ideal checking). -/
-lemma abstract_kummerStep_props
+private lemma abstract_kummerStep_props
     {K₀ C H : Type*} [Field K₀] [NumberField K₀] [Field C] [NumberField C]
     [Field H] [NumberField H] [Algebra K₀ C] [Algebra C H] [Algebra K₀ H]
     [IsScalarTower K₀ C H]
@@ -749,7 +734,7 @@ lemma kummerStep_finrank_and_discr
 
 /-- Every complex `n`-th root of unity (`0 < n`) lies in `ratCyclotomicField n`, and
 `ratCyclotomicField n` is Galois over `ℚ`. -/
-lemma mem_and_isGalois_ratCyclotomicField {n : ℕ} (hn : 0 < n) :
+private lemma mem_and_isGalois_ratCyclotomicField {n : ℕ} (hn : 0 < n) :
     let _ : NeZero n := ⟨hn.ne'⟩
     (∀ z : ℂ, z ^ n = 1 → z ∈ ratCyclotomicField n) ∧
       IsGalois ℚ (ratCyclotomicField n) := by
@@ -764,7 +749,7 @@ lemma mem_and_isGalois_ratCyclotomicField {n : ℕ} (hn : 0 < n) :
 /-- Every complex conjugate (root of `minpoly ℚ (((ε : K₀) : ℂ))` in `ℂ`) of an algebraic unit
 `ε : (𝓞 K₀)ˣ` lies in any normal `L : IntermediateField ℚ ℂ` containing `K₀`, is nonzero, and has
 both `e` and `e⁻¹` integral over `ℤ` (hence gives a unit in `(𝓞 F)ˣ` for every `F ≥ L`). -/
-lemma conjugates_of_unit_are_units
+private lemma conjugates_of_unit_are_units
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (ε : (𝓞 K₀)ˣ)
     (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L] [IsGalois ℚ L]
@@ -901,7 +886,7 @@ def galoisPiece {K₀ : IntermediateField ℚ ℂ} (ε : (𝓞 K₀)ˣ) (q : ℕ
   IntermediateField.adjoin ℚ
     ((((X : ℚ[X]) ^ q - 1) * ((minpoly ℚ (((ε : K₀) : ℂ))).comp (X ^ q))).rootSet ℂ)
 
-lemma galoisPiece_props
+private lemma galoisPiece_props
     {K₀ : IntermediateField ℚ ℂ} [FiniteDimensional ℚ K₀] (ε : (𝓞 K₀)ˣ)
     {q : ℕ} (hq : q.Prime) :
     FiniteDimensional ℚ (galoisPiece ε q) ∧
@@ -952,26 +937,26 @@ def kummerSplittingField (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional �
       else
         kummerSplittingField K₀ a₂ ε n
 
-lemma kummerSplittingField_zero
+private lemma kummerSplittingField_zero
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) :
     kummerSplittingField K₀ a₂ ε 0 =
       IntermediateField.normalClosure ℚ K₀ ℂ ⊔ ratCyclotomicField (2 ^ (a₂ + 1)) :=
   rfl
 
-lemma kummerSplittingField_succ_pos
+private lemma kummerSplittingField_succ_pos
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] (a₂ : ℕ) (ε : (𝓞 K₀)ˣ)
     {n : ℕ} (hq : (n + 1).Prime ∧ 3 ≤ n + 1) :
     kummerSplittingField K₀ a₂ ε (n + 1) =
       kummerSplittingField K₀ a₂ ε n ⊔ galoisPiece ε (n + 1) := by
   simp only [kummerSplittingField, hq, and_self, ↓reduceIte]
 
-lemma kummerSplittingField_succ_neg
+private lemma kummerSplittingField_succ_neg
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] (a₂ : ℕ) (ε : (𝓞 K₀)ˣ)
     {n : ℕ} (hq : ¬ ((n + 1).Prime ∧ 3 ≤ n + 1)) :
     kummerSplittingField K₀ a₂ ε (n + 1) = kummerSplittingField K₀ a₂ ε n := by
   simp only [kummerSplittingField, hq, ↓reduceIte]
 
-lemma kummerSplittingField_finiteDimensional_and_isGalois
+private lemma kummerSplittingField_finiteDimensional_and_isGalois
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) (Z : ℕ) :
     FiniteDimensional ℚ (kummerSplittingField K₀ a₂ ε Z) ∧
@@ -1014,7 +999,7 @@ scoped instance instIsGaloisKummerSplitting
     IsGalois ℚ (kummerSplittingField K₀ a₂ ε Z) :=
   (kummerSplittingField_finiteDimensional_and_isGalois K₀ a₂ ε Z).2
 
-lemma kummerSplittingField_mono
+private lemma kummerSplittingField_mono
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) {Z₁ Z₂ : ℕ} (hZ : Z₁ ≤ Z₂) :
     kummerSplittingField K₀ a₂ ε Z₁ ≤ kummerSplittingField K₀ a₂ ε Z₂ := by
@@ -1027,7 +1012,7 @@ lemma kummerSplittingField_mono
         exact le_sup_left
       · rw [kummerSplittingField_succ_neg K₀ a₂ ε hq]
 
-lemma kummerSplittingField_containments
+private lemma kummerSplittingField_containments
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     {a₂ : ℕ} {η : (𝓞 K₀)ˣ} (hη : IsPrimitiveRoot (η : K₀) (2 ^ a₂))
     {ξ : ℂ} (hξ : ξ ^ 2 = ((η : K₀) : ℂ))
@@ -1070,7 +1055,7 @@ def kummerBaseCutoff (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K
 
 /-- Adjoining `galoisPiece ε q` to any `ℚ`-Galois `L ≥ IntermediateField.normalClosure ℚ K₀ ℂ` introduces only
 prime factors `≤ q` into `[L ⊔ G_q : ℚ]` and `(NumberField.discr (L ⊔ G_q)).natAbs`. -/
-lemma sup_galoisPiece_prime_factors
+private lemma sup_galoisPiece_prime_factors
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (ε : (𝓞 K₀)ˣ) {q B : ℕ} (hq : q.Prime) (hqB : q ≤ B)
     (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L] [IsGalois ℚ L]
@@ -1276,7 +1261,7 @@ lemma sup_galoisPiece_prime_factors
 /-- **Prime-Divisor Invariant for `kummerSplittingField K₀ a₂ ε Z`**:
 every prime factor of `[M_Z : ℚ]` or `(NumberField.discr M_Z).natAbs` is at most
 `max (kummerBaseCutoff K₀ a₂ ε) Z`. -/
-lemma kummerSplittingField_prime_factors_le
+private lemma kummerSplittingField_prime_factors_le
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) (Z : ℕ) :
     (∀ p : ℕ, p.Prime → p ∣ Module.finrank ℚ (kummerSplittingField K₀ a₂ ε Z) →
@@ -1322,7 +1307,7 @@ lemma kummerSplittingField_prime_factors_le
         rw [heq_deg, heq_discr]
         exact ⟨hdeg_n, hdiscr_n⟩
 
-lemma three_le_kummerBaseCutoff
+private lemma three_le_kummerBaseCutoff
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀] (a₂ : ℕ) (ε : (𝓞 K₀)ˣ) :
     3 ≤ kummerBaseCutoff K₀ a₂ ε :=
   le_max_left 3 _
@@ -1333,7 +1318,7 @@ attribute [irreducible] kummerBaseCutoff kummerSplittingField galoisPiece
 
 /-- In a tower of finite Galois extensions `K ⊆ L ⊆ E`, every fiber of
 `AlgEquiv.restrictNormalHom L : Gal(E/K) →* Gal(L/K)` has exact cardinality `Module.finrank L E`. -/
-lemma card_restrictNormalHom_fiber
+private lemma card_restrictNormalHom_fiber
     {K L E : Type*} [Field K] [Field L] [Field E]
     [Algebra K L] [Algebra L E] [Algebra K E] [IsScalarTower K L E]
     [FiniteDimensional K E] [IsGalois K L] [IsGalois K E]
@@ -1391,7 +1376,7 @@ lemma card_restrictNormalHom_fiber
 
 /-- Summing a uniform lower bound `m` on `P`-filtered fibers of `AlgEquiv.restrictNormalHom L`
 over a subset `S_L ⊆ Gal(L/K)` yields `m * S_L.card ≤ (univ.filter P).card`. -/
-lemma card_filter_ge_of_restrictNormalHom_fibers
+private lemma card_filter_ge_of_restrictNormalHom_fibers
     {K L E : Type*} [Field K] [Field L] [Field E]
     [Algebra K L] [Algebra L E] [Algebra K E] [IsScalarTower K L E]
     [FiniteDimensional K E] [IsGalois K L] [IsGalois K E]
@@ -1422,7 +1407,7 @@ lemma card_filter_ge_of_restrictNormalHom_fibers
 
 /-- At most one element in a fiber of `AlgEquiv.restrictNormalHom L : Gal(E/K) →* Gal(L/K)` can fix
 a subset `S_gen ⊆ E` that generates `E` as an `L`-algebra (`Algebra.adjoin L S_gen = ⊤`). -/
-lemma card_restrictNormalHom_fiber_fixing_le_one
+private lemma card_restrictNormalHom_fiber_fixing_le_one
     {K L E : Type*} [Field K] [Field L] [Field E]
     [Algebra K L] [Algebra L E] [Algebra K E] [IsScalarTower K L E]
     [FiniteDimensional K E] [Normal K L] (S_gen : Set E) (hgen : Algebra.adjoin L S_gen = ⊤)
@@ -1462,7 +1447,7 @@ lemma card_restrictNormalHom_fiber_fixing_le_one
 /-- When two finite Galois intermediate fields `A, B : IntermediateField F E` are linearly disjoint
 over `F`, `IntermediateField.restrictNormalHomSupProd A B` is a bijection
 `Gal(↥(A ⊔ B)/F) → Gal(A/F) × Gal(B/F)`. -/
-lemma restrictNormalHomSupProd_bijective_of_linearDisjoint
+private lemma restrictNormalHomSupProd_bijective_of_linearDisjoint
     {F E : Type*} [Field F] [Field E] [Algebra F E]
     (A B : IntermediateField F E)
     [FiniteDimensional F A] [FiniteDimensional F B] [IsGalois F A] [IsGalois F B]
@@ -1478,7 +1463,7 @@ lemma restrictNormalHomSupProd_bijective_of_linearDisjoint
 
 /-- A finite Galois simple extension `A = F⟮α⟯` of degree `> 1` admits an automorphism `σ : Gal(A/F)`
 moving `α`. -/
-lemma exists_aut_ne_self_of_adjoin_simple
+private lemma exists_aut_ne_self_of_adjoin_simple
     {F E : Type*} [Field F] [Field E] [Algebra F E]
     {α : E} (hα_alg : IsAlgebraic F α)
     (hdeg : 1 < Module.finrank F ↥(IntermediateField.adjoin F ({α} : Set E)))
@@ -1529,7 +1514,7 @@ lemma exists_aut_ne_self_of_adjoin_simple
 
 /-- Adjoining a primitive `q`-th root of unity `ζ ∈ M` (`q` prime) over a characteristic-zero field
 `K₀` yields a finite abelian Galois extension `K₀⟮ζ⟯ / K₀`. -/
-lemma isAbelianGalois_adjoin_primRoot
+private lemma isAbelianGalois_adjoin_primRoot
     {K₀ M : Type*} [Field K₀] [CharZero K₀] [Field M] [Algebra K₀ M]
     {q : ℕ} (hq : q.Prime) {ζ : M} (hζ : IsPrimitiveRoot ζ q) :
     let C_q := IntermediateField.adjoin K₀ ({ζ} : Set M)
@@ -1543,7 +1528,7 @@ lemma isAbelianGalois_adjoin_primRoot
 
 /-- Adjoining a square root `ξ ∈ M` of a nonsquare `η ∈ K₀` over a characteristic-zero field `K₀`
 yields an abelian Galois quadratic extension `K₀⟮ξ⟯ / K₀` of degree `2`. -/
-lemma isAbelianGalois_adjoin_nonsquare
+private lemma isAbelianGalois_adjoin_nonsquare
     {K₀ M : Type*} [Field K₀] [CharZero K₀] [Field M] [CharZero M] [Algebra K₀ M]
     {η : K₀} (hη : ∀ b : K₀, b ^ 2 ≠ η) {ξ : M} (hξ : ξ ^ 2 = algebraMap K₀ M η) :
     let U₂ := IntermediateField.adjoin K₀ ({ξ} : Set M)
@@ -1569,7 +1554,7 @@ lemma isAbelianGalois_adjoin_nonsquare
 
 /-- Two-generator Kummer subextension `K₀⟮ζ, α⟯` (`ζ` primitive `q`-th root of unity, `α ^ q = ε`)
 inside `M` is finite and Galois over `K₀`. -/
-lemma isGalois_adjoin_primRoot_and_root
+private lemma isGalois_adjoin_primRoot_and_root
     {K₀ M : Type*} [Field K₀] [CharZero K₀] [Field M] [Algebra K₀ M] [FiniteDimensional K₀ M]
     {q : ℕ} (hq : q.Prime) {e₀ : K₀}
     {ζ α : M} (hζ : IsPrimitiveRoot ζ q) (hα : α ^ q = algebraMap K₀ M e₀) :
@@ -1651,7 +1636,7 @@ lemma isGalois_adjoin_primRoot_and_root
 `α_q ∉ E_ab` and `[E₀ : E_ab]` is coprime to the odd prime `q ≥ 3`:
 `E₁ = E₀ ⊔ K₀⟮ζ_q, α_q⟯` is Galois over `K₀` of degree `[E₁ : K₀] = [E₀ : K₀] * q`, and any
 `τ₀ : Gal(E₀/K₀)` extends to `τ₁ : Gal(E₁/K₀)` moving `α_q`. -/
-lemma kummer_tower_step_above_base
+private lemma kummer_tower_step_above_base
     {K₀ M : Type*} [Field K₀] [CharZero K₀] [Field M] [Algebra K₀ M] [FiniteDimensional K₀ M]
     (E_ab E₀ : IntermediateField K₀ M)
     [FiniteDimensional K₀ E_ab] [FiniteDimensional K₀ E₀] [IsGalois K₀ E₀]
@@ -1796,7 +1781,7 @@ in any finite Galois extension `M / K₀` of algebraic number fields containing 
 a nonsquare `η ∈ K₀`, a primitive `q`-th root of unity `ζ_q`, and a `q`-th root `α_q` of a primitive
 unit `ε ∈ (𝓞 K₀)ˣ` for every odd prime `3 ≤ q ≤ Z`, there exists `g : Gal(M / K₀)` that simultaneously
 moves `ξ` (`g ξ ≠ ξ`) and moves every `α_q` (`g α_q ≠ α_q`). -/
-lemma phaseA_exists_good_galK
+private lemma phaseA_exists_good_galK
     {K₀ M : Type*} [Field K₀] [NumberField K₀] [Field M] [NumberField M]
     [Algebra K₀ M] [IsGalois K₀ M]
     {η : K₀} (hη : ∀ b : K₀, b ^ 2 ≠ η) {ξ : M} (hξ : ξ ^ 2 = algebraMap K₀ M η)
@@ -2111,29 +2096,11 @@ def isKummerGoodFrob (K₀ : IntermediateField ℚ ℂ) (ξ : ℂ) (ε : (𝓞 K
 
 /-- Relative degree `[↥(A ⊔ B) : ℚ] = [B : ℚ] * [A : ℚ]` whenever `B / ℚ` is Galois and
 `disc(A)`, `disc(B)` share no prime factors. -/
-lemma finrank_sup_eq_mul_of_discr_disjoint
+private lemma finrank_sup_eq_mul_of_discr_disjoint
     (A B : IntermediateField ℚ ℂ) [FiniteDimensional ℚ A] [FiniteDimensional ℚ B] [IsGalois ℚ B]
     (hdiscr : ∀ p : ℕ, p.Prime → p ∣ (NumberField.discr A).natAbs →
       p ∣ (NumberField.discr B).natAbs → False) :
     Module.finrank ℚ ↥(A ⊔ B) = Module.finrank ℚ B * Module.finrank ℚ A := by
-  let I : IntermediateField ℚ ℂ := B ⊓ A
-  let _ : Algebra I B := (IntermediateField.inclusion (inf_le_left : I ≤ B)).toRingHom.toAlgebra
-  let _ : Algebra I A := (IntermediateField.inclusion (inf_le_right : I ≤ A)).toRingHom.toAlgebra
-  have hdvdB : (NumberField.discr I).natAbs ∣ (NumberField.discr B).natAbs :=
-    Int.natAbs_dvd_natAbs.mpr (NumberField.discr_dvd_discr I B)
-  have hdvdA : (NumberField.discr I).natAbs ∣ (NumberField.discr A).natAbs :=
-    Int.natAbs_dvd_natAbs.mpr (NumberField.discr_dvd_discr I A)
-  have hdiscrI_eq1 : (NumberField.discr I).natAbs = 1 := by
-    by_contra hne1
-    obtain ⟨p, hp, hp_dvd⟩ := Nat.exists_prime_and_dvd hne1
-    exact hdiscr p hp (hp_dvd.trans hdvdA) (hp_dvd.trans hdvdB)
-  have hdegI_le1 : Module.finrank ℚ I ≤ 1 := by
-    by_contra hgt1
-    have h1lt : 1 < Module.finrank ℚ I := by omega
-    have hgt2 := NumberField.abs_discr_gt_two h1lt
-    have habs1 : |NumberField.discr I| = 1 := by
-      rw [← Int.natCast_natAbs, hdiscrI_eq1]; rfl
-    omega
   have hBA : B ≤ A ⊔ B := le_sup_right
   have hAB : A ≤ A ⊔ B := le_sup_left
   let K₁ : IntermediateField ℚ ↥(A ⊔ B) := B.restrict hBA
@@ -2144,30 +2111,26 @@ lemma finrank_sup_eq_mul_of_discr_disjoint
     (IntermediateField.restrictAlgEquiv hAB).symm.toLinearEquiv.finrank_eq
   have _ : IsGalois ℚ K₁ :=
     IsGalois.of_algEquiv (IntermediateField.restrictAlgEquiv hBA)
+  have hdiscr_K₁ : NumberField.discr K₁ = NumberField.discr B :=
+    (NumberField.discr_eq_discr_of_algEquiv (K := B) (L := K₁)
+      (IntermediateField.restrictAlgEquiv hBA)).symm
+  have hdiscr_K₂ : NumberField.discr K₂ = NumberField.discr A :=
+    (NumberField.discr_eq_discr_of_algEquiv (K := A) (L := K₂)
+      (IntermediateField.restrictAlgEquiv hAB)).symm
+  have hcop : IsCoprime (NumberField.discr K₁) (NumberField.discr K₂) := by
+    rw [hdiscr_K₁, hdiscr_K₂, Int.isCoprime_iff_nat_coprime]
+    exact Nat.coprime_of_dvd fun p hp hpB hpA => hdiscr p hp hpA hpB
+  have hdisj : K₁.LinearDisjoint K₂ :=
+    NumberField.linearDisjoint_of_isGalois_isCoprime_discr (L := ↥(A ⊔ B)) K₁ K₂ hcop
   have hsup_top : K₁ ⊔ K₂ = ⊤ := by
     rw [← IntermediateField.lift_inj, IntermediateField.lift_top, IntermediateField.lift_sup,
       IntermediateField.lift_restrict hBA, IntermediateField.lift_restrict hAB, sup_comm]
-  have hinf_bot : K₁ ⊓ K₂ = ⊥ := by
-    rw [← IntermediateField.finrank_eq_one_iff]
-    have hlift_eq : IntermediateField.lift (K₁ ⊓ K₂) = I := by
-      rw [IntermediateField.lift_inf, IntermediateField.lift_restrict hBA,
-        IntermediateField.lift_restrict hAB]
-    have hfin_lift :
-        Module.finrank ℚ ↥(K₁ ⊓ K₂) = Module.finrank ℚ ↥(IntermediateField.lift (K₁ ⊓ K₂)) :=
-      (IntermediateField.liftAlgEquiv (K₁ ⊓ K₂)).toLinearEquiv.finrank_eq
-    have hEqI : Module.finrank ℚ ↥(IntermediateField.lift (K₁ ⊓ K₂)) = Module.finrank ℚ I := by
-      revert hlift_eq
-      generalize IntermediateField.lift (K₁ ⊓ K₂) = J
-      rintro rfl; rfl
-    have hpos : 0 < Module.finrank ℚ ↥(K₁ ⊓ K₂) := Module.finrank_pos
-    omega
-  have hdisj : K₁.LinearDisjoint K₂ := IntermediateField.LinearDisjoint.of_inf_eq_bot hinf_bot
   have htop_fin : Module.finrank ℚ ↥(⊤ : IntermediateField ℚ ↥(A ⊔ B)) = Module.finrank ℚ ↥(A ⊔ B) :=
     LinearEquiv.finrank_eq IntermediateField.topEquiv.toLinearEquiv
   rw [← htop_fin, ← hsup_top, hdisj.finrank_sup, hK₁_eq, hK₂_eq]
 
 /-- Abstract Phase B prime-step tower lemma on bare `Type*` number fields `K₀ ⊆ L ⊆ C ⊆ H`. -/
-lemma abstract_phaseB_prime_step_props
+private lemma abstract_phaseB_prime_step_props
     {K₀ L C H : Type*} [Field K₀] [Field L] [Field C] [Field H]
     [NumberField K₀] [NumberField L] [NumberField C] [NumberField H]
     [Algebra K₀ L] [Algebra L C] [Algebra C H] [Algebra K₀ C] [Algebra K₀ H] [Algebra L H]
@@ -2359,7 +2322,7 @@ private lemma exists_phaseB_prime_step_field
 
 /-- Algebraic telescoping step for the Phase B product:
 for every real `t ≥ 3`, `((t * (t + 1) - 1) / (t * (t + 1))) * (t / (2 * (t - 1))) ≥ (t + 1) / (2 * t)`. -/
-lemma phaseB_telescoping_step {t : ℝ} (ht : 3 ≤ t) :
+private lemma phaseB_telescoping_step {t : ℝ} (ht : 3 ≤ t) :
     (t + 1) / (2 * t) ≤ ((t * (t + 1) - 1) / (t * (t + 1))) * (t / (2 * (t - 1))) := by
   have ht_pos : 0 < t := by linarith
   have ht1_pos : 0 < t + 1 := by linarith
@@ -2871,64 +2834,70 @@ def failsAtPrime (K : Type*) [Field K] [NumberField K] (𝔭 : FinPlace K) (ℓ 
   ℓ.Prime ∧ ℓ ∣ (𝔭.resPrime.val - 1) ∧
     ∀ u : (𝓞 K)ˣ, (Units.map (Ideal.Quotient.mk 𝔭.asIdeal).toMonoidHom u) ^ ((𝔭.resPrime.val - 1) / ℓ) = 1
 
+/-- If a rational prime `p` does not divide `(NumberField.discr F).natAbs`, every place
+`v ∈ pPlaces F p` is unramified (`v.e = 1`). -/
+lemma ramificationIdx_eq_one_of_not_dvd_natAbs_discr
+    {F : Type*} [Field F] [NumberField F] {p : ℕ} (hp : p.Prime)
+    (hnd : ¬ p ∣ (NumberField.discr F).natAbs) {v : FinPlace F} (hv : v ∈ pPlaces F p) :
+    v.e = 1 := by
+  have hnd_int : ¬ (p : ℤ) ∣ NumberField.discr F := by
+    rwa [Int.natCast_dvd]
+  have hun := (NumberField.not_dvd_discr_iff_isUnramifiedIn F (𝓞 F)
+    (Nat.prime_iff_prime_int.mp hp)).mp hnd_int
+  have hvp : v.resPrime.val = p := mem_pPlaces.mp hv
+  exact hun.ramificationIdx_eq_one ⟨by rw [v.under_int, hvp]⟩
+
 /-- Every finite place `v ∈ pPlaces F p` over a rational prime `p > |discr F|` is unramified
 (`v.e = 1`). -/
 lemma ramificationIdx_eq_one_of_gt_natAbs_discr
     {F : Type*} [Field F] [NumberField F] {p : ℕ} (hp : p.Prime)
     (hgt : (NumberField.discr F).natAbs < p) {v : FinPlace F} (hv : v ∈ pPlaces F p) :
-    v.e = 1 := by
-  have hnd : ¬ (p : ℤ) ∣ NumberField.discr F := by
-    rw [Int.natCast_dvd]
-    exact fun hd => hgt.not_ge
-      (Nat.le_of_dvd (Int.natAbs_pos.mpr (NumberField.discr_ne_zero F)) hd)
-  have hun := (NumberField.not_dvd_discr_iff_isUnramifiedIn F (𝓞 F)
-    (Nat.prime_iff_prime_int.mp hp)).mp hnd
-  have hvp : v.resPrime.val = p := mem_pPlaces.mp hv
-  exact hun.ramificationIdx_eq_one ⟨by rw [v.under_int, hvp]⟩
+    v.e = 1 :=
+  ramificationIdx_eq_one_of_not_dvd_natAbs_discr hp
+    (fun hd => hgt.not_ge (Nat.le_of_dvd (Int.natAbs_pos.mpr (NumberField.discr_ne_zero F)) hd))
+    hv
 
 /-- **Root-of-unity non-collision modulo `w.asIdeal`**:
 if `u : 𝓞 F` satisfies `u ^ ℓ = 1` (`ℓ` prime), `u - 1 ∈ w.asIdeal`, and `w.resPrime.val ≠ ℓ`,
 then `u = 1`. -/
-lemma eq_one_of_pow_prime_eq_one_of_sub_one_mem
+private lemma eq_one_of_pow_prime_eq_one_of_sub_one_mem
     {F : Type*} [Field F] [NumberField F]
     {w : FinPlace F} {ℓ : ℕ} (hℓ : ℓ.Prime) (hpℓ : w.resPrime.val ≠ ℓ)
     {u : 𝓞 F} (hpow : u ^ ℓ = 1) (hsub : u - 1 ∈ w.asIdeal) :
     u = 1 := by
-  by_contra hu_ne
-  have hmul : (∑ j ∈ Finset.range ℓ, u ^ j) * (u - 1) = 0 := by
-    rw [geom_sum_mul, hpow, sub_self]
-  have hsum_zero : ∑ j ∈ Finset.range ℓ, u ^ j = 0 :=
-    (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr hu_ne)
-  let q := Ideal.Quotient.mk w.asIdeal
-  have hqu : q u = 1 := by
-    have h0 : q (u - 1) = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hsub
-    rw [map_sub, map_one] at h0
-    exact sub_eq_zero.mp h0
-  have hq_ell : q (ℓ : 𝓞 F) = 0 := by
-    have h1 : q (∑ j ∈ Finset.range ℓ, u ^ j) = 0 := by rw [hsum_zero, map_zero]
-    rw [map_sum] at h1
-    have h2 : (∑ j ∈ Finset.range ℓ, q (u ^ j)) = (ℓ : 𝓞 F ⧸ w.asIdeal) := by
-      have hterm : ∀ j ∈ Finset.range ℓ, q (u ^ j) = (1 : 𝓞 F ⧸ w.asIdeal) := fun j _ => by
-        rw [map_pow, hqu, one_pow]
-      rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-    rw [map_natCast, ← h2]
-    exact h1
-  have hell_mem : (ℓ : 𝓞 F) ∈ w.asIdeal := Ideal.Quotient.eq_zero_iff_mem.mp hq_ell
-  exact hpℓ ((w.prime_mem_iff ℓ hℓ).mp hell_mem)
+  have _ : NeZero ℓ := ⟨hℓ.ne_zero⟩
+  have hI₁ : Ideal.absNorm w.asIdeal ≠ 1 := by
+    rw [w.absNorm_eq]
+    exact (one_lt_pow₀ w.resPrime.prop.one_lt w.f_pos.ne').ne'
+  have hI₂ : (Ideal.absNorm w.asIdeal).Coprime ℓ := by
+    rw [w.absNorm_eq]
+    exact ((Nat.coprime_primes w.resPrime.prop hℓ).mpr hpℓ).pow_left w.f
+  let r : rootsOfUnity ℓ (𝓞 F) := rootsOfUnity.mkOfPowEq u hpow
+  have hmap : Ideal.rootsOfUnityMapQuot w.asIdeal ℓ r = Ideal.rootsOfUnityMapQuot w.asIdeal ℓ 1 := by
+    apply Units.ext
+    rw [Ideal.rootsOfUnityMapQuot_apply, map_one, Units.val_one]
+    change Ideal.Quotient.mk w.asIdeal u = 1
+    exact sub_eq_zero.mp (by
+      rw [← map_one (Ideal.Quotient.mk w.asIdeal), ← map_sub]
+      exact Ideal.Quotient.eq_zero_iff_mem.mpr hsub)
+  have hr1 : r = 1 := Ideal.rootsOfUnityMapQuot_injective ℓ hI₁ hI₂ hmap
+  exact congrArg (fun x : rootsOfUnity ℓ (𝓞 F) => ((x : (𝓞 F)ˣ) : 𝓞 F)) hr1
 
 /-- **Unified Frobenius `ℓ`-th Root Fixing Lemma** on bare `Type*` number fields:
-if `v : FinPlace M` satisfies `IsFrob v g` with `v.resPrime.val ≠ ℓ` (`ℓ` prime, `ℓ ∣ p - 1`),
-`u : (𝓞 M)ˣ` is fixed by `g` and satisfies `(u : 𝓞 M) ^ ((p - 1) / ℓ) - 1 ∈ v.asIdeal`, and
-`θ : 𝓞 M` satisfies `θ ^ ℓ = (u : 𝓞 M)`, then `g • θ = θ`. -/
+if `σ : Gal(M/K₀)` satisfies the Frobenius congruence `σ • θ - θ ^ p ∈ v.asIdeal` at `v : FinPlace M`
+(`p = v.resPrime.val ≠ ℓ`, `ℓ` prime, `ℓ ∣ p - 1`), `u : (𝓞 M)ˣ` is fixed by `σ` and satisfies
+`(u : 𝓞 M) ^ ((p - 1) / ℓ) - 1 ∈ v.asIdeal`, and `θ : 𝓞 M` satisfies `θ ^ ℓ = (u : 𝓞 M)`,
+then `σ • θ = θ`. -/
 lemma frob_fixes_nth_root_of_unit_pow_congr
-    {M : Type*} [Field M] [NumberField M]
-    {v : FinPlace M} {g : Gal(M/ℚ)} (hg : Primes.IsFrob v g)
+    {K₀ M : Type*} [Field K₀] [Field M] [NumberField M] [Algebra K₀ M]
+    {v : FinPlace M} (σ : Gal(M/K₀))
     {ℓ : ℕ} (hℓ : ℓ.Prime) (hpℓ : v.resPrime.val ≠ ℓ)
     (hdvd : ℓ ∣ (v.resPrime.val - 1))
-    (u : (𝓞 M)ˣ) (hu_fix : g • (u : 𝓞 M) = (u : 𝓞 M))
+    (u : (𝓞 M)ˣ) (hu_fix : σ • (u : 𝓞 M) = (u : 𝓞 M))
     (hu_congr : (u : 𝓞 M) ^ ((v.resPrime.val - 1) / ℓ) - 1 ∈ v.asIdeal)
-    (θ : 𝓞 M) (hθ : θ ^ ℓ = (u : 𝓞 M)) :
-    g • θ = θ := by
+    (θ : 𝓞 M) (hθ : θ ^ ℓ = (u : 𝓞 M))
+    (hσ_frob : σ • θ - θ ^ v.resPrime.val ∈ v.asIdeal) :
+    σ • θ = θ := by
   set p : ℕ := v.resPrime.val
   have hp_ge2 : 2 ≤ p := v.resPrime.prop.two_le
   have hmul_div : ℓ * ((p - 1) / ℓ) = p - 1 := Nat.mul_div_cancel' hdvd
@@ -2943,10 +2912,9 @@ lemma frob_fixes_nth_root_of_unit_pow_congr
       ring
     rw [hfac]
     exact v.asIdeal.mul_mem_left θ hθ_p1
-  have hg_sub : g • θ - θ ∈ v.asIdeal := by
-    have h1 : g • θ - θ ^ p ∈ v.asIdeal := hg.2 θ
-    have hsum := v.asIdeal.add_mem h1 hθ_p
-    have hEq : (g • θ - θ ^ p) + (θ ^ p - θ) = g • θ - θ := by ring
+  have hσ_sub : σ • θ - θ ∈ v.asIdeal := by
+    have hsum := v.asIdeal.add_mem hσ_frob hθ_p
+    have hEq : (σ • θ - θ ^ p) + (θ ^ p - θ) = σ • θ - θ := by ring
     rwa [hEq] at hsum
   let θ_inv : 𝓞 M := θ ^ (ℓ - 1) * ((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M)
   have hθ_mul_inv : θ * θ_inv = 1 := by
@@ -2957,19 +2925,19 @@ lemma frob_fixes_nth_root_of_unit_pow_congr
       conv_rhs => rw [← hℓ1, pow_add, pow_one]
     rw [hpow_ell, hθ]
     exact Units.mul_inv u
-  let w : 𝓞 M := (g • θ) * θ_inv
+  let w : 𝓞 M := (σ • θ) * θ_inv
   have hw_sub : w - 1 ∈ v.asIdeal := by
-    have hfac : w - 1 = (g • θ - θ) * θ_inv := by
+    have hfac : w - 1 = (σ • θ - θ) * θ_inv := by
       dsimp [w]; rw [sub_mul, hθ_mul_inv]
     rw [hfac]
-    exact v.asIdeal.mul_mem_right θ_inv hg_sub
+    exact v.asIdeal.mul_mem_right θ_inv hσ_sub
   have hw_pow : w ^ ℓ = 1 := by
     dsimp [w, θ_inv]
     rw [mul_pow, mul_pow]
-    have hsmul_pow : (g • θ) ^ ℓ = (u : 𝓞 M) := by
-      have hhom : ((g • θ) ^ ℓ : 𝓞 M) = g • (θ ^ ℓ) := by
+    have hsmul_pow : (σ • θ) ^ ℓ = (u : 𝓞 M) := by
+      have hhom : ((σ • θ) ^ ℓ : 𝓞 M) = σ • (θ ^ ℓ) := by
         apply Subtype.ext
-        change (g (θ : M)) ^ ℓ = g (((θ ^ ℓ : 𝓞 M) : M))
+        change (σ (θ : M)) ^ ℓ = σ (((θ ^ ℓ : 𝓞 M) : M))
         rw [← map_pow]; rfl
       rw [hhom, hθ, hu_fix]
     have hinv_pow : (θ ^ (ℓ - 1)) ^ ℓ * (((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) ^ ℓ) = ((u⁻¹ : (𝓞 M)ˣ) : 𝓞 M) := by
@@ -2985,8 +2953,8 @@ lemma frob_fixes_nth_root_of_unit_pow_congr
   have hw_eq1 : w = 1 :=
     eq_one_of_pow_prime_eq_one_of_sub_one_mem hℓ hpℓ hw_pow hw_sub
   calc
-    g • θ = (g • θ) * 1 := (mul_one _).symm
-    _ = (g • θ) * (θ_inv * θ) := by rw [mul_comm θ_inv θ, hθ_mul_inv]
+    σ • θ = (σ • θ) * 1 := (mul_one _).symm
+    _ = (σ • θ) * (θ_inv * θ) := by rw [mul_comm θ_inv θ, hθ_mul_inv]
     _ = w * θ := (mul_assoc _ _ _).symm
     _ = 1 * θ := by rw [hw_eq1]
     _ = θ := one_mul _
@@ -2996,7 +2964,7 @@ if `g : Gal(M / ℚ)` satisfies `isKummerGoodFrob K₀ ξ ε Z₀ M g` and `v : 
 prime `p` with `max 2 Z₀ < p.val` and `IsFrob v g`, then the restricted place
 `𝔭 := v.comap (IntermediateField.inclusion hKM).toRingHom` lies in `ones K₀ p` and does NOT satisfy
 `failsAtPrime K₀ 𝔭 ℓ` for any `ℓ ≤ Z₀`. -/
-lemma good_comap_of_isKummerGoodFrob
+private lemma good_comap_of_isKummerGoodFrob
     (K₀ : IntermediateField ℚ ℂ) [FiniteDimensional ℚ K₀]
     {η : (𝓞 K₀)ˣ} {ξ : ℂ} (hξ : ξ ^ 2 = ((η : K₀) : ℂ))
     (ε : (𝓞 K₀)ˣ) (Z₀ : ℕ)
@@ -3058,8 +3026,8 @@ lemma good_comap_of_isKummerGoodFrob
     have hθ_ξ_sq : θ_ξ ^ 2 = ((Units.map j.toMonoidHom η : (𝓞 M)ˣ) : 𝓞 M) :=
       Subtype.ext hξ_M_sq
     have hg_θ_ξ : g • θ_ξ = θ_ξ :=
-      frob_fixes_nth_root_of_unit_pow_congr hv_frob Nat.prime_two hp_ne_ℓ hℓ_dvd
-        (Units.map j.toMonoidHom η) hη_fix hη_congr θ_ξ hθ_ξ_sq
+      frob_fixes_nth_root_of_unit_pow_congr g Nat.prime_two hp_ne_ℓ hℓ_dvd
+        (Units.map j.toMonoidHom η) hη_fix hη_congr θ_ξ hθ_ξ_sq (hv_frob.2 θ_ξ)
     have hg_ξ_val : (g ⟨ξ, hξM⟩ : ℂ) = ξ :=
       congrArg (fun z : 𝓞 M => ((z : M) : ℂ)) hg_θ_ξ
     exact hg_good.2.1 hξM hg_ξ_val
@@ -3079,7 +3047,7 @@ lemma good_comap_of_isKummerGoodFrob
       rw [Units.val_one, one_pow, sub_self]
       exact v.asIdeal.zero_mem
     have hg_θ_ζ : g • θ_ζ = θ_ζ :=
-      frob_fixes_nth_root_of_unit_pow_congr hv_frob hℓ hp_ne_ℓ hℓ_dvd 1 h1_fix h1_congr θ_ζ hθ_ζ_pow
+      frob_fixes_nth_root_of_unit_pow_congr g hℓ hp_ne_ℓ hℓ_dvd 1 h1_fix h1_congr θ_ζ hθ_ζ_pow (hv_frob.2 θ_ζ)
     have hg_ζ_val : (g ⟨primRootComplex ℓ, hζM⟩ : ℂ) = primRootComplex ℓ :=
       congrArg (fun z : 𝓞 M => ((z : M) : ℂ)) hg_θ_ζ
     -- Next show `g` fixes `α_ℓ`
@@ -3092,8 +3060,8 @@ lemma good_comap_of_isKummerGoodFrob
     have hθ_α_pow : θ_α ^ ℓ = ((Units.map j.toMonoidHom ε : (𝓞 M)ˣ) : 𝓞 M) :=
       Subtype.ext hα_M_pow
     have hg_θ_α : g • θ_α = θ_α :=
-      frob_fixes_nth_root_of_unit_pow_congr hv_frob hℓ hp_ne_ℓ hℓ_dvd
-        (Units.map j.toMonoidHom ε) hε_fix hε_congr θ_α hθ_α_pow
+      frob_fixes_nth_root_of_unit_pow_congr g hℓ hp_ne_ℓ hℓ_dvd
+        (Units.map j.toMonoidHom ε) hε_fix hε_congr θ_α hθ_α_pow (hv_frob.2 θ_α)
     have hg_α_val : (g ⟨kummerRoot ε ℓ, hαM⟩ : ℂ) = kummerRoot ε ℓ :=
       congrArg (fun z : 𝓞 M => ((z : M) : ℂ)) hg_θ_α
     exact hg_good.2.2 ℓ hℓ hℓ3 hℓ_le hζM hαM ⟨hg_ζ_val, hg_α_val⟩
@@ -3102,7 +3070,7 @@ lemma good_comap_of_isKummerGoodFrob
 def dyadicHalfBand : Primes.Band :=
   Primes.Band.single (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)
 
-lemma dyadicHalfBand_logLength : dyadicHalfBand.logLength = Real.log 2 := by
+private lemma dyadicHalfBand_logLength : dyadicHalfBand.logLength = Real.log 2 := by
   rw [dyadicHalfBand, Primes.Band.logLength_single, Real.log_one, zero_sub,
     show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv, neg_neg]
 

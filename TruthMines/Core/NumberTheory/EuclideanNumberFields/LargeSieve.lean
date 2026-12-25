@@ -1341,42 +1341,14 @@ private lemma degree_one_quotient_equiv {K : Type*} [Field K] [NumberField K]
   let p : ℕ := Ideal.absNorm I
   have hp_prime : p.Prime := hp
   let _ : Fact p.Prime := ⟨hp_prime⟩
-  have hchar : CharP (𝓞 K ⧸ I) p := by
-    refine ⟨fun k => ?_⟩
-    have h1 : (k : 𝓞 K ⧸ I) = 0 ↔ ((k : ℤ) : 𝓞 K) ∈ I := by
-      rw [← map_natCast (Ideal.Quotient.mk I) k, Ideal.Quotient.eq_zero_iff_mem]
-      simp
-    rw [h1]
-    have hcomap := Ideal.span_singleton_absNorm (I := I) hp
-    have hmem : ((k : ℤ) : 𝓞 K) ∈ I ↔ (k : ℤ) ∈ Ideal.comap (algebraMap ℤ (𝓞 K)) I := Iff.rfl
-    rw [hmem, ← hcomap, Ideal.mem_span_singleton]
-    exact Int.ofNat_dvd
   have hcard_quot : Nat.card (𝓞 K ⧸ I) = p := by
     rw [← Submodule.cardQuot_apply, ← Ideal.absNorm_apply]
-  have hfin_quot : Finite (𝓞 K ⧸ I) :=
+  have _ : Finite (𝓞 K ⧸ I) :=
     Nat.finite_of_card_ne_zero (by rw [hcard_quot]; exact hp_prime.ne_zero)
-  have hne_top : I ≠ ⊤ := by
-    intro htop
-    have : p = 1 := by
-      dsimp [p]
-      rw [htop, Ideal.absNorm_apply, Submodule.cardQuot_top]
-    exact hp_prime.ne_one this
-  have hnontriv : Nontrivial (𝓞 K ⧸ I) := by
-    refine ⟨⟨0, 1, fun h01 => hne_top ?_⟩⟩
-    refine Ideal.eq_top_of_isUnit_mem I ?_ isUnit_one
-    have hmem : (1 : 𝓞 K) ∈ I :=
-      Ideal.Quotient.eq_zero_iff_mem.mp (by simpa using h01.symm)
-    exact hmem
-  let φ : ZMod p →+* (𝓞 K ⧸ I) := ZMod.castHom (dvd_refl p) (𝓞 K ⧸ I)
-  have hbij : Function.Bijective φ := by
-    have hinj : Function.Injective φ := φ.injective
-    have hfinZ : Fintype (ZMod p) := inferInstance
-    let fQ : Fintype (𝓞 K ⧸ I) := Fintype.ofFinite (𝓞 K ⧸ I)
-    have hcard_eq : Fintype.card (ZMod p) = @Fintype.card (𝓞 K ⧸ I) fQ := by
-      rw [ZMod.card p, ← Nat.card_eq_fintype_card, hcard_quot]
-    exact (@Fintype.bijective_iff_injective_and_card (ZMod p) (𝓞 K ⧸ I) hfinZ fQ φ).mpr
-      ⟨hinj, hcard_eq⟩
-  let e : (𝓞 K ⧸ I) ≃+* ZMod p := (RingEquiv.ofBijective φ hbij).symm
+  let _ : Fintype (𝓞 K ⧸ I) := Fintype.ofFinite (𝓞 K ⧸ I)
+  have hcard_fintype : Fintype.card (𝓞 K ⧸ I) = p := by
+    rw [← Nat.card_eq_fintype_card, hcard_quot]
+  let e : (𝓞 K ⧸ I) ≃+* ZMod p := (ZMod.ringEquivOfPrime (𝓞 K ⧸ I) hp_prime hcard_fintype).symm
   let b := intBasisFin K
   let r : Fin (Module.finrank ℚ K) → ℤ :=
     fun i => ((e (Ideal.Quotient.mk I (b i))).val : ℤ)
