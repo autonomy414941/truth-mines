@@ -21,17 +21,19 @@ computational complexity*, PhD Thesis, Universiteit van Amsterdam (2025), Chapte
 (`Definitions 4, 4a, 5, 5a`, pp. 12–13) and distinguished two forms of completeness/soundness
 amplification:
 
-* **Weak error reduction (`Lemma 2`, p. 13, and `Remark 3`, p. 31):** running `R` parallel
-  repetitions on an `R`-fold tensor-product witness, which achieves two-sided exponential error
-  `(1 - 2^{-Ω(R)}, 2^{-Ω(R)})` at `O(R q)` queries while multiplying the quantum proof length from
-  `M` qubits to `R · M` qubits (and hence never pushing soundness below `2^{-(compiled proof size)}`
-  once `M` grows with input length);
+* **Weak error reduction (`Lemma 2`, p. 13, proof on p. 14, and `Remark 3`, p. 31):** running `R`
+  parallel repetitions across `R` proof registers (`R`-fold tensor-product honest witness, with
+  conditional soundness against arbitrary entangled `(R · M)`-qubit cheating witnesses without
+  assuming `QMA(2) = QMA`), which achieves two-sided exponential error `(1 - 2^{-Ω(R)}, 2^{-Ω(R)})`
+  at `O(R q)` queries while multiplying the quantum proof length from `M` qubits to `R · M` qubits
+  (and hence never pushing soundness below `2^{-(compiled proof size)}` once `M` grows with input
+  length);
 * **Strong (witness-preserving) error reduction (`Claim 1`, p. 14, and `Appendix A`, pp. 48–50):**
   amplifying acceptance gap while reusing a *single* `M`-qubit quantum proof (`M' = M`, analogous to
   Marriott and Watrous, *Computational Complexity* **14**, 122–152 (2005), `arXiv:cs/0506068`, and
   Nagaj, Wocjan, and Zhang, *Quantum Information & Computation* **9**, 1053–1068 (2009),
   `arXiv:0904.1549`, for `QMA`; compare also the classical-proof setting of Weggemans, Folkertsma,
-  and Cade, `arXiv:2302.11578`, Section 6.1.1, and Buhrman, Le Gall, and Weggemans,
+  and Cade, `arXiv:2302.11578`, Section 6.1.1, Proposition 6.1, and Buhrman, Le Gall, and Weggemans,
   `arXiv:2411.00946`).
 
 In `Claim 1` (`Appendix A`), Buhrman, Helsen, and Weggemans established witness-preserving strong
@@ -50,11 +52,12 @@ reduction"*, p. 9)**:
 > have to be PSD and have operator norm at most one."*
 
 Furthermore, their general adaptive-to-non-adaptive simulation (`Protocol 3` and `Theorem 3`,
-pp. 30–31, which runs `Algorithm 1` Hadamard-test tomography inside the verifier) relies on
-`Lemma 2` weak error reduction—multiplying the witness length to `R · M` qubits at
-`O(q · 4^q / (c - s)^2)` queries for thresholds `(2/3, 1/3)`. The companion package
-`TruthMines.PerfectCompletenessQPCP` resolved only the strictly frustration-free `c = 1` case
-(`Section 1.4`, *"Quantum PCPs with perfect completeness"*), leaving `c < 1` open.
+pp. 30–31, together with `Remark 3`, p. 31, which runs `Algorithm 1` Hadamard-test tomography inside
+the verifier) relies on `Lemma 2` parallel repetition across `R` proof copies—multiplying the
+witness length to `R · M` qubits at `O(q · 4^q / (c - s)^2)` queries (or `O(q · 16^q / (c - s)^2)`
+queries under `Remark 3`'s local-channel simulation) for thresholds `(2/3, 1/3)`. The companion
+package `TruthMines.PerfectCompletenessQPCP` resolved only the strictly frustration-free `c = 1`
+case (`Section 1.4`, *"Quantum PCPs with perfect completeness"*), leaving `c < 1` open.
 
 ## Model and Main Result
 
@@ -68,18 +71,22 @@ length-indexed circuit over an arbitrary universal gate set reading `x` from an 
 `Claim.uniform_qpcp_witness_preserving_strong_error_reduction` provides an explicit deterministic
 polynomial-time `FinTM2` verifier-to-verifier compiler transforming any `P`-uniform `q`-query
 adaptive quantum PCP family `gen` (`1 ≤ q`) with polynomial-time rational completeness/soundness
-brackets `s(x) < c(x)` (`p_s_num, p_c_num, p_den : Polynomial ℕ`) and target error schedules
+brackets `s(x) < c(x)` (`p_s_num, p_c_num, p_den : Polynomial ℕ`) and target error-bound schedules
 `ε_c(x) = ((p_c_err(|x|) : ℝ) + 2)⁻¹` and `ε_s(x) = exp(-((p_s_exp(|x|) : ℝ) + 1))` into a
 `P`-uniform non-adaptive family `genNA` such that for every instance `x`:
 
 1. **Exact witness-length preservation:** `(genNA x).M = (gen x).M`, with duplicate-free in-range
    queries `(genNA x).ValidDistinctQueriesNA` (`(genNA x).q' ≤ (gen x).M`);
-2. **Simultaneous query bound:**
-   `((genNA x).q' : ℝ) ≤ q · (1024 · 2^q / ((c(x) - s(x))^2 · ε_c(x)) + 2048 · 4^q · (1 + log(1 / ε_s(x))) / (c(x) - s(x))^3)`,
-   exhibiting polynomial completeness decay `1 - c'(x) = O(q / q'(x))` (reflecting the `Θ(1/√R)`
-   eigenbasis rotation of the empirical Hamiltonian rather than `Claim 1`'s `1 - 2^{-Ω(n)}`
-   near-perfect-completeness regime) alongside *exponential* soundness decay
-   `ε_s(x) = 2^{-Ω(q'(x) / q)}` with `4^q` query scaling in `q`;
+2. **Simultaneous additive query upper bound:**
+   `((genNA x).q' : ℝ) ≤ q · (1024 · 2^q / ((c(x) - s(x))^2 · ε_c(x)) + 2048 · 4^q · (1 + log(1 / ε_s(x))) / (c(x) - s(x))^3)`
+   for guaranteed completeness `≥ 1 - ε_c(x)` (guaranteed completeness-error bound `ε_c(x)`) and
+   guaranteed universal mixed-state soundness `≤ ε_s(x)`: the query budget upper bound grows
+   linearly in `1 / ε_c(x)` with prefactor `O(q · 2^q / (c(x) - s(x))^2)` (not subsuming `Claim 1`'s
+   `1 - 2^{-Ω(n)}` near-perfect completeness preservation at `O(1)` query expansion when input
+   completeness is already `1 - 2^{-Ω(n)}`) and linearly in `1 + log(1 / ε_s(x))` with prefactor
+   `O(q · 4^q / (c(x) - s(x))^3)` (so when `q`, a gap lower bound `c(x) - s(x) ≥ Δ > 0`, and `ε_c`
+   are held fixed, driving the guaranteed soundness bound `ε_s(x)` down exponentially requires only
+   logarithmic growth `O(1 + log(1 / ε_s(x)))` in the query upper bound);
 3. **Single shared pure honest witness:** whenever `gen x` accepts some mixed state with probability
    at least `c_in x ≥ c(x)`, a *single* `(gen x).M`-qubit pure state `|ψ*⟩⟨ψ*|` is simultaneously
    accepted by `gen x` with probability `≥ c_in x` and by `genNA x` with probability
