@@ -13,7 +13,7 @@ public import Mathlib.Order.Minimal
 
 Foundational graph-theoretic definitions and certificate lemmas shared across
 `TruthMines.WellCoveredCartesianSquares`, `TruthMines.WellCoveredPrisms`, and
-`TruthMines.WellCoveredProductPowers`:
+`TruthMines.Results.WellCoveredProductPowers`:
 
 * **Induced-region and global well-coveredness** (`MaxIndepIn`, `WellCoveredIn`,
   `exists_maxIndepIn`, `maxIndepIn_univ_iff`, `IsWellCovered`, `wellCoveredIn_univ_iff`,
