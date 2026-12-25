@@ -65,6 +65,13 @@ def ambientIdealIsKernel : ambientIdealModule j.ker ≅ kernel (idealRestriction
         exact X.isBasis_affineOpens)
     (idealι j) (idealRestriction j) (fun U ↦ (ambientIdealι_onAffine j U).1)
     (fun U ↦ (ambientIdealι_onAffine j U).2)
+
+@[reassoc] theorem ambientIdealIsKernel_ι :
+    (ambientIdealIsKernel j).hom ≫ kernel.ι (idealRestriction j) =
+      kernel.ι (SheafOfModules.unitToPushforwardObjUnit j.ker.subschemeι.toRingCatSheafHom) := by
+  unfold ambientIdealIsKernel
+  exact moduleIsoKernelOfBasis_ι _ _ _ _ _ _
+
 end
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
