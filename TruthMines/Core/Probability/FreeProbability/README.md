@@ -118,3 +118,47 @@ This is classical algebraic free probability, complementary to the
 already established deterministic Haar-rotation asymptotic freeness.
 It does not assert a continuum gauge-theory construction, mass gap,
 or new external result.
+
+
+## Free multiplication and the Kreweras complement
+
+The complete moment and cumulant formulas of Nica--Speicher, Theorem
+14.4, equations (14.3) and (14.4), pp. 226–227, are formalized for any
+two free families, in arbitrary order and at every positive order.
+
+* [`Kreweras.lean`](Kreweras.lean): each gap has its exact interval-cut
+  signature, using the endpoints of every chord within a partition
+  block. The actual signature classes form a noncrossing partition.
+  `kreweras_maximum` proves that this is the greatest partition
+  compatible with the original one in the genuine alternating order
+  on the native lexicographic product `α ×ₗ Bool`. No complement
+  operation or its maximality is assumed.
+* [`InterleavedPartitions.lean`](InterleavedPartitions.lean): actual
+  monochromatic interleaved noncrossing partitions are in bijection
+  with an original partition and a refinement of its complement.
+  Their block cumulants factor on the two ordered sides.
+  `free_multiplication_moment` proves (14.3).
+* [`KrewerasConnectivity.lean`](KrewerasConnectivity.lean):
+  `kreweras_card_sum` proves that the numbers of blocks of a
+  noncrossing partition and its complement sum to the number of
+  vertices plus one, for every nonempty finite ordered set. The
+  actual block-incidence graph is connected; distinct nonmaximum gaps
+  give the lower bound on the number of complementary blocks, and
+  the native graph edge bound gives equality.
+  `joinConnected_iff_kreweras` characterizes the maximal compatible
+  partition by connectedness of the paired blocks.
+* [`AllPairsCollapse.lean`](AllPairsCollapse.lean): adding all adjacent
+  pair identifications and taking the genuine equivalence closure
+  preserves the noncrossing property. Paired inflation is its right
+  adjoint with respect to refinement (`allPairsCollapse_le_iff`).
+* [`MultiplicativeCumulants.lean`](MultiplicativeCumulants.lean):
+  `cumulantPart_allPairs_product` proves the exact joint product formula
+  on every noncrossing partition using native Möbius inversion of the
+  actual contraction fibers. For the top partition, only complementary
+  pairs survive the mixed cumulant vanishing and connectedness
+  requirements. The resulting `free_multiplication_cumulant` is the
+  full (14.4), with the ordered arbitrary values in the two free
+  families, not just repeated powers of two elements.
+
+These are the classical combinatorial multiplication formulas, without
+an analytic S-transform convergence claim or a new external result.
