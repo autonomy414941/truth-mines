@@ -61,11 +61,6 @@ theorem realCircleMoment_haar (j : ℕ) (hj : 0<j) :
   rw [he]
   rfl
 
-theorem real_harmonic_norm_le (j : ℕ) (u : UN 1) :
-    ‖(un1Entry u^j).re‖≤1 := by
-  rw [Real.norm_eq_abs]
-  exact (Complex.abs_re_le_norm _).trans_eq (by simp [un1Entry_norm])
-
 private theorem real_harmonic_continuous (j : ℕ) : Continuous (fun u : UN 1 => (un1Entry u^j).re) :=
   Complex.continuous_re.comp (continuous_un1Entry.pow j)
 

@@ -284,7 +284,7 @@ theorem integral_regularLogKernel {r : ℝ} (hr : 0≤r) (hr1 : r<1) (u : UN 1) 
   simp_rw [mul_one,integral_regularLogPolynomial] at h
   exact tendsto_nhds_unique h tendsto_const_nhds
 
-private theorem norm_real_harmonic_le (j : ℕ) (v : UN 1) :
+theorem real_harmonic_norm_le (j : ℕ) (v : UN 1) :
     ‖(un1Entry v^j).re‖≤1 := by
   rw [Real.norm_eq_abs]
   exact (Complex.abs_re_le_norm _).trans_eq (by simp [un1Entry_norm])
@@ -343,7 +343,7 @@ theorem integral_regularLogKernel_harmonic {r : ℝ} (hr : 0≤r) (hr1 : r<1)
     (∫ v, regularLogKernel r u v*(un1Entry v^j).re ∂unHaar 1) =
       -(r^j/j * (un1Entry u^j).re/2) := by
   have h := integral_regularLogPolynomial_tendsto (unHaar 1) hr hr1 u
-    (Complex.continuous_re.comp (continuous_un1Entry.pow j)) (norm_real_harmonic_le j)
+    (Complex.continuous_re.comp (continuous_un1Entry.pow j)) (real_harmonic_norm_le j)
   have he : (fun m : ℕ => ∫ v, regularLogPolynomial r m u v*(un1Entry v^j).re ∂unHaar 1)
       =ᶠ[atTop] fun _ => -(r^j/j*(un1Entry u^j).re/2) := by
     filter_upwards [eventually_ge_atTop j] with m hm
