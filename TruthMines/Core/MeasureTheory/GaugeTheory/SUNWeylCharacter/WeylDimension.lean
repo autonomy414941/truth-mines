@@ -100,30 +100,6 @@ private theorem schurCharacter_one_binomial_det (hN : 0<N) (k : Fin N → ℕ) :
     ((characterRemainder N (k j)).map (virtualEval (1 : SUN N))).coeff i.val
   exact (coeff_map (virtualEval (1 : SUN N)) i.val).symm
 
-private def fallCoeffMatrix (N : ℕ) : Matrix (Fin N) (Fin N) ℂ :=
-  Matrix.of (fun i j => (descPochhammer ℂ i.val).coeff j.val)
-
-private theorem fallCoeffMatrix_det (N : ℕ) : (fallCoeffMatrix N).det = 1 := by
-  have hl : (fallCoeffMatrix N).IsLowerTriangular := by
-    intro i j hij
-    change (descPochhammer ℂ i.val).coeff j.val = 0
-    change i.val < j.val at hij
-    exact coeff_eq_zero_of_natDegree_lt (by simpa only [descPochhammer_natDegree] using hij)
-  rw [det_of_isLowerTriangular _ hl]
-  have he (i : Fin N) : fallCoeffMatrix N i i = 1 := by
-    have h := (monic_descPochhammer ℂ i.val).coeff_natDegree
-    simpa [fallCoeffMatrix,descPochhammer_natDegree] using h
-  simp [he]
-
-private theorem fallCoeff_mul_vandermonde (k : Fin N → ℕ) :
-    fallCoeffMatrix N * (Matrix.vandermonde (fun i => (k i : ℂ)))ᵀ =
-      Matrix.of (fun i j : Fin N => (descPochhammer ℂ i.val).eval (k j:ℂ)) := by
-  ext i j
-  change (∑ a : Fin N, (descPochhammer ℂ i.val).coeff a.val*(k j:ℂ)^a.val) =
-    (descPochhammer ℂ i.val).eval (k j:ℂ)
-  rw [eval_eq_sum_range' (by simpa only [descPochhammer_natDegree] using i.is_lt),
-    ← Fin.sum_univ_eq_sum_range]
-
 private theorem factorial_mul_binomial (k : Fin N → ℕ) :
     Matrix.diagonal (fun i : Fin N => (i.val.factorial : ℂ)) * binomialMatrix k =
       Matrix.of (fun i j : Fin N => (descPochhammer ℂ i.val).eval (k j:ℂ)) := by
@@ -135,6 +111,24 @@ private theorem factorial_mul_binomial (k : Fin N → ℕ) :
   have hn : (i.val.factorial:ℂ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero i.val
   field_simp
 
+/-- The binomial-basis determinant with the row factorials restored is
+the ordinary Vandermonde. This uses Mathlib's monic polynomial
+evaluation determinant theorem. -/
+theorem factorials_mul_binomial_det (k : Fin N → ℕ) :
+    (∏ i : Fin N, (i.val.factorial : ℂ)) *
+      (Matrix.of fun i j : Fin N => ((k j).choose i.val:ℂ)).det =
+      (Matrix.vandermonde fun i => (k i:ℂ)).det := by
+  have h := congrArg Matrix.det (factorial_mul_binomial k)
+  rw [det_mul,det_diagonal] at h
+  have hv : (Matrix.of fun i j : Fin N => (descPochhammer ℂ i.val).eval (k j:ℂ)).det =
+      (Matrix.vandermonde fun i => (k i:ℂ)).det := by
+    rw [← Matrix.det_transpose]
+    exact (Matrix.det_eval_matrixOfPolynomials_eq_det_vandermonde (fun i : Fin N => (k i:ℂ))
+      (fun i => descPochhammer ℂ i.val) (fun i => descPochhammer_natDegree ℂ i.val)
+      (fun i => monic_descPochhammer ℂ i.val)).symm
+  rw [hv] at h
+  exact h
+
 /-- **Weyl dimension formula for the normalized SU(N) alternant.**
 The identity value, obtained through the actual monic remainder,
 is the Vandermonde of the ordered exponents divided by the
@@ -144,12 +138,11 @@ theorem schurCharacter_dimension (hN : 0<N) (k : AlternantIndex N) :
       (∏ i : Fin N, ∏ j ∈ Ioi i, ((k.exp j : ℂ)-(k.exp i : ℂ))) /
         ∏ i : Fin N, (i.val.factorial:ℂ) := by
   rw [schurCharacter_one_binomial_det hN]
-  have he := congrArg Matrix.det ((factorial_mul_binomial k.exp).trans
-    (fallCoeff_mul_vandermonde k.exp).symm)
-  rw [det_mul,det_diagonal,det_mul,fallCoeffMatrix_det,one_mul,det_transpose,det_vandermonde] at he
+  have he := factorials_mul_binomial_det k.exp
+  rw [det_vandermonde] at he
   have hn : (∏ i : Fin N, (i.val.factorial:ℂ)) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun i _ => by exact_mod_cast Nat.factorial_ne_zero i.val
-  exact (eq_div_iff hn).2 (by simpa only [mul_comm] using he)
+  exact (eq_div_iff hn).2 (by rw [mul_comm]; exact he)
 
 theorem schurCharacter_dimension_pos (hN : 0<N) (k : AlternantIndex N) :
     0 < (schurCharacter k.exp 1).re := by

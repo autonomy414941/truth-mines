@@ -75,3 +75,47 @@ All results concern the true compact group for arbitrary positive N,
 including rank one, repeated eigenvalues, and all finite irreducible
 dimensions. No general compact-group highest-weight theorem, continuum
 limit, mass gap, or new mathematical research result is claimed.
+
+## Harish–Chandra–Itzykson–Zuber orbital integral
+
+The standard HCIZ determinant formula (Forrester, *Log-Gases and
+Random Matrices*, eq. (11.103); Balantekin, *Character Expansions,
+Itzykson-Zuber Integrals, and the QCD Partition Function*, Phys. Rev.
+D 62, 085017 (2000), §IV, eqs. (4.1), (4.5)–(4.9), and Appendix B, eq. (6.4)) is proved for normalized Haar probability on
+actual special-unitary and full unitary matrix groups of every
+positive rank. For arbitrary complex diagonal vectors x, y and
+complex parameter t the denominator-free identity multiplies the
+Haar integral of exp(t Tr(diag(x) U diag(y) U*)) by
+t^(N(N−1)/2) Δ(x) Δ(y), giving the determinant of [exp(t x_i y_j)]
+times the factorial product ∏_(j=0)^(N−1) j!. Here Δ is the ordinary
+Vandermonde determinant. The identical integral is obtained over SU(N).
+
+The undivided identity is valid even at repeated eigenvalues and zero
+parameter; the theorem hcizUN_hermitian_div gives the usual quotient
+when the denominator is nonzero. The Hermitian matrix statement uses
+the actual Mathlib eigenvalues and unitary spectral theorem, not a
+spectral proxy.
+
+- MatrixSchur.lean: natural monic characteristic remainder matrix
+  Schur polynomial, equal to the existing canonical Schur polynomial
+  at every characteristic root enumeration with multiplicity.
+- MatrixSchurCharacter.lean: normalized partition determinant shift,
+  exact restriction to the existing genuine SU(N) irreducible character,
+  and homogeneous scaling of unitary matrices.
+- SchurOrbital.lean: exact classical orbital product from Schur
+  orthogonality, extended polynomially to arbitrary complex diagonals.
+- SchurExponential.lean: all-matrix exponential trace Schur expansion
+  and absolute factorial domination on every bounded matrix family.
+- HarishChandraIntegral.lean: actual special-unitary HCIZ numerator,
+  obtained by integrating the Schur series and applying the shared
+  infinite Cauchy–Binet identity.
+- HarishChandraHermitian.lean: actual U(N)/SU(N) equality by Haar
+  Fubini and both full Hermitian and complex diagonal versions.
+  The full unitary Haar is defined in ../UnitaryHaar.lean.
+
+The absolutely convergent infinite Cauchy–Binet identity in
+Core/LinearAlgebra/Matrix/InfiniteCauchyBinet.lean is also used by
+the existing Cauchy–Schur theorem; it uses the existing general
+finite-product absolute Fubini theorem, not a duplicate summation
+implementation. The Weyl dimension evaluation uses Mathlib's
+monic polynomial evaluation determinant theorem directly.
