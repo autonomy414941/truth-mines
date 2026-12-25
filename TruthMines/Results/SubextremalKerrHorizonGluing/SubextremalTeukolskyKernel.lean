@@ -3004,5 +3004,387 @@ theorem ker_subextremalQShearCLM_pointwise (b : ℝ) (hb : |b| < 1) (s : ℕ)
     rw [hxG, hg0_zero, smoothToSphereH_zero, Submodule.coe_zero]
   exact Prod.ext (Prod.ext hu1 hu2) hG_zero
 
+/-! ### 6. Two-Chart Cylindrical Pullback, Azimuthal Fourier Completeness, and Teukolsky–Starobinsky Mode Injectivity -/
+
+/-- General `2 × 2` invertible Jacobian `M = [[m22, m23], [m32, m33]]` with inverse
+`N = [[n22, n23], [n32, n33]]`: exact algebraic covariance of `Δ₀`, Stage-1 drift trace,
+Stage-1/4 shift-vector inversion, and Stage-2/5 `linStage2MatEntry` contraction. -/
+private lemma linStages_alg_pull2D_gen
+    {m22 m23 m32 m33 n22 n23 n32 n33 : ℝ}
+    (hmn1 : m22 * n22 + m23 * n32 = 1)
+    (hmn2 : m22 * n23 + m23 * n33 = 0)
+    (hmn3 : m32 * n22 + m33 * n32 = 0)
+    (hmn4 : m32 * n23 + m33 * n33 = 1)
+    {g0 g1 g2 : ℝ} (hΔ : g0 * g2 - g1 ^ 2 ≠ 0) :
+    let ps0 := fun t0 t1 t2 : ℝ => m22 ^ 2 * t0 + 2 * m22 * m32 * t1 + m32 ^ 2 * t2
+    let ps1 := fun t0 t1 t2 : ℝ => m22 * m23 * t0 + (m22 * m33 + m23 * m32) * t1 + m32 * m33 * t2
+    let ps2 := fun t0 t1 t2 : ℝ => m23 ^ 2 * t0 + 2 * m23 * m33 * t1 + m33 ^ 2 * t2
+    let pv2 := fun v2 v3 : ℝ => n22 * v2 + n23 * v3
+    let pv3 := fun v2 v3 : ℝ => n32 * v2 + n33 * v3
+    let gN0 := ps0 g0 g1 g2
+    let gN1 := ps1 g0 g1 g2
+    let gN2 := ps2 g0 g1 g2
+    let Δ := g0 * g2 - g1 ^ 2
+    let ΔN := gN0 * gN2 - gN1 ^ 2
+    (∀ dg0 dg1 dg2 : ℝ,
+      (gN2 * ps0 dg0 dg1 dg2 + gN0 * ps2 dg0 dg1 dg2 - 2 * gN1 * ps1 dg0 dg1 dg2) / (2 * ΔN) =
+        (g2 * dg0 + g0 * dg2 - 2 * g1 * dg1) / (2 * Δ)) ∧
+    (∀ δg0 δg1 δg2 b2 b3 : ℝ,
+      ps0 δg0 δg1 δg2 * pv2 b2 b3 + ps1 δg0 δg1 δg2 * pv3 b2 b3 =
+        m22 * (δg0 * b2 + δg1 * b3) + m32 * (δg1 * b2 + δg2 * b3) ∧
+      ps1 δg0 δg1 δg2 * pv2 b2 b3 + ps2 δg0 δg1 δg2 * pv3 b2 b3 =
+        m23 * (δg0 * b2 + δg1 * b3) + m33 * (δg1 * b2 + δg2 * b3)) ∧
+    (∀ q2 q3 : ℝ,
+      -(gN2 * (m22 * q2 + m32 * q3) - gN1 * (m23 * q2 + m33 * q3)) / ΔN =
+        pv2 (-(g2 * q2 - g1 * q3) / Δ) (-(-g1 * q2 + g0 * q3) / Δ) ∧
+      -(-gN1 * (m22 * q2 + m32 * q3) + gN0 * (m23 * q2 + m33 * q3)) / ΔN =
+        pv3 (-(g2 * q2 - g1 * q3) / Δ) (-(-g1 * q2 + g0 * q3) / Δ)) ∧
+    (∀ dg0 dg1 dg2 k0 k1 k2 : ℝ,
+      let dgN0 := ps0 dg0 dg1 dg2
+      let dgN1 := ps1 dg0 dg1 dg2
+      let dgN2 := ps2 dg0 dg1 dg2
+      let kN : Fin 3 → ℝ := ![ps0 k0 k1 k2, ps1 k0 k1 k2, ps2 k0 k1 k2]
+      let kS : Fin 3 → ℝ := ![k0, k1, k2]
+      let rS := fun i : Fin 3 => ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 i j * kS j
+      (∑ j : Fin 3, linStage2MatEntry gN0 gN1 gN2 dgN0 dgN1 dgN2 0 j * kN j) =
+        ps0 (rS 0) (rS 1) (rS 2) ∧
+      (∑ j : Fin 3, linStage2MatEntry gN0 gN1 gN2 dgN0 dgN1 dgN2 1 j * kN j) =
+        ps1 (rS 0) (rS 1) (rS 2) ∧
+      (∑ j : Fin 3, linStage2MatEntry gN0 gN1 gN2 dgN0 dgN1 dgN2 2 j * kN j) =
+        ps2 (rS 0) (rS 1) (rS 2)) := by
+  intro ps0 ps1 ps2 pv2 pv3 gN0 gN1 gN2 Δ ΔN
+  let detM := m22 * m33 - m23 * m32
+  have hdet_prod : detM * (n22 * n33 - n23 * n32) = 1 := by
+    dsimp [detM]
+    calc (m22 * m33 - m23 * m32) * (n22 * n33 - n23 * n32)
+        = (m22 * n22 + m23 * n32) * (m32 * n23 + m33 * n33) -
+          (m22 * n23 + m23 * n33) * (m32 * n22 + m33 * n32) := by ring
+      _ = 1 := by rw [hmn1, hmn2, hmn3, hmn4]; ring
+  have hdetM_ne : detM ≠ 0 := left_ne_zero_of_mul_eq_one hdet_prod
+  have hm33_eq : m33 = detM * n22 := by
+    dsimp [detM]; linear_combination -m33 * hmn1 + m23 * hmn3
+  have hm23_eq : m23 = -detM * n23 := by
+    dsimp [detM]; linear_combination m33 * hmn2 - m23 * hmn4
+  have hm32_eq : m32 = -detM * n32 := by
+    dsimp [detM]; linear_combination m22 * hmn3 - m32 * hmn1
+  have hm22_eq : m22 = detM * n33 := by
+    dsimp [detM]; linear_combination -m22 * hmn4 + m32 * hmn2
+  have hΔN_eq : ΔN = detM ^ 2 * Δ := by
+    dsimp [ΔN, Δ, gN0, gN1, gN2, ps0, ps1, ps2, detM]; ring
+  have hΔN_ne : ΔN ≠ 0 := by rw [hΔN_eq]; exact mul_ne_zero (pow_ne_zero 2 hdetM_ne) hΔ
+  refine ⟨fun dg0 dg1 dg2 => ?_, fun δg0 δg1 δg2 b2 b3 => ?_,
+          fun q2 q3 => ?_, fun dg0 dg1 dg2 k0 k1 k2 => ?_⟩
+  · have hnum : gN2 * ps0 dg0 dg1 dg2 + gN0 * ps2 dg0 dg1 dg2 - 2 * gN1 * ps1 dg0 dg1 dg2 =
+        detM ^ 2 * (g2 * dg0 + g0 * dg2 - 2 * g1 * dg1) := by
+      dsimp [gN0, gN1, gN2, ps0, ps1, ps2, detM]; ring
+    rw [hnum, hΔN_eq]; field_simp [hdetM_ne, hΔ]
+  · dsimp [ps0, ps1, ps2, pv2, pv3]
+    constructor
+    · linear_combination
+        (m22 * δg0 + m32 * δg1) * b2 * hmn1 + (m22 * δg0 + m32 * δg1) * b3 * hmn2 +
+        (m22 * δg1 + m32 * δg2) * b2 * hmn3 + (m22 * δg1 + m32 * δg2) * b3 * hmn4
+    · linear_combination
+        (m23 * δg0 + m33 * δg1) * b2 * hmn1 + (m23 * δg0 + m33 * δg1) * b3 * hmn2 +
+        (m23 * δg1 + m33 * δg2) * b2 * hmn3 + (m23 * δg1 + m33 * δg2) * b3 * hmn4
+  · constructor
+    · have hnum : gN2 * (m22 * q2 + m32 * q3) - gN1 * (m23 * q2 + m33 * q3) =
+          detM * (m33 * (g2 * q2 - g1 * q3) - m23 * (-g1 * q2 + g0 * q3)) := by
+        dsimp [gN1, gN2, ps1, ps2, detM]; ring
+      rw [hnum, hm33_eq, hm23_eq, hΔN_eq]
+      dsimp [pv2]; field_simp [hdetM_ne, hΔ]; ring
+    · have hnum : -gN1 * (m22 * q2 + m32 * q3) + gN0 * (m23 * q2 + m33 * q3) =
+          detM * (-m32 * (g2 * q2 - g1 * q3) + m22 * (-g1 * q2 + g0 * q3)) := by
+        dsimp [gN0, gN1, ps0, ps1, detM]; ring
+      rw [hnum, hm32_eq, hm22_eq, hΔN_eq]
+      dsimp [pv3]; field_simp [hdetM_ne, hΔ]; ring
+  · dsimp only
+    have hsum_eq : ∀ (a0 a1 a2 d0 d1 d2 c0 c1 c2 : ℝ), a0 * a2 - a1 ^ 2 ≠ 0 →
+        ((4 * (a0 * a2 - a1 ^ 2)) *
+          (∑ j : Fin 3, linStage2MatEntry a0 a1 a2 d0 d1 d2 0 j * (![c0, c1, c2] : Fin 3 → ℝ) j) =
+          -(a0 * d2 + 2 * a1 * d1 - 2 * a2 * d0) * c0 - (-4 * a0 * d1 + 2 * a1 * d0) * c1 - (a0 * d0) * c2) ∧
+        ((4 * (a0 * a2 - a1 ^ 2)) *
+          (∑ j : Fin 3, linStage2MatEntry a0 a1 a2 d0 d1 d2 1 j * (![c0, c1, c2] : Fin 3 → ℝ) j) =
+          -(2 * a1 * d2 - a2 * d1) * c0 - (-a0 * d2 - a2 * d0) * c1 - (-a0 * d1 + 2 * a1 * d0) * c2) ∧
+        ((4 * (a0 * a2 - a1 ^ 2)) *
+          (∑ j : Fin 3, linStage2MatEntry a0 a1 a2 d0 d1 d2 2 j * (![c0, c1, c2] : Fin 3 → ℝ) j) =
+          -(a2 * d2) * c0 - (2 * a1 * d2 - 4 * a2 * d1) * c1 - (-2 * a0 * d2 + 2 * a1 * d1 + a2 * d0) * c2) := by
+      intro a0 a1 a2 d0 d1 d2 c0 c1 c2 ha
+      refine ⟨?_, ?_, ?_⟩ <;>
+        (simp only [Fin.sum_univ_three, linStage2MatEntry, Fin.zero_eta, Fin.mk_one,
+           Fin.reduceFinMk, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.isValue,
+           Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+         field_simp [ha]; ring)
+    have h4ΔN_ne : 4 * ΔN ≠ 0 := mul_ne_zero (by norm_num) hΔN_ne
+    obtain ⟨eN0, eN1, eN2⟩ := hsum_eq gN0 gN1 gN2 (ps0 dg0 dg1 dg2) (ps1 dg0 dg1 dg2) (ps2 dg0 dg1 dg2)
+      (ps0 k0 k1 k2) (ps1 k0 k1 k2) (ps2 k0 k1 k2) hΔN_ne
+    obtain ⟨eS0, eS1, eS2⟩ := hsum_eq g0 g1 g2 dg0 dg1 dg2 k0 k1 k2 hΔ
+    change (4 * ΔN) * _ = _ at eN0 eN1 eN2
+    change (4 * Δ) * _ = _ at eS0 eS1 eS2
+    refine ⟨mul_left_cancel₀ h4ΔN_ne ?_, mul_left_cancel₀ h4ΔN_ne ?_, mul_left_cancel₀ h4ΔN_ne ?_⟩
+    · rw [eN0, hΔN_eq]
+      have hr : (4 * (detM ^ 2 * Δ)) * ps0
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 0 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 1 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 2 j * (![k0, k1, k2] : Fin 3 → ℝ) j) =
+          detM ^ 2 * ps0 ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 0 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+            ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 1 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+            ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 2 j * (![k0, k1, k2] : Fin 3 → ℝ) j) := by
+        dsimp [ps0]; ring
+      rw [hr, eS0, eS1, eS2]
+      dsimp [gN0, gN1, gN2, ps0, ps1, ps2, detM]; ring
+    · rw [eN1, hΔN_eq]
+      have hr : (4 * (detM ^ 2 * Δ)) * ps1
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 0 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 1 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 2 j * (![k0, k1, k2] : Fin 3 → ℝ) j) =
+          detM ^ 2 * ps1 ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 0 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+            ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 1 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+            ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 2 j * (![k0, k1, k2] : Fin 3 → ℝ) j) := by
+        dsimp [ps1]; ring
+      rw [hr, eS0, eS1, eS2]
+      dsimp [gN0, gN1, gN2, ps0, ps1, ps2, detM]; ring
+    · rw [eN2, hΔN_eq]
+      have hr : (4 * (detM ^ 2 * Δ)) * ps2
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 0 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 1 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+          (∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 2 j * (![k0, k1, k2] : Fin 3 → ℝ) j) =
+          detM ^ 2 * ps2 ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 0 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+            ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 1 j * (![k0, k1, k2] : Fin 3 → ℝ) j)
+            ((4 * Δ) * ∑ j : Fin 3, linStage2MatEntry g0 g1 g2 dg0 dg1 dg2 2 j * (![k0, k1, k2] : Fin 3 → ℝ) j) := by
+        dsimp [ps2]; ring
+      rw [hr, eS0, eS1, eS2]
+      dsimp [gN0, gN1, gN2, ps0, ps1, ps2, detM]; ring
+
+private def cylRho (c : Bool) (y : ℝ) : ℝ :=
+  Real.sqrt ((1 - poleSign c * y) / (1 + poleSign c * y))
+
+private def cylDrho (c : Bool) (y : ℝ) : ℝ :=
+  -poleSign c / ((1 + poleSign c * y) ^ 2 * cylRho c y)
+
+private def cylJac22 (c : Bool) (x : Vec4) : ℝ := cylDrho c (x 2) * Real.cos (x 3)
+private def cylJac23 (c : Bool) (x : Vec4) : ℝ := -cylRho c (x 2) * Real.sin (x 3)
+private def cylJac32 (c : Bool) (x : Vec4) : ℝ := cylDrho c (x 2) * Real.sin (x 3)
+private def cylJac33 (c : Bool) (x : Vec4) : ℝ := cylRho c (x 2) * Real.cos (x 3)
+
+private def cylInvJac22 (c : Bool) (x : Vec4) : ℝ := Real.cos (x 3) / cylDrho c (x 2)
+private def cylInvJac23 (c : Bool) (x : Vec4) : ℝ := Real.sin (x 3) / cylDrho c (x 2)
+private def cylInvJac32 (c : Bool) (x : Vec4) : ℝ := -Real.sin (x 3) / cylRho c (x 2)
+private def cylInvJac33 (c : Bool) (x : Vec4) : ℝ := Real.cos (x 3) / cylRho c (x 2)
+
+private def cylPullSym22 (c : Bool) (t22 t23 t33 : Vec4 → ℝ) (x : Vec4) : ℝ :=
+  let sx := cylToStereo4 c x
+  (cylJac22 c x) ^ 2 * t22 sx + 2 * cylJac22 c x * cylJac32 c x * t23 sx +
+    (cylJac32 c x) ^ 2 * t33 sx
+
+private def cylPullSym23 (c : Bool) (t22 t23 t33 : Vec4 → ℝ) (x : Vec4) : ℝ :=
+  let sx := cylToStereo4 c x
+  cylJac22 c x * cylJac23 c x * t22 sx +
+    (cylJac22 c x * cylJac33 c x + cylJac23 c x * cylJac32 c x) * t23 sx +
+    cylJac32 c x * cylJac33 c x * t33 sx
+
+private def cylPullSym33 (c : Bool) (t22 t23 t33 : Vec4 → ℝ) (x : Vec4) : ℝ :=
+  let sx := cylToStereo4 c x
+  (cylJac23 c x) ^ 2 * t22 sx + 2 * cylJac23 c x * cylJac33 c x * t23 sx +
+    (cylJac33 c x) ^ 2 * t33 sx
+
+private def cylPullVec2 (c : Bool) (v2 v3 : Vec4 → ℝ) (x : Vec4) : ℝ :=
+  let sx := cylToStereo4 c x
+  cylInvJac22 c x * v2 sx + cylInvJac23 c x * v3 sx
+
+private def cylPullVec3 (c : Bool) (v2 v3 : Vec4 → ℝ) (x : Vec4) : ℝ :=
+  let sx := cylToStereo4 c x
+  cylInvJac32 c x * v2 sx + cylInvJac33 c x * v3 sx
+
+private def cylPullbackJetData4 (c : Bool) (J : DoubleNullJetData4) : DoubleNullJetData4 where
+  Ω₀   x := J.Ω₀ (cylToStereo4 c x)
+  g22    := cylPullSym22 c J.g22 J.g23 J.g33
+  g23    := cylPullSym23 c J.g22 J.g23 J.g33
+  g33    := cylPullSym33 c J.g22 J.g23 J.g33
+  b12    := cylPullVec2 c J.b12 J.b13
+  b13    := cylPullVec3 c J.b12 J.b13
+  k22    := cylPullSym22 c J.k22 J.k23 J.k33
+  k23    := cylPullSym23 c J.k22 J.k23 J.k33
+  k33    := cylPullSym33 c J.k22 J.k23 J.k33
+  w1   x := J.w1 (cylToStereo4 c x)
+  b22    := cylPullVec2 c J.b22 J.b23
+  b23    := cylPullVec3 c J.b22 J.b23
+  h22    := cylPullSym22 c J.h22 J.h23 J.h33
+  h23    := cylPullSym23 c J.h22 J.h23 J.h33
+  h33    := cylPullSym33 c J.h22 J.h23 J.h33
+  w2   x := J.w2 (cylToStereo4 c x)
+  b32    := cylPullVec2 c J.b32 J.b33
+  b33    := cylPullVec3 c J.b32 J.b33
+  tau3 x := J.tau3 (cylToStereo4 c x)
+
+private lemma cylRho_pos_and_drho_ne (c : Bool) {y : ℝ} (hy : |y| < 1) :
+    0 < cylRho c y ∧ cylRho c y ≠ 0 ∧ cylDrho c y ≠ 0 ∧ 0 < 1 + poleSign c * y := by
+  have hlt := abs_lt.mp hy
+  have h1my : 0 < 1 - poleSign c * y := by cases c <;> simp [poleSign] <;> linarith
+  have h1py : 0 < 1 + poleSign c * y := by cases c <;> simp [poleSign] <;> linarith
+  have hρ : 0 < cylRho c y := Real.sqrt_pos.mpr (div_pos h1my h1py)
+  have hε : poleSign c ≠ 0 := by cases c <;> simp [poleSign]
+  refine ⟨hρ, ne_of_gt hρ, ?_, h1py⟩
+  unfold cylDrho
+  exact div_ne_zero (neg_ne_zero.mpr hε) (mul_ne_zero (pow_ne_zero 2 (ne_of_gt h1py)) (ne_of_gt hρ))
+
+private lemma cylJac_inv_identities (c : Bool) {x : Vec4} (hx : |x 2| < 1) :
+    cylJac22 c x * cylInvJac22 c x + cylJac23 c x * cylInvJac32 c x = 1 ∧
+    cylJac22 c x * cylInvJac23 c x + cylJac23 c x * cylInvJac33 c x = 0 ∧
+    cylJac32 c x * cylInvJac22 c x + cylJac33 c x * cylInvJac32 c x = 0 ∧
+    cylJac32 c x * cylInvJac23 c x + cylJac33 c x * cylInvJac33 c x = 1 := by
+  obtain ⟨_, hρ_ne, hdr_ne, _⟩ := cylRho_pos_and_drho_ne c hx
+  have hcs := Real.cos_sq_add_sin_sq (x 3)
+  unfold cylJac22 cylJac23 cylJac32 cylJac33 cylInvJac22 cylInvJac23 cylInvJac32 cylInvJac33
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · field_simp [hρ_ne, hdr_ne]; linear_combination hcs
+  · field_simp [hρ_ne, hdr_ne]; ring
+  · field_simp [hρ_ne, hdr_ne]; ring
+  · field_simp [hρ_ne, hdr_ne]; linear_combination hcs
+
+private lemma projH4_cylToStereo4 (c : Bool) (x : Vec4) :
+    projH4 (cylToStereo4 c x) = cylToStereo4 c (projH4 x) := by
+  ext i
+  fin_cases i <;> simp [cylToStereo4, projH4_zero, projH4_one, projH4_two, projH4_three]
+
+private lemma pullback_cylToStereo4_jetDoubleNullMetric4_eq (c : Bool) (J : DoubleNullJetData4)
+    {x : Vec4} (hx : |x 2| < 1) :
+    pullbackSym2_4 (cylToStereo4 c) (jetDoubleNullMetric4 J) x =
+      jetDoubleNullMetric4 (cylPullbackJetData4 c J) x := by
+  let J' := cylPullbackJetData4 c J
+  let sx := cylToStereo4 c x
+  have hx0 : sx 0 = x 0 := by simp [sx, cylToStereo4]
+  have hp : projH4 sx = cylToStereo4 c (projH4 x) := projH4_cylToStereo4 c x
+  obtain ⟨hmn1, hmn2, hmn3, hmn4⟩ := cylJac_inv_identities c hx
+  have hΩ : jetOmega4 J' x = jetOmega4 J sx := by
+    simp [J', sx, jetOmega4, cylPullbackJetData4, hx0, hp]
+  have hβ2 : jetBeta2 J' x = cylInvJac22 c x * jetBeta2 J sx + cylInvJac23 c x * jetBeta3 J sx := by
+    simp only [J', sx, jetBeta2, jetBeta3, cylPullbackJetData4, cylPullVec2,
+      cylInvJac22, cylInvJac23, projH4_two, projH4_three, hx0, hp]
+    ring
+  have hβ3 : jetBeta3 J' x = cylInvJac32 c x * jetBeta2 J sx + cylInvJac33 c x * jetBeta3 J sx := by
+    simp only [J', sx, jetBeta2, jetBeta3, cylPullbackJetData4, cylPullVec3,
+      cylInvJac32, cylInvJac33, projH4_two, projH4_three, hx0, hp]
+    ring
+  have hγ22 : jetGamma22 J' x =
+      (cylJac22 c x) ^ 2 * jetGamma22 J sx + 2 * cylJac22 c x * cylJac32 c x * jetGamma23 J sx +
+        (cylJac32 c x) ^ 2 * jetGamma33 J sx := by
+    simp only [J', sx, jetGamma22, jetGamma23, jetGamma33, cylPullbackJetData4, cylPullSym22,
+      cylJac22, cylJac32, projH4_two, projH4_three, hx0, hp]
+    ring
+  have hγ23 : jetGamma23 J' x =
+      cylJac22 c x * cylJac23 c x * jetGamma22 J sx +
+        (cylJac22 c x * cylJac33 c x + cylJac23 c x * cylJac32 c x) * jetGamma23 J sx +
+        cylJac32 c x * cylJac33 c x * jetGamma33 J sx := by
+    simp only [J', sx, jetGamma22, jetGamma23, jetGamma33, cylPullbackJetData4, cylPullSym23,
+      cylJac22, cylJac23, cylJac32, cylJac33, projH4_two, projH4_three, hx0, hp]
+    ring
+  have hγ33 : jetGamma33 J' x =
+      (cylJac23 c x) ^ 2 * jetGamma22 J sx + 2 * cylJac23 c x * cylJac33 c x * jetGamma23 J sx +
+        (cylJac33 c x) ^ 2 * jetGamma33 J sx := by
+    simp only [J', sx, jetGamma22, jetGamma23, jetGamma33, cylPullbackJetData4, cylPullSym33,
+      cylJac23, cylJac33, projH4_two, projH4_three, hx0, hp]
+    ring
+  have hs2 : -(jetGamma22 J' x * jetBeta2 J' x + jetGamma23 J' x * jetBeta3 J' x) =
+      cylJac22 c x * (-(jetGamma22 J sx * jetBeta2 J sx + jetGamma23 J sx * jetBeta3 J sx)) +
+      cylJac32 c x * (-(jetGamma23 J sx * jetBeta2 J sx + jetGamma33 J sx * jetBeta3 J sx)) := by
+    rw [hγ22, hγ23, hβ2, hβ3]
+    linear_combination
+      -(cylJac22 c x * jetGamma22 J sx + cylJac32 c x * jetGamma23 J sx) * jetBeta2 J sx * hmn1 -
+      (cylJac22 c x * jetGamma22 J sx + cylJac32 c x * jetGamma23 J sx) * jetBeta3 J sx * hmn2 -
+      (cylJac22 c x * jetGamma23 J sx + cylJac32 c x * jetGamma33 J sx) * jetBeta2 J sx * hmn3 -
+      (cylJac22 c x * jetGamma23 J sx + cylJac32 c x * jetGamma33 J sx) * jetBeta3 J sx * hmn4
+  have hs3 : -(jetGamma23 J' x * jetBeta2 J' x + jetGamma33 J' x * jetBeta3 J' x) =
+      cylJac23 c x * (-(jetGamma22 J sx * jetBeta2 J sx + jetGamma23 J sx * jetBeta3 J sx)) +
+      cylJac33 c x * (-(jetGamma23 J sx * jetBeta2 J sx + jetGamma33 J sx * jetBeta3 J sx)) := by
+    rw [hγ23, hγ33, hβ2, hβ3]
+    linear_combination
+      -(cylJac23 c x * jetGamma22 J sx + cylJac33 c x * jetGamma23 J sx) * jetBeta2 J sx * hmn1 -
+      (cylJac23 c x * jetGamma22 J sx + cylJac33 c x * jetGamma23 J sx) * jetBeta3 J sx * hmn2 -
+      (cylJac23 c x * jetGamma23 J sx + cylJac33 c x * jetGamma33 J sx) * jetBeta2 J sx * hmn3 -
+      (cylJac23 c x * jetGamma23 J sx + cylJac33 c x * jetGamma33 J sx) * jetBeta3 J sx * hmn4
+  have hq2 : cylJac22 c x * jetBeta2 J' x + cylJac23 c x * jetBeta3 J' x = jetBeta2 J sx := by
+    rw [hβ2, hβ3]; linear_combination jetBeta2 J sx * hmn1 + jetBeta3 J sx * hmn2
+  have hq3 : cylJac32 c x * jetBeta2 J' x + cylJac33 c x * jetBeta3 J' x = jetBeta3 J sx := by
+    rw [hβ2, hβ3]; linear_combination jetBeta2 J sx * hmn3 + jetBeta3 J sx * hmn4
+  have hg11 : jetGamma22 J' x * (jetBeta2 J' x) ^ 2 +
+      2 * jetGamma23 J' x * jetBeta2 J' x * jetBeta3 J' x +
+      jetGamma33 J' x * (jetBeta3 J' x) ^ 2 =
+      jetGamma22 J sx * (jetBeta2 J sx) ^ 2 +
+        2 * jetGamma23 J sx * jetBeta2 J sx * jetBeta3 J sx +
+        jetGamma33 J sx * (jetBeta3 J sx) ^ 2 := by
+    calc jetGamma22 J' x * (jetBeta2 J' x) ^ 2 +
+          2 * jetGamma23 J' x * jetBeta2 J' x * jetBeta3 J' x +
+          jetGamma33 J' x * (jetBeta3 J' x) ^ 2
+        = jetGamma22 J sx * (cylJac22 c x * jetBeta2 J' x + cylJac23 c x * jetBeta3 J' x) ^ 2 +
+          2 * jetGamma23 J sx * (cylJac22 c x * jetBeta2 J' x + cylJac23 c x * jetBeta3 J' x) *
+            (cylJac32 c x * jetBeta2 J' x + cylJac33 c x * jetBeta3 J' x) +
+          jetGamma33 J sx * (cylJac32 c x * jetBeta2 J' x + cylJac33 c x * jetBeta3 J' x) ^ 2 := by
+          rw [hγ22, hγ23, hγ33]; ring
+      _ = _ := by rw [hq2, hq3]
+  have hjac : jacobianMat4 (cylToStereo4 c) x =
+      !![1, 0, 0, 0;
+         0, 1, 0, 0;
+         0, 0, cylJac22 c x, cylJac23 c x;
+         0, 0, cylJac32 c x, cylJac33 c x] := by
+    simpa [cylJac22, cylJac23, cylJac32, cylJac33, cylDrho, cylRho] using
+      jacobianMat4_cylToStereo4 c hx
+  dsimp only [J', sx] at hΩ hs2 hs3 hg11 hγ22 hγ23 hγ33
+  ext a d
+  unfold pullbackSym2_4
+  rw [hjac]
+  fin_cases a <;> fin_cases d <;>
+    (simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four,
+      jetDoubleNullMetric4, doubleNullMetric4, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
+     try rw [hΩ]
+     try linarith [hs2, hs3, hg11, hγ22, hγ23, hγ33])
+
+private lemma pullback_cylToStereo4_linJetMetric4_eq (c : Bool) (J δJ : DoubleNullJetData4)
+    {x : Vec4} (hx : |x 2| < 1) :
+    pullbackSym2_4 (cylToStereo4 c) (linJetMetric4 J δJ) x =
+      linJetMetric4 (cylPullbackJetData4 c J) (cylPullbackJetData4 c δJ) x := by
+  have haff : ∀ t : ℝ,
+      cylPullbackJetData4 c (addJetData4 J (smulJetData4 t δJ)) =
+      addJetData4 (cylPullbackJetData4 c J) (smulJetData4 t (cylPullbackJetData4 c δJ)) := by
+    intro t
+    cases J; cases δJ
+    dsimp only [cylPullbackJetData4, addJetData4, smulJetData4]
+    congr 1 <;> (ext w; dsimp [cylPullSym22, cylPullSym23, cylPullSym33,
+      cylPullVec2, cylPullVec3]; ring)
+  ext a d
+  have hlhs : HasDerivAt
+      (fun t : ℝ => pullbackSym2_4 (cylToStereo4 c)
+        (jetDoubleNullMetric4 (addJetData4 J (smulJetData4 t δJ))) x a d)
+      (pullbackSym2_4 (cylToStereo4 c) (linJetMetric4 J δJ) x a d) 0 := by
+    have hfn : (fun t : ℝ => pullbackSym2_4 (cylToStereo4 c)
+        (jetDoubleNullMetric4 (addJetData4 J (smulJetData4 t δJ))) x a d) =
+        fun t : ℝ => ∑ μ : Fin 4, ∑ ν : Fin 4,
+          jetDoubleNullMetric4 (addJetData4 J (smulJetData4 t δJ))
+            (cylToStereo4 c x) μ ν *
+            (jacobianMat4 (cylToStereo4 c) x μ a * jacobianMat4 (cylToStereo4 c) x ν d) := by
+      ext t; rw [pullbackSym2_4_apply]; refine Finset.sum_congr rfl fun μ _ =>
+        Finset.sum_congr rfl fun ν _ => by unfold jacobianMat4; ring
+    rw [hfn]
+    refine (HasDerivAt.fun_sum fun μ _ => HasDerivAt.fun_sum fun ν _ =>
+      (hasDerivAt_jetDoubleNullMetric4 J δJ (cylToStereo4 c x) μ ν).mul_const _).congr_deriv ?_
+    rw [pullbackSym2_4_apply]; refine Finset.sum_congr rfl fun μ _ =>
+      Finset.sum_congr rfl fun ν _ => by unfold jacobianMat4; ring
+  have hrhs : HasDerivAt
+      (fun t : ℝ => jetDoubleNullMetric4
+        (addJetData4 (cylPullbackJetData4 c J)
+          (smulJetData4 t (cylPullbackJetData4 c δJ))) x a d)
+      (linJetMetric4 (cylPullbackJetData4 c J) (cylPullbackJetData4 c δJ) x a d) 0 :=
+    hasDerivAt_jetDoubleNullMetric4 _ _ x a d
+  have heq : (fun t : ℝ => pullbackSym2_4 (cylToStereo4 c)
+        (jetDoubleNullMetric4 (addJetData4 J (smulJetData4 t δJ))) x a d) =
+      (fun t : ℝ => jetDoubleNullMetric4
+        (addJetData4 (cylPullbackJetData4 c J)
+          (smulJetData4 t (cylPullbackJetData4 c δJ))) x a d) := by
+    ext t
+    rw [pullback_cylToStereo4_jetDoubleNullMetric4_eq c _ hx, haff t]
+  rw [heq] at hlhs
+  exact hlhs.unique hrhs
+
 end TruthMines.SubextremalKerrHorizonGluing
 end
