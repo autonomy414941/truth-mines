@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.GLKernelBound
-public import TruthMines.Core.NumberTheory.Automorphic.Induction.Exactness
+import TruthMines.Core.NumberTheory.Automorphic.Induction.Exactness
 
 @[expose] public noncomputable section
 set_option autoImplicit false

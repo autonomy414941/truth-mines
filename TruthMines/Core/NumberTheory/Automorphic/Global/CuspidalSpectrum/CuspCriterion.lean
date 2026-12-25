@@ -65,7 +65,7 @@ theorem mem_cuspidalHilbert_iff_test_cuspidal (hn : 0<n) (x : normOneL2 n μ) :
     change x∈closure (LinearMap.range (cuspToL2 μ) : Set (normOneL2 n μ))
     apply Metric.mem_closure_iff.mpr
     intro ε hε
-    obtain ⟨T,c,_,ha⟩ := exists_restrictedTest_approx_action μ hn
+    obtain ⟨T,c,_,_,_,ha⟩ := exists_restrictedTest_approx_action μ hn
       (normOneRightRegular μ) (normOneRightRegular_strongContinuous μ) x hε
     obtain ⟨f,hf⟩ := integratedCuspTest_mem_range_of_cuspidal μ hn T x (h T)
     have hnorm : ‖((c:ℂ)⁻¹) • integratedCuspTest μ T x-x‖<ε := ha

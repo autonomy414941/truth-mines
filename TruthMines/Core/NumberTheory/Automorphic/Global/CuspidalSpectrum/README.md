@@ -91,7 +91,10 @@ XII §3, Theorem 6.
   class and continuous representative.
 * `exists_restrictedTest_approx_action` and
   `exists_compactCuspTest_approx` prove the actual approximate identity
-  estimate using positive integral normalization, including separation
+  estimate using explicitly nonnegative tests with positive integral
+  normalization (the exact integral identity is part of the conclusion),
+  in arbitrary strongly continuous complex Banach representations for the
+  first theorem, including separation
   on every nonzero invariant subspace.
 * `mem_cuspidalHilbert_iff_test_cuspidal` proves both directions of the
   norm-one test-convolution characterization of the existing closed
@@ -111,7 +114,10 @@ XII §3, Theorem 6.
   actual unitary intertwiners to one finite-dimensional eigenspace. The
   unitary equivalence predicate requires invariance of both subspaces and agrees with actual restricted-action
   unitary intertwiners.
-  Countability comes from the separability of genuine quotient L².
+  Every full-action intertwiner commutes with the norm-one action by
+  `cuspHilbertAction_normOne`, so the restricted integrated tests suffice
+  for the full fixed-character spectral theorem. Countability comes from
+  the separability of genuine quotient L².
 * `cuspConstituent_cyclic` and
   `cuspConstituent_cofiniteReciprocalParameter` connect the actual irreducible
   constituents to the canonical unramified Satake theorem and its
@@ -120,7 +126,8 @@ XII §3, Theorem 6.
   test vector in every nonzero invariant closed summand, with a
   genuine square-integrable cusp representative transforming by the
   prescribed continuous split-central character, equality to its actual
-  Petersson vector, and all quotient height moments. This is an actual
+  Petersson vector, its exact pointwise norm-one representative, and all
+  quotient height moments. This is an actual
   input to the global Rankin–Selberg pairing, not a separately stipulated moment bound.
 
 The convolution characterization above uses smooth restricted norm-one

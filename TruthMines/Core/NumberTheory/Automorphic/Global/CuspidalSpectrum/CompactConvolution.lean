@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.IntegratedConvolution
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.TestNeighborhood
+import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalSpectrum.TestNeighborhood
 public import TruthMines.Core.OperatorTheory.BoundedContinuousHilbertSchmidt
 
 @[expose] public noncomputable section
@@ -169,10 +169,12 @@ set_option maxHeartbeats 1000000 in
 approximate identities after restriction to norm one, in every strongly
 continuous bounded representation of that subgroup. -/
 theorem exists_restrictedTest_approx_action {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [CompleteSpace E] (hn : 0<n)
+    [NormedSpace ℂ E] [CompleteSpace E] (hn : 0<n)
     (σ : G→* (E→L[ℂ]E)) (hcont : ∀ x : E,Continuous fun g=>σ g x)
     (x : E) {ε : ℝ} (hε : 0<ε) :
     ∃ T : RestrictedGLTest n K,∃ c : ℝ,0<c ∧
+      (∀ g : AdelicGL n K,∃ a : ℝ,0≤a ∧ T.eval g=(a:ℂ)) ∧
+      (∫ g : G,T.eval g.val ∂μ)=(c:ℂ) ∧
       ‖((c:ℂ)⁻¹) • (∫ g : G,T.eval g.val • σ g x ∂μ)-x‖<ε := by
   let V : Set (AdelicGL n K) :=
     {g | ‖σ (normOneProjection hn g) x-x‖<ε/2}
@@ -235,14 +237,14 @@ theorem exists_restrictedTest_approx_action {E : Type*} [NormedAddCommGroup E]
     (Filter.Eventually.of_forall hclose)
   rw [he,integral_mul_const] at hb
   change ‖(∫ g : G,T.eval g.val • σ g x ∂μ)-(c:ℂ) • x‖≤c*(ε/2) at hb
-  exact ⟨T,c,hc,norm_normalized_bound x ((∫ g : G,T.eval g.val • σ g x ∂μ)) hc hε hb⟩
+  exact ⟨T,c,hc,hTnn,hcInt,norm_normalized_bound x ((∫ g : G,T.eval g.val • σ g x ∂μ)) hc hε hb⟩
 
 /-- Compact smooth convolution vectors are dense after normalization in the
 actual closed cusp Hilbert space. -/
 theorem exists_compactCuspTest_approx (hn : 0<n) (x : cuspHilbert μ)
     {ε : ℝ} (hε : 0<ε) :
     ∃ T : RestrictedGLTest n K,∃ c : ℝ,0<c ∧ ‖((c:ℂ)⁻¹) • compactCuspTest μ hn T x-x‖<ε := by
-  obtain ⟨T,c,hc,h⟩ := exists_restrictedTest_approx_action μ hn (cuspNormOneAction μ)
+  obtain ⟨T,c,hc,_,_,h⟩ := exists_restrictedTest_approx_action μ hn (cuspNormOneAction μ)
     (cuspNormOneAction_continuous μ) x hε
   refine ⟨T,c,hc,?_⟩
   rw [compactCuspTest_apply μ hn T x]

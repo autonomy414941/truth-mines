@@ -1,11 +1,10 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import Mathlib.Analysis.InnerProductSpace.l2Space
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
-public import Mathlib.MeasureTheory.Function.L2Space
-public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.MeasureTheory.Function.L2Space
 
 /-! # Hilbert--Schmidt compactness for bounded continuous representatives
 Goldfeld--Jacquet, Lemma 7.2, citing Lang, SL2(R), XII §3 Thm. 6.

@@ -192,7 +192,6 @@ theorem cuspConstituent_cofiniteReciprocalParameter {r : ℕ}
     (hmin : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
       IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos r) χ) R → R≤S → R≠⊥ → R=S)
     (hS₀ : S≠⊥) :
-    let _ : CompleteSpace S := S.isClosed.completeSpace_coe
     HasCofiniteReciprocalParameter (K:=K) (n:=r) (E:=S)
       (cuspidalSummandAction μ χ S hS) := by
   let : CompleteSpace S := S.isClosed.completeSpace_coe
@@ -213,6 +212,7 @@ theorem cuspConstituent_exists_rapidVector
     ∃ T : RestrictedGLTest n K,∃ x : cuspHilbert μ,∃ f : squareCuspWithCharacter χ μ,
       x∈S ∧ compactCuspTest μ hn T x∈S ∧ compactCuspTest μ hn T x≠0 ∧
       cuspidalPeterssonVector χ μ f=compactCuspTest μ hn T x ∧
+      (∀ g : G,f.val.val.val g.val=quotientConvolution μ T x.val (π g)) ∧
       HasQuotientHeightMoments μ f.val.val.val := by
   obtain ⟨x,hx,hx₀⟩ := Submodule.exists_mem_ne_zero_of_ne_bot
     (show S.toSubmodule≠⊥ from fun he=>hS₀ (ClosedSubmodule.toSubmodule_injective he))
@@ -241,7 +241,7 @@ theorem cuspConstituent_exists_rapidVector
       quotientGLHeight g.val^N) _ _ at h
     simp_rw [normOneProjection_normOne] at h
     simpa only [HasQuotientHeightMoments,hrest] using h
-  refine ⟨T,x,f,hx,?_,hT,hfv,hm⟩
+  refine ⟨T,x,f,hx,?_,hT,hfv,hrest,hm⟩
   let P := S.toSubmodule.starProjection
   apply (S.toSubmodule.starProjection_eq_self_iff).mp
   rw [compactCuspTest_apply μ hn T x,←P.integral_comp_comm (integrable_closedCuspTest μ T x)]
