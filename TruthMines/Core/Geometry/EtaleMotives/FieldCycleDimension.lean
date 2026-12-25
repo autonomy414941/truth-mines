@@ -53,10 +53,17 @@ def pointTranscendenceDegree (f : X ⟶ Spec (.of K)) (x : X) : Cardinal.{u} :=
   letI := (pointScalar f x).hom.toAlgebra
   trdeg K (X.residueField x)
 
+/-- The dimension comparison needs only the residue-field isomorphism at
+the given point; this includes the embedding of a scheme-theoretic fiber. -/
+theorem pointTranscendenceDegree_of_residue_iso (g : X ⟶ Y)
+    (f : Y ⟶ Spec (.of K)) (x : X) [IsIso (g.residueFieldMap x)] :
+    pointTranscendenceDegree f (g x) = pointTranscendenceDegree (g ≫ f) x :=
+  trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x)
+
 theorem pointTranscendenceDegree_open (g : X ⟶ Y) [IsOpenImmersion g]
     (f : Y ⟶ Spec (.of K)) (x : X) :
     pointTranscendenceDegree f (g x) = pointTranscendenceDegree (g ≫ f) x :=
-  trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x)
+  pointTranscendenceDegree_of_residue_iso g f x
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- On an affine chart this is the ordinary transcendence degree of κ(𝔭). -/

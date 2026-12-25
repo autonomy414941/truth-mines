@@ -37,20 +37,33 @@ theorem openFunctionFieldIso_algebraMap (v : V) (a : X.presheaf.stalk (j v)) :
 
 variable [IsLocallyNoetherian V] [IsLocallyNoetherian X]
 
-/-- The length-valued order of a rational function is local for the open topology. -/
-theorem order_restrict_open (f : X.functionField) (v : V) :
-    V.ord ((openFunctionFieldIso j).hom f) v = X.ord f (j v) := by
-  have hc : coheight (j v) = coheight v := j.isOpenEmbedding.coheight_eq j
+/-- A dominant map which identifies the local ring at a point preserves the
+length-valued order there. This also applies to the generic fiber inclusion,
+which need not be an open immersion. -/
+theorem order_of_stalk_iso {V X : Scheme.{u}} [IsIntegral V] [IsIntegral X]
+    [IsLocallyNoetherian V] [IsLocallyNoetherian X] (i : V ⟶ X)
+    (hi : i (genericPoint V) = genericPoint X) (f : X.functionField) (v : V)
+    [IsIso (i.stalkMap v)] :
+    V.ord (functionFieldMapOfGeneric i hi f) v = X.ord f (i v) := by
+  have hc : coheight (i v) = coheight v := by
+    apply WithBot.coe_injective
+    rw [← ringKrullDim_stalk_eq_coheight, ← ringKrullDim_stalk_eq_coheight]
+    exact ringKrullDim_eq_of_ringEquiv (asIso (i.stalkMap v)).commRingCatIsoToRingEquiv
   by_cases hv : coheight v = 1
   · have hx := hc.trans hv
     have : Ring.KrullDimLE 1 (V.presheaf.stalk v) := krullDimLE_of_coheight_le hv.le
-    have : Ring.KrullDimLE 1 (X.presheaf.stalk (j v)) := krullDimLE_of_coheight_le hx.le
+    have : Ring.KrullDimLE 1 (X.presheaf.stalk (i v)) := krullDimLE_of_coheight_le hx.le
     rw [Scheme.ord_eq_ordHom_of_coheight_eq_one hv, Scheme.ord_eq_ordHom_of_coheight_eq_one hx]
     exact congrArg (fun t : ℤᵐ⁰ => Multiplicative.toAdd (t.unzeroD 1))
-      (order_fraction_map (asIso (j.stalkMap v)).commRingCatIsoToRingEquiv
-        (openFunctionFieldIso j).hom.hom (openFunctionFieldIso_algebraMap j v) f)
+      (order_fraction_map (asIso (i.stalkMap v)).commRingCatIsoToRingEquiv
+        (functionFieldMapOfGeneric i hi).hom (functionFieldMapOfGeneric_algebraMap i hi v) f)
   · rw [Scheme.ord_eq_zero_of_coheight_neq_one hv,
       Scheme.ord_eq_zero_of_coheight_neq_one (fun h => hv (hc.symm.trans h))]
+
+/-- The length-valued order of a rational function is local for the open topology. -/
+theorem order_restrict_open (f : X.functionField) (v : V) :
+    V.ord ((openFunctionFieldIso j).hom f) v = X.ord f (j v) :=
+  order_of_stalk_iso j (genericPoint_eq_of_isOpenImmersion j) f v
 
 /-- Equality of the actual cycle coefficients after restriction. -/
 theorem principalCycle_restrict_open [NoetherianSpace X] [NoetherianSpace V]
