@@ -62,4 +62,26 @@ theorem gluedZeroIdeal_restrict {ι : Type*} [Finite ι] (U : ι → X.Opens)
     rw [idealMap_open_basechange a b _ _ (isPullback_opens_inf (U i) (U j)) (I i),h i j]
     exact Scheme.IdealSheafData.le_map_comap _ _
 
+/-- Actual ideal sheaves agreeing on an open cover agree globally. The
+charts need not be affine; we refine each chart by all its affine opens. -/
+theorem idealSheaf_eq_of_comap_cover {ι : Type*} (U : ι → X.Opens)
+    (hc : ∀ x : X, ∃ i, x ∈ U i) (I J : X.IdealSheafData)
+    (he : ∀ i, I.comap (U i).ι = J.comap (U i).ι) : I = J := by
+  let W (v : Σ i, (U i).toScheme.affineOpens) : X.affineOpens :=
+    ⟨(U v.1).ι ''ᵁ v.2.val,v.2.prop.image_of_isOpenImmersion _⟩
+  apply Scheme.IdealSheafData.ext_of_iSup_eq_top W
+  · apply top_unique
+    intro x _
+    obtain ⟨i,hi⟩ := hc x
+    let z : U i := ⟨x,hi⟩
+    obtain ⟨_,⟨V,hV,rfl⟩,hxV,_⟩ :=
+      (U i).toScheme.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ z) isOpen_univ
+    exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨i,V,hV⟩,z,hxV,rfl⟩
+  · rintro ⟨i,V⟩
+    have h := congrArg (fun K : (U i).toScheme.IdealSheafData ↦ K.ideal V) (he i)
+    rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
+      Scheme.Opens.ι_appIso] at h
+    ext a
+    exact SetLike.ext_iff.mp h a
+
 end TruthMines.Core.Geometry.EtaleMotives
