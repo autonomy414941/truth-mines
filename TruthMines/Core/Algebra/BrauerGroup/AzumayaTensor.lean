@@ -80,9 +80,7 @@ section EndTensor
 
 variable [FiniteDimensional K A] [FiniteDimensional K B]
 
-/-- The finite-dimensional endomorphism tensor comparison, built
-directly from the native Kronecker matrix equivalence. -/
-def endTensorEquiv : (Module.End K A ⊗[K] Module.End K B) ≃ₐ[K]
+private def endTensorMatrixEquiv : (Module.End K A ⊗[K] Module.End K B) ≃ₐ[K]
     Module.End K (A ⊗[K] B) :=
   let a := Module.finBasis K A
   let b := Module.finBasis K B
@@ -91,8 +89,8 @@ def endTensorEquiv : (Module.End K A ⊗[K] Module.End K B) ≃ₐ[K]
     ((Matrix.kroneckerAlgEquiv _ _ K).trans
       (LinearMap.toMatrixAlgEquiv (a.tensorProduct b)).symm)
 
-theorem endTensorEquiv_tmul (f : Module.End K A) (g : Module.End K B) :
-    endTensorEquiv K A B (f ⊗ₜ[K] g) = TensorProduct.map f g := by
+private theorem endTensorMatrixEquiv_tmul (f : Module.End K A) (g : Module.End K B) :
+    endTensorMatrixEquiv K A B (f ⊗ₜ[K] g) = TensorProduct.map f g := by
   let a := Module.finBasis K A
   let b := Module.finBasis K B
   apply (LinearMap.toMatrixAlgEquiv (a.tensorProduct b)).injective
@@ -102,6 +100,32 @@ theorem endTensorEquiv_tmul (f : Module.End K A) (g : Module.End K B) :
           ((LinearMap.toMatrixAlgEquiv a f) ⊗ₜ[K] (LinearMap.toMatrixAlgEquiv b g)))) = _
   rw [AlgEquiv.apply_symm_apply]
   exact (TensorProduct.toMatrix_map a b a b f g).symm
+
+/-- The native tensor product map of endomorphism algebras is
+bijective for finite-dimensional vector spaces over a field. -/
+theorem endTensorEndAlgHom_bijective :
+    Function.Bijective (Module.endTensorEndAlgHom (R := K) (S := K) (A := K)
+      (M := A) (N := B)) := by
+  have h : (Module.endTensorEndAlgHom (R := K) (S := K) (A := K)
+      (M := A) (N := B)).toLinearMap = (endTensorMatrixEquiv K A B).toLinearMap := by
+    apply TensorProduct.ext'
+    intro f g
+    change TensorProduct.map f g = endTensorMatrixEquiv K A B (f ⊗ₜ[K] g)
+    exact (endTensorMatrixEquiv_tmul K A B f g).symm
+  change Function.Bijective (Module.endTensorEndAlgHom (R := K) (S := K) (A := K)
+    (M := A) (N := B)).toLinearMap
+  rw [h]
+  exact (endTensorMatrixEquiv K A B).bijective
+
+/-- The native endomorphism tensor comparison as an algebra
+isomorphism in finite dimension. -/
+def endTensorEquiv : (Module.End K A ⊗[K] Module.End K B) ≃ₐ[K]
+    Module.End K (A ⊗[K] B) :=
+  AlgEquiv.ofBijective (Module.endTensorEndAlgHom (R := K) (S := K) (A := K)
+    (M := A) (N := B)) (endTensorEndAlgHom_bijective K A B)
+
+theorem endTensorEquiv_tmul (f : Module.End K A) (g : Module.End K B) :
+    endTensorEquiv K A B (f ⊗ₜ[K] g) = TensorProduct.map f g := rfl
 
 end EndTensor
 
