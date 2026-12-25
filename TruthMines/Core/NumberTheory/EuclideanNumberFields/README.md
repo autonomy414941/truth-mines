@@ -5,8 +5,8 @@ ERH-dependent theorems characterizing Euclidean rings of algebraic integers `�
 algebraic number fields `K`: Motzkin's Euclidean filtration (Motzkin 1949; Samuel 1971), the
 complete finite-unit-group classification, Wilson's multidimensional missing-residue large sieve
 and Harper's Euclidean criterion (Harper 2004), field-uniform Lagarias–Odlyzko-type ERH degree-one
-prime bounds, and the Weinberger–Lenstra classification and positive-density Artin primitive-root
-theorem for units (Weinberger 1973; Lenstra 1977).
+prime bounds, and the Weinberger–Lenstra classification and positive lower-density bound (`c * x / log x`)
+for unit-surjective primes (Weinberger 1973; Lenstra 1977).
 
 > **Provenance note on ERH usage:** `Defs.lean`, `MotzkinFiltration.lean`, `UniverseTransfer.lean`,
 > `ImaginaryQuadratic.lean`, `LargeSieve.lean`, and `HarperCriterion.lean` are completely

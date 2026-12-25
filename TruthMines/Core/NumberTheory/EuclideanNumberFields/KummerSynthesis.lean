@@ -222,7 +222,7 @@ lemma abstract_kummerStep_place_mem_ones
       _ = 1 * θ := by rw [hz1]
       _ = θ := one_mul _
   -- Apply `hfix_root` to `ζ` (`u = 1`) and `α` (`u = map ε`)
-  let θ_ζ : 𝓞 H := ⟨ζ, isIntegral_of_pow_pos hℓ.pos (hζ.symm ▸ isIntegral_one)⟩
+  let θ_ζ : 𝓞 H := ⟨ζ, IsIntegral.of_pow hℓ.pos (hζ.symm ▸ isIntegral_one)⟩
   have hσ_ζ : σ ζ = ζ := by
     have h1 := hfix_root 1 (Subtype.ext (map_one σ))
       (by rw [Units.val_one, one_pow, sub_self]; exact w.asIdeal.zero_mem)
@@ -242,7 +242,7 @@ lemma abstract_kummerStep_place_mem_ones
       Ideal.Quotient.eq_zero_iff_mem.mp hval1
     rw [← hw_comap, FinPlace.mem_comap_asIdeal, map_sub, map_one, map_pow] at hmem_𝔭
     exact hmem_𝔭
-  let θ_α : 𝓞 H := ⟨α, isIntegral_of_pow_pos hℓ.pos (hα.symm ▸ (u_ε : 𝓞 H).2)⟩
+  let θ_α : 𝓞 H := ⟨α, IsIntegral.of_pow hℓ.pos (hα.symm ▸ (u_ε : 𝓞 H).2)⟩
   have hσ_α : σ α = α := by
     have h1 := hfix_root u_ε hu_ε_fix hu_ε_congr θ_α (Subtype.ext hα)
     exact congrArg Subtype.val h1
@@ -371,7 +371,7 @@ private lemma exists_kummerStep_witness
   have hint_ε_Z : IsIntegral ℤ (((ε : K₀) : ℂ)) :=
     IsIntegral.map K₀.val.toRingHom.toIntAlgHom (ε : 𝓞 K₀).2
   have hint_α : IsIntegral ℚ (kummerRoot ε ℓ) :=
-    IsIntegral.tower_top (isIntegral_of_pow_pos hℓ.pos (hα_pow.symm ▸ hint_ε_Z))
+    IsIntegral.tower_top (IsIntegral.of_pow hℓ.pos (hα_pow.symm ▸ hint_ε_Z))
   obtain ⟨_, hH_alg⟩ := adjoinComplex_adjoin_eq_top (kummerCyclotomic K₀ ℓ) hint_α
   let ζ_C : kummerCyclotomic K₀ ℓ := ⟨primRootComplex ℓ, mem_adjoinComplex_self K₀ _⟩
   let ζ_H : kummerStep K₀ ℓ (kummerRoot ε ℓ) := @algebraMap _ _ _ _ hAlgCH ζ_C
@@ -1676,7 +1676,7 @@ theorem numberField_artin_primitive_root_density_proved
   obtain ⟨c, X₀, hc_pos, hX₀_ge2, hK₀⟩ := artin_density_for_intermediateField K₀
   refine ⟨c, X₀, hc_pos, hX₀_ge2, fun x hx => ?_⟩
   obtain ⟨hfin₀, hcard₀⟩ := hK₀ x hx
-  let E := heightOneSpectrumEquivOfRingEquiv (RingOfIntegers.mapRingEquiv e.symm.toRingEquiv)
+  let E := HeightOneSpectrum.equivOfRingEquiv (RingOfIntegers.mapRingEquiv e.symm.toRingEquiv)
   have himg : E '' unitSurjectivePrimesUpTo K₀ x = unitSurjectivePrimesUpTo K x :=
     image_unitSurjectivePrimesUpTo_eq e.symm.toRingEquiv x
   have hfinK : (unitSurjectivePrimesUpTo K x).Finite := himg ▸ hfin₀.image E

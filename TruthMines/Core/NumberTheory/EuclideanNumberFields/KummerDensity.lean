@@ -72,64 +72,9 @@ lemma numberField_of_intermediateField (L : IntermediateField ℚ ℂ) [FiniteDi
   to_charZero := inferInstance
   to_finiteDimensional := inferInstance
 
-instance instNumberFieldIntermediateField (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L] :
+scoped instance instNumberFieldIntermediateField (L : IntermediateField ℚ ℂ) [FiniteDimensional ℚ L] :
     NumberField L :=
   numberField_of_intermediateField L
-
-/-- Integrality of `x` from integrality of `x ^ m` (`0 < m`). -/
-lemma isIntegral_of_pow_pos {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    {m : ℕ} (hm : 0 < m) {x : S} (hx : IsIntegral R (x ^ m)) :
-    IsIntegral R x := by
-  rcases hx with ⟨P, hP_monic, hP_eval⟩
-  by_cases hR : Nontrivial R
-  · have _ : Nontrivial R := hR
-    by_cases hd0 : P.natDegree = 0
-    · rw [Polynomial.eq_C_of_natDegree_eq_zero hd0, ← hd0, hP_monic.coeff_natDegree] at hP_eval
-      simp only [map_one, eval₂_one] at hP_eval
-      have hsub : Subsingleton S := subsingleton_iff_zero_eq_one.mp hP_eval.symm
-      exact ⟨X ^ m, monic_X_pow m, hsub.elim _ _⟩
-    · refine ⟨P.comp (X ^ m), hP_monic.comp (monic_X_pow m) (by rw [natDegree_X_pow]; omega), ?_⟩
-      simpa [eval₂_comp, eval₂_X_pow] using hP_eval
-  · have hsubR : Subsingleton R := not_nontrivial_iff_subsingleton.mp hR
-    have h10 : (1 : S) = 0 := by
-      rw [← map_one (algebraMap R S), hsubR.elim (1 : R) 0, map_zero]
-    have hsubS : Subsingleton S := subsingleton_iff_zero_eq_one.mp h10.symm
-    exact ⟨X, monic_X, hsubS.elim _ _⟩
-
-/-- Compositum of two `ℚ`-finite-dimensional `IntermediateField ℚ ℂ`s is finite-dimensional. -/
-instance instFiniteDimensionalSup (A B : IntermediateField ℚ ℂ)
-    [FiniteDimensional ℚ A] [FiniteDimensional ℚ B] :
-    FiniteDimensional ℚ ↥(A ⊔ B) := by
-  let pbA := Field.powerBasisOfFiniteOfSeparable ℚ A
-  let pbB := Field.powerBasisOfFiniteOfSeparable ℚ B
-  let S : Set ℂ := {(pbA.gen : ℂ), (pbB.gen : ℂ)}
-  let E : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ S
-  have _ : FiniteDimensional ℚ E :=
-    IntermediateField.finiteDimensional_adjoin fun z hz => by
-      rcases Set.mem_insert_iff.mp hz with rfl | h2
-      · exact IsIntegral.algebraMap (Algebra.IsIntegral.isIntegral pbA.gen)
-      · rw [Set.mem_singleton_iff.mp h2]
-        exact IsIntegral.algebraMap (Algebra.IsIntegral.isIntegral pbB.gen)
-  have hle : A ⊔ B ≤ E := by
-    refine sup_le ?_ ?_
-    · intro x hx
-      let A' : Subalgebra ℚ A := E.toSubalgebra.comap A.val
-      have hgenA : pbA.gen ∈ A' :=
-        IntermediateField.subset_adjoin ℚ S (Set.mem_insert _ _)
-      have htopA : (⊤ : Subalgebra ℚ A) ≤ A' := by
-        rw [← pbA.adjoin_gen_eq_top, Algebra.adjoin_le_iff, Set.singleton_subset_iff]
-        exact hgenA
-      exact htopA (Algebra.mem_top : (⟨x, hx⟩ : A) ∈ ⊤)
-    · intro x hx
-      let B' : Subalgebra ℚ B := E.toSubalgebra.comap B.val
-      have hgenB : pbB.gen ∈ B' :=
-        IntermediateField.subset_adjoin ℚ S (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-      have htopB : (⊤ : Subalgebra ℚ B) ≤ B' := by
-        rw [← pbB.adjoin_gen_eq_top, Algebra.adjoin_le_iff, Set.singleton_subset_iff]
-        exact hgenB
-      exact htopB (Algebra.mem_top : (⟨x, hx⟩ : B) ∈ ⊤)
-  exact Module.Finite.of_injective (IntermediateField.inclusion hle).toLinearMap
-    (IntermediateField.inclusion hle).injective
 
 /-- Adjoining a single complex element `x : ℂ` to `F : IntermediateField ℚ ℂ`. -/
 abbrev adjoinComplex (F : IntermediateField ℚ ℂ) (x : ℂ) : IntermediateField ℚ ℂ :=
@@ -236,7 +181,7 @@ lemma exists_primitive_unit (K : Type*) [Field K] [NumberField K] [Infinite (�
     exact hε_ne hb.symm
   -- Show `b` and `b⁻¹` are integral over `ℤ`, hence `b` comes from a unit `v : (𝓞 K)ˣ`
   have hb_int : IsIntegral ℤ b :=
-    isIntegral_of_pow_pos hm_pos (hb.symm ▸ (ε : 𝓞 K).2)
+    IsIntegral.of_pow hm_pos (hb.symm ▸ (ε : 𝓞 K).2)
   have hbinv_int : IsIntegral ℤ b⁻¹ := by
     have hint_εinv : IsIntegral ℤ (((ε⁻¹ : (𝓞 K)ˣ) : 𝓞 K) : K) := ((ε⁻¹ : (𝓞 K)ˣ) : 𝓞 K).2
     have hcoe_inv : (((ε⁻¹ : (𝓞 K)ˣ) : 𝓞 K) : K) = ((ε : 𝓞 K) : K)⁻¹ := by
@@ -246,7 +191,7 @@ lemma exists_primitive_unit (K : Type*) [Field K] [NumberField K] [Infinite (�
       rw [← map_mul, Units.mul_inv, map_one]
     have hpow_inv : (b⁻¹) ^ m = (((ε⁻¹ : (𝓞 K)ˣ) : 𝓞 K) : K) := by
       rw [inv_pow, hb, hcoe_inv]
-    exact isIntegral_of_pow_pos hm_pos (hpow_inv.symm ▸ hint_εinv)
+    exact IsIntegral.of_pow hm_pos (hpow_inv.symm ▸ hint_εinv)
   let v : (𝓞 K)ˣ :=
     { val := ⟨b, hb_int⟩
       inv := ⟨b⁻¹, hbinv_int⟩
@@ -301,7 +246,7 @@ lemma exists_max_two_pow_primitiveRoot (K : Type*) [Field K] [NumberField K] :
       have hz_pow1 : (f j) ^ (2 ^ a) = 1 := by
         dsimp [f]
         rw [← pow_mul, mul_comm, pow_mul, hz.pow_eq_one, one_pow]
-      refine ⟨isIntegral_of_pow_pos hpow_pos (hz_pow1 ▸ isIntegral_one), fun φ => ?_⟩
+      refine ⟨IsIntegral.of_pow hpow_pos (hz_pow1 ▸ isIntegral_one), fun φ => ?_⟩
       have hn : ‖φ (f j)‖ ^ (2 ^ a) = 1 := by
         rw [← norm_pow, ← map_pow, hz_pow1, map_one, norm_one]
       by_contra hgt
@@ -340,12 +285,12 @@ lemma exists_max_two_pow_primitiveRoot (K : Type*) [Field K] [NumberField K] :
   -- Package `z₀` as a unit `η : (𝓞 K)ˣ`
   have hpow_pos : 0 < 2 ^ a₂ := pow_pos zero_lt_two a₂
   have hz₀_int : IsIntegral ℤ z₀ :=
-    isIntegral_of_pow_pos hpow_pos (hz₀.pow_eq_one ▸ isIntegral_one)
+    IsIntegral.of_pow hpow_pos (hz₀.pow_eq_one ▸ isIntegral_one)
   have hz₀_ne : z₀ ≠ 0 := hz₀.ne_zero hpow_pos.ne'
   have hz₀_inv_pow : (z₀⁻¹) ^ (2 ^ a₂) = 1 := by
     rw [inv_pow, hz₀.pow_eq_one, inv_one]
   have hz₀_inv_int : IsIntegral ℤ z₀⁻¹ :=
-    isIntegral_of_pow_pos hpow_pos (hz₀_inv_pow ▸ isIntegral_one)
+    IsIntegral.of_pow hpow_pos (hz₀_inv_pow ▸ isIntegral_one)
   let η : (𝓞 K)ˣ :=
     { val := ⟨z₀, hz₀_int⟩
       inv := ⟨z₀⁻¹, hz₀_inv_int⟩
@@ -476,7 +421,7 @@ lemma natAbs_discr_dvd_of_two_step_generators
       (m₂ * m₁ * (NumberField.discr K).natAbs) ^ (Module.finrank ℚ E) := by
   have _ : IsScalarTower (𝓞 K) (𝓞 F) F := IsScalarTower.of_algebraMap_eq' rfl
   have _ : IsScalarTower (𝓞 F) (𝓞 E) E := IsScalarTower.of_algebraMap_eq' rfl
-  let θ₁ : 𝓞 F := ⟨ζ, isIntegral_of_pow_pos (m := m₁) (by omega) (hζ_pow ▸ isIntegral_one)⟩
+  let θ₁ : 𝓞 F := ⟨ζ, IsIntegral.of_pow (n := m₁) (by omega) (hζ_pow ▸ isIntegral_one)⟩
   have hpow₁ : θ₁ ^ m₁ = algebraMap (𝓞 K) (𝓞 F) ((1 : (𝓞 K)ˣ) : 𝓞 K) := by
     apply RingOfIntegers.coe_injective
     rw [Units.val_one, map_one, map_pow, map_one]
@@ -485,7 +430,7 @@ lemma natAbs_discr_dvd_of_two_step_generators
     natCast_mem_differentIdeal_of_pow_eq_unit hm₁ (1 : (𝓞 K)ˣ) θ₁ hpow₁ hζ_gen
   let u_F : (𝓞 F)ˣ := Units.map (algebraMap (𝓞 K) (𝓞 F)).toMonoidHom u
   have hα_int : IsIntegral ℤ α :=
-    isIntegral_of_pow_pos (m := m₂) (by omega) (by
+    IsIntegral.of_pow (n := m₂) (by omega) (by
       rw [hα_pow]
       exact IsIntegral.map (algebraMap F E).toIntAlgHom
         (IsIntegral.map (algebraMap K F).toIntAlgHom (u : 𝓞 K).2))
@@ -524,7 +469,7 @@ lemma isPrimitiveRoot_primRootComplex {n : ℕ} (hn : n ≠ 0) :
 
 lemma isIntegral_primRootComplex {n : ℕ} (hn : n ≠ 0) :
     IsIntegral ℤ (primRootComplex n) :=
-  isIntegral_of_pow_pos (Nat.pos_of_ne_zero hn)
+  IsIntegral.of_pow (Nat.pos_of_ne_zero hn)
     ((isPrimitiveRoot_primRootComplex hn).pow_eq_one ▸ isIntegral_one)
 
 lemma isIntegral_rat_primRootComplex {n : ℕ} (hn : n ≠ 0) :
@@ -599,7 +544,7 @@ lemma finrank_and_galois_rat_cyclotomic {ℓ : ℕ} (hℓ : ℓ.Prime) :
   refine ⟨hgal, hdeg, fun p hp hp_dvd => ?_⟩
   let ζ_Q : Q_ℓ := ⟨primRootComplex ℓ, IntermediateField.mem_adjoin_simple_self ℚ _⟩
   have hζ_Q_pow : ζ_Q ^ ℓ = 1 := Subtype.ext hζ.pow_eq_one
-  let θ_Q : 𝓞 Q_ℓ := ⟨ζ_Q, isIntegral_of_pow_pos hℓ.pos (hζ_Q_pow ▸ isIntegral_one)⟩
+  let θ_Q : 𝓞 Q_ℓ := ⟨ζ_Q, IsIntegral.of_pow hℓ.pos (hζ_Q_pow ▸ isIntegral_one)⟩
   have hpow_θ : θ_Q ^ ℓ = algebraMap (𝓞 ℚ) (𝓞 Q_ℓ) ((1 : (𝓞 ℚ)ˣ) : 𝓞 ℚ) := by
     rw [Units.val_one, map_one]
     exact Subtype.ext hζ_Q_pow
@@ -631,7 +576,7 @@ lemma finrank_and_galois_rat_cyclotomic {ℓ : ℕ} (hℓ : ℓ.Prime) :
 lemma exists_complex_nth_root {m : ℕ} (hm : 1 ≤ m) (z : ℂ) (hz_int : IsIntegral ℤ z) :
     ∃ α : ℂ, α ^ m = z ∧ IsIntegral ℤ α ∧ IsIntegral ℚ α := by
   obtain ⟨α, hα⟩ := IsAlgClosed.exists_pow_nat_eq z (by omega : 0 < m)
-  have hintZ : IsIntegral ℤ α := isIntegral_of_pow_pos (by omega) (hα.symm ▸ hz_int)
+  have hintZ : IsIntegral ℤ α := IsIntegral.of_pow (by omega) (hα.symm ▸ hz_int)
   exact ⟨α, hα, hintZ, IsIntegral.tower_top hintZ⟩
 
 /-- Cyclotomic base `K₀(ζ_ℓ)` of the `ℓ`-th Kummer extension over `K₀ : IntermediateField ℚ ℂ`. -/
@@ -665,7 +610,7 @@ lemma finiteDimensional_kummerStep
   have hint_ε_Z : IsIntegral ℤ (((ε : K₀) : ℂ)) :=
     IsIntegral.map K₀.val.toRingHom.toIntAlgHom (ε : 𝓞 K₀).2
   have hint_α_Q : IsIntegral ℚ α :=
-    IsIntegral.tower_top (isIntegral_of_pow_pos hℓ.pos (hα.symm ▸ hint_ε_Z))
+    IsIntegral.tower_top (IsIntegral.of_pow hℓ.pos (hα.symm ▸ hint_ε_Z))
   exact ⟨hfdC, @finiteDimensional_adjoinComplex (kummerCyclotomic K₀ ℓ) hfdC α hint_α_Q⟩
 
 /-- Abstract Kummer tower step on bare `Type*` number fields `K₀ ⊆ C ⊆ H`
@@ -824,7 +769,7 @@ lemma kummerStep_finrank_and_discr
   have hint_ε_Z : IsIntegral ℤ (((ε : K₀) : ℂ)) :=
     IsIntegral.map K₀.val.toRingHom.toIntAlgHom (ε : 𝓞 K₀).2
   have hint_α_Q : IsIntegral ℚ α :=
-    IsIntegral.tower_top (isIntegral_of_pow_pos hℓ.pos (hα.symm ▸ hint_ε_Z))
+    IsIntegral.tower_top (IsIntegral.of_pow hℓ.pos (hα.symm ▸ hint_ε_Z))
   have hTower : @IsScalarTower K₀ (kummerCyclotomic K₀ ℓ) (kummerStep K₀ ℓ α)
       hAlgKC.toSMul hAlgCH.toSMul hAlgKH.toSMul :=
     @IsScalarTower.of_algebraMap_eq K₀ (kummerCyclotomic K₀ ℓ) (kummerStep K₀ ℓ α)
@@ -1308,7 +1253,7 @@ lemma sup_galoisPiece_prime_factors
         omega
     have hdiscr_L₀ : ∀ p : ℕ, p.Prime → p ∣ (NumberField.discr L₀).natAbs → p ≤ B := by
       have hζ_pow : ζ₀ ^ q = 1 := hζ₀.pow_eq_one
-      let θ₀ : 𝓞 L₀ := ⟨ζ₀, isIntegral_of_pow_pos hq.pos (hζ_pow ▸ isIntegral_one)⟩
+      let θ₀ : 𝓞 L₀ := ⟨ζ₀, IsIntegral.of_pow hq.pos (hζ_pow ▸ isIntegral_one)⟩
       have hpow₀ : θ₀ ^ q = algebraMap (𝓞 L) (𝓞 L₀) ((1 : (𝓞 L)ˣ) : 𝓞 L) := by
         rw [Units.val_one, map_one]
         exact Subtype.ext hζ_pow
@@ -1722,7 +1667,7 @@ lemma isAbelianGalois_adjoin_primRoot
     FiniteDimensional K₀ C_q ∧ IsAbelianGalois K₀ C_q := by
   intro C_q
   have hint : IsIntegral K₀ ζ :=
-    isIntegral_of_pow_pos hq.pos (hζ.pow_eq_one ▸ isIntegral_one)
+    IsIntegral.of_pow hq.pos (hζ.pow_eq_one ▸ isIntegral_one)
   have hfd : FiniteDimensional K₀ C_q :=
     IntermediateField.finiteDimensional_adjoin fun z hz => by
       rw [Set.mem_singleton_iff.mp hz]; exact hint
@@ -2592,7 +2537,7 @@ private lemma exists_phaseB_prime_step_field
     IsIntegral.map K₀.val.toRingHom.toIntAlgHom (ε : 𝓞 K₀).2
   have hα_pow : (kummerRoot ε q) ^ q = ((ε : K₀) : ℂ) := kummerRoot_pow ε hq.pos
   have hint_α : IsIntegral ℚ (kummerRoot ε q) :=
-    IsIntegral.tower_top (isIntegral_of_pow_pos hq.pos (hα_pow.symm ▸ hint_ε_Z))
+    IsIntegral.tower_top (IsIntegral.of_pow hq.pos (hα_pow.symm ▸ hint_ε_Z))
   have _ : FiniteDimensional ℚ L_cyc := finiteDimensional_adjoinComplex L hint_ζ
   have hfdH : FiniteDimensional ℚ H := finiteDimensional_adjoinComplex L_cyc hint_α
   have _ : FiniteDimensional ℚ H := hfdH
@@ -3340,7 +3285,7 @@ lemma good_comap_of_isKummerGoodFrob
     have hξ_M_sq : ξ_M ^ 2 = i (η : K₀) := Subtype.ext hξ
     have hint_η : IsIntegral ℤ (i (η : K₀)) :=
       ((Units.map j.toMonoidHom η : (𝓞 M)ˣ) : 𝓞 M).2
-    let θ_ξ : 𝓞 M := ⟨ξ_M, isIntegral_of_pow_pos zero_lt_two (hξ_M_sq.symm ▸ hint_η)⟩
+    let θ_ξ : 𝓞 M := ⟨ξ_M, IsIntegral.of_pow zero_lt_two (hξ_M_sq.symm ▸ hint_η)⟩
     have hθ_ξ_sq : θ_ξ ^ 2 = ((Units.map j.toMonoidHom η : (𝓞 M)ˣ) : 𝓞 M) :=
       Subtype.ext hξ_M_sq
     have hg_θ_ξ : g • θ_ξ = θ_ξ :=
@@ -3357,7 +3302,7 @@ lemma good_comap_of_isKummerGoodFrob
     have hζ_pow_C : (primRootComplex ℓ) ^ ℓ = 1 :=
       (isPrimitiveRoot_primRootComplex hℓ.ne_zero).pow_eq_one
     have hζ_M_pow : ζ_M ^ ℓ = 1 := Subtype.ext hζ_pow_C
-    let θ_ζ : 𝓞 M := ⟨ζ_M, isIntegral_of_pow_pos hℓ.pos (hζ_M_pow.symm ▸ isIntegral_one)⟩
+    let θ_ζ : 𝓞 M := ⟨ζ_M, IsIntegral.of_pow hℓ.pos (hζ_M_pow.symm ▸ isIntegral_one)⟩
     have hθ_ζ_pow : θ_ζ ^ ℓ = ((1 : (𝓞 M)ˣ) : 𝓞 M) := Subtype.ext hζ_M_pow
     have h1_fix : g • ((1 : (𝓞 M)ˣ) : 𝓞 M) = ((1 : (𝓞 M)ˣ) : 𝓞 M) :=
       Subtype.ext (map_one g)
@@ -3374,7 +3319,7 @@ lemma good_comap_of_isKummerGoodFrob
     have hα_M_pow : α_M ^ ℓ = i (ε : K₀) := Subtype.ext (kummerRoot_pow ε hℓ.pos)
     have hint_ε : IsIntegral ℤ (i (ε : K₀)) :=
       ((Units.map j.toMonoidHom ε : (𝓞 M)ˣ) : 𝓞 M).2
-    let θ_α : 𝓞 M := ⟨α_M, isIntegral_of_pow_pos hℓ.pos (hα_M_pow.symm ▸ hint_ε)⟩
+    let θ_α : 𝓞 M := ⟨α_M, IsIntegral.of_pow hℓ.pos (hα_M_pow.symm ▸ hint_ε)⟩
     have hθ_α_pow : θ_α ^ ℓ = ((Units.map j.toMonoidHom ε : (𝓞 M)ˣ) : 𝓞 M) :=
       Subtype.ext hα_M_pow
     have hg_θ_α : g • θ_α = θ_α :=
@@ -3602,7 +3547,6 @@ lemma range1_chebotarev_lower_bound
   obtain ⟨M, hfdM, hgalM, hKM, hξM, hoddM, hpropQ⟩ := hexM
   have _ : FiniteDimensional ℚ M := hfdM
   have _ : IsGalois ℚ M := hgalM
-  -- Explicitly invoke `Primes.frobAnalytic M` and `Primes.chebotarev M` (Early Draft Feedback #3)
   have hfrob_an : Primes.FrobAnalytic M := Primes.frobAnalytic M
   have hcheb : Primes.Chebotarev M := Primes.chebotarev M hfrob_an
   let goodQ : Finset Gal(M/ℚ) :=

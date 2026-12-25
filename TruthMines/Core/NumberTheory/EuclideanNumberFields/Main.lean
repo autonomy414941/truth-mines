@@ -56,8 +56,8 @@ for every algebraic number field `K` with `Infinite (𝓞 K)ˣ`, there exist `c 
 such that for all `x ≥ X₀`, the set `unitSurjectivePrimesUpTo K x` of nonzero prime ideals `𝔭` of
 `𝓞 K` with `(Ideal.absNorm 𝔭.asIdeal : ℝ) ≤ x` and surjective unit reduction
 `(𝓞 K)ˣ →* (𝓞 K ⧸ 𝔭.asIdeal)ˣ` is finite of cardinality at least `c * x / Real.log x`
-(establishing a positive proportion of prime ideals and implying both the `x / (log x) ^ 2`
-threshold of `harper_murty_criterion` and Murty–Petersen 2013, Conjecture 1.2). -/
+(establishing a positive lower-density bound of order `x / log x` and implying both the
+`x / (log x) ^ 2` threshold of `harper_murty_criterion` and Murty–Petersen 2013, Conjecture 1.2). -/
 theorem numberField_artin_primitive_root_density (K : Type*) [Field K] [NumberField K]
     [Infinite (𝓞 K)ˣ] :
     ∃ c X₀ : ℝ, 0 < c ∧ 2 ≤ X₀ ∧

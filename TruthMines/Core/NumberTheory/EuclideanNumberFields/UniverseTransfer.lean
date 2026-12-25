@@ -59,85 +59,26 @@ theorem infinite_units_iff_of_ringEquiv {R S : Type*} [CommRing R] [CommRing S]
     Infinite Rˣ ↔ Infinite Sˣ :=
   (Units.mapEquiv f.toMulEquiv).toEquiv.infinite_iff
 
-/-- Pushforward of height-one prime ideals along a ring isomorphism `f : R ≃+* S`, defined via
-preimage under `f.symm`. -/
-def heightOneSpectrumEquivOfRingEquiv {R S : Type*} [CommRing R] [IsDedekindDomain R]
-    [CommRing S] [IsDedekindDomain S] (f : R ≃+* S) :
-    HeightOneSpectrum R ≃ HeightOneSpectrum S where
-  toFun 𝔭 :=
-    { asIdeal := Ideal.comap f.symm.toRingHom 𝔭.asIdeal
-      isPrime := Ideal.comap_isPrime f.symm.toRingHom 𝔭.asIdeal
-      ne_bot := by
-        intro hbot
-        apply 𝔭.ne_bot
-        ext x
-        simp only [Submodule.mem_bot]
-        constructor
-        · intro hx
-          have hfx : f x ∈ Ideal.comap f.symm.toRingHom 𝔭.asIdeal := by
-            change f.symm (f x) ∈ 𝔭.asIdeal
-            simpa using hx
-          rw [hbot, Submodule.mem_bot] at hfx
-          exact f.injective (by simpa using hfx)
-        · rintro rfl
-          exact zero_mem _ }
-  invFun 𝔮 :=
-    { asIdeal := Ideal.comap f.toRingHom 𝔮.asIdeal
-      isPrime := Ideal.comap_isPrime f.toRingHom 𝔮.asIdeal
-      ne_bot := by
-        intro hbot
-        apply 𝔮.ne_bot
-        ext y
-        simp only [Submodule.mem_bot]
-        constructor
-        · intro hy
-          have hfy : f.symm y ∈ Ideal.comap f.toRingHom 𝔮.asIdeal := by
-            change f (f.symm y) ∈ 𝔮.asIdeal
-            simpa using hy
-          rw [hbot, Submodule.mem_bot] at hfy
-          exact f.symm.injective (by simpa using hfy)
-        · rintro rfl
-          exact zero_mem _ }
-  left_inv 𝔭 := by
-    ext x
-    change f.symm (f x) ∈ 𝔭.asIdeal ↔ x ∈ 𝔭.asIdeal
-    simp
-  right_inv 𝔮 := by
-    ext y
-    change f (f.symm y) ∈ 𝔮.asIdeal ↔ y ∈ 𝔮.asIdeal
-    simp
-
-/-- Ring isomorphism `f : R ≃+* S` induces `R ⧸ I ≃+* S ⧸ I.comap f.symm`. -/
-def quotientRingEquivOfComapSymm {R S : Type*} [CommRing R] [CommRing S]
-    (f : R ≃+* S) (I : Ideal R) :
-    (R ⧸ I) ≃+* (S ⧸ Ideal.comap f.symm.toRingHom I) where
-  __ := Ideal.quotientMap (Ideal.comap f.symm.toRingHom I) f.toRingHom (fun x hx => by
-    change f.symm (f x) ∈ I
-    simpa using hx)
-  invFun := Ideal.quotientMap I f.symm.toRingHom le_rfl
-  left_inv q := Quotient.inductionOn' q fun x => by
-    change Ideal.Quotient.mk I (f.symm (f x)) = Ideal.Quotient.mk I x
-    simp
-  right_inv q := Quotient.inductionOn' q fun y => by
-    change Ideal.Quotient.mk _ (f (f.symm y)) = Ideal.Quotient.mk _ y
-    simp
-
 /-- `Ideal.absNorm` is preserved under ring isomorphism of rings of integers. -/
 lemma absNorm_comap_symm_ringEquiv {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
     (e : K ≃+* L) (I : Ideal (𝓞 K)) :
     Ideal.absNorm (Ideal.comap (RingOfIntegers.mapRingEquiv e).symm.toRingHom I) =
       Ideal.absNorm I := by
+  let f : 𝓞 K ≃+* 𝓞 L := RingOfIntegers.mapRingEquiv e
   simp only [Ideal.absNorm_apply]
-  exact (Nat.card_congr (quotientRingEquivOfComapSymm (RingOfIntegers.mapRingEquiv e) I).toEquiv).symm
+  exact (Nat.card_congr
+    (Ideal.quotientEquiv I (Ideal.comap f.symm.toRingHom I) f
+      (Ideal.map_comap_of_equiv f).symm).toEquiv).symm
 
 /-- `IsUnitSurjectivePrime` is preserved under ring isomorphism of number fields. -/
 lemma isUnitSurjectivePrime_iff_of_ringEquiv {K L : Type*} [Field K] [NumberField K]
     [Field L] [NumberField L] (e : K ≃+* L) (𝔭 : HeightOneSpectrum (𝓞 K)) :
-    IsUnitSurjectivePrime L (heightOneSpectrumEquivOfRingEquiv (RingOfIntegers.mapRingEquiv e) 𝔭) ↔
+    IsUnitSurjectivePrime L (HeightOneSpectrum.equivOfRingEquiv (RingOfIntegers.mapRingEquiv e) 𝔭) ↔
       IsUnitSurjectivePrime K 𝔭 := by
   let f : 𝓞 K ≃+* 𝓞 L := RingOfIntegers.mapRingEquiv e
   let J : Ideal (𝓞 L) := Ideal.comap f.symm.toRingHom 𝔭.asIdeal
-  let qEquiv : (𝓞 K ⧸ 𝔭.asIdeal) ≃+* (𝓞 L ⧸ J) := quotientRingEquivOfComapSymm f 𝔭.asIdeal
+  let qEquiv : (𝓞 K ⧸ 𝔭.asIdeal) ≃+* (𝓞 L ⧸ J) :=
+    Ideal.quotientEquiv 𝔭.asIdeal J f (Ideal.map_comap_of_equiv f).symm
   let uTop : (𝓞 K)ˣ ≃* (𝓞 L)ˣ := Units.mapEquiv f.toMulEquiv
   let uBot : (𝓞 K ⧸ 𝔭.asIdeal)ˣ ≃* (𝓞 L ⧸ J)ˣ := Units.mapEquiv qEquiv.toMulEquiv
   have hcomm : ∀ u : (𝓞 K)ˣ, unitQuotientMap (𝓞 L) J (uTop u) = uBot (unitQuotientMap (𝓞 K) 𝔭.asIdeal u) := by
@@ -159,10 +100,10 @@ lemma isUnitSurjectivePrime_iff_of_ringEquiv {K L : Type*} [Field K] [NumberFiel
 /-- `unitSurjectivePrimesUpTo` maps bijectively under a field isomorphism `e : K ≃+* L`. -/
 lemma image_unitSurjectivePrimesUpTo_eq {K L : Type*} [Field K] [NumberField K]
     [Field L] [NumberField L] (e : K ≃+* L) (x : ℝ) :
-    (heightOneSpectrumEquivOfRingEquiv (RingOfIntegers.mapRingEquiv e)) ''
+    (HeightOneSpectrum.equivOfRingEquiv (RingOfIntegers.mapRingEquiv e)) ''
         unitSurjectivePrimesUpTo K x =
       unitSurjectivePrimesUpTo L x := by
-  let E := heightOneSpectrumEquivOfRingEquiv (RingOfIntegers.mapRingEquiv e)
+  let E := HeightOneSpectrum.equivOfRingEquiv (RingOfIntegers.mapRingEquiv e)
   ext 𝔮
   constructor
   · rintro ⟨𝔭, ⟨hsurj, hnorm⟩, rfl⟩

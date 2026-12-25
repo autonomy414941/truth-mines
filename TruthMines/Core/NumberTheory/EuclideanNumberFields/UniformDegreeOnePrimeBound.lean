@@ -3051,7 +3051,7 @@ private lemma card_ones_eq_of_ringEquiv {F F₀ : Type*} [Field F] [NumberField 
     [Field F₀] [NumberField F₀] (e : F ≃+* F₀) (p : Nat.Primes) :
     (ones F p).card = (ones F₀ p).card := by
   let E : HeightOneSpectrum (𝓞 F) ≃ HeightOneSpectrum (𝓞 F₀) :=
-    heightOneSpectrumEquivOfRingEquiv (RingOfIntegers.mapRingEquiv e)
+    HeightOneSpectrum.equivOfRingEquiv (RingOfIntegers.mapRingEquiv e)
   refine Finset.card_bij (fun (v : FinPlace F) _ => (E v : FinPlace F₀)) ?_ ?_ ?_
   · intro v hv
     rw [mem_ones_iff_absNorm_eq] at hv ⊢

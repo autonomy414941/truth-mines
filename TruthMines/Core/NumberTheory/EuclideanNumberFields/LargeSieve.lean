@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.ZMod.Basic
@@ -50,78 +51,35 @@ open NumberField NumberField.InfinitePlace Module
 
 /-! ## Section 1: Discrete Fourier Orthogonality on `(Fin n → Fin L)` and Torus Large Sieve -/
 
-/-- Standard additive character `e(θ) = exp(2πi θ)` on `ℝ`. -/
-noncomputable def expChar (θ : ℝ) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I * (θ : ℂ))
-
-private lemma expChar_zero : expChar 0 = 1 := by
-  simp [expChar]
-
-private lemma expChar_add (θ₁ θ₂ : ℝ) : expChar (θ₁ + θ₂) = expChar θ₁ * expChar θ₂ := by
-  unfold expChar
-  rw [← Complex.exp_add]
-  push_cast
-  ring_nf
-
-private lemma norm_expChar (θ : ℝ) : ‖expChar θ‖ = 1 := by
-  unfold expChar
-  have h : 2 * Real.pi * Complex.I * (θ : ℂ) = ((2 * Real.pi * θ : ℝ) : ℂ) * Complex.I := by
-    push_cast; ring
-  rw [h]
-  exact Complex.norm_exp_ofReal_mul_I (2 * Real.pi * θ)
-
-private lemma starRingEnd_expChar (θ : ℝ) : starRingEnd ℂ (expChar θ) = expChar (-θ) := by
-  unfold expChar
-  have h1 : 2 * Real.pi * Complex.I * (θ : ℂ) = ((2 * Real.pi * θ : ℝ) : ℂ) * Complex.I := by
-    push_cast; ring
-  have h2 : 2 * Real.pi * Complex.I * ((-θ : ℝ) : ℂ) = ((-(2 * Real.pi * θ) : ℝ) : ℂ) * Complex.I := by
-    push_cast; ring
-  rw [h1, h2, ← Complex.exp_conj]
-  congr 1
-  simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, Complex.ofReal_neg]
-  ring
-
-private lemma expChar_int (k : ℤ) : expChar (k : ℝ) = 1 := by
-  unfold expChar
-  have h : 2 * Real.pi * Complex.I * ((k : ℝ) : ℂ) = (k : ℂ) * (2 * Real.pi * Complex.I) := by
+private lemma fourierChar_coe_int (k : ℤ) : (Real.fourierChar (k : ℝ) : ℂ) = 1 := by
+  rw [Real.fourierChar_apply]
+  have h : ((2 * Real.pi * (k : ℝ) : ℝ) : ℂ) * Complex.I = (k : ℂ) * (2 * Real.pi * Complex.I) := by
     push_cast; ring
   rw [h]
   exact Complex.exp_int_mul_two_pi_mul_I k
 
-private lemma expChar_eq_one_iff (θ : ℝ) : expChar θ = 1 ↔ ∃ k : ℤ, θ = (k : ℝ) := by
-  unfold expChar
-  rw [Complex.exp_eq_one_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have hpi : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
-      simp [Real.pi_ne_zero, Complex.I_ne_zero]
-    have hθC : (θ : ℂ) = (k : ℂ) := mul_left_cancel₀ hpi (by linear_combination hk)
-    exact_mod_cast hθC
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by push_cast; ring⟩
-
 /-- 1D discrete Fourier orthogonality modulo `L ≥ 1`:
-`∑ j : Fin L, expChar (d * j / L) = L` if `(L : ℤ) ∣ d`, and `0` otherwise. -/
-private lemma sum_expChar_fin_div {L : ℕ} (hL : 1 ≤ L) (d : ℤ) :
-    (∑ j : Fin L, expChar ((d : ℝ) * (j.val : ℝ) / (L : ℝ))) =
+`∑ j : Fin L, (Real.fourierChar (d * j / L) : ℂ) = L` if `(L : ℤ) ∣ d`, and `0` otherwise. -/
+private lemma sum_fourierChar_fin_div {L : ℕ} (hL : 1 ≤ L) (d : ℤ) :
+    (∑ j : Fin L, (Real.fourierChar ((d : ℝ) * (j.val : ℝ) / (L : ℝ)) : ℂ)) =
       if (L : ℤ) ∣ d then (L : ℂ) else 0 := by
   have hL_ne : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  let ζ : ℂ := expChar ((d : ℝ) / (L : ℝ))
-  have hterm : ∀ j : Fin L, expChar ((d : ℝ) * (j.val : ℝ) / (L : ℝ)) = ζ ^ j.val := by
+  let ζ : ℂ := (Real.fourierChar ((d : ℝ) / (L : ℝ)) : ℂ)
+  have hterm : ∀ j : Fin L,
+      (Real.fourierChar ((d : ℝ) * (j.val : ℝ) / (L : ℝ)) : ℂ) = ζ ^ j.val := by
     intro j
     induction j.val with
-    | zero => simp [expChar_zero]
+    | zero => simp
     | succ k ih =>
       have hsplit : (d : ℝ) * ((k + 1 : ℕ) : ℝ) / (L : ℝ) =
           (d : ℝ) * (k : ℝ) / (L : ℝ) + (d : ℝ) / (L : ℝ) := by
         push_cast; ring
-      rw [hsplit, expChar_add, pow_succ]
+      rw [hsplit, AddChar.map_add_eq_mul, Circle.coe_mul, pow_succ]
       congr 1
   have hsum_range :
-      (∑ j : Fin L, expChar ((d : ℝ) * (j.val : ℝ) / (L : ℝ))) =
+      (∑ j : Fin L, (Real.fourierChar ((d : ℝ) * (j.val : ℝ) / (L : ℝ)) : ℂ)) =
         ∑ k ∈ Finset.range L, ζ ^ k := by
-    rw [Fin.sum_univ_eq_sum_range (fun k => expChar ((d : ℝ) * (k : ℝ) / (L : ℝ))) L]
+    rw [Fin.sum_univ_eq_sum_range (fun k => (Real.fourierChar ((d : ℝ) * (k : ℝ) / (L : ℝ)) : ℂ)) L]
     refine Finset.sum_congr rfl fun k hk => ?_
     exact hterm ⟨k, Finset.mem_range.mp hk⟩
   rw [hsum_range]
@@ -132,31 +90,38 @@ private lemma sum_expChar_fin_div {L : ℕ} (hL : 1 ≤ L) (d : ℤ) :
       have hdiv : (d : ℝ) / (L : ℝ) = (q : ℝ) := by
         rw [hq]; push_cast; field_simp [hL_ne]
       rw [hdiv]
-      exact expChar_int q
+      exact fourierChar_coe_int q
     simp [hζ1]
   · have hζ_ne : ζ ≠ 1 := by
       intro h1
-      obtain ⟨q, hq⟩ := (expChar_eq_one_iff _).mp h1
+      rw [show ζ = Complex.exp (((2 * Real.pi * ((d : ℝ) / (L : ℝ)) : ℝ) : ℂ) * Complex.I) from
+        Real.fourierChar_apply _, Complex.exp_eq_one_iff] at h1
+      rcases h1 with ⟨q, hq⟩
+      have hpi : (2 * Real.pi * Complex.I : ℂ) ≠ 0 := by
+        simp [Real.pi_ne_zero, Complex.I_ne_zero]
+      have hdivC : (((d : ℝ) / (L : ℝ) : ℝ) : ℂ) = (q : ℂ) :=
+        mul_left_cancel₀ hpi (by push_cast at hq ⊢; linear_combination hq)
+      have hdivR : (d : ℝ) / (L : ℝ) = (q : ℝ) := by exact_mod_cast hdivC
       apply hdvd
       refine ⟨q, ?_⟩
       have hR : (d : ℝ) = (L : ℝ) * (q : ℝ) := by
-        have := congrArg (· * (L : ℝ)) hq
+        have := congrArg (· * (L : ℝ)) hdivR
         field_simp [hL_ne] at this
         linarith
       exact_mod_cast hR
     rw [geom_sum_eq hζ_ne]
     have hζL : ζ ^ L = 1 := by
-      have hpow : ∀ k : ℕ, ζ ^ k = expChar ((d : ℝ) * (k : ℝ) / (L : ℝ)) := by
+      have hpow : ∀ k : ℕ, ζ ^ k = (Real.fourierChar ((d : ℝ) * (k : ℝ) / (L : ℝ)) : ℂ) := by
         intro k
         induction k with
-        | zero => simp [expChar_zero]
+        | zero => simp
         | succ k ih =>
-          rw [pow_succ, ih, ← expChar_add]
-          congr 1; push_cast; ring
+          rw [pow_succ, ih, ← Circle.coe_mul, ← AddChar.map_add_eq_mul]
+          congr 2; push_cast; ring
       rw [hpow L]
       have hdiv : (d : ℝ) * (L : ℝ) / (L : ℝ) = (d : ℝ) := by field_simp [hL_ne]
       rw [hdiv]
-      exact expChar_int d
+      exact fourierChar_coe_int d
     simp [hζL]
 
 /-- Integer cube `[-N, N]^n` in `Fin n → ℤ`. -/
@@ -173,7 +138,7 @@ private lemma discrete_grid_parseval {n N L : ℕ} (hNL : 2 * N < L)
     (b : (Fin n → ℤ) → ℂ) :
     (∑ g : (Fin n → Fin L),
         ‖∑ m ∈ intBox n N,
-          b m * expChar (∑ j : Fin n, (m j : ℝ) * ((g j).val : ℝ) / (L : ℝ))‖ ^ 2) =
+          b m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ)‖ ^ 2) =
       ((L : ℝ) ^ n) * ∑ m ∈ intBox n N, ‖b m‖ ^ 2 := by
   have hL : 1 ≤ L := by omega
   apply Complex.ofReal_injective
@@ -181,32 +146,33 @@ private lemma discrete_grid_parseval {n N L : ℕ} (hNL : 2 * N < L)
   push_cast
   have hnorm_sq : ∀ z : ℂ, (Complex.normSq z : ℂ) = z * starRingEnd ℂ z :=
     fun z => (Complex.mul_conj z).symm
-  simp_rw [hnorm_sq, map_sum, map_mul, starRingEnd_expChar, Finset.sum_mul, Finset.mul_sum]
+  have hconj_fc : ∀ θ : ℝ, starRingEnd ℂ (Real.fourierChar θ : ℂ) = (Real.fourierChar (-θ) : ℂ) := fun θ => by rw [← Circle.coe_inv_eq_conj, ← AddChar.map_neg_eq_inv]
+  simp_rw [hnorm_sq, map_sum, map_mul, hconj_fc, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   simp_rw [Finset.sum_comm (s := Finset.univ (α := Fin n → Fin L))]
   have hinner :
       ∀ m₁ ∈ intBox n N, ∀ m₂ ∈ intBox n N,
         (∑ g : (Fin n → Fin L),
-          (b m₁ * expChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) *
+          (b m₁ * (Real.fourierChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ)) *
             ((starRingEnd ℂ) (b m₂) *
-              expChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))))) =
+              (Real.fourierChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) : ℂ))) =
           if m₁ = m₂ then ((L : ℂ) ^ n) * (b m₁ * (starRingEnd ℂ) (b m₁)) else 0 := by
     intro m₁ hm₁ m₂ hm₂
     have hpull :
         (∑ g : (Fin n → Fin L),
-          (b m₁ * expChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) *
+          (b m₁ * (Real.fourierChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ)) *
             ((starRingEnd ℂ) (b m₂) *
-              expChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))))) =
+              (Real.fourierChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) : ℂ))) =
         (b m₁ * (starRingEnd ℂ) (b m₂)) *
           ∑ g : (Fin n → Fin L),
-            ∏ j : Fin n, expChar (((m₁ j - m₂ j : ℤ) : ℝ) * ((g j).val : ℝ) / (L : ℝ)) := by
+            ∏ j : Fin n, (Real.fourierChar (((m₁ j - m₂ j : ℤ) : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun g _ => ?_
       have hexp_prod :
-          expChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) *
-            expChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) =
-          ∏ j : Fin n, expChar (((m₁ j - m₂ j : ℤ) : ℝ) * ((g j).val : ℝ) / (L : ℝ)) := by
-        rw [← expChar_add]
+          (Real.fourierChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ) *
+            (Real.fourierChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) : ℂ) =
+          ∏ j : Fin n, (Real.fourierChar (((m₁ j - m₂ j : ℤ) : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ) := by
+        rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul]
         have hsum_diff :
             (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) +
               -(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) =
@@ -217,25 +183,25 @@ private lemma discrete_grid_parseval {n N L : ℕ} (hNL : 2 * N < L)
         rw [hsum_diff]
         clear hsum_diff
         induction (Finset.univ : Finset (Fin n)) using Finset.induction_on with
-        | empty => simp [expChar_zero]
+        | empty => simp
         | @insert j s hj ih =>
-          rw [Finset.sum_insert hj, Finset.prod_insert hj, expChar_add, ih]
+          rw [Finset.sum_insert hj, Finset.prod_insert hj, AddChar.map_add_eq_mul, Circle.coe_mul, ih]
       calc
-        (b m₁ * expChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) *
+        (b m₁ * (Real.fourierChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ)) *
             ((starRingEnd ℂ) (b m₂) *
-              expChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))))
+              (Real.fourierChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) : ℂ))
           = (b m₁ * (starRingEnd ℂ) (b m₂)) *
-              (expChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) *
-                expChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)))) := by ring
+              ((Real.fourierChar (∑ j : Fin n, (m₁ j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ) *
+                (Real.fourierChar (-(∑ j : Fin n, (m₂ j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) : ℂ)) := by ring
         _ = _ := by rw [hexp_prod]
     rw [hpull]
     have hpi_prod :
         (∑ g : (Fin n → Fin L),
-          ∏ j : Fin n, expChar (((m₁ j - m₂ j : ℤ) : ℝ) * ((g j).val : ℝ) / (L : ℝ))) =
-        ∏ j : Fin n, ∑ k : Fin L, expChar (((m₁ j - m₂ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ)) := by
+          ∏ j : Fin n, (Real.fourierChar (((m₁ j - m₂ j : ℤ) : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ)) =
+        ∏ j : Fin n, ∑ k : Fin L, (Real.fourierChar (((m₁ j - m₂ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ)) : ℂ) := by
       simpa [Fintype.piFinset_univ] using
         (Finset.prod_univ_sum (fun _ : Fin n => (Finset.univ : Finset (Fin L)))
-          (fun j (k : Fin L) => expChar (((m₁ j - m₂ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ)))).symm
+          (fun j (k : Fin L) => (Real.fourierChar (((m₁ j - m₂ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ)) : ℂ))).symm
     rw [hpi_prod]
     have hdvd_iff : ∀ j : Fin n, (L : ℤ) ∣ (m₁ j - m₂ j) ↔ m₁ j = m₂ j := by
       intro j
@@ -254,9 +220,9 @@ private lemma discrete_grid_parseval {n N L : ℕ} (hNL : 2 * N < L)
     · subst heq
       rw [ite_eq_left_iff.mpr (fun h => False.elim (h rfl))]
       have hprodL :
-          (∏ j : Fin n, ∑ k : Fin L, expChar (((m₁ j - m₁ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ))) =
+          (∏ j : Fin n, ∑ k : Fin L, (Real.fourierChar (((m₁ j - m₁ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ)) : ℂ)) =
             (L : ℂ) ^ n := by
-        simp [expChar_zero]
+        simp
       rw [hprodL]
       ring
     · rw [ite_eq_right_iff.mpr (fun h => False.elim (heq h))]
@@ -267,17 +233,17 @@ private lemma discrete_grid_parseval {n N L : ℕ} (hNL : 2 * N < L)
       obtain ⟨j₀, hj₀⟩ := hex_ne
       have hzero :
           (∏ j : Fin n, ∑ k : Fin L,
-            expChar (((m₁ j - m₂ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ))) = 0 := by
+            (Real.fourierChar (((m₁ j - m₂ j : ℤ) : ℝ) * (k.val : ℝ) / (L : ℝ)) : ℂ)) = 0 := by
         refine Finset.prod_eq_zero (Finset.mem_univ j₀) ?_
-        rw [sum_expChar_fin_div hL]
+        rw [sum_fourierChar_fin_div hL]
         have hndvd : ¬ ((L : ℤ) ∣ (m₁ j₀ - m₂ j₀)) := (hdvd_iff j₀).not.mpr hj₀
         exact ite_eq_right_iff.mpr fun h => False.elim (hndvd h)
       rw [hzero, mul_zero]
   calc
     (∑ x ∈ intBox n N, ∑ y ∈ intBox n N, ∑ g : Fin n → Fin L,
-        (b x * expChar (∑ j : Fin n, (x j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) *
+        (b x * (Real.fourierChar (∑ j : Fin n, (x j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ)) *
           ((starRingEnd ℂ) (b y) *
-            expChar (-(∑ j : Fin n, (y j : ℝ) * ((g j).val : ℝ) / (L : ℝ)))))
+            (Real.fourierChar (-(∑ j : Fin n, (y j : ℝ) * ((g j).val : ℝ) / (L : ℝ))) : ℂ)))
       = ∑ x ∈ intBox n N, ∑ y ∈ intBox n N,
           if x = y then ((L : ℂ) ^ n) * (b x * (starRingEnd ℂ) (b x)) else 0 := by
         refine Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun y hy => hinner x hx y hy
@@ -360,7 +326,7 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
       ∃ j : Fin n, δ ≤ |t r j - t s j - (z j : ℝ)|)
     (a : (Fin n → ℤ) → ℂ) :
     (∑ r ∈ R,
-        ‖∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t r j)‖ ^ 2) ≤
+        ‖∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t r j) : ℂ)‖ ^ 2) ≤
       4 * ((max (16 * n * (N + 1)) (Nat.ceil (4 / δ) + 1) : ℕ) : ℝ) ^ n *
         ∑ m ∈ intBox n N, ‖a m‖ ^ 2 := by
   let L : ℕ := max (16 * n * (N + 1)) (Nat.ceil (4 / δ) + 1)
@@ -439,7 +405,7 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
   let gridPoly : ∀ (k : ℕ), (Fin k → Fin n) → (Fin n → Fin L) → ℂ :=
     fun k idx g =>
       ∑ m ∈ intBox n N,
-        coeffShift k idx m * expChar (∑ j : Fin n, (m j : ℝ) * ((g j).val : ℝ) / (L : ℝ))
+        coeffShift k idx m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((g j).val : ℝ) / (L : ℝ)) : ℂ)
   let ρ : ℝ := Real.pi * (N : ℝ) / (L : ℝ)
   have hρ_nn : 0 ≤ ρ := by dsimp [ρ]; positivity
   have hnρ_le : (n : ℝ) * ρ ≤ 1 / 4 := by
@@ -478,7 +444,7 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
   have hgridPoly_bound : ∀ k idx g, ‖gridPoly k idx g‖ ≤ ∑ m ∈ intBox n N, ‖a m‖ := by
     intro k idx g
     refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m hm => ?_)
-    rw [norm_mul, norm_expChar, mul_one]
+    rw [norm_mul, Circle.norm_coe, mul_one]
     dsimp [coeffShift]
     rw [norm_mul, norm_prod]
     have hprod1 : (∏ s : Fin k, ‖(((m (idx s) : ℝ) / (N : ℝ) : ℝ) : ℂ)‖) ≤ 1 := by
@@ -495,23 +461,23 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
   -- Pointwise Taylor bound for each `r ∈ R`
   have hpointwise :
       ∀ r ∈ R,
-        ‖∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t r j)‖ ^ 2 ≤
+        ‖∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t r j) : ℂ)‖ ^ 2 ≤
           2 * ∑' k : ℕ, (ρ ^ k / (k.factorial : ℝ)) *
             ∑ idx : (Fin k → Fin n), ‖gridPoly k idx (gridPt r)‖ ^ 2 := by
     intro r _
     have hsplit_r :
-        (∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t r j)) =
+        (∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t r j) : ℂ)) =
           ∑ m ∈ intBox n N,
-            a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+            a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
               Complex.exp (∑ j : Fin n,
                 (2 * Real.pi * Complex.I * (((m j : ℝ) / (N : ℝ) : ℝ) : ℂ)) *
                   (((N : ℝ) * ΔVec r j : ℝ) : ℂ)) := by
       refine Finset.sum_congr rfl fun m _ => ?_
       have hphase :
-          expChar (∑ j : Fin n, (m j : ℝ) * t r j) =
-            expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
-              expChar (∑ j : Fin n, (m j : ℝ) * ΔVec r j) := by
-        rw [← expChar_add]
+          (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t r j) : ℂ) =
+            (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
+              (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ΔVec r j) : ℂ) := by
+        rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul]
         have hdiff_int :
             (∑ j : Fin n, (m j : ℝ) * t r j) -
               ((∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) +
@@ -537,13 +503,13 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
                 ∑ j : Fin n, (m j : ℝ) * ΔVec r j) +
               ((∑ j : Fin n, m j * (kVec r j / (L : ℤ)) : ℤ) : ℝ) := by
           linarith
-        rw [hadd_eq, expChar_add, expChar_int, mul_one]
+        rw [hadd_eq, AddChar.map_add_eq_mul, Circle.coe_mul, fourierChar_coe_int, mul_one]
       rw [hphase, mul_assoc]
       congr 2
-      unfold expChar
+      rw [Real.fourierChar_apply]
       congr 1
       push_cast
-      rw [Finset.mul_sum]
+      rw [Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun j _ => ?_
       have hN_neC : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
       field_simp [hN_neC]
@@ -555,7 +521,7 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
           (((N : ℝ) * ΔVec r j : ℝ) : ℂ)
     have htsum_swap :
         (∑ m ∈ intBox n N,
-          a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+          a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
             Complex.exp (z_m m)) =
         ∑' k : ℕ,
           ((2 * Real.pi * Complex.I) ^ k / (k.factorial : ℂ)) *
@@ -563,32 +529,32 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
               (∏ s : Fin k, (((N : ℝ) * ΔVec r (idx s) : ℝ) : ℂ)) *
                 gridPoly k idx (gridPt r) := by
       have hexp_m : ∀ m ∈ intBox n N,
-          a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+          a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
             Complex.exp (z_m m) =
           ∑' k : ℕ,
-            a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+            a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
               (z_m m ^ k / (k.factorial : ℂ)) := by
         intro m _
         rw [Complex.exp_eq_exp_ℂ, congrFun (NormedSpace.exp_eq_tsum_div (𝔸 := ℂ)) (z_m m),
           tsum_mul_left]
       have hsumm_m : ∀ m ∈ intBox n N,
           Summable (fun k : ℕ =>
-            a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+            a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
               (z_m m ^ k / (k.factorial : ℂ))) := by
         intro m _
         have hs := NormedSpace.expSeries_div_summable (𝔸 := ℂ) (z_m m)
         simpa [div_eq_mul_inv] using hs.mul_left
-          (a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)))
+          (a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ))
       calc
         (∑ m ∈ intBox n N,
-            a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+            a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
               Complex.exp (z_m m))
           = ∑ m ∈ intBox n N, ∑' k : ℕ,
-              a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+              a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
                 (z_m m ^ k / (k.factorial : ℂ)) :=
             Finset.sum_congr rfl hexp_m
         _ = ∑' k : ℕ, ∑ m ∈ intBox n N,
-              a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+              a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
                 (z_m m ^ k / (k.factorial : ℂ)) :=
             (Summable.tsum_finsetSum hsumm_m).symm
         _ = _ := by
@@ -610,26 +576,26 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
             refine Finset.sum_congr rfl fun idx _ => Finset.prod_mul_distrib
           calc
             (∑ m ∈ intBox n N,
-                a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+                a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
                   (z_m m ^ k / (k.factorial : ℂ)))
               = ((2 * Real.pi * Complex.I) ^ k / (k.factorial : ℂ)) *
                   ∑ m ∈ intBox n N, ∑ idx : (Fin k → Fin n),
                     (∏ s : Fin k, (((N : ℝ) * ΔVec r (idx s) : ℝ) : ℂ)) *
                       (coeffShift k idx m *
-                        expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ))) := by
+                        (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ)) := by
                   rw [Finset.mul_sum]
                   refine Finset.sum_congr rfl fun m _ => ?_
                   rw [hz_pow m]
                   dsimp [coeffShift]
                   calc
-                    a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) *
+                    a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ) *
                         ((2 * Real.pi * Complex.I) ^ k *
                           (∑ idx : Fin k → Fin n,
                             (∏ s : Fin k, (((m (idx s) : ℝ) / (N : ℝ) : ℝ) : ℂ)) *
                               (∏ s : Fin k, (((N : ℝ) * ΔVec r (idx s) : ℝ) : ℂ))) /
                           (k.factorial : ℂ))
                       = ((2 * Real.pi * Complex.I) ^ k / (k.factorial : ℂ)) *
-                          ((a m * expChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ))) *
+                          ((a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * ((gridPt r j).val : ℝ) / (L : ℝ)) : ℂ)) *
                             ∑ idx : Fin k → Fin n,
                               (∏ s : Fin k, (((m (idx s) : ℝ) / (N : ℝ) : ℝ) : ℂ)) *
                                 (∏ s : Fin k, (((N : ℝ) * ΔVec r (idx s) : ℝ) : ℂ))) := by ring
@@ -871,7 +837,7 @@ theorem torus_large_sieve {α : Type*} {n N : ℕ} (hn : 1 ≤ n) (hN : 1 ≤ N)
     simpa [Finset.mul_sum] using hs
   calc
     (∑ r ∈ R,
-        ‖∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t r j)‖ ^ 2)
+        ‖∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t r j) : ℂ)‖ ^ 2)
       ≤ ∑ r ∈ R, 2 * ∑' k : ℕ, (ρ ^ k / (k.factorial : ℝ)) *
           ∑ idx : (Fin k → Fin n), ‖gridPoly k idx (gridPt r)‖ ^ 2 :=
         Finset.sum_le_sum hpointwise
@@ -1366,12 +1332,12 @@ private lemma degree_one_quotient_equiv {K : Type*} [Field K] [NumberField K]
           (Ideal.absNorm I : ℤ) ∣
             ∑ i : Fin (Module.finrank ℚ K), (intBasisFin K).repr x i * r i) ∧
       (∀ (x : 𝓞 K) (k : ℕ),
-        expChar (((k : ℝ) *
+        (Real.fourierChar (((k : ℝ) *
             (∑ i : Fin (Module.finrank ℚ K),
               ((intBasisFin K).repr x i : ℝ) * (r i : ℝ))) /
-            (Ideal.absNorm I : ℝ)) =
-          expChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) /
-            (Ideal.absNorm I : ℝ))) := by
+            (Ideal.absNorm I : ℝ)) : ℂ) =
+          (Real.fourierChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) /
+            (Ideal.absNorm I : ℝ)) : ℂ)) := by
   let p : ℕ := Ideal.absNorm I
   have hp_prime : p.Prime := hp
   let _ : Fact p.Prime := ⟨hp_prime⟩
@@ -1457,7 +1423,7 @@ private lemma degree_one_quotient_equiv {K : Type*} [Field K] [NumberField K]
       rw [hSx_eq]
       push_cast
       field_simp [hp_ne]
-    rw [harg, expChar_add, expChar_int ((k : ℤ) * q), mul_one]
+    rw [harg, AddChar.map_add_eq_mul, Circle.coe_mul, fourierChar_coe_int ((k : ℤ) * q), mul_one]
 
 /-- 1D Plancherel missing-residue lower bound on `ZMod p` for `p = Ideal.absNorm I` prime:
 if `A` hits `(A.image (Ideal.Quotient.mk I)).card` residue classes modulo `I`, then the nontrivial
@@ -1469,8 +1435,8 @@ private lemma missing_classes_mul_sq_le_char_sum {K : Type*} [Field K] [NumberFi
         (Ideal.absNorm I : ℝ)) * (A.card : ℝ) ^ 2 ≤
       ∑ k ∈ Finset.Ico 1 (Ideal.absNorm I),
         ‖∑ x ∈ A,
-          expChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) /
-            (Ideal.absNorm I : ℝ))‖ ^ 2 := by
+          (Real.fourierChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) /
+            (Ideal.absNorm I : ℝ)) : ℂ)‖ ^ 2 := by
   let p : ℕ := Ideal.absNorm I
   have hp_pos : 0 < p := hp.pos
   have hp_ge1 : 1 ≤ p := hp.one_le
@@ -1513,27 +1479,27 @@ private lemma missing_classes_mul_sq_le_char_sum {K : Type*} [Field K] [NumberFi
     exact h1
   -- 1D Parseval identity on `Fin p`
   have hfiber : ∀ k : ℕ,
-      (∑ x ∈ A, expChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ))) =
-        ∑ y : Fin p, (c y : ℂ) * expChar (((k * y.val : ℕ) : ℝ) / (p : ℝ)) := by
+      (∑ x ∈ A, (Real.fourierChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)) =
+        ∑ y : Fin p, (c y : ℂ) * (Real.fourierChar (((k * y.val : ℕ) : ℝ) / (p : ℝ)) : ℂ) := by
     intro k
     have hpart :
-        (∑ x ∈ A, expChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ))) =
+        (∑ x ∈ A, (Real.fourierChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)) =
           ∑ y ∈ A.image f,
             ∑ x ∈ A.filter (fun x => f x = y),
-              expChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ)) :=
+              (Real.fourierChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ)) : ℂ) :=
       (Finset.sum_fiberwise_of_maps_to (fun _ hx => Finset.mem_image_of_mem f hx) _).symm
-    change (∑ x ∈ A, expChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ))) = _
+    change (∑ x ∈ A, (Real.fourierChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)) = _
     rw [hpart]
     have himg_to_univ :
         (∑ y ∈ A.image f,
           ∑ x ∈ A.filter (fun x => f x = y),
-            expChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ))) =
-        ∑ y ∈ A.image f, (c y : ℂ) * expChar (((k * y.val : ℕ) : ℝ) / (p : ℝ)) := by
+            (Real.fourierChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)) =
+        ∑ y ∈ A.image f, (c y : ℂ) * (Real.fourierChar (((k * y.val : ℕ) : ℝ) / (p : ℝ)) : ℂ) := by
       refine Finset.sum_congr rfl fun y _ => ?_
       have hconst :
           ∀ x ∈ A.filter (fun x => f x = y),
-            expChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ)) =
-              expChar (((k * y.val : ℕ) : ℝ) / (p : ℝ)) := by
+            (Real.fourierChar (((k * (f x).val : ℕ) : ℝ) / (p : ℝ)) : ℂ) =
+              (Real.fourierChar (((k * y.val : ℕ) : ℝ) / (p : ℝ)) : ℂ) := by
         intro x hx
         rw [(Finset.mem_filter.mp hx).2]
       rw [Finset.sum_congr rfl hconst, Finset.sum_const, nsmul_eq_mul]
@@ -1544,7 +1510,7 @@ private lemma missing_classes_mul_sq_le_char_sum {K : Type*} [Field K] [NumberFi
   have hparseval :
       (∑ k : Fin p,
         ‖∑ x ∈ A,
-          expChar (((k.val * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ))‖ ^ 2) =
+          (Real.fourierChar (((k.val * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)‖ ^ 2) =
         (p : ℝ) * ∑ y : Fin p, c y ^ 2 := by
     simp_rw [hfiber]
     apply Complex.ofReal_injective
@@ -1552,7 +1518,8 @@ private lemma missing_classes_mul_sq_le_char_sum {K : Type*} [Field K] [NumberFi
     push_cast
     have hnorm_sq : ∀ z : ℂ, (Complex.normSq z : ℂ) = z * starRingEnd ℂ z :=
       fun z => (Complex.mul_conj z).symm
-    simp_rw [hnorm_sq, map_sum, map_mul, starRingEnd_expChar, Complex.conj_ofReal,
+    have hconj_fc : ∀ θ : ℝ, starRingEnd ℂ (Real.fourierChar θ : ℂ) = (Real.fourierChar (-θ) : ℂ) := fun θ => by rw [← Circle.coe_inv_eq_conj, ← AddChar.map_neg_eq_inv]
+    simp_rw [hnorm_sq, map_sum, map_mul, hconj_fc, Complex.conj_ofReal,
       Finset.sum_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     conv_lhs =>
@@ -1561,32 +1528,32 @@ private lemma missing_classes_mul_sq_le_char_sum {K : Type*} [Field K] [NumberFi
       rw [Finset.sum_comm]
     have hinner : ∀ y₁ : Fin p, ∀ y₂ : Fin p,
         (∑ k : Fin p,
-          ((c y₁ : ℂ) * expChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ))) *
-            ((c y₂ : ℂ) * expChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))))) =
+          ((c y₁ : ℂ) * (Real.fourierChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ)) : ℂ)) *
+            ((c y₂ : ℂ) * (Real.fourierChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))) : ℂ))) =
           if y₁ = y₂ then (p : ℂ) * ((c y₁ : ℂ) ^ 2) else 0 := by
       intro y₁ y₂
       have hpull :
           (∑ k : Fin p,
-            ((c y₁ : ℂ) * expChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ))) *
-              ((c y₂ : ℂ) * expChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))))) =
+            ((c y₁ : ℂ) * (Real.fourierChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ)) : ℂ)) *
+              ((c y₂ : ℂ) * (Real.fourierChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))) : ℂ))) =
           ((c y₁ : ℂ) * (c y₂ : ℂ)) *
-            ∑ k : Fin p, expChar ((((y₁.val : ℤ) - (y₂.val : ℤ) : ℤ) : ℝ) * (k.val : ℝ) / (p : ℝ)) := by
+            ∑ k : Fin p, (Real.fourierChar ((((y₁.val : ℤ) - (y₂.val : ℤ) : ℤ) : ℝ) * (k.val : ℝ) / (p : ℝ)) : ℂ) := by
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun k _ => ?_
         have hexp :
-            expChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ)) *
-              expChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))) =
-            expChar ((((y₁.val : ℤ) - (y₂.val : ℤ) : ℤ) : ℝ) * (k.val : ℝ) / (p : ℝ)) := by
-          rw [← expChar_add]
-          congr 1; push_cast; ring
+            (Real.fourierChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ)) : ℂ) *
+              (Real.fourierChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))) : ℂ) =
+            (Real.fourierChar ((((y₁.val : ℤ) - (y₂.val : ℤ) : ℤ) : ℝ) * (k.val : ℝ) / (p : ℝ)) : ℂ) := by
+          rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul]
+          congr 2; push_cast; ring
         calc
-          ((c y₁ : ℂ) * expChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ))) *
-              ((c y₂ : ℂ) * expChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))))
+          ((c y₁ : ℂ) * (Real.fourierChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ)) : ℂ)) *
+              ((c y₂ : ℂ) * (Real.fourierChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))) : ℂ))
             = ((c y₁ : ℂ) * (c y₂ : ℂ)) *
-                (expChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ)) *
-                  expChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ)))) := by ring
+                ((Real.fourierChar (((k.val * y₁.val : ℕ) : ℝ) / (p : ℝ)) : ℂ) *
+                  (Real.fourierChar (-(((k.val * y₂.val : ℕ) : ℝ) / (p : ℝ))) : ℂ)) := by ring
           _ = _ := by rw [hexp]
-      rw [hpull, sum_expChar_fin_div hp_ge1 ((y₁.val : ℤ) - (y₂.val : ℤ))]
+      rw [hpull, sum_fourierChar_fin_div hp_ge1 ((y₁.val : ℤ) - (y₂.val : ℤ))]
       have hdvd_iff : ((p : ℤ) ∣ ((y₁.val : ℤ) - (y₂.val : ℤ))) ↔ y₁ = y₂ := by
         constructor
         · intro hdvd
@@ -1615,8 +1582,8 @@ private lemma missing_classes_mul_sq_le_char_sum {K : Type*} [Field K] [NumberFi
     have hsum_y₂ :
         ∀ y₂ ∈ (Finset.univ : Finset (Fin p)),
           (∑ k : Fin p,
-            ((c y₁ : ℂ) * expChar (((k.val : ℝ) * (y₁.val : ℝ)) / (p : ℝ))) *
-              ((c y₂ : ℂ) * expChar (-(((k.val : ℝ) * (y₂.val : ℝ)) / (p : ℝ))))) =
+            ((c y₁ : ℂ) * (Real.fourierChar (((k.val : ℝ) * (y₁.val : ℝ)) / (p : ℝ)) : ℂ)) *
+              ((c y₂ : ℂ) * (Real.fourierChar (-(((k.val : ℝ) * (y₂.val : ℝ)) / (p : ℝ))) : ℂ))) =
             if y₁ = y₂ then (p : ℂ) * ((c y₁ : ℂ) ^ 2) else 0 := by
       intro y₂ _
       rw [← hinner y₁ y₂]
@@ -1630,25 +1597,25 @@ private lemma missing_classes_mul_sq_le_char_sum {K : Type*} [Field K] [NumberFi
   have hsplit_k :
       (∑ k : Fin p,
         ‖∑ x ∈ A,
-          expChar (((k.val * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ))‖ ^ 2) =
+          (Real.fourierChar (((k.val * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)‖ ^ 2) =
       (A.card : ℝ) ^ 2 +
         ∑ k ∈ Finset.Ico 1 p,
           ‖∑ x ∈ A,
-            expChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ))‖ ^ 2 := by
+            (Real.fourierChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)‖ ^ 2 := by
     rw [Fin.sum_univ_eq_sum_range
       (fun k => ‖∑ x ∈ A,
-        expChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ))‖ ^ 2) p]
+        (Real.fourierChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)‖ ^ 2) p]
     have hrange : Finset.range p = insert 0 (Finset.Ico 1 p) := by
       ext k
       simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
       omega
     rw [hrange, Finset.sum_insert (by simp)]
     congr 1
-    simp [expChar_zero]
+    simp
   let S_osc : ℝ :=
     ∑ k ∈ Finset.Ico 1 p,
       ‖∑ x ∈ A,
-        expChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ))‖ ^ 2
+        (Real.fourierChar (((k * (e (Ideal.Quotient.mk I x)).val : ℕ) : ℝ) / (p : ℝ)) : ℂ)‖ ^ 2
   have hS_nn : 0 ≤ S_osc := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hS_eq : S_osc = (p : ℝ) * (∑ y : Fin p, c y ^ 2) - (A.card : ℝ) ^ 2 := by
     dsimp [S_osc]; linarith [hparseval, hsplit_k]
@@ -2150,8 +2117,8 @@ theorem wilson_degree_one_missing_classes_sum_le (K : Type*) [Field K] [NumberFi
                 (Ideal.absNorm 𝔭.asIdeal : ℝ)) * (A.card : ℝ) ^ 2 ≤
               ∑ k ∈ Finset.Ico 1 (Ideal.absNorm 𝔭.asIdeal),
                 ‖∑ x ∈ A,
-                  expChar (((k : ℝ) * (∑ i : Fin n, (b.repr x i : ℝ) * (r i : ℝ))) /
-                    (Ideal.absNorm 𝔭.asIdeal : ℝ))‖ ^ 2) := by
+                  (Real.fourierChar (((k : ℝ) * (∑ i : Fin n, (b.repr x i : ℝ) * (r i : ℝ))) /
+                    (Ideal.absNorm 𝔭.asIdeal : ℝ)) : ℂ)‖ ^ 2) := by
     intro 𝔭
     by_cases h𝔭 : 𝔭 ∈ P
     · obtain ⟨e, r, _, hmem_iff, hphase⟩ := degree_one_quotient_equiv (hP 𝔭 h𝔭).1
@@ -2225,28 +2192,28 @@ theorem wilson_degree_one_missing_classes_sum_le (K : Type*) [Field K] [NumberFi
     rw [Finset.sum_congr rfl hconst, Finset.sum_const, Finset.card_map, nsmul_eq_mul, mul_one]
   have hexp_A :
       ∀ pk : IsDedekindDomain.HeightOneSpectrum (𝓞 K) × ℕ,
-        (∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t pk j)) =
+        (∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t pk j) : ℂ)) =
           ∑ x ∈ A,
-            expChar (((pk.2 : ℝ) * (∑ i : Fin n, (b.repr x i : ℝ) * (rVec pk.1 i : ℝ))) /
-              (Ideal.absNorm pk.1.asIdeal : ℝ)) := by
+            (Real.fourierChar (((pk.2 : ℝ) * (∑ i : Fin n, (b.repr x i : ℝ) * (rVec pk.1 i : ℝ))) /
+              (Ideal.absNorm pk.1.asIdeal : ℝ)) : ℂ) := by
     intro pk
     have hsub :
-        (∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t pk j)) =
-          ∑ m ∈ A.map reprMap, a m * expChar (∑ j : Fin n, (m j : ℝ) * t pk j) := by
+        (∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t pk j) : ℂ)) =
+          ∑ m ∈ A.map reprMap, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t pk j) : ℂ) := by
       refine (Finset.sum_subset hmap_sub ?_).symm
       intro m _ hm_not
       have ha0 : a m = 0 := ite_eq_right hm_not
       simp [ha0]
     rw [hsub]
     have hones :
-        (∑ m ∈ A.map reprMap, a m * expChar (∑ j : Fin n, (m j : ℝ) * t pk j)) =
-          ∑ m ∈ A.map reprMap, expChar (∑ j : Fin n, (m j : ℝ) * t pk j) := by
+        (∑ m ∈ A.map reprMap, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t pk j) : ℂ)) =
+          ∑ m ∈ A.map reprMap, (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t pk j) : ℂ) := by
       refine Finset.sum_congr rfl fun m hm => ?_
       have ha1 : a m = 1 := ite_eq_left hm
       simp [ha1]
     rw [hones, Finset.sum_map]
     refine Finset.sum_congr rfl fun x _ => ?_
-    congr 1
+    congr 2
     rw [Finset.mul_sum, Finset.sum_div]
     refine Finset.sum_congr rfl fun i _ => ?_
     change ((b.repr x i : ℝ) * (((pk.2 : ℝ) * (rVec pk.1 i : ℝ)) /
@@ -2258,12 +2225,12 @@ theorem wilson_degree_one_missing_classes_sum_le (K : Type*) [Field K] [NumberFi
   rw [ha_sq_sum] at hLS
   -- Lower bound LHS of `hLS` by `(A.card : ℝ) ^ 2 * ∑ 𝔭 ∈ P, ω(𝔭) / N𝔭`
   have hlhs_eq :
-      (∑ r ∈ R, ‖∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t r j)‖ ^ 2) =
+      (∑ r ∈ R, ‖∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t r j) : ℂ)‖ ^ 2) =
         ∑ 𝔭 ∈ P,
           ∑ k ∈ Finset.Ico 1 (Ideal.absNorm 𝔭.asIdeal),
             ‖∑ x ∈ A,
-              expChar (((k : ℝ) * (∑ i : Fin n, (b.repr x i : ℝ) * (rVec 𝔭 i : ℝ))) /
-                (Ideal.absNorm 𝔭.asIdeal : ℝ))‖ ^ 2 := by
+              (Real.fourierChar (((k : ℝ) * (∑ i : Fin n, (b.repr x i : ℝ) * (rVec 𝔭 i : ℝ))) /
+                (Ideal.absNorm 𝔭.asIdeal : ℝ)) : ℂ)‖ ^ 2 := by
     dsimp [R]
     rw [Finset.sum_biUnion]
     · refine Finset.sum_congr rfl fun 𝔭 _ => ?_
@@ -2286,7 +2253,7 @@ theorem wilson_degree_one_missing_classes_sum_le (K : Type*) [Field K] [NumberFi
           ((Ideal.absNorm 𝔭.asIdeal -
             (A.image (Ideal.Quotient.mk 𝔭.asIdeal)).card : ℕ) : ℝ) /
           (Ideal.absNorm 𝔭.asIdeal : ℝ)) ≤
-      ∑ r ∈ R, ‖∑ m ∈ intBox n N, a m * expChar (∑ j : Fin n, (m j : ℝ) * t r j)‖ ^ 2 := by
+      ∑ r ∈ R, ‖∑ m ∈ intBox n N, a m * (Real.fourierChar (∑ j : Fin n, (m j : ℝ) * t r j) : ℂ)‖ ^ 2 := by
     rw [hlhs_eq, Finset.mul_sum]
     refine Finset.sum_le_sum fun 𝔭 h𝔭 => ?_
     rw [mul_comm ((A.card : ℝ) ^ 2)]
