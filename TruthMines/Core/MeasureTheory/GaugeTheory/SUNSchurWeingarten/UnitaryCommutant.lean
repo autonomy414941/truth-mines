@@ -24,13 +24,16 @@ open scoped BigOperators Matrix Polynomial
 open Finset Matrix
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
+open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox
+  TruthMines.Core.NumberTheory.Transcendence.TPower
+
 variable {N k : ℕ}
 abbrev FundamentalMat (N : ℕ) := Matrix (Fin N) (Fin N) ℂ
 abbrev TensorMat (N k : ℕ) := Matrix (MultiIndex N k) (MultiIndex N k) ℂ
 
 /-- Commutant membership for the genuine special-unitary action. -/
 def CommutesSUN (T : TensorMat N k) : Prop :=
-  ∀ U : SUN N, Commute T (tensorPower k U.val)
+  ∀ U : SUN N, Commute T (tmat (Fin k) U.val)
 
 private theorem scalar_times_sun (hN : 0 < N) {U : FundamentalMat N}
     (hU : U ∈ Matrix.unitaryGroup (Fin N) ℂ) :
@@ -58,9 +61,9 @@ private theorem scalar_times_sun (hN : 0 < N) {U : FundamentalMat N}
 
 theorem commute_all_unitary (hN : 0 < N) {T : TensorMat N k} (hT : CommutesSUN T)
     {U : FundamentalMat N} (hU : U ∈ Matrix.unitaryGroup (Fin N) ℂ) :
-    Commute T (tensorPower k U) := by
+    Commute T (tmat (Fin k) U) := by
   obtain ⟨z,V,rfl⟩ := scalar_times_sun hN hU
-  rw [tensorPower_scalar]
+  rw [tmat_smul, Fintype.card_fin]
   exact (hT V).smul_right _
 
 private def occupation (i : MultiIndex N k) (a : Fin N) : ℕ :=
@@ -74,16 +77,6 @@ private theorem prod_by_occupation (i : MultiIndex N k) (D : Fin N → ℂ) :
     (∏ t, D (i t)) = ∏ a, D a ^ occupation i a := by
   rw [← Fintype.prod_fiberwise' i D]
   simp [occupation]
-
-private theorem tensorPower_diag (D : Fin N → ℂ) :
-    tensorPower k (Matrix.diagonal D) =
-      Matrix.diagonal (fun i : MultiIndex N k => ∏ t, D (i t)) := by
-  ext i j
-  by_cases h : i = j
-  · subst j; simp [tensorMatrix_apply]
-  · simp only [tensorMatrix_apply, Matrix.diagonal_apply_ne _ h]
-    obtain ⟨t, ht⟩ : ∃ t, i t ≠ j t := by by_contra! h'; exact h (funext h')
-    exact Finset.prod_eq_zero (Finset.mem_univ t) (Matrix.diagonal_apply_ne _ ht)
 
 private theorem diagonal_unitary (D : Fin N → ℂ) (hD : ∀ i, ‖D i‖ = 1) :
     Matrix.diagonal D ∈ Matrix.unitaryGroup (Fin N) ℂ := by
@@ -111,8 +104,9 @@ private theorem nonzero_occupation_eq (hN : 0 < N) {T : TensorMat N k} (hT : Com
   let D (b : Fin N) := if b = a then ζ else 1
   have hD (b : Fin N) : ‖D b‖ = 1 := by by_cases h : b = a <;> simp [D,h,hnζ]
   have hcomm := commute_all_unitary hN hT (diagonal_unitary D hD)
-  rw [tensorPower_diag] at hcomm
+  rw [tmat_diagonal] at hcomm
   have hh := diag_comm_eq _ hcomm i j
+  simp only [piKVec_apply] at hh
   have hprod (x : MultiIndex N k) : (∏ t, D (x t)) = ζ ^ occupation x a := by
     rw [prod_by_occupation]
     simp [D, ite_pow, Finset.prod_ite_eq']
@@ -122,11 +116,11 @@ private theorem nonzero_occupation_eq (hN : 0 < N) {T : TensorMat N k} (hT : Com
     (Nat.lt_succ_of_le (occupation_le i a)) he).symm
 
 theorem commute_all_diagonal (hN : 0 < N) {T : TensorMat N k} (hT : CommutesSUN T)
-    (D : Fin N → ℂ) : Commute T (tensorPower k (Matrix.diagonal D)) := by
-  rw [tensorPower_diag]
+    (D : Fin N → ℂ) : Commute T (tmat (Fin k) (Matrix.diagonal D)) := by
+  rw [tmat_diagonal]
   apply Matrix.ext
   intro i j
-  simp only [Matrix.mul_diagonal, Matrix.diagonal_mul]
+  simp only [Matrix.mul_diagonal, Matrix.diagonal_mul, piKVec_apply]
   by_cases hij : T i j = 0
   · simp [hij]
   · rw [prod_by_occupation i D, prod_by_occupation j D]
@@ -134,7 +128,7 @@ theorem commute_all_diagonal (hN : 0 < N) {T : TensorMat N k} (hT : CommutesSUN 
 
 theorem commute_all_hermitian (hN : 0 < N) {T : TensorMat N k} (hT : CommutesSUN T)
     {H : FundamentalMat N} (hH : H.IsHermitian) :
-    Commute T (tensorPower k H) := by
+    Commute T (tmat (Fin k) H) := by
   let U : FundamentalMat N := hH.eigenvectorUnitary
   let D : Fin N → ℂ := fun i => hH.eigenvalues i
   have hh : H = U * Matrix.diagonal D * Uᴴ := hH.spectral_theorem
@@ -142,32 +136,20 @@ theorem commute_all_hermitian (hN : 0 < N) {T : TensorMat N k} (hT : CommutesSUN
   have hUa : Uᴴ ∈ Matrix.unitaryGroup (Fin N) ℂ := by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]
     exact Matrix.mem_unitaryGroup_iff'.mp hU
-  rw [hh, tensorPower_mul, tensorPower_mul]
+  rw [hh, tmat_mul, tmat_mul]
   exact ((commute_all_unitary hN hT hU).mul_right (commute_all_diagonal hN hT D)).mul_right
     (commute_all_unitary hN hT hUa)
 
 private theorem hermitian_decompose (A : FundamentalMat N) :
-    ∃ H J : FundamentalMat N, H.IsHermitian ∧ J.IsHermitian ∧ A = H + Complex.I • J := by
-  let H : FundamentalMat N := (1/2 : ℂ) • (A+Aᴴ)
-  let J : FundamentalMat N := (-Complex.I/2) • (A-Aᴴ)
-  refine ⟨H,J,?_,?_,?_⟩
-  · simp [H, Matrix.IsHermitian, Matrix.conjTranspose_smul, Matrix.conjTranspose_add, add_comm]
-  · change Jᴴ = J
-    dsimp only [J]
-    rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_sub,
-      Matrix.conjTranspose_conjTranspose]
-    have h : star (-Complex.I/2) = -(-Complex.I/2) := by simp [star_div₀, neg_div]
-    rw [h, neg_smul, ← smul_neg, neg_sub]
-  · have h : Complex.I * (-Complex.I/2) = 1/2 := by
-      rw [← mul_div_assoc, mul_neg, Complex.I_mul_I]; norm_num
-    simp only [H,J, smul_smul,h]
-    module
+    ∃ H J : FundamentalMat N, H.IsHermitian ∧ J.IsHermitian ∧ A = H + Complex.I • J :=
+  ⟨realPart A, imaginaryPart A, (realPart A).prop, (imaginaryPart A).prop,
+    (realPart_add_I_smul_imaginaryPart A).symm⟩
 
 /-- The full matrix tensor-power commutant, not merely the commutant of
 a dense unitary subset or of diagonal matrices. -/
 theorem commute_all_tensorPower (hN : 0 < N) {T : TensorMat N k} (hT : CommutesSUN T)
     (A : FundamentalMat N) :
-    Commute T (tensorPower k A) := by
+    Commute T (tmat (Fin k) A) := by
   obtain ⟨H,J,hH,hJ,rfl⟩ := hermitian_decompose A
   apply Matrix.ext
   intro i j
@@ -177,10 +159,10 @@ theorem commute_all_tensorPower (hN : 0 < N) {T : TensorMat N k} (hT : CommutesS
     ∑ l : MultiIndex N k, (∏ t, (Polynomial.C (H (i t) (l t)) +
       Polynomial.X * Polynomial.C (J (i t) (l t)))) * Polynomial.C (T l j)
   have hp (z : ℂ) : P.eval z =
-      (T * tensorPower k (H + z • J)) i j - (tensorPower k (H + z • J) * T) i j := by
+      (T * tmat (Fin k) (H + z • J)) i j - (tmat (Fin k) (H + z • J) * T) i j := by
     simp only [P, Polynomial.eval_sub, Polynomial.eval_finsetSum, Polynomial.eval_mul,
       Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_X,
-      Matrix.mul_apply, tensorMatrix_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+      Matrix.mul_apply, tmat_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   have hz (x : ℝ) : Polynomial.IsRoot P (x : ℂ) := by
     have hh : (H + (x : ℂ) • J).IsHermitian :=
       hH.add (hJ.smul (by simp [IsSelfAdjoint]))

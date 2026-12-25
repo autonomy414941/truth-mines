@@ -24,7 +24,9 @@ For `i,i',j,j' : Fin k → Fin N`, the theorem evaluates the actual integral
 
 The matrix of the coefficients is the Moore–Penrose inverse of
 `G_{σ,τ} = N^(# cycles of σ⁻¹τ)`. Cycles include singleton fixed points.
-It is the ordinary inverse when `k ≤ N`; the full theorem also covers
+It is the ordinary inverse when `k ≤ N`; the inverse-permutation convention here
+agrees with Collins–Śniady (11) by inverting the two summation permutations
+and using its class-function property (a permutation is conjugate to its inverse); the full theorem also covers
 `k > N`, where the synthesis columns need not be independent. The reciprocal
 functional calculus is zero at zero. No truncation or rank restriction on
 the tensor degree is used.
@@ -42,15 +44,17 @@ irreducible highest-weight decomposition.
 
 | Module | Main content |
 |---|---|
-| `TensorPower.lean` | Actual multi-index tensor matrices and place-permutation action |
+| `TensorPower.lean` | Unitary specialization of the existing tensor-power matrices and actual place-permutation action |
 | `UnitaryCommutant.lean` | Scalar-phase transfer, root-of-unity separation of occupations, Hermitian diagonalization and polynomial extension to all matrix powers |
-| `Polarization.lean` | Inclusion–exclusion polarization of mixed symmetrized tensor products |
+| `Polarization.lean` | Inclusion–exclusion polarization of mixed symmetrized tensor products (Ryser inclusion–exclusion) |
 | `SchurWeyl.lean` | `schurWeyl_commutant`: exact two-way equality of the commutant and permutation span; finite-dimensional application of the existing von Neumann bicommutant theorem |
 | `Gram.lean` | `gram_entry`, spectral pseudoinverse and `weingartenProjection` with both Penrose triple identities and Hermitian orthogonal-projection properties |
 | `Moments.lean` | `balanced_projection` identifies the existing compact Haar invariant projection with this Gram projection; `balanced_haar_weingarten` evaluates the balanced integral |
 | `WeingartenFunction.lean` | `weingartenMatrix_eq_inverse` for `k ≤ N`, `weingartenMatrix_eq_function`, `weingarten_conj` (class function), and `balanced_haar_weingarten_function` (scalar permutation-sum formula) |
 
-The construction reuses Mathlib's ordinary matrix algebra, permutation matrices,
+The construction reuses Core's existing `MatrixApprox.piKronecker` and
+`TPower.tmat` (including the multiplication, identity, adjoint, scalar and
+diagonal laws), Mathlib's ordinary matrix algebra, permutation matrices,
 same-cycle relation, Hermitian spectral calculus and Euclidean representation
 machinery, and Core's existing compact-group tensor/conjugate representation
 operations and `matrixRep_starProjection`. No alternative gauge-group or

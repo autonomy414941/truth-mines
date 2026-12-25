@@ -20,6 +20,9 @@ open scoped BigOperators Matrix
 open Finset Matrix
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
+open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox
+  TruthMines.Core.NumberTheory.Transcendence.TPower
+
 variable {N k : ℕ}
 
 private theorem fiber_sign_sum (f : Fin k → Fin k) :
@@ -92,7 +95,8 @@ private theorem sum_surjective_perms (g : (Fin k → Fin k) → ℂ) :
     (by intro a _; apply Equiv.ext; intro x; rfl)
     (by intro a _; rfl)
 
-/-- Scalar polarization identity, with all ordered bijections retained. -/
+/-- Ryser's inclusion–exclusion identity for the permanent, with all
+ordered bijections retained. -/
 theorem polarization_scalar (F : Fin k → Fin k → ℂ) :
     (∑ S ∈ (Finset.univ : Finset (Fin k)).powerset,
       (-1 : ℂ)^(k-S.card) * ∏ t, ∑ j ∈ S, F t j) =
@@ -116,18 +120,18 @@ theorem polarization_scalar (F : Fin k → Fin k → ℂ) :
 /-- The complete polarization identity in the tensor-product coordinate basis. -/
 theorem polarization (A : Fin k → Matrix (Fin N) (Fin N) ℂ) :
     (∑ S ∈ (Finset.univ : Finset (Fin k)).powerset,
-      ((-1 : ℂ)^(k-S.card)) • tensorPower k (∑ s ∈ S, A s)) =
-      ∑ σ : Equiv.Perm (Fin k), tensorMatrix (fun t => A (σ t)) := by
+      ((-1 : ℂ)^(k-S.card)) • tmat (Fin k) (∑ s ∈ S, A s)) =
+      ∑ σ : Equiv.Perm (Fin k), piKronecker (fun t => A (σ t)) := by
   ext i j
-  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, tensorMatrix_apply]
+  simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, tmat_apply, piKronecker_apply]
   exact polarization_scalar (fun t s => A s (i t) (j t))
 
 /-- The symmetrization by conjugation of the true place permutations equals
 the polarization sum of tensor powers. -/
 theorem sum_place_conj_tensorMatrix (A : Fin k → Matrix (Fin N) (Fin N) ℂ) :
-    (∑ σ : Equiv.Perm (Fin k), placeMatrix (N := N) σ * tensorMatrix A * (placeMatrix σ)ᴴ) =
+    (∑ σ : Equiv.Perm (Fin k), placeMatrix (N := N) σ * piKronecker A * (placeMatrix σ)ᴴ) =
       ∑ S ∈ (Finset.univ : Finset (Fin k)).powerset,
-        ((-1 : ℂ)^(k-S.card)) • tensorPower k (∑ s ∈ S, A s) := by
+        ((-1 : ℂ)^(k-S.card)) • tmat (Fin k) (∑ s ∈ S, A s) := by
   simp only [placeMatrix_conj_tensorMatrix]
   rw [polarization]
   exact Fintype.sum_equiv (Equiv.inv (Equiv.Perm (Fin k))) _ _ (fun σ => rfl)
@@ -135,18 +139,18 @@ theorem sum_place_conj_tensorMatrix (A : Fin k → Matrix (Fin N) (Fin N) ℂ) :
 /-- A tensor product of elementary matrices is the corresponding single
 matrix unit of the full tensor-product basis. -/
 theorem tensorMatrix_single (i j : MultiIndex N k) :
-    tensorMatrix (fun t => Matrix.single (i t) (j t) (1 : ℂ)) = Matrix.single i j 1 := by
+    piKronecker (fun t => Matrix.single (i t) (j t) (1 : ℂ)) = Matrix.single i j 1 := by
   ext x y
   by_cases hx : x = i
   · subst x
     by_cases hy : y = j
-    · subst y; simp [tensorMatrix_apply]
+    · subst y; simp [piKronecker_apply]
     · obtain ⟨t, ht⟩ : ∃ t, y t ≠ j t := by by_contra! h'; exact hy (funext h')
-      simp only [tensorMatrix_apply, Matrix.single_apply_of_col_ne i i (Ne.symm hy) (1 : ℂ)]
+      simp only [piKronecker_apply, Matrix.single_apply_of_col_ne i i (Ne.symm hy) (1 : ℂ)]
       exact Finset.prod_eq_zero (Finset.mem_univ t)
         (Matrix.single_apply_of_col_ne (i t) (i t) (Ne.symm ht) (1 : ℂ))
   · obtain ⟨t, ht⟩ : ∃ t, x t ≠ i t := by by_contra! h'; exact hx (funext h')
-    simp only [tensorMatrix_apply, Matrix.single_apply_of_row_ne (Ne.symm hx) j y (1 : ℂ)]
+    simp only [piKronecker_apply, Matrix.single_apply_of_row_ne (Ne.symm hx) j y (1 : ℂ)]
     exact Finset.prod_eq_zero (Finset.mem_univ t)
       (Matrix.single_apply_of_row_ne (Ne.symm ht) (j t) (y t) (1 : ℂ))
 

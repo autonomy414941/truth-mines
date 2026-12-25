@@ -27,6 +27,9 @@ open scoped BigOperators Matrix
 open Finset Matrix Set
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
+open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox
+  TruthMines.Core.NumberTheory.Transcendence.TPower
+
 open TruthMines.Core.OperatorTheory.OperatorAlgebras
 
 variable {N k : ℕ}
@@ -37,13 +40,13 @@ def placeSpan (N k : ℕ) : Submodule ℂ (TensorMat N k) :=
 
 /-- The linear span of the full matrix tensor-power action. -/
 def tensorSpan (N k : ℕ) : Submodule ℂ (TensorMat N k) :=
-  Submodule.span ℂ (Set.range (tensorPower k : FundamentalMat N → TensorMat N k))
+  Submodule.span ℂ (Set.range (tmat (Fin k) : FundamentalMat N → TensorMat N k))
 
 theorem placeMatrix_mem_span (σ : Equiv.Perm (Fin k)) :
     placeMatrix (N := N) σ ∈ placeSpan N k :=
   Submodule.subset_span ⟨σ,rfl⟩
 
-theorem tensorPower_mem_span (A : FundamentalMat N) : tensorPower k A ∈ tensorSpan N k :=
+theorem tensorPower_mem_span (A : FundamentalMat N) : tmat (Fin k) A ∈ tensorSpan N k :=
   Submodule.subset_span ⟨A,rfl⟩
 
 theorem placeSpan_mul {A B : TensorMat N k} (hA : A ∈ placeSpan N k)
@@ -155,13 +158,11 @@ private theorem matrix_bicommutant_mem (B : StarSubalgebra ℂ (TensorMat N k)) 
     change Continuous (fun q : ℂ × (H →Lₚₜ[ℂ] H) => q.1 • q.2 x)
     exact continuous_fst.smul (hc.comp continuous_snd)
   have hclosed : IsClosed (S : Set (H →Lₚₜ[ℂ] H)) := Submodule.closed_of_finiteDimensional S
-  have hmem : p (e T) ∈ closure (p '' (A : Set (H →L[ℂ] H))) := by
-    rw [closure_strong_eq_bicommutant]
-    exact ⟨e T,hcentral,rfl⟩
-  rw [hSet, hclosed.closure_eq] at hmem
-  obtain ⟨Y,hY,heq⟩ := Submodule.mem_map.mp hmem
-  have hey : Y = e T := heq
-  have hA : e T ∈ A := hey ▸ hY
+  have hclosed' : IsClosed (p '' (A : Set (H →L[ℂ] H))) := hSet.symm ▸ hclosed
+  have hCA : Set.centralizer (Set.centralizer (A : Set (H →L[ℂ] H))) = A :=
+    ((bicommutant_eq_self_tfae A).out 1 2).mpr hclosed'
+  have hA : e T ∈ A := by
+    rwa [hCA] at hcentral
   obtain ⟨Z,hZ,hZT⟩ := StarSubalgebra.mem_map.mp hA
   have : Z = T := e.injective hZT
   exact this ▸ hZ

@@ -23,15 +23,18 @@ open scoped BigOperators Matrix Kronecker InnerProductSpace
 open Matrix Finset MeasureTheory
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
+open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox
+  TruthMines.Core.NumberTheory.Transcendence.TPower
+
 open CompactGraph
 
 variable {N k : ℕ}
 
 /-- The genuine tensor power of the fundamental SU(N) representation. -/
 def tensorPowerRep (N k : ℕ) : SUN N →* Matrix.unitaryGroup (MultiIndex N k) ℂ where
-  toFun g := ⟨tensorPower k g.val, tensorPower_unitary (sunUnitaryInclusion N g).prop⟩
-  map_one' := Subtype.ext tensorPower_one
-  map_mul' g h := Subtype.ext (tensorPower_mul g.val h.val)
+  toFun g := ⟨tmat (Fin k) g.val, tensorPower_unitary (sunUnitaryInclusion N g).prop⟩
+  map_one' := Subtype.ext tmat_one
+  map_mul' g h := Subtype.ext (tmat_mul g.val h.val)
 
 theorem continuous_tensorPowerRep (N k : ℕ) : Continuous (tensorPowerRep N k) :=
   (continuous_tensorPower.comp continuous_subtype_val).subtype_mk _
@@ -47,11 +50,11 @@ theorem continuous_balancedRep (N k : ℕ) : Continuous (balancedRep N k) :=
 
 theorem balancedRep_entry (g : SUN N) (i j : PairIndex N k) :
     (balancedRep N k g).val i j =
-      tensorPower k g.val i.1 j.1 * star (tensorPower k g.val i.2 j.2) := rfl
+      tmat (Fin k) g.val i.1 j.1 * star (tmat (Fin k) g.val i.2 j.2) := rfl
 
 private theorem conjugation_entry (g : SUN N) (A : TensorMat N k) (i j : MultiIndex N k) :
     ((balancedRep N k g).val *ᵥ fun p => A p.1 p.2) (i,j) =
-      (tensorPower k g.val * A * (tensorPower k g.val)ᴴ) i j := by
+      (tmat (Fin k) g.val * A * (tmat (Fin k) g.val)ᴴ) i j := by
   simp only [Matrix.mulVec, dotProduct, balancedRep_entry, Fintype.sum_prod_type,
     Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -68,7 +71,7 @@ theorem mem_balanced_invariants_iff (x : EuclideanSpace ℂ (PairIndex N k)) :
   constructor
   · intro hx g
     let T : TensorMat N k := Matrix.of fun i j => x (i,j)
-    let U := tensorPower k g.val
+    let U := tmat (Fin k) g.val
     have hU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp (tensorPowerRep N k g).prop
     have hconj : U * T * Uᴴ = T := by
       ext i j
@@ -80,7 +83,7 @@ theorem mem_balanced_invariants_iff (x : EuclideanSpace ℂ (PairIndex N k)) :
     exact hh.symm
   · intro hx g
     let T : TensorMat N k := Matrix.of fun i j => x (i,j)
-    let U := tensorPower k g.val
+    let U := tmat (Fin k) g.val
     have hU : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp (tensorPowerRep N k g).prop
     have hconj : U * T * Uᴴ = T := by
       rw [← (hx g).eq, Matrix.mul_assoc, hU, mul_one]

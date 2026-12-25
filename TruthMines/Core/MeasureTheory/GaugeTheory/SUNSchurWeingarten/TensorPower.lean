@@ -1,13 +1,14 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.TensorPower
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-! # Tensor powers in their actual multi-index basis
 
-The tensor-power matrix has the ordinary Kronecker entries in the full
-tensor basis. Place permutations use the existing permutation matrices.
+Use Core's existing `MatrixApprox.piKronecker` and `TPower.tmat` in the
+full tensor basis; place permutations use the existing permutation matrices.
 These are the two commuting actions in the Schur–Weyl / Weingarten
 calculus (Collins–Śniady, CMP 264 (2006), §2).
 -/
@@ -20,87 +21,27 @@ open scoped BigOperators Matrix
 open Finset Matrix Equiv
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
+open TruthMines.Core.NumberTheory.Transcendence.MatrixApprox
+  TruthMines.Core.NumberTheory.Transcendence.TPower
+
 variable {N k : ℕ}
 
 /-- Multi-indices for the canonical tensor basis of (ℂ^N)^{⊗k}. -/
 abbrev MultiIndex (N k : ℕ) := Fin k → Fin N
 
-/-- Matrix of a tensor product of k linear operators in the
-multi-index basis (valid over every commutative semiring). -/
-def tensorMatrix {R : Type*} [CommSemiring R]
-    (A : Fin k → Matrix (Fin N) (Fin N) R) : Matrix (MultiIndex N k) (MultiIndex N k) R :=
-  Matrix.of (fun i j => ∏ t, A t (i t) (j t))
-
-/-- Tensor power with the same factor at every position. -/
-abbrev tensorPower {R : Type*} [CommSemiring R] (k : ℕ)
-    (A : Matrix (Fin N) (Fin N) R) : Matrix (MultiIndex N k) (MultiIndex N k) R :=
-  tensorMatrix (fun _ : Fin k => A)
-
-theorem tensorMatrix_apply {R : Type*} [CommSemiring R]
-    (A : Fin k → Matrix (Fin N) (Fin N) R) (i j : MultiIndex N k) :
-    tensorMatrix A i j = ∏ t, A t (i t) (j t) := rfl
-
-theorem tensorMatrix_mul {R : Type*} [CommSemiring R]
-    (A B : Fin k → Matrix (Fin N) (Fin N) R) :
-    tensorMatrix (fun t => A t * B t) = tensorMatrix A * tensorMatrix B := by
-  ext i j
-  simp only [tensorMatrix_apply, Matrix.mul_apply, ← Finset.prod_mul_distrib, Fintype.prod_sum]
-
-theorem tensorMatrix_one {R : Type*} [CommSemiring R] :
-    tensorMatrix (fun _ : Fin k => (1 : Matrix (Fin N) (Fin N) R)) = 1 := by
-  ext i j
-  by_cases h : i = j
-  · subst j; simp [tensorMatrix_apply]
-  · obtain ⟨t, ht⟩ : ∃ t, i t ≠ j t := by
-      by_contra! h'; exact h (funext h')
-    rw [tensorMatrix_apply, Matrix.one_apply_ne h]
-    exact Finset.prod_eq_zero (Finset.mem_univ t) (Matrix.one_apply_ne ht)
-
-theorem tensorMatrix_adjoint {R : Type*} [CommSemiring R] [StarRing R]
-    (A : Fin k → Matrix (Fin N) (Fin N) R) :
-    (tensorMatrix A)ᴴ = tensorMatrix (fun t => (A t)ᴴ) := by
-  ext i j
-  simp [tensorMatrix_apply, Matrix.conjTranspose_apply, star_prod]
-
-theorem tensorMatrix_map {R S : Type*} [CommSemiring R] [CommSemiring S]
-    (f : R →+* S) (A : Fin k → Matrix (Fin N) (Fin N) R) :
-    (tensorMatrix A).map f = tensorMatrix (fun t => (A t).map f) := by
-  ext i j
-  simp [tensorMatrix_apply, map_prod]
-
-theorem tensorPower_mul {R : Type*} [CommSemiring R] (A B : Matrix (Fin N) (Fin N) R) :
-    tensorPower k (A * B) = tensorPower k A * tensorPower k B :=
-  tensorMatrix_mul _ _
-
-theorem tensorPower_one {R : Type*} [CommSemiring R] :
-    tensorPower k (1 : Matrix (Fin N) (Fin N) R) = 1 :=
-  tensorMatrix_one
-
-theorem tensorPower_adjoint {R : Type*} [CommSemiring R] [StarRing R]
-    (A : Matrix (Fin N) (Fin N) R) :
-    (tensorPower k A)ᴴ = tensorPower k Aᴴ :=
-  tensorMatrix_adjoint _
-
-theorem tensorPower_scalar (z : ℂ) (A : Matrix (Fin N) (Fin N) ℂ) :
-    tensorPower k (z • A) = z^k • tensorPower k A := by
-  ext i j
-  simp only [tensorMatrix_apply, Matrix.smul_apply, smul_eq_mul, Finset.prod_mul_distrib,
-    Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-
 theorem tensorPower_unitary {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A ∈ Matrix.unitaryGroup (Fin N) ℂ) :
-    tensorPower k A ∈ Matrix.unitaryGroup (MultiIndex N k) ℂ := by
+    tmat (Fin k) A ∈ Matrix.unitaryGroup (MultiIndex N k) ℂ := by
   have h := Matrix.mem_unitaryGroup_iff.mp hA
   change A * Aᴴ = 1 at h
-  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, tensorPower_adjoint,
-    ← tensorPower_mul, h, tensorPower_one]
+  have ha : (tmat (Fin k) A)ᴴ = tmat (Fin k) Aᴴ :=
+    (piKronecker_conjTranspose (fun _ : Fin k => A)).symm
+  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, ha,
+    ← tmat_mul, h, tmat_one]
 
 /-- Simultaneous permutation of the tensor coordinates. -/
-def placePerm (σ : Equiv.Perm (Fin k)) : Equiv.Perm (MultiIndex N k) where
-  toFun i t := i (σ.symm t)
-  invFun i t := i (σ t)
-  left_inv i := by funext t; simp
-  right_inv i := by funext t; simp
+def placePerm (σ : Equiv.Perm (Fin k)) : Equiv.Perm (MultiIndex N k) :=
+  Equiv.arrowCongr σ (Equiv.refl (Fin N))
 
 theorem placePerm_apply (σ : Equiv.Perm (Fin k)) (i : MultiIndex N k) (t : Fin k) :
     placePerm σ i t = i (σ⁻¹ t) := rfl
@@ -163,24 +104,24 @@ theorem placeMatrix_unitary (σ : Equiv.Perm (Fin k)) :
 /-- Permutation conjugation of the leg operators. -/
 theorem placeMatrix_conj_tensorMatrix (σ : Equiv.Perm (Fin k))
     (A : Fin k → Matrix (Fin N) (Fin N) ℂ) :
-    placeMatrix (N := N) σ * tensorMatrix A * (placeMatrix (N := N) σ)ᴴ =
-      tensorMatrix (fun t => A (σ⁻¹ t)) := by
+    placeMatrix (N := N) σ * piKronecker A * (placeMatrix (N := N) σ)ᴴ =
+      piKronecker (fun t => A (σ⁻¹ t)) := by
   ext i j
-  rw [placeMatrix_conj, tensorMatrix_apply, tensorMatrix_apply]
+  rw [placeMatrix_conj, piKronecker_apply, piKronecker_apply]
   exact Fintype.prod_equiv σ _ _ (fun t => by simp)
 
 /-- Tensor powers and the true place-permutation action commute. -/
 theorem commute_tensorPower_placeMatrix (A : Matrix (Fin N) (Fin N) ℂ)
-    (σ : Equiv.Perm (Fin k)) : Commute (placeMatrix (N := N) σ) (tensorPower k A) := by
+    (σ : Equiv.Perm (Fin k)) : Commute (placeMatrix (N := N) σ) (tmat (Fin k) A) := by
   have h := placeMatrix_conj_tensorMatrix σ (fun _ : Fin k => A)
   have hunit : (placeMatrix (N := N) σ)ᴴ * placeMatrix (N := N) σ = 1 :=
     Matrix.mem_unitaryGroup_iff'.mp (placeMatrix_unitary σ)
   have hh := congrArg (fun B : Matrix (MultiIndex N k) (MultiIndex N k) ℂ => B * placeMatrix (N := N) σ) h
-  rw [Matrix.mul_assoc (placeMatrix (N := N) σ * tensorPower k A), hunit, mul_one] at hh
+  rw [Matrix.mul_assoc, hunit, mul_one] at hh
   exact hh
 
 theorem continuous_tensorPower :
-    Continuous (fun A : Matrix (Fin N) (Fin N) ℂ => tensorPower k A) := by
+    Continuous (fun A : Matrix (Fin N) (Fin N) ℂ => tmat (Fin k) A) := by
   apply continuous_matrix
   intro i j
   change Continuous (fun A : Matrix (Fin N) (Fin N) ℂ => ∏ t, A (i t) (j t))
