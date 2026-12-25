@@ -249,6 +249,27 @@ two points. These checks use actual scheme points and local rings. Internal
 intersections (diagonal Gysin), numerical equivalence and motives are not
 asserted by this construction.
 
+### Descent for Chow envelopes
+
+Import [ChowEnvelopeDescent.lean](ChowEnvelopeDescent.lean) in the `ChowPush`
+namespace. Let `f : Y ⟶ X` be proper between finite-type schemes over any
+field. It is a Chow envelope if every point of `X` has a lift whose induced
+residue-field map is an isomorphism; surjectivity alone is not the hypothesis.
+In every integer dimension, `chow_envelope_exact` identifies the kernel of
+`properChowPush f s k` with the image of the difference of the two proper
+pushes from the ordinary scheme fiber square, and proves surjectivity.
+`cycle_envelope_exact` gives the companion statement before quotienting.
+Both statements have integral coefficients, including in positive characteristic.
+
+The proof chooses split residue-field points on the base and on the fiber
+square. Those choices act on cycles, not on Chow classes. Instead,
+`IsChowEnvelope.exists_birational_lift` provides a closed integral
+birational lift of every closed integral subscheme; its principal functions
+have norm equal to the original downstairs function. Thus
+`envelope_lifts_relations` lifts rational equivalences without division.
+This is the field-base case of the [Stacks Project, Tag 0GU8](https://stacks.math.columbia.edu/tag/0GU8);
+no claim is made for non-quasi-compact schemes or arbitrary dimension-function bases.
+
 ### Proper pushforward and degree
 
 Import [ProperChowPush.lean](ProperChowPush.lean) and open

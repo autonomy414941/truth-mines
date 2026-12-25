@@ -34,7 +34,9 @@ open Set Filter
 open scoped Topology
 namespace FiniteTuples
 
-variable {G ι Y : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+universe u₁ u₂ u₃
+
+variable {G : Type u₁} {ι : Type u₂} {Y : Type u₃} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [ZeroDimensionalSpace G]
 
 /-- A single open normal subgroup gives right invariance in every coordinate at once. -/
