@@ -2,8 +2,8 @@ module
 
 public import TruthMines.Core.AlgebraicGeometry.DeRham.KaehlerGaussManin
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
-public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
+import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -148,119 +148,59 @@ def toHyperelliptic {K : Type*} [CommRing K] (h : K[X]) : (K[X] × K[X]) →ₗ[
     rw [hc, map_mul, map_mul, ofBasePoly_C]
     ring
 
-private def hyperellipticRemPair {K : Type*} [CommRing K] (h : K[X]) (P : (K[X])[X]) : K[X] × K[X] :=
-  let r := P %ₘ ((X : (K[X])[X]) ^ 2 - C h)
-  (r.coeff 0, r.coeff 1)
-
 private theorem hyperellipticDecompEquiv_aux {K : Type*} [Field K] (h : K[X]) :
     ∃ e : HyperellipticRing K h ≃ₗ[K] (K[X] × K[X]),
       ∀ p : K[X] × K[X], e.symm p = toHyperelliptic h p := by
   let f : (K[X])[X] := X ^ 2 - C h
   have hf : f.Monic := hyperelliptic_monic h
   have hdeg_f : f.natDegree = 2 := hyperelliptic_natDegree h
-  have hf_deg : f.degree = 2 := by
-    rw [Polynomial.degree_eq_natDegree hf.ne_zero, hdeg_f]
-    rfl
-  let remAdd : (K[X])[X] →+ (K[X] × K[X]) :=
-    { toFun := hyperellipticRemPair h
-      map_zero' := by simp [hyperellipticRemPair]
-      map_add' := fun P Q => by
-        simp [hyperellipticRemPair, Polynomial.add_modByMonic] }
-  let descAdd : HyperellipticRing K h →+ (K[X] × K[X]) :=
-    QuotientAddGroup.lift (hyperellipticIdeal h).toAddSubgroup remAdd
-      (by
-        intro P hP
-        rw [Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton] at hP
-        have hm0 : P %ₘ f = 0 := (Polynomial.modByMonic_eq_zero_iff_dvd hf).mpr hP
-        change ((P %ₘ f).coeff 0, (P %ₘ f).coeff 1) = (0, 0)
-        simp [hm0])
+  let b : Module.Basis (Fin 2) K[X] (AdjoinRoot f) :=
+    (AdjoinRoot.powerBasisAux' hf).reindex (finCongr hdeg_f)
+  have hb_apply : ∀ j : Fin 2, b j = (AdjoinRoot.root f) ^ j.val := fun j => by
+    rw [Module.Basis.reindex_apply]
+    exact (AdjoinRoot.powerBasis' hf).basis_eq_pow ((finCongr hdeg_f).symm j)
+  have hb_symm : ∀ v : Fin 2 → K[X],
+      (b.equivFun.symm v : HyperellipticRing K h) = toHyperelliptic h (v 0, v 1) := by
+    intro v
+    have hsum : b.equivFun.symm v =
+        algebraMap K[X] (AdjoinRoot f) (v 0) * 1 +
+          algebraMap K[X] (AdjoinRoot f) (v 1) * AdjoinRoot.root f := by
+      rw [Module.Basis.equivFun_symm_apply, Fin.sum_univ_two, hb_apply, hb_apply,
+        Algebra.smul_def, Algebra.smul_def]
+      simp
+    rw [mul_one] at hsum
+    exact hsum
   let descLin : HyperellipticRing K h →ₗ[K] (K[X] × K[X]) :=
-    { toAddHom := descAdd
+    { toFun := fun x => (b.equivFun x 0, b.equivFun x 1)
+      map_add' := fun x y => by
+        have hadd : b.equivFun (x + y : AdjoinRoot f) = b.equivFun x + b.equivFun y :=
+          b.equivFun.map_add x y
+        exact Prod.ext (congrFun hadd 0) (congrFun hadd 1)
       map_smul' := fun c x => by
-        rcases mkHyperelliptic_surjective h x with ⟨P, rfl⟩
-        have hsmul : c • mkHyperelliptic h P =
-            mkHyperelliptic h (C (C c) * P) := by
-          rw [Algebra.smul_def]
-          change mkHyperelliptic h (C (C c)) * mkHyperelliptic h P = mkHyperelliptic h (C (C c) * P)
-          rw [← map_mul]
-        rw [hsmul]
-        change (((C (C c) * P) %ₘ f).coeff 0, ((C (C c) * P) %ₘ f).coeff 1) =
-          (c • (P %ₘ f).coeff 0, c • (P %ₘ f).coeff 1)
-        have hmod : (C (C c) * P) %ₘ f = C (C c) * (P %ₘ f) := by
-          have hdiv := Polynomial.modByMonic_add_div P f
-          have hlt : (C (C c) * (P %ₘ f)).degree < f.degree := by
-            by_cases hc : c = 0
-            · subst hc
-              rw [hf_deg]
-              simp only [map_zero, zero_mul, Polynomial.degree_zero]
-              decide
-            · apply lt_of_le_of_lt (Polynomial.degree_mul_le _ _)
-              have hC0 : Polynomial.degree (C (C c) : (K[X])[X]) ≤ 0 := Polynomial.degree_C_le
-              have hPlt : (P %ₘ f).degree < f.degree :=
-                Polynomial.degree_modByMonic_lt P hf
-              calc Polynomial.degree (C (C c) : (K[X])[X]) + (P %ₘ f).degree
-                  ≤ 0 + (P %ₘ f).degree := add_le_add hC0 (le_refl _)
-                _ = (P %ₘ f).degree := zero_add _
-                _ < f.degree := hPlt
-          have heq : C (C c) * P = C (C c) * (P %ₘ f) + f * (C (C c) * (P /ₘ f)) := by
-            conv_lhs => rw [← hdiv]
-            ring
-          have hself : (C (C c) * (P %ₘ f)) %ₘ f = C (C c) * (P %ₘ f) :=
-            (Polynomial.modByMonic_eq_self_iff hf).mpr hlt
-          rw [heq, Polynomial.add_modByMonic,
-            (Polynomial.modByMonic_eq_zero_iff_dvd hf).mpr ⟨C (C c) * (P /ₘ f), rfl⟩,
-            add_zero, hself]
-        rw [hmod]
-        apply Prod.ext
-        · simp [Algebra.smul_def]
-        · simp [Algebra.smul_def] }
+        let xA : AdjoinRoot f := x
+        have hsmul : (c • x : HyperellipticRing K h) = ((C c : K[X]) • xA : AdjoinRoot f) := by
+          rw [Algebra.smul_def, Algebra.smul_def]
+          rfl
+        have hmap : b.equivFun (c • x : HyperellipticRing K h) =
+            (C c : K[X]) • b.equivFun xA := by
+          rw [hsmul]
+          exact b.equivFun.map_smul (C c) xA
+        exact Prod.ext
+          (by rw [congrFun hmap 0]; exact (Algebra.smul_def c (b.equivFun xA 0)).symm)
+          (by rw [congrFun hmap 1]; exact (Algebra.smul_def c (b.equivFun xA 1)).symm) }
   have hleft : ∀ p : K[X] × K[X], descLin (toHyperelliptic h p) = p := by
     intro ⟨p₀, p₁⟩
-    have hmk : toHyperelliptic h (p₀, p₁) =
-        Ideal.Quotient.mk (hyperellipticIdeal h) (C p₀ + C p₁ * X) := rfl
-    rw [hmk]
-    change (((C p₀ + C p₁ * X) %ₘ f).coeff 0, ((C p₀ + C p₁ * X) %ₘ f).coeff 1) = (p₀, p₁)
-    have hdeg_lt : (C p₀ + C p₁ * X : (K[X])[X]).degree < f.degree := by
-      rw [hf_deg]
-      apply lt_of_le_of_lt (Polynomial.degree_add_le _ _)
-      rw [max_lt_iff]
-      constructor
-      · exact lt_of_le_of_lt Polynomial.degree_C_le (by decide)
-      · apply lt_of_le_of_lt (Polynomial.degree_mul_le _ _)
-        apply lt_of_le_of_lt (add_le_add Polynomial.degree_C_le Polynomial.degree_X_le)
-        decide
-    rw [(Polynomial.modByMonic_eq_self_iff hf).mpr hdeg_lt]
-    ext <;> simp
+    have hto : toHyperelliptic h (p₀, p₁) = b.equivFun.symm ![p₀, p₁] :=
+      (hb_symm ![p₀, p₁]).symm
+    change (b.equivFun (toHyperelliptic h (p₀, p₁)) 0,
+      b.equivFun (toHyperelliptic h (p₀, p₁)) 1) = (p₀, p₁)
+    rw [hto, b.equivFun.apply_symm_apply]
+    rfl
   have hright : ∀ x : HyperellipticRing K h, toHyperelliptic h (descLin x) = x := by
     intro x
-    rcases Ideal.Quotient.mk_surjective x with ⟨P, rfl⟩
-    let r := P %ₘ f
-    have hr_lt : r.degree < f.degree := Polynomial.degree_modByMonic_lt P hf
-    have hr_eq : r = C (r.coeff 0) + C (r.coeff 1) * X := by
-      apply Polynomial.ext
-      intro n
-      rcases n with _ | _ | n
-      · simp
-      · simp
-      · have hCrhs : (C (r.coeff 0) + C (r.coeff 1) * (X : (K[X])[X])).coeff (n + 2) = 0 := by
-          rw [Polynomial.coeff_add, Polynomial.coeff_C_of_ne_zero (by omega),
-            Polynomial.coeff_mul_X, Polynomial.coeff_C_of_ne_zero (by omega), add_zero]
-        rw [hCrhs]
-        by_cases hr0 : r = 0
-        · simp [hr0]
-        · have hnd : r.natDegree < 2 := by
-            rw [hf_deg, Polynomial.degree_eq_natDegree hr0] at hr_lt
-            exact WithBot.coe_lt_coe.mp hr_lt
-          rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
-    change Ideal.Quotient.mk (hyperellipticIdeal h) (C (r.coeff 0) + C (r.coeff 1) * X) =
-      Ideal.Quotient.mk (hyperellipticIdeal h) P
-    rw [← hr_eq]
-    symm
-    rw [Ideal.Quotient.eq]
-    have hdiv := Polynomial.modByMonic_add_div P f
-    refine Ideal.mem_span_singleton.mpr ⟨P /ₘ f, ?_⟩
-    dsimp [r, f] at hdiv ⊢
-    linear_combination -hdiv
+    change toHyperelliptic h (b.equivFun x 0, b.equivFun x 1) = x
+    rw [← hb_symm (b.equivFun x)]
+    exact b.equivFun.symm_apply_apply x
   refine ⟨{ toLinearMap := descLin
             invFun := toHyperelliptic h
             left_inv := hright
@@ -1102,6 +1042,19 @@ theorem hyperellipticDeRhamBasisEquiv_symm_single {K : Type*} [Field K] [CharZer
     simp [Pi.single_eq_of_ne hjk]
   · intro hmem; exact absurd (Finset.mem_univ k) hmem
 
+/-- Even 1-forms `g(u) Y ω₀ = g(u) du` are exact and therefore vanish in
+`Curves.HdR K (HyperellipticRing K h)`. -/
+theorem hyperellipticDeRham_even_vanishing {K : Type*} [Field K] [CharZero K]
+    {h a b : K[X]} (hbez : a * h + b * Polynomial.derivative h = 1) (g : K[X]) :
+    Curves.classOf K (HyperellipticRing K h)
+      ((ofBasePoly h g * yCoord h) • omegaZero h a b) = 0 := by
+  rcases poly_derivative_surjective g with ⟨r, hr⟩
+  rw [Curves.classOf_eq_zero]
+  refine ⟨ofBasePoly h r, ?_⟩
+  rw [Kaehler_D_ofBasePoly, hr, ← yCoord_smul_omegaZero hbez, smul_smul]
+
+/-- Basis coordinates of an odd 1-form `p(u) ω₀` (`p ∈ K[u]`) from a `hyperellipticExactOp`
+reduction `p = ∑ v_r u^r + D_h(q)`. -/
 theorem hyperellipticDeRham_even_reduction {K : Type*} [Field K] [CharZero K]
     {g : ℕ} {h a b : K[X]}
     (hdeg : h.natDegree = 2 * g + 1)
@@ -1137,6 +1090,15 @@ def hyperellipticHodgeFil {K : Type*} [Field K] (g : ℕ) (h a b : K[X]) :
     Submodule K (Curves.HdR K (HyperellipticRing K h)) :=
   Submodule.span K (Set.range fun k : Fin g =>
     Curves.classOf K (HyperellipticRing K h) (((uCoord h) ^ k.val) • omegaZero h a b))
+
+/-- The affine Hodge subspace `hyperellipticHodgeFil` is independent of the Bézout witness `(a, b)`. -/
+theorem hyperellipticHodgeFil_indep {K : Type*} [Field K] [CharZero K]
+    (g : ℕ) {h a₁ b₁ a₂ b₂ : K[X]}
+    (hbez₁ : a₁ * h + b₁ * Polynomial.derivative h = 1)
+    (hbez₂ : a₂ * h + b₂ * Polynomial.derivative h = 1) :
+    hyperellipticHodgeFil g h a₁ b₁ = hyperellipticHodgeFil g h a₂ b₂ := by
+  unfold hyperellipticHodgeFil
+  rw [omegaZero_indep hbez₁ hbez₂]
 
 /-- Given `P, Q ∈ K[u]` solving `Q * h - P * h' = ∂_{dK} h`, construct the lifted `ℤ`-derivation
 `δ` on `HyperellipticRing K h` sending `u ↦ P(u)` and `Y ↦ (1/2) Q(u) Y`. -/
@@ -1201,7 +1163,7 @@ def hyperellipticDerivLift {K : Type*} [Field K] [CharZero K]
         mkHyperelliptic h R₂ * mkHyperelliptic h (dA R₁)
       rw [dA.leibniz]
       simp only [smul_eq_mul, map_add, map_mul]
-  refine ⟨δ, ⟨?_⟩, ?_, ?_⟩
+  refine ⟨δ, IsDerivationLift.mk ?_, ?_, ?_⟩
   · intro c
     rw [algebraMap_hyperelliptic_eq, algebraMap_hyperelliptic_eq]
     change Ideal.Quotient.mk _ (dA (C (C c))) = _

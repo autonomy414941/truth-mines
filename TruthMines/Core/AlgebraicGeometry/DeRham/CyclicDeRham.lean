@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.AlgebraicGeometry.DeRham.KaehlerGaussManin
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Cover.Defs
-public import Mathlib.Algebra.Polynomial.Div
+import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -21,22 +21,24 @@ over `ℙ¹ \ {0, 1, τ, ∞}` (reusing `Curves.Line` from `Transcendence/Curves
 2. `cyclicGMConnection`: the lift-independent Katz–Oda Gauss–Manin connection on
    `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`.
 3. `cyclicCharIncl`, `cyclicCharProj`, `cyclicCharProj_comp_incl`, `cyclicCharIncl_horizontal`,
-   and `cyclicCharProj_horizontal`: for each character `0 < i < N`, a `∇_GM`-horizontal
-   `K`-linear direct-summand retract (`proj ∘ incl = id`) between `Curves.HdR` and the
-   twisted algebraic de Rham cohomology `TwistedDeRhamH1`.
+   and `cyclicCharProj_horizontal`: for each character index `0 < i < N`, a `∇_GM`-horizontal
+   `K`-linear direct-summand retract (`proj ∘ incl = id`) between `TwistedDeRhamH1` and
+   `Curves.HdR`, selecting the normalized `y^(N - i)` (inverse-character `y^{-i}`) component.
 4. `twistedDeRhamBasisEquiv`, `twistedDeRhamBasisEquiv_horizontal`, and
-   `cyclicCharDirectSummand_gaussManin`: for every non-integral character `0 < i < N` with
-   `0 < (e_j * i) % N`, the `i`-th eigenspace is a rank-2 horizontal direct summand of
-   `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)` with basis `{[w_i dx], [x w_i dx]}`
-   and Gauss hypergeometric Katz–Oda Gauss–Manin connection matrix `hypergeomGM2x2`.
+   `cyclicCharDirectSummand_gaussManin`: for every non-integral index `0 < i < N` with
+   `0 < (e_j * i) % N`, the rank-2 Gauss hypergeometric connection `hypergeomGM2x2` (in basis
+   `{[1], [x]}` of `TwistedDeRhamH1`, mapped to `{[w_i dx], [x w_i dx]}`) embeds as a
+   `∇_GM`-horizontal direct-summand retract of `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`.
 
 ## Scope
 
 This module formalizes the punctured affine cyclic cover over `ℙ¹ \ {0, 1, τ, ∞}` and proves
 the horizontal direct-summand retract (`proj ∘ incl = id`) and rank-2 Gauss hypergeometric
-connection for non-integral characters `0 < i < N`. Full direct-sum completeness over all
-`0 ≤ i < N` (including the trivial character `i = 0`) and a Hodge filtration on `CyclicCurveRing`
-are not claimed here.
+connection for non-integral indices `0 < i < N`, using the normalized `y^(N - i)`
+(inverse-character) component convention. A separate `μ_N` deck-group action / eigenspace
+characterization (requiring primitive `N`-th roots of unity), full direct-sum completeness over
+all `0 ≤ i < N` (including `i = 0`), and a Hodge filtration on `CyclicCurveRing` are not
+claimed here.
 
 ## References
 
@@ -574,124 +576,47 @@ private theorem cyclicDecompEquiv_aux {K : Type} [Field K] (τ : K) {N : ℕ} (h
   let F : (PuncturedBaseRing K τ)[X] := X ^ N - C g
   have hF_monic : F.Monic := Polynomial.monic_X_pow_sub_C g (by omega)
   have hF_natDeg : F.natDegree = N := Polynomial.natDegree_X_pow_sub_C
-  have hF_deg : F.degree = (N : WithBot ℕ) := by
-    rw [Polynomial.degree_eq_natDegree hF_monic.ne_zero, hF_natDeg]
-  let remAdd : (PuncturedBaseRing K τ)[X] →+ (Fin N → PuncturedBaseRing K τ) :=
-    { toFun := fun P j => (P %ₘ F).coeff j.val
-      map_zero' := by ext j; simp
-      map_add' := fun P Q => by ext j; simp [Polynomial.add_modByMonic] }
-  let descAdd : CyclicCurveRing K τ N e₀ e₁ eτ →+ (Fin N → PuncturedBaseRing K τ) :=
-    QuotientAddGroup.lift (cyclicIdeal τ N e₀ e₁ eτ).toAddSubgroup remAdd
-      (by
-        intro P hP
-        rw [Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton] at hP
-        have hm0 : P %ₘ F = 0 := (Polynomial.modByMonic_eq_zero_iff_dvd hF_monic).mpr hP
-        ext j
-        change (P %ₘ F).coeff j.val = 0
-        simp [hm0])
+  let b : Module.Basis (Fin N) (PuncturedBaseRing K τ) (AdjoinRoot F) :=
+    (AdjoinRoot.powerBasisAux' hF_monic).reindex (finCongr hF_natDeg)
+  have hb_apply : ∀ j : Fin N, b j = (AdjoinRoot.root F) ^ j.val := fun j => by
+    rw [Module.Basis.reindex_apply]
+    exact (AdjoinRoot.powerBasis' hF_monic).basis_eq_pow ((finCongr hF_natDeg).symm j)
+  have hb_symm : ∀ f : Fin N → PuncturedBaseRing K τ,
+      (b.equivFun.symm f : CyclicCurveRing K τ N e₀ e₁ eτ) = toCyclicCurve τ N e₀ e₁ eτ f := by
+    intro f
+    have hsum : b.equivFun.symm f =
+        ∑ j : Fin N, algebraMap (PuncturedBaseRing K τ) (AdjoinRoot F) (f j) *
+          (AdjoinRoot.root F) ^ j.val := by
+      rw [Module.Basis.equivFun_symm_apply]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [hb_apply, Algebra.smul_def]
+    exact hsum
   let descLin : CyclicCurveRing K τ N e₀ e₁ eτ →ₗ[K] (Fin N → PuncturedBaseRing K τ) :=
-    { toAddHom := descAdd
+    { toFun := fun x => b.equivFun x
+      map_add' := fun x y => b.equivFun.map_add x y
       map_smul' := fun c x => by
-        rcases mkCyclic_surjective τ N e₀ e₁ eτ x with ⟨P, rfl⟩
-        have hsmul : c • mkCyclic τ N e₀ e₁ eτ P =
-            mkCyclic τ N e₀ e₁ eτ (C (algebraMap K (PuncturedBaseRing K τ) c) * P) := by
-          rw [Algebra.smul_def]
-          change mkCyclic τ N e₀ e₁ eτ (C (algebraMap K _ c)) * mkCyclic τ N e₀ e₁ eτ P = _
-          rw [← map_mul]
-        rw [hsmul]
-        let cB := algebraMap K (PuncturedBaseRing K τ) c
-        have hmod : (C cB * P) %ₘ F = C cB * (P %ₘ F) := by
-          have hdiv := Polynomial.modByMonic_add_div P F
-          have hlt : (C cB * (P %ₘ F)).degree < F.degree := by
-            by_cases hc0 : cB = 0
-            · rw [hc0, map_zero, zero_mul, Polynomial.degree_zero, hF_deg]
-              exact WithBot.bot_lt_coe N
-            · apply lt_of_le_of_lt (Polynomial.degree_mul_le _ _)
-              calc Polynomial.degree (C cB) + (P %ₘ F).degree
-                  ≤ 0 + (P %ₘ F).degree := add_le_add Polynomial.degree_C_le (le_refl _)
-                _ = (P %ₘ F).degree := zero_add _
-                _ < F.degree := Polynomial.degree_modByMonic_lt P hF_monic
-          have heq : C cB * P = C cB * (P %ₘ F) + F * (C cB * (P /ₘ F)) := by
-            conv_lhs => rw [← hdiv]
-            ring
-          rw [heq, Polynomial.add_modByMonic,
-            (Polynomial.modByMonic_eq_zero_iff_dvd hF_monic).mpr ⟨C cB * (P /ₘ F), rfl⟩,
-            add_zero, (Polynomial.modByMonic_eq_self_iff hF_monic).mpr hlt]
+        let xA : AdjoinRoot F := x
+        have hsmul : (c • x : CyclicCurveRing K τ N e₀ e₁ eτ) =
+            ((algebraMap K (PuncturedBaseRing K τ) c) • xA : AdjoinRoot F) := by
+          rw [Algebra.smul_def, Algebra.smul_def]
+          rfl
+        have hmap : b.equivFun (c • x : CyclicCurveRing K τ N e₀ e₁ eτ) =
+            (algebraMap K (PuncturedBaseRing K τ) c) • b.equivFun xA := by
+          rw [hsmul]
+          exact b.equivFun.map_smul (algebraMap K (PuncturedBaseRing K τ) c) xA
         ext j
-        change ((C cB * P) %ₘ F).coeff j.val = c • (P %ₘ F).coeff j.val
-        rw [hmod, Polynomial.coeff_C_mul, Algebra.smul_def] }
+        rw [congrFun hmap j]
+        exact (Algebra.smul_def c (b.equivFun xA j)).symm }
   have hleft : ∀ f : Fin N → PuncturedBaseRing K τ, descLin (toCyclicCurve τ N e₀ e₁ eτ f) = f := by
     intro f
-    let Pf : (PuncturedBaseRing K τ)[X] := ∑ j : Fin N, C (f j) * X ^ j.val
-    have hmk : toCyclicCurve τ N e₀ e₁ eτ f = mkCyclic τ N e₀ e₁ eτ Pf := by
-      unfold toCyclicCurve Pf ofPuncturedBase yCyc
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, map_sum, map_mul, map_pow, RingHom.coe_comp,
-        Function.comp_apply]
-    rw [hmk]
-    have hPf_lt : Pf.degree < F.degree := by
-      rw [hF_deg]
-      refine lt_of_le_of_lt (Polynomial.degree_sum_le Finset.univ _) ?_
-      apply (Finset.sup_lt_iff (WithBot.bot_lt_coe N)).mpr
-      intro j _
-      apply lt_of_le_of_lt (Polynomial.degree_mul_le _ _)
-      calc Polynomial.degree (C (f j)) + Polynomial.degree ((X : (PuncturedBaseRing K τ)[X]) ^ j.val)
-          ≤ 0 + (j.val : WithBot ℕ) :=
-            add_le_add Polynomial.degree_C_le (Polynomial.degree_X_pow_le j.val)
-        _ = (j.val : WithBot ℕ) := zero_add _
-        _ < (N : WithBot ℕ) := WithBot.coe_lt_coe.mpr j.isLt
-    ext j
-    change (Pf %ₘ F).coeff j.val = f j
-    rw [(Polynomial.modByMonic_eq_self_iff hF_monic).mpr hPf_lt]
-    unfold Pf
-    rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single j]
-    · simp
-    · intro k _ hkj
-      have hne : j.val ≠ k.val := fun heq => hkj (Fin.ext heq.symm)
-      simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, hne]
-    · intro hmem; exact absurd (Finset.mem_univ j) hmem
+    change b.equivFun (toCyclicCurve τ N e₀ e₁ eτ f) = f
+    rw [← hb_symm f, b.equivFun.apply_symm_apply]
   have hright : ∀ x : CyclicCurveRing K τ N e₀ e₁ eτ,
       toCyclicCurve τ N e₀ e₁ eτ (descLin x) = x := by
     intro x
-    rcases mkCyclic_surjective τ N e₀ e₁ eτ x with ⟨P, rfl⟩
-    let r := P %ₘ F
-    have hr_lt : r.degree < F.degree := Polynomial.degree_modByMonic_lt P hF_monic
-    have hr_eq : r = ∑ j : Fin N, C (r.coeff j.val) * X ^ j.val := by
-      apply Polynomial.ext
-      intro n
-      rw [Polynomial.finsetSum_coeff]
-      by_cases hn : n < N
-      · rw [Finset.sum_eq_single (⟨n, hn⟩ : Fin N)]
-        · simp
-        · intro j _ hjn
-          have hne : n ≠ j.val := fun heq => hjn (Fin.ext heq.symm)
-          simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, hne]
-        · intro hmem; exact absurd (Finset.mem_univ (⟨n, hn⟩ : Fin N)) hmem
-      · rw [Finset.sum_eq_zero]
-        · by_cases hr0 : r = 0
-          · simp [hr0]
-          · have hnd : r.natDegree < N := by
-              rw [hF_deg, Polynomial.degree_eq_natDegree hr0] at hr_lt
-              exact WithBot.coe_lt_coe.mp hr_lt
-            exact Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
-        · intro j _
-          have hne : n ≠ j.val := by have := j.isLt; omega
-          simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, hne]
-    have hmk_r : toCyclicCurve τ N e₀ e₁ eτ (descLin (mkCyclic τ N e₀ e₁ eτ P)) =
-        mkCyclic τ N e₀ e₁ eτ r := by
-      change ∑ j : Fin N, ofPuncturedBase τ N e₀ e₁ eτ (r.coeff j.val) *
-          (yCyc τ N e₀ e₁ eτ) ^ j.val = mkCyclic τ N e₀ e₁ eτ r
-      conv_rhs => rw [hr_eq]
-      unfold ofPuncturedBase yCyc
-      simp only [map_sum, map_mul, map_pow, RingHom.coe_comp, Function.comp_apply]
-    rw [hmk_r]
-    symm
-    change Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ) P =
-      Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ) r
-    rw [Ideal.Quotient.eq]
-    have hdiv := Polynomial.modByMonic_add_div P F
-    refine Ideal.mem_span_singleton.mpr ⟨P /ₘ F, ?_⟩
-    dsimp [r, F] at hdiv ⊢
-    linear_combination -hdiv
+    change toCyclicCurve τ N e₀ e₁ eτ (b.equivFun x) = x
+    rw [← hb_symm (b.equivFun x)]
+    exact b.equivFun.symm_apply_apply x
   exact ⟨{ toLinearMap := descLin
            invFun := toCyclicCurve τ N e₀ e₁ eτ
            left_inv := hright
@@ -1152,7 +1077,7 @@ def cyclicTauDerivLift {K : Type} [Field K] [CharZero K] (dK : Derivation ℤ K 
     intro z
     change mkCyclic τ N e₀ e₁ eτ (dB (C z)) = _
     simp [dB, ofPuncturedBase]
-  refine ⟨δ, ⟨?_⟩, hbase, ?_⟩
+  refine ⟨δ, IsDerivationLift.mk ?_, hbase, ?_⟩
   · intro c
     rw [← ofPuncturedBase_algebraMap τ N e₀ e₁ eτ c,
       ← ofPuncturedBase_algebraMap τ N e₀ e₁ eτ (dK c),
@@ -1586,7 +1511,8 @@ private theorem twistedNablaFun_mul_charUnit {K : Type} [Field K] [CharZero K]
       f * (cyclicCharBaseUnit τ N e₀ e₁ eτ i : PuncturedBaseRing K τ)
 
 /-- Canonical `K`-linear embedding of the `i`-th twisted de Rham group into
-`Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`. -/
+`Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`, landing in the normalized `y^(N - i)`
+(inverse-character `y^{-i}`) component `f ↦ [f · u_i · y^(N - i) dx]`. -/
 def cyclicCharIncl {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     TwistedDeRhamH1 τ (cyclicWeight K N e₀ i) (cyclicWeight K N e₁ i) (cyclicWeight K N eτ i) →ₗ[K]
@@ -1633,7 +1559,8 @@ def cyclicCharIncl {K : Type} [Field K] [CharZero K] (τ : K)
       rw [h1, twistedExactOp_mul_charUnit τ hN e₀ e₁ eτ hi0 hiN g])
 
 /-- Canonical `K`-linear retraction from `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`
-onto the `i`-th character eigenspace `TwistedDeRhamH1`. -/
+onto `TwistedDeRhamH1`, extracting the normalized `y^(N - i)` (inverse-character `y^{-i}`)
+component and satisfying `cyclicCharProj ∘ cyclicCharIncl = id`. -/
 def cyclicCharProj {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ) →ₗ[K]
@@ -1791,8 +1718,9 @@ theorem cyclicCharProj_horizontal {K : Type} [Field K] [CharZero K]
 
 /-! ## 4. Exact Rank-2 Twisted de Rham Basis `{[1], [x]}` & `hypergeomGM2x2` Connection -/
 
-/-- The `2 × 2` Gauss hypergeometric Katz–Oda Gauss–Manin connection matrix of a cyclic
-eigenspace with exponents `(α, β, γ)` in basis `([w_i dx], [x w_i dx])` over `K` along `dK`. -/
+/-- The `2 × 2` Gauss hypergeometric Katz–Oda Gauss–Manin connection matrix for twisted de Rham
+cohomology with exponents `(α, β, γ)` in basis `([1], [x])` (corresponding under `cyclicCharIncl`
+to `([w_i dx], [x w_i dx])`) over `K` along `dK`. -/
 def hypergeomGM2x2 {K : Type*} [Field K] (α β γ τ dτ : K) : Matrix (Fin 2) (Fin 2) K :=
   let c₁ := (2 - α - β - γ) / (τ * (τ - 1))
   let c₀ := (α - 1 - γ * (τ - 1)) / (τ * (τ - 1))

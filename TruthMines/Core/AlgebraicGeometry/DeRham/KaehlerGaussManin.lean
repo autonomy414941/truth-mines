@@ -1,12 +1,13 @@
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Curves.AlgebraDefs
+public import TruthMines.Core.NumberTheory.Transcendence.Curves.Algebra
 public import Mathlib.Algebra.Polynomial.Derivation
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.RingTheory.Derivation.Basic
+public import Mathlib.RingTheory.Derivation.DifferentialRing
 public import Mathlib.RingTheory.Derivation.MapCoeffs
 public import Mathlib.RingTheory.Kaehler.Basic
 import Mathlib.Tactic.LinearCombination
@@ -21,13 +22,14 @@ are closed and `Curves.HdR K S = Ω[S⁄K] ⧸ im(d)` computes `H¹_dR(S / K)`),
 `TruthMines.Core.NumberTheory.Transcendence.Curves.HdR`, Mathlib's `KaehlerDifferential`
 (`Ω[S⁄K]`), and `Derivation ℤ`:
 
-1. `classOf_D_eq_zero`, `classOf_eq_iff`: basic quotient lemmas for `Curves.HdR K S` and
-   `Curves.classOf K S`.
-2. `IsDerivationLift` and `IsKaehlerLieDerivative`: the intrinsic Lie derivative on relative
-   Kähler 1-forms along a lift `δS : Derivation ℤ S S` of a base derivation `dK : Derivation ℤ K K`,
-   uniqueness via `KaehlerDifferential.span_range_derivation`, existence whenever `Ω[S⁄K]` is
-   free of rank 1 (`e : Ω[S⁄K] ≃ₗ[S] S`), descent to `Curves.HdR K S`, and Cartan's magic formula
-   proving canonical independence of the chosen derivation lift.
+1. `classOf_eq_iff`: difference quotient lemma for `Curves.HdR K S` (reusing `Curves.classOf_D`
+   and `Curves.classOf_eq_zero` from `Transcendence/Curves/Algebra.lean`).
+2. `IsDerivationLift` (defined via Mathlib's `DifferentialAlgebra`) and `IsKaehlerLieDerivative`:
+   the intrinsic Lie derivative on relative Kähler 1-forms along a lift `δS : Derivation ℤ S S` of
+   a base derivation `dK : Derivation ℤ K K`, uniqueness via
+   `KaehlerDifferential.span_range_derivation`, existence whenever `Ω[S⁄K]` is free of rank 1
+   (`e : Ω[S⁄K] ≃ₗ[S] S`), descent to `Curves.HdR K S`, and Cartan's magic formula proving
+   canonical independence of the chosen derivation lift.
 3. `AlgebraicConnection`, `FilteredConnectionModule`, `HorizontalMap`, `FilteredConnectionIso`,
    and `matrixConnection`: filtered modules with connection, horizontal morphisms, coordinate
    matrix connections, and gauge-equivalence API.
@@ -44,31 +46,33 @@ namespace TruthMines.Core.AlgebraicGeometry.DeRham
 
 open Polynomial KaehlerDifferential TruthMines.Core.NumberTheory.Transcendence
 
-/-! ## 1. Quotient Lemmas for Curve Algebraic de Rham `Curves.HdR K S` -/
-
-@[simp]
-theorem classOf_D_eq_zero {K S : Type*} [Field K] [CommRing S] [Algebra K S] (s : S) :
-    Curves.classOf K S (KaehlerDifferential.D K S s) = 0 := by
-  rw [Curves.classOf, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  exact ⟨s, rfl⟩
+/-! ## 1. Quotient Lemma for Curve Algebraic de Rham `Curves.HdR K S` -/
 
 theorem classOf_eq_iff {K S : Type*} [Field K] [CommRing S] [Algebra K S]
     (ω₁ ω₂ : Ω[S⁄K]) :
     Curves.classOf K S ω₁ = Curves.classOf K S ω₂ ↔
       ∃ s : S, ω₁ - ω₂ = KaehlerDifferential.D K S s := by
-  rw [Curves.classOf, Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
-  constructor
-  · rintro ⟨s, hs⟩
-    exact ⟨s, hs.symm⟩
-  · rintro ⟨s, hs⟩
-    exact ⟨s, hs.symm⟩
+  rw [← sub_eq_zero, ← map_sub, Curves.classOf_eq_zero]
+  exact exists_congr fun _ => eq_comm
 
 /-! ## 2. Intrinsic Katz–Oda Gauss–Manin Connection via Derivation Lifts & Cartan's Formula -/
 
-/-- `δS : Derivation ℤ S S` lifts a base derivation `dK : Derivation ℤ K K` along `algebraMap K S`. -/
-structure IsDerivationLift {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
-    (dK : Derivation ℤ K K) (δS : Derivation ℤ S S) : Prop where
-  map_algebraMap : ∀ c : K, δS (algebraMap K S c) = algebraMap K S (dK c)
+/-- `δS : Derivation ℤ S S` lifts a base derivation `dK : Derivation ℤ K K` along `algebraMap K S`,
+defined via Mathlib's `DifferentialAlgebra` for the supplied derivations. -/
+abbrev IsDerivationLift {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+    (dK : Derivation ℤ K K) (δS : Derivation ℤ S S) : Prop :=
+  @DifferentialAlgebra K S _ _ _ ⟨dK⟩ ⟨δS⟩
+
+theorem IsDerivationLift.mk {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+    {dK : Derivation ℤ K K} {δS : Derivation ℤ S S}
+    (h : ∀ c : K, δS (algebraMap K S c) = algebraMap K S (dK c)) :
+    IsDerivationLift dK δS :=
+  @DifferentialAlgebra.mk K S _ _ _ ⟨dK⟩ ⟨δS⟩ h
+
+theorem IsDerivationLift.map_algebraMap {K S : Type*} [CommRing K] [CommRing S] [Algebra K S]
+    {dK : Derivation ℤ K K} {δS : Derivation ℤ S S} (h : IsDerivationLift dK δS) (c : K) :
+    δS (algebraMap K S c) = algebraMap K S (dK c) :=
+  h.deriv_algebraMap c
 
 /-- `L : Ω[S⁄K] →+ Ω[S⁄K]` is the Lie derivative on relative Kähler 1-forms associated to a
 lift `δS : Derivation ℤ S S` of `dK`. -/
@@ -119,7 +123,7 @@ def katzOdaConnectionOfLieDeriv {K S : Type*} [Field K] [CommRing S] [Algebra K 
       rintro _ ⟨s, rfl⟩
       change Curves.classOf K S (L (KaehlerDifferential.D K S s)) = 0
       rw [hL.map_D]
-      exact classOf_D_eq_zero (δS s))
+      exact Curves.classOf_D (δS s))
   leibniz := by
     intro c η
     rcases Submodule.Quotient.mk_surjective _ η with ⟨ω, rfl⟩
