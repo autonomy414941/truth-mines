@@ -84,6 +84,7 @@ private theorem continuous_scalarExtension_GL :
   refine ⟨hv,?_⟩
   simpa only [Function.comp_def,map_inv] using hv.comp continuous_inv
 
+omit [CompleteSpace E] in
 /-- The regular norm locus in the actual group is open. The same
 coordinate polynomial as in the conull argument supplies this fact. -/
 theorem isOpen_cyclicNorm_regular (σ : Gal(E/F)) :

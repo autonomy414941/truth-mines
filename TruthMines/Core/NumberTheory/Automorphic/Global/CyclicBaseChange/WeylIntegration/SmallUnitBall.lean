@@ -57,10 +57,12 @@ private theorem isUnit_coord {r : ℝ} (h : SmallUnitBallData e r)
     rw [sub_neg_eq_add]
   exact he ▸ g.isUnit
 
+omit [IsUltrametricDist V] [CompleteSpace V] [ProperSpace V] in
 theorem coordUnit_val {r : ℝ} (h : SmallUnitBallData e r)
     {x : V} (hx : x ∈ closedBall 0 r) : (coordUnit e x).val = 1+e x := by
   rw [coordUnit,dite_eq_left (isUnit_coord e h hx),IsUnit.unit_spec]
 
+omit [IsUltrametricDist V] [CompleteSpace V] [ProperSpace V] in
 theorem unitCoord_coordUnit {r : ℝ} (h : SmallUnitBallData e r)
     {x : V} (hx : x ∈ closedBall 0 r) : unitCoord e (coordUnit e x) = x := by
   rw [unitCoord,coordUnit_val e h hx,add_sub_cancel_left,e.symm_apply_apply]
@@ -117,6 +119,7 @@ theorem coordLeft_approximates {r : ℝ} (h : SmallUnitBallData e r) {x : V}
     simp only [NNReal.coe_div,NNReal.coe_one,NNReal.coe_ofNat]
     gcongr)
 
+omit [CompleteSpace A] [ProperSpace V] in
 theorem coordLeft_ball_bijective {r : ℝ} (h : SmallUnitBallData e r) {x : V}
     (hx : x ∈ closedBall 0 r) :
     (∀ y ∈ closedBall 0 r, ∀ z ∈ closedBall 0 r, dist (coordLeft e x y) (coordLeft e x z) = dist y z) ∧
@@ -156,6 +159,7 @@ def coordinateUnitBall {r : ℝ} (h : SmallUnitBallData e r) : Subgroup Aˣ wher
     change unitCoord e g⁻¹ ∈ closedBall 0 r
     rwa [← hgi,unitCoord_coordUnit e h hw]
 
+omit [ProperSpace V] in
 theorem isOpen_coordinateUnitBall {r : ℝ} (h : SmallUnitBallData e r) :
     IsOpen (coordinateUnitBall e h : Set Aˣ) :=
   (IsUltrametricDist.isOpen_closedBall _ h.pos.ne').preimage
