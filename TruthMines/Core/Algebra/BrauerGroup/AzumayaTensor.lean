@@ -38,7 +38,7 @@ contains every linear endomorphism, including one sending a chosen
 nonzero ideal element to the unit. -/
 theorem isAzumaya_isSimpleRing [IsAzumaya K A] : IsSimpleRing A := by
   classical
-  letI : Nontrivial A := (FaithfulSMul.algebraMap_injective K A).nontrivial
+  let : Nontrivial A := (FaithfulSMul.algebraMap_injective K A).nontrivial
   apply IsSimpleRing.of_eq_bot_or_eq_top
   intro I
   by_cases hI : I = ⊥
@@ -68,12 +68,12 @@ theorem azumaya_iff_centralSimple :
     IsAzumaya K A ↔ Algebra.IsCentral K A ∧ IsSimpleRing A ∧ FiniteDimensional K A := by
   constructor
   · intro h
-    letI : IsAzumaya K A := h
+    let : IsAzumaya K A := h
     exact ⟨inferInstance,isAzumaya_isSimpleRing K A,inferInstance⟩
   · rintro ⟨hC,hS,hF⟩
-    letI : Algebra.IsCentral K A := hC
-    letI : IsSimpleRing A := hS
-    letI : FiniteDimensional K A := hF
+    let : Algebra.IsCentral K A := hC
+    let : IsSimpleRing A := hS
+    let : FiniteDimensional K A := hF
     exact centralSimple_isAzumaya K A
 
 section EndTensor
@@ -158,10 +158,10 @@ private theorem envelopingTensor_comparison :
 the actual enveloping map factors through the two enveloping
 isomorphisms and the finite-dimensional endomorphism comparison. -/
 theorem isAzumaya_tensorProduct : IsAzumaya K T := by
-  letI : Nontrivial A := (FaithfulSMul.algebraMap_injective K A).nontrivial
-  letI : Nontrivial B := (FaithfulSMul.algebraMap_injective K B).nontrivial
-  letI : Nontrivial T := Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_flat_left K A B (FaithfulSMul.algebraMap_injective K B)
-  letI : FaithfulSMul K T := inferInstance
+  let : Nontrivial A := (FaithfulSMul.algebraMap_injective K A).nontrivial
+  let : Nontrivial B := (FaithfulSMul.algebraMap_injective K B).nontrivial
+  let : Nontrivial T := Algebra.TensorProduct.nontrivial_of_algebraMap_injective_of_flat_left K A B (FaithfulSMul.algebraMap_injective K B)
+  let : FaithfulSMul K T := inferInstance
   refine { bij := ?_ }
   have he := envelopingTensor_comparison K A B
   have h : Function.Bijective ((AlgHom.mulLeftRight K T) ∘ envelopingTensorSource K A B) := by
@@ -181,8 +181,8 @@ theorem centralSimple_tensorProduct
     [Algebra.IsCentral K B] [IsSimpleRing B] [FiniteDimensional K B] :
     Algebra.IsCentral K (A ⊗[K] B) ∧ IsSimpleRing (A ⊗[K] B) ∧
       FiniteDimensional K (A ⊗[K] B) := by
-  letI : IsAzumaya K A := centralSimple_isAzumaya K A
-  letI : IsAzumaya K B := centralSimple_isAzumaya K B
+  let : IsAzumaya K A := centralSimple_isAzumaya K A
+  let : IsAzumaya K B := centralSimple_isAzumaya K B
   exact (azumaya_iff_centralSimple K _).1 (isAzumaya_tensorProduct K A B)
 
 end TruthMines.Core.Algebra.BrauerGroup

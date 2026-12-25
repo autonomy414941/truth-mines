@@ -92,7 +92,7 @@ theorem centralSimple_mulLeftRight_surjective [Algebra.IsCentral K A] [IsSimpleR
     [FiniteDimensional K A] :
     Function.Surjective (AlgHom.mulLeftRight K A) := by
   classical
-  letI : IsSimpleModule E A := centralSimple_enveloping_isSimpleModule K A
+  let : IsSimpleModule E A := centralSimple_enveloping_isSimpleModule K A
   intro f
   let g : Module.End (Module.End E A) A :=
     { toFun := f
