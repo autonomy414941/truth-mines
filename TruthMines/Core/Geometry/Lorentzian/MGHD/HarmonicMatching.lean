@@ -909,14 +909,15 @@ theorem exists_harmonic_coords_with_perturbed_data
       have hk := congrFun (congrArg WithLp.ofLp h1) k.castSucc
       have hfd_k : fderiv ℝ (u_of 0 (fun _ => 0) (fun _ => 0)) 0 (EuclideanSpace.single 0 1) k =
           chartJet (fun z => c.field (pad0 0 (fun _ => 0)) (pad1 (fun _ => 0)) z k.castSucc) 0 0 := by
-        have hcomp := (EuclideanSpace.proj k : Vec4 →L[ℝ] ℝ).hasFDerivAt.comp (0 : Vec4) hdiff.hasFDerivAt
-        exact (congrArg (fun L => L (EuclideanSpace.single 0 1)) hcomp.fderiv).symm.trans rfl
+        change (chartJet (u_of 0 (fun _ => 0) (fun _ => 0)) 0 0).ofLp k = _
+        rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.coordinate_jet _ hdiff 0 k]
+        rfl
       rw [hfd_k]
       have hk' : chartJet (fun z => c.field (pad0 0 (fun _ => 0)) (pad1 (fun _ => 0)) z k.castSucc) 0 0 =
           pad1 (fun _ => 0) 0 k.castSucc := by
-        have hd := ((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin 5) →L[ℝ] ℝ).hasFDerivAt.comp (0 : Vec4)
-          (((hsol_0.2.1.contDiffAt (oDom.mem_nhds h0_mem)).differentiableAt (by simp)).hasFDerivAt)).fderiv
-        exact (congrArg (fun L => L (EuclideanSpace.single 0 1)) hd).trans hk
+        rw [Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.coordinate_jet _
+          ((hsol_0.2.1.contDiffAt (oDom.mem_nhds h0_mem)).differentiableAt (by simp)) 0 k.castSucc]
+        exact hk
       simpa [pad1, pad4to5, b₁, EuclideanSpace.single, Pi.single_apply] using hk'
     | succ i =>
       have hev : (fun x : Vec3 => u_of 0 (fun _ => 0) (fun _ => 0) (splitChart.symm (0, x))) =ᶠ[𝓝 (0 : Vec3)]
@@ -1008,36 +1009,44 @@ theorem exists_harmonic_coords_with_perturbed_data
       rw [hnorm]; nlinarith [sq_abs (y 0), abs_nonneg (y 0), norm_nonneg ((splitChart y).2)]
     nlinarith [norm_nonneg y]
   -- Pick `ε₁ > 0` so `(pad0 ε 0, pad1 0)` is strictly inside the JetClose ball and `‖fderiv - fderiv₀‖ ≤ η/4` on `K'`.
-  obtain ⟨_, ε_j, hαj_pos, hεj_pos, hεj⟩ := jetClose_pad_small (k := 5) c.raw.compact Metric.isOpen_ball c.raw.subset_domain
-    (half_pos c.raw.positive) c.chart.smooth_coframe
-    (b₀ := b₀) (b₁ := b₁) (u₀ := fun _ => (0 : Vec4)) (u₁ := fun _ => (0 : Vec4))
-    hb₀_sm.contDiffOn contDiffOn_const contDiffOn_const contDiffOn_const 0
+  obtain ⟨δ_j, hδj_pos, hδj⟩ :=
+    Analysis.HyperbolicPDE.Quasilinear.WaveDataJet.datum_neighborhood
+      c.chart.coframe c.chart.smooth_coframe Metric.isOpen_ball c.raw.compact c.raw.subset_domain
+      5 (half_pos c.raw.positive) (hpad0_sm 0 contDiff_const).contDiffOn (hpad1_sm contDiff_const).contDiffOn
+  let ε_j : ℝ := δ_j / 2
+  have hεj_pos : 0 < ε_j := half_pos hδj_pos
   have hε_half (ε : ℝ) (hε : |ε| ≤ ε_j) :
       JetClose c.raw.K 5 (c.raw.ε / 2) (d_of 0 (fun _ => 0) (fun _ => 0)) (d_of ε (fun _ => 0) (fun _ => 0)) := by
-    have hj := hεj 0 ε (by simpa using hαj_pos.le) (by simpa using hε)
-    have hmk (c' : ℝ) (base : Vec3 → Vec4) :
-        (fun x : Vec3 => WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (fun i : Fin 4 => base x i + (0 : ℝ) * (0 : ℝ)) c')) =
-        fun x => WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (base x).ofLp c') + pad4to5 0 := by
-      funext x; apply (WithLp.equiv 2 (Fin 5 → ℝ)).injective; funext j
-      cases j using Fin.lastCases with
-      | last =>
-        change Fin.snoc (α := fun _ => ℝ) (fun i : Fin 4 => base x i + (0 : ℝ) * (0 : ℝ)) c' (Fin.last 4) =
-          Fin.snoc (α := fun _ => ℝ) (base x).ofLp c' (Fin.last 4) + pad4to5 0 (Fin.last 4)
-        rw [Fin.snoc_last, Fin.snoc_last, pad4to5_last, add_zero]
-      | cast i =>
-        change Fin.snoc (α := fun _ => ℝ) (fun i : Fin 4 => base x i + (0 : ℝ) * (0 : ℝ)) c' i.castSucc =
-          Fin.snoc (α := fun _ => ℝ) (base x).ofLp c' i.castSucc + pad4to5 0 i.castSucc
-        rw [Fin.snoc_castSucc, Fin.snoc_castSucc, pad4to5_cast]; simp
-    have h1 := hmk 0 b₀; have h2 := hmk 0 b₁; have h3 := hmk ε b₀
-    change JetClose c.raw.K 5 (c.raw.ε / 2)
-      (WaveEvolution.datum c.chart.coframe
-        (fun x => WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₀ x).ofLp 0) + pad4to5 0)
-        (fun x => WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₁ x).ofLp 0) + pad4to5 0))
-      (WaveEvolution.datum c.chart.coframe
-        (fun x => WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₀ x).ofLp ε) + pad4to5 0)
-        (fun x => WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₁ x).ofLp 0) + pad4to5 0))
-    rw [← h1, ← h2, ← h3]
-    exact hj
+    have hdiff_const : (pad0 0 (fun _ => 0) - pad0 ε (fun _ => 0)) =
+        fun _ => -(EuclideanSpace.single (Fin.last 4) ε) := by
+      ext x j
+      change (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₀ x).ofLp 0) + pad4to5 0) j -
+        (WithLp.toLp 2 (Fin.snoc (α := fun _ => ℝ) (b₀ x).ofLp ε) + pad4to5 0) j =
+        -(EuclideanSpace.single (Fin.last 4) ε j)
+      fin_cases j <;> simp [EuclideanSpace.single, Fin.snoc, Fin.last]
+    have hj_pad0 : JetClose c.raw.K (1 + 5) δ_j (pad0 0 (fun _ => 0)) (pad0 ε (fun _ => 0)) := by
+      intro j _ x _
+      have hfd_sub : iteratedFDeriv ℝ j (pad0 0 (fun _ => 0)) x - iteratedFDeriv ℝ j (pad0 ε (fun _ => 0)) x =
+          iteratedFDeriv ℝ j (fun _ : Vec3 => -(EuclideanSpace.single (Fin.last 4) ε)) x := by
+        rw [← iteratedFDeriv_sub_apply (i := j)
+          (((hpad0_sm 0 contDiff_const).contDiffAt).of_le (by simp))
+          (((hpad0_sm ε contDiff_const).contDiffAt).of_le (by simp))]
+        change iteratedFDeriv ℝ j (pad0 0 (fun _ => 0) - pad0 ε (fun _ => 0)) x = _
+        rw [hdiff_const]
+      rw [dist_eq_norm, hfd_sub]
+      cases j with
+      | zero =>
+        rw [norm_iteratedFDeriv_zero, norm_neg]
+        have hnp : ‖EuclideanSpace.single (Fin.last 4) ε‖ = |ε| := by
+          rw [EuclideanSpace.norm_eq, Fin.sum_univ_five]
+          simp [EuclideanSpace.single, Fin.last, Real.sqrt_sq_eq_abs]
+        rw [hnp]; dsimp only [ε_j] at hε; linarith
+      | succ k =>
+        rw [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k)]; simpa using hδj_pos
+    have hj_pad1 : JetClose c.raw.K (1 + 5) δ_j (pad1 (fun _ => 0)) (pad1 (fun _ => 0)) :=
+      fun _ _ _ _ => by simpa using hδj_pos
+    exact hδj (pad0 ε (fun _ => 0)) (pad1 (fun _ => 0))
+      (hpad0_sm ε contDiff_const).contDiffOn (hpad1_sm contDiff_const).contDiffOn hj_pad0 hj_pad1
   have hε_fd : ∃ ε₁ : ℝ, 0 < ε₁ ∧ ε₁ ≤ min ε_j (T' / 2) ∧
       ∀ ε : ℝ, |ε| ≤ ε₁ → ∀ y ∈ K',
         ‖fderiv ℝ (u_of ε (fun _ => 0) (fun _ => 0)) y - fderiv ℝ (u_of 0 (fun _ => 0) (fun _ => 0)) y‖ ≤ η / 4 := by

@@ -13,10 +13,10 @@ public import TruthMines.Core.Geometry.Lorentzian.CausalCurveParameter
 # Global hyperbolicity from a compatible cover by `GHDevelopment`s
 
 We prove:
-1. Causal/chronological pushforward and pullback along orientation-preserving
-   local isometries (`localIsometry_maps_futureCausal`, `pushCurvePiece`,
-   `push_causal_of_source_univ`, `push_chronological_of_source_univ`,
-   `pullback_causalChain`).
+1. Causal pushforward and pullback along orientation-preserving
+   local isometries (`pushCurvePiece`, `push_causal_of_source_univ`,
+   `pullback_causalChain`; `localIsometry_maps_futureCausal` lives in
+   `CausalCompactness.lean`).
 2. `CommonSubdev.mem_chronological_iff`: any common globally hyperbolic
    subdevelopment agrees on `I⁺(A)` and `I⁻(A)`.
 3. `gh_of_cauchy_cover`: if a smooth, connected, Hausdorff, second-countable,
@@ -126,32 +126,6 @@ theorem push_causal_of_source_univ {E M N : Type*}
     obtain ⟨c, hc⟩ := hstep
     exact ih.tail ⟨pushCurvePiece iso c (fun _ _ => hsrc.symm ▸ mem_univ _),
       pushCurvePiece_futureCausal iso ori c hc (fun _ _ => hsrc.symm ▸ mem_univ _)⟩
-
-theorem push_chronological_of_source_univ {E M N : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    [TopologicalSpace N] [ChartedSpace E N] [IsManifold 𝓘(ℝ, E) ∞ N]
-    {G : LorentzianMetric 𝓘(ℝ, E) M} {H : LorentzianMetric 𝓘(ℝ, E) N}
-    {T : TimeOrientation G} {S : TimeOrientation H}
-    {e : OpenPartialHomeomorph M N}
-    (iso : G.IsLocalIsometry H e) (ori : T.Preserves S e) (hsrc : e.source = univ)
-    {x y : M} (h : T.Chronological x y) : S.Chronological (e x) (e y) := by
-  have push_piece {u v : M} (c : SmoothCurvePiece 𝓘(ℝ, E) u v)
-      (htim : ∀ t ∈ Icc c.start c.finish, T.FutureTimelikeAt (c.curve t) (curveVelocity (I := 𝓘(ℝ, E)) c.curve t)) :
-      ∃ c' : SmoothCurvePiece 𝓘(ℝ, E) (e u) (e v),
-        (∀ t ∈ Icc c'.start c'.finish, ContMDiffWithinAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ∞ c'.curve (Icc c'.start c'.finish) t) ∧
-        (∀ t ∈ Icc c'.start c'.finish, S.FutureTimelikeAt (c'.curve t) (curveVelocity (I := 𝓘(ℝ, E)) c'.curve t)) := by
-    let c' := pushCurvePiece iso c (fun _ _ => hsrc.symm ▸ mem_univ _)
-    refine ⟨c', fun t ht => (c'.smooth t ht).contMDiffWithinAt, fun t ht => ?_⟩
-    have hd_e := (iso.1.contMDiffAt (e.open_source.mem_nhds (hsrc.symm ▸ mem_univ (c.curve t)))).mdifferentiableAt (by simp)
-    have hd_c := (c.smooth t ht).mdifferentiableAt (by simp)
-    have hch := mfderiv_comp_apply t hd_e hd_c ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t)
-    change S.FutureTimelikeAt _ (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) ((e : M → N) ∘ c.curve) t ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t))
-    rw [hch]
-    exact localIsometry_maps_futureTimelike iso ori (hsrc.symm ▸ mem_univ _) (htim t ht)
-  induction h with
-  | single hstep => obtain ⟨c, _, htim⟩ := hstep; exact Relation.TransGen.single (push_piece c htim)
-  | tail _ hstep ih => obtain ⟨c, _, htim⟩ := hstep; exact ih.tail (push_piece c htim)
 
 theorem pullback_causalChain {E M N : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
@@ -342,32 +316,8 @@ theorem reverseTime_piece_of_futureCausal {E M : Type*}
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
     {G : LorentzianMetric 𝓘(ℝ, E) M} {T : TimeOrientation G}
     {p q : M} (c : SmoothCurvePiece 𝓘(ℝ, E) p q) (hc : c.IsFutureCausal T) :
-    ∃ c' : SmoothCurvePiece 𝓘(ℝ, E) q p, c'.IsFutureCausal (reverseTime T) := by
-  let c' : SmoothCurvePiece 𝓘(ℝ, E) q p :=
-    { start := -c.finish, finish := -c.start, ordered := neg_lt_neg c.ordered
-      curve := fun t => c.curve (-t)
-      start_eq := by simp [c.finish_eq]
-      finish_eq := by simp [c.start_eq]
-      smooth := fun t ht =>
-        (c.smooth (-t) ⟨by linarith [ht.2], by linarith [ht.1]⟩).comp t contDiff_neg.contMDiff.contMDiffAt }
-  refine ⟨c', fun t ht => ?_⟩
-  have hm : -t ∈ Icc c.start c.finish := ⟨by linarith [ht.2], by linarith [ht.1]⟩
-  have hd_c := (c.smooth (-t) hm).mdifferentiableAt (by simp)
-  have hd_n : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) Neg.neg t :=
-    (hasDerivAt_neg t).differentiableAt.mdifferentiableAt
-  have hch := mfderiv_comp_apply t hd_c hd_n ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t)
-  have hdn : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) Neg.neg t ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t) = (-1 : ℝ) := by
-    rw [mfderiv_eq_fderiv]; change fderiv ℝ Neg.neg t 1 = -1
-    rw [fderiv_apply_one_eq_deriv]; simp
-  have hvel : curveVelocity (I := 𝓘(ℝ, E)) c'.curve t = -curveVelocity (I := 𝓘(ℝ, E)) c.curve (-t) := by
-    change mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (c.curve ∘ Neg.neg) t ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) t) = _
-    rw [hch, hdn]
-    exact (map_neg (mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) c.curve (-t)) ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) (-t)))
-  rw [hvel]
-  have hf := hc (-t) hm
-  refine ⟨⟨by simpa only [map_neg, neg_apply, neg_neg] using hf.1.1,
-    by change G.form _ (-T.field _) (-_) ≤ 0; simpa only [map_neg, neg_apply, neg_neg] using hf.1.2⟩,
-    neg_ne_zero.2 hf.2⟩
+    ∃ c' : SmoothCurvePiece 𝓘(ℝ, E) q p, c'.IsFutureCausal (reverseTime T) :=
+  let ⟨c', hc', _⟩ := reverseCausalPiece T c hc; ⟨c', hc'⟩
 
 theorem causalChain_hits_boundary {E M : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.GluedManifold
+public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.ChartGeometry
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.LinearWaveExistence
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.GaussLemma
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.Whitehead
@@ -97,16 +98,37 @@ def metricMatInChart {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
   Matrix.of fun i j =>
     AtlasChart.metricInChart G c y (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)
 
+/-- On valid chart targets, `metricMatInChart` agrees identically with `ManifoldDivergence.chartGram`. -/
+theorem metricMatInChart_eq_chartGram {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
+    [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    (G : PseudoRiemannianMetric 𝓘(ℝ, Vec4) M)
+    (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M)
+    {y : Vec4} (hy : y ∈ c.target) :
+    metricMatInChart G c y = ManifoldDivergence.chartGram G c y := by
+  ext i j
+  change G.form (c.symm y)
+      ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm y)).inverse (EuclideanSpace.single i 1))
+      ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm y)).inverse (EuclideanSpace.single j 1)) =
+    G.form ((c.extend 𝓘(ℝ, Vec4)).symm y)
+      (mfderivWithin 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (c.extend 𝓘(ℝ, Vec4)).symm (Set.range 𝓘(ℝ, Vec4)) y (EuclideanSpace.single i 1))
+      (mfderivWithin 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (c.extend 𝓘(ℝ, Vec4)).symm (Set.range 𝓘(ℝ, Vec4)) y (EuclideanSpace.single j 1))
+  have h1 := AtlasChart.field_eq_inverse_derivative c hc hy (EuclideanSpace.single i 1)
+  have h2 := AtlasChart.field_eq_inverse_derivative c hc hy (EuclideanSpace.single j 1)
+  change (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm y)).inverse (EuclideanSpace.single i 1) =
+    mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c.symm y (EuclideanSpace.single i 1) at h1
+  change (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm y)).inverse (EuclideanSpace.single j 1) =
+    mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c.symm y (EuclideanSpace.single j 1) at h2
+  rw [h1, h2]
+  simp only [OpenPartialHomeomorph.extend_coe_symm, modelWithCornersSelf_coe_symm,
+    modelWithCornersSelf_coe, Set.range_id, mfderivWithin_univ, Function.comp_id]
+  rfl
+
 theorem metricMatInChart_symm {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
     [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (G : PseudoRiemannianMetric 𝓘(ℝ, Vec4) M)
     (c : OpenPartialHomeomorph M Vec4) (y : Vec4) :
     (metricMatInChart G c y).IsSymm := by
   ext i j
-  change AtlasChart.metricInChart G c y (EuclideanSpace.single j 1) (EuclideanSpace.single i 1) =
-    AtlasChart.metricInChart G c y (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)
-  unfold AtlasChart.metricInChart
-  simp only
   exact G.symmetric (c.symm y) _ _
 
 theorem metricMatInChart_det_ne_zero {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M]
@@ -115,65 +137,10 @@ theorem metricMatInChart_det_ne_zero {M : Type*} [TopologicalSpace M] [ChartedSp
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M)
     {y : Vec4} (hy : y ∈ c.target) :
     (metricMatInChart G c y).det ≠ 0 := by
-  intro hdet
-  have hsing : ∃ v : Fin 4 → ℝ, v ≠ 0 ∧ (metricMatInChart G c y).mulVec v = 0 :=
-    Matrix.exists_mulVec_eq_zero_iff.2 hdet
-  obtain ⟨v, hv_ne, hv_zero⟩ := hsing
-  let w : Vec4 := WithLp.toLp 2 v
-  have hw_ne : w ≠ 0 := fun h => hv_ne (funext fun i => congrFun (congrArg WithLp.ofLp h) i)
-  have hw_eq : w = ∑ i : Fin 4, v i • EuclideanSpace.single i (1 : ℝ) := by
-    ext j
-    simp [w, EuclideanSpace.single, Pi.single_apply]
-  have hA := AtlasChart.deriv_invertible c hc (c.map_target hy)
-  let p := c.symm y
-  have hAp : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p).inverse w ≠ 0 := fun h0 => by
-    have := congrArg (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p) h0
-    have hsi : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p) ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p).inverse w) = w :=
-      hA.self_apply_inverse w
-    rw [hsi, map_zero] at this
-    exact hw_ne this
-  have hdeg : G.form p ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p).inverse w) = 0 := by
-    apply ContinuousLinearMap.ext
-    intro u
-    have hcu : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p u : Vec4) =
-        ∑ i : Fin 4, (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p u : Vec4).ofLp i • EuclideanSpace.single i (1 : ℝ) :=
-      WithLp.ofLp_injective 2 (funext fun j => by simp [EuclideanSpace.single, Pi.single_apply])
-    have hu_eq : u = (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p).inverse
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p u) := (hA.inverse_apply_self u).symm
-    let Ainv : Vec4 →L[ℝ] TangentSpace 𝓘(ℝ, Vec4) p := (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p).inverse
-    let B : TangentSpace 𝓘(ℝ, Vec4) p →L[ℝ] ℝ := G.form p (Ainv w)
-    have hrew : B u = ∑ i : Fin 4, (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p u : Vec4).ofLp i *
-        B (Ainv (EuclideanSpace.single i 1)) := by
-      let L : Vec4 →L[ℝ] ℝ := B.comp Ainv
-      have hL : B u = L (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p u : Vec4) :=
-        congrArg B hu_eq
-      rw [hL]; conv_lhs => rw [hcu]
-      rw [map_sum]
-      exact Finset.sum_congr rfl fun i _ => by
-        have hs : L ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p u : Vec4).ofLp i • EuclideanSpace.single i (1 : ℝ)) =
-            (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p u : Vec4).ofLp i * L (EuclideanSpace.single i (1 : ℝ)) := by
-          rw [map_smul, smul_eq_mul]
-        exact hs
-    rw [zero_apply]
-    change B u = 0
-    rw [hrew]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    have hrow := congrFun hv_zero i
-    change ∑ j : Fin 4, AtlasChart.metricInChart G c y (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) * v j = 0 at hrow
-    have hpair : G.form p ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p).inverse w)
-        ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c p).inverse (EuclideanSpace.single i 1)) = 0 := by
-      change AtlasChart.metricInChart G c y w (EuclideanSpace.single i 1) = 0
-      rw [hw_eq, map_sum, sum_apply]
-      calc
-        ∑ j : Fin 4, AtlasChart.metricInChart G c y (v j • EuclideanSpace.single j 1) (EuclideanSpace.single i 1)
-            = ∑ j : Fin 4, AtlasChart.metricInChart G c y (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) * v j := by
-              refine Finset.sum_congr rfl fun j _ => ?_
-              rw [map_smul, smul_apply, smul_eq_mul, mul_comm]
-              congr 1; unfold AtlasChart.metricInChart; exact G.symmetric (c.symm y) _ _
-        _ = 0 := hrow
-    change _ * B (Ainv (EuclideanSpace.single i 1)) = 0
-    rw [show B (Ainv (EuclideanSpace.single i 1)) = 0 from hpair, mul_zero]
-  exact hAp (G.nondegenerate p (by rwa [map_zero]))
+  rw [metricMatInChart_eq_chartGram G c hc hy]
+  have hyt : y ∈ (c.extend 𝓘(ℝ, Vec4)).target := by
+    simpa [OpenPartialHomeomorph.extend_target] using hy
+  exact (ManifoldDivergence.chartGram_isUnit G hc hyt).ne_zero
 
 end WaveInterface
 

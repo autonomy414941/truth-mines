@@ -61,23 +61,6 @@ private theorem vec4_eq_sum_single (v : Vec4) :
     EuclideanSpace.single, PiLp.single_apply, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
-/-- For a maximal-atlas chart `c` on a 4D manifold, `(mfderiv c (c.symm q)).inverse`
-equals `mfderiv c.symm q` on `c.target`. -/
-private theorem inverse_mfderiv_chart_eq_symm
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
-    (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M)
-    {q : Vec4} (hq : q ∈ c.target) (v : Vec4) :
-    (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm q)).inverse v =
-      mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c.symm q v := by
-  have hA := AtlasChart.deriv_invertible c hc (c.map_target hq)
-  have h1 := mfderiv_comp_apply q
-    ((contMDiffAt_of_mem_maximalAtlas hc (c.map_target hq)).mdifferentiableAt (by simp))
-    ((contMDiffAt_symm_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp)) v
-  have hev : (c : M → Vec4) ∘ c.symm =ᶠ[𝓝 q] _root_.id :=
-    Filter.mem_of_superset (c.open_target.mem_nhds hq) fun x hx => c.right_inv hx
-  rw [hev.mfderiv_eq (I := 𝓘(ℝ, Vec4)) (I' := 𝓘(ℝ, Vec4)), mfderiv_id] at h1
-  exact hA.injective ((hA.self_apply_inverse v).trans h1)
-
 /-- Evaluate `AtlasChart.metricInChart` directly via `mfderiv c.symm q`. -/
 private theorem metricInChart_apply_eq_symm
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
@@ -91,50 +74,64 @@ private theorem metricInChart_apply_eq_symm
   change G.form (c.symm q)
     ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm q)).inverse v)
     ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm q)).inverse w) = _
-  rw [inverse_mfderiv_chart_eq_symm c hc hq v, inverse_mfderiv_chart_eq_symm c hc hq w]
+  rw [show (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm q)).inverse v = mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c.symm q v from
+    AtlasChart.field_eq_inverse_derivative c hc hq v,
+    show (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c (c.symm q)).inverse w = mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) c.symm q w from
+    AtlasChart.field_eq_inverse_derivative c hc hq w]
 
-/-- Continuity of the spatial projection `Vec4 → Vec3`. -/
 private lemma splitChart_symm_zero (t : ℝ) (x : Vec3) : (splitChart.symm (t, x)) 0 = t := by
   rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_time, splitChart.apply_symm_apply]
 
 private lemma splitChart_symm_succ (t : ℝ) (x : Vec3) (i : Fin 3) : (splitChart.symm (t, x)) i.succ = x i := by
   rw [← Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.split_space, splitChart.apply_symm_apply]
 
+/-- Continuity of the spatial projection `Vec4 → Vec3`. -/
 private theorem spacePart_continuous : Continuous (fun _y => (splitChart _y).2) :=
   (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous.comp
     (continuous_pi fun i : Fin 3 => (EuclideanSpace.proj i.succ).continuous)
 
-/-- Entrywise smoothness of the inverse of a smooth matrix-valued map where `det ≠ 0`. -/
+/-- Entrywise smoothness of the inverse of a smooth matrix-valued map where `det ≠ 0`,
+via Mathlib's `ContinuousLinearMap.IsInvertible.contDiffAt_map_inverse`. -/
 private theorem contDiffOn_matrix_inv_entry {U : Set Vec4} (oU : IsOpen U)
     {M : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     (hM : ∀ i j : Fin 4, ContDiffOn ℝ ∞ (fun y => M y i j) U)
     (hdet : ∀ y ∈ U, (M y).det ≠ 0) (a b : Fin 4) :
-    ContDiffOn ℝ ∞ (fun y => (M y)⁻¹ a b) U := by
-  have hdet_sm : ContDiffOn ℝ ∞ (fun y => (M y).det) U := by
-    have heq : (fun y => (M y).det) = fun y => ∑ σ : Equiv.Perm (Fin 4),
-        (Equiv.Perm.sign σ : ℝ) * ∏ i : Fin 4, M y (σ i) i := funext fun y => by
-      simp [Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
-    rw [heq]
-    exact ContDiffOn.sum fun σ _ => contDiffOn_const.mul (contDiffOn_prod fun i _ => hM (σ i) i)
-  have hadj_sm : ContDiffOn ℝ ∞ (fun y => (M y).adjugate a b) U := by
-    have heq : (fun y => (M y).adjugate a b) = fun y => ∑ σ : Equiv.Perm (Fin 4),
-        (Equiv.Perm.sign σ : ℝ) * ∏ i : Fin 4,
-          (if σ i = b then (Pi.single a (1 : ℝ) : Fin 4 → ℝ) i else M y (σ i) i) := funext fun y => by
-      simp only [Matrix.adjugate_apply, Matrix.det_apply, Units.smul_def, zsmul_eq_mul]
-      refine Finset.sum_congr rfl fun σ _ => congrArg _ (Finset.prod_congr rfl fun i _ => ?_)
-      by_cases h : σ i = b
-      · rw [h, Matrix.updateRow_self, ite_eq_left rfl]
-      · rw [Matrix.updateRow_ne h, ite_eq_right h]
-    rw [heq]
-    refine ContDiffOn.sum fun σ _ => contDiffOn_const.mul (contDiffOn_prod fun i _ => ?_)
-    by_cases h : σ i = b
-    · simp only [ite_eq_left h]; exact contDiffOn_const
-    · simp only [ite_eq_right h]; exact hM (σ i) i
-  have hformula : (fun y => (M y)⁻¹ a b) = fun y => (M y).det⁻¹ * (M y).adjugate a b := funext fun y => by
-    rw [Matrix.inv_def, Ring.inverse_eq_inv']; rfl
-  rw [hformula]
-  exact fun y hy => ((hdet_sm.contDiffAt (oU.mem_nhds hy)).inv (hdet y hy) |>.mul
-    (hadj_sm.contDiffAt (oU.mem_nhds hy))).contDiffWithinAt
+    ContDiffOn ℝ ∞ (fun y => (M y)⁻¹ a b) U := fun y hy => by
+  let eMat := Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)
+  let eL : (Fin 4 → Fin 4 → ℝ) →L[ℝ] (Vec4 →L[ℝ] Vec4) :=
+    (eMat.toAlgEquiv.toLinearEquiv.toLinearMap.comp
+      (LinearMap.id : (Fin 4 → Fin 4 → ℝ) →ₗ[ℝ] Matrix (Fin 4) (Fin 4) ℝ)).toContinuousLinearMap
+  have hM_at : ContDiffAt ℝ ∞ (fun z : Vec4 => (fun i j : Fin 4 => M z i j)) y :=
+    contDiffAt_pi.2 fun i => contDiffAt_pi.2 fun j => (hM i j).contDiffAt (oU.mem_nhds hy)
+  have hinv_u : IsUnit (M y) := (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (hdet y hy))
+  obtain ⟨u, hu⟩ := hinv_u
+  let eCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse (eMat u.val) (eMat u.inv)
+    (fun v => by change (eMat u.inv * eMat u.val) v = v; rw [← map_mul, u.inv_val, map_one]; rfl)
+    (fun v => by change (eMat u.val * eMat u.inv) v = v; rw [← map_mul, u.val_inv, map_one]; rfl)
+  have hCL_inv : (eMat (M y)).IsInvertible := ⟨eCL, by rw [← hu]; rfl⟩
+  have hinv_eq (z : Vec4) (hz : z ∈ U) :
+      (M z)⁻¹ a b = ((eMat (M z)).inverse (EuclideanSpace.single b 1)) a := by
+    obtain ⟨uz, huz⟩ := (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (hdet z hz))
+    let eCLz : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse (eMat uz.val) (eMat uz.inv)
+      (fun v => by change (eMat uz.inv * eMat uz.val) v = v; rw [← map_mul, uz.inv_val, map_one]; rfl)
+      (fun v => by change (eMat uz.val * eMat uz.inv) v = v; rw [← map_mul, uz.val_inv, map_one]; rfl)
+    have hcz : eMat (M z) = eCLz.toContinuousLinearMap := by rw [← huz]; rfl
+    rw [hcz, ContinuousLinearMap.inverse_equiv eCLz]
+    have hiz : (M z)⁻¹ = uz.inv := Matrix.inv_eq_right_inv (by rw [← huz]; exact uz.val_inv)
+    rw [hiz]
+    change uz.inv a b = (eMat uz.inv (EuclideanSpace.single b 1)).ofLp a
+    simp [eMat, Matrix.ofLp_toEuclideanCLM, Matrix.mulVec, dotProduct, EuclideanSpace.single]
+  have he_sm : ContDiffAt ℝ ∞ (fun z => eMat (M z)) y :=
+    eL.contDiff.contDiffAt.comp y hM_at
+  have hmap_sm : ContDiffAt ℝ ∞ (fun z => (eMat (M z)).inverse) y :=
+    ContDiffAt.comp (g := ContinuousLinearMap.inverse) (f := fun z => eMat (M z)) y
+      (hCL_inv.contDiffAt_map_inverse (n := ∞)) he_sm
+  let evB : (Vec4 →L[ℝ] Vec4) →L[ℝ] Vec4 :=
+    ContinuousLinearMap.apply ℝ Vec4 (EuclideanSpace.single b 1)
+  have heval_sm : ContDiffAt ℝ ∞ (fun z => ((eMat (M z)).inverse (EuclideanSpace.single b 1)) a) y :=
+    (EuclideanSpace.proj a : Vec4 →L[ℝ] ℝ).contDiff.contDiffAt.comp y
+      (evB.contDiff.contDiffAt.comp y hmap_sm)
+  exact (heval_sm.congr_of_eventuallyEq (Filter.mem_of_superset (oU.mem_nhds hy) (fun z hz => hinv_eq z hz))).contDiffWithinAt
 
 /-- Smoothness of the contracted Christoffel coefficient `B y α = g^{pr}(y) Γ^α_{pr}(y)`. -/
 private theorem harmonic_B_smooth

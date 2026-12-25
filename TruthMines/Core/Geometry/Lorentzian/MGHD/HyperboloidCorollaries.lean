@@ -39,9 +39,6 @@ theorem minkowskiMat_entry (i j : Fin 4) :
     minkowskiMat i j = if i = j then (if i = 0 then (-1 : ℝ) else 1) else 0 := by
   fin_cases i <;> fin_cases j <;> norm_num [minkowskiMat, Matrix.diagonal] <;> rfl
 
-theorem minkowskiMat_symm : minkowskiMat.IsSymm := by
-  ext a b; simp only [Matrix.transpose_apply, minkowskiMat, Matrix.diagonal_apply]; split_ifs with h1 h2 <;> simp_all
-
 theorem minkowskiMat_time : minkowskiMat 0 0 < 0 := by
   simp [minkowskiMat]
 
@@ -648,13 +645,11 @@ private theorem quasilinear_diff_step {m : ℕ}
   have hjet_eq (a : Fin 4) (l : Fin m) : (j1 a - j2 a) l = chartJet (fun z => w z l) y a := by
     have d1 := ((hu₁_sm.contDiffAt (oU.mem_nhds hyU)).of_le (by norm_num)).differentiableAt one_ne_zero
     have d2 := ((hu₂_sm.contDiffAt (oU.mem_nhds hyU)).of_le (by norm_num)).differentiableAt one_ne_zero
-    have hproj := (EuclideanSpace.proj l : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).hasFDerivAt (x := w y)
-    have hfd := (hproj.comp y (d1.hasFDerivAt.sub d2.hasFDerivAt)).fderiv
+    have hdw : DifferentiableAt ℝ w y := d1.sub d2
+    rw [Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.coordinate_jet w hdw a l]
     change (fderiv ℝ u₁ y (EuclideanSpace.single a 1) - fderiv ℝ u₂ y (EuclideanSpace.single a 1)) l =
-      fderiv ℝ (fun z => (u₁ z - u₂ z) l) y (EuclideanSpace.single a 1)
-    rw [show (fun z => (u₁ z - u₂ z) l) =
-      (EuclideanSpace.proj l : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ) ∘ (fun z => u₁ z - u₂ z) from rfl, hfd]
-    rfl
+      (fderiv ℝ (u₁ - u₂) y (EuclideanSpace.single a 1)) l
+    rw [fderiv_sub d1 d2]; rfl
   let S := ∑ l : Fin m, (|w y l| + ∑ a : Fin 4, |chartJet (fun z => w z l) y a|)
   have hS_nonneg : 0 ≤ S := Finset.sum_nonneg fun _ _ => add_nonneg (abs_nonneg _)
     (Finset.sum_nonneg fun _ _ => abs_nonneg _)

@@ -64,7 +64,7 @@ local notation "I₄" => 𝓘(ℝ, Vec4)
 def pack4Metric (g : Matrix (Fin 4) (Fin 4) ℝ) : MetricValues :=
   WithLp.toLp 2 fun t => g (metricPairs.symm t).out.1 (metricPairs.symm t).out.2
 
-theorem pack4Metric_eq_metricCoordinates {g : Matrix (Fin 4) (Fin 4) ℝ} (hg : g.IsSymm) :
+private theorem pack4Metric_eq_metricCoordinates {g : Matrix (Fin 4) (Fin 4) ℝ} (hg : g.IsSymm) :
     pack4Metric g = metricCoordinates g hg := by
   ext t
   change g (metricPairs.symm t).out.1 (metricPairs.symm t).out.2 =
@@ -88,14 +88,6 @@ theorem pack4Metric_smooth :
         (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => Fin 4 → ℝ) (metricPairs.symm t).out.1).contDiff
       h1.comp h2
   exact (WithLp.linearEquiv 2 ℝ (Fin 10 → ℝ)).symm.toContinuousLinearMap.contDiff.comp hpi
-
-private theorem christoffel4_symm {g : Sym2Field4} {x : Vec4} (hs : ∀ z, (g z).IsSymm)
-    (σ μ ν : Fin 4) : christoffel4 g x σ μ ν = christoffel4 g x σ ν μ := by
-  unfold christoffel4
-  congr 1
-  refine Finset.sum_congr rfl fun ρ _ => ?_
-  have hmn : (fun z => g z μ ν) = (fun z => g z ν μ) := funext fun z => (hs z).apply ν μ
-  rw [hmn]; ring
 
 private theorem metricMatInChart_eq_metricInChart4 {M : Type*} [TopologicalSpace M]
     [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
@@ -159,7 +151,7 @@ def harmonicVacuumWaveSystem4 : HarmonicVacuumWaveSystem 10 where
         have hcc := connectionComponent4_eq_christoffel4 G.toPseudoRiemannianMetric D hmet htor
           c hc hsrc k b a
         rw [hinv] at hcc
-        exact (christoffel4_symm hsym_all k a b).trans hcc.symm
+        exact (christoffel4_symm_on isOpen_univ (fun z _ => hsym_all z) (mem_univ z) k a b).trans hcc.symm
       unfold contractedGamma
       have hsum :
           ∑ a : Fin 4, ∑ b : Fin 4,
@@ -227,142 +219,24 @@ variable {S : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃
   [T2Space S] [SecondCountableTopology S] [Nonempty S]
 
 omit [SecondCountableTopology S] [Nonempty S] in
-/-- A smooth cutoff equal to `1` on a compact set `A` and vanishing outside an open set `O ⊇ A`. -/
-private theorem exists_smooth_cutoff_between {A O : Set S}
-    (hA : IsCompact A) (hO : IsOpen O) (hAO : A ⊆ O) :
-    ∃ φ : S → ℝ, ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ φ ∧
-      (∀ s, 0 ≤ φ s ∧ φ s ≤ 1) ∧
-      (∀ s ∈ A, φ s = 1) ∧
-      (∀ s ∉ O, φ s = 0) := by
-  classical
-  have hlocal (x : S) (hx : x ∈ A) :
-      ∃ b : S → ℝ, ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ b ∧
-        (∀ s, 0 ≤ b s ∧ b s ≤ 1) ∧
-        (∃ U : Set S, IsOpen U ∧ x ∈ U ∧ ∀ s ∈ U, b s = 1) ∧
-        (∀ s ∉ O, b s = 0) := by
-    let c := chartAt Vec3 x
-    have hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S := IsManifold.chart_mem_maximalAtlas x
-    have hxc : x ∈ c.source := mem_chart_source Vec3 x
-    have hW_open : IsOpen (c.target ∩ c.symm ⁻¹' O) :=
-      c.continuousOn_symm.isOpen_inter_preimage c.open_target hO
-    have hcx_mem : c x ∈ c.target ∩ c.symm ⁻¹' O :=
-      ⟨c.map_source hxc, by show c.symm (c x) ∈ O; rw [c.left_inv hxc]; exact hAO hx⟩
-    obtain ⟨R, hR_pos, hR_sub⟩ := Metric.isOpen_iff.1 hW_open (c x) hcx_mem
-    let r : ℝ := R / 3
-    have hr_pos : 0 < r := by positivity
-    have hclosed_sub : Metric.closedBall (c x) (2 * r) ⊆ c.target ∩ c.symm ⁻¹' O :=
-      fun y hy => hR_sub (by
-        rw [Metric.mem_closedBall] at hy
-        rw [Metric.mem_ball]; dsimp only [r] at hy; linarith)
-    let K : Set S := c.symm '' Metric.closedBall (c x) (2 * r)
-    have hK_cpt : IsCompact K :=
-      (isCompact_closedBall (c x) (2 * r)).image_of_continuousOn
-        (c.continuousOn_symm.mono fun _ hy => (hclosed_sub hy).1)
-    have hK_closed : IsClosed K := hK_cpt.isClosed
-    have hK_sub_src : K ⊆ c.source := by
-      rintro _ ⟨y, hy, rfl⟩; exact c.map_target (hclosed_sub hy).1
-    have hK_sub_O : K ⊆ O := by
-      rintro _ ⟨y, hy, rfl⟩; exact (hclosed_sub hy).2
-    let b : S → ℝ := fun s =>
-      if s ∈ c.source then Real.smoothTransition ((4 * r ^ 2 - ‖c s - c x‖ ^ 2) / (3 * r ^ 2))
-      else 0
-    have hb_sm : ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ b := fun s => by
-      by_cases hs : s ∈ c.source
-      · have hev : b =ᶠ[𝓝 s] fun q =>
-            Real.smoothTransition ((4 * r ^ 2 - ‖c q - c x‖ ^ 2) / (3 * r ^ 2)) :=
-          Filter.mem_of_superset (c.open_source.mem_nhds hs) fun q hq => ite_eq_left hq
-        have hnorm_sq : ContDiff ℝ ∞ (fun y : Vec3 => ‖y - c x‖ ^ 2) := by
-          have heq : (fun y : Vec3 => ‖y - c x‖ ^ 2) =
-              fun y => ∑ i : Fin 3, ((y i - (c x) i) ^ 2) :=
-            funext fun y => by
-              rw [EuclideanSpace.norm_sq_eq]
-              exact Finset.sum_congr rfl fun i _ => by simp [Real.norm_eq_abs, sq_abs]
-          rw [heq]
-          exact ContDiff.sum fun i _ =>
-            (((EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ).contDiff.sub contDiff_const).pow 2)
-        have harg : ContDiff ℝ ∞ (fun y : Vec3 => (4 * r ^ 2 - ‖y - c x‖ ^ 2) / (3 * r ^ 2)) :=
-          (contDiff_const.sub hnorm_sq).div_const _
-        have hsm : ContMDiffAt I₃ 𝓘(ℝ, ℝ) ∞
-            (fun q => Real.smoothTransition ((4 * r ^ 2 - ‖c q - c x‖ ^ 2) / (3 * r ^ 2))) s :=
-          (Real.smoothTransition.contDiff.comp harg).contDiffAt.contMDiffAt.comp s
-            (contMDiffAt_of_mem_maximalAtlas hc hs)
-        exact hsm.congr_of_eventuallyEq hev
-      · have hsK : s ∈ Kᶜ := fun hmem => hs (hK_sub_src hmem)
-        have hev : b =ᶠ[𝓝 s] fun _ => (0 : ℝ) :=
-          Filter.mem_of_superset (hK_closed.isOpen_compl.mem_nhds hsK) fun q hq => by
-            by_cases hqc : q ∈ c.source
-            · have hgt : 2 * r < ‖c q - c x‖ := by
-                by_contra hle; push Not at hle
-                exact hq ⟨c q, by simpa [Metric.mem_closedBall, dist_eq_norm] using hle, c.left_inv hqc⟩
-              change (if q ∈ c.source then
-                Real.smoothTransition ((4 * r ^ 2 - ‖c q - c x‖ ^ 2) / (3 * r ^ 2)) else 0) = 0
-              rw [ite_eq_left hqc]
-              exact Real.smoothTransition.zero_of_nonpos
-                (div_nonpos_of_nonpos_of_nonneg (by nlinarith) (by positivity))
-            · change (if q ∈ c.source then
-                Real.smoothTransition ((4 * r ^ 2 - ‖c q - c x‖ ^ 2) / (3 * r ^ 2)) else 0) = 0
-              exact ite_eq_right hqc
-        exact contMDiffAt_const.congr_of_eventuallyEq hev
-    have hb_bounds (s : S) : 0 ≤ b s ∧ b s ≤ 1 := by
-      dsimp only [b]; split_ifs
-      · exact ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
-      · exact ⟨le_rfl, zero_le_one⟩
-    have hb_one : ∀ s ∈ c.source ∩ c ⁻¹' Metric.ball (c x) r, b s = 1 := fun s ⟨hss, hsb⟩ => by
-      dsimp only [b]; rw [ite_eq_left hss]
-      change c s ∈ Metric.ball (c x) r at hsb
-      rw [Metric.mem_ball, dist_eq_norm] at hsb
-      exact Real.smoothTransition.one_of_one_le
-        ((one_le_div (by positivity : 0 < 3 * r ^ 2)).2 (by nlinarith [norm_nonneg (c s - c x)]))
-    have hb_zero : ∀ s ∉ O, b s = 0 := fun s hsO => by
-      dsimp only [b]; split_ifs with hss
-      · have hgt : 2 * r < ‖c s - c x‖ := by
-          by_contra hle; push Not at hle
-          exact hsO (hK_sub_O ⟨c s, by simpa [Metric.mem_closedBall, dist_eq_norm] using hle, c.left_inv hss⟩)
-        exact Real.smoothTransition.zero_of_nonpos
-          (div_nonpos_of_nonpos_of_nonneg (by nlinarith) (by positivity))
-      · rfl
-    exact ⟨b, hb_sm, hb_bounds,
-      ⟨c.source ∩ c ⁻¹' Metric.ball (c x) r,
-       c.continuousOn.isOpen_inter_preimage c.open_source Metric.isOpen_ball,
-       ⟨hxc, Metric.mem_ball_self hr_pos⟩, hb_one⟩,
-      hb_zero⟩
-  choose b hb_sm hb_bounds hb_U hb_zero using hlocal
-  choose U hU_open hxU hU_one using hb_U
-  obtain ⟨F, hF_cov⟩ := hA.elim_nhds_subcover' (fun x hx => U x hx)
-    (fun x hx => (hU_open x hx).mem_nhds (hxU x hx))
-  let φ : S → ℝ := fun s => Real.smoothTransition (∑ p ∈ F, b p.1 p.2 s)
-  have hsum_sm : ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ (fun s => ∑ p ∈ F, b p.1 p.2 s) :=
-    fun s => ContMDiffAt.sum fun p _ => hb_sm p.1 p.2 s
-  refine ⟨φ, (Real.smoothTransition.contDiff.contMDiff.comp hsum_sm),
-    fun s => ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩,
-    fun s hs => ?_, fun s hsO => ?_⟩
-  · obtain ⟨p, hpF, hsp⟩ := mem_iUnion₂.1 (hF_cov hs)
-    have hge : 1 ≤ ∑ q ∈ F, b q.1 q.2 s := by
-      calc (1 : ℝ) = b p.1 p.2 s := (hU_one p.1 p.2 s hsp).symm
-        _ ≤ ∑ q ∈ F, b q.1 q.2 s :=
-          Finset.single_le_sum (fun q _ => (hb_bounds q.1 q.2 s).1) hpF
-    exact Real.smoothTransition.one_of_one_le hge
-  · have hzero : ∑ q ∈ F, b q.1 q.2 s = 0 :=
-      Finset.sum_eq_zero fun q _ => hb_zero q.1 q.2 s hsO
-    change Real.smoothTransition (∑ q ∈ F, b q.1 q.2 s) = 0
-    rw [hzero]
-    exact Real.smoothTransition.zero_of_nonpos le_rfl
-
-omit [SecondCountableTopology S] [Nonempty S] in
 /-- A smooth nonnegative proper exhaustion function adapted to `K`. -/
 private theorem exists_smooth_exhaustion_fn (K : CompactExhaustion S) :
     ∃ f : S → ℝ, ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ f ∧ (∀ s, 0 ≤ f s) ∧
       ∀ n : ℕ, ∀ s, f s < (n : ℝ) + 1 → s ∈ K (n + 1) := by
-  have hφ (n : ℕ) :=
-    exists_smooth_cutoff_between (K.isCompact n) isOpen_interior (K.subset_interior_succ n)
-  choose φ hφ_sm hφ_bd hφ_one hφ_zero using hφ
+  let : SigmaCompactSpace S := ⟨⟨K, K.isCompact, K.iUnion_eq⟩⟩
+  have hφ (n : ℕ) : ∃ φ : C^∞⟮I₃, S; 𝓘(ℝ), ℝ⟯,
+      EqOn φ 0 (interior (K (n + 1)))ᶜ ∧ EqOn φ 1 (K n) ∧ ∀ s, φ s ∈ Icc 0 1 :=
+    exists_contMDiffMap_zero_one_of_isClosed I₃ isOpen_interior.isClosed_compl
+      (K.isCompact n).isClosed (disjoint_compl_left.mono_right (K.subset_interior_succ n))
+  choose φ hφ_zero hφ_one hφ_bd using hφ
+  have hφ_sm (n : ℕ) : ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ (φ n) := (φ n).contMDiff
   let f : S → ℝ := fun s => ∑' n : ℕ, (1 - φ n s)
   have hlocal_eq (m : ℕ) {s : S} (hs : s ∈ interior (K m)) :
       f s = ∑ n ∈ Finset.range m, (1 - φ n s) := by
     refine tsum_eq_sum fun n hn => ?_
     have hmn : m ≤ n := not_lt.1 (by simpa [Finset.mem_range] using hn)
     have hsm : s ∈ K n := K.subset hmn (interior_subset hs)
-    rw [hφ_one n s hsm, sub_self]
+    simp [hφ_one n hsm]
   have hsm : ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ f := fun s => by
     obtain ⟨m, hm⟩ := mem_iUnion.1 (K.iUnion_eq ▸ mem_univ s)
     have hs_int : s ∈ interior (K (m + 1)) := K.subset_interior_succ m hm
@@ -387,7 +261,7 @@ private theorem exists_smooth_exhaustion_fn (K : CompactExhaustion S) :
           have hk_le : k + 1 ≤ n + 1 := Finset.mem_range.1 hk_mem
           have hnot_int : s ∉ interior (K (k + 1)) := fun h =>
             hnot (K.subset hk_le (interior_subset h))
-          rw [hφ_zero k s hnot_int, sub_zero]
+          simp [hφ_zero k hnot_int]
         rw [Finset.sum_congr rfl hk]
         simp
       rw [← h1]
@@ -558,7 +432,6 @@ private theorem sliceQuad_in_patch {a : VacuumInitialData Vec3 S} (A : WholeSlic
   have hcs : z.2 ∈ (A.P i).c.source := by
     have h1 := hz.1; rw [productChart_source] at h1; exact h1
   have hC := productChart_mem_maximalAtlas (A.P i).c (A.P i).atlas_mem
-  have hL : ContinuousLinearMap.inr ℝ ℝ Vec3 = (ContinuousLinearMap.inr ℝ ℝ Vec3) := rfl
   let L : Vec3 →L[ℝ] Vec4 := splitChart.symm.toContinuousLinearMap.comp (ContinuousLinearMap.inr ℝ ℝ Vec3)
   have hcomp : (productChart (A.P i).c : ℝ × S → Vec4) ∘ Prod.mk z.1 =
       (fun y : Vec3 => splitChart.symm (z.1, y)) ∘ (A.P i).c := rfl
@@ -864,37 +737,6 @@ private theorem exists_riemannian_lower_bound (g : PseudoRiemannianMetric I₃ S
     have hm : gC p_min ≤ gC (c s, u) := hmin ⟨hcs, hu⟩
     exact mul_le_mul_of_nonneg_left hm (sq_nonneg ‖w‖)
 
-/-- Integrate `‖deriv cs_fn‖ ≤ M * deriv t_fn` on a compact interval `[a, b]`. -/
-private theorem chart_lip_of_deriv_bd {a b M : ℝ} (hab : a ≤ b)
-    {cs_fn : ℝ → Vec3} {t_fn : ℝ → ℝ}
-    (hcs_sm : ∀ w ∈ Icc a b, ContDiffAt ℝ ∞ cs_fn w)
-    (ht_sm : ∀ w ∈ Icc a b, ContDiffAt ℝ ∞ t_fn w)
-    (hbd : ∀ w ∈ Icc a b, ‖deriv cs_fn w‖ ≤ M * deriv t_fn w) :
-    ‖cs_fn b - cs_fn a‖ ≤ M * (t_fn b - t_fn a) := by
-  have hcs_d_cont : ContinuousOn (deriv cs_fn) (Icc a b) :=
-    continuousOn_iff_continuous_domRestrict.2 (continuous_iff_continuousAt.2 fun ⟨w, hw⟩ =>
-      ((((hcs_sm w hw).fderiv_right (m := 0) (by simp)).continuousAt.clm_apply
-        continuousAt_const).comp continuous_subtype_val.continuousAt))
-  have ht_d_cont : ContinuousOn (deriv t_fn) (Icc a b) :=
-    continuousOn_iff_continuous_domRestrict.2 (continuous_iff_continuousAt.2 fun ⟨w, hw⟩ =>
-      ((((ht_sm w hw).fderiv_right (m := 0) (by simp)).continuousAt.clm_apply
-        continuousAt_const).comp continuous_subtype_val.continuousAt))
-  have h1 : cs_fn b - cs_fn a = ∫ w in a..b, deriv cs_fn w :=
-    (intervalIntegral.integral_deriv_eq_sub
-      (fun w hw => (hcs_sm w (by rwa [uIcc_of_le hab] at hw)).differentiableAt (by simp))
-      (hcs_d_cont.mono (by rw [uIcc_of_le hab])).intervalIntegrable).symm
-  have h2 : M * (t_fn b - t_fn a) = ∫ w in a..b, M * deriv t_fn w := by
-    rw [intervalIntegral.integral_const_mul]; congr 1
-    exact (intervalIntegral.integral_deriv_eq_sub
-      (fun w hw => (ht_sm w (by rwa [uIcc_of_le hab] at hw)).differentiableAt (by simp))
-      (ht_d_cont.mono (by rw [uIcc_of_le hab])).intervalIntegrable).symm
-  rw [h1, h2]
-  refine (intervalIntegral.norm_integral_le_integral_norm hab).trans ?_
-  exact intervalIntegral.integral_mono_on hab
-    (hcs_d_cont.norm.mono (by rw [uIcc_of_le hab])).intervalIntegrable
-    ((continuousOn_const.mul ht_d_cont).mono (by rw [uIcc_of_le hab])).intervalIntegrable
-    hbd
-
 end SlabConstruction
 
 /-- First projection `ℝ × S → ℝ` is smooth with respect to the `Vec4` product atlas. -/
@@ -942,23 +784,18 @@ private theorem slab_no_neg_inext.{uS}
     (hh_sm : ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ h) (hh_pos : ∀ s, 0 < h s)
     (hh_prop : ∀ η, 0 < η → ∃ N, ∀ s, η ≤ h s → s ∈ K N)
     (hN_iff : ∀ z : ℝ × S, z ∈ A'.N ↔ |z.1| < h z.2)
-    {J : Set ℝ} (hJ_open : IsOpen J) (hJ_ord : OrdConnected J)
-    {γ : ℝ → A'.N} (hγ_sm : ContMDiffOn 𝓘(ℝ, ℝ) I₄ ∞ γ J)
+    {J : Set ℝ} {γ : ℝ → A'.N}
+    (hJ_open : IsOpen J) (hJ_ord : J.OrdConnected) (hγ_sm : ContMDiffOn 𝓘(ℝ, ℝ) I₄ ∞ γ J)
     (hfree : EndpointFreeOn γ J univ)
+    (hstrong : A'.timeOrientation.StronglyCausal)
+    (hmono_causal : ∀ {u₁ u₂ : J}, u₁ ≤ u₂ → A'.timeOrientation.Causal (γ u₁.1) (γ u₂.1))
     {u₀ : ℝ} (hu₀ : u₀ ∈ J)
     (hno : ∀ r ∈ J, (γ r).val.1 ≠ 0)
     (hneg : (γ u₀).val.1 < 0)
     (hmono_all : ∀ {u₁ u₂ : ℝ}, u₁ ∈ J → u₂ ∈ J → u₁ < u₂ →
       (γ u₁).val.1 < (γ u₂).val.1 ∧
       (γ u₁).val.1 + h (γ u₁).val.2 < (γ u₂).val.1 + h (γ u₂).val.2 ∧
-      h (γ u₂).val.2 - (γ u₂).val.1 < h (γ u₁).val.2 - (γ u₁).val.1)
-    (hlip_in : ∀ (c : OpenPartialHomeomorph S Vec3), c ∈ IsManifold.maximalAtlas I₃ ∞ S →
-      ∀ {c₀ : ℝ}, 0 < c₀ → ∀ {r : ℝ} {x₀ : Vec3},
-      (∀ s ∈ c.source, c s ∈ Metric.closedBall x₀ r → ∀ v : TangentSpace I₃ s,
-        c₀ * ‖id (α := Vec3) (mfderiv I₃ I₃ c s v)‖ ^ 2 ≤ a.metric.form s v v) →
-      ∀ {p q : ℝ}, p ∈ J → q ∈ J → p ≤ q →
-      (∀ w ∈ Icc p q, (γ w).val.2 ∈ c.source ∧ c (γ w).val.2 ∈ Metric.ball x₀ r) →
-      ‖c (γ q).val.2 - c (γ p).val.2‖ ≤ (2 / Real.sqrt c₀) * ((γ q).val.1 - (γ p).val.1)) :
+      h (γ u₂).val.2 - (γ u₂).val.1 < h (γ u₁).val.2 - (γ u₁).val.1) :
     False := by
   let U : TopologicalSpace.Opens (ℝ × S) := A'.N
   have hmem_U (p : U) : |p.val.1| < h p.val.2 := (hN_iff p.val).1 p.property
@@ -1015,149 +852,18 @@ private theorem slab_no_neg_inext.{uS}
   have : NeBot (atTop : Filter J) := inferInstance
   obtain ⟨z₀, hz₀_B₀, hz₀_cl⟩ := hB₀_cpt.exists_clusterPt (show Filter.map (fun u : J => (γ u.1).val) atTop ≤ 𝓟 B₀ from
     Filter.le_principal_iff.2 hmem_B₀)
-  let c := chartAt Vec3 z₀.2
-  have hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S := IsManifold.chart_mem_maximalAtlas z₀.2
-  have hzc : z₀.2 ∈ c.source := mem_chart_source Vec3 z₀.2
-  obtain ⟨R, hR_pos, hR_sub⟩ := Metric.isOpen_iff.1 c.open_target (c z₀.2) (c.map_source hzc)
-  let r : ℝ := R / 2
-  have hr_pos : 0 < r := half_pos hR_pos
-  have hcb : Metric.closedBall (c z₀.2) r ⊆ c.target := fun y hy =>
-    hR_sub (by rw [Metric.mem_closedBall] at hy; rw [Metric.mem_ball]; dsimp only [r] at hy; linarith)
-  obtain ⟨c₀, hc₀_pos, hc₀_bd⟩ := exists_riemannian_lower_bound a.metric a.positive c hc hr_pos hcb
-  let M : ℝ := 2 / Real.sqrt c₀
-  have hM_pos : 0 < M := by positivity
-  let δ : ℝ := r / (4 * M)
-  have hδ_pos : 0 < δ := by positivity
-  let Wz : Set (ℝ × S) := {z | t_lim - δ < z.1 ∧ z.2 ∈ c.source ∧ c z.2 ∈ Metric.ball (c z₀.2) (r / 2)}
-  have hWz_open : IsOpen Wz :=
-    (isOpen_lt continuous_const continuous_fst).inter
-      ((c.continuousOn.isOpen_inter_preimage c.open_source Metric.isOpen_ball).preimage continuous_snd)
-  have hz₀_t' : z₀.1 = t_lim := by
-    have hcl1 : ClusterPt z₀.1 (Filter.map (fun u : J => t_fn u.1) atTop) :=
-      hz₀_cl.map continuous_fst.continuousAt tendsto_id
-    by_contra hne
-    obtain ⟨U₁, U₂, oU₁, oU₂, h1, h2, hdisj⟩ := t2_separation hne
-    obtain ⟨x, hx1, hx2⟩ :=
-      ((clusterPt_iff_frequently.1 hcl1 U₁ (oU₁.mem_nhds h1)).and_eventually
-        (ht_tend.eventually (oU₂.mem_nhds h2))).exists
-    exact Set.disjoint_left.1 hdisj hx1 hx2
-  have hz₀_Wz : z₀ ∈ Wz := ⟨by linarith, hzc, Metric.mem_ball_self (half_pos hr_pos)⟩
-  have hfreq : ∃ᶠ u : J in atTop, (γ u.1).val ∈ Wz :=
-    (clusterPt_iff_frequently.1 hz₀_cl) Wz (hWz_open.mem_nhds hz₀_Wz)
-  obtain ⟨u₁, hu₁⟩ := hfreq.exists
-  have hstay (u : J) (hu : u₁.1 ≤ u.1) :
-      (∀ w ∈ Icc u₁.1 u.1, s_fn w ∈ c.source ∧ c (s_fn w) ∈ Metric.ball (c z₀.2) r) ∧
-      ‖c (s_fn u.1) - c (s_fn u₁.1)‖ ≤ M * (t_fn u.1 - t_fn u₁.1) := by
-    by_cases heq : u₁.1 = u.1
-    · rw [← heq]; exact ⟨fun w hw => by
-        have : w = u₁.1 := le_antisymm hw.2 hw.1; rw [this]
-        exact ⟨hu₁.2.1, Metric.ball_subset_ball (half_lt_self hr_pos).le hu₁.2.2⟩, by simp⟩
-    let cs_fn : ℝ → Vec3 := fun v => c (s_fn v)
-    have hok : ∀ v ∈ Icc u₁.1 u.1, s_fn v ∈ c.source ∧ c (s_fn v) ∈ Metric.ball (c z₀.2) r := by
-      by_contra hno; push Not at hno
-      obtain ⟨v₀, hv₀, hv₀_b⟩ := hno
-      let bad : Set ℝ := {v ∈ Icc u₁.1 u.1 | ¬ (s_fn v ∈ c.source ∧ c (s_fn v) ∈ Metric.ball (c z₀.2) r)}
-      have hbad_cpt : IsCompact bad := by
-        have hcont_s : ContinuousOn s_fn (Icc u₁.1 u.1) :=
-          fun v hv => (contMDiffAt_prod_snd.comp v (contMDiff_subtype_val.contMDiffAt.comp v
-            (hγ_sm.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out u₁.2 u.2 hv))))).continuousAt.continuousWithinAt
-        have hopen_good := c.continuousOn.isOpen_inter_preimage c.open_source (Metric.isOpen_ball (x := c z₀.2) (ε := r))
-        have hcl : IsClosed bad :=
-          hcont_s.preimage_isClosed_of_isClosed isClosed_Icc (isClosed_compl_iff.2 hopen_good)
-        exact isCompact_Icc.of_isClosed_subset hcl (fun _ h => h.1)
-      obtain ⟨v₁, hv₁, hmin⟩ := hbad_cpt.exists_isMinOn ⟨v₀, hv₀, fun ⟨h1, h2⟩ => hv₀_b h1 h2⟩ continuous_id.continuousOn
-      have hv₁_gt : u₁.1 < v₁ := by
-        refine lt_of_le_of_ne hv₁.1.1 fun heq1 => hv₁.2 ?_
-        rw [← heq1]
-        exact ⟨hu₁.2.1, Metric.ball_subset_ball (half_lt_self hr_pos).le hu₁.2.2⟩
-      have hsub_ok : ∀ v ∈ Ico u₁.1 v₁, s_fn v ∈ c.source ∧ c (s_fn v) ∈ Metric.ball (c z₀.2) r := by
-        intro v hv; by_contra hno'
-        exact not_le_of_gt hv.2 (hmin ⟨⟨hv.1, hv.2.le.trans hv₁.1.2⟩, hno'⟩)
-      have hK_cpt : IsCompact (c.symm '' Metric.closedBall (c z₀.2) r) :=
-        (isCompact_closedBall _ _).image_of_continuousOn (c.continuousOn_symm.mono fun _ hy => hcb hy)
-      have hlim_s : Tendsto s_fn (𝓝[<] v₁) (𝓝 (s_fn v₁)) :=
-        (contMDiffAt_prod_snd.comp v₁ (contMDiff_subtype_val.contMDiffAt.comp v₁
-          (hγ_sm.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out u₁.2 u.2 hv₁.1))))).continuousAt.continuousWithinAt
-      have hv₁_src : s_fn v₁ ∈ c.source := by
-        obtain ⟨y₁, hy₁, hy₁_eq⟩ := hK_cpt.isClosed.mem_of_tendsto hlim_s
-          (Filter.mem_of_superset (Ioo_mem_nhdsLT hv₁_gt) fun v hv =>
-            ⟨cs_fn v, Metric.ball_subset_closedBall (hsub_ok v ⟨hv.1.le, hv.2⟩).2, c.left_inv (hsub_ok v ⟨hv.1.le, hv.2⟩).1⟩)
-        exact hy₁_eq ▸ c.map_target (hcb hy₁)
-      have hlim_t : Tendsto t_fn (𝓝[<] v₁) (𝓝 (t_fn v₁)) :=
-        (contMDiffAt_prod_fst.comp v₁ (contMDiff_subtype_val.contMDiffAt.comp v₁
-          (hγ_sm.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out u₁.2 u.2 hv₁.1))))).continuousAt.continuousWithinAt
-      have hv₁_lip : ‖cs_fn v₁ - cs_fn u₁.1‖ ≤ M * (t_fn v₁ - t_fn u₁.1) :=
-        le_of_tendsto_of_tendsto
-          ((((c.continuousOn.continuousAt (c.open_source.mem_nhds hv₁_src)).tendsto.comp hlim_s).sub tendsto_const_nhds).norm)
-          ((hlim_t.sub tendsto_const_nhds).const_mul M)
-          (Filter.mem_of_superset (Ioo_mem_nhdsLT hv₁_gt) fun v hv =>
-            hlip_in c hc hc₀_pos hc₀_bd u₁.2 (hJ_ord.out u₁.2 u.2 ⟨hv.1.le, hv.2.le.trans hv₁.1.2⟩) hv.1.le
-              (fun w hw => hsub_ok w ⟨hw.1, lt_of_le_of_lt hw.2 hv.2⟩))
-      have ht_le_lim : t_fn v₁ ≤ t_lim := by
-        by_cases hge : u₀ ≤ v₁
-        · exact le_csSup ht_bdd ⟨v₁, ⟨hJ_ord.out u₁.2 u.2 hv₁.1, hge⟩, rfl⟩
-        · push Not at hge
-          exact (hmono_all (hJ_ord.out u₁.2 u.2 hv₁.1) hu₀ hge).1.le.trans (le_csSup ht_bdd ⟨u₀, ⟨hu₀, le_rfl⟩, rfl⟩)
-      have hdt : t_fn v₁ - t_fn u₁.1 < δ := by linarith [hu₁.1, ht_le_lim]
-      have hv₁_ball : c (s_fn v₁) ∈ Metric.ball (c z₀.2) r := by
-        rw [Metric.mem_ball, dist_eq_norm]
-        have htri := norm_sub_le_norm_sub_add_norm_sub (cs_fn v₁) (cs_fn u₁.1) (c z₀.2)
-        have hu₁_d : ‖cs_fn u₁.1 - c z₀.2‖ < r / 2 := by simpa [Metric.mem_ball, dist_eq_norm] using hu₁.2.2
-        have hMd : M * δ = r / 4 := by dsimp only [δ]; have hMn : M ≠ 0 := hM_pos.ne'; field_simp
-        nlinarith [htri, hv₁_lip, hu₁_d, hdt, hMd]
-      exact hv₁.2 ⟨hv₁_src, hv₁_ball⟩
-    exact ⟨hok, hlip_in c hc hc₀_pos hc₀_bd u₁.2 u.2 hu hok⟩
-  -- By completeness of `Vec3`, `c (s_fn u)` converges as `u → atTop`, giving a limit of `γ` in `U`.
-  have hcauchy_cs : Cauchy (Filter.map (fun u : J => c (s_fn u.1)) atTop) := by
-    rw [Metric.cauchy_iff]
-    refine ⟨Filter.map_neBot, fun ε' hε' => ?_⟩
-    obtain ⟨u₂, hu₂⟩ := ((tendsto_order.1 ht_tend).1 (t_lim - ε' / (2 * M)) (by linarith [div_pos hε' (by positivity : 0 < 2 * M)])).exists
-    have hmaxJ : max u₁.1 u₂.1 ∈ J := by rcases le_total u₁.1 u₂.1 with h | h <;> simp [h, u₁.2, u₂.2]
-    refine ⟨(fun u : J => c (s_fn u.1)) '' {u : J | max u₁.1 u₂.1 ≤ u.1},
-      Filter.image_mem_map (Filter.eventually_ge_atTop (⟨max u₁.1 u₂.1, hmaxJ⟩ : J)), ?_⟩
-    rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
-    have hvw_le (p q : J) (hp : max u₁.1 u₂.1 ≤ p.1) (hq : p.1 ≤ q.1) :
-        dist (c (s_fn p.1)) (c (s_fn q.1)) < ε' := by
-      rw [dist_comm, dist_eq_norm]
-      have hok_q := (hstay q ((le_max_left _ _).trans (hp.trans hq))).1
-      have hlip : ‖c (s_fn q.1) - c (s_fn p.1)‖ ≤ M * (t_fn q.1 - t_fn p.1) :=
-        hlip_in c hc hc₀_pos hc₀_bd p.2 q.2 hq
-          (fun r hr => hok_q r ⟨((le_max_left _ _).trans hp).trans hr.1, hr.2⟩)
-      have hp_t : t_lim - ε' / (2 * M) < t_fn p.1 := by
-        rcases eq_or_lt_of_le ((le_max_right _ _).trans hp) with heq | hlt
-        · simpa [heq] using hu₂
-        · exact hu₂.trans (hmono_all u₂.2 p.2 hlt).1
-      have hq_t : t_fn q.1 ≤ t_lim := by
-        by_cases hge : u₀ ≤ q.1
-        · exact le_csSup ht_bdd ⟨q.1, ⟨q.2, hge⟩, rfl⟩
-        · push Not at hge
-          exact (hmono_all q.2 hu₀ hge).1.le.trans (le_csSup ht_bdd ⟨u₀, ⟨hu₀, le_rfl⟩, rfl⟩)
-      have hMε : M * (ε' / (2 * M)) = ε' / 2 := by have hMn : M ≠ 0 := hM_pos.ne'; field_simp
-      nlinarith [hlip, hp_t, hq_t, hMε]
-    rcases le_total v.1 w.1 with hle | hle
-    · exact hvw_le v w hv hle
-    · rw [dist_comm]; exact hvw_le w v hw hle
-  obtain ⟨y₀, hy₀⟩ := cauchy_iff_exists_le_nhds.1 hcauchy_cs
-  have hy₀_eq : y₀ = c z₀.2 := by
-    have hcl_y : ClusterPt (c z₀.2) (Filter.map (fun u : J => c (s_fn u.1)) atTop) := by
-      have := hz₀_cl.map (c.continuousOn.continuousAt (c.open_source.mem_nhds hzc) |>.comp continuous_snd.continuousAt) Filter.tendsto_map
-      simpa [Filter.map_map, Function.comp_def, s_fn] using this
-    by_contra hne
-    obtain ⟨U₁, U₂, oU₁, oU₂, h1, h2, hdisj⟩ := t2_separation hne
-    obtain ⟨x, hx1, hx2⟩ :=
-      ((clusterPt_iff_frequently.1 hcl_y U₂ (oU₂.mem_nhds h2)).and_eventually
-        (show ∀ᶠ x in Filter.map (fun u : J => c (s_fn u.1)) atTop, x ∈ U₁ from
-          hy₀ (oU₁.mem_nhds h1))).exists
-    exact Set.disjoint_left.1 hdisj hx2 hx1
-  have hlim_γ : Tendsto (fun u : J => γ u.1) atTop (𝓝 ⟨z₀, hB₀_sub hz₀_B₀⟩) := by
-    rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
-    refine Tendsto.prodMk_nhds (hz₀_t'.symm ▸ ht_tend) ?_
-    have hcs_tend : Tendsto (fun u : J => c (s_fn u.1)) atTop (𝓝 (c z₀.2)) := hy₀_eq ▸ hy₀
-    have hsym := (c.continuousOn_symm.continuousAt (c.open_target.mem_nhds (c.map_source hzc))).tendsto.comp hcs_tend
-    rw [c.left_inv hzc] at hsym
-    exact hsym.congr' (Filter.mem_of_superset (Filter.eventually_ge_atTop u₁) fun u hu =>
-      c.left_inv ((hstay u hu).1 u.1 ⟨hu, le_rfl⟩).1)
-  exact (hfree ⟨z₀, hB₀_sub hz₀_B₀⟩ (mem_univ _)).2 hlim_γ
+  have hcl : MapClusterPt ⟨z₀, hB₀_sub hz₀_B₀⟩ atTop (fun u : J => γ u.1) := by
+    rw [mapClusterPt_iff_frequently]
+    intro W hW
+    obtain ⟨W₀, hW₀_sub, oW₀, hzW₀⟩ := mem_nhds_iff.1 hW
+    obtain ⟨O, oO, hO_eq⟩ := isOpen_induced_iff.1 oW₀
+    have hzO : z₀ ∈ O := by
+      have : (⟨z₀, hB₀_sub hz₀_B₀⟩ : A'.N) ∈ Subtype.val ⁻¹' O := hO_eq.symm ▸ hzW₀
+      exact this
+    exact (Filter.frequently_map.1 (clusterPt_iff_frequently.1 hz₀_cl O (oO.mem_nhds hzO))).mono fun u hu =>
+      hW₀_sub (by rw [← hO_eq]; exact hu)
+  exact (hfree ⟨z₀, hB₀_sub hz₀_B₀⟩ (mem_univ _)).2
+    (GeodesicExponential.stronglyCausal_future_cluster_endpoint hstrong hmono_causal hcl)
 
 /-- An inextendible future timelike curve in a spacelike-boundary slab cannot stay strictly in `{t > 0}`. -/
 private theorem slab_no_pos_inext.{uS}
@@ -1168,23 +874,18 @@ private theorem slab_no_pos_inext.{uS}
     (hh_sm : ContMDiff I₃ 𝓘(ℝ, ℝ) ∞ h) (hh_pos : ∀ s, 0 < h s)
     (hh_prop : ∀ η, 0 < η → ∃ N, ∀ s, η ≤ h s → s ∈ K N)
     (hN_iff : ∀ z : ℝ × S, z ∈ A'.N ↔ |z.1| < h z.2)
-    {J : Set ℝ} (hJ_open : IsOpen J) (hJ_ord : OrdConnected J)
-    {γ : ℝ → A'.N} (hγ_sm : ContMDiffOn 𝓘(ℝ, ℝ) I₄ ∞ γ J)
+    {J : Set ℝ} {γ : ℝ → A'.N}
+    (hJ_open : IsOpen J) (hJ_ord : J.OrdConnected) (hγ_sm : ContMDiffOn 𝓘(ℝ, ℝ) I₄ ∞ γ J)
     (hfree : EndpointFreeOn γ J univ)
+    (hstrong : A'.timeOrientation.StronglyCausal)
+    (hmono_causal : ∀ {u₁ u₂ : J}, u₁ ≤ u₂ → A'.timeOrientation.Causal (γ u₁.1) (γ u₂.1))
     {u₀ : ℝ} (hu₀ : u₀ ∈ J)
     (hno : ∀ r ∈ J, (γ r).val.1 ≠ 0)
     (hpos : 0 < (γ u₀).val.1)
     (hmono_all : ∀ {u₁ u₂ : ℝ}, u₁ ∈ J → u₂ ∈ J → u₁ < u₂ →
       (γ u₁).val.1 < (γ u₂).val.1 ∧
       (γ u₁).val.1 + h (γ u₁).val.2 < (γ u₂).val.1 + h (γ u₂).val.2 ∧
-      h (γ u₂).val.2 - (γ u₂).val.1 < h (γ u₁).val.2 - (γ u₁).val.1)
-    (hlip_in : ∀ (c : OpenPartialHomeomorph S Vec3), c ∈ IsManifold.maximalAtlas I₃ ∞ S →
-      ∀ {c₀ : ℝ}, 0 < c₀ → ∀ {r : ℝ} {x₀ : Vec3},
-      (∀ s ∈ c.source, c s ∈ Metric.closedBall x₀ r → ∀ v : TangentSpace I₃ s,
-        c₀ * ‖id (α := Vec3) (mfderiv I₃ I₃ c s v)‖ ^ 2 ≤ a.metric.form s v v) →
-      ∀ {p q : ℝ}, p ∈ J → q ∈ J → p ≤ q →
-      (∀ w ∈ Icc p q, (γ w).val.2 ∈ c.source ∧ c (γ w).val.2 ∈ Metric.ball x₀ r) →
-      ‖c (γ q).val.2 - c (γ p).val.2‖ ≤ (2 / Real.sqrt c₀) * ((γ q).val.1 - (γ p).val.1)) :
+      h (γ u₂).val.2 - (γ u₂).val.1 < h (γ u₁).val.2 - (γ u₁).val.1) :
     False := by
   let U : TopologicalSpace.Opens (ℝ × S) := A'.N
   have hmem_U (p : U) : |p.val.1| < h p.val.2 := (hN_iff p.val).1 p.property
@@ -1240,148 +941,18 @@ private theorem slab_no_pos_inext.{uS}
   have : NeBot (atBot : Filter J) := inferInstance
   obtain ⟨z₀, hz₀_B₀, hz₀_cl⟩ := hB₀_cpt.exists_clusterPt (show Filter.map (fun u : J => (γ u.1).val) atBot ≤ 𝓟 B₀ from
     Filter.le_principal_iff.2 hmem_B₀)
-  let c := chartAt Vec3 z₀.2
-  have hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S := IsManifold.chart_mem_maximalAtlas z₀.2
-  have hzc : z₀.2 ∈ c.source := mem_chart_source Vec3 z₀.2
-  obtain ⟨R, hR_pos, hR_sub⟩ := Metric.isOpen_iff.1 c.open_target (c z₀.2) (c.map_source hzc)
-  let r : ℝ := R / 2
-  have hr_pos : 0 < r := half_pos hR_pos
-  have hcb : Metric.closedBall (c z₀.2) r ⊆ c.target := fun y hy =>
-    hR_sub (by rw [Metric.mem_closedBall] at hy; rw [Metric.mem_ball]; dsimp only [r] at hy; linarith)
-  obtain ⟨c₀, hc₀_pos, hc₀_bd⟩ := exists_riemannian_lower_bound a.metric a.positive c hc hr_pos hcb
-  let M : ℝ := 2 / Real.sqrt c₀
-  have hM_pos : 0 < M := by positivity
-  let δ : ℝ := r / (4 * M)
-  have hδ_pos : 0 < δ := by positivity
-  let Wz : Set (ℝ × S) := {z | z.1 < t_lim + δ ∧ z.2 ∈ c.source ∧ c z.2 ∈ Metric.ball (c z₀.2) (r / 2)}
-  have hWz_open : IsOpen Wz :=
-    (isOpen_lt continuous_fst continuous_const).inter
-      ((c.continuousOn.isOpen_inter_preimage c.open_source Metric.isOpen_ball).preimage continuous_snd)
-  have hz₀_t' : z₀.1 = t_lim := by
-    have hcl1 : ClusterPt z₀.1 (Filter.map (fun u : J => t_fn u.1) atBot) :=
-      hz₀_cl.map continuous_fst.continuousAt tendsto_id
-    by_contra hne
-    obtain ⟨U₁, U₂, oU₁, oU₂, h1, h2, hdisj⟩ := t2_separation hne
-    obtain ⟨x, hx1, hx2⟩ :=
-      ((clusterPt_iff_frequently.1 hcl1 U₁ (oU₁.mem_nhds h1)).and_eventually
-        (ht_tend.eventually (oU₂.mem_nhds h2))).exists
-    exact Set.disjoint_left.1 hdisj hx1 hx2
-  have hz₀_Wz : z₀ ∈ Wz := ⟨by linarith, hzc, Metric.mem_ball_self (half_pos hr_pos)⟩
-  have hfreq : ∃ᶠ u : J in atBot, (γ u.1).val ∈ Wz :=
-    (clusterPt_iff_frequently.1 hz₀_cl) Wz (hWz_open.mem_nhds hz₀_Wz)
-  obtain ⟨u₁, hu₁⟩ := hfreq.exists
-  have hstay (u : J) (hu : u.1 ≤ u₁.1) :
-      (∀ w ∈ Icc u.1 u₁.1, s_fn w ∈ c.source ∧ c (s_fn w) ∈ Metric.ball (c z₀.2) r) ∧
-      ‖c (s_fn u₁.1) - c (s_fn u.1)‖ ≤ M * (t_fn u₁.1 - t_fn u.1) := by
-    by_cases heq : u.1 = u₁.1
-    · rw [heq]; exact ⟨fun w hw => by
-        have : w = u₁.1 := le_antisymm hw.2 hw.1; rw [this]
-        exact ⟨hu₁.2.1, Metric.ball_subset_ball (half_lt_self hr_pos).le hu₁.2.2⟩, by simp⟩
-    let cs_fn : ℝ → Vec3 := fun v => c (s_fn v)
-    have hok : ∀ v ∈ Icc u.1 u₁.1, s_fn v ∈ c.source ∧ c (s_fn v) ∈ Metric.ball (c z₀.2) r := by
-      by_contra hno; push Not at hno
-      obtain ⟨v₀, hv₀, hv₀_b⟩ := hno
-      let bad : Set ℝ := {v ∈ Icc u.1 u₁.1 | ¬ (s_fn v ∈ c.source ∧ c (s_fn v) ∈ Metric.ball (c z₀.2) r)}
-      have hbad_cpt : IsCompact bad := by
-        have hcont_s : ContinuousOn s_fn (Icc u.1 u₁.1) :=
-          fun v hv => (contMDiffAt_prod_snd.comp v (contMDiff_subtype_val.contMDiffAt.comp v
-            (hγ_sm.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out u.2 u₁.2 hv))))).continuousAt.continuousWithinAt
-        have hopen_good := c.continuousOn.isOpen_inter_preimage c.open_source (Metric.isOpen_ball (x := c z₀.2) (ε := r))
-        have hcl : IsClosed bad :=
-          hcont_s.preimage_isClosed_of_isClosed isClosed_Icc (isClosed_compl_iff.2 hopen_good)
-        exact isCompact_Icc.of_isClosed_subset hcl (fun _ h => h.1)
-      obtain ⟨v₁, hv₁, hmax⟩ := hbad_cpt.exists_isMaxOn ⟨v₀, hv₀, fun ⟨h1, h2⟩ => hv₀_b h1 h2⟩ continuous_id.continuousOn
-      have hv₁_lt : v₁ < u₁.1 :=
-        lt_of_le_of_ne hv₁.1.2 fun heq1 => hv₁.2 (by
-          rw [heq1]; exact ⟨hu₁.2.1, Metric.ball_subset_ball (half_lt_self hr_pos).le hu₁.2.2⟩)
-      have hsub_ok : ∀ v ∈ Ioc v₁ u₁.1, s_fn v ∈ c.source ∧ c (s_fn v) ∈ Metric.ball (c z₀.2) r := by
-        intro v hv; by_contra hno'
-        exact not_le_of_gt hv.1 (hmax ⟨⟨hv₁.1.1.trans hv.1.le, hv.2⟩, hno'⟩)
-      have hK_cpt : IsCompact (c.symm '' Metric.closedBall (c z₀.2) r) :=
-        (isCompact_closedBall _ _).image_of_continuousOn (c.continuousOn_symm.mono fun _ hy => hcb hy)
-      have hlim_s : Tendsto s_fn (𝓝[>] v₁) (𝓝 (s_fn v₁)) :=
-        (contMDiffAt_prod_snd.comp v₁ (contMDiff_subtype_val.contMDiffAt.comp v₁
-          (hγ_sm.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out u.2 u₁.2 hv₁.1))))).continuousAt.continuousWithinAt
-      have hv₁_src : s_fn v₁ ∈ c.source := by
-        obtain ⟨y₁, hy₁, hy₁_eq⟩ := hK_cpt.isClosed.mem_of_tendsto hlim_s
-          (Filter.mem_of_superset (Ioo_mem_nhdsGT hv₁_lt) fun v hv =>
-            ⟨cs_fn v, Metric.ball_subset_closedBall (hsub_ok v ⟨hv.1, hv.2.le⟩).2, c.left_inv (hsub_ok v ⟨hv.1, hv.2.le⟩).1⟩)
-        exact hy₁_eq ▸ c.map_target (hcb hy₁)
-      have hlim_t : Tendsto t_fn (𝓝[>] v₁) (𝓝 (t_fn v₁)) :=
-        (contMDiffAt_prod_fst.comp v₁ (contMDiff_subtype_val.contMDiffAt.comp v₁
-          (hγ_sm.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out u.2 u₁.2 hv₁.1))))).continuousAt.continuousWithinAt
-      have hv₁_lip : ‖cs_fn u₁.1 - cs_fn v₁‖ ≤ M * (t_fn u₁.1 - t_fn v₁) :=
-        le_of_tendsto_of_tendsto
-          ((tendsto_const_nhds.sub ((c.continuousOn.continuousAt (c.open_source.mem_nhds hv₁_src)).tendsto.comp hlim_s)).norm)
-          ((tendsto_const_nhds.sub hlim_t).const_mul M)
-          (Filter.mem_of_superset (Ioo_mem_nhdsGT hv₁_lt) fun v hv =>
-            hlip_in c hc hc₀_pos hc₀_bd (hJ_ord.out u.2 u₁.2 ⟨hv₁.1.1.trans hv.1.le, hv.2.le⟩) u₁.2 hv.2.le
-              (fun w hw => hsub_ok w ⟨lt_of_lt_of_le hv.1 hw.1, hw.2⟩))
-      have ht_ge_lim : t_lim ≤ t_fn v₁ := by
-        by_cases hle : v₁ ≤ u₀
-        · exact csInf_le ht_bdd ⟨v₁, ⟨hJ_ord.out u.2 u₁.2 hv₁.1, hle⟩, rfl⟩
-        · push Not at hle
-          exact (csInf_le ht_bdd ⟨u₀, ⟨hu₀, le_rfl⟩, rfl⟩).trans (hmono_all hu₀ (hJ_ord.out u.2 u₁.2 hv₁.1) hle).1.le
-      have hdt : t_fn u₁.1 - t_fn v₁ < δ := by linarith [hu₁.1, ht_ge_lim]
-      have hv₁_ball : c (s_fn v₁) ∈ Metric.ball (c z₀.2) r := by
-        rw [Metric.mem_ball, dist_eq_norm]
-        have htri := norm_sub_le_norm_sub_add_norm_sub (cs_fn v₁) (cs_fn u₁.1) (c z₀.2)
-        rw [norm_sub_rev (cs_fn v₁) (cs_fn u₁.1)] at htri
-        have hu₁_d : ‖cs_fn u₁.1 - c z₀.2‖ < r / 2 := by simpa [Metric.mem_ball, dist_eq_norm] using hu₁.2.2
-        have hMd : M * δ = r / 4 := by dsimp only [δ]; have hMn : M ≠ 0 := hM_pos.ne'; field_simp
-        nlinarith [htri, hv₁_lip, hu₁_d, hdt, hMd]
-      exact hv₁.2 ⟨hv₁_src, hv₁_ball⟩
-    exact ⟨hok, hlip_in c hc hc₀_pos hc₀_bd u.2 u₁.2 hu hok⟩
-  have hcauchy_cs : Cauchy (Filter.map (fun u : J => c (s_fn u.1)) atBot) := by
-    rw [Metric.cauchy_iff]
-    refine ⟨Filter.map_neBot, fun ε' hε' => ?_⟩
-    obtain ⟨u₂, hu₂⟩ := ((tendsto_order.1 ht_tend).2 (t_lim + ε' / (2 * M)) (by linarith [div_pos hε' (by positivity : 0 < 2 * M)])).exists
-    have hminJ : min u₁.1 u₂.1 ∈ J := by rcases le_total u₁.1 u₂.1 with h | h <;> simp [h, u₁.2, u₂.2]
-    refine ⟨(fun u : J => c (s_fn u.1)) '' {u : J | u.1 ≤ min u₁.1 u₂.1},
-      Filter.image_mem_map (Filter.eventually_le_atBot (⟨min u₁.1 u₂.1, hminJ⟩ : J)), ?_⟩
-    rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩
-    have hvw_le (p q : J) (hq : q.1 ≤ min u₁.1 u₂.1) (hp : p.1 ≤ q.1) :
-        dist (c (s_fn p.1)) (c (s_fn q.1)) < ε' := by
-      rw [dist_comm, dist_eq_norm]
-      have hok_p := (hstay p ((hp.trans hq).trans (min_le_left _ _))).1
-      have hlip : ‖c (s_fn q.1) - c (s_fn p.1)‖ ≤ M * (t_fn q.1 - t_fn p.1) :=
-        hlip_in c hc hc₀_pos hc₀_bd p.2 q.2 hp
-          (fun r hr => hok_p r ⟨hr.1, hr.2.trans (hq.trans (min_le_left _ _))⟩)
-      have hq_t : t_fn q.1 < t_lim + ε' / (2 * M) := by
-        rcases eq_or_lt_of_le (hq.trans (min_le_right _ _)) with heq | hlt
-        · simpa [heq] using hu₂
-        · exact (hmono_all q.2 u₂.2 hlt).1.trans hu₂
-      have hp_t : t_lim ≤ t_fn p.1 := by
-        by_cases hle : p.1 ≤ u₀
-        · exact csInf_le ht_bdd ⟨p.1, ⟨p.2, hle⟩, rfl⟩
-        · push Not at hle
-          exact (csInf_le ht_bdd ⟨u₀, ⟨hu₀, le_rfl⟩, rfl⟩).trans (hmono_all hu₀ p.2 hle).1.le
-      have hMε : M * (ε' / (2 * M)) = ε' / 2 := by have hMn : M ≠ 0 := hM_pos.ne'; field_simp
-      nlinarith [hlip, hq_t, hp_t, hMε]
-    rcases le_total v.1 w.1 with hle | hle
-    · exact hvw_le v w hw hle
-    · rw [dist_comm]; exact hvw_le w v hv hle
-  obtain ⟨y₀, hy₀⟩ := cauchy_iff_exists_le_nhds.1 hcauchy_cs
-  have hy₀_eq : y₀ = c z₀.2 := by
-    have hcl_y : ClusterPt (c z₀.2) (Filter.map (fun u : J => c (s_fn u.1)) atBot) := by
-      have := hz₀_cl.map (c.continuousOn.continuousAt (c.open_source.mem_nhds hzc) |>.comp continuous_snd.continuousAt) Filter.tendsto_map
-      simpa [Filter.map_map, Function.comp_def, s_fn] using this
-    by_contra hne
-    obtain ⟨U₁, U₂, oU₁, oU₂, h1, h2, hdisj⟩ := t2_separation hne
-    obtain ⟨x, hx1, hx2⟩ :=
-      ((clusterPt_iff_frequently.1 hcl_y U₂ (oU₂.mem_nhds h2)).and_eventually
-        (show ∀ᶠ x in Filter.map (fun u : J => c (s_fn u.1)) atBot, x ∈ U₁ from
-          hy₀ (oU₁.mem_nhds h1))).exists
-    exact Set.disjoint_left.1 hdisj hx2 hx1
-  have hlim_γ : Tendsto (fun u : J => γ u.1) atBot (𝓝 ⟨z₀, hB₀_sub hz₀_B₀⟩) := by
-    rw [Topology.IsInducing.subtypeVal.tendsto_nhds_iff]
-    refine Tendsto.prodMk_nhds (hz₀_t'.symm ▸ ht_tend) ?_
-    have hcs_tend : Tendsto (fun u : J => c (s_fn u.1)) atBot (𝓝 (c z₀.2)) := hy₀_eq ▸ hy₀
-    have hsym := (c.continuousOn_symm.continuousAt (c.open_target.mem_nhds (c.map_source hzc))).tendsto.comp hcs_tend
-    rw [c.left_inv hzc] at hsym
-    exact hsym.congr' (Filter.mem_of_superset (Filter.eventually_le_atBot u₁) fun u hu =>
-      c.left_inv ((hstay u hu).1 u.1 ⟨le_rfl, hu⟩).1)
-  exact (hfree ⟨z₀, hB₀_sub hz₀_B₀⟩ (mem_univ _)).1 hlim_γ
+  have hcl : MapClusterPt ⟨z₀, hB₀_sub hz₀_B₀⟩ atBot (fun u : J => γ u.1) := by
+    rw [mapClusterPt_iff_frequently]
+    intro W hW
+    obtain ⟨W₀, hW₀_sub, oW₀, hzW₀⟩ := mem_nhds_iff.1 hW
+    obtain ⟨O, oO, hO_eq⟩ := isOpen_induced_iff.1 oW₀
+    have hzO : z₀ ∈ O := by
+      have : (⟨z₀, hB₀_sub hz₀_B₀⟩ : A'.N) ∈ Subtype.val ⁻¹' O := hO_eq.symm ▸ hzW₀
+      exact this
+    exact (Filter.frequently_map.1 (clusterPt_iff_frequently.1 hz₀_cl O (oO.mem_nhds hzO))).mono fun u hu =>
+      hW₀_sub (by rw [← hO_eq]; exact hu)
+  exact (hfree ⟨z₀, hB₀_sub hz₀_B₀⟩ (mem_univ _)).1
+    (GeodesicExponential.stronglyCausal_past_cluster_endpoint hstrong hmono_causal hcl)
 
 /-- Build a genuine globally hyperbolic vacuum development on any open slab
 `{|t| < h s}` whose boundary function satisfies the uniform gradient and spatial-metric bounds. -/
@@ -1754,14 +1325,21 @@ private theorem slab_is_ghDevelopment.{uS}
               dsimp only [M]; rw [div_mul_eq_mul_div, le_div_iff₀ (Real.sqrt_pos.2 hc₀_pos)]
               linarith
             have hlip_seg (v : ℝ) (hv : v ∈ Ico cp.start v₁) :
-                ‖cs_fn v - cs_fn cp.start‖ ≤ M * (t_fn v - t_fn cp.start) :=
-              chart_lip_of_deriv_bd hv.1
-                (fun w hw => ((contMDiffAt_of_mem_maximalAtlas hc (hsub_ok w ⟨hw.1, lt_of_le_of_lt hw.2 hv.2⟩).1).comp w
+                ‖cs_fn v - cs_fn cp.start‖ ≤ M * (t_fn v - t_fn cp.start) := by
+              have hc_d (w : ℝ) (hw : w ∈ Icc cp.start v) : DifferentiableAt ℝ cs_fn w :=
+                ((contMDiffAt_of_mem_maximalAtlas hc (hsub_ok w ⟨hw.1, lt_of_le_of_lt hw.2 hv.2⟩).1).comp w
                   (contMDiffAt_prod_snd.comp w (contMDiff_subtype_val.contMDiffAt.comp w
-                    (cp.smooth w ⟨hw.1, hw.2.trans (hv.2.le.trans (hv₁.1.2.trans hu.2))⟩)))).contDiffAt)
-                (fun w hw => (contMDiffAt_prod_fst.comp w (contMDiff_subtype_val.contMDiffAt.comp w
-                  (cp.smooth w ⟨hw.1, hw.2.trans (hv.2.le.trans (hv₁.1.2.trans hu.2))⟩))).contDiffAt)
-                (fun w hw => hball_deriv w ⟨hw.1, lt_of_le_of_lt hw.2 hv.2⟩)
+                    (cp.smooth w ⟨hw.1, hw.2.trans (hv.2.le.trans (hv₁.1.2.trans hu.2))⟩)))).contDiffAt.differentiableAt (by simp)
+              have ht_d (w : ℝ) (hw : w ∈ Icc cp.start v) : DifferentiableAt ℝ t_fn w :=
+                (contMDiffAt_prod_fst.comp w (contMDiff_subtype_val.contMDiffAt.comp w
+                  (cp.smooth w ⟨hw.1, hw.2.trans (hv.2.le.trans (hv₁.1.2.trans hu.2))⟩))).contDiffAt.differentiableAt (by simp)
+              exact (CausalDiamond.integrate_coordinate_cone (Icc cp.start v) (convex_Icc _ _) t_fn cs_fn
+                (deriv t_fn) (deriv cs_fn) M
+                (fun w hw => (ht_d w hw).hasDerivAt)
+                (fun w hw => (hc_d w hw).hasDerivAt)
+                (fun w hw => (hcausal_rates _ _ cp hcp w ⟨hw.1, hw.2.trans (hv.2.le.trans (hv₁.1.2.trans hu.2))⟩).1)
+                (fun w hw => hball_deriv w ⟨hw.1, lt_of_le_of_lt hw.2 hv.2⟩)).2
+                cp.start ⟨le_rfl, hv.1⟩ v ⟨hv.1, le_rfl⟩ hv.1
             have h_lim : Tendsto (fun v => (cp.curve v).val.2) (𝓝[<] v₁) (𝓝 (cp.curve v₁).val.2) :=
               (contMDiffAt_prod_snd.comp v₁ (contMDiff_subtype_val.contMDiffAt.comp v₁
                 (cp.smooth v₁ ⟨hv₁.1.1, hv₁.1.2.trans hu.2⟩))).continuousAt.continuousWithinAt
@@ -1815,33 +1393,43 @@ private theorem slab_is_ghDevelopment.{uS}
           -- Integrate `‖deriv cs_fn‖ ≤ M * deriv t_fn` on `[cp.start, u]`.
           let cs_fn : ℝ → Vec3 := fun v => c (cp.curve v).val.2
           let t_fn : ℝ → ℝ := fun v => (cp.curve v).val.1
-          have hbound_int : ‖cs_fn u - cs_fn cp.start‖ ≤ M * (t_fn u - t_fn cp.start) :=
-            chart_lip_of_deriv_bd hu.1
-              (fun v hv => ((contMDiffAt_of_mem_maximalAtlas hc (hok_u v hv).1).comp v
+          have hbound_int : ‖cs_fn u - cs_fn cp.start‖ ≤ M * (t_fn u - t_fn cp.start) := by
+            have hstep (v : ℝ) (hv : v ∈ Icc cp.start u) :
+                0 < deriv t_fn v ∧ ‖deriv cs_fn v‖ ≤ M * deriv t_fn v := by
+              obtain ⟨hv_src, hv_ball⟩ := hok_u v hv
+              have hvI : v ∈ Icc cp.start cp.finish := ⟨hv.1, hv.2.trans hu.2⟩
+              have hnorm := (hcausal_rates _ _ cp hcp v hvI).2.1
+              have hlb := hc₀_bd (cp.curve v).val.2 hv_src (Metric.ball_subset_closedBall hv_ball)
+                (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)
+              have hmf : id (α := Vec3) (mfderiv I₃ I₃ c (cp.curve v).val.2 (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)) =
+                  deriv cs_fn v := by
+                have hs_md : MDifferentiableAt 𝓘(ℝ, ℝ) I₃ (fun w => (cp.curve w).val.2) v :=
+                  (contMDiffAt_prod_snd.comp v (contMDiff_subtype_val.contMDiffAt.comp v (cp.smooth v hvI))).mdifferentiableAt (by simp)
+                exact (mfderiv_comp_apply v
+                  ((contMDiffAt_of_mem_maximalAtlas hc hv_src).mdifferentiableAt (by simp)) hs_md (1 : ℝ)).symm.trans (by rw [mfderiv_eq_fderiv]; rfl)
+              rw [hmf] at hlb
+              have h1' : Real.sqrt c₀ * ‖deriv cs_fn v‖ ≤
+                  Real.sqrt (a.metric.form (cp.curve v).val.2 (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)
+                    (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)) := by
+                rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_mul hc₀_pos.le]
+                exact Real.sqrt_le_sqrt hlb
+              refine ⟨(hcausal_rates _ _ cp hcp v hvI).1, ?_⟩
+              dsimp only [M]; rw [div_mul_eq_mul_div, le_div_iff₀ (Real.sqrt_pos.2 hc₀_pos)]
+              linarith [h1', hnorm]
+            have hc_d (v : ℝ) (hv : v ∈ Icc cp.start u) : DifferentiableAt ℝ cs_fn v :=
+              ((contMDiffAt_of_mem_maximalAtlas hc (hok_u v hv).1).comp v
                 (contMDiffAt_prod_snd.comp v (contMDiff_subtype_val.contMDiffAt.comp v
-                  (cp.smooth v ⟨hv.1, hv.2.trans hu.2⟩)))).contDiffAt)
-              (fun v hv => (contMDiffAt_prod_fst.comp v (contMDiff_subtype_val.contMDiffAt.comp v
-                (cp.smooth v ⟨hv.1, hv.2.trans hu.2⟩))).contDiffAt)
-              (fun v hv => by
-                obtain ⟨hv_src, hv_ball⟩ := hok_u v hv
-                have hvI : v ∈ Icc cp.start cp.finish := ⟨hv.1, hv.2.trans hu.2⟩
-                have hnorm := (hcausal_rates _ _ cp hcp v hvI).2.1
-                have hlb := hc₀_bd (cp.curve v).val.2 hv_src (Metric.ball_subset_closedBall hv_ball)
-                  (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)
-                have hmf : id (α := Vec3) (mfderiv I₃ I₃ c (cp.curve v).val.2 (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)) =
-                    deriv cs_fn v := by
-                  have hs_md : MDifferentiableAt 𝓘(ℝ, ℝ) I₃ (fun w => (cp.curve w).val.2) v :=
-                    (contMDiffAt_prod_snd.comp v (contMDiff_subtype_val.contMDiffAt.comp v (cp.smooth v hvI))).mdifferentiableAt (by simp)
-                  exact (mfderiv_comp_apply v
-                    ((contMDiffAt_of_mem_maximalAtlas hc hv_src).mdifferentiableAt (by simp)) hs_md (1 : ℝ)).symm.trans (by rw [mfderiv_eq_fderiv]; rfl)
-                rw [hmf] at hlb
-                have h1' : Real.sqrt c₀ * ‖deriv cs_fn v‖ ≤
-                    Real.sqrt (a.metric.form (cp.curve v).val.2 (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)
-                      (curveVelocity (I := I₃) (fun w => (cp.curve w).val.2) v)) := by
-                  rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_mul hc₀_pos.le]
-                  exact Real.sqrt_le_sqrt hlb
-                dsimp only [M]; rw [div_mul_eq_mul_div, le_div_iff₀ (Real.sqrt_pos.2 hc₀_pos)]
-                linarith [h1', hnorm])
+                  (cp.smooth v ⟨hv.1, hv.2.trans hu.2⟩)))).contDiffAt.differentiableAt (by simp)
+            have ht_d (v : ℝ) (hv : v ∈ Icc cp.start u) : DifferentiableAt ℝ t_fn v :=
+              (contMDiffAt_prod_fst.comp v (contMDiff_subtype_val.contMDiffAt.comp v
+                (cp.smooth v ⟨hv.1, hv.2.trans hu.2⟩))).contDiffAt.differentiableAt (by simp)
+            exact (CausalDiamond.integrate_coordinate_cone (Icc cp.start u) (convex_Icc _ _) t_fn cs_fn
+              (deriv t_fn) (deriv cs_fn) M
+              (fun v hv => (ht_d v hv).hasDerivAt)
+              (fun v hv => (hc_d v hv).hasDerivAt)
+              (fun v hv => (hstep v hv).1)
+              (fun v hv => (hstep v hv).2)).2
+              cp.start ⟨le_rfl, hu.1⟩ u ⟨hu.1, le_rfl⟩ hu.1
           rw [show cs_fn cp.start = c m₁.val.2 by simp [cs_fn, cp.start_eq],
               show t_fn cp.start = m₁.val.1 by simp [t_fn, cp.start_eq]] at hbound_int
           linarith [norm_sub_le_norm_sub_add_norm_sub (cs_fn u) (c m₁.val.2) (c a₁.val.2), hm₁_lip]
@@ -1957,42 +1545,21 @@ private theorem slab_is_ghDevelopment.{uS}
       exact ⟨h1 ⟨le_rfl, hlt.le⟩ ⟨hlt.le, le_rfl⟩ hlt,
              h2 ⟨le_rfl, hlt.le⟩ ⟨hlt.le, le_rfl⟩ hlt,
              h3 ⟨le_rfl, hlt.le⟩ ⟨hlt.le, le_rfl⟩ hlt⟩
-    have hlip_in (c : OpenPartialHomeomorph S Vec3) (hc : c ∈ IsManifold.maximalAtlas I₃ ∞ S)
-        {c₀ : ℝ} (hc₀_pos : 0 < c₀) {r : ℝ} {x₀ : Vec3}
-        (hc₀_bd : ∀ s ∈ c.source, c s ∈ Metric.closedBall x₀ r → ∀ v : TangentSpace I₃ s,
-          c₀ * ‖id (α := Vec3) (mfderiv I₃ I₃ c s v)‖ ^ 2 ≤ a.metric.form s v v)
-        {p q : ℝ} (hp : p ∈ J) (hq : q ∈ J) (hpq : p ≤ q)
-        (hok : ∀ w ∈ Icc p q, s_fn w ∈ c.source ∧ c (s_fn w) ∈ Metric.ball x₀ r) :
-        ‖c (s_fn q) - c (s_fn p)‖ ≤ (2 / Real.sqrt c₀) * (t_fn q - t_fn p) := by
-      rcases eq_or_lt_of_le hpq with rfl | hlt
-      · simp
-      · exact @chart_lip_of_deriv_bd p q (2 / Real.sqrt c₀) hpq (fun w => c (s_fn w)) t_fn
-          (fun w hw => ((contMDiffAt_of_mem_maximalAtlas hc (hok w hw).1).comp w
-            (contMDiffAt_prod_snd.comp w (contMDiff_subtype_val.contMDiffAt.comp w
-              (hγ.1.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out hp hq hw)))))).contDiffAt)
-          (fun w hw => (contMDiffAt_prod_fst.comp w (contMDiff_subtype_val.contMDiffAt.comp w
-            (hγ.1.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out hp hq hw))))).contDiffAt)
-          (fun w hw => by
-            let cp : SmoothCurvePiece I₄ (γ p) (γ q) :=
-              ⟨p, q, hlt, γ, rfl, rfl, fun z hz => hγ.1.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out hp hq hz))⟩
-            have hnorm := (hcausal_rates _ _ cp (isFutureCausal_of_tl (hγ.mono fun z hz => hJ_ord.out hp hq hz).2) w hw).2.1
-            have hlb := hc₀_bd (s_fn w) (hok w hw).1 (Metric.ball_subset_closedBall (hok w hw).2) (curveVelocity (I := I₃) s_fn w)
-            have hmf : id (α := Vec3) (mfderiv I₃ I₃ c (s_fn w) (curveVelocity (I := I₃) s_fn w)) = deriv (fun z => c (s_fn z)) w := by
-              have hs_md : MDifferentiableAt 𝓘(ℝ, ℝ) I₃ s_fn w :=
-                (contMDiffAt_prod_snd.comp w (contMDiff_subtype_val.contMDiffAt.comp w
-                  (hγ.1.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out hp hq hw))))).mdifferentiableAt (by simp)
-              exact (mfderiv_comp_apply w ((contMDiffAt_of_mem_maximalAtlas hc (hok w hw).1).mdifferentiableAt (by simp)) hs_md (1 : ℝ)).symm.trans (by rw [mfderiv_eq_fderiv]; rfl)
-            rw [hmf] at hlb
-            have h1' : Real.sqrt c₀ * ‖deriv (fun z => c (s_fn z)) w‖ ≤
-                Real.sqrt (a.metric.form (s_fn w) (curveVelocity (I := I₃) s_fn w) (curveVelocity (I := I₃) s_fn w)) := by
-              rw [← Real.sqrt_sq (norm_nonneg _), ← Real.sqrt_mul hc₀_pos.le]; exact Real.sqrt_le_sqrt hlb
-            rw [div_mul_eq_mul_div, le_div_iff₀ (Real.sqrt_pos.2 hc₀_pos)]; linarith)
+    have hmono_causal : ∀ {u₁ u₂ : J}, u₁ ≤ u₂ → A'.timeOrientation.Causal (γ u₁.1) (γ u₂.1) :=
+      fun {u₁ u₂} hle => by
+        rcases eq_or_lt_of_le (show u₁.1 ≤ u₂.1 from hle) with heq | hlt
+        · exact (Subtype.ext heq : u₁ = u₂) ▸ Relation.ReflTransGen.refl
+        · let cp : SmoothCurvePiece I₄ (γ u₁.1) (γ u₂.1) :=
+            ⟨u₁.1, u₂.1, hlt, γ, rfl, rfl, fun z hz => hγ.1.contMDiffAt (hJ_open.mem_nhds (hJ_ord.out u₁.2 u₂.2 hz))⟩
+          exact (TimeOrientation.TimelikePiece.chronological
+            ⟨cp, fun z hz => (cp.smooth z hz).contMDiffWithinAt,
+             fun z hz => (hγ.mono fun w hw => hJ_ord.out u₁.2 u₂.2 hw).2 z hz⟩).causal
     have hex : ∃ r ∈ J, t_fn r = 0 := by
       by_contra hno; push Not at hno
       obtain ⟨u₀, hu₀⟩ := hJ_ne
       rcases lt_or_gt_of_ne (hno u₀ hu₀) with hneg | hpos
-      · exact slab_no_neg_inext A' K h hh_sm hh_pos hh_prop hN_iff hJ_open hJ_ord hγ.1 hfree hu₀ hno hneg hmono_all hlip_in
-      · exact slab_no_pos_inext A' K h hh_sm hh_pos hh_prop hN_iff hJ_open hJ_ord hγ.1 hfree hu₀ hno hpos hmono_all hlip_in
+      · exact slab_no_neg_inext A' K h hh_sm hh_pos hh_prop hN_iff hJ_open hJ_ord hγ.1 hfree hstrong hmono_causal hu₀ hno hneg hmono_all
+      · exact slab_no_pos_inext A' K h hh_sm hh_pos hh_prop hN_iff hJ_open hJ_ord hγ.1 hfree hstrong hmono_causal hu₀ hno hpos hmono_all
     obtain ⟨r, hrJ, hr0⟩ := hex
     refine ⟨r, ⟨hrJ, s_fn r, Subtype.ext (Prod.ext hr0.symm rfl)⟩, ?_⟩
     rintro r' ⟨hr'J, s', hs'⟩

@@ -188,195 +188,6 @@ theorem isClosed_of_achronal_cauchy [T2Space M] [SigmaCompactSpace M]
 
 /-! ### Acausality of smooth spacelike achronal Cauchy hypersurfaces -/
 
-/-- A smooth spacelike achronal Cauchy hypersurface in a globally hyperbolic
-spacetime is strictly acausal: no two distinct points are causally related. -/
-theorem acausal_of_spacelike_achronal_cauchy {X S : Type*}
-    [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] [FiniteDimensional ℝ X] [TopologicalSpace S]
-    [ChartedSpace X S] [IsManifold 𝓘(ℝ, X) ∞ S]
-    [T2Space M] [SigmaCompactSpace M]
-    (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ E)
-    (strong : T.StronglyCausal)
-    (compact : ∀ p q : M, IsCompact (T.causalDiamond p q))
-    (m : SpacelikeMarking G X S)
-    (hA : CauchySplitting.Achronal T (range m.map))
-    (hC : T.IsCauchyOn (range m.map) univ)
-    {p q : M} (hp : p ∈ range m.map) (hq : q ∈ range m.map) (hpq : T.Causal p q) :
-    p = q := by
-  by_contra hne
-  obtain ⟨D, met, tor, c, hc, gc, hmax⟩ :=
-    GeodesicExponential.avez_seifert strong hpq hne (compact p q)
-  have hlen_zero : c.properTime G = 0 := by
-    by_contra hnz
-    have hpos : 0 < c.properTime G := lt_of_le_of_ne (c.properTime_nonneg) (Ne.symm hnz)
-    have htim : c.IsFutureTimelike T := c.timelike_of_affine_positive_length met gc hc hpos
-    exact hA p hp q hq (Relation.TransGen.single ⟨c, htim⟩)
-  have hspeed_zero : c.properTimeSpeed G c.start = 0 := by
-    have h := c.affine_length met gc
-    rw [hlen_zero] at h
-    exact (mul_eq_zero.1 h.symm).resolve_left (sub_ne_zero.2 c.ordered.ne')
-  have hnull : G.form p (curveVelocity (I := I₀) c.curve c.start)
-      (curveVelocity (I := I₀) c.curve c.start) = 0 := by
-    have hs : Real.sqrt (-G.form (c.curve c.start) (curveVelocity (I := I₀) c.curve c.start)
-        (curveVelocity (I := I₀) c.curve c.start)) = 0 := hspeed_zero
-    have hnonpos : G.form (c.curve c.start) (curveVelocity (I := I₀) c.curve c.start)
-        (curveVelocity (I := I₀) c.curve c.start) ≤ 0 :=
-      (hc c.start ⟨le_rfl, c.ordered.le⟩).1.1
-    have h0 : -G.form (c.curve c.start) (curveVelocity (I := I₀) c.curve c.start)
-        (curveVelocity (I := I₀) c.curve c.start) = 0 :=
-      (Real.sqrt_eq_zero (neg_nonneg.2 hnonpos)).1 hs
-    have h0' : G.form (c.curve c.start) (curveVelocity (I := I₀) c.curve c.start)
-        (curveVelocity (I := I₀) c.curve c.start) = 0 := by linarith
-    exact (show ∀ q (hq : c.curve c.start = q), G.form q (curveVelocity (I := I₀) c.curve c.start) (curveVelocity (I := I₀) c.curve c.start) = 0 by rintro _ rfl; exact h0') p c.start_eq
-  have hnz_vel : curveVelocity (I := I₀) c.curve c.start ≠ 0 :=
-    (hc c.start ⟨le_rfl, c.ordered.le⟩).2
-  have hmemA : ∀ t ∈ Icc c.start c.finish, c.curve t ∈ range m.map := by
-    intro t ht
-    rw [← causalFuture_inter_causalPast_eq strong hA hC]
-    constructor
-    · refine ⟨p, hp, ?_⟩
-      by_cases hts : t = c.start
-      · subst hts; rw [c.start_eq]; exact Relation.ReflTransGen.refl
-      · have hlt : c.start < t := lt_of_le_of_ne ht.1 (Ne.symm hts)
-        have hrel : T.Causal (c.curve c.start) (c.curve t) :=
-          Relation.ReflTransGen.single ⟨c.restrict le_rfl ht.2 hlt, hc.restrict le_rfl ht.2 hlt⟩
-        rwa [c.start_eq] at hrel
-    · refine ⟨q, hq, ?_⟩
-      by_cases htf : t = c.finish
-      · subst htf; rw [c.finish_eq]; exact Relation.ReflTransGen.refl
-      · have hlt : t < c.finish := lt_of_le_of_ne ht.2 htf
-        have hrel : T.Causal (c.curve t) (c.curve c.finish) :=
-          Relation.ReflTransGen.single ⟨c.restrict ht.1 le_rfl hlt, hc.restrict ht.1 le_rfl hlt⟩
-        rwa [c.finish_eq] at hrel
-  -- The initial velocity is orthogonal to the unit normal (hence tangent to `S`),
-  -- contradicting positive definiteness of the induced Riemannian metric.
-  obtain ⟨s, rfl⟩ := hp
-  have hu_ex : ∃ u : TangentSpace 𝓘(ℝ, X) s,
-      mfderiv 𝓘(ℝ, X) I₀ m.map s u = curveVelocity (I := I₀) c.curve c.start := by
-    let u₀ := chartAt X s
-    let c₀ := chartAt E (m.map s)
-    have hu₀ : u₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, X) ∞ S := IsManifold.chart_mem_maximalAtlas s
-    have hc₀ : c₀ ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas (m.map s)
-    have hsu : s ∈ u₀.source := mem_chart_source X s
-    have hmc : m.map s ∈ c₀.source := mem_chart_source E (m.map s)
-    obtain ⟨W, e, oW, hsW, hW_bd, he_fn, h0e, _het_sub, _he_src, he_sm, he_inv_sm, hder⟩ :=
-      m.local_collar dim u₀ c₀ hu₀ hc₀ hsu hmc
-    have hsm : ContMDiffAt 𝓘(ℝ, ℝ) I₀ ∞ c.curve c.start :=
-      c.smooth c.start ⟨le_rfl, c.ordered.le⟩
-    have hps_tgt : c₀ (m.map s) ∈ e.target := by
-      have he0 : e (0, u₀ s) = c₀ (m.map s) := by
-        simpa [SpacelikeMarking.parameter, u₀.left_inv hsu] using (hder (u₀ s) hsW).1
-      rw [← he0]; exact e.map_source h0e
-    have h0_val : e.symm (c₀ (m.map s)) = (0, u₀ s) := by
-      have he0 : e (0, u₀ s) = c₀ (m.map s) := by
-        simpa [SpacelikeMarking.parameter, u₀.left_inv hsu] using (hder (u₀ s) hsW).1
-      rw [← he0]; exact e.left_inv h0e
-    -- Shrink `W` around `u₀ s` to `W' = {y ∈ W | (0, y) ∈ e.source}` so `e.left_inv` applies cleanly!
-    have hW'_open : IsOpen {y ∈ W | (0, y) ∈ e.source} :=
-      oW.inter (e.open_source.preimage (continuous_const.prodMk continuous_id))
-    have hsW' : u₀ s ∈ {y ∈ W | (0, y) ∈ e.source} := ⟨hsW, h0e⟩
-    have hrel'_open : IsOpen (u₀.source ∩ u₀ ⁻¹' {y ∈ W | (0, y) ∈ e.source}) :=
-      u₀.continuousOn.isOpen_inter_preimage u₀.open_source hW'_open
-    obtain ⟨O', oO', hO'_pre⟩ :=
-      (m.embedded.isEmbedding.isInducing.isOpen_iff.1 hrel'_open)
-    have hms_O' : m.map s ∈ O' := by
-      change s ∈ m.map ⁻¹' O'; rw [hO'_pre]; exact ⟨hsu, hsW'⟩
-    have hval : ∀ᶠ t in 𝓝[Icc c.start c.finish] c.start,
-        (e.symm (c₀ (c.curve t))).1 = 0 := by
-      have ht_O : ∀ᶠ t in 𝓝[Icc c.start c.finish] c.start, c.curve t ∈ O' :=
-        hsm.continuousAt.continuousWithinAt.tendsto (by rw [c.start_eq]; exact oO'.mem_nhds hms_O')
-      have hc₀_cont : ContinuousAt (c₀ : M → E) (c.curve c.start) := by
-        rw [c.start_eq]; exact (contMDiffAt_of_mem_maximalAtlas hc₀ hmc).continuousAt
-      have ht_et : ∀ᶠ t in 𝓝[Icc c.start c.finish] c.start, c₀ (c.curve t) ∈ e.target :=
-        (hc₀_cont.comp hsm.continuousAt).continuousWithinAt.tendsto
-          (show e.target ∈ 𝓝 (c₀ (c.curve c.start)) by rw [c.start_eq]; exact e.open_target.mem_nhds hps_tgt)
-      filter_upwards [self_mem_nhdsWithin, ht_O, ht_et] with t ht hO _
-      obtain ⟨s', hs'⟩ := hmemA t ht
-      have hs'_pre : s' ∈ u₀.source ∩ u₀ ⁻¹' {y ∈ W | (0, y) ∈ e.source} := by
-        rw [← hO'_pre]; change m.map s' ∈ O'; rwa [hs']
-      have heq_p : c₀ (c.curve t) = e (0, u₀ s') := by
-        rw [← hs', he_fn]; simp [SpacelikeCollar.collar, SpacelikeMarking.parameter, u₀.left_inv hs'_pre.1]
-      rw [heq_p, e.left_inv hs'_pre.2.2]
-    let velE : E := mvfderiv I₀ c₀ (m.map s) (curveVelocity (I := I₀) c.curve c.start)
-    let w : ℝ × X := fderiv ℝ (e.symm : E → ℝ × X) (c₀ (m.map s)) velE
-    have hderiv_pair : HasDerivAt (fun t => e.symm (c₀ (c.curve t))) w c.start := by
-      have hfd_at : DifferentiableAt ℝ (e.symm : E → ℝ × X) (c₀ (c.curve c.start)) := by
-        rw [c.start_eq]
-        exact (he_inv_sm.contDiffAt (e.open_target.mem_nhds hps_tgt)).differentiableAt (by simp)
-      have hc₀_md : MDifferentiableAt I₀ 𝓘(ℝ, E) (c₀ : M → E) (c.curve c.start) := by
-        rw [c.start_eq]; exact (contMDiffAt_of_mem_maximalAtlas hc₀ hmc).mdifferentiableAt (by simp)
-      have hc_md : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun t => c₀ (c.curve t)) c.start :=
-        hc₀_md.comp c.start (hsm.mdifferentiableAt (by simp))
-      have hchain : mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun t => c₀ (c.curve t)) c.start (1 : ℝ) = velE := by
-        have hc := mfderiv_comp_apply c.start hc₀_md (hsm.mdifferentiableAt (by simp)) (1 : ℝ)
-        have hstep : ∀ {p : M} (hp : c.curve c.start = p),
-            mfderiv I₀ 𝓘(ℝ, E) (c₀ : M → E) (c.curve c.start) (mfderiv 𝓘(ℝ, ℝ) I₀ c.curve c.start (1 : ℝ)) =
-              mvfderiv I₀ c₀ p (curveVelocity (I := I₀) c.curve c.start) := by
-          intro p hp
-          subst hp
-          rfl
-        exact hc.trans (hstep c.start_eq)
-      have h1 : HasDerivAt (fun t => c₀ (c.curve t)) velE c.start := by
-        have hhd := (mdifferentiableAt_iff_differentiableAt.1 hc_md).hasFDerivAt
-        convert hhd.hasDerivAt using 1
-        have hmeq : fderiv ℝ (fun t => c₀ (c.curve t)) c.start (1 : ℝ) =
-            mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, E) (fun t => c₀ (c.curve t)) c.start (1 : ℝ) :=
-          (congrArg (fun L : ℝ →L[ℝ] E => L (1 : ℝ))
-            (mfderiv_eq_fderiv (𝕜 := ℝ) (E := ℝ) (E' := E)
-              (f := fun t => c₀ (c.curve t)) (x := c.start))).symm
-        exact (hmeq.trans hchain).symm
-      have hfd_eq : fderiv ℝ (e.symm : E → ℝ × X) (c₀ (c.curve c.start)) velE = w := by
-        rw [c.start_eq]
-      exact hfd_eq ▸ hfd_at.hasFDerivAt.comp_hasDerivAt c.start h1
-    have hw1 : w.1 = 0 := by
-      have hfst := (ContinuousLinearMap.fst ℝ ℝ X).hasFDerivAt.comp_hasDerivAt c.start hderiv_pair
-      have hconst : HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) 0 (Icc c.start c.finish) c.start :=
-        hasDerivWithinAt_const c.start _ 0
-      have h0_fst : (0 : ℝ) = (e.symm (c₀ (c.curve c.start))).1 := by
-        rw [c.start_eq, h0_val]
-      have hval_eq : (fun _ : ℝ => (0 : ℝ)) =ᶠ[𝓝[Icc c.start c.finish] c.start]
-          fun t => (e.symm (c₀ (c.curve t))).1 :=
-        hval.mono fun _ ht => ht.symm
-      have hderiv_zero : HasDerivWithinAt (fun _ : ℝ => (0 : ℝ)) w.1 (Icc c.start c.finish) c.start :=
-        hfst.hasDerivWithinAt.congr_of_eventuallyEq hval_eq h0_fst
-      have hu : UniqueDiffWithinAt ℝ (Icc c.start c.finish) c.start :=
-        uniqueDiffOn_Icc c.ordered c.start ⟨le_rfl, c.ordered.le⟩
-      exact (hderiv_zero.derivWithin hu).symm.trans (hconst.derivWithin hu)
-    have hvelE : velE = fderiv ℝ (m.parameter u₀ c₀) (u₀ s) w.2 := by
-      have hinv_id : ((e : ℝ × X → E) ∘ (e.symm : E → ℝ × X)) =ᶠ[𝓝 (c₀ (m.map s))] id :=
-        Filter.mem_of_superset (e.open_target.mem_nhds hps_tgt) fun z hz => e.right_inv hz
-      have hd_e : DifferentiableAt ℝ (e : ℝ × X → E) (0, u₀ s) :=
-        (he_sm.contDiffAt (e.open_source.mem_nhds h0e)).differentiableAt (by simp)
-      have hd_inv : DifferentiableAt ℝ (e.symm : E → ℝ × X) (c₀ (m.map s)) :=
-        (he_inv_sm.contDiffAt (e.open_target.mem_nhds hps_tgt)).differentiableAt (by simp)
-      have hcomp_eq : fderiv ℝ (e : ℝ × X → E) (0, u₀ s) w = velE := by
-        have := congrArg (fun L : E →L[ℝ] E => L velE) hinv_id.fderiv_eq
-        rw [fderiv_comp _ (by rw [h0_val]; exact hd_e) hd_inv, h0_val, fderiv_id] at this
-        simpa [ContinuousLinearMap.comp_apply, w] using this
-      rw [← hcomp_eq, (hder (u₀ s) hsW).2]
-      simp [SpacelikeCollar.collarTangent, hw1]
-    have hpar_der := (m.coordinates_smooth u₀ c₀ hu₀ hc₀ (hW_bd (u₀ s) hsW).1 (hW_bd (u₀ s) hsW).2).2.2 w.2
-    have hvel_eq : mvfderiv I₀ c₀ (m.map s) (curveVelocity (I := I₀) c.curve c.start) =
-        mvfderiv I₀ c₀ (m.map s) (mfderiv 𝓘(ℝ, X) I₀ m.map s
-          (u₀.left_inv hsu ▸ mfderiv 𝓘(ℝ, X) 𝓘(ℝ, X) u₀.symm (u₀ s) w.2)) := by
-      have haux : ∀ (s' : S) (hs' : s' = s),
-          mvfderiv I₀ c₀ (m.map s') (mfderiv 𝓘(ℝ, X) I₀ m.map s' (mfderiv 𝓘(ℝ, X) 𝓘(ℝ, X) u₀.symm (u₀ s) w.2)) =
-          mvfderiv I₀ c₀ (m.map s) (mfderiv 𝓘(ℝ, X) I₀ m.map s (hs' ▸ mfderiv 𝓘(ℝ, X) 𝓘(ℝ, X) u₀.symm (u₀ s) w.2)) := by
-        rintro _ rfl; rfl
-      exact hvelE.trans (hpar_der.trans (haux (u₀.symm (u₀ s)) (u₀.left_inv hsu)))
-    exact ⟨u₀.left_inv hsu ▸ mfderiv 𝓘(ℝ, X) 𝓘(ℝ, X) u₀.symm (u₀ s) w.2,
-      (AtlasConnection.mvfderiv_chart_isInvertible c₀ hc₀ hmc).injective hvel_eq.symm⟩
-  obtain ⟨u, hu⟩ := hu_ex
-  have hsp : 0 < G.form (m.map s) (curveVelocity (I := I₀) c.curve c.start)
-      (curveVelocity (I := I₀) c.curve c.start) := by
-    rw [← hu]
-    apply m.spacelike s u
-    intro hu0
-    apply hnz_vel
-    rw [← hu, hu0, map_zero]
-  linarith
-
-/-! ### Diamond convexity for open Cauchy neighborhoods -/
-
 /-- A future timelike maximal affine geodesic in a globally hyperbolic spacetime
 has no endpoint in the spacetime as its affine parameter tends to `±∞`. -/
 theorem timelike_maximalGeodesic_no_limit_atTop
@@ -567,109 +378,57 @@ theorem timelike_maximalGeodesic_component_endpointFree
     let J := connectedComponentIn (J₀ ∩ γ ⁻¹' U) t₀
     EndpointFreeOn γ J U := by
   intro J₀ γ J y hyU
-  have oS : IsOpen (J₀ ∩ γ ⁻¹' U) :=
-    (GeodesicFlow.maximalGeodesic_spec D hreg u).1.1.continuousOn.isOpen_inter_preimage
-      (GeodesicFlow.geodesicTimeDomain_open D hreg u) oU
-  have hJsub : J ⊆ J₀ ∩ γ ⁻¹' U := connectedComponentIn_subset _ _
-  have hJsub₀ : J ⊆ J₀ := fun _ ht => (hJsub ht).1
-  have hJne : J.Nonempty := ⟨t₀, mem_connectedComponentIn ht₀⟩
-  have : Nonempty J := ⟨⟨t₀, mem_connectedComponentIn ht₀⟩⟩
-  have oJ : IsOpen J := oS.connectedComponentIn
-  have ordJ : J.OrdConnected := (isPreconnected_connectedComponentIn).ordConnected
+  have oJ₀ : IsOpen J₀ := GeodesicFlow.geodesicTimeDomain_open D hreg u
+  have ordJ₀ : J₀.OrdConnected := GeodesicFlow.geodesicTimeDomain_interval D hreg u
+  have hcf : ContinuousOn γ J₀ := (GeodesicFlow.maximalGeodesic_spec D hreg u).1.1.continuousOn
   have hnz : u.2 ≠ 0 := fun hz => by simpa [hz] using hu.1
-  constructor
-  · by_cases hbb : BddBelow J
-    · intro hlim
-      let a := sInf J
-      have ha_cl : a ∈ closure J := csInf_mem_closure hJne hbb
-      have ha_cl₀ : a ∈ closure J₀ := closure_mono hJsub₀ ha_cl
-      have ha_notJ : a ∉ J := fun haJ => by
-        obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oJ a haJ
-        have hlt : a - δ / 2 ∈ J := hball (by simp [abs_of_pos hδ]; linarith)
-        linarith [csInf_le hbb hlt]
-      have hnhds : Tendsto γ (𝓝[J] a) (𝓝 y) := by
-        rw [tendsto_iff_forall_eventually_mem]
-        intro W hW
-        have hbot := hlim.eventually hW
-        obtain ⟨t₁, ht₁⟩ := eventually_atBot.1 hbot
-        have hlt : a < t₁.1 := lt_of_le_of_ne (csInf_le hbb t₁.2) fun heq => ha_notJ (heq ▸ t₁.2)
-        refine Metric.mem_nhdsWithin_iff.2 ⟨t₁.1 - a, sub_pos.2 hlt, ?_⟩
-        intro x ⟨hxball, hxJ⟩
-        have hxle : x ≤ t₁.1 := by
-          rw [Metric.mem_ball, Real.dist_eq] at hxball
-          linarith [(abs_lt.1 hxball).2]
-        exact ht₁ ⟨x, hxJ⟩ hxle
-      by_cases ha₀ : a ∈ J₀
-      · have hcont := ((GeodesicFlow.maximalGeodesic_spec D hreg u).1.1.continuousOn.continuousAt
-          ((GeodesicFlow.geodesicTimeDomain_open D hreg u).mem_nhds ha₀)).continuousWithinAt (s := J)
-        have hlim2 : Tendsto γ (𝓝[J] a) (𝓝 (γ a)) := hcont
-        have : (𝓝[J] a).NeBot := mem_closure_iff_nhdsWithin_neBot.1 ha_cl
-        have hyeq : γ a = y := tendsto_nhds_unique hlim2 hnhds
-        have haS : a ∈ J₀ ∩ γ ⁻¹' U := ⟨ha₀, by change γ a ∈ U; rwa [hyeq]⟩
-        obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oS a haS
-        have hconn : IsConnected (Metric.ball a δ) := (convex_ball a δ).isConnected ⟨a, Metric.mem_ball_self hδ⟩
-        have hsub : Metric.ball a δ ⊆ J := by
-          have : (Metric.ball a δ ∩ J).Nonempty := by
-            have := mem_closure_iff.1 ha_cl (Metric.ball a δ) Metric.isOpen_ball (Metric.mem_ball_self hδ)
-            exact this
-          obtain ⟨w, hwB, hwJ⟩ := this
-          exact (hconn.isPreconnected.subset_connectedComponentIn hwB hball).trans_eq
-            (connectedComponentIn_eq hwJ).symm
-        exact ha_notJ (hsub (Metric.mem_ball_self hδ))
-      · let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
-        obtain ⟨K, hKcpt, hKnhds⟩ := exists_compact_mem_nhds y
+  have hend : ∀ z ∈ (univ : Set M),
+      (¬ Tendsto (fun t : J₀ => γ t.1) atBot (𝓝 z)) ∧
+      (¬ Tendsto (fun t : J₀ => γ t.1) atTop (𝓝 z)) := fun z _ => by
+    let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
+    have : Nonempty J₀ := ⟨⟨0, GeodesicFlow.geodesicTimeDomain_zero D hreg u⟩⟩
+    constructor
+    · by_cases hbb : BddBelow J₀
+      · intro hlim
+        let a := sInf J₀
+        have ha_cl : a ∈ closure J₀ := csInf_mem_closure ⟨0, GeodesicFlow.geodesicTimeDomain_zero D hreg u⟩ hbb
+        have ha_not : a ∉ J₀ := fun ha => by
+          obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oJ₀ a ha
+          linarith [csInf_le hbb (hball (by simp [abs_of_pos hδ]; linarith : a - δ / 2 ∈ Metric.ball a δ))]
+        have hnhds : Tendsto γ (𝓝[J₀] a) (𝓝 z) := by
+          rw [tendsto_iff_forall_eventually_mem]; intro W hW
+          obtain ⟨t₁, ht₁⟩ := eventually_atBot.1 (hlim.eventually hW)
+          have hlt : a < t₁.1 := lt_of_le_of_ne (csInf_le hbb t₁.2) fun heq => ha_not (heq ▸ t₁.2)
+          refine Metric.mem_nhdsWithin_iff.2 ⟨t₁.1 - a, sub_pos.2 hlt, fun x ⟨hxb, hxJ⟩ => ?_⟩
+          rw [Metric.mem_ball, Real.dist_eq] at hxb
+          exact ht₁ ⟨x, hxJ⟩ (show x ≤ t₁.1 by linarith [(abs_lt.1 hxb).2])
+        obtain ⟨K, hKcpt, hKnhds⟩ := exists_compact_mem_nhds z
         have hesc := GeodesicFlow.geodesic_causal_base_escape (T := T) D hreg met strong u
-          ⟨hu.1.le, hu.2.le⟩ hnz ha_cl₀ ha₀ hKcpt
-        have : (𝓝[J] a).NeBot := mem_closure_iff_nhdsWithin_neBot.1 ha_cl
-        have hbad : ∀ᶠ t in 𝓝[J] a, False := by
-          filter_upwards [hesc.filter_mono (nhdsWithin_mono a hJsub₀), hnhds hKnhds] with _ h1 h2
-          exact h1 h2
-        exact hbad.exists.elim fun _ h => h
-    · exact timelike_maximalGeodesic_no_limit_atBot strong compact D hreg met u hu J hJsub₀ hbb y
-  · by_cases hba : BddAbove J
-    · intro hlim
-      let b := sSup J
-      have hb_cl : b ∈ closure J := csSup_mem_closure hJne hba
-      have hb_cl₀ : b ∈ closure J₀ := closure_mono hJsub₀ hb_cl
-      have hb_notJ : b ∉ J := fun hbJ => by
-        obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oJ b hbJ
-        have hgt : b + δ / 2 ∈ J := hball (by simp [abs_of_pos hδ]; linarith)
-        linarith [le_csSup hba hgt]
-      have hnhds : Tendsto γ (𝓝[J] b) (𝓝 y) := by
-        rw [tendsto_iff_forall_eventually_mem]
-        intro W hW
-        obtain ⟨t₁, ht₁⟩ := eventually_atTop.1 (hlim.eventually hW)
-        have hlt : t₁.1 < b := lt_of_le_of_ne (le_csSup hba t₁.2) fun heq => hb_notJ (heq.symm ▸ t₁.2)
-        refine Metric.mem_nhdsWithin_iff.2 ⟨b - t₁.1, sub_pos.2 hlt, ?_⟩
-        intro x ⟨hxball, hxJ⟩
-        have hxge : t₁.1 ≤ x := by
-          rw [Metric.mem_ball, Real.dist_eq] at hxball
-          linarith [(abs_lt.1 hxball).1]
-        exact ht₁ ⟨x, hxJ⟩ hxge
-      by_cases hb₀ : b ∈ J₀
-      · have hcont := ((GeodesicFlow.maximalGeodesic_spec D hreg u).1.1.continuousOn.continuousAt
-          ((GeodesicFlow.geodesicTimeDomain_open D hreg u).mem_nhds hb₀)).continuousWithinAt (s := J)
-        have hlim2 : Tendsto γ (𝓝[J] b) (𝓝 (γ b)) := hcont
-        have : (𝓝[J] b).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hb_cl
-        have hyeq : γ b = y := tendsto_nhds_unique hlim2 hnhds
-        have hbS : b ∈ J₀ ∩ γ ⁻¹' U := ⟨hb₀, by change γ b ∈ U; rwa [hyeq]⟩
-        obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oS b hbS
-        have hconn : IsConnected (Metric.ball b δ) := (convex_ball b δ).isConnected ⟨b, Metric.mem_ball_self hδ⟩
-        obtain ⟨w, hwB, hwJ⟩ := mem_closure_iff.1 hb_cl (Metric.ball b δ) Metric.isOpen_ball (Metric.mem_ball_self hδ)
-        have hsub : Metric.ball b δ ⊆ J :=
-          (hconn.isPreconnected.subset_connectedComponentIn hwB hball).trans_eq
-            (connectedComponentIn_eq hwJ).symm
-        exact hb_notJ (hsub (Metric.mem_ball_self hδ))
-      · let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
-        obtain ⟨K, hKcpt, hKnhds⟩ := exists_compact_mem_nhds y
+          ⟨hu.1.le, hu.2.le⟩ hnz ha_cl ha_not hKcpt
+        have : (𝓝[J₀] a).NeBot := mem_closure_iff_nhdsWithin_neBot.1 ha_cl
+        exact (Filter.Eventually.and hesc (hnhds hKnhds)).exists.elim fun _ h => h.1 h.2
+      · exact timelike_maximalGeodesic_no_limit_atBot strong compact D hreg met u hu J₀ Subset.rfl hbb z
+    · by_cases hba : BddAbove J₀
+      · intro hlim
+        let b := sSup J₀
+        have hb_cl : b ∈ closure J₀ := csSup_mem_closure ⟨0, GeodesicFlow.geodesicTimeDomain_zero D hreg u⟩ hba
+        have hb_not : b ∉ J₀ := fun hb => by
+          obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.1 oJ₀ b hb
+          linarith [le_csSup hba (hball (by simp [abs_of_pos hδ]; linarith : b + δ / 2 ∈ Metric.ball b δ))]
+        have hnhds : Tendsto γ (𝓝[J₀] b) (𝓝 z) := by
+          rw [tendsto_iff_forall_eventually_mem]; intro W hW
+          obtain ⟨t₁, ht₁⟩ := eventually_atTop.1 (hlim.eventually hW)
+          have hlt : t₁.1 < b := lt_of_le_of_ne (le_csSup hba t₁.2) fun heq => hb_not (heq ▸ t₁.2)
+          refine Metric.mem_nhdsWithin_iff.2 ⟨b - t₁.1, sub_pos.2 hlt, fun x ⟨hxb, hxJ⟩ => ?_⟩
+          rw [Metric.mem_ball, Real.dist_eq] at hxb
+          exact ht₁ ⟨x, hxJ⟩ (show t₁.1 ≤ x by linarith [(abs_lt.1 hxb).1])
+        obtain ⟨K, hKcpt, hKnhds⟩ := exists_compact_mem_nhds z
         have hesc := GeodesicFlow.geodesic_causal_base_escape (T := T) D hreg met strong u
-          ⟨hu.1.le, hu.2.le⟩ hnz hb_cl₀ hb₀ hKcpt
-        have : (𝓝[J] b).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hb_cl
-        have hbad : ∀ᶠ t in 𝓝[J] b, False := by
-          filter_upwards [hesc.filter_mono (nhdsWithin_mono b hJsub₀), hnhds hKnhds] with _ h1 h2
-          exact h1 h2
-        exact hbad.exists.elim fun _ h => h
-    · exact timelike_maximalGeodesic_no_limit_atTop strong compact D hreg met u hu J hJsub₀ hba y
+          ⟨hu.1.le, hu.2.le⟩ hnz hb_cl hb_not hKcpt
+        have : (𝓝[J₀] b).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hb_cl
+        exact (Filter.Eventually.and hesc (hnhds hKnhds)).exists.elim fun _ h => h.1 h.2
+      · exact timelike_maximalGeodesic_no_limit_atTop strong compact D hreg met u hu J₀ Subset.rfl hba z
+  exact CausalCurve.no_endpoints_component oJ₀ ordJ₀ hcf oU (subset_univ _) hend ht₀ y hyU
 
 /-- Chronological past diamond convexity inside an open Cauchy neighborhood:
 if `p ∈ U ∩ I⁺(A)` and `q ∈ I⁻(p) ∩ I⁺(A)`, then `q ∈ U`. -/
@@ -875,23 +634,6 @@ theorem causalFuture_inter_cauchyPast_subset
     have hmem := (hJsub hLJ).2
     change γ L ∈ U at hmem
     rwa [hγL] at hmem
-
-/-- Every causal diamond between two points of an open Cauchy neighborhood stays inside it. -/
-theorem causalDiamond_subset_of_cauchy_open
-    [T2Space M] [SigmaCompactSpace M]
-    (strong : T.StronglyCausal)
-    (compact : ∀ p q : M, IsCompact (T.causalDiamond p q))
-    {A U : Set M} (hA : CauchySplitting.Achronal T A) (hC : T.IsCauchyOn A univ)
-    (oU : IsOpen U) (hCU : T.IsCauchyOn A U)
-    {p q : M} (hpU : p ∈ U) (hqU : q ∈ U) :
-    T.causalDiamond p q ⊆ U := by
-  intro x ⟨hpx, hxq⟩
-  rcases mem_or_chronological_of_cauchy strong hC x with hxA | hxF | hxP
-  · exact hCU.1 hxA
-  · exact causalPast_inter_cauchyFuture_subset strong compact hA hC oU hCU hqU
-      (Or.inr hxF |> fun h => (causalFuture_eq_union_chronologicalFuture strong hA hC).symm ▸ h) hxq
-  · exact causalFuture_inter_cauchyPast_subset strong compact hA hC oU hCU hpU
-      (Or.inr hxP |> fun h => (causalPast_eq_union_chronologicalPast strong hA hC).symm ▸ h) hpx
 
 end
 

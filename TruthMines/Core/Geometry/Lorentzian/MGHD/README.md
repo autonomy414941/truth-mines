@@ -59,7 +59,7 @@ All modules under `TruthMines/Core/Geometry/Lorentzian/MGHD/` stay strictly with
   on connected Lorentzian manifolds.
 - `CausalConvexity.lean`, `CausalCompactness.lean`, `CauchyCover.lean`: Global
   hyperbolicity, time-reversal (`reverseTime`), compactness of `J⁻(p) ∩ J⁺(A)`,
-  and Cauchy covers.
+  and Cauchy covers (`CausalCompactness.lean` also houses `localIsometry_maps_futureCausal`).
 - `MaximalCommon.lean`: `CommonSubdev` and construction of the maximal common
   globally hyperbolic subdevelopment (`exists_maximal_common_subdev`) as the union
   of all common subdevelopments.

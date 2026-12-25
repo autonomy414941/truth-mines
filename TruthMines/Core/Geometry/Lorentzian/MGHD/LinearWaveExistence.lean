@@ -14,7 +14,7 @@ two-sided constancy lemmas, and parameter-continuity helpers used by
 * `shiftedPrincipal` and `shiftedSource` for the dummy-shift system
   `g^{αβ}(t - z, x) ∂_α ∂_β v = B^γ(t - z, x) ∂_γ v`, `g^{αβ}(t - z, x) ∂_α ∂_β z = 0`.
 * `dummy_shift_constant` and `dummy_shift_constant_neg`.
-* `jetClose_pad_small` and `tendsto_iteratedFDeriv_of_contDiffOn_prod`.
+* `tendsto_iteratedFDeriv_of_contDiffOn_prod`.
 * `timeShift_initialSlice_zero` and `linear_wave_of_shifted_eq`.
 -/
 
@@ -38,9 +38,6 @@ def timeShift (y : Vec4) (s : ℝ) : Vec4 := y - s • EuclideanSpace.single 0 1
 
 theorem timeShift_contDiff : ContDiff ℝ ∞ (fun p : Vec4 × ℝ => timeShift p.1 p.2) :=
   contDiff_fst.sub (contDiff_snd.smul contDiff_const)
-
-theorem timeShift_zero (y : Vec4) : timeShift y 0 = y := by
-  simp [timeShift]
 
 theorem timeShift_timeShift (y : Vec4) (s t : ℝ) :
     timeShift (timeShift y s) t = timeShift y (s + t) := by
@@ -437,162 +434,11 @@ theorem tendsto_iteratedFDeriv_of_contDiffOn_prod
     _ = ‖iteratedFDeriv ℝ r g (p n, y) - iteratedFDeriv ℝ r g (p₀, y)‖ := by rw [mul_one, norm_sub_rev]
     _ < ε := hlt
 
-theorem jetClose_pad_small {K : Set Vec3} (hK : IsCompact K)
-    {Ω : Set Vec3} (oΩ : IsOpen Ω) (hKΩ : K ⊆ Ω)
-    {k : ℕ} {δ : ℝ} (hδ : 0 < δ) {m : ℕ}
-    {coframe : Vec4 × EuclideanSpace ℝ (Fin (m + 1)) → SpatialFrame.Mat 3}
-    (hcf : ContDiff ℝ ∞ coframe)
-    {b₀ b₁ : Vec3 → EuclideanSpace ℝ (Fin m)}
-    {u₀ u₁ : Vec3 → EuclideanSpace ℝ (Fin m)}
-    (hb₀ : ContDiffOn ℝ ∞ b₀ Ω) (hb₁ : ContDiffOn ℝ ∞ b₁ Ω)
-    (hu₀ : ContDiffOn ℝ ∞ u₀ Ω) (hu₁ : ContDiffOn ℝ ∞ u₁ Ω)
-    (c₀ : ℝ) :
-    let pad (α c : ℝ) (g f : Vec3 → EuclideanSpace ℝ (Fin m)) (x : Vec3) :
-        EuclideanSpace ℝ (Fin (m + 1)) :=
-      WithLp.toLp 2 (Fin.snoc (fun i => g x i + α * f x i) c)
-    ∃ α₀ ε₀ : ℝ, 0 < α₀ ∧ 0 < ε₀ ∧
-      ∀ α ε : ℝ, |α| ≤ α₀ → |ε - c₀| ≤ ε₀ →
-        JetClose K k δ
-          (WaveEvolution.datum coframe (pad 0 c₀ b₀ u₀) (pad 0 0 b₁ u₁))
-          (WaveEvolution.datum coframe (pad α ε b₀ u₀) (pad α 0 b₁ u₁)) := by
-  intro pad
-  have hconv_seq (seq : ℕ → ℝ × ℝ) (hseq : Tendsto seq atTop (𝓝 (0, c₀))) :
-      ConvergesSmoothlyOn Ω
-        (fun n => WaveEvolution.datum coframe (pad (seq n).1 (seq n).2 b₀ u₀) (pad (seq n).1 0 b₁ u₁))
-        (WaveEvolution.datum coframe (pad 0 c₀ b₀ u₀) (pad 0 0 b₁ u₁)) := by
-    let p_fn (q : ℝ × ℝ) (x : Vec3) : EuclideanSpace ℝ (StateIndex (m + 1)) :=
-      WithLp.toLp 2 fun (idx : StateIndex (m + 1)) => match idx.1 with
-        | none => pad q.1 q.2 b₀ u₀ x idx.2
-        | some none => pad q.1 0 b₁ u₁ x idx.2
-        | some (some j) => ∑ l : Fin 3,
-            coframe (initialSlice x, pad q.1 q.2 b₀ u₀ x) j l *
-              Fin.snoc (α := fun _ => ℝ) (fun i : Fin m =>
-                fderiv ℝ (fun y => b₀ y i) x (EuclideanSpace.single l 1) +
-                  q.1 * fderiv ℝ (fun y => u₀ y i) x (EuclideanSpace.single l 1))
-                (0 : ℝ) idx.2
-    have heq_p (q : ℝ × ℝ) : EqOn (p_fn q)
-        (WaveEvolution.datum coframe (pad q.1 q.2 b₀ u₀) (pad q.1 0 b₁ u₁)) Ω := by
-      intro x hx
-      ext idx
-      rcases idx with ⟨a, c⟩
-      cases a with
-      | none => rfl
-      | some a =>
-        cases a with
-        | none => rfl
-        | some j =>
-          dsimp only [p_fn, WaveEvolution.datum]
-          refine Finset.sum_congr rfl fun l _ => ?_
-          congr 1
-          cases c using Fin.lastCases with
-          | last =>
-            have hconst : (fun y => pad q.1 q.2 b₀ u₀ y (Fin.last m)) = fun _ => q.2 := by
-              ext y; simp [pad]
-            rw [hconst]; simp
-          | cast i =>
-            have hfn : (fun y => pad q.1 q.2 b₀ u₀ y i.castSucc) =
-                fun y => b₀ y i + q.1 * u₀ y i := by
-              ext y; simp [pad]
-            have hdb : DifferentiableAt ℝ (fun y => b₀ y i) x :=
-              (((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn hb₀).contDiffAt
-                (oΩ.mem_nhds hx)).differentiableAt (by simp)
-            have hdu : DifferentiableAt ℝ (fun y => u₀ y i) x :=
-              (((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn hu₀).contDiffAt
-                (oΩ.mem_nhds hx)).differentiableAt (by simp)
-            rw [hfn, Fin.snoc_castSucc, fderiv_fun_add hdb (hdu.const_mul q.1),
-              fderiv_const_mul hdu q.1, add_apply, smul_apply, smul_eq_mul]
-    have hsm : ContDiffOn ℝ ∞ (fun r : (ℝ × ℝ) × Vec3 => p_fn r.1 r.2) (univ ×ˢ Ω) := by
-      have hpad0 : ContDiffOn ℝ ∞ (fun r : (ℝ × ℝ) × Vec3 => pad r.1.1 r.1.2 b₀ u₀ r.2) (univ ×ˢ Ω) := by
-        refine (WithLp.linearEquiv 2 ℝ (Fin (m + 1) → ℝ)).symm.toContinuousLinearMap.contDiff.comp_contDiffOn ?_
-        rw [contDiffOn_pi]
-        intro j; cases j using Fin.lastCases with
-        | last =>
-          change ContDiffOn ℝ ∞ (fun r : (ℝ × ℝ) × Vec3 => Fin.snoc (α := fun _ => ℝ) (fun i : Fin m => b₀ r.2 i + r.1.1 * u₀ r.2 i) r.1.2 (Fin.last m)) (univ ×ˢ Ω)
-          simpa only [Fin.snoc_last] using (show ContDiff ℝ ∞ (fun r : (ℝ × ℝ) × Vec3 => r.1.2) from contDiff_snd.comp contDiff_fst).contDiffOn
-        | cast i =>
-          simpa [pad] using
-            ((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn
-              (hb₀.comp contDiff_snd.contDiffOn fun _ hr => hr.2)).add
-            ((contDiff_fst.comp contDiff_fst).contDiffOn.mul
-              ((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn
-                (hu₀.comp contDiff_snd.contDiffOn fun _ hr => hr.2)))
-      have hpad1 : ContDiffOn ℝ ∞ (fun r : (ℝ × ℝ) × Vec3 => pad r.1.1 0 b₁ u₁ r.2) (univ ×ˢ Ω) := by
-        refine (WithLp.linearEquiv 2 ℝ (Fin (m + 1) → ℝ)).symm.toContinuousLinearMap.contDiff.comp_contDiffOn ?_
-        rw [contDiffOn_pi]
-        intro j; cases j using Fin.lastCases with
-        | last => simpa [pad] using contDiffOn_const
-        | cast i =>
-          simpa [pad] using
-            ((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn
-              (hb₁.comp contDiff_snd.contDiffOn fun _ hr => hr.2)).add
-            ((contDiff_fst.comp contDiff_fst).contDiffOn.mul
-              ((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn
-                (hu₁.comp contDiff_snd.contDiffOn fun _ hr => hr.2)))
-      have hcf_p : ContDiffOn ℝ ∞ (fun r : (ℝ × ℝ) × Vec3 =>
-          coframe (initialSlice r.2, pad r.1.1 r.1.2 b₀ u₀ r.2)) (univ ×ˢ Ω) :=
-        hcf.comp_contDiffOn ((WaveEvolution.initialSlice_smooth.comp contDiff_snd).contDiffOn.prodMk hpad0)
-      apply (contDiffOn_piLp 2).2
-      rintro ⟨a, c⟩
-      cases a with
-      | none => exact (EuclideanSpace.proj c : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ).contDiff.comp_contDiffOn hpad0
-      | some a =>
-        cases a with
-        | none => exact (EuclideanSpace.proj c : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ).contDiff.comp_contDiffOn hpad1
-        | some j =>
-          dsimp only [p_fn]
-          refine ContDiffOn.sum fun l _ => ?_
-          have hm : ContDiffOn ℝ ∞ (fun r : (ℝ × ℝ) × Vec3 =>
-              coframe (initialSlice r.2, pad r.1.1 r.1.2 b₀ u₀ r.2) j l) (univ ×ˢ Ω) :=
-            (LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℝ ℝ j l)).contDiff.comp_contDiffOn hcf_p
-          refine hm.mul ?_
-          cases c using Fin.lastCases with
-          | last => simpa using contDiffOn_const
-          | cast i =>
-            have hg1 : ContDiffOn ℝ ∞ (fun x => fderiv ℝ (fun y => b₀ y i) x (EuclideanSpace.single l 1)) Ω :=
-              fun x hx =>
-                ((((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn hb₀).contDiffAt
-                  (oΩ.mem_nhds hx)).fderiv_right (by simp) |>.clm_apply contDiffAt_const).contDiffWithinAt
-            have hg2 : ContDiffOn ℝ ∞ (fun x => fderiv ℝ (fun y => u₀ y i) x (EuclideanSpace.single l 1)) Ω :=
-              fun x hx =>
-                ((((EuclideanSpace.proj i : EuclideanSpace ℝ (Fin m) →L[ℝ] ℝ).contDiff.comp_contDiffOn hu₀).contDiffAt
-                  (oΩ.mem_nhds hx)).fderiv_right (by simp) |>.clm_apply contDiffAt_const).contDiffWithinAt
-            simpa using (hg1.comp contDiff_snd.contDiffOn fun _ hr => hr.2).add
-              ((contDiff_fst.comp contDiff_fst).contDiffOn.mul
-                (hg2.comp contDiff_snd.contDiffOn fun _ hr => hr.2))
-    have hconv_p : ConvergesSmoothlyOn Ω (fun n => p_fn (seq n)) (p_fn (0, c₀)) :=
-      tendsto_iteratedFDeriv_of_contDiffOn_prod oΩ hsm hseq
-    intro r
-    have hpt (q : ℝ × ℝ) {x : Vec3} (hx : x ∈ Ω) : iteratedFDeriv ℝ r (p_fn q) x =
-        iteratedFDeriv ℝ r (WaveEvolution.datum coframe (pad q.1 q.2 b₀ u₀) (pad q.1 0 b₁ u₁)) x :=
-      (Filter.EventuallyEq.iteratedFDeriv ℝ (Filter.mem_of_superset (oΩ.mem_nhds hx) (heq_p q)) r).self_of_nhds
-    exact ((hconv_p r).congr fun n x hx => hpt (seq n) hx).congr_right fun x hx => hpt (0, c₀) hx
-  by_contra! hbad
-  have hseq_ex (n : ℕ) : ∃ p : ℝ × ℝ, |p.1| ≤ 1 / (n + 1 : ℝ) ∧ |p.2 - c₀| ≤ 1 / (n + 1 : ℝ) ∧
-      ¬ JetClose K k δ
-          (WaveEvolution.datum coframe (pad 0 c₀ b₀ u₀) (pad 0 0 b₁ u₁))
-          (WaveEvolution.datum coframe (pad p.1 p.2 b₀ u₀) (pad p.1 0 b₁ u₁)) := by
-    obtain ⟨α, ε, hα, hε, hn⟩ := hbad (1 / (n + 1 : ℝ)) (1 / (n + 1 : ℝ)) (by positivity) (by positivity)
-    exact ⟨(α, ε), hα, hε, hn⟩
-  choose seq hα hε hnot using hseq_ex
-  have hlim : Tendsto seq atTop (𝓝 (0, c₀)) := by
-    have hz : Tendsto (fun n : ℕ => (1 : ℝ) / (n + 1 : ℝ)) atTop (𝓝 0) :=
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have h1 : Tendsto (fun n => (seq n).1) atTop (𝓝 0) :=
-      squeeze_zero_norm (fun n => by rw [Real.norm_eq_abs]; exact hα n) hz
-    have h2 : Tendsto (fun n => (seq n).2) atTop (𝓝 c₀) := by
-      have : Tendsto (fun n => (seq n).2 - c₀) atTop (𝓝 0) :=
-        squeeze_zero_norm (fun n => by rw [Real.norm_eq_abs]; exact hε n) hz
-      simpa using this.add_const c₀
-    exact h1.prodMk_nhds h2
-  obtain ⟨n, hn⟩ := ((hconv_seq seq hlim).eventually_jetClose hK hKΩ k hδ).exists
-  exact hnot n hn
-
-
 /-- Helper: `timeShift (initialSlice 0) 0 = 0`. -/
 theorem timeShift_initialSlice_zero : timeShift (initialSlice 0) 0 = 0 := by
   ext a; cases a using Fin.cases <;> simp [timeShift, initialSlice]
 
-/-- Helper: `timeShift` inside `(fun _x => splitChart.symm (`, _x)) with `w = ε` gives the unshifted linear wave equation. -/
+/-- A solution of the shifted linear wave equation with constant last slot `ε` restricts to an unshifted linear wave solution. -/
 theorem linear_wave_of_shifted_eq {m : ℕ}
     {gInv : Vec4 → Matrix (Fin 4) (Fin 4) ℝ} {B : Vec4 → Fin 4 → ℝ}
     {D box : Set Vec4} (oD : IsOpen D) (oBox : IsOpen box) {ε : ℝ}
@@ -640,13 +486,9 @@ theorem linear_wave_of_shifted_eq {m : ℕ}
   simp only [principalValue, shiftedSource, shiftedPrincipal, WithLp.ofLp_toLp, hne, ↓reduceIte] at he
   rw [hq_shift] at he
   have hjet_coord (a : Fin 4) : (chartJet w q a).ofLp k.castSucc =
-      chartJet (fun r => (w r).ofLp k.castSucc) q a := by
-    have hd := (hw_sm.contDiffAt (oD.mem_nhds hqD)).differentiableAt (by simp)
-    have hproj := (EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ).hasFDerivAt (x := w q)
-    have hfd := (hproj.comp q hd.hasFDerivAt).fderiv
-    change (fderiv ℝ w q (EuclideanSpace.single a 1)).ofLp k.castSucc =
-      fderiv ℝ ((EuclideanSpace.proj k.castSucc : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] ℝ) ∘ w) q (EuclideanSpace.single a 1)
-    rw [hfd]; rfl
+      chartJet (fun r => (w r).ofLp k.castSucc) q a :=
+    (Analysis.HyperbolicPDE.Quasilinear.WaveEvolution.coordinate_jet w
+      ((hw_sm.contDiffAt (oD.mem_nhds hqD)).differentiableAt (by simp)) a k.castSucc).symm
   simp_rw [hd2, hd1]
   simp_rw [hjet_coord] at he
   simpa [q] using he

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.BoundaryExtension
+import Mathlib.Topology.Compactification.OnePoint.Basic
 
 /-! # Normal Coordinates and Past-Cone Agreement at a Minimal Frontier Pair
 
@@ -84,32 +85,10 @@ private lemma mfderiv_symm_inverse_eq {M : Type uM} [TopologicalSpace M] [Charte
     [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (exp : OpenPartialHomeomorph Vec4 M)
     (hmax : exp.symm ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M)
-    (hsm : ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ (exp : Vec4 → M) exp.source)
     {y : Vec4} (hy : y ∈ exp.source) :
     (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp y)).inverse =
-      mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y := by
-  have h_l : (exp.symm : M → Vec4) ∘ (exp : Vec4 → M) =ᶠ[𝓝 y] _root_.id :=
-    Filter.mem_of_superset (exp.open_source.mem_nhds hy) fun z hz => exp.left_inv hz
-  have h_r : (exp : Vec4 → M) ∘ (exp.symm : M → Vec4) =ᶠ[𝓝 (exp y)] _root_.id :=
-    Filter.mem_of_superset (exp.open_target.mem_nhds (exp.map_source hy)) fun z hz => exp.right_inv hz
-  have hd_e := (hsm.contMDiffAt (exp.open_source.mem_nhds hy)).mdifferentiableAt (by simp)
-  have hd_s := (contMDiffAt_of_mem_maximalAtlas hmax (exp.map_source hy)).mdifferentiableAt (by simp)
-  have h1 : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp y)).comp
-      (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y) = ContinuousLinearMap.id ℝ Vec4 := by
-    have := mfderiv_comp y hd_s hd_e
-    rw [h_l.mfderiv_eq, mfderiv_id] at this; exact this.symm
-  have h2 : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y).comp
-      (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp y)) = ContinuousLinearMap.id ℝ Vec4 := by
-    have hd_e' : MDifferentiableAt 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) (exp.symm (exp y)) := by
-      simpa [exp.left_inv hy] using hd_e
-    have := mfderiv_comp (exp y) hd_e' hd_s
-    rw [exp.left_inv hy, h_r.mfderiv_eq, mfderiv_id] at this; exact this.symm
-  let eCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse
-    (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp y))
-    (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y)
-    (fun v => congrArg (fun f => f v) h2)
-    (fun v => congrArg (fun f => f v) h1)
-  exact ContinuousLinearMap.inverse_equiv eCL
+      mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y :=
+  ContinuousLinearMap.ext fun v => AtlasChart.field_eq_inverse_derivative exp.symm hmax hy v
 
 /-- Two compatible torsion-free connections share the exact same geodesic predicate. -/
 private theorem isGeodesicOn_congr_conn {M : Type uM} [TopologicalSpace M] [ChartedSpace Vec4 M]
@@ -200,7 +179,7 @@ private theorem exists_framed_gauss_chart {M : Type uM}
   have hinv_eq (y : Vec4) (hy : y ∈ exp.source) :
       (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp y)).inverse =
         mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y :=
-    mfderiv_symm_inverse_eq exp hmax_atlas hsm hy
+    mfderiv_symm_inverse_eq exp hmax_atlas hy
   refine ⟨exp, r, hr_pos, hr_sub, ?_, hmax_atlas, hsm, hsmi, ?_, ?_, ?_, hmf_0⟩
   · change exp' (L 0) = p; rw [map_zero, hexp0']
   · intro y hy
@@ -368,7 +347,7 @@ private theorem shrink_normal_ball {M : Type uM}
         fun y => G.form (exp y) (T.field (exp y))
           (AtlasChart.field exp.symm (EuclideanSpace.single 0 1) (exp y)) :=
       Filter.mem_of_superset (exp.open_source.mem_nhds h0_src) fun y hy => by
-        have hinv_e := mfderiv_symm_inverse_eq exp hmax hsm hy
+        have hinv_e := mfderiv_symm_inverse_eq exp hmax hy
         have hveq : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y) (EuclideanSpace.single 0 1) =
             AtlasChart.field exp.symm (EuclideanSpace.single 0 1) (exp y) := by
           change (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y) (EuclideanSpace.single 0 1) =
@@ -383,7 +362,7 @@ private theorem shrink_normal_ball {M : Type uM}
         have h := (abs_le.1 (hy 0 0)).2; simp [minkowskiMat] at h; linarith
     refine Filter.Eventually.mono (Filter.inter_mem (exp.open_source.mem_nhds h0_src)
       (Filter.inter_mem hnorm_lt hpair_lt)) fun y ⟨hy, hgn, hgp⟩ => ⟨?_, hgp⟩
-    have hinv_e := mfderiv_symm_inverse_eq exp hmax hsm hy
+    have hinv_e := mfderiv_symm_inverse_eq exp hmax hy
     change gMat y 0 0 < 0 at hgn
     have heq : gMat y 0 0 = G.form (exp y)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y (EuclideanSpace.single 0 1))
@@ -449,26 +428,7 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
   have hinv_e (z : Vec4) (hz : z ∈ exp.source) :
       (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp z)).inverse =
         mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z := by
-    have h_l : (exp.symm : M → Vec4) ∘ (exp : Vec4 → M) =ᶠ[𝓝 z] _root_.id :=
-      Filter.mem_of_superset (exp.open_source.mem_nhds hz) fun u hu => exp.left_inv hu
-    have h_r : (exp : Vec4 → M) ∘ (exp.symm : M → Vec4) =ᶠ[𝓝 (exp z)] _root_.id :=
-      Filter.mem_of_superset (exp.open_target.mem_nhds (exp.map_source hz)) fun u hu => exp.right_inv hu
-    have hd_e := (hsm.contMDiffAt (exp.open_source.mem_nhds hz)).mdifferentiableAt (by simp)
-    have hd_s := (contMDiffAt_of_mem_maximalAtlas hmax (exp.map_source hz)).mdifferentiableAt (by simp)
-    have h1 : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp z)).comp
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z) = ContinuousLinearMap.id ℝ Vec4 := by
-      have := mfderiv_comp z hd_s hd_e; rw [h_l.mfderiv_eq, mfderiv_id] at this; exact this.symm
-    have h2 : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z).comp
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp z)) = ContinuousLinearMap.id ℝ Vec4 := by
-      have hd_e' : MDifferentiableAt 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) (exp.symm (exp z)) := by
-        simpa [exp.left_inv hz] using hd_e
-      have := mfderiv_comp (exp z) hd_e' hd_s; rw [exp.left_inv hz, h_r.mfderiv_eq, mfderiv_id] at this; exact this.symm
-    let eCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse
-      (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp z))
-      (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) z)
-      (fun v => congrArg (fun f => f v) h2)
-      (fun v => congrArg (fun f => f v) h1)
-    exact ContinuousLinearMap.inverse_equiv eCL
+    exact mfderiv_symm_inverse_eq exp hmax hz
   have hfc (τ : ℝ) (hτ : τ ∈ Icc (0 : ℝ) 1) :
       G.FutureCausalAt (T.field (γ τ)) (curveVelocity (I := 𝓘(ℝ, Vec4)) γ τ) := by
     rw [hvel τ hτ]
@@ -631,7 +591,7 @@ private theorem exp_mem_causalPast_of_pastCone {M : Type uM}
     exact ⟨hnorm_le, hpair_T.le⟩
   have hnz : ∀ τ ∈ Icc (0 : ℝ) 1, curveVelocity (I := 𝓘(ℝ, Vec4)) γ τ ≠ 0 := fun τ hτ h0 => by
     rw [hvel τ hτ] at h0
-    have hinv_e := mfderiv_symm_inverse_eq exp hmax hsm (hsrc (hmem τ hτ))
+    have hinv_e := mfderiv_symm_inverse_eq exp hmax (hsrc (hmem τ hτ))
     have h1 := congrArg (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp ((1 - τ) • y))) h0
     rw [map_zero, ← hinv_e] at h1
     have h2 : mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) exp.symm (exp ((1 - τ) • y)) =
@@ -793,156 +753,69 @@ private lemma linearIndependent_of_minkowski_gram {M : Type uM}
 private lemma metric_form_tendsto {M : Type uM}
     [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (G : LorentzianMetric 𝓘(ℝ, Vec4) M)
-    {ps : ℕ → M} {p : M} {us vs : (n : ℕ) → TangentSpace 𝓘(ℝ, Vec4) (ps n)}
-    {u v : TangentSpace 𝓘(ℝ, Vec4) p}
+    {p : M} {u v : TangentSpace 𝓘(ℝ, Vec4) p}
+    {ps : ℕ → M} {us : (n : ℕ) → TangentSpace 𝓘(ℝ, Vec4) (ps n)}
+    {vs : (n : ℕ) → TangentSpace 𝓘(ℝ, Vec4) (ps n)}
     (hps : Tendsto ps atTop (𝓝 p))
     (hus : Tendsto (fun n => TotalSpace.mk' Vec4 (E := TangentSpace 𝓘(ℝ, Vec4)) (ps n) (us n)) atTop
       (𝓝 (TotalSpace.mk' Vec4 (E := TangentSpace 𝓘(ℝ, Vec4)) p u)))
     (hvs : Tendsto (fun n => TotalSpace.mk' Vec4 (E := TangentSpace 𝓘(ℝ, Vec4)) (ps n) (vs n)) atTop
       (𝓝 (TotalSpace.mk' Vec4 (E := TangentSpace 𝓘(ℝ, Vec4)) p v))) :
     Tendsto (fun n => G.form (ps n) (us n) (vs n)) atTop (𝓝 (G.form p u v)) := by
-  let ch := chartAt Vec4 p
-  have hch_m : ch ∈ IsManifold.maximalAtlas 𝓘(ℝ, Vec4) ∞ M :=
-    IsManifold.subset_maximalAtlas (chart_mem_atlas Vec4 p)
-  have hp_ch : p ∈ ch.source := mem_chart_source Vec4 p
-  have hps_ch : ∀ᶠ n in atTop, ps n ∈ ch.source := hps.eventually (ch.open_source.mem_nhds hp_ch)
-  have hch_inv_sm : ContMDiffOn 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ∞ (ch.symm : Vec4 → M) ch.target :=
-    fun z hz => (contMDiffAt_symm_of_mem_maximalAtlas hch_m hz).contMDiffWithinAt
-  have hcw_eq_ch (q : M) (hq : q ∈ ch.source) (a b : TangentSpace 𝓘(ℝ, Vec4) q) :
-      G.form q a b =
-        AtlasChart.metricInChart G.toPseudoRiemannianMetric ch (ch q)
-          (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch q a)
-          (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch q b) := by
-    unfold AtlasChart.metricInChart; dsimp only
-    have hinv : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ch.symm (ch q))).inverse =
-        mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (ch.symm : Vec4 → M) (ch q) :=
-      mfderiv_symm_inverse_eq ch.symm (by simpa using hch_m) hch_inv_sm (ch.map_source hq)
-    have hcl_gen : ∀ (x₀ : M) (hx₀ : x₀ ∈ ch.source) (y₀ : Vec4) (_ : ch x₀ = y₀) (w : TangentSpace 𝓘(ℝ, Vec4) x₀),
-        mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (ch.symm : Vec4 → M) y₀
-          (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch x₀ w) =
-        tangentSpaceCast 𝓘(ℝ, Vec4) x₀ (ch.symm y₀) w := by
-      rintro x₀ hx₀ _ rfl w
-      have h1 := mfderiv_comp_apply x₀
-        ((contMDiffAt_symm_of_mem_maximalAtlas hch_m (ch.map_source hx₀)).mdifferentiableAt (by simp))
-        ((contMDiffAt_of_mem_maximalAtlas hch_m hx₀).mdifferentiableAt (by simp)) w
-      have hev : ((ch.symm : Vec4 → M) ∘ (ch : M → Vec4)) =ᶠ[𝓝 x₀] _root_.id :=
-        Filter.mem_of_superset (ch.open_source.mem_nhds hx₀) fun _ h => ch.left_inv h
-      have hmf := congrArg (fun L => L w)
-        (Filter.EventuallyEq.mfderiv_eq (I := 𝓘(ℝ, Vec4)) (I' := 𝓘(ℝ, Vec4)) hev)
-      have h2 := h1.symm.trans hmf
-      change mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (ch.symm : Vec4 → M) (ch x₀)
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch x₀ w) = tangentSpaceCast 𝓘(ℝ, Vec4) x₀ (ch.symm (ch x₀)) w
-      exact h2.trans (by simp [mfderiv_id])
-    have hcast_g : ∀ (a₁ a₂ : M) (hab : a₁ = a₂) (x₁ y₁ : TangentSpace 𝓘(ℝ, Vec4) a₁),
-        G.form a₁ x₁ y₁ =
-          G.form a₂ (tangentSpaceCast 𝓘(ℝ, Vec4) a₁ a₂ x₁) (tangentSpaceCast 𝓘(ℝ, Vec4) a₁ a₂ y₁) := by
-      rintro _ _ rfl _ _; rfl
-    change G.form q a b =
-      G.form (ch.symm (ch q))
-        ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ch.symm (ch q))).inverse (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch q a))
-        ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ch.symm (ch q))).inverse (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch q b))
-    rw [hinv]
-    have ha' := hcl_gen q hq (ch q) rfl a
-    have hb' := hcl_gen q hq (ch q) rfl b
-    exact (hcast_g q (ch.symm (ch q)) (ch.left_inv hq).symm a b).trans (by
-      have harg : ∀ (x₁ y₁ x₂ y₂ : TangentSpace 𝓘(ℝ, Vec4) (ch.symm (ch q))), x₁ = x₂ → y₁ = y₂ →
-          G.form (ch.symm (ch q)) x₁ y₁ = G.form (ch.symm (ch q)) x₂ y₂ := by
-        rintro _ _ _ _ rfl rfl; rfl
-      exact harg _ _ _ _ ha'.symm hb'.symm)
-  have hsum_v (a : Vec4) : a = ∑ i : Fin 4, a i • EuclideanSpace.single i (1 : ℝ) := by
-    ext k; simp [EuclideanSpace.single, Pi.single_apply]
-  have hexpand (x a b : Vec4) :
-      AtlasChart.metricInChart G.toPseudoRiemannianMetric ch x a b =
-        ∑ i : Fin 4, ∑ j : Fin 4, a i * b j *
-          AtlasChart.metricInChart G.toPseudoRiemannianMetric ch x
-            (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) := by
-    let Bx : Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ := AtlasChart.metricInChart G.toPseudoRiemannianMetric ch x
-    change Bx a b = _
-    conv_lhs => rw [hsum_v a, hsum_v b]
-    rw [clm_sum_right Bx]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_smul, _root_.smul_apply, smul_eq_mul, clm_sum_left, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [map_smul, smul_eq_mul]; ring
-  have htm_u : Tendsto (fun n => (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (us n) : Vec4)) atTop
-      (𝓝 (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p u : Vec4)) := by
-    have hsm := (contMDiffAt_of_mem_maximalAtlas hch_m hp_ch).contMDiffAt_tangentMap
-      (X := TotalSpace.mk' Vec4 p u) (m := ∞) (by simp)
-    exact (continuous_snd.continuousAt.tendsto).comp
-      (((tangentBundleModelSpaceHomeomorph 𝓘(ℝ, Vec4)).continuous.continuousAt.comp hsm.continuousAt).tendsto.comp hus)
-  have htm_v : Tendsto (fun n => (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (vs n) : Vec4)) atTop
-      (𝓝 (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p v : Vec4)) := by
-    have hsm := (contMDiffAt_of_mem_maximalAtlas hch_m hp_ch).contMDiffAt_tangentMap
-      (X := TotalSpace.mk' Vec4 p v) (m := ∞) (by simp)
-    exact (continuous_snd.continuousAt.tendsto).comp
-      (((tangentBundleModelSpaceHomeomorph 𝓘(ℝ, Vec4)).continuous.continuousAt.comp hsm.continuousAt).tendsto.comp hvs)
-  have hpair_eq (q : M) (hq : q ∈ ch.source) (i j : Fin 4) :
-      G.pairField (AtlasChart.field ch (EuclideanSpace.single i 1))
-        (AtlasChart.field ch (EuclideanSpace.single j 1)) q =
-      AtlasChart.metricInChart G.toPseudoRiemannianMetric ch (ch q)
-        (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) := by
-    change G.form q (AtlasChart.field ch (EuclideanSpace.single i 1) q)
-        (AtlasChart.field ch (EuclideanSpace.single j 1) q) = _
-    rw [hcw_eq_ch q hq]
-    have hfv (w : Vec4) : mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch q (AtlasChart.field ch w q) = w := by
-      have hq' : ch.symm (ch q) ∈ ch.source := ch.map_target (ch.map_source hq)
-      have h1 := mfderiv_comp_apply (ch q)
-        ((contMDiffAt_of_mem_maximalAtlas hch_m hq').mdifferentiableAt (by simp))
-        ((contMDiffAt_symm_of_mem_maximalAtlas hch_m (ch.map_source hq)).mdifferentiableAt (by simp)) w
-      have hev : (ch : M → Vec4) ∘ ch.symm =ᶠ[𝓝 (ch q)] _root_.id :=
-        Filter.mem_of_superset (ch.open_target.mem_nhds (ch.map_source hq)) fun _ h => ch.right_inv h
-      have hmf := congrArg (fun L => L w)
-        (Filter.EventuallyEq.mfderiv_eq (I := 𝓘(ℝ, Vec4)) (I' := 𝓘(ℝ, Vec4)) hev)
-      have hcast : ∀ {a b : M}, a = b →
-          mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch a (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch.symm (ch q) w) =
-            mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch b (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch.symm (ch q) w) := by
-        rintro _ _ rfl; rfl
-      have hinv : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ch.symm (ch q))).inverse =
-          mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (ch.symm : Vec4 → M) (ch q) :=
-        mfderiv_symm_inverse_eq ch.symm (by simpa using hch_m) hch_inv_sm (ch.map_source hq)
-      have hfl : AtlasChart.field ch w q = mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch.symm (ch q) w := by
-        change (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch q).inverse w = _
-        have hc : ∀ {a b : M}, a = b → (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch a).inverse w =
-            (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch b).inverse w := by rintro _ _ rfl; rfl
-        rw [hc (ch.left_inv hq).symm, hinv]; rfl
-      rw [hfl]
-      have htr : ∀ (y₁ y₂ : Vec4), y₁ = y₂ → (tangentSpaceCast 𝓘(ℝ, Vec4) y₁ y₂ w : Vec4) = w := by
-        rintro _ _ rfl; rfl
-      have hres : mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch q (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch.symm (ch q) w) =
-          tangentSpaceCast 𝓘(ℝ, Vec4) (ch q) (ch (ch.symm (ch q))) w :=
-        (hcast (ch.left_inv hq).symm).trans (h1.symm.trans (hmf.trans (by simp [mfderiv_id])))
-      exact hres.trans (htr (ch q) (ch (ch.symm (ch q))) (ch.right_inv (ch.map_source hq)).symm)
-    rw [hfv, hfv]
-  have hlim_rhs : Tendsto (fun n =>
-      ∑ i : Fin 4, ∑ j : Fin 4,
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (us n) : Vec4).ofLp i *
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (vs n) : Vec4).ofLp j *
-        AtlasChart.metricInChart G.toPseudoRiemannianMetric ch (ch (ps n))
-          (EuclideanSpace.single i 1) (EuclideanSpace.single j 1))
-      atTop (𝓝 (∑ i : Fin 4, ∑ j : Fin 4,
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p u : Vec4).ofLp i *
-        (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p v : Vec4).ofLp j *
-        AtlasChart.metricInChart G.toPseudoRiemannianMetric ch (ch p)
-          (EuclideanSpace.single i 1) (EuclideanSpace.single j 1))) :=
-    tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ => by
-      have ha : Tendsto (fun n => (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (us n) : Vec4).ofLp i) atTop
-          (𝓝 ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p u : Vec4).ofLp i)) :=
-        (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp htm_u
-      have hb : Tendsto (fun n => (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (vs n) : Vec4).ofLp j) atTop
-          (𝓝 ((mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p v : Vec4).ofLp j)) :=
-        (EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp htm_v
-      have hmc := AtlasChart.metricField_smooth G.toPseudoRiemannianMetric ch hch_m hp_ch
-        (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)
-      have hc0 := hmc.continuousAt.tendsto.comp hps
-      rw [hpair_eq p hp_ch i j] at hc0
-      have hc := hc0.congr' (hps_ch.mono fun n hn => hpair_eq (ps n) hn i j)
-      exact (ha.mul hb).mul hc
-  have hlim_p := hexpand (ch p) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p u : Vec4) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch p v : Vec4)
-  rw [← hlim_p, ← hcw_eq_ch p hp_ch] at hlim_rhs
-  refine hlim_rhs.congr' (hps_ch.mono fun n hn => ?_)
-  have hn_e := hexpand (ch (ps n)) (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (us n) : Vec4)
-    (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) ch (ps n) (vs n) : Vec4)
-  exact hn_e.symm.trans (hcw_eq_ch (ps n) hn (us n) (vs n)).symm
+  have hcont_elim {Z : Type uM} [TopologicalSpace Z] {z : Z} {zs : ℕ → Z}
+      (hz : Tendsto zs atTop (𝓝 z)) : Continuous (fun k : OnePoint ℕ => OnePoint.elim k z zs) := by
+    rw [continuous_iff_continuousAt]
+    intro k
+    cases k using OnePoint.rec with
+    | infty =>
+      rw [ContinuousAt, Filter.tendsto_def]
+      intro s hs
+      obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (hz.eventually hs)
+      let K : Set ℕ := Set.Iio N
+      have hU_open : IsOpen (((↑) '' K : Set (OnePoint ℕ))ᶜ) :=
+        OnePoint.isOpen_compl_image_coe.2 ⟨isClosed_discrete K, (Set.finite_Iio N).isCompact⟩
+      have hinf_mem : (OnePoint.infty : OnePoint ℕ) ∈ ((↑) '' K : Set (OnePoint ℕ))ᶜ := by
+        rintro ⟨n, _, hn⟩; exact OnePoint.coe_ne_infty n hn
+      refine Filter.mem_of_superset (hU_open.mem_nhds hinf_mem) fun x hx => ?_
+      cases x using OnePoint.rec with
+      | infty => change z ∈ s; exact mem_of_mem_nhds hs
+      | coe n =>
+        have hge : N ≤ n := by
+          by_contra hlt; exact hx ⟨n, lt_of_not_ge hlt, rfl⟩
+        exact hN n hge
+    | coe n =>
+      have hopen : IsOpen ({(n : OnePoint ℕ)} : Set (OnePoint ℕ)) := by
+        simpa using OnePoint.isOpen_image_coe.2 (isOpen_discrete ({n} : Set ℕ))
+      rw [ContinuousAt]
+      refine tendsto_nhds_of_eventually_eq (Filter.mem_of_superset (hopen.mem_nhds rfl) fun x hx => ?_)
+      change OnePoint.elim x z zs = OnePoint.elim (n : OnePoint ℕ) z zs
+      rw [Set.mem_singleton_iff.1 hx]
+  have hcoe_top : Tendsto ((↑) : ℕ → OnePoint ℕ) atTop (𝓝 (OnePoint.infty : OnePoint ℕ)) := by
+    rw [Filter.tendsto_def]
+    intro s hs
+    obtain ⟨U, hU_sub, hU_open, hinf_U⟩ := mem_nhds_iff.1 hs
+    have hKc : IsCompact (((↑) : ℕ → OnePoint ℕ) ⁻¹' U)ᶜ :=
+      ((OnePoint.isOpen_iff_of_mem hinf_U).1 hU_open).2
+    have hfin : ((((↑) : ℕ → OnePoint ℕ) ⁻¹' U)ᶜ).Finite := hKc.finite_of_discrete
+    obtain ⟨N, hN⟩ := hfin.bddAbove
+    refine Filter.eventually_atTop.2 ⟨N + 1, fun n hn => hU_sub ?_⟩
+    by_contra hnot
+    exact absurd (hN hnot) (by omega)
+  let b : OnePoint ℕ → M := fun k => OnePoint.elim k p ps
+  let vb : (k : OnePoint ℕ) → TangentSpace 𝓘(ℝ, Vec4) (b k) := fun k =>
+    match k with | (none : OnePoint ℕ) => u | some n => us n
+  let wb : (k : OnePoint ℕ) → TangentSpace 𝓘(ℝ, Vec4) (b k) := fun k =>
+    match k with | (none : OnePoint ℕ) => v | some n => vs n
+  have hvb : Continuous (fun k : OnePoint ℕ => TotalSpace.mk' Vec4 (b k) (vb k)) :=
+    (hcont_elim hus).congr fun k => by cases k using OnePoint.rec <;> rfl
+  have hwb : Continuous (fun k : OnePoint ℕ => TotalSpace.mk' Vec4 (b k) (wb k)) :=
+    (hcont_elim hvs).congr fun k => by cases k using OnePoint.rec <;> rfl
+  have hpair : Continuous (fun k : OnePoint ℕ => G.form (b k) (vb k) (wb k)) :=
+    G.toPseudoRiemannianMetric.continuous_pair (hcont_elim hps) hvb hwb
+  have htend : Tendsto (fun n : ℕ => G.form (b n) (vb n) (wb n)) atTop
+      (𝓝 (G.form (b OnePoint.infty) (vb OnePoint.infty) (wb OnePoint.infty))) :=
+    (hpair.tendsto OnePoint.infty).comp hcoe_top
+  exact htend
 
 omit [Nonempty S] in
 /-- A past-directed timelike geodesic segment starting in the chronological past of `r₁`
@@ -1255,7 +1128,7 @@ private lemma match_strict_past_cone
   have hcw_sym_inv (q : D₁.M) (hq : q ∈ cw.source) :
       (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) cw q).inverse =
         mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (cw.symm : Vec4 → D₁.M) (cw q) := by
-    have h := mfderiv_symm_inverse_eq cw.symm (by simpa using hcw_atlas) hcw_sym_sm (cw.map_source hq)
+    have h := mfderiv_symm_inverse_eq cw.symm (by simpa using hcw_atlas) (cw.map_source hq)
     have h' : (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) cw (cw.symm (cw q))).inverse =
         mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (cw.symm : Vec4 → D₁.M) (cw q) := h
     have hcast : ∀ {p₁ p₂ : D₁.M}, p₁ = p₂ →
@@ -1974,7 +1847,6 @@ theorem normal_charts_past_cone_eq
       hgr_eq τ ⟨by linarith [hτ.1], hτ.2⟩
     have heq : γrev τ = exp₁ (τ • ((-r₀) • EuclideanSpace.single 0 1)) := h1.trans h2
     have ht1 : (-r₀) * τ + tstar = tstar - s := by dsimp [τ]; field_simp [hr₀_pos.ne']; ring
-    have heq := h1.trans h2
     have ht2 : τ • ((-r₀) • EuclideanSpace.single (0 : Fin 4) (1 : ℝ)) = (-s) • EuclideanSpace.single 0 1 := by
       rw [smul_smul]; congr 1; dsimp [τ]; field_simp [hr₀_pos.ne']
     dsimp only [γrev] at heq

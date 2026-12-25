@@ -545,68 +545,7 @@ private lemma curve_coord_bounds {M : Type uM} [TopologicalSpace M] [ChartedSpac
         have : ∀ {p₁ p₂ : M} (hp : p₁ = p₂) (u : Vec4),
             T.FutureTimelikeAt p₂ u → T.FutureTimelikeAt p₁ u := by rintro _ _ rfl _; exact id
         exact this hyγ _ hft
-      have hnp := G.future_pair_nonpos (T.timelike (exp y)) ⟨h0f.1.le, h0f.2.le⟩ ⟨hft_y.1.le, hft_y.2.le⟩
-      rcases lt_or_eq_of_le hnp with hlt | heq0
-      · exact hlt
-      · exfalso
-        have h01 := metricMatInChart_quad G exp hexp_atlas (hU_sub hyU)
-          (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y (EuclideanSpace.single 0 1)) v_y
-        rw [he0_eq, hcast_eq, heq0] at h01
-        have h01' : ∑ j : Fin 4, metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 j * cv j = 0 := by
-          dsimp only at h01
-          rw [Finset.sum_eq_single 0] at h01
-          · simpa [EuclideanSpace.single] using h01.symm
-          · intro i _ hi; simp [EuclideanSpace.single, hi]
-          · intro h; exact absurd (Finset.mem_univ 0) h
-        have hcv0_ne : cv 0 ≠ 0 := fun hcz => by
-          have := spatial_nonneg_of_close (hclose y hyU) hcz; linarith
-        let w : Vec4 := cv - cv 0 • EuclideanSpace.single 0 1
-        have hw_nn := spatial_nonneg_of_close (hclose y hyU) (z := w) (by simp [w, EuclideanSpace.single])
-        have hg00_neg : metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 0 < 0 := by
-          have h := (abs_le.1 (hclose y hyU 0 0)).2; simp [minkowskiMat_entry] at h; linarith
-        have hsym_m := metricMatInChart_symm G.toPseudoRiemannianMetric exp.symm y
-        have hw_eq : Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => w i) (fun i => w i) =
-            Matrix.toBilin' (metricMatInChart G.toPseudoRiemannianMetric exp.symm y) (fun i => cv i) (fun i => cv i) +
-            (cv 0) ^ 2 * metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 0 := by
-          simp only [Matrix.toBilin'_apply]
-          have hwi (i : Fin 4) : w i = cv i - cv 0 * (if i = 0 then 1 else 0) := by
-            simp [w, EuclideanSpace.single]
-          simp_rw [hwi]
-          have ht' (i j : Fin 4) : metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j *
-              (cv i - cv 0 * if i = 0 then 1 else 0) * (cv j - cv 0 * if j = 0 then 1 else 0) =
-              metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i * cv j -
-              cv 0 * ((if i = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv j else 0) +
-                      (if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i else 0)) +
-              (cv 0) ^ 2 * (if i = 0 then if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j else 0 else 0) := by
-            split_ifs <;> ring
-          have hsw (u : Fin 4 → ℝ) : ∑ i : Fin 4, ∑ j : Fin 4, u i * metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * u j =
-              ∑ i : Fin 4, ∑ j : Fin 4, metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * u i * u j :=
-            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-          rw [hsw, hsw]
-          simp_rw [ht', Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-          have hs1 : ∑ i : Fin 4, ∑ j : Fin 4, (if i = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv j else 0) = 0 := by
-            simp [h01']
-          have hs2 : ∑ i : Fin 4, ∑ j : Fin 4, (if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i else 0) = 0 := by
-            rw [Finset.sum_comm]
-            have : ∑ j : Fin 4, ∑ i : Fin 4, (if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i else 0) =
-                ∑ i : Fin 4, metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 i * cv i := by
-              rw [Finset.sum_eq_single 0]
-              · refine Finset.sum_congr rfl fun i _ => ?_
-                have hsy : metricMatInChart G.toPseudoRiemannianMetric exp.symm y i 0 =
-                    metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 i := by
-                  simpa [Matrix.IsSymm, Matrix.transpose_apply] using congrFun (congrFun hsym_m 0) i
-                simp [hsy]
-              · intro j _ hj; simp [hj]
-              · intro h; exact absurd (Finset.mem_univ 0) h
-            rw [this, h01']
-          have hs3 : ∑ i : Fin 4, ∑ j : Fin 4, (if i = 0 then if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j else 0 else 0) =
-              metricMatInChart G.toPseudoRiemannianMetric exp.symm y 0 0 := by simp
-          have hs12 : ∑ i : Fin 4, ∑ j : Fin 4,
-              ((if i = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv j else 0) +
-               (if j = 0 then metricMatInChart G.toPseudoRiemannianMetric exp.symm y i j * cv i else 0)) = 0 := by
-            simp_rw [Finset.sum_add_distrib]; rw [hs1, hs2]; ring
-          rw [hs12, hs3]; ring
-        nlinarith [hw_nn, hw_eq, hquad_v, hg00_neg, sq_pos_of_ne_zero hcv0_ne]
+      exact G.pair_neg_of_future (T.timelike (exp y)) h0f.1 h0f.2 ⟨hft_y.1.le, hft_y.2.le⟩ (fun hz => by simpa [hz] using hft_y.1)
     have h01 := metricMatInChart_quad G exp hexp_atlas (hU_sub hyU)
       (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (exp : Vec4 → M) y (EuclideanSpace.single 0 1)) v_y
     rw [he0_eq, hcast_eq] at h01
@@ -795,36 +734,14 @@ theorem isCauchyOn_union_hyperboloid_cap {M : Type uM} [TopologicalSpace M]
           (fun s hs => (hcb s (interior_subset hs)).2.2.1)
       have := hsm_t.monotoneOn a.2 b.2 hab; linarith
     have hspeed : ∀ a b : J, a ≤ b → ‖(splitChart (yc b.1)).2 - (splitChart (yc a.1)).2‖ ≤ 2 * ((yc b.1 0 + ε) - (yc a.1 0 + ε)) := by
-      intro a b hab
-      set w : Vec3 := (splitChart (yc b.1)).2 - (splitChart (yc a.1)).2
-      by_cases hw : w = 0
-      · rw [hw, norm_zero]
-        have := hmono_t hab; linarith
-      have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw
-      let u : Vec3 := ‖w‖⁻¹ • w
-      have hun : ‖u‖ = 1 := by simp [u, norm_smul, inv_mul_cancel₀ hwn.ne']
-      have hIcc : Icc a.1 b.1 ⊆ J := ordJ.out a.2 b.2
-      let g : ℝ → ℝ := fun s => 2 * yc s 0 - @inner ℝ Vec3 _ u ((splitChart (yc s)).2)
-      have hg_d (s : ℝ) (hs : s ∈ Icc a.1 b.1) :
-          HasDerivAt g (2 * deriv (fun r => yc r 0) s - @inner ℝ Vec3 _ u (deriv (fun r => (splitChart (yc r)).2) s)) s :=
-        ((hcb s (hIcc hs)).1.const_mul 2).sub (by convert (hasDerivAt_const s u).inner ℝ (hcb s (hIcc hs)).2.1 using 1; rw [inner_zero_left, add_zero])
-      have hg_mono : MonotoneOn g (Icc a.1 b.1) :=
-        monotoneOn_of_deriv_nonneg (convex_Icc a.1 b.1)
-          (fun s hs => (hg_d s hs).continuousAt.continuousWithinAt)
-          (fun s hs => (hg_d s (interior_subset hs)).differentiableAt.differentiableWithinAt)
-          (fun s hs => by
-            rw [(hg_d s (interior_subset hs)).deriv]
-            have hcs := real_inner_le_norm u (deriv (fun r => (splitChart (yc r)).2) s)
-            rw [hun, one_mul] at hcs
-            linarith [(hcb s (hIcc (interior_subset hs))).2.2.2.1])
-      have hle := hg_mono ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
-      have hinner_w : @inner ℝ Vec3 _ u w = ‖w‖ := by
-        simp only [u, inner_smul_left, RCLike.conj_to_real, real_inner_self_eq_norm_sq, sq]
-        exact inv_mul_cancel_left₀ hwn.ne' ‖w‖
-      have hsub : @inner ℝ Vec3 _ u ((splitChart (yc b.1)).2) - @inner ℝ Vec3 _ u ((splitChart (yc a.1)).2) = ‖w‖ := by
-        rw [← inner_sub_right]; exact hinner_w
-      change 2 * yc a.1 0 - @inner ℝ Vec3 _ u ((splitChart (yc a.1)).2) ≤ 2 * yc b.1 0 - @inner ℝ Vec3 _ u ((splitChart (yc b.1)).2) at hle
-      linarith
+      have hint := CausalDiamond.integrate_coordinate_cone J ordJ.convex
+        (fun s => yc s 0 + ε) (fun s => (splitChart (yc s)).2)
+        (fun s => deriv (fun r => yc r 0) s) (fun s => deriv (fun r => (splitChart (yc r)).2) s) 2
+        (fun s hs => (hcb s hs).1.add_const ε)
+        (fun s hs => (hcb s hs).2.1)
+        (fun s hs => (hcb s hs).2.2.1)
+        (fun s hs => (hcb s hs).2.2.2.1.le)
+      exact fun a b hab => hint.2 a.1 a.2 b.1 b.2 hab
     have : Nonempty J := hJne.to_subtype
     obtain ⟨tStar, ySp, _, htLim, hspLim⟩ := CausalDiamond.past_endpoint_of_nonnegative_time
       (fun s : J => yc s.1 0 + ε) (fun s : J => (splitChart (yc s.1)).2) hmono_t 2 (5 * ε + τ + 1) 0
@@ -870,33 +787,45 @@ theorem isCauchyOn_union_hyperboloid_cap {M : Type uM} [TopologicalSpace M]
             (exp.map_source (hU₀_sub hy))
             (EuclideanSpace.single a 1) (EuclideanSpace.single b 1)).comp y
             (hsm.contMDiffAt (exp.open_source.mem_nhds (hU₀_sub hy)))).continuousAt.continuousWithinAt
-        have hinv_c (a b : Fin 4) : ContinuousOn (fun y => (metricMatInChart G.toPseudoRiemannianMetric exp.symm y)⁻¹ a b) U₀ :=
-          fun y hy => by
-            let Mf (z : Vec4) : Matrix (Fin 4) (Fin 4) ℝ := metricMatInChart G.toPseudoRiemannianMetric exp.symm z
-            have hdet : (Mf y).det ≠ 0 :=
-              metricMatInChart_det_ne_zero G.toPseudoRiemannianMetric exp.symm hexp_atlas (hU₀_sub hy : y ∈ exp.symm.target)
-            have hmat_c : ContinuousWithinAt Mf U₀ y :=
-              continuousWithinAt_pi.2 fun p => continuousWithinAt_pi.2 fun q => hg_c p q y hy
-            have hdet_c : ContinuousWithinAt (fun z => (Mf z).det) U₀ y :=
-              (continuous_id.matrix_det).continuousAt.comp_continuousWithinAt hmat_c
-            have hadj_c : ContinuousWithinAt (fun z => (Mf z).adjugate a b) U₀ y := by
-              have hcont_adj : Continuous (fun A : Matrix (Fin 4) (Fin 4) ℝ => A.adjugate a b) := by
-                have hA : ∀ (r c : Fin 4), Continuous (fun A : Matrix (Fin 4) (Fin 4) ℝ => A r c) := fun r c =>
-                  (continuous_apply c).comp (continuous_apply r)
-                simp_rw [Matrix.adjugate_apply, Matrix.det_apply]
-                refine continuous_finsetSum _ fun σ _ => (continuous_finsetProd _ fun r _ => ?_).const_smul (Equiv.Perm.sign σ)
-                by_cases hr : σ r = b
-                · have : (fun A : Matrix (Fin 4) (Fin 4) ℝ => Matrix.updateRow A b (Pi.single a (1 : ℝ)) (σ r) r) = fun _ => (Pi.single a (1 : ℝ) : Fin 4 → ℝ) r := by
-                    funext A; rw [hr, Matrix.updateRow_self]
-                  rw [this]; exact continuous_const
-                · have : (fun A : Matrix (Fin 4) (Fin 4) ℝ => Matrix.updateRow A b (Pi.single a 1) (σ r) r) = fun A => A (σ r) r := by
-                    funext A; rw [Matrix.updateRow_ne hr]
-                  rw [this]; exact hA (σ r) r
-              exact hcont_adj.continuousAt.comp_continuousWithinAt hmat_c
-            have hformula : (fun z => (Mf z)⁻¹ a b) = fun z => (Mf z).det⁻¹ * (Mf z).adjugate a b := funext fun z => by
-              rw [Matrix.inv_def, Ring.inverse_eq_inv']; rfl
-            rw [show (fun y => (metricMatInChart G.toPseudoRiemannianMetric exp.symm y)⁻¹ a b) = fun z => (Mf z).det⁻¹ * (Mf z).adjugate a b from hformula]
-            exact (hdet_c.inv₀ hdet).mul hadj_c
+        have hinv_c (a b : Fin 4) : ContinuousOn (fun y => (metricMatInChart G.toPseudoRiemannianMetric exp.symm y)⁻¹ a b) U₀ := by
+          let eMat := Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)
+          let eL : Matrix (Fin 4) (Fin 4) ℝ →L[ℝ] (Vec4 →L[ℝ] Vec4) :=
+            eMat.toAlgEquiv.toLinearEquiv.toLinearMap.toContinuousLinearMap
+          intro y hy
+          let Mf (z : Vec4) : Matrix (Fin 4) (Fin 4) ℝ := metricMatInChart G.toPseudoRiemannianMetric exp.symm z
+          have hdet (z : Vec4) (hz : z ∈ U₀) : (Mf z).det ≠ 0 :=
+            metricMatInChart_det_ne_zero G.toPseudoRiemannianMetric exp.symm hexp_atlas (hU₀_sub hz : z ∈ exp.symm.target)
+          have hmat_c : ContinuousWithinAt Mf U₀ y :=
+            continuousWithinAt_pi.2 fun p => continuousWithinAt_pi.2 fun q => hg_c p q y hy
+          obtain ⟨u, hu⟩ := (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (hdet y hy))
+          let eCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse (eMat u.val) (eMat u.inv)
+            (fun v => by change (eMat u.inv * eMat u.val) v = v; rw [← map_mul, u.inv_val, map_one]; rfl)
+            (fun v => by change (eMat u.val * eMat u.inv) v = v; rw [← map_mul, u.val_inv, map_one]; rfl)
+          have hCL_inv : (eMat (Mf y)).IsInvertible := ⟨eCL, by rw [← hu]; rfl⟩
+          have hinv_eq (z : Vec4) (hz : z ∈ U₀) :
+              (Mf z)⁻¹ a b = ((eMat (Mf z)).inverse (EuclideanSpace.single b 1)) a := by
+            obtain ⟨uz, huz⟩ := (Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 (hdet z hz))
+            let eCLz : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse (eMat uz.val) (eMat uz.inv)
+              (fun v => by change (eMat uz.inv * eMat uz.val) v = v; rw [← map_mul, uz.inv_val, map_one]; rfl)
+              (fun v => by change (eMat uz.val * eMat uz.inv) v = v; rw [← map_mul, uz.val_inv, map_one]; rfl)
+            have hcz : eMat (Mf z) = eCLz.toContinuousLinearMap := by rw [← huz]; rfl
+            rw [hcz, ContinuousLinearMap.inverse_equiv eCLz]
+            have hiz : (Mf z)⁻¹ = uz.inv := Matrix.inv_eq_right_inv (by rw [← huz]; exact uz.val_inv)
+            rw [hiz]
+            change uz.inv a b = (eMat uz.inv (EuclideanSpace.single b 1)).ofLp a
+            simp [eMat, Matrix.ofLp_toEuclideanCLM, Matrix.mulVec, dotProduct, EuclideanSpace.single]
+          have hc_ev : ContinuousWithinAt (fun z => ((eMat (Mf z)).inverse (EuclideanSpace.single b 1)) a) U₀ y := by
+            have hinv_at : ContinuousAt (fun T : Vec4 →L[ℝ] Vec4 => (T.inverse (EuclideanSpace.single b 1)) a)
+                (eMat (Mf y)) :=
+              (EuclideanSpace.proj a : Vec4 →L[ℝ] ℝ).continuous.continuousAt.comp
+                ((ContinuousLinearMap.apply ℝ Vec4 (EuclideanSpace.single b 1)).continuous.continuousAt.comp
+                  (hCL_inv.contDiffAt_map_inverse (n := 0)).continuousAt)
+            have he_at : ContinuousWithinAt (fun z => eMat (Mf z)) U₀ y :=
+              (eL.continuous.continuousAt (x := Mf y)).comp_continuousWithinAt hmat_c
+            exact ContinuousAt.comp_continuousWithinAt
+              (g := fun T : Vec4 →L[ℝ] Vec4 => (T.inverse (EuclideanSpace.single b 1)) a)
+              (f := fun z => eMat (Mf z)) hinv_at he_at
+          exact hc_ev.congr (fun z hz => hinv_eq z hz) (hinv_eq y hy)
         obtain ⟨δ, hδ, hpos_φ⟩ := hyperboloid_deriv_pos_nhd oU₀ (hK_U₀ hyStar_K)
           hg_c hinv_c
           (fun y hy => Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.2

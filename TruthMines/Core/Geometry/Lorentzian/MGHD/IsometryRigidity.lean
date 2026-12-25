@@ -829,20 +829,6 @@ theorem localIsometry_agrees_on_preconnected [T2Space N]
         exact AtlasChart.push_field c hc (mvfderiv I₀ c x v) hxc
       have hV_cont : ContinuousAt (fun z => TotalSpace.mk' E z (V z)) x :=
         (AtlasChart.field_smooth c hc (mvfderiv I₀ c x v) hxc).continuousAt
-      have ht₁ : ContinuousAt (fun z => tangentMap I₀ I₀ (e₁ : M → N) ⟨z, V z⟩) x :=
-        ((iso₁.1.contMDiffAt (e₁.open_source.mem_nhds (sub₁ hxU))).continuousAt_tangentMap
-          (by simp)).comp hV_cont
-      have ht₂ : ContinuousAt (fun z => tangentMap I₀ I₀ (e₂ : M → N) ⟨z, V z⟩) x :=
-        ((iso₂.1.contMDiffAt (e₂.open_source.mem_nhds (sub₂ hxU))).continuousAt_tangentMap
-          (by simp)).comp hV_cont
-      have htm_eq : ∀ {q₁ q₂ : N} (hq : q₁ = q₂)
-          (L₁ : TangentSpace I₀ x →L[ℝ] TangentSpace I₀ q₁)
-          (L₂ : TangentSpace I₀ x →L[ℝ] TangentSpace I₀ q₂),
-          (⟨q₁, L₁ (V x)⟩ : TangentBundle I₀ N) = ⟨q₂, L₂ (V x)⟩ → L₁ (V x) = (hq ▸ L₂) (V x) := by
-        rintro _ _ rfl _ _ h; exact congrArg TotalSpace.snd h
-      have hne_tb : tangentMap I₀ I₀ (e₁ : M → N) ⟨x, V x⟩ ≠
-          tangentMap I₀ I₀ (e₂ : M → N) ⟨x, V x⟩ := fun he =>
-        hv (hVx ▸ htm_eq hval (mfderiv I₀ I₀ e₁ x) (mfderiv I₀ I₀ e₂ x) he)
       let c' := chartAt E (e₁ x)
       have hc' : c' ∈ IsManifold.maximalAtlas I₀ ∞ N := IsManifold.chart_mem_maximalAtlas (e₁ x)
       have hq' : e₁ x ∈ c'.source := mem_chart_source E (e₁ x)
@@ -872,7 +858,6 @@ theorem localIsometry_agrees_on_preconnected [T2Space N]
           rintro _ _ rfl hq1 _ _ h
           exact (AtlasChart.deriv_invertible c' hc' hq1).injective h
         exact hv (hVx ▸ hsame hval hq' (mfderiv I₀ I₀ e₁ x) (mfderiv I₀ I₀ e₂ x) heqE)
-      clear hne_tb ht₁ ht₂ htm_eq
       have hpc₁ := hπ_cont e₁ iso₁ (sub₁ hxU) hq'
       have hpc₂ := hπ_cont e₂ iso₂ (sub₂ hxU) hq'₂
       have hev_ne : ∀ᶠ z in 𝓝 x, mvfderiv I₀ c' (e₁ z) (mfderiv I₀ I₀ e₁ z (V z)) ≠

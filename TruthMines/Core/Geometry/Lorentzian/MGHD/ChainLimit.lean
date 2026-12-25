@@ -14,7 +14,7 @@ import Mathlib.Topology.Compactness.Lindelof
 
 Given a nonempty chain `c : Set (GHDevelopment.{0, uX, uS, uV} a V)` ordered by
 Cauchy-fixing time-oriented isometric open embeddings, we construct the direct-limit
-manifold `ChainSpace hc_ne hchain`, prove it is Hausdorff, connected, smooth, and
+manifold `ChainSpace hdim`, prove it is Hausdorff, connected, smooth, and
 **second-countable** (via a countable rational broken-geodesic basis built from
 parallel-transported frames and Whitehead convex normal neighborhoods, requiring no
 assumption that `c` is countable), extract a countable cofinal cover by Lindelöfness,
@@ -77,11 +77,6 @@ theorem devEmb_comp (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V
     devEmb h₂₃ ∘ devEmb h₁₂ = devEmb (devLE_trans h₁₂ h₂₃) :=
   IsCauchyFixingEmbedding.unique hdim
     ((devEmb_spec h₁₂).comp (devEmb_spec h₂₃)) (devEmb_spec (devLE_trans h₁₂ h₂₃))
-
-theorem devEmb_eq (hdim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
-    {D₁ D₂ : GHDevelopment.{0, uX, uS, uV} a V}
-    (h₁ h₂ : devLE D₁ D₂) : devEmb h₁ = devEmb h₂ :=
-  IsCauchyFixingEmbedding.unique hdim (devEmb_spec h₁) (devEmb_spec h₂)
 
 omit [Nonempty S] in
 /-- Every local isometry preserves the Levi-Civita exponential map and parallel transport. -/
@@ -707,37 +702,8 @@ private lemma whitehead_segment_exponential
   have hcs_sm : ContMDiffOn 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (ch.symm : V → M) ch.target :=
     fun y hy => (contMDiffAt_symm_of_mem_maximalAtlas hch hy).contMDiffWithinAt
   have hinv_eq : (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) ch (ch.symm xz)).inverse =
-      mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (ch.symm : V → M) xz := by
-    let A := mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) ch (ch.symm xz)
-    let B := mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (ch.symm : V → M) xz
-    have hd_c := (contMDiffAt_of_mem_maximalAtlas hch hz_src).mdifferentiableAt (by simp)
-    have hd_s := (hcs_sm.contMDiffAt (ch.open_target.mem_nhds (hr_tgt hxz))).mdifferentiableAt (by simp)
-    have hAB : A.comp B = ContinuousLinearMap.id ℝ V := by
-      have hev : (ch : M → V) ∘ ch.symm =ᶠ[𝓝 xz] _root_.id :=
-        Filter.mem_of_superset (ch.open_target.mem_nhds (hr_tgt hxz)) fun _ h => ch.right_inv h
-      have h1 := mfderiv_comp xz (g := (ch : M → V)) (f := ch.symm) hd_c hd_s
-      have h2 := (hev.mfderiv_eq (I := 𝓘(ℝ, V)) (I' := 𝓘(ℝ, V))).trans (mfderiv_id (I := 𝓘(ℝ, V)))
-      rw [h1] at h2
-      ext v
-      have := congrArg (fun L => L v) h2
-      exact this
-    have hBA : B.comp A = ContinuousLinearMap.id ℝ V := by
-      have hev : (ch.symm : V → M) ∘ ch =ᶠ[𝓝 (ch.symm xz)] _root_.id :=
-        Filter.mem_of_superset (ch.open_source.mem_nhds hz_src) fun _ h => ch.left_inv h
-      have hd_s' : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) (ch.symm : V → M) (ch (ch.symm xz)) := by rw [ch.right_inv (hr_tgt hxz)]; exact hd_s
-      have h1 := mfderiv_comp (ch.symm xz) (g := (ch.symm : V → M)) (f := ch) hd_s' hd_c
-      have h2 := (hev.mfderiv_eq (I := 𝓘(ℝ, V)) (I' := 𝓘(ℝ, V))).trans (mfderiv_id (I := 𝓘(ℝ, V)))
-      rw [h1] at h2
-      ext v
-      have := congrArg (fun L => L v) h2
-      have hcast : ∀ {q₁ q₂ : V}, q₁ = q₂ →
-          (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) ch.symm q₁ (A v) : V) = mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) ch.symm q₂ (A v) := by
-        rintro _ _ rfl; rfl
-      exact (hcast (ch.right_inv (hr_tgt hxz)).symm).trans this
-    let e : V ≃L[ℝ] V := ContinuousLinearEquiv.equivOfInverse A B
-      (fun v => congrArg (fun L => L v) hBA)
-      (fun v => congrArg (fun L => L v) hAB)
-    exact ContinuousLinearMap.inverse_equiv e
+      mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (ch.symm : V → M) xz :=
+    ContinuousLinearMap.ext fun v => AtlasChart.field_eq_inverse_derivative ch hch (hr_tgt hxz) v
   have hcv0 : mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) ch (ch.symm xz) (curveVelocity (I := 𝓘(ℝ, V)) σ 0) =
       (Fw.endpoints.symm (xz, xq)).2 := by
     have h := hseg.2.2.2.1

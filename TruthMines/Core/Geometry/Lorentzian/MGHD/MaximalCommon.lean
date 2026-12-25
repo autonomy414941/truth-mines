@@ -16,7 +16,6 @@ globally hyperbolic subdevelopment `(Ω₁, Ω₂, ψ)`:
 * `ψ : OpenPartialHomeomorph D₁.M D₂.M` has source `Ω₁`, target `Ω₂`, is a
   smooth time-orientation-preserving isometry fixing the marking and unit
   normal, and extends every other common Cauchy isometry.
-* Both `Ω₁` and `Ω₂` are causally convex (`causalDiamond_subset_of_cauchy_open`).
 
 See Choquet-Bruhat--Geroch (1969), Ringström Ch. 16 (Prop. 16.5), and
 Sbierski (2016, §2.2).

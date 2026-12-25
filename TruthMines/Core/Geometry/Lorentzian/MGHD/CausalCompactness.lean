@@ -350,57 +350,6 @@ private theorem exists_smooth_decay_barrier
     rw [heq]
     exact Real.exp_le_exp.2 (by linarith)
 
-private theorem tangent_trivializationAt_snd {E M : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace M]
-    [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-    (y p : M) (hp : p ∈ (chartAt E y).source) (v : TangentSpace 𝓘(ℝ, E) p) :
-    ((trivializationAt E (TangentSpace 𝓘(ℝ, E)) y) (TotalSpace.mk' E p v)).2 =
-      mvfderiv 𝓘(ℝ, E) (chartAt E y) p v := by
-  have hmem_p : p ∈ (chartAt E p).source := mem_chart_source E p
-  have h1 : ((trivializationAt E (TangentSpace 𝓘(ℝ, E)) y) (TotalSpace.mk' E p v)).2 =
-      fderiv ℝ (chartAt E y ∘ (chartAt E p).symm) (chartAt E p p) v := by
-    change (FiberBundle.trivializationAt' y ⟨p, v⟩).2 = _
-    rw [TangentBundle.trivializationAt_apply]
-    simp only [OpenPartialHomeomorph.extend_coe, OpenPartialHomeomorph.extend_coe_symm,
-      modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, range_id, fderivWithin_univ,
-      Function.id_comp, Function.comp_id]
-  rw [h1]
-  have hc1 := (contMDiffAt_of_mem_maximalAtlas (I := 𝓘(ℝ, E)) (n := ∞) (IsManifold.chart_mem_maximalAtlas y) hp).mdifferentiableAt (by simp)
-  have hc2 := (contMDiffAt_symm_of_mem_maximalAtlas (I := 𝓘(ℝ, E)) (n := ∞) (IsManifold.chart_mem_maximalAtlas p)
-    ((chartAt E p).map_source hmem_p)).mdifferentiableAt (by simp)
-  have hcomp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E y ∘ (chartAt E p).symm) (chartAt E p p) v =
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E y) ((chartAt E p).symm (chartAt E p p))
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p).symm (chartAt E p p) v) :=
-    mfderiv_comp_apply (chartAt E p p) (by rwa [(chartAt E p).left_inv hmem_p]) hc2 v
-  have hf_eq : fderiv ℝ (chartAt E y ∘ (chartAt E p).symm) (chartAt E p p) v =
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E y ∘ (chartAt E p).symm) (chartAt E p p) v := by
-    rw [mfderiv_eq_fderiv]; rfl
-  rw [hf_eq, hcomp]
-  simp only [mvfderiv]
-  have hcomp_id : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p).symm (chartAt E p p) v = v := by
-    have hinv_ev : ((chartAt E p).symm ∘ chartAt E p) =ᶠ[𝓝 p] id :=
-      Filter.mem_of_superset ((chartAt E p).open_source.mem_nhds hmem_p) fun x hx =>
-        (chartAt E p).left_inv hx
-    have h1' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ((chartAt E p).symm ∘ chartAt E p) p v = v := by
-      rw [hinv_ev.mfderiv_eq, mfderiv_id]; rfl
-    have hc_p := (contMDiffAt_of_mem_maximalAtlas (I := 𝓘(ℝ, E)) (n := ∞) (IsManifold.chart_mem_maximalAtlas p) hmem_p).mdifferentiableAt (by simp)
-    rw [mfderiv_comp_apply p hc2 hc_p v] at h1'
-    have hid_p : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E p) p v = v := by
-      have hev_r : (chartAt E p : M → E) ∘ (chartAt E p).symm =ᶠ[𝓝 (chartAt E p p)] _root_.id :=
-        Filter.mem_of_superset ((chartAt E p).open_target.mem_nhds ((chartAt E p).map_source hmem_p)) fun z hz =>
-          (chartAt E p).right_inv hz
-      rw [mfderiv, ite_eq_left hc_p]
-      simp only [writtenInExtChartAt, extChartAt_coe, extChartAt_coe_symm,
-        modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, chartAt_self_eq,
-        Function.id_comp, Function.comp_id, range_id, fderivWithin_univ]
-      rw [show (↑(OpenPartialHomeomorph.refl E) : E → E) = _root_.id from rfl, Function.id_comp,
-        hev_r.fderiv_eq, fderiv_id]; rfl
-    rwa [hid_p] at h1'
-  rw [hcomp_id]
-  have heq_p := (chartAt E p).left_inv hmem_p
-  generalize (chartAt E p).symm (chartAt E p p) = q at heq_p ⊢
-  subst heq_p
-  rfl
 
 /-! ### 2. Time-reversal duality -/
 
@@ -495,22 +444,21 @@ theorem reverseTime_chronological (T : TimeOrientation G) {p q : M} :
     | single r => exact Relation.TransGen.single ((reverseTime_piece_iff T).2 r)
     | tail _ r ih => exact Relation.TransGen.head ((reverseTime_piece_iff T).2 r) ih
 
-theorem reverseTime_causal (T : TimeOrientation G) {p q : M} :
-    (reverseTime T).Causal p q ↔ T.Causal q p := by
-  have hpiece (S : TimeOrientation G) {a b : M} (c : SmoothCurvePiece 𝓘(ℝ, E) a b)
-      (hc : c.IsFutureCausal S) :
-      ∃ c' : SmoothCurvePiece 𝓘(ℝ, E) b a, c'.IsFutureCausal (reverseTime S) := by
-    let c' : SmoothCurvePiece 𝓘(ℝ, E) b a :=
-      { start := -c.finish
-        finish := -c.start
-        ordered := by linarith [c.ordered]
-        curve := fun t => c.curve (-t)
-        start_eq := by simp [c.finish_eq]
-        finish_eq := by simp [c.start_eq]
-        smooth := fun t ht =>
-          (c.smooth (-t) ⟨by linarith [ht.2], by linarith [ht.1]⟩).comp t
-            contDiff_neg.contMDiff.contMDiffAt }
-    refine ⟨c', fun t ht => ?_⟩
+def reverseCausalPiece (S : TimeOrientation G) {a b : M}
+    (c : SmoothCurvePiece 𝓘(ℝ, E) a b) (hc : c.IsFutureCausal S) :
+    {c' : SmoothCurvePiece 𝓘(ℝ, E) b a // c'.IsFutureCausal (reverseTime S) ∧
+      c'.curve '' Icc c'.start c'.finish = c.curve '' Icc c.start c.finish} :=
+  let c' : SmoothCurvePiece 𝓘(ℝ, E) b a :=
+    { start := -c.finish
+      finish := -c.start
+      ordered := by linarith [c.ordered]
+      curve := fun t => c.curve (-t)
+      start_eq := by simp [c.finish_eq]
+      finish_eq := by simp [c.start_eq]
+      smooth := fun t ht =>
+        (c.smooth (-t) ⟨by linarith [ht.2], by linarith [ht.1]⟩).comp t
+          contDiff_neg.contMDiff.contMDiffAt }
+  ⟨c', fun t ht => by
     have ht' : -t ∈ Icc c.start c.finish := ⟨by linarith [ht.2], by linarith [ht.1]⟩
     have hv : curveVelocity (I := 𝓘(ℝ, E)) c'.curve t =
         -(curveVelocity (I := 𝓘(ℝ, E)) c.curve (-t)) := by
@@ -526,7 +474,17 @@ theorem reverseTime_causal (T : TimeOrientation G) {p q : M} :
       exact ⟨by simpa [map_neg, neg_apply] using h.1.1,
              by change G.form (c.curve (-t)) (-S.field (c.curve (-t))) (-curveVelocity (I := 𝓘(ℝ, E)) c.curve (-t)) ≤ 0
                 simpa [map_neg, neg_apply] using h.1.2⟩
-    · rw [hv]; exact neg_ne_zero.2 h.2
+    · rw [hv]; exact neg_ne_zero.2 h.2, by
+    ext x; constructor
+    · rintro ⟨t, ht, rfl⟩; exact ⟨-t, ⟨by linarith [ht.2], by linarith [ht.1]⟩, rfl⟩
+    · rintro ⟨t, ht, rfl⟩; exact ⟨-t, ⟨by linarith [ht.2], by linarith [ht.1]⟩, by simp [c']⟩⟩
+
+theorem reverseTime_causal (T : TimeOrientation G) {p q : M} :
+    (reverseTime T).Causal p q ↔ T.Causal q p := by
+  have hpiece (S : TimeOrientation G) {a b : M} (c : SmoothCurvePiece 𝓘(ℝ, E) a b)
+      (hc : c.IsFutureCausal S) :
+      ∃ c' : SmoothCurvePiece 𝓘(ℝ, E) b a, c'.IsFutureCausal (reverseTime S) :=
+    let ⟨c', hc', _⟩ := reverseCausalPiece S c hc; ⟨c', hc'⟩
   constructor
   · intro h
     induction h with
@@ -595,40 +553,7 @@ theorem reverseTime_isCauchyOn (T : TimeOrientation G) {A U : Set M}
     have := huniq (-s) ⟨by simpa [J'] using hsJ, by simpa [γ'] using hsA⟩
     linarith⟩
 
-private def reverseCausalPiece (S : TimeOrientation G) {a b : M}
-    (c : SmoothCurvePiece 𝓘(ℝ, E) a b) (hc : c.IsFutureCausal S) :
-    {c' : SmoothCurvePiece 𝓘(ℝ, E) b a // c'.IsFutureCausal (reverseTime S) ∧
-      c'.curve '' Icc c'.start c'.finish = c.curve '' Icc c.start c.finish} :=
-  let c' : SmoothCurvePiece 𝓘(ℝ, E) b a :=
-    { start := -c.finish
-      finish := -c.start
-      ordered := by linarith [c.ordered]
-      curve := fun t => c.curve (-t)
-      start_eq := by simp [c.finish_eq]
-      finish_eq := by simp [c.start_eq]
-      smooth := fun t ht =>
-        (c.smooth (-t) ⟨by linarith [ht.2], by linarith [ht.1]⟩).comp t
-          contDiff_neg.contMDiff.contMDiffAt }
-  ⟨c', fun t ht => by
-    have ht' : -t ∈ Icc c.start c.finish := ⟨by linarith [ht.2], by linarith [ht.1]⟩
-    have hv : curveVelocity (I := 𝓘(ℝ, E)) c'.curve t =
-        -(curveVelocity (I := 𝓘(ℝ, E)) c.curve (-t)) := by
-      have hcv := curveVelocity_affine_comp (γ := c.curve) (a := -1) (b := 0) (t := t)
-        (by simpa using (c.smooth (-t) ht').mdifferentiableAt (by simp))
-      have hfn : (c.curve ∘ fun s : ℝ => -1 * s + 0) = c'.curve :=
-        funext fun s => by dsimp [c', Function.comp_apply]; congr 1; ring
-      rw [hfn, show -1 * t + 0 = -t by ring, neg_one_smul] at hcv
-      exact hcv
-    have h := hc (-t) ht'
-    refine ⟨?_, ?_⟩
-    · rw [show c'.curve t = c.curve (-t) from rfl, hv]
-      exact ⟨by simpa [map_neg, neg_apply] using h.1.1,
-             by change G.form (c.curve (-t)) (-S.field (c.curve (-t))) (-curveVelocity (I := 𝓘(ℝ, E)) c.curve (-t)) ≤ 0
-                simpa [map_neg, neg_apply] using h.1.2⟩
-    · rw [hv]; exact neg_ne_zero.2 h.2, by
-    ext x; constructor
-    · rintro ⟨t, ht, rfl⟩; exact ⟨-t, ⟨by linarith [ht.2], by linarith [ht.1]⟩, rfl⟩
-    · rintro ⟨t, ht, rfl⟩; exact ⟨-t, ⟨by linarith [ht.2], by linarith [ht.1]⟩, by simp [c']⟩⟩
+
 
 private def prependCausalChain {S : TimeOrientation G} {U : Set M}
     {a b : M} (p : SmoothCurvePiece 𝓘(ℝ, E) a b) (hp : p.IsFutureCausal S)
@@ -923,163 +848,6 @@ private theorem causal_maximalGeodesic_no_limit_atBot
     dsimp [tbad]; field_simp [C.sep_pos.ne', hc₀_pos.ne']; ring
   linarith
 
-omit [T2Space M] in
-/-- A future-infinite orbit of a smooth future-timelike vector field has no
-future limit event. -/
-private theorem smooth_timelike_orbit_no_limit_atTop
-    {X : (p : M) → TangentSpace I₀ p}
-    (hX_sm : ContMDiff I₀ 𝓘(ℝ, E).tangent ∞ (fun p => TotalSpace.mk' E p (X p)))
-    (hX_fut : ∀ p, T.FutureTimelikeAt p (X p))
-    (F : ManifoldFlow.NativeMaximalFlow X)
-    (q : M) (hunb : ¬ BddAbove {s : ℝ | (s, q) ∈ F.domain})
-    (y : M) :
-    ¬ Tendsto (fun s : {s : ℝ | (s, q) ∈ F.domain} => F.flow s.1 q) atTop (𝓝 y) := by
-  intro hlim
-  let J := {s : ℝ | (s, q) ∈ F.domain}
-  have hsub_fut {s₀ s : ℝ} (hs₀ : s₀ ∈ J) (hle : s₀ ≤ s) : s ∈ J := by
-    by_contra hnot
-    refine hunb ⟨s, fun r hr => ?_⟩
-    by_contra hgt
-    push Not at hgt
-    exact hnot ((F.interval q).out hs₀ hr ⟨hle, hgt.le⟩)
-  let c := chartAt E y
-  have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas y
-  have hy_src : y ∈ c.source := mem_chart_source E y
-  obtain ⟨C⟩ := CausalRelations.exists_futureChartControl T c hc (c.map_source hy_src)
-  let B := AtlasChart.metricInChart G.toPseudoRiemannianMetric c
-  let Xc (z : E) : E := mvfderiv I₀ c (c.symm z) (X (c.symm z))
-  have hXc_cont : ContinuousAt Xc (c y) := by
-    have h1 := (contMDiffAt_symm_of_mem_maximalAtlas hc (c.map_source hy_src))
-    have h2 : ContMDiffAt I₀ 𝓘(ℝ, E).tangent ∞ (fun z : E => TotalSpace.mk' E (c.symm z) (X (c.symm z))) (c y) :=
-      (hX_sm.contMDiffAt).comp (c y) h1
-    let htr := trivializationAt E (TangentSpace I₀) y
-    have hbase : TotalSpace.mk' E y (X y) ∈ htr.source := by
-      rw [htr.mem_source]; exact mem_baseSet_trivializationAt E (TangentSpace I₀) y
-    have h3 : ContinuousAt (fun z => (htr z).2) (TotalSpace.mk' E y (X y)) :=
-      continuousAt_snd.comp (htr.continuousOn_toFun.continuousAt (htr.open_source.mem_nhds hbase))
-    have h2c : ContinuousAt (fun z : E => TotalSpace.mk' E (c.symm z) (X (c.symm z))) (c y) := h2.continuousAt
-    have heq_y : TotalSpace.mk' E (c.symm (c y)) (X (c.symm (c y))) = TotalSpace.mk' E y (X y) :=
-      congrArg (fun p : M => TotalSpace.mk' E p (X p)) (c.left_inv hy_src)
-    have h4 : ContinuousAt (fun z : E => (htr (TotalSpace.mk' E (c.symm z) (X (c.symm z)))).2) (c y) :=
-      ContinuousAt.comp (f := fun z : E => TotalSpace.mk' E (c.symm z) (X (c.symm z)))
-        (g := fun z => (htr z).2) (by rwa [heq_y]) h2c
-    refine h4.congr (Filter.mem_of_superset (c.open_target.mem_nhds (c.map_source hy_src)) ?_)
-    intro z hz
-    exact tangent_trivializationAt_snd y (c.symm z) (c.map_target hz) (X (c.symm z))
-  have hXy_nz : Xc (c y) ≠ 0 := by
-    intro hz
-    have hz' : mvfderiv I₀ c y (X y) = mvfderiv I₀ c y 0 := by
-      dsimp only [Xc] at hz; rw [c.left_inv hy_src] at hz; simpa [map_zero] using hz
-    have h : X y = 0 := (AtlasChart.deriv_invertible c hc hy_src).injective hz'
-    have ht := (hX_fut y).1
-    rw [h, map_zero] at ht
-    exact lt_irrefl 0 ht
-  have hε_pos : 0 < C.sep * ‖Xc (c y)‖ / 2 := by positivity [C.sep_pos, norm_pos_iff.2 hXy_nz]
-  have hX_big : ∀ᶠ z in 𝓝 (c y), C.sep * ‖Xc (c y)‖ / 2 ≤ C.sep * ‖Xc z‖ := by
-    have hlt : C.sep * ‖Xc (c y)‖ / 2 < C.sep * ‖Xc (c y)‖ := half_lt_self (by positivity [C.sep_pos, norm_pos_iff.2 hXy_nz])
-    exact ((continuousAt_const.mul hXc_cont.norm).eventually (Ioi_mem_nhds hlt)).mono fun _ h => h.le
-  obtain ⟨r₁, hr₁_pos, hr₁_sub⟩ := Metric.mem_nhds_iff.1 hX_big
-  let r : ℝ := min r₁ (C.radius / 2)
-  have hr_pos : 0 < r := lt_min hr₁_pos (half_pos C.radius_pos)
-  have hev : ∀ᶠ s : J in atTop, F.flow s.1 q ∈ c.source ∩ c ⁻¹' Metric.ball (c y) r :=
-    hlim ((c.continuousOn_toFun.isOpen_inter_preimage c.open_source Metric.isOpen_ball).mem_nhds
-      ⟨hy_src, Metric.mem_ball_self hr_pos⟩)
-  have : Nonempty J := ⟨⟨0, F.zero_mem q⟩⟩
-  obtain ⟨⟨s₁, hs₁J⟩, hs₁⟩ := eventually_atTop.1 hev
-  let f (s : ℝ) : ℝ := B (c y) C.axis (c (F.flow s q))
-  have hgen_at (s : ℝ) (hsJ : (s, q) ∈ F.domain) :
-      curveVelocity (I := I₀) (fun r => F.flow r q) s = X (F.flow s q) := by
-    have oJ : IsOpen J := F.open_domain.preimage (continuous_id.prodMk continuous_const)
-    have hd := (F.integral q s hsJ).hasMFDerivAt (oJ.mem_nhds hsJ)
-    change mfderiv 𝓘(ℝ, ℝ) I₀ (fun r => F.flow r q) s (1 : ℝ) = X (F.flow s q)
-    rw [hd.mfderiv]; exact one_smul ℝ _
-  have hf_d (s : ℝ) (hle : s₁ ≤ s) :
-      HasDerivAt f (B (c y) C.axis (Xc (c (F.flow s q)))) s ∧
-      B (c y) C.axis (Xc (c (F.flow s q))) ≤ -(C.sep * ‖Xc (c y)‖ / 2) := by
-    have hsJ := hsub_fut hs₁J hle
-    have hmem := hs₁ ⟨s, hsJ⟩ hle
-    have hgen := hgen_at s hsJ
-    have hmd := (contMDiffAt_of_mem_maximalAtlas hc hmem.1).mdifferentiableAt (by simp)
-    have htr_d := (F.trajectory_smooth q).contMDiffAt ((F.open_domain.preimage (continuous_id.prodMk continuous_const)).mem_nhds hsJ) |>.mdifferentiableAt (by simp)
-    have hdiff_r := (hmd.comp s htr_d).differentiableAt
-    have hcγ : HasDerivAt (fun r => c (F.flow r q)) (fderiv ℝ (c ∘ fun r => F.flow r q) s 1) s := by
-      rw [fderiv_apply_one_eq_deriv]; exact hdiff_r.hasDerivAt
-    have hch : fderiv ℝ (c ∘ fun r => F.flow r q) s 1 =
-        mfderiv I₀ I₀ c (F.flow s q) (curveVelocity (I := I₀) (fun r => F.flow r q) s) := by
-      have hm := mfderiv_comp_apply s hmd htr_d ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s)
-      rw [mfderiv_eq_fderiv] at hm; exact hm
-    rw [hgen] at hch
-    have hXc_eq : mfderiv I₀ I₀ (c : M → E) (F.flow s q) (X (F.flow s q)) = Xc (c (F.flow s q)) := by
-      dsimp only [Xc]
-      have hl : c.symm (c (F.flow s q)) = F.flow s q := c.left_inv hmem.1
-      generalize c.symm (c (F.flow s q)) = p at hl ⊢; subst hl; rfl
-    have hxd : HasDerivAt (fun r => c (F.flow r q)) (Xc (c (F.flow s q))) s :=
-      hcγ.congr_deriv (hch.trans hXc_eq)
-    have hfd : HasDerivAt f (B (c y) C.axis (Xc (c (F.flow s q)))) s :=
-      (B (c y) C.axis).hasFDerivAt.comp_hasDerivAt s hxd
-    have hfc : G.FutureCausalAt (T.field (c.symm (c (F.flow s q))))
-        (mfderiv I₀ I₀ c.symm (c (F.flow s q)) (Xc (c (F.flow s q)))) := by
-      have h1 := AtlasChart.field_eq_inverse_derivative c hc (c.map_source hmem.1) (Xc (c (F.flow s q)))
-      have hf2 : AtlasChart.field c (Xc (c (F.flow s q))) (F.flow s q) = X (F.flow s q) :=
-        (AtlasChart.deriv_invertible c hc hmem.1).injective
-          ((AtlasChart.push_field c hc _ hmem.1).trans hXc_eq.symm)
-      have hfc0 : G.FutureCausalAt (T.field (F.flow s q)) (AtlasChart.field c (Xc (c (F.flow s q))) (F.flow s q)) := by
-        rw [hf2]; exact (hX_fut (F.flow s q)).causal
-      have hfc1 : G.FutureCausalAt (T.field (c.symm (c (F.flow s q))))
-          (AtlasChart.field c (Xc (c (F.flow s q))) (c.symm (c (F.flow s q)))) := by
-        have hl : c.symm (c (F.flow s q)) = F.flow s q := c.left_inv hmem.1
-        generalize c.symm (c (F.flow s q)) = p at hl ⊢; subst hl; exact hfc0
-      rwa [← h1]
-    have hcr := C.cross (c (F.flow s q))
-      (Metric.ball_subset_ball ((min_le_right _ _).trans (half_lt_self C.radius_pos).le) hmem.2)
-      (c y) (Metric.mem_ball_self C.radius_pos) (Xc (c (F.flow s q))) hfc
-    have hlb : C.sep * ‖Xc (c y)‖ / 2 ≤ C.sep * ‖Xc (c (F.flow s q))‖ :=
-      hr₁_sub (Metric.ball_subset_ball (min_le_left _ _) hmem.2)
-    exact ⟨hfd, by linarith⟩
-  let δ : ℝ := C.sep * ‖Xc (c y)‖ / 2
-  have hanti : AntitoneOn (fun s => f s + δ * s) (Ici s₁) :=
-    antitoneOn_of_deriv_nonpos (convex_Ici s₁)
-      (fun s hs => ((hf_d s hs).1.add ((hasDerivAt_id s).const_mul δ)).differentiableAt.continuousAt.continuousWithinAt)
-      (fun s hs => ((hf_d s (interior_subset hs)).1.add ((hasDerivAt_id s).const_mul δ)).differentiableAt.differentiableWithinAt)
-      (fun s hs => by
-        obtain ⟨hd, hle⟩ := hf_d s (interior_subset hs)
-        have hsum : HasDerivAt (fun r => f r + δ * r) (B (c y) C.axis (Xc (c (F.flow s q))) + δ) s := by
-          have hd' := hd.add ((hasDerivAt_id s).const_mul δ)
-          exact hd'.congr_deriv (by ring)
-        rw [hsum.deriv]; dsimp only [δ] at hle ⊢; linarith)
-  have hf_lim : Tendsto (fun s : J => f s.1) atTop (𝓝 (B (c y) C.axis (c y))) := by
-    have hclm : Tendsto (B (c y) C.axis) (𝓝 (c y)) (𝓝 (B (c y) C.axis (c y))) :=
-      ((B (c y) C.axis).continuous.continuousAt (x := c y)).tendsto
-    have hclm2 := (contMDiffAt_of_mem_maximalAtlas hc hy_src).continuousAt.tendsto.comp hlim
-    exact hclm.comp hclm2
-  have hf_bdd : ∀ᶠ s : J in atTop, B (c y) C.axis (c y) - 1 ≤ f s.1 :=
-    hf_lim (Ici_mem_nhds (by linarith))
-  obtain ⟨⟨s₂, hs₂J⟩, hs₂⟩ := eventually_atTop.1 hf_bdd
-  have hnum_nn : 0 ≤ f s₁ - (B (c y) C.axis (c y) - 1) + 1 := by
-    have hm_ge : s₁ ≤ max s₁ s₂ := le_max_left _ _
-    have hfm : B (c y) C.axis (c y) - 1 ≤ f (max s₁ s₂) :=
-      hs₂ ⟨max s₁ s₂, hsub_fut hs₁J hm_ge⟩ (le_max_right _ _)
-    have hstep : f (max s₁ s₂) + δ * max s₁ s₂ ≤ f s₁ + δ * s₁ :=
-      hanti (le_rfl : s₁ ≤ s₁) hm_ge hm_ge
-    have hdm : 0 ≤ δ * (max s₁ s₂ - s₁) := mul_nonneg hε_pos.le (sub_nonneg.2 hm_ge)
-    linarith
-  have hdiv_nn : 0 ≤ (f s₁ - (B (c y) C.axis (c y) - 1) + 1) / δ :=
-    div_nonneg hnum_nn hε_pos.le
-  let s₃ : ℝ := max s₁ s₂ + (f s₁ - (B (c y) C.axis (c y) - 1) + 1) / δ
-  have hs₁_le_s₃ : s₁ ≤ s₃ := by dsimp [s₃]; linarith [le_max_left s₁ s₂]
-  have h1 : f s₃ + δ * s₃ ≤ f s₁ + δ * s₁ := hanti (le_rfl : s₁ ≤ s₁) hs₁_le_s₃ hs₁_le_s₃
-  have hs₃J : s₃ ∈ J := hsub_fut hs₁J hs₁_le_s₃
-  have h2 : B (c y) C.axis (c y) - 1 ≤ f s₃ :=
-    hs₂ ⟨s₃, hs₃J⟩ (Subtype.mk_le_mk.2 (by dsimp [s₃]; linarith [le_max_right s₁ s₂]))
-  have hmul : δ * ((f s₁ - (B (c y) C.axis (c y) - 1) + 1) / δ) = f s₁ - (B (c y) C.axis (c y) - 1) + 1 :=
-    mul_div_cancel₀ _ hε_pos.ne'
-  have h3 : f s₁ - (B (c y) C.axis (c y) - 1) + 1 ≤ δ * (s₃ - s₁) := by
-    have hs_eq : s₃ - s₁ = (max s₁ s₂ - s₁) + (f s₁ - (B (c y) C.axis (c y) - 1) + 1) / δ := by
-      dsimp [s₃]; ring
-    have hδ_pos : 0 < δ := hε_pos
-    rw [hs_eq, mul_add, hmul]; nlinarith [hδ_pos, le_max_left s₁ s₂]
-  linarith
-
 /-- Pushing a past-inextendible future-causal geodesic slightly along a smooth
 future-timelike flow yields a smooth inextendible future-timelike curve.
 Hence every past-inextendible causal geodesic starting in `I⁺(A)` enters `I⁻(A)`. -/
@@ -1244,7 +1012,12 @@ theorem isPastInextendible_geodesic_enters_past [SigmaCompactSpace M]
         fun y hy => by
           change Xc y = _
           dsimp only [Xc, htr, c₀]
-          exact (tangent_trivializationAt_snd q₀ (c₀.symm y) (c₀.map_target hy) (X (c₀.symm y))).symm)
+          have h := congrArg (fun L => L (X (c₀.symm y)))
+            (AtlasConnection.mvfderiv_chart_trivialization q₀ (c₀.symm y) (c₀.map_target hy))
+          have hb : c₀.symm y ∈ htr.baseSet := by
+            change c₀.symm y ∈ c₀.source
+            exact c₀.map_target hy
+          exact h.trans (Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) htr hb (X (c₀.symm y))))
     let Tfc (y : E) : E := mvfderiv I₀ c₀ (c₀.symm y) (T.field (c₀.symm y))
     have hTfc_cont : ContinuousAt Tfc y₀ := by
       have h1 := (contMDiffAt_symm_of_mem_maximalAtlas hc₀ (c₀.map_source hq₀_src)).continuousAt
@@ -1261,7 +1034,12 @@ theorem isPastInextendible_geodesic_enters_past [SigmaCompactSpace M]
         (g := fun z => (htr z).2) (by rwa [heq_q]) h2).congr ?_
       filter_upwards [c₀.open_target.mem_nhds (c₀.map_source hq₀_src)] with y hy
       dsimp only [htr, c₀]
-      exact tangent_trivializationAt_snd q₀ (c₀.symm y) (c₀.map_target hy) (T.field (c₀.symm y))
+      have h := congrArg (fun L => L (T.field (c₀.symm y)))
+        (AtlasConnection.mvfderiv_chart_trivialization q₀ (c₀.symm y) (c₀.map_target hy))
+      have hb : c₀.symm y ∈ htr.baseSet := by
+        change c₀.symm y ∈ c₀.source
+        exact c₀.map_target hy
+      exact (h.trans (Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) htr hb (T.field (c₀.symm y)))).symm
     let v (t' : ℝ) : E := GeodesicExponential.chartVelocity c₀ γ (ψ t')
     have hv_sm : ContDiffAt ℝ ∞ v t := by
       have hgt := hγ_sm.contMDiffAt (oJ₀.mem_nhds htI)
@@ -1968,42 +1746,7 @@ theorem isPastInextendible_geodesic_enters_past [SigmaCompactSpace M]
         have hmem := hs₁ ⟨s, hsJσ⟩ ((le_max_left s₁ 0).trans hs_ge)
         have hβs : β s = γ 0 := by dsimp [β]; rw [hψ_zero (by linarith)]
         simpa [σ, Φ, hβs, hhs] using hmem
-      by_cases hbdd : BddAbove JF
-      · let b : ℝ := sSup JF
-        have hb_not : (b, γ 0) ∉ F.domain := fun hb => by
-          have oJF : IsOpen JF := F.open_domain.preimage (continuous_id.prodMk continuous_const)
-          obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 oJF b hb
-          have := le_csSup hbdd (show b + ε / 2 ∈ JF from hball (by
-            rw [Metric.mem_ball, Real.dist_eq]; simp [abs_of_pos (half_pos hε)]; linarith))
-          linarith
-        let cy := chartAt E y
-        have hcy_src : y ∈ cy.source := mem_chart_source E y
-        obtain ⟨rK, hrK_pos, hrK_sub⟩ := Metric.isOpen_iff.1 cy.open_target (cy y) (cy.map_source hcy_src)
-        let K : Set M := cy.symm '' Metric.closedBall (cy y) (rK / 2)
-        have hK_cpt : IsCompact K := (isCompact_closedBall _ _).image_of_continuousOn
-          (cy.continuousOn_symm.mono ((Metric.closedBall_subset_ball (half_lt_self hrK_pos)).trans hrK_sub))
-        have hK_nhds : K ∈ 𝓝 y := Filter.mem_of_superset
-          ((cy.continuousOn_toFun.isOpen_inter_preimage cy.open_source Metric.isOpen_ball).mem_nhds
-            ⟨hcy_src, Metric.mem_ball_self (half_pos hrK_pos)⟩)
-          fun z hz => ⟨cy z, Metric.ball_subset_closedBall hz.2, cy.left_inv hz.1⟩
-        have hev_out := F.eventually_escape_compact hb_not hK_cpt
-        obtain ⟨U, hU_nhds, hU_sub⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 hev_out
-        obtain ⟨η, hη_pos, hη_sub⟩ := Metric.mem_nhds_iff.1 hU_nhds
-        have : Nonempty JF := ⟨⟨0, F.zero_mem _⟩⟩
-        obtain ⟨⟨r₁, hr₁J⟩, hr₁⟩ := eventually_atTop.1 (hΦ_lim hK_nhds)
-        obtain ⟨r₂, hr₂J, hr₂_gt⟩ := exists_lt_of_lt_csSup (⟨0, F.zero_mem _⟩ : JF.Nonempty) (show b - η < b by linarith)
-        let r₀ : ℝ := max r₁ r₂
-        have hr₀J : r₀ ∈ JF := by
-          rcases max_cases r₁ r₂ with ⟨h1, _⟩ | ⟨h1, _⟩
-          · change max r₁ r₂ ∈ JF; rw [h1]; exact hr₁J
-          · change max r₁ r₂ ∈ JF; rw [h1]; exact hr₂J
-        have hmem_U : r₀ ∈ U := hη_sub (by
-          rw [Metric.mem_ball, Real.dist_eq]
-          have hle : r₀ ≤ b := le_csSup hbdd hr₀J
-          have hgt : b - η < r₀ := lt_of_lt_of_le hr₂_gt (le_max_right _ _)
-          rw [abs_of_nonpos (by linarith)]; linarith)
-        exact hU_sub ⟨hmem_U, hr₀J⟩ (hr₁ ⟨r₀, hr₀J⟩ (le_max_left _ _))
-      · exact smooth_timelike_orbit_no_limit_atTop T hX_sm hX_fut F (γ 0) hbdd y hΦ_lim
+      exact ((⟨X, hX_fut, F⟩ : CauchySplitting.TimelikeMaximalFlow T).orbit_endpointFree strong (γ 0) y (mem_univ y)).2 hΦ_lim
   -- By Cauchy property, σ hits A at some sA ∈ Jσ
   obtain ⟨sA, ⟨hsA, hσA⟩, _⟩ := hC.2 Jσ ⟨0, hJσ_past (hI_nonneg (by linarith)) le_rfl⟩ oJσ hJσ_ord σ hσ_fut (fun _ _ => mem_univ _) hσ_free
   have hβ_past : β sA ∈ T.chronologicalPast A :=
@@ -2154,7 +1897,8 @@ theorem isCompact_causalPast_inter_cauchyFuture [SigmaCompactSpace M]
         have h3 : mvfderiv I₀ c pPlus (triv.symm pPlus w) = w := by
           have hsnd := congrArg Prod.snd h2
           dsimp only [triv, c] at hsnd ⊢
-          rwa [tangent_trivializationAt_snd pPlus pPlus hp_src (triv.symm pPlus w)] at hsnd
+          rw [AtlasConnection.mvfderiv_chart_trivialization pPlus pPlus hp_src]
+          exact (Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) triv hmem_b (triv.symm pPlus w)).trans hsnd
         exact (AtlasChart.deriv_invertible c hc hp_src).injective (hp_c.trans h3.symm)
       exact TotalSpace.ext rfl (heq_of_eq h1.symm)
   let Splus : Set E := {w : E | G.FutureCausalAt (T.field pPlus) (AtlasChart.field c w pPlus) ∧ ‖w‖ = 1}
@@ -2319,21 +2063,8 @@ theorem isCompact_causalPast_inter_cauchyFuture [SigmaCompactSpace M]
         α • GeodesicExponential.chartVelocity c' cseg.curve (cseg.finish + α * r) := hev_v.self_of_nhds
     have hsym_of (u : E) :
         mvfderiv I₀ c' (η r) (D (AtlasChart.field c' u) (η r) (AtlasChart.field c' u (η r))) =
-          AtlasChart.connectionSymbol (Module.finBasis ℝ E) c' D (η r) u u := by
-      have hY_md := AtlasChart.field_mdifferentiable c' hc' u hsr'
-      have hproj := AtlasChart.projected_covariant_action_vec (Module.finBasis ℝ E) c' hc' D hsr'
-        (AtlasChart.field c' u) hY_md (AtlasChart.field c' u (η r))
-      have hcv_const : AtlasConnection.coordinateVelocity c' (AtlasChart.field c' u) =ᶠ[𝓝 (η r)] fun _ => u :=
-        Filter.mem_of_superset (c'.open_source.mem_nhds hsr') fun q hq => AtlasChart.push_field c' hc' u hq
-      have hmv_zero : mvfderiv I₀ (AtlasConnection.coordinateVelocity c' (AtlasChart.field c' u))
-          (η r) (AtlasChart.field c' u (η r)) = 0 := by
-        have : mvfderiv I₀ (AtlasConnection.coordinateVelocity c' (AtlasChart.field c' u)) (η r) = 0 := by
-          change mfderiv I₀ I₀ _ (η r) = 0
-          rw [hcv_const.mfderiv_eq]; exact mfderiv_const (c := u)
-        rw [this]; rfl
-      rw [hproj, hmv_zero, zero_add, hcv_const.self_of_nhds]
-      exact congrArg (AtlasChart.connectionSymbol (Module.finBasis ℝ E) c' D (η r) u)
-        (AtlasChart.push_field c' hc' u hsr')
+          AtlasChart.connectionSymbol (Module.finBasis ℝ E) c' D (η r) u u :=
+      (AtlasChart.connectionSymbol_apply (Module.finBasis ℝ E) c' hc' D hsr' u u).symm
     refine (hscale.congr_of_eventuallyEq hev_v).congr_deriv ?_
     rw [hsym_of, hsym_of, hvel_eq]
     simp only [map_smul, smul_apply, smul_neg]

@@ -12,7 +12,7 @@ we prove:
 
 1. **`mghd_exists`**: Zorn's lemma applied to the direct-limit upper bound
    `chain_upper_bound` yields a maximal globally hyperbolic vacuum development
-   `D_max : GHDevelopment.{0, uX, uS, 0} a V` into which `D₀` embeds via a
+   `D_max : GHDevelopment.{0, uX, uS, uV} a V` into which `D₀` embeds via a
    Cauchy-fixing time-oriented isometry, and which is maximal against
    developments in any carrier universe `uT`.
 2. **`mghd_unique`**: Given a `HarmonicVacuumWaveSystem m` and any two maximal

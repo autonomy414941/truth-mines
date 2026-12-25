@@ -4,7 +4,6 @@ public import TruthMines.Core.Geometry.Lorentzian.MGHD.BoundaryExtension
 public import TruthMines.Core.Geometry.Lorentzian.MGHD.HyperboloidCorollaries
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
 /-!
 # Harmonic-chart transition, pullback of quasilinear wave systems, and local inversion
@@ -37,22 +36,6 @@ noncomputable section
 
 universe uM
 
-private lemma toEuclideanCLM_symm_entry (L : Vec4 →L[ℝ] Vec4) (i j : Fin 4) :
-    (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm L i j = (L (EuclideanSpace.single j 1)) i := by
-  have h := congrArg (fun T : Vec4 →L[ℝ] Vec4 => (T (EuclideanSpace.single j 1)) i)
-    ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).apply_symm_apply L)
-  change (((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm L) *ᵥ
-    (EuclideanSpace.single j (1 : ℝ)).ofLp) i = _ at h
-  simpa [Matrix.mulVec, dotProduct, EuclideanSpace.single, Pi.single_apply] using h
-
-/-- Smoothness of matrix inversion at any nonsingular `4 × 4` matrix. -/
-theorem contDiffAt_matrix_inv {M : Matrix (Fin 4) (Fin 4) ℝ} (hdet : M.det ≠ 0) :
-    ContDiffAt ℝ ∞ (fun A : Matrix (Fin 4) (Fin 4) ℝ => A⁻¹) M := by
-  have un := M.isUnit_iff_isUnit_det.2 (isUnit_iff_ne_zero.2 hdet)
-  have cinv : ContDiffAt ℝ ∞ Ring.inverse M := by
-    simpa only [un.unit_spec] using (contDiffAt_ringInverse (n := ∞) ℝ un.unit)
-  simpa only [Matrix.nonsing_inv_eq_ringInverse] using cinv
-
 /-- Smoothness of `x ↦ (fderiv ℝ u x).inverse` wherever `fderiv ℝ u x` is close to `id`. -/
 theorem contDiffOn_fderiv_inverse_of_close {U : Set Vec4} (oU : IsOpen U) {u : Vec4 → Vec4}
     (hu : ContDiffOn ℝ ∞ u U)
@@ -79,41 +62,19 @@ theorem contDiffOn_fderiv_inverse_of_close {U : Set Vec4} (oU : IsOpen U) {u : V
     have := congrArg Matrix.det hmul
     rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
     exact zero_ne_one this
-  have hinv_eq (y : Vec4) (hy : y ∈ U) :
-      (fderiv ℝ u y).inverse = eMat (eMat.symm (fderiv ℝ u y))⁻¹ := by
+  have hclm_inv (y : Vec4) (hy : y ∈ U) : (fderiv ℝ u y).IsInvertible := by
     obtain ⟨e, he⟩ := hunit y hy
-    let heCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse e.val e.inv
-      (fun v => by change (e.inv * e.val) v = v; rw [e.inv_val]; rfl)
-      (fun v => by change (e.val * e.inv) v = v; rw [e.val_inv]; rfl)
-    have hfe : fderiv ℝ u y = heCL.toContinuousLinearMap := he.symm
-    have hinv_mat : (eMat.symm heCL.toContinuousLinearMap)⁻¹ = eMat.symm heCL.symm.toContinuousLinearMap := by
-      refine Matrix.inv_eq_right_inv ?_
-      rw [← map_mul]
-      have h1 : heCL.toContinuousLinearMap * heCL.symm.toContinuousLinearMap = 1 := by
-        ext v; exact congrFun (congrArg WithLp.ofLp (heCL.apply_symm_apply v)) _
-      rw [h1, map_one]
-    rw [hfe, ContinuousLinearMap.inverse_equiv heCL, hinv_mat, eMat.apply_symm_apply]
+    exact ⟨ContinuousLinearEquiv.equivOfInverse e.val e.inv
+      (fun w => by change (e.inv * e.val) w = w; rw [e.inv_val]; rfl)
+      (fun w => by change (e.val * e.inv) w = w; rw [e.val_inv]; rfl), he⟩
   have hlr (y : Vec4) (hy : y ∈ U) (v : Vec4) :
       fderiv ℝ u y ((fderiv ℝ u y).inverse v) = v ∧
-      (fderiv ℝ u y).inverse (fderiv ℝ u y v) = v := by
-    obtain ⟨e, he⟩ := hunit y hy
-    let heCL : Vec4 ≃L[ℝ] Vec4 := ContinuousLinearEquiv.equivOfInverse e.val e.inv
-      (fun w => by change (e.inv * e.val) w = w; rw [e.inv_val]; rfl)
-      (fun w => by change (e.val * e.inv) w = w; rw [e.val_inv]; rfl)
-    have hfe : fderiv ℝ u y = heCL.toContinuousLinearMap := he.symm
-    rw [hfe, ContinuousLinearMap.inverse_equiv heCL]
-    exact ⟨heCL.apply_symm_apply v, heCL.symm_apply_apply v⟩
+      (fderiv ℝ u y).inverse (fderiv ℝ u y v) = v :=
+    ⟨(hclm_inv y hy).self_apply_inverse v, (hclm_inv y hy).inverse_apply_self v⟩
   refine ⟨hmat_det, hlr, fun y hy => ?_⟩
   have hfd_sm : ContDiffAt ℝ ∞ (fun z => fderiv ℝ u z) y :=
     (hu.contDiffAt (oU.mem_nhds hy)).fderiv_right (by simp)
-  have hmat_sm : ContDiffAt ℝ ∞ (fun z => eMat.symm (fderiv ℝ u z)) y :=
-    eMat.symm.toAlgEquiv.toLinearEquiv.toLinearMap.toContinuousLinearMap.contDiff.contDiffAt.comp y hfd_sm
-  have hinv_mat_sm : ContDiffAt ℝ ∞ (fun z => (eMat.symm (fderiv ℝ u z))⁻¹) y :=
-    (contDiffAt_matrix_inv (hmat_det y hy)).comp y hmat_sm
-  have hev : (fun z => (fderiv ℝ u z).inverse) =ᶠ[𝓝 y]
-      fun z => eMat (eMat.symm (fderiv ℝ u z))⁻¹ :=
-    Filter.mem_of_superset (oU.mem_nhds hy) hinv_eq
-  exact ((eMat.toAlgEquiv.toLinearEquiv.toLinearMap.toContinuousLinearMap.contDiff.contDiffAt.comp y hinv_mat_sm).congr_of_eventuallyEq hev).contDiffWithinAt
+  exact ((hclm_inv y hy).contDiffAt_map_inverse.comp y hfd_sm).contDiffWithinAt
 
 /-- `ApproximatesLinearOn` estimate from `‖fderiv ℝ u - id‖ ≤ η` on a convex set. -/
 theorem approximatesLinearOn_id_of_fderiv_close {C : Set Vec4} (hC : Convex ℝ C)
@@ -534,6 +495,14 @@ theorem linear_wave_zero_both_sides
     change v (ρ (splitChart.symm ((2 * t₀ - t), x))) = 0 at hres
     rwa [hback] at hres
 
+private lemma toEuclideanCLM_symm_entry_eq (L : Vec4 →L[ℝ] Vec4) (i j : Fin 4) :
+    (Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm L i j = (L (EuclideanSpace.single j 1)) i := by
+  have h := congrArg (fun T : Vec4 →L[ℝ] Vec4 => (T (EuclideanSpace.single j 1)).ofLp i)
+    ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).apply_symm_apply L)
+  change ((Matrix.toEuclideanCLM (n := Fin 4) (𝕜 := ℝ)).symm L *ᵥ Pi.single j (1 : ℝ)) i =
+    (L (EuclideanSpace.single j 1)).ofLp i at h
+  simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using h
+
 /-- A chart `c.trans u` (where `u` is a smooth diffeomorphism on `u.source ⊆ c.target`)
 is harmonic iff `u` solves the harmonic-coordinate wave equation in chart `c`. -/
 theorem chart_is_harmonic_iff_wave
@@ -633,7 +602,7 @@ theorem chart_is_harmonic_iff_wave
         unfold AtlasChart.metricInChart; dsimp only; rw [show c.symm y = p from rfl]; rfl
       rw [hentry]; ring
     rw [hbil]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, toEuclideanCLM_symm_entry]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, toEuclideanCLM_symm_entry_eq]
     simp_rw [Finset.mul_sum, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun s _ => Finset.sum_congr rfl fun r _ => by ring
@@ -674,7 +643,7 @@ theorem chart_is_harmonic_iff_wave
         _ = (gMat y)⁻¹ := by rw [hKJ, hJKt, Matrix.one_mul, Matrix.mul_one]
     have h := congrFun (congrFun hmat_id p') q'
     rw [← h]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, toEuclideanCLM_symm_entry, Finset.sum_mul]
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, toEuclideanCLM_symm_entry_eq, Finset.sum_mul]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun b _ => ?_
     refine Finset.sum_congr rfl fun a _ => by ring
@@ -987,7 +956,7 @@ theorem diffeo_pullback_wave {m : ℕ}
         ext r
         change (∑ a : Fin 4, Jinv y a p • EuclideanSpace.single a (1 : ℝ)).ofLp r = _
         simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-          Jinv, toEuclideanCLM_symm_entry]
+          Jinv, toEuclideanCLM_symm_entry_eq]
         have hs (a : Fin 4) : (EuclideanSpace.single a (1 : ℝ)).ofLp r = if r = a then 1 else 0 := by
           change (Pi.single a (1 : ℝ) : Fin 4 → ℝ) r = if r = a then 1 else 0
           exact Pi.single_apply a (1 : ℝ) r

@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.Cauchy
 public import TruthMines.Core.Analysis.HyperbolicPDE.Quasilinear.WaveEvolution
+import TruthMines.Core.Analysis.CompactTests
+import TruthMines.Core.Analysis.HyperbolicPDE.WaveEnergy
 public import Mathlib.LinearAlgebra.Matrix.BilinearForm
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -243,251 +245,86 @@ theorem exists_uniform_coercivity {K : Set Vec4} (hK : IsCompact K)
   · exact ⟨1, one_pos, fun x hx _ =>
       (hSne ⟨(x, fun a => if a = 0 then 1 else 0), hx, by simp [Fin.sum_univ_succ]⟩).elim⟩
 
-/-- Exact 1D FTC vanishing for a `C¹` function on `ℝ³` supported strictly inside `(-R, R)³`. -/
-theorem integral_partial_box_zero {R : ℝ} (hR : 0 < R) (i : Fin 3) {f : Vec3 → ℝ}
-    (hU : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) →
-      DifferentiableAt ℝ f x ∧ ContinuousAt (fun y => fderiv ℝ f y (EuclideanSpace.single i 1)) x)
-    (hsupp : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → (∃ j : Fin 3, |x j| = R) → f x = 0) :
+/-- Vanishing of the box integral of a spatial partial derivative for a `C¹` function
+that vanishes on a neighborhood of the lateral boundary `∂[-R, R]³`, via
+`IsC1TestOn.integral_fderiv_eq_zero` on its zero extension. -/
+private theorem integral_partial_box_zero {R : ℝ} (hR : 0 < R) (i : Fin 3) {f : Vec3 → ℝ}
+    (hU : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → ContDiffAt ℝ 1 f x)
+    (hsupp : ∀ x : Vec3, (∀ j : Fin 3, x j ∈ Icc (-R) R) → (∃ j : Fin 3, |x j| = R) → f =ᶠ[𝓝 x] 0) :
     ∫ x in {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R},
       fderiv ℝ f x (EuclideanSpace.single i 1) = 0 := by
-  let e : Vec3 ≃ᵐ (Fin 3 → ℝ) := (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm
-  have hmp : MeasurePreserving e volume volume :=
-    EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 3)
-  let g : (Fin 3 → ℝ) → ℝ := f ∘ e.symm
-  let cube : Set (Fin 3 → ℝ) := Set.univ.pi fun _ : Fin 3 => Icc (-R) R
-  have hset : e ⁻¹' cube = {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R} := by
-    ext x; simp only [mem_preimage, cube, mem_univ_pi, mem_ofPred_eq, mem_Icc]; rfl
-  have hbox_mem {y : Fin 3 → ℝ} (hy : y ∈ cube) :
-      ∀ j : Fin 3, e.symm y j ∈ Icc (-R) R := fun j => hy j (mem_univ j)
-  have hderiv (y : Fin 3 → ℝ) (hy : y ∈ cube) :
-      fderiv ℝ f (e.symm y) (EuclideanSpace.single i 1) =
-        deriv (fun s : ℝ => g (Function.update y i s)) (y i) := by
-    have hupd : HasDerivAt (fun s : ℝ => Function.update y i s) (Pi.single i 1) (y i) := by
-      have heq_u : (fun s : ℝ => Function.update y i s) =
-          fun s : ℝ => y + (s - y i) • Pi.single i (1 : ℝ) := by
-        ext s j
-        by_cases hji : j = i
-        · subst hji; simp
-        · simp [Function.update_of_ne hji, Pi.single_eq_of_ne hji]
-      rw [heq_u]
-      simpa using (((hasDerivAt_id (y i)).sub_const (y i)).smul_const
-        (Pi.single i (1 : ℝ) : Fin 3 → ℝ)).const_add y
-    have hlin := (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.hasFDerivAt (x := y)
-    have hcomp_fd : HasFDerivAt g
-        ((fderiv ℝ f (e.symm y)).comp (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap)
-        (Function.update y i (y i)) := by
-      rw [Function.update_eq_self]
-      exact (hU _ (hbox_mem hy)).1.hasFDerivAt.comp y hlin
-    have hgf := hcomp_fd.comp_hasDerivAt (y i) hupd
-    have hs : (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm (Pi.single i 1) =
-        EuclideanSpace.single i (1 : ℝ) := by
-      ext j; simp [EuclideanSpace.single]
-    have hres := hgf.deriv.symm
-    change fderiv ℝ f (e.symm y) (EuclideanSpace.single i 1) =
-      deriv (fun s : ℝ => g (Function.update y i s)) (y i)
-    simpa [g, e, ContinuousLinearMap.comp_apply, hs, Function.comp_def] using hres
-  rw [← hset]
-  have hpre : ∫ x in e ⁻¹' cube, fderiv ℝ f x (EuclideanSpace.single i 1) =
-      ∫ x in e ⁻¹' cube, fderiv ℝ f (e.symm (e x)) (EuclideanSpace.single i 1) := by
-    refine setIntegral_congr_fun (e.measurableSet_preimage.2 (MeasurableSet.univ_pi fun _ => measurableSet_Icc))
-      fun x _ => by simp
-  rw [hpre, hmp.setIntegral_preimage_emb e.measurableEmbedding (fun y => fderiv ℝ f (e.symm y) (EuclideanSpace.single i 1)) cube]
-  rw [setIntegral_congr_fun (MeasurableSet.univ_pi fun _ => measurableSet_Icc) (fun y hy => hderiv y hy)]
-  let split := MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 => ℝ) i
-  have hsmp : MeasurePreserving split volume volume :=
-    volume_preserving_piFinSuccAbove (fun _ : Fin 3 => ℝ) i
-  let box : Set (ℝ × (Fin 2 → ℝ)) := Icc (-R) R ×ˢ (Set.univ.pi fun _ : Fin 2 => Icc (-R) R)
-  have hbox_eq : split ⁻¹' box = cube := by
-    ext y; constructor
-    · intro hy j _
-      by_cases hj : j = i
-      · subst hj; exact hy.1
-      · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj; exact hy.2 k (mem_univ k)
-    · intro hy
-      exact ⟨hy i (mem_univ i), fun k _ => hy (i.succAbove k) (mem_univ _)⟩
-  have hpull : ∫ y in cube, deriv (fun s : ℝ => g (Function.update y i s)) (y i) =
-      ∫ p in box, deriv (fun s : ℝ => g (split.symm (s, p.2))) p.1 := by
-    have hms : MeasurableSet (split ⁻¹' box) := by
-      rw [hbox_eq]; exact MeasurableSet.univ_pi fun _ => measurableSet_Icc
-    rw [← hbox_eq, ← hsmp.setIntegral_preimage_emb split.measurableEmbedding
-      (fun p => deriv (fun s : ℝ => g (split.symm (s, p.2))) p.1) box]
-    refine setIntegral_congr_fun hms fun y _ => ?_
-    congr 1; ext s; congr 1; ext j
-    change Function.update y i s j = Fin.insertNth i s (Fin.removeNth i y) j
-    by_cases hj : j = i
-    · subst hj; simp [Fin.insertNth_apply_same]
-    · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
-      rw [Function.update_of_ne (Fin.succAbove_ne i k), Fin.insertNth_apply_succAbove]
-      rfl
-  rw [hpull]
-  have hcont_p : ContinuousOn (fun p : ℝ × (Fin 2 → ℝ) =>
-      deriv (fun s : ℝ => g (split.symm (s, p.2))) p.1) box := by
-    have heq : EqOn (fun p : ℝ × (Fin 2 → ℝ) => deriv (fun s : ℝ => g (split.symm (s, p.2))) p.1)
-        (fun p => fderiv ℝ f (e.symm (split.symm p)) (EuclideanSpace.single i 1)) box := by
-      intro p hp
-      have hy : split.symm p ∈ cube := by rw [← hbox_eq]; simpa [Set.mem_preimage] using hp
-      have hupd : deriv (fun s : ℝ => g (split.symm (s, p.2))) p.1 =
-          deriv (fun s : ℝ => g (Function.update (split.symm p) i s)) ((split.symm p) i) := by
-        have hpi : (split.symm p) i = p.1 :=
-          Fin.insertNth_apply_same (α := fun _ => ℝ) i p.1 p.2
-        rw [hpi]; congr 1; ext s; congr 1; ext j
-        change Fin.insertNth (α := fun _ => ℝ) i s p.2 j =
-          Function.update (Fin.insertNth (α := fun _ => ℝ) i p.1 p.2) i s j
-        by_cases hj : j = i
-        · subst hj; simp [Fin.insertNth_apply_same]
-        · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
-          rw [Function.update_of_ne (Fin.succAbove_ne i k),
-            Fin.insertNth_apply_succAbove (α := fun _ => ℝ),
-            Fin.insertNth_apply_succAbove (α := fun _ => ℝ)]
-      exact hupd.trans (hderiv _ hy).symm
-    have hsplit_cont : Continuous (fun p : ℝ × (Fin 2 → ℝ) => split.symm p) := by
-      refine continuous_pi fun j => ?_
-      change Continuous (fun p : ℝ × (Fin 2 → ℝ) => Fin.insertNth (α := fun _ => ℝ) i p.1 p.2 j)
-      by_cases hj : j = i
-      · subst hj; simpa [Fin.insertNth_apply_same] using continuous_fst
-      · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
-        have hfun : (fun p : ℝ × (Fin 2 → ℝ) =>
-            Fin.insertNth (α := fun _ => ℝ) i p.1 p.2 (i.succAbove k)) =
-            fun p => p.2 k := by
-          ext p; exact Fin.insertNth_apply_succAbove (α := fun _ => ℝ) i p.1 p.2 k
-        rw [hfun]; exact (continuous_apply k).comp continuous_snd
-    refine ContinuousOn.congr (fun p hp => ?_) heq
-    have hy : split.symm p ∈ cube := by rw [← hbox_eq]; simpa [Set.mem_preimage] using hp
-    have he_cont : ContinuousAt (fun q : ℝ × (Fin 2 → ℝ) => e.symm (split.symm q)) p :=
-      ((WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous.comp
-        hsplit_cont).continuousAt
-    exact (ContinuousAt.comp (g := fun y => fderiv ℝ f y (EuclideanSpace.single i 1))
-      (f := fun q : ℝ × (Fin 2 → ℝ) => e.symm (split.symm q))
-      (hU _ (hbox_mem hy)).2 he_cont).continuousWithinAt
-  have hint_prod := hcont_p.integrableOn_compact
-    (μ := (volume : Measure (ℝ × (Fin 2 → ℝ))))
-    (isCompact_Icc.prod (isCompact_univ_pi fun _ => isCompact_Icc))
-  change ∫ p in Icc (-R) R ×ˢ (Set.univ.pi fun _ : Fin 2 => Icc (-R) R),
-    deriv (fun s => g (split.symm (s, p.2))) p.1 ∂(volume.prod volume) = 0
-  have hint_prod' : Integrable (fun p : ℝ × (Fin 2 → ℝ) => deriv (fun s => g (split.symm (s, p.2))) p.1)
-      ((volume.restrict (Icc (-R) R)).prod (volume.restrict (Set.univ.pi fun _ : Fin 2 => Icc (-R) R))) := by
-    rwa [Measure.prod_restrict]
-  rw [← Measure.prod_restrict, MeasureTheory.integral_prod_symm _ hint_prod']
-  have hzero : ∀ z ∈ (Set.univ.pi fun _ : Fin 2 => Icc (-R) R),
-      ∫ s in Icc (-R) R, deriv (fun r : ℝ => g (split.symm (r, z))) s = 0 := by
-    intro z hz
-    rw [MeasureTheory.integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith)]
-    have hmem (r : ℝ) (hr : r ∈ Icc (-R) R) : split.symm (r, z) ∈ cube := by
-      rw [← hbox_eq]
-      change split (split.symm (r, z)) ∈ box
-      rw [split.apply_symm_apply]
-      exact ⟨hr, hz⟩
-    have hd : ∀ r ∈ uIcc (-R) R,
-        HasDerivAt (fun r : ℝ => g (split.symm (r, z)))
-          (deriv (fun s : ℝ => g (split.symm (s, z))) r) r := by
-      intro r hr
-      rw [uIcc_of_le (by linarith)] at hr
-      have hlin : HasDerivAt (fun s : ℝ => split.symm (s, z)) (Pi.single i 1) r := by
-        have heq_l : (fun s : ℝ => split.symm (s, z)) =
-            fun s : ℝ => split.symm (r, z) + (s - r) • Pi.single i (1 : ℝ) := by
-          ext s j
-          by_cases hj : j = i
-          · subst hj
-            change Fin.insertNth (α := fun _ => ℝ) j s z j =
-              Fin.insertNth (α := fun _ => ℝ) j r z j + (s - r) * (Pi.single (M := fun _ => ℝ) j (1 : ℝ) j)
-            simp [Fin.insertNth_apply_same]
-          · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
-            change Fin.insertNth (α := fun _ => ℝ) i s z (i.succAbove k) =
-              Fin.insertNth (α := fun _ => ℝ) i r z (i.succAbove k) +
-                (s - r) * (Pi.single (M := fun _ => ℝ) i (1 : ℝ) (i.succAbove k))
-            rw [Fin.insertNth_apply_succAbove (α := fun _ => ℝ),
-              Fin.insertNth_apply_succAbove (α := fun _ => ℝ),
-              Pi.single_eq_of_ne (Fin.succAbove_ne i k), mul_zero, add_zero]
-        rw [heq_l]
-        simpa using (((hasDerivAt_id r).sub_const r).smul_const
-          (Pi.single i (1 : ℝ) : Fin 3 → ℝ)).const_add (split.symm (r, z))
-      have hlin2 := (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.hasFDerivAt
-        (x := split.symm (r, z))
-      have hd1 : HasDerivAt (fun s : ℝ => g (split.symm (s, z))) _ r :=
-        (hU _ (hbox_mem (hmem r hr))).1.hasFDerivAt.comp_hasDerivAt r (hlin2.comp_hasDerivAt r hlin)
-      rwa [hd1.deriv]
-    have hc : ContinuousOn (fun r : ℝ => deriv (fun s : ℝ => g (split.symm (s, z))) r) (uIcc (-R) R) := by
-      rw [uIcc_of_le (by linarith)]
-      have hpair : ContinuousOn (fun r : ℝ => (r, z)) (Icc (-R) R) :=
-        continuousOn_id.prodMk (continuousOn_const (c := z))
-      have hmaps : MapsTo (fun r : ℝ => (r, z)) (Icc (-R) R) box :=
-        fun r hr => ⟨hr, hz⟩
-      exact ContinuousOn.congr (hcont_p.comp hpair hmaps) fun _ _ => rfl
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable]
-    have hsi (s : ℝ) : (e.symm (split.symm (s, z))) i = s := by
-      change Fin.insertNth (α := fun _ => ℝ) i s z i = s
-      exact Fin.insertNth_apply_same (α := fun _ => ℝ) i s z
-    have hp1 : g (split.symm (R, z)) = 0 :=
-      hsupp _ (hbox_mem (hmem R ⟨by linarith, le_rfl⟩)) ⟨i, by rw [hsi, abs_of_pos hR]⟩
-    have hm1 : g (split.symm (-R, z)) = 0 :=
-      hsupp _ (hbox_mem (hmem (-R) ⟨le_rfl, by linarith⟩)) ⟨i, by rw [hsi, abs_neg, abs_of_pos hR]⟩
-    rw [hp1, hm1, sub_self]
-  exact setIntegral_eq_zero_of_forall_eq_zero hzero
-
-private theorem gronwall_zero_of_deriv_le {t₀ T K tstar : ℝ} {E E' : ℝ → ℝ}
-    (ht₀T : t₀ ≤ T) (htstar : tstar ∈ Icc t₀ T)
-    (hE_zero : E t₀ = 0)
-    (hE_nonneg : ∀ t ∈ Icc t₀ T, 0 ≤ E t)
-    (hE_deriv : ∀ t ∈ Icc t₀ T, HasDerivAt E (E' t) t)
-    (hE_le : ∀ t ∈ Icc t₀ T, E' t ≤ K * E t) :
-    E tstar = 0 := by
-  let G (t : ℝ) : ℝ := Real.exp (-K * t) * E t
-  have hG_deriv (t : ℝ) (ht : t ∈ Icc t₀ T) :
-      HasDerivAt G (Real.exp (-K * t) * (E' t - K * E t)) t := by
-    have he : HasDerivAt (fun s => Real.exp (-K * s)) (Real.exp (-K * t) * (-K)) t := by
-      have hlin : HasDerivAt (fun s : ℝ => -K * s) (-K) t := by
-        simpa using (hasDerivAt_id t).const_mul (-K)
-      exact (Real.hasDerivAt_exp _).comp t hlin
-    have hm := he.mul (hE_deriv t ht)
-    convert hm using 1; ring
-  have hG_anti : AntitoneOn G (Icc t₀ T) :=
-    antitoneOn_of_deriv_nonpos (convex_Icc t₀ T)
-      (fun t ht => (hG_deriv t ht).continuousAt.continuousWithinAt)
-      (fun t ht => (hG_deriv t (interior_subset ht)).differentiableAt.differentiableWithinAt)
-      (fun t ht => by
-        rw [(hG_deriv t (interior_subset ht)).deriv]
-        exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le
-          (sub_nonpos.2 (hE_le t (interior_subset ht))))
-  have hle : G tstar ≤ G t₀ := hG_anti ⟨le_rfl, ht₀T⟩ htstar htstar.1
-  have h0 : G t₀ = 0 := by simp [G, hE_zero]
-  rw [h0] at hle
-  exact le_antisymm (nonpos_of_mul_nonpos_right hle (Real.exp_pos _)) (hE_nonneg tstar htstar)
-
-private theorem pointwise_zero_of_box_integral_zero {R : ℝ} {f : Vec3 → ℝ} {xstar : Vec3}
-    (hbox_cpt : IsCompact {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R})
-    (hf_cont : ContinuousOn f {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R})
-    (hf_nn : ∀ x ∈ {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R}, 0 ≤ f x)
-    (hf_int : ∫ x in {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R}, f x = 0)
-    (hxstar_int : ∀ j : Fin 3, xstar j ∈ Ioo (-R) R) :
-    f xstar = 0 := by
   let box3 : Set Vec3 := {x : Vec3 | ∀ j : Fin 3, x j ∈ Icc (-R) R}
-  have hxstar_mem : xstar ∈ box3 := fun j => ⟨(hxstar_int j).1.le, (hxstar_int j).2.le⟩
-  by_contra hnz
-  have hpos : 0 < f xstar := lt_of_le_of_ne (hf_nn xstar hxstar_mem) (Ne.symm hnz)
+  let g : Vec3 → ℝ := Set.indicator box3 f
+  have hclosed : IsClosed box3 := by
+    have heq : box3 = ⋂ j : Fin 3, (fun x : Vec3 => x j) ⁻¹' Icc (-R) R := by ext; simp [box3]
+    rw [heq]; exact isClosed_iInter fun j => isClosed_Icc.preimage (EuclideanSpace.proj j).continuous
   have hopen_int : IsOpen {x : Vec3 | ∀ j : Fin 3, x j ∈ Ioo (-R) R} := by
     have heq : {x : Vec3 | ∀ j : Fin 3, x j ∈ Ioo (-R) R} =
         ⋂ j : Fin 3, (fun x : Vec3 => x j) ⁻¹' Ioo (-R) R := by ext; simp
     rw [heq]; exact isOpen_iInter_of_finite fun j => isOpen_Ioo.preimage (EuclideanSpace.proj j).continuous
-  have hf_at : ContinuousAt f xstar :=
-    hf_cont.continuousAt (Filter.mem_of_superset (hopen_int.mem_nhds hxstar_int) fun x hx j =>
-      ⟨(hx j).1.le, (hx j).2.le⟩)
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1
-    (Filter.inter_mem (hopen_int.mem_nhds hxstar_int) (hf_at.eventually (Ioi_mem_nhds (half_lt_self hpos))))
-  have hsub : Metric.ball xstar δ ⊆ box3 := fun x hx j => ⟨((hball hx).1 j).1.le, ((hball hx).1 j).2.le⟩
-  have hball_fin : volume (Metric.ball xstar δ) < ⊤ := lt_of_le_of_lt (measure_mono hsub) hbox_cpt.measure_lt_top
-  have h1 : ∫ _ in Metric.ball xstar δ, (f xstar / 2) ≤ ∫ x in Metric.ball xstar δ, f x :=
-    setIntegral_mono_on (integrableOn_const (hs := hball_fin.ne))
-      ((hf_cont.integrableOn_compact hbox_cpt).mono_set hsub)
-      Metric.isOpen_ball.measurableSet fun x hx => (hball hx).2.le
-  have h2 : ∫ x in Metric.ball xstar δ, f x ≤ ∫ x in box3, f x :=
-    setIntegral_mono_set (hf_cont.integrableOn_compact hbox_cpt)
-      (ae_restrict_of_forall_mem hbox_cpt.isClosed.measurableSet hf_nn)
-      (Eventually.of_forall hsub)
-  have h12 := h1.trans h2
-  rw [setIntegral_const, smul_eq_mul, Measure.real, mul_comm, hf_int] at h12
-  have hvol_pos : 0 < (volume (Metric.ball xstar δ)).toReal :=
-    ENNReal.toReal_pos (Metric.measure_ball_pos volume xstar hδ).ne' hball_fin.ne
-  linarith [mul_pos (half_pos hpos) hvol_pos]
+  have hcpt : IsCompact box3 := by
+    have hsub : box3 ⊆ Metric.closedBall (0 : Vec3) (Real.sqrt 3 * R) := fun x hx => by
+      rw [Metric.mem_closedBall, dist_zero_right]
+      have hsq : ‖x‖ ^ 2 ≤ 3 * R ^ 2 := by
+        rw [EuclideanSpace.real_norm_sq_eq]
+        calc ∑ j : Fin 3, (x j) ^ 2 ≤ ∑ _j : Fin 3, R ^ 2 :=
+              Finset.sum_le_sum fun j _ => by
+                have hab := abs_le.2 (hx j)
+                nlinarith [sq_abs (x j), abs_nonneg (x j)]
+          _ = 3 * R ^ 2 := by simp
+      have hrt : (Real.sqrt 3 * R) ^ 2 = 3 * R ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)]
+      nlinarith [norm_nonneg x, mul_nonneg (Real.sqrt_nonneg 3) hR.le]
+    exact (isCompact_closedBall (0 : Vec3) _).of_isClosed_subset hclosed hsub
+  have hg_ev_zero (x : Vec3) (hx : x ∉ box3 ∨ ∃ j : Fin 3, |x j| = R) : g =ᶠ[𝓝 x] 0 := by
+    rcases hx with hout | hbd
+    · exact Filter.mem_of_superset (hclosed.isOpen_compl.mem_nhds hout) fun y hy =>
+        Set.indicator_of_notMem hy f
+    · by_cases hmem : x ∈ box3
+      · filter_upwards [hsupp x hmem hbd] with y hy
+        by_cases hyb : y ∈ box3
+        · simpa [g, hyb] using hy
+        · simp [g, hyb]
+      · exact Filter.mem_of_superset (hclosed.isOpen_compl.mem_nhds hmem) fun y hy =>
+          Set.indicator_of_notMem hy f
+  have hg_cd : ContDiff ℝ 1 g := contDiff_iff_contDiffAt.2 fun x => by
+    by_cases hmem : x ∈ box3
+    · by_cases hbd : ∃ j : Fin 3, |x j| = R
+      · exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq (hg_ev_zero x (Or.inr hbd))
+      · push Not at hbd
+        have hxin : ∀ j : Fin 3, x j ∈ Ioo (-R) R := fun j =>
+          ⟨lt_of_le_of_ne (hmem j).1 fun heq => hbd j (by rw [← heq, abs_neg, abs_of_pos hR]),
+           lt_of_le_of_ne (hmem j).2 fun heq => hbd j (by rw [heq, abs_of_pos hR])⟩
+        have hev : g =ᶠ[𝓝 x] f := Filter.mem_of_superset (hopen_int.mem_nhds hxin) fun y hy =>
+          Set.indicator_of_mem (s := box3) (fun j => ⟨(hy j).1.le, (hy j).2.le⟩) f
+        exact (hU x hmem).congr_of_eventuallyEq hev
+    · exact (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq (hg_ev_zero x (Or.inl hmem))
+  have hts : tsupport g ⊆ box3 :=
+    closure_minimal (fun x hx => by
+      by_contra hnot; exact hx (Set.indicator_of_notMem hnot f)) hclosed
+  have htest : TruthMines.Core.Analysis.IsC1TestOn box3 g :=
+    ⟨hg_cd, HasCompactSupport.of_support_subset_isCompact hcpt (subset_closure.trans hts), hts⟩
+  have hzero := htest.integral_fderiv_eq_zero (μ := volume) (EuclideanSpace.single i 1)
+  have heq_f : ∀ x : Vec3, fderiv ℝ g x (EuclideanSpace.single i 1) =
+      Set.indicator box3 (fun y => fderiv ℝ f y (EuclideanSpace.single i 1)) x := fun x => by
+    by_cases hmem : x ∈ box3
+    · rw [Set.indicator_of_mem hmem]
+      by_cases hbd : ∃ j : Fin 3, |x j| = R
+      · rw [(hg_ev_zero x (Or.inr hbd)).fderiv_eq, (hsupp x hmem hbd).fderiv_eq]
+      · push Not at hbd
+        have hxin : ∀ j : Fin 3, x j ∈ Ioo (-R) R := fun j =>
+          ⟨lt_of_le_of_ne (hmem j).1 fun heq => hbd j (by rw [← heq, abs_neg, abs_of_pos hR]),
+           lt_of_le_of_ne (hmem j).2 fun heq => hbd j (by rw [heq, abs_of_pos hR])⟩
+        have hev : g =ᶠ[𝓝 x] f := Filter.mem_of_superset (hopen_int.mem_nhds hxin) fun y hy =>
+          Set.indicator_of_mem (s := box3) (fun j => ⟨(hy j).1.le, (hy j).2.le⟩) f
+        rw [hev.fderiv_eq]
+    · rw [Set.indicator_of_notMem hmem, (hg_ev_zero x (Or.inl hmem)).fderiv_eq]
+      simp
+  have hrew : (∫ x, fderiv ℝ g x (EuclideanSpace.single i 1)) =
+      ∫ x in box3, fderiv ℝ f x (EuclideanSpace.single i 1) := by
+    simp_rw [heq_f]
+    exact MeasureTheory.integral_indicator hclosed.measurableSet
+  linarith
 
 private theorem vec_zero_of_energy_zero {m : ℕ} {cmin χv : ℝ} {Psum : ℝ}
     {w : EuclideanSpace ℝ (Fin m)} {dw : Fin m → Fin 4 → ℝ}
@@ -513,7 +350,7 @@ private theorem integral_time_part_eq_div {m : ℕ} {U : Set Vec4} (oU : IsOpen 
     {P : Fin m → Fin 4 → Vec4 → ℝ} (hP_sm : ∀ k a, ContDiffOn ℝ 1 (P k a) U)
     (hbox3_cpt : IsCompact ({y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}))
     (hsub : ∀ x ∈ ({y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}), splitChart.symm (t, x) ∈ U)
-    (hbdry : ∀ x ∈ ({y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}), (∃ j : Fin 3, |x j| = R) → ∀ k a, P k a (splitChart.symm (t, x)) = 0) :
+    (hbdry : ∀ x ∈ ({y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}), (∃ j : Fin 3, |x j| = R) → ∀ k a, (fun y : Vec3 => P k a (splitChart.symm (t, y))) =ᶠ[𝓝 x] 0) :
     ∫ x in {y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}, ∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0 =
       ∫ x in {y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}, ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (splitChart.symm (t, x)) a := by
   let box3 : Set Vec3 := {y : Vec3 | ∀ j : Fin 3, y j ∈ Icc (-R) R}
@@ -533,25 +370,11 @@ private theorem integral_time_part_eq_div {m : ℕ} {U : Set Vec4} (oU : IsOpen 
       fun x hx => chartJet_space_split i
         (((hP_sm k i.succ).contDiffAt (oU.mem_nhds (hsub x hx))).differentiableAt one_ne_zero)
     rw [setIntegral_congr_fun hbox3_cpt.isClosed.measurableSet heq_f]
-    refine integral_partial_box_zero hR i ?_ ?_
-    · intro x hx
-      have hmem := hsub x hx
-      have hdiff_p := ((hP_sm k i.succ).contDiffAt (oU.mem_nhds hmem)).differentiableAt one_ne_zero
-      have hdiff_pack : ContDiffAt ℝ 1 (fun y : Vec3 => splitChart.symm (t, y)) x :=
-        ((splitChart.symm.contDiff.of_le (by simp : (1 : WithTop ℕ∞) ≤ ∞)).comp (contDiff_const.prodMk contDiff_id)).contDiffAt
-      refine ⟨DifferentiableAt.comp (g := P k i.succ) (f := fun y : Vec3 => splitChart.symm (t, y))
-        x hdiff_p (hdiff_pack.differentiableAt one_ne_zero), ?_⟩
-      have hc : ContinuousAt (fun y : Vec3 => chartJet (P k i.succ) (splitChart.symm (t, y)) i.succ) x :=
-        ContinuousAt.comp (g := fun z => chartJet (P k i.succ) z i.succ) (f := fun y : Vec3 => splitChart.symm (t, y))
-          ((hP_cd k i.succ).continuousAt (oU.mem_nhds hmem)) hdiff_pack.continuousAt
-      have hev : (fun y : Vec3 => fderiv ℝ (fun z => P k i.succ (splitChart.symm (t, z))) y (EuclideanSpace.single i 1)) =ᶠ[𝓝 x]
-          (fun y : Vec3 => chartJet (P k i.succ) (splitChart.symm (t, y)) i.succ) := by
-        filter_upwards [(oU.preimage hslice_cont).mem_nhds hmem] with y hy
-        exact (chartJet_space_split i
-          (((hP_sm k i.succ).contDiffAt (oU.mem_nhds hy)).differentiableAt one_ne_zero)).symm
-      exact hc.congr hev.symm
-    · intro x hx hbd
-      exact hbdry x hx hbd k i.succ
+    refine integral_partial_box_zero hR i ?_ (fun x hx hbd => hbdry x hx hbd k i.succ)
+    intro x hx
+    have hdiff_pack : ContDiffAt ℝ 1 (fun y : Vec3 => splitChart.symm (t, y)) x :=
+      ((splitChart.symm.contDiff.of_le (by simp : (1 : WithTop ℕ∞) ≤ ∞)).comp (contDiff_const.prodMk contDiff_id)).contDiffAt
+    exact ((hP_sm k i.succ).contDiffAt (oU.mem_nhds (hsub x hx))).comp x hdiff_pack
   have hswap : (fun x => ∑ k : Fin m, ∑ a : Fin 4, chartJet (P k a) (splitChart.symm (t, x)) a) =
       fun x => (∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0) +
         ∑ i : Fin 3, ∑ k : Fin m, chartJet (P k i.succ) (splitChart.symm (t, x)) i.succ := by
@@ -1261,7 +1084,14 @@ theorem wave_zero_on_sublevel {m : ℕ}
   have hE_le (t : ℝ) (ht : t ∈ Icc t₀ T) :
       ∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0 ≤ K * E t := by
     have hdiv_int := integral_time_part_eq_div oU hR hP_sm hbox3_cpt (fun x hx => hbig_sub t ht x hx)
-      (fun x hx hbd k a => by simp [P, hχ_zero (hlat_pos t ht x hx hbd).le])
+      (fun x hx hbd k a => by
+        have hslice_c : ContinuousAt (fun y : Vec3 => splitChart.symm (t, y)) x :=
+          (splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id)).continuousAt
+        have hφ_c : ContinuousAt (fun y : Vec3 => φ (splitChart.symm (t, y))) x :=
+          (hφ_sm.continuousOn.continuousAt (oU.mem_nhds (hbig_sub t ht x hx))).comp
+            (f := fun y : Vec3 => splitChart.symm (t, y)) hslice_c
+        filter_upwards [hφ_c.eventually (Ioi_mem_nhds (hlat_pos t ht x hx hbd))] with y hy
+        simp [P, hχ_zero hy.le])
     have hslice_cont : Continuous (fun x : Vec3 => splitChart.symm (t, x)) :=
       splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id)
     have hP_int (k : Fin m) (a : Fin 4) :
@@ -1273,20 +1103,44 @@ theorem wave_zero_on_sublevel {m : ℕ}
     · exact integrable_finsetSum Finset.univ fun k _ => integrable_finsetSum Finset.univ fun a _ => hP_int k a
     · exact (integrable_finsetSum Finset.univ fun k _ =>
         ((hP_sm k 0).continuousOn.comp hslice_cont.continuousOn (fun x hx => hbig_sub t ht x hx)).integrableOn_compact hbox3_cpt).const_mul K
-  have hE_star_zero : E tstar = 0 :=
-    gronwall_zero_of_deriv_le ht₀T htstar hE_zero hE_nonneg hE_deriv hE_le
+  have hE_bound := TruthMines.Core.Analysis.HyperbolicPDE.energy_le_of_derivative_bound
+    (T := Icc t₀ T) E (fun t => ∫ x in box3, ∑ k : Fin m, chartJet (P k 0) (splitChart.symm (t, x)) 0)
+    K t₀ tstar hE_deriv (fun r hr => hE_le r (Icc_subset_Icc_right htstar.2 hr)) htstar.1
+    (Icc_subset_Icc_right htstar.2)
+  rw [hE_zero, mul_zero] at hE_bound
+  have hE_star_zero : E tstar = 0 := le_antisymm hE_bound (hE_nonneg tstar htstar)
   have hxstar_int : ∀ j : Fin 3, xstar j ∈ Ioo (-R) R := fun j =>
     ⟨lt_of_le_of_ne (hxstar j).1 fun heq => not_lt.2 hφstar.le
         (hlat_pos tstar htstar xstar hxstar ⟨j, by rw [← heq, abs_neg, abs_of_pos hR]⟩),
      lt_of_le_of_ne (hxstar j).2 fun heq => not_lt.2 hφstar.le
         (hlat_pos tstar htstar xstar hxstar ⟨j, by rw [heq, abs_of_pos hR]⟩)⟩
-  have hf_zero : ∑ k : Fin m, P k 0 (splitChart.symm (tstar, xstar)) = 0 :=
-    pointwise_zero_of_box_integral_zero hbox3_cpt
-      ((continuousOn_finsetSum _ fun k _ => (hP_sm k 0).continuousOn).comp
+  have hf_zero : ∑ k : Fin m, P k 0 (splitChart.symm (tstar, xstar)) = 0 := by
+    let fstar : Vec3 → ℝ := fun x => ∑ k : Fin m, P k 0 (splitChart.symm (tstar, x))
+    let openBox : Set Vec3 := {x : Vec3 | ∀ j : Fin 3, x j ∈ Ioo (-R) R}
+    have hopenBox : IsOpen openBox := by
+      have heq : openBox = ⋂ j : Fin 3, (fun x : Vec3 => x j) ⁻¹' Ioo (-R) R := by ext; simp [openBox]
+      rw [heq]; exact isOpen_iInter_of_finite fun j => isOpen_Ioo.preimage (EuclideanSpace.proj j).continuous
+    have hfstar_cont : ContinuousOn fstar box3 :=
+      (continuousOn_finsetSum _ fun k _ => (hP_sm k 0).continuousOn).comp
         (splitChart.symm.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn
-        (fun x hx => hbig_sub tstar htstar x hx))
-      (fun x hx => hP0_nonneg ⟨(tstar, x), ⟨htstar, hx⟩, rfl⟩)
-      hE_star_zero hxstar_int
+        (fun x hx => hbig_sub tstar htstar x hx)
+    have hnn_box : ∀ x ∈ box3, 0 ≤ fstar x := fun x hx =>
+      hP0_nonneg ⟨(tstar, x), ⟨htstar, hx⟩, rfl⟩
+    have hsub_ob : openBox ⊆ box3 := fun x hx j => ⟨(hx j).1.le, (hx j).2.le⟩
+    have hint_ob : ∫ x in openBox, fstar x = 0 := by
+      refine le_antisymm ?_ (setIntegral_nonneg hopenBox.measurableSet fun x hx => hnn_box x (hsub_ob hx))
+      calc ∫ x in openBox, fstar x
+          ≤ ∫ x in box3, fstar x :=
+            setIntegral_mono_set (hfstar_cont.integrableOn_compact hbox3_cpt)
+              (ae_restrict_of_forall_mem hbox3_cpt.isClosed.measurableSet hnn_box)
+              (Eventually.of_forall hsub_ob)
+        _ = 0 := hE_star_zero
+    have hae : fstar =ᵐ[volume.restrict openBox] 0 :=
+      (integral_eq_zero_iff_of_nonneg_ae
+        (ae_restrict_of_forall_mem hopenBox.measurableSet fun x hx => hnn_box x (hsub_ob hx))
+        ((hfstar_cont.integrableOn_compact hbox3_cpt).mono_set hsub_ob)).1 hint_ob
+    exact MeasureTheory.Measure.eqOn_open_of_ae_eq hae hopenBox
+      (hfstar_cont.mono hsub_ob) continuousOn_const hxstar_int
   have hχ_eq1 : χ (splitChart.symm (tstar, xstar)) = 1 :=
     hχ_one (le_neg_of_le_neg (min_le_right lam₀ (-φ (splitChart.symm (tstar, xstar)))))
   exact vec_zero_of_energy_zero hcmin_pos hχ_eq1
