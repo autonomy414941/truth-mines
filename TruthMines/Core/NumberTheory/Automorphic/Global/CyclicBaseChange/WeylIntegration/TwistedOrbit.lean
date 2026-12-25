@@ -89,6 +89,67 @@ theorem cyclicNorm_twistedOrbitValue (σ : Gal(E/F)) (δ g : G) :
   rw [inv_inv,← map_pow,pow_orderOf_eq_one,map_one,MulAut.one_apply] at h
   simpa only [cyclicNorm,twistedOrbitValue] using h
 
+/-- A regular member of the rational torus still has the same
+centralizer after scalar extension. -/
+private theorem scalarTorus_eq (σ : Gal(E/F)) (u : B) (hu : u.val.charpoly.Separable)
+    (t : normImageTorus σ u) :
+    rationalTorus (φ t.val)=rationalTorus (φ u) := by
+  have hu' : (φ u).val.charpoly.Separable := by
+    change (u.val.map (algebraMap F E)).charpoly.Separable
+    rw [Matrix.charpoly_map]; exact hu.map
+  have ht' : (φ t.val).val.charpoly.Separable := by
+    change (t.val.val.map (algebraMap F E)).charpoly.Separable
+    rw [Matrix.charpoly_map]; exact t.prop.2.1.map
+  have hm : φ t.val ∈ rationalTorus (φ u) := by
+    rw [Subgroup.mem_centralizer_singleton_iff,← map_mul,← map_mul]
+    exact congrArg φ (Subgroup.mem_centralizer_singleton_iff.mp t.prop.1)
+  exact rationalTorus_eq_of_mem hu' ht' hm
+
+/-- The exact norm lifts lie in the actual scalar-extended torus
+T(E), not just the ambient group. -/
+theorem regularNormLift_mem_scalarTorus (σ : Gal(E/F)) (u : B)
+    (hu : u.val.charpoly.Separable) (t : normImageTorus σ u) (a : G)
+    (ha : cyclicNorm σ n a=φ t.val) : a∈rationalTorus (φ u) := by
+  rw [← scalarTorus_eq σ u hu t]
+  exact mem_rationalNorm_centralizer ha
+
+/-- A regular norm fiber in T(E) is exactly a coset of
+T(E)^(1-σ). This identifies the integral over the norm-image torus
+with the torus quotient in the classical formula. -/
+theorem regularNormLift_fiber [FiniteDimensional F E] [Infinite F]
+    (σ : Gal(E/F)) (u : B) (hu : u.val.charpoly.Separable)
+    (t : normImageTorus σ u) (a b : G) (ha : cyclicNorm σ n a=φ t.val) :
+    cyclicNorm σ n b=φ t.val ↔
+      ∃ g∈rationalTorus (φ u), b=a*(g*(glCoefficients n σ g)⁻¹) := by
+  have hu' : (φ u).val.charpoly.Separable := by
+    change (u.val.map (algebraMap F E)).charpoly.Separable
+    rw [Matrix.charpoly_map]; exact hu.map
+  have haT := regularNormLift_mem_scalarTorus σ u hu t a ha
+  constructor
+  · intro hb
+    have hn : IsConj (cyclicNorm σ n a) (cyclicNorm σ n b) := by rw [ha,hb]
+    obtain ⟨g,hg⟩ := (cyclicNorm_isConj_iff_twistedConj σ n a b).mp hn
+    let c := g⁻¹
+    have hval : twistedOrbitValue σ a c=b := by simpa only [twistedOrbitValue,c,inv_inv] using hg
+    have hconj : c*φ t.val*c⁻¹=φ t.val := by
+      calc
+        _ = cyclicNorm σ n (twistedOrbitValue σ a c) := by rw [cyclicNorm_twistedOrbitValue,ha]
+        _ = _ := hval ▸ hb
+    have hcT : c ∈ rationalTorus (φ t.val) := by
+      apply Subgroup.mem_centralizer_singleton_iff.mpr
+      calc
+        c*φ t.val=(c*φ t.val*c⁻¹)*c := by group
+        _=φ t.val*c := by rw [hconj]
+    rw [scalarTorus_eq σ u hu t] at hcT
+    refine ⟨c,hcT,?_⟩
+    rw [← hval,twistedOrbitValue,map_inv,(commute_rationalTorus hu' hcT haT).eq,mul_assoc]
+  · rintro ⟨g,hg,rfl⟩
+    have hval : a*(g*(glCoefficients n σ g)⁻¹)=twistedOrbitValue σ a g := by
+      rw [twistedOrbitValue,map_inv,(commute_rationalTorus hu' hg haT).eq,mul_assoc]
+    have hg' : g∈rationalTorus (φ t.val) := by rw [scalarTorus_eq σ u hu t]; exact hg
+    rw [hval,cyclicNorm_twistedOrbitValue,ha,
+      Subgroup.mem_centralizer_singleton_iff.mp hg',mul_assoc,mul_inv_cancel,mul_one]
+
 /-- The true orbit parameter domain, with the same right group quotient as
 the existing quotient Haar integrals. -/
 abbrev normOrbitDomain (σ : Gal(E/F)) (u : B) :=

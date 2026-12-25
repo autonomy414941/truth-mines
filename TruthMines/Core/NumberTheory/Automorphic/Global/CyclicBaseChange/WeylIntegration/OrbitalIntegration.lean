@@ -84,7 +84,10 @@ theorem native_cyclicTwistedWeyl_lintegral (s : D) (hs : Subgroup.zpowers s=⊤)
     let u (i : I) := (torusClassGenerator i.val).val
     ∃ l : ∀ i : I, rationalTorus (u i)→G,
       Countable I ∧
-      (∀ i : I, Measurable (l i) ∧ (∀ t∈torusNormSet σ (u i), cyclicNorm σ n (l i t)=φ t.val)) ∧
+      (∀ i : I, Measurable (l i) ∧ (∀ t∈torusNormSet σ (u i),
+        cyclicNorm σ n (l i t)=φ t.val ∧ l i t∈rationalTorus (φ (u i)) ∧
+        ∀ δ : G, cyclicNorm σ n δ=φ t.val ↔
+          ∃ g∈rationalTorus (φ (u i)), δ=l i t*(g*(glCoefficients n σ g)⁻¹))) ∧
       ∀ a : G→ℝ≥0∞, Measurable a →
       (∫⁻ x, a x ∂μ) = ∑' i : I, (Nat.card (rationalWeylGroup (u i)):ℝ≥0∞)⁻¹ *
         (∫⁻ t in torusNormSet σ (u i), ENNReal.ofReal (v.place.moduleCharacter (ordinaryWeylDiscriminant t.val)) *
@@ -95,32 +98,40 @@ theorem native_cyclicTwistedWeyl_lintegral (s : D) (hs : Subgroup.zpowers s=⊤)
   let I := nativeNormClasses (n:=n) hw s
   let u (i : I) := (torusClassGenerator i.val).val
   obtain ⟨l,f,hcount,hf,hμ⟩ := native_cyclicTwistedWeyl_measure hw s hs K₀ hKo hKc μ τ hτ
-  refine ⟨l,hcount,fun i=>⟨(hf i).1,(hf i).2.1⟩,?_⟩
-  intro a ha
-  calc
-    _ = ∫⁻ x, a x ∂Measure.sum (fun i : I => (Nat.card (rationalWeylGroup (u i)):ℝ≥0∞)⁻¹ •
-        Measure.map (f i) (Measure.restrict (nativeWeylSource hw (u i) K₀ μ (τ i.val))
-          (torusNormSet σ (u i)×ˢ univ))) := congrArg (fun m : Measure G=>∫⁻ x,a x ∂m) hμ
-    _ = _ := by
-      rw [lintegral_sum_measure]
-      congr 1
-      funext i
-      let : IsHaarMeasure (τ i.val) := hτ i.val
-      have hfm : Measurable (f i) := (hf i).2.2.1
-      rw [lintegral_smul_measure,lintegral_map ha hfm,smul_eq_mul]
-      change (Nat.card (rationalWeylGroup (u i)):ℝ≥0∞)⁻¹ *
-        (∫⁻ x in torusNormSet (Place.stabilizerEquiv hw s) (u i)×ˢ univ, (a ∘ f i) x
-          ∂nativeWeylSource hw (u i) K₀ μ (τ i.val)) = _
-      rw [lintegral_nativeWeylSource hw s (u i) (torusClassGenerator i.val).prop K₀ μ (τ i.val)
-          (a ∘ f i) (ha.comp hfm)]
-      congr 1
-      apply setLIntegral_congr_fun (isOpen_torusNormSet σ (u i) (torusClassGenerator i.val).prop).measurableSet
-      intro t ht
-      change ENNReal.ofReal (v.place.moduleCharacter (ordinaryWeylDiscriminant t.val)) *
-        (∫⁻ q, a (f i (t,q)) ∂nativeWeylQuotient hw (u i) K₀ μ (τ i.val)) = _
-      apply congrArg (ENNReal.ofReal (v.place.moduleCharacter (ordinaryWeylDiscriminant t.val)) * ·)
-      apply lintegral_congr
-      intro q
-      exact congrArg a ((hf i).2.2.2.1 (t,q) ht)
+  refine ⟨l,hcount,?_,?_⟩
+  · intro i
+    refine ⟨(hf i).1,?_⟩
+    intro t ht
+    let t' := (normTorusEquiv σ (u i)) ⟨t,ht⟩
+    have he := (hf i).2.1 t ht
+    exact ⟨he,regularNormLift_mem_scalarTorus σ (u i) (torusClassGenerator i.val).prop t' _ he,
+      fun δ=>regularNormLift_fiber σ (u i) (torusClassGenerator i.val).prop t' _ δ he⟩
+
+  · intro a ha
+    calc
+      _ = ∫⁻ x, a x ∂Measure.sum (fun i : I => (Nat.card (rationalWeylGroup (u i)):ℝ≥0∞)⁻¹ •
+          Measure.map (f i) (Measure.restrict (nativeWeylSource hw (u i) K₀ μ (τ i.val))
+            (torusNormSet σ (u i)×ˢ univ))) := congrArg (fun m : Measure G=>∫⁻ x,a x ∂m) hμ
+      _ = _ := by
+        rw [lintegral_sum_measure]
+        congr 1
+        funext i
+        let : IsHaarMeasure (τ i.val) := hτ i.val
+        have hfm : Measurable (f i) := (hf i).2.2.1
+        rw [lintegral_smul_measure,lintegral_map ha hfm,smul_eq_mul]
+        change (Nat.card (rationalWeylGroup (u i)):ℝ≥0∞)⁻¹ *
+          (∫⁻ x in torusNormSet (Place.stabilizerEquiv hw s) (u i)×ˢ univ, (a ∘ f i) x
+            ∂nativeWeylSource hw (u i) K₀ μ (τ i.val)) = _
+        rw [lintegral_nativeWeylSource hw s (u i) (torusClassGenerator i.val).prop K₀ μ (τ i.val)
+            (a ∘ f i) (ha.comp hfm)]
+        congr 1
+        apply setLIntegral_congr_fun (isOpen_torusNormSet σ (u i) (torusClassGenerator i.val).prop).measurableSet
+        intro t ht
+        change ENNReal.ofReal (v.place.moduleCharacter (ordinaryWeylDiscriminant t.val)) *
+          (∫⁻ q, a (f i (t,q)) ∂nativeWeylQuotient hw (u i) K₀ μ (τ i.val)) = _
+        apply congrArg (ENNReal.ofReal (v.place.moduleCharacter (ordinaryWeylDiscriminant t.val)) * ·)
+        apply lintegral_congr
+        intro q
+        exact congrArg a ((hf i).2.2.2.1 (t,q) ht)
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration

@@ -8,7 +8,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.W
 # The cyclically twisted Weyl integration formula
 
 Arthur--Clozel, *Simple Algebras, Base Change, and the Advanced Theory of
-the Trace Formula*, Chapter I, §4, formula (4.1), p. 36. For the actual
+the Trace Formula*, Chapter I, §4.1, p. 36. For the actual
 finite local extension, partition the regular norm locus into rational
 centralizer classes. The ordinary discriminant is the weight on the base
 torus, and each regular orbit is counted exactly by its rational Weyl
