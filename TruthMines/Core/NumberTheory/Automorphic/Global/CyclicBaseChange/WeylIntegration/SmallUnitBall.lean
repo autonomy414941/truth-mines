@@ -93,6 +93,14 @@ theorem unitCoord_injective : Function.Injective (unitCoord e) := by
   apply Units.ext
   exact add_right_cancel (by simpa only [unitCoord,sub_eq_add_neg] using e.symm.injective he)
 
+omit [CompleteSpace A] [IsUltrametricDist V] [CompleteSpace V] [ProperSpace V] in
+theorem coordUnit_unitCoord (g : Aˣ) : coordUnit e (unitCoord e g)=g := by
+  have he : 1+e (unitCoord e g)=g.val := by
+    rw [unitCoord,e.apply_symm_apply]; abel
+  have hg : IsUnit (1+e (unitCoord e g)) := he.symm ▸ g.isUnit
+  apply Units.ext
+  rw [coordUnit,dite_eq_left hg,IsUnit.unit_spec,he]
+
 def coordMul (x y : V) : V := e.symm (e x * e y)
 
 omit [CompleteSpace A] [IsUltrametricDist V] [CompleteSpace V] [ProperSpace V] in
