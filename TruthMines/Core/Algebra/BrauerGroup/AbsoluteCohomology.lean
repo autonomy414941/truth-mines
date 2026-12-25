@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Algebra.BrauerGroup.GaloisCohomology
+
 public import TruthMines.Core.Algebra.BrauerGroup.AbsoluteStageNaturality
 public import TruthMines.Core.Algebra.CentralSimple.SeparableSplitting
 public import Mathlib.Algebra.Group.Equiv.TypeTags
@@ -37,89 +39,47 @@ local instance : DecidableEq I := Classical.decEq _
 set_option backward.isDefEq.respectTransparency false
 
 /-- The Brauer class of a genuine finite-stage cocycle, read additively. -/
-def absoluteStageBrauerAdd (N : OpenNormalSubgroup G) : H2 (absoluteStageRep N) →+ Additive (_root_.BrauerGroup.{u,u} K) where
-  toFun x := Additive.ofMul (relativeBrauerMap ((absoluteStageH2Iso N).hom x)).val
-  map_zero' := by
-    rw [map_zero,relativeBrauerMap_zero]
-    rfl
-  map_add' x y := by
-    rw [map_add,relativeBrauerMap_add]
-    rfl
+abbrev absoluteStageBrauerAdd (N : OpenNormalSubgroup G) : H2 (absoluteStageRep N) →+ Additive (_root_.BrauerGroup.{u,u} K) :=
+  galoisStageBrauerAdd K (SeparableClosure K) N
 
 /-- The map on finite quotient cohomology as a linear map over the
 same universe-lifted integers. -/
-def absoluteStageBrauerMap (N : OpenNormalSubgroup G) : H2 (absoluteStageRep N) →ₗ[(ULift.{u} ℤ)] Additive (_root_.BrauerGroup.{u,u} K) where
-  toFun := absoluteStageBrauerAdd K N
-  map_add' := map_add (absoluteStageBrauerAdd K N)
-  map_smul' r x := by
-    rw [RingHom.id_apply]
-    have hr : (r.down : ULift.{u} ℤ) = r := rfl
-    rw [← hr,Int.cast_smul_eq_zsmul,Int.cast_smul_eq_zsmul]
-    exact map_zsmul (absoluteStageBrauerAdd K N) r.down x
+abbrev absoluteStageBrauerMap (N : OpenNormalSubgroup G) : H2 (absoluteStageRep N) →ₗ[(ULift.{u} ℤ)] Additive (_root_.BrauerGroup.{u,u} K) :=
+  galoisStageBrauerMap K (SeparableClosure K) N
 
 theorem absoluteStageBrauerMap_injective (N : OpenNormalSubgroup G) :
-    Function.Injective (absoluteStageBrauerMap K N) := by
-  intro x y h
-  apply (absoluteStageH2Iso N).toLinearEquiv.injective
-  apply relativeBrauerMap_injective (K := K) (L := absoluteFixedField N)
-  apply Subtype.ext
-  exact congrArg (fun a : Additive (_root_.BrauerGroup.{u,u} K) => Additive.toMul a) h
+    Function.Injective (absoluteStageBrauerMap K N) :=
+  galoisStageBrauerMap_injective K (SeparableClosure K) N
 
 theorem absoluteStageBrauerMap_naturality {N M : OpenNormalSubgroup G} (h : M ≤ N)
     (x : H2 (absoluteStageRep N)) :
     absoluteStageBrauerMap K M (groupCohomology.map (openNormalTransition N M h : _ →* _)
-      (finiteQuotientCoeffTransition A N M h) 2 x) = absoluteStageBrauerMap K N x := by
-  change Additive.ofMul (relativeBrauerMap ((absoluteStageH2Iso M).hom _)).val =
-    Additive.ofMul (relativeBrauerMap ((absoluteStageH2Iso N).hom x)).val
-  rw [absoluteStageH2Iso_naturality h,absoluteFixedFieldBrauer_naturality h]
+      (finiteQuotientCoeffTransition A N M h) 2 x) = absoluteStageBrauerMap K N x :=
+  galoisStageBrauerMap_naturality K (SeparableClosure K) h x
 
 /-- The genuine directed-limit map to the ground-field Brauer group,
 induced by the finite-stage crossed-product maps. -/
-def absoluteBrauerLimitMap : finiteQuotientCohomologyLimit A 2 →+ Additive (_root_.BrauerGroup.{u,u} K) :=
-  (Module.DirectLimit.lift (ULift.{u} ℤ) I (fun i : I => (finiteQuotientCohomologyStage A 2 i : Type u)) F
-    (fun i => absoluteStageBrauerMap K (OrderDual.ofDual i))
-    (fun i j h x => absoluteStageBrauerMap_naturality K (show OrderDual.ofDual j ≤ OrderDual.ofDual i from h) x)).toAddMonoidHom
+abbrev absoluteBrauerLimitMap : finiteQuotientCohomologyLimit A 2 →+ Additive (_root_.BrauerGroup.{u,u} K) :=
+  galoisBrauerLimitMap K (SeparableClosure K)
 
 @[simp] theorem absoluteBrauerLimitMap_of (i : I) (x : finiteQuotientCohomologyStage A 2 i) :
     absoluteBrauerLimitMap K (Module.DirectLimit.of (ULift.{u} ℤ) I (fun i : I => (finiteQuotientCohomologyStage A 2 i : Type u)) F i x) =
-      absoluteStageBrauerMap K (OrderDual.ofDual i) x := by
-  simp [absoluteBrauerLimitMap]
+      absoluteStageBrauerMap K (OrderDual.ofDual i) x :=
+  galoisBrauerLimitMap_of K (SeparableClosure K) i x
 
-theorem absoluteBrauerLimitMap_injective : Function.Injective (absoluteBrauerLimitMap K) := by
-  intro x y h
-  obtain ⟨i,a,b,ha,hb⟩ := Module.DirectLimit.exists_of₂ x y
-  rw [← ha,← hb] at h ⊢
-  rw [absoluteBrauerLimitMap_of,absoluteBrauerLimitMap_of] at h
-  rw [absoluteStageBrauerMap_injective K (OrderDual.ofDual i) h]
+theorem absoluteBrauerLimitMap_injective : Function.Injective (absoluteBrauerLimitMap K) :=
+  galoisBrauerLimitMap_injective K (SeparableClosure K)
 
 /-- Every actual Brauer class occurs at a finite Galois stage of
 the separable closure, using the genuine finite splitting theorem. -/
 theorem absoluteBrauerLimitMap_surjective : Function.Surjective (absoluteBrauerLimitMap K) := by
   intro x
+  apply exists_galoisBrauerLimitMap_preimage K (SeparableClosure K) x
   obtain ⟨B,hB⟩ := Quotient.exists_rep x.toMul
   obtain ⟨E,hE,hG,n,hn,⟨e⟩⟩ := centralSimple_exists_finiteGalois_splittingField K B
-  let : FiniteDimensional K E := hE
-  let : IsGalois K E := hG
-  let N : OpenNormalSubgroup G := {
-    toOpenSubgroup := ⟨E.fixingSubgroup, E.fixingSubgroup_isOpen⟩
-    isNormal' := (InfiniteGalois.normal_iff_isGalois E).2 hG }
-  have hf : absoluteFixedField N = E := InfiniteGalois.fixedField_fixingSubgroup E
-  have hs : brauerBaseChange (K := K) (L := E) x.toMul = 1 := by
-    rw [← hB]
-    exact (brauerBaseChange_eq_one_iff_split B).2 ⟨n,hn,⟨e⟩⟩
-  have hfix : brauerBaseChange (K := K) (L := absoluteFixedField N) x.toMul = 1 := by
-    rw [hf]
-    exact hs
-  let r : relativeBrauerGroup K (absoluteFixedField N) := ⟨x.toMul,hfix⟩
-  let : FiniteDimensional K (absoluteFixedField N) := absoluteFixedField_finite N
-  obtain ⟨z,hz⟩ := relativeBrauerMap_surjective (K := K) (L := absoluteFixedField N) r
-  let i : I := OrderDual.toDual N
-  let y : finiteQuotientCohomologyStage A 2 i := (absoluteStageH2Iso N).toLinearEquiv.symm z
-  refine ⟨Module.DirectLimit.of (ULift.{u} ℤ) I (fun i : I => (finiteQuotientCohomologyStage A 2 i : Type u)) F i y,?_⟩
-  refine (absoluteBrauerLimitMap_of K i y).trans ?_
-  change Additive.ofMul (relativeBrauerMap ((absoluteStageH2Iso N).toLinearEquiv y)).val = x
-  rw [show (absoluteStageH2Iso N).toLinearEquiv y = z from LinearEquiv.apply_symm_apply _ _,hz]
-  rfl
+  let e' := extendSplitting (N := SeparableClosure K) e
+  rw [← hB]
+  exact (brauerBaseChange_eq_one_iff_split B).2 ⟨n,hn,⟨e'⟩⟩
 
 /-- The true directed limit of finite Galois cohomologies is the
 actual ground-field Brauer group. -/
