@@ -101,7 +101,7 @@ private lemma joint_height (k : ℕ) (x : I → Adele K) :
   rw [prod_finprod_comm Finset.univ a (fun i _ => ha i), Place.finprod_split hb]
   rfl
 
-private def vectorDecayPow (k : ℕ) (x : I → Adele K) : ℝ := ∏ i, ((x i).height ^ k)⁻¹
+def vectorDecayPow (k : ℕ) (x : I → Adele K) : ℝ := ∏ i, ((x i).height ^ k)⁻¹
 
 private theorem RestrictedTest.decay (T : RestrictedTest I K) (k : ℕ) :
     ∃ C ≥ 0, ∀ x : I → Adele K, ‖T.eval x‖ ≤ C * vectorDecayPow k x := by
@@ -152,11 +152,11 @@ private theorem RestrictedTest.decay (T : RestrictedTest I K) (k : ℕ) :
   simpa only [heightPow, div_eq_mul_inv] using
     (le_div_iff₀ hp).mpr (by simpa only [mul_comm] using hProd)
 
-private abbrev vectorDecay (x : I → Adele K) : ℝ := vectorDecayPow 3 x
+abbrev vectorDecay (x : I → Adele K) : ℝ := vectorDecayPow 3 x
 
 section LatticeSum
 
-private theorem summable_vectorDecay :
+theorem summable_vectorDecay :
     Summable (fun x : I → K => vectorDecay (diagVec I K x)) := by
   let f : I → K → ℝ := fun _ a => Adele.decay (algebraMap K (Adele K) a)
   have hf₀ (i : I) (a : K) : 0 ≤ f i a := Adele.decay_nonneg _
