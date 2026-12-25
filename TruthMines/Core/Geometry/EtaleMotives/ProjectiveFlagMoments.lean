@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Tactic.Abel
 
@@ -45,6 +46,21 @@ private theorem moment_flat
       change moment C D (n+1) j (C (n+1) (F (n+1) a)) = _
       rw [hCF,moment_closed I C D hD hC,ih _ (Nat.le_of_succ_le_succ hj)]
       simp
+
+
+/-- Integration of the jth hyperplane power against the full cylinder.
+Only the top power has nonzero pushforward, with positive sign. -/
+theorem push_iterate_flat
+    (h₀ : ∀ a, D 0 (F 0 a) = a) (hD' : ∀ n a, D (n+1) (F (n+1) a) = 0)
+    (hCF : ∀ n a, C (n+1) (F (n+1) a) = I n (F n a))
+    (hD : ∀ n x, D (n+1) (I n x) = D n x)
+    (hC : ∀ n x, C (n+1) (I n x) = I n (C n x)) (n j : ℕ) (hj : j ≤ n) (a : A) :
+    D n ((C n)^[j] (F n a)) = if j = n then a else 0 := by
+  have H (b : P n) (d : ℕ) : D n ((C n)^[d] b) = moment C D n d b := by
+    induction d generalizing b with
+    | zero => rfl
+    | succ d ih => exact ih (C n b)
+  exact (H (F n a) j).trans (moment_flat F I C D h₀ hD' hCF hD hC n j hj a)
 
 /-- Columns are arranged in ascending fibre dimension; the last is the
 flat pullback, and all preceding columns lie in the actual hyperplane. -/
