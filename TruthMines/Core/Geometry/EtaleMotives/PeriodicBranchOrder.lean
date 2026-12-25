@@ -17,7 +17,7 @@ open scoped Classical
 namespace TruthMines.Core.Geometry.EtaleMotives.PeriodicIndex
 universe u v
 variable {R : Type u} [CommRing R] [IsNoetherianRing R] [Ring.KrullDimLE 1 R]
-local instance : Fintype (minimalPrimes R) := (minimalPrimes.finite_of_isNoetherianRing R).fintype
+local instance branchOrderFintype : Fintype (minimalPrimes R) := (minimalPrimes.finite_of_isNoetherianRing R).fintype
 variable (M : ModuleCat.{v} R) [Module.Finite R M] (π u v : R) (p q : ℕ)
     (hn : 0 < p+q) (hz : ∀ y : M, π^(p+q) • y = 0)
     (h₁ : IsFiniteLength R ((complementaryPowers M π (p+q) hz 1 hn).homology 1))

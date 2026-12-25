@@ -91,7 +91,7 @@ theorem exists_generic_annihilator (p q : minimalPrimes R) (hpq : p ≠ q) :
 
 /-- A separator which acts by zero on *all* branches other than a fixed one,
 while staying a unit in its generic local ring. -/
-private theorem simultaneous (p : minimalPrimes R) :
+theorem simultaneous_annihilator (p : minimalPrimes R) :
     ∃ c ∉ p.1, ∀ q : minimalPrimes R, q ≠ p → ∀ z : lattice M q, c • z = 0 := by
   classical
   let _ := (minimalPrimes.finite_of_isNoetherianRing R).fintype
@@ -130,7 +130,7 @@ theorem cokernel_finite : IsFiniteLength R ((∀ p : minimalPrimes R, lattice M 
   apply finiteLength_of_genericZero
   intro p z
   obtain ⟨v,rfl⟩ := (diagonal (R := R) M).range.mkQ_surjective z
-  obtain ⟨c,hc,h⟩ := simultaneous M p
+  obtain ⟨c,hc,h⟩ := simultaneous_annihilator M p
   obtain ⟨m,hm⟩ := Submodule.mkQ_surjective _ (v p)
   refine ⟨c,hc,?_⟩
   rw [← map_smul]
