@@ -52,10 +52,17 @@ def pointTranscendenceDegree (f : X ⟶ Spec (.of K)) (x : X) : Cardinal.{u} :=
   letI := (pointScalar f x).hom.toAlgebra
   trdeg K (X.residueField x)
 
+/-- A morphism inducing an isomorphism of the two point residue fields
+preserves the transcendence degree over the common ground field. -/
+theorem pointTranscendenceDegree_of_residueIso (g : X ⟶ Y)
+    (f : Y ⟶ Spec (.of K)) (x : X) [IsIso (g.residueFieldMap x)] :
+    pointTranscendenceDegree f (g x) = pointTranscendenceDegree (g ≫ f) x :=
+  trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x)
+
 theorem pointTranscendenceDegree_open (g : X ⟶ Y) [IsOpenImmersion g]
     (f : Y ⟶ Spec (.of K)) (x : X) :
     pointTranscendenceDegree f (g x) = pointTranscendenceDegree (g ≫ f) x :=
-  trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x)
+  pointTranscendenceDegree_of_residueIso g f x
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- On an affine chart this is the ordinary transcendence degree of κ(𝔭). -/
@@ -170,6 +177,15 @@ theorem ofField_onClosed (g : X ⟶ Y) [IsClosedImmersion g]
   have : IsIso (g.residueFieldMap x) :=
     (ConcreteCategory.isIso_iff_bijective _).mpr (residueFieldMap_bijective g x)
   exact congrArg (fun t : Cardinal => (t.toNat : ℤ))
-    (trdegAlong_iso _ _ (asIso (g.residueFieldMap x)) (pointScalar_comp g f x))
+    (pointTranscendenceDegree_of_residueIso g f x)
+
+/-- On an integral affine scheme the generic point has the transcendence degree
+ of the coordinate domain over its ground field. -/
+theorem affine_generic_trdeg (R : Type u) [CommRing R] [IsDomain R] [Algebra K R] :
+    pointTranscendenceDegree (Spec.map (CommRingCat.ofHom (algebraMap K R))) (genericPoint (Spec (.of R))) =
+      trdeg K R := by
+  rw [pointTranscendenceDegree_affine, genericPoint_eq_bot_of_affine]
+  exact (trdeg_primeResidueField K (⊥ : PrimeSpectrum R)).trans (AlgEquiv.quotientBot K R).trdeg_eq
+
 
 end TruthMines.Core.Geometry.EtaleMotives

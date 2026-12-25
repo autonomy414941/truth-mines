@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.PointClosureCycle
+public import TruthMines.Core.Geometry.EtaleMotives.PointCycleExpansion
 
 /-! # Exterior products on actual scheme cycles
 
@@ -65,11 +65,6 @@ theorem integralExteriorCycle_outside [AlgebraicGeometry.IsNoetherian (pullback 
     (Y := pullback f g) ⟨i,i.isClosedEmbedding.injective⟩ (fundamentalCycle _) h
 
 variable [CompactSpace X] [CompactSpace Y] [AlgebraicGeometry.IsNoetherian (pullback f g)]
-
-/-- Linear extension from the integer point basis of a genuine algebraic cycle. -/
-def extendPointCycles {T : Scheme.{u}} [CompactSpace T] {A : Type*} [AddCommGroup A]
-    (v : T → A) : AlgebraicCycle T ℤ →+ A :=
-  (Finsupp.liftAddHom (fun t ↦ zmultiplesHom A (v t))).comp (cycleFiniteEquiv T).toAddMonoidHom
 
 /-- The exterior product of integral algebraic cycles, over an arbitrary common
 base with Noetherian product. Over a field this is the usual product on cycles. -/

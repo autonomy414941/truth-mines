@@ -96,6 +96,17 @@ continuous Galois set site equipped with jointly surjective covers.
 The finite Galois refinements and automorphisms from FieldCohomology are
 compatible with this geometric fibre.
 
+## Abelian étale sheaves and discrete continuous Galois modules
+
+[FieldGaloisModules.md](FieldGaloisModules.md) proves the full equivalence
+between abelian sheaves on the small étale site of any field and arbitrary
+discrete continuous integral representations of its Krull Galois group.
+It identifies the stalk with the actual native geometric point, shows the
+Galois action by precomposition of geometric lifts, and naturally
+identifies degree-zero cohomology with the invariant submodule of the
+native representation. General positive-degree cohomology comparison with
+the continuous cochain complex is a separate goal.
+
 ## Continuous absolute Galois comparison for Kummer coefficients
 
 [GaloisKummerComparison.lean](GaloisKummerComparison.lean) compares the existing field Kummer isomorphism with the native continuous-cohomology isomorphism for the actual Galois action on roots of unity, using the same quotient by powers. It sends the existing étale connecting class to the Galois connecting class. At integral coefficient level [GaloisTateComparison.lean](GaloisTateComparison.lean) identifies the compatible roots representation with muTateGlobal over the separable closure, respecting automorphisms via muTateGlobalMap. See [the continuous Galois Kummer package](../../NumberTheory/PadicHodge/README.md#continuous-galois-kummer-theory-track-122) for the integral continuous H¹ theorem. The continuous Galois package also proves the actual rank-one integral Tate module and rational Tate tensor localization of continuous H¹. The absolute cyclotomic character used by both the Galois and geometric representations is defined in [AbsoluteCyclotomicCharacter.lean](AbsoluteCyclotomicCharacter.lean), re-exported by the existing geometric module. These are Kummer-coefficient comparisons, not a general comparison theorem for all sheaves.
@@ -134,6 +145,18 @@ The geometric scheme pullback on the actual roots has the native
 cyclotomic factor. The resulting comparison identifies the
 cohomology of the true rational Tate sheaf in every degree with the
 existing scalar-twisted model for twist one, including fixed classes.
+
+## Integral Kummer exactness and geometric connecting classes
+
+[ProEtaleKummer.md](ProEtaleKummer.md) proves the genuine integral
+Kummer short exact sequence using explicit affine covers adjoining
+compatible roots, weakly étale and surjective over their bases.
+The actual native connecting maps in every degree commute with
+finite reduction, all power transitions, pullback and rational
+localization. Base-defined multiplicative-group cohomology classes
+yield actual geometric rational Tate cohomology classes in the
+existing twist-one invariant module. No Picard or Chow comparison is
+claimed here.
 
 ## What is not yet included
 
@@ -205,3 +228,31 @@ coefficient one; in particular the real product of two complex points has
 two points. These checks use actual scheme points and local rings. Internal
 intersections (diagonal Gysin), numerical equivalence and motives are not
 asserted by this construction.
+
+### Flat pullback and affine bundles
+
+For a flat finite-type morphism of pure relative dimension `r`,
+`chowFlatPull` maps the integral group `CH_p(Y)` to `CH_(p+r)(X)` by the
+fundamental cycles of its actual scheme fibres. This includes nonreduced
+fibres and nonnormal bases. It descends through the divisors of rational
+functions on *all* integral closed subschemes. The comparison with the
+existing exterior product is `fiberPullCycle_eq_exterior_fundamental`.
+For composition and commutative diagrams, `fieldFlatChowPull` lets the
+caller specify the target scheme's structure map and degree without casts.
+It agrees with the existing open restriction and commutes with closed
+pushforward in a Cartesian square.
+
+Over an arbitrary field, `chowAffineBundlePull_surjective` proves that
+every class on a Zariski-locally trivial affine-space bundle comes from
+the base in the correct degree, with **integer** coefficients. Its charts
+are Cartesian with actual relative affine schemes. They need not be global
+or have linear transition maps, and the relative dimension is derived
+from them. On ordinary affine space, `chowAffineSpaceTopEquivInt` gives
+the integers in top dimension, and `chowAffineSpace_subsingleton`
+gives zero in all other dimensions. We do not assert injectivity on
+arbitrary relative bundles, a zero-section or diagonal Gysin map, or an
+internal intersection product.
+
+References: Fulton, *Intersection Theory*, §1.7; Stacks Project,
+[flat pullback](https://stacks.math.columbia.edu/tag/02S0) and
+[affine bundles](https://stacks.math.columbia.edu/tag/02TS).

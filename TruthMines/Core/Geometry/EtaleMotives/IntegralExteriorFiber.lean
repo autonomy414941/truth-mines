@@ -2,7 +2,8 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ExteriorCoefficient
-public import TruthMines.Core.Geometry.EtaleMotives.ProductFiberMultiplicity
+public import TruthMines.Core.Geometry.EtaleMotives.FlatPullCycles
+public import TruthMines.Core.Geometry.EtaleMotives.ChowRelationCycles
 
 /-! # A vertical exterior product has exactly the length of the closed fibre
 
@@ -19,10 +20,6 @@ universe u
 variable {K : Type u} [Field K] {X Y : Scheme.{u}}
 
 /-- The identity presentation of an integral scheme in itself. -/
-def IntegralSubscheme.whole (T : Scheme.{u}) [IsIntegral T] : IntegralSubscheme T where
-  carrier := T
-  inclusion := 𝟙 _
-
 private theorem whole_product_square [IsIntegral Y] (f : X ⟶ Spec (.of K)) (g : Y ⟶ Spec (.of K))
     (A : IntegralSubscheme X) :
     IsPullback (subschemeProductInclusion f g A (.whole Y))
@@ -39,24 +36,12 @@ private theorem whole_product_square [IsIntegral Y] (f : X ⟶ Spec (.of K)) (g 
   exact (congrArg (fun k ↦ IsPullback s r k (A.inclusion ≫ f)) e).mp
     (IsPullback.of_hasPullback _ _).flip
 
-/-- Finite local length detects a component generic point without a
-reducedness assumption. -/
-theorem generic_of_stalk_length_finite {T : Scheme.{u}} (t : T)
-    (h : length (T.presheaf.stalk t) (T.presheaf.stalk t) ≠ ⊤) : t ∈ genericPoints T := by
-  have hA := (isFiniteLength_iff_isNoetherian_isArtinian.mp (Module.length_ne_top_iff.mp h)).2
-  have hdim := Ring.krullDimLE_iff.mp (isArtinianRing_iff_krullDimLE_zero.mp hA)
-  rw [ringKrullDim_stalk_eq_coheight] at hdim
-  apply (mem_genericPoints_iff_coheight_zero t).mpr
-  apply le_antisymm _ bot_le
-  exact_mod_cast hdim
-
-/-- Coefficient at a vertical divisor of the inverse image of its integral
-base divisor, expressed by the *real* closed-fibre length. -/
-theorem vertical_integralExteriorCycle_eq_fiberLength [IsIntegral X] [IsIntegral Y] [IsLocallyNoetherian X]
+/-- Coefficient over the generic point of any integral closed image, in all codimensions. -/
+theorem integralExteriorCycle_whole_fiberLength [IsIntegral Y]
     (f : X ⟶ Spec (.of K)) (g : Y ⟶ Spec (.of K)) [AlgebraicGeometry.IsNoetherian (pullback f g)]
     (A : IntegralSubscheme X) (z : (pullback f g : Scheme.{u}))
     (hx : pullback.fst f g z = A.inclusion (genericPoint A.carrier))
-    (hz : coheight z = 1) (hv : coheight (pullback.fst f g z) = 1) :
+    :
     integralExteriorCycle f g A (.whole Y) z =
       ((length ((pullback f g : Scheme.{u}).presheaf.stalk z)
         ((pullback f g : Scheme.{u}).presheaf.stalk z ⧸
@@ -73,22 +58,23 @@ theorem vertical_integralExteriorCycle_eq_fiberLength [IsIntegral X] [IsIntegral
   have hrt : r t = genericPoint A.carrier := A.inclusion.isClosedEmbedding.injective
     ((congrArg (fun b ↦ (b : pullback (A.inclusion ≫ f) (B.inclusion ≫ g) ⟶ X) t) sq.w).symm.trans hx)
   have hℓ := inverseImage_stalk_length_over_generic sq t hrt
-  let U := X.presheaf.stalk (j (I t))
-  let V := (pullback f g : Scheme.{u}).presheaf.stalk (I t)
-  let φ := (j.stalkMap (I t)).hom
-  let := φ.toAlgebra
-  let : Module.Flat U V := AlgebraicGeometry.Flat.stalkMap j (I t)
-  let : Ring.KrullDimLE 1 V := krullDimLE_of_coheight_le hz.le
-  have hm : maximalIdeal U ≠ ⊥ := by
-    intro h
-    have hd := ringKrullDim_stalk_eq_coheight (j (I t))
-    rw [hv] at hd
-    exact zero_ne_one ((ringKrullDim_eq_zero_of_isField (isField_iff_maximalIdeal_eq.mpr h)).symm.trans hd)
-  have hf := closedFiber_length_lt_top U V hm
-  have ht := generic_of_stalk_length_finite t ((le_of_eq hℓ).trans_lt hf).ne
+  letI := productSubschemeNoetherian f g A B
   change integralExteriorCycle f g A B (I t) = _
-  rw [integralExteriorCycle_coefficient f g A B t,ite_eq_left ht]
+  rw [integralExteriorCycle_coefficient f g A B t,← fundamentalCycle_apply,fundamentalCycle_length]
   exact congrArg (fun z : ℕ∞ ↦ (z.toNat : ℤ)) hℓ
+
+/-- Coefficient at a vertical divisor of the inverse image of its integral
+base divisor, expressed by the *real* closed-fibre length. -/
+theorem vertical_integralExteriorCycle_eq_fiberLength [IsIntegral X] [IsIntegral Y] [IsLocallyNoetherian X]
+    (f : X ⟶ Spec (.of K)) (g : Y ⟶ Spec (.of K)) [AlgebraicGeometry.IsNoetherian (pullback f g)]
+    (A : IntegralSubscheme X) (z : (pullback f g : Scheme.{u}))
+    (hx : pullback.fst f g z = A.inclusion (genericPoint A.carrier))
+    (hz : coheight z = 1) (hv : coheight (pullback.fst f g z) = 1) :
+    integralExteriorCycle f g A (.whole Y) z =
+      ((length ((pullback f g : Scheme.{u}).presheaf.stalk z)
+        ((pullback f g : Scheme.{u}).presheaf.stalk z ⧸
+          (maximalIdeal (X.presheaf.stalk (pullback.fst f g z))).map ((pullback.fst f g).stalkMap z).hom)).toNat : ℤ) :=
+  integralExteriorCycle_whole_fiberLength f g A z hx
 
 /-- Multiplication by a full integral second factor involves no auxiliary
 choice of presentation of its generic point. -/
@@ -108,5 +94,17 @@ theorem exteriorCycle_fundamental_apply [IsIntegral Y] [AlgebraicGeometry.IsNoet
     have hn : integralExteriorCycle f g A B z = 0 := Classical.byContradiction
       (fun he ↦ hy (integralExteriorCycle_factors_of_ne_zero f g A B z he).2)
     exact (mul_eq_zero_of_right _ hn).symm
+
+/-- For an integral second factor the exterior product with its fundamental
+cycle agrees, including every nonreduced fibre coefficient, with flat
+pullback along the first projection. -/
+theorem fiberPullCycle_eq_exterior_fundamental [IsIntegral Y] [AlgebraicGeometry.IsNoetherian Y]
+    [CompactSpace X] (f : X ⟶ Spec (.of K)) (g : Y ⟶ Spec (.of K))
+    [LocallyOfFiniteType g] [QuasiCompact g] [AlgebraicGeometry.IsNoetherian (pullback f g)]
+    (a : AlgebraicCycle X ℤ) :
+    fiberPullCycle (pullback.fst f g) a = exteriorCycle f g a (fundamentalCycle Y) := by
+  ext z
+  rw [fiberPullCycle_stalk,exteriorCycle_fundamental_apply]
+  rw [integralExteriorCycle_whole_fiberLength f g _ _ (pointClosure_generic _).symm]
 
 end TruthMines.Core.Geometry.EtaleMotives

@@ -14,6 +14,8 @@ set_option autoImplicit false
 open scoped BigOperators
 open MeasureTheory
 
+open TruthMines.Core.NumberTheory.Sieve
+
 namespace TruthMines.TwinPrimeActiveTubeBounds
 
 /-! ## Part I: Pure-kernel bound `8239 / 5000 < (3 / 2) log 3` -/

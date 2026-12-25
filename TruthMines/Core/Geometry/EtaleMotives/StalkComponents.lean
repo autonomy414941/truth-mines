@@ -55,16 +55,21 @@ theorem mem_genericPoints_iff_coheight_zero (x : X) :
   have he : x = (y : X) := ((Scheme.le_iff_specializes.mp (coheight_eq_zero.mp h hxy)).antisymm (Scheme.le_iff_specializes.mp hxy)).eq
   exact he ▸ y.2
 
+/-- An embedding of scheme points reflects being generic in a component
+at every point whose image is already component-generic. No flatness is needed. -/
+theorem coheight_zero_of_image {V Y : Scheme.{u}} (f : V ⟶ Y)
+    [IsPreimmersion f] (z : V) (h : coheight (f z) = 0) : coheight z = 0 := by
+  apply coheight_eq_zero.mpr
+  intro t ht
+  have hl := Scheme.le_iff_specializes.mpr ((Scheme.le_iff_specializes.mp ht).map f.continuous)
+  have he := ((Scheme.le_iff_specializes.mp (coheight_eq_zero.mp h hl)).antisymm (Scheme.le_iff_specializes.mp hl)).eq
+  exact (f.isEmbedding.injective he).ge
+
 theorem coheight_zero_image_iff {V Y : Scheme.{u}} (f : V ⟶ Y)
     [AlgebraicGeometry.Flat f] [IsPreimmersion f] (z : V) :
     coheight (f z) = 0 ↔ coheight z = 0 := by
   constructor
-  · intro h
-    apply coheight_eq_zero.mpr
-    intro t ht
-    have hl := Scheme.le_iff_specializes.mpr ((Scheme.le_iff_specializes.mp ht).map f.continuous)
-    have he := ((Scheme.le_iff_specializes.mp (coheight_eq_zero.mp h hl)).antisymm (Scheme.le_iff_specializes.mp hl)).eq
-    exact (f.isEmbedding.injective he).ge
+  · exact coheight_zero_of_image f z
   · intro h
     exact le_antisymm ((image_coheight_le_of_flat f z).trans h.le) bot_le
 
