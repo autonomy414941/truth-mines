@@ -33,7 +33,7 @@ def infiniteCompactMatrices (n : ℕ) (v : InfinitePlace K) :
 def infiniteCompactGL (n : ℕ) (v : InfinitePlace K) : Subgroup (PlaceGL n (Place.inf v)) :=
   (infiniteCompactMatrices n v).units
 
-private theorem norm_unitary_entry {n : ℕ} {U : Matrix (Fin n) (Fin n) ℂ}
+theorem norm_unitary_entry {n : ℕ} {U : Matrix (Fin n) (Fin n) ℂ}
     (hU : U∈Matrix.unitaryGroup (Fin n) ℂ) (i j : Fin n) : ‖U i j‖ ≤ 1 := by
   have h := Finset.single_le_sum (f := fun j => ‖U i j‖^2) (fun j _ => sq_nonneg _) (Finset.mem_univ j)
   rw [TruthMines.Core.unitary_row_normSq_sum hU i] at h

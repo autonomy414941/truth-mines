@@ -292,12 +292,13 @@ theorem measurableSet_domainOfSet {K : Type*} [Field K] [NumberField K]
   classical
   exact (MeasurableSet.univ_pi fun _ => hs).preimage (homeomorphCoords r K).continuous.measurable
 
-theorem isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberField K]
-    {s : Set (Adele K)} (hs : MeasurableSet s)
-    (hu : ∀ a : Adele K, ∃! h : Adele.principal K, h +ᵥ a ∈ s) :
-    IsFundamentalDomain (rationalSubgroup r K) (domainOfSet r s) (adelicHaar r K) := by
+/-- The coordinate domain admits one exact rational translate of every adelic unipotent. -/
+theorem existsUnique_rationalTranslate_domainOfSet {K : Type*} [Field K] [NumberField K]
+    {s : Set (Adele K)}
+    (hu : ∀ a : Adele K, ∃! h : Adele.principal K, h +ᵥ a ∈ s)
+    (u : r.grp (Adele K)) :
+    ∃! γ : rationalSubgroup r K, γ.val * u ∈ domainOfSet r s := by
   classical
-  refine .mk' (measurableSet_domainOfSet r hs).nullMeasurableSet fun u => ?_
   let stepFn (i j : Fin n) (rec : ∀ k, r.lt k j → r.lt i k → K) (hij : r.lt i j) : K :=
     let target : Adele K :=
       u.val i j +
@@ -395,6 +396,13 @@ theorem isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberField K]
   exact γ₁.property.ext_mat γ₀.property fun i j hij => by
     rw [hγ₁_eq j i hij]
     simp [γ₀, hij]
+
+theorem isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberField K]
+    {s : Set (Adele K)} (hs : MeasurableSet s)
+    (hu : ∀ a : Adele K, ∃! h : Adele.principal K, h +ᵥ a ∈ s) :
+    IsFundamentalDomain (rationalSubgroup r K) (domainOfSet r s) (adelicHaar r K) := by
+  exact .mk' (measurableSet_domainOfSet r hs).nullMeasurableSet
+    (existsUnique_rationalTranslate_domainOfSet r hu)
 
 /-- Every fundamental domain of `rationalSubgroup r K` in `r.grp (Adele K)` has Haar volume `1`. -/
 theorem adelicHaar_fundamentalDomain_eq_one {K : Type*} [Field K] [NumberField K]
