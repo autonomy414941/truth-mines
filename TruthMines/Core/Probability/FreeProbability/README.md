@@ -494,3 +494,47 @@ the classical colored Wishart family in the joint cumulant sense.
 The deterministic centering correction under the extra condition
 in Corollary 9.4 is not asserted, nor is a compound Wishart or
 non-Gaussian universality extension.
+
+### Exact finite-dimensional GUE eigenvalue probability
+
+Reference: T. Tao, [*Topics in Random Matrix Theory*](https://terrytao.wordpress.com/wp-content/uploads/2011/08/matrix-book.pdf),
+§2.6.1, (2.127); see also R. Speicher, [*Random Matrices*](https://www.math.uni-sb.de/ag/speicher/lehre/ZMsose18/random_matrices_notes.pdf),
+Theorem 6.6. For every positive matrix size, this is the exact
+finite-dimensional Gaussian unitary ensemble law, not an asymptotic
+moment model. With the unscaled convention whose diagonal variances are
+one, the Gaussian spectral probability has density
+$\Delta(x)^2/(N!\prod_{j=0}^{N-1}j!)$ relative to the product of
+standard real Gaussian probabilities. Equivalently its Lebesgue density
+has the additional Gaussian factor
+$(2\pi)^{-N/2}\exp(-\sum_i x_i^2/2)$.
+
+The proof uses the adopted denominator-free HCIZ identity, the
+finite-product Andréief determinant integration identity
+(`TruthMines.Core.MeasureTheory.Andreief.andreief_integral`), and
+native probabilists' Hermite polynomials and complex moment-generating
+derivatives (`GaussianSpectral.gaussianTiltedMoment`,
+`det_gaussianTiltedMoment`). The two Vandermonde factors in the
+spectral integral reduce to a Gaussian tilted-moment determinant.
+The transform identity is first proved for distinct test eigenvalues,
+then extends by dominated continuity to all real test tuples.
+
+* `GaussianSpectral.vandermondeWeight_integral` and
+  `gueEigenvalueLaw_probability` give the exact normalizing mass
+  and actual probability measure, including the one-dimensional case.
+  `gueEigenvalueLaw_lebesgue` proves the identical density relative to native
+  product Lebesgue measure, reusing the canonical finite product-density theorem.
+* `standardGUE_character` computes every Hermitian trace character
+  of the actual symmetrized independent complex Gaussian matrix.
+* `standardGUE_orbital_law` proves equality of the full native matrix
+  probability with that of an independent Haar unitary conjugating the
+  Gaussian spectral diagonal. This proves more than an eigenvalue
+  moment identity.
+* `orbitalDiagonal_charpoly`, `spectralValues_charpoly_iff`, and
+  `standardGUELaw_spectral_law` identify the literal joint unordered
+  eigenvalue probability in a continuous faithful encoding of the
+  characteristic polynomial by its values at N+1 distinct scalars.
+  Repeated eigenvalues and multiplicity are retained.
+* `gueMatrix_orbital_law` converts the exact orbital probability to
+  the existing native variance-1/N GUE model.
+
+No limiting sine kernel, universality, or physical mass gap is asserted.
