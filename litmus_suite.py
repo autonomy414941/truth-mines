@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G83 & THM-21.1..45.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G85 & THM-21.1..46.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G83 (plus Turn 21–45 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G85 (plus Turn 21–46 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -13347,6 +13347,262 @@ def test_thm_45_3() -> None:
     return None
 
 
+@register_litmus(
+    "LT-G84",
+    "Higher-Frobenius y-null semantically linear-y circuit F_4(x, y) = (x1 y1 & prod_{t=2}^4 x_t(y1+y2)) + (x1 y2 & prod_{t=2}^4 x_t y1) = (x1 x2 x3 x4) y1 (n=6, s=14, all internal wires vanish at y=0, synthesizing deg_x=4 via y_1^4 -> y_1) (THM-46.3)",
+)
+def test_lt_g84() -> XorAndCircuit:
+    k = 4
+    cb = CircuitBuilder("LT-G84_HigherFrobenius_YNull_LinearY_k4", k + 2)
+    y0, y1 = cb.inp(k), cb.inp(k + 1)
+    y01 = cb.xor(y0, y1)
+    b1 = cb.mul(cb.inp(0), y0)
+    b2 = cb.mul(cb.inp(0), y1)
+    for t in range(1, k):
+        b1 = cb.mul(b1, cb.mul(cb.inp(t), y01))
+        b2 = cb.mul(b2, cb.mul(cb.inp(t), y0))
+    circ = cb.build([cb.xor(b1, b2)])
+    assert circ.n == 6 and circ.s == 14 and circ.m == 1
+
+    X6 = np.array([[(xm >> b) & 1 for b in range(6)] for xm in range(1 << 6)], dtype=np.uint8)
+    tt = circ.eval_batch(X6)[:, 0]
+    exp_tt = X6[:, 0] & X6[:, 1] & X6[:, 2] & X6[:, 3] & X6[:, 4]
+    assert np.array_equal(tt, exp_tt)
+
+    # Verify all 14 internal AND gates vanish identically at y = (0, 0):
+    X_y0 = X6[(X6[:, 4] == 0) & (X6[:, 5] == 0)]
+    G_y0 = np.zeros((X_y0.shape[0], circ.s), dtype=np.uint8)
+    for i in range(circ.s):
+        u = ((X_y0 @ circ.A[i]) & 1) ^ circ.c_u[i]
+        v = ((X_y0 @ circ.B[i]) & 1) ^ circ.c_v[i]
+        if i > 0:
+            u ^= (G_y0[:, :i] @ circ.P[i, :i]) & 1
+            v ^= (G_y0[:, :i] @ circ.Q[i, :i]) & 1
+        G_y0[:, i] = u & v
+    assert not np.any(G_y0)
+    return circ
+
+
+@register_litmus(
+    "LT-G85",
+    "Linear-chain skew circuit C_Fib(7) : F_2^{14} -> F_2 (n=14, s=7, depth=7, g_t = (x_{2t-1} + g_{t-1}) & x_{2t}, F = sum g_t) achieving pinpoint Fibonacci Tseitin ceiling |Lambda_surv| = Z_eff = F_{s+1} = 21 < 64 = 2^{s-1} (THM-46.1)",
+)
+def test_lt_g85() -> XorAndCircuit:
+    s_t = 7
+    Nt = 2 * s_t
+    cb = CircuitBuilder("LT-G85_FibonacciSkewChain_s7", Nt)
+    gs = []
+    for t in range(s_t):
+        left_w = cb.xor(cb.inp(2 * t), gs[-1]) if gs else cb.inp(0)
+        gs.append(cb.mul(left_w, cb.inp(2 * t + 1)))
+    circ = cb.build([cb.xor(*gs)])
+    assert circ.n == 14 and circ.s == 7 and circ.m == 1
+
+    Lc = np.zeros(s_t, dtype=np.uint8)
+    Rc = np.zeros(s_t, dtype=np.uint8)
+    Lx = np.zeros((s_t, Nt), dtype=np.uint8)
+    Rx = np.zeros((s_t, Nt), dtype=np.uint8)
+    Lg = np.zeros((s_t, s_t), dtype=np.uint8)
+    Rg = np.zeros((s_t, s_t), dtype=np.uint8)
+    for t in range(s_t):
+        Lx[t, 2 * t] = 1
+        Rx[t, 2 * t + 1] = 1
+        if t >= 1:
+            Lg[t, t - 1] = 1
+    z_eff, surv = _tseitin_effective_partition(Nt, s_t, Lc, Lx, Lg, Rc, Rx, Rg, np.ones(s_t, dtype=np.uint8))
+    assert surv == 21 and abs(z_eff - 21.0) < 1e-12
+    return circ
+
+
+@register_litmus(
+    "THM-46.1",
+    "Exact Catalan-Ballot Universal Tseitin Ceiling Z_eff(C) <= |Lambda_surv(C)| <= B_2(s) ~ 2*sqrt(2/pi) * 2^s / sqrt(s) (Pinpoint 1,2,4,7,14,26 for s=1..6) & Pinpoint Fibonacci Skew-Circuit Ceiling F_{s+1} (C_wedge^skew(F) >= log_phi(sqrt(5)/NL_2(F) - 1) - 1)",
+)
+def test_thm_46_1() -> None:
+    def catalan_ballot_B2(s: int) -> int:
+        if s == 0:
+            return 1
+        total_sub = 0
+        for k in range(3, s):
+            uk = 0
+            for m in range(1, (k // 3) + 1):
+                if (m & 1) == (k & 1):
+                    j = (k - 3 * m) // 2
+                    uk += (2 * m * math.comb(k - m, j)) // (k - m)
+            total_sub += (1 << (s - 1 - k)) * uk
+        return (1 << (s - 1)) - total_sub
+
+    def fib_num(n: int) -> int:
+        a, b = 0, 1
+        for _ in range(n):
+            a, b = b, a + b
+        return a
+
+    # 1. Verify closed-form B_2(s) against general echelon-rank DP f(s, 0) and F_{s+1} against skew DP f_1(s, 0) for s = 0..25:
+    f = [[0] * (i + 1) for i in range(26)]
+    f1 = [[0] * (i + 1) for i in range(26)]
+    f[0][0] = f1[0][0] = 1
+    for i in range(1, 26):
+        f[i][0] = max(f[i - 1][0], f[i - 1][min(i - 1, 2)])
+        f1[i][0] = max(f1[i - 1][0], f1[i - 1][min(i - 1, 1)])
+        for r in range(1, i + 1):
+            f[i][r] = max(f[i - 1][min(i - 1, r + 2)], f[i - 1][r - 1] + f[i - 1][min(i - 1, r + 1)])
+            f1[i][r] = max(f1[i - 1][min(i - 1, r + 1)], f1[i - 1][r - 1] + f1[i - 1][min(i - 1, r)])
+        assert catalan_ballot_B2(i) == f[i][0]
+        assert fib_num(i + 1) == f1[i][0]
+    assert [catalan_ballot_B2(s) for s in range(1, 9)] == [1, 2, 4, 7, 14, 26, 51, 97]
+
+    # 2. Verify pinpoint attainment of F_{s+1} on linear-chain skew circuits (s = 1..7) and random skew circuit compliance:
+    rng = np.random.default_rng(4611)
+    for s in range(1, 8):
+        Nt = 2 * s
+        Lx = np.zeros((s, Nt), dtype=np.uint8)
+        Rx = np.zeros((s, Nt), dtype=np.uint8)
+        Lg = np.zeros((s, s), dtype=np.uint8)
+        for t in range(s):
+            Lx[t, 2 * t] = 1
+            Rx[t, 2 * t + 1] = 1
+            if t >= 1:
+                Lg[t, t - 1] = 1
+        z_eff, surv = _tseitin_effective_partition(
+            Nt, s, np.zeros(s, dtype=np.uint8), Lx, Lg, np.zeros(s, dtype=np.uint8), Rx, np.zeros((s, s), dtype=np.uint8), np.ones(s, dtype=np.uint8)
+        )
+        assert surv == fib_num(s + 1) and abs(z_eff - float(fib_num(s + 1))) < 1e-12
+
+    for s in (4, 5):
+        N = 6
+        for _ in range(25):
+            Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+            Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+            Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+            Lg = np.zeros((s, s), dtype=np.uint8)
+            Rg = np.zeros((s, s), dtype=np.uint8)
+            for t in range(1, s):
+                v = rng.integers(0, 2, size=t, dtype=np.uint8)
+                md = int(rng.integers(0, 3))
+                if md in (0, 2):
+                    Lg[t, :t] = v
+                if md in (1, 2):
+                    Rg[t, :t] = v
+            og = rng.integers(0, 2, size=s, dtype=np.uint8)
+            if not np.any(og):
+                og[s - 1] = 1
+            z_eff, surv = _tseitin_effective_partition(N, s, Lc, Lx, Lg, Rc, Rx, Rg, og)
+            assert z_eff <= surv + 1e-12 and surv <= fib_num(s + 1)
+    return None
+
+
+@register_litmus(
+    "THM-46.2",
+    "Exact Invariance of Non-Natural Tseitin Spectrum, |Lambda_surv(C)|, and Z_eff(C) Under Distributive Gate Splitting / XOR-Masking ((L1 + L2) & R <-> (L1 & R) + (L2 & R)) and Dead-Gate Attachment",
+)
+def test_thm_46_2() -> None:
+    rng = np.random.default_rng(4622)
+    N, s = 5, 4
+    for _ in range(20):
+        Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Lg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+        Rg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+        og = rng.integers(0, 2, size=s, dtype=np.uint8)
+        if not np.any(og):
+            og[s - 1] = 1
+        z_orig, surv_orig = _tseitin_effective_partition(N, s, Lc, Lx, Lg, Rc, Rx, Rg, og)
+
+        # Split gate 1 via random affine mask w(x, g_0) AND attach a dead gate at the end (s2 = s + 2):
+        wc, wg0 = int(rng.integers(0, 2)), int(rng.integers(0, 2))
+        wx = rng.integers(0, 2, size=N, dtype=np.uint8)
+        s2 = s + 2
+        Lc2, Rc2 = np.zeros(s2, dtype=np.uint8), np.zeros(s2, dtype=np.uint8)
+        Lx2, Rx2 = np.zeros((s2, N), dtype=np.uint8), np.zeros((s2, N), dtype=np.uint8)
+        Lg2, Rg2 = np.zeros((s2, s2), dtype=np.uint8), np.zeros((s2, s2), dtype=np.uint8)
+        og2 = np.zeros(s2, dtype=np.uint8)
+
+        Lc2[0], Rc2[0], Lx2[0], Rx2[0], og2[0] = Lc[0], Rc[0], Lx[0], Rx[0], og[0]
+        Lc2[1], Rc2[1], Lx2[1], Rx2[1] = Lc[1] ^ wc, Rc[1], Lx[1] ^ wx, Rx[1]
+        Lg2[1, 0], Rg2[1, 0] = Lg[1, 0] ^ wg0, Rg[1, 0]
+        Lc2[2], Rc2[2], Lx2[2], Rx2[2] = wc, Rc[1], wx, Rx[1]
+        Lg2[2, 0], Rg2[2, 0] = wg0, Rg[1, 0]
+        og2[1] = og2[2] = og[1]
+        for t in range(2, s):
+            Lc2[t + 1], Rc2[t + 1], Lx2[t + 1], Rx2[t + 1] = Lc[t], Rc[t], Lx[t], Rx[t]
+            Lg2[t + 1, 0], Rg2[t + 1, 0] = Lg[t, 0], Rg[t, 0]
+            Lg2[t + 1, 1] = Lg2[t + 1, 2] = Lg[t, 1]
+            Rg2[t + 1, 1] = Rg2[t + 1, 2] = Rg[t, 1]
+            for j in range(2, t):
+                Lg2[t + 1, j + 1], Rg2[t + 1, j + 1] = Lg[t, j], Rg[t, j]
+            og2[t + 1] = og[t]
+        # Gate s+1 is a random dead gate (og2[s+1] = 0):
+        Lx2[s + 1], Rx2[s + 1] = rng.integers(0, 2, size=N, dtype=np.uint8), rng.integers(0, 2, size=N, dtype=np.uint8)
+        Lg2[s + 1, : s + 1] = rng.integers(0, 2, size=s + 1, dtype=np.uint8)
+
+        z_new, surv_new = _tseitin_effective_partition(N, s2, Lc2, Lx2, Lg2, Rc2, Rx2, Rg2, og2)
+        assert surv_new == surv_orig and abs(z_new - z_orig) < 1e-12
+    return None
+
+
+@register_litmus(
+    "THM-46.3",
+    "Unbounded-Depth Full-Rank Read-Once Symmetric Resolvent 1x-Size Collapse: diag(C_YY + C_YU (I + D_alpha E_U)^{-1} D_alpha E_Y) == diag(C_YY) + C_YU (I + D_alpha E_U)^{-1} D_alpha delta_Y Across Dense DAGs E_U",
+)
+def test_thm_46_3() -> None:
+    rng = np.random.default_rng(4633)
+    m, T = 5, 7
+    for _ in range(15):
+        E_U = np.tril(rng.integers(0, 2, size=(T, T), dtype=np.uint8), -1)
+        C_YY = rng.integers(0, 2, size=(m, m), dtype=np.uint8)
+        C_YY = np.triu(C_YY) ^ np.triu(C_YY, 1).T
+        E_Y = np.zeros((T, m), dtype=np.uint8)
+        pool = [rng.integers(0, 2, size=m, dtype=np.uint8) for _ in range(3)]
+        for t in range(T):
+            if rng.integers(0, 4) > 0:
+                E_Y[t] = pool[int(rng.integers(0, 3))].copy()
+        U_all = np.zeros((1 << T, T, m), dtype=np.uint8)
+        eqs = []
+        for a_int in range(1 << T):
+            for t in range(T):
+                if (a_int >> t) & 1:
+                    U_all[a_int, t] = (E_Y[t] ^ (E_U[t, :t] @ U_all[a_int, :t])) & 1
+            for i in range(m):
+                for j in range(i + 1, m):
+                    row = np.zeros(m * T, dtype=np.uint8)
+                    for t in range(T):
+                        if U_all[a_int, t, j]:
+                            row[i * T + t] ^= 1
+                        if U_all[a_int, t, i]:
+                            row[j * T + t] ^= 1
+                    if np.any(row):
+                        eqs.append(row)
+        M_eq = np.array(eqs, dtype=np.uint8) if eqs else np.zeros((1, m * T), dtype=np.uint8)
+        aug = np.hstack([M_eq.T.copy(), np.eye(m * T, dtype=np.uint8)])
+        rp = 0
+        for c in range(M_eq.shape[0]):
+            cand = np.nonzero(aug[rp:, c])[0]
+            if len(cand) == 0:
+                continue
+            p = rp + int(cand[0])
+            aug[[rp, p]] = aug[[p, rp]]
+            for ri in range(m * T):
+                if ri != rp and aug[ri, c]:
+                    aug[ri] ^= aug[rp]
+            rp += 1
+        delta_Y = np.array([1 if np.any(E_Y[t]) else 0 for t in range(T)], dtype=np.uint8)
+        for nb in aug[rp:, M_eq.shape[0] :]:
+            C_YU = nb.reshape((m, T))
+            for a_int in range(1 << T):
+                W = (C_YY ^ (C_YU @ U_all[a_int])) & 1
+                assert np.array_equal(W, W.T)
+                u_star = np.zeros(T, dtype=np.uint8)
+                for t in range(T):
+                    if (a_int >> t) & 1:
+                        u_star[t] = (delta_Y[t] ^ int(E_U[t, :t] @ u_star[:t])) & 1
+                assert np.array_equal((np.diag(C_YY) ^ (C_YU @ u_star)) & 1, np.diag(W))
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -13398,7 +13654,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G83 & THM-21.1..45.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G85 & THM-21.1..46.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
