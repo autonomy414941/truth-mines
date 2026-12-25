@@ -8,16 +8,19 @@ public import TruthMines.Core.Geometry.EtaleMotives.TameSymbolLocalization
 namespace TruthMines.Core.Geometry.EtaleMotives.SingularTame
 universe u
 variable {A B S T : Type u} [CommRing A] [CommRing B] [CommRing S] [CommRing T]
-  [Algebra A B] [Algebra A S] [Algebra B T] [Algebra S T] [Algebra A T]
-  [IsScalarTower A B T] [IsScalarTower A S T]
+  [Algebra A B] [Algebra A S] [Algebra B T] [Algebra S T]
 variable (M : Submonoid A) [IsLocalization M S]
   [IsLocalization (Algebra.algebraMapSubmonoid B M) T]
 
 /-- Localizing the base simply relabels the actual branches of a divisor. -/
-def localizationBranchEquiv (p : PrimeSpectrum S) :
+def localizationBranchEquiv (fac : ∀ a : A, algebraMap B T (algebraMap A B a) =
+    algebraMap S T (algebraMap A S a)) (p : PrimeSpectrum S) :
     p.asIdeal.primesOver T ≃ (p.comap (algebraMap A S)).asIdeal.primesOver B := by
   classical
-  have square (r : Ideal T) : (r.under B).under A = (r.under S).under A := by simp only [Ideal.under_under]
+  have square (r : Ideal T) : (r.under B).under A = (r.under S).under A := by
+    ext a
+    change algebraMap B T (algebraMap A B a) ∈ r ↔ algebraMap S T (algebraMap A S a) ∈ r
+    rw [fac]
   let c (q : p.asIdeal.primesOver T) : (p.comap (algebraMap A S)).asIdeal.primesOver B :=
     ⟨q.val.under B, q.property.1.comap _, ⟨by
       change p.asIdeal.under A = (q.val.under B).under A
