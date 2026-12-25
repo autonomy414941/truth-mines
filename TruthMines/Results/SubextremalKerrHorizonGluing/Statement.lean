@@ -327,8 +327,9 @@ def outgoingNullChart4 (v₁ v₃ : ℝ) : Set Vec4 :=
 * defined on open neighborhoods `U true, U false ⊆ ℝ⁴_{u, v, X, Y}` containing
   `outgoingNullChart4 v₁ v₃`,
 * `C^k` smooth and genuinely 4D Lorentzian (`IsLorentzianMetric4`, signature `(-, +, +, +)`),
-* in double-null gauge (`g_{uu} = g_{uX} = g_{uY} = 0`, `g_{uv} < 0` on `U_±`, and vanishing shift
-  `g_{vv} = g_{vX} = g_{vY} = 0` on `{u = 0}`),
+* in true double-null gauge (`g_{uu} = g_{uX} = g_{uY} = 0`, `g_{uv} < 0`, and optical incoming
+  foliation `(g⁻¹)^{uu} = 0` throughout `U_±`, with vanishing shift `g_{vv} = g_{vX} = g_{vY} = 0`
+  on `{u = 0}`),
 * smoothly compatible between North and South stereographic charts via `stereoTransition4` across
   `{z ∈ U true | X² + Y² ≠ 0 ∧ stereoTransition4 z ∈ U false}` and invariant under the half-turn
   `R_π` (`halfTurnPolar4`),
@@ -344,7 +345,7 @@ structure CharacteristicVacuumBridge4
     ContDiffOn ℝ ((k : ℕ∞) : WithTop ℕ∞) (fun z => g b z μ ν) (U b)
   lorentzian : ∀ b : Bool, IsLorentzianMetric4 (g b) (U b)
   double_null_u : ∀ (b : Bool), ∀ z ∈ U b,
-    g b z 0 0 = 0 ∧ g b z 0 2 = 0 ∧ g b z 0 3 = 0 ∧ g b z 0 1 < 0
+    g b z 0 0 = 0 ∧ g b z 0 2 = 0 ∧ g b z 0 3 = 0 ∧ g b z 0 1 < 0 ∧ (g b z)⁻¹ 0 0 = 0
   double_null_on_H : ∀ (b : Bool), ∀ z ∈ U b, z 0 = 0 →
     g b z 1 1 = 0 ∧ g b z 1 2 = 0 ∧ g b z 1 3 = 0
   transition_compat : ∀ z ∈ U true, (z 2) ^ 2 + (z 3) ^ 2 ≠ 0 →
@@ -445,6 +446,9 @@ def Claim.subextremal_kerr_event_horizon_characteristic_gluing : Prop :=
         let a_f := χ_f * M_f
         (∀ b : Bool,
           SatisfiesEinsteinVacuum4 (kerrIngoingPolarMetric4 b M₁ a₁) kerrPositiveRadiusDomain4) ∧
+        (∀ z ∈ kerrPositiveRadiusDomain4, (z 2) ^ 2 + (z 3) ^ 2 ≠ 0 →
+          pullbackSym2_4 stereoTransition4 (kerrIngoingPolarMetric4 false M₁ a₁) z =
+            kerrIngoingPolarMetric4 true M₁ a₁ z) ∧
         IsSubextremalKerrTargetHorizon4 M_f a_f ∧
         ∃ (v₁ v₃ δ : ℝ)
           (g : Bool → Sym2Field4)
