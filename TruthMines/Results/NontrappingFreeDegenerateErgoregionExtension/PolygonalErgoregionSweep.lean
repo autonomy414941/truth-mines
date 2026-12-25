@@ -4886,4 +4886,2311 @@ lemma corotChart_nonconvex_witness_at_v0
   rw [hmul_assoc] at hv_hess
   exact ⟨c, U₂_v, U₃_v, hunit_3, hnull_eq, hT_orth, nonneg_of_mul_nonneg_right hv_hess hfac_pos⟩
 
+/-- Continuity of `Leg.pderiv4 μ φ` on an open set `D` for any `C¹` function `φ`. -/
+lemma continuousOn_leg_pderiv4_of_contDiffOn
+    {D : Set LegVec4} (hD_open : IsOpen D) {φ : LegVec4 → ℝ}
+    (hφ : ContDiffOn ℝ 1 φ D) (μ : Fin 4) :
+    ContinuousOn (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 μ φ) D := by
+  have hdf : ContinuousOn (fderiv ℝ φ) D := hφ.continuousOn_fderiv_of_isOpen hD_open le_rfl
+  exact (ContinuousLinearMap.apply ℝ ℝ
+    (TruthMines.DegenerateErgoregionKillingExtension.basisVec4 μ)).continuous.comp_continuousOn hdf
+
+/-- Sequential limit of `boostedGncHessCubicCoeff` when `r_k → 0`, `G_k → G₀ ≠ 0`,
+`g₁₁_k * g₂₂_k - g₁₂_k ^ 2 → Δ₀ ≠ 0`, and all coefficient and direction sequences converge. -/
+lemma tendsto_boostedGncHessCubicCoeff_zero
+    {α : Type*} {l : Filter α}
+    {r G G₂ G₃ F F_r F₂ F₃ h₁ h₁_r h₁_2 h₁_3 h₂ h₂_r h₂_2 h₂_3
+     g₁₁ g₁₁_r g₁₁_2 g₁₁_3 g₁₂ g₁₂_r g₁₂_2 g₁₂_3 g₂₂ g₂₂_r g₂₂_2 g₂₂_3
+     c U₂ U₃ : α → ℝ}
+    {G₀ G₂₀ G₃₀ F₀ F_r₀ F₂₀ F₃₀ h₁₀ h₁_r₀ h₁_2₀ h₁_3₀ h₂₀ h₂_r₀ h₂_2₀ h₂_3₀
+     g₁₁₀ g₁₁_r₀ g₁₁_2₀ g₁₁_3₀ g₁₂₀ g₁₂_r₀ g₁₂_2₀ g₁₂_3₀ g₂₂₀ g₂₂_r₀ g₂₂_2₀ g₂₂_3₀
+     c₀ U₂₀ U₃₀ : ℝ}
+    (hG₀_ne : G₀ ≠ 0) (hΔ₀_ne : g₁₁₀ * g₂₂₀ - g₁₂₀ ^ 2 ≠ 0)
+    (hr : Tendsto r l (𝓝 0))
+    (hG : Tendsto G l (𝓝 G₀)) (hG₂ : Tendsto G₂ l (𝓝 G₂₀)) (hG₃ : Tendsto G₃ l (𝓝 G₃₀))
+    (hF : Tendsto F l (𝓝 F₀)) (hF_r : Tendsto F_r l (𝓝 F_r₀))
+    (hF₂ : Tendsto F₂ l (𝓝 F₂₀)) (hF₃ : Tendsto F₃ l (𝓝 F₃₀))
+    (hh₁ : Tendsto h₁ l (𝓝 h₁₀)) (hh₁_r : Tendsto h₁_r l (𝓝 h₁_r₀))
+    (hh₁_2 : Tendsto h₁_2 l (𝓝 h₁_2₀)) (hh₁_3 : Tendsto h₁_3 l (𝓝 h₁_3₀))
+    (hh₂ : Tendsto h₂ l (𝓝 h₂₀)) (hh₂_r : Tendsto h₂_r l (𝓝 h₂_r₀))
+    (hh₂_2 : Tendsto h₂_2 l (𝓝 h₂_2₀)) (hh₂_3 : Tendsto h₂_3 l (𝓝 h₂_3₀))
+    (hg₁₁ : Tendsto g₁₁ l (𝓝 g₁₁₀)) (hg₁₁_r : Tendsto g₁₁_r l (𝓝 g₁₁_r₀))
+    (hg₁₁_2 : Tendsto g₁₁_2 l (𝓝 g₁₁_2₀)) (hg₁₁_3 : Tendsto g₁₁_3 l (𝓝 g₁₁_3₀))
+    (hg₁₂ : Tendsto g₁₂ l (𝓝 g₁₂₀)) (hg₁₂_r : Tendsto g₁₂_r l (𝓝 g₁₂_r₀))
+    (hg₁₂_2 : Tendsto g₁₂_2 l (𝓝 g₁₂_2₀)) (hg₁₂_3 : Tendsto g₁₂_3 l (𝓝 g₁₂_3₀))
+    (hg₂₂ : Tendsto g₂₂ l (𝓝 g₂₂₀)) (hg₂₂_r : Tendsto g₂₂_r l (𝓝 g₂₂_r₀))
+    (hg₂₂_2 : Tendsto g₂₂_2 l (𝓝 g₂₂_2₀)) (hg₂₂_3 : Tendsto g₂₂_3 l (𝓝 g₂₂_3₀))
+    (hc : Tendsto c l (𝓝 c₀)) (hU₂ : Tendsto U₂ l (𝓝 U₂₀)) (hU₃ : Tendsto U₃ l (𝓝 U₃₀)) :
+    Tendsto (fun k =>
+      boostedGncHessCubicCoeff
+        (r k) (G k) (G₂ k) (G₃ k) (F k) (F_r k) (F₂ k) (F₃ k)
+        (h₁ k) (h₁_r k) (h₁_2 k) (h₁_3 k) (h₂ k) (h₂_r k) (h₂_2 k) (h₂_3 k)
+        (g₁₁ k) (g₁₁_r k) (g₁₁_2 k) (g₁₁_3 k) (g₁₂ k) (g₁₂_r k) (g₁₂_2 k) (g₁₂_3 k)
+        (g₂₂ k) (g₂₂_r k) (g₂₂_2 k) (g₂₂_3 k) (c k) (U₂ k) (U₃ k)) l
+      (𝓝 (boostedGncHessCubicCoeff
+        0 G₀ G₂₀ G₃₀ F₀ F_r₀ F₂₀ F₃₀
+        h₁₀ h₁_r₀ h₁_2₀ h₁_3₀ h₂₀ h₂_r₀ h₂_2₀ h₂_3₀
+        g₁₁₀ g₁₁_r₀ g₁₁_2₀ g₁₁_3₀ g₁₂₀ g₁₂_r₀ g₁₂_2₀ g₁₂_3₀
+        g₂₂₀ g₂₂_r₀ g₂₂_2₀ g₂₂_3₀ c₀ U₂₀ U₃₀)) := by
+  unfold boostedGncHessCubicCoeff
+  have hΔ : Tendsto (fun k => g₁₁ k * g₂₂ k - (g₁₂ k) ^ 2) l (𝓝 (g₁₁₀ * g₂₂₀ - g₁₂₀ ^ 2)) :=
+    (hg₁₁.mul hg₂₂).sub (hg₁₂.pow 2)
+  have h2GΔ_ne : 2 * G₀ * (g₁₁₀ * g₂₂₀ - g₁₂₀ ^ 2) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero hG₀_ne) hΔ₀_ne
+  have hhN : Tendsto (fun k =>
+      (g₂₂ k * (h₁ k) ^ 2 - 2 * g₁₂ k * h₁ k * h₂ k + g₁₁ k * (h₂ k) ^ 2) /
+        (g₁₁ k * g₂₂ k - (g₁₂ k) ^ 2)) l
+      (𝓝 ((g₂₂₀ * h₁₀ ^ 2 - 2 * g₁₂₀ * h₁₀ * h₂₀ + g₁₁₀ * h₂₀ ^ 2) /
+        (g₁₁₀ * g₂₂₀ - g₁₂₀ ^ 2))) :=
+    ((((hg₂₂.mul (hh₁.pow 2)).sub (((tendsto_const_nhds.mul hg₁₂).mul hh₁).mul hh₂)).add
+      (hg₁₁.mul (hh₂.pow 2))).div hΔ hΔ₀_ne)
+  have hT₀ : Tendsto (fun k =>
+      -(1 / G k) * (F₂ k * U₂ k * c k + F₃ k * U₃ k * c k + (U₂ k) ^ 2 * h₁_2 k +
+        U₂ k * U₃ k * (h₁_3 k + h₂_2 k) + (U₃ k) ^ 2 * h₂_3 k)) l
+      (𝓝 (-(1 / G₀) * (F₂₀ * U₂₀ * c₀ + F₃₀ * U₃₀ * c₀ + U₂₀ ^ 2 * h₁_2₀ +
+        U₂₀ * U₃₀ * (h₁_3₀ + h₂_2₀) + U₃₀ ^ 2 * h₂_3₀))) :=
+    ((tendsto_const_nhds.div hG hG₀_ne).neg).mul
+      ((((((hF₂.mul hU₂).mul hc).add ((hF₃.mul hU₃).mul hc)).add ((hU₂.pow 2).mul hh₁_2)).add
+        ((hU₂.mul hU₃).mul (hh₁_3.add hh₂_2))).add ((hU₃.pow 2).mul hh₂_3))
+  have hT₁_inner : Tendsto (fun k =>
+      F k * (c k) ^ 2 - G₂ k * U₂ k * c k - G₃ k * U₃ k * c k + U₂ k * c k * h₁ k +
+        U₃ k * c k * h₂ k +
+        (r k / 2) * (F_r k * (c k) ^ 2 + 2 * U₂ k * c k * h₁_r k + 2 * U₃ k * c k * h₂_r k +
+          (U₂ k) ^ 2 * g₁₁_r k + 2 * U₂ k * U₃ k * g₁₂_r k + (U₃ k) ^ 2 * g₂₂_r k)) l
+      (𝓝 (F₀ * c₀ ^ 2 - G₂₀ * U₂₀ * c₀ - G₃₀ * U₃₀ * c₀ + U₂₀ * c₀ * h₁₀ + U₃₀ * c₀ * h₂₀ +
+        (0 / 2) * (F_r₀ * c₀ ^ 2 + 2 * U₂₀ * c₀ * h₁_r₀ + 2 * U₃₀ * c₀ * h₂_r₀ +
+          U₂₀ ^ 2 * g₁₁_r₀ + 2 * U₂₀ * U₃₀ * g₁₂_r₀ + U₃₀ ^ 2 * g₂₂_r₀))) :=
+    ((((((hF.mul (hc.pow 2)).sub ((hG₂.mul hU₂).mul hc)).sub ((hG₃.mul hU₃).mul hc)).add
+      ((hU₂.mul hc).mul hh₁)).add ((hU₃.mul hc).mul hh₂)).add
+      ((hr.div_const 2).mul
+        (((((((hF_r.mul (hc.pow 2)).add (((tendsto_const_nhds.mul hU₂).mul hc).mul hh₁_r)).add
+          (((tendsto_const_nhds.mul hU₃).mul hc).mul hh₂_r)).add ((hU₂.pow 2).mul hg₁₁_r)).add
+          (((tendsto_const_nhds.mul hU₂).mul hU₃).mul hg₁₂_r)).add ((hU₃.pow 2).mul hg₂₂_r)))))
+  have hT₁ := ((hhN.sub hF).div (hG.pow 2) (pow_ne_zero 2 hG₀_ne)).mul hT₁_inner
+  have h2 : Tendsto (fun _ : α => (2 : ℝ)) l (𝓝 (2 : ℝ)) := tendsto_const_nhds
+  have h2GΔ : Tendsto (fun k => 2 * G k * (g₁₁ k * g₂₂ k - (g₁₂ k) ^ 2)) l
+      (𝓝 (2 * G₀ * (g₁₁₀ * g₂₂₀ - g₁₂₀ ^ 2))) :=
+    (h2.mul hG).mul hΔ
+  have hT₂ := (((hg₁₂.mul hh₂).sub (hg₂₂.mul hh₁)).div h2GΔ h2GΔ_ne).mul
+    (((((((hF₂.mul (hc.pow 2)).sub ((hU₂.pow 2).mul hg₁₁_2)).sub
+      (((h2.mul hU₂).mul hU₃).mul hg₁₁_3)).sub
+      ((h2.mul (hU₃.pow 2)).mul hg₁₂_3)).add
+      ((hU₃.pow 2).mul hg₂₂_2)).sub
+      (((h2.mul hU₃).mul hc).mul (hh₁_3.sub hh₂_2))))
+  have hT₃ := ((((hg₁₁.mul hh₂).sub (hg₁₂.mul hh₁)).div h2GΔ h2GΔ_ne).neg).mul
+    (((((((hF₃.mul (hc.pow 2)).add ((hU₂.pow 2).mul hg₁₁_3)).sub
+      ((h2.mul (hU₂.pow 2)).mul hg₁₂_2)).sub
+      (((h2.mul hU₂).mul hU₃).mul hg₂₂_2)).add
+      (((h2.mul hU₂).mul hc).mul (hh₁_3.sub hh₂_2))).sub
+      ((hU₃.pow 2).mul hg₂₂_3)))
+  exact ((hT₀.add hT₁).add hT₂).add hT₃
+
+/-- Sequential compactness extraction at `z₀ = ![0, 0, 0, 0] ∈ D_χ` for a sequence of boosted
+GNC non-convex points `(r_n, s_n) → (0, (0, 0))` (`0 < ε_ext * r_n`). -/
+lemma corotChart_nonconvex_seq_limit_at_origin
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    {U : Set Vec4} {Z_gnc : VecField4} {r_fn : Vec4 → ℝ} {Ψ₀ : ℝ → Vec3 → Vec4}
+    {χ : ℝ × ℝ → Vec3} {U₂ : Set (ℝ × ℝ)}
+    {Ω_gnc a₀ r₁ ε_ext : ℝ}
+    (hOpenU : IsOpen U) (hU_Ω : U ⊆ stationaryCylinder4 S.Ω₃)
+    (ha₀ : 0 < a₀) (hr₁_pos : 0 < r₁)
+    (hrf_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_fn U)
+    (hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (stationaryFlow4 s x) = r_fn x)
+    (hε_cases : ε_ext = 1 ∨ ε_ext = -1)
+    (h0_U₂ : ((0 : ℝ), (0 : ℝ)) ∈ U₂)
+    {G F h₁ h₂ g₁₁ g₁₂ g₂₂ : LegVec4 → ℝ}
+    (hD_open : IsOpen {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hΦ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (toLeg4 ∘ corotChartMap4 Ψ₀ χ Ω_gnc)
+      {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hcor_maps : ∀ z ∈ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂},
+      corotChartMap4 Ψ₀ χ Ω_gnc z ∈ boostedSubcollar4 U r_fn r₁ ∧
+      r_fn (corotChartMap4 Ψ₀ χ Ω_gnc z) = z 1)
+    (hG_sm : ContDiffOn ℝ (⊤ : ℕ∞) G {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hF_sm : ContDiffOn ℝ (⊤ : ℕ∞) F {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hh₁_sm : ContDiffOn ℝ (⊤ : ℕ∞) h₁ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hh₂_sm : ContDiffOn ℝ (⊤ : ℕ∞) h₂ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hg₁₁_sm : ContDiffOn ℝ (⊤ : ℕ∞) g₁₁ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hg₁₂_sm : ContDiffOn ℝ (⊤ : ℕ∞) g₁₂ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hg₂₂_sm : ContDiffOn ℝ (⊤ : ℕ∞) g₂₂ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hG_val : ∀ w ∈ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂},
+      G w = a₀ ^ 2 * (1 + (χ (w 2, w 3) 2) ^ 2))
+    (hpd_zeros : ∀ w ∈ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂},
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 0 G w = 0 ∧
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 G w = 0 ∧
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 0 F w = 0 ∧
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 0 h₁ w = 0 ∧
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 0 h₂ w = 0 ∧
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 0 g₁₁ w = 0 ∧
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 0 g₁₂ w = 0 ∧
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 0 g₂₂ w = 0)
+    (hpb_all : ∀ z ∈ {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂},
+      TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4
+        (toLeg4 ∘ corotChartMap4 Ψ₀ χ Ω_gnc) (toLegMetric4 S.g) z =
+        boostedGncMat4 (z 1) (G z) (F z) (h₁ z) (h₂ z) (g₁₁ z) (g₁₂ z) (g₂₂ z))
+    (hΔ0_pos : 0 < g₁₁ ![0, 0, 0, 0] * g₂₂ ![0, 0, 0, 0] - (g₁₂ ![0, 0, 0, 0]) ^ 2)
+    {r_seq : ℕ → ℝ} {s_seq : ℕ → ℝ × ℝ}
+    (hr_ext : ∀ n : ℕ, 0 < ε_ext * r_seq n)
+    (hr_lim : Tendsto r_seq atTop (𝓝 0))
+    (hs_lim : Tendsto s_seq atTop (𝓝 ((0 : ℝ), (0 : ℝ))))
+    (hz_mem : ∀ n : ℕ,
+      (![0, r_seq n, (s_seq n).1, (s_seq n).2] : LegVec4) ∈
+        {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂})
+    (hnot_seq : ∀ n : ℕ,
+      ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun y => ε_ext * r_fn y)
+        (Ψ₀ (r_seq n) (χ (s_seq n)))) :
+    let z₀ : LegVec4 := ![0, 0, 0, 0]
+    let Φ_leg : LegVec4 → LegVec4 := toLeg4 ∘ corotChartMap4 Ψ₀ χ Ω_gnc
+    ∃ (c_star U₂_star U₃_star : ℝ),
+      c_star ^ 2 + U₂_star ^ 2 + U₃_star ^ 2 = 1 ∧
+      F z₀ * c_star ^ 2 + 2 * h₁ z₀ * c_star * U₂_star + 2 * h₂ z₀ * c_star * U₃_star +
+        g₁₁ z₀ * U₂_star ^ 2 + 2 * g₁₂ z₀ * U₂_star * U₃_star + g₂₂ z₀ * U₃_star ^ 2 = 0 ∧
+      ((∀ n : ℕ, (s_seq n).2 = 0) →
+        (∀ r s₁ : ℝ, (![0, r, s₁, 0] : LegVec4) ∈
+            {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂} →
+          ∀ μ : Fin 4,
+            TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg ![0, r, s₁, 0] μ 0 =
+              (stationaryVec4 (Ψ₀ r (χ (s₁, 0))) - Ω_gnc • Z_gnc (Ψ₀ r (χ (s₁, 0)))) μ ∧
+            TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg ![0, r, s₁, 0] μ 3 =
+              Z_gnc (Ψ₀ r (χ (s₁, 0))) μ) →
+        Ω_gnc * (h₂ z₀ * c_star + g₁₂ z₀ * U₂_star + g₂₂ z₀ * U₃_star) = 0) ∧
+      0 ≤ boostedGncHessCubicCoeff 0 (G z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 G z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 G z₀)
+        (F z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 F z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 F z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 F z₀)
+        (h₁ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 h₁ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₁ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₁ z₀)
+        (h₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 h₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₂ z₀)
+        (g₁₁ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 g₁₁ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₁ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₁ z₀)
+        (g₁₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 g₁₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₂ z₀)
+        (g₂₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 g₂₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₂₂ z₀)
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₂₂ z₀)
+        c_star U₂_star U₃_star := by
+  intro z₀ Φ_leg
+  let D_χ : Set LegVec4 := {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂}
+  have hz₀_D : z₀ ∈ D_χ := by
+    refine ⟨?_, h0_U₂⟩
+    change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos]
+  let z_seq : ℕ → LegVec4 := fun n => ![0, r_seq n, (s_seq n).1, (s_seq n).2]
+  have hz_lim : Tendsto z_seq atTop (𝓝 z₀) := by
+    rw [tendsto_pi_nhds]
+    intro i; fin_cases i
+    · exact tendsto_const_nhds
+    · exact hr_lim
+    · exact continuous_fst.continuousAt.tendsto.comp hs_lim
+    · exact continuous_snd.continuousAt.tendsto.comp hs_lim
+  have hcont_at0 : ∀ {φ : LegVec4 → ℝ}, ContinuousOn φ D_χ → ContinuousAt φ z₀ :=
+    fun hφ => hφ.continuousAt (hD_open.mem_nhds hz₀_D)
+  have hΔ_seq_lim : Tendsto (fun n => g₁₁ (z_seq n) * g₂₂ (z_seq n) - (g₁₂ (z_seq n)) ^ 2)
+      atTop (𝓝 (g₁₁ z₀ * g₂₂ z₀ - (g₁₂ z₀) ^ 2)) :=
+    (((hcont_at0 hg₁₁_sm.continuousOn).tendsto.comp hz_lim).mul
+      ((hcont_at0 hg₂₂_sm.continuousOn).tendsto.comp hz_lim)).sub
+      (((hcont_at0 hg₁₂_sm.continuousOn).tendsto.comp hz_lim).pow 2)
+  rcases Filter.eventually_atTop.mp (hΔ_seq_lim.eventually (isOpen_Ioi.mem_nhds hΔ0_pos)) with
+    ⟨N₀, hN₀_Δ⟩
+  have hwit_ex : ∀ m : ℕ,
+      let z := z_seq (m + N₀)
+      ∃ p : ℝ × (ℝ × ℝ),
+        p.1 ^ 2 + p.2.1 ^ 2 + p.2.2 ^ 2 = 1 ∧
+        F z * p.1 ^ 2 + 2 * h₁ z * p.1 * p.2.1 + 2 * h₂ z * p.1 * p.2.2 +
+          g₁₁ z * p.2.1 ^ 2 + 2 * g₁₂ z * p.2.1 * p.2.2 + g₂₂ z * p.2.2 ^ 2 = 0 ∧
+        (∀ t_vec : LegVec4,
+          (∀ μ : Fin 4,
+            (∑ a : Fin 4,
+              TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg z μ a * t_vec a) =
+              (toLeg4 (stationaryVec4 (Ψ₀ (r_seq (m + N₀)) (χ (s_seq (m + N₀)))))) μ) →
+          TruthMines.DegenerateErgoregionKillingExtension.bilinForm4
+            (boostedGncMat4 (r_seq (m + N₀)) (G z) (F z) (h₁ z) (h₂ z) (g₁₁ z) (g₁₂ z) (g₂₂ z))
+            t_vec ![p.1, 0, r_seq (m + N₀) * p.2.1, r_seq (m + N₀) * p.2.2] = 0) ∧
+        0 ≤ boostedGncHessCubicCoeff (r_seq (m + N₀)) (G z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 G z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 G z)
+          (F z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 F z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 F z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 F z)
+          (h₁ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 h₁ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₁ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₁ z)
+          (h₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 h₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₂ z)
+          (g₁₁ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 g₁₁ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₁ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₁ z)
+          (g₁₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 g₁₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₂ z)
+          (g₂₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 1 g₂₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₂₂ z)
+          (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₂₂ z)
+          p.1 p.2.1 p.2.2 := by
+    intro m
+    rcases corotChart_nonconvex_witness_at_v0 S hOpenU hU_Ω ha₀ hrf_sm hrf_ΦT hε_cases
+        hD_open hΦ_sm hcor_maps hG_sm hF_sm hh₁_sm hh₂_sm hg₁₁_sm hg₁₂_sm hg₂₂_sm
+        hG_val hpd_zeros hpb_all (hz_mem (m + N₀)) (hr_ext (m + N₀))
+        (hN₀_Δ (m + N₀) (Nat.le_add_left N₀ m))
+        (by rw [Prod.mk.eta]; exact hnot_seq (m + N₀)) with
+      ⟨c, U₂_v, U₃_v, h1, h2, h3, h4⟩
+    exact ⟨(c, (U₂_v, U₃_v)), h1, h2, (by simpa only [Prod.mk.eta] using h3), h4⟩
+  let p_seq : ℕ → ℝ × (ℝ × ℝ) := fun m => Classical.choose (hwit_ex m)
+  have hp_spec := fun m => Classical.choose_spec (hwit_ex m)
+  let S_3 : Set (ℝ × (ℝ × ℝ)) := {p | p.1 ^ 2 + p.2.1 ^ 2 + p.2.2 ^ 2 = 1}
+  have hS3_cl : IsClosed S_3 :=
+    isClosed_eq
+      (((continuous_fst.pow 2).add ((continuous_fst.comp continuous_snd).pow 2)).add
+        ((continuous_snd.comp continuous_snd).pow 2))
+      continuous_const
+  have hS3_cpt : IsCompact S_3 := by
+    refine ((isCompact_Icc (a := (-1 : ℝ)) (b := 1)).prod
+      ((isCompact_Icc (a := (-1 : ℝ)) (b := 1)).prod
+        (isCompact_Icc (a := (-1 : ℝ)) (b := 1)))).of_isClosed_subset hS3_cl ?_
+    intro p hp
+    change p.1 ^ 2 + p.2.1 ^ 2 + p.2.2 ^ 2 = 1 at hp
+    refine ⟨⟨by nlinarith [sq_nonneg p.2.1, sq_nonneg p.2.2],
+             by nlinarith [sq_nonneg p.2.1, sq_nonneg p.2.2]⟩,
+            ⟨⟨by nlinarith [sq_nonneg p.1, sq_nonneg p.2.2],
+              by nlinarith [sq_nonneg p.1, sq_nonneg p.2.2]⟩,
+             ⟨by nlinarith [sq_nonneg p.1, sq_nonneg p.2.1],
+              by nlinarith [sq_nonneg p.1, sq_nonneg p.2.1]⟩⟩⟩
+  obtain ⟨p_star, hp_mem_S3, ψ, hψ_mono, hp_lim⟩ :=
+    hS3_cpt.tendsto_subseq (fun m => (hp_spec m).1)
+  let idx : ℕ → ℕ := fun k => ψ k + N₀
+  have hidx_top : Tendsto idx atTop atTop :=
+    (tendsto_add_atTop_nat N₀).comp hψ_mono.tendsto_atTop
+  have hz_sub_lim : Tendsto (fun k => z_seq (idx k)) atTop (𝓝 z₀) :=
+    hz_lim.comp hidx_top
+  have hr_sub_lim : Tendsto (fun k => r_seq (idx k)) atTop (𝓝 0) :=
+    hr_lim.comp hidx_top
+  have hc_lim : Tendsto (fun k => (p_seq (ψ k)).1) atTop (𝓝 p_star.1) :=
+    continuous_fst.continuousAt.tendsto.comp hp_lim
+  have hU2_lim : Tendsto (fun k => (p_seq (ψ k)).2.1) atTop (𝓝 p_star.2.1) :=
+    (continuous_fst.comp continuous_snd).continuousAt.tendsto.comp hp_lim
+  have hU3_lim : Tendsto (fun k => (p_seq (ψ k)).2.2) atTop (𝓝 p_star.2.2) :=
+    (continuous_snd.comp continuous_snd).continuousAt.tendsto.comp hp_lim
+  have hφ_lim : ∀ {φ : LegVec4 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) φ D_χ →
+      Tendsto (fun k => φ (z_seq (idx k))) atTop (𝓝 (φ z₀)) :=
+    fun hφ => (hcont_at0 hφ.continuousOn).tendsto.comp hz_sub_lim
+  have hpd_lim : ∀ {φ : LegVec4 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) φ D_χ → ∀ μ : Fin 4,
+      Tendsto (fun k => TruthMines.DegenerateErgoregionKillingExtension.pderiv4 μ φ (z_seq (idx k)))
+        atTop (𝓝 (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 μ φ z₀)) :=
+    fun hφ μ => (hcont_at0 (continuousOn_leg_pderiv4_of_contDiffOn hD_open
+      (hφ.of_le (by norm_num)) μ)).tendsto.comp hz_sub_lim
+  have hG0_pos : 0 < G z₀ := by rw [hG_val z₀ hz₀_D]; positivity
+  refine ⟨p_star.1, p_star.2.1, p_star.2.2, hp_mem_S3, ?_, ?_, ?_⟩
+  · have hnull_tend : Tendsto (fun k =>
+        F (z_seq (idx k)) * (p_seq (ψ k)).1 ^ 2 +
+          2 * h₁ (z_seq (idx k)) * (p_seq (ψ k)).1 * (p_seq (ψ k)).2.1 +
+          2 * h₂ (z_seq (idx k)) * (p_seq (ψ k)).1 * (p_seq (ψ k)).2.2 +
+          g₁₁ (z_seq (idx k)) * (p_seq (ψ k)).2.1 ^ 2 +
+          2 * g₁₂ (z_seq (idx k)) * (p_seq (ψ k)).2.1 * (p_seq (ψ k)).2.2 +
+          g₂₂ (z_seq (idx k)) * (p_seq (ψ k)).2.2 ^ 2) atTop
+        (𝓝 (F z₀ * p_star.1 ^ 2 + 2 * h₁ z₀ * p_star.1 * p_star.2.1 + 2 * h₂ z₀ * p_star.1 * p_star.2.2 +
+          g₁₁ z₀ * p_star.2.1 ^ 2 + 2 * g₁₂ z₀ * p_star.2.1 * p_star.2.2 + g₂₂ z₀ * p_star.2.2 ^ 2)) :=
+      (((((((hφ_lim hF_sm).mul (hc_lim.pow 2)).add
+        (((tendsto_const_nhds.mul (hφ_lim hh₁_sm)).mul hc_lim).mul hU2_lim)).add
+        (((tendsto_const_nhds.mul (hφ_lim hh₂_sm)).mul hc_lim).mul hU3_lim)).add
+        ((hφ_lim hg₁₁_sm).mul (hU2_lim.pow 2))).add
+        (((tendsto_const_nhds.mul (hφ_lim hg₁₂_sm)).mul hU2_lim).mul hU3_lim)).add
+        ((hφ_lim hg₂₂_sm).mul (hU3_lim.pow 2)))
+    have hzero_seq : (fun k =>
+        F (z_seq (idx k)) * (p_seq (ψ k)).1 ^ 2 +
+          2 * h₁ (z_seq (idx k)) * (p_seq (ψ k)).1 * (p_seq (ψ k)).2.1 +
+          2 * h₂ (z_seq (idx k)) * (p_seq (ψ k)).1 * (p_seq (ψ k)).2.2 +
+          g₁₁ (z_seq (idx k)) * (p_seq (ψ k)).2.1 ^ 2 +
+          2 * g₁₂ (z_seq (idx k)) * (p_seq (ψ k)).2.1 * (p_seq (ψ k)).2.2 +
+          g₂₂ (z_seq (idx k)) * (p_seq (ψ k)).2.2 ^ 2) = fun _ => (0 : ℝ) :=
+      funext fun k => (hp_spec (ψ k)).2.1
+    rw [hzero_seq] at hnull_tend
+    exact tendsto_nhds_unique hnull_tend tendsto_const_nhds
+  · intro hs2_zero hJ03
+    have hlin_zero : ∀ k : ℕ,
+        r_seq (idx k) * (F (z_seq (idx k)) * (p_seq (ψ k)).1 +
+          h₁ (z_seq (idx k)) * (p_seq (ψ k)).2.1 + h₂ (z_seq (idx k)) * (p_seq (ψ k)).2.2) +
+          Ω_gnc * (h₂ (z_seq (idx k)) * (p_seq (ψ k)).1 +
+            g₁₂ (z_seq (idx k)) * (p_seq (ψ k)).2.1 +
+            g₂₂ (z_seq (idx k)) * (p_seq (ψ k)).2.2) = 0 := by
+      intro k
+      let n := idx k
+      have hs_eq : s_seq n = ((s_seq n).1, 0) := Prod.ext rfl (hs2_zero n)
+      have hz_eq : z_seq n = ![0, r_seq n, (s_seq n).1, 0] := by
+        dsimp only [z_seq]; rw [hs2_zero n]
+      have hz_0 : (![0, r_seq n, (s_seq n).1, 0] : LegVec4) ∈ D_χ := by
+        rw [← hz_eq]; exact hz_mem n
+      have hT_vec : ∀ μ : Fin 4,
+          (∑ a : Fin 4,
+            TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg (z_seq n) μ a *
+              (![1, 0, 0, Ω_gnc] : LegVec4) a) =
+            (toLeg4 (stationaryVec4 (Ψ₀ (r_seq n) (χ (s_seq n))))) μ := by
+        intro μ
+        rw [hz_eq, hs_eq]
+        obtain ⟨hJ0, hJ3⟩ := hJ03 (r_seq n) (s_seq n).1 hz_0 μ
+        simp only [Fin.sum_univ_four, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val, mul_one, mul_zero, add_zero]
+        rw [hJ0, hJ3, toLeg4_apply]
+        simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
+        ring
+      have horth_k := (hp_spec (ψ k)).2.2.1 ![1, 0, 0, Ω_gnc] hT_vec
+      have hexp :
+          TruthMines.DegenerateErgoregionKillingExtension.bilinForm4
+            (boostedGncMat4 (r_seq n) (G (z_seq n)) (F (z_seq n)) (h₁ (z_seq n)) (h₂ (z_seq n))
+              (g₁₁ (z_seq n)) (g₁₂ (z_seq n)) (g₂₂ (z_seq n)))
+            ![1, 0, 0, Ω_gnc]
+            ![(p_seq (ψ k)).1, 0, r_seq n * (p_seq (ψ k)).2.1, r_seq n * (p_seq (ψ k)).2.2] =
+          r_seq n * (r_seq n * (F (z_seq n) * (p_seq (ψ k)).1 +
+            h₁ (z_seq n) * (p_seq (ψ k)).2.1 + h₂ (z_seq n) * (p_seq (ψ k)).2.2) +
+            Ω_gnc * (h₂ (z_seq n) * (p_seq (ψ k)).1 +
+              g₁₂ (z_seq n) * (p_seq (ψ k)).2.1 +
+              g₂₂ (z_seq n) * (p_seq (ψ k)).2.2)) := by
+        unfold TruthMines.DegenerateErgoregionKillingExtension.bilinForm4 boostedGncMat4
+        simp only [Fin.sum_univ_four, Fin.isValue, Matrix.of_apply,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+        ring
+      rw [hexp] at horth_k
+      have hr_ne : r_seq n ≠ 0 := by
+        intro h0
+        have hp := hr_ext n
+        rw [h0, mul_zero] at hp
+        exact lt_irrefl 0 hp
+      exact (mul_eq_zero.mp horth_k).resolve_left hr_ne
+    have hlin_tend : Tendsto (fun k =>
+        r_seq (idx k) * (F (z_seq (idx k)) * (p_seq (ψ k)).1 +
+          h₁ (z_seq (idx k)) * (p_seq (ψ k)).2.1 + h₂ (z_seq (idx k)) * (p_seq (ψ k)).2.2) +
+          Ω_gnc * (h₂ (z_seq (idx k)) * (p_seq (ψ k)).1 +
+            g₁₂ (z_seq (idx k)) * (p_seq (ψ k)).2.1 +
+            g₂₂ (z_seq (idx k)) * (p_seq (ψ k)).2.2)) atTop
+        (𝓝 (0 * (F z₀ * p_star.1 + h₁ z₀ * p_star.2.1 + h₂ z₀ * p_star.2.2) +
+          Ω_gnc * (h₂ z₀ * p_star.1 + g₁₂ z₀ * p_star.2.1 + g₂₂ z₀ * p_star.2.2))) :=
+      (hr_sub_lim.mul ((((hφ_lim hF_sm).mul hc_lim).add ((hφ_lim hh₁_sm).mul hU2_lim)).add
+        ((hφ_lim hh₂_sm).mul hU3_lim))).add
+        (tendsto_const_nhds.mul ((((hφ_lim hh₂_sm).mul hc_lim).add
+          ((hφ_lim hg₁₂_sm).mul hU2_lim)).add ((hφ_lim hg₂₂_sm).mul hU3_lim)))
+    rw [funext hlin_zero, zero_mul, zero_add] at hlin_tend
+    exact (tendsto_nhds_unique hlin_tend tendsto_const_nhds)
+  · have hc_tend := tendsto_boostedGncHessCubicCoeff_zero
+      hG0_pos.ne' hΔ0_pos.ne' hr_sub_lim
+      (hφ_lim hG_sm) (hpd_lim hG_sm 2) (hpd_lim hG_sm 3)
+      (hφ_lim hF_sm) (hpd_lim hF_sm 1) (hpd_lim hF_sm 2) (hpd_lim hF_sm 3)
+      (hφ_lim hh₁_sm) (hpd_lim hh₁_sm 1) (hpd_lim hh₁_sm 2) (hpd_lim hh₁_sm 3)
+      (hφ_lim hh₂_sm) (hpd_lim hh₂_sm 1) (hpd_lim hh₂_sm 2) (hpd_lim hh₂_sm 3)
+      (hφ_lim hg₁₁_sm) (hpd_lim hg₁₁_sm 1) (hpd_lim hg₁₁_sm 2) (hpd_lim hg₁₁_sm 3)
+      (hφ_lim hg₁₂_sm) (hpd_lim hg₁₂_sm 1) (hpd_lim hg₁₂_sm 2) (hpd_lim hg₁₂_sm 3)
+      (hφ_lim hg₂₂_sm) (hpd_lim hg₂₂_sm 1) (hpd_lim hg₂₂_sm 2) (hpd_lim hg₂₂_sm 3)
+      hc_lim hU2_lim hU3_lim
+    exact ge_of_tendsto' hc_tend fun k => (hp_spec (ψ k)).2.2.2
+
+/-- Meridian reduction via Killing isometries `stationaryFlow4 (-v)` and `ΦZ_gnc (-θ)`: any
+point `x ∈ boostedSubcollar4 U r_fn r₁` failing strict `T`-null convexity of `ε_ext * r_fn` shifts
+to a meridian point `Ψ₀ (r_fn x) (sphereChart2 y 0)` (`y ∈ Icc (-1) 1`) at the same radius `r_fn x`. -/
+lemma meridian_reduction_of_nonconvex_gnc_point
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    {U : Set Vec4} {Z_gnc : VecField4} {ΦZ_gnc : ℝ → Vec4 → Vec4}
+    {r_fn : Vec4 → ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3}
+    {r₀ r₁ ε_ext : ℝ}
+    (_hOpenU : IsOpen U) (hU_Ω : U ⊆ stationaryCylinder4 S.Ω₃)
+    (hr₁_le : r₁ ≤ r₀)
+    (hrf_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_fn U)
+    (hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (stationaryFlow4 s x) = r_fn x)
+    (hrf_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_fn (ΦZ_gnc θ x) = r_fn x)
+    (hS2_O : unitSphere2 ⊆ O_S2)
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_rf : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, r_fn (Ψ₀ r q) = r)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ_gnc θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    (hΨ₀_cov : ∀ x ∈ U, ∃ v : ℝ, ∃ q ∈ unitSphere2, stationaryFlow4 v (Ψ₀ (r_fn x) q) = x)
+    (hFlow₁ : IsEffectivePeriodicKillingFlow4 S.g stationaryVec4 stationaryFlow4 Z_gnc ΦZ_gnc
+      (boostedSubcollar4 U r_fn r₁) S.horizonCylinder)
+    {x : Vec4} (hx : x ∈ boostedSubcollar4 U r_fn r₁)
+    (hnot_x : ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z) x) :
+    ∃ y ∈ Icc (-1 : ℝ) 1,
+      ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z)
+        (Ψ₀ (r_fn x) (sphereChart2 y 0)) := by
+  let U₁ := boostedSubcollar4 U r_fn r₁
+  have hU₁_open : IsOpen U₁ := hFlow₁.isOpen_domain
+  have hU₁_Ω : U₁ ⊆ stationaryCylinder4 S.Ω₃ := fun _ hz => hU_Ω hz.1
+  have hf_sm : ContDiffOn ℝ 2 (fun z => ε_ext * r_fn z) U₁ :=
+    ((contDiffOn_const (c := ε_ext)).mul (hrf_sm.mono fun _ hz => hz.1)).of_le (by norm_num)
+  rcases hΨ₀_cov x hx.1 with ⟨v, q, hq_S2, hvq⟩
+  rcases sphereChart2_surj_on_unitSphere2 hq_S2 with ⟨y, hy_Icc, θ, _hθ, hq_eq⟩
+  let r := r_fn x
+  have hr1_abs : |r| < r₁ := hx.2
+  have hr0_m : r ∈ Ioo (-r₀) r₀ :=
+    ⟨by linarith [(abs_lt.mp hr1_abs).1, hr₁_le], by linarith [(abs_lt.mp hr1_abs).2, hr₁_le]⟩
+  have hq0_S2 : sphereChart2 y 0 ∈ unitSphere2 := sphereChart2_mem_unitSphere2 hy_Icc 0
+  let x₀ : Vec4 := Ψ₀ r (sphereChart2 y 0)
+  have hx₀_U₁ : x₀ ∈ U₁ := by
+    refine ⟨hΨ₀_U r hr0_m _ (hS2_O hq0_S2), ?_⟩
+    rw [hΨ₀_rf r hr0_m _ (hS2_O hq0_S2)]; exact hr1_abs
+  have hΦZ_x0 : ΦZ_gnc θ x₀ = Ψ₀ r q := by
+    dsimp only [x₀]
+    rw [hΨ₀_eq θ r hr0_m _ (hS2_O hq0_S2), rotZ3_sphereChart2, zero_add, hq_eq]
+  let x₁ : Vec4 := Ψ₀ r q
+  have hx₁_U₁ : x₁ ∈ U₁ := by dsimp only [x₁]; rw [← hΦZ_x0]; exact hFlow₁.flow_mapsTo θ hx₀_U₁
+  refine ⟨y, hy_Icc, fun hconv₀ => hnot_x ?_⟩
+  -- Step 1: transport `hconv₀` at `x₀` along `ΦZ_gnc θ` (`A := ΦZ_gnc (-θ)` at `x₁`) to `x₁`
+  have hΦZ_cd : ∀ α : ℝ, ContDiffOn ℝ 2 (ΦZ_gnc α) U₁ := fun α =>
+    (hFlow₁.smooth_flow_Z.comp (contDiffOn_const.prodMk contDiffOn_id)
+      fun _ hz => ⟨trivial, hz⟩).of_le (by norm_num)
+  have hAx₁ : ΦZ_gnc (-θ) x₁ = x₀ := by
+    dsimp only [x₁]
+    rw [← hΦZ_x0, ← hFlow₁.flow_add (-θ) θ x₀ hx₀_U₁, neg_add_cancel, hFlow₁.flow_zero x₀ hx₀_U₁]
+  have hconv₁ : IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z) x₁ :=
+    isStrictlyTNullConvexAt4_of_isometry_on S hU₁_open hU₁_Ω
+      (hFlow₁.flow_mapsTo (-θ)) (hΦZ_cd (-θ)) (hΦZ_cd θ)
+      (fun z hz => by
+        rw [← hFlow₁.flow_add θ (-θ) z hz, add_neg_cancel, hFlow₁.flow_zero z hz])
+      (fun z hz => hFlow₁.flow_isometry (-θ) z hz)
+      (fun s z hz => (hFlow₁.flows_commute s (-θ) z hz).symm)
+      hf_sm (fun z hz => by rw [hrf_ΦZ (-θ) z hz.1]) hx₁_U₁
+      (by rwa [hAx₁])
+  -- Step 2: transport `hconv₁` at `x₁` along `stationaryFlow4 v` (`A := stationaryFlow4 (-v)` at `x`) to `x`
+  have hsf_cd : ∀ α : ℝ, ContDiffOn ℝ 2 (stationaryFlow4 α) U₁ := fun α => by
+    unfold stationaryFlow4; exact contDiffOn_id.add contDiffOn_const
+  have hAx : stationaryFlow4 (-v) x = x₁ := by
+    dsimp only [x₁]
+    rw [← hvq]
+    unfold stationaryFlow4
+    rw [add_assoc, ← add_smul, add_neg_cancel, zero_smul, add_zero]
+  exact isStrictlyTNullConvexAt4_of_isometry_on S hU₁_open hU₁_Ω
+    (hFlow₁.stationary_invariant (-v)) (hsf_cd (-v)) (hsf_cd v)
+    (fun z _ => by
+      unfold stationaryFlow4
+      rw [add_assoc, ← add_smul, neg_add_cancel, zero_smul, add_zero])
+    (fun z hz => (stationaryFlow4_jacobian_and_pullback S (-v)).2 z (hU₁_Ω hz))
+    (fun s z _ => by
+      unfold stationaryFlow4
+      rw [add_assoc, add_assoc, ← add_smul, ← add_smul, add_comm s (-v)])
+    hf_sm (fun z hz => by rw [hrf_ΦT (-v) z hz.1]) hx
+    (by rwa [hAx])
+
+lemma vec3_eq_of_coords {u v : Vec3} (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2) : u = v := by
+  ext i; fin_cases i
+  · exact h0
+  · exact h1
+  · exact h2
+
+/-- Evaluates `fderiv ℝ χ s (1, 0)` and `fderiv ℝ χ s (0, 1)` for a differentiable chart
+`χ : ℝ × ℝ → Vec3` directly from 1D coordinate partial derivatives. -/
+lemma fderiv_prod2_vec3_of_partial_hasDerivAt
+    {χ : ℝ × ℝ → Vec3} {s : ℝ × ℝ} {v₁ v₂ : Vec3}
+    (hχ_d : DifferentiableAt ℝ χ s)
+    (hv₁0 : HasDerivAt (fun t : ℝ => χ (s.1 + t, s.2) 0) (v₁ 0) 0)
+    (hv₁1 : HasDerivAt (fun t : ℝ => χ (s.1 + t, s.2) 1) (v₁ 1) 0)
+    (hv₁2 : HasDerivAt (fun t : ℝ => χ (s.1 + t, s.2) 2) (v₁ 2) 0)
+    (hv₂0 : HasDerivAt (fun t : ℝ => χ (s.1, s.2 + t) 0) (v₂ 0) 0)
+    (hv₂1 : HasDerivAt (fun t : ℝ => χ (s.1, s.2 + t) 1) (v₂ 1) 0)
+    (hv₂2 : HasDerivAt (fun t : ℝ => χ (s.1, s.2 + t) 2) (v₂ 2) 0) :
+    fderiv ℝ χ s (1, 0) = v₁ ∧ fderiv ℝ χ s (0, 1) = v₂ := by
+  let γ₁ : ℝ → ℝ × ℝ := fun t => (s.1 + t, s.2)
+  have hγ₁ : HasDerivAt γ₁ (1, 0) 0 := by
+    have h1 := (((hasDerivAt_id' (0 : ℝ)).const_add s.1).hasFDerivAt.prodMk
+      (hasDerivAt_const (0 : ℝ) s.2).hasFDerivAt).hasDerivAt
+    simpa only [γ₁, ContinuousLinearMap.prod_apply, ContinuousLinearMap.toSpanSingleton_apply,
+      ContinuousLinearMap.smulRight_apply, one_smul] using h1
+  have h0_1 : γ₁ 0 = s := by dsimp only [γ₁]; rw [add_zero, Prod.mk.eta]
+  have hAt1 : HasFDerivAt χ (fderiv ℝ χ s) (γ₁ 0) := by rw [h0_1]; exact hχ_d.hasFDerivAt
+  have hc1 : ∀ i : Fin 3,
+      HasDerivAt (fun t : ℝ => χ (s.1 + t, s.2) i) ((fderiv ℝ χ s (1, 0)) i) 0 := fun i =>
+    (EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt 0
+      (hAt1.comp_hasDerivAt 0 hγ₁)
+  let γ₂ : ℝ → ℝ × ℝ := fun t => (s.1, s.2 + t)
+  have hγ₂ : HasDerivAt γ₂ (0, 1) 0 := by
+    have h1 := ((hasDerivAt_const (0 : ℝ) s.1).hasFDerivAt.prodMk
+      ((hasDerivAt_id' (0 : ℝ)).const_add s.2).hasFDerivAt).hasDerivAt
+    simpa only [γ₂, ContinuousLinearMap.prod_apply, ContinuousLinearMap.toSpanSingleton_apply,
+      ContinuousLinearMap.smulRight_apply, one_smul] using h1
+  have h0_2 : γ₂ 0 = s := by dsimp only [γ₂]; rw [add_zero, Prod.mk.eta]
+  have hAt2 : HasFDerivAt χ (fderiv ℝ χ s) (γ₂ 0) := by rw [h0_2]; exact hχ_d.hasFDerivAt
+  have hc2 : ∀ i : Fin 3,
+      HasDerivAt (fun t : ℝ => χ (s.1, s.2 + t) i) ((fderiv ℝ χ s (0, 1)) i) 0 := fun i =>
+    (EuclideanSpace.proj i : Vec3 →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt 0
+      (hAt2.comp_hasDerivAt 0 hγ₂)
+  exact ⟨vec3_eq_of_coords
+      ((hc1 0).deriv.symm.trans hv₁0.deriv)
+      ((hc1 1).deriv.symm.trans hv₁1.deriv)
+      ((hc1 2).deriv.symm.trans hv₁2.deriv),
+    vec3_eq_of_coords
+      ((hc2 0).deriv.symm.trans hv₂0.deriv)
+      ((hc2 1).deriv.symm.trans hv₂1.deriv)
+      ((hc2 2).deriv.symm.trans hv₂2.deriv)⟩
+
+/-- Directional derivative of `φ : LegVec4 → ℝ` along `t ↦ ![0, 0, t * a, t * b]` at `0`. -/
+lemma leg_hasDerivAt_plane23_at_origin
+    {φ : LegVec4 → ℝ} (hφ_d : DifferentiableAt ℝ φ ![0, 0, 0, 0]) (a b : ℝ) :
+    HasDerivAt (fun t : ℝ => φ ![0, 0, t * a, t * b])
+      (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 φ ![0, 0, 0, 0] +
+       b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 φ ![0, 0, 0, 0]) 0 := by
+  let z₀ : LegVec4 := ![0, 0, 0, 0]
+  let e₂ : LegVec4 := TruthMines.DegenerateErgoregionKillingExtension.basisVec4 2
+  let e₃ : LegVec4 := TruthMines.DegenerateErgoregionKillingExtension.basisVec4 3
+  let v : LegVec4 := a • e₂ + b • e₃
+  have hv_line : ∀ t : ℝ, (z₀ + t • v : LegVec4) = ![0, 0, t * a, t * b] := by
+    intro t; ext i; fin_cases i <;>
+      simp only [z₀, v, e₂, e₃, TruthMines.DegenerateErgoregionKillingExtension.basisVec4,
+        Pi.add_apply, Pi.smul_apply, smul_eq_mul, Fin.zero_eta, Fin.mk_one,
+        Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val, mul_one, mul_zero, add_zero, zero_add]
+  have hγ : HasDerivAt (fun t : ℝ => z₀ + t • v) v 0 := by
+    have h1 := ((hasDerivAt_id' (0 : ℝ)).smul_const v).const_add z₀
+    simpa only [one_smul] using h1
+  have h0 : z₀ + (0 : ℝ) • v = z₀ := by rw [zero_smul, add_zero]
+  have hAt : HasFDerivAt φ (fderiv ℝ φ z₀) (z₀ + (0 : ℝ) • v) := by
+    rw [h0]; exact hφ_d.hasFDerivAt
+  have hcomp := hAt.comp_hasDerivAt 0 hγ
+  have hfn : (φ ∘ fun t : ℝ => z₀ + t • v) = fun t : ℝ => φ ![0, 0, t * a, t * b] := by
+    ext t; dsimp only [Function.comp_apply]; rw [hv_line t]
+  rw [hfn] at hcomp
+  have hval : fderiv ℝ φ z₀ v =
+      a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 φ z₀ +
+      b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 φ z₀ := by
+    dsimp only [v]
+    rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+    rfl
+  rwa [hval] at hcomp
+
+lemma leg_pderiv4_two_at_origin
+    {φ : LegVec4 → ℝ} (hφ_d : DifferentiableAt ℝ φ ![0, 0, 0, 0]) {d : ℝ}
+    (hd : HasDerivAt (fun t : ℝ => φ ![0, 0, t, 0]) d 0) :
+    TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 φ ![0, 0, 0, 0] = d := by
+  have h1 := leg_hasDerivAt_plane23_at_origin hφ_d 1 0
+  simp only [mul_one, mul_zero, one_mul, zero_mul, add_zero] at h1
+  exact h1.deriv.symm.trans hd.deriv
+
+lemma leg_pderiv4_three_at_origin
+    {φ : LegVec4 → ℝ} (hφ_d : DifferentiableAt ℝ φ ![0, 0, 0, 0]) {d : ℝ}
+    (hd : HasDerivAt (fun t : ℝ => φ ![0, 0, 0, t]) d 0) :
+    TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 φ ![0, 0, 0, 0] = d := by
+  have h1 := leg_hasDerivAt_plane23_at_origin hφ_d 0 1
+  simp only [mul_one, mul_zero, one_mul, zero_mul, zero_add] at h1
+  exact h1.deriv.symm.trans hd.deriv
+
+/-- Pure rational identity collapsing `boostedGncHessCubicCoeff 0` to `-c_star ^ 2` at any belt
+horizon point where `h₁ = h₁_2 = h₁_3 = 0`, `g₁₂ = g₁₂_2 = g₁₂_3 = 0`, all `∂₃` derivatives vanish,
+`F₀ = h₂₀ ^ 2 / g₂₂₀ - G₀`, `F₂ = (2 * h₂₀ * h₂_2 * g₂₂₀ - h₂₀ ^ 2 * g₂₂_2) / g₂₂₀ ^ 2 - G₂`, and
+`U₃_star = -(h₂₀ / g₂₂₀) * c_star`. -/
+lemma boostedGncHessCubicCoeff_belt_eq_neg_sq
+    {G₀ G₂ F_r₀ h₁_r₀ h₂₀ h₂_r₀ h₂_2 g₁₁₀ g₁₁_r₀ g₁₁_2 g₁₂_r₀ g₂₂₀ g₂₂_r₀ g₂₂_2
+     c_star U₂_star : ℝ}
+    (hG₀ : G₀ ≠ 0) (hg₁₁ : g₁₁₀ ≠ 0) (hg₂₂ : g₂₂₀ ≠ 0) :
+    boostedGncHessCubicCoeff 0 G₀ G₂ 0
+      (h₂₀ ^ 2 / g₂₂₀ - G₀) F_r₀
+      ((2 * h₂₀ * h₂_2 * g₂₂₀ - h₂₀ ^ 2 * g₂₂_2) / g₂₂₀ ^ 2 - G₂) 0
+      0 h₁_r₀ 0 0 h₂₀ h₂_r₀ h₂_2 0
+      g₁₁₀ g₁₁_r₀ g₁₁_2 0 0 g₁₂_r₀ 0 0 g₂₂₀ g₂₂_r₀ g₂₂_2 0
+      c_star U₂_star (-(h₂₀ / g₂₂₀) * c_star) = -c_star ^ 2 := by
+  unfold boostedGncHessCubicCoeff
+  have hΔ : g₁₁₀ * g₂₂₀ - (0 : ℝ) ^ 2 ≠ 0 := by
+    rw [ne_eq, sq, mul_zero, sub_zero]; exact mul_ne_zero hg₁₁ hg₂₂
+  field_simp [hG₀, hg₁₁, hg₂₂, hΔ]
+  ring
+
+/-- Local belt chart domain `{s : ℝ × ℝ | y_star + s.1 ∈ Ioo (-1) 1}` around `y_star ∈ Ioo (-1) 1`. -/
+def beltChartDom2 (y_star : ℝ) : Set (ℝ × ℝ) :=
+  {s : ℝ × ℝ | y_star + s.1 ∈ Ioo (-1 : ℝ) 1}
+
+/-- Local belt chart `s ↦ sphereChart2 (y_star + s.1) s.2` on `unitSphere2`. -/
+def beltChartMap2 (y_star : ℝ) (s : ℝ × ℝ) : Vec3 :=
+  sphereChart2 (y_star + s.1) s.2
+
+/-- Smoothness, `unitSphere2` mapping, and partial derivatives of `beltChartMap2 y_star`. -/
+lemma beltChart_smooth_and_partials {y_star : ℝ} (hy_star : y_star ∈ Ioo (-1 : ℝ) 1) :
+    IsOpen (beltChartDom2 y_star) ∧
+    ((0 : ℝ), (0 : ℝ)) ∈ beltChartDom2 y_star ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) (beltChartMap2 y_star) (beltChartDom2 y_star) ∧
+    (∀ s ∈ beltChartDom2 y_star, beltChartMap2 y_star s ∈ unitSphere2) ∧
+    (∀ s ∈ beltChartDom2 y_star,
+      let y := y_star + s.1
+      let q := beltChartMap2 y_star s
+      fderiv ℝ (beltChartMap2 y_star) s (1, 0) =
+        mkVec3 (-y * q 0 / (1 - y ^ 2)) (-y * q 1 / (1 - y ^ 2)) 1 ∧
+      fderiv ℝ (beltChartMap2 y_star) s (0, 1) =
+        mkVec3 (-q 1) (q 0) 0) := by
+  have hOpen : IsOpen (beltChartDom2 y_star) :=
+    isOpen_Ioo.preimage (continuous_const.add continuous_fst)
+  have h0_mem : ((0 : ℝ), (0 : ℝ)) ∈ beltChartDom2 y_star := by
+    change y_star + 0 ∈ Ioo (-1 : ℝ) 1; rwa [add_zero]
+  have hS2 : ∀ s ∈ beltChartDom2 y_star, beltChartMap2 y_star s ∈ unitSphere2 :=
+    fun s hs => sphereChart2_mem_unitSphere2 ⟨hs.1.le, hs.2.le⟩ s.2
+  have hsm : ContDiffOn ℝ (⊤ : ℕ∞) (beltChartMap2 y_star) (beltChartDom2 y_star) := by
+    have hy_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun s : ℝ × ℝ => y_star + s.1) (beltChartDom2 y_star) :=
+      contDiffOn_const.add contDiff_fst.contDiffOn
+    have hrad_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun s : ℝ × ℝ => Real.sqrt (1 - (y_star + s.1) ^ 2))
+        (beltChartDom2 y_star) :=
+      (contDiffOn_const.sub (hy_sm.pow 2)).sqrt fun s hs => by
+        have hpos : 0 < 1 - (y_star + s.1) ^ 2 := by nlinarith only [hs.1, hs.2]
+        exact hpos.ne'
+    have hcos_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun s : ℝ × ℝ => Real.cos s.2) (beltChartDom2 y_star) :=
+      (Real.contDiff_cos.comp contDiff_snd).contDiffOn
+    have hsin_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun s : ℝ × ℝ => Real.sin s.2) (beltChartDom2 y_star) :=
+      (Real.contDiff_sin.comp contDiff_snd).contDiffOn
+    have hfn : beltChartMap2 y_star = fun s : ℝ × ℝ =>
+        (Real.sqrt (1 - (y_star + s.1) ^ 2) * Real.cos s.2) • basisVec3 0 +
+        (Real.sqrt (1 - (y_star + s.1) ^ 2) * Real.sin s.2) • basisVec3 1 +
+        (y_star + s.1) • basisVec3 2 := by
+      funext s
+      refine vec3_eq_of_coords ?_ ?_ ?_ <;>
+        simp only [beltChartMap2, sphereChart2, mkVec3_zero, mkVec3_one, mkVec3_two,
+          basisVec3, EuclideanSpace.single, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
+          smul_eq_mul, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+          mul_one, mul_zero, add_zero, zero_add]
+    rw [hfn]
+    exact ((((hrad_sm.mul hcos_sm).smul contDiffOn_const).add
+      ((hrad_sm.mul hsin_sm).smul contDiffOn_const)).add
+      (hy_sm.smul contDiffOn_const))
+  refine ⟨hOpen, h0_mem, hsm, hS2, fun s hs => ?_⟩
+  dsimp only
+  let y₀ := y_star + s.1
+  let φ₀ := s.2
+  have h1_pos : 0 < 1 - y₀ ^ 2 := by nlinarith only [hs.1, hs.2]
+  have hsq_pos : 0 < Real.sqrt (1 - y₀ ^ 2) := Real.sqrt_pos.mpr h1_pos
+  have hsq_sq : (Real.sqrt (1 - y₀ ^ 2)) ^ 2 = 1 - y₀ ^ 2 := Real.sq_sqrt h1_pos.le
+  have hχ_d : DifferentiableAt ℝ (beltChartMap2 y_star) s :=
+    ((hsm.contDiffAt (hOpen.mem_nhds hs)).of_le (by norm_num)).differentiableAt one_ne_zero
+  have hd_sqrt : HasDerivAt (fun t : ℝ => Real.sqrt (1 - (y₀ + t) ^ 2))
+      (-y₀ / Real.sqrt (1 - y₀ ^ 2)) 0 := by
+    have hpoly : HasDerivAt (fun t : ℝ => 1 - (y₀ + t) ^ 2) (-2 * y₀) 0 := by
+      have h1 := (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_sub
+        (((hasDerivAt_id' (0 : ℝ)).const_add y₀).fun_pow 2)
+      have hval : (0 : ℝ) - (2 : ℕ) * (y₀ + 0) ^ (2 - 1) * 1 = -2 * y₀ := by ring
+      rwa [hval] at h1
+    have h0_val : 1 - (y₀ + 0) ^ 2 = 1 - y₀ ^ 2 := by rw [add_zero]
+    have h1 := hpoly.sqrt (by rw [h0_val]; exact h1_pos.ne')
+    rw [h0_val] at h1
+    have hval : (-2 * y₀) / (2 * Real.sqrt (1 - y₀ ^ 2)) = -y₀ / Real.sqrt (1 - y₀ ^ 2) := by ring
+    rwa [hval] at h1
+  apply fderiv_prod2_vec3_of_partial_hasDerivAt hχ_d
+  · have hfn : (fun t : ℝ => beltChartMap2 y_star (s.1 + t, s.2) 0) =
+        fun t : ℝ => Real.sqrt (1 - (y₀ + t) ^ 2) * Real.cos φ₀ := by
+      ext t; dsimp only [beltChartMap2, sphereChart2, y₀, φ₀]
+      rw [mkVec3_zero, add_assoc]
+    rw [hfn, mkVec3_zero]
+    have hq0 : beltChartMap2 y_star s 0 = Real.sqrt (1 - y₀ ^ 2) * Real.cos φ₀ := by
+      dsimp only [beltChartMap2, sphereChart2]; rw [mkVec3_zero]
+    rw [hq0]
+    have h1 := hd_sqrt.mul_const (Real.cos φ₀)
+    have hval : (-y₀ / Real.sqrt (1 - y₀ ^ 2)) * Real.cos φ₀ =
+        -y₀ * (Real.sqrt (1 - y₀ ^ 2) * Real.cos φ₀) / (1 - y₀ ^ 2) := by
+      field_simp [hsq_pos.ne', h1_pos.ne']; rw [hsq_sq]
+    rwa [hval] at h1
+  · have hfn : (fun t : ℝ => beltChartMap2 y_star (s.1 + t, s.2) 1) =
+        fun t : ℝ => Real.sqrt (1 - (y₀ + t) ^ 2) * Real.sin φ₀ := by
+      ext t; dsimp only [beltChartMap2, sphereChart2, y₀, φ₀]
+      rw [mkVec3_one, add_assoc]
+    rw [hfn, mkVec3_one]
+    have hq1 : beltChartMap2 y_star s 1 = Real.sqrt (1 - y₀ ^ 2) * Real.sin φ₀ := by
+      dsimp only [beltChartMap2, sphereChart2]; rw [mkVec3_one]
+    rw [hq1]
+    have h1 := hd_sqrt.mul_const (Real.sin φ₀)
+    have hval : (-y₀ / Real.sqrt (1 - y₀ ^ 2)) * Real.sin φ₀ =
+        -y₀ * (Real.sqrt (1 - y₀ ^ 2) * Real.sin φ₀) / (1 - y₀ ^ 2) := by
+      field_simp [hsq_pos.ne', h1_pos.ne']; rw [hsq_sq]
+    rwa [hval] at h1
+  · have hfn : (fun t : ℝ => beltChartMap2 y_star (s.1 + t, s.2) 2) = fun t : ℝ => y₀ + t := by
+      ext t; dsimp only [beltChartMap2, sphereChart2, y₀]
+      rw [mkVec3_two, add_assoc]
+    rw [hfn, mkVec3_two]
+    exact (hasDerivAt_id' (0 : ℝ)).const_add y₀
+  · have hfn : (fun t : ℝ => beltChartMap2 y_star (s.1, s.2 + t) 0) =
+        fun t : ℝ => Real.sqrt (1 - y₀ ^ 2) * Real.cos (φ₀ + t) := by
+      ext t; dsimp only [beltChartMap2, sphereChart2, y₀, φ₀]; rw [mkVec3_zero]
+    rw [hfn, mkVec3_zero]
+    have hq1 : beltChartMap2 y_star s 1 = Real.sqrt (1 - y₀ ^ 2) * Real.sin φ₀ := by
+      dsimp only [beltChartMap2, sphereChart2]; rw [mkVec3_one]
+    rw [hq1]
+    have h1 := (((hasDerivAt_id' (0 : ℝ)).const_add φ₀).cos).const_mul (Real.sqrt (1 - y₀ ^ 2))
+    rw [add_zero, mul_one] at h1
+    have hval : Real.sqrt (1 - y₀ ^ 2) * -Real.sin φ₀ =
+        -(Real.sqrt (1 - y₀ ^ 2) * Real.sin φ₀) := by ring
+    rwa [hval] at h1
+  · have hfn : (fun t : ℝ => beltChartMap2 y_star (s.1, s.2 + t) 1) =
+        fun t : ℝ => Real.sqrt (1 - y₀ ^ 2) * Real.sin (φ₀ + t) := by
+      ext t; dsimp only [beltChartMap2, sphereChart2, y₀, φ₀]; rw [mkVec3_one]
+    rw [hfn, mkVec3_one]
+    have hq0 : beltChartMap2 y_star s 0 = Real.sqrt (1 - y₀ ^ 2) * Real.cos φ₀ := by
+      dsimp only [beltChartMap2, sphereChart2]; rw [mkVec3_zero]
+    rw [hq0]
+    have h1 := (((hasDerivAt_id' (0 : ℝ)).const_add φ₀).sin).const_mul (Real.sqrt (1 - y₀ ^ 2))
+    rwa [add_zero, mul_one] at h1
+  · have hfn : (fun t : ℝ => beltChartMap2 y_star (s.1, s.2 + t) 2) = fun _ : ℝ => y₀ := by
+      ext t; dsimp only [beltChartMap2, sphereChart2, y₀]; rw [mkVec3_two]
+    rw [hfn, mkVec3_two]
+    exact hasDerivAt_const (0 : ℝ) y₀
+
+/-- Differentiating `ΦZ_gnc θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q)` at `θ = 0` identifies
+`fderiv ℝ (Ψ₀ r) q (mkVec3 (-q 1) (q 0) 0) = Z_gnc (Ψ₀ r q)`. -/
+lemma psi0_fderiv_azimuth_eq_Z_gnc
+    {U : Set Vec4} {Z_gnc : VecField4} {ΦZ_gnc : ℝ → Vec4 → Vec4}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} {r₀ : ℝ}
+    (hOpen_O : IsOpen O_S2)
+    (hΦZ_gen : ∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ_gnc θ x σ) (Z_gnc x σ) 0)
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ_gnc θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    {r : ℝ} (hr : r ∈ Ioo (-r₀) r₀) {q : Vec3} (hq : q ∈ O_S2) :
+    fderiv ℝ (Ψ₀ r) q (mkVec3 (-q 1) (q 0) 0) = Z_gnc (Ψ₀ r q) := by
+  have hOpenP : IsOpen (Ioo (-r₀) r₀ ×ˢ O_S2) := isOpen_Ioo.prod hOpen_O
+  have hΨr_d : DifferentiableAt ℝ (Ψ₀ r) q :=
+    (((hΨ₀_sm.contDiffAt (hOpenP.mem_nhds ⟨hr, hq⟩)).of_le (by norm_num)).differentiableAt
+      one_ne_zero).comp q (hasFDerivAt_prodMk_right (𝕜 := ℝ) r q).differentiableAt
+  have hrot_d : HasDerivAt (fun θ : ℝ => rotZ3 θ q) (mkVec3 (-q 1) (q 0) 0) 0 := by
+    apply hasDerivAt_vec3_of_coords
+    intro i; fin_cases i
+    · simp only [rotZ3]
+      have h1 := ((Real.hasDerivAt_cos 0).mul_const (q 0)).fun_sub
+        ((Real.hasDerivAt_sin 0).mul_const (q 1))
+      have hval : -Real.sin 0 * q 0 - Real.cos 0 * q 1 = -q 1 := by
+        rw [Real.sin_zero, Real.cos_zero]; ring
+      rwa [hval] at h1
+    · simp only [rotZ3]
+      have h1 := ((Real.hasDerivAt_sin 0).mul_const (q 0)).fun_add
+        ((Real.hasDerivAt_cos 0).mul_const (q 1))
+      have hval : Real.cos 0 * q 0 + -Real.sin 0 * q 1 = q 0 := by
+        rw [Real.sin_zero, Real.cos_zero]; ring
+      rwa [hval] at h1
+    · simp only [rotZ3]
+      exact hasDerivAt_const 0 (q 2)
+  have hAt : HasFDerivAt (Ψ₀ r) (fderiv ℝ (Ψ₀ r) q) (rotZ3 0 q) := by
+    rw [rotZ3_zero]; exact hΨr_d.hasFDerivAt
+  have hcomp := hAt.comp_hasDerivAt (0 : ℝ) hrot_d
+  ext σ
+  have hc_σ := (EuclideanSpace.proj σ : Vec4 →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ) hcomp
+  have hfn : ((EuclideanSpace.proj σ : Vec4 →L[ℝ] ℝ) ∘ (Ψ₀ r) ∘ fun θ : ℝ => rotZ3 θ q) =
+      fun θ : ℝ => ΦZ_gnc θ (Ψ₀ r q) σ := by
+    ext θ; dsimp only [Function.comp_apply]
+    rw [← hΨ₀_eq θ r hr q hq]; rfl
+  rw [hfn] at hc_σ
+  exact hc_σ.deriv.symm.trans (hΦZ_gen (Ψ₀ r q) (hΨ₀_U r hr q hq) σ).deriv
+
+/-- Belt-chart (`y_star ∈ Ioo (-1) 1`) sequential contradiction against failure of strict
+`T`-null convexity of `ε_ext * r_fn` along meridian points `Ψ₀ (r_seq n) (sphereChart2 (y_seq n) 0)`. -/
+lemma gnc_strict_T_null_convex_contradiction_belt
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    {U : Set Vec4} {Z_gnc L₀ : VecField4} {ΦZ_gnc : ℝ → Vec4 → Vec4}
+    {r_fn Γ_DL : Vec4 → ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3}
+    {Ω_gnc a₀ r₀ r₁ C_collar ε_ext y_star : ℝ}
+    (hOpenU : IsOpen U) (hU_Ω : U ⊆ stationaryCylinder4 S.Ω₃)
+    (hΩ_ne : Ω_gnc ≠ 0) (ha₀ : 0 < a₀) (hr₀ : 0 < r₀) (hCcol : 0 < C_collar)
+    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ r₀)
+    (hε_cases : ε_ext = 1 ∨ ε_ext = -1)
+    (hZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Z_gnc U)
+    (hrf_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_fn U)
+    (hΓ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Γ_DL U)
+    (hboost_norm : ∀ x ∈ U, |Γ_DL x * gradNormSq4 S.g r_fn x - (r_fn x) ^ 2| ≤ C_collar * |r_fn x| ^ 3)
+    (hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (stationaryFlow4 s x) = r_fn x)
+    (hrf_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_fn (ΦZ_gnc θ x) = r_fn x)
+    (hΦZ_gen : ∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ_gnc θ x σ) (Z_gnc x σ) 0)
+    (hL₀_null : ∀ x ∈ U, quadForm4 (S.g x) (L₀ x) = 0)
+    (hK_null : ∀ x ∈ S.horizonCylinder, quadForm4 (S.g x) (stationaryVec4 x - Ω_gnc • Z_gnc x) = 0)
+    (hK_norm : ∀ x ∈ S.horizonCylinder, ∃ α : ℝ, α ≠ 0 ∧
+      ∀ ν : Fin 4, (∑ μ : Fin 4, S.g x μ ν * (stationaryVec4 x - Ω_gnc • Z_gnc x) μ) = α * pderiv4 ν r_fn x)
+    (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
+    (hrot_O : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_H : ∀ q ∈ O_S2, Ψ₀ 0 q ∈ S.horizonCylinder)
+    (hΨ₀_rf : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, r_fn (Ψ₀ r q) = r)
+    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ_gnc θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    (hKL₀ : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      bilinForm4 (S.g (Ψ₀ r q)) (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (L₀ (Ψ₀ r q)) = 1)
+    (hL₀_orth : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 →
+      bilinForm4 (S.g (Ψ₀ r q)) (L₀ (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u) = 0)
+    (hΓ_nhek : ∀ q ∈ unitSphere2, Γ_DL (Ψ₀ 0 q) = a₀ ^ 2 * (1 + (q 2) ^ 2))
+    (hNHEK : ∀ q ∈ unitSphere2, ∀ u w : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → @inner ℝ Vec3 _ q w = 0 →
+      bilinForm4 (S.g (Ψ₀ 0 q)) (fderiv ℝ (Ψ₀ 0) q u) (fderiv ℝ (Ψ₀ 0) q w) =
+        a₀ ^ 2 * (1 + (q 2) ^ 2) * @inner ℝ Vec3 _ u w +
+        a₀ ^ 2 * ((3 + (q 2) ^ 2) / (1 + (q 2) ^ 2)) *
+          (q 0 * u 1 - q 1 * u 0) * (q 0 * w 1 - q 1 * w 0))
+    (hMerid_deriv : ∀ q ∈ unitSphere2, ∀ u : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → q 0 * u 1 - q 1 * u 0 = 0 →
+      HasDerivAt
+        (fun r => bilinForm4 (S.g (Ψ₀ r q))
+          (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u))
+        0 0)
+    (hFlow₁ : IsEffectivePeriodicKillingFlow4 S.g stationaryVec4 stationaryFlow4 Z_gnc ΦZ_gnc
+      (boostedSubcollar4 U r_fn r₁) S.horizonCylinder)
+    (hDegH₁ : IsDegenerateKillingHorizon4 S.g (fun x => stationaryVec4 x - Ω_gnc • Z_gnc x)
+      (boostedSubcollar4 U r_fn r₁) S.horizonCylinder)
+    (hy_star : y_star ∈ Ioo (-1 : ℝ) 1)
+    {r_seq y_seq : ℕ → ℝ}
+    (hr_ext : ∀ n : ℕ, 0 < ε_ext * r_seq n)
+    (hr_lt : ∀ n : ℕ, |r_seq n| < r₁ / 9)
+    (hr_lim : Tendsto r_seq atTop (𝓝 0))
+    (hy_lim : Tendsto y_seq atTop (𝓝 y_star))
+    (hnot_seq : ∀ n : ℕ,
+      ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z)
+        (Ψ₀ (r_seq n) (sphereChart2 (y_seq n) 0))) :
+    False := by
+  let U₂ := beltChartDom2 y_star
+  let χ := beltChartMap2 y_star
+  obtain ⟨hU₂_open, h0_U₂, hχ_sm, hχ_S2, hχ_part⟩ := beltChart_smooth_and_partials hy_star
+  obtain ⟨G, F, h₁, h₂, g₁₁, g₁₂, g₂₂, hD_open, hΦ_sm, hcor_maps,
+      hG_sm, hF_sm, hh₁_sm, hh₂_sm, hg₁₁_sm, hg₁₂_sm, hg₂₂_sm,
+      hG_val, hpd_zeros, hJ_cols, hpb_all, hvals_v0, hh_d0, hF_horizon⟩ :=
+    corotChart_jacobian_and_pullback_boostedGnc S hOpenU hU_Ω ha₀ hr₀ hCcol hr₁_pos hr₁_le
+      hZ_sm hrf_sm hΓ_sm hboost_norm hrf_ΦT hrf_ΦZ hΦZ_gen hL₀_null hK_null hK_norm
+      hOpen_O hS2_O hrot_O hΨ₀_sm hΨ₀_U hΨ₀_H hΨ₀_rf hΨ₀_deriv hΨ₀_eq hKL₀ hL₀_orth hΓ_nhek
+      hFlow₁ hDegH₁ hU₂_open hχ_sm hχ_S2
+  let D_χ : Set LegVec4 := {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂}
+  let Φ_leg : LegVec4 → LegVec4 := toLeg4 ∘ corotChartMap4 Ψ₀ χ Ω_gnc
+  let z₀ : LegVec4 := ![0, 0, 0, 0]
+  have hz₀_D : z₀ ∈ D_χ := by
+    refine ⟨?_, h0_U₂⟩
+    change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos]
+  have hdiff_z0 : ∀ {φ : LegVec4 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) φ D_χ → DifferentiableAt ℝ φ z₀ :=
+    fun hφ => ((hφ.contDiffAt (hD_open.mem_nhds hz₀_D)).of_le (by norm_num)).differentiableAt one_ne_zero
+  have hχ_orth := unitSphere2_chart_orth hU₂_open (hχ_sm.of_le (by norm_num)) hχ_S2
+  -- Meridian values along `![0, 0, s₁, 0]` for `(s₁, 0) ∈ U₂`
+  have hmerid_vals : ∀ s₁ : ℝ, (s₁, (0 : ℝ)) ∈ U₂ →
+      let y := y_star + s₁
+      h₁ ![0, 0, s₁, 0] = 0 ∧
+      g₁₁ ![0, 0, s₁, 0] = a₀ ^ 2 * (1 + y ^ 2) / (1 - y ^ 2) ∧
+      g₁₂ ![0, 0, s₁, 0] = 0 ∧
+      g₂₂ ![0, 0, s₁, 0] = 4 * a₀ ^ 2 * (1 - y ^ 2) / (1 + y ^ 2) := by
+    intro s₁ hs₁ y
+    have hy_ioo : y ∈ Ioo (-1 : ℝ) 1 := hs₁
+    have h1y_pos : 0 < 1 - y ^ 2 := by nlinarith only [hy_ioo.1, hy_ioo.2]
+    have h1yp_pos : 0 < 1 + y ^ 2 := by positivity
+    let q := χ (s₁, 0)
+    have hq_S2 : q ∈ unitSphere2 := hχ_S2 (s₁, 0) hs₁
+    have hq0 : q 0 = Real.sqrt (1 - y ^ 2) := by
+      dsimp only [q, χ, beltChartMap2, sphereChart2]
+      rw [mkVec3_zero, Real.cos_zero, mul_one]
+    have hq1 : q 1 = 0 := by
+      dsimp only [q, χ, beltChartMap2, sphereChart2]
+      rw [mkVec3_one, Real.sin_zero, mul_zero]
+    have hq2 : q 2 = y := by
+      dsimp only [q, χ, beltChartMap2, sphereChart2]; rw [mkVec3_two]
+    have hq0_sq : (q 0) ^ 2 = 1 - y ^ 2 := by rw [hq0]; exact Real.sq_sqrt h1y_pos.le
+    obtain ⟨he1, he2⟩ := hχ_part (s₁, 0) hs₁
+    let e₁ := fderiv ℝ χ (s₁, 0) (1, 0)
+    let e₂ := fderiv ℝ χ (s₁, 0) (0, 1)
+    have he1_orth : @inner ℝ Vec3 _ q e₁ = 0 := hχ_orth (s₁, 0) hs₁ (1, 0)
+    have he2_orth : @inner ℝ Vec3 _ q e₂ = 0 := hχ_orth (s₁, 0) hs₁ (0, 1)
+    have he1_ang : q 0 * e₁ 1 - q 1 * e₁ 0 = 0 := by
+      change q 0 * (fderiv ℝ χ (s₁, 0) (1, 0)) 1 - q 1 * (fderiv ℝ χ (s₁, 0) (1, 0)) 0 = 0
+      rw [he1, mkVec3_one, mkVec3_zero, hq1]; ring
+    have he2_ang : q 0 * e₂ 1 - q 1 * e₂ 0 = 1 - y ^ 2 := by
+      change q 0 * (fderiv ℝ χ (s₁, 0) (0, 1)) 1 - q 1 * (fderiv ℝ χ (s₁, 0) (0, 1)) 0 = _
+      rw [he2, mkVec3_one, mkVec3_zero, hq1]
+      change q 0 * q 0 - 0 * -0 = 1 - y ^ 2
+      linarith only [hq0_sq]
+    have hh1_zero : h₁ ![0, 0, s₁, 0] = 0 :=
+      ((hh_d0 (s₁, 0) hs₁).1.deriv.symm.trans
+        (hMerid_deriv q hq_S2 e₁ he1_orth he1_ang).deriv)
+    have hz_s1 : (![0, 0, s₁, 0] : LegVec4) ∈ D_χ := by
+      refine ⟨?_, hs₁⟩
+      change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos]
+    obtain ⟨_, _, _, _, hg11_v, hg12_v, hg22_v⟩ := hvals_v0 0 s₁ 0 hz_s1
+    have he1_norm : @inner ℝ Vec3 _ e₁ e₁ = 1 / (1 - y ^ 2) := by
+      rw [PiLp.inner_apply]
+      simp only [Fin.sum_univ_three, RCLike.inner_apply, conj_trivial]
+      change e₁ 0 * e₁ 0 + e₁ 1 * e₁ 1 + e₁ 2 * e₁ 2 = _
+      dsimp only [e₁]; rw [he1, mkVec3_zero, mkVec3_one, mkVec3_two]
+      change (-y * q 0 / (1 - y ^ 2)) * (-y * q 0 / (1 - y ^ 2)) +
+        (-y * q 1 / (1 - y ^ 2)) * (-y * q 1 / (1 - y ^ 2)) + 1 * 1 = _
+      rw [hq1]; field_simp [h1y_pos.ne']; rw [hq0_sq]; ring
+    have he12_inn : @inner ℝ Vec3 _ e₁ e₂ = 0 := by
+      rw [PiLp.inner_apply]
+      simp only [Fin.sum_univ_three, RCLike.inner_apply, conj_trivial]
+      change e₂ 0 * e₁ 0 + e₂ 1 * e₁ 1 + e₂ 2 * e₁ 2 = 0
+      dsimp only [e₁, e₂]; rw [he1, he2, mkVec3_zero, mkVec3_one, mkVec3_two]
+      change -(q 1) * (-y * q 0 / (1 - y ^ 2)) + q 0 * (-y * q 1 / (1 - y ^ 2)) + 0 * 1 = 0
+      rw [hq1]; ring
+    have he2_norm : @inner ℝ Vec3 _ e₂ e₂ = 1 - y ^ 2 := by
+      rw [PiLp.inner_apply]
+      simp only [Fin.sum_univ_three, RCLike.inner_apply, conj_trivial]
+      change e₂ 0 * e₂ 0 + e₂ 1 * e₂ 1 + e₂ 2 * e₂ 2 = _
+      dsimp only [e₂]; rw [he2, mkVec3_zero, mkVec3_one, mkVec3_two]
+      change -(q 1) * -(q 1) + q 0 * q 0 + 0 * 0 = 1 - y ^ 2
+      rw [hq1]; linarith only [hq0_sq]
+    refine ⟨hh1_zero, ?_, ?_, ?_⟩
+    · rw [hg11_v]; unfold quadForm4
+      rw [hNHEK q hq_S2 e₁ e₁ he1_orth he1_orth, hq2, he1_norm, he1_ang]
+      field_simp [h1y_pos.ne', h1yp_pos.ne']; ring
+    · rw [hg12_v, hNHEK q hq_S2 e₁ e₂ he1_orth he2_orth, hq2, he12_inn, he1_ang]; ring
+    · rw [hg22_v]; unfold quadForm4
+      rw [hNHEK q hq_S2 e₂ e₂ he2_orth he2_orth, hq2, he2_norm, he2_ang]
+      field_simp [h1yp_pos.ne']; ring
+  -- `∂₃`-invariance of `G, F, h₁, h₂, g₁₁, g₁₂, g₂₂` at `z₀`
+  have hpd3_G : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 G z₀ = 0 := by
+    apply leg_pderiv4_three_at_origin (hdiff_z0 hG_sm)
+    have hconst : (fun t : ℝ => G ![0, 0, 0, t]) = fun _ : ℝ => a₀ ^ 2 * (1 + y_star ^ 2) := by
+      ext t
+      have hzt_D : (![0, 0, 0, t] : LegVec4) ∈ D_χ := by
+        refine ⟨?_, ?_⟩
+        · change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos]
+        · change y_star + 0 ∈ Ioo (-1 : ℝ) 1; rwa [add_zero]
+      rw [hG_val ![0, 0, 0, t] hzt_D]
+      change a₀ ^ 2 * (1 + (beltChartMap2 y_star (0, t) 2) ^ 2) = _
+      dsimp only [beltChartMap2, sphereChart2]; rw [mkVec3_two, add_zero]
+    rw [hconst]; exact hasDerivAt_const 0 _
+  have hmat_rot_inv : ∀ (r t : ℝ), |r| < r₁ / 9 →
+      boostedGncMat4 r (G ![0, r, 0, t]) (F ![0, r, 0, t]) (h₁ ![0, r, 0, t])
+        (h₂ ![0, r, 0, t]) (g₁₁ ![0, r, 0, t]) (g₁₂ ![0, r, 0, t]) (g₂₂ ![0, r, 0, t]) =
+      boostedGncMat4 r (G ![0, r, 0, 0]) (F ![0, r, 0, 0]) (h₁ ![0, r, 0, 0])
+        (h₂ ![0, r, 0, 0]) (g₁₁ ![0, r, 0, 0]) (g₁₂ ![0, r, 0, 0]) (g₂₂ ![0, r, 0, 0]) := by
+    intro r t hr_abs
+    let z_b : LegVec4 := ![0, r, 0, 0]
+    let z_t : LegVec4 := ![0, r, 0, t]
+    have hzb_D : z_b ∈ D_χ := ⟨hr_abs, h0_U₂⟩
+    have hzt_D : z_t ∈ D_χ := ⟨hr_abs, h0_U₂⟩
+    let shift3 : LegVec4 → LegVec4 :=
+      fun w => w + t • TruthMines.DegenerateErgoregionKillingExtension.basisVec4 3
+    have hshift_zb : shift3 z_b = z_t := by
+      ext i; fin_cases i <;>
+        simp only [shift3, z_b, z_t, TruthMines.DegenerateErgoregionKillingExtension.basisVec4,
+          Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+          Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+          mul_one, mul_zero, add_zero, zero_add]
+    have hshift_d : DifferentiableAt ℝ shift3 z_b :=
+      differentiableAt_id.add (differentiableAt_const _)
+    have hJ_shift : TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 shift3 z_b = 1 := by
+      ext m a
+      change fderiv ℝ (fun w : LegVec4 => w m +
+        (t • TruthMines.DegenerateErgoregionKillingExtension.basisVec4 3) m) z_b
+          (TruthMines.DegenerateErgoregionKillingExtension.basisVec4 a) = _
+      rw [fderiv_add_const]
+      change TruthMines.DegenerateErgoregionKillingExtension.pderiv4 a (fun w : LegVec4 => w m) z_b = _
+      rw [leg_pderiv4_coord a m z_b]
+      simp only [Matrix.one_apply, eq_comm]
+    let A_L : LegVec4 → LegVec4 := toLeg4 ∘ (ΦZ_gnc t) ∘ toLeg4.symm
+    have hzb_U1 : corotChartMap4 Ψ₀ χ Ω_gnc z_b ∈ boostedSubcollar4 U r_fn r₁ :=
+      (hcor_maps z_b hzb_D).1
+    have hAL_d : DifferentiableAt ℝ A_L (Φ_leg z_b) := by
+      have hV1_open : IsOpen (toLeg4 '' boostedSubcollar4 U r_fn r₁) :=
+        toLeg4.toHomeomorph.isOpenMap _ hFlow₁.isOpen_domain
+      have hpre : toLeg4.symm ⁻¹' boostedSubcollar4 U r_fn r₁ =
+          toLeg4 '' boostedSubcollar4 U r_fn r₁ := by
+        ext w
+        refine ⟨fun hw => ⟨toLeg4.symm w, hw, toLeg4.apply_symm_apply w⟩, ?_⟩
+        rintro ⟨y, hy, rfl⟩
+        show toLeg4.symm (toLeg4 y) ∈ boostedSubcollar4 U r_fn r₁
+        rwa [toLeg4.symm_apply_apply]
+      have hfl_sm : ContDiffOn ℝ (⊤ : ℕ∞) (ΦZ_gnc t) (boostedSubcollar4 U r_fn r₁) :=
+        hFlow₁.smooth_flow_Z.comp (contDiffOn_const.prodMk contDiffOn_id)
+          fun _ hy => ⟨trivial, hy⟩
+      have hAL_cd : ContDiffOn ℝ (⊤ : ℕ∞) A_L (toLeg4 '' boostedSubcollar4 U r_fn r₁) :=
+        toLeg4.contDiff.comp_contDiffOn (hfl_sm.comp toLeg4.symm.contDiff.contDiffOn
+          fun w hw => by rwa [← hpre] at hw)
+      exact ((hAL_cd.contDiffAt (hV1_open.mem_nhds ⟨_, hzb_U1, rfl⟩)).of_le
+        (by norm_num)).differentiableAt one_ne_zero
+    have hΦ_d_zb : DifferentiableAt ℝ Φ_leg z_b :=
+      ((hΦ_sm.contDiffAt (hD_open.mem_nhds hzb_D)).of_le (by norm_num)).differentiableAt one_ne_zero
+    have hΦ_d_zt : DifferentiableAt ℝ Φ_leg z_t :=
+      ((hΦ_sm.contDiffAt (hD_open.mem_nhds hzt_D)).of_le (by norm_num)).differentiableAt one_ne_zero
+    have hcomp_ev : Φ_leg ∘ shift3 =ᶠ[𝓝 z_b] A_L ∘ Φ_leg := by
+      filter_upwards [hD_open.mem_nhds hzb_D] with w hw
+      dsimp only [Φ_leg, A_L, Function.comp_apply]
+      rw [toLeg4.symm_apply_apply]
+      congr 1
+      have hc0 : (shift3 w) 0 = w 0 := by change w 0 + t * 0 = w 0; ring
+      have hc1 : (shift3 w) 1 = w 1 := by change w 1 + t * 0 = w 1; ring
+      have hc2 : (shift3 w) 2 = w 2 := by change w 2 + t * 0 = w 2; ring
+      have hc3 : (shift3 w) 3 = w 3 + t := by change w 3 + t * 1 = w 3 + t; ring
+      unfold corotChartMap4
+      rw [hc0, hc1, hc2, hc3]
+      dsimp only [χ, beltChartMap2]
+      rw [rotZ3_sphereChart2, rotZ3_sphereChart2]
+      have hang : w 3 + t + -Ω_gnc * w 0 = (w 3 + -Ω_gnc * w 0) + t := by ring
+      rw [hang, ← rotZ3_sphereChart2]
+      have hr0_w : w 1 ∈ Ioo (-r₀) r₀ :=
+        ⟨by linarith [(abs_lt.mp hw.1).1, hr₁_pos, hr₁_le],
+         by linarith [(abs_lt.mp hw.1).2, hr₁_pos, hr₁_le]⟩
+      let q_w := sphereChart2 (y_star + w 2) (w 3 + -Ω_gnc * w 0)
+      have hqw_O : q_w ∈ O_S2 :=
+        hS2_O (sphereChart2_mem_unitSphere2 ⟨hw.2.1.le, hw.2.2.le⟩ _)
+      rw [← hΨ₀_eq t (w 1) hr0_w q_w hqw_O]
+      have hx_U1 : Ψ₀ (w 1) q_w ∈ boostedSubcollar4 U r_fn r₁ := by
+        refine ⟨hΨ₀_U (w 1) hr0_w q_w hqw_O, ?_⟩
+        rw [hΨ₀_rf (w 1) hr0_w q_w hqw_O]
+        exact lt_trans hw.1 (by linarith only [hr₁_pos])
+      exact hFlow₁.flows_commute (w 0) t (Ψ₀ (w 1) q_w) hx_U1
+    have hJ_comp_eq :
+        TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 (Φ_leg ∘ shift3) z_b =
+          TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 (A_L ∘ Φ_leg) z_b := by
+      ext m a
+      change TruthMines.DegenerateErgoregionKillingExtension.pderiv4 a
+          (fun w => (Φ_leg ∘ shift3) w m) z_b =
+        TruthMines.DegenerateErgoregionKillingExtension.pderiv4 a
+          (fun w => (A_L ∘ Φ_leg) w m) z_b
+      unfold TruthMines.DegenerateErgoregionKillingExtension.pderiv4
+      have hev_m : (fun w => (Φ_leg ∘ shift3) w m) =ᶠ[𝓝 z_b] fun w => (A_L ∘ Φ_leg) w m :=
+        hcomp_ev.mono fun _ hw => congr_arg (fun u : LegVec4 => u m) hw
+      rw [hev_m.fderiv_eq]
+    have hpb_lhs :
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 (Φ_leg ∘ shift3)
+          (toLegMetric4 S.g) z_b =
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 Φ_leg (toLegMetric4 S.g) z_t := by
+      have h1 := leg_pullbackSym2_4_comp (g_L := toLegMetric4 S.g)
+        (by rwa [hshift_zb]) hshift_d
+      rw [h1]
+      unfold TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4
+      rw [hJ_shift, hshift_zb, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
+    have hpb_rhs :
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 (A_L ∘ Φ_leg)
+          (toLegMetric4 S.g) z_b =
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 Φ_leg (toLegMetric4 S.g) z_b := by
+      rw [leg_pullbackSym2_4_comp hAL_d hΦ_d_zb]
+      unfold TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4
+      have hiso : TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 A_L
+          (toLegMetric4 S.g) (Φ_leg z_b) = toLegMetric4 S.g (Φ_leg z_b) := by
+        dsimp only [Φ_leg, Function.comp_apply]
+        rw [leg_pullbackSym2_4_toLeg_conj, hFlow₁.flow_isometry t _ hzb_U1]
+        dsimp only [toLegMetric4]; rw [toLeg4.symm_apply_apply]
+      unfold TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 at hiso
+      rw [hiso]
+    have hpb_mid :
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 (Φ_leg ∘ shift3)
+          (toLegMetric4 S.g) z_b =
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 (A_L ∘ Φ_leg)
+          (toLegMetric4 S.g) z_b := by
+      unfold TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4
+      rw [hJ_comp_eq, hcomp_ev.eq_of_nhds]
+    have heq_pb :
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 Φ_leg (toLegMetric4 S.g) z_t =
+        TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 Φ_leg (toLegMetric4 S.g) z_b := by
+      rw [← hpb_lhs, hpb_mid, hpb_rhs]
+    have h1 := hpb_all z_t hzt_D
+    have h2 := hpb_all z_b hzb_D
+    dsimp only [z_t, z_b] at h1 h2 heq_pb
+    change TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 Φ_leg (toLegMetric4 S.g)
+        ![0, r, 0, t] =
+      boostedGncMat4 r (G ![0, r, 0, t]) (F ![0, r, 0, t]) (h₁ ![0, r, 0, t])
+        (h₂ ![0, r, 0, t]) (g₁₁ ![0, r, 0, t]) (g₁₂ ![0, r, 0, t]) (g₂₂ ![0, r, 0, t]) at h1
+    change TruthMines.DegenerateErgoregionKillingExtension.pullbackSym2_4 Φ_leg (toLegMetric4 S.g)
+        ![0, r, 0, 0] =
+      boostedGncMat4 r (G ![0, r, 0, 0]) (F ![0, r, 0, 0]) (h₁ ![0, r, 0, 0])
+        (h₂ ![0, r, 0, 0]) (g₁₁ ![0, r, 0, 0]) (g₁₂ ![0, r, 0, 0]) (g₂₂ ![0, r, 0, 0]) at h2
+    rw [← h1, ← h2, heq_pb]
+  have hconst_from_r : ∀ {φ : LegVec4 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) φ D_χ →
+      (∀ (r t : ℝ), |r| < r₁ / 9 → r ≠ 0 → φ ![0, r, 0, t] = φ ![0, r, 0, 0]) →
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 φ z₀ = 0 := by
+    intro φ hφ_sm hφ_r
+    apply leg_pderiv4_three_at_origin (hdiff_z0 hφ_sm)
+    have hconst : (fun t : ℝ => φ ![0, 0, 0, t]) = fun _ : ℝ => φ z₀ := by
+      ext t
+      let ρ_seq : ℕ → ℝ := fun m => (r₁ / 18) / ((m : ℝ) + 1)
+      have hρ_pos : ∀ m : ℕ, 0 < ρ_seq m := fun m => div_pos (by linarith only [hr₁_pos]) (by positivity)
+      have hρ_lt : ∀ m : ℕ, |ρ_seq m| < r₁ / 9 := fun m => by
+        rw [abs_of_pos (hρ_pos m)]
+        have hle : ρ_seq m ≤ r₁ / 18 :=
+          div_le_self (by linarith only [hr₁_pos]) (by linarith [Nat.cast_nonneg (α := ℝ) m])
+        linarith only [hle, hr₁_pos]
+      have hρ_lim : Tendsto ρ_seq atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop
+          (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_natCast_atTop_atTop)
+      have hzt_D : (![0, 0, 0, t] : LegVec4) ∈ D_χ := ⟨by
+        change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos], h0_U₂⟩
+      have hzl : ∀ s₂ : ℝ, (![0, 0, 0, s₂] : LegVec4) ∈ D_χ →
+          Tendsto (fun m => φ ![0, ρ_seq m, 0, s₂]) atTop (𝓝 (φ ![0, 0, 0, s₂])) := by
+        intro s₂ hs₂
+        have hc : Tendsto (fun m : ℕ => (![0, ρ_seq m, 0, s₂] : LegVec4)) atTop (𝓝 ![0, 0, 0, s₂]) := by
+          rw [tendsto_pi_nhds]; intro i; fin_cases i
+          · exact tendsto_const_nhds
+          · exact hρ_lim
+          · exact tendsto_const_nhds
+          · exact tendsto_const_nhds
+        exact (hφ_sm.continuousOn.continuousAt (hD_open.mem_nhds hs₂)).tendsto.comp hc
+      have h1 := hzl t hzt_D
+      have h2 := hzl 0 hz₀_D
+      have heq_seq : (fun m => φ ![0, ρ_seq m, 0, t]) = fun m => φ ![0, ρ_seq m, 0, 0] :=
+        funext fun m => hφ_r (ρ_seq m) t (hρ_lt m) (hρ_pos m).ne'
+      rw [heq_seq] at h1
+      exact tendsto_nhds_unique h1 h2
+    rw [hconst]; exact hasDerivAt_const 0 (φ z₀)
+  have hpd3_F : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 F z₀ = 0 :=
+    hconst_from_r hF_sm fun r t hr hne => by
+      have hm := congr_fun (congr_fun (hmat_rot_inv r t hr) 0) 0
+      dsimp only [boostedGncMat4, Matrix.of_apply, Matrix.cons_val_zero] at hm
+      exact mul_left_cancel₀ (pow_ne_zero 2 hne) hm
+  have hpd3_h1 : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₁ z₀ = 0 :=
+    hconst_from_r hh₁_sm fun r t hr hne => by
+      have hm := congr_fun (congr_fun (hmat_rot_inv r t hr) 0) 2
+      dsimp only [boostedGncMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val] at hm
+      exact mul_left_cancel₀ hne hm
+  have hpd3_h2 : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₂ z₀ = 0 :=
+    hconst_from_r hh₂_sm fun r t hr hne => by
+      have hm := congr_fun (congr_fun (hmat_rot_inv r t hr) 0) 3
+      dsimp only [boostedGncMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val] at hm
+      exact mul_left_cancel₀ hne hm
+  have hpd3_g11 : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₁ z₀ = 0 :=
+    hconst_from_r hg₁₁_sm fun r t hr _ => by
+      have hm := congr_fun (congr_fun (hmat_rot_inv r t hr) 2) 2
+      simpa only [boostedGncMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val] using hm
+  have hpd3_g12 : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₂ z₀ = 0 :=
+    hconst_from_r hg₁₂_sm fun r t hr _ => by
+      have hm := congr_fun (congr_fun (hmat_rot_inv r t hr) 2) 3
+      simpa only [boostedGncMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val] using hm
+  have hpd3_g22 : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₂₂ z₀ = 0 :=
+    hconst_from_r hg₂₂_sm fun r t hr _ => by
+      have hm := congr_fun (congr_fun (hmat_rot_inv r t hr) 3) 3
+      simpa only [boostedGncMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val] using hm
+  -- Values and `∂₂` derivatives at `z₀`
+  obtain ⟨hh1_0, hg11_0, hg12_0, hg22_0⟩ := hmerid_vals 0 h0_U₂
+  rw [add_zero] at hg11_0 hg22_0
+  have h1ys_pos : 0 < 1 - y_star ^ 2 := by nlinarith only [hy_star.1, hy_star.2]
+  have h1ysp_pos : 0 < 1 + y_star ^ 2 := by positivity
+  have hg11_pos : 0 < g₁₁ z₀ := by rw [hg11_0]; positivity
+  have hg22_pos : 0 < g₂₂ z₀ := by rw [hg22_0]; positivity
+  have hG0_pos : 0 < G z₀ := by rw [hG_val z₀ hz₀_D]; positivity
+  have hΔ0_pos : 0 < g₁₁ z₀ * g₂₂ z₀ - (g₁₂ z₀) ^ 2 := by
+    rw [hg12_0]; nlinarith [mul_pos hg11_pos hg22_pos]
+  let I_belt : Set ℝ := {t : ℝ | (t, (0 : ℝ)) ∈ U₂}
+  have hI_nhds : I_belt ∈ 𝓝 (0 : ℝ) :=
+    (hU₂_open.preimage (continuous_id.prodMk continuous_const)).mem_nhds h0_U₂
+  have hpd2_h1 : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₁ z₀ = 0 := by
+    apply leg_pderiv4_two_at_origin (hdiff_z0 hh₁_sm)
+    have hev : (fun t : ℝ => h₁ ![0, 0, t, 0]) =ᶠ[𝓝 (0 : ℝ)] fun _ => (0 : ℝ) := by
+      filter_upwards [hI_nhds] with t ht
+      exact (hmerid_vals t ht).1
+    exact (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev
+  have hpd2_g12 : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₂ z₀ = 0 := by
+    apply leg_pderiv4_two_at_origin (hdiff_z0 hg₁₂_sm)
+    have hev : (fun t : ℝ => g₁₂ ![0, 0, t, 0]) =ᶠ[𝓝 (0 : ℝ)] fun _ => (0 : ℝ) := by
+      filter_upwards [hI_nhds] with t ht
+      exact (hmerid_vals t ht).2.2.1
+    exact (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev
+  have hF_merid : ∀ t ∈ I_belt,
+      F ![0, 0, t, 0] = (h₂ ![0, 0, t, 0]) ^ 2 / g₂₂ ![0, 0, t, 0] - G ![0, 0, t, 0] := by
+    intro t ht
+    obtain ⟨ht_h1, ht_g11, ht_g12, ht_g22⟩ := hmerid_vals t ht
+    have hyt : y_star + t ∈ Ioo (-1 : ℝ) 1 := ht
+    have h1yt : 0 < 1 - (y_star + t) ^ 2 := by nlinarith only [hyt.1, hyt.2]
+    have hg11_t : 0 < g₁₁ ![0, 0, t, 0] := by rw [ht_g11]; positivity
+    have hg22_t : 0 < g₂₂ ![0, 0, t, 0] := by rw [ht_g22]; positivity
+    have hΔ_t : 0 < g₁₁ ![0, 0, t, 0] * g₂₂ ![0, 0, t, 0] - (g₁₂ ![0, 0, t, 0]) ^ 2 := by
+      rw [ht_g12]; nlinarith [mul_pos hg11_t hg22_t]
+    rw [hF_horizon (t, 0) ht hΔ_t, ht_h1, ht_g12]
+    field_simp [hg11_t.ne', hg22_t.ne']
+    ring
+  have hF0_eq : F z₀ = (h₂ z₀) ^ 2 / g₂₂ z₀ - G z₀ := hF_merid 0 h0_U₂
+  have hpd2_F :
+      TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 F z₀ =
+        (2 * h₂ z₀ * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀ * g₂₂ z₀ -
+          (h₂ z₀) ^ 2 * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₂₂ z₀) /
+          (g₂₂ z₀) ^ 2 -
+        TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 G z₀ := by
+    apply leg_pderiv4_two_at_origin (hdiff_z0 hF_sm)
+    have hdh2 : HasDerivAt (fun t : ℝ => h₂ ![0, 0, t, 0])
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀) 0 := by
+      have h1 := leg_hasDerivAt_plane23_at_origin (hdiff_z0 hh₂_sm) 1 0
+      simpa only [mul_one, mul_zero, one_mul, zero_mul, add_zero] using h1
+    have hdg22 : HasDerivAt (fun t : ℝ => g₂₂ ![0, 0, t, 0])
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₂₂ z₀) 0 := by
+      have h1 := leg_hasDerivAt_plane23_at_origin (hdiff_z0 hg₂₂_sm) 1 0
+      simpa only [mul_one, mul_zero, one_mul, zero_mul, add_zero] using h1
+    have hdG : HasDerivAt (fun t : ℝ => G ![0, 0, t, 0])
+        (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 G z₀) 0 := by
+      have h1 := leg_hasDerivAt_plane23_at_origin (hdiff_z0 hG_sm) 1 0
+      simpa only [mul_one, mul_zero, one_mul, zero_mul, add_zero] using h1
+    have hquot : HasDerivAt (fun t : ℝ => (h₂ ![0, 0, t, 0]) ^ 2 / g₂₂ ![0, 0, t, 0] - G ![0, 0, t, 0])
+        ((2 * h₂ z₀ * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀ * g₂₂ z₀ -
+          (h₂ z₀) ^ 2 * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₂₂ z₀) /
+          (g₂₂ z₀) ^ 2 -
+        TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 G z₀) 0 := by
+      have hsq := hdh2.pow 2
+      have hval_sq : (2 : ℕ) * (h₂ z₀) ^ (2 - 1) *
+          TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀ =
+          2 * h₂ z₀ * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀ := by ring
+      rw [hval_sq] at hsq
+      exact (hsq.div hdg22 hg22_pos.ne').sub hdG
+    have hev : (fun t : ℝ => F ![0, 0, t, 0]) =ᶠ[𝓝 (0 : ℝ)]
+        fun t : ℝ => (h₂ ![0, 0, t, 0]) ^ 2 / g₂₂ ![0, 0, t, 0] - G ![0, 0, t, 0] := by
+      filter_upwards [hI_nhds] with t ht
+      exact hF_merid t ht
+    exact hquot.congr_of_eventuallyEq hev
+  -- Extract shifted meridian sequence inside `U₂`
+  rcases Filter.eventually_atTop.mp (hy_lim.eventually (isOpen_Ioo.mem_nhds hy_star)) with
+    ⟨N_y, hNy⟩
+  let r_s : ℕ → ℝ := fun k => r_seq (k + N_y)
+  let s_s : ℕ → ℝ × ℝ := fun k => (y_seq (k + N_y) - y_star, 0)
+  have hrs_lim : Tendsto r_s atTop (𝓝 0) := hr_lim.comp (tendsto_add_atTop_nat N_y)
+  have hss_lim : Tendsto s_s atTop (𝓝 ((0 : ℝ), (0 : ℝ))) := by
+    have h1 : Tendsto (fun k => y_seq (k + N_y) - y_star) atTop (𝓝 (y_star - y_star)) :=
+      (hy_lim.comp (tendsto_add_atTop_nat N_y)).sub tendsto_const_nhds
+    rw [sub_self] at h1
+    exact h1.prodMk_nhds tendsto_const_nhds
+  have hzs_mem : ∀ k : ℕ, (![0, r_s k, (s_s k).1, (s_s k).2] : LegVec4) ∈ D_χ := by
+    intro k
+    refine ⟨hr_lt (k + N_y), ?_⟩
+    change y_star + (y_seq (k + N_y) - y_star) ∈ Ioo (-1 : ℝ) 1
+    rw [add_sub_cancel]
+    exact hNy (k + N_y) (Nat.le_add_left N_y k)
+  have hnot_s : ∀ k : ℕ,
+      ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z)
+        (Ψ₀ (r_s k) (χ (s_s k))) := by
+    intro k
+    have hχ_eq : χ (s_s k) = sphereChart2 (y_seq (k + N_y)) 0 := by
+      dsimp only [χ, beltChartMap2, s_s]; rw [add_sub_cancel]
+    rw [hχ_eq]
+    exact hnot_seq (k + N_y)
+  obtain ⟨c_star, U₂_star, U₃_star, hunit, hnull, hT_orth_imp, hcoeff_nn⟩ :=
+    corotChart_nonconvex_seq_limit_at_origin S hOpenU hU_Ω ha₀ hr₁_pos hrf_sm hrf_ΦT hε_cases h0_U₂
+      hD_open hΦ_sm hcor_maps hG_sm hF_sm hh₁_sm hh₂_sm hg₁₁_sm hg₁₂_sm hg₂₂_sm
+      hG_val hpd_zeros hpb_all hΔ0_pos
+      (fun k => hr_ext (k + N_y)) hrs_lim hss_lim hzs_mem hnot_s
+  have hJ03 : ∀ r s₁ : ℝ, (![0, r, s₁, 0] : LegVec4) ∈ D_χ → ∀ μ : Fin 4,
+      TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg ![0, r, s₁, 0] μ 0 =
+        (stationaryVec4 (Ψ₀ r (χ (s₁, 0))) - Ω_gnc • Z_gnc (Ψ₀ r (χ (s₁, 0)))) μ ∧
+      TruthMines.DegenerateErgoregionKillingExtension.jacobianMat4 Φ_leg ![0, r, s₁, 0] μ 3 =
+        Z_gnc (Ψ₀ r (χ (s₁, 0))) μ := by
+    intro r s₁ hz μ
+    obtain ⟨h0, _, _, h3⟩ := hJ_cols r s₁ 0 hz μ
+    refine ⟨h0, ?_⟩
+    rw [h3, (hχ_part (s₁, 0) hz.2).2]
+    have hr9 : r ∈ Ioo (-(r₁ / 9)) (r₁ / 9) := abs_lt.mp hz.1
+    have h9_r0 : r₁ / 9 ≤ r₀ := le_trans (div_le_self hr₁_pos.le (by norm_num)) hr₁_le
+    have hr0_m : r ∈ Ioo (-r₀) r₀ :=
+      ⟨by linarith only [hr9.1, h9_r0], by linarith only [hr9.2, h9_r0]⟩
+    rw [psi0_fderiv_azimuth_eq_Z_gnc hOpen_O hΦZ_gen hΨ₀_sm hΨ₀_U hΨ₀_eq hr0_m
+      (hS2_O (hχ_S2 (s₁, 0) hz.2))]
+  have horth0 := hT_orth_imp (fun _ => rfl) hJ03
+  have hlin0 : h₂ z₀ * c_star + g₂₂ z₀ * U₃_star = 0 := by
+    have h1 := (mul_eq_zero.mp horth0).resolve_left hΩ_ne
+    rw [hg12_0, zero_mul, add_zero] at h1
+    exact h1
+  have hU3_eq : U₃_star = -(h₂ z₀ / g₂₂ z₀) * c_star := by
+    have h1 : g₂₂ z₀ * U₃_star = -(h₂ z₀ * c_star) := by linarith only [hlin0]
+    calc U₃_star = (g₂₂ z₀ * U₃_star) / g₂₂ z₀ := by field_simp [hg22_pos.ne']
+      _ = -(h₂ z₀ * c_star) / g₂₂ z₀ := by rw [h1]
+      _ = -(h₂ z₀ / g₂₂ z₀) * c_star := by ring
+  have hc_ne : c_star ≠ 0 := by
+    intro hc0
+    have hU3_0 : U₃_star = 0 := by rw [hU3_eq, hc0, mul_zero]
+    rw [hc0, hU3_0] at hnull hunit
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+      zero_mul, add_zero, zero_add] at hnull hunit
+    have hU2_0 : U₂_star ^ 2 = 0 := (mul_eq_zero.mp hnull).resolve_left hg11_pos.ne'
+    linarith only [hunit, hU2_0]
+  rw [hpd3_G, hF0_eq, hpd2_F, hpd3_F, hh1_0, hpd2_h1, hpd3_h1, hpd3_h2,
+      hg12_0, hpd2_g12, hpd3_g12, hpd3_g11, hpd3_g22, hU3_eq,
+      boostedGncHessCubicCoeff_belt_eq_neg_sq hG0_pos.ne' hg11_pos.ne' hg22_pos.ne'] at hcoeff_nn
+  have hc_pos : 0 < c_star ^ 2 := sq_pos_of_ne_zero hc_ne
+  linarith only [hcoeff_nn, hc_pos]
+
+/-- Pure rational identity collapsing `boostedGncHessCubicCoeff 0` to `-c_star ^ 2` at either
+horizon pole where `h₁₀ = h₂₀ = 0`, `G₂ = G₃ = F₂ = F₃ = 0`, `F₀ = -G₀`, and
+`U₂_star ^ 2 * h₁_2 + U₂_star * U₃_star * (h₁_3 + h₂_2) + U₃_star ^ 2 * h₂_3 = 0`. -/
+lemma boostedGncHessCubicCoeff_pole_eq_neg_sq
+    {G₀ F_r₀ h₁_r₀ h₁_2 h₁_3 h₂_r₀ h₂_2 h₂_3
+     g₁₁₀ g₁₁_r₀ g₁₁_2 g₁₁_3 g₁₂₀ g₁₂_r₀ g₁₂_2 g₁₂_3 g₂₂₀ g₂₂_r₀ g₂₂_2 g₂₂_3
+     c_star U₂_star U₃_star : ℝ}
+    (hG₀ : G₀ ≠ 0) (_hΔ : g₁₁₀ * g₂₂₀ - g₁₂₀ ^ 2 ≠ 0)
+    (hquad : U₂_star ^ 2 * h₁_2 + U₂_star * U₃_star * (h₁_3 + h₂_2) + U₃_star ^ 2 * h₂_3 = 0) :
+    boostedGncHessCubicCoeff 0 G₀ 0 0 (-G₀) F_r₀ 0 0
+      0 h₁_r₀ h₁_2 h₁_3 0 h₂_r₀ h₂_2 h₂_3
+      g₁₁₀ g₁₁_r₀ g₁₁_2 g₁₁_3 g₁₂₀ g₁₂_r₀ g₁₂_2 g₁₂_3 g₂₂₀ g₂₂_r₀ g₂₂_2 g₂₂_3
+      c_star U₂_star U₃_star = -c_star ^ 2 := by
+  unfold boostedGncHessCubicCoeff
+  have hsum : 0 * U₂_star * c_star + 0 * U₃_star * c_star + U₂_star ^ 2 * h₁_2 +
+      U₂_star * U₃_star * (h₁_3 + h₂_2) + U₃_star ^ 2 * h₂_3 = 0 := by
+    linarith only [hquad]
+  rw [hsum]
+  field_simp [hG₀]
+  ring
+
+/-- Local pole chart domain `{s : ℝ × ℝ | s.1 ^ 2 + s.2 ^ 2 < 1 / 2}`. -/
+def poleChartDom2 : Set (ℝ × ℝ) :=
+  {s : ℝ × ℝ | s.1 ^ 2 + s.2 ^ 2 < 1 / 2}
+
+/-- Local pole chart `s ↦ mkVec3 s.1 s.2 (σ * √(1 - s.1² - s.2²))` (`σ ∈ {1, -1}`). -/
+def poleChartMap2 (σ : ℝ) (s : ℝ × ℝ) : Vec3 :=
+  mkVec3 s.1 s.2 (σ * Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2))
+
+/-- Smoothness, `unitSphere2` mapping, and partial derivatives of `poleChartMap2 σ`. -/
+lemma poleChart_smooth_and_partials {σ : ℝ} (hσ : σ = 1 ∨ σ = -1) :
+    IsOpen poleChartDom2 ∧
+    ((0 : ℝ), (0 : ℝ)) ∈ poleChartDom2 ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) (poleChartMap2 σ) poleChartDom2 ∧
+    (∀ s ∈ poleChartDom2, poleChartMap2 σ s ∈ unitSphere2) ∧
+    (∀ s ∈ poleChartDom2,
+      let z_s := Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2)
+      fderiv ℝ (poleChartMap2 σ) s (1, 0) = mkVec3 1 0 (-σ * s.1 / z_s) ∧
+      fderiv ℝ (poleChartMap2 σ) s (0, 1) = mkVec3 0 1 (-σ * s.2 / z_s)) := by
+  have hσ_sq : σ ^ 2 = 1 := by rcases hσ with rfl | rfl <;> norm_num
+  have hOpen : IsOpen poleChartDom2 :=
+    isOpen_lt ((continuous_fst.pow 2).add (continuous_snd.pow 2)) continuous_const
+  have h0_mem : ((0 : ℝ), (0 : ℝ)) ∈ poleChartDom2 := by
+    change (0 : ℝ) ^ 2 + (0 : ℝ) ^ 2 < 1 / 2; norm_num
+  have hS2 : ∀ s ∈ poleChartDom2, poleChartMap2 σ s ∈ unitSphere2 := by
+    intro s hs
+    have hrad : 0 ≤ 1 - s.1 ^ 2 - s.2 ^ 2 := by
+      change s.1 ^ 2 + s.2 ^ 2 < 1 / 2 at hs; linarith only [hs]
+    change ‖poleChartMap2 σ s‖ = 1
+    rw [EuclideanSpace.norm_eq]
+    simp only [Fin.sum_univ_three, poleChartMap2, mkVec3_zero, mkVec3_one, mkVec3_two,
+      Real.norm_eq_abs, sq_abs]
+    have hsq : (σ * Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2)) ^ 2 = 1 - s.1 ^ 2 - s.2 ^ 2 := by
+      rw [mul_pow, hσ_sq, one_mul, Real.sq_sqrt hrad]
+    rw [hsq]
+    have h1 : s.1 ^ 2 + s.2 ^ 2 + (1 - s.1 ^ 2 - s.2 ^ 2) = 1 := by ring
+    rw [h1, Real.sqrt_one]
+  have hsm : ContDiffOn ℝ (⊤ : ℕ∞) (poleChartMap2 σ) poleChartDom2 := by
+    have hrad_sm : ContDiffOn ℝ (⊤ : ℕ∞)
+        (fun s : ℝ × ℝ => Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2)) poleChartDom2 :=
+      ((contDiffOn_const.sub (contDiff_fst.contDiffOn.pow 2)).sub
+        (contDiff_snd.contDiffOn.pow 2)).sqrt fun s hs => by
+        change s.1 ^ 2 + s.2 ^ 2 < 1 / 2 at hs
+        have hpos : 0 < 1 - s.1 ^ 2 - s.2 ^ 2 := by linarith only [hs]
+        exact hpos.ne'
+    have hfn : poleChartMap2 σ = fun s : ℝ × ℝ =>
+        s.1 • basisVec3 0 + s.2 • basisVec3 1 +
+          (σ * Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2)) • basisVec3 2 := by
+      funext s
+      refine vec3_eq_of_coords ?_ ?_ ?_ <;>
+        simp only [poleChartMap2, mkVec3_zero, mkVec3_one, mkVec3_two,
+          basisVec3, EuclideanSpace.single, PiLp.add_apply, PiLp.smul_apply, PiLp.single_apply,
+          smul_eq_mul, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+          mul_one, mul_zero, add_zero, zero_add]
+    rw [hfn]
+    exact (((contDiff_fst.contDiffOn.smul contDiffOn_const).add
+      (contDiff_snd.contDiffOn.smul contDiffOn_const)).add
+      ((contDiffOn_const.mul hrad_sm).smul contDiffOn_const))
+  refine ⟨hOpen, h0_mem, hsm, hS2, fun s hs => ?_⟩
+  dsimp only
+  have hrad_pos : 0 < 1 - s.1 ^ 2 - s.2 ^ 2 := by
+    change s.1 ^ 2 + s.2 ^ 2 < 1 / 2 at hs; linarith only [hs]
+  have hχ_d : DifferentiableAt ℝ (poleChartMap2 σ) s :=
+    ((hsm.contDiffAt (hOpen.mem_nhds hs)).of_le (by norm_num)).differentiableAt one_ne_zero
+  apply fderiv_prod2_vec3_of_partial_hasDerivAt hχ_d
+  · simp only [poleChartMap2, mkVec3_zero]
+    exact (hasDerivAt_id' (0 : ℝ)).const_add s.1
+  · simp only [poleChartMap2, mkVec3_one]
+    exact hasDerivAt_const (0 : ℝ) s.2
+  · simp only [poleChartMap2, mkVec3_two]
+    have hpoly : HasDerivAt (fun t : ℝ => 1 - (s.1 + t) ^ 2 - s.2 ^ 2) (-2 * s.1) 0 := by
+      have h1 := ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_sub
+        (((hasDerivAt_id' (0 : ℝ)).const_add s.1).fun_pow 2)).fun_sub
+        (hasDerivAt_const (0 : ℝ) (s.2 ^ 2))
+      have hval : ((0 : ℝ) - (2 : ℕ) * (s.1 + 0) ^ (2 - 1) * 1) - 0 = -2 * s.1 := by ring
+      rwa [hval] at h1
+    have h0_val : 1 - (s.1 + 0) ^ 2 - s.2 ^ 2 = 1 - s.1 ^ 2 - s.2 ^ 2 := by rw [add_zero]
+    have hsq := (hpoly.sqrt (by rw [h0_val]; exact hrad_pos.ne')).const_mul σ
+    rw [h0_val] at hsq
+    have hval : σ * (-2 * s.1 / (2 * Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2))) =
+        -σ * s.1 / Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2) := by ring
+    rwa [hval] at hsq
+  · simp only [poleChartMap2, mkVec3_zero]
+    exact hasDerivAt_const (0 : ℝ) s.1
+  · simp only [poleChartMap2, mkVec3_one]
+    exact (hasDerivAt_id' (0 : ℝ)).const_add s.2
+  · simp only [poleChartMap2, mkVec3_two]
+    have hpoly : HasDerivAt (fun t : ℝ => 1 - s.1 ^ 2 - (s.2 + t) ^ 2) (-2 * s.2) 0 := by
+      have h1 := (hasDerivAt_const (0 : ℝ) (1 - s.1 ^ 2)).fun_sub
+        (((hasDerivAt_id' (0 : ℝ)).const_add s.2).fun_pow 2)
+      have hval : (0 : ℝ) - (2 : ℕ) * (s.2 + 0) ^ (2 - 1) * 1 = -2 * s.2 := by ring
+      rwa [hval] at h1
+    have h0_val : 1 - s.1 ^ 2 - (s.2 + 0) ^ 2 = 1 - s.1 ^ 2 - s.2 ^ 2 := by rw [add_zero]
+    have hsq := (hpoly.sqrt (by rw [h0_val]; exact hrad_pos.ne')).const_mul σ
+    rw [h0_val] at hsq
+    have hval : σ * (-2 * s.2 / (2 * Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2))) =
+        -σ * s.2 / Real.sqrt (1 - s.1 ^ 2 - s.2 ^ 2) := by ring
+    rwa [hval] at hsq
+
+/-- Pole-chart (`σ ∈ {1, -1}`) sequential contradiction against failure of strict `T`-null
+convexity of `ε_ext * r_fn` along meridian points `Ψ₀ (r_seq n) (sphereChart2 (y_seq n) 0)`
+converging to `y_seq n → σ`. -/
+lemma gnc_strict_T_null_convex_contradiction_pole
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    {U : Set Vec4} {Z_gnc L₀ : VecField4} {ΦZ_gnc : ℝ → Vec4 → Vec4}
+    {r_fn Γ_DL : Vec4 → ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3}
+    {Ω_gnc a₀ r₀ r₁ C_collar ε_ext σ : ℝ}
+    (hOpenU : IsOpen U) (hU_Ω : U ⊆ stationaryCylinder4 S.Ω₃)
+    (ha₀ : 0 < a₀) (hr₀ : 0 < r₀) (hCcol : 0 < C_collar)
+    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ r₀)
+    (hε_cases : ε_ext = 1 ∨ ε_ext = -1)
+    (hσ : σ = 1 ∨ σ = -1)
+    (hZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Z_gnc U)
+    (hrf_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_fn U)
+    (hΓ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Γ_DL U)
+    (hboost_norm : ∀ x ∈ U, |Γ_DL x * gradNormSq4 S.g r_fn x - (r_fn x) ^ 2| ≤ C_collar * |r_fn x| ^ 3)
+    (hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (stationaryFlow4 s x) = r_fn x)
+    (hrf_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_fn (ΦZ_gnc θ x) = r_fn x)
+    (hΦZ_gen : ∀ x ∈ U, ∀ σ_i : Fin 4, HasDerivAt (fun θ => ΦZ_gnc θ x σ_i) (Z_gnc x σ_i) 0)
+    (hL₀_null : ∀ x ∈ U, quadForm4 (S.g x) (L₀ x) = 0)
+    (hK_null : ∀ x ∈ S.horizonCylinder, quadForm4 (S.g x) (stationaryVec4 x - Ω_gnc • Z_gnc x) = 0)
+    (hK_norm : ∀ x ∈ S.horizonCylinder, ∃ α : ℝ, α ≠ 0 ∧
+      ∀ ν : Fin 4, (∑ μ : Fin 4, S.g x μ ν * (stationaryVec4 x - Ω_gnc • Z_gnc x) μ) = α * pderiv4 ν r_fn x)
+    (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
+    (hrot_O : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_H : ∀ q ∈ O_S2, Ψ₀ 0 q ∈ S.horizonCylinder)
+    (hΨ₀_rf : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, r_fn (Ψ₀ r q) = r)
+    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ_gnc θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    (hKL₀ : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      bilinForm4 (S.g (Ψ₀ r q)) (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (L₀ (Ψ₀ r q)) = 1)
+    (hL₀_orth : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 →
+      bilinForm4 (S.g (Ψ₀ r q)) (L₀ (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u) = 0)
+    (hΓ_nhek : ∀ q ∈ unitSphere2, Γ_DL (Ψ₀ 0 q) = a₀ ^ 2 * (1 + (q 2) ^ 2))
+    (hNHEK : ∀ q ∈ unitSphere2, ∀ u w : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → @inner ℝ Vec3 _ q w = 0 →
+      bilinForm4 (S.g (Ψ₀ 0 q)) (fderiv ℝ (Ψ₀ 0) q u) (fderiv ℝ (Ψ₀ 0) q w) =
+        a₀ ^ 2 * (1 + (q 2) ^ 2) * @inner ℝ Vec3 _ u w +
+        a₀ ^ 2 * ((3 + (q 2) ^ 2) / (1 + (q 2) ^ 2)) *
+          (q 0 * u 1 - q 1 * u 0) * (q 0 * w 1 - q 1 * w 0))
+    (hMerid_deriv : ∀ q ∈ unitSphere2, ∀ u : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → q 0 * u 1 - q 1 * u 0 = 0 →
+      HasDerivAt
+        (fun r => bilinForm4 (S.g (Ψ₀ r q))
+          (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u))
+        0 0)
+    (hFlow₁ : IsEffectivePeriodicKillingFlow4 S.g stationaryVec4 stationaryFlow4 Z_gnc ΦZ_gnc
+      (boostedSubcollar4 U r_fn r₁) S.horizonCylinder)
+    (hDegH₁ : IsDegenerateKillingHorizon4 S.g (fun x => stationaryVec4 x - Ω_gnc • Z_gnc x)
+      (boostedSubcollar4 U r_fn r₁) S.horizonCylinder)
+    {r_seq y_seq : ℕ → ℝ}
+    (hy_Icc : ∀ n : ℕ, y_seq n ∈ Icc (-1 : ℝ) 1)
+    (hr_ext : ∀ n : ℕ, 0 < ε_ext * r_seq n)
+    (hr_lt : ∀ n : ℕ, |r_seq n| < r₁ / 9)
+    (hr_lim : Tendsto r_seq atTop (𝓝 0))
+    (hy_lim : Tendsto y_seq atTop (𝓝 σ))
+    (hnot_seq : ∀ n : ℕ,
+      ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z)
+        (Ψ₀ (r_seq n) (sphereChart2 (y_seq n) 0))) :
+    False := by
+  have hσ_sq : σ ^ 2 = 1 := by rcases hσ with rfl | rfl <;> norm_num
+  let U₂ := poleChartDom2
+  let χ := poleChartMap2 σ
+  obtain ⟨hU₂_open, h0_U₂, hχ_sm, hχ_S2, hχ_part⟩ := poleChart_smooth_and_partials hσ
+  obtain ⟨G, F, h₁, h₂, g₁₁, g₁₂, g₂₂, hD_open, hΦ_sm, hcor_maps,
+      hG_sm, hF_sm, hh₁_sm, hh₂_sm, hg₁₁_sm, hg₁₂_sm, hg₂₂_sm,
+      hG_val, hpd_zeros, _hJ_cols, hpb_all, hvals_v0, hh_d0, hF_horizon⟩ :=
+    corotChart_jacobian_and_pullback_boostedGnc S hOpenU hU_Ω ha₀ hr₀ hCcol hr₁_pos hr₁_le
+      hZ_sm hrf_sm hΓ_sm hboost_norm hrf_ΦT hrf_ΦZ hΦZ_gen hL₀_null hK_null hK_norm
+      hOpen_O hS2_O hrot_O hΨ₀_sm hΨ₀_U hΨ₀_H hΨ₀_rf hΨ₀_deriv hΨ₀_eq hKL₀ hL₀_orth hΓ_nhek
+      hFlow₁ hDegH₁ hU₂_open hχ_sm hχ_S2
+  let D_χ : Set LegVec4 := {z : LegVec4 | |z 1| < r₁ / 9 ∧ (z 2, z 3) ∈ U₂}
+  let z₀ : LegVec4 := ![0, 0, 0, 0]
+  have hz₀_D : z₀ ∈ D_χ := by
+    refine ⟨?_, h0_U₂⟩
+    change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos]
+  have hdiff_z0 : ∀ {φ : LegVec4 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) φ D_χ → DifferentiableAt ℝ φ z₀ :=
+    fun hφ => ((hφ.contDiffAt (hD_open.mem_nhds hz₀_D)).of_le (by norm_num)).differentiableAt one_ne_zero
+  have hχ_orth := unitSphere2_chart_orth hU₂_open (hχ_sm.of_le (by norm_num)) hχ_S2
+  -- 1. Radial meridian identity `s.1 * h₁(0, s) + s.2 * h₂(0, s) = 0` across `U₂`
+  have hrad_h : ∀ s ∈ U₂, s.1 * h₁ ![0, 0, s.1, s.2] + s.2 * h₂ ![0, 0, s.1, s.2] = 0 := by
+    intro s hs
+    let q := χ s
+    let e₁ := fderiv ℝ χ s (1, 0)
+    let e₂ := fderiv ℝ χ s (0, 1)
+    let u_rad : Vec3 := s.1 • e₁ + s.2 • e₂
+    have hu_orth : @inner ℝ Vec3 _ q u_rad = 0 := by
+      dsimp only [u_rad]
+      rw [inner_add_right, inner_smul_right, inner_smul_right,
+          hχ_orth s hs (1, 0), hχ_orth s hs (0, 1), mul_zero, mul_zero, add_zero]
+    obtain ⟨he1, he2⟩ := hχ_part s hs
+    have hu_ang : q 0 * u_rad 1 - q 1 * u_rad 0 = 0 := by
+      dsimp only [q, χ, poleChartMap2, u_rad, e₁, e₂]
+      rw [he1, he2]
+      simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, mkVec3_zero, mkVec3_one]
+      ring
+    have hd_zero := hMerid_deriv q (hχ_S2 s hs) u_rad hu_orth hu_ang
+    obtain ⟨hd1, hd2⟩ := hh_d0 s hs
+    have hd_comb := (hd1.const_mul s.1).add (hd2.const_mul s.2)
+    have hlin_bil : ∀ r : ℝ,
+        s.1 * bilinForm4 (S.g (Ψ₀ r q))
+          (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q e₁) +
+        s.2 * bilinForm4 (S.g (Ψ₀ r q))
+          (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q e₂) =
+        bilinForm4 (S.g (Ψ₀ r q))
+          (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u_rad) := by
+      intro r
+      dsimp only [u_rad]
+      rw [map_add, map_smul, map_smul]
+      unfold bilinForm4
+      simp only [Fin.sum_univ_four, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      ring
+    have hd_comb' : HasDerivAt
+        (fun r => bilinForm4 (S.g (Ψ₀ r q))
+          (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u_rad))
+        (s.1 * h₁ ![0, 0, s.1, s.2] + s.2 * h₂ ![0, 0, s.1, s.2]) 0 := by
+      have hfn_comb :
+          ((fun y => s.1 * bilinForm4 (S.g (Ψ₀ y (poleChartMap2 σ s)))
+              (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ y (poleChartMap2 σ s)))
+              ((fderiv ℝ (Ψ₀ y) (poleChartMap2 σ s)) ((fderiv ℝ (poleChartMap2 σ) s) (1, 0)))) +
+           (fun y => s.2 * bilinForm4 (S.g (Ψ₀ y (poleChartMap2 σ s)))
+              (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ y (poleChartMap2 σ s)))
+              ((fderiv ℝ (Ψ₀ y) (poleChartMap2 σ s)) ((fderiv ℝ (poleChartMap2 σ) s) (0, 1))))) =
+          (fun r => bilinForm4 (S.g (Ψ₀ r q))
+            (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u_rad)) := by
+        funext r; exact hlin_bil r
+      exact hfn_comb ▸ hd_comb
+    exact hd_comb'.deriv.symm.trans hd_zero.deriv
+  -- Deduce `h₁ z₀ = 0`, `h₂ z₀ = 0`, and `a² h₁_2 + a b (h₁_3 + h₂_2) + b² h₂_3 = 0`
+  have hh1_0 : h₁ z₀ = 0 := by
+    let τ : ℕ → ℝ := fun m => (1 : ℝ) / ((m : ℝ) + 3)
+    have hτ_pos : ∀ m : ℕ, 0 < τ m := fun m => div_pos one_pos (by positivity)
+    have hτ_lt : ∀ m : ℕ, (τ m) ^ 2 + (0 : ℝ) ^ 2 < 1 / 2 := fun m => by
+      have hle : τ m ≤ 1 / 3 := by
+        dsimp only [τ]
+        exact one_div_le_one_div_of_le (by norm_num) (by linarith [Nat.cast_nonneg (α := ℝ) m])
+      nlinarith [hτ_pos m, hle]
+    have hτ_lim : Tendsto τ atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop
+        (tendsto_atTop_add_const_right atTop (3 : ℝ) tendsto_natCast_atTop_atTop)
+    have hz_τ : Tendsto (fun m => (![0, 0, τ m, 0] : LegVec4)) atTop (𝓝 z₀) := by
+      rw [tendsto_pi_nhds]; intro i; fin_cases i
+      · exact tendsto_const_nhds
+      · exact tendsto_const_nhds
+      · exact hτ_lim
+      · exact tendsto_const_nhds
+    have hlim1 : Tendsto (fun m => h₁ ![0, 0, τ m, 0]) atTop (𝓝 (h₁ z₀)) :=
+      (hh₁_sm.continuousOn.continuousAt (hD_open.mem_nhds hz₀_D)).tendsto.comp hz_τ
+    have hzero_m : (fun m => h₁ ![0, 0, τ m, 0]) = fun _ => (0 : ℝ) := by
+      ext m
+      have h := hrad_h (τ m, 0) (hτ_lt m)
+      dsimp only at h
+      rw [zero_mul, add_zero] at h
+      exact (mul_eq_zero.mp h).resolve_left (hτ_pos m).ne'
+    rw [hzero_m] at hlim1
+    exact tendsto_nhds_unique hlim1 tendsto_const_nhds
+  have hh2_0 : h₂ z₀ = 0 := by
+    let τ : ℕ → ℝ := fun m => (1 : ℝ) / ((m : ℝ) + 3)
+    have hτ_pos : ∀ m : ℕ, 0 < τ m := fun m => div_pos one_pos (by positivity)
+    have hτ_lt : ∀ m : ℕ, (0 : ℝ) ^ 2 + (τ m) ^ 2 < 1 / 2 := fun m => by
+      have hle : τ m ≤ 1 / 3 := by
+        dsimp only [τ]
+        exact one_div_le_one_div_of_le (by norm_num) (by linarith [Nat.cast_nonneg (α := ℝ) m])
+      nlinarith [hτ_pos m, hle]
+    have hτ_lim : Tendsto τ atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop
+        (tendsto_atTop_add_const_right atTop (3 : ℝ) tendsto_natCast_atTop_atTop)
+    have hz_τ : Tendsto (fun m => (![0, 0, 0, τ m] : LegVec4)) atTop (𝓝 z₀) := by
+      rw [tendsto_pi_nhds]; intro i; fin_cases i
+      · exact tendsto_const_nhds
+      · exact tendsto_const_nhds
+      · exact tendsto_const_nhds
+      · exact hτ_lim
+    have hlim2 : Tendsto (fun m => h₂ ![0, 0, 0, τ m]) atTop (𝓝 (h₂ z₀)) :=
+      (hh₂_sm.continuousOn.continuousAt (hD_open.mem_nhds hz₀_D)).tendsto.comp hz_τ
+    have hzero_m : (fun m => h₂ ![0, 0, 0, τ m]) = fun _ => (0 : ℝ) := by
+      ext m
+      have h := hrad_h (0, τ m) (hτ_lt m)
+      dsimp only at h
+      rw [zero_mul, zero_add] at h
+      exact (mul_eq_zero.mp h).resolve_left (hτ_pos m).ne'
+    rw [hzero_m] at hlim2
+    exact tendsto_nhds_unique hlim2 tendsto_const_nhds
+  have hh_quad : ∀ a b : ℝ,
+      a ^ 2 * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₁ z₀ +
+      a * b * (TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₁ z₀ +
+        TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀) +
+      b ^ 2 * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₂ z₀ = 0 := by
+    intro a b
+    let ψ_ab : ℝ → ℝ := fun t => a * h₁ ![0, 0, t * a, t * b] + b * h₂ ![0, 0, t * a, t * b]
+    have hd_ψ : HasDerivAt ψ_ab
+        (a * (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₁ z₀ +
+          b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₁ z₀) +
+         b * (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀ +
+          b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₂ z₀)) 0 :=
+      ((leg_hasDerivAt_plane23_at_origin (hdiff_z0 hh₁_sm) a b).const_mul a).add
+        ((leg_hasDerivAt_plane23_at_origin (hdiff_z0 hh₂_sm) a b).const_mul b)
+    have hnhds_ab : {t : ℝ | (t * a, t * b) ∈ U₂} ∈ 𝓝 (0 : ℝ) := by
+      have hc : Continuous (fun t : ℝ => (t * a, t * b)) :=
+        (continuous_id.mul continuous_const).prodMk (continuous_id.mul continuous_const)
+      refine (hU₂_open.preimage hc).mem_nhds ?_
+      change (0 * a, 0 * b) ∈ U₂
+      rw [zero_mul, zero_mul]
+      exact h0_U₂
+    have hev0 : ψ_ab =ᶠ[𝓝 (0 : ℝ)] fun _ => (0 : ℝ) := by
+      filter_upwards [hnhds_ab] with t ht
+      by_cases ht0 : t = 0
+      · dsimp only [ψ_ab]; rw [ht0, zero_mul, zero_mul]
+        change a * h₁ z₀ + b * h₂ z₀ = 0
+        rw [hh1_0, hh2_0, mul_zero, mul_zero, add_zero]
+      · have hmul : t * ψ_ab t = 0 := by
+          have h1 := hrad_h (t * a, t * b) ht
+          dsimp only [ψ_ab] at h1 ⊢
+          linarith only [h1]
+        exact (mul_eq_zero.mp hmul).resolve_left ht0
+    have hd0 := hd_ψ.deriv.symm.trans ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev0).deriv
+    linarith only [hd0]
+  -- 2. Values of `G`, `g₁₁`, `g₁₂`, `g₂₂`, `F` and derivatives of `G`, `F` at `z₀`
+  have hG0_val : G z₀ = 2 * a₀ ^ 2 := by
+    rw [hG_val z₀ hz₀_D]
+    change a₀ ^ 2 * (1 + (poleChartMap2 σ (0, 0) 2) ^ 2) = _
+    dsimp only [poleChartMap2]; rw [mkVec3_two]
+    have h1 : (1 : ℝ) - 0 ^ 2 - 0 ^ 2 = 1 := by ring
+    rw [h1, Real.sqrt_one, mul_one, hσ_sq]; ring
+  have hG0_pos : 0 < G z₀ := by rw [hG0_val]; positivity
+  have hI_pole : {t : ℝ | t ^ 2 < 1 / 2} ∈ 𝓝 (0 : ℝ) :=
+    (isOpen_lt (continuous_id.pow 2) continuous_const).mem_nhds (by norm_num)
+  have hpd2_G : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 G z₀ = 0 := by
+    apply leg_pderiv4_two_at_origin (hdiff_z0 hG_sm)
+    have hev : (fun t : ℝ => G ![0, 0, t, 0]) =ᶠ[𝓝 (0 : ℝ)]
+        fun t : ℝ => a₀ ^ 2 * (2 - t ^ 2) := by
+      filter_upwards [hI_pole] with t ht
+      change t ^ 2 < 1 / 2 at ht
+      have hzt : (![0, 0, t, 0] : LegVec4) ∈ D_χ := ⟨by
+        change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos],
+        by change t ^ 2 + (0 : ℝ) ^ 2 < 1 / 2; linarith only [ht]⟩
+      rw [hG_val ![0, 0, t, 0] hzt]
+      change a₀ ^ 2 * (1 + (poleChartMap2 σ (t, 0) 2) ^ 2) = _
+      dsimp only [poleChartMap2]; rw [mkVec3_two, mul_pow, hσ_sq, one_mul,
+        Real.sq_sqrt (by linarith only [ht] : 0 ≤ 1 - t ^ 2 - (0 : ℝ) ^ 2)]
+      ring
+    have hd_poly : HasDerivAt (fun t : ℝ => a₀ ^ 2 * (2 - t ^ 2)) 0 0 := by
+      have h1 := ((hasDerivAt_const (0 : ℝ) (2 : ℝ)).sub ((hasDerivAt_id' (0 : ℝ)).pow 2)).const_mul (a₀ ^ 2)
+      have hval : a₀ ^ 2 * ((0 : ℝ) - (2 : ℕ) * (0 : ℝ) ^ (2 - 1) * 1) = 0 := by ring
+      rwa [hval] at h1
+    exact hd_poly.congr_of_eventuallyEq hev
+  have hpd3_G : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 G z₀ = 0 := by
+    apply leg_pderiv4_three_at_origin (hdiff_z0 hG_sm)
+    have hev : (fun t : ℝ => G ![0, 0, 0, t]) =ᶠ[𝓝 (0 : ℝ)]
+        fun t : ℝ => a₀ ^ 2 * (2 - t ^ 2) := by
+      filter_upwards [hI_pole] with t ht
+      change t ^ 2 < 1 / 2 at ht
+      have hzt : (![0, 0, 0, t] : LegVec4) ∈ D_χ := ⟨by
+        change |(0 : ℝ)| < r₁ / 9; rw [abs_zero]; linarith only [hr₁_pos],
+        by change (0 : ℝ) ^ 2 + t ^ 2 < 1 / 2; linarith only [ht]⟩
+      rw [hG_val ![0, 0, 0, t] hzt]
+      change a₀ ^ 2 * (1 + (poleChartMap2 σ (0, t) 2) ^ 2) = _
+      dsimp only [poleChartMap2]; rw [mkVec3_two, mul_pow, hσ_sq, one_mul,
+        Real.sq_sqrt (by linarith only [ht] : 0 ≤ 1 - (0 : ℝ) ^ 2 - t ^ 2)]
+      ring
+    have hd_poly : HasDerivAt (fun t : ℝ => a₀ ^ 2 * (2 - t ^ 2)) 0 0 := by
+      have h1 := ((hasDerivAt_const (0 : ℝ) (2 : ℝ)).sub ((hasDerivAt_id' (0 : ℝ)).pow 2)).const_mul (a₀ ^ 2)
+      have hval : a₀ ^ 2 * ((0 : ℝ) - (2 : ℕ) * (0 : ℝ) ^ (2 - 1) * 1) = 0 := by ring
+      rwa [hval] at h1
+    exact hd_poly.congr_of_eventuallyEq hev
+  obtain ⟨_, _, _, _, hg11_v0, hg12_v0, hg22_v0⟩ := hvals_v0 0 0 0 hz₀_D
+  obtain ⟨he1_0, he2_0⟩ := hχ_part (0, 0) h0_U₂
+  have hq00_eq : χ (0, 0) = mkVec3 0 0 σ := by
+    dsimp only [χ, poleChartMap2]
+    have h1 : (1 : ℝ) - 0 ^ 2 - 0 ^ 2 = 1 := by ring
+    rw [h1, Real.sqrt_one, mul_one]
+  have he1_0_eq : fderiv ℝ χ (0, 0) (1, 0) = mkVec3 1 0 0 := by
+    rw [he1_0]; congr 1; ring
+  have he2_0_eq : fderiv ℝ χ (0, 0) (0, 1) = mkVec3 0 1 0 := by
+    rw [he2_0]; congr 1; ring
+  have hg11_0 : g₁₁ z₀ = 2 * a₀ ^ 2 := by
+    change g₁₁ ![0, 0, 0, 0] = _; rw [hg11_v0]; unfold quadForm4
+    rw [hNHEK (χ (0, 0)) (hχ_S2 (0, 0) h0_U₂) _ _
+      (hχ_orth (0, 0) h0_U₂ (1, 0)) (hχ_orth (0, 0) h0_U₂ (1, 0)),
+      hq00_eq, he1_0_eq, PiLp.inner_apply]
+    simp only [Fin.sum_univ_three, RCLike.inner_apply, conj_trivial,
+      mkVec3_zero, mkVec3_one, mkVec3_two, hσ_sq]
+    ring
+  have hg12_0 : g₁₂ z₀ = 0 := by
+    change g₁₂ ![0, 0, 0, 0] = _; rw [hg12_v0]
+    rw [hNHEK (χ (0, 0)) (hχ_S2 (0, 0) h0_U₂) _ _
+      (hχ_orth (0, 0) h0_U₂ (1, 0)) (hχ_orth (0, 0) h0_U₂ (0, 1)),
+      hq00_eq, he1_0_eq, he2_0_eq, PiLp.inner_apply]
+    simp only [Fin.sum_univ_three, RCLike.inner_apply, conj_trivial,
+      mkVec3_zero, mkVec3_one, mkVec3_two]
+    ring
+  have hg22_0 : g₂₂ z₀ = 2 * a₀ ^ 2 := by
+    change g₂₂ ![0, 0, 0, 0] = _; rw [hg22_v0]; unfold quadForm4
+    rw [hNHEK (χ (0, 0)) (hχ_S2 (0, 0) h0_U₂) _ _
+      (hχ_orth (0, 0) h0_U₂ (0, 1)) (hχ_orth (0, 0) h0_U₂ (0, 1)),
+      hq00_eq, he2_0_eq, PiLp.inner_apply]
+    simp only [Fin.sum_univ_three, RCLike.inner_apply, conj_trivial,
+      mkVec3_zero, mkVec3_one, mkVec3_two, hσ_sq]
+    ring
+  have hΔ0_pos : 0 < g₁₁ z₀ * g₂₂ z₀ - (g₁₂ z₀) ^ 2 := by
+    rw [hg11_0, hg12_0, hg22_0]
+    have ha4 : 0 < a₀ ^ 4 := pow_pos ha₀ 4
+    nlinarith only [ha4]
+  have hF0_eq : F z₀ = -G z₀ := by
+    have h1 := hF_horizon (0, 0) h0_U₂ hΔ0_pos
+    change F z₀ = (g₂₂ z₀ * (h₁ z₀) ^ 2 - 2 * g₁₂ z₀ * h₁ z₀ * h₂ z₀ + g₁₁ z₀ * (h₂ z₀) ^ 2) /
+      (g₁₁ z₀ * g₂₂ z₀ - (g₁₂ z₀) ^ 2) - G z₀ at h1
+    rw [hh1_0, hh2_0] at h1
+    norm_num at h1
+    linarith only [h1]
+  -- `F₂ = 0` and `F₃ = 0` since `h₁ z₀ = h₂ z₀ = 0` makes `hNormSq` vanish to second order
+  have hpd_F_dir : ∀ (a b : ℝ),
+      HasDerivAt (fun t : ℝ => F ![0, 0, t * a, t * b]) 0 0 := by
+    intro a b
+    let γ_ab : ℝ → LegVec4 := fun t => ![0, 0, t * a, t * b]
+    have hγ0 : γ_ab 0 = z₀ := by
+      ext i; fin_cases i <;>
+        simp only [γ_ab, z₀, zero_mul]
+    let Δ_t : ℝ → ℝ := fun t => g₁₁ (γ_ab t) * g₂₂ (γ_ab t) - (g₁₂ (γ_ab t)) ^ 2
+    let N_t : ℝ → ℝ := fun t =>
+      g₂₂ (γ_ab t) * (h₁ (γ_ab t)) ^ 2 - 2 * g₁₂ (γ_ab t) * h₁ (γ_ab t) * h₂ (γ_ab t) +
+        g₁₁ (γ_ab t) * (h₂ (γ_ab t)) ^ 2
+    have hhd : ∀ {φ : LegVec4 → ℝ}, ContDiffOn ℝ (⊤ : ℕ∞) φ D_χ →
+        HasDerivAt (fun t => φ (γ_ab t))
+          (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 φ z₀ +
+           b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 φ z₀) 0 :=
+      fun hφ => leg_hasDerivAt_plane23_at_origin (hdiff_z0 hφ) a b
+    have hd_h1_sq : HasDerivAt (fun t => (h₁ (γ_ab t)) ^ 2) 0 0 := by
+      have h1 := (hhd hh₁_sm).fun_pow 2
+      rw [hγ0, hh1_0] at h1
+      have hv : (2 : ℕ) * (0 : ℝ) ^ (2 - 1) *
+          (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₁ z₀ +
+           b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₁ z₀) = 0 := by ring
+      rwa [hv] at h1
+    have hd_h2_sq : HasDerivAt (fun t => (h₂ (γ_ab t)) ^ 2) 0 0 := by
+      have h1 := (hhd hh₂_sm).fun_pow 2
+      rw [hγ0, hh2_0] at h1
+      have hv : (2 : ℕ) * (0 : ℝ) ^ (2 - 1) *
+          (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 h₂ z₀ +
+           b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 h₂ z₀) = 0 := by ring
+      rwa [hv] at h1
+    have hd_h12 : HasDerivAt (fun t => h₁ (γ_ab t) * h₂ (γ_ab t)) 0 0 := by
+      have h1 := (hhd hh₁_sm).fun_mul (hhd hh₂_sm)
+      rw [hγ0, hh1_0, hh2_0] at h1
+      simpa only [mul_zero, zero_mul, add_zero] using h1
+    have hd_N : HasDerivAt N_t 0 0 := by
+      have h1 := (((hhd hg₂₂_sm).fun_mul hd_h1_sq).fun_sub
+        (((hhd hg₁₂_sm).const_mul (2 : ℝ)).fun_mul hd_h12)).fun_add
+        ((hhd hg₁₁_sm).fun_mul hd_h2_sq)
+      rw [hγ0, hh1_0, hh2_0] at h1
+      have hv : ((a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₂₂ z₀ +
+            b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₂₂ z₀) * 0 ^ 2 +
+            g₂₂ z₀ * 0 -
+          (2 * (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₂ z₀ +
+            b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₂ z₀) * (0 * 0) +
+            2 * g₁₂ z₀ * 0)) +
+          ((a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₁ z₀ +
+            b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₁ z₀) * 0 ^ 2 +
+            g₁₁ z₀ * 0) = 0 := by ring
+      have hN_eq : (fun t => g₂₂ (γ_ab t) * (h₁ (γ_ab t)) ^ 2 -
+          2 * g₁₂ (γ_ab t) * (h₁ (γ_ab t) * h₂ (γ_ab t)) +
+          g₁₁ (γ_ab t) * (h₂ (γ_ab t)) ^ 2) = N_t := by
+        ext t; dsimp only [N_t]; ring
+      rw [hv, hN_eq] at h1
+      exact h1
+    have hN0 : N_t 0 = 0 := by dsimp only [N_t]; rw [hγ0, hh1_0, hh2_0]; ring
+    have hΔ0 : Δ_t 0 = g₁₁ z₀ * g₂₂ z₀ - (g₁₂ z₀) ^ 2 := by dsimp only [Δ_t]; rw [hγ0]
+    have hd_Δ : HasDerivAt Δ_t
+        ((a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₁ z₀ +
+          b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₁ z₀) * g₂₂ (γ_ab 0) +
+         g₁₁ (γ_ab 0) * (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₂₂ z₀ +
+          b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₂₂ z₀) -
+         (2 : ℕ) * g₁₂ (γ_ab 0) ^ (2 - 1) *
+          (a * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 g₁₂ z₀ +
+           b * TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 g₁₂ z₀)) 0 :=
+      ((hhd hg₁₁_sm).fun_mul (hhd hg₂₂_sm)).fun_sub ((hhd hg₁₂_sm).fun_pow 2)
+    have hd_quot : HasDerivAt (fun t => N_t t / Δ_t t) 0 0 := by
+      have h1 := hd_N.div hd_Δ (by rw [hΔ0]; exact hΔ0_pos.ne')
+      rw [hN0, zero_mul, zero_mul, sub_self, zero_div] at h1
+      exact h1
+    have hd_G : HasDerivAt (fun t => G (γ_ab t)) 0 0 := by
+      have h1 := hhd hG_sm
+      rw [hpd2_G, hpd3_G, mul_zero, mul_zero, add_zero] at h1
+      exact h1
+    have hd_rhs : HasDerivAt (fun t => N_t t / Δ_t t - G (γ_ab t)) 0 0 := by
+      simpa only [sub_zero] using hd_quot.fun_sub hd_G
+    have hΔ_ca : ContinuousAt Δ_t 0 := hd_Δ.continuousAt
+    have hU2_nhds : {t : ℝ | (t * a, t * b) ∈ U₂} ∈ 𝓝 (0 : ℝ) := by
+      refine (hU₂_open.preimage
+        ((continuous_id.mul continuous_const).prodMk (continuous_id.mul continuous_const))).mem_nhds ?_
+      change (0 * a, 0 * b) ∈ U₂; rw [zero_mul, zero_mul]; exact h0_U₂
+    have hΔ_nhds : {t : ℝ | 0 < Δ_t t} ∈ 𝓝 (0 : ℝ) :=
+      hΔ_ca.preimage_mem_nhds (isOpen_Ioi.mem_nhds (by rw [hΔ0]; exact hΔ0_pos))
+    have hev : (fun t : ℝ => F (γ_ab t)) =ᶠ[𝓝 (0 : ℝ)] fun t : ℝ => N_t t / Δ_t t - G (γ_ab t) := by
+      filter_upwards [hU2_nhds, hΔ_nhds] with t htU htΔ
+      exact hF_horizon (t * a, t * b) htU htΔ
+    exact hd_rhs.congr_of_eventuallyEq hev
+  have hpd2_F : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 2 F z₀ = 0 :=
+    leg_pderiv4_two_at_origin (hdiff_z0 hF_sm) (by simpa only [mul_one, mul_zero] using hpd_F_dir 1 0)
+  have hpd3_F : TruthMines.DegenerateErgoregionKillingExtension.pderiv4 3 F z₀ = 0 :=
+    leg_pderiv4_three_at_origin (hdiff_z0 hF_sm) (by simpa only [mul_one, mul_zero] using hpd_F_dir 0 1)
+  -- 3. Map `sphereChart2 (y_seq n) 0` into `poleChartMap2 σ` for large `n`
+  have hσy_lim : Tendsto (fun n => σ * y_seq n) atTop (𝓝 1) := by
+    have h1 := (tendsto_const_nhds (x := σ)).mul hy_lim
+    have hsq1 : σ * σ = 1 := by linarith only [hσ_sq]
+    rwa [hsq1] at h1
+  have h1my_lim : Tendsto (fun n => 1 - (y_seq n) ^ 2) atTop (𝓝 0) := by
+    have h1 := (tendsto_const_nhds (x := (1 : ℝ))).sub (hy_lim.pow 2)
+    rwa [hσ_sq, sub_self] at h1
+  rcases Filter.eventually_atTop.mp (hσy_lim.eventually (isOpen_Ioi.mem_nhds (by norm_num : (1 / 2 : ℝ) < 1)))
+    with ⟨N₁, hN₁⟩
+  rcases Filter.eventually_atTop.mp (h1my_lim.eventually (isOpen_Iio.mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))
+    with ⟨N₂, hN₂⟩
+  let N₀ := max N₁ N₂
+  let r_s : ℕ → ℝ := fun k => r_seq (k + N₀)
+  let s_s : ℕ → ℝ × ℝ := fun k => (Real.sqrt (1 - (y_seq (k + N₀)) ^ 2), 0)
+  have hrs_lim : Tendsto r_s atTop (𝓝 0) := hr_lim.comp (tendsto_add_atTop_nat N₀)
+  have hss_lim : Tendsto s_s atTop (𝓝 ((0 : ℝ), (0 : ℝ))) := by
+    have hsq_lim : Tendsto (fun k => Real.sqrt (1 - (y_seq (k + N₀)) ^ 2)) atTop (𝓝 (Real.sqrt 0)) :=
+      Real.continuous_sqrt.continuousAt.tendsto.comp (h1my_lim.comp (tendsto_add_atTop_nat N₀))
+    rw [Real.sqrt_zero] at hsq_lim
+    exact hsq_lim.prodMk_nhds tendsto_const_nhds
+  have hzs_mem : ∀ k : ℕ, (![0, r_s k, (s_s k).1, (s_s k).2] : LegVec4) ∈ D_χ := by
+    intro k
+    have hn_ge2 : N₂ ≤ k + N₀ := le_trans (le_max_right N₁ N₂) (Nat.le_add_left N₀ k)
+    have h1my_nn : 0 ≤ 1 - (y_seq (k + N₀)) ^ 2 := by
+      have hy_b := hy_Icc (k + N₀)
+      nlinarith only [hy_b.1, hy_b.2]
+    refine ⟨hr_lt (k + N₀), ?_⟩
+    change (Real.sqrt (1 - (y_seq (k + N₀)) ^ 2)) ^ 2 + (0 : ℝ) ^ 2 < 1 / 2
+    rw [Real.sq_sqrt h1my_nn]
+    linarith [hN₂ (k + N₀) hn_ge2]
+  have hnot_s : ∀ k : ℕ,
+      ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z)
+        (Ψ₀ (r_s k) (χ (s_s k))) := by
+    intro k
+    have hn_ge1 : N₁ ≤ k + N₀ := le_trans (le_max_left N₁ N₂) (Nat.le_add_left N₀ k)
+    have hσy_pos : 0 < σ * y_seq (k + N₀) := by linarith [hN₁ (k + N₀) hn_ge1]
+    have hy_b := hy_Icc (k + N₀)
+    have h1my_nn : 0 ≤ 1 - (y_seq (k + N₀)) ^ 2 := by nlinarith only [hy_b.1, hy_b.2]
+    have hχ_eq : χ (s_s k) = sphereChart2 (y_seq (k + N₀)) 0 := by
+      dsimp only [χ, poleChartMap2, sphereChart2, s_s]
+      refine vec3_eq_of_coords ?_ ?_ ?_
+      · rw [mkVec3_zero, mkVec3_zero, Real.cos_zero, mul_one]
+      · rw [mkVec3_one, mkVec3_one, Real.sin_zero, mul_zero]
+      · rw [mkVec3_two, mkVec3_two, Real.sq_sqrt h1my_nn]
+        have hinner : 1 - (1 - (y_seq (k + N₀)) ^ 2) - (0 : ℝ) ^ 2 = (y_seq (k + N₀)) ^ 2 := by ring
+        rw [hinner, Real.sqrt_sq_eq_abs]
+        rcases hσ with rfl | rfl
+        · rw [one_mul] at hσy_pos ⊢; exact abs_of_pos hσy_pos
+        · have hy_neg : y_seq (k + N₀) < 0 := by linarith only [hσy_pos]
+          rw [abs_of_neg hy_neg]; ring
+    rw [hχ_eq]
+    exact hnot_seq (k + N₀)
+  obtain ⟨c_star, U₂_star, U₃_star, hunit, hnull, _hT_orth, hcoeff_nn⟩ :=
+    corotChart_nonconvex_seq_limit_at_origin (Z_gnc := Z_gnc)
+      S hOpenU hU_Ω ha₀ hr₁_pos hrf_sm hrf_ΦT hε_cases h0_U₂
+      hD_open hΦ_sm hcor_maps hG_sm hF_sm hh₁_sm hh₂_sm hg₁₁_sm hg₁₂_sm hg₂₂_sm
+      hG_val hpd_zeros hpb_all hΔ0_pos
+      (fun k => hr_ext (k + N₀)) hrs_lim hss_lim hzs_mem hnot_s
+  have hc_pos : 0 < c_star ^ 2 := by
+    rw [hF0_eq, hG0_val, hh1_0, hh2_0, hg11_0, hg12_0, hg22_0] at hnull
+    have ha2 : 0 < a₀ ^ 2 := sq_pos_of_pos ha₀
+    nlinarith only [hunit, hnull, ha2]
+  rw [hpd2_G, hpd3_G, hF0_eq, hpd2_F, hpd3_F, hh1_0, hh2_0,
+      boostedGncHessCubicCoeff_pole_eq_neg_sq hG0_pos.ne' hΔ0_pos.ne'
+        (hh_quad U₂_star U₃_star)] at hcoeff_nn
+  linarith only [hcoeff_nn, hc_pos]
+
+/-- Global strict `T`-null convexity of the exterior-oriented boosted GNC radial function
+`ε_ext * r_fn` across `{x ∈ boostedSubcollar4 U r_fn r_conv | 0 < ε_ext * r_fn x}` for a uniform
+positive subcollar radius `r_conv ∈ (0, r₁ / 2]`. -/
+lemma gnc_witness_strict_T_null_convex
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    {U : Set Vec4} {Z_gnc L₀ : VecField4} {ΦZ_gnc : ℝ → Vec4 → Vec4}
+    {r_fn Γ_DL : Vec4 → ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3}
+    {Ω_gnc a₀ r₀ r₁ C_collar ε_ext : ℝ}
+    (hOpenU : IsOpen U) (hU_Ω : U ⊆ stationaryCylinder4 S.Ω₃)
+    (hΩ_ne : Ω_gnc ≠ 0) (ha₀ : 0 < a₀) (hr₀ : 0 < r₀) (hCcol : 0 < C_collar)
+    (hr₁_pos : 0 < r₁) (hr₁_le : r₁ ≤ r₀)
+    (hε_cases : ε_ext = 1 ∨ ε_ext = -1)
+    (hZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Z_gnc U)
+    (hrf_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_fn U)
+    (hΓ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Γ_DL U)
+    (hboost_norm : ∀ x ∈ U, |Γ_DL x * gradNormSq4 S.g r_fn x - (r_fn x) ^ 2| ≤ C_collar * |r_fn x| ^ 3)
+    (hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (stationaryFlow4 s x) = r_fn x)
+    (hrf_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_fn (ΦZ_gnc θ x) = r_fn x)
+    (hΦZ_gen : ∀ x ∈ U, ∀ σ_i : Fin 4, HasDerivAt (fun θ => ΦZ_gnc θ x σ_i) (Z_gnc x σ_i) 0)
+    (hL₀_null : ∀ x ∈ U, quadForm4 (S.g x) (L₀ x) = 0)
+    (hK_null : ∀ x ∈ S.horizonCylinder, quadForm4 (S.g x) (stationaryVec4 x - Ω_gnc • Z_gnc x) = 0)
+    (hK_norm : ∀ x ∈ S.horizonCylinder, ∃ α : ℝ, α ≠ 0 ∧
+      ∀ ν : Fin 4, (∑ μ : Fin 4, S.g x μ ν * (stationaryVec4 x - Ω_gnc • Z_gnc x) μ) = α * pderiv4 ν r_fn x)
+    (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
+    (hrot_O : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
+    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
+    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
+    (hΨ₀_H : ∀ q ∈ O_S2, Ψ₀ 0 q ∈ S.horizonCylinder)
+    (hΨ₀_rf : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, r_fn (Ψ₀ r q) = r)
+    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
+    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ_gnc θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
+    (hΨ₀_cov : ∀ x ∈ U, ∃ v : ℝ, ∃ q ∈ unitSphere2, stationaryFlow4 v (Ψ₀ (r_fn x) q) = x)
+    (hKL₀ : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      bilinForm4 (S.g (Ψ₀ r q)) (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (L₀ (Ψ₀ r q)) = 1)
+    (hL₀_orth : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 →
+      bilinForm4 (S.g (Ψ₀ r q)) (L₀ (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u) = 0)
+    (hΓ_nhek : ∀ q ∈ unitSphere2, Γ_DL (Ψ₀ 0 q) = a₀ ^ 2 * (1 + (q 2) ^ 2))
+    (hNHEK : ∀ q ∈ unitSphere2, ∀ u w : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → @inner ℝ Vec3 _ q w = 0 →
+      bilinForm4 (S.g (Ψ₀ 0 q)) (fderiv ℝ (Ψ₀ 0) q u) (fderiv ℝ (Ψ₀ 0) q w) =
+        a₀ ^ 2 * (1 + (q 2) ^ 2) * @inner ℝ Vec3 _ u w +
+        a₀ ^ 2 * ((3 + (q 2) ^ 2) / (1 + (q 2) ^ 2)) *
+          (q 0 * u 1 - q 1 * u 0) * (q 0 * w 1 - q 1 * w 0))
+    (hMerid_deriv : ∀ q ∈ unitSphere2, ∀ u : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → q 0 * u 1 - q 1 * u 0 = 0 →
+      HasDerivAt
+        (fun r => bilinForm4 (S.g (Ψ₀ r q))
+          (collarHorizonGen4 stationaryVec4 Z_gnc Ω_gnc (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u))
+        0 0)
+    (hFlow₁ : IsEffectivePeriodicKillingFlow4 S.g stationaryVec4 stationaryFlow4 Z_gnc ΦZ_gnc
+      (boostedSubcollar4 U r_fn r₁) S.horizonCylinder)
+    (hDegH₁ : IsDegenerateKillingHorizon4 S.g (fun x => stationaryVec4 x - Ω_gnc • Z_gnc x)
+      (boostedSubcollar4 U r_fn r₁) S.horizonCylinder) :
+    ∃ r_conv : ℝ, 0 < r_conv ∧ r_conv ≤ r₁ / 2 ∧
+      ∀ x ∈ boostedSubcollar4 U r_fn r_conv, 0 < ε_ext * r_fn x →
+        IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z) x := by
+  by_contra hno
+  push Not at hno
+  let ρ_n : ℕ → ℝ := fun n => (r₁ / 18) / ((n : ℝ) + 1)
+  have hρ_pos : ∀ n : ℕ, 0 < ρ_n n := fun n => div_pos (by linarith only [hr₁_pos]) (by positivity)
+  have hρ_le18 : ∀ n : ℕ, ρ_n n ≤ r₁ / 18 := fun n =>
+    div_le_self (by linarith only [hr₁_pos]) (by linarith [Nat.cast_nonneg (α := ℝ) n])
+  have hex_n : ∀ n : ℕ, ∃ (r : ℝ) (y : ℝ),
+      |r| < ρ_n n ∧ 0 < ε_ext * r ∧ y ∈ Icc (-1 : ℝ) 1 ∧
+      ¬ IsStrictlyTNullConvexAt4 S.g stationaryVec4 (fun z => ε_ext * r_fn z)
+        (Ψ₀ r (sphereChart2 y 0)) := by
+    intro n
+    rcases hno (ρ_n n) (hρ_pos n) (by linarith [hρ_le18 n, hr₁_pos]) with
+      ⟨x, hx_sub, hx_ext, hx_not⟩
+    have hx_sub1 : x ∈ boostedSubcollar4 U r_fn r₁ :=
+      ⟨hx_sub.1, lt_of_lt_of_le hx_sub.2 (by linarith [hρ_le18 n, hr₁_pos])⟩
+    obtain ⟨y, hy_Icc, hy_not⟩ :=
+      meridian_reduction_of_nonconvex_gnc_point S hOpenU hU_Ω hr₁_le hrf_sm hrf_ΦT hrf_ΦZ
+        hS2_O hΨ₀_U hΨ₀_rf hΨ₀_eq hΨ₀_cov hFlow₁ hx_sub1 hx_not
+    exact ⟨r_fn x, y, hx_sub.2, hx_ext, hy_Icc, hy_not⟩
+  let r_raw : ℕ → ℝ := fun n => Classical.choose (hex_n n)
+  let y_raw : ℕ → ℝ := fun n => Classical.choose (Classical.choose_spec (hex_n n))
+  have hraw_spec := fun n => Classical.choose_spec (Classical.choose_spec (hex_n n))
+  obtain ⟨y_star, hy_star_Icc, φ, hφ_mono, hy_lim⟩ :=
+    isCompact_Icc.tendsto_subseq fun n => (hraw_spec n).2.2.1
+  let r_seq : ℕ → ℝ := fun k => r_raw (φ k)
+  let y_seq : ℕ → ℝ := fun k => y_raw (φ k)
+  have hr_lim : Tendsto r_seq atTop (𝓝 0) := by
+    have hρ_sub : Tendsto (fun k => ρ_n (φ k)) atTop (𝓝 0) :=
+      (tendsto_const_nhds.div_atTop
+        (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_natCast_atTop_atTop)).comp
+        hφ_mono.tendsto_atTop
+    exact squeeze_zero_norm' (Filter.Eventually.of_forall fun k => by
+      rw [Real.norm_eq_abs]; exact (hraw_spec (φ k)).1.le) hρ_sub
+  have hr_lt : ∀ k : ℕ, |r_seq k| < r₁ / 9 := fun k =>
+    lt_of_lt_of_le (hraw_spec (φ k)).1 (by linarith [hρ_le18 (φ k), hr₁_pos])
+  by_cases hy1 : y_star = 1
+  · subst hy1
+    exact gnc_strict_T_null_convex_contradiction_pole S hOpenU hU_Ω ha₀ hr₀ hCcol hr₁_pos hr₁_le
+      hε_cases (Or.inl rfl) hZ_sm hrf_sm hΓ_sm hboost_norm hrf_ΦT hrf_ΦZ hΦZ_gen hL₀_null
+      hK_null hK_norm hOpen_O hS2_O hrot_O hΨ₀_sm hΨ₀_U hΨ₀_H hΨ₀_rf hΨ₀_deriv hΨ₀_eq
+      hKL₀ hL₀_orth hΓ_nhek hNHEK hMerid_deriv hFlow₁ hDegH₁
+      (fun k => (hraw_spec (φ k)).2.2.1) (fun k => (hraw_spec (φ k)).2.1) hr_lt hr_lim hy_lim
+      (fun k => (hraw_spec (φ k)).2.2.2)
+  · by_cases hym1 : y_star = -1
+    · subst hym1
+      exact gnc_strict_T_null_convex_contradiction_pole S hOpenU hU_Ω ha₀ hr₀ hCcol hr₁_pos hr₁_le
+        hε_cases (Or.inr rfl) hZ_sm hrf_sm hΓ_sm hboost_norm hrf_ΦT hrf_ΦZ hΦZ_gen hL₀_null
+        hK_null hK_norm hOpen_O hS2_O hrot_O hΨ₀_sm hΨ₀_U hΨ₀_H hΨ₀_rf hΨ₀_deriv hΨ₀_eq
+        hKL₀ hL₀_orth hΓ_nhek hNHEK hMerid_deriv hFlow₁ hDegH₁
+        (fun k => (hraw_spec (φ k)).2.2.1) (fun k => (hraw_spec (φ k)).2.1) hr_lt hr_lim hy_lim
+        (fun k => (hraw_spec (φ k)).2.2.2)
+    · have hy_ioo : y_star ∈ Ioo (-1 : ℝ) 1 :=
+        ⟨lt_of_le_of_ne hy_star_Icc.1 (Ne.symm hym1), lt_of_le_of_ne hy_star_Icc.2 hy1⟩
+      exact gnc_strict_T_null_convex_contradiction_belt S hOpenU hU_Ω hΩ_ne ha₀ hr₀ hCcol
+        hr₁_pos hr₁_le hε_cases hZ_sm hrf_sm hΓ_sm hboost_norm hrf_ΦT hrf_ΦZ hΦZ_gen hL₀_null
+        hK_null hK_norm hOpen_O hS2_O hrot_O hΨ₀_sm hΨ₀_U hΨ₀_H hΨ₀_rf hΨ₀_deriv hΨ₀_eq
+        hKL₀ hL₀_orth hΓ_nhek hNHEK hMerid_deriv hFlow₁ hDegH₁ hy_ioo
+        (fun k => (hraw_spec (φ k)).2.1) hr_lt hr_lim hy_lim
+        (fun k => (hraw_spec (φ k)).2.2.2)
+
+/-- Synchronized convex boosted Gaussian null subcollar calibrated against a
+`CalibratedHawkingCollar4 S`: packages the exterior-oriented GNC radial coordinate `ρ_ext`
+(`0 < ρ_ext` on `S.exteriorDomain`, strictly `T`-null convex everywhere on
+`stationaryCylinder4 W_shell ∩ S.exteriorDomain`), horizon pole zero `C.Z_col x_ax = 0`, open and
+compact subshells `{|ρ_ext (0, q)| < r_a}` / `{|ρ_ext (0, q)| ≤ r_a}`, and nonvanishing spatial
+gradient of `ρ_ext`. -/
+structure SynchronizedConvexGncCollar4
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4) where
+  r_shell : ℝ
+  r_shell_pos : 0 < r_shell
+  W_shell : Set Vec3
+  W_shell_open : IsOpen W_shell
+  W_shell_connected : IsConnected W_shell
+  W_shell_sub : W_shell ⊆ C.W_col
+  horizon_sub_W_shell : S.horizonSection3 ⊆ W_shell
+  ρ_ext : Vec4 → ℝ
+  ρ_ext_smooth : ContDiffOn ℝ (⊤ : ℕ∞) ρ_ext (stationaryCylinder4 W_shell)
+  axis_horizon_point : ∃ x_ax ∈ S.horizonCylinder, C.Z_col x_ax = 0
+  ρ_abs_lt : ∀ x ∈ stationaryCylinder4 W_shell, |ρ_ext x| < r_shell
+  ρ_stationary :
+    ∀ s : ℝ, ∀ x ∈ stationaryCylinder4 W_shell, ρ_ext (stationaryFlow4 s x) = ρ_ext x
+  ρ_rot_invariant :
+    ∀ θ : ℝ, ∀ x ∈ stationaryCylinder4 W_shell, ρ_ext (C.ΦZ_col θ x) = ρ_ext x
+  horizon_iff_zero :
+    ∀ x ∈ stationaryCylinder4 W_shell, x ∈ S.horizonCylinder ↔ ρ_ext x = 0
+  exterior_iff_pos :
+    ∀ x ∈ stationaryCylinder4 W_shell, x ∈ S.exteriorDomain ↔ 0 < ρ_ext x
+  subshell_open :
+    ∀ r_a ∈ Ioc (0 : ℝ) r_shell,
+      IsOpen {q ∈ W_shell | |ρ_ext (spacetimePoint4 0 q)| < r_a} ∧
+      S.horizonSection3 ⊆ {q ∈ W_shell | |ρ_ext (spacetimePoint4 0 q)| < r_a}
+  subshell_compact :
+    ∀ r_a ∈ Ioo (0 : ℝ) r_shell,
+      IsCompact {q ∈ W_shell | |ρ_ext (spacetimePoint4 0 q)| ≤ r_a}
+  strict_T_null_convex_exterior :
+    ∀ x ∈ stationaryCylinder4 W_shell, 0 < ρ_ext x →
+      IsStrictlyTNullConvexAt4 S.g stationaryVec4 ρ_ext x
+  grad_ρ_spatial_ne_zero :
+    ∀ q ∈ W_shell, 0 < ρ_ext (spacetimePoint4 0 q) →
+      ∃ i : Fin 3, pderiv4 i.succ ρ_ext (spacetimePoint4 0 q) ≠ 0
+
+/-- Synthesizes a `SynchronizedConvexGncCollar4 S C` for any `CalibratedHawkingCollar4 S` by
+combining `exists_stationary_gnc_collar`, `subcollar_killing_of_stationary_gnc_collar_witness`,
+`synchronize_collar_with_gnc_witness`, and `gnc_witness_strict_T_null_convex`. -/
+theorem exists_synchronized_convex_gnc_collar
+    (S : NontrappingFreeRotatingDegenerateVacuumExterior4)
+    (C : S.CalibratedHawkingCollar4) :
+    Nonempty (SynchronizedConvexGncCollar4 S C) := by
+  rcases (exists_stationary_gnc_collar S.horizon_data).exists_gnc_collar with
+    ⟨U, Z_gnc, L₀, ΦZ_gnc, r_aff, r_fn, Γ_DL, A_aux, Ψ₀, O_S2, Ω_gnc, a₀, r₀, C_collar, hW⟩
+  rcases subcollar_killing_of_stationary_gnc_collar_witness S.horizon_data ⟨hW⟩ with
+    ⟨r₁, hr₁_pos, hr₁_le, hKill₁, hFlow₁, hDegH₁⟩
+  rcases hW with
+    ⟨hOpenU, hU_Ω, _hH_U, hΩ_ne, ha₀, hr₀, hCcol, hΦT_U,
+     hZ_sm, _hL₀_sm, _hra_sm, hrf_sm, hΓ_sm,
+     hH_rf, _hH_ra, _hrf_lt, hrf_reg, hrf_null,
+     _hΓ_bds, hrf_def, hra_ΦT, hra_ΦZ, hΓ_ΦT, hΓ_ΦZ, _hT_Γ, _hZ_Γ, _hL₀_Γ, hboost_norm,
+     hΦZ_sm, hΦZ_U, hΦZ_H, hΦZ_zero, hΦZ_add, hΦZ_per, hΦZ_eff, hΦZ_gen, hTZ, hFlows,
+     _hL₀_calU, _hKL₀_H, hL₀_null, _hL₀_geod, _hL₀_Z, _hL₀_T, _hL₀_gauge,
+     hK_ne, hK_null, hK_norm, hK_geod, _hjets,
+     hOpen_O, hS2_O, hrot_O, hΨ₀_sm, hΨ₀_U, hΨ₀_H, hΨ₀_rf, hΨ₀_deriv, hΨ₀_eq, hΨ₀_cov,
+     hKL₀, hL₀_orth, hΓ_nhek, hNHEK, hMerid_deriv, _⟩
+  have hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (stationaryFlow4 s x) = r_fn x := fun s x hx => by
+    rw [hrf_def (stationaryFlow4 s x) (hΦT_U s hx), hra_ΦT s x hx, hΓ_ΦT s x hx, ← hrf_def x hx]
+  have hrf_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_fn (ΦZ_gnc θ x) = r_fn x := fun θ x hx => by
+    rw [hrf_def (ΦZ_gnc θ x) (hΦZ_U θ hx), hra_ΦZ θ x hx, hΓ_ΦZ θ x hx, ← hrf_def x hx]
+  obtain ⟨r_sync, ε_ext, W_sync, hrs_pos, hrs_le_half, hε_cases, hWs_open, _hWs_conn,
+      hWs_sub_C, _hH_Ws, hUs_eq, hx_pole_H, hZC_pole, _hωZ_eq, hrf_ΦZC, hH_iff_s, hext_iff_s⟩ :=
+    synchronize_collar_with_gnc_witness S C hOpenU hU_Ω hΩ_ne ha₀ hr₀ hr₁_pos hr₁_le
+      hΦT_U hZ_sm hrf_sm hH_rf hrf_reg hrf_null hrf_ΦT hrf_ΦZ
+      hΦZ_sm hΦZ_U hΦZ_H hΦZ_zero hΦZ_add hΦZ_per hΦZ_eff hΦZ_gen hTZ hFlows
+      hL₀_null hK_ne hK_null hK_norm hK_geod
+      hOpen_O hS2_O hΨ₀_sm hΨ₀_U hΨ₀_H hΨ₀_rf hΨ₀_eq hΨ₀_cov hKL₀ hL₀_orth hNHEK hKill₁
+  obtain ⟨r_conv, hrc_pos, hrc_le_half, hconv_ext⟩ :=
+    gnc_witness_strict_T_null_convex S hOpenU hU_Ω hΩ_ne ha₀ hr₀ hCcol hr₁_pos hr₁_le hε_cases
+      hZ_sm hrf_sm hΓ_sm hboost_norm hrf_ΦT hrf_ΦZ hΦZ_gen hL₀_null hK_null hK_norm
+      hOpen_O hS2_O hrot_O hΨ₀_sm hΨ₀_U hΨ₀_H hΨ₀_rf hΨ₀_deriv hΨ₀_eq hΨ₀_cov
+      hKL₀ hL₀_orth hΓ_nhek hNHEK hMerid_deriv hFlow₁ hDegH₁
+  let r_shell : ℝ := min r_sync r_conv
+  have hrsh_pos : 0 < r_shell := lt_min hrs_pos hrc_pos
+  have hrsh_le_sync : r_shell ≤ r_sync := min_le_left _ _
+  have hrsh_le_conv : r_shell ≤ r_conv := min_le_right _ _
+  have hrsh_le_r0 : r_shell ≤ r₀ :=
+    le_trans hrsh_le_sync (le_trans hrs_le_half (le_trans (half_le_self hr₁_pos.le) hr₁_le))
+  have hε_sq : ε_ext * ε_ext = 1 := by rcases hε_cases with rfl | rfl <;> norm_num
+  have hε_abs : |ε_ext| = 1 := by rcases hε_cases with rfl | rfl <;> norm_num
+  let ρ_ext : Vec4 → ℝ := fun x => ε_ext * r_fn x
+  have hSub_sh := subcollar_open_and_equivariant_of_boosted_collar
+    hOpenU hrsh_pos hrf_sm.continuousOn hH_rf hΦT_U hΦZ_U hrf_ΦT hrf_ΦZ
+  let W_shell : Set Vec3 := {q ∈ S.Ω₃ | spacetimePoint4 0 q ∈ boostedSubcollar4 U r_fn r_shell}
+  have hUsh_cyl : boostedSubcollar4 U r_fn r_shell = stationaryCylinder4 W_shell := by
+    ext x; constructor
+    · intro hx
+      refine ⟨hU_Ω hx.1, ?_⟩
+      have hfl : stationaryFlow4 (-x 0) x = spacetimePoint4 0 (spatialProj4 x) := by
+        have hfl0 : stationaryFlow4 (-x 0) (spacetimePoint4 (x 0) (spatialProj4 x)) =
+            spacetimePoint4 0 (spatialProj4 x) := by
+          rw [stationaryFlow4_spacetimePoint4_e4, add_neg_cancel]
+        rwa [spacetimePoint4_spatialProj4_e4] at hfl0
+      rw [← hfl]; exact hSub_sh.2.2.2.1 (-x 0) hx
+    · rintro ⟨_, hx0⟩
+      have hfl : stationaryFlow4 (x 0) (spacetimePoint4 0 (spatialProj4 x)) = x := by
+        rw [stationaryFlow4_spacetimePoint4_e4, zero_add, spacetimePoint4_spatialProj4_e4]
+      rw [← hfl]; exact hSub_sh.2.2.2.1 (x 0) hx0
+  have hUsh_sub_Usync : stationaryCylinder4 W_shell ⊆ stationaryCylinder4 W_sync := by
+    rw [← hUsh_cyl, hUs_eq]
+    exact fun _ hx => ⟨hx.1, lt_of_lt_of_le hx.2 hrsh_le_sync⟩
+  have hWsh_open : IsOpen W_shell := by
+    apply isOpen_of_isOpen_stationaryCylinder4_e4
+    rw [← hUsh_cyl]; exact hSub_sh.1
+  have hWsh_sub_C : W_shell ⊆ C.W_col := fun q hq => by
+    apply hWs_sub_C
+    have hx : spacetimePoint4 0 q ∈ stationaryCylinder4 W_shell := by
+      rw [← hUsh_cyl]; exact hq.2
+    have hx' := hUsh_sub_Usync hx
+    change spatialProj4 (spacetimePoint4 0 q) ∈ W_sync at hx'
+    rwa [spatialProj4_spacetimePoint4_e4] at hx'
+  have hH_Wsh : S.horizonSection3 ⊆ W_shell := fun q hq => by
+    refine ⟨S.horizonSection3_sub_Ω₃ hq, hSub_sh.2.2.1 ?_⟩
+    change spatialProj4 (spacetimePoint4 0 q) ∈ S.horizonSection3
+    rwa [spatialProj4_spacetimePoint4_e4]
+  have hWsh_conn : IsConnected W_shell := by
+    let map_gnc : ℝ × ℝ × Vec3 → Vec4 := fun p => stationaryFlow4 p.1 (Ψ₀ p.2.1 p.2.2)
+    have hmap_cont : ContinuousOn map_gnc (Set.univ ×ˢ (Ioo (-r_shell) r_shell ×ˢ unitSphere2)) := by
+      have hψ_c : ContinuousOn (fun p : ℝ × ℝ × Vec3 => Ψ₀ p.2.1 p.2.2)
+          (Set.univ ×ˢ (Ioo (-r_shell) r_shell ×ˢ unitSphere2)) :=
+        hΨ₀_sm.continuousOn.comp continuous_snd.continuousOn fun p hp =>
+          ⟨⟨lt_of_le_of_lt (neg_le_neg hrsh_le_r0) hp.2.1.1,
+            lt_of_lt_of_le hp.2.1.2 hrsh_le_r0⟩, hS2_O hp.2.2⟩
+      unfold map_gnc stationaryFlow4
+      exact hψ_c.add (continuous_fst.continuousOn.smul continuousOn_const)
+    have hUsh_img : boostedSubcollar4 U r_fn r_shell =
+        map_gnc '' (Set.univ ×ˢ (Ioo (-r_shell) r_shell ×ˢ unitSphere2)) := by
+      ext x; constructor
+      · rintro ⟨hxU, hr_lt⟩
+        obtain ⟨v, q, hq_S2, hvq⟩ := hΨ₀_cov x hxU
+        exact ⟨(v, r_fn x, q), ⟨trivial, abs_lt.mp hr_lt, hq_S2⟩, hvq⟩
+      · rintro ⟨⟨v, r, q⟩, ⟨_, hr_ioo, hq_S2⟩, rfl⟩
+        have hr0_mem : r ∈ Ioo (-r₀) r₀ :=
+          ⟨lt_of_le_of_lt (neg_le_neg hrsh_le_r0) hr_ioo.1, lt_of_lt_of_le hr_ioo.2 hrsh_le_r0⟩
+        have hx0_U : Ψ₀ r q ∈ U := hΨ₀_U r hr0_mem q (hS2_O hq_S2)
+        refine ⟨hΦT_U v hx0_U, ?_⟩
+        dsimp only [map_gnc]
+        rw [hrf_ΦT v (Ψ₀ r q) hx0_U, hΨ₀_rf r hr0_mem q (hS2_O hq_S2)]
+        exact abs_lt.mpr hr_ioo
+    have hUsh_conn : IsConnected (boostedSubcollar4 U r_fn r_shell) := by
+      rw [hUsh_img]
+      exact (isConnected_univ.prod
+        ((isConnected_Ioo (by linarith only [hrsh_pos] : -r_shell < r_shell)).prod
+          isConnected_unitSphere2_ci)).image _ hmap_cont
+    have hW_img : W_shell = spatialProj4 '' boostedSubcollar4 U r_fn r_shell := by
+      ext q; constructor
+      · intro hq; exact ⟨spacetimePoint4 0 q, hq.2, spatialProj4_spacetimePoint4_e4 0 q⟩
+      · rintro ⟨x, hx, rfl⟩; rw [hUsh_cyl] at hx; exact hx
+    rw [hW_img]
+    exact hUsh_conn.image _ continuous_spatialProj4_e4.continuousOn
+  have hρ_sm : ContDiffOn ℝ (⊤ : ℕ∞) ρ_ext (stationaryCylinder4 W_shell) :=
+    (contDiffOn_const (c := ε_ext)).mul (hrf_sm.mono fun x hx => by
+      rw [← hUsh_cyl] at hx; exact hx.1)
+  have hρ_abs : ∀ x ∈ stationaryCylinder4 W_shell, |ρ_ext x| < r_shell := by
+    intro x hx
+    rw [← hUsh_cyl] at hx
+    dsimp only [ρ_ext]; rw [abs_mul, hε_abs, one_mul]; exact hx.2
+  have hρ_stat : ∀ s : ℝ, ∀ x ∈ stationaryCylinder4 W_shell,
+      ρ_ext (stationaryFlow4 s x) = ρ_ext x := fun s x hx => by
+    rw [← hUsh_cyl] at hx
+    dsimp only [ρ_ext]; rw [hrf_ΦT s x hx.1]
+  have hρ_rot : ∀ θ : ℝ, ∀ x ∈ stationaryCylinder4 W_shell,
+      ρ_ext (C.ΦZ_col θ x) = ρ_ext x := fun θ x hx => by
+    dsimp only [ρ_ext]; rw [hrf_ΦZC θ x (hUsh_sub_Usync hx)]
+  have hH_iff : ∀ x ∈ stationaryCylinder4 W_shell, x ∈ S.horizonCylinder ↔ ρ_ext x = 0 :=
+    fun x hx => hH_iff_s x (hUsh_sub_Usync hx)
+  have hext_iff : ∀ x ∈ stationaryCylinder4 W_shell, x ∈ S.exteriorDomain ↔ 0 < ρ_ext x :=
+    fun x hx => hext_iff_s x (hUsh_sub_Usync hx)
+  have hconv_sh : ∀ x ∈ stationaryCylinder4 W_shell, 0 < ρ_ext x →
+      IsStrictlyTNullConvexAt4 S.g stationaryVec4 ρ_ext x := fun x hx hpos => by
+    rw [← hUsh_cyl] at hx
+    exact hconv_ext x ⟨hx.1, lt_of_lt_of_le hx.2 hrsh_le_conv⟩ hpos
+  refine ⟨{
+    r_shell := r_shell
+    r_shell_pos := hrsh_pos
+    W_shell := W_shell
+    W_shell_open := hWsh_open
+    W_shell_connected := hWsh_conn
+    W_shell_sub := hWsh_sub_C
+    horizon_sub_W_shell := hH_Wsh
+    ρ_ext := ρ_ext
+    ρ_ext_smooth := hρ_sm
+    axis_horizon_point := ⟨Ψ₀ 0 (mkVec3 0 0 1), hx_pole_H, hZC_pole⟩
+    ρ_abs_lt := hρ_abs
+    ρ_stationary := hρ_stat
+    ρ_rot_invariant := hρ_rot
+    horizon_iff_zero := hH_iff
+    exterior_iff_pos := hext_iff
+    subshell_open := fun r_a hra => by
+      have hsp_c : Continuous (fun q : Vec3 => spacetimePoint4 0 q) :=
+        continuous_spacetimePoint4_e4.comp (continuous_const.prodMk continuous_id)
+      have hcont_q : ContinuousOn (fun q : Vec3 => |ρ_ext (spacetimePoint4 0 q)|) W_shell :=
+        continuous_abs.comp_continuousOn
+          (hρ_sm.continuousOn.comp hsp_c.continuousOn fun q hq => by
+            change spatialProj4 (spacetimePoint4 0 q) ∈ W_shell
+            rwa [spatialProj4_spacetimePoint4_e4])
+      refine ⟨hcont_q.isOpen_inter_preimage hWsh_open isOpen_Iio, fun q hq => ?_⟩
+      refine ⟨hH_Wsh hq, ?_⟩
+      have hxH : spacetimePoint4 0 q ∈ S.horizonCylinder := by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ S.horizonSection3
+        rwa [spatialProj4_spacetimePoint4_e4]
+      have hx_sh : spacetimePoint4 0 q ∈ stationaryCylinder4 W_shell := by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ W_shell
+        rw [spatialProj4_spacetimePoint4_e4]; exact hH_Wsh hq
+      rw [(hH_iff _ hx_sh).mp hxH, abs_zero]
+      exact hra.1
+    subshell_compact := fun r_a hra => by
+      let Φ_sh : ℝ × Vec3 → Vec3 := fun p => spatialProj4 (Ψ₀ (ε_ext * p.1) p.2)
+      have hK_prod : IsCompact (Icc (-r_a) r_a ×ˢ unitSphere2) :=
+        isCompact_Icc.prod isCompact_unitSphere2
+      have hΦ_cont : ContinuousOn Φ_sh (Icc (-r_a) r_a ×ˢ unitSphere2) := by
+        have harg : ContinuousOn (fun p : ℝ × Vec3 => (ε_ext * p.1, p.2))
+            (Icc (-r_a) r_a ×ˢ unitSphere2) :=
+          ((continuous_const.mul continuous_fst).prodMk continuous_snd).continuousOn
+        have hmaps : MapsTo (fun p : ℝ × Vec3 => (ε_ext * p.1, p.2))
+            (Icc (-r_a) r_a ×ˢ unitSphere2) (Ioo (-r₀) r₀ ×ˢ O_S2) := by
+          rintro ⟨ρ, u⟩ ⟨hρ, hu⟩
+          refine ⟨abs_lt.mp ?_, hS2_O hu⟩
+          rw [abs_mul, hε_abs, one_mul]
+          exact lt_of_le_of_lt (abs_le.mpr hρ) (lt_of_lt_of_le hra.2 hrsh_le_r0)
+        exact continuous_spatialProj4_e4.comp_continuousOn (hΨ₀_sm.continuousOn.comp harg hmaps)
+      have himg : {q ∈ W_shell | |ρ_ext (spacetimePoint4 0 q)| ≤ r_a} =
+          Φ_sh '' (Icc (-r_a) r_a ×ˢ unitSphere2) := by
+        ext q; constructor
+        · rintro ⟨hq_sh, hρ_le⟩
+          let x := spacetimePoint4 0 q
+          have hx_sub : x ∈ boostedSubcollar4 U r_fn r_shell := hq_sh.2
+          obtain ⟨v, u, hu_S2, hvu⟩ := hΨ₀_cov x hx_sub.1
+          refine ⟨(ρ_ext x, u), ⟨abs_le.mp hρ_le, hu_S2⟩, ?_⟩
+          dsimp only [Φ_sh, ρ_ext]
+          have hmul : ε_ext * (ε_ext * r_fn x) = r_fn x := by
+            rw [← mul_assoc, hε_sq, one_mul]
+          rw [hmul, ← spatialProj4_stationaryFlow4_e4 v (Ψ₀ (r_fn x) u), hvu,
+              spatialProj4_spacetimePoint4_e4]
+        · rintro ⟨⟨ρ, u⟩, ⟨hρ_icc, hu_S2⟩, rfl⟩
+          have hρ_abs_le : |ρ| ≤ r_a := abs_le.mpr hρ_icc
+          have hερ_r0 : ε_ext * ρ ∈ Ioo (-r₀) r₀ := by
+            apply abs_lt.mp
+            rw [abs_mul, hε_abs, one_mul]
+            exact lt_of_le_of_lt hρ_abs_le (lt_of_lt_of_le hra.2 hrsh_le_r0)
+          let y := Ψ₀ (ε_ext * ρ) u
+          have hy_U : y ∈ U := hΨ₀_U (ε_ext * ρ) hερ_r0 u (hS2_O hu_S2)
+          have hy_rf : r_fn y = ε_ext * ρ := hΨ₀_rf (ε_ext * ρ) hερ_r0 u (hS2_O hu_S2)
+          have hy_sub : y ∈ boostedSubcollar4 U r_fn r_shell := by
+            refine ⟨hy_U, ?_⟩
+            rw [hy_rf, abs_mul, hε_abs, one_mul]
+            exact lt_of_le_of_lt hρ_abs_le hra.2
+          have hy_sh : y ∈ stationaryCylinder4 W_shell := by rwa [← hUsh_cyl]
+          have hq_sh : Φ_sh (ρ, u) ∈ W_shell := hy_sh
+          have hfl : stationaryFlow4 (-y 0) y = spacetimePoint4 0 (Φ_sh (ρ, u)) := by
+            have hfl0 : stationaryFlow4 (-y 0) (spacetimePoint4 (y 0) (spatialProj4 y)) =
+                spacetimePoint4 0 (spatialProj4 y) := by
+              rw [stationaryFlow4_spacetimePoint4_e4, add_neg_cancel]
+            rwa [spacetimePoint4_spatialProj4_e4] at hfl0
+          refine ⟨hq_sh, ?_⟩
+          rw [← hfl, hρ_stat (-y 0) y hy_sh]
+          dsimp only [ρ_ext]
+          rw [hy_rf, ← mul_assoc, hε_sq, one_mul]
+          exact hρ_abs_le
+      rw [himg]
+      exact hK_prod.image_of_continuousOn hΦ_cont
+    strict_T_null_convex_exterior := hconv_sh
+    grad_ρ_spatial_ne_zero := fun q hq hpos => by
+      let x := spacetimePoint4 0 q
+      have hx_sh : x ∈ stationaryCylinder4 W_shell := by
+        change spatialProj4 (spacetimePoint4 0 q) ∈ W_shell
+        rwa [spatialProj4_spacetimePoint4_e4]
+      obtain ⟨hT_dd, ⟨μ, hμ_ne⟩, _⟩ := hconv_sh x hx_sh hpos
+      have hpd0 : pderiv4 0 ρ_ext x = 0 := by
+        unfold dirDeriv4 at hT_dd
+        have hb0 : ∀ α : Fin 4, stationaryVec4 x α = if α = 0 then 1 else 0 := by
+          intro α; change (basisVec4 0) α = _; rw [basisVec4_coord_ite]
+        simp_rw [hb0] at hT_dd
+        simpa only [Fin.sum_univ_four, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+          one_mul, zero_mul, add_zero] using hT_dd
+      cases μ using Fin.cases with
+      | zero => exact False.elim (hμ_ne hpd0)
+      | succ i => exact ⟨i, hμ_ne⟩
+  }⟩
+
 end TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension
+
