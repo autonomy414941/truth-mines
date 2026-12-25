@@ -50,7 +50,7 @@ theorem siteTotalAugmentation_naturality
 end UnboundedUnitNaturality
 
 section ComplexAugmentationNaturality
-open CategoryTheory.Limits DerivedCategory AlgebraicGeometry
+open CategoryTheory.Limits DerivedCategory _root_.AlgebraicGeometry
 open Atiyah
 attribute [local instance] HasDerivedCategory.standard
 variable {X S : Scheme.{u}} (f : X ⟶ S)
