@@ -11,7 +11,7 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   (with pure, basis, uniform, unitary-conjugated, Kronecker product via Mathlib's
   `Matrix.PosSemidef.kronecker`, and marginal states), canonical bipartite partial traces
   `partialTraceRight` / `partialTraceLeft` (reused directly by
-  `TruthMines/AbsolutePPTSeparability`) with Hilbert–Schmidt adjoint duality
+  `TruthMines/Results/AbsolutePPTSeparability`) with Hilbert–Schmidt adjoint duality
   (`hsInner_partialTraceRight`, `hsInner_partialTraceLeft` — track interface for Target 2
   relative-entropy and many-body local observable duality), positivity preservation
   (including positive definiteness under the right partial trace over a nonempty factor), and
