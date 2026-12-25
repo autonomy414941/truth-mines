@@ -7,8 +7,9 @@ id = "multibody-lower-53"
 summary = "Certifies I_53(witness53Trial) > 0 and 53 * J_0(witness53Trial) > (39968/10000) * I_53(witness53Trial) for the explicit 57-term 4-body trial witness (A = 175) across three distinct Bromwich contours (sigma = 4.625, 4.75, 5.125) via independent C++ and pure-integer Python verifiers, discharging standardMaynardConstant 52 > 39968/10000."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.MaynardMultiBodySieve.MultiBodyCorrelations.standardMaynardConstant_ge_multiBodyTrial",
-  "TruthMines.MaynardMultiBodySieve.MultiBodyLowerBounds.standardMaynardConstant_52_gt_39968_div_10000",
+  "TruthMines.Results.MaynardMultiBodySieve.Statement",
+  "TruthMines.Results.MaynardMultiBodySieve.MultiBodyCorrelations.standardMaynardConstant_ge_multiBodyTrial",
+  "TruthMines.Results.MaynardMultiBodySieve.Solution.standardMaynardConstant_52_gt_39968_div_10000",
 ]
 
 [[claims.inputs]]

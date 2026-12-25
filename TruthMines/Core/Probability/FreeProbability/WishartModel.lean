@@ -310,6 +310,21 @@ def wishPairTerm (N M : ℕ) (P : FullPairing β) (γ : Equiv.Perm β) {f : β�
   exact if hp : OppositePairs P f then
     (N:ℂ)^Nat.card (RowCycles P γ f hγ hp)*(M:ℂ)^Nat.card (ColCycles P γ f hγ hp) else 0
 
+theorem sum_wishPairingWeight (N M : ℕ) (P : FullPairing β) (γ : Perm β) {f : β→Bool}
+    (hγ : AlternatingCycle γ f) :
+    (∑ x : Assignments N M f,pairingWeight (wishLinear γ hγ x) P)=wishPairTerm N M P γ hγ := by
+  classical
+  simp_rw [wishPairingWeight]
+  unfold wishPairTerm
+  by_cases hp : OppositePairs P f
+  · simp only [hp,true_and,dite_eq_left]
+    rw [← Finset.sum_filter,Finset.sum_subtype
+      (p:=fun x : Assignments N M f=>∀ i,x.val i=x.val ((γ*pairingPerm P) i))
+      _ (by intro x; simp only [mem_filter,mem_univ,true_and])]
+    rw [sum_const,card_univ,nsmul_eq_mul,mul_one]
+    exact_mod_cast fixedAssignment_card N M P γ f hγ hp
+  · simp [hp]
+
 theorem expectation_wishTraceRaw (N M : ℕ) (γ : Equiv.Perm β) {f : β→Bool}
     (hγ : AlternatingCycle γ f) :
     (∫ z,wishTraceRaw N M γ hγ z ∂iidComplexGaussian (Fin N×Fin M))=
@@ -319,19 +334,10 @@ theorem expectation_wishTraceRaw (N M : ℕ) (γ : Equiv.Perm β) {f : β→Bool
   change expectation (wishTracePolynomial N M γ hγ)=_
   unfold wishTracePolynomial
   rw [map_sum]
-  simp_rw [gaussian_wick,wishPairingWeight]
+  simp_rw [gaussian_wick]
   rw [sum_comm]
   apply sum_congr rfl
   intro P _
-  unfold wishPairTerm
-  by_cases hp : OppositePairs P f
-  · simp only [hp,true_and,dite_eq_left]
-    rw [← Finset.sum_filter,Finset.sum_subtype
-      (p:=fun x : Assignments N M f=>∀ i,x.val i=x.val ((γ*pairingPerm P) i))
-      _ (by intro x; simp only [mem_filter,mem_univ,true_and])]
-    rw [sum_const,card_univ,nsmul_eq_mul,mul_one]
-    have h := fixedAssignment_card N M P γ f hγ hp
-    exact_mod_cast h
-  · simp [hp]
+  exact sum_wishPairingWeight N M P γ hγ
 
 end TruthMines.Core.Probability.GaussianWick.Wishart
