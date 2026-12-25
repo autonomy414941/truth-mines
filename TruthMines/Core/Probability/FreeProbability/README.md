@@ -337,3 +337,55 @@ Definition 2.11 and the free Poisson examples.
 
 This is a theorem of convergence in moments, not a new physical
 mass-gap theorem or a claim about finite random Wishart matrices.
+
+## Complex Wishart Marchenko–Pastur theorem
+
+**Primary reference:** J. A. Mingo and R. Speicher, *Free Probability
+and Random Matrices* (2017), §4.5.1, equation (4.18) and Exercise 12,
+and §4.1 for the variance-to-almost-sure method. The classical
+Marchenko–Pastur theorem is stated here for standard complex Gaussian
+entries with the free-Poisson normalization $W=XX^*/N$.
+
+* `Wishart.wishartMatrix N M z` is the actual $N\times N$ Hermitian
+  positive semidefinite sample covariance of the $N\times M$
+  matrix of standard complex Gaussian coordinates. `wishartMoment`
+  is its ordinary normalized matrix trace, including order zero.
+  The exact alternating two-color index assignment counts row and
+  column cycles of the boundary permutation composed with the
+  actual Wick pairing involution. `wishartMoment_expectation`
+  gives the full finite normalized Wick sum, an equivalent
+  pair-partition form of the genus expansion.
+* `WishartWeights.weightedPairMoments_mp` identifies the weighted
+  noncrossing Wick pairings with the true Marchenko–Pastur moments.
+  Each column cycle has a unique odd descent, giving the exact
+  equality `oddCycle_card_leftEven`. The alternating inner/outer
+  Catalan recurrences lead to the native quadratic moment equation.
+  The existing pairing graph theorem eliminates every crossing
+  pairing from the limit. `wishart_expected_nc_limit` is exactly
+  the expected trace limit in (4.18), and `wishart_expected_limit`
+  states it using the adopted probability measure.
+* `wishTraceRaw_covariance` factors the disconnected Wick terms and
+  leaves only pairings joining two trace boundaries. Their combined
+  cycle count yields the inverse-square estimate
+  `wishartMoment_variance_bound`. With bounded aspect ratio this is
+  summable in the row dimension. `marchenko_pastur_moments` proves
+  convergence in expectation and almost surely for all moment
+  orders simultaneously, for every limit $M/N\to c\ge0$ and
+  arbitrary coupling across sizes.
+* `empiricalEigenvalues` counts the genuine Mathlib eigenvalues with
+  their multiplicities as a probability measure; the native
+  spectral theorem proves `empiricalEigenvalues_moment`.
+  `weak_of_nonnegative_moments` uses Mathlib’s characteristic-function
+  Taylor bounds and Lévy continuity theorem to upgrade all-moment
+  convergence to weak convergence for compactly supported
+  nonnegative limits, without exponential-moment assumptions.
+  `marchenko_pastur_weak_almostSure` proves the actual empirical
+  spectral measure converges almost surely, in the native
+  `ProbabilityMeasure` topology, to `mpProbability (sqrt c)`.
+  The atom at zero and continuous component are those of the
+  already-proved Marchenko–Pastur law.
+
+The theorem is for the classical complex Gaussian Wishart ensemble
+(including zero aspect ratio); it does not assert edge-eigenvalue
+convergence or a universality theorem for non-Gaussian entries, and
+does not claim a new physical Yang–Mills mass-gap theorem.
