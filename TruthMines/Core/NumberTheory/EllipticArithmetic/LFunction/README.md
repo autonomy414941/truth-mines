@@ -1,9 +1,10 @@
 # Elliptic-Curve and Weight-Two Cusp-Form L-Functions
 
 This directory contains `TruthMines/Core` infrastructure for rational elliptic-curve local Euler
-factors, additive and primitive Dirichlet twists of weight-two cusp forms, Mazur–Tate elements,
-Iwasawa cyclotomic coordinates and Amice Mellin transforms on `ℤ_[p]ˣ`, and the analytic
-continuation, functional equation, and root-number parity of weight-two cusp-form L-functions.
+factors, number-field Hasse–Weil L-series Euler products and half-plane convergence/non-vanishing,
+additive and primitive Dirichlet twists of weight-two cusp forms, Mazur–Tate elements, Iwasawa
+cyclotomic coordinates and Amice Mellin transforms on `ℤ_[p]ˣ`, and the analytic continuation,
+functional equation, and root-number parity of weight-two cusp-form L-functions.
 
 ## Analytic Continuation, Functional Equation, and Root-Number Parity
 
@@ -82,6 +83,19 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
 - `RationalEuler.lean`, `RationalEulerCoefficients.lean`, `LocalMinimalPolynomials.lean`,
   `LocalEulerMass.lean`: rational elliptic-curve Euler factors and canonical `ℤ_[p]` local
   minimal-model power series.
+- `HasseWeilLSeries.lean`: number-field Hasse–Weil `L`-series on Mathlib's
+  `WeierstrassCurve.LFunction` / `WeierstrassCurve.LSeries`, proving adic-completion residue-field
+  identification (`adicCompletionResidueFieldEquiv`,
+  `card_residueField_adicCompletionIntegers_eq_absNorm`,
+  `northcott_card_residueField_adicCompletionIntegers`), uniform local Euler coefficient bounds
+  from `LocalReduction/HasseBound.lean` (`abs_localPowerSeries_coeff_le`,
+  `hasSum_localPowerSeries_eval`), global coefficient bounds and `{3 / 2 < s.re}` analyticity
+  (`abs_numberField_LFunction_le_zeta_pow_mul_sqrt`, `abs_LFunction_le_card_divisors_mul_sqrt`,
+  `abscissaOfAbsConv_numberField_LFunction_le`, `analyticOnNhd_numberField_LSeries`), and the
+  convergent Euler product and non-vanishing on `{3 / 2 < s.re}`
+  (`numberFieldEulerFactor`, `summable_norm_numberFieldEulerFactor_sub_one`,
+  `hasProd_numberFieldEulerFactor_LSeries`, `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`,
+  `weierstrassLSeries_ne_zero`).
 - `WeightTwoAdditiveTwist.lean`, `WeightTwoPrimitiveTransport.lean`,
   `WeightTwoPrimitiveTwist.lean`: additive and primitive Dirichlet twists of weight-two cusp
   forms, Mellin completions, and twisted Fricke functional equations.
@@ -128,3 +142,14 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
 - B. Mazur, J. Tate, and J. Teitelbaum, *On p-adic analogues of the conjectures of Birch and
   Swinnerton-Dyer*, Invent. Math. 84 (1986), §§I.11–I.13 (Mellin transform of a `p`-adic measure on
   `ℤ_[p]ˣ` by residue cosets: `hasSum_residueAmice`, `mellin_eq_sum_residueAmice`).
+- H. Hasse, *Zur Theorie der abstrakten elliptischen Funktionenkörper. I–III*, J. Reine Angew.
+  Math. 175 (1936), 55–62, 69–88, 193–208, and J. H. Silverman, *The Arithmetic of Elliptic
+  Curves*, 2nd ed., GTM 106, Springer (2009), Ch. V, Theorem 1.1 (characteristic-free Hasse bound:
+  `LocalReduction/HasseBound.lean` `hasse_bound_finiteField`, `hasse_bound_primeField_strict`).
+- J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer (2009),
+  Appendix C, §16, and J.-P. Serre, *Facteurs locaux des fonctions zêta des variétés algébriques*,
+  Séminaire Delange–Pisot–Poitou (1969/70), Exp. 19 (number-field Hasse–Weil `L`-series Euler
+  product, absolute convergence, analyticity, and non-vanishing on `{3 / 2 < s.re}`:
+  `abs_numberField_LFunction_le_zeta_pow_mul_sqrt`, `abscissaOfAbsConv_numberField_LFunction_le`,
+  `analyticOnNhd_numberField_LSeries`, `hasProd_numberFieldEulerFactor_LSeries`,
+  `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`, `weierstrassLSeries_ne_zero`).
