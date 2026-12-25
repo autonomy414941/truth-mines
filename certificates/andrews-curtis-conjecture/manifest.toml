@@ -7,17 +7,19 @@ id = "miller-schupp-26-class-collapses-and-length-14-aut-f2"
 summary = "Audits the transcribed 550 Table-2 cells and 261 Table-3 representative pairs of Fagan et al. (ICML 2026, PMLR v306, fagan26a / arXiv:2606.21611) and replays atomic AC1/AC2/AC3 move sequences certifying 26 independent Table-2 MS(n, w) merges and 26 independent direct Table-3 minimal-representative merges (261 -> 235 transcribed Table-3 classes), 6 length-checked hardcoded {autTransvectionX, autSwap} outer-generator ledgers on 14_1/14_2/X1, and 5 length-checked direct length-14 census-block representative merges."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.AndrewsCurtisConjecture.BaumslagSolitarTransvections",
-  "TruthMines.AndrewsCurtisConjecture.NielsenAutF2Generation",
-  "TruthMines.AndrewsCurtisConjecture.SolitarBurnsMacedonskaTower",
-  "TruthMines.AndrewsCurtisConjecture.HybridTowersAndUniversalMillerSchuppOne",
-  "TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses",
-  "TruthMines.AndrewsCurtisConjecture.TwistedBaumslagSolitarAndLength14Census",
+  "TruthMines.Results.AndrewsCurtisConjecture.Statement",
+  "TruthMines.Results.AndrewsCurtisConjecture.BaumslagSolitarTransvections",
+  "TruthMines.Results.AndrewsCurtisConjecture.NielsenAutF2Generation",
+  "TruthMines.Results.AndrewsCurtisConjecture.SolitarBurnsMacedonskaTower",
+  "TruthMines.Results.AndrewsCurtisConjecture.HybridTowersAndUniversalMillerSchuppOne",
+  "TruthMines.Results.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses",
+  "TruthMines.Results.AndrewsCurtisConjecture.TwistedBaumslagSolitarAndLength14Census",
+  "TruthMines.Results.AndrewsCurtisConjecture.Solution",
 ]
 
 [[claims.inputs]]
 path = "collapses.json"
-sha256 = "6b3a8eda23ae68d606c83f33d35c0d1f9b2bb913b8ee1183fbdcfdeb7efac006"
+sha256 = "2faf1e4ceb03a779a2fd1746400932e1b90c794781b29e8814abbf1af954097a"
 
 [[claims.inputs]]
 path = "verify.py"

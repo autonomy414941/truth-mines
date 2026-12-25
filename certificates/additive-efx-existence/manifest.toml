@@ -9,7 +9,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "ef5c852c9f9a776ab63be011970f18dbf20849545093d199c25e96bbc8297491"
+sha256 = "d07df44f4f39a439dcfa9016b39c2b8c7bfac44e3ab4a7b558ac2d3368672c24"
 
 [[claims.checks]]
 name = "verify-sharp-multiplicity-family"

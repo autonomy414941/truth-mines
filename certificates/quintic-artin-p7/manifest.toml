@@ -6,7 +6,7 @@ description = "Exhaustive finite-field F_7 tournament quintic certificate discha
 id = "quinary-canonical-face-obstruction-f7"
 summary = "Classify all nonsingular-zero-free 4-variable tournament quintics over F_7 across all 318 edge orbits (186,624 edge tuples, yielding 4 orbit survivors and 93,312 monomial-orbit forms) and verify 0 compatible 5-face gluings (0 nonsingular-zero-free 5-variable tournament quintics over F_7)."
 tier = "standard"
-lean_reduction = ["TruthMines.PadicQuinticArtin.Main.padic_quintic_artin_seven_of_certificate"]
+lean_reduction = ["TruthMines.Results.PadicQuinticArtin.Solution.padic_quintic_artin_seven_of_certificate"]
 
 [[claims.inputs]]
 path = "verify.cpp"

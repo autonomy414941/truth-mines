@@ -56,6 +56,9 @@ instance instCompactSpaceUN (N : ℕ) [NeZero N] : CompactSpace (UN N) := by
   rw [Set.image_univ,Set.range_eq_univ.mpr (phaseTimesSUN_surjective (NeZero.pos N))] at hc
   exact ⟨hc⟩
 
+instance instSecondCountableUN (N : ℕ) : SecondCountableTopology (UN N) :=
+  TopologicalSpace.Subtype.secondCountableTopology _
+
 /-- Normalized Haar probability on the actual U(N). -/
 def unHaar (N : ℕ) [NeZero N] : Measure (UN N) := Measure.haarMeasure ⊤
 
@@ -85,10 +88,11 @@ theorem un1Entry_ne_zero (u : UN 1) : un1Entry u≠0 := by
 theorem continuous_un1Entry : Continuous un1Entry :=
   (continuous_apply 0).comp ((continuous_apply 0).comp continuous_subtype_val)
 
-private def un1Scalar {z : ℂ} (hz : ‖z‖=1) : UN 1 :=
+/-- The rank-one unitary matrix with prescribed unit-modulus entry. -/
+def un1Scalar {z : ℂ} (hz : ‖z‖=1) : UN 1 :=
   ⟨diagonal (fun _ => z),SUNSchurWeingarten.diagonal_unitary _ (fun _ => hz)⟩
 
-@[simp] private theorem un1Entry_scalar {z : ℂ} (hz : ‖z‖=1) :
+@[simp] theorem un1Entry_scalar {z : ℂ} (hz : ‖z‖=1) :
     un1Entry (un1Scalar hz)=z := by simp [un1Entry,un1Scalar]
 
 /-- The scalar-times-SU product as a genuine homomorphism from the actual

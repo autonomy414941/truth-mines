@@ -1,6 +1,6 @@
 # Exact Count-$n$ Complete $\mathrm{EFX}_0$ Multiplicity Certificates (`additive-efx-existence`)
 
-Deterministic Python verification suite accompanying [`TruthMines/AdditiveEFX`](../../TruthMines/AdditiveEFX/README.md).
+Deterministic Python verification suite accompanying [`TruthMines/Results/AdditiveEFX`](../../TruthMines/Results/AdditiveEFX/README.md).
 
 ## What `verify.py` Verifies
 
