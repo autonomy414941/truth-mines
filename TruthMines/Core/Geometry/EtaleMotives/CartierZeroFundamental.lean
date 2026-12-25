@@ -18,13 +18,9 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable {X : Scheme.{u}} [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
 
-theorem isNoetherian_closedSubscheme (I : X.IdealSheafData) : AlgebraicGeometry.IsNoetherian I.subscheme := by
-  let := QuasiCompact.compactSpace_of_compactSpace I.subschemeι
-  exact { __ := LocallyOfFiniteType.isLocallyNoetherian I.subschemeι }
-
 /-- The actual multiplicity cycle of a closed subscheme in its ambient scheme. -/
 def closedSubschemeCycle (I : X.IdealSheafData) : AlgebraicCycle X ℤ := by
-  letI := isNoetherian_closedSubscheme I
+  letI := noetherian_of_immersion I.subschemeι
   exact cycleExtend (X := I.subscheme) (Y := X) ⟨I.subschemeι,I.subschemeι.isClosedEmbedding.injective⟩
     (fundamentalCycle I.subscheme)
 
@@ -33,7 +29,7 @@ theorem closedSubschemeCycle_local_eq (I : X.IdealSheafData) (x : X) (U : X.affi
     closedSubschemeCycle I x = ((length (X.presheaf.stalk x)
       (X.presheaf.stalk x ⧸ Ideal.span {X.presheaf.germ U x hu a})).toNat : ℤ) := by
   classical
-  let := isNoetherian_closedSubscheme I
+  let := noetherian_of_immersion I.subschemeι
   by_cases hr : x ∈ Set.range I.subschemeι
   · obtain ⟨z,rfl⟩ := hr
     have he : closedSubschemeCycle I (I.subschemeι z) = fundamentalCycle I.subscheme z :=

@@ -76,5 +76,38 @@ theorem lineBundleChowClass_eq_zeroScheme (δ : CycleDimensionFunction X)
     (QuotientAddGroup.mk c : ChowGroup δ (δ.dim (genericPoint X)-1)))
   exact Subtype.ext (sectionZeroCartier_fundamentalCycle hM s hs)
 
+section Push
+variable (δ : CycleDimensionFunction X) (hM : IsRankOneSchemeModule M)
+  (s : Γ(M,⊤)) (hs : s ≠ 0)
+
+local instance : AlgebraicGeometry.IsNoetherian (sectionZeroScheme hM s) :=
+  noetherian_of_immersion (sectionZeroImmersion hM s)
+
+include hs in
+/-- The zero scheme's own fundamental cycle has codimension one in the
+grading induced from the ambient dimension function. -/
+theorem sectionZeroFundamentalCycle_mem :
+    fundamentalCycle (sectionZeroScheme hM s) ∈ degreeCycles (δ.onClosed (sectionZeroImmersion hM s))
+      (δ.dim (genericPoint X)-1) := by
+  intro z hz
+  apply (mem_degreeCycles _ _ _).mp (sectionZeroFundamental_homogeneous δ hM s hs) (sectionZeroImmersion hM s z)
+  intro hv
+  have he := cycleExtend_apply_image (X := sectionZeroScheme hM s) (Y := X)
+    ⟨sectionZeroImmersion hM s,(sectionZeroImmersion hM s).isClosedEmbedding.injective⟩
+    (fundamentalCycle (sectionZeroScheme hM s)) z
+  exact hz (he.symm.trans hv)
+
+/-- Fulton's zero-locus formula expressed using the pre-existing closed
+Chow pushforward, applied to the fundamental class on the zero scheme itself. -/
+theorem lineBundleChowClass_eq_closedChowPush :
+    lineBundleChowClass δ hM = closedChowPush (sectionZeroImmersion hM s) δ _
+      (QuotientAddGroup.mk (⟨fundamentalCycle (sectionZeroScheme hM s),
+        sectionZeroFundamentalCycle_mem δ hM s hs⟩ :
+          degreeCycles (δ.onClosed (sectionZeroImmersion hM s)) _)) := by
+  rw [lineBundleChowClass_eq_zeroScheme δ hM s hs]
+  rfl
+
+end Push
+
 end
 end TruthMines.Core.Geometry.EtaleMotives

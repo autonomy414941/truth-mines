@@ -188,6 +188,11 @@ l-adic cycle-class map remain separate goals.
   - Tag 03PK (Section 59.28), Tag 03PL (Lemma 59.28.1).
   - Tag 03QU (Lemma 59.59.2), Tag 03QV (Example 59.59.3).
 
+### First Chow classes and their zero schemes
+
+[CartierChow.md](CartierChow.md) gives the zero-locus formula with actual
+closed Chow pushforward and naturality under flat scheme-module pullback.
+
 ### Integral Chow groups and closed–open localization
 
 `FieldChowLocalization.lean` proves Fulton's localization sequence

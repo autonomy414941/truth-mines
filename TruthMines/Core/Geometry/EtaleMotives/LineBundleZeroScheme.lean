@@ -60,6 +60,26 @@ theorem sectionIdealOfAtlas_chart (A : FiniteFrameAtlas M) (s : Γ(M,⊤)) (i : 
     (sectionIdealOfAtlas A s).comap (A.chart i).U.ι = frameSectionIdeal s (A.chart i) :=
   gluedZeroIdeal_restrict _ _ (fun a b ↦ frameSectionIdeal_overlap s (A.chart a) (A.chart b) _ _) i
 
+/-- Even a trivializing chart outside the chosen finite atlas cuts out the
+same scheme-theoretic principal ideal, with all nilpotents retained. -/
+theorem sectionIdealOfAtlas_frame (A : FiniteFrameAtlas M) (s : Γ(M,⊤)) (e : RationalFrame M) :
+    (sectionIdealOfAtlas A s).comap e.U.ι = frameSectionIdeal s e := by
+  classical
+  let E : Fin A.count ⊕ Unit → RationalFrame M := Sum.elim A.chart (fun _ ↦ e)
+  let J := gluedZeroIdeal (fun i ↦ (E i).U) (fun i ↦ frameSectionIdeal s (E i))
+  have H (i) : J.comap (E i).U.ι = frameSectionIdeal s (E i) :=
+    gluedZeroIdeal_restrict _ _ (fun a b ↦ frameSectionIdeal_overlap s (E a) (E b) _ _) i
+  have hA : sectionIdealOfAtlas A s = J := idealSheaf_eq_of_comap_cover
+    (fun i ↦ (A.chart i).U) A.cover _ _ (fun i ↦ (sectionIdealOfAtlas_chart A s i).trans (H (.inl i)).symm)
+  rw [hA]
+  exact H (.inr ())
+
+/-- Changing the atlas does not change the ideal sheaf or its closed subscheme. -/
+theorem sectionIdealOfAtlas_independent (A B : FiniteFrameAtlas M) (s : Γ(M,⊤)) :
+    sectionIdealOfAtlas A s = sectionIdealOfAtlas B s :=
+  idealSheaf_eq_of_comap_cover (fun i ↦ (A.chart i).U) A.cover _ _ (fun i ↦
+    (sectionIdealOfAtlas_chart A s i).trans (sectionIdealOfAtlas_frame B s (A.chart i)).symm)
+
 /-- Canonical scheme-theoretic zero ideal of a global section of a line bundle. -/
 def sectionZeroIdeal (hM : IsRankOneSchemeModule M) (s : Γ(M,⊤)) : X.IdealSheafData :=
   sectionIdealOfAtlas (finiteFrameAtlas hM) s
