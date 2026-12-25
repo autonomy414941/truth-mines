@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalDivisor
-public import TruthMines.Core.Geometry.EtaleMotives.AffineProjectivization
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectivizationBaseChange
 
 /-! # The exceptional divisor of a regular centre -/
 @[expose] public noncomputable section
@@ -9,7 +9,7 @@ open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 
 open TruthMines.Core.Algebra.SymmetricGrading
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
-open AlgebraicGeometry CategoryTheory
+open _root_.AlgebraicGeometry CategoryTheory
 open TruthMines.Core.Geometry.EtaleMotives
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -39,6 +39,29 @@ theorem exceptionalToConormalProjective_projection :
   apply ProjectiveSpace.projMap_over_scalars
   intro r; exact (normalSymmetricPresentation I).commutes r
 
+/-- The restrictions along both closed immersions preserve the genuine
+nonnegative twisting modules, not only their classes in the Picard group. -/
+def reesTwistOnExceptional (n : ℕ) :
+    (Scheme.Modules.pullback (exceptionalEmbedding I)).obj (ProjTwist.moduleSheaf (reesPiece I) n) ≅
+      ProjTwist.moduleSheaf (normalHomogeneous I) n := by
+  let f := initialFormMap I
+  let hf := ProjectiveSpace.quotient_irrelevant f (initialFormMap_surjective I)
+  let a (x : I) : reesPiece I 1 := ⟨parameter I x,parameter_mem I x⟩
+  have hc : ⨆ i : I, Proj.basicOpen (normalHomogeneous I) (f (a i).val) = ⊤ := by
+    change (⨆ i : I, (Proj.map f hf) ⁻¹ᵁ Proj.basicOpen (reesPiece I) (parameter I i)) = ⊤
+    rw [←Scheme.Hom.preimage_iSup,affineCharts_cover,Scheme.Hom.preimage_top]
+  exact @asIso (projectivizedNormal I).Modules _ _ _ (ProjTwist.mapPullback f hf n)
+    (ProjTwist.isIso_mapPullback_of_cover f hf n a hc)
+
+def conormalTwistOnExceptional (n : ℕ) :
+    (Scheme.Modules.pullback (exceptionalToConormalProjective I)).obj
+      (ProjTwist.moduleSheaf (gradedPiece (R ⧸ I) I.Cotangent) n) ≅
+      ProjTwist.moduleSheaf (normalHomogeneous I) n := by
+  let f := symmetricToNormal I
+  let hf := ProjectiveSpace.quotient_irrelevant f (normalSymmetricPresentation_surjective I)
+  exact @asIso (projectivizedNormal I).Modules _ _ _ (ProjTwist.mapPullback f hf n)
+    (Projectivization.isIso_mapPullback_fromSymmetric (R ⧸ I) I.Cotangent f hf n)
+
 variable (rs : List R) (h : RingTheory.Sequence.IsWeaklyRegular R rs)
 local notation "J" => Ideal.ofList rs
 
@@ -49,7 +72,8 @@ private def normalToSymmetric : normalHomogeneous J →+*ᵍ
     intro n x hx
     rw [←normalSymmetricPresentation_homogeneous J n] at hx
     obtain ⟨y,hy,rfl⟩ := hx
-    exact (regularSequenceNormalBundleEquiv rs h).symm_apply_apply y ▸ hy
+    change (regularSequenceNormalBundleEquiv rs h).symm ((regularSequenceNormalBundleEquiv rs h) y) ∈ _
+    simpa only [AlgEquiv.symm_apply_apply] using hy
 
 private theorem normal_left_inv : (normalToSymmetric rs h).comp (symmetricToNormal J) = GradedRingHom.id _ := by
   apply DFunLike.ext; intro x; exact (regularSequenceNormalBundleEquiv rs h).symm_apply_apply x

@@ -12,3 +12,11 @@ The input is a scheme and its native quasi-coherent ideal sheaf, `X.IdealSheafDa
 The effective Cartier condition uses locally principal ideals with non-zero-divisor generators, on an actual affine open cover. `hasCartierInverseImage_iff` verifies the equivalence between the local computation and the intrinsic condition on the ideal sheaf of the scheme-theoretic inverse image. The universal property is a theorem about the constructed scheme, not a field imposed on abstract input data.
 
 This package does not identify the twisting sheaf with the exceptional line bundle, assert cartesianness for nonflat base change, or prove the Chow blowup formula.
+
+## Exceptional divisor and the conormal algebra
+
+Import `TruthMines.Core.AlgebraicGeometry.Blowup.ExceptionalRegular`. The ordinary exceptional divisor in [Stacks 42.53(3),(6)](https://stacks.math.columbia.edu/tag/0FBG) is the inverse image of the original centre in the blowup. It is **not** the blowup of the ideal after pulling the ideal back to the centre.
+
+- `exceptional_cartesian` identifies this fibre over any affine base with the genuine projective spectrum of the associated graded algebra. In the homogeneous chart indexed by an ideal element, `exceptionalChartQuotient` identifies the chart of that projective spectrum with the full quotient by the exceptional equation, not only its reduction.
+- For any scheme, `projectivizedNormal_chart` gives the comparison over every affine open of the closed centre coming from the ambient scheme. Together the chart maps form the open cover `exceptionalProjectiveCover`. This description retains all nilpotents, without regularity or finite generation of the ideal.
+- `exceptionalToConormalProjective` realizes the closed immersion in the quotient-convention projectivization of the conormal module on an affine chart. For a weakly regular sequence, `exceptionalRegularIso` identifies the entire projective schemes over their quotient base, using the actual symmetric presentation of the [conormal algebra](https://stacks.math.columbia.edu/tag/062Z). The restrictions `reesTwistOnExceptional` and `conormalTwistOnExceptional` identify the genuine twisting sheaves in every nonnegative degree. These twisting-sheaf comparisons do not identify the ideal of the exceptional divisor with the positive twist.

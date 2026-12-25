@@ -8,7 +8,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.Functorial
 
 open TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u
@@ -26,7 +26,7 @@ private theorem chart_over_spec (U : X.affineOpens) :
   apply (affineSquare I U).of_iso (.refl _) U.property.isoSpec (.refl _) (.refl _)
   · simp
   · simp
-  · simp [IsAffineOpen.fromSpec]
+  · simp only [Iso.refl_hom,Category.comp_id,IsAffineOpen.fromSpec,Iso.hom_inv_id_assoc]
   · simp
 
 private theorem center_square (U : X.affineOpens) :
@@ -66,5 +66,14 @@ theorem projectivizedNormal_chart (U : X.affineOpens) :
   · rw [exceptionalChartInclusion_toBlowup]
     exact (full_chart I U).flip
   · exact (exceptionalChartInclusion_toCenter I U).symm
+
+/-- The exceptional subscheme is covered by the genuine projective spectra of the
+associated graded algebras. The index ranges over all affine opens of the ambient scheme;
+nothing is assumed about generation or the existence of a single affine centre. -/
+def exceptionalProjectiveCover : (exceptional I).OpenCover :=
+  (I.subschemeCover.openCover.pullback₁ (divisorOverCenter I)).copy X.affineOpens
+    (fun U ↦ projectivizedNormal (I.ideal U)) (exceptionalChartInclusion I) (Equiv.refl _)
+    (fun U ↦ (projectivizedNormal_chart I U).flip.isoPullback)
+    (fun U ↦ (projectivizedNormal_chart I U).flip.isoPullback_hom_fst.symm)
 
 end TruthMines.Core.AlgebraicGeometry.Blowup
