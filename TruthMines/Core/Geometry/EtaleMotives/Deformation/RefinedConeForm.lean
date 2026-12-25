@@ -1,8 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConormalFormNaturality
-public import TruthMines.Core.Geometry.EtaleMotives.VectorSubbundleUniversal
-public import TruthMines.Core.Geometry.EtaleMotives.BundleQuotientKernelRank
 
 /-! # The actual subbundle embedding in an excess square
 For a Cartesian square of regular immersions, the cone inclusion occurring

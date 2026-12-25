@@ -42,9 +42,6 @@ theorem idealAdjoint_vanish :
     rw [Scheme.Hom.comp_app, CommRingCat.comp_apply, hz, map_zero]
   exact transport_vanish (centerCartesian f I).w.symm A y ht
 
-instance push_zero : (Scheme.Modules.pushforward f).PreservesZeroMorphisms where
-  map_zero _ _ := rfl
-
 /-- Pullback of ambient functions carries ideal sections into the
 scheme-theoretic inverse-image ideal. -/
 def idealAdjoint :

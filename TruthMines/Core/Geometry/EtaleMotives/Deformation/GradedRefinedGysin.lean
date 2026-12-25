@@ -25,6 +25,15 @@ def gysinOnAt (p t : ℤ) (ht : t=p+d) :
 @[simp] theorem gysinOnAt_refl (p : ℤ) :
     gysinOnAt f I _ rfl d hd s p (p+d) rfl = refinedGysin f I d hd s p := rfl
 
+/-- In particular changing only the output index can be discharged by
+transporting the result in the Chow group on the specified centre. -/
+theorem cast_gysinOnAt (p q : ℤ) (e : p=q) (a : ChowGroup (.ofField s) (q+d)) :
+    cast (congrArg (ChowGroup (.ofField (J.subschemeι ≫ s))) e)
+      (gysinOnAt f I J eJ d hd s p (q+d) (congrArg (· + (d:ℤ)) e.symm) a) =
+      gysinOn f I J eJ d hd s q a := by
+  subst q
+  rfl
+
 theorem fieldFlat_gysinOn_model (B : J.subscheme.Modules) (hb : HasLocalFrames B d)
     (b : VectorTotalSpace.total B d hb ⟶ VectorTotalSpace.total (conormalModule I) d (he I d hd))
     (cart : IsPullback b (projection B d hb) (bundleProjection I d hd) (centerOn f I J eJ))

@@ -33,3 +33,9 @@ proves the equality of classes on W itself.
 
 Source: William Fulton, [*Intersection Theory*, 2nd ed.](https://doi.org/10.1007/978-1-4612-1700-8),
 §6.3, Theorem 6.3 (excess intersection formula).
+
+Two concrete normalizations are available without unfolding the graded
+comparison: `excessIntersection_sameCodimension` identifies both Gysin
+maps with no cast in the result, and `excessIntersection_line` expresses
+the excess-one action as the negative Cartier cap for the actual
+conormal kernel line.

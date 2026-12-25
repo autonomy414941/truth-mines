@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedGysinCenter
 public import TruthMines.Core.Geometry.EtaleMotives.VectorSubbundleBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.VectorSubbundlePush
+public import TruthMines.Core.Geometry.EtaleMotives.BundleQuotientKernelRank
 /-! # The excess normal sequence and its Cartesian tests
 The quotient on conormals remains a short exact sequence of vector bundles
 after any test. Its canonical inclusion realizes the cone morphisms of the

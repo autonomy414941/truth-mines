@@ -67,5 +67,39 @@ theorem excessIntersection (p : ℤ) (a : ChowGroup (.ofField s) (p+n)) :
   rw [map_zsmul]
   exact large.trans (comp.symm.trans ((congrArg iPush small.symm).trans top))
 
+/-- In the absence of excess, the two refined maps agree on the centre
+itself, without a grading cast in the public statement. The final test may
+still be nonflat. -/
+theorem excessIntersection_sameCodimension (h : LocallyRegularSequence I n)
+    (p : ℤ) (a : ChowGroup (.ofField s) (p+n)) :
+    gysinOn (g ≫ f) I ((I.comap f).comap g) (I.comap_comp g f).symm n h s p a =
+      refinedGysin g (I.comap f) n hJ s p a := by
+  let sw := ((I.comap f).comap g).subschemeι ≫ s
+  let C := cast (congrArg (ChowGroup (.ofField sw)) (show p-((0:ℕ):ℤ) = p by simp))
+  have z := excessIntersection g f I n 0 h hJ s p a
+  have cz := congrArg C z
+  refine (cast_gysinOnAt (g ≫ f) I ((I.comap f).comap g) (I.comap_comp g f).symm n h s
+    (p-((0:ℕ):ℤ)) p (by simp) a).symm.trans (cz.trans ?_)
+  dsimp only [C]
+  rw [pow_zero, one_smul, Relative.chowChern_zero_apply]
+  exact eq_of_heq ((cast_heq ..).trans (cast_heq ..))
+
+
+/-- An excess line contributes the negative Cartier action of the actual
+conormal kernel line, since its dual is the excess normal line. -/
+theorem excessIntersection_line (h : LocallyRegularSequence I (n+1))
+    (p : ℤ) (a : ChowGroup (.ofField s) (p+n)) :
+    gysinOnAt (g ≫ f) I ((I.comap f).comap g) (I.comap_comp g f).symm
+        (n+1) h s (p-1) (p+n) (by push_cast; omega) a =
+      -separatedChowCap (((I.comap f).comap g).subschemeι ≫ s) (p-1)
+        ((hasLocalFrames_one (testExcessSequence g f I).X₁).mp (HasLocalFrames.pullback (centerMap g (I.comap f))
+          (excessFrames f I n 1 h hJ)))
+        (cast (congrArg (Relative.fieldChow (((I.comap f).comap g).subschemeι ≫ s))
+          (show p = (p-1)+1 by omega)) (refinedGysin g (I.comap f) n hJ s p a)) := by
+  refine (excessIntersection g f I n 1 h hJ s p a).trans ?_
+  rw [pow_one, neg_one_zsmul]
+  apply congrArg Neg.neg
+  exact Relative.chowChern_line_apply _ _ _ p _
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ChangeAmbient

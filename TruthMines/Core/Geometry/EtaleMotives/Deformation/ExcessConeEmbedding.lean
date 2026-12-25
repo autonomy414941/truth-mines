@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RefinedConeForm
+public import TruthMines.Core.Geometry.EtaleMotives.VectorSubbundleUniversal
 /-! # The genuine subbundle in a square of regular immersions -/
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ChangeAmbient
