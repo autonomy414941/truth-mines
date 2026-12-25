@@ -24,7 +24,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts
 
-private theorem restrict_polynomial {A B V : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup V]
+theorem restrict_chern_polynomial {A B V : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup V]
     (C : B →+ B) (F : A →+ B) (R : B →+ V) (D : V →+ V) (h : Semiconj R C D)
     (r : ℕ) (b : ℕ → A) (hz : 0<r → ∀ a, R (C (F a)) = 0) :
     R (ChernPolynomial.evaluate C F r b) = ((-1:ℤ)^r) • R (F (b r)) := by
@@ -54,7 +54,7 @@ private theorem restrict_section {v : X ⟶ V} [IsProper v] {o : V ⟶ T} [IsOpe
     funext p; rw [Graded.pull_apply _ _ _ _ _ p p (by simp),fieldFlatChowPull_id]; rfl
   exact H.symm.trans (congrArg _ hi)
 
-private theorem restrict_bundle_pull (o : V ⟶ T) [IsOpenImmersion o] (t : T ⟶ X) [LocallyOfFiniteType t]
+theorem restrict_chow_bundle_pull (o : V ⟶ T) [IsOpenImmersion o] (t : T ⟶ X) [LocallyOfFiniteType t]
     [QuasiCompact t] [Flat t] (v : V ⟶ X) [LocallyOfFiniteType v] [QuasiCompact v] [Flat v] (e : o ≫ t = v)
     [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian V] [AlgebraicGeometry.IsNoetherian T]
     (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] {r : ℕ} (hs : FibersOfPureDimension t r)
@@ -82,7 +82,7 @@ omit [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] in
 private theorem v_over : o ≫ π ≫ s = v ≫ s :=
   (Category.assoc ..).symm.trans ((affineEmbedding_over E (n+1) he) =≫ s)
 
-private theorem restrict_positive_column :
+theorem affineEmbedding_restrict_hyperplane_column :
     letI : X.IsSeparated := ⟨by rw [←terminal.comp_from s]; infer_instance⟩
     letI := noetherianOverField s
     letI : IsProper π := (IsPolarizedBundle.proper_flat (n+1) K π s _ H).1
@@ -158,13 +158,13 @@ theorem affineZero_push (r : ℕ) (h : HasLocalFrames E r) (a : fieldChowFamily 
   have killed : 0<r → ∀ y, R (C (F y)) = 0 := by
     rintro hrpos y
     obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hrpos.ne'
-    exact restrict_positive_column E s n h y
+    exact affineEmbedding_restrict_hyperplane_column E s n h y
   change Graded.push az (q ≫ s) s ea a = _
   calc
     _ = R (Graded.push z (p ≫ s) s ez a) := (restrict_section (affineZero_comp E r h) s (q ≫ s) (p ≫ s) ea eo ez a).symm
     _ = R (ChernPolynomial.evaluate C F r b) := congrArg R (completionZero_class E r h s a)
-    _ = ((-1:ℤ)^r) • R (F (b r)) := restrict_polynomial C F R D compat r b killed
-    _ = _ := congrArg (((-1:ℤ)^r) • ·) (restrict_bundle_pull j p q (affineEmbedding_over E r h) s hr (pureFibers E r h) (b r))
+    _ = ((-1:ℤ)^r) • R (F (b r)) := restrict_chern_polynomial C F R D compat r b killed
+    _ = _ := congrArg (((-1:ℤ)^r) • ·) (restrict_chow_bundle_pull j p q (affineEmbedding_over E r h) s hr (pureFibers E r h) (b r))
 
 /-- The self-intersection formula degree by degree, with the canonical pullback target
 in the original integer degree (no dimension cast on the input class). -/
