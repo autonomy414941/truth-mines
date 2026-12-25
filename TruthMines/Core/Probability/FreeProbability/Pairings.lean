@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Probability.FreeProbability.Relabel
+public import TruthMines.Core.Probability.FreeProbability.PairPartition
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Fintype.Sigma
@@ -35,29 +36,13 @@ theorem even_card_of_pairing (P : NCPairing s) : Even s.card := by
   refine ⟨P.val.val.parts.card,?_⟩
   rw [← h,Finset.sum_const,Nat.nsmul_eq_mul,Nat.mul_two]
 
-private theorem pair_part_eq (P : NCPairing s) {a b : α} (ha : a∈s)
-    (hb : b∈P.val.val.part a) (hne : a≠b) :
-    P.val.val.part a={a,b} := by
-  symm
-  apply Finset.eq_of_subset_of_card_le
-  · exact insert_subset_iff.mpr ⟨P.val.val.mem_part ha,singleton_subset_iff.mpr hb⟩
-  · rw [P.property _ (P.val.val.part_mem.mpr ha)]
-    simp [hne]
-
 theorem partner_exists (P : NCPairing s) {a : α} (ha : a∈s) :
     ∃! b : α,b∈s ∧ a≠b ∧ P.val.val.part a={a,b} := by
-  have hcard := P.property _ (P.val.val.part_mem.mpr ha)
-  have ham := P.val.val.mem_part ha
-  have he : ((P.val.val.part a).erase a).card=1 := by
-    rw [card_erase_of_mem ham,hcard]
-  obtain ⟨b,hb⟩ := card_eq_one.mp he
-  have hbm : b∈(P.val.val.part a).erase a := by rw [hb]; simp
-  obtain ⟨hne,hbp⟩ := mem_erase.mp hbm
-  have hbs := P.val.val.subset (P.val.val.part_mem.mpr ha) hbp
-  refine ⟨b,⟨hbs,hne.symm,pair_part_eq P ha hbp hne.symm⟩,?_⟩
+  obtain ⟨b,hb,hu⟩ := GaussianWick.partner_exists
+    (⟨P.val.val,P.property⟩ : GaussianWick.PairPartition s) ha
+  refine ⟨b,⟨(mem_erase.mp hb.1).2,(mem_erase.mp hb.1).1.symm,hb.2⟩,?_⟩
   intro c hc
-  have hcm : c∈(P.val.val.part a).erase a := by rw [hc.2.2]; simp [hc.2.1.symm]
-  rwa [hb,mem_singleton] at hcm
+  exact hu c ⟨mem_erase.mpr ⟨hc.2.1.symm,hc.1⟩,hc.2.2⟩
 
 def inner (s : Finset α) (a b : α) : Finset α := s.filter (fun x=>a<x ∧ x<b)
 def outer (s : Finset α) (b : α) : Finset α := s.filter (fun x=>b<x)
