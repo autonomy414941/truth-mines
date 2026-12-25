@@ -2,11 +2,12 @@
 
 Shared Mathlib+ mathematical and pure-kernel verification layer for Truth Mines. Import from `TruthMines/Core/` before re-proving reusable theorems or writing new certificate checkers.
 
-This file is a compact domain and depth-2 index. Detailed symbol tables for multi-file subtrees live in each subtree's `README.md` (notably [NumberTheory/README.md](NumberTheory/README.md)). Active foundation tracks are listed in [FOUNDATIONS.md](FOUNDATIONS.md).
+This file is a compact domain and depth-2 index. Detailed symbol tables for multi-file subtrees live in each subtree's `README.md` (notably [NumberTheory/README.md](NumberTheory/README.md)). Foundation PR criteria live in [AGENTS.md](../../AGENTS.md) and [REVIEW.md](../../REVIEW.md); long-term structure goals live in [ARCHITECTURE.md](../../ARCHITECTURE.md).
 
 ## Conventions
 
-* **Subject layout**: Place shared modules in one of the 17 subject directories below.
+* **Subject layout**: Place shared modules in one of the approved subject directories enforced in `tools/check_submission.py` (the 24 Mathlib mathematical top-level domains plus 6 Truth Mines extensions: `Automata`, `Complexity`, `Distributed`, `GameTheory`, `OperatorTheory`, `Verification`).
+* **Existing home wins**: When a concept already has a `TruthMines/Core/` subtree, extend it in place rather than starting a parallel copy in another subject directory; relocate only via a Consolidation PR moving the whole subtree.
 * **No root-level modules**: Do not add `.lean` files directly under `TruthMines/Core/` (`TruthMines/KroneckerSDP/` is a documented sibling package).
 * **Lean 4.35 `module` isolation**: Begin with `module`, use narrow `public import`s (never `import Mathlib`), and export via `@[expose] public section`.
 * **Dependency direction**: Never import problem-specific packages outside `TruthMines/Core/`.
