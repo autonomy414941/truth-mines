@@ -41,7 +41,7 @@ $(j+1,j)$ **alone** can implement $(n,k)$, or settle the range $k<n<2k$.
 
 ## Model
 
-[Objects.lean](Objects.lean) uses Definitions 1, 5 and 6 of the 2019 paper.
+[Statement.lean](Statement.lean) (building on [LinearizableObjects.lean](../../Core/Distributed/LinearizableObjects.lean)) uses Definitions 1, 5 and 6 of the 2019 paper.
 The reply is a function of the port, the proposal and the whole finite
 history of earlier calls. Earlier replies are determined by those calls.
 Every proposal at every port has a reply after every prefix. The table

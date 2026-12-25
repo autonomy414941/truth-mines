@@ -2,7 +2,7 @@
 
 This package formalizes a counterexample to Pestov's conjecture (*Some universal constructions in abstract topological dynamics*, Conjecture 11.5 and Corollary 11.3; see also Bartošová and Zucker, *Fraïssé structures and a conjecture of Furstenberg*, Conjecture 1.1).
 
-The automorphism group `Tree` of the binary canopy tree is a locally compact, second-countable, non-discrete, non-precompact Polish group whose compact open leaf stabilizer has an infinite leaf orbit. Its right flow `ordering` of independent child orderings is minimal and its enveloping ambit `ordering.Envelope` is already the greatest ambit of `Tree`. Consequently, the canonical pointed map from the greatest ambit to the enveloping ambit of the universal minimal flow is a homeomorphism.
+The automorphism group `Tree` of the binary canopy tree is a locally compact, second-countable, non-discrete, non-precompact Polish group with an unbounded leaf orbit (while its compact open leaf stabilizers have bounded orbits). Its right flow `ordering` of independent child orderings is minimal and its enveloping ambit `ordering.Envelope` is already the greatest ambit of `Tree`. Consequently, the canonical pointed map from the greatest ambit to the enveloping ambit of the universal minimal flow is a homeomorphism.
 
 ## Formal layout
 

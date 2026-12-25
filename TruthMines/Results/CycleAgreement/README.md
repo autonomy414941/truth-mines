@@ -19,7 +19,7 @@ given arbitrary solutions of $(n,3)$ with $n\ge5$. This use of an external
 impossibility parallels Theorem 31 in the 2019 paper. Both protocol
 theorems are checked in Lean. [The five-port proof](../../FivePorts/README.md)
 explains the new obstruction between the diagonal and the
-[earlier $n\ge2k$ range](../../AgreementExtraction/README.md).
+[earlier $n\ge2k$ range](../AgreementExtraction/README.md).
 
 For $k=2$ the positive case at three ports complements Theorem 31, which
 rules out equivalence from four ports onwards. For $k\ge4$ we leave

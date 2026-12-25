@@ -89,7 +89,7 @@ sum can occur. Sorting the lifted pairs gives at most $g$ unordered
 representations. In the ordered convention, `IsB2.ordered` gives
 the bound $2g$ used in Martin and O'Bryant's $R(2g,N)$.
 
-[LowerBounds.lean](LowerBounds.lean) proves the following unconditionally.
+[Solution.lean](Solution.lean) (via [LowerBounds.lean](LowerBounds.lean)) proves the following unconditionally.
 
 - `lower_at_prime` gives $Kp$ points in $[1,W(p^2-1)]$ for every prime $p$
   and every $g\ge6$. The general `lift_at_prime` also applies to the

@@ -23,7 +23,7 @@ theorem width_pos (g : ℕ) : 0 < width g := by
   unfold width
   split_ifs <;> omega
 
-/-- Lift any ordered template_aux by the prime-order Bose–Chowla set. -/
+/-- Lift any ordered template by the prime-order Bose–Chowla set. -/
 theorem lift_at_prime_aux {g p w : ℕ} {A : Finset ℕ}
     (hAw : ∀ a ∈ A, a < w) (hAr : ∀ s, reps A A s ≤ g) (hp : p.Prime) :
     ∃ S : Finset ℕ, S.card = A.card * p ∧
@@ -36,7 +36,7 @@ theorem lift_at_prime_aux {g p w : ℕ} {A : Finset ℕ}
   obtain ⟨he,hsub⟩ := interleave_size hm hAw hDw
   exact ⟨_, by rw [he,hD], hsub, interleave_bound hm hAr hDr⟩
 
-/-- At every prime order the full size of the template_aux lifts to an
+/-- At every prime order the full size of the template lifts to an
 unordered representation bound on a positive integer interval. -/
 theorem lower_at_prime_aux {g p : ℕ} (hg : 6 ≤ g) (hp : p.Prime) :
     ∃ S : Finset ℕ, S.card = size g * p ∧

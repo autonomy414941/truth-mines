@@ -29,10 +29,6 @@ theorem embed_dense : DenseRange a.embed := by
 
 theorem embed_one : (a.embed 1).val = id := funext a.unit
 
-theorem post_mem (q : a.Envelope) (g : G) :
-    (fun x => a.act (q.val x) g) ∈ closure (Set.range a.shift) :=
-  (a.envelopeAction.act q g).property
-
 theorem embed_mul (g h : G) :
     a.envelopeAction.act (a.embed g) h = a.embed (g * h) :=
   Subtype.ext (funext fun x => (a.mul x g h).symm)

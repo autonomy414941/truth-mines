@@ -68,29 +68,11 @@ theorem pull_one (x : Orders) : pull x 1 = x := by
   funext v
   exact label_left _ _ _
 
-theorem pull_mul (x : Orders) (g h : Tree) : pull x (g*h) = pull (pull x g) h := by
-  funext v
-  exact (label_pull x g v.1 (coord h (v.1,2*v.2))).symm
-
-
 theorem label_continuous (n k : ℕ) : Continuous fun x => label x n k := by
   unfold label
   by_cases h : k % 2 = 0
   · simpa only [h, ↓reduceIte] using continuous_apply (A := fun _ : Vertex => Bool) (n,k/2)
   · simp only [h, ↓reduceIte]
     exact (continuous_of_discreteTopology (f := Bool.not)).comp (continuous_apply _)
-
-theorem pull_continuous : Continuous fun p : Orders × Tree => pull p.1 p.2 := by
-  apply continuous_pi
-  rintro ⟨n,k⟩
-  apply continuous_iff_continuousAt.mpr
-  intro p
-  have hc : Continuous fun q : Orders × Tree => coord q.2 (n,2*k) :=
-    (continuous_coord _).comp continuous_snd
-  apply ((label_continuous n (coord p.2 (n,2*k))).comp
-    (continuous_fst (Y := Tree))).continuousAt.congr_of_eventuallyEq
-  filter_upwards [locally_eq hc p] with q hq
-  change label q.1 n (coord q.2 (n,2*k)) = label q.1 n (coord p.2 (n,2*k))
-  rw [hq]
 
 end TruthMines.Results.Pestov
