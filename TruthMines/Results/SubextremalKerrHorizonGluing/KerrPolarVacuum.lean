@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.Defs
+public import TruthMines.Results.SubextremalKerrHorizonGluing.Defs
 
 /-!
 # Global Two-Chart `S²` Polar 4D Pure-Vacuum Verification for Ingoing Kerr
@@ -584,11 +584,9 @@ private lemma pderiv4_kerrIngoingCylMetric4 (M a : ℝ) {x : Vec4} (hx : x ∈ k
         simp [kerrMetricDeriv, kerrMetricDeriv_1, kerrMetricDeriv_2]
     rw [hsym, hmsym, pderiv4_kerrIngoingCyl_le M a hx lam ν μ hge]
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_0_33 (M a r y : ℝ) : ℝ :=
   (-M*a ^ 6*y ^ 6 + 2*M*a ^ 6*y ^ 4 - M*a ^ 6*y ^ 2 - M*a ^ 4*r ^ 2*y ^ 6 + 3*M*a ^ 4*r ^ 2*y ^ 4 - 3*M*a ^ 4*r ^ 2*y ^ 2 + M*a ^ 4*r ^ 2 + M*a ^ 2*r ^ 4*y ^ 4 - 2*M*a ^ 2*r ^ 4*y ^ 2 + M*a ^ 2*r ^ 4 + a ^ 6*r*y ^ 6 - a ^ 6*r*y ^ 4 + a ^ 4*r ^ 3*y ^ 6 + a ^ 4*r ^ 3*y ^ 4 - 2*a ^ 4*r ^ 3*y ^ 2 + 2*a ^ 2*r ^ 5*y ^ 4 - a ^ 2*r ^ 5*y ^ 2 - a ^ 2*r ^ 5 + r ^ 7*y ^ 2 - r ^ 7) / kerrDen a 0 3 r y
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_0 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   let r := x 1; let y := x 2
   if i = 0 ∧ j = 0 then (-M*a ^ 4*y ^ 2 - M*a ^ 2*r ^ 2*y ^ 2 + M*a ^ 2*r ^ 2 + M*r ^ 4) / kerrDen a 0 3 r y
@@ -606,11 +604,9 @@ private def kerrChris_0 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   else if i = 3 ∧ j = 3 then kerrChris_0_33 M a r y
   else 0
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_1_33 (M a r y : ℝ) : ℝ :=
   (2*M ^ 2*a ^ 4*r*y ^ 6 - 4*M ^ 2*a ^ 4*r*y ^ 4 + 2*M ^ 2*a ^ 4*r*y ^ 2 - 2*M ^ 2*a ^ 2*r ^ 3*y ^ 4 + 4*M ^ 2*a ^ 2*r ^ 3*y ^ 2 - 2*M ^ 2*a ^ 2*r ^ 3 - M*a ^ 6*y ^ 6 + 2*M*a ^ 6*y ^ 4 - M*a ^ 6*y ^ 2 - 3*M*a ^ 4*r ^ 2*y ^ 6 + 5*M*a ^ 4*r ^ 2*y ^ 4 - 3*M*a ^ 4*r ^ 2*y ^ 2 + M*a ^ 4*r ^ 2 - 3*M*a ^ 2*r ^ 4*y ^ 4 + 2*M*a ^ 2*r ^ 4*y ^ 2 + M*a ^ 2*r ^ 4 - 2*M*r ^ 6*y ^ 2 + 2*M*r ^ 6 + a ^ 6*r*y ^ 6 - a ^ 6*r*y ^ 4 + a ^ 4*r ^ 3*y ^ 6 + a ^ 4*r ^ 3*y ^ 4 - 2*a ^ 4*r ^ 3*y ^ 2 + 2*a ^ 2*r ^ 5*y ^ 4 - a ^ 2*r ^ 5*y ^ 2 - a ^ 2*r ^ 5 + r ^ 7*y ^ 2 - r ^ 7) / kerrDen a 0 3 r y
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_1 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   let r := x 1; let y := x 2
   if i = 0 ∧ j = 0 then (2*M ^ 2*a ^ 2*r*y ^ 2 - 2*M ^ 2*r ^ 3 - M*a ^ 4*y ^ 2 - M*a ^ 2*r ^ 2*y ^ 2 + M*a ^ 2*r ^ 2 + M*r ^ 4) / kerrDen a 0 3 r y
@@ -626,11 +622,9 @@ private def kerrChris_1 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   else if i = 3 ∧ j = 3 then kerrChris_1_33 M a r y
   else 0
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_2_33 (M a r y : ℝ) : ℝ :=
   (2*M*a ^ 4*r*y ^ 7 - 2*M*a ^ 4*r*y ^ 5 - 2*M*a ^ 4*r*y ^ 3 + 2*M*a ^ 4*r*y + 4*M*a ^ 2*r ^ 3*y ^ 5 - 8*M*a ^ 2*r ^ 3*y ^ 3 + 4*M*a ^ 2*r ^ 3*y - a ^ 6*y ^ 7 + a ^ 6*y ^ 5 - a ^ 4*r ^ 2*y ^ 7 - a ^ 4*r ^ 2*y ^ 5 + 2*a ^ 4*r ^ 2*y ^ 3 - 2*a ^ 2*r ^ 4*y ^ 5 + a ^ 2*r ^ 4*y ^ 3 + a ^ 2*r ^ 4*y - r ^ 6*y ^ 3 + r ^ 6*y) / kerrDen a 0 3 r y
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_2 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   let r := x 1; let y := x 2
   if i = 0 ∧ j = 0 then (-2*M*a ^ 2*r*y ^ 3 + 2*M*a ^ 2*r*y) / kerrDen a 0 3 r y
@@ -644,11 +638,9 @@ private def kerrChris_2 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   else if i = 3 ∧ j = 3 then kerrChris_2_33 M a r y
   else 0
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_3_33 (M a r y : ℝ) : ℝ :=
   (-M*a ^ 5*y ^ 6 + 2*M*a ^ 5*y ^ 4 - M*a ^ 5*y ^ 2 + M*a ^ 3*r ^ 2*y ^ 4 - 2*M*a ^ 3*r ^ 2*y ^ 2 + M*a ^ 3*r ^ 2 + a ^ 5*r*y ^ 6 - a ^ 5*r*y ^ 4 + 2*a ^ 3*r ^ 3*y ^ 4 - 2*a ^ 3*r ^ 3*y ^ 2 + a*r ^ 5*y ^ 2 - a*r ^ 5) / kerrDen a 0 3 r y
 
-set_option maxHeartbeats 600000 in
 private def kerrChris_3 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   let r := x 1; let y := x 2
   if i = 0 ∧ j = 0 then (-M*a ^ 3*y ^ 2 + M*a*r ^ 2) / kerrDen a 0 3 r y
@@ -672,7 +664,6 @@ private def kerrChris (M a : ℝ) (x : Vec4) (σ i j : Fin 4) : ℝ :=
   else if σ = 2 then kerrChris_2 M a x i j
   else kerrChris_3 M a x i j
 
-set_option maxHeartbeats 600000 in
 private lemma christoffel4_kerrIngoingCylMetric4 (M a : ℝ) {x : Vec4}
     (hx : x ∈ kerrIngoingCylDomain4) (σ μ ν : Fin 4) :
     christoffel4 (kerrIngoingCylMetric4 M a) x σ μ ν = kerrChris M a x σ μ ν := by
@@ -692,11 +683,9 @@ private lemma christoffel4_kerrIngoingCylMetric4 (M a : ℝ) {x : Vec4}
     apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
     ring
 
-set_option maxHeartbeats 600000 in
 private def kerrDChris_1_33 (M a r y : ℝ) : ℝ :=
   (2*M ^ 2*a ^ 6*y ^ 8 - 4*M ^ 2*a ^ 6*y ^ 6 + 2*M ^ 2*a ^ 6*y ^ 4 - 16*M ^ 2*a ^ 4*r ^ 2*y ^ 6 + 32*M ^ 2*a ^ 4*r ^ 2*y ^ 4 - 16*M ^ 2*a ^ 4*r ^ 2*y ^ 2 + 6*M ^ 2*a ^ 2*r ^ 4*y ^ 4 - 12*M ^ 2*a ^ 2*r ^ 4*y ^ 2 + 6*M ^ 2*a ^ 2*r ^ 4 - 6*M*a ^ 6*r*y ^ 8 + 16*M*a ^ 6*r*y ^ 6 - 18*M*a ^ 6*r*y ^ 4 + 8*M*a ^ 6*r*y ^ 2 - 12*M*a ^ 4*r ^ 3*y ^ 4 + 16*M*a ^ 4*r ^ 3*y ^ 2 - 4*M*a ^ 4*r ^ 3 - 6*M*a ^ 2*r ^ 5*y ^ 4 + 8*M*a ^ 2*r ^ 5*y ^ 2 - 2*M*a ^ 2*r ^ 5 + a ^ 8*y ^ 8 - a ^ 8*y ^ 6 + 3*a ^ 6*r ^ 2*y ^ 8 - 2*a ^ 6*r ^ 2*y ^ 6 - a ^ 6*r ^ 2*y ^ 4 + 7*a ^ 4*r ^ 4*y ^ 6 - 8*a ^ 4*r ^ 4*y ^ 4 + a ^ 4*r ^ 4*y ^ 2 + 5*a ^ 2*r ^ 6*y ^ 4 - 6*a ^ 2*r ^ 6*y ^ 2 + a ^ 2*r ^ 6 + r ^ 8*y ^ 2 - r ^ 8) / kerrDen a 0 4 r y
 
-set_option maxHeartbeats 600000 in
 private def kerrDChris_1 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   let r := x 1; let y := x 2
   if i = 0 ∧ j = 0 then (2*M ^ 2*a ^ 4*y ^ 4 - 16*M ^ 2*a ^ 2*r ^ 2*y ^ 2 + 6*M ^ 2*r ^ 4 - 2*M*a ^ 4*r*y ^ 4 + 8*M*a ^ 4*r*y ^ 2 + 8*M*a ^ 2*r ^ 3*y ^ 2 - 4*M*a ^ 2*r ^ 3 - 2*M*r ^ 5) / kerrDen a 0 4 r y
@@ -712,11 +701,9 @@ private def kerrDChris_1 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   else if i = 3 ∧ j = 3 then kerrDChris_1_33 M a r y
   else 0
 
-set_option maxHeartbeats 600000 in
 private def kerrDChris_2_33 (M a r y : ℝ) : ℝ :=
   (2*M*a ^ 6*r*y ^ 8 + 2*M*a ^ 6*r*y ^ 6 + 6*M*a ^ 6*r*y ^ 4 - 10*M*a ^ 6*r*y ^ 2 + 10*M*a ^ 4*r ^ 3*y ^ 6 + 14*M*a ^ 4*r ^ 3*y ^ 4 - 26*M*a ^ 4*r ^ 3*y ^ 2 + 2*M*a ^ 4*r ^ 3 + 20*M*a ^ 2*r ^ 5*y ^ 4 - 24*M*a ^ 2*r ^ 5*y ^ 2 + 4*M*a ^ 2*r ^ 5 - a ^ 8*y ^ 8 - a ^ 8*y ^ 6 - a ^ 6*r ^ 2*y ^ 8 - 6*a ^ 6*r ^ 2*y ^ 6 - a ^ 6*r ^ 2*y ^ 4 - 5*a ^ 4*r ^ 4*y ^ 6 - 8*a ^ 4*r ^ 4*y ^ 4 + a ^ 4*r ^ 4*y ^ 2 - 7*a ^ 2*r ^ 6*y ^ 4 - 2*a ^ 2*r ^ 6*y ^ 2 + a ^ 2*r ^ 6 - 3*r ^ 8*y ^ 2 + r ^ 8) / kerrDen a 0 4 r y
 
-set_option maxHeartbeats 600000 in
 private def kerrDChris_2 (M a : ℝ) (x : Vec4) (i j : Fin 4) : ℝ :=
   let r := x 1; let y := x 2
   if i = 0 ∧ j = 0 then (6*M*a ^ 4*r*y ^ 4 - 10*M*a ^ 4*r*y ^ 2 - 6*M*a ^ 2*r ^ 3*y ^ 2 + 2*M*a ^ 2*r ^ 3) / kerrDen a 0 4 r y
@@ -1096,7 +1083,98 @@ private lemma pderiv4_kerrChris_trace (M a : ℝ) {x : Vec4} (hx : x ∈ kerrIng
       (hcd.contDiffAt (isOpen_kerrIngoingCylDomain4.mem_nhds hx)).differentiableAt (by simp)
     exact pderiv4_eq_zero_of_indep hdiff fun t => by simp [basisVec4_apply]
 
-set_option maxHeartbeats 800000 in
+private def kerrRicciAlg (M a : ℝ) (x : Vec4) (μ ν : Fin 4) : ℝ :=
+  (kerrDChris_1 M a x ν μ + kerrDChris_2 M a x ν μ) - kerrDTraceMat a x ν μ +
+    (∑ σ : Fin 4, ∑ lam : Fin 4, kerrChris M a x σ σ lam * kerrChris M a x lam ν μ) -
+    (∑ σ : Fin 4, ∑ lam : Fin 4, kerrChris M a x σ ν lam * kerrChris M a x lam σ μ)
+
+private lemma kerrRicciAlg_zero_0 (M a : ℝ) {x : Vec4}
+    (hs_ne : 1 - (x 2) ^ 2 ≠ 0) (hSig_ne : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 ≠ 0) (ν : Fin 4) :
+    kerrRicciAlg M a x 0 ν = 0 := by
+  unfold kerrRicciAlg
+  fin_cases ν <;>
+    (simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
+      kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
+      kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33,
+      kerrChris_3, kerrChris_3_33, kerrDen]
+     generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
+     apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
+     ring)
+
+private lemma kerrRicciAlg_zero_1 (M a : ℝ) {x : Vec4}
+    (hs_ne : 1 - (x 2) ^ 2 ≠ 0) (hSig_ne : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 ≠ 0) (ν : Fin 4) :
+    kerrRicciAlg M a x 1 ν = 0 := by
+  unfold kerrRicciAlg
+  fin_cases ν <;>
+    (simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
+      kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
+      kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33,
+      kerrChris_3, kerrChris_3_33, kerrDen]
+     generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
+     apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
+     ring)
+
+private lemma kerrRicciAlg_zero_2 (M a : ℝ) {x : Vec4}
+    (hs_ne : 1 - (x 2) ^ 2 ≠ 0) (hSig_ne : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 ≠ 0) (ν : Fin 4) :
+    kerrRicciAlg M a x 2 ν = 0 := by
+  unfold kerrRicciAlg
+  fin_cases ν <;>
+    (simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
+      kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
+      kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33,
+      kerrChris_3, kerrChris_3_33, kerrDen]
+     generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
+     apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
+     ring)
+
+private lemma kerrRicciAlg_zero_3_012 (M a : ℝ) {x : Vec4}
+    (hs_ne : 1 - (x 2) ^ 2 ≠ 0) (hSig_ne : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 ≠ 0)
+    (ν : Fin 4) (hν : ν ≠ 3) :
+    kerrRicciAlg M a x 3 ν = 0 := by
+  unfold kerrRicciAlg
+  fin_cases ν
+  · simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
+      kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
+      kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33,
+      kerrChris_3, kerrChris_3_33, kerrDen]
+    generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
+    apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
+    ring
+  · simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
+      kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
+      kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33,
+      kerrChris_3, kerrChris_3_33, kerrDen]
+    generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
+    apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
+    ring
+  · simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
+      kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
+      kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33,
+      kerrChris_3, kerrChris_3_33, kerrDen]
+    generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
+    apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
+    ring
+  · exact False.elim (hν rfl)
+
+private lemma kerrRicciAlg_zero_33 (M a : ℝ) {x : Vec4}
+    (hs_ne : 1 - (x 2) ^ 2 ≠ 0) (hSig_ne : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 ≠ 0) :
+    kerrRicciAlg M a x 3 3 = 0 := by
+  unfold kerrRicciAlg
+  simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+    Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
+    kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
+    kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33,
+    kerrChris_3, kerrChris_3_33, kerrDen]
+  generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
+  apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
+  ring
+
 /-- Exact 4D pure-vacuum Einstein theorem on the cylindrical ingoing Kerr domain `{r > 0, |y| < 1}`. -/
 theorem satisfiesEinsteinVacuum4_kerrIngoingCyl (M a : ℝ) :
     SatisfiesEinsteinVacuum4 (kerrIngoingCylMetric4 M a) kerrIngoingCylDomain4 where
@@ -1150,15 +1228,20 @@ theorem satisfiesEinsteinVacuum4_kerrIngoingCyl (M a : ℝ) :
       ring
     rw [hdiv_sum]
     simp_rw [christoffel4_kerrIngoingCylMetric4 M a hx]
-    fin_cases μ <;> fin_cases ν
-    all_goals
-      simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-        Fin.reduceEq, and_self, and_false, false_and, ↓reduceIte,
-        kerrDChris_1, kerrDChris_1_33, kerrDChris_2, kerrDChris_2_33, kerrDTraceMat, kerrChris,
-        kerrChris_0, kerrChris_0_33, kerrChris_1, kerrChris_1_33, kerrChris_2, kerrChris_2_33, kerrChris_3, kerrChris_3_33, kerrDen]
-      generalize hS : (x 1) ^ 2 + a ^ 2 * (x 2) ^ 2 = S at hSig_ne ⊢
-      apply sub_eq_zero.mp; field_simp [hs_ne, hSig_ne]; try rw [← hS]
-      ring
+    have halg_eq :
+        kerrDChris_1 M a x ν μ + kerrDChris_2 M a x ν μ - kerrDTraceMat a x ν μ +
+          ((∑ σ : Fin 4, ∑ lam : Fin 4, kerrChris M a x σ σ lam * kerrChris M a x lam ν μ) -
+           (∑ σ : Fin 4, ∑ lam : Fin 4, kerrChris M a x σ ν lam * kerrChris M a x lam σ μ)) =
+        kerrRicciAlg M a x μ ν := by
+      unfold kerrRicciAlg; ring
+    rw [halg_eq]
+    fin_cases μ
+    · exact kerrRicciAlg_zero_0 M a hs_ne hSig_ne ν
+    · exact kerrRicciAlg_zero_1 M a hs_ne hSig_ne ν
+    · exact kerrRicciAlg_zero_2 M a hs_ne hSig_ne ν
+    · by_cases hν : ν = 3
+      · subst hν; exact kerrRicciAlg_zero_33 M a hs_ne hSig_ne
+      · exact kerrRicciAlg_zero_3_012 M a hs_ne hSig_ne ν hν
 
 /-! ### 3. Global two-chart `S²` polar 4D Einstein vacuum and symmetries -/
 
@@ -1282,7 +1365,6 @@ def covDerivVec4 (g : Sym2Field4) (X Y : Vec4 → Vec4) (x : Vec4) : Vec4 :=
 def horizonKillingCylVec4 (M a : ℝ) (_x : Vec4) : Vec4 :=
   mkVec4 1 0 0 (kerrHorizonAngularVelocity M a)
 
-set_option maxHeartbeats 800000 in
 /-- **Geometric Surface-Gravity Theorem (`∇_{ξ_ℋ} ξ_ℋ = κ_ℋ ξ_ℋ`)**:
 Along the outer Kerr event horizon `{r = r_+(M, a)}` (`0 < M`, `|a| ≤ M`) in ingoing Kerr
 coordinates, the Levi-Civita covariant acceleration `covDerivVec4` of the horizon Killing

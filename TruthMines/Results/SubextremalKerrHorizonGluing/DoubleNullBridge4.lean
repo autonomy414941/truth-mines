@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.KerrPolarVacuum
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPolarVacuum
 public import TruthMines.BlackHoleUniqueness.TwiceContractedBianchi
 
 /-!

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
-public import TruthMines.SubextremalKerrHorizonGluing.DoubleNullJetSolver
+public import TruthMines.Results.SubextremalKerrHorizonGluing.DoubleNullJetSolver
 public import TruthMines.BlackHoleUniqueness.ChartPullback4
 
 /-!
@@ -1210,8 +1210,6 @@ def solveVacuumStage5 {v_lo v_hi v₀ : ℝ} (hv₀ : v₀ ∈ Ioo v_lo v_hi)
   b32 := fun _ => 0
   b33 := fun _ => 0
   tau3 := fun _ => 0
-
-set_option maxHeartbeats 400000 in
 lemma solveVacuumStage5_spec {s : ℕ} {v_lo v_hi v₀ : ℝ} (hv₀ : v₀ ∈ Ioo v_lo v_hi)
     {I : VacuumJetInitialData4} {J₃ : DoubleNullJetData4}
     (hJ₃_2 : JetDataContDiffOn4 2 v_lo v_hi J₃)

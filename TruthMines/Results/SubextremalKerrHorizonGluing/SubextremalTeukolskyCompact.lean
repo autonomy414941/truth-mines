@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.SubextremalTeukolskyUniformize
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolskyUniformize
 
 /-!
 # Full `+1` Sobolev Smoothing and Rellich Compactness of `𝒬_shear - 𝒬_principal` and `𝒫_sub - 𝒫_principal`

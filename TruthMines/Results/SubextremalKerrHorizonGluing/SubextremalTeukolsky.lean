@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.SphereSobolev
-public import TruthMines.SubextremalKerrHorizonGluing.PartialBridgeController
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereSobolev
+public import TruthMines.Results.SubextremalKerrHorizonGluing.PartialBridgeController
 
 /-!
 # Subextremal Kerr Horizon Collar Operators, Hodge Reduction, and Full-Spin Analytic Invertibility
@@ -1715,17 +1715,15 @@ lemma killChart_second_expand {g : Pt2 → ℝ} (c : Bool) (i j : Fin 3) {p : Pt
       pderivY_add (hLX.fun_mul hdx) (hLY.fun_mul hdy),
       pderivY_mul hLX hdx, pderivY_mul hLY hdy, hsym]
   ring
-
-set_option maxHeartbeats 800000 in
-lemma tracefreeHessChart_eq_planar (c : Bool) (a b : Fin 3) {g : Pt2 → ℝ} {p : Pt2}
+private lemma tracefreeHessChart_eq_planar_0 (c : Bool) (b : Fin 3) {g : Pt2 → ℝ} {p : Pt2}
     (hdx : DifferentiableAt ℝ (pderivX g) p)
     (hdy : DifferentiableAt ℝ (pderivY g) p)
     (hsym : pderivY (pderivX g) p = pderivX (pderivY g) p) :
-    (1 + normSq2 p) ^ 2 * tracefreeHessChart c a b g p =
+    (1 + normSq2 p) ^ 2 * tracefreeHessChart c 0 b g p =
       (1 + normSq2 p) *
-        (killVecX c a p * killVecX c b p * planarHess1 g p +
-         (killVecX c a p * killVecY c b p + killVecY c a p * killVecX c b p) * planarHess2 g p -
-         killVecY c a p * killVecY c b p * planarHess1 g p) := by
+        (killVecX c 0 p * killVecX c b p * planarHess1 g p +
+         (killVecX c 0 p * killVecY c b p + killVecY c 0 p * killVecX c b p) * planarHess2 g p -
+         killVecY c 0 p * killVecY c b p * planarHess1 g p) := by
   have hd : 1 + normSq2 p ≠ 0 := one_add_normSq2_ne_zero p
   have hk2 : ∀ i j : Fin 3, killChart c i (killChart c j g) p = _ :=
     fun i j => killChart_second_expand c i j hdx hdy hsym
@@ -1741,40 +1739,124 @@ lemma tracefreeHessChart_eq_planar (c : Bool) (a b : Fin 3) {g : Pt2 → ℝ} {p
   have hpv4 : ∀ j, pderivY (killVecY c j) p =
       (if j = 0 then -poleSign c * p.2 else if j = 1 then poleSign c * p.1 else 0) :=
     fun j => (pderiv_killVec_single c j p).2.2.2
-  unfold tracefreeHessChart planarHess1 planarHess2
-  dsimp only
-  simp_rw [hk2]
-  simp only [hpv1, hpv2, hpv3, hpv4, Fin.sum_univ_three, killChart]
-  generalize pderivX (pderivX g) p = gXX
-  generalize pderivX (pderivY g) p = gXY
-  generalize pderivY (pderivY g) p = gYY
-  generalize pderivX g p = gX
-  generalize pderivY g p = gY
   have hω0 : (SmoothSphereFn.sphereOmega 0).chart c p = (2 * p.1) / (1 + normSq2 p) := rfl
   have hω1 : (SmoothSphereFn.sphereOmega 1).chart c p = (2 * p.2) / (1 + normSq2 p) := rfl
   have hω2 : (SmoothSphereFn.sphereOmega 2).chart c p =
       (poleSign c * (1 - normSq2 p)) / (1 + normSq2 p) := rfl
-  fin_cases a <;> fin_cases b <;>
+  unfold tracefreeHessChart planarHess1 planarHess2
+  dsimp only
+  simp_rw [hk2]
+  simp only [hpv1, hpv2, hpv3, hpv4, Fin.sum_univ_three, killChart]
+  generalize pderivX (pderivX g) p = gXX, pderivX (pderivY g) p = gXY,
+    pderivY (pderivY g) p = gYY, pderivX g p = gX, pderivY g p = gY
+  fin_cases b <;>
     (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte,
       hω0, hω1, hω2, leviCivita3, Fin.val_zero, Fin.val_one, Fin.val_two]
      cases c <;>
        (simp only [killVecX, killVecY, poleSign, Bool.false_eq_true, ↓reduceIte]
-        apply eq_of_sub_eq_zero
-        field_simp [hd]
-        unfold normSq2
-        ring))
+        apply eq_of_sub_eq_zero; field_simp [hd]; unfold normSq2; ring))
 
-set_option maxHeartbeats 800000 in
-lemma sum_tracefreeHessChart_sq_eq (c : Bool) {g : Pt2 → ℝ} {p : Pt2}
+private lemma tracefreeHessChart_eq_planar_1 (c : Bool) (b : Fin 3) {g : Pt2 → ℝ} {p : Pt2}
+    (hdx : DifferentiableAt ℝ (pderivX g) p)
+    (hdy : DifferentiableAt ℝ (pderivY g) p)
+    (hsym : pderivY (pderivX g) p = pderivX (pderivY g) p) :
+    (1 + normSq2 p) ^ 2 * tracefreeHessChart c 1 b g p =
+      (1 + normSq2 p) *
+        (killVecX c 1 p * killVecX c b p * planarHess1 g p +
+         (killVecX c 1 p * killVecY c b p + killVecY c 1 p * killVecX c b p) * planarHess2 g p -
+         killVecY c 1 p * killVecY c b p * planarHess1 g p) := by
+  have hd : 1 + normSq2 p ≠ 0 := one_add_normSq2_ne_zero p
+  have hk2 : ∀ i j : Fin 3, killChart c i (killChart c j g) p = _ :=
+    fun i j => killChart_second_expand c i j hdx hdy hsym
+  have hpv1 : ∀ j, pderivX (killVecX c j) p =
+      (if j = 0 then -poleSign c * p.2 else if j = 1 then poleSign c * p.1 else 0) :=
+    fun j => (pderiv_killVec_single c j p).1
+  have hpv2 : ∀ j, pderivY (killVecX c j) p =
+      (if j = 0 then -poleSign c * p.1 else if j = 1 then -poleSign c * p.2 else -1) :=
+    fun j => (pderiv_killVec_single c j p).2.1
+  have hpv3 : ∀ j, pderivX (killVecY c j) p =
+      (if j = 0 then poleSign c * p.1 else if j = 1 then poleSign c * p.2 else 1) :=
+    fun j => (pderiv_killVec_single c j p).2.2.1
+  have hpv4 : ∀ j, pderivY (killVecY c j) p =
+      (if j = 0 then -poleSign c * p.2 else if j = 1 then poleSign c * p.1 else 0) :=
+    fun j => (pderiv_killVec_single c j p).2.2.2
+  have hω0 : (SmoothSphereFn.sphereOmega 0).chart c p = (2 * p.1) / (1 + normSq2 p) := rfl
+  have hω1 : (SmoothSphereFn.sphereOmega 1).chart c p = (2 * p.2) / (1 + normSq2 p) := rfl
+  have hω2 : (SmoothSphereFn.sphereOmega 2).chart c p =
+      (poleSign c * (1 - normSq2 p)) / (1 + normSq2 p) := rfl
+  unfold tracefreeHessChart planarHess1 planarHess2
+  dsimp only
+  simp_rw [hk2]
+  simp only [hpv1, hpv2, hpv3, hpv4, Fin.sum_univ_three, killChart]
+  generalize pderivX (pderivX g) p = gXX, pderivX (pderivY g) p = gXY,
+    pderivY (pderivY g) p = gYY, pderivX g p = gX, pderivY g p = gY
+  fin_cases b <;>
+    (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+      hω0, hω1, hω2, leviCivita3, Fin.val_zero, Fin.val_one, Fin.val_two]
+     cases c <;>
+       (simp only [killVecX, killVecY, poleSign, Bool.false_eq_true, ↓reduceIte]
+        apply eq_of_sub_eq_zero; field_simp [hd]; unfold normSq2; ring))
+
+private lemma tracefreeHessChart_eq_planar_2 (c : Bool) (b : Fin 3) {g : Pt2 → ℝ} {p : Pt2}
+    (hdx : DifferentiableAt ℝ (pderivX g) p)
+    (hdy : DifferentiableAt ℝ (pderivY g) p)
+    (hsym : pderivY (pderivX g) p = pderivX (pderivY g) p) :
+    (1 + normSq2 p) ^ 2 * tracefreeHessChart c 2 b g p =
+      (1 + normSq2 p) *
+        (killVecX c 2 p * killVecX c b p * planarHess1 g p +
+         (killVecX c 2 p * killVecY c b p + killVecY c 2 p * killVecX c b p) * planarHess2 g p -
+         killVecY c 2 p * killVecY c b p * planarHess1 g p) := by
+  have hd : 1 + normSq2 p ≠ 0 := one_add_normSq2_ne_zero p
+  have hk2 : ∀ i j : Fin 3, killChart c i (killChart c j g) p = _ :=
+    fun i j => killChart_second_expand c i j hdx hdy hsym
+  have hpv1 : ∀ j, pderivX (killVecX c j) p =
+      (if j = 0 then -poleSign c * p.2 else if j = 1 then poleSign c * p.1 else 0) :=
+    fun j => (pderiv_killVec_single c j p).1
+  have hpv2 : ∀ j, pderivY (killVecX c j) p =
+      (if j = 0 then -poleSign c * p.1 else if j = 1 then -poleSign c * p.2 else -1) :=
+    fun j => (pderiv_killVec_single c j p).2.1
+  have hpv3 : ∀ j, pderivX (killVecY c j) p =
+      (if j = 0 then poleSign c * p.1 else if j = 1 then poleSign c * p.2 else 1) :=
+    fun j => (pderiv_killVec_single c j p).2.2.1
+  have hpv4 : ∀ j, pderivY (killVecY c j) p =
+      (if j = 0 then -poleSign c * p.2 else if j = 1 then poleSign c * p.1 else 0) :=
+    fun j => (pderiv_killVec_single c j p).2.2.2
+  have hω0 : (SmoothSphereFn.sphereOmega 0).chart c p = (2 * p.1) / (1 + normSq2 p) := rfl
+  have hω1 : (SmoothSphereFn.sphereOmega 1).chart c p = (2 * p.2) / (1 + normSq2 p) := rfl
+  have hω2 : (SmoothSphereFn.sphereOmega 2).chart c p =
+      (poleSign c * (1 - normSq2 p)) / (1 + normSq2 p) := rfl
+  unfold tracefreeHessChart planarHess1 planarHess2
+  dsimp only
+  simp_rw [hk2]
+  simp only [hpv1, hpv2, hpv3, hpv4, Fin.sum_univ_three, killChart]
+  generalize pderivX (pderivX g) p = gXX, pderivX (pderivY g) p = gXY,
+    pderivY (pderivY g) p = gYY, pderivX g p = gX, pderivY g p = gY
+  fin_cases b <;>
+    (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+      hω0, hω1, hω2, leviCivita3, Fin.val_zero, Fin.val_one, Fin.val_two]
+     cases c <;>
+       (simp only [killVecX, killVecY, poleSign, Bool.false_eq_true, ↓reduceIte]
+        apply eq_of_sub_eq_zero; field_simp [hd]; unfold normSq2; ring))
+
+lemma tracefreeHessChart_eq_planar (c : Bool) (a b : Fin 3) {g : Pt2 → ℝ} {p : Pt2}
+    (hdx : DifferentiableAt ℝ (pderivX g) p)
+    (hdy : DifferentiableAt ℝ (pderivY g) p)
+    (hsym : pderivY (pderivX g) p = pderivX (pderivY g) p) :
+    (1 + normSq2 p) ^ 2 * tracefreeHessChart c a b g p =
+      (1 + normSq2 p) *
+        (killVecX c a p * killVecX c b p * planarHess1 g p +
+         (killVecX c a p * killVecY c b p + killVecY c a p * killVecX c b p) * planarHess2 g p -
+         killVecY c a p * killVecY c b p * planarHess1 g p) := by
+  fin_cases a
+  · exact tracefreeHessChart_eq_planar_0 c b hdx hdy hsym
+  · exact tracefreeHessChart_eq_planar_1 c b hdx hdy hsym
+  · exact tracefreeHessChart_eq_planar_2 c b hdx hdy hsym
+private lemma sum_tracefreeHessChart_sq_eq_1 (c : Bool) {g : Pt2 → ℝ} {p : Pt2}
     (hdx : DifferentiableAt ℝ (pderivX g) p)
     (hdy : DifferentiableAt ℝ (pderivY g) p)
     (hsym : pderivY (pderivX g) p = pderivX (pderivY g) p) :
     8 * (∑ a : Fin 3, ∑ b : Fin 3, (tracefreeHessChart c a b g p) ^ 2) =
-      (1 + normSq2 p) ^ 2 * (planarHess1 g p ^ 2 + planarHess2 g p ^ 2) ∧
-    (∑ a : Fin 3, ∑ b : Fin 3, (tracefreeHessChart c a b g p) ^ 2) =
-      (∑ i : Fin 3, ∑ j : Fin 3, (killChart c i (killChart c j g) p) ^ 2) -
-        (1 / 2 : ℝ) * (∑ i : Fin 3, killChart c i (killChart c i g) p) ^ 2 -
-        (∑ j : Fin 3, (killChart c j g p) ^ 2) := by
+      (1 + normSq2 p) ^ 2 * (planarHess1 g p ^ 2 + planarHess2 g p ^ 2) := by
   have hd : 1 + normSq2 p ≠ 0 := one_add_normSq2_ne_zero p
   have hd2 : (1 + normSq2 p) ^ 2 ≠ 0 := pow_ne_zero 2 hd
   have hS : ∀ a b : Fin 3, tracefreeHessChart c a b g p =
@@ -1786,25 +1868,25 @@ lemma sum_tracefreeHessChart_sq_eq (c : Bool) {g : Pt2 → ℝ} {p : Pt2}
     rw [eq_div_iff hd]
     apply mul_left_cancel₀ hd
     linarith
-  have h1 : 8 * (∑ a : Fin 3, ∑ b : Fin 3, (tracefreeHessChart c a b g p) ^ 2) =
-      (1 + normSq2 p) ^ 2 * (planarHess1 g p ^ 2 + planarHess2 g p ^ 2) := by
-    simp_rw [hS]
-    simp only [Fin.sum_univ_three]
-    generalize planarHess1 g p = A
-    generalize planarHess2 g p = B
-    cases c <;>
-      (simp only [killVecX, killVecY, poleSign, Bool.false_eq_true, ↓reduceIte]
-       apply eq_of_sub_eq_zero
-       field_simp [hd, hd2]
-       unfold normSq2
-       ring)
-  refine ⟨h1, ?_⟩
-  suffices h2 :
-      8 * ((∑ i : Fin 3, ∑ j : Fin 3, (killChart c i (killChart c j g) p) ^ 2) -
-        (1 / 2 : ℝ) * (∑ i : Fin 3, killChart c i (killChart c i g) p) ^ 2 -
-        (∑ j : Fin 3, (killChart c j g p) ^ 2)) =
-      (1 + normSq2 p) ^ 2 * (planarHess1 g p ^ 2 + planarHess2 g p ^ 2) by
-    linarith
+  simp_rw [hS]
+  simp only [Fin.sum_univ_three]
+  generalize planarHess1 g p = A
+  generalize planarHess2 g p = B
+  cases c <;>
+    (simp only [killVecX, killVecY, poleSign, Bool.false_eq_true, ↓reduceIte]
+     apply eq_of_sub_eq_zero
+     field_simp [hd, hd2]
+     unfold normSq2
+     ring)
+
+private lemma sum_tracefreeHessChart_sq_eq_2 (c : Bool) {g : Pt2 → ℝ} {p : Pt2}
+    (hdx : DifferentiableAt ℝ (pderivX g) p)
+    (hdy : DifferentiableAt ℝ (pderivY g) p)
+    (hsym : pderivY (pderivX g) p = pderivX (pderivY g) p) :
+    8 * ((∑ i : Fin 3, ∑ j : Fin 3, (killChart c i (killChart c j g) p) ^ 2) -
+      (1 / 2 : ℝ) * (∑ i : Fin 3, killChart c i (killChart c i g) p) ^ 2 -
+      (∑ j : Fin 3, (killChart c j g p) ^ 2)) =
+    (1 + normSq2 p) ^ 2 * (planarHess1 g p ^ 2 + planarHess2 g p ^ 2) := by
   have hk2 : ∀ i j : Fin 3, killChart c i (killChart c j g) p = _ :=
     fun i j => killChart_second_expand c i j hdx hdy hsym
   have hpv1 : ∀ j, pderivX (killVecX c j) p =
@@ -1831,6 +1913,20 @@ lemma sum_tracefreeHessChart_sq_eq (c : Bool) {g : Pt2 → ℝ} {p : Pt2}
   cases c <;>
     (simp only [killVecX, killVecY, poleSign, normSq2, Bool.false_eq_true, ↓reduceIte]
      ring)
+
+lemma sum_tracefreeHessChart_sq_eq (c : Bool) {g : Pt2 → ℝ} {p : Pt2}
+    (hdx : DifferentiableAt ℝ (pderivX g) p)
+    (hdy : DifferentiableAt ℝ (pderivY g) p)
+    (hsym : pderivY (pderivX g) p = pderivX (pderivY g) p) :
+    8 * (∑ a : Fin 3, ∑ b : Fin 3, (tracefreeHessChart c a b g p) ^ 2) =
+      (1 + normSq2 p) ^ 2 * (planarHess1 g p ^ 2 + planarHess2 g p ^ 2) ∧
+    (∑ a : Fin 3, ∑ b : Fin 3, (tracefreeHessChart c a b g p) ^ 2) =
+      (∑ i : Fin 3, ∑ j : Fin 3, (killChart c i (killChart c j g) p) ^ 2) -
+        (1 / 2 : ℝ) * (∑ i : Fin 3, killChart c i (killChart c i g) p) ^ 2 -
+        (∑ j : Fin 3, (killChart c j g p) ^ 2) := by
+  have h1 := sum_tracefreeHessChart_sq_eq_1 c hdx hdy hsym
+  have h2 := sum_tracefreeHessChart_sq_eq_2 c hdx hdy hsym
+  exact ⟨h1, by linarith⟩
 
 lemma sphereIntegral_sum_tracefreeHessL_sq (f : SmoothSphereFn) :
     (∑ a : Fin 3, ∑ b : Fin 3,

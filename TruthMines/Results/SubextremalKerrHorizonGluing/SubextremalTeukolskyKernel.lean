@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.SubextremalTeukolskyCompact
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolskyCompact
 
 /-!
 # Full-Spin Elliptic Regularity Bootstrap, Kernel Triviality, and `ContinuousLinearEquiv` Invertibility

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.SubextremalTeukolskyStage12
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolskyStage12
 
 /-!
 # Uniformized Round-Sphere 2nd-Order Block `+1` Sobolev Smoothing Identities

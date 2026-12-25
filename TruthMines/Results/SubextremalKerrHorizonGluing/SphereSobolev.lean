@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.KerrDoubleNullEnds
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrDoubleNullEnds
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.Calculus.UniformLimitsDeriv

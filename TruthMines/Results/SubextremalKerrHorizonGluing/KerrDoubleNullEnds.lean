@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.KerrPolarVacuum
-public import TruthMines.SubextremalKerrHorizonGluing.DoubleNullVacuumSolve
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrPolarVacuum
+public import TruthMines.Results.SubextremalKerrHorizonGluing.DoubleNullVacuumSolve
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Analysis.ODE.Gronwall

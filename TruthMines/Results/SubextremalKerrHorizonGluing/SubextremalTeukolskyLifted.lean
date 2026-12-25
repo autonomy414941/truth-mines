@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.SubextremalTeukolskyFredholm
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolskyFredholm
 
 @[expose] public section
 
@@ -745,8 +745,6 @@ private lemma taylor_expand_dirs3_of_linear_jet_zero {p₀ : Pt2}
   conv_lhs => rw [hf_eq]
   rw [hadd hR_cd hS_cd, hOp_R, zero_add]
   exact hOp_sum Finset.univ
-
-set_option maxHeartbeats 600000 in
 /-- Local congruence on `stereoDisk2 4` and `ℝ`-linearity of `kerrBSubKOnlyPointwise` and
 `kerrBSubW1Pointwise` on `ContDiffOn ℝ smoothOrder _ (stereoDisk2 4)` inputs. -/
 lemma kerrBSub_congr_and_linear_on_disk4 (b : ℝ) (hb : |b| < 1) (c : Bool)
@@ -879,8 +877,6 @@ lemma kerrBSub_congr_and_linear_on_disk4 (b : ℝ) (hb : |b| < 1) (c : Bool)
         (hlin3.2.2.2.2.2.2.2.2.2.1 a)).2.2.2.2.2 (slicePt4 p₀) hz₀_cyl i
       unfold kerrBSubW1Pointwise
       rw [hc1, hc2, hlin4.2.2.2.2.2.2.2.2.2.2.2 a (slicePt4 p₀) hz₀_cyl i]
-
-set_option maxHeartbeats 600000 in
 /-- Pointwise `ℝ`-linearity on `stereoDisk2 4` of all remaining planar operators
 (`kerrF2Sym2Pointwise`, `kerrF2OmegaPointwise`, `kerrKFullPointwise`, `kerrW1RawPointwise`,
 `kerrF5Pointwise`, and `kerrRSub3Pointwise`) for `ContDiff ℝ smoothOrder` inputs. -/
@@ -1587,8 +1583,289 @@ private lemma pderiv4_one_stereoPullSym {t22 t23 t33 : Vec4 → ℝ} {y : Vec4}
       ext s; simp only [Pi.add_apply, stereoPullSym33, (hj_shift s).2.1, (hj_shift s).2.2]
     rw [hfn]; unfold stereoPullSym33
     exact (((hl22.const_mul _).add (hl23.const_mul _)).add (hl33.const_mul _))
+private lemma linStage_curv_stereoPullback_on (b : ℝ) (hb : |b| < 1)
+    {δJ_N δJ_S : DoubleNullJetData4}
+    (hN : JetSmoothOn4 δJ_N) (hS : JetSmoothOn4 δJ_S)
+    (heq : JetDataEqOn4 (annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ))
+      δJ_N (stereoPullbackJetData4 δJ_S))
+    (J_N J_S : DoubleNullJetData4)
+    (hJN_m : ∀ m : ℕ, JetDataContDiffOn4 (m + 4) 0 2 J_N)
+    (hJS_m : ∀ m : ℕ, JetDataContDiffOn4 (m + 4) 0 2 J_S)
+    (hJN_0 : J_N.toStage0 = (unitKerrVacJet b hb true).toStage0)
+    (hJS_0 : J_S.toStage0 = (unitKerrVacJet b hb false).toStage0)
+    (hJN_sm : JetSmoothOn4 J_N) (hJS_sm : JetSmoothOn4 J_S)
+    (hJ_eq : JetDataEqOn4 (annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ))
+      J_N (stereoPullbackJetData4 J_S))
+    {p : Vec4} (hp : p ∈ annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ)) (hp0 : p 0 = 0) :
+    let sp := stereoTransition4 p
+    (ricci4 (jetDoubleNullMetric4 J_N) p 1 2 =
+      stereoJac22 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 2 +
+        stereoJac23 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 3 ∧
+     ricci4 (jetDoubleNullMetric4 J_N) p 1 3 =
+      stereoJac23 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 2 +
+        stereoJac33 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 3 ∧
+     ricci4 (jetDoubleNullMetric4 J_N) p 2 2 =
+      stereoPullSym22 (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 2)
+        (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 3)
+        (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 3 3) p ∧
+     ricci4 (jetDoubleNullMetric4 J_N) p 2 3 =
+      stereoPullSym23 (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 2)
+        (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 3)
+        (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 3 3) p ∧
+     ricci4 (jetDoubleNullMetric4 J_N) p 3 3 =
+      stereoPullSym33 (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 2)
+        (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 3)
+        (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 3 3) p) ∧
+    (linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 0 1 =
+      linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 1 ∧
+     linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 1 2 =
+      stereoJac22 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 2 +
+        stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 3 ∧
+     linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 1 3 =
+      stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 2 +
+        stereoJac33 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 3 ∧
+     linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 0 2 =
+      stereoJac22 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 2 +
+        stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 3 ∧
+     linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 0 3 =
+      stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 2 +
+        stereoJac33 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 3 ∧
+     linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 2 2 =
+      stereoPullSym22 (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 2)
+        (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 3)
+        (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 3 3) p ∧
+     linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 2 3 =
+      stereoPullSym23 (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 2)
+        (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 3)
+        (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 3 3) p ∧
+     linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 3 3 =
+      stereoPullSym33 (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 2)
+        (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 3)
+        (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 3 3) p) ∧
+    (pderiv4 0 (fun w => linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) w 2 2) p =
+      stereoPullSym22
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 2) w)
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 3) w)
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 3 3) w) p ∧
+     pderiv4 0 (fun w => linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) w 2 3) p =
+      stereoPullSym23
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 2) w)
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 3) w)
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 3 3) w) p ∧
+     pderiv4 0 (fun w => linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) w 3 3) p =
+      stereoPullSym33
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 2) w)
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 3) w)
+        (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 3 3) w) p) := by
+  let Wa := annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ)
+  have hWa_open : IsOpen Wa := isOpen_annulusCylH4 _ _ _
+  have hWa_sub : Wa ⊆ cylH4 0 2 := fun z hz =>
+    ⟨⟨by linarith [hz.1.1.1], by linarith [hz.1.1.2]⟩, hz.1.2⟩
+  have hWa_proj : ∀ w ∈ Wa, projH4 w ∈ Wa := fun w hw =>
+    ⟨projH4_mem_cylH4.mpr hw.1, by simpa [projH4_eq_mkVec4] using hw.2⟩
+  have hS_maps : MapsTo stereoTransition4 Wa (cylH4 0 2) := fun z hz => by
+    have h1 := (stereoTransition4_mem_cylH4_of_annulus hz).1
+    exact ⟨⟨by linarith [h1.1.1], by linarith [h1.1.2]⟩, h1.2⟩
+  have hρ_ne : ∀ y ∈ Wa, (y 2) ^ 2 + (y 3) ^ 2 ≠ 0 := fun y hy => ne_of_gt (by linarith [hy.2])
+  obtain ⟨hUN_open, hHN_mem, hgN_cd, hgN_det, _⟩ :=
+    unitKerrStage_domain_and_smooth b hb true J_N hJN_m hJN_0
+  obtain ⟨hUS_open, hHS_mem, hgS_cd, hgS_det, hgS_symm⟩ :=
+    unitKerrStage_domain_and_smooth b hb false J_S hJS_m hJS_0
+  let U' := {y ∈ Wa ∩ jetDoubleNullDomain4 0 2 J_N |
+    stereoTransition4 y ∈ jetDoubleNullDomain4 0 2 J_S}
+  have hU'_open : IsOpen U' := by
+    rw [isOpen_iff_mem_nhds]
+    rintro y ⟨⟨hyWa, hyN⟩, hyS⟩
+    have hst_cont : ContinuousAt stereoTransition4 y :=
+      (contDiffOn_stereoTransition4 (r := (1 : WithTop ℕ∞)).continuousOn).continuousAt
+        ((isOpen_ne_fun (((coordCLM4 2).continuous.pow 2).add ((coordCLM4 3).continuous.pow 2))
+          continuous_const).mem_nhds (hρ_ne y hyWa))
+    exact Filter.inter_mem
+      (Filter.inter_mem (hWa_open.mem_nhds hyWa) (hUN_open.mem_nhds hyN))
+      (hst_cont.preimage_mem_nhds (hUS_open.mem_nhds hyS))
+  have hp_U' : p ∈ U' :=
+    ⟨⟨hp, hHN_mem p (hWa_sub hp) hp0⟩,
+     hHS_mem (stereoTransition4 p) (hS_maps hp) (by simp [stereoTransition4, hp0])⟩
+  have hpb₀ : ∀ y ∈ U',
+      jetDoubleNullMetric4 J_N y =
+        pullbackSym2_4 stereoTransition4 (jetDoubleNullMetric4 J_S) y := fun y hy => by
+    rw [pullback_stereoTransition4_jetDoubleNullMetric4_eq _ (hρ_ne y hy.1.1)]
+    exact jetDoubleNullMetric4_eq_on_of_jetDataEqOn4 hWa_proj hJ_eq y hy.1.1
+  have hpb₁ : ∀ y ∈ U',
+      linJetMetric4 J_N δJ_N y =
+        pullbackSym2_4 stereoTransition4 (linJetMetric4 J_S δJ_S) y := fun y hy => by
+    rw [pullback_stereoTransition4_linJetMetric4_eq J_S δJ_S (hρ_ne y hy.1.1)]
+    have h1 := linJetMetric4_eq_on_of_jetDataEqOn4 hWa_proj J_N heq y hy.1.1
+    have h2 : linJetMetric4 J_N (stereoPullbackJetData4 δJ_S) y =
+        linJetMetric4 (stereoPullbackJetData4 J_S) (stereoPullbackJetData4 δJ_S) y := by
+      obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19⟩ :=
+        hJ_eq (projH4 y) (hWa_proj y hy.1.1)
+      ext r s
+      fin_cases r <;> fin_cases s <;>
+        simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
+          Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+          e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19]
+    exact h1.trans h2
+  have h4le : (4 : WithTop ℕ∞) ≤ smoothOrder := WithTop.coe_le_coe.mpr le_top
+  have h2le : (2 : WithTop ℕ∞) ≤ smoothOrder := WithTop.coe_le_coe.mpr le_top
+  have hgS_cd4 : ∀ r s : Fin 4,
+      ContDiffOn ℝ 4 (fun z => jetDoubleNullMetric4 J_S z r s) (jetDoubleNullDomain4 0 2 J_S) :=
+    fun r s => ((hgS_cd r s).of_le h4le).mono fun _ hw => hw.1
+  have hgN_cd4 : ∀ r s : Fin 4,
+      ContDiffOn ℝ 4 (fun z => jetDoubleNullMetric4 J_N z r s) U' :=
+    fun r s => ((hgN_cd r s).of_le h4le).mono fun _ hw => hw.1.2.1
+  have hhS_cd4 : ∀ r s : Fin 4,
+      ContDiffOn ℝ 4 (fun z => linJetMetric4 J_S δJ_S z r s) (jetDoubleNullDomain4 0 2 J_S) :=
+    fun r s => ((contDiffOn_linJetMetric4_of_jetSmoothOn4 hJS_sm hS r s).of_le h4le).mono
+      fun _ hw => hw.1
+  have hhN_cd4 : ∀ r s : Fin 4,
+      ContDiffOn ℝ 4 (fun z => linJetMetric4 J_N δJ_N z r s) U' :=
+    fun r s => ((contDiffOn_linJetMetric4_of_jetSmoothOn4 hJN_sm hN r s).of_le h4le).mono
+      fun _ hw => hw.1.2.1
+  have hJ_unit : ∀ y ∈ U', IsUnit (jacobianMat4 stereoTransition4 y).det := fun y hy => by
+    rw [det_jacobianMat4_stereoTransition4 (hρ_ne y hy.1.1)]
+    exact isUnit_iff_ne_zero.mpr (div_ne_zero (by norm_num) (pow_ne_zero 2 (hρ_ne y hy.1.1)))
+  have hjac_p : jacobianMat4 stereoTransition4 p =
+      !![1, 0, 0, 0;
+         0, 1, 0, 0;
+         0, 0, stereoJac22 p, stereoJac23 p;
+         0, 0, stereoJac23 p, stereoJac33 p] := by
+    simpa [stereoJac22, stereoJac23, stereoJac33] using jacobianMat4_stereoTransition4 (hρ_ne p hp)
+  have hric_pb : ∀ a d : Fin 4,
+      ricci4 (jetDoubleNullMetric4 J_N) p a d =
+        ∑ r : Fin 4, ∑ s : Fin 4,
+          ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p) r s *
+            jacobianMat4 stereoTransition4 p r a * jacobianMat4 stereoTransition4 p s d := by
+    intro a d
+    rw [(ricci4_and_pderiv4_eq_on_open hU'_open hpb₀).1 p hp_U' a d,
+        ricci4_pullback_on hU'_open hUS_open (fun _ hy => hy.2)
+          ((contDiffOn_stereoTransition4 (r := (3 : WithTop ℕ∞))).mono fun y hy => hρ_ne y hy.1.1)
+          (fun r s => ((hgS_cd r s).of_le h2le).mono fun _ hw => hw.1)
+          hgS_symm hp_U' (hJ_unit p hp_U') (isUnit_iff_ne_zero.mpr (hgS_det _ hp_U'.2)) a d]
+  have hlin_pb := fun a d : Fin 4 =>
+    linRicci4_and_pderiv4_zero_pullback_on hU'_open hUS_open (fun _ hy => hy.2)
+      ((contDiffOn_stereoTransition4 (r := (4 : WithTop ℕ∞))).mono fun y hy => hρ_ne y hy.1.1)
+      hJ_unit stereoTransition4_shift_basis0
+      (fun y hy t ht => by
+        rw [jacobianMat4_stereoTransition4 (hρ_ne _ ht.1.1),
+            jacobianMat4_stereoTransition4 (hρ_ne _ hy.1.1)]
+        simp [basisVec4_apply])
+      hgS_cd4 hhS_cd4 hgN_cd4 hhN_cd4 hgS_symm
+      (fun z _ => isSymm_linJetMetric4 J_S δJ_S z)
+      hgS_det (fun y hy => hgN_det y hy.1.2) hpb₀ hpb₁ hp_U' a d
+  have hric_sy : ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p) 3 2 =
+      ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p) 2 3 :=
+    ricci4_symm_on hUS_open (fun r s => (hgS_cd4 r s).of_le (by norm_num))
+      hgS_symm hgS_det hp_U'.2 3 2
+  obtain ⟨hlin_sy0, hlin_sy1⟩ := linRicci4_symm_on hUS_open hgS_cd4 hhS_cd4
+    hgS_symm (fun z _ => isSymm_linJetMetric4 J_S δJ_S z) hgS_det
+  have hls0 := hlin_sy0 (stereoTransition4 p) hp_U'.2 3 2
+  have hls1 := hlin_sy1 (stereoTransition4 p) hp_U'.2 0 3 2
+  have hcontract : ∀ (R : Fin 4 → Fin 4 → ℝ), R 3 2 = R 2 3 →
+      let S := fun a d : Fin 4 =>
+        ∑ r : Fin 4, ∑ s : Fin 4,
+          R r s * jacobianMat4 stereoTransition4 p r a * jacobianMat4 stereoTransition4 p s d
+      S 0 1 = R 0 1 ∧
+      S 1 2 = stereoJac22 p * R 1 2 + stereoJac23 p * R 1 3 ∧
+      S 1 3 = stereoJac23 p * R 1 2 + stereoJac33 p * R 1 3 ∧
+      S 0 2 = stereoJac22 p * R 0 2 + stereoJac23 p * R 0 3 ∧
+      S 0 3 = stereoJac23 p * R 0 2 + stereoJac33 p * R 0 3 ∧
+      S 2 2 = (stereoJac22 p) ^ 2 * R 2 2 + 2 * stereoJac22 p * stereoJac23 p * R 2 3 +
+        (stereoJac23 p) ^ 2 * R 3 3 ∧
+      S 2 3 = stereoJac22 p * stereoJac23 p * R 2 2 +
+        (stereoJac22 p * stereoJac33 p + (stereoJac23 p) ^ 2) * R 2 3 +
+        stereoJac23 p * stereoJac33 p * R 3 3 ∧
+      S 3 3 = (stereoJac23 p) ^ 2 * R 2 2 + 2 * stereoJac23 p * stereoJac33 p * R 2 3 +
+        (stereoJac33 p) ^ 2 * R 3 3 := by
+    intro R hR32
+    dsimp only
+    simp only [hjac_p, Fin.sum_univ_four, Matrix.of_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
+      Matrix.tail_cons, Fin.isValue, hR32]
+    exact ⟨by ring, by ring, by ring, by ring, by ring, by ring, by ring, by ring⟩
+  obtain ⟨_, cR12, cR13, _, _, cR22, cR23, cR33⟩ :=
+    hcontract (ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p)) hric_sy
+  obtain ⟨cL01, cL12, cL13, cL02, cL03, cL22, cL23, cL33⟩ :=
+    hcontract (linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) (stereoTransition4 p)) hls0
+  obtain ⟨_, _, _, _, _, cD22, cD23, cD33⟩ :=
+    hcontract (fun r s => pderiv4 0
+      (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u r s)
+      (stereoTransition4 p)) hls1
+  exact ⟨⟨(hric_pb 1 2).trans cR12, (hric_pb 1 3).trans cR13,
+    (hric_pb 2 2).trans cR22, (hric_pb 2 3).trans cR23, (hric_pb 3 3).trans cR33⟩,
+    ⟨(hlin_pb 0 1).1.trans cL01, (hlin_pb 1 2).1.trans cL12, (hlin_pb 1 3).1.trans cL13,
+     (hlin_pb 0 2).1.trans cL02, (hlin_pb 0 3).1.trans cL03,
+     (hlin_pb 2 2).1.trans cL22, (hlin_pb 2 3).1.trans cL23, (hlin_pb 3 3).1.trans cL33⟩,
+    ⟨(hlin_pb 2 2).2.trans cD22, (hlin_pb 2 3).2.trans cD23, (hlin_pb 3 3).2.trans cD33⟩⟩
 
-set_option maxHeartbeats 800000 in
+private lemma linStage_deriv1_stereoPullback_on (b : ℝ) (hb : |b| < 1)
+    {δJ_N δJ_S : DoubleNullJetData4}
+    (hS : JetSmoothOn4 δJ_S)
+    (heq : JetDataEqOn4 (annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ))
+      δJ_N (stereoPullbackJetData4 δJ_S))
+    {p : Vec4} (hp : p ∈ annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ)) :
+    pderiv4 1 (fun w => 2 * δJ_N.Ω₀ w / (unitKerrVacJet b hb true).Ω₀ w) p =
+      pderiv4 1 (fun w => 2 * δJ_S.Ω₀ w / (unitKerrVacJet b hb false).Ω₀ w) (stereoTransition4 p) ∧
+    pderiv4 1 δJ_N.g22 p =
+      stereoPullSym22 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p ∧
+    pderiv4 1 δJ_N.g23 p =
+      stereoPullSym23 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p ∧
+    pderiv4 1 δJ_N.g33 p =
+      stereoPullSym33 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p := by
+  let Wa := annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ)
+  have hWa_open : IsOpen Wa := isOpen_annulusCylH4 _ _ _
+  have hopen_cyl : IsOpen (cylH4 0 2) := isOpen_cylH4 0 2
+  have hS_maps : MapsTo stereoTransition4 Wa (cylH4 0 2) := fun z hz => by
+    have h1 := (stereoTransition4_mem_cylH4_of_annulus hz).1
+    exact ⟨⟨by linarith [h1.1.1], by linarith [h1.1.2]⟩, h1.2⟩
+  have hρ_ne : ∀ y ∈ Wa, (y 2) ^ 2 + (y 3) ^ 2 ≠ 0 := fun y hy => ne_of_gt (by linarith [hy.2])
+  have hbg_st := (unitKerrVacJet_compat b hb).2
+  obtain ⟨hS_Ω, hS_22, hS_23, hS_33, _⟩ := contDiffOn_cylH4_of_jetSmoothOn4 hS
+  obtain ⟨hbgS_Ω, _⟩ := contDiffOn_unitKerrVacJet_fields b hb false
+  have hsp_cyl : stereoTransition4 p ∈ cylH4 0 2 := hS_maps hp
+  have hΩS_ne : ∀ u ∈ cylH4 0 2, (unitKerrVacJet b hb false).Ω₀ u ≠ 0 := fun u _ =>
+    ne_of_gt (by dsimp [unitKerrVacJet, doubleNullCubicCollarJet4]; exact collarOmega0_pos 1 (kerrSurfaceGravity 1 (unitKerrSpin b)) (projH4 u))
+  have hdivS_diff : DifferentiableAt ℝ (fun u => 2 * δJ_S.Ω₀ u / (unitKerrVacJet b hb false).Ω₀ u) (stereoTransition4 p) :=
+    (((contDiffOn_const.mul hS_Ω).div hbgS_Ω hΩS_ne).contDiffAt
+      (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
+  have hev_Ω : (fun w => 2 * δJ_N.Ω₀ w / (unitKerrVacJet b hb true).Ω₀ w) =ᶠ[𝓝 p]
+      (fun w => 2 * δJ_S.Ω₀ (stereoTransition4 w) / (unitKerrVacJet b hb false).Ω₀ (stereoTransition4 w)) := by
+    filter_upwards [hWa_open.mem_nhds hp] with w hw
+    rw [(heq w hw).1, (hbg_st w hw).1]; rfl
+  have hev_22 : δJ_N.g22 =ᶠ[𝓝 p] stereoPullSym22 δJ_S.g22 δJ_S.g23 δJ_S.g33 := by
+    filter_upwards [hWa_open.mem_nhds hp] with w hw using (heq w hw).2.1
+  have hev_23 : δJ_N.g23 =ᶠ[𝓝 p] stereoPullSym23 δJ_S.g22 δJ_S.g23 δJ_S.g33 := by
+    filter_upwards [hWa_open.mem_nhds hp] with w hw using (heq w hw).2.2.1
+  have hev_33 : δJ_N.g33 =ᶠ[𝓝 p] stereoPullSym33 δJ_S.g22 δJ_S.g23 δJ_S.g33 := by
+    filter_upwards [hWa_open.mem_nhds hp] with w hw using (heq w hw).2.2.2.1
+  have hd22 : DifferentiableAt ℝ δJ_S.g22 (stereoTransition4 p) :=
+    (hS_22.contDiffAt (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
+  have hd23 : DifferentiableAt ℝ δJ_S.g23 (stereoTransition4 p) :=
+    (hS_23.contDiffAt (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
+  have hd33 : DifferentiableAt ℝ δJ_S.g33 (stereoTransition4 p) :=
+    (hS_33.contDiffAt (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
+  have hps := pderiv4_one_stereoPullSym hp hd22 hd23 hd33
+  have hshift1 : ∀ w : Vec4, ∀ s : ℝ,
+      stereoTransition4 (w + s • basisVec4 1) = stereoTransition4 w + s • basisVec4 1 := by
+    intro w s; ext m; fin_cases m <;> simp [stereoTransition4, basisVec4_apply]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have h1 : pderiv4 1 (fun w => 2 * δJ_N.Ω₀ w / (unitKerrVacJet b hb true).Ω₀ w) p =
+        pderiv4 1 (fun w => (fun u => 2 * δJ_S.Ω₀ u / (unitKerrVacJet b hb false).Ω₀ u) (stereoTransition4 w)) p := by
+      unfold pderiv4; rw [hev_Ω.fderiv_eq]
+    rw [h1]
+    exact pderiv4_one_comp_vShift hWa_open
+      (contDiffOn_stereoTransition4.mono fun z hz => hρ_ne z hz) hshift1 hp hdivS_diff
+  · have h1 : pderiv4 1 δJ_N.g22 p = pderiv4 1 (stereoPullSym22 δJ_S.g22 δJ_S.g23 δJ_S.g33) p := by
+      unfold pderiv4; rw [hev_22.fderiv_eq]
+    exact h1.trans hps.1
+  · have h1 : pderiv4 1 δJ_N.g23 p = pderiv4 1 (stereoPullSym23 δJ_S.g22 δJ_S.g23 δJ_S.g33) p := by
+      unfold pderiv4; rw [hev_23.fderiv_eq]
+    exact h1.trans hps.2.1
+  · have h1 : pderiv4 1 δJ_N.g33 p = pderiv4 1 (stereoPullSym33 δJ_S.g22 δJ_S.g23 δJ_S.g33) p := by
+      unfold pderiv4; rw [hev_33.fderiv_eq]
+    exact h1.trans hps.2.2
+
 /-- **North-South `stereoTransition4` Covariance of All 5 Linearized Collar Stages**
 on `annulusCylH4 (1 / 2) (3 / 2) (1 / 4)`. -/
 theorem linStages_stereoPullback_on (μ_div b : ℝ) (hb : |b| < 1)
@@ -1636,10 +1913,6 @@ theorem linStages_stereoPullback_on (μ_div b : ℝ) (hb : |b| < 1)
           (fun w => linStage5SymRHS b hb false δJ_S w 1)
           (fun w => linStage5SymRHS b hb false δJ_S w 2) z) := by
   let Wa := annulusCylH4 (1 / 2 : ℝ) (3 / 2 : ℝ) (1 / 4 : ℝ)
-  have hWa_open : IsOpen Wa := isOpen_annulusCylH4 _ _ _
-  have hopen_cyl : IsOpen (cylH4 0 2) := isOpen_cylH4 0 2
-  have hWa_sub : Wa ⊆ cylH4 0 2 := fun z hz =>
-    ⟨⟨by linarith [hz.1.1.1], by linarith [hz.1.1.2]⟩, hz.1.2⟩
   have hWa_proj : ∀ w ∈ Wa, projH4 w ∈ Wa := fun w hw =>
     ⟨projH4_mem_cylH4.mpr hw.1, by simpa [projH4_eq_mkVec4] using hw.2⟩
   have hS_maps : MapsTo stereoTransition4 Wa (cylH4 0 2) := fun z hz => by
@@ -1649,207 +1922,25 @@ theorem linStages_stereoPullback_on (μ_div b : ℝ) (hb : |b| < 1)
   have hbg_st := (unitKerrVacJet_compat b hb).2
   set JN_bg := unitKerrVacJet b hb true with hJN_def
   set JS_bg := unitKerrVacJet b hb false with hJS_def
-  -- Pullback covariance of `ricci4`, `linRicci4`, and `pderiv4 0 linRicci4` for any matched stage pair:
-  have hcurv_pull : ∀ (J_N J_S : DoubleNullJetData4),
-      (∀ m : ℕ, JetDataContDiffOn4 (m + 4) 0 2 J_N) →
-      (∀ m : ℕ, JetDataContDiffOn4 (m + 4) 0 2 J_S) →
-      J_N.toStage0 = JN_bg.toStage0 →
-      J_S.toStage0 = JS_bg.toStage0 →
-      JetSmoothOn4 J_N → JetSmoothOn4 J_S →
-      JetDataEqOn4 Wa J_N (stereoPullbackJetData4 J_S) →
-      ∀ p ∈ Wa, p 0 = 0 →
-        let sp := stereoTransition4 p
-        (ricci4 (jetDoubleNullMetric4 J_N) p 1 2 =
-          stereoJac22 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 2 +
-            stereoJac23 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 3 ∧
-         ricci4 (jetDoubleNullMetric4 J_N) p 1 3 =
-          stereoJac23 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 2 +
-            stereoJac33 p * ricci4 (jetDoubleNullMetric4 J_S) sp 1 3 ∧
-         ricci4 (jetDoubleNullMetric4 J_N) p 2 2 =
-          stereoPullSym22 (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 2)
-            (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 3)
-            (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 3 3) p ∧
-         ricci4 (jetDoubleNullMetric4 J_N) p 2 3 =
-          stereoPullSym23 (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 2)
-            (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 3)
-            (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 3 3) p ∧
-         ricci4 (jetDoubleNullMetric4 J_N) p 3 3 =
-          stereoPullSym33 (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 2)
-            (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 2 3)
-            (fun w => ricci4 (jetDoubleNullMetric4 J_S) w 3 3) p) ∧
-        (linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 0 1 =
-          linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 1 ∧
-         linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 1 2 =
-          stereoJac22 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 2 +
-            stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 3 ∧
-         linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 1 3 =
-          stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 2 +
-            stereoJac33 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 1 3 ∧
-         linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 0 2 =
-          stereoJac22 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 2 +
-            stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 3 ∧
-         linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 0 3 =
-          stereoJac23 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 2 +
-            stereoJac33 p * linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) sp 0 3 ∧
-         linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 2 2 =
-          stereoPullSym22 (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 2)
-            (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 3)
-            (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 3 3) p ∧
-         linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 2 3 =
-          stereoPullSym23 (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 2)
-            (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 3)
-            (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 3 3) p ∧
-         linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) p 3 3 =
-          stereoPullSym33 (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 2)
-            (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 2 3)
-            (fun w => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) w 3 3) p) ∧
-        (pderiv4 0 (fun w => linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) w 2 2) p =
-          stereoPullSym22
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 2) w)
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 3) w)
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 3 3) w) p ∧
-         pderiv4 0 (fun w => linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) w 2 3) p =
-          stereoPullSym23
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 2) w)
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 3) w)
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 3 3) w) p ∧
-         pderiv4 0 (fun w => linRicci4 (jetDoubleNullMetric4 J_N) (linJetMetric4 J_N δJ_N) w 3 3) p =
-          stereoPullSym33
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 2) w)
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 2 3) w)
-            (fun w => pderiv4 0 (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u 3 3) w) p) := by
-    intro J_N J_S hJN_m hJS_m hJN_0 hJS_0 hJN_sm hJS_sm hJ_eq p hp hp0
-    obtain ⟨hUN_open, hHN_mem, hgN_cd, hgN_det, hgN_symm⟩ :=
-      unitKerrStage_domain_and_smooth b hb true J_N hJN_m hJN_0
-    obtain ⟨hUS_open, hHS_mem, hgS_cd, hgS_det, hgS_symm⟩ :=
-      unitKerrStage_domain_and_smooth b hb false J_S hJS_m hJS_0
-    let U' := {y ∈ Wa ∩ jetDoubleNullDomain4 0 2 J_N |
-      stereoTransition4 y ∈ jetDoubleNullDomain4 0 2 J_S}
-    have hU'_open : IsOpen U' := by
-      rw [isOpen_iff_mem_nhds]
-      rintro y ⟨⟨hyWa, hyN⟩, hyS⟩
-      have hst_cont : ContinuousAt stereoTransition4 y :=
-        (contDiffOn_stereoTransition4 (r := (1 : WithTop ℕ∞)).continuousOn).continuousAt
-          ((isOpen_ne_fun (((coordCLM4 2).continuous.pow 2).add ((coordCLM4 3).continuous.pow 2))
-            continuous_const).mem_nhds (hρ_ne y hyWa))
-      exact Filter.inter_mem
-        (Filter.inter_mem (hWa_open.mem_nhds hyWa) (hUN_open.mem_nhds hyN))
-        (hst_cont.preimage_mem_nhds (hUS_open.mem_nhds hyS))
-    have hp_U' : p ∈ U' :=
-      ⟨⟨hp, hHN_mem p (hWa_sub hp) hp0⟩,
-       hHS_mem (stereoTransition4 p) (hS_maps hp) (by simp [stereoTransition4, hp0])⟩
-    have hpb₀ : ∀ y ∈ U',
-        jetDoubleNullMetric4 J_N y =
-          pullbackSym2_4 stereoTransition4 (jetDoubleNullMetric4 J_S) y := fun y hy => by
-      rw [pullback_stereoTransition4_jetDoubleNullMetric4_eq _ (hρ_ne y hy.1.1)]
-      exact jetDoubleNullMetric4_eq_on_of_jetDataEqOn4 hWa_proj hJ_eq y hy.1.1
-    have hpb₁ : ∀ y ∈ U',
-        linJetMetric4 J_N δJ_N y =
-          pullbackSym2_4 stereoTransition4 (linJetMetric4 J_S δJ_S) y := fun y hy => by
-      rw [pullback_stereoTransition4_linJetMetric4_eq J_S δJ_S (hρ_ne y hy.1.1)]
-      have h1 := linJetMetric4_eq_on_of_jetDataEqOn4 hWa_proj J_N heq y hy.1.1
-      have h2 : linJetMetric4 J_N (stereoPullbackJetData4 δJ_S) y =
-          linJetMetric4 (stereoPullbackJetData4 J_S) (stereoPullbackJetData4 δJ_S) y := by
-        obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19⟩ :=
-          hJ_eq (projH4 y) (hWa_proj y hy.1.1)
-        ext r s
-        fin_cases r <;> fin_cases s <;>
-          simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-            Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-            e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15, e16, e17, e18, e19]
-      exact h1.trans h2
-    have h4le : (4 : WithTop ℕ∞) ≤ smoothOrder := WithTop.coe_le_coe.mpr le_top
-    have h2le : (2 : WithTop ℕ∞) ≤ smoothOrder := WithTop.coe_le_coe.mpr le_top
-    have hgS_cd4 : ∀ r s : Fin 4,
-        ContDiffOn ℝ 4 (fun z => jetDoubleNullMetric4 J_S z r s) (jetDoubleNullDomain4 0 2 J_S) :=
-      fun r s => ((hgS_cd r s).of_le h4le).mono fun _ hw => hw.1
-    have hgN_cd4 : ∀ r s : Fin 4,
-        ContDiffOn ℝ 4 (fun z => jetDoubleNullMetric4 J_N z r s) U' :=
-      fun r s => ((hgN_cd r s).of_le h4le).mono fun _ hw => hw.1.2.1
-    have hhS_cd4 : ∀ r s : Fin 4,
-        ContDiffOn ℝ 4 (fun z => linJetMetric4 J_S δJ_S z r s) (jetDoubleNullDomain4 0 2 J_S) :=
-      fun r s => ((contDiffOn_linJetMetric4_of_jetSmoothOn4 hJS_sm hS r s).of_le h4le).mono
-        fun _ hw => hw.1
-    have hhN_cd4 : ∀ r s : Fin 4,
-        ContDiffOn ℝ 4 (fun z => linJetMetric4 J_N δJ_N z r s) U' :=
-      fun r s => ((contDiffOn_linJetMetric4_of_jetSmoothOn4 hJN_sm hN r s).of_le h4le).mono
-        fun _ hw => hw.1.2.1
-    have hJ_unit : ∀ y ∈ U', IsUnit (jacobianMat4 stereoTransition4 y).det := fun y hy => by
-      rw [det_jacobianMat4_stereoTransition4 (hρ_ne y hy.1.1)]
-      exact isUnit_iff_ne_zero.mpr (div_ne_zero (by norm_num) (pow_ne_zero 2 (hρ_ne y hy.1.1)))
-    have hjac_p : jacobianMat4 stereoTransition4 p =
-        !![1, 0, 0, 0;
-           0, 1, 0, 0;
-           0, 0, stereoJac22 p, stereoJac23 p;
-           0, 0, stereoJac23 p, stereoJac33 p] := by
-      simpa [stereoJac22, stereoJac23, stereoJac33] using jacobianMat4_stereoTransition4 (hρ_ne p hp)
-    have hric_pb : ∀ a d : Fin 4,
-        ricci4 (jetDoubleNullMetric4 J_N) p a d =
-          ∑ r : Fin 4, ∑ s : Fin 4,
-            ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p) r s *
-              jacobianMat4 stereoTransition4 p r a * jacobianMat4 stereoTransition4 p s d := by
-      intro a d
-      rw [(ricci4_and_pderiv4_eq_on_open hU'_open hpb₀).1 p hp_U' a d,
-          ricci4_pullback_on hU'_open hUS_open (fun _ hy => hy.2)
-            ((contDiffOn_stereoTransition4 (r := (3 : WithTop ℕ∞))).mono fun y hy => hρ_ne y hy.1.1)
-            (fun r s => ((hgS_cd r s).of_le h2le).mono fun _ hw => hw.1)
-            hgS_symm hp_U' (hJ_unit p hp_U') (isUnit_iff_ne_zero.mpr (hgS_det _ hp_U'.2)) a d]
-    have hlin_pb := fun a d : Fin 4 =>
-      linRicci4_and_pderiv4_zero_pullback_on hU'_open hUS_open (fun _ hy => hy.2)
-        ((contDiffOn_stereoTransition4 (r := (4 : WithTop ℕ∞))).mono fun y hy => hρ_ne y hy.1.1)
-        hJ_unit stereoTransition4_shift_basis0
-        (fun y hy t ht => by
-          rw [jacobianMat4_stereoTransition4 (hρ_ne _ ht.1.1),
-              jacobianMat4_stereoTransition4 (hρ_ne _ hy.1.1)]
-          simp [basisVec4_apply])
-        hgS_cd4 hhS_cd4 hgN_cd4 hhN_cd4 hgS_symm
-        (fun z _ => isSymm_linJetMetric4 J_S δJ_S z)
-        hgS_det (fun y hy => hgN_det y hy.1.2) hpb₀ hpb₁ hp_U' a d
-    have hric_sy : ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p) 3 2 =
-        ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p) 2 3 :=
-      ricci4_symm_on hUS_open (fun r s => (hgS_cd4 r s).of_le (by norm_num))
-        hgS_symm hgS_det hp_U'.2 3 2
-    obtain ⟨hlin_sy0, hlin_sy1⟩ := linRicci4_symm_on hUS_open hgS_cd4 hhS_cd4
-      hgS_symm (fun z _ => isSymm_linJetMetric4 J_S δJ_S z) hgS_det
-    have hls0 := hlin_sy0 (stereoTransition4 p) hp_U'.2 3 2
-    have hls1 := hlin_sy1 (stereoTransition4 p) hp_U'.2 0 3 2
-    have hcontract : ∀ (R : Fin 4 → Fin 4 → ℝ), R 3 2 = R 2 3 →
-        let S := fun a d : Fin 4 =>
-          ∑ r : Fin 4, ∑ s : Fin 4,
-            R r s * jacobianMat4 stereoTransition4 p r a * jacobianMat4 stereoTransition4 p s d
-        S 0 1 = R 0 1 ∧
-        S 1 2 = stereoJac22 p * R 1 2 + stereoJac23 p * R 1 3 ∧
-        S 1 3 = stereoJac23 p * R 1 2 + stereoJac33 p * R 1 3 ∧
-        S 0 2 = stereoJac22 p * R 0 2 + stereoJac23 p * R 0 3 ∧
-        S 0 3 = stereoJac23 p * R 0 2 + stereoJac33 p * R 0 3 ∧
-        S 2 2 = (stereoJac22 p) ^ 2 * R 2 2 + 2 * stereoJac22 p * stereoJac23 p * R 2 3 +
-          (stereoJac23 p) ^ 2 * R 3 3 ∧
-        S 2 3 = stereoJac22 p * stereoJac23 p * R 2 2 +
-          (stereoJac22 p * stereoJac33 p + (stereoJac23 p) ^ 2) * R 2 3 +
-          stereoJac23 p * stereoJac33 p * R 3 3 ∧
-        S 3 3 = (stereoJac23 p) ^ 2 * R 2 2 + 2 * stereoJac23 p * stereoJac33 p * R 2 3 +
-          (stereoJac33 p) ^ 2 * R 3 3 := by
-      intro R hR32
-      dsimp only
-      simp only [hjac_p, Fin.sum_univ_four, Matrix.of_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
-        Matrix.tail_cons, Fin.isValue, hR32]
-      exact ⟨by ring, by ring, by ring, by ring, by ring, by ring, by ring, by ring⟩
-    obtain ⟨_, cR12, cR13, _, _, cR22, cR23, cR33⟩ :=
-      hcontract (ricci4 (jetDoubleNullMetric4 J_S) (stereoTransition4 p)) hric_sy
-    obtain ⟨cL01, cL12, cL13, cL02, cL03, cL22, cL23, cL33⟩ :=
-      hcontract (linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) (stereoTransition4 p)) hls0
-    obtain ⟨_, _, _, _, _, cD22, cD23, cD33⟩ :=
-      hcontract (fun r s => pderiv4 0
-        (fun u => linRicci4 (jetDoubleNullMetric4 J_S) (linJetMetric4 J_S δJ_S) u r s)
-        (stereoTransition4 p)) hls1
-    refine ⟨⟨(hric_pb 1 2).trans cR12, (hric_pb 1 3).trans cR13,
-      (hric_pb 2 2).trans cR22, (hric_pb 2 3).trans cR23, (hric_pb 3 3).trans cR33⟩,
-      ⟨(hlin_pb 0 1).1.trans cL01, (hlin_pb 1 2).1.trans cL12, (hlin_pb 1 3).1.trans cL13,
-       (hlin_pb 0 2).1.trans cL02, (hlin_pb 0 3).1.trans cL03,
-       (hlin_pb 2 2).1.trans cL22, (hlin_pb 2 3).1.trans cL23, (hlin_pb 3 3).1.trans cL33⟩,
-      ⟨(hlin_pb 2 2).2.trans cD22, (hlin_pb 2 3).2.trans cD23, (hlin_pb 3 3).2.trans cD33⟩⟩
+  have hcurv_pull := fun (J_N J_S : DoubleNullJetData4)
+      (hJN_m : ∀ m : ℕ, JetDataContDiffOn4 (m + 4) 0 2 J_N)
+      (hJS_m : ∀ m : ℕ, JetDataContDiffOn4 (m + 4) 0 2 J_S)
+      (hJN_0 : J_N.toStage0 = JN_bg.toStage0)
+      (hJS_0 : J_S.toStage0 = JS_bg.toStage0)
+      (hJN_sm : JetSmoothOn4 J_N) (hJS_sm : JetSmoothOn4 J_S)
+      (hJ_eq : JetDataEqOn4 Wa J_N (stereoPullbackJetData4 J_S))
+      (p : Vec4) (hp : p ∈ Wa) (hp0 : p 0 = 0) =>
+    linStage_curv_stereoPullback_on b hb hN hS heq J_N J_S hJN_m hJS_m hJN_0 hJS_0 hJN_sm hJS_sm hJ_eq hp hp0
+  have hderiv1_pull : ∀ p ∈ Wa,
+      pderiv4 1 (fun w => 2 * δJ_N.Ω₀ w / JN_bg.Ω₀ w) p =
+        pderiv4 1 (fun w => 2 * δJ_S.Ω₀ w / JS_bg.Ω₀ w) (stereoTransition4 p) ∧
+      pderiv4 1 δJ_N.g22 p =
+        stereoPullSym22 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p ∧
+      pderiv4 1 δJ_N.g23 p =
+        stereoPullSym23 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p ∧
+      pderiv4 1 δJ_N.g33 p =
+        stereoPullSym33 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p :=
+    fun _ hp => linStage_deriv1_stereoPullback_on b hb hS heq hp
   -- Helper lifting stage truncations of `hbg_st`:
   have hbg_st0 : JetDataEqOn4 Wa JN_bg.toStage0 (stereoPullbackJetData4 JS_bg.toStage0) := fun z hz => by
     obtain ⟨e1, e2, e3, e4, _⟩ := hbg_st z hz
@@ -1907,8 +1998,6 @@ theorem linStages_stereoPullback_on (μ_div b : ℝ) (hb : |b| < 1)
       by simp [DoubleNullJetData4.toStage4, stereoPullbackJetData4, stereoPullVec3], rfl⟩
   obtain ⟨_, hN0_f, hN1_f, hN2_f, hN3_f, hN4_f⟩ := jetFamilySmoothOn4_unitKerrVacJet b hb true
   obtain ⟨_, hS0_f, hS1_f, hS2_f, hS3_f, hS4_f⟩ := jetFamilySmoothOn4_unitKerrVacJet b hb false
-  obtain ⟨hS_Ω, hS_22, hS_23, hS_33, _⟩ := contDiffOn_cylH4_of_jetSmoothOn4 hS
-  obtain ⟨hbgS_Ω, _⟩ := contDiffOn_unitKerrVacJet_fields b hb false
   have hΔS_ne : ∀ w ∈ cylH4 0 2, JS_bg.g22 w * JS_bg.g33 w - (JS_bg.g23 w) ^ 2 ≠ 0 := fun w _ => by
     obtain ⟨e1, e2, e3⟩ := unitKerrSlice_collarG_eq b (le_of_lt hb) false w
     rw [hJS_def]; dsimp [unitKerrVacJet, doubleNullCubicCollarJet4]
@@ -1931,59 +2020,6 @@ theorem linStages_stereoPullback_on (μ_div b : ℝ) (hb : |b| < 1)
       stereoInvJac23 (projH4 z) = stereoInvJac23 z ∧
       stereoInvJac33 (projH4 z) = stereoInvJac33 z := fun z => by
     simp [stereoJac22, stereoJac23, stereoJac33, stereoInvJac22, stereoInvJac23, stereoInvJac33]
-  -- Derivative identity for `δg` and `2 δΩ₀ / Ω₀_bg` at `p = projH4 z`:
-  have hderiv1_pull : ∀ p ∈ Wa,
-      pderiv4 1 (fun w => 2 * δJ_N.Ω₀ w / JN_bg.Ω₀ w) p =
-        pderiv4 1 (fun w => 2 * δJ_S.Ω₀ w / JS_bg.Ω₀ w) (stereoTransition4 p) ∧
-      pderiv4 1 δJ_N.g22 p =
-        stereoPullSym22 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p ∧
-      pderiv4 1 δJ_N.g23 p =
-        stereoPullSym23 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p ∧
-      pderiv4 1 δJ_N.g33 p =
-        stereoPullSym33 (pderiv4 1 δJ_S.g22) (pderiv4 1 δJ_S.g23) (pderiv4 1 δJ_S.g33) p := by
-    intro p hp
-    have hsp_cyl : stereoTransition4 p ∈ cylH4 0 2 := hS_maps hp
-    have hΩS_ne : ∀ u ∈ cylH4 0 2, JS_bg.Ω₀ u ≠ 0 := fun u _ =>
-      ne_of_gt (by rw [hJS_def]; dsimp [unitKerrVacJet, doubleNullCubicCollarJet4]; exact collarOmega0_pos 1 (kerrSurfaceGravity 1 (unitKerrSpin b)) (projH4 u))
-    have hdivS_diff : DifferentiableAt ℝ (fun u => 2 * δJ_S.Ω₀ u / JS_bg.Ω₀ u) (stereoTransition4 p) :=
-      (((contDiffOn_const.mul hS_Ω).div hbgS_Ω hΩS_ne).contDiffAt
-        (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
-    have hev_Ω : (fun w => 2 * δJ_N.Ω₀ w / JN_bg.Ω₀ w) =ᶠ[𝓝 p]
-        (fun w => 2 * δJ_S.Ω₀ (stereoTransition4 w) / JS_bg.Ω₀ (stereoTransition4 w)) := by
-      filter_upwards [hWa_open.mem_nhds hp] with w hw
-      rw [(heq w hw).1, (hbg_st w hw).1]; rfl
-    have hev_22 : δJ_N.g22 =ᶠ[𝓝 p] stereoPullSym22 δJ_S.g22 δJ_S.g23 δJ_S.g33 := by
-      filter_upwards [hWa_open.mem_nhds hp] with w hw using (heq w hw).2.1
-    have hev_23 : δJ_N.g23 =ᶠ[𝓝 p] stereoPullSym23 δJ_S.g22 δJ_S.g23 δJ_S.g33 := by
-      filter_upwards [hWa_open.mem_nhds hp] with w hw using (heq w hw).2.2.1
-    have hev_33 : δJ_N.g33 =ᶠ[𝓝 p] stereoPullSym33 δJ_S.g22 δJ_S.g23 δJ_S.g33 := by
-      filter_upwards [hWa_open.mem_nhds hp] with w hw using (heq w hw).2.2.2.1
-    have hd22 : DifferentiableAt ℝ δJ_S.g22 (stereoTransition4 p) :=
-      (hS_22.contDiffAt (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
-    have hd23 : DifferentiableAt ℝ δJ_S.g23 (stereoTransition4 p) :=
-      (hS_23.contDiffAt (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
-    have hd33 : DifferentiableAt ℝ δJ_S.g33 (stereoTransition4 p) :=
-      (hS_33.contDiffAt (hopen_cyl.mem_nhds hsp_cyl)).differentiableAt (by simp [smoothOrder])
-    have hps := pderiv4_one_stereoPullSym hp hd22 hd23 hd33
-    have hshift1 : ∀ w : Vec4, ∀ s : ℝ,
-        stereoTransition4 (w + s • basisVec4 1) = stereoTransition4 w + s • basisVec4 1 := by
-      intro w s; ext m; fin_cases m <;> simp [stereoTransition4, basisVec4_apply]
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · have h1 : pderiv4 1 (fun w => 2 * δJ_N.Ω₀ w / JN_bg.Ω₀ w) p =
-          pderiv4 1 (fun w => (fun u => 2 * δJ_S.Ω₀ u / JS_bg.Ω₀ u) (stereoTransition4 w)) p := by
-        unfold pderiv4; rw [hev_Ω.fderiv_eq]
-      rw [h1]
-      exact pderiv4_one_comp_vShift hWa_open
-        (contDiffOn_stereoTransition4.mono fun z hz => hρ_ne z hz) hshift1 hp hdivS_diff
-    · have h1 : pderiv4 1 δJ_N.g22 p = pderiv4 1 (stereoPullSym22 δJ_S.g22 δJ_S.g23 δJ_S.g33) p := by
-        unfold pderiv4; rw [hev_22.fderiv_eq]
-      exact h1.trans hps.1
-    · have h1 : pderiv4 1 δJ_N.g23 p = pderiv4 1 (stereoPullSym23 δJ_S.g22 δJ_S.g23 δJ_S.g33) p := by
-        unfold pderiv4; rw [hev_23.fderiv_eq]
-      exact h1.trans hps.2.1
-    · have h1 : pderiv4 1 δJ_N.g33 p = pderiv4 1 (stereoPullSym33 δJ_S.g22 δJ_S.g23 δJ_S.g33) p := by
-        unfold pderiv4; rw [hev_33.fderiv_eq]
-      exact h1.trans hps.2.2
   have hzero_vec : ∀ z : Vec4,
       stereoPullVec2 (fun _ => 0) (fun _ => 0) z = 0 ∧
       stereoPullVec3 (fun _ => 0) (fun _ => 0) z = 0 := fun _ => by
@@ -2649,8 +2685,69 @@ def subextremalPSubCLM (b : ℝ) (hb : |b| < 1) (s : ℕ) :
   out1.prod out2
 
 /-! #### 4. Smooth Chart Evaluation Theorems & Sobolev Inclusion Commutation -/
+private lemma kerrSlot2_comp_incl {s r : ℕ} (hrs : r ≤ s)
+    (C : Fin 3 → Fin 3 → Bool → Fin 6 → Pt2 → ℝ)
+    (hC : ∀ a₁ d₁ c l, ContDiffOn ℝ smoothOrder (C a₁ d₁ c l) (stereoDisk2 4))
+    (T : Sym2KillingH (s + 2)) :
+    (∑ a₁ : Fin 3, ∑ d₁ : Fin 3,
+      extendChartDiffOpCLM 2 6 r (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le
+        (sphereIncl (s + 2) (r + 2) (by omega) (T a₁ d₁))) =
+    sphereIncl s r hrs (∑ a₁ : Fin 3, ∑ d₁ : Fin 3,
+      extendChartDiffOpCLM 2 6 s (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le (T a₁ d₁)) := by
+  rw [map_sum]; refine Finset.sum_congr rfl fun a₁ _ => ?_
+  rw [map_sum]; refine Finset.sum_congr rfl fun d₁ _ => ?_
+  exact congrFun (congrArg DFunLike.coe
+    (extendChartDiffOpCLM_comp_sphereIncl 2 6 s r hrs (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le))
+    (T a₁ d₁)
 
-set_option maxHeartbeats 600000 in
+private lemma kerrLiftedCLMs_comp_incl_part1 (b : ℝ) (hb : |b| < 1) (s r : ℕ) (hrs : r ≤ s) :
+    (kerrF2Sym2CLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
+      (sym2KillingIncl s r hrs).comp (kerrF2Sym2CLM b hb s) ∧
+    (kerrF2OmegaCLM b hb r).comp (sphereIncl (s + 2) (r + 2) (by omega)) =
+      (sym2KillingIncl s r hrs).comp (kerrF2OmegaCLM b hb s) ∧
+    (kerrKFullCLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
+      (sym2KillingIncl s r hrs).comp (kerrKFullCLM b hb s) ∧
+    (kerrW1RawCLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
+      (sphereIncl s r hrs).comp (kerrW1RawCLM b hb s) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ext T a₂ d₂
+    exact kerrSlot2_comp_incl hrs (fun a₁ d₁ => kerrF2Sym2SlotCoeff b hb a₁ d₁ a₂ d₂)
+      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ a₂ d₂ c l).1) T
+  · ext u a₂ d₂
+    exact congrFun (congrArg DFunLike.coe
+      (extendChartDiffOpCLM_comp_sphereIncl 2 6 s r hrs (kerrF2OmegaCoeff b hb a₂ d₂)
+        (fun c l => ((contDiffOn_kerrSlotCoeffs b hb).2.1 a₂ d₂ c l).1) dirs2 dirs2_length_le)) u
+  · ext T a₂ d₂
+    exact kerrSlot2_comp_incl hrs (fun a₁ d₁ => kerrKFullSlotCoeff b hb a₁ d₁ a₂ d₂)
+      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ a₂ d₂ c l).2.1) T
+  · ext T
+    exact kerrSlot2_comp_incl hrs (fun a₁ d₁ => kerrW1RawSlotCoeff b hb a₁ d₁)
+      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ 0 0 c l).2.2.1) T
+
+private lemma kerrLiftedCLMs_comp_incl_part2 (b : ℝ) (hb : |b| < 1) (s r : ℕ) (hrs : r ≤ s) :
+    (kerrBSubKOnlyCLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
+      (sym2KillingIncl s r hrs).comp (kerrBSubKOnlyCLM b hb s) ∧
+    (kerrBSubW1CLM b hb r).comp (sphereIncl (s + 2) (r + 2) (by omega)) =
+      (sym2KillingIncl s r hrs).comp (kerrBSubW1CLM b hb s) ∧
+    (kerrRSub3CLM b hb r).comp (sym2KillingIncl (s + 4) (r + 4) (by omega)) =
+      (sym2KillingIncl s r hrs).comp (kerrRSub3CLM b hb s) := by
+  refine ⟨?_, ?_, ?_⟩
+  · ext T a₂ d₂
+    exact kerrSlot2_comp_incl hrs (fun a₁ d₁ => kerrBSubKOnlySlotCoeff b hb a₁ d₁ a₂ d₂)
+      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ a₂ d₂ c l).2.2.2) T
+  · ext u a₂ d₂
+    exact congrFun (congrArg DFunLike.coe
+      (extendChartDiffOpCLM_comp_sphereIncl 2 6 s r hrs (kerrBSubW1Coeff b hb a₂ d₂)
+        (fun c l => ((contDiffOn_kerrSlotCoeffs b hb).2.1 a₂ d₂ c l).2) dirs2 dirs2_length_le)) u
+  · ext T a₂ d₂
+    unfold kerrRSub3CLM
+    simp only [ContinuousLinearMap.comp_apply, mkSym2KillingCLM_apply, _root_.sum_apply,
+      projKillingMatCLM_apply, sym2KillingIncl_apply, map_sum]
+    refine Finset.sum_congr rfl fun a₁ _ => Finset.sum_congr rfl fun d₁ _ =>
+      congrFun (congrArg DFunLike.coe
+        (extendChartDiffOpCLM_comp_sphereIncl 4 10 s r hrs (kerrRSub3SlotCoeff b hb a₁ d₁ a₂ d₂)
+          (fun c l => (contDiffOn_kerrSlotCoeffs b hb).2.2 a₁ d₁ a₂ d₂ c l) dirs3 _)) (T a₁ d₁)
+
 lemma kerrLiftedCLMs_comp_incl (b : ℝ) (hb : |b| < 1) (s r : ℕ) (hrs : r ≤ s) :
     (kerrF2Sym2CLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
       (sym2KillingIncl s r hrs).comp (kerrF2Sym2CLM b hb s) ∧
@@ -2668,91 +2765,13 @@ lemma kerrLiftedCLMs_comp_incl (b : ℝ) (hb : |b| < 1) (s r : ℕ) (hrs : r ≤
       (sym2KillingIncl s r hrs).comp (kerrRSub3CLM b hb s) ∧
     (kerrF5CLM b hb r).comp (sym2KillingIncl (s + 4) (r + 4) (by omega)) =
       (sym2KillingIncl s r hrs).comp (kerrF5CLM b hb s) := by
-  have hslot2 : ∀ (C : Fin 3 → Fin 3 → Bool → Fin 6 → Pt2 → ℝ)
-      (hC : ∀ a₁ d₁ c l, ContDiffOn ℝ smoothOrder (C a₁ d₁ c l) (stereoDisk2 4))
-      (T : Sym2KillingH (s + 2)),
-      (∑ a₁ : Fin 3, ∑ d₁ : Fin 3,
-        extendChartDiffOpCLM 2 6 r (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le
-          (sphereIncl (s + 2) (r + 2) (by omega) (T a₁ d₁))) =
-      sphereIncl s r hrs (∑ a₁ : Fin 3, ∑ d₁ : Fin 3,
-        extendChartDiffOpCLM 2 6 s (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le (T a₁ d₁)) := by
-    intro C hC T
-    rw [map_sum]; refine Finset.sum_congr rfl fun a₁ _ => ?_
-    rw [map_sum]; refine Finset.sum_congr rfl fun d₁ _ => ?_
-    exact congrFun (congrArg DFunLike.coe
-      (extendChartDiffOpCLM_comp_sphereIncl 2 6 s r hrs (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le))
-      (T a₁ d₁)
-  have hslot2_gen : ∀ {s' r' : ℕ} (hr' : r' ≤ s')
-      (C : Fin 3 → Fin 3 → Bool → Fin 6 → Pt2 → ℝ)
-      (hC : ∀ a₁ d₁ c l, ContDiffOn ℝ smoothOrder (C a₁ d₁ c l) (stereoDisk2 4))
-      (T : Sym2KillingH (s' + 2)),
-      (∑ a₁ : Fin 3, ∑ d₁ : Fin 3,
-        extendChartDiffOpCLM 2 6 r' (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le
-          (sphereIncl (s' + 2) (r' + 2) (by omega) (T a₁ d₁))) =
-      sphereIncl s' r' hr' (∑ a₁ : Fin 3, ∑ d₁ : Fin 3,
-        extendChartDiffOpCLM 2 6 s' (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le (T a₁ d₁)) := by
-    intro s' r' hr' C hC T
-    rw [map_sum]; refine Finset.sum_congr rfl fun a₁ _ => ?_
-    rw [map_sum]; refine Finset.sum_congr rfl fun d₁ _ => ?_
-    exact congrFun (congrArg DFunLike.coe
-      (extendChartDiffOpCLM_comp_sphereIncl 2 6 s' r' hr' (C a₁ d₁) (hC a₁ d₁) dirs2 dirs2_length_le))
-      (T a₁ d₁)
-  have h1 : (kerrF2Sym2CLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
-      (sym2KillingIncl s r hrs).comp (kerrF2Sym2CLM b hb s) := by
-    ext T a₂ d₂
-    exact hslot2 (fun a₁ d₁ => kerrF2Sym2SlotCoeff b hb a₁ d₁ a₂ d₂)
-      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ a₂ d₂ c l).1) T
-  have h2 : (kerrF2OmegaCLM b hb r).comp (sphereIncl (s + 2) (r + 2) (by omega)) =
-      (sym2KillingIncl s r hrs).comp (kerrF2OmegaCLM b hb s) := by
-    ext u a₂ d₂
-    exact congrFun (congrArg DFunLike.coe
-      (extendChartDiffOpCLM_comp_sphereIncl 2 6 s r hrs (kerrF2OmegaCoeff b hb a₂ d₂)
-        (fun c l => ((contDiffOn_kerrSlotCoeffs b hb).2.1 a₂ d₂ c l).1) dirs2 dirs2_length_le)) u
-  have h3 : (kerrKFullCLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
-      (sym2KillingIncl s r hrs).comp (kerrKFullCLM b hb s) := by
-    ext T a₂ d₂
-    exact hslot2 (fun a₁ d₁ => kerrKFullSlotCoeff b hb a₁ d₁ a₂ d₂)
-      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ a₂ d₂ c l).2.1) T
-  have h4 : (kerrW1RawCLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
-      (sphereIncl s r hrs).comp (kerrW1RawCLM b hb s) := by
-    ext T
-    exact hslot2 (fun a₁ d₁ => kerrW1RawSlotCoeff b hb a₁ d₁)
-      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ 0 0 c l).2.2.1) T
-  have h5 : (kerrBSubKOnlyCLM b hb r).comp (sym2KillingIncl (s + 2) (r + 2) (by omega)) =
-      (sym2KillingIncl s r hrs).comp (kerrBSubKOnlyCLM b hb s) := by
-    ext T a₂ d₂
-    exact hslot2 (fun a₁ d₁ => kerrBSubKOnlySlotCoeff b hb a₁ d₁ a₂ d₂)
-      (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ a₂ d₂ c l).2.2.2) T
-  have h6 : (kerrBSubW1CLM b hb r).comp (sphereIncl (s + 2) (r + 2) (by omega)) =
-      (sym2KillingIncl s r hrs).comp (kerrBSubW1CLM b hb s) := by
-    ext u a₂ d₂
-    exact congrFun (congrArg DFunLike.coe
-      (extendChartDiffOpCLM_comp_sphereIncl 2 6 s r hrs (kerrBSubW1Coeff b hb a₂ d₂)
-        (fun c l => ((contDiffOn_kerrSlotCoeffs b hb).2.1 a₂ d₂ c l).2) dirs2 dirs2_length_le)) u
-  have h7 : (kerrRSub3CLM b hb r).comp (sym2KillingIncl (s + 4) (r + 4) (by omega)) =
-      (sym2KillingIncl s r hrs).comp (kerrRSub3CLM b hb s) := by
-    ext T a₂ d₂
-    unfold kerrRSub3CLM
-    simp only [ContinuousLinearMap.comp_apply, mkSym2KillingCLM_apply, _root_.sum_apply,
-      projKillingMatCLM_apply, sym2KillingIncl_apply, map_sum]
-    refine Finset.sum_congr rfl fun a₁ _ => Finset.sum_congr rfl fun d₁ _ =>
-      congrFun (congrArg DFunLike.coe
-        (extendChartDiffOpCLM_comp_sphereIncl 4 10 s r hrs (kerrRSub3SlotCoeff b hb a₁ d₁ a₂ d₂)
-          (fun c l => (contDiffOn_kerrSlotCoeffs b hb).2.2 a₁ d₁ a₂ d₂ c l) dirs3 _)) (T a₁ d₁)
+  obtain ⟨h1, h2, h3, h4⟩ := kerrLiftedCLMs_comp_incl_part1 b hb s r hrs
+  obtain ⟨h5, h6, h7⟩ := kerrLiftedCLMs_comp_incl_part2 b hb s r hrs
+  obtain ⟨_, _, h3', h4'⟩ := kerrLiftedCLMs_comp_incl_part1 b hb (s + 2) (r + 2) (by omega)
   refine ⟨h1, h2, h3, h4, h5, h6, h7, ?_⟩
   unfold kerrF5CLM
-  have cK := congrArg (fun L => (kerrBSubKOnlyCLM b hb r).comp L)
-    (show (kerrKFullCLM b hb (r + 2)).comp (sym2KillingIncl (s + 4) (r + 4) (by omega)) =
-      (sym2KillingIncl (s + 2) (r + 2) (by omega)).comp (kerrKFullCLM b hb (s + 2)) by
-        ext T a₂ d₂
-        exact hslot2_gen (by omega) (fun a₁ d₁ => kerrKFullSlotCoeff b hb a₁ d₁ a₂ d₂)
-          (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ a₂ d₂ c l).2.1) T)
-  have cW := congrArg (fun L => (kerrBSubW1CLM b hb r).comp L)
-    (show (kerrW1RawCLM b hb (r + 2)).comp (sym2KillingIncl (s + 4) (r + 4) (by omega)) =
-      (sphereIncl (s + 2) (r + 2) (by omega)).comp (kerrW1RawCLM b hb (s + 2)) by
-        ext T
-        exact hslot2_gen (by omega) (fun a₁ d₁ => kerrW1RawSlotCoeff b hb a₁ d₁)
-          (fun a₁ d₁ c l => ((contDiffOn_kerrSlotCoeffs b hb).1 a₁ d₁ 0 0 c l).2.2.1) T)
+  have cK := congrArg (fun L => (kerrBSubKOnlyCLM b hb r).comp L) h3'
+  have cW := congrArg (fun L => (kerrBSubW1CLM b hb r).comp L) h4'
   ext T a₂ d₂
   simp only [Pi.add_apply, _root_.add_apply, ContinuousLinearMap.comp_apply, sym2KillingIncl_apply, map_add]
   have e1 := congrFun (congrFun (congrArg DFunLike.coe cK) T) a₂ |> fun h => congrFun h d₂
@@ -2782,8 +2801,6 @@ private lemma killingChartOfPlanar_const_mul (c : Bool) (r : ℝ) (A0 A1 A2 : Pt
 private lemma killingChartOfPlanar_zero (c : Bool) (a₂ d₂ : Fin 3) (p : Pt2) :
     killingChartOfPlanar c (fun _ => 0) (fun _ => 0) (fun _ => 0) a₂ d₂ p = 0 := by
   unfold killingChartOfPlanar; ring
-
-set_option maxHeartbeats 600000 in
 private lemma kerrPlanarOps_stereoTransition2 (b : ℝ) (hb : |b| < 1)
     (S : Sym2KillingL) {p : Pt2} (h14 : (1 / 4 : ℝ) < normSq2 p) (hp4 : normSq2 p < 4) :
     let S22 := fun c => planar22OfKilling c (fun a d => (S a d).chart c)
@@ -3556,77 +3573,8 @@ private lemma planarOp_sum_slots_eq {Op : (Pt2 → ℝ) → (Pt2 → ℝ) → (P
         ih, Finset.sum_insert hx]
   rw [hind Finset.univ, ← Finset.sum_product']
   rfl
-
-set_option maxHeartbeats 800000 in
-/-- **Exact Smooth Chart Evaluation of All Lifted Global Kerr Operators on `stereoDisk2 4`**:
-On any smooth `T : Sym2KillingL` and `ω : SmoothSphereFn`, `kerrF2Sym2CLM`, `kerrF2OmegaCLM`,
-`kerrKFullCLM`, `kerrW1RawCLM`, `kerrBSubKOnlyCLM`, `kerrBSubW1CLM`, `kerrRSub3CLM`, and
-`kerrF5CLM` evaluate to `SmoothSphereFn` / `Sym2KillingL` elements whose charts on `stereoDisk2 4`
-coincide identically with the pointwise linearized Stage 1–5 formulas! -/
-theorem kerrLiftedCLMs_smooth_eval (b : ℝ) (hb : |b| < 1) :
-    (∀ (r : ℕ) (T : Sym2KillingL),
-      let H22 := fun c => planar22OfKilling c (fun a d => (T a d).chart c)
-      let H23 := fun c => planar23OfKilling c (fun a d => (T a d).chart c)
-      let H33 := fun c => planar33OfKilling c (fun a d => (T a d).chart c)
-      (∃ F : Sym2KillingL,
-        kerrF2Sym2CLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSym2KillingH r F ∧
-        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
-          (F a₂ d₂).chart c p =
-            killingChartOfPlanar c (kerrF2Sym2Pointwise b hb c (H22 c) (H23 c) (H33 c) 0)
-              (kerrF2Sym2Pointwise b hb c (H22 c) (H23 c) (H33 c) 1)
-              (kerrF2Sym2Pointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) ∧
-      (∃ K : Sym2KillingL,
-        kerrKFullCLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSym2KillingH r K ∧
-        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
-          (K a₂ d₂).chart c p =
-            killingChartOfPlanar c (kerrKFullPointwise b hb c (H22 c) (H23 c) (H33 c) 0)
-              (kerrKFullPointwise b hb c (H22 c) (H23 c) (H33 c) 1)
-              (kerrKFullPointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) ∧
-      (∃ W : SmoothSphereFn,
-        kerrW1RawCLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSphereH r W ∧
-        ∀ (c : Bool), ∀ p ∈ stereoDisk2 4,
-          W.chart c p = kerrW1RawPointwise b hb c (H22 c) (H23 c) (H33 c) p) ∧
-      (∃ B : Sym2KillingL,
-        kerrBSubKOnlyCLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSym2KillingH r B ∧
-        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
-          (B a₂ d₂).chart c p =
-            killingChartOfPlanar c (kerrBSubKOnlyPointwise b hb c (H22 c) (H23 c) (H33 c) 0)
-              (kerrBSubKOnlyPointwise b hb c (H22 c) (H23 c) (H33 c) 1)
-              (kerrBSubKOnlyPointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) ∧
-      (∃ R3 : Sym2KillingL,
-        kerrRSub3CLM b hb r (smoothToSym2KillingH (r + 4) T) = smoothToSym2KillingH r R3 ∧
-        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
-          (R3 a₂ d₂).chart c p =
-            killingChartOfPlanar c (kerrRSub3Pointwise b hb c (H22 c) (H23 c) (H33 c) 0)
-              (kerrRSub3Pointwise b hb c (H22 c) (H23 c) (H33 c) 1)
-              (kerrRSub3Pointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p)) ∧
-    (∀ (r : ℕ) (om : SmoothSphereFn),
-      (∃ Fom : Sym2KillingL,
-        kerrF2OmegaCLM b hb r (smoothToSphereH (r + 2) om) = smoothToSym2KillingH r Fom ∧
-        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
-          (Fom a₂ d₂).chart c p =
-            killingChartOfPlanar c (kerrF2OmegaPointwise b hb c (om.chart c) 0)
-              (kerrF2OmegaPointwise b hb c (om.chart c) 1)
-              (kerrF2OmegaPointwise b hb c (om.chart c) 2) a₂ d₂ p) ∧
-      (∃ BW : Sym2KillingL,
-        kerrBSubW1CLM b hb r (smoothToSphereH (r + 2) om) = smoothToSym2KillingH r BW ∧
-        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
-          (BW a₂ d₂).chart c p =
-            killingChartOfPlanar c (kerrBSubW1Pointwise b hb c (om.chart c) 0)
-              (kerrBSubW1Pointwise b hb c (om.chart c) 1)
-              (kerrBSubW1Pointwise b hb c (om.chart c) 2) a₂ d₂ p)) ∧
-    (∀ (r : ℕ) (T : Sym2KillingL),
-      let H22 := fun c => planar22OfKilling c (fun a d => (T a d).chart c)
-      let H23 := fun c => planar23OfKilling c (fun a d => (T a d).chart c)
-      let H33 := fun c => planar33OfKilling c (fun a d => (T a d).chart c)
-      ∃ F5 : Sym2KillingL,
-        kerrF5CLM b hb r (smoothToSym2KillingH (r + 4) T) = smoothToSym2KillingH r F5 ∧
-        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
-          (F5 a₂ d₂).chart c p =
-            killingChartOfPlanar c (kerrF5Pointwise b hb c (H22 c) (H23 c) (H33 c) 0)
-              (kerrF5Pointwise b hb c (H22 c) (H23 c) (H33 c) 1)
-              (kerrF5Pointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) := by
-  have h1 : ∀ (r : ℕ) (T : Sym2KillingL),
+private lemma kerrLiftedCLMs_smooth_eval_sym2 (b : ℝ) (hb : |b| < 1) :
+    ∀ (r : ℕ) (T : Sym2KillingL),
       let H22 := fun c => planar22OfKilling c (fun a d => (T a d).chart c)
       let H23 := fun c => planar23OfKilling c (fun a d => (T a d).chart c)
       let H33 := fun c => planar33OfKilling c (fun a d => (T a d).chart c)
@@ -3935,7 +3883,8 @@ theorem kerrLiftedCLMs_smooth_eval (b : ℝ) (hb : |b| < 1) :
           have z : ∀ i : Fin 3, kerrRSub3Pointwise b hb c (fun _ => 0) (fun _ => 0) (fun _ => 0) i p = 0 :=
             fun i => by simpa using e i
           unfold killingChartOfPlanar; rw [z 0, z 1, z 2]; ring) c T).symm
-  have h2 : ∀ (r : ℕ) (om : SmoothSphereFn),
+private lemma kerrLiftedCLMs_smooth_eval_scalar (b : ℝ) (hb : |b| < 1) :
+    ∀ (r : ℕ) (om : SmoothSphereFn),
       (∃ Fom : Sym2KillingL,
         kerrF2OmegaCLM b hb r (smoothToSphereH (r + 2) om) = smoothToSym2KillingH r Fom ∧
         ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
@@ -4006,6 +3955,77 @@ theorem kerrLiftedCLMs_smooth_eval (b : ℝ) (hb : |b| < 1) :
       dsimp only [BW_fn]
       rw [SmoothSphereFn.ofDiskSmooth_eq_on_disk4 _ _ _ c hp,
           ((kerrSlotCoeffs_taylor_eq b hb c hp).2 (om.smooth c) a₂ d₂).2]
+
+/-- **Exact Smooth Chart Evaluation of All Lifted Global Kerr Operators on `stereoDisk2 4`**:
+On any smooth `T : Sym2KillingL` and `ω : SmoothSphereFn`, `kerrF2Sym2CLM`, `kerrF2OmegaCLM`,
+`kerrKFullCLM`, `kerrW1RawCLM`, `kerrBSubKOnlyCLM`, `kerrBSubW1CLM`, `kerrRSub3CLM`, and
+`kerrF5CLM` evaluate to `SmoothSphereFn` / `Sym2KillingL` elements whose charts on `stereoDisk2 4`
+coincide identically with the pointwise linearized Stage 1–5 formulas! -/
+theorem kerrLiftedCLMs_smooth_eval (b : ℝ) (hb : |b| < 1) :
+    (∀ (r : ℕ) (T : Sym2KillingL),
+      let H22 := fun c => planar22OfKilling c (fun a d => (T a d).chart c)
+      let H23 := fun c => planar23OfKilling c (fun a d => (T a d).chart c)
+      let H33 := fun c => planar33OfKilling c (fun a d => (T a d).chart c)
+      (∃ F : Sym2KillingL,
+        kerrF2Sym2CLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSym2KillingH r F ∧
+        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
+          (F a₂ d₂).chart c p =
+            killingChartOfPlanar c (kerrF2Sym2Pointwise b hb c (H22 c) (H23 c) (H33 c) 0)
+              (kerrF2Sym2Pointwise b hb c (H22 c) (H23 c) (H33 c) 1)
+              (kerrF2Sym2Pointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) ∧
+      (∃ K : Sym2KillingL,
+        kerrKFullCLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSym2KillingH r K ∧
+        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
+          (K a₂ d₂).chart c p =
+            killingChartOfPlanar c (kerrKFullPointwise b hb c (H22 c) (H23 c) (H33 c) 0)
+              (kerrKFullPointwise b hb c (H22 c) (H23 c) (H33 c) 1)
+              (kerrKFullPointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) ∧
+      (∃ W : SmoothSphereFn,
+        kerrW1RawCLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSphereH r W ∧
+        ∀ (c : Bool), ∀ p ∈ stereoDisk2 4,
+          W.chart c p = kerrW1RawPointwise b hb c (H22 c) (H23 c) (H33 c) p) ∧
+      (∃ B : Sym2KillingL,
+        kerrBSubKOnlyCLM b hb r (smoothToSym2KillingH (r + 2) T) = smoothToSym2KillingH r B ∧
+        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
+          (B a₂ d₂).chart c p =
+            killingChartOfPlanar c (kerrBSubKOnlyPointwise b hb c (H22 c) (H23 c) (H33 c) 0)
+              (kerrBSubKOnlyPointwise b hb c (H22 c) (H23 c) (H33 c) 1)
+              (kerrBSubKOnlyPointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) ∧
+      (∃ R3 : Sym2KillingL,
+        kerrRSub3CLM b hb r (smoothToSym2KillingH (r + 4) T) = smoothToSym2KillingH r R3 ∧
+        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
+          (R3 a₂ d₂).chart c p =
+            killingChartOfPlanar c (kerrRSub3Pointwise b hb c (H22 c) (H23 c) (H33 c) 0)
+              (kerrRSub3Pointwise b hb c (H22 c) (H23 c) (H33 c) 1)
+              (kerrRSub3Pointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p)) ∧
+    (∀ (r : ℕ) (om : SmoothSphereFn),
+      (∃ Fom : Sym2KillingL,
+        kerrF2OmegaCLM b hb r (smoothToSphereH (r + 2) om) = smoothToSym2KillingH r Fom ∧
+        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
+          (Fom a₂ d₂).chart c p =
+            killingChartOfPlanar c (kerrF2OmegaPointwise b hb c (om.chart c) 0)
+              (kerrF2OmegaPointwise b hb c (om.chart c) 1)
+              (kerrF2OmegaPointwise b hb c (om.chart c) 2) a₂ d₂ p) ∧
+      (∃ BW : Sym2KillingL,
+        kerrBSubW1CLM b hb r (smoothToSphereH (r + 2) om) = smoothToSym2KillingH r BW ∧
+        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
+          (BW a₂ d₂).chart c p =
+            killingChartOfPlanar c (kerrBSubW1Pointwise b hb c (om.chart c) 0)
+              (kerrBSubW1Pointwise b hb c (om.chart c) 1)
+              (kerrBSubW1Pointwise b hb c (om.chart c) 2) a₂ d₂ p)) ∧
+    (∀ (r : ℕ) (T : Sym2KillingL),
+      let H22 := fun c => planar22OfKilling c (fun a d => (T a d).chart c)
+      let H23 := fun c => planar23OfKilling c (fun a d => (T a d).chart c)
+      let H33 := fun c => planar33OfKilling c (fun a d => (T a d).chart c)
+      ∃ F5 : Sym2KillingL,
+        kerrF5CLM b hb r (smoothToSym2KillingH (r + 4) T) = smoothToSym2KillingH r F5 ∧
+        ∀ (c : Bool) (a₂ d₂ : Fin 3), ∀ p ∈ stereoDisk2 4,
+          (F5 a₂ d₂).chart c p =
+            killingChartOfPlanar c (kerrF5Pointwise b hb c (H22 c) (H23 c) (H33 c) 0)
+              (kerrF5Pointwise b hb c (H22 c) (H23 c) (H33 c) 1)
+              (kerrF5Pointwise b hb c (H22 c) (H23 c) (H33 c) 2) a₂ d₂ p) := by
+  have h1 := kerrLiftedCLMs_smooth_eval_sym2 b hb
+  have h2 := kerrLiftedCLMs_smooth_eval_scalar b hb
   refine ⟨h1, h2, fun r T => ?_⟩
   obtain ⟨_, ⟨K, hK_eq, hK_ch⟩, ⟨W, hW_eq, hW_ch⟩, _, _⟩ := h1 (r + 2) T
   obtain ⟨_, _, _, ⟨BK, hBK_eq, hBK_ch⟩, ⟨R3, hR3_eq, hR3_ch⟩⟩ := h1 r K

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.SubextremalTeukolskyPrincipal
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SubextremalTeukolskyPrincipal
 
 /-!
 # Stage 1–2 Top Symbols, Uniformized Round-Sphere Principal Comparison, and Compact Perturbation
@@ -273,144 +273,92 @@ private lemma pderiv4_two_mul_zero_right {U : Set Vec4} (hU : IsOpen U) {z₀ : 
       pderiv4_mul (hd_w hz₀ ha) (hd_w hz₀ hdg) α,
       hg_j1.1, hg_j1.2 α, hg_j1.2 β]
   ring
+private lemma stage0_unitKerr_inv_eq (b : ℝ) (hb : |b| < 1) (c : Bool) (w : Vec4) :
+    (jetDoubleNullMetric4 (unitKerrVacJet b hb c).toStage0 w)⁻¹ =
+      invStage0Mat4 (unitKerrVacJet b hb c) w := by
+  have hΩw : (unitKerrVacJet b hb c).toStage0.Ω₀ (projH4 w) ≠ 0 := by
+    dsimp [DoubleNullJetData4.toStage0]; rw [unitKerrVacJet_Ω₀_eq]; exact ne_of_gt (Real.exp_pos _)
+  have hΔw : (unitKerrVacJet b hb c).toStage0.g22 (projH4 w) *
+      (unitKerrVacJet b hb c).toStage0.g33 (projH4 w) -
+      ((unitKerrVacJet b hb c).toStage0.g23 (projH4 w)) ^ 2 ≠ 0 := by
+    obtain ⟨e1, e2, e3⟩ := unitKerrVacJet_g_eq b hb c (projH4 w)
+    dsimp [DoubleNullJetData4.toStage0]
+    rw [e1, e2, e3, unitKerrHor_det_eq]; exact ne_of_gt (unitKerrHorDet_pos b _)
+  rw [inv_jetDoubleNullMetric4_eq_invStage0Mat4 _ w hΩw hΔw (Or.inr rfl)]; rfl
 
-set_option maxHeartbeats 2400000 in
-/-- **Exact Stage 1–2 Top-Order (`l ∈ {3, 4, 5}`) Planar Symbols**:
-Evaluates `kerrF2OmegaPointwise`, `kerrF2Sym2Pointwise`, and `kerrKFullPointwise` at
-`p₀ ∈ stereoDisk2 4` on `S * taylorMon2 l p₀` (`l ∈ {3, 4, 5}`):
-1. `kerrF2OmegaPointwise(S * M)_i(p₀) = +4 * S(p₀) * (dxx / dxy / dyy)`;
-2. `kerrF2Sym2Pointwise(H)_{A B}(p₀) = -g_ℋ^{C D}(2 ∂_A ∂_C H_{B D} + 2 ∂_B ∂_C H_{A D} - ∂_C ∂_D H_{A B} - 3 ∂_A ∂_B H_{C D})`;
-3. `kerrKFullPointwise(H)_i(p₀) = -kerrF2Sym2Pointwise(H)_i(p₀)`. -/
-theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
-    {p₀ : Pt2} (hp₀ : p₀ ∈ stereoDisk2 4)
-    (l : Fin 6) (hl : l = 3 ∨ l = 4 ∨ l = 5) :
-    let g22 := unitKerrHorG22 b p₀
-    let g23 := unitKerrHorG23 b p₀
-    let g33 := unitKerrHorG33 b p₀
-    let Δ₀ := g22 * g33 - g23 ^ 2
-    let dxx := if l = 3 then (1 : ℝ) else 0
-    let dxy := if l = 4 then (1 : ℝ) else 0
-    let dyy := if l = 5 then (1 : ℝ) else 0
-    (∀ {S : Pt2 → ℝ}, ContDiff ℝ smoothOrder S →
-      let ω_in := fun q => S q * taylorMon2 l p₀ q
-      kerrF2OmegaPointwise b hb c ω_in 0 p₀ = 4 * S p₀ * dxx ∧
-      kerrF2OmegaPointwise b hb c ω_in 1 p₀ = 4 * S p₀ * dxy ∧
-      kerrF2OmegaPointwise b hb c ω_in 2 p₀ = 4 * S p₀ * dyy) ∧
-    (∀ {S22 S23 S33 : Pt2 → ℝ},
-      ContDiff ℝ smoothOrder S22 → ContDiff ℝ smoothOrder S23 → ContDiff ℝ smoothOrder S33 →
-      let H22 := fun q => S22 q * taylorMon2 l p₀ q
-      let H23 := fun q => S23 q * taylorMon2 l p₀ q
-      let H33 := fun q => S33 q * taylorMon2 l p₀ q
-      let F0 := (2 * g23 * (S22 p₀ * dxy) + g22 * (S22 p₀ * dyy) -
-                  2 * g23 * (S23 p₀ * dxx) - 4 * g22 * (S23 p₀ * dxy) +
-                  3 * g22 * (S33 p₀ * dxx)) / Δ₀
-      let F1 := (g33 * (S22 p₀ * dxy) + 2 * g23 * (S22 p₀ * dyy) -
-                  g33 * (S23 p₀ * dxx) - 4 * g23 * (S23 p₀ * dxy) - g22 * (S23 p₀ * dyy) +
-                  2 * g23 * (S33 p₀ * dxx) + g22 * (S33 p₀ * dxy)) / Δ₀
-      let F2 := (3 * g33 * (S22 p₀ * dyy) - 4 * g33 * (S23 p₀ * dxy) - 2 * g23 * (S23 p₀ * dyy) +
-                  g33 * (S33 p₀ * dxx) + 2 * g23 * (S33 p₀ * dxy)) / Δ₀
-      (kerrF2Sym2Pointwise b hb c H22 H23 H33 0 p₀ = F0 ∧
-       kerrF2Sym2Pointwise b hb c H22 H23 H33 1 p₀ = F1 ∧
-       kerrF2Sym2Pointwise b hb c H22 H23 H33 2 p₀ = F2) ∧
-      (kerrKFullPointwise b hb c H22 H23 H33 0 p₀ = -F0 ∧
-       kerrKFullPointwise b hb c H22 H23 H33 1 p₀ = -F1 ∧
-       kerrKFullPointwise b hb c H22 H23 H33 2 p₀ = -F2)) := by
-  intro g22 g23 g33 Δ₀ dxx dxy dyy
-  have hopen := isOpen_cylH4 0 2
-  have hdiff_cyl : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
-      ∀ w ∈ cylH4 0 2, DifferentiableAt ℝ f w :=
-    fun hf w hw => (hf.contDiffAt (hopen.mem_nhds hw)).differentiableAt (by simp [smoothOrder])
-  let z₀ := slicePt4 p₀
-  have hz₀_cyl : z₀ ∈ cylH4 0 2 := (slicePt4_mem_cylH4_of_disk4 hp₀).1
-  have hv1 : (1 : ℝ) ∈ Ioo (0 : ℝ) 2 := by norm_num
+private def stage1TopPertJet (b c_g α_g : ℝ) (ω_in H22 H23 H33 : Pt2 → ℝ) : DoubleNullJetData4 :=
+  { zeroJetData4 with
+    Ω₀  := fun z => (1 / 2 : ℝ) * kerrExpWeight b (-1 / 2) z * ω_in (z 2, z 3)
+    g22 := fun z => c_g * kerrExpWeight b α_g z * H22 (z 2, z 3)
+    g23 := fun z => c_g * kerrExpWeight b α_g z * H23 (z 2, z 3)
+    g33 := fun z => c_g * kerrExpWeight b α_g z * H33 (z 2, z 3) }
+
+private def stage1TopGammaC (b : ℝ) (hb : |b| < 1) (c : Bool) (c_g α_g : ℝ)
+    (H22 H23 H33 : Pt2 → ℝ) (C B : Fin 4) (w : Vec4) : ℝ :=
+  (1 / 2 : ℝ) * (α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g w *
+    (invStage0Mat4 (unitKerrVacJet b hb c) w C 2 *
+      (if B = 2 then liftPt2_4 H22 w else liftPt2_4 H23 w) +
+     invStage0Mat4 (unitKerrVacJet b hb c) w C 3 *
+      (if B = 2 then liftPt2_4 H23 w else liftPt2_4 H33 w))
+
+private def stage1TopDrift (b : ℝ) (hb : |b| < 1) (c : Bool) (c_g α_g : ℝ)
+    (ω_in H22 H23 H33 : Pt2 → ℝ) (z : Vec4) : ℝ :=
+  let J_bg := unitKerrVacJet b hb c
+  let δJ₀ := stage1TopPertJet b c_g α_g ω_in H22 H23 H33
+  let p := projH4 z
+  pderiv4 1 (fun w => 2 * δJ₀.Ω₀ w / J_bg.Ω₀ w) p -
+    (J_bg.g33 p * pderiv4 1 δJ₀.g22 p + J_bg.g22 p * pderiv4 1 δJ₀.g33 p -
+      2 * J_bg.g23 p * pderiv4 1 δJ₀.g23 p) /
+    (2 * (J_bg.g22 p * J_bg.g33 p - (J_bg.g23 p) ^ 2))
+
+private def stage1TopQ (b : ℝ) (hb : |b| < 1) (c : Bool) (c_g α_g : ℝ)
+    (ω_in H22 H23 H33 : Pt2 → ℝ) (A : Fin 4) (z : Vec4) : ℝ :=
   let J_bg := unitKerrVacJet b hb c
   let J₀ := J_bg.toStage0
-  let J₁ := J_bg.toStage1
   let g₀ := jetDoubleNullMetric4 J₀
-  obtain ⟨_, hst0_f, hst1_f, _⟩ := jetFamilySmoothOn4_unitKerrVacJet b hb c
-  obtain ⟨hbg_Ω, hbg_22, hbg_23, hbg_33, hbg_b12, hbg_b13, hbg_k22, hbg_k23, hbg_k33, _⟩ :=
-    contDiffOn_unitKerrVacJet_fields b hb c
-  obtain ⟨hU0_open, hH0_mem, hg0_cd, hg0_det, _⟩ := unitKerrStage_domain_and_smooth b hb c J₀
-    (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage0) rfl
-  obtain ⟨hU1_open, hH1_mem, hg1_cd, hg1_det, _⟩ := unitKerrStage_domain_and_smooth b hb c J₁
-    (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage1) rfl
-  have hz₀_U0 : z₀ ∈ jetDoubleNullDomain4 0 2 J₀ := hH0_mem z₀ hz₀_cyl (slicePt4_zero p₀)
-  have hz₀_U1 : z₀ ∈ jetDoubleNullDomain4 0 2 J₁ := hH1_mem z₀ hz₀_cyl (slicePt4_zero p₀)
-  have hsub0 : jetDoubleNullDomain4 0 2 J₀ ⊆ cylH4 0 2 := fun _ hw => hw.1
-  have hsub1 : jetDoubleNullDomain4 0 2 J₁ ⊆ cylH4 0 2 := fun _ hw => hw.1
-  have hp : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
-      ContDiffOn ℝ smoothOrder (fun z => f (projH4 z)) (cylH4 0 2) :=
-    fun hf => hf.comp contDiff_projH4.contDiffOn fun _ hw => projH4_mem_cylH4.mpr hw
-  have hu : ContDiffOn ℝ smoothOrder (fun z : Vec4 => z 0) (cylH4 0 2) :=
-    (coordCLM4 0).contDiff.contDiffOn
-  have hbg_Ω_z0 : J_bg.Ω₀ z₀ = 1 := unitKerrVacJet_Ω₀_slicePt4 b hb c p₀
-  obtain ⟨hbg_g22_z0, hbg_g23_z0, hbg_g33_z0⟩ := unitKerrVacJet_g_eq b hb c z₀
-  simp only [z₀, slicePt4_two, slicePt4_three, Prod.mk.eta] at hbg_g22_z0 hbg_g23_z0 hbg_g33_z0
-  have hΔ_pos : 0 < unitKerrHorG22 b p₀ * unitKerrHorG33 b p₀ - (unitKerrHorG23 b p₀) ^ 2 := by
-    rw [unitKerrHor_det_eq]; exact unitKerrHorDet_pos b p₀
-  have hΔ_ne : unitKerrHorG22 b p₀ * unitKerrHorG33 b p₀ - (unitKerrHorG23 b p₀) ^ 2 ≠ 0 :=
-    ne_of_gt hΔ_pos
-  have hκ_ne : unitKerrKappa b ≠ 0 := ne_of_gt (unitKerrKappa_pos hb)
-  have hinv0_all : ∀ w : Vec4, (g₀ w)⁻¹ = invStage0Mat4 J_bg w := by
-    intro w
-    have hΩw : J₀.Ω₀ (projH4 w) ≠ 0 := by
-      dsimp [J₀, DoubleNullJetData4.toStage0]; rw [unitKerrVacJet_Ω₀_eq]; exact ne_of_gt (Real.exp_pos _)
-    have hΔw : J₀.g22 (projH4 w) * J₀.g33 (projH4 w) - (J₀.g23 (projH4 w)) ^ 2 ≠ 0 := by
-      obtain ⟨e1, e2, e3⟩ := unitKerrVacJet_g_eq b hb c (projH4 w)
-      dsimp [J₀, DoubleNullJetData4.toStage0]
-      rw [e1, e2, e3, unitKerrHor_det_eq]; exact ne_of_gt (unitKerrHorDet_pos b _)
-    rw [inv_jetDoubleNullMetric4_eq_invStage0Mat4 J₀ w hΩw hΔw (Or.inr rfl)]; rfl
-  have hinv1_z0 : (jetDoubleNullMetric4 J₁ z₀)⁻¹ = invStage0Mat4 J_bg z₀ := by
-    rw [inv_jetDoubleNullMetric4_eq_invStage0Mat4 J₁ z₀
-      (by dsimp [J₁, DoubleNullJetData4.toStage1]; rw [projH4_slicePt4, hbg_Ω_z0]; norm_num)
-      (by dsimp [J₁, DoubleNullJetData4.toStage1]; rw [projH4_slicePt4, hbg_g22_z0, hbg_g23_z0, hbg_g33_z0]; exact hΔ_ne)
-      (Or.inl (slicePt4_zero p₀))]
-    rfl
-  -- Unified Stage 1–2 evaluator for `(c_g, α_g)` with `μ_div = α_g * unitKerrKappa b` (`α_g ≠ 0`):
-  have eval_stage12 : ∀ (c_g α_g : ℝ), α_g ≠ 0 →
-      ∀ (Sω S22 S23 S33 : Pt2 → ℝ),
-      ContDiff ℝ smoothOrder Sω → ContDiff ℝ smoothOrder S22 →
-      ContDiff ℝ smoothOrder S23 → ContDiff ℝ smoothOrder S33 →
-      let ω_in := fun q => Sω q * taylorMon2 l p₀ q
-      let H22 := fun q => S22 q * taylorMon2 l p₀ q
-      let H23 := fun q => S23 q * taylorMon2 l p₀ q
-      let H33 := fun q => S33 q * taylorMon2 l p₀ q
-      let δJ₀ : DoubleNullJetData4 :=
-        { zeroJetData4 with
-          Ω₀  := fun z => (1 / 2 : ℝ) * kerrExpWeight b (-1 / 2) z * ω_in (z 2, z 3)
-          g22 := fun z => c_g * kerrExpWeight b α_g z * H22 (z 2, z 3)
-          g23 := fun z => c_g * kerrExpWeight b α_g z * H23 (z 2, z 3)
-          g33 := fun z => c_g * kerrExpWeight b α_g z * H33 (z 2, z 3) }
-      let μ_div := α_g * unitKerrKappa b
-      let δJ₁ := linStage1Step μ_div b hb c δJ₀
-      linStage2RHS b hb c δJ₁ z₀ 0 =
-        ((2 - 2 * (unitKerrKappa b / μ_div)) * Sω p₀ * dxx) +
-        c_g * ((2 * g23 * (S22 p₀ * dxy) + g22 * (S22 p₀ * dyy) -
-                2 * g23 * (S23 p₀ * dxx) - 4 * g22 * (S23 p₀ * dxy) +
-                3 * g22 * (S33 p₀ * dxx)) / Δ₀) ∧
-      linStage2RHS b hb c δJ₁ z₀ 1 =
-        ((2 - 2 * (unitKerrKappa b / μ_div)) * Sω p₀ * dxy) +
-        c_g * ((g33 * (S22 p₀ * dxy) + 2 * g23 * (S22 p₀ * dyy) -
-                g33 * (S23 p₀ * dxx) - 4 * g23 * (S23 p₀ * dxy) - g22 * (S23 p₀ * dyy) +
-                2 * g23 * (S33 p₀ * dxx) + g22 * (S33 p₀ * dxy)) / Δ₀) ∧
-      linStage2RHS b hb c δJ₁ z₀ 2 =
-        ((2 - 2 * (unitKerrKappa b / μ_div)) * Sω p₀ * dyy) +
-        c_g * ((3 * g33 * (S22 p₀ * dyy) - 4 * g33 * (S23 p₀ * dxy) - 2 * g23 * (S23 p₀ * dyy) +
-                g33 * (S33 p₀ * dxx) + 2 * g23 * (S33 p₀ * dxy)) / Δ₀) := by
-    intro c_g α_g hα_ne Sω S22 S23 S33 hSω hS22 hS23 hS33 ω_in H22 H23 H33 δJ₀ μ_div δJ₁
-    have hμ_ne : μ_div ≠ 0 := mul_ne_zero hα_ne hκ_ne
-    have hω_cd : ContDiff ℝ smoothOrder ω_in := hSω.mul (contDiff_taylorMon2 l p₀)
-    have hH22_cd : ContDiff ℝ smoothOrder H22 := hS22.mul (contDiff_taylorMon2 l p₀)
-    have hH23_cd : ContDiff ℝ smoothOrder H23 := hS23.mul (contDiff_taylorMon2 l p₀)
-    have hH33_cd : ContDiff ℝ smoothOrder H33 := hS33.mul (contDiff_taylorMon2 l p₀)
-    obtain ⟨hω0, hωX, hωY, hωXX, hωXY, hωYX, hωYY, hω_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hSω
-    obtain ⟨h22_0, h22_X, h22_Y, h22_XX, h22_XY, h22_YX, h22_YY, h22_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS22
-    obtain ⟨h23_0, h23_X, h23_Y, h23_XX, h23_XY, h23_YX, h23_YY, h23_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS23
-    obtain ⟨h33_0, h33_X, h33_Y, h33_XX, h33_XY, h33_YX, h33_YY, h33_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS33
-    have ew_half : ContDiffOn ℝ smoothOrder (kerrExpWeight b (-1 / 2)) (cylH4 0 2) :=
-      (contDiff_kerrExpWeight b (-1 / 2)).contDiffOn
-    have ew_α : ContDiffOn ℝ smoothOrder (kerrExpWeight b α_g) (cylH4 0 2) :=
-      (contDiff_kerrExpWeight b α_g).contDiffOn
+  let δJ₀ := stage1TopPertJet b c_g α_g ω_in H22 H23 H33
+  let μ_div := α_g * unitKerrKappa b
+  let p := projH4 z
+  let P_bg := if A = 2 then -(J_bg.g22 p * J_bg.b12 p + J_bg.g23 p * J_bg.b13 p)
+    else -(J_bg.g23 p * J_bg.b12 p + J_bg.g33 p * J_bg.b13 p)
+  (stage1TopDrift b hb c c_g α_g ω_in H22 H23 H33 z * P_bg -
+    4 * (J_bg.Ω₀ p) ^ 2 * linRicci4 g₀ (linJetMetric4 J₀ δJ₀) p 1 A -
+    8 * J_bg.Ω₀ p * δJ₀.Ω₀ p * ricci4 g₀ p 1 A) / μ_div +
+  (if A = 2 then δJ₀.g22 p * J_bg.b12 p + δJ₀.g23 p * J_bg.b13 p
+   else δJ₀.g23 p * J_bg.b12 p + δJ₀.g33 p * J_bg.b13 p)
+
+private def stage2TopMod (b : ℝ) (hb : |b| < 1) (c : Bool) (c_g α_g : ℝ)
+    (ω_in H22 H23 H33 : Pt2 → ℝ) : Sym2Field4 := fun z =>
+  let q2 := stage1TopQ b hb c c_g α_g ω_in H22 H23 H33 2
+  let q3 := stage1TopQ b hb c c_g α_g ω_in H22 H23 H33 3
+  !![0, -2 * liftPt2_4 ω_in z, 0, 0;
+     -2 * liftPt2_4 ω_in z, 0, z 0 * q2 (projH4 z), z 0 * q3 (projH4 z);
+     0, z 0 * q2 (projH4 z), c_g * liftPt2_4 H22 z, c_g * liftPt2_4 H23 z;
+     0, z 0 * q3 (projH4 z), c_g * liftPt2_4 H23 z, c_g * liftPt2_4 H33 z]
+
+private lemma stage1Top_linChristoffel_1 (b : ℝ) (hb : |b| < 1) (c : Bool)
+    (c_g α_g : ℝ) {ω_in H22 H23 H33 : Pt2 → ℝ}
+    (hω_cd : ContDiff ℝ smoothOrder ω_in) (hH22_cd : ContDiff ℝ smoothOrder H22)
+    (hH23_cd : ContDiff ℝ smoothOrder H23) (hH33_cd : ContDiff ℝ smoothOrder H33) :
+    let J_bg := unitKerrVacJet b hb c
+    let J₀ := J_bg.toStage0
+    let g₀ := jetDoubleNullMetric4 J₀
+    let δJ₀ := stage1TopPertJet b c_g α_g ω_in H22 H23 H33
+    JetSmoothOn4 δJ₀ ∧
+    ∀ (w : Vec4) (σ μ : Fin 4),
+      linChristoffel4 g₀ (linJetMetric4 J₀ δJ₀) w σ μ 1 =
+        if σ = 1 ∧ μ = 1 then
+          -unitKerrKappa b * kerrExpWeight b (-1) w * liftPt2_4 ω_in w
+        else if σ = 1 ∧ (μ = 2 ∨ μ = 3) then
+          (1 / 2 : ℝ) * kerrExpWeight b (-1) w * pderiv4 μ (liftPt2_4 ω_in) w
+        else if (σ = 2 ∨ σ = 3) ∧ (μ = 2 ∨ μ = 3) then
+          stage1TopGammaC b hb c c_g α_g H22 H23 H33 σ μ w
+        else if (σ = 2 ∨ σ = 3) ∧ μ = 0 then
+          invStage0Mat4 J_bg w σ 2 * pderiv4 2 (liftPt2_4 ω_in) w +
+            invStage0Mat4 J_bg w σ 3 * pderiv4 3 (liftPt2_4 ω_in) w
+        else 0 := by
+    intro J_bg J₀ g₀ δJ₀
+    have hinv0_all : ∀ w : Vec4, (g₀ w)⁻¹ = invStage0Mat4 J_bg w := stage0_unitKerr_inv_eq b hb c
     have hδJ₀_sm : JetSmoothOn4 δJ₀ := by
       have lift_f : ∀ (c₀ β : ℝ) {g : Pt2 → ℝ}, ContDiff ℝ smoothOrder g →
           ContDiffOn ℝ smoothOrder (fun q : Pt2 × Vec4 => c₀ * kerrExpWeight b β q.2 * g (q.2 2, q.2 3))
@@ -422,7 +370,6 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         contDiffOn_const, contDiffOn_const, contDiffOn_const, contDiffOn_const, contDiffOn_const,
         contDiffOn_const, contDiffOn_const, contDiffOn_const, contDiffOn_const, contDiffOn_const,
         contDiffOn_const, contDiffOn_const, contDiffOn_const, contDiffOn_const, contDiffOn_const⟩
-    have hδJ₁_sm : JetSmoothOn4 δJ₁ := jetSmoothOn4_linStage1Step μ_div b hb c hδJ₀_sm
     -- Exact closed form of `g₁_0 := linJetMetric4 J₀ δJ₀`:
     have hg₁_0_eq : ∀ w : Vec4,
         linJetMetric4 J₀ δJ₀ w =
@@ -442,7 +389,8 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       ext r s
       fin_cases r <;> fin_cases s <;>
         simp [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-          J₀, DoubleNullJetData4.toStage0, δJ₀, zeroJetData4, liftPt2_4, kerrExpWeight_projH4]
+          J₀, DoubleNullJetData4.toStage0, δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4,
+          kerrExpWeight_projH4]
       · rw [hΩ_eq]; simp only [neg_div] at hewh_ne ⊢; field_simp [hewh_ne]; ring
       · rw [hΩ_eq]; simp only [neg_div] at hewh_ne ⊢; field_simp [hewh_ne]; ring
     -- Closed-form evaluation of `linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A` (`A ∈ {2, 3}`):
@@ -556,7 +504,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       dsimp only [J_bg] at hΩ_sq
       unfold linChristoffel4
       simp only [Fin.sum_univ_four, hinv0_all w, hB1_0 w]
-      dsimp only [g₀, J₀, J_bg] at hli_ne hli_10 ⊢
+      dsimp only [g₀, J₀, J_bg, stage1TopGammaC] at hli_ne hli_10 ⊢
       simp only [hB0_g0 μ 1, hB1_g0 μ 1,
         hBC_g0 2 (Or.inl rfl) μ 1 (Or.inr (Or.inr (Or.inr rfl))),
         hBC_g0 3 (Or.inr rfl) μ 1 (Or.inr (Or.inr (Or.inr rfl))),
@@ -570,11 +518,76 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
           hinv_z.2.2.2.2.2.2.2.2.1, hinv_z.2.2.2.2.2.2.2.2.2.1, hinv_z.2.2.2.2.2.2.2.2.2.2,
           hΩ_sq, hew1_eq, _root_.mul_inv_rev, inv_inv, zero_mul, mul_zero, add_zero, zero_add]
       all_goals (field_simp [hewm1_ne]; try ring)
+    exact ⟨hδJ₀_sm, hlinGam_1⟩
+
+private lemma stage1Top_ric1A_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
+    {p₀ : Pt2} (hp₀ : p₀ ∈ stereoDisk2 4)
+    (l : Fin 6) (hl : l = 3 ∨ l = 4 ∨ l = 5)
+    (c_g α_g : ℝ) {Sω S22 S23 S33 : Pt2 → ℝ}
+    (hSω : ContDiff ℝ smoothOrder Sω) (hS22 : ContDiff ℝ smoothOrder S22)
+    (hS23 : ContDiff ℝ smoothOrder S23) (hS33 : ContDiff ℝ smoothOrder S33) :
+    let z₀ := slicePt4 p₀
+    let J_bg := unitKerrVacJet b hb c
+    let J₀ := J_bg.toStage0
+    let g₀ := jetDoubleNullMetric4 J₀
+    let ω_in := fun q => Sω q * taylorMon2 l p₀ q
+    let H22 := fun q => S22 q * taylorMon2 l p₀ q
+    let H23 := fun q => S23 q * taylorMon2 l p₀ q
+    let H33 := fun q => S33 q * taylorMon2 l p₀ q
+    let δJ₀ := stage1TopPertJet b c_g α_g ω_in H22 H23 H33
+    let γC := stage1TopGammaC b hb c c_g α_g H22 H23 H33
+    (∀ (A : Fin 4), (A = 2 ∨ A = 3) → ∀ w : Vec4,
+      linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A =
+        (1 / 2 : ℝ) * unitKerrKappa b * kerrExpWeight b (-1) w * pderiv4 A (liftPt2_4 ω_in) w +
+        (pderiv4 2 (γC 2 A) w - pderiv4 A (γC 2 2) w) +
+        (pderiv4 3 (γC 3 A) w - pderiv4 A (γC 3 3) w) +
+        ∑ C ∈ ({2, 3} : Finset (Fin 4)), ∑ D ∈ ({2, 3} : Finset (Fin 4)),
+          (christoffel4 g₀ w C C D * γC D A w - christoffel4 g₀ w C A D * γC D C w)) ∧
+    (∀ (A : Fin 4), (A = 2 ∨ A = 3) →
+      linRicci4 g₀ (linJetMetric4 J₀ δJ₀) z₀ 1 A = 0) ∧
+    (∀ (E D C B : Fin 4), (E = 2 ∨ E = 3) → (D = 2 ∨ D = 3) →
+      (C = 2 ∨ C = 3) → (B = 2 ∨ B = 3) →
+      pderiv4 E (pderiv4 D (γC C B)) z₀ =
+        (1 / 2 : ℝ) * (α_g * unitKerrKappa b * c_g) *
+          (invStage0Mat4 J_bg z₀ C 2 *
+            pderiv4 E (pderiv4 D (if B = 2 then liftPt2_4 H22 else liftPt2_4 H23)) z₀ +
+           invStage0Mat4 J_bg z₀ C 3 *
+            pderiv4 E (pderiv4 D (if B = 2 then liftPt2_4 H23 else liftPt2_4 H33)) z₀)) ∧
+    (∀ (E A : Fin 4), (E = 2 ∨ E = 3) → (A = 2 ∨ A = 3) →
+      pderiv4 E (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) z₀ =
+        (1 / 2 : ℝ) * unitKerrKappa b * pderiv4 E (pderiv4 A (liftPt2_4 ω_in)) z₀ +
+        (pderiv4 E (pderiv4 2 (γC 2 A)) z₀ - pderiv4 E (pderiv4 A (γC 2 2)) z₀) +
+        (pderiv4 E (pderiv4 3 (γC 3 A)) z₀ - pderiv4 E (pderiv4 A (γC 3 3)) z₀)) ∧
+    (∀ C D : Fin 4, (C = 2 ∨ C = 3) → (D = 2 ∨ D = 3) →
+      ContDiffOn ℝ smoothOrder (fun w => invStage0Mat4 J_bg w C D) (cylH4 0 2)) ∧
+    (∀ A : Fin 4, (A = 2 ∨ A = 3) →
+      ContDiffOn ℝ smoothOrder (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) (cylH4 0 2)) := by
+    intro z₀ J_bg J₀ g₀ ω_in H22 H23 H33 δJ₀ γC
+    have hopen := isOpen_cylH4 0 2
+    have hdiff_cyl : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
+        ∀ w ∈ cylH4 0 2, DifferentiableAt ℝ f w :=
+      fun hf w hw => (hf.contDiffAt (hopen.mem_nhds hw)).differentiableAt (by simp [smoothOrder])
+    have hz₀_cyl : z₀ ∈ cylH4 0 2 := (slicePt4_mem_cylH4_of_disk4 hp₀).1
+    have hv1 : (1 : ℝ) ∈ Ioo (0 : ℝ) 2 := by norm_num
+    obtain ⟨hbg_Ω, hbg_22, hbg_23, hbg_33, _⟩ := contDiffOn_unitKerrVacJet_fields b hb c
+    obtain ⟨_, _, hg0_cd, _, _⟩ := unitKerrStage_domain_and_smooth b hb c J₀
+      (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage0) rfl
+    have hp : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
+        ContDiffOn ℝ smoothOrder (fun z => f (projH4 z)) (cylH4 0 2) :=
+      fun hf => hf.comp contDiff_projH4.contDiffOn fun _ hw => projH4_mem_cylH4.mpr hw
+    have hinv0_all : ∀ w : Vec4, (g₀ w)⁻¹ = invStage0Mat4 J_bg w := stage0_unitKerr_inv_eq b hb c
+    have hω_cd : ContDiff ℝ smoothOrder ω_in := hSω.mul (contDiff_taylorMon2 l p₀)
+    have hH22_cd : ContDiff ℝ smoothOrder H22 := hS22.mul (contDiff_taylorMon2 l p₀)
+    have hH23_cd : ContDiff ℝ smoothOrder H23 := hS23.mul (contDiff_taylorMon2 l p₀)
+    have hH33_cd : ContDiff ℝ smoothOrder H33 := hS33.mul (contDiff_taylorMon2 l p₀)
+    obtain ⟨_, hωX, hωY, _, _, _, _, _⟩ := mul_taylorMon2_top_derivs l hl p₀ hSω
+    obtain ⟨_, _, _, _, _, _, _, h22_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS22
+    obtain ⟨_, _, _, _, _, _, _, h23_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS23
+    obtain ⟨_, _, _, _, _, _, _, h33_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS33
+    have ew_α : ContDiffOn ℝ smoothOrder (kerrExpWeight b α_g) (cylH4 0 2) :=
+      (contDiff_kerrExpWeight b α_g).contDiffOn
+    obtain ⟨_, hlinGam_1⟩ := stage1Top_linChristoffel_1 b hb c c_g α_g hω_cd hH22_cd hH23_cd hH33_cd
     -- Evaluate `linRicci4 g₀ (linJetMetric4 J₀ δJ₀) z₀ 1 A` and `pderiv4 E (linRicci4 ... 1 A) z₀`:
-    let γC : Fin 4 → Fin 4 → Vec4 → ℝ := fun C B w =>
-      (1 / 2 : ℝ) * (α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g w *
-        (invStage0Mat4 J_bg w C 2 * (if B = 2 then liftPt2_4 H22 w else liftPt2_4 H23 w) +
-         invStage0Mat4 J_bg w C 3 * (if B = 2 then liftPt2_4 H23 w else liftPt2_4 H33 w))
     have hinv_C_cd : ∀ C D : Fin 4, (C = 2 ∨ C = 3) → (D = 2 ∨ D = 3) →
         ContDiffOn ℝ smoothOrder (fun w => invStage0Mat4 J_bg w C D) (cylH4 0 2) := by
       intro C D hC hD
@@ -698,7 +711,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
          hGC C hC 0 1 (Or.inl rfl),
          hGC C hC 0 0 (Or.inl rfl)⟩
       have hlinGam_w := hlinGam_1 w
-      dsimp only [g₀, J₀, J_bg, γC] at hlinGam_w hA_01 ⊢
+      dsimp only [g₀, J₀, J_bg, δJ₀, γC, stage1TopGammaC] at hlinGam_w hA_01 ⊢
       rcases hA with rfl | rfl <;>
         (simp only [hG0, hG1, hlinGam_w,
            (hA_01 2 (Or.inl rfl)).1, (hA_01 2 (Or.inl rfl)).2.1, (hA_01 2 (Or.inl rfl)).2.2.1,
@@ -813,7 +826,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       have hγ_eq : γC C B = fun w =>
           a2 w * (if B = 2 then liftPt2_4 H22 else liftPt2_4 H23) w +
           a3 w * (if B = 2 then liftPt2_4 H23 else liftPt2_4 H33) w := by
-        ext w; dsimp only [γC, a2, a3]; split_ifs <;> ring
+        ext w; dsimp only [γC, stage1TopGammaC, a2, a3]; split_ifs <;> ring
       have hd1_sum : EqOn (pderiv4 D (γC C B))
           (fun w => pderiv4 D (fun x => a2 x * (if B = 2 then liftPt2_4 H22 else liftPt2_4 H23) x) w +
             pderiv4 D (fun x => a3 x * (if B = 2 then liftPt2_4 H23 else liftPt2_4 H33) x) w)
@@ -917,246 +930,338 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       change pderiv4 E (fun w => ((1 / 2 : ℝ) * unitKerrKappa b * kerrExpWeight b (-1) w) *
         pderiv4 A (liftPt2_4 ω_in) w) z₀ + _ + _ = _
       rw [hom_d]
-    -- Define `q2, q3` of `linStage1Step μ_div b hb c δJ₀`:
-    let δdrift : Vec4 → ℝ := fun z =>
-      let p := projH4 z
-      pderiv4 1 (fun w => 2 * δJ₀.Ω₀ w / J_bg.Ω₀ w) p -
-        (J_bg.g33 p * pderiv4 1 δJ₀.g22 p + J_bg.g22 p * pderiv4 1 δJ₀.g33 p -
-          2 * J_bg.g23 p * pderiv4 1 δJ₀.g23 p) /
-        (2 * (J_bg.g22 p * J_bg.g33 p - (J_bg.g23 p) ^ 2))
-    let qA : Fin 4 → Vec4 → ℝ := fun A z =>
-      let p := projH4 z
-      let P_bg := if A = 2 then -(J_bg.g22 p * J_bg.b12 p + J_bg.g23 p * J_bg.b13 p)
-        else -(J_bg.g23 p * J_bg.b12 p + J_bg.g33 p * J_bg.b13 p)
-      (δdrift z * P_bg -
-        4 * (J_bg.Ω₀ p) ^ 2 * linRicci4 g₀ (linJetMetric4 J₀ δJ₀) p 1 A -
-        8 * J_bg.Ω₀ p * δJ₀.Ω₀ p * ricci4 g₀ p 1 A) / μ_div +
-      (if A = 2 then δJ₀.g22 p * J_bg.b12 p + δJ₀.g23 p * J_bg.b13 p
-       else δJ₀.g23 p * J_bg.b12 p + δJ₀.g33 p * J_bg.b13 p)
-    have hqA_props : ∀ A : Fin 4, (A = 2 ∨ A = 3) →
-        ContDiffOn ℝ smoothOrder (qA A) (cylH4 0 2) ∧
-        qA A z₀ = 0 ∧
-        (∀ E : Fin 4, (E = 2 ∨ E = 3) →
-          pderiv4 E (qA A) z₀ =
-            (-4 / μ_div) * pderiv4 E (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) z₀) := by
+    have hRic_unproj_cd : ∀ A : Fin 4, (A = 2 ∨ A = 3) →
+        ContDiffOn ℝ smoothOrder (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) (cylH4 0 2) := by
       intro A hA
-      obtain ⟨hlin0_p_cd, hric0_p_cd⟩ := contDiffOn_stage_linRicci_projH4_of_jetSmoothOn4 b hb c J₀
-        (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage0) rfl hst0_f hδJ₀_sm
-      have hquot_eq : (fun w => 2 * δJ₀.Ω₀ w / J_bg.Ω₀ w) =
-          fun w => kerrExpWeight b (-1) w * liftPt2_4 ω_in w := by
-        ext w
-        dsimp only [δJ₀, zeroJetData4, liftPt2_4]
-        rw [unitKerrVacJet_Ω₀_eq]
-        have he1 : kerrExpWeight b (1 / 2) w ≠ 0 := ne_of_gt (Real.exp_pos _)
-        have hm : kerrExpWeight b (-1) w * kerrExpWeight b (1 / 2) w = kerrExpWeight b (-1 / 2) w := by
-          rw [kerrExpWeight_mul]; congr 1; ring
-        rw [div_eq_iff he1]
-        linear_combination (ω_in (w 2, w 3)) * hm.symm
-      have hd1_quot_eq : (fun z => pderiv4 1 (fun w => 2 * δJ₀.Ω₀ w / J_bg.Ω₀ w) (projH4 z)) =
-          fun z => (-unitKerrKappa b * kerrExpWeight b (-1) z) * liftPt2_4 ω_in z := by
-        ext z; rw [hquot_eq]
-        rw [pderiv4_mul
-              ((contDiff_kerrExpWeight b (-1)).differentiable (by simp [smoothOrder]) (projH4 z))
-              ((contDiff_liftPt2_4 hω_cd).differentiable (by simp [smoothOrder]) (projH4 z)) 1,
-            pderiv4_one_kerrExpWeight, pderiv4_one_liftPt2_4]
-        simp [liftPt2_4, kerrExpWeight_projH4]; try ring
-      have hd1_g_eq : ∀ {H : Pt2 → ℝ}, ContDiff ℝ smoothOrder H →
-          (fun z => pderiv4 1 (fun w => c_g * kerrExpWeight b α_g w * H (w 2, w 3)) (projH4 z)) =
-          fun z => ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z) * liftPt2_4 H z := by
-        intro H hH; ext z
-        have hr : (fun w : Vec4 => c_g * kerrExpWeight b α_g w * H (w 2, w 3)) =
-            fun w => kerrExpWeight b α_g w * (c_g * liftPt2_4 H w) := by ext w; dsimp [liftPt2_4]; ring
-        rw [hr, pderiv4_mul
-              ((contDiff_kerrExpWeight b α_g).differentiable (by simp [smoothOrder]) (projH4 z))
-              ((contDiff_const.mul (contDiff_liftPt2_4 hH)).differentiable (by simp [smoothOrder]) (projH4 z)) 1,
-            pderiv4_one_kerrExpWeight,
-            pderiv4_const_mul ((contDiff_liftPt2_4 hH).differentiable (by simp [smoothOrder]) (projH4 z)) c_g 1,
-            pderiv4_one_liftPt2_4]
-        simp [liftPt2_4, kerrExpWeight_projH4]; try ring
-      have hΔ2_cd : ContDiffOn ℝ smoothOrder
-          (fun z => (2 * (J_bg.g22 (projH4 z) * J_bg.g33 (projH4 z) - (J_bg.g23 (projH4 z)) ^ 2))⁻¹)
-          (cylH4 0 2) :=
-        ((contDiffOn_const (c := (2 : ℝ))).mul
-          (((hp hbg_22).mul (hp hbg_33)).sub ((hp hbg_23).pow 2))).inv fun z _ => by
-          obtain ⟨e1, e2, e3⟩ := unitKerrVacJet_g_eq b hb c (projH4 z)
-          rw [e1, e2, e3, unitKerrHor_det_eq]
-          exact mul_ne_zero two_ne_zero (ne_of_gt (unitKerrHorDet_pos b _))
-      have ew_m1 : ContDiffOn ℝ smoothOrder (kerrExpWeight b (-1)) (cylH4 0 2) :=
-        (contDiff_kerrExpWeight b (-1)).contDiffOn
-      have hdrift_cd_j1 : ContDiffOn ℝ smoothOrder δdrift (cylH4 0 2) ∧ Jet4ZeroAt 1 z₀ δdrift := by
-        have c0_cd := (contDiffOn_const (c := -unitKerrKappa b)).mul ew_m1
-        have t0_cd := c0_cd.mul (contDiff_liftPt2_4 hω_cd).contDiffOn
-        have t0_j1 := Jet4ZeroAt.mul hopen hz₀_cyl c0_cd (contDiff_liftPt2_4 hω_cd).contDiffOn
-          (hH_j1 hω_cd hω_xy)
-        have ca_cd := contDiffOn_const (c := α_g * unitKerrKappa b * c_g).mul ew_α
-        have d22_cd := ((hp hbg_33).mul ca_cd).mul (contDiff_liftPt2_4 hH22_cd).contDiffOn
-        have d33_cd := ((hp hbg_22).mul ca_cd).mul (contDiff_liftPt2_4 hH33_cd).contDiffOn
-        have d23_cd := (((contDiffOn_const (c := (2 : ℝ))).mul (hp hbg_23)).mul ca_cd).mul
-          (contDiff_liftPt2_4 hH23_cd).contDiffOn
-        have d22_j1 := Jet4ZeroAt.mul hopen hz₀_cyl ((hp hbg_33).mul ca_cd)
-          (contDiff_liftPt2_4 hH22_cd).contDiffOn (hH_j1 hH22_cd h22_xy)
-        have d33_j1 := Jet4ZeroAt.mul hopen hz₀_cyl ((hp hbg_22).mul ca_cd)
-          (contDiff_liftPt2_4 hH33_cd).contDiffOn (hH_j1 hH33_cd h33_xy)
-        have d23_j1 := Jet4ZeroAt.mul hopen hz₀_cyl
-          (((contDiffOn_const (c := (2 : ℝ))).mul (hp hbg_23)).mul ca_cd)
-          (contDiff_liftPt2_4 hH23_cd).contDiffOn (hH_j1 hH23_cd h23_xy)
-        have num_cd := (d22_cd.add d33_cd).sub d23_cd
-        have num_j1 := (d22_j1.add hopen hz₀_cyl d22_cd d33_cd d33_j1).sub hopen hz₀_cyl
-          (d22_cd.add d33_cd) d23_cd d23_j1
-        have hrew : δdrift = fun z =>
-            ((-unitKerrKappa b * kerrExpWeight b (-1) z) * liftPt2_4 ω_in z) -
-            (2 * (J_bg.g22 (projH4 z) * J_bg.g33 (projH4 z) - (J_bg.g23 (projH4 z)) ^ 2))⁻¹ *
-              (((J_bg.g33 (projH4 z) * ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z)) * liftPt2_4 H22 z +
-                (J_bg.g22 (projH4 z) * ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z)) * liftPt2_4 H33 z) -
-               ((2 * J_bg.g23 (projH4 z) * ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z)) * liftPt2_4 H23 z)) := by
-          ext z; dsimp only [δdrift, δJ₀, zeroJetData4]
-          have e0 := congrFun hd1_quot_eq z
-          have e22 := congrFun (hd1_g_eq hH22_cd) z
-          have e23 := congrFun (hd1_g_eq hH23_cd) z
-          have e33 := congrFun (hd1_g_eq hH33_cd) z
-          dsimp only [δJ₀, zeroJetData4] at e0
-          rw [e0, e22, e23, e33]; ring
-        rw [hrew]
-        exact ⟨t0_cd.sub (hΔ2_cd.mul num_cd),
-          t0_j1.sub hopen hz₀_cyl t0_cd (hΔ2_cd.mul num_cd)
-            (Jet4ZeroAt.mul hopen hz₀_cyl hΔ2_cd num_cd num_j1)⟩
-      have hPbg_cd : ContDiffOn ℝ smoothOrder
-          (fun z => if A = 2 then -(J_bg.g22 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g23 (projH4 z) * J_bg.b13 (projH4 z))
-            else -(J_bg.g23 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g33 (projH4 z) * J_bg.b13 (projH4 z)))
-          (cylH4 0 2) := by
-        rcases hA with rfl | rfl <;> simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
-        · exact (((hp hbg_22).mul (hp hbg_b12)).add ((hp hbg_23).mul (hp hbg_b13))).neg
-        · exact (((hp hbg_23).mul (hp hbg_b12)).add ((hp hbg_33).mul (hp hbg_b13))).neg
-      let remA : Vec4 → ℝ := fun z =>
-        μ_div⁻¹ * (
-          (if A = 2 then -(J_bg.g22 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g23 (projH4 z) * J_bg.b13 (projH4 z))
-           else -(J_bg.g23 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g33 (projH4 z) * J_bg.b13 (projH4 z))) * δdrift z -
-          (8 * J_bg.Ω₀ (projH4 z) * ricci4 g₀ (projH4 z) 1 A * (1 / 2 : ℝ) * kerrExpWeight b (-1 / 2) z) *
-            liftPt2_4 ω_in z) +
-          (if A = 2 then (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H22 z +
+      have hquad_cd : ContDiffOn ℝ smoothOrder
+          (fun w => ∑ C ∈ ({2, 3} : Finset (Fin 4)), ∑ D ∈ ({2, 3} : Finset (Fin 4)),
+            (christoffel4 g₀ w C C D * γC D A w - christoffel4 g₀ w C A D * γC D C w)) (cylH4 0 2) :=
+        ContDiffOn.sum fun C hC => ContDiffOn.sum fun D hD => by
+          have hC' : C = 2 ∨ C = 3 := by fin_cases C <;> simp at hC ⊢
+          have hD' : D = 2 ∨ D = 3 := by fin_cases D <;> simp at hD ⊢
+          exact ((hGam0_cd C C D).mul (hγC_cd_j1 D A hD' hA).1).sub
+            ((hGam0_cd C A D).mul (hγC_cd_j1 D C hD' hC').1)
+      have hom_cd : ContDiffOn ℝ smoothOrder
+          (fun w => (1 / 2 : ℝ) * unitKerrKappa b * kerrExpWeight b (-1) w *
+            pderiv4 A (liftPt2_4 ω_in) w) (cylH4 0 2) :=
+        (contDiffOn_const.mul (contDiff_kerrExpWeight b (-1)).contDiffOn).mul (hpA_ω_j1 A hA).1
+      have ht2_cd : ContDiffOn ℝ smoothOrder
+          (fun w => pderiv4 2 (γC 2 A) w - pderiv4 A (γC 2 2) w) (cylH4 0 2) :=
+        (contDiffOn_smooth_pderiv4 hopen 2 (hγC_cd_j1 2 A (Or.inl rfl) hA).1).sub
+          (contDiffOn_smooth_pderiv4 hopen A (hγC_cd_j1 2 2 (Or.inl rfl) (Or.inl rfl)).1)
+      have ht3_cd : ContDiffOn ℝ smoothOrder
+          (fun w => pderiv4 3 (γC 3 A) w - pderiv4 A (γC 3 3) w) (cylH4 0 2) :=
+        (contDiffOn_smooth_pderiv4 hopen 3 (hγC_cd_j1 3 A (Or.inr rfl) hA).1).sub
+          (contDiffOn_smooth_pderiv4 hopen A (hγC_cd_j1 3 3 (Or.inr rfl) (Or.inr rfl)).1)
+      have hr : (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) =
+          fun w => (((1 / 2 : ℝ) * unitKerrKappa b * kerrExpWeight b (-1) w *
+              pderiv4 A (liftPt2_4 ω_in) w +
+            (pderiv4 2 (γC 2 A) w - pderiv4 A (γC 2 2) w)) +
+            (pderiv4 3 (γC 3 A) w - pderiv4 A (γC 3 3) w)) +
+            ∑ C ∈ ({2, 3} : Finset (Fin 4)), ∑ D ∈ ({2, 3} : Finset (Fin 4)),
+              (christoffel4 g₀ w C C D * γC D A w - christoffel4 g₀ w C A D * γC D C w) := by
+        ext w; rw [hRic1A_formula A hA w]
+      rw [hr]; exact ((hom_cd.add ht2_cd).add ht3_cd).add hquad_cd
+    exact ⟨hRic1A_formula, hRic1A_z0, hd2_γC, hpE_Ric1A, hinv_C_cd, hRic_unproj_cd⟩
+
+private lemma stage1Top_qA_props (b : ℝ) (hb : |b| < 1) (c : Bool)
+    {p₀ : Pt2} (hp₀ : p₀ ∈ stereoDisk2 4)
+    (l : Fin 6) (hl : l = 3 ∨ l = 4 ∨ l = 5)
+    (c_g α_g : ℝ) {Sω S22 S23 S33 : Pt2 → ℝ}
+    (hSω : ContDiff ℝ smoothOrder Sω) (hS22 : ContDiff ℝ smoothOrder S22)
+    (hS23 : ContDiff ℝ smoothOrder S23) (hS33 : ContDiff ℝ smoothOrder S33) :
+    let z₀ := slicePt4 p₀
+    let J_bg := unitKerrVacJet b hb c
+    let J₀ := J_bg.toStage0
+    let g₀ := jetDoubleNullMetric4 J₀
+    let ω_in := fun q => Sω q * taylorMon2 l p₀ q
+    let H22 := fun q => S22 q * taylorMon2 l p₀ q
+    let H23 := fun q => S23 q * taylorMon2 l p₀ q
+    let H33 := fun q => S33 q * taylorMon2 l p₀ q
+    let δJ₀ := stage1TopPertJet b c_g α_g ω_in H22 H23 H33
+    let μ_div := α_g * unitKerrKappa b
+    let qA := stage1TopQ b hb c c_g α_g ω_in H22 H23 H33
+    ∀ A : Fin 4, (A = 2 ∨ A = 3) →
+      ContDiffOn ℝ smoothOrder (qA A) (cylH4 0 2) ∧
+      qA A z₀ = 0 ∧
+      (∀ E : Fin 4, (E = 2 ∨ E = 3) →
+        pderiv4 E (qA A) z₀ =
+          (-4 / μ_div) * pderiv4 E (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) z₀) := by
+    intro z₀ J_bg J₀ g₀ ω_in H22 H23 H33 δJ₀ μ_div qA A hA
+    have hopen := isOpen_cylH4 0 2
+    have hdiff_cyl : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
+        ∀ w ∈ cylH4 0 2, DifferentiableAt ℝ f w :=
+      fun hf w hw => (hf.contDiffAt (hopen.mem_nhds hw)).differentiableAt (by simp [smoothOrder])
+    have hz₀_cyl : z₀ ∈ cylH4 0 2 := (slicePt4_mem_cylH4_of_disk4 hp₀).1
+    have hv1 : (1 : ℝ) ∈ Ioo (0 : ℝ) 2 := by norm_num
+    obtain ⟨_, hst0_f, _⟩ := jetFamilySmoothOn4_unitKerrVacJet b hb c
+    obtain ⟨hbg_Ω, hbg_22, hbg_23, hbg_33, hbg_b12, hbg_b13, _⟩ :=
+      contDiffOn_unitKerrVacJet_fields b hb c
+    have hp : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
+        ContDiffOn ℝ smoothOrder (fun z => f (projH4 z)) (cylH4 0 2) :=
+      fun hf => hf.comp contDiff_projH4.contDiffOn fun _ hw => projH4_mem_cylH4.mpr hw
+    have hbg_Ω_z0 : J_bg.Ω₀ z₀ = 1 := unitKerrVacJet_Ω₀_slicePt4 b hb c p₀
+    have hω_cd : ContDiff ℝ smoothOrder ω_in := hSω.mul (contDiff_taylorMon2 l p₀)
+    have hH22_cd : ContDiff ℝ smoothOrder H22 := hS22.mul (contDiff_taylorMon2 l p₀)
+    have hH23_cd : ContDiff ℝ smoothOrder H23 := hS23.mul (contDiff_taylorMon2 l p₀)
+    have hH33_cd : ContDiff ℝ smoothOrder H33 := hS33.mul (contDiff_taylorMon2 l p₀)
+    obtain ⟨_, _, _, _, _, _, _, hω_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hSω
+    obtain ⟨_, _, _, _, _, _, _, h22_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS22
+    obtain ⟨_, _, _, _, _, _, _, h23_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS23
+    obtain ⟨_, _, _, _, _, _, _, h33_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS33
+    have ew_half : ContDiffOn ℝ smoothOrder (kerrExpWeight b (-1 / 2)) (cylH4 0 2) :=
+      (contDiff_kerrExpWeight b (-1 / 2)).contDiffOn
+    have ew_α : ContDiffOn ℝ smoothOrder (kerrExpWeight b α_g) (cylH4 0 2) :=
+      (contDiff_kerrExpWeight b α_g).contDiffOn
+    have hH_j1 : ∀ {H : Pt2 → ℝ}, ContDiff ℝ smoothOrder H → XYJetZeroAt 1 p₀ (liftPt2_4 H) →
+        Jet4ZeroAt 1 z₀ (liftPt2_4 H) := fun {H} hH hxy => by
+      have := Jet4ZeroAt.of_xyJetZeroAt_projH4 hp₀ hv1 (contDiff_liftPt2_4 hH).contDiffOn hxy
+      simpa [z₀, slicePt4, liftPt2_4_comp_projH4] using this
+    obtain ⟨hδJ₀_sm, _⟩ := stage1Top_linChristoffel_1 b hb c c_g α_g hω_cd hH22_cd hH23_cd hH33_cd
+    obtain ⟨_, hRic1A_z0, _, _, _, hRic_unproj_cd_all⟩ :=
+      stage1Top_ric1A_eval b hb c hp₀ l hl c_g α_g hSω hS22 hS23 hS33
+    let δdrift := stage1TopDrift b hb c c_g α_g ω_in H22 H23 H33
+    obtain ⟨hlin0_p_cd, hric0_p_cd⟩ := contDiffOn_stage_linRicci_projH4_of_jetSmoothOn4 b hb c J₀
+      (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage0) rfl hst0_f hδJ₀_sm
+    have hquot_eq : (fun w => 2 * δJ₀.Ω₀ w / J_bg.Ω₀ w) =
+        fun w => kerrExpWeight b (-1) w * liftPt2_4 ω_in w := by
+      ext w
+      dsimp only [δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
+      rw [unitKerrVacJet_Ω₀_eq]
+      have he1 : kerrExpWeight b (1 / 2) w ≠ 0 := ne_of_gt (Real.exp_pos _)
+      have hm : kerrExpWeight b (-1) w * kerrExpWeight b (1 / 2) w = kerrExpWeight b (-1 / 2) w := by
+        rw [kerrExpWeight_mul]; congr 1; ring
+      rw [div_eq_iff he1]
+      linear_combination (ω_in (w 2, w 3)) * hm.symm
+    have hd1_quot_eq : (fun z => pderiv4 1 (fun w => 2 * δJ₀.Ω₀ w / J_bg.Ω₀ w) (projH4 z)) =
+        fun z => (-unitKerrKappa b * kerrExpWeight b (-1) z) * liftPt2_4 ω_in z := by
+      ext z; rw [hquot_eq]
+      rw [pderiv4_mul
+            ((contDiff_kerrExpWeight b (-1)).differentiable (by simp [smoothOrder]) (projH4 z))
+            ((contDiff_liftPt2_4 hω_cd).differentiable (by simp [smoothOrder]) (projH4 z)) 1,
+          pderiv4_one_kerrExpWeight, pderiv4_one_liftPt2_4]
+      simp [liftPt2_4, kerrExpWeight_projH4]; try ring
+    have hd1_g_eq : ∀ {H : Pt2 → ℝ}, ContDiff ℝ smoothOrder H →
+        (fun z => pderiv4 1 (fun w => c_g * kerrExpWeight b α_g w * H (w 2, w 3)) (projH4 z)) =
+        fun z => ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z) * liftPt2_4 H z := by
+      intro H hH; ext z
+      have hr : (fun w : Vec4 => c_g * kerrExpWeight b α_g w * H (w 2, w 3)) =
+          fun w => kerrExpWeight b α_g w * (c_g * liftPt2_4 H w) := by ext w; dsimp [liftPt2_4]; ring
+      rw [hr, pderiv4_mul
+            ((contDiff_kerrExpWeight b α_g).differentiable (by simp [smoothOrder]) (projH4 z))
+            ((contDiff_const.mul (contDiff_liftPt2_4 hH)).differentiable (by simp [smoothOrder]) (projH4 z)) 1,
+          pderiv4_one_kerrExpWeight,
+          pderiv4_const_mul ((contDiff_liftPt2_4 hH).differentiable (by simp [smoothOrder]) (projH4 z)) c_g 1,
+          pderiv4_one_liftPt2_4]
+      simp [liftPt2_4, kerrExpWeight_projH4]; try ring
+    have hΔ2_cd : ContDiffOn ℝ smoothOrder
+        (fun z => (2 * (J_bg.g22 (projH4 z) * J_bg.g33 (projH4 z) - (J_bg.g23 (projH4 z)) ^ 2))⁻¹)
+        (cylH4 0 2) :=
+      ((contDiffOn_const (c := (2 : ℝ))).mul
+        (((hp hbg_22).mul (hp hbg_33)).sub ((hp hbg_23).pow 2))).inv fun z _ => by
+        obtain ⟨e1, e2, e3⟩ := unitKerrVacJet_g_eq b hb c (projH4 z)
+        rw [e1, e2, e3, unitKerrHor_det_eq]
+        exact mul_ne_zero two_ne_zero (ne_of_gt (unitKerrHorDet_pos b _))
+    have ew_m1 : ContDiffOn ℝ smoothOrder (kerrExpWeight b (-1)) (cylH4 0 2) :=
+      (contDiff_kerrExpWeight b (-1)).contDiffOn
+    have hdrift_cd_j1 : ContDiffOn ℝ smoothOrder δdrift (cylH4 0 2) ∧ Jet4ZeroAt 1 z₀ δdrift := by
+      have c0_cd := (contDiffOn_const (c := -unitKerrKappa b)).mul ew_m1
+      have t0_cd := c0_cd.mul (contDiff_liftPt2_4 hω_cd).contDiffOn
+      have t0_j1 := Jet4ZeroAt.mul hopen hz₀_cyl c0_cd (contDiff_liftPt2_4 hω_cd).contDiffOn
+        (hH_j1 hω_cd hω_xy)
+      have ca_cd := contDiffOn_const (c := α_g * unitKerrKappa b * c_g).mul ew_α
+      have d22_cd := ((hp hbg_33).mul ca_cd).mul (contDiff_liftPt2_4 hH22_cd).contDiffOn
+      have d33_cd := ((hp hbg_22).mul ca_cd).mul (contDiff_liftPt2_4 hH33_cd).contDiffOn
+      have d23_cd := (((contDiffOn_const (c := (2 : ℝ))).mul (hp hbg_23)).mul ca_cd).mul
+        (contDiff_liftPt2_4 hH23_cd).contDiffOn
+      have d22_j1 := Jet4ZeroAt.mul hopen hz₀_cyl ((hp hbg_33).mul ca_cd)
+        (contDiff_liftPt2_4 hH22_cd).contDiffOn (hH_j1 hH22_cd h22_xy)
+      have d33_j1 := Jet4ZeroAt.mul hopen hz₀_cyl ((hp hbg_22).mul ca_cd)
+        (contDiff_liftPt2_4 hH33_cd).contDiffOn (hH_j1 hH33_cd h33_xy)
+      have d23_j1 := Jet4ZeroAt.mul hopen hz₀_cyl
+        (((contDiffOn_const (c := (2 : ℝ))).mul (hp hbg_23)).mul ca_cd)
+        (contDiff_liftPt2_4 hH23_cd).contDiffOn (hH_j1 hH23_cd h23_xy)
+      have num_cd := (d22_cd.add d33_cd).sub d23_cd
+      have num_j1 := (d22_j1.add hopen hz₀_cyl d22_cd d33_cd d33_j1).sub hopen hz₀_cyl
+        (d22_cd.add d33_cd) d23_cd d23_j1
+      have hrew : δdrift = fun z =>
+          ((-unitKerrKappa b * kerrExpWeight b (-1) z) * liftPt2_4 ω_in z) -
+          (2 * (J_bg.g22 (projH4 z) * J_bg.g33 (projH4 z) - (J_bg.g23 (projH4 z)) ^ 2))⁻¹ *
+            (((J_bg.g33 (projH4 z) * ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z)) * liftPt2_4 H22 z +
+              (J_bg.g22 (projH4 z) * ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z)) * liftPt2_4 H33 z) -
+             ((2 * J_bg.g23 (projH4 z) * ((α_g * unitKerrKappa b * c_g) * kerrExpWeight b α_g z)) * liftPt2_4 H23 z)) := by
+        ext z; dsimp only [δdrift, stage1TopDrift, δJ₀, stage1TopPertJet, zeroJetData4]
+        have e0 := congrFun hd1_quot_eq z
+        have e22 := congrFun (hd1_g_eq hH22_cd) z
+        have e23 := congrFun (hd1_g_eq hH23_cd) z
+        have e33 := congrFun (hd1_g_eq hH33_cd) z
+        dsimp only [δJ₀, stage1TopPertJet, zeroJetData4] at e0
+        rw [e0, e22, e23, e33]; ring
+      rw [hrew]
+      exact ⟨t0_cd.sub (hΔ2_cd.mul num_cd),
+        t0_j1.sub hopen hz₀_cyl t0_cd (hΔ2_cd.mul num_cd)
+          (Jet4ZeroAt.mul hopen hz₀_cyl hΔ2_cd num_cd num_j1)⟩
+    have hPbg_cd : ContDiffOn ℝ smoothOrder
+        (fun z => if A = 2 then -(J_bg.g22 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g23 (projH4 z) * J_bg.b13 (projH4 z))
+          else -(J_bg.g23 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g33 (projH4 z) * J_bg.b13 (projH4 z)))
+        (cylH4 0 2) := by
+      rcases hA with rfl | rfl <;> simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
+      · exact (((hp hbg_22).mul (hp hbg_b12)).add ((hp hbg_23).mul (hp hbg_b13))).neg
+      · exact (((hp hbg_23).mul (hp hbg_b12)).add ((hp hbg_33).mul (hp hbg_b13))).neg
+    let remA : Vec4 → ℝ := fun z =>
+      μ_div⁻¹ * (
+        (if A = 2 then -(J_bg.g22 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g23 (projH4 z) * J_bg.b13 (projH4 z))
+         else -(J_bg.g23 (projH4 z) * J_bg.b12 (projH4 z) + J_bg.g33 (projH4 z) * J_bg.b13 (projH4 z))) * δdrift z -
+        (8 * J_bg.Ω₀ (projH4 z) * ricci4 g₀ (projH4 z) 1 A * (1 / 2 : ℝ) * kerrExpWeight b (-1 / 2) z) *
+          liftPt2_4 ω_in z) +
+        (if A = 2 then (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H22 z +
+           (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z
+         else (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z +
+           (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H33 z)
+    have hrem_cd_j1 : ContDiffOn ℝ smoothOrder remA (cylH4 0 2) ∧ Jet4ZeroAt 1 z₀ remA := by
+      have s1_cd := hPbg_cd.mul hdrift_cd_j1.1
+      have s1_j1 := Jet4ZeroAt.mul hopen hz₀_cyl hPbg_cd hdrift_cd_j1.1 hdrift_cd_j1.2
+      have c8_cd := ((((contDiffOn_const (c := (8 : ℝ))).mul (hp hbg_Ω)).mul (hric0_p_cd 1 A)).mul
+        (contDiffOn_const (c := (1 / 2 : ℝ)))).mul ew_half
+      have s2_cd := c8_cd.mul (contDiff_liftPt2_4 hω_cd).contDiffOn
+      have s2_j1 := Jet4ZeroAt.mul hopen hz₀_cyl c8_cd (contDiff_liftPt2_4 hω_cd).contDiffOn
+        (hH_j1 hω_cd hω_xy)
+      have sm_cd := (contDiffOn_const (c := μ_div⁻¹)).mul (s1_cd.sub s2_cd)
+      have sm_j1 := (s1_j1.sub hopen hz₀_cyl s1_cd s2_cd s2_j1).const_mul hopen hz₀_cyl μ_div⁻¹
+        (s1_cd.sub s2_cd)
+      have cb12 := ((hp hbg_b12).mul (contDiffOn_const (c := c_g))).mul ew_α
+      have cb13 := ((hp hbg_b13).mul (contDiffOn_const (c := c_g))).mul ew_α
+      have st_cd : ContDiffOn ℝ smoothOrder
+          (fun z => if A = 2 then (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H22 z +
              (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z
            else (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z +
-             (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H33 z)
-      have hrem_cd_j1 : ContDiffOn ℝ smoothOrder remA (cylH4 0 2) ∧ Jet4ZeroAt 1 z₀ remA := by
-        have s1_cd := hPbg_cd.mul hdrift_cd_j1.1
-        have s1_j1 := Jet4ZeroAt.mul hopen hz₀_cyl hPbg_cd hdrift_cd_j1.1 hdrift_cd_j1.2
-        have c8_cd := ((((contDiffOn_const (c := (8 : ℝ))).mul (hp hbg_Ω)).mul (hric0_p_cd 1 A)).mul
-          (contDiffOn_const (c := (1 / 2 : ℝ)))).mul ew_half
-        have s2_cd := c8_cd.mul (contDiff_liftPt2_4 hω_cd).contDiffOn
-        have s2_j1 := Jet4ZeroAt.mul hopen hz₀_cyl c8_cd (contDiff_liftPt2_4 hω_cd).contDiffOn
-          (hH_j1 hω_cd hω_xy)
-        have sm_cd := (contDiffOn_const (c := μ_div⁻¹)).mul (s1_cd.sub s2_cd)
-        have sm_j1 := (s1_j1.sub hopen hz₀_cyl s1_cd s2_cd s2_j1).const_mul hopen hz₀_cyl μ_div⁻¹
-          (s1_cd.sub s2_cd)
-        have cb12 := ((hp hbg_b12).mul (contDiffOn_const (c := c_g))).mul ew_α
-        have cb13 := ((hp hbg_b13).mul (contDiffOn_const (c := c_g))).mul ew_α
-        have st_cd : ContDiffOn ℝ smoothOrder
-            (fun z => if A = 2 then (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H22 z +
-               (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z
-             else (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z +
-               (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H33 z) (cylH4 0 2) := by
-          rcases hA with rfl | rfl <;> simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
-          · exact (cb12.mul (contDiff_liftPt2_4 hH22_cd).contDiffOn).add
-              (cb13.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn)
-          · exact (cb12.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn).add
-              (cb13.mul (contDiff_liftPt2_4 hH33_cd).contDiffOn)
-        have st_j1 : Jet4ZeroAt 1 z₀
-            (fun z => if A = 2 then (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H22 z +
-               (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z
-             else (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z +
-               (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H33 z) := by
-          rcases hA with rfl | rfl <;> simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
-          · exact (Jet4ZeroAt.mul hopen hz₀_cyl cb12 (contDiff_liftPt2_4 hH22_cd).contDiffOn
-              (hH_j1 hH22_cd h22_xy)).add hopen hz₀_cyl
-              (cb12.mul (contDiff_liftPt2_4 hH22_cd).contDiffOn)
-              (cb13.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn)
-              (Jet4ZeroAt.mul hopen hz₀_cyl cb13 (contDiff_liftPt2_4 hH23_cd).contDiffOn
-                (hH_j1 hH23_cd h23_xy))
-          · exact (Jet4ZeroAt.mul hopen hz₀_cyl cb12 (contDiff_liftPt2_4 hH23_cd).contDiffOn
-              (hH_j1 hH23_cd h23_xy)).add hopen hz₀_cyl
-              (cb12.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn)
-              (cb13.mul (contDiff_liftPt2_4 hH33_cd).contDiffOn)
-              (Jet4ZeroAt.mul hopen hz₀_cyl cb13 (contDiff_liftPt2_4 hH33_cd).contDiffOn
-                (hH_j1 hH33_cd h33_xy))
-        exact ⟨sm_cd.add st_cd, sm_j1.add hopen hz₀_cyl sm_cd st_cd st_j1⟩
-      have hmain_cd : ContDiffOn ℝ smoothOrder
-          (fun z => ((-4 / μ_div) * (J_bg.Ω₀ (projH4 z)) ^ 2) *
-            linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z) 1 A) (cylH4 0 2) :=
-        (contDiffOn_const.mul ((hp hbg_Ω).pow 2)).mul (hlin0_p_cd 1 A)
-      have hqA_split : qA A = fun z =>
-          ((-4 / μ_div) * (J_bg.Ω₀ (projH4 z)) ^ 2) *
-            linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z) 1 A + remA z := by
-        ext z
-        dsimp only [qA, remA, δJ₀, zeroJetData4, liftPt2_4]
-        simp only [kerrExpWeight_projH4, projH4_two, projH4_three]
-        split_ifs <;> ring
-      refine ⟨hqA_split ▸ hmain_cd.add hrem_cd_j1.1, ?_, fun E hE => ?_⟩
-      · rw [hqA_split]
-        have hrem0 : remA z₀ = 0 := hrem_cd_j1.2.1
-        change ((-4 / μ_div) * (J_bg.Ω₀ (projH4 z₀)) ^ 2) *
-          linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z₀) 1 A + remA z₀ = 0
-        rw [hrem0]
-        have hpz : projH4 z₀ = z₀ := projH4_slicePt4 p₀
-        rw [hpz, hRic1A_z0 A hA]; ring
-      · rw [hqA_split,
-            pderiv4_add (hdiff_cyl hmain_cd z₀ hz₀_cyl) (hdiff_cyl hrem_cd_j1.1 z₀ hz₀_cyl) E,
-            hrem_cd_j1.2.2 E, add_zero,
-            pderiv4_mul (hdiff_cyl (contDiffOn_const.mul ((hp hbg_Ω).pow 2)) z₀ hz₀_cyl)
-              (hdiff_cyl (hlin0_p_cd 1 A) z₀ hz₀_cyl) E]
-        have hRic_unproj_cd : ContDiffOn ℝ smoothOrder
-            (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) (cylH4 0 2) := by
-          have hquad_cd : ContDiffOn ℝ smoothOrder
-              (fun w => ∑ C ∈ ({2, 3} : Finset (Fin 4)), ∑ D ∈ ({2, 3} : Finset (Fin 4)),
-                (christoffel4 g₀ w C C D * γC D A w - christoffel4 g₀ w C A D * γC D C w)) (cylH4 0 2) :=
-            ContDiffOn.sum fun C hC => ContDiffOn.sum fun D hD => by
-              have hC' : C = 2 ∨ C = 3 := by fin_cases C <;> simp at hC ⊢
-              have hD' : D = 2 ∨ D = 3 := by fin_cases D <;> simp at hD ⊢
-              exact ((hGam0_cd C C D).mul (hγC_cd_j1 D A hD' hA).1).sub
-                ((hGam0_cd C A D).mul (hγC_cd_j1 D C hD' hC').1)
-          have hom_cd : ContDiffOn ℝ smoothOrder
-              (fun w => (1 / 2 : ℝ) * unitKerrKappa b * kerrExpWeight b (-1) w *
-                pderiv4 A (liftPt2_4 ω_in) w) (cylH4 0 2) :=
-            (contDiffOn_const.mul (contDiff_kerrExpWeight b (-1)).contDiffOn).mul (hpA_ω_j1 A hA).1
-          have ht2_cd : ContDiffOn ℝ smoothOrder
-              (fun w => pderiv4 2 (γC 2 A) w - pderiv4 A (γC 2 2) w) (cylH4 0 2) :=
-            (contDiffOn_smooth_pderiv4 hopen 2 (hγC_cd_j1 2 A (Or.inl rfl) hA).1).sub
-              (contDiffOn_smooth_pderiv4 hopen A (hγC_cd_j1 2 2 (Or.inl rfl) (Or.inl rfl)).1)
-          have ht3_cd : ContDiffOn ℝ smoothOrder
-              (fun w => pderiv4 3 (γC 3 A) w - pderiv4 A (γC 3 3) w) (cylH4 0 2) :=
-            (contDiffOn_smooth_pderiv4 hopen 3 (hγC_cd_j1 3 A (Or.inr rfl) hA).1).sub
-              (contDiffOn_smooth_pderiv4 hopen A (hγC_cd_j1 3 3 (Or.inr rfl) (Or.inr rfl)).1)
-          have hr : (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) =
-              fun w => (((1 / 2 : ℝ) * unitKerrKappa b * kerrExpWeight b (-1) w *
-                  pderiv4 A (liftPt2_4 ω_in) w +
-                (pderiv4 2 (γC 2 A) w - pderiv4 A (γC 2 2) w)) +
-                (pderiv4 3 (γC 3 A) w - pderiv4 A (γC 3 3) w)) +
-                ∑ C ∈ ({2, 3} : Finset (Fin 4)), ∑ D ∈ ({2, 3} : Finset (Fin 4)),
-                  (christoffel4 g₀ w C C D * γC D A w - christoffel4 g₀ w C A D * γC D C w) := by
-            ext w; rw [hRic1A_formula A hA w]
-          rw [hr]; exact ((hom_cd.add ht2_cd).add ht3_cd).add hquad_cd
-        have hE0 : E ≠ 0 := by rcases hE with rfl | rfl <;> decide
-        have hpz : projH4 z₀ = z₀ := projH4_slicePt4 p₀
-        have hp_ric_E : pderiv4 E (fun z => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z) 1 A) z₀ =
-            pderiv4 E (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) z₀ := by
-          have hd_p : DifferentiableAt ℝ (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) (projH4 z₀) := by
-            rw [hpz]; exact hdiff_cyl hRic_unproj_cd z₀ hz₀_cyl
-          rw [pderiv4_comp_projH4_ne_zero hd_p hE0, hpz]
-        rw [hpz, hRic1A_z0 A hA, hbg_Ω_z0, hp_ric_E]
-        ring
-    -- Stage 2 model metric `g₁_mod`:
+             (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H33 z) (cylH4 0 2) := by
+        rcases hA with rfl | rfl <;> simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
+        · exact (cb12.mul (contDiff_liftPt2_4 hH22_cd).contDiffOn).add
+            (cb13.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn)
+        · exact (cb12.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn).add
+            (cb13.mul (contDiff_liftPt2_4 hH33_cd).contDiffOn)
+      have st_j1 : Jet4ZeroAt 1 z₀
+          (fun z => if A = 2 then (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H22 z +
+             (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z
+           else (J_bg.b12 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H23 z +
+             (J_bg.b13 (projH4 z) * c_g * kerrExpWeight b α_g z) * liftPt2_4 H33 z) := by
+        rcases hA with rfl | rfl <;> simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
+        · exact (Jet4ZeroAt.mul hopen hz₀_cyl cb12 (contDiff_liftPt2_4 hH22_cd).contDiffOn
+            (hH_j1 hH22_cd h22_xy)).add hopen hz₀_cyl
+            (cb12.mul (contDiff_liftPt2_4 hH22_cd).contDiffOn)
+            (cb13.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn)
+            (Jet4ZeroAt.mul hopen hz₀_cyl cb13 (contDiff_liftPt2_4 hH23_cd).contDiffOn
+              (hH_j1 hH23_cd h23_xy))
+        · exact (Jet4ZeroAt.mul hopen hz₀_cyl cb12 (contDiff_liftPt2_4 hH23_cd).contDiffOn
+            (hH_j1 hH23_cd h23_xy)).add hopen hz₀_cyl
+            (cb12.mul (contDiff_liftPt2_4 hH23_cd).contDiffOn)
+            (cb13.mul (contDiff_liftPt2_4 hH33_cd).contDiffOn)
+            (Jet4ZeroAt.mul hopen hz₀_cyl cb13 (contDiff_liftPt2_4 hH33_cd).contDiffOn
+              (hH_j1 hH33_cd h33_xy))
+      exact ⟨sm_cd.add st_cd, sm_j1.add hopen hz₀_cyl sm_cd st_cd st_j1⟩
+    have hmain_cd : ContDiffOn ℝ smoothOrder
+        (fun z => ((-4 / μ_div) * (J_bg.Ω₀ (projH4 z)) ^ 2) *
+          linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z) 1 A) (cylH4 0 2) :=
+      (contDiffOn_const.mul ((hp hbg_Ω).pow 2)).mul (hlin0_p_cd 1 A)
+    have hqA_split : qA A = fun z =>
+        ((-4 / μ_div) * (J_bg.Ω₀ (projH4 z)) ^ 2) *
+          linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z) 1 A + remA z := by
+      ext z
+      dsimp only [qA, stage1TopQ, δdrift, stage1TopDrift, remA, δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
+      simp only [kerrExpWeight_projH4, projH4_two, projH4_three]
+      split_ifs <;> ring
+    refine ⟨hqA_split ▸ hmain_cd.add hrem_cd_j1.1, ?_, fun E hE => ?_⟩
+    · rw [hqA_split]
+      have hrem0 : remA z₀ = 0 := hrem_cd_j1.2.1
+      change ((-4 / μ_div) * (J_bg.Ω₀ (projH4 z₀)) ^ 2) *
+        linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z₀) 1 A + remA z₀ = 0
+      rw [hrem0]
+      have hpz : projH4 z₀ = z₀ := projH4_slicePt4 p₀
+      rw [hpz, hRic1A_z0 A hA]; ring
+    · rw [hqA_split,
+          pderiv4_add (hdiff_cyl hmain_cd z₀ hz₀_cyl) (hdiff_cyl hrem_cd_j1.1 z₀ hz₀_cyl) E,
+          hrem_cd_j1.2.2 E, add_zero,
+          pderiv4_mul (hdiff_cyl (contDiffOn_const.mul ((hp hbg_Ω).pow 2)) z₀ hz₀_cyl)
+            (hdiff_cyl (hlin0_p_cd 1 A) z₀ hz₀_cyl) E]
+      have hRic_unproj_cd := hRic_unproj_cd_all A hA
+      have hE0 : E ≠ 0 := by rcases hE with rfl | rfl <;> decide
+      have hpz : projH4 z₀ = z₀ := projH4_slicePt4 p₀
+      have hp_ric_E : pderiv4 E (fun z => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) (projH4 z) 1 A) z₀ =
+          pderiv4 E (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) z₀ := by
+        have hd_p : DifferentiableAt ℝ (fun w => linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A) (projH4 z₀) := by
+          rw [hpz]; exact hdiff_cyl hRic_unproj_cd z₀ hz₀_cyl
+        rw [pderiv4_comp_projH4_ne_zero hd_p hE0, hpz]
+      rw [hpz, hRic1A_z0 A hA, hbg_Ω_z0, hp_ric_E]
+      ring
+
+private lemma stage2TopMod_jet2 (b : ℝ) (hb : |b| < 1) (c : Bool)
+    {p₀ : Pt2} (hp₀ : p₀ ∈ stereoDisk2 4)
+    (l : Fin 6) (hl : l = 3 ∨ l = 4 ∨ l = 5)
+    (c_g α_g : ℝ) {Sω S22 S23 S33 : Pt2 → ℝ}
+    (hSω : ContDiff ℝ smoothOrder Sω) (hS22 : ContDiff ℝ smoothOrder S22)
+    (hS23 : ContDiff ℝ smoothOrder S23) (hS33 : ContDiff ℝ smoothOrder S33) :
+    let z₀ := slicePt4 p₀
+    let J_bg := unitKerrVacJet b hb c
+    let J₁ := J_bg.toStage1
+    let ω_in := fun q => Sω q * taylorMon2 l p₀ q
+    let H22 := fun q => S22 q * taylorMon2 l p₀ q
+    let H23 := fun q => S23 q * taylorMon2 l p₀ q
+    let H33 := fun q => S33 q * taylorMon2 l p₀ q
+    let δJ₀ := stage1TopPertJet b c_g α_g ω_in H22 H23 H33
+    let μ_div := α_g * unitKerrKappa b
+    let δJ₁ := linStage1Step μ_div b hb c δJ₀
+    let g₁_mod := stage2TopMod b hb c c_g α_g ω_in H22 H23 H33
+    (∀ a d : Fin 4, ContDiffOn ℝ smoothOrder (fun z => g₁_mod z a d) (cylH4 0 2)) ∧
+    (∀ a d : Fin 4, Jet4ZeroAt 1 z₀ (fun z => g₁_mod z a d)) ∧
+    (∀ i : Fin 3,
+      linStage2RHS b hb c δJ₁ z₀ i =
+        -2 * linRicci4 (jetDoubleNullMetric4 J₁) g₁_mod z₀ (tanPairA i) (tanPairB i)) := by
+    intro z₀ J_bg J₁ ω_in H22 H23 H33 δJ₀ μ_div δJ₁ g₁_mod
+    have hopen := isOpen_cylH4 0 2
+    have hz₀_cyl : z₀ ∈ cylH4 0 2 := (slicePt4_mem_cylH4_of_disk4 hp₀).1
+    have hv1 : (1 : ℝ) ∈ Ioo (0 : ℝ) 2 := by norm_num
+    let J₀ := J_bg.toStage0
+    let g₀ := jetDoubleNullMetric4 J₀
+    obtain ⟨_, _, hst1_f, _⟩ := jetFamilySmoothOn4_unitKerrVacJet b hb c
+    obtain ⟨hbg_Ω, hbg_22, hbg_23, hbg_33, hbg_b12, hbg_b13, _⟩ :=
+      contDiffOn_unitKerrVacJet_fields b hb c
+    obtain ⟨hU1_open, hH1_mem, hg1_cd, hg1_det, _⟩ := unitKerrStage_domain_and_smooth b hb c J₁
+      (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage1) rfl
+    have hz₀_U1 : z₀ ∈ jetDoubleNullDomain4 0 2 J₁ := hH1_mem z₀ hz₀_cyl (slicePt4_zero p₀)
+    have hsub1 : jetDoubleNullDomain4 0 2 J₁ ⊆ cylH4 0 2 := fun _ hw => hw.1
+    have hp : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
+        ContDiffOn ℝ smoothOrder (fun z => f (projH4 z)) (cylH4 0 2) :=
+      fun hf => hf.comp contDiff_projH4.contDiffOn fun _ hw => projH4_mem_cylH4.mpr hw
+    have hu : ContDiffOn ℝ smoothOrder (fun z : Vec4 => z 0) (cylH4 0 2) :=
+      (coordCLM4 0).contDiff.contDiffOn
+    have hbg_Ω_z0 : J_bg.Ω₀ z₀ = 1 := unitKerrVacJet_Ω₀_slicePt4 b hb c p₀
+    have hω_cd : ContDiff ℝ smoothOrder ω_in := hSω.mul (contDiff_taylorMon2 l p₀)
+    have hH22_cd : ContDiff ℝ smoothOrder H22 := hS22.mul (contDiff_taylorMon2 l p₀)
+    have hH23_cd : ContDiff ℝ smoothOrder H23 := hS23.mul (contDiff_taylorMon2 l p₀)
+    have hH33_cd : ContDiff ℝ smoothOrder H33 := hS33.mul (contDiff_taylorMon2 l p₀)
+    obtain ⟨hω0, _, _, _, _, _, _, hω_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hSω
+    obtain ⟨h22_0, _, _, _, _, _, _, h22_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS22
+    obtain ⟨h23_0, _, _, _, _, _, _, h23_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS23
+    obtain ⟨h33_0, _, _, _, _, _, _, h33_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS33
+    have ew_α : ContDiffOn ℝ smoothOrder (kerrExpWeight b α_g) (cylH4 0 2) :=
+      (contDiff_kerrExpWeight b α_g).contDiffOn
+    have hH_j1 : ∀ {H : Pt2 → ℝ}, ContDiff ℝ smoothOrder H → XYJetZeroAt 1 p₀ (liftPt2_4 H) →
+        Jet4ZeroAt 1 z₀ (liftPt2_4 H) := fun {H} hH hxy => by
+      have := Jet4ZeroAt.of_xyJetZeroAt_projH4 hp₀ hv1 (contDiff_liftPt2_4 hH).contDiffOn hxy
+      simpa [z₀, slicePt4, liftPt2_4_comp_projH4] using this
+    obtain ⟨hδJ₀_sm, _⟩ := stage1Top_linChristoffel_1 b hb c c_g α_g hω_cd hH22_cd hH23_cd hH33_cd
+    have hδJ₁_sm : JetSmoothOn4 δJ₁ := jetSmoothOn4_linStage1Step μ_div b hb c hδJ₀_sm
+    let qA := stage1TopQ b hb c c_g α_g ω_in H22 H23 H33
+    have hqA_props := stage1Top_qA_props b hb c hp₀ l hl c_g α_g hSω hS22 hS23 hS33
     let q2 := qA 2
     let q3 := qA 3
-    obtain ⟨hq2_cd, hq2_z0, hq2_d⟩ := hqA_props 2 (Or.inl rfl)
-    obtain ⟨hq3_cd, hq3_z0, hq3_d⟩ := hqA_props 3 (Or.inr rfl)
-    let g₁_mod : Sym2Field4 := fun z =>
-      !![0, -2 * liftPt2_4 ω_in z, 0, 0;
-         -2 * liftPt2_4 ω_in z, 0, z 0 * q2 (projH4 z), z 0 * q3 (projH4 z);
-         0, z 0 * q2 (projH4 z), c_g * liftPt2_4 H22 z, c_g * liftPt2_4 H23 z;
-         0, z 0 * q3 (projH4 z), c_g * liftPt2_4 H23 z, c_g * liftPt2_4 H33 z]
+    obtain ⟨hq2_cd, hq2_z0, _⟩ := hqA_props 2 (Or.inl rfl)
+    obtain ⟨hq3_cd, hq3_z0, _⟩ := hqA_props 3 (Or.inr rfl)
     have hg₁_mod_cd : ∀ a d : Fin 4, ContDiffOn ℝ smoothOrder (fun z => g₁_mod z a d) (cylH4 0 2) := by
       intro a d
       fin_cases a <;> fin_cases d <;>
-        simp only [g₁_mod, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        simp only [g₁_mod, stage2TopMod, q2, q3, qA, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       all_goals
@@ -1176,7 +1281,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         exact h0.coord0_mul hopen hz₀_cyl (slicePt4_zero p₀) (hp hq)
       intro a d
       fin_cases a <;> fin_cases d <;>
-        simp only [g₁_mod, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        simp only [g₁_mod, stage2TopMod, q2, q3, qA, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
       all_goals
@@ -1213,17 +1318,17 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       have hb12_eq : δJ₁.b12 (projH4 z) =
           -(J_bg.g33 (projH4 z) * q2 z - J_bg.g23 (projH4 z) * q3 z) /
             (J_bg.g22 (projH4 z) * J_bg.g33 (projH4 z) - (J_bg.g23 (projH4 z)) ^ 2) := by
-        dsimp only [J_bg, δJ₁, linStage1Step, q2, q3, qA, δdrift, g₀, J₀]
+        dsimp only [J_bg, δJ₁, linStage1Step, q2, q3, qA, stage1TopQ, stage1TopDrift, δJ₀, stage1TopPertJet, g₀, J₀]
         simp only [projH4_idem, Fin.isValue, Fin.reduceEq, ↓reduceIte]
         ring
       have hb13_eq : δJ₁.b13 (projH4 z) =
           -(-J_bg.g23 (projH4 z) * q2 z + J_bg.g22 (projH4 z) * q3 z) /
             (J_bg.g22 (projH4 z) * J_bg.g33 (projH4 z) - (J_bg.g23 (projH4 z)) ^ 2) := by
-        dsimp only [J_bg, δJ₁, linStage1Step, q2, q3, qA, δdrift, g₀, J₀]
+        dsimp only [J_bg, δJ₁, linStage1Step, q2, q3, qA, stage1TopQ, stage1TopDrift, δJ₀, stage1TopPertJet, g₀, J₀]
         simp only [projH4_idem, Fin.isValue, Fin.reduceEq, ↓reduceIte]
         ring
-      have hq2_p : q2 (projH4 z) = q2 z := by dsimp [q2, qA, δdrift]; simp [projH4_idem]
-      have hq3_p : q3 (projH4 z) = q3 z := by dsimp [q3, qA, δdrift]; simp [projH4_idem]
+      have hq2_p : q2 (projH4 z) = q2 z := by dsimp [q2, qA, stage1TopQ, stage1TopDrift]; simp [projH4_idem]
+      have hq3_p : q3 (projH4 z) = q3 z := by dsimp [q3, qA, stage1TopQ, stage1TopDrift]; simp [projH4_idem]
       rw [hq2_p, hq3_p, hb12_eq, hb13_eq]
       exact halg (J_bg.g22 (projH4 z)) (J_bg.g23 (projH4 z)) (J_bg.g33 (projH4 z)) (q2 z) (q3 z) hΔz
     obtain ⟨_, _, _, _, h1_b12, h1_b13, _⟩ := contDiffOn_cylH4_of_jetSmoothOn4 hδJ₁_sm
@@ -1231,18 +1336,18 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       have heq : δJ₁.b12 (projH4 z₀) =
           -(J_bg.g33 (projH4 z₀) * qA 2 z₀ - J_bg.g23 (projH4 z₀) * qA 3 z₀) /
             (J_bg.g22 (projH4 z₀) * J_bg.g33 (projH4 z₀) - (J_bg.g23 (projH4 z₀)) ^ 2) := by
-        dsimp only [J_bg, δJ₁, linStage1Step, qA, δdrift, g₀, J₀]
+        dsimp only [J_bg, δJ₁, linStage1Step, qA, stage1TopQ, stage1TopDrift, δJ₀, stage1TopPertJet, g₀, J₀]
         simp only [projH4_idem, Fin.isValue, Fin.reduceEq, ↓reduceIte]
         ring
-      rw [heq, hq2_z0, hq3_z0]; ring
+      rw [heq]; dsimp only [qA, z₀, ω_in, H22, H23, H33]; rw [hq2_z0, hq3_z0]; ring
     have hb13_z0 : δJ₁.b13 (projH4 z₀) = 0 := by
       have heq : δJ₁.b13 (projH4 z₀) =
           -(-J_bg.g23 (projH4 z₀) * qA 2 z₀ + J_bg.g22 (projH4 z₀) * qA 3 z₀) /
             (J_bg.g22 (projH4 z₀) * J_bg.g33 (projH4 z₀) - (J_bg.g23 (projH4 z₀)) ^ 2) := by
-        dsimp only [J_bg, δJ₁, linStage1Step, qA, δdrift, g₀, J₀]
+        dsimp only [J_bg, δJ₁, linStage1Step, qA, stage1TopQ, stage1TopDrift, δJ₀, stage1TopPertJet, g₀, J₀]
         simp only [projH4_idem, Fin.isValue, Fin.reduceEq, ↓reduceIte]
         ring
-      rw [heq, hq2_z0, hq3_z0]; ring
+      rw [heq]; dsimp only [qA, z₀, ω_in, H22, H23, H33]; rw [hq2_z0, hq3_z0]; ring
     have hsub1_jet2 : ∀ a d : Fin 4,
         Jet4ZeroAt 2 z₀ (fun z => linJetMetric4 J₁ δJ₁ z a d - g₁_mod z a d) := by
       have hfreeze_H : ∀ {H : Pt2 → ℝ}, ContDiff ℝ smoothOrder H → XYJetZeroAt 1 p₀ (liftPt2_4 H) →
@@ -1309,7 +1414,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
         have hrew : (fun z => linJetMetric4 J₁ δJ₁ z 1 1 - 0) = fun z => (z 0) ^ 2 * F11 z := by
           ext z
           simp [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33,
-            J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, zeroJetData4,
+            J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, stage1TopPertJet, zeroJetData4,
             F11, liftPt2_4, kerrExpWeight_projH4]
           ring
         rw [hrew]; exact hu2_zero_j2 hF11_cd hF11_z0
@@ -1326,7 +1431,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
           ext z
           have hcanc := (hgb1_cancel z).1
           simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma22, jetGamma23,
-            J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, zeroJetData4,
+            J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, stage1TopPertJet, zeroJetData4,
             liftPt2_4, kerrExpWeight_projH4, projH4_two, projH4_three] at hcanc ⊢
           simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
             Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
@@ -1345,7 +1450,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
           ext z
           have hcanc := (hgb1_cancel z).2
           simp only [linJetMetric4, jetBeta2, jetBeta3, jetGamma23, jetGamma33,
-            J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, zeroJetData4,
+            J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀, stage1TopPertJet, zeroJetData4,
             liftPt2_4, kerrExpWeight_projH4, projH4_two, projH4_three] at hcanc ⊢
           simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
             Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
@@ -1363,7 +1468,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
           rw [unitKerrVacJet_Ω₀_eq, kerrExpWeight_projH4, kerrExpWeight_projH4, kerrExpWeight_mul,
               show (1 / 2 : ℝ) + (-1 / 2) = 0 by ring, kerrExpWeight_zero]
         simp only [linJetMetric4, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step, δJ₀,
-          zeroJetData4, liftPt2_4, projH4_two, projH4_three,
+          stage1TopPertJet, zeroJetData4, liftPt2_4, projH4_two, projH4_three,
           Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.head_cons, Matrix.tail_cons]
         simp only [Real.exp_zero, mul_one, mul_zero, add_zero]
@@ -1371,37 +1476,37 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
       have hz_j2 : Jet4ZeroAt 2 z₀ (fun _ : Vec4 => (0 : ℝ)) := Jet4ZeroAt.zero _ _
       intro a d
       fin_cases a <;> fin_cases d <;> dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
       · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => ?_
-        dsimp only [g₁_mod]; simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
+        dsimp only [g₁_mod, stage2TopMod]; simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
           Matrix.cons_val_one, Matrix.head_cons, Matrix.tail_cons]
         exact (h01_zero z).symm
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
       · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => ?_
         have hsym : linJetMetric4 J₁ δJ₁ z 1 0 = linJetMetric4 J₁ δJ₁ z 0 1 := by simp [linJetMetric4]
-        dsimp only [g₁_mod]; simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
+        dsimp only [g₁_mod, stage2TopMod]; simp only [Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
           Matrix.cons_val_one, Matrix.head_cons, Matrix.tail_cons]
         rw [hsym]; exact (h01_zero z).symm
-      · refine h11_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod]
-      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod]
-      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod]
-      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod]
+      · refine h11_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine h12_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
       · refine (hfreeze_H hH22_cd h22_xy).congr_on hopen hz₀_cyl fun z _ => by
-          simp [linJetMetric4, g₁_mod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
-            δJ₀, zeroJetData4, liftPt2_4]
+          simp [linJetMetric4, g₁_mod, stage2TopMod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
+            δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
       · refine (hfreeze_H hH23_cd h23_xy).congr_on hopen hz₀_cyl fun z _ => by
-          simp [linJetMetric4, g₁_mod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
-            δJ₀, zeroJetData4, liftPt2_4]
-      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod]
-      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod]
+          simp [linJetMetric4, g₁_mod, stage2TopMod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
+            δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
+      · refine hz_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
+      · refine h13_j2.congr_on hopen hz₀_cyl fun z _ => by simp [linJetMetric4, g₁_mod, stage2TopMod, q2, q3, qA]
       · refine (hfreeze_H hH23_cd h23_xy).congr_on hopen hz₀_cyl fun z _ => by
-          simp [linJetMetric4, g₁_mod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
-            δJ₀, zeroJetData4, liftPt2_4]
+          simp [linJetMetric4, g₁_mod, stage2TopMod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
+            δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
       · refine (hfreeze_H hH33_cd h33_xy).congr_on hopen hz₀_cyl fun z _ => by
-          simp [linJetMetric4, g₁_mod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
-            δJ₀, zeroJetData4, liftPt2_4]
+          simp [linJetMetric4, g₁_mod, stage2TopMod, J₁, DoubleNullJetData4.toStage1, δJ₁, linStage1Step,
+            δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]
     -- Evaluate `linStage2RHS b hb c δJ₁ z₀ i` via `linRicci4_eq_of_jet4ZeroAt_one`:
     have hrhs2_eq : ∀ i : Fin 3,
         linStage2RHS b hb c δJ₁ z₀ i =
@@ -1445,6 +1550,142 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
             (fun r s => (hg₁_mod_cd r s).mono hsub1)
             (fun r s => (hsub1_jet2 r s).congr_on hU1_open hz₀_U1 fun _ _ => rfl)]
       ring
+    exact ⟨hg₁_mod_cd, hg₁_mod_jet1, hrhs2_eq⟩
+
+/-- **Exact Stage 1–2 Top-Order (`l ∈ {3, 4, 5}`) Planar Symbols**:
+Evaluates `kerrF2OmegaPointwise`, `kerrF2Sym2Pointwise`, and `kerrKFullPointwise` at
+`p₀ ∈ stereoDisk2 4` on `S * taylorMon2 l p₀` (`l ∈ {3, 4, 5}`):
+1. `kerrF2OmegaPointwise(S * M)_i(p₀) = +4 * S(p₀) * (dxx / dxy / dyy)`;
+2. `kerrF2Sym2Pointwise(H)_{A B}(p₀) = -g_ℋ^{C D}(2 ∂_A ∂_C H_{B D} + 2 ∂_B ∂_C H_{A D} - ∂_C ∂_D H_{A B} - 3 ∂_A ∂_B H_{C D})`;
+3. `kerrKFullPointwise(H)_i(p₀) = -kerrF2Sym2Pointwise(H)_i(p₀)`. -/
+theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
+    {p₀ : Pt2} (hp₀ : p₀ ∈ stereoDisk2 4)
+    (l : Fin 6) (hl : l = 3 ∨ l = 4 ∨ l = 5) :
+    let g22 := unitKerrHorG22 b p₀
+    let g23 := unitKerrHorG23 b p₀
+    let g33 := unitKerrHorG33 b p₀
+    let Δ₀ := g22 * g33 - g23 ^ 2
+    let dxx := if l = 3 then (1 : ℝ) else 0
+    let dxy := if l = 4 then (1 : ℝ) else 0
+    let dyy := if l = 5 then (1 : ℝ) else 0
+    (∀ {S : Pt2 → ℝ}, ContDiff ℝ smoothOrder S →
+      let ω_in := fun q => S q * taylorMon2 l p₀ q
+      kerrF2OmegaPointwise b hb c ω_in 0 p₀ = 4 * S p₀ * dxx ∧
+      kerrF2OmegaPointwise b hb c ω_in 1 p₀ = 4 * S p₀ * dxy ∧
+      kerrF2OmegaPointwise b hb c ω_in 2 p₀ = 4 * S p₀ * dyy) ∧
+    (∀ {S22 S23 S33 : Pt2 → ℝ},
+      ContDiff ℝ smoothOrder S22 → ContDiff ℝ smoothOrder S23 → ContDiff ℝ smoothOrder S33 →
+      let H22 := fun q => S22 q * taylorMon2 l p₀ q
+      let H23 := fun q => S23 q * taylorMon2 l p₀ q
+      let H33 := fun q => S33 q * taylorMon2 l p₀ q
+      let F0 := (2 * g23 * (S22 p₀ * dxy) + g22 * (S22 p₀ * dyy) -
+                  2 * g23 * (S23 p₀ * dxx) - 4 * g22 * (S23 p₀ * dxy) +
+                  3 * g22 * (S33 p₀ * dxx)) / Δ₀
+      let F1 := (g33 * (S22 p₀ * dxy) + 2 * g23 * (S22 p₀ * dyy) -
+                  g33 * (S23 p₀ * dxx) - 4 * g23 * (S23 p₀ * dxy) - g22 * (S23 p₀ * dyy) +
+                  2 * g23 * (S33 p₀ * dxx) + g22 * (S33 p₀ * dxy)) / Δ₀
+      let F2 := (3 * g33 * (S22 p₀ * dyy) - 4 * g33 * (S23 p₀ * dxy) - 2 * g23 * (S23 p₀ * dyy) +
+                  g33 * (S33 p₀ * dxx) + 2 * g23 * (S33 p₀ * dxy)) / Δ₀
+      (kerrF2Sym2Pointwise b hb c H22 H23 H33 0 p₀ = F0 ∧
+       kerrF2Sym2Pointwise b hb c H22 H23 H33 1 p₀ = F1 ∧
+       kerrF2Sym2Pointwise b hb c H22 H23 H33 2 p₀ = F2) ∧
+      (kerrKFullPointwise b hb c H22 H23 H33 0 p₀ = -F0 ∧
+       kerrKFullPointwise b hb c H22 H23 H33 1 p₀ = -F1 ∧
+       kerrKFullPointwise b hb c H22 H23 H33 2 p₀ = -F2)) := by
+  intro g22 g23 g33 Δ₀ dxx dxy dyy
+  have hopen := isOpen_cylH4 0 2
+  have hdiff_cyl : ∀ {f : Vec4 → ℝ}, ContDiffOn ℝ smoothOrder f (cylH4 0 2) →
+      ∀ w ∈ cylH4 0 2, DifferentiableAt ℝ f w :=
+    fun hf w hw => (hf.contDiffAt (hopen.mem_nhds hw)).differentiableAt (by simp [smoothOrder])
+  let z₀ := slicePt4 p₀
+  have hz₀_cyl : z₀ ∈ cylH4 0 2 := (slicePt4_mem_cylH4_of_disk4 hp₀).1
+  let J_bg := unitKerrVacJet b hb c
+  let J₀ := J_bg.toStage0
+  let J₁ := J_bg.toStage1
+  let g₀ := jetDoubleNullMetric4 J₀
+  obtain ⟨hU1_open, hH1_mem, hg1_cd, hg1_det, _⟩ := unitKerrStage_domain_and_smooth b hb c J₁
+    (fun k => (unitKerrVacJet_forall_nat_cd b hb c k).toStage1) rfl
+  have hz₀_U1 : z₀ ∈ jetDoubleNullDomain4 0 2 J₁ := hH1_mem z₀ hz₀_cyl (slicePt4_zero p₀)
+  have hsub1 : jetDoubleNullDomain4 0 2 J₁ ⊆ cylH4 0 2 := fun _ hw => hw.1
+  have hbg_Ω_z0 : J_bg.Ω₀ z₀ = 1 := unitKerrVacJet_Ω₀_slicePt4 b hb c p₀
+  obtain ⟨hbg_g22_z0, hbg_g23_z0, hbg_g33_z0⟩ := unitKerrVacJet_g_eq b hb c z₀
+  simp only [z₀, slicePt4_two, slicePt4_three, Prod.mk.eta] at hbg_g22_z0 hbg_g23_z0 hbg_g33_z0
+  have hΔ_pos : 0 < unitKerrHorG22 b p₀ * unitKerrHorG33 b p₀ - (unitKerrHorG23 b p₀) ^ 2 := by
+    rw [unitKerrHor_det_eq]; exact unitKerrHorDet_pos b p₀
+  have hΔ_ne : unitKerrHorG22 b p₀ * unitKerrHorG33 b p₀ - (unitKerrHorG23 b p₀) ^ 2 ≠ 0 :=
+    ne_of_gt hΔ_pos
+  have hκ_ne : unitKerrKappa b ≠ 0 := ne_of_gt (unitKerrKappa_pos hb)
+  have hinv1_z0 : (jetDoubleNullMetric4 J₁ z₀)⁻¹ = invStage0Mat4 J_bg z₀ := by
+    rw [inv_jetDoubleNullMetric4_eq_invStage0Mat4 J₁ z₀
+      (by dsimp [J₁, DoubleNullJetData4.toStage1]; rw [projH4_slicePt4, hbg_Ω_z0]; norm_num)
+      (by dsimp [J₁, DoubleNullJetData4.toStage1]; rw [projH4_slicePt4, hbg_g22_z0, hbg_g23_z0, hbg_g33_z0]; exact hΔ_ne)
+      (Or.inl (slicePt4_zero p₀))]
+    rfl
+  have eval_stage12 : ∀ (c_g α_g : ℝ), α_g ≠ 0 →
+      ∀ (Sω S22 S23 S33 : Pt2 → ℝ),
+      ContDiff ℝ smoothOrder Sω → ContDiff ℝ smoothOrder S22 →
+      ContDiff ℝ smoothOrder S23 → ContDiff ℝ smoothOrder S33 →
+      let ω_in := fun q => Sω q * taylorMon2 l p₀ q
+      let H22 := fun q => S22 q * taylorMon2 l p₀ q
+      let H23 := fun q => S23 q * taylorMon2 l p₀ q
+      let H33 := fun q => S33 q * taylorMon2 l p₀ q
+      let δJ₀ := stage1TopPertJet b c_g α_g ω_in H22 H23 H33
+      let μ_div := α_g * unitKerrKappa b
+      let δJ₁ := linStage1Step μ_div b hb c δJ₀
+      linStage2RHS b hb c δJ₁ z₀ 0 =
+        ((2 - 2 * (unitKerrKappa b / μ_div)) * Sω p₀ * dxx) +
+        c_g * ((2 * g23 * (S22 p₀ * dxy) + g22 * (S22 p₀ * dyy) -
+                2 * g23 * (S23 p₀ * dxx) - 4 * g22 * (S23 p₀ * dxy) +
+                3 * g22 * (S33 p₀ * dxx)) / Δ₀) ∧
+      linStage2RHS b hb c δJ₁ z₀ 1 =
+        ((2 - 2 * (unitKerrKappa b / μ_div)) * Sω p₀ * dxy) +
+        c_g * ((g33 * (S22 p₀ * dxy) + 2 * g23 * (S22 p₀ * dyy) -
+                g33 * (S23 p₀ * dxx) - 4 * g23 * (S23 p₀ * dxy) - g22 * (S23 p₀ * dyy) +
+                2 * g23 * (S33 p₀ * dxx) + g22 * (S33 p₀ * dxy)) / Δ₀) ∧
+      linStage2RHS b hb c δJ₁ z₀ 2 =
+        ((2 - 2 * (unitKerrKappa b / μ_div)) * Sω p₀ * dyy) +
+        c_g * ((3 * g33 * (S22 p₀ * dyy) - 4 * g33 * (S23 p₀ * dxy) - 2 * g23 * (S23 p₀ * dyy) +
+                g33 * (S33 p₀ * dxx) + 2 * g23 * (S33 p₀ * dxy)) / Δ₀) := by
+    intro c_g α_g hα_ne Sω S22 S23 S33 hSω hS22 hS23 hS33 ω_in H22 H23 H33 δJ₀ μ_div δJ₁
+    have hω_cd : ContDiff ℝ smoothOrder ω_in := hSω.mul (contDiff_taylorMon2 l p₀)
+    have hH22_cd : ContDiff ℝ smoothOrder H22 := hS22.mul (contDiff_taylorMon2 l p₀)
+    have hH23_cd : ContDiff ℝ smoothOrder H23 := hS23.mul (contDiff_taylorMon2 l p₀)
+    have hH33_cd : ContDiff ℝ smoothOrder H33 := hS33.mul (contDiff_taylorMon2 l p₀)
+    obtain ⟨hω0, hωX, hωY, hωXX, hωXY, _, hωYY, _⟩ := mul_taylorMon2_top_derivs l hl p₀ hSω
+    obtain ⟨h22_0, _, _, h22_XX, h22_XY, _, h22_YY, h22_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS22
+    obtain ⟨h23_0, _, _, h23_XX, h23_XY, _, h23_YY, h23_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS23
+    obtain ⟨h33_0, _, _, h33_XX, h33_XY, _, h33_YY, h33_xy⟩ := mul_taylorMon2_top_derivs l hl p₀ hS33
+    have ew_α : ContDiffOn ℝ smoothOrder (kerrExpWeight b α_g) (cylH4 0 2) :=
+      (contDiff_kerrExpWeight b α_g).contDiffOn
+    let γC := stage1TopGammaC b hb c c_g α_g H22 H23 H33
+    let qA := stage1TopQ b hb c c_g α_g ω_in H22 H23 H33
+    let q2 := qA 2
+    let q3 := qA 3
+    let g₁_mod := stage2TopMod b hb c c_g α_g ω_in H22 H23 H33
+    obtain ⟨hRic1A_formula_raw, _, hd2_γC_raw, hpE_Ric1A, hinv_C_cd, _⟩ :=
+      stage1Top_ric1A_eval b hb c hp₀ l hl c_g α_g hSω hS22 hS23 hS33
+    have hRic1A_formula : ∀ (A : Fin 4), (A = 2 ∨ A = 3) → ∀ w : Vec4,
+        linRicci4 g₀ (linJetMetric4 J₀ δJ₀) w 1 A =
+          (1 / 2 : ℝ) * unitKerrKappa b * kerrExpWeight b (-1) w * pderiv4 A (liftPt2_4 ω_in) w +
+          (pderiv4 2 (γC 2 A) w - pderiv4 A (γC 2 2) w) +
+          (pderiv4 3 (γC 3 A) w - pderiv4 A (γC 3 3) w) +
+          ∑ C ∈ ({2, 3} : Finset (Fin 4)), ∑ D ∈ ({2, 3} : Finset (Fin 4)),
+            (christoffel4 g₀ w C C D * γC D A w - christoffel4 g₀ w C A D * γC D C w) :=
+      hRic1A_formula_raw
+    have hd2_γC : ∀ (E D C B : Fin 4), (E = 2 ∨ E = 3) → (D = 2 ∨ D = 3) →
+        (C = 2 ∨ C = 3) → (B = 2 ∨ B = 3) →
+        pderiv4 E (pderiv4 D (γC C B)) z₀ =
+          (1 / 2 : ℝ) * (α_g * unitKerrKappa b * c_g) *
+            (invStage0Mat4 J_bg z₀ C 2 *
+              pderiv4 E (pderiv4 D (if B = 2 then liftPt2_4 H22 else liftPt2_4 H23)) z₀ +
+             invStage0Mat4 J_bg z₀ C 3 *
+              pderiv4 E (pderiv4 D (if B = 2 then liftPt2_4 H23 else liftPt2_4 H33)) z₀) :=
+      hd2_γC_raw
+    have hqA_props := stage1Top_qA_props b hb c hp₀ l hl c_g α_g hSω hS22 hS23 hS33
+    obtain ⟨hq2_cd, hq2_z0, hq2_d⟩ := hqA_props 2 (Or.inl rfl)
+    obtain ⟨hq3_cd, hq3_z0, hq3_d⟩ := hqA_props 3 (Or.inr rfl)
+    obtain ⟨hg₁_mod_cd, hg₁_mod_jet1, hrhs2_eq⟩ :=
+      stage2TopMod_jet2 b hb c hp₀ l hl c_g α_g hSω hS22 hS23 hS33
     have eval_ric1 : ∀ A B : Fin 4,
         linRicci4 (jetDoubleNullMetric4 J₁) g₁_mod z₀ A B =
           (1 / 2 : ℝ) * ∑ σ : Fin 4, ∑ ρ : Fin 4, invStage0Mat4 J_bg z₀ σ ρ *
@@ -1537,7 +1778,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
           else 0 := by
       intro α β r s
       fin_cases r <;> fin_cases s <;>
-        simp only [g₁_mod, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+        simp only [g₁_mod, stage2TopMod, q2, q3, qA, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
           or_self, or_true, or_false, and_self, and_true, and_false, ↓reduceIte]
@@ -1658,7 +1899,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
                 ext z
                 have hqe : (fun w => 2 * δJ₀.Ω₀ w / J_bg.Ω₀ w) =
                     fun w => kerrExpWeight b (-1) w * liftPt2_4 ω_in w := by
-                  ext w; dsimp only [δJ₀, zeroJetData4, liftPt2_4]; rw [unitKerrVacJet_Ω₀_eq]
+                  ext w; dsimp only [δJ₀, stage1TopPertJet, zeroJetData4, liftPt2_4]; rw [unitKerrVacJet_Ω₀_eq]
                   have he1 : kerrExpWeight b (1 / 2) w ≠ 0 := ne_of_gt (Real.exp_pos _)
                   have hm : kerrExpWeight b (-1) w * kerrExpWeight b (1 / 2) w = kerrExpWeight b (-1 / 2) w := by
                     rw [kerrExpWeight_mul]; congr 1; ring
@@ -1691,9 +1932,9 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
                   pderiv4_one_liftPt2_4]
               have : liftPt2_4 H (projH4 (z₀ + s • basisVec4 1)) = 0 := hpt hH0
               rw [this]; simp
-            dsimp only [qA, δdrift]
+            dsimp only [qA, stage1TopQ, stage1TopDrift]
             rw [hquot_s, hRic_s]
-            dsimp only [δJ₀, zeroJetData4]
+            dsimp only [δJ₀, stage1TopPertJet, zeroJetData4]
             rw [hdg_s hH22_cd h22_0, hdg_s hH23_cd h23_0, hdg_s hH33_cd h33_0,
                 hpt (G := ω_in) hω0, hpt (G := H22) h22_0,
                 hpt (G := H23) h23_0, hpt (G := H33) h33_0]
@@ -1799,7 +2040,7 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
   · intro S hS
     have h := eval_stage12 1 (-1) (by norm_num) S (fun _ => 0) (fun _ => 0) (fun _ => 0)
       hS contDiff_const contDiff_const contDiff_const
-    dsimp only [z₀, zeroJetData4] at h
+    dsimp only [z₀, stage1TopPertJet, zeroJetData4] at h
     simp only [zero_mul, mul_zero, one_mul, neg_one_mul] at h
     unfold kerrF2OmegaPointwise qShearOmegaInitJet
     dsimp only [zeroJetData4]
@@ -1810,14 +2051,14 @@ theorem kerrStage12_pointwise_top_eval (b : ℝ) (hb : |b| < 1) (c : Bool)
     constructor
     · have h := eval_stage12 1 (-1) (by norm_num) (fun _ => 0) S22 S23 S33
         contDiff_const hS22 hS23 hS33
-      dsimp only [z₀, zeroJetData4] at h
+      dsimp only [z₀, stage1TopPertJet, zeroJetData4] at h
       simp only [zero_mul, mul_zero, one_mul, neg_one_mul] at h
       unfold kerrF2Sym2Pointwise qShearSym2InitJet
       dsimp only [zeroJetData4]
       exact ⟨h.1.trans (by ring), h.2.1.trans (by ring), h.2.2.trans (by ring)⟩
     · have h := eval_stage12 (unitKerrKappa b) (-2) (by norm_num) (fun _ => 0) S22 S23 S33
         contDiff_const hS22 hS23 hS33
-      dsimp only [z₀, zeroJetData4] at h
+      dsimp only [z₀, stage1TopPertJet, zeroJetData4] at h
       simp only [zero_mul, mul_zero] at h
       unfold kerrKFullPointwise linStage2Step pSubInitJet
       dsimp only [zeroJetData4]

@@ -8,7 +8,7 @@ public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Topology.MetricSpace.Contracting
-public import TruthMines.SubextremalKerrHorizonGluing.DoubleNullBridge4
+public import TruthMines.Results.SubextremalKerrHorizonGluing.DoubleNullBridge4
 
 /-!
 # Double-Null Characteristic Constraint System and Finite-Regularity `u`-Jet Completion

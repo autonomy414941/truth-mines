@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.NullConstraintSystem
+public import TruthMines.Results.SubextremalKerrHorizonGluing.NullConstraintSystem
 public import TruthMines.BlackHoleUniqueness.TwiceContractedBianchi
 
 /-!
@@ -4254,102 +4254,91 @@ private lemma pderiv4_zero_jet_one_one {v_lo v_hi : ℝ} {J : DoubleNullJetData4
     rw [hline]
     convert ht2.mul hq_diff.hasDerivAt using 1; simp
   exact pderiv4_eq_of_hasDerivAt hd hderiv
+private lemma stage6_exp_aux {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
+    (hJ : JetDataContDiffOn4 3 v_lo v_hi J) (c : ℝ) :
+    let Ec : Vec4 → ℝ := fun w => Real.exp (c * (w 0 : ℝ) ^ 2 * J.w2 (projH4 w)) - 1
+    ContDiffOn ℝ 3 Ec (cylH4 v_lo v_hi) ∧
+    (∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
+      Ec w = 0 ∧ (∀ a : Fin 4, pderiv4 a Ec w = 0) ∧
+      pderiv4 0 (pderiv4 0 Ec) w = 2 * c * J.w2 w) := by
+  have hopen_cyl := isOpen_cylH4 v_lo v_hi
+  intro Ec
+  have hu := contDiffOn_coord4 (n := (3 : WithTop ℕ∞)) 0 (cylH4 v_lo v_hi)
+  have hEc_cd : ContDiffOn ℝ 3 Ec (cylH4 v_lo v_hi) :=
+    ((((contDiffOn_const.mul (hu.pow 2)).mul (contDiffOn_comp_projH4 hJ.hw2)).exp).sub
+      contDiffOn_const)
+  refine ⟨hEc_cd, ?_⟩
+  intro w hw hw0
+  have hEc0 : ∀ u ∈ cylH4 v_lo v_hi, u 0 = 0 → Ec u = 0 := fun u _ hu0 => by simp [Ec, hu0]
+  have hp0_all : ∀ u ∈ cylH4 v_lo v_hi,
+      pderiv4 0 Ec u = (u 0 : ℝ) * (2 * c * J.w2 (projH4 u) *
+        Real.exp (c * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u))) := by
+    intro u hu_c
+    refine pderiv4_eq_of_hasDerivAt
+      ((hEc_cd.contDiffAt (hopen_cyl.mem_nhds hu_c)).differentiableAt (by norm_num)) ?_
+    have hline : (fun t : ℝ => Ec (u + t • basisVec4 0)) =
+        fun t : ℝ => Real.exp (c * (u 0 + t) ^ 2 * J.w2 (projH4 u)) - 1 := by
+      ext t; simp [Ec, projH4_add_smul_basis0, basisVec4_apply]
+    rw [hline]
+    have h1 : HasDerivAt (fun t : ℝ => u 0 + t) 1 0 :=
+      (hasDerivAt_id (0 : ℝ)).const_add (u 0)
+    have h2 : HasDerivAt (fun t : ℝ => c * (u 0 + t) ^ 2 * J.w2 (projH4 u))
+        (c * (2 * (u 0 + 0) ^ (2 - 1) * 1) * J.w2 (projH4 u)) 0 :=
+      ((h1.pow 2).const_mul c).mul_const (J.w2 (projH4 u))
+    convert h2.exp.sub_const 1 using 1
+    simp; ring
+  have hg_cd : ContDiffOn ℝ 2 (fun u => 2 * c * J.w2 (projH4 u) *
+      Real.exp (c * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u))) (cylH4 v_lo v_hi) := by
+    have hu2 := contDiffOn_coord4 (n := (2 : WithTop ℕ∞)) 0 (cylH4 v_lo v_hi)
+    have hw2_2 : ContDiffOn ℝ 2 (fun u => J.w2 (projH4 u)) (cylH4 v_lo v_hi) :=
+      (contDiffOn_comp_projH4 hJ.hw2).of_le (by norm_num)
+    exact (contDiffOn_const.mul hw2_2).mul
+      (((contDiffOn_const.mul (hu2.pow 2)).mul hw2_2).exp)
+  have hp1 : ∀ a : Fin 4, pderiv4 a Ec w = 0 := by
+    intro a
+    by_cases ha : a = 0
+    · subst ha; rw [hp0_all w hw, hw0]; ring
+    · have heq := pderiv4_eq_on_H_of_eq_on_H hopen_cyl hEc0 hw hw0
+        ((hEc_cd.contDiffAt (hopen_cyl.mem_nhds hw)).differentiableAt (by norm_num))
+        (differentiableAt_const 0) ha
+      rwa [pderiv4_const] at heq
+  have hp2 : pderiv4 0 (pderiv4 0 Ec) w = 2 * c * J.w2 w := by
+    have hev : pderiv4 0 Ec =ᶠ[𝓝 w] fun u => (u 0 : ℝ) * (2 * c * J.w2 (projH4 u) *
+        Real.exp (c * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u))) := by
+      filter_upwards [hopen_cyl.mem_nhds hw] with u hu_c using hp0_all u hu_c
+    rw [pderiv4_eq_of_eventuallyEq hev 0,
+      (pderiv4_of_u_mul hopen_cyl (hg_cd.of_le (by norm_num)) w hw hw0).2 0]
+    simp [hw0, projH4_eq_self hw0]
+  exact ⟨hEc0 w hw hw0, hp1, hp2⟩
 
-set_option maxHeartbeats 400000 in
-/-- **Chain Step C2 (`J.toStage6` vs `J.toStage5` for `∂_u ricci4` along `{u = 0}`)**:
-Introducing `w2` (`Ω ↦ Ω exp((1/2) u² w2)`) leaves `∂_u Ric_{μ ν}` unchanged (`0`) for all
-`μ ≠ 0, ν ≠ 0`, and shifts `∂_u Ric_{0 1}` by `-2 * pderiv4 1 J.w2 z`. -/
-theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
+private lemma dGamma_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
     (hJ : JetDataContDiffOn4 3 v_lo v_hi J)
     (hΩ₀_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.Ω₀ w)
-    (hg22_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w)
-    (hdet0_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w * J.g33 w - (J.g23 w) ^ 2)
-    {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi) (hz0 : z 0 = 0) :
-    (∀ {μ ν : Fin 4}, μ ≠ 0 → ν ≠ 0 →
-      pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage6) w μ ν) z -
-        pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage5) w μ ν) z = 0) ∧
-    pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage6) w 0 1) z -
-      pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage5) w 0 1) z =
-      -2 * pderiv4 1 J.w2 z := by
-  let U := jetDoubleNullDomain4 v_lo v_hi J.toStage6 ∩ jetDoubleNullDomain4 v_lo v_hi J.toStage5
+    (hdet0_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w * J.g33 w - (J.g23 w) ^ 2) :
+    let U := jetDoubleNullDomain4 v_lo v_hi J.toStage6 ∩ jetDoubleNullDomain4 v_lo v_hi J.toStage5
+    let h₁ := jetDoubleNullMetric4 J.toStage6
+    let h₂ := jetDoubleNullMetric4 J.toStage5
+    let Em : Vec4 → ℝ := fun u => Real.exp ((-1 : ℝ) * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u)) - 1
+    (∀ {p q : Fin 4}, ¬((p = 0 ∧ q = 1) ∨ (p = 1 ∧ q = 0)) →
+      (fun u => h₁ u p q) = fun u => h₂ u p q) ∧
+    (∀ w ∈ U, w 0 = 0 → ∀ σ a b : Fin 4,
+      christoffel4 h₁ w σ a b = christoffel4 h₂ w σ a b ∧
+      pderiv4 0 (fun u => christoffel4 h₁ u σ a b - christoffel4 h₂ u σ a b) w =
+        if σ = 0 ∧ a = 0 ∧ b = 0 then 2 * J.w2 w else 0) ∧
+    (∀ w ∈ U, ∀ ρ : Fin 4, (h₁ w)⁻¹ 0 ρ = (Em w + 1) * (h₂ w)⁻¹ 0 ρ) := by
+  intro U h₁ h₂ Em
   have hU_open : IsOpen U :=
     (isOpen_jetDoubleNullDomain4 hJ.toStage6).inter (isOpen_jetDoubleNullDomain4 hJ.toStage5)
-  have hz_U : z ∈ U :=
-    ⟨mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz),
-     mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz)⟩
   have hU_sub : U ⊆ cylH4 v_lo v_hi := fun _ hw => hw.1.1
-  let h₁ := jetDoubleNullMetric4 J.toStage6
-  let h₂ := jetDoubleNullMetric4 J.toStage5
-  have hc₁ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₁ w p q) U :=
-    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage6 p q).mono hU_sub
-  have hc₂ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₂ w p q) U :=
-    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage5 p q).mono hU_sub
   have hc₁_2 : ∀ p q : Fin 4, ContDiffOn ℝ 2 (fun w => h₁ w p q) U :=
-    fun p q => (hc₁ p q).of_le (by norm_num)
+    fun p q => ((contDiffOn_jetDoubleNullMetric4 hJ.toStage6 p q).mono hU_sub).of_le (by norm_num)
   have hc₂_2 : ∀ p q : Fin 4, ContDiffOn ℝ 2 (fun w => h₂ w p q) U :=
-    fun p q => (hc₂ p q).of_le (by norm_num)
+    fun p q => ((contDiffOn_jetDoubleNullMetric4 hJ.toStage5 p q).mono hU_sub).of_le (by norm_num)
   have hdet₁ : ∀ w ∈ U, (h₁ w).det ≠ 0 :=
     fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage6) hΩ₀_pos hw.1
   have hdet₂ : ∀ w ∈ U, (h₂ w).det ≠ 0 :=
     fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage5) hΩ₀_pos hw.2
   have hopen_cyl := isOpen_cylH4 v_lo v_hi
-  -- Helper for `E_c(w) = exp(c * (w 0)² * J.w2 (projH4 w)) - 1`:
-  have hEc_props : ∀ c : ℝ,
-      let Ec : Vec4 → ℝ := fun w => Real.exp (c * (w 0 : ℝ) ^ 2 * J.w2 (projH4 w)) - 1
-      ContDiffOn ℝ 3 Ec (cylH4 v_lo v_hi) ∧
-      (∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
-        Ec w = 0 ∧ (∀ a : Fin 4, pderiv4 a Ec w = 0) ∧
-        pderiv4 0 (pderiv4 0 Ec) w = 2 * c * J.w2 w) := by
-    intro c Ec
-    have hu := contDiffOn_coord4 (n := (3 : WithTop ℕ∞)) 0 (cylH4 v_lo v_hi)
-    have hEc_cd : ContDiffOn ℝ 3 Ec (cylH4 v_lo v_hi) :=
-      ((((contDiffOn_const.mul (hu.pow 2)).mul (contDiffOn_comp_projH4 hJ.hw2)).exp).sub
-        contDiffOn_const)
-    refine ⟨hEc_cd, ?_⟩
-    intro w hw hw0
-    have hEc0 : ∀ u ∈ cylH4 v_lo v_hi, u 0 = 0 → Ec u = 0 := fun u _ hu0 => by simp [Ec, hu0]
-    have hp0_all : ∀ u ∈ cylH4 v_lo v_hi,
-        pderiv4 0 Ec u = (u 0 : ℝ) * (2 * c * J.w2 (projH4 u) *
-          Real.exp (c * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u))) := by
-      intro u hu_c
-      have hpu : projH4 u = projH4 u := rfl
-      refine pderiv4_eq_of_hasDerivAt
-        ((hEc_cd.contDiffAt (hopen_cyl.mem_nhds hu_c)).differentiableAt (by norm_num)) ?_
-      have hline : (fun t : ℝ => Ec (u + t • basisVec4 0)) =
-          fun t : ℝ => Real.exp (c * (u 0 + t) ^ 2 * J.w2 (projH4 u)) - 1 := by
-        ext t; simp [Ec, projH4_add_smul_basis0, basisVec4_apply]
-      rw [hline]
-      have h1 : HasDerivAt (fun t : ℝ => u 0 + t) 1 0 :=
-        (hasDerivAt_id (0 : ℝ)).const_add (u 0)
-      have h2 : HasDerivAt (fun t : ℝ => c * (u 0 + t) ^ 2 * J.w2 (projH4 u))
-          (c * (2 * (u 0 + 0) ^ (2 - 1) * 1) * J.w2 (projH4 u)) 0 :=
-        ((h1.pow 2).const_mul c).mul_const (J.w2 (projH4 u))
-      convert h2.exp.sub_const 1 using 1
-      simp; ring
-    have hg_cd : ContDiffOn ℝ 2 (fun u => 2 * c * J.w2 (projH4 u) *
-        Real.exp (c * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u))) (cylH4 v_lo v_hi) := by
-      have hu2 := contDiffOn_coord4 (n := (2 : WithTop ℕ∞)) 0 (cylH4 v_lo v_hi)
-      have hw2_2 : ContDiffOn ℝ 2 (fun u => J.w2 (projH4 u)) (cylH4 v_lo v_hi) :=
-        (contDiffOn_comp_projH4 hJ.hw2).of_le (by norm_num)
-      exact (contDiffOn_const.mul hw2_2).mul
-        (((contDiffOn_const.mul (hu2.pow 2)).mul hw2_2).exp)
-    have hp1 : ∀ a : Fin 4, pderiv4 a Ec w = 0 := by
-      intro a
-      by_cases ha : a = 0
-      · subst ha; rw [hp0_all w hw, hw0]; ring
-      · have heq := pderiv4_eq_on_H_of_eq_on_H hopen_cyl hEc0 hw hw0
-          ((hEc_cd.contDiffAt (hopen_cyl.mem_nhds hw)).differentiableAt (by norm_num))
-          (differentiableAt_const 0) ha
-        rwa [pderiv4_const] at heq
-    have hp2 : pderiv4 0 (pderiv4 0 Ec) w = 2 * c * J.w2 w := by
-      have hev : pderiv4 0 Ec =ᶠ[𝓝 w] fun u => (u 0 : ℝ) * (2 * c * J.w2 (projH4 u) *
-          Real.exp (c * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u))) := by
-        filter_upwards [hopen_cyl.mem_nhds hw] with u hu_c using hp0_all u hu_c
-      rw [pderiv4_eq_of_eventuallyEq hev 0,
-        (pderiv4_of_u_mul hopen_cyl (hg_cd.of_le (by norm_num)) w hw hw0).2 0]
-      simp [hw0, projH4_eq_self hw0]
-    exact ⟨hEc0 w hw hw0, hp1, hp2⟩
-  -- Every entry outside `(0, 1)/(1, 0)` is identical in `h₁` and `h₂`, while `(0, 1)/(1, 0)` scales by `exp(u² w2)`:
   have hentry_other : ∀ {p q : Fin 4}, ¬((p = 0 ∧ q = 1) ∨ (p = 1 ∧ q = 0)) →
       (fun u => h₁ u p q) = fun u => h₂ u p q := by
     intro p q hpq
@@ -4364,17 +4353,11 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
         DoubleNullJetData4.toStage3, DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1,
         DoubleNullJetData4.toStage0]
   let Ep : Vec4 → ℝ := fun u => Real.exp (1 * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u)) - 1
-  let Em : Vec4 → ℝ := fun u => Real.exp ((-1 : ℝ) * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u)) - 1
-  obtain ⟨hEp_cd, hEp_H⟩ := hEc_props 1
+  obtain ⟨hEp_cd, hEp_H⟩ := stage6_exp_aux hJ 1
   change ContDiffOn ℝ 3 Ep (cylH4 v_lo v_hi) at hEp_cd
   change ∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
     Ep w = 0 ∧ (∀ a : Fin 4, pderiv4 a Ep w = 0) ∧
     pderiv4 0 (pderiv4 0 Ep) w = 2 * (1 : ℝ) * J.w2 w at hEp_H
-  obtain ⟨hEm_cd, hEm_H⟩ := hEc_props (-1)
-  change ContDiffOn ℝ 3 Em (cylH4 v_lo v_hi) at hEm_cd
-  change ∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
-    Em w = 0 ∧ (∀ a : Fin 4, pderiv4 a Em w = 0) ∧
-    pderiv4 0 (pderiv4 0 Em) w = 2 * (-1 : ℝ) * J.w2 w at hEm_H
   have h01_scale : ∀ u : Vec4, h₁ u 0 1 = (Ep u + 1) * h₂ u 0 1 ∧
       h₁ u 1 0 = (Ep u + 1) * h₂ u 1 0 := by
     intro u
@@ -4418,12 +4401,10 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
         (hEp_H w hw_c hw0).1, (hEp_H w hw_c hw0).2.1 a]
       ring
     · rw [hentry_other hpq]
-  -- Evaluate `DΓ0 w σ a b = if σ = 0 ∧ a = 0 ∧ b = 0 then 2 * J.w2 w else 0` along `{u = 0}`:
-  let DΓ0 : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ := fun w σ a b =>
-    if σ = 0 ∧ a = 0 ∧ b = 0 then 2 * J.w2 w else 0
   have hΓ_DΓ : ∀ w ∈ U, w 0 = 0 → ∀ σ a b : Fin 4,
       christoffel4 h₁ w σ a b = christoffel4 h₂ w σ a b ∧
-      pderiv4 0 (fun u => christoffel4 h₁ u σ a b - christoffel4 h₂ u σ a b) w = DΓ0 w σ a b := by
+      pderiv4 0 (fun u => christoffel4 h₁ u σ a b - christoffel4 h₂ u σ a b) w =
+        if σ = 0 ∧ a = 0 ∧ b = 0 then 2 * J.w2 w else 0 := by
     intro w hw hw0 σ a b
     have hw_c := hU_sub hw
     obtain ⟨hΓe, hdΓe⟩ := pderiv4_zero_christoffel4_sub_on_H_of_jet1_eq hU_open hc₁_2 hc₂_2
@@ -4487,7 +4468,6 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
       exact inv_doubleNullMetric4 (ne_of_gt (hΩ₀_pos w hw_c)) (ne_of_gt (hdet0_pos w hw_c))
     have hΩ_ne : J.Ω₀ w ≠ 0 := ne_of_gt (hΩ₀_pos w hw_c)
     rw [hdΓe, hinv_w]
-    dsimp only [DΓ0]
     simp only [hd2_all]
     by_cases h000 : σ = 0 ∧ a = 0 ∧ b = 0
     · rcases h000 with ⟨rfl, rfl, rfl⟩
@@ -4506,15 +4486,6 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
           doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
           mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
-  have hw2_diff_z : DifferentiableAt ℝ J.w2 z :=
-    (hJ.hw2.contDiffAt (hopen_cyl.mem_nhds hz)).differentiableAt (by norm_num)
-  have hDΓ_diff : ∀ σ a b : Fin 4, DifferentiableAt ℝ (fun w => DΓ0 w σ a b) z := by
-    intro σ a b
-    dsimp only [DΓ0]
-    by_cases h0 : σ = 0 ∧ a = 0 ∧ b = 0
-    · simp only [h0, ↓reduceIte]; exact hw2_diff_z.const_mul 2
-    · simp only [h0, ↓reduceIte]; exact differentiableAt_const 0
-  -- Row-0 inverse scaling on `U`: `(h₁ w)⁻¹ 0 ρ = (Em w + 1) * (h₂ w)⁻¹ 0 ρ`
   have hinv_row0 : ∀ w ∈ U, ∀ ρ : Fin 4, (h₁ w)⁻¹ 0 ρ = (Em w + 1) * (h₂ w)⁻¹ 0 ρ := by
     intro w hw ρ
     have hp := projH4_mem_cylH4.mpr (hU_sub hw)
@@ -4555,6 +4526,83 @@ theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : Dou
       rw [hexp_split, hexp_neg]
       field_simp [hΩ0_ne, hexp1_ne, hexp2_ne]
       ring
+  exact ⟨hentry_other, hΓ_DΓ, hinv_row0⟩
+
+/-- **Chain Step C2 (`J.toStage6` vs `J.toStage5` for `∂_u ricci4` along `{u = 0}`)**:
+Introducing `w2` (`Ω ↦ Ω exp((1/2) u² w2)`) leaves `∂_u Ric_{μ ν}` unchanged (`0`) for all
+`μ ≠ 0, ν ≠ 0`, and shifts `∂_u Ric_{0 1}` by `-2 * pderiv4 1 J.w2 z`. -/
+theorem pderiv4_zero_ricci4_jet_toStage6_sub_toStage5 {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
+    (hJ : JetDataContDiffOn4 3 v_lo v_hi J)
+    (hΩ₀_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.Ω₀ w)
+    (hg22_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w)
+    (hdet0_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w * J.g33 w - (J.g23 w) ^ 2)
+    {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi) (hz0 : z 0 = 0) :
+    (∀ {μ ν : Fin 4}, μ ≠ 0 → ν ≠ 0 →
+      pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage6) w μ ν) z -
+        pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage5) w μ ν) z = 0) ∧
+    pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage6) w 0 1) z -
+      pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage5) w 0 1) z =
+      -2 * pderiv4 1 J.w2 z := by
+  let U := jetDoubleNullDomain4 v_lo v_hi J.toStage6 ∩ jetDoubleNullDomain4 v_lo v_hi J.toStage5
+  have hU_open : IsOpen U :=
+    (isOpen_jetDoubleNullDomain4 hJ.toStage6).inter (isOpen_jetDoubleNullDomain4 hJ.toStage5)
+  have hz_U : z ∈ U :=
+    ⟨mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz),
+     mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz)⟩
+  have hU_sub : U ⊆ cylH4 v_lo v_hi := fun _ hw => hw.1.1
+  let h₁ := jetDoubleNullMetric4 J.toStage6
+  let h₂ := jetDoubleNullMetric4 J.toStage5
+  have hc₁ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₁ w p q) U :=
+    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage6 p q).mono hU_sub
+  have hc₂ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₂ w p q) U :=
+    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage5 p q).mono hU_sub
+  have hc₂_2 : ∀ p q : Fin 4, ContDiffOn ℝ 2 (fun w => h₂ w p q) U :=
+    fun p q => (hc₂ p q).of_le (by norm_num)
+  have hdet₁ : ∀ w ∈ U, (h₁ w).det ≠ 0 :=
+    fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage6) hΩ₀_pos hw.1
+  have hdet₂ : ∀ w ∈ U, (h₂ w).det ≠ 0 :=
+    fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage5) hΩ₀_pos hw.2
+  have hopen_cyl := isOpen_cylH4 v_lo v_hi
+  let Ep : Vec4 → ℝ := fun u => Real.exp (1 * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u)) - 1
+  let Em : Vec4 → ℝ := fun u => Real.exp ((-1 : ℝ) * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u)) - 1
+  obtain ⟨hEp_cd, _⟩ := stage6_exp_aux hJ 1
+  change ContDiffOn ℝ 3 Ep (cylH4 v_lo v_hi) at hEp_cd
+  obtain ⟨hEm_cd, hEm_H⟩ := stage6_exp_aux hJ (-1)
+  change ContDiffOn ℝ 3 Em (cylH4 v_lo v_hi) at hEm_cd
+  change ∀ w ∈ cylH4 v_lo v_hi, w 0 = 0 →
+    Em w = 0 ∧ (∀ a : Fin 4, pderiv4 a Em w = 0) ∧
+    pderiv4 0 (pderiv4 0 Em) w = 2 * (-1 : ℝ) * J.w2 w at hEm_H
+  have h01_scale : ∀ u : Vec4, h₁ u 0 1 = (Ep u + 1) * h₂ u 0 1 ∧
+      h₁ u 1 0 = (Ep u + 1) * h₂ u 1 0 := by
+    intro u
+    have hsq_exp : ∀ A : ℝ, (Real.exp A) ^ 2 = Real.exp (2 * A) := fun A => by
+      rw [sq, ← Real.exp_add]; ring_nf
+    have hexp_split : Real.exp (2 * ((u 0 : ℝ) * J.w1 (projH4 u) +
+          1 / 2 * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u))) =
+        Real.exp (1 * (u 0 : ℝ) ^ 2 * J.w2 (projH4 u)) *
+          Real.exp (2 * ((u 0 : ℝ) * J.w1 (projH4 u))) := by
+      rw [← Real.exp_add]; congr 1; ring
+    constructor <;>
+    · simp only [h₁, h₂, Ep, jetDoubleNullMetric4, DoubleNullJetData4.toStage6,
+        DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, DoubleNullJetData4.toStage3,
+        DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0,
+        doubleNullMetric4, jetOmega4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons, Matrix.tail_cons, Fin.isValue, mul_pow, hsq_exp, mul_zero, add_zero]
+      rw [hexp_split]; ring
+  let DΓ0 : Vec4 → Fin 4 → Fin 4 → Fin 4 → ℝ := fun w σ a b =>
+    if σ = 0 ∧ a = 0 ∧ b = 0 then 2 * J.w2 w else 0
+  obtain ⟨hentry_other, hΓ_DΓ, hinv_row0⟩ := dGamma_jet_toStage6_sub_toStage5 hJ hΩ₀_pos hdet0_pos
+  change ∀ {p q : Fin 4}, ¬((p = 0 ∧ q = 1) ∨ (p = 1 ∧ q = 0)) →
+    (fun u => h₁ u p q) = fun u => h₂ u p q at hentry_other
+  change ∀ w ∈ U, ∀ ρ : Fin 4, (h₁ w)⁻¹ 0 ρ = (Em w + 1) * (h₂ w)⁻¹ 0 ρ at hinv_row0
+  have hw2_diff_z : DifferentiableAt ℝ J.w2 z :=
+    (hJ.hw2.contDiffAt (hopen_cyl.mem_nhds hz)).differentiableAt (by norm_num)
+  have hDΓ_diff : ∀ σ a b : Fin 4, DifferentiableAt ℝ (fun w => DΓ0 w σ a b) z := by
+    intro σ a b
+    dsimp only [DΓ0]
+    by_cases h0 : σ = 0 ∧ a = 0 ∧ b = 0
+    · simp only [h0, ↓reduceIte]; exact hw2_diff_z.const_mul 2
+    · simp only [h0, ↓reduceIte]; exact differentiableAt_const 0
   refine ⟨?_, ?_⟩
   · intro μ ν hμ hν
     rw [pderiv4_zero_ricci4_sub_of_dGamma_on_H hU_open hc₁ hc₂ hdet₁ hdet₂
@@ -5647,8 +5695,6 @@ def stage2RicOp (J : DoubleNullJetData4) (m22 m23 m33 : Vec4 → ℝ)
       4 * J.g33 z * m23 z * pderiv4 1 J.g23 z +
       J.g33 z * m33 z * pderiv4 1 J.g22 z) / (8 * Δ₀ * (J.Ω₀ z) ^ 2)
   else 0
-
-set_option maxHeartbeats 400000 in
 private lemma stage2DeltaGamma4_ricci_algebra {J : DoubleNullJetData4}
     {m22 m23 m33 : Vec4 → ℝ} {z : Vec4}
     (hΩ_d : DifferentiableAt ℝ J.Ω₀ z)
@@ -6001,8 +6047,6 @@ private lemma christoffel4_toStage2_sub_toStage1_on_H {v_lo v_hi : ℝ} {J : Dou
   all_goals
     field_simp [hΩ_ne, hdet_ne, hdet_ne']
   all_goals ring
-
-set_option maxHeartbeats 600000 in
 /-- **Chain Step D1 (`J.toStage2` vs `J.toStage1` along `{u = 0}`)**:
 Introducing Stage-2 incoming shear `(k22, k23, k33)` leaves `Ric_{1 1}`, `Ric_{1 2}`, `Ric_{1 3}`
 (and `Ric_{2 1}`, `Ric_{3 1}`) invariant (`0`), and shifts `Ric_{A B}` (`A, B ∈ {2, 3}`) by the
@@ -6296,44 +6340,30 @@ theorem ricci4_jet_toStage2_sub_toStage1 {v_lo v_hi : ℝ} {J : DoubleNullJetDat
 
 /-! #### Chain Step D2 (`J.toStage5` vs `J.toStage4` for `∂_u ricci4`, solving Stage 5b `h2`) -/
 
-set_option maxHeartbeats 800000 in
-/-- **Chain Step D2 (`J.toStage5` vs `J.toStage4` for `∂_u ricci4` along `{u = 0}`)**:
-Introducing Stage-5 second-order transverse metric `(h22, h23, h33)` leaves `∂_u Ric_{1 1}`,
-`∂_u Ric_{1 2}`, `∂_u Ric_{1 3}` (and `∂_u Ric_{2 1}`, `∂_u Ric_{3 1}`) invariant (`0`), and shifts
-`∂_u Ric_{A B}` (`A, B ∈ {2, 3}`) by `stage2RicOp J J.h22 J.h23 J.h33 z A B`. -/
-theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
+private lemma dGamma_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
     (hJ : JetDataContDiffOn4 3 v_lo v_hi J)
     (hΩ₀_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.Ω₀ w)
-    (hg22_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w)
-    (hdet0_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w * J.g33 w - (J.g23 w) ^ 2)
-    {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi) (hz0 : z 0 = 0)
-    {μ ν : Fin 4} (hμ : μ ≠ 0) (hν : ν ≠ 0) :
-    pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage5) w μ ν) z -
-      pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage4) w μ ν) z =
-      stage2RicOp J J.h22 J.h23 J.h33 z μ ν := by
-  let U := jetDoubleNullDomain4 v_lo v_hi J.toStage5 ∩ jetDoubleNullDomain4 v_lo v_hi J.toStage4
+    (hdet0_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w * J.g33 w - (J.g23 w) ^ 2) :
+    let U := jetDoubleNullDomain4 v_lo v_hi J.toStage5 ∩ jetDoubleNullDomain4 v_lo v_hi J.toStage4
+    let h₁ := jetDoubleNullMetric4 J.toStage5
+    let h₂ := jetDoubleNullMetric4 J.toStage4
+    ∀ w ∈ U, w 0 = 0 → ∀ σ a b : Fin 4,
+      christoffel4 h₁ w σ a b = christoffel4 h₂ w σ a b ∧
+      pderiv4 0 (fun u => christoffel4 h₁ u σ a b - christoffel4 h₂ u σ a b) w =
+        stage2DeltaGamma4 J J.h22 J.h23 J.h33 w σ a b := by
+  intro U h₁ h₂
   have hU_open : IsOpen U :=
     (isOpen_jetDoubleNullDomain4 hJ.toStage5).inter (isOpen_jetDoubleNullDomain4 hJ.toStage4)
-  have hz_U : z ∈ U :=
-    ⟨mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz),
-     mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz)⟩
   have hU_sub : U ⊆ cylH4 v_lo v_hi := fun _ hw => hw.1.1
-  let h₁ := jetDoubleNullMetric4 J.toStage5
-  let h₂ := jetDoubleNullMetric4 J.toStage4
-  have hc₁ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₁ w p q) U :=
-    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage5 p q).mono hU_sub
-  have hc₂ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₂ w p q) U :=
-    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage4 p q).mono hU_sub
   have hc₁_2 : ∀ p q : Fin 4, ContDiffOn ℝ 2 (fun w => h₁ w p q) U :=
-    fun p q => (hc₁ p q).of_le (by norm_num)
+    fun p q => ((contDiffOn_jetDoubleNullMetric4 hJ.toStage5 p q).mono hU_sub).of_le (by norm_num)
   have hc₂_2 : ∀ p q : Fin 4, ContDiffOn ℝ 2 (fun w => h₂ w p q) U :=
-    fun p q => (hc₂ p q).of_le (by norm_num)
+    fun p q => ((contDiffOn_jetDoubleNullMetric4 hJ.toStage4 p q).mono hU_sub).of_le (by norm_num)
   have hdet₁ : ∀ w ∈ U, (h₁ w).det ≠ 0 :=
     fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage5) hΩ₀_pos hw.1
   have hdet₂ : ∀ w ∈ U, (h₂ w).det ≠ 0 :=
     fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage4) hΩ₀_pos hw.2
   have hopen_cyl := isOpen_cylH4 v_lo v_hi
-  -- `O(u³)` and `O(u²)` decomposition of `δh u p q = h₁ u p q - h₂ u p q`:
   let B2_4 : Vec4 → ℝ := fun u => J.b12 (projH4 u) + (1 / 2 : ℝ) * (u 0 : ℝ) * J.b22 (projH4 u)
   let B3_4 : Vec4 → ℝ := fun u => J.b13 (projH4 u) + (1 / 2 : ℝ) * (u 0 : ℝ) * J.b23 (projH4 u)
   let G12 : Vec4 → ℝ := fun u =>
@@ -6401,7 +6431,6 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
         DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, doubleNullMetric4, jetOmega4]
     · fin_cases p <;> simp [δh, h₁, h₂, jetDoubleNullMetric4,
         DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, doubleNullMetric4, jetOmega4]
-  -- 0-jet and 1-jet agreement on `{u = 0}`, plus second `u`-derivative of `δh`:
   have h0_eq : ∀ w ∈ U, w 0 = 0 → h₁ w = h₂ w := by
     intro w _ hw0
     dsimp only [h₁, h₂]
@@ -6443,84 +6472,173 @@ theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : Dou
       · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_31]; exact (hjet_13.1 w hw_c hw0).2.1 a
       · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_32]; exact (hjet_23.1 w hw_c hw0).2 a
       · simp only [Fin.mk_one, Fin.reduceFinMk]; rw [hδ_33]; exact (hjet_33.1 w hw_c hw0).2 a
-  have hΓ_DΓ : ∀ w ∈ U, w 0 = 0 → ∀ σ a b : Fin 4,
-      christoffel4 h₁ w σ a b = christoffel4 h₂ w σ a b ∧
-      pderiv4 0 (fun u => christoffel4 h₁ u σ a b - christoffel4 h₂ u σ a b) w =
-        stage2DeltaGamma4 J J.h22 J.h23 J.h33 w σ a b := by
-    intro w hw hw0 σ a b
-    have hw_c := hU_sub hw
-    obtain ⟨hΓe, hdΓe⟩ := pderiv4_zero_christoffel4_sub_on_H_of_jet1_eq hU_open hc₁_2 hc₂_2
-      hdet₁ hdet₂ h0_eq h1_eq hw hw0 σ a b
-    refine ⟨hΓe, ?_⟩
-    dsimp only at hdΓe
-    have hpw : projH4 w = w := projH4_eq_self hw0
-    have hd2_all : ∀ p q : Fin 4,
-        pderiv4 0 (pderiv4 0 (fun u => h₁ u p q - h₂ u p q)) w =
-          if p = 2 ∧ q = 2 then J.h22 w
-          else if (p = 2 ∧ q = 3) ∨ (p = 3 ∧ q = 2) then J.h23 w
-          else if p = 3 ∧ q = 3 then J.h33 w
-          else 0 := by
-      intro p q
-      change pderiv4 0 (pderiv4 0 (fun u => δh u p q)) w = _
-      by_cases hpq0 : p = 0 ∨ q = 0
-      · rcases hpq0 with rfl | rfl <;>
-        · simp only [Fin.isValue, Fin.reduceEq, false_and, and_false, or_self, ↓reduceIte]
-          rw [hδ_0 _ _ (by simp), show pderiv4 0 (fun _ : Vec4 => (0 : ℝ)) = fun _ => 0 from by
-            ext u; exact pderiv4_const 0 0 u, pderiv4_const]
-      · rw [not_or] at hpq0
-        rcases hpq0 with ⟨hp, hq⟩
-        fin_cases p <;> fin_cases q <;> (try contradiction)
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, ↓reduceIte]
-          rw [hδ_11]; exact (hjet_11.1 w hw_c hw0).2.2 0 0
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, ↓reduceIte]
-          rw [hδ_12]; exact (hjet_12.1 w hw_c hw0).2.2 0 0
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, ↓reduceIte]
-          rw [hδ_13]; exact (hjet_13.1 w hw_c hw0).2.2 0 0
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, ↓reduceIte]
-          rw [hδ_21]; exact (hjet_12.1 w hw_c hw0).2.2 0 0
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
-          rw [hδ_22, hjet_22.2 w hw_c hw0, hpw]; ring
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
-          rw [hδ_23, hjet_23.2 w hw_c hw0, hpw]; ring
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, ↓reduceIte]
-          rw [hδ_31]; exact (hjet_13.1 w hw_c hw0).2.2 0 0
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
-          rw [hδ_32, hjet_23.2 w hw_c hw0, hpw]; ring
-        · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
-            and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
-          rw [hδ_33, hjet_33.2 w hw_c hw0, hpw]; ring
-    have hinv_w : (h₂ w)⁻¹ =
-        doubleNullInvMat4 J.Ω₀ (fun _ => 0) (fun _ => 0) J.g22 J.g23 J.g33 w := by
-      dsimp only [h₂]
-      rw [jetDoubleNullMetric4_at_zero J.toStage4 hw0]
-      dsimp only [DoubleNullJetData4.toStage4, DoubleNullJetData4.toStage3,
-        DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0]
-      exact inv_doubleNullMetric4 (ne_of_gt (hΩ₀_pos w hw_c)) (ne_of_gt (hdet0_pos w hw_c))
-    have hΩ_ne : J.Ω₀ w ≠ 0 := ne_of_gt (hΩ₀_pos w hw_c)
-    have hdet_ne : J.g22 w * J.g33 w - (J.g23 w) ^ 2 ≠ 0 := ne_of_gt (hdet0_pos w hw_c)
-    have hdet_ne' : J.g33 w * J.g22 w - (J.g23 w) ^ 2 ≠ 0 := by
-      rw [mul_comm (J.g33 w)]; exact hdet_ne
-    rw [hdΓe, hinv_w]
-    simp only [hd2_all]
-    unfold stage2DeltaGamma4
-    fin_cases σ <;> fin_cases a <;> fin_cases b <;>
-      simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-        Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
-        or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
-        doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
-        mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
-    all_goals
-      field_simp [hΩ_ne, hdet_ne, hdet_ne']
-    all_goals ring
+  intro w hw hw0 σ a b
+  have hw_c := hU_sub hw
+  obtain ⟨hΓe, hdΓe⟩ := pderiv4_zero_christoffel4_sub_on_H_of_jet1_eq hU_open hc₁_2 hc₂_2
+    hdet₁ hdet₂ h0_eq h1_eq hw hw0 σ a b
+  refine ⟨hΓe, ?_⟩
+  dsimp only at hdΓe
+  have hpw : projH4 w = w := projH4_eq_self hw0
+  have hd2_all : ∀ p q : Fin 4,
+      pderiv4 0 (pderiv4 0 (fun u => h₁ u p q - h₂ u p q)) w =
+        if p = 2 ∧ q = 2 then J.h22 w
+        else if (p = 2 ∧ q = 3) ∨ (p = 3 ∧ q = 2) then J.h23 w
+        else if p = 3 ∧ q = 3 then J.h33 w
+        else 0 := by
+    intro p q
+    change pderiv4 0 (pderiv4 0 (fun u => δh u p q)) w = _
+    by_cases hpq0 : p = 0 ∨ q = 0
+    · rcases hpq0 with rfl | rfl <;>
+      · simp only [Fin.isValue, Fin.reduceEq, false_and, and_false, or_self, ↓reduceIte]
+        rw [hδ_0 _ _ (by simp), show pderiv4 0 (fun _ : Vec4 => (0 : ℝ)) = fun _ => 0 from by
+          ext u; exact pderiv4_const 0 0 u, pderiv4_const]
+    · rw [not_or] at hpq0
+      rcases hpq0 with ⟨hp, hq⟩
+      fin_cases p <;> fin_cases q <;> (try contradiction)
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
+        rw [hδ_11]; exact (hjet_11.1 w hw_c hw0).2.2 0 0
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
+        rw [hδ_12]; exact (hjet_12.1 w hw_c hw0).2.2 0 0
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
+        rw [hδ_13]; exact (hjet_13.1 w hw_c hw0).2.2 0 0
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
+        rw [hδ_21]; exact (hjet_12.1 w hw_c hw0).2.2 0 0
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+        rw [hδ_22, hjet_22.2 w hw_c hw0, hpw]; ring
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+        rw [hδ_23, hjet_23.2 w hw_c hw0, hpw]; ring
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, ↓reduceIte]
+        rw [hδ_31]; exact (hjet_13.1 w hw_c hw0).2.2 0 0
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+        rw [hδ_32, hjet_23.2 w hw_c hw0, hpw]; ring
+      · simp only [Fin.mk_one, Fin.reduceFinMk, Fin.isValue, Fin.reduceEq,
+          and_self, and_false, false_and, or_self, or_true, true_or, ↓reduceIte]
+        rw [hδ_33, hjet_33.2 w hw_c hw0, hpw]; ring
+  have hinv_w : (h₂ w)⁻¹ =
+      doubleNullInvMat4 J.Ω₀ (fun _ => 0) (fun _ => 0) J.g22 J.g23 J.g33 w := by
+    dsimp only [h₂]
+    rw [jetDoubleNullMetric4_at_zero J.toStage4 hw0]
+    dsimp only [DoubleNullJetData4.toStage4, DoubleNullJetData4.toStage3,
+      DoubleNullJetData4.toStage2, DoubleNullJetData4.toStage1, DoubleNullJetData4.toStage0]
+    exact inv_doubleNullMetric4 (ne_of_gt (hΩ₀_pos w hw_c)) (ne_of_gt (hdet0_pos w hw_c))
+  have hΩ_ne : J.Ω₀ w ≠ 0 := ne_of_gt (hΩ₀_pos w hw_c)
+  have hdet_ne : J.g22 w * J.g33 w - (J.g23 w) ^ 2 ≠ 0 := ne_of_gt (hdet0_pos w hw_c)
+  have hdet_ne' : J.g33 w * J.g22 w - (J.g23 w) ^ 2 ≠ 0 := by
+    rw [mul_comm (J.g33 w)]; exact hdet_ne
+  rw [hdΓe, hinv_w]
+  simp only [hd2_all]
+  unfold stage2DeltaGamma4
+  fin_cases σ <;> fin_cases a <;> fin_cases b <;>
+    simp only [Fin.sum_univ_four, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      Fin.isValue, Fin.reduceEq, and_self, and_false, false_and,
+      or_self, or_true, true_or, or_false, false_or, ↓reduceIte,
+      doubleNullInvMat4, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+      mul_zero, zero_mul, add_zero, zero_add, sub_zero, sub_self]
+  all_goals
+    field_simp [hΩ_ne, hdet_ne, hdet_ne']
+  all_goals ring
+
+/-- **Chain Step D2 (`J.toStage5` vs `J.toStage4` for `∂_u ricci4` along `{u = 0}`)**:
+Introducing Stage-5 second-order transverse metric `(h22, h23, h33)` leaves `∂_u Ric_{1 1}`,
+`∂_u Ric_{1 2}`, `∂_u Ric_{1 3}` (and `∂_u Ric_{2 1}`, `∂_u Ric_{3 1}`) invariant (`0`), and shifts
+`∂_u Ric_{A B}` (`A, B ∈ {2, 3}`) by `stage2RicOp J J.h22 J.h23 J.h33 z A B`. -/
+theorem pderiv4_zero_ricci4_jet_toStage5_sub_toStage4 {v_lo v_hi : ℝ} {J : DoubleNullJetData4}
+    (hJ : JetDataContDiffOn4 3 v_lo v_hi J)
+    (hΩ₀_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.Ω₀ w)
+    (hg22_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w)
+    (hdet0_pos : ∀ w ∈ cylH4 v_lo v_hi, 0 < J.g22 w * J.g33 w - (J.g23 w) ^ 2)
+    {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi) (hz0 : z 0 = 0)
+    {μ ν : Fin 4} (hμ : μ ≠ 0) (hν : ν ≠ 0) :
+    pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage5) w μ ν) z -
+      pderiv4 0 (fun w => ricci4 (jetDoubleNullMetric4 J.toStage4) w μ ν) z =
+      stage2RicOp J J.h22 J.h23 J.h33 z μ ν := by
+  let U := jetDoubleNullDomain4 v_lo v_hi J.toStage5 ∩ jetDoubleNullDomain4 v_lo v_hi J.toStage4
+  have hU_open : IsOpen U :=
+    (isOpen_jetDoubleNullDomain4 hJ.toStage5).inter (isOpen_jetDoubleNullDomain4 hJ.toStage4)
+  have hz_U : z ∈ U :=
+    ⟨mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz),
+     mem_jetDoubleNullDomain4_of_zero hz hz0 (hg22_pos z hz) (hdet0_pos z hz)⟩
+  have hU_sub : U ⊆ cylH4 v_lo v_hi := fun _ hw => hw.1.1
+  let h₁ := jetDoubleNullMetric4 J.toStage5
+  let h₂ := jetDoubleNullMetric4 J.toStage4
+  have hc₁ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₁ w p q) U :=
+    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage5 p q).mono hU_sub
+  have hc₂ : ∀ p q : Fin 4, ContDiffOn ℝ 3 (fun w => h₂ w p q) U :=
+    fun p q => (contDiffOn_jetDoubleNullMetric4 hJ.toStage4 p q).mono hU_sub
+  have hdet₁ : ∀ w ∈ U, (h₁ w).det ≠ 0 :=
+    fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage5) hΩ₀_pos hw.1
+  have hdet₂ : ∀ w ∈ U, (h₂ w).det ≠ 0 :=
+    fun w hw => det_jetDoubleNullMetric4_ne_zero (J := J.toStage4) hΩ₀_pos hw.2
+  have hopen_cyl := isOpen_cylH4 v_lo v_hi
+  let B2_4 : Vec4 → ℝ := fun u => J.b12 (projH4 u) + (1 / 2 : ℝ) * (u 0 : ℝ) * J.b22 (projH4 u)
+  let B3_4 : Vec4 → ℝ := fun u => J.b13 (projH4 u) + (1 / 2 : ℝ) * (u 0 : ℝ) * J.b23 (projH4 u)
+  let G12 : Vec4 → ℝ := fun u =>
+    -(1 / 2 : ℝ) * (J.h22 (projH4 u) * B2_4 u + J.h23 (projH4 u) * B3_4 u)
+  let G13 : Vec4 → ℝ := fun u =>
+    -(1 / 2 : ℝ) * (J.h23 (projH4 u) * B2_4 u + J.h33 (projH4 u) * B3_4 u)
+  let G11 : Vec4 → ℝ := fun u =>
+    (1 / 2 : ℝ) * (u 0 : ℝ) *
+      (J.h22 (projH4 u) * (B2_4 u) ^ 2 +
+        2 * J.h23 (projH4 u) * B2_4 u * B3_4 u +
+        J.h33 (projH4 u) * (B3_4 u) ^ 2)
+  have hu3_c := contDiffOn_coord4 (n := (3 : WithTop ℕ∞)) 0 (cylH4 v_lo v_hi)
+  have hB2_cd : ContDiffOn ℝ 3 B2_4 (cylH4 v_lo v_hi) :=
+    (contDiffOn_comp_projH4 hJ.hb12).add
+      ((contDiffOn_const.mul hu3_c).mul (contDiffOn_comp_projH4 hJ.hb22))
+  have hB3_cd : ContDiffOn ℝ 3 B3_4 (cylH4 v_lo v_hi) :=
+    (contDiffOn_comp_projH4 hJ.hb13).add
+      ((contDiffOn_const.mul hu3_c).mul (contDiffOn_comp_projH4 hJ.hb23))
+  have hG12_cd : ContDiffOn ℝ 3 G12 (cylH4 v_lo v_hi) :=
+    contDiffOn_const.mul
+      (((contDiffOn_comp_projH4 hJ.hh22).mul hB2_cd).add
+        ((contDiffOn_comp_projH4 hJ.hh23).mul hB3_cd))
+  have hG13_cd : ContDiffOn ℝ 3 G13 (cylH4 v_lo v_hi) :=
+    contDiffOn_const.mul
+      (((contDiffOn_comp_projH4 hJ.hh23).mul hB2_cd).add
+        ((contDiffOn_comp_projH4 hJ.hh33).mul hB3_cd))
+  have hG11_cd : ContDiffOn ℝ 3 G11 (cylH4 v_lo v_hi) :=
+    (contDiffOn_const.mul hu3_c).mul
+      ((((contDiffOn_comp_projH4 hJ.hh22).mul (hB2_cd.pow 2)).add
+        (((contDiffOn_const.mul (contDiffOn_comp_projH4 hJ.hh23)).mul hB2_cd).mul hB3_cd)).add
+        ((contDiffOn_comp_projH4 hJ.hh33).mul (hB3_cd.pow 2)))
+  let δh : Vec4 → Fin 4 → Fin 4 → ℝ := fun u p q => h₁ u p q - h₂ u p q
+  have hδ_11 : (fun u => δh u 1 1) = fun u => (u 0 : ℝ) ^ 3 * G11 u := by
+    ext u; simp [δh, h₁, h₂, G11, B2_4, B3_4, jetDoubleNullMetric4,
+      DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, doubleNullMetric4,
+      jetBeta2, jetBeta3, jetGamma22, jetGamma23, jetGamma33]; ring
+  have hδ_12 : (fun u => δh u 1 2) = fun u => (u 0 : ℝ) ^ 3 * G12 u := by
+    ext u; simp [δh, h₁, h₂, G12, B2_4, B3_4, jetDoubleNullMetric4,
+      DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, doubleNullMetric4,
+      jetBeta2, jetBeta3, jetGamma22, jetGamma23]; ring
+  have hδ_21 : (fun u => δh u 2 1) = fun u => (u 0 : ℝ) ^ 3 * G12 u := by
+    ext u; rw [← congr_fun hδ_12 u]; simp [δh, h₁, h₂, jetDoubleNullMetric4, doubleNullMetric4]
+  have hδ_13 : (fun u => δh u 1 3) = fun u => (u 0 : ℝ) ^ 3 * G13 u := by
+    ext u; simp [δh, h₁, h₂, G13, B2_4, B3_4, jetDoubleNullMetric4,
+      DoubleNullJetData4.toStage5, DoubleNullJetData4.toStage4, doubleNullMetric4,
+      jetBeta2, jetBeta3, jetGamma23, jetGamma33]; ring
+  have hδ_31 : (fun u => δh u 3 1) = fun u => (u 0 : ℝ) ^ 3 * G13 u := by
+    ext u; rw [← congr_fun hδ_13 u]; simp [δh, h₁, h₂, jetDoubleNullMetric4, doubleNullMetric4]
+  have hδ_22 : (fun u => δh u 2 2) = fun u => (u 0 : ℝ) ^ 2 * ((1 / 2 : ℝ) * J.h22 (projH4 u)) := by
+    ext u; simp [δh, h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage5,
+      DoubleNullJetData4.toStage4, doubleNullMetric4, jetGamma22]; ring
+  have hδ_23 : (fun u => δh u 2 3) = fun u => (u 0 : ℝ) ^ 2 * ((1 / 2 : ℝ) * J.h23 (projH4 u)) := by
+    ext u; simp [δh, h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage5,
+      DoubleNullJetData4.toStage4, doubleNullMetric4, jetGamma23]; ring
+  have hδ_32 : (fun u => δh u 3 2) = fun u => (u 0 : ℝ) ^ 2 * ((1 / 2 : ℝ) * J.h23 (projH4 u)) := by
+    ext u; rw [← congr_fun hδ_23 u]; simp [δh, h₁, h₂, jetDoubleNullMetric4, doubleNullMetric4]
+  have hδ_33 : (fun u => δh u 3 3) = fun u => (u 0 : ℝ) ^ 2 * ((1 / 2 : ℝ) * J.h33 (projH4 u)) := by
+    ext u; simp [δh, h₁, h₂, jetDoubleNullMetric4, DoubleNullJetData4.toStage5,
+      DoubleNullJetData4.toStage4, doubleNullMetric4, jetGamma33]; ring
+  have hΓ_DΓ := dGamma_jet_toStage5_sub_toStage4 hJ hΩ₀_pos hdet0_pos
   have hΩ_d : DifferentiableAt ℝ J.Ω₀ z :=
     (hJ.hΩ₀.contDiffAt (hopen_cyl.mem_nhds hz)).differentiableAt (by norm_num)
   have hg22_d : DifferentiableAt ℝ J.g22 z :=

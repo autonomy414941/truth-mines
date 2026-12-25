@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.SubextremalKerrHorizonGluing.KerrDoubleNullEnds
-public import TruthMines.SubextremalKerrHorizonGluing.SphereSobolev
+public import TruthMines.Results.SubextremalKerrHorizonGluing.KerrDoubleNullEnds
+public import TruthMines.Results.SubextremalKerrHorizonGluing.SphereSobolev
 
 /-!
 # `u`-Dilation Collar Scaling, Kerr Horizon Satisfiability Witness, and Explicit Partial Bridge
