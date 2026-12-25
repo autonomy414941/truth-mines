@@ -285,6 +285,25 @@ References: Fulton, *Intersection Theory*, §§1.4, 1.7; Stacks Project
 [02S2](https://stacks.math.columbia.edu/tag/02S2), and
 [0AZ1](https://stacks.math.columbia.edu/tag/0AZ1).
 
+### Proper-flat base change and exterior products
+
+For every Cartesian square of finite-type schemes over any field with a
+proper vertical map and a flat horizontal map of pure relative dimension
+`r`, `ChowPush.properFlat_chow_square` identifies the two maps
+`CH_p(X) → CH_(p+r)(Y')`. Purity after base change is proved, not
+assumed. `ChowPush.finiteFlat_chow_trace` gives `f_* f^* = d` for
+a finite flat map of constant rank `d`; at the cycle level the formula
+uses the actual rank at each point. These are the field case of
+[Stacks, Lemmas 42.15.1–2](https://stacks.math.columbia.edu/tag/02RF);
+the Cartesian formula is also Fulton, *Intersection Theory*, 2nd ed.,
+Proposition 1.7.
+
+For proper maps in both factors, `ChowPush.chowExterior_proper_push`
+is Fulton's Proposition 1.10(b)(i): pushing an exterior product along
+the product morphism equals the exterior product of the two pushforwards.
+It uses the integral Chow classes and actual scheme fibre products,
+including nonreduced products over imperfect fields.
+
 ### Flat pullback and affine bundles
 
 For a flat finite-type morphism of pure relative dimension `r`,
