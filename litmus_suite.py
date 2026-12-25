@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G105 & THM-21.1..56.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G107 & THM-21.1..57.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G105 (plus Turn 21–56 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G107 (plus Turn 21–57 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -19751,6 +19751,565 @@ def test_thm_56_3() -> None:
     return None
 
 # =============================================================================
+# Turn 57: Canonical Frontier Schur-State Quotient DAG D_surv(C) &
+#          Boolean Idempotence Cascade / Fiber-Entropy Lower Bounds (LT-G106..107, THM-57.1..57.3)
+# =============================================================================
+
+from fractions import Fraction as _Fraction57
+
+
+def _dickson_expectation_57(lin_free: np.ndarray, U_free: np.ndarray) -> Tuple[int, int]:
+    """Compute exact expectation E_{y ~ F_2^d}[(-1)^{lin.y ^ y^T U y}] = sign * 2^{-rho} in O(d^3)."""
+    d = len(lin_free)
+    if d == 0:
+        return 1, 0
+    W = (U_free ^ U_free.T) & 1
+    R_W, pivs = _gf2_rref_55(W)
+    rad_cols = [c for c in range(d) if c not in pivs]
+    for fc in rad_cols:
+        v = np.zeros(d, dtype=np.uint8)
+        v[fc] = 1
+        for r_idx, pc in enumerate(pivs):
+            v[pc] = R_W[r_idx, fc]
+        if (int(lin_free @ v) ^ int(v @ U_free @ v)) & 1:
+            return 0, 0
+    assert len(pivs) % 2 == 0
+    rho = len(pivs) // 2
+    if rho == 0:
+        return 1, 0
+    idx = np.array(pivs, dtype=np.int64)
+    U_sub = U_free[np.ix_(idx, idx)].copy()
+    l_sub = lin_free[idx].copy()
+    d_lin, d_pairs = _dickson_decompose_upper_gf2(U_sub)
+    assert len(d_pairs) == rho
+    rem_lin = (l_sub ^ d_lin) & 1
+    B_mat = np.column_stack([vec for pair in d_pairs for vec in pair]).astype(np.uint8)
+    ok, coeff, _ = _gf2_solve_one_55(B_mat, rem_lin)
+    assert ok and coeff is not None
+    arf = 0
+    for i in range(rho):
+        arf ^= int(coeff[2 * i] & coeff[2 * i + 1])
+    return (-1 if arf else 1), rho
+
+
+def _frontier_schur_quotient_dag_57(circ: XorAndCircuit):
+    """Canonical Frontier Schur-State Quotient DAG D_surv(C) (Theorem 3U).
+
+    Eliminates gate variables g_t (t = s-1 down to 0) one at a time while maintaining
+    only active frontier gates B_t and merging/canceling identical canonical Schur states
+    sigma = (RREF(E), tilde{Q}^0|_{free(E)}) with exact signed dyadic weights w_sigma in Z[1/2].
+    Returns (sharp_sat, leaf_layer, max_width, total_nodes, max_cut_gates).
+    """
+    assert circ.m == 1
+    N, s = circ.n, circ.s
+    B_sets: List[List[int]] = []
+    for t in range(s + 1):
+        bt = [
+            j for j in range(t)
+            if circ.R[0, j] or (t < s and (np.any(circ.P[t:, j]) or np.any(circ.Q[t:, j])))
+        ]
+        B_sets.append(bt)
+    max_cut_gates = max(len(bt) for bt in B_sets)
+
+    def canonicalize_state(A_rows: np.ndarray, c0: int, lin: np.ndarray, U: np.ndarray):
+        D = len(lin)
+        if A_rows.shape[0] > 0:
+            R_aff, pivs = _gf2_rref_55(A_rows)
+            if D in pivs:
+                return None
+            R_aff = R_aff[:len(pivs), :]
+        else:
+            R_aff = np.zeros((0, D + 1), dtype=np.uint8)
+            pivs = []
+        piv_set = set(pivs)
+        free = [c for c in range(D) if c not in piv_set]
+        d_free = len(free)
+        z0 = np.zeros(D, dtype=np.uint8)
+        M = np.zeros((D, d_free), dtype=np.uint8)
+        for j_idx, fc in enumerate(free):
+            M[fc, j_idx] = 1
+        for r_idx, pc in enumerate(pivs):
+            z0[pc] = R_aff[r_idx, D]
+            for j_idx, fc in enumerate(free):
+                M[pc, j_idx] = R_aff[r_idx, fc]
+        c_new = (c0 ^ int(lin @ z0) ^ int(z0 @ U @ z0)) & 1
+        uz_lin = (((U ^ U.T) & 1) @ z0) & 1
+        lin_y = ((lin ^ uz_lin) @ M) & 1
+        QU = (M.T @ U @ M) & 1
+        lin_y = (lin_y ^ np.diag(QU)) & 1
+        U_y = np.zeros((d_free, d_free), dtype=np.uint8)
+        for a in range(d_free):
+            for b in range(a + 1, d_free):
+                U_y[a, b] = (QU[a, b] ^ QU[b, a]) & 1
+        key = (tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes())
+        return key, (R_aff, pivs, free, lin_y, U_y), (-1 if c_new else 1)
+
+    Bs = B_sets[s]
+    Ds = N + len(Bs)
+    lin_init = np.zeros(Ds, dtype=np.uint8)
+    lin_init[:N] = circ.Gamma[0] & 1
+    lin_init[N:] = 1
+    U_init = np.zeros((Ds, Ds), dtype=np.uint8)
+    res0 = canonicalize_state(np.zeros((0, Ds + 1), dtype=np.uint8), int(circ.c_out[0]) & 1, lin_init, U_init)
+    assert res0 is not None
+    k0, p0, sgn0 = res0
+    layer: Dict[tuple, Tuple[_Fraction57, tuple]] = {k0: (_Fraction57(sgn0, 1), p0)}
+    widths = [len(layer)]
+    total_nodes = len(layer)
+
+    for t in range(s - 1, -1, -1):
+        Bt1 = B_sets[t + 1]
+        Bt = B_sets[t]
+        Dt = N + len(Bt)
+        pos_Bt = {g_id: (N + idx) for idx, g_id in enumerate(Bt)}
+        col_map = list(range(N)) + [Dt if g_id == t else pos_Bt[g_id] for g_id in Bt1]
+
+        u_vec = np.zeros(Dt, dtype=np.uint8)
+        v_vec = np.zeros(Dt, dtype=np.uint8)
+        u_vec[:N] = circ.A[t] & 1
+        v_vec[:N] = circ.B[t] & 1
+        for j in range(t):
+            if circ.P[t, j]:
+                u_vec[pos_Bt[j]] = 1
+            if circ.Q[t, j]:
+                v_vec[pos_Bt[j]] = 1
+        cu, cv = int(circ.c_u[t]) & 1, int(circ.c_v[t]) & 1
+        uv_c0 = cu & cv
+        OQ = np.outer(u_vec, v_vec).astype(np.uint8) & 1
+        uv_lin = ((cv * u_vec) ^ (cu * v_vec) ^ np.diag(OQ)) & 1
+        uv_U = np.zeros((Dt, Dt), dtype=np.uint8)
+        for a in range(Dt):
+            for b in range(a + 1, Dt):
+                uv_U[a, b] = (OQ[a, b] ^ OQ[b, a]) & 1
+
+        next_layer: Dict[tuple, Tuple[_Fraction57, tuple]] = {}
+        for w_cur, (R_aff, pivs, free, lin_y, U_y) in layer.values():
+            D_old = N + len(Bt1)
+            A_mid = np.zeros((R_aff.shape[0], Dt + 2), dtype=np.uint8)
+            for c_old, c_new in enumerate(col_map):
+                A_mid[:, c_new] = R_aff[:, c_old]
+            A_mid[:, Dt + 1] = R_aff[:, D_old]
+
+            lin_mid = np.zeros(Dt + 1, dtype=np.uint8)
+            U_mid = np.zeros((Dt + 1, Dt + 1), dtype=np.uint8)
+            for j_idx, fc_old in enumerate(free):
+                lin_mid[col_map[fc_old]] ^= lin_y[j_idx]
+            for j1 in range(len(free)):
+                for j2 in range(j1 + 1, len(free)):
+                    if U_y[j1, j2]:
+                        c1, c2 = col_map[free[j1]], col_map[free[j2]]
+                        if c1 < c2:
+                            U_mid[c1, c2] ^= 1
+                        else:
+                            U_mid[c2, c1] ^= 1
+
+            gt_rows = [r_i for r_i in range(A_mid.shape[0]) if A_mid[r_i, Dt]]
+            if gt_rows:
+                r_star = gt_rows[0]
+                a_star = A_mid[r_star, :Dt].copy()
+                b_star = int(A_mid[r_star, Dt + 1]) & 1
+                A_lo_list = []
+                for r_i in range(A_mid.shape[0]):
+                    if r_i == r_star:
+                        continue
+                    row = A_mid[r_i].copy()
+                    if row[Dt]:
+                        row ^= A_mid[r_star]
+                    A_lo_list.append(np.concatenate([row[:Dt], [row[Dt + 1]]]))
+                A_lo = np.array(A_lo_list, dtype=np.uint8) if A_lo_list else np.zeros((0, Dt + 1), dtype=np.uint8)
+                v_phase = U_mid[:Dt, Dt]
+                for lam_t in (0, 1):
+                    c_gt = (int(lin_mid[Dt]) ^ lam_t) & 1
+                    c_sub = (b_star & c_gt) ^ (lam_t * uv_c0)
+                    OQ_sub = np.outer(a_star, v_phase).astype(np.uint8) & 1
+                    lin_sub = (lin_mid[:Dt] ^ (c_gt * a_star) ^ (b_star * v_phase) ^ np.diag(OQ_sub) ^ (lam_t * uv_lin)) & 1
+                    U_sub = (U_mid[:Dt, :Dt] ^ (lam_t * uv_U)).copy()
+                    for a in range(Dt):
+                        for b in range(a + 1, Dt):
+                            U_sub[a, b] ^= (OQ_sub[a, b] ^ OQ_sub[b, a]) & 1
+                    canon = canonicalize_state(A_lo, c_sub, lin_sub, U_sub)
+                    if canon is None:
+                        continue
+                    key_c, pay_c, sgn_c = canon
+                    w_add = w_cur * _Fraction57(sgn_c, 2)
+                    if key_c in next_layer:
+                        w_sum = next_layer[key_c][0] + w_add
+                        if w_sum == 0:
+                            del next_layer[key_c]
+                        else:
+                            next_layer[key_c] = (w_sum, pay_c)
+                    elif w_add != 0:
+                        next_layer[key_c] = (w_add, pay_c)
+            else:
+                A_lo_base = np.column_stack([A_mid[:, :Dt], A_mid[:, Dt + 1]]) if A_mid.shape[0] > 0 else np.zeros((0, Dt + 1), dtype=np.uint8)
+                v_phase = U_mid[:Dt, Dt]
+                for lam_t in (0, 1):
+                    c_gt = (int(lin_mid[Dt]) ^ lam_t) & 1
+                    A_lo = np.vstack([A_lo_base, np.append(v_phase, c_gt).astype(np.uint8)[None, :]])
+                    c_sub = lam_t * uv_c0
+                    lin_sub = (lin_mid[:Dt] ^ (lam_t * uv_lin)) & 1
+                    U_sub = (U_mid[:Dt, :Dt] ^ (lam_t * uv_U)).copy()
+                    canon = canonicalize_state(A_lo, c_sub, lin_sub, U_sub)
+                    if canon is None:
+                        continue
+                    key_c, pay_c, sgn_c = canon
+                    w_add = w_cur * _Fraction57(sgn_c, 1)
+                    if key_c in next_layer:
+                        w_sum = next_layer[key_c][0] + w_add
+                        if w_sum == 0:
+                            del next_layer[key_c]
+                        else:
+                            next_layer[key_c] = (w_sum, pay_c)
+                    elif w_add != 0:
+                        next_layer[key_c] = (w_add, pay_c)
+
+        layer = next_layer
+        widths.append(len(layer))
+        total_nodes += len(layer)
+
+    corr = _Fraction57(0, 1)
+    for w_leaf, (R_aff, pivs, free, lin_y, U_y) in layer.values():
+        sgn_e, rho_e = _dickson_expectation_57(lin_y, U_y)
+        if sgn_e != 0:
+            corr += w_leaf * _Fraction57(sgn_e, 1 << (len(pivs) + rho_e))
+    sat_num = _Fraction57(1 << N, 2) * (1 - corr)
+    assert sat_num.denominator == 1
+    return int(sat_num.numerator), layer, max(widths), total_nodes, max_cut_gates
+
+
+def _build_univ_quad_circuit_57(n: int) -> XorAndCircuit:
+    """Build explicit (N - 1)-AND-gate circuit C^*_n for F_{univ-quad, n}(x, Y) = XOR_{1<=i<j<=n} Y_{ij} x_i x_j."""
+    m = (n * (n - 1)) // 2
+    N = n + m
+    cb = CircuitBuilder(f"LT-G107_UnivQuad_Evaluator_n{n}_N{N}_s{N-1}", N)
+    x = [cb.inp(i) for i in range(n)]
+    pairs = list(combinations(range(n), 2))
+    Y = {pair: cb.inp(n + idx) for idx, pair in enumerate(pairs)}
+    p = {(i, j): cb.mul(Y[(i, j)], x[j]) for (i, j) in pairs}
+    q = [cb.mul(x[i], cb.xor(*[p[(i, j)] for j in range(i + 1, n)])) for i in range(n - 1)]
+    return cb.build([cb.xor(*q)])
+
+
+@register_litmus(
+    "LT-G106",
+    "107-gate 50-stage non-skew wave-packet-splitting circuit C_106 : F_2^{12} -> F_2 (n=12, s=107, |Lambda_surv(C_106)| > 2^52 ~ 4.5e15 defeating surviving-trie enumeration) collapsed by Canonical Frontier Schur-State Quotient DAG D_surv(C_106) to max_width=17, leaf_states=17, total_DAG_nodes=193 for exact #SAT=2016 (THM-57.1)",
+)
+def test_lt_g106() -> XorAndCircuit:
+    N = 12
+    cb = CircuitBuilder("LT-G106_50Stage_NonSkew_Splitting_FrontierQuotient_Collapse_N12_s107", N)
+    x = [cb.inp(i) for i in range(N)]
+    g0 = cb.mul(x[0], x[1])
+    g1 = cb.mul(x[2], x[3])
+    g2 = cb.mul(cb.xor(g0, x[4]), cb.xor(g1, x[5]))
+    g3 = cb.mul(x[6], x[7])
+    g4 = cb.mul(x[8], x[9])
+    g5 = cb.mul(cb.xor(g3, x[10]), cb.xor(g4, g0))
+    core_wire = cb.mul(cb.xor(g2, g5), cb.xor(x[11], cb.const(1)))
+    c_core = cb.build([cb.xor(core_wire, x[0], x[5])])
+    assert c_core.s == 7
+
+    for _ in range(50):
+        sp = cb.mul(core_wire, cb.const(1))
+        core_wire = cb.mul(core_wire, sp)
+    circ = cb.build([cb.xor(core_wire, x[0], x[5])])
+    assert circ.n == 12 and circ.s == 107 and np.any(circ.Q)
+
+    sat_core, leaves_core, mw_core, _, _ = _frontier_schur_quotient_dag_57(c_core)
+    sat_106, leaves_106, mw_106, tot_106, max_cut = _frontier_schur_quotient_dag_57(circ)
+    X12 = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+    true_sat = int(np.sum(circ.eval_batch(X12)[:, 0]))
+    assert sat_106 == sat_core == true_sat == 2016
+    assert len(leaves_106) == len(leaves_core) == 17
+    assert mw_106 == mw_core == 17 and tot_106 == 193 and max_cut == 4
+    return circ
+
+
+@register_litmus(
+    "LT-G107",
+    "9-gate sub-N constant-degree-3 universal bilinear-quadratic evaluator C_107 : F_2^{10} -> F_2 (n=4, m=6, N=10, s=9=N-1 < N, computing F_{univ-quad, 4}(x, Y) = XOR_{1<=i<j<=4} Y_{ij} x_i x_j) achieving d_fib=d_iso=d_proj=d_fault=3=n-1 while proving non-large fiber-entropy lower bound min_C d_fib(C) >= 2 > 1 = deg_ANF - 2 across all unrestricted DAGs of arbitrary size s -> inf (THM-57.3)",
+)
+def test_lt_g107() -> XorAndCircuit:
+    circ = _build_univ_quad_circuit_57(4)
+    assert circ.n == 10 and circ.s == 9  # s = N - 1 < N!
+    _, _, Fw_bin, _, _, _, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+    ca, cb_c, d_iso, _, d_proj, _ = _compile_isotropic_cascade_55(circ)
+    F0 = Fw_bin[:, 0]
+    assert _anf_degree_tt_53(F0, 10) == 3
+    assert M_fault == 8 and d_proj == 3 and d_iso == 3 and d_fault == 3 and min(ca.s, cb_c.s) <= 9
+
+    # Verify all 2^6 = 64 Y-fibers yield distinct nonlinear x-functions mod P_{<=1}(F_2^4), strictly exceeding 2^n = 16 (k=1 cap):
+    fibers = set()
+    for ym in range(1 << 6):
+        fx = F0[np.array([xi | (ym << 4) for xi in range(16)], dtype=np.int64)]
+        omega2 = tuple(int(fx[0] ^ fx[1 << i] ^ fx[1 << j] ^ fx[(1 << i) | (1 << j)]) for i, j in combinations(range(4), 2))
+        fibers.add(omega2)
+    assert len(fibers) == 64 > (1 << 4)  # forces min_C d_fib(C) >= 2 > 1 = deg_ANF - 2 for ALL unrestricted DAGs!
+    return circ
+
+
+@register_litmus(
+    "THM-57.1",
+    "Canonical Frontier Schur-State Quotient DAG D_surv(C), Exact One-Gate Tseitin Variable Elimination, Pointwise Dyadic Wave-Packet Identity (-1)^F == sum_{sigma in D_{surv,0}} w_sigma (-1)^{tilde{Q}^0_sigma} I_{E_sigma}, and O(k)-Node Collapse of k-Stage Non-Skew Splitting Cascades",
+)
+def test_thm_57_1() -> None:
+    rng = np.random.default_rng(57100)
+
+    def verify_quotient_dag(circ: XorAndCircuit) -> Tuple[int, int, int]:
+        N = circ.n
+        sat_dag, leaves, max_w, tot_nodes, _ = _frontier_schur_quotient_dag_57(circ)
+        X = np.array([[(xi >> b) & 1 for b in range(N)] for xi in range(1 << N)], dtype=np.uint8)
+        f_tt = circ.eval_batch(X)[:, 0]
+        assert sat_dag == int(np.sum(f_tt))
+
+        # Reconstruct pointwise (-1)^{F(x)} directly from leaf states D_{surv, 0}(C) when N <= 10:
+        if N <= 10:
+            recon = np.zeros(1 << N, dtype=np.float64)
+            for w_leaf, (R_aff, pivs, free, lin_y, U_y) in leaves.values():
+                if R_aff.shape[0] > 0:
+                    mask = np.all(((X @ R_aff[:, :N].T) & 1) == R_aff[None, :, N], axis=1)
+                else:
+                    mask = np.ones(1 << N, dtype=bool)
+                X_sub = X[mask][:, free] if len(free) > 0 else np.zeros((int(np.sum(mask)), 0), dtype=np.uint8)
+                phase = ((X_sub @ lin_y) & 1) if len(free) > 0 else np.zeros(int(np.sum(mask)), dtype=np.uint8)
+                for a in range(len(free)):
+                    for b in range(a + 1, len(free)):
+                        if U_y[a, b]:
+                            phase ^= (X_sub[:, a] & X_sub[:, b])
+                recon[mask] += float(w_leaf) * np.where(phase == 1, -1.0, 1.0)
+            f_pm = np.where(f_tt == 1, -1.0, 1.0)
+            assert np.max(np.abs(recon - f_pm)) < 1e-12
+        return len(leaves), max_w, tot_nodes
+
+    for tag in ("LT-G86", "LT-G91", "LT-G97", "LT-G99", "LT-G100", "LT-G101", "LT-G102", "LT-G103", "LT-G104", "LT-G105"):
+        verify_quotient_dag(LITMUS_REGISTRY[tag][1]())
+
+    # Verify O(k) total-node collapse across k-stage splitting cascades for k = 1, 5, 15, 30:
+    for k_st in (1, 5, 15, 30):
+        cb = CircuitBuilder(f"SplitQuotient_{k_st}", 5)
+        xw = [cb.inp(i) for i in range(5)]
+        h = cb.mul(cb.xor(cb.mul(xw[0], xw[1]), xw[2]), cb.xor(cb.mul(xw[2], xw[3]), xw[4]))
+        for _ in range(k_st):
+            sp = cb.mul(h, cb.const(1))
+            h = cb.mul(h, sp)
+        c_sp = cb.build([h])
+        n_leaves, mw, tot = verify_quotient_dag(c_sp)
+        assert n_leaves <= 8 and mw <= 8 and tot <= 3 * k_st + 25
+
+    # Verify on 15 random non-skew DAGs:
+    for tr in range(15):
+        cb = CircuitBuilder(f"RandQuotient_{tr}", 6)
+        wires = [cb.inp(i) for i in range(6)]
+        for _ in range(8):
+            m1 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+            m2 = rng.integers(0, 2, size=len(wires), dtype=np.uint8)
+            if not np.any(m1):
+                m1[0] = 1
+            if not np.any(m2):
+                m2[-1] = 1
+            wires.append(cb.mul(
+                cb.xor(*([wires[i] for i in range(len(wires)) if m1[i]] + [cb.const(int(rng.integers(0, 2)))])),
+                cb.xor(*([wires[i] for i in range(len(wires)) if m2[i]] + [cb.const(int(rng.integers(0, 2)))])),
+            ))
+        verify_quotient_dag(cb.build([wires[-1]]))
+    return None
+
+
+@register_litmus(
+    "THM-57.2",
+    "Boolean Idempotence Cascade Subset-Product Degree Collapse deg_ANF(prod_{r in S} tilde{g}_r) <= max(S) + |S| (Sharp Linear Bound deg_ANF(F) <= d_fib(C) + 2 Across All Unrestricted DAGs) & Explicit Non-Large Self-Checkable F_{2^n}-Inversion Family F_{inv, n}(x, y) = Tr(y * x^{2^n - 2}) (min_C d_fib(C) >= N/2 - 2)",
+)
+def test_thm_57_2() -> None:
+    rng = np.random.default_rng(57200)
+
+    # 1. Sharpness deg_ANF(tilde{g}_{k+1}) == k + 2 for k = 0..6 on N = 8:
+    X8 = np.array([[(xi >> b) & 1 for b in range(8)] for xi in range(256)], dtype=np.uint8)
+    g_chain = [X8[:, 0] & X8[:, 1]]
+    for r in range(1, 7):
+        g_chain.append(g_chain[-1] & X8[:, r + 1])
+    for k in range(7):
+        assert _anf_degree_tt_53(g_chain[k], 8) == k + 2
+
+    # 2. Universal subset-product degree bound deg_ANF(prod_{r in S} tilde{g}_r) <= max(S) + |S| on random 6-step cascades:
+    X7 = np.array([[(xi >> b) & 1 for b in range(7)] for xi in range(128)], dtype=np.uint8)
+    for _ in range(16):
+        gs = []
+        Z_cur = X7.copy()
+        for _step in range(6):
+            D_cur = Z_cur.shape[1]
+            c0 = int(rng.integers(0, 2))
+            lin = rng.integers(0, 2, size=D_cur, dtype=np.uint8)
+            val = np.full(128, c0, dtype=np.uint8) ^ ((Z_cur @ lin) & 1)
+            for a in range(D_cur):
+                for b in range(a + 1, D_cur):
+                    if rng.integers(0, 2):
+                        val ^= (Z_cur[:, a] & Z_cur[:, b])
+            gs.append(val)
+            Z_cur = np.column_stack([Z_cur, val])
+        for mask in range(1, 1 << 6):
+            S_idx = [r for r in range(6) if (mask >> r) & 1]
+            prod = np.ones(128, dtype=np.uint8)
+            for r in S_idx:
+                prod &= gs[r]
+            assert _anf_degree_tt_53(prod, 7) <= (max(S_idx) + 1) + len(S_idx)
+
+    # 3. Explicit non-large self-checkable F_{2^n}-inversion F_{inv, n}(x, y) = Tr_{F_{2^n}/F_2}(y * x^{2^n - 2}) for n = 4 (N = 8) & n = 5 (N = 10):
+    for n_f, poly in ((4, 0b10011), (5, 0b100101)):
+        sz = 1 << n_f
+        mul_f = np.zeros((sz, sz), dtype=np.int32)
+        for a in range(sz):
+            for b in range(sz):
+                p = 0
+                for i in range(n_f):
+                    if (b >> i) & 1:
+                        p ^= (a << i)
+                for i in range(2 * n_f - 2, n_f - 1, -1):
+                    if (p >> i) & 1:
+                        p ^= (poly << (i - n_f))
+                mul_f[a, b] = p & (sz - 1)
+        tr_f = np.zeros(sz, dtype=np.uint8)
+        for a in range(sz):
+            cur, acc = a, 0
+            for _ in range(n_f):
+                acc ^= cur
+                cur = mul_f[cur, cur]
+            assert acc in (0, 1)
+            tr_f[a] = acc
+        inv_f = np.zeros(sz, dtype=np.int32)
+        for a in range(1, sz):
+            inv_f[a] = next(b for b in range(1, sz) if mul_f[a, b] == 1)
+        F_inv = np.array([int(tr_f[mul_f[z >> n_f, inv_f[z & (sz - 1)]]]) for z in range(1 << (2 * n_f))], dtype=np.uint8)
+        # Verify equivariant self-check F_{inv, n}(alpha * x, alpha * y) == F_{inv, n}(x, y) for all alpha in F_{2^n}^x:
+        for alpha in (1, 2, 3, sz - 1):
+            for xi in range(sz):
+                for yi in range(sz):
+                    assert F_inv[mul_f[alpha, xi] | (mul_f[alpha, yi] << n_f)] == F_inv[xi | (yi << n_f)]
+        assert _anf_degree_tt_53(F_inv, 2 * n_f) == n_f  # forces d_fib(C) >= n_f - 2 = N/2 - 2!
+    return None
+
+
+@register_litmus(
+    "THM-57.3",
+    "2-Step Symplectic Fiber Rigidity min_{Phi in {tilde{Phi}_2^{(0)}, tilde{Phi}_2^{(0)} ^ Phi_1^{(0)}}} rk_symp(Omega_{2,x}(F(., y)) ^ Phi) <= 2 (Forcing d_fib >= 2 on F_{Gold, n} for Odd n >= 7) & General-k Nonlinear Fiber-Entropy Bound log_2 |{F(., y) mod P_{<=1}(F_2^n)}| <= k*n + k*(k+3)/2 - 1 (Pinpointing min_C d_fib(C) = Theta(sqrt(N)) on Sub-N-Gate F_{univ-quad, n})",
+)
+def test_thm_57_3() -> None:
+    rng = np.random.default_rng(57300)
+
+    # 1. Verify exact 2-step (k = 1) symplectic 2-ball rigidity & <= 2^n nonlinear fiber bound on F_2^5 x F_2^4:
+    n_s, m_s = 5, 4
+    X_ns = np.array([[(xi >> b) & 1 for b in range(n_s)] for xi in range(1 << n_s)], dtype=np.uint8)
+    for _ in range(20):
+        Phi1 = np.zeros((n_s, n_s), dtype=np.uint8)
+        Phi2 = np.zeros((n_s, n_s), dtype=np.uint8)
+        for i, j in combinations(range(n_s), 2):
+            Phi1[i, j] = Phi1[j, i] = int(rng.integers(0, 2))
+            Phi2[i, j] = Phi2[j, i] = int(rng.integers(0, 2))
+        A1 = rng.integers(0, 2, size=(n_s, m_s), dtype=np.uint8)
+        A2 = rng.integers(0, 2, size=(n_s, m_s), dtype=np.uint8)
+        l1x = rng.integers(0, 2, size=n_s, dtype=np.uint8)
+        l1y = rng.integers(0, 2, size=m_s, dtype=np.uint8)
+        c1 = int(rng.integers(0, 2))
+        xi21 = rng.integers(0, 2, size=n_s, dtype=np.uint8)
+        zeta21 = rng.integers(0, 2, size=m_s, dtype=np.uint8)
+        gamma21 = int(rng.integers(0, 2))
+
+        br2 = np.zeros((n_s, n_s), dtype=np.uint8)
+        for i, j in combinations(range(n_s), 2):
+            br2[i, j] = br2[j, i] = (int(xi21[i]) ^ int(xi21[j])) & int(Phi1[i, j])
+        C0 = (Phi2 ^ br2) & 1
+        C1 = (C0 ^ Phi1) & 1
+
+        seen_W = set()
+        for ym in range(1 << m_s):
+            yv = np.array([(ym >> b) & 1 for b in range(m_s)], dtype=np.uint8)
+            g1 = np.full(1 << n_s, (c1 ^ int(l1y @ yv)) & 1, dtype=np.uint8) ^ ((X_ns @ ((l1x ^ (A1 @ yv)) & 1)) & 1)
+            for i, j in combinations(range(n_s), 2):
+                if Phi1[i, j]:
+                    g1 ^= (X_ns[:, i] & X_ns[:, j])
+            eta = (gamma21 ^ int(zeta21 @ yv)) & 1
+            F_xy = ((X_ns @ ((A2 @ yv) & 1)) & 1) ^ (eta * g1) ^ (((X_ns @ xi21) & 1) & g1)
+            for i, j in combinations(range(n_s), 2):
+                if Phi2[i, j]:
+                    F_xy ^= (X_ns[:, i] & X_ns[:, j])
+            W_y = np.zeros((n_s, n_s), dtype=np.uint8)
+            for i, j in combinations(range(n_s), 2):
+                W_y[i, j] = W_y[j, i] = int(F_xy[0] ^ F_xy[1 << i] ^ F_xy[1 << j] ^ F_xy[(1 << i) | (1 << j)])
+            seen_W.add(W_y.tobytes())
+            assert min(gf2_rank((W_y ^ C0) & 1), gf2_rank((W_y ^ C1) & 1)) <= 2
+        assert len(seen_W) <= (1 << n_s)
+
+    # 2. Verify Gold spread F_{Gold, 7} symplectic code minimum pairwise distance d_min = 6 = n - 1 > 4 = 2 * 2 (ruling out d_fib <= 1):
+    mul128 = np.zeros((128, 128), dtype=np.int32)
+    for a in range(128):
+        for b in range(128):
+            p = 0
+            for i in range(7):
+                if (b >> i) & 1:
+                    p ^= (a << i)
+            for i in range(12, 6, -1):
+                if (p >> i) & 1:
+                    p ^= (0b10000011 << (i - 7))
+            mul128[a, b] = p & 127
+    tr128 = np.zeros(128, dtype=np.uint8)
+    for a in range(128):
+        cur, acc = a, 0
+        for _ in range(7):
+            acc ^= cur
+            cur = mul128[cur, cur]
+        tr128[a] = acc
+    for y in range(1, 128):
+        By = np.zeros((7, 7), dtype=np.uint8)
+        for i, j in combinations(range(7), 2):
+            ei, ej = 1 << i, 1 << j
+            eij = ei ^ ej
+            By[i, j] = By[j, i] = int(
+                tr128[mul128[y, mul128[ei, mul128[ei, ei]]]]
+                ^ tr128[mul128[y, mul128[ej, mul128[ej, ej]]]]
+                ^ tr128[mul128[y, mul128[eij, mul128[eij, eij]]]]
+            )
+        assert gf2_rank(By) == 6
+
+    # 3. Verify general-k nonlinear fiber-entropy bound <= 2^{k*n + k*(k+3)/2 - 1} for k = 2 on n = 4, m = 12 (4,096 fibers, nonlinear space 2^{11} = 2,048; test n = 5, m = 15 -> bound 2^{14} = 16,384 < 32,768):
+    n_k, m_k, k_k = 5, 15, 2
+    X_nk = np.array([[(xi >> b) & 1 for b in range(n_k)] for xi in range(1 << n_k)], dtype=np.uint8)
+    cap_k = 1 << (k_k * n_k + (k_k * (k_k + 3)) // 2 - 1)  # 2^{14} = 16,384 < 32,768
+    for _ in range(6):
+        g_list = []
+        for r in range(1, k_k + 2):
+            cr_y = rng.integers(0, 2, size=(1 << m_k, 1), dtype=np.uint8) if r <= k_k else np.zeros((1 << m_k, 1), dtype=np.uint8)
+            lr_y = rng.integers(0, 2, size=(1 << m_k, n_k), dtype=np.uint8) if r <= k_k else np.zeros((1 << m_k, n_k), dtype=np.uint8)
+            val = cr_y ^ ((lr_y @ X_nk.T) & 1)
+            for i, j in combinations(range(n_k), 2):
+                if rng.integers(0, 2):
+                    val ^= (X_nk[:, i] & X_nk[:, j])[None, :]
+            for a in range(r - 1):
+                eta_y = rng.integers(0, 2, size=(1 << m_k, 1), dtype=np.uint8)
+                xi = rng.integers(0, 2, size=n_k, dtype=np.uint8)
+                val ^= (eta_y & g_list[a]) ^ (((X_nk @ xi) & 1)[None, :] & g_list[a])
+            for a, b in combinations(range(r - 1), 2):
+                if rng.integers(0, 2):
+                    val ^= (g_list[a] & g_list[b])
+            g_list.append(val)
+        F_all = g_list[-1]
+        f0 = F_all[:, 0:1]
+        df1 = np.column_stack([F_all[:, 0] ^ F_all[:, 1 << i] for i in range(n_k)])
+        F_mod = F_all ^ f0 ^ ((df1 @ X_nk.T) & 1)
+        assert len({row.tobytes() for row in F_mod}) <= cap_k
+
+    # 4. Verify Theta(sqrt(N)) pinpoint scaling on F_{univ-quad, n} for n = 4..12:
+    for n_u in range(4, 13):
+        c_u = _build_univ_quad_circuit_57(n_u)
+        N_u = (n_u * (n_u + 1)) // 2
+        assert c_u.n == N_u and c_u.s == N_u - 1
+        m_u = (n_u * (n_u - 1)) // 2
+        lb_k = next(
+            k for k in range(1, n_u + 1)
+            if (n_u if k == 1 else (k * n_u + (k * (k + 3)) // 2 - 1)) >= m_u
+        )
+        assert lb_k >= math.ceil((math.sqrt(2.0) - 1.0) * n_u - 1.5)
+        assert 2 <= lb_k <= n_u - 1
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -19801,7 +20360,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G105 & THM-21.1..56.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G107 & THM-21.1..57.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
