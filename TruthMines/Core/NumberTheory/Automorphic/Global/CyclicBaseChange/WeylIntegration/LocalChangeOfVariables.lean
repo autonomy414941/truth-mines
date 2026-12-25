@@ -194,9 +194,9 @@ theorem surjOn_closedBall_of_approximates_id {f : X → X} {a : X} {r : ℝ} {c 
 
 /-- An identity derivative gives isometric bijections on sufficiently small
 closed balls. The surjectivity does not lose any fraction of the radius. -/
-theorem exists_isometric_closedBall_of_strict_id {f : X → X} {a : X}
+theorem eventually_isometric_closedBall_of_strict_id {f : X → X} {a : X}
     (h : HasStrictFDerivAt f (ContinuousLinearMap.id k X) a) :
-    ∃ r > 0, (∀ x ∈ closedBall a r, ∀ y ∈ closedBall a r,
+    ∃ R > 0, ∀ r, 0 < r → r ≤ R → (∀ x ∈ closedBall a r, ∀ y ∈ closedBall a r,
         dist (f x) (f y) = dist x y) ∧
       SurjOn f (closedBall a r) (closedBall (f a) r) := by
   let c : ℝ≥0 := 1/2
@@ -204,12 +204,13 @@ theorem exists_isometric_closedBall_of_strict_id {f : X → X} {a : X}
   have hc' : c<1 := by norm_num [c]
   obtain ⟨S,hS,hlin⟩ := h.approximates_deriv_on_nhds (Or.inr hc)
   obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp hS
-  have hr' : 0<r/2 := by positivity
-  have hcl : closedBall a (r/2) ⊆ S := fun x hx =>
+  refine ⟨r/2,by positivity,?_⟩
+  intro ρ hρ hρr
+  have hcl : closedBall a ρ ⊆ S := fun x hx =>
     hball ((mem_closedBall.mp hx).trans_lt (by linarith))
   have happ := hlin.mono_set hcl
-  exact ⟨r/2,hr',fun x hx y hy => dist_eq_of_approximates_id happ hc' hx hy,
-    surjOn_closedBall_of_approximates_id hr'.le hc' happ⟩
+  exact ⟨fun x hx y hy => dist_eq_of_approximates_id happ hc' hx hy,
+    surjOn_closedBall_of_approximates_id hρ.le hc' happ⟩
 
 end StrictCoordinates
 
@@ -223,10 +224,10 @@ variable {k X : Type*} [NontriviallyNormedField k] [NormedAddCommGroup X]
 the map has the same local scaling as that actual invertible linear map.
 The linear scaling is separated here so that the canonical local
 determinant Jacobian can be applied without changing Haar normalization. -/
-theorem exists_map_restrict_of_strict_equiv (μ : Measure X) [μ.IsAddHaarMeasure]
+theorem eventually_map_restrict_of_strict_equiv (μ : Measure X) [μ.IsAddHaarMeasure]
     {f : X → X} {a : X} (e : X ≃L[k] X) (hf : HasStrictFDerivAt f e.toContinuousLinearMap a)
     (c : ℝ≥0∞) (hlinear : μ.map e = c • μ) :
-    ∃ r>0, (μ.restrict (closedBall a r)).map f =
+    ∃ R>0, ∀ r, 0 < r → r ≤ R → (μ.restrict (closedBall a r)).map f =
       c • μ.restrict (f '' closedBall a r) := by
   let g := e.symm ∘ f
   have hg : HasStrictFDerivAt g (ContinuousLinearMap.id k X) a := by
@@ -237,7 +238,10 @@ theorem exists_map_restrict_of_strict_equiv (μ : Measure X) [μ.IsAddHaarMeasur
       intro x
       exact e.symm_apply_apply x
     rwa [hid] at hd
-  obtain ⟨r,hr,hi,hs⟩ := exists_isometric_closedBall_of_strict_id hg
+  obtain ⟨R,hR,hball⟩ := eventually_isometric_closedBall_of_strict_id hg
+  refine ⟨R,hR,?_⟩
+  intro r hr hrR
+  obtain ⟨hi,hs⟩ := hball r hr hrR
   have hmap := map_restrict_closedBall_of_isometric_surj μ g a r hr.le hi hs
   have hcont : ContinuousOn g (closedBall a r) := by
     apply LipschitzOnWith.continuousOn (K := 1)
@@ -256,7 +260,6 @@ theorem exists_map_restrict_of_strict_equiv (μ : Measure X) [μ.IsAddHaarMeasur
     · rintro ⟨z,hz,rfl⟩
       obtain ⟨x,hx,hgx⟩ := hs hz
       exact ⟨x,hx,by simpa [g] using congrArg e hgx⟩
-  refine ⟨r,hr,?_⟩
   rw [hImage,← hcomp,← AEMeasurable.map_map_of_aemeasurable e.continuous.measurable.aemeasurable hm,hmap]
   have hrestrict := e.toHomeomorph.toMeasurableEquiv.measurableEmbedding.restrict_map μ
     (e '' closedBall (g a) r)
@@ -282,7 +285,7 @@ completion, for every additive Haar normalization. -/
 theorem local_vectorHaar_jacobian (μ : Measure V) [μ.IsAddHaarMeasure]
     {f : V → V} {a : V} (e : V ≃L[F] V)
     (hf : HasStrictFDerivAt f e.toContinuousLinearMap a) :
-    ∃ r>0, (μ.restrict (closedBall a r)).map f =
+    ∃ R>0, ∀ r, 0 < r → r ≤ R → (μ.restrict (closedBall a r)).map f =
       ENNReal.ofReal ((v.place.moduleCharacter (LinearMap.det e.toLinearEquiv.toLinearMap))⁻¹) •
         μ.restrict (f '' closedBall a r) := by
   let A := LinearMap.toMatrix' e.toLinearEquiv.toLinearMap
@@ -302,7 +305,7 @@ theorem local_vectorHaar_jacobian (μ : Measure V) [μ.IsAddHaarMeasure]
   have hmap := map_vectorHaar_toLin v.place A hdet μ
   rw [show Matrix.toLin' A = e.toLinearEquiv.toLinearMap from Matrix.toLin'_toMatrix' _,
     show A.det = LinearMap.det e.toLinearEquiv.toLinearMap from LinearMap.det_toMatrix' _] at hmap
-  exact exists_map_restrict_of_strict_equiv μ e hf _ hmap
+  exact eventually_map_restrict_of_strict_equiv μ e hf _ hmap
 
 end NativeLocalField
 
