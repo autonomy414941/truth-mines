@@ -16,7 +16,7 @@ to show that they are indeed pseudo-solutions with the required properties").
 
 ## Context and closest prior results
 
-- In `TruthMines/PvsNPBarriers/KrajicekLemma4Obstructions.lean`,
+- In `TruthMines/Results/PvsNPBarriers/KrajicekLemma4Obstructions.lean`,
   `lemma5_1ExpectedError_readOnceColumnTree_ge` shows that the `readOnceColumnTree` family incurs
   Lemma 5.1 design-sampling error at least $((n - m) / n)(1 - (m + 1)m / (n(n - 1)))$, and
   `lemma4HoleSumTree_lemma5_1ExpectedError_ge` shows that `lemma4HoleSumTree` incurs error at least
