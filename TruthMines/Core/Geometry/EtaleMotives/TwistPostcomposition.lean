@@ -56,4 +56,37 @@ theorem pushedMap_square {C D ψ ω : Type u} [CommRing C] [CommRing D]
   exact (pushedMap_comp_of_eq f hf n g hg (g.comp f) hw rfl i j l ef eg ew).symm.trans
     (pushedMap_comp_of_eq a ha n b hb (g.comp f) hw comm i k l ea eb ew)
 
+private theorem conjugateSquare {C : Type*} [Category* C] {A B U V U' V' : C}
+    (r : A ⟶ B) (a : B ⟶ V) (b : A ⟶ U) (t : U ⟶ V) (q : U' ⟶ V')
+    (u : U' ≅ U) (v : V' ≅ V) (h : r ≫ a = b ≫ t) (z : u.inv ≫ q ≫ v.hom = t) :
+    r ≫ (a ≫ v.inv) = (b ≫ u.inv) ≫ q := by
+  rw [← Category.assoc r a, h, ← z]
+  simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+set_option maxHeartbeats 25000 in
+/-- Restriction of the actual homogeneous-fraction maps on all four sides
+when the bottom two charts are further pushed along a morphism of schemes. -/
+theorem pushedMap_square_post {C D ψ ω : Type u} [CommRing C] [CommRing D]
+    [SetLike ψ C] [SetLike ω D] [AddSubgroupClass ψ C] [AddSubgroupClass ω D]
+    {𝒞 : ℕ → ψ} {𝒟 : ℕ → ω} [GradedRing 𝒞] [GradedRing 𝒟]
+    (g : ℬ →+*ᵍ 𝒟) (hg : 𝒟₊ ≤ ℬ₊.map g)
+    (a : 𝒜 →+*ᵍ 𝒞) (ha : 𝒞₊ ≤ 𝒜₊.map a) (b : 𝒞 →+*ᵍ 𝒟) (hb : 𝒟₊ ≤ 𝒞₊.map b)
+    (comm : g.comp f = b.comp a) (n : ℕ) {Z T : Scheme.{u}}
+    (i : Proj 𝒜 ⟶ Z) (j : Proj ℬ ⟶ Z) (k : Proj 𝒞 ⟶ T) (l : Proj 𝒟 ⟶ T) (p : T ⟶ Z)
+    (ef : Proj.map f hf ≫ i = j) (eg : Proj.map g hg ≫ j = l ≫ p)
+    (ea : Proj.map a ha ≫ i = k ≫ p) (eb : Proj.map b hb ≫ k = l) :
+    pushedMap f hf n i j ef ≫ (pushedMap g hg n j (l ≫ p) eg ≫
+      (Scheme.Modules.pushforwardComp l p).inv.app (moduleSheaf 𝒟 n)) =
+    (pushedMap a ha n i (k ≫ p) ea ≫ (Scheme.Modules.pushforwardComp k p).inv.app (moduleSheaf 𝒞 n)) ≫
+      (Scheme.Modules.pushforward p).map (pushedMap b hb n k l eb) := by
+  have eb' : Proj.map b hb ≫ k ≫ p = l ≫ p := (Category.assoc ..).symm.trans (congrArg (· ≫ p) eb)
+  exact conjugateSquare
+    (pushedMap f hf n i j ef) (pushedMap g hg n j (l ≫ p) eg) (pushedMap a ha n i (k ≫ p) ea)
+    (pushedMap b hb n (k ≫ p) (l ≫ p) eb') ((Scheme.Modules.pushforward p).map (pushedMap b hb n k l eb))
+    ((Scheme.Modules.pushforwardComp k p).app (moduleSheaf 𝒞 n))
+    ((Scheme.Modules.pushforwardComp l p).app (moduleSheaf 𝒟 n))
+    (pushedMap_square f hf g hg a ha b hb comm n i j (k ≫ p) (l ≫ p) ef eg ea eb')
+    (pushedMap_post b hb n k l eb p eb')
+
+
 end TruthMines.Core.Geometry.EtaleMotives.ProjTwist

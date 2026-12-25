@@ -71,6 +71,19 @@ def chowChern (i : ℕ) (p : ℤ) : fieldChow s p →+ fieldChow s (p-(i:ℤ)) :
   letI := noetherianOverField s
   (Pi.evalAddMonoidHom _ _).comp ((chowChernFamily E s d h i).comp (Graded.single s p))
 
+/-- The order-zero operation is the identity after the canonical equality
+of integer degrees. -/
+theorem chowChern_zero_apply (p : ℤ) (a : fieldChow s p) :
+    chowChern E s d h 0 p a =
+      cast (congrArg (fieldChow s) (show p = p - ((0 : ℕ) : ℤ) by simp)) a := by
+  let := noetherianOverField s
+  have H (q : ℤ) (e : p = q) :
+      Graded.single s p a q = cast (congrArg (fieldChow s) e) a := by
+    subst q
+    exact Pi.single_eq_same p a
+  simp [chowChern, Graded.single]
+  exact H (p-0) (by omega)
+
 theorem chowChern_above_rank {i : ℕ} (hi : d < i) (p : ℤ) : chowChern E s d h i p = 0 := by
   simp only [chowChern,chowChernFamily_above_rank E s d h hi,AddMonoidHom.zero_comp,AddMonoidHom.comp_zero]
 
