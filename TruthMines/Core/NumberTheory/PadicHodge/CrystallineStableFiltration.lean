@@ -133,24 +133,29 @@ theorem exists_crystalline_weight_expansion (x : A) :
 omit heps
 
 /-- The nth iterate of the actual integral crystalline Frobenius. -/
-noncomputable def crystallineFrobeniusIter : ℕ → A →+* A
-  | 0 => RingHom.id A
-  | n+1 => (Φ).comp (crystallineFrobeniusIter n)
+noncomputable def crystallineFrobeniusIter (n : ℕ) : A →+* A := Φ ^ n
 
 local notation "Φn" => crystallineFrobeniusIter p C
 local notation "φn" => wittFrobeniusIter p C
 
+@[simp] theorem crystallineFrobeniusIter_zero (x : A) : Φn 0 x=x := rfl
+
+theorem crystallineFrobeniusIter_succ (n : ℕ) (x : A) :
+    Φn (n+1) x=Φ (Φn n x) := by
+  unfold crystallineFrobeniusIter
+  rw [RingHom.coe_pow,RingHom.coe_pow,Function.iterate_succ_apply']
+
+
 theorem crystallineFrobeniusIter_witt (n : ℕ) (a : W) : Φn n (ι a)=ι (φn n a) := by
   induction n with
   | zero => rfl
-  | succ n ih => rw [crystallineFrobeniusIter,RingHom.comp_apply,ih,frobeniusACris_wittToACris,
-      wittFrobeniusIter,RingHom.comp_apply]; rfl
+  | succ n ih => rw [crystallineFrobeniusIter_succ,ih,frobeniusACris_wittToACris,
+      wittFrobeniusIter_succ]; rfl
 
 theorem crystallineFrobeniusIter_add (m n : ℕ) (x : A) : Φn (m+n) x=Φn m (Φn n x) := by
-  induction m with
-  | zero => simp [crystallineFrobeniusIter]
-  | succ m ih => rw [Nat.succ_add,crystallineFrobeniusIter,crystallineFrobeniusIter,
-      RingHom.comp_apply,RingHom.comp_apply,ih]
+  unfold crystallineFrobeniusIter
+  rw [pow_add]
+  rfl
 
 include heps
 
@@ -173,9 +178,9 @@ private theorem iterate_normalizedCyclotomicWeight (u : W)
     (hu : Φ (ι ω)=(p : A)*(ι u+z)) (k s : ℕ) :
     Φn k (G s) = (p : A)^(k*s)*(cyclotomicFactorIter p C eps heps u k)^s*G s := by
   induction k with
-  | zero => simp [crystallineFrobeniusIter,cyclotomicFactorIter]
+  | zero => simp [cyclotomicFactorIter]
   | succ k ih =>
-    rw [crystallineFrobeniusIter,RingHom.comp_apply,ih,map_mul,map_mul,map_pow,map_natCast,
+    rw [crystallineFrobeniusIter_succ,ih,map_mul,map_mul,map_pow,map_natCast,
       map_pow,frobenius_normalizedCyclotomicWeight p C eps heps u hu,
       cyclotomicFactorIter,Nat.succ_mul,pow_add,mul_pow]
     ring

@@ -92,13 +92,13 @@ private theorem exists_localization_numerator (x : D) :
 private theorem frobeniusIter_mul_eigen (a : A) (r : ℕ) (ha : Φ a=(p : A)^r*a)
     (k : ℕ) : Φn k a=(p : A)^(k*r)*a := by
   induction k with
-  | zero => simp [crystallineFrobeniusIter]
+  | zero => simp
   | succ k ih =>
-    rw [crystallineFrobeniusIter,RingHom.comp_apply,ih,map_mul,map_pow,map_natCast,ha,
+    rw [crystallineFrobeniusIter_succ,ih,map_mul,map_pow,map_natCast,ha,
       Nat.succ_mul,pow_add,mul_assoc]
 
-/-- The fixed crystalline periods of nonnegative Hodge filtration are
-exactly the canonical p-adic scalars. -/
+/-- Fontaine–Ouyang, Theorem 6.26(1): the fixed crystalline periods of
+nonnegative Hodge filtration are exactly the canonical p-adic scalars. -/
 theorem frobeniusBCris_fixed_filZero (x : D) (hx : F x=x)
     (hplus : ∃ y : B⁺, β y=(x : B)) : ∃ a : ℚ_[p], κ a=x := by
   obtain ⟨r,a,ha⟩ := exists_localization_numerator p x
@@ -224,6 +224,13 @@ noncomputable def crystallineFiltrationZ (r : ℤ) : Submodule ℚ_[p] D where
 
 local notation "FilZ" => crystallineFiltrationZ p
 
+theorem coe_crystallinePeriodUnit_zpow (r : ℤ) :
+    (((T^r : Dˣ) : D) : B)=β (t : B⁺)^r := by
+  have h := congrArg Units.val (map_zpow (Units.map (BCris p C).subtype.toMonoidHom) T r)
+  rw [Units.val_zpow_eq_zpow_val] at h
+  refine h.trans (congrArg (·^r) ?_)
+  exact congrArg Subtype.val (coe_crystallinePeriodUnit p)
+
 /-- The inclusion of the Tate line into filtration degree r, using the actual
 cyclotomic period to trivialize the Tate twist. -/
 noncomputable def crystallineTateInclusion (r : ℤ) : ℚ_[p] →ₗ[ℚ_[p]] FilZ r where
@@ -238,18 +245,9 @@ noncomputable def crystallineTateInclusion (r : ℤ) : ℚ_[p] →ₗ[ℚ_[p]] F
 
 /-- The normalized Frobenius minus identity on the actual crystalline
 filtration. -/
-noncomputable def crystallineFrobeniusDifference (r : ℤ) : FilZ r →ₗ[ℚ_[p]] D where
-  toFun x := (↑(P^(-r)) : D)*F x-x
-  map_add' x y := by
-    change (↑(P^(-r)) : D)*F ((x : D)+y)-((x : D)+y) =
-      ((↑(P^(-r)) : D)*F x-x)+((↑(P^(-r)) : D)*F y-y)
-    rw [map_add]
-    ring
-  map_smul' a x := by
-    change (↑(P^(-r)) : D)*F (κ a*x)-κ a*x =
-      κ a*((↑(P^(-r)) : D)*F x-(x : D))
-    rw [map_mul,frobeniusBCris_algebraMap_padic]
-    ring
+noncomputable def crystallineFrobeniusDifference (r : ℤ) : FilZ r →ₗ[ℚ_[p]] D :=
+  ((LinearMap.mulLeft ℚ_[p] (↑(P^(-r)) : D)).comp
+    (crystallineFrobeniusAlgHom p).toLinearMap - LinearMap.id).comp (FilZ r).subtype
 
 private theorem frobenius_difference_on_twist (r : ℤ) (y : D) :
     (↑(P^(-r)) : D)*F ((↑(T^r) : D)*y)-(↑(T^r) : D)*y =
@@ -258,7 +256,10 @@ private theorem frobenius_difference_on_twist (r : ℤ) (y : D) :
   linear_combination (↑(T^r) : D)*F y*unit_neg_zpow_mul p P r
 
 /-- Fontaine–Ouyang, Theorem 6.25(3): the fundamental filtered crystalline
-sequence is exact in every integer degree, including for p=2. -/
+sequence is exact in every integer degree, including for p=2. Its first
+line is the cyclotomic Tate twist, trivialized by t^r; the Galois compatibility
+is supplied by the Galois compatibility theorem below and the representation-level
+theorem in CrystallineGaloisSequences. -/
 theorem crystalline_fundamental_filtered_sequence (r : ℤ) :
     Function.Injective (crystallineTateInclusion p r) ∧
     Function.Exact (crystallineTateInclusion p r) (crystallineFrobeniusDifference p r) ∧
@@ -366,31 +367,24 @@ theorem exists_crystalline_representative_mod_deRhamPlus (b : B) :
 /-- The ring B_e of actual Frobenius-fixed crystalline periods, as a
 subalgebra of B_cris. -/
 noncomputable def crystallineBe : Subalgebra ℚ_[p] D :=
-  { (F).eqLocus (RingHom.id D) with
-    algebraMap_mem' := fun a => frobeniusBCris_algebraMap_padic p a }
+  (crystallineFrobeniusAlgHom p).equalizer (AlgHom.id ℚ_[p] D)
 
 local notation "Be" => crystallineBe p
 
+instance isScalarTower_padic_bDeRhamPlus_bDeRham :
+    IsScalarTower ℚ_[p] B⁺ B := .of_algebraMap_eq fun _ => rfl
+
 /-- The canonical de Rham inclusion is linear over the p-adic field. -/
-noncomputable def deRhamPlusInclusion : B⁺ →ₗ[ℚ_[p]] B where
-  toFun := β
-  map_add' := map_add _
-  map_smul' a x := by
-    change β (algebraMap ℚ_[p] B⁺ a*x)=algebraMap ℚ_[p] B a*β x
-    rw [map_mul]
-    rfl
+noncomputable def deRhamPlusInclusion : B⁺ →ₗ[ℚ_[p]] B :=
+  (IsScalarTower.toAlgHom ℚ_[p] B⁺ B).toLinearMap
 
 /-- The actual image of B_dR^+ inside B_dR, considered as a p-adic vector
 subspace. -/
 noncomputable def deRhamPlusImage : Submodule ℚ_[p] B :=
   (deRhamPlusInclusion p).range
 
-noncomputable def crystallineBeEmbedding : Be →ₗ[ℚ_[p]] B where
-  toFun x := ((x : D) : B)
-  map_add' _ _ := rfl
-  map_smul' a x := by
-    change ((κ a*(x : D) : D) : B)=algebraMap ℚ_[p] B a*((x : D) : B)
-    rfl
+noncomputable def crystallineBeEmbedding : Be →ₗ[ℚ_[p]] B :=
+  (IsScalarTower.toAlgHom ℚ_[p] D B).toLinearMap.comp (crystallineBe p).val.toLinearMap
 
 /-- The quotient map from B_e into B_dR / B_dR^+. -/
 noncomputable def crystallineBeToDeRhamQuotient :
@@ -434,12 +428,6 @@ theorem crystalline_fundamental_exact_sequence :
     dsimp [e]
     ring
 
-private theorem coe_crystallinePeriodUnit_zpow (r : ℤ) :
-    (((T^r : Dˣ) : D) : B)=β (t : B⁺)^r := by
-  have h := congrArg Units.val (map_zpow (Units.map (BCris p C).subtype.toMonoidHom) T r)
-  rw [Units.val_zpow_eq_zpow_val] at h
-  refine h.trans (congrArg (·^r) ?_)
-  exact congrArg Subtype.val (coe_crystallinePeriodUnit p)
 
 /-- The true Galois action on every integral power of the cyclotomic
 crystalline unit is the corresponding cyclotomic character. -/

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.CyclotomicFrobeniusFiltration
-import Mathlib.RingTheory.Henselian
+import Mathlib.RingTheory.WittVector.DiscreteValuationRing
 import Mathlib.Data.Nat.Choose.Factorization
 
 /-!
@@ -132,11 +132,7 @@ theorem exists_frobeniusCyclotomic_factor (heps : IsTateGenerator eps) :
 omit [CompleteSpace C] [IsAlgClosed C] in
 private theorem isUnit_of_coeff_zero_isUnit (v : W) (hv : IsUnit (v.coeff 0)) :
     IsUnit v := by
-  let := isLocalHom_of_le_jacobson_bot (span {(p : W)})
-    (IsAdicComplete.le_jacobson_bot (span {(p : W)}))
-  apply (isUnit_map_iff (Ideal.Quotient.mk (span {(p : W)})) v).mp
-  apply (isUnit_map_iff (WittVector.quotientPEquiv : W ⧸ span {(p : W)} ≃+* R) _).mp
-  exact hv
+  exact (WittVector.mkUnit hv.unit_spec.symm).isUnit
 
 omit [CompleteSpace C] [IsAlgClosed C] in
 theorem isUnit_witt_natCast_of_not_dvd (n : ℕ) (hn : ¬ p ∣ n) : IsUnit (n : W) := by

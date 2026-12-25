@@ -34,18 +34,18 @@ local notation "ψR" => RingEquiv.symm (frobeniusEquiv R p)
 local notation "θ" => WittVector.fontaineTheta O p
 
 /-- The nth actual Witt Frobenius iterate as a ring homomorphism. -/
-noncomputable def wittFrobeniusIter : ℕ → W →+* W
-  | 0 => RingHom.id W
-  | n+1 => ((φ).toRingHom).comp (wittFrobeniusIter n)
+noncomputable def wittFrobeniusIter (n : ℕ) : W →+* W :=
+  (φ).toRingHom ^ n
 
 omit [CompleteSpace C] in
 theorem wittFrobeniusIter_apply (n : ℕ) (x : W) :
-    wittFrobeniusIter p C n x = φ^[n] x := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [wittFrobeniusIter, RingHom.comp_apply, ih, Function.iterate_succ_apply']
-    rfl
+    wittFrobeniusIter p C n x = φ^[n] x := rfl
+
+omit [CompleteSpace C] in
+theorem wittFrobeniusIter_succ (n : ℕ) (x : W) :
+    wittFrobeniusIter p C (n+1) x = φ (wittFrobeniusIter p C n x) := by
+  rw [wittFrobeniusIter_apply,wittFrobeniusIter_apply,Function.iterate_succ_apply']
+
 
 variable {p C}
 
@@ -117,17 +117,13 @@ theorem wittFrobeniusIter_omega_self (n : ℕ) :
     wittFrobeniusIter p C n (cyclotomicOmegaIter p C eps n) = cyclotomicOmega eps := by
   rw [wittFrobeniusIter_apply, cyclotomicOmegaIter, witt_frob_cancel]
 
-theorem theta_frobeniusIter_omega_self (heps : IsTateGenerator eps) (n : ℕ) :
-    θ (wittFrobeniusIter p C n (cyclotomicOmegaIter p C eps n)) = 0 := by
-  rw [wittFrobeniusIter_omega_self, fontaineTheta_cyclotomicOmega heps]
-
 private theorem theta_frobeniusIter_omega_succ (heps : IsTateGenerator eps) (n : ℕ) :
     θ (wittFrobeniusIter p C (n+1) (cyclotomicOmega eps)) = p := by
   have ht : θ (wittFrobeniusIter p C (n+1) (WittVector.teichmuller p (ψR eps))) = 1 := by
     rw [wittFrobeniusIter_apply, witt_iterate_teich, Function.iterate_succ_apply,
       RingEquiv.apply_symm_apply, WittVector.fontaineTheta_teichmuller,
       untilt_iterate_frob_one heps.untilt_eq_one]
-  simp [cyclotomicOmega, map_sum, map_pow, ht]
+  simp only [cyclotomicOmega, map_sum, map_pow, ht, one_pow, sum_const, card_range,nsmul_eq_mul,mul_one]
 
 theorem theta_frobeniusIter_omega_of_lt (heps : IsTateGenerator eps) {i n : ℕ} (hi : i < n) :
     θ (wittFrobeniusIter p C n (cyclotomicOmegaIter p C eps i)) = p := by
@@ -347,8 +343,10 @@ theorem exists_wittFrobeniusIter_pi_factor (heps : IsTateGenerator eps) (n : ℕ
       rw [map_mul, theta_frobeniusIter_omega_succ p C eps heps]
       exact mul_ne_zero (p_int_ne_zero p C) hθu
 
-/-- Fontaine's integral Frobenius-stable Witt filtration has its full
-cyclotomic principal-ideal description in every degree. -/
+/-- Fontaine–Ouyang §6.2.1: the Frobenius-stable Witt filtration
+I^[r] W(R) = (π_ε^r) has its full cyclotomic principal-ideal description
+in every degree. Its degree-one case is the input for the subsequent
+crystalline stable-filtration proof. -/
 theorem forall_omega_pow_dvd_frobeniusIter_iff_pi_pow_dvd
     (heps : IsTateGenerator eps) (r : ℕ) (a : W) :
     (∀ n, cyclotomicOmega eps ^ r ∣ wittFrobeniusIter p C n a) ↔

@@ -6,8 +6,9 @@ import TruthMines.Core.NumberTheory.PadicHodge.TiltFrobeniusEquation
 /-!
 # Filtered crystalline Frobenius equations
 
-The normalized Frobenius minus identity maps the actual filtered integral
-crystalline ring onto the entire integral crystalline ring. The construction
+For every integral crystalline period b and nonnegative degree r, there is
+an actual filtered integral period x with φ(x) = p^r (x + b). We do not
+assert that φ/p^r is integral on the whole filtered piece. The construction
 uses the cyclotomic divided powers and integral Witt Frobenius equations.
 -/
 
@@ -279,9 +280,10 @@ theorem crystallineFiltration_mem_of_hasAdicSum (r : ℕ) {f : ℕ → A} {x : A
 
 include heps
 
-/-- The normalized Frobenius equation is surjective on every nonnegative
-piece of the actual integral crystalline filtration, with the entire
-integral crystalline ring as its codomain. -/
+/-- The integral lifting statement of Fontaine–Ouyang, Proposition 6.24:
+for every integral b and nonnegative r, there is x in the actual Fil^r
+A_cris satisfying φ(x) = p^r (x+b). In particular φ(x) is divisible by p^r
+for the chosen x, not necessarily for all elements of the filtered piece. -/
 theorem exists_filtered_frobenius_preimage (r : ℕ) (b : A) :
     ∃ x ∈ Fil r, Φ x = (p : A)^r*(x+b) := by
   choose f hf c hfc using exists_filtered_frobenius_approximation p C eps heps r
