@@ -6,8 +6,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpaceBaseChange
 
 /-! # The normal cone of the inverse image of a regular immersion
 For an arbitrary test morphism the new cone is a closed subscheme of the
-pullback of the original normal bundle. Only under flat change of ambient
-scheme do we identify the entire two schemes. -/
+pullback of the original normal bundle. A flat test morphism suffices for this comparison to be an isomorphism. -/
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 open Projectivization

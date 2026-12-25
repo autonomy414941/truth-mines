@@ -62,7 +62,7 @@ private theorem affineClosed_of_map {R S : Type u} [CommRing R] [CommRing S] (φ
 
 instance (A : Pair f) : IsClosedImmersion (affineComparison f I A) :=
   affineClosed_of_map (scalar A).hom (I.ideal (tgt A)) ((I.comap f).ideal (src A))
-    (ideal_comap_affine_pair I f _ _ A.property).symm
+    (ideal_comap_chart f I _ _ A.property).symm
 
 theorem affineComparison_over (A : Pair f) :
     (gluing (I.comap f)).cover.f (src A) ≫ comparison f I =
@@ -120,7 +120,7 @@ private theorem affineIso_of_map {R S : Type u} [CommRing R] [CommRing S] (φ : 
 
 instance [Flat f] (A : Pair f) : IsIso (affineComparison f I A) :=
   affineIso_of_map (scalar A).hom (Scheme.Hom.flat_appLE f (tgt A).property (src A).property A.property)
-    (I.ideal (tgt A)) _ (ideal_comap_affine_pair I f _ _ A.property).symm
+    (I.ideal (tgt A)) _ (ideal_comap_chart f I _ _ A.property).symm
 
 instance [Flat f] : IsIso (comparison f I) := by
   apply (IsZariskiLocalAtTarget.iff_of_openCover (P := MorphismProperty.isomorphisms Scheme)
