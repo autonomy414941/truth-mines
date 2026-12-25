@@ -468,7 +468,7 @@ theorem unipotentPeriod_sub_radicalAverage {F : (Pattern.full n).grp (Adele K)�
       fun ⟨i,hi⟩=>hi (h i)
     simp [h,hn,c,f]
   · have he : ∃ i : Index (Pattern.ofLT b),Y (radicalRootSubtype b hb i).val≠0 := by simpa [z] using h
-    simp [h,he,c,f]
+    simp [h,he,c]
 
 
 end TruthMines.Core.NumberTheory.Automorphic.PatternUnipotent
