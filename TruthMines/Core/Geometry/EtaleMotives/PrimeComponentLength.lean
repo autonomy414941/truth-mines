@@ -68,9 +68,10 @@ theorem localComponentLength_equiv (p : PrimeSpectrum R) (e : A ≃ₗ[R] B) :
     localComponentLength p A = localComponentLength p B :=
   (e.baseChange R (Localization.AtPrime p.asIdeal) A B).length_eq
 
-/-- For a prime quotient only the very same minimal prime can contribute, and then
-the localized module is precisely the residue field, of length one. -/
-theorem localComponentLength_primeQuot (p q : PrimeSpectrum R) (hp : p.asIdeal ∈ minimalPrimes R) :
+/-- A prime quotient contributes its residue field at the identical prime and
+zero elsewhere when the two primes cannot be strictly nested in that order. -/
+theorem localComponentLength_primeQuot_of_le_eq (p q : PrimeSpectrum R)
+    (hqp : q.asIdeal ≤ p.asIdeal → q = p) :
     localComponentLength p (R ⧸ q.asIdeal) = if q = p then 1 else 0 := by
   let T := Localization.AtPrime p.asIdeal
   change length T (T ⊗[R] (R ⧸ q.asIdeal)) = _
@@ -82,9 +83,7 @@ theorem localComponentLength_primeQuot (p q : PrimeSpectrum R) (hp : p.asIdeal �
     have : IsSimpleModule T (T ⧸ IsLocalRing.maximalIdeal T) :=
       isSimpleModule_iff_isCoatom.mpr (Ideal.isMaximal_def.mp (IsLocalRing.maximalIdeal.isMaximal T))
     exact Module.length_eq_one _ _
-  · have hn : ¬ q.asIdeal ≤ p.asIdeal := by
-      intro hle
-      exact h (PrimeSpectrum.ext (hle.antisymm (hp.2 ⟨q.isPrime,bot_le⟩ hle)))
+  · have hn : ¬ q.asIdeal ≤ p.asIdeal := fun hle ↦ h (hqp hle)
     obtain ⟨s,hs,hsp⟩ := IsConcreteLE.not_le_iff_exists.mp hn
     have hunit : IsUnit (algebraMap R T s) := IsLocalization.map_units T
       (⟨s,hsp⟩ : p.asIdeal.primeCompl)
@@ -92,5 +91,12 @@ theorem localComponentLength_primeQuot (p q : PrimeSpectrum R) (hp : p.asIdeal �
       Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ hs) hunit
     rw [ht]; simp only [h,ite_false]
     exact Module.length_eq_zero
+
+/-- For a prime quotient only the very same minimal prime can contribute, and then
+the localized module is precisely the residue field, of length one. -/
+theorem localComponentLength_primeQuot (p q : PrimeSpectrum R) (hp : p.asIdeal ∈ minimalPrimes R) :
+    localComponentLength p (R ⧸ q.asIdeal) = if q = p then 1 else 0 :=
+  localComponentLength_primeQuot_of_le_eq p q fun hle ↦
+    PrimeSpectrum.ext (hle.antisymm (hp.2 ⟨q.isPrime,bot_le⟩ hle))
 
 end TruthMines.Core.Geometry.EtaleMotives

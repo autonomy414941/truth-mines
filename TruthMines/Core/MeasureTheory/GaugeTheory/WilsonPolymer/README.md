@@ -88,7 +88,8 @@ $$
 decomposition and geometric rooted-family majorant;
 [SourceRadius.lean](SourceRadius.lean) gives the sharper common
 coupling disk. The numerator and normalized expectation are genuine
-holomorphic Haar integrals and agree exactly with the native real
+holomorphic Haar integrals (with partition normalization in the second
+case). The normalized quotient agrees exactly with the native real
 Wilson expectation on the real axis.
 
 [Vitali.lean](Vitali.lean) supplies the classical disk Vitali–Porter
