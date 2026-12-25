@@ -26,7 +26,8 @@ import Mathlib.Tactic.Ring
 # The 3D Landau–Coulomb collision matrix and differential identities
 
 For a potential exponent `γ : ℝ` (with physical range `γ ∈ [-3, 1]`, including true Coulomb
-interactions `γ = -3`, very soft potentials `γ ∈ (-3, -2)`, moderately soft potentials
+interactions `γ = -3`, very soft potentials `γ ∈ (-3, -2)` — note Desvillettes, arXiv:1408.6025,
+uses `(-4, -2)` with Coulomb inside — moderately soft potentials
 `γ ∈ [-2, 0)`, Maxwell molecules `γ = 0`, and hard potentials `γ ∈ (0, 1]`), the 3D Landau
 collision matrix is
 
@@ -103,10 +104,6 @@ def landauDrift (γ : ℝ) (z : V3) : V3 :=
 
 /-! ### Algebraic identities -/
 
-theorem norm_sq_eq_sum (z : V3) : ‖z‖ ^ 2 = ∑ i : Fin 3, z i ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq]
-  simp [Real.norm_eq_abs, sq_abs]
-
 theorem inner_eq_sum (z ξ : V3) : ⟪z, ξ⟫ = ∑ i : Fin 3, z i * ξ i := by
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct, mul_comm]
@@ -179,7 +176,7 @@ def crossComp (z ξ : V3) (i j : Fin 3) : ℝ := z i * ξ j - z j * ξ i
 theorem norm_sq_mul_sub_inner_sq_eq_sum_lt (z ξ : V3) :
     ‖z‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪z, ξ⟫ ^ 2 =
       crossComp z ξ 0 1 ^ 2 + crossComp z ξ 0 2 ^ 2 + crossComp z ξ 1 2 ^ 2 := by
-  simp only [norm_sq_eq_sum, inner_eq_sum, crossComp, Fin.sum_univ_three]
+  simp only [EuclideanSpace.real_norm_sq_eq, inner_eq_sum, crossComp, Fin.sum_univ_three]
   ring
 
 theorem norm_sq_mul_sub_inner_sq_eq_half_sum (z ξ : V3) :
@@ -243,7 +240,8 @@ theorem landauMatrix_posSemidef (γ : ℝ) (z : V3) : (landauMatrix γ z).PosSem
 
 theorem landauMatrix_trace (γ : ℝ) (z : V3) :
     (landauMatrix γ z).trace = 2 * ‖z‖ ^ γ * ‖z‖ ^ 2 := by
-  simp only [Matrix.trace, Matrix.diag, landauMatrix_apply, norm_sq_eq_sum, Fin.sum_univ_three]
+  simp only [Matrix.trace, Matrix.diag, landauMatrix_apply, EuclideanSpace.real_norm_sq_eq,
+    Fin.sum_univ_three]
   simp only [↓reduceIte, mul_one]
   ring
 
@@ -266,23 +264,13 @@ theorem landauQuadForm_linearIsometryEquiv (γ : ℝ) (O : V3 ≃ₗᵢ[ℝ] V3)
 
 theorem norm_sq_mul_sub_inner_sq_eq_zero_iff {z : V3} (hz : z ≠ 0) (ξ : V3) :
     ‖z‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪z, ξ⟫ ^ 2 = 0 ↔ ∃ c : ℝ, ξ = c • z := by
-  constructor
-  · intro h
-    refine ⟨⟪z, ξ⟫ / ‖z‖ ^ 2, ?_⟩
-    set w : V3 := ξ - (⟪z, ξ⟫ / ‖z‖ ^ 2) • z with hw
-    have hwn : ‖w‖ ^ 2 = 0 := by
-      rw [hw, norm_sub_sq_real, norm_smul, Real.norm_eq_abs, real_inner_smul_right,
-        real_inner_comm ξ z, mul_pow, sq_abs]
-      have hne : ‖z‖ ^ 2 ≠ 0 := by positivity
-      field_simp
-      rw [real_inner_comm ξ z] at *
-      linarith
-    have hw0 : w = 0 := norm_eq_zero.1 (sq_eq_zero_iff.1 hwn)
-    exact sub_eq_zero.1 hw0
-  · rintro ⟨c, rfl⟩
-    rw [real_inner_smul_right, norm_smul, Real.norm_eq_abs, real_inner_self_eq_norm_sq,
-      mul_pow, sq_abs]
-    ring
+  have hsq : ‖z‖ ^ 2 * ‖ξ‖ ^ 2 - ⟪z, ξ⟫ ^ 2 = 0 ↔ ‖⟪z, ξ⟫‖ = ‖z‖ * ‖ξ‖ := by
+    rw [sub_eq_zero, ← mul_pow, ← sq_abs ⟪z, ξ⟫,
+      sq_eq_sq₀ (mul_nonneg (norm_nonneg z) (norm_nonneg ξ)) (abs_nonneg _),
+      ← Real.norm_eq_abs, eq_comm]
+  have ht : ‖⟪z, ξ⟫‖ = ‖z‖ * ‖ξ‖ ↔ z = 0 ∨ ∃ c : ℝ, ξ = c • z :=
+    (norm_inner_eq_norm_tfae ℝ z ξ).out 1 3
+  rw [hsq, ht, or_iff_right hz]
 
 theorem landauQuadForm_eq_zero_iff {γ : ℝ} {z : V3} (hz : z ≠ 0) (ξ : V3) :
     landauQuadForm γ z ξ = 0 ↔ ∃ c : ℝ, ξ = c • z := by
@@ -432,7 +420,7 @@ theorem sum_partial_landauMatrix {γ : ℝ} {z : V3} (hz : z ≠ 0) (i : Fin 3) 
       landauDrift γ z i := by
   simp_rw [partial_landauMatrix hz]
   change _ = (-2 * ‖z‖ ^ γ) * z i
-  simp only [norm_sq_eq_sum, Fin.sum_univ_three]
+  simp only [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
   fin_cases i <;> simp <;> ring
 
 /-- Exact Fréchet derivative of the `i`-th coordinate of the drift `b(z) = -2 ‖z‖^γ z` at `z ≠ 0`. -/
@@ -463,7 +451,7 @@ theorem sum_partial_landauDrift {γ : ℝ} {z : V3} (hz : z ≠ 0) :
   have hzn : 0 < ‖z‖ := norm_pos_iff.2 hz
   simp_rw [partial_landauDrift hz]
   have hsq : ∑ i : Fin 3, z i * z i = ‖z‖ ^ 2 := by
-    rw [norm_sq_eq_sum]
+    rw [EuclideanSpace.real_norm_sq_eq]
     refine Finset.sum_congr rfl fun i _ => (sq (z i)).symm
   simp only [↓reduceIte, mul_one, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]

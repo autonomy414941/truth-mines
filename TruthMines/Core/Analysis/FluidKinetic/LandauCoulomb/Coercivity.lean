@@ -743,7 +743,7 @@ theorem exists_orthonormal_triple {e0 : V3} (he0 : ‖e0‖ = 1) :
     rw [he0, he1, h01] at h
     have heq : ‖e2‖ ^ 2 = crossComp e0 e1 0 1 ^ 2 + crossComp e0 e1 0 2 ^ 2 +
         crossComp e0 e1 1 2 ^ 2 := by
-      simp only [e2, crossProduct, crossComp, norm_sq_eq_sum, Fin.sum_univ_three]
+      simp only [e2, crossProduct, crossComp, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
       change (e0 1 * e1 2 - e0 2 * e1 1) ^ 2 + (e0 2 * e1 0 - e0 0 * e1 2) ^ 2 +
         (e0 0 * e1 1 - e0 1 * e1 0) ^ 2 = _
       ring
@@ -791,7 +791,7 @@ def tripleIsometry (e0 e1 e2 : V3)
           rw [Fin.sum_univ_three] at hp
           simp only [b, OrthonormalBasis.coe_of_orthogonal_eq_bot_mk, Matrix.cons_val_zero,
             Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hp
-          rw [norm_sq_eq_sum, Fin.sum_univ_three]
+          rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
           change ⟪x, e0⟫ ^ 2 + ⟪x, e1⟫ ^ 2 + ⟪x, e2⟫ ^ 2 = ‖x‖ ^ 2
           rw [real_inner_comm x e0, real_inner_comm x e1, real_inner_comm x e2] at hp
           linarith
@@ -1123,7 +1123,7 @@ theorem dv_matrix_coercivity_anisotropic_lintegral (γ : ℝ) {f : V3 → ℝ} (
             ‖(WithLp.toLp 2 (crossProduct a.ofLp b.ofLp) : V3)‖ ^ 2 =
               ‖a‖ ^ 2 * ‖b‖ ^ 2 - ⟪a, b⟫ ^ 2 := by
           intro a b
-          rw [norm_sq_mul_sub_inner_sq_eq_sum_lt, norm_sq_eq_sum, Fin.sum_univ_three]
+          rw [norm_sq_mul_sub_inner_sq_eq_sum_lt, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
           simp only [crossProduct, crossComp]
           change (a 1 * b 2 - a 2 * b 1) ^ 2 + (a 2 * b 0 - a 0 * b 2) ^ 2 +
             (a 0 * b 1 - a 1 * b 0) ^ 2 = _

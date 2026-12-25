@@ -182,21 +182,6 @@ theorem landauWeakPairing_eq_neg_integral_flux {γ : ℝ} {f φ : V3 → ℝ}
 
 /-! ### Exact conservation laws -/
 
-theorem gradient_inner_val (b v : V3) : gradient (fun w : V3 => ⟪b, w⟫) v = b := by
-  have h : HasGradientAt (fun w : V3 => ⟪b, w⟫) b v := by
-    rw [hasGradientAt_iff_hasFDerivAt]
-    exact (innerSL ℝ b).hasFDerivAt
-  exact h.gradient
-
-theorem gradient_norm_sq_val (v : V3) : gradient (fun w : V3 => ‖w‖ ^ 2) v = (2 : ℝ) • v := by
-  have h : HasGradientAt (fun w : V3 => ‖w‖ ^ 2) ((2 : ℝ) • v) v := by
-    rw [hasGradientAt_iff_hasFDerivAt]
-    have hd := (hasStrictFDerivAt_norm_sq v).hasFDerivAt
-    convert hd using 1
-    ext x
-    simp [InnerProductSpace.toDual_apply_apply]
-  exact h.gradient
-
 theorem gradient_collisionInvariant (a : ℝ) (b : V3) (c : ℝ) (v : V3) :
     gradient (fun w : V3 => a + ⟪b, w⟫ + c * ‖w‖ ^ 2) v = b + (2 * c) • v := by
   have h1 : HasGradientAt (fun _ : V3 => a) 0 v := hasGradientAt_const v a

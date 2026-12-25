@@ -57,7 +57,7 @@ private lemma measurePreserving_sub_right_V3 (w : V3) :
 private lemma norm_single_V3 (k : Fin 3) :
     ‖(EuclideanSpace.single k (1 : ℝ) : V3)‖ = 1 := by
   have hsq : ‖(EuclideanSpace.single k (1 : ℝ) : V3)‖ ^ 2 = 1 := by
-    rw [norm_sq_eq_sum]
+    rw [EuclideanSpace.real_norm_sq_eq]
     fin_cases k <;> simp [PiLp.single_apply]
   nlinarith [norm_nonneg (EuclideanSpace.single k (1 : ℝ) : V3)]
 
@@ -202,7 +202,7 @@ theorem stdGaussian_pos (v : V3) : 0 < stdGaussian v :=
 theorem stdGaussian_contDiff : ContDiff ℝ 1 stdGaussian := by
   unfold stdGaussian maxwellian
   have heq : ∀ v : V3, ‖v - 0‖ ^ 2 = ∑ i : Fin 3, v i ^ 2 := fun v => by
-    rw [sub_zero, norm_sq_eq_sum]
+    rw [sub_zero, EuclideanSpace.real_norm_sq_eq]
   simp_rw [heq]
   have hsum : ContDiff ℝ 1 (fun v : V3 => ∑ i : Fin 3, v i ^ 2) :=
     ContDiff.sum fun i _ => ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff).pow 2
@@ -363,7 +363,7 @@ theorem anisoGaussian_le_exp (v : V3) :
     anisoGaussian v ≤ Real.exp (-(2⁻¹ : ℝ) * ‖v‖ ^ 2) := by
   unfold anisoGaussian
   apply Real.exp_le_exp.2
-  rw [norm_sq_eq_sum, Fin.sum_univ_three]
+  rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
   nlinarith [sq_nonneg (v 2)]
 
 theorem gradient_log_anisoGaussian (v : V3) :
@@ -393,7 +393,7 @@ theorem norm_gradient_log_anisoGaussian_le (v : V3) :
     ‖gradient (fun w : V3 => Real.log (anisoGaussian w)) v‖ ≤ 2 * (1 + ‖v‖) := by
   rw [gradient_log_anisoGaussian]
   have hsq : ‖(WithLp.toLp 2 ![-v 0, -v 1, -2 * v 2] : V3)‖ ^ 2 ≤ (2 * ‖v‖) ^ 2 := by
-    rw [mul_pow, norm_sq_eq_sum, norm_sq_eq_sum, Fin.sum_univ_three, Fin.sum_univ_three]
+    rw [mul_pow, EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, Fin.sum_univ_three]
     change (-v 0) ^ 2 + (-v 1) ^ 2 + (-2 * v 2) ^ 2 ≤ 2 ^ 2 * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2)
     nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
   nlinarith [norm_nonneg (WithLp.toLp 2 ![-v 0, -v 1, -2 * v 2] : V3), norm_nonneg v]
@@ -437,7 +437,7 @@ theorem anisoGaussian_entropy_integrable :
     rw [Real.log_exp, abs_div, abs_neg, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2),
       abs_of_nonneg (by positivity : 0 ≤ v 0 ^ 2 + v 1 ^ 2 + 2 * v 2 ^ 2)]
     have hv2 : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
-      rw [norm_sq_eq_sum, Fin.sum_univ_three]
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
     nlinarith [hv2, sq_nonneg (v 0), sq_nonneg (v 1), norm_nonneg v]
   calc anisoGaussian v * |Real.log (anisoGaussian v)|
       ≤ Real.exp (-(2⁻¹ : ℝ) * ‖v‖ ^ 2) * (1 + ‖v‖) ^ 2 :=
@@ -620,7 +620,7 @@ theorem relativeFisherInfo_anisoGaussian_pos : 0 < relativeFisherInfo anisoGauss
     unfold localMaxwellian maxwellian
     have heq' : ∀ v : V3, ‖v - meanVelocity anisoGaussian‖ ^ 2 =
         ∑ i : Fin 3, (v i - meanVelocity anisoGaussian i) ^ 2 := fun v => by
-      simp [norm_sq_eq_sum]
+      simp [EuclideanSpace.real_norm_sq_eq]
     simp_rw [heq']
     have hsum : ContDiff ℝ 1
         (fun v : V3 => ∑ i : Fin 3, (v i - meanVelocity anisoGaussian i) ^ 2) :=

@@ -107,7 +107,7 @@ theorem contDiff_one_add_norm_sq_rpow (α : ℝ) :
   have hbase : ContDiff ℝ 1 (fun w : V3 => 1 + ‖w‖ ^ 2) :=
     contDiff_const.add (by
       have heq : (fun w : V3 => ‖w‖ ^ 2) = fun w : V3 => ∑ i : Fin 3, (w i) ^ 2 := by
-        ext w; exact norm_sq_eq_sum w
+        ext w; exact EuclideanSpace.real_norm_sq_eq w
       rw [heq]
       exact ContDiff.sum fun i _ => ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff).pow 2)
   exact hbase.rpow_const_of_ne (fun w => by positivity)
@@ -722,7 +722,7 @@ theorem dv_fisher_coercivity_soft_coulomb {γ : ℝ} (hγ_lo : -3 ≤ γ) (hγ_h
       ω v * f' v * g' v 0 ^ 2 + ω v * f' v * g' v 1 ^ 2 + ω v * f' v * g' v 2 ^ 2 =
         ω v * (‖gradient f' v‖ ^ 2 / f' v) := fun v => by
     have hsum : g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2 = ‖g' v‖ ^ 2 := by
-      rw [norm_sq_eq_sum, Fin.sum_univ_three]
+      rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
     rw [show ω v * f' v * g' v 0 ^ 2 + ω v * f' v * g' v 1 ^ 2 + ω v * f' v * g' v 2 ^ 2 =
         ω v * (f' v * (g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2)) by ring, hsum,
       ← norm_sq_gradient_div_eq_mul_log (hf'_c1.differentiable one_ne_zero v) (hf'_pos v)]
@@ -2268,7 +2268,7 @@ theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
         simpa [sq] using integrable_centered_prod (fun w => (hf'_pos w).le) hf'_int hE' u k k
       have hfun : (fun w : V3 => f' w * ‖w - u‖ ^ 2) = fun w : V3 =>
           (w 0 - u 0) ^ 2 * f' w + (w 1 - u 1) ^ 2 * f' w + (w 2 - u 2) ^ 2 * f' w := by
-        ext w; rw [norm_sq_eq_sum, Fin.sum_univ_three]; simp only [PiLp.sub_apply]; ring
+        ext w; rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]; simp only [PiLp.sub_apply]; ring
       rw [hfun,
         integral_add (f := fun w : V3 => (w 0 - u 0) ^ 2 * f' w + (w 1 - u 1) ^ 2 * f' w)
           (g := fun w : V3 => (w 2 - u 2) ^ 2 * f' w) ((hi_sq 0).add (hi_sq 1)) (hi_sq 2),
@@ -2372,7 +2372,7 @@ theorem dv_maxwell_fisher_coercivity {f : V3 → ℝ}
       f' v * g' v 0 ^ 2 + f' v * g' v 1 ^ 2 + f' v * g' v 2 ^ 2 = ‖gradient f' v‖ ^ 2 / f' v :=
     fun v => by
       have hsum : g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2 = ‖g' v‖ ^ 2 := by
-        rw [norm_sq_eq_sum, Fin.sum_univ_three]
+        rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
       rw [show f' v * g' v 0 ^ 2 + f' v * g' v 1 ^ 2 + f' v * g' v 2 ^ 2 =
           f' v * (g' v 0 ^ 2 + g' v 1 ^ 2 + g' v 2 ^ 2) by ring, hsum,
         ← norm_sq_gradient_div_eq_mul_log (hf'_c1.differentiable one_ne_zero v) (hf'_pos v)]

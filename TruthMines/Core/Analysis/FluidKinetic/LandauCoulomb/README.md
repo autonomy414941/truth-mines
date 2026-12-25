@@ -2,7 +2,8 @@
 
 Machine-checked foundations for the 3D spatially homogeneous Landau–Coulomb collision operator
 across the full physical potential range `γ ∈ [-3, 1]` (including true Coulomb interactions
-`γ = -3`, very soft potentials `γ ∈ (-3, -2)`, moderately soft potentials `γ ∈ [-2, 0)`,
+`γ = -3`, very soft potentials `γ ∈ (-3, -2)` — note Desvillettes, arXiv:1408.6025, uses `(-4, -2)`
+with Coulomb inside — moderately soft potentials `γ ∈ [-2, 0)`,
 Maxwell molecules `γ = 0`, and hard potentials `γ ∈ (0, 1]`), building on
 `FluidKinetic/Maxwellian.lean`, `FluidKinetic/HydrodynamicFields.lean`, and
 `Analysis/CompactTests.lean`.
