@@ -10,6 +10,7 @@ The first Chern action of the tensor line is the sum on every dimension,
 by restriction to integral supports and its actual divisor class. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 open ProjectiveSpace
 open TensorChangeBase
@@ -78,7 +79,7 @@ theorem chowNewton_line_all {L : X.Modules} (h : HasLocalFrames L 1) (i : ℕ) :
   | succ i => exact chowNewton_line s L h i
 
 theorem chowNewton_line_tensor (E F : X.Modules) (he : HasLocalFrames E 1) (hf : HasLocalFrames F 1) (i : ℕ) :
-    chowNewton s (actual E F) (1*1) (he.tensor hf) i =
+    chowNewton s (sheafTensor X.sheaf E F) (1*1) (he.tensor hf) i =
       newtonProduct (chowNewton s E 1 he) (chowNewton s F 1 hf) i := by
   have := noetherianOverField s
   let e := (hasLocalFrames_one E).mp he
@@ -90,7 +91,7 @@ theorem chowNewton_line_tensor (E F : X.Modules) (he : HasLocalFrames E 1) (hf :
     intro z
     funext k
     exact DFunLike.congr_fun (ChowPush.separatedChowCap_comm s k g e) (z ((k+1)+1))
-  change chowNewton s (actual E F) 1 _ i = _
+  change chowNewton s (sheafTensor X.sheaf E F) 1 _ i = _
   rw [chowNewton_line_all]
   let t : AddMonoid.End (fieldChowFamily s) := Graded.cap s (isRankOneSchemeModule_tensor e g)
   have ht : t = a+b := capFamily_tensor s e g

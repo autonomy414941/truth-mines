@@ -8,6 +8,7 @@ Both filtrations consist of actual locally split short exact sequences of
 sheaves; the sheaves are not assumed isomorphic to sums of their lines. -/
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization
 open TensorChangeBase ProjectiveSpace
 universe u
@@ -48,12 +49,12 @@ private theorem extensionAdd (S : ShortComplex X.Modules) (hs : S.ShortExact) {a
   exact chowNewton_shortExact s S hs _ _ h₁ h₂ h₃ i
 
 def NewtonTensorLaw {a b : ℕ} {A B : X.Modules} (ha : HasLocalFrames A a) (hb : HasLocalFrames B b) : Prop :=
-  ∀ i, chowNewton s (actual A B) (a*b) (ha.tensor hb) i =
+  ∀ i, chowNewton s (sheafTensor X.sheaf A B) (a*b) (ha.tensor hb) i =
     newtonProduct (chowNewton s A a ha) (chowNewton s B b hb) i
 
 private theorem law_zero_left {E F : X.Modules} (he : HasLocalFrames E 0) {n : ℕ} (hf : HasLocalFrames F n) :
     NewtonTensorLaw s he hf := by
-  have h0 : HasLocalFrames (actual E F) 0 := by simpa using he.tensor hf
+  have h0 : HasLocalFrames (sheafTensor X.sheaf E F) 0 := by simpa using he.tensor hf
   unfold NewtonTensorLaw
   rw [chowNewton_rank_congr s (Nat.zero_mul n) (he.tensor hf) h0]
   intro i
@@ -61,7 +62,7 @@ private theorem law_zero_left {E F : X.Modules} (he : HasLocalFrames E 0) {n : �
 
 private theorem law_zero_right {E F : X.Modules} {n : ℕ} (he : HasLocalFrames E n) (hf : HasLocalFrames F 0) :
     NewtonTensorLaw s he hf := by
-  have h0 : HasLocalFrames (actual E F) 0 := by simpa using he.tensor hf
+  have h0 : HasLocalFrames (sheafTensor X.sheaf E F) 0 := by simpa using he.tensor hf
   unfold NewtonTensorLaw
   rw [chowNewton_rank_congr s (Nat.mul_zero n) (he.tensor hf) h0]
   intro i

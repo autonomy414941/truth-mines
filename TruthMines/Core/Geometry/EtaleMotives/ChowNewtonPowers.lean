@@ -16,6 +16,9 @@ namespace TruthMines.Core.Geometry.EtaleMotives.ChowNewton
 universe u
 variable {R : Type u} [CommRing R]
 
+/-- Signed Newton numerators use this logarithmic derivative for series with
+constant coefficient one. Without normalization this is only the expression
+using the recursively defined candidate inverse at the unit one. -/
 def logarithmic (f : PowerSeries R) : PowerSeries R :=
   PowerSeries.derivative f * f.invOfUnit 1
 
@@ -40,7 +43,7 @@ theorem logarithmic_mul (f g : PowerSeries R) (hf : PowerSeries.constantCoeff f 
     _ = (PowerSeries.derivative f*x)*(g*y)+(PowerSeries.derivative g*y)*(f*x) := by ring
     _ = _ := by rw [hx,hy,mul_one,mul_one]
 
-/-- Index n represents the Newton power of order n+1. -/
+/-- For constant term one, index n gives the Newton sum of order n+1. -/
 def positive (f : PowerSeries R) (n : ℕ) : R :=
   (-1)^n * PowerSeries.coeff n (logarithmic f)
 

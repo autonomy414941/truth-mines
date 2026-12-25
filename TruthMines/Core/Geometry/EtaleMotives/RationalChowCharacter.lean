@@ -10,6 +10,7 @@ tensor formula into the ordinary Cauchy product. The source of this character
 is the actual locally free sheaf; no formal decomposition is supplied as data. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 open ProjectiveSpace TensorChangeBase
 universe u
@@ -56,14 +57,14 @@ theorem totalChowCharacter_shortExact (S : ShortComplex X.Modules) (hs : S.Short
   simpa only [map_add,totalChowCharacter_coeff] using chowCharacterComponent_shortExact s S hs k b hk he hf i
 
 theorem totalChowCharacter_tensor (E F : X.Modules) {r n : ℕ} (he : HasLocalFrames E r) (hf : HasLocalFrames F n) :
-    totalChowCharacter s (actual E F) (r*n) (he.tensor hf) =
+    totalChowCharacter s (sheafTensor X.sheaf E F) (r*n) (he.tensor hf) =
       totalChowCharacter s E r he * totalChowCharacter s F n hf := by
   let V := rationalEnd (fieldChowFamily s)
   apply PowerSeries.ext
   intro i
   rw [PowerSeries.coeff_mul]
   simp only [totalChowCharacter_coeff,chowCharacterComponent]
-  change (i.factorial : ℚ)⁻¹ • V (chowNewton s (actual E F) (r*n) (he.tensor hf) i) = _
+  change (i.factorial : ℚ)⁻¹ • V (chowNewton s (sheafTensor X.sheaf E F) (r*n) (he.tensor hf) i) = _
   rw [chowNewton_tensor,newtonProduct,map_sum,Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro x hx
@@ -74,6 +75,34 @@ theorem totalChowCharacter_tensor (E F : X.Modules) {r n : ℕ} (he : HasLocalFr
   change (i.factorial : ℚ)⁻¹ • (i.choose x.1 • (f*g)) =
     ((x.1.factorial : ℚ)⁻¹ • f) * ((x.2.factorial : ℚ)⁻¹ • g)
   rw [smul_mul_assoc,mul_smul_comm,smul_smul,← Nat.cast_smul_eq_nsmul ℚ,smul_smul,← e,factorial_weight]
+
+private theorem newton_mem (E : X.Modules) (r : ℕ) (h : HasLocalFrames E r) (i : ℕ) :
+    chowNewton s E r h i ∈ chernOperatorSubring s := by
+  cases i with
+  | zero => exact (chernOperatorSubring s).nsmul_mem (Subring.one_mem _) _
+  | succ n => exact (ChowNewton.positive (chernInSubring s E r h) n).property
+
+theorem chowNewton_comm (E F : X.Modules) {r n : ℕ} (he : HasLocalFrames E r) (hf : HasLocalFrames F n)
+    (i j : ℕ) : Commute (chowNewton s E r he i) (chowNewton s F n hf j) := by
+  let a : chernOperatorSubring s := ⟨_,newton_mem s E r he i⟩
+  let b : chernOperatorSubring s := ⟨_,newton_mem s F n hf j⟩
+  exact congrArg Subtype.val (mul_comm a b)
+
+theorem totalChowCharacter_comm (E F : X.Modules) {r n : ℕ} (he : HasLocalFrames E r) (hf : HasLocalFrames F n) :
+    Commute (totalChowCharacter s E r he) (totalChowCharacter s F n hf) := by
+  let V := rationalEnd (fieldChowFamily s)
+  apply PowerSeries.ext
+  intro i
+  rw [PowerSeries.coeff_mul,PowerSeries.coeff_mul]
+  let g (j : ℕ×ℕ) := chowCharacterComponent s F n hf j.1 * chowCharacterComponent s E r he j.2
+  simp only [totalChowCharacter_coeff]
+  refine Eq.trans ?_ (Finset.Nat.sum_antidiagonal_swap (n:=i) (f:=g))
+  apply Finset.sum_congr rfl
+  intro j _
+  change ((j.1.factorial:ℚ)⁻¹ • V (chowNewton s E r he j.1)) * ((j.2.factorial:ℚ)⁻¹ • V (chowNewton s F n hf j.2)) =
+    ((j.2.factorial:ℚ)⁻¹ • V (chowNewton s F n hf j.2)) * ((j.1.factorial:ℚ)⁻¹ • V (chowNewton s E r he j.1))
+  rw [smul_mul_assoc,mul_smul_comm,smul_smul,smul_mul_assoc,mul_smul_comm,smul_smul,
+    ((chowNewton_comm s E F he hf j.1 j.2).map V).eq,mul_comm (j.1.factorial:ℚ)⁻¹]
 
 theorem chowCharacterComponent_zero (E : X.Modules) (r : ℕ) (he : HasLocalFrames E r) :
     chowCharacterComponent s E r he 0 = r • 1 := by

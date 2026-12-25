@@ -19,6 +19,8 @@ variable {K : Type u} [Field K] {X Y : Scheme.{u}}
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
+local notation "QCH(" s ")" => (@ChowPush.RationalChowGroup _ (noetherianOverField s) (CycleDimensionFunction.ofField s))
+
 private theorem normalize_square {A B C D : Type*}
     [AddCommGroup A] [AddCommGroup B] [AddCommGroup C] [AddCommGroup D]
     (u : A →+ B) (v : C →+ D) (a : A →+ C) (b : B →+ D)
@@ -31,12 +33,12 @@ private theorem normalize_square {A B C D : Type*}
   | add _ _ ha hb => simp only [map_add,ha,hb]
 
 /-- The projection formula for the rational character, at each ordinary dimension. -/
-theorem chowCharacterAt_proper [IsProper f] (i : ℕ) (p : ℤ) (x : rationalChow t p) :
+theorem chowCharacterAt_proper [IsProper f] (i : ℕ) (p : ℤ) (x : QCH(t) p) :
     letI := noetherianOverField s
     letI := noetherianOverField t
-    (ChowPush.properChowPushOver f s t e (p-i)).toIntLinearMap.baseChange ℚ
+    ChowPush.ratMap (ChowPush.properChowPushOver f s t e (p-i))
       (chowCharacterAt t ((Scheme.Modules.pullback f).obj E) r (h.pullback f) i p x) =
-      chowCharacterAt s E r h i p ((ChowPush.properChowPushOver f s t e p).toIntLinearMap.baseChange ℚ x) := by
+      chowCharacterAt s E r h i p (ChowPush.ratMap (ChowPush.properChowPushOver f s t e p) x) := by
   have := noetherianOverField s
   have := noetherianOverField t
   apply normalize_square
@@ -62,13 +64,13 @@ private theorem gradedPull_eval [LocallyOfFiniteType f] [QuasiCompact f] [Flat f
 /-- A flat map of pure relative dimension v raises the input and output
 dimensions by v. No pullback on Chow is asserted for arbitrary morphisms. -/
 theorem chowCharacterAt_flat [LocallyOfFiniteType f] [QuasiCompact f] [Flat f]
-    {v : ℕ} (hv : FibersOfPureDimension f v) (i : ℕ) (p q : ℤ) (eq : q=p+v) (x : rationalChow s p) :
+    {v : ℕ} (hv : FibersOfPureDimension f v) (i : ℕ) (p q : ℤ) (eq : q=p+v) (x : QCH(s) p) :
     letI := noetherianOverField s
     letI := noetherianOverField t
-    (fieldFlatChowPull f s t e hv (p-i) (q-i) (by omega)).toIntLinearMap.baseChange ℚ
+    ChowPush.ratMap (fieldFlatChowPull f s t e hv (p-i) (q-i) (by omega))
       (chowCharacterAt s E r h i p x) =
     chowCharacterAt t ((Scheme.Modules.pullback f).obj E) r (h.pullback f) i q
-      ((fieldFlatChowPull f s t e hv p q eq).toIntLinearMap.baseChange ℚ x) := by
+      (ChowPush.ratMap (fieldFlatChowPull f s t e hv p q eq) x) := by
   have := noetherianOverField s
   have := noetherianOverField t
   apply normalize_square

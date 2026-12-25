@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.RationalChowCharacter
+public import TruthMines.Core.Geometry.EtaleMotives.RationalChowQuotient
 
 /-! # The Chern character on ordinary rational Chow groups in each dimension
 
@@ -9,6 +10,7 @@ Evaluation and inclusion of one degree are scalar-extended separately; no
 identification of a tensor product with an infinite product is needed. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 open ProjectiveSpace TensorChangeBase
 universe u
@@ -17,18 +19,18 @@ variable {K : Type u} [Field K] {X : Scheme.{u}} (s : X ⟶ Spec (.of K))
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-abbrev rationalChow (p : ℤ) := TensorProduct ℤ ℚ (fieldChow s p)
+local notation "QCH(" s ")" => (@ChowPush.RationalChowGroup _ (noetherianOverField s) (CycleDimensionFunction.ofField s))
 
-def rationalChowEval (p : ℤ) : TensorProduct ℤ ℚ (fieldChowFamily s) →ₗ[ℚ] rationalChow s p :=
+def rationalChowEval (p : ℤ) : TensorProduct ℤ ℚ (fieldChowFamily s) →ₗ[ℚ] QCH(s) p :=
   let u : fieldChowFamily s →+ fieldChow s p := Pi.evalAddMonoidHom _ p
-  u.toIntLinearMap.baseChange ℚ
+  ChowPush.ratMap u
 
-def rationalChowSingle (p : ℤ) : rationalChow s p →ₗ[ℚ] TensorProduct ℤ ℚ (fieldChowFamily s) :=
+def rationalChowSingle (p : ℤ) : QCH(s) p →ₗ[ℚ] TensorProduct ℤ ℚ (fieldChowFamily s) :=
   letI := noetherianOverField s
-  (Graded.single s p).toIntLinearMap.baseChange ℚ
+  ChowPush.ratMap (Graded.single s p)
 
 omit [IsSeparated s] in
-theorem rationalChowEval_single (p : ℤ) (a : rationalChow s p) :
+theorem rationalChowEval_single (p : ℤ) (a : QCH(s) p) :
     rationalChowEval s p (rationalChowSingle s p a) = a := by
   have := noetherianOverField s
   induction a using TensorProduct.inductionOn with
@@ -52,8 +54,27 @@ theorem chowCharacterAt_evaluate (E : X.Modules) (r : ℕ) (h : HasLocalFrames E
 omit [IsSeparated s] in
 private theorem transport_eval (v : TensorProduct ℤ ℚ (fieldChowFamily s))
     {a b : ℤ} (w : a=b) :
-    cast (congrArg (rationalChow s) w) (rationalChowEval s a v) = rationalChowEval s b v := by
+    cast (congrArg (QCH(s)) w) (rationalChowEval s a v) = rationalChowEval s b v := by
   subst b; rfl
+
+theorem chowCharacterAt_zero (E : X.Modules) (r : ℕ) (h : HasLocalFrames E r) (p : ℤ) (x : QCH(s) p) :
+    cast (congrArg (QCH(s)) (show p-((0:ℕ):ℤ)=p by simp)) (chowCharacterAt s E r h 0 p x) = r • x := by
+  let z := rationalChowSingle s p x
+  have hz : rationalChowEval s p z = x := rationalChowEval_single s p x
+  rw [← hz,chowCharacterAt_evaluate,transport_eval s _ (show p-((0:ℕ):ℤ)=p by simp),chowCharacterComponent_zero]
+  change rationalChowEval s p (r • z) = _
+  exact map_nsmul _ _ _
+
+theorem chowCharacterAt_line {L : X.Modules} (h : HasLocalFrames L 1) (i : ℕ) (p : ℤ) (x : QCH(s) p) :
+    letI := noetherianOverField s
+    let c : AddMonoid.End (fieldChowFamily s) := Graded.cap s ((hasLocalFrames_one L).mp h)
+    let v : Module.End ℚ (TensorProduct ℤ ℚ (fieldChowFamily s)) := ChowPush.ratMap c
+    chowCharacterAt s L 1 h i p x = (i.factorial : ℚ)⁻¹ •
+      rationalChowEval s (p-i) ((v^i) (rationalChowSingle s p x)) := by
+  have := noetherianOverField s
+  dsimp only
+  conv_lhs => rw [← rationalChowEval_single s p x,chowCharacterAt_evaluate,chowCharacterComponent_line]
+  simpa only [LinearMap.smul_apply] using (rationalChowEval s (p-i)).map_smul ((i.factorial : ℚ)⁻¹) _
 
 theorem chowCharacterAt_shortExact (S : ShortComplex X.Modules) (hs : S.ShortExact) (k b : ℕ)
     (hk : HasLocalFrames S.X₁ k) (he : HasLocalFrames S.X₂ (b+k)) (hf : HasLocalFrames S.X₃ b)
@@ -67,10 +88,10 @@ theorem chowCharacterAt_shortExact (S : ShortComplex X.Modules) (hs : S.ShortExa
 /-- The degree-i tensor formula for the Chern character in its ordinary
 homogeneous Chow group; no smoothness or flag on the base is assumed. -/
 theorem chowCharacterAt_tensor (E F : X.Modules) {r n : ℕ} (he : HasLocalFrames E r) (hf : HasLocalFrames F n)
-    (i : ℕ) (p : ℤ) (a : rationalChow s p) :
-    chowCharacterAt s (actual E F) (r*n) (he.tensor hf) i p a =
+    (i : ℕ) (p : ℤ) (a : QCH(s) p) :
+    chowCharacterAt s (sheafTensor X.sheaf E F) (r*n) (he.tensor hf) i p a =
       ∑ b ∈ (Finset.antidiagonal i).attach,
-        cast (congrArg (rationalChow s)
+        cast (congrArg (QCH(s))
           (show (p-(b.val.2:ℤ))-(b.val.1:ℤ)=p-(i:ℤ) by
             have := Finset.mem_antidiagonal.mp b.property; omega))
           (chowCharacterAt s E r he b.val.1 (p-(b.val.2:ℤ))
@@ -82,7 +103,7 @@ theorem chowCharacterAt_tensor (E F : X.Modules) {r n : ℕ} (he : HasLocalFrame
   have h := congrArg (PowerSeries.coeff i) (totalChowCharacter_tensor s E F he hf)
   rw [PowerSeries.coeff_mul] at h
   simp only [totalChowCharacter_coeff] at h
-  change chowCharacterComponent s (actual E F) (r*n) (he.tensor hf) i = ∑ b ∈ D,op b at h
+  change chowCharacterComponent s (sheafTensor X.sheaf E F) (r*n) (he.tensor hf) i = ∑ b ∈ D,op b at h
   rw [← hv,chowCharacterAt_evaluate,h,LinearMap.sum_apply,map_sum]
   rw [← Finset.sum_attach D (fun b ↦ rationalChowEval s (p-i) (op b v))]
   apply Finset.sum_congr rfl

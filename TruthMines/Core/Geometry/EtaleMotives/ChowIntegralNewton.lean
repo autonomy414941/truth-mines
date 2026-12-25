@@ -27,7 +27,7 @@ theorem chernOperator_commutes : IsMulCommutative (chernOperatorSubring s) := by
   rintro _ ⟨E,r,he,i,rfl⟩ _ ⟨F,n,hf,j,rfl⟩ _
   exact AddMonoidHom.ext (chowChernFamily_comm s E F r n he hf i j)
 
-noncomputable instance chernOperatorCommRing : CommRing (chernOperatorSubring s) :=
+scoped instance chernOperatorCommRing : CommRing (chernOperatorSubring s) :=
   { (inferInstance : Ring (chernOperatorSubring s)) with
     mul_comm := fun a b ↦ @mul_comm' _ _ (chernOperator_commutes s) a b }
 

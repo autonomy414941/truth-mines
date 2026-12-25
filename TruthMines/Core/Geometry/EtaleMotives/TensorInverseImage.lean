@@ -19,19 +19,14 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (E F : Y.Modules)
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-abbrev actual {Y : Scheme.{u}} (A B : Y.Modules) : Y.Modules := sheafTensor Y.sheaf A B
-
-/-- The sheafification map on an open, prior to choosing any frames. -/
-abbrev sectionUnit {T : Scheme.{u}} (A B : T.Modules) (U : T.Opens) :
-    TensorProduct Γ(T,U) Γ(A,U) Γ(B,U) →ₗ[Γ(T,U)] Γ(actual A B,U) :=
-  (((moduleSheafifyAdj T.sheaf).unit.app (sectionTensor T.sheaf A B)).app (op U)).hom
 
 def pureSection {T : Scheme.{u}} (A B : T.Modules) (U : T.Opens) (a : Γ(A,U)) (b : Γ(B,U)) :
-    Γ(actual A B,U) := sectionUnit A B U (a ⊗ₜ[Γ(T,U)] b)
+    Γ(sheafTensor T.sheaf A B,U) :=
+  ((moduleSheafifyAdj T.sheaf).unit.app (sectionTensor T.sheaf A B)).app (op U) (a ⊗ₜ[Γ(T,U)] b)
 
 theorem restrict_pure {T : Scheme.{u}} (A B : T.Modules) {U V : T.Opens} (i : V ≤ U)
     (a : Γ(A,U)) (b : Γ(B,U)) :
-    (actual A B).presheaf.map (homOfLE i).op (pureSection A B U a b) =
+    (Scheme.Modules.presheaf (X:=T) (sheafTensor T.sheaf A B)).map (homOfLE i).op (pureSection A B U a b) =
     pureSection A B V (A.presheaf.map (homOfLE i).op a) (B.presheaf.map (homOfLE i).op b) := by
   let t := (moduleSheafifyAdj T.sheaf).unit.app (sectionTensor T.sheaf A B)
   have h := (PresheafOfModules.naturality_apply t (homOfLE i).op (a ⊗ₜ[Γ(T,U)] b)).symm
@@ -39,22 +34,22 @@ theorem restrict_pure {T : Scheme.{u}} (A B : T.Modules) {U V : T.Opens} (i : V 
     (PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul (R:=T.sheaf.obj)
       (M₁:=A.val) (M₂:=B.val) (homOfLE i).op a b))
 
-abbrev pulled (E : Y.Modules) := (Scheme.Modules.pullback f).obj E
 
 def pullFull (E : Y.Modules) (U : Y.Opens) :
-    Γ(E,U) →ₛₗ[(f.app U).hom] Γ(pulled f E, f ⁻¹ᵁ U) where
+    Γ(E,U) →ₛₗ[(f.app U).hom] Γ((Scheme.Modules.pullback f).obj E, f ⁻¹ᵁ U) where
   toFun := pullModuleSection f E U
   map_add' := map_add (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app E).app U).hom
   map_smul' := pullModuleSection_smul f U
 
 def beforeSections (U : Y.Opens) :
     TensorProduct Γ(Y,U) Γ(E,U) Γ(F,U) →ₛₗ[(f.app U).hom]
-      Γ(actual (pulled f E) (pulled f F),f ⁻¹ᵁ U) :=
-  (sectionUnit (pulled f E) (pulled f F) _).comp
+      Γ(sheafTensor X.sheaf ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F),f ⁻¹ᵁ U) :=
+  ((((moduleSheafifyAdj X.sheaf).unit.app (sectionTensor X.sheaf ((Scheme.Modules.pullback f).obj E)
+    ((Scheme.Modules.pullback f).obj F))).app (op (f ⁻¹ᵁ U))).hom).comp
     (TensorProduct.map (pullFull f E U) (pullFull f F U))
 
 def beforePresheaf : sectionTensor Y.sheaf E F ⟶
-    ((Scheme.Modules.pushforward f).obj (actual (pulled f E) (pulled f F))).val where
+    ((Scheme.Modules.pushforward f).obj (sheafTensor X.sheaf ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F))).val where
   app := by
     rintro ⟨U⟩
     refine ModuleCat.homMk (AddCommGrpCat.ofHom (beforeSections f E F U).toAddMonoidHom) ?_
@@ -70,8 +65,8 @@ def beforePresheaf : sectionTensor Y.sheaf E F ⟶
     | add x y hx hy => exact (map_add _ x y).trans ((congrArg₂ (·+·) hx hy).trans (map_add _ x y).symm)
     | tmul x y =>
       change beforeSections f E F V ((sectionTensor Y.sheaf E F).map i (x ⊗ₜ[Γ(Y,U)] y)) =
-        (actual (pulled f E) (pulled f F)).presheaf.map ((Opens.map f.base).map i.unop).op
-          (pureSection (pulled f E) (pulled f F) _ (pullModuleSection f E U x) (pullModuleSection f F U y))
+        (Scheme.Modules.presheaf (X:=X) (sheafTensor X.sheaf ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F))).map ((Opens.map f.base).map i.unop).op
+          (pureSection ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F) _ (pullModuleSection f E U x) (pullModuleSection f F U y))
       have ep : (sectionTensor Y.sheaf E F).map i (x ⊗ₜ[Γ(Y,U)] y) =
           (E.presheaf.map i x) ⊗ₜ[Γ(Y,V)] (F.presheaf.map i y) :=
         PresheafOfModulesOfCommRing.Monoidal.tensorObj_map_tmul (R:=Y.sheaf.obj)
@@ -83,30 +78,30 @@ def beforePresheaf : sectionTensor Y.sheaf E F ⟶
         (pullModuleSection_restrict f i.unop.le x) (pullModuleSection_restrict f i.unop.le y)).trans
         (restrict_pure _ _ ((Opens.map f.base).monotone i.unop.le) _ _).symm
 
-def beforePullback : actual E F ⟶ (Scheme.Modules.pushforward f).obj (actual (pulled f E) (pulled f F)) :=
+def beforePullback : sheafTensor Y.sheaf E F ⟶ (Scheme.Modules.pushforward f).obj (sheafTensor X.sheaf ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F)) :=
   ((moduleSheafifyAdj Y.sheaf).homEquiv _ _).symm (beforePresheaf f E F)
 
-def comparison : pulled f (actual E F) ⟶ actual (pulled f E) (pulled f F) :=
+def comparison : (Scheme.Modules.pullback f).obj (sheafTensor Y.sheaf E F) ⟶ sheafTensor X.sheaf ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F) :=
   ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).symm (beforePullback f E F)
 
 theorem comparison_pure (U : Y.Opens) (a : Γ(E,U)) (b : Γ(F,U)) :
-    (comparison f E F).app (f ⁻¹ᵁ U) (pullModuleSection f (actual E F) U (pureSection E F U a b)) =
-    pureSection (pulled f E) (pulled f F) _ (pullModuleSection f E U a) (pullModuleSection f F U b) := by
+    (comparison f E F).app (f ⁻¹ᵁ U) (pullModuleSection f (sheafTensor Y.sheaf E F) U (pureSection E F U a b)) =
+    pureSection ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F) _ (pullModuleSection f E U a) (pullModuleSection f F U b) := by
   let J := Scheme.Modules.pullbackPushforwardAdjunction f
-  have h : J.unit.app (actual E F) ≫ (Scheme.Modules.pushforward f).map (comparison f E F) = beforePullback f E F :=
+  have h : J.unit.app (sheafTensor Y.sheaf E F) ≫ (Scheme.Modules.pushforward f).map (comparison f E F) = beforePullback f E F :=
     (J.homEquiv_unit _ _ _).symm.trans ((J.homEquiv _ _).apply_symm_apply _)
   let D := moduleSheafifyAdj Y.sheaf
   have h' : D.unit.app (sectionTensor Y.sheaf E F) ≫ _ = beforePresheaf f E F :=
     (D.homEquiv_unit _ _ (beforePullback f E F)).symm.trans ((D.homEquiv _ _).apply_symm_apply _)
-  exact (congrArg (fun z : actual E F ⟶ _ ↦ z.app U (pureSection E F U a b)) h).trans
+  exact (congrArg (fun z : (sheafTensor Y.sheaf E F : Y.Modules) ⟶ _ ↦ Scheme.Modules.Hom.app (X:=Y) z U (pureSection E F U a b)) h).trans
     (congrArg (fun z : sectionTensor Y.sheaf E F ⟶ _ ↦ z.app (op U) (a ⊗ₜ[Γ(Y,U)] b)) h')
 
 
 theorem comparison_pure_on (U : Y.Opens) (W : X.Opens) (h : W ≤ f ⁻¹ᵁ U)
     (a : Γ(E,U)) (b : Γ(F,U)) :
     (comparison f E F).app W (pullSections f U W h (pureSection E F U a b)) =
-      pureSection (pulled f E) (pulled f F) W (pullSections f U W h a) (pullSections f U W h b) := by
-  change (comparison f E F).app W ((pulled f (actual E F)).presheaf.map (homOfLE h).op _) = _
+      pureSection ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F) W (pullSections f U W h a) (pullSections f U W h b) := by
+  change (comparison f E F).app W (((Scheme.Modules.pullback f).obj (sheafTensor Y.sheaf E F)).presheaf.map (homOfLE h).op _) = _
   rw [hom_on_restricted_section,comparison_pure]
   exact restrict_pure _ _ h _ _
 
@@ -114,8 +109,8 @@ theorem comparison_on_chart {U : Y.Opens} {W : X.Opens} {m n : ℕ}
     (e : OpenVectorFrame E U m) (g : OpenVectorFrame F U n) (h : W ≤ f ⁻¹ᵁ U) :
     Function.Bijective ((comparison f E F).app W) := by
   let R := Γ(X,W)
-  let A := Γ(pulled f (actual E F),W)
-  let B := Γ(actual (pulled f E) (pulled f F),W)
+  let A := Γ((Scheme.Modules.pullback f).obj (sheafTensor Y.sheaf E F),W)
+  let B := Γ(sheafTensor X.sheaf ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F),W)
   let φ : A →ₗ[R] B :=
     { toFun := (comparison f E F).app W
       map_add' := ((comparison f E F).app W).hom.map_add
@@ -148,7 +143,7 @@ theorem comparison_on_chart {U : Y.Opens} {W : X.Opens} {m n : ℕ}
 /-- Tensoring finite locally free sheaves commutes with the actual inverse-image
 functor under arbitrary, not necessarily flat, morphisms of schemes. -/
 def comparisonIso {m n : ℕ} (he : HasLocalFrames E m) (hg : HasLocalFrames F n) :
-    pulled f (actual E F) ≅ actual (pulled f E) (pulled f F) := by
+    (Scheme.Modules.pullback f).obj (sheafTensor Y.sheaf E F) ≅ sheafTensor X.sheaf ((Scheme.Modules.pullback f).obj E) ((Scheme.Modules.pullback f).obj F) := by
   choose U hu e using he
   choose V hv g using hg
   let O (x : X) := f ⁻¹ᵁ (U (f x) ⊓ V (f x))

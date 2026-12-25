@@ -38,13 +38,11 @@ private theorem weight_mul {i j : ℕ} {v w : chernOperatorSubring s}
 private theorem weight_nat (n : ℕ) : (n : chernOperatorSubring s) ∈ weight s 0 := by
   simpa using (weight s 0).nsmul_mem (weight_one s) n
 
-set_option synthInstance.maxHeartbeats 100000 in
-private theorem weight_sign (n : ℕ) : (-1 : chernOperatorSubring s)^n ∈ weight s 0 := by
-  induction n with
-  | zero => simpa using weight_one s
-  | succ n ih =>
-    rw [pow_succ]
-    exact weight_mul s (i:=0) (j:=0) ih ((weight s 0).neg_mem (weight_one s))
+private theorem weight_sign {A : Type*} [Ring A] (W : AddSubgroup A) (h : (1:A) ∈ W) (n : ℕ) :
+    (-1:A)^n ∈ W := by
+  rcases neg_one_pow_eq_or A n with e|e
+  · rw [e]; exact h
+  · rw [e]; exact W.neg_mem h
 
 private theorem weight_chern (E : X.Modules) (r : ℕ) (h : HasLocalFrames E r) (j : ℕ) :
     PowerSeries.coeff j (chernInSubring s E r h) ∈ weight s j := by
@@ -77,7 +75,7 @@ private theorem weight_positive (f : PowerSeries (chernOperatorSubring s))
     (hf : ∀ j, PowerSeries.coeff j f ∈ weight s j) (n : ℕ) :
     ChowNewton.positive f n ∈ weight s (n+1) := by
   rw [ChowNewton.positive,ChowNewton.logarithmic,PowerSeries.coeff_mul]
-  refine (show 0+(n+1)=n+1 from Nat.zero_add _ ) ▸ weight_mul s (i:=0) (j:=n+1) (weight_sign s n) ?_
+  refine (show 0+(n+1)=n+1 from Nat.zero_add _ ) ▸ weight_mul s (i:=0) (j:=n+1) (weight_sign (weight s 0) (weight_one s) n) ?_
   apply (weight s (n+1)).sum_mem
   intro x hx
   rw [PowerSeries.coeff_derivative]

@@ -9,6 +9,7 @@ Descent along a single simultaneous geometric flag tower gives the binomial
 formula for two arbitrary bundles, without a splitting hypothesis on the base. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory
+open TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Relative
 open TensorChangeBase ProjectiveSpace
 universe u
@@ -46,7 +47,7 @@ private theorem evalNewtonProduct {A B : Type*} [AddCommGroup A] [AddCommGroup B
   rw [map_nsmul,hf,hg]
 
 theorem chowNewton_tensor (E F : X.Modules) {r n : ℕ} (he : HasLocalFrames E r) (hf : HasLocalFrames F n)
-    (i : ℕ) : chowNewton s (actual E F) (r*n) (he.tensor hf) i =
+    (i : ℕ) : chowNewton s (sheafTensor X.sheaf E F) (r*n) (he.tensor hf) i =
       newtonProduct (chowNewton s E r he) (chowNewton s F n hf) i := by
   let M : Bool → X.Modules := fun b ↦ if b then F else E
   let N : Bool → ℕ := fun b ↦ if b then n else r

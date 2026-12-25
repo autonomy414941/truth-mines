@@ -68,9 +68,9 @@ theorem tensorMap_pure {A B A' B' : X.Modules} (a : A ⟶ A') (b : B ⟶ B') (U 
 /-- The two adjunctions jointly detect maps after testing tensors of all
 pairs of sections on opens of the base. -/
 theorem pulledTensor_hom_ext (f : X ⟶ Y) (A B : Y.Modules) {T : X.Modules}
-    (g h : pulled f (actual A B) ⟶ T) (e : ∀ (U : Y.Opens) (x : Γ(A,U)) (y : Γ(B,U)),
-      g.app (f ⁻¹ᵁ U) (pullModuleSection f (actual A B) U (pureSection A B U x y)) =
-      h.app (f ⁻¹ᵁ U) (pullModuleSection f (actual A B) U (pureSection A B U x y))) : g=h := by
+    (g h : (Scheme.Modules.pullback f).obj (sheafTensor Y.sheaf A B) ⟶ T) (e : ∀ (U : Y.Opens) (x : Γ(A,U)) (y : Γ(B,U)),
+      g.app (f ⁻¹ᵁ U) (pullModuleSection f (sheafTensor Y.sheaf A B) U (pureSection A B U x y)) =
+      h.app (f ⁻¹ᵁ U) (pullModuleSection f (sheafTensor Y.sheaf A B) U (pureSection A B U x y))) : g=h := by
   apply ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv _ _).injective
   apply ((moduleSheafifyAdj Y.sheaf).homEquiv _ _).injective
   ext U : 1
@@ -88,9 +88,9 @@ theorem comparison_natural (f : X ⟶ Y) {A B A' B' : Y.Modules} (a : A ⟶ A') 
   intro U x y
   change (comparison f A' B').app (f ⁻¹ᵁ U)
     (((Scheme.Modules.pullback f).map (sheafTensorMap Y.sheaf a b)).app _
-      (pullModuleSection f (actual A B) U (pureSection A B U x y))) =
+      (pullModuleSection f (sheafTensor Y.sheaf A B) U (pureSection A B U x y))) =
     Scheme.Modules.Hom.app (X:=X) (sheafTensorMap X.sheaf ((Scheme.Modules.pullback f).map a) ((Scheme.Modules.pullback f).map b)) _
-      ((comparison f A B).app _ (pullModuleSection f (actual A B) U (pureSection A B U x y)))
+      ((comparison f A B).app _ (pullModuleSection f (sheafTensor Y.sheaf A B) U (pureSection A B U x y)))
   rw [← pullModuleSection_natural f (sheafTensorMap Y.sheaf a b),tensorMap_pure,comparison_pure,
     comparison_pure,tensorMap_pure,← pullModuleSection_natural,← pullModuleSection_natural]
 
