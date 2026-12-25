@@ -1,12 +1,12 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Arith.Place.Approx
-public import TruthMines.Core.NumberTheory.Arith.Adele.Ray
+import TruthMines.Core.NumberTheory.Arith.Place.Approx
+import TruthMines.Core.NumberTheory.Arith.Adele.Ray
 public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedProduct
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
+import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
 import Mathlib.Tactic.Group
 
 /-!
@@ -46,27 +46,6 @@ theorem denseRange_rational_row (n : ℕ) :
 
 section IntegralRow
 variable {n : ℕ} {R : Type*} [CommRing R]
-
-theorem integral_row_completion_of_unit_pivot (i j : Fin n) (row : Fin n → R)
-    (hj : IsUnit (row j)) :
-    ∃ g : GeneralLinearGroup (Fin n) R, ∀ k, g i k = row k := by
-  let A := Matrix.updateRow (1 : Matrix (Fin n) (Fin n) R) j row
-  have hA : IsUnit A.det := by simpa [A,Whittaker.det_updateRow_one] using hj
-  let a := GeneralLinearGroup.mk'' A hA
-  refine ⟨Gn.perm R (Equiv.swap i j) * a,fun k => ?_⟩
-  change (((Gn.perm R (Equiv.swap i j)).val)*A) i k = row k
-  have hsw (l : Fin n) : i = Equiv.swap i j l ↔ l = j := by
-    constructor
-    · intro h
-      exact (Equiv.swap i j).injective (h.symm.trans (Equiv.swap_apply_right i j).symm)
-    · intro hl
-      rw [hl,Equiv.swap_apply_right]
-  simp only [Matrix.mul_apply,Gn.perm_apply,hsw,ite_mul,one_mul,zero_mul]
-  rw [Finset.sum_eq_single j]
-  · simp [A]
-  · intro b _ hb
-    simp [hb]
-  · simp
 
 /-- An actually invertible matrix whose chosen row has only its
 diagonal entry nonzero has a unit diagonal entry over the base ring.
@@ -179,7 +158,7 @@ theorem finitePlace_integral_row_normalization (n : ℕ) (v : FinPlace K) (i : F
     (Place.mem_subring_fin v _).mpr (hsmall k)⟩
   have hj' : row j = 1 := Subtype.ext hj
   have hunit : IsUnit (row j) := by rw [hj']; exact isUnit_one
-  obtain ⟨g,hg⟩ := integral_row_completion_of_unit_pivot i j row hunit
+  obtain ⟨g,hg⟩ := Whittaker.integral_row_completion_of_unit_pivot i j row hunit
   refine ⟨c,GeneralLinearGroup.map R.subtype g,⟨g,rfl⟩,fun k => ?_⟩
   exact congrArg (fun z : R => (z : (Place.fin v).Completion)) (hg k)
 
@@ -271,7 +250,7 @@ theorem dense_global_rational_mirabolic_center (n : ℕ) :
     by_contra! h
     exact hy (funext h)
   obtain ⟨j,hj⟩ := hj
-  obtain ⟨γ,hγ⟩ := integral_row_completion_of_unit_pivot (Fin.last n) j y
+  obtain ⟨γ,hγ⟩ := Whittaker.integral_row_completion_of_unit_pivot (Fin.last n) j y
     (isUnit_iff_ne_zero.mpr hj)
   let q := e.symm x * (rationalGL (n+1) K γ)⁻¹
   have he (v : Place K) : adelicGLEval (n+1) v (e.symm x) = x v :=

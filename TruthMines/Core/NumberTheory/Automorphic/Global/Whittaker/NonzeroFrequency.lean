@@ -2,7 +2,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnFrequencies
-import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.MirabolicProjectiveDensity
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
 import Mathlib.Tactic.Group
 
@@ -40,12 +39,10 @@ theorem columnVector_rational_iff (hrn : r < n) (x : Fin r → Adele K) :
       exact he.trans (columnVector_entry hrn x i)
     exact hc ▸ (Adele.principalEquiv K c).property
   · intro hx
-    let z (i : Fin r) : Adele.principal K := ⟨x i, hx i⟩
-    let b (i : Fin r) : K := (Adele.principalEquiv K).symm (z i)
+    let q : principalVec (Fin r) K := ⟨x,mem_principalVec.mpr hx⟩
+    let b := (principalEquivVec (Fin r) K).symm q
     have hx' : (algebraMap K (Adele K)) ∘ b = x := by
-      funext i
-      exact congrArg (fun u : Adele.principal K => u.val)
-        ((Adele.principalEquiv K).apply_symm_apply (z i))
+      exact congrArg Subtype.val ((principalEquivVec (Fin r) K).apply_symm_apply q)
     refine ⟨(columnVector hrn b).val, ?_⟩
     change Gn.map (algebraMap K (Adele K)) (columnVector hrn b).val = _
     rw [columnVector_map, hx']
@@ -208,7 +205,7 @@ theorem columnFourier_nonzero (hrn : r < n) (hr : 1 ≤ r)
     by_contra! h
     exact ha (funext h)
   obtain ⟨j, hj⟩ := hpiv
-  obtain ⟨A, hA⟩ := integral_row_completion_of_unit_pivot (columnLast r hr) j a
+  obtain ⟨A, hA⟩ := Whittaker.integral_row_completion_of_unit_pivot (columnLast r hr) j a
     (isUnit_iff_ne_zero.mpr hj)
   exact ⟨⟨columnRationalMover hrn A,columnRationalMover_mem_mirabolic hrn A⟩,
     columnFourier_eq_mover hrn hr hφ.continuous hφ.left_invariant g a A hA⟩

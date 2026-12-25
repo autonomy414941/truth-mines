@@ -175,9 +175,18 @@ and in every positive rank.
   the corresponding Haar integral on the single-column unipotent group.
   The vector Fourier coefficients reuse the existing normalized domain,
   principal lattice, product measure and dot-product character. The
-  mixed identity is independently the compact-quotient Plancherel
-  statement needed by the global Rankin--Selberg pairing, not just
-  a restatement of zero-coefficient detection.
+  mixed identity combines the exact rational orbit calculation of
+  [Cogdell, Lecture 1, §1.1, Theorem 1.1](https://people.math.osu.edu/cogdell.1/ictp-www.pdf#page=8)
+  with the normalized compact-group case of
+  [Ramakrishnan--Valenza, *Fourier Analysis on Number Fields*, Theorem 3-26 (Plancherel)](https://webusers.imj-prg.fr/~julien.marche/Ref_GL_GT/Fourier_Analysis_on_Number_Fields.pdf#page=142).
+  The actual character Hilbert basis and its mixed pairing are
+  `Thesis.quotient_characterHilbertBasis` and
+  `Thesis.quotient_characterParseval`. The all-rank identity is a
+  representative-independent exact pairing for arbitrary continuous
+  rational-periodic slices, with the constant mode removed by cuspidality
+  of the first function. This supplies independently the integrated
+  column identity, not an assumed pointwise Fourier series. The legacy
+  rank-two mixed identity calls the same compact Plancherel theorem.
 
 These are global genericity and the faithful Whittaker model; they do
 not assume or assert the absolute locally uniform pointwise full

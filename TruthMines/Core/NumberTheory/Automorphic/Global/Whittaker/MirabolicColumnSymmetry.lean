@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.LeadingBlock
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.RationalRadicalSymmetry
-public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnVector
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnStep
 import Mathlib.Tactic.Group
 
 /-!

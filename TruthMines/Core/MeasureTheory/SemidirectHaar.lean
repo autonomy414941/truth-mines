@@ -6,13 +6,12 @@ public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 /-!
-# Exact rational fundamental domains and normalized semidirect Fubini
+# Exact fundamental domains and normalized semidirect Fubini
 
 The measurable split product transports the two right Haar measures to
-normalized Haar, including exact rational fundamental domains and Fubini.
+normalized Haar, including exact subgroup fundamental domains and Fubini.
 -/
 
 @[expose] public section
@@ -90,7 +89,7 @@ variable (e : (A × B) ≃ᵐ G) (twist : B → A → A)
 variable (hMul : ∀ (a : A) (b : B) (a₀ : A) (b₀ : B),
   e (a,b) * e (a₀,b₀) = e (a*twist b a₀,b*b₀))
 variable (HA : Subgroup A) (HB : Subgroup B) (H : Subgroup G)
-  (hRational : ∀ a b, e (a,b) ∈ H ↔ a ∈ HA ∧ b ∈ HB)
+  (hSubgroup : ∀ a b, e (a,b) ∈ H ↔ a ∈ HA ∧ b ∈ HB)
 
 omit [Group A] [Group B] [Group G] [MeasurableMul A] [MeasurableMul B] [MeasurableMul G] in
 private theorem mem_image_semidirect_product (D : Set A) (E : Set B) (a : A) (b : B) :
@@ -102,12 +101,12 @@ private theorem mem_image_semidirect_product (D : Set A) (E : Set B) (a : A) (b 
   · intro h
     exact ⟨(a,b),h,rfl⟩
 
-include hMul hRational
+include hMul hSubgroup
 
 omit [MeasurableMul A] [MeasurableMul B] [MeasurableMul G] in
 /-- The product of two exact left fundamental domains is an exact domain
 in genuine semidirect coordinates. This is an exact, not almost-everywhere,
-statement about the rational subgroup. -/
+statement about the subgroup. -/
 theorem exactFundamentalDomain_semidirect_product
     (D : Set A) (E : Set B)
     (hD : ∀ x : A, ∃! a : HA, a.val*x ∈ D)
@@ -117,14 +116,14 @@ theorem exactFundamentalDomain_semidirect_product
   obtain ⟨⟨a,b⟩,rfl⟩ := e.surjective x
   obtain ⟨b₀,hb,hbu⟩ := hE b
   obtain ⟨a₀,ha,hau⟩ := hD (twist b₀.val a)
-  let z₀ : H := ⟨e (a₀.val,b₀.val), (hRational _ _).mpr ⟨a₀.property,b₀.property⟩⟩
+  let z₀ : H := ⟨e (a₀.val,b₀.val), (hSubgroup _ _).mpr ⟨a₀.property,b₀.property⟩⟩
   refine ⟨z₀,?_,?_⟩
   · change e (a₀.val,b₀.val)*e (a,b) ∈ _
     rw [hMul,mem_image_semidirect_product e D E]
     exact ⟨ha,hb⟩
   · intro z hz
     obtain ⟨⟨c,d⟩,hz₀⟩ := e.surjective z.val
-    have hcd : c ∈ HA ∧ d ∈ HB := (hRational c d).mp (hz₀.symm ▸ z.property)
+    have hcd : c ∈ HA ∧ d ∈ HB := (hSubgroup c d).mp (hz₀.symm ▸ z.property)
     change z.val*e (a,b) ∈ _ at hz
     rw [← hz₀,hMul,mem_image_semidirect_product e D E] at hz
     have hd : (⟨d,hcd.2⟩ : HB) = b₀ := hbu _ hz.2
@@ -148,7 +147,7 @@ the volume of a common unit-volume set, provided the reference is Haar.
 Inversion turns the question into the standard left Haar uniqueness. -/
 theorem rightHaar_eq_of_unitVolume (μ ν : Measure G)
     [IsFiniteMeasureOnCompacts μ] [IsMulRightInvariant μ]
-    [IsHaarMeasure ν] [IsMulRightInvariant ν]
+    [IsFiniteMeasureOnCompacts ν] [IsOpenPosMeasure ν] [IsMulRightInvariant ν]
     {S : Set G} (hμ : μ S = 1) (hν : ν S = 1) :
     μ = ν := by
   let : IsHaarMeasure ν.inv := ⟨⟩
@@ -183,7 +182,7 @@ theorem map_prod_semidirect_eq_normalizedHaar
     (μA : Measure A) (μB : Measure B) (ν : Measure G)
     [SFinite μA] [SFinite μB] [IsFiniteMeasureOnCompacts μA] [IsFiniteMeasureOnCompacts μB]
     [IsMulRightInvariant μA] [IsMulRightInvariant μB]
-    [IsHaarMeasure ν] [IsMulRightInvariant ν]
+    [IsFiniteMeasureOnCompacts ν] [IsOpenPosMeasure ν] [IsMulRightInvariant ν]
     {D : Set A} {E : Set B}
     (hD : μA D = 1) (hE : μB E = 1) (hν : ν (e '' (D ×ˢ E)) = 1) :
     Measure.map e (μA.prod μB) = ν := by
@@ -200,9 +199,8 @@ theorem map_prod_semidirect_eq_normalizedHaar
 
 omit [Group G] [IsTopologicalGroup G] [LocallyCompactSpace G] [SecondCountableTopology G]
   [Group A] [IsTopologicalGroup A] [Group B] [IsTopologicalGroup B] in
-/-- Actual ordered Fubini for periods over the product of rational domains.
-Integrating in the first coordinate while fixing the second does not
-identify two quotients by an adelic conjugation. -/
+/-- Ordered Fubini in the product of two measurable domains, using the
+right-Haar normalization established above. -/
 theorem setIntegral_semidirect_fubini
     (e : (A × B) ≃ₜ G) (μA : Measure A) (μB : Measure B) (ν : Measure G)
     [SFinite μA] [SFinite μB]

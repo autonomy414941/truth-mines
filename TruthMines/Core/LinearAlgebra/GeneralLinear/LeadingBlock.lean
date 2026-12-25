@@ -145,6 +145,52 @@ theorem leadingBlockIndex_cases (h : m ≤ n) (i : Fin n) :
   · exact .inl ⟨_, (leadingBlockEquiv_inl h _).symm.trans ha⟩
   · exact .inr ⟨_, (leadingBlockEquiv_inr h _).symm.trans ha⟩
 
+
+/-- The standard leading-block embedding in the original index coordinates. -/
+theorem leadingBlockGL_entry (h : m ≤ n) (g : Gn m R) (i j : Fin n) :
+    leadingBlockGL h g i j = if hi : i.val < m then
+      if hj : j.val < m then g ⟨i.val,hi⟩ ⟨j.val,hj⟩ else 0
+      else (1 : Matrix (Fin n) (Fin n) R) i j := by
+  rcases leadingBlockIndex_cases h i with ⟨i,rfl⟩ | ⟨i,rfl⟩ <;>
+    rcases leadingBlockIndex_cases h j with ⟨j,rfl⟩ | ⟨j,rfl⟩
+  · simp [i.isLt,j.isLt]
+  · have hj : ¬ (tailIndex h j).val < m := by simp [tailIndex]
+    simp [i.isLt,hj]
+  · have hi : ¬ (tailIndex h i).val < m := by simp [tailIndex]
+    have hij : tailIndex h i ≠ Fin.castLE h j := by
+      intro he
+      have he' := congrArg Fin.val he
+      have hj := j.isLt
+      simp [tailIndex] at he'
+      omega
+    simp [hi,hij]
+  · have hi : ¬ (tailIndex h i).val < m := by simp [tailIndex]
+    have hij : tailIndex h i = tailIndex h j ↔ i=j := by
+      constructor
+      · intro he
+        apply Fin.ext
+        have he' := congrArg Fin.val he
+        exact Nat.add_left_cancel he'
+      · rintro rfl
+        rfl
+    simp [hi,Matrix.one_apply,hij]
+
+theorem leadingBlockGL_trans {k : ℕ} (h : m≤n) (h' : n≤k) (g : Gn m R) :
+    leadingBlockGL h' (leadingBlockGL h g)=leadingBlockGL (h.trans h') g := by
+  apply GeneralLinearGroup.ext
+  intro i j
+  rw [leadingBlockGL_entry h' (leadingBlockGL h g) i j,
+    leadingBlockGL_entry (h.trans h') g i j]
+  by_cases hi : i.val<n
+  · by_cases hj : j.val<n
+    · rw [dite_eq_left hi,dite_eq_left hj,leadingBlockGL_entry]
+      simp [Matrix.one_apply,Fin.ext_iff]
+    · have hjm : ¬ j.val<m := by omega
+      have hij : i≠j := by intro he; subst j; contradiction
+      simp [hi,hj,hjm,hij]
+  · have him : ¬ i.val<m := by omega
+    simp [hi,him]
+
 /-- Head-block conjugation of a parabolic radical multiplies its rectangular
 cross-block matrix on the left, and leaves the bottom block unchanged. -/
 theorem leadingBlockGL_conj_upperBlocks (h : m ≤ n) (g : Gn m R)

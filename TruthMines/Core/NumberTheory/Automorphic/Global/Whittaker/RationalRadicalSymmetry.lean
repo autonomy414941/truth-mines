@@ -25,6 +25,8 @@ open scoped ENNReal
 
 variable {n : ℕ} {K : Type*} [Field K] [NumberField K]
 
+attribute [local instance] PatternSplit.patternGrpSecondCountable PatternSplit.patternGrpLocallyCompact
+
 /-- Transport the exact rational representative domain of an adelic
 radical by an automorphism normalizing the rational lattice. -/
 theorem isFundamentalDomain_radicalAutomorphism (p : Pattern n)

@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.MirabolicColumnSymmetry
+public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.ColumnVector
 
 /-!
 # Motion of one adelic column under the actual leading general linear block

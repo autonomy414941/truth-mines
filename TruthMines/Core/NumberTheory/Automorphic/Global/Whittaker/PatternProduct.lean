@@ -150,14 +150,16 @@ theorem blockHomeomorph_rational (x : a.grp (Adele K)) (y : b.grp (Adele K)) :
     rw [h.blockHomeomorph_val]
     exact (rationalGL n K).range.mul_mem hx hy
 
-instance patternGrpSecondCountable (q : Pattern n) : SecondCountableTopology (q.grp (Adele K)) :=
+theorem patternGrpSecondCountable (q : Pattern n) : SecondCountableTopology (q.grp (Adele K)) :=
   (PatternUnipotent.homeomorphCoords q K).secondCountableTopology
 
-instance patternGrpLocallyCompact (q : Pattern n) : LocallyCompactSpace (q.grp (Adele K)) := by
+theorem patternGrpLocallyCompact (q : Pattern n) : LocallyCompactSpace (q.grp (Adele K)) := by
   let e := PatternUnipotent.homeomorphCoords q K
   apply e.isEmbedding.isInducing.locallyCompactSpace
   rw [e.surjective.range_eq]
   exact isClosed_univ.isLocallyClosed
+
+attribute [local instance] patternGrpSecondCountable patternGrpLocallyCompact
 
 /-- Normalized quotient Fubini across a split of a standard parabolic
 radical. Right Haar coordinates and the period's left rational invariance

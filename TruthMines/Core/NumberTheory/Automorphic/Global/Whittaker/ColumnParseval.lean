@@ -56,29 +56,33 @@ theorem columnFourier_eq_mirabolicCoset (hrn : r+1<n)
   rw [hl,hrow]
   rfl
 
+/-- Independence from the rational mirabolic coset representative. -/
+theorem columnWhittakerPeriod_left_mirabolic_coset (hrn : r+1<n)
+    {f : AdelicGL n K→ℂ} (hf : IsLeftRationalGLInvariant f)
+    (g : AdelicGL n K) (p : mirabolicSubgroup (r+1) K) (γ : Gn (r+1) K) :
+    columnWhittakerPeriod (r+1) f (columnRationalMover hrn (p.val*γ)*g) =
+    columnWhittakerPeriod (r+1) f (columnRationalMover hrn γ*g) := by
+  have hm : columnRationalMover hrn (p.val*γ)=
+      columnRationalMover hrn p.val*columnRationalMover hrn γ := by
+    simp only [columnRationalMover,map_mul,Subgroup.coe_mul]
+  have hp : columnRationalMover hrn p.val =
+      rationalGL n K (leadingBlockGL (Nat.le_of_lt hrn) p.val) := by
+    simp only [columnRationalMover,mirabolicLevi_val_eq_leadingBlock,leadingBlockGL_trans]
+  rw [hm,hp,mul_assoc]
+  exact columnWhittakerPeriod_left_leading_mirabolic r (Nat.le_of_lt hrn) p hf _
+
 /-- The value at a rational mirabolic coset equals the value computed
 using any of its genuine rational representatives. -/
 theorem columnWhittakerPeriod_mirabolicCoset_eval (hrn : r+1<n)
-    {f : AdelicGL n K→ℂ} (hc : Continuous f) (hf : IsLeftRationalGLInvariant f)
+    {f : AdelicGL n K→ℂ} (hf : IsLeftRationalGLInvariant f)
     (g : AdelicGL n K) (γ : Gn (r+1) K) :
     columnWhittakerPeriod (r+1) f
       (columnRationalMover hrn (inverseCoset (mirabolicSubgroup (r+1) K) γ).out⁻¹*g) =
     columnWhittakerPeriod (r+1) f (columnRationalMover hrn γ*g) := by
-  have hl : columnLast (r+1) (by omega)=Fin.last r := by
-    apply Fin.ext
-    simp [columnLast]
-  rw [←columnFourier_eq_mirabolicCoset hrn hc hf g,mirabolicCosetEquivNonzeroRow_apply]
-  exact columnFourier_eq_mover hrn (by omega) hc hf g (lastMatrixRow γ) γ
-    (fun j=>by rw [hl];rfl)
-
-/-- Independence from the rational mirabolic coset representative. -/
-theorem columnWhittakerPeriod_left_mirabolic_coset (hrn : r+1<n)
-    {f : AdelicGL n K→ℂ} (hc : Continuous f) (hf : IsLeftRationalGLInvariant f)
-    (g : AdelicGL n K) (p : mirabolicSubgroup (r+1) K) (γ : Gn (r+1) K) :
-    columnWhittakerPeriod (r+1) f (columnRationalMover hrn (p.val*γ)*g) =
-    columnWhittakerPeriod (r+1) f (columnRationalMover hrn γ*g) := by
-  rw [←columnWhittakerPeriod_mirabolicCoset_eval hrn hc hf g (p.val*γ),
-    inverseCoset_subgroup_mul, columnWhittakerPeriod_mirabolicCoset_eval hrn hc hf g]
+  obtain ⟨p,hp⟩ := (inverseCoset_eq_iff (mirabolicSubgroup (r+1) K) γ
+    (inverseCoset (mirabolicSubgroup (r+1) K) γ).out⁻¹).mp
+      (inverseCoset_out_inv _ _).symm
+  rw [hp,columnWhittakerPeriod_left_mirabolic_coset hrn hf]
 
 /-- One full stage of the all-rank Whittaker Parseval expansion: the
 integral on the compact rational column quotient is the absolutely

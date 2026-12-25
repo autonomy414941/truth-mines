@@ -149,6 +149,35 @@ theorem cuspidalWhittakerTransform_intertwines (f : cuspidalFunctionSubmodule n 
     (cuspidalWhittakerTransform n K f).val (g*h)
   exact cuspidalWhittakerTransform_rightAction f h g
 
+/-- The true Whittaker image is stable under every adelic right translation. -/
+theorem cuspidalWhittakerRange_stable (h : AdelicGL n K)
+    (W : globalWhittakerFunctionSubmodule n K)
+    (hW : W∈LinearMap.range (cuspidalWhittakerTransform n K)) :
+    globalWhittakerRightAction n K h W ∈ LinearMap.range (cuspidalWhittakerTransform n K) := by
+  obtain ⟨f,rfl⟩ := hW
+  exact ⟨cuspidalRightAction n K h f,cuspidalWhittakerTransform_intertwines f h⟩
+
+/-- Right translation on the actual cuspidal Whittaker model. -/
+def cuspidalWhittakerModelRightAction (n : ℕ) (K : Type*) [Field K] [NumberField K] :
+    Representation ℂ (AdelicGL n K) (LinearMap.range (cuspidalWhittakerTransform n K)) where
+  toFun h :=
+    LinearMap.codRestrict _ ((globalWhittakerRightAction n K h).comp
+      (LinearMap.range (cuspidalWhittakerTransform n K)).subtype)
+      (fun W=>cuspidalWhittakerRange_stable h W.val W.property)
+  map_one' := by
+    apply LinearMap.ext
+    intro W
+    apply Subtype.ext
+    change globalWhittakerRightAction n K 1 W.val=W.val
+    rw [map_one]; rfl
+  map_mul' h₁ h₂ := by
+    apply LinearMap.ext
+    intro W
+    apply Subtype.ext
+    change globalWhittakerRightAction n K (h₁*h₂) W.val =
+      globalWhittakerRightAction n K h₁ (globalWhittakerRightAction n K h₂ W.val)
+    rw [map_mul]; rfl
+
 /-- Every nonzero cusp function has a nonzero actual Whittaker
 coefficient. No additional analyticity, growth or admissibility premise. -/
 theorem exists_globalWhittakerCoeff_ne_zero (hn : 0<n)
@@ -162,6 +191,14 @@ the genuine Whittaker transform. -/
 def cuspidalWhittakerModel (hn : 0<n) :
     cuspidalFunctionSubmodule n K ≃ₗ[ℂ] LinearMap.range (cuspidalWhittakerTransform n K) :=
   LinearEquiv.ofInjective _ (cuspidalWhittakerTransform_injective hn)
+
+/-- The genuine image-model equivalence intertwines the actual actions. -/
+theorem cuspidalWhittakerModel_intertwines (hn : 0<n)
+    (f : cuspidalFunctionSubmodule n K) (h : AdelicGL n K) :
+    cuspidalWhittakerModel hn (cuspidalRightAction n K h f)=
+      cuspidalWhittakerModelRightAction n K h (cuspidalWhittakerModel hn f) := by
+  apply Subtype.ext
+  exact cuspidalWhittakerTransform_intertwines f h
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end

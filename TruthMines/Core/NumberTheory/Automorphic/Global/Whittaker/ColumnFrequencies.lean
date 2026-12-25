@@ -78,12 +78,9 @@ theorem columnSlice_periodic (hrn : r < n) {φ : AdelicGL n K → ℂ}
     (hφ : IsLeftRationalGLInvariant φ) (g : AdelicGL n K)
     (q : principalVec (Fin r) K) (x : Fin r → Adele K) :
     columnSlice hrn φ g (q +ᵥ x) = columnSlice hrn φ g x := by
-  let z (j : Fin r) : Adele.principal K := ⟨q.val j, mem_principalVec.mp q.property j⟩
-  let b (j : Fin r) : K := (Adele.principalEquiv K).symm (z j)
+  let b := (principalEquivVec (Fin r) K).symm q
   have hb : (algebraMap K (Adele K)) ∘ b = q.val := by
-    funext j
-    exact congrArg (fun a : Adele.principal K => a.val)
-      ((Adele.principalEquiv K).apply_symm_apply (z j))
+    exact congrArg Subtype.val ((principalEquivVec (Fin r) K).apply_symm_apply q)
   change columnWhittakerPeriod (r + 1) φ ((columnVector hrn (q.val + x)).val * g) = _
   rw [columnVector_add]
   change columnWhittakerPeriod (r + 1) φ (((columnVector hrn q.val).val *
