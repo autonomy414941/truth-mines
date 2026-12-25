@@ -38,7 +38,7 @@ theorem push_principal_generic_curve (z : X.functionField)
   have hi := map_generic_of_dominant i
   let w := functionFieldMapOfGeneric i hi z
   have hcurve : (CycleDimensionFunction.ofField g).dim (genericPoint G) = 1 := by
-    have h := fieldDimension_fiber_add f s y (genericPoint G)
+    have h := fieldDimension_fiber f s y (genericPoint G)
     change (CycleDimensionFunction.ofField (f ≫ s)).dim (i (genericPoint G)) =
       (CycleDimensionFunction.ofField s).dim y + (CycleDimensionFunction.ofField g).dim (genericPoint G) at h
     rw [hi,hd] at h
@@ -64,7 +64,7 @@ theorem push_principal_generic_curve (z : X.functionField)
   · rw [← hv,h0,smul_zero,zero_mul]
   have hg0 : (CycleDimensionFunction.ofField g).dim v = 0 := (mem_degreeCycles _ _ _).mp hc v h0
   have hfy : f (i v) = y := (f.fiberHomeo y v).property
-  have ha := fieldDimension_fiber_add f s y v
+  have ha := fieldDimension_fiber f s y v
   have he : (CycleDimensionFunction.ofField (f ≫ s)).dim (i v) = (CycleDimensionFunction.ofField s).dim (f (i v)) := by
     change (CycleDimensionFunction.ofField (f ≫ s)).dim (i v) = _ + (CycleDimensionFunction.ofField g).dim v at ha
     rw [hg0,add_zero] at ha

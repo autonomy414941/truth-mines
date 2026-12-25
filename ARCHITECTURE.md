@@ -1,0 +1,8 @@
+# Target Architecture
+
+This file states the long-term architectural direction of Truth Mines so incremental refactors, consolidations, and new infrastructure converge toward one coherent design. Day-to-day pull request requirements remain governed by [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [REVIEW.md](REVIEW.md).
+
+1. **Pure archive of verified truths (`Results/`).** Every result separates public, transparent specifications (`Statement.lean`) from private proofs (`Solution.lean`) under `module` isolation, with no legacy top-level packages and no proof-internal coupling between results (a result depends only on Mathlib, shared foundations, and other results' `Statement` modules).
+2. **Concept-organized frontier layer (`Core/`), upstreamed over time.** Shared classical mathematics has one canonical home per mathematical concept, aligned with Mathlib's hierarchy rather than ad-hoc subject caps, problem-named subtrees, or mixed third-party ports. Mature general theories are meant to be upstreamed to Mathlib (or independent shared libraries) so `Core/` stays a lean frontier layer rather than a permanent second Mathlib.
+3. **Structural boundaries enforced by the build system.** Layering boundaries (`Core` cannot depend on `Results`; `Statement` cannot depend on `Solution`; adding a result has $O(1)$ blast radius) move progressively from lint scripts and conventions into real Lake package or workspace boundaries.
+4. **Principle-based governance, not manual permit lists.** Admission rests on mathematical and structural principles rather than maintainer-curated track permit lists. Research prioritization belongs to contributors and operations, not repository law.

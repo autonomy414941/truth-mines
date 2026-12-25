@@ -10,6 +10,7 @@ lean_reduction = [
     "TruthMines.MaynardEnlargedCeiling.PairBound",
     "TruthMines.TwinPrimeActiveTubeBounds.ActiveTubeReduction",
     "TruthMines.TwinPrimeActiveTubeBounds.Defs",
+    "TruthMines.Core.NumberTheory.Sieve.MaynardVariational",
 ]
 
 [[claims.inputs]]
@@ -35,7 +36,7 @@ name = "lean-source-binding"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "bind.py"]
 timeout_seconds = 10
-expect_stdout_contains = ["reduction and both upstream Lean dependencies verified"]
+expect_stdout_contains = ["reduction and all three upstream Lean dependencies verified"]
 
 [[claims.checks]]
 name = "exterior-ranges"

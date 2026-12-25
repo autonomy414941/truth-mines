@@ -18,7 +18,9 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable {P X Z Y : Scheme.{u}}
 
-private theorem generic_residue_flat (Z : Scheme.{u}) [IsIntegral Z] :
+/-- The residue-field spectrum at the generic point of an integral scheme
+is flat over the scheme itself. -/
+theorem generic_residue_flat (Z : Scheme.{u}) [IsIntegral Z] :
     AlgebraicGeometry.Flat (Z.fromSpecResidueField (genericPoint Z)) := by
   let e := genericPoint Z
   have hr : IsIso (Z.residue e) := by
@@ -40,6 +42,16 @@ theorem fiber_stalk_length (f : X ⟶ Y) (y : Y) (w : f.fiber y) :
   exact (length_of_ringEquiv (fiberStalkQuotientEquiv f y w)).symm.trans
     (Module.length_eq_of_surjective (S := B) (R := B ⧸ J) (M := B ⧸ J) Ideal.Quotient.mk_surjective).symm
 
+abbrev fiberComparison {l : P ⟶ X} {s : P ⟶ Z} {j : X ⟶ Y} {i : Z ⟶ Y}
+    (sq : IsPullback l s j i) (z : Z) : s.fiber z ⟶ j.fiber (i z) :=
+  pullback.map _ _ _ _ l (Spec.map (i.residueFieldMap z)) i sq.w.symm (by simp)
+
+theorem fiberComparison_isIso {l : P ⟶ X} {s : P ⟶ Z} {j : X ⟶ Y} {i : Z ⟶ Y}
+    (sq : IsPullback l s j i) [SurjectiveOnStalks i] (z : Z) : IsIso (fiberComparison sq z) := by
+  have : IsIso (i.residueFieldMap z) :=
+    (ConcreteCategory.isIso_iff_bijective _).mpr (residueFieldMap_bijective i z)
+  exact (isPullback_fiberToSpecResidueField_of_isPullback sq z).isIso_fst_of_isIso
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- For the pullback of any stalk-surjective map with integral source, the
 full stalk length over the source's generic point agrees with the actual
@@ -56,12 +68,8 @@ theorem inverseImage_stalk_length_over_generic [IsIntegral Z] {l : P ⟶ X} {r :
   rw [← hw]
   have hri := generic_residue_flat Z
   have hflat : AlgebraicGeometry.Flat (r.fiberι e) := MorphismProperty.pullback_fst _ _ hri
-  have hi : IsIso (i.residueFieldMap e) :=
-    (ConcreteCategory.isIso_iff_bijective _).mpr (residueFieldMap_bijective i e)
-  let F : r.fiber e ⟶ f.fiber (i e) :=
-    pullback.map _ _ _ _ l (Spec.map (i.residueFieldMap e)) i sq.w.symm (by simp)
-  have hiso : IsIso F :=
-    (isPullback_fiberToSpecResidueField_of_isPullback sq e).isIso_fst_of_isIso
+  let F := fiberComparison sq e
+  have hiso : IsIso F := fiberComparison_isIso sq e
   have hh : F ≫ f.fiberι (i e) = r.fiberι e ≫ l := by
     exact pullback.lift_fst ..
   have hw' : f.fiberι (i e) (F w) = l (r.fiberι e w) := congrArg (fun g : r.fiber e ⟶ X ↦ g w) hh

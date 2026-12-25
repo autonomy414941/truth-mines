@@ -11,4 +11,4 @@ Every Lean 4 module under `TruthMines/` is discovered automatically by `lakefile
 | `TruthMines/<LegacyPkg>/` | Pre-existing top-level result packages, each with its own `README.md` |
 | [`KroneckerSDP/`](KroneckerSDP/README.md) | Zero-import pure-kernel Kronecker-product integer Gram, Cholesky, and PSD certificate engine (`KroneckerSDP/Core.lean`, `KroneckerSDP/Sound.lean`) |
 
-For package layout rules, contribution workflow, and local verification commands, see [`CONTRIBUTING.md`](../CONTRIBUTING.md).
+For package layout rules, contribution workflow, and local verification commands, see [`CONTRIBUTING.md`](../CONTRIBUTING.md); for the long-term target architecture, see [`ARCHITECTURE.md`](../ARCHITECTURE.md).
