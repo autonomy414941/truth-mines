@@ -88,4 +88,39 @@ instance tupleCoefficientFunctor_additive : (tupleCoefficientFunctor (k := k) (G
     rw [tupleCoefficientMap_eval, tupleCoefficientMap_eval, tupleCoefficientMap_eval]
     rfl
 
+/-- The native continuous tuple comparison intertwines the actual
+coefficient map and the induced map on tuple homology. -/
+theorem nativeContinuousTupleCohomologyEquiv_natural (f : A ⟶ B) (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep A)) :
+    nativeContinuousTupleCohomologyEquiv B n
+      (_root_.ContinuousCohomology.map (ContinuousMonoidHom.id G)
+        (discreteTopHom (f := MonoidHom.id G) f) n x) =
+      homologyMap (tupleCoefficientMap f) n (nativeContinuousTupleCohomologyEquiv A n x) := by
+  let g := _root_.ContinuousCohomology.cochainsMap (ContinuousMonoidHom.id G)
+    (discreteTopHom (f := MonoidHom.id G) f)
+  let U := forget₂ (TopModuleCat.{u} k) (ModuleCat.{u} k)
+  let h := (U.mapHomologicalComplex (ComplexShape.up ℕ)).map g
+  let e := (nativeContinuousTupleComplexIso A).hom
+  let e' := (nativeContinuousTupleComplexIso B).hom
+  let iA := (((homogeneousCochains (discreteTopRep A)).sc n).mapHomologyIso U).inv
+  let iB := (((homogeneousCochains (discreteTopRep B)).sc n).mapHomologyIso U).inv
+  have h₁ : U.map (homologyMap g n) ≫ iB = iA ≫ homologyMap h n :=
+    ShortComplex.mapHomologyIso_inv_naturality (F := U)
+      ((shortComplexFunctor (TopModuleCat.{u} k) (ComplexShape.up ℕ) n).map g)
+  have h₂ : h ≫ e' = e ≫ tupleCoefficientMap f := by
+    simp [tupleCoefficientMap,e,e',h,g,U]
+  have h₃ : homologyMap h n ≫ homologyMap e' n =
+      homologyMap e n ≫ homologyMap (tupleCoefficientMap f) n := by
+    rw [← homologyMap_comp, ← homologyMap_comp,h₂]
+  have h₄ : U.map (homologyMap g n) ≫ iB ≫ homologyMap e' n =
+      iA ≫ homologyMap e n ≫ homologyMap (tupleCoefficientMap f) n := by
+    have hA : (U.map (homologyMap g n) ≫ iB) ≫ homologyMap e' n =
+        (iA ≫ homologyMap h n) ≫ homologyMap e' n :=
+      congrArg (fun t => t ≫ homologyMap e' n) h₁
+    have hB : iA ≫ (homologyMap h n ≫ homologyMap e' n) =
+        iA ≫ (homologyMap e n ≫ homologyMap (tupleCoefficientMap f) n) :=
+      congrArg (fun t => iA ≫ t) h₃
+    exact (Category.assoc _ _ _).symm.trans (hA.trans ((Category.assoc _ _ _).trans hB))
+  exact congrArg (fun q => q x) h₄
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
