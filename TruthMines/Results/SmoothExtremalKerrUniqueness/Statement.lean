@@ -13,66 +13,86 @@ public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Topology.Connected.Basic
 
 /-!
-# Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum Black Holes under `NT`
+# Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum Black Holes
 
-Formal specification (`Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness`) for
-global smooth (`C^∞`, without real analyticity) uniqueness of four-dimensional asymptotically flat
-stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) black hole exteriors assuming orthogonal nontrapping
-(`NT`), global exterior regularity (`temporal_function` on `E = ℝ × Q` over a single `S²` horizon
-exterior `Q = Ψ₃ '' exteriorBall3 1`), a two-sided smooth vacuum collar carrying an effective
-`2π`-periodic rotational Killing field `(Z_col, Φ_col, Ω_rot ≠ 0)`, and a single `O₂(r⁻¹)`
-asymptotically flat outer end with `g_{0i} = O₂(r⁻²)` ADM rest-frame / zero-NUT-charge decay.
+Formal specification of two paired public theorems for global smooth (`C^∞`, without real
+analyticity) uniqueness of four-dimensional asymptotically flat stationary pure-vacuum
+(`Ric(g) = 0`, `Λ = 0`) rotating degenerate (`κ = 0`) black hole exteriors over a single `S²`
+horizon exterior `Q = Ψ₃ '' exteriorBall3 1` adjoined to a two-sided smooth vacuum collar carrying
+an effective `2π`-periodic rotational Killing field `(Z_col, Φ_col, Ω_rot ≠ 0)` and equipped with
+global exterior regularity (`temporal_function` on `E = ℝ × Q`) and a single `O₂(r⁻¹)`
+asymptotically flat outer end with `g_{0i} = O₂(r⁻²)` ADM rest-frame / zero-NUT-charge decay:
+
+1. **`NT`-Free Ergoregion-Killing / Condition `(E)` Entry Theorem
+   (`Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness_of_ergoregion_killing`)**:
+   Assumes **no orthogonal nontrapping (`NT`)**, **no** real analyticity, **no** pre-assumed global
+   axisymmetry, **no** `dρ ≠ 0` Weyl-chart assumption, and **no** collar Mars–Simon condition; given
+   an ergoregion rotational Killing extension `ErgoregionRotationalKillingExtension4 S.toExterior`
+   across a connected stationary open neighborhood of `{x ∈ E | g_x(T, T) ≥ 0}` (such as the
+   Condition-`(E)` output of `TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension`), it
+   establishes global `2π`-periodic exterior rotational symmetry `(Z, Φ)` across `E` and a global
+   smooth time- and rotation-equivariant Lorentzian isometry onto the 4D extremal Kerr exterior
+   `(stationaryCylinder4 (extremalKerrExterior3 M), kerrSchildKerrMetric4 M a)` at uniquely
+   determined parameters `M = 1 / (2 |Ω_rot|) > 0`, `a = 1 / (2 Ω_rot)` (`|a| = M`,
+   `Ω_rot = a / (2 M²)`).
+2. **`NT`-Conditional Headline Uniqueness Theorem
+   (`Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness`)**:
+   Assuming orthogonal nontrapping `SatisfiesOrthogonalNontrapping4 S.toExterior.g S.toExterior.Q`
+   together with the two-sided smooth `2π`-periodic rotational Killing collar (and **no** Condition
+   `(E)`, **no** `"no islands of ergoregion"` hypothesis, **no** real analyticity, and **no**
+   pre-assumed global axisymmetry), establishes `Nonempty (GlobalExtremalKerrIsometry4 S)`.
 
 ## External Literature Context and Exact Mathematical Delta
 
 * **Y. Huang, J. Li, J. Li, and X.-P. Zhu** (*The uniqueness of smooth stationary black holes*,
-  `arXiv:2611.16853v1`, Nov 2026, Theorem 1.1 & §1.3, p. 5) prove unconditional smooth (`C^∞`)
+  `arXiv:2611.16853v1`, Nov 12, 2026, Theorem 1.1 & §1.3, p. 5) prove unconditional smooth (`C^∞`)
   uniqueness for single **non-degenerate (`κ > 0`)** bifurcate rotating black holes using I. M.
   Radu's Harrison transformation (`arXiv:2610.09729`, Oct 2026) and a MOTS area-charge barrier
-  whose recovery factor `2 Re((1 - σ)⁻¹) - 1 = 4 κ / d₀ > 0` and maximal-slice collar barrier
-  `2 κ M` vanish identically at `κ = 0`. In §1.3 (p. 5), Huang–Li–Li–Zhu explicitly state that
-  non-analytic uniqueness for **degenerate (`κ = 0`)** rotating black holes remains **open**.
-  The present theorem establishes smooth (`C^∞`, non-analytic) global extremal Kerr uniqueness for
-  a single rotating degenerate (`κ = 0`) `S²` horizon exterior **assuming orthogonal nontrapping
-  (`NT`) and a two-sided smooth vacuum collar carrying an effective `2π`-periodic rotational
-  Killing field** (while imposing **weaker** `O₂(r⁻¹)` / `g_{0i} = O₂(r⁻²)` asymptotic decay than
-  the 6-derivative `O₆` + explicit `2 M / r` hypothesis of `arXiv:2611.16853v1`, Definition 1.1(1)).
+  whose Ionescu–Klainerman recovery factor `2 Re((1 - σ)⁻¹) - 1 = 4 κ / d₀ > 0` and maximal-slice
+  collar barrier `2 κ M` vanish identically at `κ = 0`. In §1.3 (p. 5), Huang–Li–Li–Zhu explicitly
+  state that non-analytic uniqueness for **degenerate (`κ = 0`)** rotating black holes remains
+  **open**. The present package resolves smooth (`C^∞`, non-analytic) global extremal Kerr
+  uniqueness for a single rotating degenerate (`κ = 0`) `S²` horizon exterior both under
+  `ErgoregionRotationalKillingExtension4` **without `NT`** (composing directly with Condition-`(E)`
+  ergoregion synthesis) and under `NT` + a two-sided smooth `2π`-periodic Killing collar, while
+  imposing **strictly weaker** `O₂(r⁻¹)` / `g_{0i} = O₂(r⁻²)` asymptotic decay than the
+  6-derivative `O₆` + explicit `2 M / r` hypothesis of `arXiv:2611.16853v1`, Definition 1.1(1).
 * **I. M. Radu** (`arXiv:2609.23872v3`, Oct–Dec 2026, Theorem 1.1 & Proposition 5.2) and
   **S. Alexakis** (`arXiv:2612.32747v1`, Dec 2026, Theorems 1.1–1.2 & Observation 1, p. 11) treat
   **non-degenerate bifurcate (`κ > 0`)** horizons; `Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness`
   provides the degenerate (`κ = 0`) counterpart of Radu's `NT`-conditional uniqueness theorem,
-  where the entire `S²` Killing horizon collapses in Weyl coordinates `(ρ, z)` to the single
-  degenerate puncture `(0, 0)` with direction-dependent Ernst limits.
+  while `Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness_of_ergoregion_killing`
+  factors out `NT` completely from the outer `{g(T, T) < 0}` Carleman continuation and the entire
+  degenerate-puncture `(0, 0)` Weyl–Ernst–Mazur uniqueness proof.
+* **Q. Han, M. Khuri, G. Weinstein, and C. Xiong** (`arXiv:2608.23325`, Aug 2026, Theorem 1.1 &
+  Proposition 2.2(ii)) rule out multi-horizon (`≥ 2`) configurations under **pre-assumed global
+  axisymmetry** and analyze degenerate-puncture Ernst asymptotics (`Proposition 2.2(ii)`), without
+  addressing single-horizon uniqueness without pre-assumed global axisymmetry.
 * **P. Figueras and J. Lucietti** (*Class. Quantum Grav.* **27**:095001, 2010, `arXiv:0906.5565v4`,
   Theorem 1 & Footnote 5) prove extremal Kerr uniqueness under pre-assumed **global** `ℝ × U(1)`
-  axisymmetry (and standard analyticity / global Weyl-chart reductions), whereas here **no** global
-  axisymmetry, **no** real analyticity, **no** `dρ ≠ 0` Weyl-chart assumption, **no** Condition
-  `(E)` (`g⁻¹(dX, dX) ≠ 0` on `{g(T, T) = 0}`), **no** `"no islands of ergoregion"` hypothesis, and
-  **no** collar Mars–Simon assumption are imposed at entry.
-* **Q. Han, M. Khuri, G. Weinstein, and C. Xiong** (`arXiv:2608.23325`, Aug 2026, Theorem 1.1 &
-  Proposition 2.2(ii)) rule out multi-horizon (`≥ 2`) configurations under pre-assumed **global**
-  axisymmetry and analyze degenerate-puncture Ernst asymptotics (`Proposition 2.2(ii)`), without
-  addressing single-horizon uniqueness without global axisymmetry.
+  axisymmetry (and standard analyticity / global `dρ ≠ 0` Weyl-chart reductions), whereas here
+  neither global axisymmetry, real analyticity, `dρ ≠ 0`, nor any collar Mars–Simon assumption is
+  assumed.
 * **Y. Zhou** (`arXiv:2611.11495v2`, Dec 2026, Theorems 1.1–1.2) requires a spacelike-graph
   condition forcing cosmological constant `Λ > 0` (which fails in pure vacuum `Λ = 0` inside the
   extremal Kerr NHEK ergoregion), while **J. Lucietti** (*Gen. Relativ. Gravit.* **58**:79, Jul
   2026, `10.1007/s10714-026-03584-5`) showed that pure-vacuum local horizon rigidity fails at
   `κ = 0` unless global exterior boundary conditions are imposed.
-* **Connection to Local Hawking Rigidity (`TruthMines.Results.RotatingDegenerateHawkingRigidity`)**:
+* **Connection to Local Two-Sided Collar Hawking Rigidity
+  (`TruthMines.Results.RotatingDegenerateHawkingRigidity`)**:
   At `κ = 0` there is no bifurcation `2`-sphere; the companion result
   `TruthMines.Results.RotatingDegenerateHawkingRigidity.smooth_hawking_rigidity_rotating_mean_degenerate_horizon`
   derives the local `T`-invariant open collar carrying an effective `2π`-periodic rotational
   Killing flow `(Z_col, Φ_col, Ω_rot ≠ 0)` with degenerate generator `K = T - Ω_rot • Z_col` from
   coordinate-free rotating mean-degenerate (`⟨κ⟩ = 0`) two-sided stationary horizon data without
-  real analyticity or `NT` (and on the proof side, Stage I + Stage II are also factored cleanly
-  through an `NT`-free ergoregion-Killing interface).
+  real analyticity or `NT`.
 * **P. O. Mazur** (*J. Phys. A* **15** (1982), 3173–3180, `10.1088/0305-4470/15/10/021`) and
   **P. T. Chruściel, J. Lopes Costa, and M. Heusler** (*Living Rev. Relativ.* **15**:7 (2012),
   `10.12942/lrr-2012-7`; Chruściel–Costa *Astérisque* **321** (2008), `arXiv:0806.0016`) provide
   the classical Ernst–Mazur divergence identity and `I⁺`-regular black hole uniqueness framework.
-  Non-vacuity of `AsymptoticallyFlatRotatingDegenerateVacuumExterior4` across all 4D Kerr–Schild
-  extremal Kerr exteriors (`M > 0`, `|a| = M`) is machine-verified on the proof side in
-  `Solution.lean` (`AsymptoticEndWitness4.lean`).
+  Non-vacuity of `AsymptoticallyFlatRotatingDegenerateVacuumExterior4` and
+  `SatisfiesOrthogonalNontrapping4` across all 4D Kerr–Schild extremal Kerr exteriors (`M > 0`,
+  `|a| = M`) is machine-verified on the proof side in `Solution.lean` (`AsymptoticEndWitness4.lean`).
 -/
 
 @[expose] public section
@@ -338,13 +358,14 @@ def SatisfiesOrthogonalNontrapping4 (g : Sym2Field4) (Q : Set Vec3) : Prop :=
 
 /-! ### 3. Rotating Degenerate Horizon Collar, Asymptotically Flat End, and Extremal Kerr Target -/
 
-/-- Smooth (`C^∞`, non-analytic) 4D stationary asymptotically timelike Einstein pure-vacuum
-exterior spacetime `(E = ℝ × Q, g, T = ∂₀)` over a single `S²` horizon exterior
+/-- Smooth (`C^∞`, non-analytic, **`NT`-free**) 4D stationary asymptotically timelike Einstein
+pure-vacuum exterior spacetime `(E = ℝ × Q, g, T = ∂₀)` over a single `S²` horizon exterior
 `Q = Ψ₃ '' exteriorBall3 1`, satisfying global exterior regularity (`temporal_function`) and
-orthogonal nontrapping (`NT`), and adjoined along `ℋ = ℝ × ∂Q` inside `(Ω = ℝ × Ω₃, g)` to a
-connected two-sided smooth vacuum collar `(ℝ × W_col, Z_col, Φ_col, Ω_rot ≠ 0)` carrying an
-effective `2π`-periodic rotational Killing flow with degenerate (`κ = 0`) null generator
-`K = T - Ω_rot • Z_col`. -/
+adjoined along `ℋ = ℝ × ∂Q` inside `(Ω = ℝ × Ω₃, g)` to a connected two-sided smooth vacuum collar
+`(ℝ × W_col, Z_col, Φ_col, Ω_rot ≠ 0)` carrying an effective `2π`-periodic rotational Killing flow
+with degenerate (`κ = 0`) null generator `K = T - Ω_rot • Z_col`. Orthogonal nontrapping (`NT`) is
+**not** baked into this base structure so that the `NT`-free ergoregion-Killing / Condition `(E)`
+entry theorem and the `NT`-conditional theorem share identical spacetime and conclusion types. -/
 structure RotatingDegenerateVacuumExterior4 where
   r_in : ℝ
   r_in_pos : 0 < r_in
@@ -373,7 +394,6 @@ structure RotatingDegenerateVacuumExterior4 where
       (∀ x ∈ stationaryCylinder4 Q, dirDeriv4 ϑ x (stationaryVec4 x) = 1) ∧
       (∀ x ∈ stationaryCylinder4 Q,
         ∑ μ : Fin 4, ∑ ν : Fin 4, (g x)⁻¹ μ ν * pderiv4 μ ϑ x * pderiv4 ν ϑ x < 0)
-  orthogonal_nontrapping : SatisfiesOrthogonalNontrapping4 g Q
   W_col : Set Vec3
   W_col_open : IsOpen W_col
   W_col_connected : IsConnected W_col
@@ -413,6 +433,57 @@ def RotatingDegenerateVacuumExterior4.exteriorDomain
 def RotatingDegenerateVacuumExterior4.horizonSection3
     (S : RotatingDegenerateVacuumExterior4) : Set Vec3 :=
   S.Ψ₃ '' unitSphere3
+
+/-- Open exterior ergoregion `{x ∈ E | g_x(T, T) > 0}` of `S`. -/
+def RotatingDegenerateVacuumExterior4.openErgoregion
+    (S : RotatingDegenerateVacuumExterior4) : Set Vec4 :=
+  {x ∈ S.exteriorDomain | 0 < killingNorm4 stationaryVec4 S.g x}
+
+/-- Closed exterior ergoregion `{x ∈ E | g_x(T, T) ≥ 0}` in `E` of `S`. -/
+def RotatingDegenerateVacuumExterior4.closedErgoregion
+    (S : RotatingDegenerateVacuumExterior4) : Set Vec4 :=
+  {x ∈ S.exteriorDomain | 0 ≤ killingNorm4 stationaryVec4 S.g x}
+
+/-- **`NT`-Free Ergoregion Rotational Killing Witness (`ErgoregionRotationalKillingExtension4`)**:
+output of ergoregion rotational Killing continuation across a connected stationary open neighborhood
+`ℝ × W_ext` (`W_ext ⊆ S.Q`) of the entire closed exterior ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`
+(produced without `NT` under Condition `(E)` by
+`TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension`, or under `NT` by `PR #1038`),
+carrying an effective `2π`-periodic rotational Killing flow `(Z, Φ)` agreeing with `S.Z_col` on an
+exterior horizon collar `W_col' ∩ S.Q`, satisfying Papapetrou–Carter circularity on `ℝ × W_ext`,
+having `g(Z, Z) > 0` and `W[T, Z] > 0` on `S.openErgoregion`, and providing local strictly timelike
+Killing fields `K_p` around every exterior point `p ∈ E`. -/
+structure ErgoregionRotationalKillingExtension4
+    (S : RotatingDegenerateVacuumExterior4) where
+  W_col' : Set Vec3
+  W_ext : Set Vec3
+  Z : VecField4
+  Φ : ℝ → Vec4 → Vec4
+  W_col'_open : IsOpen W_col'
+  W_col'_sub : W_col' ⊆ S.W_col
+  horizon_sub_W_col' : S.horizonSection3 ⊆ W_col'
+  W_ext_open : IsOpen W_ext
+  W_ext_connected : IsConnected W_ext
+  W_ext_sub_Q : W_ext ⊆ S.Q
+  collar_sub_ext : W_col' ∩ S.Q ⊆ W_ext
+  closed_ergoregion_sub_ext :
+    S.closedErgoregion ⊆ stationaryCylinder4 W_ext
+  periodic_flow :
+    IsEffectivePeriodicKillingFlow4 Z Φ S.g (stationaryCylinder4 W_ext)
+  agrees_on_collar :
+    ∀ x ∈ stationaryCylinder4 (W_col' ∩ S.Q), Z x = S.Z_col x
+  circularity :
+    SatisfiesPapapetrouCircularity4 stationaryVec4 Z S.g (stationaryCylinder4 W_ext)
+  spacelike_and_orbit_area_pos_on_open_ergoregion :
+    ∀ x ∈ S.openErgoregion,
+      0 < killingNorm4 Z S.g x ∧
+      0 < orbitAreaInvariant4 stationaryVec4 Z S.g x
+  everywhere_locally_timelike_killing :
+    ∀ p ∈ S.exteriorDomain,
+      ∃ (V : Set Vec3) (K_p : VecField4),
+        IsOpen V ∧ V ⊆ S.Q ∧ spatialProj4 p ∈ V ∧
+        IsKillingField4 K_p S.g (stationaryCylinder4 V) ∧
+        ∀ x ∈ stationaryCylinder4 V, killingNorm4 K_p S.g x < 0
 
 /-- Flat 4D Minkowski metric `η = diag(-1, 1, 1, 1)`. -/
 def minkowskiMat4 : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -467,9 +538,9 @@ def axialFlow4 (θ : ℝ) (x : Vec4) : Vec4 :=
 def stationaryEndMap4 (τ_end : Vec3 → ℝ) (Φ_end : Vec3 → Vec3) (x : Vec4) : Vec4 :=
   spacetimePoint4 (x 0 + τ_end (spatialProj4 x)) (Φ_end (spatialProj4 x))
 
-/-- Smooth (`C^∞`, non-analytic) 4D asymptotically flat stationary pure-vacuum exterior spacetime
-assuming `NT` and a two-sided smooth vacuum collar carrying an effective `2π`-periodic rotational
-Killing field (`RotatingDegenerateVacuumExterior4`), equipped with a single stationary
+/-- Smooth (`C^∞`, non-analytic, **`NT`-free**) 4D asymptotically flat stationary pure-vacuum
+exterior spacetime adjoined to a two-sided smooth vacuum collar carrying an effective `2π`-periodic
+rotational Killing field (`RotatingDegenerateVacuumExterior4`), equipped with a single stationary
 asymptotically flat outer end chart `Φ̂_end(t, y) = (t + τ_end(y), Φ_end(y))` on
 `ℝ × {y ∈ ℝ³ | ‖y‖ > R_end}` satisfying `O₂(‖y‖⁻¹)` metric decay and `g_{0i} = O₂(‖y‖⁻²)`
 ADM rest-frame / zero-NUT-charge mixed decay (**weaker than** the 6-derivative `O₆` + explicit
@@ -586,25 +657,45 @@ structure GlobalExtremalKerrIsometry4
     ∀ (θ : ℝ), ∀ x ∈ S.toExterior.exteriorDomain,
       Υ (Φ θ x) = axialFlow4 θ (Υ x)
 
-/-! ### 4. Headline Claim -/
+/-! ### 4. Headline Claims (`NT`-Free Ergoregion-Killing Entry & `NT`-Conditional Uniqueness) -/
+
+/-- **`NT`-Free Ergoregion-Killing / Condition `(E)` Entry Claim — Smooth (`C^∞`, Non-Analytic)
+4D Rotating Degenerate Vacuum Black Hole Uniqueness Given Ergoregion Rotational Symmetry**:
+Assuming **no orthogonal nontrapping (`NT`)**, **no** real analyticity, **no** pre-assumed global
+axisymmetry, **no** `dρ ≠ 0` Weyl-chart assumption, and **no** collar Mars–Simon condition, every
+smooth 4D asymptotically flat stationary pure-vacuum (`Ric(g) = 0`) rotating degenerate (`κ = 0`)
+exterior `S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4` equipped with an ergoregion
+rotational Killing extension `ErgoregionRotationalKillingExtension4 S.toExterior` (as produced
+without `NT` under Condition `(E)` by
+`TruthMines.Results.NontrappingFreeDegenerateErgoregionExtension`) admits global smooth `2π`-periodic
+exterior rotational symmetry `(Z, Φ)` across `E = ℝ × S.toExterior.Q` and a global smooth time- and
+rotation-equivariant Lorentzian isometry onto the 4D extremal Kerr exterior
+`(stationaryCylinder4 (extremalKerrExterior3 M), kerrSchildKerrMetric4 M a)` at the uniquely
+determined extremal parameters `M = 1 / (2 |Ω_rot|) > 0`, `a = 1 / (2 Ω_rot)` (`|a| = M`,
+`Ω_rot = a / (2 M²)`). -/
+def Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness_of_ergoregion_killing : Prop :=
+  ∀ (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4),
+    ErgoregionRotationalKillingExtension4 S.toExterior →
+    Nonempty (GlobalExtremalKerrIsometry4 S)
 
 /-- **Headline Claim — Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum
 Black Holes Assuming `NT` and a Two-Sided Smooth `2π`-Periodic Killing Collar**:
 Without assuming real analyticity, global axisymmetry, `dρ ≠ 0`, Condition `(E)`, absence of
 ergoregion islands, or any collar Mars–Simon condition, every smooth 4D asymptotically flat
 stationary pure-vacuum (`Ric(g) = 0`) exterior `S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4`
-(carrying orthogonal nontrapping `NT`, global exterior regularity `temporal_function` over a single
-`S²` horizon exterior `Q = Ψ₃ '' exteriorBall3 1`, a two-sided smooth vacuum collar with an
-effective `2π`-periodic rotational Killing flow `(Z_col, Φ_col, Ω_rot ≠ 0)`, and a single `O₂(r⁻¹)`
-asymptotically flat outer end with `g_{0i} = O₂(r⁻²)`) admits global smooth `2π`-periodic exterior
-rotational symmetry `(Z, Φ)` (`[T, Z] = 0`, `Φ_{2π} = Id_E`, global circularity, off-axis
-`g(Z, Z) > 0` and `W[T, Z] > 0`) and a global smooth time- and rotation-equivariant Lorentzian
+(carrying global exterior regularity `temporal_function` over a single `S²` horizon exterior
+`Q = Ψ₃ '' exteriorBall3 1`, a two-sided smooth vacuum collar with an effective `2π`-periodic
+rotational Killing flow `(Z_col, Φ_col, Ω_rot ≠ 0)`, and a single `O₂(r⁻¹)` asymptotically flat
+outer end with `g_{0i} = O₂(r⁻²)`) satisfying orthogonal nontrapping
+`SatisfiesOrthogonalNontrapping4 S.toExterior.g S.toExterior.Q` admits global smooth `2π`-periodic
+exterior rotational symmetry `(Z, Φ)` and a global smooth time- and rotation-equivariant Lorentzian
 isometry onto the 4D extremal Kerr exterior
 `(stationaryCylinder4 (extremalKerrExterior3 M), kerrSchildKerrMetric4 M a)` at the uniquely
 determined extremal parameters `M = 1 / (2 |Ω_rot|) > 0`, `a = 1 / (2 Ω_rot)` (`|a| = M`,
 `Ω_rot = a / (2 M²)`). -/
 def Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness : Prop :=
-  ∀ S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4,
+  ∀ (S : AsymptoticallyFlatRotatingDegenerateVacuumExterior4),
+    SatisfiesOrthogonalNontrapping4 S.toExterior.g S.toExterior.Q →
     Nonempty (GlobalExtremalKerrIsometry4 S)
 
 end TruthMines.Results.SmoothExtremalKerrUniqueness
