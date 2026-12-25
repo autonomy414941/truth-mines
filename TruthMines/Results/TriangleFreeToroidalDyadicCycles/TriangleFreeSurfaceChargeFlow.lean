@@ -3,11 +3,12 @@ module
 public import TruthMines.Results.TriangleFreeToroidalDyadicCycles.TriangleFreeSurfaceOrbitCounts
 
 /-!
-# Charge conservation on the actual face and vertex sets
+# Initial surface charge and zero-sum rigidity
 
-The total charge equals 24 times the Euler characteristic. Any transfer
-matrix preserves the total, so for Euler characteristic zero a
-nonpositive final charge on every entity forces equality at every entity.
+The initial charge `surfaceCharge` on vertices and faces sums to `24` times the
+Euler characteristic (`sum_surfaceCharge`), and `nonpositive_all_zero_of_total_zero`
+concludes that a nonpositive charge distribution with nonnegative total vanishes
+identically.
 -/
 
 @[expose] public section
@@ -15,14 +16,6 @@ nonpositive final charge on every entity forces equality at every entity.
 namespace TruthMines.Results.TriangleFreeToroidalDyadicCycles
 
 open scoped BigOperators
-
-def receiveCharge {I : Type*} [Fintype I] (initial : I → ℤ) (t : I → I → ℤ) (a : I) : ℤ :=
-  initial a - (∑ b, t a b) + (∑ b, t b a)
-
-theorem sum_receiveCharge {I : Type*} [Fintype I] (initial : I → ℤ) (t : I → I → ℤ) :
-    (∑ a, receiveCharge initial t a) = ∑ a, initial a := by
-  have hSwap : (∑ a, ∑ b, t b a) = ∑ a, ∑ b, t a b := Finset.sum_comm
-  simp only [receiveCharge, Finset.sum_add_distrib, Finset.sum_sub_distrib, hSwap, sub_add_cancel]
 
 theorem nonpositive_all_zero_of_total_zero {I : Type*} [Fintype I] (q : I → ℤ)
     (h : ∀ a, q a ≤ 0) (ht : (∑ a, q a) = 0) : ∀ a, q a = 0 := by
@@ -54,13 +47,6 @@ theorem sum_surfaceCharge [Fintype R.Face] :
     initial_charge_sum (Finset.univ : Finset V) (Finset.univ : Finset R.Face)
       (fun v => (G.degree v : ℤ)) (fun f => (R.classFaceLength f : ℤ))
       (G.edgeFinset.card : ℤ) R.eulerCharacteristic hv hf he
-
-theorem torus_nonpositive_charges_are_zero [Fintype R.Face]
-    (hTorus : R.eulerCharacteristic = 0) (t : (V ⊕ R.Face) → (V ⊕ R.Face) → ℤ)
-    (h : ∀ a, receiveCharge R.surfaceCharge t a ≤ 0) :
-    ∀ a, receiveCharge R.surfaceCharge t a = 0 := by
-  apply nonpositive_all_zero_of_total_zero _ h
-  rw [sum_receiveCharge, R.sum_surfaceCharge, hTorus, mul_zero]
 
 end CyclicNeighbors
 end TruthMines.Results.TriangleFreeToroidalDyadicCycles

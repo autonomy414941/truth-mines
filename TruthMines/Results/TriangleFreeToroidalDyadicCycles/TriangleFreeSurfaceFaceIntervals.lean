@@ -77,17 +77,5 @@ theorem faceInterval_mem_face (d : G.Dart) (start len : ℕ) {x : V}
   obtain ⟨i, hi⟩ := hx
   exact ⟨R.faceDart (start + i.val) d, R.faceDart_sameCycle _ _, hi⟩
 
-theorem disjoint_faceIntervals (hR : R.IsPolyhedral) (d : G.Dart)
-    (hpos : 0 < R.faceSize d) (s t m n : ℕ)
-    (hDisj : ∀ i : Fin (m + 1), ∀ j : Fin (n + 1),
-      (s + i.val) % R.faceSize d ≠ (t + j.val) % R.faceSize d) :
-    (R.faceInterval d s m).support.Disjoint (R.faceInterval d t n).support := by
-  rw [List.disjoint_left]
-  intro x hp hq
-  rw [faceInterval_support, List.mem_ofFn] at hp hq
-  obtain ⟨i, hi⟩ := hp
-  obtain ⟨j, hj⟩ := hq
-  exact hDisj i j (R.faceIndex_mod_eq_of_vertex_eq hR d hpos (hi.trans hj.symm))
-
 end CyclicNeighbors
 end TruthMines.Results.TriangleFreeToroidalDyadicCycles

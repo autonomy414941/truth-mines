@@ -54,12 +54,6 @@ theorem mem_faceCycleWalk_darts_sameCycle {d e : G.Dart} (he : e ∈ (R.faceCycl
   obtain ⟨i, hi⟩ := he
   exact hi ▸ R.faceDart_sameCycle i.val d
 
-theorem sameCycle_mem_faceCycleWalk_darts {d e : G.Dart} (hPos : 0 < R.faceSize d)
-    (he : R.faceStep.SameCycle d e) : e ∈ (R.faceCycleWalk d).darts := by
-  obtain ⟨i, hi⟩ := R.exists_faceDart_of_sameCycle hPos he
-  rw [R.faceCycleWalk_darts, List.mem_ofFn]
-  exact ⟨i, hi⟩
-
 theorem sameCycle_distinct_head (hR : R.IsPolyhedral) {d e : G.Dart}
     (hs : R.faceStep.SameCycle d e) (hne : d ≠ e) : d.snd ≠ e.snd := by
   intro h

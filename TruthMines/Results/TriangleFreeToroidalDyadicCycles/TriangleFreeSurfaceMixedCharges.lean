@@ -149,15 +149,6 @@ theorem finalCharge_all_nonpositive (hR : R.IsPolyhedral) (hMin : ∀ v, 3 ≤ G
       exact R.clean_pentagon_nonpositive hR hMin hNo3 hShort f ⟨hp, hc⟩
     · exact (R.nonpent_face_charge hR hMin hNo3 hShort f hp).1
 
-theorem polyhedral_positive_euler_has_dyadic (hR : R.IsPolyhedral)
-    (hMin : ∀ v, 3 ≤ G.degree v) (hNo3 : ¬ HasCycleLength G 3)
-    (hEuler : 0 < R.eulerCharacteristic) : HasShortDyadicCycle G := by
-  by_contra hShort
-  have hTotal : (∑ a, R.finalCharge a) ≤ 0 :=
-    Finset.sum_nonpos (fun a _ => R.finalCharge_all_nonpositive hR hMin hNo3 hShort a)
-  rw [R.sum_finalCharge] at hTotal
-  omega
-
 theorem neutral_high_vertex_data (hR : R.IsPolyhedral) (hMin : ∀ v, 3 ≤ G.degree v)
     (hNo3 : ¬ HasCycleLength G 3) (hShort : ¬ HasShortDyadicCycle G) {v : V}
     (hV : 4 ≤ G.degree v) (hZero : R.finalCharge (Sum.inl v) = 0) :

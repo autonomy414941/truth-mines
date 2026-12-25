@@ -66,13 +66,6 @@ theorem five_hex_contact_paths (i : Fin 8) (j : Fin 3) :
       (j.val + 1) (fiveHexContactPath i j) := by
   fin_cases i <;> fin_cases j <;> decide
 
-/-- When the first exterior arc is absent, the contact sites are numbered
-backwards from vertex 5, beginning at outer-rim position 11. -/
-theorem four_hex_contact_paths (i : Fin 5) (j : Fin 3) :
-    ClosesDyadic (pentagonRingEdge false) 5 ⟨16 - i.val, by omega⟩
-      (j.val + 1) (fourHexContactPath i j) := by
-  fin_cases i <;> fin_cases j <;> decide
-
 def semiNeighborPaths : Fin 4 → List (Fin 20) := ![[19, 5, 0, 4, 3, 14, 13, 12, 11, 2, 1, 8, 7, 6], [19, 18, 17, 4, 0, 1, 2, 11, 10, 9, 8, 7, 6], [19, 5, 0, 4, 3, 2, 11, 10, 9, 8, 7, 6], [19, 5, 0, 4, 3, 2, 1, 8, 7, 6]]
 
 def semiNeighborArcLengths : Fin 4 → ℕ := ![3, 4, 5, 7]
@@ -86,12 +79,6 @@ theorem all_hex_semineighbor_paths (i : Fin 4) :
 
 def soleLongNeighborPaths : Fin 2 → List (Fin 20) :=
   ![[5, 0, 4, 17, 16, 15, 14, 3, 2, 11, 10, 9, 8], [5, 0, 4, 3, 14, 13, 12, 11, 2, 1, 8]]
-
-/-- The remaining 7- and 9-face cases use exterior arcs of length 4 and 6. -/
-theorem four_hex_neighbor_paths (i : Fin 2) :
-    CheckedPath (pentagonRingEdge false) 5 8 (soleLongNeighborPaths i) ∧
-      (soleLongNeighborPaths i).length - 1 + (4 + 2 * i.val) = 16 := by
-  fin_cases i <;> decide
 
 def hubRimForward (u v : Fin 15) : Bool :=
   decide (u.val < 14 ∧ v.val = (u.val + 1) % 14) ||

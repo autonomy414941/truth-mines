@@ -3,11 +3,11 @@ module
 public import TruthMines.Results.TriangleFreeToroidalDyadicCycles.TriangleFreeSurfaceFaceDetours
 
 /-!
-# Direct charge slots of a heptagon and a decagon
+# Clean pentagons and compatible facial detours
 
-Two clean pentagons cannot share any vertex if an octagon is absent. Thus
-their length-four detours are compatible and the octagon-free direct
-receivers cannot select respectively three or two of those detours.
+Two clean pentagons cannot share any vertex if an octagon is absent, so their
+length-four detours along a receiving face are pairwise compatible
+(`clean_pentagon_detours_cycle`).
 -/
 
 @[expose] public section
@@ -104,20 +104,6 @@ theorem clean_pentagon_detours_cycle (hR : R.IsPolyhedral) (hNo8 : ¬ HasCycleLe
   have hDiff := R.distinct_boundary_edges_have_distinct_opposite_faces hR (by omega) hs hn
   exact R.clean_pentagon_avoids_other_pentagon hR hNo8 (hPent e he hpE).1 (hPent f hf hpF).1
     (hPent e he hpE).2 hDiff v hv
-
-theorem three_clean_pentagons_on_heptagon_C16 (hR : R.IsPolyhedral) (hNo8 : ¬ HasCycleLength G 8)
-    (d : G.Dart) (hLen : R.faceSize d = 7) (pick : G.Dart → Bool)
-    (hPent : ∀ e ∈ (R.faceCycleWalk d).darts, pick e = true →
-      R.faceSize e.symm = 5 ∧ R.IsCubicFace e.symm)
-    (hCount : (R.faceCycleWalk d).darts.countP pick = 3) : HasCycleLength G 16 := by
-  simpa [hLen, hCount] using R.clean_pentagon_detours_cycle hR hNo8 d (by omega) pick hPent
-
-theorem two_clean_pentagons_on_decagon_C16 (hR : R.IsPolyhedral) (hNo8 : ¬ HasCycleLength G 8)
-    (d : G.Dart) (hLen : R.faceSize d = 10) (pick : G.Dart → Bool)
-    (hPent : ∀ e ∈ (R.faceCycleWalk d).darts, pick e = true →
-      R.faceSize e.symm = 5 ∧ R.IsCubicFace e.symm)
-    (hCount : (R.faceCycleWalk d).darts.countP pick = 2) : HasCycleLength G 16 := by
-  simpa [hLen, hCount] using R.clean_pentagon_detours_cycle hR hNo8 d (by omega) pick hPent
 
 end CyclicNeighbors
 end TruthMines.Results.TriangleFreeToroidalDyadicCycles

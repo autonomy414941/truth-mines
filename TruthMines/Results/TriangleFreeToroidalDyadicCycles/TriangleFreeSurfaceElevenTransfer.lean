@@ -70,11 +70,5 @@ theorem pentagon_eleven_unique_nonhex_neighbor_C16 (hR : R.IsPolyhedral) (d : G.
   exact R.trivalent_corner_has_C16 hR d e f rfl rfl hCubic h₀₁ h₁₂ h₂₀
     (by omega) (by omega) (by omega) (by omega)
 
-theorem eleven_receiver_no_heavy_pentagon (hR : R.IsPolyhedral) (d : G.Dart)
-    (hP : R.faceSize d = 5) (hL : R.faceSize d.symm = 11)
-    (hCubic : R.next (R.next (R.next d)) = d) (hNo : ¬ HasCycleLength G 16) :
-    ¬ (∀ e : G.Dart, R.faceStep.SameCycle d e → e ≠ d → R.faceSize e.symm = 6) :=
-  fun hHex => hNo (R.pentagon_eleven_unique_nonhex_neighbor_C16 hR d hP hL hCubic hHex)
-
 end CyclicNeighbors
 end TruthMines.Results.TriangleFreeToroidalDyadicCycles

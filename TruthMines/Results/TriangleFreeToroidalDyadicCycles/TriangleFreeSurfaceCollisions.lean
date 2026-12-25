@@ -7,8 +7,9 @@ public import TruthMines.Results.TriangleFreeToroidalDyadicCycles.TriangleFreeSu
 
 The two hexagonal arcs in this scaffold are nonconsecutive around the pentagon.
 Under proper face intersection their overlap is empty, one vertex, or an edge.
-This file checks the 8-cycles forced by the relevant one-vertex overlaps and by
-all possible shared edges, and transfers these local cycles to ambient graphs.
+This file checks the collapsed octagon witnesses forced by the relevant
+one-vertex overlaps and shared edges for use in `TriangleFreeSurfaceTwoArcMatch.lean`
+and `TriangleFreeSurfaceFourCollar.lean`.
 -/
 
 @[expose] public section
@@ -124,37 +125,5 @@ theorem edge_contact_octagon_checked (reversed : Bool) (i j : Fin 2) :
     CheckedCollapsedOctagon twoHexArcEdge (edgeContactRep reversed i j)
       (edgeContactOctagon reversed i j) := by
   cases reversed <;> fin_cases i <;> fin_cases j <;> decide
-
-theorem checked_collapsed_octagon_realizes {n : ℕ} [NeZero n] {V : Type*}
-    {G : SimpleGraph V} {edge : Fin n → Fin n → Bool} {representative : Fin n → Fin n}
-    {vertices : List (Fin n)} (f : Fin n → V)
-    (hconst : ∀ a, f (representative a) = f a)
-    (hsep : ∀ a b, f a = f b → representative a = representative b)
-    (hEdge : ∀ a b, edge a b = true → G.Adj (f a) (f b))
-    (row : CheckedCollapsedOctagon edge representative vertices) : HasCycleLength G 8 := by
-  apply checkedOctagon_realizes f ?_ (fun a b h => collapsedEdge_sound f hconst hEdge h) row.1
-  intro a ha b hb hab
-  rw [← row.2 a ha, ← row.2 b hb]
-  exact hsep a b hab
-
-/-- An ambient realization of the chart with a forbidden single contact has an
-8-cycle. Equality of images is required only to give equality of representatives. -/
-theorem single_hex_contact_forces_C8 {V : Type*} {G : SimpleGraph V}
-    (f : Fin 14 → V) (i j : Fin 3)
-    (h : 2 ≤ i.val + (j.val + 1) ∧ i.val + (j.val + 1) ≤ 4)
-    (hconst : ∀ a, f (singleContactRep i j a) = f a)
-    (hsep : ∀ a b, f a = f b → singleContactRep i j a = singleContactRep i j b)
-    (hEdge : ∀ a b, twoHexArcEdge a b = true → G.Adj (f a) (f b)) :
-    HasCycleLength G 8 :=
-  checked_collapsed_octagon_realizes f hconst hsep hEdge (single_contact_octagon_checked i j h)
-
-theorem hex_contact_edge_forces_C8 {V : Type*} {G : SimpleGraph V}
-    (f : Fin 14 → V) (reversed : Bool) (i j : Fin 2)
-    (hconst : ∀ a, f (edgeContactRep reversed i j a) = f a)
-    (hsep : ∀ a b, f a = f b → edgeContactRep reversed i j a = edgeContactRep reversed i j b)
-    (hEdge : ∀ a b, twoHexArcEdge a b = true → G.Adj (f a) (f b)) :
-    HasCycleLength G 8 :=
-  checked_collapsed_octagon_realizes f hconst hsep hEdge
-    (edge_contact_octagon_checked reversed i j)
 
 end TruthMines.Results.TriangleFreeToroidalDyadicCycles

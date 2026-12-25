@@ -62,10 +62,6 @@ variable {V : Type*} {G : SimpleGraph V} (R : CyclicNeighbors G)
 def FaceTouches (d e : G.Dart) : Prop :=
   ∃ b : G.Dart, R.faceStep.SameCycle d b ∧ R.faceStep.SameCycle e b.symm
 
-theorem faceTouches_symm {d e : G.Dart} (h : R.FaceTouches d e) : R.FaceTouches e d := by
-  obtain ⟨b, h₁, h₂⟩ := h
-  exact ⟨b.symm, h₂, by rwa [SimpleGraph.Dart.symm_symm]⟩
-
 theorem three_face_chain_outer_cycle {x y : G.Dart} (hR : R.IsPolyhedral)
     (hM : R.faceStep.SameCycle x y) (hA : 3 ≤ R.faceSize x)
     (hB : 3 ≤ R.faceSize x.symm) (hC : 3 ≤ R.faceSize y.symm)

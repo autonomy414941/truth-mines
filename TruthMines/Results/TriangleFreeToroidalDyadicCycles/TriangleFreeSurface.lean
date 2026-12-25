@@ -7,7 +7,7 @@ public import TruthMines.Results.TriangleFreeToroidalDyadicCycles.Statement
 # Basic lemmas and charge arithmetic for triangle-free surface maps
 
 This module proves basic dart-step properties, initial Euler-characteristic
-charge accounting, and integer charge and annulus inequalities used by the
+charge accounting, and annulus arithmetic used by the
 discharging proof in `TriangleFreeSurfaceToroidalProof.lean`.
 -/
 
@@ -33,25 +33,6 @@ theorem initial_charge_sum {V F : Type*} (vs : Finset V) (fs : Finset F)
       24 * χ := by
   simp only [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum]
   rw [hv, hf]
-  omega
-
-/-- An edge slot receiving directly ties up both of its endpoints. -/
-theorem large_face_charge_nonpositive (len direct indirect : ℕ) (hlen : 12 ≤ len)
-    (hslots : 2 * direct + indirect ≤ len) :
-    (24 : ℤ) - 4 * (len : ℤ) + 4 * (direct : ℤ) + (indirect : ℤ) ≤ 0 := by
-  omega
-
-/-- A pentagonal corner at a high-degree vertex rules out two of its incident edges
-as incoming hexagon links. -/
-theorem high_vertex_charge_nonpositive (d pent links : ℕ) (hd : 4 ≤ d)
-    (hslots : 2 * pent + links ≤ d) :
-    (24 : ℤ) - 8 * (d : ℤ) + 4 * (pent : ℤ) + (links : ℤ) ≤ 0 := by
-  omega
-
-theorem high_vertex_charge_eq_zero (d pent links : ℕ) (hd : 4 ≤ d)
-    (hslots : 2 * pent + links ≤ d)
-    (hzero : (24 : ℤ) - 8 * (d : ℤ) + 4 * (pent : ℤ) + (links : ℤ) = 0) :
-    d = 4 ∧ pent = 2 ∧ links = 0 := by
   omega
 
 private theorem five_side_arc

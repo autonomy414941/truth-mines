@@ -150,11 +150,6 @@ theorem five_hex_mirrored_paths (i : Fin 8) (j : Fin 3) :
       (j.val + 1) (fiveHexMirroredPath i j) := by
   fin_cases i <;> fin_cases j <;> decide
 
-theorem four_hex_mirrored_paths (i : Fin 5) (j : Fin 3) :
-    ClosesDyadic (pentagonRingEdge false) 8 ⟨16 - i.val, by omega⟩
-      (j.val + 1) (fourHexMirroredPath i j) := by
-  fin_cases i <;> fin_cases j <;> decide
-
 /-- The only possible contacts in the all-hexagonal ring, with indices 5 through 19
 reserved for the outer rim. -/
 def FiveHexSites (t : Fin 20) : Prop := 9 ≤ t.val ∧ t.val ≤ 16
@@ -171,19 +166,6 @@ private theorem five_site_table {start : Fin 20} (paths : Fin 8 → Fin 3 → Li
   let i : Fin 8 := ⟨t.val - 9, by omega⟩
   let j : Fin 3 := ⟨k - 1, by omega⟩
   have hit : (⟨9 + i.val, by have := i.isLt; omega⟩ : Fin 20) = t :=
-    Fin.ext (by dsimp [i]; omega)
-  have hjk : j.val + 1 = k := by dsimp [j]; omega
-  exact ⟨paths i j, by simpa only [hit, hjk] using hpaths i j⟩
-
-private theorem four_site_table {start : Fin 20} (paths : Fin 5 → Fin 3 → List (Fin 20))
-    (hpaths : ∀ i : Fin 5, ∀ j : Fin 3,
-      ClosesDyadic (pentagonRingEdge false) start ⟨16 - i.val, by omega⟩
-        (j.val + 1) (paths i j)) :
-    HasContactTable (pentagonRingEdge false) start FourHexSites := by
-  rintro t ⟨htlo, hthi⟩ k hk₀ hk₃
-  let i : Fin 5 := ⟨16 - t.val, by omega⟩
-  let j : Fin 3 := ⟨k - 1, by omega⟩
-  have hit : (⟨16 - i.val, by omega⟩ : Fin 20) = t :=
     Fin.ext (by dsimp [i]; omega)
   have hjk : j.val + 1 = k := by dsimp [j]; omega
   exact ⟨paths i j, by simpa only [hit, hjk] using hpaths i j⟩
@@ -223,25 +205,6 @@ theorem all_hex_short_semineighbor_forces_dyadic {V : Type*} {G : SimpleGraph V}
   have hnone : ¬ ∃ k, 0 < k ∧ k < p.length ∧ p.getVert k ∈ Set.range f :=
     fun h => hno (two_sided_contact_forces_dyadic f hinj hEdge p hp hmax htableS htableT hS hT h)
   obtain ⟨hpath, hsum⟩ := all_hex_semineighbor_paths i
-  apply hno (checkedPath_closes_external f hinj hEdge p hp
-    (no_contact_disjoint_tails f hinj hpath p hnone) ⟨hpath, Or.inr ?_⟩)
-  simpa only [hlen] using hsum
-
-/-- The corresponding exclusion for a sole 7- or 9-face at a four-hexagonal ring. -/
-theorem four_hex_short_neighbor_forces_dyadic {V : Type*} {G : SimpleGraph V}
-    (f : Fin 20 → V) (hinj : Function.Injective f)
-    (hEdge : ∀ u v, pentagonRingEdge false u v = true → G.Adj (f u) (f v))
-    (p : G.Walk (f 8) (f 5)) (hp : p.IsPath)
-    (hS : HasAllowedContacts f p FourHexSites)
-    (hT : HasAllowedContacts f p.reverse FourHexSites)
-    (i : Fin 2) (hlen : p.length = 4 + 2 * i.val) : HasShortDyadicCycle G := by
-  by_contra hno
-  have htableS := four_site_table fourHexMirroredPath four_hex_mirrored_paths
-  have htableT := four_site_table fourHexContactPath four_hex_contact_paths
-  have hmax : p.length ≤ 7 := by have := i.isLt; omega
-  have hnone : ¬ ∃ k, 0 < k ∧ k < p.length ∧ p.getVert k ∈ Set.range f :=
-    fun h => hno (two_sided_contact_forces_dyadic f hinj hEdge p hp hmax htableS htableT hS hT h)
-  obtain ⟨hpath, hsum⟩ := four_hex_neighbor_paths i
   apply hno (checkedPath_closes_external f hinj hEdge p hp
     (no_contact_disjoint_tails f hinj hpath p hnone) ⟨hpath, Or.inr ?_⟩)
   simpa only [hlen] using hsum
