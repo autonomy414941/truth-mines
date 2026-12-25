@@ -25,8 +25,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 private abbrev Cov (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (k : ℕ) :=
   E [⋀^Fin k]→L[ℝ] ℂ
 
-private theorem covector_cast_eval {k l : ℕ} (h : k = l) (a : Cov E k) (v : Fin l → E) :
-    (cast (congrArg (Cov E) h) a) v = a (v ∘ finCongr h) := by
+public theorem covector_cast_eval {k l : ℕ} (h : k = l) (a : E [⋀^Fin k]→L[ℝ] ℂ)
+    (v : Fin l → E) :
+    (cast (congrArg (fun n => E [⋀^Fin n]→L[ℝ] ℂ) h) a) v = a (v ∘ finCongr h) := by
   cases h
   rfl
 
@@ -220,7 +221,8 @@ noncomputable section
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
 
-private theorem pull_chartForm_center {k : ℕ} (a : FormField E M k) (x : M) :
+/-- Pulling a chart expression back to the center recovers the original value. -/
+public theorem pull_chartForm_center {k : ℕ} (a : FormField E M k) (x : M) :
     (chartForm a x (chartAt E x x)).compContinuousLinearMap
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x) = a x := by
   have hx : x ∈ (chartAt E x).source := mem_chart_source E x

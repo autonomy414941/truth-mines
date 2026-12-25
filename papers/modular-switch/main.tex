@@ -1,0 +1,620 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\PassOptionsToPackage{hyphens,obeyspaces}{url}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Exponential Lower Bounds for Depth-Two Modular Circuits with Arbitrary Accepting Sets},
+  pdfauthor={},
+  pdfsubject={cs.CC, math.CO, cs.DM; MSC 68Q06, 68Q17, 06E30, 11T06, 68V20}
+]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Zm}[1]{\mathbb{Z}/#1\mathbb{Z}}
+\newcommand{\MOD}{\mathrm{MOD}}
+\newcommand{\AND}{\mathrm{AND}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Exponential Lower Bounds for Depth-Two Modular Circuits\\
+with Arbitrary Accepting Sets}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, and manuscript drafting, with fresh-context cross-vendor pre-submission auditing by OpenAI Codex.
+    Theorems~\ref{thm:main} and~\ref{thm:exp}, Corollary~\ref{cor:six-three}, and all intermediate propositions and lemmas in Sections~\ref{sec:filtration}--\ref{sec:mainproof} are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates.
+    The expository discussion in Section~\ref{sec:intro} and Remark~\ref{rem:expository} (the quadratic separation example for $M = 6$, $m = 3$, $A = \{0,3\}$, the $2^n$-gate realizability note, and the literature comparison) is manuscript-only context outside the Lean formalization.
+    Section~\ref{sec:formalization} gives the pinned commit, module inventory, exact verification counts, and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We prove explicit finite exponential lower bounds for depth-two generalized modular circuits whose top gate has modulus $M = p^a r^b$ (for distinct primes $p, r$ and $a, b \ge 0$, composite whenever $a, b \ge 1$) and whose bottom gates evaluate arbitrary integer-valued tables of affine forms modulo $m = p^c$ ($c \ge 1$), with completely arbitrary accepting sets at both the top gate and every bottom gate. For any nonconstant Hamming-weight residue test $R(|x| \bmod q)$ with $q \ge 2$ coprime to $pr$, setting $P = p^a$, $L = r^b$, $D = (P - 1)(m - 1)$, $J = Pm$, $t = J + D$, and $H = \binom{t}{J}$, we show that every size-$s$ circuit on $n \ge t(N + q)$ bits satisfies
+\[
+  m^N \le (1 + sm)^{(L - 1)H} (m - 1)^N.
+\]
+Consequently, whenever $b, c \ge 1$ and $n \ge t\bigl((m - 1)(k + m)(L - 1)H + q\bigr)$, the circuit requires at least $s \ge 2^k$ bottom gates (while for $b = 0$ and $n \ge t(1 + q)$ no circuit of any finite size exists). Specializing to $M = 6$ and $m = 3$ yields $3^N \le (1 + 3s)^{715} 2^N$ for $13(N + q) \le n$ and $s \ge 2^k$ for $n \ge 18590(k + 2) + 13q$. This resolves all accepting sets $A \subseteq \Zm{6}$ for $\MOD_6 \circ \MOD_3$ circuits, including the six cyclic intervals $\{a, a+1, a+2\}$ left open by Tomar (\texttt{hexagon:2612.00225v6}, Remark~3.4 and Closing Section), and extends uniformly to all bottom moduli $2^c$ and $3^c$ under top modulus $6$ as well as general moduli $p^a r^b$ over $p^c$.
+
+The proof combines a single multiplicative filtration lemma in two characteristics: over $\F_p$, low-degree multilinear polynomials on $t$ switched input copies force a pairwise modulo-$P$ collision on a fixed Hamming layer of weight $J$, so the $H$-entry modulo-$L$ record alone determines the dilated target function; over $\overline{\F_r}$, every function of this record lies in the span of at most $(1 + sm)^{(L - 1)H}$ additive characters of $(\Zm{m})^N$ shared uniformly across all $q$ cyclic padding shifts. Discrete Fourier inversion over $\overline{\F_r}$ extracts a single pure exponential $x \mapsto \eta^{|x|}$ ($\eta^q = 1$, $\eta \ne 1$), and a family of coordinatewise-annihilating linear functionals forces the disagreement boxes of the character list to cover all $m^N$ frequencies. All main theorems and algebraic lemmas are formally verified in Lean~4 across 19 modules (1,318 lines) using only standard Lean axioms.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} circuit complexity, depth-two modular circuits, composite modulus, arbitrary accepting sets, finite fields, additive characters, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 68Q06 (primary); 68Q17, 06E30, 11T06, 68V20.
+
+%======================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%======================================================================
+
+Proving exponential size lower bounds for constant-depth circuits with composite modular counting gates is one of the central obstacles in Boolean circuit complexity. Even at depth two---a single top modular gate fed by a bank of bottom modular gates---the known lower-bound picture depends sharply on the prime factorization of the top modulus and on the structure of the top accepting set.
+
+\paragraph{Prior work.}
+When the top modulus is a prime power $p^e$ and the target is a modular weight test $\MOD_q$ with $\gcd(q, pm) = 1$ (where $m$ is the bottom modulus), exponential lower bounds for depth-two modular circuits are classical: Krause and Pudl\'ak~\cite{KrausePudlak1997} established exponential lower bounds for prime-power top moduli (for prime $q \ne p$ and bottom modulus divisible by neither $p$ nor $q$) and highlighted depth-two circuits with composite moduli (notably $\MOD_6$) among their open problems (summarized in~\cite[p.~37]{Tomar2026} as leaving open top moduli with at least two distinct prime factors); Grolmusz and Tardos~\cite{GrolmuszTardos2000} proved exponential lower bounds for prime-power top moduli with arbitrary accepting sets (under their coprimality condition between the symmetric target's period and the circuit moduli).
+
+Recently, Tomar~\cite[Theorem~3.40, p.~34]{Tomar2026} extended exponential lower bounds for nonconstant Hamming-weight tests $R(|x| \bmod q)$ to arbitrary composite top modulus $M$ and bottom modulus $m$ with $\gcd(q, Mm) = 1$ whenever the top accepting set $A \subseteq \Zm{M}$ is a singleton $\{b\}$, the complement of a singleton, or more generally a Chinese-remainder product $A_1 \times \dots \times A_k$ or its complement~\cite[Remark~3.4, pp.~13--14]{Tomar2026}. For the specific case $M = 6$ and arbitrary accepting sets $A \subseteq \Zm{6}$, Tomar~\cite[Remark~3.4, p.~14]{Tomar2026} handled every accepting set when $m = 2$ (using the fact that a sum modulo $2$ is a single parity) and every accepting set \emph{except} the six cyclic intervals $\{a, a+1, a+2\}$ when $m = 3$ (via Green's Fourier degree bound~\cite{Green2000} and a degree-$2$ polynomial dichotomy over $\F_3$), noting in the closing section~\cite[p.~149]{Tomar2026} that ``these intervals, the other bottom moduli and the other composite $m$ remain open'' (where Tomar writes $m$ for the top modulus and $m'$ for the bottom modulus).
+
+\paragraph{Our contribution.}
+We eliminate all restrictions on the accepting sets---both at the top gate and at every bottom gate---whenever the bottom modulus is a prime power $m = p^c$ and the top modulus has the form $M = p^a r^b$ for a second prime $r \ne p$. In particular, for top modulus $M = 6$, we settle every accepting set $A \subseteq \Zm{6}$ (including all six cyclic intervals $\{a, a+1, a+2\}$) for every bottom modulus $m = 2^c$ or $m = 3^c$. Our bounds are completely finite, carry explicit constants with no asymptotic notation, and require no logarithms or rounding.
+
+\subsection{Circuit Model and Main Statements}
+
+We identify the Boolean cube $\{0,1\}^n$ with the collection of subsets $x \subseteq \{0,\dots,n-1\}$, so $|x|$ denotes the Hamming weight of $x$.
+
+\begin{definition}[Generalized modular gate bank]
+\label{def:bank}
+Let $n, s, m \in \N$. A \emph{bank} $C = (w, \sigma, T)$ of $s$ bottom gates on $n$ inputs with bottom modulus $m$ consists of weights $w_i : \{0,\dots,n-1\} \to \Zm{m}$, shifts $\sigma_i \in \Zm{m}$, and contribution tables $T_i : \Zm{m} \to \N$ for each $i \in \{0,\dots,s-1\}$. On an input $x \subseteq \{0,\dots,n-1\}$, its \emph{top sum} is
+\[
+  U_C(x) := \sum_{i=0}^{s-1} T_i\!\left(\sigma_i + \sum_{j \in x} w_i(j)\right) \in \N.
+\]
+Given a top modulus $M \in \N$, a top accepting table $A : \Zm{M} \to \{0,1\}$, a target modulus $q \in \N$, and a target table $R : \Zm{q} \to \{0,1\}$, we say that $(C, A)$ \emph{computes $R$} if
+\[
+  A\bigl(U_C(x) \bmod M\bigr) = R\bigl(|x| \bmod q\bigr)
+  \qquad \text{for all } x \subseteq \{0,\dots,n-1\}.
+\]
+\end{definition}
+
+For $m \ge 2$ and $M \ge 1$, Definition~\ref{def:bank} generalizes standard Boolean depth-two $\MOD_M^A \circ \MOD_m$ circuits: choosing $T_i(u) \in \{0, \mu_i\}$ encodes a Boolean bottom gate with arbitrary accepting set $B_i \subseteq \Zm{m}$ and positive wire multiplicity $\mu_i$; signed integer wire weights can be reduced modulo $M$ to $\{0,\dots,M-1\}$; and constants, negations, and direct input wires are all special cases of affine forms modulo $m$.
+
+For $P, m \in \N$, define the switching parameters
+\begin{align}
+  D(P, m) &:= (P - 1)(m - 1), &
+  J(P, m) &:= P m, \nonumber \\
+  t(P, m) &:= J(P, m) + D(P, m), &
+  H(P, m) &:= \binom{t(P, m)}{J(P, m)}.
+  \label{eq:params}
+\end{align}
+
+\begin{theorem}[Finite switching lower bound]
+\label{thm:main}
+Let $p \ne r$ be distinct primes, and let $a, b, c \in \N$ and $n, N, s, q \in \N$ satisfy $q \ge 2$ and $\gcd(q, pr) = 1$. Put $P = p^a$, $L = r^b$, $m = p^c$, $t = t(P, m)$, and $H = H(P, m)$ as in~\eqref{eq:params}. Suppose $t(N + q) \le n$ and a bank $C$ of size $s$ with bottom modulus $m$ together with an accepting table $A : \Zm{PL} \to \{0,1\}$ computes a nonconstant target $R : \Zm{q} \to \{0,1\}$ (i.e., there exist $u, v \in \Zm{q}$ with $R(u) \ne R(v)$). Then
+\begin{equation}
+  m^N \le (1 + sm)^{(L - 1) H} (m - 1)^N.
+  \label{eq:main-bound}
+\end{equation}
+\end{theorem}
+
+Note that when $b = 0$ (so $L = 1$, meaning the top and bottom moduli are powers of the same prime $p$), inequality~\eqref{eq:main-bound} collapses to $m^N \le (m - 1)^N$, which is impossible for $N \ge 1$ (so no circuit of any finite size exists once $n \ge t(1 + q)$). When $b \ge 1$ and $c \ge 1$, eliminating the ratio $(m/(m-1))^N$ via an elementary integer Bernoulli inequality yields an explicit exponential size bound without logarithms.
+
+\begin{theorem}[Explicit exponential size bound]
+\label{thm:exp}
+Retain the notation and circuit hypotheses of Theorem~\ref{thm:main} (omitting $N$ and the input-length condition $t(N + q) \le n$), assume further $b \ge 1$ and $c \ge 1$, and set $B := (L - 1) H$. For every $k \in \N$, if
+\[
+  n \ge t \bigl((m - 1)(k + m) B + q\bigr),
+\]
+then $s \ge 2^k$.
+\end{theorem}
+
+Specializing Theorems~\ref{thm:main} and~\ref{thm:exp} to $p = 3$, $r = 2$, $a = b = c = 1$ gives $P = m = 3$, $L = 2$, $D = 4$, $J = 9$, $t = 13$, and $H = \binom{13}{9} = 715$.
+
+\begin{corollary}[Modulus $6$ over modulus $3$ with arbitrary accepting sets]
+\label{cor:six-three}
+Let $q \ge 2$ satisfy $\gcd(q, 6) = 1$, let $R : \Zm{q} \to \{0,1\}$ be nonconstant, and let $A : \Zm{6} \to \{0,1\}$ be arbitrary (in particular, any of the six cyclic intervals $\{a, a+1, a+2\} \subseteq \Zm{6}$). Suppose a bank $C$ of size $s$ with bottom modulus $3$ together with $A$ computes $R$ on $n$ bits.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item For every $N \in \N$ with $13(N + q) \le n$, we have $3^N \le (1 + 3s)^{715} \, 2^N$.
+  \item For every $k \in \N$ with $18590(k + 2) + 13q \le n$, we have $s \ge 2^k$.
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}[Expository context outside the Lean formalization]
+\label{rem:expository}
+Three informal remarks clarify the boundaries of Theorems~\ref{thm:main}--\ref{thm:exp}; none of them is used in the proofs below or formalized in Lean.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{Why arbitrary accepting sets resist $p$-part elimination at depth two.}
+  When $A = \{0\}$, the $p$-part of a top modulus $M = p^a r^b$ over bottom modulus $m = p^c$ can be removed directly: as noted in~\cite[p.~37]{Tomar2026}, the $p$-adic digits of $U_C(x) \bmod p^a$ are bounded-degree $\F_p$-polynomials vanishing on a residue class of $|x| \bmod q$, so Green's theorem~\cite{Green2000} forces them to vanish identically for large $n$, reducing the circuit to $\MOD_{r^b} \circ \MOD_{p^c}$. For a general accepting set $A$, this reduction fails inside depth two. Take $M = 6$, $m = 3$, and $A = \{0, 3\}$ (which tests $U_C(x) \equiv 0 \pmod 3$). For bits $x, y \in \{0, 1\}$, we have $(x + y)^2 + 2x + 2y \equiv 2xy \pmod 3$; on $n = 2\ell$ bits, three bottom $\MOD_3$ gates per pair $(x_{2j-1}, x_{2j})$---specifically $\Ind[x + y \not\equiv 0 \pmod 3]$ with weight $1$, plus $2x$ and $2y$---yield a bank of $3n/2$ gates whose top sum is congruent modulo $3$ to $2\sum_{j=1}^\ell x_{2j-1} x_{2j}$, computing the quadratic test $f(x) = \Ind[\sum_{j=1}^\ell x_{2j-1} x_{2j} \equiv 0 \pmod 3]$. In contrast, for every fixed $b \ge 1$, any $\MOD_{2^b}^A \circ \MOD_3$ circuit computing $f$ requires $2^{\Omega_b(n)}$ gates: working over $\F_2(\zeta_3)$ ($\zeta_3^2 + \zeta_3 + 1 = 0$) and applying the annihilating functional $\Lambda_v$ of Section~\ref{sec:mainproof} to $f = \sum_{u \in \Zm{3}} \zeta_3^{u \sum_j x_{2j-1} x_{2j}}$, the pair factor $\sum_{x,y \in \{0,1\}} \zeta_3^{u xy - ax - by}$ for $u = 1$ vanishes only at $(a, b) = (2, 2)$, for $u = 2$ vanishes only at $(a, b) = (1, 1)$, and for $u = 0$ vanishes on the five pairs with $a = 0$ or $b = 0$. Hence $\Lambda_v(f) \ne 0$ on at least $8^\ell - 7^\ell - 3^\ell$ frequencies $v \in (\Zm{3})^{2\ell}$ (those avoiding $(2,2)$, containing $(1,1)$, and containing a pair with $a = 0$ or $b = 0$), whereas each character in $(\Zm{3})^{2\ell}$ has nonzero $\Lambda_v$ on at most $2^{2\ell} = 4^\ell$ vectors $v$. By Lemma~\ref{lem:record-freq}(a), a size-$s$ $\MOD_{2^b}^A \circ \MOD_3$ circuit lies in the span of at most $(1 + 3s)^{2^b - 1}$ characters, so $8^\ell - 7^\ell - 3^\ell \le 4^\ell (1 + 3s)^{2^b - 1}$, yielding $s = 2^{\Omega_b(n)}$. Thus the $p$-part cannot simply be dropped at depth two (in contrast with depth-three circuits having a bottom layer of bounded-fan-in $\AND$ gates, where Kawa{\l}ek and Wei{\ss}~\cite[Section~1]{KawalekWeiss2025} note that replacing top modulus $p^\alpha r^\beta$ by $r^\beta$ over bottom modulus $p^\alpha$ does not meaningfully change expressive power).
+  \item \emph{Non-vacuity of the circuit class.}
+  Whenever $b \ge 1$ and $c \ge 1$, every Boolean function $f : \{0,1\}^n \to \{0,1\}$ is computed by a bank of at most $2^n$ bottom gates modulo $m = p^c$ and top modulus $PL$: over $\overline{\F_r}$, the characters $x \mapsto \zeta^{\sum_{j \in x} u_j}$ span all $\overline{\F_r}$-valued functions on $\{0,1\}^n$ (since $1$ and $\zeta^{x_j}$ span single-bit functions), and each character is an $\overline{\F_r}$-linear combination of the $\{0,1\}$-valued gates $\Ind[\sum_{j \in x} u_j \equiv v \pmod m]$. Thus the matrix whose columns are the truth tables of these $\{0,1\}$-valued gates has entries in $\F_r$ and rank $2^n$ over $\overline{\F_r}$, hence also rank $2^n$ over $\F_r$ (since matrix rank is preserved under field extensions). Selecting $2^n$ linearly independent gates gives an $\F_r$-basis; lifting the $\F_r$-coefficients of $f$ to $\{0,\dots,r-1\}$ and choosing the top accepting set $A = \{y \in \Zm{PL} : y \equiv 1 \pmod r\}$ (valid since $r \mid PL$ for $b \ge 1$) computes $f$ with at most $2^n$ bottom gates.
+  \item \emph{Scope and remaining open cases.}
+  Our switching method requires a prime-power bottom modulus $p^c$ and a top modulus $p^a r^b$ having at most one prime factor $r \ne p$. It does not cover $M = 6$ over $m = 5$ or $m = 6$, top moduli with three distinct prime factors, or circuits of depth three and higher.
+\end{enumerate}
+\end{remark}
+
+\subsection{Proof Overview}
+
+The argument proceeds in four self-contained algebraic steps, unified by a single multiplicative filtration lemma (Proposition~\ref{prop:residue-filtration}) applied once in characteristic $p$ and once in characteristic $r$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Prime-power residue filtration (Section~\ref{sec:filtration}).} Over any field $K$ of prime characteristic $\ell$, the binomial function $y \mapsto \binom{y + \ell^e - 1 - u}{\ell^e - 1}$ is the exact indicator of $y \equiv u \pmod{\ell^e}$. In any multiplicative filtration $(V_d)$ on $\Omega \to K$, provided that every univariate function of each summand $w_i$ belongs to $V_d$, an arbitrary function of $\sum_{i \in S} w_i(x) \bmod \ell^e$ lies in $V_{(\ell^e - 1)d}$ independently of $|S|$.
+  \item \emph{Copy switching and single-layer collision (Section~\ref{sec:switching}).} Embed $t = J + D$ switched copies of an $(N + q)$-bit input $(x, z)$ into $n$ bits. Over $\F_p$, the indicator that two inputs $(x, z)$ and $(y, z)$ produce the same top sum modulo $P$ at switch mask $S \subseteq \{0,\dots,t-1\}$ has multilinear degree at most $D = (P - 1)(m - 1) < J = p^{a+c}$. Because $\sum_{|S| = J} f(S) = f(\emptyset)$ in $\F_p$ for every polynomial $f$ of degree at most $D$, and the indicator equals $1$ at $S = \emptyset$, every pair $(x, y)$ collides modulo $P$ on at least one switch mask $S$ of size $J$. Consequently, the $H$-entry modulo-$L$ record $\bigl(U_C(\mathrm{repeatOn}(S, x, z)) \bmod L\bigr)_{|S| = J}$ alone determines $R(J(|x| + |z|) \bmod q)$ (Theorem~\ref{thm:recover}).
+  \item \emph{Shared character lists and pure-exponential extraction (Section~\ref{sec:characters}).} Over $K = \overline{\F_r}$, each bottom gate is a linear combination of at most $m$ additive characters $\psi_u(x) = \zeta^{\sum_{i \in x} u_i}$ of $(\Zm{m})^N$. Applying Proposition~\ref{prop:residue-filtration} in characteristic $r$ to each record entry and taking Minkowski sums over all $H$ masks yields a \emph{single} set $\mathcal{F} \subseteq (\Zm{m})^N$ of size $|\mathcal{F}| \le (1 + sm)^{(L - 1)H}$, independent of the padding $z$, whose span contains every cyclic shift $x \mapsto \mathrm{profile}_{K, J, R}(|x| + j)$ (Proposition~\ref{prop:shifted-list}). Discrete Fourier inversion over $\Zm{q}$ in $K$ extracts a single pure exponential $x \mapsto \eta^{|x|}$ ($\eta^q = 1$, $\eta \ne 1$) in $\mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}$ (Proposition~\ref{prop:extract}).
+  \item \emph{Annihilating functionals and disagreement boxes (Section~\ref{sec:mainproof}).} For each $v \in (\Zm{m})^N$, the linear functional $\Lambda_v(f) = \sum_{x \subseteq [N]} (-1)^{|x|} \zeta^{-\sum_{i \in x} v_i} f(x)$ kills $\psi_u$ whenever $v_i = u_i$ for some coordinate $i$, yet never kills $x \mapsto \eta^{|x|}$ since $\gcd(m, q) = 1$ prevents $\eta$ from being an $m$-th root of unity. Hence the disagreement boxes $\{v : \forall i,\, v_i \ne u_i\}$ for $u \in \mathcal{F}$, each of size $(m - 1)^N$, must cover all $m^N$ elements of $(\Zm{m})^N$, yielding Theorem~\ref{thm:main}.
+\end{enumerate}
+
+%======================================================================
+\section{Multiplicative Filtrations and Prime-Power Residues}
+\label{sec:filtration}
+%======================================================================
+
+Both the characteristic-$p$ multilinear degree bound and the characteristic-$r$ character-support bound are instances of the following elementary algebraic structure.
+
+\begin{definition}[Multiplicative filtration]
+\label{def:filtration}
+Let $\Omega$ be a type and $K$ a field. A \emph{multiplicative filtration} $V$ on $\Omega \to K$ assigns to each $d \in \N$ a set $V_d \subseteq (\Omega \to K)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item every constant function lies in $V_0$;
+  \item $V_d \subseteq V_e$ whenever $d \le e$;
+  \item $V_d$ is closed under pointwise addition ($f, g \in V_d \implies f + g \in V_d$);
+  \item $f \in V_d$ and $g \in V_e$ imply $fg \in V_{d+e}$.
+\end{enumerate}
+\end{definition}
+
+From (i)--(iv), each $V_d$ is a $K$-linear subspace of $\Omega \to K$ containing all constant functions.
+
+\begin{lemma}[Binomial combinations in a filtration]
+\label{lem:choose-sum}
+Let $V$ be a multiplicative filtration on $\Omega \to K$, let $I$ be a finite index set, let $d \in \N$, and let $w_i : \Omega \to \N$ ($i \in I$) satisfy $g \circ w_i \in V_d$ for every $i \in I$ and every function $g : \N \to K$. Then for every $k \in \N$,
+\[
+  \left(x \mapsto \binom{\sum_{i \in I} w_i(x)}{k}_K\right) \in V_{kd},
+\]
+where $\binom{m}{k}_K$ denotes the image of $\binom{m}{k} \in \N$ in $K$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $|I|$ for all $k \in \N$ simultaneously. When $I = \emptyset$, the function is the constant $\binom{0}{k}_K \in V_0 \subseteq V_{kd}$. For $I = \{i_0\} \cup I'$ with $i_0 \notin I'$, Vandermonde's identity gives
+\[
+  \binom{w_{i_0}(x) + \sum_{i \in I'} w_i(x)}{k}_K
+  = \sum_{e + f = k} \binom{w_{i_0}(x)}{e}_K \binom{\sum_{i \in I'} w_i(x)}{f}_K.
+\]
+For each pair $(e, f)$ with $e + f = k$: if $e = 0$, then $\binom{w_{i_0}(x)}{0}_K = 1 \in V_0 = V_{0 \cdot d}$; if $e \ge 1$, then $d \le ed$ and the hypothesis gives $\binom{w_{i_0}(\cdot)}{e}_K \in V_d \subseteq V_{ed}$. By the induction hypothesis on $I'$, $\binom{\sum_{i \in I'} w_i(\cdot)}{f}_K \in V_{fd}$. Multiplying puts the $(e, f)$ summand in $V_{ed + fd} = V_{kd}$, and summing over $e + f = k$ keeps the result in $V_{kd}$.
+\end{proof}
+
+Next we recall the characteristic-$p$ periodicity of binomial coefficients at prime-power shifts and the resulting indicator of a prime-power residue.
+
+\begin{lemma}[Prime-power binomial periodicity and residue indicator]
+\label{lem:period}
+Let $p$ be a prime, $K$ a field of characteristic $p$, and $a \in \N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item For all $k < p^a$ and all $n \in \N$, we have $\binom{p^a + n}{k}_K = \binom{n}{k}_K$, and hence $\binom{n}{k}_K = \binom{n \bmod p^a}{k}_K$.
+  \item For all $n \in \N$ and every residue $u \in \Zm{p^a}$ (identified with its canonical representative $\bar{u} \in \{0,\dots,p^a - 1\}$),
+  \[
+    \binom{n + (p^a - 1 - \bar{u})}{p^a - 1}_K
+    = \begin{cases}
+        1 & \text{if } n \equiv u \pmod{p^a}, \\
+        0 & \text{otherwise.}
+      \end{cases}
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} By Vandermonde's identity, $\binom{p^a + n}{k}_K = \sum_{i+j=k} \binom{p^a}{i}_K \binom{n}{j}_K$. For $0 < i \le k < p^a$, the prime $p$ divides $\binom{p^a}{i}$ (since $i \binom{p^a}{i} = p^a \binom{p^a - 1}{i - 1}$ and $v_p(i) < a$), so $\binom{p^a}{i}_K = 0$. Only the $(i, j) = (0, k)$ term survives, giving $\binom{n}{k}_K$. Iterating $v$ times in $n = (n \bmod p^a) + p^a v$ yields $\binom{n}{k}_K = \binom{n \bmod p^a}{k}_K$.
+
+\emph{(b)} Since $p^a - 1 < p^a$, part~(a) reduces the left-hand side to $\binom{v}{p^a - 1}_K$ where $v = \bigl(n + (p^a - 1 - \bar{u})\bigr) \bmod p^a \in \{0,\dots,p^a - 1\}$. Because $v \equiv n + (p^a - 1 - \bar{u}) \pmod{p^a}$, we have $v = p^a - 1$ if and only if $n \equiv u \pmod{p^a}$. When $v = p^a - 1$ the binomial coefficient is $1$; when $v < p^a - 1$ it is $0$.
+\end{proof}
+
+Combining Lemmas~\ref{lem:choose-sum} and~\ref{lem:period} yields our unified filtration theorem.
+
+\begin{proposition}[Arbitrary functions of a prime-power sum]
+\label{prop:residue-filtration}
+Let $p$ be a prime, $K$ a field of characteristic $p$, $a, d \in \N$, and $V$ a multiplicative filtration on $\Omega \to K$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item If $w_i : \Omega \to \N$ ($i \in I$, finite) satisfy $g \circ w_i \in V_d$ for all $i \in I$ and $g : \N \to K$, then for every function $F : \Zm{p^a} \to K$,
+  \[
+    \left(x \mapsto F\!\left(\sum_{i \in I} w_i(x) \bmod p^a\right)\right) \in V_{(p^a - 1)d}.
+  \]
+  \item Likewise, if $w_i : \Omega \to \Zm{p^a}$ ($i \in I$, finite) satisfy $g \circ w_i \in V_d$ for all $i \in I$ and $g : \Zm{p^a} \to K$, then for every offset $c \in \Zm{p^a}$ and every $F : \Zm{p^a} \to K$,
+  \[
+    \left(x \mapsto F\!\left(c + \sum_{i \in I} w_i(x)\right)\right) \in V_{(p^a - 1)d}.
+  \]
+\end{enumerate}
+Crucially, the filtration level $(p^a - 1)d$ does not depend on $|I|$.
+\end{proposition}
+
+\begin{proof}
+For (a), first note that for any fixed shift $u_0 \in \N$ and any $k \in \N$, Vandermonde's identity gives $\binom{(\sum_{i \in I} w_i(x)) + u_0}{k}_K = \sum_{e + f = k} \binom{\sum_{i \in I} w_i(x)}{e}_K \binom{u_0}{f}_K$, which belongs to $V_{kd}$ by Lemma~\ref{lem:choose-sum} and monotonicity ($e \le k$). Expanding $F$ over all residues $u \in \Zm{p^a}$ using Lemma~\ref{lem:period}(b),
+\[
+  F\!\left(\sum_{i \in I} w_i(x) \bmod p^a\right)
+  = \sum_{u \in \Zm{p^a}} F(u) \, \binom{\bigl(\sum_{i \in I} w_i(x)\bigr) + (p^a - 1 - \bar{u})}{p^a - 1}_K,
+\]
+places the function in $V_{(p^a - 1)d}$ by $K$-linearity. Part~(b) follows immediately by lifting $w_i(x)$ to its canonical representative $\overline{w_i(x)} \in \N$ and replacing $F$ by $v \mapsto F(c + v)$.
+\end{proof}
+
+%======================================================================
+\section{Copy Switching and Collision on a Single Hamming Layer}
+\label{sec:switching}
+%======================================================================
+
+For $t \in \N$ and a field $K$, let $\mathrm{mon}_I : \mathcal{P}(\{0,\dots,t-1\}) \to K$ be the multilinear monomial $\mathrm{mon}_I(S) := \Ind[I \subseteq S]$. Since $\mathrm{mon}_I(S) \, \mathrm{mon}_{I'}(S) = \mathrm{mon}_{I \cup I'}(S)$ and $|I \cup I'| \le |I| + |I'|$, defining $\mathrm{Deg}_d(t, K)$ to be the $K$-linear span of $\{\mathrm{mon}_I : |I| \le d\}$ yields a multiplicative filtration on $\mathcal{P}(\{0,\dots,t-1\}) \to K$.
+
+For any single coordinate $j \in \{0,\dots,t-1\}$, any $a, b$ in a set $\alpha$, and any $f : \alpha \to K$, the function $S \mapsto f(\text{if } j \in S \text{ then } a \text{ else } b) = f(b) + (f(a) - f(b)) \, \mathrm{mon}_{\{j\}}(S)$ lies in $\mathrm{Deg}_1(t, K)$. Applying Proposition~\ref{prop:residue-filtration}(b) with $d = 1$ immediately shows that in characteristic $p$, every function $S \mapsto g\bigl(\sigma + \sum_{j \in S} w(j)\bigr)$ of an affine form modulo $p^c$ belongs to $\mathrm{Deg}_{p^c - 1}(t, \F_p)$.
+
+\begin{lemma}[Degree of modulo-$P$ collision]
+\label{lem:collision-degree}
+Let $p$ be a prime and $a, c, t, s \in \N$, and set $P = p^a$, $m = p^c$, and $D = (P - 1)(m - 1)$. For any two banks $B, B'$ of size $s$ on $t$ switch variables with bottom modulus $m$, the indicator
+\[
+  S \longmapsto \Ind\bigl[U_B(S) \equiv U_{B'}(S) \pmod P\bigr] \in \F_p
+\]
+belongs to $\mathrm{Deg}_D(t, \F_p)$.
+\end{lemma}
+
+\begin{proof}
+Index the $2s$ contributions of $B$ and $B'$ by $I = \{0,\dots,s-1\} \sqcup \{0,\dots,s-1\}$, setting
+\[
+  v_i(S) := \begin{cases}
+    +\bigl(T^{(B)}_j(\sigma^{(B)}_j + \sum_{\ell \in S} w^{(B)}_j(\ell)) \bmod P\bigr) & \text{if } i = \mathrm{inl}(j), \\
+    -\bigl(T^{(B')}_j(\sigma^{(B')}_j + \sum_{\ell \in S} w^{(B')}_j(\ell)) \bmod P\bigr) & \text{if } i = \mathrm{inr}(j),
+  \end{cases}
+\]
+as elements of $\Zm{P}$. Each $g \circ v_i$ is a function of a single affine form modulo $m = p^c$, hence lies in $\mathrm{Deg}_{m - 1}(t, \F_p)$. Moreover, $\sum_{i \in I} v_i(S) = (U_B(S) - U_{B'}(S)) \bmod P$. Applying Proposition~\ref{prop:residue-filtration}(b) with modulus $P = p^a$, $d = m - 1$, $c = 0$, and $F(z) = \Ind[z = 0]$ places the collision indicator in $\mathrm{Deg}_{(P - 1)(m - 1)}(t, \F_p) = \mathrm{Deg}_D(t, \F_p)$.
+\end{proof}
+
+\begin{lemma}[Single-layer evaluation identity]
+\label{lem:layer}
+Let $p$ be a prime, $K$ a field of characteristic $p$, and $e, d \in \N$ with $d < p^e$. Set $J := p^e$ and $t := J + d$. Then every function $f \in \mathrm{Deg}_d(t, K)$ satisfies
+\begin{equation}
+  \sum_{\substack{S \subseteq \{0,\dots,t-1\} \\ |S| = J}} f(S) = f(\emptyset)
+  \qquad \text{in } K.
+  \label{eq:layer-sum}
+\end{equation}
+In particular, if $f(\emptyset) \ne 0$, then there exists $S \subseteq \{0,\dots,t-1\}$ with $|S| = J$ and $f(S) \ne 0$.
+\end{lemma}
+
+\begin{proof}
+By $K$-linearity it suffices to verify~\eqref{eq:layer-sum} for a monomial $f = \mathrm{mon}_I$ with $|I| \le d < J$. The number of $J$-element subsets $S \subseteq \{0,\dots,t-1\}$ containing $I$ is
+\[
+  \binom{t - |I|}{J - |I|}
+  = \binom{J + (d - |I|)}{d}.
+\]
+Because $d < J = p^e$, Lemma~\ref{lem:period}(a) gives
+\[
+  \binom{J + (d - |I|)}{d}_K = \binom{d - |I|}{d}_K
+  = \begin{cases}
+      1 & \text{if } I = \emptyset, \\
+      0 & \text{if } I \ne \emptyset,
+    \end{cases}
+\]
+which equals $\mathrm{mon}_I(\emptyset)$. The final assertion follows immediately by contraposition.
+\end{proof}
+
+Now fix $P = p^a$, $m = p^c$, $D = (P - 1)(m - 1)$, $J = Pm = p^{a+c}$, and $t = J + D$. Observe that $D = (P - 1)(m - 1) \le (P - 1)m < Pm = J$ since $P \ge 1$ and $m \ge 1$.
+
+Suppose $t(N + q) \le n$, and choose an injective embedding
+\[
+  e : \{0,\dots,t-1\} \times \bigl(\{0,\dots,N-1\} \sqcup \{0,\dots,q-1\}\bigr) \hookrightarrow \{0,\dots,n-1\}.
+\]
+For a switch mask $S \subseteq \{0,\dots,t-1\}$, a data input $x \subseteq \{0,\dots,N-1\}$, and a padding subset $z \subseteq \{0,\dots,q-1\}$, define the switched repeated input
+\[
+  \mathrm{repeatOn}_e(S, x, z) := e\bigl(S \times (x \sqcup z)\bigr) \subseteq \{0,\dots,n-1\},
+\]
+which repeats $(x, z)$ in the copies indexed by $S$ and sets all remaining coordinates (including those outside the image of $e$) to $0$. Clearly
+\begin{equation}
+  \bigl|\mathrm{repeatOn}_e(S, x, z)\bigr| = |S| \cdot (|x| + |z|).
+  \label{eq:repeat-card}
+\end{equation}
+Given a bank $C = (w, \sigma, T)$ of size $s$ on $n$ inputs with bottom modulus $m$, the evaluation $U_C(\mathrm{repeatOn}_e(S, x, z))$ admits two dual bank views:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{View in switches ($x, z$ fixed):} define the bank $C^{\mathrm{sw}}_{x, z}$ of size $s$ on $t$ variables with shifts $\sigma_i$, tables $T_i$, and weights $w^{\mathrm{sw}}_i(\ell) := \sum_{v \in x \sqcup z} w_i(e(\ell, v))$. Then $U_{C^{\mathrm{sw}}_{x, z}}(S) = U_C(\mathrm{repeatOn}_e(S, x, z))$, and at $S = \emptyset$ we have $U_{C^{\mathrm{sw}}_{x, z}}(\emptyset) = \sum_i T_i(\sigma_i)$, which is independent of $x$.
+  \item \emph{View in data ($S, z$ fixed):} define the bank $C^{\mathrm{dat}}_{S, z}$ of size $s$ on $N$ variables with
+  \begin{equation}
+    w^{\mathrm{dat}}_{S, i}(v) := \sum_{\ell \in S} w_i\bigl(e(\ell, \mathrm{inl}(v))\bigr), \qquad
+    \sigma^{\mathrm{dat}}_{S, z, i} := \sigma_i + \sum_{\ell \in S} \sum_{v \in z} w_i\bigl(e(\ell, \mathrm{inr}(v))\bigr),
+    \label{eq:asdata}
+  \end{equation}
+  and table $T_i$. Then $U_{C^{\mathrm{dat}}_{S, z}}(x) = U_C(\mathrm{repeatOn}_e(S, x, z))$. Notice that the data weights $w^{\mathrm{dat}}_{S, i}$ depend on $S$ but \emph{not} on the padding $z$.
+\end{enumerate}
+
+Let $\mathcal{M}_{t, J} := \{S \subseteq \{0,\dots,t-1\} : |S| = J\}$, so $|\mathcal{M}_{t, J}| = \binom{t}{J} = H$. For any $L \in \N$ and padding $z \subseteq \{0,\dots,q-1\}$, define the \emph{modulo-$L$ record} of $x \subseteq \{0,\dots,N-1\}$ by
+\[
+  \mathrm{rec}_{L, z}(x) \in (\Zm{L})^{\mathcal{M}_{t, J}}, \qquad
+  \mathrm{rec}_{L, z}(x)(S) := U_{C^{\mathrm{dat}}_{S, z}}(x) \bmod L
+  = U_C\bigl(\mathrm{repeatOn}_e(S, x, z)\bigr) \bmod L.
+\]
+
+\begin{theorem}[Recovery of the target from the modulo-$L$ record]
+\label{thm:recover}
+Let $p$ be a prime and $a, c, L, N, q, n, s \in \N$ satisfy $\gcd(p^a, L) = 1$, with $P = p^a$, $m = p^c$, $J = Pm$, $t = t(P, m)$, and $e$ a layout for $t(N + q) \le n$. If $(C, A)$ computes $R : \Zm{q} \to \{0,1\}$ with top modulus $PL$ and bottom modulus $m$, then for every padding $z \subseteq \{0,\dots,q-1\}$ there exists a function $F_z : (\Zm{L})^{\mathcal{M}_{t, J}} \to \{0,1\}$ such that
+\[
+  F_z\bigl(\mathrm{rec}_{L, z}(x)\bigr) = R\bigl(J(|x| + |z|) \bmod q\bigr)
+  \qquad \text{for all } x \subseteq \{0,\dots,N-1\}.
+\]
+\end{theorem}
+
+\begin{proof}
+It suffices to show that whenever two inputs $x, y \subseteq \{0,\dots,N-1\}$ have the same record $\mathrm{rec}_{L, z}(x) = \mathrm{rec}_{L, z}(y)$, we must have $R(J(|x| + |z|) \bmod q) = R(J(|y| + |z|) \bmod q)$ (then $F_z$ can be defined arbitrarily off the image of $\mathrm{rec}_{L, z}$).
+
+Apply Lemma~\ref{lem:collision-degree} to the two switch banks $B = C^{\mathrm{sw}}_{x, z}$ and $B' = C^{\mathrm{sw}}_{y, z}$: the indicator $f(S) = \Ind[U_B(S) \equiv U_{B'}(S) \pmod P]$ lies in $\mathrm{Deg}_D(t, \F_p)$ with $D < J = p^{a+c}$ and satisfies $f(\emptyset) = 1$ because $U_B(\emptyset) = U_{B'}(\emptyset)$. By Lemma~\ref{lem:layer}, there exists a switch mask $S \in \mathcal{M}_{t, J}$ (which may depend on the pair $(x, y)$) such that
+\[
+  U_C\bigl(\mathrm{repeatOn}_e(S, x, z)\bigr)
+  \equiv U_C\bigl(\mathrm{repeatOn}_e(S, y, z)\bigr) \pmod P.
+\]
+Since $\mathrm{rec}_{L, z}(x) = \mathrm{rec}_{L, z}(y)$, evaluating at this mask $S$ also gives
+\[
+  U_C\bigl(\mathrm{repeatOn}_e(S, x, z)\bigr)
+  \equiv U_C\bigl(\mathrm{repeatOn}_e(S, y, z)\bigr) \pmod L.
+\]
+Because $\gcd(P, L) = 1$, the Chinese remainder theorem gives congruence modulo $PL$. Applying $A$ to both sides and using that $(C, A)$ computes $R$ together with~\eqref{eq:repeat-card} (where $|S| = J$) yields
+\begin{align*}
+  R\bigl(J(|x| + |z|) \bmod q\bigr)
+  &= A\bigl(U_C(\mathrm{repeatOn}_e(S, x, z)) \bmod PL\bigr) \\
+  &= A\bigl(U_C(\mathrm{repeatOn}_e(S, y, z)) \bmod PL\bigr)
+  = R\bigl(J(|y| + |z|) \bmod q\bigr),
+\end{align*}
+completing the proof.
+\end{proof}
+
+%======================================================================
+\section{Shared Character Lists and Pure-Exponential Extraction}
+\label{sec:characters}
+%======================================================================
+
+We now switch to a field $K$ of characteristic $r$ (for a prime $r \ne p$) containing a primitive $m$-th root of unity $\zeta \in K$ (where $m = p^c$, so $m \ne 0$ in $K$). For $u \in \Zm{m}$ (with canonical representative $\bar{u} \in \{0,\dots,m-1\}$), write $\chi_\zeta(u) := \zeta^{\bar{u}} \in K$. Then $\chi_\zeta(0) = 1$, $\chi_\zeta(u + v) = \chi_\zeta(u)\chi_\zeta(v)$, $\chi_\zeta(u) = 1 \iff u = 0$, and the orthogonality relation
+\begin{equation}
+  \sum_{v \in \Zm{m}} \chi_\zeta(vu)
+  = \begin{cases}
+      m & \text{if } u = 0, \\
+      0 & \text{if } u \ne 0
+    \end{cases}
+  \label{eq:char-orth}
+\end{equation}
+holds in $K$.
+
+For a frequency vector $u \in (\Zm{m})^N$, define the additive character (wave function) $\psi_u : \mathcal{P}(\{0,\dots,N-1\}) \to K$ by
+\[
+  \psi_u(x) := \chi_\zeta\!\left(\sum_{i \in x} u_i\right) = \prod_{i \in x} \chi_\zeta(u_i).
+\]
+Then $\psi_0 \equiv 1$ and $\psi_u \cdot \psi_v = \psi_{u + v}$. Consequently, for any finite set $\mathcal{S} \subseteq (\Zm{m})^N$ with $0 \in \mathcal{S}$, defining $V_d(\mathcal{S})$ to be the $K$-linear span of $\{\psi_u : u \in d \cdot \mathcal{S}\}$ (where $d \cdot \mathcal{S} := \mathcal{S} + \dots + \mathcal{S}$ is the $d$-fold Minkowski sum in $(\Zm{m})^N$, with $0 \cdot \mathcal{S} = \{0\}$) yields a multiplicative filtration on $\mathcal{P}(\{0,\dots,N-1\}) \to K$: $0 \in \mathcal{S}$ gives $d \cdot \mathcal{S} \subseteq e \cdot \mathcal{S}$ for $d \le e$, and $(d \cdot \mathcal{S}) + (e \cdot \mathcal{S}) = (d + e) \cdot \mathcal{S}$ gives closure under multiplication.
+
+\begin{lemma}[Frequency list for a single bank and for a record]
+\label{lem:record-freq}
+Let $r$ be a prime, $K$ a field of characteristic $r$, $m, N, s, b \in \N$ with $m \ne 0$ in $K$, and $\zeta \in K$ a primitive $m$-th root of unity. Put $L = r^b$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item For any bank $B = (w, \sigma, T)$ of size $s$ on $N$ inputs with bottom modulus $m$, set
+  \[
+    \mathcal{B}(B) := \{0\} \cup \{v \cdot w_i : i \in \{0,\dots,s-1\},\; v \in \Zm{m}\} \subseteq (\Zm{m})^N.
+  \]
+  Then $0 \in \mathcal{B}(B)$, $|\mathcal{B}(B)| \le 1 + sm$, $\mathcal{B}(B)$ depends only on the weights $w$ (not on $\sigma$ or $T$), and every function $x \mapsto F(U_B(x) \bmod L)$ (for arbitrary $F : \Zm{L} \to K$) lies in $\mathrm{span}_K\{\psi_u : u \in (L - 1) \cdot \mathcal{B}(B)\}$.
+  \item For any finite family of banks $\{B_\alpha\}_{\alpha \in \mathcal{I}}$ of size $s$ on $N$ inputs with bottom modulus $m$, let
+  \[
+    \mathcal{R}(\{B_\alpha\}, L) := \sum_{\alpha \in \mathcal{I}} (L - 1) \cdot \mathcal{B}(B_\alpha) \subseteq (\Zm{m})^N.
+  \]
+  Then $|\mathcal{R}(\{B_\alpha\}, L)| \le (1 + sm)^{(L - 1)|\mathcal{I}|}$, and for every function $F : (\Zm{L})^{\mathcal{I}} \to K$, the function $x \mapsto F\bigl((U_{B_\alpha}(x) \bmod L)_{\alpha \in \mathcal{I}}\bigr)$ lies in $\mathrm{span}_K\{\psi_u : u \in \mathcal{R}(\{B_\alpha\}, L)\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} The bound $|\mathcal{B}(B)| \le 1 + sm$ is immediate from the definition. For each gate $i$ and residue $u \in \Zm{m}$, orthogonality~\eqref{eq:char-orth} yields
+\[
+  \Ind\!\left[\sigma_i + \sum_{j \in x} w_i(j) = u\right]_K
+  = m^{-1} \sum_{v \in \Zm{m}} \chi_\zeta\bigl(v(\sigma_i - u)\bigr) \, \psi_{v \cdot w_i}(x)
+  \in V_1(\mathcal{B}(B)).
+\]
+Summing over $u \in \Zm{m}$ with coefficients $g(T_i(u))$ shows that $x \mapsto g\bigl(T_i(\sigma_i + \sum_{j \in x} w_i(j))\bigr)$ belongs to $V_1(\mathcal{B}(B))$ for every $g : \N \to K$. Applying Proposition~\ref{prop:residue-filtration}(a) to the filtration $V_d(\mathcal{B}(B))$ in characteristic $r$ with prime power $L = r^b$ and $d = 1$ puts $x \mapsto F(U_B(x) \bmod L)$ into $V_{L - 1}(\mathcal{B}(B))$.
+
+\emph{(b)} By induction on $|\mathcal{I}|$, using $|A + B| \le |A| \cdot |B|$ and $|(L - 1) \cdot \mathcal{B}(B_\alpha)| \le |\mathcal{B}(B_\alpha)|^{L - 1} \le (1 + sm)^{L - 1}$, we obtain $|\mathcal{R}(\{B_\alpha\}, L)| \le (1 + sm)^{(L - 1)|\mathcal{I}|}$. For every tuple $y \in (\Zm{L})^{\mathcal{I}}$, part~(a) puts each coordinate indicator $x \mapsto \Ind[U_{B_\alpha}(x) \equiv y_\alpha \pmod L]_K$ in the span of $(L - 1) \cdot \mathcal{B}(B_\alpha)$; taking their product over $\alpha \in \mathcal{I}$ puts the tuple indicator $\Ind[\forall \alpha,\, U_{B_\alpha}(x) \equiv y_\alpha \pmod L]_K$ in the span of the Minkowski sum $\mathcal{R}(\{B_\alpha\}, L)$. Summing over $y \in (\Zm{L})^{\mathcal{I}}$ with coefficients $F(y)$ completes the proof.
+\end{proof}
+
+Crucially, because changing the padding $z \subseteq \{0,\dots,q-1\}$ only alters the shifts $\sigma^{\mathrm{dat}}_{S, z, i}$ in~\eqref{eq:asdata} and leaves the data weights $w^{\mathrm{dat}}_{S, i}$ untouched, the frequency set $\mathcal{R}(\{C^{\mathrm{dat}}_{S, z}\}_{S \in \mathcal{M}_{t, J}}, L)$ is \emph{identical} for all choices of $z$. For any $J \in \N$ and $R : \Zm{q} \to \{0,1\}$, define the dilated target profile $g_{K, J, R} : \Zm{q} \to K$ by $g_{K, J, R}(u) := \Ind[R(Ju) = 1]_K$.
+
+\begin{proposition}[Single shared frequency list across all cyclic shifts]
+\label{prop:shifted-list}
+Under the hypotheses of Theorem~\ref{thm:recover}, assume additionally that $q \ge 1$, let $r$ be a prime with $\gcd(p^a, r^b) = 1$ ($L = r^b$), let $K$ be a field of characteristic $r$ with $m = p^c \ne 0$ in $K$, and let $\zeta \in K$ be a primitive $m$-th root of unity. Then there exists a single finite set $\mathcal{F} \subseteq (\Zm{m})^N$ with $|\mathcal{F}| \le (1 + sm)^{(L - 1)H}$ such that for every $j \in \Zm{q}$,
+\[
+  \bigl(x \mapsto g_{K, J, R}(|x| + j)\bigr) \in \mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $\mathcal{F} := \mathcal{R}\bigl(\{C^{\mathrm{dat}}_{S, \emptyset}\}_{S \in \mathcal{M}_{t, J}}, L\bigr)$. Since $|\mathcal{M}_{t, J}| = \binom{t}{J} = H$, Lemma~\ref{lem:record-freq}(b) gives $|\mathcal{F}| \le (1 + sm)^{(L - 1)H}$. Given any $j \in \Zm{q}$ with canonical representative $\bar{j} \in \{0,\dots,q-1\}$, choose the padding $z_j := \{0,\dots,\bar{j} - 1\} \subseteq \{0,\dots,q-1\}$ of cardinality $\bar{j}$. By Theorem~\ref{thm:recover}, there exists $F_{z_j} : (\Zm{L})^{\mathcal{M}_{t, J}} \to \{0,1\}$ such that $F_{z_j}(\mathrm{rec}_{L, z_j}(x)) = R(J(|x| + j))$ for all $x \subseteq \{0,\dots,N-1\}$. Because $C^{\mathrm{dat}}_{S, z_j}$ and $C^{\mathrm{dat}}_{S, \emptyset}$ share the same weights $w^{\mathrm{dat}}_{S, i}$ for every $S \in \mathcal{M}_{t, J}$, we have $\mathcal{R}(\{C^{\mathrm{dat}}_{S, z_j}\}, L) = \mathcal{F}$, and Lemma~\ref{lem:record-freq}(b) places $x \mapsto g_{K, J, R}(|x| + j)$ in $\mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}$.
+\end{proof}
+
+\begin{proposition}[Pure-exponential extraction via cyclic Fourier inversion]
+\label{prop:extract}
+Let $K$ be a field, $q \ge 1$ with $q \ne 0$ in $K$, and $\xi \in K$ a primitive $q$-th root of unity. Let $g : \Zm{q} \to K$ be nonconstant, and suppose $\mathcal{F} \subseteq (\Zm{m})^N$ satisfies $(x \mapsto g(|x| + j)) \in \mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}$ for all $j \in \Zm{q}$. Then there exists $\eta \in K$ with $\eta^q = 1$ and $\eta \ne 1$ such that
+\[
+  \bigl(x \mapsto \eta^{|x|}\bigr) \in \mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}.
+\]
+\end{proposition}
+
+\begin{proof}
+For $v \in \Zm{q}$, define the Fourier coefficient $\widehat{g}(v) := \sum_{j \in \Zm{q}} \chi_\xi(vj) \, g(j) \in K$. By orthogonality of $\chi_\xi$ (the exact analogue of~\eqref{eq:char-orth} for $\xi$ of order $q$), we have the inversion identity
+\[
+  \sum_{v \in \Zm{q}} \chi_\xi(-vz) \, \widehat{g}(v) = q \, g(z)
+  \qquad \text{for all } z \in \Zm{q}.
+\]
+If $\widehat{g}(v) = 0$ for every $v \ne 0$, then $q \, g(z) = \widehat{g}(0)$ for all $z \in \Zm{q}$; since $q \ne 0$ in $K$, this forces $g$ to be constant, a contradiction. Hence there exists $v \in \Zm{q} \setminus \{0\}$ with $\widehat{g}(v) \ne 0$.
+
+Set $\eta := \chi_\xi(-v)$. Then $\eta^q = \chi_\xi(-qv) = \chi_\xi(0) = 1$, and $\eta \ne 1$ since $-v \ne 0$ in $\Zm{q}$. For every $k \in \N$, substituting $j' = k + j$ in $\Zm{q}$ gives
+\[
+  \sum_{j \in \Zm{q}} \chi_\xi(vj) \, g(k + j)
+  = \sum_{j' \in \Zm{q}} \chi_\xi\bigl(v(j' - k)\bigr) \, g(j')
+  = \chi_\xi(-v)^k \, \widehat{g}(v)
+  = \eta^k \, \widehat{g}(v).
+\]
+Dividing by $\widehat{g}(v) \ne 0$, the function $x \mapsto \eta^{|x|} = \widehat{g}(v)^{-1} \sum_{j \in \Zm{q}} \chi_\xi(vj) \, g(|x| + j)$ is a $K$-linear combination of the shifted functions $x \mapsto g(|x| + j)$ and therefore belongs to $\mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}$.
+\end{proof}
+
+%======================================================================
+\section{Annihilating Functionals, Disagreement Boxes, and Main Proofs}
+\label{sec:mainproof}
+%======================================================================
+
+For each frequency vector $v \in (\Zm{m})^N$, define the $K$-linear functional $\Lambda_v : (\mathcal{P}(\{0,\dots,N-1\}) \to K) \to K$ by
+\[
+  \Lambda_v(f) := \sum_{x \subseteq \{0,\dots,N-1\}} \left(\prod_{i \in x} \bigl(-\chi_\zeta(-v_i)\bigr)\right) f(x).
+\]
+Notice that for any product function $f(x) = \prod_{i \in x} a_i$ (with $a_0,\dots,a_{N-1} \in K$), the multilinear expansion of a product gives
+\begin{equation}
+  \Lambda_v\!\left(x \mapsto \prod_{i \in x} a_i\right)
+  = \sum_{x \subseteq \{0,\dots,N-1\}} \prod_{i \in x} \bigl(-\chi_\zeta(-v_i) a_i\bigr)
+  = \prod_{i=0}^{N-1} \bigl(1 - \chi_\zeta(-v_i) a_i\bigr).
+  \label{eq:func-prod}
+\end{equation}
+
+\begin{lemma}[Frequency covering lower bound]
+\label{lem:freq-lower}
+Let $K$ be a field, $m, N, q \in \N$ with $m \ge 1$ and $\gcd(m, q) = 1$, let $\zeta \in K$ be a primitive $m$-th root of unity, and let $\eta \in K$ satisfy $\eta^q = 1$ and $\eta \ne 1$. If a finite set $\mathcal{F} \subseteq (\Zm{m})^N$ satisfies $(x \mapsto \eta^{|x|}) \in \mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}$, then
+\[
+  m^N \le |\mathcal{F}| \, (m - 1)^N.
+\]
+\end{lemma}
+
+\begin{proof}
+First, for any $u, v \in (\Zm{m})^N$ agreeing in at least one coordinate $i$ ($v_i = u_i$), applying~\eqref{eq:func-prod} to $\psi_u(x) = \prod_{j \in x} \chi_\zeta(u_j)$ gives a factor $1 - \chi_\zeta(-v_i)\chi_\zeta(u_i) = 1 - \chi_\zeta(0) = 0$, so $\Lambda_v(\psi_u) = 0$.
+
+Second, for every $v \in (\Zm{m})^N$, applying~\eqref{eq:func-prod} to $\eta^{|x|} = \prod_{i \in x} \eta$ gives
+\[
+  \Lambda_v(x \mapsto \eta^{|x|}) = \prod_{i=0}^{N-1} \bigl(1 - \chi_\zeta(-v_i)\eta\bigr).
+\]
+None of these factors can vanish: if $\chi_\zeta(-v_i)\eta = 1$, then multiplying by $\chi_\zeta(v_i)$ gives $\eta = \chi_\zeta(v_i)$, so $\eta^m = 1$. Since also $\eta^q = 1$, the multiplicative order of $\eta$ divides $\gcd(m, q) = 1$, forcing $\eta = 1$, contrary to hypothesis. Thus $\Lambda_v(x \mapsto \eta^{|x|}) \ne 0$ for every $v \in (\Zm{m})^N$.
+
+By $K$-linearity of $\Lambda_v$, for every $v \in (\Zm{m})^N$ there must exist $u \in \mathcal{F}$ with $\Lambda_v(\psi_u) \ne 0$, and hence $v_i \ne u_i$ for all $i \in \{0,\dots,N-1\}$. That is, $(\Zm{m})^N$ is covered by the union of the \emph{disagreement boxes}
+\[
+  \mathrm{Box}(u) := \{v \in (\Zm{m})^N : \forall i \in \{0,\dots,N-1\},\; v_i \ne u_i\},
+  \qquad u \in \mathcal{F}.
+\]
+Each box $\mathrm{Box}(u)$ is a Cartesian product of $N$ sets of cardinality $m - 1$, so $|\mathrm{Box}(u)| = (m - 1)^N$. Taking cardinalities yields $m^N \le \sum_{u \in \mathcal{F}} |\mathrm{Box}(u)| = |\mathcal{F}| \, (m - 1)^N$.
+\end{proof}
+
+We can now assemble the proofs of Theorems~\ref{thm:main} and~\ref{thm:exp} and Corollary~\ref{cor:six-three}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $K := \overline{\F_r}$ be an algebraic closure of $\F_r$. Since $p \ne r$ are distinct primes and $\gcd(q, pr) = 1$, we have $\gcd(r, p) = 1$ and $\gcd(r, q) = 1$, so both $m = p^c$ and $q$ are nonzero in $K$. Because $K$ is algebraically closed of characteristic $r$, it contains a primitive $m$-th root of unity $\zeta$ and a primitive $q$-th root of unity $\xi$.
+
+Since $t(N + q) \le n$, choose a layout embedding $e$. Because $\gcd(p^a, r^b) = 1$, Proposition~\ref{prop:shifted-list} provides a frequency set $\mathcal{F} \subseteq (\Zm{m})^N$ with $|\mathcal{F}| \le (1 + sm)^{(L - 1)H}$ whose $K$-linear span contains $x \mapsto g_{K, J, R}(|x| + j)$ for all $j \in \Zm{q}$. Since $\gcd(J, q) = \gcd(p^{a+c}, q) = 1$, multiplication by $J$ permutes $\Zm{q}$, so $g_{K, J, R}$ is nonconstant on $\Zm{q}$ because $R$ is nonconstant. Proposition~\ref{prop:extract} therefore yields $\eta \in K$ with $\eta^q = 1$, $\eta \ne 1$, and $(x \mapsto \eta^{|x|}) \in \mathrm{span}_K\{\psi_u : u \in \mathcal{F}\}$. Since $\gcd(m, q) = 1$, Lemma~\ref{lem:freq-lower} gives
+\[
+  m^N \le |\mathcal{F}| \, (m - 1)^N \le (1 + sm)^{(L - 1)H} (m - 1)^N. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exp}]
+First observe by induction on $d \in \N$ that $(x + d) x^d \le x (x + 1)^d$ for all $x, d \in \N$: the base case $d = 0$ is an equality, and for the step $d \to d + 1$,
+\[
+  (x + d + 1) x^{d+1}
+  \le (x + d + 1) x^{d+1} + d x^d
+  = (x + d) x^d (x + 1)
+  \le x (x + 1)^{d+1}.
+\]
+Setting $x = d = m - 1 \ge 1$ and cancelling $m - 1 > 0$ gives $2(m - 1)^{m - 1} \le m^{m - 1}$.
+
+Now let $b \ge 1$, $c \ge 1$, so $m = p^c \ge 2$, $L = r^b \ge 2$, and $B = (L - 1)H > 0$. Take $N := (m - 1)(k + m) B$, for which $t(N + q) \le n$ by hypothesis. Theorem~\ref{thm:main} gives $m^N \le (1 + sm)^B (m - 1)^N$. On the other hand, raising $2(m - 1)^{m - 1} \le m^{m - 1}$ to the power $(k + m) B$ yields
+\[
+  \bigl(2^{k + m}\bigr)^B (m - 1)^N \le m^N \le (1 + sm)^B (m - 1)^N.
+\]
+Cancelling $(m - 1)^N > 0$ and taking $B$-th roots (as $B > 0$) gives $2^{k + m} \le 1 + sm$. Since $m < 2^m$ implies $2^k m < 2^k \cdot 2^m = 2^{k + m} \le 1 + sm$, we obtain $2^k m \le sm$ (as integers), and dividing by $m > 0$ yields $s \ge 2^k$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:six-three}]
+Set $p = 3$, $r = 2$, $a = b = c = 1$, so $P = m = 3$, $L = 2$, $D = 4$, $J = 9$, $t = 13$, $H = \binom{13}{9} = 715$, and $B = (2 - 1) \cdot 715 = 715$. Part~(a) is immediate from Theorem~\ref{thm:main}. For part~(b), choose $N := 2 \cdot 715 \cdot (k + 2) = 1430(k + 2)$, so $13(N + q) = 18590(k + 2) + 13q \le n$. Applying part~(a) together with the integer Bernoulli step above for $m = 3$, $B = 715$, and exponent $k + 2$ yields $2^{k + 2} \le 1 + 3s$. Since $4 \cdot 2^k = 2^{k + 2} \le 1 + 3s$ implies $3 \cdot 2^k \le 3s$, we conclude $s \ge 2^k$.
+\end{proof}
+
+%======================================================================
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+%======================================================================
+
+The entire mathematical development in Sections~\ref{sec:intro}--\ref{sec:mainproof} (Definition~\ref{def:bank}, Theorems~\ref{thm:main} and~\ref{thm:exp}, Corollary~\ref{cor:six-three}, and all intermediate definitions, lemmas, and propositions) is formally verified in Lean~4 (toolchain \code{leanprover/lean4:v4.35.0}, Mathlib \code{v4.35.0}) across 19 modules totaling 1,318 lines under \code{TruthMines/ModularSwitch/} at the pinned repository snapshot
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/1c0e6ad445ba0e4563710abc54a2569981a0f169/TruthMines/ModularSwitch}\\[2pt]
+  {\footnotesize commit SHA \texttt{1c0e6ad445ba0e4563710abc54a2569981a0f169}}\\
+  {\footnotesize package tree SHA \texttt{81d5604e0cf3876114a87297803c01c532df0144}}
+\end{center}
+
+\paragraph{Verification protocol and axiom audit.}
+All 19 modules were compiled from a clean detached worktree at the pinned snapshot and audited against compiled \texttt{.olean} artifacts via
+\begin{center}
+  {\footnotesize\texttt{lake build TruthMines.ModularSwitch.Main}}\\
+  {\footnotesize\texttt{python3 -E -B tools/verify\_lean.py -{}-compiled -{}-require-compiled TruthMines/ModularSwitch/*.lean}}
+\end{center}
+The build completed cleanly (2,857 jobs), and the verifier reported \texttt{[PASS]} for every one of the 19 modules and zero \texttt{[FAIL]}, emitting 88 public theorem records (88 distinct fully qualified names, comprising 71 explicit public \texttt{theorem} declarations together with 17 Lean-generated congruence and recursor theorem records), while the source contains 1 \texttt{private} helper theorem (\code{bernoulli_nat} in \code{Scale.lean}). Zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates appear anywhere across the 19 modules. Explicit \texttt{\#print axioms} checks on the four headline theorems
+\begin{center}
+  {\footnotesize\texttt{modular\_switch, size\_exponential, six\_over\_three, six\_exponential}}
+\end{center}
+(in namespace \code{TruthMines.ModularSwitch}) confirm dependence solely on the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+\paragraph{Formal scope.}
+Every numbered theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:mainproof} is machine-checked in Lean~4 (either by a single Lean theorem of matching hypotheses and conclusion---with Theorem~\ref{thm:main} formalized for all $a, b, c \in \N$, including $b = 0$ and $c = 0$---or by combining the two or three adjacent Lean declarations paired in Table~\ref{tab:lean-map}, as in Lemma~\ref{lem:period}, Proposition~\ref{prop:residue-filtration}, Lemma~\ref{lem:record-freq}, and Corollary~\ref{cor:six-three}). Only the expository context in Section~\ref{sec:intro} and Remark~\ref{rem:expository} (the $M = 6, m = 3, A = \{0, 3\}$ quadratic separation example, the $2^n$-gate realizability note, and literature comparisons) lies outside the Lean formalization.
+
+Table~\ref{tab:lean-map} lists all 19 Lean~4 modules and their principal declarations in namespace \code{TruthMines.ModularSwitch}.
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between mathematical results and Lean~4 declarations across all 19 modules under \code{TruthMines/ModularSwitch/}.}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.47\textwidth} @{}}
+\toprule
+Paper reference & Module & Lean~4 declaration \\
+\midrule
+Definition~\ref{def:bank}, eq.~\eqref{eq:params} & \lean{Defs.lean} & \lean{Point}, \lean{Bank}, \lean{Bank.total}, \lean{Computes}, \lean{cost}, \lean{copies}, \lean{tests} \\
+Definition~\ref{def:filtration}, Lemma~\ref{lem:choose-sum} & \lean{Filtration.lean} & \lean{Filtration}, \lean{Filtration.const}, \lean{Filtration.scale}, \lean{Filtration.sum}, \lean{Filtration.choose_sum} \\
+Finite linear span helper & \lean{List.lean} & \lean{InList}, \lean{InList.lift}, \lean{InList.mono}, \lean{InList.sum}, \lean{InList.mul_left}, \lean{InList.mul} \\
+Lemma~\ref{lem:period} & \lean{Period.lean} & \lean{choose_step}, \lean{choose_period}, \lean{residue_delta} \\
+Proposition~\ref{prop:residue-filtration} & \lean{Residue.lean} & \lean{Filtration.choose_shift}, \lean{Filtration.residue}, \lean{Filtration.residue_affine} \\
+Section~\ref{sec:switching} (degree filtration) & \lean{SwitchDegree.lean} & \lean{mon}, \lean{small}, \lean{mem_small}, \lean{mon_mul}, \lean{degree}, \lean{one_bit}, \lean{affine_table} \\
+Lemma~\ref{lem:layer} & \lean{Layer.lean} & \lean{mon_layer}, \lean{layer}, \lean{exists_on_layer} \\
+Lemma~\ref{lem:collision-degree}, collision step & \lean{Collision.lean} & \lean{contribution}, \lean{collision_degree}, \lean{cost_lt}, \lean{collision} \\
+Section~\ref{sec:switching} (switched copies, eqs.~\eqref{eq:repeat-card}--\eqref{eq:asdata}) & \lean{Copies.lean} & \lean{Layout}, \lean{exists_layout}, \lean{repeatOn}, \lean{repeat_card}, \lean{asSwitches}, \lean{asSwitches_total}, \lean{asSwitches_empty}, \lean{asData}, \lean{asData_total}, \lean{Mask}, \lean{card_mask}, \lean{pad}, \lean{pad_size} \\
+Theorem~\ref{thm:recover} & \lean{Recover.lean} & \lean{record}, \lean{factors}, \lean{recover} \\
+Section~\ref{sec:characters} (additive characters, eq.~\eqref{eq:char-orth}) & \lean{Character.lean} & \lean{charVal}, \lean{char_zero}, \lean{char_cast}, \lean{char_add}, \lean{char_sum}, \lean{char_one}, \lean{char_orthogonal}, \lean{Freq}, \lean{wave}, \lean{wave_zero}, \lean{wave_add} \\
+Lemma~\ref{lem:record-freq}(a) & \lean{Frequency.lean} & \lean{list_mul}, \lean{lengths}, \lean{basic}, \lean{basic_card}, \lean{basic_zero}, \lean{basic_delta}, \lean{basic_table}, \lean{entrySet}, \lean{entry_table} \\
+Lemma~\ref{lem:record-freq}(b) & \lean{Record.lean} & \lean{recordSet}, \lean{record_card}, \lean{list_prod}, \lean{record_table} \\
+Proposition~\ref{prop:shifted-list} & \lean{Shift.lean} & \lean{profile}, \lean{profile_varies}, \lean{shifted_list} \\
+Proposition~\ref{prop:extract} & \lean{Cyclic.lean} & \lean{coef}, \lean{invert}, \lean{exists_coef}, \lean{char_pow}, \lean{char_period}, \lean{coef_translate}, \lean{extract} \\
+Section~\ref{sec:mainproof} (disagreement boxes) & \lean{Boxes.lean} & \lean{box}, \lean{box_card}, \lean{cover_bound} \\
+Eq.~\eqref{eq:func-prod}, Lemma~\ref{lem:freq-lower} & \lean{Functional.lean} & \lean{functional}, \lean{functional_prod}, \lean{functional_wave}, \lean{distinct_roots}, \lean{functional_zero}, \lean{frequency_lower} \\
+Integer Bernoulli scaling & \lean{Scale.lean} & \lean{exponential} (using private \lean{bernoulli_nat}) \\
+Theorems~\ref{thm:main}--\ref{thm:exp}, Corollary~\ref{cor:six-three} & \lean{Main.lean} & \lean{modular_switch}, \lean{size_exponential}, \lean{six_over_three}, \lean{six_exponential} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

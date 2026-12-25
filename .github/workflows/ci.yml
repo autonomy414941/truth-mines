@@ -153,7 +153,7 @@ jobs:
           changed_lean = [p for p in acmr_paths if p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p)]
           run_certificates = any(p.startswith("certificates/") for p in all_paths)
           flags = {
-              "has_acmr": bool(acmr_paths),
+              "has_changes": bool(all_paths),
               "run_certificates": run_certificates,
               "install_verifier_deps": run_certificates or any(p == "tools/verifier-requirements.txt" for p in acmr_paths),
               "run_tools_tests": any(p.startswith("tools/") for p in all_paths),
@@ -186,7 +186,7 @@ jobs:
           python3 -m pip install --no-deps --only-binary=:all: --disable-pip-version-check -r tools/verifier-requirements.txt
 
       - name: Run submission gate on changed files
-        if: steps.classify.outputs.has_acmr == 'true'
+        if: steps.classify.outputs.has_changes == 'true'
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
         run: python3 -E -B -O tools/check_submission.py --diff "$BASE_SHA"

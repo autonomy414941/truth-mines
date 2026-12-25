@@ -54,3 +54,19 @@ An independent Lean development, [LGT](https://github.com/mrdouglasny/LGT), also
 method: it proves exponential decay of plaquette correlations for `U(n)` on finite periodic tori of
 dimension `d ≥ 2` if `β < 1 / (32 n (d - 1))`. No code is shared. The statements here concern the
 infinite-volume limit and the spectrum of its transfer operator.
+
+## Complex analyticity of local Wilson expectations
+
+[StrongCouplingAnalyticity.lean](StrongCouplingAnalyticity.lean)
+uses the preceding verified real weak-convergence theorem without
+reproving it. The genuine finite-volume Wilson expectation of any
+continuous finite-link observable possesses a holomorphic thermodynamic
+limit on one common nonzero complex disk, independently of the rank
+and finite link support, with locally uniform convergence along the
+full four-parameter net of positive periods. On the nonnegative real
+segment the limit is exactly the expectation in the unique physical
+real strong-coupling law. The proof uses the marked source expansion in
+[Core/WilsonPolymer](../../Core/MeasureTheory/GaugeTheory/WilsonPolymer/README.md)
+and the classical Vitali–Porter mechanism. This is the local
+analyticity portion of the classical Osterwalder–Seiler strong-coupling
+theory, not a continuum limit or a physical mass gap.

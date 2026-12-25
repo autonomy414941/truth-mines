@@ -49,4 +49,43 @@ already implements the finite-level Kummer/Selmer/Sha exact sequence.
 The finite layer here is integrated directly with the existing Core
 point Kummer maps as part of the p-primary comparison, not a mathematical
 novelty or an independent finite-level submission. No dependency change,
-finiteness of Sha, or Cassels–Tate pairing is claimed.
+finiteness of the whole Tate–Shafarevich group, or Cassels–Tate pairing is
+claimed.
+
+[Unramified.lean](Unramified.lean) proves that the finite-level groups
+`Sel_n(W/F)` and `Ш(W/F)[n]` are finite for `n ≠ 0` (Silverman, Theorem
+X.4.2(b)). [KummerBound.lean](KummerBound.lean),
+[TrivialCoefficients.lean](TrivialCoefficients.lean),
+[RationalTorsionBound.lean](RationalTorsionBound.lean) and
+[TwoSelmerBound.lean](TwoSelmerBound.lean) bound `#Sel_n(W/F)` and
+`#Ш(W/F)[n]` explicitly when `F` contains the `n`-th roots of unity and every
+geometric `n`-torsion point is rational, and in particular `#Sel_2(W/F)` and
+`#Ш(W/F)[2]` for curves with full rational two-torsion.
+[DivisionFieldBound.lean](DivisionFieldBound.lean) bounds `#Sel_n(W/F)` for
+every elliptic curve and every `n` in terms of a number field that
+trivializes `W[n]`; see the [package README](../README.md).
+
+[Control.lean](Control.lean) proves the finite-layer control theorem for the
+all-place `p`-primary Selmer group `pointPrimarySelmer` across any finite
+Galois extension `L / F` of Core number fields (Mazur, *Invent. Math.* 18
+(1972), §4–§6; Greenberg, *Iwasawa theory for elliptic curves*, LNM 1716
+(1999), §3, finite-layer analogues of Lemmas 3.1–3.3 and 3.5, the finiteness
+aspect of Lemma 3.4, and Proposition 3.8). It equips `Sel_{p^∞}(W/L)`
+with its covariant `Gal(L/F)` action (`primarySelmerGalAct`), constructs the
+restriction map
+`primarySelmerRestrict : Sel_{p^∞}(W/F) →+ Sel_{p^∞}(W/L)^{Gal(L/F)}`, and
+proves unconditional finiteness of both its kernel
+(`finite_primarySelmerRestrict_ker`) and its cokernel
+(`finite_primarySelmerRestrict_coker`). Outside the finite set of exceptional
+places (`exceptionalControlPlace`, `finite_exceptionalControlPlaces`: places
+above `p`, places ramified in `L/F`, places where the given Weierstrass
+equation `W` is not an integral good model (`¬ integralGoodModelAt W v`),
+and for `p = 2` real places that complexify in `L`), the local control
+obstruction vanishes (`placePointH1Map_eq_zero_of_not_exceptionalControlPlace`).
+When `Gal(L/F)` is a `p`-group and `W(F)[p] = 0`, restriction is injective
+(`primarySelmerRestrict_injective`), and if in addition each exceptional place
+`v` of `F` has a place `w` of `L` above it with vanishing `p`-primary torsion in
+`H¹(Gal(w.Completion / v.Completion), W(w.Completion))`, restriction is
+bijective (`primarySelmerRestrict_bijective`). Infinite `ℤ_p`-tower limits and
+local norm-surjectivity at deeply ramified places above `p` are not formalized
+here.

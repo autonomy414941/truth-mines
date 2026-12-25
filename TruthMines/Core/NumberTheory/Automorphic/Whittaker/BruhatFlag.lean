@@ -32,24 +32,12 @@ variable {F : Type*} [Field F] {n : ℕ}
 def doubleBorelCell (F : Type*) [Field F] (w : Equiv.Perm (Fin n)) : Set (Gn n F) :=
   {g | ∃ b c : upperBorel (F := F) n, g = b.val * Gn.perm F w * c.val}
 
-private theorem mem_borel_of_mem_unipotent (g : Gn n F) (hg : g ∈ Gn.N n F) :
-    g ∈ upperBorel (F := F) n := by
-  constructor
-  · intro i j hij
-    have h := (Gn.mem_N g).mp hg hij.le
-    change (g.val : Matrix (Fin n) (Fin n) F) i j = 0
-    simpa only [id_eq,Matrix.one_apply_ne hij.ne'] using h
-  · intro i j hij
-    have h := (Gn.mem_N g⁻¹).mp ((Gn.N n F).inv_mem hg) hij.le
-    change (g⁻¹).val i j = 0
-    simpa only [id_eq,Matrix.one_apply_ne hij.ne'] using h
-
 set_option maxHeartbeats 500000 in
 theorem exists_doubleBorelCell (g : Gn n F) : ∃ w, g ∈ doubleBorelCell F w := by
   change ∃ (w : Equiv.Perm (Fin n)) (b c : upperBorel (F := F) n), g = b.val * Gn.perm F w * c.val
   obtain ⟨x,hx,y,hy,a,w,h⟩ := Gn.bruhat g
-  let b₁ : upperBorel (F := F) n := ⟨x,mem_borel_of_mem_unipotent x hx⟩ * diagonalInBorel a
-  let b₂ : upperBorel (F := F) n := ⟨y,mem_borel_of_mem_unipotent y hy⟩
+  let b₁ : upperBorel (F := F) n := ⟨x,mem_upperBorel_of_mem_unipotent x hx⟩ * diagonalInBorel a
+  let b₂ : upperBorel (F := F) n := ⟨y,mem_upperBorel_of_mem_unipotent y hy⟩
   refine Exists.intro w (Exists.intro b₁ (Exists.intro b₂ ?_))
   have hb₁ : b₁.val = x * Gn.diag a := rfl
   have hb₂ : b₂.val = y := rfl
@@ -83,10 +71,10 @@ theorem mem_doubleBorelCell_iff_rightUnipotent (g : Gn n F) (w : Equiv.Perm (Fin
   constructor
   · intro h
     obtain ⟨x,hx,y,hy,a,z,hz⟩ := Gn.bruhat g
-    let b : upperBorel (F := F) n := ⟨x,mem_borel_of_mem_unipotent x hx⟩ * diagonalInBorel a
+    let b : upperBorel (F := F) n := ⟨x,mem_upperBorel_of_mem_unipotent x hx⟩ * diagonalInBorel a
     let u : Gn.N n F := ⟨y,hy⟩
     have hbu : g = b.val * Gn.perm F z * u.val := hz
-    have hg : g ∈ doubleBorelCell F z := ⟨b,⟨y,mem_borel_of_mem_unipotent y hy⟩,hbu⟩
+    have hg : g ∈ doubleBorelCell F z := ⟨b,⟨y,mem_upperBorel_of_mem_unipotent y hy⟩,hbu⟩
     have hz' : z = w := by
       apply southwestPermCount_injective_bounded
       intro i hi j hj
@@ -95,7 +83,7 @@ theorem mem_doubleBorelCell_iff_rightUnipotent (g : Gn n F) (w : Equiv.Perm (Fin
         ((mem_doubleBorelCell_iff_rank g w).mp h c)
     exact ⟨b,u,hz' ▸ hbu⟩
   · rintro ⟨b,u,h⟩
-    exact ⟨b,⟨u,mem_borel_of_mem_unipotent (F := F) (n := n) u.val u.prop⟩,h⟩
+    exact ⟨b,⟨u,mem_upperBorel_of_mem_unipotent (F := F) (n := n) u.val u.prop⟩,h⟩
 
 theorem rightUnipotent_mul_mem_doubleBorelCell (g : Gn n F)
     (w : Equiv.Perm (Fin n)) (u : Gn.N n F) (hg : g ∈ doubleBorelCell F w) :

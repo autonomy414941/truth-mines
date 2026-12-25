@@ -30,79 +30,17 @@ theorem sphericalAction_eq_of_coset_eq (v : Arith.FinPlace K)
     (ρ : Representation ℂ (FinitePlaceGL n v) V) (w : sphericalInvariants v ρ)
     {x y : FinitePlaceGL n v}
     (h : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) x = QuotientGroup.mk y) :
-    ρ x w.val = ρ y w.val := by
-  have hm : x⁻¹*y ∈ finitePlaceIntegralSubgroup n v := QuotientGroup.eq.mp h
-  have hy : ρ (x⁻¹*y) w.val = w.val := w.property ⟨_,hm⟩
-  calc
-    ρ x w.val = ρ x (ρ (x⁻¹*y) w.val) := by rw [hy]
-    _ = ρ (x*(x⁻¹*y)) w.val := by
-      exact congrArg (fun m : Module.End ℂ V => m w.val) (map_mul ρ x (x⁻¹*y)).symm
-    _ = ρ y w.val := by rw [← mul_assoc, mul_inv_cancel, one_mul]
-
-theorem sphericalCosetSupport_smul_mem (v : Arith.FinPlace K) (a : FinitePlaceGL n v)
-    (k : finitePlaceIntegralSubgroup n v) {c : FinitePlaceGL n v ⧸ finitePlaceIntegralSubgroup n v}
-    (hc : c ∈ sphericalCosetSupport v a) : k.val • c ∈ sphericalCosetSupport v a := by
-  obtain ⟨g,hg,rfl⟩ := hc
-  obtain ⟨x,hx,y,hy,rfl⟩ := DoubleCoset.mem_doubleCoset.mp hg
-  refine ⟨k.val*(x*a*y),?_,rfl⟩
-  exact DoubleCoset.mem_doubleCoset.mpr
-    ⟨k.val*x,(finitePlaceIntegralSubgroup n v).mul_mem k.property hx,y,hy,by group⟩
-
-/-- Summing over the actual cosets lands in the fixed space: left
-multiplication by an integral element is a permutation of the sum. -/
-theorem sphericalHeckeSum_mem_invariants (v : Arith.FinPlace K) (a : FinitePlaceGL n v)
-    (ρ : Representation ℂ (FinitePlaceGL n v) V) (w : sphericalInvariants v ρ) :
-    (∑ c ∈ (sphericalCosetSupport_finite v a).toFinset, ρ (Quotient.out c) w.val) ∈
-      sphericalInvariants v ρ := by
-  classical
-  intro k
-  let P := (sphericalCosetSupport_finite v a).toFinset
-  let T : Equiv.Perm (FinitePlaceGL n v ⧸ finitePlaceIntegralSubgroup n v) :=
-    MulAction.toPerm k.val
-  let f (c : FinitePlaceGL n v ⧸ finitePlaceIntegralSubgroup n v) : V := ρ (Quotient.out c) w.val
-  have hP c : c ∈ P ↔ c ∈ sphericalCosetSupport v a := by simp [P]
-  have hperm : P.map T.toEmbedding = P := by
-    ext c
-    constructor
-    · intro hc
-      obtain ⟨d,hd,rfl⟩ := Finset.mem_map.mp hc
-      have hd' : d ∈ sphericalCosetSupport v a := (hP _).mp hd
-      exact (hP _).mpr (sphericalCosetSupport_smul_mem v a k hd')
-    · intro hc
-      refine Finset.mem_map.mpr ⟨T.symm c,?_,T.apply_symm_apply c⟩
-      have hc' : c ∈ sphericalCosetSupport v a := (hP _).mp hc
-      exact (hP _).mpr (sphericalCosetSupport_smul_mem v a k⁻¹ hc')
-  change ρ k.val (∑ c ∈ P, f c) = ∑ c ∈ P, f c
-  rw [map_sum]
-  calc
-    _ = ∑ c ∈ P, f (T c) := by
-      apply Finset.sum_congr rfl
-      intro c _
-      change ρ k.val (ρ (Quotient.out c) w.val) = ρ (Quotient.out (T c)) w.val
-      rw [← Module.End.mul_apply, ← map_mul]
-      apply sphericalAction_eq_of_coset_eq v ρ w
-      have hOut (d : FinitePlaceGL n v ⧸ finitePlaceIntegralSubgroup n v) :
-          QuotientGroup.mk (Quotient.out d) = d := Quotient.out_eq d
-      rw [hOut (T c)]
-      change k.val • (QuotientGroup.mk (Quotient.out c) :
-        FinitePlaceGL n v ⧸ finitePlaceIntegralSubgroup n v) = k.val • c
-      rw [hOut c]
-    _ = ∑ c ∈ P.map T.toEmbedding, f c := (Finset.sum_map P T.toEmbedding f).symm
-    _ = _ := by rw [hperm]
+    ρ x w.val = ρ y w.val :=
+  subgroupAction_eq_of_coset_eq (G := FinitePlaceGL n v) (V := V)
+    (finitePlaceIntegralSubgroup n v) ρ w h
 
 /-- The unnormalized spherical double-coset operator, with the integer
 subgroup of volume one. -/
 def sphericalHeckeOperator (v : Arith.FinPlace K) (a : FinitePlaceGL n v)
     (ρ : Representation ℂ (FinitePlaceGL n v) V) :
-    sphericalInvariants v ρ →ₗ[ℂ] sphericalInvariants v ρ where
-  toFun w := ⟨∑ c ∈ (sphericalCosetSupport_finite v a).toFinset, ρ (Quotient.out c) w.val,
-    sphericalHeckeSum_mem_invariants v a ρ w⟩
-  map_add' x y := by
-    apply Subtype.ext
-    simp [map_add,Finset.sum_add_distrib]
-  map_smul' z x := by
-    apply Subtype.ext
-    simp [Finset.smul_sum]
+    sphericalInvariants v ρ →ₗ[ℂ] sphericalInvariants v ρ :=
+  doubleCosetOperator (G := FinitePlaceGL n v) (V := V) (finitePlaceIntegralSubgroup n v)
+    a (sphericalCosetSupport_finite v a) ρ
 
 private def principalValueAtLinear (v : Arith.FinPlace K) (α : Fin n → ℂˣ)
     (g : FinitePlaceGL n v) : UnramifiedPrincipalSeriesSpace v α →ₗ[ℂ] ℂ where

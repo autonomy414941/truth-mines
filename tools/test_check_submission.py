@@ -504,6 +504,131 @@ class LeanStaticCheckTest(unittest.TestCase):
         )
         self.assertEqual(cs.check_lean_static_text(non_core, "TruthMines/Demo/Basic.lean"), [])
 
+    def test_enforces_core_subject_allowlist_and_forward_only_namespace(self) -> None:
+        rogue = (
+            "module\n"
+            "namespace TruthMines.Core.Physics.Demo\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Physics.Demo\n"
+        )
+        rogue_findings = cs.check_lean_static_text(rogue, "TruthMines/Core/Physics/Demo.lean")
+        self.assertEqual([(f.line, f.severity) for f in rogue_findings], [(1, "error")])
+        self.assertIn("Unapproved `TruthMines/Core/` subject directory `Physics`", rogue_findings[0].message)
+
+        non_math_container = (
+            "module\n"
+            "namespace TruthMines.Core.Data.Demo\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Data.Demo\n"
+        )
+        non_math_findings = cs.check_lean_static_text(non_math_container, "TruthMines/Core/Data/Demo.lean")
+        self.assertEqual([(f.line, f.severity) for f in non_math_findings], [(1, "error")])
+        self.assertIn("Unapproved `TruthMines/Core/` subject directory `Data`", non_math_findings[0].message)
+
+        self.assertTrue(
+            {"AlgebraicGeometry", "Dynamics", "Topology", "OperatorTheory"}.issubset(cs.CORE_SUBJECT_DIRS)
+        )
+        self.assertEqual(len(cs.CORE_SUBJECT_DIRS), 30)
+
+        # Every approved subject directory passes the subject allowlist check.
+        for subject in sorted(cs.CORE_SUBJECT_DIRS):
+            sample = (
+                "module\n"
+                f"namespace TruthMines.Core.{subject}.Sample\n"
+                "theorem ok : True := trivial\n"
+                f"end TruthMines.Core.{subject}.Sample\n"
+            )
+            self.assertEqual(
+                cs.check_lean_static_text(
+                    sample,
+                    f"TruthMines/Core/{subject}/Sample.lean",
+                    require_subject_namespace=True,
+                ),
+                [],
+            )
+
+        # Exact subject namespace, sub-namespace, stacked namespaces, and barrel files pass.
+        exact_ns = (
+            "module\n"
+            "namespace TruthMines.Core.Analysis\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Analysis\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(
+                exact_ns,
+                "TruthMines/Core/Analysis/Exact.lean",
+                require_subject_namespace=True,
+            ),
+            [],
+        )
+
+        stacked_ns = (
+            "module\n"
+            "namespace TruthMines\n"
+            "open Real\n"
+            "namespace Core.Analysis.ODE\n"
+            "theorem ok : True := trivial\n"
+            "end Core.Analysis.ODE\n"
+            "end TruthMines\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(
+                stacked_ns,
+                "TruthMines/Core/Analysis/ODE/Stacked.lean",
+                require_subject_namespace=True,
+            ),
+            [],
+        )
+
+        barrel = (
+            "module\n"
+            "public import Mathlib.Data.Real.Basic\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(
+                barrel,
+                "TruthMines/Core/Analysis/Barrel.lean",
+                require_subject_namespace=True,
+            ),
+            [],
+        )
+
+        # Mismatched namespace fails only when `require_subject_namespace=True`.
+        mismatched = (
+            "module\n"
+            "-- namespace TruthMines.Core.MeasureTheory.Commented\n"
+            "namespace HaarAverage\n"
+            "theorem ok : True := trivial\n"
+            "end HaarAverage\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(mismatched, "TruthMines/Core/MeasureTheory/HaarAverage.lean"),
+            [],
+        )
+        ns_findings = cs.check_lean_static_text(
+            mismatched,
+            "TruthMines/Core/MeasureTheory/HaarAverage.lean",
+            require_subject_namespace=True,
+        )
+        self.assertEqual([(f.line, f.severity) for f in ns_findings], [(3, "error")])
+        self.assertIn("`HaarAverage`", ns_findings[0].message)
+        self.assertIn("`TruthMines.Core.MeasureTheory`", ns_findings[0].message)
+
+        # Prefix collision like `TruthMines.Core.AnalysisExtra` must still be rejected.
+        prefix_collision = (
+            "module\n"
+            "namespace TruthMines.Core.AnalysisExtra\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.AnalysisExtra\n"
+        )
+        collision_findings = cs.check_lean_static_text(
+            prefix_collision,
+            "TruthMines/Core/Analysis/Collision.lean",
+            require_subject_namespace=True,
+        )
+        self.assertEqual([(f.line, f.severity) for f in collision_findings], [(2, "error")])
+
 
 class GitDiffAndCliTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -553,6 +678,366 @@ class GitDiffAndCliTest(unittest.TestCase):
 
         code_missing, _, _ = run_cli(["--root", str(self.root), "does-not-exist.py"])
         self.assertEqual(code_missing, 2)
+
+    def test_diff_enforces_core_namespace_only_for_newly_added_files(self) -> None:
+        core_dir = self.root / "TruthMines" / "Core" / "Analysis"
+        core_dir.mkdir(parents=True)
+        legacy = core_dir / "Legacy.lean"
+        legacy.write_text(
+            "module\n"
+            "namespace LegacyOld\n"
+            "theorem old_ok : True := trivial\n"
+            "end LegacyOld\n",
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-m", "Add legacy Core file"], cwd=self.root, check=True, capture_output=True)
+
+        # Modifying an existing legacy Core file with a mismatched namespace passes.
+        legacy.write_text(
+            "module\n"
+            "namespace LegacyOld\n"
+            "theorem old_ok : True := trivial\n"
+            "theorem old_ok2 : True := trivial\n"
+            "end LegacyOld\n",
+            encoding="utf-8",
+        )
+        code_mod, out_mod, err_mod = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code_mod, 0, err_mod or out_mod)
+
+        # Adding a new Core file with a mismatched namespace fails (both untracked and staged/committed).
+        added_bad = core_dir / "AddedBad.lean"
+        added_bad.write_text(
+            "module\n"
+            "namespace WrongNs\n"
+            "theorem bad : True := trivial\n"
+            "end WrongNs\n",
+            encoding="utf-8",
+        )
+        code_untracked, out_untracked, err_untracked = run_cli(
+            ["--root", str(self.root), "--diff", "HEAD", "--json"]
+        )
+        self.assertEqual(code_untracked, 1, err_untracked)
+        payload = json.loads(out_untracked)
+        self.assertEqual(
+            [(f["check"], f["path"], f["line"]) for f in payload["findings"]],
+            [("lean_static", "TruthMines/Core/Analysis/AddedBad.lean", 2)],
+        )
+
+        # Staging and committing the newly added bad file against HEAD~1 also fails.
+        subprocess.run(["git", "add", "TruthMines/Core/Analysis/AddedBad.lean"], cwd=self.root, check=True)
+        subprocess.run(
+            ["git", "commit", "-m", "Add bad Core file"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+        code_committed, out_committed, err_committed = run_cli(
+            ["--root", str(self.root), "--diff", "HEAD~1", "--json"]
+        )
+        self.assertEqual(code_committed, 1, err_committed)
+        payload_committed = json.loads(out_committed)
+        self.assertEqual(
+            [(f["check"], f["path"], f["line"]) for f in payload_committed["findings"]],
+            [("lean_static", "TruthMines/Core/Analysis/AddedBad.lean", 2)],
+        )
+
+    def _write_file(self, rel_path: str, content: str) -> Path:
+        path = self.root / rel_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        return path
+
+    def _git_commit(self, msg: str) -> None:
+        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-m", msg], cwd=self.root, check=True, capture_output=True)
+
+    def test_results_package_clean_and_structural_errors(self) -> None:
+        # Base repo with a Core module, another Results package, and a legacy top-level package.
+        self._write_file(
+            "TruthMines/Core/Algebra/Base.lean",
+            "module\nnamespace TruthMines.Core.Algebra\npublic def baseVal : Nat := 1\nend TruthMines.Core.Algebra\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Other/Statement.lean",
+            "module\n@[expose] public section\nnamespace TruthMines.Results.Other\n"
+            "def Claim.c : Prop := True\nend TruthMines.Results.Other\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Other/Solution.lean",
+            "module\npublic import TruthMines.Results.Other.Statement\nnamespace TruthMines.Results.Other\n"
+            "public theorem c : Claim.c := trivial\nend TruthMines.Results.Other\n",
+        )
+        self._write_file(
+            "TruthMines/OldPkg/Basic.lean",
+            "theorem old_thm : True := trivial\n",
+        )
+        self._write_file(
+            "TruthMines/OldPkg/Modern.lean",
+            "module\npublic theorem mod_thm : True := trivial\n",
+        )
+        self._git_commit("Add base Core, Results/Other, and OldPkg")
+
+        # 1. Clean new TruthMines/Results/Demo/ package passes with 0 errors and 0 warnings.
+        self._write_file(
+            "TruthMines/Results/Demo/Statement/Vocab.lean",
+            "module\npublic import TruthMines.Core.Algebra.Base\npublic import TruthMines.Results.Other.Statement\n"
+            "@[expose] public section\nnamespace TruthMines.Results.Demo\ndef v : Nat := 0\nend TruthMines.Results.Demo\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Demo/Statement.lean",
+            "module\npublic import TruthMines.Results.Demo.Statement.Vocab\n"
+            "@[expose] public section\nnamespace TruthMines.Results.Demo\n"
+            "def Claim.main : Prop := True\nend TruthMines.Results.Demo\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Demo/Proof.lean",
+            "module\npublic import TruthMines.Results.Demo.Statement\n"
+            "namespace TruthMines.Results.Demo\npublic theorem helper : True := trivial\nend TruthMines.Results.Demo\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Demo/Solution.lean",
+            "module\npublic import TruthMines.Results.Demo.Statement\nimport TruthMines.Results.Demo.Proof\n"
+            "namespace TruthMines.Results.Demo\npublic theorem main : Claim.main := helper\nend TruthMines.Results.Demo\n",
+        )
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+        payload = json.loads(out)
+        self.assertEqual(payload["error_count"], 0)
+        self.assertEqual(payload["warning_count"], 0)
+
+        # 2. Root-level TruthMines/Results/Bad.lean is disallowed.
+        bad_root = self._write_file("TruthMines/Results/Bad.lean", "module\n")
+        code, out, _ = run_cli(["--root", str(self.root), str(bad_root), "--json"])
+        self.assertEqual(code, 1)
+        self.assertTrue(any("Root-level Lean module under `TruthMines/Results/`" in f["message"] for f in json.loads(out)["findings"]))
+        bad_root.unlink()
+
+        # 3. Over-deep Statement/Sub/Deep.lean and orphan Statement/Unused.lean fail.
+        deep = self._write_file("TruthMines/Results/Demo/Statement/Sub/Deep.lean", "module\n")
+        orphan = self._write_file("TruthMines/Results/Demo/Statement/Unused.lean", "module\n")
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        msgs = [f["message"] for f in json.loads(out)["findings"]]
+        self.assertTrue(any("at most one level deep" in m for m in msgs))
+        self.assertTrue(any("Orphan statement submodule" in m for m in msgs))
+        deep.unlink()
+        orphan.unlink()
+
+        # 4. Statement missing module, having opaque, or importing Proof / Legacy fails.
+        self._write_file(
+            "TruthMines/Results/Demo/Statement.lean",
+            "import TruthMines.Results.Demo.Proof\nimport TruthMines.OldPkg.Basic\n"
+            "opaque secret : Nat := 0\ndef Claim.main : Prop := True\n",
+        )
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        msgs = [f["message"] for f in json.loads(out)["findings"]]
+        self.assertTrue(any("must start with a `module` header" in m for m in msgs))
+        self.assertTrue(any("Disallowed `opaque`" in m for m in msgs))
+        self.assertTrue(any("TruthMines.Results.Demo.Proof" in m for m in msgs))
+        self.assertTrue(any("TruthMines.OldPkg.Basic" in m for m in msgs))
+
+        # 5. Transitive disallowed import from Statement.lean via another package's Statement fails.
+        self._write_file(
+            "TruthMines/Results/Demo/Statement.lean",
+            "module\npublic import TruthMines.Results.Demo.Statement.Vocab\n"
+            "@[expose] public section\nnamespace TruthMines.Results.Demo\ndef Claim.main : Prop := True\nend TruthMines.Results.Demo\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Other/Statement.lean",
+            "module\npublic import TruthMines.OldPkg.Basic\n@[expose] public section\n"
+            "namespace TruthMines.Results.Other\ndef Claim.c : Prop := True\nend TruthMines.Results.Other\n",
+        )
+        code, out, _ = run_cli(
+            ["--root", str(self.root), "TruthMines/Results/Demo/Statement.lean", "--json"]
+        )
+        self.assertEqual(code, 1)
+        msgs = [f["message"] for f in json.loads(out)["findings"]]
+        self.assertTrue(any("Disallowed transitive local import `TruthMines.OldPkg.Basic`" in m for m in msgs))
+        # Restore Results/Other/Statement.lean.
+        self._write_file(
+            "TruthMines/Results/Other/Statement.lean",
+            "module\n@[expose] public section\nnamespace TruthMines.Results.Other\n"
+            "def Claim.c : Prop := True\nend TruthMines.Results.Other\n",
+        )
+
+        # 6. Solution.lean not directly importing Statement.lean fails.
+        self._write_file(
+            "TruthMines/Results/Demo/Solution.lean",
+            "module\nimport TruthMines.Results.Demo.Proof\nnamespace TruthMines.Results.Demo\n"
+            "public theorem main : Claim.main := helper\nend TruthMines.Results.Demo\n",
+        )
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        self.assertTrue(
+            any("must directly import `TruthMines.Results.Demo.Statement`" in f["message"] for f in json.loads(out)["findings"])
+        )
+
+        # Restore Demo/Solution.lean, commit, and verify deleting Statement.lean fails while deleting whole pkg passes.
+        self._write_file(
+            "TruthMines/Results/Demo/Solution.lean",
+            "module\npublic import TruthMines.Results.Demo.Statement\nimport TruthMines.Results.Demo.Proof\n"
+            "namespace TruthMines.Results.Demo\npublic theorem main : Claim.main := helper\nend TruthMines.Results.Demo\n",
+        )
+        self._git_commit("Commit Demo")
+        (self.root / "TruthMines" / "Results" / "Demo" / "Statement.lean").unlink()
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        self.assertTrue(any("must define `Statement.lean`" in f["message"] for f in json.loads(out)["findings"]))
+
+        # Deleting the entire Results/Demo package passes cleanly.
+        for p in sorted((self.root / "TruthMines" / "Results" / "Demo").rglob("*.lean")):
+            p.unlink()
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+
+    def test_top_level_package_block_and_module_ratchet(self) -> None:
+        self._write_file("TruthMines/OldPkg/Basic.lean", "theorem old_thm : True := trivial\n")
+        self._write_file("TruthMines/OldPkg/Modern.lean", "module\npublic theorem mod_thm : True := trivial\n")
+        self._write_file(
+            "TruthMines/Results/R1/Statement.lean",
+            "module\n@[expose] public section\nnamespace TruthMines.Results.R1\ndef Claim.c : Prop := True\nend TruthMines.Results.R1\n",
+        )
+        self._write_file(
+            "TruthMines/Results/R1/Solution.lean",
+            "module\npublic import TruthMines.Results.R1.Statement\nnamespace TruthMines.Results.R1\n"
+            "public theorem c : Claim.c := trivial\nend TruthMines.Results.R1\n",
+        )
+        self._git_commit("Base packages")
+
+        # 1. Existing legacy package can add new files; any brand-new top-level package is blocked.
+        extra_old = self._write_file("TruthMines/OldPkg/Extra.lean", "theorem e : True := trivial\n")
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+        extra_old.unlink()
+
+        brand_new = self._write_file("TruthMines/BrandNew/Main.lean", "theorem bn : True := trivial\n")
+        brand_new_file = self._write_file("TruthMines/BrandNewSingle.lean", "theorem bns : True := trivial\n")
+        former_transition = self._write_file("TruthMines/CycleColoring/Main.lean", "theorem g : True := trivial\n")
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        paths_blocked = {f["path"] for f in json.loads(out)["findings"] if "New top-level package" in f["message"]}
+        self.assertEqual(
+            paths_blocked,
+            {
+                "TruthMines/BrandNew/Main.lean",
+                "TruthMines/BrandNewSingle.lean",
+                "TruthMines/CycleColoring/Main.lean",
+            },
+        )
+        brand_new.unlink()
+        brand_new_file.unlink()
+        former_transition.unlink()
+
+        # 2. Proof-side module ratchet under Results/<Pkg>/:
+        #    (a) Omitting module with no legacy non-module dep -> ERROR.
+        self._write_file(
+            "TruthMines/Results/Ratchet/Statement.lean",
+            "module\n@[expose] public section\nnamespace TruthMines.Results.Ratchet\ndef Claim.c : Prop := True\nend TruthMines.Results.Ratchet\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Ratchet/Proof.lean",
+            "import TruthMines.Results.Ratchet.Statement\nimport TruthMines.OldPkg.Modern\n"
+            "namespace TruthMines.Results.Ratchet\ntheorem h : True := trivial\nend TruthMines.Results.Ratchet\n",
+        )
+        self._write_file(
+            "TruthMines/Results/Ratchet/Solution.lean",
+            "import TruthMines.Results.Ratchet.Statement\nimport TruthMines.Results.Ratchet.Proof\n"
+            "namespace TruthMines.Results.Ratchet\ntheorem c : Claim.c := h\nend TruthMines.Results.Ratchet\n",
+        )
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        payload = json.loads(out)
+        err_paths = {f["path"] for f in payload["findings"] if f["severity"] == "error"}
+        self.assertEqual(
+            err_paths,
+            {"TruthMines/Results/Ratchet/Proof.lean", "TruthMines/Results/Ratchet/Solution.lean"},
+        )
+
+        #    (b) Omitting module when transitively importing legacy non-module OldPkg/Basic -> PASS with WARNING.
+        self._write_file(
+            "TruthMines/Results/Ratchet/Proof.lean",
+            "import TruthMines.Results.Ratchet.Statement\nimport TruthMines.OldPkg.Basic\n"
+            "namespace TruthMines.Results.Ratchet\ntheorem h : True := old_thm\nend TruthMines.Results.Ratchet\n",
+        )
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+        payload = json.loads(out)
+        self.assertEqual(payload["error_count"], 0)
+        self.assertEqual(payload["warning_count"], 2)
+        self.assertTrue(all("TruthMines/OldPkg/Basic.lean" in f["message"] for f in payload["findings"]))
+
+        # Clean up Ratchet.
+        for p in sorted((self.root / "TruthMines" / "Results" / "Ratchet").rglob("*.lean")):
+            p.unlink()
+
+        # 3. Global anti-regression: removing `module` from an existing file (legacy or Results) is always an ERROR.
+        self._write_file("TruthMines/OldPkg/Modern.lean", "theorem mod_thm : True := trivial\n")
+        self._write_file(
+            "TruthMines/Results/R1/Solution.lean",
+            "import TruthMines.Results.R1.Statement\nimport TruthMines.OldPkg.Basic\n"
+            "namespace TruthMines.Results.R1\ntheorem c : Claim.c := old_thm\nend TruthMines.Results.R1\n",
+        )
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        payload = json.loads(out)
+        anti_reg = {
+            f["path"]
+            for f in payload["findings"]
+            if f["severity"] == "error" and "Cannot remove `module` header" in f["message"]
+        }
+        self.assertEqual(
+            anti_reg,
+            {"TruthMines/OldPkg/Modern.lean", "TruthMines/Results/R1/Solution.lean"},
+        )
+        # And R1/Solution.lean must NOT emit a conflicting ratchet warning alongside the anti-regression error.
+        self.assertEqual(payload["warning_count"], 0)
+
+    def test_diff_deletion_only_and_empty_diff_handling(self) -> None:
+        doc = self._write_file("docs/obsolete.md", "# Obsolete\n")
+        stmt = self._write_file(
+            "TruthMines/Results/R1/Statement.lean",
+            "module\n@[expose] public section\nnamespace TruthMines.Results.R1\ndef Claim.c : Prop := True\nend TruthMines.Results.R1\n",
+        )
+        sol = self._write_file(
+            "TruthMines/Results/R1/Solution.lean",
+            "module\npublic import TruthMines.Results.R1.Statement\nnamespace TruthMines.Results.R1\n"
+            "public theorem c : Claim.c := trivial\nend TruthMines.Results.R1\n",
+        )
+        self._git_commit("Initial files for deletion tests")
+
+        # 1. Truly empty diff -> exit code 2.
+        code, _, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 2)
+        self.assertIn("no targets resolved", err)
+
+        # 2. Deleting only a tracked non-Lean file -> passes cleanly (exit code 0).
+        doc.unlink()
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+        payload = json.loads(out)
+        self.assertTrue(payload["passed"])
+        self.assertEqual(payload["error_count"], 0)
+        self._write_file("docs/obsolete.md", "# Obsolete\n")
+
+        # 3. Deleting only Results/R1/Statement.lean while Solution.lean remains -> exit code 1.
+        stmt.unlink()
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        payload = json.loads(out)
+        self.assertTrue(
+            any("Statement.lean" in f["message"] for f in payload["findings"] if f["severity"] == "error"),
+            payload,
+        )
+
+        # 4. Deleting both Statement.lean and Solution.lean (entire package removed) -> exit code 0.
+        sol.unlink()
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+        payload = json.loads(out)
+        self.assertTrue(payload["passed"])
+        self.assertEqual(payload["error_count"], 0)
 
 
 if __name__ == "__main__":

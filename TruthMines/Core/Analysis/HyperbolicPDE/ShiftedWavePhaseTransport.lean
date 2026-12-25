@@ -120,13 +120,8 @@ theorem rotation_encoded_rate (J C : V →L[ℝ] H) (K F : V →L[ℝ] V)
 /-- Time-dependent bounded coefficients act continuously on closed-slab paths. -/
 def pathAction {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] {s t : ℝ}
-    (A : ℝ → X →L[ℝ] Y) (cA : Continuous A) : C(Icc s t,X) →L[ℝ] C(Icc s t,Y) := by
-  let a : C(Icc s t,X →L[ℝ] Y) := ⟨fun q => A q,cA.comp continuous_subtype_val⟩
-  let L : C(Icc s t,X) →ₗ[ℝ] C(Icc s t,Y) := MaterialWave.pathAction a a.continuous
-  refine L.mkContinuous ‖a‖ (fun x => (ContinuousMap.norm_le (L x) (mul_nonneg (norm_nonneg a) (norm_nonneg x))).mpr ?_)
-  intro q
-  exact ((a q).le_opNorm (x q)).trans
-    (mul_le_mul (a.norm_coe_le_norm q) (x.norm_coe_le_norm q) (norm_nonneg _) (norm_nonneg _))
+    (A : ℝ → X →L[ℝ] Y) (cA : Continuous A) : C(Icc s t,X) →L[ℝ] C(Icc s t,Y) :=
+  TruthMines.Core.Analysis.ODE.pathActionCLM ⟨fun q => A q, cA.comp continuous_subtype_val⟩
 
 theorem pathAction_apply {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] {s t : ℝ} (A : ℝ → X →L[ℝ] Y) (cA : Continuous A)

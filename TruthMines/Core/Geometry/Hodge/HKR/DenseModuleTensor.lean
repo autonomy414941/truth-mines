@@ -37,6 +37,12 @@ abbrev sectionTensor (R : Sheaf K CommRingCat.{u})
     PresheafOfModules.{u} (underlyingRing R).obj :=
   PresheafOfModulesOfCommRing.Monoidal.tensorObj (R := R.obj) M.val N.val
 
+/-- The pointwise tensor of arbitrary module-sheaf morphisms. -/
+abbrev sectionTensorMap (R : Sheaf K CommRingCat.{u})
+    {M N M' N' : SheafOfModules.{u} (underlyingRing R)} (e : M ⟶ M') (g : N ⟶ N') :
+    sectionTensor R M N ⟶ sectionTensor R M' N' :=
+  MonoidalCategory.tensorHom (C := PresheafOfModulesOfCommRing.{u} R.obj) e.val g.val
+
 /-- The tensor of the underlying presheaf isomorphisms. -/
 abbrev sectionTensorIso (R : Sheaf K CommRingCat.{u})
     {M N M' N' : SheafOfModules.{u} (underlyingRing R)}
@@ -52,6 +58,14 @@ def pointwiseTensorSheaf (R : Sheaf K CommRingCat.{u})
     SheafOfModules.{u} (underlyingRing R) :=
   ⟨sectionTensor R M N, h⟩
 
+/-- The pointwise map when both tensor presheaves already satisfy descent. -/
+def pointwiseTensorSheafMap (R : Sheaf K CommRingCat.{u})
+    {M N M' N' : SheafOfModules.{u} (underlyingRing R)} (e : M ⟶ M') (g : N ⟶ N')
+    (h : Presheaf.IsSheaf K (sectionTensor R M N).presheaf)
+    (h' : Presheaf.IsSheaf K (sectionTensor R M' N').presheaf) :
+    pointwiseTensorSheaf R M N h ⟶ pointwiseTensorSheaf R M' N' h' :=
+  ⟨sectionTensorMap R e g⟩
+
 /-- The isomorphism on two pointwise tensors known to be sheaves. -/
 def pointwiseTensorSheafIso (R : Sheaf K CommRingCat.{u})
     {M N M' N' : SheafOfModules.{u} (underlyingRing R)}
@@ -66,15 +80,32 @@ section Tensor
 variable (R : Sheaf K CommRingCat.{u})
 variable [HasWeakSheafify K AddCommGrpCat.{u}] [K.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
+/-- The actual sheafification functor over a fixed ring sheaf. -/
+abbrev moduleSheafification :
+    PresheafOfModules.{u} (underlyingRing R).obj ⥤ SheafOfModules.{u} (underlyingRing R) :=
+  PresheafOfModules.sheafification (R := underlyingRing R) (𝟙 (underlyingRing R).obj)
+
 /-- The actual module sheafification adjunction over the given ring sheaf. -/
 abbrev moduleSheafifyAdj :=
   PresheafOfModules.sheafificationAdjunction (R := underlyingRing R) (𝟙 (underlyingRing R).obj)
 
+instance moduleSheafification_isLeftAdjoint : (moduleSheafification R).IsLeftAdjoint :=
+  (moduleSheafifyAdj R).isLeftAdjoint
+
+instance moduleSheafification_preservesFiniteLimits [HasSheafify K AddCommGrpCat.{u}] :
+    Limits.PreservesFiniteLimits (moduleSheafification R) :=
+  inferInstanceAs (Limits.PreservesFiniteLimits
+    (PresheafOfModules.sheafification (R := underlyingRing R) (𝟙 (underlyingRing R).obj)))
+
 /-- The sheaf tensor, sectionwise tensor followed by module sheafification. -/
 def sheafTensor (M N : SheafOfModules.{u} (underlyingRing R)) :
     SheafOfModules.{u} (underlyingRing R) :=
-  (PresheafOfModules.sheafification (𝟙 (underlyingRing R).obj)).obj
-    (sectionTensor R M N)
+  (moduleSheafification R).obj (sectionTensor R M N)
+
+/-- The action of the genuine sheaf tensor on module-sheaf morphisms. -/
+def sheafTensorMap {M N M' N' : SheafOfModules.{u} (underlyingRing R)}
+    (e : M ⟶ M') (g : N ⟶ N') : sheafTensor R M N ⟶ sheafTensor R M' N' :=
+  (moduleSheafification R).map (sectionTensorMap R e g)
 
 /-- The tensor isomorphism obtained by sheafifying the actual presheaf tensor of
 module isomorphisms. -/
@@ -181,38 +212,38 @@ set_option backward.isDefEq.respectTransparency false in
 omit [G.IsCocontinuous J K] [HasWeakSheafify K AddCommGrpCat.{u}]
   [K.WEqualsLocallyBijective AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 theorem tensorRestriction_natural {M N M' N' : SheafOfModules.{u} (underlyingRing R)}
-    (e : M ≅ M') (g : N ≅ N') :
-    (sectionTensorIso (smallCommRing (J := J) G R)
-      ((commModuleRestriction (J := J) G R).mapIso e)
-      ((commModuleRestriction (J := J) G R).mapIso g)).hom ≫
+    (e : M ⟶ M') (g : N ⟶ N') :
+    (sectionTensorMap (smallCommRing (J := J) G R)
+      ((commModuleRestriction (J := J) G R).map e)
+      ((commModuleRestriction (J := J) G R).map g)) ≫
         (presheafTensorRestriction (J := J) G R M' N').hom =
     (presheafTensorRestriction (J := J) G R M N).hom ≫
-      (presheafRestriction (J := J) G R).map (sectionTensorIso R e g).hom := by
+      (presheafRestriction (J := J) G R).map (sectionTensorMap R e g) := by
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
 omit [G.IsCocontinuous J K] [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- Naturality of the comparison with respect to isomorphisms of the tensor
+/-- Naturality of the comparison with respect to morphisms of the tensor
 factors. This is naturality of the existing module sheafification unit. -/
 theorem tensorUnitOnBasis_natural {M N M' N' : SheafOfModules.{u} (underlyingRing R)}
-    (e : M ≅ M') (g : N ≅ N') :
-    (sectionTensorIso (smallCommRing (J := J) G R)
-      ((commModuleRestriction (J := J) G R).mapIso e)
-      ((commModuleRestriction (J := J) G R).mapIso g)).hom ≫
+    (e : M ⟶ M') (g : N ⟶ N') :
+    (sectionTensorMap (smallCommRing (J := J) G R)
+      ((commModuleRestriction (J := J) G R).map e)
+      ((commModuleRestriction (J := J) G R).map g)) ≫
         tensorUnitOnBasis (J := J) G R M' N' =
     tensorUnitOnBasis (J := J) G R M N ≫
-      ((commModuleRestriction (J := J) G R).map (sheafTensorIso R e g).hom).val := by
+      ((commModuleRestriction (J := J) G R).map (sheafTensorMap R e g)).val := by
   let F := presheafRestriction (J := J) G R
   let ad := moduleSheafifyAdj R
   let L := PresheafOfModules.sheafification (R := underlyingRing R) (𝟙 (underlyingRing R).obj)
   let H := SheafOfModules.forget (underlyingRing R) ⋙
     PresheafOfModules.restrictScalars (𝟙 (underlyingRing R).obj)
-  let t := (sectionTensorIso R e g).hom
+  let t := (sectionTensorMap R e g)
   let a := (presheafTensorRestriction (J := J) G R M N).hom
   let a' := (presheafTensorRestriction (J := J) G R M' N').hom
-  let s := (sectionTensorIso (smallCommRing (J := J) G R)
-    ((commModuleRestriction (J := J) G R).mapIso e)
-    ((commModuleRestriction (J := J) G R).mapIso g)).hom
+  let s := (sectionTensorMap (smallCommRing (J := J) G R)
+    ((commModuleRestriction (J := J) G R).map e)
+    ((commModuleRestriction (J := J) G R).map g))
   change s ≫ a' ≫ F.map (ad.unit.app _) = (a ≫ F.map (ad.unit.app _)) ≫
     F.map (H.map (L.map t))
   have hw : t ≫ ad.unit.app (sectionTensor R M' N') =
@@ -228,22 +259,22 @@ theorem tensorUnitOnBasis_natural {M N M' N' : SheafOfModules.{u} (underlyingRin
   exact congrArg (fun z => a ≫ F.map z) hw
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Naturality of the basis tensor presentation with respect to isomorphisms of the factors. -/
+/-- Naturality of the basis tensor presentation with respect to morphisms of the factors. -/
 theorem pointwiseRestrictTensorIso_natural
     {M N M' N' : SheafOfModules.{u} (underlyingRing R)}
-    (e : M ≅ M') (g : N ≅ N')
+    (e : M ⟶ M') (g : N ⟶ N')
     (h : Presheaf.IsSheaf J (sectionTensor (smallCommRing (J := J) G R)
       ((commModuleRestriction (J := J) G R).obj M)
       ((commModuleRestriction (J := J) G R).obj N)).presheaf)
     (h' : Presheaf.IsSheaf J (sectionTensor (smallCommRing (J := J) G R)
       ((commModuleRestriction (J := J) G R).obj M')
       ((commModuleRestriction (J := J) G R).obj N')).presheaf) :
-    (pointwiseTensorSheafIso (smallCommRing (J := J) G R)
-        ((commModuleRestriction (J := J) G R).mapIso e)
-        ((commModuleRestriction (J := J) G R).mapIso g) h h').hom ≫
+    (pointwiseTensorSheafMap (smallCommRing (J := J) G R)
+        ((commModuleRestriction (J := J) G R).map e)
+        ((commModuleRestriction (J := J) G R).map g) h h') ≫
       (pointwiseRestrictTensorIso (J := J) G R M' N' h').hom =
     (pointwiseRestrictTensorIso (J := J) G R M N h).hom ≫
-      (commModuleRestriction (J := J) G R).map (sheafTensorIso R e g).hom := by
+      (commModuleRestriction (J := J) G R).map (sheafTensorMap R e g) := by
   apply SheafOfModules.Hom.ext
   exact tensorUnitOnBasis_natural (J := J) G R e g
 
@@ -285,54 +316,72 @@ def denseTensorPresentation (M N : Mod₀)
 
 set_option backward.isDefEq.respectTransparency false in
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-theorem sectionTensorIso_comp (T : Sheaf J CommRingCat.{u})
+theorem sectionTensorMap_comp (T : Sheaf J CommRingCat.{u})
     {M N M' N' M'' N'' : SheafOfModules.{u} (underlyingRing T)}
-    (e : M ≅ M') (g : N ≅ N') (e' : M' ≅ M'') (g' : N' ≅ N'') :
-    (sectionTensorIso T e g).hom ≫ (sectionTensorIso T e' g').hom =
-      (sectionTensorIso T (e ≪≫ e') (g ≪≫ g')).hom := by
-  simp only [sectionTensorIso, Functor.mapIso_hom, Iso.trans_hom, MonoidalCategory.tensorIso,
-    Functor.map_comp, MonoidalCategory.tensorHom_comp_tensorHom]
+    (e : M ⟶ M') (g : N ⟶ N') (e' : M' ⟶ M'') (g' : N' ⟶ N'') :
+    sectionTensorMap T e g ≫ sectionTensorMap T e' g' = sectionTensorMap T (e ≫ e') (g ≫ g') :=
+  MonoidalCategory.tensorHom_comp_tensorHom (C := PresheafOfModulesOfCommRing.{u} T.obj)
+    e.val g.val e'.val g'.val
 
 set_option backward.isDefEq.respectTransparency false in
-theorem denseTensorAtBasis_natural {M N M' N' : Mod₀} (e : M ≅ M') (g : N ≅ N')
+theorem denseTensorAtBasis_natural {M N M' N' : Mod₀} (e : M ⟶ M') (g : N ⟶ N')
     (h : Presheaf.IsSheaf J (sectionTensor S₀ M N).presheaf)
     (h' : Presheaf.IsSheaf J (sectionTensor S₀ M' N').presheaf) :
-    (pointwiseTensorSheafIso S₀ e g h h').hom ≫ (denseTensorAtBasis G R M' N' h').hom =
+    pointwiseTensorSheafMap S₀ e g h h' ≫ (denseTensorAtBasis G R M' N' h').hom =
     (denseTensorAtBasis G R M N h).hom ≫
-      (E₀).inverse.map (sheafTensorIso R ((E₀).functor.mapIso e) ((E₀).functor.mapIso g)).hom := by
+      (E₀).inverse.map (sheafTensorMap R ((E₀).functor.map e) ((E₀).functor.map g)) := by
   let a := (E₀).unitIso.app M
   let b := (E₀).unitIso.app N
   let a' := (E₀).unitIso.app M'
   let b' := (E₀).unitIso.app N'
-  let eL := (E₀).functor.mapIso e
-  let gL := (E₀).functor.mapIso g
-  let eR := (E₀).inverse.mapIso eL
-  let gR := (E₀).inverse.mapIso gL
+  let eL := (E₀).functor.map e
+  let gL := (E₀).functor.map g
+  let eR := (E₀).inverse.map eL
+  let gR := (E₀).inverse.map gL
   let h0 := (Presheaf.isSheaf_of_iso_iff ((PresheafOfModules.toPresheaf _).mapIso
     (sectionTensorIso S₀ a b))).mp h
   let h1 := (Presheaf.isSheaf_of_iso_iff ((PresheafOfModules.toPresheaf _).mapIso
     (sectionTensorIso S₀ a' b'))).mp h'
-  have ha : e ≪≫ a' = a ≪≫ eR := Iso.ext ((E₀).unitIso.hom.naturality e.hom)
-  have hb : g ≪≫ b' = b ≪≫ gR := Iso.ext ((E₀).unitIso.hom.naturality g.hom)
+  have ha : e ≫ a'.hom = a.hom ≫ eR := (E₀).unitIso.hom.naturality e
+  have hb : g ≫ b'.hom = b.hom ≫ gR := (E₀).unitIso.hom.naturality g
   have hTensor :
-      (pointwiseTensorSheafIso S₀ e g h h').hom ≫
+      pointwiseTensorSheafMap S₀ e g h h' ≫
         (pointwiseTensorSheafIso S₀ a' b' h' h1).hom =
       (pointwiseTensorSheafIso S₀ a b h h0).hom ≫
-        (pointwiseTensorSheafIso S₀ eR gR h0 h1).hom := by
+        pointwiseTensorSheafMap S₀ eR gR h0 h1 := by
     apply SheafOfModules.Hom.ext
-    change (sectionTensorIso S₀ e g).hom ≫ (sectionTensorIso S₀ a' b').hom =
-      (sectionTensorIso S₀ a b).hom ≫ (sectionTensorIso S₀ eR gR).hom
-    rw [sectionTensorIso_comp, sectionTensorIso_comp, ha, hb]
+    change sectionTensorMap S₀ e g ≫ sectionTensorMap S₀ a'.hom b'.hom =
+      sectionTensorMap S₀ a.hom b.hom ≫ sectionTensorMap S₀ eR gR
+    rw [sectionTensorMap_comp, sectionTensorMap_comp, ha, hb]
   let c := (pointwiseRestrictTensorIso (J := J) G R ((E₀).functor.obj M) ((E₀).functor.obj N) h0).hom
   let c' :=
     (pointwiseRestrictTensorIso (J := J) G R ((E₀).functor.obj M') ((E₀).functor.obj N') h1).hom
-  let k := (sheafTensorIso R eL gL).hom
-  have hn : (pointwiseTensorSheafIso S₀ eR gR h0 h1).hom ≫ c' =
+  let k := sheafTensorMap R eL gL
+  have hn : pointwiseTensorSheafMap S₀ eR gR h0 h1 ≫ c' =
       c ≫ (E₀).inverse.map k :=
     pointwiseRestrictTensorIso_natural (J := J) G R eL gL h0 h1
   change _ ≫ (pointwiseTensorSheafIso S₀ a' b' h' h1).hom ≫ c' =
     ((pointwiseTensorSheafIso S₀ a b h h0).hom ≫ c) ≫ (E₀).inverse.map k
   rw [← Category.assoc, hTensor, Category.assoc, hn, Category.assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Naturality of the sheaf tensor presentation with respect to arbitrary morphisms of the factors. -/
+theorem denseTensorPresentation_map {M N M' N' : Mod₀} (e : M ⟶ M') (g : N ⟶ N')
+    (h : Presheaf.IsSheaf J (sectionTensor S₀ M N).presheaf)
+    (h' : Presheaf.IsSheaf J (sectionTensor S₀ M' N').presheaf) :
+    (E₀).functor.map (pointwiseTensorSheafMap S₀ e g h h') ≫
+      (denseTensorPresentation G R M' N' h').hom =
+    (denseTensorPresentation G R M N h).hom ≫
+      (sheafTensorMap R ((E₀).functor.map e) ((E₀).functor.map g)) := by
+  let k := (sheafTensorMap R ((E₀).functor.map e) ((E₀).functor.map g))
+  change _ ≫ (E₀).functor.map (denseTensorAtBasis G R M' N' h').hom ≫
+        (E₀).counitIso.hom.app _ =
+    ((E₀).functor.map (denseTensorAtBasis G R M N h).hom ≫ (E₀).counitIso.hom.app _) ≫ k
+  have hn : (E₀).functor.map ((E₀).inverse.map k) ≫ (E₀).counitIso.hom.app _ =
+      (E₀).counitIso.hom.app _ ≫ k := (E₀).counitIso.hom.naturality k
+  rw [← Category.assoc, ← Functor.map_comp, denseTensorAtBasis_natural G R e g h h',
+    Functor.map_comp, Category.assoc, hn, Category.assoc]
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the sheaf tensor presentation with respect to isomorphisms of the factors. -/
@@ -342,16 +391,8 @@ theorem denseTensorPresentation_natural {M N M' N' : Mod₀} (e : M ≅ M') (g :
     (E₀).functor.map (pointwiseTensorSheafIso S₀ e g h h').hom ≫
       (denseTensorPresentation G R M' N' h').hom =
     (denseTensorPresentation G R M N h).hom ≫
-      (sheafTensorIso R ((E₀).functor.mapIso e) ((E₀).functor.mapIso g)).hom := by
-  let k := (sheafTensorIso R ((E₀).functor.mapIso e) ((E₀).functor.mapIso g)).hom
-  change _ ≫ (E₀).functor.map (denseTensorAtBasis G R M' N' h').hom ≫
-        (E₀).counitIso.hom.app _ =
-    ((E₀).functor.map (denseTensorAtBasis G R M N h).hom ≫ (E₀).counitIso.hom.app _) ≫ k
-  have hn : (E₀).functor.map ((E₀).inverse.map k) ≫ (E₀).counitIso.hom.app _ =
-      (E₀).counitIso.hom.app _ ≫ k := (E₀).counitIso.hom.naturality k
-  rw [← Category.assoc, ← Functor.map_comp, denseTensorAtBasis_natural G R e g h h',
-    Functor.map_comp, Category.assoc, hn, Category.assoc]
-  rfl
+      (sheafTensorIso R ((E₀).functor.mapIso e) ((E₀).functor.mapIso g)).hom :=
+  denseTensorPresentation_map G R e.hom g.hom h h'
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Restricting the comparison recovers the basis map via the equivalence unit. -/

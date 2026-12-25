@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import Mathlib.MeasureTheory.Group.Prod
 public import Mathlib.Analysis.Complex.OperatorNorm
 public import Mathlib.RingTheory.Flat.TorsionFree
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PeriodScaling
 
 /-!
 # Number-Field Canonical Néron–Tate Heights, BSD Regulators, Base-Change Scaling, and Multi-Place Periods
@@ -347,11 +348,9 @@ theorem weierstrassFourCubic_variableChange {F : Type*} [Field F]
     (C : VariableChange F) (W : WeierstrassCurve F) (x' : F) :
     weierstrassFourCubic W (variableChangeX C x') =
       (C.u : F) ^ 6 * weierstrassFourCubic (C • W) x' := by
-  have hu : (C.u : F) ≠ 0 := C.u.ne_zero
-  simp only [weierstrassFourCubic, variableChangeX, WeierstrassCurve.variableChange_b₂,
-    WeierstrassCurve.variableChange_b₄, WeierstrassCurve.variableChange_b₆,
-    Units.val_inv_eq_inv_val]
-  field_simp [hu]; ring
+  simpa only [weierstrassFourCubic, WeierstrassCurve.Ψ₂Sq, Polynomial.eval_add,
+    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X] using
+    TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.eval_Ψ₂Sq_variableChange W C x'
 
 /-- Complex-place 2-dimensional covolume period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E|` for a complex
 Weierstrass curve `E : WeierstrassCurve ℂ`, expressed via the 2-to-1 `x`-coordinate projection
@@ -393,57 +392,10 @@ theorem det_real_mulLeft_complex (a : ℂ) :
 theorem complexWeierstrassPeriod_variableChange
     (C : VariableChange ℂ) (E : WeierstrassCurve ℂ) :
     complexWeierstrassPeriod (C • E) = ‖(C.u : ℂ)‖ ^ 2 * complexWeierstrassPeriod E := by
-  have hu : (C.u : ℂ) ≠ 0 := C.u.ne_zero
-  have hu_norm_pos : 0 < ‖(C.u : ℂ)‖ := norm_pos_iff.mpr hu
-  have hu2 : (C.u : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 hu
-  let L_a : ℂ →L[ℝ] ℂ := ContinuousLinearMap.mulLeftRight ℝ ℂ ((C.u : ℂ) ^ 2) 1
-  let f : ℂ → ℂ := fun z' ↦ variableChangeX C z'
-  have hf_eq : ∀ z' : ℂ, f z' = L_a z' + C.r := by
-    intro z'; simp [f, L_a, variableChangeX]
-  have hf_img : f '' Set.univ = Set.univ := by
-    ext w
-    simp only [Set.mem_image, Set.mem_univ, true_and, iff_true]
-    refine ⟨((C.u : ℂ) ^ 2)⁻¹ * (w - C.r), ?_⟩
-    dsimp [f, variableChangeX]
-    field_simp [hu2]; ring
-  have hf_inj : Set.InjOn f Set.univ := by
-    intro z₁ _ z₂ _ h
-    dsimp [f, variableChangeX] at h
-    exact mul_left_cancel₀ hu2 (add_right_cancel h)
-  have hf_fder : ∀ z' ∈ (Set.univ : Set ℂ),
-      HasFDerivWithinAt f L_a Set.univ z' := by
-    intro z' _
-    have h1 : HasFDerivAt (fun w : ℂ ↦ L_a w + C.r) L_a z' :=
-      (L_a.hasFDerivAt).add_const C.r
-    exact (h1.congr_of_eventuallyEq (Filter.Eventually.of_forall hf_eq)).hasFDerivWithinAt
-  have hL_det : |L_a.det| = ‖(C.u : ℂ)‖ ^ 4 := by
-    dsimp [L_a]
-    rw [det_real_mulLeft_complex, norm_pow, ← pow_mul, abs_of_nonneg (by positivity)]
-  let g : ℂ → ℝ := fun z ↦ 4 / ‖weierstrassFourCubic E z‖
-  have hcov := MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul
-    (μ := volume) MeasurableSet.univ hf_fder hf_inj g
-  rw [hf_img, Measure.restrict_univ] at hcov
-  have hLHS : ∫ z : ℂ, g z = complexWeierstrassPeriod E := rfl
-  rw [hLHS] at hcov
-  have hpoint : ∀ z' : ℂ,
-      |L_a.det| • g (f z') =
-        (‖(C.u : ℂ)‖ ^ 2)⁻¹ * (4 / ‖weierstrassFourCubic (C • E) z'‖) := by
-    intro z'
-    rw [hL_det, smul_eq_mul]
-    dsimp [g, f]
-    rw [weierstrassFourCubic_variableChange, norm_mul, norm_pow]
-    have hu2_ne : ‖(C.u : ℂ)‖ ^ 2 ≠ 0 := pow_ne_zero 2 hu_norm_pos.ne'
-    have hu6 : ‖(C.u : ℂ)‖ ^ 6 = (‖(C.u : ℂ)‖ ^ 4) * (‖(C.u : ℂ)‖ ^ 2) := by ring
-    rw [hu6]
-    by_cases h0 : ‖weierstrassFourCubic (C • E) z'‖ = 0
-    · simp [h0]
-    · field_simp [hu_norm_pos.ne', h0]
-  simp_rw [hpoint] at hcov
-  rw [MeasureTheory.integral_const_mul] at hcov
-  change complexWeierstrassPeriod (C • E) = ‖(C.u : ℂ)‖ ^ 2 * complexWeierstrassPeriod E
-  rw [hcov]
-  unfold complexWeierstrassPeriod
-  field_simp [hu_norm_pos.ne']
+  simpa only [complexWeierstrassPeriod, weierstrassFourCubic, WeierstrassCurve.Ψ₂Sq,
+    Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
+    Polynomial.eval_X] using
+    TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.complexCompletedSquareIntegral_variableChange E C
 
 theorem complexPeriod_variableChange (C : VariableChange ℚ) (W : WeierstrassCurve ℚ) :
     complexPeriod (C • W) = ((C.u : ℚ) : ℝ) ^ 2 * complexPeriod W := by

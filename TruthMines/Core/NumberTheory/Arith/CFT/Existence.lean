@@ -260,7 +260,7 @@ lemma mem_ann_symbol (hs : s.Finite) (hn : atN n ⊆ s)
 lemma saturation (hs : s.Finite) (hc : Clears K s) (hn : atN n ⊆ s)
     (hd : Detects K n s) (hζ : IsPrimitiveRoot ζ n)
     (ψ : Hecke K) (hp : ψ^n = 1) (ht : tail (places K s) ≤ ψ.ker) :
-    ∃ χ, Match χ ψ := by
+    ∃ a : SUnits K s, Match (symbol hζ a) ψ := by
   have hi := index_ray hs hc hn hd hζ
   have : (ray K s n).FiniteIndex := ⟨by rw [hi]; exact pow_ne_zero _ (NeZero.ne n)⟩
   have ha := (Hecke.card_ann (open_ray hs) le_sup_right).trans hi
@@ -276,18 +276,26 @@ lemma saturation (hs : s.Finite) (hc : Clears K s) (hn : atN n ⊆ s)
       rw [map_eq_one_iff _ GalChar.injective_hecke, symbol_eq_one, unit_pow]
     rw [ha, ← index_ker, hk, index_units hs hζ]
   obtain ⟨a,ha⟩ : ψ ∈ f.range := he.symm ▸ mem_ann_ray hs ht hp
-  exact ⟨symbol hζ a, (match_iff ..).mpr ha⟩
+  exact ⟨a, (match_iff ..).mpr ha⟩
 
-public theorem existence_kummer (hζ : IsPrimitiveRoot ζ n) (ψ : Hecke K) (hp : ψ^n = 1) :
-    ∃ χ, Match χ ψ := by
+/-- Every Hecke character of exponent `n` is matched by a Kummer symbol. -/
+public theorem exists_match_symbol (hζ : IsPrimitiveRoot ζ n) (ψ : Hecke K) (hp : ψ^n = 1) :
+    ∃ a : Kˣ, Match (symbol hζ a) ψ := by
   obtain ⟨r,hr,hk⟩ := exists_tail_le ψ.isOpen_ker
   obtain ⟨t,ht,hc⟩ := exists_clears K
   have hn : (atN n).Finite :=
     ((Set.finite_Iic n).preimage Subtype.val_injective.injOn).subset
       (fun _ h => Nat.le_of_dvd (Nat.pos_of_neZero n) h)
   obtain ⟨s,hs,hsub,hd⟩ := exists_detects hζ (ht.union (hr.union hn)) (hc.mono Set.subset_union_left)
-  refine saturation hs (hc.mono (fun _ h => hsub (.inl h))) (fun _ h => hsub (.inr (.inr h)))
-    hd hζ ψ hp ((tail_anti (places_mono (show r ⊆ s from fun _ h => hsub (.inr (.inl h))))).trans hk)
+  obtain ⟨a, ha⟩ := saturation hs (hc.mono (fun _ h => hsub (.inl h)))
+    (fun _ h => hsub (.inr (.inr h))) hd hζ ψ hp
+    ((tail_anti (places_mono (show r ⊆ s from fun _ h => hsub (.inr (.inl h))))).trans hk)
+  exact ⟨a, ha⟩
+
+public theorem existence_kummer (hζ : IsPrimitiveRoot ζ n) (ψ : Hecke K) (hp : ψ^n = 1) :
+    ∃ χ, Match χ ψ :=
+  let ⟨_, ha⟩ := exists_match_symbol hζ ψ hp
+  ⟨_, ha⟩
 
 end TruthMines.Core.NumberTheory.Arith.CFT.Kummer
 

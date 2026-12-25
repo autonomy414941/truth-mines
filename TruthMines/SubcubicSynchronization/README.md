@@ -14,7 +14,7 @@ cycle structure, primitivity or alphabet size.
 `TruthMines.SubcubicSynchronization.transitive_subcubic`. The cutoff is
 `onset (2*m)` from [Charge.lean](Charge.lean), an explicit and very large
 integer. The automaton model is the one in
-[AutomataAndCorank](../CernyCubicResetBound/AutomataAndCorank.lean).
+[AutomataAndCorank](../Results/CernyCubicResetBound/AutomataAndCorank.lean).
 `Transitive` in [Letters](../TransitiveReset/Letters.lean) is strong
 connectivity using just the injective letters. On a finite state set
 these are precisely the permutations, and positive words in them

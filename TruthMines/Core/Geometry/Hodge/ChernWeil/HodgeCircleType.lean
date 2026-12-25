@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothForm
 public import TruthMines.Core.Geometry.Hodge.ComplexScalar
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.HodgeWeights
-import Mathlib.Analysis.Normed.Module.Alternating.Curry
+public import Mathlib.Analysis.Normed.Module.Alternating.Curry
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Module
@@ -68,6 +68,23 @@ theorem bilinear_circle_invariant_of_complexStructure
       module
     _ = _ := by rw [hs, one_smul]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- An alternating two-covector as a real bilinear form, through the canonical
+curry map on alternating forms. -/
+def twoCovectorBilin (f : E [⋀^Fin 2]→L[ℝ] ℂ) : E →ₗ[ℝ] E →ₗ[ℝ] ℂ :=
+  let e := (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℂ) (0 : Fin 1)).symm
+  let C := e.toLinearEquiv.toLinearMap.comp f.curryLeft.toLinearMap
+  { toFun := fun u => (C u).toLinearMap
+    map_add' := by intro a b; rw [map_add]; rfl
+    map_smul' := by intro a b; rw [map_smul]; rfl }
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+theorem twoCovectorBilin_apply (f : E [⋀^Fin 2]→L[ℝ] ℂ) (u v : E) :
+    twoCovectorBilin f u v = f ![u, v] := by
+  rw [show ![u, v] = Matrix.vecCons u (fun _ : Fin 1 => v) from
+    congrArg (Matrix.vecCons u) (funext fun i => by fin_cases i; rfl)]
+  rfl
+
 /-- The complex structure test for a genuine smooth two-form gives it
 circle type (1,1), through the canonical curry map on alternating forms. -/
 theorem SmoothForm.hasHodgeType11_of_complexStructure
@@ -81,12 +98,7 @@ theorem SmoothForm.hasHodgeType11_of_complexStructure
   have hz : ‖z‖ = 1 := by
     simpa only [z, Complex.real_smul] using Complex.norm_exp_ofReal_mul_I t
   let f : E [⋀^Fin 2]→L[ℝ] ℂ := α.field x
-  let e := (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℂ) (0 : Fin 1)).symm
-  let C := e.toLinearEquiv.toLinearMap.comp f.curryLeft.toLinearMap
-  let B : E →ₗ[ℝ] E →ₗ[ℝ] ℂ :=
-    { toFun := fun u => (C u).toLinearMap
-      map_add' := by intro a b; rw [map_add]; rfl
-      map_smul' := by intro a b; rw [map_smul]; rfl }
+  let B := twoCovectorBilin f
   have hB (u v : E) : B u v = f (Matrix.vecCons u fun _ : Fin 1 => v) := rfl
   have hI (u v : E) : B (Complex.I • u) (Complex.I • v) = B u v := by
     rw [hB, hB]

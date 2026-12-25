@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonExpectationReal
 public import TruthMines.Core.MeasureTheory.GaugeTheory.OSReflectionPositivity
 public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeShift
 
@@ -153,11 +154,7 @@ theorem sliceConnectedCorrelator_eq_sub_sq {N : ℕ} {L : Fin 4 → ℕ} [∀ μ
 
 theorem wilsonExpectationC_ofReal {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (f : GaugeConfig N L → ℝ) :
-    wilsonExpectationC N L β (fun U => (f U : ℂ)) = (wilsonExpectation N L β f : ℂ) := by
-  unfold wilsonExpectationC wilsonExpectation
-  have h : (fun U : GaugeConfig N L => (boltzmannWeight β U : ℂ) * (f U : ℂ)) =
-      fun U => ((f U * boltzmannWeight β U : ℝ) : ℂ) := by
-    funext U; push_cast; ring
-  rw [h, integral_complex_ofReal, Complex.ofReal_div]
+    wilsonExpectationC N L β (fun U => (f U : ℂ)) = (wilsonExpectation N L β f : ℂ) :=
+  wilsonExpectationC_ofReal_eq β f
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength

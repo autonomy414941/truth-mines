@@ -290,8 +290,8 @@ theorem disjointed_sw : Disjointed (sw (ι := ι)) := by
     ⟨h2 _ _, h3 _ _, h3 _ _, h2 _ _⟩, ⟨cylP_comm _ _ _ _, h1 _ _, h1 _ _, cylP_comm _ _ _ _⟩⟩
 
 theorem sw_e_mem (i : ι) : (sw i).e ∈ faceIdeal i := by
-  refine mem_faceIdeal.2 fun ε hε => ⟨0, proj (cyl i {0}), ?_⟩
-  have h : cyl i {0} ⊆ strip i 0 := fun x hx => (show x i = 0 from hx).le
+  refine mem_nearIdeal.2 fun ε hε => ⟨0, proj (cyl i {0}), ?_⟩
+  have h : cyl i {0} ⊆ strip (fun x => x i) 0 := fun x hx => (show x i = 0 from hx).le
   obtain ⟨h1, h2⟩ := proj_mul_of_subset h
   refine ⟨h1, h2, ?_⟩
   change ‖proj (cyl i {0}) - proj (cyl i {0})‖ < ε

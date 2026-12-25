@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Atlas
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 import Mathlib.Algebra.Module.ZLattice.Basic
+import TruthMines.Core.Analysis.FourierWeights
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -275,7 +276,9 @@ theorem coefficient_translate (m : d → ℤ) (f : UnitAddTorus d → F) (y : Un
       rw [smul_comm (mFourier (-m) x) (mFourier m y)]
     _ = _ := integral_smul _ _
 
-theorem coefficient_derivative_of_translate (m : d → ℤ) {f f₁ : UnitAddTorus d → F}
+/-- Directional differentiation identity for Fourier coefficients on `UnitAddTorus d` along a
+translate curve `γ` with `γ 0 = 0` and character derivative `lam` at `0`. -/
+public theorem coefficient_derivative_of_translate (m : d → ℤ) {f f₁ : UnitAddTorus d → F}
     (hf : Continuous f) (hf₁ : Continuous f₁) {γ : ℝ → UnitAddTorus d}
     (hγ₀ : γ 0 = 0) {lam : ℂ}
     (hγ : HasDerivAt (fun t => mFourier m (γ t)) lam 0)
@@ -496,58 +499,13 @@ end TorusFourierCoefficients
 
 namespace TorusFourierWeights
 
-def decay1 (n : ℤ) : ℝ := 1 / (1 + (n.natAbs : ℝ))^2
-
-theorem decay1_nonneg (n : ℤ) : 0 ≤ decay1 n := by
-  unfold decay1
-  positivity
-
-theorem summable_decay1 : Summable decay1 := by
-  have h : Summable (fun n : ℕ => 1 / ((n : ℝ) + 1)^2) := by
-    simpa only [Nat.cast_add, Nat.cast_one] using
-      (summable_nat_add_iff 1).2 ((Real.summable_one_div_nat_pow (p := 2)).2 (by decide))
-  apply summable_int_iff_summable_nat_and_neg.2
-  constructor <;> simpa only [decay1, Int.natAbs_natCast, Int.natAbs_neg, add_comm (1 : ℝ)] using (show Summable (fun n : ℕ => 1 / (1 + (n : ℝ))^2) by
-    simpa only [add_comm (1 : ℝ)] using h)
+abbrev decay1 := TruthMines.Core.Analysis.integerFourierWeight
 
 def productDecay {ι : Type*} [Fintype ι] (m : ι → ℤ) : ℝ :=
   ∏ i, decay1 (m i)
 
-theorem productDecay_nonneg {ι : Type*} [Fintype ι] (m : ι → ℤ) : 0 ≤ productDecay m :=
-  Finset.prod_nonneg (fun i _ => decay1_nonneg (m i))
-
-theorem summable_productDecay_fin (d : ℕ) : Summable (productDecay (ι := Fin d)) := by
-  induction d with
-  | zero =>
-    have : Finite (Fin 0 → ℤ) := Finite.of_subsingleton
-    let _ := Fintype.ofFinite (Fin 0 → ℤ)
-    exact (hasSum_fintype _).summable
-  | succ d hd =>
-    let e : (ℤ × (Fin d → ℤ)) ≃ (Fin (d+1) → ℤ) := (Fin.consEquiv (fun _ : Fin (d+1) => ℤ))
-    apply (e.summable_iff).1
-    change Summable ((fun z : ℤ × (Fin d → ℤ) => productDecay (Fin.cons z.1 z.2)))
-    have eq (z : ℤ × (Fin d → ℤ)) :
-        productDecay (Fin.cons z.1 z.2) = decay1 z.1 * productDecay z.2 := by
-      unfold productDecay
-      simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
-    simp only [eq]
-    apply (summable_prod_of_nonneg (fun z => mul_nonneg (decay1_nonneg z.1) (productDecay_nonneg z.2))).2
-    constructor
-    · intro n
-      exact hd.mul_left (decay1 n)
-    · simp only [tsum_mul_left]
-      exact summable_decay1.mul_right _
-
-theorem summable_productDecay (ι : Type*) [Fintype ι] : Summable (productDecay (ι := ι)) := by
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  let e' : (Fin (Fintype.card ι) → ℤ) ≃ (ι → ℤ) := e.symm.arrowCongr (Equiv.refl ℤ)
-  apply (e'.summable_iff).1
-  have eq (m : Fin (Fintype.card ι) → ℤ) : productDecay (e' m) = productDecay m := by
-    unfold productDecay
-    exact Fintype.prod_equiv e _ _ (fun _ => rfl)
-  change Summable (fun m => productDecay (e' m))
-  simpa only [eq] using summable_productDecay_fin (Fintype.card ι)
-
+theorem summable_productDecay (ι : Type*) [Fintype ι] : Summable (productDecay (ι := ι)) :=
+  TruthMines.Core.Analysis.summable_integerFourierWeight_prod ι
 
 variable {ι : Type*} [Fintype ι]
 
@@ -579,7 +537,7 @@ theorem exists_coordinate_eq_size {m : ι → ℤ} (hm : freqSize m ≠ 0) :
 
 theorem inv_power_le_productDecay (m : ι → ℤ) :
     1 / (freqHeight m)^(2 * Fintype.card ι) ≤ productDecay m := by
-  unfold productDecay decay1
+  unfold productDecay decay1 TruthMines.Core.Analysis.integerFourierWeight
   rw [Finset.prod_div_distrib, Finset.prod_const_one]
   apply one_div_le_one_div_of_le
   · positivity

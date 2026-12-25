@@ -41,13 +41,13 @@ theorem dualMove_on_image {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
   extensionAt_restrict M (PresheafOfModulesOfCommRing.unit R) e (ModuleCat.ofHom x) m
 
 set_option backward.isDefEq.respectTransparency false in
-theorem dual_eq_of_image {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
-    (x y : Module.Dual (R.obj V) (M.obj V))
+/-- A linear map on a cartesian chart module is determined by the restricted
+sections, with arbitrary target module. -/
+theorem linear_eq_of_image {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
+    (N : ModuleCat.{w} (R.obj V)) (x y : M.obj V →ₗ[R.obj V] N)
     (h : ∀ m : M.obj U, x (M.map e m) = y (M.map e m)) : x = y := by
-  let X : M.obj V ⟶ ModuleCat.of (R.obj V) (R.obj V) :=
-    ModuleCat.ofHom (R := R.obj V) (X := M.obj V) (Y := ModuleCat.of (R.obj V) (R.obj V)) x
-  let Y : M.obj V ⟶ ModuleCat.of (R.obj V) (R.obj V) :=
-    ModuleCat.ofHom (R := R.obj V) (X := M.obj V) (Y := ModuleCat.of (R.obj V) (R.obj V)) y
+  let X : M.obj V ⟶ N := ModuleCat.ofHom (X := M.obj V) (Y := N) x
+  let Y : M.obj V ⟶ N := ModuleCat.ofHom (X := M.obj V) (Y := N) y
   have hXY : X = Y := by
     apply (cancel_epi (comparison M e)).mp
     apply ModuleCat.ExtendScalars.hom_ext
@@ -56,7 +56,13 @@ theorem dual_eq_of_image {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
       Y (comparison M e ((1 : R.obj V) ⊗ₜ[R.obj U,(R.map e).hom] m))
     rw [comparison_one]
     exact h m
-  simpa only [X, Y, ModuleCat.hom_ofHom] using congrArg ModuleCat.Hom.hom hXY
+  exact congrArg ModuleCat.Hom.hom hXY
+
+set_option backward.isDefEq.respectTransparency false in
+theorem dual_eq_of_image {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
+    (x y : Module.Dual (R.obj V) (M.obj V))
+    (h : ∀ m : M.obj U, x (M.map e m) = y (M.map e m)) : x = y := by
+  exact linear_eq_of_image M e (ModuleCat.of (R.obj V) (R.obj V)) x y h
 
 set_option backward.isDefEq.respectTransparency false in
 theorem dualMove_comp {U V W : Cᵒᵖ} (e : U ⟶ V) (g : V ⟶ W)

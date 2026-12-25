@@ -99,16 +99,13 @@ normal string literals (`"..."`), raw string literals (`r"..."`, `r#"..."#`), in
 string literals (`s!"...{...}..."`), and char literals (`'...'`) using Lean's own
 identifier predicates (`Lean.isIdFirst`, `Lean.isIdRest`).
 
-Combines the unconditional raw-text check (`scanRawDirectives`) for suppression directives
-(`warn.sorry`, `#guard_msgs`, `debug.skipKernelTC`) with comment/string-aware checks for
-comment-split directives and bare `sorry` tokens.
+Each returned element is `(token, wasGuillemetQuoted)`.
 -/
-private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.run do
+private def tokenizeLeanSource (input : String) : Array (String × Bool) := Id.run do
   let chars := input.toList.toArray
-  let (rawWarnSorry, rawGuardMsgs, rawSkipKernelTC) := scanRawDirectives chars
   let n := chars.size
   let mut i : Nat := 0
-  let mut tokens : Array String := #[]
+  let mut tokens : Array (String × Bool) := #[]
   let mut prevWasIdent := false
   let mut modes : Array ScanMode := #[.code]
 
@@ -168,7 +165,7 @@ private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.
               i := i + 1
           else
             i := i + 1
-      else if prevWasIdent && c == '"' && !tokens.isEmpty && tokens.back!.endsWith "!" then
+      else if prevWasIdent && c == '"' && !tokens.isEmpty && tokens.back!.1.endsWith "!" then
         prevWasIdent := false
         i := i + 1
         modes := modes.push .interpStr
@@ -196,13 +193,13 @@ private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.
           if i < n && chars[i]! == '\'' then
             i := i + 1
         else
-          tokens := tokens.push "'"
+          tokens := tokens.push ("'", false)
           i := i + 1
       else if c == '{' then
         prevWasIdent := false
         if let .interpBrace d := mode then
           modes := modes.set! (modes.size - 1) (.interpBrace (d + 1))
-        tokens := tokens.push "{"
+        tokens := tokens.push ("{", false)
         i := i + 1
       else if c == '}' then
         prevWasIdent := false
@@ -213,14 +210,14 @@ private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.
               modes := #[.code]
           else
             modes := modes.set! (modes.size - 1) (.interpBrace (d - 1))
-        tokens := tokens.push "}"
+        tokens := tokens.push ("}", false)
         i := i + 1
       else if c.isWhitespace then
         prevWasIdent := false
         i := i + 1
       else if c == '.' then
         prevWasIdent := false
-        tokens := tokens.push "."
+        tokens := tokens.push (".", false)
         i := i + 1
       else if c == '«' then
         prevWasIdent := true
@@ -231,7 +228,7 @@ private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.
           i := i + 1
         if i < n && chars[i]! == '»' then
           i := i + 1
-        tokens := tokens.push (String.ofList buf.toList)
+        tokens := tokens.push (String.ofList buf.toList, true)
       else if Lean.isIdFirst c then
         prevWasIdent := true
         let mut buf : Array Char := #[c]
@@ -239,11 +236,22 @@ private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.
         while i < n && Lean.isIdRest chars[i]! do
           buf := buf.push chars[i]!
           i := i + 1
-        tokens := tokens.push (String.ofList buf.toList)
+        tokens := tokens.push (String.ofList buf.toList, false)
       else
         prevWasIdent := false
-        tokens := tokens.push (String.singleton c)
+        tokens := tokens.push (String.singleton c, false)
         i := i + 1
+  return tokens
+
+/--
+Combines the unconditional raw-text check (`scanRawDirectives`) for suppression directives
+(`warn.sorry`, `#guard_msgs`, `debug.skipKernelTC`) with comment/string-aware checks for
+comment-split directives and bare `sorry` tokens.
+-/
+private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.run do
+  let chars := input.toList.toArray
+  let (rawWarnSorry, rawGuardMsgs, rawSkipKernelTC) := scanRawDirectives chars
+  let tokens := (tokenizeLeanSource input).map (·.1)
 
   let m := tokens.size
   let mut hasWarnSorry := rawWarnSorry
@@ -282,18 +290,87 @@ private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.
     messages := messages
   }
 
-private def formatDeclType (env : Environment) (c : ConstantInfo) : IO String := do
+private def isIdentToken (tok : String) (quoted : Bool) : Bool :=
+  if quoted then
+    !tok.isEmpty
+  else
+    match tok.toList with
+    | c :: _ => Lean.isIdFirst c
+    | [] => false
+
+private def extractSourceTheoremPaths (input : String) : Array (Array String) := Id.run do
+  let tokens := tokenizeLeanSource input
+  let m := tokens.size
+  let mut paths : Array (Array String) := #[]
+  let mut k : Nat := 0
+  while k < m do
+    let (tok, quoted) := tokens[k]!
+    if !quoted && (tok == "theorem" || tok == "lemma") then
+      if k + 1 < m then
+        let (firstTok, firstQuoted) := tokens[k + 1]!
+        if isIdentToken firstTok firstQuoted then
+          let mut segs : Array String := #[firstTok]
+          let mut j := k + 2
+          while j + 1 < m && tokens[j]! == (".", false) && isIdentToken tokens[j + 1]!.1 tokens[j + 1]!.2 do
+            segs := segs.push tokens[j + 1]!.1
+            j := j + 2
+          paths := paths.push segs
+          k := j
+          continue
+    k := k + 1
+  return paths
+
+private def nameToStringComponents (n : Name) : Array String :=
+  let rec go (cur : Name) (acc : List String) : List String :=
+    match cur with
+    | .anonymous => acc
+    | .str p s => go p (s :: acc)
+    | .num p k => go p (toString k :: acc)
+  (go n []).toArray
+
+private def nameMatchesDeclPath (n : Name) (declPath : Array String) : Bool :=
+  if declPath.isEmpty then
+    false
+  else
+    let userComps := nameToStringComponents (privateToUserName n)
+    if userComps.size < declPath.size then
+      false
+    else
+      let offset := userComps.size - declPath.size
+      Id.run do
+        for i in [0:declPath.size] do
+          if userComps[offset + i]! != declPath[i]! then
+            return false
+        return true
+
+private def formatExpr (env : Environment) (e : Expr) : IO String := do
   let opts := Options.empty
   let coreCtx : Core.Context := { fileName := "<audit>", fileMap := default, options := opts }
   let coreState : Core.State := { env }
   let action : Meta.MetaM String := do
-    let fmt ← Meta.ppExpr c.type
+    let fmt ← Meta.ppExpr e
     return fmt.pretty 10000
   let (res, _) ← (action.run' {} {}).toIO coreCtx coreState
   return res
 
-private def getDirectConstDeps (env : Environment) (c : Name) : (Bool × Array Name) :=
-  let info? := (env.checked.get.find? c).orElse fun _ => env.find? c
+private def formatDeclType (env : Environment) (c : ConstantInfo) : IO String :=
+  formatExpr env c.type
+
+private def lookupConstInfo (env : Environment) (impEnv? : Option Environment) (c : Name) :
+    Option ConstantInfo :=
+  if env.constants.map₂.contains c then
+    (env.checked.get.find? c).orElse fun _ => env.find? c
+  else
+    match impEnv? with
+    | some impEnv =>
+      ((impEnv.checked.get.find? c).orElse fun _ => impEnv.find? c).orElse
+        fun _ => (env.checked.get.find? c).orElse fun _ => env.find? c
+    | none =>
+      (env.checked.get.find? c).orElse fun _ => env.find? c
+
+private def getDirectConstDeps (env : Environment) (c : Name)
+    (impEnv? : Option Environment := none) : (Bool × Array Name) :=
+  let info? := lookupConstInfo env impEnv? c
   match info? with
   | some (.axiomInfo v)  => (true, v.type.getUsedConstants)
   | some (.defnInfo v)   => (false, v.type.getUsedConstants ++ v.value.getUsedConstants)
@@ -320,7 +397,8 @@ Iterative Tarjan-SCC memoized transitive axiom collector matching Lean's
 every member of a mutual-recursion or inductive-constructor cycle the exact union
 of axioms of its SCC.
 -/
-private def collectAxiomsCached (env : Environment) (cache : AxiomCache) (root : Name) :
+private def collectAxiomsCached (env : Environment) (cache : AxiomCache) (root : Name)
+    (impEnv? : Option Environment := none) :
     (Array Name × AxiomCache) := Id.run do
   if let some axs := cache.memo.get? root then
     return (axs, cache)
@@ -334,7 +412,7 @@ private def collectAxiomsCached (env : Environment) (cache : AxiomCache) (root :
   let mut nodeInfo : Std.HashMap Name (Bool × Array Name) := {}
   let mut work : Array TarjanFrame := #[]
 
-  let (rootIsAx, rootDeps) := getDirectConstDeps env root
+  let (rootIsAx, rootDeps) := getDirectConstDeps env root impEnv?
   index := index.insert root 0
   lowlink := lowlink.insert root 0
   nextIndex := 1
@@ -357,7 +435,7 @@ private def collectAxiomsCached (env : Environment) (cache : AxiomCache) (root :
           if vIdx < uLow then
             lowlink := lowlink.insert frame.node vIdx
       else
-        let (vIsAx, vDeps) := getDirectConstDeps env v
+        let (vIsAx, vDeps) := getDirectConstDeps env v impEnv?
         let idx := nextIndex
         nextIndex := nextIndex + 1
         index := index.insert v idx
@@ -411,10 +489,23 @@ private structure CliConfig where
   mode : RunMode
   allowBroad : Bool
   theorems : Array String
+  moduleName? : Option Name := none
+  specRole? : Option String := none
+  specPkg? : Option String := none
 
-private def parseFlags (rest : List String) : Except String (Bool × Array String) := do
+private structure ParsedFlags where
+  allowBroad : Bool := false
+  theorems : Array String := #[]
+  moduleName? : Option Name := none
+  specRole? : Option String := none
+  specPkg? : Option String := none
+
+private def parseFlags (rest : List String) : Except String ParsedFlags := do
   let mut allowBroad := false
   let mut theorems : Array String := #[]
+  let mut moduleName? : Option Name := none
+  let mut specRole? : Option String := none
+  let mut specPkg? : Option String := none
   let mut i := rest
   while !i.isEmpty do
     match i with
@@ -424,21 +515,44 @@ private def parseFlags (rest : List String) : Except String (Bool × Array Strin
     | "--theorem" :: name :: tl =>
       theorems := theorems.push name
       i := tl
+    | "--module" :: modStr :: tl =>
+      moduleName? := some (parseModuleName modStr)
+      i := tl
+    | "--spec-role" :: role :: tl =>
+      specRole? := some role
+      i := tl
+    | "--spec-pkg" :: pkg :: tl =>
+      specPkg? := some pkg
+      i := tl
     | other :: _ =>
       throw s!"unknown argument: {other}"
     | [] => break
-  return (allowBroad, theorems)
+  return { allowBroad, theorems, moduleName?, specRole?, specPkg? }
 
 private def parseArgs (args : List String) : Except String CliConfig := do
   match args with
   | "--compiled-batch" :: manifestPath :: outPath :: rest =>
-    let (allowBroad, theorems) ← parseFlags rest
-    return { mode := .compiledBatch manifestPath outPath, allowBroad, theorems }
+    let flags ← parseFlags rest
+    return {
+      mode := .compiledBatch manifestPath outPath
+      allowBroad := flags.allowBroad
+      theorems := flags.theorems
+      moduleName? := flags.moduleName?
+      specRole? := flags.specRole?
+      specPkg? := flags.specPkg?
+    }
   | filePath :: outPath :: rest =>
-    let (allowBroad, theorems) ← parseFlags rest
-    return { mode := .single filePath outPath, allowBroad, theorems }
+    let flags ← parseFlags rest
+    return {
+      mode := .single filePath outPath
+      allowBroad := flags.allowBroad
+      theorems := flags.theorems
+      moduleName? := flags.moduleName?
+      specRole? := flags.specRole?
+      specPkg? := flags.specPkg?
+    }
   | _ =>
-    throw "usage: audit_env.lean [--compiled-batch <manifest.json> | <file.lean>] <out.json> [--allow-broad-mathlib] [--theorem <name>]..."
+    throw "usage: audit_env.lean [--compiled-batch <manifest.json> | <file.lean>] <out.json> [--allow-broad-mathlib] [--theorem <name>]... [--module <mod>] [--spec-role <role>] [--spec-pkg <pkg>]"
 
 private def makePayload
     (imports broadImports : Array Name)
@@ -446,7 +560,11 @@ private def makePayload
     (reportedTheorems missingRequested : Array String)
     (typeEntries axiomEntries localDisallowed : List (String × Json))
     (messages : Array String)
-    (extra : List (String × Json) := []) : Json :=
+    (extra : List (String × Json) := [])
+    (claimBodyEntries : List (String × Json) := [])
+    (claimDefinitions : Array Json := #[])
+    (externalDepEntries : List (String × Json) := [])
+    (specErrors : Array String := #[]) : Json :=
   Json.mkObj ([
     ("imports", toJson (imports.map toString)),
     ("broad_imports", toJson (broadImports.map toString)),
@@ -457,14 +575,472 @@ private def makePayload
     ("axioms", Json.mkObj axiomEntries),
     ("local_disallowed_axioms", Json.mkObj localDisallowed),
     ("missing_requested", toJson missingRequested),
-    ("messages", toJson messages)
+    ("messages", toJson messages),
+    ("claim_bodies", Json.mkObj claimBodyEntries),
+    ("claim_definitions", toJson claimDefinitions),
+    ("external_claim_deps", Json.mkObj externalDepEntries),
+    ("spec_errors", toJson specErrors)
   ] ++ extra)
+
+private def collectTransitiveConstClosure (env : Environment) (roots : Array Name)
+    (impEnv? : Option Environment := none) : NameSet := Id.run do
+  let mut visited : NameSet := {}
+  let mut stack : Array Name := #[]
+  for r in roots do
+    if !visited.contains r then
+      visited := visited.insert r
+      stack := stack.push r
+  while !stack.isEmpty do
+    let u := stack.back!
+    stack := stack.pop
+    let (_, deps) := getDirectConstDeps env u impEnv?
+    for v in deps do
+      if !visited.contains v then
+        visited := visited.insert v
+        stack := stack.push v
+  return visited
+
+private def trustedModuleRoots : Array String :=
+  #["Init", "Std", "Lean", "Batteries", "Qq", "Aesop", "ProofWidgets", "Mathlib"]
+
+private def isTruthMinesModule (modName : Name) : Bool :=
+  let comps := nameToStringComponents modName
+  !comps.isEmpty && comps[0]! == "TruthMines"
+
+private def isCoreOrStdlibModule (modName : Name) : Bool :=
+  let comps := nameToStringComponents modName
+  if comps.isEmpty then
+    true
+  else if trustedModuleRoots.contains comps[0]! then
+    true
+  else
+    comps.size >= 2 && comps[0]! == "TruthMines" && comps[1]! == "Core"
+
+private def isSpecModuleOf (modName : Name) (pkg : String) : Bool :=
+  let comps := nameToStringComponents modName
+  comps.size >= 4 && comps[0]! == "TruthMines" && comps[1]! == "Results" && comps[2]! == pkg && comps[3]! == "Statement"
+
+private def isSpecSubmoduleOf (modName : Name) (pkg : String) : Bool :=
+  let comps := nameToStringComponents modName
+  comps.size >= 5 && comps[0]! == "TruthMines" && comps[1]! == "Results" && comps[2]! == pkg && comps[3]! == "Statement"
+
+private def isAnyResultsSpecModule (modName : Name) : Bool :=
+  let comps := nameToStringComponents modName
+  comps.size >= 4 && comps[0]! == "TruthMines" && comps[1]! == "Results" && comps[3]! == "Statement"
+
+private def isAllowedSpecDepModule (modName : Name) : Bool :=
+  isCoreOrStdlibModule modName || isAnyResultsSpecModule modName
+
+private def checkExactUniverseBinding
+    (claimParams thmParams : List Name) (appliedLevels : List Level) : Bool :=
+  if appliedLevels.length != claimParams.length || thmParams.length != appliedLevels.length then
+    false
+  else
+    let rec go (lvls : List Level) (seen : List Name) : Bool :=
+      match lvls with
+      | [] => true
+      | (.param p) :: rest =>
+        if thmParams.contains p && !seen.contains p then
+          go rest (p :: seen)
+        else
+          false
+      | _ :: _ => false
+    go appliedLevels []
+
+private def isAutoGeneratedDerivedThm (env : Environment) (n : Name) : Bool :=
+  (privateToUserName n).isInternalDetail || isAuxRecursor env n || isNoConfusion env n
+
+private def noiseClaimDefSuffixes : Array String :=
+  #["casesOn", "recOn", "binductionOn", "brecOn", "below", "ibelow",
+    "ctorIdx", "noConfusionType", "noConfusion", "injEq", "inj", "sizeOf_spec", "eq_def"]
+
+private def isNoiseClaimDefName (n : Name) : Bool :=
+  let userN := privateToUserName n
+  if userN.isInternalDetail then
+    true
+  else
+    let comps := nameToStringComponents userN
+    if comps.isEmpty then
+      true
+    else
+      noiseClaimDefSuffixes.contains comps.back!
+
+private def collectModuleDecls (env privateEnv : Environment) (modIdx : ModuleIdx) :
+    Array (Name × ConstantInfo) := Id.run do
+  let md := env.header.moduleData[modIdx.toNat]!
+  let mut decls : Array (Name × ConstantInfo) := #[]
+  let mut seen : NameSet := {}
+  for (n, c) in md.constNames.zip md.constants do
+    seen := seen.insert n
+    decls := decls.push (n, c)
+  -- Include private declarations from `.olean.private` when present in `privateEnv`.
+  for (n, c) in privateEnv.constants.map₁.toArray do
+    if !seen.contains n then
+      if privateEnv.getModuleIdxFor? n == some modIdx then
+        seen := seen.insert n
+        decls := decls.push (n, c)
+  return decls.qsort (fun a b => Name.lt a.1 b.1)
+
+private def resolveSpecSubmodulePath (statementFilePath : String) (subMod : Name) : Option System.FilePath :=
+  let comps := nameToStringComponents subMod
+  if comps.size < 5 then
+    none
+  else
+    match (System.FilePath.mk statementFilePath).parent with
+    | none => none
+    | some pkgDir =>
+      let relParts := comps.extract 3 comps.size
+      let joined := relParts.foldl (init := pkgDir) fun acc seg => acc / seg
+      some (System.FilePath.mk (joined.toString ++ ".lean"))
+
+private def collectModuleDeclsByName
+    (env privateEnv : Environment)
+    (impEnv? : Option Environment)
+    (modName : Name)
+    (fallbackIdx : ModuleIdx) : Array (Name × ConstantInfo) :=
+  match impEnv? with
+  | some impPEnv =>
+    match impPEnv.getModuleIdx? modName with
+    | some impIdx => collectModuleDecls impPEnv impPEnv impIdx
+    | none => collectModuleDecls env privateEnv fallbackIdx
+  | none => collectModuleDecls env privateEnv fallbackIdx
+
+private def getConstModuleName?
+    (env privateEnv : Environment)
+    (impEnv? : Option Environment)
+    (selfModName : Name)
+    (selfModIdx? : Option ModuleIdx)
+    (c : Name) : Option Name :=
+  if privateEnv.constants.map₂.contains c then
+    some selfModName
+  else
+    match privateEnv.getModuleIdxFor? c with
+    | some idx =>
+      if selfModIdx? == some idx then
+        some selfModName
+      else
+        some env.header.moduleNames[idx.toNat]!
+    | none =>
+      match impEnv? with
+      | some impPEnv =>
+        match impPEnv.getModuleIdxFor? c with
+        | some idx => some impPEnv.header.moduleNames[idx.toNat]!
+        | none => none
+      | none => none
+
+private def buildClaimDefinitions
+    (env privateEnv : Environment)
+    (closure : NameSet)
+    (skipNames : NameSet)
+    (selfModName : Name)
+    (selfModIdx? : Option ModuleIdx)
+    (impEnv? : Option Environment := none) : IO (Array Json) := do
+  let mut items : Array (String × String × Name × ConstantInfo) := #[]
+  for c in closure.toArray do
+    if skipNames.contains c || isNoiseClaimDefName c || isAutoGeneratedDerivedThm privateEnv c then
+      continue
+    let modName :=
+      (getConstModuleName? env privateEnv impEnv? selfModName selfModIdx? c).getD selfModName
+    if isCoreOrStdlibModule modName then
+      continue
+    let info? := lookupConstInfo privateEnv impEnv? c
+    match info? with
+    | some info@(.defnInfo _)
+    | some info@(.inductInfo _)
+    | some info@(.thmInfo _)
+    | some info@(.axiomInfo _) =>
+      items := items.push (modName.toString, (privateToUserName c).toString, c, info)
+    | _ => pure ()
+
+  let sorted := items.qsort fun a b =>
+    if a.1 != b.1 then a.1 < b.1 else a.2.1 < b.2.1
+
+  let mut out : Array Json := #[]
+  for (modStr, userNameStr, constName, info) in sorted do
+    let fmtEnv := if (privateEnv.find? constName).isSome then privateEnv else impEnv?.getD privateEnv
+    match info with
+    | .defnInfo v =>
+      let tyStr ← try formatExpr fmtEnv v.type catch _ => pure (toString v.type)
+      let valStr ← try formatExpr fmtEnv v.value catch _ => pure (toString v.value)
+      out := out.push <| Json.mkObj [
+        ("module", toJson modStr),
+        ("name", toJson userNameStr),
+        ("kind", toJson "def"),
+        ("type", toJson tyStr),
+        ("value", toJson valStr)
+      ]
+    | .inductInfo v =>
+      let tyStr ← try formatExpr fmtEnv v.type catch _ => pure (toString v.type)
+      let mut ctorObjs : Array Json := #[]
+      for ctorName in v.ctors do
+        let ctorInfo? := lookupConstInfo privateEnv impEnv? ctorName
+        let ctorFmtEnv := if (privateEnv.find? ctorName).isSome then privateEnv else impEnv?.getD privateEnv
+        let ctorTyStr ←
+          match ctorInfo? with
+          | some ci => try formatExpr ctorFmtEnv ci.type catch _ => pure (toString ci.type)
+          | none => pure ""
+        ctorObjs := ctorObjs.push <| Json.mkObj [
+          ("name", toJson (privateToUserName ctorName).toString),
+          ("type", toJson ctorTyStr)
+        ]
+      out := out.push <| Json.mkObj [
+        ("module", toJson modStr),
+        ("name", toJson userNameStr),
+        ("kind", toJson "inductive"),
+        ("type", toJson tyStr),
+        ("ctors", toJson ctorObjs)
+      ]
+    | .thmInfo v =>
+      let tyStr ← try formatExpr fmtEnv v.type catch _ => pure (toString v.type)
+      out := out.push <| Json.mkObj [
+        ("module", toJson modStr),
+        ("name", toJson userNameStr),
+        ("kind", toJson "theorem"),
+        ("type", toJson tyStr)
+      ]
+    | .axiomInfo v =>
+      let tyStr ← try formatExpr fmtEnv v.type catch _ => pure (toString v.type)
+      out := out.push <| Json.mkObj [
+        ("module", toJson modStr),
+        ("name", toJson userNameStr),
+        ("kind", toJson "axiom"),
+        ("type", toJson tyStr)
+      ]
+    | _ => pure ()
+  return out
+
+private def auditSpecRole
+    (env privateEnv : Environment)
+    (localDecls : Array (Name × ConstantInfo))
+    (headerImports : Array Name)
+    (filePath input : String)
+    (selfModIdx? : Option ModuleIdx)
+    (specRole pkg : String)
+    (impEnv? : Option Environment := none) :
+    IO (List (String × Json) × Array Json × List (String × Json) × Array String) := do
+  let pkgPrefix := Name.mkStr (Name.mkStr `TruthMines "Results") pkg
+  let claimPrefix := Name.mkStr pkgPrefix "Claim"
+  let stmtModName := Name.mkStr pkgPrefix "Statement"
+  let mut claimBodyEntries : List (String × Json) := []
+  let mut claimDefinitions : Array Json := #[]
+  let mut externalDepEntries : List (String × Json) := []
+  let mut specErrors : Array String := #[]
+
+  if specRole == "statement_sub" then
+    for (n, c) in localDecls do
+      let userN := privateToUserName n
+      if !userN.isInternalDetail then
+        if let .opaqueInfo _ := c then
+          specErrors := specErrors.push s!"`opaque` declaration `{userN}` is disallowed in Statement submodules"
+        if claimPrefix.isPrefixOf userN && userN != claimPrefix then
+          specErrors := specErrors.push s!"Claim `{userN}` must be declared directly in `{stmtModName}`, not in `Statement/*` submodules"
+    return (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors)
+
+  if specRole == "statement" then
+    let mut validClaims : Array (Name × DefinitionVal) := #[]
+    for (n, c) in localDecls do
+      let userN := privateToUserName n
+      if !userN.isInternalDetail then
+        if let .opaqueInfo _ := c then
+          specErrors := specErrors.push s!"`opaque` declaration `{userN}` is disallowed in Statement.lean"
+        if claimPrefix.isPrefixOf userN && userN != claimPrefix then
+          if isPrivateName n then
+            specErrors := specErrors.push s!"Claim declaration `{userN}` must be public (not private)"
+          else if userN.getPrefix != claimPrefix then
+            specErrors := specErrors.push s!"Claim `{userN}` must be declared directly under `{claimPrefix}.<name>` without nested sub-namespaces"
+          else
+            match c with
+            | .defnInfo v =>
+              if v.type != .sort .zero then
+                let tyStr ← try formatExpr privateEnv v.type catch _ => pure (toString v.type)
+                specErrors := specErrors.push s!"Claim `{userN}` must have exact type `Prop` (closed proposition with no arguments), got `{tyStr}`"
+              else
+                validClaims := validClaims.push (n, v)
+            | _ =>
+              specErrors := specErrors.push s!"Claim `{userN}` must be a transparent `def` of type `Prop`"
+
+    -- Check imported `TruthMines.Results.<pkg>.Statement.*` submodules for opaque or misplaced claims.
+    let mut subModIndices : Array (Name × ModuleIdx) := #[]
+    for i in [0:env.header.moduleNames.size] do
+      let modName := env.header.moduleNames[i]!
+      if isSpecSubmoduleOf modName pkg then
+        let mIdx : ModuleIdx := i
+        subModIndices := subModIndices.push (modName, mIdx)
+        let subDecls := collectModuleDeclsByName env privateEnv impEnv? modName mIdx
+        for (n, c) in subDecls do
+          let userN := privateToUserName n
+          if !userN.isInternalDetail then
+            if let .opaqueInfo _ := c then
+              specErrors := specErrors.push s!"`opaque` declaration `{userN}` is disallowed in `{modName}`"
+            if claimPrefix.isPrefixOf userN && userN != claimPrefix then
+              specErrors := specErrors.push s!"Claim `{userN}` in `{modName}` must be declared directly in `{stmtModName}`"
+
+    if validClaims.isEmpty then
+      specErrors := specErrors.push s!"Statement.lean must declare at least one public transparent closed `def {claimPrefix}.<name> : Prop`"
+      return (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors)
+
+    let mut claimNameSet : NameSet := {}
+    for (n, v) in validClaims do
+      claimNameSet := claimNameSet.insert n
+      let bodyStr ←
+        try
+          formatExpr privateEnv v.value
+        catch _ =>
+          pure (toString v.value)
+      claimBodyEntries := claimBodyEntries ++ [(n.toString, toJson bodyStr)]
+
+    let closure := collectTransitiveConstClosure privateEnv (validClaims.map (·.1)) impEnv?
+
+    -- Reject source-written `theorem`/`lemma` in `Statement.lean` unreachable from any `Claim.*`.
+    let stmtSrcPaths := extractSourceTheoremPaths input
+    for (n, c) in localDecls do
+      if let .thmInfo _ := c then
+        if !isAutoGeneratedDerivedThm privateEnv n && stmtSrcPaths.any (nameMatchesDeclPath n ·) then
+          if !closure.contains n then
+            specErrors := specErrors.push s!"Unreachable theorem/lemma `{privateToUserName n}` in `{stmtModName}` is not referenced by any `Claim.*` definition; move proof lemmas out of `Statement` modules."
+
+    -- Reject source-written `theorem`/`lemma` in imported `Statement/*.lean` unreachable from any `Claim.*`.
+    for (subMod, subIdx) in subModIndices do
+      if let some subPath := resolveSpecSubmodulePath filePath subMod then
+        let subInput? ← try pure (some (← IO.FS.readFile subPath)) catch _ => pure none
+        if let some subInput := subInput? then
+          let subSrcPaths := extractSourceTheoremPaths subInput
+          let subDecls := collectModuleDeclsByName env privateEnv impEnv? subMod subIdx
+          for (n, c) in subDecls do
+            if let .thmInfo _ := c then
+              if !isAutoGeneratedDerivedThm privateEnv n && subSrcPaths.any (nameMatchesDeclPath n ·) then
+                if !closure.contains n then
+                  specErrors := specErrors.push s!"Unreachable theorem/lemma `{privateToUserName n}` in `{subMod}` is not referenced by any `Claim.*` definition; move proof lemmas out of `Statement` modules."
+
+    -- Enforce strict Statement dependency isolation and record external non-Core deps.
+    let mut extDeps : Std.HashMap String (Array String) := {}
+    let mut badModHits : NameSet := {}
+    for c in closure.toArray do
+      if (privateToUserName c).isInternalDetail then
+        continue
+      match getConstModuleName? env privateEnv impEnv? stmtModName selfModIdx? c with
+      | none => pure ()
+      | some modName =>
+        if modName == stmtModName then
+          pure ()
+        else if isTruthMinesModule modName && !isAllowedSpecDepModule modName then
+          if !badModHits.contains modName then
+            badModHits := badModHits.insert modName
+            specErrors := specErrors.push s!"Claim transitively depends on disallowed module `{modName}` (`{privateToUserName c}`); Statement modules may only depend on Mathlib, `TruthMines.Core.*`, and `TruthMines.Results.*.Statement*`."
+        else if !isCoreOrStdlibModule modName && !isSpecModuleOf modName pkg then
+          let key := modName.toString
+          let label := (privateToUserName c).toString
+          let prev := extDeps.getD key #[]
+          if !prev.contains label then
+            extDeps := extDeps.insert key (prev.push label)
+
+    let sortedMods := extDeps.toArray.qsort (fun a b => a.1 < b.1)
+    for (modStr, consts) in sortedMods do
+      let sortedConsts := consts.qsort (· < ·)
+      externalDepEntries := externalDepEntries ++ [(modStr, toJson sortedConsts)]
+
+    claimDefinitions ← buildClaimDefinitions env privateEnv closure claimNameSet stmtModName selfModIdx? impEnv?
+    return (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors)
+
+  if specRole == "solution" then
+    if !headerImports.contains stmtModName then
+      specErrors := specErrors.push s!"Solution module must directly import `{stmtModName}`"
+    match env.getModuleIdx? stmtModName with
+    | none =>
+      specErrors := specErrors.push s!"Solution module does not import `{stmtModName}`"
+      return (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors)
+    | some stmtIdx =>
+      let stmtDecls := collectModuleDeclsByName env privateEnv impEnv? stmtModName stmtIdx
+      let mut claims : Array (String × Name × DefinitionVal) := #[]
+      for (n, c) in stmtDecls do
+        let userN := privateToUserName n
+        if !userN.isInternalDetail then
+          if claimPrefix.isPrefixOf userN && userN != claimPrefix then
+            if !isPrivateName n && userN.getPrefix == claimPrefix then
+              match c with
+              | .defnInfo v =>
+                if v.type == .sort .zero then
+                  claims := claims.push (userN.getString!, n, v)
+                else
+                  specErrors := specErrors.push s!"Claim `{userN}` in `{stmtModName}` does not have exact type `Prop`"
+              | _ =>
+                specErrors := specErrors.push s!"Claim `{userN}` in `{stmtModName}` is not a transparent `def`"
+
+      if claims.isEmpty then
+        specErrors := specErrors.push s!"`{stmtModName}` declares no valid `{claimPrefix}.<name> : Prop` definitions"
+        return (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors)
+
+      let mut solPublicThms : Std.HashMap Name TheoremVal := {}
+      let mut solPublicNames : Array Name := #[]
+      for (n, c) in localDecls do
+        if isPublicTheorem n c then
+          if let .thmInfo tv := c then
+            solPublicThms := solPublicThms.insert n tv
+            solPublicNames := solPublicNames.push n
+
+      let mut expectedSolNames : NameSet := {}
+      let mut matchedClaimNames : Array Name := #[]
+      let mut matchedClaimSet : NameSet := {}
+      let sortedClaims := claims.qsort (fun a b => a.1 < b.1)
+      for (shortName, claimFullName, claimDef) in sortedClaims do
+        let expectedSol := Name.mkStr pkgPrefix shortName
+        expectedSolNames := expectedSolNames.insert expectedSol
+        match solPublicThms.get? expectedSol with
+        | none =>
+          specErrors := specErrors.push s!"Missing public theorem `{expectedSol}` in Solution.lean for `{claimFullName}`"
+        | some tv =>
+          let bindingOk :=
+            match tv.type with
+            | .const targetName us =>
+              targetName == claimFullName &&
+              privateEnv.getModuleIdxFor? targetName == some stmtIdx &&
+              checkExactUniverseBinding claimDef.levelParams tv.levelParams us
+            | _ => false
+          if !bindingOk then
+            let tyStr ← try formatExpr privateEnv tv.type catch _ => pure (toString tv.type)
+            specErrors := specErrors.push s!"Public theorem `{expectedSol}` in Solution.lean must have exact type `{claimFullName}` (defined in `{stmtModName}`) with matching distinct universe parameters, got `{tyStr}`"
+          else
+            matchedClaimNames := matchedClaimNames.push claimFullName
+            matchedClaimSet := matchedClaimSet.insert claimFullName
+            let bodyStr ←
+              try
+                formatExpr privateEnv claimDef.value
+              catch _ =>
+                pure (toString claimDef.value)
+            claimBodyEntries := claimBodyEntries ++ [(expectedSol.toString, toJson bodyStr)]
+
+      for n in solPublicNames do
+        if !expectedSolNames.contains n then
+          specErrors := specErrors.push s!"Public theorem `{n}` in Solution.lean has no matching `{claimPrefix}.<name>` in Statement.lean; declare it as a Claim or make it private / move it to a proof module."
+
+      if !matchedClaimNames.isEmpty then
+        let closure := collectTransitiveConstClosure privateEnv matchedClaimNames impEnv?
+        let mut extDeps : Std.HashMap String (Array String) := {}
+        for c in closure.toArray do
+          if (privateToUserName c).isInternalDetail then
+            continue
+          if let some modName := getConstModuleName? env privateEnv impEnv? stmtModName (some stmtIdx) c then
+            if !isCoreOrStdlibModule modName && !isSpecModuleOf modName pkg then
+              let key := modName.toString
+              let label := (privateToUserName c).toString
+              let prev := extDeps.getD key #[]
+              if !prev.contains label then
+                extDeps := extDeps.insert key (prev.push label)
+        for (modStr, consts) in extDeps.toArray.qsort (fun a b => a.1 < b.1) do
+          externalDepEntries := externalDepEntries ++ [(modStr, toJson (consts.qsort (· < ·)))]
+        claimDefinitions ← buildClaimDefinitions env privateEnv closure matchedClaimSet stmtModName (some stmtIdx) impEnv?
+
+      return (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors)
+
+  specErrors := specErrors.push s!"unknown spec role `{specRole}`"
+  return (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors)
 
 private def auditLocalDecls
     (privateEnv : Environment)
     (cache : AxiomCache)
     (localDecls : Array (Name × ConstantInfo))
-    (requestedTheorems : Array String) :
+    (requestedTheorems : Array String)
+    (impEnv? : Option Environment := none) :
     IO (Array String × Array String × List (String × Json) × List (String × Json) × List (String × Json) × AxiomCache) := do
   let mut cache := cache
   let mut publicTheorems : Array Name := #[]
@@ -476,7 +1052,7 @@ private def auditLocalDecls
       publicTheorems := publicTheorems.push n
     match c with
     | .axiomInfo _ | .thmInfo _ | .defnInfo _ | .opaqueInfo _ | .inductInfo _ | .ctorInfo _ | .recInfo _ =>
-      let (axs, cache') := collectAxiomsCached privateEnv cache n
+      let (axs, cache') := collectAxiomsCached privateEnv cache n impEnv?
       cache := cache'
       localAxiomMap := localAxiomMap.insert n axs
       let bad := axs.filter (fun ax => !allowedAxiomNames.contains ax)
@@ -511,7 +1087,7 @@ private def auditLocalDecls
         let (axs, cache') :=
           match localAxiomMap.get? n with
           | some cached => (cached, cache)
-          | none => collectAxiomsCached privateEnv cache n
+          | none => collectAxiomsCached privateEnv cache n impEnv?
         cache := cache'
         axiomEntries := axiomEntries ++ [(label, toJson (axs.map toString))]
         let tyStr ←
@@ -526,7 +1102,8 @@ private def auditLocalDecls
 private unsafe def runSingle
     (filePath outPath : String)
     (allowBroad : Bool)
-    (requestedTheorems : Array String) : IO UInt32 := do
+    (requestedTheorems : Array String)
+    (specRole? specPkg? : Option String) : IO UInt32 := do
   initSearchPath (← findSysroot)
   enableInitializersExecution
   let input ← IO.FS.readFile filePath
@@ -596,24 +1173,59 @@ private unsafe def runSingle
   -- axioms, inductives, private helpers, macros, nonrec, etc.) so nothing in the file can
   -- smuggle sorryAx, custom axioms, or compiler axioms.
   let privateEnv := env.setExporting false
+  -- In Lean 4.35 `module` files, imported module theorem proofs are omitted from the public `.olean`
+  -- interface and appear as `.axiomInfo` stubs. Load the full non-module private view of direct imports
+  -- so axiom auditing and claim closure inspection match `runCompiledBatch` identically.
+  let impPrivateEnv? : Option Environment ←
+    if env.header.isModule then
+      let mut seenMods : NameSet := {}
+      let mut impSpecs : Array Import := #[]
+      for (imp : Import) in env.header.imports do
+        if !seenMods.contains imp.module then
+          seenMods := seenMods.insert imp.module
+          impSpecs := impSpecs.push { module := imp.module }
+      if impSpecs.isEmpty then
+        pure none
+      else
+        try
+          let impEnv ← importModules impSpecs {} 0 (loadExts := false)
+          pure (some (impEnv.setExporting false))
+        catch _ =>
+          pure none
+    else
+      pure none
+
   let localDecls := env.constants.map₂.toArray.qsort (fun a b => Name.lt a.1 b.1)
   let (reportedTheorems, missingRequested, typeEntries, axiomEntries, localDisallowed, _) ←
-    auditLocalDecls privateEnv {} localDecls requestedTheorems
+    auditLocalDecls privateEnv {} localDecls requestedTheorems impPrivateEnv?
+
+  let (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors) ←
+    if compileOk then
+      match specRole?, specPkg? with
+      | some role, some pkg =>
+        auditSpecRole env privateEnv localDecls imports filePath input none role pkg impPrivateEnv?
+      | _, _ => pure ([], #[], [], #[])
+    else
+      pure ([], #[], [], #[])
 
   let payload := makePayload
     imports broadImports compileOk sorryWarning
     reportedTheorems missingRequested typeEntries axiomEntries localDisallowed msgStrings
+    [] claimBodyEntries claimDefinitions externalDepEntries specErrors
   IO.FS.writeFile outPath (payload.compress ++ "\n")
   return if compileOk then 0 else 1
 
 private structure BatchEntry where
   filePath : String
+  input : String
   modName : Name
   imports : Array Name
   broadImports : Array Name
   hasTraceErrors : Bool
   hasSorryWarning : Bool
   messages : Array String
+  specRole? : Option String := none
+  specPkg? : Option String := none
 
 private structure TraceAudit where
   valid : Bool
@@ -687,6 +1299,8 @@ private unsafe def runCompiledBatch
     let .ok tracePath := item.getObjValAs? String "trace"
       | do IO.eprintln "manifest item missing 'trace'"; return 2
     let expectedOlean? := (item.getObjValAs? String "olean").toOption
+    let specRole? := (item.getObjValAs? String "spec_role").toOption
+    let specPkg? := (item.getObjValAs? String "spec_pkg").toOption
 
     let input? ←
       try
@@ -739,12 +1353,15 @@ private unsafe def runCompiledBatch
 
     toAudit := toAudit.push {
       filePath
+      input
       modName
       imports
       broadImports
       hasTraceErrors := false
       hasSorryWarning := sorryWarning
       messages
+      specRole?
+      specPkg?
     }
 
   if !toAudit.isEmpty then
@@ -772,16 +1389,24 @@ private unsafe def runCompiledBatch
         | none =>
           resultsEntries := resultsEntries ++ [(entry.filePath, Json.mkObj [("fallback_to_source", toJson true)])]
         | some idx =>
-          let md := env.header.moduleData[idx.toNat]!
-          let localDecls := (md.constNames.zip md.constants).qsort (fun a b => Name.lt a.1 b.1)
+          let localDecls := collectModuleDecls env privateEnv idx
           let (reportedTheorems, missingRequested, typeEntries, axiomEntries, localDisallowed, cache') ←
             auditLocalDecls privateEnv cache localDecls requestedTheorems
           cache := cache'
           let compileOk := !entry.hasTraceErrors
+          let (claimBodyEntries, claimDefinitions, externalDepEntries, specErrors) ←
+            if compileOk then
+              match entry.specRole?, entry.specPkg? with
+              | some role, some pkg =>
+                auditSpecRole env privateEnv localDecls entry.imports entry.filePath entry.input (some idx) role pkg
+              | _, _ => pure ([], #[], [], #[])
+            else
+              pure ([], #[], [], #[])
           let payload := makePayload
             entry.imports entry.broadImports compileOk entry.hasSorryWarning
             reportedTheorems missingRequested typeEntries axiomEntries localDisallowed entry.messages
             [("fallback_to_source", toJson false)]
+            claimBodyEntries claimDefinitions externalDepEntries specErrors
           resultsEntries := resultsEntries ++ [(entry.filePath, payload)]
 
   let outJson := Json.mkObj [("results", Json.mkObj resultsEntries)]
@@ -797,6 +1422,6 @@ unsafe def main (args : List String) : IO UInt32 := do
       return 2
   match cfg.mode with
   | .single filePath outPath =>
-    runSingle filePath outPath cfg.allowBroad cfg.theorems
+    runSingle filePath outPath cfg.allowBroad cfg.theorems cfg.specRole? cfg.specPkg?
   | .compiledBatch manifestPath outPath =>
     runCompiledBatch manifestPath outPath cfg.allowBroad cfg.theorems

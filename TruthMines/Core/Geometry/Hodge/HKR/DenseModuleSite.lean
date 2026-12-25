@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Module.MinimalAxioms
 public import Mathlib.Algebra.Module.TransferInstance
 public import Mathlib.CategoryTheory.Functor.Currying
 public import Mathlib.CategoryTheory.Limits.Types.Products
+public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 
 /-!
 # Module sheaves on a dense subsite
@@ -23,26 +24,26 @@ site comparison. The opening discussion of Stacks Project, §36.41
 
 @[expose] public noncomputable section
 open CategoryTheory Opposite
-universe u
+universe u v
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 
 namespace ScalarAction
 
-variable {C D : Type u} [Category.{u} C] [Category.{u} D]
+variable {C D : Type v} [Category.{u} C] [Category.{u} D]
 variable {K : GrothendieckTopology D}
 variable (G : C ⥤ D) [G.IsLocallyFull K] [G.IsCoverDense K]
 variable (R : Sheaf K RingCat.{u}) (M : Sheaf K AddCommGrpCat.{u})
 
 /-- The underlying sheaf of types of an additive sheaf. -/
 def typeModuleSheaf : Sheaf K (Type u) :=
-  (sheafCompose K (forget AddCommGrpCat)).obj M
+  (sheafCompose K (forget AddCommGrpCat.{u})).obj M
 
-abbrev pairs {A : Type u} [Category.{u} A] (F H : A ⥤ Type u) : A ⥤ Type u :=
+abbrev pairs {A : Type v} [Category.{u} A] (F H : A ⥤ Type u) : A ⥤ Type u :=
   F.prod' H ⋙ Functor.uncurry.obj Limits.Types.binaryProductFunctor
 
 abbrev scalarPairs : Dᵒᵖ ⥤ Type u :=
-  pairs (R.obj ⋙ forget RingCat) (typeModuleSheaf M).obj
+  pairs (R.obj ⋙ forget RingCat.{u}) (typeModuleSheaf M).obj
 
 variable [localModule : ∀ U : Cᵒᵖ, Module (R.obj.obj (G.op.obj U)) (M.obj.obj (G.op.obj U))]
 variable (linear :
@@ -132,7 +133,7 @@ end ScalarAction
 
 section Restriction
 
-variable {C D : Type u} [Category.{u} C] [Category.{u} D]
+variable {C D : Type v} [Category.{u} C] [Category.{u} D]
 variable {J : GrothendieckTopology C} {K : GrothendieckTopology D}
 variable (G : C ⥤ D) [G.IsContinuous J K]
 variable (R : Sheaf K RingCat.{u})
@@ -147,9 +148,10 @@ end Restriction
 
 section Extension
 
-variable {C D : Type u} [Category.{u} C] [Category.{u} D]
+variable {C D : Type v} [Category.{u} C] [Category.{u} D]
 variable {J : GrothendieckTopology C} {K : GrothendieckTopology D}
 variable (G : C ⥤ D) [G.IsLocallyFull K] [G.IsCoverDense K] [G.IsDenseSubsite J K]
+variable [(G.sheafPushforwardContinuous AddCommGrpCat.{u} J K).IsEquivalence]
 variable (R : Sheaf K RingCat.{u})
 
 variable (P : SheafOfModules.{u} (smallRing (J := J) G R))

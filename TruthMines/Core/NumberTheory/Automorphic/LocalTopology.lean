@@ -2,6 +2,9 @@ module
 
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import TruthMines.Core.NumberTheory.Automorphic.LocalGL
+import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
+
+public import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-! # The compact open integer subgroup at a finite place -/
 
@@ -20,19 +23,11 @@ variable {F : Type*} [Field F]
 theorem integralSubgroup_eq_matrix_units (n : ℕ) (R : Subring F) :
     integralSubgroup n R = (R.matrix (n := Fin n)).toSubmonoid.units := by
   ext g
-  constructor
-  · rintro ⟨a, rfl⟩
-    exact ⟨fun i j => (a i j).property, fun i j => ((a⁻¹) i j).property⟩
-  · rintro ⟨hg, hi⟩
-    let A : Matrix (Fin n) (Fin n) R := fun i j => ⟨g i j, hg i j⟩
-    let B : Matrix (Fin n) (Fin n) R := fun i j => ⟨(g⁻¹) i j, hi i j⟩
-    let φ : Matrix (Fin n) (Fin n) R →+* Matrix (Fin n) (Fin n) F := R.subtype.mapMatrix
-    have hinj : Function.Injective φ := Matrix.map_injective Subtype.val_injective
-    have hA : φ A = g.val := rfl
-    have hB : φ B = (g⁻¹).val := rfl
-    have hAB : A * B = 1 := hinj (by rw [map_mul, map_one, hA, hB]; exact g.mul_inv)
-    have hBA : B * A = 1 := hinj (by rw [map_mul, map_one, hA, hB]; exact g.inv_mul)
-    exact ⟨⟨A, B, hAB, hBA⟩, Units.ext hA⟩
+  rw [integralSubgroup,
+    TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.mem_range_map R.subtype Subtype.val_injective,
+    Submonoid.mem_units_iff]
+  simp only [Subring.coe_subtype, Subtype.range_coe_subtype, Set.mem_ofPred_eq]
+  rfl
 
 variable {K : Type*} [Field K] [NumberField K]
 
@@ -74,5 +69,27 @@ theorem finitePlaceIntegralSubgroup_isCompact (n : ℕ) (v : FinPlace K) :
   rw [h]
   exact isCompact_univ_pi fun _ => isCompact_univ_pi fun _ =>
     (Place.fin v).isCompact_subring (by simp)
+
+section CompactConjugation
+
+open Filter Topology
+open scoped Topology
+
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+
+/-- A compact set of conjugating elements contracts a common neighborhood
+of the identity into any specified open subgroup. -/
+theorem eventually_conjugate_mem_of_isCompact (H : OpenSubgroup G) {C : Set G}
+    (hC : IsCompact C) : ∀ᶠ x : G in 𝓝 1, ∀ y ∈ C, y⁻¹*x*y ∈ H := by
+  have hOne (y : G) (_ : y ∈ C) :
+      ∀ᶠ p : G × G in 𝓝 ((1 : G),y), p.2⁻¹*p.1*p.2 ∈ H := by
+    have hcont : Continuous (fun p : G × G => p.2⁻¹*p.1*p.2) :=
+      (continuous_snd.inv.mul continuous_fst).mul continuous_snd
+    have hy : y⁻¹*1*y ∈ H := by simp
+    exact hcont.continuousAt.eventually (H.isOpen.mem_nhds hy)
+  exact hC.eventually_forall_of_forall_eventually
+    (P := fun x y : G => y⁻¹*x*y ∈ H) hOne
+
+end CompactConjugation
 
 end TruthMines.Core.NumberTheory.Automorphic

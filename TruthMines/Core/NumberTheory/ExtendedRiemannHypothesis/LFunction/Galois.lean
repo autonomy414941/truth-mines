@@ -23,7 +23,9 @@ namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open NumberField
 open TruthMines.Core.NumberTheory.Arith
 
-variable (k l K L : Type) [Field k] [Field l] [Field K] [Field L]
+section GeneralTransport
+
+variable (k l K L : Type*) [Field k] [Field l] [Field K] [Field L]
   [Algebra k l] [Algebra K L]
 
 /-- Identify two field extensions. -/
@@ -48,6 +50,17 @@ theorem gal_apply_top (g : Gal(l/k)) (x : l) :
     e.gal g (e.top x) = e.top (g x) := by
   change e.top (g (e.top.symm (e.top x))) = _
   rw [RingEquiv.symm_apply_apply]
+
+end Square
+
+end GeneralTransport
+
+variable (k l K L : Type) [Field k] [Field l] [Field K] [Field L]
+  [Algebra k l] [Algebra K L]
+
+namespace Square
+
+variable {k l K L} (e : Square k l K L)
 
 variable [NumberField k] [NumberField l] [NumberField K] [NumberField L]
 

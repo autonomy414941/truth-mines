@@ -120,18 +120,27 @@ theorem unipotentLevel_isCompact (m : ℕ) : IsCompact (unipotentLevel (n := n) 
   ext g
   rfl
 
+private theorem contraction_ratio (m : ℕ) {i j : Fin n} (h : i ≤ j) :
+    ((diagonalPowers v m)⁻¹ i / (diagonalPowers v m)⁻¹ j : Fvˣ) =
+      v.uniformizer^(m*(j.val-i.val)) := by
+  change (v.uniformizer^(m*i.val))⁻¹/(v.uniformizer^(m*j.val))⁻¹ = _
+  rw [inv_div_inv]
+  have hm : m*j.val = m*(j.val-i.val)+m*i.val := by
+    rw [← Nat.mul_add,Nat.sub_add_cancel h]
+  rw [hm,pow_add,mul_div_cancel_right]
+
 theorem contraction_entry (m : ℕ) (g : U) {i j : Fin n} (h : i ≤ j) :
     (contraction v m g).val.val i j = (v.uniformizer : Fv)^(m*(j.val-i.val)) * g.val.val i j := by
   change (Gn.diag (diagonalPowers v m)⁻¹ * g.val * (Gn.diag (diagonalPowers v m)⁻¹)⁻¹).val i j = _
-  rw [Gn.diag_conj]
-  have he : ((diagonalPowers v m)⁻¹ i / (diagonalPowers v m)⁻¹ j : Fvˣ) =
-      v.uniformizer^(m*(j.val-i.val)) := by
-    change (v.uniformizer^(m*i.val))⁻¹/(v.uniformizer^(m*j.val))⁻¹ = _
-    rw [inv_div_inv]
-    have hm : m*j.val = m*(j.val-i.val)+m*i.val := by
-      rw [← Nat.mul_add,Nat.sub_add_cancel h]
-    rw [hm,pow_add,mul_div_cancel_right]
-  rw [he,Units.val_pow_eq_pow_val]
+  rw [Gn.diag_conj, contraction_ratio v m h, Units.val_pow_eq_pow_val]
+
+@[simp] theorem contraction_zero (g : U) : contraction v 0 g = g := by
+  have hd : diagonalPowers (n := n) v 0 = 1 := by
+    funext i
+    simp [diagonalPowers]
+  apply Subtype.ext
+  change (Gn.diag (diagonalPowers v 0)⁻¹) * g.val * (Gn.diag (diagonalPowers v 0)⁻¹)⁻¹ = _
+  simp only [hd,inv_one,map_one,one_mul,mul_one]
 
 theorem contraction_add (r s : ℕ) (g : U) :
     contraction v (r+s) g = contraction v r (contraction v s g) := by
@@ -149,7 +158,7 @@ theorem contraction_add (r s : ℕ) (g : U) :
 
 local notation "O" => Place.subring (Place.fin v)
 
-private theorem uniformizer_norm : ‖(v.uniformizer : Fv)‖ = v.step⁻¹ := by
+theorem uniformizer_norm : ‖(v.uniformizer : Fv)‖ = v.step⁻¹ := by
   simpa only [v.ord_uniformizer,_root_.zpow_neg_one] using v.norm_eq v.uniformizer
 
 private theorem below_entry (g : U) {i j : Fin n} (h : j ≤ i) :
@@ -163,31 +172,46 @@ private theorem below_entry_integral (g : U) {i j : Fin n} (h : j ≤ i) :
   rw [below_entry v g h,Matrix.one_apply]
   split <;> simp
 
-private theorem contraction_preserves_entries (m : ℕ) (g : U)
+theorem uniformizer_natPow_integral (m : ℕ) : (v.uniformizer : Fv)^m ∈ O := by
+  have hπ : (v.uniformizer : Fv) ∈ O := Local.mem_integers.mpr (by
+    rw [uniformizer_norm v]
+    exact inv_le_one_of_one_le₀ v.one_lt_step.le)
+  exact (Place.fin v).subring.pow_mem hπ m
+
+private theorem diagConjUpper_preserves_entries (a : Fin n → Fvˣ)
+    (ha : ∀ i j, i < j → ((a i / a j : Fvˣ) : Fv) ∈ O) (g : U)
     (hg : ∀ i j : Fin n, g.val.val i j ∈ O) :
-    ∀ i j : Fin n, (contraction v m g).val.val i j ∈ O := by
+    ∀ i j : Fin n, (diagConjUpper v a g).val.val i j ∈ O := by
   intro i j
   by_cases h : i < j
-  · rw [contraction_entry v m g h.le]
-    have hπ : (v.uniformizer : Fv) ∈ O := Local.mem_integers.mpr (by
-      rw [uniformizer_norm v]
-      exact inv_le_one_of_one_le₀ v.one_lt_step.le)
-    exact (Place.fin v).subring.mul_mem ((Place.fin v).subring.pow_mem hπ _) (hg i j)
+  · change (Gn.diag a * g.val * (Gn.diag a)⁻¹).val i j ∈ O
+    rw [Gn.diag_conj]
+    exact (Place.fin v).subring.mul_mem (ha i j h) (hg i j)
   · exact below_entry_integral v _ (le_of_not_gt h)
 
-private theorem integral_longest_iff (g : U) :
+theorem integral_longest_iff (g : U) :
     g ∈ Kint ↔ (∀ i j : Fin n, g.val.val i j ∈ O) ∧ ∀ i j : Fin n, (g⁻¹).val.val i j ∈ O := by
   change g.val ∈ integralSubgroup n O ↔ _
   rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff]
   rfl
 
-theorem contraction_preserves_integral (m : ℕ) (g : U) (hg : g ∈ Kint) :
-    contraction v m g ∈ Kint := by
+/-- Diagonal conjugation preserves the integral unipotents whenever every
+positive-root ratio is integral. -/
+theorem diagConjUpper_preserves_integral (a : Fin n → Fvˣ)
+    (ha : ∀ i j, i < j → ((a i / a j : Fvˣ) : Fv) ∈ O)
+    (g : U) (hg : g ∈ Kint) : diagConjUpper v a g ∈ Kint := by
   obtain ⟨h,h'⟩ := (integral_longest_iff v g).mp hg
   apply (integral_longest_iff v _).mpr
-  refine ⟨contraction_preserves_entries v m g h,?_⟩
+  refine ⟨diagConjUpper_preserves_entries v a ha g h,?_⟩
   rw [← map_inv]
-  exact contraction_preserves_entries v m g⁻¹ h'
+  exact diagConjUpper_preserves_entries v a ha g⁻¹ h'
+
+theorem contraction_preserves_integral (m : ℕ) (g : U) (hg : g ∈ Kint) :
+    contraction v m g ∈ Kint := by
+  apply diagConjUpper_preserves_integral v _ _ g hg
+  intro i j hij
+  rw [contraction_ratio v m hij.le, Units.val_pow_eq_pow_val]
+  exact uniformizer_natPow_integral v _
 
 theorem unipotentLevel_monotone : Monotone (unipotentLevel (n := n) v) := by
   intro r s hrs g hg
@@ -442,26 +466,37 @@ theorem finitePlace_psi_nontrivial : ∃ x : Fv, (Place.fin v).psi x ≠ 1 := by
   have hdu : x ∈ (Place.fin v).dualBall := fun y _ => h (x*y)
   exact hm.not_ge (hx ▸ Place.norm_le_of_mem_dualBall v x hdu)
 
-/-- The standard smooth principal character built from the existing
-finite-place additive character, with no choice of a local model. -/
-def standardGenericCharacter : Nv →* ℂˣ where
-  toFun u := Units.mk0 ((Place.fin v).psi (simpleRootSum u)) ((Place.fin v).psi_ne_zero _)
+/-- Turn a nonvanishing additive character on the field into an
+upper-unipotent character via the existing simple-root sum. -/
+def genericCharacterOfAddChar (χ : AddChar Fv ℂ) (hχ : ∀ x, χ x ≠ 0) : Nv →* ℂˣ where
+  toFun u := Units.mk0 (χ (simpleRootSum u)) (hχ _)
   map_one' := by
     apply Units.ext
     simp [simpleRootSum_one]
   map_mul' u t := by
     apply Units.ext
-    simp [simpleRootSum_mul,AddChar.map_add_eq_mul]
+    simp [simpleRootSum_mul, AddChar.map_add_eq_mul]
+
+theorem genericCharacterOfAddChar_openKernel (χ : AddChar Fv ℂ) (hχ : ∀ x, χ x ≠ 0)
+    (ho : IsOpen {x : Fv | χ x = 1}) :
+    IsOpen ((genericCharacterOfAddChar (n := n) v χ hχ).ker : Set Nv) := by
+  have he : ((genericCharacterOfAddChar (n := n) v χ hχ).ker : Set Nv) =
+        simpleRootSum ⁻¹' {x | χ x = 1} := by
+      ext u
+      change genericCharacterOfAddChar v χ hχ u = 1 ↔ χ (simpleRootSum u) = 1
+      exact ⟨fun h => congrArg Units.val h,fun h => Units.ext h⟩
+  rw [he]
+  exact ho.preimage continuous_simpleRootSum
+
+/-- The standard smooth principal character built from the existing
+finite-place additive character, with no choice of a local model. -/
+def standardGenericCharacter : Nv →* ℂˣ :=
+  genericCharacterOfAddChar v (Place.fin v).psi (Place.fin v).psi_ne_zero
 
 theorem standardGenericCharacter_smoothGeneric : SmoothGeneric (standardGenericCharacter (n := n) v) := by
   constructor
-  · have he : ((standardGenericCharacter (n := n) v).ker : Set Nv) =
-        simpleRootSum ⁻¹' {x | (Place.fin v).psi x = 1} := by
-      ext u
-      change standardGenericCharacter v u = 1 ↔ (Place.fin v).psi (simpleRootSum u) = 1
-      exact ⟨fun h => congrArg Units.val h,fun h => Units.ext h⟩
-    rw [he]
-    exact ((Place.locallyConstant_psi_fin v).isClopen_fiber 1).2.preimage continuous_simpleRootSum
+  · exact genericCharacterOfAddChar_openKernel v _ _
+      ((Place.locallyConstant_psi_fin v).isClopen_fiber 1).2
   · intro i j hij
     obtain ⟨x,hx⟩ := finitePlace_psi_nontrivial v
     refine ⟨x,fun h => hx ?_⟩

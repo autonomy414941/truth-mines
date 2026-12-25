@@ -22,7 +22,8 @@ open Metric Set ComplexTime
 /-- The elementary right-half-plane Blaschke factor for a positive real zero. -/
 def factor (a : ℝ) (z : ℂ) : ℂ := (z - a) / (z + a)
 
-private def fromDisk (a : ℝ) (w : ℂ) : ℂ := a * ((1+w)/(1-w))
+/-- The Cayley inverse from the disk to the right half-plane centered at a positive real. -/
+def fromDisk (a : ℝ) (w : ℂ) : ℂ := a * ((1+w)/(1-w))
 
 private theorem denom_ne {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : z ∈ openHalf) :
     z + (a:ℂ) ≠ 0 := by
@@ -32,7 +33,7 @@ private theorem denom_ne {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : z ∈ openHalf) 
   change 0 < z.re at hz
   linarith
 
-private theorem one_sub_ne {w : ℂ} (hw : w ∈ ball (0:ℂ) 1) : 1-w ≠ 0 := by
+theorem one_sub_ne {w : ℂ} (hw : w ∈ ball (0:ℂ) 1) : 1-w ≠ 0 := by
   intro he
   have : w=1 := (sub_eq_zero.mp he).symm
   simp [this] at hw
@@ -47,7 +48,7 @@ private theorem factor_ball {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : z ∈ openHal
   change 0 < z.re at hz
   nlinarith [mul_pos hz ha]
 
-private theorem fromDisk_half {a : ℝ} (ha : 0 < a) {w : ℂ} (hw : w ∈ ball (0:ℂ) 1) :
+theorem fromDisk_half {a : ℝ} (ha : 0 < a) {w : ℂ} (hw : w ∈ ball (0:ℂ) 1) :
     fromDisk a w ∈ openHalf := by
   change 0 < (a * ((1+w)/(1-w)) : ℂ).re
   rw [Complex.mul_re]
@@ -63,6 +64,10 @@ private theorem fromDisk_half {a : ℝ} (ha : 0 < a) {w : ℂ} (hw : w ∈ ball 
   field_simp
   nlinarith
 
+theorem differentiableOn_fromDisk (a : ℝ) : DifferentiableOn ℂ (fromDisk a) (ball (0:ℂ) 1) := by
+  unfold fromDisk
+  fun_prop (disch := exact fun _ hw => one_sub_ne hw)
+
 private theorem fromDisk_factor {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : z ∈ openHalf) :
     fromDisk a (factor a z) = z := by
   have h1 := one_sub_ne (factor_ball ha hz)
@@ -77,9 +82,7 @@ theorem remove_zero {a M : ℝ} (ha : 0 < a) {f : ℂ → ℂ}
     ∃ g : ℂ → ℂ, DifferentiableOn ℂ g openHalf ∧
       (∀ z ∈ openHalf, ‖g z‖ ≤ M) ∧ ∀ z ∈ openHalf, f z = factor a z * g z := by
   let F := f ∘ fromDisk a
-  have hFrom : DifferentiableOn ℂ (fromDisk a) (ball (0:ℂ) 1) := by
-    unfold fromDisk
-    fun_prop (disch := exact fun _ hw => one_sub_ne hw)
+  have hFrom := differentiableOn_fromDisk a
   have hTo : DifferentiableOn ℂ (factor a) openHalf := by
     unfold factor
     fun_prop (disch := exact fun _ hw => denom_ne ha hw)

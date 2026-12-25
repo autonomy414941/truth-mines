@@ -2,12 +2,10 @@ module
 
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.ImplicitContDiff
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
-public import Mathlib.Analysis.Normed.Ring.Units
 public import Mathlib.Analysis.ODE.ExistUnique
-public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Mathlib.Topology.ContinuousMap.Algebra
 public import Mathlib.Topology.MetricSpace.Contracting
+public import TruthMines.Core.Analysis.ODE.SmoothFlow
 public import TruthMines.VacuumShrinkingEndContinuation.PointwiseBootstrap
 
 /-!
@@ -18,10 +16,11 @@ Implements the second half of **Proof II** (`Construct the regular frame` and
 
 1. **Universal `C^∞` Autonomous ODE Flow (`exists_global_smooth_ode_flow`)**:
    Proves joint `C^∞` smoothness `(s, x) ↦ flow s x` for any globally smooth Lipschitz vector
-   field on `EuclideanSpace ℝ (Fin N)` via the Banach-space Implicit Function Theorem
-   (`ContDiffAt.contDiffAt_implicitFunction`) on `UnitInterval01 →ᵇ E` (`1 - s • Volterra`
-   inverted via `Units.oneSub`) combined with `N`-step autonomous flow iteration, plus smooth
-   compact bump cutoffs extending local vector fields from compact subsets of open domains.
+   field on `EuclideanSpace ℝ (Fin N)` by constructing the global flow via Banach contraction
+   using `TruthMines.Core.Analysis.ODE` (`UnitTime`, `nemytskii`, `volterraCLM`, `clampUnit`,
+   `ContinuousLinearMap.const`, and `ContinuousMap.evalCLM`) and applying
+   `TruthMines.Core.Analysis.ODE.contDiffOn_flow_of_hasDerivAt`,
+   plus smooth compact bump cutoffs extending local vector fields from compact subsets of open domains.
 2. **20D Geodesic + Parallel Orthonormal Frame Flow (`State20`) and `b_U` Observer Bound**:
    Propagates `(E(s, y), U(s, y), e_1(s, y), e_2(s, y), e_3(s, y))` from a sufficiently late
    low-deformation slice `t = -a` (`a H(-a) ≤ ε_boot`), proving `g4`-Lorentzian orthonormality
@@ -44,8 +43,8 @@ Implements the second half of **Proof II** (`Construct the regular frame` and
 
 noncomputable section
 
-open MeasureTheory Set Filter Topology BoundedContinuousFunction
-open scoped Matrix ContDiff NNReal BoundedContinuousFunction
+open MeasureTheory Set Filter Topology
+open scoped Matrix ContDiff NNReal
 
 namespace TruthMines.VacuumShrinkingEndContinuation
 
@@ -207,280 +206,8 @@ lemma exists_global_smooth_extension_on_compact {N : ℕ}
   · rw [hzero_outside x hx, norm_zero]
     exact le_max_left 0 M
 
-/-- Unit compact time interval `[0, 1]` used for rescaled Picard–Volterra smooth ODE dependence. -/
+/-- Unit compact time interval `[0, 1]` used to parametrize trajectory segments in `𝒟_n`. -/
 abbrev UnitInterval01 : Type := Icc (0 : ℝ) 1
-
-/-- Pointwise post-composition `γ ↦ (t ↦ V (γ t))` on `UnitInterval01 →ᵇ ·`. -/
-def postcompI01 {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (V : E → F) (hv : Continuous V) : (UnitInterval01 →ᵇ E) → (UnitInterval01 →ᵇ F) :=
-  fun γ => BoundedContinuousFunction.mkOfCompact ⟨fun t => V (γ t), hv.comp γ.continuous⟩
-
-/-- Inner continuous linear map `h ↦ (t ↦ A t (h t))` for a fixed `A : UnitInterval01 →ᵇ (E →L[ℝ] F)`. -/
-def evalPointwiseApplyI01 {E F : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (A : UnitInterval01 →ᵇ (E →L[ℝ] F)) :
-    (UnitInterval01 →ᵇ E) →L[ℝ] (UnitInterval01 →ᵇ F) :=
-  LinearMap.mkContinuous
-    { toFun := fun h =>
-        BoundedContinuousFunction.mkOfCompact
-          ⟨fun t => (A t) (h t), Continuous.clm_apply A.continuous h.continuous⟩
-      map_add' := fun h₁ h₂ => by
-        refine BoundedContinuousFunction.ext fun t => ?_
-        exact map_add (A t) (h₁ t) (h₂ t)
-      map_smul' := fun c h => by
-        refine BoundedContinuousFunction.ext fun t => ?_
-        exact map_smul (A t) c (h t) }
-    ‖A‖
-    (fun h => by
-      refine (BoundedContinuousFunction.norm_le (mul_nonneg (norm_nonneg A) (norm_nonneg h))).mpr
-        fun t => ?_
-      calc ‖(A t) (h t)‖
-          ≤ ‖A t‖ * ‖h t‖ := (A t).le_opNorm (h t)
-        _ ≤ ‖A‖ * ‖h‖ :=
-            mul_le_mul (BoundedContinuousFunction.norm_coe_le_norm A t)
-              (BoundedContinuousFunction.norm_coe_le_norm h t)
-              (norm_nonneg _) (norm_nonneg A))
-
-/-- Continuous bilinear pointwise operator application `(A, h) ↦ (t ↦ A t (h t))` on
-`UnitInterval01 →ᵇ ·`. -/
-def evalPointwiseI01 (E F : Type) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] :
-    (UnitInterval01 →ᵇ (E →L[ℝ] F)) →L[ℝ]
-      ((UnitInterval01 →ᵇ E) →L[ℝ] (UnitInterval01 →ᵇ F)) :=
-  LinearMap.mkContinuous
-    { toFun := evalPointwiseApplyI01
-      map_add' := fun _ _ => by
-        ext h : 1
-        exact BoundedContinuousFunction.ext fun _ => rfl
-      map_smul' := fun _ _ => by
-        ext h : 1
-        exact BoundedContinuousFunction.ext fun _ => rfl }
-    1
-    (fun A => by
-      rw [one_mul]
-      refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) fun x => ?_
-      refine (BoundedContinuousFunction.norm_le (mul_nonneg (norm_nonneg A) (norm_nonneg x))).mpr
-        fun t => ?_
-      calc ‖((evalPointwiseApplyI01 A) x) t‖
-          = ‖(A t) (x t)‖ := rfl
-        _ ≤ ‖A t‖ * ‖x t‖ := (A t).le_opNorm (x t)
-        _ ≤ ‖A‖ * ‖x‖ :=
-            mul_le_mul (BoundedContinuousFunction.norm_coe_le_norm A t)
-              (BoundedContinuousFunction.norm_coe_le_norm x t) (norm_nonneg _) (norm_nonneg A))
-
-/-- Exact Fréchet derivative of `postcompI01 V` on `UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)`
-for any `C^∞` map `V` into any Banach space `F`. -/
-lemma hasFDerivAt_postcompI01 {N : ℕ} {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {V : EuclideanSpace ℝ (Fin N) → F} (hV : ContDiff ℝ (⊤ : ℕ∞) V)
-    (γ : UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)) :
-    HasFDerivAt (postcompI01 V hV.continuous)
-      (evalPointwiseI01 (EuclideanSpace ℝ (Fin N)) F
-        (postcompI01 (fderiv ℝ V) (hV.continuous_fderiv (by simp)) γ)) γ := by
-  let E := EuclideanSpace ℝ (Fin N)
-  have hdf_cd : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ V) := hV.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
-  have hddf_cont : Continuous (fun x : E => ‖fderiv ℝ (fderiv ℝ V) x‖) :=
-    (hdf_cd.continuous_fderiv (by simp)).norm
-  let R_ball : ℝ := ‖γ‖ + 1
-  have hK_cpt : IsCompact (Metric.closedBall (0 : E) R_ball) := isCompact_closedBall (0 : E) R_ball
-  obtain ⟨M₀, hM₀⟩ := hK_cpt.exists_bound_of_continuousOn hddf_cont.continuousOn
-  let M : ℝ := max 0 M₀
-  have hM_nn : 0 ≤ M := le_max_left 0 M₀
-  have hddf_le : ∀ x ∈ Metric.closedBall (0 : E) R_ball, ‖fderiv ℝ (fderiv ℝ V) x‖ ≤ M := by
-    intro x hx
-    have h1 : |‖fderiv ℝ (fderiv ℝ V) x‖| ≤ M₀ := by simpa [Real.norm_eq_abs] using hM₀ x hx
-    have h2 : ‖fderiv ℝ (fderiv ℝ V) x‖ ≤ M₀ := le_of_abs_le h1
-    exact le_trans h2 (le_max_right 0 M₀)
-  have hdf_diff : Differentiable ℝ (fderiv ℝ V) := hdf_cd.differentiable (by simp)
-  have hV_diff : Differentiable ℝ V := hV.differentiable (by simp)
-  have hdf_lip : ∀ x ∈ Metric.closedBall (0 : E) R_ball, ∀ y ∈ Metric.closedBall (0 : E) R_ball,
-      ‖fderiv ℝ V y - fderiv ℝ V x‖ ≤ M * ‖y - x‖ := by
-    intro x hx y hy
-    exact Convex.norm_image_sub_le_of_norm_fderiv_le
-      (fun z _ => hdf_diff.differentiableAt) hddf_le (convex_closedBall (0 : E) R_ball) hx hy
-  rw [hasFDerivAt_iff_isLittleO_nhds_zero]
-  refine Asymptotics.IsBigO.trans_isLittleO (g := fun h : UnitInterval01 →ᵇ E => ‖h‖ ^ 2) ?_ ?_
-  · rw [Asymptotics.isBigO_iff]
-    refine ⟨M + 1, ?_⟩
-    filter_upwards [Metric.ball_mem_nhds (0 : UnitInterval01 →ᵇ E) zero_lt_one] with h hh
-    have hh_lt1 : ‖h‖ < 1 := by simpa using hh
-    show ‖postcompI01 V hV.continuous (γ + h) - postcompI01 V hV.continuous γ -
-        (evalPointwiseI01 E F (postcompI01 (fderiv ℝ V)
-          (hV.continuous_fderiv (by simp)) γ)) h‖ ≤ (M + 1) * ‖‖h‖ ^ 2‖
-    rw [Real.norm_of_nonneg (sq_nonneg ‖h‖)]
-    refine (BoundedContinuousFunction.norm_le (mul_nonneg (by linarith) (sq_nonneg ‖h‖))).mpr fun t => ?_
-    let x := γ t
-    let y := γ t + h t
-    have hx_mem : x ∈ Metric.closedBall (0 : E) R_ball := by
-      rw [Metric.mem_closedBall, dist_zero_right]
-      have h1 := BoundedContinuousFunction.norm_coe_le_norm γ t
-      dsimp [x, R_ball]; linarith
-    have hy_mem : y ∈ Metric.closedBall (0 : E) R_ball := by
-      rw [Metric.mem_closedBall, dist_zero_right]
-      have h1 := BoundedContinuousFunction.norm_coe_le_norm γ t
-      have h2 := BoundedContinuousFunction.norm_coe_le_norm h t
-      have h3 := norm_add_le (γ t) (h t)
-      dsimp [y, R_ball]; linarith
-    let g_lin : E → F := fun z => V z - (fderiv ℝ V x) z
-    have hg_diff : ∀ z ∈ segment ℝ x y, DifferentiableAt ℝ g_lin z := fun z _ =>
-      hV_diff.differentiableAt.sub (fderiv ℝ V x).differentiableAt
-    have hg_fderiv : ∀ z ∈ segment ℝ x y, ‖fderiv ℝ g_lin z‖ ≤ M * ‖h‖ := by
-      intro z hz
-      have hz_mem : z ∈ Metric.closedBall (0 : E) R_ball :=
-        (convex_closedBall (0 : E) R_ball).segment_subset hx_mem hy_mem hz
-      have hfd : fderiv ℝ g_lin z = fderiv ℝ V z - fderiv ℝ V x :=
-        ((hV_diff.differentiableAt.hasFDerivAt).sub (fderiv ℝ V x).hasFDerivAt).fderiv
-      rw [hfd]
-      have hsub_le : ‖z - x‖ ≤ ‖y - x‖ := by
-        rcases hz with ⟨a, b, ha, hb, hab, rfl⟩
-        have hzx : a • x + b • y - x = b • (y - x) := by
-          calc a • x + b • y - x = (a + b - 1) • x + b • (y - x) := by module
-            _ = b • (y - x) := by rw [hab, sub_self, zero_smul, zero_add]
-        rw [hzx, norm_smul, Real.norm_of_nonneg hb]
-        exact mul_le_of_le_one_left (norm_nonneg _) (by linarith)
-      have hyx : y - x = h t := by dsimp [x, y]; abel
-      calc ‖fderiv ℝ V z - fderiv ℝ V x‖
-          ≤ M * ‖z - x‖ := hdf_lip x hx_mem z hz_mem
-        _ ≤ M * ‖y - x‖ := mul_le_mul_of_nonneg_left hsub_le hM_nn
-        _ = M * ‖h t‖ := by rw [hyx]
-        _ ≤ M * ‖h‖ :=
-            mul_le_mul_of_nonneg_left (BoundedContinuousFunction.norm_coe_le_norm h t) hM_nn
-    have hmvt := Convex.norm_image_sub_le_of_norm_fderiv_le hg_diff hg_fderiv
-      (convex_segment x y) (left_mem_segment ℝ x y) (right_mem_segment ℝ x y)
-    have hdiff_eq : g_lin y - g_lin x = V (γ t + h t) - V (γ t) - (fderiv ℝ V (γ t)) (h t) := by
-      dsimp [g_lin, x, y]; rw [map_add]; abel
-    have hyx : y - x = h t := by dsimp [x, y]; abel
-    rw [hdiff_eq, hyx] at hmvt
-    have hht : ‖h t‖ ≤ ‖h‖ := BoundedContinuousFunction.norm_coe_le_norm h t
-    calc ‖((postcompI01 V hV.continuous (γ + h) - postcompI01 V hV.continuous γ -
-            (evalPointwiseI01 E F (postcompI01 (fderiv ℝ V)
-              (hV.continuous_fderiv (by simp)) γ)) h) t)‖
-        = ‖V (γ t + h t) - V (γ t) - (fderiv ℝ V (γ t)) (h t)‖ := rfl
-      _ ≤ (M * ‖h‖) * ‖h t‖ := hmvt
-      _ ≤ (M * ‖h‖) * ‖h‖ := mul_le_mul_of_nonneg_left hht (mul_nonneg hM_nn (norm_nonneg h))
-      _ = M * ‖h‖ ^ 2 := by ring
-      _ ≤ (M + 1) * ‖h‖ ^ 2 := mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg ‖h‖)
-  · rw [Asymptotics.isLittleO_iff]
-    intro c hc
-    filter_upwards [Metric.ball_mem_nhds (0 : UnitInterval01 →ᵇ E) hc] with h hh
-    have hh_lt : ‖h‖ < c := by simpa using hh
-    show ‖‖h‖ ^ 2‖ ≤ c * ‖h‖
-    rw [Real.norm_of_nonneg (sq_nonneg ‖h‖), sq]
-    exact mul_le_mul_of_nonneg_right hh_lt.le (norm_nonneg h)
-
-/-- `postcompI01 V` is `C^m` for every finite `m : ℕ` whenever `V` is `C^∞`. -/
-lemma contDiff_nat_postcompI01 {N : ℕ} :
-    ∀ (m : ℕ) {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-      {V : EuclideanSpace ℝ (Fin N) → F} (hV : ContDiff ℝ (⊤ : ℕ∞) V),
-      ContDiff ℝ (m : ℕ) (postcompI01 V hV.continuous)
-  | 0, F, _, _, V, hV => by
-      rw [Nat.cast_zero, contDiff_zero]
-      exact (Differentiable.continuous fun γ => (hasFDerivAt_postcompI01 hV γ).differentiableAt)
-  | m + 1, F, _, _, V, hV => by
-      rw [Nat.cast_succ, contDiff_succ_iff_fderiv]
-      refine ⟨fun γ => (hasFDerivAt_postcompI01 hV γ).differentiableAt, ?_, ?_⟩
-      · intro h; simp at h
-      · have hfd_eq : fderiv ℝ (postcompI01 V hV.continuous) =
-            (evalPointwiseI01 (EuclideanSpace ℝ (Fin N)) F) ∘
-              postcompI01 (fderiv ℝ V) (hV.continuous_fderiv (by simp)) := by
-          ext γ : 1
-          exact (hasFDerivAt_postcompI01 hV γ).fderiv
-        rw [hfd_eq]
-        have hdf_cd : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ V) :=
-          hV.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
-        exact (evalPointwiseI01 (EuclideanSpace ℝ (Fin N)) F).contDiff.comp
-          (contDiff_nat_postcompI01 m hdf_cd)
-
-/-- `postcompI01 V` is `C^∞` on `UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)` whenever `V` is `C^∞`. -/
-lemma contDiff_postcompI01 {N : ℕ} {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {V : EuclideanSpace ℝ (Fin N) → F} (hV : ContDiff ℝ (⊤ : ℕ∞) V) :
-    ContDiff ℝ (⊤ : ℕ∞) (postcompI01 V hV.continuous) :=
-  contDiff_infty.mpr fun m => contDiff_nat_postcompI01 m hV
-
-/-- Continuous linear Volterra integration operator `(volterra01 u)(t) = ∫_0^t u(τ) dτ` on
-`UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)`, satisfying `‖volterra01 u‖ ≤ ‖u‖`. -/
-def volterra01 (N : ℕ) :
-    (UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)) →L[ℝ]
-      (UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)) :=
-  LinearMap.mkContinuous
-    { toFun := fun u =>
-        BoundedContinuousFunction.mkOfCompact
-          ⟨fun t => ∫ τ in (0 : ℝ)..(t : ℝ), u (projIcc 0 1 zero_le_one τ),
-           by
-             have hc_ext : Continuous (fun τ : ℝ => u (projIcc 0 1 zero_le_one τ)) :=
-               u.continuous.comp continuous_projIcc
-             have hc_int : Continuous (fun s : ℝ =>
-                 ∫ τ in (0 : ℝ)..s, u (projIcc 0 1 zero_le_one τ)) :=
-               intervalIntegral.continuous_primitive
-                 (fun a b => hc_ext.intervalIntegrable (μ := volume) a b) 0
-             exact hc_int.comp continuous_subtype_val⟩
-      map_add' := fun u₁ u₂ => by
-        refine BoundedContinuousFunction.ext fun t => ?_
-        have hc₁ : Continuous (fun τ : ℝ => u₁ (projIcc 0 1 zero_le_one τ)) :=
-          u₁.continuous.comp continuous_projIcc
-        have hc₂ : Continuous (fun τ : ℝ => u₂ (projIcc 0 1 zero_le_one τ)) :=
-          u₂.continuous.comp continuous_projIcc
-        exact intervalIntegral.integral_add
-          (hc₁.intervalIntegrable (μ := volume) 0 (t : ℝ))
-          (hc₂.intervalIntegrable (μ := volume) 0 (t : ℝ))
-      map_smul' := fun c u => by
-        refine BoundedContinuousFunction.ext fun t => ?_
-        exact intervalIntegral.integral_smul c (fun τ => u (projIcc 0 1 zero_le_one τ)) }
-    1
-    (fun u => by
-      rw [one_mul]
-      refine (BoundedContinuousFunction.norm_le (norm_nonneg u)).mpr fun t => ?_
-      have ht0 : (0 : ℝ) ≤ (t : ℝ) := t.2.1
-      have ht1 : (t : ℝ) ≤ 1 := t.2.2
-      have h1 := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := (t : ℝ))
-        (C := ‖u‖) (f := fun τ => u (projIcc 0 1 zero_le_one τ))
-        (fun τ _ => BoundedContinuousFunction.norm_coe_le_norm u _)
-      rw [sub_zero, abs_of_nonneg ht0] at h1
-      change ‖∫ τ in (0 : ℝ)..(t : ℝ), u (projIcc 0 1 zero_le_one τ)‖ ≤ ‖u‖
-      calc ‖∫ τ in (0 : ℝ)..(t : ℝ), u (projIcc 0 1 zero_le_one τ)‖
-          ≤ ‖u‖ * (t : ℝ) := h1
-        _ ≤ ‖u‖ * 1 := mul_le_mul_of_nonneg_left ht1 (norm_nonneg u)
-        _ = ‖u‖ := mul_one _)
-
-lemma norm_volterra01_le {N : ℕ} (u : UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)) :
-    ‖volterra01 N u‖ ≤ ‖u‖ := by
-  refine (BoundedContinuousFunction.norm_le (norm_nonneg u)).mpr fun t => ?_
-  have ht0 : (0 : ℝ) ≤ (t : ℝ) := t.2.1
-  have ht1 : (t : ℝ) ≤ 1 := t.2.2
-  have h1 := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := (t : ℝ))
-    (C := ‖u‖) (f := fun τ => u (projIcc 0 1 zero_le_one τ))
-    (fun τ _ => BoundedContinuousFunction.norm_coe_le_norm u _)
-  rw [sub_zero, abs_of_nonneg ht0] at h1
-  have heval : (volterra01 N u) t = ∫ τ in (0 : ℝ)..(t : ℝ), u (projIcc 0 1 zero_le_one τ) := rfl
-  rw [heval]
-  calc ‖∫ τ in (0 : ℝ)..(t : ℝ), u (projIcc 0 1 zero_le_one τ)‖
-      ≤ ‖u‖ * (t : ℝ) := h1
-    _ ≤ ‖u‖ * 1 := mul_le_mul_of_nonneg_left ht1 (norm_nonneg u)
-    _ = ‖u‖ := mul_one _
-
-/-- Continuous linear evaluation at `1 ∈ [0, 1]` on `UnitInterval01 →ᵇ E`. -/
-def evalOneI01 (N : ℕ) :
-    (UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)) →L[ℝ] EuclideanSpace ℝ (Fin N) :=
-  LinearMap.mkContinuous
-    { toFun := fun u => u ⟨1, ⟨zero_le_one, le_rfl⟩⟩
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-    1
-    (fun u => by
-      rw [one_mul]
-      exact BoundedContinuousFunction.norm_coe_le_norm u ⟨1, ⟨zero_le_one, le_rfl⟩⟩)
-
-/-- Continuous linear embedding of constants `E →L[ℝ] (UnitInterval01 →ᵇ E)`. -/
-def constCLMI01 (N : ℕ) :
-    EuclideanSpace ℝ (Fin N) →L[ℝ] (UnitInterval01 →ᵇ EuclideanSpace ℝ (Fin N)) :=
-  LinearMap.mkContinuous
-    { toFun := fun x => BoundedContinuousFunction.const UnitInterval01 x
-      map_add' := fun _ _ => BoundedContinuousFunction.ext fun _ => rfl
-      map_smul' := fun _ _ => BoundedContinuousFunction.ext fun _ => rfl }
-    1
-    (fun x => by
-      rw [one_mul]
-      exact (BoundedContinuousFunction.norm_le (norm_nonneg x)).mpr fun _ => le_rfl)
 
 /-- **Universal `C^∞` Global Autonomous ODE Flow on `EuclideanSpace ℝ (Fin N)`**:
 For every globally `C^∞` vector field `V : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)`
@@ -498,7 +225,8 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
       (∀ s x, HasDerivAt (fun t => flow t x) (V (flow s x)) s) ∧
       (∀ s₁ s₂ x, flow (s₁ + s₂) x = flow s₁ (flow s₂ x)) := by
   let E := EuclideanSpace ℝ (Fin N)
-  let 𝒞 := UnitInterval01 →ᵇ E
+  let 𝒞 := C(TruthMines.Core.Analysis.ODE.UnitTime, E)
+  let tOne : TruthMines.Core.Analysis.ODE.UnitTime := ⟨1, by norm_num⟩
   have hV_diff : Differentiable ℝ V := hV.differentiable (by simp)
   have hV_lip_pair : ∀ x y : E, ‖V x - V y‖ ≤ K * ‖x - y‖ := fun x y =>
     Convex.norm_image_sub_le_of_norm_fderiv_le (fun z _ => hV_diff.differentiableAt)
@@ -516,34 +244,42 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
       dsimp [δ_step]; field_simp [hpos1.ne', hpos8.ne']; ring
     rw [hrw, div_le_div_iff₀ hpos8 (by norm_num : (0 : ℝ) < 2)]
     linarith
+
   let T_op : ℝ → E → 𝒞 → 𝒞 := fun s x γ =>
-    constCLMI01 N x + s • volterra01 N (postcompI01 V hV.continuous γ)
+    ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x +
+      s • TruthMines.Core.Analysis.ODE.volterraCLM E (TruthMines.Core.Analysis.ODE.nemytskii V γ)
   have hpost_lip : ∀ γ₁ γ₂ : 𝒞,
-      ‖postcompI01 V hV.continuous γ₁ - postcompI01 V hV.continuous γ₂‖ ≤ K * ‖γ₁ - γ₂‖ := by
+      ‖TruthMines.Core.Analysis.ODE.nemytskii V γ₁ -
+        TruthMines.Core.Analysis.ODE.nemytskii V γ₂‖ ≤ K * ‖γ₁ - γ₂‖ := by
     intro γ₁ γ₂
-    refine (BoundedContinuousFunction.norm_le (mul_nonneg hK_nn (norm_nonneg _))).mpr fun t => ?_
-    calc ‖V (γ₁ t) - V (γ₂ t)‖
-        ≤ K * ‖γ₁ t - γ₂ t‖ := hV_lip_pair (γ₁ t) (γ₂ t)
+    refine (ContinuousMap.norm_le _ (mul_nonneg hK_nn (norm_nonneg _))).mpr fun t => ?_
+    have h1 := TruthMines.Core.Analysis.ODE.nemytskii_apply (U := univ) (γ := γ₁) hV.continuous.continuousOn (fun _ => trivial) t
+    have h2 := TruthMines.Core.Analysis.ODE.nemytskii_apply (U := univ) (γ := γ₂) hV.continuous.continuousOn (fun _ => trivial) t
+    calc ‖(TruthMines.Core.Analysis.ODE.nemytskii V γ₁) t -
+            (TruthMines.Core.Analysis.ODE.nemytskii V γ₂) t‖
+        = ‖V (γ₁ t) - V (γ₂ t)‖ := by rw [h1, h2]
+      _ ≤ K * ‖γ₁ t - γ₂ t‖ := hV_lip_pair (γ₁ t) (γ₂ t)
       _ ≤ K * ‖γ₁ - γ₂‖ :=
-          mul_le_mul_of_nonneg_left (BoundedContinuousFunction.norm_coe_le_norm (γ₁ - γ₂) t) hK_nn
+          mul_le_mul_of_nonneg_left (ContinuousMap.norm_coe_le_norm (γ₁ - γ₂) t) hK_nn
   have hcontract : ∀ s : ℝ, |s| ≤ 3 / 4 * δ_step → ∀ x : E,
       ContractingWith (1 / 2 : ℝ≥0) (T_op s x) := by
     intro s hs x
     refine ⟨by norm_num, lipschitzWith_iff_norm_sub_le.mpr fun γ₁ γ₂ => ?_⟩
     have hdiff : T_op s x γ₁ - T_op s x γ₂ =
-        s • volterra01 N (postcompI01 V hV.continuous γ₁ - postcompI01 V hV.continuous γ₂) := by
-      refine BoundedContinuousFunction.ext fun t => ?_
-      change ((constCLMI01 N x) t + s • (volterra01 N (postcompI01 V hV.continuous γ₁)) t) -
-          ((constCLMI01 N x) t + s • (volterra01 N (postcompI01 V hV.continuous γ₂)) t) =
-        s • (volterra01 N (postcompI01 V hV.continuous γ₁ - postcompI01 V hV.continuous γ₂)) t
+        s • TruthMines.Core.Analysis.ODE.volterraCLM E
+          (TruthMines.Core.Analysis.ODE.nemytskii V γ₁ -
+            TruthMines.Core.Analysis.ODE.nemytskii V γ₂) := by
+      dsimp [T_op]
       rw [map_sub]
-      simp only [BoundedContinuousFunction.sub_apply]
       module
     rw [hdiff, norm_smul, Real.norm_eq_abs]
-    have h1 := norm_volterra01_le (postcompI01 V hV.continuous γ₁ - postcompI01 V hV.continuous γ₂)
+    have h1 := TruthMines.Core.Analysis.ODE.norm_volterraCLM_apply_le (TruthMines.Core.Analysis.ODE.nemytskii V γ₁ -
+      TruthMines.Core.Analysis.ODE.nemytskii V γ₂)
     have h2 := le_trans h1 (hpost_lip γ₁ γ₂)
     have h3 := mul_le_mul hs h2 (norm_nonneg _) (by linarith)
-    calc |s| * ‖volterra01 N (postcompI01 V hV.continuous γ₁ - postcompI01 V hV.continuous γ₂)‖
+    calc |s| * ‖TruthMines.Core.Analysis.ODE.volterraCLM E
+            (TruthMines.Core.Analysis.ODE.nemytskii V γ₁ -
+              TruthMines.Core.Analysis.ODE.nemytskii V γ₂)‖
         ≤ (3 / 4 * δ_step) * (K * ‖γ₁ - γ₂‖) := h3
       _ = ((3 / 4 * δ_step) * K) * ‖γ₁ - γ₂‖ := by ring
       _ ≤ (1 / 2 : ℝ) * ‖γ₁ - γ₂‖ := mul_le_mul_of_nonneg_right hδK_lt (norm_nonneg _)
@@ -552,7 +288,7 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
   let Γ_small : ℝ → E → 𝒞 := fun s x =>
     if hs : |s| ≤ 3 / 4 * δ_step then
       ContractingWith.fixedPoint (T_op s x) (hcontract s hs x)
-    else constCLMI01 N x
+    else ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x
   have hΓ_fp : ∀ s : ℝ, |s| ≤ 3 / 4 * δ_step → ∀ x : E,
       T_op s x (Γ_small s x) = Γ_small s x := by
     intro s hs x
@@ -567,346 +303,209 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
       dite_eq_left_of_eq_true (eq_true hs)
     rw [hdef]
     exact (hcontract s hs x).fixedPoint_unique hfp
-  let flow_small : ℝ → E → E := fun s x => evalOneI01 N (Γ_small s x)
+  let flow_small : ℝ → E → E := fun s x => ContinuousMap.evalCLM ℝ (M := E) tOne (Γ_small s x)
   have hflow_small_zero : ∀ x : E, flow_small 0 x = x := by
     intro x
     have h0 : |(0 : ℝ)| ≤ 3 / 4 * δ_step := by rw [abs_zero]; exact h34δ_pos.le
-    have hfp0 : T_op 0 x (constCLMI01 N x) = constCLMI01 N x := by
-      refine BoundedContinuousFunction.ext fun t => ?_
-      change (constCLMI01 N x) t + (0 : ℝ) • (volterra01 N (postcompI01 V hV.continuous (constCLMI01 N x))) t =
-        (constCLMI01 N x) t
-      rw [zero_smul, add_zero]
-    have heq := hΓ_uniq 0 h0 x (constCLMI01 N x) hfp0
+    have hfp0 : T_op 0 x (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) =
+        ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x := by
+      simp [T_op]
+    have heq := hΓ_uniq 0 h0 x (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) hfp0
     dsimp [flow_small]
     rw [← heq]
-    rfl
-  let Φ_ode : (ℝ × E) × 𝒞 → 𝒞 := fun u =>
-    u.2 - constCLMI01 N u.1.2 - u.1.1 • volterra01 N (postcompI01 V hV.continuous u.2)
-  have hΦ_cd : ContDiff ℝ (⊤ : ℕ∞) Φ_ode := by
-    refine (contDiff_snd.sub ((constCLMI01 N).contDiff.comp (contDiff_snd.comp contDiff_fst))).sub ?_
-    exact (contDiff_fst.comp contDiff_fst).smul
-      ((volterra01 N).contDiff.comp ((contDiff_postcompI01 hV).comp contDiff_snd))
-  have hflow_small_cd : ∀ s₀ : ℝ, |s₀| < 3 / 4 * δ_step → ∀ x₀ : E,
-      ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × E => flow_small p.1 p.2) (s₀, x₀) := by
-    intro s₀ hs₀ x₀
-    let γ₀ := Γ_small s₀ x₀
-    let u₀ : (ℝ × E) × 𝒞 := ((s₀, x₀), γ₀)
-    have hΦ_u₀ : Φ_ode u₀ = 0 := by
-      have h1 := hΓ_fp s₀ hs₀.le x₀
-      change γ₀ - constCLMI01 N x₀ - s₀ • volterra01 N (postcompI01 V hV.continuous γ₀) = 0
-      calc γ₀ - constCLMI01 N x₀ - s₀ • volterra01 N (postcompI01 V hV.continuous γ₀)
-          = γ₀ - T_op s₀ x₀ γ₀ := by dsimp [T_op]; abel
-        _ = 0 := by rw [h1, sub_self]
-    let B : 𝒞 →L[ℝ] 𝒞 :=
-      s₀ • ((volterra01 N).comp
-        (evalPointwiseI01 E E (postcompI01 (fderiv ℝ V) (hV.continuous_fderiv (by simp)) γ₀)))
-    have hB_norm : ‖B‖ < 1 := by
-      have hle : ‖B‖ ≤ |s₀| * K := by
-        refine ContinuousLinearMap.opNorm_le_bound B (mul_nonneg (abs_nonneg s₀) hK_nn) fun h => ?_
-        have hBh : B h = s₀ • volterra01 N
-            ((evalPointwiseI01 E E (postcompI01 (fderiv ℝ V)
-              (hV.continuous_fderiv (by simp)) γ₀)) h) := rfl
-        rw [hBh, norm_smul, Real.norm_eq_abs]
-        have hv1 := norm_volterra01_le
-          ((evalPointwiseI01 E E (postcompI01 (fderiv ℝ V) (hV.continuous_fderiv (by simp)) γ₀)) h)
-        have hv2 : ‖(evalPointwiseI01 E E
-            (postcompI01 (fderiv ℝ V) (hV.continuous_fderiv (by simp)) γ₀)) h‖ ≤ K * ‖h‖ := by
-          refine (BoundedContinuousFunction.norm_le (mul_nonneg hK_nn (norm_nonneg h))).mpr fun t => ?_
-          have heval_pt : (((evalPointwiseI01 E E) (postcompI01 (fderiv ℝ V)
-              (hV.continuous_fderiv (by simp)) γ₀)) h) t = (fderiv ℝ V (γ₀ t)) (h t) := rfl
-          rw [heval_pt]
-          calc ‖(fderiv ℝ V (γ₀ t)) (h t)‖
-              ≤ ‖fderiv ℝ V (γ₀ t)‖ * ‖h t‖ := (fderiv ℝ V (γ₀ t)).le_opNorm (h t)
-            _ ≤ K * ‖h‖ :=
-                mul_le_mul (hK (γ₀ t)) (BoundedContinuousFunction.norm_coe_le_norm h t)
-                  (norm_nonneg _) hK_nn
-        calc |s₀| * ‖volterra01 N ((evalPointwiseI01 E E _) h)‖
-            ≤ |s₀| * (K * ‖h‖) := mul_le_mul_of_nonneg_left (le_trans hv1 hv2) (abs_nonneg s₀)
-          _ = (|s₀| * K) * ‖h‖ := by ring
-      have hlt_half : |s₀| * K ≤ 1 / 2 :=
-        le_trans (mul_le_mul_of_nonneg_right hs₀.le hK_nn) hδK_lt
-      linarith
-    have hfd_inr : fderiv ℝ Φ_ode u₀ ∘L ContinuousLinearMap.inr ℝ (ℝ × E) 𝒞 =
-        ContinuousLinearMap.id ℝ 𝒞 - B := by
-      have hslice_d1 : HasFDerivAt (fun γ : 𝒞 => Φ_ode ((s₀, x₀), γ))
-          (fderiv ℝ Φ_ode u₀ ∘L ContinuousLinearMap.inr ℝ (ℝ × E) 𝒞) γ₀ := by
-        have hinr : HasFDerivAt (fun γ : 𝒞 => ((s₀, x₀), γ))
-            (ContinuousLinearMap.inr ℝ (ℝ × E) 𝒞) γ₀ :=
-          (hasFDerivAt_const (s₀, x₀) γ₀).prodMk (hasFDerivAt_id γ₀)
-        exact ((hΦ_cd.differentiable (by simp)).differentiableAt.hasFDerivAt).comp γ₀ hinr
-      have hslice_d2 : HasFDerivAt (fun γ : 𝒞 => Φ_ode ((s₀, x₀), γ))
-          (ContinuousLinearMap.id ℝ 𝒞 - B) γ₀ := by
-        have h1 : HasFDerivAt (fun γ : 𝒞 => γ - constCLMI01 N x₀)
-            (ContinuousLinearMap.id ℝ 𝒞) γ₀ :=
-          (hasFDerivAt_id γ₀).sub_const (constCLMI01 N x₀)
-        have h2 : HasFDerivAt
-            (fun γ : 𝒞 => s₀ • volterra01 N (postcompI01 V hV.continuous γ)) B γ₀ := by
-          have hp : HasFDerivAt (fun γ : 𝒞 => volterra01 N (postcompI01 V hV.continuous γ))
-              ((volterra01 N).comp (evalPointwiseI01 E E
-                (postcompI01 (fderiv ℝ V) (hV.continuous_fderiv (by simp)) γ₀))) γ₀ :=
-            (volterra01 N).hasFDerivAt.comp γ₀ (hasFDerivAt_postcompI01 hV γ₀)
-          exact hp.const_smul s₀
-        exact h1.sub h2
-      exact hslice_d1.unique hslice_d2
-    have hinv : (fderiv ℝ Φ_ode u₀ ∘L ContinuousLinearMap.inr ℝ (ℝ × E) 𝒞).IsInvertible := by
-      rw [hfd_inr]
-      let u_unit : (𝒞 →L[ℝ] 𝒞)ˣ := Units.oneSub B hB_norm
-      let e_equiv : 𝒞 ≃L[ℝ] 𝒞 :=
-        { toLinearEquiv :=
-            { toLinearMap := (u_unit.val : 𝒞 →ₗ[ℝ] 𝒞)
-              invFun := u_unit.inv
-              left_inv := fun γ => congrArg (fun T : 𝒞 →L[ℝ] 𝒞 => T γ) u_unit.inv_mul
-              right_inv := fun γ => congrArg (fun T : 𝒞 →L[ℝ] 𝒞 => T γ) u_unit.mul_inv }
-          continuous_toFun := u_unit.val.continuous
-          continuous_invFun := u_unit.inv.continuous }
-      exact ⟨e_equiv, rfl⟩
-    have hcdf : ContDiffAt ℝ ((⊤ : ℕ∞) : ℕ∞ω) Φ_ode u₀ := hΦ_cd.contDiffAt
-    have hpn : ((⊤ : ℕ∞) : ℕ∞ω) ≠ 0 := by simp
-    let ψ := hcdf.implicitFunction hpn hinv
-    have hψ_cd : ContDiffAt ℝ (⊤ : ℕ∞) ψ (s₀, x₀) :=
-      hcdf.contDiffAt_implicitFunction hpn hinv
-    have hev_eq : (fun p : ℝ × E => Γ_small p.1 p.2) =ᶠ[nhds (s₀, x₀)] ψ := by
-      have hopen : IsOpen {p : ℝ × E | |p.1| < 3 / 4 * δ_step} :=
-        isOpen_lt continuous_fst.abs continuous_const
-      filter_upwards [hcdf.eventually_apply_implicitFunction hpn hinv,
-        hopen.mem_nhds hs₀] with p hp_eq hp_lt
-      rw [hΦ_u₀] at hp_eq
-      have hfp_p : T_op p.1 p.2 (ψ p) = ψ p := by
-        have h1 : ψ p - T_op p.1 p.2 (ψ p) = 0 := by
-          calc ψ p - T_op p.1 p.2 (ψ p)
-              = Φ_ode (p, ψ p) := by dsimp [Φ_ode, T_op]; abel
-            _ = 0 := hp_eq
-        exact (sub_eq_zero.mp h1).symm
-      exact (hΓ_uniq p.1 hp_lt.le p.2 (ψ p) hfp_p).symm
-    have hΓ_cd : ContDiffAt ℝ (⊤ : ℕ∞) (fun p : ℝ × E => Γ_small p.1 p.2) (s₀, x₀) :=
-      hψ_cd.congr_of_eventuallyEq hev_eq
-    exact (evalOneI01 N).contDiff.contDiffAt.comp (s₀, x₀) hΓ_cd
-  have hflow_scale : ∀ s : ℝ, |s| ≤ 3 / 4 * δ_step → ∀ x : E, ∀ τ : UnitInterval01,
-      flow_small (s * (τ : ℝ)) x = Γ_small s x τ := by
-    intro s hs x τ
-    have hτ0 : 0 ≤ (τ : ℝ) := τ.2.1
-    have hτ1 : (τ : ℝ) ≤ 1 := τ.2.2
-    have hsτ : |s * (τ : ℝ)| ≤ 3 / 4 * δ_step := by
+    rw [ContinuousMap.evalCLM_apply]; rfl
+  have hΓ_eval : ∀ (s : ℝ) (x : E) (γ : 𝒞) (t : TruthMines.Core.Analysis.ODE.UnitTime),
+      (T_op s x γ) t =
+        x + s • ∫ v in (0 : ℝ)..t.1, V (γ (TruthMines.Core.Analysis.ODE.clampUnit v)) := by
+    intro s x γ t
+    change (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) t +
+        s • (TruthMines.Core.Analysis.ODE.volterraCLM E
+          (TruthMines.Core.Analysis.ODE.nemytskii V γ)) t = _
+    rw [show (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) t = x from rfl,
+      TruthMines.Core.Analysis.ODE.volterraCLM_apply]
+    congr 2
+    refine intervalIntegral.integral_congr fun v _ => ?_
+    exact TruthMines.Core.Analysis.ODE.nemytskii_apply (U := univ) hV.continuous.continuousOn (fun _ => trivial) _
+  have hflow_scale : ∀ s : ℝ, |s| ≤ 3 / 4 * δ_step → ∀ x : E,
+      ∀ τ : TruthMines.Core.Analysis.ODE.UnitTime,
+      0 ≤ τ.1 → flow_small (s * τ.1) x = Γ_small s x τ := by
+    intro s hs x τ hτ0
+    have hτ1 : τ.1 ≤ 1 := τ.2.2
+    have hsτ : |s * τ.1| ≤ 3 / 4 * δ_step := by
       rw [abs_mul, abs_of_nonneg hτ0]
       exact le_trans (mul_le_of_le_one_right (abs_nonneg s) hτ1) hs
     let γ := Γ_small s x
-    have hmul_le1 : ∀ a b : ℝ, 0 ≤ b → a ≤ 1 → b ≤ 1 → a * b ≤ 1 := fun a b hb ha hb1 =>
-      le_trans (mul_le_of_le_one_left hb ha) hb1
-    let mulτ : UnitInterval01 → UnitInterval01 := fun t =>
-      ⟨(τ : ℝ) * (t : ℝ), ⟨mul_nonneg hτ0 t.2.1, hmul_le1 (τ : ℝ) (t : ℝ) t.2.1 hτ1 t.2.2⟩⟩
+    let mulτ : TruthMines.Core.Analysis.ODE.UnitTime → TruthMines.Core.Analysis.ODE.UnitTime :=
+      fun t => ⟨τ.1 * t.1, by
+        constructor
+        · nlinarith [hτ0, hτ1, t.2.1]
+        · nlinarith [hτ0, hτ1, t.2.1, t.2.2]⟩
     have hmulτ_cont : Continuous mulτ :=
       Continuous.subtype_mk (continuous_const.mul continuous_subtype_val) _
-    let γ_τ : 𝒞 := BoundedContinuousFunction.mkOfCompact
-      ⟨fun t => γ (mulτ t), γ.continuous.comp hmulτ_cont⟩
-    have hfp_τ : T_op (s * (τ : ℝ)) x γ_τ = γ_τ := by
+    let γ_τ : 𝒞 := ⟨fun t => γ (mulτ t), γ.continuous.comp hmulτ_cont⟩
+    have hfp_τ : T_op (s * τ.1) x γ_τ = γ_τ := by
       have hγ_eq : T_op s x γ = γ := hΓ_fp s hs x
       let F₁ : ℝ → E := fun u =>
-        x + ∫ w in (0 : ℝ)..((τ : ℝ) * u), s • V (γ (projIcc 0 1 zero_le_one w))
+        x + ∫ w in (0 : ℝ)..(τ.1 * u), s • V (γ (TruthMines.Core.Analysis.ODE.clampUnit w))
       let F₂ : ℝ → E := fun u =>
-        x + (s * (τ : ℝ)) • ∫ v in (0 : ℝ)..u, V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * v)))
-      have hc1 : Continuous (fun w : ℝ => s • V (γ (projIcc 0 1 zero_le_one w))) :=
-        (continuous_const (y := s)).smul (hV.continuous.comp (γ.continuous.comp continuous_projIcc))
-      have hc2 : Continuous (fun v : ℝ => V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * v)))) :=
+        x + (s * τ.1) • ∫ v in (0 : ℝ)..u, V (γ (TruthMines.Core.Analysis.ODE.clampUnit (τ.1 * v)))
+      have hclamp_cont : Continuous TruthMines.Core.Analysis.ODE.clampUnit :=
+        continuous_projIcc (h := by norm_num)
+      have hc1 : Continuous (fun w : ℝ => s • V (γ (TruthMines.Core.Analysis.ODE.clampUnit w))) :=
+        (continuous_const (y := s)).smul (hV.continuous.comp (γ.continuous.comp hclamp_cont))
+      have hc2 : Continuous (fun v : ℝ =>
+          V (γ (TruthMines.Core.Analysis.ODE.clampUnit (τ.1 * v)))) :=
         hV.continuous.comp (γ.continuous.comp
-          (continuous_projIcc.comp ((continuous_const (y := (τ : ℝ))).mul continuous_id)))
+          (hclamp_cont.comp ((continuous_const (y := τ.1)).mul continuous_id)))
       have hdF₁ : ∀ u : ℝ, HasDerivAt F₁
-          ((τ : ℝ) • (s • V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * u))))) u := by
+          (τ.1 • (s • V (γ (TruthMines.Core.Analysis.ODE.clampUnit (τ.1 * u))))) u := by
         intro u
         have hint := intervalIntegral.integral_hasDerivAt_right
-          (hc1.intervalIntegrable (μ := volume) 0 ((τ : ℝ) * u))
-          (hc1.stronglyMeasurableAtFilter volume (nhds ((τ : ℝ) * u)))
+          (hc1.intervalIntegrable (μ := volume) 0 (τ.1 * u))
+          (hc1.stronglyMeasurableAtFilter volume (nhds (τ.1 * u)))
           hc1.continuousAt
-        have hf_mul : HasDerivAt (fun r : ℝ => (τ : ℝ) * r) (τ : ℝ) u := by
-          simpa using (hasDerivAt_id u).const_mul (τ : ℝ)
-        have hcomp : HasDerivAt
-            (fun r => ∫ w in (0 : ℝ)..((τ : ℝ) * r), s • V (γ (projIcc 0 1 zero_le_one w)))
-            ((τ : ℝ) • (s • V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * u))))) u :=
-          hint.scomp u hf_mul
-        exact hcomp.const_add x
+        have hf_mul : HasDerivAt (fun r : ℝ => τ.1 * r) τ.1 u := by
+          simpa using (hasDerivAt_id u).const_mul τ.1
+        exact (hint.scomp u hf_mul).const_add x
       have hdF₂ : ∀ u : ℝ, HasDerivAt F₂
-          ((s * (τ : ℝ)) • V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * u)))) u := by
+          ((s * τ.1) • V (γ (TruthMines.Core.Analysis.ODE.clampUnit (τ.1 * u)))) u := by
         intro u
         have hint := intervalIntegral.integral_hasDerivAt_right
           (hc2.intervalIntegrable (μ := volume) 0 u)
           (hc2.stronglyMeasurableAtFilter volume (nhds u))
           hc2.continuousAt
-        have hsm : HasDerivAt
-            (fun r => (s * (τ : ℝ)) • ∫ v in (0 : ℝ)..r, V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * v))))
-            ((s * (τ : ℝ)) • V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * u)))) u :=
-          hint.const_smul (s * (τ : ℝ))
-        exact hsm.const_add x
+        exact (hint.const_smul (s * τ.1)).const_add x
       have hdiff_zero : ∀ u : ℝ, HasDerivAt (fun r => F₂ r - F₁ r) 0 u := by
         intro u
         convert (hdF₂ u).sub (hdF₁ u) using 1
-        rw [smul_smul, mul_comm (τ : ℝ) s, sub_self]
+        rw [smul_smul, mul_comm τ.1 s, sub_self]
       have hconst := is_const_of_deriv_eq_zero (fun u => (hdiff_zero u).differentiableAt)
         (fun u => (hdiff_zero u).deriv)
-      refine BoundedContinuousFunction.ext fun t => ?_
+      ext t
       have h0 : F₂ 0 - F₁ 0 = 0 := by simp [F₁, F₂]
-      have ht_eq : F₂ (t : ℝ) = F₁ (t : ℝ) := sub_eq_zero.mp ((hconst (t : ℝ) 0).trans h0)
-      have hproj_mul : ∀ (v : ℝ) (hv : v ∈ Icc (0 : ℝ) 1),
-          projIcc 0 1 zero_le_one ((τ : ℝ) * v) = ⟨(τ : ℝ) * v,
-            ⟨mul_nonneg hτ0 hv.1, hmul_le1 (τ : ℝ) v hv.1 hτ1 hv.2⟩⟩ := by
-        intro v hv
-        exact projIcc_of_mem zero_le_one ⟨mul_nonneg hτ0 hv.1, hmul_le1 (τ : ℝ) v hv.1 hτ1 hv.2⟩
-      have hF₂_eq : F₂ (t : ℝ) = (T_op (s * (τ : ℝ)) x γ_τ) t := by
-        change x + (s * (τ : ℝ)) • ∫ v in (0 : ℝ)..(t : ℝ),
-            V (γ (projIcc 0 1 zero_le_one ((τ : ℝ) * v))) =
-          x + (s * (τ : ℝ)) • ∫ v in (0 : ℝ)..(t : ℝ),
-            V (γ (mulτ (projIcc 0 1 zero_le_one v)))
+      have ht_eq : F₂ t.1 = F₁ t.1 := sub_eq_zero.mp ((hconst t.1 0).trans h0)
+      have hF₂_eq : F₂ t.1 = (T_op (s * τ.1) x γ_τ) t := by
+        rw [hΓ_eval]
+        dsimp [F₂]
         congr 2
         refine intervalIntegral.integral_congr fun v hv => ?_
-        have hv' : v ∈ Icc (0 : ℝ) 1 := by
-          rw [uIcc_of_le t.2.1] at hv
-          exact ⟨hv.1, le_trans hv.2 t.2.2⟩
-        have hp1 : (projIcc 0 1 zero_le_one v : ℝ) = v :=
-          congrArg Subtype.val (projIcc_of_mem zero_le_one hv')
-        congr 2
-        exact (hproj_mul v hv').trans (Subtype.ext (by simp [mulτ, hp1]))
-      have hF₁_eq : F₁ (t : ℝ) = γ_τ t := by
+        have hv_mem : v ∈ Icc (-1 : ℝ) 1 := by
+          rcases le_or_gt 0 t.1 with ht0 | ht0
+          · rw [uIcc_of_le ht0] at hv
+            exact ⟨by linarith [hv.1], le_trans hv.2 t.2.2⟩
+          · rw [uIcc_of_ge ht0.le] at hv
+            exact ⟨le_trans t.2.1 hv.1, by linarith [hv.2]⟩
+        have hτv_mem : τ.1 * v ∈ Icc (-1 : ℝ) 1 := by
+          constructor <;> nlinarith [hτ0, hτ1, hv_mem.1, hv_mem.2]
+        have heq_cl : TruthMines.Core.Analysis.ODE.clampUnit (τ.1 * v) =
+            mulτ (TruthMines.Core.Analysis.ODE.clampUnit v) := by
+          apply Subtype.ext
+          change (TruthMines.Core.Analysis.ODE.clampUnit (τ.1 * v)).1 =
+            τ.1 * (TruthMines.Core.Analysis.ODE.clampUnit v).1
+          rw [TruthMines.Core.Analysis.ODE.clampUnit_val_of_mem hτv_mem,
+            TruthMines.Core.Analysis.ODE.clampUnit_val_of_mem hv_mem]
+        exact congrArg (fun z => V (γ z)) heq_cl
+      have hF₁_eq : F₁ t.1 = γ_τ t := by
         have hγ_t : (T_op s x γ) (mulτ t) = γ (mulτ t) :=
           congrArg (fun f : 𝒞 => f (mulτ t)) hγ_eq
-        have hγ_eval : (T_op s x γ) (mulτ t) =
-            x + s • ∫ w in (0 : ℝ)..((τ : ℝ) * (t : ℝ)),
-              V (γ (projIcc 0 1 zero_le_one w)) := rfl
-        have hγτ_eval : γ_τ t = γ (mulτ t) := rfl
-        rw [hγτ_eval, ← hγ_t, hγ_eval]
-        dsimp [F₁]
+        change F₁ t.1 = γ (mulτ t)
+        rw [← hγ_t, hΓ_eval]
+        dsimp [F₁, mulτ]
         rw [← intervalIntegral.integral_smul]
       rw [← hF₂_eq, ht_eq, hF₁_eq]
-    have heq := hΓ_uniq (s * (τ : ℝ)) hsτ x γ_τ hfp_τ
+    have heq := hΓ_uniq (s * τ.1) hsτ x γ_τ hfp_τ
     dsimp [flow_small]
-    rw [← heq]
-    change γ (mulτ ⟨1, ⟨zero_le_one, le_rfl⟩⟩) = γ τ
+    rw [ContinuousMap.evalCLM_apply, ← heq]
+    change γ (mulτ tOne) = γ τ
     congr 1
-    exact Subtype.ext (mul_one (τ : ℝ))
+    exact Subtype.ext (mul_one τ.1)
   have hflow_small_deriv : ∀ u : ℝ, |u| < 3 / 4 * δ_step → ∀ x : E,
       HasDerivAt (fun t => flow_small t x) (V (flow_small u x)) u := by
     intro u hu x
-    have hne_case : ∀ w : ℝ, |w| < 3 / 4 * δ_step → w ≠ 0 →
-        HasDerivAt (fun t => flow_small t x) (V (flow_small w x)) w := by
-      intro w hw hw0
-      let s₁ : ℝ := if 0 < w then (w + 3 / 4 * δ_step) / 2 else (w - 3 / 4 * δ_step) / 2
-      have hs₁_ne : s₁ ≠ 0 := by
-        by_cases hpos : 0 < w
-        · have hdef : s₁ = (w + 3 / 4 * δ_step) / 2 := by simp [s₁, hpos]
-          rw [hdef]; linarith
-        · have hneg : w < 0 := lt_of_le_of_ne (not_lt.mp hpos) hw0
-          have hdef : s₁ = (w - 3 / 4 * δ_step) / 2 := by simp [s₁, hpos]
-          rw [hdef]; linarith
-      have hs₁_le : |s₁| ≤ 3 / 4 * δ_step := by
-        rw [abs_lt] at hw
-        by_cases hpos : 0 < w
-        · have hdef : s₁ = (w + 3 / 4 * δ_step) / 2 := by simp [s₁, hpos]
-          rw [hdef, abs_of_pos (by linarith)]; linarith
-        · have hneg : w < 0 := lt_of_le_of_ne (not_lt.mp hpos) hw0
-          have hdef : s₁ = (w - 3 / 4 * δ_step) / 2 := by simp [s₁, hpos]
-          rw [hdef, abs_of_neg (by linarith)]; linarith
-      have hratio_Ioo : w / s₁ ∈ Ioo (0 : ℝ) 1 := by
-        rw [abs_lt] at hw
-        by_cases hpos : 0 < w
-        · have hdef : s₁ = (w + 3 / 4 * δ_step) / 2 := by simp [s₁, hpos]
-          rw [hdef]
-          have hs₁_pos : 0 < (w + 3 / 4 * δ_step) / 2 := by linarith
-          exact ⟨div_pos hpos hs₁_pos, (div_lt_one hs₁_pos).mpr (by linarith)⟩
-        · have hneg : w < 0 := lt_of_le_of_ne (not_lt.mp hpos) hw0
-          have hdef : s₁ = (w - 3 / 4 * δ_step) / 2 := by simp [s₁, hpos]
-          rw [hdef]
-          have hs₁_neg : (w - 3 / 4 * δ_step) / 2 < 0 := by linarith
-          refine ⟨div_pos_of_neg_of_neg hneg hs₁_neg, ?_⟩
-          rw [div_lt_iff_of_neg hs₁_neg]; linarith
+    have hclamp_cont : Continuous TruthMines.Core.Analysis.ODE.clampUnit :=
+      continuous_projIcc (h := by norm_num)
+    have hbranch : ∀ (s₁ : ℝ), s₁ ≠ 0 → |s₁| ≤ 3 / 4 * δ_step →
+        ∀ w : ℝ, w / s₁ ∈ Icc (0 : ℝ) 1 →
+        HasDerivAt
+          (fun t => x + ∫ v in (0 : ℝ)..(t / s₁),
+            s₁ • V (Γ_small s₁ x (TruthMines.Core.Analysis.ODE.clampUnit v)))
+          (V (flow_small w x)) w ∧
+        (∀ t : ℝ, t / s₁ ∈ Icc (0 : ℝ) 1 →
+          flow_small t x = x + ∫ v in (0 : ℝ)..(t / s₁),
+            s₁ • V (Γ_small s₁ x (TruthMines.Core.Analysis.ODE.clampUnit v))) := by
+      intro s₁ hs₁_ne hs₁_le w hw
       let γ₁ := Γ_small s₁ x
-      have hc1 : Continuous (fun v : ℝ => s₁ • V (γ₁ (projIcc 0 1 zero_le_one v))) :=
-        (continuous_const (y := s₁)).smul (hV.continuous.comp (γ₁.continuous.comp continuous_projIcc))
-      let G : ℝ → E := fun t =>
-        x + ∫ v in (0 : ℝ)..(t / s₁), s₁ • V (γ₁ (projIcc 0 1 zero_le_one v))
-      have hev_G : (fun t => flow_small t x) =ᶠ[nhds w] G := by
-        have hopen : IsOpen {t : ℝ | t / s₁ ∈ Ioo (0 : ℝ) 1} :=
-          isOpen_Ioo.preimage (continuous_id.div_const s₁)
-        filter_upwards [hopen.mem_nhds hratio_Ioo] with t ht
-        have ht_eq : t = s₁ * (t / s₁) := by field_simp [hs₁_ne]
-        let τ_t : UnitInterval01 := ⟨t / s₁, ⟨ht.1.le, ht.2.le⟩⟩
-        have hsc := hflow_scale s₁ hs₁_le x τ_t
-        have h1 : s₁ * (τ_t : ℝ) = t := ht_eq.symm
+      have hc1 : Continuous (fun v : ℝ => s₁ • V (γ₁ (TruthMines.Core.Analysis.ODE.clampUnit v))) :=
+        (continuous_const (y := s₁)).smul (hV.continuous.comp (γ₁.continuous.comp hclamp_cont))
+      have heq_on : ∀ t : ℝ, t / s₁ ∈ Icc (0 : ℝ) 1 →
+          flow_small t x = x + ∫ v in (0 : ℝ)..(t / s₁),
+            s₁ • V (γ₁ (TruthMines.Core.Analysis.ODE.clampUnit v)) := by
+        intro t ht
+        let τ_t : TruthMines.Core.Analysis.ODE.UnitTime := ⟨t / s₁, ⟨by linarith [ht.1], ht.2⟩⟩
+        have hsc := hflow_scale s₁ hs₁_le x τ_t ht.1
+        have h1 : s₁ * τ_t.1 = t := by dsimp [τ_t]; field_simp [hs₁_ne]
         rw [h1] at hsc
-        rw [hsc]
-        have hfp1 := congrArg (fun f : 𝒞 => f τ_t) (hΓ_fp s₁ hs₁_le x)
-        have hfp_eval : (T_op s₁ x γ₁) τ_t =
-            x + s₁ • ∫ v in (0 : ℝ)..(t / s₁), V (γ₁ (projIcc 0 1 zero_le_one v)) := rfl
-        rw [← hfp1, hfp_eval]
-        dsimp [G]
-        rw [← intervalIntegral.integral_smul]
-      have hdG : HasDerivAt G (V (flow_small w x)) w := by
-        let F_int : ℝ → E := fun u =>
-          ∫ v in (0 : ℝ)..u, s₁ • V (γ₁ (projIcc 0 1 zero_le_one v))
-        have hint : HasDerivAt F_int
-            (s₁ • V (γ₁ (projIcc 0 1 zero_le_one (w / s₁)))) (w / s₁) :=
-          intervalIntegral.integral_hasDerivAt_right
-            (hc1.intervalIntegrable (μ := volume) 0 (w / s₁))
-            (hc1.stronglyMeasurableAtFilter volume (nhds (w / s₁)))
-            hc1.continuousAt
-        have hf_div : HasDerivAt (fun t : ℝ => t / s₁) (1 / s₁) w := by
-          simpa using (hasDerivAt_id w).div_const s₁
-        have hcomp : HasDerivAt (F_int ∘ fun t : ℝ => t / s₁)
-            ((1 / s₁) • (s₁ • V (γ₁ (projIcc 0 1 zero_le_one (w / s₁))))) w :=
-          hint.scomp w hf_div
-        have hd_add : HasDerivAt G
-            ((1 / s₁) • (s₁ • V (γ₁ (projIcc 0 1 zero_le_one (w / s₁))))) w :=
-          hcomp.const_add x
-        convert hd_add using 1
-        rw [one_div, smul_smul, inv_mul_cancel₀ hs₁_ne, one_smul]
-        let τ_w : UnitInterval01 := ⟨w / s₁, ⟨hratio_Ioo.1.le, hratio_Ioo.2.le⟩⟩
-        have hproj : projIcc 0 1 zero_le_one (w / s₁) = τ_w :=
-          projIcc_of_mem zero_le_one ⟨hratio_Ioo.1.le, hratio_Ioo.2.le⟩
-        rw [hproj]
-        have hsc := hflow_scale s₁ hs₁_le x τ_w
-        have hw_eq : s₁ * (τ_w : ℝ) = w := by dsimp [τ_w]; field_simp [hs₁_ne]
-        rw [hw_eq] at hsc
-        rw [hsc]
-      exact hdG.congr_of_eventuallyEq hev_G
+        rw [hsc, ← congrArg (fun f : 𝒞 => f τ_t) (hΓ_fp s₁ hs₁_le x), hΓ_eval,
+          ← intervalIntegral.integral_smul]
+      refine ⟨?_, heq_on⟩
+      have hint := intervalIntegral.integral_hasDerivAt_right
+        (hc1.intervalIntegrable (μ := volume) 0 (w / s₁))
+        (hc1.stronglyMeasurableAtFilter volume (nhds (w / s₁)))
+        hc1.continuousAt
+      have hcomp := (hint.scomp w ((hasDerivAt_id w).div_const s₁)).const_add x
+      refine hcomp.congr_deriv ?_
+      have hcl : TruthMines.Core.Analysis.ODE.clampUnit (w / s₁) =
+          ⟨w / s₁, ⟨by linarith [hw.1], hw.2⟩⟩ :=
+        Subtype.ext (TruthMines.Core.Analysis.ODE.clampUnit_val_of_mem ⟨by linarith [hw.1], hw.2⟩)
+      have hsc := hflow_scale s₁ hs₁_le x ⟨w / s₁, ⟨by linarith [hw.1], hw.2⟩⟩ hw.1
+      have h1 : s₁ * (w / s₁) = w := by field_simp [hs₁_ne]
+      rw [h1] at hsc
+      rw [hcl, ← hsc, one_div, smul_smul, inv_mul_cancel₀ hs₁_ne, one_smul]
     by_cases hu0 : u = 0
     · subst hu0
-      have hcd_t : ∀ t : ℝ, |t| < 3 / 4 * δ_step →
-          ContDiffAt ℝ (⊤ : ℕ∞) (fun r => flow_small r x) t := by
-        intro t ht
-        have hpair : ContDiffAt ℝ (⊤ : ℕ∞) (fun r : ℝ => (r, x)) t :=
-          contDiffAt_id.prodMk (contDiffAt_const (c := x))
-        exact ContDiffAt.comp (g := fun p : ℝ × E => flow_small p.1 p.2) t
-          (hflow_small_cd t ht x) hpair
-      have hdiff0 : DifferentiableAt ℝ (fun r => flow_small r x) 0 :=
-        (hcd_t 0 (by rw [abs_zero]; exact h34δ_pos)).differentiableAt (by simp)
-      have hderiv_cont : ContinuousAt (deriv fun r => flow_small r x) 0 := by
-        have hcd1 : ContDiffAt ℝ 1 (fun r => flow_small r x) 0 :=
-          (hcd_t 0 (by rw [abs_zero]; exact h34δ_pos)).of_le (by simp)
-        obtain ⟨U_nhds, hU_mem, hU_cd⟩ := hcd1.contDiffOn (m := 1) le_rfl (by simp)
-        obtain ⟨r₀, hr₀_pos, hr₀_sub⟩ := Metric.mem_nhds_iff.mp hU_mem
-        have hopen_ball := Metric.isOpen_ball (x := (0 : ℝ)) (ε := r₀)
-        have hcd_ball : ContDiffOn ℝ 1 (fun r => flow_small r x) (Metric.ball 0 r₀) :=
-          hU_cd.mono hr₀_sub
-        exact (hcd_ball.continuousOn_deriv_of_isOpen hopen_ball le_rfl).continuousAt
-          (Metric.ball_mem_nhds 0 hr₀_pos)
-      have hV_cont : ContinuousAt (fun r => V (flow_small r x)) 0 :=
-        hV.continuous.continuousAt.comp hdiff0.continuousAt
-      have hev_d : (deriv fun r => flow_small r x) =ᶠ[nhdsWithin 0 {(0 : ℝ)}ᶜ]
-          (fun r => V (flow_small r x)) := by
-        have hopen : IsOpen {r : ℝ | |r| < 3 / 4 * δ_step} :=
-          isOpen_lt continuous_id.abs continuous_const
-        have h0_in : (0 : ℝ) ∈ {r : ℝ | |r| < 3 / 4 * δ_step} := by
-          change |(0 : ℝ)| < 3 / 4 * δ_step; rw [abs_zero]; exact h34δ_pos
-        filter_upwards [nhdsWithin_le_nhds (hopen.mem_nhds h0_in),
-          self_mem_nhdsWithin] with r hr hne
-        exact (hne_case r hr hne).deriv
-      have hlim1 : Tendsto (deriv fun r => flow_small r x) (nhdsWithin 0 {(0 : ℝ)}ᶜ)
-          (nhds (deriv (fun r => flow_small r x) 0)) :=
-        hderiv_cont.tendsto.mono_left nhdsWithin_le_nhds
-      have hlim2 : Tendsto (deriv fun r => flow_small r x) (nhdsWithin 0 {(0 : ℝ)}ᶜ)
-          (nhds (V (flow_small 0 x))) :=
-        (hV_cont.tendsto.mono_left nhdsWithin_le_nhds).congr' hev_d.symm
-      have hderiv0 : deriv (fun r => flow_small r x) 0 = V (flow_small 0 x) :=
-        tendsto_nhds_unique hlim1 hlim2
-      rw [← hderiv0]
-      exact hdiff0.hasDerivAt
-    · exact hne_case u hu hu0
+      let r : ℝ := δ_step / 2
+      have hr_pos : 0 < r := by dsimp [r]; positivity
+      have hr_le : r ≤ 3 / 4 * δ_step := by dsimp [r]; linarith
+      obtain ⟨hdR, heqR⟩ := hbranch r hr_pos.ne' (by rwa [abs_of_pos hr_pos]) 0 (by simp)
+      obtain ⟨hdL, heqL⟩ := hbranch (-r) (neg_ne_zero.mpr hr_pos.ne')
+        (by rwa [abs_neg, abs_of_pos hr_pos]) 0 (by simp)
+      have hright : HasDerivWithinAt (fun t => flow_small t x) (V (flow_small 0 x)) (Ici 0) 0 := by
+        refine hdR.hasDerivWithinAt.congr_of_eventuallyEq ?_ (heqR 0 (by simp))
+        have hmem : Ico (0 : ℝ) r ∈ 𝓝[≥] (0 : ℝ) := Ico_mem_nhdsGE hr_pos
+        filter_upwards [hmem] with t ht
+        exact heqR t ⟨div_nonneg ht.1 hr_pos.le, (div_le_one hr_pos).mpr ht.2.le⟩
+      have hleft : HasDerivWithinAt (fun t => flow_small t x) (V (flow_small 0 x)) (Iic 0) 0 := by
+        refine hdL.hasDerivWithinAt.congr_of_eventuallyEq ?_ (heqL 0 (by simp))
+        have hmem : Ioc (-r) (0 : ℝ) ∈ 𝓝[≤] (0 : ℝ) := Ioc_mem_nhdsLE (neg_lt_zero.mpr hr_pos)
+        filter_upwards [hmem] with t ht
+        refine heqL t ⟨div_nonneg_of_nonpos ht.2 (neg_nonpos.mpr hr_pos.le), ?_⟩
+        rw [div_le_iff_of_neg (neg_lt_zero.mpr hr_pos)]
+        linarith [ht.1]
+      have hunion := hleft.union hright
+      rwa [Iic_union_Ici, hasDerivWithinAt_univ] at hunion
+    · rw [abs_lt] at hu
+      let s₁ : ℝ := if 0 < u then (u + 3 / 4 * δ_step) / 2 else (u - 3 / 4 * δ_step) / 2
+      have hs₁_ne : s₁ ≠ 0 := by
+        by_cases hpos : 0 < u
+        · simp only [s₁, hpos, ite_true]; linarith
+        · simp only [s₁, hpos, ite_false]; linarith [lt_of_le_of_ne (not_lt.mp hpos) hu0]
+      have hs₁_le : |s₁| ≤ 3 / 4 * δ_step := by
+        by_cases hpos : 0 < u
+        · simp only [s₁, hpos, ite_true]; rw [abs_of_pos (by linarith)]; linarith
+        · simp only [s₁, hpos, ite_false]; rw [abs_of_neg (by linarith)]; linarith
+      have hratio_Ioo : u / s₁ ∈ Ioo (0 : ℝ) 1 := by
+        by_cases hpos : 0 < u
+        · simp only [s₁, hpos, ite_true]
+          exact ⟨div_pos hpos (by linarith), (div_lt_one (by linarith)).mpr (by linarith)⟩
+        · have hneg : u < 0 := lt_of_le_of_ne (not_lt.mp hpos) hu0
+          simp only [s₁, hpos, ite_false]
+          refine ⟨div_pos_of_neg_of_neg hneg (by linarith), ?_⟩
+          rw [div_lt_iff_of_neg (by linarith)]; linarith
+      obtain ⟨hd, heq⟩ := hbranch s₁ hs₁_ne hs₁_le u ⟨hratio_Ioo.1.le, hratio_Ioo.2.le⟩
+      refine hd.congr_of_eventuallyEq ?_
+      filter_upwards [(isOpen_Ioo.preimage (continuous_id.div_const s₁)).mem_nhds hratio_Ioo]
+        with t ht
+      exact heq t ⟨ht.1.le, ht.2.le⟩
   have hflow_small_add : ∀ s₁ s₂ : ℝ,
       |s₁| < 3 / 4 * δ_step → |s₂| < 3 / 4 * δ_step → |s₁ + s₂| < 3 / 4 * δ_step →
       ∀ x : E, flow_small (s₁ + s₂) x = flow_small s₁ (flow_small s₂ x) := by
@@ -915,28 +514,22 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
     let b_r := min (3 / 4 * δ_step) (3 / 4 * δ_step - s₂)
     have h0_mem : (0 : ℝ) ∈ Ioo a_l b_r := by
       rw [abs_lt] at hs₂
-      dsimp [a_l, b_r]
       exact ⟨max_lt (by linarith) (by linarith), lt_min h34δ_pos (by linarith)⟩
     have hs₁_mem : s₁ ∈ Ioo a_l b_r := by
       rw [abs_lt] at hs₁ hs₁₂
-      dsimp [a_l, b_r]
       exact ⟨max_lt hs₁.1 (by linarith), lt_min hs₁.2 (by linarith)⟩
     have heq := ODE_solution_unique_of_mem_Ioo
       (v := fun _ : ℝ => V) (s := fun _ : ℝ => (univ : Set E)) (K := K_nn)
       (f := fun t => flow_small (t + s₂) x)
       (g := fun t => flow_small t (flow_small s₂ x))
-      (fun _ _ => hV_lip.lipschitzOnWith)
-      h0_mem
+      (fun _ _ => hV_lip.lipschitzOnWith) h0_mem
       (fun t ht => by
-        have ht1 := max_lt_iff.mp ht.1
-        have ht2 := lt_min_iff.mp ht.2
+        have ht1 := max_lt_iff.mp ht.1; have ht2 := lt_min_iff.mp ht.2
         have ht_lt : |t + s₂| < 3 / 4 * δ_step := abs_lt.mpr ⟨by linarith, by linarith⟩
         exact ⟨(hflow_small_deriv (t + s₂) ht_lt x).comp_add_const t s₂, trivial⟩)
       (fun t ht => by
-        have ht1 := max_lt_iff.mp ht.1
-        have ht2 := lt_min_iff.mp ht.2
-        have ht_lt : |t| < 3 / 4 * δ_step := abs_lt.mpr ⟨ht1.1, ht2.1⟩
-        exact ⟨hflow_small_deriv t ht_lt (flow_small s₂ x), trivial⟩)
+        have ht1 := max_lt_iff.mp ht.1; have ht2 := lt_min_iff.mp ht.2
+        exact ⟨hflow_small_deriv t (abs_lt.mpr ⟨ht1.1, ht2.1⟩) (flow_small s₂ x), trivial⟩)
       (by simp [hflow_small_zero])
     exact heq hs₁_mem
   have hiter_small : ∀ (m : ℕ), 1 ≤ m → ∀ s : ℝ, |s| < 3 / 4 * δ_step → ∀ x : E,
@@ -955,38 +548,38 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
             exact lt_of_le_of_lt (div_le_self (abs_nonneg s) (by exact_mod_cast hm)) hs
           have h2 : |(k : ℝ) * (s / (m : ℝ))| < 3 / 4 * δ_step := by
             rw [abs_mul, abs_div, abs_of_nonneg (Nat.cast_nonneg k), abs_of_pos hm_pos,
-                mul_div_left_comm]
+              mul_div_left_comm]
             have hkm : (k : ℝ) / (m : ℝ) ≤ 1 :=
               (div_le_one hm_pos).mpr (by exact_mod_cast (by omega : k ≤ m))
             exact lt_of_le_of_lt (mul_le_of_le_one_right (abs_nonneg s) hkm) hs
           have h3 : |s / (m : ℝ) + (k : ℝ) * (s / (m : ℝ))| < 3 / 4 * δ_step := by
             have hrw : s / (m : ℝ) + (k : ℝ) * (s / (m : ℝ)) =
                 (((k + 1 : ℕ) : ℝ) / (m : ℝ)) * s := by push_cast; ring
-            rw [hrw, abs_mul, abs_of_nonneg (div_nonneg (Nat.cast_nonneg _) hm_pos.le)]
+            rw [hrw, abs_mul, abs_of_nonneg (by positivity)]
             have hkm : ((k + 1 : ℕ) : ℝ) / (m : ℝ) ≤ 1 :=
               (div_le_one hm_pos).mpr (by exact_mod_cast hk)
             exact lt_of_le_of_lt (mul_le_of_le_one_left (abs_nonneg s) hkm) hs
-          rw [← hflow_small_add (s / (m : ℝ)) ((k : ℝ) * (s / (m : ℝ))) h1 h2 h3 x]
+          rw [← hflow_small_add _ _ h1 h2 h3 x]
           congr 1; push_cast; ring
     have hfin := hk_step m le_rfl
     have hm_ne : (m : ℝ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
-    rwa [mul_div_cancel₀ _ hm_ne] at hfin
+    rwa [mul_div_cancel₀ s hm_ne] at hfin
   have hiter_comm : ∀ (m₁ m₂ : ℕ), 1 ≤ m₁ → 1 ≤ m₂ → ∀ s : ℝ,
       |s / (m₁ : ℝ)| < 3 / 4 * δ_step → |s / (m₂ : ℝ)| < 3 / 4 * δ_step → ∀ x : E,
       ((flow_small (s / (m₁ : ℝ)))^[m₁]) x = ((flow_small (s / (m₂ : ℝ)))^[m₂]) x := by
     intro m₁ m₂ hm₁ hm₂ s h1 h2 x
     have hprod_eq : ∀ (a b : ℕ), 1 ≤ a → 1 ≤ b → |s / (a : ℝ)| < 3 / 4 * δ_step →
         ((flow_small (s / ((a * b : ℕ) : ℝ)))^[a * b]) x = ((flow_small (s / (a : ℝ)))^[a]) x := by
-      intro a b ha hb hsa
+      intro a b _ha hb hsa
       have hfun_eq : (flow_small (s / ((a * b : ℕ) : ℝ)))^[b] = flow_small (s / (a : ℝ)) := by
         funext z
-        have hrw : s / ((a * b : ℕ) : ℝ) = (s / (a : ℝ)) / (b : ℝ) := by
-          push_cast; rw [div_div]
+        have hrw : s / ((a * b : ℕ) : ℝ) = (s / (a : ℝ)) / (b : ℝ) := by push_cast; rw [div_div]
         rw [hrw]
         exact hiter_small b hb (s / (a : ℝ)) hsa z
       calc ((flow_small (s / ((a * b : ℕ) : ℝ)))^[a * b]) x
           = ((flow_small (s / ((a * b : ℕ) : ℝ)))^[b * a]) x := by
-              exact congrFun (congrArg (fun k => (flow_small (s / ((a * b : ℕ) : ℝ)))^[k]) (mul_comm a b)) x
+              exact congrFun (congrArg (fun k => (flow_small (s / ((a * b : ℕ) : ℝ)))^[k])
+                (mul_comm a b)) x
         _ = (((flow_small (s / ((a * b : ℕ) : ℝ)))^[b])^[a]) x := by rw [Function.iterate_mul]
         _ = ((flow_small (s / (a : ℝ)))^[a]) x := by rw [hfun_eq]
     rw [← hprod_eq m₁ m₂ hm₁ hm₂ h1, mul_comm m₁ m₂, hprod_eq m₂ m₁ hm₂ hm₁ h2]
@@ -996,49 +589,15 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
     intro s
     have hpos : (0 : ℝ) < (stepCount s : ℝ) := by exact_mod_cast (Nat.succ_pos _)
     have hgt : |s| / (δ_step / 2) < (stepCount s : ℝ) := by
-      dsimp [stepCount]; push_cast
-      exact Nat.lt_floor_add_one _
+      dsimp [stepCount]; push_cast; exact Nat.lt_floor_add_one _
     have hdiv : |s| / (stepCount s : ℝ) ≤ δ_step / 2 := by
       rw [div_le_iff₀ hpos]
-      have h1 := (div_lt_iff₀ (by positivity : 0 < δ_step / 2)).mp hgt
-      linarith
-    rw [abs_div, abs_of_pos hpos]
-    linarith
+      linarith [(div_lt_iff₀ (by positivity : 0 < δ_step / 2)).mp hgt]
+    rw [abs_div, abs_of_pos hpos]; linarith
   let flow : ℝ → E → E := fun s x => ((flow_small (s / (stepCount s : ℝ)))^[stepCount s]) x
   have hflow_eq_fixed : ∀ (m : ℕ), 1 ≤ m → ∀ s : ℝ, |s / (m : ℝ)| < 3 / 4 * δ_step → ∀ x : E,
       flow s x = ((flow_small (s / (m : ℝ)))^[m]) x :=
     fun m hm s hs x => hiter_comm (stepCount s) m (hstep_ge1 s) hm s (hstep_lt s) hs x
-  have hflow_cd : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × E => flow p.1 p.2) := by
-    rw [contDiff_iff_contDiffAt]
-    rintro ⟨s₀, x₀⟩
-    let m : ℕ := stepCount s₀
-    have hm1 : 1 ≤ m := hstep_ge1 s₀
-    have hs₀_lt : |s₀ / (m : ℝ)| < 3 / 4 * δ_step := hstep_lt s₀
-    let U_m : Set (ℝ × E) := {p : ℝ × E | |p.1 / (m : ℝ)| < 3 / 4 * δ_step}
-    have hU_open : IsOpen U_m :=
-      isOpen_lt ((continuous_fst.div_const (m : ℝ)).abs) continuous_const
-    have hiter_cd : ∀ k : ℕ, ContDiffOn ℝ (⊤ : ℕ∞)
-        (fun p : ℝ × E => ((flow_small (p.1 / (m : ℝ)))^[k]) p.2) U_m := by
-      intro k
-      induction k with
-      | zero => exact contDiffOn_snd
-      | succ k ih =>
-          have hpair : ContDiffOn ℝ (⊤ : ℕ∞)
-              (fun p : ℝ × E => (p.1 / (m : ℝ), ((flow_small (p.1 / (m : ℝ)))^[k]) p.2)) U_m :=
-            (contDiffOn_fst.div_const (m : ℝ)).prodMk ih
-          intro p hp
-          rw [show (fun q : ℝ × E => ((flow_small (q.1 / (m : ℝ)))^[k + 1]) q.2) =
-              (fun r : ℝ × E => flow_small r.1 r.2) ∘
-                (fun q : ℝ × E => (q.1 / (m : ℝ), ((flow_small (q.1 / (m : ℝ)))^[k]) q.2)) by
-              ext q; simp [Function.iterate_succ_apply']]
-          exact (ContDiffAt.comp (g := fun r : ℝ × E => flow_small r.1 r.2) p
-            (hflow_small_cd (p.1 / (m : ℝ)) hp _)
-            (hpair.contDiffAt (hU_open.mem_nhds hp))).contDiffWithinAt
-    have hev : (fun p : ℝ × E => flow p.1 p.2) =ᶠ[nhds (s₀, x₀)]
-        (fun p : ℝ × E => ((flow_small (p.1 / (m : ℝ)))^[m]) p.2) := by
-      filter_upwards [hU_open.mem_nhds hs₀_lt] with p hp
-      exact hflow_eq_fixed m hm1 p.1 hp p.2
-    exact ((hiter_cd m).contDiffAt (hU_open.mem_nhds hs₀_lt)).congr_of_eventuallyEq hev
   have hflow_zero : ∀ x : E, flow 0 x = x := by
     intro x
     rw [hflow_eq_fixed 1 le_rfl 0 (by rw [zero_div, abs_zero]; exact h34δ_pos) x]
@@ -1050,36 +609,26 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
     have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
     have hs_div : |s / (m : ℝ)| < δ_step / 2 := by
       have hgt : |s| / (δ_step / 4) < (m : ℝ) := by
-        dsimp [m]; push_cast
-        linarith [Nat.lt_floor_add_one (|s| / (δ_step / 4))]
+        dsimp [m]; push_cast; linarith [Nat.lt_floor_add_one (|s| / (δ_step / 4))]
       have h1 : |s| / (m : ℝ) < δ_step / 4 := by
         rw [div_lt_iff₀ hm_pos]
-        have h2 := (div_lt_iff₀ (by positivity : 0 < δ_step / 4)).mp hgt
-        linarith
-      rw [abs_div, abs_of_pos hm_pos]
-      linarith
-    have hev_shift : (fun t => flow t x) =ᶠ[nhds s]
-        (fun t => flow_small (t - s) (flow s x)) := by
+        linarith [(div_lt_iff₀ (by positivity : 0 < δ_step / 4)).mp hgt]
+      rw [abs_div, abs_of_pos hm_pos]; linarith
+    have hev_shift : (fun t => flow t x) =ᶠ[nhds s] (fun t => flow_small (t - s) (flow s x)) := by
       have hopen : IsOpen {t : ℝ | |t - s| < δ_step / 4} :=
         isOpen_lt ((continuous_id.sub continuous_const).abs) continuous_const
       have hs_in : s ∈ {t : ℝ | |t - s| < δ_step / 4} := by
         change |s - s| < δ_step / 4; rw [sub_self, abs_zero]; positivity
       filter_upwards [hopen.mem_nhds hs_in] with t ht
       have ht_lt : |t - s| < δ_step / 4 := ht
-      let u := s / (m : ℝ)
-      let d := (t - s) / (m : ℝ)
+      let u := s / (m : ℝ); let d := (t - s) / (m : ℝ)
       have hu_lt : |u| < 3 / 4 * δ_step := by dsimp [u]; linarith
-      have hd_lt : |d| < 3 / 4 * δ_step := by
+      have hd_q : |d| ≤ δ_step / 4 := by
         dsimp [d]; rw [abs_div, abs_of_pos hm_pos]
-        have h1 : |t - s| / (m : ℝ) ≤ |t - s| := div_le_self (abs_nonneg _) (by exact_mod_cast hm1)
-        linarith
+        exact le_trans (div_le_self (abs_nonneg _) (by exact_mod_cast hm1)) ht_lt.le
+      have hd_lt : |d| < 3 / 4 * δ_step := by linarith
       have hud_lt : |u + d| < 3 / 4 * δ_step := by
-        have h1 := abs_add_le u d
-        have hd_q : |d| ≤ δ_step / 4 := by
-          dsimp [d]; rw [abs_div, abs_of_pos hm_pos]
-          exact le_trans (div_le_self (abs_nonneg _) (by exact_mod_cast hm1)) ht_lt.le
-        dsimp [u] at h1 ⊢
-        linarith
+        have h1 := abs_add_le u d; dsimp [u] at h1 ⊢; linarith
       have hts_eq : t / (m : ℝ) = u + d := by dsimp [u, d]; ring
       rw [hflow_eq_fixed m hm1 t (by rw [hts_eq]; exact hud_lt) x,
           hflow_eq_fixed m hm1 s hu_lt x, hts_eq]
@@ -1089,35 +638,56 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
             ← hflow_small_add u d hu_lt hd_lt hud_lt z, add_comm]
       have hcomm_d : ∀ j : ℕ, ∀ w : E,
           flow_small u (((flow_small d)^[j]) w) = ((flow_small d)^[j]) (flow_small u w) := by
-        intro j
-        induction j with
+        intro j; induction j with
         | zero => intro w; simp
-        | succ j ihj =>
-            intro w
-            simp only [Function.iterate_succ_apply']
-            rw [← hcomm, ihj]
+        | succ j ihj => intro w; simp only [Function.iterate_succ_apply']; rw [← hcomm, ihj]
       have hpow_prod : ∀ k : ℕ,
           ((flow_small (u + d))^[k]) x = ((flow_small d)^[k]) (((flow_small u)^[k]) x) := by
-        intro k
-        induction k with
+        intro k; induction k with
         | zero => simp
         | succ k ih =>
-            simp only [Function.iterate_succ_apply']
-            rw [ih]
+            simp only [Function.iterate_succ_apply']; rw [ih]
             have hstep1 : flow_small (u + d) (((flow_small d)^[k]) (((flow_small u)^[k]) x)) =
                 flow_small d (flow_small u (((flow_small d)^[k]) (((flow_small u)^[k]) x))) := by
               rw [add_comm u d, hflow_small_add d u hd_lt hu_lt (by rwa [add_comm])]
             rw [hstep1, hcomm_d k]
       rw [hpow_prod m]
-      have hts_lt : |t - s| < 3 / 4 * δ_step := by linarith
-      dsimp [d, u]
-      rw [hiter_small m hm1 (t - s) hts_lt]
+      exact hiter_small m hm1 (t - s) (by linarith) _
     have hd_sub : HasDerivAt (fun t => flow_small (t - s) (flow s x))
         (V (flow_small (s - s) (flow s x))) s := by
       simpa using (hflow_small_deriv (s - s)
         (by rw [sub_self, abs_zero]; exact h34δ_pos) (flow s x)).comp_sub_const s s
     rw [sub_self, hflow_small_zero] at hd_sub
     exact hd_sub.congr_of_eventuallyEq hev_shift
+  have hflow_cd : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × E => flow p.1 p.2) := by
+    rw [contDiff_iff_contDiffAt]
+    rintro ⟨s₀, x₀⟩
+    let R : ℝ := |s₀| + 1
+    have hRpos : 0 < R := by positivity
+    have hsm := TruthMines.Core.Analysis.ODE.contDiffOn_flow_of_hasDerivAt
+      (E := E) (P := ℝ) (n := (∞ : ℕ∞ω))
+      (v := fun q : ℝ × E × ℝ => V q.2.1) (U := univ)
+      (a := -R) (b := R) (W_x := univ) (W_p := univ)
+      (Φ := fun t t₀' x _ => flow (t - t₀') x)
+      (by simp) le_rfl isOpen_univ
+      (hV.comp (contDiff_fst.comp contDiff_snd)).contDiffOn
+      isOpen_univ isOpen_univ
+      (fun _ _ _ _ => trivial)
+      (fun _ _ _ => by simp [hflow_zero])
+      (fun _ _ _ _ => (hflow_deriv _ _).comp_sub_const _ _)
+    have hopen : IsOpen (Ioo (-R) R ×ˢ Ioo (-R) R ×ˢ (univ : Set E) ×ˢ (univ : Set ℝ)) :=
+      isOpen_Ioo.prod (isOpen_Ioo.prod (isOpen_univ.prod isOpen_univ))
+    have hmem : (s₀, (0 : ℝ), x₀, (0 : ℝ)) ∈
+        Ioo (-R) R ×ˢ Ioo (-R) R ×ˢ (univ : Set E) ×ˢ (univ : Set ℝ) :=
+      ⟨⟨by linarith [neg_abs_le s₀], by linarith [le_abs_self s₀]⟩,
+       ⟨by linarith, hRpos⟩, trivial, trivial⟩
+    have hcomp := (hsm.contDiffAt (hopen.mem_nhds hmem)).comp (s₀, x₀)
+      (contDiffAt_fst.prodMk (contDiffAt_const.prodMk (contDiffAt_snd.prodMk contDiffAt_const)))
+    have hfun : (fun q : ℝ × ℝ × E × ℝ => flow (q.1 - q.2.1) q.2.2.1) ∘
+        (fun p : ℝ × E => (p.1, (0 : ℝ), p.2, (0 : ℝ))) = (fun p : ℝ × E => flow p.1 p.2) := by
+      funext p; simp
+    rw [hfun] at hcomp
+    exact hcomp
   have hflow_group : ∀ s₁ s₂ : ℝ, ∀ x : E, flow (s₁ + s₂) x = flow s₁ (flow s₂ x) := by
     intro s₁ s₂ x
     have heq := ODE_solution_unique_univ

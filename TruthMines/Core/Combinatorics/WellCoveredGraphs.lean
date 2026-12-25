@@ -12,8 +12,8 @@ public import Mathlib.Order.Minimal
 # Shared Theory of Well-Covered Graphs, Isolatable Vertices, and Graph Distance Powers
 
 Foundational graph-theoretic definitions and certificate lemmas shared across
-`TruthMines.WellCoveredCartesianSquares`, `TruthMines.WellCoveredPrisms`, and
-`TruthMines.WellCoveredProductPowers`:
+`TruthMines.Results.WellCoveredCartesianSquares`, `TruthMines.Results.WellCoveredPrisms`, and
+`TruthMines.Results.WellCoveredProductPowers`:
 
 * **Induced-region and global well-coveredness** (`MaxIndepIn`, `WellCoveredIn`,
   `exists_maxIndepIn`, `maxIndepIn_univ_iff`, `IsWellCovered`, `wellCoveredIn_univ_iff`,

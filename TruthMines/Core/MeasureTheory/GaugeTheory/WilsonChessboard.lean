@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonExpectationReal
 public import TruthMines.Core.MeasureTheory.GaugeTheory.OSReflectionPositivity
 public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionPositivity
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSlabGeometry
@@ -499,11 +500,6 @@ theorem abs_chessboard_zmod_two_mul_pow_le {α : Type*} {M : ℕ} [NeZero M]
 
 /-! ## Section 2: Site-Hyperplane Temporal-Slab Chessboard Inequality on `Lattice4DWilson` -/
 
-private theorem wilsonExpectationC_ofReal {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (H : GaugeConfig N L → ℝ) :
-    wilsonExpectationC N L β (fun U => (H U : ℂ)) = (wilsonExpectation N L β H : ℂ) := by
-  rw [← integral_wilsonMeasure_complex, integral_complex_ofReal, integral_wilsonMeasure]
-
 /-- Links belonging to temporal slab `0` (`[0, 1]` along Euclidean time axis `0`):
 temporal links `(x, 0)` starting at `(x 0).val = 0`, and spatial links `(x, μ)` (`μ ≠ 0`) on time
 slices `(x 0).val = 0` or `(x 0).val = 1`. -/
@@ -631,7 +627,7 @@ theorem wilson_siteBlockSlab_chessboard (N : ℕ) (L : Fin 4 → ℕ) [∀ i, Ne
     have hC_eq : wilsonExpectationC N L β (fun U => star (F (siteReflectConfig U)) * F U) =
         (Z (reflectPosWord conjS u) : ℂ) := by
       dsimp only [Z, F]
-      rw [hPos_prod u, ← wilsonExpectationC_ofReal]
+      rw [hPos_prod u, ← wilsonExpectationC_ofReal_eq]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     rw [hC_eq, Complex.ofReal_re] at hposC
@@ -654,13 +650,13 @@ theorem wilson_siteBlockSlab_chessboard (N : ℕ) (L : Fin 4 → ℕ) [∀ i, Ne
       have hpt : (fun U => ∏ t : ZMod (2 * M), (u t).1 (timeShiftConfig (ecfg t) U)) =
           fun U => posProd (fun s => conjS (u (-s - 1))) (siteReflectConfig U) * posProd u U :=
         funext (hfactor u)
-      rw [hpt, ← wilsonExpectationC_ofReal]
+      rw [hpt, ← wilsonExpectationC_ofReal_eq]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     have hGG : wilsonExpectationC N L β (fun U => star (G () (siteReflectConfig U)) * G () U) =
         (Z (reflectPosWord conjS u) : ℂ) := by
       dsimp only [Z, G]
-      rw [hPos_prod u, ← wilsonExpectationC_ofReal]
+      rw [hPos_prod u, ← wilsonExpectationC_ofReal_eq]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     have hFF : wilsonExpectationC N L β (fun U => star (F () (siteReflectConfig U)) * F () U) =
@@ -683,7 +679,7 @@ theorem wilson_siteBlockSlab_chessboard (N : ℕ) (L : Fin 4 → ℕ) [∀ i, Ne
           simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hs
           simp [reflectNegWord, hs, uNeg]
         rw [hL, hR]
-      rw [hEq_prod, ← wilsonExpectationC_ofReal]
+      rw [hEq_prod, ← wilsonExpectationC_ofReal_eq]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     rw [hFG, hFF, hGG, Complex.norm_real, Real.norm_eq_abs, sq_abs,
@@ -826,7 +822,7 @@ private theorem wilsonExpectation_linkReflect_symm_real {N : ℕ}
   rw [hcoe U, linkReflectConfig_involutive, hbw U]
   ring
 
-private theorem wilsonExpectation_linkReflect_cauchy_schwarz_real {N : ℕ}
+theorem wilsonExpectation_linkReflect_cauchy_schwarz_real {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β)
     {F G : GaugeConfig N L → ℝ} (hF_cont : Continuous F) (hG_cont : Continuous G)
@@ -853,7 +849,7 @@ private theorem wilsonExpectation_linkReflect_cauchy_schwarz_real {N : ℕ}
     have heq : wilsonExpectationC N L β
         (fun U => star (((H (linkReflectConfig U) : ℝ) : ℂ)) * ((H U : ℝ) : ℂ)) =
         (wilsonExpectation N L β (fun U => H (linkReflectConfig U) * H U) : ℂ) := by
-      rw [← wilsonExpectationC_ofReal]
+      rw [← wilsonExpectationC_ofReal_eq]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     rw [heq, Complex.ofReal_re] at hc
@@ -1107,7 +1103,7 @@ theorem abs_wilsonExpectation_spatialSliceChessboard_pow_le
         (fun U => star (((posProd u (linkReflectConfig U) : ℝ) : ℂ)) *
           ((posProd u U : ℝ) : ℂ)) =
         (wilsonExpectation N L β (fun U => posProd u (linkReflectConfig U) * posProd u U) : ℂ) := by
-      rw [← wilsonExpectationC_ofReal]
+      rw [← wilsonExpectationC_ofReal_eq]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     rw [heq, Complex.ofReal_re] at hc

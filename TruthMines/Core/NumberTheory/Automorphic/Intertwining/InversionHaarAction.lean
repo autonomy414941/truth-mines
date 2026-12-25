@@ -50,22 +50,12 @@ private theorem root_moved_to_integral (x : Fv) :
     let D : Gv := Gn.diag a
     have hD : D⁻¹ * (N (Multiplicative.ofAdd x)).val * D =
         GeneralLinearGroup.transvection i j h.lt.ne (1 : Fv) := by
-      apply Units.ext
-      change (Matrix.diagonal (fun k => (↑((a k)⁻¹) : Fv)) * Matrix.transvection i j x) *
-        Matrix.diagonal (fun k => (a k : Fv)) = Matrix.transvection i j 1
-      ext k l
-      rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-      by_cases hk : k = l
-      · subst l
-        have hn : ¬ (i = k ∧ j = k) := fun he => h.lt.ne (he.1.trans he.2.symm)
-        simp [Matrix.transvection,hn]
-      · by_cases he : i = k ∧ j = l
-        · rcases he with ⟨he₁,he₂⟩
-          subst k
-          subst l
-          simp [Matrix.transvection,Matrix.one_apply_ne h.lt.ne,
-            a,h.lt.ne',hx]
-        · simp [Matrix.transvection,Matrix.one_apply_ne hk,he]
+      change (Gn.diag a)⁻¹ * GeneralLinearGroup.transvection i j h.lt.ne x * Gn.diag a = _
+      rw [diagonal_inv_conj_transvection]
+      have hc : (a j / a i).val * x = 1 := by
+        rw [show a i = Units.mk0 x hx by simp [a], show a j = 1 by simp [a,h.lt.ne'], one_div]
+        exact inv_mul_cancel₀ hx
+      rw [hc]
     exact ⟨D,hD ▸ transvection_mem_integralSubgroup (Place.fin v).subring h.lt.ne
       (Place.fin v).subring.one_mem⟩
 

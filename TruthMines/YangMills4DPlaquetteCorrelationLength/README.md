@@ -1,5 +1,8 @@
 # Weak-Coupling Axial Real-Trace Plaquette Decay-Rate Vanishing and Extended-Real Correlation-Length Divergence in Periodic 4D `SU(N)` Lattice Gauge Theory
 
+For the separate finite-volume free-energy theorem on the same Wilson model,
+see [Uniform weak-coupling pressure](Pressure.md).
+
 **Scope.** This package formalizes a periodic, real-trace, coordinate-axis weak-coupling theorem for
 elementary-plaquette connected correlations in four-dimensional compact `SU(N)` (`N ≥ 2`) Wilson
 lattice gauge theory, providing partial progress on

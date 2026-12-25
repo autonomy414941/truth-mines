@@ -30,7 +30,7 @@ periodic tori `∏_{ν=0}^3 (ℤ / L_ν ℤ)` (`L_ν ≥ 8 * ⌊β ^ (1 / 24)⌋
    the forest-gauged integral over `(∀ α, BoxNonTreeLink m_α → SU(N)) × CrossCfg`.
 3. **Cross-Tile Partition Ratio & Multi-Tile Relative-Entropy Subadditivity**
    (`torusPartRatio_le`, `exists_goodTile_marginal_kl_le`):
-   Combines `boxTile_partition_and_badTail_bounds` on each tile with small-ball integration on
+   Combines `boxTile_partition_gaussian_bounds` on each tile with small-ball integration on
    cross-tile links to bound `(∏_α Z_{m_α}) / Z_{N, L}(β) ≤ exp((288 D + 1030) n³ (log β) K_tiles)`,
    and applies product-measure relative-entropy subadditivity to select a tile `α_*` whose exact
    torus marginal density `r_{α_*}` satisfies
@@ -1413,6 +1413,71 @@ theorem integral_tileProdProbMeasure (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) (β
           ∂(tileNonTreeHaar N L n)) / Z_prod :=
           integral_div Z_prod _
 
+private theorem partitionFunction_forest_eq {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) (β : ℝ) :
+    partitionFunction N L β =
+      ∫ V, (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
+        (∫ V_cross, Real.exp (-crossAction β hn hL V V_cross) ∂(crossTileHaar N hn hL))
+        ∂(tileNonTreeHaar N L n) := by
+  unfold partitionFunction
+  rw [integral_configHaar_of_gaugeInvariant hn hL (continuous_boltzmannWeight β)
+    (fun g U => by unfold boltzmannWeight; rw [wilsonAction_gaugeTransform])]
+  refine integral_congr_ae (Eventually.of_forall fun V => ?_)
+  have hpt : ∀ V_cross : CrossCfg N hn hL,
+      boltzmannWeight β (assembleConfig hn hL 1 V V_cross) =
+        (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
+          Real.exp (-crossAction β hn hL V V_cross) := by
+    intro V_cross
+    unfold boltzmannWeight
+    rw [wilsonAction_assembleConfig_one β hn hL V V_cross, neg_add, Real.exp_add,
+      ← Real.exp_sum, ← Finset.sum_neg_distrib]
+  simp_rw [hpt]
+  exact integral_const_mul _ _
+
+private theorem crossTileBoltzmann_integral_le_one {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    (hN : 1 ≤ N) {β : ℝ} (hβ : 0 ≤ β) (V : TileNonTreeCfg N L n) :
+    (∫ W, Real.exp (-crossAction β hn hL V W) ∂(crossTileHaar N hn hL)) ≤ 1 := by
+  have hcont : Continuous (fun W => Real.exp (-crossAction β hn hL V W)) :=
+    Real.continuous_exp.comp
+      (((continuous_crossAction β hn hL).comp (continuous_const.prodMk continuous_id)).neg)
+  calc
+    _ ≤ ∫ _W, (1 : ℝ) ∂(crossTileHaar N hn hL) :=
+      integral_mono (hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+        (integrable_const 1) fun W =>
+          Real.exp_le_one_iff.mpr (neg_nonpos.mpr (crossAction_nonneg hN hβ hn hL V W))
+    _ = 1 := by simp [Measure.real, measure_univ]
+
+/-- Removing the nonnegative boundary interaction gives a volume-uniform
+upper bound by the product of full, forest-gauge Wilson tile partitions. -/
+theorem partitionFunction_le_tileProduct {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    (hN : 1 ≤ N) {β : ℝ} (hβ : 0 ≤ β) :
+    partitionFunction N L β ≤ ∏ α : TileIdx L n, boxTilePartFn N (tileSide L n α) β := by
+  let f (α : TileIdx L n) (v : BoxNonTreeLink (tileSide L n α) → SUN N) :=
+    Real.exp (-boxTileAction β (tileSide L n α) v)
+  let F (V : TileNonTreeCfg N L n) := ∏ α : TileIdx L n, f α (V α)
+  let G (V : TileNonTreeCfg N L n) :=
+    ∫ W, Real.exp (-crossAction β hn hL V W) ∂(crossTileHaar N hn hL)
+  have hf (α : TileIdx L n) : Continuous (f α) :=
+    Real.continuous_exp.comp (continuous_boxTileAction β (tileSide L n α)).neg
+  have hP : (∫ V, F V ∂(tileNonTreeHaar N L n)) =
+      ∏ α : TileIdx L n, boxTilePartFn N (tileSide L n α) β := by
+    unfold F tileNonTreeHaar
+    exact integral_finset_prod_pi _ f (fun α => (hf α).measurable) Finset.univ
+  have hFi : Integrable F (tileNonTreeHaar N L n) :=
+    (continuous_finsetProd Finset.univ fun α _ =>
+      (hf α).comp (continuous_apply α)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hF₀ (V : TileNonTreeCfg N L n) : 0 ≤ F V :=
+    Finset.prod_nonneg fun _ _ => (Real.exp_pos _).le
+  rw [partitionFunction_forest_eq hn hL, ← hP]
+  change (∫ V, F V * G V ∂(tileNonTreeHaar N L n)) ≤ _
+  exact integral_mono_of_nonneg
+    (Eventually.of_forall fun V => mul_nonneg (hF₀ V) (integral_nonneg fun _ => (Real.exp_pos _).le))
+    hFi (Eventually.of_forall fun V =>
+      (mul_le_mul_of_nonneg_left (crossTileBoltzmann_integral_le_one hn hL hN hβ V) (hF₀ V)).trans_eq
+        (mul_one _))
+
 /-- **Torus-to-Product-Tile Partition Function Ratio Upper Bound**:
 `(∏_α boxTilePartFn N (tileSide L n α) β) / partitionFunction N L β ≤
   Real.exp ((288 * D + 1030) * n³ * (log β) * card(TileIdx L n))`. -/
@@ -1438,25 +1503,7 @@ theorem torusPartRatio_le {N : ℕ} (hN : 2 ≤ N)
   have hlog_gt1 : 1 < Real.log β := (Real.log_exp 1) ▸ Real.log_lt_log (Real.exp_pos 1) hβ_e
   have hlog_nn : 0 ≤ Real.log β := le_of_lt (lt_trans zero_lt_one hlog_gt1)
   have hD_nn : 0 ≤ D := Nat.cast_nonneg _
-  -- Step 1: Forest-gauged representation of partitionFunction N L β
-  have hZ_eq : partitionFunction N L β =
-      ∫ V, (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
-        (∫ V_cross, Real.exp (-crossAction β hn1 hL V V_cross) ∂(crossTileHaar N hn1 hL))
-        ∂(tileNonTreeHaar N L n) := by
-    unfold partitionFunction
-    rw [integral_configHaar_of_gaugeInvariant hn1 hL (continuous_boltzmannWeight β)
-      (fun g U => by unfold boltzmannWeight; rw [wilsonAction_gaugeTransform])]
-    refine integral_congr_ae (Eventually.of_forall fun V => ?_)
-    have hpt : ∀ V_cross : CrossCfg N hn1 hL,
-        boltzmannWeight β (assembleConfig hn1 hL 1 V V_cross) =
-          (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
-            Real.exp (-crossAction β hn1 hL V V_cross) := by
-      intro V_cross
-      unfold boltzmannWeight
-      rw [wilsonAction_assembleConfig_one β hn1 hL V V_cross, neg_add, Real.exp_add,
-        ← Real.exp_sum, ← Finset.sum_neg_distrib]
-    simp_rw [hpt]
-    exact integral_const_mul _ _
+  have hZ_eq := partitionFunction_forest_eq (N := N) hn1 hL β
   -- Step 2: Lower bound inner cross-tile integral for V ∈ S_surf
   let S_surf : Set (TileNonTreeCfg N L n) :=
     Set.univ.pi fun α => boxSurfSet N (tileSide L n α) β
@@ -1759,22 +1806,8 @@ theorem exists_goodTile_marginal_kl_le {N : ℕ} (hN : 2 ≤ N)
   have hR_nn : ∀ V, 0 ≤ R V := fun V => le_of_lt (hR_pos V)
   have hR_le_M : ∀ V, R V ≤ M_part := by
     intro V
-    dsimp only [R]
-    have hcont_c : Continuous (fun V_cross => Real.exp (-crossAction β hn1 hL V V_cross)) :=
-      Real.continuous_exp.comp
-        (((continuous_crossAction β hn1 hL).comp (continuous_const.prodMk continuous_id)).neg)
-    have hint_le1 : (∫ V_cross, Real.exp (-crossAction β hn1 hL V V_cross)
-        ∂(crossTileHaar N hn1 hL)) ≤ 1 := by
-      calc
-        (∫ V_cross, Real.exp (-crossAction β hn1 hL V V_cross) ∂(crossTileHaar N hn1 hL))
-            ≤ ∫ _V_cross, (1 : ℝ) ∂(crossTileHaar N hn1 hL) := by
-              refine integral_mono
-                (hcont_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-                (integrable_const 1) fun V_cross => Real.exp_le_one_iff.mpr ?_
-              have hca := crossAction_nonneg hN1 (le_of_lt hβ_pos) hn1 hL V V_cross
-              linarith only [hca]
-        _ = 1 := by simp [Measure.real, measure_univ]
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left hint_le1 (le_of_lt hMpart_pos)
+    simpa only [R, mul_one] using mul_le_mul_of_nonneg_left
+      (crossTileBoltzmann_integral_le_one hn1 hL hN1 hβ_pos.le V) hMpart_pos.le
   -- Master expectation bridge for gauge-invariant observables independent of V_cross
   have hexp_R : ∀ (Ψ : GaugeConfig N L → ℝ) (F : TileNonTreeCfg N L n → ℝ),
       Continuous Ψ → Continuous F →
@@ -2920,11 +2953,11 @@ theorem exists_wilsonTileCoupling {N : ℕ} (hN : 2 ≤ N) :
     intro α
     have hm_α := tileSide_pos hn1 hL α
     have hm_le_α := tileSide_le_two_mul hn1 hL α
-    obtain ⟨C_tile, hCtile_pos, h_bridge⟩ :=
-      exists_tileHaar_gaussianBridge hN (boxOrthonormalToNonTreeEquiv hm_α)
+    obtain ⟨hCtile_pos, h_bridge⟩ :=
+      tileHaar_gaussianBridge_exact hN (boxOrthonormalToNonTreeEquiv hm_α)
         (Real.sqrt_pos.mpr (div_pos hNr_pos hβ_pos)) hc_haar hV_open hj_cont hj_nn h_one_chart
-    obtain ⟨hsurf_pos, hpart_le, _, _⟩ :=
-      boxTile_partition_and_badTail_bounds hN hm_α hm_le_α hn4 hβ_e hr_pos hr_le1 hδ_pos
+    obtain ⟨hsurf_pos, hpart_le, _, _, _⟩ :=
+      boxTile_partition_gaussian_bounds hN hm_α hm_le_α hn4 hβ_e hr_pos hr_le1 hδ_pos
         hCjac_pos hCtile_pos hV_open (Φ_inv := Φ_inv) hball_V hexp_inv hV_inv hj_bounds
         h_bridge h_tiny h_c4 h_c5 h_c6a h_c6b h_c7
     exact ⟨hsurf_pos, hpart_le⟩
@@ -2935,8 +2968,8 @@ theorem exists_wilsonTileCoupling {N : ℕ} (hN : 2 ≤ N) :
   let m := tileSide L n α_star
   have hm_pos : ∀ ν, 1 ≤ m ν := tileSide_pos hn1 hL α_star
   have hm_le : ∀ ν, m ν ≤ 2 * n := tileSide_le_two_mul hn1 hL α_star
-  obtain ⟨C_tile_s, hCtiles_pos, h_bridge_s⟩ :=
-    exists_tileHaar_gaussianBridge hN (boxOrthonormalToNonTreeEquiv hm_pos)
+  obtain ⟨hCtiles_pos, h_bridge_s⟩ :=
+    tileHaar_gaussianBridge_exact hN (boxOrthonormalToNonTreeEquiv hm_pos)
       (Real.sqrt_pos.mpr (div_pos hNr_pos hβ_pos)) hc_haar hV_open hj_cont hj_nn h_one_chart
   obtain ⟨Ω, instM, P, instP, π_V, π_Z, hπV_meas, _hπZ_meas, hπZ_mp, hπV_marg, hL2_sum⟩ :=
     exists_boxTile_l2Coupling_of_kl_le hN hm_pos hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos

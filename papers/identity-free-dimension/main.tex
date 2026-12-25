@@ -1,0 +1,857 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{needspace}
+\PassOptionsToPackage{hyphens,obeyspaces}{url}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Minimal Dimensions of Non-Associative Algebras Without Low-Degree Identities},
+  pdfauthor={},
+  pdfsubject={math.RA, cs.CC, math.CO; MSC 17A01, 17A50, 16R10, 68Q25, 68V20}
+]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Falg}{\mathcal{F}}
+\newcommand{\Mag}{\mathcal{M}}
+\newcommand{\leaves}{\operatorname{leaves}}
+\newcommand{\niop}{\operatorname{ni}}
+\newcommand{\wc}{\operatorname{wc}}
+\newcommand{\scnt}{\operatorname{sc}}
+\newcommand{\cntGE}{\operatorname{cnt}_{\ge}}
+\newcommand{\ann}{\operatorname{ann}}
+\newcommand{\lab}{\operatorname{lab}}
+\newcommand{\ptag}{\operatorname{ptag}}
+\newcommand{\lprod}{\operatorname{lprod}}
+\newcommand{\Cat}{\operatorname{Cat}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\comm}{\sim_{\mathrm{c}}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Minimal Dimensions of Non-Associative Algebras\\
+Without Low-Degree Identities}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing in fresh contexts by models from several vendors.
+    The proofs of Theorems~\ref{thm:comm-exact}, \ref{thm:unital-odd}, and~\ref{thm:noncomm} and all supporting lemmas and propositions in Sections~\ref{sec:suffix}--\ref{sec:noncomm} are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external certificates; the expository constant-term remark, the forward direction of the commutativity-class characterization in Section~\ref{sec:intro}, the $d = 2$ base-field example in Remark~\ref{rem:even-gap}, the real-logarithm rearrangement and asymptotic comparisons in Remark~\ref{rem:noncomm-asymptotics}, the numerical entries in Table~\ref{tab:noncomm-bounds}, and the literature comparisons in Section~\ref{sec:intro} are outside the Lean formalization. Section~\ref{sec:formalization} gives the pinned commit, module inventory, exact verification counts, and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+Motivated by polynomial identity testing over non-associative polynomial algebras, Mukhopadhyay, Ramya, and Shastri (2025) constructed unital commutative and non-commutative non-associative algebras of dimension $d(d+1)^2 + 1$ over sufficiently large fields (with the commutative construction applying in characteristic different from~$2$) satisfying no non-trivial polynomial identities of degree at most $d$, and asked for the smallest possible dimension $k(d)$ of such an algebra in both settings---a non-associative analogue of the Amitsur--Levitzki theorem.
+
+We determine the exact minimal dimension in the commutative setting when a unit is not required (over every infinite field of characteristic different from~$2$, and over every field for multilinear identities), determine the exact unital minimal dimension for every odd degree $d \ge 3$ (narrowing every even degree $d \ge 4$ to two consecutive integers), and establish linear upper and lower bounds in the non-commutative setting. Specifically, for every integer $d \ge 2$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item In the commutative non-associative setting (allowing algebras with or without a unit), we construct an explicit $(d-1)$-dimensional suffix-sum evolution algebra $W(d-1, R)$ whose exact-image tree-labelling counts are unitriangular with respect to a canonical preorder annotation and a subtree-size potential. Over any infinite field $K$ of characteristic different from~$2$ (and over any field for multilinear identities, with the upper bound valid over every commutative ring), $W(d-1, K)$ satisfies no non-trivial identity of degree at most $d$, whereas every algebra of dimension at most $d - 2$ satisfies the degree-$d$ alternating caterpillar identity, which fails on $W(d-1, K)$. Thus the exact minimal dimension is $d - 1$.
+  \item Adjoining a unit to $W(d-1, K)$ yields a $d$-dimensional unital commutative algebra without non-trivial identities of degree at most $d$. Moreover, when $d \ge 3$ is odd, a sign-reversing involution pairing adjacent slots proves that every unital algebra (in fact every algebra with a right identity, commutative or not, over any field) of dimension at most $d - 1$ satisfies the alternating caterpillar. Thus, over any infinite field of characteristic different from~$2$, the minimal unital commutative dimension is exactly $d$ for every odd $d \ge 3$, and lies in $\{d - 1, d\}$ for every even $d \ge 4$.
+  \item In the non-commutative non-associative setting, a cyclically tagged triple product $T(d-1, R) = W(d-1, R)^3$ eliminates binary-tree swap symmetries completely, removing the characteristic-$2$ restriction: over every infinite field $K$ (characteristic~$2$ included), $T(d-1, K)$ (dimension $3(d-1)$) and its unitization (dimension $3d - 2$) satisfy no non-zero identity of degree at most $d$ (and over every commutative ring, no non-zero multilinear identity of degree at most $d$). Conversely, for every $d \ge 1$, comparing the $C_{d-1}$ planar-tree alternating polynomials of degree $d$ with the space of alternating $d$-linear maps $A^d \to A$ shows that every $m$-dimensional algebra over any field with $m\binom{m}{d} < C_{d-1}$---which holds whenever $m \le d - 1$ or $2 d^2 \cdot 2^m < 4^{d-1}$---satisfies a non-zero multilinear identity of degree $d$.
+\end{enumerate}
+
+The main algebraic theorems and all supporting combinatorial and integer results in Sections~\ref{sec:intro}--\ref{sec:noncomm} are machine-checked in Lean~4 across 18 self-contained modules (4,751 lines) with no local dependencies outside Mathlib and using only the standard Lean axioms; Section~\ref{sec:formalization} documents the exact formal scope and lists the elementary reformulations and expository remarks outside the formalization.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} non-associative algebras, polynomial identities, Amitsur--Levitzki theorem, minimal dimension, evolution algebras, Catalan numbers, polynomial identity testing, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 17A01 (primary); 17A50, 16R10, 68Q25, 68V20.
+
+%======================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%======================================================================
+
+In the associative setting, the classical Amitsur--Levitzki theorem~\cite{AmitsurLevitzki1950} determines the exact minimal degree of a polynomial identity satisfied by the matrix algebra $M_n(K)$: every $n \times n$ matrix algebra satisfies the standard identity $S_{2n}$ of degree $2n$, and satisfies no non-zero associative identity of degree strictly less than $2n$. In particular, the $n^2$-dimensional matrix algebra $M_n(K)$ satisfies no non-zero associative identity of degree at most $2n - 1$.
+
+In algebraic complexity theory, Mukhopadhyay, Ramya, and Shastri~\cite{MukhopadhyayRamyaShastri2025} recently initiated the study of randomized black-box polynomial identity testing (PIT) over \emph{non-associative} polynomial algebras---both the commutative non-associative algebra $\mathbb{F}_{\bar{A},C}[X]$ and the non-commutative non-associative algebra $\mathbb{F}_{\bar{A},\bar{C}}[X]$. To design black-box PIT algorithms via random substitutions over sufficiently large fields, they constructed for each degree $d$ a unital non-commutative non-associative algebra $A_d$ (Section~3.1, Lemma~10 of~\cite{MukhopadhyayRamyaShastri2025}) and a commutative non-associative algebra $C_d$ (Section~3.2, via the anticommutator $a \odot b = a \cdot b + b \cdot a$ of $A_d$), each of dimension $d(d+1)^2 + 1$, satisfying no non-trivial polynomial identity of degree at most $d$.\footnote{Lemma~1 of~\cite{MukhopadhyayRamyaShastri2025} is stated without a characteristic restriction. However, $C_d$ uses the anticommutator $a \odot b = a \cdot b + b \cdot a$ of $A_d$, so in characteristic~$2$ every square $a \odot a$ vanishes, $x^2$ is a non-trivial degree-$2$ identity of $C_d$, and $C_d$ has no unit. The comparison with $d(d+1)^2 + 1$ in the commutative setting therefore applies in characteristic different from~$2$, where $\frac{1}{2}\cdot 1_{A_d}$ is the unit of $C_d$.} In Section~5 (Discussion, Question~2) of~\cite{MukhopadhyayRamyaShastri2025}, they posed the following purely mathematical problem:
+\begin{quote}
+\emph{What is the smallest possible dimension $k(d)$ of a unital algebra that does not satisfy any identity $f \in \mathbb{F}_{\bar{A},C}[X]$ of degree $\le d$? [\dots] One could also ask the analogous question over the algebra $\mathbb{F}_{\bar{A},\bar{C}}[X]$.}
+\end{quote}
+
+Previously, in the non-commutative non-associative setting, Malev and Pines~\cite[Section~5]{MalevPines2020} observed that a multilinear polynomial of degree $d$ has $d!\,C_{d-1}$ coefficients (where $C_n = \frac{1}{n+1}\binom{2n}{n}$ is the $n$-th Catalan number), while its vanishing on all $m^d$ basis tuples of an $m$-dimensional algebra imposes $m^{d+1}$ linear equations; hence any algebra of dimension $m$ with $m^{d+1} < d!\,C_{d-1}$ satisfies a non-zero multilinear identity of degree $d$. By Stirling's formula, the resulting lower bound $M_{\mathrm{MP}}(d) := \min\{m \in \N : m^{d+1} \ge d!\,C_{d-1}\}$ obtained from the counting argument of Malev and Pines grows like $(4/e)\,d \approx 1.4715\,d$, leaving a cubic-to-linear gap between $\approx 1.47\,d$ and $d(d+1)^2 + 1$.
+
+\paragraph{Relation to evolution algebras and earlier lower bounds.}
+Our commutative construction $W(d-1, R)$ is an \emph{evolution algebra}---an algebra admitting a basis $\{e_i\}$ with $e_i e_j = 0$ for $i \ne j$ (cf.~\cite{CostoyaFernandezOuaridiViruel2026} for the universality of evolution algebras as ambient algebras containing arbitrary finite-dimensional commutative algebras as ideals). In a conference talk at \emph{Categorical, Homological and Computational Methods in Algebra} (Santiago de Compostela, June 2026), based on joint work in preparation with Y.~Cabrera Casado, D.~Mart\'in Barquero, and C.~Mart\'in Gonz\'alez, A.~Fern\'andez Ouaridi announced that for every individual non-zero multilinear commutative polynomial $p$ of degree $d \ge 2$ there exists a $(d-1)$-dimensional evolution algebra (built from a chosen monomial of $p$, hence depending on $p$) that does not satisfy $p$, and that every $n$-dimensional algebra satisfies a non-associative standard identity of degree $k \ge n + 2$ (which corresponds, up to variable naming and sign, to the alternating-map lower bound in Theorem~\ref{thm:comm-exact}(c)). Thus, in the multilinear commutative setting, the threshold $d - 1$ was announced one polynomial at a time ($\forall p \ne 0\;\exists A_p$), together with the lower bound. What is new here is a \emph{single} algebra $W(d-1, K)$ that simultaneously avoids \emph{all} non-trivial identities of degree at most $d$ ($\exists A\;\forall f \ne 0$, as required by Question~2 of~\cite{MukhopadhyayRamyaShastri2025}), the extension from multilinear to arbitrary identities over infinite fields of characteristic different from~$2$, the unital upper and odd-degree lower bounds, and the linear upper and lower bounds in the non-commutative setting.
+
+In summary, we determine the exact minimal dimension when a unit is not required in the commutative non-associative setting (over every infinite field of characteristic different from~$2$, and over every field for multilinear identities), determine the exact unital minimal dimension for every odd degree $d \ge 3$ (narrowing every even degree $d \ge 4$ to $\{d - 1, d\}$), and narrow the non-commutative cubic gap to a linear window between $L(d) := \min\{m \in \N : m\binom{m}{d} \ge C_{d-1}\} \sim 2d$ and $3d - 2$ (or $3(d-1)$ when a unit is not required), valid over every infinite field including characteristic~$2$.
+
+\subsection{Free Non-Associative Polynomials and Identities}
+
+Let $R$ be a commutative ring with~$1$, and let $X$ be a set of variables. Throughout, algebras without a unit requirement are allowed to possess a unit (in particular, $W(1, K) \cong K$ is unital). We denote by $\Mag(X)$ the free magma on $X$---whose elements are rooted planar binary trees with leaves labelled by elements of $X$---and by $\Falg_R(X)$ the free non-unital non-associative $R$-algebra on $X$, whose elements are finite $R$-linear combinations $f = \sum_{w \in \supp(f)} c_w\, w$ ($c_w \in R \setminus \{0\}$) of trees $w \in \Mag(X)$. For a tree $w \in \Mag(X)$, let $\leaves(w)$ denote its multiset of leaf labels and $\niop(w)$ its number of internal nodes; thus the \emph{degree} of $w$ is $|\leaves(w)| = \niop(w) + 1 \ge 1$. A polynomial $f \in \Falg_R(X)$ has \emph{degree at most $d$} if $|\leaves(w)| \le d$ for every $w \in \supp(f)$.
+
+For any non-unital non-associative $R$-algebra $A$ and assignment $x : X \to A$, evaluation extends uniquely to a non-unital $R$-algebra homomorphism $\operatorname{ev}_x : \Falg_R(X) \to A$. We say that $f \in \Falg_R(X)$ is a \emph{polynomial identity} of $A$ if $\operatorname{ev}_x(f) = 0$ for all $x : X \to A$. When $X = \{0, 1, \dots, n-1\}$, a polynomial $f \in \Falg_R(\{0, \dots, n-1\})$ is \emph{multilinear} (of degree $n$) if $\leaves(w) = \{0, 1, \dots, n-1\}$ (as a multiset, each variable with multiplicity~$1$) for every $w \in \supp(f)$; in particular every monomial in $\supp(f)$ has degree~$n$.
+
+We say that $f \in \Falg_R(X)$ is a \emph{consequence of commutativity} (or a \emph{trivial commutative identity}) if $\operatorname{ev}_x(f) = 0$ for every commutative non-associative $R$-algebra $A$ and every $x : X \to A$. Writing $\comm$ for the equivalence relation on $\Mag(X)$ generated by swapping left and right children at internal nodes, this holds if and only if every commutativity-class sum $\Sigma_f(T) := \sum_{w \in \supp(f),\, w \comm T} c_w$ vanishes: sufficiency is verified in Section~\ref{sec:comm-upper} (and formalized in Lean), while for the forward direction one evaluates $f$ at the generators of the free commutative non-associative $R$-algebra $R[\Mag(X)/{\comm}]$ (with grafting multiplication on commutativity classes), in which distinct classes are linearly independent and the coefficient of $[T]$ is $\Sigma_f(T)$ (this expository converse is not needed in our proofs and is not formalized in Lean).
+
+\begin{remark}[Constant terms]
+\label{rem:const-term}
+Elements of $\Falg_R(X)$ have no constant term, whereas the polynomials considered in~\cite{MukhopadhyayRamyaShastri2025} allow a scalar constant term $c_0 \in K$. For polynomial identities this makes no difference: evaluating $c_0 + f(x)$ at $x = 0$ in any non-zero unital algebra yields $c_0 \cdot 1_A = 0$, forcing $c_0 = 0$. (This reduction is standard expository context and is not separately formalized in Lean.)
+\end{remark}
+
+\subsection{Main Theorems}
+
+Our first main theorem determines the exact minimal dimension of a commutative non-associative algebra without non-trivial identities of degree at most $d$. Here $W(k, R)$ denotes the $k$-dimensional suffix-sum algebra defined in Section~\ref{sec:suffix} (an evolution algebra with $e_i e_j = 0$ for $i \ne j$ and $e_j^2 = e_0 + \dots + e_j$).
+
+\begin{theorem}[Exact minimal dimension in the commutative setting]
+\label{thm:comm-exact}
+Let $d \ge 2$ be an integer (write $d = k + 2$ with $k \in \N$).
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Arbitrary identities, $\operatorname{char}(K) \ne 2$.)} Let $K$ be an infinite field with $2 \ne 0$ in $K$. Then $W(d-1, K)$ is a commutative non-associative $K$-algebra of dimension $d - 1$, and every polynomial $f \in \Falg_K(X)$ of degree at most $d$ that vanishes identically on $W(d-1, K)$ vanishes identically on every commutative non-associative $K$-algebra $A$.
+  \item \emph{(Multilinear identities, arbitrary rings and fields.)} Over any commutative ring $R$, every multilinear polynomial $f \in \Falg_R(\{0, \dots, n-1\})$ of degree $n \le d$ that vanishes identically on $W(d-1, R)$ vanishes identically on every commutative non-associative $R$-algebra $A$; when $R$ is nontrivial, $W(d-1, R)$ is free of rank $d - 1$.
+  \item \emph{(Sharp lower bound.)} Over any field $K$ (finite or infinite, of any characteristic), every finite-dimensional $K$-algebra $A$ (commutative or not, unital or not) with $\dim_K A \le d - 2$ satisfies a multilinear identity $f \in \Falg_K(\{0, \dots, d-1\})$ of degree $d$ (every monomial in $\supp(f)$ has degree $d$) that does not vanish identically on $W(d-1, K)$ (and hence is not a consequence of commutativity).
+\end{enumerate}
+In particular, over any infinite field of characteristic different from $2$ (and over any field for multilinear identities), the smallest dimension of a commutative non-associative algebra with no non-trivial identities of degree at most $d$ is exactly $d - 1$.
+\end{theorem}
+
+Adjoining a unit element to $W(d-1, R)$ yields the standard unitization $U(d-1, R) := R \oplus W(d-1, R)$ (with multiplication $(r, a)(s, b) = (rs, r b + s a + a b)$ and identity $(1, 0)$), which is free of rank $d$ when $R$ is nontrivial. Our second main theorem addresses the unital question of~\cite{MukhopadhyayRamyaShastri2025} directly, proving a parity obstruction that resolves the unital minimal dimension exactly for all odd degrees $d \ge 3$.
+
+\begin{theorem}[Unital commutative algebras and the odd-degree parity theorem]
+\label{thm:unital-odd}
+Let $d \ge 2$ be an integer (write $d = k + 2$ with $k \in \N$).
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Unital upper bound.)} Over any infinite field $K$ with $2 \ne 0$ in $K$, the unital commutative non-associative $K$-algebra $U(d-1, K)$ has dimension $d$, and every polynomial $f \in \Falg_K(X)$ of degree at most $d$ vanishing identically on $U(d-1, K)$ vanishes identically on every commutative non-associative $K$-algebra. Over any commutative ring $R$, the same holds for every multilinear polynomial of degree $n \le d$ (and $U(d-1, R)$ is free of rank $d$ when $R$ is nontrivial).
+  \item \emph{(Odd-degree unital lower bound.)} Let $K$ be any field and let $d \ge 3$ be \emph{odd} ($k = d - 2$ odd). Then every finite-dimensional $K$-algebra $A$ possessing a right identity element $\mathbf{1}$ ($a \mathbf{1} = a$ for all $a \in A$, with no commutativity or associativity assumed) and satisfying $\dim_K A \le d - 1$ satisfies a multilinear identity $f \in \Falg_K(\{0, \dots, d-1\})$ of degree $d$ that does not vanish identically on $W(d-1, K)$.
+  \item \emph{(Exact unital minimal dimension for odd $d$.)} Over any infinite field $K$ with $\operatorname{char}(K) \ne 2$, the minimal dimension of a unital commutative non-associative $K$-algebra without non-trivial identities of degree at most $d$ is \emph{exactly $d$} for every odd $d \ge 3$, and lies in $\{d - 1, d\}$ for every even $d \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Degree $d = 2$ and the open parity gap for even $d \ge 4$]
+\label{rem:even-gap}
+For $d = 2$, the base field $K$ (which coincides with $W(1, K)$) is already a $1$-dimensional unital commutative algebra without non-trivial commutative identities of degree at most~$2$, so the unital minimum equals $d - 1 = 1$. (This $d = 2$ observation is expository context outside the Lean formalization.) For every odd $d \ge 3$, Theorem~\ref{thm:unital-odd} pins the unital minimal dimension down to~$d$ exactly, improving the upper bound of~\cite{MukhopadhyayRamyaShastri2025} from $d(d+1)^2 + 1$ to~$d$. For even $d \ge 4$, determining whether a $(d-1)$-dimensional unital commutative algebra without non-trivial degree-$\le d$ identities exists remains open.
+\end{remark}
+
+Our third main theorem treats the non-commutative non-associative setting (the free algebra $\mathbb{F}_{\bar{A},\bar{C}}[X]$), where no commutativity is imposed. Here $T(k, R) := W(k, R)^{\Z/3\Z}$ is the cyclically tagged triple algebra of Section~\ref{sec:noncomm}, $U_T(k, R) := R \oplus T(k, R)$ is its unitization, and $C_n := \frac{1}{n+1}\binom{2n}{n}$ is the $n$-th Catalan number.
+
+\begin{theorem}[Linear bounds in the non-commutative non-associative setting]
+\label{thm:noncomm}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(All-characteristic linear upper bound.)} Let $d \ge 2$ be an integer (write $d = k + 2$ with $k \in \N$). Over \emph{every} infinite field $K$ (including $\operatorname{char}(K) = 2$), the non-associative $K$-algebra $T(d-1, K)$ of dimension $3(d-1)$ and its unital hull $U_T(d-1, K)$ of dimension $3d - 2$ satisfy no non-zero polynomial identity $f \in \Falg_K(X)$ of degree at most $d$. Over \emph{every} commutative ring $R$, neither $T(d-1, R)$ nor $U_T(d-1, R)$ satisfies any non-zero multilinear identity of degree $n \le d$ (and their ranks are $3(d-1)$ and $3d-2$ when $R$ is nontrivial).
+  \item \emph{(Catalan alternating-map lower bound.)} Over every field $K$ and every integer $d \ge 1$, every finite-dimensional $K$-algebra $A$ (unital or not) of dimension $m = \dim_K A$ satisfying
+  \begin{equation}
+  \label{eq:catalan-cond}
+    m \binom{m}{d} < C_{d-1}
+  \end{equation}
+  satisfies a non-zero multilinear identity $f \in \Falg_K(\{0, \dots, d-1\})$ of degree $d$.
+  \item \emph{(Explicit integer lower bound.)} For every integer $d \ge 1$ and $m \in \N$, inequality~\eqref{eq:catalan-cond} holds whenever $m \le d - 1$, and whenever
+  \begin{equation}
+  \label{eq:two-pow-cond}
+    2 d^2 \cdot 2^m < 4^{d-1}.
+  \end{equation}
+  In particular, every finite-dimensional $K$-algebra of dimension $m$ satisfying $m \le d - 1$ or~\eqref{eq:two-pow-cond} satisfies a non-zero multilinear identity of degree $d$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Asymptotics and comparison with prior bounds]
+\label{rem:noncomm-asymptotics}
+Define the threshold $L(d) := \min\{m \in \N : m\binom{m}{d} \ge C_{d-1}\}$. Taking base-$2$ logarithms in~\eqref{eq:two-pow-cond} shows that $2d^2 \cdot 2^m < 4^{d-1}$ is equivalent to $m < 2d - 2\log_2 d - 3$; combined with $m \le d - 1$ from Theorem~\ref{thm:noncomm}(c), this gives $L(d) \ge \max(d, 2d - 2\log_2 d - 3)$. Conversely, for every $d \ge 2$ we have $\binom{2d-2}{d} = \frac{d-1}{d}\binom{2d-2}{d-1} = (d - 1) C_{d-1}$, so $(2d - 2)\binom{2d-2}{d} = 2(d - 1)^2 C_{d-1} \ge C_{d-1}$ and hence $L(d) \le 2d - 2$. Thus
+\[
+  2d - 2\log_2 d - 3 \le L(d) \le 2d - 2 \qquad (d \ge 2),
+\]
+so $L(d) \sim 2d$ as $d \to \infty$, improving the leading constant $(4/e) \approx 1.4715$ of the lower bound $M_{\mathrm{MP}}(d) \sim (4/e)\,d$ obtained from the counting argument of Malev and Pines~\cite[Section~5]{MalevPines2020} to~$2$. On the upper-bound side, Theorem~\ref{thm:noncomm}(a) improves the cubic unital bound $d(d+1)^2 + 1$ of~\cite{MukhopadhyayRamyaShastri2025} to the linear bound $3d - 2$ (and $3(d-1)$ when a unit is not required), valid in every characteristic. Table~\ref{tab:noncomm-bounds} compares these bounds across representative degrees. (The real-logarithm rearrangement, upper bound on $L(d)$, Stirling asymptotics for $M_{\mathrm{MP}}(d)$, and numerical table entries are expository context outside the Lean formalization.)
+\end{remark}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of non-commutative non-associative dimension bounds for degree $d$: the lower bound $M_{\mathrm{MP}}(d) = \min\{m : m^{d+1} \ge d!\,C_{d-1}\}$ obtained from the counting argument of Malev and Pines~\cite[Section~5]{MalevPines2020}, the new Catalan alternating-map lower bound $L(d) = \min\{m : m\binom{m}{d} \ge C_{d-1}\}$ (Theorem~\ref{thm:noncomm}(b)), the closed-form integer lower bound $\min\{m : 2d^2 2^m \ge 4^{d-1}\}$ (Theorem~\ref{thm:noncomm}(c)), our upper bounds $3(d-1)$ (unit not required) and $3d-2$ (unital) (Theorem~\ref{thm:noncomm}(a)), and the prior unital upper bound $d(d+1)^2 + 1$ of Mukhopadhyay--Ramya--Shastri~\cite{MukhopadhyayRamyaShastri2025}.}
+\label{tab:noncomm-bounds}
+\small
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{@{} r r c c c c c c @{}}
+\toprule
+$d$ & $C_{d-1}$ & $M_{\mathrm{MP}}(d)$ & $L(d)$ & Closed form & $3(d-1)$ & $3d - 2$ & $d(d+1)^2 + 1$ \\
+\midrule
+$2$ & $1$ & $2$ & $2$ & $0$ & $3$ & $4$ & $19$ \\
+$3$ & $2$ & $2$ & $3$ & $0$ & $6$ & $7$ & $49$ \\
+$4$ & $5$ & $3$ & $5$ & $1$ & $9$ & $10$ & $101$ \\
+$5$ & $14$ & $4$ & $6$ & $3$ & $12$ & $13$ & $181$ \\
+$6$ & $42$ & $5$ & $7$ & $4$ & $15$ & $16$ & $295$ \\
+$8$ & $429$ & $7$ & $10$ & $7$ & $21$ & $22$ & $649$ \\
+$10$ & $4{,}862$ & $9$ & $14$ & $11$ & $27$ & $28$ & $1{,}211$ \\
+$20$ & $\approx 1.77 \times 10^9$ & $21$ & $31$ & $29$ & $57$ & $58$ & $8{,}821$ \\
+$40$ & $\approx 6.80 \times 10^{20}$ & $48$ & $69$ & $67$ & $117$ & $118$ & $67{,}241$ \\
+$100$ & $\approx 2.28 \times 10^{56}$ & $133$ & $185$ & $184$ & $297$ & $298$ & $1{,}020{,}101$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Paper Organization}
+
+Section~\ref{sec:suffix} introduces the suffix-sum algebra $W(k, R)$, its combinatorial weak and exact-image tree-labelling counts, M\"obius inversion and order-preserving compression, the canonical preorder annotation $\ann(T, s, p)$, and the core unitriangularity theorem (Theorem~\ref{thm:unitriangular}). Section~\ref{sec:comm-upper} proves the commutative upper bounds for multilinear identities over arbitrary rings and for arbitrary identities over infinite fields of characteristic different from~$2$ (via a characteristic-free class-sum criterion and a power-of-two orbit-size theorem). Section~\ref{sec:comm-lower} constructs the alternating caterpillar identity and proves both the general lower bound $d - 1$ and the odd-degree unital parity bound $d$, completing Theorems~\ref{thm:comm-exact} and~\ref{thm:unital-odd}. Section~\ref{sec:noncomm} introduces the cyclically tagged triple algebra $T(k, R)$ and the Catalan alternating-map counting argument to prove Theorem~\ref{thm:noncomm}. Section~\ref{sec:formalization} documents the Lean~4 formalization, verification protocol, axiom audit, scope boundary, and full module-by-module theorem correspondence.
+
+%======================================================================
+\section{The Suffix-Sum Algebra, Canonical Annotations, and Unitriangularity}
+\label{sec:suffix}
+%======================================================================
+
+\subsection{The Suffix-Sum Algebra and Tree-Labelling Counts}
+
+Throughout, write $[k] := \{0, 1, \dots, k - 1\} \subset \N$ for $k \in \N$, and $[s, t) := \{n \in \N : s \le n < t\}$.
+
+\begin{definition}[Suffix-sum algebra $W(k, R)$]
+\label{def:W}
+Let $R$ be a commutative ring and $k \in \N$. Define $W(k, R)$ to be the free $R$-module $R^{[k]}$ of functions $[k] \to R$, equipped with the commutative bilinear multiplication
+\[
+  (x \cdot y)_\rho := \sum_{l = \rho}^{k - 1} x_l\, y_l \qquad (\rho \in [k]).
+\]
+Let $e_0, \dots, e_{k-1} \in W(k, R)$ be the standard basis vectors, given by $(e_i)_\rho = \delta_{i, \rho}$.
+\end{definition}
+
+On the standard basis, $e_i \cdot e_j = 0$ for $i \ne j$ and $e_j^2 = \sum_{\rho = 0}^j e_\rho$; thus $W(k, R)$ is a commutative non-associative evolution algebra over $R$, free of rank $k$ whenever $R$ is nontrivial.
+
+Given a function $f : \alpha \to \beta$, let $t \mapsto f(t)$ denote the induced relabelling map $\Mag(\alpha) \to \Mag(\beta)$ on binary trees (acting on leaf labels). For a tree $t \in \Mag(\N)$ with natural-number leaf labels, a finite set $L \subset \N$, and a lower bound $\rho \in \N$, we define two integer-valued counting functions by structural recursion on $t$:
+\begin{align*}
+  \wc(L, a, \rho) &:= \mathbf{1}_{\{a = \rho\}}, &
+  \wc(L, x \cdot y, \rho) &:= \sum_{\substack{l \in L \\ \rho \le l}} \wc(L, x, l)\, \wc(L, y, l), \\
+  \scnt(a, K, \rho) &:= \mathbf{1}_{\{K = \emptyset \;\wedge\; a = \rho\}}, &
+  \scnt(x \cdot y, K, \rho) &:= \sum_{\substack{l \in K \\ \rho \le l}} \sum_{\substack{A, B \subseteq K \\ A \cup B \cup \{l\} = K}} \scnt(x, A, l)\, \scnt(y, B, l).
+\end{align*}
+Combinatorially, $\wc(L, t, \rho)$ counts assignments of labels in $L$ to the internal nodes of $t$ that are weakly increasing away from the root, satisfy $\text{root} \ge \rho$, and match each leaf's label to its parent's label (or to $\rho$ if $t$ is a single leaf). The \emph{exact-image count} $\scnt(t, K, \rho)$ counts the subset of such labellings whose image of internal-node labels equals $K$ \emph{exactly}. Note that both $\wc$ and $\scnt$ are invariant under $\comm$.
+
+\begin{lemma}[Evaluation, M\"obius inversion, and compression]
+\label{lem:eval-mobius-compress}
+Let $R$ be a commutative ring and $k \in \N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Basis evaluation.)} For any variable assignment $\mu : X \to [k]$, any tree $w \in \Mag(X)$, and any $\rho \in [k]$,
+  \[
+    \bigl(\operatorname{ev}_{e \circ \mu}(w)\bigr)_\rho = \wc([k], \mu(w), \rho) \cdot 1_R.
+  \]
+  \item \emph{(Inclusion--exclusion / M\"obius inversion.)} For all finite $L, K \subset \N$, $t \in \Mag(\N)$, and $\rho \in \N$,
+  \[
+    \wc(L, t, \rho) = \sum_{K \subseteq L} \scnt(t, K, \rho), \qquad
+    \scnt(t, K, \rho) = \sum_{L \subseteq K} (-1)^{|K| - |L|} \wc(L, t, \rho).
+  \]
+  \item \emph{(Order-preserving compression.)} If $k > 0$ and $L \subseteq [k]$, then there exists a function $g : \N \to [k]$ that is injective on $L$ and satisfies: for every compound tree $t = x \cdot y \in \Mag(\N)$ whose leaves all lie in $L$,
+  \[
+    \wc(L, x \cdot y, 0) = \wc([k], g(x \cdot y), 0).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Structural induction on $w$: for a leaf $w = a$, $(e_{\mu(a)})_\rho = \mathbf{1}_{\{\mu(a) = \rho\}} = \wc([k], \mu(a), \rho) \cdot 1_R$; for a product $w = x \cdot y$, Definition~\ref{def:W} gives $(\operatorname{ev}(x)\cdot\operatorname{ev}(y))_\rho = \sum_{l \in [k],\, \rho \le l} \operatorname{ev}(x)_l \operatorname{ev}(y)_l$, matching the recurrence for $\wc$.
+
+\emph{(b)} The first identity follows by structural induction on $t$: for a leaf $a$, only $K = \emptyset$ contributes; for $x \cdot y$, expanding $\sum_{l \in L,\, \rho \le l} (\sum_{A \subseteq L} \scnt(x, A, l))(\sum_{B \subseteq L} \scnt(y, B, l))$ and grouping terms by $K = A \cup B \cup \{l\} \subseteq L$ yields $\sum_{K \subseteq L} \scnt(x \cdot y, K, \rho)$. The second identity follows by substituting the first into the right-hand side and exchanging sums: for $J \subseteq K$, $\sum_{J \subseteq L \subseteq K} (-1)^{|K| - |L|} = (1 - 1)^{|K| - |J|} = \mathbf{1}_{\{J = K\}}$.
+
+\emph{(c)} Define the rank function $g(a) := |\{b \in L : b < a\}|$ for $a \in L$ and $g(a) := 0$ for $a \notin L$. Writing $r := |L| \le k$, $g$ restricts to the unique strictly increasing bijection $L \xrightarrow{\sim} [r] \subseteq [k]$ (and $g(a) < k$ for all $a \in \N$ since $k > 0$). By structural induction on $t \in \Mag(\N)$ whose leaves all lie in $L$, one verifies that $\wc([k], g(t), j) = 0$ for every $j \ge r$ (since all leaves of $g(t)$ lie in $[r]$ and internal labels are bounded above by the leaves beneath them), and that $\wc(L, t, a) = \wc([r], g(t), g(a)) = \wc([k], g(t), g(a))$ for every $a \in L$. For a compound tree $x \cdot y$ whose leaves all lie in $L$, the sum defining $\wc([k], g(x \cdot y), 0)$ therefore restricts to $j \in [r] = g(L)$, matching the sum over $l \in L$ in $\wc(L, x \cdot y, 0)$.
+\end{proof}
+
+\subsection{Structural Bounds on Exact-Image Counts}
+
+For $t \in \Mag(\N)$ and $m \in \N$, let $\cntGE(m, t) := |\{a \in \leaves(t) : a \ge m\}|$ (counted with multiplicity) be the number of leaves of $t$ with label at least $m$, and for a finite set $K \subset \N$ write $K_{\ge m} := \{q \in K : q \ge m\}$.
+
+\begin{lemma}[Bijective decomposition and threshold leaf count]
+\label{lem:sc-struct}
+Let $t \in \Mag(\N)$, $K \subset \N$ be finite, and $\rho \in \N$. Suppose $\scnt(t, K, \rho) \ne 0$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item Every $q \in K$ satisfies $\rho \le q$; every $a \in \leaves(t)$ belongs to $K \cup \{\rho\}$ (and to $K$ itself if $t$ is a product $x \cdot y$); and $|K| \le \niop(t)$.
+  \item If $t = x \cdot y$ and $|K| = \niop(t) = \niop(x) + \niop(y) + 1$, then \emph{every} non-zero summand $(l, A, B)$ in the definition of $\scnt(x \cdot y, K, \rho)$ (i.e., with $l \in K$, $\rho \le l$, $A \cup B \cup \{l\} = K$, $\scnt(x, A, l) \ne 0$, and $\scnt(y, B, l) \ne 0$) satisfies $K = A \sqcup B \sqcup \{l\}$ (a disjoint union), $|A| = \niop(x)$, $|B| = \niop(y)$, and $l \le q$ for all $q \in A \cup B$; moreover, at least one such triple $(l, A, B)$ exists.
+  \item If $|K| = \niop(t)$, then for every threshold $m \in \N$,
+  \begin{equation}
+  \label{eq:cntGE-bound}
+    |K_{\ge m}| + \mathbf{1}_{\{K_{\ge m} \ne \emptyset\}} \le \cntGE(m, t).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Structural induction on $t$. For a leaf $t = a$, $\scnt(a, K, \rho) \ne 0$ forces $K = \emptyset$ and $a = \rho$. For $t = x \cdot y$, some $l \in K$ with $\rho \le l$ and $A, B \subseteq K$ with $A \cup B \cup \{l\} = K$ have $\scnt(x, A, l) \ne 0$ and $\scnt(y, B, l) \ne 0$. By induction, every element of $A \cup B$ is $\ge l \ge \rho$; every leaf of $x$ lies in $A \cup \{l\} \subseteq K$ and every leaf of $y$ lies in $B \cup \{l\} \subseteq K$; and $|K| \le |A| + |B| + 1 \le \niop(x) + \niop(y) + 1 = \niop(t)$.
+
+\emph{(b)} Since $\scnt(x \cdot y, K, \rho) \ne 0$, at least one summand $(l, A, B)$ is non-zero. For any non-zero summand $(l, A, B)$, part~(a) gives $|A| \le \niop(x)$, $|B| \le \niop(y)$, and $l \le q$ for all $q \in A \cup B$, whence $|K| = \niop(x) + \niop(y) + 1 \ge |A| + |B| + 1 \ge |A \cup B \cup \{l\}| = |K|$. Equality forces $|A| = \niop(x)$, $|B| = \niop(y)$, and pairwise disjointness of $A$, $B$, and $\{l\}$.
+
+\emph{(c)} Structural induction on $t$. If $t = a$ is a leaf, then $K = \emptyset$ and the left-hand side of~\eqref{eq:cntGE-bound} is $0 \le \cntGE(m, a)$. Now let $t = x \cdot y$, and take the disjoint decomposition $K = A \sqcup B \sqcup \{l\}$ from~(b).
+\begin{itemize}[nosep]
+  \item If $l \ge m$, then every $q \in K$ satisfies $q \ge l \ge m$, so $K_{\ge m} = K \ne \emptyset$. By~(a), every leaf of $t$ lies in $K$, hence has label $\ge m$, so $\cntGE(m, t) = |\leaves(t)| = \niop(t) + 1 = |K| + 1 = |K_{\ge m}| + 1$.
+  \item If $l < m$, then $K_{\ge m} = A_{\ge m} \sqcup B_{\ge m}$, so $|K_{\ge m}| = |A_{\ge m}| + |B_{\ge m}|$ and $\mathbf{1}_{\{K_{\ge m} \ne \emptyset\}} \le \mathbf{1}_{\{A_{\ge m} \ne \emptyset\}} + \mathbf{1}_{\{B_{\ge m} \ne \emptyset\}}$. Summing the induction hypotheses for $(x, A)$ and $(y, B)$ gives~\eqref{eq:cntGE-bound}. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Canonical Annotation and the Unitriangularity Theorem}
+
+To isolate individual commutativity classes of trees inside $W(k, R)$, we assign to each tree $T \in \Mag(\alpha)$ a canonical labelling of its internal nodes that always visits the smaller subtree first, and we track trees by a rapidly growing subtree-size potential.
+
+\begin{definition}[Canonical annotation and subtree-size potential]
+\label{def:ann-psi}
+Let $\alpha$ be a set, $T \in \Mag(\alpha)$, $s, p \in \N$, and $M \in \N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item The \emph{canonical annotation} $\ann(T, s, p) \in \Mag(\alpha \times \N)$ is defined recursively by
+  \begin{align*}
+    \ann(a, s, p) &:= (a, p), \\
+    \ann(x \cdot y, s, p) &:=
+    \begin{cases}
+      \ann(x, s + 1, s) \cdot \ann(y, s + 1 + \niop(x), s) & \text{if } \niop(x) \le \niop(y), \\
+      \ann(x, s + 1 + \niop(y), s) \cdot \ann(y, s + 1, s) & \text{if } \niop(x) > \niop(y).
+    \end{cases}
+  \end{align*}
+  \item The \emph{subtree-size potential} $\psi_M(T) \in \N$ is defined recursively by
+  \[
+    \psi_M(a) := 0, \qquad
+    \psi_M(x \cdot y) := M^{\niop(x) + \niop(y) + 2} + \psi_M(x) + \psi_M(y).
+  \]
+\end{enumerate}
+\end{definition}
+
+Note that $\niop(\ann(T, s, p)) = \niop(T)$, $\psi_M(\ann(T, s, p)) = \psi_M(T)$, $\pi_1(\ann(T, s, p)) = T$ (where $\pi_1, \pi_2$ are the projections on $\alpha \times \N$), and $\psi_M$ is invariant under $\comm$ and under any leaf relabelling. Moreover, for $M \ge 1$ an easy induction shows $\psi_M(t) \le \niop(t)\, M^{\niop(t) + 1}$, while for $\niop(u) > 0$ clearly $M^{\niop(u) + 1} \le \psi_M(u)$. Consequently, if $a \le b$, $a + b + 2 \le M$, $\niop(X) = a$, $\niop(Y) = b$, and $\niop(u) > b$, then
+\begin{equation}
+\label{eq:psi-big}
+  \psi_M(X) + \psi_M(Y) \le a M^{a+1} + b M^{b+1} \le (a + b) M^{b+1} < M^{b+2} \le M^{\niop(u)+1} \le \psi_M(u).
+\end{equation}
+
+We now prove the central combinatorial engine of the paper: evaluated on the interval $[s, s + \niop(T))$, the exact-image count $\scnt$ is \emph{unitriangular} at canonical annotations with respect to $\psi_M$.
+
+\begin{theorem}[Unitriangularity of exact-image counts at canonical annotations]
+\label{thm:unitriangular}
+Let $T \in \Mag(\alpha)$, let $s, p, q \in \N$, and let $M \in \N$ satisfy $\niop(T) + 1 \le M$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Unit diagonal.)} If $(\niop(T) = 0 \implies p = q)$ and $(\niop(T) > 0 \implies q \le s)$, then
+  \[
+    \scnt\bigl(\pi_2(\ann(T, s, p)),\, [s, s + \niop(T)),\, q\bigr) = 1.
+  \]
+  \item \emph{(Strict upper-triangularity.)} For every tree $\hat{w} \in \Mag(\alpha \times \N)$ such that $\leaves(\hat{w}) = \leaves(\ann(T, s, p))$ and $\scnt(\pi_2(\hat{w}), [s, s + \niop(T)), q) \ne 0$, one has either
+  \[
+    \psi_M(\ann(T, s, p)) < \psi_M(\hat{w}) \qquad \text{or} \qquad \hat{w} \comm \ann(T, s, p).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Both parts are proved by structural induction on $T$. The base case $T = a$ ($\niop(T) = 0$) is immediate: $[s, s) = \emptyset$, $\ann(a, s, p) = (a, p)$, so $\scnt(p, \emptyset, q) = \mathbf{1}_{\{p = q\}} = 1$ in~(a), and in~(b) the multiset equality $\leaves(\hat{w}) = \{(a, p)\}$ forces $\hat{w} = (a, p) = \ann(a, s, p)$.
+
+For the inductive step, let $T = A \cdot B$. By invariance of $\scnt$, $\psi_M$, $\leaves$, and $\comm$ under swapping children, we may assume $a := \niop(A) \le \niop(B) =: b$ (the case $a > b$ is symmetric after swapping $A$ and $B$). Set $m := s + 1 + a$, so that
+\[
+  \ann(T, s, p) = \ann(A, s + 1, s) \cdot \ann(B, m, s), \qquad
+  [s, s + a + b + 1) = [s + 1, m) \sqcup [m, m + b) \sqcup \{s\}.
+\]
+Notice that every leaf of $\ann(A, s + 1, s)$ has second coordinate strictly less than $m$ (either equal to $s < m$ if $a = 0$, or in $[s + 1, m)$ if $a > 0$), whereas if $b > 0$ then every leaf of $\ann(B, m, s)$ has second coordinate in $[m, m + b)$ (hence $\ge m$).
+
+\emph{Proof of~(a).} Here $q \le s$. In the defining sum for $\scnt(\pi_2(\ann(T, s, p)), [s, s + a + b + 1), q)$, any non-zero term $(l, A', B')$ satisfies Lemma~\ref{lem:sc-struct}(b), so $l$ is the minimum element of $[s, s + a + b + 1)$, forcing $l = s$.
+\begin{itemize}[nosep]
+  \item If $b = 0$, then $a = 0$ as well, so $[s, s + 1) = \{s\}$, forcing $A' = B' = \emptyset$, and $\scnt(s, \emptyset, s) \cdot \scnt(s, \emptyset, s) = 1$.
+  \item If $b > 0$, then every leaf of $\pi_2(\ann(A, s + 1, s))$ lies in $[s, m)$, so $\cntGE(m, \pi_2(\ann(A, s + 1, s))) = 0$. By Lemma~\ref{lem:sc-struct}(c) applied to $\pi_2(\ann(A, s + 1, s))$ and $A'$ at threshold $m$, $|A'_{\ge m}| + \mathbf{1}_{\{A'_{\ge m} \ne \emptyset\}} \le 0$, whence $A'_{\ge m} = \emptyset$. Therefore $A' \subseteq [s + 1, m)$. Since $|A'| = a = |[s + 1, m)|$, we obtain $A' = [s + 1, m)$ and consequently $B' = [m, m + b)$.
+\end{itemize}
+Thus $(l, A', B') = (s, [s + 1, m), [m, m + b))$ is the unique non-zero term, and by the induction hypotheses for $A$ and $B$ its value is $1 \cdot 1 = 1$.
+
+\emph{Proof of~(b).} Since $|\leaves(\hat{w})| = |\leaves(\ann(T, s, p))| = a + b + 2 \ge 2$, $\hat{w}$ must be a product $\hat{w} = u_1 \cdot u_2$ with $\niop(u_1) + \niop(u_2) = a + b$. By Lemma~\ref{lem:sc-struct}(b), there exist $l$ and $A', B'$ with $[s, s + a + b + 1) = A' \sqcup B' \sqcup \{l\}$, $l \le q'$ for all $q' \in A' \cup B'$, $|A'| = \niop(u_1)$, $|B'| = \niop(u_2)$, $\scnt(\pi_2(u_1), A', l) \ne 0$, and $\scnt(\pi_2(u_2), B', l) \ne 0$. Since $s$ is the unique minimum of $[s, s + a + b + 1)$, necessarily $l = s$.
+
+If $b = 0$, then $a = 0$, so $A = a_1$, $B = a_2$, $u_1$, and $u_2$ are single leaves with $\leaves(u_1) + \leaves(u_2) = \{(a_1, s), (a_2, s)\}$ as multisets, whence $\hat{w} = u_1 \cdot u_2 \comm \ann(T, s, p)$ immediately.
+
+Assume now that $b > 0$, and let $H := [m, m + b)$ be the top block of size $b \ge 1$. Because $\leaves(u_1) + \leaves(u_2) = \leaves(\ann(A, s + 1, s)) + \leaves(\ann(B, m, s))$ and every leaf of $\ann(A, s + 1, s)$ has second coordinate $< m$ while every leaf of $\ann(B, m, s)$ has second coordinate $\ge m$, we have
+\[
+  \cntGE(m, \pi_2(u_1)) + \cntGE(m, \pi_2(u_2)) = |\leaves(\ann(B, m, s))| = b + 1.
+\]
+On the other hand, $H = (A' \cap H) \sqcup (B' \cap H) = A'_{\ge m} \sqcup B'_{\ge m}$ (as $s < m$), so $|A'_{\ge m}| + |B'_{\ge m}| = b$. Summing Lemma~\ref{lem:sc-struct}(c) at threshold $m$ for $(u_1, A')$ and $(u_2, B')$ gives
+\[
+  b + \mathbf{1}_{\{A'_{\ge m} \ne \emptyset\}} + \mathbf{1}_{\{B'_{\ge m} \ne \emptyset\}}
+    \le \cntGE(m, \pi_2(u_1)) + \cntGE(m, \pi_2(u_2)) = b + 1.
+\]
+Therefore at most one of $A'_{\ge m}$ and $B'_{\ge m}$ is nonempty; since $H \ne \emptyset$, the entire top block $H$ is contained in either $A'$ or $B'$.
+
+By symmetry between $u_1$ and $u_2$ (up to swapping children in $\hat{w}$, which preserves $\psi_M$ and $\comm$), suppose $H \subseteq B'$. Then $\niop(u_2) = |B'| \ge |H| = b$.
+\begin{itemize}[nosep]
+  \item \emph{Case 1: $\niop(u_2) > b$.} Since $a + b + 2 = \niop(T) + 1 \le M$ and $a \le b$, inequality~\eqref{eq:psi-big} yields $\psi_M(A) + \psi_M(B) < \psi_M(u_2) \le \psi_M(u_1) + \psi_M(u_2)$. Adding the identical root term $M^{a + b + 2}$ to both sides gives $\psi_M(\ann(T, s, p)) < \psi_M(\hat{w})$.
+  \item \emph{Case 2: $\niop(u_2) = b$.} Since $H \subseteq B'$ and $|B'| = b = |H|$, we have $B' = H = [m, m + b)$ and $A' = [s + 1, m)$ (with $|A'| = a$). By Lemma~\ref{lem:sc-struct}(a), every leaf of $\pi_2(u_1)$ lies in $A' \cup \{s\} = [s, m)$, so $u_1$ has no leaves with second coordinate $\ge m$. Hence all $b + 1$ leaves of $\hat{w}$ with second coordinate $\ge m$---namely $\leaves(\ann(B, m, s))$---must lie in $u_2$. Because $|\leaves(u_2)| = \niop(u_2) + 1 = b + 1$, it follows that $\leaves(u_2) = \leaves(\ann(B, m, s))$, and cancelling from $\leaves(u_1) + \leaves(u_2)$ gives $\leaves(u_1) = \leaves(\ann(A, s + 1, s))$.
+
+  We may now apply the induction hypotheses for $A$ (to $u_1$ on $[s + 1, m)$) and $B$ (to $u_2$ on $[m, m + b)$), noting that $M \ge a + b + 2 \ge \max(a + 1, b + 1)$. Each pair satisfies either strict $\psi_M$-increase or $\comm$-equivalence (which implies $\psi_M$-equality). If either pair has strict $\psi_M$-increase, then $\psi_M(A) + \psi_M(B) < \psi_M(u_1) + \psi_M(u_2)$, whence $\psi_M(\ann(T, s, p)) < \psi_M(\hat{w})$. Otherwise $u_1 \comm \ann(A, s + 1, s)$ and $u_2 \comm \ann(B, m, s)$, whence $\hat{w} = u_1 \cdot u_2 \comm \ann(T, s, p)$. \qedhere
+\end{itemize}
+\end{proof}
+
+%======================================================================
+\section{Commutative Upper Bounds: Multilinear and Arbitrary Identities}
+\label{sec:comm-upper}
+%======================================================================
+
+For a polynomial $f = \sum_{w \in \supp(f)} c_w\, w \in \Falg_R(X)$ and a tree $T \in \Mag(X)$, define its \emph{commutativity-class sum} at $T$ by
+\[
+  \Sigma_f(T) := \sum_{\substack{w \in \supp(f) \\ w \comm T}} c_w \in R.
+\]
+Grouping the sum $\operatorname{ev}_x(f) = \sum_{w \in \supp(f)} c_w \operatorname{ev}_x(w)$ by $\comm$-equivalence classes shows that in any commutative non-associative $R$-algebra $A$, since $w \comm w' \implies \operatorname{ev}_x(w) = \operatorname{ev}_x(w')$, if $\Sigma_f(T) = 0$ for every $T \in \supp(f)$, then $\operatorname{ev}_x(f) = 0$ for every $x : X \to A$.
+
+\subsection{Multilinear Identities Over Arbitrary Commutative Rings}
+
+\begin{proposition}[Multilinear commutative upper bound]
+\label{prop:comm-multilinear}
+Let $R$ be any commutative ring, let $k \ge 1$ and $n \le k + 1$, and let $f \in \Falg_R(\{0, \dots, n-1\})$ be a multilinear polynomial. If $f$ vanishes identically on $W(k, R)$ (or on its unitization $U(k, R) = R \oplus W(k, R)$), then $\Sigma_f(T) = 0$ for every $T \in \Mag(\{0, \dots, n-1\})$, and consequently $f$ vanishes identically on every commutative non-associative $R$-algebra $A$.
+\end{proposition}
+
+\begin{proof}
+First note that the natural inclusion $a \mapsto (0, a)$ embeds $W(k, R)$ as a non-unital subalgebra of $U(k, R)$, so any identity of $U(k, R)$ is also an identity of $W(k, R)$. Assume therefore that $f$ vanishes identically on $W(k, R)$.
+
+If $n = 0$, no tree has empty leaf multiset, so $f = 0$. If $n = 1$, the only tree with leaf multiset $\{0\}$ is the single leaf $0$, and evaluating at $x_0 = e_0 \in W(k, R)$ gives $0 = (\operatorname{ev}_x(f))_0 = c_0 \cdot 1_R = c_0$, so $f = 0$.
+
+Assume $n \ge 2$; then every $w \in \supp(f)$ has $\niop(w) = n - 1 \ge 1$, so $w$ is a product $x \cdot y$. We first show that for every function $\lambda : \{0, \dots, n-1\} \to \N$ and every $L \subseteq [k]$,
+\begin{equation}
+\label{eq:ml-wc-zero}
+  \sum_{w \in \supp(f)} c_w\, \wc(L, \lambda(w), 0) = 0.
+\end{equation}
+Indeed, if some $i \in \{0, \dots, n-1\}$ has $\lambda(i) \notin L$, then since every $w \in \supp(f)$ has $i \in \leaves(w)$ and is a product, $\wc(L, \lambda(w), 0) = 0$ for every $w \in \supp(f)$. Otherwise all $\lambda(i)$ lie in $L$. Applying Lemma~\ref{lem:eval-mobius-compress}(c) yields $g : \N \to [k]$ such that $\wc(L, \lambda(w), 0) = \wc([k], (g \circ \lambda)(w), 0)$ for every $w \in \supp(f)$. By Lemma~\ref{lem:eval-mobius-compress}(a), the sum in~\eqref{eq:ml-wc-zero} is then coordinate~$0$ of $\operatorname{ev}_{e \circ g \circ \lambda}(f) = 0$, proving~\eqref{eq:ml-wc-zero}. By Lemma~\ref{lem:eval-mobius-compress}(b) (M\"obius inversion), for every $\lambda : \{0, \dots, n-1\} \to \N$ and every $K \subseteq [k]$,
+\begin{equation}
+\label{eq:ml-sc-zero}
+  \sum_{w \in \supp(f)} c_w\, \scnt(\lambda(w), K, 0) = 0.
+\end{equation}
+
+We now prove $\Sigma_f(T) = 0$ for all $T \in \supp(f)$ by strong downward induction on $\psi_n(T)$ (bounded above by $(n-1) n^n$). Fix $T \in \supp(f)$ and assume $\Sigma_f(w) = 0$ for every $w \in \supp(f)$ with $\psi_n(w) > \psi_n(T)$. Since $T$ is multilinear, $\leaves(T) = \{0, \dots, n-1\}$ has no duplicates, so there exists a function $\lambda : \{0, \dots, n-1\} \to \N$ such that $(i \mapsto (i, \lambda(i)))(T) = \ann(T, 0, 0)$. For every $w \in \supp(f)$, the annotated tree $\hat{w} := (i \mapsto (i, \lambda(i)))(w)$ satisfies $\leaves(\hat{w}) = \leaves(\ann(T, 0, 0))$, $\pi_2(\hat{w}) = \lambda(w)$, and $\psi_n(\hat{w}) = \psi_n(w)$.
+
+Apply~\eqref{eq:ml-sc-zero} with this $\lambda$ and $K := [0, n - 1) \subseteq [k]$ (valid since $n - 1 \le k$). Grouping by $\comm$-equivalence classes in $\supp(f)$ (since $\scnt(\lambda(w), K, 0)$ is $\comm$-invariant) yields
+\[
+  \sum_{[w]} \Sigma_f(w)\, \scnt(\lambda(w), [0, n - 1), 0) = 0.
+\]
+For any class $[w]$ with $\scnt(\lambda(w), [0, n - 1), 0) \ne 0$, Theorem~\ref{thm:unitriangular}(b) (with $M = n = \niop(T) + 1$, $s = p = q = 0$) implies either $\psi_n(T) < \psi_n(w)$---in which case $\Sigma_f(w) = 0$ by the induction hypothesis---or $\hat{w} \comm \ann(T, 0, 0)$, which upon projecting via $\pi_1$ forces $w \comm T$. Hence only the class $[T]$ survives, and Theorem~\ref{thm:unitriangular}(a) gives $\scnt(\lambda(T), [0, n - 1), 0) = 1$, leaving $\Sigma_f(T) = 0$.
+\end{proof}
+
+\subsection{Arbitrary Identities Over Infinite Fields and Orbit Multiplicities}
+
+When $f \in \Falg_K(X)$ is not assumed multilinear, a variable $a \in X$ may appear at multiple leaves of a tree $w$ and receive different annotations in $\ann(T, 0, 0)$. To separate repeated variables, we substitute a generic linear combination of basis vectors into $W(k, K)$ and extract multivariate polynomial coefficients.
+
+For $S \subset \N$ finite and $w \in \Mag(X)$, let $\lab(S, w) \subset \Mag(X \times \N)$ denote the finite set of all trees $t$ obtained from $w$ by annotating each leaf $a$ with an arbitrary element of $S$ (equivalently, $\pi_1(t) = w$ and every leaf $(a, l)$ of $t$ has $l \in S$).
+
+\begin{lemma}[Generic expansion and labelled exact-image-count vanishing]
+\label{lem:gen-sc}
+Let $K$ be an infinite field, let $k \ge 1$, and let $f \in \Falg_K(X)$ vanish identically on $W(k, K)$. Then for every finite $K_s \subseteq [k]$ and every multiset $m$ of elements of $X \times \N$,
+\begin{equation}
+\label{eq:lab-sc-zero}
+  \sum_{w \in \supp(f)} c_w \sum_{\substack{t \in \lab([k], w) \\ \leaves(t) = m}} \scnt(\pi_2(t), K_s, 0) = 0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For any coefficient array $c : X \times \N \to K$, define the generic point $x^{(c)} : X \to W(k, K)$ by $x^{(c)}(a) := \sum_{l \in [k]} c(a, l)\, e_l$. Expanding by multilinearity of multiplication and Lemma~\ref{lem:eval-mobius-compress}(a) shows that for every $w \in \Mag(X)$ and $\rho \in [k]$,
+\[
+  \bigl(\operatorname{ev}_{x^{(c)}}(w)\bigr)_\rho = \sum_{t \in \lab([k], w)} \Bigl(\prod_{p \in \leaves(t)} c(p)\Bigr) \wc([k], \pi_2(t), \rho).
+\]
+Summing over $w \in \supp(f)$ at $\rho = 0$ exhibits $(\operatorname{ev}_{x^{(c)}}(f))_0$ as the evaluation at $c$ of a multivariate polynomial in the indeterminates $\{Y_{a, l}\}_{a \in X,\, l \in [k]}$. Since $f$ vanishes identically on $W(k, K)$ and $K$ is infinite, every monomial coefficient of this multivariate polynomial vanishes: for every multiset $m$ on $X \times \N$,
+\begin{equation}
+\label{eq:lab-wc-full}
+  \sum_{w \in \supp(f)} c_w \sum_{\substack{t \in \lab([k], w) \\ \leaves(t) = m}} \wc([k], \pi_2(t), 0) = 0.
+\end{equation}
+
+Next, let $L \subseteq [k]$ and let $m$ be any multiset on $X \times \N$. We claim that
+\begin{equation}
+\label{eq:lab-wc-L}
+  \sum_{w \in \supp(f)} c_w \sum_{\substack{t \in \lab([k], w) \\ \leaves(t) = m}} \wc(L, \pi_2(t), 0) = 0.
+\end{equation}
+If $|m| = 0$, no tree has empty leaf multiset and the sum is empty. If $|m| = 1$, say $m = \{(a, l)\}$, then only single-leaf trees $w = a$ contribute, and $\wc(L, l, 0) = \wc([k], l, 0) = \mathbf{1}_{\{l = 0\}}$, so~\eqref{eq:lab-wc-L} is identical to~\eqref{eq:lab-wc-full}. If $|m| \ge 2$, then every $w$ contributing to~\eqref{eq:lab-wc-L} is a product $x \cdot y$. If some $(a, l) \in m$ has $l \notin L$, then every term vanishes; otherwise every $(a, l) \in m$ has $l \in L$. Applying Lemma~\ref{lem:eval-mobius-compress}(c) yields $g : \N \to [k]$, injective on $L$, such that $\wc(L, \pi_2(t), 0) = \wc([k], \pi_2(g_*(t)), 0)$ where $g_*$ acts on the second coordinate of each leaf. Because $g$ is injective on $L$, $g_*$ bijects $\{t \in \lab([k], w) : \leaves(t) = m\}$ onto $\{t' \in \lab([k], w) : \leaves(t') = g_*(m)\}$, reducing~\eqref{eq:lab-wc-L} to~\eqref{eq:lab-wc-full} at $g_*(m)$.
+
+Finally, applying M\"obius inversion (Lemma~\ref{lem:eval-mobius-compress}(b)) to~\eqref{eq:lab-wc-L} over $L \subseteq K_s$ yields~\eqref{eq:lab-sc-zero}.
+\end{proof}
+
+We now extract a \emph{characteristic-free} criterion for vanishing of every commutativity-class sum. This single proposition drives both the commutative $\operatorname{char}(K) \ne 2$ theorem below and the all-characteristic non-commutative theorem in Section~\ref{sec:noncomm}.
+
+\begin{proposition}[Characteristic-free class-sum criterion]
+\label{prop:class-sum-crit}
+Let $K$ be an infinite field (of any characteristic), let $k \ge 1$, and let $f \in \Falg_K(X)$ have degree at most $k + 1$ and vanish identically on $W(k, K)$. Suppose that for every tree $T \in \Mag(X)$ whose commutativity class intersects $\supp(f)$ (i.e., there exists $w \in \supp(f)$ with $w \comm T$), the multiplicity
+\[
+  N_k(T) := \bigl|\{t \in \lab([k], T) : t \comm \ann(T, 0, 0)\}\bigr|
+\]
+is non-zero in $K$ (i.e., $N_k(T) \cdot 1_K \ne 0$). Then $\Sigma_f(T) = 0$ for every $T \in \Mag(X)$.
+\end{proposition}
+
+\begin{proof}
+We proceed by strong downward induction on $\psi_{k+1}(T)$ for $T \in \supp(f)$; indeed, since $|\leaves(T)| \le k + 1$, we have $\niop(T) \le k$ and therefore $\psi_{k+1}(T) \le k(k+1)^{k+1}$. Fix $T \in \supp(f)$ and assume $\Sigma_f(w) = 0$ for all $w \in \supp(f)$ with $\psi_{k+1}(w) > \psi_{k+1}(T)$.
+
+Apply Lemma~\ref{lem:gen-sc} with $m := \leaves(\ann(T, 0, 0))$ and $K_s := [0, \niop(T)) \subseteq [k]$. Notice that for any $w \comm w'$, the inner sum $\Phi(w) := \sum_{t \in \lab([k], w),\, \leaves(t) = m} \scnt(\pi_2(t), K_s, 0)$ satisfies $\Phi(w) = \Phi(w')$ (inducting on the swaps generating $\comm$ bijects $\lab([k], w)$ onto $\lab([k], w')$ while preserving $\leaves$ and $\comm$, hence preserving $\scnt$). Grouping~\eqref{eq:lab-sc-zero} by $\comm$-equivalence classes gives
+\[
+  \sum_{[w]} \Sigma_f(w)\, \Phi(w) = 0.
+\]
+For any class $[w]$ with $\Phi(w) \ne 0$, some $t \in \lab([k], w)$ has $\leaves(t) = \leaves(\ann(T, 0, 0))$ and $\scnt(\pi_2(t), [0, \niop(T)), 0) \ne 0$. Since $\niop(T) + 1 \le k + 1$, Theorem~\ref{thm:unitriangular}(b) (with $M = k + 1$, $s = p = q = 0$) yields either $\psi_{k+1}(T) < \psi_{k+1}(t) = \psi_{k+1}(w)$---in which case $\Sigma_f(w) = 0$ by the induction hypothesis---or $t \comm \ann(T, 0, 0)$, which projects via $\pi_1$ to $w \comm T$.
+
+Thus only the class $[T]$ survives: $\Sigma_f(T)\, \Phi(T) = 0$. Moreover, for every $t \in \lab([k], T)$ with $\leaves(t) = \leaves(\ann(T, 0, 0))$ and $\scnt(\pi_2(t), [0, \niop(T)), 0) \ne 0$, since $\psi_{k+1}(t) = \psi_{k+1}(T)$, Theorem~\ref{thm:unitriangular}(b) forces $t \comm \ann(T, 0, 0)$, and Theorem~\ref{thm:unitriangular}(a) gives $\scnt(\pi_2(t), [0, \niop(T)), 0) = \scnt(\pi_2(\ann(T, 0, 0)), [0, \niop(T)), 0) = 1$. Conversely, every $t \in \lab([k], T)$ with $t \comm \ann(T, 0, 0)$ satisfies $\leaves(t) = \leaves(\ann(T, 0, 0))$ and contributes $1$. Therefore $\Phi(T) = N_k(T) \cdot 1_K \ne 0$ in $K$, forcing $\Sigma_f(T) = 0$.
+\end{proof}
+
+To apply Proposition~\ref{prop:class-sum-crit} in the commutative setting, we determine the exact arithmetic structure of the orbit multiplicity $N_k(T)$.
+
+\begin{lemma}[Power-of-two orbit size]
+\label{lem:orbit-pow2}
+Let $S \subset \N$ be finite, $w \in \Mag(X)$, and $a \in \Mag(X \times \N)$. Then the cardinality
+\[
+  c(S, w, a) := \bigl|\{t \in \lab(S, w) : t \comm a\}\bigr|
+\]
+is either $0$ or $2^e$ for some $e \in \N$.
+\end{lemma}
+
+\begin{proof}
+We proceed by structural induction on $w$. First observe the characterization of $\comm$ on products:
+\begin{equation}
+\label{eq:comm-mul-iff}
+  t_1 \cdot t_2 \comm u \cdot v \iff (t_1 \comm u \;\wedge\; t_2 \comm v) \;\vee\; (t_1 \comm v \;\wedge\; t_2 \comm u),
+\end{equation}
+and no leaf is $\comm$-equivalent to a product. (Indeed, the relation $\approx$ defined recursively by matching leaves and~\eqref{eq:comm-mul-iff} on products is an equivalence relation closed under swaps and congruence, hence contains $\comm$; conversely, if the right-hand side of~\eqref{eq:comm-mul-iff} holds, then $t_1 \cdot t_2 \comm u \cdot v$ because $\comm$ is a congruence and contains the swap $u \cdot v \comm v \cdot u$.)
+
+If $w = x$ is a leaf, every $t \in \lab(S, x)$ is a leaf $(x, l)$ with $l \in S$, and $t \comm a \iff t = a$; thus $c(S, x, a) \in \{0, 1\} = \{0, 2^0\}$.
+
+Now suppose $w = w_1 \cdot w_2$. If $a$ is a leaf, then $c(S, w, a) = 0$. Otherwise write $a = a_1 \cdot a_2$. By~\eqref{eq:comm-mul-iff}, the set $\{t \in \lab(S, w_1 \cdot w_2) : t \comm a_1 \cdot a_2\}$ is the image under $(t_1, t_2) \mapsto t_1 \cdot t_2$ (which is injective) of $(P_1 \times P_2) \cup (Q_1 \times Q_2)$, where
+\begin{align*}
+  P_i &:= \{t \in \lab(S, w_i) : t \comm a_i\} \quad (i = 1, 2), \\
+  Q_1 &:= \{t \in \lab(S, w_1) : t \comm a_2\}, \qquad
+  Q_2 := \{t \in \lab(S, w_2) : t \comm a_1\}.
+\end{align*}
+By the induction hypothesis, each of $|P_1|, |P_2|, |Q_1|, |Q_2|$ is $0$ or a power of~$2$.
+\begin{itemize}[nosep]
+  \item If $a_1 \comm a_2$, then $P_1 = Q_1$ and $P_2 = Q_2$, so $|(P_1 \times P_2) \cup (Q_1 \times Q_2)| = |P_1|\,|P_2|$, which is $0$ or a power of~$2$.
+  \item If $a_1 \not\comm a_2$, then $P_1 \times P_2$ and $Q_1 \times Q_2$ are disjoint (since $t_1 \in P_1 \cap Q_1$ would force $a_1 \comm t_1 \comm a_2$). Thus $c(S, w, a) = |P_1|\,|P_2| + |Q_1|\,|Q_2|$. If either product is $0$, the sum is $0$ or a power of~$2$. If both are non-zero, pick $t_1 \in P_1$ and $t_2 \in Q_2$; then $\pi_1(t_1) = w_1$, $\pi_1(t_2) = w_2$, and $t_1 \comm a_1 \comm t_2$, whence $w_1 \comm w_2$. Since $w \mapsto c(S, w, b)$ is $\comm$-invariant, it follows that $|P_1| = c(S, w_1, a_1) = c(S, w_2, a_1) = |Q_2|$ and similarly $|P_2| = |Q_1|$. Hence $c(S, w, a) = 2 |P_1|\,|P_2|$, which is a power of~$2$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:comm-exact}(a)--(b) and~\ref{thm:unital-odd}(a)]
+Theorem~\ref{thm:comm-exact}(b) and the multilinear half of Theorem~\ref{thm:unital-odd}(a) are Proposition~\ref{prop:comm-multilinear} with $k = d - 1 \ge 1$. For Theorem~\ref{thm:comm-exact}(a) and the arbitrary-identity half of Theorem~\ref{thm:unital-odd}(a), let $K$ be an infinite field with $2 \ne 0$ in $K$, set $k = d - 1 \ge 1$, and let $f \in \Falg_K(X)$ have degree at most $d = k + 1$ and vanish identically on $W(k, K)$ (or on $U(k, K)$, which restricts to $W(k, K)$). For any tree $T \in \Mag(X)$ with $w \comm T$ for some $w \in \supp(f)$, we have $\niop(T) = \niop(w) \le k$, so every leaf $(a, l)$ of $\ann(T, 0, 0)$ has $l \in [k]$ (if $\niop(T) = 0$ then $l = 0 \in [k]$ since $k \ge 1$, and if $\niop(T) > 0$ then $l \in [0, \niop(T)) \subseteq [k]$). Hence $\ann(T, 0, 0) \in \lab([k], T)$, so $N_k(T) \ge 1$. By Lemma~\ref{lem:orbit-pow2}, $N_k(T) = 2^e$ for some $e \in \N$; since $2 \ne 0$ in $K$, $N_k(T) \cdot 1_K = 2^e \cdot 1_K \ne 0$. Proposition~\ref{prop:class-sum-crit} therefore gives $\Sigma_f(T) = 0$ for all $T$, so $f$ vanishes on every commutative non-associative $K$-algebra. Finally, $\dim_K W(d-1, K) = d - 1$ and $\dim_K U(d-1, K) = d$, and both algebras are commutative.
+\end{proof}
+
+%======================================================================
+\section{Lower Bounds in the Commutative Setting: Alternating Caterpillar and Unital Parity}
+\label{sec:comm-lower}
+%======================================================================
+
+For any magma $M$, $a \in M$, and $v : \{0, \dots, n-1\} \to M$, define the left-normed product recursively by
+\[
+  \lprod(a; ()) := a, \qquad
+  \lprod(a; v_0, \dots, v_n) := \lprod(a; v_0, \dots, v_{n-1}) \cdot v_n.
+\]
+
+\begin{definition}[Alternating caterpillar polynomial]
+\label{def:alt-cat}
+Let $R$ be a commutative ring and $k \in \N$. Working in $\Falg_R(\{0, 1, \dots, k + 1\})$ (writing $x$ for variable $0$ and $y_i$ for variable $i + 1$, $0 \le i \le k$), define the \emph{alternating caterpillar} of degree $d = k + 2$ by
+\[
+  \Cat_k := \sum_{\sigma \in S_{k+1}} \sgn(\sigma)\, \lprod\bigl(x;\, y_{\sigma(0)}, y_{\sigma(1)}, \dots, y_{\sigma(k)}\bigr)
+  \in \Falg_R(\{0, \dots, k + 1\}).
+\]
+\end{definition}
+
+Clearly $\Cat_k$ is multilinear of degree $k + 2$: it alternates in the $k + 1$ variables $y_0, \dots, y_k$, with the distinguished variable $x$ fixed in the innermost left-normed position.
+
+\begin{proposition}[Alternating caterpillar: non-vanishing on $W(k+1, R)$ and general lower bound]
+\label{prop:cat-basic}
+Let $k \in \N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item Over any field $K$ and any finite-dimensional $K$-algebra $A$ (commutative or not, unital or not) with $\dim_K A \le k$, $\Cat_k$ vanishes identically on $A$.
+  \item Over any nontrivial commutative ring $R$, $\Cat_k$ does not vanish identically on $W(k + 1, R)$: substituting $x = e_k$ and $y_i = e_{k - i}$ ($0 \le i \le k$) yields
+  \[
+    \bigl(\operatorname{ev}( \Cat_k )\bigr)_0 = 1_R \ne 0.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} Fix $x \in A$. The map $\varphi_x : A^{k+1} \to A$ sending $(y_0, \dots, y_k)$ to $\operatorname{ev}_{(x, y)}(\Cat_k) = \sum_{\sigma \in S_{k+1}} \sgn(\sigma)\, \lprod(x; y_{\sigma(0)}, \dots, y_{\sigma(k)})$ is the alternatization of a $(k+1)$-linear map $A^{k+1} \to A$, hence is an alternating $(k+1)$-linear map. Since $\dim_K A \le k < k + 1$, any $k + 1$ vectors in $A$ are linearly dependent, so $\varphi_x \equiv 0$.
+
+\emph{(b)} For any $z \in W(k + 1, R)$ and $j, \rho \in [k + 1]$, Definition~\ref{def:W} gives $(z \cdot e_j)_\rho = z_j$ if $\rho \le j$ and $0$ otherwise. Inducting on $n \ge 0$ shows that for any $g : \{0, \dots, n\} \to [k + 1]$ and $\rho \in [k + 1]$,
+\[
+  \bigl(\lprod(z; e_{g(0)}, \dots, e_{g(n)})\bigr)_\rho =
+  \begin{cases}
+    z_{g(0)} & \text{if } g(0) \ge g(1) \ge \cdots \ge g(n) \ge \rho, \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Take $z = e_k$, $n = k$, $\rho = 0$, and $g(i) = k - \sigma(i)$ for $\sigma \in S_{k+1}$. The non-increasing condition $k - \sigma(0) \ge k - \sigma(1) \ge \cdots \ge k - \sigma(k)$ is equivalent to $\sigma(0) \le \sigma(1) \le \cdots \le \sigma(k)$, i.e., $\sigma$ is monotone on $[k + 1]$. Because $\sigma$ is a bijection on a finite linear order, monotonicity forces $\sigma = \mathrm{id}$ (if $\sigma \ne \mathrm{id}$, the least $i$ with $\sigma(i) \ne i$ satisfies $\sigma(i) > i$ and $\sigma^{-1}(i) > i$, contradicting monotonicity). Thus only $\sigma = \mathrm{id}$ contributes, with value $(e_k)_{k - 0} = 1_R$ and $\sgn(\mathrm{id}) = 1$.
+\end{proof}
+
+Proposition~\ref{prop:cat-basic} immediately completes the proof of Theorem~\ref{thm:comm-exact}(c). We now prove the odd-degree unital parity theorem, which requires no assumption on commutativity, associativity, or the characteristic of $K$.
+
+\begin{proposition}[Odd-degree unital vanishing of the alternating caterpillar]
+\label{prop:cat-unital}
+Let $K$ be any field, let $k \in \N$ be \emph{odd} (so $d = k + 2 \ge 3$ is odd and $k + 1$ is even), and let $A$ be a finite-dimensional $K$-algebra (commutative or not, associative or not) possessing a right identity element $\mathbf{1} \in A$ (i.e., $a \cdot \mathbf{1} = a$ for all $a \in A$). If $\dim_K A \le k + 1$, then $\Cat_k$ vanishes identically on $A$.
+\end{proposition}
+
+\begin{proof}
+Fix $x \in A$ and let $\varphi_x : A^{k+1} \to A$ be the alternating $(k+1)$-linear map $\varphi_x(y_0, \dots, y_k) := \operatorname{ev}_{(x, y)}(\Cat_k)$. We first prove the key vanishing property: if $v_j = \mathbf{1}$ for some $j \in [k + 1]$, then $\varphi_x(v) = 0$.
+
+\emph{Step 1: Adjacent swaps across $\mathbf{1}$.} For any $a \in A$, any $u : [k + 1] \to A$, and any adjacent indices $p, p + 1 \in [k + 1]$ such that $u_p = \mathbf{1}$ or $u_{p+1} = \mathbf{1}$, swapping $u_p$ and $u_{p+1}$ leaves $\lprod(a; u)$ unchanged. Indeed, writing $z := \lprod(a; u_0, \dots, u_{p-1})$, we have
+\[
+  (z \cdot \mathbf{1}) \cdot b = z \cdot b = (z \cdot b) \cdot \mathbf{1}
+\]
+for every $b \in A$, so the prefix up to index $p + 1$ is identical before and after the swap, and the remaining right multiplications proceed identically.
+
+\emph{Step 2: Sign-reversing pairing without dividing by~$2$.} Because $k + 1$ is even, define the fixed-point-free involution $\pi : [k + 1] \to [k + 1]$ pairing adjacent indices $\{0, 1\}, \{2, 3\}, \dots, \{k - 1, k\}$:
+\[
+  \pi(p) := \begin{cases} p + 1 & \text{if } p \text{ is even,} \\ p - 1 & \text{if } p \text{ is odd.} \end{cases}
+\]
+Suppose $v_j = \mathbf{1}$. Split $S_{k+1} = E_j \sqcup O_j$ according to whether $\sigma^{-1}(j)$ is even or odd. Define a bijection $\tau : E_j \xrightarrow{\sim} O_j$ by $\tau(\sigma) := \sigma \circ (p\;\; \pi(p))$ where $p = \sigma^{-1}(j)$ (noting that $\tau(\sigma)^{-1}(j) = \pi(p)$ is odd, and composing again with the same transposition recovers $\sigma$). For every $\sigma \in E_j$:
+\begin{itemize}[nosep]
+  \item $\sgn(\tau(\sigma)) = -\sgn(\sigma)$, because $(p\;\; \pi(p))$ is a transposition ($p \ne \pi(p)$);
+  \item $(v \circ \sigma)(p) = v_j = \mathbf{1}$, and $p, \pi(p) = p + 1$ are adjacent, so Step~1 gives $\lprod(x; v \circ \tau(\sigma)) = \lprod(x; v \circ \sigma)$.
+\end{itemize}
+Therefore, in \emph{every} characteristic (including $\operatorname{char}(K) = 2$),
+\[
+  \varphi_x(v) = \sum_{\sigma \in E_j} \Bigl(\sgn(\sigma)\, \lprod(x; v \circ \sigma) + \sgn(\tau(\sigma))\, \lprod(x; v \circ \tau(\sigma))\Bigr) = 0.
+\]
+
+\emph{Step 3: Basis expansion.} Now let $y = (y_0, \dots, y_k) \in A^{k+1}$ be arbitrary. If $y_0, \dots, y_k$ are linearly dependent, then $\varphi_x(y) = 0$ because $\varphi_x$ is alternating. Suppose instead that $y_0, \dots, y_k$ are linearly independent. Since $\dim_K A \le k + 1$, they span $A$, so we can write $\mathbf{1} = \sum_{i = 0}^k c_i y_i$ for scalars $c_0, \dots, c_k \in K$. For each $j \in [k + 1]$, substituting $\mathbf{1}$ into the $j$-th slot and expanding by multilinearity kills every term $i \ne j$ (which repeats $y_i$ in two slots), giving
+\[
+  0 = \varphi_x(y_0, \dots, y_{j-1}, \mathbf{1}, y_{j+1}, \dots, y_k) = c_j\, \varphi_x(y_0, \dots, y_k)
+\]
+by Step~2. If $\varphi_x(y) \ne 0$, then $c_j = 0$ for every $j \in [k + 1]$, whence $\mathbf{1} = 0$; but then $x = x \cdot \mathbf{1} = 0$, so $\varphi_x(y) = 0$, contradiction. Hence $\varphi_x(y) = 0$ for all $x, y$.
+\end{proof}
+
+Combining Propositions~\ref{prop:cat-basic}(b) and~\ref{prop:cat-unital} proves Theorem~\ref{thm:unital-odd}(b); combining this with Theorem~\ref{thm:unital-odd}(a) (and Theorem~\ref{thm:comm-exact}(c) for the lower bound $d - 1$ when $d$ is even) completes the proof of Theorem~\ref{thm:unital-odd}(c).
+
+%======================================================================
+\section{Non-Commutative Non-Associative Algebras: Linear Upper and Lower Bounds}
+\label{sec:noncomm}
+%======================================================================
+
+We now drop commutativity and treat the free non-associative algebra $\Falg_R(X)$ directly.
+
+\subsection{The Cyclically Tagged Triple Algebra and Tree Rigidity}
+
+To break commutativity cleanly while reusing the entire unitriangularity machinery of $W(k, R)$, we form a $3$-component cyclic product over $\Z/3\Z$.
+
+\begin{definition}[Cyclically tagged triple algebra $T(k, R)$ and positional tagging]
+\label{def:T-ptag}
+Let $R$ be a commutative ring and $k \in \N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item Define $T(k, R) := W(k, R)^{\Z/3\Z}$ with componentwise $R$-module structure and bilinear product
+  \[
+    (x * y)_\tau := x_{\tau + 1} \cdot y_{\tau + 2} \qquad (\tau \in \Z/3\Z),
+  \]
+  where $\cdot$ is the product in $W(k, R)$. Let $U_T(k, R) := R \oplus T(k, R)$ be its standard unitization. For $\sigma \in \Z/3\Z$ and $z \in W(k, R)$, let $\iota_\sigma(z) \in T(k, R)$ denote the element supported in coordinate $\sigma$ with value $z$.
+  \item Define the \emph{positional tagging} $\ptag : \Mag(X) \times \Z/3\Z \to \Mag(X \times \Z/3\Z)$ recursively by
+  \[
+    \ptag(a, \tau) := (a, \tau), \qquad
+    \ptag(u \cdot v, \tau) := \ptag(u, \tau + 1) \cdot \ptag(v, \tau + 2).
+  \]
+\end{enumerate}
+\end{definition}
+
+When $R$ is nontrivial, $T(k, R)$ is free of rank $3k$ and $U_T(k, R)$ is a unital non-associative $R$-algebra free of rank $3k + 1$.
+
+\begin{lemma}[Evaluation and rigidity of positional tagging]
+\label{lem:ptag-rigid}
+Let $R$ be a commutative ring and $k \in \N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Coordinate evaluation.)} For any $x : X \to T(k, R)$, any $w \in \Mag(X)$, and any $\tau \in \Z/3\Z$,
+  \[
+    \bigl(\operatorname{ev}_x(w)\bigr)_\tau = \operatorname{ev}_{\tilde{x}}\bigl(\ptag(w, \tau)\bigr) \in W(k, R),
+  \]
+  where $\tilde{x} : X \times \Z/3\Z \to W(k, R)$ is given by $\tilde{x}(a, \sigma) := x(a)_\sigma$.
+  \item \emph{(Rigidity.)} For any $u, w \in \Mag(X)$ and $\sigma', \sigma \in \Z/3\Z$, if $\ptag(u, \sigma') \comm \ptag(w, \sigma)$, then $\sigma' = \sigma$ and $u = w$.
+  \item \emph{(Trivial labelling automorphisms.)} Let $\beta$ be any set, $w \in \Mag(X)$, $\tau \in \Z/3\Z$, and $t, t' \in \Mag((X \times \Z/3\Z) \times \beta)$. If $\pi_1(t) \comm \ptag(w, \tau)$, $\pi_1(t') = \pi_1(t)$, and $t \comm t'$, then $t = t'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Immediate structural induction on $w$ using Definition~\ref{def:T-ptag}.
+
+\emph{(b)} Structural induction on $w$. If $w = a$ is a leaf, then $\ptag(u, \sigma') \comm (a, \sigma)$ forces $u$ to be a leaf $a'$ with $(a', \sigma') = (a, \sigma)$. If $w = w_1 \cdot w_2$, then $\ptag(u, \sigma')$ cannot be a leaf, so $u = u_1 \cdot u_2$, and~\eqref{eq:comm-mul-iff} yields two cases:
+\begin{itemize}[nosep]
+  \item \emph{Direct match:} $\ptag(u_1, \sigma' + 1) \comm \ptag(w_1, \sigma + 1)$ and $\ptag(u_2, \sigma' + 2) \comm \ptag(w_2, \sigma + 2)$. By induction, $\sigma' + 1 = \sigma + 1$ (so $\sigma' = \sigma$), $u_1 = w_1$, and $u_2 = w_2$, hence $u = w$.
+  \item \emph{Swapped match:} $\ptag(u_1, \sigma' + 1) \comm \ptag(w_2, \sigma + 2)$ and $\ptag(u_2, \sigma' + 2) \comm \ptag(w_1, \sigma + 1)$. By induction, $\sigma' + 1 = \sigma + 2$ and $\sigma' + 2 = \sigma + 1$ in $\Z/3\Z$, which implies $2 \equiv 0 \pmod 3$, impossible.
+\end{itemize}
+
+\emph{(c)} Structural induction on $w$. For a leaf $w = a$, $\pi_1(t) = \pi_1(t') = (a, \tau)$, so $t$ and $t'$ are leaves with $t \comm t'$, forcing $t = t'$. For $w = w_1 \cdot w_2$, $t = t_1 \cdot t_2$ and $t' = t'_1 \cdot t'_2$ with $\pi_1(t'_i) = \pi_1(t_i)$. By~\eqref{eq:comm-mul-iff} applied to $\pi_1(t_1 \cdot t_2) \comm \ptag(w_1, \tau + 1) \cdot \ptag(w_2, \tau + 2)$, either
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\pi_1(t_1) \comm \ptag(w_1, \tau + 1)$ and $\pi_1(t_2) \comm \ptag(w_2, \tau + 2)$, or
+  \item $\pi_1(t_1) \comm \ptag(w_2, \tau + 2)$ and $\pi_1(t_2) \comm \ptag(w_1, \tau + 1)$.
+\end{enumerate}
+Since $t \comm t'$,~\eqref{eq:comm-mul-iff} gives either $(t_1 \comm t'_1 \wedge t_2 \comm t'_2)$, whence $t_1 = t'_1$ and $t_2 = t'_2$ by induction in both cases~(i) and~(ii), or $(t_1 \comm t'_2 \wedge t_2 \comm t'_1)$. In the swapped case, projecting via $\pi_1$ yields $\pi_1(t_1) \comm \pi_1(t'_2) = \pi_1(t_2)$, so in either case~(i) or~(ii) we obtain $\ptag(w_1, \tau + 1) \comm \ptag(w_2, \tau + 2)$, contradicting~(b) since $\tau + 1 \ne \tau + 2$ in $\Z/3\Z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:noncomm}(a)]
+Set $k := d - 1 \ge 1$. Again $T(k, R)$ embeds into $U_T(k, R)$ via $a \mapsto (0, a)$, so it suffices to prove both statements for $T(k, R)$.
+
+\emph{Arbitrary identities over any infinite field $K$ (including $\operatorname{char}(K) = 2$).} Let $f \in \Falg_K(X)$ have degree at most $d = k + 1$ and vanish identically on $T(k, K)$. Define the pushed-forward polynomial $\tilde{f} \in \Falg_K(X \times \Z/3\Z)$ by
+\[
+  \tilde{f} := \sum_{w \in \supp(f)} c_w\, \ptag(w, 0).
+\]
+By Lemma~\ref{lem:ptag-rigid}(b), $\ptag(\cdot, 0)$ is injective on $\Mag(X)$, so $\tilde{f}$ has support $\{\ptag(w, 0) : w \in \supp(f)\}$, coefficient $c_w$ at $\ptag(w, 0)$, and degree at most $k + 1$ (since $\niop(\ptag(w, 0)) = \niop(w)$). For any $\tilde{x} : X \times \Z/3\Z \to W(k, K)$, define $x : X \to T(k, K)$ by $x(a)_\sigma := \tilde{x}(a, \sigma)$; then by Lemma~\ref{lem:ptag-rigid}(a),
+\[
+  \operatorname{ev}_{\tilde{x}}(\tilde{f}) = \bigl(\operatorname{ev}_x(f)\bigr)_0 = 0.
+\]
+Hence $\tilde{f}$ vanishes identically on $W(k, K)$.
+
+Now let $T_0 \in \Mag(X \times \Z/3\Z)$ be any tree whose commutativity class intersects $\supp(\tilde{f})$, so $T_0 \comm \ptag(w, 0)$ for some $w \in \supp(f)$. Then $\niop(T_0) = \niop(\ptag(w, 0)) = \niop(w) \le k$, so $\ann(T_0, 0, 0) \in \lab([k], T_0)$. Moreover, if $t \in \lab([k], T_0)$ satisfies $t \comm \ann(T_0, 0, 0)$, then $\pi_1(t) = T_0 \comm \ptag(w, 0)$ and $\pi_1(\ann(T_0, 0, 0)) = T_0 = \pi_1(t)$, so Lemma~\ref{lem:ptag-rigid}(c) forces $t = \ann(T_0, 0, 0)$. Thus the orbit multiplicity is exactly
+\[
+  N_k(T_0) = \bigl|\{t \in \lab([k], T_0) : t \comm \ann(T_0, 0, 0)\}\bigr| = 1,
+\]
+which is non-zero in \emph{every} field $K$ (characteristic~$2$ included). Proposition~\ref{prop:class-sum-crit} therefore yields $\Sigma_{\tilde{f}}(\ptag(w, 0)) = 0$ for every $w \in \supp(f)$. Finally, by rigidity (Lemma~\ref{lem:ptag-rigid}(b)), the only $w' \in \supp(f)$ with $\ptag(w', 0) \comm \ptag(w, 0)$ is $w' = w$ itself, so $c_w = \Sigma_{\tilde{f}}(\ptag(w, 0)) = 0$. Hence $f = 0$.
+
+\emph{Multilinear identities over any commutative ring $R$.} Let $f \in \Falg_R(\{0, \dots, n-1\})$ be multilinear with $n \le d = k + 1$ and vanish identically on $T(k, R)$. Fix $w_0 \in \supp(f)$; we prove $c_{w_0} = 0$. Since $|\leaves(w_0)| = n \ge 1$, if $n < 2$ then $n = 1$, $w_0$ is the unique leaf $0$, and evaluating $f$ at $x_0 = \iota_0(e_0)$ gives $c_{w_0} = 0$. Assume $n \ge 2$. Since $\leaves(w_0) = \{0, \dots, n-1\}$ has no duplicates, there is a unique tag word $b : \{0, \dots, n-1\} \to \Z/3\Z$ such that $(i \mapsto (i, b(i)))(w_0) = \ptag(w_0, 0)$. For any $y : \{0, \dots, n-1\} \to W(k, R)$ and any $w \in \Mag(\{0, \dots, n-1\})$, structural induction using Definition~\ref{def:T-ptag}(a) gives
+\[
+  \bigl(\operatorname{ev}_{i \mapsto \iota_{b(i)}(y_i)}(w)\bigr)_\tau =
+  \begin{cases}
+    \operatorname{ev}_y(w) & \text{if } (i \mapsto (i, b(i)))(w) = \ptag(w, \tau), \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Setting $\tau = 0$, the filtered multilinear polynomial
+\[
+  g := \sum_{\substack{w \in \supp(f) \\ (i \mapsto (i, b(i)))(w) = \ptag(w, 0)}} c_w\, w \in \Falg_R(\{0, \dots, n-1\})
+\]
+vanishes identically on $W(k, R)$. By Proposition~\ref{prop:comm-multilinear}, $\Sigma_g(w_0) = 0$. For every $w \in \supp(g)$ with $w \comm w_0$, we have $\ptag(w, 0) = (i \mapsto (i, b(i)))(w) \comm (i \mapsto (i, b(i)))(w_0) = \ptag(w_0, 0)$, so Lemma~\ref{lem:ptag-rigid}(b) forces $w = w_0$. Thus $c_{w_0} = \Sigma_g(w_0) = 0$, and hence $f = 0$.
+\end{proof}
+
+\subsection{The Catalan Alternating-Map Lower Bound}
+
+We now prove the lower bound in Theorem~\ref{thm:noncomm}(b)--(c). Fix $n \in \N$ and write $d := n + 1 \ge 1$. Let $\mathcal{B}_n$ denote the set of unlabelled planar binary tree shapes with $n$ internal nodes ($d$ leaves); it is a classical fact that $|\mathcal{B}_n| = C_n = \frac{1}{n+1}\binom{2n}{n}$.
+
+For each tree $w \in \Mag(\alpha)$, let $\operatorname{shape}(w)$ denote its underlying unlabelled planar binary tree shape. For each $t \in \mathcal{B}_n$, let $w_t \in \Mag([d])$ be the unique tree of shape $t$ whose leaves are labelled $0, 1, \dots, d - 1$ in left-to-right order (so $\leaves(w_t) = [d]$). Define the alternating shape polynomial
+\[
+  P_t := \sum_{\sigma \in S_d} \sgn(\sigma)\, \sigma(w_t) \in \Falg_K([d]).
+\]
+
+\begin{lemma}[Linear independence and evaluation of shape polynomials]
+\label{lem:alt-shape}
+Let $K$ be a field and $d = n + 1 \ge 1$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item For every $t \in \mathcal{B}_n$, $P_t$ is multilinear of degree $d$. Its coefficient at $w_t$ is $1$, and its coefficient at any $w' \in \Mag([d])$ with $\operatorname{shape}(w') \ne t$ is $0$.
+  \item For every $K$-algebra $A$, the map $\Phi_t : A^d \to A$ defined by $\Phi_t(x) := \operatorname{ev}_x(P_t)$ is an alternating $d$-linear map.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Every permutation $\sigma \in S_d$ preserves $\operatorname{shape}(\sigma(w_t)) = t$ and $\leaves(\sigma(w_t)) = [d]$, so $P_t$ is multilinear and supported on trees of shape~$t$. Since the leaves of $w_t$ are pairwise distinct, $\sigma(w_t) = w_t$ holds if and only if $\sigma = \mathrm{id}$, giving coefficient $\sgn(\mathrm{id}) = 1$ at $w_t$.
+
+\emph{(b)} For each tree $w_t$ with leaf multiset $[d]$, the evaluation $x \mapsto \operatorname{ev}_x(w_t)$ is $d$-linear on $A^d$, and $\Phi_t$ is its alternatization $\sum_{\sigma \in S_d} \sgn(\sigma)\, \operatorname{ev}_{x \circ \sigma}(w_t)$, hence an alternating $d$-linear map $A^d \to A$.
+\end{proof}
+
+\begin{lemma}[Elementary binomial doubling bound]
+\label{lem:binom-doubling}
+Let $m, n \in \N$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item If $m \le n$, then $m \binom{m}{n+1} = 0 < C_n$.
+  \item If $m \le 2n + 1$, then $2 \binom{m}{n+1} \le \binom{m+1}{n+1}$.
+  \item If $m \le 2n$, then $\binom{m}{n+1}\, 2^{2n - m} \le \binom{2n}{n+1} \le (n + 1) C_n$.
+  \item If $2(n + 1)^2 \cdot 2^m < 4^n$, then $m \binom{m}{n+1} < C_n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} For $m \le n < n + 1$, $\binom{m}{n+1} = 0$, while $C_n \ge 1$.
+
+\emph{(b)} Since $m \le 2n + 1$, we have $m - n \le n + 1$, so the identity $(n + 1)\binom{m}{n+1} = (m - n)\binom{m}{n}$ yields $(n + 1)\binom{m}{n+1} \le (n + 1)\binom{m}{n}$, hence $\binom{m}{n+1} \le \binom{m}{n}$. Pascal's identity $\binom{m+1}{n+1} = \binom{m}{n+1} + \binom{m}{n}$ immediately gives $2\binom{m}{n+1} \le \binom{m+1}{n+1}$.
+
+\emph{(c)} Induct on $t := 2n - m \ge 0$ using~(b) (at each step $m \le 2n - 1 < 2n + 1$) to get $\binom{m}{n+1} 2^{2n - m} \le \binom{2n}{n+1}$. Since $n \binom{2n}{n} = (n + 1)\binom{2n}{n+1}$, we have $\binom{2n}{n+1} \le \binom{2n}{n} = (n + 1) C_n$.
+
+\emph{(d)} Assume $2(n + 1)^2 \cdot 2^m < 4^n = 2^{2n}$. Since $2(n + 1)^2 \ge 2 > 1$, necessarily $2^m < 2^{2n}$, so $m < 2n < 2(n + 1)$. Using~(c),
+\begin{align*}
+  m \binom{m}{n+1} \cdot 2^{2n}
+    &= m \cdot \left(\binom{m}{n+1} 2^{2n - m}\right) \cdot 2^m \\
+    &\le 2(n + 1) \cdot (n + 1) C_n \cdot 2^m
+    = 2(n + 1)^2 2^m C_n
+    < 4^n C_n = 2^{2n} C_n.
+\end{align*}
+Dividing by $2^{2n} > 0$ yields $m \binom{m}{n+1} < C_n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:noncomm}(b)--(c)]
+Let $d = n + 1 \ge 1$ and let $A$ be a finite-dimensional $K$-algebra of dimension $m = \dim_K A$ with $m \binom{m}{d} < C_n$. Fix a basis $(b_0, \dots, b_{m-1})$ of $A$ with coordinate projections $\pi_r : A \to K$ ($r \in [m]$). Any alternating $d$-linear map $\Phi : A^d \to A$ is uniquely determined by the values $\pi_r(\Phi(b_{s_0}, \dots, b_{s_{d-1}})) \in K$ as $r$ ranges over $[m]$ and $S = \{s_0 < \dots < s_{d-1}\}$ ranges over the $\binom{m}{d}$ subsets of $[m]$ of cardinality~$d$. Thus the space $\operatorname{Alt}_K^d(A, A)$ of alternating $d$-linear maps $A^d \to A$ embeds linearly into $K^{[m] \times \binom{[m]}{d}}$, so $\dim_K \operatorname{Alt}_K^d(A, A) \le m \binom{m}{d}$.
+
+Consider the $K$-linear evaluation map
+\[
+  \Psi : K^{\mathcal{B}_n} \longrightarrow \operatorname{Alt}_K^d(A, A), \qquad
+  c \longmapsto \sum_{t \in \mathcal{B}_n} c_t\, \Phi_t,
+\]
+well-defined by Lemma~\ref{lem:alt-shape}(b). Since $\dim_K K^{\mathcal{B}_n} = |\mathcal{B}_n| = C_n > m \binom{m}{d} \ge \dim_K \operatorname{Alt}_K^d(A, A)$, the map $\Psi$ has a non-zero kernel element $c \in K^{\mathcal{B}_n} \setminus \{0\}$. Set $f := \sum_{t \in \mathcal{B}_n} c_t P_t \in \Falg_K([d])$. By Lemma~\ref{lem:alt-shape}(a), $f$ is multilinear of degree $d$ and satisfies $\operatorname{coeff}_{w_t}(f) = c_t$ for every $t \in \mathcal{B}_n$; since $c \ne 0$, we have $f \ne 0$. On the other hand, $\operatorname{ev}_x(f) = \Psi(c)(x) = 0$ for all $x \in A^d$, proving Theorem~\ref{thm:noncomm}(b).
+
+Part~(c) follows immediately from Lemma~\ref{lem:binom-doubling}(a) and~(d) combined with Part~(b).
+\end{proof}
+
+%======================================================================
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+%======================================================================
+
+The proofs of Theorems~\ref{thm:comm-exact}, \ref{thm:unital-odd}, and~\ref{thm:noncomm} and all supporting definitions, lemmas, and propositions in Sections~\ref{sec:suffix}--\ref{sec:noncomm} are formally verified in Lean~4 (\texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0}) in the self-contained package \code{TruthMines/IdentityFreeDimension} (18 Lean modules, 4,751 lines total, with zero dependencies on \code{TruthMines/Core/} or any other local package) at the pinned repository snapshot
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/e0a7f514a470efc0aa8ddf6768d8cbc1863a1993/TruthMines/IdentityFreeDimension}\\[2pt]
+  {\footnotesize commit SHA \texttt{e0a7f514a470efc0aa8ddf6768d8cbc1863a1993}}\\
+  {\footnotesize package tree SHA \texttt{c71ba7f3ba6baf2ec6f218d8b00a14d45d05c21e}}
+\end{center}
+
+\paragraph{Verification protocol and axiom audit.}
+All 18 modules in the package \code{TruthMines/IdentityFreeDimension} were compiled from a clean detached worktree at the pinned snapshot and audited against compiled \texttt{.olean} files via
+\begin{center}
+  {\footnotesize\texttt{lake build TruthMines.IdentityFreeDimension.Main \textbackslash}}\\
+  {\footnotesize\texttt{TruthMines.IdentityFreeDimension.NonCommutativeMain}}\\
+  {\footnotesize\texttt{python3 -E -B tools/verify\_lean.py -{}-compiled -{}-require-compiled \textbackslash}}\\
+  {\footnotesize\texttt{TruthMines/IdentityFreeDimension/*.lean}}
+\end{center}
+The verifier reported \texttt{[PASS]} for each of the 18 modules and zero \texttt{[FAIL]}, emitting 200 public theorem records across the 18 modules---consisting of 171 explicit public \texttt{theorem} declarations (164 plain and 7 attributed with \texttt{@[simp]} or \texttt{@[ext]}), 10 proposition-valued \texttt{instance} records, and 19 further automatically generated equational and recursor records (with 4 generated equation names appearing in two module reports, giving 196 distinct fully qualified names)---while the source additionally contains 27 \texttt{private} helper lemmas. Zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates occur anywhere in the package.
+Explicit \texttt{\#print axioms} checks on the 16 principal declarations
+\begin{center}
+  {\footnotesize\texttt{minimal\_dimension\_of\_char\_ne\_two, unital\_dimension\_of\_char\_ne\_two, unital\_minimal\_dimension\_odd,}}\\
+  {\footnotesize\texttt{minimal\_dimension, unital\_dimension, exists\_multilinear\_identity\_of\_finrank\_le,}}\\
+  {\footnotesize\texttt{exists\_multilinear\_identity\_of\_unital, noncommutative\_dimension\_of\_infinite, noncommutative\_dimension,}}\\
+  {\footnotesize\texttt{exists\_multilinear\_identity\_of\_choose\_lt\_catalan, exists\_multilinear\_identity\_of\_two\_pow\_lt,}}\\
+  {\footnotesize\texttt{mul\_choose\_lt\_catalan\_of\_le, identity\_of\_W, identity\_of\_unitization, identity\_of\_T, identity\_of\_unitization\_T}}
+\end{center}
+confirm dependence solely on the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+\paragraph{Formal scope and fidelity notes.}
+We record four points in the correspondence between the mathematical text and the Lean~4 formalization:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Parameterization by $k$ vs.\ $d$.} In \code{Main.lean} and \code{NonCommutativeMain.lean}, the degree $d \ge 2$ is parameterized as $d = k + 2$ ($k \in \N$), so the suffix-sum algebra is \code{W (k + 1) K} of dimension $k + 1 = d - 1$ and the tagged triple algebra is \code{T (k + 1) K} of dimension $3(k + 1) = 3(d - 1)$ (unitization dimension $3(k + 1) + 1 = 3d - 2$). In \code{CatalanBound.lean}, the degree $d \ge 1$ is parameterized as $d = n + 1$ ($n \in \N$).
+  \item \emph{Composite statements.} Theorem~\ref{thm:unital-odd}(b) combines the right-identity vanishing theorem \texttt{\footnotesize altCaterpillar\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak unital} (\code{UnitalLowerBound.lean}, specialized to unital rings via \code{mul_one} in \texttt{\footnotesize exists\_\allowbreak multilinear\_\allowbreak identity\_\allowbreak of\_\allowbreak unital}) with \texttt{\footnotesize altCaterpillar\_\allowbreak ne\_\allowbreak zero} (\code{LowerBound.lean}). In Theorem~\ref{thm:unital-odd}(c), the odd-$d$ exactness is \texttt{\footnotesize unital\_\allowbreak minimal\_\allowbreak dimension\_\allowbreak odd}, while the even-$d$ bracket $\{d-1, d\}$ combines \texttt{\footnotesize unital\_\allowbreak dimension\_\allowbreak of\_\allowbreak char\_\allowbreak ne\_\allowbreak two} with \texttt{\footnotesize exists\_\allowbreak multilinear\_\allowbreak identity\_\allowbreak of\_\allowbreak finrank\_\allowbreak le}.
+  \item \emph{Closed-form integer inequality.} Lean formalizes the exact integer inequality \texttt{2 * (n + 1) \^{} 2 * 2 \^{} m < 4 \^{} n} (in \code{CatalanBound.lean}, via \texttt{\footnotesize mul\_\allowbreak choose\_\allowbreak lt\_\allowbreak catalan} and \texttt{\footnotesize exists\_\allowbreak multilinear\_\allowbreak identity\_\allowbreak of\_\allowbreak two\_\allowbreak pow\_\allowbreak lt}); the real-logarithm rearrangement $m \ge 2d - 2\log_2 d - 3$ and upper bound $L(d) \le 2d - 2$ appear in Remark~\ref{rem:noncomm-asymptotics} and are outside the formalization.
+  \item \emph{Expository context outside Lean.} Remark~\ref{rem:const-term} (constant-term reduction), the forward direction of the commutativity-class characterization in Section~\ref{sec:intro}, the $d = 2$ base-field example in Remark~\ref{rem:even-gap}, the real-logarithm rearrangement and asymptotics $L(d) \sim 2d$ and $M_{\mathrm{MP}}(d) \sim (4/e)\,d$ in Remark~\ref{rem:noncomm-asymptotics}, the numerical entries in Table~\ref{tab:noncomm-bounds}, and the literature comparisons in Section~\ref{sec:intro} are expository context outside the Lean formalization.
+\end{enumerate}
+
+Table~\ref{tab:lean-map} summarizes the correspondence across all 18 modules in the package \code{TruthMines/IdentityFreeDimension/} (namespace \code{TruthMines.IdentityFreeDimension}).
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between mathematical results and Lean~4 declarations across all 18 modules of \code{TruthMines/IdentityFreeDimension/} (namespace \code{TruthMines.IdentityFreeDimension}).}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.48\textwidth} @{}}
+\toprule
+Paper reference & Module & Lean~4 declaration \\
+\midrule
+Theorems~\ref{thm:comm-exact} and~\ref{thm:unital-odd} & \lean{Main.lean} & \lean{isMultilinear_altCaterpillar}, \lean{IsMultilinear.card_leaves}, \lean{exists_multilinear_identity_of_finrank_le}, \lean{minimal_dimension_of_char_ne_two}, \lean{unital_dimension_of_char_ne_two}, \lean{exists_multilinear_identity_of_unital}, \lean{unital_minimal_dimension_odd}, \lean{minimal_dimension}, \lean{unital_dimension} \\
+Theorem~\ref{thm:noncomm} & \lean{NonCommutativeMain.lean} & \lean{noncommutative_dimension_of_infinite}, \lean{noncommutative_dimension} \\
+Section~\ref{sec:suffix}, Definition~\ref{def:ann-psi} & \lean{Defs.lean} & \lean{ni}, \lean{leaves}, \lean{tmap}, \lean{wc}, \lean{sc}, \lean{cntGE}, \lean{ann}, \lean{psi}, \lean{CommRel} \\
+Definition~\ref{def:W}, Lemma~\ref{lem:eval-mobius-compress}(a) & \lean{Algebra.lean} & \lean{W}, \lean{W.mul_apply}, \lean{W.finrank_eq}, \lean{W.e}, \lean{W.lift_e_apply}, \lean{lift_eq_sum} \\
+Lemma~\ref{lem:sc-struct} & \lean{Basic.lean} & \lean{card_leaves}, \lean{CommRel.lift_eq}, \lean{ni_ann}, \lean{psi_ann}, \lean{sc_ne_zero_card_le}, \lean{bij_of_parts}, \lean{sc_mul_ne_zero_bij}, \lean{sc_commRel}, \lean{sc_ne_zero_cntGE} \\
+Lemma~\ref{lem:eval-mobius-compress}(b)--(c) & \lean{Count.lean} & \lean{wc_eq_sum_sc}, \lean{sc_eq_alternating_sum}, \lean{wc_eq_zero_of_letter_notMem}, \lean{exists_compress} \\
+Theorem~\ref{thm:unitriangular} & \lean{Triangular.lean} & \lean{psi_lt_of_big}, \lean{top_block}, \lean{leaves_split}, \lean{child_cases}, \lean{ann_unique}, \lean{sc_ann} \\
+Proposition~\ref{prop:comm-multilinear} (non-unital) & \lean{UpperBound.lean} & \lean{IsMultilinear}, \lean{sum_by_class}, \lean{exists_word}, \lean{sum_wc_eq_zero}, \lean{sum_sc_eq_zero}, \lean{classSum_eq_zero}, \lean{multilinear_identity_of_W} \\
+Proposition~\ref{prop:comm-multilinear} (unital) & \lean{Unital.lean} & \lean{lift_inr}, \lean{lift_eq_zero_of_unitization}, \lean{unitization_mul_comm}, \lean{finrank_unitization}, \lean{multilinear_identity_of_unitization} \\
+Tree labellings $\lab(S, w)$ & \lean{Labellings.lean} & \lean{lab}, \lean{mem_lab} \\
+Lemma~\ref{lem:gen-sc} (generic point) & \lean{Expansion.lean} & \lean{pt}, \lean{lift_pt_apply}, \lean{coeff_sum_eq_zero} \\
+Relabelling and $\comm$-invariance & \lean{Relabel.lean} & \lean{sum_lab_relabel}, \lean{sum_lab_commRel} \\
+Lemma~\ref{lem:orbit-pow2} & \lean{Orbit.lean} & \lean{commRel_mul_iff}, \lean{exists_card_commRel_lab} \\
+Lemma~\ref{lem:gen-sc}, Prop.~\ref{prop:class-sum-crit}, Thm.~\ref{thm:comm-exact}(a) & \lean{General.lean} & \lean{sum_wc_lab_eq_zero}, \lean{sum_sc_lab_eq_zero}, \lean{ann_mem_lab}, \lean{classSum_eq_zero_of_card_ne_zero}, \lean{classSum_eq_zero_of_identity}, \lean{identity_of_W}, \lean{identity_of_unitization} \\
+Definition~\ref{def:alt-cat}, Proposition~\ref{prop:cat-basic} & \lean{LowerBound.lean} & \lean{lprod}, \lean{caterpillar}, \lean{altCaterpillar}, \lean{lprodMultilinear}, \lean{altCaterpillar_eq_zero}, \lean{W.lprod_e_apply}, \lean{altCaterpillar_ne_zero} \\
+Proposition~\ref{prop:cat-unital} & \lean{UnitalLowerBound.lean} & \lean{lprod_swap_adjacent}, \lean{partner}, \lean{alternatization_lprodMultilinear_eq_zero}, \lean{alternatingMap_update_sum_smul}, \lean{altCaterpillar_eq_zero_of_unital} \\
+Definition~\ref{def:T-ptag}, Lemma~\ref{lem:ptag-rigid}, Thm.~\ref{thm:noncomm}(a) & \lean{NonCommutative.lean} & \lean{ptag}, \lean{ptag_rigid}, \lean{eq_of_commRel_of_tmap_fst}, \lean{exists_tagWord}, \lean{T}, \lean{T.finrank_eq}, \lean{T.lift_apply}, \lean{T.lift_single_apply}, \lean{multilinear_identity_of_T}, \lean{multilinear_identity_of_unitization_T}, \lean{finrank_unitization_T}, \lean{identity_of_T}, \lean{identity_of_unitization_T} \\
+Lemmas~\ref{lem:alt-shape}--\ref{lem:binom-doubling}, Thm.~\ref{thm:noncomm}(b)--(c) & \lean{CatalanBound.lean} & \lean{shape}, \lean{altPoly}, \lean{lift_altPoly}, \lean{coeff_altPoly_of_shape_ne}, \lean{coeff_altPoly_self}, \lean{exists_multilinear_identity_of_choose_lt_catalan}, \lean{two_mul_choose_le}, \lean{choose_mul_two_pow_le}, \lean{mul_choose_lt_catalan_of_le}, \lean{mul_choose_lt_catalan}, \lean{exists_multilinear_identity_of_two_pow_lt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

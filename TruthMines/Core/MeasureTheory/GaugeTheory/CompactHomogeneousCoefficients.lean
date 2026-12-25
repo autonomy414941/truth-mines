@@ -23,6 +23,8 @@ open scoped InnerProductSpace ENNReal Topology ComplexConjugate
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous
 
+open TruthMines.Core.MeasureTheory.InverseCoset
+
 open CompactGraph
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -151,20 +153,13 @@ theorem subgroupAverage_fixed (f : C(G, ℂ)) (k : H) (x : G) :
 
 def descendInverseCoset (f : C(G, ℂ)) (hf : ∀ (k : H) (x : G), f ((k : G) * x) = f x) :
     C(G ⧸ H, ℂ) where
-  toFun := Quotient.lift (fun x : G => f x⁻¹) (by
-    intro x y hxy
-    let h : H := ⟨x⁻¹ * y, QuotientGroup.leftRel_apply.mp hxy⟩
-    have hy : y = x * (h : G) := by simp [h]
-    rw [hy, mul_inv_rev]
-    exact (hf h⁻¹ x⁻¹).symm)
+  toFun := InverseCoset.descend H f hf
   continuous_toFun := (QuotientGroup.isQuotientMap_mk H).continuous_iff.mpr
     (f.continuous.comp continuous_inv)
 
 omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsClosed (H : Set G)] in
 theorem descendInverseCoset_apply (f : C(G, ℂ)) (hf : ∀ (k : H) (x : G), f ((k : G) * x) = f x)
-    (x : G) : descendInverseCoset H f hf (inverseCoset H x) = f x := by
-  change f (x⁻¹)⁻¹ = f x
-  rw [inv_inv]
+    (x : G) : descendInverseCoset H f hf (inverseCoset H x) = f x := InverseCoset.descend_inverseCoset H f hf x
 
 end Average
 
@@ -211,15 +206,6 @@ def cosetAverage : C(G, ℂ) →L[ℂ] C(G ⧸ H, ℂ) :=
           (integrable_pullAlongSubgroup H f x).norm (integrable_const _) (fun _ => f.norm_coe_le_norm _)
         _ = ‖f‖ := by simp)
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsClosed (H : Set G)] in
-theorem inverseCoset_subgroup_mul (h : H) (x : G) :
-    inverseCoset H ((h : G)⁻¹ * x) = inverseCoset H x := by
-  change QuotientGroup.mk (((h : G)⁻¹ * x)⁻¹) = QuotientGroup.mk x⁻¹
-  have hq : (((h : G)⁻¹ * x)⁻¹)⁻¹ * x⁻¹ ∈ H := by
-    rw [inv_inv, mul_assoc, mul_inv_cancel, mul_one]
-    exact H.inv_mem h.property
-  exact Quotient.sound (QuotientGroup.leftRel_apply.mpr hq)
-
 theorem cosetAverage_surjective : Function.Surjective (cosetAverage H) := by
   intro F
   refine ⟨F.comp ⟨inverseCoset H, continuous_inverseCoset H⟩, ?_⟩
@@ -227,7 +213,8 @@ theorem cosetAverage_surjective : Function.Surjective (cosetAverage H) := by
   obtain ⟨x, rfl⟩ := inverseCoset_surj H y
   change cosetAverageFn H (F.comp ⟨inverseCoset H, continuous_inverseCoset H⟩) (inverseCoset H x) = _
   rw [cosetAverageFn_apply]
-  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, inverseCoset_subgroup_mul, integral_const,
+  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, ← Subgroup.coe_inv,
+    InverseCoset.inverseCoset_subgroup_mul, integral_const,
     Measure.real_def, measure_univ, ENNReal.toReal_one, one_smul]
 
 omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in

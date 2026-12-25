@@ -1,0 +1,949 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\PassOptionsToPackage{hyphens,obeyspaces}{url}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Randomized Dimension-Tripling Query Lower Bounds for Tarski Fixed Points},
+  pdfauthor={},
+  pdfsubject={cs.CC, cs.DS, math.CO; MSC 68Q17, 68W20, 68Q25, 06A07, 68V20}
+]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Grid}[2]{G(#1,#2)}
+\newcommand{\UT}{\mathrm{UniqueTarski}}
+\newcommand{\Ind}[1]{\mathbf{1}[#1]}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Randomized Dimension-Tripling Query Lower Bounds\\
+for Tarski Fixed Points}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, and manuscript drafting, with fresh-context cross-vendor pre-submission auditing by OpenAI Codex.
+    Theorems~\ref{thm:parametric}--\ref{thm:las-vegas}, Proposition~\ref{prop:yao-finite}, Theorem~\ref{thm:yao-unbounded}, Lemmas~\ref{lem:dedup}--\ref{lem:label-guess}, Theorems~\ref{thm:hit-bound}--\ref{thm:compile-step}, Propositions~\ref{prop:base2d} and~\ref{prop:sublabel-step}, Theorem~\ref{thm:sublabel-switch}, Lemma~\ref{lem:pairscore}, Theorems~\ref{thm:level-unique}--\ref{thm:compile-level}, Corollary~\ref{cor:master-det}, and Lemma~\ref{lem:gridsize} are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no unproven placeholders, custom axioms, unchecked native evaluation, or external proof certificates in the $7$-module package.
+    The prior-art summary and Table~\ref{tab:comparison} in Section~\ref{sec:intro}, together with the consequence obtained by pairing Theorem~\ref{thm:six-dim} with the external deterministic upper bound of Chen, Gao, Li, Rubinstein, and Yannakakis~\cite{ChenGaoLiRubinsteinYannakakis2026} to conclude $\Theta(\log^3 n)$ complexity in dimensions $6$ and $7$, are manuscript-only context outside the Lean formalization.
+    Section~\ref{sec:formalization} gives the pinned commit, package tree SHA, module inventory, verification counts, and theorem-to-declaration correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We study the randomized black-box query complexity of finding a fixed point of a monotone map $f : \{0,\dots,n-1\}^d \to \{0,\dots,n-1\}^d$ under the coordinatewise partial order, even under the promise that $f$ has a unique fixed point.
+In October~2026, Chen, Gao, Li, Rubinstein, and Yannakakis proved a quasi-FPT deterministic upper bound $O(5^d (\log n)^{1 + \lceil \log_2((d+2)/3) \rceil})$ alongside a randomized lower bound of exponent $\log_4 d + O(1)$, while Li, Ma, Yang, and Zhao proved a quantum and randomized lower bound of exponent $2 + \lfloor \log_4(d/2) \rfloor$, giving $\Omega(\log^3 n)$ starting at $d = 8$.
+Shortly thereafter, Z\'olomy proved a deterministic dimension-tripling lower bound $\Omega_d((\log n)^{2 + \lfloor \log_3(d/2) \rfloor})$---settling the deterministic complexity in $6$ dimensions at $\Theta(\log^3 n)$---and explicitly left the randomized extension open.
+
+We resolve Z\'olomy's randomized extension unconditionally across all dimensions $d \ge 2$, both for finite-distribution randomized decision trees and for measurable families of unbounded-horizon online strategies over arbitrary probability spaces (including zero-error Las Vegas algorithms with unbounded random tapes).
+For every $d \ge 6$ and $n \ge 2^{23}$, every randomized algorithm succeeding with probability at least $1/2$ on unique-fixed-point monotone maps requires at least $\lfloor \log_2 n \rfloor^3 / 3{,}145{,}728$ worst-case expected queries; combined with the $O(\log^3 n)$ upper bound of Chen et al.\ for $5 \le d \le 10$, this newly settles randomized query complexity at $\Theta(\log^3 n)$ in dimensions $6$ and $7$.
+For every $d \ge 2$ and $n \ge 2^{6(k+2)^2}$ with $k = \lfloor \log_3(d/2) \rfloor$, every such algorithm requires at least
+\[
+  \frac{1}{32 \cdot 24^k}\left(\frac{\lfloor \log_2 n \rfloor}{6(k+2)^2}\right)^{k+2}
+\]
+worst-case expected queries, upgrading the asymptotic randomized exponent base from $\log_4 d$ to $\log_3 d$ and strictly improving the integer exponent for $d \in \{6, 7\}$, $18 \le d \le 31$, $54 \le d \le 127$, and all $d \ge 162$.
+The proof replaces adaptive adversarial simulation with a fixed decoupled $(w, L)$ random-seed distribution, an exact integer single-coordinate hit-versus-query bound on $\{0, \dots, 4^b-1\}$, hit-gated step-machine compilation with multiplexing, and a one-dimensional random-jump sublabel chain.
+All main theorems are machine-checked in Lean~4 across $7$ modules ($5{,}815$ lines) using only the standard Lean axioms.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} Tarski fixed points, randomized query complexity, Las Vegas algorithms, dimension tripling, Yao's minimax principle, hit-gated oracle compilation, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 68Q17 (primary); 68W20, 68Q25, 06A07, 68V20.
+
+%======================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%======================================================================
+
+For integers $n, d \ge 0$, let $\Grid{n}{d} := \{0, 1, \dots, n - 1\}^d$ denote the $d$-dimensional discrete grid lattice of width $n$, equipped with the coordinatewise partial order $x \le y \iff \forall c \in \{0,\dots,d-1\},\, x_c \le y_c$.
+A map $f : \Grid{n}{d} \to \Grid{n}{d}$ is \emph{monotone} if $x \le y$ implies $f(x) \le f(y)$.
+By Tarski's fixed point theorem~\cite{Tarski1955}, whenever $n \ge 1$, every monotone map on $\Grid{n}{d}$ has a nonempty complete lattice of fixed points; we write $\UT(f)$ for the promise that $f$ is monotone and has a \emph{unique} fixed point.
+In the black-box query model, an algorithm is given oracle access to $f$: each query $x \in \Grid{n}{d}$ returns the full vector $f(x) \in \Grid{n}{d}$, computation between queries is unrestricted, and the goal is to output a fixed point $x^*$ satisfying $f(x^*) = x^*$.
+Finding Tarski fixed points on grids is computationally equivalent to finding pure Nash equilibria in two-player supermodular games and subsumes parity games, mean-payoff games, Condon's simple stochastic games, and \textsc{Arrival}~\cite{EtessamiPapadimitriouRubinsteinYannakakis2026}.
+
+\paragraph{Prior work and the October--November~2026 landscape.}
+On the upper-bound side, recursive coordinatewise binary search gives an $O_d(\log^d n)$ deterministic algorithm~\cite{DangQiYe2026}.
+Etessami, Papadimitriou, Rubinstein, and Yannakakis~\cite{EtessamiPapadimitriouRubinsteinYannakakis2026} established the foundational $\Omega(\log^2 n)$ randomized lower bound in dimension $d = 2$.
+Subsequent algorithms brought the deterministic exponent down to $\lceil 2d/3 \rceil$ (with $O(\log^2 n)$ in $3\mathrm{D}$)~\cite{FearnleyPalvolgyiSavani2022,HaslebacherLill2026}, to $\lceil (d+1)/2 \rceil$~\cite{ChenLi2022}, and to $1 + \lceil (d-1)/3 \rceil$ (with $O(\log^2 n)$ in $4\mathrm{D}$)~\cite{ChenLiYannakakis2026}.
+
+In October~2026, four papers transformed both sides of the problem from linear-in-$d$ versus constant exponents to logarithmic-in-$d$ exponents:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item Chen, Gao, Li, Rubinstein, and Yannakakis~\cite{ChenGaoLiRubinsteinYannakakis2026} proved the quasi-FPT deterministic upper bound $O(5^d (\log n)^{1 + \lceil \log_2((d+2)/3) \rceil})$ for $d \ge 3$ (which in particular implies $O(5^d (\log n)^{\lceil \log_2 d \rceil})$; Theorem~2 of~\cite{ChenGaoLiRubinsteinYannakakis2026}; note that $1 + \lceil \log_2((d+2)/3) \rceil = 3$ throughout $5 \le d \le 10$), together with a zero-error randomized lower bound $\Omega((\log n / \mathrm{polylog}(d))^{\lfloor \log_4(6d+4) \rfloor})$ under the unique-fixed-point promise (Theorem~3 of~\cite{ChenGaoLiRubinsteinYannakakis2026}), yielding $\Omega(\log^3 n)$ at $d = 10$.
+  \item Independently, Liu and Wang~\cite{LiuWang2026} gave a deterministic recursive construction yielding $\Omega(\log^3 n)$ at $d = 9$ and general exponent $\log_4 d + O(1)$.
+  \item Li, Ma, Yang, and Zhao~\cite{LiMaYangZhao2026} established spectral adversary bootstrapping theorems in the quantum query model (which imply bounded-error randomized and deterministic lower bounds), obtaining exponent $2 + \lfloor \log_4(d/2) \rfloor$ for constant $d$ (Section~5.1 and Corollary~5.1 of~\cite{LiMaYangZhao2026}), which yields $\Omega(\log^3 n)$ starting at $d = 8$ and settles $d \in \{8, 9, 10\}$ at $\Theta(\log^3 n)$.
+  \item Z\'olomy~\cite{Zolomy2026} introduced a deterministic dimension-tripling simulator that triples the dimension at each level rather than quadrupling it, proving the deterministic lower bound $\Omega_d((\log n)^{2 + \lfloor \log_3(d/2) \rfloor})$ for every fixed $d \ge 2$ and thus settling deterministic $6\mathrm{D}$ complexity at $\Theta(\log^3 n)$ (Theorem~1 of~\cite{Zolomy2026}).
+  Immediately following Theorem~1 of~\cite{Zolomy2026}, Z\'olomy explicitly noted: \emph{``We expect our construction to yield a similar lower bound for randomized algorithms, but we do not establish this extension here; our result concerns only deterministic query complexity.''}
+\end{itemize}
+In November~2026, Batziou, Fearnley, Hollender, and Savani~\cite{BatziouFearnleyHollenderSavani2026} complemented these unconditional query lower bounds with conditional quasi-polynomial time lower bounds via a subexponential reduction from \textsc{UEOPL}.
+Table~\ref{tab:comparison} summarizes the query-complexity picture.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{4.6cm}cc>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+Reference & Query bound (fixed $d$) & Model & $1$st $\log^3 n$ & Remarks \\
+\midrule
+Dang--Qi--Ye~\cite{DangQiYe2026} & $O_d(\log^d n)$ upper & Det. & --- & Recursive binary search \\
+Etessami et al.~\cite{EtessamiPapadimitriouRubinsteinYannakakis2026} & $\Omega(\log^2 n)$ lower ($d \ge 2$) & Rand. & --- & Tight for $d = 2$ \\
+Fearnley et al.~\cite{FearnleyPalvolgyiSavani2022} & $O_d(\log^{\lceil 2d/3 \rceil} n)$ upper & Det. & --- & Tight for $d = 3$ \\
+Chen--Li~\cite{ChenLi2022} & $O_d(\log^{\lceil (d+1)/2 \rceil} n)$ upper & Det. & --- & $\mathrm{Tarski}^*$ decomp. \\
+Chen--Li--Yannakakis~\cite{ChenLiYannakakis2026} & $O_d(\log^{1+\lceil(d-1)/3\rceil} n)$ upper & Det. & --- & Tight for $d = 4$ \\
+Liu--Wang~\cite{LiuWang2026} & $\Omega_d(\log^{\log_4 d + O(1)} n)$ lower & Det. & $d = 9$ & Dim.\ amplification \\
+Chen et al.~\cite{ChenGaoLiRubinsteinYannakakis2026} & $O(5^d (\log n)^{1+\lceil\log_2((d+2)/3)\rceil})$ upper & Det. & --- & $O(\log^3 n)$ for $5 \le d \le 10$ \\
+Chen et al.~\cite{ChenGaoLiRubinsteinYannakakis2026} & $\Omega((\log n / \mathrm{polylog}\,d)^{\lfloor\log_4(6d+4)\rfloor})$ lower & Rand.\ LV & $d = 10$ & Zero-error Las Vegas \\
+Li--Ma--Yang--Zhao~\cite{LiMaYangZhao2026} & $\Omega_d((\log n)^{2+\lfloor\log_4(d/2)\rfloor})$ lower & Quantum & $d = 8$ & Tight for $8 \le d \le 10$ \\
+Z\'olomy~\cite{Zolomy2026} & $\Omega_d((\log n)^{2+\lfloor\log_3(d/2)\rfloor})$ lower & Det. & $d = 6$ & Randomized left open \\
+\textbf{This work} & $\Omega_d((\log n)^{2+\lfloor\log_3(d/2)\rfloor})$ lower & \textbf{Rand.\ / LV} & \textbf{$d = 6$} & \textbf{Tight for $d \in \{6, 7\}$; explicit constants} \\
+\bottomrule
+\end{tabular}
+\caption{Query complexity bounds for Tarski fixed points on $\Grid{n}{d}$ (all lower bounds hold under the unique-fixed-point promise). Pairing our lower bound with the $O(\log^3 n)$ upper bound of~\cite{ChenGaoLiRubinsteinYannakakis2026} settles randomized query complexity at $\Theta(\log^3 n)$ for $d \in \{6, 7\}$.}
+\label{tab:comparison}
+\end{table}
+
+\paragraph{Why deterministic simulation does not directly randomize, and our architecture.}
+Z\'olomy's deterministic proof~\cite{Zolomy2026} relies on an online adversary that reveals sub-instances lazily along the query transcript and adjusts parameters dynamically as the deterministic algorithm queries the grid.
+For randomized algorithms, Yao's minimax principle~\cite{Yao1977} instead demands a \emph{fixed} probability distribution over valid, globally monotone, unique-fixed-point functions chosen \emph{before} seeing the algorithm's queries, together with a proof that every deterministic query tree has small average success-per-query ratio against this fixed distribution.
+
+To realize dimension tripling over a fixed distribution while keeping every analytic step elementary and exact in $\N$, we introduce three mutually reinforcing mechanisms:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item \textbf{Decoupled $(w, L)$ recursion with uniform stripe width $w = 4^b$.}
+  Whereas Z\'olomy's recursion shrinks the label range $m_r = \lfloor \sqrt{m_{r-1}/8} \rfloor$ across levels, we decouple the stripe width $w$ from the label count $L$: at every recursion level $r \in \{0,\dots,k\}$, every random coordinate is drawn uniformly from $\{0,\dots,w-1\}$ with the \emph{same} dyadic width $w = 4^b$, while the sublabel count grows moderately via $L' = (L+1)w + 2$.
+  Consequently, the per-level query-compression factor is uniform across all $k$ levels, and the grid width remains quasipolynomial ($N_{\mathrm{grid}}(4^b, k) \le 2^{3b(k+2)^2}$).
+  \item \textbf{Hit-gated step machines and an exact $\N$-valued hit-versus-query inequality.}
+  Every oracle evaluation at both the $2\mathrm{D}$ base level and the sublabel-chain lift is represented as a type-enforced \emph{hit-gated coordinate-comparison tree}: the machine may inspect the hidden label threshold oracle $\mathrm{lbl}_j(t) = \Ind{t \le j}$ on a fixed list of at most $K$ thresholds \emph{only} when a ternary pivot comparison hits an unknown seed coordinate $\omega_i = \mathrm{pivot}$.
+  For any ternary comparison tree on $\{0,\dots,4^b-1\}$, we prove the clean exact integer inequality $b \sum_p \Ind{\mathrm{hit}(p)} \le 2 \sum_p \mathrm{queries}(p)$ (Theorem~\ref{thm:hit-bound}).
+  Deduplicating threshold queries and multiplexing $M$ independent copies into a single flat coordinate space turns each recursion layer into an exact, seed-summed linear compiler with explicit compression factor $2 K C_{\mathrm{cmp}} / b$ (Theorem~\ref{thm:compile-step}).
+  \item \textbf{$1$-dimensional random-jump sublabel chain.}
+  To switch the consecutive sublabel sum $\lambda_m + \lambda_{m+1}$ across the exact threshold $(L+1)w + 1$ at $m = 4jw + 1$ without introducing a $2\mathrm{D}$ diagonal herringbone geometry, we define piecewise-constant heights $V_i = i w + u_i + 1$ ($0 \le i \le L$) with randomized jump rows $(2i+1)w + v_i$ ($0 \le i < L$).
+  Every sublabel threshold query $(m, t) \mapsto \Ind{t \le \lambda_m}$ is then evaluated by a hit-gated step machine of comparison depth at most $2$ and threshold list length $2$ (Proposition~\ref{prop:sublabel-step}), contributing a crisp factor $8 \cdot 3 = 24$ per dimension-tripling layer.
+\end{enumerate}
+
+\paragraph{Main results.}
+We state our four main theorems below; Section~\ref{sec:models} formalizes the finite-distribution randomized query model and the measure-theoretic unbounded random-tape model.
+Recall the recursive grid width $N_{\mathrm{grid}}(w, k)$ defined in Section~\ref{sec:gadgets}, which satisfies $N_{\mathrm{grid}}(4^b, 1) \le 2^{10b+3}$ and $N_{\mathrm{grid}}(4^b, k) \le 2^{3b(k+2)^2}$ for all $b \ge 2$ and $k \ge 0$ (Lemma~\ref{lem:gridsize}).
+
+\begin{theorem}[Parametric master lower bound, finite-distribution model]
+\label{thm:parametric}
+Let $k \ge 0$, $b \ge 1$, $d \ge 2 \cdot 3^k$, and $n \ge N_{\mathrm{grid}}(4^b, k)$ be integers.
+Let $A$ be any finite-distribution randomized adaptive query algorithm on $\Grid{n}{d}$, and let $Q \in \R$ satisfy $\Exp[\mathrm{queries}(A, f)] \le Q$ for every $f : \Grid{n}{d} \to \Grid{n}{d}$ with $\UT(f)$.
+Then there exists $f : \Grid{n}{d} \to \Grid{n}{d}$ satisfying $\UT(f)$ such that
+\[
+  \Prb[A \text{ outputs the fixed point of } f] \le 2^{-b} + \frac{8 \cdot 24^k}{b^{k+2}} \, Q.
+\]
+In particular, for any $\delta \in \R$, if $A$ outputs the fixed point of $f$ with probability at least $\delta$ for every $f$ with $\UT(f)$, then
+\[
+  Q \ge (\delta - 2^{-b}) \frac{b^{k+2}}{8 \cdot 24^k}.
+\]
+\end{theorem}
+
+\begin{theorem}[Explicit $6\mathrm{D}$ cubic randomized lower bound]
+\label{thm:six-dim}
+Let $d \ge 6$ and $n \ge 2^{23}$ be integers, and let $Q \in \R$.
+Let $A$ be any finite-distribution randomized adaptive query algorithm on $\Grid{n}{d}$ such that for every $f : \Grid{n}{d} \to \Grid{n}{d}$ with $\UT(f)$, $A$ outputs the fixed point of $f$ with probability at least $1/2$ and makes at most $Q$ expected queries.
+Then
+\[
+  Q \ge \frac{\lfloor \log_2 n \rfloor^3}{3{,}145{,}728}.
+\]
+\end{theorem}
+
+Combining Theorem~\ref{thm:six-dim} with the $O(\log^3 n)$ deterministic upper bound of Chen, Gao, Li, Rubinstein, and Yannakakis~\cite{ChenGaoLiRubinsteinYannakakis2026} (valid for $5 \le d \le 10$) newly settles the randomized query complexity of Tarski fixed points at $\Theta(\log^3 n)$ in dimensions $d = 6$ and $d = 7$ (matching the previously established deterministic complexity), and recovers the corresponding randomized bounds for $d \in \{8, 9, 10\}$.
+
+\begin{theorem}[General dimension-tripling randomized lower bound]
+\label{thm:tripling-main}
+Let $d \ge 2$ be an integer, set $k := \lfloor \log_3(d/2) \rfloor$, let $n \ge 2^{6(k+2)^2}$, and let $Q \in \R$.
+Let $A$ be any finite-distribution randomized adaptive query algorithm on $\Grid{n}{d}$ such that for every $f : \Grid{n}{d} \to \Grid{n}{d}$ with $\UT(f)$, $A$ outputs the fixed point of $f$ with probability at least $1/2$ and makes at most $Q$ expected queries.
+Then
+\[
+  Q \ge \frac{1}{32 \cdot 24^k} \left( \frac{\lfloor \log_2 n \rfloor}{6(k+2)^2} \right)^{k+2}.
+\]
+\end{theorem}
+
+\begin{remark}[Exponent improvement over dimension quadrupling]
+For fixed $d \ge 2$, Theorem~\ref{thm:tripling-main} yields $\Omega_d((\log n)^{2 + \lfloor \log_3(d/2) \rfloor})$ expected queries, upgrading the asymptotic base of the exponent from $\log_4 d$ (as in~\cite{ChenGaoLiRubinsteinYannakakis2026,LiuWang2026,LiMaYangZhao2026}) to $\log_3 d$.
+Specifically, $\lfloor \log_3(d/2) \rfloor > \lfloor \log_4(d/2) \rfloor$ holds precisely for $d \in \{6, 7\}$, $18 \le d \le 31$, $54 \le d \le 127$, and every $d \ge 162$ (since $3^{m+1} \le 4^m$ for all $m \ge 4$, while for $m = 3$, $3^4 = 81$ corresponds to $d \ge 162$).
+\end{remark}
+
+Finally, randomized Las Vegas algorithms are frequently allowed an infinite stream of random bits and an a priori unbounded query horizon (halting almost surely with finite expected query count).
+Theorem~\ref{thm:las-vegas} removes both finiteness restrictions with no loss in constants.
+
+\begin{theorem}[Measure-theoretic unbounded random-tape and zero-error Las Vegas bounds]
+\label{thm:las-vegas}
+Let $(\Omega, \mathcal{F}, \mu)$ be an arbitrary probability space and let $\mathrm{alg} : \Omega \to \mathcal{U}(n, d)$ be a measurable family of unbounded-horizon deterministic online query strategies on $\Grid{n}{d}$ (in the sense that for every finite query-answer history $h$ and every action $a$, $\{\omega \in \Omega : \mathrm{alg}(\omega)(h) = a\} \in \mathcal{F}$).
+Let $q(\mathrm{alg}(\omega), f) \in [0, \infty]$ denote the total number of oracle queries issued by $\mathrm{alg}(\omega)$ on $f$ ($\infty$ if it never halts), and let $\mathcal{H}(\mathrm{alg}(\omega), f)$ denote the event that $\mathrm{alg}(\omega)$ halts in finitely many queries and outputs a fixed point of $f$.
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item \emph{(Parametric hard instance and lower bound.)}
+  For all $k \ge 0$, $b \ge 1$, $d \ge 2 \cdot 3^k$, $n \ge N_{\mathrm{grid}}(4^b, k)$, and $Q \in \R$ with $Q \ge 0$, if $\int_\Omega q(\mathrm{alg}(\omega), f)\, d\mu(\omega) \le Q$ for every $f$ with $\UT(f)$, then there exists $f$ with $\UT(f)$ such that
+  \[
+    \mu\{\omega \in \Omega : \mathcal{H}(\mathrm{alg}(\omega), f)\} \le 2^{-b} + \frac{8 \cdot 24^k}{b^{k+2}} \, Q.
+  \]
+  Hence for any $\delta \in \R$, if $\mu\{\omega : \mathcal{H}(\mathrm{alg}(\omega), f)\} \ge \delta$ for all $f$ with $\UT(f)$, then $Q \ge (\delta - 2^{-b}) \frac{b^{k+2}}{8 \cdot 24^k}$.
+  \item \emph{($6\mathrm{D}$ cubic and all-$d$ tripling bounds.)}
+  For any $Q \in \R$, the explicit lower bounds of Theorems~\ref{thm:six-dim} and~\ref{thm:tripling-main} hold verbatim whenever every $f$ with $\UT(f)$ satisfies $\mu\{\omega : \mathcal{H}(\mathrm{alg}(\omega), f)\} \ge 1/2$ and $\int_\Omega q(\mathrm{alg}(\omega), f)\, d\mu(\omega) \le Q$ (in particular, for every zero-error Las Vegas algorithm with $\mu\{\omega : \mathcal{H}(\mathrm{alg}(\omega), f)\} = 1$ on all unique-fixed-point monotone maps).
+\end{enumerate}
+\end{theorem}
+
+%======================================================================
+\section{Query Models and Linear Yao Minimax Principles}
+\label{sec:models}
+%======================================================================
+
+A \emph{finite adaptive deterministic query tree} $T$ on $\Grid{n}{d}$ is defined inductively as either a leaf $\mathrm{leaf}(a)$ returning candidate fixed point $a \in \Grid{n}{d}$, or an internal node $\mathrm{query}(x, \mathrm{next})$ that queries $x \in \Grid{n}{d}$ and branches to $\mathrm{next}(f(x))$.
+For any oracle $f : \Grid{n}{d} \to \Grid{n}{d}$, let $T(f) \in \Grid{n}{d}$ denote the output of $T$ on $f$, let $q(T, f) \in \N$ denote the number of queries made along the execution path of $T$ on $f$, and let $s(T, f) := \Ind{f(T(f)) = T(f)} \in \{0, 1\}$.
+
+A \emph{finite-distribution randomized adaptive query algorithm} $A$ consists of a finite index set $C$, nonnegative weights $w : C \to \R_{\ge 0}$ summing to $1$, and a family of query trees $\{T_c\}_{c \in C}$.
+Its success probability and expected query count on $f$ are
+\[
+  \Prb[A \text{ succeeds on } f] := \sum_{c \in C} w_c \, s(T_c, f),
+  \qquad
+  \Exp[q(A, f)] := \sum_{c \in C} w_c \, q(T_c, f).
+\]
+
+\begin{proposition}[Linear Yao minimax principle, finite-distribution model]
+\label{prop:yao-finite}
+Let $\{f_i\}_{i \in I}$ be a nonempty finite family of maps on $\Grid{n}{d}$ with $\UT(f_i)$ for all $i \in I$, and let $\alpha, \beta \in \R$ with $\beta \ge 0$.
+Suppose that every finite query tree $T$ on $\Grid{n}{d}$ satisfies
+\begin{equation}
+\label{eq:det-linear-tradeoff}
+  \sum_{i \in I} s(T, f_i) \le \alpha |I| + \beta \sum_{i \in I} q(T, f_i).
+\end{equation}
+Then for every finite-distribution randomized algorithm $A$ and $Q \in \R$ with $\Exp[q(A, f)] \le Q$ whenever $\UT(f)$, there exists $i \in I$ such that $\Prb[A \text{ succeeds on } f_i] \le \alpha + \beta Q$.
+\end{proposition}
+
+\begin{proof}
+Interchanging the finite sums over $i \in I$ and $c \in C$ and applying~\eqref{eq:det-linear-tradeoff} to each $T_c$ gives
+\begin{align*}
+  \sum_{i \in I} \Prb[A \text{ succeeds on } f_i]
+  &= \sum_{c \in C} w_c \sum_{i \in I} s(T_c, f_i) \\
+  &\le \sum_{c \in C} w_c \Bigl(\alpha |I| + \beta \sum_{i \in I} q(T_c, f_i)\Bigr) \\
+  &= \alpha |I| + \beta \sum_{i \in I} \Exp[q(A, f_i)]
+   \le |I| (\alpha + \beta Q),
+\end{align*}
+using $\sum_c w_c = 1$, $\beta \ge 0$, and $\Exp[q(A, f_i)] \le Q$.
+Since $I$ is nonempty, at least one $i \in I$ must satisfy $\Prb[A \text{ succeeds on } f_i] \le \alpha + \beta Q$.
+\end{proof}
+
+To encompass arbitrary probability spaces $(\Omega, \mathcal{F}, \mu)$ and Las Vegas algorithms with no a priori query-depth cap, let $\mathcal{U}(n, d)$ denote the set of \emph{unbounded-horizon deterministic online strategies} on $\Grid{n}{d}$, namely all functions $S$ mapping each finite query-answer transcript $h = [(x_1, y_1), \dots, (x_t, y_t)] \in (\Grid{n}{d} \times \Grid{n}{d})^*$ either to a halting output $\mathrm{halt}(a)$ ($a \in \Grid{n}{d}$) or to a next query $\mathrm{ask}(x)$ ($x \in \Grid{n}{d}$).
+For each fuel budget $M \in \N$, running $S$ on $f$ from the empty transcript $[]$ for at most $M$ queries defines:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item the truncated query count $q_M(S, f) \in \{0,\dots,M\}$, which is nondecreasing in $M$;
+  \item the event $\mathcal{H}_M(S, f)$ that $S$ halts within $M$ queries on $f$ and outputs a fixed point of $f$, which is monotone in $M$;
+  \item the halting success event $\mathcal{H}(S, f) := \bigcup_{M \in \N} \mathcal{H}_M(S, f)$;
+  \item the total query count $q(S, f) := \sup_{M \in \N} q_M(S, f) \in [0, \infty]$;
+  \item for a fixed default point $x_0 \in \Grid{n}{d}$ (available whenever $n \ge 1$), the depth-$M$ finite query-tree truncation $T^{(M)}_S$ obtained by outputting $x_0$ on any branch that has not halted after $M$ queries.
+\end{itemize}
+By induction on $M$, $q(T^{(M)}_S, f) = q_M(S, f) \le q(S, f)$, and $\mathcal{H}_M(S, f)$ implies $s(T^{(M)}_S, f) = 1$.
+
+\begin{theorem}[Measure-theoretic linear Yao minimax principle]
+\label{thm:yao-unbounded}
+Let $n \ge 1$, let $\{f_i\}_{i \in I}$ be a nonempty finite family of unique-fixed-point monotone maps on $\Grid{n}{d}$, and let $\alpha, \beta \ge 0$ satisfy~\eqref{eq:det-linear-tradeoff} for every finite query tree $T$ on $\Grid{n}{d}$.
+Let $(\Omega, \mathcal{F}, \mu)$ be a probability space, let $\mathrm{alg} : \Omega \to \mathcal{U}(n, d)$ be measurable (each set $\{\omega : \mathrm{alg}(\omega)(h) = a\}$ belongs to $\mathcal{F}$), and let $Q \ge 0$ satisfy $\int_\Omega q(\mathrm{alg}(\omega), f)\, d\mu(\omega) \le Q$ for every $f$ with $\UT(f)$.
+Then there exists $i \in I$ such that
+\[
+  \mu\{\omega \in \Omega : \mathcal{H}(\mathrm{alg}(\omega), f_i)\} \le \alpha + \beta Q.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a default point $x_0 \in \Grid{n}{d}$ and let $T^{(M)}_\omega := T^{(M)}_{\mathrm{alg}(\omega)}$.
+For each $M \in \N$ and $f : \Grid{n}{d} \to \Grid{n}{d}$, induction on $M$ shows that the sets $\{\omega : q_M(\mathrm{alg}(\omega), f) = t\}$ and $\{\omega : T^{(M)}_\omega(f) = y\}$ are finite Boolean combinations (unions over the finite grid $\Grid{n}{d}$) of the measurable events $\{\omega : \mathrm{alg}(\omega)(h) = a\}$.
+The same induction, retaining the distinction between genuine halting within $M$ queries and returning the default point $x_0$ upon fuel exhaustion, shows that every finite-horizon success event $E_{i,M} := \{\omega : \mathcal{H}_M(\mathrm{alg}(\omega), f_i)\}$ belongs to $\mathcal{F}$.
+Hence $\omega \mapsto s(T^{(M)}_\omega, f_i)$ and $\omega \mapsto q(T^{(M)}_\omega, f_i) = q_M(\mathrm{alg}(\omega), f_i)$ are measurable $[0, \infty]$-valued functions.
+Applying~\eqref{eq:det-linear-tradeoff} pointwise to $T^{(M)}_\omega$ and integrating with respect to $\mu$ yields, for every $M \in \N$,
+\begin{align*}
+  \sum_{i \in I} \mu\{\omega : \mathcal{H}_M(\mathrm{alg}(\omega), f_i)\}
+  &\le \sum_{i \in I} \int_\Omega s(T^{(M)}_\omega, f_i)\, d\mu(\omega) \\
+  &= \int_\Omega \Bigl(\sum_{i \in I} s(T^{(M)}_\omega, f_i)\Bigr) d\mu(\omega) \\
+  &\le \alpha |I| + \beta \sum_{i \in I} \int_\Omega q_M(\mathrm{alg}(\omega), f_i)\, d\mu(\omega) \\
+  &\le \alpha |I| + \beta \sum_{i \in I} \int_\Omega q(\mathrm{alg}(\omega), f_i)\, d\mu(\omega)
+   \le |I| (\alpha + \beta Q),
+\end{align*}
+where we used $\mu(\Omega) = 1$, $q_M \le q$, and $\int_\Omega q(\mathrm{alg}(\omega), f_i)\, d\mu \le Q$.
+For each $i \in I$, the sets $E_{i,M} := \{\omega : \mathcal{H}_M(\mathrm{alg}(\omega), f_i)\}$ are nondecreasing in $M$ with union $E_i := \{\omega : \mathcal{H}(\mathrm{alg}(\omega), f_i)\}$, so continuity of measure from below gives $\mu(E_i) = \sup_{M \in \N} \mu(E_{i,M})$.
+Since each $M \mapsto \mu(E_{i,M})$ is nondecreasing and $I$ is finite, the finite sum commutes with the supremum:
+\[
+  \sum_{i \in I} \mu(E_i)
+  = \sum_{i \in I} \sup_{M \in \N} \mu(E_{i,M})
+  = \sup_{M \in \N} \sum_{i \in I} \mu(E_{i,M})
+  \le |I| (\alpha + \beta Q).
+\]
+Because $I$ is finite and nonempty, some $i \in I$ satisfies $\mu(E_i) \le \alpha + \beta Q$.
+\end{proof}
+
+%======================================================================
+\section{Information-Theoretic Core: Hit-Gated Step Machines and Oracle Compilation}
+\label{sec:hitbound}
+%======================================================================
+
+We now develop the abstract query-compilation engine, expressed entirely as exact $\N$-valued finite-sum inequalities.
+An \emph{adaptive oracle program} $P \in \mathcal{O}(Q, R, \mathrm{Ans})$ is a well-founded decision tree (hence a finite decision tree whenever the response alphabet $R$ is finite, as in all instances used below) making queries in $Q$, branching on responses in $R$, and returning an element of $\mathrm{Ans}$; write $P(O) \in \mathrm{Ans}$ for its output and $q(P, O) \in \N$ for the number of queries it executes against oracle $O : Q \to R$.
+For threshold programs $P \in \mathcal{O}(\N, \{0, 1\}, \mathrm{Ans})$, let $\mathsf{Dedup}(P)$ denote the memoized program obtained by maintaining an association list of previously queried thresholds and answering repeated queries from the cache.
+
+\begin{lemma}[Threshold query deduplication]
+\label{lem:dedup}
+For every $P \in \mathcal{O}(\N, \{0, 1\}, \mathrm{Ans})$, every oracle $\mathrm{lbl} : \N \to \{0, 1\}$, and every finite set $A \subset \N$:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item $\mathsf{Dedup}(P)(\mathrm{lbl}) = P(\mathrm{lbl})$;
+  \item if every threshold queried by $P$ along its execution on $\mathrm{lbl}$ belongs to $A$, then $q(\mathsf{Dedup}(P), \mathrm{lbl}) \le |A|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By structural induction on $P$ with an arbitrary cache $C$ consistent with $\mathrm{lbl}$, the memoized execution follows the identical path as $P$, and its remaining query count is bounded by the number of elements of $A$ not yet present in $C$, since each uncached query in $A$ inserts a fresh key into $C$ and shrinks the uncached subset of $A$ by $1$.
+\end{proof}
+
+For any label $j \in \N$, define the binary threshold oracle $\mathrm{lbl}_j : \N \to \{0, 1\}$ by $\mathrm{lbl}_j(t) := \Ind{t \le j}$.
+
+\begin{lemma}[Binary label-guessing bound]
+\label{lem:label-guess}
+Let $L, b \in \N$, let $\mathrm{good} : \{0,\dots,L-1\} \times \mathrm{Ans} \to \{0, 1\}$ satisfy that each $a \in \mathrm{Ans}$ has $\mathrm{good}(j, a) = 1$ for at most one $j$, and let $P \in \mathcal{O}(\N, \{0, 1\}, \mathrm{Ans})$.
+Then
+\[
+  b \sum_{j=0}^{L-1} \mathrm{good}(j, P(\mathrm{lbl}_j))
+  \le b \cdot 2^b + \sum_{j=0}^{L-1} q(P, \mathrm{lbl}_j).
+\]
+\end{lemma}
+
+\begin{proof}
+First, structural induction on $P$ shows that for every $q \in \N$, the set $S_{\le q} := \{j < L : \mathrm{good}(j, P(\mathrm{lbl}_j)) = 1 \text{ and } q(P, \mathrm{lbl}_j) \le q\}$ has cardinality at most $2^q$: at a leaf $\mathrm{done}(a)$, uniqueness of $\mathrm{good}(\cdot, a)$ gives $|S_{\le q}| \le 1 \le 2^q$; at a query node $\mathrm{query}(t, \mathrm{next})$, $S_{\le 0} = \emptyset$, while $S_{\le q'+1}$ is contained in the union of the corresponding depth-$q'$ sets for $\mathrm{next}(0)$ and $\mathrm{next}(1)$, giving at most $2^{q'} + 2^{q'} = 2^{q'+1}$.
+
+Partition $S := \{j < L : \mathrm{good}(j, P(\mathrm{lbl}_j)) = 1\}$ into $S_{\le b}$ and $S_{>b} := S \setminus S_{\le b}$.
+Every $j \in S_{>b}$ satisfies $q(P, \mathrm{lbl}_j) \ge b + 1 \ge b$, so
+\[
+  b |S| = b |S_{\le b}| + b |S_{>b}| \le b \cdot 2^b + \sum_{j \in S_{>b}} q(P, \mathrm{lbl}_j) \le b \cdot 2^b + \sum_{j=0}^{L-1} q(P, \mathrm{lbl}_j). \qedhere
+\]
+\end{proof}
+
+Next, consider a finite ternary comparison tree $P$ testing an unknown coordinate $p \in \{0,\dots,W-1\}$ against adaptive pivots: each internal node $\mathrm{step}(\mathrm{pivot}, P_<, P_=, P_>)$ branches on whether $p < \mathrm{pivot}$, $p = \mathrm{pivot}$, or $p > \mathrm{pivot}$.
+Write $\mathrm{hit}(P, p) \in \{0, 1\}$ for the indicator that $P$ ever tests $p = \mathrm{pivot}$ along its execution on $p$, and $q(P, p) \in \N$ for the number of ternary comparisons made on $p$.
+
+\begin{theorem}[Exact single-coordinate hit-versus-query inequality]
+\label{thm:hit-bound}
+For every $b \in \N$ and every ternary comparison tree $P$ on $\{0,\dots,4^b-1\}$,
+\[
+  b \sum_{p=0}^{4^b - 1} \mathrm{hit}(P, p) \le 2 \sum_{p=0}^{4^b - 1} q(P, p).
+\]
+\end{theorem}
+
+\begin{proof}
+We first verify by structural induction on $P$ that for every $W, q \in \N$, the set $H_{\le q} := \{p < W : \mathrm{hit}(P, p) = 1 \text{ and } q(P, p) \le q\}$ satisfies $|H_{\le q}| + 1 \le 2^q$.
+At a leaf $\mathrm{done}$, $H_{\le q} = \emptyset$ and $1 \le 2^q$.
+At an internal node $\mathrm{step}(\mathrm{pivot}, P_<, P_=, P_>)$, we have $H_{\le 0} = \emptyset$ (so $1 \le 2^0$), while for $q = q' + 1$ every $p \in H_{\le q'+1}$ is either $\mathrm{pivot}$ itself, or belongs to $H_{\le q'}(P_<)$ or $H_{\le q'}(P_>)$.
+Thus
+\[
+  |H_{\le q'+1}| + 1 \le 1 + |H_{\le q'}(P_<)| + |H_{\le q'}(P_>)| + 1 \le 2^{q'} + 2^{q'} = 2^{q'+1}.
+\]
+
+Now take $W = 4^b$.
+If $P = \mathrm{done}$, both sides vanish.
+Otherwise $P$ makes at least one comparison on every $p \in \{0,\dots,4^b-1\}$, so $\sum_{p=0}^{4^b-1} q(P, p) \ge 4^b$.
+Partition $H := \{p < 4^b : \mathrm{hit}(P, p) = 1\}$ into $H_{\le b}$ and $H_{>b} := H \setminus H_{\le b}$.
+From $|H_{\le b}| + 1 \le 2^b$ we have $|H_{\le b}| \le 2^b$, and since $b \le 2^b$,
+\[
+  b |H_{\le b}| \le 2^b \cdot 2^b = 4^b \le \sum_{p=0}^{4^b-1} q(P, p).
+\]
+Meanwhile, every $p \in H_{>b}$ uses more than $b$ comparisons, so $b |H_{>b}| \le \sum_{p \in H_{>b}} q(P, p) \le \sum_{p=0}^{4^b-1} q(P, p)$.
+Adding the two inequalities yields $b |H| = b|H_{\le b}| + b|H_{>b}| \le 2 \sum_{p=0}^{4^b-1} q(P, p)$.
+\end{proof}
+
+We now lift Theorem~\ref{thm:hit-bound} to multi-coordinate oracles.
+Fix $m, W \in \N$, a family of finite threshold lists $\tau_i \in \N^{<\omega}$ ($0 \le i < m$, possibly with repetitions), and an output alphabet $R$.
+A \emph{hit-gated step machine} $s \in \mathcal{M}(m, W, \tau, R)$ is either a terminal value $\mathrm{ret}(r)$ or a coordinate-comparison node $\mathrm{cmp}(i, \mathrm{pivot}, s_<, s_=, s_>)$ with $i \in \{0,\dots,m-1\}$ and $\mathrm{pivot} \in \{0,\dots,W-1\}$, where $s_<, s_>$ are step machines and $s_=$ is a function mapping the Boolean tuple $(\mathrm{lbl}(\tau_i[r]))_{0 \le r < \mathrm{len}(\tau_i)}$ (indexed by list position) to a step machine.
+Crucially, at a comparison node neither strict-inequality branch $s_<$ or $s_>$ receives threshold-oracle bits; only the equality branch $s_=$ (entered upon a coordinate hit $\omega_i = \mathrm{pivot}$) receives $\mathrm{lbl}$ evaluated on the list $\tau_i$.
+Write $s(\omega, \mathrm{lbl}) \in R$ for the result of evaluating $s$ on seed $\omega \in \{0,\dots,W-1\}^m$ and threshold oracle $\mathrm{lbl}$.
+Say $s$ has \emph{comparison depth at most $C$} if every root-to-leaf path performs at most $C$ nodes $\mathrm{cmp}$.
+
+Given a family of step machines $\sigma : Q \to \mathcal{M}(m, W, \tau, R)$ and a fixed seed $\omega$, we compile any oracle program $P \in \mathcal{O}(Q, R, \mathrm{Ans})$ into a threshold-oracle program $\mathsf{Comp}(\sigma, \omega, P) \in \mathcal{O}(\N, \{0, 1\}, \mathrm{Ans})$ by replacing each query $q$ with the evaluation of $\sigma(q)$ at the known seed $\omega$ (always querying $\mathrm{lbl}$ along the list $\tau_i$ whenever a hit $\omega_i = \mathrm{pivot}$ is reached, even if $s_=$ ignores the returned bits) and applying $\mathsf{Dedup}$ to the resulting tree.
+
+\begin{theorem}[Universal hit-gated compilation inequality]
+\label{thm:compile-step}
+Let $b, K, C_{\mathrm{cmp}}, m \in \N$, let $\sigma : Q \to \mathcal{M}(m, 4^b, \tau, R)$ satisfy $\mathrm{len}(\tau_i) \le K$ for all $i < m$ and comparison depth at most $C_{\mathrm{cmp}}$ for every $\sigma(q)$, and let $P \in \mathcal{O}(Q, R, \mathrm{Ans})$ and $\mathrm{lbl} : \N \to \{0, 1\}$.
+Then:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item \emph{(Exactness.)} For every seed $\omega \in \{0,\dots,4^b-1\}^m$, $\mathsf{Comp}(\sigma, \omega, P)(\mathrm{lbl}) = P(q \mapsto \sigma(q)(\omega, \mathrm{lbl}))$.
+  \item \emph{(Query compression.)} Summing over all seeds $\omega \in \{0,\dots,4^b-1\}^m$,
+  \[
+    b \sum_{\omega} q\bigl(\mathsf{Comp}(\sigma, \omega, P), \mathrm{lbl}\bigr)
+    \le (2 K C_{\mathrm{cmp}}) \sum_{\omega} q\bigl(P, (q' \mapsto \sigma(q')(\omega, \mathrm{lbl}))\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Exactness follows directly by induction on $P$ and Lemma~\ref{lem:dedup}(1).
+For query compression, fix $(\omega, \mathrm{lbl})$.
+Let $\mathrm{hit}_i(\omega, P) \in \{0, 1\}$ indicate whether coordinate $i$ ever hits a pivot during the execution of $P$ on $O_{\omega,\mathrm{lbl}}(q) := \sigma(q)(\omega, \mathrm{lbl})$, and let $\mathrm{cq}_i(\omega, P) \in \N$ count the total number of comparisons on coordinate $i$ performed along that execution.
+Every threshold queried by the un-deduplicated compilation of $P$ at $\omega$ belongs to the union $\bigcup_{i : \mathrm{hit}_i(\omega, P) = 1} \mathrm{set}(\tau_i)$ of the underlying sets of the lists $\tau_i$, whose cardinality is at most $\sum_{i : \mathrm{hit}_i(\omega, P) = 1} \mathrm{len}(\tau_i) \le K \sum_{i=0}^{m-1} \mathrm{hit}_i(\omega, P)$.
+By Lemma~\ref{lem:dedup}(2),
+\[
+  q\bigl(\mathsf{Comp}(\sigma, \omega, P), \mathrm{lbl}\bigr) \le K \sum_{i=0}^{m-1} \mathrm{hit}_i(\omega, P).
+\]
+On the other hand, each query $q$ of $P$ executes $\sigma(q)$ of comparison depth at most $C_{\mathrm{cmp}}$, contributing at most $C_{\mathrm{cmp}}$ total coordinate comparisons across all $i < m$; summing along the path gives
+\[
+  \sum_{i=0}^{m-1} \mathrm{cq}_i(\omega, P) \le C_{\mathrm{cmp}} \, q(P, O_{\omega,\mathrm{lbl}}).
+\]
+Finally, for each fixed coordinate $i < m$ and fixed values $\omega_{-i}$ of the other $m - 1$ coordinates, holding $\mathrm{lbl}$ and $\omega_{-i}$ constant turns $P$ into a single-coordinate ternary comparison tree $P_{i, \omega_{-i}}$ on $p = \omega_i \in \{0,\dots,4^b-1\}$ whose hit indicator and query count equal $\mathrm{hit}_i(\omega, P)$ and $\mathrm{cq}_i(\omega, P)$, respectively.
+Applying Theorem~\ref{thm:hit-bound} to $P_{i, \omega_{-i}}$ and summing over $\omega_{-i}$ gives $b \sum_{\omega} \mathrm{hit}_i(\omega, P) \le 2 \sum_{\omega} \mathrm{cq}_i(\omega, P)$ for every $i < m$.
+Summing over $i$, exchanging sums, and combining the three bounds yields
+\begin{align*}
+  b \sum_{\omega} q\bigl(\mathsf{Comp}(\sigma, \omega, P), \mathrm{lbl}\bigr)
+  &\le K \sum_{i=0}^{m-1} b \sum_{\omega} \mathrm{hit}_i(\omega, P) \\
+  &\le 2 K \sum_{\omega} \sum_{i=0}^{m-1} \mathrm{cq}_i(\omega, P)
+   \le (2 K C_{\mathrm{cmp}}) \sum_{\omega} q(P, O_{\omega,\mathrm{lbl}}). \qedhere
+\end{align*}
+\end{proof}
+
+%======================================================================
+\section{Decoupled 2D Base Family and 1D Random-Jump Sublabel Chain}
+\label{sec:gadgets}
+%======================================================================
+
+We define the decoupled $(w, L)$ grid-width parameters recursively for stripe width $w \ge 1$ and label count $L \ge 0$:
+\begin{align*}
+  N(w, L) &:= (4L + 2)w + 1, & L'(w, L) &:= (L + 1)w + 2, \\
+  W(w, 0, L) &:= w(L + 1), & W(w, r + 1, L) &:= N(w, L) \cdot W\bigl(w, r, L'(w, L)\bigr),
+\end{align*}
+and set the canonical grid width at recursion depth $k$ to be $N_{\mathrm{grid}}(w, k) := W(w, k, w)$.
+
+\subsection{Decoupled 2D base family (\texorpdfstring{$r = 0$}{r = 0})}
+
+Fix $w \ge 1$, $L \ge 0$, a seed $P = (P_0, \dots, P_L) \in \{0,\dots,w-1\}^{L+1}$, and a hidden label $j \in \{0,\dots,L-1\}$.
+For each stripe $i \in \{0,\dots,L\}$, let $\mathrm{lo}_i := i w$, $\mathrm{hi}_i := i w + w - 1$, and $p_i := i w + P_i \in [\mathrm{lo}_i, \mathrm{hi}_i]$.
+Define the $1\mathrm{D}$ stripe-clamped attraction map $H_{P,i} : \N \to [\mathrm{lo}_i, \mathrm{hi}_i]$ and direction bit $E_{P,j,i} : \N \to \{0, 1\}$ by
+\[
+  H_{P,i}(x) := \begin{cases}
+    \mathrm{lo}_i & x < \mathrm{lo}_i, \\
+    x + 1 & \mathrm{lo}_i \le x < p_i, \\
+    x & x = p_i, \\
+    x - 1 & p_i < x \le \mathrm{hi}_i, \\
+    \mathrm{hi}_i & x > \mathrm{hi}_i,
+  \end{cases}
+  \qquad
+  E_{P,j,i}(x) := \begin{cases}
+    0 & x < p_i, \\
+    \Ind{i \le j} & x = p_i, \\
+    1 & x > p_i.
+  \end{cases}
+\]
+On $\Grid{w(L+1)}{2}$, given $(x, y)$ with stripes $i_x := \lfloor x / w \rfloor, i_y := \lfloor y / w \rfloor \in \{0,\dots,L\}$ and bits $e_x := E_{P,j,i_x}(x)$, $e_y := E_{P,j,i_y}(y)$, define target stripes $t_x := \max(0, i_y + e_y - 1)$ and $t_y := \min(L, i_x + e_x)$ (both in $\{0,\dots,L\}$), and set
+\[
+  f^{(0)}_{P,j}(x, y) := \bigl(H_{P, t_x}(x),\; H_{P, t_y}(y)\bigr).
+\]
+
+\begin{proposition}[2D base family: unique fixed point and hit-gated step machine]
+\label{prop:base2d}
+For every $w \ge 1$ and $L \ge 0$:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item For every $P \in \{0,\dots,w-1\}^{L+1}$ and $j \in \{0,\dots,L-1\}$, the map $f^{(0)}_{P,j}$ is monotone on $\Grid{w(L+1)}{2}$ and has the unique fixed point $(p_j, p_{j+1}) = (jw + P_j, (j+1)w + P_{j+1})$.
+  \item With per-stripe threshold list $\tau_i = [i]$ (length $K = 1$), for every query $(x, y) \in \Grid{w(L+1)}{2}$ there is a hit-gated step machine $\sigma^{(0)}(x, y)$ (depending only on $w, L, x, y$, independent of $P$ and $j$) of comparison depth at most $4$ such that $\sigma^{(0)}(x, y)(P, \mathrm{lbl}_j) = f^{(0)}_{P,j}(x, y)$ for all $P \in \{0,\dots,w-1\}^{L+1}$ and $j \in \{0,\dots,L-1\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For monotonicity, $x \mapsto \lfloor x / w \rfloor + E_{P,j,\lfloor x/w \rfloor}(x)$ is nondecreasing: within a stripe $i$, $E_{P,j,i}(x)$ is nondecreasing in $x$, while crossing from stripe $i$ to $i' > i$ increases the integer quotient by at least $1$, absorbing $E \le 1$.
+Hence $t_x$ and $t_y$ are monotone in $(x, y)$.
+Moreover, $(i, x) \mapsto H_{P,i}(x)$ is monotone in both arguments because $H_{P,i}(x) \in [i w, (i+1)w - 1]$ is nondecreasing in $x$ within each stripe and strictly separated across stripes.
+For fixed points, $H_{P,i}(x) = x \iff x = p_i$.
+Thus $(x, y)$ is fixed if and only if $x = p_{t_x}$ and $y = p_{t_y}$, which forces $i_x = t_x$, $i_y = t_y$, $e_x = \Ind{i_x \le j}$, and $e_y = \Ind{i_y \le j}$.
+The system $i_x = \max(0, i_y + \Ind{i_y \le j} - 1)$ and $i_y = \min(L, i_x + \Ind{i_x \le j})$ with $0 \le j < L$ has the unique solution $(i_x, i_y) = (j, j+1)$: if $i_x \le j$ then $i_y = i_x + 1$, forcing $i_y > j$ (else $i_x = i_y$, contradiction) and thus $i_x = j, i_y = j+1$; if $i_x > j$ then $i_y = i_x > j$, forcing $i_x = i_y - 1$, contradiction.
+
+(2) To compute $E_{P,j,i_x}(x)$, compare $P_{i_x}$ against $x \bmod w$: if $P_{i_x} < x \bmod w$ return $1$; if $P_{i_x} > x \bmod w$ return $0$; only if $P_{i_x} = x \bmod w$ read $\mathrm{lbl}_j(i_x) = \Ind{i_x \le j}$ from $\tau_{i_x} = [i_x]$.
+Do the same for $E_{P,j,i_y}(y)$ (depth $2$ so far), determine $(t_x, t_y)$, and compute $H_{P,t_x}(x)$ and $H_{P,t_y}(y)$ using at most one comparison each (whose output is independent of the label bits), for total comparison depth at most $4$.
+\end{proof}
+
+\subsection{1D random-jump sublabel chain}
+
+Fix $w \ge 2$, $L \ge 0$, and a flat seed $\omega = (u_0, \dots, u_L, v_0, \dots, v_{L-1}) \in \{0,\dots,w-1\}^{2L+1}$.
+Define block heights
+\[
+  V_i := i w + u_i + 1 \in [i w + 1,\, (i+1)w] \qquad (0 \le i \le L),
+\]
+so that $1 \le V_0 \le V_1 \le \dots \le V_L \le (L+1)w$.
+For any $y \in \N$, define the piecewise-constant random-jump step function $A_\omega(y) \in [1, (L+1)w]$ by
+\[
+  A_\omega(y) := \begin{cases}
+    V_L & \lfloor y/w \rfloor \ge 2L, \\
+    V_{\lfloor y/w \rfloor / 2} & \lfloor y/w \rfloor < 2L \text{ and } \lfloor y/w \rfloor \text{ even}, \\
+    V_{(\lfloor y/w \rfloor - 1) / 2} & \lfloor y/w \rfloor < 2L \text{ odd and } y \bmod w \le v_{(\lfloor y/w \rfloor - 1)/2}, \\
+    V_{(\lfloor y/w \rfloor - 1) / 2 + 1} & \lfloor y/w \rfloor < 2L \text{ odd and } y \bmod w > v_{(\lfloor y/w \rfloor - 1)/2}.
+  \end{cases}
+\]
+Thus $A_\omega(y)$ is constant on each even block $[2iw, (2i+1)w - 1]$ (with value $V_i$) and jumps from $V_i$ to $V_{i+1}$ immediately after the randomized row $(2i+1)w + v_i$ in odd block $2i + 1$; in particular, $A_\omega(y) \le A_\omega(y+1)$ for all $y \in \N$.
+
+Set $M := (L+1)w$, $Y := (2L+1)w$ (so $N(w, L) = 2Y + 1$), and for a hidden top label $j \in \{0,\dots,L-1\}$ set $y^* := 2jw + 1$.
+For each sub-block index $m \in \{0,\dots,2Y\}$, define the sublabel $\lambda_m := \lambda_{w,L,\omega,j}(m) \in \{0, \dots, M + 1\}$ (note $L'(w, L) = M + 2$) by
+\[
+  \lambda_m := \begin{cases}
+    M + 1 & m = 0, \\
+    0 & m = 2Y, \\
+    M + 1 - A_\omega(m/2) & 0 < m < 2Y \text{ even}, \\
+    A_\omega(\lfloor m/2 \rfloor + 1) & m \text{ odd and } \lfloor m/2 \rfloor < y^*, \\
+    A_\omega(\lfloor m/2 \rfloor) - 1 & m \text{ odd and } \lfloor m/2 \rfloor \ge y^*.
+  \end{cases}
+\]
+
+\begin{theorem}[Exact consecutive-sum threshold switching]
+\label{thm:sublabel-switch}
+For every $w \ge 2$, $L \ge 0$, $\omega \in \{0,\dots,w-1\}^{2L+1}$, $j \in \{0,\dots,L-1\}$, and $m \in \{0,\dots,2Y-1\}$,
+\[
+  \lambda_m + \lambda_{m+1} \ge (L + 1)w + 1 \iff m \le 4jw + 1.
+\]
+\end{theorem}
+
+\begin{proof}
+Write $y := \lfloor m/2 \rfloor$, $a_0 := A_\omega(y)$, $a_1 := A_\omega(y+1)$, so $1 \le a_0 \le a_1 \le M$ and $y^* = 2jw + 1 < Y$ (since $j + 1 \le L$ and $w \ge 2$).
+We check the four cases for $m$:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item $m = 0$: $\lambda_0 = M + 1$, so $\lambda_0 + \lambda_1 \ge M + 1$ holds, and $0 \le 4jw + 1$ holds.
+  \item $m = 2Y - 1$: $m$ is odd with $y = Y - 1 \ge y^*$ and $\lambda_{2Y} = 0$, so $\lambda_m + \lambda_{m+1} = a_0 - 1 < M + 1$, while $2Y - 1 > 4jw + 1$.
+  \item $0 < m < 2Y - 1$ even ($m = 2y$): then $\lfloor (m+1)/2 \rfloor = y$ and
+  \[
+    \lambda_{2y} + \lambda_{2y+1} = (M + 1 - a_0) + \begin{cases} a_1 & y < y^*, \\ a_0 - 1 & y \ge y^*. \end{cases}
+  \]
+  Since $a_1 \ge a_0$, this sum is $\ge M + 1$ if $y < y^*$ and equals $M$ if $y \ge y^*$.
+  And $y < 2jw + 1 \iff 2y \le 4jw + 1$.
+  \item $0 < m < 2Y - 1$ odd ($m = 2y + 1$): then $(m+1)/2 = y + 1$ and
+  \[
+    \lambda_{2y+1} + \lambda_{2y+2} = (M + 1 - a_1) + \begin{cases} a_1 & y < y^*, \\ a_0 - 1 & y \ge y^*. \end{cases}
+  \]
+  Since $a_0 - 1 < a_1$, this sum equals $M + 1$ if $y < y^*$ and is $\le M$ if $y \ge y^*$.
+  And $y < 2jw + 1 \iff 2y + 1 \le 4jw + 1$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Hit-gated sublabel threshold step machine]
+\label{prop:sublabel-step}
+Assign to each coordinate of $\omega = (u_0,\dots,u_L, v_0,\dots,v_{L-1})$ the length-$2$ threshold list $\tau_{u_i} := [i, i+1]$ and $\tau_{v_i} := [i+1, i+1]$.
+Then for every $w \ge 2$, $L \ge 0$, and query $(m, t) \in \{0,\dots,N(w,L)-1\} \times \N$, there is a hit-gated step machine $\sigma^{\mathrm{sub}}(m, t)$ of comparison depth at most $2$ satisfying
+\[
+  \sigma^{\mathrm{sub}}(m, t)(\omega, \mathrm{lbl}_j) = \mathrm{lbl}_{\lambda_m}(t) = \Ind{t \le \lambda_m}
+\]
+for every $\omega \in \{0,\dots,w-1\}^{2L+1}$ and $j \in \{0,\dots,L-1\}$.
+\end{proposition}
+
+\begin{proof}
+Since $\Ind{t \le \lambda_m} = 1$ for $t = 0$ and $\Ind{t \le \lambda_m} = \neg\Ind{\lambda_m \le t - 1}$ for $t \ge 1$, it suffices to compute $\Ind{\lambda_m \le s}$ in comparison depth at most $2$ for any $s \in \N$.
+For $m \in \{0, 2Y\}$, $\lambda_m$ is constant (depth $0$).
+Otherwise let $y := \lfloor m/2 \rfloor$, $B := \lfloor y/w \rfloor$, and $r := y \bmod w$.
+
+\emph{Case 1: $m$ even.}
+Here $\lambda_m = M + 1 - A_\omega(y)$ is independent of $j$, so $\lambda_m \le s \iff M + 1 - s \le A_\omega(y)$ (trivially true if $s \ge M + 1$).
+For any fixed block $i$, testing $c \le V_i = i w + u_i + 1$ uses at most one comparison on $u_i$ whose output is independent of the label bits.
+If $B \ge 2L$ or $B$ is even, $A_\omega(y) = V_{\min(L, B/2)}$ is determined without comparing $v$, giving depth $\le 1$; if $B = 2i + 1 < 2L$ is odd, one comparison of $v_i$ against $r$ selects $V_i$ or $V_{i+1}$, followed by one comparison on $u_i$ or $u_{i+1}$, giving depth $\le 2$ with output independent of the label bits.
+
+\emph{Case 2: $m$ odd.}
+Here $\lambda_m$ equals $A_\omega(y+1)$ if $y < y^* = 2jw + 1$ and $A_\omega(y) - 1$ if $y \ge y^*$.
+Crucially, for any fixed $i$, deciding whether $(V_i \text{ if } C \text{ else } V_i - 1) \le s$ (where $C \in \{\Ind{i \le j}, \Ind{i+1 \le j}\}$) requires at most one hit-gated comparison on $u_i$: if $s < i w$ it is false, if $s \ge (i+1)w$ it is true, and otherwise we compare $u_i$ against $\mathrm{pivot} := s - i w \in \{0,\dots,w-1\}$; when $u_i < \mathrm{pivot}$ both $V_i$ and $V_i - 1$ are $\le s$ (true), when $u_i > \mathrm{pivot}$ both are $> s$ (false), and \emph{only} on the exact hit $u_i = \mathrm{pivot}$ does the answer depend on $C$, which is available in $\tau_{u_i} = [i, i+1]$!
+Now inspect the block $B = \lfloor y / w \rfloor$:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item If $B \ge 2L$, then $y \ge 2Lw > y^*$ automatically, so $\lambda_m = V_L - 1$ (depth $\le 1$, independent of the label bits).
+  \item If $B = 2i < 2L$ is even, then $A_\omega(y) = A_\omega(y+1) = V_i$ (even when $r = w - 1$, since $(y+1) \bmod w = 0 \le v_i$).
+  Moreover, $y < 2jw + 1$ is equivalent to $i \le j$ when $r = 0$ and to $i + 1 \le j$ when $r \ge 1$.
+  Thus $\lambda_m \in \{V_i, V_i - 1\}$ is handled by one hit-gated comparison on $u_i$ (depth $\le 1$).
+  \item If $B = 2i + 1 < 2L$ is odd, then $y < 2jw + 1 \iff i + 1 \le j$ (since $w \ge 2$).
+  Compare $v_i$ against $r$:
+  (a) if $v_i < r$, then $A_\omega(y) = A_\omega(y+1) = V_{i+1}$, so one hit-gated comparison on $u_{i+1}$ with condition $i + 1 \le j$ suffices;
+  (b) if $v_i > r$, then $A_\omega(y) = A_\omega(y+1) = V_i$, so one hit-gated comparison on $u_i$ with condition $i + 1 \le j$ suffices;
+  (c) on the exact hit $v_i = r$, we read $\mathrm{lbl}_j(i+1) = \Ind{i+1 \le j}$ from $\tau_{v_i} = [i+1, i+1]$: if true then $\lambda_m = A_\omega(y+1) = V_{i+1}$, else $\lambda_m = A_\omega(y) - 1 = V_i - 1$, each tested in one comparison on $u_{i+1}$ or $u_i$ without further dependence on the label bits.
+\end{itemize}
+In all branches the total comparison depth is at most $2$.
+\end{proof}
+
+%======================================================================
+\section{Recursive Dimension-Tripling Hierarchy and Proofs of Main Theorems}
+\label{sec:tripling}
+%======================================================================
+
+We now assemble the recursive level-$r$ hard family in dimension $d_r := 2 \cdot 3^r$ on $\Grid{W(w, r, L)}{d_r}$.
+Define the recursive seed space $\mathcal{S}(w, 0, L) := \{0,\dots,w-1\}^{L+1}$ and
+\[
+  \mathcal{S}(w, r + 1, L) := \{0,\dots,w-1\}^{2L+1} \times \bigl(\{0,\dots,N(w, L) - 1\} \to \mathcal{S}(w, r, L'(w, L))\bigr),
+\]
+so a level-$(r+1)$ seed $\omega = (\omega_{\mathrm{sub}}, (\omega_a)_{a=0}^{N(w,L)-1})$ consists of one independent sublabel-chain seed together with $N(w, L)$ independent level-$r$ sub-block seeds.
+
+For any point $U \in \Grid{n}{d}$ ($d \ge 1$), let $\min(U) := \min_{c < d} U_c$.
+Define the seed-independent monotone \emph{block label} $\beta_{w,r,L} : \Grid{W(w,r,L)}{d_r} \to \{0,\dots,L\}$ by
+\[
+  \beta_{w,0,L}(P) := \lfloor \min(P) / w \rfloor,
+  \qquad
+  \beta_{w,r+1,L}(P) := \Bigl\lfloor \frac{\lfloor \min(P) / W(w, r, L'(w, L)) \rfloor}{4w} \Bigr\rfloor.
+\]
+Clearly $\beta_{w,r,L}$ is monotone and sends the upper corner $(W(w,r,L)-1, \dots, W(w,r,L)-1)$ to $L$.
+
+At level $r + 1$, abbreviate $N := N(w, L)$, $L' := L'(w, L)$, and $n' := W(w, r, L')$ (so $W(w, r+1, L) = N n'$).
+Partition any point $P \in \Grid{N n'}{3 d_r}$ into three $d_r$-dimensional blocks $P = (X, Y, Z)$.
+For any $d_r$-dimensional component $U \in \Grid{N n'}{d_r}$ and sub-block index $a \in \{0,\dots,N-1\}$, define its minimum sub-block index $\mathrm{ind}(U) := \lfloor \min(U) / n' \rfloor \in \{0,\dots,N-1\}$ and its clamped local coordinate $\mathrm{clip}_a(U) \in \Grid{n'}{d_r}$ by $(\mathrm{clip}_a(U))_c := \min(n' - 1, \max(0, U_c - a n'))$.
+Conversely, for $u \in \Grid{n'}{d_r}$, define its lift into sub-block $a$ by $(\mathrm{lift}_a(u))_c := a n' + u_c$.
+Notice that $\mathrm{ind}(\mathrm{lift}_a(u)) = a$, $\mathrm{clip}_a(\mathrm{lift}_a(u)) = u$, and whenever $a < \mathrm{ind}(U)$, $\mathrm{clip}_a(U)$ is the upper corner of $\Grid{n'}{d_r}$, so $\beta_{w,r,L'}(\mathrm{clip}_a(U)) = L' \ge (L+1)w + 1$.
+
+Following Z\'olomy's pairwise score mechanism~\cite{Zolomy2026}, for $U, V \in \Grid{N n'}{d_r}$ and $m \in \{0,\dots,N-2\}$ write
+\[
+  \Sigma_m(U, V) := \beta_{w,r,L'}(\mathrm{clip}_m(U)) + \beta_{w,r,L'}(\mathrm{clip}_{m+1}(V)),
+\]
+and define the upward-closed monotone pairwise score $A(U, V) \in \{0,\dots,N-1\}$ by
+\[
+  A(U, V) := \sum_{m=0}^{N-2} \Ind{m \le \mathrm{ind}(U) \;\land\; m + 1 \le \mathrm{ind}(V) \;\land\; \Sigma_m(U, V) \ge (L+1)w + 1}.
+\]
+
+\begin{lemma}[Closed form of the pairwise score]
+\label{lem:pairscore}
+$A(U, V)$ is monotone in $(U, V)$, satisfies $0 \le A(U, V) \le N - 1$, and equals
+\[
+  A(U, V) = \begin{cases}
+    \mathrm{ind}(V) & \text{if } \mathrm{ind}(V) \le \mathrm{ind}(U), \\
+    \mathrm{ind}(U) + \Ind{\Sigma_{\mathrm{ind}(U)}(U, V) \ge (L+1)w + 1} & \text{if } \mathrm{ind}(V) = \mathrm{ind}(U) + 1, \\
+    \mathrm{ind}(U) + 1 & \text{if } \mathrm{ind}(V) > \mathrm{ind}(U) + 1.
+  \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+Monotonicity is immediate because $\mathrm{ind}$, $\mathrm{clip}_m$, and $\beta_{w,r,L'}$ are monotone.
+Let $u := \mathrm{ind}(U)$ and $v := \mathrm{ind}(V)$.
+For every $m < u$, $\beta_{w,r,L'}(\mathrm{clip}_m(U)) = L' \ge (L+1)w + 1$, so term $m$ equals $1$ whenever $m + 1 \le v$.
+Similarly, for every $m$ with $m + 1 < v$, $\beta_{w,r,L'}(\mathrm{clip}_{m+1}(V)) = L'$, so term $m$ equals $1$ whenever $m \le u$.
+Thus if $v \le u$, terms $0,\dots,v-1$ equal $1$ and all larger terms vanish; if $v > u + 1$, terms $0,\dots,u$ equal $1$ and all larger terms vanish; if $v = u + 1$, terms $0,\dots,u-1$ equal $1$, terms $> u$ vanish, and term $u$ contributes the stated indicator.
+\end{proof}
+
+For $P = (X, Y, Z) \in \Grid{N n'}{3 d_r}$, set $S := S(P) := A(X, Y) + A(X, Z) + A(Y, Z) \in [0, 3(N-1)]$ and define the three monotone target sub-blocks in $\{0,\dots,N-1\}$:
+\[
+  r_1(P) := \lfloor \max(0, S - 1) / 3 \rfloor, \quad
+  r_2(P) := \lfloor (S + 1) / 3 \rfloor, \quad
+  r_3(P) := \min\bigl(N - 1, \lfloor (S + 3) / 3 \rfloor\bigr).
+\]
+We now define $f^{(r)}_{\omega, j} : \Grid{W(w,r,L)}{d_r} \to \Grid{W(w,r,L)}{d_r}$ recursively: at $r = 0$, $f^{(0)}_{P, j}$ is the $2\mathrm{D}$ base map of Section~\ref{sec:gadgets}; at $r + 1$, writing $\lambda_a := \lambda_{w,L,\omega_{\mathrm{sub}},j}(a) \in \{0,\dots,L'-1\}$ and $r_t := r_t(P)$,
+\begin{align*}
+  f^{(r+1)}_{\omega, j}(X, Y, Z) := \Bigl(
+    &\mathrm{lift}_{r_1}\bigl(f^{(r)}_{\omega_{r_1}, \lambda_{r_1}}(\mathrm{clip}_{r_1}(X))\bigr),\;
+    \mathrm{lift}_{r_2}\bigl(f^{(r)}_{\omega_{r_2}, \lambda_{r_2}}(\mathrm{clip}_{r_2}(Y))\bigr),\\
+    &\mathrm{lift}_{r_3}\bigl(f^{(r)}_{\omega_{r_3}, \lambda_{r_3}}(\mathrm{clip}_{r_3}(Z))\bigr)
+  \Bigr).
+\end{align*}
+Likewise, define the candidate fixed point $P^*_{r,\omega,j}$ recursively by $P^*_{0,P,j} = (p_j, p_{j+1})$ and, letting $q_0 := 4jw + 1$, $q_1 := 4jw + 2$, $q_2 := 4jw + 3 < N$,
+\[
+  P^*_{r+1,\omega,j} := \Bigl(
+    \mathrm{lift}_{q_0}\bigl(P^*_{r, \omega_{q_0}, \lambda_{q_0}}\bigr),\;
+    \mathrm{lift}_{q_1}\bigl(P^*_{r, \omega_{q_1}, \lambda_{q_1}}\bigr),\;
+    \mathrm{lift}_{q_2}\bigl(P^*_{r, \omega_{q_2}, \lambda_{q_2}}\bigr)
+  \Bigr).
+\]
+
+\begin{theorem}[Monotonicity, block-label recovery, and unique fixed point]
+\label{thm:level-unique}
+For every $r \ge 0$, $w \ge 2$, $L \ge 0$, $\omega \in \mathcal{S}(w, r, L)$, and $j \in \{0,\dots,L-1\}$:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item $\beta_{w,r,L}(P^*_{r,\omega,j}) = j$;
+  \item $f^{(r)}_{\omega, j}$ is monotone on $\Grid{W(w,r,L)}{d_r}$;
+  \item $f^{(r)}_{\omega, j}(P) = P \iff P = P^*_{r,\omega,j}$; in particular, $\UT(f^{(r)}_{\omega, j})$ holds.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $r$.
+The base case $r = 0$ is Proposition~\ref{prop:base2d}(1), since $\min(p_j, p_{j+1}) = p_j = j w + P_j$ gives $\beta_{w,0,L}(P^*_{0,P,j}) = j$.
+
+Assume the claims at level $r$ (for all $L$).
+(1) At $r + 1$, the minimum coordinate of $P^*_{r+1,\omega,j}$ lies in sub-block $q_0 = 4jw + 1$ (since $q_0 < q_1 < q_2$), so $\mathrm{ind} = 4jw + 1$ and $\beta_{w,r+1,L}(P^*_{r+1,\omega,j}) = \lfloor (4jw + 1)/(4w) \rfloor = j$.
+
+(2) For monotonicity, let $P_1 \le P_2$.
+Then $S(P_1) \le S(P_2)$, so $r_t(P_1) \le r_t(P_2)$ for each $t \in \{1, 2, 3\}$.
+If $r_t(P_1) < r_t(P_2)$, then $\mathrm{lift}_{r_t(P_1)}(\cdot) \le \mathrm{lift}_{r_t(P_2)}(\cdot)$ unconditionally because distinct sub-blocks are strictly ordered; if $r_t(P_1) = r_t(P_2) = a$, monotonicity follows from monotonicity of $\mathrm{clip}_a$ and the induction hypothesis on $f^{(r)}_{\omega_a, \lambda_a}$.
+
+(3) By Lemma~\ref{lem:pairscore}, part~(1) at level $r$, and Theorem~\ref{thm:sublabel-switch}, for any $a, b \in \{0,\dots,N-1\}$ with $u_a := P^*_{r, \omega_a, \lambda_a}$ and $u_b := P^*_{r, \omega_b, \lambda_b}$,
+\begin{equation}
+\label{eq:score-fixed}
+  A\bigl(\mathrm{lift}_a(u_a), \mathrm{lift}_b(u_b)\bigr) = \begin{cases}
+    b & b \le a, \\
+    a + \Ind{a \le 4jw + 1} & b = a + 1, \\
+    a + 1 & b > a + 1.
+  \end{cases}
+\end{equation}
+For $P^*_{r+1,\omega,j}$, $(a, b)$ runs over $(q_0, q_1)$, $(q_0, q_2)$, $(q_1, q_2)$ with $q_0 = 4jw + 1$, $q_1 = q_0 + 1$, $q_2 = q_0 + 2$, so~\eqref{eq:score-fixed} gives $S(P^*_{r+1,\omega,j}) = (q_0 + 1) + (q_0 + 1) + (q_0 + 1) = 3 q_0 + 3$.
+Hence $(r_1, r_2, r_3) = (q_0, q_1, q_2)$, and the induction hypothesis gives $f^{(r+1)}_{\omega,j}(P^*_{r+1,\omega,j}) = P^*_{r+1,\omega,j}$.
+
+Conversely, suppose $f^{(r+1)}_{\omega,j}(P) = P$ with $P = (X, Y, Z)$, score $S = S(P)$, and target blocks $(r_1, r_2, r_3)$.
+Applying $\mathrm{clip}_{r_t}$ to each block identity shows that $\mathrm{clip}_{r_1}(X)$, $\mathrm{clip}_{r_2}(Y)$, $\mathrm{clip}_{r_3}(Z)$ are fixed points of $f^{(r)}_{\omega_{r_t}, \lambda_{r_t}}$, so by the induction hypothesis $X = \mathrm{lift}_{r_1}(u_{r_1})$, $Y = \mathrm{lift}_{r_2}(u_{r_2})$, and $Z = \mathrm{lift}_{r_3}(u_{r_3})$.
+Substituting into $S = A(X, Y) + A(X, Z) + A(Y, Z)$ via~\eqref{eq:score-fixed} and checking the residue of $S \pmod 3$ shows the following:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item If $S = 0$, then $(r_1, r_2, r_3) = (0, 0, 1)$, giving $A(0,0) + A(0,1) + A(0,1) = 0 + 1 + 1 = 2 \ne 0$.
+  \item If $S = 3q + 1$ ($q \ge 0$), then $(r_1, r_2, r_3) = (q, q, \min(N-1, q+1))$.
+  If $q + 1 \le N - 1$,~\eqref{eq:score-fixed} gives $q + (q + \Ind{q \le q_0}) + (q + \Ind{q \le q_0}) \in \{3q, 3q + 2\}$, never $3q + 1$; if $q = N - 1$, it gives $3(N-1) \ne 3(N-1) + 1$.
+  \item If $S = 3q + 2$ ($q \ge 0$), then $(r_1, r_2, r_3) = (q, q+1, q+1)$ (since $S \le 3(N-1)$ forces $q + 1 \le N - 1$), giving $(q + \Ind{q \le q_0}) + (q + \Ind{q \le q_0}) + (q + 1) \in \{3q + 1, 3q + 3\}$, never $3q + 2$.
+  \item If $S = 3q + 3$ ($q \ge 0$), then $S \le 3(N-1)$ gives $q + 2 \le N$, and if $q + 2 = N$ then $(r_1, r_2, r_3) = (N-2, N-1, N-1)$ gives $(N-2 + \Ind{N-2 \le q_0}) + (N-2 + \Ind{N-2 \le q_0}) + (N-1) = 3N - 5 < 3N - 3$ (since $q_0 + 2 < N$).
+  Thus $q + 2 \le N - 1$, $(r_1, r_2, r_3) = (q, q+1, q+2)$, and~\eqref{eq:score-fixed} yields
+  \[
+    3q + 3 = \bigl(q + \Ind{q \le q_0}\bigr) + (q + 1) + \bigl(q + 1 + \Ind{q + 1 \le q_0}\bigr),
+  \]
+  which holds if and only if $\Ind{q \le q_0} = 1$ and $\Ind{q + 1 \le q_0} = 0$, i.e., $q = q_0 = 4jw + 1$.
+\end{itemize}
+Hence $(r_1, r_2, r_3) = (q_0, q_1, q_2)$ and $P = P^*_{r+1,\omega,j}$.
+\end{proof}
+
+\paragraph{Multi-instance multiplexing and recursive compilation.}
+To compile an $M$-copy ($M \ge 0$) oracle program $P \in \mathcal{O}(\{0,\dots,M-1\} \times Q, R, \mathrm{Ans})$ against $M$ independent copies of a hit-gated step machine $\sigma : Q \to \mathcal{M}(m, 4^b, \tau, R)$ with $m \ge 1$ and $\mathrm{stride} \ge 1$ (where every threshold in $\tau_c$ is $< \mathrm{stride}$), we flatten the $M$ seeds $\omega_{\mathrm{fam}} : \{0,\dots,M-1\} \to \{0,\dots,4^b-1\}^m$ into a single flat coordinate vector in $\{0,\dots,4^b-1\}^{M m}$ via $(\mathrm{idx}, c) \mapsto \mathrm{idx} \cdot m + c$, shift the threshold lists of copy $\mathrm{idx}$ to $\mathrm{idx} \cdot \mathrm{stride} + t$, invoke Theorem~\ref{thm:compile-step} on the flattened space, and decode each queried code $z$ back to $(\lfloor z/\mathrm{stride} \rfloor, z \bmod \mathrm{stride})$.
+This yields a multi-copy compiler $\mathsf{CompFam}$ preserving exactness and satisfying
+\[
+  b \sum_{\omega_{\mathrm{fam}}} q\bigl(\mathsf{CompFam}(\omega_{\mathrm{fam}}, P), \mathrm{lbl}_{\mathrm{pair}}\bigr)
+  \le (2 K C_{\mathrm{cmp}}) \sum_{\omega_{\mathrm{fam}}} q\bigl(P, O_{\omega_{\mathrm{fam}}, \mathrm{lbl}_{\mathrm{pair}}}\bigr).
+\]
+Using this multiplexer, define the recursive multi-instance level-$r$ compiler $\mathsf{CompLvl}_{b,r,L,M}(\omega, P)$ mapping an $M$-copy level-$r$ grid program $P$ to an $M$-copy threshold program in $\mathcal{O}(\{0,\dots,M-1\} \times \N, \{0, 1\}, \mathrm{Ans})$:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item At $r = 0$, apply $\mathsf{CompFam}$ to the $2\mathrm{D}$ base machine $\sigma^{(0)}$ (Proposition~\ref{prop:base2d}, $K = 1$, $C_{\mathrm{cmp}} = 4$, stride $L + 2$).
+  \item At $r + 1$, split $\omega$ into $M$ sublabel seeds $\omega_{\mathrm{sub}}$ and $M N$ level-$r$ sub-block seeds $\omega_{\mathrm{blk}}$; unroll each outer query $(\mathrm{idx}, P_0)$ into the $3$ sub-queries $((\mathrm{idx}, r_1), \mathrm{clip}_{r_1}(X))$, $((\mathrm{idx}, r_2), \mathrm{clip}_{r_2}(Y))$, $((\mathrm{idx}, r_3), \mathrm{clip}_{r_3}(Z))$; recursively compile the resulting $(M N)$-copy level-$r$ program using $\omega_{\mathrm{blk}}$ into sublabel threshold queries; and finally apply $\mathsf{CompFam}$ to $\sigma^{\mathrm{sub}}$ (Proposition~\ref{prop:sublabel-step}, $K = 2$, $C_{\mathrm{cmp}} = 2$, stride $L + 2$) using $\omega_{\mathrm{sub}}$.
+\end{itemize}
+
+\begin{theorem}[Recursive multiplexed compilation bound]
+\label{thm:compile-level}
+For every $b \ge 1$, $r, L, M \in \N$, label vector $\mathbf{j} \in \{0,\dots,L-1\}^M$, and $M$-copy grid program $P$:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item \emph{(Exactness.)} For every seed family $\omega \in \mathcal{S}(4^b, r, L)^M$,
+  \[
+    \mathsf{CompLvl}_{b,r,L,M}(\omega, P)\bigl((\mathrm{idx}, t) \mapsto \mathrm{lbl}_{\mathbf{j}_{\mathrm{idx}}}(t)\bigr)
+    = P\bigl((\mathrm{idx}, x) \mapsto f^{(r)}_{\omega_{\mathrm{idx}}, \mathbf{j}_{\mathrm{idx}}}(x)\bigr).
+  \]
+  \item \emph{(Seed-summed query compression.)}
+  \[
+    b^{r+1} \sum_{\omega \in \mathcal{S}(4^b, r, L)^M} q\bigl(\mathsf{CompLvl}_{b,r,L,M}(\omega, P), \mathrm{lbl}_{\mathbf{j}}\bigr)
+    \le (8 \cdot 24^r) \sum_{\omega \in \mathcal{S}(4^b, r, L)^M} q\bigl(P, O^{(r)}_{\omega, \mathbf{j}}\bigr).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Induct on $r$.
+At $r = 0$, Proposition~\ref{prop:base2d} and $\mathsf{CompFam}$ with $K = 1, C_{\mathrm{cmp}} = 4$ give exactness and factor $2 \cdot 1 \cdot 4 = 8 = 8 \cdot 24^0$.
+For the step $r \to r + 1$, exactness follows immediately from the induction hypothesis, Proposition~\ref{prop:sublabel-step}, and the exact $3$-query unrolling of $f^{(r+1)}$.
+For query compression, split the sum over $\omega$ into $\omega_{\mathrm{blk}}$ and $\omega_{\mathrm{sub}}$, and write $P_{\mathrm{unroll}}$ for the $3$-way unrolled $(MN)$-copy level-$r$ program.
+For each fixed $\omega_{\mathrm{blk}}$, Proposition~\ref{prop:sublabel-step} ($K = 2, C_{\mathrm{cmp}} = 2$, so $2 K C_{\mathrm{cmp}} = 8$) gives
+\[
+  b \sum_{\omega_{\mathrm{sub}}} q\bigl(\mathsf{CompLvl}_{b,r+1,L,M}(\omega, P), \mathrm{lbl}_{\mathbf{j}}\bigr)
+  \le 8 \sum_{\omega_{\mathrm{sub}}} q\bigl(\mathsf{CompLvl}_{b,r,L',MN}(\omega_{\mathrm{blk}}, P_{\mathrm{unroll}}), \mathrm{lbl}_{\mathbf{j}'(\omega_{\mathrm{sub}})}\bigr),
+\]
+where $\mathbf{j}'(\omega_{\mathrm{sub}})$ is the vector of sublabels induced by $\omega_{\mathrm{sub}}$ and $\mathbf{j}$.
+For each fixed $\omega_{\mathrm{sub}}$, the induction hypothesis at level $r$ combined with the identity $q(P_{\mathrm{unroll}}, O^{(r)}_{\omega_{\mathrm{blk}}, \mathbf{j}'(\omega_{\mathrm{sub}})}) = 3 \, q(P, O^{(r+1)}_{\omega, \mathbf{j}})$ gives
+\[
+  b^{r+1} \sum_{\omega_{\mathrm{blk}}} q\bigl(\mathsf{CompLvl}_{b,r,L',MN}(\omega_{\mathrm{blk}}, P_{\mathrm{unroll}}), \mathrm{lbl}_{\mathbf{j}'(\omega_{\mathrm{sub}})}\bigr)
+  \le (3 \cdot 8 \cdot 24^r) \sum_{\omega_{\mathrm{blk}}} q\bigl(P, O^{(r+1)}_{\omega, \mathbf{j}}\bigr).
+\]
+Multiplying the first bound by $b^{r+1}$, summing over $\omega_{\mathrm{blk}}$, exchanging the sums over $\omega_{\mathrm{blk}}$ and $\omega_{\mathrm{sub}}$, and substituting the second bound yields
+\begin{align*}
+  &b^{r+2} \sum_{\omega} q\bigl(\mathsf{CompLvl}_{b,r+1,L,M}(\omega, P), \mathrm{lbl}_{\mathbf{j}}\bigr) \\
+  &\qquad \le 8 \sum_{\omega_{\mathrm{sub}}} b^{r+1} \sum_{\omega_{\mathrm{blk}}} q\bigl(\mathsf{CompLvl}_{b,r,L',MN}(\omega_{\mathrm{blk}}, P_{\mathrm{unroll}}), \mathrm{lbl}_{\mathbf{j}'(\omega_{\mathrm{sub}})}\bigr) \\
+  &\qquad \le 8 \cdot (3 \cdot 8 \cdot 24^r) \sum_{\omega} q\bigl(P, O^{(r+1)}_{\omega, \mathbf{j}}\bigr)
+   = (8 \cdot 24^{r+1}) \sum_{\omega} q\bigl(P, O^{(r+1)}_{\omega, \mathbf{j}}\bigr),
+\end{align*}
+completing the induction.
+\end{proof}
+
+\paragraph{Grid/dimension embedding and the master deterministic tradeoff.}
+Whenever $1 \le n_0 \le n$ and $d_0 \le d$, define $\pi : \Grid{n}{d} \to \Grid{n_0}{d_0}$ by clamping the first $d_0$ coordinates to $n_0 - 1$, and $\iota : \Grid{n_0}{d_0} \to \Grid{n}{d}$ by padding trailing coordinates with $0$.
+Then $\pi \circ \iota = \mathrm{id}$, and for any $f_0 : \Grid{n_0}{d_0} \to \Grid{n_0}{d_0}$, the embedded map $\tilde{f}_0 := \iota \circ f_0 \circ \pi$ preserves monotonicity and unique fixed points (with unique fixed point $\iota(x^*_0)$).
+Pulling any query tree $T$ on $\Grid{n}{d}$ back to $T_0$ on $\Grid{n_0}{d_0}$ via $\pi$ and $\iota$ preserves query count identically ($q(T_0, f_0) = q(T, \tilde{f}_0)$) and satisfies $s(T, \tilde{f}_0) \le s(T_0, f_0)$.
+
+\begin{corollary}[Master deterministic query-tree tradeoff]
+\label{cor:master-det}
+Let $k \ge 0$, $b \ge 1$, $d \ge 2 \cdot 3^k$, and $n \ge N_{\mathrm{grid}}(4^b, k)$.
+Let $\Omega_{k,b} := \mathcal{S}(4^b, k, 4^b) \times \{0,\dots,4^b-1\}$, and for each $(\omega, j) \in \Omega_{k,b}$ let $\tilde{f}_{\omega, j}$ be the embedding of $f^{(k)}_{\omega, j}$ into $\Grid{n}{d}$.
+Then $\UT(\tilde{f}_{\omega, j})$ holds for all $(\omega, j) \in \Omega_{k,b}$, and every finite query tree $T$ on $\Grid{n}{d}$ satisfies
+\[
+  \sum_{(\omega, j) \in \Omega_{k,b}} s(T, \tilde{f}_{\omega, j})
+  \le 2^{-b} |\Omega_{k,b}| + \frac{8 \cdot 24^k}{b^{k+2}} \sum_{(\omega, j) \in \Omega_{k,b}} q(T, \tilde{f}_{\omega, j}).
+\]
+\end{corollary}
+
+\begin{proof}
+Let $T_0$ be the pullback of $T$ to $\Grid{N_{\mathrm{grid}}(4^b, k)}{2 \cdot 3^k}$, and let $\mathsf{CompLvl}^{(1)}_{b,k}(\omega, T_0)$ denote the $M = 1, L = 4^b$ specialization of Theorem~\ref{thm:compile-level}.
+For each fixed seed $\omega$, define $\mathrm{good}_\omega(j, a) := \Ind{a = P^*_{k, \omega, j}}$.
+By Theorem~\ref{thm:level-unique}(1), $\beta_{4^b, k, 4^b}(P^*_{k,\omega,j}) = j$, so each $a$ is good for at most one $j$.
+By Theorem~\ref{thm:level-unique}(3) and Theorem~\ref{thm:compile-level}(1), $s(T_0, f^{(k)}_{\omega,j}) = \mathrm{good}_\omega(j, \mathsf{CompLvl}^{(1)}_{b,k}(\omega, T_0)(\mathrm{lbl}_j))$.
+Applying Lemma~\ref{lem:label-guess} for each $\omega$, multiplying by $b^{k+1}$, summing over $\omega$, exchanging sums, and invoking Theorem~\ref{thm:compile-level}(2) for each $j < 4^b$ yields the exact $\N$ inequality
+\begin{align*}
+  b^{k+2} \sum_{(\omega, j)} s(T_0, f^{(k)}_{\omega,j})
+  &\le b^{k+1} \sum_{\omega} \Bigl(b \cdot 2^b + \sum_{j=0}^{4^b-1} q\bigl(\mathsf{CompLvl}^{(1)}_{b,k}(\omega, T_0), \mathrm{lbl}_j\bigr)\Bigr) \\
+  &\le b^{k+2} \cdot 2^b \cdot |\mathcal{S}(4^b, k, 4^b)| + (8 \cdot 24^k) \sum_{(\omega, j)} q(T_0, f^{(k)}_{\omega,j}).
+\end{align*}
+Since $2^b |\mathcal{S}(4^b, k, 4^b)| = 2^{-b} (4^b |\mathcal{S}(4^b, k, 4^b)|) = 2^{-b} |\Omega_{k,b}|$, dividing by $b^{k+2} > 0$ and applying $s(T, \tilde{f}_{\omega,j}) \le s(T_0, f^{(k)}_{\omega,j})$ and $q(T_0, f^{(k)}_{\omega,j}) = q(T, \tilde{f}_{\omega,j})$ completes the proof.
+\end{proof}
+
+\begin{lemma}[Explicit grid-width upper bounds]
+\label{lem:gridsize}
+For every integer $b \ge 2$ and every integer $k \ge 0$:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item $N_{\mathrm{grid}}(4^b, 1) \le 2^{10b + 3}$;
+  \item $N_{\mathrm{grid}}(4^b, k) \le 2^{3b(k+2)^2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Set $w := 4^b \ge 16$.
+Then $N_{\mathrm{grid}}(w, 1) = w \cdot ((4w + 2)w + 1) \cdot ((w + 1)w + 3)$.
+Since $w \ge 16$, we have $2((4w + 2)w + 1) = 8w^2 + 4w + 2 \le 9w^2$ and $8((w + 1)w + 3) = 8w^2 + 8w + 24 \le 9w^2$.
+Multiplying gives $16 ((4w + 2)w + 1)((w + 1)w + 3) \le 81 w^4 \le 128 w^4 = 16 \cdot 8 w^4$, so $N_{\mathrm{grid}}(w, 1) \le 8 w^5 = 2^3 \cdot 2^{10b} = 2^{10b + 3}$.
+
+(2) First we show by induction on $r$ that for all $b \ge 1$ and $L, E \in \N$ with $L + 2 \le 2^E$,
+\[
+  W(4^b, r, L) \le 2^{(r+1)E + (r+1)(r+2)b + 2r}.
+\]
+At $r = 0$, $W(4^b, 0, L) = 4^b(L+1) \le 2^{2b} \cdot 2^E = 2^{E + 2b}$.
+For $r \to r + 1$, using $4^b \ge 4$:
+\begin{align*}
+  N(4^b, L) &= (4L + 2)4^b + 1 \le 4(L + 2) 4^b \le 2^{E + 2b + 2}, \\
+  L'(4^b, L) + 2 &= (L + 1)4^b + 4 \le (L + 2)4^b \le 2^{E + 2b}.
+\end{align*}
+Multiplying $N(4^b, L)$ by the induction hypothesis at $(r, L'(4^b, L), E + 2b)$ yields exponent
+\[
+  (E + 2b + 2) + (r+1)(E + 2b) + (r+1)(r+2)b + 2r = (r+2)E + (r+2)(r+3)b + 2(r+1),
+\]
+closing the induction.
+Now specialize to $r = k$, $L = 4^b$, and $E = 2b + 1$ (valid since $4^b + 2 \le 2 \cdot 4^b = 2^{2b+1}$).
+Since $b \ge 2$ and $3k + 1 \le 2(2k^2 + 7k + 8) \le b(2k^2 + 7k + 8)$, the resulting exponent satisfies
+\[
+  (k+1)(2b+1) + (k+1)(k+2)b + 2k = b(k^2 + 5k + 4) + (3k + 1) \le 3b(k+2)^2. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proofs of Theorems~\ref{thm:parametric}--\ref{thm:las-vegas}]
+\emph{Theorem~\ref{thm:parametric}} follows immediately by feeding Corollary~\ref{cor:master-det} into Proposition~\ref{prop:yao-finite} with $\alpha = 2^{-b}$ and $\beta = 8 \cdot 24^k / b^{k+2}$.
+
+\emph{Theorem~\ref{thm:six-dim}}: Let $L := \lfloor \log_2 n \rfloor \ge 23$ and set $b := \lfloor (L - 3)/10 \rfloor$.
+Then $b \ge 2$ and $10b + 3 \le L$, so Lemma~\ref{lem:gridsize}(1) gives $N_{\mathrm{grid}}(4^b, 1) \le 2^{10b+3} \le 2^L \le n$, while $d \ge 6 = 2 \cdot 3^1$.
+Applying Theorem~\ref{thm:parametric} at $(k, \delta) = (1, 1/2)$, noting $2^{-b} \le 1/4$ (so $1/2 - 2^{-b} \ge 1/4$) and $L \le 10b + 12 \le 16b$ (as $b \ge 2$), we obtain
+\[
+  Q \ge \frac{1}{4} \cdot \frac{b^3}{8 \cdot 24} \ge \frac{1}{4} \cdot \frac{(L/16)^3}{192} = \frac{L^3}{4 \cdot 4096 \cdot 192} = \frac{L^3}{3{,}145{,}728}.
+\]
+
+\emph{Theorem~\ref{thm:tripling-main}}: Set $k := \lfloor \log_3(d/2) \rfloor$, so $2 \cdot 3^k \le d$.
+Let $L := \lfloor \log_2 n \rfloor \ge 6(k+2)^2$, $M := 3(k+2)^2$, and $b := \lfloor L / M \rfloor$.
+Then $b \ge 2$, $3b(k+2)^2 = b M \le L$, and Lemma~\ref{lem:gridsize}(2) gives $N_{\mathrm{grid}}(4^b, k) \le 2^{3b(k+2)^2} \le 2^L \le n$.
+Moreover, $L = M b + (L \bmod M) < M b + M \le 2 M b = 6(k+2)^2 b$, so $b \ge L / (6(k+2)^2)$, and $2^{-b} \le 1/4$.
+Theorem~\ref{thm:parametric} at $\delta = 1/2$ therefore yields
+\[
+  Q \ge \frac{1}{4} \cdot \frac{b^{k+2}}{8 \cdot 24^k} \ge \frac{1}{32 \cdot 24^k} \left( \frac{L}{6(k+2)^2} \right)^{k+2}.
+\]
+
+\emph{Theorem~\ref{thm:las-vegas}}: Feeding Corollary~\ref{cor:master-det} into Theorem~\ref{thm:yao-unbounded} yields part~(1).
+For part~(2), replacing $Q$ by $Q' := \max(Q, 0)$ satisfies the nonnegativity assumption of part~(1); the identical parameter choices for $(b, k)$ prove the stated strictly positive lower bound on $Q'$, which forces $Q \ge 0$ and hence $Q' = Q$.
+For zero-error Las Vegas algorithms, $\mu\{\omega : \mathcal{H}(\mathrm{alg}(\omega), f)\} = 1 \ge 1/2$, so the bounds apply immediately.
+\end{proof}
+
+%======================================================================
+\section{Formalization and Verification in Lean~4}
+\label{sec:formalization}
+%======================================================================
+
+Every theorem, proposition, lemma, and corollary in Sections~\ref{sec:intro}--\ref{sec:tripling} is machine-checked in Lean~4 (\code{leanprover/lean4:v4.35.0}) in the package \lean{TruthMines/RandomizedTarskiTripling} at the pinned commit
+\begin{center}
+\lean{dce4e85d0d2ef2b883100499ac9ce2fe146ad515}
+\end{center}
+(package tree SHA \lean{7fb3161fd65a5faaeaf61ab4ffb38b65d17f92f3}), publicly archived at
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines/tree/dce4e85d0d2ef2b883100499ac9ce2fe146ad515/TruthMines/RandomizedTarskiTripling}.
+\end{center}
+
+\paragraph{Module inventory and verification audit.}
+The package comprises $7$ self-contained Lean~4 modules totaling $5{,}815$ lines, $168$ explicit public theorems and lemmas ($32$ \code{theorem} + $136$ \code{lemma}, plus $7$ private helper lemmas), and $235$ compiled public theorem-kind declarations (the $168$ explicit public declarations together with $67$ compiler-generated equational and structural theorems); see Table~\ref{tab:modules}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrr>{\raggedright\arraybackslash}p{5.1cm}@{}}
+\toprule
+Module (\lean{RandomizedTarskiTripling/}) & Lines & Explicit & Compiled & Role \\
+\midrule
+\lean{Basic.lean} & $168$ & $1$ & $13$ & Grid lattice, \code{QueryTree}, finite Yao, \code{gridSize} \\
+\lean{HitBound.lean} & $1{,}000$ & $27$ & $64$ & \code{dedup}, label guess, \code{ParamProg}, \code{StepProg} \\
+\lean{Base2D.lean} & $523$ & $16$ & $16$ & Decoupled $2\mathrm{D}$ base map and depth-$\le 4$ machine \\
+\lean{SublabelChain.lean} & $789$ & $22$ & $23$ & $1\mathrm{D}$ random-jump chain and depth-$\le 2$ machine \\
+\lean{Tripling.lean} & $2{,}254$ & $84$ & $97$ & $3$-block lift, multiplexer, embedding, width bounds \\
+\lean{Main.lean} & $210$ & $4$ & $4$ & Finite-distribution master, $6\mathrm{D}$, and all-$d$ bounds \\
+\lean{LasVegas.lean} & $871$ & $14$ & $18$ & Unbounded-tape \code{OnlineStrategy} and Las Vegas bounds \\
+\midrule
+\textbf{Total} & $\mathbf{5{,}815}$ & $\mathbf{168}$ & $\mathbf{235}$ & All $7$ modules pass compiled kernel audit \\
+\bottomrule
+\end{tabular}
+\caption{Lean~4 module inventory at pinned commit \lean{dce4e85d0d2ef2b883100499ac9ce2fe146ad515}. ``Explicit'' counts public \code{theorem}/\code{lemma} declarations in source; ``Compiled'' counts all public theorem-kind declarations audited in the compiled environment.}
+\label{tab:modules}
+\end{table}
+
+Clean verification was performed from a detached worktree at the pinned commit:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item \code{lake build} across all $7$ modules completed cleanly ($1{,}828$ build jobs, $0$ errors; the only output warnings were $37$ standard upstream Mathlib module-system import notices).
+  \item Running the repository's compiled auditor (\code{python3 tools/verify\_lean.py} with \code{-{}-compiled} and \code{-{}-require-compiled}) reported \code{[PASS]} on all $7$ modules and all $235$ compiled public theorem-kind declarations, using only the standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+  \item A package-scoped source scan across all $7$ Lean files in \lean{TruthMines/RandomizedTarskiTripling} confirmed $0$ occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{unsafe}, \code{implemented\_by}, \code{extern}, \code{native\_decide}, \code{Lean.ofReduceBool}, or \code{Lean.trustCompiler}.
+  \item Direct \code{\#print axioms} checks were performed on $36$ selected public declarations (covering $34$ of the $41$ distinct declarations in Table~\ref{tab:correspondence} together with \lean{compileLevel_eval} and \lean{compileLevel_queriesUsed_sum_le}), confirming that $35$ depend only on \code{propext}, \code{Classical.choice}, and \code{Quot.sound}, while \lean{compileProg_eval} depends only on \code{propext} and \code{Quot.sound}.
+  All $41$ declarations in Table~\ref{tab:correspondence} were independently verified by the compiled-environment audit ($39$ depending on \code{propext}, \code{Classical.choice}, and \code{Quot.sound}; \lean{compileProg_eval} on \code{propext} and \code{Quot.sound}; and \lean{dedup_eval} on \code{propext} alone).
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{8.4cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+Manuscript result & Lean~4 declaration (\lean{TruthMines.RandomizedTarskiTripling.*}) & Module \\
+\midrule
+Theorem~\ref{thm:parametric} & \lean{exists_unique_tarski_hard_instance}, \lean{randomized_tarski_parametric_lower_bound} & \lean{Main.lean} \\
+Theorem~\ref{thm:six-dim} & \lean{six_dim_randomized_tarski_cubic_lower_bound} & \lean{Main.lean} \\
+Theorem~\ref{thm:tripling-main} & \lean{randomized_tarski_tripling_lower_bound} & \lean{Main.lean} \\
+Theorem~\ref{thm:las-vegas}(1) & \lean{exists_unique_tarski_hard_instance_unbounded_tape}, \lean{las_vegas_unbounded_tape_parametric_lower_bound} & \lean{LasVegas.lean} \\
+Theorem~\ref{thm:las-vegas}(2) & \lean{six_dim_las_vegas_unbounded_tape_cubic_lower_bound}, \lean{six_dim_zero_error_las_vegas_cubic_lower_bound}, \lean{las_vegas_unbounded_tape_tripling_lower_bound}, \lean{zero_error_las_vegas_tripling_lower_bound} & \lean{LasVegas.lean} \\
+Proposition~\ref{prop:yao-finite} & \lean{yao_exists_hard_instance} & \lean{Basic.lean} \\
+Theorem~\ref{thm:yao-unbounded} & \lean{yao_exists_hard_instance_unbounded_tape} & \lean{LasVegas.lean} \\
+Lemma~\ref{lem:dedup} & \lean{dedup_eval}, \lean{dedup_queriesUsed_le_card} & \lean{HitBound.lean} \\
+Lemma~\ref{lem:label-guess} & \lean{label_guess_bound} & \lean{HitBound.lean} \\
+Theorem~\ref{thm:hit-bound} & \lean{paramProg_hit_sum_le} & \lean{HitBound.lean} \\
+Theorem~\ref{thm:compile-step} & \lean{compileProg_eval}, \lean{compileProg_queriesUsed_sum_le} & \lean{HitBound.lean} \\
+Proposition~\ref{prop:base2d} & \lean{base2DMap_monotone}, \lean{base2DMap_fixed_iff}, \lean{base2DStep_eval}, \lean{base2DStep_depthLe} & \lean{Base2D.lean} \\
+Theorem~\ref{thm:sublabel-switch} & \lean{sublabelVal_sum_ge_iff} & \lean{SublabelChain.lean} \\
+Proposition~\ref{prop:sublabel-step} & \lean{sublabelStep_eval}, \lean{sublabelStep_depthLe}, \lean{sublabelLabelStep_eval}, \lean{sublabelLabelStep_depthLe} & \lean{SublabelChain.lean}, \lean{Tripling.lean} \\
+Lemma~\ref{lem:pairscore} & \lean{pairScore_mono}, \lean{pairScore_le}, \lean{pairScore_eq} & \lean{Tripling.lean} \\
+Theorem~\ref{thm:level-unique} & \lean{blockLabel_levelFixedPoint}, \lean{levelMap_monotone}, \lean{levelMap_fixed_iff}, \lean{levelMap_isUniqueTarski} & \lean{Tripling.lean} \\
+Theorem~\ref{thm:compile-level} & \lean{compileLevelFamily_eval}, \lean{compileLevelFamily_queriesUsed_sum_le} & \lean{Tripling.lean} \\
+Corollary~\ref{cor:master-det} & \lean{levelMap_tree_succeeds_sum_le_nat}, \lean{embedGridMap_isUniqueTarski}, \lean{embedded_levelMap_tree_succeeds_sum_le_real} & \lean{Tripling.lean} \\
+Lemma~\ref{lem:gridsize} & \lean{gridSize_one_le}, \lean{gridSize_le_two_pow} & \lean{Tripling.lean} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between manuscript results and machine-checked Lean~4 declarations.}
+\label{tab:correspondence}
+\end{table}
+
+\paragraph{Verification scope.}
+All results listed in Table~\ref{tab:correspondence} are unconditionally verified inside Lean~4.
+The literature summary in Section~\ref{sec:intro} (including Table~\ref{tab:comparison}), the remark comparing $\lfloor \log_3(d/2) \rfloor$ against $\lfloor \log_4(d/2) \rfloor$, and the tight $\Theta(\log^3 n)$ corollary in dimensions $6$ and $7$ obtained by combining Theorem~\ref{thm:six-dim} with the external $O(\log^3 n)$ upper bound of~\cite{ChenGaoLiRubinsteinYannakakis2026} are manuscript-only context outside the Lean formalization.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

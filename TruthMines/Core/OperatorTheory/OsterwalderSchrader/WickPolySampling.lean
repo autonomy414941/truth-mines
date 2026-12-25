@@ -13,12 +13,12 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick
 
 open Set ComplexTime
 
-private theorem cons_mem {D : Set ℂ} {n : ℕ} {a : ℂ} {v : Fin n → ℂ}
+theorem cons_mem {D : Set ℂ} {n : ℕ} {a : ℂ} {v : Fin n → ℂ}
     (ha : a ∈ D) (hv : v ∈ tube D n) : Fin.cons a v ∈ tube D (n+1) := by
   intro i
   exact Fin.cases (by simpa using ha) (fun j => by simpa using hv j) i
 
-private theorem diff_cons_head {n : ℕ} (v : Fin n → ℂ) :
+theorem diff_cons_head {n : ℕ} (v : Fin n → ℂ) :
     Differentiable ℂ (fun a : ℂ => (Fin.cons a v : Fin (n+1) → ℂ)) := by
   apply differentiable_pi.mpr
   intro i
@@ -28,7 +28,7 @@ private theorem diff_cons_head {n : ℕ} (v : Fin n → ℂ) :
   · simp only [Fin.cons_succ]
     fun_prop
 
-private theorem diff_cons_tail (a : ℂ) (n : ℕ) :
+theorem diff_cons_tail (a : ℂ) (n : ℕ) :
     Differentiable ℂ (fun v : Fin n → ℂ => (Fin.cons a v : Fin (n+1) → ℂ)) := by
   apply differentiable_pi.mpr
   intro i

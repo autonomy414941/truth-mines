@@ -1,6 +1,8 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionAction
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteWilsonTranslation
+public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeShift
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.Holonomy
 import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionPositivity
 import TruthMines.Core.MeasureTheory.GaugeTheory.OSReflectionPositivity
@@ -40,7 +42,7 @@ variable {N : ℕ} {L : Fin 4 → ℕ}
 
 /-! ## Reflected and translated lines -/
 
-private theorem straightHolonomy_timeShiftConfig (τ : ZMod (L 0)) (U : GaugeConfig N L)
+theorem straightHolonomy_timeShiftConfig (τ : ZMod (L 0)) (U : GaugeConfig N L)
     (μ : Fin 4) (n : ℕ) (x : Site4D L) :
     straightHolonomy (timeShiftConfig τ U) μ n x = straightHolonomy U μ n (timeShiftSite τ x) := by
   induction n generalizing x with
@@ -55,7 +57,7 @@ private theorem straightHolonomy_translateConfig (d : Site4D L) (U : GaugeConfig
   | zero => rfl
   | succ n ih => rw [straightHolonomy, straightHolonomy, ih, shiftSite_add]; rfl
 
-private theorem straightHolonomy_siteReflect_space (U : GaugeConfig N L) {ν : Fin 4} (hν : ν ≠ 0)
+theorem straightHolonomy_siteReflect_space (U : GaugeConfig N L) {ν : Fin 4} (hν : ν ≠ 0)
     (n : ℕ) (x : Site4D L) :
     straightHolonomy (siteReflectConfig U) ν n x = straightHolonomy U ν n (siteReflect x) := by
   induction n generalizing x with
@@ -64,7 +66,7 @@ private theorem straightHolonomy_siteReflect_space (U : GaugeConfig N L) {ν : F
     rw [straightHolonomy, straightHolonomy, ih, siteReflect_shiftSite_spatial x hν]
     simp [siteReflectConfig, reflectPartnerLink, hν]
 
-private theorem straightHolonomy_siteReflect_time (U : GaugeConfig N L) (n : ℕ) (x : Site4D L) :
+theorem straightHolonomy_siteReflect_time (U : GaugeConfig N L) (n : ℕ) (x : Site4D L) :
     straightHolonomy (siteReflectConfig U) 0 n x =
       (straightHolonomy U 0 n (siteReflect (shiftSiteN x 0 n)))⁻¹ := by
   induction n generalizing x with
@@ -132,7 +134,7 @@ private theorem trace_halfLoop_mul_inv {U : GaugeConfig N L} {V : SUN N} {x y : 
   rw [inv_mul_cancel]
   simp
 
-private theorem trace_mul_inv_eq_sum (A B : SUN N) :
+theorem trace_mul_inv_eq_sum (A B : SUN N) :
     (A * B⁻¹).1.trace = ∑ p : Fin N × Fin N, star (B.1 p.1 p.2) * A.1 p.1 p.2 := by
   change (A.1 * star B.1).trace = _
   rw [Fintype.sum_prod_type]
@@ -453,24 +455,29 @@ private theorem rectangle_time {β : ℝ} (hβ : 0 ≤ β) (heven : Even (L 0)) 
 /-! ## All coordinate planes -/
 
 omit [∀ κ, NeZero (L κ)] in
-private theorem rectangleHolonomy_pullSpacetimePerm (σ : Equiv.Perm (Fin 4))
+theorem shiftSiteN_spacetimePerm (σ : Equiv.Perm (Fin 4)) (z : Site4D L) (κ : Fin 4) (n : ℕ) :
+    spacetimePermSiteEquiv σ L (shiftSiteN z κ n) =
+      shiftSiteN (spacetimePermSiteEquiv σ L z) (σ κ) n := by
+  induction n generalizing z with
+  | zero => rfl
+  | succ n ih => rw [shiftSiteN_succ, ih, spacetimePermSiteEquiv_shiftSite, shiftSiteN_succ]
+
+omit [∀ κ, NeZero (L κ)] in
+theorem straightHolonomy_pullSpacetimePerm (σ : Equiv.Perm (Fin 4))
+    (U : GaugeConfig N (spacetimePermDim σ L)) (κ : Fin 4) (n : ℕ) (z : Site4D L) :
+    straightHolonomy (pullSpacetimePerm N σ L U) κ n z =
+      straightHolonomy U (σ κ) n (spacetimePermSiteEquiv σ L z) := by
+  induction n generalizing z with
+  | zero => rfl
+  | succ n ih => rw [straightHolonomy, straightHolonomy, ih, pullSpacetimePerm_apply,
+      spacetimePermSiteEquiv_shiftSite]
+
+omit [∀ κ, NeZero (L κ)] in
+theorem rectangleHolonomy_pullSpacetimePerm (σ : Equiv.Perm (Fin 4))
     (U : GaugeConfig N (spacetimePermDim σ L)) (x : Site4D L) (μ ν : Fin 4) (a b : ℕ) :
     rectangleHolonomy (pullSpacetimePerm N σ L U) x μ ν a b =
       rectangleHolonomy U (spacetimePermSiteEquiv σ L x) (σ μ) (σ ν) a b := by
-  have hs (κ : Fin 4) (n : ℕ) (z : Site4D L) :
-      spacetimePermSiteEquiv σ L (shiftSiteN z κ n) =
-        shiftSiteN (spacetimePermSiteEquiv σ L z) (σ κ) n := by
-    induction n generalizing z with
-    | zero => rfl
-    | succ n ih => rw [shiftSiteN_succ, ih, spacetimePermSiteEquiv_shiftSite, shiftSiteN_succ]
-  have hl (κ : Fin 4) (n : ℕ) (z : Site4D L) :
-      straightHolonomy (pullSpacetimePerm N σ L U) κ n z =
-        straightHolonomy U (σ κ) n (spacetimePermSiteEquiv σ L z) := by
-    induction n generalizing z with
-    | zero => rfl
-    | succ n ih => rw [straightHolonomy, straightHolonomy, ih, pullSpacetimePerm_apply,
-        spacetimePermSiteEquiv_shiftSite]
-  simp only [rectangleHolonomy, hl, hs]
+  simp only [rectangleHolonomy, straightHolonomy_pullSpacetimePerm, shiftSiteN_spacetimePerm]
 
 private theorem rectangle_all {β : ℝ} (hβ : 0 ≤ β) {μ ν : Fin 4} (hμν : μ ≠ ν)
     (heven : Even (L μ)) (x : Site4D L) (b : ℕ) {a : ℕ} (ha : a + 3 ≤ L μ) :

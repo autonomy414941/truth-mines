@@ -10,6 +10,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
+public import TruthMines.Core.NumberTheory.Automorphic.LocalTopology
+
 /-! # Simple-root shells and the compact vector tail -/
 
 @[expose] public section
@@ -78,17 +80,8 @@ theorem uniformRightLevel_conjugate (U : OpenSubgroup Kv) :
     ∀ᶠ z in 𝓝 (1 : Kv), ∀ k : Kv, k⁻¹*z*k ∈ U := by
   have : CompactSpace Kv :=
     isCompact_iff_compactSpace.mp (finitePlaceIntegralSubgroup_isCompact n v)
-  have hp (k : Kv) (_ : k ∈ (Set.univ : Set Kv)) :
-      ∀ᶠ p : Kv × Kv in 𝓝 ((1 : Kv),k), p.2⁻¹*p.1*p.2 ∈ U := by
-    have hcont : Continuous (fun p : Kv × Kv => p.2⁻¹*p.1*p.2) :=
-      (continuous_snd.inv.mul continuous_fst).mul continuous_snd
-    have hone : k⁻¹ * 1 * k ∈ U := by simp
-    exact hcont.continuousAt.eventually (U.isOpen.mem_nhds hone)
-  have hu : ∀ᶠ z : Kv in 𝓝 1, ∀ k ∈ (Set.univ : Set Kv), k⁻¹*z*k ∈ U :=
-    isCompact_univ.eventually_forall_of_forall_eventually
-      (P := fun (z k : Kv) => k⁻¹*z*k ∈ U) hp
-  filter_upwards [hu] with z hz k
-  exact hz k (Set.mem_univ k)
+  have h := eventually_conjugate_mem_of_isCompact U (isCompact_univ (X := Kv))
+  exact h.mono (fun z hz k => hz k (Set.mem_univ k))
 
 private theorem uniformRightLevel_eventuallyLower (U : OpenSubgroup Kv) (h : IsSimpleRoot i j) :
     ∀ᶠ z in 𝓝 (0 : Place.subring (Place.fin v)), ∀ k : Kv, k⁻¹*lowerIntegral v h z*k ∈ U := by
@@ -142,26 +135,14 @@ def angularShellConstant (h : IsSimpleRoot i j)
   ∫ x in simpleRootCell v (k+1),
     f.val.val (GeneralLinearGroup.transvection j i h.lt.ne' (x : Fv)⁻¹ * g) ∂μ
 
-private theorem shellNormLarge (k : ℕ) {x : Fv} (hx : x ∈ simpleRootCell v (k+1)) :
-    1 < ‖x‖ := by
-  simp only [simpleRootCell,mem_sphere,dist_zero_right] at hx
-  have hm : StrictMono (fun k : ℕ => v.step ^ k) := pow_right_strictMono₀ v.one_lt_step
-  rw [hx]
-  simpa only [pow_zero] using hm (Nat.zero_lt_succ k)
-
 private theorem fullRootCellValue (h : IsSimpleRoot i j)
     (f : UnramifiedPrincipalSeriesSpace v α) (g : Gv) (k : ℕ)
     {x : Fv} (hx : x ∈ simpleRootCell v (k+1)) :
     fullSimpleKernel v α h f g x =
       ((q : ℂ) ^ (-((k+1 : ℕ) : ℤ)) * r ^ (k+1)) *
       f.val.val (GeneralLinearGroup.transvection j i h.lt.ne' (x : Fv)⁻¹ * g) := by
-  have hl := shellNormLarge v k hx
-  have hn : x ≠ 0 := by rintro rfl; exact (not_lt_of_ge zero_le_one) (norm_zero (E := Fv) ▸ hl)
-  let a := Units.mk0 x hn
-  have ha : v.ord a = -((k+1 : ℕ) : ℤ) := by
-    rw [v.ord_eq_iff, neg_neg, zpow_natCast]
-    change ‖x‖ = v.step ^ (k+1)
-    simpa only [simpleRootCell,mem_sphere,dist_zero_right] using hx
+  let a := Units.mk0 x (simpleRootCell_ne_zero v k hx)
+  have ha : v.ord a = -((k+1 : ℕ) : ℤ) := simpleRootCell_ord_mk0 v k hx _
   have hh := fullSimpleKernel_nonintegral_factor v α h f g a
   rw [ha,neg_neg,zpow_natCast] at hh
   exact hh
@@ -188,13 +169,11 @@ theorem uniformRightLevel_lowerStable (U : OpenSubgroup Kv) (h : IsSimpleRoot i 
   refine ⟨L,fun k hk x hx => ?_⟩
   let y : O := ⟨x⁻¹,Local.mem_integers.mpr (by
     rw [norm_inv]
-    exact inv_le_one_of_one_le₀ (shellNormLarge v k hx).le)⟩
+    exact inv_le_one_of_one_le₀ (simpleRootCell_one_lt_norm v k hx).le)⟩
   refine ⟨y,rfl,hB ?_⟩
   change dist (x⁻¹) (0:Fv) < ε
   rw [dist_zero_right,norm_inv]
-  have hxn : ‖x‖ = v.step ^ (k+1) := by
-    simpa only [simpleRootCell,mem_sphere,dist_zero_right] using hx
-  rw [hxn, ← inv_pow]
+  rw [simpleRootCell_norm_succ v k hx, ← inv_pow]
   obtain ⟨d,hd⟩ := Nat.exists_eq_add_of_le (show L ≤ k+1 by omega)
   rw [hd,pow_add]
   have hn : 0 ≤ v.step⁻¹ := inv_nonneg.mpr v.step_pos.le
@@ -306,12 +285,7 @@ theorem angularCell_eq (h : IsSimpleRoot i j) (ψ : compactPictureSpace (n := n)
   unfold angularCell angularShellConstant
   apply setIntegral_congr_fun (simpleRootCell_measurable v _)
   intro x hx
-  have hs : ‖x‖ = v.step ^ (k+1) := by
-    simpa only [simpleRootCell,mem_sphere,dist_zero_right] using hx
-  have hm : StrictMono (fun k : ℕ => v.step ^ k) := pow_right_strictMono₀ v.one_lt_step
-  have hl : 1 < ‖x‖ := by
-    rw [hs]
-    simpa only [pow_zero] using hm (Nat.zero_lt_succ k)
+  have hl := simpleRootCell_one_lt_norm v k hx
   let u : Kv := lowerIntegral v h ⟨x⁻¹,Local.mem_integers.mpr (by
     rw [norm_inv]
     exact inv_le_one_of_one_le₀ hl.le)⟩

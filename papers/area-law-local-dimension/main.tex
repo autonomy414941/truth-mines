@@ -1,0 +1,931 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{needspace}
+\PassOptionsToPackage{hyphens,obeyspaces}{url}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={The Constant in the One-Dimensional Area Law Is at Least Quadratic in the Logarithm of the Local Dimension},
+  pdfauthor={},
+  pdfsubject={quant-ph, math-ph; MSC 81P40, 82B10, 82B20, 81Q10, 68V20}
+]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Hcal}{\mathcal{H}}
+\newcommand{\Arr}{\operatorname{Arr}}
+\newcommand{\Conf}{\operatorname{Conf}}
+\newcommand{\Site}{\operatorname{Site}}
+\newcommand{\Term}{\operatorname{Term}}
+\newcommand{\Aux}{\operatorname{Aux}}
+\newcommand{\Idle}{\operatorname{Idle}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\avg}{\operatorname{avg}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\rres}{\operatorname{rres}}
+\newcommand{\lmv}{\operatorname{lmv}}
+\newcommand{\rmv}{\operatorname{rmv}}
+\newcommand{\smv}{\operatorname{smv}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries The Constant in the One-Dimensional Area Law\\
+Is at Least Quadratic in the Logarithm\\
+of the Local Dimension}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing in fresh contexts by models from several vendors.
+    The proofs of Theorems~\ref{thm:chain}, \ref{thm:q257}, and~\ref{thm:no-subquadratic} and all supporting results in Sections~\ref{sec:config}--\ref{sec:padding} are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero external certificates (subject to the minor algebraic rewrites detailed in Section~\ref{sec:formalization}); the expository literature comparisons, exponent window discussion, and column-fusing analysis in the abstract and Section~\ref{sec:intro} (including Remark~\ref{rem:column-fusing}) are not formalized in Lean. Section~\ref{sec:formalization} gives the pinned commit, module inventory, and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We prove that the entanglement entropy of the unique ground state of a gapped, frustration-free, nearest-neighbour one-dimensional quantum spin chain of uniform local dimension $d$ can be as large as $\Omega((\log d)^2)$ even when every subset of bond projections has spectral gap at least $1/4$. Explicitly, for every prime $q > 16$ and every integer $n \ge 1$, we construct a frustration-free nearest-neighbour projection chain on $2n$ sites of uniform local dimension $d = q^{4n}$, with a unique ground state and uniform subset spectral gap at least $(1 - 4/\sqrt{q})/3 > 0$, whose entanglement entropy across the middle cut equals $n^2 \log q = (\log d)^2 / (16 \log q)$ exactly. Taking $q = 257$ yields uniform subset spectral gap at least $1/4$ and exact middle-cut entropy $(\log d)^2 / (16 \log 257)$, ruling out any $O((\log d)^{2-\delta})$ area-law bound for $\delta > 0$.
+
+This rules out two published proposals for deducing higher-dimensional area laws or sub-volume laws from improved one-dimensional local-dimension bounds via column fusing: Aharonov, Arad, Landau, and Vazirani (FOCS~2011, Section~1.4) discussed tightening the one-dimensional area law to $O(\log d)$, and Arad, Landau, and Vazirani (\emph{Phys.\ Rev.\ B}~85, 195145, 2012, Conclusions) discussed improving it to linear in $\log d$ or to $(\log d)^{2-\delta}$. Combined with the explicitly published upper bound $O(\gamma^{-5/6}\log^{7/3}(d/\gamma))$ of Anshu, Arad, and Gosset (\emph{Commun.\ Math.\ Phys.}~393, 2022), the optimal exponent $\kappa^*$ of $\log d$ for locally gapped frustration-free chains lies in $[2, 7/3]$.
+
+The construction is algebraic and elementary. Configurations consist of matrix tuples $(U, V, Y, I, J)$ over $\F_q$ subject to triangular support constraints and a conserved defect $E = I - J - UY$. Nearest-neighbour shears and boundary left/right translations preserve $E$ and form a family of finite-field Heisenberg pairs of maximum non-commuting degree at most~$4$, giving a uniform subset gap at least $1 - 4/\sqrt{q}$. Conjugating by a quartic polynomial phase cancels the nonlocal defect cocycle and makes every active generator strictly one- or two-site local. On the zero-defect ground space, this phase splits additively across the middle cut, yielding a flat Schmidt spectrum of rank $q^{n^2}$. Grouping at most three active generators per bond retains at least one-third of the subset gap, and padding each site to uniform dimension $q^{4n}$ preserves locality, uniqueness, entropy, and the subset gap bound. The proof is formally verified in Lean~4 across 17 package modules (3,538 lines) plus 9 shared core modules.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} quantum spin chain, one-dimensional area law, local dimension, frustration-free Hamiltonian, local spectral gap, entanglement entropy, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 81P40 (primary); 82B10, 82B20, 81Q10, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+A central result in quantum many-body physics is Hastings' one-dimensional area law~\cite{Hastings2007}: the unique ground state of a gapped, nearest-neighbour local Hamiltonian on a one-dimensional chain of $d$-dimensional qudits with uniformly bounded interaction norms $J$ has entanglement entropy across any cut bounded by a constant $S(d, \gamma, J)$ depending only on $d$, $J$, and the spectral gap $\gamma$, and independent of the chain length (for projection Hamiltonians, $J = 1$). While Hastings' original bound scaled exponentially in $(J \log d)/\gamma$, subsequent combinatorial and polynomial-approximation arguments dramatically improved the dependence on both $\log d$ and $\gamma$:
+\begin{itemize}[nosep]
+  \item Aharonov, Arad, Landau, and Vazirani~\cite{AALV2011} proved a quasi-polynomial bound in $X = (\log d)/\gamma$ for frustration-free chains using the detectability lemma;
+  \item Arad, Landau, and Vazirani~\cite{ALV2012} tightened this to $O(X^3 \log^8 X)$ for frustration-free chains (with $X = (J \log d)/\varepsilon$ for interaction strength $J$ and gap $\varepsilon$);
+  \item Arad, Kitaev, Landau, and Vazirani~\cite{AKLV2013} obtained $\tilde{O}((\log d)^3 / \gamma)$ for general (including frustrated) chains;
+  \item Anshu, Arad, and Gosset~\cite[Theorem~1.1]{AAG2022CMP} established $O(\gamma^{-5/6} \log^{7/3}(d/\gamma))$ for locally gapped frustration-free chains (their $n \times L$ two-dimensional subvolume bound specialized to $L = 1$).
+\end{itemize}
+
+A natural strategy for attacking the two-dimensional area law problem was to tighten the dependence on $\log d$ in the one-dimensional bound. Explicitly, Aharonov, Arad, Landau, and Vazirani~\cite[Section~1.4]{AALV2011} wrote:
+\begin{quote}
+\emph{``One approach is to improve the 1D area law in terms of dependence on the dimensionality of the particles $d$, to $O(\log d)$, so that when the 2D structure is viewed as 1D (for example, by fusing together particles along columns parallel to the cut), the 1D bound would suffice to prove a 2D area law. A more promising avenue would also take into account the local structure of the problem along the dimension of the cut.''}
+\end{quote}
+Shortly thereafter, Arad, Landau, and Vazirani~\cite[Conclusions]{ALV2012} stated the subquadratic threshold $(\log d)^{2-\delta}$:
+\begin{quote}
+\emph{``One possibility is to improve the $\log d$ dependence of the bound in Eq.~(3). A bound linear in $\log d$ would imply an area-law in all dimensions, whereas anything like $(\log d)^{2-\delta}$ would imply a sub-volume law for low dimensions. However, it seems to us that the right approach is to better understand and exploit the locality of the problem in the direction parallel to the cut.''}
+\end{quote}
+
+The purpose of this paper is to prove that both improvements in the $\log d$ dependence are impossible, even for frustration-free nearest-neighbour projection chains ($J = 1$) with a uniform local spectral gap at least $1/4$.
+
+\subsection{Setup and main theorems}
+
+Throughout this paper, $\log$ denotes the natural logarithm, and for a positive semidefinite operator $\rho$ of trace~$1$ we write $S(\rho) = -\Tr(\rho \log \rho)$ for its von Neumann entropy (with the convention $0 \log 0 = 0$).
+
+\begin{definition}[Frustration-free projection chain with uniform subset gap]
+\label{def:chain}
+Let $m \in \N$, let $d = (d_0, \dots, d_{m-1}) \in \N^m$ be site dimensions, and let $\gamma \in \R$. Put $\Hcal_d = \bigotimes_{t=0}^{m-1} \C^{d_t}$, identified with $\C^{\prod_{t=0}^{m-1} \{0, \dots, d_t - 1\}}$. A \emph{frustration-free nearest-neighbour projection chain with uniform subset gap $\gamma$} consists of linear operators $h_0, \dots, h_{m-2}$ on $\Hcal_d$ and a vector $\Omega \in \Hcal_d$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{Nearest-neighbour support:} each $h_b$ acts nontrivially only on the bond $\{b, b+1\}$ (that is, $h_b = \tilde{h}_b \otimes I_{\{b, b+1\}^c}$ for an operator $\tilde{h}_b$ on $\C^{d_b} \otimes \C^{d_{b+1}}$).
+  \item \emph{Orthogonal projections:} each $h_b$ is Hermitian ($h_b^* = h_b$) and idempotent ($h_b^2 = h_b$).
+  \item \emph{Frustration-free unique ground state:} $\|\Omega\| = 1$, $h_b \Omega = 0$ for all $0 \le b \le m - 2$, and every vector $\psi \in \Hcal_d$ satisfying $\bigl(\sum_{b=0}^{m-2} h_b\bigr)\psi = 0$ is a scalar multiple of $\Omega$.
+  \item \emph{Uniform subset spectral gap:} for every subset $S \subseteq \{0, \dots, m-2\}$, every $\mu \in \R$, and every nonzero vector $\psi \in \Hcal_d$ satisfying $\bigl(\sum_{b \in S} h_b\bigr)\psi = \mu\psi$, either $\mu = 0$ or $\mu \ge \gamma$.
+\end{enumerate}
+For $k \in \N$, let $X_k = \{t \in \{0, \dots, m-1\} : t < k\}$ be the first $k$ sites of the chain, and write $S_k(\Omega) = S(\rho_{X_k})$ for the entanglement entropy of $\Omega$ across the cut between $X_k$ and $X_k^c$, where $\rho_{X_k} = \Tr_{X_k^c}(|\Omega\rangle\langle\Omega|)$.
+\end{definition}
+
+Condition~(iv) is the standard \emph{local spectral gap} condition (called locally gapped in~\cite{AAG2022STOC} and denoted $\Delta_{\mathrm{loc}} \ge \gamma$ in~\cite{ABHHT2026}): it lower-bounds the spectral gap of $\sum_{b \in S} h_b$ for every subset $S$ of bonds. In a nearest-neighbour one-dimensional chain, any subset $S$ decomposes into maximal contiguous intervals acting on pairwise disjoint sets of sites, so $\operatorname{gap}(\sum_{b \in S} h_b)$ equals the minimum of the gaps over those intervals; hence condition~(iv) is equivalent to the contiguous-subchain local gap of~\cite{AAG2022CMP}, and is strictly stronger than a lower bound on the global gap of $H = \sum_{b=0}^{m-2} h_b$ alone.
+
+Our three main results are the following.
+
+\begin{theorem}[Quadratic-in-$\log d$ entanglement with uniform subset gap]
+\label{thm:chain}
+For every prime $q > 16$ and every integer $n \ge 1$, there exists a frustration-free nearest-neighbour projection chain on $2n$ sites of uniform local dimension $d = q^{4n}$, with unique ground state $\Omega$ and uniform subset spectral gap at least
+\[
+  \gamma = \frac{1 - 4/\sqrt{q}}{3} > 0,
+\]
+whose entanglement entropy across the middle cut $k = n$ satisfies
+\[
+  S_n(\Omega) = n^2 \log q = \frac{(\log d)^2}{16 \log q}.
+\]
+\end{theorem}
+
+\begin{theorem}[Explicit constant gap at least $1/4$]
+\label{thm:q257}
+For every integer $n \ge 1$, there exists a frustration-free nearest-neighbour projection chain on $2n$ sites of uniform local dimension $d = 257^{4n}$, with unique ground state $\Omega$ and uniform subset spectral gap at least $\gamma = 1/4$, such that
+\[
+  S_n(\Omega) = \frac{(\log d)^2}{16 \log 257}.
+\]
+\end{theorem}
+
+Note that the chain length in Theorems~\ref{thm:chain} and~\ref{thm:q257} grows with $d$: for $q = 257$, the chain has $2n = (\log d)/(2 \log 257)$ sites, and the middle-cut entropy $n^2 \log q = \frac{1}{4} n \log d$ attains one quarter of the maximum possible entanglement entropy $n \log d$ across $n$ sites of dimension $d$.
+
+\begin{theorem}[Impossibility of a subquadratic $\log d$ area law]
+\label{thm:no-subquadratic}
+For every $\delta > 0$ and every constant $K \in \R$, there exist $m, d, k \in \N$ and a frustration-free nearest-neighbour projection chain on $m$ sites of uniform local dimension $d$, with unique ground state $\Omega$ and uniform subset spectral gap at least $1/4$, such that
+\[
+  S_k(\Omega) > K (\log d)^{2 - \delta}.
+\]
+\end{theorem}
+
+\subsection{Context and comparison with prior bounds}
+
+\begin{remark}[Column-fusing threshold in higher dimensions; expository]
+\label{rem:column-fusing}
+Consider a $D$-dimensional cubic lattice of side length $L$ with fixed local dimension $d_0 \ge 2$, and suppose one views it as a one-dimensional chain by fusing each $(D-1)$-dimensional hyperplane parallel to a cut into a single super-site of local dimension $d = d_0^{L^{D-1}}$, so $\log d = L^{D-1}\log d_0$. Although the sum of local interactions between two adjacent slabs has norm growing with $L^{D-1}$, in the frustration-free setting replacing each inter-slab sum by the orthogonal projection onto the orthogonal complement of its common kernel preserves the ground state while reducing the spectral gap by at most a constant factor (via the detectability lemma and quantum union bound). If a one-dimensional area law of the form $S \le C(\gamma)\,(\log d)^\kappa$ held for frustration-free projection chains with local gap at least $\gamma$, it would conditionally yield $S \le C(\gamma)(\log d_0)^\kappa L^{\kappa(D-1)}$:
+\begin{itemize}[nosep]
+  \item at $\kappa = 1$, this would give the area law $O(L^{D-1})$ in all dimensions $D \ge 2$~\cite{AALV2011,ALV2012};
+  \item at $\kappa = 2 - \delta$ with $\delta > 0$, this would give $O(L^{(2-\delta)(D-1)})$, a sub-volume law $o(L^D)$ whenever $(2 - \delta)(D - 1) < D$ (in particular, in $D = 2$ for every $\delta > 0$)~\cite{ALV2012};
+  \item at $\kappa = 2$, even in $D = 2$, the bound $O(L^{2(D-1)}) = O(L^2)$ degenerates to the trivial volume law.
+\end{itemize}
+Theorem~\ref{thm:no-subquadratic} proves that no exponent $\kappa < 2$ can hold for one-dimensional frustration-free projection chains, blocking any proof of a two-dimensional sub-volume law or higher-dimensional area law that relies solely on a one-dimensional bound in terms of the gap, the interaction norm, and the local dimension $d$. By contrast, arguments that exploit locality parallel to the cut yield the two-dimensional sub-volume bound $\tilde{O}(L^{5/3})$~\cite{AAG2022CMP} and near-area bound $L^{1 + O((\log L)^{-1/5})}$~\cite{AAG2022STOC} for locally gapped frustration-free systems. (This remark is expository and is not formalized in Lean.)
+\end{remark}
+
+It is instructive to compare Theorems~\ref{thm:chain}--\ref{thm:no-subquadratic} with previous lower and upper bounds in the literature:
+\begin{itemize}[nosep]
+  \item \emph{Fixed $d$, vanishing gap $\gamma \to 0$.} Gottesman and Hastings~\cite{GottesmanHastings2010} constructed a mildly frustrated one-dimensional spin chain of fixed local dimension with entanglement entropy $\Omega((-\gamma \log \gamma)^{-1/4})$, and Irani~\cite{Irani2010} constructed a translationally invariant (mildly frustrated) chain with entanglement entropy $\Omega(\gamma^{-1/12})$. Recently, Anshu, Balasubramanian, Haferkamp, Harrow, and Tan~\cite[Theorem~1.6]{ABHHT2026} constructed frustration-free chains with global gap $\Delta_{\mathrm{gbl}} = \Theta(n^{-2})$ and entropy $\Theta(n) = \Theta(\Delta_{\mathrm{gbl}}^{-1/2})$, while proving an upper bound $O(\Delta_{\mathrm{loc}}^{-3/4 + o(1)})$ in terms of the local gap~\cite[Section~5]{ABHHT2026}. All of these constructions keep $d$ fixed and let the gap vanish.
+  \item \emph{Constant gap, growing $d$.} Aharonov, Harrow, Landau, Nagaj, Szegedy, and Vazirani~\cite[Section~4]{AHLNSV2014} constructed a four-particle chain with two central qutrits and two outer particles of dimension $D$ achieving constant spectral gap and middle-cut entropy $\Omega(\log D)$ (linear in $\log D$). By contrast, Theorem~\ref{thm:q257} achieves \emph{quadratic} scaling $\Theta((\log d)^2)$ with uniform local dimension $d$ on all sites and constant uniform subset gap at least $1/4$.
+  \item \emph{Remaining exponent window.} Combining Theorem~\ref{thm:q257} with the tightest explicitly published upper bound $O(\gamma^{-5/6}\log^{7/3}(d/\gamma))$ of Anshu, Arad, and Gosset~\cite[Theorem~1.1]{AAG2022CMP} places the optimal exponent $\kappa^*$ of $\log d$ for locally gapped frustration-free one-dimensional chains in
+  \[
+    2 \le \kappa^* \le \frac{7}{3}.
+  \]
+  We note that~\cite{AAG2022STOC} (and~\cite[Section~5]{ABHHT2026}) give sharper polynomial approximations of ground-state projections at fixed $d$; tracking the $d$-dependence in those arguments appears to suggest an upper exponent of $2 + o(1)$, though we have not found this explicitly stated in the literature and do not claim it here.
+\end{itemize}
+
+\subsection{Overview of the proof}
+
+The idea of the construction is to encode an $n \times n$ matrix label $A_L = A_R \in M_{n \times n}(\F_q)$ of entanglement across the middle cut of a chain of $2n$ sites using matrices $U, V \in M_{n \times 2n}(\F_q)$, $Y \in M_{2n \times n}(\F_q)$, and terminal matrices $I, J \in M_{n \times n}(\F_q)$ linked by the conservation law
+\[
+  E = I - J - U Y = 0,
+\]
+so that $A_L := I - \sum_{t < n} U_{\cdot, t} Y_{t, \cdot}$ equals $A_R := J + \sum_{t \ge n} U_{\cdot, t} Y_{t, \cdot}$. Column $t$ of $U$ and $V$ and row $t$ of $Y$ live at site $t \in \{0, \dots, 2n-1\}$; row $a$ of $I$ sits at site $a$ (left half), and column $b$ of $J$ sits at site $n + b$ (right half). Thus each site stores at most $4n$ elements of $\F_q$, so its local dimension divides $q^{4n}$, while the middle cut carries the full $n \times n$ matrix $A_L = A_R$, which takes $q^{n^2}$ equiprobable values and hence yields entropy $n^2 \log q = \Theta((\log d)^2)$.
+
+Three technical obstacles must be overcome simultaneously:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Eliminating nonzero-defect sectors locally.} Defect-preserving moves (nearest-neighbour shears on the common index $2n$, left translations of $(U, V)$ at site $a$, and right translations of $Y$ at site $n + b$) naturally generate all defect-preserving transitions, but a naive uniform superposition would leave one ground state per value of $E \in M_{n \times n}(\F_q)$. Attaching the character phase $\chi\bigl(-w \sum_{a} V_{a, n+b} E_{a, b}\bigr)$ to right translations by $w \in \F_q$ at site $n + b$ creates a projective anomaly that eliminates every sector $E \ne 0$ (Section~\ref{sec:kernel}), but at first sight this phase depends nonlocally on column $b$ of $E$.
+  \item \emph{Making the projective phase strictly local.} Imposing triangular support conditions ($U_{a,t} = V_{a,t} = 0$ for $t < a$ and $Y_{t,b} = 0$ for $t > n + b$) and conjugating by the diagonal unitary $\chi(\varphi(r))$, where
+  \[
+    \varphi(r) = \sum_{a,b} \sum_{t=0}^{2n-1} V_{a,t} Y_{t,b} \biggl(I_{a,b} - \sum_{x \le t} U_{a,x} Y_{x,b}\biggr),
+  \]
+  cancels the nonlocal defect $E$ inside the right-translation cocycle and makes every active generator strictly local---two-site local for adjacent shears and single-site local for boundary left/right translations (Section~\ref{sec:config})---without altering any commutation or spectral property. Moreover, on the zero-defect manifold $E = 0$, the polynomial phase $\varphi$ splits additively across the middle cut as $\varphi = \varphi_L + \varphi_R$, preserving the flat Schmidt spectrum of rank $q^{n^2}$ (Section~\ref{sec:entropy}).
+  \item \emph{Establishing a uniform subset spectral gap.} Each active generator is the average over a finite abelian unitary action, hence an orthogonal projection. Non-commuting pairs form a graph of maximum degree at most~$4$, and every non-commuting pair obeys a finite-field Heisenberg commutation relation over $\F_q$ with central commutator. An elementary two-projection angle lemma bounds the off-diagonal correlation by $q^{-1/2}$, yielding $H_T^2 \ge (1 - 4/\sqrt{q}) H_T$ for \emph{every} subset $T$ of active generators (Section~\ref{sec:gap}). Grouping the at most~$3$ active generators assigned to each bond into one bond projection loses at most a factor of~$3$ in the subset gap, and padding each site from $d_t$ to $q^{4n}$ preserves all chain axioms and the exact entropy (Section~\ref{sec:padding}).
+\end{enumerate}
+
+Section~\ref{sec:formalization} documents the complete Lean~4 formalization and verification audit.
+
+%======================================================================
+\section{Configuration Space, Elementary Moves, and Localizing Phase}
+\label{sec:config}
+%======================================================================
+
+Fix a prime $q$ and an integer $n \ge 1$, and write $\F_q = \Z / q\Z$. Let $\chi \colon \F_q \to \C^\times$ denote the standard additive character $\chi(x) = e^{2\pi\mathrm{i} x / q}$, which is injective on $\F_q$ and satisfies $|\chi(x)| = 1$ and $\chi(-x) = \overline{\chi(x)}$.
+
+\subsection{Matrix configurations and site factorization}
+
+\begin{definition}[Matrix arrays and support constraints]
+\label{def:arr-conf}
+An \emph{array} $r = (U, V, Y, I, J) \in \Arr(q, n)$ consists of matrices
+\[
+  U, V \in M_{n \times 2n}(\F_q), \qquad
+  Y \in M_{2n \times n}(\F_q), \qquad
+  I, J \in M_{n \times n}(\F_q),
+\]
+indexed by $a, b \in \{0, \dots, n-1\}$ and $t \in \{0, \dots, 2n-1\}$. Its \emph{defect} is the $n \times n$ matrix
+\[
+  E(r) = I - J - U Y \in M_{n \times n}(\F_q).
+\]
+An array $r$ satisfies the \emph{support condition} if
+\begin{equation}
+  \label{eq:supp}
+  U_{a, t} = V_{a, t} = 0 \quad \text{whenever } t < a,
+  \qquad\text{and}\qquad
+  Y_{t, b} = 0 \quad \text{whenever } t > n + b.
+\end{equation}
+Let $\Conf(q, n) \subseteq \Arr(q, n)$ be the set of arrays satisfying~\eqref{eq:supp}.
+\end{definition}
+
+For each site $t \in \{0, \dots, 2n-1\}$, extract the site data of an array $r = (U, V, Y, I, J)$ as the quadruple
+\[
+  \omega_t(r) = \bigl((U_{a, t})_{a=0}^{n-1},\ (V_{a, t})_{a=0}^{n-1},\ (Y_{t, b})_{b=0}^{n-1},\ T_t(r)\bigr) \in (\F_q^n)^4,
+\]
+where $T_t(r) = (I_{t, b})_{b=0}^{n-1}$ (row $t$ of $I$) if $t < n$, and $T_t(r) = (J_{a, t - n})_{a=0}^{n-1}$ (column $t - n$ of $J$) if $t \ge n$. Let $\Site(q, n, t) = \{\omega_t(r) : r \in \Conf(q, n)\} \subseteq (\F_q^n)^4$ and put $d_t = |\Site(q, n, t)|$.
+
+\begin{lemma}[Product factorization and divisibility of site dimensions]
+\label{lem:site-factor}
+The site-extraction map $r \mapsto (\omega_t(r))_{t=0}^{2n-1}$ defines a bijection
+\[
+  \Conf(q, n) \xrightarrow{\;\sim\;} \prod_{t=0}^{2n-1} \Site(q, n, t).
+\]
+Moreover, each $\Site(q, n, t)$ is an additive subgroup of $(\F_q^n)^4$, and consequently $d_t \mid q^{4n}$ for every $t \in \{0, \dots, 2n-1\}$.
+\end{lemma}
+
+\begin{proof}
+Every matrix entry of $U, V, Y, I, J$ appears in $\omega_t(r)$ for a unique site $t$ (specifically, $U_{a,t}, V_{a,t}, Y_{t,b}$ at site $t$, $I_{a,b}$ at site $a < n$, and $J_{a,b}$ at site $n + b \ge n$). The vanishing conditions~\eqref{eq:supp} constrain each site independently: $t < a$ restricts only column $t$ of $U$ and $V$, while $t > n + b$ restricts only row $t$ of $Y$. Hence the map is bijective onto the Cartesian product $\prod_t \Site(q, n, t)$. Because~\eqref{eq:supp} is homogeneous linear and $\omega_t$ is additive, $\Site(q, n, t)$ is an additive subgroup of the group $(\F_q^n)^4$ of order $q^{4n}$; Lagrange's theorem gives $d_t \mid q^{4n}$.
+\end{proof}
+
+Choosing any bijections $\Site(q, n, t) \simeq \{0, \dots, d_t - 1\}$ yields a coordinate bijection
+\[
+  w \colon \Conf(q, n) \xrightarrow{\;\sim\;} \prod_{t=0}^{2n-1} \{0, \dots, d_t - 1\},
+\]
+and hence an isometric isomorphism $\ell^2(\Conf(q, n)) \cong \Hcal_d = \bigotimes_{t=0}^{2n-1} \C^{d_t}$.
+
+\subsection{Defect-preserving moves and cocycle}
+
+For matrices $X_1, X_2 \in M_{n \times 2n}(\F_q)$, $D \in M_{2n \times n}(\F_q)$, and invertible $M, M' \in M_{2n \times 2n}(\F_q)$ with $M M' = 1$, define three transformations of $\Arr(q, n)$:
+\begin{align*}
+  \operatorname{left}(X_1, X_2)(U, V, Y, I, J) &= (U + X_1,\, V + X_2,\, Y,\, I + X_1 Y,\, J), \\
+  \operatorname{right}(D)(U, V, Y, I, J) &= (U,\, V,\, Y + D,\, I,\, J - U D), \\
+  \operatorname{shear}(M, M')(U, V, Y, I, J) &= (U M,\, V M,\, M' Y,\, I,\, J).
+\end{align*}
+Attach to $\operatorname{right}(D)$ the scalar exponent $\res(D, r) \in \F_q$ given by
+\[
+  \res(D, r) = -\sum_{a=0}^{n-1} \sum_{b=0}^{n-1} (V D)_{a, b}\, E_{a, b}(r).
+\]
+Direct matrix arithmetic shows that all three transformations preserve the defect $E(r) = I - J - U Y$, and satisfy the composition and cocycle identities:
+\begin{itemize}[nosep]
+  \item $\operatorname{left}(X_1, X_2) \circ \operatorname{left}(X_1', X_2') = \operatorname{left}(X_1' + X_1, X_2' + X_2)$ and $\operatorname{right}(D) \circ \operatorname{right}(D') = \operatorname{right}(D' + D)$;
+  \item $\operatorname{shear}(M, M') \circ \operatorname{shear}(N, N') = \operatorname{shear}(NM, M'N')$;
+  \item if $M' M = 1$, then $\operatorname{left}(X_1, X_2) \circ \operatorname{shear}(M, M') = \operatorname{shear}(M, M') \circ \operatorname{left}(X_1 M', X_2 M')$ and $\operatorname{right}(D) \circ \operatorname{shear}(M, M') = \operatorname{shear}(M, M') \circ \operatorname{right}(M D)$;
+  \item if $X_1 D = 0$, then $\operatorname{left}(X_1, X_2) \circ \operatorname{right}(D) = \operatorname{right}(D) \circ \operatorname{left}(X_1, X_2)$;
+  \item $\res(D + D', r) = \res(D, r) + \res(D', \operatorname{right}(D)(r))$ and $\res(D, \operatorname{right}(D')(r)) = \res(D, r)$;
+  \item $\res(D, \operatorname{shear}(M, M')(r)) = \res(MD, r)$ when $M M' = 1$, and $\res(D, \operatorname{left}(X_1, X_2)(r)) = \res(D, r)$ when $X_2 D = 0$.
+\end{itemize}
+
+Let $E_{i, j}$ denote the matrix unit with $1$ in entry $(i, j)$ and $0$ elsewhere. Specializing to single-entry matrices yields the elementary moves:
+\begin{align*}
+  \lmv_{a, t}(w_1, w_2) &= \operatorname{left}(w_1 E_{a, t},\, w_2 E_{a, t}) && (a \le t,\ (w_1, w_2) \in \F_q^2), \\
+  \rmv_{t, b}(w) &= \operatorname{right}(w E_{t, b}) && (t \le n + b,\ w \in \F_q), \\
+  \smv_{t, t'}(s) &= \operatorname{shear}(1 - s E_{t, t'},\, 1 + s E_{t, t'}) && (t < t',\ s \in \F_q),
+\end{align*}
+with scalar exponent $\rres_{t, b}(w, r) = \res(w E_{t, b}, r) = -\sum_{a=0}^{n-1} V_{a, t}\, w\, E_{a, b}(r)$ for $\rmv_{t, b}(w)$.
+
+\begin{lemma}[Preservation of support and commutation/Heisenberg relations]
+\label{lem:elem-moves}
+Each elementary move $\lmv_{a, t}(w)$ ($a \le t$), $\rmv_{t, b}(w)$ ($t \le n + b$), and $\smv_{t, t'}(s)$ ($t < t'$) maps $\Conf(q, n)$ bijectively onto itself and forms a flow with additive group $\F_q^2$, $\F_q$, and $\F_q$ respectively (with cocycle $0$ for $\lmv, \smv$ and cocycle $\rres_{t, b}$ for $\rmv$). Furthermore, for any gauge function $\varphi \colon \Conf(q, n) \to \F_q$, define the weighted permutation operators on $\ell^2(\Conf(q, n))$ by
+\[
+  (U_\varphi(\sigma, \rho) f)(c) = \chi\bigl(\varphi(\sigma c) - \varphi(c) + \rho(c)\bigr)\, f(\sigma c),
+\]
+and set
+\begin{align*}
+  L_{a, t}(w) &= U_\varphi(\lmv_{a, t}(w), 0), &
+  S_{t, t'}(s) &= U_\varphi(\smv_{t, t'}(s), 0), \\
+  R_{t, b}(w) &= U_\varphi(\rmv_{t, b}(w), \rres_{t, b}(w, \cdot)).
+\end{align*}
+Then each of $L_{a, t}$, $R_{t, b}$, $S_{t, t'}$ is a unitary representation of its additive group, and they satisfy:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{Commutation:} $L_{a, t}$ and $L_{a', t'}$ commute; $R_{t, b}$ and $R_{t', b'}$ commute; $L_{a, t}$ and $R_{t', b}$ commute when $t \ne t'$; $L_{a, t}$ and $S_{u, u'}$ commute when $t \ne u$; $R_{t, b}$ and $S_{u, u'}$ commute when $u' \ne t$; and $S_{u, u'}$ and $S_{v, v'}$ commute when $u' \ne v$ and $v' \ne u$.
+  \item \emph{Heisenberg relations:}
+  \begin{align}
+    S_{u, u'}(s)\, L_{a, u}(w) &= L_{a, u'}(sw)\, L_{a, u}(w)\, S_{u, u'}(s) && (a \le u < u'), \label{eq:heis-SL} \\
+    S_{u, u'}(s)\, R_{u', b}(w) &= R_{u, b}(-sw)\, R_{u', b}(w)\, S_{u, u'}(s) && (u < u' \le n + b), \label{eq:heis-SR} \\
+    S_{v, u}(s)\, S_{u, u'}(s') &= S_{v, u'}(-s s')\, S_{u, u'}(s')\, S_{v, u}(s) && (v < u < u'). \label{eq:heis-SS}
+  \end{align}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Support preservation under $\lmv_{a, t}$ ($a \le t$) and $\rmv_{t, b}$ ($t \le n + b$) is immediate from~\eqref{eq:supp}. Under $\smv_{t, t'}(s)$ ($t < t'$), column $t'$ of $U$ is replaced by $U_{\cdot, t'} - s U_{\cdot, t}$ (and similarly for $V$), which vanishes whenever $t' < a$ since $t < t' < a$ implies $U_{a, t} = 0$; row $t$ of $Y$ is replaced by $Y_{t, \cdot} + s Y_{t', \cdot}$, which vanishes whenever $t > n + b$ since $t' > t > n + b$ implies $Y_{t', b} = 0$.
+
+For general weighted permutations, $U_\varphi(\sigma, \rho) U_\varphi(\tau, \eta) = U_\varphi(\tau \circ \sigma, \rho + \eta \circ \sigma)$ because the coboundaries telescope: $(\varphi(\sigma c) - \varphi(c)) + (\varphi(\tau(\sigma c)) - \varphi(\sigma c)) = \varphi(\tau(\sigma c)) - \varphi(c)$. Hence $\varphi$ drops out of every composition identity, and unitarity $U_\varphi(\sigma_a, \rho_a)^* = U_\varphi(\sigma_{-a}, \rho_{-a})$ follows from the cocycle law $\rho_{-a}(c) = -\rho_a(\sigma_{-a} c)$ and $\overline{\chi(x)} = \chi(-x)$.
+
+The commutation relations in~(i) follow immediately from the matrix identities above (for instance, $E_{a, t} E_{t', b} = 0$ when $t \ne t'$, which simultaneously makes $\lmv_{a, t}$ commute with $\rmv_{t', b}$ and preserves $\rres_{t', b}$). For~\eqref{eq:heis-SL}, $(1 - s E_{u, u'})^{-1} = 1 + s E_{u, u'}$ gives $E_{a, u}(1 + s E_{u, u'}) = E_{a, u} + s E_{a, u'}$, whence
+\[
+  \lmv_{a, u}(w) \circ \smv_{u, u'}(s) = \smv_{u, u'}(s) \circ \lmv_{a, u}(w) \circ \lmv_{a, u'}(sw),
+\]
+which reverses order under right-composition to yield~\eqref{eq:heis-SL}. Similarly, $(1 - s E_{u, u'}) E_{u', b} = E_{u', b} - s E_{u, b}$ yields both
+\[
+  \rmv_{u', b}(w) \circ \smv_{u, u'}(s) = \smv_{u, u'}(s) \circ \rmv_{u', b}(w) \circ \rmv_{u, b}(-sw)
+\]
+and $\rres_{u', b}(w, \smv_{u, u'}(s)(r)) = \rres_{u, b}(-sw, r) + \rres_{u', b}(w, \rmv_{u, b}(-sw)(r))$, giving~\eqref{eq:heis-SR}. Finally, for $v < u < u'$, comparing $(1 - s E_{v, u})(1 - s' E_{u, u'}) = 1 - s E_{v, u} - s' E_{u, u'} + s s' E_{v, u'}$ with $(1 - s' E_{u, u'})(1 - s E_{v, u}) = 1 - s' E_{u, u'} - s E_{v, u}$ yields~\eqref{eq:heis-SS}.
+\end{proof}
+
+\subsection{The localizing polynomial phase and exact tensor support}
+
+Without a gauge transformation, the right-translation operator $R_{n+b, b}(w)$ carries the nonlocal scalar $\chi(\rres_{n+b, b}(w, r))$, which depends on column $b$ of the defect matrix $E(r)$. We now choose a quartic polynomial gauge $\varphi$ (cubic in $(V, Y, I)$ and quartic in $(U, V, Y)$) that cancels this nonlocality completely.
+
+\begin{definition}[Localizing polynomial phase]
+\label{def:cubic-phase}
+For an array $r = (U, V, Y, I, J) \in \Arr(q, n)$, define $\varphi(r) \in \F_q$ by
+\begin{equation}
+  \label{eq:cubic-phase}
+  \varphi(r) = \sum_{a=0}^{n-1} \sum_{b=0}^{n-1} \sum_{t=0}^{2n-1} V_{a, t}\, Y_{t, b} \biggl(I_{a, b} - \sum_{x=0}^{t} U_{a, x}\, Y_{x, b}\biggr).
+\end{equation}
+\end{definition}
+
+For scalar sequences $u, v, y \colon \{0, \dots, m-1\} \to R$ over a commutative ring $R$ and $i \in R$, set $p(x) = \sum_{z \le x} u_z y_z$ and $C(u, v, y, i) = \sum_{t=0}^{m-1} v_t y_t (i - p(t))$. Then $\varphi(r) = \sum_{a, b} C(U_{a, \cdot}, V_{a, \cdot}, Y_{\cdot, b}, I_{a, b})$.
+
+\begin{proposition}[Local coboundary identities]
+\label{prop:local-coboundary}
+Let $r \in \Conf(q, n)$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \emph{Adjacent shear ($0 \le t \le 2n - 2$, $s \in \F_q$):}
+  \begin{equation}
+    \label{eq:cob-smv}
+    \varphi(\smv_{t, t+1}(s)(r)) - \varphi(r)
+    = \sum_{a=0}^{n-1} \sum_{b=0}^{n-1} s\, V_{a, t}\, Y_{t+1, b} \bigl(U_{a, t+1} Y_{t+1, b} - U_{a, t} Y_{t, b} - s\, U_{a, t} Y_{t+1, b}\bigr).
+  \end{equation}
+  \item \emph{Left translation at the first allowed site $t = a$ ($0 \le a \le n-1$, $w = (w_1, w_2) \in \F_q^2$):}
+  \begin{equation}
+    \label{eq:cob-lmv}
+    \varphi(\lmv_{a, a}(w)(r)) - \varphi(r)
+    = \sum_{b=0}^{n-1} w_2\, Y_{a, b}\bigl(I_{a, b} - U_{a, a} Y_{a, b}\bigr).
+  \end{equation}
+  \item \emph{Right translation at the last allowed site $t = n + b$ ($0 \le b \le n-1$, $w \in \F_q$):}
+  \begin{equation}
+    \label{eq:cob-rmv}
+    \varphi(\rmv_{n+b, b}(w)(r)) - \varphi(r) + \rres_{n+b, b}(w, r)
+    = \sum_{a=0}^{n-1} V_{a, n+b}\bigl(w\, J_{a, b} - w\, Y_{n+b, b} U_{a, n+b} - w^2 U_{a, n+b}\bigr).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We verify each identity entrywise on the scalar functional $C(u, v, y, i)$ for a fixed pair $(a, b)$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Under $u_x \mapsto u_x - \delta_{x, t+1} s u_t$, $v_x \mapsto v_x - \delta_{x, t+1} s v_t$, $y_x \mapsto y_x + \delta_{x, t} s y_{t+1}$, the product $u_x y_x$ increases by $+s u_t y_{t+1}$ at $x = t$ and by $-s u_t y_{t+1}$ at $x = t + 1$, and is unchanged for all $x \notin \{t, t+1\}$. Hence the partial sum $p(x)$ is unchanged for every $x \ne t$, while $p(t)$ increases by $s u_t y_{t+1}$. Therefore every summand in $C$ with $x \notin \{t, t+1\}$ cancels identically. At $x \in \{t, t+1\}$, using $p(t+1) = p(t) + u_{t+1} y_{t+1}$, the remaining difference simplifies directly to
+  \begin{align*}
+    &v_t(y_t + s y_{t+1})(i - p(t) - s u_t y_{t+1}) - v_t y_t (i - p(t)) \\
+    &\quad + (v_{t+1} - s v_t) y_{t+1} (i - p(t) - u_{t+1} y_{t+1}) - v_{t+1} y_{t+1} (i - p(t) - u_{t+1} y_{t+1}) \\
+    &= s v_t y_{t+1} \bigl(u_{t+1} y_{t+1} - u_t y_t - s u_t y_{t+1}\bigr),
+  \end{align*}
+  where the nonlocal quantity $i - p(t)$ cancels identically. Summing over $a, b$ gives~\eqref{eq:cob-smv}.
+
+  \item Under $\lmv_{a, a}(w_1, w_2)$, only row $a$ changes. For fixed $b$, with $t_0 = a$, we have $u_x = v_x = 0$ for $x < t_0$ by~\eqref{eq:supp}. Under $u_{t_0} \mapsto u_{t_0} + w_1$, $v_{t_0} \mapsto v_{t_0} + w_2$, and $i \mapsto i + w_1 y_{t_0}$, the partial sum $p(x)$ increases by $w_1 y_{t_0}$ for $x \ge t_0$, so $i - p(x)$ is unchanged for all $x \ge t_0$. For $x < t_0$, $v_x = 0$ so those summands vanish both before and after. For $x > t_0$, both $v_x y_x$ and $i - p(x)$ are unchanged. Only $x = t_0$ survives, where $p(t_0) = u_{t_0} y_{t_0}$ (since $u_x = 0$ for $x < t_0$), leaving $w_2 y_{t_0}(i - u_{t_0} y_{t_0})$. Summing over $b$ gives~\eqref{eq:cob-lmv}.
+
+  \item Under $\rmv_{n+b, b}(w)$, only column $b$ changes. For fixed $a$, with $t_1 = n + b$, we have $y_x = 0$ for $x > t_1$ by~\eqref{eq:supp}, so $p(t_1) = \sum_{x=0}^{2n-1} u_x y_x = (U Y)_{a, b}$. Under $y_{t_1} \mapsto y_{t_1} + w$, $p(x)$ is unchanged for $x < t_1$, while for $x > t_1$ we have $y_x = 0$. Only $x = t_1$ survives:
+  \begin{align*}
+    &v_{t_1}(y_{t_1} + w)(i - p(t_1) - u_{t_1} w) - v_{t_1} y_{t_1}(i - p(t_1)) \\
+    &\quad = v_{t_1}\bigl(w(i - (U Y)_{a, b}) - w y_{t_1} u_{t_1} - w^2 u_{t_1}\bigr).
+  \end{align*}
+  Now substitute $i - (U Y)_{a, b} = J_{a, b} + E_{a, b}(r)$, sum over $a = 0, \dots, n - 1$, and add $\rres_{t_1, b}(w, r) = -\sum_{a=0}^{n-1} V_{a, t_1} w E_{a, b}(r)$: the $E_{a, b}(r)$ terms cancel identically, yielding~\eqref{eq:cob-rmv}. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Exact tensor support of the active generators]
+\label{cor:locality}
+With the polynomial gauge $\varphi$ of Definition~\ref{def:cubic-phase} and the site factorization $\ell^2(\Conf(q, n)) \cong \Hcal_d$ of Lemma~\ref{lem:site-factor}:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For every $0 \le j \le 2n - 2$ and $s \in \F_q$, $S_{j, j+1}(s)$ is supported on the bond $\{j, j+1\}$.
+  \item For every $0 \le a \le n - 1$ and $w \in \F_q^2$, $L_{a, a}(w)$ is supported on the single site $\{a\}$.
+  \item For every $0 \le b \le n - 1$ and $w \in \F_q$, $R_{n+b, b}(w)$ is supported on the single site $\{n + b\}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+A weighted permutation $U_\varphi(\sigma, \rho)$ is supported on a subset $X \subseteq \{0, \dots, 2n-1\}$ whenever $\sigma$ leaves $\omega_t(c)$ unchanged for all $t \notin X$, the updated data $(\omega_t(\sigma c))_{t \in X}$ depend only on $(\omega_t(c))_{t \in X}$, and the total phase exponent $\varphi(\sigma c) - \varphi(c) + \rho(c)$ depends only on $(\omega_t(c))_{t \in X}$. For $\smv_{j, j+1}(s)$, $\lmv_{a, a}(w)$, and $\rmv_{n+b, b}(w)$, the coordinate update conditions are immediate from the definitions of the moves and $\omega_t$, and the phase locality conditions follow verbatim from~\eqref{eq:cob-smv}, \eqref{eq:cob-lmv}, and~\eqref{eq:cob-rmv}.
+\end{proof}
+
+%======================================================================
+\section{Heisenberg Angles and Uniform Subset Spectral Gap}
+\label{sec:gap}
+%======================================================================
+
+We now form orthogonal projections by averaging the active unitary actions and prove a quadratic spectral-gap inequality valid for every subset of them.
+
+\subsection{Two-projection angle bound and finite-field Heisenberg averaging}
+
+\begin{lemma}[Two-projection angle bound]
+\label{lem:angle-bound}
+Let $p, r, z$ be orthogonal projections on a complex inner-product space $E$, and let $\varepsilon \ge 0$. Suppose that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $z$ commutes with both $p$ and $r$;
+  \item $p(rx) = r(px)$ for every $x \in E$ with $zx = x$;
+  \item $p(r(px)) = \varepsilon^2 px$ for every $x \in E$ with $zx = 0$.
+\end{enumerate}
+Then for every $f \in E$,
+\begin{equation}
+  \label{eq:angle-bound}
+  2 \operatorname{Re}\langle f - pf, f - rf \rangle \ge -\varepsilon \bigl(\|f - pf\|^2 + \|f - rf\|^2\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Decompose $f = g + h$ with $h = zf$ and $g = f - zf$, so $zh = h$ and $zg = 0$. Because $z$ commutes with $p$ and $r$, the vectors $g - pg, g - rg \in \ker(z)$ are orthogonal to $h - ph, h - rh \in \operatorname{ran}(z)$. Hence $\|f - pf\|^2 = \|g - pg\|^2 + \|h - ph\|^2$, $\|f - rf\|^2 = \|g - rg\|^2 + \|h - rh\|^2$, and $\langle f - pf, f - rf \rangle = \langle g - pg, g - rg \rangle + \langle h - ph, h - rh \rangle$.
+
+On $\operatorname{ran}(z)$, since $p$ and $r$ commute at $h$, the complementary projections $1 - p$ and $1 - r$ satisfy $\langle h - ph, h - rh \rangle = \langle h - ph, (1 - r)(h - ph) \rangle = \|(1 - r)(h - ph)\|^2 \ge 0$. Since $\varepsilon(\|h - ph\|^2 + \|h - rh\|^2) \ge 0$, it suffices to prove~\eqref{eq:angle-bound} for $g \in \ker(z)$.
+
+For $g \in \ker(z)$, condition~(iii) gives $\|r(pg)\|^2 = \langle pg, r(pg) \rangle = \langle g, p(r(pg)) \rangle = \varepsilon^2 \|pg\|^2$, so $\|r(pg)\| = \varepsilon \|pg\|$. Hence
+\[
+  \operatorname{Re}\langle pg, rg \rangle = \operatorname{Re}\langle r(pg), rg \rangle \le \|r(pg)\|\|rg\| = \varepsilon \|pg\|\|rg\| \le \frac{\varepsilon}{2}\bigl(\|pg\|^2 + \|rg\|^2\bigr),
+\]
+which implies $\|pg + rg\|^2 = \|pg\|^2 + 2\operatorname{Re}\langle pg, rg \rangle + \|rg\|^2 \le (1 + \varepsilon)(\|pg\|^2 + \|rg\|^2)$. On the other hand, writing $M = \|pg\|^2 + \|rg\|^2 = \operatorname{Re}\langle g, pg + rg \rangle \le \|g\|\|pg + rg\|$, squaring gives $M^2 \le (1 + \varepsilon)\|g\|^2 M$, whence $M \le (1 + \varepsilon)\|g\|^2$ (trivially if $M = 0$, and by dividing by $M > 0$ otherwise).
+
+Set $m = \|g - pg\|^2 + \|g - rg\|^2 = 2\|g\|^2 - M$. Then $m \ge (1 - \varepsilon)\|g\|^2$. If $\varepsilon > 1$ or $m = 0$, then $(1 - \varepsilon) m \le 0 \le \|(g - pg) + (g - rg)\|^2$; if $\varepsilon \le 1$ and $m > 0$, then Cauchy--Schwarz on $m = \operatorname{Re}\langle g, (g - pg) + (g - rg) \rangle$ yields
+\[
+  (1 - \varepsilon) m^2 \le (1 - \varepsilon)\|g\|^2 \|(g - pg) + (g - rg)\|^2 \le m \|(g - pg) + (g - rg)\|^2,
+\]
+and dividing by $m > 0$ shows that in every case $(1 - \varepsilon) m \le \|(g - pg) + (g - rg)\|^2 = m + 2\operatorname{Re}\langle g - pg, g - rg \rangle$. Subtracting $m$ gives $2\operatorname{Re}\langle g - pg, g - rg \rangle \ge -\varepsilon m$.
+\end{proof}
+
+For a finite unitary representation $X \colon A \to U(E)$ of a finite abelian group $A$, the average $\avg(X) = |A|^{-1} \sum_{a \in A} X(a)$ is an orthogonal projection onto the fixed subspace $\{x \in E : X(a) x = x\ \forall a \in A\}$, and averages of pointwise commuting actions commute.
+
+\begin{lemma}[Heisenberg angle bound]
+\label{lem:heisenberg-angle}
+Let $K$ be a finite field, let $A$ be a finite-dimensional $K$-vector space, and let $X, Z \colon A \to U(E)$ and $S \colon K \to U(E)$ be unitary representations of the additive groups on a complex inner-product space $E$. Assume that $Z(a)$ commutes with $X(b)$ and $S(s)$ for all $a, b \in A$ and $s \in K$, and that
+\[
+  S(s) X(a) = Z(s \cdot a) X(a) S(s) \qquad (s \in K,\ a \in A).
+\]
+Set $p = \avg(X)$, $r = \avg(S)$, and $\varepsilon = |K|^{-1/2}$. Then for every $f \in E$,
+\[
+  2\operatorname{Re}\langle f - pf, f - rf \rangle \ge -\varepsilon \bigl(\|f - pf\|^2 + \|f - rf\|^2\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Put $z = \avg(Z)$. Then $p, r, z$ are orthogonal projections and $z$ commutes with $p$ and $r$. If $zx = x$, then $Z(a) x = x$ for all $a \in A$, so $S(s) X(a) x = Z(s \cdot a) X(a) S(s) x = X(a) S(s) Z(s \cdot a) x = X(a) S(s) x$; averaging over $a$ and $s$ gives $p(rx) = r(px)$.
+
+Now suppose $zx = 0$. For $s = 0$, $p S(0) p x = p x$. For $s \in K \setminus \{0\}$, each $a \in A$ satisfies
+\[
+  p S(s) X(a) x = p Z(s \cdot a) X(a) S(s) x = Z(s \cdot a) p X(a) S(s) x = Z(s \cdot a) p S(s) x,
+\]
+since $p X(a) = p$. Averaging over $a \in A$ and using that $a \mapsto s \cdot a$ is a bijection of $A$ yields
+\[
+  p S(s) p x = \frac{1}{|A|} \sum_{a \in A} Z(s \cdot a) p S(s) x = z p S(s) x = p S(s) z x = 0.
+\]
+Averaging $p S(s) p x$ over all $s \in K$ therefore leaves only the $s = 0$ term: $p r p x = |K|^{-1} p x = \varepsilon^2 p x$. Lemma~\ref{lem:angle-bound} now yields the claim.
+\end{proof}
+
+\subsection{The active projections and uniform subset gap}
+
+Define the finite index set of active terms
+\[
+  \Term(n) = \{\mathrm{bond}(j) : 0 \le j \le 2n - 2\} \sqcup \{\mathrm{left}(a) : 0 \le a \le n - 1\} \sqcup \{\mathrm{right}(b) : 0 \le b \le n - 1\}.
+\]
+For any gauge $\varphi \colon \Conf(q, n) \to \F_q$, define the orthogonal projections $P_i$ on $\ell^2(\Conf(q, n))$ ($i \in \Term(n)$) by
+\[
+  P_{\mathrm{bond}(j)} = \avg(S_{j, j+1}), \qquad
+  P_{\mathrm{left}(a)} = \avg(L_{a, a}), \qquad
+  P_{\mathrm{right}(b)} = \avg(R_{n+b, b}).
+\]
+Define a symmetric irreflexive adjacency relation $\sim$ on $\Term(n)$ by declaring two terms adjacent exactly in the following cases:
+\begin{itemize}[nosep]
+  \item $\mathrm{bond}(j) \sim \mathrm{bond}(k)$ when $|j - k| = 1$;
+  \item $\mathrm{bond}(j) \sim \mathrm{left}(a)$ when $j = a$;
+  \item $\mathrm{bond}(j) \sim \mathrm{right}(b)$ when $j + 1 = n + b$.
+\end{itemize}
+No two terms among $\{\mathrm{left}(a), \mathrm{right}(b)\}$ are adjacent.
+
+\begin{theorem}[Uniform subset spectral gap of the active projections]
+\label{thm:sum-gap}
+For every prime $q$, every integer $n \ge 1$, every gauge $\varphi \colon \Conf(q, n) \to \F_q$, every subset $T \subseteq \Term(n)$, and every vector $f \in \ell^2(\Conf(q, n))$,
+\begin{equation}
+  \label{eq:sum-gap}
+  \Bigl(1 - \frac{4}{\sqrt{q}}\Bigr) \sum_{i \in T} \|f - P_i f\|^2 \le \Bigl\|\sum_{i \in T} (f - P_i f)\Bigr\|^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First, each vertex $i \in \Term(n)$ has at most $4$ neighbours under $\sim$: $\mathrm{bond}(j)$ has at most two adjacent bonds ($j - 1$ and $j + 1$), at most one $\mathrm{left}(a)$ (namely $a = j$ if $j < n$), and at most one $\mathrm{right}(b)$ (namely $b = j + 1 - n$ if $j + 1 \ge n$); each $\mathrm{left}(a)$ has at most one neighbour ($\mathrm{bond}(a)$), and each $\mathrm{right}(b)$ has at most one neighbour ($\mathrm{bond}(n + b - 1)$).
+
+Second, if $i \ne j$ and $i \not\sim j$, then $P_i$ and $P_j$ commute by Lemma~\ref{lem:elem-moves}(i) (note that for $\mathrm{left}(a)$ and $\mathrm{right}(b)$, their sites satisfy $a < n \le n + b$, hence $a \ne n + b$).
+
+Third, if $i \sim j$, then $(P_i, P_j)$ satisfies the angle bound~\eqref{eq:angle-bound} with $\varepsilon = q^{-1/2}$ by Lemma~\ref{lem:heisenberg-angle} over $K = \F_q$:
+\begin{itemize}[nosep]
+  \item for $(\mathrm{left}(a), \mathrm{bond}(a))$, take $X = L_{a, a}$, $Z = L_{a, a+1}$, $S = S_{a, a+1}$ on $A = \F_q^2$, using~\eqref{eq:heis-SL};
+  \item for $(\mathrm{right}(b), \mathrm{bond}(n + b - 1))$, take $X = R_{n+b, b}$, $Z(w) = R_{n+b-1, b}(-w)$, $S = S_{n+b-1, n+b}$ on $A = \F_q$, using~\eqref{eq:heis-SR};
+  \item for $(\mathrm{bond}(j+1), \mathrm{bond}(j))$, take $X = S_{j+1, j+2}$, $Z(s) = S_{j, j+2}(-s)$, $S = S_{j, j+1}$ on $A = \F_q$, using~\eqref{eq:heis-SS}.
+\end{itemize}
+In each case, Lemma~\ref{lem:elem-moves}(i) guarantees that $Z$ commutes with both $X$ and $S$.
+
+Finally, put $v_i = f - P_i f$ and expand $\bigl\|\sum_{i \in T} v_i\bigr\|^2 = \sum_{i \in T} \|v_i\|^2 + \sum_{\substack{i, j \in T \\ i \ne j}} \operatorname{Re}\langle v_i, v_j \rangle$. For non-adjacent $i \ne j$, commuting projections give $\operatorname{Re}\langle v_i, v_j \rangle \ge 0$; for adjacent $i \sim j$, the angle bound gives $\operatorname{Re}\langle v_i, v_j \rangle \ge -\frac{\varepsilon}{2}(\|v_i\|^2 + \|v_j\|^2)$. Since each $i \in T$ has at most $4$ neighbours in $T$ and $\sim$ is symmetric,
+\[
+  \Bigl\|\sum_{i \in T} v_i\Bigr\|^2
+  \ge \sum_{i \in T} \|v_i\|^2 - \frac{\varepsilon}{2} \sum_{i \in T} \sum_{\substack{j \in T \\ j \sim i}} (\|v_i\|^2 + \|v_j\|^2)
+  \ge (1 - 4\varepsilon) \sum_{i \in T} \|v_i\|^2,
+\]
+which is~\eqref{eq:sum-gap}.
+\end{proof}
+
+%======================================================================
+\section{Uniqueness of the Ground State}
+\label{sec:kernel}
+%======================================================================
+
+Define the unnormalized vector $\Phi_\varphi \in \ell^2(\Conf(q, n))$ by
+\begin{equation}
+  \label{eq:ground}
+  \Phi_\varphi(c) =
+  \begin{cases}
+    \chi(-\varphi(c)) & \text{if } E(c) = 0, \\
+    0 & \text{if } E(c) \ne 0.
+  \end{cases}
+\end{equation}
+Note that $\Phi_\varphi \ne 0$, because the zero array $0 = (0, 0, 0, 0, 0)$ lies in $\Conf(q, n)$ with $E(0) = 0$ and $|\Phi_\varphi(0)| = |\chi(-\varphi(0))| = 1$.
+
+\begin{theorem}[Common fixed subspace]
+\label{thm:unique-ground}
+For every gauge $\varphi \colon \Conf(q, n) \to \F_q$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $P_i \Phi_\varphi = \Phi_\varphi$ for every $i \in \Term(n)$.
+  \item Conversely, if $f \in \ell^2(\Conf(q, n))$ satisfies $P_i f = f$ for all $i \in \Term(n)$, then $f = z\,\Phi_\varphi$ for some $z \in \C$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), whenever a map $\sigma \colon \Conf(q, n) \to \Conf(q, n)$ preserves $E$ and its cocycle $\rho$ vanishes on $\{c : E(c) = 0\}$, we have for every $c \in \Conf(q, n)$:
+\[
+  (U_\varphi(\sigma, \rho)\Phi_\varphi)(c)
+  = \chi(\varphi(\sigma c) - \varphi(c) + \rho(c)) \cdot \mathbf{1}_{E(\sigma c) = 0}\, \chi(-\varphi(\sigma c))
+  = \mathbf{1}_{E(c) = 0}\, \chi(-\varphi(c)) = \Phi_\varphi(c).
+\]
+This applies to every $\smv_{j, j+1}(s)$, $\lmv_{a, a}(w)$, and $\rmv_{n+b, b}(w)$ (since $\rres_{n+b, b}(w, c) = 0$ whenever $E(c) = 0$), and averaging gives $P_i \Phi_\varphi = \Phi_\varphi$.
+
+For~(ii), let $f \in \ell^2(\Conf(q, n))$ satisfy $P_i f = f$ for all $i \in \Term(n)$, so $f$ is fixed individually by every $S_{j, j+1}(s)$, $L_{a, a}(w)$, and $R_{n+b, b}(w)$. Remove the gauge and extend by zero to all of $\Arr(q, n)$:
+\[
+  G(r) =
+  \begin{cases}
+    \chi(\varphi(r)) f(r) & \text{if } r \in \Conf(q, n), \\
+    0 & \text{if } r \notin \Conf(q, n).
+  \end{cases}
+\]
+Because each elementary move $\smv_{j, j+1}(s)$, $\lmv_{a, a}(w)$, $\rmv_{n+b, b}(w)$ and its inverse preserve $\Conf(q, n)$, the gauge-removed function $G$ satisfies the following three invariance laws for \emph{all} $r \in \Arr(q, n)$:
+\begin{align}
+  G(\smv_{t, t+1}(s)(r)) &= G(r) && (0 \le t \le 2n - 2,\ s \in \F_q), \label{eq:inv-S} \\
+  G(\lmv_{a, a}(w)(r)) &= G(r) && (0 \le a \le n - 1,\ w \in \F_q^2), \label{eq:inv-L} \\
+  G(r) &= \chi(\rres_{n+b, b}(w, r))\, G(\rmv_{n+b, b}(w)(r)) && (0 \le b \le n - 1,\ w \in \F_q). \label{eq:inv-R}
+\end{align}
+
+\emph{Step~1: Propagating invariance to all allowed translations.}
+We claim that $G(\lmv_{a, t}(w)(r)) = G(r)$ for all $a \le t < 2n$ and $w \in \F_q^2$, by induction on $k = t - a$. The base case $k = 0$ is~\eqref{eq:inv-L}. For the inductive step from $u = a + k$ to $u + 1$, apply $G$ to the identity $\lmv_{a, u}(w)(\smv_{u, u+1}(1)(r)) = \smv_{u, u+1}(1)(\lmv_{a, u}(w)(\lmv_{a, u+1}(w)(r)))$ and use~\eqref{eq:inv-S} together with the induction hypothesis at site $u$; this gives $G(\lmv_{a, u+1}(w)(r)) = G(r)$. Summing single-entry matrices over all allowed pairs $(a, t)$ with $a \le t$, we deduce
+\begin{equation}
+  \label{eq:inv-Lmat}
+  G(\operatorname{left}(X_1, X_2)(r)) = G(r)
+\end{equation}
+whenever $(X_1)_{a, t} = (X_2)_{a, t} = 0$ for all $t < a$.
+
+Symmetrically, we claim that $G(r) = \chi(\rres_{t, b}(w, r))\, G(\rmv_{t, b}(w)(r))$ for all $t \le n + b$, by induction on $k = (n + b) - t$. The base case $k = 0$ is~\eqref{eq:inv-R}. For the step from $t + 1$ to $t$, set $r' = \smv_{t, t+1}(-1)(r)$ and observe that
+\begin{align*}
+  \rmv_{t+1, b}(w)(r') &= \smv_{t, t+1}(-1)\bigl(\rmv_{t+1, b}(w)(\rmv_{t, b}(w)(r))\bigr), \\
+  \rres_{t+1, b}(w, r') &= \rres_{t, b}(w, r) + \rres_{t+1, b}(w, \rmv_{t, b}(w)(r)).
+\end{align*}
+Applying~\eqref{eq:inv-S} twice together with the induction hypothesis at $r'$ and at $\rmv_{t, b}(w)(r)$ yields
+\begin{align*}
+  G(r) &= G(r') = \chi(\rres_{t+1, b}(w, r'))\, G(\rmv_{t+1, b}(w)(r')) \\
+  &= \chi(\rres_{t, b}(w, r))\, \chi(\rres_{t+1, b}(w, \rmv_{t, b}(w)(r)))\, G(\rmv_{t+1, b}(w)(\rmv_{t, b}(w)(r))) \\
+  &= \chi(\rres_{t, b}(w, r))\, G(\rmv_{t, b}(w)(r)).
+\end{align*}
+Using the cocycle additivity $\res(D + D', r) = \res(D, r) + \res(D', \operatorname{right}(D)(r))$ and summing over single-entry matrices supported on $t \le n + b$, we obtain
+\begin{equation}
+  \label{eq:inv-Rmat}
+  G(r) = \chi(\res(D, r))\, G(\operatorname{right}(D)(r))
+\end{equation}
+whenever $D_{t, b} = 0$ for all $t > n + b$.
+
+\emph{Step~2: Vanishing when $E(r) \ne 0$.}
+Let $r \in \Conf(q, n)$ satisfy $E(r) \ne 0$, and choose indices $(a, b)$ with $E_{a, b}(r) \ne 0$. Since $r$ satisfies~\eqref{eq:supp}, $-U$ and $-V$ vanish for $t < a$, so~\eqref{eq:inv-Lmat} yields $G(r_0) = G(r)$ for $r_0 = \operatorname{left}(-U, -V)(r)$, which has $U_0 = 0$, $V_0 = 0$, and $E(r_0) = E(r)$.
+
+Set $V_* = E_{a, a} \in M_{n \times 2n}(\F_q)$ (allowed since $t = a \ge a$) and $D_* = E_{a, b} \in M_{2n \times n}(\F_q)$ (allowed since $t = a < n \le n + b$). Because $0 \cdot D_* = 0$, we have $\operatorname{right}(D_*)(\operatorname{left}(0, V_*)(r_0)) = \operatorname{left}(0, V_*)(\operatorname{right}(D_*)(r_0))$. Evaluate $G$ on this common array in two ways:
+\begin{itemize}[nosep]
+  \item Since $V_0 = 0$, $\res(D_*, r_0) = 0$, so~\eqref{eq:inv-Rmat} and~\eqref{eq:inv-Lmat} give $G(\operatorname{left}(0, V_*)(\operatorname{right}(D_*)(r_0))) = G(\operatorname{right}(D_*)(r_0)) = G(r_0)$.
+  \item On the other hand, $\operatorname{left}(0, V_*)(r_0)$ has $V$-matrix $V_*$, so $V_* D_* = E_{a, a} E_{a, b} = E_{a, b}$ and $\res(D_*, \operatorname{left}(0, V_*)(r_0)) = -E_{a, b}(r)$. Hence~\eqref{eq:inv-Lmat} and~\eqref{eq:inv-Rmat} give
+  \begin{align*}
+    G(r_0) &= G(\operatorname{left}(0, V_*)(r_0)) \\
+    &= \chi(-E_{a, b}(r))\, G(\operatorname{right}(D_*)(\operatorname{left}(0, V_*)(r_0)))
+    = \chi(-E_{a, b}(r))\, G(r_0).
+  \end{align*}
+\end{itemize}
+Because $\chi$ is injective and $E_{a, b}(r) \ne 0$, we have $\chi(-E_{a, b}(r)) \ne 1$, forcing $G(r) = G(r_0) = 0$.
+
+\emph{Step~3: Constancy when $E(r) = 0$.}
+Let $r \in \Conf(q, n)$ satisfy $E(r) = 0$, so $I - U Y = J$. Define $X \in M_{n \times 2n}(\F_q)$ by $X_{a, t} = \delta_{t, a}$ (allowed since $t = a \ge a$) and $D \in M_{2n \times n}(\F_q)$ by $D_{t, b} = J_{t, b}$ for $t < n$ and $D_{t, b} = 0$ for $t \ge n$ (allowed since $t < n \le n + b$). Then $X D = J$. Apply~\eqref{eq:inv-Lmat} and~\eqref{eq:inv-Rmat} sequentially along the six allowed transitions
+\begin{align*}
+  (U, V, Y, I, J)
+  &\xrightarrow{\operatorname{left}(-U, -V)} (0, 0, Y, J, J)
+   \xrightarrow{\operatorname{right}(-Y)} (0, 0, 0, J, J)
+   \xrightarrow{\operatorname{left}(X, 0)} (X, 0, 0, J, J) \\
+  &\xrightarrow{\operatorname{right}(D)} (X, 0, D, J, 0)
+   \xrightarrow{\operatorname{left}(-X, 0)} (0, 0, D, 0, 0)
+   \xrightarrow{\operatorname{right}(-D)} (0, 0, 0, 0, 0).
+\end{align*}
+At each of the three $\operatorname{right}$ steps, the $V$-matrix is identically~$0$, so the cocycle $\res$ vanishes identically. Therefore $G(r) = G(0)$.
+
+Combining Steps~2 and~3, for every $c \in \Conf(q, n)$ we have $f(c) = \chi(-\varphi(c)) G(c) = G(0)\,\Phi_\varphi(c)$, proving $f = G(0)\,\Phi_\varphi$.
+\end{proof}
+
+%======================================================================
+\section{Flat Schmidt Spectrum and Exact Middle-Cut Entropy}
+\label{sec:entropy}
+%======================================================================
+
+We first isolate the bipartite flat-spectrum lemma that evaluates the entanglement entropy directly from the reduced density matrix.
+
+\begin{lemma}[Entropy of a flat Schmidt spectrum]
+\label{lem:flat-entropy}
+Let $U, V, K$ be finite sets, and let $\psi \in \C^{U \times V}$ be a unit vector ($\sum_{u, v} |\psi(u, v)|^2 = 1$). Suppose there exist maps $A \colon U \to K$, $B \colon V \to K$, weights $\alpha \colon U \to \C$, $\beta \colon V \to \C$, a scalar $c \in \C$, and real constants $N_L, N_R \in \R$ such that
+\[
+  \psi(u, v) =
+  \begin{cases}
+    c\,\alpha(u)\,\beta(v) & \text{if } A(u) = B(v), \\
+    0 & \text{if } A(u) \ne B(v),
+  \end{cases}
+\]
+and for every $k \in K$,
+\[
+  \sum_{u \in U : A(u) = k} |\alpha(u)|^2 = N_L, \qquad
+  \sum_{v \in V : B(v) = k} |\beta(v)|^2 = N_R.
+\]
+Then the reduced density matrix $\rho_L = \Tr_V(|\psi\rangle\langle\psi|)$ on $\C^U$ satisfies $\rho_L^2 = |K|^{-1}\rho_L$, and its von Neumann entropy is $S(\rho_L) = \log |K|$.
+\end{lemma}
+
+\begin{proof}
+Put $\kappa = |c|^2 N_R$. Computing the matrix entries of $\rho_L$ gives, for all $u, u' \in U$,
+\begin{align*}
+  (\rho_L)_{u, u'} &= \sum_{v \in V} \psi(u, v)\overline{\psi(u', v)} \\
+  &= \mathbf{1}_{A(u) = A(u')}\, |c|^2 \alpha(u)\overline{\alpha(u')} \sum_{v : B(v) = A(u)} |\beta(v)|^2
+  = \mathbf{1}_{A(u) = A(u')}\, \kappa\,\alpha(u)\overline{\alpha(u')}.
+\end{align*}
+Taking the trace and grouping by fibers of $A$, we obtain
+\[
+  1 = \Tr(\rho_L) = \kappa \sum_{u \in U} |\alpha(u)|^2 = \kappa |K| N_L,
+\]
+so $\kappa N_L = |K|^{-1}$. Therefore, for all $u, u' \in U$,
+\begin{align*}
+  (\rho_L^2)_{u, u'} &= \sum_{x \in U} (\rho_L)_{u, x} (\rho_L)_{x, u'} \\
+  &= \mathbf{1}_{A(u) = A(u')}\, \kappa^2 \alpha(u)\overline{\alpha(u')} \sum_{x : A(x) = A(u)} |\alpha(x)|^2
+  = (\kappa N_L)(\rho_L)_{u, u'} = |K|^{-1}(\rho_L)_{u, u'}.
+\end{align*}
+Hence every eigenvalue $\lambda$ of the Hermitian matrix $\rho_L$ satisfies $\lambda^2 = |K|^{-1}\lambda$, so $\lambda \in \{0, |K|^{-1}\}$. For every such $\lambda$, $-\lambda \log \lambda = (\log |K|)\lambda$, and summing over all eigenvalues using $\sum \lambda = \Tr(\rho_L) = 1$ yields $S(\rho_L) = \log |K|$.
+\end{proof}
+
+We now show that the polynomial phase $\varphi$ and the defect $E$ split cleanly across the middle cut $X = \{0, \dots, n - 1\}$ versus $X^c = \{n, \dots, 2n - 1\}$.
+
+\begin{definition}[Left and right halves of the defect and phase]
+\label{def:half-split}
+For $r = (U, V, Y, I, J) \in \Arr(q, n)$, define $A_L(r), A_R(r) \in M_{n \times n}(\F_q)$ and $\varphi_L(r), \varphi_R(r) \in \F_q$ by
+\begin{align*}
+  (A_L(r))_{a, b} &= I_{a, b} - \sum_{t = 0}^{n-1} U_{a, t} Y_{t, b}, &
+  (A_R(r))_{a, b} &= J_{a, b} + \sum_{t = n}^{2n-1} U_{a, t} Y_{t, b},
+\end{align*}
+and
+\begin{align*}
+  \varphi_L(r) &= \sum_{a, b} \sum_{t = 0}^{n-1} V_{a, t} Y_{t, b} \biggl(I_{a, b} - \sum_{x = 0}^{t} U_{a, x} Y_{x, b}\biggr), \\
+  \varphi_R(r) &= \sum_{a, b} \sum_{t = n}^{2n-1} V_{a, t} Y_{t, b} \biggl(J_{a, b} + \sum_{x = t+1}^{2n-1} U_{a, x} Y_{x, b}\biggr).
+\end{align*}
+\end{definition}
+
+\begin{lemma}[Middle-cut factorization]
+\label{lem:middle-split}
+For every $r \in \Arr(q, n)$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $E(r) = A_L(r) - A_R(r)$;
+  \item if $E(r) = 0$, then $\varphi(r) = \varphi_L(r) + \varphi_R(r)$;
+  \item $(A_L(r), \varphi_L(r))$ depends only on $(\omega_t(r))_{t < n}$, and $(A_R(r), \varphi_R(r))$ depends only on $(\omega_t(r))_{t \ge n}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Identity~(i) splits $\sum_{t=0}^{2n-1} U_{a, t} Y_{t, b}$ into $t < n$ and $t \ge n$. For~(ii), when $E(r) = 0$ we have $I_{a, b} = J_{a, b} + \sum_{x=0}^{2n-1} U_{a, x} Y_{x, b}$, so for every $t \ge n$,
+\[
+  I_{a, b} - \sum_{x=0}^{t} U_{a, x} Y_{x, b} = J_{a, b} + \sum_{x = t + 1}^{2n - 1} U_{a, x} Y_{x, b}.
+\]
+Substituting this into the $t \ge n$ terms of~\eqref{eq:cubic-phase} yields $\varphi(r) = \varphi_L(r) + \varphi_R(r)$. Part~(iii) holds because $I$ is stored on sites $t < n$ (and $x \le t < n$ stays in $X$), while $J$ is stored on sites $t \ge n$ (and $x > t \ge n$ stays in $X^c$).
+\end{proof}
+
+We state the entropy computation directly for the uniformly padded ground state introduced in Section~\ref{sec:padding} (the unpadded case follows by the same argument with no auxiliary registers). Suppose $D \ge 1$ is a common multiple of $d_0, \dots, d_{2n-1}$, so each padded site factorizes as $\{0, \dots, D - 1\} \simeq \{0, \dots, d_t - 1\} \times \{0, \dots, D/d_t - 1\}$. Writing a padded configuration as $(c, \alpha_{\mathrm{aux}}) \in \Conf(q, n) \times \prod_{t=0}^{2n-1} \{0, \dots, D/d_t - 1\}$, let $\Idle(S, \alpha_{\mathrm{aux}})$ mean that $(\alpha_{\mathrm{aux}})_t = 0$ for every $t \in S$, and for $z \in \C$ define the padded ground vector
+\[
+  \tilde{\Phi}_{z}(c, \alpha_{\mathrm{aux}}) =
+  \begin{cases}
+    z\,\Phi_\varphi(c) & \text{if } \Idle(\{0, \dots, 2n-1\}, \alpha_{\mathrm{aux}}), \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+
+\begin{theorem}[Exact middle-cut entropy]
+\label{thm:middle-entropy}
+Let $D \ge 1$ satisfy $d_t \mid D$ for all $t \in \{0, \dots, 2n-1\}$, and let $z \in \C$ be chosen so that $\|\tilde{\Phi}_z\| = 1$. Then the entanglement entropy of $\tilde{\Phi}_z$ across the middle cut $X = \{0, \dots, n - 1\}$ equals
+\[
+  S_n(\tilde{\Phi}_z) = n^2 \log q.
+\]
+\end{theorem}
+
+\begin{proof}
+Across the bipartition $X \sqcup X^c$, every padded word decomposes as $(u, v)$ where $u$ encodes $(\omega_t(c), (\alpha_{\mathrm{aux}})_t)_{t < n}$ and $v$ encodes $(\omega_t(c), (\alpha_{\mathrm{aux}})_t)_{t \ge n}$. By Lemma~\ref{lem:middle-split}, $E(c) = 0$ if and only if $A_L(u) = A_R(v) \in K := M_{n \times n}(\F_q)$, and on this locus $\chi(-\varphi(c)) = \chi(-\varphi_L(u))\,\chi(-\varphi_R(v))$. Since $\Idle(\{0, \dots, 2n-1\}, \alpha_{\mathrm{aux}}) \iff \Idle(X, u_{\mathrm{aux}}) \wedge \Idle(X^c, v_{\mathrm{aux}})$, we obtain
+\[
+  \tilde{\Phi}_z(u, v) = \mathbf{1}_{A_L(u) = A_R(v)}\, z\, \alpha(u)\, \beta(v),
+\]
+where $\alpha(u) = \mathbf{1}_{\Idle(X, u_{\mathrm{aux}})} \chi(-\varphi_L(u))$ and $\beta(v) = \mathbf{1}_{\Idle(X^c, v_{\mathrm{aux}})} \chi(-\varphi_R(v))$.
+
+For any $M \in K$, the bijection $I \mapsto I + M$ preserves~\eqref{eq:supp}, leaves all sites $t \ge n$ and all auxiliary registers unchanged, preserves $|\alpha(u)|^2 = \mathbf{1}_{\Idle(X, u_{\mathrm{aux}})} \in \{0, 1\}$, and translates $A_L(u) \mapsto A_L(u) + M$. Therefore $\sum_{u : A_L(u) = M} |\alpha(u)|^2$ is independent of $M \in K$. Symmetrically, the bijection $J \mapsto J + M$ leaves all sites $t < n$ and all auxiliary registers unchanged, preserves $|\beta(v)|^2$, and translates $A_R(v) \mapsto A_R(v) + M$, so $\sum_{v : A_R(v) = M} |\beta(v)|^2$ is independent of $M \in K$. Applying Lemma~\ref{lem:flat-entropy} gives $S_n(\tilde{\Phi}_z) = \log |M_{n \times n}(\F_q)| = \log(q^{n^2}) = n^2 \log q$.
+\end{proof}
+
+%======================================================================
+\section{Bond Grouping, Uniform Dimension Padding, and Proof of Main Theorems}
+\label{sec:padding}
+%======================================================================
+
+Two elementary steps turn the family $(P_i)_{i \in \Term(n)}$ on $\Hcal_d$ into a uniform-dimension nearest-neighbour projection chain in the sense of Definition~\ref{def:chain}.
+
+\subsection{Merging at most three projections per bond}
+
+\begin{lemma}[Merging projections preserves one-third of the uniform subset gap]
+\label{lem:group-gap}
+Let $E$ be a finite-dimensional complex inner-product space, let $(p_i)_{i \in \iota}$ and $(g_b)_{b \in \beta}$ be finite families of orthogonal projections on $E$, and let $\pi \colon \iota \to \beta$ be a map such that $|\pi^{-1}(b)| \le 3$ for every $b \in \beta$ and
+\[
+  g_b f = f \iff \forall i \in \pi^{-1}(b),\ p_i f = f \qquad (b \in \beta,\ f \in E).
+\]
+Suppose $\gamma_0 \in \R$ satisfies
+\[
+  \gamma_0 \sum_{i \in T} \|f - p_i f\|^2 \le \Bigl\|\sum_{i \in T} (f - p_i f)\Bigr\|^2
+\]
+for every subset $T \subseteq \iota$ and every $f \in E$. Then for every subset $S \subseteq \beta$, every $\mu \in \R$, and every nonzero $f \in E$ satisfying $\sum_{b \in S} (f - g_b f) = \mu f$, either $\mu = 0$ or $\mu \ge \gamma_0 / 3$.
+\end{lemma}
+
+\begin{proof}
+Assume $\mu \ne 0$, and put $T = \pi^{-1}(S) \subseteq \iota$ and $A = \sum_{i \in T} (1 - p_i)$. Then $A$ is Hermitian and positive semidefinite with $\langle x, A x \rangle = \sum_{i \in T} \|x - p_i x\|^2$, and our hypothesis says $\gamma_0 \langle x, A x \rangle \le \|A x\|^2$ for all $x \in E$. Evaluating this on an orthonormal eigenbasis of $A$ shows that every eigenvalue $\lambda$ of $A$ satisfies either $\lambda = 0$ or $\lambda \ge \gamma_0$; consequently, $\langle x, A x \rangle \ge \gamma_0 \|x\|^2$ for every $x \perp \ker(A)$.
+
+Now let $w \in \ker(A)$. Then $\sum_{i \in T} \|w - p_i w\|^2 = \langle w, A w \rangle = 0$, so $p_i w = w$ for all $i \in T$, which implies $g_b w = w$ for all $b \in S$. Hence $\mu \langle w, f \rangle = \sum_{b \in S} \langle w, f - g_b f \rangle = \sum_{b \in S} \langle w - g_b w, f \rangle = 0$, and since $\mu \ne 0$ we get $w \perp f$. Thus $f \perp \ker(A)$, so $\gamma_0 \|f\|^2 \le \langle f, A f \rangle = \sum_{i \in T} \|f - p_i f\|^2$.
+
+On the other hand, for each $b \in S$ and each $i \in \pi^{-1}(b)$, we have $p_i(g_b f) = g_b f$ (since $g_b(g_b f) = g_b f$), and therefore
+\[
+  \|f - p_i f\|^2 = \|(1 - p_i)(f - g_b f)\|^2 \le \|f - g_b f\|^2.
+\]
+Summing over $i \in \pi^{-1}(b)$ (at most $3$ terms) and then over $b \in S$ gives
+\[
+  \gamma_0 \|f\|^2 \le \sum_{i \in T} \|f - p_i f\|^2 \le 3 \sum_{b \in S} \|f - g_b f\|^2 = 3 \operatorname{Re}\Bigl\langle f, \sum_{b \in S} (f - g_b f)\Bigr\rangle = 3 \mu \|f\|^2.
+\]
+Dividing by $3 \|f\|^2 > 0$ gives $\mu \ge \gamma_0 / 3$.
+\end{proof}
+
+Assign each active term $i \in \Term(n)$ to a bond $\pi(i) \in \{0, \dots, 2n - 2\}$ by
+\[
+  \pi(\mathrm{bond}(j)) = j, \qquad
+  \pi(\mathrm{left}(a)) = a, \qquad
+  \pi(\mathrm{right}(b)) = n + b - 1.
+\]
+Because $n \ge 1$, every index lies in $\{0, \dots, 2n - 2\}$, and each bond $b$ receives at most one term of each kind, so $|\pi^{-1}(b)| \le 3$. By Corollary~\ref{cor:locality}, every $1 - P_i$ with $\pi(i) = b$ is supported on $\{b, b + 1\}$ (since $a \in \{a, a+1\}$ and $n + b \in \{n + b - 1, n + b\}$). Let $g_b$ be the orthogonal projection onto $\bigcap_{i \in \pi^{-1}(b)} \operatorname{ran}(P_i) = \ker\bigl(\sum_{i \in \pi^{-1}(b)} (1 - P_i)\bigr)$. Because the operators $(1 - P_i)_{i \in \pi^{-1}(b)}$ act as $B_i \otimes I_{\{b, b+1\}^c}$ on $\C^{d_b} \otimes \C^{d_{b+1}}$, the projection $g_b$ is the lift of the orthogonal projection onto $\bigcap_{i \in \pi^{-1}(b)} \ker(B_i)$ on $\C^{d_b} \otimes \C^{d_{b+1}}$, hence $h_b = 1 - g_b$ is an orthogonal projection supported on $\{b, b + 1\}$.
+
+\begin{proposition}[Base chain with non-uniform site dimensions $d_t$]
+\label{prop:base-chain}
+For every prime $q$ and every integer $n \ge 1$, the bond projections $h_b = 1 - g_b$ ($0 \le b \le 2n - 2$) and the normalized vector $\Omega_0 = \|\Phi_\varphi\|^{-1} \Phi_\varphi$ form a frustration-free nearest-neighbour projection chain on $2n$ sites of dimensions $(d_t)_{t=0}^{2n-1}$ with uniform subset spectral gap $(1 - 4/\sqrt{q})/3$.
+\end{proposition}
+
+\begin{proof}
+Locality, Hermiticity, idempotence, and normalization hold by construction. By Theorem~\ref{thm:unique-ground}(i), $P_i \Phi_\varphi = \Phi_\varphi$ for all $i \in \Term(n)$, so $g_b \Omega_0 = \Omega_0$ and $h_b \Omega_0 = 0$ for all $b$. If $\bigl(\sum_b h_b\bigr)\psi = 0$, then $\sum_b \|\psi - g_b \psi\|^2 = \langle \psi, \sum_b h_b \psi \rangle = 0$, so $g_b \psi = \psi$ for all $b$, hence $P_i \psi = \psi$ for all $i \in \Term(n)$, and Theorem~\ref{thm:unique-ground}(ii) gives $\psi \in \C\Omega_0$. Finally, Theorem~\ref{thm:sum-gap} and Lemma~\ref{lem:group-gap} establish the uniform subset spectral gap $(1 - 4/\sqrt{q})/3$.
+\end{proof}
+
+\subsection{Padding to uniform site dimension}
+
+\begin{proposition}[Uniform-dimension padding]
+\label{prop:padding}
+Let $m \ge 2$, let $0 < \gamma \le 1$, and let $C$ be a frustration-free nearest-neighbour projection chain on $m$ sites of dimensions $d_0, \dots, d_{m-1}$ with uniform subset gap $\gamma$, bond projections $(h_b)_{b=0}^{m-2}$, and ground state $\Omega$. Let $D \ge 1$ be a common multiple of $d_0, \dots, d_{m-1}$. Identifying $\C^D \cong \C^{d_t} \otimes \C^{D / d_t}$ at each site $t$, define on $\Hcal_{(D, \dots, D)} \cong \Hcal_d \otimes \bigotimes_{t=0}^{m-1} \C^{D/d_t}$:
+\begin{itemize}[nosep]
+  \item the padded bond projection $\tilde{h}_b$ acting block-diagonally in the computational basis $|a\rangle = |a_0, \dots, a_{m-1}\rangle$ of the auxiliary registers, by $\tilde{h}_b(\psi \otimes |a\rangle) = (h_b \psi) \otimes |a\rangle$ if $a_b = a_{b+1} = 0$, and $\tilde{h}_b(\psi \otimes |a\rangle) = \psi \otimes |a\rangle$ otherwise;
+  \item the padded ground state $\tilde{\Omega} = \Omega \otimes |0, \dots, 0\rangle$.
+\end{itemize}
+Then $(\tilde{h}_b)_{b=0}^{m-2}$ and $\tilde{\Omega}$ form a frustration-free nearest-neighbour projection chain on $m$ sites of uniform local dimension $D$ with the same uniform subset spectral gap $\gamma$.
+\end{proposition}
+
+\begin{proof}
+Each $\tilde{h}_b$ is manifestly Hermitian, idempotent, and supported on $\{b, b+1\}$ (as the condition $a_b = a_{b+1} = 0$ and the action $h_b$ depend only on sites $b$ and $b+1$). Clearly $\|\tilde{\Omega}\| = \|\Omega\| = 1$ and $\tilde{h}_b \tilde{\Omega} = (h_b \Omega) \otimes |0, \dots, 0\rangle = 0$.
+
+For any subset $S \subseteq \{0, \dots, m - 2\}$ and any auxiliary basis state $a = (a_0, \dots, a_{m-1})$, write $S_{\mathrm{idle}}(a) = \{b \in S : a_b = a_{b+1} = 0\}$ and $k(S, a) = |S \setminus S_{\mathrm{idle}}(a)|$. Restricting $\tilde{H}_S = \sum_{b \in S} \tilde{h}_b$ to the slice $\Hcal_d \otimes |a\rangle$ gives
+\[
+  \tilde{H}_S\big|_{\Hcal_d \otimes |a\rangle} = \biggl(\sum_{b \in S_{\mathrm{idle}}(a)} h_b\biggr) + k(S, a)\, I.
+\]
+Suppose $\tilde{H}_S f = \mu f$ with $f \ne 0$, and decompose $f = \sum_a f_a \otimes |a\rangle$. For any $a$ with $f_a \ne 0$, we have $\bigl(\sum_{b \in S_{\mathrm{idle}}(a)} h_b\bigr) f_a = (\mu - k(S, a)) f_a$. By the uniform subset gap of $C$, either $\mu - k(S, a) = 0$ or $\mu - k(S, a) \ge \gamma$.
+\begin{itemize}[nosep]
+  \item If $\mu - k(S, a) \ge \gamma$, then $\mu \ge \gamma + k(S, a) \ge \gamma$.
+  \item If $\mu - k(S, a) = 0$ and $k(S, a) \ge 1$, then $\mu = k(S, a) \ge 1 \ge \gamma$.
+  \item Otherwise $k(S, a) = 0$ and $\mu = 0$.
+\end{itemize}
+Picking any $a$ with $f_a \ne 0$ immediately gives $\mu = 0$ or $\mu \ge \gamma$, proving the uniform subset gap.
+
+Finally, for uniqueness, suppose $\tilde{H}_{\{0, \dots, m-2\}} f = 0$. Taking $\mu = 0$ in the trichotomy above (using $\gamma > 0$), any slice $a$ with $f_a \ne 0$ must have $k(\{0, \dots, m-2\}, a) = 0$, meaning $a_b = a_{b+1} = 0$ for every bond $0 \le b \le m - 2$. Since $m \ge 2$, every site $t \in \{0, \dots, m-1\}$ belongs to at least one bond (either $\{t, t+1\}$ if $t + 1 < m$, or $\{t-1, t\}$ if $t = m - 1$), forcing $a = (0, \dots, 0)$. On this unique all-idle slice, $\bigl(\sum_b h_b\bigr) f_0 = 0$, so $f_0 = z\Omega$ by uniqueness for $C$, whence $f = z\tilde{\Omega}$.
+\end{proof}
+
+\subsection{Proof of Theorems~\ref{thm:chain}, \ref{thm:q257}, and~\ref{thm:no-subquadratic}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chain}]
+Let $q > 16$ be prime and $n \ge 1$. Then $\sqrt{q} > 4$, so $0 < \gamma := (1 - 4/\sqrt{q})/3 \le 1/3 \le 1$. By Lemma~\ref{lem:site-factor}, $d_t \mid D := q^{4n}$ for all $t \in \{0, \dots, 2n-1\}$. Applying Proposition~\ref{prop:padding} with $m = 2n \ge 2$ and $D = q^{4n}$ to the base chain of Proposition~\ref{prop:base-chain} yields a frustration-free nearest-neighbour projection chain on $2n$ sites of uniform local dimension $d = q^{4n}$ and uniform subset spectral gap $\gamma$. Its normalized ground state is $\tilde{\Phi}_z$ with $z = \|\Phi_\varphi\|^{-1}$, so Theorem~\ref{thm:middle-entropy} gives $S_n(\Omega) = n^2 \log q$. Since $\log d = 4n \log q$, we have $n^2 \log q = (\log d)^2 / (16 \log q)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:q257}]
+Apply Theorem~\ref{thm:chain} to the prime $q = 257$. Since $\sqrt{257} > \sqrt{256} = 16$, we have $4/\sqrt{257} < 1/4$ and therefore
+\[
+  \frac{1 - 4/\sqrt{257}}{3} > \frac{1 - 1/4}{3} = \frac{1}{4}.
+\]
+Thus the chain has uniform subset spectral gap $1/4$ and middle-cut entropy $(\log d)^2 / (16 \log 257)$ with $d = 257^{4n}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:no-subquadratic}]
+Fix $\delta > 0$ and $K \in \R$. Because $x^\delta \to \infty$ as $x \to \infty$, there exists $x_0 \in \R$ such that $x^\delta > 16 K \log 257$ for all $x \ge x_0$. Choose an integer $n \ge \max(x_0, 1)$, and let $C$ be the chain of Theorem~\ref{thm:q257} on $m = 2n$ sites of uniform local dimension $d = 257^{4n}$ with gap at least $1/4$. Put $L = \log d = 4n \log 257$. Since $257 > e$, we have $\log 257 > 1$ and hence $L \ge n \ge 1 > 0$ as well as $L \ge n \ge x_0$. Therefore $L^\delta > 16 K \log 257$, and multiplying by $L^{2 - \delta} / (16 \log 257) > 0$ yields
+\[
+  S_n(\Omega) = \frac{L^2}{16 \log 257} > K L^{2 - \delta} = K (\log d)^{2 - \delta}. \qedhere
+\]
+\end{proof}
+
+%======================================================================
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+%======================================================================
+
+The proofs of Theorems~\ref{thm:chain}, \ref{thm:q257}, and~\ref{thm:no-subquadratic}, together with all supporting definitions, lemmas, and propositions in Sections~\ref{sec:config}--\ref{sec:padding}, are formally verified in Lean~4 (\texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0}) in the package \code{TruthMines/AreaLawLocalDimension} (17 Lean modules, 3,538 lines total) at the pinned repository snapshot
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/905a34acd96a140b3593325d2758e565bba2a41d/TruthMines/AreaLawLocalDimension}\\[2pt]
+  {\footnotesize commit SHA \texttt{905a34acd96a140b3593325d2758e565bba2a41d}}\\
+  {\footnotesize package tree SHA \texttt{2b9117b55a726c4dbfb014ea2455fcb681e13fef}}
+\end{center}
+Beyond Mathlib, the transitive local import closure of \texttt{TruthMines.\allowbreak AreaLawLocalDimension.\allowbreak Main} consists of these 17 package modules together with 9 shared modules (4,149 lines) under \code{TruthMines/Core/} supplying finite-dimensional von Neumann entropy, density matrices and partial traces, Schmidt decomposition, unitary operators, spin-chain tensor support, and window-kernel block projections (26 local modules, 7,687 lines in total).
+
+\paragraph{Verification protocol and axiom audit.}
+All 26 modules in the transitive local import closure of \texttt{TruthMines.\allowbreak AreaLawLocalDimension.\allowbreak Main} were compiled from a clean detached worktree at the pinned snapshot and audited against compiled \texttt{.olean} artifacts with
+\begin{center}
+  {\footnotesize\texttt{lake build TruthMines.AreaLawLocalDimension.Main}}\\
+  {\footnotesize\texttt{python3 tools/verify\_lean.py -{}-compiled -{}-require-compiled \textbackslash}}\\
+  {\footnotesize\texttt{TruthMines/AreaLawLocalDimension/*.lean}}
+\end{center}
+together with the 9 shared \code{TruthMines/Core/} closure modules listed in Table~\ref{tab:lean-map} passed on the same command line. The verifier reported \texttt{[PASS]} for each of the 26 modules and zero \texttt{[FAIL]}, recording 505 public theorem records across the 26 modules (including 201 public explicit \texttt{theorem} declarations in the 17 package modules together with automatically generated equation, congruence, and structure-projection lemmas and 252 public theorem records in the 9 shared \code{Core} modules), with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates. Explicit \texttt{\#print axioms} checks on the ten principal declarations
+\begin{center}
+  {\footnotesize\texttt{exists\_chain, exists\_entropy\_eq\_sq, no\_subquadratic\_area\_law, exists\_base\_chain, sum\_gap,}}\\
+  {\footnotesize\texttt{exists\_eq\_smul\_ground, entropy\_ground, group\_gap, ProjectionChain.pad, heisenberg\_angle}}
+\end{center}
+confirm dependence solely on the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+\paragraph{Formal scope and fidelity notes.}
+We record four points in the correspondence between the mathematical text and the Lean~4 formalization:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Logarithm convention.} \code{DensityMatrix.vonNeumannEntropy} in \code{TruthMines/Core} uses Mathlib's natural logarithm \code{Real.log}, matching the convention throughout Sections~\ref{sec:intro}--\ref{sec:padding}.
+  \item \emph{Formulation of Theorem~\ref{thm:chain}.} The public Lean conclusion of \code{exists_chain} states $S_n(\Omega) = n^2 \log q$ for uniform local dimension $d = q^{4n}$ and gap parameter $(1 - 4/\sqrt{q})/3$. Positivity $(1 - 4/\sqrt{q})/3 > 0$ for $q > 16$ is proved internally inside \code{exists_chain} (to invoke \code{ProjectionChain.pad}), and the algebraic rewrite $n^2 \log q = (\log d)^2 / (16 \log q)$ is immediate for general $q$ and proved explicitly in \code{exists_entropy_eq_sq} for $q = 257$ (Theorem~\ref{thm:q257}).
+  \item \emph{Internal vs.\ public conclusions in Lemma~\ref{lem:flat-entropy}.} The public conclusion of \code{entropy_flat} is the entropy equality $S(\rho_L) = \log |K|$; the intermediate identity $\rho_L^2 = |K|^{-1}\rho_L$ is proved internally inside \code{entropy_flat} and fed to \code{entropy_of_mul_self}.
+  \item \emph{Expository boundary.} The literature comparisons, exponent window discussion, and column-fusing analysis in the abstract and Section~\ref{sec:intro} (including Remark~\ref{rem:column-fusing}) are expository context and are not formalized in Lean.
+\end{enumerate}
+
+Table~\ref{tab:lean-map} summarizes the correspondence across all 17 modules of the package \texttt{TruthMines/\allowbreak AreaLawLocalDimension/} (namespace \texttt{TruthMines.\allowbreak AreaLawLocalDimension}); the 9 shared \code{TruthMines/Core/} modules are listed in the table note.
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between mathematical results and Lean~4 declarations across all 17 modules of \code{TruthMines/AreaLawLocalDimension/} (namespace \code{TruthMines.AreaLawLocalDimension}).}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.51\textwidth} @{}}
+\toprule
+Paper reference & Module & Lean~4 declaration \\
+\midrule
+Definition~\ref{def:chain} & \lean{Chain.lean} & \lean{bondSites}, \lean{firstSites}, \lean{entanglementEntropy}, \lean{ProjectionChain}, \lean{ProjectionChain.entropy} \\
+Theorem~\ref{thm:chain} & \lean{Main.lean} & \lean{exists_chain} \\
+Theorem~\ref{thm:q257} & \lean{Main.lean} & \lean{exists_entropy_eq_sq} \\
+Theorem~\ref{thm:no-subquadratic} & \lean{Main.lean} & \lean{no_subquadratic_area_law} \\
+Definition~\ref{def:arr-conf}, moves & \lean{Arrays.lean} & \lean{Arr}, \lean{Arr.defect}, \lean{Arr.left}, \lean{Arr.right}, \lean{Arr.shear}, \lean{Arr.res}, \lean{Arr.lmv}, \lean{Arr.rmv}, \lean{Arr.smv}, \lean{Arr.rres} \\
+Weighted permutations & \lean{Flows.lean} & \lean{gop}, \lean{gop_gop}, \lean{gop_comm}, \lean{IsFlow}, \lean{IsFlow.isUnitaryAction} \\
+Lemma~\ref{lem:elem-moves} & \lean{Configurations.lean} & \lean{Arr.Supp}, \lean{Conf}, \lean{Lm}, \lean{Rm}, \lean{Sm}, \lean{LA}, \lean{RA}, \lean{SA}, \lean{SA_LA}, \lean{SA_RA}, \lean{SA_SA_consecutive} \\
+Definition~\ref{def:cubic-phase}, Proposition~\ref{prop:local-coboundary} & \lean{Gauge.lean} & \lean{psum}, \lean{cub}, \lean{cub_shear}, \lean{cub_left}, \lean{cub_right}, \lean{Arr.gauge}, \lean{Arr.gauge_smv}, \lean{Arr.gauge_lmv}, \lean{Arr.gauge_rmv} \\
+Tensor support criterion & \lean{Locality.lean} & \lean{supportedOn_of_local}, \lean{opMat}, \lean{pull}, \lean{supportedOn_gop}, \lean{supportedOn_avg} \\
+Lemma~\ref{lem:site-factor}, Corollary~\ref{cor:locality} & \lean{Sites.lean} & \lean{siteData}, \lean{siteGroup}, \lean{dims}, \lean{dims_dvd}, \lean{word}, \lean{phase}, \lean{supportedOn_shear}, \lean{supportedOn_left}, \lean{supportedOn_right} \\
+Lemma~\ref{lem:angle-bound}, sum bound & \lean{Projections.lean} & \lean{IsProj}, \lean{re_inner_nonneg_of_commute}, \lean{angle_bound_aux}, \lean{angle_bound}, \lean{sum_compl_gap} \\
+Lemma~\ref{lem:heisenberg-angle} & \lean{Averages.lean} & \lean{IsUnitaryAction}, \lean{avg}, \lean{IsUnitaryAction.isProj_avg}, \lean{heisenberg_angle} \\
+Theorem~\ref{thm:sum-gap} & \lean{Gap.lean} & \lean{Term}, \lean{Term.Adj}, \lean{Term.card_nbhd_le}, \lean{P}, \lean{P_comm}, \lean{angle_P}, \lean{sum_gap} \\
+Theorem~\ref{thm:unique-ground} & \lean{Kernel.lean} & \lean{Arr.IsInvariant}, \lean{Arr.IsInvariant.eq_zero}, \lean{Arr.IsInvariant.eq_const}, \lean{ground}, \lean{P_ground}, \lean{exists_eq_smul_ground} \\
+Lemma~\ref{lem:flat-entropy} & \lean{FlatEntropy.lean} & \lean{entropy_of_mul_self}, \lean{entropy_flat}, \lean{sum_fiber_eq} \\
+Definition~\ref{def:half-split}, Lemma~\ref{lem:middle-split}, Theorem~\ref{thm:middle-entropy} & \lean{MiddleCut.lean} & \lean{Arr.leftPart}, \lean{Arr.rightPart}, \lean{Arr.leftPhase}, \lean{Arr.rightPhase}, \lean{Arr.defect_eq}, \lean{Arr.gauge_eq}, \lean{Arr.left_congr}, \lean{Arr.right_congr}, \lean{entropy_ground} \\
+Matrix--operator bridge & \lean{Transport.lean} & \lean{matOp}, \lean{isProj_matOp}, \lean{isHermitian_opMat}, \lean{opMat_mul_self}, \lean{posSemidef_of_proj} \\
+Lemma~\ref{lem:group-gap} & \lean{Grouping.lean} & \lean{energy_of_orthogonal}, \lean{group_gap} \\
+Proposition~\ref{prop:padding} & \lean{Padding.lean} & \lean{Aux}, \lean{wordSplit}, \lean{Idle}, \lean{padTerm}, \lean{padVec}, \lean{pad_gap}, \lean{ProjectionChain.pad} \\
+Proposition~\ref{prop:base-chain} & \lean{Main.lean} & \lean{Term.bondOf}, \lean{Term.card_bondOf_le}, \lean{bondProj}, \lean{exists_base_chain} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{minipage}{\textwidth}
+\raggedright\scriptsize\emph{Note on shared core dependencies.} In addition to the 17 package modules above, the transitive local import closure of \lean{TruthMines.AreaLawLocalDimension.Main} uses 9 shared modules under \lean{TruthMines/Core/}: \lean{InformationTheory/FiniteEntropy.lean}, \lean{InformationTheory/Quantum/DensityAndPartialTrace.lean}, \lean{InformationTheory/Quantum/SchmidtDecomposition.lean}, \lean{LinearAlgebra/Unitary.lean}, \lean{OperatorTheory/ManyBody/Detectability/Sandwich.lean}, \lean{OperatorTheory/ManyBody/Detectability/WindowKernels.lean}, \lean{OperatorTheory/ManyBody/Kitaev/SupportedOperators.lean}, \lean{OperatorTheory/ManyBody/LiebRobinson/SpinSupport.lean}, and \lean{OperatorTheory/ManyBody/LiebRobinson/SupportCalculus.lean}.
+\end{minipage}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

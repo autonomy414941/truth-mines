@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.Polynomial.Derivative
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.PolynomialCoefficients
 public import Mathlib.Data.Matrix.Block
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NoncommRing
@@ -31,58 +31,10 @@ section Polynomial
 
 variable {R : Type*} [Ring R]
 
-/-- Apply a homomorphism of additive groups to every polynomial coefficient. -/
-def coeffMap (δ : R →+ R) : R[X] →+ R[X] where
-  toFun p := p.sum fun n a => monomial n (δ a)
-  map_zero' := sum_zero_index _
-  map_add' p q := sum_add_index p q _ (by intro i; simp)
-    (by intro i a b; simp only [map_add])
-
-@[simp] theorem coeffMap_monomial (δ : R →+ R) (k : ℕ) (x : R) :
-    coeffMap δ (monomial k x) = monomial k (δ x) := by
-  show (monomial k x).sum (fun n a => monomial n (δ a)) = _
-  exact sum_monomial_index x _ (by rw [map_zero, map_zero])
-
-@[simp] theorem coeff_coeffMap (δ : R →+ R) (p : R[X]) (n : ℕ) :
-    (coeffMap δ p).coeff n = δ (p.coeff n) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, coeff_add, hp, hq]
-  | monomial k a =>
-      by_cases h : k = n
-      · subst n; simp
-      · simp [coeff_monomial, h]
-
-theorem coeffMap_mul (σ : R →+* R) (δ : R →+ R)
-    (hδ : ∀ x y, δ (x * y) = δ x * y + σ x * δ y) (p q : R[X]) :
-    coeffMap δ (p * q) = coeffMap δ p * q + p.map σ * coeffMap δ q := by
-  ext n
-  rw [coeff_coeffMap, coeff_mul, map_sum, coeff_add, coeff_mul, coeff_mul,
-    ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp only [coeff_coeffMap, coeff_map, hδ]
-
-@[simp] theorem coeffMap_derivative (δ : R →+ R) (p : R[X]) :
-    coeffMap δ (derivative p) = derivative (coeffMap δ p) := by
-  ext n
-  rw [coeff_coeffMap, coeff_derivative, coeff_derivative, coeff_coeffMap]
-  simpa only [nsmul_eq_mul', Nat.cast_succ] using δ.map_nsmul (n + 1) (p.coeff (n + 1))
-
 theorem coeffMap_sq (δ : R →+ R) (hδ : ∀ x, δ (δ x) = 0) (p : R[X]) :
     coeffMap δ (coeffMap δ p) = 0 := by
   ext n
   simp only [coeff_coeffMap, coeff_zero, hδ]
-
-theorem coeffMap_map_anti (σ : R →+* R) (δ : R →+ R)
-    (hδ : ∀ x, δ (σ x) = -(σ (δ x))) (p : R[X]) :
-    coeffMap δ (p.map σ) = -((coeffMap δ p).map σ) := by
-  ext n
-  simp only [coeff_coeffMap, coeff_map, coeff_neg, hδ]
-
-theorem map_involutive (σ : R →+* R) (hσ : ∀ x, σ (σ x) = x) (p : R[X]) :
-    (p.map σ).map σ = p := by
-  ext n
-  simp only [coeff_map, hσ]
 
 /-- Formally integrate a finite polynomial from zero to one by its coefficients. -/
 noncomputable def integral [Module ℝ R] : R[X] →+ R where
@@ -388,26 +340,6 @@ theorem trace_transgression (σ : R →+* R) (δ : R →+ R)
   change cylinder.dtPart s (cylinder.diff s d dt C) = cylinder.dtPart s 0 at hc
   rw [cylinder.dtPart_diff, map_zero, sub_eq_zero, hbody] at hc
   exact hc
-
-private def evalEndpoint (t : Bool) : R[X] →+* R :=
-  eval₂RingHom' (RingHom.id R) (if t then 1 else 0) (by
-    intro x
-    cases t <;> simp [Commute])
-
-private theorem evalEndpoint_apply (t : Bool) (p : R[X]) :
-    evalEndpoint t p = p.eval (if t then 1 else 0) := rfl
-
-private theorem evalEndpoint_coeffMap (δ : R →+ R) (t : Bool) (p : R[X]) :
-    evalEndpoint t (coeffMap δ p) = δ (evalEndpoint t p) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, hp, hq]
-  | monomial k a =>
-      cases t with
-      | false =>
-          simp only [coeffMap_monomial, evalEndpoint_apply, Bool.false_eq_true,
-            ite_false, ← coeff_zero_eq_eval_zero, ← coeff_coeffMap δ (monomial k a) 0,
-            coeffMap_monomial]
-      | true => simp [evalEndpoint_apply, eval_monomial]
 
 /-- Endpoint traces of an idempotent polynomial path differ by an exterior
 coboundary. The proof uses formal integration, so the parameter path needs

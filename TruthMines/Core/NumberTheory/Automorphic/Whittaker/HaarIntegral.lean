@@ -64,7 +64,7 @@ theorem openCellSeries_isSmooth (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set
   rw [he]
   exact twistedSeries_smooth v α ψ hψ f.val
 
-private theorem ψ_continuous (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) : Continuous ψ := by
+theorem continuous_character_of_open_ker (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) : Continuous ψ := by
   apply continuous_of_continuousAt_one ψ
   have h : ∀ᶠ u : Nv in 𝓝 1, ψ u = ψ 1 :=
     by
@@ -72,40 +72,76 @@ private theorem ψ_continuous (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set N
       exact hu.trans (map_one ψ).symm
   exact (tendsto_congr' h).mpr tendsto_const_nhds
 
-/-- The Jacquet integrand in the inverse orbit coordinate. The integral
-uses the existing normalized left Haar measure in that coordinate. -/
-def jacquetIntegrand (ψ : Nv →* ℂˣ) (f : ↥(openCellSpace v α)) (u : Nv) : ℂ :=
-  (ψ u : ℂ) * value v α (w₀ * u.val⁻¹) f.val
+/-- The one Jacquet integrand on the full principal series, in inverse
+orbit coordinates and for the existing normalized Haar measure. -/
+def jacquetIntegrand (ψ : Nv →* ℂˣ) (f : Vπ) (u : Nv) : ℂ :=
+  (ψ u : ℂ) * value v α (w₀ * u.val⁻¹) f
 
-theorem jacquetIntegrand_continuous (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) (f : ↥(openCellSpace v α)) :
+theorem jacquetIntegrand_continuous (ψ : Nv →* ℂˣ)
+    (hψ : IsOpen (ψ.ker : Set Nv)) (f : Vπ) :
     Continuous (jacquetIntegrand v α ψ f) := by
   have h₁ : Continuous (fun u : Nv => (ψ u : ℂ)) :=
-    Units.continuous_val.comp (ψ_continuous v ψ hψ)
+    Units.continuous_val.comp (continuous_character_of_open_ker v ψ hψ)
   have harg : Continuous (fun u : Nv => w₀ * u.val⁻¹) :=
     continuous_const.mul (continuous_inv.comp continuous_subtype_val)
-  exact h₁.mul (f.val.property.continuous.comp harg)
+  exact h₁.mul (f.property.continuous.comp harg)
 
-theorem openCell_support_eq_compact_preimage (f : ↥(openCellSpace v α)) :
-    IsCompact {u : Nv | value v α (w₀ * u.val⁻¹) f.val ≠ 0} := by
+theorem jacquetIntegrand_add (ψ : Nv →* ℂˣ) (f g : Vπ) :
+    jacquetIntegrand v α ψ (f + g) =
+      jacquetIntegrand v α ψ f + jacquetIntegrand v α ψ g := by
+  funext u
+  simp only [jacquetIntegrand, map_add, Pi.add_apply, mul_add]
+
+theorem jacquetIntegrand_smul (ψ : Nv →* ℂˣ) (c : ℂ) (f : Vπ) :
+    jacquetIntegrand v α ψ (c • f) = c • jacquetIntegrand v α ψ f := by
+  funext u
+  simp only [jacquetIntegrand, map_smul, Pi.smul_apply, smul_eq_mul]
+  ring
+
+/-- Pull a compact set contained in the open cell back through the
+actual longest-orbit homeomorphism. -/
+theorem longestOrbit_compact_preimage {S : Set Xv} (hS : IsCompact S) (hSC : S ⊆ C) :
+    IsCompact {u : Nv | leftFlag (w₀ * u.val⁻¹) ∈ S} := by
   let e := longestOrbitHomeomorph (n := n) v
-  let T : Set C := (Subtype.val : C → Xv) ⁻¹' flagSupport v α f.val
-  have hS := (mem_supportedSpace_iff v α C f.val).mp f.property
+  let T : Set C := (Subtype.val : C → Xv) ⁻¹' S
   have hT : IsCompact T := by
     apply Subtype.isCompact_iff.mpr
-    change IsCompact ((Subtype.val : C → Xv) '' ((Subtype.val : C → Xv) ⁻¹' flagSupport v α f.val))
+    change IsCompact ((Subtype.val : C → Xv) '' ((Subtype.val : C → Xv) ⁻¹' S))
     rw [Set.image_preimage_eq_of_subset]
-    · exact flagSupport_isCompact v α f.val
-    · simpa only [Subtype.range_coe] using hS
+    · exact hS
+    · simpa only [Subtype.range_coe] using hSC
   have hc : IsCompact (e ⁻¹' T) := e.isCompact_preimage.mpr hT
   convert hc using 1
   ext u
-  change _ ↔ (e u).val ∈ flagSupport v α f.val
-  rw [longestOrbitHomeomorph_val,leftFlag_mem_flagSupport]
+  change _ ↔ (e u).val ∈ S
+  rw [longestOrbitHomeomorph_val]
   rfl
+
+theorem openCell_support_eq_compact_preimage (f : ↥(openCellSpace v α)) :
+    IsCompact {u : Nv | value v α (w₀ * u.val⁻¹) f.val ≠ 0} := by
+  have hc := longestOrbit_compact_preimage v (flagSupport_isCompact v α f.val)
+    ((mem_supportedSpace_iff v α C f.val).mp f.property)
+  convert hc using 1
+  ext u
+  exact (leftFlag_mem_flagSupport v α f.val (w₀ * u.val⁻¹)).symm
+
+/-- A cutoff containing the orbit preimage of the flag support computes the
+full integral. This works for both a single vector and a uniform family. -/
+theorem setIntegral_jacquetIntegrand_eq (ψ : Nv →* ℂˣ) (f : Vπ)
+    {S : Set Xv} {D : Set Nv} (hS : flagSupport v α f ⊆ S)
+    (hD : {u : Nv | leftFlag (w₀ * u.val⁻¹) ∈ S} ⊆ D) :
+    (∫ u in D, jacquetIntegrand v α ψ f u ∂μ) =
+      ∫ u, jacquetIntegrand v α ψ f u ∂μ := by
+  apply setIntegral_eq_integral_of_forall_compl_eq_zero
+  intro u hu
+  have hv : value v α (w₀ * u.val⁻¹) f = 0 := by
+    by_contra hn
+    exact hu (hD (hS ((leftFlag_mem_flagSupport v α f (w₀ * u.val⁻¹)).mpr hn)))
+  simp [jacquetIntegrand, hv]
 
 theorem jacquetIntegrand_integrable (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) (f : ↥(openCellSpace v α)) :
     Integrable (jacquetIntegrand v α ψ f) μ := by
-  apply (jacquetIntegrand_continuous v α ψ hψ f).integrable_of_hasCompactSupport
+  apply (jacquetIntegrand_continuous v α ψ hψ f.val).integrable_of_hasCompactSupport
   change IsCompact (closure (Function.support (jacquetIntegrand v α ψ f)))
   have he : Function.support (jacquetIntegrand v α ψ f) =
       {u : Nv | value v α (w₀ * u.val⁻¹) f.val ≠ 0} := by
@@ -117,39 +153,27 @@ theorem jacquetIntegrand_integrable (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker :
 def jacquetIntegral (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) : ↥(openCellSpace v α) →ₗ[ℂ] ℂ where
   toFun f := ∫ u, jacquetIntegrand v α ψ f u ∂μ
   map_add' f g := by
-    have he : jacquetIntegrand v α ψ (f + g) =
-        jacquetIntegrand v α ψ f + jacquetIntegrand v α ψ g := by
-      funext u
-      change (ψ u : ℂ) * (value v α _ (f.val + g.val)) = _
-      rw [map_add,mul_add]
-      rfl
-    simp only [he,Pi.add_apply]
+    change (∫ u, jacquetIntegrand v α ψ (f.val + g.val) u ∂μ) = _
+    rw [jacquetIntegrand_add]
     exact integral_add (jacquetIntegrand_integrable v α ψ hψ f)
       (jacquetIntegrand_integrable v α ψ hψ g)
   map_smul' c f := by
-    have he : jacquetIntegrand v α ψ (c • f) = c • jacquetIntegrand v α ψ f := by
-      funext u
-      change (ψ u : ℂ) * (value v α _ (c • f.val)) = _
-      rw [map_smul]
-      simp only [Pi.smul_apply,smul_eq_mul,jacquetIntegrand]
-      ring
-    rw [he]
-    change (∫ u, c • jacquetIntegrand v α ψ f u ∂μ) =
-      c • (∫ u, jacquetIntegrand v α ψ f u ∂μ)
+    change (∫ u, jacquetIntegrand v α ψ (c • f.val) u ∂μ) =
+      c • (∫ u, jacquetIntegrand v α ψ f.val u ∂μ)
+    rw [jacquetIntegrand_smul]
     exact integral_smul c _
 
-theorem jacquetIntegrand_translate (ψ : Nv →* ℂˣ) (a u : Nv) (f : ↥(openCellSpace v α)) :
-    jacquetIntegrand v α ψ (openCellSeries v α ψ a f) u =
+theorem jacquetIntegrand_translate (ψ : Nv →* ℂˣ) (a u : Nv) (f : Vπ) :
+    jacquetIntegrand v α ψ (twistedSeries v α ψ a f) u =
       jacquetIntegrand v α ψ f (a⁻¹ * u) := by
   unfold jacquetIntegrand
-  change (ψ u : ℂ) * value v α (w₀ * u.val⁻¹) ((twistedSeries v α ψ) a f.val) = _
   rw [twistedSeries_value,map_mul,map_inv,Units.val_mul,Subgroup.coe_mul,Subgroup.coe_inv,
     _root_.mul_inv_rev,inv_inv,mul_assoc]
   ring
 
 theorem jacquetIntegral_invariant (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) (a : Nv) (f : ↥(openCellSpace v α)) :
     jacquetIntegral v α ψ hψ (openCellSeries v α ψ a f) = jacquetIntegral v α ψ hψ f := by
-  change (∫ u, jacquetIntegrand v α ψ (openCellSeries v α ψ a f) u ∂μ) = _
+  change (∫ u, jacquetIntegrand v α ψ (twistedSeries v α ψ a f.val) u ∂μ) = _
   simp_rw [jacquetIntegrand_translate]
   exact integral_mul_left_eq_self _ _
 

@@ -1,4 +1,4 @@
-# Verification and problem-indexing tools
+# Verification tools
 
 These standalone Python scripts use only the Python standard library (Python 3.11 or later for `verify_certificates.py`).
 
@@ -8,7 +8,7 @@ These standalone Python scripts use only the Python standard library (Python 3.1
 
 - The file compiles with zero errors, zero `sorry` warnings (including unnamed `example` blocks via compiler diagnostics / Lake `.trace` logs), and zero lexical suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`, checked unconditionally across raw source, plus bare `sorry` tokens outside comments and strings). Because unnamed `example` blocks emit no constant into the Lean environment, no theorem can depend on an `example`; lexical directive scanning closes warning-suppression hygiene bypasses on `example` blocks (though dynamically constructed option names inside metaprograms remain outside lexical scanning).
 - Every local declaration in the file (`theorem`, `lemma`, `def`, `instance`, `abbrev`, `axiom`, `inductive`, `private` helpers, and macro-generated declarations) depends only on the standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`). This blocks `sorryAx`, local axioms, and `native_decide` compiler axioms.
-- The JSON output includes the kernel-elaborated type (`Lean.Meta.ppExpr`) for each verified theorem, exposing all implicit and explicit binders for audit logs and review. Because definitionally equal Lean types can pretty-print differently, bind evidence acceptance in Lean itself via a named `Prop` declaration and a theorem whose type names it, then audit that theorem with `verify_lean.py --json --theorem`.
+- The JSON output includes the kernel-elaborated type (`Lean.Meta.ppExpr`) for each verified theorem, exposing all implicit and explicit binders for audit logs and review. Because definitionally equal Lean types can pretty-print differently, bind evidence acceptance in Lean itself via a named `Prop` declaration and a theorem whose type names it, then audit that theorem with `verify_lean.py --json --theorem`. For files under `TruthMines/Results/<Pkg>/` (`Statement.lean`, `Statement/*.lean`, `Solution.lean`), `verify_lean.py` automatically enforces the specification/solution contract (`Claim.<name>` bijection with exact structural constant and universe parameters, no `opaque`, no unreachable source theorems, no legacy dependencies) and emits `claim_bodies`, `claim_definitions`, and `external_claim_deps`.
 - The file header does not import `Mathlib` or `FormalConjecturesUtil`, unless you pass `--allow-broad-mathlib`. Narrow `Mathlib.*` imports reduce per-process memory use during verification.
 
 When a `lakefile.toml` or `lakefile.lean` exists in a parent directory, `verify_lean.py` runs `lake env lean`. Otherwise it runs `lean` directly.
@@ -40,52 +40,6 @@ python3 -E -B tools/verify_certificates.py --diff origin/main --tier standard --
 python3 -E -B tools/verify_certificates.py certificates/krzyz-eighth-exact --tier all
 ```
 
-## Index open problems from Formal Conjectures
-
-`index_formal_conjectures.py` scans a local checkout of [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) and writes deterministic JSONL records for tagged statements, including `source_repo` and `source_commit` provenance detected from git (or overridden via `--source-repo` and `--source-commit`). When the target directory is a git checkout, it reads files directly from the `HEAD` commit tree by default so `source_commit` always matches the indexed text; pass `--working-tree` to index uncommitted files on disk (which omits `source_commit` when `FormalConjectures/` is dirty).
-
-To screen out conjectures that already have open upstream proofs or discussions before starting work, pass `--check-github` (uses GitHub GraphQL with exact PR changed-file matching when `GH_TOKEN` or `GITHUB_TOKEN` is set, falling back to REST otherwise), `--save-github-activity` / `--github-activity-json` to cache or reuse the snapshot offline, and `--only-untouched` to keep only statements with zero matching upstream PRs and issues.
-
-```sh
-python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --summary
-python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --ams 11 --questions-only
-python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --check-github --save-github-activity /tmp/fc_activity.json --only-untouched --summary
-```
-
-## Check external prior art before investing effort
-
-`check_prior_art.py` queries public external surfaces across fifteen venues:
-
-- `upstream_prs_issues` for upstream PRs, issues, and external links posted in their comments (default `google-deepmind/formal-conjectures`).
-- `github_issues`, `github_repositories` (sorted by `updated`, with unquoted token fallback when a quoted phrase returns zero hits), and `github_code` for GitHub-wide issues, repositories (names, descriptions, and README files), and code.
-- `palomar` for the Palomar Registry API (5-minute cache TTL).
-- `lefttosolve` for the live [lefttosolve.com](https://lefttosolve.com/) APIs (`/api/problems?q=`, `/api/problems/<decl>`, and `/api/solved-elsewhere`, 2–15 minute cache TTL).
-- `erdosproblems` for [teorth/erdosproblems](https://github.com/teorth/erdosproblems) `data/problems.yaml` when Erdős `#N` or OEIS `Axxxxxx` identifiers are queried (15-minute cache TTL with ETag `304` revalidation; `not_applicable` otherwise).
-- `arxiv` for arXiv preprints, with DataCite `10.48550` fallback on HTTP 403 or 429 (6-hour cache TTL).
-- `openalex` for published literature (7-day cache TTL, unquoted sanitized search with `per-page=25`, free DOI lookup plus citing-works check, and `Authorization: Bearer` authentication).
-- `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`, 2-hour cache TTL).
-- `airr` for [airr.science](https://airr.science/) AI-assisted mathematics, physics, and quantum preprints (`airr.science/assets/search-index.json`, 15-minute cache TTL with gzip and ETag `304` revalidation; disable with `--skip-airr`).
-- `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429 (6-hour cache TTL).
-- `isitsolved` for the [isitsolved.com](https://isitsolved.com/) search API (15-minute cache TTL).
-- `qiqcop` for the [QIQCOP Zoo](https://qiqc-op.com/) live JSON index (`qiqc-op.com/api/index.json`) tracking solved quantum-information and error-correction problems (15-minute cache TTL with ETag `304` revalidation; disable with `--skip-qiqcop`).
-- `live_miners` for watched fast-moving AI-science and Lean repositories (`WATCHED_MINER_REPOS`, indexed format-agnostically with GitHub `#L<lineno>` links via authenticated GitHub Contents API with ETag `304` revalidation when a token is available; 30-minute cache TTL, reporting `partial` only when at least half of watched indexes fail).
-
-Pass `--live` for fast real-time checks (keeping 1-term `openalex`, 1-term `arxiv`, `airr`, `qiqcop`, `live_miners`, and the live registries while skipping `zenodo`, with a 25-second wall-clock budget), `--terms-from FILE` to extract terms from a PR body (last standalone `<!-- prior-art-terms: {...} -->` comment merged with unambiguous IDs outside `## Prior-art check` up to 6 terms, falling back to the first non-generic `#`/`##` heading), `--exclude-url URL` to hide the PR under review, `--exclude-source-repo OWNER/REPO` to exclude a repo's code/repo/Zenodo hits while keeping sibling PRs in `github_issues`, and `--json` or `--markdown` for formatted output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`; without a token, `github_code` reports `skipped` and the command exits with code 2 unless `--allow-incomplete` is set.
-
-```sh
-python3 tools/check_prior_art.py \
-  --decl OeisA251758.conjecture \
-  --constant 35336848261 \
-  --query A251758 \
-  --markdown
-```
-
-OpenAlex gives a client without a key about 100 searches a day, shared by everything that runs
-from the same address. When that budget is used up the `openalex` venue reports `error` and backs
-off until the reported reset window. Set `OPENALEX_API_KEY` in the environment of the command to
-authenticate via `Authorization: Bearer`; a free key allows about 1,000 searches a day. The key is
-never written to the URL, report, or usage telemetry log (`openalex-usage.jsonl`).
-
 ## Run the pre-merge submission gate
 
 `check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs four checks:
@@ -93,7 +47,7 @@ never written to the URL, report, or usage telemetry log (`openalex-usage.jsonl`
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
 - AST check for bare `assert` statements in non-test Python files under `certificates/`, because `python3 -E -B -O` skips bare assertions.
 - Unsound LRAT checker scan blocking `drat-trim` `lrat-check` / `c VERIFIED` in `certificates/` and `papers/` scripts.
-- Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
+- Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`), comment-stripped broad imports, bare `sorry`, `native_decide`, local `axiom` declarations, `#print axioms`, `Core/` layout/isolation violations, brand-new top-level packages outside `Core/` and `Results/`, `TruthMines/Results/<Pkg>/` statement/solution layout and import violations, proof-side `module` ratchet violations, and removal of `module` headers once adopted.
 
 To execute declarative certificate verifiers under `certificates/`, use `tools/verify_certificates.py` (installing pinned third-party packages from `tools/verifier-requirements.txt` when required).
 

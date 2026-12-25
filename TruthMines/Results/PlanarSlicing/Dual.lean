@@ -1,0 +1,104 @@
+module
+
+public import TruthMines.Results.PlanarSlicing.Uniform
+public import TruthMines.Core.Analysis.TransportDual
+
+/-!
+# Transport and sliced transport
+
+Use Kantorovich duality on two compact spaces, the closed unit disk
+and the closed interval. The tests in the supremum are all pairs of
+continuous real functions satisfying the cost inequality. The full
+distance uses the quadratic cost. On projections we also allow other
+continuous nonnegative costs of the displacement.
+-/
+
+@[expose] public section
+
+open Set Metric MeasureTheory Real
+open scoped ENNReal RealInnerProductSpace
+
+noncomputable section
+
+namespace TruthMines.Results.PlanarSlicing
+
+lemma disk_bound (x : Disk) : ‖(x:ℂ)‖ ≤ 1 := by
+  simpa only [mem_closedBall, dist_zero_right] using x.property
+
+lemma disk_diam (x y : Disk) : dist x y ≤ 2 := by
+  rw [Subtype.dist_eq]
+  exact (dist_le_norm_add_norm ..).trans (by linarith [disk_bound x, disk_bound y])
+
+lemma segment_diam (x y : Segment) : dist x y ≤ 2 := by
+  rw [Subtype.dist_eq, Real.dist_eq, abs_le]
+  constructor <;> linarith [x.property.1, x.property.2, y.property.1, y.property.2]
+
+
+lemma project_unit {z : ℂ} (hz : ‖z‖ = 1) (x : Disk) : (project z x : ℝ) = ⟪(x:ℂ),z⟫ := by
+  have hb : |⟪(x:ℂ),z⟫| ≤ 1 := (abs_real_inner_le_norm (x:ℂ) z).trans (by
+    rw [hz, mul_one]; exact disk_bound x)
+  simp only [project, max_eq_right (abs_le.mp hb).1, min_eq_right (abs_le.mp hb).2]
+
+lemma project_continuous : Continuous (Function.uncurry project) := by
+  unfold Function.uncurry project
+  fun_prop
+
+lemma disk_int {μ : Measure Disk} [IsFiniteMeasure μ] {f : Disk → ℝ} (hf : Continuous f) :
+    Integrable f μ := hf.integrable_of_hasCompactSupport (.of_compactSpace _)
+
+lemma disk_average {T : Type*} [TopologicalSpace T] [FirstCountableTopology T]
+    [LocallyCompactSpace T] (μ : Measure Disk) [IsFiniteMeasure μ] {f : T → Disk → ℝ}
+    (hf : Continuous (Function.uncurry f)) : Continuous fun t => ∫ x, f t x ∂μ := by
+  simpa only [setIntegral_univ] using
+    (continuous_parametric_integral_of_continuous (μ := μ) hf isCompact_univ)
+
+export TruthMines.Core.TransportDual
+  (payoff_le payoff_bdd cost_nonneg)
+
+variable (μ ν : Measure Disk) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+
+section
+variable (c : Charge)
+
+lemma projectionCost_bdd (z : ℂ) : BddAbove (range (payoff μ ν (c := c) (project z))) :=
+  payoff_bdd μ ν (project_continuous.comp (continuous_const.prodMk continuous_id))
+    (fun _ _ => segment_diam ..)
+
+lemma projectionCost_nonneg (z : ℂ) : 0 ≤ projectionCost μ ν c z :=
+  cost_nonneg μ ν (project_continuous.comp (continuous_const.prodMk continuous_id))
+    (fun _ _ => segment_diam ..)
+
+lemma projectionCost_le (z : ℂ) : projectionCost μ ν c z ≤ c.bound :=
+  Core.TransportDual.cost_le μ ν
+    (project_continuous.comp (continuous_const.prodMk continuous_id))
+    (fun _ _ => segment_diam ..)
+
+lemma measurable_projectionCost : Measurable (projectionCost μ ν c) := by
+  exact Core.TransportDual.measurable_cost μ ν c project_continuous (fun _ _ _ => segment_diam ..)
+
+lemma projectionCost_int : Integrable (projectionCost μ ν c) directions :=
+  Integrable.of_bound (measurable_projectionCost μ ν c).aestronglyMeasurable c.bound
+    (ae_of_all _ fun z => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (projectionCost_nonneg ..)]
+      exact projectionCost_le ..)
+
+lemma slicedCost_nonneg : 0 ≤ slicedCost μ ν c := integral_nonneg (projectionCost_nonneg μ ν c)
+
+end
+
+
+lemma projected_bdd (z : ℂ) : BddAbove (range (payoff μ ν (c := quadratic) (project z))) :=
+  projectionCost_bdd μ ν quadratic z
+
+lemma projected_nonneg (z : ℂ) : 0 ≤ projected μ ν z := projectionCost_nonneg μ ν quadratic z
+
+lemma projected_le (z : ℂ) : projected μ ν z ≤ 4 := projectionCost_le μ ν quadratic z
+
+lemma measurable_projected : Measurable (projected μ ν) := measurable_projectionCost μ ν quadratic
+
+lemma projected_int : Integrable (projected μ ν) directions := projectionCost_int μ ν quadratic
+
+lemma sliced_nonneg : 0 ≤ sliced μ ν := slicedCost_nonneg μ ν quadratic
+
+end TruthMines.Results.PlanarSlicing

@@ -174,3 +174,16 @@ simultaneously:
 ## Local spacetime realization
 
 [Gaussian constraints](GaussianConstraints.lean) and [local vacuum development](LocalVacuumDevelopment.lean) identify the 3D constraints in this package with the normal Einstein equations of a 4D harmonic development. In particular, the smooth constrained data supplied by `exists_smooth_vacuum_trapped_surface_small_H32_H12` are eligible without any new spacetime assumptions. This is existence near each initial point; it does not assert a single globally hyperbolic development of the whole trapped sphere or Penrose incompleteness.
+
+## Whole-slice Cauchy existence foundation
+
+[WholeInitialCauchyDevelopment](WholeInitialCauchyDevelopment.lean) combines
+the established local Einstein PDE existence, actual intrinsic initial
+constraints, Gaussian normal coordinate theorem, local geometric uniqueness
+and neighborhood gluing. The theorem `vacuumInitialData_has_cauchy_development`
+constructs a genuine smooth Ricci-flat spacetime neighborhood of the entire
+arbitrary smooth initial manifold, with exact original first and signed
+second fundamental forms and a Cauchy neighborhood in the existing smooth
+timelike-curve sense. This is the classical existence part of
+[Sbierski, Theorem 2.6](https://arxiv.org/html/1309.7591v3#S2), not an
+additional trapped-surface result or a maximal development theorem.

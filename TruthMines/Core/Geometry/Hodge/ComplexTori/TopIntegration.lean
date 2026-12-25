@@ -32,6 +32,7 @@ variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 
 variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
 variable (b : Basis ι ℤ L)
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 private theorem full_mode_rapid {k : ℕ} (A : (ι → ℤ) → Alt k E) (hA : RapidDecay A) :
     RapidDecay (fun m => leftWedge (modeLinear L b m) (A m)) := by
   have hnorm (m : ι → ℤ) :
@@ -58,6 +59,7 @@ private theorem full_mode_rapid {k : ℕ} (A : (ι → ℤ) → Alt k E) (hA : R
     _ = M * (freqHeight m ^ (d+1) * ‖A m‖) := by rw [pow_succ]; dsimp [M]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (h m) hM
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- The frequency symbol of the actual exterior derivative, including its constant mode. -/
 theorem exteriorD_formCoeff {k : ℕ} (a : TorusSmoothForm L k) (m : ι → ℤ) :
     formCoeff L b (TorusSmoothForm.exteriorD L k a) m =
@@ -83,6 +85,7 @@ theorem exteriorD_formCoeff {k : ℕ} (a : TorusSmoothForm L k) (m : ι → ℤ)
   have hre : synthesize L b A hA = a := synthesize_fourier_coeff L b a
   rw [← hre, hs, coeff_synthesize]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 private theorem exact_zero_mode {k : ℕ} (a : TorusSmoothForm L k) :
     formCoeff L b (TorusSmoothForm.exteriorD L k a) (0 : ι → ℤ) = 0 := by
   rw [exteriorD_formCoeff, modeLinear_zero]
@@ -94,6 +97,7 @@ local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 private theorem formCoeff_mean {k : ℕ} (a : TorusSmoothForm L k) :
     formCoeff L b a (0 : ι → ℤ) =
       ∫ x : UnitAddTorus ι, (smoothCoverCoeff L a).toFun ((fourierCoordinateEquiv L b).symm x) := by
@@ -103,7 +107,8 @@ private theorem formCoeff_mean {k : ℕ} (a : TorusSmoothForm L k) :
     (inferInstance : NormedSpace ℝ (Alt k E)) from NormedSpace.restrictScalars_eq ℝ ℂ]
   simp only [neg_zero, mFourier_zero, ContinuousMap.one_apply, one_smul]
 
-private theorem formCoeff_mean_sub {k : ℕ} (a c : TorusSmoothForm L k) :
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+theorem formCoeff_mean_sub {k : ℕ} (a c : TorusSmoothForm L k) :
     formCoeff L b (a-c) (0 : ι → ℤ) = formCoeff L b a 0 - formCoeff L b c 0 := by
   let e := fourierCoordinateEquiv L b
   let A := (smoothCoverCoeff L a).toFun
@@ -117,15 +122,9 @@ private theorem formCoeff_mean_sub {k : ℕ} (a c : TorusSmoothForm L k) :
     (hc d).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   rw [formCoeff_mean, formCoeff_mean, formCoeff_mean, ← integral_sub (hint a) (hint c)]
   congr 1
-  funext x
-  obtain ⟨y,hy⟩ := QuotientAddGroup.mk_surjective (s := L.toAddSubgroup) (e.symm x)
-  change (smoothCoverCoeff L (a-c)).toFun (e.symm x) =
-    (smoothCoverCoeff L a).toFun (e.symm x) - (smoothCoverCoeff L c).toFun (e.symm x)
-  rw [← hy]
-  simpa only [smoothCoverCoeff, TorusSmoothForm.lift_apply, Pi.sub_apply] using
-    congrFun (TorusSmoothForm.lift_sub a c) y
 
-private theorem mean_mkQ_eq_invariant {k : ℕ} (a : torusClosedForms L k) :
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+theorem mean_mkQ_eq_invariant {k : ℕ} (a : torusClosedForms L k) :
     formCoeff L b a.val (0 : ι → ℤ) = (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a) := by
   let c := (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a)
   let C : torusClosedForms L k :=
@@ -249,19 +248,21 @@ end Measure
 /-- The oriented top-class integral does not depend on the integral basis used for Haar coordinates. -/
 theorem classIntegral_lattice_basis_independent (q : TorusDeRhamCohomology L (n*2)) :
     orientedIntegralOnCohom L B v q = orientedIntegralOnCohom L B w q := by
-  letI : MeasurableSpace E := borel E
-  letI : BorelSpace E := ⟨rfl⟩
+  let _ : MeasurableSpace E := borel E
+  let _ : BorelSpace E := ⟨rfl⟩
   have he : cellVolume L B v = cellVolume L B w :=
     (cellVolume_eq_covolume (L := L) (B := B) (v := v)).trans
       (cellVolume_eq_covolume (L := L) (B := B) (v := w)).symm
   simp only [orientedIntegralOnCohom, he]
 
+omit [FiniteDimensional ℝ E] in
 private theorem realFrame_apply_I (i : Fin n) (j : Bool) :
     realFrame B (pairIndex n (i,j)) = Complex.basisOneI (boolToFin j) • B i := by
   have h : finProdFinEquiv.symm (pairIndex n (i,j)) = (i,boolToFin j) :=
     finProdFinEquiv.symm_apply_apply (i,boolToFin j)
   rw [realFrame, Basis.reindex_apply, h, Basis.smulTower'_apply]
 
+omit [FiniteDimensional ℝ E] in
 private theorem det_realFrame_pos : 0 < (realFrame B).det (realFrame C) := by
   let f := B.equiv C (Equiv.refl (Fin n))
   have hf : ⇑(realFrame C) = (f.restrictScalars ℝ).toLinearMap ∘ realFrame B := by
@@ -276,6 +277,7 @@ private theorem det_realFrame_pos : 0 < (realFrame B).det (realFrame C) := by
   rw [← LinearEquiv.coe_det f]
   exact Complex.normSq_pos.mpr (LinearEquiv.det f).ne_zero
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 private theorem top_eval_det (R : Basis (Fin (n*2)) ℝ E) (a : Alt (n*2) E)
     (x : Fin (n*2) → E) :
     a x = (R.det x) • a R := by

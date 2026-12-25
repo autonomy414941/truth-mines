@@ -93,7 +93,7 @@ def fusionMultiplicity (a b c : IrrepClass G) : ℕ :=
     ((euclideanIrrep a).tprod (euclideanIrrep b)))
 
 omit [T2Space G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
-private theorem euclideanIrrep_character (a : IrrepClass G) (g : G) :
+theorem euclideanIrrep_character (a : IrrepClass G) (g : G) :
     (euclideanIrrep a).character g = (asRepresentation a.representative.matrices).character g := by
   have h : (asRepresentation a.representative.matrices).character g = (a.representative.matrices g).1.trace := by
     change LinearMap.trace ℂ (Fin a.dimension → ℂ) (a.representative.matrices g).1.toLin' = _
@@ -103,7 +103,7 @@ private theorem euclideanIrrep_character (a : IrrepClass G) (g : G) :
   rw [LinearMap.trace_eq_matrix_trace ℂ (irrepCoordinateBasis a), toMatrix_irrepActionCLM]
 
 omit [T2Space G] [IsTopologicalGroup G] [Measure.IsMulLeftInvariant μ] in
-private theorem bochnerWeightedTrace_eq_integral (f : C(G, ℂ)) (c : IrrepClass G) :
+theorem bochnerWeightedTrace_eq_integral (f : C(G, ℂ)) (c : IrrepClass G) :
     bochnerWeightedTrace μ f c =
       (c.dimension : ℂ) * ∫ g, f g * (euclideanIrrep c).character g ∂μ := by
   rw [bochnerWeightedTrace_eq_linearTrace]

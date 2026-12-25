@@ -53,6 +53,9 @@ class VerificationResult:
     errors: tuple[str, ...]
     stdout: str
     stderr: str
+    claim_bodies: dict[str, str] = dataclasses.field(default_factory=dict)
+    claim_definitions: list[dict[str, object]] = dataclasses.field(default_factory=list)
+    external_claim_deps: dict[str, list[str]] = dataclasses.field(default_factory=dict)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -140,6 +143,29 @@ def _resolve_lake_module(
     return mod_name, olean_path, trace_path
 
 
+def _detect_spec_role(
+    resolved: pathlib.Path, lake_root: pathlib.Path | None
+) -> tuple[str | None, str | None]:
+    """Detect spec-structured result package role under `TruthMines/Results/<Pkg>/`."""
+    if lake_root is None:
+        return None, None
+    try:
+        rel = resolved.relative_to(lake_root)
+    except ValueError:
+        return None, None
+    parts = rel.parts
+    if len(parts) < 4 or parts[0] != "TruthMines" or parts[1] != "Results":
+        return None, None
+    pkg = parts[2]
+    if len(parts) == 4 and parts[3] == "Statement.lean":
+        return "statement", pkg
+    if len(parts) == 4 and parts[3] == "Solution.lean":
+        return "solution", pkg
+    if len(parts) >= 5 and parts[3] == "Statement" and parts[-1].endswith(".lean"):
+        return "statement_sub", pkg
+    return None, None
+
+
 def _get_lean_version(cmd_prefix: list[str], cwd: pathlib.Path | None) -> str | None:
     try:
         proc = subprocess.run(
@@ -219,6 +245,18 @@ def _result_from_raw_report(
         str(k): [str(a) for a in v]
         for k, v in dict(raw_report.get("local_disallowed_axioms", {})).items()  # type: ignore[arg-type]
     }
+    claim_bodies = {
+        str(k): str(v) for k, v in dict(raw_report.get("claim_bodies", {})).items()  # type: ignore[arg-type]
+    }
+    raw_claim_defs = raw_report.get("claim_definitions", [])
+    claim_definitions = [
+        dict(item) for item in raw_claim_defs if isinstance(item, dict)  # type: ignore[union-attr]
+    ] if isinstance(raw_claim_defs, list) else []
+    external_claim_deps = {
+        str(k): [str(c) for c in v]
+        for k, v in dict(raw_report.get("external_claim_deps", {})).items()  # type: ignore[arg-type]
+    }
+    spec_errors = [str(x) for x in raw_report.get("spec_errors", [])]  # type: ignore[arg-type]
     missing_list = [str(x) for x in raw_report.get("missing_requested", [])]  # type: ignore[arg-type]
     messages = [str(x) for x in raw_report.get("messages", [])]  # type: ignore[arg-type]
     if messages and not stderr.strip():
@@ -266,6 +304,7 @@ def _result_from_raw_report(
             errors.append("missing axiom report for: " + ", ".join(missing_list))
         for name, bad in disallowed.items():
             errors.append(f"{name} uses disallowed axioms: {', '.join(bad)}")
+        errors.extend(spec_errors)
 
     return VerificationResult(
         file=str(file_path),
@@ -283,6 +322,9 @@ def _result_from_raw_report(
         errors=tuple(errors),
         stdout=stdout,
         stderr=stderr,
+        claim_bodies=claim_bodies,
+        claim_definitions=claim_definitions,
+        external_claim_deps=external_claim_deps,
     )
 
 
@@ -353,6 +395,13 @@ def _verify_file_source(
         cmd.append("--allow-broad-mathlib")
     for name in requested:
         cmd.extend(["--theorem", name])
+    if lake_root is not None:
+        mod_info = _resolve_lake_module(resolved, lake_root)
+        if mod_info is not None:
+            cmd.extend(["--module", mod_info[0]])
+        spec_role, spec_pkg = _detect_spec_role(resolved, lake_root)
+        if spec_role is not None and spec_pkg is not None:
+            cmd.extend(["--spec-role", spec_role, "--spec-pkg", spec_pkg])
 
     start = time.monotonic()
     exit_code = -1
@@ -571,15 +620,19 @@ def _run_compiled_batch(
     )
     oom_budget = _oom_splits_remaining if _oom_splits_remaining is not None else [len(batch)]
 
-    manifest_items = [
-        {
+    manifest_items = []
+    for c in batch:
+        item: dict[str, object] = {
             "file": str(c.resolved),
             "module": c.module,
             "olean": str(c.olean_path),
             "trace": str(c.trace_path),
         }
-        for c in batch
-    ]
+        spec_role, spec_pkg = _detect_spec_role(c.resolved, lake_root)
+        if spec_role is not None and spec_pkg is not None:
+            item["spec_role"] = spec_role
+            item["spec_pkg"] = spec_pkg
+        manifest_items.append(item)
 
     with tempfile.NamedTemporaryFile(
         mode="w",
@@ -1131,6 +1184,7 @@ def main(argv: list[str] | None = None) -> int:
         for r in results:
             status = "PASS" if r.passed else "FAIL"
             print(f"[{status}] {r.file} ({r.mode}, {r.wall_seconds:.2f}s)")
+            printed_claims: set[str] = set()
             for name in r.theorems:
                 if name in r.axioms:
                     ax_text = ", ".join(r.axioms[name]) if r.axioms[name] else "none"
@@ -1138,6 +1192,39 @@ def main(argv: list[str] | None = None) -> int:
                 if name in r.types:
                     one_line = " ".join(r.types[name].split())
                     print(f"    type: {one_line}")
+                if name in r.claim_bodies:
+                    body_one_line = " ".join(r.claim_bodies[name].split())
+                    print(f"    claim_body: {body_one_line}")
+                    printed_claims.add(name)
+            for claim_name, body in r.claim_bodies.items():
+                if claim_name not in printed_claims:
+                    body_one_line = " ".join(body.split())
+                    print(f"  claim {claim_name} := {body_one_line}")
+            if r.claim_definitions:
+                print("  claim definitions (non-Core):")
+                for defn in r.claim_definitions:
+                    kind = str(defn.get("kind", "def"))
+                    dname = str(defn.get("name", ""))
+                    dmod = str(defn.get("module", ""))
+                    dtype = " ".join(str(defn.get("type", "")).split())
+                    if kind == "def":
+                        dval = " ".join(str(defn.get("value", "")).split())
+                        print(f"    [{dmod}] def {dname} : {dtype} := {dval}")
+                    elif kind == "inductive":
+                        print(f"    [{dmod}] inductive {dname} : {dtype}")
+                        ctors = defn.get("ctors", [])
+                        if isinstance(ctors, list):
+                            for ctor in ctors:
+                                if isinstance(ctor, dict):
+                                    cname = str(ctor.get("name", ""))
+                                    cty = " ".join(str(ctor.get("type", "")).split())
+                                    print(f"      | {cname} : {cty}")
+                    else:
+                        print(f"    [{dmod}] {kind} {dname} : {dtype}")
+            if r.external_claim_deps:
+                print("  external claim dependencies (non-Core):")
+                for mod_name, consts in r.external_claim_deps.items():
+                    print(f"    {mod_name}: {', '.join(consts)}")
             for err in r.errors:
                 print(f"  error: {err}")
             if not r.passed and r.stderr.strip():

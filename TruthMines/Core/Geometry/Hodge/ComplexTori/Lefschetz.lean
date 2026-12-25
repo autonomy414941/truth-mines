@@ -109,11 +109,9 @@ theorem coeff_complexBasisCovector (b : Basis I ℝ E) (s t : powersetCard I k) 
     simp [exteriorPower.ιMultiDual_apply_diag]
   · simp [hs, exteriorPower.ιMultiDual_apply_nondiag]
 
-theorem coeffLinear_surjective (b : Basis I ℝ E) :
-    Function.Surjective (coeffLinear (k := k) b) := by
+theorem coeffLinear_sum (b : Basis I ℝ E) (c : powersetCard I k → ℂ) :
+    coeffLinear b (∑ s, c s • complexBasisCovector b s) = c := by
   classical
-  intro c
-  refine ⟨∑ s, c s • complexBasisCovector b s, ?_⟩
   funext t
   let A : Alt k E →ₗ[ℂ] ℂ := (LinearMap.proj t).comp (coeffLinear b)
   change A (∑ s, c s • complexBasisCovector b s) = c t
@@ -123,6 +121,14 @@ theorem coeffLinear_surjective (b : Basis I ℝ E) :
   · intro s _ hs
     simp [hs]
   · simp
+
+theorem coeffLinear_surjective (b : Basis I ℝ E) :
+    Function.Surjective (coeffLinear (k := k) b) :=
+  fun c => ⟨∑ s, c s • complexBasisCovector b s, coeffLinear_sum b c⟩
+
+theorem sum_coeffLinear_smul_complexBasisCovector (b : Basis I ℝ E) (a : Alt k E) :
+    (∑ s, coeffLinear b a s • complexBasisCovector b s) = a :=
+  coeffLinear_injective b (coeffLinear_sum b (coeffLinear b a))
 
 def coeffEquiv (b : Basis I ℝ E) : Alt k E ≃ₗ[ℂ] (powersetCard I k → ℂ) :=
   LinearEquiv.ofBijective (coeffLinear b) ⟨coeffLinear_injective b, coeffLinear_surjective b⟩
@@ -366,6 +372,15 @@ def leftCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
 def rightCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
   TorusLefschetzWedge.coordinate (realFrame B) (pairIndex n (i,true))
 
+def holomorphicCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
+  ((B.coord i).restrictScalars ℝ).toContinuousLinearMap
+
+def conjugateCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
+  Complex.conjCLE.toContinuousLinearMap.comp (holomorphicCoordinate B i)
+
+theorem conjugateCoordinate_apply (i : Fin n) (v : E) :
+    conjugateCoordinate B i v = star (B.repr v i) := rfl
+
 theorem image_erase_pair (i : Fin n) (s : Finset (Index (Fin n))) :
     (erasePair i s).map (pairIndex n).toEmbedding =
       ((s.map (pairIndex n).toEmbedding).erase (pairIndex n (i,false))).erase
@@ -569,13 +584,13 @@ theorem rightCoordinate_apply (i : Fin n) (v : E) :
   rw [realFrame_repr_true]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-private theorem leftWedge_unit (ξ : E →L[ℝ] ℂ) (v : Fin 1 → E) :
+theorem leftWedge_unit (ξ : E →L[ℝ] ℂ) (v : Fin 1 → E) :
     leftWedge ξ unitCov v = ξ (v 0) := by
   rw [leftWedge_apply, Fin.sum_univ_one]
   simp [unitCov]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-private theorem leftWedge_pair_unit (ξ η : E →L[ℝ] ℂ) (v : Fin 2 → E) :
+theorem leftWedge_pair_unit (ξ η : E →L[ℝ] ℂ) (v : Fin 2 → E) :
     leftWedge ξ (leftWedge η unitCov) v = ξ (v 0) * η (v 1) - ξ (v 1) * η (v 0) := by
   rw [leftWedge_apply, Fin.sum_univ_two]
   simp only [leftWedge_unit, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul,

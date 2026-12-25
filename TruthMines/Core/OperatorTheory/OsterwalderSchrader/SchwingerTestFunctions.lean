@@ -139,18 +139,33 @@ open ContinuousLinearMap
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
+/-- All cutoff jets move through the actual affine pullback with the
+explicit power of the affine linear part, including order zero. -/
+theorem affine_jet_le {E G : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f : 𝓢(G,ℂ)) (L : E →L[ℝ] G) (b : G) (j : ℕ) (x : E) :
+    ‖iteratedFDeriv ℝ j (fun y => f (L y+b)) x‖ ≤
+      ‖iteratedFDeriv ℝ j (f : G → ℂ) (L x+b)‖ * ‖L‖^j := by
+  let g : G → ℂ := fun y => f (y+b)
+  have hg : ContDiff ℝ ∞ g := f.smooth'.comp (contDiff_id.add contDiff_const)
+  change ‖iteratedFDeriv ℝ j (g ∘ L.toLinearMap) x‖ ≤ _
+  have he : g ∘ L.toLinearMap = g ∘ L := rfl
+  rw [he,L.iteratedFDeriv_comp_right hg x (by simp)]
+  apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans_eq
+  simp only [g,iteratedFDeriv_comp_add_right,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
+
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-private theorem norm_iterated_comp_contraction {V : Type*}
+/-- The affine jet bound on a linear contraction. -/
+theorem norm_iterated_comp_contraction {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] (L : V →L[ℝ] E)
     (hL : ‖L‖ ≤ 1) (f : 𝓢(E, ℂ)) (n : ℕ) (x : V) :
     ‖iteratedFDeriv ℝ n (f ∘ L) x‖ ≤ ‖iteratedFDeriv ℝ n f (L x)‖ := by
-  have hS : ContDiff ℝ ∞ (f : E → ℂ) := f.smooth'
-  rw [L.iteratedFDeriv_comp_right (f := (f : E → ℂ)) hS x (i := n) (by simp)]
-  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hL)
+  have he := affine_jet_le f L (0:E) n x
+  simp only [add_zero] at he
+  exact he.trans (mul_le_of_le_one_right (norm_nonneg _)
+    (pow_le_one₀ (norm_nonneg _) hL))
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 private theorem prod_pow_le_sum (x : E × F) (k : ℕ) :
@@ -162,50 +177,117 @@ private theorem prod_pow_le_sum (x : E × F) (k : ℕ) :
   · rw [max_eq_left h]
     exact le_add_of_nonneg_right (pow_nonneg (norm_nonneg _) _)
 
+noncomputable def outerBound (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) (k n : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
+    (SchwartzMap.seminorm ℂ k i f * SchwartzMap.seminorm ℂ 0 (n - i) g +
+      SchwartzMap.seminorm ℂ 0 i f * SchwartzMap.seminorm ℂ k (n - i) g)
+
+theorem outer_product_bound (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) (k n : ℕ)
+    (x : E × F) :
+    ‖x‖ ^ k * ‖iteratedFDeriv ℝ n (fun x : E × F => f x.1 * g x.2) x‖ ≤
+      outerBound f g k n := by
+  unfold outerBound
+  let L := ContinuousLinearMap.fst ℝ E F
+  let R := ContinuousLinearMap.snd ℝ E F
+  have hf₀ : ContDiff ℝ ∞ (f : E → ℂ) := f.smooth'
+  have hg₀ : ContDiff ℝ ∞ (g : F → ℂ) := g.smooth'
+  have hmul := norm_iteratedFDeriv_mul_le (f := (f : E → ℂ) ∘ L)
+    (g := (g : F → ℂ) ∘ R) (hf₀.comp L.contDiff) (hg₀.comp R.contDiff) x (n := n) (by simp)
+  refine (mul_le_mul_of_nonneg_left hmul (pow_nonneg (norm_nonneg _) _)).trans ?_
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro i _
+  let df := ‖iteratedFDeriv ℝ i f x.1‖
+  let dg := ‖iteratedFDeriv ℝ (n - i) g x.2‖
+  have hf : ‖iteratedFDeriv ℝ i (f ∘ L) x‖ ≤ df :=
+    norm_iterated_comp_contraction L (ContinuousLinearMap.norm_fst_le _ _ _) f i x
+  have hg : ‖iteratedFDeriv ℝ (n - i) (g ∘ R) x‖ ≤ dg :=
+    norm_iterated_comp_contraction R (ContinuousLinearMap.norm_snd_le _ _ _) g _ x
+  calc
+    _ =
+        (n.choose i : ℝ) * (‖x‖ ^ k * (‖iteratedFDeriv ℝ i (f ∘ L) x‖ *
+          ‖iteratedFDeriv ℝ (n - i) (g ∘ R) x‖)) := by ring
+    _ ≤ (n.choose i : ℝ) * ((‖x.1‖ ^ k + ‖x.2‖ ^ k) * (df * dg)) := by
+      gcongr
+      exact prod_pow_le_sum x k
+    _ = (n.choose i : ℝ) * ((‖x.1‖ ^ k * df) * dg + df * (‖x.2‖ ^ k * dg)) := by ring
+    _ ≤ _ := by
+      gcongr
+      · exact SchwartzMap.le_seminorm ℂ k i f x.1
+      · exact SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ g (n - i) x.2
+      · exact SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ f i x.1
+      · exact SchwartzMap.le_seminorm ℂ k (n - i) g x.2
+
 /-- Actual separated Schwartz tests on the product Euclidean space, before
 permuting the arguments into a single all-time Schwinger test. This does not
 use a compact-support restriction on either variable. -/
 noncomputable def outerTest (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) : 𝓢(E × F, ℂ) where
   toFun x := f x.1 * g x.2
   smooth' := (f.smooth'.comp contDiff_fst).mul (g.smooth'.comp contDiff_snd)
-  decay' k n := by
-    let L := ContinuousLinearMap.fst ℝ E F
-    let R := ContinuousLinearMap.snd ℝ E F
-    let pf := fun a b => SchwartzMap.seminorm ℂ a b f
-    let pg := fun a b => SchwartzMap.seminorm ℂ a b g
-    refine ⟨∑ i ∈ Finset.range (n + 1), (n.choose i : ℝ) *
-      (pf k i * pg 0 (n - i) + pf 0 i * pg k (n - i)), fun x => ?_⟩
-    have hf₀ : ContDiff ℝ ∞ (f : E → ℂ) := f.smooth'
-    have hg₀ : ContDiff ℝ ∞ (g : F → ℂ) := g.smooth'
-    have hmul := norm_iteratedFDeriv_mul_le (f := (f : E → ℂ) ∘ L)
-      (g := (g : F → ℂ) ∘ R) (hf₀.comp L.contDiff) (hg₀.comp R.contDiff) x (n := n) (by simp)
-    refine (mul_le_mul_of_nonneg_left hmul (pow_nonneg (norm_nonneg _) _)).trans ?_
-    rw [Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro i _
-    let df := ‖iteratedFDeriv ℝ i f x.1‖
-    let dg := ‖iteratedFDeriv ℝ (n - i) g x.2‖
-    have hf : ‖iteratedFDeriv ℝ i (f ∘ L) x‖ ≤ df :=
-      norm_iterated_comp_contraction L (ContinuousLinearMap.norm_fst_le _ _ _) f i x
-    have hg : ‖iteratedFDeriv ℝ (n - i) (g ∘ R) x‖ ≤ dg :=
-      norm_iterated_comp_contraction R (ContinuousLinearMap.norm_snd_le _ _ _) g _ x
-    calc
-      _ =
-          (n.choose i : ℝ) * (‖x‖ ^ k * (‖iteratedFDeriv ℝ i (f ∘ L) x‖ *
-            ‖iteratedFDeriv ℝ (n - i) (g ∘ R) x‖)) := by ring
-      _ ≤ (n.choose i : ℝ) * ((‖x.1‖ ^ k + ‖x.2‖ ^ k) * (df * dg)) := by
-        gcongr
-        exact prod_pow_le_sum x k
-      _ = (n.choose i : ℝ) * ((‖x.1‖ ^ k * df) * dg + df * (‖x.2‖ ^ k * dg)) := by ring
-      _ ≤ _ := by
-        gcongr
-        · exact SchwartzMap.le_seminorm ℂ k i f x.1
-        · exact SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ g (n - i) x.2
-        · exact SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ f i x.1
-        · exact SchwartzMap.le_seminorm ℂ k (n - i) g x.2
+  decay' k n := ⟨outerBound f g k n, outer_product_bound f g k n⟩
+
+/-- The genuine product test has the standard finite product-seminorm bound. -/
+theorem seminorm_outerTest_le (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) (k n : ℕ) :
+    SchwartzMap.seminorm ℂ k n (outerTest f g) ≤ outerBound f g k n :=
+  SchwartzMap.seminorm_le_bound ℂ k n _ (by unfold outerBound; positivity)
+    (outer_product_bound f g k n)
 
 @[simp] theorem outerTest_apply (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) (e : E) (x : F) :
     outerTest f g (e, x) = f e * g x := rfl
+
+/-- Tensoring genuine Schwartz tests is jointly continuous in their full
+Schwartz topologies. -/
+theorem outerTest_tendsto {ι : Type*} {l : Filter ι}
+    {f : 𝓢(E, ℂ)} {g : 𝓢(F, ℂ)} {u : ι → 𝓢(E, ℂ)} {v : ι → 𝓢(F, ℂ)}
+    (hu : Tendsto u l (𝓝 f)) (hv : Tendsto v l (𝓝 g)) :
+    Tendsto (fun i => outerTest (u i) (v i)) l (𝓝 (outerTest f g)) := by
+  apply ((schwartz_withSeminorms ℂ (E × F) ℂ).tendsto_nhds _ _).2
+  rintro ⟨k,n⟩ ε hε
+  have hf0 : Tendsto (fun i => u i - f) l (𝓝 0) := by simpa using hu.sub (tendsto_const_nhds (x := f))
+  have hg0 : Tendsto (fun i => v i - g) l (𝓝 0) := by simpa using hv.sub (tendsto_const_nhds (x := g))
+  have hsemE (a b : ℕ) := (schwartz_withSeminorms ℂ E ℂ).continuous_seminorm (a,b)
+  have hsemF (a b : ℕ) := (schwartz_withSeminorms ℂ F ℂ).continuous_seminorm (a,b)
+  have h₁ : Tendsto (fun i => outerBound (u i - f) (v i) k n) l (𝓝 0) := by
+    unfold outerBound
+    have ht (a : ℕ) : Tendsto (fun i => (n.choose a : ℝ) *
+        (SchwartzMap.seminorm ℂ k a (u i - f) * SchwartzMap.seminorm ℂ 0 (n-a) (v i) +
+          SchwartzMap.seminorm ℂ 0 a (u i-f) * SchwartzMap.seminorm ℂ k (n-a) (v i))) l
+        (𝓝 0) := by
+      have h := ((((hsemE k a).tendsto _).comp hf0).mul
+          (((hsemF 0 (n-a)).tendsto _).comp hv)).add
+        ((((hsemE 0 a).tendsto _).comp hf0).mul (((hsemF k (n-a)).tendsto _).comp hv))
+      simpa [schwartzSeminormFamily] using h.const_mul (n.choose a : ℝ)
+    simpa using (tendsto_finsetSum (Finset.range (n+1)) fun a _ => ht a)
+  have h₂ : Tendsto (fun i => outerBound f (v i-g) k n) l (𝓝 0) := by
+    unfold outerBound
+    have ht (a : ℕ) : Tendsto (fun i => (n.choose a : ℝ) *
+        (SchwartzMap.seminorm ℂ k a f * SchwartzMap.seminorm ℂ 0 (n-a) (v i-g) +
+          SchwartzMap.seminorm ℂ 0 a f * SchwartzMap.seminorm ℂ k (n-a) (v i-g))) l
+        (𝓝 0) := by
+      have h := ((((hsemF 0 (n-a)).tendsto _).comp hg0).const_mul
+          (SchwartzMap.seminorm ℂ k a f)).add
+        ((((hsemF k (n-a)).tendsto _).comp hg0).const_mul (SchwartzMap.seminorm ℂ 0 a f))
+      simpa [schwartzSeminormFamily] using h.const_mul (n.choose a : ℝ)
+    simpa using (tendsto_finsetSum (Finset.range (n+1)) fun a _ => ht a)
+  have ht : Tendsto (fun i => outerBound (u i-f) (v i) k n + outerBound f (v i-g) k n)
+      l (𝓝 0) := by simpa using h₁.add h₂
+  filter_upwards [ht.eventually (Iio_mem_nhds hε)] with i hi
+  have he : outerTest (u i) (v i) - outerTest f g =
+      outerTest (u i-f) (v i) + outerTest f (v i-g) := by
+    ext x
+    rcases x with ⟨x,y⟩
+    simp [outerTest_apply]
+    ring
+  change SchwartzMap.seminorm ℂ k n (outerTest (u i) (v i) - outerTest f g) < ε
+  rw [he]
+  exact ((map_add_le_add _ _ _).trans
+    (add_le_add (seminorm_outerTest_le _ _ _ _) (seminorm_outerTest_le _ _ _ _))).trans_lt hi
+
+theorem continuous_outerTest_left (g : 𝓢(F, ℂ)) :
+    Continuous (fun f : 𝓢(E, ℂ) => outerTest f g) := by
+  rw [continuous_iff_continuousAt]
+  intro f
+  exact outerTest_tendsto tendsto_id tendsto_const_nhds
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
@@ -241,6 +323,11 @@ theorem combineTests_apply {m n : ℕ} (f : Test m) (g : Test n)
       ContinuousLinearEquiv.sumPiEquivProdPi, Equiv.piCongrLeft, Equiv.piCongrLeft',
       LinearEquiv.sumPiEquivProdPi, Equiv.sumPiEquivProdPi]
   rw [h₁, h₂]
+
+theorem continuous_combineTests_left {m n : ℕ} (g : Test n) :
+    Continuous (fun f : Test m => combineTests f g) :=
+  (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (splitArguments m n)).continuous.comp
+    (continuous_outerTest_left g)
 
 /-- The OS I §2 involution `Θf*`: conjugate, time-reflect and reverse the
 order of the arguments. Reversal is not inferred from bosonic symmetry. -/

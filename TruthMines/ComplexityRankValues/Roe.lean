@@ -6,50 +6,85 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# Uniform Roe algebras of `ℕ^ι` with a block structure
+# Uniform Roe algebras with a block structure
 
-For an equivalence relation `s` on `ι → ℕ` let `roe s` be the closure of the operators on
-`ℓ²(ι → ℕ)` of finite propagation whose matrix coefficients vanish outside of `s`.
+Let `Γ` be a set with a notion of points at distance at most `n`, for example `ι → ℕ`. For an
+equivalence relation `s` on `Γ` let `roe s` be the closure of the operators on `ℓ²(Γ)` of finite
+propagation whose matrix coefficients vanish outside of `s`.
 -/
 
 @[expose] public section
 
 namespace TruthMines.ComplexityRankValues
 
-variable {ι : Type}
+variable {ι Γ : Type}
+
+/-- A set with a notion of points at distance at most `n`. -/
+class Coarse (Γ : Type) where
+  /-- Points at distance at most `n`. -/
+  near : ℕ → Γ → Γ → Prop
+  refl (n : ℕ) (x : Γ) : near n x x
+  symm {n : ℕ} {x y : Γ} : near n x y → near n y x
+  mono {m n : ℕ} (hmn : m ≤ n) {x y : Γ} : near m x y → near n x y
+  trans {m n : ℕ} {x y z : Γ} : near m x y → near n y z → near (m + n) x z
 
 /-- Points at distance at most `n`. -/
-def Near (n : ℕ) (x y : ι → ℕ) : Prop := ∀ i, x i ≤ y i + n ∧ y i ≤ x i + n
+def Near [Coarse Γ] (n : ℕ) (x y : Γ) : Prop := Coarse.near n x y
 
-theorem Near.refl (n : ℕ) (x : ι → ℕ) : Near n x x := fun _ => ⟨by omega, by omega⟩
+section Near
 
-theorem Near.symm {n : ℕ} {x y : ι → ℕ} (h : Near n x y) : Near n y x := fun i => (h i).symm
+variable [Coarse Γ]
 
-theorem Near.mono {m n : ℕ} (hmn : m ≤ n) {x y : ι → ℕ} (h : Near m x y) : Near n x y :=
-  fun i => by have := h i; omega
+theorem Near.refl (n : ℕ) (x : Γ) : Near n x x := Coarse.refl n x
 
-theorem Near.trans {m n : ℕ} {x y z : ι → ℕ} (h : Near m x y) (h' : Near n y z) :
-    Near (m + n) x z := fun i => by have := h i; have := h' i; omega
+theorem Near.symm {n : ℕ} {x y : Γ} (h : Near n x y) : Near n y x := Coarse.symm h
 
-/-- The number of points in a ball. -/
-def ballCard (ι : Type) [Fintype ι] (n : ℕ) : ℕ := (2 * n + 1) ^ Fintype.card ι
+theorem Near.mono {m n : ℕ} (hmn : m ≤ n) {x y : Γ} (h : Near m x y) : Near n x y :=
+  Coarse.mono hmn h
 
-theorem sparse_near [Fintype ι] (n : ℕ) : Sparse (ballCard ι n) (Near n (ι := ι)) := by
-  classical
-  have key : ∀ x : ι → ℕ, ∃ s : Finset (ι → ℕ),
-      s.card ≤ ballCard ι n ∧ ∀ y, Near n x y → y ∈ s := by
-    intro x
-    refine ⟨Fintype.piFinset fun i => Finset.Icc (x i - n) (x i + n), ?_, fun y hy => ?_⟩
-    · rw [Fintype.card_piFinset, ballCard, ← Finset.card_univ, ← Finset.prod_const]
-      refine Finset.prod_le_prod fun i _ => ?_
-      rw [Nat.card_Icc]; omega
-    · rw [Fintype.mem_piFinset]
-      exact fun i => Finset.mem_Icc.2 (by have := hy i; omega)
-  refine ⟨key, fun y => ?_⟩
-  obtain ⟨s, hs, h⟩ := key y
-  exact ⟨s, hs, fun x hx => h x hx.symm⟩
+theorem Near.trans {m n : ℕ} {x y z : Γ} (h : Near m x y) (h' : Near n y z) : Near (m + n) x z :=
+  Coarse.trans h h'
 
-variable {Γ : Type}
+end Near
+
+/-- The balls of radius `n` have uniformly bounded cardinality. -/
+class BoundedGeometry (Γ : Type) [Coarse Γ] where
+  /-- A bound for the number of points in a ball. -/
+  card : ℕ → ℕ
+  sparse (n : ℕ) : Sparse (card n) (Near n (Γ := Γ))
+
+/-- A bound for the number of points in a ball. -/
+def ballCard (Γ : Type) [Coarse Γ] [BoundedGeometry Γ] (n : ℕ) : ℕ := BoundedGeometry.card Γ n
+
+theorem sparse_near [Coarse Γ] [BoundedGeometry Γ] (n : ℕ) :
+    Sparse (ballCard Γ n) (Near n (Γ := Γ)) := BoundedGeometry.sparse n
+
+/-- The maximum metric on `ι → ℕ`. -/
+instance : Coarse (ι → ℕ) where
+  near n x y := ∀ i, x i ≤ y i + n ∧ y i ≤ x i + n
+  refl n x := fun _ => ⟨by omega, by omega⟩
+  symm h := fun i => (h i).symm
+  mono hmn _ _ h := fun i => by have := h i; omega
+  trans h h' := fun i => by have := h i; have := h' i; omega
+
+theorem near_iff {n : ℕ} {x y : ι → ℕ} : Near n x y ↔ ∀ i, x i ≤ y i + n ∧ y i ≤ x i + n := Iff.rfl
+
+instance [Fintype ι] : BoundedGeometry (ι → ℕ) where
+  card n := (2 * n + 1) ^ Fintype.card ι
+  sparse n := by
+    classical
+    have key : ∀ x : ι → ℕ, ∃ s : Finset (ι → ℕ),
+        s.card ≤ (2 * n + 1) ^ Fintype.card ι ∧ ∀ y, Near n x y → y ∈ s := by
+      intro x
+      refine ⟨Fintype.piFinset fun i => Finset.Icc (x i - n) (x i + n), ?_, fun y hy => ?_⟩
+      · rw [Fintype.card_piFinset, ← Finset.card_univ, ← Finset.prod_const]
+        refine Finset.prod_le_prod fun i _ => ?_
+        rw [Nat.card_Icc]; omega
+      · rw [Fintype.mem_piFinset]
+        exact fun i => Finset.mem_Icc.2 (by have := near_iff.1 hy i; omega)
+    refine ⟨key, fun y => ?_⟩
+    obtain ⟨s, hs, h⟩ := key y
+    exact ⟨s, hs, fun x hx => h x hx.symm⟩
 
 theorem coef_add (a b : Op Γ) (x y : Γ) : coef (a + b) x y = coef a x y + coef b x y := rfl
 
@@ -108,12 +143,14 @@ theorem coef_mul_diag {d : Op Γ} {f : Γ → ℂ} (hd : ∀ x y, coef d x y = i
     rw [hd, ite_eq_right hz, mul_zero]
   simpa [hd] using this
 
+variable [Coarse Γ]
+
 /-- The matrix coefficients of `a` vanish outside of `s` and `a` has propagation at most `n`. -/
-def Prop' (s : Setoid (ι → ℕ)) (n : ℕ) (a : Op (ι → ℕ)) : Prop :=
+def Prop' (s : Setoid Γ) (n : ℕ) (a : Op Γ) : Prop :=
   ∀ x y, coef a x y ≠ 0 → s x y ∧ Near n x y
 
 /-- The operators of finite propagation supported on `s`. -/
-def roeAlg (s : Setoid (ι → ℕ)) : StarSubalgebra ℂ (Op (ι → ℕ)) where
+def roeAlg (s : Setoid Γ) : StarSubalgebra ℂ (Op Γ) where
   carrier := {a | ∃ n, Prop' s n a}
   mul_mem' := by
     rintro a b ⟨m, ha⟩ ⟨n, hb⟩
@@ -141,27 +178,27 @@ def roeAlg (s : Setoid (ι → ℕ)) : StarSubalgebra ℂ (Op (ι → ℕ)) wher
     have := ha y x fun h0 => h (by rw [h0, map_zero])
     exact ⟨s.symm this.1, this.2.symm⟩
 
-/-- The closure of `roeAlg s`; for the full relation this is the uniform Roe algebra of `ℕ^ι`. -/
-noncomputable def roe (s : Setoid (ι → ℕ)) : StarSubalgebra ℂ (Op (ι → ℕ)) :=
+/-- The closure of `roeAlg s`; for the full relation this is the uniform Roe algebra of `Γ`. -/
+noncomputable def roe (s : Setoid Γ) : StarSubalgebra ℂ (Op Γ) :=
   (roeAlg s).topologicalClosure
 
-instance (s : Setoid (ι → ℕ)) : IsClosed (roe s : Set (Op (ι → ℕ))) :=
+instance (s : Setoid Γ) : IsClosed (roe s : Set (Op Γ)) :=
   (roeAlg s).isClosed_topologicalClosure
 
-theorem roeAlg_le (s : Setoid (ι → ℕ)) : roeAlg s ≤ roe s := (roeAlg s).le_topologicalClosure
+theorem roeAlg_le (s : Setoid Γ) : roeAlg s ≤ roe s := (roeAlg s).le_topologicalClosure
 
-theorem roe_mono {s t : Setoid (ι → ℕ)} (h : s ≤ t) : roe s ≤ roe t :=
+theorem roe_mono {s t : Setoid Γ} (h : s ≤ t) : roe s ≤ roe t :=
   StarSubalgebra.topologicalClosure_mono fun _ ⟨n, ha⟩ =>
     ⟨n, fun x y hxy => ⟨h (ha x y hxy).1, (ha x y hxy).2⟩⟩
 
-theorem exists_approx {s : Setoid (ι → ℕ)} {a : Op (ι → ℕ)} (ha : a ∈ roe s) {δ : ℝ} (hδ : 0 < δ) :
+theorem exists_approx {s : Setoid Γ} {a : Op Γ} (ha : a ∈ roe s) {δ : ℝ} (hδ : 0 < δ) :
     ∃ b ∈ roeAlg s, ‖a - b‖ < δ := by
-  have : a ∈ closure (roeAlg s : Set (Op (ι → ℕ))) := by
+  have : a ∈ closure (roeAlg s : Set (Op Γ)) := by
     rwa [← StarSubalgebra.topologicalClosure_coe]
   obtain ⟨b, hb, h⟩ := Metric.mem_closure_iff.1 this δ hδ
   exact ⟨b, hb, by rwa [dist_eq_norm] at h⟩
 
-theorem coef_eq_zero_of_mem {s : Setoid (ι → ℕ)} {a : Op (ι → ℕ)} (ha : a ∈ roe s) {x y : ι → ℕ}
+theorem coef_eq_zero_of_mem {s : Setoid Γ} {a : Op Γ} (ha : a ∈ roe s) {x y : Γ}
     (h : ¬ s x y) : coef a x y = 0 := by
   by_contra h0
   obtain ⟨b, ⟨n, hb⟩, hab⟩ := exists_approx ha (norm_pos_iff.2 h0)
@@ -173,8 +210,8 @@ theorem coef_eq_zero_of_mem {s : Setoid (ι → ℕ)} {a : Op (ι → ℕ)} (ha 
   linarith
 
 open Classical in
-theorem diag_mem {d : Op (ι → ℕ)} {f : (ι → ℕ) → ℂ}
-    (hd : ∀ x y, coef d x y = if x = y then f x else 0) (s : Setoid (ι → ℕ)) : d ∈ roeAlg s := by
+theorem diag_mem {d : Op Γ} {f : Γ → ℂ}
+    (hd : ∀ x y, coef d x y = if x = y then f x else 0) (s : Setoid Γ) : d ∈ roeAlg s := by
   refine ⟨0, fun x y h => ?_⟩
   by_cases hxy : x = y
   · subst hxy; exact ⟨s.refl x, Near.refl 0 x⟩

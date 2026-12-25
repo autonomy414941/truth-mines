@@ -42,6 +42,37 @@ $$
 \sigma = \frac{(X_2-X_1)^2+(Y_2-Y_1)^2}{X_1 X_2}.
 $$
 
+**Native Core entries.**
+[WeylErnstReduction.lean](WeylErnstReduction.lean) (namespace
+`TruthMines.Core.Geometry.Lorentzian.Ernst.WeylNative`) connects Core's
+native intrinsic circular Ricci reduction (`CircularRicci.lean`) directly
+to the scalar Ernst equations and Mazur divergence identity with no
+`TruthMines.BlackHoleUniqueness` dependency:
+
+- `weylOrbitBlock`, `weylGramBlock`, `weylMetricMatrix`,
+  `weylMetricMatrix_lorentzian_signature` (a ZAMO signature `(−, +, +, +)`
+  witness valid even inside ergoregions where `g_{tt} ≥ 0`), and
+  `weyl_regularBlocks` (populating `CircularNative.RegularBlocks`).
+- `ricCyclic_weyl_00_eq_normResidual` and
+  `ricCyclic_weyl_01_eq_frameDragging`, equating the intrinsic cyclic Ricci
+  components to `Ernst.normResidual` and the Weyl frame-dragging operator.
+- `IsWeylTwistOn`, `twistResidual_eq_zero_of_isWeylTwist`, `weylTwistForm`,
+  and `exists_weylTwist_of_frameDragging_zero` (constructing a smooth
+  orbit-space twist potential on convex domains from vanishing cyclic Ricci
+  `01` via the Poincaré lemma).
+- `NativeWeylVacuumChartOn` (with `.regularBlocks`, `.cyclic_isKilling`,
+  `.ricCyclic_eq_zero`, `.normResidual_eq_zero`, `.twistResidual_eq_zero`,
+  `.current_conservation`, and `.of_convex_vacuum`) and
+  `native_weyl_mazur_comparison`, returning the exact weighted divergence
+  identity, its nonnegative Frobenius norm-squared sign, and the explicit
+  relative trace `σ = ((X₂ − X₁)² + (Y₂ − Y₁)²) / (X₁ X₂)`.
+
+On a convex orbit domain `of_convex_vacuum` constructs the twist potential
+internally; otherwise a smooth orbit-space twist satisfying `IsWeylTwistOn`
+is an input. Neither global spacetime circularity, production of a global
+Killing action, nor derivation of rod-endpoint estimates from global
+spacetime regularity is claimed here.
+
 **Downstream entry.**
 `TruthMines.BlackHoleUniqueness.WeylMazur.vacuum_axial_weyl_mazur`
 in [IntrinsicWeylMazur.lean](../../../../BlackHoleUniqueness/IntrinsicWeylMazur.lean)

@@ -56,14 +56,12 @@ def lowerGL (x : Fv) : G₂ :=
 private theorem lowerGL_mul_levelDiagonal (m : ℕ) (x : Fv) :
     lowerGL v x * (levelDiagonal v m).val =
       (levelDiagonal v m).val * lowerGL v (x/(scaleUnit v m : Fv)) := by
-  apply Units.ext
-  change Matrix.transvection (1 : Fin 2) 0 x * (levelDiagonal v m).val.val =
-    (levelDiagonal v m).val.val * Matrix.transvection 1 0 (x/(scaleUnit v m:Fv))
-  rw [levelDiagonal_val]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_diagonal,Matrix.diagonal_mul,Matrix.transvection]
-  field_simp [Units.ne_zero]
+  let a : Fin 2 → Fvˣ := fun i => if i = 0 then 1 else scaleUnit v m
+  change lowerGL v x * (diagonalInBorel a).val = (diagonalInBorel a).val * _
+  rw [diagonalInBorel_val, ← inv_mul_eq_iff_eq_mul, ← mul_assoc]
+  unfold lowerGL
+  rw [diagonal_inv_conj_transvection]
+  simp [a, div_eq_mul_inv, mul_comm]
 
 private theorem bottomLeft_mul_levelDiagonal (m : ℕ) (g : G₂) :
     (g*(levelDiagonal v m).val).val 1 0 = g.val 1 0 := by

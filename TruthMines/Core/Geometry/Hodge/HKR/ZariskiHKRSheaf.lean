@@ -125,11 +125,11 @@ theorem extensionAt_split {U V : Cᵒᵖ} (e : U ⟶ V)
 
 open TruthMines.Core.Geometry.Hodge.Hochschild
 
-private abbrev powerObj (n : ℕ) (U : Cᵒᵖ) : ModuleCat.{w} (R.obj U) :=
+abbrev powerObj (n : ℕ) (U : Cᵒᵖ) : ModuleCat.{w} (R.obj U) :=
   ModuleCat.of (R.obj U) (Fin n → R.obj U)
 
 set_option backward.isDefEq.respectTransparency false in
-private def powerRes (n : ℕ) {U V : Cᵒᵖ} (e : U ⟶ V) :
+def powerRes (n : ℕ) {U V : Cᵒᵖ} (e : U ⟶ V) :
     powerObj (R := R) n U ⟶ (restrictionFunctor e).obj (powerObj (R := R) n V) :=
   ModuleCat.ofHom (X := powerObj n U) (Y := (restrictionFunctor e).obj (powerObj n V)) {
     toFun := fun a j => R.map e (a j)
@@ -143,7 +143,8 @@ private def powerRes (n : ℕ) {U V : Cᵒᵖ} (e : U ⟶ V) :
       exact (R.map e).hom.map_mul _ _ }
 
 set_option backward.isDefEq.respectTransparency false in
-private def powerModules (n : ℕ) : PresheafOfModulesOfCommRing.{w} R := by
+/-- The finite free module diagram with componentwise ring restriction. -/
+def powerModules (n : ℕ) : PresheafOfModulesOfCommRing.{w} R := by
   refine PresheafOfModulesOfCommRing.mk (powerObj n) (powerRes n) ?_ ?_
   · intro U
     apply ModuleCat.hom_ext
@@ -161,7 +162,7 @@ private def powerModules (n : ℕ) : PresheafOfModulesOfCommRing.{w} R := by
     simp only [R.map_comp, CommRingCat.comp_apply]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem powerModules_comparison_iso (n : ℕ) {U V : Cᵒᵖ} (e : U ⟶ V) :
+theorem powerModules_comparison_iso (n : ℕ) {U V : Cᵒᵖ} (e : U ⟶ V) :
     IsIso (comparison (powerModules (R := R) n) e) := by
   let A := R.obj U
   let B := R.obj V
@@ -186,7 +187,8 @@ namespace TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR
 universe uc vc wc w
 variable {C : Type uc} [Category.{vc} C]
 
-private def pointwisePower (Q : Cᵒᵖ ⥤ Type wc) (ι : Type) : Cᵒᵖ ⥤ Type wc where
+/-- An objectwise power of a presheaf of types. -/
+def pointwisePower (Q : Cᵒᵖ ⥤ Type wc) (ι : Type) : Cᵒᵖ ⥤ Type wc where
   obj U := ι → Q.obj U
   map f := ↾fun a j => Q.map f (a j)
   map_id U := by
@@ -198,7 +200,7 @@ private def pointwisePower (Q : Cᵒᵖ ⥤ Type wc) (ι : Type) : Cᵒᵖ ⥤ T
     change Q.map (f ≫ g) (a j) = Q.map g (Q.map f (a j))
     simp only [Q.map_comp, ConcreteCategory.comp_apply]
 
-private theorem isSheafFor_pointwisePower {Q : Cᵒᵖ ⥤ Type wc} {X : C} {R : Presieve X}
+theorem isSheafFor_pointwisePower {Q : Cᵒᵖ ⥤ Type wc} {X : C} {R : Presieve X}
     (hq : R.IsSheafFor Q) (ι : Type) : R.IsSheafFor (pointwisePower Q ι) := by
   classical
   intro x hx
@@ -215,7 +217,7 @@ private theorem isSheafFor_pointwisePower {Q : Cᵒᵖ ⥤ Type wc} {X : C} {R :
     funext j
     exact huniq j (t j) (fun {_} e he => congrFun (ht e he) j)
 
-private theorem isSheafFor_ofOverRetract {P Q : Cᵒᵖ ⥤ Type wc} {X : C} {S : Sieve X}
+theorem isSheafFor_ofOverRetract {P Q : Cᵒᵖ ⥤ Type wc} {X : C} {S : Sieve X}
     (hQ : (S : Presieve X).IsSheafFor Q)
     (i : ∀ ⦃V : C⦄, (V ⟶ X) → (P.obj (op V) → Q.obj (op V)))
     (r : ∀ ⦃V : C⦄, (V ⟶ X) → (Q.obj (op V) → P.obj (op V)))
@@ -247,6 +249,19 @@ private theorem isSheafFor_ofOverRetract {P Q : Cᵒᵖ ⥤ Type wc} {X : C} {S 
     rw [← hs (𝟙 X) t, huniq _ h]
 
 set_option backward.isDefEq.respectTransparency false in
+/-- A finite projective chart module is a retract of a finite free chart module. -/
+theorem exists_chartPowerRetract {C : Type w} [Category.{w} C] {R : Cᵒᵖ ⥤ CommRingCat.{w}}
+    (M : PresheafOfModulesOfCommRing.{w} R) (U : Cᵒᵖ)
+    [Module.Finite (R.obj U) (M.obj U)] [Module.Projective (R.obj U) (M.obj U)] :
+    ∃ n, ∃ a : M.obj U ⟶ (powerModules (R := R) n).obj U,
+      ∃ b : (powerModules (R := R) n).obj U ⟶ M.obj U, a ≫ b = 𝟙 _ := by
+  obtain ⟨n, p, i, _, _, hi⟩ := Module.Finite.exists_comp_eq_id_of_projective (R.obj U) (M.obj U)
+  let N : PresheafOfModulesOfCommRing.{w} R := powerModules n
+  let a : M.obj U ⟶ N.obj U := ModuleCat.ofHom (R := R.obj U) (X := M.obj U) (Y := N.obj U) i
+  let b : N.obj U ⟶ M.obj U := ModuleCat.ofHom (R := R.obj U) (X := N.obj U) (Y := M.obj U) p
+  exact ⟨n, a, b, ModuleCat.hom_ext (LinearMap.ext (fun x => LinearMap.congr_fun hi x))⟩
+
+set_option backward.isDefEq.respectTransparency false in
 /-- A module presheaf with finite projective fibers and scalar-extension restriction maps is a sheaf. -/
 theorem module_isSheaf_of_projective {C : Type w} [Category.{w} C] (J : GrothendieckTopology C)
     {R : Cᵒᵖ ⥤ CommRingCat.{w}} (hR : Presheaf.IsSheaf J R)
@@ -261,21 +276,8 @@ theorem module_isSheaf_of_projective {C : Type w} [Category.{w} C] (J : Grothend
   intro X S hS
   let := hFinite (Opposite.op X)
   let := hProjective (Opposite.op X)
-  obtain ⟨n, p, hp⟩ := Module.Finite.exists_fin' (R.obj (Opposite.op X)) (M.obj (Opposite.op X))
-  obtain ⟨i, hi⟩ := Module.projective_lifting_property p LinearMap.id hp
+  obtain ⟨n, a, b, hab⟩ := exists_chartPowerRetract M (op X)
   let N : PresheafOfModulesOfCommRing.{w} R := powerModules n
-  let a : M.obj (Opposite.op X) ⟶ N.obj (Opposite.op X) :=
-    ModuleCat.ofHom (R := R.obj (Opposite.op X))
-      (X := M.obj (Opposite.op X)) (Y := N.obj (Opposite.op X)) i
-  let b : N.obj (Opposite.op X) ⟶ M.obj (Opposite.op X) :=
-    ModuleCat.ofHom (R := R.obj (Opposite.op X))
-      (X := N.obj (Opposite.op X)) (Y := M.obj (Opposite.op X)) p
-  have hab : a ≫ b = 𝟙 _ := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    change p (i x) = x
-    exact LinearMap.congr_fun hi x
   let _ (U V : Cᵒᵖ) (e : U ⟶ V) : IsIso (comparison M e) := hBC e
   let _ (U V : Cᵒᵖ) (e : U ⟶ V) : IsIso (comparison N e) := powerModules_comparison_iso n e
   have hR' : Presheaf.IsSheaf J (R ⋙ forget CommRingCat) :=

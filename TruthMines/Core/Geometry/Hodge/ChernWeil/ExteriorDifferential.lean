@@ -121,10 +121,19 @@ public theorem smoothExteriorDifferential_sq (x : SmoothExteriorRing E M) :
     simp only [map_add, hu, hv, add_zero]
 
 omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
-private theorem of_smul_form {k : ℕ} (r : ℝ) (a : SmoothForm E M k) :
+public theorem smoothExterior_of_smul {k : ℕ} (r : ℝ) (a : SmoothForm E M k) :
     DirectSum.of (SmoothForm E M) k (r • a) =
       r • DirectSum.of (SmoothForm E M) k a :=
   (DirectSum.lof ℝ ℕ (SmoothForm E M) k).map_smul r a
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- Graded commutativity in the exterior ring. -/
+public theorem homogeneousExterior_swap {k l : ℕ} (a : SmoothForm E M k) (b : SmoothForm E M l) :
+    DirectSum.of (SmoothForm E M) l b * DirectSum.of (SmoothForm E M) k a =
+      ((-1 : ℝ) ^ (k*l)) •
+        (DirectSum.of (SmoothForm E M) k a * DirectSum.of (SmoothForm E M) l b) := by
+  rw [smoothExterior_of_mul, smoothExterior_of_mul,
+    ← of_cast_smoothForm (Nat.add_comm l k) (b.wedge a), a.wedge_swap b, smoothExterior_of_smul]
 
 omit [IsManifold 𝓘(ℝ, E) ∞ M] in
 public theorem smoothExteriorParity_involutive (a : SmoothExteriorRing E M) :
@@ -165,7 +174,7 @@ public def smoothExteriorDifferentialLinear : SmoothExteriorRing E M →ₗ[ℝ]
     · intro k x
       have h : (r • x).exteriorDerivative = r • x.exteriorDerivative :=
         (SmoothForm.exteriorDerivativeLinear (E := E) (M := M) k).map_smul r x
-      simp only [← of_smul_form, smoothExteriorDifferential_of, h]
+      simp only [← smoothExterior_of_smul, smoothExteriorDifferential_of, h]
     · intro x y hx hy
       simp only [smul_add, map_add, hx, hy]
 

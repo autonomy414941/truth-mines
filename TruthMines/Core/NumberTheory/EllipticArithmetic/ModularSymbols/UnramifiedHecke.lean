@@ -485,10 +485,40 @@ theorem weightTwoHeckePrime_sq (N p : ℕ) [Fact p.Prime]
     weightTwoHeckePrimeSquare N p hcop (cuspQ N x) + (p : ℤ) • cuspQ N x
   rw [weightTwoHeckePrimeSquare_mk, cuspQ_primeSquareTrace N p hcop, sub_add_cancel]
 
+/-- The standard prime representatives as rational matrices. -/
+@[no_expose] def primeHeckeMatrix (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) : Gq :=
+  ratGL (heckeAt p i) (heckeAt_det_ne_zero p i)
+
+theorem primeHeckeMatrix_none (p : ℕ) [Fact p.Prime] :
+    primeHeckeMatrix p none = ratGL (heckeD p) (by rw [heckeD_det]; exact prime_cast_ne_zero p) := by
+  unfold primeHeckeMatrix heckeAt
+  rfl
+
+theorem primeHeckeMatrix_some (p : ℕ) [Fact p.Prime] (b : ZMod p) :
+    primeHeckeMatrix p (some b) = ratGL (heckeU p b.val) (by rw [heckeU_det]; exact prime_cast_ne_zero p) := by
+  unfold primeHeckeMatrix heckeAt
+  rfl
+
+/-- `primeTrace` is the sum of the rational degree-zero actions of `primeHeckeMatrix`. -/
+theorem primeTrace_eq_sum_rationalDegreeZeroRep (p : ℕ) [Fact p.Prime] :
+    primeTrace p = ∑ i : Option (ZMod p), rationalDegreeZeroRep (primeHeckeMatrix p i) := by
+  unfold primeTrace primeHeckeMatrix primeMatAct matrixAct
+  rfl
+
 /-- The cusp action of the standard prime Hecke representatives: the matrix
 diag(p,1) at none, and with rows (1,b),(0,p) at some b. -/
 @[no_expose] def primeHeckeCusp (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) (x : ManinCusps) :
-    ManinCusps := rationalCuspTranslate (ratGL (heckeAt p i) (heckeAt_det_ne_zero p i)) x
+    ManinCusps := rationalCuspTranslate (primeHeckeMatrix p i) x
+
+/-- The upper divisor action uses the same cusp representative as the
+upper summand of the prime Hecke action. -/
+theorem upperAct_edge (p : ℕ) [Fact p.Prime] (u : ZMod p) (x y : ManinCusps) :
+    upperAct p u (cuspDivisorFromInfty y - cuspDivisorFromInfty x) =
+      cuspDivisorFromInfty (primeHeckeCusp p (some u) y) -
+        cuspDivisorFromInfty (primeHeckeCusp p (some u) x) := by
+  unfold upperAct matrixAct
+  rw [rationalDegreeZeroRep_edge]
+  rfl
 
 /-- The cusp action of the standard determinant-p² representatives. The labels
 are diag(p²,1), the p middle matrices with diagonals (p,p), and the p² upper
@@ -514,7 +544,7 @@ theorem weightTwoHeckePrime_edge (N p : ℕ) [Fact p.Prime]
   simp only [primeTrace, LinearMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  change cuspQ N (rationalDegreeZeroRep (ratGL (heckeAt p i) (heckeAt_det_ne_zero p i))
+  change cuspQ N (rationalDegreeZeroRep (primeHeckeMatrix p i)
       (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
   rw [rationalDegreeZeroRep_edge]
   rfl
@@ -557,10 +587,10 @@ theorem primeHeckeCusp_val (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) (x : M
       OnePoint.map (fun z : ℝ => match i with | none => p * z | some b => (z + b.val) / p) x.val := by
   cases i with
   | none =>
-    simpa [primeHeckeCusp, heckeAt, heckeD] using
+    simpa [primeHeckeCusp, primeHeckeMatrix, heckeAt, heckeD] using
       upperCusp_val p 0 1 one_ne_zero (heckeAt_det_ne_zero p none) x
   | some b =>
-    simpa [primeHeckeCusp, heckeAt, heckeU] using
+    simpa [primeHeckeCusp, primeHeckeMatrix, heckeAt, heckeU] using
       upperCusp_val 1 b.val p (prime_cast_ne_zero p) (heckeAt_det_ne_zero p (some b)) x
 
 /-- The three determinant-p² families act by the indicated affine maps,

@@ -13,7 +13,7 @@ Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants f
    Because `ℤ[ζ_3]ˣ` has unit rank `0`, level-1 pullback `ℤ_{3^t} × ℤ_3 → ℤ_3 × ℤ_3` carries no
    non-torsion circular units. Ascending to the level-2 quotient `ℤ_{3^t} × ℤ_3 → ℤ_9 × ℤ_3`
    (`s = 2`) and applying `3^{t - 3}`-Frobenius linearization in `ℤ[ℤ_9]`
-   (`TruthMines.Core.addMonoidAlgebra_frobenius_pow_iter`) to the circular unit
+   (`TruthMines.Core.GroupTheory.addMonoidAlgebra_frobenius_pow_iter`) to the circular unit
    `G₉ = 1 + X^3 - X^4 + X^5 - X^6 + X^7 - X^8 ∈ ℤ[ℤ_9]` — which satisfies `π_{9 → 3}(G₉) = 1`
    identically and `∏_{u ∈ (ℤ/9ℤ)ˣ} σ_u(G₉) = 1` in `ℤ[ℤ_9]` — eliminates all level-1 obstruction
    terms and constructs `v_{t, k} : ZMod (3 ^ t) × ZMod 3 → ℤ` for all `t ≥ 3` and `k : ℤ` with
@@ -573,36 +573,14 @@ private theorem prod_evalRingHom_baseUnit9_eq_one {K : Type*} [Field K]
     ring
   rw [hlist, hev]
 
-private noncomputable def cycGroupRingEquivAddMonoidAlgebra (N : ℕ) [NeZero N] :
-    CycGroupRing N ≃+* AddMonoidAlgebra ℤ (ZMod N) :=
-  have hcoeff : ∀ (f : ZMod N → ℤ) (z : ZMod N),
-      (∑ y : ZMod N, AddMonoidAlgebra.single y (f y)).coeff z = f z := fun f z => by
-    simp only [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
-      AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
-      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  { toFun := fun a => ∑ z : ZMod N, AddMonoidAlgebra.single z (a.fn z)
-    invFun := fun x => ⟨x.coeff⟩
-    left_inv := fun a => by ext z; exact hcoeff a.fn z
-    right_inv := fun x => by ext z; exact hcoeff x.coeff z
-    map_mul' := fun a b => by
-      ext z
-      change (∑ y : ZMod N, AddMonoidAlgebra.single y ((a * b).fn y)).coeff z =
-        ((∑ y : ZMod N, AddMonoidAlgebra.single y (a.fn y)) *
-         (∑ y : ZMod N, AddMonoidAlgebra.single y (b.fn y))).coeff z
-      rw [hcoeff (a * b).fn z, TruthMines.Core.addMonoidAlgebra_coeff_mul_fintype]
-      simp_rw [hcoeff]
-      rfl
-    map_add' := fun a b => by
-      simp [CycGroupRing.add_fn, AddMonoidAlgebra.single_add, Finset.sum_add_distrib] }
-
 private theorem frobenius_pow_iter_zmod9 (d₀ : CycGroupRing 9) (r : ℕ) :
     ∃ dr : CycGroupRing 9,
       (1 + ((3 : ℤ) : CycGroupRing 9) * d₀) ^ (3 ^ r) =
         1 + (((3 : ℤ) ^ (r + 1) : ℤ) : CycGroupRing 9) * dr ∧
       ∀ z : ZMod 9, (dr.fn z : ZMod 3) = (d₀.fn z : ZMod 3) := by
-  let e := cycGroupRingEquivAddMonoidAlgebra 9
+  let e := CycGroupRing.toAddMonoidAlgebra (p := 9)
   obtain ⟨drA, hpowA, hmodA⟩ :=
-    TruthMines.Core.addMonoidAlgebra_frobenius_pow_iter Nat.prime_three le_rfl r (e d₀)
+    TruthMines.Core.GroupTheory.addMonoidAlgebra_frobenius_pow_iter Nat.prime_three le_rfl r (e d₀)
   refine ⟨e.symm drA, ?_, fun z => ?_⟩
   · apply e.injective
     have he3 : e ((3 : ℤ) : CycGroupRing 9) = ((3 : ℕ) : AddMonoidAlgebra ℤ (ZMod 9)) := by

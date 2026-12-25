@@ -31,22 +31,6 @@ local notation "Ω" => SmoothExteriorRing E M
 local notation "σ" => smoothExteriorParity (E := E) (M := M)
 local notation "ins" => DirectSum.of (SmoothForm E M)
 
-omit [FiniteDimensional ℝ E] in
-private theorem ins_cast {k l : ℕ} (h : k = l) (a : SmoothForm E M k) :
-    ins l (cast (congrArg (SmoothForm E M) h) a) = ins k a := by
-  cases h
-  rfl
-
-omit [FiniteDimensional ℝ E] in
-private theorem ins_smul {k : ℕ} (c : ℝ) (a : SmoothForm E M k) :
-    ins k (c • a) = c • ins k a :=
-  (DirectSum.lof ℝ ℕ (SmoothForm E M) k).map_smul c a
-
-private theorem homogeneousExterior_swap {k l : ℕ} (a : SmoothForm E M k) (b : SmoothForm E M l) :
-    ins l b * ins k a = ((-1 : ℝ) ^ (k*l)) • (ins k a * ins l b) := by
-  rw [smoothExterior_of_mul, smoothExterior_of_mul, ← ins_cast (Nat.add_comm l k) (b.wedge a),
-    a.wedge_swap b, ins_smul]
-
 private theorem cancelTwo {a b : Ω} (h : a + a = b + b) : a = b := by
   have hs : (2 : ℝ) • a = (2 : ℝ) • b := by simpa only [two_smul] using h
   have hinv := congrArg (fun x : Ω => (2 : ℝ)⁻¹ • x) hs
@@ -109,7 +93,7 @@ private theorem parityOdd_twistedCommutes (a b : Ω) (ha : σ a = -a) : a * b = 
             rw [smoothExteriorParity_of, smoothExterior_of_mul]
             have hw : (((-1 : ℝ) ^ l) • v).wedge u = ((-1 : ℝ) ^ l) • (v.wedge u) :=
               (SmoothForm.wedgeFixedRight u).map_smul _ v
-            rw [hw, ins_smul, ← smoothExterior_of_mul, homogeneousExterior_swap u v,
+            rw [hw, smoothExterior_of_smul, ← smoothExterior_of_mul, homogeneousExterior_swap u v,
               hkl, smul_smul, ← pow_add]
             have he : Even (l + l) := ⟨l, rfl⟩
             rw [he.neg_one_pow, one_smul]
@@ -305,13 +289,28 @@ private theorem exteriorMatrixDiff_parity (X : Sq Ω) :
       (smoothExteriorDifferential_parity (X i j))
 
 omit [DecidableEq ι] in
-private theorem exteriorCurvature (A : Sq (SmoothForm E M 1)) :
+theorem exteriorCurvature (A : Sq (SmoothForm E M 1)) :
     ofHomogeneous (smoothMatrixCurvature A) =
       (δ).toAddMonoidHom.mapMatrix (ofHomogeneous A) + ofHomogeneous A * ofHomogeneous A := by
   unfold smoothMatrixCurvature
   rw [ofHomogeneous_add, ofHomogeneous_wedge]
   exact congrArg (· + ofHomogeneous A * ofHomogeneous A)
     (map_smoothExteriorDifferentialLinear_ofHomogeneous A).symm
+
+/-- The connection on a smooth projector obtained by adding a supported
+one-form to the ambient Grassmann connection preserves the projector. -/
+theorem smoothProjector_parallel (P : Sq (SmoothForm E M 0)) (D : Sq (SmoothForm E M 1))
+    (hP : wedge P P = P) (hL : wedge P D = D) (hR : wedge D P = D) :
+    let Q := ofHomogeneous P
+    let G := ofHomogeneous (ambientGrassmannConnection P + D)
+    ofHomogeneous (exteriorDerivative P) = Q * G - G * Q := by
+  dsimp only [ambientGrassmannConnection]
+  rw [ofHomogeneous_add, ofHomogeneous_sub, ofHomogeneous_wedge, ofHomogeneous_wedge]
+  apply ambientConnection_parallel_path _ _ _ (ofHomogeneous_projector hP)
+  · rw [add_comm]
+    exact ofHomogeneous_derivative_projector hP
+  · exact (ofHomogeneous_wedge P D).symm.trans (congrArg ofHomogeneous hL)
+  · exact (ofHomogeneous_wedge D P).symm.trans (congrArg ofHomogeneous hR)
 
 /-- The curvature of a supported perturbation commutes with the original
 smooth projector. In every degree its projected trace represents the
@@ -329,7 +328,6 @@ theorem geometricProjectedConnectionComparison
   dsimp only
   let Q := ofHomogeneous P
   let S := ofHomogeneous (exteriorDerivative P)
-  let T := ofHomogeneous D
   let G₀ := ofHomogeneous (ambientGrassmannConnection P)
   let G₁ := ofHomogeneous (ambientGrassmannConnection P + D)
   let d : (Sq Ω) →+ (Sq Ω) := (δ).toAddMonoidHom.mapMatrix
@@ -342,18 +340,15 @@ theorem geometricProjectedConnectionComparison
   have hG₀ : G₀ = Q * S - S * Q := by
     dsimp only [G₀, ambientGrassmannConnection, Q, S]
     rw [ofHomogeneous_sub, ofHomogeneous_wedge, ofHomogeneous_wedge]
-  have hG₁ : G₁ = G₀ + T := ofHomogeneous_add _ _
   have hQ : s Q = Q := parity_zeroFormMatrix P
   have h₀ : s G₀ = -G₀ := parity_oneFormMatrix _
   have h₁ : s G₁ = -G₁ := parity_oneFormMatrix _
-  have hDTL : Q * T = T := (ofHomogeneous_wedge P D).symm.trans (congrArg ofHomogeneous hL)
-  have hDTR : T * Q = T := (ofHomogeneous_wedge D P).symm.trans (congrArg ofHomogeneous hR)
   have hp₀ : d Q = Q * G₀ - G₀ * Q := by
     rw [hd, hG₀]
     exact ambientGrassmann_parallel Q S hp hs
   have hp₁ : d Q = Q * G₁ - G₁ * Q := by
-    rw [hd, hG₁, hG₀]
-    exact ambientConnection_parallel_path Q S T hp hs hDTL hDTR
+    rw [hd]
+    exact smoothProjector_parallel P D hP hL hR
   have hF₀ : d G₀ + G₀ * G₀ = S * S := by
     rw [hG₀, ← pow_two, ← hd]
     exact ambientGrassmann_curvature s d exteriorMatrixDiff_mul exteriorMatrixDiff_sq

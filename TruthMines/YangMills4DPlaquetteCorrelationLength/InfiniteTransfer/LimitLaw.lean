@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonExpectationReal
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.Geometry
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
@@ -35,15 +36,8 @@ theorem integral_periodic_complex {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] (β 
 /-- Reflection as an invariance of normalized real expectation, before taking a weak limit. -/
 theorem wilsonExpectation_siteReflect {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] (β : ℝ)
     (f : GaugeConfig N L → ℝ) :
-    wilsonExpectation N L β (fun U => f (siteReflectConfig U)) = wilsonExpectation N L β f := by
-  unfold wilsonExpectation
-  rw [← (measurePreserving_siteReflectConfig N L).integral_comp' (fun U => f U * boltzmannWeight β U)]
-  have hpt (U : GaugeConfig N L) : f (siteReflectConfig U) * boltzmannWeight β U =
-      f (siteReflectMeasurableEquiv N L U) * boltzmannWeight β (siteReflectMeasurableEquiv N L U) := by
-    change f (siteReflectConfig U) * boltzmannWeight β U =
-      f (siteReflectConfig U) * boltzmannWeight β (siteReflectConfig U)
-    rw [boltzmannWeight, boltzmannWeight, wilsonAction_siteReflectConfig]
-  simp_rw [hpt]
+    wilsonExpectation N L β (fun U => f (siteReflectConfig U)) = wilsonExpectation N L β f :=
+  wilsonExpectation_comp_siteReflect β f
 
 /-- Time symmetries of every finite-periodic Wilson expectation survive in each weak limit. -/
 theorem limit_preserves_of_periodic_invariance {β : ℝ}

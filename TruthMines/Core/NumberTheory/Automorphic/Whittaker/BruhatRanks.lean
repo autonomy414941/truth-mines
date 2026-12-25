@@ -161,16 +161,19 @@ abbrev Prefix (n j : ℕ) := {b : Fin n // b.val < j}
 def southwest (A : Matrix (Fin n) (Fin n) F) (i j : ℕ) : Matrix (Tail n i) (Prefix n j) F :=
   A.submatrix Subtype.val Subtype.val
 
-private theorem southwest_mul_upper_left (b g : Matrix (Fin n) (Fin n) F)
-    (hb : ∀ a k : Fin n, k < a → b a k = 0) (i j : ℕ) :
-    southwest (b*g) i j =
-      (b.submatrix (Subtype.val : Tail n i → Fin n) (Subtype.val : Tail n i → Fin n)) * southwest g i j := by
+/-- Left upper-triangular multiplication on a tail of rows, with arbitrary columns. -/
+theorem submatrix_tail_mul_upper_left {c : Type*} (b g : Matrix (Fin n) (Fin n) F)
+    (hb : ∀ a k : Fin n, k < a → b a k = 0) (i : ℕ) (cols : c → Fin n) :
+    (b*g).submatrix (Subtype.val : Tail n i → Fin n) cols =
+      b.submatrix (Subtype.val : Tail n i → Fin n) Subtype.val *
+        g.submatrix (Subtype.val : Tail n i → Fin n) cols := by
   classical
   ext x y
-  change (b*g) x.val y.val =
-    ((b.submatrix (Subtype.val : Tail n i → Fin n) (Subtype.val : Tail n i → Fin n)) * southwest g i j) x y
-  rw [Matrix.mul_apply,Matrix.mul_apply]
-  let f (t : Fin n) := b x.val t * g t y.val
+  change (b*g) x.val (cols y) =
+    ((b.submatrix (Subtype.val : Tail n i → Fin n) (Subtype.val : Tail n i → Fin n) *
+      g.submatrix (Subtype.val : Tail n i → Fin n) cols : Matrix (Tail n i) c F) x y)
+  rw [Matrix.mul_apply, Matrix.mul_apply]
+  let f (t : Fin n) := b x.val t * g t (cols y)
   change (∑ t : Fin n, f t) = ∑ t : Tail n i, f t.val
   rw [← Finset.sum_subtype (Finset.univ.filter (fun t : Fin n => i ≤ t.val)) (fun t => by simp) f,
     Finset.sum_filter]
@@ -182,7 +185,13 @@ private theorem southwest_mul_upper_left (b g : Matrix (Fin n) (Fin n) F)
     have htx : t < x.val := by
       change t.val < x.val.val
       exact lt_of_lt_of_le (lt_of_not_ge ht) x.property
-    simp [f,hb x.val t htx]
+    simp [f, hb x.val t htx]
+
+private theorem southwest_mul_upper_left (b g : Matrix (Fin n) (Fin n) F)
+    (hb : ∀ a k : Fin n, k < a → b a k = 0) (i j : ℕ) :
+    southwest (b*g) i j =
+      (b.submatrix (Subtype.val : Tail n i → Fin n) (Subtype.val : Tail n i → Fin n)) * southwest g i j :=
+  submatrix_tail_mul_upper_left b g hb i (Subtype.val : Prefix n j → Fin n)
 
 private theorem southwest_mul_upper_right (b g : Matrix (Fin n) (Fin n) F)
     (hb : ∀ a k : Fin n, k < a → b a k = 0) (i j : ℕ) :

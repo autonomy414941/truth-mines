@@ -1,0 +1,1726 @@
+module
+
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.ComplexK
+
+import Mathlib.Topology.Instances.Matrix
+
+/-!
+# Matrix stability of `K₀` and `K₁`
+
+For every `n ≥ 1`, this file establishes stability of `K₀` and `K₁` under passage to `n × n`
+matrices `M_n(A)`:
+
+* `cornerHom n hn : A →⋆ₙₐ[ℂ] Mat n A`: the top-left corner embedding `a ↦ Matrix.single ⟨0, hn⟩ ⟨0, hn⟩ a`.
+* `vMonoidStabilityEquiv n hn : VMonoid (Mat n A) ≃+ VMonoid A`.
+* `K0Unital.stabilityEquiv n hn : K0Unital (Mat n A) ≃+ K0Unital A` (natural in `A`).
+* `K0.stabilityEquiv n hn : K0 (Mat n A) ≃+ K0 A` for any (possibly non-unital) C*-algebra `A`
+  (proved via `unitizationMatInclRaw` (via `Unitization.starLift`)
+  and `K0Unital.stabilityEquiv`).
+* `K1Unital.stabilityEquiv n hn : K1Unital (Mat n A) ≃+ K1Unital A` (using path-connectedness
+  `unitary_complex_joined_one` to contract permutation-matrix conjugations to the identity).
+* `K1.stabilityEquiv n hn : K1 (CStarMatrix (Fin n) (Fin n) A) ≃+ K1 A` for any (possibly
+  non-unital) C*-algebra `A` with `[PartialOrder A] [StarOrderedRing A]` (comparing
+  `Unitization ℂ (M_n(A))` with `M_n(Unitization ℂ A)` via `unitary_complex_joined_one`).
+
+## References
+
+* M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
+  Cambridge University Press, 2000, Ch. 4 (Section 4.3), Ch. 8 (Section 8.2).
+* B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
+  Ch. III–IV.
+* N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 6–7.
+-/
+
+@[expose] public section
+
+open scoped Matrix CStarAlgebra
+
+namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
+
+section Corner
+
+/-- The top-left corner `⋆`-embedding `a ↦ a · e_{0,0}` from `A` into `Mat n A` for `n > 0`. -/
+def cornerHom {A : Type*} [NonUnitalRing A] [StarRing A] [Module ℂ A]
+    (n : ℕ) (hn : 0 < n) : A →⋆ₙₐ[ℂ] Mat n A where
+  toFun a := Matrix.single (⟨0, hn⟩ : Fin n) (⟨0, hn⟩ : Fin n) a
+  map_smul' c a := (Matrix.smul_single c (⟨0, hn⟩ : Fin n) (⟨0, hn⟩ : Fin n) a).symm
+  map_zero' := Matrix.single_zero (⟨0, hn⟩ : Fin n) (⟨0, hn⟩ : Fin n)
+  map_add' a b := Matrix.single_add (⟨0, hn⟩ : Fin n) (⟨0, hn⟩ : Fin n) a b
+  map_mul' a b :=
+    (Matrix.single_mul_single_same a (⟨0, hn⟩ : Fin n) (⟨0, hn⟩ : Fin n) (⟨0, hn⟩ : Fin n) b).symm
+  map_star' a := (Matrix.conjTranspose_single (⟨0, hn⟩ : Fin n) (⟨0, hn⟩ : Fin n) a).symm
+
+lemma cornerHom_apply {A : Type*} [NonUnitalRing A] [StarRing A] [Module ℂ A]
+    (n : ℕ) (hn : 0 < n) (a : A) (i j : Fin n) :
+    cornerHom n hn a i j = if i = ⟨0, hn⟩ ∧ j = ⟨0, hn⟩ then a else 0 := by
+  simp only [cornerHom, NonUnitalStarAlgHom.coe_mk', NonUnitalAlgHom.coe_mk, Matrix.single_apply,
+    eq_comm]
+
+end Corner
+
+section K0Stability
+
+variable {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+  [Ring B] [StarRing B] [Algebra ℂ B]
+
+/-- The matrix-unflattening isomorphism `V(Mat n A) ≃+ V(A)` for `n > 0`. -/
+def vMonoidStabilityEquiv (n : ℕ) (hn : 0 < n) : VMonoid (Mat n A) ≃+ VMonoid A :=
+  let toF : VMonoid (Mat n A) →+ VMonoid A :=
+    { toFun := Quotient.lift
+        (fun p => VMonoid.mk (matMulEquiv p.1 n p.2.1)
+          (IsStarProjection.map p.2.2 (matMulEquiv p.1 n)))
+        fun p q ⟨v, hv1, hv2⟩ => by
+          let v' : Matrix (Fin (q.1 * n)) (Fin (p.1 * n)) A :=
+            fun i j => v (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+              (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
+          refine Quotient.sound ⟨v', ?_, ?_⟩
+          · ext i j
+            have h := congrFun (congrFun (congrFun (congrFun hv1
+              (finProdFinEquiv.symm i).1) (finProdFinEquiv.symm j).1)
+              (finProdFinEquiv.symm i).2) (finProdFinEquiv.symm j).2
+            rw [Matrix.mul_apply] at h
+            change ∑ k : Fin (q.1 * n), star (v' k i) * v' k j =
+              p.2.1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+                (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
+            rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+            have h' : ∑ k₁ : Fin q.1, ∑ k₂ : Fin n,
+                star (v k₁ (finProdFinEquiv.symm i).1 k₂ (finProdFinEquiv.symm i).2) *
+                  v k₁ (finProdFinEquiv.symm j).1 k₂ (finProdFinEquiv.symm j).2 =
+                p.2.1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+                  (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2 := by
+              simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.sum_apply] using h
+            simpa only [v', Equiv.symm_apply_apply] using h'
+          · ext i j
+            have h := congrFun (congrFun (congrFun (congrFun hv2
+              (finProdFinEquiv.symm i).1) (finProdFinEquiv.symm j).1)
+              (finProdFinEquiv.symm i).2) (finProdFinEquiv.symm j).2
+            rw [Matrix.mul_apply] at h
+            change ∑ k : Fin (p.1 * n), v' i k * star (v' j k) =
+              q.2.1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+                (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
+            rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+            have h' : ∑ k₁ : Fin p.1, ∑ k₂ : Fin n,
+                v (finProdFinEquiv.symm i).1 k₁ (finProdFinEquiv.symm i).2 k₂ *
+                  star (v (finProdFinEquiv.symm j).1 k₁ (finProdFinEquiv.symm j).2 k₂) =
+                q.2.1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+                  (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2 := by
+              simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.sum_apply] using h
+            simpa only [v', Equiv.symm_apply_apply] using h'
+      map_zero' := by
+        change VMonoid.mk (matMulEquiv 0 n 0) _ = 0
+        have h0 : matMulEquiv 0 n (0 : Mat 0 (Mat n A)) = 0 := map_zero _
+        simpa [h0] using VMonoid.mk_zero_eq_zero (A := A) (0 * n)
+      map_add' := Quotient.ind fun p => Quotient.ind fun q => by
+        change VMonoid.mk (matMulEquiv (p.1 + q.1) n (diagSum p.2.1 q.2.1)) _ =
+          VMonoid.mk (diagSum (matMulEquiv p.1 n p.2.1) (matMulEquiv q.1 n q.2.1)) _
+        have h1 := matMulEquiv_diagSum p.2.1 q.2.1
+        have hpq : IsStarProjection (diagSum (matMulEquiv p.1 n p.2.1) (matMulEquiv q.1 n q.2.1)) :=
+          isStarProjection_diagSum
+            (IsStarProjection.map p.2.2 (matMulEquiv p.1 n))
+            (IsStarProjection.map q.2.2 (matMulEquiv q.1 n))
+        have hcast := projZeroEq_reindex (finCongr (Nat.add_mul p.1 q.1 n).symm) hpq
+        have hcast_eq : Matrix.reindex (finCongr (Nat.add_mul p.1 q.1 n).symm)
+            (finCongr (Nat.add_mul p.1 q.1 n).symm)
+            (diagSum (matMulEquiv p.1 n p.2.1) (matMulEquiv q.1 n q.2.1)) =
+            matMulEquiv (p.1 + q.1) n (diagSum p.2.1 q.2.1) := h1.symm
+        have hsrc : (⟨(p.1 + q.1) * n,
+            ⟨matMulEquiv (p.1 + q.1) n (diagSum p.2.1 q.2.1),
+              IsStarProjection.map (isStarProjection_diagSum p.2.2 q.2.2) (matMulEquiv (p.1 + q.1) n)⟩⟩ : ProjInf A) =
+            ⟨(p.1 + q.1) * n,
+              ⟨Matrix.reindex (finCongr (Nat.add_mul p.1 q.1 n).symm)
+                (finCongr (Nat.add_mul p.1 q.1 n).symm)
+                (diagSum (matMulEquiv p.1 n p.2.1) (matMulEquiv q.1 n q.2.1)),
+                isStarProjection_reindex _ hpq⟩⟩ :=
+          Sigma.ext rfl (heq_of_eq (Subtype.ext hcast_eq.symm))
+        exact Quotient.sound ((projZeroEq_of_eq hsrc).trans hcast.symm) }
+  let invF : VMonoid A →+ VMonoid (Mat n A) := VMonoid.mapNonUnital (cornerHom n hn)
+  AddMonoidHom.toAddEquiv toF invF
+    (by
+      ext x
+      refine Quotient.inductionOn x fun ⟨m, p, hp⟩ => ?_
+      change VMonoid.mk (mapMatNU (m * n) (cornerHom n hn) (matMulEquiv m n p)) _ = VMonoid.mk p hp
+      let v : Matrix (Fin m) (Fin (m * n)) (Mat n A) :=
+        Matrix.of fun i k => Matrix.of fun r s =>
+          if s = ⟨0, hn⟩ then p i (finProdFinEquiv.symm k).1 r (finProdFinEquiv.symm k).2 else 0
+      refine Quotient.sound ⟨v, ?_, ?_⟩
+      · ext k₁ k₂ r s
+        have hmul : ∑ i : Fin m, ∑ t : Fin n,
+            star (p i (finProdFinEquiv.symm k₁).1 t (finProdFinEquiv.symm k₁).2) *
+              p i (finProdFinEquiv.symm k₂).1 t (finProdFinEquiv.symm k₂).2 =
+            p (finProdFinEquiv.symm k₁).1 (finProdFinEquiv.symm k₂).1
+              (finProdFinEquiv.symm k₁).2 (finProdFinEquiv.symm k₂).2 := by
+          have h := congrFun (congrFun (congrFun (congrFun
+            (proj_conjTranspose_mul hp) (finProdFinEquiv.symm k₁).1) (finProdFinEquiv.symm k₂).1)
+            (finProdFinEquiv.symm k₁).2) (finProdFinEquiv.symm k₂).2
+          simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.sum_apply] using h
+        rw [Matrix.mul_apply]
+        simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, mapMatNU_apply]
+        rw [cornerHom_apply]
+        by_cases hr : r = ⟨0, hn⟩ <;> by_cases hs : s = ⟨0, hn⟩
+        · simp only [hr, hs, and_self, ↓reduceIte, v, matMulEquiv_apply]
+          exact hmul
+        · simp only [hr, hs, and_false, ↓reduceIte]
+          exact Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun t _ => by
+            simp [v, hs]
+        · simp only [hr, hs, false_and, ↓reduceIte]
+          exact Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun t _ => by
+            simp [v, hr]
+        · simp only [hr, hs, and_false, ↓reduceIte]
+          exact Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun t _ => by
+            simp [v, hs]
+      · ext i₁ i₂ r s
+        have hmul : ∑ i : Fin m, ∑ j : Fin n,
+            p i₁ i r j * star (p i₂ i s j) = p i₁ i₂ r s := by
+          have h := congrFun (congrFun (congrFun (congrFun
+            (proj_mul_conjTranspose hp) i₁) i₂) r) s
+          simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.sum_apply] using h
+        rw [Matrix.mul_apply]
+        simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          Matrix.star_eq_conjTranspose]
+        rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+        rw [show (∑ i : Fin m, ∑ j : Fin n, ∑ t : Fin n,
+            v i₁ (finProdFinEquiv (i, j)) r t * star (v i₂ (finProdFinEquiv (i, j)) s t)) =
+            ∑ i : Fin m, ∑ j : Fin n, p i₁ i r j * star (p i₂ i s j) from
+          Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by
+            rw [Finset.sum_eq_single ⟨0, hn⟩]
+            · have hpij := finProdFinEquiv.symm_apply_apply (i, j)
+              rw [finProdFinEquiv_symm_apply] at hpij
+              have hdiv : (finProdFinEquiv (i, j)).divNat = i := congrArg Prod.fst hpij
+              have hmod : (finProdFinEquiv (i, j)).modNat = j := congrArg Prod.snd hpij
+              simp [v, hdiv, hmod]
+            · intro t _ ht; simp [v, ht]
+            · intro hmem; exact absurd (Finset.mem_univ _) hmem]
+        exact hmul)
+    (by
+      ext x
+      refine Quotient.inductionOn x fun ⟨m, p, hp⟩ => ?_
+      change VMonoid.mk (matMulEquiv m n (mapMatNU m (cornerHom n hn) p)) _ = VMonoid.mk p hp
+      let v : Matrix (Fin m) (Fin (m * n)) A :=
+        fun i k => if (finProdFinEquiv.symm k).2 = ⟨0, hn⟩ then p i (finProdFinEquiv.symm k).1 else 0
+      refine Quotient.sound ⟨v, ?_, ?_⟩
+      · ext k₁ k₂
+        have hmul : ∑ i : Fin m, star (p i (finProdFinEquiv.symm k₁).1) *
+            p i (finProdFinEquiv.symm k₂).1 =
+            p (finProdFinEquiv.symm k₁).1 (finProdFinEquiv.symm k₂).1 := by
+          have h := congrFun (congrFun
+            (proj_conjTranspose_mul hp) (finProdFinEquiv.symm k₁).1) (finProdFinEquiv.symm k₂).1
+          simpa [Matrix.mul_apply, Matrix.conjTranspose_apply] using h
+        change ∑ i : Fin m, star (v i k₁) * v i k₂ =
+          cornerHom n hn (p (finProdFinEquiv.symm k₁).1 (finProdFinEquiv.symm k₂).1)
+            (finProdFinEquiv.symm k₁).2 (finProdFinEquiv.symm k₂).2
+        rw [cornerHom_apply]
+        simp only [finProdFinEquiv_symm_apply] at hmul ⊢
+        by_cases h1 : k₁.modNat = ⟨0, hn⟩ <;>
+        by_cases h2 : k₂.modNat = ⟨0, hn⟩
+        · simp only [h1, h2, and_self, ↓reduceIte, v, finProdFinEquiv_symm_apply]; exact hmul
+        · simp [h1, h2, v, finProdFinEquiv_symm_apply]
+        · simp [h1, h2, v, finProdFinEquiv_symm_apply]
+        · simp [h1, h2, v, finProdFinEquiv_symm_apply]
+      · ext i₁ i₂
+        have hmul : ∑ i : Fin m, p i₁ i * star (p i₂ i) = p i₁ i₂ := by
+          have h := congrFun (congrFun
+            (proj_mul_conjTranspose hp) i₁) i₂
+          simpa [Matrix.mul_apply, Matrix.conjTranspose_apply] using h
+        change ∑ k : Fin (m * n), v i₁ k * star (v i₂ k) = p i₁ i₂
+        rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+        rw [show (∑ i : Fin m, ∑ j : Fin n,
+            v i₁ (finProdFinEquiv (i, j)) * star (v i₂ (finProdFinEquiv (i, j)))) =
+            ∑ i : Fin m, p i₁ i * star (p i₂ i) from
+          Finset.sum_congr rfl fun i _ => by
+            rw [Finset.sum_eq_single ⟨0, hn⟩]
+            · have hp := finProdFinEquiv.symm_apply_apply (i, (⟨0, hn⟩ : Fin n))
+              rw [finProdFinEquiv_symm_apply] at hp
+              have hdiv : (finProdFinEquiv (i, (⟨0, hn⟩ : Fin n))).divNat = i :=
+                congrArg Prod.fst hp
+              have hmod : (finProdFinEquiv (i, (⟨0, hn⟩ : Fin n))).modNat = ⟨0, hn⟩ :=
+                congrArg Prod.snd hp
+              simp [v, finProdFinEquiv_symm_apply, hdiv, hmod]
+            · intro j _ hj
+              have hp := finProdFinEquiv.symm_apply_apply (i, j)
+              rw [finProdFinEquiv_symm_apply] at hp
+              have hmod : (finProdFinEquiv (i, j)).modNat = j :=
+                congrArg Prod.snd hp
+              simp [v, finProdFinEquiv_symm_apply, hmod, hj]
+            · intro hmem; exact absurd (Finset.mem_univ _) hmem]
+        exact hmul)
+
+/-- **Matrix stability of `K₀` for unital C*-algebras** (Rørdam Section 4.3):
+`K0Unital (Mat n A) ≃+ K0Unital A` for every `n > 0`. -/
+noncomputable def K0Unital.stabilityEquiv (n : ℕ) (hn : 0 < n) :
+    K0Unital (Mat n A) ≃+ K0Unital A :=
+  let e := vMonoidStabilityEquiv (A := A) n hn
+  AddMonoidHom.toAddEquiv
+    (K0Unital.lift (K0Unital.of.comp e.toAddMonoidHom))
+    (K0Unital.lift (K0Unital.of.comp e.symm.toAddMonoidHom))
+    (by
+      apply K0Unital.lift.symm.injective; ext x
+      exact (congrArg (K0Unital.lift (K0Unital.of.comp e.symm.toAddMonoidHom))
+        (K0Unital.lift_of (K0Unital.of.comp e.toAddMonoidHom) x)).trans
+        ((K0Unital.lift_of (K0Unital.of.comp e.symm.toAddMonoidHom) (e x)).trans
+          (congrArg K0Unital.of (e.symm_apply_apply x))))
+    (by
+      apply K0Unital.lift.symm.injective; ext x
+      exact (congrArg (K0Unital.lift (K0Unital.of.comp e.toAddMonoidHom))
+        (K0Unital.lift_of (K0Unital.of.comp e.symm.toAddMonoidHom) x)).trans
+        ((K0Unital.lift_of (K0Unital.of.comp e.toAddMonoidHom) (e.symm x)).trans
+          (congrArg K0Unital.of (e.apply_symm_apply x))))
+
+lemma K0Unital.stabilityEquiv_naturality (n : ℕ) (hn : 0 < n) (φ : A →⋆ₐ[ℂ] B)
+    (x : K0Unital (Mat n A)) :
+    K0Unital.stabilityEquiv n hn (K0Unital.map (mapMat n φ) x) =
+      K0Unital.map φ (K0Unital.stabilityEquiv n hn x) := by
+  have hcomp : (K0Unital.stabilityEquiv (A := B) n hn).toAddMonoidHom.comp (K0Unital.map (mapMat n φ)) =
+      (K0Unital.map φ).comp (K0Unital.stabilityEquiv (A := A) n hn).toAddMonoidHom := by
+    apply K0Unital.lift.symm.injective; ext y
+    refine Quotient.inductionOn y fun ⟨m, p, hp⟩ => ?_
+    change K0Unital.stabilityEquiv n hn (K0Unital.map (mapMat n φ) (K0Unital.classOf p hp)) =
+      K0Unital.map φ (K0Unital.stabilityEquiv n hn (K0Unital.classOf p hp))
+    have hp1 : IsStarProjection (matMulEquiv m n p) :=
+      IsStarProjection.map hp (matMulEquiv m n)
+    have hp2 : IsStarProjection (matMulEquiv m n (mapMat m (mapMat n φ) p)) :=
+      IsStarProjection.map (IsStarProjection.map hp (mapMat m (mapMat n φ))) (matMulEquiv m n)
+    have h1 : K0Unital.stabilityEquiv n hn (K0Unital.map (mapMat n φ) (K0Unital.classOf p hp)) =
+        K0Unital.classOf (matMulEquiv m n (mapMat m (mapMat n φ) p)) hp2 := by
+      rw [K0Unital.map_classOf]
+      exact K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := B) n hn).toAddMonoidHom) _
+    have h2 : K0Unital.map φ (K0Unital.stabilityEquiv n hn (K0Unital.classOf p hp)) =
+        K0Unital.classOf (mapMat (m * n) φ (matMulEquiv m n p))
+          (IsStarProjection.map hp1 (mapMat (m * n) φ)) := by
+      have hst : K0Unital.stabilityEquiv n hn (K0Unital.classOf p hp) =
+          K0Unital.classOf (matMulEquiv m n p) hp1 :=
+        K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := A) n hn).toAddMonoidHom) _
+      rw [hst]
+      exact K0Unital.map_classOf φ _ _
+    rw [h1, h2]
+    have heq : matMulEquiv m n (mapMat m (mapMat n φ) p) =
+        mapMat (m * n) φ (matMulEquiv m n p) := by ext i j; rfl
+    exact congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+      (Sigma.ext rfl (heq_of_eq (Subtype.ext heq)))))
+  exact congrFun (congrArg DFunLike.coe hcomp) x
+
+/-- Canonical inclusion `Unitization ℂ (Mat n C) →⋆ₐ[ℂ] Mat n (Unitization ℂ C)` sending
+`inl c + inr M ↦ c • 1 + inr M` (no `CStarMatrix` order assumptions required), constructed via
+`Unitization.starLift`. -/
+def unitizationMatInclRaw {C : Type*} [NonUnitalRing C] [StarRing C] [Module ℂ C]
+    [IsScalarTower ℂ C C] [SMulCommClass ℂ C C] [StarModule ℂ C] (n : ℕ) :
+    Unitization ℂ (Mat n C) →⋆ₐ[ℂ] Mat n (Unitization ℂ C) :=
+  Unitization.starLift (mapMatNU n (Unitization.inrNonUnitalStarAlgHom ℂ C))
+
+lemma unitizationMatInclRaw_apply {C : Type*} [NonUnitalRing C] [StarRing C] [Module ℂ C]
+    [IsScalarTower ℂ C C] [SMulCommClass ℂ C C] [StarModule ℂ C] (n : ℕ)
+    (x : Unitization ℂ (Mat n C)) (i j : Fin n) :
+    unitizationMatInclRaw n x i j =
+      (if i = j then Unitization.inl x.fst else 0) + (x.snd i j : Unitization ℂ C) := by
+  rw [unitizationMatInclRaw, Unitization.starLift_apply]
+  change (algebraMap ℂ (Mat n (Unitization ℂ C)) x.fst +
+    mapMatNU n (Unitization.inrNonUnitalStarAlgHom ℂ C) x.snd) i j = _
+  by_cases h : i = j <;>
+    simp [h, Matrix.algebraMap_eq_diagonal, Unitization.algebraMap_eq_inl, mapMatNU_apply]
+
+lemma unitizationMatInclRaw_injective {C : Type*} [NonUnitalRing C] [StarRing C] [Module ℂ C]
+    [IsScalarTower ℂ C C] [SMulCommClass ℂ C C] [StarModule ℂ C] {n : ℕ} (hn : 0 < n) :
+    Function.Injective (unitizationMatInclRaw (C := C) n) := by
+  intro a b hab
+  apply Unitization.ext
+  · have h := congrArg (fun z : Unitization ℂ C => z.fst)
+      (congrFun (congrFun hab ⟨0, hn⟩) ⟨0, hn⟩)
+    rw [unitizationMatInclRaw_apply, unitizationMatInclRaw_apply] at h
+    simpa [Unitization.fst_add, Unitization.fst_inl, Unitization.fst_inr] using h
+  · ext r s
+    have h := congrArg (fun z : Unitization ℂ C => z.snd)
+      (congrFun (congrFun hab r) s)
+    rw [unitizationMatInclRaw_apply, unitizationMatInclRaw_apply] at h
+    by_cases hrs : r = s <;>
+      simpa [hrs, Unitization.snd_add, Unitization.snd_inl, Unitization.snd_zero,
+        Unitization.snd_inr] using h
+
+lemma classOf_unitary_conj {R : Type*} [Ring R] [StarRing R] [Algebra ℂ R] {m : ℕ}
+    (u : unitary (Mat m R)) {p : Mat m R} (hp : IsStarProjection p) :
+    K0Unital.classOf (u.1 * p * star u.1) (isStarProjection_conj_unitary hp u) =
+      K0Unital.classOf p hp :=
+  congrArg K0Unital.of <|
+    Quotient.sound (ProjZeroEq.of_mvNEq hp (isStarProjection_conj_unitary hp u)
+      (UnitaryEq.mvNEq hp ⟨u, rfl⟩)).symm
+
+lemma mapMat_proj_comp_unitizationMatInclRaw {C : Type*} [NonUnitalRing C] [StarRing C]
+    [Module ℂ C] [IsScalarTower ℂ C C] [SMulCommClass ℂ C C] [StarModule ℂ C] (n : ℕ) :
+    (mapMat n (unitizationProjHom C)).comp (unitizationMatInclRaw n) =
+      (StarAlgHom.ofId ℂ (Mat n ℂ)).comp (unitizationProjHom (Mat n C)) := by
+  apply StarAlgHom.ext; intro x; apply Matrix.ext; intro i j
+  change (unitizationMatInclRaw n x i j).fst = (Algebra.ofId ℂ (Mat n ℂ) x.fst) i j
+  rw [unitizationMatInclRaw_apply]
+  by_cases h : i = j <;> simp [Matrix.algebraMap_eq_diagonal, h]
+
+/-- The forward map `K₀(Mat n C) →+ K₀(C)` induced by `unitizationMatInclRaw` and unital stability. -/
+noncomputable def k0StabMap {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    K0 (Mat n C) →+ K0 C :=
+  let ι : Unitization ℂ (Mat n C) →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := unitizationMatInclRaw n
+  let eA : K0Unital (Mat n (Unitization ℂ C)) ≃+ K0Unital (Unitization ℂ C) :=
+    K0Unital.stabilityEquiv n hn
+  let eC : K0Unital (Mat n ℂ) ≃+ K0Unital ℂ := K0Unital.stabilityEquiv n hn
+  { toFun := fun x => ⟨eA (K0Unital.map ι x.1), by
+      change K0Unital.map (unitizationProjHom C) (eA (K0Unital.map ι x.1)) = 0
+      have hnat_ψ := K0Unital.stabilityEquiv_naturality n hn (unitizationProjHom C) (K0Unital.map ι x.1)
+      change eC (K0Unital.map (mapMat n (unitizationProjHom C)) (K0Unital.map ι x.1)) =
+        K0Unital.map (unitizationProjHom C) (eA (K0Unital.map ι x.1)) at hnat_ψ
+      rw [← hnat_ψ, ← AddMonoidHom.comp_apply, ← K0Unital.map_comp,
+        mapMat_proj_comp_unitizationMatInclRaw,
+        K0Unital.map_comp, AddMonoidHom.comp_apply, x.2, map_zero, map_zero]⟩
+    map_zero' := Subtype.ext (by simp only [ZeroMemClass.coe_zero, map_zero])
+    map_add' := fun x y => Subtype.ext (by simp only [AddSubgroup.coe_add, map_add]) }
+
+lemma k0StabMap_surjective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    Function.Surjective (k0StabMap (C := C) n hn) := by
+  let ι : Unitization ℂ (Mat n C) →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := unitizationMatInclRaw n
+  let eA : K0Unital (Mat n (Unitization ℂ C)) ≃+ K0Unital (Unitization ℂ C) :=
+    K0Unital.stabilityEquiv n hn
+  have hι_inj : Function.Injective ι := unitizationMatInclRaw_injective hn
+  intro y
+  obtain ⟨m, p, hp, hy⟩ := K0.exists_eq_classOfSubScalar y
+  let q : Mat m ℂ := mapMat m (unitizationProjHom C) p
+  have hq : IsStarProjection q := IsStarProjection.map hp _
+  let r : ℕ := q.rank
+  let k : ℕ := (n - r % n) % n
+  let d : ℕ := m + n
+  let N : ℕ := d * n
+  have hr_le : r ≤ m := by
+    have := q.rank_le_width
+    simpa using this
+  have hk_lt : k < n := Nat.mod_lt _ hn
+  have hmk_le : m + k ≤ N := by
+    have h1 : m ≤ m * n := Nat.le_mul_of_pos_right m hn
+    have h2 : k ≤ n * n := le_trans (le_of_lt hk_lt) (Nat.le_mul_of_pos_right n hn)
+    calc m + k ≤ m * n + n * n := Nat.add_le_add h1 h2
+      _ = (m + n) * n := (Nat.add_mul m n n).symm
+  have hdiv_n : n ∣ r + k := by
+    have h1 : (r + k) % n = 0 := by
+      dsimp only [k]
+      rw [Nat.add_mod, Nat.mod_mod]
+      by_cases h0 : r % n = 0
+      · simp [h0]
+      · have hlt : r % n < n := Nat.mod_lt r hn
+        have hsub : n - r % n < n := by omega
+        rw [Nat.mod_eq_of_lt hsub, Nat.add_sub_cancel' (le_of_lt hlt), Nat.mod_self]
+    exact Nat.dvd_of_mod_eq_zero h1
+  let t : ℕ := (r + k) / n
+  have htn : t * n = r + k := Nat.div_mul_cancel hdiv_n
+  let rem : ℕ := N - (m + k)
+  have hN_eq : m + k + rem = N := Nat.add_sub_cancel' hmk_le
+  let p_pad : Mat (m + k + rem) (Unitization ℂ C) :=
+    diagSum (diagSum p (1 : Mat k (Unitization ℂ C))) (0 : Mat rem (Unitization ℂ C))
+  have hp_pad : IsStarProjection p_pad :=
+    isStarProjection_diagSum (isStarProjection_diagSum hp (IsStarProjection.one _))
+      (IsStarProjection.zero _)
+  let sC : Unitization ℂ C →⋆ₐ[ℂ] Unitization ℂ C := unitizationScalarHom C
+  have hy_pad : y.1 = K0Unital.classOf p_pad hp_pad -
+      K0Unital.classOf (mapMat (m + k + rem) sC p_pad) (IsStarProjection.map hp_pad _) := by
+    rw [hy]
+    have hy0 : (K0.classOfSubScalar p hp).1 =
+        K0Unital.classOf p hp - K0Unital.classOf (mapMat m sC p) (IsStarProjection.map hp _) := rfl
+    rw [hy0]
+    have h1 : K0Unital.classOf p_pad hp_pad =
+        K0Unital.classOf p hp + K0Unital.classOf (1 : Mat k (Unitization ℂ C))
+          (IsStarProjection.one _) := by
+      rw [K0Unital.classOf_diagSum _ (isStarProjection_diagSum hp (IsStarProjection.one _))
+            _ (IsStarProjection.zero _),
+          K0Unital.classOf_zero, add_zero,
+          K0Unital.classOf_diagSum _ hp _ (IsStarProjection.one _)]
+    have h2 : K0Unital.classOf (mapMat (m + k + rem) sC p_pad)
+        (IsStarProjection.map hp_pad _) =
+        K0Unital.classOf (mapMat m sC p) (IsStarProjection.map hp _) +
+          K0Unital.classOf (1 : Mat k (Unitization ℂ C)) (IsStarProjection.one _) := by
+      have hmap_eq : mapMat (m + k + rem) sC p_pad =
+          diagSum (diagSum (mapMat m sC p) (1 : Mat k (Unitization ℂ C)))
+            (0 : Mat rem (Unitization ℂ C)) := by
+        change mapMat (m + k + rem) sC (diagSum (diagSum p 1) 0) = _
+        rw [diagSum_mapMat, diagSum_mapMat, map_one, map_zero]
+      have hcl : K0Unital.classOf (mapMat (m + k + rem) sC p_pad)
+          (IsStarProjection.map hp_pad _) =
+          K0Unital.classOf
+            (diagSum (diagSum (mapMat m sC p) (1 : Mat k (Unitization ℂ C)))
+              (0 : Mat rem (Unitization ℂ C)))
+            (isStarProjection_diagSum
+              (isStarProjection_diagSum (IsStarProjection.map hp _) (IsStarProjection.one _))
+              (IsStarProjection.zero _)) :=
+        congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+          (Sigma.ext rfl (heq_of_eq (Subtype.ext hmap_eq)))))
+      rw [hcl,
+          K0Unital.classOf_diagSum _ (isStarProjection_diagSum (IsStarProjection.map hp _)
+            (IsStarProjection.one _)) _ (IsStarProjection.zero _),
+          K0Unital.classOf_zero, add_zero,
+          K0Unital.classOf_diagSum _ (IsStarProjection.map hp _) _ (IsStarProjection.one _)]
+    rw [h1, h2]; abel
+  let p₁ : Mat N (Unitization ℂ C) :=
+    Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) p_pad
+  have hp₁ : IsStarProjection p₁ := isStarProjection_reindex (finCongr hN_eq) hp_pad
+  have hy₁ : y.1 = K0Unital.classOf p₁ hp₁ -
+      K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) := by
+    rw [hy_pad]
+    have hre1 : K0Unital.classOf p₁ hp₁ = K0Unital.classOf p_pad hp_pad :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_reindex (finCongr hN_eq) hp_pad).symm)
+    have hre2 : K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) =
+        K0Unital.classOf (mapMat (m + k + rem) sC p_pad) (IsStarProjection.map hp_pad _) := by
+      have hm : mapMat N sC p₁ =
+          Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) (mapMat (m + k + rem) sC p_pad) := by
+        apply Matrix.ext; intro i j; rfl
+      have hcl : K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) =
+          K0Unital.classOf
+            (Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) (mapMat (m + k + rem) sC p_pad))
+            (isStarProjection_reindex (finCongr hN_eq) (IsStarProjection.map hp_pad _)) :=
+        congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+          (Sigma.ext rfl (heq_of_eq (Subtype.ext hm)))))
+      rw [hcl]
+      exact congrArg K0Unital.of
+        (Quotient.sound (projZeroEq_reindex (finCongr hN_eq) (IsStarProjection.map hp_pad _)).symm)
+    rw [hre1, hre2]
+  let q₁ : Mat N ℂ := mapMat N (unitizationProjHom C) p₁
+  have hq₁ : IsStarProjection q₁ := IsStarProjection.map hp₁ _
+  obtain ⟨r₁, u, hr₁_le, hu_conj⟩ := exists_unitary_conj_eq_stdProjℂ hq₁
+  have hr₁_eq : r₁ = t * n := by
+    have htr1 : q₁.trace = (r₁ : ℂ) := by
+      have h1 : q₁.trace = (stdProjℂ N r₁).trace := by
+        rw [← hu_conj, Matrix.trace_mul_cycle, (Unitary.mem_iff.mp u.2).1, one_mul]
+      have h2 : (stdProjℂ N r₁).trace = (r₁ : ℂ) := by
+        rw [stdProjℂ, Matrix.trace_diagonal]
+        simp only [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul,
+          mul_one]
+        rw [Fin.card_filter_val_lt, Nat.min_eq_right hr₁_le]
+      exact h1.trans h2
+    have htr2 : q₁.trace = ((r + k : ℕ) : ℂ) := by
+      have hre : q₁.trace = (mapMat (m + k + rem) (unitizationProjHom C) p_pad).trace := by
+        change (Matrix.reindex (finCongr hN_eq) (finCongr hN_eq)
+          (mapMat (m + k + rem) (unitizationProjHom C) p_pad)).trace = _
+        rw [Matrix.trace, Matrix.trace]
+        exact (finCongr hN_eq).symm.sum_comp
+          (Matrix.diag (mapMat (m + k + rem) (unitizationProjHom C) p_pad))
+      rw [hre]
+      have hmp : mapMat (m + k + rem) (unitizationProjHom C) p_pad =
+          diagSum (diagSum q (1 : Mat k ℂ)) (0 : Mat rem ℂ) := by
+        change mapMat (m + k + rem) (unitizationProjHom C) (diagSum (diagSum p 1) 0) = _
+        rw [diagSum_mapMat, diagSum_mapMat, map_one, map_zero]
+      rw [hmp]
+      rw [trace_diagSum, trace_diagSum, Matrix.trace_one, Fintype.card_fin, Matrix.trace_zero, add_zero,
+        proj_complex_trace_eq_rank hq]
+      push_cast; rfl
+    have hceq : (r₁ : ℂ) = ((r + k : ℕ) : ℂ) := htr1.symm.trans htr2
+    have hneq : r₁ = r + k := by exact_mod_cast hceq
+    rw [hneq, htn]
+  rw [hr₁_eq] at hu_conj
+  let uL : unitary (Mat N (Unitization ℂ C)) := unitaryMapMat (StarAlgHom.ofId ℂ (Unitization ℂ C)) u
+  let p₂ : Mat N (Unitization ℂ C) := uL.1 * p₁ * star uL.1
+  have hp₂ : IsStarProjection p₂ := isStarProjection_conj_unitary hp₁ uL
+  have hy₂ : y.1 = K0Unital.classOf p₂ hp₂ -
+      K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) := by
+    rw [hy₁, classOf_unitary_conj uL hp₁]
+    have hs_conj : mapMat N sC p₂ = uL.1 * mapMat N sC p₁ * star uL.1 := by
+      change mapMat N sC (uL.1 * p₁ * star uL.1) = _
+      rw [map_mul, map_mul, map_star]
+      have hsu : mapMat N sC uL.1 = uL.1 := by
+        apply Matrix.ext; intro i j; simp [uL, sC, Unitization.algebraMap_eq_inl]
+      rw [hsu]
+    have hcl : K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) =
+        K0Unital.classOf (uL.1 * mapMat N sC p₁ * star uL.1)
+          (isStarProjection_conj_unitary (IsStarProjection.map hp₁ _) uL) :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hs_conj)))))
+    rw [hcl, classOf_unitary_conj uL (IsStarProjection.map hp₁ _)]
+  have hq₂ : mapMat N (unitizationProjHom C) p₂ = stdProjℂ N (t * n) := by
+    change mapMat N (unitizationProjHom C) (uL.1 * p₁ * star uL.1) = stdProjℂ N (t * n)
+    rw [map_mul, map_mul, map_star]
+    have hπu : mapMat N (unitizationProjHom C) uL.1 = u.1 := by
+      ext i j; simp [uL, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [hπu, hu_conj]
+  let eM := matMulEquiv d n (A := Unitization ℂ C)
+  let P_mat : Mat d (Mat n (Unitization ℂ C)) := eM.symm p₂
+  have hP_mat : IsStarProjection P_mat := IsStarProjection.map hp₂ eM.symm.toStarAlgHom
+  have hψP_mat : ∀ i j r' s', (P_mat i j r' s').fst =
+      if i = j then if i.val < t then if r' = s' then 1 else 0 else 0 else 0 := fun i j r' s' => by
+    have h := congrFun (congrFun hq₂ (finProdFinEquiv (i, r'))) (finProdFinEquiv (j, s'))
+    have hL : mapMat N (unitizationProjHom C) p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s')) =
+        (P_mat i j r' s').fst := by
+      change (p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s'))).fst = _
+      have heq : P_mat i j r' s' = p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s')) := rfl
+      rw [heq]
+    rw [hL] at h
+    rw [h, stdProjℂ, Matrix.diagonal_apply]
+    have hiff_eq : finProdFinEquiv (i, r') = finProdFinEquiv (j, s') ↔ i = j ∧ r' = s' := by
+      rw [finProdFinEquiv.injective.eq_iff, Prod.ext_iff]
+    have hlt_iff : (finProdFinEquiv (i, r')).val < t * n ↔ i.val < t := by
+      have hp := finProdFinEquiv.symm_apply_apply (i, r')
+      rw [finProdFinEquiv_symm_apply] at hp
+      have hdiv : (finProdFinEquiv (i, r')).val / n = i.val := congrArg (fun p => p.1.val) hp
+      exact (Nat.div_lt_iff_lt_mul hn).symm.trans (by rw [hdiv])
+    simp only [hiff_eq, hlt_iff]
+    by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
+      simp [hij, hrs]
+  let P : Mat d (Unitization ℂ (Mat n C)) :=
+    Matrix.of fun i j =>
+      Unitization.inl (if i = j ∧ i.val < t then (1 : ℂ) else 0) +
+        Unitization.inr (Matrix.of fun r' s' => (P_mat i j r' s').snd)
+  have hιP : mapMat d ι P = P_mat := by
+    apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
+    rw [mapMat_apply, unitizationMatInclRaw_apply]
+    have hfst := hψP_mat i j r' s'
+    apply Unitization.ext
+    · rw [hfst]
+      by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
+        simp [P, hij, hrs, hit]
+    · by_cases hrs : r' = s' <;> simp [P, hrs, Unitization.snd_inl]
+  have hιd_inj : Function.Injective (mapMat d ι) := mapMat_injective d hι_inj
+  have hP : IsStarProjection P :=
+    ⟨hιd_inj (by rw [map_mul, hιP, hP_mat.isIdempotentElem.eq]),
+     hιd_inj (by rw [map_star, hιP, hP_mat.isSelfAdjoint.star_eq])⟩
+  refine ⟨K0.classOfSubScalar P hP, ?_⟩
+  apply Subtype.ext
+  change eA (K0Unital.map ι (K0Unital.classOf P hP -
+    K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
+      (IsStarProjection.map hP _))) = y.1
+  rw [map_sub, map_sub, K0Unital.map_classOf, K0Unital.map_classOf, hy₂]
+  have h1 : eA (K0Unital.classOf (mapMat d ι P) (IsStarProjection.map hP _)) =
+      K0Unital.classOf p₂ hp₂ := by
+    have hc : K0Unital.classOf (mapMat d ι P) (IsStarProjection.map hP _) =
+        K0Unital.classOf P_mat hP_mat :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hιP)))))
+    rw [hc]
+    have hst : eA (K0Unital.classOf P_mat hP_mat) =
+        K0Unital.classOf (eM P_mat) (IsStarProjection.map hP_mat eM.toStarAlgHom) :=
+      K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := Unitization ℂ C) n hn).toAddMonoidHom) _
+    rw [hst]
+    exact congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+      (Sigma.ext rfl (heq_of_eq (Subtype.ext (eM.apply_symm_apply p₂))))))
+  have h2 : eA (K0Unital.classOf (mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P))
+      (IsStarProjection.map (IsStarProjection.map hP _) _)) =
+      K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) := by
+    have hsc_eq : mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P) =
+        eM.symm (mapMat N sC p₂) := by
+      apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
+      rw [mapMat_apply, unitizationMatInclRaw_apply]
+      have hfst := hψP_mat i j r' s'
+      have hrhs : eM.symm (mapMat N sC p₂) i j r' s' = Unitization.inl (P_mat i j r' s').fst := rfl
+      rw [hrhs]
+      apply Unitization.ext
+      · rw [hfst]
+        by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
+          simp [P, hij, hrs, hit]
+      · by_cases hrs : r' = s' <;> simp [P, hrs, Unitization.snd_inl]
+    have hc : K0Unital.classOf (mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P))
+        (IsStarProjection.map (IsStarProjection.map hP _) _) =
+        K0Unital.classOf (eM.symm (mapMat N sC p₂))
+          (IsStarProjection.map (IsStarProjection.map hp₂ (mapMat N sC)) eM.symm.toStarAlgHom) :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hsc_eq)))))
+    rw [hc]
+    have hps : IsStarProjection (eM.symm (mapMat N sC p₂)) :=
+      IsStarProjection.map (IsStarProjection.map hp₂ (mapMat N sC)) eM.symm.toStarAlgHom
+    have hst : eA (K0Unital.classOf (eM.symm (mapMat N sC p₂)) hps) =
+        K0Unital.classOf (eM (eM.symm (mapMat N sC p₂)))
+          (IsStarProjection.map hps eM.toStarAlgHom) :=
+      K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := Unitization ℂ C) n hn).toAddMonoidHom) _
+    rw [hst]
+    exact congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+      (Sigma.ext rfl (heq_of_eq (Subtype.ext (eM.apply_symm_apply _))))))
+  rw [h1, h2]
+
+lemma k0StabMap_injective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    Function.Injective (k0StabMap (C := C) n hn) := by
+  let ι : Unitization ℂ (Mat n C) →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := unitizationMatInclRaw n
+  let π₁ : Unitization ℂ (Mat n C) →⋆ₐ[ℂ] ℂ := unitizationProjHom (Mat n C)
+  let σ₁ : ℂ →⋆ₐ[ℂ] Unitization ℂ (Mat n C) := StarAlgHom.ofId ℂ (Unitization ℂ (Mat n C))
+  let ψ : Mat n (Unitization ℂ C) →⋆ₐ[ℂ] Mat n ℂ := mapMat n (unitizationProjHom C)
+  let σ : Mat n ℂ →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := mapMat n (StarAlgHom.ofId ℂ (Unitization ℂ C))
+  let α : ℂ →⋆ₐ[ℂ] Mat n ℂ := StarAlgHom.ofId ℂ (Mat n ℂ)
+  let eA : K0Unital (Mat n (Unitization ℂ C)) ≃+ K0Unital (Unitization ℂ C) :=
+    K0Unital.stabilityEquiv n hn
+  have hψι : ψ.comp ι = α.comp π₁ := mapMat_proj_comp_unitizationMatInclRaw n
+  have hι_inj : Function.Injective ι := unitizationMatInclRaw_injective hn
+  rw [injective_iff_map_eq_zero]
+  intro x hx
+  have hιx : K0Unital.map ι x.1 = 0 := eA.injective (by
+    rw [map_zero]; exact congrArg Subtype.val hx)
+  obtain ⟨d, P, hP, hx_eq⟩ := K0.exists_eq_classOfSubScalar x
+  let q : Mat d ℂ := mapMat d π₁ P
+  have hq : IsStarProjection q := IsStarProjection.map hP _
+  obtain ⟨t, u, ht_le, hu_conj⟩ := exists_unitary_conj_eq_stdProjℂ hq
+  let uL : unitary (Mat d (Unitization ℂ (Mat n C))) := unitaryMapMat σ₁ u
+  let P' : Mat d (Unitization ℂ (Mat n C)) := uL.1 * P * star uL.1
+  have hP' : IsStarProjection P' := isStarProjection_conj_unitary hP uL
+  let Q₀ : Mat d (Unitization ℂ (Mat n C)) := mapMat d σ₁ (stdProjℂ d t)
+  have hQ₀ : IsStarProjection Q₀ := IsStarProjection.map (isStarProjection_stdProjℂ d t) _
+  have hx_eq' : x.1 = K0Unital.classOf P' hP' - K0Unital.classOf Q₀ hQ₀ := by
+    have hx0 : (K0.classOfSubScalar P hP).1 =
+        K0Unital.classOf P hP - K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
+          (IsStarProjection.map hP _) := rfl
+    rw [hx_eq, hx0, classOf_unitary_conj uL hP]
+    have hs_eq : mapMat d (unitizationScalarHom (Mat n C)) P =
+        (star uL).1 * Q₀ * star (star uL).1 := by
+      have h1 : mapMat d (unitizationScalarHom (Mat n C)) P = mapMat d σ₁ q := by
+        apply Matrix.ext; intro i j; rfl
+      rw [h1]
+      have hq_eq : q = star u.1 * stdProjℂ d t * u.1 := by
+        rw [← hu_conj]
+        calc q = (star u.1 * u.1) * q * (star u.1 * u.1) := by
+              rw [(Unitary.mem_iff.mp u.2).1, one_mul, mul_one]
+          _ = star u.1 * (u.1 * q * star u.1) * u.1 := by simp only [mul_assoc]
+      rw [hq_eq, map_mul, map_mul, map_star]
+      change star uL.1 * Q₀ * uL.1 = star uL.1 * Q₀ * star (star uL.1)
+      rw [star_star]
+    have hcl : K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
+        (IsStarProjection.map hP _) =
+        K0Unital.classOf ((star uL).1 * Q₀ * star (star uL).1)
+          (isStarProjection_conj_unitary hQ₀ (star uL)) :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hs_eq)))))
+    rw [hcl, classOf_unitary_conj (star uL) hQ₀]
+  have heq_ι : K0Unital.classOf (mapMat d ι P') (IsStarProjection.map hP' _) =
+      K0Unital.classOf (mapMat d ι Q₀) (IsStarProjection.map hQ₀ _) := by
+    rw [hx_eq', map_sub, K0Unital.map_classOf, K0Unital.map_classOf] at hιx
+    exact sub_eq_zero.mp hιx
+  obtain ⟨k, v, hv1, hv2⟩ := (K0Unital.classOf_eq_iff_exists_add_one
+    (IsStarProjection.map hP' _) (IsStarProjection.map hQ₀ _)).mp heq_ι
+  let E : Mat (d + k) (Mat n ℂ) :=
+    diagSum (mapMat d α (stdProjℂ d t)) (1 : Mat k (Mat n ℂ))
+  have hE_proj : IsStarProjection E :=
+    isStarProjection_diagSum (IsStarProjection.map (isStarProjection_stdProjℂ d t) _)
+      (IsStarProjection.one _)
+  have hπP' : mapMat d π₁ P' = stdProjℂ d t := by
+    change mapMat d π₁ (uL.1 * P * star uL.1) = stdProjℂ d t
+    rw [map_mul, map_mul, map_star]
+    have hπu : mapMat d π₁ uL.1 = u.1 := by ext i j; simp [uL, π₁, σ₁, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [hπu, hu_conj]
+  have hψ_ιP' : mapMat d ψ (mapMat d ι P') = mapMat d α (stdProjℂ d t) := by
+    have hc : mapMat d ψ (mapMat d ι P') = mapMat d (ψ.comp ι) P' :=
+      (congrFun (congrArg DFunLike.coe (mapMat_comp d ψ ι)) P').symm
+    rw [hc, hψι, mapMat_comp, StarAlgHom.comp_apply, hπP']
+  have hψ_ιQ₀ : mapMat d ψ (mapMat d ι Q₀) = mapMat d α (stdProjℂ d t) := by
+    have hc : mapMat d ψ (mapMat d ι Q₀) = mapMat d (ψ.comp ι) Q₀ :=
+      (congrFun (congrArg DFunLike.coe (mapMat_comp d ψ ι)) Q₀).symm
+    rw [hc, hψι, mapMat_comp, StarAlgHom.comp_apply]
+    have : mapMat d π₁ Q₀ = stdProjℂ d t := by ext i j; simp [Q₀, π₁, σ₁, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [this]
+  let v₀ : Mat (d + k) (Mat n ℂ) := mapMat (d + k) ψ v
+  have hv₀1 : v₀ᴴ * v₀ = E := by
+    change star (mapMat (d + k) ψ v) * mapMat (d + k) ψ v = E
+    rw [← map_star, ← map_mul, show star v * v = vᴴ * v from rfl, hv1, diagSum_mapMat,
+      hψ_ιP', map_one]
+  have hv₀2 : v₀ * v₀ᴴ = E := by
+    change mapMat (d + k) ψ v * star (mapMat (d + k) ψ v) = E
+    rw [← map_star, ← map_mul, show v * star v = v * vᴴ from rfl, hv2, diagSum_mapMat,
+      hψ_ιQ₀, map_one]
+  have hve : v₀ * E = v₀ := by
+    open scoped ComplexOrder in
+    let eC := (matMulEquiv (d + k) n (A := ℂ)).trans
+      (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin ((d + k) * n)) (A := ℂ))
+    have hstar : star (eC v₀) * eC v₀ = eC E := by
+      rw [← map_star, ← map_mul]
+      exact congrArg eC hv₀1
+    have hv' : eC v₀ * (star (eC v₀) * eC v₀) = eC v₀ :=
+      mul_star_mul_self_eq_self (hstar.symm ▸ IsStarProjection.map hE_proj eC)
+    exact eC.injective (by change eC (v₀ * E) = eC v₀; rw [map_mul, ← hstar]; exact hv')
+  have hev : E * v₀ = v₀ := by
+    calc E * v₀ = (v₀ * v₀ᴴ) * v₀ := by rw [hv₀2]
+      _ = v₀ * (v₀ᴴ * v₀) := mul_assoc _ _ _
+      _ = v₀ * E := by rw [hv₀1]
+      _ = v₀ := hve
+  let w : Mat (d + k) (Mat n ℂ) := v₀ + (1 - E)
+  have hE_idem : E * E = E := hE_proj.isIdempotentElem.eq
+  have hE_sa : star E = E := hE_proj.isSelfAdjoint.star_eq
+  have hw_star : star w = v₀ᴴ + (1 - E) := by simp only [w, star_add, star_sub, star_one, hE_sa]; rfl
+  have h1E_v₀ : (1 - E) * v₀ = 0 := by rw [sub_mul, one_mul, hev, sub_self]
+  have hv₀_1E : v₀ * (1 - E) = 0 := by rw [mul_sub, mul_one, hve, sub_self]
+  have hv₀h_1E : v₀ᴴ * (1 - E) = 0 := by
+    have := congrArg star h1E_v₀; rwa [star_mul, star_sub, star_one, hE_sa, star_zero] at this
+  have h1E_v₀h : (1 - E) * v₀ᴴ = 0 := by
+    have := congrArg star hv₀_1E
+    rw [star_mul, star_sub, star_one, hE_sa, star_zero] at this
+    exact this
+  have h1E_sq : (1 - E) * (1 - E) = 1 - E := by
+    rw [sub_mul, mul_sub, mul_sub, one_mul, mul_one, one_mul, hE_idem]; abel
+  have hw1 : star w * w = 1 := by
+    rw [hw_star]; dsimp only [w]
+    rw [add_mul, mul_add, mul_add, show v₀ᴴ * v₀ = E from hv₀1, hv₀h_1E, h1E_v₀, h1E_sq]
+    abel
+  have hw2 : w * star w = 1 := by
+    rw [hw_star]; dsimp only [w]
+    rw [add_mul, mul_add, mul_add, show v₀ * v₀ᴴ = E from hv₀2, hv₀_1E, h1E_v₀h, h1E_sq]
+    abel
+  let v' : Mat (d + k) (Unitization ℂ (Mat n C)) :=
+    Matrix.of fun i j =>
+      Unitization.inl (if i = j then if h : i.val < d then if i.val < t then 1 else 0 else 1 else 0) +
+        Unitization.inr (Matrix.of fun r' s' => ((mapMat (d + k) σ (star w) * v) i j r' s').snd)
+  have hψv' : mapMat (d + k) ψ (mapMat (d + k) σ (star w) * v) = E := by
+    rw [map_mul]
+    have hψσ : mapMat (d + k) ψ (mapMat (d + k) σ (star w)) = star w := by
+      ext i j r' s'; simp [ψ, σ, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [hψσ, hw_star, add_mul, show v₀ᴴ * v₀ = E from hv₀1, h1E_v₀, add_zero]
+  have hιv' : mapMat (d + k) ι v' = mapMat (d + k) σ (star w) * v := by
+    apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
+    have h0 := congrFun (congrFun (congrFun (congrFun hψv' i) j) r') s'
+    have hE_entry : E i j r' s' =
+        if i = j then if i.val < d then if i.val < t then if r' = s' then 1 else 0 else 0
+          else if r' = s' then 1 else 0 else 0 := by
+      by_cases hi : i.val < d <;> by_cases hj : j.val < d
+      · have hi' : i = Fin.castAdd k ⟨i.val, hi⟩ := Fin.ext rfl
+        have hj' : j = Fin.castAdd k ⟨j.val, hj⟩ := Fin.ext rfl
+        rw [hi', hj', show E (Fin.castAdd k ⟨i.val, hi⟩) (Fin.castAdd k ⟨j.val, hj⟩) =
+          mapMat d α (stdProjℂ d t) ⟨i.val, hi⟩ ⟨j.val, hj⟩ from diagSum_apply_castAdd _ _ _ _]
+        have hfin : (⟨i.val, hi⟩ : Fin d) = ⟨j.val, hj⟩ ↔ i = j := by
+          simp [Fin.ext_iff]
+        by_cases hij : i = j
+        · subst hij
+          by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
+            simp [α, StarAlgHom.ofId, stdProjℂ, hrs, hit, hi]
+        · have hfij : (⟨i.val, hi⟩ : Fin d) ≠ ⟨j.val, hj⟩ := mt hfin.mp hij
+          simp [stdProjℂ, hij, hfij]
+      · have hi' : i = Fin.castAdd k ⟨i.val, hi⟩ := Fin.ext rfl
+        have hj' : j = Fin.natAdd d ⟨j.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        have hij : i ≠ j := fun h => hj (h ▸ hi)
+        have hE0 : E i j = 0 := by
+          rw [hi', hj']; exact diagSum_apply_castAdd_natAdd _ _ _ _
+        simp [hE0, hij]
+      · have hi' : i = Fin.natAdd d ⟨i.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        have hj' : j = Fin.castAdd k ⟨j.val, hj⟩ := Fin.ext rfl
+        have hij : i ≠ j := fun h => hi (h ▸ hj)
+        have hE0 : E i j = 0 := by
+          rw [hi', hj']; exact diagSum_apply_natAdd_castAdd _ _ _ _
+        simp [hE0, hij]
+      · have hi' : i = Fin.natAdd d ⟨i.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        have hj' : j = Fin.natAdd d ⟨j.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        rw [hi', hj', show E (Fin.natAdd d ⟨i.val - d, by omega⟩)
+          (Fin.natAdd d ⟨j.val - d, by omega⟩) =
+          (1 : Mat k (Mat n ℂ)) ⟨i.val - d, by omega⟩ ⟨j.val - d, by omega⟩ from
+          diagSum_apply_natAdd _ _ _ _]
+        have hfin : (⟨i.val - d, by omega⟩ : Fin k) = ⟨j.val - d, by omega⟩ ↔ i = j := by
+          constructor
+          · intro h; exact Fin.ext (by have hv := congrArg Fin.val h; simp only at hv; omega)
+          · intro h; exact Fin.ext (by subst h; rfl)
+        by_cases hij : i = j
+        · subst hij
+          by_cases hrs : r' = s' <;>
+            simp [Matrix.one_apply, hrs]
+        · have hfij : (⟨i.val - d, by omega⟩ : Fin k) ≠ ⟨j.val - d, by omega⟩ := mt hfin.mp hij
+          simp [hfij]
+          intro heq; exact absurd (Fin.ext heq) hfij
+    rw [hE_entry] at h0
+    have h0' : ((mapMat (d + k) σ (star w) * v) i j r' s').fst =
+        if i = j then if i.val < d then if i.val < t then if r' = s' then 1 else 0 else 0
+          else if r' = s' then 1 else 0 else 0 := h0
+    rw [mapMat_apply, unitizationMatInclRaw_apply]
+    apply Unitization.ext
+    · rw [h0']
+      by_cases hij : i = j
+      · subst hij
+        by_cases hid : i.val < d
+        · by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
+            simp [v', hid, hit, hrs]
+        · by_cases hrs : r' = s' <;> simp [v', hid, hrs]
+      · by_cases hrs : r' = s' <;> simp [v', hij, hrs]
+    · by_cases hrs : r' = s' <;> simp [v', hrs, Unitization.snd_inl]
+  have hιdk_inj : Function.Injective (mapMat (d + k) ι) := mapMat_injective (d + k) hι_inj
+  have hσE : mapMat (d + k) σ E = diagSum (mapMat d ι Q₀) (1 : Mat k (Mat n (Unitization ℂ C))) := by
+    change mapMat (d + k) σ (diagSum (mapMat d α (stdProjℂ d t)) 1) = _
+    rw [diagSum_mapMat, map_one]
+    congr 1
+    apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
+    rw [mapMat_apply, mapMat_apply, mapMat_apply, mapMat_apply, unitizationMatInclRaw_apply]
+    apply Unitization.ext
+    · by_cases hij : i = j
+      · subst hij
+        by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
+          simp [α, StarAlgHom.ofId, Q₀, σ₁, stdProjℂ, hit, hrs]
+      · by_cases hrs : r' = s' <;>
+          simp [α, StarAlgHom.ofId, Q₀, σ₁, stdProjℂ, hij, hrs]
+    · by_cases hrs : r' = s' <;> simp [α, StarAlgHom.ofId, Q₀, σ₁, hrs, Unitization.algebraMap_eq_inl, Unitization.snd_inl]
+  have hv'1 : v'ᴴ * v' = diagSum P' (1 : Mat k (Unitization ℂ (Mat n C))) :=
+    hιdk_inj (by
+      rw [show v'ᴴ * v' = star v' * v' from rfl, map_mul, map_star, hιv',
+        diagSum_mapMat, map_one, star_mul, ← map_star, star_star]
+      calc star v * mapMat (d + k) σ w * (mapMat (d + k) σ (star w) * v)
+          = star v * (mapMat (d + k) σ w * mapMat (d + k) σ (star w)) * v := by
+            simp only [mul_assoc]
+        _ = star v * mapMat (d + k) σ (w * star w) * v := by rw [← map_mul]
+        _ = vᴴ * v := by rw [hw2, map_one, mul_one]; rfl
+        _ = diagSum (mapMat d ι P') 1 := hv1)
+  have hv'2 : v' * v'ᴴ = diagSum Q₀ (1 : Mat k (Unitization ℂ (Mat n C))) :=
+    hιdk_inj (by
+      rw [show v' * v'ᴴ = v' * star v' from rfl, map_mul, map_star, hιv',
+        diagSum_mapMat, map_one, ← hσE, star_mul, ← map_star, star_star]
+      calc mapMat (d + k) σ (star w) * v * (star v * mapMat (d + k) σ w)
+          = mapMat (d + k) σ (star w) * (v * vᴴ) * mapMat (d + k) σ w := by
+            simp only [mul_assoc]; rfl
+        _ = mapMat (d + k) σ (star w * E * w) := by
+            have hv2' : v * vᴴ = diagSum (mapMat d ι Q₀) 1 := hv2
+            rw [hv2', ← hσE, ← map_mul, ← map_mul]
+        _ = mapMat (d + k) σ E := by
+            have hwew : star w * E * w = E := by
+              rw [hw_star, add_mul, sub_mul, one_mul, hE_idem, sub_self, add_zero]
+              dsimp only [w]
+              rw [mul_add, mul_sub, mul_one,
+                show v₀ᴴ * E = v₀ᴴ by
+                  have := congrArg star hev
+                  rwa [star_mul, hE_sa] at this,
+                hv₀1, show v₀ᴴ - v₀ᴴ * E = v₀ᴴ * (1 - E) by rw [mul_sub, mul_one],
+                hv₀h_1E, add_zero]
+            rw [hwew])
+  have heqPQ : K0Unital.classOf P' hP' = K0Unital.classOf Q₀ hQ₀ :=
+    (K0Unital.classOf_eq_iff_exists_add_one hP' hQ₀).mpr ⟨k, v', hv'1, hv'2⟩
+  apply Subtype.ext
+  rw [hx_eq', heqPQ, sub_self]; rfl
+
+/-- **Matrix stability of `K₀` for general (possibly non-unital) C*-algebras**:
+`K0 (Mat n C) ≃+ K0 C` for every `n > 0`. -/
+noncomputable def K0.stabilityEquiv {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    K0 (Mat n C) ≃+ K0 C :=
+  AddEquiv.ofBijective (k0StabMap n hn) ⟨k0StabMap_injective n hn, k0StabMap_surjective n hn⟩
+
+end K0Stability
+
+section K1Stability
+
+variable {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+
+/-- Any permutation conjugation of a unitary matrix over a C*-algebra is joined to the original unitary `u`
+by a continuous path (using `unitary_complex_joined_one`). -/
+private lemma joined_perm_conj {C : Type*} [CStarAlgebra C] {k : ℕ} (e : Fin k ≃ Fin k)
+    (u : unitary (Mat k C)) :
+    Joined (Unitary.mapEquiv { (reindexStarAlgEquiv (A := C) e).toMulEquiv with
+      map_star' := map_star (reindexStarAlgEquiv (A := C) e) } u) u := by
+  let P : unitary (Mat k C) := unitaryMapMat (StarAlgHom.ofId ℂ C) (permUnitary e)
+  have hP_eq : P * u * star P =
+      Unitary.mapEquiv { (reindexStarAlgEquiv (A := C) e).toMulEquiv with
+        map_star' := map_star (reindexStarAlgEquiv (A := C) e) } u := by
+    have hmap : mapMat k (StarAlgHom.ofId ℂ C) (Matrix.permMatrixHom e) =
+        Matrix.permMatrixHom (R := C) e := by
+      ext i j
+      by_cases h : e.symm i = j <;>
+        simp [mapMat_apply, Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix, h]
+    apply Subtype.ext
+    change mapMat k (StarAlgHom.ofId ℂ C) (permUnitary e).1 * u.1 *
+      star (mapMat k (StarAlgHom.ofId ℂ C) (permUnitary e).1) = reindexStarAlgEquiv e u.1
+    rw [show (permUnitary e).1 = Matrix.permMatrixHom e from rfl, hmap]
+    exact permMatrix_conj_eq_reindex e u.1
+  obtain ⟨γ⟩ := unitary_complex_joined_one (permUnitary e)
+  have hcont : Continuous (unitaryMapMat (n := k) (StarAlgHom.ofId ℂ C)) :=
+    Continuous.subtype_mk
+      ((continuous_subtype_val : Continuous (Subtype.val : unitary (Mat k ℂ) → Mat k ℂ)).matrix_map
+        (map_continuous (StarAlgHom.ofId ℂ C))) _
+  refine ⟨{
+    toFun := fun t => unitaryMapMat (StarAlgHom.ofId ℂ C) (γ t) * u *
+      star (unitaryMapMat (StarAlgHom.ofId ℂ C) (γ t))
+    continuous_toFun := by
+      refine Continuous.subtype_mk ?_ _
+      have hc := continuous_subtype_val.comp (hcont.comp γ.continuous)
+      exact (hc.mul continuous_const).mul (continuous_star.comp hc)
+    source' := by rw [γ.source, hP_eq]
+    target' := by rw [γ.target, map_one, one_mul, star_one, mul_one] }⟩
+
+/-- Corner unitary embedding `U_m(A) →* U_m(Mat n A)` placing `u` in the `(0, 0)` entry and `1`
+on the remaining diagonal. -/
+def cornerUnitaryMap (n : ℕ) (hn : 0 < n) (m : ℕ) :
+    unitary (Mat m A) →* unitary (Mat m (Mat n A)) where
+  toFun u := ⟨Matrix.of fun i j => Matrix.of fun r s =>
+    if r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ then u.1 i j
+    else if i = j ∧ r = s then 1 else 0, by
+    rw [Unitary.mem_iff]
+    constructor
+    · ext i j r s
+      rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.one_apply]
+      simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply]
+      rw [show (if i = j then (1 : Mat n A) else 0) r s =
+          if i = j then if r = s then 1 else 0 else 0 by by_cases hij : i = j <;> simp [hij, Matrix.one_apply]]
+      by_cases hr : r = ⟨0, hn⟩ <;> by_cases hs : s = ⟨0, hn⟩
+      · subst hr; subst hs
+        have h := congrFun (congrFun (Unitary.mem_iff.mp u.2).1 i) j
+        rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.one_apply] at h
+        simp only [Matrix.conjTranspose_apply] at h
+        trans (∑ k : Fin m, star (u.1 k i) * u.1 k j)
+        · refine Finset.sum_congr rfl fun k _ => ?_
+          rw [Finset.sum_eq_single ⟨0, hn⟩]
+          · simp
+          · intro t _ ht; simp [ht]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        · simpa using h
+      · rw [show (if i = j then if r = s then (1 : A) else 0 else 0) = 0 by
+          have hrs : r ≠ s := fun h => hs (h ▸ hr); simp [hrs]]
+        refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun t _ => ?_
+        by_cases ht : t = ⟨0, hn⟩
+        · subst ht; simp [hs, Ne.symm hs]
+        · simp [ht, hr]
+      · rw [show (if i = j then if r = s then (1 : A) else 0 else 0) = 0 by
+          have hrs : r ≠ s := fun h => hr (h.symm ▸ hs); simp [hrs]]
+        refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun t _ => ?_
+        by_cases ht : t = ⟨0, hn⟩
+        · subst ht; simp [hr, Ne.symm hr]
+        · simp [ht, hs]
+      · rw [Finset.sum_eq_single i]
+        · rw [Finset.sum_eq_single r]
+          · by_cases hij : i = j <;> by_cases hrs : r = s <;> simp [hr, hs, hij, hrs]
+          · intro t _ ht; simp [hr, ht]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        · intro k _ hk
+          refine Finset.sum_eq_zero fun t _ => ?_
+          simp [hr, hk]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+    · ext i j r s
+      rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.one_apply]
+      simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply]
+      rw [show (if i = j then (1 : Mat n A) else 0) r s =
+          if i = j then if r = s then 1 else 0 else 0 by by_cases hij : i = j <;> simp [hij, Matrix.one_apply]]
+      by_cases hr : r = ⟨0, hn⟩ <;> by_cases hs : s = ⟨0, hn⟩
+      · subst hr; subst hs
+        have h := congrFun (congrFun (Unitary.mem_iff.mp u.2).2 i) j
+        rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.one_apply] at h
+        simp only [Matrix.conjTranspose_apply] at h
+        trans (∑ k : Fin m, u.1 i k * star (u.1 j k))
+        · refine Finset.sum_congr rfl fun k _ => ?_
+          rw [Finset.sum_eq_single ⟨0, hn⟩]
+          · simp
+          · intro t _ ht; simp [ht, Ne.symm ht]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        · simpa using h
+      · rw [show (if i = j then if r = s then (1 : A) else 0 else 0) = 0 by
+          have hrs : r ≠ s := fun h => hs (h ▸ hr); simp [hrs]]
+        refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun t _ => ?_
+        by_cases ht : t = ⟨0, hn⟩
+        · subst ht; simp [hs]
+        · simp [ht, hr, Ne.symm ht]
+      · rw [show (if i = j then if r = s then (1 : A) else 0 else 0) = 0 by
+          have hrs : r ≠ s := fun h => hr (h.symm ▸ hs); simp [hrs]]
+        refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun t _ => ?_
+        by_cases ht : t = ⟨0, hn⟩
+        · subst ht; simp [hr]
+        · simp [ht, hs, Ne.symm ht]
+      · rw [Finset.sum_eq_single i]
+        · rw [Finset.sum_eq_single r]
+          · by_cases hij : i = j <;> by_cases hrs : r = s <;> simp [hr, hs, hij, hrs, eq_comm]
+          · intro t _ ht; simp [hr, Ne.symm ht]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        · intro k _ hk
+          refine Finset.sum_eq_zero fun t _ => ?_
+          simp [hr, Ne.symm hk]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem⟩
+  map_one' := by
+    apply Subtype.ext; ext i j r s
+    by_cases h1 : r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ <;> by_cases h2 : i = j <;>
+      simp [h1, h2, Matrix.one_apply]
+  map_mul' u v := by
+    apply Subtype.ext; ext i j r s
+    simp only [Submonoid.coe_mul, Matrix.mul_apply, Matrix.sum_apply, Matrix.of_apply]
+    by_cases hr : r = ⟨0, hn⟩ <;> by_cases hs : s = ⟨0, hn⟩
+    · subst hr; subst hs
+      simp only [and_self, ↓reduceIte]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [Finset.sum_eq_single ⟨0, hn⟩]
+      · simp
+      · intro t _ ht; simp [ht]
+      · intro hmem; exact absurd (Finset.mem_univ _) hmem
+    · simp only [hs, and_false, ↓reduceIte, show r ≠ s from fun h => hs (h ▸ hr)]
+      symm; refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun t _ => ?_
+      by_cases ht : t = ⟨0, hn⟩
+      · subst ht; simp [Ne.symm hs]
+      · simp [ht, hr, Ne.symm ht]
+    · simp only [hr, false_and, ↓reduceIte, show r ≠ s from fun h => hr (h.symm ▸ hs),
+        and_false]
+      symm; refine Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun t _ => ?_
+      by_cases ht : t = ⟨0, hn⟩
+      · subst ht; simp [hr]
+      · simp [ht, hs]
+    · symm
+      rw [Finset.sum_eq_single i]
+      · rw [Finset.sum_eq_single r]
+        · by_cases hij : i = j <;> by_cases hrs : r = s <;> simp [hr, hs, hij, hrs]
+        · intro t _ ht; simp [hr, Ne.symm ht]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      · intro k _ hk; refine Finset.sum_eq_zero fun t _ => ?_; simp [hr, Ne.symm hk]
+      · intro hmem; exact absurd (Finset.mem_univ _) hmem
+
+private lemma cornerUnitaryMap_embedTo {C : Type*} [Ring C] [StarRing C] [Algebra ℂ C]
+    (n : ℕ) (hn : 0 < n) {m k : ℕ} (hm : m ≤ k) (w : unitary (Mat m C)) :
+    unitaryEmbedTo hm (cornerUnitaryMap (A := C) n hn m w) =
+      cornerUnitaryMap (A := C) n hn k (unitaryEmbedTo hm w) := by
+  apply Subtype.ext; ext i j r s
+  rw [coe_unitaryEmbedTo_apply]
+  have hL : (if h : i.val < m then
+    if h' : j.val < m then (cornerUnitaryMap (A := C) n hn m w).1 ⟨i.val, h⟩ ⟨j.val, h'⟩ r s
+    else 0
+    else (if i = j then (1 : Mat n C) else 0) r s) =
+    if r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ then
+      (if h : i.val < m then if h' : j.val < m then w.1 ⟨i.val, h⟩ ⟨j.val, h'⟩ else 0
+       else if i = j then 1 else 0)
+    else if i = j ∧ r = s then 1 else 0 := by
+    by_cases hi : i.val < m <;> by_cases hj : j.val < m
+    · simp only [hi, hj, ↓reduceDIte, cornerUnitaryMap, MonoidHom.coe_mk, OneHom.coe_mk,
+        Matrix.of_apply, Fin.mk.injEq, ← Fin.ext_iff]
+    · have hij : i ≠ j := fun h => hj (h ▸ hi)
+      by_cases hrs : r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ <;> simp [hi, hj, hij, hrs]
+    · have hij : i ≠ j := fun h => hi (h ▸ hj)
+      by_cases hrs : r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ <;> simp [hi, hij, hrs]
+    · simp only [hi, ↓reduceDIte]
+      by_cases hij : i = j
+      · subst hij
+        by_cases hr : r = ⟨0, hn⟩ <;> by_cases hs : s = ⟨0, hn⟩
+        · subst hr; subst hs; simp
+        · subst hr; simp [hs, Ne.symm hs, Matrix.one_apply_ne (Ne.symm hs)]
+        · subst hs; simp [hr, Matrix.one_apply_ne hr]
+        · by_cases hrs : r = s <;> simp [hr, hrs, Matrix.one_apply]
+      · by_cases hrs : r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ <;> simp [hij, hrs]
+  have hR : (cornerUnitaryMap (A := C) n hn k (unitaryEmbedTo hm w)).1 i j r s =
+    if r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ then
+      (if h : i.val < m then if h' : j.val < m then w.1 ⟨i.val, h⟩ ⟨j.val, h'⟩ else 0
+       else if i = j then 1 else 0)
+    else if i = j ∧ r = s then 1 else 0 := by
+    change (if r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ then (unitaryEmbedTo hm w).1 i j
+      else if i = j ∧ r = s then 1 else 0) = _
+    rw [coe_unitaryEmbedTo_apply]
+  have hL' : (if h : i.val < m then
+    if h' : j.val < m then (cornerUnitaryMap (A := C) n hn m w).1 ⟨i.val, h⟩ ⟨j.val, h'⟩
+    else 0
+    else if i = j then (1 : Mat n C) else 0) r s =
+    if h : i.val < m then
+      if h' : j.val < m then (cornerUnitaryMap (A := C) n hn m w).1 ⟨i.val, h⟩ ⟨j.val, h'⟩ r s
+      else 0
+    else (if i = j then (1 : Mat n C) else 0) r s := by
+    by_cases hi : i.val < m <;> by_cases hj : j.val < m <;> simp [hi, hj]
+  exact hL'.trans (hL.trans hR.symm)
+
+/-- Block-flattening homomorphism `U_m(M_n(C)) →* U_{m*n}(C)` induced by `matMulEquiv`. -/
+def k1StabToU {C : Type*} [Ring C] [StarRing C] [Algebra ℂ C] (n m : ℕ) :
+    unitary (Mat m (Mat n C)) →* unitary (Mat (m * n) C) :=
+  (Unitary.mapEquiv { (matMulEquiv (A := C) m n).toMulEquiv with map_star' := map_star (matMulEquiv (A := C) m n) }).toMonoidHom
+
+private lemma k1StabToU_embedTo {C : Type*} [Ring C] [StarRing C] [Algebra ℂ C]
+    (n : ℕ) (hn : 0 < n) {m k : ℕ} (hm : m ≤ k) (w : unitary (Mat m (Mat n C))) :
+    unitaryEmbedTo (A := C) (Nat.mul_le_mul_right n hm) (k1StabToU (C := C) n m w) =
+      k1StabToU (C := C) n k (unitaryEmbedTo (A := Mat n C) hm w) := by
+  apply Subtype.ext; ext i j
+  have hi : finProdFinEquiv.symm i =
+      (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩, ⟨i.val % n, Nat.mod_lt _ hn⟩) := by
+    simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+  have hj : finProdFinEquiv.symm j =
+      (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩, ⟨j.val % n, Nat.mod_lt _ hn⟩) := by
+    simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+  rw [coe_unitaryEmbedTo_apply]
+  change _ = (unitaryEmbedTo hm w).1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+    (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
+  rw [coe_unitaryEmbedTo_apply]
+  have hlt_i : i.val < m * n ↔ i.val / n < m := (Nat.div_lt_iff_lt_mul hn).symm
+  have hlt_j : j.val < m * n ↔ j.val / n < m := (Nat.div_lt_iff_lt_mul hn).symm
+  have hdiv_eq : i.divNat = j.divNat ↔ i.val / n = j.val / n := by
+    simp [Fin.ext_iff, Fin.divNat]
+  by_cases hi' : i.val < m * n <;> by_cases hj' : j.val < m * n
+  · have hi1 : i.val / n < m := hlt_i.mp hi'
+    have hj1 : j.val / n < m := hlt_j.mp hj'
+    rw [dite_eq_left hi', dite_eq_left hj', hi, hj]
+    simp only [hi1, hj1, ↓reduceDIte]
+    rfl
+  · have hi1 : i.val / n < m := hlt_i.mp hi'
+    have hj1 : ¬ j.val / n < m := mt hlt_j.mpr hj'
+    rw [dite_eq_left hi', dite_eq_right hj', hi, hj]
+    simp only [hi1, hj1, ↓reduceDIte]; rfl
+  · have hi1 : ¬ i.val / n < m := mt hlt_i.mpr hi'
+    have hj1 : j.val / n < m := hlt_j.mp hj'
+    have hij : i ≠ j := fun h => hi' (h ▸ hj')
+    have hne : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) ≠
+        ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := fun h => by
+      have hv : i.val / n = j.val / n := congrArg Fin.val h
+      exact hi1 (hv ▸ hj1)
+    rw [dite_eq_right hi', ite_eq_right hij, hi, hj]
+    simp only [hi1, hne, ↓reduceDIte, ↓reduceIte]; rfl
+  · have hi1 : ¬ i.val / n < m := mt hlt_i.mpr hi'
+    rw [dite_eq_right hi', hi, hj]
+    by_cases hij : i = j
+    · subst hij
+      simp only [hi1, ↓reduceDIte, ↓reduceIte]
+      exact (Matrix.one_apply_eq _).symm
+    · by_cases hd : i.divNat = j.divNat
+      · have hdv : i.val / n = j.val / n := hdiv_eq.mp hd
+        have hfeq : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) =
+            ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := Fin.ext hdv
+        have hm' : (⟨i.val % n, Nat.mod_lt _ hn⟩ : Fin n) ≠ ⟨j.val % n, Nat.mod_lt _ hn⟩ :=
+          fun hmod => hij (finProdFinEquiv.symm.injective (by
+            rw [hi, hj]
+            exact Prod.ext (Fin.ext hdv) hmod))
+        simp only [hij, hi1, hfeq, ↓reduceDIte, ↓reduceIte]
+        exact (Matrix.one_apply_ne hm').symm
+      · have hne : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin k) ≠
+            ⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ := fun h =>
+          hd (hdiv_eq.mpr (congrArg Fin.val h))
+        simp only [hij, hi1, hne, ↓reduceDIte, ↓reduceIte]; rfl
+
+/-- The forward stabilization map `K₁(Mat n C) →+ K₁(C)`. -/
+noncomputable def k1StabToF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    K1Unital (Mat n C) →+ K1Unital C :=
+  let toU := k1StabToU (C := C) n
+  { toFun := Quotient.lift (fun u => K1Unital.classOf (toU u.1 u.2))
+        fun u v ⟨k, hu, hv, hj⟩ => by
+          refine Quotient.sound ⟨k * n, Nat.mul_le_mul_right n hu, Nat.mul_le_mul_right n hv, ?_⟩
+          rw [k1StabToU_embedTo n hn hu u.2, k1StabToU_embedTo n hn hv v.2]
+          obtain ⟨γ⟩ := hj
+          exact ⟨γ.map (Continuous.subtype_mk
+            ((continuous_matMulEquiv k n).comp continuous_subtype_val) _)⟩
+    map_zero' := by
+      change K1Unital.classOf (toU 0 1) = 0
+      rw [map_one, K1Unital.classOf_one]
+    map_add' := Quotient.ind fun u => Quotient.ind fun v => by
+        change K1Unital.classOf (toU (u.1 + v.1) (unitaryDiagSum u.2 v.2)) =
+          K1Unital.classOf (unitaryDiagSum (toU u.1 u.2) (toU v.1 v.2))
+        have h := matMulEquiv_diagSum u.2.1 v.2.1
+        rw [← K1Unital.classOf_cast (Nat.add_mul u.1 v.1 n).symm
+          (unitaryDiagSum (toU u.1 u.2) (toU v.1 v.2))]
+        congr 1; apply Subtype.ext; exact h }
+
+lemma continuous_cornerUnitaryMap {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) (k : ℕ) :
+    Continuous (cornerUnitaryMap (A := C) n hn k) :=
+  Continuous.subtype_mk
+    (continuous_pi fun i => continuous_pi fun j =>
+      continuous_pi fun r => continuous_pi fun s => by
+        by_cases hrs : r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩
+        · have hc : Continuous fun w : unitary (Mat k C) => w.1 i j :=
+            (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)
+          refine hc.congr fun w => ?_
+          change w.1 i j = if r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ then w.1 i j
+            else if i = j ∧ r = s then 1 else 0
+          rw [ite_eq_left hrs]
+        · refine (continuous_const (y := if i = j ∧ r = s then (1 : C) else 0)).congr fun w => ?_
+          change (if i = j ∧ r = s then (1 : C) else 0) =
+            if r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ then w.1 i j
+            else if i = j ∧ r = s then 1 else 0
+          rw [ite_eq_right hrs]) _
+
+lemma cornerUnitaryMap_diagSum {C : Type*} [CStarAlgebra C]
+    (n : ℕ) (hn : 0 < n) {m₁ m₂ : ℕ} (u : unitary (Mat m₁ C)) (v : unitary (Mat m₂ C)) :
+    (cornerUnitaryMap (A := C) n hn (m₁ + m₂) (unitaryDiagSum u v)).1 =
+      (unitaryDiagSum (cornerUnitaryMap (A := C) n hn m₁ u)
+        (cornerUnitaryMap (A := C) n hn m₂ v)).1 := by
+  apply Matrix.ext; intro i j; apply Matrix.ext; intro r s
+  change (if r = ⟨0, hn⟩ ∧ s = ⟨0, hn⟩ then diagSum u.1 v.1 i j
+    else if i = j ∧ r = s then 1 else 0) =
+    diagSum (cornerUnitaryMap n hn m₁ u).1 (cornerUnitaryMap n hn m₂ v).1 i j r s
+  by_cases hi : i.val < m₁
+  · have hi' : i = Fin.castAdd m₂ ⟨i.val, hi⟩ := Fin.ext rfl
+    by_cases hj : j.val < m₁
+    · have hj' : j = Fin.castAdd m₂ ⟨j.val, hj⟩ := Fin.ext rfl
+      rw [hi', hj', diagSum_apply_castAdd, diagSum_apply_castAdd]
+      simp only [cornerUnitaryMap, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.of_apply,
+        Fin.ext_iff, Fin.val_castAdd]
+    · have hj' : j = Fin.natAdd m₁ ⟨j.val - m₁, by omega⟩ :=
+        Fin.ext (by change j.val = m₁ + (j.val - m₁); omega)
+      rw [hi', hj', diagSum_apply_castAdd_natAdd, diagSum_apply_castAdd_natAdd]
+      have hne : Fin.castAdd m₂ ⟨i.val, hi⟩ ≠ Fin.natAdd m₁ ⟨j.val - m₁, by omega⟩ := by
+        intro h; have hv := congrArg Fin.val h
+        simp only [Fin.val_castAdd, Fin.val_natAdd] at hv; omega
+      simp only [hne, false_and, ite_false, Matrix.zero_apply, ite_self]
+  · have hi' : i = Fin.natAdd m₁ ⟨i.val - m₁, by omega⟩ :=
+      Fin.ext (by change i.val = m₁ + (i.val - m₁); omega)
+    by_cases hj : j.val < m₁
+    · have hj' : j = Fin.castAdd m₂ ⟨j.val, hj⟩ := Fin.ext rfl
+      rw [hi', hj', diagSum_apply_natAdd_castAdd, diagSum_apply_natAdd_castAdd]
+      have hne : Fin.natAdd m₁ ⟨i.val - m₁, by omega⟩ ≠ Fin.castAdd m₂ ⟨j.val, hj⟩ := by
+        intro h; have hv := congrArg Fin.val h
+        simp only [Fin.val_castAdd, Fin.val_natAdd] at hv; omega
+      simp only [hne, false_and, ite_false, Matrix.zero_apply, ite_self]
+    · have hj' : j = Fin.natAdd m₁ ⟨j.val - m₁, by omega⟩ :=
+        Fin.ext (by change j.val = m₁ + (j.val - m₁); omega)
+      rw [hi', hj', diagSum_apply_natAdd, diagSum_apply_natAdd]
+      have heq : i.val - m₁ = j.val - m₁ ↔ m₁ + (i.val - m₁) = m₁ + (j.val - m₁) := by omega
+      simp only [cornerUnitaryMap, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.of_apply,
+        Fin.ext_iff, Fin.val_natAdd, heq]
+
+lemma k1StabInvF_wellDef {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n)
+    (u v : UInf C) (h : UOneEq u v) :
+    K1Unital.classOf (cornerUnitaryMap (A := C) n hn u.1 u.2) =
+      K1Unital.classOf (cornerUnitaryMap (A := C) n hn v.1 v.2) := by
+  obtain ⟨k, hu, hv, hj⟩ := h
+  refine Quotient.sound ⟨k, hu, hv, ?_⟩
+  have h1 := cornerUnitaryMap_embedTo (C := C) n hn hu u.2
+  have h2 := cornerUnitaryMap_embedTo (C := C) n hn hv v.2
+  obtain ⟨γ⟩ := hj
+  exact ⟨{
+    toFun := fun t => cornerUnitaryMap (A := C) n hn k (γ t)
+    continuous_toFun := (continuous_cornerUnitaryMap n hn k).comp γ.continuous
+    source' := (congrArg (cornerUnitaryMap (A := C) n hn k) γ.source).trans h1.symm
+    target' := (congrArg (cornerUnitaryMap (A := C) n hn k) γ.target).trans h2.symm }⟩
+
+/-- The inverse stabilization map `K₁(C) →+ K₁(Mat n C)` via `cornerUnitaryMap`. -/
+noncomputable def k1StabInvF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    K1Unital C →+ K1Unital (Mat n C) :=
+  { toFun := Quotient.lift (s := uOneSetoid C)
+      (fun u => K1Unital.classOf (cornerUnitaryMap (A := C) n hn u.1 u.2))
+      (k1StabInvF_wellDef n hn)
+    map_zero' := by
+      have h : cornerUnitaryMap (A := C) n hn 0 1 = 1 := map_one _
+      exact (congrArg K1Unital.classOf h).trans (K1Unital.classOf_one 0)
+    map_add' := Quotient.ind fun u => Quotient.ind fun v => by
+      exact congrArg K1Unital.classOf (Subtype.ext (cornerUnitaryMap_diagSum n hn u.2 v.2)) }
+
+private lemma k1StabToU_corner_joined_embed {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n)
+    {m : ℕ} (u : unitary (Mat m C)) :
+    Joined (k1StabToU (C := C) n m (cornerUnitaryMap n hn m u))
+      (unitaryEmbedTo (Nat.le_mul_of_pos_right m hn) u) := by
+  let toU := k1StabToU (C := C) n
+  have hm_le : m ≤ m * n := Nat.le_mul_of_pos_right m hn
+  let S₁ : Finset (Fin (m * n)) :=
+    Finset.univ.filter fun k => (finProdFinEquiv.symm k).2 = ⟨0, hn⟩
+  let S₂ : Finset (Fin (m * n)) := Finset.univ.filter fun k => k.val < m
+  let f₁₂ : {k // k ∈ S₁} ≃ {k // k ∈ S₂} :=
+    { toFun := fun ⟨k, _⟩ => ⟨⟨(finProdFinEquiv.symm k).1.val, by omega⟩, by
+        simp only [S₂, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact (finProdFinEquiv.symm k).1.isLt⟩
+      invFun := fun ⟨k, hk⟩ => ⟨finProdFinEquiv (⟨k.val, (Finset.mem_filter.mp hk).2⟩, ⟨0, hn⟩), by
+        simp only [S₁, Finset.mem_filter, Finset.mem_univ, true_and, Equiv.symm_apply_apply]⟩
+      left_inv := fun ⟨k, hk⟩ => by
+        apply Subtype.ext
+        have hk2 : (finProdFinEquiv.symm k).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hk).2
+        change finProdFinEquiv (⟨(finProdFinEquiv.symm k).1.val, (finProdFinEquiv.symm k).1.isLt⟩, ⟨0, hn⟩) = k
+        rw [Fin.eta, ← hk2, Prod.mk.eta, Equiv.apply_symm_apply]
+      right_inv := fun ⟨k, hk⟩ => by
+        apply Subtype.ext; ext; simp [Equiv.symm_apply_apply] }
+  let e : Fin (m * n) ≃ Fin (m * n) := f₁₂.extendSubtype
+  have hj := joined_perm_conj e.symm (unitaryEmbedTo hm_le u)
+  have heq : Unitary.mapEquiv { (reindexStarAlgEquiv (A := C) e.symm).toMulEquiv with
+      map_star' := map_star (reindexStarAlgEquiv (A := C) e.symm) } (unitaryEmbedTo hm_le u) =
+      toU m (cornerUnitaryMap n hn m u) := by
+    apply Subtype.ext; ext i j
+    change (unitaryEmbedTo hm_le u).1 (e i) (e j) =
+      if (finProdFinEquiv.symm i).2 = ⟨0, hn⟩ ∧ (finProdFinEquiv.symm j).2 = ⟨0, hn⟩
+      then u.1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+      else if (finProdFinEquiv.symm i).1 = (finProdFinEquiv.symm j).1 ∧
+        (finProdFinEquiv.symm i).2 = (finProdFinEquiv.symm j).2 then 1 else 0
+    rw [coe_unitaryEmbedTo_apply]
+    by_cases hi : i ∈ S₁ <;> by_cases hj : j ∈ S₁
+    · have hi2 : (finProdFinEquiv.symm i).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hi).2
+      have hj2 : (finProdFinEquiv.symm j).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hj).2
+      have hei : (e i).val = (finProdFinEquiv.symm i).1.val := by
+        rw [show e i = (f₁₂ ⟨i, hi⟩).1 from f₁₂.extendSubtype_apply_of_mem i hi]
+        rfl
+      have hej : (e j).val = (finProdFinEquiv.symm j).1.val := by
+        rw [show e j = (f₁₂ ⟨j, hj⟩).1 from f₁₂.extendSubtype_apply_of_mem j hj]
+        rfl
+      have him : i.modNat = ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hi2
+      have hjm : j.modNat = ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hj2
+      have hi_div : i.val / n < m := (Nat.div_lt_iff_lt_mul hn).mpr i.isLt
+      have hj_div : j.val / n < m := (Nat.div_lt_iff_lt_mul hn).mpr j.isLt
+      simp only [finProdFinEquiv_symm_apply] at hei hej
+      simp [hei, hej, him, hjm, hi_div, hj_div]; rfl
+    · have hi2 : (finProdFinEquiv.symm i).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hi).2
+      have hj2 : (finProdFinEquiv.symm j).2 ≠ ⟨0, hn⟩ := by simpa [S₁] using hj
+      have hei : (e i).val < m := (Finset.mem_filter.mp (f₁₂.extendSubtype_mem i hi)).2
+      have hej : ¬ (e j).val < m := by simpa [S₂] using f₁₂.extendSubtype_not_mem j hj
+      have him : i.modNat = ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hi2
+      have hjm : j.modNat ≠ ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hj2
+      have hne_m : i.modNat ≠ j.modNat := by rw [him]; exact Ne.symm hjm
+      simp [hei, hej, hjm, hne_m]
+    · have hi2 : (finProdFinEquiv.symm i).2 ≠ ⟨0, hn⟩ := by simpa [S₁] using hi
+      have hj2 : (finProdFinEquiv.symm j).2 = ⟨0, hn⟩ := (Finset.mem_filter.mp hj).2
+      have hei : ¬ (e i).val < m := by simpa [S₂] using f₁₂.extendSubtype_not_mem i hi
+      have hej : (e j).val < m := (Finset.mem_filter.mp (f₁₂.extendSubtype_mem j hj)).2
+      have hne : e i ≠ e j := fun h => hei (h ▸ hej)
+      have him : i.modNat ≠ ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hi2
+      have hjm : j.modNat = ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hj2
+      simp [hei, hne, him, hjm]
+    · have hi2 : (finProdFinEquiv.symm i).2 ≠ ⟨0, hn⟩ := by simpa [S₁] using hi
+      have hei : ¬ (e i).val < m := by simpa [S₂] using f₁₂.extendSubtype_not_mem i hi
+      have him : i.modNat ≠ ⟨0, hn⟩ := by simpa [finProdFinEquiv_symm_apply] using hi2
+      have hij_eq : e i = e j ↔ i.divNat = j.divNat ∧ i.modNat = j.modNat := by
+        have h : e i = e j ↔ (finProdFinEquiv.symm i).1 = (finProdFinEquiv.symm j).1 ∧
+            (finProdFinEquiv.symm i).2 = (finProdFinEquiv.symm j).2 := by
+          rw [e.injective.eq_iff, ← Prod.ext_iff, finProdFinEquiv.symm.injective.eq_iff]
+        simpa [finProdFinEquiv_symm_apply] using h
+      simp [hei, him, hij_eq]
+  rwa [heq] at hj
+
+lemma k1Stab_invF_toF_perm_joined {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n)
+    (m : ℕ) (u : unitary (Mat m (Mat n C))) :
+    Joined (k1StabToU (C := C) n (m * n) (cornerUnitaryMap n hn (m * n) (k1StabToU n m u)))
+      (k1StabToU n (m * n) (unitaryEmbedTo (Nat.le_mul_of_pos_right m hn) u)) := by
+  have hj := k1StabToU_corner_joined_embed n hn (k1StabToU (C := C) n m u)
+  rwa [k1StabToU_embedTo n hn (Nat.le_mul_of_pos_right m hn) u] at hj
+
+lemma joined_of_joined_k1StabToU {C : Type*} [CStarAlgebra C] (n k : ℕ)
+    {a b : unitary (Mat k (Mat n C))}
+    (hj : Joined (k1StabToU (C := C) n k a) (k1StabToU n k b)) :
+    Joined a b := by
+  let eMat := matMulEquiv k n (A := C)
+  obtain ⟨γ⟩ := hj
+  have hmem : ∀ t, eMat.symm (γ t).1 ∈ unitary (Mat k (Mat n C)) := fun t => Unitary.map_mem eMat.symm (γ t).2
+  exact ⟨{
+    toFun := fun t => ⟨eMat.symm (γ t).1, hmem t⟩
+    continuous_toFun := Continuous.subtype_mk
+      ((continuous_matMulEquiv_symm k n).comp γ.continuous.subtype_val) hmem
+    source' := Subtype.ext ((congrArg (fun w : unitary (Mat (k * n) C) => eMat.symm w.1) γ.source).trans
+      (eMat.symm_apply_apply a.1))
+    target' := Subtype.ext ((congrArg (fun w : unitary (Mat (k * n) C) => eMat.symm w.1) γ.target).trans
+      (eMat.symm_apply_apply b.1)) }⟩
+
+lemma k1StabToF_classOf {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
+    (u : unitary (Mat m (Mat n C))) :
+    k1StabToF n hn (K1Unital.classOf u) = K1Unital.classOf (k1StabToU n m u) := rfl
+
+lemma k1StabInvF_classOf {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
+    (u : unitary (Mat m C)) :
+    k1StabInvF n hn (K1Unital.classOf u) =
+      K1Unital.classOf (cornerUnitaryMap (A := C) n hn m u) := by
+  have h : Quotient.lift (s := uOneSetoid C)
+      (fun v : UInf C => K1Unital.classOf (cornerUnitaryMap (A := C) n hn v.1 v.2))
+      (k1StabInvF_wellDef n hn) (Quotient.mk (uOneSetoid C) ⟨m, u⟩) =
+      K1Unital.classOf (cornerUnitaryMap (A := C) n hn m u) :=
+    Quotient.lift_mk (s := uOneSetoid C) _ _ ⟨m, u⟩
+  exact h
+
+lemma k1Stab_invF_toF_apply {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) {m : ℕ}
+    (u : unitary (Mat m (Mat n C))) :
+    k1StabInvF n hn (k1StabToF n hn (K1Unital.classOf u)) = K1Unital.classOf u := by
+  rw [k1StabToF_classOf, k1StabInvF_classOf]
+  have hm_le : m ≤ m * n := Nat.le_mul_of_pos_right m hn
+  have hjM : Joined (cornerUnitaryMap (A := C) n hn (m * n) (k1StabToU (C := C) n m u))
+      (unitaryEmbedTo hm_le u) :=
+    joined_of_joined_k1StabToU n (m * n) (k1Stab_invF_toF_perm_joined n hn m u)
+  have hq : K1Unital.classOf (cornerUnitaryMap (A := C) n hn (m * n) (k1StabToU (C := C) n m u)) =
+      K1Unital.classOf (unitaryEmbedTo hm_le u) :=
+    Quotient.sound (UOneEq.of_joined hjM)
+  exact hq.trans (K1Unital.classOf_embedTo hm_le u)
+
+lemma k1Stab_invF_toF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    (k1StabInvF (C := C) n hn).comp (k1StabToF n hn) = AddMonoidHom.id _ := by
+  apply AddMonoidHom.ext
+  intro x
+  refine Quotient.inductionOn x fun ⟨m, u⟩ => ?_
+  exact k1Stab_invF_toF_apply n hn u
+
+lemma k1Stab_toF_invF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    (k1StabToF (C := C) n hn).comp (k1StabInvF n hn) = AddMonoidHom.id _ := by
+  ext x
+  refine Quotient.inductionOn x fun ⟨m, u⟩ => ?_
+  change K1Unital.classOf (k1StabToU n m (cornerUnitaryMap n hn m u)) = K1Unital.classOf u
+  exact (Quotient.sound (UOneEq.of_joined (k1StabToU_corner_joined_embed n hn u))).trans
+    (K1Unital.classOf_embedTo (Nat.le_mul_of_pos_right m hn) u)
+
+/-- **Matrix stability of `K₁` for unital C*-algebras** (Rørdam Section 8.2):
+`K1Unital (Mat n A) ≃+ K1Unital A` for every `n > 0`. -/
+noncomputable def K1Unital.stabilityEquiv {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) :
+    K1Unital (Mat n C) ≃+ K1Unital C :=
+  AddMonoidHom.toAddEquiv (k1StabToF n hn) (k1StabInvF n hn)
+    (k1Stab_invF_toF n hn) (k1Stab_toF_invF n hn)
+
+/-- Canonical inclusion `Unitization ℂ (CStarMatrix (Fin n) (Fin n) C) →⋆ₐ[ℂ] M_n(Unitization ℂ C)`,
+obtained by composing `unitizationMatInclRaw` with `CStarMatrix.ofMatrix.symm`. -/
+def unitizationMatIncl {C : Type*} [NonUnitalCStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
+    (n : ℕ) :
+    Unitization ℂ (CStarMatrix (Fin n) (Fin n) C) →⋆ₐ[ℂ] Mat n (Unitization ℂ C) :=
+  (unitizationMatInclRaw n).comp
+    (Unitization.starMap
+      { toFun := CStarMatrix.ofMatrix.symm
+        map_smul' := fun _ _ => rfl
+        map_zero' := rfl
+        map_add' := fun _ _ => rfl
+        map_mul' := fun _ _ => rfl
+        map_star' := fun _ => rfl })
+
+private lemma unitizationMatIncl_apply {C : Type*} [NonUnitalCStarAlgebra C] [PartialOrder C]
+    [StarOrderedRing C] (n : ℕ) (x : Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)) (i j : Fin n) :
+    unitizationMatIncl n x i j =
+      (if i = j then Unitization.inl x.fst else 0) + (x.snd i j : Unitization ℂ C) := by
+  simp [unitizationMatIncl, Unitization.starMap_apply, Unitization.algebraMap_eq_inl,
+    unitizationMatInclRaw_apply, Unitization.fst_inl, Unitization.snd_inl]
+  rfl
+
+private lemma unitizationMatIncl_injective {C : Type*} [NonUnitalCStarAlgebra C] [PartialOrder C]
+    [StarOrderedRing C] {n : ℕ} (hn : 0 < n) :
+    Function.Injective (unitizationMatIncl (C := C) n) := by
+  intro a b hab
+  simp only [unitizationMatIncl, StarAlgHom.comp_apply] at hab
+  exact Unitization.starMap_injective CStarMatrix.ofMatrix.symm.injective
+    (unitizationMatInclRaw_injective hn hab)
+
+lemma continuous_unitizationMatIncl {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n : ℕ) :
+    Continuous (unitizationMatIncl (C := C) n) := by
+  refine continuous_pi fun i => continuous_pi fun j => ?_
+  have h1 : Continuous fun x : Unitization ℂ (CStarMatrix (Fin n) (Fin n) C) =>
+      if i = j then (Unitization.inl x.fst : Unitization ℂ C) else 0 := by
+    by_cases h : i = j
+    · simp only [h, ite_true]
+      exact (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp Unitization.continuous_fst
+    · simp only [h, ite_false]
+      exact continuous_const
+  have hentry : Continuous fun M : CStarMatrix (Fin n) (Fin n) C => M i j :=
+    (CStarMatrix.ofMatrixL (m := Fin n) (n := Fin n) (A := C)).symm.continuous.matrix_elem i j
+  have hinr : Continuous fun c : C => (c : Unitization ℂ C) := Unitization.continuous_inr
+  have heq : (fun a => unitizationMatIncl n a i j) =
+      fun a => (if i = j then (Unitization.inl a.fst : Unitization ℂ C) else 0) +
+        (a.snd i j : Unitization ℂ C) := funext fun a => unitizationMatIncl_apply n a i j
+  rw [heq]
+  exact h1.add (hinr.comp (hentry.comp Unitization.continuous_snd))
+
+/-- Lift a matrix in `Mat k (Mat n (Unitization ℂ C))` with identity scalar part to
+`Mat k (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))`. -/
+private def unitizationMatInclLift {C : Type*} [NonUnitalCStarAlgebra C] [PartialOrder C]
+    [StarOrderedRing C] (n k : ℕ) (X : Mat k (Mat n (Unitization ℂ C))) :
+    Mat k (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)) :=
+  Matrix.of fun i j => Unitization.inl (if i = j then 1 else 0) +
+    Unitization.inr (CStarMatrix.ofMatrix (Matrix.of fun r s => (X i j r s).snd))
+
+private lemma mapMat_unitizationMatIncl_injective {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    Function.Injective (mapMat k (unitizationMatIncl (C := C) n)) :=
+  mapMat_injective k (unitizationMatIncl_injective hn)
+
+private lemma mapMat_unitizationMatIncl_lift {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n k : ℕ) (X : Mat k (Mat n (Unitization ℂ C)))
+    (hπX : mapMat k (mapMat n (unitizationProjHom C)) X = 1) :
+    mapMat k (unitizationMatIncl (C := C) n) (unitizationMatInclLift n k X) = X := by
+  apply Matrix.ext; intro i j; apply Matrix.ext; intro r s
+  have h0 := congrFun (congrFun (congrFun (congrFun hπX i) j) r) s
+  rw [mapMat_apply, mapMat_apply] at h0
+  have h0' : (X i j r s).fst = if i = j then if r = s then 1 else 0 else 0 := by
+    have h0'' : (X i j r s).fst = (1 : Mat k (Mat n ℂ)) i j r s := h0
+    by_cases hij : i = j <;> by_cases hrs : r = s <;>
+      simpa [Matrix.one_apply, hij, hrs] using h0''
+  rw [mapMat_apply]
+  apply Unitization.ext
+  · by_cases hij : i = j <;> by_cases hrs : r = s
+    · subst hij; subst hrs; simpa [unitizationMatInclLift, unitizationMatIncl_apply] using h0'.symm
+    · subst hij; simpa [unitizationMatInclLift, unitizationMatIncl_apply, hrs] using h0'.symm
+    · subst hrs; simpa [unitizationMatInclLift, unitizationMatIncl_apply, hij] using h0'.symm
+    · simpa [unitizationMatInclLift, unitizationMatIncl_apply, hij, hrs] using h0'.symm
+  · by_cases hrs : r = s <;>
+      simp [unitizationMatInclLift, unitizationMatIncl_apply, hrs, Unitization.snd_inl]
+
+private lemma unitizationMatInclLift_mem_unitary {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] {n : ℕ} (hn : 0 < n) (k : ℕ)
+    (u : unitary (Mat k (Mat n (Unitization ℂ C))))
+    (hπu : mapMat k (mapMat n (unitizationProjHom C)) u.1 = 1) :
+    unitizationMatInclLift n k u.1 ∈
+      unitary (Mat k (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) := by
+  have hinjM := mapMat_unitizationMatIncl_injective (C := C) hn k
+  have hmap := mapMat_unitizationMatIncl_lift n k u.1 hπu
+  rw [Unitary.mem_iff]
+  exact ⟨hinjM (by rw [map_mul, map_star, hmap, map_one]; exact (Unitary.mem_iff.mp u.2).1),
+    hinjM (by rw [map_mul, map_star, hmap, map_one]; exact (Unitary.mem_iff.mp u.2).2)⟩
+
+private lemma continuous_unitizationMatInclLift {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n k : ℕ) :
+    Continuous (unitizationMatInclLift (C := C) n k) := by
+  refine continuous_pi fun i => continuous_pi fun j => ?_
+  have hsnd : Continuous (fun M : Mat n (Unitization ℂ C) =>
+      (CStarMatrix.ofMatrix (Matrix.of fun r s => (M r s).snd) :
+        CStarMatrix (Fin n) (Fin n) C)) :=
+    (CStarMatrix.ofMatrixL (m := Fin n) (n := Fin n) (A := C)).continuous.comp
+      (continuous_id.matrix_map Unitization.continuous_snd)
+  exact continuous_const.add
+    (Unitization.continuous_inr.comp
+      (hsnd.comp ((continuous_apply j).comp (continuous_apply i))))
+
+lemma unitizationMatIncl_k1_surj {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n : ℕ) (hn : 0 < n) :
+    Function.Surjective (K1Unital.map (unitizationMatIncl (C := C) n) (continuous_unitizationMatIncl n)) := by
+  let ι := unitizationMatIncl (C := C) n
+  let π : Mat n (Unitization ℂ C) →⋆ₐ[ℂ] Mat n ℂ := mapMat n (unitizationProjHom C)
+  let σ : Mat n ℂ →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := mapMat n (StarAlgHom.ofId ℂ (Unitization ℂ C))
+  have hι_cont : Continuous ι := continuous_unitizationMatIncl n
+  let hι_map := K1Unital.map ι hι_cont
+  intro y
+  refine Quotient.inductionOn y fun ⟨m, u⟩ => ?_
+  let vℂ : unitary (Mat (m * n) ℂ) :=
+    ⟨matMulEquiv m n (mapMat m π u.1),
+      Unitary.map_mem (matMulEquiv m n) (Unitary.map_mem (mapMat m π) u.2)⟩
+  obtain ⟨γ⟩ := unitary_complex_joined_one vℂ
+  let eM := matMulEquiv m n (A := ℂ)
+  let wPath : unitInterval → unitary (Mat m (Mat n (Unitization ℂ C))) := fun t =>
+    unitaryMapMat σ ⟨eM.symm (γ t).1, Unitary.map_mem eM.symm (γ t).2⟩
+  let w := wPath 0
+  let u' : unitary (Mat m (Mat n (Unitization ℂ C))) := star w * u
+  have hu'_eq : K1Unital.classOf u' = K1Unital.classOf u :=
+    Quotient.sound (UOneEq.of_joined ⟨{
+      toFun := fun t => star (wPath t) * u
+      continuous_toFun := by
+        refine Continuous.subtype_mk ?_ _
+        have hc : Continuous (fun t => (wPath t).1) :=
+          ((continuous_matMulEquiv_symm m n).comp γ.continuous.subtype_val).matrix_map
+            (continuous_id.matrix_map (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))))
+        exact (continuous_star.comp hc).mul continuous_const
+      source' := rfl
+      target' := by
+        apply Subtype.ext
+        have h1 : (wPath 1).1 = 1 := by
+          simp [wPath, γ.target, map_one]
+        change star (wPath 1).1 * u.1 = u.1
+        rw [h1, star_one, one_mul] }⟩)
+  have hπu' : mapMat m π u'.1 = 1 := by
+    change mapMat m π (star w.1 * u.1) = 1
+    rw [map_mul, map_star]
+    have hπw : mapMat m π w.1 = mapMat m π u.1 := by
+      ext i j r s
+      rw [mapMat_apply, mapMat_apply, mapMat_apply, mapMat_apply]
+      have : (w.1 i j r s) = Unitization.inl ((eM.symm (γ 0).1) i j r s) := rfl
+      rw [this, γ.source]
+      change (Unitization.inl ((eM.symm (eM (mapMat m π u.1))) i j r s) : Unitization ℂ C).fst =
+        (mapMat m π u.1) i j r s
+      simp [eM]
+    rw [hπw]
+    exact (Unitary.mem_iff.mp (unitaryMapMat π u).2).1
+  let liftU := unitizationMatInclLift n m u'.1
+  have hlift_map : mapMat m ι liftU = u'.1 := mapMat_unitizationMatIncl_lift n m u'.1 hπu'
+  have hlift_unit : liftU ∈ unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) :=
+    unitizationMatInclLift_mem_unitary hn m u' hπu'
+  refine ⟨K1Unital.classOf ⟨liftU, hlift_unit⟩, ?_⟩
+  change hι_map (K1Unital.classOf ⟨liftU, hlift_unit⟩) = K1Unital.classOf u
+  rw [← hu'_eq]
+  change K1Unital.classOf (unitaryMapMat ι ⟨liftU, hlift_unit⟩) = K1Unital.classOf u'
+  congr 1; exact Subtype.ext hlift_map
+
+lemma unitizationMatIncl_lift_h0 {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n : ℕ) {m k : ℕ} (hm : m ≤ k)
+    (u' : unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))))
+    (hπu' : mapMat m (mapMat n (unitizationProjHom C)) (mapMat m (unitizationMatIncl (C := C) n) u'.1) = 1)
+    (g0 : unitary (Mat k (Mat n (Unitization ℂ C))))
+    (hg0 : g0 = unitaryEmbedTo hm (unitaryMapMat (unitizationMatIncl (C := C) n) u')) :
+    star (mapMat k ((mapMat n (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp (mapMat n (unitizationProjHom C))) g0.1) * g0.1 =
+      mapMat k (unitizationMatIncl (C := C) n) (unitaryEmbedTo hm u').1 := by
+  let ι := unitizationMatIncl (C := C) n
+  let π : Mat n (Unitization ℂ C) →⋆ₐ[ℂ] Mat n ℂ := mapMat n (unitizationProjHom C)
+  let σ : Mat n ℂ →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := mapMat n (StarAlgHom.ofId ℂ (Unitization ℂ C))
+  rw [hg0]
+  have hσπ_src : mapMat k (σ.comp π) (unitaryEmbedTo hm (unitaryMapMat ι u')).1 = 1 := by
+    change (unitaryMapMat (σ.comp π) (unitaryEmbedTo hm (unitaryMapMat ι u'))).1 = 1
+    rw [unitaryMapMat_unitaryEmbedTo hm (σ.comp π) (unitaryMapMat ι u')]
+    have h1 : mapMat m (σ.comp π) (mapMat m ι u'.1) = 1 := by
+      rw [mapMat_comp, StarAlgHom.comp_apply, hπu', map_one]
+    have hu1 : unitaryMapMat (σ.comp π) (unitaryMapMat ι u') = 1 := Subtype.ext h1
+    rw [hu1, unitaryEmbedTo_one]; rfl
+  calc star (mapMat k (σ.comp π) (unitaryEmbedTo hm (unitaryMapMat ι u')).1) *
+          (unitaryEmbedTo hm (unitaryMapMat ι u')).1
+      = star (1 : Mat k (Mat n (Unitization ℂ C))) * (unitaryEmbedTo hm (unitaryMapMat ι u')).1 := by
+          rw [hσπ_src]
+    _ = (unitaryEmbedTo hm (unitaryMapMat ι u')).1 := by rw [star_one, one_mul]
+    _ = (unitaryMapMat ι (unitaryEmbedTo hm u')).1 :=
+          (congrArg Subtype.val (unitaryMapMat_unitaryEmbedTo hm ι u')).symm
+    _ = mapMat k ι (unitaryEmbedTo hm u').1 := rfl
+
+lemma unitizationMatIncl_lift_joined_one {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n : ℕ) (hn : 0 < n) {m : ℕ}
+    (u' : unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))))
+    (hιu'_zero : K1Unital.classOf (unitaryMapMat (unitizationMatIncl (C := C) n) u') = 0)
+    (hπu' : mapMat m (mapMat n (unitizationProjHom C)) (mapMat m (unitizationMatIncl (C := C) n) u'.1) = 1) :
+    (K1Unital.classOf u' : K1 (CStarMatrix (Fin n) (Fin n) C)) = 0 := by
+  let ι := unitizationMatIncl (C := C) n
+  let π : Mat n (Unitization ℂ C) →⋆ₐ[ℂ] Mat n ℂ := mapMat n (unitizationProjHom C)
+  let σ : Mat n ℂ →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := mapMat n (StarAlgHom.ofId ℂ (Unitization ℂ C))
+  obtain ⟨k, hm, _, hj⟩ := Quotient.exact hιu'_zero
+  rw [unitaryEmbedTo_one] at hj
+  obtain ⟨γ⟩ := hj
+  -- Form `δ(t) = (σ(π(γ(t))))⁻¹ * γ(t)`, which satisfies `π(δ(t)) = 1` for all `t`.
+  let δ : unitInterval → unitary (Mat k (Mat n (Unitization ℂ C))) := fun t =>
+    star (unitaryMapMat (σ.comp π) (γ t)) * γ t
+  have hπδ : ∀ t, mapMat k π (δ t).1 = 1 := fun t => by
+    change mapMat k π (star (mapMat k (σ.comp π) (γ t).1) * (γ t).1) = 1
+    rw [map_mul, map_star]
+    have hπσ : mapMat k π (mapMat k (σ.comp π) (γ t).1) = mapMat k π (γ t).1 := by
+      ext i j r s; simp [σ, π, mapMat_apply, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [hπσ]
+    exact (Unitary.mem_iff.mp (unitaryMapMat π (γ t)).2).1
+  let liftPath : unitInterval → Mat k (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)) :=
+    fun t => unitizationMatInclLift n k (δ t).1
+  have hlift_map : ∀ t, mapMat k ι (liftPath t) = (δ t).1 := fun t =>
+    mapMat_unitizationMatIncl_lift n k (δ t).1 (hπδ t)
+  have hinjM := mapMat_unitizationMatIncl_injective (C := C) hn k
+  have hlift_unit : ∀ t,
+      liftPath t ∈ unitary (Mat k (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) := fun t =>
+    unitizationMatInclLift_mem_unitary hn k (δ t) (hπδ t)
+  have hδ_cont : Continuous (fun t => (δ t).1) := by
+    have hγc : Continuous (fun t => (γ t).1) := γ.continuous.subtype_val
+    have hσπc : Continuous (fun t => mapMat k (σ.comp π) (γ t).1) :=
+      hγc.matrix_map (continuous_id.matrix_map
+        ((map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp Unitization.continuous_fst))
+    exact (continuous_star.comp hσπc).mul hγc
+  have hcont_lift : Continuous (fun t => (⟨liftPath t, hlift_unit t⟩ :
+      unitary (Mat k (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))))) :=
+    Continuous.subtype_mk ((continuous_unitizationMatInclLift n k).comp hδ_cont) _
+  have h0 : liftPath 0 = (unitaryEmbedTo hm u').1 :=
+    hinjM ((hlift_map 0).trans (unitizationMatIncl_lift_h0 n hm u' hπu' (γ 0) γ.source))
+  have h1 : liftPath 1 = 1 := by
+    apply hinjM
+    rw [hlift_map 1, map_one]
+    change star (mapMat k (σ.comp π) (γ 1).1) * (γ 1).1 = 1
+    rw [γ.target, Submonoid.coe_one, map_one, star_one, one_mul]
+  have hj_u : Joined (unitaryEmbedTo hm u') 1 := ⟨{
+    toFun := fun t => ⟨liftPath t, hlift_unit t⟩
+    continuous_toFun := hcont_lift
+    source' := Subtype.ext h0
+    target' := Subtype.ext h1 }⟩
+  exact Quotient.sound ⟨k, hm, Nat.zero_le k, by rwa [unitaryEmbedTo_one]⟩
+
+lemma unitizationMatIncl_k1_inj {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n : ℕ) (hn : 0 < n) :
+    Function.Injective (K1Unital.map (unitizationMatIncl (C := C) n) (continuous_unitizationMatIncl n)) := by
+  let ι := unitizationMatIncl (C := C) n
+  let π : Mat n (Unitization ℂ C) →⋆ₐ[ℂ] Mat n ℂ := mapMat n (unitizationProjHom C)
+  let σ : Mat n ℂ →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := mapMat n (StarAlgHom.ofId ℂ (Unitization ℂ C))
+  have hι_cont : Continuous ι := continuous_unitizationMatIncl n
+  let hι_map := K1Unital.map ι hι_cont
+  rw [injective_iff_map_eq_zero]
+  intro x hx
+  refine Quotient.inductionOn x (fun ⟨m, u⟩ hx => ?_) hx
+  have hx' : K1Unital.classOf (unitaryMapMat ι u) = 0 := by
+    have hm := K1Unital.map_classOf ι hι_cont u
+    exact hm.symm.trans hx
+  -- Shift `u` by its scalar part so `π(ι(u')) = 1` without changing the `K₁` class.
+  let α : unitary (Mat m ℂ) :=
+    unitaryMapMat (unitizationProjHom (CStarMatrix (Fin n) (Fin n) C)) u
+  obtain ⟨γα⟩ := unitary_complex_joined_one α
+  let wPath : unitInterval → unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) :=
+    fun t => unitaryMapMat (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) (γα t)
+  let u' : unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) := star (wPath 0) * u
+  have hu'_eq : (Quotient.mk (uOneSetoid _) ⟨m, u'⟩ : K1 (CStarMatrix (Fin n) (Fin n) C)) =
+      Quotient.mk (uOneSetoid _) ⟨m, u⟩ :=
+    Quotient.sound (UOneEq.of_joined ⟨{
+      toFun := fun t => star (wPath t) * u
+      continuous_toFun := by
+        refine Continuous.subtype_mk ?_ _
+        have hc : Continuous (fun t => (wPath t).1) :=
+          γα.continuous.subtype_val.matrix_map
+            (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))))
+        exact (continuous_star.comp hc).mul continuous_const
+      source' := rfl
+      target' := by
+        apply Subtype.ext
+        have h1 : (wPath 1).1 = 1 := by simp [wPath, γα.target, map_one]
+        change star (wPath 1).1 * u.1 = u.1
+        rw [h1, star_one, one_mul] }⟩)
+  have hιu'_zero : K1Unital.classOf (unitaryMapMat ι u') = 0 := by
+    have h1 : hι_map (Quotient.mk (uOneSetoid _) ⟨m, u'⟩) = hι_map (Quotient.mk (uOneSetoid _) ⟨m, u⟩) :=
+      congrArg hι_map hu'_eq
+    exact h1.trans hx'
+  have hπu' : mapMat m π (mapMat m ι u'.1) = 1 := by
+    have hfst : mapMat m (unitizationProjHom (CStarMatrix (Fin n) (Fin n) C)) u'.1 = 1 := by
+      change mapMat m (unitizationProjHom _) (star (wPath 0).1 * u.1) = 1
+      rw [map_mul, map_star]
+      have hw : mapMat m (unitizationProjHom _) (wPath 0).1 = α.1 := by
+        ext i j
+        change (Unitization.inl ((γα 0).1 i j) :
+          Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)).fst = α.1 i j
+        simp [γα.source]
+      rw [hw]
+      exact (Unitary.mem_iff.mp α.2).1
+    ext i j r s
+    have h := congrFun (congrFun hfst i) j
+    change (u'.1 i j).fst = if i = j then 1 else 0 at h
+    by_cases hij : i = j <;> by_cases hrs : r = s <;>
+      simp [mapMat_apply, π, ι, unitizationMatIncl_apply, hij, hrs, Matrix.one_apply] <;>
+      simpa [hij] using h
+  rw [← hu'_eq]
+  exact unitizationMatIncl_lift_joined_one n hn u' hιu'_zero hπu'
+
+/-- **Matrix stability of `K₁` for general (possibly non-unital) C*-algebras**:
+`K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C` for every `n > 0`. -/
+noncomputable def K1.stabilityEquiv {C : Type*} [NonUnitalCStarAlgebra C]
+    [PartialOrder C] [StarOrderedRing C] (n : ℕ) (hn : 0 < n) :
+    K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C :=
+  (AddEquiv.ofBijective
+    (K1Unital.map (unitizationMatIncl (C := C) n) (continuous_unitizationMatIncl n))
+    ⟨unitizationMatIncl_k1_inj n hn, unitizationMatIncl_k1_surj n hn⟩).trans
+    (K1Unital.stabilityEquiv n hn)
+
+end K1Stability
+
+end TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
