@@ -30,7 +30,7 @@ instance (F : X.Modules) : (rightTensor F).Additive := by
   let T := tensorRight (C:=PresheafOfModulesOfCommRing.{u} X.sheaf.obj) F.val
   have HT : T.Additive := tensorRight_additive (C:=PresheafOfModulesOfCommRing.{u} X.sheaf.obj) F.val
   refine ⟨fun {A B} (a b : A ⟶ B) ↦ ?_⟩
-  change (moduleSheafification X.sheaf).map (T.map (a.val+b.val)) = _ 
+  change (moduleSheafification X.sheaf).map (T.map (a.val+b.val)) = _
   rw [T.map_add,Functor.map_add]
   rfl
 instance (E : X.Modules) : (leftTensor E).Additive := by
@@ -38,7 +38,7 @@ instance (E : X.Modules) : (leftTensor E).Additive := by
   let T := tensorLeft (C:=PresheafOfModulesOfCommRing.{u} X.sheaf.obj) E.val
   have HT : T.Additive := tensorLeft_additive (C:=PresheafOfModulesOfCommRing.{u} X.sheaf.obj) E.val
   refine ⟨fun {A B} (a b : A ⟶ B) ↦ ?_⟩
-  change (moduleSheafification X.sheaf).map (T.map (a.val+b.val)) = _ 
+  change (moduleSheafification X.sheaf).map (T.map (a.val+b.val)) = _
   rw [T.map_add,Functor.map_add]
   rfl
 
