@@ -73,7 +73,7 @@ def imageSubscheme {W : Scheme.{u}} [IsIntegral W] (g : W ⟶ Y) [QuasiCompact g
 
 /-- A closed inclusion's native field dimensions are exactly the pullback
 of ambient dimensions, so its push on a principal divisor is unchanged. -/
-private theorem push_closed_principal [AlgebraicGeometry.IsNoetherian Y]
+theorem push_closed_principal [AlgebraicGeometry.IsNoetherian Y]
     (s : Y ⟶ Spec (.of K)) [LocallyOfFiniteType s] (W : IntegralSubscheme Y)
     (z : W.carrier.functionField) : nativePushHom W.inclusion
       (CycleDimensionFunction.ofField (W.inclusion ≫ s)).dim (CycleDimensionFunction.ofField s).dim
