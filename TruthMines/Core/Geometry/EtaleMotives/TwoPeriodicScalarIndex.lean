@@ -172,7 +172,7 @@ theorem annihilatesProduct : ∀ x : Q, (a*b) • x = 0 := by
   change Ideal.Quotient.mk _ (a*b) * x = 0
   rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton _)),zero_mul]
 
-private theorem scalarKernel_quotient {c d : R} (hc : c ∈ nonZeroDivisors R)
+theorem scalarKernel_quotient {c d : R} (hc : c ∈ nonZeroDivisors R)
     {J : Ideal R} (hJ : J = Ideal.span {c*d}) (x : R ⧸ J) (hx : c • x = 0) :
     ∃ y : R ⧸ J, d • y = x := by
   obtain ⟨r,rfl⟩ := Ideal.Quotient.mk_surjective x
