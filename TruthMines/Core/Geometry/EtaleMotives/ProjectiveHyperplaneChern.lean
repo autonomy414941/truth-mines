@@ -100,6 +100,7 @@ theorem hyperplane_first_class
   dsimp only [s]
   rw [hyperplane_zero_ideal,closedSubschemeCycle_kernel,hb]
 
+omit [DecidableEq ι] in
 /-- Integral normalization of the quotient-line Chern cap on projective
 space, in the form directly usable by flat base change of Chow classes. -/
 theorem cap_hyperplane_fundamental (p : ℤ)

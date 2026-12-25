@@ -20,6 +20,7 @@ map between the indicated finite-type schemes. -/
 def integrate (j : ℕ) (a : Family s) : Family s :=
   push π s t e ((cap t hM)^[j] (pull π s t e hr a))
 
+omit [IsSeparated s] in
 /-- The moment of every order is unchanged under an isomorphism of
 polarized spaces over the base; the new line is an actual isomorphic sheaf. -/
 theorem integrate_iso {V : Scheme.{u}} [AlgebraicGeometry.IsNoetherian V]
@@ -49,6 +50,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))
 local instance noethIntegrationFlag (n : ℕ) :
     AlgebraicGeometry.IsNoetherian (over (Index n) k s) := noetherianOverField (baseStructure (Index n) k s)
 
+omit [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X] in
 theorem pure (n : ℕ) : FibersOfPureDimension (overProjection (Index n) k s) n := by
   simpa only [card_index,Nat.add_sub_cancel] using overPureDimension (Index n) k s
 
