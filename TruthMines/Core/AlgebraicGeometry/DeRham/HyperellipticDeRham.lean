@@ -236,52 +236,18 @@ def omegaZero {K : Type*} [Field K] (h a b : K[X]) :
     (algebraMap K (HyperellipticRing K h) 2 * ofBasePoly h b) •
       KaehlerDifferential.D K (HyperellipticRing K h) (yCoord h)
 
+theorem ofBasePoly_eq_aeval {K : Type*} [CommRing K] (h : K[X]) (p : K[X]) :
+    ofBasePoly h p = Polynomial.aeval (uCoord h) p := by
+  have hhom : ofBasePoly h = (Polynomial.aeval (uCoord h)).toRingHom :=
+    Polynomial.ringHom_ext' (RingHom.ext fun c => by simp [ofBasePoly_C]) (by simp [ofBasePoly_X])
+  exact DFunLike.congr_fun hhom p
+
 theorem Kaehler_D_ofBasePoly {K : Type*} [CommRing K] (h : K[X]) (p : K[X]) :
     KaehlerDifferential.D K (HyperellipticRing K h) (ofBasePoly h p) =
       (ofBasePoly h (Polynomial.derivative p)) •
         KaehlerDifferential.D K (HyperellipticRing K h) (uCoord h) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    rw [map_add, map_add, hp, hq, map_add, map_add, ← add_smul]
-  | monomial n c =>
-    rw [← Polynomial.C_mul_X_pow_eq_monomial, map_mul, ofBasePoly_C, map_pow, ofBasePoly_X,
-      Derivation.leibniz, Derivation.map_algebraMap, smul_zero, add_zero,
-      Polynomial.derivative_mul, Polynomial.derivative_C, zero_mul, zero_add]
-    induction n with
-    | zero =>
-      simp
-    | succ k ih =>
-      have hk : ((uCoord h) ^ (k + 1)) = (uCoord h) ^ k * uCoord h := pow_succ (uCoord h) k
-      rw [hk, Derivation.leibniz]
-      by_cases hk0 : k = 0
-      · subst hk0
-        simp
-      · rw [Polynomial.derivative_X_pow]
-        have hpow_pred : uCoord h * uCoord h ^ (k - 1) = uCoord h ^ k := by
-          cases k with
-          | zero => contradiction
-          | succ m => simp [pow_succ, mul_comm]
-        have h1 : (algebraMap K (HyperellipticRing K h) c) •
-            ((uCoord h ^ k) • KaehlerDifferential.D K (HyperellipticRing K h) (uCoord h) +
-             (uCoord h) • KaehlerDifferential.D K (HyperellipticRing K h) (uCoord h ^ k)) =
-            (ofBasePoly h (C c * (C ((k : K) + 1) * X ^ k))) •
-              KaehlerDifferential.D K (HyperellipticRing K h) (uCoord h) := by
-          rw [smul_add, smul_comm (algebraMap K _ c) (uCoord h), ih,
-            Polynomial.derivative_X_pow]
-          simp only [smul_smul, map_mul, map_add, map_pow, map_natCast, map_one,
-            ofBasePoly_C, ofBasePoly_X, ← add_smul]
-          congr 1
-          calc algebraMap K (HyperellipticRing K h) c * uCoord h ^ k +
-                uCoord h * (algebraMap K (HyperellipticRing K h) c *
-                  (algebraMap K (HyperellipticRing K h) (k : K) * uCoord h ^ (k - 1)))
-              = algebraMap K (HyperellipticRing K h) c * uCoord h ^ k +
-                algebraMap K (HyperellipticRing K h) c *
-                  algebraMap K (HyperellipticRing K h) (k : K) * (uCoord h * uCoord h ^ (k - 1)) := by ring
-            _ = algebraMap K (HyperellipticRing K h) c *
-                  ((algebraMap K (HyperellipticRing K h) (k : K) + 1) * uCoord h ^ k) := by
-                rw [hpow_pred]
-                ring
-        simpa [Nat.cast_add, Nat.cast_one] using h1
+  rw [ofBasePoly_eq_aeval, ofBasePoly_eq_aeval]
+  exact (KaehlerDifferential.D K (HyperellipticRing K h)).map_aeval p (uCoord h)
 
 theorem two_yCoord_smul_D_yCoord {K : Type*} [CommRing K] (h : K[X]) :
     (algebraMap K (HyperellipticRing K h) 2 * yCoord h) •
@@ -1055,7 +1021,7 @@ theorem hyperellipticDeRham_even_vanishing {K : Type*} [Field K] [CharZero K]
 
 /-- Basis coordinates of an odd 1-form `p(u) ω₀` (`p ∈ K[u]`) from a `hyperellipticExactOp`
 reduction `p = ∑ v_r u^r + D_h(q)`. -/
-theorem hyperellipticDeRham_even_reduction {K : Type*} [Field K] [CharZero K]
+theorem hyperellipticDeRham_odd_reduction {K : Type*} [Field K] [CharZero K]
     {g : ℕ} {h a b : K[X]}
     (hdeg : h.natDegree = 2 * g + 1)
     (hbez : a * h + b * Polynomial.derivative h = 1)
@@ -1321,7 +1287,7 @@ def hyperellipticFilteredGMIso {K : Type*} [Field K] [CharZero K]
       ring
     rw [hpoly_eq]
     rcases hred k with ⟨q_k, hq_k⟩
-    exact hyperellipticDeRham_even_reduction hdeg hbez _ (fun r => M r k) q_k hq_k
+    exact hyperellipticDeRham_odd_reduction hdeg hbez _ (fun r => M r k) q_k hq_k
   have hcomm : ∀ η : Curves.HdR K (HyperellipticRing K h),
       connDst.nabla (eBasis η) = eBasis (connSrc.nabla η) := by
     intro η

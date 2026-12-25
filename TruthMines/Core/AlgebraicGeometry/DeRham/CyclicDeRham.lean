@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Core.AlgebraicGeometry.DeRham.KaehlerGaussManin
-public import TruthMines.Core.NumberTheory.Transcendence.Curves.Cover.Defs
-import Mathlib.RingTheory.AdjoinRoot
+public import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.Basic
+public import TruthMines.Core.NumberTheory.Transcendence.Deep.Lisse.EtGalois
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -12,14 +12,17 @@ import Mathlib.Tactic.Ring
 # Algebraic de Rham Cohomology and Katz–Oda Gauss–Manin Connection for Punctured Cyclic Covers
 
 For a field `K : Type` of characteristic zero, a parameter `τ ∈ K \ {0, 1}`, and exponents `N > 0`,
-`e₀, e₁, eτ : ℕ`, we construct the punctured 4-branch cyclic cover coordinate algebra
-`CyclicCurveRing K τ N e₀ e₁ eτ = (K[x][(x(x-1)(x-τ))⁻¹])[y] ⧸ (y^N - x^{e₀}(x-1)^{e₁}(x-τ)^{eτ})`
-over `ℙ¹ \ {0, 1, τ, ∞}` (reusing `Curves.Line` from `Transcendence/Curves/Cover/Defs.lean` and
-`Curves.HdR` from `Transcendence/Curves/AlgebraDefs.lean`) and prove:
+`e₀, e₁, eτ : ℕ`, we realize the punctured 4-branch cyclic cover coordinate algebra
+`CyclicCurveRing K τ hN e₀ e₁ eτ = (K[x][(x(x-1)(x-τ))⁻¹])[y] ⧸ (y^N - x^{e₀}(x-1)^{e₁}(x-τ)^{eτ})`
+over `ℙ¹ \ {0, 1, τ, ∞}` directly via `Curves.Line`, `Curves.Cover.ofRing`, `Curves.Cover.unit`,
+`Curves.Cover.δ`, `Curves.Cover.ω`, and `EtRoot.Alg` from `Transcendence/Curves/` and
+`Transcendence/Deep/Lisse/EtGalois.lean` (with cohomology `Curves.HdR` from
+`Transcendence/Curves/Algebra.lean`), and prove:
 
-1. `cyclicKaehlerEquiv`: `Ω[CyclicCurveRing K τ N e₀ e₁ eτ ⁄ K] ≃ₗ[S_cyc] S_cyc` globally via `dx`.
+1. `cyclicKaehlerEquiv`: `Ω[CyclicCurveRing K τ hN e₀ e₁ eτ ⁄ K] ≃ₗ[S_cyc] S_cyc` globally via `dx`,
+   directly reusing `(cyclicCover ...).ω.symm`.
 2. `cyclicGMConnection`: the lift-independent Katz–Oda Gauss–Manin connection on
-   `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`.
+   `Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)`.
 3. `cyclicCharIncl`, `cyclicCharProj`, `cyclicCharProj_comp_incl`, `cyclicCharIncl_horizontal`,
    and `cyclicCharProj_horizontal`: for each character index `0 < i < N`, a `∇_GM`-horizontal
    `K`-linear direct-summand retract (`proj ∘ incl = id`) between `TwistedDeRhamH1` and
@@ -28,7 +31,7 @@ over `ℙ¹ \ {0, 1, τ, ∞}` (reusing `Curves.Line` from `Transcendence/Curves
    `cyclicCharDirectSummand_gaussManin`: for every non-integral index `0 < i < N` with
    `0 < (e_j * i) % N`, the rank-2 Gauss hypergeometric connection `hypergeomGM2x2` (in basis
    `{[1], [x]}` of `TwistedDeRhamH1`, mapped to `{[w_i dx], [x w_i dx]}`) embeds as a
-   `∇_GM`-horizontal direct-summand retract of `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`.
+   `∇_GM`-horizontal direct-summand retract of `Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)`.
 
 ## Scope
 
@@ -56,123 +59,7 @@ open Polynomial KaehlerDifferential TruthMines.Core.NumberTheory.Transcendence
 
 @[expose] public noncomputable section
 
-/-! ## 1. Universal Lifting of `Derivation ℤ` to `IsLocalization` and Punctured `ℙ¹ \ {0, 1, τ, ∞}` -/
-
-/-- Any `ℤ`-derivation `dR : Derivation ℤ R R` lifts uniquely to any localization `S` at a
-submonoid `M` via the quotient rule (without restricting `M` to non-zero-divisors). -/
-def localizationDeriv {R : Type*} [CommRing R] (M : Submonoid R)
-    (S : Type*) [CommRing S] [Algebra R S] [IsLocalization M S]
-    (dR : Derivation ℤ R R) :
-    { dS : Derivation ℤ S S //
-      (∀ r : R, dS (algebraMap R S r) = algebraMap R S (dR r)) ∧
-      (∀ (z : S) (r : R) (s : M),
-        z * algebraMap R S s.1 = algebraMap R S r →
-        dS z * algebraMap R S s.1 + z * algebraMap R S (dR s.1) = algebraMap R S (dR r)) } := by
-  let φ := algebraMap R S
-  let D : S → S := fun z =>
-    let p := (IsLocalization.surj M z).choose
-    (φ (dR p.1) - z * φ (dR p.2.1)) * ↑(IsLocalization.map_units S p.2).unit⁻¹
-  have hchar : ∀ (z : S) (r : R) (s : M), z * φ s.1 = φ r →
-      D z * φ s.1 + z * φ (dR s.1) = φ (dR r) := by
-    intro z r s hz
-    let p := (IsLocalization.surj M z).choose
-    have hp : z * φ p.2.1 = φ p.1 := (IsLocalization.surj M z).choose_spec
-    have heq_S : φ (p.1 * s.1) = φ (r * p.2.1) := by
-      rw [map_mul, map_mul, ← hp, ← hz]
-      ring
-    rcases (IsLocalization.eq_iff_exists M S).mp heq_S with ⟨c, hc⟩
-    have hd_c := congrArg dR hc
-    rw [dR.leibniz c.1 (p.1 * s.1), dR.leibniz c.1 (r * p.2.1)] at hd_c
-    simp only [smul_eq_mul] at hd_c
-    have hd_cS := congrArg φ hd_c
-    simp only [map_add, map_mul] at hd_cS
-    have heq_S' : φ p.1 * φ s.1 = φ r * φ p.2.1 := by simpa only [map_mul] using heq_S
-    have hmul_c : φ c.1 * φ (dR (p.1 * s.1)) = φ c.1 * φ (dR (r * p.2.1)) := by
-      linear_combination hd_cS - φ (dR c.1) * heq_S'
-    have hd_prod : φ (dR (p.1 * s.1)) = φ (dR (r * p.2.1)) :=
-      (IsLocalization.map_units S c).mul_left_cancel hmul_c
-    rw [dR.leibniz, dR.leibniz] at hd_prod
-    simp only [smul_eq_mul, map_add, map_mul, ← hp, ← hz] at hd_prod
-    have hD_mul : D z * φ p.2.1 = φ (dR p.1) - z * φ (dR p.2.1) := by
-      let u := (IsLocalization.map_units S p.2).unit
-      change ((φ (dR p.1) - z * φ (dR p.2.1)) * ↑u⁻¹) * (u : S) = _
-      rw [mul_assoc, Units.inv_mul, mul_one]
-    have hmul_p : (D z * φ s.1 + z * φ (dR s.1)) * φ p.2.1 = φ (dR r) * φ p.2.1 := by
-      calc (D z * φ s.1 + z * φ (dR s.1)) * φ p.2.1
-          = (D z * φ p.2.1) * φ s.1 + z * φ p.2.1 * φ (dR s.1) := by ring
-        _ = (φ (dR p.1) - z * φ (dR p.2.1)) * φ s.1 + z * φ p.2.1 * φ (dR s.1) := by rw [hD_mul]
-        _ = φ (dR r) * φ p.2.1 := by linear_combination hd_prod
-    exact (IsLocalization.map_units S p.2).mul_right_cancel hmul_p
-  have hmap : ∀ r : R, D (φ r) = φ (dR r) := by
-    intro r
-    have h1 := hchar (φ r) r 1 (by simp)
-    simpa using h1
-  have hadd : ∀ z₁ z₂ : S, D (z₁ + z₂) = D z₁ + D z₂ := by
-    intro z₁ z₂
-    rcases IsLocalization.surj M z₁ with ⟨⟨r₁, s₁⟩, h₁⟩
-    rcases IsLocalization.surj M z₂ with ⟨⟨r₂, s₂⟩, h₂⟩
-    dsimp only [] at h₁ h₂
-    have h12 : (z₁ + z₂) * φ (s₁ * s₂).1 = φ (r₁ * s₂.1 + r₂ * s₁.1) := by
-      rw [Submonoid.coe_mul, map_mul, map_add, map_mul, map_mul]
-      change (z₁ + z₂) * (φ s₁.1 * φ s₂.1) = φ r₁ * φ s₂.1 + φ r₂ * φ s₁.1
-      rw [← h₁, ← h₂]
-      ring
-    have hc12 := hchar (z₁ + z₂) (r₁ * s₂.1 + r₂ * s₁.1) (s₁ * s₂) h12
-    have hc1 := hchar z₁ r₁ s₁ h₁
-    have hc2 := hchar z₂ r₂ s₂ h₂
-    have heq : D (z₁ + z₂) * φ (s₁ * s₂).1 = (D z₁ + D z₂) * φ (s₁ * s₂).1 := by
-      have hd_mul : φ (dR (s₁ * s₂).1) = φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1) := by
-        rw [Submonoid.coe_mul, dR.leibniz]
-        simp only [smul_eq_mul, map_add, map_mul]
-      have hd_rhs : φ (dR (r₁ * s₂.1 + r₂ * s₁.1)) =
-          φ r₁ * φ (dR s₂.1) + φ s₂.1 * φ (dR r₁) +
-          (φ r₂ * φ (dR s₁.1) + φ s₁.1 * φ (dR r₂)) := by
-        rw [map_add, dR.leibniz, dR.leibniz]
-        simp only [smul_eq_mul, map_add, map_mul]
-      rw [hd_mul, hd_rhs] at hc12
-      change D (z₁ + z₂) * φ (s₁ * s₂).1 + (z₁ + z₂) * (φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1)) =
-        φ r₁ * φ (dR s₂.1) + φ s₂.1 * φ (dR r₁) +
-          (φ r₂ * φ (dR s₁.1) + φ s₁.1 * φ (dR r₂)) at hc12
-      rw [← h₁, ← h₂] at hc12
-      rw [Submonoid.coe_mul, map_mul] at hc12 ⊢
-      linear_combination hc12 - φ s₂.1 * hc1 - φ s₁.1 * hc2
-    exact (IsLocalization.map_units S (s₁ * s₂)).mul_right_cancel heq
-  have hmul : ∀ z₁ z₂ : S, D (z₁ * z₂) = z₁ * D z₂ + z₂ * D z₁ := by
-    intro z₁ z₂
-    rcases IsLocalization.surj M z₁ with ⟨⟨r₁, s₁⟩, h₁⟩
-    rcases IsLocalization.surj M z₂ with ⟨⟨r₂, s₂⟩, h₂⟩
-    dsimp only [] at h₁ h₂
-    have h12 : (z₁ * z₂) * φ (s₁ * s₂).1 = φ (r₁ * r₂) := by
-      rw [Submonoid.coe_mul, map_mul, map_mul]
-      change (z₁ * z₂) * (φ s₁.1 * φ s₂.1) = φ r₁ * φ r₂
-      rw [← h₁, ← h₂]
-      ring
-    have hc12 := hchar (z₁ * z₂) (r₁ * r₂) (s₁ * s₂) h12
-    have hc1 := hchar z₁ r₁ s₁ h₁
-    have hc2 := hchar z₂ r₂ s₂ h₂
-    have heq : D (z₁ * z₂) * φ (s₁ * s₂).1 = (z₁ * D z₂ + z₂ * D z₁) * φ (s₁ * s₂).1 := by
-      have hd_mul : φ (dR (s₁ * s₂).1) = φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1) := by
-        rw [Submonoid.coe_mul, dR.leibniz]
-        simp only [smul_eq_mul, map_add, map_mul]
-      have hd_rhs : φ (dR (r₁ * r₂)) = φ r₁ * φ (dR r₂) + φ r₂ * φ (dR r₁) := by
-        rw [dR.leibniz]
-        simp only [smul_eq_mul, map_add, map_mul]
-      rw [hd_mul, hd_rhs] at hc12
-      change D (z₁ * z₂) * φ (s₁ * s₂).1 + (z₁ * z₂) * (φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1)) =
-        φ r₁ * φ (dR r₂) + φ r₂ * φ (dR r₁) at hc12
-      rw [← h₁, ← h₂] at hc12
-      rw [Submonoid.coe_mul, map_mul] at hc12 ⊢
-      linear_combination hc12 - z₁ * φ s₁.1 * hc2 - z₂ * φ s₂.1 * hc1
-    exact (IsLocalization.map_units S (s₁ * s₂)).mul_right_cancel heq
-  let dAdd : S →+ S :=
-    { toFun := D
-      map_zero' := by simpa using hmap 0
-      map_add' := hadd }
-  let dS : Derivation ℤ S S :=
-    Derivation.mk' dAdd.toIntLinearMap fun a b => by
-      simp only [AddMonoidHom.coe_toIntLinearMap, smul_eq_mul]
-      exact hmul a b
-  exact ⟨dS, hmap, hchar⟩
+/-! ## 1. Punctured Base Line `ℙ¹ \ {0, 1, τ, ∞}` and Coordinate / Parameter Derivations -/
 
 /-- The branch locus polynomial `b(x) = x (x - 1) (x - τ) ∈ K[X]`. -/
 def branchPoly {K : Type*} [CommRing K] (τ : K) : K[X] :=
@@ -265,37 +152,35 @@ def unitXSubTau {K : Type} [Field K] (τ : K) : (PuncturedBaseRing K τ)ˣ where
         = (xBase τ * (xBase τ - 1) * (xBase τ - algebraMap K _ τ)) * branchInv τ := by ring
       _ = 1 := xBase_factors_mul_branchInv τ
 
-/-- Base `x`-derivation `∂/∂x` on `PuncturedBaseRing K τ`. -/
+/-- Base `x`-derivation `∂/∂x` on `PuncturedBaseRing K τ`, reusing
+`(Curves.Cover.unit (branchLine τ)).δ` from `Transcendence/Curves/Taylor/Basic.lean`. -/
 def baseXDeriv {K : Type} [Field K] (τ : K) :
     Derivation ℤ (PuncturedBaseRing K τ) (PuncturedBaseRing K τ) :=
-  (localizationDeriv (Submonoid.powers (branchLine τ).d) (PuncturedBaseRing K τ)
-    ((Polynomial.derivative' (R := K)).restrictScalars ℤ)).1
+  (Curves.Cover.unit (branchLine τ)).δ.restrictScalars ℤ
 
 theorem baseXDeriv_ofPolyBase {K : Type} [Field K] (τ : K) (p : K[X]) :
     baseXDeriv τ (ofPolyBase τ p) = ofPolyBase τ (Polynomial.derivative p) :=
-  (localizationDeriv (Submonoid.powers (branchLine τ).d) (PuncturedBaseRing K τ)
-    ((Polynomial.derivative' (R := K)).restrictScalars ℤ)).2.1 p
+  (Curves.Cover.unit (branchLine τ)).δ_poly p
 
 theorem baseXDeriv_char {K : Type} [Field K] (τ : K)
     (z : PuncturedBaseRing K τ) (r : K[X]) (s : Submonoid.powers (branchLine τ).d)
     (hz : z * ofPolyBase τ s.1 = ofPolyBase τ r) :
     baseXDeriv τ z * ofPolyBase τ s.1 + z * ofPolyBase τ (Polynomial.derivative s.1) =
-      ofPolyBase τ (Polynomial.derivative r) :=
-  (localizationDeriv (Submonoid.powers (branchLine τ).d) (PuncturedBaseRing K τ)
-    ((Polynomial.derivative' (R := K)).restrictScalars ℤ)).2.2 z r s hz
+      ofPolyBase τ (Polynomial.derivative r) := by
+  have h := congrArg (baseXDeriv τ) hz
+  rw [Derivation.leibniz, baseXDeriv_ofPolyBase, baseXDeriv_ofPolyBase] at h
+  simp only [smul_eq_mul] at h
+  linear_combination h
 
 @[simp]
 theorem baseXDeriv_algebraMap {K : Type} [Field K] (τ : K) (c : K) :
-    baseXDeriv τ (algebraMap K (PuncturedBaseRing K τ) c) = 0 := by
-  have hc : algebraMap K (PuncturedBaseRing K τ) c = ofPolyBase τ (C c) :=
-    (IsScalarTower.algebraMap_apply K K[X] (PuncturedBaseRing K τ) c)
-  rw [hc, baseXDeriv_ofPolyBase, Polynomial.derivative_C, map_zero]
+    baseXDeriv τ (algebraMap K (PuncturedBaseRing K τ) c) = 0 :=
+  (Curves.Cover.unit (branchLine τ)).δ.map_algebraMap c
 
 @[simp]
 theorem baseXDeriv_xBase {K : Type} [Field K] (τ : K) :
-    baseXDeriv τ (xBase τ) = 1 := by
-  change baseXDeriv τ (ofPolyBase τ X) = 1
-  rw [baseXDeriv_ofPolyBase, Polynomial.derivative_X, map_one]
+    baseXDeriv τ (xBase τ) = 1 :=
+  (Curves.Cover.unit (branchLine τ)).δ_t
 
 theorem baseXDeriv_unitX {K : Type} [Field K] (τ : K) :
     baseXDeriv τ (unitX τ : PuncturedBaseRing K τ) =
@@ -434,572 +319,333 @@ theorem baseTauDeriv_cyclicRhsUnit {K : Type} [Field K] (dK : Derivation ℤ K K
   simp only [smul_eq_mul, hx, h1, ht]
   ring
 
-/-- The ideal `(Y^N - g(x))` inside `(PuncturedBaseRing K τ)[Y]`. -/
-abbrev cyclicIdeal {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    Ideal (PuncturedBaseRing K τ)[X] :=
-  Ideal.span {((X : (PuncturedBaseRing K τ)[X]) ^ N - C (cyclicRhsUnit τ e₀ e₁ eτ).val)}
+/-- Kummer root data `y^N = x^{e₀}(x-1)^{e₁}(x-τ)^{eτ}` over `PuncturedBaseRing K τ`,
+reusing `EtRoot` from `Transcendence/Deep/Lisse/EtGalois.lean`. -/
+def cyclicEtRoot {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
+    (e₀ e₁ eτ : ℕ) : EtRoot (PuncturedBaseRing K τ) where
+  n := N
+  ne := by omega
+  t := (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)
+  t_unit := (cyclicRhsUnit τ e₀ e₁ eτ).isUnit
+  n_unit := by
+    rw [← map_natCast (algebraMap K (PuncturedBaseRing K τ))]
+    exact (Nat.cast_ne_zero.mpr (by omega) : (N : K) ≠ 0).isUnit.map _
+
+/-- The punctured 4-branch cyclic cover `y^N = x^{e₀}(x-1)^{e₁}(x-τ)^{eτ}` as a finite étale
+`Curves.Cover (branchLine τ)`, reusing `EtRoot.Alg` and `Curves.Cover.ofRing`. -/
+def cyclicCover {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
+    (e₀ e₁ eτ : ℕ) : Curves.Cover (branchLine τ) :=
+  Curves.Cover.ofRing (branchLine τ) (cyclicEtRoot τ hN e₀ e₁ eτ).Alg
 
 /-- The coordinate algebra `(K[x, (x(x-1)(x-τ))⁻¹])[y] / (y^N - x^{e₀}(x-1)^{e₁}(x-τ)^{eτ})`
-of the punctured cyclic cover over `ℙ¹ \ {0, 1, τ, ∞}`. -/
-def CyclicCurveRing (K : Type) [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) : Type :=
-  (PuncturedBaseRing K τ)[X] ⧸ cyclicIdeal τ N e₀ e₁ eτ
+of the punctured cyclic cover over `ℙ¹ \ {0, 1, τ, ∞}`, reusing `(cyclicCover ...).carrier`. -/
+abbrev CyclicCurveRing (K : Type) [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
+    (e₀ e₁ eτ : ℕ) : Type :=
+  (cyclicCover τ hN e₀ e₁ eτ)
 
--- Repack `Ideal.Quotient.commRing` from a single `toAddCommGroup` so `toAddCommGroup.toAddCommMonoid`
--- and `toCommSemiring.toAddCommMonoid` unify under `with_reducible_and_instances` in Lean 4 `module` mode.
-instance instCommRingCyclicCurve (K : Type) [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    CommRing (CyclicCurveRing K τ N e₀ e₁ eτ) :=
-  letI r : CommRing ((PuncturedBaseRing K τ)[X] ⧸ cyclicIdeal τ N e₀ e₁ eτ) :=
-    Ideal.Quotient.commRing (cyclicIdeal τ N e₀ e₁ eτ)
-  { toAddCommGroup := r.toAddCommGroup
-    mul := r.mul
-    mul_assoc := r.mul_assoc
-    one := r.one
-    one_mul := r.one_mul
-    mul_one := r.mul_one
-    left_distrib := r.left_distrib
-    right_distrib := r.right_distrib
-    zero_mul := r.zero_mul
-    mul_zero := r.mul_zero
-    mul_comm := r.mul_comm
-    npow := r.npow
-    npow_zero := r.npow_zero
-    npow_succ := r.npow_succ
-    natCast := r.natCast
-    natCast_zero := r.natCast_zero
-    natCast_succ := r.natCast_succ
-    intCast := r.intCast
-    intCast_ofNat := r.intCast_ofNat
-    intCast_negSucc := r.intCast_negSucc }
-
-instance instAlgebraCyclicCurve (K : Type) [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    Algebra K (CyclicCurveRing K τ N e₀ e₁ eτ) :=
-  RingHom.toAlgebra
-    (((Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ)).comp Polynomial.C).comp
-      (algebraMap K (PuncturedBaseRing K τ)))
-
-/-- Quotient projection `(PuncturedBaseRing K τ)[Y] →+* CyclicCurveRing K τ N e₀ e₁ eτ`. -/
-def mkCyclic {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    (PuncturedBaseRing K τ)[X] →+* CyclicCurveRing K τ N e₀ e₁ eτ :=
-  Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ)
-
-theorem mkCyclic_surjective {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    Function.Surjective (mkCyclic τ N e₀ e₁ eτ) :=
-  Ideal.Quotient.mk_surjective
-
-/-- Embedding `PuncturedBaseRing K τ →+* CyclicCurveRing K τ N e₀ e₁ eτ`. -/
-def ofPuncturedBase {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    PuncturedBaseRing K τ →+* CyclicCurveRing K τ N e₀ e₁ eτ :=
-  (mkCyclic τ N e₀ e₁ eτ).comp Polynomial.C
+/-- Embedding `PuncturedBaseRing K τ →+* CyclicCurveRing K τ hN e₀ e₁ eτ`. -/
+abbrev ofPuncturedBase {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
+    (e₀ e₁ eτ : ℕ) :
+    PuncturedBaseRing K τ →+* CyclicCurveRing K τ hN e₀ e₁ eτ :=
+  algebraMap (PuncturedBaseRing K τ) (cyclicCover τ hN e₀ e₁ eτ)
 
 @[simp]
-theorem ofPuncturedBase_algebraMap {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) (c : K) :
-    ofPuncturedBase τ N e₀ e₁ eτ (algebraMap K (PuncturedBaseRing K τ) c) =
-      algebraMap K (CyclicCurveRing K τ N e₀ e₁ eτ) c := rfl
+theorem ofPuncturedBase_algebraMap {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
+    (e₀ e₁ eτ : ℕ) (c : K) :
+    ofPuncturedBase τ hN e₀ e₁ eτ (algebraMap K (PuncturedBaseRing K τ) c) =
+      algebraMap K (CyclicCurveRing K τ hN e₀ e₁ eτ) c :=
+  (IsScalarTower.algebraMap_apply K (PuncturedBaseRing K τ) (cyclicCover τ hN e₀ e₁ eτ) c).symm
 
-/-- Base coordinate `x ∈ CyclicCurveRing K τ N e₀ e₁ eτ`. -/
-def xCyc {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    CyclicCurveRing K τ N e₀ e₁ eτ :=
-  ofPuncturedBase τ N e₀ e₁ eτ (xBase τ)
+/-- Base coordinate `x ∈ CyclicCurveRing K τ hN e₀ e₁ eτ`, reusing `(cyclicCover ...).t`. -/
+abbrev xCyc {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    CyclicCurveRing K τ hN e₀ e₁ eτ :=
+  (cyclicCover τ hN e₀ e₁ eτ).t
 
-/-- Fiber coordinate `y ∈ CyclicCurveRing K τ N e₀ e₁ eτ`. -/
-def yCyc {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    CyclicCurveRing K τ N e₀ e₁ eτ :=
-  mkCyclic τ N e₀ e₁ eτ X
+/-- Fiber coordinate `y ∈ CyclicCurveRing K τ hN e₀ e₁ eτ`, reusing `(cyclicEtRoot ...).root`. -/
+def yCyc {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    CyclicCurveRing K τ hN e₀ e₁ eτ :=
+  (cyclicEtRoot τ hN e₀ e₁ eτ).root
 
-theorem yCyc_pow {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    (yCyc τ N e₀ e₁ eτ) ^ N =
-      ofPuncturedBase τ N e₀ e₁ eτ (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ) := by
-  have hz : mkCyclic τ N e₀ e₁ eτ
-      ((X : (PuncturedBaseRing K τ)[X]) ^ N - C (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)) = 0 :=
-    Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
-  rw [map_sub, map_pow] at hz
-  exact sub_eq_zero.mp hz
+theorem yCyc_pow {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    (yCyc τ hN e₀ e₁ eτ) ^ N =
+      ofPuncturedBase τ hN e₀ e₁ eτ (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ) :=
+  (cyclicEtRoot τ hN e₀ e₁ eτ).root_pow
 
-/-- For `N > 0`, `y` is a unit in `CyclicCurveRing K τ N e₀ e₁ eτ` with inverse `g(x)⁻¹ y^{N-1}`. -/
-def yCycUnit {K : Type} [Field K] (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
-    (CyclicCurveRing K τ N e₀ e₁ eτ)ˣ where
-  val := yCyc τ N e₀ e₁ eτ
-  inv := ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
-    (yCyc τ N e₀ e₁ eτ) ^ (N - 1)
+/-- For `N > 0`, `y` is a unit in `CyclicCurveRing K τ hN e₀ e₁ eτ` with inverse `g(x)⁻¹ y^{N-1}`. -/
+def yCycUnit {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    (CyclicCurveRing K τ hN e₀ e₁ eτ)ˣ where
+  val := yCyc τ hN e₀ e₁ eτ
+  inv := ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
+    (yCyc τ hN e₀ e₁ eτ) ^ (N - 1)
   val_inv := by
-    have hpow : yCyc τ N e₀ e₁ eτ * (yCyc τ N e₀ e₁ eτ) ^ (N - 1) = (yCyc τ N e₀ e₁ eτ) ^ N := by
+    have hpow : yCyc τ hN e₀ e₁ eτ * (yCyc τ hN e₀ e₁ eτ) ^ (N - 1) = (yCyc τ hN e₀ e₁ eτ) ^ N := by
       cases N with
       | zero => omega
       | succ m => simp [pow_succ, mul_comm]
-    calc yCyc τ N e₀ e₁ eτ *
-          (ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) * (yCyc τ N e₀ e₁ eτ) ^ (N - 1))
-        = ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
-          (yCyc τ N e₀ e₁ eτ * (yCyc τ N e₀ e₁ eτ) ^ (N - 1)) := by ring
-      _ = ofPuncturedBase τ N e₀ e₁ eτ
+    calc yCyc τ hN e₀ e₁ eτ *
+          (ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) * (yCyc τ hN e₀ e₁ eτ) ^ (N - 1))
+        = ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
+          (yCyc τ hN e₀ e₁ eτ * (yCyc τ hN e₀ e₁ eτ) ^ (N - 1)) := by ring
+      _ = ofPuncturedBase τ hN e₀ e₁ eτ
           ((↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
             (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)) := by
           rw [hpow, yCyc_pow, ← map_mul]
       _ = 1 := by rw [Units.inv_mul, map_one]
   inv_val := by
-    have hpow : (yCyc τ N e₀ e₁ eτ) ^ (N - 1) * yCyc τ N e₀ e₁ eτ = (yCyc τ N e₀ e₁ eτ) ^ N := by
+    have hpow : (yCyc τ hN e₀ e₁ eτ) ^ (N - 1) * yCyc τ hN e₀ e₁ eτ = (yCyc τ hN e₀ e₁ eτ) ^ N := by
       cases N with
       | zero => omega
       | succ m => simp [pow_succ]
-    calc (ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) * (yCyc τ N e₀ e₁ eτ) ^ (N - 1)) *
-          yCyc τ N e₀ e₁ eτ
-        = ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
-          ((yCyc τ N e₀ e₁ eτ) ^ (N - 1) * yCyc τ N e₀ e₁ eτ) := by ring
-      _ = ofPuncturedBase τ N e₀ e₁ eτ
+    calc (ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) * (yCyc τ hN e₀ e₁ eτ) ^ (N - 1)) *
+          yCyc τ hN e₀ e₁ eτ
+        = ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
+          ((yCyc τ hN e₀ e₁ eτ) ^ (N - 1) * yCyc τ hN e₀ e₁ eτ) := by ring
+      _ = ofPuncturedBase τ hN e₀ e₁ eτ
           ((↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
             (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)) := by
           rw [hpow, yCyc_pow, ← map_mul]
       _ = 1 := by rw [Units.inv_mul, map_one]
 
-/-- `K`-linear reconstruction `(Fin N → PuncturedBaseRing K τ) →ₗ[K] CyclicCurveRing K τ N e₀ e₁ eτ`
+/-- `K`-linear reconstruction `(Fin N → PuncturedBaseRing K τ) →ₗ[K] CyclicCurveRing K τ hN e₀ e₁ eτ`
 sending `f ↦ ∑_{j : Fin N} f(j) y^j`. -/
-def toCyclicCurve {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) :
-    (Fin N → PuncturedBaseRing K τ) →ₗ[K] CyclicCurveRing K τ N e₀ e₁ eτ where
-  toFun f := ∑ j : Fin N, ofPuncturedBase τ N e₀ e₁ eτ (f j) * (yCyc τ N e₀ e₁ eτ) ^ j.val
+def toCyclicCurve {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    (Fin N → PuncturedBaseRing K τ) →ₗ[K] CyclicCurveRing K τ hN e₀ e₁ eτ where
+  toFun f := ∑ j : Fin N, ofPuncturedBase τ hN e₀ e₁ eτ (f j) * (yCyc τ hN e₀ e₁ eτ) ^ j.val
   map_add' f₁ f₂ := by
     simp only [Pi.add_apply, map_add, add_mul, Finset.sum_add_distrib]
   map_smul' c f := by
     simp only [Pi.smul_apply, RingHom.id_apply]
-    have hrhs : c • (∑ j : Fin N, ofPuncturedBase τ N e₀ e₁ eτ (f j) * (yCyc τ N e₀ e₁ eτ) ^ j.val) =
+    have hrhs : c • (∑ j : Fin N, ofPuncturedBase τ hN e₀ e₁ eτ (f j) * (yCyc τ hN e₀ e₁ eτ) ^ j.val) =
         ∑ j : Fin N, algebraMap K _ c *
-          (ofPuncturedBase τ N e₀ e₁ eτ (f j) * (yCyc τ N e₀ e₁ eτ) ^ j.val) := by
+          (ofPuncturedBase τ hN e₀ e₁ eτ (f j) * (yCyc τ hN e₀ e₁ eτ) ^ j.val) := by
       rw [Algebra.smul_def]
       exact Finset.mul_sum Finset.univ _ _
     rw [hrhs]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Algebra.smul_def, map_mul, ofPuncturedBase_algebraMap, mul_assoc]
 
-private theorem cyclicDecompEquiv_aux {K : Type} [Field K] (τ : K) {N : ℕ} (hN : 0 < N)
-    (e₀ e₁ eτ : ℕ) :
-    ∃ e : CyclicCurveRing K τ N e₀ e₁ eτ ≃ₗ[K] (Fin N → PuncturedBaseRing K τ),
-      ∀ f : Fin N → PuncturedBaseRing K τ, e.symm f = toCyclicCurve τ N e₀ e₁ eτ f := by
-  let g : PuncturedBaseRing K τ := cyclicRhsUnit τ e₀ e₁ eτ
-  let F : (PuncturedBaseRing K τ)[X] := X ^ N - C g
-  have hF_monic : F.Monic := Polynomial.monic_X_pow_sub_C g (by omega)
-  have hF_natDeg : F.natDegree = N := Polynomial.natDegree_X_pow_sub_C
-  let b : Module.Basis (Fin N) (PuncturedBaseRing K τ) (AdjoinRoot F) :=
-    (AdjoinRoot.powerBasisAux' hF_monic).reindex (finCongr hF_natDeg)
-  have hb_apply : ∀ j : Fin N, b j = (AdjoinRoot.root F) ^ j.val := fun j => by
+private theorem cyclicDecompEquiv_aux {K : Type} [Field K] [CharZero K] (τ : K)
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    ∃ e : CyclicCurveRing K τ hN e₀ e₁ eτ ≃ₗ[K] (Fin N → PuncturedBaseRing K τ),
+      ∀ f : Fin N → PuncturedBaseRing K τ, e.symm f = toCyclicCurve τ hN e₀ e₁ eτ f := by
+  let P := cyclicEtRoot τ hN e₀ e₁ eτ
+  have hF_natDeg : P.poly.natDegree = N := Polynomial.natDegree_X_pow_sub_C
+  let b : Module.Basis (Fin N) (PuncturedBaseRing K τ) P.Alg :=
+    (AdjoinRoot.powerBasisAux' P.monic).reindex (finCongr hF_natDeg)
+  have hb_apply : ∀ j : Fin N, b j = P.root ^ j.val := fun j => by
     rw [Module.Basis.reindex_apply]
-    exact (AdjoinRoot.powerBasis' hF_monic).basis_eq_pow ((finCongr hF_natDeg).symm j)
+    exact (AdjoinRoot.powerBasis' P.monic).basis_eq_pow ((finCongr hF_natDeg).symm j)
   have hb_symm : ∀ f : Fin N → PuncturedBaseRing K τ,
-      (b.equivFun.symm f : CyclicCurveRing K τ N e₀ e₁ eτ) = toCyclicCurve τ N e₀ e₁ eτ f := by
+      (b.equivFun.symm f : CyclicCurveRing K τ hN e₀ e₁ eτ) = toCyclicCurve τ hN e₀ e₁ eτ f := by
     intro f
     have hsum : b.equivFun.symm f =
-        ∑ j : Fin N, algebraMap (PuncturedBaseRing K τ) (AdjoinRoot F) (f j) *
-          (AdjoinRoot.root F) ^ j.val := by
+        ∑ j : Fin N, algebraMap (PuncturedBaseRing K τ) P.Alg (f j) * P.root ^ j.val := by
       rw [Module.Basis.equivFun_symm_apply]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [hb_apply, Algebra.smul_def]
     exact hsum
-  let descLin : CyclicCurveRing K τ N e₀ e₁ eτ →ₗ[K] (Fin N → PuncturedBaseRing K τ) :=
+  let descLin : CyclicCurveRing K τ hN e₀ e₁ eτ →ₗ[K] (Fin N → PuncturedBaseRing K τ) :=
     { toFun := fun x => b.equivFun x
       map_add' := fun x y => b.equivFun.map_add x y
       map_smul' := fun c x => by
-        let xA : AdjoinRoot F := x
-        have hsmul : (c • x : CyclicCurveRing K τ N e₀ e₁ eτ) =
-            ((algebraMap K (PuncturedBaseRing K τ) c) • xA : AdjoinRoot F) := by
+        let xA : P.Alg := x
+        have hsmul : (c • x : CyclicCurveRing K τ hN e₀ e₁ eτ) =
+            ((algebraMap K (PuncturedBaseRing K τ) c) • xA : P.Alg) := by
           rw [Algebra.smul_def, Algebra.smul_def]
           rfl
-        have hmap : b.equivFun (c • x : CyclicCurveRing K τ N e₀ e₁ eτ) =
+        have hmap : b.equivFun (c • x : CyclicCurveRing K τ hN e₀ e₁ eτ) =
             (algebraMap K (PuncturedBaseRing K τ) c) • b.equivFun xA := by
           rw [hsmul]
           exact b.equivFun.map_smul (algebraMap K (PuncturedBaseRing K τ) c) xA
         ext j
         rw [congrFun hmap j]
         exact (Algebra.smul_def c (b.equivFun xA j)).symm }
-  have hleft : ∀ f : Fin N → PuncturedBaseRing K τ, descLin (toCyclicCurve τ N e₀ e₁ eτ f) = f := by
+  have hleft : ∀ f : Fin N → PuncturedBaseRing K τ, descLin (toCyclicCurve τ hN e₀ e₁ eτ f) = f := by
     intro f
-    change b.equivFun (toCyclicCurve τ N e₀ e₁ eτ f) = f
+    change b.equivFun (toCyclicCurve τ hN e₀ e₁ eτ f) = f
     rw [← hb_symm f, b.equivFun.apply_symm_apply]
-  have hright : ∀ x : CyclicCurveRing K τ N e₀ e₁ eτ,
-      toCyclicCurve τ N e₀ e₁ eτ (descLin x) = x := by
+  have hright : ∀ x : CyclicCurveRing K τ hN e₀ e₁ eτ,
+      toCyclicCurve τ hN e₀ e₁ eτ (descLin x) = x := by
     intro x
-    change toCyclicCurve τ N e₀ e₁ eτ (b.equivFun x) = x
+    change toCyclicCurve τ hN e₀ e₁ eτ (b.equivFun x) = x
     rw [← hb_symm (b.equivFun x)]
     exact b.equivFun.symm_apply_apply x
   exact ⟨{ toLinearMap := descLin
-           invFun := toCyclicCurve τ N e₀ e₁ eτ
+           invFun := toCyclicCurve τ hN e₀ e₁ eτ
            left_inv := hright
            right_inv := hleft }, fun _ => rfl⟩
 
 end
 
 /-- Canonical `K`-linear decomposition
-`CyclicCurveRing K τ N e₀ e₁ eτ ≃ₗ[K] (Fin N → PuncturedBaseRing K τ)`. -/
-public noncomputable def cyclicDecompEquiv {K : Type} [Field K] (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
-    CyclicCurveRing K τ N e₀ e₁ eτ ≃ₗ[K] (Fin N → PuncturedBaseRing K τ) :=
+`CyclicCurveRing K τ hN e₀ e₁ eτ ≃ₗ[K] (Fin N → PuncturedBaseRing K τ)`. -/
+public noncomputable def cyclicDecompEquiv {K : Type} [Field K] [CharZero K] (τ : K)
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    CyclicCurveRing K τ hN e₀ e₁ eτ ≃ₗ[K] (Fin N → PuncturedBaseRing K τ) :=
   (cyclicDecompEquiv_aux τ hN e₀ e₁ eτ).choose
 
 @[expose] public noncomputable section
 
 @[simp]
-theorem cyclicDecompEquiv_symm {K : Type} [Field K] (τ : K) {N : ℕ} (hN : 0 < N)
+theorem cyclicDecompEquiv_symm {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
     (e₀ e₁ eτ : ℕ) (f : Fin N → PuncturedBaseRing K τ) :
-    (cyclicDecompEquiv τ hN e₀ e₁ eτ).symm f = toCyclicCurve τ N e₀ e₁ eτ f :=
+    (cyclicDecompEquiv τ hN e₀ e₁ eτ).symm f = toCyclicCurve τ hN e₀ e₁ eτ f :=
   (cyclicDecompEquiv_aux τ hN e₀ e₁ eτ).choose_spec f
 
 @[simp]
-theorem cyclicDecompEquiv_toCyclicCurve {K : Type} [Field K] (τ : K) {N : ℕ} (hN : 0 < N)
-    (e₀ e₁ eτ : ℕ) (f : Fin N → PuncturedBaseRing K τ) :
-    cyclicDecompEquiv τ hN e₀ e₁ eτ (toCyclicCurve τ N e₀ e₁ eτ f) = f := by
+theorem cyclicDecompEquiv_toCyclicCurve {K : Type} [Field K] [CharZero K] (τ : K)
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) (f : Fin N → PuncturedBaseRing K τ) :
+    cyclicDecompEquiv τ hN e₀ e₁ eτ (toCyclicCurve τ hN e₀ e₁ eτ f) = f := by
   rw [← cyclicDecompEquiv_symm τ hN e₀ e₁ eτ f, LinearEquiv.apply_symm_apply]
 
-theorem Kaehler_D_ofPolyBase_cyclic {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ) (p : K[X]) :
-    KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ)
-        (ofPuncturedBase τ N e₀ e₁ eτ (ofPolyBase τ p)) =
-      (ofPuncturedBase τ N e₀ e₁ eτ (ofPolyBase τ (Polynomial.derivative p))) •
-        KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (xCyc τ N e₀ e₁ eτ) := by
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
-  let ιP : K[X] →+* S := (ofPuncturedBase τ N e₀ e₁ eτ).comp (ofPolyBase τ)
-  have hιP_C : ∀ c : K, ιP (C c) = algebraMap K S c := fun c => by
-    change ofPuncturedBase τ N e₀ e₁ eτ (ofPolyBase τ (algebraMap K K[X] c)) = algebraMap K S c
-    rw [← IsScalarTower.algebraMap_apply K K[X] (PuncturedBaseRing K τ) c,
-      ofPuncturedBase_algebraMap]
-  have hιP_X : ιP X = xCyc τ N e₀ e₁ eτ := rfl
-  change KaehlerDifferential.D K S (ιP p) =
-    (ιP (Polynomial.derivative p)) • KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ)
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq =>
-    rw [map_add, map_add, hp, hq, map_add, map_add, ← add_smul]
-  | monomial n c =>
-    rw [← Polynomial.C_mul_X_pow_eq_monomial, map_mul, hιP_C, map_pow, hιP_X,
-      Derivation.leibniz, Derivation.map_algebraMap, smul_zero, add_zero,
-      Polynomial.derivative_mul, Polynomial.derivative_C, zero_mul, zero_add]
-    induction n with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, Derivation.leibniz]
-      by_cases hk0 : k = 0
-      · subst hk0
-        simp [hιP_C]
-      · rw [Polynomial.derivative_X_pow]
-        have hpow_pred : xCyc τ N e₀ e₁ eτ * (xCyc τ N e₀ e₁ eτ) ^ (k - 1) =
-            (xCyc τ N e₀ e₁ eτ) ^ k := by
-          cases k with
-          | zero => contradiction
-          | succ m => simp [pow_succ, mul_comm]
-        have h1 : (algebraMap K S c) •
-            (((xCyc τ N e₀ e₁ eτ) ^ k) • KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ) +
-             (xCyc τ N e₀ e₁ eτ) • KaehlerDifferential.D K S ((xCyc τ N e₀ e₁ eτ) ^ k)) =
-            (ιP (C c * (C ((k : K) + 1) * X ^ k))) •
-              KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ) := by
-          rw [smul_add, smul_comm (algebraMap K S c) (xCyc τ N e₀ e₁ eτ), ih,
-            Polynomial.derivative_X_pow]
-          simp only [smul_smul, map_mul, map_add, map_pow, map_one, hιP_C, hιP_X, ← add_smul]
-          congr 1
-          calc algebraMap K S c * (xCyc τ N e₀ e₁ eτ) ^ k +
-                xCyc τ N e₀ e₁ eτ * (algebraMap K S c *
-                  (algebraMap K S (k : K) * (xCyc τ N e₀ e₁ eτ) ^ (k - 1)))
-              = algebraMap K S c * (xCyc τ N e₀ e₁ eτ) ^ k +
-                algebraMap K S c * algebraMap K S (k : K) *
-                  (xCyc τ N e₀ e₁ eτ * (xCyc τ N e₀ e₁ eτ) ^ (k - 1)) := by ring
-            _ = algebraMap K S c *
-                  ((algebraMap K S (k : K) + 1) * (xCyc τ N e₀ e₁ eτ) ^ k) := by
-                rw [hpow_pred]; ring
-        simpa [Nat.cast_add, Nat.cast_one] using h1
+theorem Kaehler_D_ofPolyBase_cyclic {K : Type} [Field K] [CharZero K] (τ : K)
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) (p : K[X]) :
+    KaehlerDifferential.D K (CyclicCurveRing K τ hN e₀ e₁ eτ)
+        (ofPuncturedBase τ hN e₀ e₁ eτ (ofPolyBase τ p)) =
+      (ofPuncturedBase τ hN e₀ e₁ eτ (ofPolyBase τ (Polynomial.derivative p))) •
+        KaehlerDifferential.D K (CyclicCurveRing K τ hN e₀ e₁ eτ) (xCyc τ hN e₀ e₁ eτ) := by
+  let A := cyclicCover τ hN e₀ e₁ eτ
+  have hmap : ∀ q : K[X],
+      ofPuncturedBase τ hN e₀ e₁ eτ (ofPolyBase τ q) = Polynomial.aeval A.t q := fun q => by
+    rw [A.aeval_t]
+    exact (IsScalarTower.algebraMap_apply K[X] (PuncturedBaseRing K τ) A q).symm
+  rw [hmap p, hmap (Polynomial.derivative p)]
+  exact (KaehlerDifferential.D K A).map_aeval p A.t
 
-theorem Kaehler_D_ofPuncturedBase {K : Type} [Field K] (τ : K) (N e₀ e₁ eτ : ℕ)
-    (z : PuncturedBaseRing K τ) :
-    KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ)
-        (ofPuncturedBase τ N e₀ e₁ eτ z) =
-      (ofPuncturedBase τ N e₀ e₁ eτ (baseXDeriv τ z)) •
-        KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (xCyc τ N e₀ e₁ eτ) := by
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
-  rcases IsLocalization.surj (Submonoid.powers (branchLine τ).d) z with ⟨⟨r, s⟩, hz⟩
-  dsimp only [] at hz
-  have hchar := baseXDeriv_char τ z r s hz
-  let uS : Sˣ := Units.map (ofPuncturedBase τ N e₀ e₁ eτ).toMonoidHom
-    (IsLocalization.map_units (PuncturedBaseRing K τ) s).unit
-  have huS : (uS : S) = ofPuncturedBase τ N e₀ e₁ eτ (ofPolyBase τ s.1) := rfl
-  have hzS := congrArg (KaehlerDifferential.D K S ∘ ofPuncturedBase τ N e₀ e₁ eτ) hz
-  dsimp only [Function.comp_apply] at hzS
-  rw [map_mul, Derivation.leibniz, Kaehler_D_ofPolyBase_cyclic,
-    Kaehler_D_ofPolyBase_cyclic, smul_smul] at hzS
-  have hcharS := congrArg (fun w => (ofPuncturedBase τ N e₀ e₁ eτ w) •
-    KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ)) hchar
-  simp only [map_add, map_mul, add_smul] at hcharS
-  have hmul_eq : (uS : S) • KaehlerDifferential.D K S (ofPuncturedBase τ N e₀ e₁ eτ z) =
-      (uS : S) • ((ofPuncturedBase τ N e₀ e₁ eτ (baseXDeriv τ z)) •
-        KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ)) := by
-    rw [huS, smul_smul, mul_comm (ofPuncturedBase τ N e₀ e₁ eτ (ofPolyBase τ s.1))]
-    exact (eq_sub_of_add_eq' (hzS.trans hcharS.symm)).trans (add_sub_cancel_right _ _)
-  calc KaehlerDifferential.D K S (ofPuncturedBase τ N e₀ e₁ eτ z)
-      = ((↑uS⁻¹ : S) * (uS : S)) • KaehlerDifferential.D K S (ofPuncturedBase τ N e₀ e₁ eτ z) := by
-        rw [Units.inv_mul, one_smul]
-    _ = (↑uS⁻¹ : S) • ((uS : S) • KaehlerDifferential.D K S (ofPuncturedBase τ N e₀ e₁ eτ z)) :=
-        mul_smul _ _ _
-    _ = (↑uS⁻¹ : S) • ((uS : S) • ((ofPuncturedBase τ N e₀ e₁ eτ (baseXDeriv τ z)) •
-        KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ))) := by rw [hmul_eq]
-    _ = (ofPuncturedBase τ N e₀ e₁ eτ (baseXDeriv τ z)) •
-        KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ) := by
-        rw [← mul_smul, Units.inv_mul, one_smul]
-
-theorem Kaehler_D_yCyc {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
+/-- The global `K`-derivation `∂_x` on `CyclicCurveRing K τ hN e₀ e₁ eτ` dual to `dx`,
+reusing `Curves.Cover.δ` from `Transcendence/Curves/Taylor/Basic.lean`. -/
+abbrev cyclicDualDeriv {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
     (e₀ e₁ eτ : ℕ) :
-    KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (yCyc τ N e₀ e₁ eτ) =
-      (ofPuncturedBase τ N e₀ e₁ eτ
-          (algebraMap K (PuncturedBaseRing K τ) (N : K)⁻¹ * cyclicLogDerivX τ e₀ e₁ eτ) *
-        yCyc τ N e₀ e₁ eτ) •
-        KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (xCyc τ N e₀ e₁ eτ) := by
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
+    Derivation K (CyclicCurveRing K τ hN e₀ e₁ eτ) (CyclicCurveRing K τ hN e₀ e₁ eτ) :=
+  (cyclicCover τ hN e₀ e₁ eτ).δ
+
+theorem cyclicDualDeriv_ofPuncturedBase {K : Type} [Field K] [CharZero K] (τ : K)
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) (z : PuncturedBaseRing K τ) :
+    cyclicDualDeriv τ hN e₀ e₁ eτ (ofPuncturedBase τ hN e₀ e₁ eτ z) =
+      ofPuncturedBase τ hN e₀ e₁ eτ (baseXDeriv τ z) :=
+  (Curves.Cover.unit (branchLine τ)).δ_hom
+    (Algebra.ofId (PuncturedBaseRing K τ) (cyclicCover τ hN e₀ e₁ eτ)) z
+
+theorem cyclicDualDeriv_xCyc {K : Type} [Field K] [CharZero K] (τ : K)
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    cyclicDualDeriv τ hN e₀ e₁ eτ (xCyc τ hN e₀ e₁ eτ) = 1 :=
+  (cyclicCover τ hN e₀ e₁ eτ).δ_t
+
+theorem cyclicDualDeriv_yCyc {K : Type} [Field K] [CharZero K] (τ : K)
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
+    cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ hN e₀ e₁ eτ) =
+      ofPuncturedBase τ hN e₀ e₁ eτ
+        (algebraMap K (PuncturedBaseRing K τ) (N : K)⁻¹ * cyclicLogDerivX τ e₀ e₁ eτ) *
+        yCyc τ hN e₀ e₁ eτ := by
+  let S := CyclicCurveRing K τ hN e₀ e₁ eτ
   have hN_ne : (N : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hpow_eq := congrArg (KaehlerDifferential.D K S) (yCyc_pow (K := K) τ N e₀ e₁ eτ)
-  rw [(KaehlerDifferential.D K S).leibniz_pow, ← Nat.cast_smul_eq_nsmul S, smul_smul,
-    Kaehler_D_ofPuncturedBase, baseXDeriv_cyclicRhsUnit] at hpow_eq
-  have hy_prod : yCyc τ N e₀ e₁ eτ * (yCyc τ N e₀ e₁ eτ) ^ (N - 1) =
-      ofPuncturedBase τ N e₀ e₁ eτ (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ) := by
-    rw [← yCyc_pow]
+  have hpow := congrArg (cyclicDualDeriv τ hN e₀ e₁ eτ) (yCyc_pow τ hN e₀ e₁ eτ)
+  rw [Derivation.leibniz_pow, nsmul_eq_mul, smul_eq_mul, cyclicDualDeriv_ofPuncturedBase,
+    baseXDeriv_cyclicRhsUnit] at hpow
+  have hy_prod : yCyc τ hN e₀ e₁ eτ * (yCyc τ hN e₀ e₁ eτ) ^ (N - 1) =
+      ofPuncturedBase τ hN e₀ e₁ eτ (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ) := by
+    rw [← yCyc_pow τ hN e₀ e₁ eτ]
     cases N with
     | zero => omega
     | succ m => simp [pow_succ, mul_comm]
   let invFactor : S :=
     algebraMap K S (N : K)⁻¹ *
-      ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
-      yCyc τ N e₀ e₁ eτ
-  have hmul := congrArg (invFactor • ·) hpow_eq
-  rw [smul_smul, smul_smul] at hmul
-  have hlhs : invFactor * ((N : S) * (yCyc τ N e₀ e₁ eτ) ^ (N - 1)) = 1 := by
+      ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
+      yCyc τ hN e₀ e₁ eτ
+  have hmul := congrArg (invFactor * ·) hpow
+  have hlhs : invFactor * ((N : S) * ((yCyc τ hN e₀ e₁ eτ) ^ (N - 1) *
+      cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ hN e₀ e₁ eτ))) =
+      cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ hN e₀ e₁ eτ) := by
     have hNS : (N : S) = algebraMap K S (N : K) := (map_natCast (algebraMap K S) N).symm
-    calc invFactor * ((N : S) * (yCyc τ N e₀ e₁ eτ) ^ (N - 1))
+    calc invFactor * ((N : S) * ((yCyc τ hN e₀ e₁ eτ) ^ (N - 1) *
+            cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ hN e₀ e₁ eτ)))
         = (algebraMap K S (N : K)⁻¹ * algebraMap K S (N : K)) *
-          (ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
-            (yCyc τ N e₀ e₁ eτ * (yCyc τ N e₀ e₁ eτ) ^ (N - 1))) := by
+          (ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
+            (yCyc τ hN e₀ e₁ eτ * (yCyc τ hN e₀ e₁ eτ) ^ (N - 1))) *
+          cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ hN e₀ e₁ eτ) := by
           dsimp [invFactor]; rw [hNS]; ring
       _ = algebraMap K S ((N : K)⁻¹ * (N : K)) *
-          ofPuncturedBase τ N e₀ e₁ eτ
+          ofPuncturedBase τ hN e₀ e₁ eτ
             ((↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
-              (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)) := by
+              (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)) *
+          cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ hN e₀ e₁ eτ) := by
           rw [← map_mul, hy_prod, ← map_mul]
-      _ = 1 := by rw [inv_mul_cancel₀ hN_ne, Units.inv_mul, map_one, map_one, mul_one]
+      _ = cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ hN e₀ e₁ eτ) := by
+          rw [inv_mul_cancel₀ hN_ne, Units.inv_mul, map_one, map_one, one_mul, one_mul]
   have hrhs : invFactor *
-      ofPuncturedBase τ N e₀ e₁ eτ
+      ofPuncturedBase τ hN e₀ e₁ eτ
         (cyclicLogDerivX τ e₀ e₁ eτ * (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)) =
-      ofPuncturedBase τ N e₀ e₁ eτ
+      ofPuncturedBase τ hN e₀ e₁ eτ
         (algebraMap K (PuncturedBaseRing K τ) (N : K)⁻¹ * cyclicLogDerivX τ e₀ e₁ eτ) *
-        yCyc τ N e₀ e₁ eτ := by
+        yCyc τ hN e₀ e₁ eτ := by
     dsimp [invFactor]
-    rw [← ofPuncturedBase_algebraMap τ N e₀ e₁ eτ (N : K)⁻¹]
-    calc ofPuncturedBase τ N e₀ e₁ eτ (algebraMap K _ (N : K)⁻¹) *
-            ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) * yCyc τ N e₀ e₁ eτ *
-            ofPuncturedBase τ N e₀ e₁ eτ (cyclicLogDerivX τ e₀ e₁ eτ * ↑(cyclicRhsUnit τ e₀ e₁ eτ))
-        = (ofPuncturedBase τ N e₀ e₁ eτ (algebraMap K _ (N : K)⁻¹) *
-            (ofPuncturedBase τ N e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
-              ofPuncturedBase τ N e₀ e₁ eτ (cyclicLogDerivX τ e₀ e₁ eτ * ↑(cyclicRhsUnit τ e₀ e₁ eτ)))) *
-            yCyc τ N e₀ e₁ eτ := by ring
-      _ = ofPuncturedBase τ N e₀ e₁ eτ
+    rw [← ofPuncturedBase_algebraMap τ hN e₀ e₁ eτ (N : K)⁻¹]
+    calc ofPuncturedBase τ hN e₀ e₁ eτ (algebraMap K _ (N : K)⁻¹) *
+            ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) * yCyc τ hN e₀ e₁ eτ *
+            ofPuncturedBase τ hN e₀ e₁ eτ (cyclicLogDerivX τ e₀ e₁ eτ * ↑(cyclicRhsUnit τ e₀ e₁ eτ))
+        = (ofPuncturedBase τ hN e₀ e₁ eτ (algebraMap K _ (N : K)⁻¹) *
+            (ofPuncturedBase τ hN e₀ e₁ eτ (↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹) *
+              ofPuncturedBase τ hN e₀ e₁ eτ (cyclicLogDerivX τ e₀ e₁ eτ * ↑(cyclicRhsUnit τ e₀ e₁ eτ)))) *
+            yCyc τ hN e₀ e₁ eτ := by ring
+      _ = ofPuncturedBase τ hN e₀ e₁ eτ
             (algebraMap K _ (N : K)⁻¹ *
               ((↑(cyclicRhsUnit τ e₀ e₁ eτ)⁻¹ : PuncturedBaseRing K τ) *
                 (cyclicRhsUnit τ e₀ e₁ eτ : PuncturedBaseRing K τ)) *
-              cyclicLogDerivX τ e₀ e₁ eτ) * yCyc τ N e₀ e₁ eτ := by
+              cyclicLogDerivX τ e₀ e₁ eτ) * yCyc τ hN e₀ e₁ eτ := by
             simp only [← map_mul]; congr 2; ring
       _ = _ := by rw [Units.inv_mul, mul_one]
-  rw [hlhs, one_smul, hrhs] at hmul
+  rw [hlhs, hrhs] at hmul
   exact hmul
 
-/-- The global `K`-derivation `∂_x` on `CyclicCurveRing K τ N e₀ e₁ eτ` dual to `dx`. -/
-def cyclicDualDeriv {K : Type} [Field K] [CharZero K] (τ : K) {N : ℕ} (hN : 0 < N)
-    (e₀ e₁ eτ : ℕ) :
-    Derivation K (CyclicCurveRing K τ N e₀ e₁ eτ) (CyclicCurveRing K τ N e₀ e₁ eτ) := by
-  let hN_ne : (N : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  let lam : PuncturedBaseRing K τ :=
-    algebraMap K (PuncturedBaseRing K τ) (N : K)⁻¹ * cyclicLogDerivX τ e₀ e₁ eτ
-  let dA : Derivation ℤ (PuncturedBaseRing K τ)[X] (PuncturedBaseRing K τ)[X] :=
-    polyTotalDeriv (baseXDeriv τ) (C lam * X)
-  let g : PuncturedBaseRing K τ := cyclicRhsUnit τ e₀ e₁ eτ
-  have hdA_F : dA ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) =
-      C (cyclicLogDerivX τ e₀ e₁ eτ) * ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) := by
-    rw [show dA ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) =
-      polyCoeffDeriv (baseXDeriv τ) ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) +
-        (C lam * X) * Polynomial.derivative ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) from rfl]
-    rw [map_sub, polyCoeffDeriv_X_pow, polyCoeffDeriv_C, zero_sub,
-      map_sub, Polynomial.derivative_X_pow, Polynomial.derivative_C, sub_zero]
-    have hbg : baseXDeriv τ g = cyclicLogDerivX τ e₀ e₁ eτ * g :=
-      baseXDeriv_cyclicRhsUnit τ e₀ e₁ eτ
-    have hNlam : ((N : ℕ) : PuncturedBaseRing K τ) * lam = cyclicLogDerivX τ e₀ e₁ eτ := by
-      dsimp [lam]
-      have hcast : ((N : ℕ) : PuncturedBaseRing K τ) =
-          algebraMap K (PuncturedBaseRing K τ) (N : K) := (map_natCast _ N).symm
-      rw [hcast, ← mul_assoc, ← map_mul, mul_inv_cancel₀ hN_ne, map_one, one_mul]
-    have hpowN : (X : (PuncturedBaseRing K τ)[X]) ^ (N - 1) * X = X ^ N := by
-      cases N with
-      | zero => omega
-      | succ m => simp [pow_succ]
-    have hterm : (C lam * X) *
-        (C ((N : ℕ) : PuncturedBaseRing K τ) * (X : (PuncturedBaseRing K τ)[X]) ^ (N - 1)) =
-        C (cyclicLogDerivX τ e₀ e₁ eτ) * X ^ N := by
-      calc (C lam * X) * (C ((N : ℕ) : PuncturedBaseRing K τ) * X ^ (N - 1))
-          = (C ((N : ℕ) : PuncturedBaseRing K τ) * C lam) * (X ^ (N - 1) * X) := by ring
-        _ = C (((N : ℕ) : PuncturedBaseRing K τ) * lam) * X ^ N := by rw [← C_mul, hpowN]
-        _ = C (cyclicLogDerivX τ e₀ e₁ eτ) * X ^ N := by rw [hNlam]
-    rw [hbg, hterm, C_mul]
-    ring
-  let qAdd : CyclicCurveRing K τ N e₀ e₁ eτ →+ CyclicCurveRing K τ N e₀ e₁ eτ :=
-    QuotientAddGroup.lift (cyclicIdeal τ N e₀ e₁ eτ).toAddSubgroup
-      ((Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ)).toAddMonoidHom.comp dA.toLinearMap.toAddMonoidHom)
-      (by
-        intro P hP
-        change Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ) (dA P) = 0
-        rw [Ideal.Quotient.eq_zero_iff_mem]
-        rw [Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton] at hP
-        rcases hP with ⟨Q, rfl⟩
-        rw [dA.leibniz, hdA_F, smul_eq_mul, smul_eq_mul]
-        refine Ideal.add_mem _ (Ideal.mul_mem_right _ _ (Ideal.subset_span rfl)) ?_
-        have hmul : Q * (C (cyclicLogDerivX τ e₀ e₁ eτ) * (X ^ N - C g)) =
-            (X ^ N - C g) * (C (cyclicLogDerivX τ e₀ e₁ eτ) * Q) := by ring
-        rw [hmul]
-        exact Ideal.mem_span_singleton.mpr ⟨_, rfl⟩)
-  let qLin : CyclicCurveRing K τ N e₀ e₁ eτ →ₗ[K] CyclicCurveRing K τ N e₀ e₁ eτ :=
-    { toAddHom := qAdd
-      map_smul' := fun c x => by
-        rcases mkCyclic_surjective τ N e₀ e₁ eτ x with ⟨P, rfl⟩
-        let cB := algebraMap K (PuncturedBaseRing K τ) c
-        have hsmul : c • mkCyclic τ N e₀ e₁ eτ P = mkCyclic τ N e₀ e₁ eτ (C cB * P) := by
-          rw [Algebra.smul_def]
-          change mkCyclic τ N e₀ e₁ eτ (C cB) * mkCyclic τ N e₀ e₁ eτ P = _
-          rw [← map_mul]
-        have hdA_c : dA (C cB) = 0 := by
-          simp [dA, cB]
-        rw [hsmul]
-        change mkCyclic τ N e₀ e₁ eτ (dA (C cB * P)) =
-          (RingHom.id K c) • mkCyclic τ N e₀ e₁ eτ (dA P)
-        rw [RingHom.id_apply, dA.leibniz, hdA_c, smul_zero, add_zero, smul_eq_mul,
-          map_mul, Algebra.smul_def]
-        rfl }
-  exact
-    { toLinearMap := qLin
-      map_one_eq_zero' := by
-        change mkCyclic τ N e₀ e₁ eτ (dA 1) = 0
-        simp
-      leibniz' := fun x y => by
-        rcases mkCyclic_surjective τ N e₀ e₁ eτ x with ⟨P, rfl⟩
-        rcases mkCyclic_surjective τ N e₀ e₁ eτ y with ⟨Q, rfl⟩
-        rw [smul_eq_mul, smul_eq_mul]
-        change mkCyclic τ N e₀ e₁ eτ (dA (P * Q)) =
-          mkCyclic τ N e₀ e₁ eτ P * mkCyclic τ N e₀ e₁ eτ (dA Q) +
-          mkCyclic τ N e₀ e₁ eτ Q * mkCyclic τ N e₀ e₁ eτ (dA P)
-        rw [dA.leibniz]
-        simp only [smul_eq_mul, map_add, map_mul] }
-
-theorem cyclicDualDeriv_ofPuncturedBase {K : Type} [Field K] [CharZero K] (τ : K)
-    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) (z : PuncturedBaseRing K τ) :
-    cyclicDualDeriv τ hN e₀ e₁ eτ (ofPuncturedBase τ N e₀ e₁ eτ z) =
-      ofPuncturedBase τ N e₀ e₁ eτ (baseXDeriv τ z) := by
-  change mkCyclic τ N e₀ e₁ eτ (polyTotalDeriv (baseXDeriv τ) _ (C z)) = _
-  simp [ofPuncturedBase]
-
-theorem cyclicDualDeriv_xCyc {K : Type} [Field K] [CharZero K] (τ : K)
-    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
-    cyclicDualDeriv τ hN e₀ e₁ eτ (xCyc τ N e₀ e₁ eτ) = 1 := by
-  unfold xCyc
-  rw [cyclicDualDeriv_ofPuncturedBase, baseXDeriv_xBase, map_one]
-
-theorem cyclicDualDeriv_yCyc {K : Type} [Field K] [CharZero K] (τ : K)
-    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
-    cyclicDualDeriv τ hN e₀ e₁ eτ (yCyc τ N e₀ e₁ eτ) =
-      ofPuncturedBase τ N e₀ e₁ eτ
-        (algebraMap K (PuncturedBaseRing K τ) (N : K)⁻¹ * cyclicLogDerivX τ e₀ e₁ eτ) *
-        yCyc τ N e₀ e₁ eτ := by
-  change mkCyclic τ N e₀ e₁ eτ (polyTotalDeriv (baseXDeriv τ) (C _ * X) X) = _
-  simp [ofPuncturedBase, yCyc]
-
 /-- Global `S_cyc`-linear trivialization
-`Ω[CyclicCurveRing K τ N e₀ e₁ eτ ⁄ K] ≃ₗ[S_cyc] S_cyc` sending `dx = D K S_cyc xCyc ↦ 1`. -/
-def cyclicKaehlerEquiv {K : Type} [Field K] [CharZero K] (τ : K)
+`Ω[CyclicCurveRing K τ hN e₀ e₁ eτ ⁄ K] ≃ₗ[S_cyc] S_cyc` sending `dx = D K S_cyc xCyc ↦ 1`,
+reusing `(Curves.Cover.ω).symm` from `Transcendence/Curves/Taylor/Basic.lean`. -/
+abbrev cyclicKaehlerEquiv {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
-    Ω[CyclicCurveRing K τ N e₀ e₁ eτ ⁄ K] ≃ₗ[CyclicCurveRing K τ N e₀ e₁ eτ]
-      CyclicCurveRing K τ N e₀ e₁ eτ := by
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
-  let dx : Ω[S ⁄ K] := KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ)
-  let ι : Ω[S ⁄ K] →ₗ[S] S := Derivation.liftKaehlerDifferential (cyclicDualDeriv τ hN e₀ e₁ eτ)
-  let φ : S →ₗ[S] Ω[S ⁄ K] :=
-    { toFun := fun s => s • dx
-      map_add' := fun x y => add_smul x y dx
-      map_smul' := fun r s => by simp [smul_smul] }
-  have hι_D : ∀ s : S, ι (KaehlerDifferential.D K S s) = cyclicDualDeriv τ hN e₀ e₁ eτ s :=
-    Derivation.liftKaehlerDifferential_comp_D (cyclicDualDeriv τ hN e₀ e₁ eτ)
-  have hι_dx : ι dx = 1 := by
-    dsimp [dx]
-    rw [hι_D, cyclicDualDeriv_xCyc]
-  have hleft : ∀ s : S, ι (φ s) = s := by
-    intro s
-    change ι (s • dx) = s
-    rw [map_smul, hι_dx, smul_eq_mul, mul_one]
-  have hright_y_pow : ∀ n : ℕ,
-      (cyclicDualDeriv τ hN e₀ e₁ eτ ((yCyc τ N e₀ e₁ eτ) ^ n)) • dx =
-        KaehlerDifferential.D K S ((yCyc τ N e₀ e₁ eτ) ^ n) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ, Derivation.leibniz, Derivation.leibniz,
-        add_smul, smul_eq_mul, smul_eq_mul, mul_smul, mul_smul, ih,
-        cyclicDualDeriv_yCyc, Kaehler_D_yCyc τ hN e₀ e₁ eτ]
-  have hright_D : ∀ s : S, φ (ι (KaehlerDifferential.D K S s)) = KaehlerDifferential.D K S s := by
-    intro s
-    rw [← (cyclicDecompEquiv τ hN e₀ e₁ eτ).symm_apply_apply s, cyclicDecompEquiv_symm]
-    let f := cyclicDecompEquiv τ hN e₀ e₁ eτ s
-    change (ι (KaehlerDifferential.D K S (toCyclicCurve τ N e₀ e₁ eτ f))) • dx =
-      KaehlerDifferential.D K S (toCyclicCurve τ N e₀ e₁ eτ f)
-    unfold toCyclicCurve
-    simp only [LinearMap.coe_mk, AddHom.coe_mk, map_sum, Finset.sum_smul]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hι_D, Derivation.leibniz, Derivation.leibniz,
-      add_smul, smul_eq_mul, smul_eq_mul, mul_smul, mul_smul,
-      cyclicDualDeriv_ofPuncturedBase, hright_y_pow j.val,
-      Kaehler_D_ofPuncturedBase]
-  have hright : ∀ ω : Ω[S ⁄ K], φ (ι ω) = ω := by
-    intro ω
-    have htop : ω ∈ Submodule.span S (Set.range (KaehlerDifferential.D K S)) := by
-      rw [KaehlerDifferential.span_range_derivation]; trivial
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ htop
-    · rintro _ ⟨s, rfl⟩; exact hright_D s
-    · simp
-    · intro x y _ _ hx hy; rw [map_add, map_add, hx, hy]
-    · intro s x _ hx; rw [map_smul, map_smul, hx]
-  exact { toLinearMap := ι
-          invFun := φ
-          left_inv := hright
-          right_inv := hleft }
+    Ω[CyclicCurveRing K τ hN e₀ e₁ eτ ⁄ K] ≃ₗ[CyclicCurveRing K τ hN e₀ e₁ eτ]
+      CyclicCurveRing K τ hN e₀ e₁ eτ :=
+  (cyclicCover τ hN e₀ e₁ eτ).ω.symm
 
 @[simp]
 theorem cyclicKaehlerEquiv_symm_one {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
     (cyclicKaehlerEquiv τ hN e₀ e₁ eτ).symm 1 =
-      KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (xCyc τ N e₀ e₁ eτ) := by
-  change (1 : CyclicCurveRing K τ N e₀ e₁ eτ) •
-    KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (xCyc τ N e₀ e₁ eτ) = _
-  exact one_smul _ _
+      KaehlerDifferential.D K (CyclicCurveRing K τ hN e₀ e₁ eτ) (xCyc τ hN e₀ e₁ eτ) := by
+  change (cyclicCover τ hN e₀ e₁ eτ).ω 1 = _
+  rw [Curves.Cover.ω_apply, one_smul]
 
 @[simp]
 theorem cyclicKaehlerEquiv_dx {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
     cyclicKaehlerEquiv τ hN e₀ e₁ eτ
-      (KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (xCyc τ N e₀ e₁ eτ)) = 1 := by
-  rw [← cyclicKaehlerEquiv_symm_one τ hN e₀ e₁ eτ, LinearEquiv.apply_symm_apply]
+      (KaehlerDifferential.D K (CyclicCurveRing K τ hN e₀ e₁ eτ) (xCyc τ hN e₀ e₁ eτ)) = 1 := by
+  rw [Curves.Cover.ω_symm_D, Curves.Cover.δ_t]
 
 theorem cyclicKaehlerEquiv_D {K : Type} [Field K] [CharZero K] (τ : K)
-    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) (s : CyclicCurveRing K τ N e₀ e₁ eτ) :
+    {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) (s : CyclicCurveRing K τ hN e₀ e₁ eτ) :
     cyclicKaehlerEquiv τ hN e₀ e₁ eτ
-      (KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) s) =
+      (KaehlerDifferential.D K (CyclicCurveRing K τ hN e₀ e₁ eτ) s) =
       cyclicDualDeriv τ hN e₀ e₁ eτ s :=
-  Derivation.liftKaehlerDifferential_comp_D (cyclicDualDeriv τ hN e₀ e₁ eτ) s
+  (cyclicCover τ hN e₀ e₁ eτ).ω_symm_D s
 
 /-! ## 3. Katz–Oda Gauss–Manin Connection & Horizontal `μ_N`-Character Direct Summands -/
 
-/-- Lifted `τ`-derivation `δ_τ` on `CyclicCurveRing K τ N e₀ e₁ eτ` extending `dK : Derivation ℤ K K`
+/-- Lifted `τ`-derivation `δ_τ` on `CyclicCurveRing K τ hN e₀ e₁ eτ` extending `dK : Derivation ℤ K K`
 with `δ_τ(x) = 0` and `δ_τ(y) = -(eτ dK(τ) / (N (x - τ))) y`. -/
 def cyclicTauDerivLift {K : Type} [Field K] [CharZero K] (dK : Derivation ℤ K K) (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
-    { δ : Derivation ℤ (CyclicCurveRing K τ N e₀ e₁ eτ) (CyclicCurveRing K τ N e₀ e₁ eτ) //
+    { δ : Derivation ℤ (CyclicCurveRing K τ hN e₀ e₁ eτ) (CyclicCurveRing K τ hN e₀ e₁ eτ) //
       IsDerivationLift dK δ ∧
       (∀ z : PuncturedBaseRing K τ,
-        δ (ofPuncturedBase τ N e₀ e₁ eτ z) =
-          ofPuncturedBase τ N e₀ e₁ eτ (baseTauDeriv dK τ z)) ∧
-      δ (yCyc τ N e₀ e₁ eτ) =
-        ofPuncturedBase τ N e₀ e₁ eτ
+        δ (ofPuncturedBase τ hN e₀ e₁ eτ z) =
+          ofPuncturedBase τ hN e₀ e₁ eτ (baseTauDeriv dK τ z)) ∧
+      δ (yCyc τ hN e₀ e₁ eτ) =
+        ofPuncturedBase τ hN e₀ e₁ eτ
           (-(algebraMap K (PuncturedBaseRing K τ) ((eτ : K) * dK τ / (N : K))) *
             (↑(unitXSubTau τ)⁻¹ : PuncturedBaseRing K τ)) *
-          yCyc τ N e₀ e₁ eτ } := by
+          yCyc τ hN e₀ e₁ eτ } := by
+  let P := cyclicEtRoot τ hN e₀ e₁ eτ
+  let I : Ideal (PuncturedBaseRing K τ)[X] := Ideal.span {P.poly}
   let hN_ne : (N : K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   let lam : PuncturedBaseRing K τ :=
     -(algebraMap K (PuncturedBaseRing K τ) ((eτ : K) * dK τ / (N : K))) *
@@ -1010,8 +656,9 @@ def cyclicTauDerivLift {K : Type} [Field K] [CharZero K] (dK : Derivation ℤ K 
   let mu : PuncturedBaseRing K τ :=
     -(eτ : PuncturedBaseRing K τ) * algebraMap K _ (dK τ) *
       (↑(unitXSubTau τ)⁻¹ : PuncturedBaseRing K τ)
-  have hdB_F : dB ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) =
-      C mu * ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) := by
+  have hP_poly : P.poly = (X : (PuncturedBaseRing K τ)[X]) ^ N - C g := rfl
+  have hdB_F : dB P.poly = C mu * P.poly := by
+    rw [hP_poly]
     rw [show dB ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) =
       polyCoeffDeriv (baseTauDeriv dK τ) ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) +
         (C lam * X) * Polynomial.derivative ((X : (PuncturedBaseRing K τ)[X]) ^ N - C g) from rfl]
@@ -1048,47 +695,53 @@ def cyclicTauDerivLift {K : Type} [Field K] [CharZero K] (dK : Derivation ℤ K 
         _ = C mu * X ^ N := by rw [hNlam]
     rw [hbg, hterm, C_mul]
     ring
-  let qAdd : CyclicCurveRing K τ N e₀ e₁ eτ →+ CyclicCurveRing K τ N e₀ e₁ eτ :=
-    QuotientAddGroup.lift (cyclicIdeal τ N e₀ e₁ eτ).toAddSubgroup
-      ((Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ)).toAddMonoidHom.comp dB.toLinearMap.toAddMonoidHom)
+  let qAdd : CyclicCurveRing K τ hN e₀ e₁ eτ →+ CyclicCurveRing K τ hN e₀ e₁ eτ :=
+    QuotientAddGroup.lift I.toAddSubgroup
+      ((AdjoinRoot.mk P.poly).toAddMonoidHom.comp dB.toLinearMap.toAddMonoidHom)
       (by
-        intro P hP
-        change Ideal.Quotient.mk (cyclicIdeal τ N e₀ e₁ eτ) (dB P) = 0
+        intro Q hQ
+        change Ideal.Quotient.mk I (dB Q) = 0
         rw [Ideal.Quotient.eq_zero_iff_mem]
-        rw [Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton] at hP
-        rcases hP with ⟨Q, rfl⟩
+        rw [Submodule.mem_toAddSubgroup, Ideal.mem_span_singleton] at hQ
+        rcases hQ with ⟨R, rfl⟩
         rw [dB.leibniz, hdB_F, smul_eq_mul, smul_eq_mul]
         refine Ideal.add_mem _ (Ideal.mul_mem_right _ _ (Ideal.subset_span rfl)) ?_
-        have hmul : Q * (C mu * (X ^ N - C g)) = (X ^ N - C g) * (C mu * Q) := by ring
+        have hmul : R * (C mu * P.poly) = P.poly * (C mu * R) := by ring
         rw [hmul]
         exact Ideal.mem_span_singleton.mpr ⟨_, rfl⟩)
-  let δ : Derivation ℤ (CyclicCurveRing K τ N e₀ e₁ eτ) (CyclicCurveRing K τ N e₀ e₁ eτ) :=
-    Derivation.mk' qAdd.toIntLinearMap fun x y => by
-      rcases mkCyclic_surjective τ N e₀ e₁ eτ x with ⟨P, rfl⟩
-      rcases mkCyclic_surjective τ N e₀ e₁ eτ y with ⟨Q, rfl⟩
-      simp only [smul_eq_mul]
-      change mkCyclic τ N e₀ e₁ eτ (dB (P * Q)) =
-        mkCyclic τ N e₀ e₁ eτ P * mkCyclic τ N e₀ e₁ eτ (dB Q) +
-        mkCyclic τ N e₀ e₁ eτ Q * mkCyclic τ N e₀ e₁ eτ (dB P)
-      rw [dB.leibniz]
-      simp only [smul_eq_mul, map_add, map_mul]
+  let δ : Derivation ℤ (CyclicCurveRing K τ hN e₀ e₁ eτ) (CyclicCurveRing K τ hN e₀ e₁ eτ) :=
+    { toLinearMap := qAdd.toIntLinearMap
+      map_one_eq_zero' := by
+        change AdjoinRoot.mk P.poly (dB 1) = 0
+        simp
+      leibniz' := fun x y => by
+        rcases AdjoinRoot.mk_surjective (g := P.poly) x with ⟨P₁, rfl⟩
+        rcases AdjoinRoot.mk_surjective (g := P.poly) y with ⟨Q₁, rfl⟩
+        simp only [AddMonoidHom.coe_toIntLinearMap]
+        change AdjoinRoot.mk P.poly (dB (P₁ * Q₁)) =
+          AdjoinRoot.mk P.poly P₁ * AdjoinRoot.mk P.poly (dB Q₁) +
+          AdjoinRoot.mk P.poly Q₁ * AdjoinRoot.mk P.poly (dB P₁)
+        rw [dB.leibniz]
+        simp only [smul_eq_mul, map_add, map_mul] }
   have hbase : ∀ z : PuncturedBaseRing K τ,
-      δ (ofPuncturedBase τ N e₀ e₁ eτ z) = ofPuncturedBase τ N e₀ e₁ eτ (baseTauDeriv dK τ z) := by
+      δ (ofPuncturedBase τ hN e₀ e₁ eτ z) = ofPuncturedBase τ hN e₀ e₁ eτ (baseTauDeriv dK τ z) := by
     intro z
-    change mkCyclic τ N e₀ e₁ eτ (dB (C z)) = _
+    change AdjoinRoot.mk P.poly (dB (C z)) = _
     simp [dB, ofPuncturedBase]
+    rfl
   refine ⟨δ, IsDerivationLift.mk ?_, hbase, ?_⟩
   · intro c
-    rw [← ofPuncturedBase_algebraMap τ N e₀ e₁ eτ c,
-      ← ofPuncturedBase_algebraMap τ N e₀ e₁ eτ (dK c),
+    rw [← ofPuncturedBase_algebraMap τ hN e₀ e₁ eτ c,
+      ← ofPuncturedBase_algebraMap τ hN e₀ e₁ eτ (dK c),
       hbase, baseTauDeriv_algebraMap]
-  · change mkCyclic τ N e₀ e₁ eτ (dB X) = _
-    simp [dB, lam, ofPuncturedBase, yCyc]
+  · change AdjoinRoot.mk P.poly (dB X) = ofPuncturedBase τ hN e₀ e₁ eτ lam * yCyc τ hN e₀ e₁ eτ
+    rw [show dB X = C lam * X from polyTotalDeriv_X _ _, map_mul]
+    rfl
 
-/-- Intrinsic Katz–Oda Gauss–Manin connection on `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`. -/
+/-- Intrinsic Katz–Oda Gauss–Manin connection on `Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)`. -/
 def cyclicGMConnection {K : Type} [Field K] [CharZero K] (dK : Derivation ℤ K K) (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) :
-    AlgebraicConnection K dK (Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)) :=
+    AlgebraicConnection K dK (Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)) :=
   let eK := cyclicKaehlerEquiv τ hN e₀ e₁ eτ
   let liftPkg := cyclicTauDerivLift dK τ hN e₀ e₁ eτ
   let liePkg := mkCurveLieDerivative eK dK liftPkg.1 liftPkg.2.1
@@ -1096,15 +749,15 @@ def cyclicGMConnection {K : Type} [Field K] [CharZero K] (dK : Derivation ℤ K 
 
 theorem cyclicGMConnection_apply_smul_dx {K : Type} [Field K] [CharZero K]
     (dK : Derivation ℤ K K) (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ)
-    (s : CyclicCurveRing K τ N e₀ e₁ eτ) :
+    (s : CyclicCurveRing K τ hN e₀ e₁ eτ) :
     (cyclicGMConnection dK τ hN e₀ e₁ eτ).nabla
-        (Curves.classOf K (CyclicCurveRing K τ N e₀ e₁ eτ)
-          (s • KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ)
-            (xCyc τ N e₀ e₁ eτ))) =
-      Curves.classOf K (CyclicCurveRing K τ N e₀ e₁ eτ)
+        (Curves.classOf K (CyclicCurveRing K τ hN e₀ e₁ eτ)
+          (s • KaehlerDifferential.D K (CyclicCurveRing K τ hN e₀ e₁ eτ)
+            (xCyc τ hN e₀ e₁ eτ))) =
+      Curves.classOf K (CyclicCurveRing K τ hN e₀ e₁ eτ)
         (((cyclicTauDerivLift dK τ hN e₀ e₁ eτ).1 s) •
-          KaehlerDifferential.D K (CyclicCurveRing K τ N e₀ e₁ eτ) (xCyc τ N e₀ e₁ eτ)) := by
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
+          KaehlerDifferential.D K (CyclicCurveRing K τ hN e₀ e₁ eτ) (xCyc τ hN e₀ e₁ eτ)) := by
+  let S := CyclicCurveRing K τ hN e₀ e₁ eτ
   let liftPkg := cyclicTauDerivLift dK τ hN e₀ e₁ eτ
   let δ := liftPkg.1
   have hδ_lift : IsDerivationLift dK δ := liftPkg.2.1
@@ -1112,10 +765,10 @@ theorem cyclicGMConnection_apply_smul_dx {K : Type} [Field K] [CharZero K]
   let liePkg := mkCurveLieDerivative (cyclicKaehlerEquiv τ hN e₀ e₁ eτ) dK δ hδ_lift
   let L := liePkg.1
   have hL : IsKaehlerLieDerivative (K := K) δ L := liePkg.2
-  change Curves.classOf K S (L (s • KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ))) = _
+  change Curves.classOf K S (L (s • KaehlerDifferential.D K S (xCyc τ hN e₀ e₁ eτ))) = _
   rw [hL.leibniz_smul, hL.map_D]
-  have hδx : δ (xCyc τ N e₀ e₁ eτ) = 0 := by
-    unfold xCyc
+  have hδx : δ (xCyc τ hN e₀ e₁ eτ) = 0 := by
+    change δ (ofPuncturedBase τ hN e₀ e₁ eτ (xBase τ)) = 0
     rw [hδ_base, baseTauDeriv_xBase, map_zero]
   rw [hδx, map_zero, smul_zero, add_zero]
 
@@ -1383,23 +1036,23 @@ private theorem baseTauDeriv_cyclicCharBaseUnit {K : Type} [Field K] (dK : Deriv
 private theorem cyclicDualDeriv_single_term {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) (j : Fin N) (f : PuncturedBaseRing K τ) :
     cyclicDualDeriv τ hN e₀ e₁ eτ
-        (ofPuncturedBase τ N e₀ e₁ eτ f * (yCyc τ N e₀ e₁ eτ) ^ j.val) =
-      ofPuncturedBase τ N e₀ e₁ eτ
+        (ofPuncturedBase τ hN e₀ e₁ eτ f * (yCyc τ hN e₀ e₁ eτ) ^ j.val) =
+      ofPuncturedBase τ hN e₀ e₁ eτ
         (baseXDeriv τ f +
           algebraMap K _ ((j.val : K) * (N : K)⁻¹) * cyclicLogDerivX τ e₀ e₁ eτ * f) *
-        (yCyc τ N e₀ e₁ eτ) ^ j.val := by
+        (yCyc τ hN e₀ e₁ eτ) ^ j.val := by
   have hy_pow : ∀ m : ℕ,
-      cyclicDualDeriv τ hN e₀ e₁ eτ ((yCyc τ N e₀ e₁ eτ) ^ m) =
-        ofPuncturedBase τ N e₀ e₁ eτ
+      cyclicDualDeriv τ hN e₀ e₁ eτ ((yCyc τ hN e₀ e₁ eτ) ^ m) =
+        ofPuncturedBase τ hN e₀ e₁ eτ
           (algebraMap K _ ((m : K) * (N : K)⁻¹) * cyclicLogDerivX τ e₀ e₁ eτ) *
-          (yCyc τ N e₀ e₁ eτ) ^ m := by
+          (yCyc τ hN e₀ e₁ eτ) ^ m := by
     intro m
     induction m with
     | zero => simp
     | succ k ih =>
       rw [pow_succ, Derivation.leibniz, smul_eq_mul, smul_eq_mul, ih, cyclicDualDeriv_yCyc]
       push_cast
-      simp only [add_mul, one_mul, map_add, map_mul]
+      simp only [add_mul, one_mul]
       ring
   rw [Derivation.leibniz, smul_eq_mul, smul_eq_mul, cyclicDualDeriv_ofPuncturedBase,
     hy_pow j.val]
@@ -1410,21 +1063,21 @@ private theorem cyclicTauDeriv_single_term {K : Type} [Field K] [CharZero K]
     (dK : Derivation ℤ K K) (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ)
     (j : Fin N) (f : PuncturedBaseRing K τ) :
     (cyclicTauDerivLift dK τ hN e₀ e₁ eτ).1
-        (ofPuncturedBase τ N e₀ e₁ eτ f * (yCyc τ N e₀ e₁ eτ) ^ j.val) =
-      ofPuncturedBase τ N e₀ e₁ eτ
+        (ofPuncturedBase τ hN e₀ e₁ eτ f * (yCyc τ hN e₀ e₁ eτ) ^ j.val) =
+      ofPuncturedBase τ hN e₀ e₁ eτ
         (baseTauDeriv dK τ f -
           algebraMap K _ ((j.val : K) * (eτ : K) * dK τ / (N : K)) *
             (↑(unitXSubTau τ)⁻¹ : PuncturedBaseRing K τ) * f) *
-        (yCyc τ N e₀ e₁ eτ) ^ j.val := by
+        (yCyc τ hN e₀ e₁ eτ) ^ j.val := by
   let liftPkg := cyclicTauDerivLift dK τ hN e₀ e₁ eτ
   have hbase := liftPkg.2.2.1
   have hy := liftPkg.2.2.2
   have hy_pow : ∀ m : ℕ,
-      liftPkg.1 ((yCyc τ N e₀ e₁ eτ) ^ m) =
-        ofPuncturedBase τ N e₀ e₁ eτ
+      liftPkg.1 ((yCyc τ hN e₀ e₁ eτ) ^ m) =
+        ofPuncturedBase τ hN e₀ e₁ eτ
           (-(algebraMap K _ ((m : K) * (eτ : K) * dK τ / (N : K))) *
             (↑(unitXSubTau τ)⁻¹ : PuncturedBaseRing K τ)) *
-          (yCyc τ N e₀ e₁ eτ) ^ m := by
+          (yCyc τ hN e₀ e₁ eτ) ^ m := by
     intro m
     induction m with
     | zero => simp
@@ -1511,19 +1164,19 @@ private theorem twistedNablaFun_mul_charUnit {K : Type} [Field K] [CharZero K]
       f * (cyclicCharBaseUnit τ N e₀ e₁ eτ i : PuncturedBaseRing K τ)
 
 /-- Canonical `K`-linear embedding of the `i`-th twisted de Rham group into
-`Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`, landing in the normalized `y^(N - i)`
+`Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)`, landing in the normalized `y^(N - i)`
 (inverse-character `y^{-i}`) component `f ↦ [f · u_i · y^(N - i) dx]`. -/
 def cyclicCharIncl {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     TwistedDeRhamH1 τ (cyclicWeight K N e₀ i) (cyclicWeight K N e₁ i) (cyclicWeight K N eτ i) →ₗ[K]
-      Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ) :=
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
+      Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ) :=
+  let S := CyclicCurveRing K τ hN e₀ e₁ eτ
   let u := cyclicCharBaseUnit τ N e₀ e₁ eτ i
-  let dx : Ω[S ⁄ K] := KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ)
+  let dx : Ω[S ⁄ K] := KaehlerDifferential.D K S (xCyc τ hN e₀ e₁ eτ)
   let rawLin : PuncturedBaseRing K τ →ₗ[K] Curves.HdR K S :=
     { toFun := fun f =>
-        Curves.classOf K S ((ofPuncturedBase τ N e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
-          (yCyc τ N e₀ e₁ eτ) ^ (N - i)) • dx)
+        Curves.classOf K S ((ofPuncturedBase τ hN e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
+          (yCyc τ hN e₀ e₁ eτ) ^ (N - i)) • dx)
       map_add' := fun f₁ f₂ => by
         change Submodule.Quotient.mk _ = Submodule.Quotient.mk _ + Submodule.Quotient.mk _
         rw [← Submodule.Quotient.mk_add]
@@ -1541,16 +1194,16 @@ def cyclicCharIncl {K : Type} [Field K] [CharZero K] (τ : K)
     rawLin
     (by
       rintro _ ⟨g, rfl⟩
-      change Submodule.Quotient.mk ((ofPuncturedBase τ N e₀ e₁ eτ (_ * (u : PuncturedBaseRing K τ)) *
-        (yCyc τ N e₀ e₁ eτ) ^ (N - i)) • dx) = 0
+      change Submodule.Quotient.mk ((ofPuncturedBase τ hN e₀ e₁ eτ (_ * (u : PuncturedBaseRing K τ)) *
+        (yCyc τ hN e₀ e₁ eτ) ^ (N - i)) • dx) = 0
       rw [Submodule.Quotient.mk_eq_zero]
-      refine ⟨ofPuncturedBase τ N e₀ e₁ eτ (g * (u : PuncturedBaseRing K τ)) *
-        (yCyc τ N e₀ e₁ eτ) ^ (N - i), ?_⟩
+      refine ⟨ofPuncturedBase τ hN e₀ e₁ eτ (g * (u : PuncturedBaseRing K τ)) *
+        (yCyc τ hN e₀ e₁ eτ) ^ (N - i), ?_⟩
       apply (cyclicKaehlerEquiv τ hN e₀ e₁ eτ).injective
       change cyclicKaehlerEquiv τ hN e₀ e₁ eτ
           (KaehlerDifferential.D K S
-            (ofPuncturedBase τ N e₀ e₁ eτ (g * (u : PuncturedBaseRing K τ)) *
-              (yCyc τ N e₀ e₁ eτ) ^ (N - i))) =
+            (ofPuncturedBase τ hN e₀ e₁ eτ (g * (u : PuncturedBaseRing K τ)) *
+              (yCyc τ hN e₀ e₁ eτ) ^ (N - i))) =
         cyclicKaehlerEquiv τ hN e₀ e₁ eτ (_ • dx)
       rw [cyclicKaehlerEquiv_D, LinearEquiv.map_smul, cyclicKaehlerEquiv_dx, smul_eq_mul, mul_one]
       have h1 := cyclicDualDeriv_single_term τ hN e₀ e₁ eτ (⟨N - i, by omega⟩ : Fin N)
@@ -1558,14 +1211,14 @@ def cyclicCharIncl {K : Type} [Field K] [CharZero K] (τ : K)
       dsimp only [] at h1
       rw [h1, twistedExactOp_mul_charUnit τ hN e₀ e₁ eτ hi0 hiN g])
 
-/-- Canonical `K`-linear retraction from `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`
+/-- Canonical `K`-linear retraction from `Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)`
 onto `TwistedDeRhamH1`, extracting the normalized `y^(N - i)` (inverse-character `y^{-i}`)
 component and satisfying `cyclicCharProj ∘ cyclicCharIncl = id`. -/
 def cyclicCharProj {K : Type} [Field K] [CharZero K] (τ : K)
     {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
-    Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ) →ₗ[K]
+    Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ) →ₗ[K]
       TwistedDeRhamH1 τ (cyclicWeight K N e₀ i) (cyclicWeight K N e₁ i) (cyclicWeight K N eτ i) :=
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
+  let S := CyclicCurveRing K τ hN e₀ e₁ eτ
   let u := cyclicCharBaseUnit τ N e₀ e₁ eτ i
   let mIdx : Fin N := ⟨N - i, by omega⟩
   let eK := cyclicKaehlerEquiv τ hN e₀ e₁ eτ
@@ -1589,8 +1242,8 @@ def cyclicCharProj {K : Type} [Field K] [CharZero K] (τ : K)
       let g := eD s
       let f : PuncturedBaseRing K τ := g mIdx * (↑u⁻¹ : PuncturedBaseRing K τ)
       refine ⟨f, ?_⟩
-      have hsum : cyclicDualDeriv τ hN e₀ e₁ eτ (toCyclicCurve τ N e₀ e₁ eτ g) =
-          toCyclicCurve τ N e₀ e₁ eτ (fun j =>
+      have hsum : cyclicDualDeriv τ hN e₀ e₁ eτ (toCyclicCurve τ hN e₀ e₁ eτ g) =
+          toCyclicCurve τ hN e₀ e₁ eτ (fun j =>
             baseXDeriv τ (g j) +
               algebraMap K _ ((j.val : K) * (N : K)⁻¹) * cyclicLogDerivX τ e₀ e₁ eτ * g j) := by
         unfold toCyclicCurve
@@ -1614,14 +1267,14 @@ theorem cyclicCharProj_comp_incl {K : Type} [Field K] [CharZero K] (τ : K)
   change Submodule.Quotient.mk
       ((cyclicDecompEquiv τ hN e₀ e₁ eτ
         (cyclicKaehlerEquiv τ hN e₀ e₁ eτ
-          ((ofPuncturedBase τ N e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
-            (yCyc τ N e₀ e₁ eτ) ^ mIdx.val) •
-            KaehlerDifferential.D K _ (xCyc τ N e₀ e₁ eτ))) mIdx) *
+          ((ofPuncturedBase τ hN e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
+            (yCyc τ hN e₀ e₁ eτ) ^ mIdx.val) •
+            KaehlerDifferential.D K _ (xCyc τ hN e₀ e₁ eτ))) mIdx) *
         (↑u⁻¹ : PuncturedBaseRing K τ)) = Submodule.Quotient.mk f
   rw [LinearEquiv.map_smul, cyclicKaehlerEquiv_dx, smul_eq_mul, mul_one]
-  have hsingle : ofPuncturedBase τ N e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
-      (yCyc τ N e₀ e₁ eτ) ^ mIdx.val =
-      toCyclicCurve τ N e₀ e₁ eτ (Pi.single mIdx (f * (u : PuncturedBaseRing K τ))) := by
+  have hsingle : ofPuncturedBase τ hN e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
+      (yCyc τ hN e₀ e₁ eτ) ^ mIdx.val =
+      toCyclicCurve τ hN e₀ e₁ eτ (Pi.single mIdx (f * (u : PuncturedBaseRing K τ))) := by
     unfold toCyclicCurve
     simp only [LinearMap.coe_mk, AddHom.coe_mk]
     rw [Finset.sum_eq_single mIdx]
@@ -1645,15 +1298,15 @@ theorem cyclicCharIncl_horizontal {K : Type} [Field K] [CharZero K]
   let u := cyclicCharBaseUnit τ N e₀ e₁ eτ i
   let mIdx : Fin N := ⟨N - i, by omega⟩
   change (cyclicGMConnection dK τ hN e₀ e₁ eτ).nabla
-      (Curves.classOf K (CyclicCurveRing K τ N e₀ e₁ eτ)
-        ((ofPuncturedBase τ N e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
-          (yCyc τ N e₀ e₁ eτ) ^ mIdx.val) •
-          KaehlerDifferential.D K _ (xCyc τ N e₀ e₁ eτ))) =
-    Curves.classOf K (CyclicCurveRing K τ N e₀ e₁ eτ)
-      ((ofPuncturedBase τ N e₀ e₁ eτ
+      (Curves.classOf K (CyclicCurveRing K τ hN e₀ e₁ eτ)
+        ((ofPuncturedBase τ hN e₀ e₁ eτ (f * (u : PuncturedBaseRing K τ)) *
+          (yCyc τ hN e₀ e₁ eτ) ^ mIdx.val) •
+          KaehlerDifferential.D K _ (xCyc τ hN e₀ e₁ eτ))) =
+    Curves.classOf K (CyclicCurveRing K τ hN e₀ e₁ eτ)
+      ((ofPuncturedBase τ hN e₀ e₁ eτ
           (twistedNablaFun dK τ (cyclicWeight K N eτ i) f * (u : PuncturedBaseRing K τ)) *
-        (yCyc τ N e₀ e₁ eτ) ^ mIdx.val) •
-        KaehlerDifferential.D K _ (xCyc τ N e₀ e₁ eτ))
+        (yCyc τ hN e₀ e₁ eτ) ^ mIdx.val) •
+        KaehlerDifferential.D K _ (xCyc τ hN e₀ e₁ eτ))
   rw [cyclicGMConnection_apply_smul_dx,
     cyclicTauDeriv_single_term dK τ hN e₀ e₁ eτ mIdx (f * (u : PuncturedBaseRing K τ))]
   dsimp only [mIdx]
@@ -1662,46 +1315,47 @@ theorem cyclicCharIncl_horizontal {K : Type} [Field K] [CharZero K]
 theorem cyclicCharProj_horizontal {K : Type} [Field K] [CharZero K]
     (dK : Derivation ℤ K K) (τ : K) {N : ℕ} (hN : 0 < N) (e₀ e₁ eτ : ℕ)
     {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
-    (ξ : Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)) :
+    (ξ : Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)) :
     cyclicCharProj τ hN e₀ e₁ eτ hi0 hiN ((cyclicGMConnection dK τ hN e₀ e₁ eτ).nabla ξ) =
       (twistedGMConnection dK τ (cyclicWeight K N e₀ i) (cyclicWeight K N e₁ i)
         (cyclicWeight K N eτ i) (deriv_cyclicWeight dK N e₀ i)
         (deriv_cyclicWeight dK N e₁ i) (deriv_cyclicWeight dK N eτ i)).nabla
           (cyclicCharProj τ hN e₀ e₁ eτ hi0 hiN ξ) := by
-  let S := CyclicCurveRing K τ N e₀ e₁ eτ
+  let S := CyclicCurveRing K τ hN e₀ e₁ eτ
   rcases Submodule.Quotient.mk_surjective
       (LinearMap.range (KaehlerDifferential.D K S).toLinearMap) ξ with ⟨ω, rfl⟩
   let u := cyclicCharBaseUnit τ N e₀ e₁ eτ i
   let mIdx : Fin N := ⟨N - i, by omega⟩
   let eK := cyclicKaehlerEquiv τ hN e₀ e₁ eτ
   let eD := cyclicDecompEquiv τ hN e₀ e₁ eτ
-  have hω : ω = (eK ω) • KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ) :=
-    (eK.symm_apply_apply ω).symm
+  have hω : ω = (eK ω) • KaehlerDifferential.D K S (xCyc τ hN e₀ e₁ eτ) := by
+    rw [← Curves.Cover.ω_apply]
+    exact (eK.symm_apply_apply ω).symm
   have hclass : (Submodule.Quotient.mk ω : Curves.HdR K S) =
-      Curves.classOf K S ((eK ω) • KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ)) := by
+      Curves.classOf K S ((eK ω) • KaehlerDifferential.D K S (xCyc τ hN e₀ e₁ eτ)) := by
     congr 1
   rw [hclass, cyclicGMConnection_apply_smul_dx]
   let g := eD (eK ω)
-  have hs : eK ω = toCyclicCurve τ N e₀ e₁ eτ g := by
+  have hs : eK ω = toCyclicCurve τ hN e₀ e₁ eτ g := by
     rw [← cyclicDecompEquiv_symm τ hN e₀ e₁ eτ g]
     exact (eD.symm_apply_apply (eK ω)).symm
   have hproj_rhs : cyclicCharProj τ hN e₀ e₁ eτ hi0 hiN
-      (Curves.classOf K S ((eK ω) • KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ))) =
+      (Curves.classOf K S ((eK ω) • KaehlerDifferential.D K S (xCyc τ hN e₀ e₁ eτ))) =
       (Submodule.Quotient.mk (g mIdx * ↑u⁻¹) :
         TwistedDeRhamH1 τ (cyclicWeight K N e₀ i) (cyclicWeight K N e₁ i) (cyclicWeight K N eτ i)) := by
     change (Submodule.Quotient.mk
-        ((eD (eK ((eK ω) • KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ))) mIdx) * ↑u⁻¹) :
+        ((eD (eK ((eK ω) • KaehlerDifferential.D K S (xCyc τ hN e₀ e₁ eτ))) mIdx) * ↑u⁻¹) :
           TwistedDeRhamH1 τ (cyclicWeight K N e₀ i) (cyclicWeight K N e₁ i) (cyclicWeight K N eτ i)) = _
     rw [LinearEquiv.map_smul, cyclicKaehlerEquiv_dx, smul_eq_mul, mul_one]
   rw [hproj_rhs]
   change (Submodule.Quotient.mk
       ((eD (eK (((cyclicTauDerivLift dK τ hN e₀ e₁ eτ).1 (eK ω)) •
-        KaehlerDifferential.D K S (xCyc τ N e₀ e₁ eτ))) mIdx) * ↑u⁻¹) :
+        KaehlerDifferential.D K S (xCyc τ hN e₀ e₁ eτ))) mIdx) * ↑u⁻¹) :
         TwistedDeRhamH1 τ (cyclicWeight K N e₀ i) (cyclicWeight K N e₁ i) (cyclicWeight K N eτ i)) =
     Submodule.Quotient.mk (twistedNablaFun dK τ (cyclicWeight K N eτ i) (g mIdx * ↑u⁻¹))
   rw [LinearEquiv.map_smul, cyclicKaehlerEquiv_dx, smul_eq_mul, mul_one, hs]
-  have hsum : (cyclicTauDerivLift dK τ hN e₀ e₁ eτ).1 (toCyclicCurve τ N e₀ e₁ eτ g) =
-      toCyclicCurve τ N e₀ e₁ eτ (fun j =>
+  have hsum : (cyclicTauDerivLift dK τ hN e₀ e₁ eτ).1 (toCyclicCurve τ hN e₀ e₁ eτ g) =
+      toCyclicCurve τ hN e₀ e₁ eτ (fun j =>
         baseTauDeriv dK τ (g j) -
           algebraMap K _ ((j.val : K) * (eτ : K) * dK τ / (N : K)) *
             (↑(unitXSubTau τ)⁻¹ : PuncturedBaseRing K τ) * g j) := by
@@ -3108,9 +2762,9 @@ theorem twistedDeRhamBasisEquiv_horizontal {K : Type} [Field K] [CharZero K]
   ring
 
 /-- Horizontal direct-summand realization for any non-integral character `0 < i < N` of a
-punctured 4-branch cyclic cover `CyclicCurveRing K τ N e₀ e₁ eτ`: the rank-2 Gauss
+punctured 4-branch cyclic cover `CyclicCurveRing K τ hN e₀ e₁ eτ`: the rank-2 Gauss
 hypergeometric connection `hypergeomGM2x2` embeds as a `∇_GM`-horizontal retract
-(`proj ∘ incl = id`) of `Curves.HdR K (CyclicCurveRing K τ N e₀ e₁ eτ)`
+(`proj ∘ incl = id`) of `Curves.HdR K (CyclicCurveRing K τ hN e₀ e₁ eτ)`
 (Deligne–Mostow, 1986, §2; Katz, 1996). -/
 theorem cyclicCharDirectSummand_gaussManin {K : Type} [Field K] [CharZero K]
     (dK : Derivation ℤ K K) {τ : K} (hτ0 : τ ≠ 0) (hτ1 : τ ≠ 1)

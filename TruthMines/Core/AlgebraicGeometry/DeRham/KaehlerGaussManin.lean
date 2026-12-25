@@ -10,6 +10,7 @@ public import Mathlib.RingTheory.Derivation.Basic
 public import Mathlib.RingTheory.Derivation.DifferentialRing
 public import Mathlib.RingTheory.Derivation.MapCoeffs
 public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.RingTheory.Localization.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -33,6 +34,9 @@ are closed and `Curves.HdR K S = Ω[S⁄K] ⧸ im(d)` computes `H¹_dR(S / K)`),
 3. `AlgebraicConnection`, `FilteredConnectionModule`, `HorizontalMap`, `FilteredConnectionIso`,
    and `matrixConnection`: filtered modules with connection, horizontal morphisms, coordinate
    matrix connections, and gauge-equivalence API.
+4. `polyCoeffDeriv`, `polyTotalDeriv`, `derivation_unit_zpow`, and `localizationDeriv`:
+   coefficientwise/total polynomial derivations, logarithmic unit power rule, and universal
+   extension of `Derivation ℤ R R` to any localization `IsLocalization M S`.
 
 ## References
 
@@ -603,5 +607,121 @@ theorem derivation_unit_zpow {R : Type*} [CommRing R] (d : Derivation ℤ R R)
     rw [hns, h_inv_nat (k + 1), Int.cast_negSucc]
     push_cast
     ring
+
+/-- Any `ℤ`-derivation `dR : Derivation ℤ R R` lifts uniquely to any localization `S` at a
+submonoid `M` via the quotient rule (without restricting `M` to non-zero-divisors). -/
+def localizationDeriv {R : Type*} [CommRing R] (M : Submonoid R)
+    (S : Type*) [CommRing S] [Algebra R S] [IsLocalization M S]
+    (dR : Derivation ℤ R R) :
+    { dS : Derivation ℤ S S //
+      (∀ r : R, dS (algebraMap R S r) = algebraMap R S (dR r)) ∧
+      (∀ (z : S) (r : R) (s : M),
+        z * algebraMap R S s.1 = algebraMap R S r →
+        dS z * algebraMap R S s.1 + z * algebraMap R S (dR s.1) = algebraMap R S (dR r)) } := by
+  let φ := algebraMap R S
+  let D : S → S := fun z =>
+    let p := (IsLocalization.surj M z).choose
+    (φ (dR p.1) - z * φ (dR p.2.1)) * ↑(IsLocalization.map_units S p.2).unit⁻¹
+  have hchar : ∀ (z : S) (r : R) (s : M), z * φ s.1 = φ r →
+      D z * φ s.1 + z * φ (dR s.1) = φ (dR r) := by
+    intro z r s hz
+    let p := (IsLocalization.surj M z).choose
+    have hp : z * φ p.2.1 = φ p.1 := (IsLocalization.surj M z).choose_spec
+    have heq_S : φ (p.1 * s.1) = φ (r * p.2.1) := by
+      rw [map_mul, map_mul, ← hp, ← hz]
+      ring
+    rcases (IsLocalization.eq_iff_exists M S).mp heq_S with ⟨c, hc⟩
+    have hd_c := congrArg dR hc
+    rw [dR.leibniz c.1 (p.1 * s.1), dR.leibniz c.1 (r * p.2.1)] at hd_c
+    simp only [smul_eq_mul] at hd_c
+    have hd_cS := congrArg φ hd_c
+    simp only [map_add, map_mul] at hd_cS
+    have heq_S' : φ p.1 * φ s.1 = φ r * φ p.2.1 := by simpa only [map_mul] using heq_S
+    have hmul_c : φ c.1 * φ (dR (p.1 * s.1)) = φ c.1 * φ (dR (r * p.2.1)) := by
+      linear_combination hd_cS - φ (dR c.1) * heq_S'
+    have hd_prod : φ (dR (p.1 * s.1)) = φ (dR (r * p.2.1)) :=
+      (IsLocalization.map_units S c).mul_left_cancel hmul_c
+    rw [dR.leibniz, dR.leibniz] at hd_prod
+    simp only [smul_eq_mul, map_add, map_mul, ← hp, ← hz] at hd_prod
+    have hD_mul : D z * φ p.2.1 = φ (dR p.1) - z * φ (dR p.2.1) := by
+      let u := (IsLocalization.map_units S p.2).unit
+      change ((φ (dR p.1) - z * φ (dR p.2.1)) * ↑u⁻¹) * (u : S) = _
+      rw [mul_assoc, Units.inv_mul, mul_one]
+    have hmul_p : (D z * φ s.1 + z * φ (dR s.1)) * φ p.2.1 = φ (dR r) * φ p.2.1 := by
+      calc (D z * φ s.1 + z * φ (dR s.1)) * φ p.2.1
+          = (D z * φ p.2.1) * φ s.1 + z * φ p.2.1 * φ (dR s.1) := by ring
+        _ = (φ (dR p.1) - z * φ (dR p.2.1)) * φ s.1 + z * φ p.2.1 * φ (dR s.1) := by rw [hD_mul]
+        _ = φ (dR r) * φ p.2.1 := by linear_combination hd_prod
+    exact (IsLocalization.map_units S p.2).mul_right_cancel hmul_p
+  have hmap : ∀ r : R, D (φ r) = φ (dR r) := by
+    intro r
+    have h1 := hchar (φ r) r 1 (by simp)
+    simpa using h1
+  have hadd : ∀ z₁ z₂ : S, D (z₁ + z₂) = D z₁ + D z₂ := by
+    intro z₁ z₂
+    rcases IsLocalization.surj M z₁ with ⟨⟨r₁, s₁⟩, h₁⟩
+    rcases IsLocalization.surj M z₂ with ⟨⟨r₂, s₂⟩, h₂⟩
+    dsimp only [] at h₁ h₂
+    have h12 : (z₁ + z₂) * φ (s₁ * s₂).1 = φ (r₁ * s₂.1 + r₂ * s₁.1) := by
+      rw [Submonoid.coe_mul, map_mul, map_add, map_mul, map_mul]
+      change (z₁ + z₂) * (φ s₁.1 * φ s₂.1) = φ r₁ * φ s₂.1 + φ r₂ * φ s₁.1
+      rw [← h₁, ← h₂]
+      ring
+    have hc12 := hchar (z₁ + z₂) (r₁ * s₂.1 + r₂ * s₁.1) (s₁ * s₂) h12
+    have hc1 := hchar z₁ r₁ s₁ h₁
+    have hc2 := hchar z₂ r₂ s₂ h₂
+    have heq : D (z₁ + z₂) * φ (s₁ * s₂).1 = (D z₁ + D z₂) * φ (s₁ * s₂).1 := by
+      have hd_mul : φ (dR (s₁ * s₂).1) = φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1) := by
+        rw [Submonoid.coe_mul, dR.leibniz]
+        simp only [smul_eq_mul, map_add, map_mul]
+      have hd_rhs : φ (dR (r₁ * s₂.1 + r₂ * s₁.1)) =
+          φ r₁ * φ (dR s₂.1) + φ s₂.1 * φ (dR r₁) +
+          (φ r₂ * φ (dR s₁.1) + φ s₁.1 * φ (dR r₂)) := by
+        rw [map_add, dR.leibniz, dR.leibniz]
+        simp only [smul_eq_mul, map_add, map_mul]
+      rw [hd_mul, hd_rhs] at hc12
+      change D (z₁ + z₂) * φ (s₁ * s₂).1 + (z₁ + z₂) * (φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1)) =
+        φ r₁ * φ (dR s₂.1) + φ s₂.1 * φ (dR r₁) +
+          (φ r₂ * φ (dR s₁.1) + φ s₁.1 * φ (dR r₂)) at hc12
+      rw [← h₁, ← h₂] at hc12
+      rw [Submonoid.coe_mul, map_mul] at hc12 ⊢
+      linear_combination hc12 - φ s₂.1 * hc1 - φ s₁.1 * hc2
+    exact (IsLocalization.map_units S (s₁ * s₂)).mul_right_cancel heq
+  have hmul : ∀ z₁ z₂ : S, D (z₁ * z₂) = z₁ * D z₂ + z₂ * D z₁ := by
+    intro z₁ z₂
+    rcases IsLocalization.surj M z₁ with ⟨⟨r₁, s₁⟩, h₁⟩
+    rcases IsLocalization.surj M z₂ with ⟨⟨r₂, s₂⟩, h₂⟩
+    dsimp only [] at h₁ h₂
+    have h12 : (z₁ * z₂) * φ (s₁ * s₂).1 = φ (r₁ * r₂) := by
+      rw [Submonoid.coe_mul, map_mul, map_mul]
+      change (z₁ * z₂) * (φ s₁.1 * φ s₂.1) = φ r₁ * φ r₂
+      rw [← h₁, ← h₂]
+      ring
+    have hc12 := hchar (z₁ * z₂) (r₁ * r₂) (s₁ * s₂) h12
+    have hc1 := hchar z₁ r₁ s₁ h₁
+    have hc2 := hchar z₂ r₂ s₂ h₂
+    have heq : D (z₁ * z₂) * φ (s₁ * s₂).1 = (z₁ * D z₂ + z₂ * D z₁) * φ (s₁ * s₂).1 := by
+      have hd_mul : φ (dR (s₁ * s₂).1) = φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1) := by
+        rw [Submonoid.coe_mul, dR.leibniz]
+        simp only [smul_eq_mul, map_add, map_mul]
+      have hd_rhs : φ (dR (r₁ * r₂)) = φ r₁ * φ (dR r₂) + φ r₂ * φ (dR r₁) := by
+        rw [dR.leibniz]
+        simp only [smul_eq_mul, map_add, map_mul]
+      rw [hd_mul, hd_rhs] at hc12
+      change D (z₁ * z₂) * φ (s₁ * s₂).1 + (z₁ * z₂) * (φ s₁.1 * φ (dR s₂.1) + φ s₂.1 * φ (dR s₁.1)) =
+        φ r₁ * φ (dR r₂) + φ r₂ * φ (dR r₁) at hc12
+      rw [← h₁, ← h₂] at hc12
+      rw [Submonoid.coe_mul, map_mul] at hc12 ⊢
+      linear_combination hc12 - z₁ * φ s₁.1 * hc2 - z₂ * φ s₂.1 * hc1
+    exact (IsLocalization.map_units S (s₁ * s₂)).mul_right_cancel heq
+  let dAdd : S →+ S :=
+    { toFun := D
+      map_zero' := by simpa using hmap 0
+      map_add' := hadd }
+  let dS : Derivation ℤ S S :=
+    Derivation.mk' dAdd.toIntLinearMap fun a b => by
+      simp only [AddMonoidHom.coe_toIntLinearMap, smul_eq_mul]
+      exact hmul a b
+  exact ⟨dS, hmap, hchar⟩
 
 end TruthMines.Core.AlgebraicGeometry.DeRham
