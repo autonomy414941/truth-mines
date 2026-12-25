@@ -19,14 +19,18 @@ exclusively in terms of `Mathlib` and `TruthMines.Core`:
   meromorphically from the Hasse absolute-convergence half-plane `{s ∈ ℂ | 3 / 2 < s.re}` to `ℂ`
   and holomorphic at the symmetry center `s = 1` (`HasMeromorphicHasseWeilL`), with Taylor
   vanishing order `meromorphicOrderAt L 1` and leading Taylor coefficient
-  `meromorphicTrailingCoeffAt L 1 = L^{(r)}(1) / r!`. Following Tate (1965/66, §1) and
-  `google-deepmind/formal-conjectures` (`FormalConjectures/Millennium/BSD.lean`), continuation
-  away from `s = 1` is required as meromorphicity on `ℂ` rather than bundling the separate global
-  Hasse–Weil entireness conjecture on `ℂ \ {1}` (unlike Wiles's Clay statement over `ℚ`, where
-  modularity already yields an entire `L`-function, or `CyclicCubicTwoPartBsd`'s stronger
-  `HasEntireNumberFieldHasseWeilL`); adding `AnalyticAt ℂ L 1` ensures `L` is genuinely holomorphic
-  on a neighborhood of `s = 1` without removable-singularity junk values, and the germ of `L` at
-  `s = 1` is uniquely determined by `W.LSeries` via the meromorphic identity principle
+  `meromorphicTrailingCoeffAt L 1 = L^{(r)}(1) / r!`. Following
+  `google-deepmind/formal-conjectures` (`FormalConjectures/Millennium/BSD.lean` and
+  `FormalConjectures/Wikipedia/HasseWeil.lean`; note that Tate 1965/66, §1, p. 416 discusses
+  global analytic continuation separately and states the rank conjecture for an incomplete Euler
+  product), `HasMeromorphicHasseWeilL` asserts global meromorphic continuation across all of `ℂ`
+  together with holomorphicity at `s = 1`—stronger than continuation merely to a local
+  neighborhood of `s = 1`, while avoiding bundling the separate global Hasse–Weil entireness
+  conjecture on `ℂ \ {1}` (unlike Wiles's Clay statement over `ℚ`, where modularity already yields
+  an entire `L`-function, or `CyclicCubicTwoPartBsd`'s stronger `HasEntireNumberFieldHasseWeilL`).
+  Adding `AnalyticAt ℂ L 1` ensures `L` is genuinely holomorphic on a neighborhood of `s = 1`
+  without removable-singularity junk values, and the germ of `L` at `s = 1` is uniquely determined
+  by `W.LSeries` via the meromorphic identity principle
   (`TruthMines.Core.NumberTheory.Arith.Thesis.mero_eq`).
 * **Mordell–Weil rank, torsion, and Néron–Tate regulator (`MordellWeil.Invariants`)**:
   `Module.finrank ℤ W.toAffine.Point`, `AddCommGroup.torsion W.toAffine.Point`, and the
@@ -47,10 +51,11 @@ exclusively in terms of `Mathlib` and `TruthMines.Core`:
   `(|discr F|^{-1/2} · ∏_{v ∣ ∞} Ω_v(W)) · ∏_{v ∤ ∞} (c_v(W/F) · |ω_W / ω_{v,min}|_v)`
   (`adelicTamagawaVolume_eq_tamagawaProduct`), with `Ω_v = ∫_{W(ℝ)} |ω|` across all real connected
   components at real places and `Ω_v = ∫_{W(ℂ)} |ω ∧ ω̄| = 2 covol(Λ_W)` at complex places
-  (matching Tate 1965/66, Conrad §6 eqs. (6.1)–(6.3), and Dokchitser–Evans–Wiersema 2021 eq. (†) &
-  Notation 16; Dokchitser–Dokchitser 2010, §2.1, Conjecture 2.1 uses the same `F`-relative height
-  pairing and finite differential-scale factors `c_v · |ω / ω_v°|_v` but prints an extra factor of
-  `2` at each complex place).
+  (matching Conrad §6 eqs. (6.1)–(6.3) for general curves over number fields, and
+  Dokchitser–Evans–Wiersema 2021 eq. (†) & Notations 16–17 in the base-changed `E / ℚ` case;
+  Dokchitser–Dokchitser 2010, §2.1, Conjecture 2.1 uses the same `F`-relative height pairing and
+  finite differential-scale factors `c_v · |ω / ω_v°|_v` but prints an extra factor of `2` at each
+  complex place).
 
 ## References
 
@@ -62,7 +67,7 @@ exclusively in terms of `Mathlib` and `TruthMines.Core`:
 * T. Dokchitser and V. Dokchitser, *On the Birch–Swinnerton-Dyer quotients modulo squares*,
   Ann. of Math. **172** (2010), 567–596, §2.1.
 * V. Dokchitser, R. Evans, and H. Wiersema, *On a BSD-type formula for L-values of Artin twists
-  of elliptic curves*, J. Reine Angew. Math. **773** (2021), 199–230, eq. (†) and Notation 16.
+  of elliptic curves*, J. Reine Angew. Math. **773** (2021), 199–230, eq. (†) and Notations 16–17.
 -/
 
 @[expose] public section
