@@ -76,4 +76,60 @@ def nativeEquivariantCohomologyEquiv (n : ℕ) :
   (((forget₂ (TopModuleCat k) (ModuleCat k)).mapIso
     (nativeEquivariantCohomologyIso e f hf n)).toLinearEquiv.toAddEquiv)
 
+section Discrete
+
+variable {R Γ : Type} [CommRing R] [TopologicalSpace R] [DiscreteTopology R]
+  [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ] [LocallyCompactSpace Γ]
+  {X Y Z : Rep.{0} R Γ}
+
+/-- Genuine coefficient maps on native discrete cohomology compose. -/
+theorem nativeDiscreteCohomologyMap_comp_apply (a : X ⟶ Y) (b : Y ⟶ Z) (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep X)) :
+    nativeDiscreteCohomologyMap (a ≫ b) n x =
+      nativeDiscreteCohomologyMap b n (nativeDiscreteCohomologyMap a n x) := by
+  apply (nativeDiscreteHomologyEquiv Z n).injective
+  rw [nativeDiscreteHomologyEquiv_natural,nativeDiscreteHomologyEquiv_natural,
+    nativeDiscreteHomologyEquiv_natural]
+  let F := nativeDiscreteCochainsFunctor (k := R) (G := Γ) ⋙
+    homologyFunctor (ModuleCat R) (ComplexShape.up ℕ) n
+  change F.map (a ≫ b) (nativeDiscreteHomologyEquiv X n x) =
+    F.map b (F.map a (nativeDiscreteHomologyEquiv X n x))
+  rw [F.map_comp]
+  rfl
+
+theorem nativeDiscreteCohomologyMap_id_apply (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep X)) :
+    nativeDiscreteCohomologyMap (𝟙 X) n x = x := by
+  apply (nativeDiscreteHomologyEquiv X n).injective
+  rw [nativeDiscreteHomologyEquiv_natural]
+  let F := nativeDiscreteCochainsFunctor (k := R) (G := Γ) ⋙
+    homologyFunctor (ModuleCat R) (ComplexShape.up ℕ) n
+  change F.map (𝟙 X) (nativeDiscreteHomologyEquiv X n x) = _
+  rw [F.map_id]
+  rfl
+
+theorem nativeDiscreteCohomologyMap_zero_apply (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep X)) :
+    nativeDiscreteCohomologyMap (0 : X ⟶ Y) n x = 0 := by
+  apply (nativeDiscreteHomologyEquiv Y n).injective
+  rw [nativeDiscreteHomologyEquiv_natural]
+  let F := nativeDiscreteCochainsFunctor (k := R) (G := Γ) ⋙
+    homologyFunctor (ModuleCat R) (ComplexShape.up ℕ) n
+  change F.map (0 : X ⟶ Y) (nativeDiscreteHomologyEquiv X n x) =
+    nativeDiscreteHomologyEquiv Y n 0
+  rw [F.map_zero]; simp
+
+theorem nativeDiscreteCohomologyMap_neg_apply (a : X ⟶ Y) (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep X)) :
+    nativeDiscreteCohomologyMap (-a) n x = - nativeDiscreteCohomologyMap a n x := by
+  apply (nativeDiscreteHomologyEquiv Y n).injective
+  rw [map_neg,nativeDiscreteHomologyEquiv_natural,nativeDiscreteHomologyEquiv_natural]
+  let F := nativeDiscreteCochainsFunctor (k := R) (G := Γ) ⋙
+    homologyFunctor (ModuleCat R) (ComplexShape.up ℕ) n
+  change F.map (-a) (nativeDiscreteHomologyEquiv X n x) =
+    - F.map a (nativeDiscreteHomologyEquiv X n x)
+  rw [F.map_neg]; rfl
+
+end Discrete
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology

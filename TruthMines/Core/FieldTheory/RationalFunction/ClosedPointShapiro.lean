@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.FieldTheory.RationalFunction.ClosedPointCohomology
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousShapiro
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeEquivariantUnitTransport
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.IntegerCircleCohomology
 
 /-! A finite closed-point permutation module is actual coinduction
@@ -20,8 +21,6 @@ namespace TruthMines.Core.FieldTheory.RationalFunction
 variable {K L : Type} [Field K] [Field L] [Algebra K L] [IsGalois K L]
 
 local notation "Γ" => (Gal(L/K))
-local instance : TopologicalSpace (ULift.{0} ℤ) := ⊥
-local instance : DiscreteTopology (ULift.{0} ℤ) := ⟨rfl⟩
 
 variable (c : ConjRootClass K L)
 
@@ -40,7 +39,7 @@ local notation "B" => (openCoinduced S Z)
 private theorem stabilizer_smul (s : S) :
     (s.val : Γ) • closedPointRoot c = closedPointRoot c := Subtype.ext s.prop
 
-private theorem closedPoint_orbit_surj (b : c.carrier) :
+theorem closedPoint_orbit_surj (b : c.carrier) :
     ∃ g : Γ, g⁻¹ • closedPointRoot c = b := by
   have he : minpoly K b.val = minpoly K (closedPointRoot c).val := by
     rw [← ConjRootClass.minpoly_mk, ← ConjRootClass.minpoly_mk,
@@ -130,5 +129,91 @@ def closedPointShapiroEquiv (n : ℕ) :
   exact (nativeContinuousTupleCohomologyEquiv (closedPointRep c) n).toAddEquiv.trans
     (h.toAddEquiv.trans ((nativeContinuousTupleCohomologyEquiv B n).symm.toAddEquiv.trans
       (continuousShapiroEquiv S Z n).toAddEquiv))
+
+/-- Shapiro's comparison is induced by the actual coefficient map,
+followed by restriction and evaluation at the chosen root. -/
+theorem closedPointShapiroEquiv_apply (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep (closedPointRep c))) :
+    closedPointShapiroEquiv c n x =
+      continuousShapiroEquiv S Z n
+        (_root_.ContinuousCohomology.map (ContinuousMonoidHom.id Γ)
+          (discreteTopHom (f := MonoidHom.id Γ) (closedPointCoinducedMap c)) n x) := by
+  change continuousShapiroEquiv S Z n
+    ((nativeContinuousTupleCohomologyEquiv B n).symm
+      (homologyMap (tupleCoefficientMap (closedPointCoinducedMap c)) n
+        (nativeContinuousTupleCohomologyEquiv (closedPointRep c) n x))) = _
+  apply congrArg (continuousShapiroEquiv S Z n)
+  apply (nativeContinuousTupleCohomologyEquiv B n).injective
+  rw [LinearEquiv.apply_symm_apply]
+  exact (nativeContinuousTupleCohomologyEquiv_natural (closedPointCoinducedMap c) n x).symm
+
+/-- The finite fiber is exactly the native coset set of the open
+stabilizer. -/
+def closedPointCosetEquiv : (Γ ⧸ (S).toSubgroup) ≃ c.carrier := by
+  refine Equiv.ofBijective (fun q => (rightCosetSection S q)⁻¹ • closedPointRoot c) ⟨?_,?_⟩
+  · intro q r h
+    let x := rightCosetSection S q
+    let y := rightCosetSection S r
+    have hh : x⁻¹ • closedPointRoot c = y⁻¹ • closedPointRoot c := h
+    have hs : x*y⁻¹ ∈ S := by
+      change (x*y⁻¹) • (closedPointRoot c).val = (closedPointRoot c).val
+      have h' : (x*y⁻¹) • closedPointRoot c = closedPointRoot c := by
+        rw [mul_smul,← hh,smul_inv_smul]
+      exact congrArg Subtype.val h'
+    have hq := (rightCosetProjection_eq_iff S x y).2 hs
+    simpa only [x,y,rightCosetProjection_section] using hq
+  · intro b
+    obtain ⟨g,hg⟩ := closedPoint_orbit_surj c b
+    let q := rightCosetProjection S g
+    let x := rightCosetSection S q
+    refine ⟨q,?_⟩
+    change x⁻¹ • closedPointRoot c = b
+    have hq : rightCosetProjection S x = rightCosetProjection S g :=
+      rightCosetProjection_section S q
+    let s : S := ⟨x*g⁻¹,(rightCosetProjection_eq_iff S x g).1 hq⟩
+    have hs : (s.val : Γ) • closedPointRoot c = closedPointRoot c := Subtype.ext s.prop
+    change (x*g⁻¹) • closedPointRoot c = closedPointRoot c at hs
+    calc
+      x⁻¹ • closedPointRoot c = x⁻¹ • ((x*g⁻¹) • closedPointRoot c) := congrArg (fun y => x⁻¹ • y) hs.symm
+      _ = g⁻¹ • closedPointRoot c := by rw [mul_smul,inv_smul_smul]
+      _ = b := hg
+
+/-- The actual order map at the chosen geometric root, equivariant
+over its stabilizer. -/
+def closedPointOrderMap :
+    Rep.res (openSubgroupInclusion S).toMonoidHom (divisorRep K L) ⟶ Z :=
+  ((Rep.resFunctor (openSubgroupInclusion S).toMonoidHom).map
+    (closedPointProjection c ≫ closedPointCoinducedMap c)) ≫ openCoinducedEvaluation S Z
+
+theorem closedPointOrderMap_apply (d : divisorRep K L) :
+    (closedPointOrderMap c).hom d = (show L →₀ ℤ from d) (closedPointRoot c).val := by
+  change (show c.carrier →₀ ℤ from (closedPointProjection c).hom d) ((1 : Γ)⁻¹ • closedPointRoot c) = _
+  simp
+  rfl
+
+/-- Shapiro after the closed-point projection is exactly restriction
+to the stabilizer followed by the order at its root. -/
+theorem closedPointShapiroEquiv_projection (n : ℕ)
+    (x : continuousCohomology n (discreteTopRep (divisorRep K L))) :
+    closedPointShapiroEquiv c n (nativeDiscreteCohomologyMap (closedPointProjection c) n x) =
+      _root_.ContinuousCohomology.map (openSubgroupInclusion S)
+        (discreteTopHom (closedPointOrderMap c)) n x := by
+  rw [closedPointShapiroEquiv_apply]
+  change _root_.ContinuousCohomology.map (openSubgroupInclusion S)
+    (discreteTopHom (openCoinducedEvaluation S Z)) n
+      (nativeDiscreteCohomologyMap (closedPointCoinducedMap c) n
+        (nativeDiscreteCohomologyMap (closedPointProjection c) n x)) = _
+  rw [← nativeDiscreteCohomologyMap_comp_apply]
+  let f := discreteTopHom (f := MonoidHom.id Γ) (X := divisorRep K L) (Y := B) (closedPointProjection c ≫ closedPointCoinducedMap c)
+  let g := discreteTopHom (openCoinducedEvaluation S Z)
+  have h := _root_.ContinuousCohomology.map_comp (ContinuousMonoidHom.id Γ)
+    (openSubgroupInclusion S) f g n
+  have h' : _root_.ContinuousCohomology.map ((ContinuousMonoidHom.id Γ).comp (openSubgroupInclusion S))
+    ((TopRep.resFunctor (openSubgroupInclusion S).toMonoidHom).map f ≫ g) n =
+      _root_.ContinuousCohomology.map (openSubgroupInclusion S) (discreteTopHom (closedPointOrderMap c)) n := by
+    apply nativeCohomologyMap_congr
+    · ext a; rfl
+    · intro a; rfl
+  exact congrArg (fun t => t x) (h.symm.trans h')
 
 end TruthMines.Core.FieldTheory.RationalFunction

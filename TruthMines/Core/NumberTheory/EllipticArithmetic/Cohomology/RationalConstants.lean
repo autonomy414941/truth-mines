@@ -30,8 +30,6 @@ theorem finiteGroup_cohomology_card_nsmul {k G : Type u} [CommRing k] [Group G] 
   exact index_nsmul_eq_zero_of_finiteRestriction ⊥ A (n+1) x (Subsingleton.elim _ _)
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-local instance : TopologicalSpace (ULift.{0} ℤ) := ⊥
-local instance : DiscreteTopology (ULift.{0} ℤ) := ⟨rfl⟩
 
 local notation "QRep" => (Rep.trivial (ULift ℤ) G ℚ)
 

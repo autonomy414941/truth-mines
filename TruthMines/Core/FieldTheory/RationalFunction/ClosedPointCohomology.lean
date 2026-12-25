@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.FieldTheory.RationalFunction.ClosedPointDivisors
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.TupleCoefficientFunctor
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NativeEquivariantUnitTransport
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.LocallyFiniteHomology
 
 /-! Continuous cohomology of the finite divisor group decomposes as the
@@ -21,8 +22,6 @@ namespace TruthMines.Core.FieldTheory.RationalFunction
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L] [IsGalois K L]
 
-local instance : TopologicalSpace (ULift.{0} ℤ) := ⊥
-local instance : DiscreteTopology (ULift.{0} ℤ) := ⟨rfl⟩
 local notation "Γ" => (Gal(L/K))
 local notation "CX" c => (equivariantTupleComplex (closedPointRep c) Γ)
 local notation "DX" => (equivariantTupleComplex (divisorRep K L) Γ)
@@ -86,5 +85,78 @@ def closedPointCohomologyEquiv (n : ℕ) :
   exact (DirectSum.congrAddEquiv (fun c : ConjRootClass K L =>
     (nativeContinuousTupleCohomologyEquiv (closedPointRep c) n).toAddEquiv)).trans
     (e.toAddEquiv.trans (nativeContinuousTupleCohomologyEquiv (divisorRep K L) n).symm.toAddEquiv)
+
+/-- Every coordinate of the native direct-sum comparison is the
+actual cohomology map of the closed-point projection. -/
+theorem closedPointCohomologyEquiv_symm_apply (n : ℕ) (c : ConjRootClass K L)
+    (x : continuousCohomology n (discreteTopRep (divisorRep K L))) :
+    ((closedPointCohomologyEquiv (K := K) (L := L) n).symm x) c =
+      _root_.ContinuousCohomology.map (ContinuousMonoidHom.id Γ)
+        (discreteTopHom (f := MonoidHom.id Γ) (closedPointProjection c)) n x := by
+  classical
+  let e := closedPointCohomologyEquiv (K := K) (L := L) n
+  let z := e.symm x
+  have hx : e z = x := e.apply_symm_apply x
+  rw [← hx,e.symm_apply_apply]
+  apply (nativeContinuousTupleCohomologyEquiv (closedPointRep c) n).injective
+  rw [nativeContinuousTupleCohomologyEquiv_natural]
+  let F := tupleCoefficientFunctor (k := ULift.{0} ℤ) (G := Γ)
+  letI : Module (ULift.{0} ℤ) (⨁ c : ConjRootClass K L, ((CX c).homology n : Type)) :=
+    DirectSum.instModule
+  let w := (DirectSum.congrAddEquiv (fun c : ConjRootClass K L =>
+    (nativeContinuousTupleCohomologyEquiv (closedPointRep c) n).toAddEquiv)) z
+  have hw : w c = nativeContinuousTupleCohomologyEquiv (closedPointRep c) n (z c) := rfl
+  rw [← hw]
+  let ee := locallyFiniteHomologyEquiv (k := ULift.{0} ℤ) (I := ConjRootClass K L)
+    (fun c : ConjRootClass K L => CX c) DX
+    (fun c => F.map (closedPointInclusion c)) (fun c => F.map (closedPointProjection c))
+    (fun c => ((F).map_comp (closedPointInclusion c) (closedPointProjection c)).symm.trans
+      (by change F.map (closedPointInclusion c ≫ closedPointProjection c) = 𝟙 (F.obj (closedPointRep c))
+          rw [closedPointInclusion_projection, F.map_id]))
+    (fun c e h => ((F).map_comp (closedPointInclusion c) (closedPointProjection e)).symm.trans
+      (by change F.map (closedPointInclusion c ≫ closedPointProjection e) = (0 : F.obj (closedPointRep c) ⟶ F.obj (closedPointRep e))
+          rw [closedPointInclusion_projection_ne h]
+          exact F.map_zero _ _))
+    closedPointTuple_finite n
+  have he : nativeContinuousTupleCohomologyEquiv (divisorRep K L) n (e z) =
+      locallyFiniteHomologyMap (fun c : ConjRootClass K L => CX c) DX
+        (fun c => F.map (closedPointInclusion c)) n w := by
+    change nativeContinuousTupleCohomologyEquiv (divisorRep K L) n
+      ((nativeContinuousTupleCohomologyEquiv (divisorRep K L) n).symm (ee w)) = _
+    rw [LinearEquiv.apply_symm_apply]
+    rfl
+  rw [he]
+  symm
+  exact locallyFiniteHomologyMap_proj (fun c : ConjRootClass K L => CX c) DX
+    (fun c => F.map (closedPointInclusion c)) (fun c => F.map (closedPointProjection c))
+    (fun c => ((F).map_comp (closedPointInclusion c) (closedPointProjection c)).symm.trans
+      (by change F.map (closedPointInclusion c ≫ closedPointProjection c) = 𝟙 (F.obj (closedPointRep c))
+          rw [closedPointInclusion_projection,F.map_id]))
+    (fun c e h => ((F).map_comp (closedPointInclusion c) (closedPointProjection e)).symm.trans
+      (by change F.map (closedPointInclusion c ≫ closedPointProjection e) = (0 : F.obj (closedPointRep c) ⟶ F.obj (closedPointRep e))
+          rw [closedPointInclusion_projection_ne h,F.map_zero])) n c w
+
+/-- The direct-sum inclusion of one actual closed point induces exactly
+the native cohomology map of its permutation submodule. -/
+local instance : DecidableEq (ConjRootClass K L) := Classical.decEq _
+theorem closedPointCohomologyEquiv_of (n : ℕ) (c : ConjRootClass K L)
+    (x : continuousCohomology n (discreteTopRep (closedPointRep c))) :
+    closedPointCohomologyEquiv (K := K) (L := L) n (DirectSum.of _ c x) =
+      nativeDiscreteCohomologyMap (closedPointInclusion c) n x := by
+  classical
+  let e := closedPointCohomologyEquiv (K := K) (L := L) n
+  apply e.symm.injective
+  rw [e.symm_apply_apply]
+  ext d
+  rw [closedPointCohomologyEquiv_symm_apply]
+  change _ = nativeDiscreteCohomologyMap (closedPointProjection d) n
+    (nativeDiscreteCohomologyMap (closedPointInclusion c) n x)
+  rw [← nativeDiscreteCohomologyMap_comp_apply]
+  by_cases h : c = d
+  · subst d
+    rw [closedPointInclusion_projection,nativeDiscreteCohomologyMap_id_apply]
+    simp
+  · rw [closedPointInclusion_projection_ne h,nativeDiscreteCohomologyMap_zero_apply]
+    exact DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)
 
 end TruthMines.Core.FieldTheory.RationalFunction

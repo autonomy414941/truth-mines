@@ -20,8 +20,6 @@ set_option backward.isDefEq.respectTransparency false
 abbrev IntRing0 := ULift.{0} ℤ
 
 variable (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-local instance : TopologicalSpace (ULift.{0} ℤ) := ⊥
-local instance : DiscreteTopology (ULift.{0} ℤ) := ⟨rfl⟩
 local notation "IZ" => (Rep.trivial IntRing0 G ℤ)
 local notation "QQ" => (Rep.trivial IntRing0 G ℚ)
 local notation "QZ" => (Rep.trivial IntRing0 G (AddCircle (1:ℚ)))
