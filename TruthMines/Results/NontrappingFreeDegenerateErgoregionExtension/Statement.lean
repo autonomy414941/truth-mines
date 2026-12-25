@@ -259,8 +259,9 @@ structure NontrappingFreeRotatingDegenerateVacuumExterior4 where
     ∀ p ∈ stationaryCylinder4 Q, ∀ q ∈ stationaryCylinder4 Q,
       IsCompact (causalDiamond4 g ϑ (stationaryCylinder4 Q) p q)
   exterior_in_doc :
-    ∀ p ∈ stationaryCylinder4 Q,
-      ∃ a ∈ stationaryCylinder4 Q_end, ∃ b ∈ stationaryCylinder4 Q_end,
+    ∀ R > R_end, ∀ p ∈ stationaryCylinder4 Q,
+      ∃ a ∈ stationaryCylinder4 (Φ_end '' exteriorBall3 R),
+      ∃ b ∈ stationaryCylinder4 (Φ_end '' exteriorBall3 R),
         CausalIn4 g ϑ (stationaryCylinder4 Q) a p ∧
         CausalIn4 g ϑ (stationaryCylinder4 Q) p b
   ergosurface_nondegenerate_gradient :

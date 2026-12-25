@@ -2693,20 +2693,21 @@ lemma quadForm4_kerrSchildAxialFlow4 {a : ℝ} (ha : 0 < a) (φ : ℝ) {z : Vec4
   simp [kerrSchildAxialFlow4]
 
 lemma ekExterior_in_doc {a : ℝ} (ha : 0 < a) :
-    ∀ p ∈ stationaryCylinder4 (ekExterior3 a),
-      ∃ a_pt ∈ stationaryCylinder4 (exteriorBall3 (2 * a)),
-      ∃ b_pt ∈ stationaryCylinder4 (exteriorBall3 (2 * a)),
+    ∀ R > 2 * a, ∀ p ∈ stationaryCylinder4 (ekExterior3 a),
+      ∃ a_pt ∈ stationaryCylinder4 ((id : Vec3 → Vec3) '' exteriorBall3 R),
+      ∃ b_pt ∈ stationaryCylinder4 ((id : Vec3 → Vec3) '' exteriorBall3 R),
         CausalIn4 (kerrSchildExtremalKerrMetric4 a) ekTemporal4
           (stationaryCylinder4 (ekExterior3 a)) a_pt p ∧
         CausalIn4 (kerrSchildExtremalKerrMetric4 a) ekTemporal4
           (stationaryCylinder4 (ekExterior3 a)) p b_pt := by
   have hE_eq := stationaryCylinder4_ekExterior3_eq a
-  intro p hp
+  intro R _hR_gt p hp
   have hr0_gt : a < kerrSchildRadius4 a p := by rwa [hE_eq] at hp
   let r0 : ℝ := kerrSchildRadius4 a p
   have hr0_pos : 0 < r0 := by dsimp [r0]; linarith
-  let U : ℝ := 3 * a
-  have hU_pos : 0 < U := by dsimp [U]; positivity
+  let U : ℝ := max (3 * a) R
+  have hU_pos : 0 < U := lt_of_lt_of_le (by positivity : 0 < 3 * a) (le_max_left _ _)
+  have hU_ge_R : R ≤ U := le_max_right _ _
   let l : Fin 4 → ℝ := kerrSchildNullCov4 a p
   have hl_null := (kerrSchildNullCov4_null_and_abs_le_one ha hr0_pos).1
   have hl0 : l 0 = 1 := rfl
@@ -2714,17 +2715,18 @@ lemma ekExterior_in_doc {a : ℝ} (ha : 0 < a) :
     change -(l 0) ^ 2 + (l 1) ^ 2 + (l 2) ^ 2 + (l 3) ^ 2 = 0 at hl_null
     rw [hl0] at hl_null
     linarith only [hl_null]
-  -- 1) Past ray `c_in : [0, 3 a] → E`, `c_in(s) = ekPrincipalRay4 a p (p 0 - (U - s)) (U - s)`
+  -- 1) Past ray `c_in : [0, U] → E`, `c_in(s) = ekPrincipalRay4 a p (p 0 - (U - s)) (U - s)`
   let c_in : ℝ → Vec4 := fun s => ekPrincipalRay4 a p (p 0 - (U - s)) (U - s)
   let a_pt : Vec4 := c_in 0
-  have ha_end : a_pt ∈ stationaryCylinder4 (exteriorBall3 (2 * a)) := by
+  have ha_end : a_pt ∈ stationaryCylinder4 ((id : Vec3 → Vec3) '' exteriorBall3 R) := by
+    rw [Set.image_id]
     have hu0 : 0 < kerrSchildRadius4 a p + (U - 0) := by change 0 < r0 + (U - 0); linarith
-    have hra : kerrSchildRadius4 a a_pt = r0 + 3 * a :=
+    have hra : kerrSchildRadius4 a a_pt = r0 + U :=
       (ekPrincipalRay4_radius_and_nullCov ha hr0_pos (p 0 - (U - 0)) hu0).1.trans
-        (by dsimp [r0, U]; ring)
+        (by dsimp [r0]; ring)
     have hb : kerrSchildRadius4 a a_pt ≤ ‖spatialProj4 a_pt‖ :=
       (kerrSchildRadius4_bounds_vs_spatialNorm a a_pt).2
-    change 2 * a < ‖spatialProj4 a_pt‖
+    change R < ‖spatialProj4 a_pt‖
     linarith
   have hc_in_piece :
       IsFutureCausalPieceOn4 (kerrSchildExtremalKerrMetric4 a) ekTemporal4
@@ -2825,15 +2827,16 @@ lemma ekExterior_in_doc {a : ℝ} (ha : 0 < a) :
   have hc_out_start : c_out 0 = p := by
     ext μ
     fin_cases μ <;> simp [c_out, y_fn, ekPrincipalRay4, kerrSchildAxialFlow4, hθ0]
-  have hb_rad : kerrSchildRadius4 a b_pt = r0 + 3 * a := by
-    dsimp [b_pt, c_out, U]
+  have hb_rad : kerrSchildRadius4 a b_pt = r0 + U := by
+    dsimp [b_pt, c_out]
     rw [kerrSchildRadius4_axialFlow]
-    have huU : 0 < kerrSchildRadius4 a p + 3 * a := by change 0 < r0 + 3 * a; linarith
-    exact (ekPrincipalRay4_radius_and_nullCov ha hr0_pos (p 0 + tp * (3 * a)) huU).1
-  have hb_end : b_pt ∈ stationaryCylinder4 (exteriorBall3 (2 * a)) := by
+    have huU : 0 < kerrSchildRadius4 a p + U := by change 0 < r0 + U; linarith
+    exact (ekPrincipalRay4_radius_and_nullCov ha hr0_pos (p 0 + tp * U) huU).1
+  have hb_end : b_pt ∈ stationaryCylinder4 ((id : Vec3 → Vec3) '' exteriorBall3 R) := by
+    rw [Set.image_id]
     have hb : kerrSchildRadius4 a b_pt ≤ ‖spatialProj4 b_pt‖ :=
       (kerrSchildRadius4_bounds_vs_spatialNorm a b_pt).2
-    change 2 * a < ‖spatialProj4 b_pt‖
+    change R < ‖spatialProj4 b_pt‖
     linarith
   have hb_mem_E : b_pt ∈ stationaryCylinder4 (ekExterior3 a) := by
     rw [hE_eq]; change a < kerrSchildRadius4 a b_pt; rw [hb_rad]; linarith
