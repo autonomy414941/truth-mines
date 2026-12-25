@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -48,8 +49,9 @@ At `z = 0`, Lean's convention `0^γ = 0` (`γ ≠ 0`) and `0² δ_{ij} - 0 = 0` 
   for `z ≠ 0`, vanishing for Coulomb `γ = -3`.
 * `contDiff_landauMatrix_entry_of_nonneg`, `contDiff_landauDrift_coord_of_nonneg`: global `C¹`
   regularity for `γ ∈ [0, 1]`.
-* `integrableOn_norm_rpow_ball`: local integrability of `‖z‖^s` on balls in `ℝ³` for `s > -3`,
-  yielding local integrability of `a_{ij}` and `b_i` for all `γ ∈ [-3, 1]`.
+* `integrableOn_landauMatrix_entry_ball`, `integrableOn_landauDrift_coord_ball`: local
+  integrability of `a_{ij}` and `b_i` on balls in `ℝ³` for all `γ ∈ [-3, 1]`, directly from
+  Mathlib's `MeasureTheory.integrableOn_ball_of_norm_le_rpow`.
 
 ## References
 
@@ -376,25 +378,11 @@ theorem hasFDerivAt_coord (i : Fin 3) (z : V3) :
     HasFDerivAt (fun w : V3 => w i) (EuclideanSpace.proj (𝕜 := ℝ) i) z :=
   (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt
 
-theorem hasFDerivAt_norm_sq (z : V3) :
-    HasFDerivAt (fun w : V3 => ‖w‖ ^ 2) ((2 : ℝ) • innerSL ℝ z) z := by
-  have h := (hasFDerivAt_id z).inner ℝ (hasFDerivAt_id z)
-  have heq : (fun t : V3 => ⟪id t, id t⟫) = fun w : V3 => ‖w‖ ^ 2 := by
-    ext w; exact real_inner_self_eq_norm_sq w
-  rw [heq] at h
-  refine h.congr_fderiv ?_
-  ext v
-  simp only [smul_apply, innerSL_apply_apply, smul_eq_mul,
-    ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.id_apply, fderivInnerCLM_apply, id_eq]
-  rw [real_inner_comm v z]
-  ring
-
 theorem hasFDerivAt_norm_rpow {γ : ℝ} {z : V3} (hz : z ≠ 0) :
     HasFDerivAt (fun w : V3 => ‖w‖ ^ γ) ((γ * ‖z‖ ^ (γ - 2)) • innerSL ℝ z) z := by
   have hzn : 0 < ‖z‖ := norm_pos_iff.2 hz
   have h1 : HasFDerivAt (fun w : V3 => ‖w‖ ^ 2) ((2 : ℝ) • innerSL ℝ z) z :=
-    hasFDerivAt_norm_sq z
+    (hasStrictFDerivAt_norm_sq z).hasFDerivAt.congr_fderiv (by ext v; simp [two_mul])
   have h2 : HasDerivAt (fun t : ℝ => t ^ (γ / 2)) ((γ / 2) * (‖z‖ ^ 2) ^ (γ / 2 - 1)) (‖z‖ ^ 2) :=
     Real.hasDerivAt_rpow_const (Or.inl (by positivity))
   have hcomp := h2.comp_hasFDerivAt z h1
@@ -417,7 +405,7 @@ theorem hasFDerivAt_landauMatrix_entry {γ : ℝ} {z : V3} (hz : z ≠ 0) (i j :
         (‖z‖ ^ γ * z j) • EuclideanSpace.proj (𝕜 := ℝ) i -
         (‖z‖ ^ γ * z i) • EuclideanSpace.proj (𝕜 := ℝ) j) z := by
   have h1 := hasFDerivAt_norm_rpow (γ := γ) hz
-  have h2 := ((hasFDerivAt_norm_sq z).mul_const (if i = j then (1 : ℝ) else 0)).sub
+  have h2 := ((hasStrictFDerivAt_norm_sq z).hasFDerivAt.mul_const (if i = j then (1 : ℝ) else 0)).sub
     ((hasFDerivAt_coord i z).mul (hasFDerivAt_coord j z))
   have hprod := h1.mul h2
   refine hprod.congr_fderiv ?_
@@ -738,139 +726,24 @@ theorem contDiff_landauDrift_coord_of_nonneg {γ : ℝ} (hγ : 0 ≤ γ) (i : Fi
 
 /-! ### Local integrability in `ℝ³` -/
 
-/-- `‖z‖^s` is integrable on every ball in `ℝ³` whenever `s > -3`. -/
-theorem integrableOn_norm_rpow_ball {s : ℝ} (hs : -3 < s) (R : ℝ) :
-    IntegrableOn (fun z : V3 => ‖z‖ ^ s) (ball (0 : V3) R) volume := by
-  by_cases hR : R ≤ 0
-  · rw [ball_eq_empty.2 hR]
-    exact integrableOn_empty
-  push Not at hR
-  have hmeas : AEStronglyMeasurable (fun z : V3 => ‖z‖ ^ s) (volume.restrict (ball 0 R)) :=
-    (by fun_prop : Measurable fun z : V3 => ‖z‖ ^ s).aestronglyMeasurable
-  by_cases hs0 : 0 ≤ s
-  · refine IntegrableOn.of_bound (measure_ball_lt_top) hmeas (R ^ s) ?_
-    filter_upwards [ae_restrict_mem measurableSet_ball] with z hz
-    rw [mem_ball_zero_iff] at hz
-    rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg z) s)]
-    exact Real.rpow_le_rpow (norm_nonneg z) hz.le hs0
-  push Not at hs0
-  refine ⟨hmeas, ?_⟩
-  rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun z => Real.rpow_nonneg (norm_nonneg z) s)]
-  let S : ℕ → Set V3 := fun k => ball (0 : V3) (R / 2 ^ k) \ ball (0 : V3) (R / 2 ^ (k + 1))
-  have hcover : ball (0 : V3) R \ {(0 : V3)} ⊆ ⋃ k : ℕ, S k := by
-    intro z ⟨hzR, hz0⟩
-    rw [mem_ball_zero_iff] at hzR
-    have hzn : 0 < ‖z‖ := norm_pos_iff.2 (by simpa using hz0)
-    have hlim : Filter.Tendsto (fun k : ℕ => R / 2 ^ k) Filter.atTop (nhds 0) :=
-      tendsto_const_nhds.div_atTop (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)
-    have hex : ∃ k : ℕ, R / 2 ^ (k + 1) ≤ ‖z‖ := by
-      obtain ⟨k, hk⟩ := (hlim.eventually (gt_mem_nhds hzn)).exists
-      exact ⟨k, by
-        have hle : R / 2 ^ (k + 1) ≤ R / 2 ^ k :=
-          div_le_div_of_nonneg_left hR.le (by positivity)
-            (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (Nat.le_succ k))
-        exact hle.trans hk.le⟩
-    classical
-    let k := Nat.find hex
-    refine mem_iUnion.2 ⟨k, ?_, ?_⟩
-    · rw [mem_ball_zero_iff]
-      cases hk0 : k with
-      | zero => simpa using hzR
-      | succ m =>
-        have hnot := Nat.find_min hex (show m < k by omega)
-        push Not at hnot
-        exact hnot
-    · rw [mem_ball_zero_iff, not_lt]
-      exact Nat.find_spec hex
-  have hzero_null : (volume : Measure V3) {(0 : V3)} = 0 := by simp
-  have hle_sum : ∫⁻ z in ball (0 : V3) R, ENNReal.ofReal (‖z‖ ^ s) ≤
-      ∑' k : ℕ, ∫⁻ z in S k, ENNReal.ofReal (‖z‖ ^ s) := by
-    have heq : ∫⁻ z in ball (0 : V3) R, ENNReal.ofReal (‖z‖ ^ s) =
-        ∫⁻ z in ball (0 : V3) R \ {(0 : V3)}, ENNReal.ofReal (‖z‖ ^ s) := by
-      refine setLIntegral_congr ?_
-      exact (sdiff_ae_eq_self.2 (measure_mono_null inter_subset_right hzero_null)).symm
-    rw [heq]
-    exact (lintegral_mono_set hcover).trans (lintegral_iUnion_le _ _)
-  let r : ℝ := (2 : ℝ) ^ (-(s + 3))
-  have hr_pos : 0 < r := Real.rpow_pos_of_pos two_pos _
-  have hr_lt : r < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (by linarith)
-  let cV : ℝ≥0∞ := volume (ball (0 : V3) 1)
-  have hcV_lt : cV ≠ ∞ := measure_ball_lt_top.ne
-  let C : ℝ≥0∞ := ENNReal.ofReal (R ^ (s + 3) * (2 : ℝ) ^ (-s)) * cV
-  have hshell : ∀ k : ℕ, ∫⁻ z in S k, ENNReal.ofReal (‖z‖ ^ s) ≤ C * ENNReal.ofReal (r ^ k) := by
-    intro k
-    have hvol : volume (S k) ≤ ENNReal.ofReal ((R / 2 ^ k) ^ 3) * cV := by
-      refine (measure_mono sdiff_subset).trans_eq ?_
-      rw [Measure.addHaar_ball_of_pos volume (0 : V3) (by positivity : 0 < R / 2 ^ k)]
-      simp [cV]
-    have hpt : ∀ z ∈ S k,
-        ENNReal.ofReal (‖z‖ ^ s) ≤ ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ s) := by
-      intro z hz
-      apply ENNReal.ofReal_le_ofReal
-      have hzlb : R / 2 ^ (k + 1) ≤ ‖z‖ := by
-        simpa [mem_ball_zero_iff] using hz.2
-      exact Real.rpow_le_rpow_of_nonpos (by positivity) hzlb hs0.le
-    calc ∫⁻ z in S k, ENNReal.ofReal (‖z‖ ^ s)
-        ≤ ∫⁻ _ in S k, ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ s) := setLIntegral_mono'
-            (measurableSet_ball.diff measurableSet_ball) hpt
-      _ = ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ s) * volume (S k) := by simp
-      _ ≤ ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ s) * (ENNReal.ofReal ((R / 2 ^ k) ^ 3) * cV) := by
-          gcongr
-      _ = ENNReal.ofReal ((R / 2 ^ (k + 1)) ^ s * (R / 2 ^ k) ^ 3) * cV := by
-          rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-      _ = C * ENNReal.ofReal (r ^ k) := by
-          simp only [C, r]
-          rw [mul_right_comm, ← ENNReal.ofReal_mul (by positivity)]
-          congr 2
-          have h2pos : (0 : ℝ) < 2 := by norm_num
-          rw [Real.div_rpow hR.le (by positivity), div_pow,
-            ← Real.rpow_natCast (2 : ℝ) (k + 1), ← Real.rpow_mul h2pos.le,
-            ← Real.rpow_natCast (2 : ℝ) k,
-            ← Real.rpow_natCast ((2 : ℝ) ^ (k : ℝ)) 3, ← Real.rpow_mul h2pos.le,
-            ← Real.rpow_natCast ((2 : ℝ) ^ (-(s + 3))) k, ← Real.rpow_mul h2pos.le]
-          have hRpow : R ^ s * R ^ (3 : ℕ) = R ^ (s + 3) := by
-            rw [← Real.rpow_natCast R 3, ← Real.rpow_add hR]; norm_num
-          have h2pow : ((2 : ℝ) ^ (((k + 1 : ℕ) : ℝ) * s))⁻¹ *
-              ((2 : ℝ) ^ ((k : ℝ) * (3 : ℕ)))⁻¹ =
-              (2 : ℝ) ^ (-s) * (2 : ℝ) ^ (-(s + 3) * (k : ℝ)) := by
-            rw [← Real.rpow_neg h2pos.le, ← Real.rpow_neg h2pos.le,
-              ← Real.rpow_add h2pos, ← Real.rpow_add h2pos]
-            congr 1
-            push_cast
-            ring
-          calc R ^ s / (2 : ℝ) ^ (((k + 1 : ℕ) : ℝ) * s) *
-                (R ^ (3 : ℕ) / (2 : ℝ) ^ ((k : ℝ) * (3 : ℕ)))
-              = (R ^ s * R ^ (3 : ℕ)) *
-                (((2 : ℝ) ^ (((k + 1 : ℕ) : ℝ) * s))⁻¹ *
-                  ((2 : ℝ) ^ ((k : ℝ) * (3 : ℕ)))⁻¹) := by ring
-            _ = R ^ (s + 3) * (2 : ℝ) ^ (-s) * (2 : ℝ) ^ (-(s + 3) * (k : ℝ)) := by
-                rw [hRpow, h2pow]; ring
-  have hsum_fin : ∑' k : ℕ, ENNReal.ofReal (r ^ k) ≠ ∞ := by
-    have hsg : Summable (fun k : ℕ => r ^ k) := summable_geometric_of_lt_one hr_pos.le hr_lt
-    rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hsg]
-    exact ENNReal.ofReal_ne_top
-  refine lt_top_iff_ne_top.2 (ne_top_of_le_ne_top ?_ (hle_sum.trans (ENNReal.tsum_le_tsum hshell)))
-  rw [ENNReal.tsum_mul_left]
-  exact ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hcV_lt) hsum_fin
-
 theorem integrableOn_landauMatrix_entry_ball {γ : ℝ} (hγ : IsLandauExponent γ)
     (R : ℝ) (i j : Fin 3) :
-    IntegrableOn (fun z : V3 => landauMatrix γ z i j) (ball (0 : V3) R) volume := by
-  have hs : -3 < γ + 2 := by linarith [hγ.1]
-  refine ((integrableOn_norm_rpow_ball hs R).const_mul 2).mono' ?_ (ae_of_all _ fun z => ?_)
-  · exact (by unfold landauMatrix; fun_prop : Measurable fun z : V3 => landauMatrix γ z i j)
-      |>.aestronglyMeasurable
-  · rw [Real.norm_eq_abs]
-    exact abs_landauMatrix_le_all γ z i j
+    IntegrableOn (fun z : V3 => landauMatrix γ z i j) (ball (0 : V3) R) volume :=
+  integrableOn_ball_of_norm_le_rpow (E := V3) (by simp) (C := 2) (α := -(γ + 2))
+    (by simp; linarith [hγ.1])
+    (ae_of_all _ fun z => by
+      rw [Real.norm_eq_abs, neg_neg]
+      exact abs_landauMatrix_le_all γ z i j)
+    (by unfold landauMatrix; fun_prop : Measurable fun z : V3 => landauMatrix γ z i j).aestronglyMeasurable
 
 theorem integrableOn_landauDrift_coord_ball {γ : ℝ} (hγ : IsLandauExponent γ)
     (R : ℝ) (i : Fin 3) :
-    IntegrableOn (fun z : V3 => landauDrift γ z i) (ball (0 : V3) R) volume := by
-  have hs : -3 < γ + 1 := by linarith [hγ.1]
-  refine ((integrableOn_norm_rpow_ball hs R).const_mul 2).mono' ?_ (ae_of_all _ fun z => ?_)
-  · exact (by unfold landauDrift; fun_prop : Measurable fun z : V3 => landauDrift γ z i)
-      |>.aestronglyMeasurable
-  · rw [Real.norm_eq_abs]
-    exact abs_landauDrift_coord_le γ z i
+    IntegrableOn (fun z : V3 => landauDrift γ z i) (ball (0 : V3) R) volume :=
+  integrableOn_ball_of_norm_le_rpow (E := V3) (by simp) (C := 2) (α := -(γ + 1))
+    (by simp; linarith [hγ.1])
+    (ae_of_all _ fun z => by
+      rw [Real.norm_eq_abs, neg_neg]
+      exact abs_landauDrift_coord_le γ z i)
+    (by unfold landauDrift; fun_prop : Measurable fun z : V3 => landauDrift γ z i).aestronglyMeasurable
 
 end TruthMines.Core.Analysis.FluidKinetic.LandauCoulomb

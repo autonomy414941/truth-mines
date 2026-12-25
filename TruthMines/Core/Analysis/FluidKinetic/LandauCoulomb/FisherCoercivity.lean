@@ -6,6 +6,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
@@ -115,7 +116,8 @@ theorem hasFDerivAt_one_add_norm_sq_rpow (α : ℝ) (w : V3) :
     HasFDerivAt (fun z : V3 => (1 + ‖z‖ ^ 2) ^ α)
       ((2 * α * (1 + ‖w‖ ^ 2) ^ (α - 1)) • innerSL ℝ w) w := by
   have h1 : HasFDerivAt (fun z : V3 => 1 + ‖z‖ ^ 2) ((2 : ℝ) • innerSL ℝ w) w := by
-    refine ((hasFDerivAt_const (1 : ℝ) w).add (hasFDerivAt_norm_sq w)).congr_fderiv ?_
+    refine ((hasFDerivAt_const (1 : ℝ) w).add
+      (hasStrictFDerivAt_norm_sq w).hasFDerivAt).congr_fderiv ?_
     ext v; simp
   have h2 : HasDerivAt (fun t : ℝ => t ^ α) (α * (1 + ‖w‖ ^ 2) ^ (α - 1)) (1 + ‖w‖ ^ 2) :=
     Real.hasDerivAt_rpow_const (Or.inl (by positivity))
@@ -1380,7 +1382,8 @@ theorem relativeFisherInfo_eq_integral_log_ratio {f : V3 → ℝ}
                 Real.exp (-(‖w - u‖ ^ 2) * (2 * T)⁻¹) := by
             ext w; unfold maxwellian; simp [div_eq_mul_inv]
           rw [heqM]
-          exact (((hasFDerivAt_norm_sq (v - u)).comp v ((hasFDerivAt_id v).sub_const u)).neg.mul_const
+          exact (((hasStrictFDerivAt_norm_sq (v - u)).hasFDerivAt.comp v
+            ((hasFDerivAt_id v).sub_const u)).neg.mul_const
             (2 * T)⁻¹).exp.const_mul _ |>.differentiableAt
         exact hM.log (maxwellian_pos hm u hT v).ne'
       rw [← gradient_log_maxwellian (mass f) hm u hT v]

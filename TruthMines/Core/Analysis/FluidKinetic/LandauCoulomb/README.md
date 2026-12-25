@@ -11,10 +11,10 @@ Maxwell molecules `γ = 0`, and hard potentials `γ ∈ (0, 1]`), building on
 
 | Module | Contents |
 | --- | --- |
-| `Matrix.lean` | 3D Landau matrix `a_{ij}(z) = ‖z‖^γ (‖z‖² δ_{ij} - z_i z_j)`, symmetry, PSD, Lagrange/cross-product identities, orthogonal projection form, exact kernel `ℝ ∙ z` (`z ≠ 0`), trace `2 ‖z‖^(γ+2)`, homogeneity, `O(3)` invariance, exact Fréchet derivatives, divergence `∑_j ∂_j a_{ij}(z) = -2 ‖z‖^γ z_i`, drift divergence `∑_i ∂_i b_i(z) = -2 (γ + 3) ‖z‖^γ` (vanishing for Coulomb `γ = -3`), global `C¹` regularity for `γ ≥ 0`, and dyadic-shell local integrability for `γ ∈ [-3, 1]`. |
+| `Matrix.lean` | 3D Landau matrix `a_{ij}(z) = ‖z‖^γ (‖z‖² δ_{ij} - z_i z_j)`, symmetry, PSD, Lagrange/cross-product identities, orthogonal projection form, exact kernel `ℝ ∙ z` (`z ≠ 0`), trace `2 ‖z‖^(γ+2)` (`z ≠ 0`), homogeneity, `O(3)` invariance, exact Fréchet derivatives, divergence `∑_j ∂_j a_{ij}(z) = -2 ‖z‖^γ z_i` (`z ≠ 0`), drift divergence `∑_i ∂_i b_i(z) = -2 (γ + 3) ‖z‖^γ` (`z ≠ 0`, vanishing for Coulomb `γ = -3`), global `C¹` regularity for `γ ≥ 0`, and local integrability on balls for `γ ∈ [-3, 1]` via Mathlib's `integrableOn_ball_of_norm_le_rpow`. |
 | `WeakOperator.lean` | Weak 3D Landau pairing `⟨Q_L^γ(f, f), φ⟩`, flux antisymmetry, equivalence with the logarithmic weak form and divergence-form pairing, exact conservation of mass, momentum, kinetic energy, and all affine-plus-quadratic collision invariants, plus Galilean (translation) and `O(3)` invariance. |
-| `HTheorem.lean` | Non-negativity of the entropy dissipation density and functional `D_L^γ(f)` (in both `ℝ` and `ℝ≥0∞`), Landau's `H`-theorem `⟨Q_L^γ(f, f), log f⟩ = -D_L^γ(f) ≤ 0`, collinear-difference affine lemma, exact equilibrium characterization `D_L^γ(f) = 0 ↔ f = localMaxwellian f` for all `γ : ℝ` and integrable strictly positive `C¹` densities, and `landau_equilibrium_tfae`. |
-| `Coercivity.lean` | Macroscopic functionals (`energy`, `entropy`, `weightedFisherInfo`, `fisherInfo`, `relativeFisherInfo`), explicit `C¹` cubic-Hermite radial cutoff (`CompactTests.IsC1TestOn.integral_mul_fderiv`), uniform entropy non-concentration on `B_R \ S`, cylinder and slab measure bounds in `ℝ³` (using Mathlib's `crossProduct`), Desvillettes–Villani (2000, Part I, Prop. 4) anisotropic and isotropic matrix coercivity (`lintegral` and Bochner forms), weighted covariance eigenvalue lower bound, and radial-cutoff weighted cross-component Cauchy–Schwarz coercivity and integrability helper. |
+| `HTheorem.lean` | Non-negativity of the entropy dissipation density and functional `D_L^γ(f)` (in both `ℝ` and `ℝ≥0∞`), Landau's `H`-theorem `⟨Q_L^γ(f, f), log f⟩ = -D_L^γ(f) ≤ 0`, collinear-difference affine lemma, exact equilibrium characterization `D_L^γ(f) = 0 ↔ f = localMaxwellian f` in `ℝ≥0∞` (no dissipation integrability assumption, all `γ : ℝ`), and the real-valued Bochner characterization and `landau_equilibrium_tfae` (additionally requiring `Integrable (landauDissipationDensity γ f)`). |
+| `Coercivity.lean` | Macroscopic functionals (`energy`, `entropy`, `weightedFisherInfo`, `fisherInfo`, `relativeFisherInfo`), explicit `C¹` cubic-Hermite radial cutoff (`CompactTests.IsC1TestOn.integral_mul_fderiv`), uniform entropy non-concentration on `B_R \ S`, cylinder and slab measure bounds in `ℝ³` (using Mathlib's `crossProduct`), anisotropic and isotropic matrix coercivity for all `γ : ℝ` (`lintegral` and Bochner forms, extending Desvillettes–Villani 2000, Part I, Prop. 4 for hard potentials; cf. Desvillettes, arXiv:1408.6025, eq. (19)), weighted covariance eigenvalue lower bound, and radial-cutoff weighted cross-component Cauchy–Schwarz coercivity and integrability helper. |
 | `FisherCoercivity.lean` | Weighted Fisher-information coercivity for soft and Coulomb potentials `γ ∈ [-3, 0]` (`dv_fisher_coercivity_soft_coulomb`, no fourth-moment assumption; finiteness of weighted Fisher information is proved as a conclusion), exact divergence-form expansion and coercivity for hard potentials `γ ∈ [0, 1]` (`landau_dissipation_eq_convolved_sub_drift`, `dv_fisher_coercivity_hard`, finiteness of weighted Fisher information concluded), and the zero-deficit relative Fisher-information bound for Maxwell molecules `γ = 0` (`relativeFisherInfo_eq_integral_log_ratio`, `dv_maxwell_fisher_coercivity`, Desvillettes–Villani 2000, Part II, Thm. 1; finiteness of Fisher information concluded). |
 | `Witnesses.lean` | Concrete non-vacuous witnesses: standard Gaussian Maxwellian `stdGaussian` (`D_L^γ = 0`, `relativeFisherInfo = 0`, instantiating Prop. 4) and anisotropic Gaussian `anisoGaussian` (`0 < D_L^γ`, `0 < relativeFisherInfo`, `anisoGaussian ≠ localMaxwellian anisoGaussian`), verifying all hypotheses of `dv_fisher_coercivity_soft_coulomb` (including `γ = -3`), `dv_fisher_coercivity_hard` (`γ ∈ [0, 1]`), and `dv_maxwell_fisher_coercivity` (`γ = 0`). |
 
@@ -49,20 +49,27 @@ Maxwell molecules `γ = 0`, and hard potentials `γ ∈ (0, 1]`), building on
   `hconv : Integrable (fun w => landauQuadForm γ (v - w) ξ * f w)` so that the Bochner convolution
   integral does not default to `0` on divergent kernels (e.g. `γ = -3`, `v = 0`, `f(w) = ‖w‖⁻²` on
   the punctured unit ball).
-* **Equilibrium characterization (`landau_equilibrium_tfae`)** and **Fisher coercivity** are proved
-  for strictly positive `C¹` densities on `ℝ³` with explicit integrability assumptions on the
-  involved moments and dissipation density (and, for `dv_fisher_coercivity_hard`, on the divergence-form
-  integration-by-parts terms). Crucially, **finiteness of the weighted/relative Fisher information
-  is proved as a conclusion** in `dv_fisher_coercivity_soft_coulomb`, `dv_fisher_coercivity_hard`,
-  and `dv_maxwell_fisher_coercivity`, rather than assumed as an input. Extending these statements
-  to weak `H¹` / nonnegative distributional solutions via regularization is outside the scope of
-  this foundation directory.
+* **Equilibrium characterization (`landauEntropyDissipationENN_eq_zero_iff`,
+  `landauEntropyDissipation_eq_zero_iff`, `landau_equilibrium_tfae`)** and **Fisher coercivity**
+  are proved for strictly positive `C¹` densities on `ℝ³`. Only `landauEntropyDissipationENN_eq_zero_iff`
+  holds without an integrability hypothesis on `landauDissipationDensity γ f`; the real-valued
+  Bochner statements (`landauEntropyDissipation_eq_zero_iff`, `landau_equilibrium_tfae`)
+  additionally require `Integrable (landauDissipationDensity γ f)` (without it, the Bochner
+  integral defaults to `0` on divergent densities such as `anisoGaussian` at `γ = -7`).
+  For Fisher coercivity, explicit integrability assumptions apply to the involved moments and
+  dissipation density (and, for `dv_fisher_coercivity_hard`, to the divergence-form
+  integration-by-parts terms including `hconv_v`). **Finiteness of the weighted/relative Fisher
+  information is proved as a conclusion** in `dv_fisher_coercivity_soft_coulomb`,
+  `dv_fisher_coercivity_hard`, and `dv_maxwell_fisher_coercivity`, rather than assumed as an input
+  (for hard potentials, it follows from the assumed `hconv_v` together with
+  `dv_matrix_coercivity_isotropic`). Extending these statements to weak `H¹` / nonnegative
+  distributional solutions via regularization is outside the scope of this foundation directory.
 * **H-theorem (`landau_h_theorem`)**: the Bochner identity holds pointwise from the weak pairing,
   and is non-vacuous when `landauDissipationDensity γ f` is integrable; use
   `landauEntropyDissipationENN` when dissipation finiteness is not assumed.
 * **Soft and Coulomb Fisher bound (`dv_fisher_coercivity_soft_coulomb`)** uses the bounded smooth
-  weight `η(w) = (1 + ‖w‖²)^(-3/2)`, the inequality `‖v - w‖^γ ≥ 2^(γ/2) ω(v) η(w)`, and radial
-  cutoffs, avoiding any fourth-moment assumption and deriving finiteness of
+  weight `η(w) = (1 + ‖w‖²)^(-3/2)`, the inequality `‖v - w‖^γ ≥ 2^(γ/2) ω(v) η(w)` (`v ≠ w`), and
+  radial cutoffs, avoiding any fourth-moment assumption and deriving finiteness of
   `∫ (1 + ‖v‖²)^(γ/2) ‖∇f‖² / f dv` from finite dissipation with explicit `(M₀, M₁, E₀, H₀, γ)`
   constants. Compare Desvillettes (2015, Thm. 1 and Cor. 1.1), which proves the weighted
   square-root-gradient bound `∫ |∇√f|² (1 + |v|²)^(-3/2) dv ≤ C (1 + D(f))` with an additive

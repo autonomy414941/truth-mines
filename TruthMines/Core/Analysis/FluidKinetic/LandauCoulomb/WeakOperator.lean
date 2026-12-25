@@ -182,9 +182,6 @@ theorem landauWeakPairing_eq_neg_integral_flux {γ : ℝ} {f φ : V3 → ℝ}
 
 /-! ### Exact conservation laws -/
 
-theorem gradient_const_val (c : ℝ) (v : V3) : gradient (fun _ : V3 => c) v = 0 := by
-  simp [(hasGradientAt_const v c).gradient]
-
 theorem gradient_inner_val (b v : V3) : gradient (fun w : V3 => ⟪b, w⟫) v = b := by
   have h : HasGradientAt (fun w : V3 => ⟪b, w⟫) b v := by
     rw [hasGradientAt_iff_hasFDerivAt]
@@ -194,7 +191,7 @@ theorem gradient_inner_val (b v : V3) : gradient (fun w : V3 => ⟪b, w⟫) v = 
 theorem gradient_norm_sq_val (v : V3) : gradient (fun w : V3 => ‖w‖ ^ 2) v = (2 : ℝ) • v := by
   have h : HasGradientAt (fun w : V3 => ‖w‖ ^ 2) ((2 : ℝ) • v) v := by
     rw [hasGradientAt_iff_hasFDerivAt]
-    have hd := hasFDerivAt_norm_sq v
+    have hd := (hasStrictFDerivAt_norm_sq v).hasFDerivAt
     convert hd using 1
     ext x
     simp [InnerProductSpace.toDual_apply_apply]
@@ -207,7 +204,7 @@ theorem gradient_collisionInvariant (a : ℝ) (b : V3) (c : ℝ) (v : V3) :
     rw [hasGradientAt_iff_hasFDerivAt]; exact (innerSL ℝ b).hasFDerivAt
   have h3 : HasGradientAt (fun w : V3 => c * ‖w‖ ^ 2) ((2 * c) • v) v := by
     rw [hasGradientAt_iff_hasFDerivAt]
-    convert (hasFDerivAt_norm_sq v).const_mul c using 1
+    convert (hasStrictFDerivAt_norm_sq v).hasFDerivAt.const_mul c using 1
     ext x
     simp [InnerProductSpace.toDual_apply_apply, smul_eq_mul]
     ring

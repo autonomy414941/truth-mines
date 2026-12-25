@@ -6,6 +6,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Tactic.FieldSimp
@@ -71,7 +72,12 @@ theorem integrable_norm_rpow_mul_one_add_norm_pow_mul_exp {s β : ℝ} (hs : -3 
       ‖z‖ ^ s * ((1 + ‖z‖) ^ n * Real.exp (-β * ‖z‖ ^ 2))).aestronglyMeasurable
   rw [← integrableOn_univ, ← union_compl_self (ball (0 : V3) 1)]
   refine IntegrableOn.union ?_ ?_
-  · refine ((integrableOn_norm_rpow_ball hs 1).const_mul ((2 : ℝ) ^ n)).mono'
+  · refine ((integrableOn_ball_of_norm_le_rpow (by simp) (C := 1) (α := -s)
+      (by simp; linarith)
+      (ae_of_all _ fun z => by
+        rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg z) s), one_mul, neg_neg])
+      (by fun_prop : Measurable fun z : V3 => ‖z‖ ^ s).aestronglyMeasurable).const_mul
+        ((2 : ℝ) ^ n)).mono'
       hmeas.restrict ?_
     filter_upwards [ae_restrict_mem measurableSet_ball] with z hz
     rw [mem_ball_zero_iff] at hz

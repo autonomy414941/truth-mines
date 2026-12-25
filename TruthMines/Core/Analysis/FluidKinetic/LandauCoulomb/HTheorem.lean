@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Analysis.FluidKinetic.LandauCoulomb.WeakOperator
 
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -32,12 +33,15 @@ and the entropy dissipation functional is `D_L^γ(f) = ½ ∬ d_L^γ(f)(v, w) dv
   use `landauEntropyDissipationENN` when finiteness is not assumed).
 * `eq_affine_of_collinear_sub`: any `g : V3 → V3` with `g(v) - g(w) ∈ ℝ (v - w)` for all `v, w`
   is affine (`g(v) = b + c v`).
-* `landauEntropyDissipation_eq_zero_iff`, `landauEntropyDissipationENN_eq_zero_iff`: for any
-  `γ : ℝ` (including true Coulomb `γ = -3`, Maxwell `γ = 0`, and hard potentials `γ ∈ (0, 1]`)
-  and any integrable strictly positive `C¹` density `f : V3 → ℝ`,
-  `D_L^γ(f) = 0 ↔ f = localMaxwellian f`.
-* `landau_equilibrium_tfae`: equivalence of `⟨Q_L^γ(f, f), log f⟩ = 0`, `D_L^γ(f) = 0`,
-  `D_L^γ(f) = 0` in `ℝ≥0∞`, `f = localMaxwellian f`, and `∃ ρ u T, 0 < ρ ∧ 0 < T ∧ f = maxwellian ρ u T`.
+* `landauEntropyDissipationENN_eq_zero_iff`: for any `γ : ℝ` and any integrable strictly positive
+  `C¹` density `f : V3 → ℝ` (no dissipation integrability assumption needed),
+  `landauEntropyDissipationENN γ f = 0 ↔ f = localMaxwellian f`.
+* `landauEntropyDissipation_eq_zero_iff`, `landau_equilibrium_tfae`: real-valued equilibrium
+  characterization and equivalence of `⟨Q_L^γ(f, f), log f⟩ = 0`, `D_L^γ(f) = 0`,
+  `D_L^γ(f) = 0` in `ℝ≥0∞`, `f = localMaxwellian f`, and
+  `∃ ρ u T, 0 < ρ ∧ 0 < T ∧ f = maxwellian ρ u T`, under the additional assumption
+  `Integrable (landauDissipationDensity γ f)` (without it, the Bochner integral defaults to `0` on
+  divergent densities such as `anisoGaussian` at `γ = -7`).
 
 ## References
 
@@ -346,7 +350,7 @@ theorem eq_localMaxwellian_of_ae_dissipation_eq_zero {γ : ℝ} {f : V3 → ℝ}
       (hf.differentiable one_ne_zero v).log (hpos v).ne'
     have h2 : DifferentiableAt ℝ (fun w => ⟪b, w⟫) v := (innerSL ℝ b).differentiableAt
     have h3 : DifferentiableAt ℝ (fun w => (c / 2) * ‖w‖ ^ 2) v :=
-      ((hasFDerivAt_norm_sq v).const_mul (c / 2)).differentiableAt
+      ((hasStrictFDerivAt_norm_sq v).hasFDerivAt.const_mul (c / 2)).differentiableAt
     exact (h1.sub h2).sub h3
   have hh_fderiv : ∀ v : V3, fderiv ℝ h v = 0 := by
     intro v
@@ -357,7 +361,7 @@ theorem eq_localMaxwellian_of_ae_dissipation_eq_zero {γ : ℝ} {f : V3 → ℝ}
         rw [hasGradientAt_iff_hasFDerivAt]; exact (innerSL ℝ b).hasFDerivAt
       have hg3 : HasGradientAt (fun w => (c / 2) * ‖w‖ ^ 2) (c • v) v := by
         rw [hasGradientAt_iff_hasFDerivAt]
-        convert (hasFDerivAt_norm_sq v).const_mul (c / 2) using 1
+        convert (hasStrictFDerivAt_norm_sq v).hasFDerivAt.const_mul (c / 2) using 1
         ext x
         simp [InnerProductSpace.toDual_apply_apply, smul_eq_mul]
         ring

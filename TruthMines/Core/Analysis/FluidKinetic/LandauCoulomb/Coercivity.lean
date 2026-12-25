@@ -31,9 +31,11 @@ true Coulomb `γ = -3`, Maxwell molecules `γ = 0`, and hard potentials `γ ∈ 
 * **Entropy non-concentration** (`nonconcentration_ball_diff`): uniform lower mass bounds on balls
   minus sets of small Lebesgue measure, using the elementary inequality
   `x log x + x ‖v‖² ≥ x - exp(-‖v‖²)`.
-* **Desvillettes–Villani (2000, Part I, Proposition 4)** (`dv_matrix_coercivity_anisotropic`,
-  `dv_matrix_coercivity_isotropic`, and their `lintegral` versions): for any `γ ∈ [-3, 1]` and
-  any nonnegative density `f` with `M₀ ≤ mass f`, `energy f ≤ E₀`, `entropy f ≤ H₀`,
+* **Matrix coercivity** (`dv_matrix_coercivity_anisotropic`, `dv_matrix_coercivity_isotropic`,
+  and their `lintegral` versions; extending Desvillettes–Villani 2000, Part I, Proposition 4,
+  stated for hard potentials, to all `γ : ℝ` including soft and Coulomb potentials; cf.
+  Desvillettes, arXiv:1408.6025, eq. (19)): for any `γ : ℝ` and any nonnegative density `f` with
+  `M₀ ≤ mass f`, `energy f ≤ E₀`, `entropy f ≤ H₀`,
   `ξᵀ (a^γ * f)(v) ξ ≥ C (1 + ‖v‖)^γ (‖ξ_∥‖² + (1 + ‖v‖)² ‖ξ_⊥‖²) ≥ C (1 + ‖v‖)^γ ‖ξ‖²`,
   with an explicit `C = dvCoercivityConst M₀ E₀ H₀ γ > 0` (the `ℝ≥0∞` forms require only these
   macroscopic bounds; the Bochner forms additionally require integrability of the convolution).
@@ -366,14 +368,14 @@ theorem hasFDerivAt_radialCutoff {R : ℝ} (hR : 0 < R) (w : V3) :
       intro h; subst h; simp at hw; linarith
     have hwn : 0 < ‖w‖ := norm_pos_iff.2 hw0
     have h1 : HasFDerivAt (fun z : V3 => ‖z‖) (‖w‖⁻¹ • innerSL ℝ w) w := by
-      have hsq := hasFDerivAt_norm_sq w
+      have hsq := (hasStrictFDerivAt_norm_sq w).hasFDerivAt
       have hs := (Real.hasDerivAt_sqrt (by positivity : ‖w‖ ^ 2 ≠ 0)).comp_hasFDerivAt w hsq
       have hfun : ((fun x : ℝ => Real.sqrt x) ∘ fun z : V3 => ‖z‖ ^ 2) = fun z : V3 => ‖z‖ := by
         ext z; exact Real.sqrt_sq (norm_nonneg z)
       rw [hfun, Real.sqrt_sq hwn.le] at hs
       refine hs.congr_fderiv ?_
       ext x
-      simp only [smul_apply, innerSL_apply_apply, smul_eq_mul]
+      simp only [smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat]
       field_simp
     have h2 : HasFDerivAt (fun z : V3 => ‖z‖ / R) ((R * ‖w‖)⁻¹ • innerSL ℝ w) w := by
       have hm := h1.mul_const R⁻¹
