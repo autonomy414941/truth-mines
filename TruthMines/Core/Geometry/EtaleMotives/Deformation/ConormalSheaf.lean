@@ -2,10 +2,10 @@
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Quotient
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import TruthMines.Core.Geometry.Hodge.HKR.GeometricAtiyahJetExact
-public import TruthMines.Core.Geometry.Hodge.HKR.GeometricAtiyahConormalKernel
+public import TruthMines.Core.AlgebraicGeometry.AffineQuasicoherentComparison
+public import TruthMines.Core.AlgebraicGeometry.SchemeModuleKernelSections
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.PulledNormalBundle
 
 /-! # The intrinsic conormal sheaf of a closed immersion
@@ -17,28 +17,28 @@ or regularity is needed for this affine comparison. -/
 
 open CategoryTheory AlgebraicGeometry Limits Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
-open TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah
+open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 universe u
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
-abbrev ambientIdealModule : X.Modules := kernel (ambientToStructure I.subschemeι)
+abbrev ambientIdealModule : X.Modules := kernel (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)
 abbrev conormalModule : I.subscheme.Modules := (Scheme.Modules.pullback I.subschemeι).obj (ambientIdealModule I)
 
 /-- Sections of the ambient ideal module on affine opens recover the *same* ideal
 used to construct both original and normal cone charts. -/
 def idealModuleOnAffine (U : X.affineOpens) :
     (sectionEval X U.val).obj (ambientIdealModule I) ≅ ModuleCat.of Γ(X,U.val) (I.ideal U) :=
-  moduleKernelSections (ambientToStructure I.subschemeι) U.val ≪≫
-  (LinearEquiv.ofEq _ _ (show ((sectionEval X U.val).map (ambientToStructure I.subschemeι)).hom.ker =
+  moduleKernelSections (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom) U.val ≪≫
+  (LinearEquiv.ofEq _ _ (show ((sectionEval X U.val).map (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)).hom.ker =
     (I.ideal U : Submodule Γ(X,U.val) Γ(X,U.val)) from by
     change (RingHom.ker (I.subschemeι.app U.val).hom : Ideal Γ(X,U.val)) = I.ideal U
     exact I.ker_subschemeι_app U)).toModuleIso
 
 @[reassoc] theorem idealModuleOnAffine_ι (U : X.affineOpens) :
     (idealModuleOnAffine I U).hom ≫ ModuleCat.ofHom (I.ideal U).subtype =
-      (sectionEval X U.val).map (kernel.ι (ambientToStructure I.subschemeι)) := by
+      (sectionEval X U.val).map (kernel.ι (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)) := by
   exact moduleKernelSections_ι _ _
 
 
@@ -74,7 +74,7 @@ by
 theorem idealModuleOverRing_val (U : (Spec R).affineOpens)
     (m : (modulesSpecToSheaf.obj (ambientIdealModule J)).obj.obj (op U.val)) :
     ((idealModuleOverRing J U).hom m).val =
-      ((sectionEval (Spec R) U.val).map (kernel.ι (ambientToStructure J.subschemeι))) m :=
+      ((sectionEval (Spec R) U.val).map (kernel.ι (SheafOfModules.unitToPushforwardObjUnit J.subschemeι.toRingCatSheafHom))) m :=
 by
   change ((idealModuleOnAffine J U).hom m).val = _
   exact congr($(idealModuleOnAffine_ι J U).hom m)
@@ -108,7 +108,7 @@ theorem idealModuleOnAffine_restriction (U : (Spec R).affineOpens) :
   apply Subtype.ext
   change ((idealModuleOverRing J U).hom _).val = _
   rw [idealModuleOverRing_val]
-  let i := kernel.ι (ambientToStructure J.subschemeι)
+  let i := kernel.ι (SheafOfModules.unitToPushforwardObjUnit J.subschemeι.toRingCatSheafHom)
   change i.val.app (op U.val)
     ((ambientIdealModule J).val.map U.val.leTop.op ((globalIdealSections J).hom a)) = _
   rw [PresheafOfModules.naturality_apply]
@@ -142,25 +142,6 @@ instance idealModule_quasicoherent : (ambientIdealModule J).IsQuasicoherent :=
 def idealModuleTilde :
     tilde (ModuleCat.of R (affineIdeal J)) ≅ ambientIdealModule J :=
   (tilde.functor R).mapIso (globalIdealSections J) ≪≫ asIso (ambientIdealModule J).fromTildeΓ
-section Scalars
-variable {R S : CommRingCat.{u}} (φ : R ⟶ S)
-
-/-- Ordinary affine global sections commute with the direct image at a map of rings. -/
-def affinePushΓ : Scheme.Modules.pushforward (Spec.map φ) ⋙ moduleSpecΓFunctor ≅
-    moduleSpecΓFunctor ⋙ ModuleCat.restrictScalars φ.hom :=
-  (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (pushforwardCompModulesSpecToSheafIso φ)
-      (TopCat.Sheaf.forget _ _ ⋙ (evaluation _ _).obj (op ⊤)) ≪≫
-    NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ by simp; rfl)
-
-/-- Pullback of the associated quasicoherent sheaf is the sheaf associated to
-the honest scalar extension, for all modules and all ring maps. -/
-def tildePullbackBaseChange : tilde.functor R ⋙ Scheme.Modules.pullback (Spec.map φ) ≅
-    ModuleCat.extendScalars φ.hom ⋙ tilde.functor S :=
-  Adjunction.leftAdjointUniq
-    (((tilde.adjunction (R := R)).comp (Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ))).ofNatIsoRight (affinePushΓ φ))
-    ((ModuleCat.extendRestrictScalarsAdj φ.hom).comp (tilde.adjunction (R := S)))
-end Scalars
 open scoped TensorProduct
 
 /-- The structural quotient kills I exactly; scalar extension of the literal
@@ -186,7 +167,7 @@ def affineConormalSheafIso (J : (Spec R).IdealSheafData) :
     tilde (ModuleCat.of (R ⧸ affineIdeal J) (affineIdeal J).Cotangent) :=
   let φ : R ⟶ CommRingCat.of (R ⧸ affineIdeal J) := CommRingCat.ofHom (Ideal.Quotient.mk (affineIdeal J))
   (Scheme.Modules.pullback (Spec.map φ)).mapIso (idealModuleTilde J).symm ≪≫
-  (tildePullbackBaseChange φ).app (ModuleCat.of R (affineIdeal J)) ≪≫
+  (TruthMines.Core.AlgebraicGeometry.AffineModuleDescent.tildePullbackIso φ).app (ModuleCat.of R (affineIdeal J)) ≪≫
   (tilde.functor _).mapIso (affineConormalTensor (affineIdeal J)).toModuleIso
 
 abbrev affineCenterProjection (J : (Spec R).IdealSheafData) :=

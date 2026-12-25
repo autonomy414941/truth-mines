@@ -13,7 +13,7 @@ regular immersion this gives a morphism to its genuine normal vector bundle. -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
-open TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah VectorTotalSpace.Universal
+open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections VectorTotalSpace.Universal
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -60,10 +60,10 @@ theorem idealVal_restrict {U V : X.affineOpens} (h : V ≤ U) (z : Γ(ambientIde
   have v := congrArg (fun l ↦ l ((ambientIdealModule I).presheaf.map (homOfLE (show V.val ≤ U.val from h)).op z))
     (idealModuleOnAffine_ι I V)
   have u := congrArg (fun l ↦ l z) (idealModuleOnAffine_ι I U)
-  change (idealVal I V _).val = (kernel.ι (ambientToStructure I.subschemeι)).val.app (op V.val) _ at v
-  change (idealVal I U z).val = (kernel.ι (ambientToStructure I.subschemeι)).val.app (op U.val) z at u
+  change (idealVal I V _).val = (kernel.ι (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)).val.app (op V.val) _ at v
+  change (idealVal I U z).val = (kernel.ι (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)).val.app (op U.val) z at u
   rw [v,u]
-  exact PresheafOfModules.naturality_apply (kernel.ι (ambientToStructure I.subschemeι)).val (homOfLE (show V.val ≤ U.val from h)).op z
+  exact PresheafOfModules.naturality_apply (kernel.ι (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)).val (homOfLE (show V.val ≤ U.val from h)).op z
 
 def initialComponent (U : X.affineOpens) :
     Γ(ambientIdealModule I,U.val) ⟶ AddCommGrpCat.of Γ(globalNormalCone I,coneVertical I U) :=

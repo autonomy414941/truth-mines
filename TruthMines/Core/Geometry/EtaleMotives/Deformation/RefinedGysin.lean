@@ -9,7 +9,8 @@ public import TruthMines.Core.Geometry.EtaleMotives.ProperChowPush
 Fulton, *Intersection Theory*, second edition, §6.2: specialize to the normal
 cone of the actual inverse image; push into the pullback of the parent's
 normal bundle; undo the flat pullback along that vector bundle. All Chow
-groups have integral coefficients. Nothing asserts that a nonflat base
+groups have integral coefficients. Only the test scheme carries a field structure;
+none is required of the original ambient scheme. Nothing asserts that a nonflat base
 change preserves regularity. -/
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
@@ -20,8 +21,8 @@ set_option backward.isDefEq.respectTransparency.types false
 universe u
 variable {k : Type u} [Field k] {X Y : Scheme.{u}}
   (f : Y ⟶ X) (I : X.IdealSheafData) (c : ℕ) (h : LocallyRegularSequence I c)
-  (s : X ⟶ Spec (.of k))
-local notation "sY" => f ≫ s
+  (s : Y ⟶ Spec (.of k))
+local notation "sY" => s
 local notation "J" => I.comap f
 local notation "sZ" => Scheme.IdealSheafData.subschemeι (I.comap f) ≫ (sY)
 local notation "ιC" => globalConeInclusion (J)
@@ -30,11 +31,11 @@ local notation "E" => pulledConormal f I
 local notation "H" => pulledFrames f I c h
 local notation "π" => pulledNormalProjection f I c h
 local notation "sV" => (π) ≫ (sZ)
-local notation "eC" => refinedConeEmbedding f I c h s
+local notation "eC" => refinedConeEmbedding f I c h
 theorem refinedConeEmbedding_over_field : (eC) ≫ (sV) = (sC) := by
   rw [refinedConeEmbedding_over_assoc,← Category.assoc,normalConeToCenter_ambient,Category.assoc]
 
-variable [AlgebraicGeometry.IsNoetherian Y] [LocallyOfFiniteType (f ≫ s)] [QuasiCompact (f ≫ s)] [IsSeparated (f ≫ s)]
+variable [AlgebraicGeometry.IsNoetherian Y] [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 local instance centerNoetherian {T : Scheme.{u}} [AlgebraicGeometry.IsNoetherian T] (K : T.IdealSheafData) :
     AlgebraicGeometry.IsNoetherian K.subscheme := noetherian_of_immersion K.subschemeι
 local instance bundleNoetherian {T : Scheme.{u}} [AlgebraicGeometry.IsNoetherian T]
@@ -116,7 +117,7 @@ private theorem pull_after_iso_push {A B : Scheme.{u}} [AlgebraicGeometry.IsNoet
 /-- With a flat test morphism the geometric cone *is* the base-changed
 bundle. Pullback of the refined class to this cone is precisely the original
 specialization there; no information is lost by the intervening embedding. -/
-theorem pull_refinedGysin_to_cone [IsIso (refinedConeEmbedding f I c h s)] (p : ℤ) (a : ChowGroup (.ofField (sY)) (p+c)) :
+theorem pull_refinedGysin_to_cone [IsIso (refinedConeEmbedding f I c h)] (p : ℤ) (a : ChowGroup (.ofField (sY)) (p+c)) :
     fieldFlatChowPull (eC) (sV) (sC) (refinedConeEmbedding_over_field f I c h s)
       (pureDimension_openOverField (eC) (sV)) (p+c) (p+c) (by simp)
       (chowFlatPull (π) (sZ) (VectorTotalSpace.pureFibers (E) c (H)) p (refinedGysin f I c h s p a)) =
@@ -157,7 +158,7 @@ private theorem iso_push_of_pulled_class {A B : Scheme.{u}} [AlgebraicGeometry.I
 normal bundle (in particular for a flat test). Both sides retain scheme-
 theoretic fibre multiplicities. Only purity in the degrees of the two
 displayed fundamental classes is required; the centre need not be reduced. -/
-theorem refinedGysin_fundamental [IsIntegral Y] [IsIso (refinedConeEmbedding f I c h s)]
+theorem refinedGysin_fundamental [IsIntegral Y] [IsIso (refinedConeEmbedding f I c h)]
     (p : ℤ) (hy : fundamentalCycle Y ∈ degreeCycles (.ofField (sY)) (p+c))
     (hw : fundamentalCycle (J).subscheme ∈ degreeCycles (.ofField (sZ)) p) :
     refinedGysin f I c h s p (QuotientAddGroup.mk (⟨fundamentalCycle Y,hy⟩ : degreeCycles (.ofField (sY)) (p+c))) =
@@ -210,7 +211,7 @@ theorem fiberPullCycle_reflects_degree {A B : Scheme.{u}} [AlgebraicGeometry.IsN
 
 /-- In the flat (or more generally cone-transverse) integral case the expected
 degree on the *entire* centre is a consequence, not an auxiliary purity input. -/
-theorem refinedGysin_fundamental_of_integral [IsIntegral Y] [IsIso (refinedConeEmbedding f I c h s)]
+theorem refinedGysin_fundamental_of_integral [IsIntegral Y] [IsIso (refinedConeEmbedding f I c h)]
     (p : ℤ) (hy : fundamentalCycle Y ∈ degreeCycles (.ofField (sY)) (p+c)) :
     ∃ hw : fundamentalCycle (J).subscheme ∈ degreeCycles (.ofField (sZ)) p,
       refinedGysin f I c h s p (QuotientAddGroup.mk (⟨fundamentalCycle Y,hy⟩ : degreeCycles (.ofField (sY)) (p+c))) =

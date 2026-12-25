@@ -37,20 +37,19 @@ def pulledConeIsoBundle : ChangeAmbient.coneCenterTarget f I ≅ pulledNormalBun
   rw [Category.assoc,Iso.symm_hom,(VectorTotalSpace.ChangeBase.isPullback (f:=uZ) (he I c h)).flip.isoPullback_inv_fst]
   exact (pullback.lift_fst ..).trans (Category.comp_id _)
 
-variable {k : Type u} [CommRing k] (s : X ⟶ Spec (.of k))
 
 /-- The scheme-theoretic cone embedding defining refined Gysin. -/
 def refinedConeEmbedding : globalNormalCone (I.comap f) ⟶ pulledNormalBundle f I c h :=
-  ChangeAmbient.coneCenterComparison f I s ≫ (pulledConeIsoBundle f I c h).hom
+  ChangeAmbient.coneCenterComparison f I ≫ (pulledConeIsoBundle f I c h).hom
 
-instance : IsClosedImmersion (refinedConeEmbedding f I c h s) := by
+instance : IsClosedImmersion (refinedConeEmbedding f I c h) := by
   unfold refinedConeEmbedding; infer_instance
 
-instance [Flat f] : IsIso (refinedConeEmbedding f I c h s) := by
+instance [Flat f] : IsIso (refinedConeEmbedding f I c h) := by
   unfold refinedConeEmbedding; infer_instance
 
 @[reassoc (attr := simp)] theorem refinedConeEmbedding_over :
-    refinedConeEmbedding f I c h s ≫ pulledNormalProjection f I c h =
+    refinedConeEmbedding f I c h ≫ pulledNormalProjection f I c h =
       normalConeToCenter (I.comap f) := by
   unfold refinedConeEmbedding
   rw [Category.assoc,pulledConeIsoBundle_over,ChangeAmbient.coneCenterComparison_center]

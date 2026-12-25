@@ -2,6 +2,9 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConormalSheaf
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.AffineIdealPullback
+public import TruthMines.Core.Geometry.Hodge.HKR.DenseModuleSite
+public import Mathlib.AlgebraicGeometry.Sites.SmallAffineZariski
 
 /-! # Restricting the intrinsic conormal sheaf
 The comparison comes from the ideal inclusion inside the structure sheaf on
@@ -10,7 +13,7 @@ the actual pullback of the closed subscheme along any open immersion. -/
 open CategoryTheory AlgebraicGeometry Limits Opposite
 namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 open TruthMines.Core.Geometry.Hodge.Hochschild
-open Atiyah
+open TruthMines.Core.AlgebraicGeometry.SchemeModuleSections
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -18,7 +21,7 @@ universe u
 variable {X Y : Scheme.{u}} (I : X.IdealSheafData) (j : Y ⟶ X) [IsOpenImmersion j]
 
 def restrictedIdealι : (ambientIdealModule I).restrict j ⟶ SheafOfModules.unit Y.ringCatSheaf :=
-  (Scheme.Modules.restrictFunctor j).map (kernel.ι (ambientToStructure I.subschemeι)) ≫
+  (Scheme.Modules.restrictFunctor j).map (kernel.ι (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom)) ≫
   (Scheme.Modules.restrictUnitIso j).hom
 
 private abbrev imageAffine (U : Y.affineOpens) : X.affineOpens :=
@@ -29,7 +32,7 @@ private theorem restrictedIdealι_value (U : Y.affineOpens) (x : Γ((ambientIdea
       (j.appIso U.val).hom (((idealModuleOnAffine I (imageAffine j U)).hom
         (((ambientIdealModule I).restrictAppIso j U.val).hom x)).val) := by
   change (j.appIso U.val).hom (((sectionEval X (j ''ᵁ U.val)).map
-      (kernel.ι (ambientToStructure I.subschemeι))) _) = _
+      (kernel.ι (SheafOfModules.unitToPushforwardObjUnit I.subschemeι.toRingCatSheafHom))) _) = _
   congr 1
   exact (congr($(idealModuleOnAffine_ι I (imageAffine j U)).hom
     (((ambientIdealModule I).restrictAppIso j U.val).hom x))).symm
@@ -42,7 +45,7 @@ theorem restrictedIdealι_mem (U : Y.affineOpens) (x : Γ((ambientIdealModule I)
   exact ((idealModuleOnAffine I (imageAffine j U)).hom _).property
 
 theorem restrictedIdealι_condition :
-    restrictedIdealι I j ≫ ambientToStructure (I.comap j).subschemeι = 0 := by
+    restrictedIdealι I j ≫ SheafOfModules.unitToPushforwardObjUnit (I.comap j).subschemeι.toRingCatSheafHom = 0 := by
   apply (ZariskiHKR.DenseModuleSite.restrictionFullyFaithful
     (J := Scheme.AffineZariskiSite.grothendieckTopology Y)
     (Scheme.AffineZariskiSite.toOpensFunctor Y) Y.ringCatSheaf).map_injective
@@ -63,11 +66,11 @@ theorem restrictedIdealMap_value (U : Y.affineOpens) (x : Γ((ambientIdealModule
   let y := ((sectionEval Y U.val).map (restrictedIdealMap I j)) x
   change (e.hom y).val = _
   calc (e.hom y).val = ((sectionEval Y U.val).map
-          (kernel.ι (ambientToStructure (I.comap j).subschemeι))) y :=
+          (kernel.ι (SheafOfModules.unitToPushforwardObjUnit (I.comap j).subschemeι.toRingCatSheafHom))) y :=
          congr($(idealModuleOnAffine_ι (I.comap j) U).hom y)
        _ = _ := by
          have h := congrArg (fun k ↦ (sectionEval Y U.val).map k)
-           (kernel.lift_ι (ambientToStructure (I.comap j).subschemeι) (restrictedIdealι I j)
+           (kernel.lift_ι (SheafOfModules.unitToPushforwardObjUnit (I.comap j).subschemeι.toRingCatSheafHom) (restrictedIdealι I j)
              (restrictedIdealι_condition I j))
          rw [Functor.map_comp] at h
          exact congrArg (fun l ↦ l.hom x) h
@@ -121,17 +124,10 @@ def openPulledIdealIso : (Scheme.Modules.pullback j).obj (ambientIdealModule I) 
     ambientIdealModule (I.comap j) :=
   ((Scheme.Modules.restrictFunctorIsoPullback j).app _).symm ≪≫ asIso (restrictedIdealMap I j)
 
-abbrev centerOpenMap : (I.comap j).subscheme ⟶ I.subscheme :=
-  (I.comapIso j).hom ≫ pullback.snd _ _
-
-omit [IsOpenImmersion j] in
-theorem centerOpen_comm : centerOpenMap I j ≫ I.subschemeι = (I.comap j).subschemeι ≫ j := by
-  simp [centerOpenMap]
-
-def conormalOpenIso : (Scheme.Modules.pullback (centerOpenMap I j)).obj (conormalModule I) ≅
+def conormalOpenIso : (Scheme.Modules.pullback (ChangeAmbient.centerMap j I)).obj (conormalModule I) ≅
     conormalModule (I.comap j) :=
-  (Scheme.Modules.pullbackComp (centerOpenMap I j) I.subschemeι).app _ ≪≫
-    (Scheme.Modules.pullbackCongr (centerOpen_comm I j)).app _ ≪≫
+  (Scheme.Modules.pullbackComp (ChangeAmbient.centerMap j I) I.subschemeι).app _ ≪≫
+    (Scheme.Modules.pullbackCongr (ChangeAmbient.centerCartesian j I).w.symm).app _ ≪≫
     ((Scheme.Modules.pullbackComp (I.comap j).subschemeι j).app _).symm ≪≫
     (Scheme.Modules.pullback (I.comap j).subschemeι).mapIso (openPulledIdealIso I j)
 

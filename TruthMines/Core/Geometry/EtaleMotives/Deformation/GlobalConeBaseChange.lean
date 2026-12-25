@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalDeformationBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.GlobalNormalCone
 /-! # The intrinsic normal cone under arbitrary base change
-Over a common affine base, the cone of the inverse-image centre embeds as
+For arbitrary schemes and an arbitrary morphism, the cone of the inverse-image centre embeds as
 a closed subscheme of the pullback of the old cone over the old centre;
 the embedding is an isomorphism for flat base change. Both projections
 are identified, and no regularity or reducedness is assumed. -/
@@ -54,28 +54,41 @@ theorem changeChart_time (A : Pair f) :
     IsPullback.isoPullback_hom_fst _
   simp only [reassoc_of% he,morphism_on_chart_assoc,chart_globalTime,changeChart_time]
 
+/-- The actual map on normal cones, independent of any affine base for X. -/
 def coneMap : globalNormalCone (I.comap f) ⟶ globalNormalCone I :=
-  (normalConeOriginCartesian I s).lift (globalConeInclusion (I.comap f) ≫ morphism f I)
+  (normalConeOriginCartesian I X.toSpecΓ).lift
+    (globalConeInclusion (I.comap f) ≫ morphism f I)
+    (normalConeToOrigin (I.comap f) (f ≫ X.toSpecΓ)) (by
+      rw [Category.assoc,morphism_time]
+      exact (normalConeOriginCartesian (I.comap f) (f ≫ X.toSpecΓ)).w)
+
+@[reassoc (attr := simp)] theorem coneMap_inclusion :
+    coneMap f I ≫ globalConeInclusion I = globalConeInclusion (I.comap f) ≫ morphism f I :=
+  (normalConeOriginCartesian I X.toSpecΓ).lift_fst ..
+
+@[reassoc (attr := simp)] theorem coneMap_origin :
+    coneMap f I ≫ normalConeToOrigin I s = normalConeToOrigin (I.comap f) (f ≫ s) := by
+  let b := (normalConeOriginCartesian I s).lift
+    (globalConeInclusion (I.comap f) ≫ morphism f I)
     (normalConeToOrigin (I.comap f) (f ≫ s)) (by
       rw [Category.assoc,morphism_time]
       exact (normalConeOriginCartesian (I.comap f) (f ≫ s)).w)
-
-@[reassoc (attr := simp)] theorem coneMap_inclusion :
-    coneMap f I s ≫ globalConeInclusion I = globalConeInclusion (I.comap f) ≫ morphism f I :=
-  (normalConeOriginCartesian I s).lift_fst ..
-@[reassoc (attr := simp)] theorem coneMap_origin :
-    coneMap f I s ≫ normalConeToOrigin I s = normalConeToOrigin (I.comap f) (f ≫ s) :=
-  (normalConeOriginCartesian I s).lift_snd ..
+  have e : coneMap f I = b := by
+    apply (cancel_mono (globalConeInclusion I)).mp
+    rw [coneMap_inclusion]
+    exact ((normalConeOriginCartesian I s).lift_fst ..).symm
+  rw [e]
+  exact (normalConeOriginCartesian I s).lift_snd ..
 
 theorem coneMapCartesian :
-    IsPullback (coneMap f I s) (globalConeInclusion (I.comap f)) (globalConeInclusion I) (morphism f I) := by
-  apply IsPullback.of_right _ (coneMap_inclusion f I s) (normalConeOriginCartesian I s).flip
+    IsPullback (coneMap f I) (globalConeInclusion (I.comap f)) (globalConeInclusion I) (morphism f I) := by
+  apply IsPullback.of_right _ (coneMap_inclusion f I) (normalConeOriginCartesian I X.toSpecΓ).flip
   rw [coneMap_origin,morphism_time]
-  exact (normalConeOriginCartesian (I.comap f) (f ≫ s)).flip
+  exact (normalConeOriginCartesian (I.comap f) (f ≫ X.toSpecΓ)).flip
 
 def coneAmbientComparison : globalNormalCone (I.comap f) ⟶
     pullback f (globalConeInclusion I ≫ globalToOriginal I) :=
-  pullback.lift (globalConeInclusion (I.comap f) ≫ globalToOriginal (I.comap f)) (coneMap f I s) (by
+  pullback.lift (globalConeInclusion (I.comap f) ≫ globalToOriginal (I.comap f)) (coneMap f I) (by
     rw [Category.assoc,coneMap_inclusion_assoc,morphism_over])
 
 abbrev coneAmbientTarget := pullback f (globalConeInclusion I ≫ globalToOriginal I)
@@ -91,31 +104,20 @@ theorem oldConeToTargetCartesian :
   exact (IsPullback.of_hasPullback f _).flip
 
 theorem coneComparisonCartesian :
-    IsPullback (globalConeInclusion (I.comap f)) (coneAmbientComparison f I s)
+    IsPullback (globalConeInclusion (I.comap f)) (coneAmbientComparison f I)
       (comparison f I) (oldConeToTarget f I) := by
   apply IsPullback.of_bot _ _ (oldConeToTargetCartesian f I).flip
-  · rw [show coneAmbientComparison f I s ≫ pullback.snd _ _ = _ from pullback.lift_snd ..,comparison_snd]
-    exact (coneMapCartesian f I s).flip
+  · rw [show coneAmbientComparison f I ≫ pullback.snd _ _ = _ from pullback.lift_snd ..,comparison_snd]
+    exact (coneMapCartesian f I).flip
   · apply pullback.hom_ext
     · simp [oldConeToTarget,coneAmbientComparison,Category.assoc]
     · simp [oldConeToTarget,coneAmbientComparison,Category.assoc]
 
-instance : IsClosedImmersion (coneAmbientComparison f I s) :=
-  MorphismProperty.of_isPullback (coneComparisonCartesian f I s) (inferInstance : IsClosedImmersion (comparison f I))
+instance : IsClosedImmersion (coneAmbientComparison f I) :=
+  MorphismProperty.of_isPullback (coneComparisonCartesian f I) (inferInstance : IsClosedImmersion (comparison f I))
 
-instance [Flat f] : IsIso (coneAmbientComparison f I s) :=
-  (coneComparisonCartesian f I s).isIso_snd_of_isIso
-
-abbrev centerMap := (I.comapIso f).hom ≫ pullback.snd f I.subschemeι
-
-theorem centerCartesian :
-    IsPullback ((I.comap f).subschemeι) (centerMap f I) f I.subschemeι := by
-  apply IsPullback.of_iso_pullback _ (I.comapIso f)
-  · exact I.comapIso_hom_fst f
-  · rfl
-  · constructor
-    rw [← I.comapIso_hom_fst f,Category.assoc,pullback.condition]
-    rfl
+instance [Flat f] : IsIso (coneAmbientComparison f I) :=
+  (coneComparisonCartesian f I).isIso_snd_of_isIso
 
 abbrev coneCenterTarget := pullback (centerMap f I) (normalConeToCenter I)
 
@@ -131,18 +133,18 @@ def coneCenterTargetIso : coneCenterTarget f I ≅ coneAmbientTarget f I :=
   (coneCenterTargetCartesian f I).isoPullback
 
 def coneCenterComparison : globalNormalCone (I.comap f) ⟶ coneCenterTarget f I :=
-  coneAmbientComparison f I s ≫ (coneCenterTargetIso f I).inv
+  coneAmbientComparison f I ≫ (coneCenterTargetIso f I).inv
 
-instance : IsClosedImmersion (coneCenterComparison f I s) := by
+instance : IsClosedImmersion (coneCenterComparison f I) := by
   unfold coneCenterComparison
   infer_instance
 
-instance [Flat f] : IsIso (coneCenterComparison f I s) := by
+instance [Flat f] : IsIso (coneCenterComparison f I) := by
   unfold coneCenterComparison
   infer_instance
 
 @[reassoc (attr := simp)] theorem coneCenterComparison_center :
-    coneCenterComparison f I s ≫ pullback.fst (centerMap f I) (normalConeToCenter I) =
+    coneCenterComparison f I ≫ pullback.fst (centerMap f I) (normalConeToCenter I) =
       normalConeToCenter (I.comap f) := by
   apply (cancel_mono (I.comap f).subschemeι).mp
   rw [normalConeToCenter_ambient,Category.assoc]
@@ -151,10 +153,11 @@ instance [Flat f] : IsIso (coneCenterComparison f I s) := by
   exact pullback.lift_fst ..
 
 @[reassoc (attr := simp)] theorem coneCenterComparison_cone :
-    coneCenterComparison f I s ≫ pullback.snd (centerMap f I) (normalConeToCenter I) = coneMap f I s := by
+    coneCenterComparison f I ≫ pullback.snd (centerMap f I) (normalConeToCenter I) = coneMap f I := by
   unfold coneCenterComparison coneCenterTargetIso
   rw [Category.assoc,(coneCenterTargetCartesian f I).isoPullback_inv_snd]
   exact pullback.lift_snd ..
+
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.ChangeAmbient

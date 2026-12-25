@@ -50,13 +50,22 @@ def LocallyRegularSequence (I : X.IdealSheafData) (c : ℕ) : Prop :=
     I.subschemeι z ∈ Set.range j ∧ rs.length = c ∧
       RingTheory.Sequence.IsWeaklyRegular R rs ∧ affineIdeal (I.comap j) = Ideal.ofList rs
 
+/-- A single global regular sequence on a spectrum gives the intrinsic local
+regularity condition; no Noetherian ring or choice of further charts is required. -/
+theorem locallyRegularSequence_of_affine {R : CommRingCat.{u}} (J : (Spec R).IdealSheafData)
+    (rs : List R) (hr : RingTheory.Sequence.IsWeaklyRegular R rs)
+    (hI : affineIdeal J = Ideal.ofList rs) : LocallyRegularSequence J rs.length := by
+  intro z
+  refine ⟨R, 𝟙 (Spec R), inferInstance, rs, ⟨J.subschemeι z, rfl⟩, rfl, hr, ?_⟩
+  simpa only [Scheme.IdealSheafData.comap_id] using hI
+
 theorem frameOfAffineRegularSequence (I : X.IdealSheafData) {R : CommRingCat.{u}}
     (j : Spec R ⟶ X) [IsOpenImmersion j] (rs : List R) (h : RingTheory.Sequence.IsWeaklyRegular R rs)
     (eq : affineIdeal (I.comap j) = Ideal.ofList rs) :
     Nonempty (OpenVectorFrame (conormalModule I) ((I.subschemeι ⁻¹ᵁ j.opensRange)) rs.length) := by
   let J := I.comap j
   let q := (affineCenterIso J).hom
-  let r := centerOpenMap I j
+  let r := ChangeAmbient.centerMap j I
   let f := q ≫ r
   let fr : (Scheme.Modules.pullback f).obj (conormalModule I) ≅
       finiteFreeModule (Spec (CommRingCat.of (R ⧸ affineIdeal J))) rs.length :=

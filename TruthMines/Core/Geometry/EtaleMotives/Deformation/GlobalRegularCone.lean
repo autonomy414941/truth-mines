@@ -80,6 +80,12 @@ def regularConeIso :
   have := regularConeMap_isIso I c h
   exact asIso (regularConeMap I c h)
 
+@[simp] theorem regularConeIso_hom : (regularConeIso I c h).hom = regularConeMap I c h := rfl
+
+@[reassoc (attr := simp)] theorem regularConeIso_over :
+    (regularConeIso I c h).hom ≫ bundleProjection I c h = normalConeToCenter I :=
+  regularConeMap_over I c h
+
 end NormalDeformation
 end
 end TruthMines.Core.Geometry.EtaleMotives

@@ -49,5 +49,23 @@ theorem ideal_comap_affine_pair (I : X.IdealSheafData) (f : Y ⟶ X)
   have ee := congrArg (Ideal.map V.val.topIso.hom.hom) e
   simpa only [hg,Ideal.map_map,←CommRingCat.hom_comp,Category.assoc,Iso.inv_hom_id_assoc,Iso.inv_hom_id,
     Category.comp_id, Category.id_comp,CommRingCat.hom_id,Ideal.map_id] using ee
+namespace ChangeAmbient
+open CategoryTheory.Limits
+variable (f : Y ⟶ X) (I : X.IdealSheafData)
+
+/-- The single projection of centres, for arbitrary morphisms, including open immersions. -/
+abbrev centerMap := (I.comapIso f).hom ≫ pullback.snd f I.subschemeι
+
+theorem centerCartesian :
+    IsPullback ((I.comap f).subschemeι) (centerMap f I) f I.subschemeι := by
+  apply IsPullback.of_iso_pullback _ (I.comapIso f)
+  · exact I.comapIso_hom_fst f
+  · rfl
+  · constructor
+    rw [← I.comapIso_hom_fst f,Category.assoc,pullback.condition]
+    rfl
+
+end ChangeAmbient
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
