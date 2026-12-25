@@ -152,6 +152,45 @@ theorem one_mem_powerChart_target (d : ℕ) (hd : d ≠ 0) :
   let : CompleteSpace A := FiniteDimensional.complete k A
   simpa only [powerChart,one_pow] using (powerScale_derivative k A d hd).image_mem_toOpenPartialHomeomorph_target
 
+include k in
+/-- The degree power map on actual units has a continuous local right
+inverse on an open neighborhood of one. -/
+theorem exists_local_unit_root (d : ℕ) (hd : d ≠ 0) :
+    ∃ U : Set Aˣ, IsOpen U ∧ 1 ∈ U ∧ ∃ r : U → Aˣ,
+      Continuous r ∧ ∀ a : U, r a ^ d = a.val := by
+  let : CompleteSpace A := FiniteDimensional.complete k A
+  let e := powerChart k A d hd
+  let S := e.source ∩ {a : A | IsUnit a}
+  let W := e '' S
+  let U : Set Aˣ := Units.val ⁻¹' W
+  have hS : IsOpen S := e.open_source.inter Units.isOpen
+  have hW : IsOpen W := e.isOpen_image_of_subset_source hS inter_subset_left
+  have hU : IsOpen U := hW.preimage Units.continuous_val
+  have h1 : (1 : Aˣ) ∈ U := by
+    refine ⟨1,⟨one_mem_powerChart_source k A d hd,isUnit_one⟩,?_⟩
+    simp [e]
+  have ht (a : U) : a.val.val ∈ e.target := by
+    obtain ⟨x,hx,he⟩ := a.prop
+    rw [← he]
+    exact e.map_source hx.1
+  have hu (a : U) : IsUnit (e.symm a.val.val) := by
+    obtain ⟨x,hx,he⟩ := a.prop
+    rw [← he,e.left_inv hx.1]
+    exact hx.2
+  let r : U → Aˣ := fun a => (hu a).unit
+  have hr (a : U) : (r a).val = e.symm a.val.val := (hu a).unit_spec
+  refine ⟨U,hU,h1,r,?_,?_⟩
+  · apply Units.isOpenEmbedding_val.isEmbedding.continuous_iff.mpr
+    let z : U → e.target := fun a => ⟨a.val.val,ht a⟩
+    have hz : Continuous z := (Units.continuous_val.comp continuous_subtype_val).subtype_mk _
+    have hcont := (continuousOn_iff_continuous_domRestrict.mp e.continuousOn_symm).comp hz
+    exact hcont.congr (fun a => (hr a).symm)
+  · intro a
+    apply Units.ext
+    change (r a).val^d = a.val.val
+    rw [hr,← powerChart_apply k A d hd]
+    exact e.right_inv (ht a)
+
 end Power
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration
