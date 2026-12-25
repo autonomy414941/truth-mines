@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.TraceContraction
 public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! # Algebra of genuine permutation trace contractions
 
@@ -85,20 +86,10 @@ theorem permTrace_swapProduct (M L : I→Matrix J J ℂ) (σ : Equiv.Perm I) :
   rw [hA,hB,mul_comm]
 
 
-/-- Relabel the complement of the last index by the preceding finite type. -/
-def eraseLastEquiv (n : ℕ) : Rem (Fin.last n)≃Fin n where
-  toFun x := ⟨x.val.val,by
-    have h := x.property
-    have h' : x.val.val≠n := fun he => h (Fin.ext he)
-    omega⟩
-  invFun t := ⟨t.castSucc,fun h => by
-    have hh := congrArg Fin.val h
-    exact (ne_of_lt t.isLt) hh⟩
-  left_inv x := by apply Subtype.ext; apply Fin.ext; rfl
-  right_inv t := by apply Fin.ext; rfl
-
-theorem eraseLastEquiv_symm_val (n : ℕ) (t : Fin n) :
-    ((eraseLastEquiv n).symm t).val=t.castSucc := rfl
+private theorem finSuccAboveLast_val (n : ℕ) (t : Fin n) :
+    (finSuccAboveEquiv (Fin.last n) t).val=t.castSucc := by
+  rw [finSuccAboveEquiv_apply]
+  exact congrFun Fin.succAbove_last t
 
 private theorem rotate_last_pred (n : ℕ) :
     (finRotate (n+2)).symm (Fin.last (n+1))=(Fin.last n).castSucc := by
@@ -108,13 +99,14 @@ private theorem rotate_last_pred (n : ℕ) :
   exact h.symm
 
 private theorem erase_rotate_last (n : ℕ) :
-    (eraseLastEquiv (n+1)).permCongr
+    ((finSuccAboveEquiv (Fin.last (n+1))).symm).permCongr
       (erasePerm (finRotate (n+2)) (Fin.last (n+1)))=finRotate (n+1) := by
   apply Equiv.ext
   intro t
   apply Fin.ext
+  rw [Equiv.permCongr_apply,finSuccAboveEquiv_symm_apply_last]
   change ((erasePerm (finRotate (n+2)) (Fin.last (n+1))
-    ((eraseLastEquiv (n+1)).symm t)).val.val)=(finRotate (n+1) t).val
+    ((finSuccAboveEquiv (Fin.last (n+1))) t)).val.val)=(finRotate (n+1) t).val
   by_cases h : t=Fin.last n
   · subst t
     have hn : finRotate (n+2) (Fin.last (n+1))≠Fin.last (n+1) := by
@@ -122,20 +114,20 @@ private theorem erase_rotate_last (n : ℕ) :
       intro hh
       have hval := congrArg Fin.val hh
       simp at hval
-    have he : ((eraseLastEquiv (n+1)).symm (Fin.last n))=
+    have he : ((finSuccAboveEquiv (Fin.last (n+1))) (Fin.last n))=
         predRem (finRotate (n+2)) (Fin.last (n+1)) hn := by
       apply Subtype.ext
-      rw [eraseLastEquiv_symm_val]
+      rw [finSuccAboveLast_val]
       exact (rotate_last_pred n).symm
     rw [he,erasePerm_pred]
     change (finRotate (n+2) (Fin.last (n+1))).val=(finRotate (n+1) (Fin.last n)).val
     rw [finRotate_last,finRotate_last]
     rfl
-  · have hp : ((eraseLastEquiv (n+1)).symm t).val≠
+  · have hp : ((finSuccAboveEquiv (Fin.last (n+1))) t).val≠
       (finRotate (n+2)).symm (Fin.last (n+1)) := by
-      rw [eraseLastEquiv_symm_val,rotate_last_pred]
+      rw [finSuccAboveLast_val,rotate_last_pred]
       exact fun he => h (Fin.castSucc_injective _ he)
-    rw [erasePerm_of_ne_pred _ _ _ hp,eraseLastEquiv_symm_val]
+    rw [erasePerm_of_ne_pred _ _ _ hp,finSuccAboveLast_val]
     have ht : t.val<n := by
       have ht' : t.val≠n := fun he => h (Fin.ext he)
       omega
@@ -146,30 +138,31 @@ private theorem erase_rotate_last (n : ℕ) :
 private theorem ofFn_splice_last_prod (n : ℕ) (M : Fin (n+2)→Matrix J J ℂ)
     (h : finRotate (n+2) (Fin.last (n+1))≠Fin.last (n+1)) :
     (List.ofFn (spliceMatrices M (finRotate (n+2)) (Fin.last (n+1)) h ∘
-      (eraseLastEquiv (n+1)).symm)).prod=(List.ofFn M).prod := by
+      (finSuccAboveEquiv (Fin.last (n+1))))).prod=(List.ofFn M).prod := by
   let f := spliceMatrices M (finRotate (n+2)) (Fin.last (n+1)) h ∘
-      (eraseLastEquiv (n+1)).symm
+      (finSuccAboveEquiv (Fin.last (n+1)))
   have hf (t : Fin (n+1)) : f t =
       if t=Fin.last n then M t.castSucc*M (Fin.last (n+1)) else M t.castSucc := by
-    have he : (eraseLastEquiv (n+1)).symm t =
+    have he : (finSuccAboveEquiv (Fin.last (n+1))) t =
         predRem (finRotate (n+2)) (Fin.last (n+1)) h ↔ t=Fin.last n := by
       constructor
       · intro ht
         apply Fin.castSucc_injective (n+1)
         have hh := congrArg Subtype.val ht
+        rw [finSuccAboveLast_val] at hh
         change t.castSucc=(finRotate (n+2)).symm (Fin.last (n+1)) at hh
         rw [rotate_last_pred] at hh
         exact hh
       · rintro rfl
         apply Subtype.ext
-        rw [eraseLastEquiv_symm_val]
+        rw [finSuccAboveLast_val]
         exact (rotate_last_pred n).symm
     unfold f
-    change spliceMatrices M (finRotate (n+2)) (Fin.last (n+1)) h ((eraseLastEquiv (n+1)).symm t)=_
+    change spliceMatrices M (finRotate (n+2)) (Fin.last (n+1)) h ((finSuccAboveEquiv (Fin.last (n+1))) t)=_
     unfold spliceMatrices
     by_cases ht : t=Fin.last n
-    · rw [if_pos ht,if_pos (he.mpr ht),eraseLastEquiv_symm_val]
-    · rw [if_neg ht,if_neg (fun hh => ht (he.mp hh)),eraseLastEquiv_symm_val]
+    · rw [if_pos ht,if_pos (he.mpr ht),finSuccAboveLast_val]
+    · rw [if_neg ht,if_neg (fun hh => ht (he.mp hh)),finSuccAboveLast_val]
   change (List.ofFn f).prod=_
   rw [List.ofFn_succ',List.ofFn_succ' M,List.concat_eq_append,List.prod_append,
     List.prod_cons,List.prod_nil,mul_one,List.ofFn_succ',List.concat_eq_append,List.prod_append,
@@ -197,7 +190,7 @@ theorem permTrace_finRotate (n : ℕ) (M : Fin (n+1)→Matrix J J ℂ) :
       have hval := congrArg Fin.val hh
       simp at hval
     rw [permTrace_nonfixed M (finRotate (n+2)) (Fin.last (n+1)) h,
-      permTrace_relabel _ _ (eraseLastEquiv (n+1)),erase_rotate_last,
-      ih,ofFn_splice_last_prod n M h]
+      permTrace_relabel _ _ ((finSuccAboveEquiv (Fin.last (n+1))).symm),erase_rotate_last,
+      ih,Equiv.symm_symm,ofFn_splice_last_prod n M h]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.TraceContraction

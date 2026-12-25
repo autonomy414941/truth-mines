@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten.WeingartenFunction
 public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Logic.Equiv.Prod
 
 /-! # Genuine permutation trace contractions and elementary cycle splicing. -/
 
@@ -56,26 +57,13 @@ theorem erasePerm_pred (σ : Equiv.Perm I) (a : I) (h : σ a≠a) :
   change Equiv.swap a (σ a) (σ (σ.symm a))=σ a
   rw [σ.apply_symm_apply,Equiv.swap_apply_left]
 
-def splitAssign (a : I) : (I→J) ≃ J×(Rem a→J) where
-  toFun x := (x a,fun j => x j)
-  invFun v t := if h : t=a then v.1 else v.2 ⟨t,h⟩
-  left_inv x := by
-    funext t
-    dsimp
-    split_ifs with h
-    · rw [h]
-    · rfl
-  right_inv v := by
-    apply Prod.ext
-    · simp
-    · funext t; simp [t.property]
+private theorem funSplitAt_at_index (a : I) (v : J×(Rem a→J)) :
+    (Equiv.funSplitAt a J).symm v a=v.1 := by
+  simp [Equiv.funSplitAt_symm_apply]
 
-theorem splitAssign_symm_self (a : I) (v : J×(Rem a→J)) : (splitAssign a).symm v a=v.1 := by
-  simp [splitAssign]
-
-theorem splitAssign_symm_other (a : I) (v : J×(Rem a→J)) (x : Rem a) :
-    (splitAssign a).symm v x=v.2 x := by
-  simp [splitAssign,x.property]
+private theorem funSplitAt_at_complement (a : I) (v : J×(Rem a→J)) (x : Rem a) :
+    (Equiv.funSplitAt a J).symm v x=v.2 x := by
+  simp [Equiv.funSplitAt_symm_apply,x.property]
 
 theorem prod_split {R : Type*} [CommMonoid R] (a : I) (f : I→R) :
     (∏ i, f i)=f a*∏ j : Rem a, f j := by
@@ -87,9 +75,9 @@ def permTrace (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) : ℂ :=
 
 theorem permTrace_split (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) (a : I) :
     permTrace M σ=∑ v : J×(Rem a→J),
-      ∏ t, M t ((splitAssign a).symm v t) ((splitAssign a).symm v (σ t)) := by
+      ∏ t, M t ((Equiv.funSplitAt a J).symm v t) ((Equiv.funSplitAt a J).symm v (σ t)) := by
   unfold permTrace
-  apply Fintype.sum_equiv (splitAssign a)
+  apply Fintype.sum_equiv (Equiv.funSplitAt a J)
   intro x
   rw [Equiv.symm_apply_apply]
 
@@ -103,13 +91,13 @@ theorem permTrace_fixed (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) (a : I)
     rw [he]
     exact t.property
   have hprod (v : J×(Rem a→J)) :
-      (∏ t, M t ((splitAssign a).symm v t) ((splitAssign a).symm v (σ t))) =
+      (∏ t, M t ((Equiv.funSplitAt a J).symm v t) ((Equiv.funSplitAt a J).symm v (σ t))) =
       M a v.1 v.1*(∏ t : Rem a, M t (v.2 t) (v.2 (erasePerm σ a t))) := by
-    rw [prod_split a,ha,splitAssign_symm_self]
+    rw [prod_split a,ha,funSplitAt_at_index]
     congr 1
     apply Finset.prod_congr rfl
     intro t _
-    rw [← hs t,splitAssign_symm_other,splitAssign_symm_other]
+    rw [← hs t,funSplitAt_at_complement,funSplitAt_at_complement]
   simp_rw [hprod,Fintype.sum_prod_type,← Finset.mul_sum]
   rw [← Finset.sum_mul]
   rfl
@@ -130,20 +118,20 @@ theorem permTrace_nonfixed (M : I→Matrix J J ℂ) (σ : Equiv.Perm I) (a : I)
     intro he
     exact t.property (Subtype.ext he)
   have hprod (v : J×(Rem a→J)) :
-      (∏ t, M t ((splitAssign a).symm v t) ((splitAssign a).symm v (σ t))) =
+      (∏ t, M t ((Equiv.funSplitAt a J).symm v t) ((Equiv.funSplitAt a J).symm v (σ t))) =
       (M p.val (v.2 p) v.1 * M a v.1 (v.2 q))*F v.2 := by
-    rw [prod_split a,splitAssign_symm_self]
-    have hq : (splitAssign a).symm v (σ a)=v.2 q := splitAssign_symm_other a v q
+    rw [prod_split a,funSplitAt_at_index]
+    have hq : (Equiv.funSplitAt a J).symm v (σ a)=v.2 q := funSplitAt_at_complement a v q
     rw [hq,prod_split p]
-    have hp1 : (splitAssign a).symm v p.val=v.2 p := splitAssign_symm_other a v p
+    have hp1 : (Equiv.funSplitAt a J).symm v p.val=v.2 p := funSplitAt_at_complement a v p
     have hp2 : σ p.val=a := σ.apply_symm_apply a
-    rw [hp1,hp2,splitAssign_symm_self]
-    have hrest : (∏ t : Rem p, M t.val.val ((splitAssign a).symm v t.val.val)
-      ((splitAssign a).symm v (σ t.val.val)))=F v.2 := by
+    rw [hp1,hp2,funSplitAt_at_index]
+    have hrest : (∏ t : Rem p, M t.val.val ((Equiv.funSplitAt a J).symm v t.val.val)
+      ((Equiv.funSplitAt a J).symm v (σ t.val.val)))=F v.2 := by
       unfold F
       apply Finset.prod_congr rfl
       intro t _
-      rw [← hs t,splitAssign_symm_other,splitAssign_symm_other]
+      rw [← hs t,funSplitAt_at_complement,funSplitAt_at_complement]
     rw [hrest]
     ring
   rw [permTrace_split M σ a]
