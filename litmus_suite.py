@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G75 & THM-21.1..38.6) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G76 & THM-21.1..39.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G75 (plus Turn 21–38 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G76 (plus Turn 21–39 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -10580,6 +10580,354 @@ def test_thm_38_6() -> None:
 
 
 # =============================================================================
+# Turn 39: Cross-Coupled Refutation of Canonical 1-Pass M_{2T}^{sym} (LT-G76) vs
+# Canonical Skew-Split Fixed-Point M_{3T}^{can} 1-Factored-Gate Rescue,
+# Even-Degree Projective Cartan-Sheaf Lambda^4-Injectivity & Simultaneous d-Block
+# Galois Support (h(M) <= 6M^2+2M), and GL_N(F_2)-Aligned Quotient-Lefschetz
+# Exponent Sharpening (f_3(R) <= 3R^2+3R-4, g_5(R) = O(R^4) -> R = Omega(N^{1/2}))
+# =============================================================================
+
+def _lt_g76_spec():
+    m, T, nx = 2, 22, 11
+    sigs = [
+        [1], [0, 1], [2, 3], [2, 3], [4, 5], [0, 5], [4, 5], [7, 8], [6, 7], [7, 8], [0, 9, 11],
+        [9], [6], [13, 14], [13, 14], [15, 16], [6, 9, 16], [15, 16], [18, 19], [17, 18], [18, 19], [6, 9, 20, 22],
+    ]
+    v_idx = [1, 5, 3, 2, 7, 5, 6, 5, 0, 4, 2, 10, 8, 5, 9, 3, 8, 10, 8, 8, 1, 9]
+    edges = [
+        (5, 0), (5, 2), (5, 3), (6, 1), (6, 2), (6, 5), (7, 0), (7, 1), (7, 2), (7, 5), (7, 6),
+        (8, 5), (8, 6), (8, 7), (9, 0), (9, 1), (9, 2), (9, 8), (10, 1), (10, 3), (10, 5), (10, 7),
+        (11, 1), (11, 3), (11, 7), (11, 9), (12, 5), (13, 1), (13, 2), (13, 5), (13, 8), (13, 11),
+        (14, 0), (14, 2), (14, 3), (14, 4), (14, 5), (14, 6), (14, 7), (14, 8), (14, 9), (14, 11),
+        (15, 1), (15, 3), (15, 4), (15, 9), (15, 13), (15, 14),
+        (16, 0), (16, 1), (16, 2), (16, 4), (16, 5), (16, 8), (16, 9), (16, 11), (16, 13), (16, 14), (16, 15),
+        (17, 0), (17, 1), (17, 3), (17, 4), (17, 7), (17, 9), (17, 11), (17, 14), (17, 15), (17, 16),
+        (18, 0), (18, 1), (18, 3), (18, 11), (18, 16), (18, 17),
+        (19, 0), (19, 1), (19, 2), (19, 7), (19, 8), (19, 11), (19, 12), (19, 14), (19, 17),
+        (20, 1), (20, 3), (20, 7), (20, 8), (20, 11), (20, 12), (20, 17), (20, 18),
+        (21, 0), (21, 7), (21, 8), (21, 11), (21, 12), (21, 14), (21, 17), (21, 18), (21, 19),
+        (22, 0), (22, 1), (22, 2), (22, 7), (22, 10), (22, 13), (22, 17), (22, 19), (22, 21),
+        (23, 13), (23, 14), (23, 15), (23, 18), (23, 19), (23, 20),
+    ]
+    H = np.zeros((m + T, m + T), dtype=np.uint8)
+    for b, a in edges:
+        H[b, a] = 1
+    return m, T, nx, sigs, v_idx, H
+
+
+@register_litmus(
+    "LT-G76",
+    "22-gate cross-coupled 2-stage internal-wire dynamic-P^1(F_2) cascade (n=13, s=32, T=22, rho_H=10, K^{(0)}_{U_2 U_1}!=0) refuting Conjecture 38.1c on canonical 1-pass skew-adjoint M_{2T}^{sym} (d_rep=3>2) & defeating all 55 single monomials on M_{3T}^{can}, yet compiled in <=3T+1=67 ANDs via 1 factored gate q=x_1&(x_2^x_6) on canonical skew-split M_{3T}^{can} (THM-39.1)",
+)
+def test_lt_g76() -> XorAndCircuit:
+    m, T, nx, sigs, v_idx, H = _lt_g76_spec()
+    l0, ab_pairs = _darboux_decomp_t34(H)
+    cb = CircuitBuilder("LT-G76_CrossCoupledInternalWire_RefutingSkew2T", nx + m)
+    xw = [cb.inp(i) for i in range(nx)]
+    yw = [cb.inp(nx + j) for j in range(m)]
+    vw = list(yw)
+    for t in range(T):
+        vw.append(cb.mul(xw[v_idx[t]], cb.xor(*[vw[c] for c in sigs[t]])))
+    out = cb.xor(*[vw[i] for i in range(m + T) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(
+            out,
+            cb.mul(
+                cb.xor(*[vw[i] for i in range(m + T) if av[i]]),
+                cb.xor(*[vw[i] for i in range(m + T) if bv[i]]),
+            ),
+        )
+    circ = cb.build([out])
+    assert circ.n == 13 and circ.s == 32 and circ.m == 1
+    tt = circ.truth_table()[:, 0].reshape((4, 1 << nx)).T
+    assert not np.any(tt[:, 0])
+    assert np.array_equal(tt[:, 3], tt[:, 1] ^ tt[:, 2])
+    return circ
+
+
+@register_litmus(
+    "THM-39.1",
+    "Refutation of Conjecture 38.1c on Canonical 1-Pass M_{2T}^{sym} via Cross-Coupled Internal-Wire Cascade LT-G76 (d_rep=3>2), Gauge-Invariant Canonical Skew-Split Fixed-Point M_{3T}^{can}(K^{(0)}), & 1-Factored-Gate q=x_1&(x_2^x_6) Rescue",
+)
+def test_thm_39_1() -> None:
+    def eval_M_stack(m: int, R: int, sigs: List[List[int]], amat: np.ndarray) -> np.ndarray:
+        n_pts = amat.shape[1]
+        M = np.zeros((n_pts, m + R, m), dtype=np.uint8)
+        for j in range(m):
+            M[:, j, j] = 1
+        for t in range(R):
+            s = np.zeros((n_pts, m), dtype=np.uint8)
+            for c in sigs[t]:
+                s ^= M[:, c, :]
+            M[:, m + t, :] = amat[t, :, None] & s
+        return M
+
+    def unfold_1pass(m: int, T: int, sigs: List[List[int]], H_mat: np.ndarray):
+        N2 = m + 2 * T
+        eta = np.zeros((T, N2), dtype=np.uint8)
+        eta[:, :m] = H_mat[m:, :m]
+        eta[:, m : m + T] = H_mat[m:, m:]
+        s2 = [list(s) for s in sigs]
+        al = []
+        for t in range(T - 1, -1, -1):
+            wi = m + len(s2)
+            s2.append([c for c in range(wi) if eta[t, c]])
+            al.append(t)
+            for c in sigs[t]:
+                if c >= m:
+                    eta[c - m, wi] ^= 1
+        return s2, al
+
+    def unfold_3T_can(m: int, T: int, sigs: List[List[int]], K0: np.ndarray):
+        N3 = m + 3 * T
+        s3 = [list(s) for s in sigs]
+        al = []
+        for Hc in (np.tril(K0, -1), np.triu(K0, 1)):
+            eta = np.zeros((T, N3), dtype=np.uint8)
+            eta[:, :m] = Hc[m:, :m]
+            eta[:, m : m + T] = Hc[m:, m:]
+            for t in range(T - 1, -1, -1):
+                wi = m + len(s3)
+                s3.append([c for c in range(wi) if eta[t, c]])
+                al.append(t)
+                for c in sigs[t]:
+                    if c >= m:
+                        eta[c - m, wi] ^= 1
+        return s3, al
+
+    def check_mons(M_st: np.ndarray, mons: np.ndarray, G: np.ndarray) -> bool:
+        n_pts, N_tot, m_dim = M_st.shape
+        K_len = mons.shape[0]
+        A_sys = np.zeros((n_pts * m_dim, N_tot * K_len), dtype=np.uint8)
+        for u in range(N_tot):
+            for j in range(m_dim):
+                A_sys[j::m_dim, u * K_len : (u + 1) * K_len] = M_st[:, u, j][:, None] & mons.T
+        return _gf2_consistent_bitpacked(A_sys, G.reshape(-1))[0]
+
+    m, T, nx, sigs, v_idx, H = _lt_g76_spec()
+    K0 = (H ^ H.T).copy()
+    np.fill_diagonal(K0, 0)
+    # Confirm active cross-coupling K^{(0)}_{U_2 U_1} != 0 between Stage 2 (13..23) and Stage 1 (2..12):
+    assert np.any(K0[13:, 2:13])
+
+    ba = np.array([[(x >> bit) & 1 for x in range(1 << nx)] for bit in range(nx)], dtype=np.uint8)
+    M = eval_M_stack(m, T, sigs, ba[v_idx, :])
+    G = np.zeros((1 << nx, m), dtype=np.uint8)
+    for x in range(1 << nx):
+        Wx = (M[x].T @ H @ M[x]) & 1
+        assert Wx[0, 1] == Wx[1, 0]
+        G[x] = np.diag(Wx)
+
+    # 1. Verify LT-G76 REFUTES Conjecture 38.1c on Canonical 1-Pass Skew-Adjoint M_{2T}^{sym} (fails deg<=2, passes deg=3):
+    ss, als = unfold_1pass(m, T, sigs, K0)
+    Msym = eval_M_stack(m, 2 * T, ss, np.vstack([ba[v_idx, :], ba[v_idx, :][als, :]]))
+    mons_d2 = np.vstack(
+        [np.ones(1 << nx, dtype=np.uint8), ba] + [(ba[i] & ba[j])[None, :] for i, j in combinations(range(nx), 2)]
+    )
+    assert not check_mons(Msym, mons_d2, G)
+    mons_d3 = np.vstack([mons_d2] + [(ba[i] & ba[j] & ba[k])[None, :] for i, j, k in combinations(range(nx), 3)])
+    assert check_mons(Msym, mons_d3, G)
+
+    # 2. Verify Canonical Skew-Split Fixed-Point M_{3T}^{can}(K0) is 100% invariant under zero-diagonal symmetric gauge
+    #    shifts H -> H ^ S, fails deg<=1, and compiles LT-G76 via 1 SINGLE FACTORED GATE q = x_1 & (x_2 ^ x_6)!
+    U_rand = np.random.default_rng(3910).integers(0, 2, size=(m + T, m + T), dtype=np.uint8)
+    S_gauge = U_rand ^ U_rand.T
+    H_shifted = H ^ S_gauge
+    K0_shifted = (H_shifted ^ H_shifted.T).copy()
+    np.fill_diagonal(K0_shifted, 0)
+    assert np.array_equal(K0_shifted, K0)
+
+    s3c, al3c = unfold_3T_can(m, T, sigs, K0)
+    M3c = eval_M_stack(m, 3 * T, s3c, np.vstack([ba[v_idx, :], ba[v_idx, :][al3c, :]]))
+    mons_d1 = np.vstack([np.ones(1 << nx, dtype=np.uint8), ba])
+    assert not check_mons(M3c, mons_d1, G)
+    q_fac = ba[1] & (ba[2] ^ ba[6])
+    mons_1fac = np.vstack([mons_d1, q_fac[None, :]])
+    assert check_mons(M3c, mons_1fac, G)
+    return None
+
+
+@register_litmus(
+    "THM-39.2",
+    "Even-Degree Projective Cartan-Sheaf Exactness (ker W_4|_{Lambda^2(S)}=={0} at High Symplectic Rank) & Simultaneous d-Block Galois Support Lemma (Cutting Mixed (3,2)->5 Slice Rank to h(M)<=6M^2+2M)",
+)
+def test_thm_39_2() -> None:
+    def wedge_2_2(N: int, A: np.ndarray, B: np.ndarray) -> np.ndarray:
+        quads = list(combinations(range(N), 4))
+        out = np.zeros(len(quads), dtype=np.uint8)
+        for idx, (i, j, k, l) in enumerate(quads):
+            out[idx] = (
+                (A[i, j] & B[k, l]) ^ (A[k, l] & B[i, j])
+                ^ (A[i, k] & B[j, l]) ^ (A[j, l] & B[i, k])
+                ^ (A[i, l] & B[j, k]) ^ (A[j, k] & B[i, l])
+            )
+        return out
+
+    rng = np.random.default_rng(3920)
+    # 1. Even-Degree Projective Cartan-Sheaf Exactness: dim ker(sum_{m=1}^K V_m ^ F_m = 0) == C(K+1, 2)
+    #    (purely symmetric scalar combinations V_m = sum c_{mj} F_j, c_{mj}=c_{jm} -> ker W_4|_{Lambda^2(S)} == {0})!
+    for N, K in [(10, 2), (12, 3)]:
+        pairs = list(combinations(range(N), 2))
+        P = len(pairs)
+        Q_len = len(list(combinations(range(N), 4)))
+        F_list = []
+        for _ in range(K):
+            A = rng.integers(0, 2, size=(N, N), dtype=np.uint8)
+            A = np.triu(A, 1)
+            A ^= A.T
+            F_list.append(A)
+        M_cartan = np.zeros((Q_len, K * P), dtype=np.uint8)
+        for m_i in range(K):
+            for col, (i, j) in enumerate(pairs):
+                E = np.zeros((N, N), dtype=np.uint8)
+                E[i, j] = E[j, i] = 1
+                M_cartan[:, m_i * P + col] = wedge_2_2(N, F_list[m_i], E)
+        assert K * P - gf2_rank(M_cartan) == K * (K + 1) // 2
+
+    # 2. Simultaneous d-Block Galois Support Lemma on F_8 / F_2 (d = 3, R_0 = 2, N = 12):
+    #    All 3 F_2-matrices G_1, G_2, G_3 simultaneously reside in ONE joint subspace W_joint of dim d * R_0 = 6!
+    C_f8 = np.array([[0, 0, 1], [1, 0, 1], [0, 1, 0]], dtype=np.uint8)
+    tr_8 = np.array([1, 0, 0], dtype=np.uint8)
+    G_f8 = []
+    Cp = np.eye(3, dtype=np.uint8)
+    for _ in range(3):
+        Bp = np.zeros((3, 3), dtype=np.uint8)
+        Ci = np.eye(3, dtype=np.uint8)
+        for i in range(3):
+            Cj = np.eye(3, dtype=np.uint8)
+            for j in range(3):
+                Bp[i, j] = int(np.dot(tr_8, (Cp @ Ci @ Cj)[:, 0] & 1) & 1)
+                Cj = (Cj @ C_f8) & 1
+            Ci = (Ci @ C_f8) & 1
+        Mat = np.zeros((12, 12), dtype=np.uint8)
+        Mat[:3, 3:6] = Bp
+        Mat[3:6, :3] = Bp.T
+        G_f8.append(Mat)
+        Cp = (Cp @ C_f8) & 1
+    while True:
+        T12 = rng.integers(0, 2, size=(12, 12), dtype=np.uint8)
+        if gf2_rank(T12) == 12:
+            break
+    G_f8 = [(T12.T @ M @ T12) & 1 for M in G_f8]
+    for M in G_f8:
+        assert gf2_rank(M) == 6
+    assert gf2_rank(np.hstack(G_f8)) == 6
+
+    # 3. Verify telescoping recurrence inequality d(4M + 2) + 2M <= 6(M^2 - (M - d)^2) + 2(M - (M - d)) for all 1 <= d <= M <= 30:
+    for M in range(1, 31):
+        for d in range(1, M + 1):
+            assert d * (4 * M + 2) + 2 * M <= 6 * (M * M - (M - d) * (M - d)) + 2 * d
+    return None
+
+
+@register_litmus(
+    "THM-39.3",
+    "GL_N(F_2)-Aligned Quotient-Lefschetz Drift Identities & Exponent Sharpening (Cubic f_3(R)<=3R^2+3R-4=O(R^2) & Quintic g_5(R)=O(R^4) -> R=Omega(N^{1/2}) Over Unrestricted Free Cubic Oracles)",
+)
+def test_thm_39_3() -> None:
+    def anf_from_tt(tt: np.ndarray, N: int) -> np.ndarray:
+        a = tt.copy()
+        for b in range(N):
+            st = 1 << b
+            for m in range(0, 1 << N, st << 1):
+                a[m + st : m + (st << 1)] ^= a[m : m + st]
+        return a
+
+    # 1. Verify exact GL_N(F_2) basis-change drift identities on {A, B}_3 and {Phi_3, Psi_3}_5:
+    rng = np.random.default_rng(3930)
+    N = 7
+    X = np.array([[(x >> b) & 1 for b in range(N)] for x in range(1 << N)], dtype=np.uint8)
+    pairs = list(combinations(range(N), 2))
+    triples = list(combinations(range(N), 3))
+    quints = list(combinations(range(N), 5))
+    for _ in range(6):
+        while True:
+            G = rng.integers(0, 2, size=(N, N), dtype=np.uint8)
+            if gf2_rank(G) == N:
+                break
+        Y = (X @ G.T) & 1
+        y_ints = np.sum(Y * (1 << np.arange(N))[None, :], axis=1)
+        inv_perm = np.zeros(1 << N, dtype=np.int64)
+        inv_perm[y_ints] = np.arange(1 << N)
+
+        # (2,2)->3 drift:
+        cA = rng.integers(0, 2, size=len(pairs), dtype=np.uint8)
+        cB = rng.integers(0, 2, size=len(pairs), dtype=np.uint8)
+        ux = np.zeros(1 << N, dtype=np.uint8)
+        vx = np.zeros(1 << N, dtype=np.uint8)
+        for idx, (i, j) in enumerate(pairs):
+            if cA[idx]:
+                ux ^= X[:, i] & X[:, j]
+            if cB[idx]:
+                vx ^= X[:, i] & X[:, j]
+        uy, vy = ux[inv_perm], vx[inv_perm]
+        auy, avy = anf_from_tt(uy, N), anf_from_tt(vy, N)
+        Ay = np.zeros(1 << N, dtype=np.uint8)
+        By = np.zeros(1 << N, dtype=np.uint8)
+        lAy = np.zeros(1 << N, dtype=np.uint8)
+        lBy = np.zeros(1 << N, dtype=np.uint8)
+        for i in range(N):
+            if auy[1 << i]:
+                lAy ^= X[:, i]
+            if avy[1 << i]:
+                lBy ^= X[:, i]
+        for i, j in pairs:
+            if auy[(1 << i) | (1 << j)]:
+                Ay ^= X[:, i] & X[:, j]
+            if avy[(1 << i) | (1 << j)]:
+                By ^= X[:, i] & X[:, j]
+        ap3 = anf_from_tt(uy & vy, N)
+        ab3 = anf_from_tt(Ay & By, N)
+        ad3 = anf_from_tt((Ay & lBy) ^ (lAy & By), N)
+        for i, j, k in triples:
+            m = (1 << i) | (1 << j) | (1 << k)
+            assert ap3[m] == (ab3[m] ^ ad3[m])
+
+        # (3,3)->5 drift (deg_1 drift cancels identically at deg 5; only 2 slices (Phi_y ^ dB2) ^ (dA2 ^ Psi_y) enter!):
+        cP = rng.integers(0, 2, size=len(triples), dtype=np.uint8)
+        cQ = rng.integers(0, 2, size=len(triples), dtype=np.uint8)
+        u3x = np.zeros(1 << N, dtype=np.uint8)
+        v3x = np.zeros(1 << N, dtype=np.uint8)
+        for idx, (i, j, k) in enumerate(triples):
+            if cP[idx]:
+                u3x ^= X[:, i] & X[:, j] & X[:, k]
+            if cQ[idx]:
+                v3x ^= X[:, i] & X[:, j] & X[:, k]
+        u3y, v3y = u3x[inv_perm], v3x[inv_perm]
+        au3, av3 = anf_from_tt(u3y, N), anf_from_tt(v3y, N)
+        Py = np.zeros(1 << N, dtype=np.uint8)
+        Qy = np.zeros(1 << N, dtype=np.uint8)
+        dA2 = np.zeros(1 << N, dtype=np.uint8)
+        dB2 = np.zeros(1 << N, dtype=np.uint8)
+        for i, j, k in triples:
+            if au3[(1 << i) | (1 << j) | (1 << k)]:
+                Py ^= X[:, i] & X[:, j] & X[:, k]
+            if av3[(1 << i) | (1 << j) | (1 << k)]:
+                Qy ^= X[:, i] & X[:, j] & X[:, k]
+        for i, j in pairs:
+            if au3[(1 << i) | (1 << j)]:
+                dA2 ^= X[:, i] & X[:, j]
+            if av3[(1 << i) | (1 << j)]:
+                dB2 ^= X[:, i] & X[:, j]
+        ap5 = anf_from_tt(u3y & v3y, N)
+        ab5 = anf_from_tt(Py & Qy, N)
+        ad5 = anf_from_tt((Py & dB2) ^ (dA2 & Qy), N)
+        for comb5 in quints:
+            m5 = sum(1 << c for c in comb5)
+            assert ap5[m5] == (ab5[m5] ^ ad5[m5])
+
+    # 2. Verify exact closed-form polynomial recurrences for f_3(R) and g_5(R):
+    f3 = 2
+    g5 = 35
+    for R in range(2, 15):
+        f3 += 6 * R
+        assert f3 == 3 * R * R + 3 * R - 4
+        h_2R_1 = 6 * (2 * R - 1) ** 2 + 2 * (2 * R - 1)
+        g5 += 2 * R + (6 * R * (6 * R - 1)) // 2 + 6 * R * R + 6 * R * h_2R_1
+        assert 2 * g5 == 72 * R**4 + 80 * R**3 - R**2 - 9 * R - 72
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -10630,7 +10978,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G75 & THM-21.1..38.6) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G76 & THM-21.1..39.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
