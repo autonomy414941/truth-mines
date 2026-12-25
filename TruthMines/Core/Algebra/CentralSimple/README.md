@@ -30,7 +30,7 @@ of the codomain. The domain is not assumed central or finite-dimensional.
 
 ## References
 
-* Stacks Project, [Lemma 11.4.7](https://stacks.math.columbia.edu/tag/074G)
+* Stacks Project, [Lemma 11.4.7](https://stacks.math.columbia.edu/tag/074F)
   (simplicity of the relevant tensor products), and
   [Theorem 11.6.1](https://stacks.math.columbia.edu/tag/074Q)
   (Skolem–Noether).
