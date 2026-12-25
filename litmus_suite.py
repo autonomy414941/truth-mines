@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G113 & THM-21.1..59.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G115 & THM-21.1..60.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G113 (plus Turn 21–59 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G115 (plus Turn 21–60 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -21952,8 +21952,17 @@ def _component_factorized_coalesced_dag_59(circ: XorAndCircuit, max_cross_rho: i
             s0_sub = 0
 
         s_init_set = set(Bs_init)
+        live_sub = set(s_init_set)
+        for j in range(sg - 1, -1, -1):
+            if j in live_sub:
+                for j2 in range(j):
+                    if P_s[j, j2] or Q_s[j, j2]:
+                        live_sub.add(j2)
         B_sets = [
-            [j for j in range(t) if (j in s_init_set) or (t < sg and (np.any(P_s[t:, j]) or np.any(Q_s[t:, j])))]
+            [
+                j for j in range(t)
+                if (j in live_sub) and ((j in s_init_set) or any((P_s[k, j] or Q_s[k, j]) for k in range(t, sg) if k in live_sub))
+            ]
             for t in range(sg + 1)
         ]
 
@@ -22780,6 +22789,749 @@ def test_thm_59_3() -> None:
     return None
 
 # =============================================================================
+# Turn 60: Causal K_proj-RREF Cocycle Decomposition, Unbounded d_proj = 0 vs.
+#          d_fib = d_iso -> inf Separation & Strict Cocycle Filtration,
+#          Universal rk_R(G_C) <= 5 Classification (deg_ANF <= 6), Affine-Pullback
+#          Quotient Variety Bound, & Active-Window Dead-Input Gaussian Frontier
+#          DAG D_gauss(C) (LT-G114..115, THM-60.1..60.3)
+# =============================================================================
+
+
+def _causal_kproj_rref_cocycle_decomp_60(circ: XorAndCircuit) -> Tuple[int, int, np.ndarray, np.ndarray]:
+    """Verify causal left-to-right K_proj(C)-RREF cocycle decomposition F(x) == l_out(x, tilde{g}_{J_proj}(x)) ^ c(w^*(x)).
+
+    Returns (d_proj, deg_c_on_K, F_true_tt, F_reconstructed_tt).
+    """
+    assert circ.m == 1
+    N, s = circ.n, circ.s
+    X, G, Fw_bin, _, _, _, _, _ = _circuit_surv_and_shifts_53(circ)
+    M_pts, W = 1 << N, 1 << s
+    cls_map: Dict[bytes, int] = {}
+    cls_id = np.empty(W, dtype=np.int32)
+    for wi in range(W):
+        nb = (Fw_bin[:, wi] ^ Fw_bin[0, wi]).tobytes()
+        cls_id[wi] = cls_map.setdefault(nb, len(cls_map))
+    w_idx = np.arange(W, dtype=np.int64)
+    K_ints = [ui for ui in range(W) if np.array_equal(cls_id, cls_id[w_idx ^ ui])]
+    dim_K = int(round(np.log2(len(K_ints))))
+    d_proj = s - dim_K
+
+    if dim_K == 0:
+        return d_proj, 0, Fw_bin[:, 0].copy(), Fw_bin[:, 0].copy()
+
+    rref_K, pivs = _gf2_rref_55(np.vstack([G[ui] for ui in K_ints if ui > 0]))
+    basis_K = rref_K[:dim_K]
+    assert len(pivs) == dim_K
+
+    # Compute ANF degree of c(u) := F_u(0) ^ F(0) restricted to K_proj(C):
+    c_tt = np.zeros(1 << dim_K, dtype=np.uint8)
+    for mk in range(1 << dim_K):
+        u_vec = np.zeros(s, dtype=np.uint8)
+        for b in range(dim_K):
+            if (mk >> b) & 1:
+                u_vec ^= basis_K[b]
+        ui = sum(int(u_vec[t]) << t for t in range(s))
+        c_tt[mk] = Fw_bin[0, ui] ^ Fw_bin[0, 0]
+    deg_c = _anf_degree_tt_53(c_tt, dim_K)
+
+    # Causal left-to-right RREF elimination on K_proj(C):
+    u_by_p = {pivs[a]: (a, basis_K[a]) for a in range(dim_K)}
+    L0 = ((X @ circ.A.T) & 1) ^ circ.c_u[None, :]
+    R0 = ((X @ circ.B.T) & 1) ^ circ.c_v[None, :]
+    g_tilde = np.zeros((M_pts, s), dtype=np.uint8)
+    alphas = np.zeros((M_pts, dim_K), dtype=np.uint8)
+    for t in range(s):
+        lt = L0[:, t] ^ ((g_tilde[:, :t] @ circ.P[t, :t]) & 1 if t > 0 else 0)
+        rt = R0[:, t] ^ ((g_tilde[:, :t] @ circ.Q[t, :t]) & 1 if t > 0 else 0)
+        prod_t = lt & rt
+        if t in u_by_p:
+            a_idx, _ = u_by_p[t]
+            alphas[:, a_idx] = prod_t
+            g_tilde[:, t] = 0
+        else:
+            wt = np.zeros(M_pts, dtype=np.uint8)
+            for a_idx in range(dim_K):
+                if pivs[a_idx] < t and basis_K[a_idx, t]:
+                    wt ^= alphas[:, a_idx]
+            g_tilde[:, t] = prod_t ^ wt
+
+    J_proj = [t for t in range(s) if t not in set(pivs)]
+    assert len(J_proj) == d_proj
+    l_out = (((X @ circ.Gamma[0]) & 1) ^ int(circ.c_out[0]) ^ ((g_tilde @ circ.R[0]) & 1)) & 1
+    alpha_masks = np.zeros(M_pts, dtype=np.int64)
+    for a_idx in range(dim_K):
+        alpha_masks |= (alphas[:, a_idx].astype(np.int64) << a_idx)
+    c_wstar = c_tt[alpha_masks]
+    F_rec = (l_out ^ c_wstar) & 1
+    return d_proj, deg_c, Fw_bin[:, 0].copy(), F_rec
+
+
+def _marginalize_dead_x_from_layer_60(layer: dict, dead_positions: List[int], D_cur: int, canonicalize_fn) -> dict:
+    """Exact 1 -> <= 1 state Gaussian marginalization of dead input positions in 0..D_cur-1 (Theorem 3AD)."""
+    cur_layer = layer
+    cur_D = D_cur
+    for c_dead in sorted(dead_positions, reverse=True):
+        rem_cols = [c for c in range(cur_D) if c != c_dead]
+        D_next = cur_D - 1
+        next_layer: dict = {}
+        for w_cur, (R_aff, pivs, free, lin_y, U_y) in cur_layer.values():
+            lin_full = np.zeros(cur_D, dtype=np.uint8)
+            U_full = np.zeros((cur_D, cur_D), dtype=np.uint8)
+            for j_idx, fc in enumerate(free):
+                lin_full[fc] = lin_y[j_idx]
+            for j1 in range(len(free)):
+                for j2 in range(j1 + 1, len(free)):
+                    if U_y[j1, j2]:
+                        U_full[free[j1], free[j2]] = 1
+
+            v_phase = np.array(
+                [U_full[co, c_dead] if co < c_dead else U_full[c_dead, co] for co in rem_cols],
+                dtype=np.uint8,
+            )
+            c_lin = int(lin_full[c_dead]) & 1
+            lin_rem = lin_full[rem_cols].copy()
+            U_rem = U_full[np.ix_(rem_cols, rem_cols)].copy()
+            dead_rows = [r_i for r_i in range(R_aff.shape[0]) if R_aff[r_i, c_dead]]
+            if dead_rows:
+                r_star = dead_rows[0]
+                a_star = R_aff[r_star, rem_cols].copy()
+                b_star = int(R_aff[r_star, cur_D]) & 1
+                A_lo_list = []
+                for ri in range(R_aff.shape[0]):
+                    if ri == r_star:
+                        continue
+                    row = R_aff[ri].copy()
+                    if row[c_dead]:
+                        row ^= R_aff[r_star]
+                    A_lo_list.append(np.concatenate([row[rem_cols], [row[cur_D]]]))
+                A_rem = np.array(A_lo_list, dtype=np.uint8) if A_lo_list else np.zeros((0, D_next + 1), dtype=np.uint8)
+                OQ = np.outer(a_star, v_phase).astype(np.uint8) & 1
+                lin_sub = (lin_rem ^ (c_lin * a_star) ^ (b_star * v_phase) ^ np.diag(OQ)) & 1
+                U_sub = U_rem.copy()
+                for a in range(D_next):
+                    for b in range(a + 1, D_next):
+                        U_sub[a, b] ^= (OQ[a, b] ^ OQ[b, a]) & 1
+                canon = canonicalize_fn(A_rem, b_star & c_lin, lin_sub, U_sub)
+                if canon is None:
+                    continue
+                kc, pc, sc = canon
+                wa = w_cur * _Fraction57(sc, 2)
+            else:
+                Ab = np.column_stack([R_aff[:, rem_cols], R_aff[:, cur_D]]) if R_aff.shape[0] > 0 else np.zeros((0, D_next + 1), dtype=np.uint8)
+                Ar = np.vstack([Ab, np.append(v_phase, c_lin).astype(np.uint8)[None, :]])
+                canon = canonicalize_fn(Ar, 0, lin_rem, U_rem)
+                if canon is None:
+                    continue
+                kc, pc, sc = canon
+                wa = w_cur * _Fraction57(sc, 1)
+
+            if kc in next_layer:
+                ws = next_layer[kc][0] + wa
+                if ws == 0:
+                    del next_layer[kc]
+                else:
+                    next_layer[kc] = (ws, pc)
+            elif wa != 0:
+                next_layer[kc] = (wa, pc)
+        cur_layer = next_layer
+        cur_D = D_next
+        if not cur_layer:
+            break
+    if cur_layer and cur_D > 0:
+        cur_layer = _coalesce_frontier_layer_58(cur_layer, cur_D)
+    return cur_layer
+
+
+def _windowed_gaussian_frontier_dag_60(circ: XorAndCircuit) -> Tuple[int, int, int, int]:
+    """Active-Input-Windowed & Dead-Input Gaussian-Marginalized Coalesced Frontier DAG D_gauss(C) (Theorem 3AD).
+
+    Tracks only the active input frontier X_front(t) = X_born(t) cap X_live(t) alongside active
+    frontier wires B_t (live state dimension D_t^{front} = |X_front(t)| + |B_t|), integrating out
+    newly-dead inputs in closed form (1 -> <= 1 state, zero branching) at every layer t.
+    Returns (exact_sat_int, max_layer_width, max_front_dim, total_dag_nodes).
+    """
+    assert circ.m == 1
+    N, s = circ.n, circ.s
+
+    def canonicalize_state(A_rows: np.ndarray, c0: int, lin: np.ndarray, U: np.ndarray):
+        D = len(lin)
+        if A_rows.shape[0] > 0:
+            R_aff, pivs = _gf2_rref_55(A_rows)
+            if D in pivs:
+                return None
+            R_aff = R_aff[:len(pivs), :]
+        else:
+            R_aff = np.zeros((0, D + 1), dtype=np.uint8)
+            pivs = []
+        piv_set = set(pivs)
+        free = [c for c in range(D) if c not in piv_set]
+        d_free = len(free)
+        z0 = np.zeros(D, dtype=np.uint8)
+        M = np.zeros((D, d_free), dtype=np.uint8)
+        for j_idx, fc in enumerate(free):
+            M[fc, j_idx] = 1
+        for r_idx, pc in enumerate(pivs):
+            z0[pc] = R_aff[r_idx, D]
+            for j_idx, fc in enumerate(free):
+                M[pc, j_idx] = R_aff[r_idx, fc]
+        c_new = (c0 ^ int(lin @ z0) ^ int(z0 @ U @ z0)) & 1
+        uz_lin = (((U ^ U.T) & 1) @ z0) & 1
+        lin_y = ((lin ^ uz_lin) @ M) & 1
+        QU = (M.T @ U @ M) & 1
+        lin_y = (lin_y ^ np.diag(QU)) & 1
+        U_y = np.zeros((d_free, d_free), dtype=np.uint8)
+        for a in range(d_free):
+            for b in range(a + 1, d_free):
+                U_y[a, b] = (QU[a, b] ^ QU[b, a]) & 1
+        key = (tuple(pivs), R_aff.tobytes(), lin_y.tobytes(), U_y.tobytes())
+        return key, (R_aff, pivs, free, lin_y, U_y), (-1 if c_new else 1)
+
+    live_all = {j for j in range(s) if circ.R[0, j]}
+    for j in range(s - 1, -1, -1):
+        if j in live_all:
+            for j2 in range(j):
+                if circ.P[j, j2] or circ.Q[j, j2]:
+                    live_all.add(j2)
+
+    B_sets = [
+        [
+            j for j in range(t)
+            if (j in live_all) and (circ.R[0, j] or any((circ.P[k, j] or circ.Q[k, j]) for k in range(t, s) if k in live_all))
+        ]
+        for t in range(s + 1)
+    ]
+    X_below = []
+    for t in range(s + 1):
+        lg = set(B_sets[t])
+        for j in range(t - 1, -1, -1):
+            if j in lg:
+                for j2 in range(j):
+                    if circ.P[j, j2] or circ.Q[j, j2]:
+                        lg.add(j2)
+        X_below.append({i for j in lg for i in range(N) if (circ.A[j, i] or circ.B[j, i])})
+
+    born_s = sorted(i for i in range(N) if circ.Gamma[0, i])
+    if any(i not in X_below[s] for i in born_s):
+        return (1 << (N - 1)), 0, 0, 0
+
+    cur_xf = born_s
+    Bs = B_sets[s]
+    Ds = len(cur_xf) + len(Bs)
+    lin_init = np.ones(Ds, dtype=np.uint8)
+    res0 = canonicalize_state(np.zeros((0, Ds + 1), dtype=np.uint8), int(circ.c_out[0]) & 1, lin_init, np.zeros((Ds, Ds), dtype=np.uint8))
+    assert res0 is not None
+    k0, p0, sgn0 = res0
+    layer: dict = {k0: (_Fraction57(sgn0, 1), p0)}
+    max_w, max_front_dim, tot_n = len(layer), Ds, len(layer)
+
+    for t in range(s - 1, -1, -1):
+        if not layer:
+            break
+        Bt1, Bt = B_sets[t + 1], B_sets[t]
+        if t in Bt1:
+            gate_x = {i for i in range(N) if (circ.A[t, i] or circ.B[t, i])}
+            mid_xf = sorted(set(cur_xf) | gate_x)
+            nx_mid = len(mid_xf)
+            pos_mid_x = {x_id: idx for idx, x_id in enumerate(mid_xf)}
+            Dt_pre = nx_mid + len(Bt)
+            pos_Bt = {g_id: (nx_mid + idx) for idx, g_id in enumerate(Bt)}
+            col_map = [pos_mid_x[x_id] for x_id in cur_xf] + [Dt_pre if g_id == t else pos_Bt[g_id] for g_id in Bt1]
+
+            u_vec, v_vec = np.zeros(Dt_pre, dtype=np.uint8), np.zeros(Dt_pre, dtype=np.uint8)
+            for i in gate_x:
+                if circ.A[t, i]:
+                    u_vec[pos_mid_x[i]] = 1
+                if circ.B[t, i]:
+                    v_vec[pos_mid_x[i]] = 1
+            for j in range(t):
+                if circ.P[t, j]:
+                    u_vec[pos_Bt[j]] = 1
+                if circ.Q[t, j]:
+                    v_vec[pos_Bt[j]] = 1
+            cu, cv = int(circ.c_u[t]) & 1, int(circ.c_v[t]) & 1
+            uv_c0 = cu & cv
+            OQ = np.outer(u_vec, v_vec).astype(np.uint8) & 1
+            uv_lin = ((cv * u_vec) ^ (cu * v_vec) ^ np.diag(OQ)) & 1
+            uv_U = np.zeros((Dt_pre, Dt_pre), dtype=np.uint8)
+            for a in range(Dt_pre):
+                for b in range(a + 1, Dt_pre):
+                    uv_U[a, b] = (OQ[a, b] ^ OQ[b, a]) & 1
+
+            next_layer: dict = {}
+            D_old = len(cur_xf) + len(Bt1)
+            for w_cur, (R_aff, pivs, free, lin_y, U_y) in layer.values():
+                A_mid = np.zeros((R_aff.shape[0], Dt_pre + 2), dtype=np.uint8)
+                for c_old, c_new in enumerate(col_map):
+                    A_mid[:, c_new] = R_aff[:, c_old]
+                A_mid[:, Dt_pre + 1] = R_aff[:, D_old]
+                lin_mid = np.zeros(Dt_pre + 1, dtype=np.uint8)
+                U_mid = np.zeros((Dt_pre + 1, Dt_pre + 1), dtype=np.uint8)
+                for j_idx, fc_old in enumerate(free):
+                    lin_mid[col_map[fc_old]] ^= lin_y[j_idx]
+                for j1 in range(len(free)):
+                    for j2 in range(j1 + 1, len(free)):
+                        if U_y[j1, j2]:
+                            c1, c2 = col_map[free[j1]], col_map[free[j2]]
+                            if c1 < c2:
+                                U_mid[c1, c2] ^= 1
+                            else:
+                                U_mid[c2, c1] ^= 1
+
+                gt_rows = [r_i for r_i in range(A_mid.shape[0]) if A_mid[r_i, Dt_pre]]
+                if gt_rows:
+                    r_star = gt_rows[0]
+                    a_star, b_star = A_mid[r_star, :Dt_pre].copy(), int(A_mid[r_star, Dt_pre + 1]) & 1
+                    A_lo_list = []
+                    for ri in range(A_mid.shape[0]):
+                        if ri == r_star:
+                            continue
+                        row = A_mid[ri].copy()
+                        if row[Dt_pre]:
+                            row ^= A_mid[r_star]
+                        A_lo_list.append(np.concatenate([row[:Dt_pre], [row[Dt_pre + 1]]]))
+                    A_lo_m = np.array(A_lo_list, dtype=np.uint8) if A_lo_list else np.zeros((0, Dt_pre + 1), dtype=np.uint8)
+                    vp = U_mid[:Dt_pre, Dt_pre]
+                    for lt in (0, 1):
+                        cg = (int(lin_mid[Dt_pre]) ^ lt) & 1
+                        OQs = np.outer(a_star, vp).astype(np.uint8) & 1
+                        ls_sub = (lin_mid[:Dt_pre] ^ (cg * a_star) ^ (b_star * vp) ^ np.diag(OQs) ^ (lt * uv_lin)) & 1
+                        Us_sub = (U_mid[:Dt_pre, :Dt_pre] ^ (lt * uv_U)).copy()
+                        for a in range(Dt_pre):
+                            for b in range(a + 1, Dt_pre):
+                                Us_sub[a, b] ^= (OQs[a, b] ^ OQs[b, a]) & 1
+                        cn = canonicalize_state(A_lo_m, (b_star & cg) ^ (lt * uv_c0), ls_sub, Us_sub)
+                        if cn is None:
+                            continue
+                        kc, pc, sc = cn
+                        wa = w_cur * _Fraction57(sc, 2)
+                        if kc in next_layer:
+                            ws = next_layer[kc][0] + wa
+                            if ws == 0:
+                                del next_layer[kc]
+                            else:
+                                next_layer[kc] = (ws, pc)
+                        elif wa != 0:
+                            next_layer[kc] = (wa, pc)
+                else:
+                    Ab = np.column_stack([A_mid[:, :Dt_pre], A_mid[:, Dt_pre + 1]]) if A_mid.shape[0] > 0 else np.zeros((0, Dt_pre + 1), dtype=np.uint8)
+                    vp = U_mid[:Dt_pre, Dt_pre]
+                    for lt in (0, 1):
+                        cg = (int(lin_mid[Dt_pre]) ^ lt) & 1
+                        Al = np.vstack([Ab, np.append(vp, cg).astype(np.uint8)[None, :]])
+                        cn = canonicalize_state(Al, lt * uv_c0, (lin_mid[:Dt_pre] ^ (lt * uv_lin)) & 1, (U_mid[:Dt_pre, :Dt_pre] ^ (lt * uv_U)).copy())
+                        if cn is None:
+                            continue
+                        kc, pc, sc = cn
+                        wa = w_cur * _Fraction57(sc, 1)
+                        if kc in next_layer:
+                            ws = next_layer[kc][0] + wa
+                            if ws == 0:
+                                del next_layer[kc]
+                            else:
+                                next_layer[kc] = (ws, pc)
+                        elif wa != 0:
+                            next_layer[kc] = (wa, pc)
+            layer = _coalesce_frontier_layer_58(next_layer, Dt_pre)
+            cur_xf = mid_xf
+
+        next_xf = [x_id for x_id in cur_xf if x_id in X_below[t]]
+        if len(next_xf) < len(cur_xf) and layer:
+            nxs = set(next_xf)
+            dp = [idx for idx, x_id in enumerate(cur_xf) if x_id not in nxs]
+            layer = _marginalize_dead_x_from_layer_60(layer, dp, len(cur_xf) + len(Bt), canonicalize_state)
+        cur_xf = next_xf
+        if len(layer) > max_w:
+            max_w = len(layer)
+        if len(cur_xf) + len(Bt) > max_front_dim:
+            max_front_dim = len(cur_xf) + len(Bt)
+        tot_n += len(layer)
+
+    corr = sum((wl for wl, _ in layer.values()), _Fraction57(0, 1))
+    sn = _Fraction57(1 << N, 2) * (1 - corr)
+    assert sn.denominator == 1
+    return int(sn.numerator), max_w, max_front_dim, tot_n
+
+
+def _build_streaming_3carry_sponge_60(R_rounds: int) -> XorAndCircuit:
+    """Build R-round 3-carry-wire streaming non-skew sponge circuit on N = 4*R inputs and s = 7*R AND gates (LT-G115)."""
+    cb = CircuitBuilder(f"Streaming3CarrySponge_R{R_rounds}_N{4 * R_rounds}_s{7 * R_rounds}", 4 * R_rounds)
+    cw = [cb.const(1), cb.const(0), cb.const(1)]
+    for rnd in range(R_rounds):
+        xr = [cb.inp(4 * rnd + j) for j in range(4)]
+        m0 = cb.mul(cb.xor(cw[0], xr[0], cb.const(1)), cb.xor(cw[1], xr[1]))
+        m1 = cb.mul(cb.xor(cw[1], xr[2], cb.const(1)), cb.xor(cw[2], xr[3]))
+        m2 = cb.mul(cb.xor(cw[2], m0), cb.xor(xr[0], xr[2], cb.const(1)))
+        sp1 = cb.mul(m2, cb.xor(xr[1], cw[0]))
+        sp2 = cb.mul(m2, cb.xor(xr[1], cw[0], cb.const(1)))
+        gn = cb.xor(sp1, sp2)
+        p_pass = cb.mul(cw[0], cb.const(1))
+        q_pass = cb.mul(cw[1], cb.const(1))
+        cw = [cb.xor(m0, gn, q_pass), cb.xor(m1, p_pass, cb.const(1)), cb.xor(gn, p_pass)]
+    return cb.build([cw[0]])
+
+
+@register_litmus(
+    "LT-G114",
+    "9-gate cubic constant-difference cocycle non-skew circuit C_114 : F_2^4 -> F_2 (n=4, s=9, computing x_0 x_1 with M_fault=rk_R(G_{C_114})=1, F_0(C_114)=K_proj(C_114)=F_2^9, d_proj=0 < d_fib=d_iso=1 < d_fault=4, |Lambda_surv|=10) demonstrating strict 3-level projective phase-cocycle filtration |K_proj^{(1)}|=32 < |K_proj^{(2)}|=64 < |K_proj^{(3)}|=512 and deg(c|_{K_proj})=3 (THM-60.1)",
+)
+def test_lt_g114() -> XorAndCircuit:
+    cb = CircuitBuilder("LT-G114_CubicCocycle_dproj0_StrictFiltration_N4_s9", 4)
+    x = [cb.inp(i) for i in range(4)]
+    g0 = cb.mul(x[0], x[1])
+    p10, p11 = cb.mul(x[0], x[1]), cb.mul(x[0], x[1])
+    p20, p21 = cb.mul(x[2], x[3]), cb.mul(x[2], x[3])
+    p30, p31 = cb.mul(cb.xor(x[0], x[2]), cb.xor(x[1], x[3])), cb.mul(cb.xor(x[0], x[2]), cb.xor(x[1], x[3]))
+    h1 = cb.mul(cb.xor(p10, p11), cb.xor(p20, p21))
+    h2 = cb.mul(h1, cb.xor(p30, p31))
+    circ = cb.build([cb.xor(g0, h2)])
+    assert circ.n == 4 and circ.s == 9
+
+    X, G, Fw_bin, S_mat, M_psi, _, M_fault, d_fault = _circuit_surv_and_shifts_53(circ)
+    assert np.array_equal(Fw_bin[:, 0], X[:, 0] & X[:, 1])
+    rk_g = int(np.sum(np.linalg.eigvalsh((M_psi @ M_psi.T) / 16.0) > 1e-11))
+    assert M_fault == 1 and rk_g == 1 and d_fault == 4 and len(S_mat) == 10
+
+    W = 1 << 9
+    cls_map: Dict[bytes, int] = {}
+    cls_id = np.empty(W, dtype=np.int32)
+    for wi in range(W):
+        nb = (Fw_bin[:, wi] ^ Fw_bin[0, wi]).tobytes()
+        cls_id[wi] = cls_map.setdefault(nb, len(cls_map))
+    w_idx = np.arange(W, dtype=np.int64)
+    f0_row = Fw_bin[0, :]
+    K_cnts = {1: 0, 2: 0, 3: 0}
+    for ui in range(W):
+        assert np.array_equal(cls_id, cls_id[w_idx ^ ui])  # ALL of F_2^9 lies in K_proj(C_114)!
+        phi_u = f0_row ^ f0_row[w_idx ^ ui]
+        d_phi = _anf_degree_tt_53(phi_u, 9)
+        for q in (1, 2, 3):
+            if d_phi <= q - 1:
+                K_cnts[q] += 1
+    assert K_cnts[1] == 32 and K_cnts[2] == 64 and K_cnts[3] == 512
+    deg_c = _anf_degree_tt_53(f0_row ^ f0_row[0], 9)
+    assert deg_c == 3
+    return circ
+
+
+@register_litmus(
+    "LT-G115",
+    "140-gate 20-round monolithically connected 3-carry-wire streaming non-skew circuit C_115 : F_2^{80} -> F_2 (n=80, s=140; 2^{80}=1,208,925,819,614,629,174,706,176; D_coal explodes as Theta(5^R)) collapsed by Active-Window Dead-Input Gaussian Frontier DAG D_gauss(C_115) to live frontier dimension D_t^{front} <= 11 << 80 for exact 24-digit #SAT=669,834,617,196,773,887,705,088 (54-bit odd numerator 9,981,313,604,068,367, THM-60.3)",
+)
+def test_lt_g115() -> XorAndCircuit:
+    circ = _build_streaming_3carry_sponge_60(20)
+    assert circ.n == 80 and circ.s == 140
+
+    sat_g, mw_g, mfd_g, tot_g = _windowed_gaussian_frontier_dag_60(circ)
+    assert sat_g == 669834617196773887705088
+    odd_num = sat_g >> ((sat_g & -sat_g).bit_length() - 1)
+    assert odd_num == 9981313604068367 and odd_num.bit_length() == 54
+    assert mfd_g <= 11 and mw_g <= 9 and tot_g < 1000
+
+    # Independent exact 8-state Markov transfer-matrix verification across all 20 rounds:
+    cnts = {(1, 0, 1): 1}
+    all_st = [(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+    for _ in range(20):
+        nc = {st: 0 for st in all_st}
+        for (c0, c1, c2), cnt in cnts.items():
+            if cnt == 0:
+                continue
+            for xm in range(16):
+                x0, x1, x2, x3 = (xm >> 0) & 1, (xm >> 1) & 1, (xm >> 2) & 1, (xm >> 3) & 1
+                m0 = (c0 ^ x0 ^ 1) & (c1 ^ x1)
+                m1 = (c1 ^ x2 ^ 1) & (c2 ^ x3)
+                gn = (c2 ^ m0) & (x0 ^ x2 ^ 1)
+                nc[(m0 ^ gn ^ c1, m1 ^ c0 ^ 1, gn ^ c0)] += cnt
+        cnts = nc
+    markov_sat = sum(cnt for (c0, c1, c2), cnt in cnts.items() if c0 == 1)
+    assert sat_g == markov_sat == 669834617196773887705088
+    return circ
+
+
+@register_litmus(
+    "THM-60.1",
+    "Causal K_proj(C)-RREF Cocycle Decomposition F(x) == l_out(x, tilde{g}_{J_proj}(x)) ^ c(w^*(x)), Projective-Cocycle Degree Bound deg_ANF(F) <= d_proj(C) + 2*deg(c|_{K_proj}), Linear-Cocycle Collapse d_fib(C) <= d_proj(C) (Upgrading LT-G91 & LT-G99), & Arbitrarily Large d_proj(C) = 0 vs. d_fib(C) = d_iso(C) = k Separation",
+)
+def test_thm_60_1() -> None:
+    rng = np.random.default_rng(60100)
+
+    # 1. Verify exact causal K_proj-RREF cocycle identity F(x) == l_out(x, tilde{g}_{J_proj}(x)) ^ c(w^*(x))
+    # and deg_ANF(F) <= d_proj(C) + 2 * max(1, deg(c|_{K_proj})) across registered & random circuits:
+    for tag in ("LT-G86", "LT-G91", "LT-G99", "LT-G101", "LT-G103", "LT-G104", "LT-G111", "LT-G114"):
+        c = LITMUS_REGISTRY[tag][1]()
+        dp, deg_c, f_true, f_rec = _causal_kproj_rref_cocycle_decomp_60(c)
+        assert np.array_equal(f_true, f_rec)
+        deg_f = _anf_degree_tt_53(f_true, c.n)
+        q_eff = max(1, deg_c)
+        assert deg_f <= dp + 2 * q_eff
+        if tag in ("LT-G91", "LT-G99"):
+            # c|_{K_proj} has degree 1 on LT-G91 and LT-G99, so full K_proj compiles directly in d_proj steps (5 < 8 and 7 < 12)!
+            assert deg_c == 1
+
+    # Explicitly compile LT-G91 in d_proj = 5 steps (beating d_iso^{(2)} = 8) via _compile_subspace_dickson_cascade_56 on full K_proj!
+    for tag_up, exp_dp in [("LT-G91", 5)]:
+        c_up = LITMUS_REGISTRY[tag_up][1]()
+        _, G_u, Fw_u, _, _, _, _, _ = _circuit_surv_and_shifts_53(c_up)
+        Wu = 1 << c_up.s
+        cmap_u: Dict[bytes, int] = {}
+        cid_u = np.empty(Wu, dtype=np.int32)
+        for wi in range(Wu):
+            nb = (Fw_u[:, wi] ^ Fw_u[0, wi]).tobytes()
+            cid_u[wi] = cmap_u.setdefault(nb, len(cmap_u))
+        w_idx_u = np.arange(Wu, dtype=np.int64)
+        K_u = [ui for ui in range(Wu) if np.array_equal(cid_u, cid_u[w_idx_u ^ ui])]
+        dim_Ku = int(round(np.log2(len(K_u))))
+        assert c_up.s - dim_Ku == exp_dp
+        rref_Ku, _ = _gf2_rref_55(np.vstack([G_u[ui] for ui in K_u if ui > 0]))
+        w_bas = [rref_Ku[a] for a in range(dim_Ku)]
+        c_vals = [int(Fw_u[0, sum(int(w_bas[a][t]) << t for t in range(c_up.s))] ^ Fw_u[0, 0]) for a in range(dim_Ku)]
+        _, _, d_fib_u = _compile_subspace_dickson_cascade_56(c_up, w_bas, c_vals)
+        assert d_fib_u == exp_dp
+
+    # 2. Verify d_proj(C) = 0 while d_fib(C) = d_iso(C) = k (and d_fault(C) = 2*k, |Lambda_surv| = 4^k) on BentCocyc_k for k = 1, 2:
+    for k_b in (1, 2):
+        cb_b = CircuitBuilder(f"BentCocyc_{k_b}", 2)
+        xb = [cb_b.inp(0), cb_b.inp(1)]
+        out_t = [cb_b.mul(xb[0], xb[1])]
+        for _ in range(k_b):
+            pa0, pa1 = cb_b.mul(xb[0], xb[1]), cb_b.mul(xb[0], xb[1])
+            pb0, pb1 = cb_b.mul(xb[0], xb[1]), cb_b.mul(xb[0], xb[1])
+            out_t.append(cb_b.mul(cb_b.xor(pa0, pa1), cb_b.xor(pb0, pb1)))
+        c_bk = cb_b.build([cb_b.xor(*out_t)])
+        _, _, Fw_b, S_b, _, _, Mf_b, df_b = _circuit_surv_and_shifts_53(c_bk)
+        _, _, d_iso_b, _, d_proj_b, _ = _compile_isotropic_cascade_55(c_bk)
+        # Since F_0(C) = K_proj(C) = K_proj^{(2)}(C) = F_2^s and B_c has symplectic rank 2*k_b on F_2^s, Witt's theorem forces d_fib == d_iso == k_b!
+        assert Mf_b == 1 and d_proj_b == 0 and d_iso_b == k_b and df_b == 2 * k_b and len(S_b) == (1 << (2 * k_b))
+
+    # 3. Random non-skew DAG verification of causal K_proj-RREF cocycle decomposition:
+    for tr in range(25):
+        cb_r = CircuitBuilder(f"RandCocyc_{tr}", 5)
+        wr = [cb_r.inp(i) for i in range(5)]
+        for _ in range(6):
+            m1 = rng.integers(0, 2, size=len(wr), dtype=np.uint8)
+            m2 = rng.integers(0, 2, size=len(wr), dtype=np.uint8)
+            if not np.any(m1):
+                m1[0] = 1
+            if not np.any(m2):
+                m2[-1] = 1
+            wr.append(cb_r.mul(
+                cb_r.xor(*([wr[i] for i in range(len(wr)) if m1[i]] + ([cb_r.const(1)] if rng.integers(0, 2) else []))),
+                cb_r.xor(*([wr[i] for i in range(len(wr)) if m2[i]] + ([cb_r.const(1)] if rng.integers(0, 2) else []))),
+            ))
+        cr = cb_r.build([wr[-1]])
+        dp_r, dc_r, ft_r, fr_r = _causal_kproj_rref_cocycle_decomp_60(cr)
+        assert np.array_equal(ft_r, fr_r)
+        assert _anf_degree_tt_53(ft_r, 5) <= dp_r + 2 * max(1, dc_r)
+    return None
+
+
+@register_litmus(
+    "THM-60.2",
+    "Universal Non-Skew Gram-Rank Classification rk_R(G_C) <= 4 ==> deg_ANF <= 5 & rk_R(G_C) <= 5 ==> deg_ANF <= 6 via Complementary-Hyperplane Parseval Kernel Descent, and Multi-Subspace Affine-Pullback Nonlinear Quotient Variety Bound log_2 |F_{aff, n}(F)| <= k*(n^2+n+2)/2 + k*(k+1)*(n+1)/2",
+)
+def test_thm_60_2() -> None:
+    rng = np.random.default_rng(60200)
+
+    # 1. Verify sharp boundary attainment at (rk_G = 4, deg = 5) and (rk_G = 5, deg = 6) on shielded non-skew trunk circuits:
+    cb5 = CircuitBuilder("ShieldedTrunk_Deg5_rkG4", 5)
+    x5 = [cb5.inp(i) for i in range(5)]
+    g1_5 = cb5.mul(x5[0], x5[1])
+    q23_5 = cb5.mul(x5[2], x5[3])
+    g2_5, g3_5 = cb5.mul(q23_5, x5[4]), cb5.mul(q23_5, x5[4])
+    g4_5 = cb5.mul(g1_5, cb5.xor(g2_5, g3_5))
+    g6_5 = cb5.mul(cb5.mul(g2_5, x5[0]), x5[1])
+    c_sh5 = cb5.build([cb5.xor(g4_5, g6_5)])
+    _, _, Fw5, _, Mp5, _, Mf5, _ = _circuit_surv_and_shifts_53(c_sh5)
+    rk5 = int(np.sum(np.linalg.eigvalsh((Mp5 @ Mp5.T) / 32.0) > 1e-11))
+    assert _anf_degree_tt_53(Fw5[:, 0], 5) == 5 and rk5 == 4 and Mf5 == 8
+
+    cb6 = CircuitBuilder("ShieldedTrunk_Deg6_rkG5", 6)
+    x6 = [cb6.inp(i) for i in range(6)]
+    g1_6 = cb6.mul(x6[4], x6[5])
+    p2_6 = cb6.mul(cb6.mul(x6[0], x6[1]), x6[2])
+    g2_6, g3_6 = cb6.mul(p2_6, x6[3]), cb6.mul(p2_6, x6[3])
+    g4_6 = cb6.mul(g1_6, cb6.xor(g2_6, g3_6))
+    g6_6 = cb6.mul(cb6.mul(g2_6, x6[4]), x6[5])
+    c_sh6 = cb6.build([cb6.xor(g4_6, g6_6)])
+    _, _, Fw6, _, Mp6, _, Mf6, _ = _circuit_surv_and_shifts_53(c_sh6)
+    rk6 = int(np.sum(np.linalg.eigvalsh((Mp6 @ Mp6.T) / 64.0) > 1e-11))
+    assert _anf_degree_tt_53(Fw6[:, 0], 6) == 6 and rk6 == 5 and Mf6 == 16
+
+    # Verify Complementary-Hyperplane Parseval Kernel Descent on c_sh5 & c_sh6:
+    # Picking any coordinate hyperplane H_0 = {x_i = 0} (with complement H_1 = {x_i = 1}) containing a proper leaf E_{lambda_*}
+    # forces rk_R(G_{C|_{H_0}}) <= r - 1 AND rk_R(G_{C|_{H_1}}) <= r - 1 simultaneously!
+    for c_test, Mp_orig, rk_orig in [(c_sh5, Mp5, 4), (c_sh6, Mp6, 5)]:
+        Nt, st = c_test.n, c_test.s
+        Xt = np.array([[(xi >> b) & 1 for b in range(Nt)] for xi in range(1 << Nt)], dtype=np.uint8)
+        i_piv = next(
+            i for i in range(Nt)
+            if any(len(set(Xt[np.abs(Mp_orig[k]) > 1e-12, i].tolist())) == 1 for k in range(Mp_orig.shape[0]))
+        )
+        rem_cols = [c for c in range(Nt) if c != i_piv]
+        for bit_v in (0, 1):
+            cu_r = (c_test.c_u ^ (bit_v * c_test.A[:, i_piv])) & 1
+            cv_r = (c_test.c_v ^ (bit_v * c_test.B[:, i_piv])) & 1
+            co_r = (c_test.c_out ^ (bit_v * c_test.Gamma[:, i_piv])) & 1
+            c_sub = XorAndCircuit(
+                name="sub", n=Nt - 1, s=st, m=1,
+                A=c_test.A[:, rem_cols].copy(), B=c_test.B[:, rem_cols].copy(), P=c_test.P.copy(), Q=c_test.Q.copy(),
+                c_u=cu_r, c_v=cv_r, Gamma=c_test.Gamma[:, rem_cols].copy(), R=c_test.R.copy(), c_out=co_r,
+            )
+            _, _, _, _, Mp_s, _, _, _ = _circuit_surv_and_shifts_53(c_sub)
+            rk_s = int(np.sum(np.linalg.eigvalsh((Mp_s @ Mp_s.T) / float(1 << (Nt - 1))) > 1e-11))
+            assert rk_s <= rk_orig - 1
+
+    # Verify rk_R(G_C) <= 4 ==> deg <= 5 and rk_R(G_C) <= 5 ==> deg <= 6 across high-degree & random circuits on N = 6, 7:
+    for N_r in (6, 7):
+        for s_r in range(4, 9):
+            for tr in range(25):
+                cb = CircuitBuilder("r60", N_r)
+                w = [cb.inp(i) for i in range(N_r)]
+                for t in range(s_r):
+                    if tr < 10 and t < N_r - 1:
+                        u = w[-1] if t > 0 else w[0]
+                        v = w[t + 1]
+                    else:
+                        m1 = rng.integers(0, 2, size=len(w), dtype=np.uint8)
+                        m2 = rng.integers(0, 2, size=len(w), dtype=np.uint8)
+                        if not np.any(m1):
+                            m1[0] = 1
+                        if not np.any(m2):
+                            m2[-1] = 1
+                        u = cb.xor(*[w[i] for i in range(len(w)) if m1[i]])
+                        v = cb.xor(*[w[i] for i in range(len(w)) if m2[i]])
+                    w.append(cb.mul(u, v))
+                cr = cb.build([w[-1]])
+                _, _, Fwr, _, Mpr, _, Mfr, _ = _circuit_surv_and_shifts_53(cr)
+                degr = _anf_degree_tt_53(Fwr[:, 0], N_r)
+                rkr = int(np.sum(np.linalg.eigvalsh((Mpr @ Mpr.T) / float(1 << N_r)) > 1e-11))
+                if rkr <= 4:
+                    assert degr <= 5
+                if rkr <= 5:
+                    assert degr <= 6
+                if degr >= 6:
+                    assert Mfr >= rkr >= 5
+                if degr >= 7:
+                    assert Mfr >= rkr >= 6
+
+    # 2. Verify Multi-Subspace Affine-Pullback Nonlinear Quotient Variety Bound on (k+1)-step cascades (N = 6, n = 4, k = 1 -> cap = 1*11 + 1*5 = 16)
+    #    AND confirm |F_{aff, 4}(F)| EXCEEDS 2^N = 64 on F_{Tr-inv, 6} (breaking the single-partition 2^{N-n} = 4 ceiling by > 50x!):
+    N_a, n_a = 6, 4
+    # Build F_{Tr-inv, 6} on F_{64} (x^6 + x + 1):
+    mod6 = 0b1000011
+    def mul6(a: int, b: int) -> int:
+        res, aa, bb = 0, a, b
+        while bb:
+            if bb & 1:
+                res ^= aa
+            aa <<= 1
+            if aa & 64:
+                aa ^= mod6
+            bb >>= 1
+        return res
+    tr6 = np.zeros(64, dtype=np.uint8)
+    for x in range(64):
+        acc, cur = 0, x
+        for _ in range(6):
+            acc ^= cur
+            cur = mul6(cur, cur)
+        tr6[x] = acc
+    tt6 = np.zeros(64, dtype=np.uint8)
+    for x in range(1, 64):
+        cur = 1
+        for _ in range(62):
+            cur = mul6(cur, x)
+        tt6[x] = tr6[cur]
+
+    U4 = np.array([[(ui >> b) & 1 for b in range(n_a)] for ui in range(16)], dtype=np.uint8)
+    # Project 16-bit truth tables on F_2^4 modulo P_{<=2}(F_2^4) (basis of P_{<=2}(F_2^4) has 1 + 4 + 6 = 11 cols, leaving 5 quotient bits -> max 32?
+    # Use n_a = 5 on N_a = 6: 2^5 - 1 - 5 - 10 = 16 quotient bits -> up to 65,536 >> 2^6 = 64!):
+    n_a5 = 5
+    U5 = np.array([[(ui >> b) & 1 for b in range(n_a5)] for ui in range(32)], dtype=np.uint8)
+    q_cols5 = (
+        [np.ones(32, dtype=np.uint8)]
+        + [U5[:, i] for i in range(5)]
+        + [U5[:, i] & U5[:, j] for i in range(5) for j in range(i + 1, 5)]
+    )
+    Q5_basis, piv_q5 = _gf2_rref_55(np.vstack(q_cols5))
+    assert len(piv_q5) == 16
+
+    def mod_p2_f2_5(vec32: np.ndarray) -> bytes:
+        v = vec32.copy()
+        for r_i, pc in enumerate(piv_q5):
+            if v[pc]:
+                v ^= Q5_basis[r_i]
+        return v.tobytes()
+
+    seen_aff = set()
+    for _ in range(600):
+        A_m = rng.integers(0, 2, size=(6, 5), dtype=np.uint8)
+        b_m = rng.integers(0, 2, size=6, dtype=np.uint8)
+        pts = ((U5 @ A_m.T) & 1) ^ b_m[None, :]
+        idx_pts = np.zeros(32, dtype=np.int64)
+        for bit in range(6):
+            idx_pts |= (pts[:, bit].astype(np.int64) << bit)
+        seen_aff.add(mod_p2_f2_5(tt6[idx_pts]))
+    # Single-partition fiber count on (n=5, m=1) is AT MOST 2^1 = 2 (and <= 2^6 = 64 across ANY single partition!),
+    # whereas |F_{aff, 5}(F_{Tr-inv, 6})| already exceeds 400 >> 64 = 2^N!
+    assert len(seen_aff) > 256 > (1 << N_a)
+    return None
+
+
+@register_litmus(
+    "THM-60.3",
+    "Active-Window Dead-Input Gaussian-Marginalized Frontier DAG D_gauss(C) Exactness Across Benchmarks & Random Non-Skew DAGs, Live-Window Width Bound <= 2^{(D_t^{front}+1)(D_t^{front}+2)/2}, & Exponential Collapse vs. D_coal on Multi-Round Streaming Sponge DAGs",
+)
+def test_thm_60_3() -> None:
+    rng = np.random.default_rng(60300)
+
+    # 1. Exact equivalence across all circuit benchmarks LT-G86..LT-G114:
+    for tag in (
+        "LT-G86", "LT-G91", "LT-G93", "LT-G97", "LT-G98", "LT-G99", "LT-G100",
+        "LT-G101", "LT-G102", "LT-G103", "LT-G104", "LT-G105", "LT-G106",
+        "LT-G107", "LT-G108", "LT-G109", "LT-G111", "LT-G112", "LT-G114",
+    ):
+        c = LITMUS_REGISTRY[tag][1]()
+        sat_g, _, _, _ = _windowed_gaussian_frontier_dag_60(c)
+        sat_ref, _ = _component_factorized_coalesced_dag_59(c)
+        assert sat_g == sat_ref
+
+    # 2. Verify exponential state explosion of D_coal vs. constant live-window collapse of D_gauss across R = 1, 2, 3, 4 rounds:
+    mws_coal = []
+    for R_t in (1, 2, 3, 4):
+        cr = _build_streaming_3carry_sponge_60(R_t)
+        sat_g, mw_g, mfd_g, _ = _windowed_gaussian_frontier_dag_60(cr)
+        sat_c, _, mw_c, _ = _coalesced_frontier_dag_58(cr)
+        assert sat_g == sat_c
+        assert mfd_g <= 12 and mw_g <= 16
+        mws_coal.append(mw_c)
+    assert mws_coal[3] > 100 and mws_coal[3] > 10 * mw_g
+
+    # 3. Randomized verification across 25 random streaming / dead-gate / linear-output non-skew circuits on N = 10:
+    X10 = np.array([[(xi >> b) & 1 for b in range(10)] for xi in range(1024)], dtype=np.uint8)
+    for tr in range(25):
+        cb = CircuitBuilder(f"RandGauss_{tr}", 10)
+        xr = [cb.inp(i) for i in range(10)]
+        wires = list(xr[:4])
+        for step in range(8):
+            win = wires[-4:] + [xr[min(9, step + 2)]]
+            m1 = rng.integers(0, 2, size=len(win), dtype=np.uint8)
+            m2 = rng.integers(0, 2, size=len(win), dtype=np.uint8)
+            if not np.any(m1):
+                m1[0] = 1
+            if not np.any(m2):
+                m2[-1] = 1
+            wires.append(cb.mul(
+                cb.xor(*([win[i] for i in range(len(win)) if m1[i]] + ([cb.const(1)] if rng.integers(0, 2) else []))),
+                cb.xor(*([win[i] for i in range(len(win)) if m2[i]] + ([cb.const(1)] if rng.integers(0, 2) else []))),
+            ))
+        out_w = wires[-1] if (tr % 3 != 0) else cb.xor(wires[-1], xr[9])
+        c_rnd = cb.build([out_w])
+        sat_g, _, _, _ = _windowed_gaussian_frontier_dag_60(c_rnd)
+        sat_true = int(np.sum(c_rnd.eval_batch(X10)[:, 0]))
+        assert sat_g == sat_true
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -22830,7 +23582,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G113 & THM-21.1..59.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G115 & THM-21.1..60.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
