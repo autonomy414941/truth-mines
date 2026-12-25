@@ -24,13 +24,15 @@ open TensorProduct MulOpposite Module
 
 namespace TruthMines.Core.Algebra.CentralSimple
 
+section Mechanism
+
 variable {K A B : Type*} [Field K] [Ring A] [Ring B]
   [Algebra K A] [Algebra K B] [Nontrivial A]
   [IsSimpleRing B] [FiniteDimensional K A]
 
 /-- The conjugacy mechanism given a surjective opposite-enveloping
 action of the finite-dimensional codomain. -/
-theorem exists_unit_conj_of_opposite_enveloping_surjective
+private theorem exists_unit_conj_of_opposite_enveloping_surjective
     (h : Function.Surjective (AlgHom.mulLeftRight K Aᵐᵒᵖ))
     (f g : B →ₐ[K] A) :
     ∃ u : Aˣ, ∀ b, g b = (u : A) * f b * (↑u⁻¹ : A) := by
@@ -73,5 +75,26 @@ theorem conjugatingUnit_eq_scalar_mul [Algebra.IsCentral K A]
     (u : A) = (v : A) * w := by simp [w]
     _ = (v : A) * algebraMap K A k := by rw [hk]
     _ = algebraMap K A k * (v : A) := (Algebra.commutes k (v : A)).symm
+
+end Mechanism
+
+variable {K A B : Type*} [Field K] [Ring A] [Ring B]
+  [Algebra K A] [Algebra K B] [Algebra.IsCentral K A]
+  [IsSimpleRing A] [IsSimpleRing B] [FiniteDimensional K A]
+
+/-- The Skolem–Noether theorem: any two algebra homomorphisms from a
+simple algebra into a finite-dimensional central simple algebra
+are conjugate by a unit of the codomain. The domain need not be
+central or assumed finite-dimensional. -/
+theorem skolemNoether (f g : B →ₐ[K] A) :
+    ∃ u : Aˣ, ∀ b, g b = (u : A) * f b * (↑u⁻¹ : A) :=
+  exists_unit_conj_of_opposite_enveloping_surjective
+    (TruthMines.Core.Algebra.BrauerGroup.centralSimple_mulLeftRight_surjective K Aᵐᵒᵖ) f g
+
+/-- In particular, every algebra automorphism of a finite-dimensional
+central simple algebra is inner. -/
+theorem skolemNoether_algEquiv (e : A ≃ₐ[K] A) :
+    ∃ u : Aˣ, ∀ a, e a = (u : A) * a * (↑u⁻¹ : A) :=
+  skolemNoether (AlgHom.id K A) e.toAlgHom
 
 end TruthMines.Core.Algebra.CentralSimple

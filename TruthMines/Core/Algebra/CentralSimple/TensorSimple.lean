@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Algebra.Azumaya.Defs
+public import TruthMines.Core.Algebra.BrauerGroup.Enveloping
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.TwoSidedIdeal.Operations
@@ -119,6 +119,14 @@ theorem tensor_isSimple_of_enveloping_surjective [Nontrivial A] [IsSimpleRing B]
     apply I.one_mem_iff.mp
     have hh := (TwoSidedIdeal.mem_comap j).1 hone
     simpa only [map_one] using hh
+
+/-- The tensor product of a finite central simple algebra and any
+simple algebra over the same field is simple, even when the second
+algebra has larger center. -/
+theorem centralSimple_tensor_simple [Algebra.IsCentral K A] [IsSimpleRing A]
+    [IsSimpleRing B] : IsSimpleRing (A ⊗[K] B) :=
+  tensor_isSimple_of_enveloping_surjective K A B
+    (TruthMines.Core.Algebra.BrauerGroup.centralSimple_mulLeftRight_surjective K A)
 
 end Coefficients
 

@@ -29,14 +29,6 @@ def unitConjugationHom : Aˣ →* (A ≃ₐ[K] A) :=
 theorem unitConjugationHom_apply (u : Aˣ) (a : A) :
     unitConjugationHom K A u a = (u : A) * a * (↑u⁻¹ : A) := rfl
 
-/-- Scalar units embed injectively in the units of a nontrivial algebra. -/
-theorem scalarUnits_injective [Nontrivial A] :
-    Function.Injective (Units.map (algebraMap K A).toMonoidHom) := by
-  intro u v h
-  apply Units.ext
-  apply (FaithfulSMul.algebraMap_injective K A)
-  exact congrArg Units.val h
-
 /-- The scalar-unit image is the entire kernel of inner conjugation
 for a central algebra. -/
 theorem unitConjugationHom_ker [Nontrivial A] [Algebra.IsCentral K A] :
@@ -59,5 +51,27 @@ theorem unitConjugationHom_ker [Nontrivial A] [Algebra.IsCentral K A] :
     change algebraMap K A (k : K) * a * algebraMap K A (↑k⁻¹ : K) = a
     rw [Algebra.commutes (k : K) a, mul_assoc, ← map_mul]
     simp
+
+/-- The inner conjugation homomorphism is surjective for a
+finite-dimensional central simple algebra. -/
+theorem unitConjugationHom_surjective [Algebra.IsCentral K A] [IsSimpleRing A]
+    [FiniteDimensional K A] :
+    Function.Surjective (unitConjugationHom K A) := by
+  intro e
+  obtain ⟨u,hu⟩ := skolemNoether_algEquiv (K := K) e
+  refine ⟨u,?_⟩
+  ext a
+  exact (hu a).symm
+
+/-- The usual short exact sequence of groups for a central simple
+algebra: scalar units inject into all units, with image the kernel
+of conjugation, and conjugation surjects onto algebra automorphisms. -/
+theorem scalarUnits_innerAut_shortExact [Algebra.IsCentral K A] [IsSimpleRing A]
+    [FiniteDimensional K A] :
+    Function.Injective (Units.map (algebraMap K A).toMonoidHom) ∧
+      (unitConjugationHom K A).ker = (Units.map (algebraMap K A).toMonoidHom).range ∧
+      Function.Surjective (unitConjugationHom K A) :=
+  ⟨Units.map_injective (FaithfulSMul.algebraMap_injective K A),
+    unitConjugationHom_ker K A,unitConjugationHom_surjective K A⟩
 
 end TruthMines.Core.Algebra.CentralSimple
