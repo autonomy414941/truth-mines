@@ -75,6 +75,21 @@ private theorem commonDenominators (u v : T) :
   · simp only [map_mul,←hu]; ring
   · simp only [map_mul,←hv]; ring
 
+/-- Evaluate an ambient local unit by any fraction presentation, with no
+common-factor assumptions on numerators lying on different branches. -/
+theorem branchResidueOrder_of_presentation (x : T) (hx : IsUnit x) (e d : A)
+    (he' : g e ∉ P.val) (hd : g d ∉ P.val)
+    (he : algebraMap A T e = algebraMap A T d*x) :
+    branchResidueOrder P (ambientBranchResidue P g x) =
+      ((Ring.ord Q (Ideal.Quotient.mk P.val (g e))).toNat : ℤ) -
+      ((Ring.ord Q (Ideal.Quotient.mk P.val (g d))).toNat : ℤ) := by
+  have hd' := (IsLocalization.AtPrime.isUnit_to_map_iff T C d).mpr hd
+  rw [←branchResidueOrder_map P he', ←branchResidueOrder_map P hd,
+    ←ambientBranchResidue_map P g e,he,map_mul,branchResidueOrder_mul P
+      (hd'.map (ambientBranchResidue P g)).ne_zero (hx.map (ambientBranchResidue P g)).ne_zero,
+    ambientBranchResidue_map]
+  abel
+
 include hg in
 /-- Intrinsic generic computation when the local parameter is represented by
 an element of the ambient ring; the units can be arbitrary local units. -/
@@ -92,19 +107,10 @@ theorem herbrand_localUnits (a b π₀ : A) (i j : ℕ) (hn : 0 < i+j)
   have hd' := (IsLocalization.AtPrime.isUnit_to_map_iff T C d).mpr hd
   have hu' : g U ∉ P.val := (IsLocalization.AtPrime.isUnit_to_map_iff T C U).mp (eu ▸ hd'.mul hu)
   have hv' : g W ∉ P.val := (IsLocalization.AtPrime.isUnit_to_map_iff T C W).mp (ev ▸ hd'.mul hv)
-  have ord (e : A) (x : T) (hx : IsUnit x) (he : algebraMap A T e = algebraMap A T d*x)
-      (he' : g e ∉ P.val) :
-      ((Ring.ord Q (Ideal.Quotient.mk P.val (g e))).toNat : ℤ) -
-      ((Ring.ord Q (Ideal.Quotient.mk P.val (g d))).toNat : ℤ) =
-        branchResidueOrder P (ambientBranchResidue P g x) := by
-    rw [←branchResidueOrder_map P he', ←branchResidueOrder_map P hd,
-      ←ambientBranchResidue_map P g e,he,map_mul,branchResidueOrder_mul P
-        (hd'.map (ambientBranchResidue P g)).ne_zero (hx.map (ambientBranchResidue P g)).ne_zero,
-      ambientBranchResidue_map]
-    abel
   have H := herbrand_clearedUnits g hg P a b π₀ d U W i j hn hk hπ u v hu hv ha hb hd hu' hv' eu ev h hf
   dsimp only at H
-  rwa [ord W v hv ev hv',ord U u hu eu hu'] at H
+  rwa [←branchResidueOrder_of_presentation P g v hv W d hv' hd ev,
+    ←branchResidueOrder_of_presentation P g u hu U d hu' hd eu] at H
 
 /-- Orders of nonzero residues turn powers into integer multiples. -/
 theorem branchResidueOrder_pow {x : κ} (hx : x ≠ 0) (n : ℕ) :
