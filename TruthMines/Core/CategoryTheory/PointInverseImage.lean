@@ -11,7 +11,7 @@ The comparison is the adjoint mate of reindexing the actual skyscraper
 products. Its germ formula identifies the actual unit map, and the unit
 and counit stalk equations follow for a direct image comparison with
 the indicated germ formula. This is the point comparison underlying
-Stacks, Theorem 59.29.10 and Proposition 59.46.4.
+Stacks, Lemma 59.36.2(3) and Proposition 59.46.4.
 -/
 
 @[expose] public section
