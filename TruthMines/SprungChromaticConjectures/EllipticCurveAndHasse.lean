@@ -44,12 +44,6 @@ namespace TruthMines.SprungChromaticConjectures
 open TruthMines.Core.NumberTheory.Arith.Local (natCard_residueField_padicInt)
 export TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction (hasse_bound_finiteField four_mul_prime_ne_sq)
 
-
-/-! ## Section 1: Characteristic-Free Hasse Bound Over Arbitrary Finite Fields `𝔽_q` -/
-
-
-
-
 /-! ## Section 2: Good Supersingular Reduction on `WeierstrassCurve ℚ`, Strict Hasse Bound `a_p(W)² < 4 p`,
     Exceptional Trace Classification `(p, a_p) ∈ {(2, ±2), (3, ±3)}`, and `TameDelta` -/
 

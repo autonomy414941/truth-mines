@@ -1253,10 +1253,9 @@ Elliptic Curves*, 2nd ed., GTM 106, Ch. V, Theorem 1.1. It also derives
 unconditional local and global Hasse–Weil $L$-series theory for an arbitrary
 Weierstrass curve `W : WeierstrassCurve K` over any number field $K$, directly
 on Mathlib's `WeierstrassCurve.LFunction` and `WeierstrassCurve.LSeries`
-(Silverman, *The Arithmetic of Elliptic Curves*, Ch. V, Theorem 1.1 and
-*Advanced Topics in the Arithmetic of Elliptic Curves*, GTM 151, Ch. II, §10;
-Neukirch, *Algebraic Number Theory*, Ch. VII, §10; Serre, *Facteurs locaux des
-fonctions zêta des variétés algébriques*). It establishes:
+(Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Ch. V,
+Theorem 1.1 and Appendix C, §16; Serre, *Facteurs locaux des fonctions zêta des
+variétés algébriques*, Séminaire Delange–Pisot–Poitou 1969/70, Exp. 19). It establishes:
 - canonical residue-field identification
   `(A ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K)`
   (`adicCompletionResidueFieldEquiv`, `adicCompletionResidueFieldEquiv_mk`),

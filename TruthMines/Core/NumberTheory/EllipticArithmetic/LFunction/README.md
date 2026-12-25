@@ -146,10 +146,10 @@ and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
   Math. 175 (1936), 55–62, 69–88, 193–208, and J. H. Silverman, *The Arithmetic of Elliptic
   Curves*, 2nd ed., GTM 106, Springer (2009), Ch. V, Theorem 1.1 (characteristic-free Hasse bound:
   `LocalReduction/HasseBound.lean` `hasse_bound_finiteField`, `hasse_bound_primeField_strict`).
-- J. H. Silverman, *Advanced Topics in the Arithmetic of Elliptic Curves*, GTM 151, Springer
-  (1994), Ch. II, §10; J. Neukirch, *Algebraic Number Theory*, Springer (1999), Ch. VII, §10; and
-  J.-P. Serre, *Facteurs locaux des fonctions zêta des variétés algébriques*, Séminaire
-  Delange–Pisot–Poitou (1969/70), Exp. 19 (number-field Hasse–Weil `L`-series Euler product,
-  absolute convergence, and non-vanishing on `{3 / 2 < s.re}`:
-  `abs_numberField_LFunction_le_zeta_pow_mul_sqrt`, `hasProd_numberFieldEulerFactor_LSeries`,
+- J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer (2009),
+  Appendix C, §16, and J.-P. Serre, *Facteurs locaux des fonctions zêta des variétés algébriques*,
+  Séminaire Delange–Pisot–Poitou (1969/70), Exp. 19 (number-field Hasse–Weil `L`-series Euler
+  product, absolute convergence, analyticity, and non-vanishing on `{3 / 2 < s.re}`:
+  `abs_numberField_LFunction_le_zeta_pow_mul_sqrt`, `abscissaOfAbsConv_numberField_LFunction_le`,
+  `analyticOnNhd_numberField_LSeries`, `hasProd_numberFieldEulerFactor_LSeries`,
   `weierstrassLSeries_eq_tprod_numberFieldEulerFactor`, `weierstrassLSeries_ne_zero`).
