@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Algebra.CentralSimple.ReducedNorm
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import TruthMines.Core.Algebra.Polynomial.HomogeneousDeterminant
 
 /-!
 # Homogeneous polynomial form of the reduced norm
@@ -46,18 +46,8 @@ degree. -/
 theorem splitNormMatrix_det_homogeneous
     (e : E ⊗[K] A ≃ₐ[E] Matrix (Fin n) (Fin n) E) (b : ι → A) :
     (splitNormMatrix e b).det.IsHomogeneous n := by
-  classical
-  rw [Matrix.det_apply']
-  apply IsHomogeneous.sum
-  intro s _
-  have h : (∏ i : Fin n, splitNormMatrix e b (s i) i).IsHomogeneous n := by
-    simpa using IsHomogeneous.prod Finset.univ
-      (fun i : Fin n => splitNormMatrix e b (s i) i) (fun _ => 1)
-      (fun i _ => splitNormMatrix_entry_homogeneous e b (s i) i)
-  have hs : (↑(↑(Equiv.Perm.sign s) : ℤ) : MvPolynomial ι E).IsHomogeneous 0 := by
-    simpa only [map_intCast] using
-      (isHomogeneous_C (σ:=ι) ((↑(Equiv.Perm.sign s) : ℤ) : E))
-  simpa only [zero_add] using hs.mul h
+  simpa using TruthMines.Core.Algebra.Polynomial.determinant_isHomogeneous
+    (splitNormMatrix e b) (splitNormMatrix_entry_homogeneous e b)
 
 /-- Galois descends the generic determinant coefficientwise,
 using a single genuine conjugator for all coordinates. -/
