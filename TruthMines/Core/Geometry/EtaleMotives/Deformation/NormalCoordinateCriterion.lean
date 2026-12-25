@@ -11,8 +11,8 @@ namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
-universe u
-variable {R σ : Type u} [CommRing R] (I : Ideal R) (v : σ → I)
+universe u v
+variable {R : Type u} {σ : Type v} [CommRing R] (I : Ideal R) (v : σ → I)
 local notation "B" => R ⧸ I
 local notation "V" => Ideal.Cotangent I
 local notation "A" => SymmetricAlgebra B V
