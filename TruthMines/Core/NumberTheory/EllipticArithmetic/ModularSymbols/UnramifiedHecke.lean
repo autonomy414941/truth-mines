@@ -510,6 +510,16 @@ diag(p,1) at none, and with rows (1,b),(0,p) at some b. -/
 @[no_expose] def primeHeckeCusp (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) (x : ManinCusps) :
     ManinCusps := rationalCuspTranslate (primeHeckeMatrix p i) x
 
+/-- The upper divisor action uses the same cusp representative as the
+upper summand of the prime Hecke action. -/
+theorem upperAct_edge (p : ℕ) [Fact p.Prime] (u : ZMod p) (x y : ManinCusps) :
+    upperAct p u (cuspDivisorFromInfty y - cuspDivisorFromInfty x) =
+      cuspDivisorFromInfty (primeHeckeCusp p (some u) y) -
+        cuspDivisorFromInfty (primeHeckeCusp p (some u) x) := by
+  unfold upperAct matrixAct
+  rw [rationalDegreeZeroRep_edge]
+  rfl
+
 /-- The cusp action of the standard determinant-p² representatives. The labels
 are diag(p²,1), the p middle matrices with diagonals (p,p), and the p² upper
 matrices with diagonals (1,p²). -/

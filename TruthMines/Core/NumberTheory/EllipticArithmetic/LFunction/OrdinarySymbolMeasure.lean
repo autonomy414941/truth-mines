@@ -2,6 +2,7 @@ module
 
 public import Mathlib.NumberTheory.Padics.Measure.Basic
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.UnramifiedHeckePowers
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.RamifiedHecke
 import Mathlib.NumberTheory.Padics.ProperSpace
 public import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.NumberTheory.Padics.Hensel
@@ -377,6 +378,17 @@ def symbolAt {R : Type*} [AddCommGroup R] (N : ℕ)
     (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (q : ℚ) : R :=
   φ (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp q))
 
+/-- The good-prime operator contributes the diagonal rational evaluation
+as well as the full sum of upper lifts. -/
+theorem symbolAt_comp_weightTwoHecke {R : Type*} [AddCommGroup R] {N : ℕ} (hcop : Nat.Coprime N p)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (q : ℚ) :
+    symbolAt N (φ.comp (weightTwoHecke N p (Fact.out : p.Prime).pos hcop)) q =
+      symbolAt N φ ((p : ℚ) * q) + ∑ b : ZMod p, symbolAt N φ ((q + b.val) / p) := by
+  change φ (weightTwoHecke N p (Fact.out : p.Prime).pos hcop
+    (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp q))) = _
+  rw [weightTwoHecke_prime, weightTwoHeckePrime_edge, map_sum, Fintype.sum_option]
+  simp only [symbolAt, primeHeckeCusp_infty, primeHeckeCusp_rational]
+
 /-- The unramified prime eigenrelation on rational cusp values, with no
 ordinarity or topological hypothesis on the coefficient ring. -/
 theorem symbolAt_Hecke_eigenrelation {R : Type*} [Ring R] {N : ℕ} (hcop : Nat.Coprime N p)
@@ -385,9 +397,18 @@ theorem symbolAt_Hecke_eigenrelation {R : Type*} [Ring R] {N : ℕ} (hcop : Nat.
     (q : ℚ) :
     a * symbolAt N φ q = symbolAt N φ ((p : ℚ) * q) +
       ∑ b : ZMod p, symbolAt N φ ((q + b.val) / p) := by
-  have h := hφ (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp q))
-  rw [weightTwoHecke_prime, weightTwoHeckePrime_edge, map_sum, Fintype.sum_option] at h
-  simpa only [symbolAt, primeHeckeCusp_infty, primeHeckeCusp_rational] using h.symm
+  rw [← symbolAt_comp_weightTwoHecke hcop φ q]
+  exact (hφ (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp q))).symm
+
+/-- At a prime dividing the modular-symbol level, precomposing by the
+integral `U_p` sums precisely the `p` rational lifts. -/
+theorem symbolAt_comp_weightTwoUp {R : Type*} [AddCommGroup R] (N : ℕ) (hpN : p ∣ N)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (q : ℚ) :
+    symbolAt N (φ.comp (weightTwoUp N p hpN)) q =
+      ∑ b : ZMod p, symbolAt N φ ((q + b.val) / p) := by
+  change φ (weightTwoUp N p hpN (weightTwoCuspEdge N (maninCuspAt 1) (rationalManinCusp q))) = _
+  rw [weightTwoUp_edge, map_sum]
+  simp only [symbolAt, primeHeckeCusp_infty, primeHeckeCusp_rational]
 
 /-- The unramified Hecke relation written as the sum over the actual p digits. -/
 theorem symbolAt_Hecke_digit_sum {A : Type*} [Ring A] {N : ℕ} (hcop : Nat.Coprime N p)
