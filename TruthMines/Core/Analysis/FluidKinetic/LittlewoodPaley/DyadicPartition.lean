@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.EmbeddingAlgebra
+public import TruthMines.Core.Geometry.RadoBallCovering
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -13,7 +14,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Smooth Periodic Littlewood–Paley Dyadic Partition of Unity
 
-This module constructs a dimension-generic (`d : ℕ`) smooth, even, radial Littlewood–Paley
+This module constructs a dimension-generic (`d : ℕ`) smooth, even Littlewood–Paley
 dyadic partition of unity on `Space d = ℝ^d`, defines the spectral frequency blocks `Δ_j`
 (`j : ℤ`, supported for `j ≥ -1`) and low-frequency partial-sum operators `S_j = ∑_{k=-1}^{j-1} Δ_k`
 on periodic Fourier sequences and on `PeriodicSobolev d s`, and proves:
@@ -43,105 +44,54 @@ namespace TruthMines.Core.Analysis.FluidKinetic.LittlewoodPaley
 noncomputable section
 
 open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
-open Filter Topology MeasureTheory TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic
+open Filter Topology MeasureTheory TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
 
 /-! ## Integer Frequency Vectors and Relation to `torusFreq` -/
 
-/-- Unscaled integer frequency vector `k ∈ ℝ^d` associated to a Fourier mode `k : Fin d → ℤ`. -/
-def intFreq {d : ℕ} (k : Fin d → ℤ) : Space d :=
-  WithLp.toLp 2 fun i : Fin d => (k i : ℝ)
-
 @[simp]
-theorem intFreq_apply {d : ℕ} (k : Fin d → ℤ) (i : Fin d) :
-    intFreq k i = (k i : ℝ) := rfl
+theorem intVec_zero {d : ℕ} : intVec (d := d) 0 = 0 := by
+  ext i; simp [intVec]
 
-@[simp]
-theorem intFreq_zero {d : ℕ} : intFreq (d := d) 0 = 0 := by
-  ext i; simp [intFreq]
+theorem intVec_neg {d : ℕ} (k : Fin d → ℤ) : intVec (-k) = -intVec k := by
+  ext i; simp [intVec]
 
-theorem intFreq_neg {d : ℕ} (k : Fin d → ℤ) : intFreq (-k) = -intFreq k := by
-  ext i; simp [intFreq]
+theorem intVec_add {d : ℕ} (k m : Fin d → ℤ) : intVec (k + m) = intVec k + intVec m := by
+  ext i; simp [intVec]
 
-theorem intFreq_add {d : ℕ} (k m : Fin d → ℤ) : intFreq (k + m) = intFreq k + intFreq m := by
-  ext i; simp [intFreq]
+theorem intVec_sub {d : ℕ} (k m : Fin d → ℤ) : intVec (k - m) = intVec k - intVec m := by
+  ext i; simp [intVec]
 
-theorem intFreq_sub {d : ℕ} (k m : Fin d → ℤ) : intFreq (k - m) = intFreq k - intFreq m := by
-  ext i; simp [intFreq]
-
-theorem torusFreq_eq_two_pi_smul_intFreq {d : ℕ} (k : Fin d → ℤ) :
-    torusFreq k = (2 * Real.pi) • intFreq k := by
-  ext i; simp [torusFreq_apply, intFreq_apply]
+theorem torusFreq_eq_two_pi_smul_intVec {d : ℕ} (k : Fin d → ℤ) :
+    torusFreq k = (2 * Real.pi) • intVec k := by
+  ext i; simp [torusFreq_apply, intVec_apply]
 
 theorem norm_torusFreq_eq {d : ℕ} (k : Fin d → ℤ) :
-    ‖torusFreq k‖ = 2 * Real.pi * ‖intFreq k‖ := by
-  rw [torusFreq_eq_two_pi_smul_intFreq, norm_smul, Real.norm_of_nonneg (by positivity)]
+    ‖torusFreq k‖ = 2 * Real.pi * ‖intVec k‖ := by
+  rw [torusFreq_eq_two_pi_smul_intVec, norm_smul, Real.norm_of_nonneg (by positivity)]
 
-theorem one_le_norm_intFreq {d : ℕ} {k : Fin d → ℤ} (hk : k ≠ 0) :
-    1 ≤ ‖intFreq k‖ := by
+theorem one_le_norm_intVec {d : ℕ} {k : Fin d → ℤ} (hk : k ≠ 0) :
+    1 ≤ ‖intVec k‖ := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hk
   have h1z : (1 : ℤ) ≤ |k i| := Int.one_le_abs hi
-  have h1r : (1 : ℝ) ≤ |intFreq k i| := by
+  have h1r : (1 : ℝ) ≤ |intVec k i| := by
     change (1 : ℝ) ≤ |(k i : ℝ)|
     exact_mod_cast h1z
-  exact h1r.trans (by simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le (intFreq k) i)
+  exact h1r.trans (by simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le (intVec k) i)
 
-theorem mem_freqCube_of_norm_intFreq_le {d R : ℕ} {k : Fin d → ℤ}
-    (hk : ‖intFreq k‖ ≤ (R : ℝ)) : k ∈ freqCube d R := by
+theorem mem_freqCube_of_norm_intVec_le {d R : ℕ} {k : Fin d → ℤ}
+    (hk : ‖intVec k‖ ≤ (R : ℝ)) : k ∈ freqCube d R := by
   rw [mem_freqCube_iff]
   intro i
-  have hle1 : |(k i : ℝ)| ≤ ‖intFreq k‖ := by
-    simpa only [Real.norm_eq_abs, intFreq_apply] using PiLp.norm_apply_le (intFreq k) i
+  have hle1 : |(k i : ℝ)| ≤ ‖intVec k‖ := by
+    simpa only [Real.norm_eq_abs, intVec_apply] using PiLp.norm_apply_le (intVec k) i
   exact_mod_cast hle1.trans hk
 
 /-! ## Smooth Even Bump Functions and Dyadic Symbols -/
 
-/-- Even-symmetrized smooth radial bump function on `Space d` equal to `1` on `‖ξ‖ ≤ rIn` and `0`
-on `‖ξ‖ ≥ rOut`. -/
-def symmBump (d : ℕ) (rIn rOut : ℝ) (hrIn : 0 < rIn) (h : rIn < rOut) (ξ : Space d) : ℝ :=
-  let b : ContDiffBump (0 : Space d) := ⟨rIn, rOut, hrIn, h⟩
-  (b ξ + b (-ξ)) / 2
-
-theorem contDiff_symmBump (d : ℕ) (rIn rOut : ℝ) (hrIn : 0 < rIn) (h : rIn < rOut) :
-    ContDiff ℝ (⊤ : ℕ∞) (symmBump d rIn rOut hrIn h) := by
-  let b : ContDiffBump (0 : Space d) := ⟨rIn, rOut, hrIn, h⟩
-  exact (b.contDiff.add (b.contDiff.comp contDiff_neg)).div_const 2
-
-theorem symmBump_neg (d : ℕ) (rIn rOut : ℝ) (hrIn : 0 < rIn) (h : rIn < rOut) (ξ : Space d) :
-    symmBump d rIn rOut hrIn h (-ξ) = symmBump d rIn rOut hrIn h ξ := by
-  unfold symmBump; simp [add_comm]
-
-theorem symmBump_nonneg (d : ℕ) (rIn rOut : ℝ) (hrIn : 0 < rIn) (h : rIn < rOut) (ξ : Space d) :
-    0 ≤ symmBump d rIn rOut hrIn h ξ := by
-  let b : ContDiffBump (0 : Space d) := ⟨rIn, rOut, hrIn, h⟩
-  exact div_nonneg (add_nonneg b.nonneg b.nonneg) (by norm_num)
-
-theorem symmBump_le_one (d : ℕ) (rIn rOut : ℝ) (hrIn : 0 < rIn) (h : rIn < rOut) (ξ : Space d) :
-    symmBump d rIn rOut hrIn h ξ ≤ 1 := by
-  let b : ContDiffBump (0 : Space d) := ⟨rIn, rOut, hrIn, h⟩
-  change (b ξ + b (-ξ)) / 2 ≤ 1
-  linarith [b.le_one (x := ξ), b.le_one (x := -ξ)]
-
-theorem symmBump_eq_one_of_norm_le {d : ℕ} {rIn rOut : ℝ} {hrIn : 0 < rIn} {h : rIn < rOut}
-    {ξ : Space d} (hξ : ‖ξ‖ ≤ rIn) : symmBump d rIn rOut hrIn h ξ = 1 := by
-  let b : ContDiffBump (0 : Space d) := ⟨rIn, rOut, hrIn, h⟩
-  have h1 : b ξ = 1 := b.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, dist_zero_right])
-  have h2 : b (-ξ) = 1 :=
-    b.one_of_mem_closedBall (by simpa [Metric.mem_closedBall, dist_zero_right, norm_neg])
-  change (b ξ + b (-ξ)) / 2 = 1
-  linarith
-
-theorem symmBump_eq_zero_of_norm_ge {d : ℕ} {rIn rOut : ℝ} {hrIn : 0 < rIn} {h : rIn < rOut}
-    {ξ : Space d} (hξ : rOut ≤ ‖ξ‖) : symmBump d rIn rOut hrIn h ξ = 0 := by
-  let b : ContDiffBump (0 : Space d) := ⟨rIn, rOut, hrIn, h⟩
-  have h1 : b ξ = 0 := b.zero_of_le_dist (by simpa [dist_zero_right])
-  have h2 : b (-ξ) = 0 := b.zero_of_le_dist (by simpa [dist_zero_right, norm_neg])
-  change (b ξ + b (-ξ)) / 2 = 0
-  linarith
-
 /-- Smooth even low-frequency cutoff `χ ∈ C_c^∞(ℝ^d)` with `χ = 1` on `‖ξ‖ ≤ 1` and `χ = 0` on
 `‖ξ‖ ≥ 3 / 2`. -/
 def lpCutoff (d : ℕ) : Space d → ℝ :=
-  symmBump d 1 (3 / 2) zero_lt_one (by norm_num)
+  (⟨1, 3 / 2, zero_lt_one, by norm_num⟩ : ContDiffBump (0 : Space d))
 
 /-- Smooth even dyadic shell `φ(ξ) = χ(ξ / 2) - χ(ξ) ∈ C_c^∞(ℝ^d)` supported in `{1 < ‖ξ‖ < 3}`. -/
 def lpShell (d : ℕ) (ξ : Space d) : ℝ :=
@@ -150,7 +100,7 @@ def lpShell (d : ℕ) (ξ : Space d) : ℝ :=
 /-- Thickened smooth low-frequency cutoff `χ̃ ∈ C_c^∞(ℝ^d)` with `χ̃ = 1` on `‖ξ‖ ≤ 3 / 2` and
 `χ̃ = 0` on `‖ξ‖ ≥ 2`, used in Bernstein kernel estimates. -/
 def thickLowCutoff (d : ℕ) : Space d → ℝ :=
-  symmBump d (3 / 2) 2 (by norm_num) (by norm_num)
+  (⟨3 / 2, 2, by norm_num, by norm_num⟩ : ContDiffBump (0 : Space d))
 
 /-- Thickened smooth annulus cutoff `φ̃ ∈ C_c^∞(ℝ^d)` with `φ̃ = 1` on `1 ≤ ‖ξ‖ ≤ 3` and
 `φ̃ = 0` for `‖ξ‖ ≤ 1 / 2` or `‖ξ‖ ≥ 4`. -/
@@ -158,32 +108,34 @@ def thickShellCutoff (d : ℕ) (ξ : Space d) : ℝ :=
   thickLowCutoff d ((2 : ℝ)⁻¹ • ξ) - thickLowCutoff d ((2 : ℝ) • ξ)
 
 theorem contDiff_lpCutoff (d : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (lpCutoff d) :=
-  contDiff_symmBump d 1 (3 / 2) zero_lt_one (by norm_num)
+  (⟨1, 3 / 2, zero_lt_one, by norm_num⟩ : ContDiffBump (0 : Space d)).contDiff
 
 theorem contDiff_lpShell (d : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (lpShell d) :=
   ((contDiff_lpCutoff d).comp (contDiff_const_smul (2 : ℝ)⁻¹)).sub (contDiff_lpCutoff d)
 
 theorem contDiff_thickLowCutoff (d : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (thickLowCutoff d) :=
-  contDiff_symmBump d (3 / 2) 2 (by norm_num) (by norm_num)
+  (⟨3 / 2, 2, by norm_num, by norm_num⟩ : ContDiffBump (0 : Space d)).contDiff
 
 theorem contDiff_thickShellCutoff (d : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (thickShellCutoff d) :=
   ((contDiff_thickLowCutoff d).comp (contDiff_const_smul (2 : ℝ)⁻¹)).sub
     ((contDiff_thickLowCutoff d).comp (contDiff_const_smul (2 : ℝ)))
 
 theorem lpCutoff_neg {d : ℕ} (ξ : Space d) : lpCutoff d (-ξ) = lpCutoff d ξ :=
-  symmBump_neg d 1 (3 / 2) zero_lt_one (by norm_num) ξ
+  (⟨1, 3 / 2, zero_lt_one, by norm_num⟩ : ContDiffBump (0 : Space d)).neg ξ
 
 theorem lpCutoff_nonneg {d : ℕ} (ξ : Space d) : 0 ≤ lpCutoff d ξ :=
-  symmBump_nonneg d 1 (3 / 2) zero_lt_one (by norm_num) ξ
+  (⟨1, 3 / 2, zero_lt_one, by norm_num⟩ : ContDiffBump (0 : Space d)).nonneg
 
 theorem lpCutoff_le_one {d : ℕ} (ξ : Space d) : lpCutoff d ξ ≤ 1 :=
-  symmBump_le_one d 1 (3 / 2) zero_lt_one (by norm_num) ξ
+  (⟨1, 3 / 2, zero_lt_one, by norm_num⟩ : ContDiffBump (0 : Space d)).le_one
 
 theorem lpCutoff_eq_one_of_norm_le {d : ℕ} {ξ : Space d} (hξ : ‖ξ‖ ≤ 1) : lpCutoff d ξ = 1 :=
-  symmBump_eq_one_of_norm_le hξ
+  (⟨1, 3 / 2, zero_lt_one, by norm_num⟩ : ContDiffBump (0 : Space d)).one_of_mem_closedBall
+    (by simpa [Metric.mem_closedBall, dist_zero_right])
 
 theorem lpCutoff_eq_zero_of_norm_ge {d : ℕ} {ξ : Space d} (hξ : 3 / 2 ≤ ‖ξ‖) : lpCutoff d ξ = 0 :=
-  symmBump_eq_zero_of_norm_ge hξ
+  (⟨1, 3 / 2, zero_lt_one, by norm_num⟩ : ContDiffBump (0 : Space d)).zero_of_le_dist
+    (by simpa [dist_zero_right])
 
 theorem lpShell_neg {d : ℕ} (ξ : Space d) : lpShell d (-ξ) = lpShell d ξ := by
   simp [lpShell, smul_neg, lpCutoff_neg]
@@ -214,11 +166,13 @@ theorem lpShell_le_one {d : ℕ} (ξ : Space d) : lpShell d ξ ≤ 1 := by
 
 theorem thickLowCutoff_eq_one_of_norm_le {d : ℕ} {ξ : Space d} (hξ : ‖ξ‖ ≤ 3 / 2) :
     thickLowCutoff d ξ = 1 :=
-  symmBump_eq_one_of_norm_le hξ
+  (⟨3 / 2, 2, by norm_num, by norm_num⟩ : ContDiffBump (0 : Space d)).one_of_mem_closedBall
+    (by simpa [Metric.mem_closedBall, dist_zero_right])
 
 theorem thickLowCutoff_eq_zero_of_norm_ge {d : ℕ} {ξ : Space d} (hξ : 2 ≤ ‖ξ‖) :
     thickLowCutoff d ξ = 0 :=
-  symmBump_eq_zero_of_norm_ge hξ
+  (⟨3 / 2, 2, by norm_num, by norm_num⟩ : ContDiffBump (0 : Space d)).zero_of_le_dist
+    (by simpa [dist_zero_right])
 
 theorem thickShellCutoff_eq_one_of_mem {d : ℕ} {ξ : Space d} (h1 : 1 ≤ ‖ξ‖) (h2 : ‖ξ‖ ≤ 3) :
     thickShellCutoff d ξ = 1 := by
@@ -661,13 +615,13 @@ theorem dyadicSymbol_remainder_eq_zero {d : ℕ} {ℓ j k : ℤ} (hj : -1 ≤ j)
 /-! ## Sobolev-Weight Comparability on Dyadic Supports -/
 
 /-- Explicit lower comparability constant for `(1 + ‖2π k‖²) ^ (s / 2) / 2^(js)` on the support
-of `dyadicSymbol d j (intFreq k)` (`j ≥ -1`). -/
+of `dyadicSymbol d j (intVec k)` (`j ≥ -1`). -/
 def weightLowConst (s : ℝ) : ℝ :=
   min (min (1 * (2 : ℝ) ^ s) (((1 + (3 * Real.pi) ^ 2) ^ (s / 2)) * (2 : ℝ) ^ s))
       (min ((2 * Real.pi) ^ s) ((1 + (6 * Real.pi) ^ 2) ^ (s / 2)))
 
 /-- Explicit upper comparability constant for `(1 + ‖2π k‖²) ^ (s / 2) / 2^(js)` on the support
-of `dyadicSymbol d j (intFreq k)` (`j ≥ -1`). -/
+of `dyadicSymbol d j (intVec k)` (`j ≥ -1`). -/
 def weightHighConst (s : ℝ) : ℝ :=
   max (max (1 * (2 : ℝ) ^ s) (((1 + (3 * Real.pi) ^ 2) ^ (s / 2)) * (2 : ℝ) ^ s))
       (max ((2 * Real.pi) ^ s) ((1 + (6 * Real.pi) ^ 2) ^ (s / 2)))
@@ -679,22 +633,22 @@ theorem weightHighConst_pos (s : ℝ) : 0 < weightHighConst s := by
   unfold weightHighConst; positivity
 
 theorem sobolevWeight_bounds_on_dyadicSymbol {d : ℕ} (s : ℝ) {j : ℤ} (hj : -1 ≤ j)
-    {k : Fin d → ℤ} (h : dyadicSymbol d j (intFreq k) ≠ 0) :
+    {k : Fin d → ℤ} (h : dyadicSymbol d j (intVec k) ≠ 0) :
     weightLowConst s * (2 : ℝ) ^ ((j : ℝ) * s) ≤ sobolevWeight s k ∧
       sobolevWeight s k ≤ weightHighConst s * (2 : ℝ) ^ ((j : ℝ) * s) := by
   have hpi : 0 < Real.pi := Real.pi_pos
-  have hnorm_eq : ‖torusFreq k‖ = 2 * Real.pi * ‖intFreq k‖ := norm_torusFreq_eq k
+  have hnorm_eq : ‖torusFreq k‖ = 2 * Real.pi * ‖intVec k‖ := norm_torusFreq_eq k
   by_cases hj1 : j = -1
   · subst hj1
-    have hlt : ‖intFreq k‖ < 3 / 2 := by
+    have hlt : ‖intVec k‖ < 3 / 2 := by
       have hlt0 := norm_lt_of_dyadicSymbol_ne_zero (by omega) h
       norm_num at hlt0
       exact hlt0
     have hlo : (1 : ℝ) ≤ 1 + ‖torusFreq k‖ ^ 2 := one_le_one_add_norm_torusFreq_sq k
     have hhi : 1 + ‖torusFreq k‖ ^ 2 ≤ 1 + (3 * Real.pi) ^ 2 := by
       rw [hnorm_eq]
-      have : 2 * Real.pi * ‖intFreq k‖ ≤ 3 * Real.pi := by nlinarith
-      nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi) (norm_nonneg (intFreq k))]
+      have : 2 * Real.pi * ‖intVec k‖ ≤ 3 * Real.pi := by nlinarith
+      nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi) (norm_nonneg (intVec k))]
     have hpow : (2 : ℝ) ^ s * (2 : ℝ) ^ (((-1 : ℤ) : ℝ) * s) = 1 := by
       rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2)]
       push_cast; simp
@@ -727,19 +681,19 @@ theorem sobolevWeight_bounds_on_dyadicSymbol {d : ℕ} (s : ℝ) {j : ℤ} (hj :
           _ ≤ weightHighConst s * (2 : ℝ) ^ (((-1 : ℤ) : ℝ) * s) := by
               gcongr; exact (le_max_left _ _).trans (le_max_left _ _)
   · have hj0 : 0 ≤ j := by omega
-    have hgt : (2 : ℝ) ^ j < ‖intFreq k‖ := norm_gt_of_dyadicSymbol_ne_zero hj0 h
-    have hlt : ‖intFreq k‖ < 3 * (2 : ℝ) ^ j := norm_lt_of_dyadicSymbol_ne_zero hj h
+    have hgt : (2 : ℝ) ^ j < ‖intVec k‖ := norm_gt_of_dyadicSymbol_ne_zero hj0 h
+    have hlt : ‖intVec k‖ < 3 * (2 : ℝ) ^ j := norm_lt_of_dyadicSymbol_ne_zero hj h
     have h2j_ge : (1 : ℝ) ≤ (2 : ℝ) ^ j := one_le_zpow₀ (by norm_num) hj0
     have hlo : (2 * Real.pi) ^ 2 * ((2 : ℝ) ^ j) ^ 2 ≤ 1 + ‖torusFreq k‖ ^ 2 := by
       rw [hnorm_eq]
-      have h1 : 2 * Real.pi * (2 : ℝ) ^ j ≤ 2 * Real.pi * ‖intFreq k‖ := by gcongr
+      have h1 : 2 * Real.pi * (2 : ℝ) ^ j ≤ 2 * Real.pi * ‖intVec k‖ := by gcongr
       have hsq := pow_le_pow_left₀ (by positivity) h1 2
       linarith
     have hhi : 1 + ‖torusFreq k‖ ^ 2 ≤ (1 + (6 * Real.pi) ^ 2) * ((2 : ℝ) ^ j) ^ 2 := by
       rw [hnorm_eq]
-      have h1 : 2 * Real.pi * ‖intFreq k‖ ≤ 6 * Real.pi * (2 : ℝ) ^ j := by nlinarith
+      have h1 : 2 * Real.pi * ‖intVec k‖ ≤ 6 * Real.pi * (2 : ℝ) ^ j := by nlinarith
       have h2 : (1 : ℝ) ≤ ((2 : ℝ) ^ j) ^ 2 := by nlinarith
-      nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi) (norm_nonneg (intFreq k))]
+      nlinarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 2 * Real.pi) (norm_nonneg (intVec k))]
     have hfac : (((2 : ℝ) ^ j) ^ 2) ^ (s / 2) = (2 : ℝ) ^ ((j : ℝ) * s) := by
       rw [← Real.rpow_intCast (2 : ℝ) j, ← Real.rpow_natCast ((2 : ℝ) ^ (j : ℝ)) 2,
           ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
@@ -784,28 +738,28 @@ theorem sobolevWeight_bounds_on_dyadicSymbol {d : ℕ} (s : ℝ) {j : ℤ} (hj :
 
 /-! ## Trigonometric Polynomial Blocks on `UnitAddTorus (Fin d)` -/
 
-/-- Finite frequency cube containing the support of `dyadicSymbol d j (intFreq ·)` and
-`lowSymbol d j (intFreq ·)` for every `j : ℤ`. -/
+/-- Finite frequency cube containing the support of `dyadicSymbol d j (intVec ·)` and
+`lowSymbol d j (intVec ·)` for every `j : ℤ`. -/
 def blockCube (d : ℕ) (j : ℤ) : Finset (Fin d → ℤ) :=
   freqCube d (3 * 2 ^ j.toNat)
 
 theorem mem_blockCube_of_dyadicSymbol_ne_zero {d : ℕ} {j : ℤ} (hj : -1 ≤ j)
-    {k : Fin d → ℤ} (h : dyadicSymbol d j (intFreq k) ≠ 0) : k ∈ blockCube d j := by
-  apply mem_freqCube_of_norm_intFreq_le
+    {k : Fin d → ℤ} (h : dyadicSymbol d j (intVec k) ≠ 0) : k ∈ blockCube d j := by
+  apply mem_freqCube_of_norm_intVec_le
   have hlt := norm_lt_of_dyadicSymbol_ne_zero hj h
   push_cast
-  calc ‖intFreq k‖ ≤ 3 * (2 : ℝ) ^ j := hlt.le
+  calc ‖intVec k‖ ≤ 3 * (2 : ℝ) ^ j := hlt.le
     _ ≤ 3 * (2 : ℝ) ^ j.toNat := by
         rw [← zpow_natCast]
         gcongr; norm_num
         omega
 
 theorem mem_blockCube_of_lowSymbol_ne_zero {d : ℕ} {j : ℤ}
-    {k : Fin d → ℤ} (h : lowSymbol d j (intFreq k) ≠ 0) : k ∈ blockCube d j := by
-  apply mem_freqCube_of_norm_intFreq_le
+    {k : Fin d → ℤ} (h : lowSymbol d j (intVec k) ≠ 0) : k ∈ blockCube d j := by
+  apply mem_freqCube_of_norm_intVec_le
   have hlt := norm_lt_of_lowSymbol_ne_zero h
   push_cast
-  calc ‖intFreq k‖ ≤ (3 / 2 : ℝ) * (2 : ℝ) ^ j := hlt.le
+  calc ‖intVec k‖ ≤ (3 / 2 : ℝ) * (2 : ℝ) ^ j := hlt.le
     _ ≤ 3 * (2 : ℝ) ^ j.toNat := by
         rw [← zpow_natCast]
         have h1 : (2 : ℝ) ^ j ≤ (2 : ℝ) ^ (j.toNat : ℤ) :=
@@ -816,12 +770,12 @@ theorem mem_blockCube_of_lowSymbol_ne_zero {d : ℕ} {j : ℤ}
 /-- The `j`-th Littlewood–Paley frequency block `Δ_j c` evaluated as a continuous trigonometric
 polynomial on `UnitAddTorus (Fin d)` for any Fourier coefficient sequence `c : (Fin d → ℤ) → ℂ`. -/
 def blockPoly (d : ℕ) (j : ℤ) (c : (Fin d → ℤ) → ℂ) : C(UnitAddTorus (Fin d), ℂ) :=
-  ∑ k ∈ blockCube d j, ((dyadicSymbol d j (intFreq k) : ℂ) * c k) • UnitAddTorus.mFourier k
+  ∑ k ∈ blockCube d j, ((dyadicSymbol d j (intVec k) : ℂ) * c k) • UnitAddTorus.mFourier k
 
 /-- The low-frequency partial-sum operator `S_j c` evaluated as a continuous trigonometric
 polynomial on `UnitAddTorus (Fin d)`. -/
 def lowPoly (d : ℕ) (j : ℤ) (c : (Fin d → ℤ) → ℂ) : C(UnitAddTorus (Fin d), ℂ) :=
-  ∑ k ∈ blockCube d j, ((lowSymbol d j (intFreq k) : ℂ) * c k) • UnitAddTorus.mFourier k
+  ∑ k ∈ blockCube d j, ((lowSymbol d j (intVec k) : ℂ) * c k) • UnitAddTorus.mFourier k
 
 theorem norm_mFourier_apply {d : ℕ} (k : Fin d → ℤ) (x : UnitAddTorus (Fin d)) :
     ‖UnitAddTorus.mFourier k x‖ = 1 := by
@@ -912,14 +866,14 @@ theorem mFourierCoeff_finset_sum_mFourier {d : ℕ} (S : Finset (Fin d → ℤ))
 @[simp]
 theorem mFourierCoeff_blockPoly {d : ℕ} (j : ℤ) (c : (Fin d → ℤ) → ℂ) (k : Fin d → ℤ) :
     UnitAddTorus.mFourierCoeff (⇑(blockPoly d j c)) k =
-      (dyadicSymbol d j (intFreq k) : ℂ) * c k := by
+      (dyadicSymbol d j (intVec k) : ℂ) * c k := by
   unfold blockPoly
   rw [mFourierCoeff_finset_sum_mFourier]
   split_ifs with hk
   · rfl
   · by_cases hj : j < -1
     · simp [dyadicSymbol_of_lt hj]
-    · have hz : dyadicSymbol d j (intFreq k) = 0 := by
+    · have hz : dyadicSymbol d j (intVec k) = 0 := by
         by_contra hne
         exact hk (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
       simp [hz]
@@ -927,12 +881,12 @@ theorem mFourierCoeff_blockPoly {d : ℕ} (j : ℤ) (c : (Fin d → ℤ) → ℂ
 @[simp]
 theorem mFourierCoeff_lowPoly {d : ℕ} (j : ℤ) (c : (Fin d → ℤ) → ℂ) (k : Fin d → ℤ) :
     UnitAddTorus.mFourierCoeff (⇑(lowPoly d j c)) k =
-      (lowSymbol d j (intFreq k) : ℂ) * c k := by
+      (lowSymbol d j (intVec k) : ℂ) * c k := by
   unfold lowPoly
   rw [mFourierCoeff_finset_sum_mFourier]
   split_ifs with hk
   · rfl
-  · have hz : lowSymbol d j (intFreq k) = 0 := by
+  · have hz : lowSymbol d j (intVec k) = 0 := by
       by_contra hne
       exact hk (mem_blockCube_of_lowSymbol_ne_zero hne)
     simp [hz]
@@ -942,19 +896,19 @@ theorem blockPoly_blockPoly_eq_zero {d : ℕ} {j k : ℤ} (hjk : 2 ≤ |j - k|)
     blockPoly d j (fun m => UnitAddTorus.mFourierCoeff (⇑(blockPoly d k c)) m) = 0 := by
   ext x
   change (∑ m ∈ blockCube d j,
-      ((dyadicSymbol d j (intFreq m) : ℂ) *
+      ((dyadicSymbol d j (intVec m) : ℂ) *
         UnitAddTorus.mFourierCoeff (⇑(blockPoly d k c)) m) • UnitAddTorus.mFourier m) x = 0
   simp only [ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply, smul_eq_mul,
     mFourierCoeff_blockPoly]
   refine Finset.sum_eq_zero fun m _ => ?_
-  have hz : (dyadicSymbol d j (intFreq m) : ℂ) * (dyadicSymbol d k (intFreq m) : ℂ) = 0 := by
+  have hz : (dyadicSymbol d j (intVec m) : ℂ) * (dyadicSymbol d k (intVec m) : ℂ) = 0 := by
     rw [← Complex.ofReal_mul, dyadicSymbol_mul_eq_zero hjk, Complex.ofReal_zero]
   rw [← mul_assoc, hz, zero_mul, zero_mul]
 
 /-- Exact Parseval identity for a single frequency block `blockPoly d j c`. -/
 theorem eLpNorm_two_blockPoly_sq {d : ℕ} {j : ℤ} (hj : -1 ≤ j) (c : (Fin d → ℤ) → ℂ) :
     (eLpNorm (⇑(blockPoly d j c)) 2 volume).toReal ^ 2 =
-      ∑ k ∈ blockCube d j, dyadicSymbol d j (intFreq k) ^ 2 * ‖c k‖ ^ 2 := by
+      ∑ k ∈ blockCube d j, dyadicSymbol d j (intVec k) ^ 2 * ‖c k‖ ^ 2 := by
   let g : TorusL2 d := ContinuousMap.toLp 2 volume ℂ (blockPoly d j c)
   have hnorm : ‖g‖ = (eLpNorm (⇑(blockPoly d j c)) 2 volume).toReal := by
     rw [Lp.norm_def, eLpNorm_congr_ae (ContinuousMap.coeFn_toLp volume (blockPoly d j c))]
@@ -969,13 +923,13 @@ theorem eLpNorm_two_blockPoly_sq {d : ℕ} {j : ℤ} (hj : -1 ≤ j) (c : (Fin d
     simp [RCLike.re_to_complex, ← Complex.ofReal_pow]
   rw [hnorm_sq] at hparseval
   have hg_coeff : ∀ k : Fin d → ℤ,
-      UnitAddTorus.mFourierCoeff (⇑g) k = (dyadicSymbol d j (intFreq k) : ℂ) * c k := fun k => by
+      UnitAddTorus.mFourierCoeff (⇑g) k = (dyadicSymbol d j (intVec k) : ℂ) * c k := fun k => by
     rw [show g = ContinuousMap.toLp 2 volume ℂ (blockPoly d j c) from rfl,
         UnitAddTorus.mFourierCoeff_toLp, mFourierCoeff_blockPoly]
   have hfin : HasSum (fun k : Fin d → ℤ => ‖UnitAddTorus.mFourierCoeff (⇑g) k‖ ^ 2)
-      (∑ k ∈ blockCube d j, dyadicSymbol d j (intFreq k) ^ 2 * ‖c k‖ ^ 2) := by
+      (∑ k ∈ blockCube d j, dyadicSymbol d j (intVec k) ^ 2 * ‖c k‖ ^ 2) := by
     refine (hasSum_sum_of_ne_finset_zero (fun k hk => ?_)).congr_fun fun k => ?_
-    · have hz : dyadicSymbol d j (intFreq k) = 0 := by
+    · have hz : dyadicSymbol d j (intVec k) = 0 := by
         by_contra hne; exact hk (mem_blockCube_of_dyadicSymbol_ne_zero hj hne)
       simp [hz]
     · rw [hg_coeff k, norm_mul, Complex.norm_real,
@@ -999,16 +953,16 @@ def freqBlockCLM (d : ℕ) (s t : ℝ) (j : ℤ) :
         (Finset.le_sup' (fun k => sobolevWeight (t - s) k)
           (mem_freqCube_iff.mpr fun _ => by simp : (0 : Fin d → ℤ) ∈ blockCube d j))
     · exact le_rfl
-  PeriodicSobolev.multiplierCLM s t (fun k => (dyadicSymbol d j (intFreq k) : ℂ)) hC fun k => by
+  PeriodicSobolev.multiplierCLM s t (fun k => (dyadicSymbol d j (intVec k) : ℂ)) hC fun k => by
     rw [Complex.norm_real, Real.norm_of_nonneg (dyadicSymbol_nonneg j _)]
     dsimp only [C]
     split_ifs with hj
-    · by_cases hne : dyadicSymbol d j (intFreq k) = 0
+    · by_cases hne : dyadicSymbol d j (intVec k) = 0
       · rw [hne, zero_mul]
         exact le_trans (sobolevWeight_nonneg (t - s) 0)
           (Finset.le_sup' (fun m => sobolevWeight (t - s) m)
             (mem_freqCube_iff.mpr fun _ => by simp : (0 : Fin d → ℤ) ∈ blockCube d j))
-      · calc dyadicSymbol d j (intFreq k) * sobolevWeight (t - s) k
+      · calc dyadicSymbol d j (intVec k) * sobolevWeight (t - s) k
             ≤ 1 * sobolevWeight (t - s) k :=
               mul_le_mul_of_nonneg_right (dyadicSymbol_le_one j _) (sobolevWeight_nonneg _ _)
           _ = sobolevWeight (t - s) k := one_mul _
@@ -1019,7 +973,7 @@ def freqBlockCLM (d : ℕ) (s t : ℝ) (j : ℤ) :
 @[simp]
 theorem coeff_freqBlockCLM {d : ℕ} (s t : ℝ) (j : ℤ) (f : PeriodicSobolev d s)
     (k : Fin d → ℤ) :
-    (freqBlockCLM d s t j f).coeff k = (dyadicSymbol d j (intFreq k) : ℂ) * f.coeff k := by
+    (freqBlockCLM d s t j f).coeff k = (dyadicSymbol d j (intVec k) : ℂ) * f.coeff k := by
   simp [freqBlockCLM]
 
 /-- The low-frequency partial-sum operator `S_j : H^s(𝕋^d) →L[ℂ] H^t(𝕋^d)`. -/
@@ -1031,11 +985,11 @@ def lowFreqCLM (d : ℕ) (s t : ℝ) (j : ℤ) :
   have hC : 0 ≤ C := le_trans (sobolevWeight_nonneg (t - s) 0)
     (Finset.le_sup' (fun k => sobolevWeight (t - s) k)
       (mem_freqCube_iff.mpr fun _ => by simp : (0 : Fin d → ℤ) ∈ blockCube d j))
-  PeriodicSobolev.multiplierCLM s t (fun k => (lowSymbol d j (intFreq k) : ℂ)) hC fun k => by
+  PeriodicSobolev.multiplierCLM s t (fun k => (lowSymbol d j (intVec k) : ℂ)) hC fun k => by
     rw [Complex.norm_real, Real.norm_of_nonneg (lowSymbol_nonneg j _)]
-    by_cases hne : lowSymbol d j (intFreq k) = 0
+    by_cases hne : lowSymbol d j (intVec k) = 0
     · rw [hne, zero_mul]; exact hC
-    · calc lowSymbol d j (intFreq k) * sobolevWeight (t - s) k
+    · calc lowSymbol d j (intVec k) * sobolevWeight (t - s) k
           ≤ 1 * sobolevWeight (t - s) k :=
             mul_le_mul_of_nonneg_right (lowSymbol_le_one j _) (sobolevWeight_nonneg _ _)
         _ = sobolevWeight (t - s) k := one_mul _
@@ -1045,7 +999,7 @@ def lowFreqCLM (d : ℕ) (s t : ℝ) (j : ℤ) :
 @[simp]
 theorem coeff_lowFreqCLM {d : ℕ} (s t : ℝ) (j : ℤ) (f : PeriodicSobolev d s)
     (k : Fin d → ℤ) :
-    (lowFreqCLM d s t j f).coeff k = (lowSymbol d j (intFreq k) : ℂ) * f.coeff k := by
+    (lowFreqCLM d s t j f).coeff k = (lowSymbol d j (intVec k) : ℂ) * f.coeff k := by
   simp [lowFreqCLM]
 
 theorem norm_freqBlockCLM_self_le {d : ℕ} (s : ℝ) (j : ℤ) (f : PeriodicSobolev d s) :
@@ -1055,9 +1009,9 @@ theorem norm_freqBlockCLM_self_le {d : ℕ} (s : ℝ) (j : ℤ) (f : PeriodicSob
       (PeriodicSobolev.hasSum_norm_sq_eq f)
     rw [coeff_freqBlockCLM, norm_mul, Complex.norm_real,
         Real.norm_of_nonneg (dyadicSymbol_nonneg j _), mul_pow]
-    have h1 : dyadicSymbol d j (intFreq k) ^ 2 ≤ 1 := by
-      have h0 := dyadicSymbol_nonneg j (intFreq k)
-      have hle := dyadicSymbol_le_one j (intFreq k)
+    have h1 : dyadicSymbol d j (intVec k) ^ 2 ≤ 1 := by
+      have h0 := dyadicSymbol_nonneg j (intVec k)
+      have hle := dyadicSymbol_le_one j (intVec k)
       nlinarith
     exact mul_le_mul_of_nonneg_left
       (by simpa only [one_mul] using mul_le_mul_of_nonneg_right h1 (sq_nonneg _)) (by positivity)
@@ -1075,7 +1029,7 @@ theorem isRealValued_freqBlockCLM {d : ℕ} (s t : ℝ) (j : ℤ) {f : PeriodicS
     (hf : PeriodicSobolev.IsRealValued f) :
     PeriodicSobolev.IsRealValued (freqBlockCLM d s t j f) := by
   intro k
-  simp only [coeff_freqBlockCLM, intFreq_neg, dyadicSymbol_neg, map_mul, Complex.conj_ofReal, hf k]
+  simp only [coeff_freqBlockCLM, intVec_neg, dyadicSymbol_neg, map_mul, Complex.conj_ofReal, hf k]
 
 /-- Littlewood–Paley series convergence in `H^s(𝕋^d)`:
 `∑' n : ℕ, Δ_{n - 1} f = f` unconditionally in the `H^s(𝕋^d)` norm. -/
@@ -1094,7 +1048,7 @@ theorem hasSum_freqBlockCLM {d : ℕ} (s : ℝ) (f : PeriodicSobolev d s) :
   have hS : ∑' k : Fin d → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖f.coeff k‖ ^ 2 -
       ∑ k ∈ S, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖f.coeff k‖ ^ 2 < ε ^ 2 := by
     have := hS' S le_rfl; rw [Real.dist_eq, abs_lt] at this; linarith
-  let M : ℕ := S.sup (fun k => ⌈‖intFreq k‖⌉₊) + 2
+  let M : ℕ := S.sup (fun k => ⌈‖intVec k‖⌉₊) + 2
   refine ⟨Finset.range M, fun T hT => ?_⟩
   rw [dist_eq_norm]
   have hsq_lt : ‖(∑ n ∈ T, freqBlockCLM d s s ((n : ℤ) - 1) f) - f‖ ^ 2 < ε ^ 2 := by
@@ -1111,19 +1065,19 @@ theorem hasSum_freqBlockCLM {d : ℕ} (s : ℝ) (f : PeriodicSobolev d s) :
         simp_rw [coeff_freqBlockCLM]
         rw [← Finset.sum_mul, ← Complex.ofReal_sum]
         split_ifs with hk
-        · have hzero_out : ∀ n : ℕ, n ∉ T → dyadicSymbol d ((n : ℤ) - 1) (intFreq k) = 0 := by
+        · have hzero_out : ∀ n : ℕ, n ∉ T → dyadicSymbol d ((n : ℤ) - 1) (intVec k) = 0 := by
             intro n hn
             have hnM : M ≤ n := by
               by_contra hlt
               exact hn (hT (Finset.mem_range.mpr (Nat.lt_of_not_ge hlt)))
             apply dyadicSymbol_eq_zero_of_norm_le (by omega)
-            calc ‖intFreq k‖
-                ≤ (⌈‖intFreq k‖⌉₊ : ℝ) := Nat.le_ceil _
-              _ ≤ ((S.sup (fun m => ⌈‖intFreq m‖⌉₊) : ℕ) : ℝ) :=
-                  Nat.cast_le.mpr (Finset.le_sup (f := fun m => ⌈‖intFreq m‖⌉₊) hk)
+            calc ‖intVec k‖
+                ≤ (⌈‖intVec k‖⌉₊ : ℝ) := Nat.le_ceil _
+              _ ≤ ((S.sup (fun m => ⌈‖intVec m‖⌉₊) : ℕ) : ℝ) :=
+                  Nat.cast_le.mpr (Finset.le_sup (f := fun m => ⌈‖intVec m‖⌉₊) hk)
               _ ≤ (n : ℝ) - 1 := by
-                  have hsup : S.sup (fun m => ⌈‖intFreq m‖⌉₊) + 1 ≤ n := by omega
-                  have hsup' : ((S.sup (fun m => ⌈‖intFreq m‖⌉₊) + 1 : ℕ) : ℝ) ≤ (n : ℝ) :=
+                  have hsup : S.sup (fun m => ⌈‖intVec m‖⌉₊) + 1 ≤ n := by omega
+                  have hsup' : ((S.sup (fun m => ⌈‖intVec m‖⌉₊) + 1 : ℕ) : ℝ) ≤ (n : ℝ) :=
                     Nat.cast_le.mpr hsup
                   push_cast at hsup'; linarith
               _ ≤ (2 : ℝ) ^ ((n : ℤ) - 1) := by
@@ -1135,26 +1089,26 @@ theorem hasSum_freqBlockCLM {d : ℕ} (s : ℝ) (f : PeriodicSobolev d s) :
                     exact_mod_cast Nat.le_of_lt Nat.lt_two_pow_self
                   have hr' : (r : ℝ) = (n : ℝ) - 1 := by exact_mod_cast hreq
                   linarith
-          have h1 : ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) = 1 :=
-            (hasSum_sum_of_ne_finset_zero hzero_out).unique (hasSum_dyadicSymbol (intFreq k))
+          have h1 : ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k) = 1 :=
+            (hasSum_sum_of_ne_finset_zero hzero_out).unique (hasSum_dyadicSymbol (intVec k))
           rw [h1, Complex.ofReal_one, one_mul, sub_self, norm_zero]
           simp
-        · have h0 : 0 ≤ ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) :=
+        · have h0 : 0 ≤ ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k) :=
             Finset.sum_nonneg fun n _ => dyadicSymbol_nonneg _ _
-          have hle1 : ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ≤ 1 :=
-            ((hasSum_dyadicSymbol (intFreq k)).summable.sum_le_tsum T
-              (fun n _ => dyadicSymbol_nonneg _ _)).trans_eq (tsum_dyadicSymbol (intFreq k))
+          have hle1 : ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k) ≤ 1 :=
+            ((hasSum_dyadicSymbol (intVec k)).summable.sum_le_tsum T
+              (fun n _ => dyadicSymbol_nonneg _ _)).trans_eq (tsum_dyadicSymbol (intVec k))
           have hfac :
-              ‖((∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) : ℝ) : ℂ) * f.coeff k -
+              ‖((∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k) : ℝ) : ℂ) * f.coeff k -
                   f.coeff k‖ =
-                (1 - ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k)) * ‖f.coeff k‖ := by
-            rw [show ((∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) : ℝ) : ℂ) * f.coeff k -
+                (1 - ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k)) * ‖f.coeff k‖ := by
+            rw [show ((∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k) : ℝ) : ℂ) * f.coeff k -
                     f.coeff k =
-                  -((1 - ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) : ℝ) : ℂ) * f.coeff k by
+                  -((1 - ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k) : ℝ) : ℂ) * f.coeff k by
                   push_cast; ring,
                 norm_mul, norm_neg, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
           rw [hfac, mul_pow]
-          have hsq1 : (1 - ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intFreq k)) ^ 2 ≤ 1 := by
+          have hsq1 : (1 - ∑ n ∈ T, dyadicSymbol d ((n : ℤ) - 1) (intVec k)) ^ 2 ≤ 1 := by
             nlinarith
           exact mul_le_mul_of_nonneg_left
             (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hsq1 (sq_nonneg _))
@@ -1222,19 +1176,19 @@ theorem norm_partialDeriv_freqBlock_le {d : ℕ} (s : ℝ) {j : ℤ} (hj : 0 ≤
       ((PeriodicSobolev.hasSum_norm_sq_eq _).mul_left _)
     simp only [coeff_partialDerivCLM, coeff_freqBlockCLM, norm_mul, Complex.norm_I, one_mul,
       Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
-    by_cases h0 : dyadicSymbol d j (intFreq k) = 0
+    by_cases h0 : dyadicSymbol d j (intVec k) = 0
     · simp [h0]
-    · have hlt : ‖intFreq k‖ < 3 * (2 : ℝ) ^ j := norm_lt_of_dyadicSymbol_ne_zero (by omega) h0
+    · have hlt : ‖intVec k‖ < 3 * (2 : ℝ) ^ j := norm_lt_of_dyadicSymbol_ne_zero (by omega) h0
       have hcoord : |torusFreq k i| ≤ 6 * Real.pi * (2 : ℝ) ^ j := by
         calc |torusFreq k i|
             ≤ ‖torusFreq k‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (torusFreq k) i
-          _ = 2 * Real.pi * ‖intFreq k‖ := norm_torusFreq_eq k
+          _ = 2 * Real.pi * ‖intVec k‖ := norm_torusFreq_eq k
           _ ≤ 2 * Real.pi * (3 * (2 : ℝ) ^ j) := by gcongr
           _ = 6 * Real.pi * (2 : ℝ) ^ j := by ring
       have hsq_coord : torusFreq k i ^ 2 ≤ (6 * Real.pi * (2 : ℝ) ^ j) ^ 2 := by
         rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hcoord 2
       have hstep := mul_le_mul_of_nonneg_right hsq_coord
-        (mul_nonneg (sq_nonneg (dyadicSymbol d j (intFreq k))) (sq_nonneg ‖f.coeff k‖))
+        (mul_nonneg (sq_nonneg (dyadicSymbol d j (intVec k))) (sq_nonneg ‖f.coeff k‖))
       have hstep' := mul_le_mul_of_nonneg_left hstep
         (Real.rpow_nonneg (one_add_norm_torusFreq_sq_pos k).le s)
       linarith
@@ -1253,16 +1207,16 @@ theorem norm_sq_freqBlock_le_sum_partialDeriv {d : ℕ} (s : ℝ) {j : ℤ} (hj 
   refine hasSum_le (fun k => ?_) hl hr
   simp only [coeff_partialDerivCLM, coeff_freqBlockCLM, norm_mul, Complex.norm_I, one_mul,
     Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs, ← Finset.mul_sum]
-  by_cases h0 : dyadicSymbol d j (intFreq k) = 0
+  by_cases h0 : dyadicSymbol d j (intVec k) = 0
   · simp [h0]
-  · have hgt : (2 : ℝ) ^ j < ‖intFreq k‖ := norm_gt_of_dyadicSymbol_ne_zero hj h0
+  · have hgt : (2 : ℝ) ^ j < ‖intVec k‖ := norm_gt_of_dyadicSymbol_ne_zero hj h0
     have hfreq : ∑ i : Fin d, torusFreq k i ^ 2 = ‖torusFreq k‖ ^ 2 := by
       rw [norm_torusFreq_sq]; refine Finset.sum_congr rfl fun i _ => by rw [torusFreq_apply]
     rw [← Finset.sum_mul, hfreq, norm_torusFreq_eq]
-    have hlo : ((2 * Real.pi) * (2 : ℝ) ^ j) ^ 2 ≤ (2 * Real.pi * ‖intFreq k‖) ^ 2 :=
+    have hlo : ((2 * Real.pi) * (2 : ℝ) ^ j) ^ 2 ≤ (2 * Real.pi * ‖intVec k‖) ^ 2 :=
       pow_le_pow_left₀ (by positivity) (by gcongr) 2
     have hstep := mul_le_mul_of_nonneg_right hlo
-      (mul_nonneg (sq_nonneg (dyadicSymbol d j (intFreq k))) (sq_nonneg ‖f.coeff k‖))
+      (mul_nonneg (sq_nonneg (dyadicSymbol d j (intVec k))) (sq_nonneg ‖f.coeff k‖))
     have hstep' := mul_le_mul_of_nonneg_left hstep
       (Real.rpow_nonneg (one_add_norm_torusFreq_sq_pos k).le s)
     rw [norm_torusFreq_eq] at hstep'
@@ -1296,18 +1250,18 @@ theorem norm_blockPoly_le_l2_bernstein {d : ℕ} {j : ℤ} (hj : -1 ≤ j)
         √((blockCube d j).card : ℝ) * (eLpNorm (⇑(blockPoly d j c)) 2 volume).toReal := by
     intro x
     calc ‖blockPoly d j c x‖
-        ≤ ∑ k ∈ blockCube d j, ‖((dyadicSymbol d j (intFreq k) : ℂ) * c k) *
+        ≤ ∑ k ∈ blockCube d j, ‖((dyadicSymbol d j (intVec k) : ℂ) * c k) *
             UnitAddTorus.mFourier k x‖ := by
           simp only [blockPoly, ContinuousMap.coe_sum, Finset.sum_apply,
             ContinuousMap.smul_apply, smul_eq_mul]
           exact norm_sum_le _ _
-      _ = ∑ k ∈ blockCube d j, 1 * (dyadicSymbol d j (intFreq k) * ‖c k‖) := by
+      _ = ∑ k ∈ blockCube d j, 1 * (dyadicSymbol d j (intVec k) * ‖c k‖) := by
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [norm_mul, norm_mul, Complex.norm_real,
               Real.norm_of_nonneg (dyadicSymbol_nonneg j _),
               norm_mFourier_apply, mul_one, one_mul]
       _ ≤ √(∑ _k ∈ blockCube d j, (1 : ℝ) ^ 2) *
-            √(∑ k ∈ blockCube d j, (dyadicSymbol d j (intFreq k) * ‖c k‖) ^ 2) :=
+            √(∑ k ∈ blockCube d j, (dyadicSymbol d j (intVec k) * ‖c k‖) ^ 2) :=
           Real.sum_mul_le_sqrt_mul_sqrt _ _ _
       _ = √((blockCube d j).card : ℝ) * (eLpNorm (⇑(blockPoly d j c)) 2 volume).toReal := by
           simp only [one_pow, Finset.sum_const, nsmul_eq_mul, mul_one, mul_pow]

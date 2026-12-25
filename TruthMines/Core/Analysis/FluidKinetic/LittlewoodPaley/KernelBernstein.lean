@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Convolution
 public import Mathlib.Analysis.Fourier.PoissonSummation
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import TruthMines.Core.Analysis.FluidKinetic.LittlewoodPaley.DyadicPartition
@@ -51,16 +52,20 @@ namespace TruthMines.Core.Analysis.FluidKinetic.LittlewoodPaley
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal FourierTransform InnerProductSpace
+open scoped ComplexConjugate Convolution ENNReal FourierTransform InnerProductSpace
   TruthMines.Core.EuclideanPeriodization
 open Filter Topology MeasureTheory Set
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic
+open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
 
 /-! ## 1D Inverse Fourier Transform, Integration by Parts, and Poisson Summation -/
 
-/-- One-dimensional inverse Fourier transform `ǧ(t) = ∫ s : ℝ, g s * e^{2π i s t} ds`. -/
-def invFourier1 (g : ℝ → ℂ) (t : ℝ) : ℂ :=
-  ∫ s : ℝ, g s * Complex.exp (2 * Real.pi * Complex.I * ((s * t : ℝ) : ℂ))
+private theorem fourierInv_real_eq (g : ℝ → ℂ) (t : ℝ) :
+    𝓕⁻ g t = ∫ s : ℝ, g s * Complex.exp (2 * Real.pi * Complex.I * ((s * t : ℝ) : ℂ)) := by
+  rw [Real.fourierInv_eq']
+  refine MeasureTheory.integral_congr_ae (ae_of_all _ fun s => ?_)
+  dsimp only
+  rw [smul_eq_mul, mul_comm]
+  congr 1; simp only [RCLike.inner_apply, conj_trivial]; push_cast; ring
 
 /-- One-dimensional elliptic differential operator `(1 - (2π)⁻² d²/ds²) g`. -/
 def diffOp1 (g : ℝ → ℂ) (s : ℝ) : ℂ :=
@@ -172,10 +177,10 @@ private theorem deriv_eq_zero_of_eq_zero_outside {g : ℝ → ℂ} {R : ℝ}
   rw [hev.deriv_eq, deriv_const]
 
 /-- Integration-by-parts multiplier identity:
-`invFourier1 (diffOp1 g) t = (1 + t²) * invFourier1 g t` for compactly supported `C²` functions. -/
-theorem invFourier1_diffOp1 {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
+`𝓕⁻ (diffOp1 g) t = (1 + t²) * 𝓕⁻ g t` for compactly supported `C²` functions. -/
+theorem fourierInv_diffOp1 {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
     (hg : ContDiff ℝ (2 : ℕ) g) (hsupp : ∀ s : ℝ, R ≤ |s| → g s = 0) (t : ℝ) :
-    invFourier1 (diffOp1 g) t = ((1 + t ^ 2 : ℝ) : ℂ) * invFourier1 g t := by
+    𝓕⁻ (diffOp1 g) t = ((1 + t ^ 2 : ℝ) : ℂ) * 𝓕⁻ g t := by
   let a : ℝ := -(R + 1)
   let b : ℝ := R + 1
   have hab : a ≤ b := by dsimp [a, b]; linarith
@@ -275,10 +280,12 @@ theorem invFourier1_diffOp1 {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
         = (-(2 * Real.pi * Complex.I * (t : ℂ)) * -(2 * Real.pi * Complex.I * (t : ℂ))) *
             ∫ s in a..b, g s * E s := by ring
       _ = _ := by rw [hsq]
-  have h1 : invFourier1 (diffOp1 g) t = ∫ s in a..b, diffOp1 g s * E s :=
-    hEq_int (diffOp1 g) fun s hs => by simp [diffOp1, hsupp s (by linarith), hddg_supp s hs]
-  have h2 : invFourier1 g t = ∫ s in a..b, g s * E s :=
-    hEq_int g fun s hs => hsupp s (by linarith)
+  have h1 : 𝓕⁻ (diffOp1 g) t = ∫ s in a..b, diffOp1 g s * E s := by
+    rw [fourierInv_real_eq]
+    exact hEq_int (diffOp1 g) fun s hs => by simp [diffOp1, hsupp s (by linarith), hddg_supp s hs]
+  have h2 : 𝓕⁻ g t = ∫ s in a..b, g s * E s := by
+    rw [fourierInv_real_eq]
+    exact hEq_int g fun s hs => hsupp s (by linarith)
   rw [h1, h2]
   have hsplit : (∫ s in a..b, diffOp1 g s * E s) =
       (∫ s in a..b, g s * E s) -
@@ -298,9 +305,9 @@ theorem invFourier1_diffOp1 {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
   field_simp [hpi]
   ring
 
-theorem norm_invFourier1_le {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
+theorem norm_fourierInv_le {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
     (hg : ContDiff ℝ (2 : ℕ) g) (hsupp : ∀ s : ℝ, R ≤ |s| → g s = 0) (t : ℝ) :
-    ‖invFourier1 g t‖ ≤
+    ‖𝓕⁻ g t‖ ≤
       (∫ s in Icc (-(R + 1)) (R + 1), ‖diffOp1 g s‖) * (1 + t ^ 2)⁻¹ := by
   have hpos : 0 < 1 + t ^ 2 := by positivity
   have hddg_cont : Continuous (deriv (deriv g)) :=
@@ -308,7 +315,7 @@ theorem norm_invFourier1_le {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
       (by norm_num : (1 : WithTop ℕ∞) + 1 ≤ 2))).continuous_deriv (by norm_num)
   have hdiff_cont : Continuous (diffOp1 g) :=
     hg.continuous.sub (continuous_const.mul hddg_cont)
-  have hbound : ‖invFourier1 (diffOp1 g) t‖ ≤ ∫ s in Icc (-(R + 1)) (R + 1), ‖diffOp1 g s‖ := by
+  have hbound : ‖𝓕⁻ (diffOp1 g) t‖ ≤ ∫ s in Icc (-(R + 1)) (R + 1), ‖diffOp1 g s‖ := by
     have hsupp' : ∀ s : ℝ, s ∉ Icc (-(R + 1)) (R + 1) → diffOp1 g s = 0 := by
       intro s hs
       have habs : R < |s| := by
@@ -323,9 +330,10 @@ theorem norm_invFourier1_le {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
             fun u hu => deriv_eq_zero_of_eq_zero_outside hsupp hu
         rw [hev.deriv_eq, deriv_const]
       simp [diffOp1, hsupp s habs.le, hd]
-    calc ‖invFourier1 (diffOp1 g) t‖
-        ≤ ∫ s : ℝ, ‖diffOp1 g s * Complex.exp (2 * Real.pi * Complex.I * ((s * t : ℝ) : ℂ))‖ :=
-          MeasureTheory.norm_integral_le_integral_norm _
+    calc ‖𝓕⁻ (diffOp1 g) t‖
+        ≤ ∫ s : ℝ, ‖diffOp1 g s * Complex.exp (2 * Real.pi * Complex.I * ((s * t : ℝ) : ℂ))‖ := by
+          rw [fourierInv_real_eq]
+          exact MeasureTheory.norm_integral_le_integral_norm _
       _ = ∫ s : ℝ, ‖diffOp1 g s‖ := by
           refine MeasureTheory.integral_congr_ae (ae_of_all _ fun s => ?_)
           dsimp only; rw [norm_mul, norm_exp_two_pi_I, mul_one]
@@ -335,7 +343,7 @@ theorem norm_invFourier1_le {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
           by_cases hs : s ∈ Icc (-(R + 1)) (R + 1)
           · rw [Set.indicator_of_mem hs]
           · rw [Set.indicator_of_notMem hs, hsupp' s hs, norm_zero]
-  rw [invFourier1_diffOp1 hR hg hsupp t, norm_mul, Complex.norm_real,
+  rw [fourierInv_diffOp1 hR hg hsupp t, norm_mul, Complex.norm_real,
       Real.norm_of_nonneg hpos.le] at hbound
   exact (le_mul_inv_iff₀ hpos).mpr (by linarith)
 
@@ -430,11 +438,11 @@ theorem tsum_inv_one_add_sub_int_sq_le (x : ℝ) :
     by rw [(Equiv.subRight ⌊x⌋).tsum_eq (fun k => (1 + (f - (k : ℝ)) ^ 2)⁻¹)]; exact hf_sum.2⟩
 
 /-- One-dimensional Poisson summation formula for compactly supported `C²` functions:
-`∑' k : ℤ, g k * e^{2π i k y} = ∑' n : ℤ, invFourier1 g (y - n)`. -/
+`∑' k : ℤ, g k * e^{2π i k y} = ∑' n : ℤ, 𝓕⁻ g (y - n)`. -/
 theorem poisson_sum_1d {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
     (hg : ContDiff ℝ (2 : ℕ) g) (hsupp : ∀ s : ℝ, R ≤ |s| → g s = 0) (y : ℝ) :
     ∑' k : ℤ, g (k : ℝ) * Complex.exp (2 * Real.pi * Complex.I * (((k : ℝ) * y : ℝ) : ℂ)) =
-      ∑' n : ℤ, invFourier1 g (y - (n : ℝ)) := by
+      ∑' n : ℤ, 𝓕⁻ g (y - (n : ℝ)) := by
   let f : ℝ → ℂ := fun s => g s * Complex.exp (2 * Real.pi * Complex.I * ((s * y : ℝ) : ℂ))
   have hf_cont : Continuous f := by
     refine hg.continuous.mul ?_
@@ -451,10 +459,9 @@ theorem poisson_sum_1d {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
       · rw [abs_of_neg (by linarith)]; linarith
       · rw [abs_of_pos (by linarith)]; linarith
     simp [f, hsupp s habs]
-  have hFf_eq : ∀ n : ℤ, 𝓕 f (n : ℝ) = invFourier1 g (y - (n : ℝ)) := by
+  have hFf_eq : ∀ n : ℤ, 𝓕 f (n : ℝ) = 𝓕⁻ g (y - (n : ℝ)) := by
     intro n
-    rw [Real.fourier_eq']
-    unfold invFourier1
+    rw [Real.fourier_eq', fourierInv_real_eq]
     refine MeasureTheory.integral_congr_ae (ae_of_all _ fun s => ?_)
     dsimp only [f, smul_eq_mul, RCLike.inner_apply, conj_trivial]
     rw [mul_comm (Complex.exp _), mul_assoc, ← Complex.exp_add]
@@ -464,14 +471,14 @@ theorem poisson_sum_1d {g : ℝ → ℂ} {R : ℝ} (hR : 0 < R)
     have hdom := (tsum_inv_one_add_sub_int_sq_le y).1.mul_left C
     refine Summable.of_norm_bounded hdom fun n => ?_
     rw [hFf_eq n]
-    exact norm_invFourier1_le hR hg hsupp (y - (n : ℝ))
+    exact norm_fourierInv_le hR hg hsupp (y - (n : ℝ))
   have hps := Real.tsum_eq_tsum_fourier_of_rpow_decay_of_summable
     hf_cont one_lt_two hf_decay hFf_sum 0
   have hL : (∑' k : ℤ, f (0 + (k : ℝ))) =
       ∑' k : ℤ, g (k : ℝ) * Complex.exp (2 * Real.pi * Complex.I * (((k : ℝ) * y : ℝ) : ℂ)) := by
     simp [f]
   have hR' : (∑' n : ℤ, 𝓕 f (n : ℝ) * fourier n ((0 : ℝ) : UnitAddCircle)) =
-      ∑' n : ℤ, invFourier1 g (y - (n : ℝ)) :=
+      ∑' n : ℤ, 𝓕⁻ g (y - (n : ℝ)) :=
     tsum_congr fun n => by rw [show fourier n ((0 : ℝ) : UnitAddCircle) = 1 by simp, mul_one, hFf_eq n]
   rw [← hL, hps, hR']
 
@@ -586,7 +593,7 @@ theorem invFourierD_coordDiffOp {d : ℕ} (i : Fin d) {g : (Fin d → ℝ) → �
         invFourierD h z =
           ∫ η : Fin m → ℝ,
             Complex.exp (2 * Real.pi * Complex.I * ((∑ k : Fin m, η k * z (i.succAbove k) : ℝ) : ℂ)) *
-              invFourier1 (fun t => h (e.symm (t, η))) (z i) := by
+              𝓕⁻ (fun t => h (e.symm (t, η))) (z i) := by
       intro h hh
       unfold invFourierD
       rw [← hmp.symm.integral_comp e.symm.measurableEmbedding]
@@ -604,8 +611,7 @@ theorem invFourierD_coordDiffOp {d : ℕ} (i : Fin d) {g : (Fin d → ℝ) → �
           MeasureTheory.integral_prod_symm _ hint_prod]
       refine MeasureTheory.integral_congr_ae (ae_of_all _ fun η => ?_)
       dsimp only
-      unfold invFourier1
-      rw [← MeasureTheory.integral_const_mul]
+      rw [fourierInv_real_eq, ← MeasureTheory.integral_const_mul]
       refine MeasureTheory.integral_congr_ae (ae_of_all _ fun t => ?_)
       dsimp only
       rw [hsplit_sum t η, Complex.ofReal_add, mul_add, Complex.exp_add]
@@ -649,7 +655,7 @@ theorem invFourierD_coordDiffOp {d : ℕ} (i : Fin d) {g : (Fin d → ℝ) → �
         simpa [hupd t] using coordDeriv_eq_deriv_update i (contDiff_coordDeriv i hg) (e.symm (t, η)) t
       simp [coordDiffOp, diffOp1, slice, hd2]
     dsimp only
-    rw [hslice_eq, invFourier1_diffOp1 (by linarith) hslice_cd hslice_supp (z i)]
+    rw [hslice_eq, fourierInv_diffOp1 (by linarith) hslice_cd hslice_supp (z i)]
     ring
 
 /-- Coordinate-factorized rapid decay of the inverse Fourier transform of any compactly supported
@@ -739,7 +745,7 @@ theorem poisson_sum_d : ∀ {d : ℕ} {g : (Fin d → ℝ) → ℂ} {R : ℝ} (_
     let y' : Fin m → ℝ := fun k => y k.succ
     -- Define the 1D Fourier transform in coordinate `0` for each fixed `n₀ : ℤ`.
     let g_slice : ℤ → (Fin m → ℝ) → ℂ := fun n₀ η =>
-      invFourier1 (fun t => g (Fin.cons t η)) (y₀ - (n₀ : ℝ))
+      𝓕⁻ (fun t => g (Fin.cons t η)) (y₀ - (n₀ : ℝ))
     obtain ⟨Cg, hCg_nn, hCg⟩ := exists_invFourierD_prod_decay hR hg hsupp
     have hsum_R : Summable (fun n : Fin (m + 1) → ℤ =>
         invFourierD g (fun i => y i - (n i : ℝ))) := by
@@ -840,7 +846,7 @@ theorem poisson_sum_d : ∀ {d : ℕ} {g : (Fin d → ℝ) → ℂ} {R : ℝ} (_
       have hcompact : ∀ η : Fin m → ℝ, g_slice n₀ η =
           ∫ t in Icc a b, g (Fin.cons t η) *
             Complex.exp (2 * Real.pi * Complex.I * ((t * (y₀ - (n₀ : ℝ)) : ℝ) : ℂ)) := by
-        intro η; unfold g_slice invFourier1
+        intro η; dsimp only [g_slice]; rw [fourierInv_real_eq]
         rw [← MeasureTheory.integral_indicator measurableSet_Icc]
         congr 1; funext t
         by_cases ht : t ∈ Icc a b
@@ -877,7 +883,7 @@ theorem poisson_sum_d : ∀ {d : ℕ} {g : (Fin d → ℝ) → ℂ} {R : ℝ} (_
       exact contDiff_integral_of_compact hF_cd hcb_set
     have hg_slice_supp : ∀ n₀ : ℤ, ∀ η : Fin m → ℝ, (∃ j : Fin m, R < |η j|) → g_slice n₀ η = 0 := by
       intro n₀ η ⟨j, hj⟩
-      simp [g_slice, invFourier1,
+      simp [g_slice, fourierInv_real_eq,
         hsupp (Fin.cons (α := fun _ => ℝ) _ η) ⟨j.succ, by simpa using hj⟩]
     have hg_slice_sum : ∀ η : Fin m → ℝ, Summable (fun n₀ : ℤ => g_slice n₀ η) := by
       intro η
@@ -891,7 +897,7 @@ theorem poisson_sum_d : ∀ {d : ℕ} {g : (Fin d → ℝ) → ℂ} {R : ℝ} (_
       let C := ∫ s in Icc (-(R + 2)) (R + 2), ‖diffOp1 (fun t => g (Fin.cons t η)) s‖
       refine Summable.of_norm_bounded ((tsum_inv_one_add_sub_int_sq_le y₀).1.mul_left C) fun n₀ => ?_
       simpa only [show R + 1 + 1 = R + 2 by ring] using
-        norm_invFourier1_le (R := R + 1) (by linarith) hcd hsp (y₀ - (n₀ : ℝ))
+        norm_fourierInv_le (R := R + 1) (by linarith) hcd hsp (y₀ - (n₀ : ℝ))
     -- Swap finite sum over `k'` with `∑' n₀`, apply IH in dimension `m`, and apply Fubini!
     rw [hLHS]
     calc ∑ k' ∈ freqCube m ⌈R⌉₊,
@@ -960,7 +966,7 @@ theorem poisson_sum_d : ∀ {d : ℕ} {g : (Fin d → ℝ) → ℂ} {R : ℝ} (_
                   ∂(volume.prod volume) from rfl,
               MeasureTheory.integral_prod_symm _ hint_p]
           refine MeasureTheory.integral_congr_ae (ae_of_all _ fun η => ?_)
-          dsimp only [g_slice, invFourier1]
+          dsimp only [g_slice]; rw [fourierInv_real_eq]
           rw [← MeasureTheory.integral_mul_const]
           refine MeasureTheory.integral_congr_ae (ae_of_all _ fun t => ?_)
           have hcons : eR.symm (t, η) = Fin.cons (α := fun _ => ℝ) t η := by
@@ -986,67 +992,49 @@ associated to a smooth symbol `σ : Space d → ℂ` supported in `{ξ | ‖ξ�
 enclosing frequency cube of half-width `⌈R⌉₊ * 2 ^ j`. -/
 def torusKernel {d : ℕ} (R : ℝ) (σ : Space d → ℂ) (j : ℕ) : C(UnitAddTorus (Fin d), ℂ) :=
   ∑ k ∈ freqCube d (⌈R⌉₊ * 2 ^ j),
-    σ ((2 : ℝ) ^ (-(j : ℤ)) • intFreq k) • UnitAddTorus.mFourier k
+    σ ((2 : ℝ) ^ (-(j : ℤ)) • intVec k) • UnitAddTorus.mFourier k
+
+private theorem le_norm_rescaled_of_not_mem_freqCube {d : ℕ} {R : ℝ} {j : ℕ} {k : Fin d → ℤ}
+    (hk : k ∉ freqCube d (⌈R⌉₊ * 2 ^ j)) :
+    R ≤ ‖(2 : ℝ) ^ (-(j : ℤ)) • intVec k‖ := by
+  rw [mem_freqCube_iff] at hk; push Not at hk
+  obtain ⟨i, hi⟩ := hk
+  rw [norm_smul, Real.norm_of_nonneg (by positivity)]
+  have h1 : ((⌈R⌉₊ : ℝ) * (2 : ℝ) ^ j) ≤ |(k i : ℝ)| := by
+    have hnat : ⌈R⌉₊ * 2 ^ j ≤ (k i).natAbs := by
+      have hlt : ((⌈R⌉₊ * 2 ^ j : ℕ) : ℤ) < |k i| := by exact_mod_cast hi
+      rw [Int.abs_eq_natAbs] at hlt
+      exact le_of_lt (Int.ofNat_lt.mp hlt)
+    have hreal : ((⌈R⌉₊ * 2 ^ j : ℕ) : ℝ) ≤ ((k i).natAbs : ℝ) := Nat.cast_le.mpr hnat
+    have habs : ((k i).natAbs : ℝ) = |(k i : ℝ)| := by
+      rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
+    simpa [Nat.cast_mul, Nat.cast_pow, habs] using hreal
+  have h2 : |(k i : ℝ)| ≤ ‖intVec k‖ := by
+    simpa only [Real.norm_eq_abs, intVec_apply] using PiLp.norm_apply_le (intVec k) i
+  calc R ≤ (⌈R⌉₊ : ℝ) := Nat.le_ceil R
+    _ = (2 : ℝ) ^ (-(j : ℤ)) * ((⌈R⌉₊ : ℝ) * (2 : ℝ) ^ j) := by
+        rw [← mul_assoc, mul_comm ((2 : ℝ) ^ (-(j : ℤ))) (⌈R⌉₊ : ℝ), mul_assoc,
+            zpow_neg, zpow_natCast, inv_mul_cancel₀ (by positivity), mul_one]
+    _ ≤ (2 : ℝ) ^ (-(j : ℤ)) * ‖intVec k‖ := mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
 
 theorem torusKernel_eq_sum_of_support {d : ℕ} {σ : Space d → ℂ} {R : ℝ}
     (hsupp : ∀ ξ : Space d, R ≤ ‖ξ‖ → σ ξ = 0) (j : ℕ) (y : UnitAddTorus (Fin d)) :
     torusKernel R σ j y =
-      ∑' k : Fin d → ℤ, σ ((2 : ℝ) ^ (-(j : ℤ)) • intFreq k) * UnitAddTorus.mFourier k y := by
+      ∑' k : Fin d → ℤ, σ ((2 : ℝ) ^ (-(j : ℤ)) • intVec k) * UnitAddTorus.mFourier k y := by
   have hzero : ∀ k : Fin d → ℤ, k ∉ freqCube d (⌈R⌉₊ * 2 ^ j) →
-      σ ((2 : ℝ) ^ (-(j : ℤ)) • intFreq k) * UnitAddTorus.mFourier k y = 0 := by
-    intro k hk
-    rw [mem_freqCube_iff] at hk; push Not at hk
-    obtain ⟨i, hi⟩ := hk
-    have hnorm : R ≤ ‖(2 : ℝ) ^ (-(j : ℤ)) • intFreq k‖ := by
-      rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-      have h1 : ((⌈R⌉₊ : ℝ) * (2 : ℝ) ^ j) ≤ |(k i : ℝ)| := by
-        have hnat : ⌈R⌉₊ * 2 ^ j ≤ (k i).natAbs := by
-          have hlt : ((⌈R⌉₊ * 2 ^ j : ℕ) : ℤ) < |k i| := by exact_mod_cast hi
-          rw [Int.abs_eq_natAbs] at hlt
-          exact le_of_lt (Int.ofNat_lt.mp hlt)
-        have hreal : ((⌈R⌉₊ * 2 ^ j : ℕ) : ℝ) ≤ ((k i).natAbs : ℝ) := Nat.cast_le.mpr hnat
-        have habs : ((k i).natAbs : ℝ) = |(k i : ℝ)| := by
-          rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
-        simpa [Nat.cast_mul, Nat.cast_pow, habs] using hreal
-      have h2 : |(k i : ℝ)| ≤ ‖intFreq k‖ := by
-        simpa only [Real.norm_eq_abs, intFreq_apply] using PiLp.norm_apply_le (intFreq k) i
-      calc R ≤ (⌈R⌉₊ : ℝ) := Nat.le_ceil R
-        _ = (2 : ℝ) ^ (-(j : ℤ)) * ((⌈R⌉₊ : ℝ) * (2 : ℝ) ^ j) := by
-            rw [← mul_assoc, mul_comm ((2 : ℝ) ^ (-(j : ℤ))) (⌈R⌉₊ : ℝ), mul_assoc,
-                zpow_neg, zpow_natCast, inv_mul_cancel₀ (by positivity), mul_one]
-        _ ≤ (2 : ℝ) ^ (-(j : ℤ)) * ‖intFreq k‖ := mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
-    rw [hsupp _ hnorm, zero_mul]
+      σ ((2 : ℝ) ^ (-(j : ℤ)) • intVec k) * UnitAddTorus.mFourier k y = 0 := fun k hk => by
+    rw [hsupp _ (le_norm_rescaled_of_not_mem_freqCube hk), zero_mul]
   rw [tsum_eq_sum hzero]
   simp [torusKernel]
 
 theorem mFourierCoeff_torusKernel {d : ℕ} {σ : Space d → ℂ} {R : ℝ}
     (hsupp : ∀ ξ : Space d, R ≤ ‖ξ‖ → σ ξ = 0) (j : ℕ) (k : Fin d → ℤ) :
-    UnitAddTorus.mFourierCoeff (⇑(torusKernel R σ j)) k = σ ((2 : ℝ) ^ (-(j : ℤ)) • intFreq k) := by
+    UnitAddTorus.mFourierCoeff (⇑(torusKernel R σ j)) k = σ ((2 : ℝ) ^ (-(j : ℤ)) • intVec k) := by
   unfold torusKernel
   rw [mFourierCoeff_finset_sum_mFourier]
   split_ifs with hk
   · rfl
-  · rw [mem_freqCube_iff] at hk; push Not at hk
-    obtain ⟨i, hi⟩ := hk
-    have hnorm : R ≤ ‖(2 : ℝ) ^ (-(j : ℤ)) • intFreq k‖ := by
-      rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-      have h1 : ((⌈R⌉₊ : ℝ) * (2 : ℝ) ^ j) ≤ |(k i : ℝ)| := by
-        have hnat : ⌈R⌉₊ * 2 ^ j ≤ (k i).natAbs := by
-          have hlt : ((⌈R⌉₊ * 2 ^ j : ℕ) : ℤ) < |k i| := by exact_mod_cast hi
-          rw [Int.abs_eq_natAbs] at hlt
-          exact le_of_lt (Int.ofNat_lt.mp hlt)
-        have hreal : ((⌈R⌉₊ * 2 ^ j : ℕ) : ℝ) ≤ ((k i).natAbs : ℝ) := Nat.cast_le.mpr hnat
-        have habs : ((k i).natAbs : ℝ) = |(k i : ℝ)| := by
-          rw [← Int.cast_abs, Int.abs_eq_natAbs, Int.cast_natCast]
-        simpa [Nat.cast_mul, Nat.cast_pow, habs] using hreal
-      have h2 : |(k i : ℝ)| ≤ ‖intFreq k‖ := by
-        simpa only [Real.norm_eq_abs, intFreq_apply] using PiLp.norm_apply_le (intFreq k) i
-      calc R ≤ (⌈R⌉₊ : ℝ) := Nat.le_ceil R
-        _ = (2 : ℝ) ^ (-(j : ℤ)) * ((⌈R⌉₊ : ℝ) * (2 : ℝ) ^ j) := by
-            rw [← mul_assoc, mul_comm ((2 : ℝ) ^ (-(j : ℤ))) (⌈R⌉₊ : ℝ), mul_assoc,
-                zpow_neg, zpow_natCast, inv_mul_cancel₀ (by positivity), mul_one]
-        _ ≤ (2 : ℝ) ^ (-(j : ℤ)) * ‖intFreq k‖ := mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
-    exact (hsupp _ hnorm).symm
+  · exact (hsupp _ (le_norm_rescaled_of_not_mem_freqCube hk)).symm
 
 /-- `d`-dimensional Poisson summation representation of `torusKernel R σ j`. -/
 theorem torusKernel_poisson_d {d : ℕ} {σ : Space d → ℂ} {R : ℝ} (hR : 0 < R)
@@ -1075,7 +1063,7 @@ theorem torusKernel_poisson_d {d : ℕ} {σ : Space d → ℂ} {R : ℝ} (hR : 0
   have hps := poisson_sum_d (by positivity : 0 < R * (2 : ℝ) ^ j) hg_cd hg_supp y
   rw [torusKernel_eq_sum_of_support hsupp]
   have hL : (∑' k : Fin d → ℤ,
-      σ ((2 : ℝ) ^ (-(j : ℤ)) • intFreq k) *
+      σ ((2 : ℝ) ^ (-(j : ℤ)) • intVec k) *
         UnitAddTorus.mFourier k (fun i => (y i : UnitAddCircle))) =
       ∑' k : Fin d → ℤ, g (fun i => (k i : ℝ)) *
         Complex.exp (2 * Real.pi * Complex.I * ((∑ i : Fin d, (k i : ℝ) * y i : ℝ) : ℂ)) := by
@@ -1511,16 +1499,12 @@ theorem exists_torusKernel_Lr_bound {d : ℕ} {σ : Space d → ℂ} {R : ℝ} (
 
 /-! ## Torus Convolution and Young's Inequality (`1 ≤ p ≤ q ≤ ∞`) -/
 
-/-- Periodic convolution `(K ⋆ f)(x) = ∫ y : 𝕋^d, K (x - y) * f y`. -/
-def torusConv {d : ℕ} (K f : UnitAddTorus (Fin d) → ℂ) (x : UnitAddTorus (Fin d)) : ℂ :=
-  ∫ y : UnitAddTorus (Fin d), K (x - y) * f y
-
 theorem mFourierCoeff_torusConv {d : ℕ} {K f : UnitAddTorus (Fin d) → ℂ}
     (hK : Continuous K) (hf : Integrable f volume) (k : Fin d → ℤ) :
-    UnitAddTorus.mFourierCoeff (torusConv K f) k =
+    UnitAddTorus.mFourierCoeff (K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) k =
       UnitAddTorus.mFourierCoeff K k * UnitAddTorus.mFourierCoeff f k := by
-  unfold UnitAddTorus.mFourierCoeff torusConv
-  simp_rw [smul_eq_mul, ← MeasureTheory.integral_const_mul]
+  unfold UnitAddTorus.mFourierCoeff
+  simp_rw [MeasureTheory.convolution_mul_swap, smul_eq_mul, ← MeasureTheory.integral_const_mul]
   have hint : Integrable (fun p : UnitAddTorus (Fin d) × UnitAddTorus (Fin d) =>
       UnitAddTorus.mFourier (-k) p.1 * (K (p.1 - p.2) * f p.2)) (volume.prod volume) := by
     obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn hK.continuousOn
@@ -1576,12 +1560,15 @@ theorem eLpNorm_torusConv_le {d : ℕ} {K f : UnitAddTorus (Fin d) → ℂ}
     (hK : Continuous K) (hf : AEStronglyMeasurable f volume)
     {p q r : ℝ≥0∞} (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r)
     (hrel : p.toReal⁻¹ + r.toReal⁻¹ = 1 + q.toReal⁻¹) :
-    eLpNorm (torusConv K f) q volume ≤ eLpNorm K r volume * eLpNorm f p volume := by
-  have hconv_meas : AEStronglyMeasurable (torusConv K f) volume := by
+    eLpNorm (K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) q volume ≤
+      eLpNorm K r volume * eLpNorm f p volume := by
+  have hconv_meas : AEStronglyMeasurable (K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) volume := by
     have hprod : AEStronglyMeasurable
         (fun xy : UnitAddTorus (Fin d) × UnitAddTorus (Fin d) => K (xy.1 - xy.2) * f xy.2)
         (volume.prod volume) :=
       (hK.comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable.mul hf.comp_snd
+    rw [show (K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) = fun x => ∫ y, K (x - y) * f y from
+      funext fun x => MeasureTheory.convolution_mul_swap]
     exact hprod.integral_prod_right'
   have hshift_eLp : ∀ (x : UnitAddTorus (Fin d)) (s : ℝ≥0∞),
       eLpNorm (fun y : UnitAddTorus (Fin d) => K (x - y)) s volume = eLpNorm K s volume := by
@@ -1592,7 +1579,8 @@ theorem eLpNorm_torusConv_le {d : ℕ} {K f : UnitAddTorus (Fin d) → ℂ}
       simpa [sub_eq_add_neg, Function.comp_def] using h2.comp h1
     exact eLpNorm_comp_measurePreserving hK.aestronglyMeasurable hmp
   have hpt_enorm : ∀ x : UnitAddTorus (Fin d),
-      ‖torusConv K f x‖ₑ ≤ ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := fun x => by
+      ‖(K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x‖ₑ ≤ ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := fun x => by
+    rw [MeasureTheory.convolution_mul_swap]
     calc ‖∫ y, K (x - y) * f y‖ₑ
         ≤ ∫⁻ y, ‖K (x - y) * f y‖ₑ := MeasureTheory.enorm_integral_le_lintegral_enorm _
       _ = ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := by simp_rw [enorm_mul]
@@ -1612,7 +1600,7 @@ theorem eLpNorm_torusConv_le {d : ℕ} {K f : UnitAddTorus (Fin d) → ℂ}
         have hrt : r ≠ ⊤ := by intro h; rw [h] at hr_to; norm_num at hr_to
         rw [← ENNReal.ofReal_toReal hrt, hr_to, ENNReal.ofReal_one]
       subst hr1
-      calc ‖torusConv K f x‖ₑ
+      calc ‖(K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x‖ₑ
           ≤ ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := hpt_enorm x
         _ ≤ ∫⁻ y, ‖K (x - y)‖ₑ * eLpNorm f ⊤ volume := by
             refine lintegral_mono_ae ?_
@@ -1637,7 +1625,7 @@ theorem eLpNorm_torusConv_le {d : ℕ} {K f : UnitAddTorus (Fin d) → ℂ}
           have hpt : p ≠ ⊤ := by intro h; rw [h] at hp_to; norm_num at hp_to
           rw [← ENNReal.ofReal_toReal hpt, hp_to, ENNReal.ofReal_one]
         subst hp1
-        calc ‖torusConv K f x‖ₑ
+        calc ‖(K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x‖ₑ
             ≤ ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := hpt_enorm x
           _ ≤ ∫⁻ y, eLpNorm K ⊤ volume * ‖f y‖ₑ := by
               refine lintegral_mono_ae ?_
@@ -1656,7 +1644,7 @@ theorem eLpNorm_torusConv_le {d : ℕ} {K f : UnitAddTorus (Fin d) → ℂ}
           refine ⟨?_, by linarith⟩
           have : r.toReal⁻¹ < 1 := by linarith [inv_pos.mpr hp_pos]
           exact (inv_lt_one_iff₀.mp this).resolve_left (not_le.mpr hr_pos)
-        calc ‖torusConv K f x‖ₑ
+        calc ‖(K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x‖ₑ
             ≤ ∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ := hpt_enorm x
           _ ≤ (∫⁻ y, ‖K (x - y)‖ₑ ^ r.toReal) ^ r.toReal⁻¹ *
                 (∫⁻ y, ‖f y‖ₑ ^ p.toReal) ^ p.toReal⁻¹ :=
@@ -1959,7 +1947,7 @@ theorem eLpNorm_torusConv_le {d : ℕ} {K f : UnitAddTorus (Fin d) → ℂ}
                         ← ENNReal.rpow_add_of_nonneg _ _ zero_le_one
                           (mul_nonneg hq_pos.le (sub_nonneg.mpr (inv_le_one_of_one_le₀ hr_ge))),
                         hKexp, hfexp]
-    calc (∫⁻ x, ‖torusConv K f x‖ₑ ^ q.toReal) ^ q.toReal⁻¹
+    calc (∫⁻ x, ‖(K ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x‖ₑ ^ q.toReal) ^ q.toReal⁻¹
         ≤ (∫⁻ x, (∫⁻ y, ‖K (x - y)‖ₑ * ‖f y‖ₑ) ^ q.toReal) ^ q.toReal⁻¹ :=
           ENNReal.rpow_le_rpow (lintegral_mono fun x => ENNReal.rpow_le_rpow (hpt_enorm x) hq_pos.le)
             (by positivity)
@@ -2011,10 +1999,10 @@ private theorem continuousMap_eq_of_mFourierCoeff_eq {d : ℕ}
 /-- Convolution identity for `Δ_j`: `blockPoly d j (mFourierCoeff f) = dyadicKernel d j ⋆ f`. -/
 theorem blockPoly_mFourierCoeff_eq_conv {d : ℕ} (j : ℤ) {f : UnitAddTorus (Fin d) → ℂ}
     (hf : Integrable f volume) (x : UnitAddTorus (Fin d)) :
-    blockPoly d j (UnitAddTorus.mFourierCoeff f) x = torusConv (⇑(dyadicKernel d j)) f x := by
+    blockPoly d j (UnitAddTorus.mFourierCoeff f) x = ((⇑(dyadicKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x := by
   have hcoeff : ∀ k : Fin d → ℤ,
       UnitAddTorus.mFourierCoeff (⇑(blockPoly d j (UnitAddTorus.mFourierCoeff f))) k =
-        UnitAddTorus.mFourierCoeff (torusConv (⇑(dyadicKernel d j)) f) k := by
+        UnitAddTorus.mFourierCoeff (((⇑(dyadicKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f)) k := by
     intro k
     rw [mFourierCoeff_blockPoly,
         mFourierCoeff_torusConv (dyadicKernel d j).continuous hf k]
@@ -2030,30 +2018,20 @@ theorem blockPoly_mFourierCoeff_eq_conv {d : ℕ} (j : ℤ) {f : UnitAddTorus (F
             (fun ξ hξ => by simp [lpShell_eq_zero_of_norm_ge hξ])]
       rw [dyadicSymbol_of_nonneg (by omega)]
       simp [Int.toNat_of_nonneg (by omega : 0 ≤ j)]
-  have hconv_cont : Continuous (torusConv (⇑(dyadicKernel d j)) f) := by
-    obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn
-      (dyadicKernel d j).continuous.continuousOn
-    refine continuous_iff_continuousAt.mpr fun x₀ =>
-      MeasureTheory.continuousAt_of_dominated (bound := fun y => max M 0 * ‖f y‖)
-        (Filter.Eventually.of_forall fun x =>
-          ((dyadicKernel d j).continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-            hf.aestronglyMeasurable)
-        (Filter.Eventually.of_forall fun x => ae_of_all _ fun y => by
-          rw [norm_mul]; exact mul_le_mul_of_nonneg_right ((hM _ (mem_univ _)).trans (le_max_left M 0)) (norm_nonneg _))
-        (hf.norm.const_mul (max M 0))
-        (ae_of_all _ fun y => ((dyadicKernel d j).continuous.comp
-          (continuous_id.sub continuous_const)).continuousAt.mul continuousAt_const)
+  have hconv_cont : Continuous ((⇑(dyadicKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) :=
+    (HasCompactSupport.of_compactSpace _).continuous_convolution_left
+      (ContinuousLinearMap.mul ℂ ℂ) (dyadicKernel d j).continuous hf.locallyIntegrable
   exact congr_arg (fun g : C(UnitAddTorus (Fin d), ℂ) => g x)
     (continuousMap_eq_of_mFourierCoeff_eq (f := blockPoly d j (UnitAddTorus.mFourierCoeff f))
-      (g := ⟨torusConv (⇑(dyadicKernel d j)) f, hconv_cont⟩) hcoeff)
+      (g := ⟨((⇑(dyadicKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f), hconv_cont⟩) hcoeff)
 
 /-- Convolution identity for `S_j`: `lowPoly d j (mFourierCoeff f) = lowKernel d j ⋆ f`. -/
 theorem lowPoly_mFourierCoeff_eq_conv {d : ℕ} (j : ℤ) {f : UnitAddTorus (Fin d) → ℂ}
     (hf : Integrable f volume) (x : UnitAddTorus (Fin d)) :
-    lowPoly d j (UnitAddTorus.mFourierCoeff f) x = torusConv (⇑(lowKernel d j)) f x := by
+    lowPoly d j (UnitAddTorus.mFourierCoeff f) x = ((⇑(lowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) x := by
   have hcoeff : ∀ k : Fin d → ℤ,
       UnitAddTorus.mFourierCoeff (⇑(lowPoly d j (UnitAddTorus.mFourierCoeff f))) k =
-        UnitAddTorus.mFourierCoeff (torusConv (⇑(lowKernel d j)) f) k := by
+        UnitAddTorus.mFourierCoeff (((⇑(lowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f)) k := by
     intro k
     rw [mFourierCoeff_lowPoly,
         mFourierCoeff_torusConv (lowKernel d j).continuous hf k]
@@ -2065,22 +2043,12 @@ theorem lowPoly_mFourierCoeff_eq_conv {d : ℕ} (j : ℤ) {f : UnitAddTorus (Fin
             (fun ξ hξ => by simp [lpCutoff_eq_zero_of_norm_ge hξ])]
       rw [lowSymbol_of_nonneg (by omega)]
       simp [Int.toNat_of_nonneg (by omega : 0 ≤ j)]
-  have hconv_cont : Continuous (torusConv (⇑(lowKernel d j)) f) := by
-    obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn
-      (lowKernel d j).continuous.continuousOn
-    refine continuous_iff_continuousAt.mpr fun x₀ =>
-      MeasureTheory.continuousAt_of_dominated (bound := fun y => max M 0 * ‖f y‖)
-        (Filter.Eventually.of_forall fun x =>
-          ((lowKernel d j).continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-            hf.aestronglyMeasurable)
-        (Filter.Eventually.of_forall fun x => ae_of_all _ fun y => by
-          rw [norm_mul]; exact mul_le_mul_of_nonneg_right ((hM _ (mem_univ _)).trans (le_max_left M 0)) (norm_nonneg _))
-        (hf.norm.const_mul (max M 0))
-        (ae_of_all _ fun y => ((lowKernel d j).continuous.comp
-          (continuous_id.sub continuous_const)).continuousAt.mul continuousAt_const)
+  have hconv_cont : Continuous ((⇑(lowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) :=
+    (HasCompactSupport.of_compactSpace _).continuous_convolution_left
+      (ContinuousLinearMap.mul ℂ ℂ) (lowKernel d j).continuous hf.locallyIntegrable
   exact congr_arg (fun g : C(UnitAddTorus (Fin d), ℂ) => g x)
     (continuousMap_eq_of_mFourierCoeff_eq (f := lowPoly d j (UnitAddTorus.mFourierCoeff f))
-      (g := ⟨torusConv (⇑(lowKernel d j)) f, hconv_cont⟩) hcoeff)
+      (g := ⟨((⇑(lowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f), hconv_cont⟩) hcoeff)
 
 /-- Uniform Littlewood–Paley `L^p` multiplier constant `C_LP(d)`. -/
 def lpKernelConst (d : ℕ) : ℝ :=
@@ -2132,7 +2100,7 @@ theorem eLpNorm_blockPoly_mFourierCoeff_le {d : ℕ} (j : ℤ) {p : ℝ≥0∞} 
       ENNReal.ofReal (lpKernelConst d) * eLpNorm f p volume := by
   have hf1 : Integrable f volume := hf.integrable hp
   have heq : (⇑(blockPoly d j (UnitAddTorus.mFourierCoeff f))) =
-      torusConv (⇑(dyadicKernel d j)) f :=
+      ((⇑(dyadicKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) :=
     funext (blockPoly_mFourierCoeff_eq_conv j hf1)
   rw [heq]
   exact (eLpNorm_torusConv_le (dyadicKernel d j).continuous hf.aestronglyMeasurable
@@ -2147,7 +2115,7 @@ theorem eLpNorm_lowPoly_mFourierCoeff_le {d : ℕ} (j : ℤ) {p : ℝ≥0∞} (h
       ENNReal.ofReal (lpKernelConst d) * eLpNorm f p volume := by
   have hf1 : Integrable f volume := hf.integrable hp
   have heq : (⇑(lowPoly d j (UnitAddTorus.mFourierCoeff f))) =
-      torusConv (⇑(lowKernel d j)) f :=
+      ((⇑(lowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f) :=
     funext (lowPoly_mFourierCoeff_eq_conv j hf1)
   rw [heq]
   exact (eLpNorm_torusConv_le (lowKernel d j).continuous hf.aestronglyMeasurable
@@ -2169,28 +2137,28 @@ theorem bernsteinConst_nonneg (d : ℕ) : 0 ≤ bernsteinConst d :=
 `{‖k‖ ≤ (3/2) * 2^j}` (`j : ℕ`, `1 ≤ p ≤ q ≤ ∞`). -/
 theorem eLpNorm_le_bernstein_of_fourier_supp {d : ℕ} (j : ℕ)
     {g : C(UnitAddTorus (Fin d), ℂ)}
-    (hsupp : ∀ k : Fin d → ℤ, (3 / 2 : ℝ) * (2 : ℝ) ^ j < ‖intFreq k‖ →
+    (hsupp : ∀ k : Fin d → ℤ, (3 / 2 : ℝ) * (2 : ℝ) ^ j < ‖intVec k‖ →
       UnitAddTorus.mFourierCoeff (⇑g) k = 0)
     {p q : ℝ≥0∞} (hp : 1 ≤ p) (hpq : p ≤ q) :
     eLpNorm (⇑g) q volume ≤
       ENNReal.ofReal (bernsteinConst d *
         (2 : ℝ) ^ (((j * d : ℕ) : ℝ) * (p.toReal⁻¹ - q.toReal⁻¹))) *
         eLpNorm (⇑g) p volume := by
-  have hconv_eq : ⇑g = torusConv (⇑(thickLowKernel d j)) (⇑g) := by
+  have hconv_eq : ⇑g = ((⇑(thickLowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑g)) := by
     have hg_int : Integrable (⇑g) volume :=
       g.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     have hcoeff : ∀ k : Fin d → ℤ,
         UnitAddTorus.mFourierCoeff (⇑g) k =
-          UnitAddTorus.mFourierCoeff (torusConv (⇑(thickLowKernel d j)) (⇑g)) k := by
+          UnitAddTorus.mFourierCoeff (((⇑(thickLowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑g))) k := by
       intro k
       rw [mFourierCoeff_torusConv (thickLowKernel d j).continuous hg_int k]
       unfold thickLowKernel
       rw [mFourierCoeff_torusKernel (R := 2)
             (fun ξ hξ => by simp [thickLowCutoff_eq_zero_of_norm_ge hξ])]
-      by_cases hk : ‖intFreq k‖ ≤ (3 / 2 : ℝ) * (2 : ℝ) ^ j
-      · have hle : ‖(2 : ℝ) ^ (-(j : ℤ)) • intFreq k‖ ≤ 3 / 2 := by
+      by_cases hk : ‖intVec k‖ ≤ (3 / 2 : ℝ) * (2 : ℝ) ^ j
+      · have hle : ‖(2 : ℝ) ^ (-(j : ℤ)) • intVec k‖ ≤ 3 / 2 := by
           rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-          calc (2 : ℝ) ^ (-(j : ℤ)) * ‖intFreq k‖
+          calc (2 : ℝ) ^ (-(j : ℤ)) * ‖intVec k‖
               ≤ (2 : ℝ) ^ (-(j : ℤ)) * ((3 / 2 : ℝ) * (2 : ℝ) ^ j) :=
                 mul_le_mul_of_nonneg_left hk (by positivity)
             _ = 3 / 2 := by
@@ -2198,22 +2166,12 @@ theorem eLpNorm_le_bernstein_of_fourier_supp {d : ℕ} (j : ℕ)
                     zpow_neg, zpow_natCast, inv_mul_cancel₀ (by positivity), mul_one]
         rw [thickLowCutoff_eq_one_of_norm_le hle, Complex.ofReal_one, one_mul]
       · rw [hsupp k (lt_of_not_ge hk), mul_zero]
-    have hconv_cont : Continuous (torusConv (⇑(thickLowKernel d j)) (⇑g)) := by
-      obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn
-        (thickLowKernel d j).continuous.continuousOn
-      refine continuous_iff_continuousAt.mpr fun x₀ =>
-        MeasureTheory.continuousAt_of_dominated (bound := fun y => max M 0 * ‖g y‖)
-          (Filter.Eventually.of_forall fun x =>
-            ((thickLowKernel d j).continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-              hg_int.aestronglyMeasurable)
-          (Filter.Eventually.of_forall fun x => ae_of_all _ fun y => by
-            rw [norm_mul]; exact mul_le_mul_of_nonneg_right ((hM _ (mem_univ _)).trans (le_max_left M 0)) (norm_nonneg _))
-          (hg_int.norm.const_mul (max M 0))
-          (ae_of_all _ fun y => ((thickLowKernel d j).continuous.comp
-            (continuous_id.sub continuous_const)).continuousAt.mul continuousAt_const)
+    have hconv_cont : Continuous ((⇑(thickLowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑g)) :=
+      (HasCompactSupport.of_compactSpace _).continuous_convolution_left
+        (ContinuousLinearMap.mul ℂ ℂ) (thickLowKernel d j).continuous hg_int.locallyIntegrable
     exact funext fun x => congr_arg (fun h : C(UnitAddTorus (Fin d), ℂ) => h x)
       (continuousMap_eq_of_mFourierCoeff_eq (f := g)
-        (g := ⟨torusConv (⇑(thickLowKernel d j)) (⇑g), hconv_cont⟩) hcoeff)
+        (g := ⟨((⇑(thickLowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑g)), hconv_cont⟩) hcoeff)
   have hdiff_nn : 0 ≤ p.toReal⁻¹ - q.toReal⁻¹ := by
     by_cases hqt : q = ⊤
     · subst hqt; simp
@@ -2283,11 +2241,11 @@ theorem eLpNorm_blockPoly_le_bernstein {d : ℕ} {j : ℤ} (hj : -1 ≤ j)
         eLpNorm (⇑(blockPoly d j c)) p volume := by
   let j0 : ℕ := (j + 1).toNat
   have hj0_eq : (j0 : ℤ) = j + 1 := Int.toNat_of_nonneg (by omega)
-  have hsupp : ∀ k : Fin d → ℤ, (3 / 2 : ℝ) * (2 : ℝ) ^ j0 < ‖intFreq k‖ →
+  have hsupp : ∀ k : Fin d → ℤ, (3 / 2 : ℝ) * (2 : ℝ) ^ j0 < ‖intVec k‖ →
       UnitAddTorus.mFourierCoeff (⇑(blockPoly d j c)) k = 0 := by
     intro k hk
     rw [mFourierCoeff_blockPoly]
-    have hz : dyadicSymbol d j (intFreq k) = 0 := by
+    have hz : dyadicSymbol d j (intVec k) = 0 := by
       apply dyadicSymbol_eq_zero_of_norm_ge hj
       have hpow : (3 / 2 : ℝ) * (2 : ℝ) ^ j0 = 3 * (2 : ℝ) ^ j := by
         rw [← zpow_natCast, hj0_eq, zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]; norm_num; ring
@@ -2332,11 +2290,11 @@ theorem eLpNorm_lowPoly_le_bernstein {d : ℕ} (j : ℤ) (c : (Fin d → ℤ) �
       ext x; simp [lowPoly, lowSymbol_of_le hj]
     simp [hz]
   · have hj0 : 0 ≤ j := by omega
-    have hsupp : ∀ k : Fin d → ℤ, (3 / 2 : ℝ) * (2 : ℝ) ^ j.toNat < ‖intFreq k‖ →
+    have hsupp : ∀ k : Fin d → ℤ, (3 / 2 : ℝ) * (2 : ℝ) ^ j.toNat < ‖intVec k‖ →
         UnitAddTorus.mFourierCoeff (⇑(lowPoly d j c)) k = 0 := by
       intro k hk
       rw [mFourierCoeff_lowPoly]
-      have hz : lowSymbol d j (intFreq k) = 0 := by
+      have hz : lowSymbol d j (intVec k) = 0 := by
         apply lowSymbol_eq_zero_of_norm_ge
         rw [← zpow_natCast, Int.toNat_of_nonneg hj0] at hk
         exact hk.le
@@ -2355,15 +2313,20 @@ def iterDerivBlock (d : ℕ) (α : Fin d → ℕ) (j : ℤ) (c : (Fin d → ℤ)
     C(UnitAddTorus (Fin d), ℂ) :=
   ∑ k ∈ blockCube d j,
     ((∏ i : Fin d, (Complex.I * (torusFreq k i : ℂ)) ^ α i) *
-      (dyadicSymbol d j (intFreq k) : ℂ) * c k) • UnitAddTorus.mFourier k
+      (dyadicSymbol d j (intVec k) : ℂ) * c k) • UnitAddTorus.mFourier k
 
 /-- Order `|α| = ∑ i : Fin d, α i` of a multi-index `α : Fin d → ℕ`. -/
 def multiIdxOrder {d : ℕ} (α : Fin d → ℕ) : ℕ :=
   ∑ i : Fin d, α i
 
+/-- Smooth compactly supported upper-derivative multiplier symbol
+`ξ ↦ (∏ i : Fin d, (2π i ξ_i)^(α i)) * χ̃(ξ)` used in the upper `L^p` Bernstein bound. -/
 def derivLowSymbol (d : ℕ) (α : Fin d → ℕ) (ξ : Space d) : ℂ :=
   (∏ i : Fin d, (2 * Real.pi * Complex.I * (ξ i : ℂ)) ^ α i) * (thickLowCutoff d ξ : ℂ)
 
+/-- Smooth compactly supported regularized inverse-derivative multiplier symbol
+`ξ ↦ ((-1)^m (2π i ξ_i)^m / ∑ r, (2π ξ_r)^(2m)) * φ̃(ξ)` (and `0` where the denominator vanishes)
+used in the lower `L^p` Bernstein bound. -/
 def invDerivSymbol (d : ℕ) (m : ℕ) (i : Fin d) (ξ : Space d) : ℂ :=
   let denom : ℝ := ∑ r : Fin d, (2 * Real.pi * ξ r) ^ (2 * m)
   if denom = 0 then 0
@@ -2412,54 +2375,46 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
     fun _ h => by simp [derivLowSymbol, thickLowCutoff_eq_zero_of_norm_ge h]
   let K : C(UnitAddTorus (Fin d), ℂ) := torusKernel 2 (derivLowSymbol d α) j0
   have hconv : (⇑(iterDerivBlock d α j c)) =
-      fun x => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * torusConv (⇑K) (⇑(blockPoly d j c)) x := by
+      fun x => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x := by
     have hbg_int : Integrable (⇑(blockPoly d j c)) volume :=
       (blockPoly d j c).continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     have hcont_rhs : Continuous (fun x =>
-        ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * torusConv (⇑K) (⇑(blockPoly d j c)) x) := by
-      obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn K.continuous.continuousOn
-      refine continuous_const.mul (continuous_iff_continuousAt.mpr fun x₀ =>
-        MeasureTheory.continuousAt_of_dominated (bound := fun y => max M 0 * ‖blockPoly d j c y‖)
-          (Filter.Eventually.of_forall fun x =>
-            (K.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-              hbg_int.aestronglyMeasurable)
-          (Filter.Eventually.of_forall fun x => ae_of_all _ fun y => by
-            rw [norm_mul]; exact mul_le_mul_of_nonneg_right ((hM _ (mem_univ _)).trans (le_max_left M 0)) (norm_nonneg _))
-          (hbg_int.norm.const_mul (max M 0))
-          (ae_of_all _ fun y => (K.continuous.comp
-            (continuous_id.sub continuous_const)).continuousAt.mul continuousAt_const))
+        ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
+          ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x) :=
+      continuous_const.mul ((HasCompactSupport.of_compactSpace _).continuous_convolution_left
+        (ContinuousLinearMap.mul ℂ ℂ) K.continuous hbg_int.locallyIntegrable)
     refine funext fun x => congr_arg (fun h : C(UnitAddTorus (Fin d), ℂ) => h x)
       (continuousMap_eq_of_mFourierCoeff_eq (f := iterDerivBlock d α j c)
         (g := ⟨_, hcont_rhs⟩) fun k => ?_)
     have hrhs_c : UnitAddTorus.mFourierCoeff
-        (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * torusConv (⇑K) (⇑(blockPoly d j c)) y) k =
+        (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) k =
         ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
           (UnitAddTorus.mFourierCoeff (⇑K) k *
             UnitAddTorus.mFourierCoeff (⇑(blockPoly d j c)) k) := by
-      rw [show (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * torusConv (⇑K) (⇑(blockPoly d j c)) y) =
-            fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • torusConv (⇑K) (⇑(blockPoly d j c)) y from rfl]
+      rw [show (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) =
+            fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y from rfl]
       rw [UnitAddTorus.mFourierCoeff, show (∫ t, UnitAddTorus.mFourier (-k) t •
-          (((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • torusConv (⇑K) (⇑(blockPoly d j c)) t)) =
+          (((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) t)) =
           ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
-            ∫ t, UnitAddTorus.mFourier (-k) t • torusConv (⇑K) (⇑(blockPoly d j c)) t by
+            ∫ t, UnitAddTorus.mFourier (-k) t • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) t by
         rw [← MeasureTheory.integral_const_mul]
         refine MeasureTheory.integral_congr_ae (ae_of_all _ fun t => by simp [smul_eq_mul]; ring)]
       exact congr_arg _ (mFourierCoeff_torusConv K.continuous hbg_int k)
     change UnitAddTorus.mFourierCoeff (⇑(iterDerivBlock d α j c)) k =
       UnitAddTorus.mFourierCoeff
-        (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * torusConv (⇑K) (⇑(blockPoly d j c)) y) k
+        (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) k
     rw [hrhs_c, mFourierCoeff_torusKernel (R := 2) hσ_supp j0 k,
         mFourierCoeff_blockPoly]
     unfold iterDerivBlock
     rw [mFourierCoeff_finset_sum_mFourier]
-    by_cases hdy : dyadicSymbol d j (intFreq k) = 0
+    by_cases hdy : dyadicSymbol d j (intVec k) = 0
     · simp [hdy]
     · have hkmem : k ∈ blockCube d j := mem_blockCube_of_dyadicSymbol_ne_zero hj hdy
       rw [ite_eq_left hkmem]
-      have hle : ‖(2 : ℝ) ^ (-(j0 : ℤ)) • intFreq k‖ ≤ 3 / 2 := by
+      have hle : ‖(2 : ℝ) ^ (-(j0 : ℤ)) • intVec k‖ ≤ 3 / 2 := by
         rw [norm_smul, Real.norm_of_nonneg (by positivity)]
         have hlt := norm_lt_of_dyadicSymbol_ne_zero hj hdy
-        calc (2 : ℝ) ^ (-(j0 : ℤ)) * ‖intFreq k‖
+        calc (2 : ℝ) ^ (-(j0 : ℤ)) * ‖intVec k‖
             ≤ (2 : ℝ) ^ (-(j0 : ℤ)) * (3 * (2 : ℝ) ^ j) :=
               mul_le_mul_of_nonneg_left hlt.le (by positivity)
           _ = 3 / 2 := by
@@ -2471,7 +2426,7 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
       simp only [derivLowSymbol, thickLowCutoff_eq_one_of_norm_le hle, Complex.ofReal_one, mul_one]
       have hprod_eq :
           ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
-            ∏ i : Fin d, (2 * Real.pi * Complex.I * (((2 : ℝ) ^ (-(j0 : ℤ)) • intFreq k) i : ℂ)) ^ α i =
+            ∏ i : Fin d, (2 * Real.pi * Complex.I * (((2 : ℝ) ^ (-(j0 : ℤ)) • intVec k) i : ℂ)) ^ α i =
           ∏ i : Fin d, (Complex.I * (torusFreq k i : ℂ)) ^ α i := by
         have h2 : ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) =
             ∏ i : Fin d, (((2 : ℝ) ^ j0 : ℂ) ^ α i) := by
@@ -2479,7 +2434,7 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
         rw [h2, ← Finset.prod_mul_distrib]
         refine Finset.prod_congr rfl fun i _ => ?_
         rw [← mul_pow]; congr 1
-        simp only [PiLp.smul_apply, smul_eq_mul, intFreq_apply, torusFreq_apply]
+        simp only [PiLp.smul_apply, smul_eq_mul, intVec_apply, torusFreq_apply]
         have hcancel : (2 : ℝ) ^ j0 * (2 : ℝ) ^ (-(j0 : ℤ)) = 1 := by
           rw [zpow_neg, zpow_natCast, mul_inv_cancel₀ (by positivity)]
         push_cast
@@ -2497,12 +2452,12 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
   simp only [ENNReal.toReal_one, inv_one, sub_self, mul_zero, Real.rpow_zero, mul_one] at hK1
   have hscale :
       eLpNorm (fun x => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
-          torusConv (⇑K) (⇑(blockPoly d j c)) x) p volume =
+          ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x) p volume =
         ENNReal.ofReal ((2 : ℝ) ^ (j0 * multiIdxOrder α)) *
-          eLpNorm (torusConv (⇑K) (⇑(blockPoly d j c))) p volume := by
+          eLpNorm (((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c)))) p volume := by
     rw [show (fun x => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
-          torusConv (⇑K) (⇑(blockPoly d j c)) x) =
-          ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • torusConv (⇑K) (⇑(blockPoly d j c)) from rfl,
+          ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x) =
+          ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) from rfl,
         eLpNorm_const_smul, ← ofReal_norm, norm_pow, Complex.norm_real, Real.norm_ofNat]
   rw [hscale]
   have hY := (eLpNorm_torusConv_le K.continuous (blockPoly d j c).continuous.aestronglyMeasurable
@@ -2588,35 +2543,26 @@ theorem eLpNorm_blockPoly_le_sum_iterDeriv {d : ℕ} (m : ℕ) {j : ℤ} (hj : 0
   have hjn_eq : (jn : ℤ) = j := Int.toNat_of_nonneg hj
   let Ki : Fin d → C(UnitAddTorus (Fin d), ℂ) := fun i => torusKernel 4 (invDerivSymbol d m i) jn
   have hsum_eq : (fun x => ((2 : ℝ) ^ (jn * m) : ℂ) * blockPoly d j c x) =
-      fun x => ∑ i : Fin d, torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c)) x := by
+      fun x => ∑ i : Fin d, ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c))) x := by
     have hcont_r : Continuous (fun x =>
-        ∑ i : Fin d, torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c)) x) := by
+        ∑ i : Fin d, ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c))) x) := by
       refine continuous_finsetSum Finset.univ fun i _ => ?_
       have hgi : Integrable (⇑(iterDerivBlock d (Pi.single i m) j c)) volume :=
         (iterDerivBlock d (Pi.single i m) j c).continuous.integrable_of_hasCompactSupport
           (HasCompactSupport.of_compactSpace _)
-      obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn (Ki i).continuous.continuousOn
-      exact continuous_iff_continuousAt.mpr fun x₀ =>
-        MeasureTheory.continuousAt_of_dominated (bound := fun y => max M 0 * ‖iterDerivBlock d (Pi.single i m) j c y‖)
-          (Filter.Eventually.of_forall fun x =>
-            ((Ki i).continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-              hgi.aestronglyMeasurable)
-          (Filter.Eventually.of_forall fun x => ae_of_all _ fun y => by
-            rw [norm_mul]; exact mul_le_mul_of_nonneg_right ((hM _ (mem_univ _)).trans (le_max_left M 0)) (norm_nonneg _))
-          (hgi.norm.const_mul (max M 0))
-          (ae_of_all _ fun y => ((Ki i).continuous.comp
-            (continuous_id.sub continuous_const)).continuousAt.mul continuousAt_const)
+      exact (HasCompactSupport.of_compactSpace _).continuous_convolution_left
+        (ContinuousLinearMap.mul ℂ ℂ) (Ki i).continuous hgi.locallyIntegrable
     refine funext fun x => congr_arg (fun h : C(UnitAddTorus (Fin d), ℂ) => h x)
       (continuousMap_eq_of_mFourierCoeff_eq (f := ((2 : ℝ) ^ (jn * m) : ℂ) • blockPoly d j c)
         (g := ⟨_, hcont_r⟩) fun k => ?_)
     have hL : UnitAddTorus.mFourierCoeff (⇑(((2 : ℝ) ^ (jn * m) : ℂ) • blockPoly d j c)) k =
-        ((2 : ℝ) ^ (jn * m) : ℂ) * ((dyadicSymbol d j (intFreq k) : ℂ) * c k) := by
+        ((2 : ℝ) ^ (jn * m) : ℂ) * ((dyadicSymbol d j (intVec k) : ℂ) * c k) := by
       rw [← mFourierCoeff_blockPoly j c k]
       unfold UnitAddTorus.mFourierCoeff
       rw [← MeasureTheory.integral_const_mul]
       refine MeasureTheory.integral_congr_ae (ae_of_all _ fun t => by simp [smul_eq_mul]; ring)
     have hR : UnitAddTorus.mFourierCoeff
-        (fun y => ∑ i : Fin d, torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c)) y) k =
+        (fun y => ∑ i : Fin d, ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c))) y) k =
         ∑ i : Fin d, UnitAddTorus.mFourierCoeff (⇑(Ki i)) k *
           UnitAddTorus.mFourierCoeff (⇑(iterDerivBlock d (Pi.single i m) j c)) k := by
       unfold UnitAddTorus.mFourierCoeff
@@ -2629,46 +2575,38 @@ theorem eLpNorm_blockPoly_le_sum_iterDeriv {d : ℕ} (m : ℕ) {j : ℤ} (hj : 0
       · have hgi : Integrable (⇑(iterDerivBlock d (Pi.single i m) j c)) volume :=
           (iterDerivBlock d (Pi.single i m) j c).continuous.integrable_of_hasCompactSupport
             (HasCompactSupport.of_compactSpace _)
-        obtain ⟨M, hM⟩ := isCompact_univ.exists_bound_of_continuousOn (Ki i).continuous.continuousOn
-        have hcont_i : Continuous (torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c))) :=
-          continuous_iff_continuousAt.mpr fun x₀ =>
-            MeasureTheory.continuousAt_of_dominated (bound := fun y => max M 0 * ‖iterDerivBlock d (Pi.single i m) j c y‖)
-              (Filter.Eventually.of_forall fun x =>
-                ((Ki i).continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable.mul
-                  hgi.aestronglyMeasurable)
-              (Filter.Eventually.of_forall fun x => ae_of_all _ fun y => by
-                rw [norm_mul]; exact mul_le_mul_of_nonneg_right ((hM _ (mem_univ _)).trans (le_max_left M 0)) (norm_nonneg _))
-              (hgi.norm.const_mul (max M 0))
-              (ae_of_all _ fun y => ((Ki i).continuous.comp
-                (continuous_id.sub continuous_const)).continuousAt.mul continuousAt_const)
+        have hcont_i : Continuous ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume]
+            (⇑(iterDerivBlock d (Pi.single i m) j c))) :=
+          (HasCompactSupport.of_compactSpace _).continuous_convolution_left
+            (ContinuousLinearMap.mul ℂ ℂ) (Ki i).continuous hgi.locallyIntegrable
         exact ((UnitAddTorus.mFourier (-k)).continuous.mul hcont_i).integrable_of_hasCompactSupport
           (HasCompactSupport.of_compactSpace _)
     change UnitAddTorus.mFourierCoeff (⇑(((2 : ℝ) ^ (jn * m) : ℂ) • blockPoly d j c)) k =
       UnitAddTorus.mFourierCoeff
-        (fun y => ∑ i : Fin d, torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c)) y) k
+        (fun y => ∑ i : Fin d, ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c))) y) k
     rw [hL, hR]
-    by_cases hdy : dyadicSymbol d j (intFreq k) = 0
+    by_cases hdy : dyadicSymbol d j (intVec k) = 0
     · simp only [hdy, Complex.ofReal_zero, zero_mul, mul_zero]
       symm; refine Finset.sum_eq_zero fun i _ => ?_
       unfold iterDerivBlock
       rw [mFourierCoeff_finset_sum_mFourier]
       split_ifs <;> simp [hdy]
     · have hkmem : k ∈ blockCube d j := mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hdy
-      have hgt : (2 : ℝ) ^ j < ‖intFreq k‖ := norm_gt_of_dyadicSymbol_ne_zero hj hdy
-      have hlt : ‖intFreq k‖ < 3 * (2 : ℝ) ^ j := norm_lt_of_dyadicSymbol_ne_zero (by omega) hdy
-      have hξ_lo : 1 ≤ ‖(2 : ℝ) ^ (-(jn : ℤ)) • intFreq k‖ := by
+      have hgt : (2 : ℝ) ^ j < ‖intVec k‖ := norm_gt_of_dyadicSymbol_ne_zero hj hdy
+      have hlt : ‖intVec k‖ < 3 * (2 : ℝ) ^ j := norm_lt_of_dyadicSymbol_ne_zero (by omega) hdy
+      have hξ_lo : 1 ≤ ‖(2 : ℝ) ^ (-(jn : ℤ)) • intVec k‖ := by
         rw [norm_smul, Real.norm_of_nonneg (by positivity), hjn_eq]
         calc (1 : ℝ) = (2 : ℝ) ^ (-j) * (2 : ℝ) ^ j := by
                 rw [← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), neg_add_cancel, zpow_zero]
-          _ ≤ (2 : ℝ) ^ (-j) * ‖intFreq k‖ := mul_le_mul_of_nonneg_left hgt.le (by positivity)
-      have hξ_hi : ‖(2 : ℝ) ^ (-(jn : ℤ)) • intFreq k‖ ≤ 3 := by
+          _ ≤ (2 : ℝ) ^ (-j) * ‖intVec k‖ := mul_le_mul_of_nonneg_left hgt.le (by positivity)
+      have hξ_hi : ‖(2 : ℝ) ^ (-(jn : ℤ)) • intVec k‖ ≤ 3 := by
         rw [norm_smul, Real.norm_of_nonneg (by positivity), hjn_eq]
-        calc (2 : ℝ) ^ (-j) * ‖intFreq k‖
+        calc (2 : ℝ) ^ (-j) * ‖intVec k‖
             ≤ (2 : ℝ) ^ (-j) * (3 * (2 : ℝ) ^ j) := mul_le_mul_of_nonneg_left hlt.le (by positivity)
           _ = 3 := by
               rw [← mul_assoc, mul_comm ((2 : ℝ) ^ (-j)) 3, mul_assoc,
                   ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0), neg_add_cancel, zpow_zero, mul_one]
-      let ξ : Space d := (2 : ℝ) ^ (-(jn : ℤ)) • intFreq k
+      let ξ : Space d := (2 : ℝ) ^ (-(jn : ℤ)) • intVec k
       let denom : ℝ := ∑ r : Fin d, (2 * Real.pi * ξ r) ^ (2 * m)
       have hdenom_pos : 0 < denom := by
         have hne : ξ ≠ 0 := by
@@ -2683,7 +2621,7 @@ theorem eLpNorm_blockPoly_le_sum_iterDeriv {d : ℕ} (m : ℕ) {j : ℤ} (hj : 0
           UnitAddTorus.mFourierCoeff (⇑(Ki i)) k *
             UnitAddTorus.mFourierCoeff (⇑(iterDerivBlock d (Pi.single i m) j c)) k =
           ((((2 * Real.pi * ξ i) ^ (2 * m) : ℝ) : ℂ) / (denom : ℂ)) *
-            (((2 : ℝ) ^ (jn * m) : ℂ) * ((dyadicSymbol d j (intFreq k) : ℂ) * c k)) := by
+            (((2 : ℝ) ^ (jn * m) : ℂ) * ((dyadicSymbol d j (intVec k) : ℂ) * c k)) := by
         intro i
         rw [mFourierCoeff_torusKernel (R := 4)
               (fun _ h => by simp [invDerivSymbol, thickShellCutoff_eq_zero_of_norm_ge h]) jn k]
@@ -2701,11 +2639,11 @@ theorem eLpNorm_blockPoly_le_sum_iterDeriv {d : ℕ} (m : ℕ) {j : ℤ} (hj : 0
           mul_one]
         change (if denom = 0 then 0 else
             ((-1 : ℂ) ^ m * (2 * Real.pi * Complex.I * (ξ i : ℂ)) ^ m / (denom : ℂ))) *
-          ((Complex.I * (torusFreq k i : ℂ)) ^ m * (dyadicSymbol d j (intFreq k) : ℂ) * c k) = _
+          ((Complex.I * (torusFreq k i : ℂ)) ^ m * (dyadicSymbol d j (intVec k) : ℂ) * c k) = _
         rw [ite_eq_right hdenom_pos.ne']
         have hrel : Complex.I * (torusFreq k i : ℂ) =
             ((2 : ℝ) ^ jn : ℂ) * (2 * Real.pi * Complex.I * (ξ i : ℂ)) := by
-          simp only [ξ, PiLp.smul_apply, smul_eq_mul, intFreq_apply, torusFreq_apply]
+          simp only [ξ, PiLp.smul_apply, smul_eq_mul, intVec_apply, torusFreq_apply]
           have hcancel : ((2 : ℂ) ^ jn) * ((2 : ℂ) ^ (-(jn : ℤ))) = 1 := by
             rw [zpow_neg, zpow_natCast, mul_inv_cancel₀ (by norm_num)]
           push_cast
@@ -2728,10 +2666,10 @@ theorem eLpNorm_blockPoly_le_sum_iterDeriv {d : ℕ} (m : ℕ) {j : ℤ} (hj : 0
           rw [this, pow_mul]; push_cast; rfl
         calc (-1 : ℂ) ^ m * (2 * Real.pi * Complex.I * (ξ i : ℂ)) ^ m / (denom : ℂ) *
                 (((2 : ℝ) ^ (jn * m) : ℂ) * (2 * Real.pi * Complex.I * (ξ i : ℂ)) ^ m *
-                  (dyadicSymbol d j (intFreq k) : ℂ) * c k)
+                  (dyadicSymbol d j (intVec k) : ℂ) * c k)
             = ((-1 : ℂ) ^ m * ((2 * Real.pi * Complex.I * (ξ i : ℂ)) ^ m *
                 (2 * Real.pi * Complex.I * (ξ i : ℂ)) ^ m) / (denom : ℂ)) *
-                (((2 : ℝ) ^ (jn * m) : ℂ) * ((dyadicSymbol d j (intFreq k) : ℂ) * c k)) := by ring
+                (((2 : ℝ) ^ (jn * m) : ℂ) * ((dyadicSymbol d j (intVec k) : ℂ) * c k)) := by ring
           _ = _ := by rw [hnegI]
       simp_rw [hterm, ← Finset.sum_mul, ← Finset.sum_div, ← Complex.ofReal_sum]
       change _ = ((denom : ℂ) / (denom : ℂ)) * _
@@ -2744,11 +2682,11 @@ theorem eLpNorm_blockPoly_le_sum_iterDeriv {d : ℕ} (m : ℕ) {j : ℤ} (hj : 0
         eLpNorm_const_smul, ← ofReal_norm, norm_pow, Complex.norm_real, Real.norm_ofNat]
   rw [hscale, hsum_eq]
   have htri : eLpNorm (fun x => ∑ i : Fin d,
-      torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c)) x) p volume ≤
-      ∑ i : Fin d, eLpNorm (torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c))) p volume := by
+      ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c))) x) p volume ≤
+      ∑ i : Fin d, eLpNorm (((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c)))) p volume := by
     rw [show (fun x => ∑ i : Fin d,
-        torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c)) x) =
-        ∑ i : Fin d, torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c)) by
+        ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c))) x) =
+        ∑ i : Fin d, ((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c))) by
       ext x; simp [Finset.sum_apply]]
     exact eLpNorm_sum_le hp
   let Ci : Fin d → ℝ := fun i =>
@@ -2760,7 +2698,7 @@ theorem eLpNorm_blockPoly_le_sum_iterDeriv {d : ℕ} (m : ℕ) {j : ℤ} (hj : 0
       (by norm_num) (contDiff_invDerivSymbol d m i)
       (fun _ h => by simp [invDerivSymbol, thickShellCutoff_eq_zero_of_norm_ge h])).choose_spec.1
   refine htri.trans ?_
-  calc ∑ i : Fin d, eLpNorm (torusConv (⇑(Ki i)) (⇑(iterDerivBlock d (Pi.single i m) j c))) p volume
+  calc ∑ i : Fin d, eLpNorm (((⇑(Ki i)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(iterDerivBlock d (Pi.single i m) j c)))) p volume
       ≤ ∑ i : Fin d, ENNReal.ofReal (Ci i) *
           eLpNorm (⇑(iterDerivBlock d (Pi.single i m) j c)) p volume := by
         refine Finset.sum_le_sum fun i _ => ?_

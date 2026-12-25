@@ -47,7 +47,7 @@ noncomputable section
 
 open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
 open Filter Topology MeasureTheory
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic
+open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
 
 /-! ## Bony Paraproduct and Remainder Terms and Spectral Support -/
 
@@ -131,8 +131,8 @@ theorem mFourierCoeff_mul_finset_sum_mFourier {d : ℕ}
 theorem mFourierCoeff_paraproductTerm {d : ℕ} (j : ℤ) (u v : (Fin d → ℤ) → ℂ) (ξ : Fin d → ℤ) :
     UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d j u v)) ξ =
       ∑ m ∈ blockCube d (j - 1),
-        (lowSymbol d (j - 1) (intFreq m) : ℂ) * u m *
-          ((dyadicSymbol d j (intFreq (ξ - m)) : ℂ) * v (ξ - m)) := by
+        (lowSymbol d (j - 1) (intVec m) : ℂ) * u m *
+          ((dyadicSymbol d j (intVec (ξ - m)) : ℂ) * v (ξ - m)) := by
   unfold paraproductTerm lowPoly blockPoly
   rw [mFourierCoeff_mul_finset_sum_mFourier]
   refine Finset.sum_congr rfl fun m _ => ?_
@@ -140,15 +140,15 @@ theorem mFourierCoeff_paraproductTerm {d : ℕ} (j : ℤ) (u v : (Fin d → ℤ)
   · rfl
   · by_cases hj : j < -1
     · simp [dyadicSymbol_of_lt hj]
-    · have hz : dyadicSymbol d j (intFreq (ξ - m)) = 0 := by
+    · have hz : dyadicSymbol d j (intVec (ξ - m)) = 0 := by
         by_contra hne; exact hm (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
       simp [hz]
 
 theorem mFourierCoeff_remainderTerm {d : ℕ} (j k : ℤ) (u v : (Fin d → ℤ) → ℂ) (ξ : Fin d → ℤ) :
     UnitAddTorus.mFourierCoeff (⇑(remainderTerm d j k u v)) ξ =
       ∑ m ∈ blockCube d j,
-        (dyadicSymbol d j (intFreq m) : ℂ) * u m *
-          ((dyadicSymbol d k (intFreq (ξ - m)) : ℂ) * v (ξ - m)) := by
+        (dyadicSymbol d j (intVec m) : ℂ) * u m *
+          ((dyadicSymbol d k (intVec (ξ - m)) : ℂ) * v (ξ - m)) := by
   unfold remainderTerm blockPoly
   rw [mFourierCoeff_mul_finset_sum_mFourier]
   refine Finset.sum_congr rfl fun m _ => ?_
@@ -156,29 +156,29 @@ theorem mFourierCoeff_remainderTerm {d : ℕ} (j k : ℤ) (u v : (Fin d → ℤ)
   · rfl
   · by_cases hk : k < -1
     · simp [dyadicSymbol_of_lt hk]
-    · have hz : dyadicSymbol d k (intFreq (ξ - m)) = 0 := by
+    · have hz : dyadicSymbol d k (intVec (ξ - m)) = 0 := by
         by_contra hne; exact hm (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
       simp [hz]
 
 /-- Exact annulus support of `paraproductTerm d j u v` (`j ≥ 1`). -/
 theorem mFourierCoeff_paraproductTerm_eq_zero {d : ℕ} {j : ℤ} (hj : 1 ≤ j)
     (u v : (Fin d → ℤ) → ℂ) {ξ : Fin d → ℤ}
-    (hξ : ‖intFreq ξ‖ ≤ (1 / 4 : ℝ) * (2 : ℝ) ^ j ∨ (15 / 4 : ℝ) * (2 : ℝ) ^ j ≤ ‖intFreq ξ‖) :
+    (hξ : ‖intVec ξ‖ ≤ (1 / 4 : ℝ) * (2 : ℝ) ^ j ∨ (15 / 4 : ℝ) * (2 : ℝ) ^ j ≤ ‖intVec ξ‖) :
     UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d j u v)) ξ = 0 := by
   rw [mFourierCoeff_paraproductTerm]
   refine Finset.sum_eq_zero fun m _ => ?_
-  by_cases hz : lowSymbol d (j - 1) (intFreq m) * dyadicSymbol d j (intFreq (ξ - m)) = 0
-  · have hzc : (lowSymbol d (j - 1) (intFreq m) : ℂ) *
-        (dyadicSymbol d j (intFreq (ξ - m)) : ℂ) = 0 := by
+  by_cases hz : lowSymbol d (j - 1) (intVec m) * dyadicSymbol d j (intVec (ξ - m)) = 0
+  · have hzc : (lowSymbol d (j - 1) (intVec m) : ℂ) *
+        (dyadicSymbol d j (intVec (ξ - m)) : ℂ) = 0 := by
       rw [← Complex.ofReal_mul, hz, Complex.ofReal_zero]
-    calc (lowSymbol d (j - 1) (intFreq m) : ℂ) * u m *
-            ((dyadicSymbol d j (intFreq (ξ - m)) : ℂ) * v (ξ - m))
-        = ((lowSymbol d (j - 1) (intFreq m) : ℂ) *
-            (dyadicSymbol d j (intFreq (ξ - m)) : ℂ)) * (u m * v (ξ - m)) := by ring
+    calc (lowSymbol d (j - 1) (intVec m) : ℂ) * u m *
+            ((dyadicSymbol d j (intVec (ξ - m)) : ℂ) * v (ξ - m))
+        = ((lowSymbol d (j - 1) (intVec m) : ℂ) *
+            (dyadicSymbol d j (intVec (ξ - m)) : ℂ)) * (u m * v (ξ - m)) := by ring
       _ = 0 := by rw [hzc, zero_mul]
   · obtain ⟨hlo, hhi⟩ := lowSymbol_mul_dyadicSymbol_support hj hz
-    have hadd : intFreq m + intFreq (ξ - m) = intFreq ξ := by
-      rw [← intFreq_add, add_sub_cancel]
+    have hadd : intVec m + intVec (ξ - m) = intVec ξ := by
+      rw [← intVec_add, add_sub_cancel]
     rw [hadd] at hlo hhi
     rcases hξ with h1 | h2 <;> linarith
 
@@ -188,47 +188,47 @@ theorem blockPoly_paraproductTerm_eq_zero {d : ℕ} {ℓ j : ℤ} (hℓ : -1 ≤
     blockPoly d ℓ (UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d j u v))) = 0 := by
   ext x
   change (∑ ξ ∈ blockCube d ℓ,
-      ((dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+      ((dyadicSymbol d ℓ (intVec ξ) : ℂ) *
         UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d j u v)) ξ) • UnitAddTorus.mFourier ξ) x = 0
   simp only [ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply, smul_eq_mul]
   refine Finset.sum_eq_zero fun ξ _ => ?_
   rw [mFourierCoeff_paraproductTerm, Finset.mul_sum]
   have hz : ∑ m ∈ blockCube d (j - 1),
-      (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-        ((lowSymbol d (j - 1) (intFreq m) : ℂ) * u m *
-          ((dyadicSymbol d j (intFreq (ξ - m)) : ℂ) * v (ξ - m))) = 0 := by
+      (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+        ((lowSymbol d (j - 1) (intVec m) : ℂ) * u m *
+          ((dyadicSymbol d j (intVec (ξ - m)) : ℂ) * v (ξ - m))) = 0 := by
     refine Finset.sum_eq_zero fun m _ => ?_
-    have h0 := dyadicSymbol_mul_low_mul_dyadic_eq_zero hℓ hj hsep (intFreq m) (intFreq (ξ - m))
-    rw [← intFreq_add, add_sub_cancel] at h0
-    have h0c : (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-        ((lowSymbol d (j - 1) (intFreq m) : ℂ) * (dyadicSymbol d j (intFreq (ξ - m)) : ℂ)) = 0 := by
+    have h0 := dyadicSymbol_mul_low_mul_dyadic_eq_zero hℓ hj hsep (intVec m) (intVec (ξ - m))
+    rw [← intVec_add, add_sub_cancel] at h0
+    have h0c : (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+        ((lowSymbol d (j - 1) (intVec m) : ℂ) * (dyadicSymbol d j (intVec (ξ - m)) : ℂ)) = 0 := by
       rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, h0, Complex.ofReal_zero]
-    calc (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-            ((lowSymbol d (j - 1) (intFreq m) : ℂ) * u m *
-              ((dyadicSymbol d j (intFreq (ξ - m)) : ℂ) * v (ξ - m)))
-        = ((dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-            ((lowSymbol d (j - 1) (intFreq m) : ℂ) * (dyadicSymbol d j (intFreq (ξ - m)) : ℂ))) *
+    calc (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+            ((lowSymbol d (j - 1) (intVec m) : ℂ) * u m *
+              ((dyadicSymbol d j (intVec (ξ - m)) : ℂ) * v (ξ - m)))
+        = ((dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+            ((lowSymbol d (j - 1) (intVec m) : ℂ) * (dyadicSymbol d j (intVec (ξ - m)) : ℂ))) *
             (u m * v (ξ - m)) := by ring
       _ = 0 := by rw [h0c, zero_mul]
   rw [hz, zero_mul]
 
 /-- Exact ball support of `remainderTerm d j k u v` (`j, k ≥ -1`). -/
 theorem mFourierCoeff_remainderTerm_eq_zero {d : ℕ} {j k : ℤ} (hj : -1 ≤ j) (hk : -1 ≤ k)
-    (u v : (Fin d → ℤ) → ℂ) {ξ : Fin d → ℤ} (hξ : 6 * (2 : ℝ) ^ (max j k) ≤ ‖intFreq ξ‖) :
+    (u v : (Fin d → ℤ) → ℂ) {ξ : Fin d → ℤ} (hξ : 6 * (2 : ℝ) ^ (max j k) ≤ ‖intVec ξ‖) :
     UnitAddTorus.mFourierCoeff (⇑(remainderTerm d j k u v)) ξ = 0 := by
   rw [mFourierCoeff_remainderTerm]
   refine Finset.sum_eq_zero fun m _ => ?_
-  by_cases hz : dyadicSymbol d j (intFreq m) * dyadicSymbol d k (intFreq (ξ - m)) = 0
-  · have hzc : (dyadicSymbol d j (intFreq m) : ℂ) *
-        (dyadicSymbol d k (intFreq (ξ - m)) : ℂ) = 0 := by
+  by_cases hz : dyadicSymbol d j (intVec m) * dyadicSymbol d k (intVec (ξ - m)) = 0
+  · have hzc : (dyadicSymbol d j (intVec m) : ℂ) *
+        (dyadicSymbol d k (intVec (ξ - m)) : ℂ) = 0 := by
       rw [← Complex.ofReal_mul, hz, Complex.ofReal_zero]
-    calc (dyadicSymbol d j (intFreq m) : ℂ) * u m *
-            ((dyadicSymbol d k (intFreq (ξ - m)) : ℂ) * v (ξ - m))
-        = ((dyadicSymbol d j (intFreq m) : ℂ) *
-            (dyadicSymbol d k (intFreq (ξ - m)) : ℂ)) * (u m * v (ξ - m)) := by ring
+    calc (dyadicSymbol d j (intVec m) : ℂ) * u m *
+            ((dyadicSymbol d k (intVec (ξ - m)) : ℂ) * v (ξ - m))
+        = ((dyadicSymbol d j (intVec m) : ℂ) *
+            (dyadicSymbol d k (intVec (ξ - m)) : ℂ)) * (u m * v (ξ - m)) := by ring
       _ = 0 := by rw [hzc, zero_mul]
   · have hsum := dyadicSymbol_pair_sum_support hj hk hz
-    rw [← intFreq_add, add_sub_cancel] at hsum
+    rw [← intVec_add, add_sub_cancel] at hsum
     linarith
 
 /-- Spectral overlap bound: `Δ_ℓ (Δ_j u · Δ_k v) = 0` whenever `max j k + 3 ≤ ℓ`. -/
@@ -237,26 +237,26 @@ theorem blockPoly_remainderTerm_eq_zero {d : ℕ} {ℓ j k : ℤ} (hj : -1 ≤ j
     blockPoly d ℓ (UnitAddTorus.mFourierCoeff (⇑(remainderTerm d j k u v))) = 0 := by
   ext x
   change (∑ ξ ∈ blockCube d ℓ,
-      ((dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+      ((dyadicSymbol d ℓ (intVec ξ) : ℂ) *
         UnitAddTorus.mFourierCoeff (⇑(remainderTerm d j k u v)) ξ) • UnitAddTorus.mFourier ξ) x = 0
   simp only [ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply, smul_eq_mul]
   refine Finset.sum_eq_zero fun ξ _ => ?_
   rw [mFourierCoeff_remainderTerm, Finset.mul_sum]
   have hz : ∑ m ∈ blockCube d j,
-      (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-        ((dyadicSymbol d j (intFreq m) : ℂ) * u m *
-          ((dyadicSymbol d k (intFreq (ξ - m)) : ℂ) * v (ξ - m))) = 0 := by
+      (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+        ((dyadicSymbol d j (intVec m) : ℂ) * u m *
+          ((dyadicSymbol d k (intVec (ξ - m)) : ℂ) * v (ξ - m))) = 0 := by
     refine Finset.sum_eq_zero fun m _ => ?_
-    have h0 := dyadicSymbol_remainder_eq_zero hj hk hsep (intFreq m) (intFreq (ξ - m))
-    rw [← intFreq_add, add_sub_cancel] at h0
-    have h0c : (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-        ((dyadicSymbol d j (intFreq m) : ℂ) * (dyadicSymbol d k (intFreq (ξ - m)) : ℂ)) = 0 := by
+    have h0 := dyadicSymbol_remainder_eq_zero hj hk hsep (intVec m) (intVec (ξ - m))
+    rw [← intVec_add, add_sub_cancel] at h0
+    have h0c : (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+        ((dyadicSymbol d j (intVec m) : ℂ) * (dyadicSymbol d k (intVec (ξ - m)) : ℂ)) = 0 := by
       rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, h0, Complex.ofReal_zero]
-    calc (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-            ((dyadicSymbol d j (intFreq m) : ℂ) * u m *
-              ((dyadicSymbol d k (intFreq (ξ - m)) : ℂ) * v (ξ - m)))
-        = ((dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
-            ((dyadicSymbol d j (intFreq m) : ℂ) * (dyadicSymbol d k (intFreq (ξ - m)) : ℂ))) *
+    calc (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+            ((dyadicSymbol d j (intVec m) : ℂ) * u m *
+              ((dyadicSymbol d k (intVec (ξ - m)) : ℂ) * v (ξ - m)))
+        = ((dyadicSymbol d ℓ (intVec ξ) : ℂ) *
+            ((dyadicSymbol d j (intVec m) : ℂ) * (dyadicSymbol d k (intVec (ξ - m)) : ℂ))) *
             (u m * v (ξ - m)) := by ring
       _ = 0 := by rw [h0c, zero_mul]
   rw [hz, zero_mul]
@@ -292,13 +292,13 @@ private theorem blockPoly_bonyParaproductCoeff {d : ℕ} (n : ℕ) (u v : (Fin d
   intro ℓ idx
   ext x
   have hfin : ∀ ξ ∈ blockCube d ℓ,
-      (dyadicSymbol d ℓ (intFreq ξ) : ℂ) * bonyParaproductCoeff d u v ξ =
-        ∑ r ∈ idx, (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+      (dyadicSymbol d ℓ (intVec ξ) : ℂ) * bonyParaproductCoeff d u v ξ =
+        ∑ r ∈ idx, (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
           UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ := by
     intro ξ _
     unfold bonyParaproductCoeff
     have hzero : ∀ r : ℕ, r ∉ idx →
-        (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+        (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
           UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ = 0 := by
       intro r hr
       have hsep : ℓ < ((r : ℤ) + 1) - 3 ∨ ((r : ℤ) + 1) + 1 < ℓ := by
@@ -312,27 +312,27 @@ private theorem blockPoly_bonyParaproductCoeff {d : ℕ} (n : ℕ) (u v : (Fin d
         UnitAddTorus.mFourierCoeff (⇑g) ξ) hb
       rw [mFourierCoeff_blockPoly] at hc
       simpa [UnitAddTorus.mFourierCoeff] using hc
-    have hts : ∑' r : ℕ, (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+    have hts : ∑' r : ℕ, (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
         UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ =
-        ∑ r ∈ idx, (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+        ∑ r ∈ idx, (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
           UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ :=
       tsum_eq_sum hzero
     rw [← hts, ← tsum_mul_left]
   change (∑ ξ ∈ blockCube d ℓ,
-      ((dyadicSymbol d ℓ (intFreq ξ) : ℂ) * bonyParaproductCoeff d u v ξ) •
+      ((dyadicSymbol d ℓ (intVec ξ) : ℂ) * bonyParaproductCoeff d u v ξ) •
         UnitAddTorus.mFourier ξ) x =
     (∑ r ∈ idx, ∑ ξ ∈ blockCube d ℓ,
-      ((dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+      ((dyadicSymbol d ℓ (intVec ξ) : ℂ) *
         UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ) •
         UnitAddTorus.mFourier ξ) x
   simp only [ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply, smul_eq_mul]
-  calc ∑ ξ ∈ blockCube d ℓ, (dyadicSymbol d ℓ (intFreq ξ) : ℂ) * bonyParaproductCoeff d u v ξ *
+  calc ∑ ξ ∈ blockCube d ℓ, (dyadicSymbol d ℓ (intVec ξ) : ℂ) * bonyParaproductCoeff d u v ξ *
           UnitAddTorus.mFourier ξ x
-      = ∑ ξ ∈ blockCube d ℓ, (∑ r ∈ idx, (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+      = ∑ ξ ∈ blockCube d ℓ, (∑ r ∈ idx, (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
           UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ) *
           UnitAddTorus.mFourier ξ x :=
         Finset.sum_congr rfl fun ξ hξ => by rw [hfin ξ hξ]
-    _ = ∑ ξ ∈ blockCube d ℓ, ∑ r ∈ idx, (dyadicSymbol d ℓ (intFreq ξ) : ℂ) *
+    _ = ∑ ξ ∈ blockCube d ℓ, ∑ r ∈ idx, (dyadicSymbol d ℓ (intVec ξ) : ℂ) *
           UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ *
           UnitAddTorus.mFourier ξ x :=
         Finset.sum_congr rfl fun ξ _ => Finset.sum_mul _ _ _
@@ -363,14 +363,14 @@ private theorem blockPoly_remainderSlice_eq_zero {d : ℕ} {n m : ℕ}
     blockPoly d ((n : ℤ) - 1) (UnitAddTorus.mFourierCoeff (⇑(remainderSlice d m u v))) = 0 := by
   ext x
   change (∑ ξ ∈ blockCube d ((n : ℤ) - 1),
-      ((dyadicSymbol d ((n : ℤ) - 1) (intFreq ξ) : ℂ) *
+      ((dyadicSymbol d ((n : ℤ) - 1) (intVec ξ) : ℂ) *
         UnitAddTorus.mFourierCoeff (⇑(remainderSlice d m u v)) ξ) •
         UnitAddTorus.mFourier ξ) x = 0
   simp only [ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply, smul_eq_mul]
   refine Finset.sum_eq_zero fun ξ _ => ?_
   rw [mFourierCoeff_remainderSlice, Finset.mul_sum]
   have hz : ∑ δ ∈ remainderOffsets,
-      (dyadicSymbol d ((n : ℤ) - 1) (intFreq ξ) : ℂ) *
+      (dyadicSymbol d ((n : ℤ) - 1) (intVec ξ) : ℂ) *
         (if -1 ≤ ((m : ℤ) - 1) + δ then
           UnitAddTorus.mFourierCoeff (⇑(remainderTerm d ((m : ℤ) - 1) (((m : ℤ) - 1) + δ) u v)) ξ
         else 0) = 0 := by
@@ -396,30 +396,30 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
   have huv_c : Summable (fun m : Fin d → ℤ => u m * v (ξ - m)) :=
     Summable.of_norm_bounded huv fun m => by rw [norm_mul]
   let P : ℕ → (Fin d → ℤ) → ℂ := fun r m =>
-    (lowSymbol d (r : ℤ) (intFreq m) : ℂ) * u m *
-      ((dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) : ℂ) * v (ξ - m))
+    (lowSymbol d (r : ℤ) (intVec m) : ℂ) * u m *
+      ((dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) : ℂ) * v (ξ - m))
   let Q : ℕ → (Fin d → ℤ) → ℂ := fun r m =>
-    (lowSymbol d (r : ℤ) (intFreq (ξ - m)) : ℂ) * v (ξ - m) *
-      ((dyadicSymbol d ((r : ℤ) + 1) (intFreq m) : ℂ) * u m)
+    (lowSymbol d (r : ℤ) (intVec (ξ - m)) : ℂ) * v (ξ - m) *
+      ((dyadicSymbol d ((r : ℤ) + 1) (intVec m) : ℂ) * u m)
   let R : ℕ → (Fin d → ℤ) → ℂ := fun n m =>
     ∑ δ ∈ remainderOffsets,
       if -1 ≤ ((n : ℤ) - 1) + δ then
-        (dyadicSymbol d ((n : ℤ) - 1) (intFreq m) : ℂ) * u m *
-          ((dyadicSymbol d (((n : ℤ) - 1) + δ) (intFreq (ξ - m)) : ℂ) * v (ξ - m))
+        (dyadicSymbol d ((n : ℤ) - 1) (intVec m) : ℂ) * u m *
+          ((dyadicSymbol d (((n : ℤ) - 1) + δ) (intVec (ξ - m)) : ℂ) * v (ξ - m))
       else 0
   -- Pointwise identity: for each fixed `m`, `∑_r (P r m + Q r m + R r m) = u m * v (ξ - m)`.
   have hpt : ∀ m : Fin d → ℤ,
       (∑' r : ℕ, P r m) + (∑' r : ℕ, Q r m) + (∑' n : ℕ, R n m) = u m * v (ξ - m) := by
     intro m
-    let a : ℕ → ℝ := fun i => dyadicSymbol d ((i : ℤ) - 1) (intFreq m)
-    let b : ℕ → ℝ := fun j => dyadicSymbol d ((j : ℤ) - 1) (intFreq (ξ - m))
-    have ha_sum := hasSum_dyadicSymbol (intFreq m)
-    have hb_sum := hasSum_dyadicSymbol (intFreq (ξ - m))
+    let a : ℕ → ℝ := fun i => dyadicSymbol d ((i : ℤ) - 1) (intVec m)
+    let b : ℕ → ℝ := fun j => dyadicSymbol d ((j : ℤ) - 1) (intVec (ξ - m))
+    have ha_sum := hasSum_dyadicSymbol (intVec m)
+    have hb_sum := hasSum_dyadicSymbol (intVec (ξ - m))
     obtain ⟨Na, hNa⟩ : ∃ N : ℕ, ∀ i ≥ N, a i = 0 := by
-      refine ⟨⌈‖intFreq m‖⌉₊ + 2, fun i hi => dyadicSymbol_eq_zero_of_norm_le (by omega) ?_⟩
-      calc ‖intFreq m‖ ≤ (⌈‖intFreq m‖⌉₊ : ℝ) := Nat.le_ceil _
+      refine ⟨⌈‖intVec m‖⌉₊ + 2, fun i hi => dyadicSymbol_eq_zero_of_norm_le (by omega) ?_⟩
+      calc ‖intVec m‖ ≤ (⌈‖intVec m‖⌉₊ : ℝ) := Nat.le_ceil _
         _ ≤ (i : ℝ) - 1 := by
-            have : ((⌈‖intFreq m‖⌉₊ + 1 : ℕ) : ℝ) ≤ (i : ℝ) := Nat.cast_le.mpr (by omega)
+            have : ((⌈‖intVec m‖⌉₊ + 1 : ℕ) : ℝ) ≤ (i : ℝ) := Nat.cast_le.mpr (by omega)
             push_cast at this; linarith
         _ ≤ (2 : ℝ) ^ ((i : ℤ) - 1) := by
             have hm0 : 0 ≤ (i : ℤ) - 1 := by omega
@@ -430,10 +430,10 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
             have h2 : (((i : ℤ) - 1).toNat : ℝ) = (i : ℝ) - 1 := by exact_mod_cast hmeq
             linarith
     obtain ⟨Nb, hNb⟩ : ∃ N : ℕ, ∀ j ≥ N, b j = 0 := by
-      refine ⟨⌈‖intFreq (ξ - m)‖⌉₊ + 2, fun j hj => dyadicSymbol_eq_zero_of_norm_le (by omega) ?_⟩
-      calc ‖intFreq (ξ - m)‖ ≤ (⌈‖intFreq (ξ - m)‖⌉₊ : ℝ) := Nat.le_ceil _
+      refine ⟨⌈‖intVec (ξ - m)‖⌉₊ + 2, fun j hj => dyadicSymbol_eq_zero_of_norm_le (by omega) ?_⟩
+      calc ‖intVec (ξ - m)‖ ≤ (⌈‖intVec (ξ - m)‖⌉₊ : ℝ) := Nat.le_ceil _
         _ ≤ (j : ℝ) - 1 := by
-            have : ((⌈‖intFreq (ξ - m)‖⌉₊ + 1 : ℕ) : ℝ) ≤ (j : ℝ) := Nat.cast_le.mpr (by omega)
+            have : ((⌈‖intVec (ξ - m)‖⌉₊ + 1 : ℕ) : ℝ) ≤ (j : ℝ) := Nat.cast_le.mpr (by omega)
             push_cast at this; linarith
         _ ≤ (2 : ℝ) ^ ((j : ℤ) - 1) := by
             have hm0 : 0 ≤ (j : ℤ) - 1 := by omega
@@ -444,7 +444,7 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
             have h2 : (((j : ℤ) - 1).toNat : ℝ) = (j : ℝ) - 1 := by exact_mod_cast hmeq
             linarith
     let N : ℕ := max Na Nb + 3
-    have hlow_a : ∀ r : ℕ, lowSymbol d (r : ℤ) (intFreq m) =
+    have hlow_a : ∀ r : ℕ, lowSymbol d (r : ℤ) (intVec m) =
         ∑ i ∈ Finset.range (r + 1), a i := fun r => by
       rw [← sum_dyadicSymbol_Ico]
       refine Finset.sum_bij (fun k _ => (k + 1).toNat) ?_ ?_ ?_ fun k hk => ?_
@@ -453,7 +453,7 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
       · intro i hi; simp only [Finset.mem_range] at hi
         exact ⟨(i : ℤ) - 1, by simp only [Finset.mem_Ico]; omega, by omega⟩
       · simp only [Finset.mem_Ico] at hk; dsimp only [a]; congr 1; omega
-    have hlow_b : ∀ r : ℕ, lowSymbol d (r : ℤ) (intFreq (ξ - m)) =
+    have hlow_b : ∀ r : ℕ, lowSymbol d (r : ℤ) (intVec (ξ - m)) =
         ∑ j ∈ Finset.range (r + 1), b j := fun r => by
       rw [← sum_dyadicSymbol_Ico]
       refine Finset.sum_bij (fun k _ => (k + 1).toNat) ?_ ?_ ?_ fun k hk => ?_
@@ -467,21 +467,21 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
           (u m * v (ξ - m)) := by
       have hz : ∀ r : ℕ, r ∉ Finset.range N → P r m = 0 := fun r hr => by
         simp only [Finset.mem_range, not_lt] at hr
-        have hb0 : dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) = 0 := by
+        have hb0 : dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) = 0 := by
           have := hNb (r + 2) (by omega)
           dsimp only [b] at this; convert this using 2; omega
         simp [P, hb0]
       rw [tsum_eq_sum hz]
-      have hr : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq m) *
-          dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) =
+      have hr : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec m) *
+          dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) =
           ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if i + 2 ≤ j then a i * b j else 0 := by
-        have hstep0 : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq m) *
-            dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) =
-            ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq m) * b (r + 2) :=
+        have hstep0 : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec m) *
+            dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) =
+            ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec m) * b (r + 2) :=
           Finset.sum_congr rfl fun r _ => by
             congr 1; dsimp only [b]; congr 1; omega
         rw [hstep0]
-        calc ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq m) * b (r + 2)
+        calc ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec m) * b (r + 2)
             = ∑ r ∈ Finset.range N, ∑ i ∈ Finset.range (r + 1), a i * b (r + 2) :=
               Finset.sum_congr rfl fun r _ => by rw [hlow_a r, Finset.sum_mul]
           _ = ∑ j ∈ Finset.range N, ∑ i ∈ Finset.range N, if i + 2 ≤ j then a i * b j else 0 := by
@@ -508,8 +508,8 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
                   by simp [show j - 2 + 2 = j by omega, hne.1, hne.2], by omega⟩
           _ = _ := Finset.sum_comm
       rw [show (∑ r ∈ Finset.range N, P r m) =
-            ((∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq m) *
-              dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) : ℝ) : ℂ) * (u m * v (ξ - m)) by
+            ((∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec m) *
+              dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) : ℝ) : ℂ) * (u m * v (ξ - m)) by
           rw [Complex.ofReal_sum, Finset.sum_mul]
           refine Finset.sum_congr rfl fun r _ => by dsimp [P]; push_cast; ring]
       congr 2
@@ -518,21 +518,21 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
           (u m * v (ξ - m)) := by
       have hz : ∀ r : ℕ, r ∉ Finset.range N → Q r m = 0 := fun r hr => by
         simp only [Finset.mem_range, not_lt] at hr
-        have ha0 : dyadicSymbol d ((r : ℤ) + 1) (intFreq m) = 0 := by
+        have ha0 : dyadicSymbol d ((r : ℤ) + 1) (intVec m) = 0 := by
           have := hNa (r + 2) (by omega)
           dsimp only [a] at this; convert this using 2; omega
         simp [Q, ha0]
       rw [tsum_eq_sum hz]
-      have hr : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq (ξ - m)) *
-          dyadicSymbol d ((r : ℤ) + 1) (intFreq m) =
+      have hr : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec (ξ - m)) *
+          dyadicSymbol d ((r : ℤ) + 1) (intVec m) =
           ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N, if j + 2 ≤ i then a i * b j else 0 := by
-        have hstep0 : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq (ξ - m)) *
-            dyadicSymbol d ((r : ℤ) + 1) (intFreq m) =
-            ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq (ξ - m)) * a (r + 2) :=
+        have hstep0 : ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec (ξ - m)) *
+            dyadicSymbol d ((r : ℤ) + 1) (intVec m) =
+            ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec (ξ - m)) * a (r + 2) :=
           Finset.sum_congr rfl fun r _ => by
             congr 1; dsimp only [a]; congr 1; omega
         rw [hstep0]
-        calc ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq (ξ - m)) * a (r + 2)
+        calc ∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec (ξ - m)) * a (r + 2)
             = ∑ r ∈ Finset.range N, ∑ j ∈ Finset.range (r + 1), a (r + 2) * b j :=
               Finset.sum_congr rfl fun r _ => by
                 rw [hlow_b r, Finset.sum_mul]
@@ -566,8 +566,8 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
                 exact ⟨i - 2, Finset.mem_range.mpr (by simp only [Finset.mem_range] at hi; omega),
                   by simpa [show i - 2 + 2 = i by omega] using hne, by omega⟩
       rw [show (∑ r ∈ Finset.range N, Q r m) =
-            ((∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intFreq (ξ - m)) *
-              dyadicSymbol d ((r : ℤ) + 1) (intFreq m) : ℝ) : ℂ) * (u m * v (ξ - m)) by
+            ((∑ r ∈ Finset.range N, lowSymbol d (r : ℤ) (intVec (ξ - m)) *
+              dyadicSymbol d ((r : ℤ) + 1) (intVec m) : ℝ) : ℂ) * (u m * v (ξ - m)) by
           rw [Complex.ofReal_sum, Finset.sum_mul]
           refine Finset.sum_congr rfl fun r _ => by dsimp [Q]; push_cast; ring]
       congr 2
@@ -578,12 +578,12 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
         simp only [Finset.mem_range, not_lt] at hn
         refine Finset.sum_eq_zero fun δ _ => ?_
         split_ifs with hge
-        · have ha0 : dyadicSymbol d ((n : ℤ) - 1) (intFreq m) = 0 := hNa n (by omega)
+        · have ha0 : dyadicSymbol d ((n : ℤ) - 1) (intVec m) = 0 := hNa n (by omega)
           simp [ha0]
         · rfl
       rw [tsum_eq_sum hz]
       have hr : ∑ n ∈ Finset.range N, ∑ δ ∈ remainderOffsets,
-          (if -1 ≤ ((n : ℤ) - 1) + δ then a n * dyadicSymbol d (((n : ℤ) - 1) + δ) (intFreq (ξ - m)) else 0) =
+          (if -1 ≤ ((n : ℤ) - 1) + δ then a n * dyadicSymbol d (((n : ℤ) - 1) + δ) (intVec (ξ - m)) else 0) =
           ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N,
             if |(i : ℤ) - (j : ℤ)| ≤ 1 then a i * b j else 0 := by
         refine Finset.sum_congr rfl fun i hi => ?_
@@ -620,14 +620,14 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
                 congr 2; omega
           _ = ∑ δ ∈ remainderOffsets,
                 if -1 ≤ ((i : ℤ) - 1) + δ then
-                  a i * dyadicSymbol d (((i : ℤ) - 1) + δ) (intFreq (ξ - m))
+                  a i * dyadicSymbol d (((i : ℤ) - 1) + δ) (intVec (ξ - m))
                 else 0 := by
               refine Finset.sum_congr rfl fun δ hδ => ?_
               by_cases h1 : -1 ≤ ((i : ℤ) - 1) + δ
               · by_cases h2 : ((i : ℤ) - 1) + δ < (N : ℤ) - 1
                 · simp only [h1, h2, and_self, ↓reduceIte]; dsimp [b]; congr 2; omega
                 · simp only [h1, h2, and_false, ↓reduceIte]
-                  have hb0 : dyadicSymbol d (((i : ℤ) - 1) + δ) (intFreq (ξ - m)) = 0 := by
+                  have hb0 : dyadicSymbol d (((i : ℤ) - 1) + δ) (intVec (ξ - m)) = 0 := by
                     have hge := hNb ((((i : ℤ) - 1) + δ + 1).toNat) (by omega)
                     dsimp [b] at hge; convert hge using 2; omega
                   simp [hb0]
@@ -635,7 +635,7 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
       rw [show (∑ n ∈ Finset.range N, R n m) =
             ((∑ n ∈ Finset.range N, ∑ δ ∈ remainderOffsets,
               if -1 ≤ ((n : ℤ) - 1) + δ then
-                a n * dyadicSymbol d (((n : ℤ) - 1) + δ) (intFreq (ξ - m))
+                a n * dyadicSymbol d (((n : ℤ) - 1) + δ) (intVec (ξ - m))
               else 0 : ℝ) : ℂ) * (u m * v (ξ - m)) by
           rw [Complex.ofReal_sum, Finset.sum_mul]
           refine Finset.sum_congr rfl fun n _ => by
@@ -690,96 +690,96 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
     have hinj : Function.Injective (fun r : ℕ => r + 2) := fun _ _ h => Nat.add_right_cancel h
     have hnn_uv : 0 ≤ ‖u m‖ * ‖v (ξ - m)‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
     have hs_dom : Summable (fun r : ℕ =>
-        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intFreq (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖)) :=
-      ((hasSum_dyadicSymbol (intFreq (ξ - m))).summable.comp_injective hinj).mul_right _
+        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intVec (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖)) :=
+      ((hasSum_dyadicSymbol (intVec (ξ - m))).summable.comp_injective hinj).mul_right _
     have hpt_P : ∀ r : ℕ, ‖P r m‖ ≤
-        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intFreq (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖) := fun r => by
+        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intVec (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖) := fun r => by
       simp only [P, norm_mul, Complex.norm_real, Real.norm_of_nonneg (lowSymbol_nonneg _ _),
         Real.norm_of_nonneg (dyadicSymbol_nonneg _ _)]
-      have h1 : lowSymbol d (r : ℤ) (intFreq m) ≤ 1 := lowSymbol_le_one (r : ℤ) (intFreq m)
+      have h1 : lowSymbol d (r : ℤ) (intVec m) ≤ 1 := lowSymbol_le_one (r : ℤ) (intVec m)
       have h2 : (((r + 2 : ℕ) : ℤ) - 1) = (r : ℤ) + 1 := by omega
       rw [h2]
-      calc lowSymbol d (r : ℤ) (intFreq m) * ‖u m‖ *
-              (dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) * ‖v (ξ - m)‖)
-          = lowSymbol d (r : ℤ) (intFreq m) *
-              (dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖)) := by ring
-        _ ≤ 1 * (dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖)) :=
+      calc lowSymbol d (r : ℤ) (intVec m) * ‖u m‖ *
+              (dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) * ‖v (ξ - m)‖)
+          = lowSymbol d (r : ℤ) (intVec m) *
+              (dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖)) := by ring
+        _ ≤ 1 * (dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) * (‖u m‖ * ‖v (ξ - m)‖)) :=
             mul_le_mul_of_nonneg_right h1 (mul_nonneg (dyadicSymbol_nonneg _ _) hnn_uv)
         _ = _ := one_mul _
     have hs : Summable (fun r : ℕ => ‖P r m‖) :=
       hs_dom.of_nonneg_of_le (fun _ => norm_nonneg _) hpt_P
     refine ⟨hs, ?_⟩
     calc ∑' r : ℕ, ‖P r m‖
-        ≤ ∑' r : ℕ, dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intFreq (ξ - m)) *
+        ≤ ∑' r : ℕ, dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intVec (ξ - m)) *
             (‖u m‖ * ‖v (ξ - m)‖) := hs.tsum_le_tsum hpt_P hs_dom
-      _ = (∑' r : ℕ, dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intFreq (ξ - m))) *
+      _ = (∑' r : ℕ, dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intVec (ξ - m))) *
             (‖u m‖ * ‖v (ξ - m)‖) := tsum_mul_right
       _ ≤ 1 * (‖u m‖ * ‖v (ξ - m)‖) :=
           mul_le_mul_of_nonneg_right
-            ((tsum_comp_le_tsum_of_inj (hasSum_dyadicSymbol (intFreq (ξ - m))).summable
+            ((tsum_comp_le_tsum_of_inj (hasSum_dyadicSymbol (intVec (ξ - m))).summable
               (fun _ => dyadicSymbol_nonneg _ _) hinj).trans_eq (tsum_dyadicSymbol _)) hnn_uv
       _ = _ := one_mul _
   have hQ_bd : ∀ m, Summable (fun r => ‖Q r m‖) ∧ ∑' r, ‖Q r m‖ ≤ ‖u m‖ * ‖v (ξ - m)‖ := fun m => by
     have hinj : Function.Injective (fun r : ℕ => r + 2) := fun _ _ h => Nat.add_right_cancel h
     have hnn_uv : 0 ≤ ‖u m‖ * ‖v (ξ - m)‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
     have hs_dom : Summable (fun r : ℕ =>
-        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intFreq m) * (‖u m‖ * ‖v (ξ - m)‖)) :=
-      ((hasSum_dyadicSymbol (intFreq m)).summable.comp_injective hinj).mul_right _
+        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intVec m) * (‖u m‖ * ‖v (ξ - m)‖)) :=
+      ((hasSum_dyadicSymbol (intVec m)).summable.comp_injective hinj).mul_right _
     have hpt_Q : ∀ r : ℕ, ‖Q r m‖ ≤
-        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intFreq m) * (‖u m‖ * ‖v (ξ - m)‖) := fun r => by
+        dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intVec m) * (‖u m‖ * ‖v (ξ - m)‖) := fun r => by
       simp only [Q, norm_mul, Complex.norm_real, Real.norm_of_nonneg (lowSymbol_nonneg _ _),
         Real.norm_of_nonneg (dyadicSymbol_nonneg _ _)]
-      have h1 : lowSymbol d (r : ℤ) (intFreq (ξ - m)) ≤ 1 := lowSymbol_le_one (r : ℤ) (intFreq (ξ - m))
+      have h1 : lowSymbol d (r : ℤ) (intVec (ξ - m)) ≤ 1 := lowSymbol_le_one (r : ℤ) (intVec (ξ - m))
       have h2 : (((r + 2 : ℕ) : ℤ) - 1) = (r : ℤ) + 1 := by omega
       rw [h2]
-      calc lowSymbol d (r : ℤ) (intFreq (ξ - m)) * ‖v (ξ - m)‖ *
-              (dyadicSymbol d ((r : ℤ) + 1) (intFreq m) * ‖u m‖)
-          = lowSymbol d (r : ℤ) (intFreq (ξ - m)) *
-              (dyadicSymbol d ((r : ℤ) + 1) (intFreq m) * (‖u m‖ * ‖v (ξ - m)‖)) := by ring
-        _ ≤ 1 * (dyadicSymbol d ((r : ℤ) + 1) (intFreq m) * (‖u m‖ * ‖v (ξ - m)‖)) :=
+      calc lowSymbol d (r : ℤ) (intVec (ξ - m)) * ‖v (ξ - m)‖ *
+              (dyadicSymbol d ((r : ℤ) + 1) (intVec m) * ‖u m‖)
+          = lowSymbol d (r : ℤ) (intVec (ξ - m)) *
+              (dyadicSymbol d ((r : ℤ) + 1) (intVec m) * (‖u m‖ * ‖v (ξ - m)‖)) := by ring
+        _ ≤ 1 * (dyadicSymbol d ((r : ℤ) + 1) (intVec m) * (‖u m‖ * ‖v (ξ - m)‖)) :=
             mul_le_mul_of_nonneg_right h1 (mul_nonneg (dyadicSymbol_nonneg _ _) hnn_uv)
         _ = _ := one_mul _
     have hs : Summable (fun r : ℕ => ‖Q r m‖) :=
       hs_dom.of_nonneg_of_le (fun _ => norm_nonneg _) hpt_Q
     refine ⟨hs, ?_⟩
     calc ∑' r : ℕ, ‖Q r m‖
-        ≤ (∑' r : ℕ, dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intFreq m)) *
+        ≤ (∑' r : ℕ, dyadicSymbol d (((r + 2 : ℕ) : ℤ) - 1) (intVec m)) *
             (‖u m‖ * ‖v (ξ - m)‖) := by
           rw [← tsum_mul_right]
           exact hs.tsum_le_tsum hpt_Q hs_dom
       _ ≤ 1 * (‖u m‖ * ‖v (ξ - m)‖) :=
           mul_le_mul_of_nonneg_right
-            ((tsum_comp_le_tsum_of_inj (hasSum_dyadicSymbol (intFreq m)).summable
+            ((tsum_comp_le_tsum_of_inj (hasSum_dyadicSymbol (intVec m)).summable
               (fun _ => dyadicSymbol_nonneg _ _) hinj).trans_eq (tsum_dyadicSymbol _)) hnn_uv
       _ = _ := one_mul _
   have hR_bd : ∀ m, Summable (fun n => ‖R n m‖) ∧ ∑' n, ‖R n m‖ ≤ ‖u m‖ * ‖v (ξ - m)‖ := fun m => by
-    have hpt_n : ∀ n : ℕ, ‖R n m‖ ≤ dyadicSymbol d ((n : ℤ) - 1) (intFreq m) * (‖u m‖ * ‖v (ξ - m)‖) := by
+    have hpt_n : ∀ n : ℕ, ‖R n m‖ ≤ dyadicSymbol d ((n : ℤ) - 1) (intVec m) * (‖u m‖ * ‖v (ξ - m)‖) := by
       intro n
       calc ‖R n m‖
           ≤ ∑ δ ∈ remainderOffsets,
               ‖if -1 ≤ ((n : ℤ) - 1) + δ then
-                (dyadicSymbol d ((n : ℤ) - 1) (intFreq m) : ℂ) * u m *
-                  ((dyadicSymbol d (((n : ℤ) - 1) + δ) (intFreq (ξ - m)) : ℂ) * v (ξ - m))
+                (dyadicSymbol d ((n : ℤ) - 1) (intVec m) : ℂ) * u m *
+                  ((dyadicSymbol d (((n : ℤ) - 1) + δ) (intVec (ξ - m)) : ℂ) * v (ξ - m))
               else 0‖ := norm_sum_le _ _
-        _ = (dyadicSymbol d ((n : ℤ) - 1) (intFreq m) * (‖u m‖ * ‖v (ξ - m)‖)) *
+        _ = (dyadicSymbol d ((n : ℤ) - 1) (intVec m) * (‖u m‖ * ‖v (ξ - m)‖)) *
               ∑ δ ∈ remainderOffsets,
                 if -1 ≤ ((n : ℤ) - 1) + δ then
-                  dyadicSymbol d (((n : ℤ) - 1) + δ) (intFreq (ξ - m))
+                  dyadicSymbol d (((n : ℤ) - 1) + δ) (intVec (ξ - m))
                 else 0 := by
             rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun δ _ => ?_
             split_ifs
             · simp only [norm_mul, Complex.norm_real, Real.norm_of_nonneg (dyadicSymbol_nonneg _ _)]
               ring
             · simp
-        _ ≤ dyadicSymbol d ((n : ℤ) - 1) (intFreq m) * (‖u m‖ * ‖v (ξ - m)‖) * 1 := by
+        _ ≤ dyadicSymbol d ((n : ℤ) - 1) (intVec m) * (‖u m‖ * ‖v (ξ - m)‖) * 1 := by
             refine mul_le_mul_of_nonneg_left ?_
               (mul_nonneg (dyadicSymbol_nonneg _ _) (mul_nonneg (norm_nonneg _) (norm_nonneg _)))
             let S : Finset ℕ := remainderOffsets.image fun δ => (((n : ℤ) - 1) + δ + 1).toNat
             let T : Finset ℕ := (remainderOffsets.filter fun δ => -1 ≤ ((n : ℤ) - 1) + δ).image
               fun δ => (((n : ℤ) - 1) + δ + 1).toNat
             have heq_ST : (∑ δ ∈ remainderOffsets, if -1 ≤ ((n : ℤ) - 1) + δ then
-                  dyadicSymbol d (((n : ℤ) - 1) + δ) (intFreq (ξ - m)) else 0) =
-                ∑ k ∈ T, dyadicSymbol d ((k : ℤ) - 1) (intFreq (ξ - m)) := by
+                  dyadicSymbol d (((n : ℤ) - 1) + δ) (intVec (ξ - m)) else 0) =
+                ∑ k ∈ T, dyadicSymbol d ((k : ℤ) - 1) (intVec (ξ - m)) := by
               rw [← Finset.sum_filter, Finset.sum_image]
               · refine Finset.sum_congr rfl fun δ hδ => ?_
                 simp only [Finset.mem_filter] at hδ; congr 1; omega
@@ -787,25 +787,25 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
                 simp only [Finset.mem_coe, Finset.mem_filter] at hδ₁ hδ₂
                 dsimp only at h; omega
             calc ∑ δ ∈ remainderOffsets, (if -1 ≤ ((n : ℤ) - 1) + δ then
-                    dyadicSymbol d (((n : ℤ) - 1) + δ) (intFreq (ξ - m)) else 0)
-                = ∑ k ∈ T, dyadicSymbol d ((k : ℤ) - 1) (intFreq (ξ - m)) := heq_ST
-              _ ≤ ∑ k ∈ S, dyadicSymbol d ((k : ℤ) - 1) (intFreq (ξ - m)) :=
+                    dyadicSymbol d (((n : ℤ) - 1) + δ) (intVec (ξ - m)) else 0)
+                = ∑ k ∈ T, dyadicSymbol d ((k : ℤ) - 1) (intVec (ξ - m)) := heq_ST
+              _ ≤ ∑ k ∈ S, dyadicSymbol d ((k : ℤ) - 1) (intVec (ξ - m)) :=
                   Finset.sum_le_sum_of_subset_of_nonneg
                     (Finset.image_subset_image (Finset.filter_subset _ _))
                     (fun _ _ _ => dyadicSymbol_nonneg _ _)
-              _ ≤ ∑' k : ℕ, dyadicSymbol d ((k : ℤ) - 1) (intFreq (ξ - m)) :=
-                  (hasSum_dyadicSymbol (intFreq (ξ - m))).summable.sum_le_tsum S
+              _ ≤ ∑' k : ℕ, dyadicSymbol d ((k : ℤ) - 1) (intVec (ξ - m)) :=
+                  (hasSum_dyadicSymbol (intVec (ξ - m))).summable.sum_le_tsum S
                     fun _ _ => dyadicSymbol_nonneg _ _
               _ = 1 := tsum_dyadicSymbol _
         _ = _ := mul_one _
     have hs : Summable (fun n : ℕ => ‖R n m‖) :=
-      ((hasSum_dyadicSymbol (intFreq m)).summable.mul_right _).of_nonneg_of_le
+      ((hasSum_dyadicSymbol (intVec m)).summable.mul_right _).of_nonneg_of_le
         (fun _ => norm_nonneg _) hpt_n
     refine ⟨hs, ?_⟩
     calc ∑' n : ℕ, ‖R n m‖
-        ≤ (∑' n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intFreq m)) * (‖u m‖ * ‖v (ξ - m)‖) := by
+        ≤ (∑' n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intVec m)) * (‖u m‖ * ‖v (ξ - m)‖) := by
           rw [← tsum_mul_right]
-          exact hs.tsum_le_tsum hpt_n ((hasSum_dyadicSymbol (intFreq m)).summable.mul_right _)
+          exact hs.tsum_le_tsum hpt_n ((hasSum_dyadicSymbol (intVec m)).summable.mul_right _)
       _ = _ := by rw [tsum_dyadicSymbol, one_mul]
   have hP_eq : bonyParaproductCoeff d u v ξ = ∑' m : Fin d → ℤ, ∑' r : ℕ, P r m := by
     unfold bonyParaproductCoeff
@@ -813,26 +813,26 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
     calc ∑' r : ℕ, ∑ m ∈ blockCube d (r : ℤ), P r m
         = ∑' r : ℕ, ∑' m : Fin d → ℤ, P r m := tsum_congr fun r =>
             (tsum_eq_sum fun m hm => by
-              have hz : lowSymbol d (r : ℤ) (intFreq m) = 0 := by
+              have hz : lowSymbol d (r : ℤ) (intVec m) = 0 := by
                 by_contra hne; exact hm (mem_blockCube_of_lowSymbol_ne_zero hne)
               simp [P, hz]).symm
       _ = ∑' m : Fin d → ℤ, ∑' r : ℕ, P r m :=
           hswap P (fun m => (hP_bd m).1) (fun m => (hP_bd m).2) fun r =>
             summable_of_ne_finset_zero (s := blockCube d (r : ℤ)) fun m hm => by
-              have hz : lowSymbol d (r : ℤ) (intFreq m) = 0 := by
+              have hz : lowSymbol d (r : ℤ) (intVec m) = 0 := by
                 by_contra hne; exact hm (mem_blockCube_of_lowSymbol_ne_zero hne)
               simp [P, hz]
   have hQ_eq : bonyParaproductCoeff d v u ξ = ∑' m : Fin d → ℤ, ∑' r : ℕ, Q r m := by
     unfold bonyParaproductCoeff
     simp_rw [mFourierCoeff_paraproductTerm, show ∀ r : ℕ, (r : ℤ) + 1 - 1 = (r : ℤ) by omega]
     calc ∑' r : ℕ, ∑ m ∈ blockCube d (r : ℤ),
-            (lowSymbol d (r : ℤ) (intFreq m) : ℂ) * v m *
-              ((dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) : ℂ) * u (ξ - m))
+            (lowSymbol d (r : ℤ) (intVec m) : ℂ) * v m *
+              ((dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) : ℂ) * u (ξ - m))
         = ∑' r : ℕ, ∑' m : Fin d → ℤ,
-            (lowSymbol d (r : ℤ) (intFreq m) : ℂ) * v m *
-              ((dyadicSymbol d ((r : ℤ) + 1) (intFreq (ξ - m)) : ℂ) * u (ξ - m)) :=
+            (lowSymbol d (r : ℤ) (intVec m) : ℂ) * v m *
+              ((dyadicSymbol d ((r : ℤ) + 1) (intVec (ξ - m)) : ℂ) * u (ξ - m)) :=
           tsum_congr fun r => (tsum_eq_sum fun m hm => by
-            have hz : lowSymbol d (r : ℤ) (intFreq m) = 0 := by
+            have hz : lowSymbol d (r : ℤ) (intVec m) = 0 := by
               by_contra hne; exact hm (mem_blockCube_of_lowSymbol_ne_zero hne)
             simp [hz]).symm
       _ = ∑' r : ℕ, ∑' m : Fin d → ℤ, Q r m :=
@@ -844,7 +844,7 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
           hswap Q (fun m => (hQ_bd m).1) (fun m => (hQ_bd m).2) fun r => by
             refine (Equiv.subLeft ξ).summable_iff.mp ?_
             refine summable_of_ne_finset_zero (s := blockCube d (r : ℤ)) fun m hm => ?_
-            have hz : lowSymbol d (r : ℤ) (intFreq m) = 0 := by
+            have hz : lowSymbol d (r : ℤ) (intVec m) = 0 := by
               by_contra hne; exact hm (mem_blockCube_of_lowSymbol_ne_zero hne)
             simp [Q, hz]
   have hR_eq : bonyRemainderCoeff d u v ξ = ∑' m : Fin d → ℤ, ∑' n : ℕ, R n m := by
@@ -854,7 +854,7 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
             rw [mFourierCoeff_remainderSlice]
             simp_rw [mFourierCoeff_remainderTerm]
             rw [tsum_eq_sum (s := blockCube d ((n : ℤ) - 1)) fun m hm => by
-              have hz : dyadicSymbol d ((n : ℤ) - 1) (intFreq m) = 0 := by
+              have hz : dyadicSymbol d ((n : ℤ) - 1) (intVec m) = 0 := by
                 by_contra hne; exact hm (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
               refine Finset.sum_eq_zero fun δ _ => by split_ifs <;> simp [hz]]
             rw [Finset.sum_comm]
@@ -863,7 +863,7 @@ theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d �
       _ = ∑' m : Fin d → ℤ, ∑' n : ℕ, R n m :=
           hswap R (fun m => (hR_bd m).1) (fun m => (hR_bd m).2) fun n =>
             summable_of_ne_finset_zero (s := blockCube d ((n : ℤ) - 1)) fun m hm => by
-              have hz : dyadicSymbol d ((n : ℤ) - 1) (intFreq m) = 0 := by
+              have hz : dyadicSymbol d ((n : ℤ) - 1) (intVec m) = 0 := by
                 by_contra hne; exact hm (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
               refine Finset.sum_eq_zero fun δ _ => by split_ifs <;> simp [hz]
   have hPs : Summable (fun m => ∑' r, P r m) :=
@@ -1489,11 +1489,11 @@ def bonyParaproductLinfCLM (d : ℕ) (s : ℝ) (p q : ℝ≥0∞) [Fact (1 ≤ p
     rw [hc_add]
     have hfin : ∀ (u : (Fin d → ℤ) → ℂ),
         Summable (fun r : ℕ => UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v.coeff)) ξ) :=
-      fun u => summable_of_ne_finset_zero (s := Finset.range (⌈4 * ‖intFreq ξ‖⌉₊ + 2)) fun r hr => by
+      fun u => summable_of_ne_finset_zero (s := Finset.range (⌈4 * ‖intVec ξ‖⌉₊ + 2)) fun r hr => by
         simp only [Finset.mem_range, not_lt] at hr
         refine mFourierCoeff_paraproductTerm_eq_zero (by omega) u v.coeff (Or.inl ?_)
-        have h1 : 4 * ‖intFreq ξ‖ ≤ (⌈4 * ‖intFreq ξ‖⌉₊ : ℝ) := Nat.le_ceil _
-        have h2 : ((⌈4 * ‖intFreq ξ‖⌉₊ : ℕ) : ℝ) ≤ ((r + 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by omega)
+        have h1 : 4 * ‖intVec ξ‖ ≤ (⌈4 * ‖intVec ξ‖⌉₊ : ℝ) := Nat.le_ceil _
+        have h2 : ((⌈4 * ‖intVec ξ‖⌉₊ : ℕ) : ℝ) ≤ ((r + 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by omega)
         have h3 : ((r + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ ((r : ℤ) + 1) := by
           have : r + 1 ≤ 2 ^ (r + 1) := Nat.le_of_lt Nat.lt_two_pow_self
           have : ((r + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by exact_mod_cast this
@@ -1524,11 +1524,11 @@ def bonyParaproductLinfCLM (d : ℕ) (s : ℝ) (p q : ℝ≥0∞) [Fact (1 ≤ p
     have hfin : ∀ (v : (Fin d → ℤ) → ℂ),
         Summable (fun r : ℕ => UnitAddTorus.mFourierCoeff
           (⇑(paraproductTerm d ((r : ℤ) + 1) (UnitAddTorus.mFourierCoeff (⇑u)) v)) ξ) :=
-      fun v => summable_of_ne_finset_zero (s := Finset.range (⌈4 * ‖intFreq ξ‖⌉₊ + 2)) fun r hr => by
+      fun v => summable_of_ne_finset_zero (s := Finset.range (⌈4 * ‖intVec ξ‖⌉₊ + 2)) fun r hr => by
         simp only [Finset.mem_range, not_lt] at hr
         refine mFourierCoeff_paraproductTerm_eq_zero (by omega) _ v (Or.inl ?_)
-        have h1 : 4 * ‖intFreq ξ‖ ≤ (⌈4 * ‖intFreq ξ‖⌉₊ : ℝ) := Nat.le_ceil _
-        have h2 : ((⌈4 * ‖intFreq ξ‖⌉₊ : ℕ) : ℝ) ≤ ((r + 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by omega)
+        have h1 : 4 * ‖intVec ξ‖ ≤ (⌈4 * ‖intVec ξ‖⌉₊ : ℝ) := Nat.le_ceil _
+        have h2 : ((⌈4 * ‖intVec ξ‖⌉₊ : ℕ) : ℝ) ≤ ((r + 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by omega)
         have h3 : ((r + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ ((r : ℤ) + 1) := by
           have : r + 1 ≤ 2 ^ (r + 1) := Nat.le_of_lt Nat.lt_two_pow_self
           have : ((r + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by exact_mod_cast this
@@ -1592,18 +1592,17 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
   have hGt_nn : 0 ≤ Gt := mul_nonneg (by positivity) (inv_nonneg.mpr (sub_nonneg.mpr h2t_lt.le))
   have hlow_bound : ∀ (u : PeriodicBesov d t ⊤ ⊤) (r : ℕ),
       (eLpNorm (⇑(lowPoly d (r : ℤ) u.coeff)) ⊤ volume).toReal ≤
-        Gt * (2 : ℝ) ^ (((r + 2 : ℕ) : ℝ) - 1) * 0 + Gt * (2 : ℝ) ^ (-(((r + 2 : ℕ) : ℝ) - 1) * t) * ‖u‖ := by
+        Gt * (2 : ℝ) ^ (-(((r + 2 : ℕ) : ℝ) - 1) * t) * ‖u‖ := by
     intro u r
-    simp only [mul_zero, zero_add]
     have hlow_eq : lowPoly d (r : ℤ) u.coeff =
         ∑ m ∈ Finset.range (r + 1), blockPoly d ((m : ℤ) - 1) u.coeff := by
       ext x
       simp only [lowPoly, blockPoly, ContinuousMap.coe_sum, Finset.sum_apply,
         ContinuousMap.smul_apply, smul_eq_mul]
-      calc ∑ k ∈ blockCube d (r : ℤ), (lowSymbol d (r : ℤ) (intFreq k) : ℂ) * u.coeff k *
+      calc ∑ k ∈ blockCube d (r : ℤ), (lowSymbol d (r : ℤ) (intVec k) : ℂ) * u.coeff k *
               UnitAddTorus.mFourier k x
           = ∑ k ∈ blockCube d (r : ℤ), (∑ m ∈ Finset.range (r + 1),
-              (dyadicSymbol d ((m : ℤ) - 1) (intFreq k) : ℂ)) * u.coeff k *
+              (dyadicSymbol d ((m : ℤ) - 1) (intVec k) : ℂ)) * u.coeff k *
               UnitAddTorus.mFourier k x := by
             refine Finset.sum_congr rfl fun k _ => ?_
             congr 2; rw [← Complex.ofReal_sum]; congr 1
@@ -1615,11 +1614,11 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
               exact ⟨(m : ℤ) - 1, by simp only [Finset.mem_Ico]; omega, by omega⟩
             · simp only [Finset.mem_Ico] at hj; congr 1; omega
         _ = ∑ m ∈ Finset.range (r + 1), ∑ k ∈ blockCube d (r : ℤ),
-              (dyadicSymbol d ((m : ℤ) - 1) (intFreq k) : ℂ) * u.coeff k *
+              (dyadicSymbol d ((m : ℤ) - 1) (intVec k) : ℂ) * u.coeff k *
               UnitAddTorus.mFourier k x := by
             simp_rw [Finset.sum_mul]; exact Finset.sum_comm
         _ = ∑ m ∈ Finset.range (r + 1), ∑ k ∈ blockCube d ((m : ℤ) - 1),
-              (dyadicSymbol d ((m : ℤ) - 1) (intFreq k) : ℂ) * u.coeff k *
+              (dyadicSymbol d ((m : ℤ) - 1) (intVec k) : ℂ) * u.coeff k *
               UnitAddTorus.mFourier k x := by
             refine Finset.sum_congr rfl fun m hm => ?_
             simp only [Finset.mem_range] at hm
@@ -1630,7 +1629,7 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
               have hp : 2 ^ (((m : ℤ) - 1).toNat) ≤ 2 ^ r :=
                 Nat.pow_le_pow_right (by norm_num) (by omega)
               exact_mod_cast Nat.mul_le_mul_left 3 hp
-            · have hz : dyadicSymbol d ((m : ℤ) - 1) (intFreq k) = 0 := by
+            · have hz : dyadicSymbol d ((m : ℤ) - 1) (intVec k) = 0 := by
                 by_contra hne; exact hk (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
               simp [hz]
     rw [hlow_eq]
@@ -1734,7 +1733,6 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
         (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top hfin_u hfin_v)) hcomb).trans_eq
         (by rw [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (lpKernelConst_nonneg d)])
       have hlb := hlow_bound u r
-      simp only [mul_zero, zero_add] at hlb
       have hsub : ((r : ℤ) + 1) - 1 = (r : ℤ) := by omega
       have hidx : (((r + 2 : ℕ) : ℤ) - 1) = (r : ℤ) + 1 := by omega
       rw [hsub] at hto
@@ -1844,11 +1842,11 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
       _ = C * ‖u‖ * ‖v‖ := by dsimp [c₀, C, bonyParaproductNegConst, Gt]; ring
   have hfin_p : ∀ (u v : (Fin d → ℤ) → ℂ) (ξ : Fin d → ℤ),
       Summable (fun r : ℕ => UnitAddTorus.mFourierCoeff (⇑(paraproductTerm d ((r : ℤ) + 1) u v)) ξ) :=
-    fun u v ξ => summable_of_ne_finset_zero (s := Finset.range (⌈4 * ‖intFreq ξ‖⌉₊ + 2)) fun r hr => by
+    fun u v ξ => summable_of_ne_finset_zero (s := Finset.range (⌈4 * ‖intVec ξ‖⌉₊ + 2)) fun r hr => by
       simp only [Finset.mem_range, not_lt] at hr
       refine mFourierCoeff_paraproductTerm_eq_zero (by omega) u v (Or.inl ?_)
-      have h1 : 4 * ‖intFreq ξ‖ ≤ (⌈4 * ‖intFreq ξ‖⌉₊ : ℝ) := Nat.le_ceil _
-      have h2 : ((⌈4 * ‖intFreq ξ‖⌉₊ : ℕ) : ℝ) ≤ ((r + 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by omega)
+      have h1 : 4 * ‖intVec ξ‖ ≤ (⌈4 * ‖intVec ξ‖⌉₊ : ℝ) := Nat.le_ceil _
+      have h2 : ((⌈4 * ‖intVec ξ‖⌉₊ : ℕ) : ℝ) ≤ ((r + 1 : ℕ) : ℝ) := Nat.cast_le.mpr (by omega)
       have h3 : ((r + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ ((r : ℤ) + 1) := by
         have : r + 1 ≤ 2 ^ (r + 1) := Nat.le_of_lt Nat.lt_two_pow_self
         have : ((r + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ (r + 1) := by exact_mod_cast this
@@ -2275,7 +2273,7 @@ private theorem bonyRemainder_lp_bound {d : ℕ} {s₁ s₂ : ℝ} (hs : 0 < s�
       ContinuousMap.smul_apply, smul_eq_mul, bonyRemainderCoeff_eq_tsum_symm hs p q u v]
     have hsum_k : ∀ ξ ∈ blockCube d ((n : ℤ) - 1),
         Summable (fun m : ℕ =>
-          (dyadicSymbol d ((n : ℤ) - 1) (intFreq ξ) : ℂ) *
+          (dyadicSymbol d ((n : ℤ) - 1) (intVec ξ) : ℂ) *
             UnitAddTorus.mFourierCoeff (⇑(remainderSlice d m v.coeff u.coeff)) ξ *
             UnitAddTorus.mFourier ξ x) := by
       intro ξ _
@@ -2302,7 +2300,7 @@ private theorem bonyRemainder_lp_bound {d : ℕ} {s₁ s₂ : ℝ} (hs : 0 < s�
                 simp_rw [ofReal_norm]
         exact h1.trans (ENNReal.toReal_mono (eLpNorm_continuous_ne_top _ p)
           (eLpNorm_le_eLpNorm_of_exponent_le (Fact.out : 1 ≤ p)))
-      calc dyadicSymbol d ((n : ℤ) - 1) (intFreq ξ) *
+      calc dyadicSymbol d ((n : ℤ) - 1) (intVec ξ) *
               ‖UnitAddTorus.mFourierCoeff (⇑(remainderSlice d m v.coeff u.coeff)) ξ‖
           ≤ 1 * (3 * (2 : ℝ) ^ |s₁| * ‖u‖ *
               ((2 : ℝ) ^ (-(((m : ℝ) - 1) * s)) * besovSeq d s₂ p v.coeff m)) :=
@@ -2312,16 +2310,16 @@ private theorem bonyRemainder_lp_bound {d : ℕ} {s₁ s₂ : ℝ} (hs : 0 < s�
             rw [one_mul]; gcongr; exact PeriodicBesov.besovSeq_le_norm v m
         _ = _ := by rw [hpow_m m]; ring
     calc ∑ ξ ∈ blockCube d ((n : ℤ) - 1),
-            (dyadicSymbol d ((n : ℤ) - 1) (intFreq ξ) : ℂ) *
+            (dyadicSymbol d ((n : ℤ) - 1) (intVec ξ) : ℂ) *
               (∑' m : ℕ, UnitAddTorus.mFourierCoeff (⇑(remainderSlice d m v.coeff u.coeff)) ξ) *
               UnitAddTorus.mFourier ξ x
         = ∑ ξ ∈ blockCube d ((n : ℤ) - 1),
-            ∑' m : ℕ, (dyadicSymbol d ((n : ℤ) - 1) (intFreq ξ) : ℂ) *
+            ∑' m : ℕ, (dyadicSymbol d ((n : ℤ) - 1) (intVec ξ) : ℂ) *
               UnitAddTorus.mFourierCoeff (⇑(remainderSlice d m v.coeff u.coeff)) ξ *
               UnitAddTorus.mFourier ξ x :=
           Finset.sum_congr rfl fun ξ _ => by rw [← tsum_mul_left, ← tsum_mul_right]
       _ = ∑' m : ℕ, ∑ ξ ∈ blockCube d ((n : ℤ) - 1),
-            (dyadicSymbol d ((n : ℤ) - 1) (intFreq ξ) : ℂ) *
+            (dyadicSymbol d ((n : ℤ) - 1) (intVec ξ) : ℂ) *
               UnitAddTorus.mFourierCoeff (⇑(remainderSlice d m v.coeff u.coeff)) ξ *
               UnitAddTorus.mFourier ξ x :=
           (Summable.tsum_finsetSum hsum_k).symm

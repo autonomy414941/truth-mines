@@ -14,7 +14,7 @@ This module provides concrete, machine-checked non-vacuity and sharpness witness
 construction in `LittlewoodPaley`:
 
 1. **Exact dyadic isolation of powers of `2`**: for `k = Pi.single 0 (2 ^ (a + 1))` (`a : ℕ`,
-   `d ≥ 1`), `dyadicSymbol d a (intFreq k) = 1` and `dyadicSymbol d j (intFreq k) = 0` for all
+   `d ≥ 1`), `dyadicSymbol d a (intVec k) = 1` and `dyadicSymbol d j (intVec k) = 0` for all
    `j ≠ a`.
 2. **Zero-mode Besov element** (`modeZeroBesov`) with positive norm, giving a nonzero
    `B^{d/2}_{2,1}(𝕋^d) ↪ C(𝕋^d)` witness (`modeZeroBesov_toContinuousMap_eq_one`).
@@ -35,38 +35,38 @@ noncomputable section
 
 open scoped ENNReal Classical TruthMines.Core.EuclideanPeriodization
 open Filter Topology MeasureTheory
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic
+open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
 
 /-! ## Exact Dyadic Isolation of Dyadic Axis Frequencies -/
 
 /-- Exact Euclidean norm of a single-axis integer frequency `Pi.single i z`. -/
-theorem norm_intFreq_single {d : ℕ} (i : Fin d) (z : ℤ) :
-    ‖intFreq (Pi.single i z)‖ = |(z : ℝ)| := by
-  have hsq : ‖intFreq (Pi.single i z)‖ ^ 2 = |(z : ℝ)| ^ 2 := by
+theorem norm_intVec_single {d : ℕ} (i : Fin d) (z : ℤ) :
+    ‖intVec (Pi.single i z)‖ = |(z : ℝ)| := by
+  have hsq : ‖intVec (Pi.single i z)‖ ^ 2 = |(z : ℝ)| ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq]
     rw [Finset.sum_eq_single i]
-    · simp [intFreq_apply, Real.norm_eq_abs]
-    · intro j _ hj; simp [intFreq_apply, Pi.single_eq_of_ne hj]
+    · simp [intVec_apply, Real.norm_eq_abs]
+    · intro j _ hj; simp [intVec_apply, Pi.single_eq_of_ne hj]
     · intro hi; exact (hi (Finset.mem_univ i)).elim
   exact (sq_eq_sq₀ (norm_nonneg _) (abs_nonneg _)).mp hsq
 
 /-- For any axis power-of-two frequency `k = Pi.single i (2 ^ (a + 1))` (`a : ℕ`), the dyadic
 symbol `ψ_j(k)` equals `1` at `j = a` and `0` for every `j ≠ a`. -/
 theorem dyadicSymbol_single_two_pow {d : ℕ} (i : Fin d) (a : ℕ) (j : ℤ) :
-    dyadicSymbol d j (intFreq (Pi.single i ((2 : ℤ) ^ (a + 1)))) =
+    dyadicSymbol d j (intVec (Pi.single i ((2 : ℤ) ^ (a + 1)))) =
       if j = (a : ℤ) then 1 else 0 := by
-  have hnorm : ‖intFreq (Pi.single i ((2 : ℤ) ^ (a + 1)))‖ = (2 : ℝ) ^ (a + 1) := by
-    rw [norm_intFreq_single]
+  have hnorm : ‖intVec (Pi.single i ((2 : ℤ) ^ (a + 1)))‖ = (2 : ℝ) ^ (a + 1) := by
+    rw [norm_intVec_single]
     push_cast; exact abs_of_nonneg (by positivity)
   split_ifs with hja
   · subst hja
     rw [dyadicSymbol_of_nonneg (Nat.cast_nonneg a)]
     unfold lpShell
-    have hns : ‖(2 : ℝ) ^ (-(a : ℤ)) • intFreq (Pi.single i ((2 : ℤ) ^ (a + 1)))‖ = 2 := by
+    have hns : ‖(2 : ℝ) ^ (-(a : ℤ)) • intVec (Pi.single i ((2 : ℤ) ^ (a + 1)))‖ = 2 := by
       rw [norm_smul, Real.norm_of_nonneg (by positivity), hnorm, zpow_neg, zpow_natCast,
           pow_succ, mul_comm ((2 : ℝ) ^ a) 2, ← mul_assoc, mul_comm ((2 : ℝ) ^ a)⁻¹ 2,
           mul_assoc, inv_mul_cancel₀ (by positivity), mul_one]
-    have hnh : ‖(2 : ℝ)⁻¹ • ((2 : ℝ) ^ (-(a : ℤ)) • intFreq (Pi.single i ((2 : ℤ) ^ (a + 1))))‖ = 1 := by
+    have hnh : ‖(2 : ℝ)⁻¹ • ((2 : ℝ) ^ (-(a : ℤ)) • intVec (Pi.single i ((2 : ℤ) ^ (a + 1))))‖ = 1 := by
       rw [norm_smul, Real.norm_of_nonneg (by norm_num), hns]; norm_num
     rw [lpCutoff_eq_one_of_norm_le hnh.le,
         lpCutoff_eq_zero_of_norm_ge (by linarith [hns] : (3 / 2 : ℝ) ≤ _), sub_zero]
@@ -152,7 +152,7 @@ def modeZeroBesov (d : ℕ) (s : ℝ) (p q : ℝ≥0∞) [Fact (1 ≤ p)] [Fact 
               by_cases hk : k = 0
               · subst hk
                 rw [dyadicSymbol_eq_zero_of_norm_le (by omega : 0 ≤ (n : ℤ) - 1)
-                  (by rw [intFreq_zero, norm_zero]; positivity)]; simp
+                  (by rw [intVec_zero, norm_zero]; positivity)]; simp
               · simp [Pi.single_eq_of_ne hk]
             simp [hb]
           rw [hz]; exact besovSeq_nonneg _ _ _ _ _⟩
@@ -169,7 +169,7 @@ def modeZeroBesov (d : ℕ) (s : ℝ) (p q : ℝ≥0∞) [Fact (1 ≤ p)] [Fact 
           by_cases hk : k = 0
           · subst hk
             rw [dyadicSymbol_eq_zero_of_norm_le (by omega : 0 ≤ (n : ℤ) - 1)
-              (by rw [intFreq_zero, norm_zero]; positivity)]; simp
+              (by rw [intVec_zero, norm_zero]; positivity)]; simp
           · simp [Pi.single_eq_of_ne hk]
         simp [hb]
       simp [hz, Real.zero_rpow hq_pos.ne']⟩
@@ -180,7 +180,7 @@ theorem blockPoly_zero_mode_zero {d : ℕ} :
   simp only [blockPoly, ContinuousMap.coe_sum, Finset.sum_apply, ContinuousMap.smul_apply,
     smul_eq_mul, ContinuousMap.one_apply]
   rw [Finset.sum_eq_single 0]
-  · simp [dyadicSymbol_neg_one, intFreq_zero,
+  · simp [dyadicSymbol_neg_one, intVec_zero,
       lpCutoff_eq_one_of_norm_le (by rw [norm_zero]; norm_num : ‖(0 : Space d)‖ ≤ 1),
       UnitAddTorus.mFourier]
   · intro k _ hk; simp [Pi.single_eq_of_ne hk]
@@ -202,7 +202,7 @@ theorem modeZeroBesov_toContinuousMap_eq_one (d : ℕ) :
       by_cases hk : k = 0
       · subst hk
         rw [dyadicSymbol_eq_zero_of_norm_le (by omega : 0 ≤ (n : ℤ) - 1)
-          (by rw [intFreq_zero, norm_zero]; positivity)]
+          (by rw [intVec_zero, norm_zero]; positivity)]
         simp
       · simp [Pi.single_eq_of_ne hk]
   refine ⟨heq, ?_⟩
@@ -230,7 +230,7 @@ private theorem lacunaryCoeff_blockPoly {d : ℕ} [NeZero d] (n : ℕ) :
   have hne_0 : ∀ m : ℕ,
       Pi.single (0 : Fin d) ((2 : ℤ) ^ (3 * m + 1)) ∈ blockCube d ((3 * m : ℕ) : ℤ) := by
     intro m; apply mem_blockCube_of_dyadicSymbol_ne_zero (by omega)
-    rw [show dyadicSymbol d ((3 * m : ℕ) : ℤ) (intFreq (Pi.single 0 ((2 : ℤ) ^ (3 * m + 1)))) = 1 by
+    rw [show dyadicSymbol d ((3 * m : ℕ) : ℤ) (intVec (Pi.single 0 ((2 : ℤ) ^ (3 * m + 1)))) = 1 by
       simpa using dyadicSymbol_single_two_pow 0 (3 * m) ((3 * m : ℕ) : ℤ)]
     norm_num
   split_ifs with hex
@@ -373,12 +373,12 @@ theorem bony_decomposition_nonzero_witness (d : ℕ) [NeZero d] :
     change UnitAddTorus.mFourierCoeff (⇑v) m = _
     rw [heq, mFourierCoeff_finset_sum_mFourier]; simp
   have hk1_eq : k₁ = Pi.single 0 ((2 : ℤ) ^ (3 + 1)) := by simp [k₁]
-  have hdy_k1 : ∀ j : ℤ, dyadicSymbol d j (intFreq k₁) = if j = 3 then 1 else 0 := fun j => by
+  have hdy_k1 : ∀ j : ℤ, dyadicSymbol d j (intVec k₁) = if j = 3 then 1 else 0 := fun j => by
     rw [hk1_eq]; simpa using dyadicSymbol_single_two_pow 0 3 j
-  have hlow_e0 : lowSymbol d 2 (intFreq e₀) = 1 :=
-    lowSymbol_eq_one_of_norm_le (by norm_num) (by rw [norm_intFreq_single]; norm_num)
-  have hlow_k1 : lowSymbol d 2 (intFreq k₁) = 0 :=
-    lowSymbol_eq_zero_of_norm_ge (by rw [norm_intFreq_single]; norm_num)
+  have hlow_e0 : lowSymbol d 2 (intVec e₀) = 1 :=
+    lowSymbol_eq_one_of_norm_le (by norm_num) (by rw [norm_intVec_single]; norm_num)
+  have hlow_k1 : lowSymbol d 2 (intVec k₁) = 0 :=
+    lowSymbol_eq_zero_of_norm_ge (by rw [norm_intVec_single]; norm_num)
   have hslice_eq : ∀ (n : ℕ) (a b : (Fin d → ℤ) → ℂ) (ξ : Fin d → ℤ),
       UnitAddTorus.mFourierCoeff (⇑(remainderSlice d n a b)) ξ =
         ∑ δ ∈ remainderOffsets,

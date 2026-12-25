@@ -52,7 +52,7 @@ noncomputable section
 
 open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
 open Filter Topology MeasureTheory
-open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic
+open TruthMines.Core.EuclideanPeriodization TruthMines.Core.Analysis.FluidKinetic TruthMines.RadoCovering
 
 /-! ## Dyadic Block `L^p` Norms and Weighted Besov Sequences -/
 
@@ -146,22 +146,22 @@ theorem besovSeq_neg (d : ℕ) (s : ℝ) (p : ℝ≥0∞) (c : (Fin d → ℤ) �
 
 /-- Every Fourier mode `k` is dominated by some dyadic block with weight at least `1 / 2`. -/
 theorem exists_dyadicSymbol_ge_half {d : ℕ} (k : Fin d → ℤ) :
-    ∃ n : ℕ, (1 / 2 : ℝ) ≤ dyadicSymbol d ((n : ℤ) - 1) (intFreq k) := by
+    ∃ n : ℕ, (1 / 2 : ℝ) ≤ dyadicSymbol d ((n : ℤ) - 1) (intVec k) := by
   by_contra hall; push Not at hall
-  have hsum := hasSum_dyadicSymbol (intFreq k)
-  by_cases hex : ∃ n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ≠ 0
+  have hsum := hasSum_dyadicSymbol (intVec k)
+  by_cases hex : ∃ n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intVec k) ≠ 0
   · let m : ℕ := Nat.find hex
-    have hm_ne : dyadicSymbol d ((m : ℤ) - 1) (intFreq k) ≠ 0 := Nat.find_spec hex
+    have hm_ne : dyadicSymbol d ((m : ℤ) - 1) (intVec k) ≠ 0 := Nat.find_spec hex
     have hzero : ∀ n : ℕ, n ∉ ({m, m + 1} : Finset ℕ) →
-        dyadicSymbol d ((n : ℤ) - 1) (intFreq k) = 0 := by
+        dyadicSymbol d ((n : ℤ) - 1) (intVec k) = 0 := by
       intro n hn
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
       by_cases hlt : n < m
       · exact not_not.mp (Nat.find_min hex hlt)
       · exact (mul_eq_zero.mp (dyadicSymbol_mul_eq_zero (j := (m : ℤ) - 1) (k := (n : ℤ) - 1)
-          (by rw [le_abs]; omega) (intFreq k))).resolve_left hm_ne
-    have hpair : dyadicSymbol d ((m : ℤ) - 1) (intFreq k) +
-        dyadicSymbol d (((m + 1 : ℕ) : ℤ) - 1) (intFreq k) = 1 := by
+          (by rw [le_abs]; omega) (intVec k))).resolve_left hm_ne
+    have hpair : dyadicSymbol d ((m : ℤ) - 1) (intVec k) +
+        dyadicSymbol d (((m + 1 : ℕ) : ℤ) - 1) (intVec k) = 1 := by
       have h1 := hsum.unique (hasSum_sum_of_ne_finset_zero hzero)
       rw [Finset.sum_pair (Nat.ne_of_lt (Nat.lt_succ_self m))] at h1
       exact h1.symm
@@ -173,7 +173,7 @@ theorem exists_dyadicSymbol_ge_half {d : ℕ} (k : Fin d → ℤ) :
 /-- Pointwise control of any Fourier coefficient by `blockLpNorm d p c n` (`1 ≤ p ≤ ∞`). -/
 theorem norm_coeff_le_two_mul_blockLpNorm {d : ℕ} {p : ℝ≥0∞} (hp : 1 ≤ p)
     {c : (Fin d → ℤ) → ℂ} {k : Fin d → ℤ} {n : ℕ}
-    (hn : (1 / 2 : ℝ) ≤ dyadicSymbol d ((n : ℤ) - 1) (intFreq k)) :
+    (hn : (1 / 2 : ℝ) ≤ dyadicSymbol d ((n : ℤ) - 1) (intVec k)) :
     ‖c k‖ ≤ 2 * blockLpNorm d p c n := by
   have h1 : ‖UnitAddTorus.mFourierCoeff (⇑(blockPoly d ((n : ℤ) - 1) c)) k‖ ≤
       blockLpNorm d 1 c n := by
@@ -204,7 +204,7 @@ theorem norm_coeff_le_two_mul_blockLpNorm {d : ℕ} {p : ℝ≥0∞} (hp : 1 ≤
 
 /-! ## Helper `ℓ^q` Monotonicity Lemma -/
 
-theorem memℓp_mono_q {q₁ q₂ : ℝ≥0∞} [Fact (1 ≤ q₁)] (hq : q₁ ≤ q₂)
+theorem lp_norm_le_of_exponent_ge {q₁ q₂ : ℝ≥0∞} [Fact (1 ≤ q₁)] (hq : q₁ ≤ q₂)
     {a : ℕ → ℝ} (hm : Memℓp a q₁) :
     ‖(⟨a, hm.of_exponent_ge hq⟩ : lp (fun _ : ℕ => ℝ) q₂)‖ ≤
       ‖(⟨a, hm⟩ : lp (fun _ : ℕ => ℝ) q₁)‖ := by
@@ -453,10 +453,10 @@ theorem tendsto_besovSeq_of_tendsto_coeff {u : ℕ → (Fin d → ℤ) → ℂ} 
   refine Tendsto.const_mul _ ?_
   have hsub : Tendsto (fun i => blockLpNorm d p (u i - c) n) atTop (nhds 0) := by
     have hsum : Tendsto (fun i => ∑ k ∈ blockCube d ((n : ℤ) - 1),
-        dyadicSymbol d ((n : ℤ) - 1) (intFreq k) * ‖u i k - c k‖) atTop (nhds 0) := by
+        dyadicSymbol d ((n : ℤ) - 1) (intVec k) * ‖u i k - c k‖) atTop (nhds 0) := by
       have ht := tendsto_finsetSum (blockCube d ((n : ℤ) - 1)) fun k _ => by
         simpa [dist_eq_norm] using (tendsto_iff_norm_sub_tendsto_zero.mp (hu k)).const_mul
-          (dyadicSymbol d ((n : ℤ) - 1) (intFreq k))
+          (dyadicSymbol d ((n : ℤ) - 1) (intVec k))
       rwa [Finset.sum_const_zero] at ht
     refine squeeze_zero (fun i => blockLpNorm_nonneg d p _ n) (fun i => ?_) hsum
     refine (blockLpNorm_le_norm_continuous p (u i - c) n).trans ?_
@@ -464,13 +464,13 @@ theorem tendsto_besovSeq_of_tendsto_coeff {u : ℕ → (Fin d → ℤ) → ℂ} 
       mul_nonneg (dyadicSymbol_nonneg _ _) (norm_nonneg _)) |>.mpr fun x => ?_
     calc ‖blockPoly d ((n : ℤ) - 1) (u i - c) x‖
         ≤ ∑ k ∈ blockCube d ((n : ℤ) - 1),
-            ‖((dyadicSymbol d ((n : ℤ) - 1) (intFreq k) : ℂ) * (u i k - c k)) *
+            ‖((dyadicSymbol d ((n : ℤ) - 1) (intVec k) : ℂ) * (u i k - c k)) *
               UnitAddTorus.mFourier k x‖ := by
           simp only [blockPoly, ContinuousMap.coe_sum, Finset.sum_apply,
             ContinuousMap.smul_apply, smul_eq_mul, Pi.sub_apply]
           exact norm_sum_le _ _
       _ = ∑ k ∈ blockCube d ((n : ℤ) - 1),
-            dyadicSymbol d ((n : ℤ) - 1) (intFreq k) * ‖u i k - c k‖ :=
+            dyadicSymbol d ((n : ℤ) - 1) (intVec k) * ‖u i k - c k‖ :=
           Finset.sum_congr rfl fun k _ => by
             rw [norm_mul, norm_mul, Complex.norm_real,
                 Real.norm_of_nonneg (dyadicSymbol_nonneg _ _), norm_mFourier_apply, mul_one]
@@ -721,7 +721,7 @@ def embeddingQCLM (d : ℕ) (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     1 fun f => by
       dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
       rw [one_mul, PeriodicBesov.norm_def, PeriodicBesov.norm_def]
-      exact memℓp_mono_q hq f.memℓp
+      exact lp_norm_le_of_exponent_ge hq f.memℓp
 
 @[simp]
 theorem coeff_embeddingQCLM {d : ℕ} (s : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
@@ -955,24 +955,24 @@ theorem coeff_embeddingBernsteinCLM {d : ℕ} (s : ℝ) {p r : ℝ≥0∞} [Fact
 
 private theorem dyadic_sobolev_weight_tsum_bounds {d : ℕ} (s : ℝ) (k : Fin d → ℤ) :
     Summable (fun n : ℕ => (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-        dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2) ∧
+        dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2) ∧
     (2 * weightHighConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 ≤
       ∑' n : ℕ, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-        dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 ∧
+        dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 ∧
     ∑' n : ℕ, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-        dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 ≤
+        dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 ≤
       (weightLowConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 := by
   have hlow_pos := weightLowConst_pos s
   have hhigh_pos := weightHighConst_pos s
   have hpt : ∀ n : ℕ,
       (weightHighConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 *
-          dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 ≤
-        (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) * dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 ∧
-      (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) * dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 ≤
+          dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 ≤
+        (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) * dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 ∧
+      (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) * dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 ≤
         (weightLowConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 *
-          dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 := by
+          dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 := by
     intro n
-    by_cases h0 : dyadicSymbol d ((n : ℤ) - 1) (intFreq k) = 0
+    by_cases h0 : dyadicSymbol d ((n : ℤ) - 1) (intVec k) = 0
     · simp [h0]
     · obtain ⟨hlo, hhi⟩ := sobolevWeight_bounds_on_dyadicSymbol s (by omega) h0
       have hcast : (((n : ℤ) - 1 : ℤ) : ℝ) = (n : ℝ) - 1 := by push_cast; rfl
@@ -996,36 +996,36 @@ private theorem dyadic_sobolev_weight_tsum_bounds {d : ℕ} (s : ℝ) (k : Fin d
         rw [le_inv_mul_iff₀ (pow_pos hlow_pos 2)]; exact hlo_sq
       exact ⟨mul_le_mul_of_nonneg_right h1 (sq_nonneg _),
              mul_le_mul_of_nonneg_right h2 (sq_nonneg _)⟩
-  have hsq_sum := dyadicSymbol_sq_summable (intFreq k)
+  have hsq_sum := dyadicSymbol_sq_summable (intVec k)
   have hsum : Summable (fun n : ℕ => (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-      dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2) :=
+      dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2) :=
     (hsq_sum.mul_left _).of_nonneg_of_le (fun _ => by positivity) fun n => (hpt n).2
   refine ⟨hsum, ?_, ?_⟩
   · calc (2 * weightHighConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2
         = (weightHighConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 * (1 / 2) := by ring
       _ ≤ (weightHighConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 *
-            ∑' n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 :=
-          mul_le_mul_of_nonneg_left (half_le_tsum_dyadicSymbol_sq (intFreq k)) (by positivity)
+            ∑' n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 :=
+          mul_le_mul_of_nonneg_left (half_le_tsum_dyadicSymbol_sq (intVec k)) (by positivity)
       _ = ∑' n : ℕ, (weightHighConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 *
-            dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 := tsum_mul_left.symm
+            dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 := tsum_mul_left.symm
       _ ≤ ∑' n : ℕ, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-            dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 :=
+            dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 :=
           (hsq_sum.mul_left _).tsum_le_tsum (fun n => (hpt n).1) hsum
   · calc ∑' n : ℕ, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-            dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2
+            dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2
         ≤ ∑' n : ℕ, (weightLowConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 *
-            dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 :=
+            dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 :=
           hsum.tsum_le_tsum (fun n => (hpt n).2) (hsq_sum.mul_left _)
       _ = (weightLowConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 *
-            ∑' n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 := tsum_mul_left
+            ∑' n : ℕ, dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 := tsum_mul_left
       _ ≤ (weightLowConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 * 1 :=
-          mul_le_mul_of_nonneg_left (tsum_dyadicSymbol_sq_le_one (intFreq k)) (by positivity)
+          mul_le_mul_of_nonneg_left (tsum_dyadicSymbol_sq_le_one (intVec k)) (by positivity)
       _ = (weightLowConst s ^ 2)⁻¹ * sobolevWeight s k ^ 2 := mul_one _
 
 private theorem besovSeq_two_sq_eq_tsum {d : ℕ} (s : ℝ) (c : (Fin d → ℤ) → ℂ) (n : ℕ) :
     besovSeq d s 2 c n ^ 2 =
       ∑' k : Fin d → ℤ, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-        dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 * ‖c k‖ ^ 2 := by
+        dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 * ‖c k‖ ^ 2 := by
   unfold besovSeq blockLpNorm
   rw [mul_pow, eLpNorm_two_blockPoly_sq (by omega) c]
   have hpow : ((2 : ℝ) ^ (((n : ℝ) - 1) * s)) ^ 2 = (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) := by
@@ -1035,7 +1035,7 @@ private theorem besovSeq_two_sq_eq_tsum {d : ℕ} (s : ℝ) (c : (Fin d → ℤ)
   simp_rw [← mul_assoc]
   symm
   exact (hasSum_sum_of_ne_finset_zero (s := blockCube d ((n : ℤ) - 1)) fun k hk => by
-    have hz : dyadicSymbol d ((n : ℤ) - 1) (intFreq k) = 0 := by
+    have hz : dyadicSymbol d ((n : ℤ) - 1) (intVec k) = 0 := by
       by_contra hne; exact hk (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
     simp [hz]).tsum_eq
 
@@ -1050,7 +1050,7 @@ theorem sobolev_finset_sum_le_besov {d : ℕ} (s : ℝ) (f : PeriodicBesov d s 2
   calc ∑ k ∈ S, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖f.coeff k‖ ^ 2
       ≤ ∑ k ∈ S, (2 * weightHighConst s ^ 2) *
           (∑' n : ℕ, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-            dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 * ‖f.coeff k‖ ^ 2) := by
+            dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 * ‖f.coeff k‖ ^ 2) := by
         refine Finset.sum_le_sum fun k _ => ?_
         rw [← sobolevWeight_sq s k, tsum_mul_right, ← mul_assoc]
         refine mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
@@ -1062,7 +1062,7 @@ theorem sobolev_finset_sum_le_besov {d : ℕ} (s : ℝ) (f : PeriodicBesov d s 2
                 (dyadic_sobolev_weight_tsum_bounds s k).2.1 (by positivity)
     _ = (2 * weightHighConst s ^ 2) *
           ∑' n : ℕ, ∑ k ∈ S, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-            dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 * ‖f.coeff k‖ ^ 2 := by
+            dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 * ‖f.coeff k‖ ^ 2 := by
         rw [← Finset.mul_sum]; congr 1
         exact (Summable.tsum_finsetSum (s := S) fun k _ =>
           (dyadic_sobolev_weight_tsum_bounds s k).1.mul_right _).symm
@@ -1072,7 +1072,7 @@ theorem sobolev_finset_sum_le_besov {d : ℕ} (s : ℝ) (f : PeriodicBesov d s 2
           (dyadic_sobolev_weight_tsum_bounds s k).1.mul_right _).tsum_le_tsum (fun n => ?_) hsq_mem
         rw [besovSeq_two_sq_eq_tsum]
         exact (summable_of_ne_finset_zero (s := blockCube d ((n : ℤ) - 1)) fun k hk => by
-          have hz : dyadicSymbol d ((n : ℤ) - 1) (intFreq k) = 0 := by
+          have hz : dyadicSymbol d ((n : ℤ) - 1) (intVec k) = 0 := by
             by_contra hne; exact hk (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
           simp [hz]).sum_le_tsum S fun _ _ =>
             mul_nonneg (mul_nonneg (Real.rpow_nonneg (by norm_num) _) (sq_nonneg _)) (sq_nonneg _)
@@ -1090,17 +1090,17 @@ theorem besov_finset_sum_le_sobolev {d : ℕ} (s : ℝ) (g : PeriodicSobolev d s
   let S : Finset (Fin d → ℤ) := F.biUnion fun n => blockCube d ((n : ℤ) - 1)
   calc ∑ n ∈ F, besovSeq d s 2 g.coeff n ^ 2
       = ∑ n ∈ F, ∑ k ∈ S, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-          dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 * ‖g.coeff k‖ ^ 2 := by
+          dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 * ‖g.coeff k‖ ^ 2 := by
         refine Finset.sum_congr rfl fun n hn => ?_
         rw [besovSeq_two_sq_eq_tsum]
         refine tsum_eq_sum fun k hk => ?_
         have hnb : k ∉ blockCube d ((n : ℤ) - 1) := fun hb =>
           hk (Finset.mem_biUnion.mpr ⟨n, hn, hb⟩)
-        have hz : dyadicSymbol d ((n : ℤ) - 1) (intFreq k) = 0 := by
+        have hz : dyadicSymbol d ((n : ℤ) - 1) (intVec k) = 0 := by
           by_contra hne; exact hnb (mem_blockCube_of_dyadicSymbol_ne_zero (by omega) hne)
         simp [hz]
     _ = ∑ k ∈ S, ∑ n ∈ F, (2 : ℝ) ^ (2 * (((n : ℝ) - 1) * s)) *
-          dyadicSymbol d ((n : ℤ) - 1) (intFreq k) ^ 2 * ‖g.coeff k‖ ^ 2 :=
+          dyadicSymbol d ((n : ℤ) - 1) (intVec k) ^ 2 * ‖g.coeff k‖ ^ 2 :=
         Finset.sum_comm
     _ ≤ ∑ k ∈ S, (weightLowConst s ^ 2)⁻¹ * (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖g.coeff k‖ ^ 2 := by
         refine Finset.sum_le_sum fun k _ => ?_
