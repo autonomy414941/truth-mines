@@ -1093,9 +1093,6 @@ private noncomputable def stdMatEmbedMat (B : Type*) [NonUnitalCStarAlgebra B]
     Mat n B →⋆ₙₐ[ℂ] CompactOps B (StdHilbert B) :=
   (stdMatEmbed B n).comp (matToCStarMatrixNU B n)
 
-private lemma stdMatEmbedMat_injective (n : ℕ) : Function.Injective (stdMatEmbedMat B n) :=
-  (stdMatEmbed_injective B n).comp CStarMatrix.ofMatrix.injective
-
 private lemma stdMatEmbed_eval_seq (m : ℕ) (M : CStarMatrix (Fin m) (Fin m) B)
     (x : StdHilbert B) (k : ℕ) :
     ((stdMatEmbed B m M).1 x).seq k =
@@ -1410,19 +1407,6 @@ private lemma cornerHomBlock_class {B : Type*} [NonUnitalCStarAlgebra B]
       have hsub : m + 1 - 1 = (m - 1) + 1 := by omega
       rw [hsub, add_nsmul, one_nsmul, add_assoc]
 
-private lemma norm_unitizationProjHom_le {C : Type*} [NonUnitalCStarAlgebra C]
-    (z : Unitization ℂ C) : ‖unitizationProjHom C z‖ ≤ ‖z‖ := by
-  have hmem : unitizationProjHom C z ∈ spectrum ℂ z := by
-    rw [spectrum.mem_iff]
-    intro hu
-    have hmap : IsUnit (unitizationProjHom C (algebraMap ℂ (Unitization ℂ C) (unitizationProjHom C z) - z)) :=
-      hu.map (unitizationProjHom C)
-    rw [map_sub, Unitization.algebraMap_eq_inl,
-      show unitizationProjHom C (Unitization.inl (unitizationProjHom C z)) = unitizationProjHom C z from rfl,
-      sub_self] at hmap
-    exact not_isUnit_zero hmap
-  exact spectrum.norm_le_norm_of_mem hmem
-
 lemma k0ClassOf_congr {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     {d : ℕ} {P Q : Mat d A} {hP : IsStarProjection P} {hQ : IsStarProjection Q} (h : P = Q) :
     K0Unital.classOf P hP = K0Unital.classOf Q hQ := by
@@ -1579,15 +1563,6 @@ private lemma abs_sub_one_le_norm_sub_one {A : Type*} [CStarAlgebra A] [PartialO
       simp [h0] at ht)
 
 /-- Surjectivity of `K0.map (stdCornerCompact B) : K0 B →+ K0 (CompactOps B (StdHilbert B))`. -/
-private lemma unitization_starMap_fst {C₁ C₂ : Type*} [NonUnitalRing C₁] [StarRing C₁]
-    [Module ℂ C₁] [IsScalarTower ℂ C₁ C₁] [SMulCommClass ℂ C₁ C₁] [StarModule ℂ C₁]
-    [NonUnitalRing C₂] [StarRing C₂] [Module ℂ C₂] [IsScalarTower ℂ C₂ C₂]
-    [SMulCommClass ℂ C₂ C₂] [StarModule ℂ C₂]
-    (g : C₁ →⋆ₙₐ[ℂ] C₂) (z : Unitization ℂ C₁) :
-    (Unitization.starMap g z).fst = z.fst := by
-  cases z using Unitization.ind with
-  | inl_add_inr c b => simp [map_add, Unitization.algebraMap_eq_inl]
-
 lemma K0_map_stdCornerCompact_surjective :
     Function.Surjective (K0.map (stdCornerCompact B)) := by
   let K := CompactOps B (StdHilbert B)
@@ -1773,22 +1748,9 @@ lemma K0_map_stdCornerCompact_surjective :
   let sc : CStarMatrix (Fin d) (Fin d) (Unitization ℂ Cn) →⋆ₐ[ℂ]
       CStarMatrix (Fin d) (Fin d) (Unitization ℂ Cn) :=
     eCn.toStarAlgHom.comp ((mapMat d (unitizationScalarHom Cn)).comp eCn.symm.toStarAlgHom)
-  have hsc_cont : Continuous sc := by
-    refine (AddMonoidHomClass.continuous_of_bound sc.toAddMonoidHom ((d : ℝ) ^ 2) fun z => ?_)
-    calc ‖sc z‖ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖unitizationScalarHom Cn (z i j)‖ := Nuclearity.cstarMatrix_norm_le_sum_norm (sc z)
-      _ ≤ ∑ i : Fin d, ∑ j : Fin d, ‖z‖ :=
-            Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
-              have h1 : ‖unitizationScalarHom Cn (z i j)‖ ≤ ‖z i j‖ := by
-                change ‖(Unitization.inl (unitizationProjHom Cn (z i j)) : Unitization ℂ Cn)‖ ≤ ‖z i j‖
-                rw [← Unitization.algebraMap_eq_inl]
-                have hna : ‖algebraMap ℂ (Unitization ℂ Cn) (unitizationProjHom Cn (z i j))‖ ≤
-                    ‖unitizationProjHom Cn (z i j)‖ := by
-                  have hnt : Nontrivial (Unitization ℂ Cn) := ⟨⟨Unitization.inl 0, Unitization.inl 1,
-                    fun h => zero_ne_one (congrArg (fun w : Unitization ℂ Cn => w.fst) h)⟩⟩
-                  exact (norm_algebraMap' (Unitization ℂ Cn) _).le
-                exact hna.trans (norm_unitizationProjHom_le (z i j))
-              exact h1.trans CStarMatrix.norm_entry_le_norm
-      _ = (d : ℝ) ^ 2 * ‖z‖ := by simp [Finset.sum_const, nsmul_eq_mul]; ring
+  have hsc_cont : Continuous sc :=
+    AddMonoidHomClass.continuous_of_bound sc.toAddMonoidHom 1 fun z => by
+      simpa [one_mul] using NonUnitalStarAlgHom.norm_apply_le sc.toNonUnitalStarAlgHom z
   have hsc_q : sc q = sc x₀ := by
     have hmap : sc (cfc χ x₀) = cfc χ (sc x₀) := sc.map_cfc χ x₀ (hf := hχ_cont.continuousOn) (hφ := hsc_cont) (ha := hx₀_sa) (hφa := hx₀_sa.map sc)
     rw [show q = cfc χ x₀ from rfl, hmap]
@@ -1851,7 +1813,9 @@ lemma K0_map_stdCornerCompact_surjective :
         change (Unitization.starMap (stdMatEmbedMat B n)
           (Unitization.starMap (matCStarMatrixStarAlgEquiv B n).symm.toNonUnitalStarAlgHom
             (eCn.symm q i j))).fst = (eCn.symm q i j).fst
-        rw [unitization_starMap_fst, unitization_starMap_fst]
+        exact (DFunLike.congr_fun (unitizationProjHom_comp_starMap (Mat n B) (stdMatEmbedMat B n)) _).trans
+          (DFunLike.congr_fun (unitizationProjHom_comp_starMap (CStarMatrix (Fin n) (Fin n) B)
+            (matCStarMatrixStarAlgEquiv B n).symm.toNonUnitalStarAlgHom) _)
       have hsc_x0 : (unitizationScalarHom Cn (x₀Mat i j)).fst = (p i j).fst := by
         change ((Unitization.inl (p i j).fst : Unitization ℂ Cn) + (aSa i j : Unitization ℂ Cn)).fst = (p i j).fst
         simp

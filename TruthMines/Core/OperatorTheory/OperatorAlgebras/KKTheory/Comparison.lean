@@ -36,7 +36,7 @@ open scoped Matrix ComplexOrder
 
 universe v
 
-lemma adj_smul_comp {B E F G : Type*}
+private lemma adj_smul_comp {B E F G : Type*}
     [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]
@@ -55,7 +55,7 @@ lemma comp_compact_comp_r {B F G : Type*}
   have heq : S.comp (K.comp T) = (S.comp K).comp T := Adjointable.ext fun _ => rfl
   rw [heq]; exact comp_compact_comp_mem S hK T
 
-lemma adj_comp_smul {B E F G : Type*}
+private lemma adj_comp_smul {B E F G : Type*}
     [NonUnitalCStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
     [NormedAddCommGroup F] [NormedSpace ℂ F] [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F]
@@ -1285,15 +1285,8 @@ lemma countablyGenerated_stdFinite [IsSigmaUnital B] (n : ℕ) :
       (WithCStarModule.equiv Bᵐᵒᵖ (Fin n → Bᵐᵒᵖ)).injective (funext fun j => by
         have : (WithCStarModule.equiv Bᵐᵒᵖ (Fin n → Bᵐᵒᵖ) (∑ i : Fin n, stdFinBasis B n i (vc i))) j =
             ∑ i : Fin n, stdFinBasis B n i (vc i) j := by
-          have hs : ∀ s : Finset (Fin n),
-              WithCStarModule.equiv Bᵐᵒᵖ (Fin n → Bᵐᵒᵖ) (∑ i ∈ s, stdFinBasis B n i (vc i)) j =
-              ∑ i ∈ s, stdFinBasis B n i (vc i) j := fun s => by
-            induction s using Finset.cons_induction with
-            | empty => simp
-            | cons a s ha ih =>
-              rw [Finset.sum_cons, Finset.sum_cons, ← ih]
-              rfl
-          exact hs Finset.univ
+          exact (congrFun (map_sum (WithCStarModule.addEquiv Bᵐᵒᵖ (Fin n → Bᵐᵒᵖ))
+            (fun i => stdFinBasis B n i (vc i)) Finset.univ) j).trans (Finset.sum_apply j _ _)
         rw [this, Finset.sum_eq_single j]
         · rw [stdFinBasis_apply]; simp [vc]
         · intro i _ hi; rw [stdFinBasis_apply]; simp [Ne.symm hi]
@@ -5111,17 +5104,6 @@ private lemma k1_map_calkin_eq (t : unitInterval)
   refine congrArg K1Unital.classOf (Subtype.ext (Matrix.ext fun i j => ?_))
   exact (hγ_eq S').trans (congrArg (calkinMk B (StdHilbert B)) hβS')
 
-private noncomputable def rangeProjCastEquiv {E : Type v}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E]
-    {p q : Adjointable B E E} (hp : IsStarProjection p) (hq : IsStarProjection q) (h : p = q) :
-    AdjointableEquiv B (RangeProj p hp) (RangeProj q hq) :=
-  { toAdjointable :=
-      { toFun := fun x => ⟨x.1, by change q x.1 = x.1; rw [← h]; exact x.2⟩
-        adjointFun := fun y => ⟨y.1, by change p y.1 = y.1; rw [h]; exact y.2⟩
-        inner_map_left := fun _ _ => rfl }
-    adj_comp_self := Adjointable.ext fun _ => rfl
-    self_comp_adj := Adjointable.ext fun _ => rfl }
-
 private lemma toK0Raw_pushforward_eval_step (H : KasparovBimodule ℂ C(unitInterval, B)) (t : unitInterval)
     (W₀ : AdjointableEquiv C(unitInterval, B)
       (DirectSumMod C(unitInterval, B) (evenMod H) (StdHilbert C(unitInterval, B)))
@@ -8338,25 +8320,6 @@ private lemma adjointable_map_sum {E F : Type v}
   | empty => simp [T.map_zero]
   | insert a s ha ih => rw [Finset.sum_insert ha, T.map_add, Finset.sum_insert ha, ih]
 
-private lemma equiv_pi_add {M : Type v} [AddCommGroup M] {k : ℕ}
-    (x y : WithCStarModule Bᵐᵒᵖ (Fin k → M)) :
-    WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) (x + y) =
-      WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) x + WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) y := rfl
-
-private lemma equiv_pi_sub {M : Type v} [AddCommGroup M] {k : ℕ}
-    (x y : WithCStarModule Bᵐᵒᵖ (Fin k → M)) :
-    WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) (x - y) =
-      WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) x - WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) y := rfl
-
-private lemma equiv_pi_sum {M : Type v} [AddCommGroup M] {k : ℕ} {ι : Type*}
-    (s : Finset ι) (f : ι → WithCStarModule Bᵐᵒᵖ (Fin k → M)) :
-    WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) (∑ i ∈ s, f i) =
-      ∑ i ∈ s, WithCStarModule.equiv Bᵐᵒᵖ (Fin k → M) (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rfl
-  | insert a s ha ih => rw [Finset.sum_insert ha, equiv_pi_add, Finset.sum_insert ha, ih]
-
 private noncomputable def mkFinOp {k : ℕ}
     (M : Mat k (Adjointable B (StdHilbert B) (StdHilbert B))) :
     Adjointable B (WithCStarModule Bᵐᵒᵖ (Fin k → StdHilbert B))
@@ -8428,7 +8391,9 @@ private lemma mkFinOp_compact {k : ℕ}
             (WithCStarModule Bᵐᵒᵖ (Fin k → StdHilbert B))),
           WithCStarModule.equiv Bᵐᵒᵖ _ ((∑ x ∈ s, f x) v) r =
             ∑ x ∈ s, WithCStarModule.equiv Bᵐᵒᵖ _ (f x v) r := fun s f => by
-        rw [Glue.adjointable_finset_sum_apply, equiv_pi_sum, Finset.sum_apply]
+        rw [Glue.adjointable_finset_sum_apply]
+        exact (congrFun (map_sum (WithCStarModule.addEquiv Bᵐᵒᵖ _) (fun x => f x v) s) r).trans
+          (Finset.sum_apply r _ _)
       have houter : WithCStarModule.equiv Bᵐᵒᵖ _ ((∑ i : Fin k, ∑ j : Fin k,
           (finInl i).comp ((M i j).comp (finInl j).adj)) v) r =
           ∑ i : Fin k, WithCStarModule.equiv Bᵐᵒᵖ _ ((∑ j : Fin k,
@@ -8488,7 +8453,7 @@ private lemma mkFinOp_sub {k : ℕ}
     (M N : Mat k (Adjointable B (StdHilbert B) (StdHilbert B))) :
     mkFinOp M - mkFinOp N = mkFinOp (M - N) :=
   Adjointable.ext fun v => (WithCStarModule.equiv Bᵐᵒᵖ _).injective (funext fun i => by
-    rw [Adjointable.sub_apply, equiv_pi_sub, Pi.sub_apply, mkFinOp_apply_coord,
+    rw [Adjointable.sub_apply, WithCStarModule.equiv_sub, Pi.sub_apply, mkFinOp_apply_coord,
       mkFinOp_apply_coord, mkFinOp_apply_coord, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun j _ => rfl)
 
@@ -8549,7 +8514,12 @@ private lemma countablyGenerated_fin_stdHilbert (m : ℕ) :
     rw [dist_eq_norm]
     have hv_eq : v = ∑ i : Fin m, finInl i (WithCStarModule.equiv Bᵐᵒᵖ _ v i) :=
       (WithCStarModule.equiv Bᵐᵒᵖ _).injective (funext fun j => by
-        rw [equiv_pi_sum, Finset.sum_apply, Finset.sum_eq_single j]
+        have hsum := congrFun
+          (map_sum (WithCStarModule.addEquiv Bᵐᵒᵖ _)
+            (fun i => finInl i (WithCStarModule.equiv Bᵐᵒᵖ _ v i)) Finset.univ) j
+        rw [show WithCStarModule.equiv Bᵐᵒᵖ _ (∑ i : Fin m, finInl i (WithCStarModule.equiv Bᵐᵒᵖ _ v i)) j =
+            ∑ i : Fin m, WithCStarModule.equiv Bᵐᵒᵖ _ (finInl i (WithCStarModule.equiv Bᵐᵒᵖ _ v i)) j from
+          hsum.trans (Finset.sum_apply j _ _), Finset.sum_eq_single j]
         · rw [finInl_apply_coord, if_pos rfl]
         · intro i _ hij; rw [finInl_apply_coord, if_neg hij.symm]
         · intro hj; exact (hj (Finset.mem_univ j)).elim)
@@ -9059,7 +9029,7 @@ private lemma mkFinOp_pad0_left {k : ℕ} (hk : 0 < k)
           · subst hr; simp [P, hiv, hij, mul_zero]
           · simp [P, hiv, hr, star_zero, zero_mul]
   exact Adjointable.ext fun v => (WithCStarModule.equiv Bᵐᵒᵖ _).injective (funext fun i => by
-    rw [Adjointable.sub_apply, equiv_pi_sub, Pi.sub_apply, Adjointable.id_apply,
+    rw [Adjointable.sub_apply, WithCStarModule.equiv_sub, Pi.sub_apply, Adjointable.id_apply,
       ← mkFinOp_star, ← mkFinOp_mul, mkFinOp_apply_coord,
       Adjointable.comp_apply, Adjointable.comp_apply, finInl_apply_coord]
     have hsum : ∑ j : Fin k, (star P * P) i j (WithCStarModule.equiv Bᵐᵒᵖ _ v j) =
@@ -9129,7 +9099,7 @@ private lemma mkFinOp_pad0_right {k : ℕ} (hk : 0 < k)
           · subst hr; simp [P, hiv, hij, Ne.symm hij, star_zero, mul_zero]
           · simp [P, hiv, Ne.symm hr, zero_mul]
   exact Adjointable.ext fun v => (WithCStarModule.equiv Bᵐᵒᵖ _).injective (funext fun i => by
-    rw [Adjointable.sub_apply, equiv_pi_sub, Pi.sub_apply, Adjointable.id_apply,
+    rw [Adjointable.sub_apply, WithCStarModule.equiv_sub, Pi.sub_apply, Adjointable.id_apply,
       ← mkFinOp_star, ← mkFinOp_mul, mkFinOp_apply_coord,
       Adjointable.comp_apply, Adjointable.comp_apply, finInl_apply_coord]
     have hsum : ∑ j : Fin k, (P * star P) i j (WithCStarModule.equiv Bᵐᵒᵖ _ v j) =
@@ -9148,14 +9118,6 @@ private lemma mkFinOp_pad0_right {k : ℕ} (hk : 0 < k)
     by_cases hi : i = ⟨0, hk⟩
     · subst hi; simp [Adjointable.sub_apply]; rfl
     · simp [hi])
-
-private lemma diagOp_smul_id {E₁ E₂ : Type v}
-    [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
-    [NormedAddCommGroup E₂] [NormedSpace ℂ E₂] [SMul Bᵐᵒᵖ E₂] [CStarModule Bᵐᵒᵖ E₂] (c : ℂ) :
-    diagOp (c • Adjointable.id B E₁) (c • Adjointable.id B E₂) =
-      c • Adjointable.id B (DirectSumMod B E₁ E₂) :=
-  Adjointable.ext fun p => directSum_ext
-    (by rw [diagOp_fst_val]; rfl) (by rw [diagOp_snd_val]; rfl)
 
 private lemma blockOp_anti_diagOp {E₁ E₂ : Type v}
     [NormedAddCommGroup E₁] [NormedSpace ℂ E₁] [SMul Bᵐᵒᵖ E₁] [CStarModule Bᵐᵒᵖ E₁]
@@ -9179,20 +9141,6 @@ private lemma blockOp_anti_diagOp {E₁ E₂ : Type v}
         diagOp_snd_val, Adjointable.neg_apply, Adjointable.id_apply, blockOp_snd_val,
         Adjointable.zero_apply, add_zero, neg_neg])
 
-private lemma smul_id_comp_mem_compact {E : Type v}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] [CompleteSpace E]
-    (c : ℂ) {K : Adjointable B E E} (hK : K ∈ compactClosedStarIdeal B E) :
-    (c • Adjointable.id B E).comp K ∈ compactClosedStarIdeal B E := by
-  have heq : (c • Adjointable.id B E).comp K = c • K := Adjointable.ext fun _ => rfl
-  rw [heq]; exact (compactClosedStarIdeal B E).smul_mem c hK
-
-private lemma comp_smul_id_mem_compact {E : Type v}
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [SMul Bᵐᵒᵖ E] [CStarModule Bᵐᵒᵖ E] [CompleteSpace E]
-    (c : ℂ) {K : Adjointable B E E} (hK : K ∈ compactClosedStarIdeal B E) :
-    K.comp (c • Adjointable.id B E) ∈ compactClosedStarIdeal B E := by
-  have heq : K.comp (c • Adjointable.id B E) = c • K := Adjointable.ext fun p => K.map_smul c p
-  rw [heq]; exact (compactClosedStarIdeal B E).smul_mem c hK
-
 private lemma swapOp_eq_blockOp {M : Type v}
     [NormedAddCommGroup M] [NormedSpace ℂ M] [SMul Bᵐᵒᵖ M] [CStarModule Bᵐᵒᵖ M] :
     swapOp (B := B) (E := M) = blockOp 0 (Adjointable.id B M) (Adjointable.id B M) 0 :=
@@ -9201,17 +9149,6 @@ private lemma swapOp_eq_blockOp {M : Type v}
         rw [blockOp_fst_val, Adjointable.zero_apply, Adjointable.id_apply, zero_add])
     (by change p.1 = ((blockOp 0 (Adjointable.id B M) (Adjointable.id B M) 0).toFun p).2
         rw [blockOp_snd_val, Adjointable.zero_apply, Adjointable.id_apply, add_zero])
-
-private lemma diagOp_triple_smul_id {M₁ M₂ M₃ : Type v}
-    [NormedAddCommGroup M₁] [NormedSpace ℂ M₁] [SMul Bᵐᵒᵖ M₁] [CStarModule Bᵐᵒᵖ M₁]
-    [NormedAddCommGroup M₂] [NormedSpace ℂ M₂] [SMul Bᵐᵒᵖ M₂] [CStarModule Bᵐᵒᵖ M₂]
-    [NormedAddCommGroup M₃] [NormedSpace ℂ M₃] [SMul Bᵐᵒᵖ M₃] [CStarModule Bᵐᵒᵖ M₃] (c : ℂ) :
-    diagOp (diagOp (c • Adjointable.id B M₁) (c • Adjointable.id B M₂))
-      (c • Adjointable.id B M₃) =
-      c • Adjointable.id B (DirectSumMod B (DirectSumMod B M₁ M₂) M₃) :=
-  (congrArg (fun T => diagOp T (c • Adjointable.id B M₃))
-    (diagOp_smul_id (E₁ := M₁) (E₂ := M₂) c)).trans
-    (diagOp_smul_id (E₁ := DirectSumMod B M₁ M₂) (E₂ := M₃) c)
 
 private lemma mkFredholmFinPair_eq_zero_of_compact_unitary {k : ℕ}
     (SpadOp Uop : Adjointable B (WithCStarModule Bᵐᵒᵖ (Fin k → StdHilbert B))

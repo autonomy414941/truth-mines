@@ -20,7 +20,8 @@ import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.CPAP
 This file develops the module-theoretic operations needed for Kasparov's `KK`-group
 (Kasparov 1980 / Blackadar Ch. VIII / Jensen–Thomsen Ch. 1–2):
 
-* **σ-unital C*-algebras** `IsSigmaUnital B` (defined as `CountablyGenerated B B`), holding
+* **σ-unital C*-algebras** `IsSigmaUnital B` (existence of a sequence `g : ℕ → B` whose right
+  `B`-span is dense in `B`, equivalent to `CountablyGenerated B B`), holding
   automatically for all unital C*-algebras, all separable C*-algebras, and `C(unitInterval, B)`
   when `B` is σ-unital (`isSigmaUnital_continuousMap`).
 * **Pushforward** `Pushforward B B' E ψ` (`E ⊗_ψ B'`) along any non-unital `⋆`-homomorphism
@@ -1479,18 +1480,8 @@ lemma adjointable_ext_pushforward {G : Type*}
 
 lemma pushforwardOp_ext [CompleteSpace F]
     {S T : Adjointable B' (Pushforward B B' E ψ) (Pushforward B B' F ψ)}
-    (h : ∀ (x : E) (b' : B'), S (pushTmul ψ x b') = T (pushTmul ψ x b')) : S = T := by
-  refine Adjointable.ext fun z => ?_
-  have hcl : IsClosed { w : Pushforward B B' E ψ | S w = T w } :=
-    isClosed_eq
-      (AddMonoidHomClass.continuous_of_bound S.toLinearMap.toAddMonoidHom ‖S‖ (Adjointable.opNorm_apply_le S))
-      (AddMonoidHomClass.continuous_of_bound T.toLinearMap.toAddMonoidHom ‖T‖ (Adjointable.opNorm_apply_le T))
-  refine pushforward_induction ψ hcl (fun q => ?_) z
-  obtain ⟨t, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-  induction t using TensorProduct.inductionOn with
-  | tmul x b' => exact h x b'
-  | add t₁ t₂ ih₁ ih₂ =>
-    rw [Submodule.Quotient.mk_add, pushCoe_add, S.map_add, T.map_add, ih₁, ih₂]
+    (h : ∀ (x : E) (b' : B'), S (pushTmul ψ x b') = T (pushTmul ψ x b')) : S = T :=
+  adjointable_ext_pushforward ψ h
 
 lemma norm_pushforwardOp_le [CompleteSpace F] (T : Adjointable B E F) :
     ‖pushforwardOp ψ T‖ ≤ ‖T‖ := by
@@ -1612,8 +1603,6 @@ private lemma pushforwardOp_rankOne_mem_compact (x y : E) :
     _ < ε / 2 + ε / 2 := add_lt_add ht1 ht2
     _ = ε := add_halves ε
 
-/-- Pushforward preserves compact operators: `T ∈ 𝒦_B(E) → T ⊗_ψ 1 ∈ 𝒦_{B'}(E ⊗_ψ B')`
-(for ANY non-unital `⋆`-homomorphism `ψ`, with no non-degeneracy hypothesis). -/
 private lemma pushforwardOp_finiteRank_mem_closure (R : Adjointable B E E)
     (hR : R ∈ finiteRankSubmodule B E) :
     pushforwardOp ψ R ∈ (finiteRankSubmodule B' (Pushforward B B' E ψ)).topologicalClosure := by
@@ -1627,6 +1616,8 @@ private lemma pushforwardOp_finiteRank_mem_closure (R : Adjointable B E E)
   · intro a b _ _ ha hb; rw [pushforwardOp_add]; exact S.add_mem ha hb
   · intro c a _ ha; rw [pushforwardOp_smul]; exact S.smul_mem c ha
 
+/-- Pushforward preserves compact operators: `T ∈ 𝒦_B(E) → T ⊗_ψ 1 ∈ 𝒦_{B'}(E ⊗_ψ B')`
+(for ANY non-unital `⋆`-homomorphism `ψ`, with no non-degeneracy hypothesis). -/
 lemma pushforwardOp_mem_compact {T : Adjointable B E E}
     (hT : T ∈ compactClosedStarIdeal B E) :
     pushforwardOp ψ T ∈ compactClosedStarIdeal B' (Pushforward B B' E ψ) := by
@@ -1656,7 +1647,7 @@ noncomputable def pushforwardCompactHom :
   map_mul' S T := Subtype.ext (pushforwardOp_comp ψ S.1 T.1)
   map_star' T := Subtype.ext (pushforwardOp_adj ψ T.1)
 
-/-- Induced non-unital `⋆`-homomorphism `ℒ_B(E) →⋆ₙₐ[ℂ] ℒ_{B'}(E ⊗_ψ B')`. -/
+/-- Induced unital `⋆`-homomorphism `ℒ_B(E) →⋆ₐ[ℂ] ℒ_{B'}(E ⊗_ψ B')`. -/
 noncomputable def pushforwardAdjointableHom :
     Adjointable B E E →⋆ₐ[ℂ] Adjointable B' (Pushforward B B' E ψ) (Pushforward B B' E ψ) where
   toFun := pushforwardOp ψ
