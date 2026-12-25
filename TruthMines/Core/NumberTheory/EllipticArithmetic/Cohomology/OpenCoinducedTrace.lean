@@ -122,4 +122,22 @@ theorem openCoinducedTrace_unit (a : A) :
     rfl
   simp only [h, Finset.sum_const, Finset.card_univ, Subgroup.index_eq_card, Nat.card_eq_fintype_card]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Finite trace is natural for arbitrary intertwining maps. -/
+theorem openCoinducedTrace_natural {B : Rep.{u} k G} (f : A ⟶ B)
+    (a : openCoinduced S (openSubgroupRestricted S A)) :
+    (openCoinducedTrace S B).hom
+      ((Rep.coindMap S.toSubgroup.subtype ((Rep.resFunctor S.toSubgroup.subtype).map f)).hom a) =
+      f.hom ((openCoinducedTrace S A).hom a) := by
+  classical
+  let := Fintype.ofFinite (G ⧸ S.toSubgroup)
+  change (∑ q : G ⧸ S.toSubgroup,
+    B.ρ (rightCosetSection S q)⁻¹ (f.hom (a.val (rightCosetSection S q)))) =
+      f.hom (∑ q : G ⧸ S.toSubgroup,
+        A.ρ (rightCosetSection S q)⁻¹ (a.val (rightCosetSection S q)))
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro q _
+  exact (Rep.hom_comm_apply f _ _).symm
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
