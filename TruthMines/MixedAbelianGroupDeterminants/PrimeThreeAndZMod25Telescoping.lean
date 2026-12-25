@@ -573,34 +573,12 @@ private theorem prod_evalRingHom_baseUnit9_eq_one {K : Type*} [Field K]
     ring
   rw [hlist, hev]
 
-private noncomputable def cycGroupRingEquivAddMonoidAlgebra (N : ℕ) [NeZero N] :
-    CycGroupRing N ≃+* AddMonoidAlgebra ℤ (ZMod N) :=
-  have hcoeff : ∀ (f : ZMod N → ℤ) (z : ZMod N),
-      (∑ y : ZMod N, AddMonoidAlgebra.single y (f y)).coeff z = f z := fun f z => by
-    simp only [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
-      AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
-      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-  { toFun := fun a => ∑ z : ZMod N, AddMonoidAlgebra.single z (a.fn z)
-    invFun := fun x => ⟨x.coeff⟩
-    left_inv := fun a => by ext z; exact hcoeff a.fn z
-    right_inv := fun x => by ext z; exact hcoeff x.coeff z
-    map_mul' := fun a b => by
-      ext z
-      change (∑ y : ZMod N, AddMonoidAlgebra.single y ((a * b).fn y)).coeff z =
-        ((∑ y : ZMod N, AddMonoidAlgebra.single y (a.fn y)) *
-         (∑ y : ZMod N, AddMonoidAlgebra.single y (b.fn y))).coeff z
-      rw [hcoeff (a * b).fn z, TruthMines.Core.GroupTheory.addMonoidAlgebra_coeff_mul_fintype]
-      simp_rw [hcoeff]
-      rfl
-    map_add' := fun a b => by
-      simp [CycGroupRing.add_fn, AddMonoidAlgebra.single_add, Finset.sum_add_distrib] }
-
 private theorem frobenius_pow_iter_zmod9 (d₀ : CycGroupRing 9) (r : ℕ) :
     ∃ dr : CycGroupRing 9,
       (1 + ((3 : ℤ) : CycGroupRing 9) * d₀) ^ (3 ^ r) =
         1 + (((3 : ℤ) ^ (r + 1) : ℤ) : CycGroupRing 9) * dr ∧
       ∀ z : ZMod 9, (dr.fn z : ZMod 3) = (d₀.fn z : ZMod 3) := by
-  let e := cycGroupRingEquivAddMonoidAlgebra 9
+  let e := CycGroupRing.toAddMonoidAlgebra (p := 9)
   obtain ⟨drA, hpowA, hmodA⟩ :=
     TruthMines.Core.GroupTheory.addMonoidAlgebra_frobenius_pow_iter Nat.prime_three le_rfl r (e d₀)
   refine ⟨e.symm drA, ?_, fun z => ?_⟩

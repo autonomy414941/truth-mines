@@ -21,7 +21,7 @@ Reusable group-ring lemmas built directly on Mathlib's `AddMonoidAlgebra R G`:
   characteristic-`p` Frobenius `p`-th powers `(∑_{x ∈ D} [x])^p = ∑_{x ∈ D} [p • x]`,
 * `addMonoidAlgebra_frobenius_pow_step` and `addMonoidAlgebra_frobenius_pow_iter` — integral
   `p`-adic Frobenius / Witt linearization `(1 + p * d)^{p^r} = 1 + p^{r + 1} * d_r` with
-  `d_r.coeff g ≡ d.coeff g (mod p)` in `AddMonoidAlgebra ℤ G` for any `AddCommGroup G` and odd
+  `d_r.coeff g ≡ d.coeff g (mod p)` in `AddMonoidAlgebra ℤ G` for any `AddCommMonoid G` and odd
   prime `p ≥ 3`.
 -/
 

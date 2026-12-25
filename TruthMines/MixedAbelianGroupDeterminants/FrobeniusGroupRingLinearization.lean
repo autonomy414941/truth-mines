@@ -120,7 +120,7 @@ instance {p : ℕ} [NeZero p] : CommRing (CycGroupRing p) where
     simp only [mul_fn, cycMul_comm]
 
 /-- Ring isomorphism between `CycGroupRing p` and Mathlib's `AddMonoidAlgebra ℤ (ZMod p)`. -/
-private noncomputable def toAddMonoidAlgebra {p : ℕ} [NeZero p] :
+noncomputable def toAddMonoidAlgebra {p : ℕ} [NeZero p] :
     CycGroupRing p ≃+* AddMonoidAlgebra ℤ (ZMod p) :=
   have hcoeff : ∀ (f : ZMod p → ℤ) (z : ZMod p),
       (∑ y : ZMod p, AddMonoidAlgebra.single y (f y)).coeff z = f z := fun f z => by

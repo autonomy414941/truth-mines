@@ -21,7 +21,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Algebra
 
 * **Tensor / polynomial rank & strength**: [SliceRank](Algebra/SliceRank.lean), [PartitionRank](Algebra/PartitionRank.lean), [TensorStrength](Algebra/TensorStrength.lean), [PolynomialStrength](Algebra/PolynomialStrength.lean)
-* **Power sums & symmetric identities**: [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
+* **Power sums & finite differences**: [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
 * **Commutative / formal algebra**: [ArtinianMinorEngine](Algebra/ArtinianMinorEngine.lean) (Fröberg Hilbert series, Koszul pairs), [Polynomial/](Algebra/Polynomial) *(Apache-2.0)* (matroid circuits, Wronskians), [PowerSeries/](Algebra/PowerSeries) *(Apache-2.0)* (matrix ODE IVPs)
 
 ### Analysis
