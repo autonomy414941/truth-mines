@@ -388,7 +388,7 @@ private theorem blockPoly_remainderSlice_eq_zero {d : ℕ} {n m : ℕ}
   rw [hz, zero_mul]
 
 /-- Exact Bony decomposition on Fourier coefficients for any `u, v` with summable product
-`∑' m, u m * v (ξ - m)` (in particular for all `u, v ∈ L²(𝕋^d)` or `H^s(𝕋^d)`). -/
+`∑' m, u m * v (ξ - m)` (in particular for all `u, v ∈ L²(𝕋^d)` or `H^s(𝕋^d)` with `s ≥ 0`). -/
 theorem tsum_mul_eq_bony {d : ℕ} {u v : (Fin d → ℤ) → ℂ} {ξ : Fin d → ℤ}
     (huv : Summable (fun m : Fin d → ℤ => ‖u m‖ * ‖v (ξ - m)‖)) :
     (∑' m : Fin d → ℤ, u m * v (ξ - m)) =

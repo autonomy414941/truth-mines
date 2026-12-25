@@ -1603,8 +1603,9 @@ theorem norm_toContinuousMap_log_interp_two {d : ℕ} {ε : ℝ} (hε : 0 < ε)
   rw [hcont, hnorm_f, hnorm_f₀] at h
   exact h
 
-/-- Logarithmic interpolation for `PeriodicSobolev d s` (`s > d / 2`), recovering the classical
-Brezis–Gallouët / Beale–Kato–Majda `L^∞` bound directly on `toContinuousMapCLM`. -/
+/-- Logarithmic Besov interpolation for `PeriodicSobolev d s` (`s > d / 2`), giving a scalar
+Brezis–Gallouët-type `L^∞` bound directly on `toContinuousMapCLM` (distinct from the
+gradient-versus-vorticity Beale–Kato–Majda inequality in `NavierStokes/VorticityBKM.lean`). -/
 theorem norm_toContinuousMapCLM_log_interp {d : ℕ} {s : ℝ} (hs : (d : ℝ) / 2 < s)
     (u : PeriodicSobolev d s) :
     let ε : ℝ := s - (d : ℝ) / 2

@@ -2050,7 +2050,8 @@ theorem lowPoly_mFourierCoeff_eq_conv {d : ℕ} (j : ℤ) {f : UnitAddTorus (Fin
     (continuousMap_eq_of_mFourierCoeff_eq (f := lowPoly d j (UnitAddTorus.mFourierCoeff f))
       (g := ⟨((⇑(lowKernel d j)) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] f), hconv_cont⟩) hcoeff)
 
-/-- Uniform Littlewood–Paley `L^p` multiplier constant `C_LP(d)`. -/
+/-- Uniform Littlewood–Paley `L^p` multiplier constant `C_LP(d)` (non-constructive via
+`Classical.choose`, with no explicit numerical value; depends only on `d`). -/
 def lpKernelConst (d : ℕ) : ℝ :=
   max
     (exists_torusKernel_Lr_bound (d := d) (σ := fun ξ => (lpCutoff d ξ : ℂ)) (R := 3 / 2)
@@ -2122,7 +2123,8 @@ theorem eLpNorm_lowPoly_mFourierCoeff_le {d : ℕ} (j : ℤ) {p : ℝ≥0∞} (h
     hp hp le_rfl (by simp [add_comm])).trans
     (mul_le_mul_of_nonneg_right (eLpNorm_lowKernel_one_le d j) bot_le)
 
-/-- Universal Bernstein `L^p → L^q` constant `C_B(d)`. -/
+/-- Universal Bernstein `L^p → L^q` constant `C_B(d)` (non-constructive via `Classical.choose`,
+with no explicit numerical value; depends only on `d`). -/
 def bernsteinConst (d : ℕ) : ℝ :=
   (exists_torusKernel_Lr_bound (d := d) (σ := fun ξ => (thickLowCutoff d ξ : ℂ)) (R := 2)
     (by norm_num) (Complex.ofRealCLM.contDiff.comp (contDiff_thickLowCutoff d))
@@ -2315,10 +2317,6 @@ def iterDerivBlock (d : ℕ) (α : Fin d → ℕ) (j : ℤ) (c : (Fin d → ℤ)
     ((∏ i : Fin d, (Complex.I * (torusFreq k i : ℂ)) ^ α i) *
       (dyadicSymbol d j (intVec k) : ℂ) * c k) • UnitAddTorus.mFourier k
 
-/-- Order `|α| = ∑ i : Fin d, α i` of a multi-index `α : Fin d → ℕ`. -/
-def multiIdxOrder {d : ℕ} (α : Fin d → ℕ) : ℕ :=
-  ∑ i : Fin d, α i
-
 /-- Smooth compactly supported upper-derivative multiplier symbol
 `ξ ↦ (∏ i : Fin d, (2π i ξ_i)^(α i)) * χ̃(ξ)` used in the upper `L^p` Bernstein bound. -/
 def derivLowSymbol (d : ℕ) (α : Fin d → ℕ) (ξ : Space d) : ℂ :=
@@ -2353,7 +2351,8 @@ theorem contDiff_derivLowSymbol (d : ℕ) (α : Fin d → ℕ) :
     exact haux Finset.univ
   exact hprod.mul (Complex.ofRealCLM.contDiff.comp (contDiff_thickLowCutoff d))
 
-/-- Upper `L^p` Bernstein derivative constant `C_{d,α}`. -/
+/-- Upper `L^p` Bernstein derivative constant `C_{d,α}` (non-constructive via `Classical.choose`,
+with no explicit numerical value; depends only on `d` and `α`). -/
 def bernsteinDerivConst (d : ℕ) (α : Fin d → ℕ) : ℝ :=
   (exists_torusKernel_Lr_bound (d := d) (σ := derivLowSymbol d α) (R := 2)
     (by norm_num) (contDiff_derivLowSymbol d α)
@@ -2361,12 +2360,12 @@ def bernsteinDerivConst (d : ℕ) (α : Fin d → ℕ) : ℝ :=
 
 /-- **Upper `L^p` Bernstein Derivative Inequality** (all `d : ℕ`, all `1 ≤ p ≤ ∞`, all `α : Fin d → ℕ`,
 all `j ≥ -1`):
-`‖∂^α Δ_j c‖_{L^p} ≤ bernsteinDerivConst d α * 2^(|α|) * 2^(max j 0 * |α|) * ‖Δ_j c‖_{L^p}`. -/
+`‖∂^α Δ_j c‖_{L^p} ≤ bernsteinDerivConst d α * 2^(∑ i, α i) * 2^(max j 0 * ∑ i, α i) * ‖Δ_j c‖_{L^p}`. -/
 theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj : -1 ≤ j)
     (c : (Fin d → ℤ) → ℂ) {p : ℝ≥0∞} (hp : 1 ≤ p) :
     eLpNorm (⇑(iterDerivBlock d α j c)) p volume ≤
-      ENNReal.ofReal (bernsteinDerivConst d α * (2 : ℝ) ^ (multiIdxOrder α) *
-        (2 : ℝ) ^ (max j 0 * (multiIdxOrder α : ℤ))) *
+      ENNReal.ofReal (bernsteinDerivConst d α * (2 : ℝ) ^ (∑ i, α i) *
+        (2 : ℝ) ^ (max j 0 * ((∑ i, α i : ℕ) : ℤ))) *
         eLpNorm (⇑(blockPoly d j c)) p volume := by
   let j0 : ℕ := (j + 1).toNat
   have hj0_eq : (j0 : ℤ) = j + 1 := Int.toNat_of_nonneg (by omega)
@@ -2375,11 +2374,11 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
     fun _ h => by simp [derivLowSymbol, thickLowCutoff_eq_zero_of_norm_ge h]
   let K : C(UnitAddTorus (Fin d), ℂ) := torusKernel 2 (derivLowSymbol d α) j0
   have hconv : (⇑(iterDerivBlock d α j c)) =
-      fun x => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x := by
+      fun x => ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x := by
     have hbg_int : Integrable (⇑(blockPoly d j c)) volume :=
       (blockPoly d j c).continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
     have hcont_rhs : Continuous (fun x =>
-        ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
+        ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) *
           ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x) :=
       continuous_const.mul ((HasCompactSupport.of_compactSpace _).continuous_convolution_left
         (ContinuousLinearMap.mul ℂ ℂ) K.continuous hbg_int.locallyIntegrable)
@@ -2387,22 +2386,22 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
       (continuousMap_eq_of_mFourierCoeff_eq (f := iterDerivBlock d α j c)
         (g := ⟨_, hcont_rhs⟩) fun k => ?_)
     have hrhs_c : UnitAddTorus.mFourierCoeff
-        (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) k =
-        ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
+        (fun y => ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) k =
+        ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) *
           (UnitAddTorus.mFourierCoeff (⇑K) k *
             UnitAddTorus.mFourierCoeff (⇑(blockPoly d j c)) k) := by
-      rw [show (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) =
-            fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y from rfl]
+      rw [show (fun y => ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) =
+            fun y => ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y from rfl]
       rw [UnitAddTorus.mFourierCoeff, show (∫ t, UnitAddTorus.mFourier (-k) t •
-          (((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) t)) =
-          ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
+          (((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) t)) =
+          ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) *
             ∫ t, UnitAddTorus.mFourier (-k) t • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) t by
         rw [← MeasureTheory.integral_const_mul]
         refine MeasureTheory.integral_congr_ae (ae_of_all _ fun t => by simp [smul_eq_mul]; ring)]
       exact congr_arg _ (mFourierCoeff_torusConv K.continuous hbg_int k)
     change UnitAddTorus.mFourierCoeff (⇑(iterDerivBlock d α j c)) k =
       UnitAddTorus.mFourierCoeff
-        (fun y => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) k
+        (fun y => ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) * ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) y) k
     rw [hrhs_c, mFourierCoeff_torusKernel (R := 2) hσ_supp j0 k,
         mFourierCoeff_blockPoly]
     unfold iterDerivBlock
@@ -2425,12 +2424,12 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
               norm_num
       simp only [derivLowSymbol, thickLowCutoff_eq_one_of_norm_le hle, Complex.ofReal_one, mul_one]
       have hprod_eq :
-          ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
+          ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) *
             ∏ i : Fin d, (2 * Real.pi * Complex.I * (((2 : ℝ) ^ (-(j0 : ℤ)) • intVec k) i : ℂ)) ^ α i =
           ∏ i : Fin d, (Complex.I * (torusFreq k i : ℂ)) ^ α i := by
-        have h2 : ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) =
+        have h2 : ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) =
             ∏ i : Fin d, (((2 : ℝ) ^ j0 : ℂ) ^ α i) := by
-          rw [Finset.prod_pow_eq_pow_sum, ← pow_mul]; rfl
+          rw [Finset.prod_pow_eq_pow_sum, ← pow_mul]
         rw [h2, ← Finset.prod_mul_distrib]
         refine Finset.prod_congr rfl fun i _ => ?_
         rw [← mul_pow]; congr 1
@@ -2451,13 +2450,13 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
     (by norm_num) hσ_cd hσ_supp).choose_spec.2 j0 1 le_rfl
   simp only [ENNReal.toReal_one, inv_one, sub_self, mul_zero, Real.rpow_zero, mul_one] at hK1
   have hscale :
-      eLpNorm (fun x => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
+      eLpNorm (fun x => ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) *
           ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x) p volume =
-        ENNReal.ofReal ((2 : ℝ) ^ (j0 * multiIdxOrder α)) *
+        ENNReal.ofReal ((2 : ℝ) ^ (j0 * (∑ i, α i))) *
           eLpNorm (((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c)))) p volume := by
-    rw [show (fun x => ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) *
+    rw [show (fun x => ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) *
           ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) x) =
-          ((2 : ℝ) ^ (j0 * multiIdxOrder α) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) from rfl,
+          ((2 : ℝ) ^ (j0 * (∑ i, α i)) : ℂ) • ((⇑K) ⋆[ContinuousLinearMap.mul ℂ ℂ, volume] (⇑(blockPoly d j c))) from rfl,
         eLpNorm_const_smul, ← ofReal_norm, norm_pow, Complex.norm_real, Real.norm_ofNat]
   rw [hscale]
   have hY := (eLpNorm_torusConv_le K.continuous (blockPoly d j c).continuous.aestronglyMeasurable
@@ -2465,22 +2464,24 @@ theorem eLpNorm_iterDerivBlock_le {d : ℕ} (α : Fin d → ℕ) {j : ℤ} (hj :
   refine (mul_le_mul_of_nonneg_left hY bot_le).trans ?_
   rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
   refine mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal ?_) bot_le
-  have hpow_le : (2 : ℝ) ^ (j0 * multiIdxOrder α) ≤
-      (2 : ℝ) ^ multiIdxOrder α * (2 : ℝ) ^ (max j 0 * (multiIdxOrder α : ℤ)) := by
-    rw [← zpow_natCast, ← zpow_natCast (2 : ℝ) (multiIdxOrder α), ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]
+  have hpow_le : (2 : ℝ) ^ (j0 * (∑ i, α i)) ≤
+      (2 : ℝ) ^ (∑ i, α i) * (2 : ℝ) ^ (max j 0 * ((∑ i, α i : ℕ) : ℤ)) := by
+    rw [← zpow_natCast, ← zpow_natCast (2 : ℝ) (∑ i, α i), ← zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0)]
     refine zpow_le_zpow_right₀ (by norm_num) ?_
     have : (j0 : ℤ) ≤ max j 0 + 1 := by omega
+    have hsum_nn : (0 : ℤ) ≤ ∑ i : Fin d, (α i : ℤ) :=
+      Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
     push_cast; nlinarith
   have hC_nn : 0 ≤ bernsteinDerivConst d α :=
     (exists_torusKernel_Lr_bound (d := d) (σ := derivLowSymbol d α) (R := 2)
       (by norm_num) hσ_cd hσ_supp).choose_spec.1
-  calc (2 : ℝ) ^ (j0 * multiIdxOrder α) * bernsteinDerivConst d α
-      = bernsteinDerivConst d α * (2 : ℝ) ^ (j0 * multiIdxOrder α) := mul_comm _ _
+  calc (2 : ℝ) ^ (j0 * (∑ i, α i)) * bernsteinDerivConst d α
+      = bernsteinDerivConst d α * (2 : ℝ) ^ (j0 * (∑ i, α i)) := mul_comm _ _
     _ ≤ bernsteinDerivConst d α *
-          ((2 : ℝ) ^ multiIdxOrder α * (2 : ℝ) ^ (max j 0 * (multiIdxOrder α : ℤ))) :=
+          ((2 : ℝ) ^ (∑ i, α i) * (2 : ℝ) ^ (max j 0 * ((∑ i, α i : ℕ) : ℤ))) :=
         mul_le_mul_of_nonneg_left hpow_le hC_nn
-    _ = bernsteinDerivConst d α * (2 : ℝ) ^ multiIdxOrder α *
-          (2 : ℝ) ^ (max j 0 * (multiIdxOrder α : ℤ)) := by ring
+    _ = bernsteinDerivConst d α * (2 : ℝ) ^ (∑ i, α i) *
+          (2 : ℝ) ^ (max j 0 * ((∑ i, α i : ℕ) : ℤ)) := by ring
 
 theorem contDiff_invDerivSymbol (d m : ℕ) (i : Fin d) :
     ContDiff ℝ (⊤ : ℕ∞) (invDerivSymbol d m i) := by
@@ -2524,7 +2525,8 @@ theorem contDiff_invDerivSymbol (d m : ℕ) (i : Fin d) :
       rw [hη]; dsimp only
       rw [div_eq_mul_inv, Complex.ofReal_inv])
 
-/-- Lower `L^p` Bernstein derivative constant `C'_{d,m}`. -/
+/-- Lower `L^p` Bernstein derivative constant `C'_{d,m}` (non-constructive via `Classical.choose`,
+with no explicit numerical value; depends only on `d` and `m`). -/
 def bernsteinLowerDerivConst (d m : ℕ) : ℝ :=
   ∑ i : Fin d,
     (exists_torusKernel_Lr_bound (d := d) (σ := invDerivSymbol d m i) (R := 4)
