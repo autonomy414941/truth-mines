@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.TwistChangeBaseIsomorphism
+public import TruthMines.Core.Geometry.EtaleMotives.UniversalQuotientBaseChange
 public import TruthMines.Core.Geometry.EtaleMotives.VectorSheafChowChern
 public import TruthMines.Core.Geometry.EtaleMotives.ChowChernNaturality
 
@@ -56,7 +56,7 @@ theorem chowChernFamily_proper [IsProper f] (i : ℕ) (a : fieldChowFamily s) :
         change Graded.push f t s e (chowChernFamily ((Scheme.Modules.pullback f).obj E) s (n+1) (HasLocalFrames.pullback f h) (z.val+1) a) =
           chowChernFamily E t (n+1) h (z.val+1) _
         simp only [chowChernFamily_succ]
-        exact ChowChern.positive_proper π ρ s t H G f l sq e (ChangeBase.twistIso f E (n+1) h 1) z a
+        exact ChowChern.positive_proper π ρ s t H G f l sq e (ChangeBase.positiveTwistIso f E (n+1) h) z a
     · rw [chowChernFamily_above_rank ((Scheme.Modules.pullback f).obj E) s d (HasLocalFrames.pullback f h) (by omega),chowChernFamily_above_rank E t d h (by omega)]
       simp
 
@@ -97,7 +97,7 @@ theorem chowChernFamily_flat [LocallyOfFiniteType f] [QuasiCompact f] [Flat f]
           chowChernFamily ((Scheme.Modules.pullback f).obj E) s (n+1) (HasLocalFrames.pullback f h) (z.val+1) _
         simp only [chowChernFamily_succ]
         exact ChowChern.positive_flat π ρ t s H G f l sq e hv (ChowPush.pureDimension_of_cartesian sq.flip hv)
-          (ChangeBase.twistIso f E (n+1) h 1) z a
+          (ChangeBase.positiveTwistIso f E (n+1) h) z a
     · rw [chowChernFamily_above_rank E t d h (by omega),chowChernFamily_above_rank ((Scheme.Modules.pullback f).obj E) s d (HasLocalFrames.pullback f h) (by omega)]
       simp
 
