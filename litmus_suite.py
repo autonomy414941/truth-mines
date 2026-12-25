@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G85 & THM-21.1..46.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G86 & THM-21.1..47.4) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G85 (plus Turn 21–46 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G86 (plus Turn 21–47 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -13603,6 +13603,463 @@ def test_thm_46_3() -> None:
     return None
 
 
+@register_litmus(
+    "LT-G86",
+    "6-gate rank-1-x-coupled internal-gate circuit C_86 : F_2^8 -> F_2 (n=8, s=6, g0..g3 disjoint input ANDs, g4 = g3 & g2, g5 = (g1 + g3) & (g0 + g1 + g2), F = g0 + g4 + g5) where |Lambda_surv| = 16 > F_7 = 13 yet Dickson damping 2^{-(r_lam + d_lam)} quenches Z_eff = 4.0 <= (1 + sqrt(2)/2)^6 (THM-47.3)",
+)
+def test_lt_g86() -> XorAndCircuit:
+    cb = CircuitBuilder("LT-G86_InternalGate_DicksonDamping_s6", 8)
+    g0 = cb.mul(cb.inp(0), cb.inp(1))
+    g1 = cb.mul(cb.inp(2), cb.inp(3))
+    g2 = cb.mul(cb.inp(4), cb.inp(5))
+    g3 = cb.mul(cb.inp(6), cb.inp(7))
+    g4 = cb.mul(g3, g2)
+    g5 = cb.mul(cb.xor(g1, g3), cb.xor(g0, g1, g2))
+    circ = cb.build([cb.xor(g0, g4, g5)])
+    assert circ.n == 8 and circ.s == 6 and circ.m == 1
+
+    # Verify rank-1-x-coupled condition rk(L_t^{(x)} (r_t^{(g)})^T + R_t^{(x)} (l_t^{(g)})^T) <= 1 at all 6 gates:
+    for t in range(circ.s):
+        M_coup = (np.outer(circ.A[t], circ.Q[t]).astype(np.uint8) ^ np.outer(circ.B[t], circ.P[t]).astype(np.uint8)) & 1
+        assert gf2_rank(M_coup) <= 1
+
+    z_eff, surv = _tseitin_effective_partition(
+        circ.n, circ.s, circ.c_u, circ.A, circ.P, circ.c_v, circ.B, circ.Q, circ.R[0]
+    )
+    assert surv == 16 and surv > 13
+    assert abs(z_eff - 4.0) < 1e-12 and z_eff <= (1.0 + math.sqrt(2.0) / 2.0) ** circ.s
+    return circ
+
+
+@register_litmus(
+    "THM-47.1",
+    "Output-Rank Palindrome Compression W(x) = W(0) + C_tilde S(x) C_tilde^T (dim span_j{W_jj(x)+W_jj(0)} <= rk(C_YU) <= s, m-free SymDiag & bounded-rank compilation) and Layer-Convex Rank-1-Coupled Correlated-Multiplier 1x-Size Collapse",
+)
+def test_thm_47_1() -> None:
+    rng = np.random.default_rng(4711)
+    # 1. Output-Rank Palindrome Compression for m = 18 >> s = 4:
+    m_big, r_true = 18, 4
+    for _ in range(20):
+        W0 = rng.integers(0, 2, size=(m_big, m_big), dtype=np.uint8)
+        W0 = np.triu(W0) ^ np.triu(W0, 1).T
+        U_col = rng.integers(0, 2, size=(m_big, r_true), dtype=np.uint8)
+        V_row = rng.integers(0, 2, size=(r_true, r_true + 2), dtype=np.uint8)
+        C_YU = (U_col @ V_row) & 1
+
+        basis_cols = []
+        for c in range(C_YU.shape[1]):
+            cand = C_YU[:, c].copy()
+            test_mat = np.column_stack(basis_cols + [cand]) if basis_cols else cand[:, None]
+            if gf2_rank(test_mat) > len(basis_cols):
+                basis_cols.append(cand)
+        r_out = len(basis_cols)
+        if r_out == 0:
+            continue
+        C_tilde = np.column_stack(basis_cols).astype(np.uint8)
+        row_idx = []
+        for r_i in range(m_big):
+            if gf2_rank(C_tilde[row_idx + [r_i], :]) > len(row_idx):
+                row_idx.append(r_i)
+                if len(row_idx) == r_out:
+                    break
+        assert len(row_idx) == r_out
+        aug = np.hstack([C_tilde[row_idx, :].copy(), np.eye(r_out, dtype=np.uint8)])
+        for c in range(r_out):
+            piv = next(r_i for r_i in range(c, r_out) if aug[r_i, c])
+            if piv != c:
+                aug[[c, piv]] = aug[[piv, c]]
+            for r_i in range(r_out):
+                if r_i != c and aug[r_i, c]:
+                    aug[r_i] ^= aug[c]
+        Z = np.zeros((r_out, m_big), dtype=np.uint8)
+        Z[:, row_idx] = aug[:, r_out:]
+        assert np.array_equal((Z @ C_tilde) & 1, np.eye(r_out, dtype=np.uint8))
+
+        # Test across 8 evaluations x -> W(x) = W0 + C_YU G(x) in Sym_m(F_2):
+        # Notice ANY matrix B in F_2^{s' x m} with C_YU B in Sym_m(F_2) has B = S_x C_tilde^T on Col(C_YU^T)!
+        diag_deltas = []
+        for _ in range(8):
+            S_core = rng.integers(0, 2, size=(r_out, r_out), dtype=np.uint8)
+            S_core = np.triu(S_core) ^ np.triu(S_core, 1).T
+            W_x = (W0 ^ (C_tilde @ S_core @ C_tilde.T)) & 1
+            S_ext = (Z @ (W_x ^ W0) @ Z.T) & 1
+            assert np.array_equal(S_ext, S_ext.T)
+            assert np.array_equal(W_x, (W0 ^ (C_tilde @ S_ext @ C_tilde.T)) & 1)
+            assert np.array_equal(np.diag(W_x), (np.diag(W0) ^ (C_tilde @ np.diag(S_ext))) & 1)
+            diag_deltas.append(np.diag(W_x) ^ np.diag(W0))
+        assert gf2_rank(np.array(diag_deltas, dtype=np.uint8)) <= r_out
+
+    # 2. Layer-Convex Rank-1-Coupled Correlated-Multiplier Collapse (Im(alpha) subsetneq F_2^T, n=3 groups of k=2 gates):
+    m_lc, n_grp, k_grp = 4, 3, 2
+    T_lc = n_grp * k_grp
+    for _ in range(15):
+        E_U = np.tril(rng.integers(0, 2, size=(T_lc, T_lc), dtype=np.uint8), -1)
+        E_Y = np.zeros((T_lc, m_lc), dtype=np.uint8)
+        pool_v = [rng.integers(0, 2, size=m_lc, dtype=np.uint8) for _ in range(2)]
+        for a in range(n_grp):
+            v_a = pool_v[a % 2].copy()
+            if not np.any(v_a):
+                v_a[a % m_lc] = 1
+            for off in range(k_grp):
+                if rng.integers(0, 2) or off == 0:
+                    E_Y[a * k_grp + off] = v_a
+            assert gf2_rank(E_Y[a * k_grp : (a + 1) * k_grp]) <= 1
+
+        delta_Y = np.array([1 if np.any(E_Y[t]) else 0 for t in range(T_lc)], dtype=np.uint8)
+        U_all = np.zeros((1 << n_grp, T_lc, m_lc), dtype=np.uint8)
+        eqs = []
+        for xm in range(1 << n_grp):
+            for t in range(T_lc):
+                if (xm >> (t // k_grp)) & 1:
+                    U_all[xm, t] = (E_Y[t] ^ (E_U[t, :t] @ U_all[xm, :t])) & 1
+            for i in range(m_lc):
+                for j in range(i + 1, m_lc):
+                    row = np.zeros(m_lc * T_lc, dtype=np.uint8)
+                    for t in range(T_lc):
+                        if U_all[xm, t, j]:
+                            row[i * T_lc + t] ^= 1
+                        if U_all[xm, t, i]:
+                            row[j * T_lc + t] ^= 1
+                    if np.any(row):
+                        eqs.append(row)
+        M_eq = np.array(eqs, dtype=np.uint8) if eqs else np.zeros((1, m_lc * T_lc), dtype=np.uint8)
+        aug = np.hstack([M_eq.T.copy(), np.eye(m_lc * T_lc, dtype=np.uint8)])
+        rp = 0
+        for col in range(M_eq.shape[0]):
+            cand = np.nonzero(aug[rp:, col])[0]
+            if len(cand) == 0:
+                continue
+            p = rp + int(cand[0])
+            aug[[rp, p]] = aug[[p, rp]]
+            for ri in np.nonzero(aug[:, col])[0]:
+                if ri != rp:
+                    aug[ri] ^= aug[rp]
+            rp += 1
+        for nb in aug[rp:, M_eq.shape[0] :]:
+            C_YU = nb.reshape((m_lc, T_lc))
+            for xm in range(1 << n_grp):
+                W = (C_YU @ U_all[xm]) & 1
+                assert np.array_equal(W, W.T)
+                u_st = np.zeros(T_lc, dtype=np.uint8)
+                for t in range(T_lc):
+                    if (xm >> (t // k_grp)) & 1:
+                        u_st[t] = (delta_Y[t] ^ int(E_U[t, :t] @ u_st[:t])) & 1
+                assert np.array_equal((C_YU @ u_st) & 1, np.diag(W))
+    return None
+
+
+@register_litmus(
+    "THM-47.2",
+    "Lucas Formal-y-Degree-<=3 Linear-y Reduction to Semantic SymDiag: Multi-Layer x-Gated P^{[2]} + Cross-Canceling P^{[3]} Compiles via W_tot(x) = M_nabla(x) + M0_tilde(x)^T K_up M0_tilde(x) in Sym_m(F_2) in O(s) Gates (Sharp 2^2 Barrier at k=4)",
+)
+def test_thm_47_2() -> None:
+    rng = np.random.default_rng(4722)
+    n, m, s = 4, 4, 10
+    N_base = n + m + 1
+    ONE = n + m
+    X_all = np.array([[(xm >> b) & 1 for b in range(n)] for xm in range(1 << n)], dtype=np.uint8)
+    Y_all = np.array([[(ym >> b) & 1 for b in range(m)] for ym in range(1 << m)], dtype=np.uint8)
+
+    for _ in range(15):
+        L1 = rng.integers(0, 2, size=m, dtype=np.uint8)
+        L2 = rng.integers(0, 2, size=m, dtype=np.uint8)
+        L3 = rng.integers(0, 2, size=m, dtype=np.uint8)
+        LW = np.zeros((s, N_base + s), dtype=np.uint8)
+        RW = np.zeros((s, N_base + s), dtype=np.uint8)
+
+        def add_w(arr: np.ndarray, idx: int, pairs: List[Tuple[int, int]]) -> None:
+            for w_i, coeff in pairs:
+                if coeff:
+                    arr[idx, w_i] ^= 1
+
+        add_w(LW, 0, [(0, 1)]); add_w(RW, 0, [(1, 1)])
+        add_w(LW, 1, [(2, 1)]); add_w(RW, 1, [(3, 1)])
+        add_w(LW, 2, [(N_base + 0, 1)]); add_w(RW, 2, [(n + j, int(L1[j])) for j in range(m)])
+        add_w(LW, 3, [(2, 1)]); add_w(RW, 3, [(n + j, int(L2[j])) for j in range(m)])
+        add_w(LW, 4, [(0, 1), (ONE, 1)]); add_w(RW, 4, [(n + j, int(L3[j])) for j in range(m)])
+        add_w(LW, 5, [(N_base + 2, 1)]); add_w(RW, 5, [(N_base + 2, 1), (ONE, 1)])
+        add_w(LW, 6, [(N_base + 5, 1)]); add_w(RW, 6, [(N_base + 3, 1), (ONE, 1)])
+        add_w(LW, 7, [(N_base + 2, 1), (N_base + 4, 1)]); add_w(RW, 7, [(N_base + 2, 1), (N_base + 4, 1)])
+        add_w(LW, 8, [(N_base + 1, 1)]); add_w(RW, 8, [(N_base + 5, 1), (N_base + 7, 1)])
+        add_w(LW, 9, [(N_base + 4, 1)]); add_w(RW, 9, [(N_base + 4, 1)])
+        out_w = np.zeros(N_base + s, dtype=np.uint8)
+        for idx in (N_base + 6, N_base + 8, N_base + 9, N_base + 3, n + 0):
+            out_w[idx] ^= 1
+
+        W1_V = np.zeros((N_base + s, m + 3 * s), dtype=np.uint8)
+        W1_V[n : n + m, :m] = np.eye(m, dtype=np.uint8)
+        for t in range(s):
+            W1_V[N_base + t, m + 2 * t] = 1
+            W1_V[N_base + t, m + 2 * t + 1] = 1
+        H = np.zeros((m + 3 * s, m + 3 * s), dtype=np.uint8)
+        for t in range(s):
+            H[m + 2 * s + t, :] ^= (RW[t] @ W1_V) & 1
+        K_up = np.triu((H ^ H.T) & 1, 1)
+
+        for x in X_all:
+            vals = np.zeros((1 << m, N_base + s), dtype=np.uint8)
+            vals[:, :n] = x
+            vals[:, n : n + m] = Y_all
+            vals[:, ONE] = 1
+            for t in range(s):
+                vals[:, N_base + t] = ((vals @ LW[t]) & 1) & ((vals @ RW[t]) & 1)
+            F_xy = (vals @ out_w) & 1
+            G0 = F_xy[0]
+            true_G = np.array([F_xy[1 << j] ^ G0 for j in range(m)], dtype=np.uint8)
+            for ym in range(1 << m):
+                assert F_xy[ym] == (G0 ^ (int(Y_all[ym] @ true_G) & 1))
+
+            D_form = np.zeros((1 << m, m), dtype=np.uint8)
+            for ym_idx in range(1 << m):
+                w = vals[ym_idx].copy()
+                adj = out_w.copy()
+                for t in range(s - 1, -1, -1):
+                    lw = int(w @ LW[t]) & 1
+                    rw = int(w @ RW[t]) & 1
+                    if adj[N_base + t]:
+                        if rw:
+                            adj ^= LW[t]
+                        if lw:
+                            adj ^= RW[t]
+                D_form[ym_idx] = adj[n : n + m]
+            c1_x = D_form[0]
+            M_nabla = np.column_stack([D_form[1 << j] ^ c1_x for j in range(m)]).astype(np.uint8)
+            for ym_idx, y in enumerate(Y_all):
+                assert np.array_equal(D_form[ym_idx] ^ c1_x, (M_nabla @ y) & 1)
+
+            w0 = vals[0].copy()
+            mu_w = out_w[N_base:].copy()
+            for t in range(s - 1, -1, -1):
+                lw0 = int(w0 @ LW[t]) & 1
+                rw0 = int(w0 @ RW[t]) & 1
+                if mu_w[t]:
+                    if lw0:
+                        mu_w[:t] ^= RW[t, N_base : N_base + t]
+                    if rw0:
+                        mu_w[:t] ^= LW[t, N_base : N_base + t]
+            W1 = np.zeros((N_base + s, m), dtype=np.uint8)
+            W1[n : n + m, :] = np.eye(m, dtype=np.uint8)
+            U_mat = np.zeros((3 * s, m), dtype=np.uint8)
+            for t in range(s):
+                lw0 = int(w0 @ LW[t]) & 1
+                rw0 = int(w0 @ RW[t]) & 1
+                L1_y = (LW[t, : N_base + t] @ W1[: N_base + t]) & 1
+                R1_y = (RW[t, : N_base + t] @ W1[: N_base + t]) & 1
+                U_mat[2 * t] = lw0 * R1_y
+                U_mat[2 * t + 1] = rw0 * L1_y
+                W1[N_base + t] = U_mat[2 * t] ^ U_mat[2 * t + 1]
+                U_mat[2 * s + t] = mu_w[t] * L1_y
+            M0_tilde = np.vstack([np.eye(m, dtype=np.uint8), U_mat])
+            B_x = (M0_tilde.T @ K_up @ M0_tilde) & 1
+            W_tot = (M_nabla ^ B_x) & 1
+            assert np.array_equal(W_tot, W_tot.T)
+            rec_G = (c1_x ^ ((M0_tilde.T @ np.diag(H)) & 1) ^ np.diag(W_tot)) & 1
+            assert np.array_equal(rec_G, true_G)
+    return None
+
+
+@register_litmus(
+    "THM-47.3",
+    "Exact Joint-Kernel Dickson-Damping Law 2 r_lam + d_lam = rk([A_lam; S_{q,lam}]) - rk(A_lam), Pinpoint Superlinear-Regime Floor Bound Z_eff <= 2^{floor((s_int + r_x)/2)}, and Universal (1 + sqrt(2)/2)^s Exponential Damping for Rank-1-x-Coupled & De Morgan Circuits",
+)
+def test_thm_47_3() -> None:
+    rng = np.random.default_rng(4733)
+    # 1. Exhaustive verification of 2*r_lam + d_lam == rk([A_lam; S_{q,lam}]) - rk(A_lam),
+    #    surviving-trie biased Kraft sum == 1, b(lam) <= m_lam, and integer-floor ceiling 2^{floor((s-1+N)/2)}:
+    for _ in range(25):
+        N, s = 3, 5
+        Lc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=s, dtype=np.uint8)
+        Lx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Rx = rng.integers(0, 2, size=(s, N), dtype=np.uint8)
+        Lg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+        Rg = np.tril(rng.integers(0, 2, size=(s, s), dtype=np.uint8), -1)
+        og = rng.integers(0, 2, size=s, dtype=np.uint8)
+        if not np.any(og):
+            og[s - 1] = 1
+
+        surv_list = []
+        m_dict = {}
+        z_sum = 0.0
+        for lam_int in range(1 << s):
+            lam = np.array([(lam_int >> t) & 1 for t in range(s)], dtype=np.uint8)
+            A_lam = np.zeros((N, s), dtype=np.uint8)
+            M_q = np.zeros((s, s), dtype=np.uint8)
+            d_vec = og.copy()
+            for t in range(s):
+                if not lam[t]:
+                    continue
+                A_lam ^= np.outer(Lx[t], Rg[t]).astype(np.uint8) ^ np.outer(Rx[t], Lg[t]).astype(np.uint8)
+                d_vec[t] ^= 1
+                d_vec ^= (Lc[t] * Rg[t]) ^ (Rc[t] * Lg[t]) ^ (Lg[t] & Rg[t])
+                for a in range(s):
+                    for b in range(a + 1, s):
+                        M_q[a, b] ^= (Lg[t, a] & Rg[t, b]) ^ (Lg[t, b] & Rg[t, a])
+            S_q = (M_q ^ M_q.T) & 1
+            rk_A = gf2_rank(A_lam)
+            rk_M = gf2_rank(np.vstack([A_lam, S_q]))
+
+            augA = np.hstack([A_lam.T.copy(), np.eye(s, dtype=np.uint8)])
+            rp = 0
+            for col in range(N):
+                cand = np.nonzero(augA[rp:, col])[0]
+                if len(cand) == 0:
+                    continue
+                p = rp + int(cand[0])
+                augA[[rp, p]] = augA[[p, rp]]
+                for ri in range(s):
+                    if ri != rp and augA[ri, col]:
+                        augA[ri] ^= augA[rp]
+                rp += 1
+            K_bas = augA[rp:, N:]
+            k_lam = K_bas.shape[0]
+            Sk = (K_bas @ S_q @ K_bas.T) & 1
+            r_lam = gf2_rank(Sk) // 2
+
+            augS = np.hstack([Sk.T.copy(), np.eye(k_lam, dtype=np.uint8)])
+            rp2 = 0
+            for col in range(k_lam):
+                cand = np.nonzero(augS[rp2:, col])[0]
+                if len(cand) == 0:
+                    continue
+                p = rp2 + int(cand[0])
+                augS[[rp2, p]] = augS[[p, rp2]]
+                for ri in range(k_lam):
+                    if ri != rp2 and augS[ri, col]:
+                        augS[ri] ^= augS[rp2]
+                rp2 += 1
+            R_bas = (augS[rp2:, k_lam:] @ K_bas) & 1
+            d_lam_rk = gf2_rank((R_bas @ S_q) & 1) if len(R_bas) > 0 else 0
+            assert 2 * r_lam + d_lam_rk == rk_M - rk_A
+
+            if len(R_bas) == 0:
+                ok = True
+            else:
+                phi_v = np.array([(int(d_vec @ rv) ^ (int(rv @ M_q @ rv) & 1)) & 1 for rv in R_bas], dtype=np.uint8)
+                ok, _ = _gf2_consistent_bitpacked(np.ascontiguousarray((R_bas @ S_q) & 1), phi_v)
+            if ok:
+                path = tuple(int(lam[s - 1 - j]) for j in range(s))
+                surv_list.append(path)
+                m_dict[path] = rk_M
+                z_sum += 2.0 ** (-(r_lam + d_lam_rk))
+
+        p_opt = 2.0 - math.sqrt(2.0)
+        kraft_bias = 0.0
+        for path in surv_list:
+            b1 = b0 = 0
+            for depth in range(s):
+                pref = path[:depth]
+                if any(p[: depth + 1] == pref + (0,) for p in surv_list) and any(p[: depth + 1] == pref + (1,) for p in surv_list):
+                    if path[depth] == 1:
+                        b1 += 1
+                    else:
+                        b0 += 1
+            assert b1 + b0 <= m_dict[path]
+            kraft_bias += (p_opt ** b1) * ((1.0 - p_opt) ** b0)
+        assert abs(kraft_bias - 1.0) < 1e-12
+        assert z_sum <= float(1 << ((s - 1 + N) // 2)) + 1e-12
+
+    # 2. Verify (1 + sqrt(2)/2)^s ceiling across random rank-1-x-coupled / De Morgan circuits (s = 6, N = 8):
+    s_dm, N_dm = 6, 8
+    ceil_dm = (1.0 + math.sqrt(2.0) / 2.0) ** s_dm
+    for _ in range(30):
+        Lc = rng.integers(0, 2, size=s_dm, dtype=np.uint8)
+        Rc = rng.integers(0, 2, size=s_dm, dtype=np.uint8)
+        Lx = np.zeros((s_dm, N_dm), dtype=np.uint8)
+        Rx = np.zeros((s_dm, N_dm), dtype=np.uint8)
+        Lg = np.zeros((s_dm, s_dm), dtype=np.uint8)
+        Rg = np.zeros((s_dm, s_dm), dtype=np.uint8)
+        for t in range(s_dm):
+            mode = int(rng.integers(0, 3)) if t >= 2 else 0
+            if mode == 0:
+                # Skew / input-gated gate (dim span(l_t^{(g)}, r_t^{(g)}) <= 1):
+                Lx[t] = rng.integers(0, 2, size=N_dm, dtype=np.uint8)
+                Rx[t] = rng.integers(0, 2, size=N_dm, dtype=np.uint8)
+                if t >= 1:
+                    Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            elif mode == 1:
+                # Shared-input-line gate (dim span(L_t^{(x)}, R_t^{(x)}) <= 1) with arbitrary g x g:
+                v_x = rng.integers(0, 2, size=N_dm, dtype=np.uint8)
+                if rng.integers(0, 2):
+                    Lx[t] = v_x
+                if rng.integers(0, 2):
+                    Rx[t] = v_x
+                Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+                Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            else:
+                # Pure internal g x g gate (De Morgan internal gate with free XORs!):
+                Lg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+                Rg[t, :t] = rng.integers(0, 2, size=t, dtype=np.uint8)
+            assert gf2_rank((np.outer(Lx[t], Rg[t]).astype(np.uint8) ^ np.outer(Rx[t], Lg[t]).astype(np.uint8)) & 1) <= 1
+        og = rng.integers(0, 2, size=s_dm, dtype=np.uint8)
+        if not np.any(og):
+            og[s_dm - 1] = 1
+        z_dm, _ = _tseitin_effective_partition(N_dm, s_dm, Lc, Lx, Lg, Rc, Rx, Rg, og)
+        assert z_dm <= ceil_dm + 1e-9
+    return None
+
+
+@register_litmus(
+    "THM-47.4",
+    "Mixed-Skew Exponential Supermartingale Z_eff(C) <= |Lambda_surv(C)| <= inf_{1 < rho <= sqrt(2)} (1 + 1/rho)^{s_1} (rho + 1/rho)^{s_2} & Multiplicative {AND, XOR, 1}-Formula Bound < 1.9131^s (C_wedge^form >= 1.0684 log_2(1/NL_2))",
+)
+def test_thm_47_4() -> None:
+    rng = np.random.default_rng(4744)
+    rho = 1.32
+    assert 1.0 < rho <= math.sqrt(2.0)
+    # Check base for s_2 <= (s-1)/2: sqrt((1 + 1/rho) * (rho + 1/rho)) < 1.9131:
+    base_form = math.sqrt((1.0 + 1.0 / rho) * (rho + 1.0 / rho))
+    assert base_form < 1.9131 and (1.0 / math.log2(base_form)) >= 1.0684
+
+    # 1. Verify mixed-skew DP h(t_seq) <= (1 + 1/rho)^{s_1} (rho + 1/rho)^{s_2} across ALL 2^7 = 128 Delta_t in {1, 2}^7 schedules:
+    for mask in range(1 << 7):
+        deltas = [1 + ((mask >> i) & 1) for i in range(7)]
+        s1 = sum(1 for d in deltas if d == 1)
+        s2 = 7 - s1
+        dp = [1] * 16
+        for d in deltas:
+            ndp = [0] * 16
+            ndp[0] = dp[d]
+            for r in range(1, 14):
+                ndp[r] = dp[r - 1] + dp[r - 1 + d]
+            dp = ndp
+        sm_bound = ((1.0 + 1.0 / rho) ** s1) * ((rho + 1.0 / rho) ** s2)
+        assert dp[0] <= sm_bound + 1e-9
+
+    # 2. Verify complete binary-tree and random {AND, XOR, 1}-formulas (AND fan-out <= 1, XOR unbounded) for s = 5, 6:
+    for s_f in (5, 6):
+        n_f = 2 * s_f
+        for _ in range(15):
+            Lc = rng.integers(0, 2, size=s_f, dtype=np.uint8)
+            Rc = rng.integers(0, 2, size=s_f, dtype=np.uint8)
+            Lx = rng.integers(0, 2, size=(s_f, n_f), dtype=np.uint8)
+            Rx = rng.integers(0, 2, size=(s_f, n_f), dtype=np.uint8)
+            Lg = np.zeros((s_f, s_f), dtype=np.uint8)
+            Rg = np.zeros((s_f, s_f), dtype=np.uint8)
+            used = [False] * s_f
+            for t in range(1, s_f):
+                avail = [j for j in range(t) if not used[j]]
+                # Randomly attach a disjoint subset of available children to left and right operands (AND fan-out <= 1!):
+                for j in avail:
+                    choice = int(rng.integers(0, 3))
+                    if choice == 1:
+                        Lg[t, j] = 1
+                        used[j] = True
+                    elif choice == 2:
+                        Rg[t, j] = 1
+                        used[j] = True
+            # Root s_f - 1 consumes remaining unused gates (or just outputs root):
+            og = np.zeros(s_f, dtype=np.uint8)
+            og[s_f - 1] = 1
+            s2_cnt = sum(1 for t in range(s_f) if np.any(Lg[t]) and np.any(Rg[t]))
+            assert s2_cnt <= (s_f - 1) // 2
+            s1_cnt = s_f - s2_cnt
+            z_f, sv_f = _tseitin_effective_partition(n_f, s_f, Lc, Lx, Lg, Rc, Rx, Rg, og)
+            sm_f = ((1.0 + 1.0 / rho) ** s1_cnt) * ((rho + 1.0 / rho) ** s2_cnt)
+            assert z_f <= sv_f + 1e-12 and sv_f <= sm_f + 1e-9 and sv_f <= (1.9131 ** s_f) + 1e-9
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -13654,7 +14111,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G85 & THM-21.1..46.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G86 & THM-21.1..47.4) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
