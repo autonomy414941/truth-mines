@@ -11,7 +11,7 @@ public import Mathlib.GroupTheory.Perm.Cycle.Basic
 This module defines orientable rotation systems (`CyclicNeighbors`), their face
 boundary orbits (`faceStep`, `Face`), Euler characteristic (`eulerCharacteristic`),
 the polyhedral embedding condition (`IsPolyhedral`), cycle length existence
-(`HasCycleLength`, `HasShortDyadicCycle`), and the three target claims for
+(`HasCycleLength`, `HasShortDyadicCycle`), and the two target claims for
 Erdős Problem #64 on triangle-free polyhedral orientable maps of nonnegative
 Euler characteristic (in particular toroidal maps).
 -/
@@ -94,13 +94,5 @@ def Claim.toroidal_target : Prop :=
     0 < n → G.Connected → (∀ v, 3 ≤ G.degree v) → ¬ HasCycleLength G 3 →
     (∃ R : CyclicNeighbors G, R.eulerCharacteristic = 0 ∧ R.IsPolyhedral) →
     HasShortDyadicCycle G
-
-/-- Non-vacuity witness: there exists a nonempty connected finite triangle-free
-simple graph on `Fin n` of minimum degree at least 3 with a polyhedral orientable
-toroidal rotation system (`eulerCharacteristic = 0`). -/
-def Claim.toroidal_polyhedral_nonvacuous : Prop :=
-  ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj),
-    0 < n ∧ G.Connected ∧ (∀ v, 3 ≤ G.degree v) ∧ ¬ HasCycleLength G 3 ∧
-    ∃ R : CyclicNeighbors G, R.eulerCharacteristic = 0 ∧ R.IsPolyhedral
 
 end TruthMines.Results.TriangleFreeToroidalDyadicCycles

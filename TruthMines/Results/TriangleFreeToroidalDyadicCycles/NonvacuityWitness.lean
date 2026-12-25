@@ -16,7 +16,7 @@ on `ZMod 5 × ZMod 5` (definitionally `Fin 5 × Fin 5`), equips it with its stan
 counterclockwise orientable rotation system (25 square faces, Euler characteristic
 `25 - 50 + 25 = 0`), proves that it is connected, triangle-free, of minimum degree at
 least 3 (in fact 4-regular), and polyhedral, and transports the structure along
-`finProdFinEquiv : Fin 5 × Fin 5 ≃ Fin 25` to prove `Claim.toroidal_polyhedral_nonvacuous`.
+`finProdFinEquiv : Fin 5 × Fin 5 ≃ Fin 25` as supporting non-vacuity evidence for the toroidal polyhedral map model.
 -/
 
 @[expose] public section
@@ -636,7 +636,10 @@ private lemma torusRot_polyhedral : torusRot.IsPolyhedral := by
 end TorusWitness
 
 /-- Pure-kernel non-vacuity witness via the 25-vertex 4-regular torus grid `C₅ □ C₅`. -/
-theorem toroidal_polyhedral_nonvacuous_proof : Claim.toroidal_polyhedral_nonvacuous := by
+theorem toroidal_polyhedral_nonvacuous_proof :
+    ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj),
+      0 < n ∧ G.Connected ∧ (∀ v, 3 ≤ G.degree v) ∧ ¬ HasCycleLength G 3 ∧
+      ∃ R : CyclicNeighbors G, R.eulerCharacteristic = 0 ∧ R.IsPolyhedral := by
   refine ⟨25, TorusWitness.torusGraph, inferInstance, by decide, ?_, ?_, ?_,
     TorusWitness.torusRot, TorusWitness.torusRot_euler_zero, TorusWitness.torusRot_polyhedral⟩
   · refine SimpleGraph.Connected.mk fun u v => ?_
