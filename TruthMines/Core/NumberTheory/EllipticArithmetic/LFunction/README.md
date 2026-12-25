@@ -7,13 +7,14 @@ cusp-form L-functions.
 
 ## Analytic Continuation, Functional Equation, and Root-Number Parity
 
-The modules below implement the weight-two cusp-form analytic continuation, functional-equation,
-and root-number parity infrastructure for Track 2 (`elliptic-iwasawa`, item 2) from
-`TruthMines/Core/FOUNDATIONS.md`, building directly on Mathlib's `ModularForm.Λ`, `ModularForm.L`,
-`Complex.differentiable_Gammaℂ_inv`, `CuspFormClass.qExpansion_coeff_zero`,
-`CuspFormClass.exists_sum_range_norm_sq_qExpansion_coeff_le`, `LSeries_eventually_eq_zero_iff'`,
-`ZMod.χ₄`, and `MulChar.ringHomComp`, and Core's `WeightTwoPrimitiveTwist`,
-`Automorphic/WeilConverse`, and `LargeSieve.norm_gaussSum_sq`:
+The modules below provide standalone graduate-level `TruthMines/Core` infrastructure for the
+analytic continuation, functional equation, and root-number parity of weight-two cusp-form
+L-functions, building directly on Mathlib's `ModularForm.Λ`, `ModularForm.L`,
+`ModularForm.mul_slash_SL2`, `Complex.differentiable_Gammaℂ_inv`,
+`CuspFormClass.qExpansion_coeff_zero`, `CuspFormClass.exists_sum_range_norm_sq_qExpansion_coeff_le`,
+`LSeries_eventually_eq_zero_iff'`, `ZMod.χ₄`, `MulChar.ringHomComp`, and `Nat.Coprime.mul_gcd`,
+and Core's `WeightTwoPrimitiveTwist`, `Automorphic/WeilConverse` (including
+`primitive_of_prime_nonprincipal`), and `LargeSieve.norm_gaussSum_sq`:
 
 - **`WeightTwoAnalyticL.lean`**: For any level `N ≥ 1` and native Mathlib cusp form
   `f : CuspForm (Gamma0 N) 2`:
@@ -68,8 +69,9 @@ and root-number parity infrastructure for Track 2 (`elliptic-iwasawa`, item 2) f
 
   This witness demonstrates non-vacuousness of `WeightTwoAnalyticL` without proving modularity
   of an elliptic curve. Outside `Core`, the legacy package
-  `TruthMines/CyclicCubicTwoPartBsd/X024ModularFormAndPeriod.lean` contains a separate level-24
-  construction (`x024CuspForm`) and a conditional elliptic continuation helper
+  `TruthMines/CyclicCubicTwoPartBsd/X024ModularFormAndPeriod.lean` (lines 1003–1589, with
+  `x024CuspForm` at line 1502) contains the same underlying level-24 theta-product formula and
+  parallel helper names, plus a conditional elliptic continuation helper
   (`hasEntireHasseWeilL_of_cuspForm_Gamma0`); `Core` cannot import that package.
 
 ## Other Modules in This Directory
@@ -88,7 +90,16 @@ and root-number parity infrastructure for Track 2 (`elliptic-iwasawa`, item 2) f
 
 ## References
 
-- F. Diamond and J. Shurman, *A First Course in Modular Forms*, GTM 228, Springer (2005), Ch. 5.
-- T. Miyake, *Modular Forms*, Springer (1989), Ch. 4.
+- K. Martin, *Modular Forms*, Theorem 7.3.6 (entire continuation and Fricke functional equation:
+  `completedL_functionalEquation`, `completedL_functionalEquation_of_fricke`,
+  `normalizedCompletedL_functionalEquation_of_fricke`).
+- F. Diamond and J. Shurman, *A First Course in Modular Forms*, GTM 228, Springer (2005), §5.10
+  (Proposition 5.10.1: Mellin representation and functional equation, `analyticL_eq_LSeries`,
+  `completedL_eq_dirichletCompletion`, `completedL_functionalEquation_of_fricke`).
+- T. Miyake, *Modular Forms*, Springer (1989), §4.3 (Theorem 4.3.12: functional equation for
+  primitive Dirichlet twists, `twistedCompletedL_functionalEquation_of_fricke`,
+  `twistedNormalizedCompletedL_functionalEquation_of_fricke`).
 - H. Iwaniec and E. Kowalski, *Analytic Number Theory*, AMS Colloquium Publications 53 (2004),
-  Ch. 14.
+  §§14.5, 14.7–14.8 (Hecke `L`-functions, root numbers, and Dirichlet twists:
+  `rootNumber_parity_of_fricke`, `twistedFrickeRootNumber_quadratic`,
+  `twisted_rootNumber_parity_of_quadratic`).

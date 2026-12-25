@@ -52,11 +52,19 @@ No modularity theorem for elliptic curves is asserted here.
 
 ## References
 
-* F. Diamond and J. Shurman, *A First Course in Modular Forms*, GTM 228, Springer (2005), Ch. 5.
-* T. Miyake, *Modular Forms*, Springer (1989), Ch. 4 (Hecke continuation and Fricke functional
-  equation for cusp forms).
+* K. Martin, *Modular Forms*, Theorem 7.3.6 (entire continuation and Fricke functional equation:
+  `completedL_functionalEquation`, `completedL_functionalEquation_of_fricke`,
+  `normalizedCompletedL_functionalEquation_of_fricke`).
+* F. Diamond and J. Shurman, *A First Course in Modular Forms*, GTM 228, Springer (2005), §5.10
+  (Proposition 5.10.1: Mellin representation and functional equation, `analyticL_eq_LSeries`,
+  `completedL_eq_dirichletCompletion`, `completedL_functionalEquation_of_fricke`).
+* T. Miyake, *Modular Forms*, Springer (1989), §4.3 (Theorem 4.3.12: functional equation for
+  primitive Dirichlet twists, `twistedCompletedL_functionalEquation_of_fricke`,
+  `twistedNormalizedCompletedL_functionalEquation_of_fricke`).
 * H. Iwaniec and E. Kowalski, *Analytic Number Theory*, AMS Colloquium Publications 53 (2004),
-  Ch. 14 (twisted automorphic `L`-functions and root numbers).
+  §§14.5, 14.7–14.8 (Hecke `L`-functions, root numbers, and Dirichlet twists:
+  `rootNumber_parity_of_fricke`, `twistedFrickeRootNumber_quadratic`,
+  `twisted_rootNumber_parity_of_quadratic`).
 -/
 
 @[expose] public section
@@ -494,7 +502,7 @@ theorem completedL_functionalEquation_of_fricke {f : CuspForm (Gamma0 N) 2} {ε 
   rw [completedL_functionalEquation f s, hε.2, completedL_smul, frickeRootNumber]
   ring
 
-/-- Conductor-normalized Fricke functional equation:
+/-- Functional-equation-scaled Fricke reflection:
 `Λ*(f, 2 - s) = (-ε) * Λ*(f, s)` where `Λ*(f, s) = N^(s/2) Λ(f, s)`. -/
 theorem normalizedCompletedL_functionalEquation_of_fricke {f : CuspForm (Gamma0 N) 2} {ε : ℂ}
     (hε : IsFrickeEigenform f ε) (s : ℂ) :
@@ -623,11 +631,14 @@ section Twisted
 variable {N q : ℕ} [NeZero N] [NeZero q]
 
 /-- The completed twisted `L`-function `Λ(f, ψ, s)`, reusing
-`WeightTwoPrimitiveTwist.normalizedCompletion`. -/
+`WeightTwoPrimitiveTwist.normalizedCompletion` (the definition divides by a Gauss sum, so the
+twisted `L`-function interpretation and Dirichlet-series agreement require `ψ` primitive). -/
 abbrev twistedCompletedL (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q) : ℂ → ℂ :=
   normalizedCompletion f ψ
 
-/-- The entire uncompleted twisted `L`-function `L(f, ψ, s)`. -/
+/-- The entire uncompleted twisted `L`-function `L(f, ψ, s)` (the twisted `L`-function
+interpretation and agreement with `LSeries (twist ψ (weightTwoCoeffs f))` require `ψ`
+primitive). -/
 def twistedAnalyticL (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q) (s : ℂ) : ℂ :=
   normalizedCompletion f ψ s * (2 / Complex.Gammaℂ s)
 

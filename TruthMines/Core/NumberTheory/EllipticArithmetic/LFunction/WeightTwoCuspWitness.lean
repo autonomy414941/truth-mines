@@ -4,6 +4,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Mathlib.NumberTheory.ModularForms.JacobiTheta.Manifold
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoAnalyticL
 import Mathlib.NumberTheory.LegendreSymbol.ZModChar
+import TruthMines.Core.NumberTheory.Automorphic.WeilConverse.CharacterOrthogonality
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -29,9 +30,10 @@ import outside `Core` and Mathlib) that:
   analytic order of vanishing at `s = 1`.
 
 This provides a self-contained non-vacuous instantiation of `WeightTwoAnalyticL` inside
-`TruthMines/Core` (it does not prove modularity of an elliptic curve). A related level-24
-theta-product construction (`x024CuspForm`) also exists outside `Core` in
-`TruthMines/CyclicCubicTwoPartBsd/X024ModularFormAndPeriod.lean`, which `Core` cannot import.
+`TruthMines/Core` (it does not prove modularity of an elliptic curve). It uses the same
+underlying theta-product formula as `x024CuspForm` in the legacy package
+`TruthMines/CyclicCubicTwoPartBsd/X024ModularFormAndPeriod.lean` (lines 1003–1589, with
+`x024CuspForm` at line 1502), which `Core` cannot import.
 -/
 
 public section
@@ -315,14 +317,6 @@ private theorem tendsto_thetaSq_TS_atImInfty :
 
 private def thetaCuspLimit (a c : ℤ) : ℂ :=
   if c % 2 = 0 then chi4 a else if a % 2 = 0 then -Complex.I * chi4 c else 0
-
-private theorem thetaCuspLimit_neg (a c : ℤ) :
-    thetaCuspLimit (-a) (-c) = -thetaCuspLimit a c := by
-  unfold thetaCuspLimit
-  have hc : (-c) % 2 = 0 ↔ c % 2 = 0 := by omega
-  have ha : (-a) % 2 = 0 ↔ a % 2 = 0 := by omega
-  simp only [hc, ha, chi4_neg]
-  split_ifs <;> ring
 
 private theorem thetaCuspLimit_S (a c : ℤ) :
     thetaCuspLimit (-c) a = -Complex.I * thetaCuspLimit a c := by
@@ -974,31 +968,6 @@ private theorem tendsto_thetaSqScale_slash_atImInfty (m : ℕ) (hm : 0 < m) (γ 
     exact him.congr fun z ↦ (htri_im z).symm
   exact ((tendsto_thetaSq_slash_atImInfty γt).comp htri).const_mul ((g : ℂ) / (m : ℂ))
 
-private theorem gcd_mul_three (a n : ℕ) (ha : a.Coprime 3) :
-    (a * 3).gcd n = a.gcd n * (3).gcd n := by
-  by_cases h3 : 3 ∣ n
-  · obtain ⟨m, rfl⟩ := h3
-    have hcop_am : a.gcd (3 * m) = a.gcd m := by
-      refine Nat.dvd_antisymm ?_ (Nat.dvd_gcd (Nat.gcd_dvd_left _ _) (dvd_mul_of_dvd_right (Nat.gcd_dvd_right _ _) 3))
-      have hcop3 : (a.gcd (3 * m)).Coprime 3 := ha.coprime_dvd_left (Nat.gcd_dvd_left _ _)
-      exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _) (hcop3.dvd_of_dvd_mul_left (Nat.gcd_dvd_right _ _))
-    rw [Nat.gcd_eq_left (dvd_mul_right 3 m), hcop_am, mul_comm a 3, Nat.gcd_mul_left, mul_comm]
-  · have hcop_n : (3).Coprime n := (by decide : Nat.Prime 3).coprime_iff_not_dvd.mpr h3
-    rw [hcop_n.gcd_eq_one, mul_one]
-    refine Nat.dvd_antisymm ?_ (Nat.dvd_gcd (dvd_mul_of_dvd_left (Nat.gcd_dvd_left _ _) 3) (Nat.gcd_dvd_right _ _))
-    have hcop_g : ((a * 3).gcd n).Coprime 3 := (hcop_n.symm.coprime_dvd_left (Nat.gcd_dvd_right _ _))
-    exact Nat.dvd_gcd (hcop_g.dvd_of_dvd_mul_right (Nat.gcd_dvd_left _ _)) (Nat.gcd_dvd_right _ _)
-
-private theorem gcd_mul_of_coprime' {a b n : ℕ} (ha : a = 2 ∨ a = 4) (hb : b = 3) :
-    (a * b).gcd n = a.gcd n * b.gcd n := by
-  subst hb
-  rcases ha with rfl | rfl
-  · exact gcd_mul_three 2 n (by decide)
-  · exact gcd_mul_three 4 n (by decide)
-
-private theorem dvd_two_of_emod_zero {x : ℤ} (hx : x % 2 = 0) : (2 : ℤ) ∣ x :=
-  Int.dvd_of_emod_eq_zero hx
-
 private theorem gcd_three_cases (m : ℕ) : Nat.gcd 3 m = 1 ∨ Nat.gcd 3 m = 3 := by
   have hd := Nat.gcd_dvd_left 3 m
   exact (by decide : Nat.Prime 3).eq_one_or_self_of_dvd _ hd
@@ -1019,9 +988,9 @@ private theorem thetaScaleLimit_f24_cancel (a c : ℤ) (hdet : ¬ (a % 2 = 0 ∧
         have hg4 : Nat.gcd 4 c.natAbs = 4 := Nat.gcd_eq_left h4d
         set g3 := Nat.gcd 3 c.natAbs
         have hg6 : Nat.gcd 6 c.natAbs = 2 * g3 := by
-          simpa [hg2, g3] using gcd_mul_of_coprime' (a := 2) (b := 3) (n := c.natAbs) (Or.inl rfl) rfl
+          simpa [hg2, g3] using (by decide : Nat.Coprime 2 3).mul_gcd c.natAbs
         have hg12 : Nat.gcd 12 c.natAbs = 4 * g3 := by
-          simpa [hg4, g3] using gcd_mul_of_coprime' (a := 4) (b := 3) (n := c.natAbs) (Or.inr rfl) rfl
+          simpa [hg4, g3] using (by decide : Nat.Coprime 4 3).mul_gcd c.natAbs
         have hg3_odd : g3 = 1 ∨ g3 = 3 := gcd_three_cases c.natAbs
         have h8z : (8 : ℤ) ∣ c := Int.dvd_of_emod_eq_zero hc8
         obtain ⟨t, ht⟩ := h8z
@@ -1063,7 +1032,7 @@ private theorem thetaScaleLimit_f24_cancel (a c : ℤ) (hdet : ¬ (a % 2 = 0 ∧
         have hg4 : Nat.gcd 4 c.natAbs = 4 := Nat.gcd_eq_left h4d
         set g3 := Nat.gcd 3 c.natAbs
         have hg12 : Nat.gcd 12 c.natAbs = 4 * g3 := by
-          simpa [hg4, g3] using gcd_mul_of_coprime' (a := 4) (b := 3) (n := c.natAbs) (Or.inr rfl) rfl
+          simpa [hg4, g3] using (by decide : Nat.Coprime 4 3).mul_gcd c.natAbs
         have hg3_odd : g3 = 1 ∨ g3 = 3 := gcd_three_cases c.natAbs
         have h4z : (4 : ℤ) ∣ c := Int.dvd_of_emod_eq_zero hc4
         obtain ⟨t, ht⟩ := h4z
@@ -1099,7 +1068,7 @@ private theorem thetaScaleLimit_f24_cancel (a c : ℤ) (hdet : ¬ (a % 2 = 0 ∧
       have hg2 : Nat.gcd 2 c.natAbs = 2 := Nat.gcd_eq_left h2d
       set g3 := Nat.gcd 3 c.natAbs
       have hg6 : Nat.gcd 6 c.natAbs = 2 * g3 := by
-        simpa [hg2, g3] using gcd_mul_of_coprime' (a := 2) (b := 3) (n := c.natAbs) (Or.inl rfl) rfl
+        simpa [hg2, g3] using (by decide : Nat.Coprime 2 3).mul_gcd c.natAbs
       have hg3_odd : g3 = 1 ∨ g3 = 3 := gcd_three_cases c.natAbs
       have h2z : (2 : ℤ) ∣ c := Int.dvd_of_emod_eq_zero hc2
       obtain ⟨t, ht⟩ := h2z
@@ -1139,9 +1108,9 @@ private theorem thetaScaleLimit_f24_cancel (a c : ℤ) (hdet : ¬ (a % 2 = 0 ∧
     have hg4 : Nat.gcd 4 c.natAbs = 1 := hcop4
     set g3 := Nat.gcd 3 c.natAbs
     have hg6 : Nat.gcd 6 c.natAbs = g3 := by
-      simpa [hg2, g3] using gcd_mul_of_coprime' (a := 2) (b := 3) (n := c.natAbs) (Or.inl rfl) rfl
+      simpa [hg2, g3] using (by decide : Nat.Coprime 2 3).mul_gcd c.natAbs
     have hg12 : Nat.gcd 12 c.natAbs = g3 := by
-      simpa [hg4, g3] using gcd_mul_of_coprime' (a := 4) (b := 3) (n := c.natAbs) (Or.inr rfl) rfl
+      simpa [hg4, g3] using (by decide : Nat.Coprime 4 3).mul_gcd c.natAbs
     have hg3_odd : g3 = 1 ∨ g3 = 3 := gcd_three_cases c.natAbs
     have hcg3_odd : ¬ (c / (g3 : ℤ)) % 2 = 0 := by
       rcases hg3_odd with h | h
@@ -1174,15 +1143,6 @@ private def f24Fn (z : ℍ) : ℂ :=
 private theorem sub_slash_SL2_two (F G : ℍ → ℂ) (γ : SL(2, ℤ)) :
     (F - G) ∣[(2 : ℤ)] γ = F ∣[(2 : ℤ)] γ - G ∣[(2 : ℤ)] γ := by
   ext z; simp only [SL_slash_apply, Pi.sub_apply]; ring
-
-private theorem mul_slash_SL2_weight_one (F G : ℍ → ℂ) (γ : SL(2, ℤ)) :
-    (fun z : ℍ ↦ F z * G z) ∣[(2 : ℤ)] γ =
-      fun z : ℍ ↦ (F ∣[(1 : ℤ)] γ) z * (G ∣[(1 : ℤ)] γ) z := by
-  ext z
-  simp only [SL_slash_apply]
-  have hz : denom γ z ≠ 0 := denom_ne_zero (γ : GL (Fin 2) ℝ) z
-  rw [show (-2 : ℤ) = (-1 : ℤ) + (-1 : ℤ) by decide, zpow_add₀ hz]
-  ring
 
 private theorem mdifferentiable_thetaSqScale (m : ℕ) (hm : 0 < m) :
     MDifferentiable (modelWithCornersSelf ℂ ℂ) (modelWithCornersSelf ℂ ℂ) (thetaSqScale m) := by
@@ -1226,14 +1186,21 @@ def f24 : CuspForm (Gamma0 24) 2 where
     have hsq := chi4_sq_of_odd hd_odd
     ext z
     have hfn : f24Fn = (1 / 4 : ℂ) •
-        ((fun w : ℍ ↦ thetaSqScale 2 w * thetaSqScale 12 w) -
-          (fun w : ℍ ↦ thetaSqScale 4 w * thetaSqScale 6 w)) := by
+        (thetaSqScale 2 * thetaSqScale 12 - thetaSqScale 4 * thetaSqScale 6) := by
       ext w; simp [f24Fn]
     rw [hfn, SL_smul_slash]
     simp only [Pi.smul_apply, smul_eq_mul]
     rw [sub_slash_SL2_two]
     simp only [Pi.sub_apply]
-    rw [mul_slash_SL2_weight_one, mul_slash_SL2_weight_one]
+    rw [show (thetaSqScale 2 * thetaSqScale 12) ∣[(2 : ℤ)] γ =
+          thetaSqScale 2 ∣[(1 : ℤ)] γ * thetaSqScale 12 ∣[(1 : ℤ)] γ by
+        simpa only [show (1 : ℤ) + 1 = 2 by decide] using
+          ModularForm.mul_slash_SL2 1 1 γ (thetaSqScale 2) (thetaSqScale 12),
+      show (thetaSqScale 4 * thetaSqScale 6) ∣[(2 : ℤ)] γ =
+          thetaSqScale 4 ∣[(1 : ℤ)] γ * thetaSqScale 6 ∣[(1 : ℤ)] γ by
+        simpa only [show (1 : ℤ) + 1 = 2 by decide] using
+          ModularForm.mul_slash_SL2 1 1 γ (thetaSqScale 4) (thetaSqScale 6)]
+    simp only [Pi.mul_apply]
     change (1 / 4 : ℂ) * ((thetaSqScale (2 * 1) ∣[(1 : ℤ)] γ) z * (thetaSqScale (2 * 6) ∣[(1 : ℤ)] γ) z -
       (thetaSqScale (2 * 2) ∣[(1 : ℤ)] γ) z * (thetaSqScale (2 * 3) ∣[(1 : ℤ)] γ) z) = _
     rw [hs2, hs12, hs4, hs6]
@@ -1266,14 +1233,21 @@ def f24 : CuspForm (Gamma0 24) 2 where
           (thetaSqScale 4 ∣[(1 : ℤ)] γ) z * (thetaSqScale 6 ∣[(1 : ℤ)] γ) z) := by
       ext z
       have hfn : f24Fn = (1 / 4 : ℂ) •
-          ((fun w : ℍ ↦ thetaSqScale 2 w * thetaSqScale 12 w) -
-            (fun w : ℍ ↦ thetaSqScale 4 w * thetaSqScale 6 w)) := by
+          (thetaSqScale 2 * thetaSqScale 12 - thetaSqScale 4 * thetaSqScale 6) := by
         ext w; simp [f24Fn]
       rw [hfn, SL_smul_slash]
       simp only [Pi.smul_apply, smul_eq_mul]
       rw [sub_slash_SL2_two]
       simp only [Pi.sub_apply]
-      rw [mul_slash_SL2_weight_one, mul_slash_SL2_weight_one]
+      rw [show (thetaSqScale 2 * thetaSqScale 12) ∣[(2 : ℤ)] γ =
+            thetaSqScale 2 ∣[(1 : ℤ)] γ * thetaSqScale 12 ∣[(1 : ℤ)] γ by
+          simpa only [show (1 : ℤ) + 1 = 2 by decide] using
+            ModularForm.mul_slash_SL2 1 1 γ (thetaSqScale 2) (thetaSqScale 12),
+        show (thetaSqScale 4 * thetaSqScale 6) ∣[(2 : ℤ)] γ =
+            thetaSqScale 4 ∣[(1 : ℤ)] γ * thetaSqScale 6 ∣[(1 : ℤ)] γ by
+          simpa only [show (1 : ℤ) + 1 = 2 by decide] using
+            ModularForm.mul_slash_SL2 1 1 γ (thetaSqScale 4) (thetaSqScale 6)]
+      simp only [Pi.mul_apply]
     rw [hexpr]
     have hlim := (((tendsto_thetaSqScale_slash_atImInfty 2 (by decide) γ).mul
         (tendsto_thetaSqScale_slash_atImInfty 12 (by decide) γ)).sub
@@ -1630,23 +1604,16 @@ theorem chi13_inv : chi13⁻¹ = chi13 :=
   ((quadraticChar_isQuadratic (ZMod 13)).comp (Int.castRingHom ℂ)).inv
 
 theorem chi13_isPrimitive : chi13.IsPrimitive := by
-  rw [DirichletCharacter.IsPrimitive]
-  have hdvd : chi13.conductor ∣ 13 := DirichletCharacter.conductor_dvd_level chi13
-  have hne1 : chi13.conductor ≠ 1 := by
-    intro h1
-    have htriv : chi13 = 1 :=
-      (DirichletCharacter.eq_one_iff_conductor_eq_one (χ := chi13)).mpr h1
-    have h2 : chi13 (2 : ZMod 13) = 1 := by
-      rw [htriv, MulChar.one_apply (by decide)]
-    have hval : chi13 (2 : ZMod 13) = -1 := by
-      rw [chi13_apply]
-      have hne : (2 : ZMod 13) ≠ 0 := by decide
-      have hnsq : ¬ IsSquare (2 : ZMod 13) := by decide
-      simp [hne, hnsq]
-    rw [hval] at h2; norm_num at h2
-  rcases (by decide : Nat.Prime 13).eq_one_or_self_of_dvd _ hdvd with h | h
-  · exact (hne1 h).elim
-  · exact h
+  refine TruthMines.Core.NumberTheory.Automorphic.WeilConverse.primitive_of_prime_nonprincipal ?_
+  intro htriv
+  have h2 : chi13 (2 : ZMod 13) = 1 := by
+    rw [htriv, MulChar.one_apply (by decide)]
+  have hval : chi13 (2 : ZMod 13) = -1 := by
+    rw [chi13_apply]
+    have hne : (2 : ZMod 13) ≠ 0 := by decide
+    have hnsq : ¬ IsSquare (2 : ZMod 13) := by decide
+    simp [hne, hnsq]
+  rw [hval] at h2; norm_num at h2
 
 theorem chi13_neg_twentyfour : chi13 (-(24 : ZMod 13)) = -1 := by
   have heq : (-(24 : ZMod 13)) = (2 : ZMod 13) := by decide
