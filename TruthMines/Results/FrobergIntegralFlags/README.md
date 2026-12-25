@@ -39,12 +39,12 @@ computations run outside the Lean kernel.
 truncated Hilbert series for general homogeneous forms. The sextic and
 quintic rows answer the characteristic-zero questions
 [`FrobergConjectureFiveVariableSexticsCharZero`](../../FrobergFiveVariableQuintics/Questions.lean)
-and [`FrobergConjectureSixVariableQuinticsCharZero`](../../FrobergSixVariableQuartics/Questions.lean).
+and [`FrobergConjectureSixVariableQuinticsCharZero`](../FrobergSixVariableQuartics/Statement.lean).
 The definition of `hilbert` uses the same quotient of the homogeneous
 submodule by the degree piece of the ideal span as those questions.
 
 * The adjacent [five-variable quintic](../../FrobergFiveVariableQuintics/)
-  and [six-variable quartic](../../FrobergSixVariableQuartics/) results in
+  and [six-variable quartic](../FrobergSixVariableQuartics/) results in
   this repository prove their all-count statements in characteristics
   zero and two. The present results change the degrees and establish
   simultaneous integral witnesses in arbitrary characteristic.
