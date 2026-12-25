@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G65 & THM-21.1..33.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G67 & THM-21.1..34.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G65 (plus Turn 21–33 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G67 (plus Turn 21–34 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -7891,6 +7891,457 @@ def test_thm_33_3() -> None:
     assert eval_v1_4_and_upsilon(list(pulled)) == (1, 1)
     return None
 
+
+def _darboux_decomp_t34(Q_mat: np.ndarray) -> Tuple[np.ndarray, List[Tuple[np.ndarray, np.ndarray]]]:
+    n = Q_mat.shape[0]
+    T = np.eye(n, dtype=np.uint8)
+    Tinv = np.eye(n, dtype=np.uint8)
+
+    def eval_U(Mt: np.ndarray) -> np.ndarray:
+        M2 = (Mt.T @ Q_mat @ Mt) & 1
+        U2 = np.zeros((n, n), dtype=np.uint8)
+        for i in range(n):
+            U2[i, i] = M2[i, i] & 1
+            for j in range(i + 1, n):
+                U2[i, j] = (M2[i, j] ^ M2[j, i]) & 1
+        return U2
+
+    pairs: List[Tuple[int, int]] = []
+    used = [False] * n
+    while True:
+        cur_U = eval_U(T)
+        Om = cur_U ^ cur_U.T
+        for i in range(n):
+            Om[i, i] = 0
+        found = None
+        for i in range(n):
+            if used[i]:
+                continue
+            for j in range(i + 1, n):
+                if not used[j] and Om[i, j]:
+                    found = (i, j)
+                    break
+            if found:
+                break
+        if not found:
+            break
+        i, j = found
+        used[i] = used[j] = True
+        pairs.append((i, j))
+        E = np.eye(n, dtype=np.uint8)
+        for k in range(n):
+            if k in (i, j):
+                continue
+            if Om[j, k]:
+                E[i, k] = 1
+            if Om[i, k]:
+                E[j, k] = 1
+        T = (T @ E) & 1
+        Tinv = (E @ Tinv) & 1
+    cur_U = eval_U(T)
+    l0 = np.zeros(n, dtype=np.uint8)
+    for k in range(n):
+        if cur_U[k, k]:
+            l0 ^= Tinv[k]
+    return l0, [(Tinv[i].copy(), Tinv[j].copy()) for (i, j) in pairs]
+
+
+def _lt_g66_spec():
+    m, T, nx = 2, 8, 7
+    sigs = [[0], [1], [0, 1], [0, 2], [2, 5], [0, 6], [0, 5, 6], [1, 8]]
+    v_idx = [5, 5, 4, 6, 1, 0, 4, 3]
+    edges = [
+        (2, 0), (5, 0), (6, 0), (7, 0), (8, 0), (2, 1), (3, 1), (4, 1), (9, 1),
+        (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (4, 3), (5, 3), (5, 4),
+        (6, 4), (8, 4), (6, 5), (7, 5), (8, 5), (7, 6), (8, 6), (8, 7), (9, 8),
+    ]
+    H = np.zeros((m + T, m + T), dtype=np.uint8)
+    for b, a in edges:
+        H[b, a] = 1
+    return m, T, nx, sigs, v_idx, H
+
+
+def _3t_refuter_spec():
+    old_to_new = {
+        0: 0, 1: 1,
+        2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
+        11: 10, 12: 11, 13: 12, 14: 13, 15: 14, 16: 15, 17: 16,
+        18: 17, 19: 18, 20: 19, 21: 20, 22: 21, 23: 22, 25: 23, 28: 24,
+    }
+    raw_gates = [
+        (8, [0]), (1, [1]), (5, [0, 1]), (8, [3, 4]), (8, [2]), (9, [2, 3]), (3, [5]), (2, [4, 6, 7]),
+        (7, [8, 9]), (5, [6, 9]), (6, [8, 9]), (5, [12, 13]), (0, [11, 12]), (4, [12, 13]), (10, [8, 14, 15]),
+        (2, [6, 14, 16]), (8, [14]), (6, [18, 19]), (0, [9, 18, 19]), (3, [17, 18]), (3, [6, 22]),
+        (6, [20, 22]), (3, [23, 25]),
+    ]
+    raw_edges = [
+        (14, 0), (16, 0), (18, 0), (19, 0), (12, 2), (13, 2), (17, 2), (22, 2),
+        (12, 8), (13, 8), (14, 8), (17, 9), (25, 9), (28, 9), (23, 12), (25, 12),
+        (28, 12), (17, 13), (21, 13), (23, 13), (17, 16), (23, 16), (21, 17), (25, 21), (28, 21),
+    ]
+    m, T, nx = 2, 23, 11
+    v_idx = [g[0] for g in raw_gates]
+    sigs = [[old_to_new[c] for c in g[1]] for g in raw_gates]
+    H = np.zeros((m + T, m + T), dtype=np.uint8)
+    for b, a in raw_edges:
+        H[old_to_new[b], old_to_new[a]] = 1
+    return m, T, nx, sigs, v_idx, H
+
+
+def _gf2_consistent_bitpacked(A_uint8: np.ndarray, b_uint8: np.ndarray) -> Tuple[bool, int]:
+    Aug = np.hstack([A_uint8, b_uint8[:, None]])
+    n_rows, n_cols = Aug.shape
+    packed = np.packbits(Aug, axis=1, bitorder="little")
+    rem = packed.shape[1] % 8
+    if rem:
+        packed = np.hstack([packed, np.zeros((n_rows, 8 - rem), dtype=np.uint8)])
+    W = packed.view(np.uint64).copy()
+    r = 0
+    for col in range(n_cols - 1):
+        w_idx = col >> 6
+        bit_mask = np.uint64(1 << (col & 63))
+        nz = np.nonzero(W[r:, w_idx] & bit_mask)[0]
+        if len(nz) == 0:
+            continue
+        p = r + int(nz[0])
+        if p != r:
+            W[[r, p]] = W[[p, r]]
+        el = np.nonzero(W[:, w_idx] & bit_mask)[0]
+        el = el[el != r]
+        if len(el):
+            W[el] ^= W[r]
+        r += 1
+    last_col = n_cols - 1
+    return not np.any(W[r:, last_col >> 6] & np.uint64(1 << (last_col & 63))), r
+
+
+@register_litmus(
+    "LT-G66",
+    "Free-multiplier 8-stage repeated-multiplier scaling deg_y=1 circuit (n=9, s=12) refuting Conjecture 33.1d on 2T-unfolded resolvent while rescued on 3T fixed-point & compiled in O(s) by THM-34.1",
+)
+def test_lt_g66() -> XorAndCircuit:
+    m, T, nx, sigs, v_idx, H = _lt_g66_spec()
+    l0, ab_pairs = _darboux_decomp_t34(H)
+    cb = CircuitBuilder("LT-G66_FreeMult_2T_AffineKernel_Counterexample", nx + m)
+    xw = [cb.inp(i) for i in range(nx)]
+    yw = [cb.inp(nx + j) for j in range(m)]
+    vw = [yw[0], yw[1]]
+    for t in range(T):
+        vw.append(cb.mul(xw[v_idx[t]], cb.xor(*[vw[c] for c in sigs[t]])))
+    out = cb.xor(*[vw[i] for i in range(m + T) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(out, cb.mul(cb.xor(*[vw[i] for i in range(m + T) if av[i]]), cb.xor(*[vw[i] for i in range(m + T) if bv[i]])))
+    circ = cb.build([out])
+    assert circ.n == 9 and circ.s == 12 and circ.m == 1
+
+    tt = circ.truth_table()[:, 0].reshape((4, 128)).T
+    for xm in range(128):
+        assert tt[xm, 0] == 0 and (tt[xm, 1] ^ tt[xm, 2]) == tt[xm, 3]
+    return circ
+
+
+@register_litmus(
+    "THM-34.1",
+    "Adjoint Unfolding Fixed-Point (colspan M_{kT}^T == colspan M_{3T}^T for k>=3), Free-Multiplier Refutation of Conjecture 33.1d on Both M_{2T} (LT-G66) and M_{3T} (T=23), & Multilinear-y Monotonicity",
+)
+def test_thm_34_1() -> None:
+    def eval_M_stack(m: int, T: int, sigs: List[List[int]], amat: np.ndarray) -> np.ndarray:
+        n_pts = amat.shape[1]
+        M = np.zeros((n_pts, m + T, m), dtype=np.uint8)
+        for j in range(m):
+            M[:, j, j] = 1
+        for t in range(T):
+            if not sigs[t]:
+                continue
+            s = np.zeros((n_pts, m), dtype=np.uint8)
+            for c in sigs[t]:
+                s ^= M[:, c, :]
+            M[:, m + t, :] = amat[t, :, None] & s
+        return M
+
+    def unfold_2T(m: int, T: int, sigs: List[List[int]], H: np.ndarray):
+        N2 = m + 2 * T
+        eta = np.zeros((T, N2), dtype=np.uint8)
+        eta[:, :m] = H[m:, :m]
+        eta[:, m : m + T] = H[m:, m:]
+        s2 = [list(s) for s in sigs]
+        out_y = np.zeros((m, N2), dtype=np.uint8)
+        out_y[:, :m] = H[:m, :m]
+        out_y[:, m : m + T] = H[:m, m:]
+        al = []
+        for t in range(T - 1, -1, -1):
+            wi = m + len(s2)
+            s2.append([c for c in range(wi) if eta[t, c]])
+            al.append(t)
+            for c in sigs[t]:
+                if c < m:
+                    out_y[c, wi] ^= 1
+                else:
+                    eta[c - m, wi] ^= 1
+        H2 = np.zeros((N2, N2), dtype=np.uint8)
+        for j in range(m):
+            for u in range(N2):
+                if out_y[j, u]:
+                    H2[u, j] ^= 1
+        return s2, al, H2
+
+    def unfold_3T(m: int, T: int, sigs: List[List[int]], H: np.ndarray):
+        N3 = m + 3 * T
+        s3 = [list(s) for s in sigs]
+        al = []
+        for Hc in (H, H.T):
+            eta = np.zeros((T, N3), dtype=np.uint8)
+            eta[:, :m] = Hc[m:, :m]
+            eta[:, m : m + T] = Hc[m:, m:]
+            for t in range(T - 1, -1, -1):
+                wi = m + len(s3)
+                s3.append([c for c in range(wi) if eta[t, c]])
+                al.append(t)
+                for c in sigs[t]:
+                    if c >= m:
+                        eta[c - m, wi] ^= 1
+        return s3, al
+
+    def check_aff_rep(M_st: np.ndarray, base_a: np.ndarray, G: np.ndarray) -> Tuple[bool, int]:
+        n_pts, N_tot, m_dim = M_st.shape
+        mons = np.vstack([np.ones((1, n_pts), dtype=np.uint8), base_a])
+        K_len = mons.shape[0]
+        A_sys = np.zeros((n_pts * m_dim, N_tot * K_len), dtype=np.uint8)
+        for u in range(N_tot):
+            for j in range(m_dim):
+                A_sys[j::m_dim, u * K_len : (u + 1) * K_len] = M_st[:, u, j][:, None] & mons.T
+        return _gf2_consistent_bitpacked(A_sys, G.reshape(-1))
+
+    # 1. LT-G66 refutes Conjecture 33.1d on 2T=16, succeeds on 3T=24, obeys 3T==4T fixed point, and compiles via 2T-pivot evaluation!
+    m6, T6, nx6, sigs6, vi6, H6 = _lt_g66_spec()
+    ba6 = np.array([[(x >> b) & 1 for x in range(1 << nx6)] for b in range(nx6)], dtype=np.uint8)
+    am6 = ba6[vi6, :]
+    M6 = eval_M_stack(m6, T6, sigs6, am6)
+    G6 = np.zeros((1 << nx6, m6), dtype=np.uint8)
+    for x in range(1 << nx6):
+        Wx = (M6[x].T @ H6 @ M6[x]) & 1
+        assert Wx[0, 1] == Wx[1, 0]
+        G6[x, 0] = Wx[0, 0]
+        G6[x, 1] = Wx[1, 1]
+
+    s2_6, al2_6, H2_6 = unfold_2T(m6, T6, sigs6, H6)
+    am2_6 = np.vstack([am6, am6[al2_6, :]])
+    ok_2T, _ = check_aff_rep(eval_M_stack(m6, 2 * T6, s2_6, am2_6), ba6, G6)
+    assert not ok_2T
+
+    s3_6, al3_6 = unfold_3T(m6, T6, sigs6, H6)
+    ok_3T, rk_3T = check_aff_rep(eval_M_stack(m6, 3 * T6, s3_6, np.vstack([am6, am6[al3_6, :]])), ba6, G6)
+    s4_6, al4_6, _ = unfold_2T(m6, 2 * T6, s2_6, H2_6)
+    ok_4T, rk_4T = check_aff_rep(eval_M_stack(m6, 4 * T6, s4_6, np.vstack([am2_6, am2_6[al4_6, :]])), ba6, G6)
+    assert ok_3T and ok_4T and rk_3T == rk_4T
+
+    # Compile LT-G66 gradient via Theorem 33.1b 2T-forward-backward unit-vector evaluation (<= 2 * m * T = 32 ANDs, O(s)):
+    cb = CircuitBuilder("Thm34_1_LTG66_PivotCompiler", nx6)
+    xw = [cb.inp(i) for i in range(nx6)]
+    out_g = []
+    for j in range(m6):
+        vw = [cb.const(1 if j == 0 else 0), cb.const(1 if j == 1 else 0)]
+        for t in range(T6):
+            vw.append(cb.mul(xw[vi6[t]], cb.xor(*[vw[c] for c in sigs6[t]])))
+        eta = [cb.xor(*[vw[u] for u in range(m6 + T6) if H6[r_i, u]]) for r_i in range(m6 + T6)]
+        for t in range(T6 - 1, -1, -1):
+            gb = cb.mul(xw[vi6[t]], eta[m6 + t])
+            for c in sigs6[t]:
+                eta[c] = cb.xor(eta[c], gb)
+        out_g.append(eta[j])
+    comp66 = cb.build(out_g)
+    assert comp66.s <= 2 * m6 * T6 and np.array_equal(comp66.truth_table(), G6)
+
+    # 2. Pruned T=23, m=2, nx=11 dynamic-P^1(F_2) counterexample refutes affine kernel reps EVEN on fixed-point 3T = 69!
+    m9, T9, nx9, sigs9, vi9, H9 = _3t_refuter_spec()
+    ba9 = np.array([[(x >> b) & 1 for x in range(1 << nx9)] for b in range(nx9)], dtype=np.uint8)
+    am9 = ba9[vi9, :]
+    M9 = eval_M_stack(m9, T9, sigs9, am9)
+    G9 = np.zeros((1 << nx9, m9), dtype=np.uint8)
+    for x in range(1 << nx9):
+        Wx = (M9[x].T @ H9 @ M9[x]) & 1
+        assert Wx[0, 1] == Wx[1, 0]
+        G9[x, 0] = Wx[0, 0]
+        G9[x, 1] = Wx[1, 1]
+    s3_9, al3_9 = unfold_3T(m9, T9, sigs9, H9)
+    ok_3T_deep, _ = check_aff_rep(eval_M_stack(m9, 3 * T9, s3_9, np.vstack([am9, am9[al3_9, :]])), ba9, G9)
+    assert not ok_3T_deep
+
+    # 3. Verify Theorem 34.1c Multilinear-y Monotonicity (w_0 = u_0 v_0, w_1 = u_0 v_1 ^ v_0 u_1 ^ (u_1 o v_1) independent of g_{>=2}) on random reused-collision DAG:
+    rng = np.random.default_rng(3401)
+    cb_r = CircuitBuilder("ReusedCollisionCheck", 7)  # 3 x-vars, 4 y-vars
+    xr = [cb_r.inp(i) for i in range(3)]
+    yr = [cb_r.inp(3 + j) for j in range(4)]
+    wires_full = list(xr) + list(yr)
+    # Track exact (w0(x), w1(x)) on the 8 x-points WITHOUT keeping any deg_y >= 2 terms!
+    w0_tr = [np.array([[(x >> i) & 1 for x in range(8)], [0]*8][0], dtype=np.uint8) for i in range(3)] + [np.zeros(8, dtype=np.uint8) for _ in range(4)]
+    w1_tr = [np.zeros((8, 4), dtype=np.uint8) for _ in range(3)]
+    for j in range(4):
+        ej = np.zeros((8, 4), dtype=np.uint8)
+        ej[:, j] = 1
+        w1_tr.append(ej)
+    for _ in range(10):
+        idx_u = rng.choice(len(wires_full), size=3, replace=False)
+        idx_v = rng.choice(len(wires_full), size=3, replace=False)
+        uw = cb_r.xor(*[wires_full[i] for i in idx_u])
+        vw_r = cb_r.xor(*[wires_full[i] for i in idx_v])
+        wires_full.append(cb_r.mul(uw, vw_r))
+        u0 = np.bitwise_xor.reduce([w0_tr[i] for i in idx_u])
+        v0 = np.bitwise_xor.reduce([w0_tr[i] for i in idx_v])
+        u1 = np.bitwise_xor.reduce([w1_tr[i] for i in idx_u])
+        v1 = np.bitwise_xor.reduce([w1_tr[i] for i in idx_v])
+        w0_tr.append(u0 & v0)
+        w1_tr.append((u0[:, None] & v1) ^ (v0[:, None] & u1) ^ (u1 & v1))
+    cr = cb_r.build([wires_full[-1]])
+    ttr = cr.truth_table()[:, 0].reshape((16, 8)).T  # (x_mask, y_mask)
+    assert np.array_equal(ttr[:, 0], w0_tr[-1])
+    for j in range(4):
+        assert np.array_equal(ttr[:, 1 << j] ^ ttr[:, 0], w1_tr[-1][:, j])
+    return None
+
+
+@register_litmus(
+    "LT-G67",
+    "Single depth-2 AND-gate circuit (x_0 x_1 ^ x_2 x_3) & (x_4 x_5 ^ x_6 x_7) (N=8, s=5) saturating C_{1,2} on Lambda^3(F_2^8) to full rank 56/56 (THM-34.3)",
+)
+def test_lt_g67() -> XorAndCircuit:
+    cb = CircuitBuilder("LT-G67_SingleDepth2Gate_Lambda3_FullSaturation", 8)
+    xw = [cb.inp(i) for i in range(8)]
+    u2 = cb.xor(cb.mul(xw[0], xw[1]), cb.mul(xw[2], xw[3]))
+    v2 = cb.xor(cb.mul(xw[4], xw[5]), cb.mul(xw[6], xw[7]))
+    circ = cb.build([cb.mul(u2, v2)])
+    assert circ.n == 8 and circ.s == 5 and circ.m == 1
+    return circ
+
+
+def _c12_matrix_t34(N: int, forms4: List[Tuple[int, int, int, int]]) -> np.ndarray:
+    all3 = list(combinations(range(N), 3))
+    all2 = list(combinations(range(N), 2))
+    idx2 = {t: i for i, t in enumerate(all2)}
+    M = np.zeros((N * len(all2), len(all3)), dtype=np.uint8)
+    p2c = {}
+    for t in forms4:
+        for p1, p2 in combinations(range(4), 2):
+            ab = (t[p1], t[p2])
+            cd = tuple(t[k] for k in range(4) if k != p1 and k != p2)
+            p2c.setdefault(ab, []).append(idx2[cd])
+    for col, (i, j, k) in enumerate(all3):
+        for m_v, ab in ((i, (j, k)), (j, (i, k)), (k, (i, j))):
+            for cd_idx in p2c.get(ab, ()):
+                M[m_v * len(all2) + cd_idx, col] ^= 1
+    return M
+
+
+@register_litmus(
+    "THM-34.2",
+    "Quadratic-Ceiling Theta(N^2) GL_N(F_2)-Invariant Cubic-Probe Singularity Kernel V_{Lambda^3}(Phi_4) (codims 6N-20 & 3N-9) & Galois Tensor-Product Collapse on F_{2^d}-Twisted 4-Forms",
+)
+def test_thm_34_2() -> None:
+    for N in (6, 7, 8, 9, 10):
+        assert gf2_rank(_c12_matrix_t34(N, [(0, 1, 2, 3)])) == 6 * N - 20
+
+    N = 8
+    all3 = list(combinations(range(N), 3))
+    all4 = list(combinations(range(N), 4))
+    phi4_rat = [(0, 1, 2, 3), (4, 5, 6, 7)]
+    free_rat = [
+        idx for idx, t3 in enumerate(all3)
+        if len([x for x in t3 if x < 4]) < 2 and not (len([x for x in t3 if x >= 4]) >= 2 and 7 in t3)
+    ]
+    assert len(free_rat) == 56 - 28 - 15
+    rng = np.random.default_rng(3402)
+    for _ in range(15):
+        Z = np.zeros(56, dtype=np.uint8)
+        for fi in free_rat:
+            Z[fi] = rng.integers(0, 2)
+        iotas = [set() for _ in range(N)]
+        for idx, (i, j, k) in enumerate(all3):
+            if Z[idx]:
+                iotas[i].add((j, k))
+                iotas[j].add((i, k))
+                iotas[k].add((i, j))
+        oms = np.zeros((N, N, N), dtype=np.uint8)
+        for m in range(N):
+            for t in phi4_rat:
+                for p1, p2 in combinations(range(4), 2):
+                    if (t[p1], t[p2]) in iotas[m]:
+                        c, d = [t[q] for q in range(4) if q != p1 and q != p2]
+                        oms[m, c, d] ^= 1
+                        oms[m, d, c] ^= 1
+            nz = np.nonzero(oms[m])
+            if len(nz[0]):
+                i0, j0 = int(nz[0][0]), int(nz[1][0])
+                proj = (oms[m][:, j0 : j0 + 1] & oms[m][i0 : i0 + 1, :]) ^ (oms[m][:, i0 : i0 + 1] & oms[m][j0 : j0 + 1, :])
+                assert np.array_equal(oms[m], proj)
+        for m1, m2 in combinations(range(N), 2):
+            A, B = oms[m1], oms[m2]
+            if not np.any(A) or not np.any(B):
+                continue
+            for p0, p1, p2, p3 in all4:
+                assert (
+                    (A[p0, p1] & B[p2, p3]) ^ (B[p0, p1] & A[p2, p3])
+                    ^ (A[p0, p2] & B[p1, p3]) ^ (B[p0, p2] & A[p1, p3])
+                    ^ (A[p0, p3] & B[p1, p2]) ^ (B[p0, p3] & A[p1, p2])
+                ) == 0
+
+    def f8_mul(a: int, b: int) -> int:
+        res = 0
+        for _ in range(3):
+            if b & 1:
+                res ^= a
+            hi = a & 4
+            a = (a << 1) & 7
+            if hi:
+                a ^= 3
+            b >>= 1
+        return res
+
+    phi4_f8 = []
+    for e0 in range(3):
+        for e1 in range(3):
+            for e2 in range(3):
+                for e3 in range(3):
+                    p = 2
+                    for e in (e0, e1, e2, e3):
+                        p = f8_mul(p, 1 << e)
+                    p2 = f8_mul(p, p)
+                    if (p ^ p2 ^ f8_mul(p2, p2)) == 1:
+                        phi4_f8.append((e0, 3 + e1, 6 + e2, 9 + e3))
+    assert len(phi4_f8) == 55 and gf2_rank(_c12_matrix_t34(12, phi4_f8)) == 156
+    return None
+
+
+@register_litmus(
+    "THM-34.3",
+    "Universal O_d(N^{min(j,d-j)}) Single-Probe Contraction Ceiling Meta-Theorem & Single-Depth-2-AND-Gate Theta(N^3) Saturation on LT-G67 (56/56 at N=8, 106/120 at N=10)",
+)
+def test_thm_34_3() -> None:
+    circ67 = test_lt_g67()
+    anf8 = circ67.truth_table()[:, 0].copy()
+    for b in range(8):
+        st = 1 << b
+        for m_i in range(256):
+            if m_i & st:
+                anf8[m_i] ^= anf8[m_i ^ st]
+    omega4_8 = [tuple(b for b in range(8) if (m_i >> b) & 1) for m_i in range(256) if m_i.bit_count() == 4 and anf8[m_i]]
+    assert len(omega4_8) == 4 and gf2_rank(_c12_matrix_t34(8, omega4_8)) == 56
+
+    omega4_10 = [tuple(sorted((2 * i, 2 * i + 1, 2 * j, 2 * j + 1))) for i in range(2) for j in range(2, 5)]
+    assert gf2_rank(_c12_matrix_t34(10, omega4_10)) == 106
+
+    for k in (2, 3, 4, 5):
+        for j in (1, 2, 3):
+            if k < j:
+                continue
+            num = min(math.comb(24, k), math.comb(24, k - j) * math.comb(24, 4 - j))
+            den = math.comb(4, j) * math.comb(20, k - j)
+            ratio = num / den
+            if j in (1, 3):
+                assert ratio <= 24
+            else:
+                assert ratio <= math.comb(24, 2)
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -7942,7 +8393,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G65 & THM-21.1..33.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G67 & THM-21.1..34.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
