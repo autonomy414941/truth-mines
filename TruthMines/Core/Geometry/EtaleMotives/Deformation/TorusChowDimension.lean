@@ -2,6 +2,7 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SupportedTimeSpecialization
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.CenterCharts
+public import TruthMines.Core.Geometry.EtaleMotives.RelativeAffineChart
 public import TruthMines.Core.Geometry.EtaleMotives.AffineLineChowGenerators
 public import TruthMines.Core.Geometry.EtaleMotives.FieldExtensionSchemeDimension
 public import TruthMines.Core.Geometry.EtaleMotives.CompatibleFlatChowPull
@@ -20,27 +21,9 @@ local notation "S" => Spec (CommRingCat.of F)
 local notation "A" => 𝔸(oneVar; S)
 local notation "q" => (A ↘ S)
 
-/-- The parameter used by the Rees deformation is a genuine coordinate on the affine line. -/
-def polynomialLineIso : polynomialScheme F ≅ A :=
-  Scheme.Spec.mapIso (MvPolynomial.uniqueAlgEquiv F oneVar).toRingEquiv.toCommRingCatIso.op ≪≫
-    (AffineSpace.SpecIso oneVar (CommRingCat.of F)).symm
-
-@[reassoc (attr := simp)] theorem polynomialLineIso_over :
-    (polynomialLineIso F).hom ≫ q = polynomialProjection F := by
-  simp only [polynomialLineIso,Iso.trans_hom,Iso.symm_hom,Category.assoc,AffineSpace.SpecIso_inv_over]
-  change Spec.map _ ≫ Spec.map _ = Spec.map _
-  rw [← Spec.map_comp]
-  apply congrArg Spec.map
-  exact CommRingCat.hom_ext (RingHom.ext fun a ↦ (MvPolynomial.uniqueAlgEquiv F oneVar).commutes a)
-
-@[reassoc (attr := simp)] theorem torusInclusion_over :
-    torusInclusion F ≫ polynomialProjection F = torusBase F := by
-  rw [torusInclusion,polynomialProjection,torusBase,← Spec.map_comp]
-  apply congrArg Spec.map
-  exact CommRingCat.hom_ext (RingHom.ext fun a ↦ Polynomial.toLaurent_C a)
-
 private theorem torus_factor :
-    ((torusInclusion F ≫ (polynomialLineIso F).hom) ≫ q) = torusBase F := by simp
+    ((torusInclusion F ≫ (ChowPush.ProjectiveLine.nativeAffineIso F oneVar).inv) ≫ q) = torusBase F := by
+  rw [Category.assoc,ChowPush.ProjectiveLine.nativeAffineIso_inv_over,torusInclusion_over]
 
 instance torusBase_lft : LocallyOfFiniteType (torusBase F) := by
   rw [← torus_factor F]; infer_instance
@@ -61,7 +44,7 @@ instance torusProduct_noetherian {X : Scheme.{u}} [AlgebraicGeometry.IsNoetheria
   exact {}
 
 theorem torusBase_pureOne : FibersOfPureDimension (torusBase F) 1 := by
-  have h := FibersOfPureDimension.comp (torusInclusion F ≫ (polynomialLineIso F).hom) q
+  have h := FibersOfPureDimension.comp (torusInclusion F ≫ (ChowPush.ProjectiveLine.nativeAffineIso F oneVar).inv) q
     (affineLine_pureOne oneVar S) (ChowPush.quasiFinite_pureDimension_zero _)
   have transport {a b : torus F ⟶ S} [LocallyOfFiniteType a] [LocallyOfFiniteType b] (he : a = b)
       (ha : FibersOfPureDimension a 1) : FibersOfPureDimension b 1 := by subst b; exact ha

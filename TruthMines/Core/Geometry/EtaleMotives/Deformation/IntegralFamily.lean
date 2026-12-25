@@ -14,19 +14,19 @@ variable {F : Type u} [Field F] {X : Scheme.{u}} (s : X ⟶ Spec (CommRingCat.of
 local notation "G" => pullback s (torusBase F)
 local notation "π" => pullback.fst s (torusBase F)
 local notation "v" => pullback.snd s (torusBase F)
-local notation "e" => torusInclusion F ≫ Iso.hom (polynomialLineIso F)
+local notation "e" => torusInclusion F ≫ Iso.inv (ChowPush.ProjectiveLine.nativeAffineIso F PUnit)
 local notation "B" => Spec (CommRingCat.of F)
 local notation "A" => 𝔸(PUnit; X)
 local notation "AF" => 𝔸(PUnit; B)
 
 def torusProductIntoLine : G ⟶ A :=
   (AffineSpace.isPullback_map (n := PUnit) s).lift (v ≫ e) π (by
-    rw [Category.assoc,Category.assoc,polynomialLineIso_over,torusInclusion_over,pullback.condition])
+    rw [Category.assoc,Category.assoc,ChowPush.ProjectiveLine.nativeAffineIso_inv_over,torusInclusion_over,pullback.condition])
 
 theorem torusProductIntoLine_cartesian : IsPullback v (torusProductIntoLine s) (e) (AffineSpace.map PUnit s) := by
   apply IsPullback.of_bot (t := AffineSpace.isPullback_map (n := PUnit) s)
   · rw [show torusProductIntoLine s ≫ A ↘ X = π from (AffineSpace.isPullback_map (n := PUnit) s).lift_snd ..,
-      Category.assoc,polynomialLineIso_over,torusInclusion_over]
+      Category.assoc,ChowPush.ProjectiveLine.nativeAffineIso_inv_over,torusInclusion_over]
     exact (IsPullback.of_hasPullback s (torusBase F)).flip
   · exact ((AffineSpace.isPullback_map (n := PUnit) s).lift_fst ..).symm
 
