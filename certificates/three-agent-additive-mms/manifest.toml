@@ -4,9 +4,9 @@ description = "Exact integer Motzkin proof-tree certificate proving (12/13)-maxi
 
 [[claims]]
 id = "three-agent-additive-goods-mms-12-13"
-summary = "Dual-verify (C++20 128-bit integer and independent pure Python) the 658,237-leaf exact Motzkin proof tree discharging TruthMines.ThreeAgentMMS.Main.checkRootProof 12 13, plus 5/6 positive control and four tampered negative controls."
+summary = "Dual-verify (C++20 128-bit integer and independent pure Python) the 658,237-leaf exact Motzkin proof tree discharging TruthMines.Results.ThreeAgentMMS.checkRootProof 12 13 (defined in TruthMines.Results.ThreeAgentMMS.Statement and proved sound in TruthMines.Results.ThreeAgentMMS.Solution), plus 5/6 positive control and four tampered negative controls."
 tier = "standard"
-lean_reduction = ["TruthMines.ThreeAgentMMS.Main"]
+lean_reduction = ["TruthMines.Results.ThreeAgentMMS.Solution"]
 
 [[claims.inputs]]
 path = "proof_12_13.bin.xz"

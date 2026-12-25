@@ -3,7 +3,7 @@
 This directory contains the exact integer Motzkin transposition proof-tree certificate
 (`proof_12_13.bin.xz`) and dual independent verifiers (`verify.cpp` and `independent_verify.py`)
 discharging the finite emptiness hypothesis `∃ tree : ProofNode, checkRootProof 12 13 tree = true`
-formalized in [`TruthMines/ThreeAgentMMS/Main.lean`](../../TruthMines/ThreeAgentMMS/Main.lean).
+formalized in [`TruthMines/Results/ThreeAgentMMS/Statement.lean`](../../TruthMines/Results/ThreeAgentMMS/Statement.lean) and [`Solution.lean`](../../TruthMines/Results/ThreeAgentMMS/Solution.lean).
 
 Together with the Lean 4 soundness proof `threeAgentAdditiveGoodsMMS_twelve_thirteenths`, this
 establishes that every 3-agent indivisible-goods instance with nonnegative additive valuations

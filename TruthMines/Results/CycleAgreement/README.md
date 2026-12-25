@@ -9,7 +9,7 @@ boundary is exact.
 | Ports | Can a deterministic linearizable $(n,3)$ object be equivalent to the task? | Reason |
 | --- | --- | --- |
 | 4 | Yes | [`Claim.diagonal`](Statement.lean) (proved in [Solution.lean](Solution.lean) via [Diagonal.lean](Diagonal.lean)) gives an implementation from any task solution and registers. |
-| 5 or more | No | [`FivePorts.five`](../../FivePorts/Five.lean) extracts $(3,2)$ agreement from every such object. |
+| 5 or more | No | [`FivePorts.five`](../FivePorts/Solution.lean) extracts $(3,2)$ agreement from every such object. |
 
 The negative comparison uses the published
 [Chaudhuri–Reiners partial order theorem](https://www.cs.toronto.edu/~samvas/teaching/2415/handouts/ChaudhuriReiners1996SAPartialOrder.pdf#page=8),
@@ -17,7 +17,7 @@ also [Zhu, Theorem 1](https://drops.dagstuhl.de/storage/00lipics/lipics-vol361-o
 It requires a bound of at least three decisions on three processes when
 given arbitrary solutions of $(n,3)$ with $n\ge5$. This use of an external
 impossibility parallels Theorem 31 in the 2019 paper. Both protocol
-theorems are checked in Lean. [The five-port proof](../../FivePorts/README.md)
+theorems are checked in Lean. [The five-port proof](../FivePorts/README.md)
 explains the new obstruction between the diagonal and the
 [earlier $n\ge2k$ range](../AgreementExtraction/README.md).
 

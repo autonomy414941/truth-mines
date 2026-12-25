@@ -77,10 +77,10 @@ private theorem permExponent_sum (σ : Equiv.Perm (Fin N)) :
     ∑ i, permExponent σ i = ∑ i : Fin N, (i.val : ℤ) :=
   Equiv.sum_comp σ⁻¹ (fun i : Fin N => (i.val : ℤ))
 
-private theorem permSign_star (σ : Equiv.Perm (Fin N)) :
+theorem permSign_star (σ : Equiv.Perm (Fin N)) :
     star (permSign σ) = permSign σ := by simp [permSign]
 
-private theorem permSign_square (σ : Equiv.Perm (Fin N)) :
+theorem permSign_square (σ : Equiv.Perm (Fin N)) :
     permSign σ * permSign σ = 1 := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h|h <;> simp [permSign,h]
 

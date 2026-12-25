@@ -262,9 +262,9 @@ private theorem boundedWord_surj (l : List ℤ) (hd : wordDegree l ≤ d)
       omega
     _ = l := List.ofFn_get l
 
-/-- Each trace-polynomial filtration is finite dimensional. The finite
-index enumerates only words with nonzero exponents, length at most d,
-and each exponent in [-d,d]. -/
+/-- Each trace-polynomial filtration is finite dimensional. After removing
+zero exponents, the remaining words are contained in the finite index
+of all words of length at most d with exponents in [-d,d]. -/
 instance finiteDimensional_traceSpan (N d : ℕ) : FiniteDimensional ℂ (traceSpan N d) := by
   let S := Submodule.span ℂ (Set.range (fun i : BoundedWordIndex d => traceWord N (boundedWord d i)))
   have : FiniteDimensional ℂ S := FiniteDimensional.span_of_finite _ (Set.finite_range _)
