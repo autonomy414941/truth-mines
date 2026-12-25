@@ -107,7 +107,9 @@ private theorem rees_proj_projection (e : I.map f = J) :
   apply Subtype.ext
   exact Polynomial.map_C f
 
-private theorem rees_proj_compare (e : I.map f = J) :
+/-- The genuine coefficientwise map on the Rees Proj is the morphism
+characterized by the exceptional Cartier universal property. -/
+theorem reesProjMap_eq_compareTo (e : I.map f = J) :
     Proj.map (mapReesPieces f I J e.le) (mapReesPieces_irrelevant f I J e) = compareTo I f J e :=
   ext_of_cartier I (compareTo_cartier I f J e) (rees_proj_projection f I J e) (compareTo_projection I f J e)
 
@@ -116,7 +118,7 @@ actual functorial map of blowups; even the base ring map need not be flat. -/
 @[reassoc] theorem projectivizedNormalMap_embedding (e : I.map f = J) :
     projectivizedNormalMap f I J e ≫ exceptionalEmbedding I =
       exceptionalEmbedding J ≫ compareTo I f J e := by
-  rw [←rees_proj_compare f I J e]
+  rw [←reesProjMap_eq_compareTo f I J e]
   simp only [projectivizedNormalMap,exceptionalEmbedding,←Proj.map_comp,graded_square]
 
 variable {X : Scheme.{u}} (𝓘 : X.IdealSheafData)
