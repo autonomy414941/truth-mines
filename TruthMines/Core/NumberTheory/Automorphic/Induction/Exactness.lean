@@ -394,7 +394,8 @@ open TruthMines.Core.NumberTheory.Arith
 
 variable {F : Type*} [Field F] [NumberField F]
 
-private theorem finitePlaceGL_totallyDisconnected (n : ℕ) (v : FinPlace F) :
+/-- The actual finite-place general linear group is totally disconnected. -/
+theorem finitePlaceGL_totallyDisconnected (n : ℕ) (v : FinPlace F) :
     TotallyDisconnectedSpace (FinitePlaceGL n v) := by
   let A := Matrix (Fin n) (Fin n) (Place.fin v).Completion
   let : TotallyDisconnectedSpace A :=
