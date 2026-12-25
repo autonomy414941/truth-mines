@@ -6,7 +6,9 @@ import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Topology.Algebra.MvPolynomial
+import TruthMines.Core.LinearAlgebra.Matrix.InfiniteCauchyBinet
+import TruthMines.Core.Analysis.FiniteProductSum
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Tactic.FieldSimp
@@ -283,22 +285,6 @@ end CauchyDeterminant
 
 section SchurAnalytic
 
-private theorem continuous_mvEval {n : ℕ} (p : MvPolynomial (Fin n) ℂ) :
-    Continuous (fun x : Fin n → ℂ => MvPolynomial.eval x p) := by
-  induction p using MvPolynomial.induction_on with
-  | C a =>
-    simpa only [MvPolynomial.eval_C] using (continuous_const : Continuous fun _ : Fin n → ℂ => a)
-  | add p q hp hq =>
-    have heq : (fun x : Fin n → ℂ => MvPolynomial.eval x (p + q)) =
-        (fun x => MvPolynomial.eval x p) + (fun x => MvPolynomial.eval x q) :=
-      funext fun x => map_add (MvPolynomial.eval x) p q
-    rw [heq]; exact hp.add hq
-  | mul_X p i hp =>
-    have heq : (fun x : Fin n → ℂ => MvPolynomial.eval x (p * MvPolynomial.X i)) =
-        (fun x => MvPolynomial.eval x p) * (fun x => x i) :=
-      funext fun x => by rw [map_mul, MvPolynomial.eval_X]; rfl
-    rw [heq]; exact hp.mul (continuous_apply i)
-
 private theorem sign_revPerm_mul_self (n : ℕ) :
     ((Equiv.Perm.sign (Fin.revPerm (n := n)) : ℤ) : ℂ) *
       ((Equiv.Perm.sign (Fin.revPerm (n := n)) : ℤ) : ℂ) = 1 := by
@@ -308,78 +294,7 @@ private theorem norm_perm_sign (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     ‖((Equiv.Perm.sign σ : ℤ) : ℂ)‖ = 1 := by
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h <;> simp [h]
 
-private theorem summable_pi_fin_prod :
-    ∀ {n : ℕ} {f : Fin n → ℕ → ℝ},
-      (∀ i m, 0 ≤ f i m) →
-      (∀ i, Summable (f i)) →
-      Summable (fun k : Fin n → ℕ => ∏ i : Fin n, f i (k i))
-  | 0, _, _, _ => by
-    have : Unique (Fin 0 → ℕ) := inferInstance
-    exact (hasSum_fintype _).summable
-  | n + 1, f, hnn, hsum => by
-    let e : (ℕ × (Fin n → ℕ)) ≃ (Fin (n + 1) → ℕ) :=
-      { toFun := fun p => Fin.cons p.1 p.2
-        invFun := fun k => (k 0, fun i => k i.succ)
-        left_inv := fun ⟨a, b⟩ => by simp
-        right_inv := fun k => by funext i; refine Fin.cases ?_ ?_ i <;> simp }
-    have hIH := summable_pi_fin_prod (f := fun i : Fin n => f i.succ)
-      (fun i m => hnn i.succ m) (fun i => hsum i.succ)
-    rw [← e.summable_iff]
-    have hprod_fn : (fun p : ℕ × (Fin n → ℕ) => ∏ i : Fin (n + 1), f i (e p i)) =
-        fun p => f 0 p.1 * ∏ i : Fin n, f i.succ (p.2 i) := by
-      funext ⟨a, b⟩
-      rw [Fin.prod_univ_succ]
-      simp [e]
-    change Summable (fun p : ℕ × (Fin n → ℕ) => ∏ i : Fin (n + 1), f i (e p i))
-    rw [hprod_fn]
-    refine (summable_prod_of_nonneg (f := fun p : ℕ × (Fin n → ℕ) =>
-      f 0 p.1 * ∏ i : Fin n, f i.succ (p.2 i)) fun p => mul_nonneg (hnn 0 p.1)
-      (Finset.prod_nonneg fun i _ => hnn i.succ (p.2 i))).mpr ⟨?_, ?_⟩
-    · intro a
-      exact hIH.mul_left (f 0 a)
-    · have hts (a : ℕ) : (∑' b : Fin n → ℕ, f 0 a * ∏ i : Fin n, f i.succ (b i)) =
-          f 0 a * ∑' b : Fin n → ℕ, ∏ i : Fin n, f i.succ (b i) := tsum_mul_left
-      simp_rw [hts]
-      exact (hsum 0).mul_right _
-
-private theorem hasSum_pi_fin_prod :
-    ∀ {n : ℕ} {f : Fin n → ℕ → ℂ} {L : Fin n → ℂ},
-      (∀ i, HasSum (f i) (L i)) →
-      (∀ i, Summable (fun m => ‖f i m‖)) →
-      HasSum (fun k : Fin n → ℕ => ∏ i : Fin n, f i (k i)) (∏ i : Fin n, L i)
-  | 0, _, _, _, _ => by
-    have h := hasSum_fintype (fun _ : Fin 0 → ℕ => (1 : ℂ))
-    simp
-  | n + 1, f, L, hhas, hnorm => by
-    let e : (ℕ × (Fin n → ℕ)) ≃ (Fin (n + 1) → ℕ) :=
-      { toFun := fun p => Fin.cons p.1 p.2
-        invFun := fun k => (k 0, fun i => k i.succ)
-        left_inv := fun ⟨a, b⟩ => by simp
-        right_inv := fun k => by funext i; refine Fin.cases ?_ ?_ i <;> simp }
-    have hIH := hasSum_pi_fin_prod (f := fun i : Fin n => f i.succ)
-      (L := fun i : Fin n => L i.succ) (fun i => hhas i.succ) (fun i => hnorm i.succ)
-    have hsn : Summable (fun k : Fin (n + 1) → ℕ => ‖∏ i : Fin (n + 1), f i (k i)‖) := by
-      have heq : (fun k : Fin (n + 1) → ℕ => ‖∏ i : Fin (n + 1), f i (k i)‖) =
-          fun k => ∏ i : Fin (n + 1), ‖f i (k i)‖ := by
-        funext k; rw [norm_prod]
-      rw [heq]
-      exact summable_pi_fin_prod (f := fun i m => ‖f i m‖) (fun _ _ => norm_nonneg _) hnorm
-    suffices hts : (∑' k : Fin (n + 1) → ℕ, ∏ i : Fin (n + 1), f i (k i)) = ∏ i : Fin (n + 1), L i by
-      exact hts ▸ hsn.of_norm.hasSum
-    have hcomp : Summable (fun p : ℕ × (Fin n → ℕ) => ∏ i : Fin (n + 1), f i (e p i)) :=
-      hsn.of_norm.comp_injective e.injective
-    rw [← e.tsum_eq, hcomp.tsum_prod]
-    have hinner (a : ℕ) :
-        (∑' b : Fin n → ℕ, ∏ i : Fin (n + 1), f i (e (a, b) i)) =
-          f 0 a * ∏ i : Fin n, L i.succ := by
-      have hfn : (fun b : Fin n → ℕ => ∏ i : Fin (n + 1), f i (e (a, b) i)) =
-          fun b => f 0 a * ∏ i : Fin n, f i.succ (b i) := by
-        funext b; rw [Fin.prod_univ_succ]; simp [e]
-      rw [hfn, tsum_mul_left, hIH.tsum_eq]
-    simp_rw [hinner]
-    rw [tsum_mul_right, (hhas 0).tsum_eq, Fin.prod_univ_succ]
-
-private theorem eval_polynomialAlternant_eq_det {n : ℕ} (x : Fin n → ℂ) (m : Fin n → ℕ) :
+theorem eval_polynomialAlternant_eq_det {n : ℕ} (x : Fin n → ℂ) (m : Fin n → ℕ) :
     MvPolynomial.eval x (polynomialAlternant m) =
       (Matrix.of fun i j : Fin n => x i ^ (m j + descentExponents j)).det := by
   unfold polynomialAlternant
@@ -388,7 +303,7 @@ private theorem eval_polynomialAlternant_eq_det {n : ℕ} (x : Fin n → ℂ) (m
   ext i j
   simp [map_pow, MvPolynomial.eval_X]
 
-private theorem eval_polynomialAlternant_zero_eq_sign_vandermonde {n : ℕ} (x : Fin n → ℂ) :
+theorem eval_polynomialAlternant_zero_eq_sign_vandermonde {n : ℕ} (x : Fin n → ℂ) :
     MvPolynomial.eval x (polynomialAlternant (0 : Fin n → ℕ)) =
       ((Equiv.Perm.sign (Fin.revPerm (n := n)) : ℤ) : ℂ) * (Matrix.vandermonde x).det := by
   rw [eval_polynomialAlternant_eq_det]
@@ -401,7 +316,7 @@ private theorem eval_polynomialAlternant_zero_eq_sign_vandermonde {n : ℕ} (x :
     rw [Fin.val_rev]; congr 1; omega
   rw [hM, Matrix.det_permute']
 
-private theorem eval_polynomialAlternant_zero_mul_self {n : ℕ} (x y : Fin n → ℂ) :
+theorem eval_polynomialAlternant_zero_mul_self {n : ℕ} (x y : Fin n → ℂ) :
     MvPolynomial.eval x (polynomialAlternant (0 : Fin n → ℕ)) *
       MvPolynomial.eval y (polynomialAlternant (0 : Fin n → ℕ)) =
     (Matrix.vandermonde x).det * (Matrix.vandermonde y).det := by
@@ -414,7 +329,7 @@ private theorem eval_polynomialAlternant_zero_mul_self {n : ℕ} (x y : Fin n �
           ((Matrix.vandermonde x).det * (Matrix.vandermonde y).det) := by ring
     _ = _ := by rw [sign_revPerm_mul_self, one_mul]
 
-private theorem exists_injective_approx {n : ℕ} (x : Fin n → ℂ) {r R : ℝ}
+theorem exists_injective_approx {n : ℕ} (x : Fin n → ℂ) {r R : ℝ}
     (hx : ∀ i, ‖x i‖ ≤ r) (hr : r < R) :
     ∃ xm : ℕ → Fin n → ℂ,
       (∀ m, Function.Injective (xm m)) ∧
@@ -496,7 +411,7 @@ private theorem exists_injective_approx {n : ℕ} (x : Fin n → ℂ) {r R : ℝ
       exact Complex.continuous_ofReal.tendsto 0 |>.comp hr0
     simpa [xm] using tendsto_const_nhds.add (tendsto_const_nhds.mul h0)
 
-private theorem eval_schurPolynomial_scale {n : ℕ} (s : SchurPartition n)
+theorem eval_schurPolynomial_scale {n : ℕ} (s : SchurPartition n)
     (t : ℂ) (x : Fin n → ℂ) :
     MvPolynomial.eval (fun i => t * x i) (schurPolynomial s) =
       t ^ (∑ i : Fin n, s.val i) * MvPolynomial.eval x (schurPolynomial s) := by
@@ -543,7 +458,7 @@ private theorem eval_schurPolynomial_scale {n : ℕ} (s : SchurPartition n)
     · subst ht
       have hcontL : Continuous (fun w : ℂ =>
           MvPolynomial.eval (fun i => w * x i) (schurPolynomial s)) :=
-        (continuous_mvEval (schurPolynomial s)).comp
+        (MvPolynomial.continuous_eval (schurPolynomial s)).comp
           (continuous_pi fun i => continuous_id.mul continuous_const)
       have hcontR : Continuous (fun w : ℂ =>
           w ^ (∑ i : Fin n, s.val i) * MvPolynomial.eval x (schurPolynomial s)) :=
@@ -594,12 +509,12 @@ private theorem eval_schurPolynomial_scale {n : ℕ} (s : SchurPartition n)
     (lt_add_one r)
   have hL : Tendsto (fun m => MvPolynomial.eval (fun i => t * xm m i) (schurPolynomial s))
       atTop (𝓝 (MvPolynomial.eval (fun i => t * x i) (schurPolynomial s))) :=
-    ((continuous_mvEval (schurPolynomial s)).comp
+    ((MvPolynomial.continuous_eval (schurPolynomial s)).comp
       (continuous_pi fun i => continuous_const.mul (continuous_apply i))).tendsto x |>.comp hxm_tend
   have hR : Tendsto (fun m => t ^ (∑ i : Fin n, s.val i) *
       MvPolynomial.eval (xm m) (schurPolynomial s))
       atTop (𝓝 (t ^ (∑ i : Fin n, s.val i) * MvPolynomial.eval x (schurPolynomial s))) :=
-    tendsto_const_nhds.mul ((continuous_mvEval (schurPolynomial s)).tendsto x |>.comp hxm_tend)
+    tendsto_const_nhds.mul ((MvPolynomial.continuous_eval (schurPolynomial s)).tendsto x |>.comp hxm_tend)
   exact tendsto_nhds_unique hL (hR.congr fun m => (hpoly (xm m) (hxm_inj m)).symm)
 
 private theorem norm_le_of_torus_bound {n : ℕ} (p : MvPolynomial (Fin n) ℂ)
@@ -785,11 +700,15 @@ private theorem summable_schurPartition_pow {n : ℕ} {q : ℝ} (hq0 : 0 ≤ q) 
         fun k : Fin n → ℕ => ∏ i : Fin n, q ^ k i := by
       funext k; rw [Finset.prod_pow_eq_pow_sum]
     rw [hpow]
-    exact summable_pi_fin_prod (fun _ _ => by positivity)
-      (fun _ => summable_geometric_of_lt_one hq0 hq1)
+    have h := (TruthMines.Core.Analysis.summable_norm_prod_and_tsum
+      (fun (_ : Fin n) k => q ^ k)
+      (fun _ => by simpa only [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hq0 _)] using
+        summable_geometric_of_lt_one hq0 hq1)).1
+    simpa only [Real.norm_eq_abs, abs_of_nonneg (Finset.prod_nonneg fun i _ => pow_nonneg hq0 _)]
+      using h
   exact hfull.comp_injective Subtype.val_injective
 
-private def schurToStrictAntiEquiv (n : ℕ) :
+def schurToStrictAntiEquiv (n : ℕ) :
     SchurPartition n ≃ {μ : Fin n → ℕ // StrictAnti μ} where
   toFun s := ⟨fun j => s.val j + descentExponents j, fun i j hij => by
     have h1 : s.val j ≤ s.val i := s.property hij.le
@@ -839,66 +758,6 @@ private def schurToStrictAntiEquiv (n : ℕ) :
         omega
     exact Nat.sub_add_cancel hge
 
-private def strictAntiPermEquiv (n : ℕ) :
-    ({μ : Fin n → ℕ // StrictAnti μ} × Equiv.Perm (Fin n)) ≃
-      {k : Fin n → ℕ // Function.Injective k} where
-  toFun p := ⟨p.1.val ∘ p.2, p.1.property.injective.comp p.2.injective⟩
-  invFun k :=
-    let e := Tuple.sort (fun i => OrderDual.toDual (k.val i))
-    have hanti : Antitone (k.val ∘ e) := fun a b hab =>
-      Tuple.monotone_sort (fun i => OrderDual.toDual (k.val i)) hab
-    have hinj_e : Function.Injective (k.val ∘ e) := k.property.comp e.injective
-    have hsanti : StrictAnti (k.val ∘ e) := fun a b hab =>
-      lt_of_le_of_ne (hanti hab.le) (fun heq => hab.ne (hinj_e heq.symm))
-    (⟨k.val ∘ e, hsanti⟩, e.symm)
-  left_inv p := by
-    rcases p with ⟨⟨μ, hμ⟩, τ⟩
-    have hanti_sort : Antitone (μ ∘ τ ∘ Tuple.sort (fun i => OrderDual.toDual ((μ ∘ τ) i))) :=
-      fun _ _ hab => Tuple.monotone_sort (fun i => OrderDual.toDual ((μ ∘ τ) i)) hab
-    have hinj_sort : Function.Injective (μ ∘ τ ∘ Tuple.sort (fun i => OrderDual.toDual ((μ ∘ τ) i))) :=
-      hμ.injective.comp (τ.injective.comp (Tuple.sort _).injective)
-    have hsort : StrictAnti (μ ∘ τ ∘ Tuple.sort (fun i => OrderDual.toDual ((μ ∘ τ) i))) :=
-      fun a b hab => lt_of_le_of_ne (hanti_sort hab.le) (fun heq => hab.ne (hinj_sort heq.symm))
-    have heq_perm : τ * Tuple.sort (fun i => OrderDual.toDual ((μ ∘ τ) i)) = 1 := by
-      let σ := τ * Tuple.sort (fun i => OrderDual.toDual ((μ ∘ τ) i))
-      have hσ_mono : StrictMono σ := by
-        intro a b hab
-        have hlt : μ (σ b) < μ (σ a) := hsort hab
-        by_contra h
-        push Not at h
-        exact not_lt_of_ge (hμ.antitone h) hlt
-      have hmono_id : ∀ (f : Fin n → Fin n), StrictMono f → ∀ i : Fin n, i.val ≤ (f i).val := by
-        intro f hf ⟨k, hk⟩
-        induction k with
-        | zero => exact Nat.zero_le _
-        | succ k ih =>
-          have h1 := ih (Nat.lt_of_succ_lt hk)
-          have h2 : (f ⟨k, Nat.lt_of_succ_lt hk⟩).val < (f ⟨k + 1, hk⟩).val :=
-            hf (show (⟨k, _⟩ : Fin n) < ⟨k + 1, hk⟩ from Nat.lt_succ_self k)
-          dsimp only at h1 h2 ⊢; omega
-      have hσ_inv_mono : StrictMono (σ.symm : Fin n → Fin n) := by
-        intro a b hab
-        by_contra h
-        push Not at h
-        have := hσ_mono.monotone h
-        simp only [Equiv.apply_symm_apply] at this
-        exact not_lt_of_ge this hab
-      ext i
-      have h1 := hmono_id σ hσ_mono i
-      have h2 := hmono_id σ.symm hσ_inv_mono (σ i)
-      simp only [Equiv.symm_apply_apply] at h2
-      exact Nat.le_antisymm h2 h1
-    have hτ : Tuple.sort (fun i => OrderDual.toDual ((μ ∘ τ) i)) = τ⁻¹ :=
-      eq_inv_of_mul_eq_one_right heq_perm
-    apply Prod.ext
-    · apply Subtype.ext; funext i
-      change μ (τ (Tuple.sort (fun j => OrderDual.toDual ((μ ∘ τ) j)) i)) = μ i
-      rw [hτ]; simp
-    · change (Tuple.sort (fun j => OrderDual.toDual ((μ ∘ τ) j))).symm = τ
-      rw [hτ]; rfl
-  right_inv k := by
-    apply Subtype.ext; funext i; simp
-
 private theorem cauchy_schur_hasSum_one_of_injective {n : ℕ}
     (x y : Fin n → ℂ) (hx : Function.Injective x) (hy : Function.Injective y)
     (hxy : ∀ i j, ‖x i * y j‖ < 1) :
@@ -941,119 +800,34 @@ private theorem cauchy_schur_hasSum_one_of_injective {n : ℕ}
             ∏ i : Fin n, ∏ j : Fin n, (1 - x i * y j)) *
             (∏ i : Fin n, ∏ j : Fin n, (1 - x i * y j))⁻¹ := by ring
       _ = _ := by rw [hcauchy]
-  let g (p : (Fin n → ℕ) × Equiv.Perm (Fin n)) : ℂ :=
-    ((Equiv.Perm.sign p.2 : ℤ) : ℂ) * ∏ i : Fin n, (x i * y (p.2 i)) ^ p.1 i
-  have hg_sum_σ (σ : Equiv.Perm (Fin n)) :
-      Summable (fun k : Fin n → ℕ => ‖g (k, σ)‖) := by
-    have heq : (fun k : Fin n → ℕ => ‖g (k, σ)‖) =
-        fun k : Fin n → ℕ => ∏ i : Fin n, ‖x i * y (σ i)‖ ^ k i := by
-      funext k
-      dsimp only [g]
-      rw [norm_mul, norm_perm_sign, one_mul, norm_prod]
-      apply Finset.prod_congr rfl; intro i _; rw [norm_pow]
-    rw [heq]
-    exact summable_pi_fin_prod (fun _ _ => by positivity)
-      (fun i => summable_geometric_of_lt_one (norm_nonneg _) (hxy i (σ i)))
-  have hg_hasSum_σ (σ : Equiv.Perm (Fin n)) :
-      HasSum (fun k : Fin n → ℕ => g (k, σ))
-        (((Equiv.Perm.sign σ : ℤ) : ℂ) * ∏ i : Fin n, (1 - x i * y (σ i))⁻¹) :=
-    (hasSum_pi_fin_prod
-      (fun i => hasSum_geometric_of_norm_lt_one (hxy i (σ i)))
-      (fun i => by
-        simpa only [norm_pow] using
-          summable_geometric_of_lt_one (norm_nonneg (x i * y (σ i))) (hxy i (σ i)))).mul_left _
-  have hg_sum_norm : Summable (fun p : (Fin n → ℕ) × Equiv.Perm (Fin n) => ‖g p‖) := by
-    have hswap : Summable (fun p : Equiv.Perm (Fin n) × (Fin n → ℕ) => ‖g (p.2, p.1)‖) :=
-      (summable_prod_of_nonneg (fun _ => norm_nonneg _)).mpr
-        ⟨hg_sum_σ, (hasSum_fintype _).summable⟩
-    exact (Equiv.prodComm (Fin n → ℕ) (Equiv.Perm (Fin n))).summable_iff.mpr hswap
-  let h (k : Fin n → ℕ) : ℂ :=
-    (∏ i : Fin n, x i ^ k i) * (Matrix.of fun i j : Fin n => y j ^ k i).det
-  have hh_eq (k : Fin n → ℕ) : h k = ∑ σ : Equiv.Perm (Fin n), g (k, σ) := by
-    dsimp only [h]
-    rw [← Matrix.det_transpose, Matrix.det_apply, Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro σ _
-    rw [Units.smul_def, zsmul_eq_mul]
-    dsimp only [g]
-    simp_rw [Matrix.transpose_apply, Matrix.of_apply, mul_pow, Finset.prod_mul_distrib]
-    ring
-  have hdet_tsum :
-      (Matrix.of fun i j : Fin n => (1 - x i * y j)⁻¹).det = ∑' k : Fin n → ℕ, h k := by
-    have h1 : (Matrix.of fun i j : Fin n => (1 - x i * y j)⁻¹).det =
-        ∑ σ : Equiv.Perm (Fin n),
-          ((Equiv.Perm.sign σ : ℤ) : ℂ) * ∏ i : Fin n, (1 - x i * y (σ i))⁻¹ := by
-      rw [← Matrix.det_transpose, Matrix.det_apply]
-      apply Finset.sum_congr rfl; intro σ _
-      rw [Units.smul_def, zsmul_eq_mul]
-      simp only [Matrix.transpose_apply, Matrix.of_apply]
-    rw [h1]
-    have h2 : ∑ σ : Equiv.Perm (Fin n),
-        ((Equiv.Perm.sign σ : ℤ) : ℂ) * ∏ i : Fin n, (1 - x i * y (σ i))⁻¹ =
-      ∑ σ : Equiv.Perm (Fin n), ∑' k : Fin n → ℕ, g (k, σ) :=
-      Finset.sum_congr rfl fun σ _ => (hg_hasSum_σ σ).tsum_eq.symm
-    rw [h2]
-    have hswap : (∑ σ : Equiv.Perm (Fin n), ∑' k : Fin n → ℕ, g (k, σ)) =
-        ∑' k : Fin n → ℕ, ∑ σ : Equiv.Perm (Fin n), g (k, σ) := by
-      have hsum_σ (σ : Equiv.Perm (Fin n)) : Summable (fun k : Fin n → ℕ => g (k, σ)) :=
-        (hg_sum_σ σ).of_norm
-      rw [← Summable.tsum_finsetSum (s := Finset.univ) (f := fun σ k => g (k, σ)) (fun σ _ => hsum_σ σ)]
-    rw [hswap]
-    exact tsum_congr fun k => (hh_eq k).symm
-  have hh_sum_norm : Summable (fun k : Fin n → ℕ => ‖h k‖) :=
-    Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-      (fun k => by rw [hh_eq]; exact norm_sum_le _ _)
-      (summable_sum fun σ _ => hg_sum_σ σ)
-  let S := {k : Fin n → ℕ // Function.Injective k}
-  have hh_noninj (k : Fin n → ℕ) (hk : ¬ Function.Injective k) : h k = 0 := by
-    simp only [Function.Injective, not_forall] at hk
-    obtain ⟨i, j, hij, hne⟩ := hk
-    dsimp only [h]
-    rw [Matrix.det_zero_of_row_eq hne (funext fun b => by simp [hij]), mul_zero]
-  have htsum_S : ∑' k : Fin n → ℕ, h k = ∑' k : S, h k.val := by
-    symm
-    refine tsum_subtype_eq_of_support_subset ?_
-    intro k hk; by_contra hnot; exact hk (hh_noninj k hnot)
-  let e : (SchurPartition n × Equiv.Perm (Fin n)) ≃ S :=
-    (Equiv.prodCongr (schurToStrictAntiEquiv n) (Equiv.refl _)).trans (strictAntiPermEquiv n)
-  have he_sum_norm : Summable (fun p : SchurPartition n × Equiv.Perm (Fin n) => ‖h (e p).val‖) :=
-    (hh_sum_norm.comp_injective Subtype.val_injective).comp_injective e.injective
-  have hschur_term (s : SchurPartition n) :
-      (∑' τ : Equiv.Perm (Fin n), h (e (s, τ)).val) =
-        MvPolynomial.eval x (polynomialAlternant s.val) *
-          MvPolynomial.eval y (polynomialAlternant s.val) := by
-    rw [tsum_fintype]
-    let μ (j : Fin n) : ℕ := s.val j + descentExponents j
-    have hterm (τ : Equiv.Perm (Fin n)) :
-        h (e (s, τ)).val =
-          (((Equiv.Perm.sign τ : ℤ) : ℂ) * ∏ i : Fin n, x i ^ μ (τ i)) *
-            MvPolynomial.eval y (polynomialAlternant s.val) := by
-      change (∏ i : Fin n, x i ^ μ (τ i)) *
-          (Matrix.of fun i j : Fin n => y j ^ μ (τ i)).det = _
-      have hM : (Matrix.of fun i j : Fin n => y j ^ μ (τ i)) =
-          ((Matrix.of fun i j : Fin n => y i ^ μ j).transpose).submatrix τ id := by
-        ext i j; simp
-      rw [hM, Matrix.det_permute, Matrix.det_transpose, ← eval_polynomialAlternant_eq_det]
-      ring
-    simp_rw [hterm, ← Finset.sum_mul]
+  let T := {k : Fin n → ℕ // StrictAnti k}
+  let e : SchurPartition n ≃ T := schurToStrictAntiEquiv n
+  let term (k : T) := (Matrix.of fun i j : Fin n => x i ^ k.val j).det *
+    (Matrix.of fun i j : Fin n => y i ^ k.val j).det
+  have hb := TruthMines.Core.LinearAlgebra.infinite_cauchy_binet
+    (fun i r => x i ^ r) (fun i r => y i ^ r) (fun i j => by
+      simpa only [← mul_pow, norm_pow] using
+        summable_geometric_of_lt_one (norm_nonneg _) (hxy i j))
+  have hmat (i j : Fin n) : (∑' r : ℕ, x i ^ r * y j ^ r) = (1 - x i * y j)⁻¹ := by
+    simp_rw [← mul_pow]
+    exact (hasSum_geometric_of_norm_lt_one (hxy i j)).tsum_eq
+  have hdet : (Matrix.of fun i j : Fin n => ∑' r : ℕ, x i ^ r * y j ^ r).det =
+      (Matrix.of fun i j : Fin n => (1 - x i * y j)⁻¹).det := by
     congr 1
-    rw [eval_polynomialAlternant_eq_det, ← Matrix.det_transpose, Matrix.det_apply]
-    apply Finset.sum_congr rfl; intro τ _
-    rw [Units.smul_def, zsmul_eq_mul]
-    simp only [Matrix.transpose_apply, Matrix.of_apply, μ]
-  have hs_summable : Summable (fun s : SchurPartition n =>
+    ext i j
+    exact hmat i j
+  have hterm (s : SchurPartition n) : term (e s) =
       MvPolynomial.eval x (polynomialAlternant s.val) *
-        MvPolynomial.eval y (polynomialAlternant s.val)) := by
-    have hfn : (fun s : SchurPartition n =>
-        MvPolynomial.eval x (polynomialAlternant s.val) *
-          MvPolynomial.eval y (polynomialAlternant s.val)) =
-        fun s => ∑' τ : Equiv.Perm (Fin n), h (e (s, τ)).val :=
-      funext fun s => (hschur_term s).symm
-    rw [hfn]
-    have hnn : Summable (fun s : SchurPartition n =>
-        ∑' τ : Equiv.Perm (Fin n), ‖h (e (s, τ)).val‖) :=
-      ((summable_prod_of_nonneg fun _ => norm_nonneg _).mp he_sum_norm).2
-    refine Summable.of_norm_bounded hnn fun s => ?_
-    exact norm_tsum_le_tsum_norm (hasSum_fintype _).summable
+        MvPolynomial.eval y (polynomialAlternant s.val) := by
+    rw [eval_polynomialAlternant_eq_det, eval_polynomialAlternant_eq_det]
+    rfl
+  have habs : Summable (fun s : SchurPartition n =>
+      ‖MvPolynomial.eval x (polynomialAlternant s.val) *
+        MvPolynomial.eval y (polynomialAlternant s.val)‖) := by
+    have hh := hb.2.comp_injective e.injective
+    change Summable (fun s : SchurPartition n => ‖term (e s)‖) at hh
+    simpa only [hterm] using hh
+  have hs_summable := habs.of_norm
   have htsum_eq :
       ∑' s : SchurPartition n,
         MvPolynomial.eval x (polynomialAlternant s.val) *
@@ -1063,15 +837,10 @@ private theorem cauchy_schur_hasSum_one_of_injective {n : ℕ}
         ∏ i : Fin n, ∏ j : Fin n, (1 - x i * y j)⁻¹ := by
     calc ∑' s : SchurPartition n,
           MvPolynomial.eval x (polynomialAlternant s.val) *
-            MvPolynomial.eval y (polynomialAlternant s.val)
-        = ∑' s : SchurPartition n, ∑' τ : Equiv.Perm (Fin n), h (e (s, τ)).val :=
-          tsum_congr fun s => (hschur_term s).symm
-      _ = ∑' p : SchurPartition n × Equiv.Perm (Fin n), h (e p).val :=
-          (he_sum_norm.of_norm.tsum_prod).symm
-      _ = ∑' k : S, h k.val := e.tsum_eq (fun k : S => h k.val)
-      _ = ∑' k : Fin n → ℕ, h k := htsum_S.symm
-      _ = (Matrix.of fun i j : Fin n => (1 - x i * y j)⁻¹).det := hdet_tsum.symm
-      _ = _ := hdet_eq
+            MvPolynomial.eval y (polynomialAlternant s.val) =
+        ∑' s : SchurPartition n, term (e s) := tsum_congr fun s => (hterm s).symm
+      _ = ∑' k : T, term k := e.tsum_eq term
+      _ = _ := hb.1.tsum_eq.trans (hdet.trans hdet_eq)
   have hscaled :
       HasSum (fun s : SchurPartition n =>
         (MvPolynomial.eval x (polynomialAlternant 0) *
@@ -1219,8 +988,8 @@ theorem cauchy_schur_hasSum {n : ℕ} (x y : Fin n → ℂ) (t : ℂ)
       ((summable_schurPartition_pow (n := n) (mul_nonneg hR₁_pos.le hR₂_pos.le) hprod).mul_left
         (C₁ * C₂))
     · intro s
-      exact (((continuous_mvEval (schurPolynomial s)).tendsto x').comp hxm_tend).mul
-        (((continuous_mvEval (schurPolynomial s)).tendsto y).comp hym_tend)
+      exact (((MvPolynomial.continuous_eval (schurPolynomial s)).tendsto x').comp hxm_tend).mul
+        (((MvPolynomial.continuous_eval (schurPolynomial s)).tendsto y).comp hym_tend)
     · refine Filter.Eventually.of_forall fun m s => ?_
       rw [norm_mul]
       calc ‖MvPolynomial.eval (xm m) (schurPolynomial s)‖ *

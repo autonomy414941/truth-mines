@@ -71,6 +71,28 @@ def realCenterIdele (u : ℝ) : Idele K :=
   classical
   simp [realCenterIdele]
 
+theorem realCenter_eval_fin (w : FinPlace K) (s : ℝ) :
+    realCenterIdele (K:=K) s (.fin w)=1 := by
+  unfold realCenterIdele
+  change Idele.eval (.fin w) (∏ x : InfinitePlace K, Idele.single (.inf x)
+    (Units.map (algebraMap ℝ (Place.inf x).Completion).toMonoidHom
+      (Units.mk0 (Real.exp s) (Real.exp_ne_zero s)))) = 1
+  rw [map_prod]
+  exact Finset.prod_eq_one fun x _=>by simp [Idele.eval,Idele.single]
+
+theorem realCenter_eval_inf (w : InfinitePlace K) (s : ℝ) :
+    realCenterIdele (K:=K) s (.inf w) =
+      Units.map (algebraMap ℝ (Place.inf w).Completion).toMonoidHom
+        (Units.mk0 (Real.exp s) (Real.exp_ne_zero s)) := by
+  unfold realCenterIdele
+  change Idele.eval (.inf w) (∏ x : InfinitePlace K, Idele.single (.inf x)
+    (Units.map (algebraMap ℝ (Place.inf x).Completion).toMonoidHom
+      (Units.mk0 (Real.exp s) (Real.exp_ne_zero s)))) = _
+  rw [map_prod,Finset.prod_eq_single w]
+  · simp [Idele.eval,Idele.single]
+  · intro x _ hx; simp [Idele.eval,Idele.single,hx]
+  · exact fun h=>(h (Finset.mem_univ w)).elim
+
 theorem realCenterIdele_add (s t : ℝ) :
     realCenterIdele (K := K) (s+t) = realCenterIdele s * realCenterIdele t := by
   classical

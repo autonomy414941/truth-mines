@@ -23,16 +23,6 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global.Reduction
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-/-- Compatibility of the actual trailing line blocks with scalar extension. -/
-private theorem lineParabolicElement_map {R S : Type*} [CommRing R] [CommRing S]
-    (f : R→+*S) (A : GeneralLinearGroup (Fin n) R) (a : Rˣ) (u : Fin n→R) :
-    GeneralLinearGroup.map f (lineParabolicElement A a u) =
-      lineParabolicElement (GeneralLinearGroup.map f A) (Units.map f.toMonoidHom a) (fun i=>f (u i)) := by
-  apply Units.ext
-  ext i j
-  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
-    simp [GeneralLinearGroup.map,Matrix.map_apply,lineParabolicElement_val,smul_eq_mul]
-
 /-- The discrete rational subgroup inside the actual parabolic. -/
 def rationalParabolic (n : ℕ) (K : Type*) [Field K] [NumberField K] : Subgroup (normOneParabolic n K) :=
   (rationalNormOneGL (n+1) K).range.comap (normOneParabolic n K).subtype

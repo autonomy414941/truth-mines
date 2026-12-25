@@ -41,6 +41,16 @@ def lineParabolicElement (A : G) (a : Rˣ) (u : V) : G₊ :=
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.one_apply,Ne.symm (Fin.castSucc_ne_last _)]
 
+/-- Compatibility of the actual trailing line blocks with scalar extension. -/
+theorem lineParabolicElement_map {R S : Type*} [CommRing R] [CommRing S]
+    (f : R→+*S) (A : GeneralLinearGroup (Fin n) R) (a : Rˣ) (u : Fin n→R) :
+    GeneralLinearGroup.map f (lineParabolicElement A a u) =
+      lineParabolicElement (GeneralLinearGroup.map f A) (Units.map f.toMonoidHom a) (fun i=>f (u i)) := by
+  apply Units.ext
+  ext i j
+  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
+    simp [GeneralLinearGroup.map,Matrix.map_apply,lineParabolicElement_val,smul_eq_mul]
+
 theorem lineParabolicElement_mul (A B : G) (a b : Rˣ) (u v : V) :
     lineParabolicElement A a u * lineParabolicElement B b v =
       lineParabolicElement (A*B) (a*b) (u+(↑a⁻¹:R) • (A.val *ᵥ v)) := by
