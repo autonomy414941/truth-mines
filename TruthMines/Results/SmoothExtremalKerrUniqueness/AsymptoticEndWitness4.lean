@@ -12,7 +12,7 @@ Constructs `asymptoticallyFlatExtremalKerr4 M a hM ha`, equipping
 logarithmic time-shifted asymptotically flat end chart
 `Φ̂_end(t, y) = (t + M log ‖y‖², y)` on `ℝ × {y ∈ ℝ³ | ‖y‖ > 2 M}`.
 
-In raw Cartesian Kerr–Schild coordinates `(x₀, y)`, `g_{0i} = H ℓ_i = 2 M y_i / ‖y‖² + O(‖y‖⁻³)`
+In raw Cartesian Kerr–Schild coordinates `(x₀, y)`, `g_{0i} = H ℓ_i = 2 M y_i / ‖y‖² + O(‖y‖⁻²)`
 decays only at rate `O(‖y‖⁻¹)`. Under `x₀ = t + M log ‖y‖²` (`∂_i τ_end = 2 M y_i / ‖y‖²`), the
 leading `-2 M y_i / ‖y‖²` term from `g_{00} ∂_i τ_end = (-1 + H) ∂_i τ_end` cancels `+H ℓ_i`,
 yielding `g_{end, μν} = η_{μν} + O₂(‖y‖⁻¹)` together with the ADM zero-NUT-charge mixed decay

@@ -13,7 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Topology.Connected.Basic
 
 /-!
-# Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum Black Holes under `NT`
+# Smooth (`C^∞`, Non-Analytic) Uniqueness of 4D Rotating Degenerate Vacuum Black Holes under `NT` and a Two-Sided Smooth Killing Collar
 
 Formal specification of the global smooth (`C^∞`, without real analyticity) uniqueness theorem
 (`Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness`) for four-dimensional
@@ -55,27 +55,27 @@ black hole exteriors:
 
 * **Y. Huang, J. Li, J. Li, and X.-P. Zhu** (*The uniqueness of smooth stationary black holes*,
   `arXiv:2611.16853v1`, Nov 12, 2026, Theorem 1.1 & §1.3, p. 5) prove unconditional smooth (`C^∞`)
-  uniqueness for single **non-degenerate (`κ > 0`)** bifurcate rotating black holes using I. M.
-  Radu's Harrison transformation (`arXiv:2610.09729`, Oct 2026) and a MOTS area-charge barrier
-  whose Ionescu–Klainerman recovery factor `2 Re((1 - σ)⁻¹) - 1 = 4 κ / d₀ > 0` and maximal-slice
-  collar barrier `2 κ M` vanish identically at `κ = 0`. In §1.3 (p. 5), Huang–Li–Li–Zhu explicitly
-  state that non-analytic uniqueness for **degenerate (`κ = 0`)** rotating black holes remains
-  **open**. The present theorem establishes smooth (`C^∞`, non-analytic) global extremal Kerr
-  uniqueness for a single rotating degenerate (`κ = 0`) `S²` horizon exterior under `NT` and a
-  two-sided smooth `2π`-periodic Killing collar, while imposing **strictly weaker** `O₂(r⁻¹)` /
-  `g_{0i} = O₂(r⁻²)` asymptotic decay than the 6-derivative `O₆` + explicit `2 M / r` hypothesis of
-  `arXiv:2611.16853v1`, Definition 1.1(1).
-* **I. M. Radu** (`arXiv:2609.23872v3`, Oct–Dec 2026, Theorem 1.1 & Proposition 5.2) and
+  uniqueness for single **non-degenerate (`κ > 0`)** bifurcate rotating black holes by combining the
+  classical Harrison transformation with A. F. Radu's small-ADM-angular-momentum rigidity
+  (`arXiv:2610.09729`, Oct 2026) and a MOTS area-charge barrier whose bifurcation-sphere recovery
+  factor `2 Re((1 - σ)⁻¹) - 1 = 4 κ / d₀ > 0` (`arXiv:2611.16853v1`, p. 28) and maximal-slice collar
+  barrier `2 κ M` vanish at `κ = 0`. In §1.3 (p. 5), Huang–Li–Li–Zhu explicitly state that
+  non-analytic uniqueness for **degenerate (`κ = 0`)** rotating black holes remains **open**. The
+  present theorem establishes smooth (`C^∞`, non-analytic) global extremal Kerr uniqueness for a
+  single rotating degenerate (`κ = 0`) `S²` horizon exterior under `NT` and a two-sided smooth
+  `2π`-periodic Killing collar, while imposing **strictly weaker** `O₂(r⁻¹)` / `g_{0i} = O₂(r⁻²)`
+  asymptotic decay than the 6-derivative `O₆` + explicit `2 M / r` hypothesis of `arXiv:2611.16853v1`,
+  Definition 1.1(1).
+* **A. F. Radu** (`arXiv:2609.23872v3`, Sep–Dec 2026, Theorem 1.1 & Proposition 5.2) and
   **S. Alexakis** (`arXiv:2612.32747v1`, Dec 2026, Theorems 1.1–1.2 & Observation 1, p. 11) treat
   **non-degenerate bifurcate (`κ > 0`)** horizons (under `NT` in Radu; under Condition `(E)` and
   absence of ergoregion islands in Alexakis), relying on harmonic-coordinate real analyticity in
-  `{g(T, T) < 0}` and the `κ > 0` Carter–Robinson boundary theorem. Here `Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness`
-  provides the degenerate (`κ = 0`) counterpart of Radu's `NT`-conditional theorem via pure-`C^∞`
-  `K_p`-adapted elliptic Carleman continuation across `{g(T, T) < 0}` and a critical-point-free
-  covariant degenerate-puncture `(0, 0)` Weyl–Ernst–Mazur pullback (with `NT` used only in the
-  ergoregion extension `TruthMines.DegenerateErgoregionKillingExtension` and factored out of the
-  axisymmetric Weyl–Mazur Stage II proof).
-* **Q. Han, M. Khuri, G. Weinstein, and C. Xiong** (`arXiv:2608.23325`, Aug 2026, Theorem 1.1 &
+  `{g(T, T) < 0}` and the `κ > 0` Carter–Robinson boundary theorem. Here
+  `Claim.smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness` provides the degenerate
+  (`κ = 0`) counterpart of Radu's `NT`-conditional theorem via pure-`C^∞` `K_p`-adapted elliptic
+  Carleman continuation across `{g(T, T) < 0}` and a critical-point-free covariant
+  degenerate-puncture `(0, 0)` Weyl–Ernst–Mazur pullback.
+* **Q. Han, M. Khuri, G. Weinstein, and J. Xiong** (`arXiv:2608.23325`, Aug 2026, Theorem 1.1 &
   Proposition 2.2(ii)) rule out multi-horizon (`≥ 2`) configurations under **pre-assumed global
   axisymmetry** and analyze degenerate-puncture Ernst asymptotics (`Proposition 2.2(ii)`), without
   addressing single-horizon uniqueness without pre-assumed global axisymmetry.

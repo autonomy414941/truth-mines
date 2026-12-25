@@ -18,7 +18,7 @@ Main entry point for `TruthMines.Results.SmoothExtremalKerrUniqueness`, proving
    monodromy on `Q = Ψ₃ '' exteriorBall3 1`, and Kaluza–Klein quotient completeness / periodicity
    (`Internal.exists_global_smooth_exterior_axisymmetry4`).
 2. **Stage II — Critical-Point-Free Covariant Degenerate-Puncture `(0, 0)` Weyl–Ernst–Mazur
-   Uniqueness (`GlobalExtremalKerrIsometry4`, `NT`-Free)**:
+   Uniqueness (`GlobalExtremalKerrIsometry4`)**:
    establishes the smooth global Weyl conjugate `z_Weyl : Q → ℝ` (`z_Weyl → 0` at `∂Q`, two-component
    axis bijection onto `(0, ∞)` and `(-∞, 0)`), covariant Mazur divergence vanishing with
    logarithmic `ρ²` barrier across the degenerate corner `(0, 0)`, off-axis covering diffeomorphism
