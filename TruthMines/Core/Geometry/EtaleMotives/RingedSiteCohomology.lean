@@ -9,34 +9,40 @@ The canonical comparison from Ext of the unit module sheaf to
 cohomology of the underlying abelian sheaf is an additive equivalence
 in every degree, naturally in the coefficient module and compatible
 with connecting homomorphisms. This proves Stacks Project,
-Lemma 21.12.4 (tag 03FD) for arbitrary commutative coefficient ring
-sheaves, without a terminal-object hypothesis.
+Lemma 21.12.4 (tag 03FD), global part, for arbitrary commutative
+coefficient ring sheaves, without a terminal-object hypothesis. The
+usual enough-injectives instances of the two native categories are
+established for essentially small sites and for the small étale site
+in RingedSiteGrothendieck. Here the comparison itself is independent
+of the site-object, site-morphism, and coefficient universes.
 -/
 
 @[expose] public section
 open CategoryTheory CategoryTheory.Functor Limits Opposite Abelian
-universe u a b
+universe u v w a b
 noncomputable section
 namespace TruthMines.Core.Geometry.EtaleMotives
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-variable {D : Type (u+1)} [Category.{u} D] {J : GrothendieckTopology D}
-variable [HasSheafify J Ab.{u+1}] [J.WEqualsLocallyBijective Ab.{u+1}]
-variable (S : Sheaf J CommRingCat.{u+1}) [J.HasSheafCompose (forget₂ CommRingCat.{u+1} RingCat.{u+1})]
-variable [HasExt.{a} (Sheaf J Ab.{u+1})]
+variable {D : Type u} [Category.{v} D] {J : GrothendieckTopology D}
+variable [HasSheafify J Ab.{w}] [J.WEqualsLocallyBijective Ab.{w}]
+variable (S : Sheaf J CommRingCat.{w}) [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+variable [EnoughInjectives (Sheaf J Ab.{w})]
+variable [EnoughInjectives (SheafOfModules.{w} (asRingSheaf S))]
+variable [HasExt.{a} (Sheaf J Ab.{w})]
 
 /-- The constant integer sheaf used in the native definition of sheaf cohomology. -/
 abbrev constantIntegerSheaf :=
-  (constantSheaf J Ab.{u+1}).obj (AddCommGrpCat.of (ULift.{u+1} ℤ))
+  (constantSheaf J Ab.{w}).obj (AddCommGrpCat.of (ULift.{w} ℤ))
 
 attribute [local instance] ringedSite_toAb_finiteColimits
 
-variable [HasExt.{b} (SheafOfModules.{u+1} (asRingSheaf S))]
+variable [HasExt.{b} (SheafOfModules.{w} (asRingSheaf S))]
 
 /-- The Ext comparison induced by the unit of induction-forgetful
 adjunction and the exact forgetful functor. -/
-def inducedExtMap (A : Sheaf J Ab.{u+1}) (M : SheafOfModules.{u+1} (asRingSheaf S))
+def inducedExtMap (A : Sheaf J Ab.{w}) (M : SheafOfModules.{w} (asRingSheaf S))
     (n : ℕ) :
     Ext.{b} ((sheafInduced S).obj A) M n →+
       Ext.{a} A ((SheafOfModules.toSheaf (asRingSheaf S)).obj M) n where
@@ -45,15 +51,15 @@ def inducedExtMap (A : Sheaf J Ab.{u+1}) (M : SheafOfModules.{u+1} (asRingSheaf 
   map_zero' := by rw [Ext.mapExactFunctor_zero, Ext.comp_zero]
   map_add' x y := by rw [Ext.mapExactFunctor_add, Ext.comp_add]
 
-theorem inducedExtMap_mk₀ (A : Sheaf J Ab.{u+1})
-    {M : SheafOfModules.{u+1} (asRingSheaf S)} (g : (sheafInduced S).obj A ⟶ M) :
+theorem inducedExtMap_mk₀ (A : Sheaf J Ab.{w})
+    {M : SheafOfModules.{w} (asRingSheaf S)} (g : (sheafInduced S).obj A ⟶ M) :
     inducedExtMap S A M 0 (Ext.mk₀ g) = Ext.mk₀ ((sheafInducedAdj S).homEquiv A M g) := by
   change (Ext.mk₀ ((sheafInducedAdj S).unit.app A)).comp
     ((Ext.mk₀ g).mapExactFunctor (SheafOfModules.toSheaf (asRingSheaf S))) (zero_add 0) = _
   rw [Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀, Adjunction.homEquiv_unit]
 
-theorem inducedExtMap_postcomp (A : Sheaf J Ab.{u+1})
-    {M N : SheafOfModules.{u+1} (asRingSheaf S)} (g : M ⟶ N) (n : ℕ)
+theorem inducedExtMap_postcomp (A : Sheaf J Ab.{w})
+    {M N : SheafOfModules.{w} (asRingSheaf S)} (g : M ⟶ N) (n : ℕ)
     (x : Ext.{b} ((sheafInduced S).obj A) M n) :
     inducedExtMap S A N n (x.comp (Ext.mk₀ g) (add_zero n)) =
       (inducedExtMap S A M n x).comp
@@ -64,8 +70,8 @@ theorem inducedExtMap_postcomp (A : Sheaf J Ab.{u+1})
   rw [Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀, ← Ext.comp_assoc_of_third_deg_zero]
   rfl
 
-theorem inducedExtMap_connect (A : Sheaf J Ab.{u+1})
-    {Q : ShortComplex (SheafOfModules.{u+1} (asRingSheaf S))} (hQ : Q.ShortExact)
+theorem inducedExtMap_connect (A : Sheaf J Ab.{w})
+    {Q : ShortComplex (SheafOfModules.{w} (asRingSheaf S))} (hQ : Q.ShortExact)
     (n : ℕ) (x : Ext.{b} ((sheafInduced S).obj A) Q.X₃ n) :
     inducedExtMap S A Q.X₁ (n+1) (x.comp hQ.extClass rfl) =
       (inducedExtMap S A Q.X₃ n x).comp
@@ -79,8 +85,8 @@ theorem inducedExtMap_connect (A : Sheaf J Ab.{u+1})
 
 /-- The Ext comparison for every torsion-free source, all coefficient
 modules, and all nonnegative degrees. -/
-theorem inducedExtMap_bijective (A : Sheaf J Ab.{u+1}) (hA : IsTorsionFreeSheaf A)
-    (M : SheafOfModules.{u+1} (asRingSheaf S)) (n : ℕ) :
+theorem inducedExtMap_bijective (A : Sheaf J Ab.{w}) (hA : IsTorsionFreeSheaf A)
+    (M : SheafOfModules.{w} (asRingSheaf S)) (n : ℕ) :
     Function.Bijective (inducedExtMap S A M n) := by
   let G := SheafOfModules.toSheaf (asRingSheaf S)
   let B := (sheafInduced S).obj A
@@ -131,10 +137,10 @@ theorem inducedExtMap_bijective (A : Sheaf J Ab.{u+1}) (hA : IsTorsionFreeSheaf 
 
 /-- Morphisms from the constant integer sheaf correspond to actual
 compatible global sections of the module sheaf. -/
-def constantHomSections (M : SheafOfModules.{u+1} (asRingSheaf S)) :
+def constantHomSections (M : SheafOfModules.{w} (asRingSheaf S)) :
     (constantIntegerSheaf (J := J) ⟶
       (SheafOfModules.toSheaf (asRingSheaf S)).obj M) ≃ M.sections :=
-  ((sheafificationAdjunction J Ab.{u+1}).homEquiv _ _).trans {
+  ((sheafificationAdjunction J Ab.{w}).homEquiv _ _).trans {
     toFun f := M.val.sectionsMk
       (fun U => f.app U (ULift.up 1)) (by
         intro U V g
@@ -161,35 +167,35 @@ def constantHomSections (M : SheafOfModules.{u+1} (asRingSheaf S)) :
       ext U
       exact (AddCommGrpCat.uliftZMultiplesAddEquiv _).apply_symm_apply (s.val U) }
 
-theorem constantHomSections_natural {M N : SheafOfModules.{u+1} (asRingSheaf S)}
+theorem constantHomSections_natural {M N : SheafOfModules.{w} (asRingSheaf S)}
     (f : constantIntegerSheaf (J := J) ⟶ (SheafOfModules.toSheaf (asRingSheaf S)).obj M)
     (g : M ⟶ N) : constantHomSections S N (f ≫ (SheafOfModules.toSheaf (asRingSheaf S)).map g) =
       SheafOfModules.sectionsMap g (constantHomSections S M f) := by
   apply PresheafOfModules.sections_ext
   intro U
-  let f₀ : (presheafToSheaf J Ab.{u+1}).obj
-      ((Functor.const Dᵒᵖ).obj (AddCommGrpCat.of (ULift.{u+1} ℤ))) ⟶
+  let f₀ : (presheafToSheaf J Ab.{w}).obj
+      ((Functor.const Dᵒᵖ).obj (AddCommGrpCat.of (ULift.{w} ℤ))) ⟶
       (SheafOfModules.toSheaf (asRingSheaf S)).obj M := f
-  have h := (sheafificationAdjunction J Ab.{u+1}).homEquiv_naturality_right f₀
+  have h := (sheafificationAdjunction J Ab.{w}).homEquiv_naturality_right f₀
     ((SheafOfModules.toSheaf (asRingSheaf S)).map g)
   exact congr($(h).app U (ULift.up 1))
 
 /-- The constant integer sheaf is torsion-free without a terminal-object hypothesis. -/
 theorem constantIntegerSheaf_torsionFree :
     IsTorsionFreeSheaf (constantIntegerSheaf (J := J)) :=
-  torsionFreeSheaf_sheafify ((Functor.const Dᵒᵖ).obj (AddCommGrpCat.of (ULift.{u+1} ℤ))) (by
+  torsionFreeSheaf_sheafify ((Functor.const Dᵒᵖ).obj (AddCommGrpCat.of (ULift.{w} ℤ))) (by
     intro U
-    change Module.IsTorsionFree ℤ (ULift.{u+1} ℤ)
-    let e : ULift.{u+1} ℤ ≃ₗ[ℤ] ℤ := ULift.moduleEquiv
+    change Module.IsTorsionFree ℤ (ULift.{w} ℤ)
+    let e : ULift.{w} ℤ ≃ₗ[ℤ] ℤ := ULift.moduleEquiv
     exact e.injective.moduleIsTorsionFree e (fun _ _ => rfl))
 
 /-- The induced constant generator represents global module sections. -/
-def inducedGeneratorHomEquiv (M : SheafOfModules.{u+1} (asRingSheaf S)) :
+def inducedGeneratorHomEquiv (M : SheafOfModules.{w} (asRingSheaf S)) :
     ((sheafInduced S).obj (constantIntegerSheaf (J := J)) ⟶ M) ≃
       (SheafOfModules.unit (asRingSheaf S) ⟶ M) :=
   ((sheafInducedAdj S).homEquiv _ M).trans ((constantHomSections S M).trans M.unitHomEquiv.symm)
 
-theorem inducedGeneratorHomEquiv_natural {M N : SheafOfModules.{u+1} (asRingSheaf S)}
+theorem inducedGeneratorHomEquiv_natural {M N : SheafOfModules.{w} (asRingSheaf S)}
     (f : (sheafInduced S).obj (constantIntegerSheaf (J := J)) ⟶ M) (g : M ⟶ N) :
     inducedGeneratorHomEquiv S N (f ≫ g) = inducedGeneratorHomEquiv S M f ≫ g := by
   apply N.unitHomEquiv.injective
@@ -219,7 +225,7 @@ def moduleGeneratorToAb : constantIntegerSheaf (J := J) ⟶
 
 /-- The canonical cohomology comparison. -/
 def moduleCohomologyMap
-    (M : SheafOfModules.{u+1} (asRingSheaf S)) (n : ℕ) :
+    (M : SheafOfModules.{w} (asRingSheaf S)) (n : ℕ) :
     Ext.{b} (SheafOfModules.unit (asRingSheaf S)) M n →+
       ((SheafOfModules.toSheaf (asRingSheaf S)).obj M).H n where
   toFun x := (Ext.mk₀ (moduleGeneratorToAb S)).comp
@@ -227,7 +233,7 @@ def moduleCohomologyMap
   map_zero' := by rw [Ext.mapExactFunctor_zero, Ext.comp_zero]
   map_add' x y := by rw [Ext.mapExactFunctor_add, Ext.comp_add]
 
-theorem moduleCohomologyMap_bijective (M : SheafOfModules.{u+1} (asRingSheaf S)) (n : ℕ) :
+theorem moduleCohomologyMap_bijective (M : SheafOfModules.{w} (asRingSheaf S)) (n : ℕ) :
     Function.Bijective (moduleCohomologyMap S M n) := by
   let e : Ext.{b} (SheafOfModules.unit (asRingSheaf S)) M n ≃+
       Ext.{b} ((sheafInduced S).obj (constantIntegerSheaf (J := J))) M n :=
@@ -252,18 +258,18 @@ theorem moduleCohomologyMap_bijective (M : SheafOfModules.{u+1} (asRingSheaf S))
 
 /-- The canonical comparison, for every ring sheaf and all degrees. -/
 def moduleCohomologyEquiv
-    (M : SheafOfModules.{u+1} (asRingSheaf S)) (n : ℕ) :
+    (M : SheafOfModules.{w} (asRingSheaf S)) (n : ℕ) :
     Ext.{b} (SheafOfModules.unit (asRingSheaf S)) M n ≃+
       ((SheafOfModules.toSheaf (asRingSheaf S)).obj M).H n :=
   AddEquiv.ofBijective (moduleCohomologyMap S M n) (moduleCohomologyMap_bijective S M n)
 
-theorem moduleCohomologyEquiv_apply (M : SheafOfModules.{u+1} (asRingSheaf S))
+theorem moduleCohomologyEquiv_apply (M : SheafOfModules.{w} (asRingSheaf S))
     (n : ℕ) (x : Ext.{b} (SheafOfModules.unit (asRingSheaf S)) M n) :
     moduleCohomologyEquiv S M n x =
       (Ext.mk₀ (moduleGeneratorToAb S)).comp
         (x.mapExactFunctor (SheafOfModules.toSheaf (asRingSheaf S))) (zero_add n) := rfl
 
-theorem moduleCohomologyEquiv_postcomp {M N : SheafOfModules.{u+1} (asRingSheaf S)}
+theorem moduleCohomologyEquiv_postcomp {M N : SheafOfModules.{w} (asRingSheaf S)}
     (g : M ⟶ N) (n : ℕ) (x : Ext.{b} (SheafOfModules.unit (asRingSheaf S)) M n) :
     moduleCohomologyEquiv S N n (x.comp (Ext.mk₀ g) (add_zero n)) =
       Sheaf.H.map ((SheafOfModules.toSheaf (asRingSheaf S)).map g) n
@@ -276,7 +282,7 @@ theorem moduleCohomologyEquiv_postcomp {M N : SheafOfModules.{u+1} (asRingSheaf 
 
 
 theorem moduleCohomologyEquiv_connect
-    {Q : ShortComplex (SheafOfModules.{u+1} (asRingSheaf S))} (hQ : Q.ShortExact)
+    {Q : ShortComplex (SheafOfModules.{w} (asRingSheaf S))} (hQ : Q.ShortExact)
     (n : ℕ) (x : Ext.{b} (SheafOfModules.unit (asRingSheaf S)) Q.X₃ n) :
     moduleCohomologyEquiv S Q.X₁ (n+1) (x.comp hQ.extClass rfl) =
       (moduleCohomologyEquiv S Q.X₃ n x).comp
@@ -286,8 +292,8 @@ theorem moduleCohomologyEquiv_connect
     ← Ext.comp_assoc _ _ _ (zero_add n) rfl (show 0+n+1=n+1 by omega)]
 
 theorem moduleGeneratorToAb_one (U : Dᵒᵖ) :
-    (((sheafificationAdjunction J Ab.{u+1}).homEquiv
-      ((Functor.const Dᵒᵖ).obj (AddCommGrpCat.of (ULift.{u+1} ℤ)))
+    (((sheafificationAdjunction J Ab.{w}).homEquiv
+      ((Functor.const Dᵒᵖ).obj (AddCommGrpCat.of (ULift.{w} ℤ)))
       ((SheafOfModules.toSheaf (asRingSheaf S)).obj (SheafOfModules.unit (asRingSheaf S))))
         (moduleGeneratorToAb S)).app U (ULift.up 1) =
       (1 : (asRingSheaf S).obj.obj U) := by
@@ -299,7 +305,7 @@ theorem moduleGeneratorToAb_one (U : Dᵒᵖ) :
   exact congrArg (fun s : (SheafOfModules.unit (asRingSheaf S)).sections => s.val U) h'
 
 theorem moduleCohomologyEquiv_degreeZero
-    {M : SheafOfModules.{u+1} (asRingSheaf S)} (f : SheafOfModules.unit (asRingSheaf S) ⟶ M) :
+    {M : SheafOfModules.{w} (asRingSheaf S)} (f : SheafOfModules.unit (asRingSheaf S) ⟶ M) :
     constantHomSections S M (Ext.homEquiv₀ (moduleCohomologyEquiv S M 0 (Ext.mk₀ f))) =
       M.unitHomEquiv f := by
   rw [moduleCohomologyEquiv_apply, Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀]

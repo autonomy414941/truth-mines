@@ -2,6 +2,9 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.IntegerModuleExtension
 public import TruthMines.Core.Geometry.EtaleMotives.CechExt
+public import TruthMines.Core.Geometry.EtaleMotives.RingedSiteForget
+public import TruthMines.Core.Geometry.EtaleMotives.RingedSiteCommRingForget
+public import TruthMines.Core.Geometry.EtaleMotives.RingedSiteGrothendieck
 public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Flat.Stability
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
@@ -43,50 +46,28 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
 section Ringed
-variable {D : Type (u+1)} [Category.{u} D] {J : GrothendieckTopology D}
-variable [HasSheafify J Ab.{u+1}] [J.WEqualsLocallyBijective Ab.{u+1}]
-variable (T : Sheaf J RingCat.{u+1})
+variable {D : Type u} [Category.{v} D] {J : GrothendieckTopology D}
+variable [HasSheafify J Ab.{w}] [J.WEqualsLocallyBijective Ab.{w}]
+variable (T : Sheaf J RingCat.{w})
 
 abbrev moduleSheafify :=
-  PresheafOfModules.sheafification.{u+1} (𝟙 T.obj)
+  PresheafOfModules.sheafification.{w} (𝟙 T.obj)
 
-abbrev moduleSheafifyAdj : moduleSheafify T ⊣ SheafOfModules.forget.{u+1} T :=
+abbrev moduleSheafifyAdj : moduleSheafify T ⊣ SheafOfModules.forget.{w} T :=
   PresheafOfModules.sheafificationAdjunction (𝟙 T.obj)
-
-local instance moduleSheafify_additive : (moduleSheafify T).Additive :=
-  (moduleSheafifyAdj T).left_adjoint_additive
-
-/-- Forgetting module structure commutes with finite colimits of sheaves.
-Unlike the topological-space case, the site here need not be a category of opens. -/
-theorem ringedSite_toAb_finiteColimits : PreservesFiniteColimits (SheafOfModules.toSheaf.{u+1} T) where
-  preservesFiniteColimits K _ _ := by
-    constructor
-    intro F
-    let G := SheafOfModules.toSheaf.{u+1} T
-    let E := SheafOfModules.forget.{u+1} T
-    let L := moduleSheafify T
-    have : PreservesFiniteColimits (L ⋙ G) :=
-      preservesFiniteColimits_of_natIso (PresheafOfModules.sheafificationCompToSheaf (𝟙 T.obj)).symm
-    have : PreservesColimit ((F ⋙ E) ⋙ L) G :=
-      preservesColimit_of_preserves_colimit_cocone
-        (isColimitOfPreserves L (colimit.isColimit (F ⋙ E)))
-        (isColimitOfPreserves (L ⋙ G) (colimit.isColimit (F ⋙ E)))
-    let e : ((F ⋙ E) ⋙ L) ≅ F :=
-      Functor.isoWhiskerLeft F (asIso (moduleSheafifyAdj T).counit) ≪≫ Functor.rightUnitor F
-    exact preservesColimit_of_iso_diagram G e
 
 attribute [local instance] ringedSite_toAb_finiteColimits
 
-variable (S : Sheaf J CommRingCat.{u+1}) [J.HasSheafCompose (forget₂ CommRingCat.{u+1} RingCat.{u+1})]
+variable (S : Sheaf J CommRingCat.{w}) [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
 abbrev asRingSheaf := (sheafCompose J (forget₂ CommRingCat RingCat)).obj S
 
 /-- Induction of an abelian sheaf to a module sheaf, by integer scalar
 extension on presheaves followed by module sheafification. -/
-def sheafInduced : Sheaf J Ab.{u+1} ⥤ SheafOfModules.{u+1} (asRingSheaf S) :=
+def sheafInduced : Sheaf J Ab.{w} ⥤ SheafOfModules.{w} (asRingSheaf S) :=
   sheafToPresheaf J Ab ⋙ lowExtension S.obj ⋙ moduleSheafify (asRingSheaf S)
 
-def sheafInducedAdj : sheafInduced S ⊣ SheafOfModules.toSheaf.{u+1} (asRingSheaf S) :=
+def sheafInducedAdj : sheafInduced S ⊣ SheafOfModules.toSheaf.{w} (asRingSheaf S) :=
   ((lowExtensionAdj S.obj).comp (moduleSheafifyAdj (asRingSheaf S))).restrictFullyFaithful
     (fullyFaithfulSheafToPresheaf J Ab) (Functor.FullyFaithful.id _) (Iso.refl _) (Iso.refl _)
 
@@ -210,39 +191,39 @@ end TruthMines.Core.Geometry.EtaleMotives
 namespace TruthMines.Core.Geometry.EtaleMotives
 open Opposite CategoryTheory.Functor
 open TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
-variable {D : Type (u+1)} [Category.{u} D] {J : GrothendieckTopology D}
-variable [HasSheafify J Ab.{u+1}] [J.WEqualsLocallyBijective Ab.{u+1}]
-variable (S : Sheaf J CommRingCat.{u+1}) [J.HasSheafCompose (forget₂ CommRingCat.{u+1} RingCat.{u+1})]
+variable {D : Type u} [Category.{v} D] {J : GrothendieckTopology D}
+variable [HasSheafify J Ab.{w}] [J.WEqualsLocallyBijective Ab.{w}]
+variable (S : Sheaf J CommRingCat.{w}) [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
 /-- For any scalar sheaf, induction preserves the monomorphism in a
 short exact sequence with pointwise torsion-free quotient. -/
 theorem induced_mono_of_torsionFree_quotient
-    (Q : ShortComplex (Sheaf J Ab.{u+1})) (hQ : Q.ShortExact)
+    (Q : ShortComplex (Sheaf J Ab.{w})) (hQ : Q.ShortExact)
     (hA : IsTorsionFreeSheaf Q.X₃) : Mono ((sheafInduced S).map Q.f) := by
-  let E := sheafToPresheaf J Ab.{u+1}
+  let E := sheafToPresheaf J Ab.{w}
   let M := lowExtension S.obj
   have hm : Mono (M.map (E.map Q.f)) := by
     apply PresheafOfModules.mono_of_injective
     intro U
-    let F := E ⋙ (evaluation Dᵒᵖ Ab.{u+1}).obj U
+    let F := E ⋙ (evaluation Dᵒᵖ Ab.{w}).obj U
     have hmono : Mono Q.f := hQ.mono_f
     have hExact : (Q.map F).Exact :=
       hQ.exact.map_of_mono_of_preservesKernel F inferInstance inferInstance
     let K := (Q.map F).X₁
     let L := (Q.map F).X₂
     let A := (Q.map F).X₃
-    let f : K →ₗ[ULift.{u+1} ℤ] L :=
+    let f : K →ₗ[ULift.{w} ℤ] L :=
       { toFun := (Q.map F).f
         map_add' := map_add _
         map_smul' := fun r x => map_zsmul _ r.down x }
-    let g : L →ₗ[ULift.{u+1} ℤ] A :=
+    let g : L →ₗ[ULift.{w} ℤ] A :=
       { toFun := (Q.map F).g
         map_add' := map_add _
         map_smul' := fun r x => map_zsmul _ r.down x }
     letI : Module.IsTorsionFree ℤ A := hA U
     letI : Module.IsTorsionFree ℤ g.range := Subtype.val_injective.moduleIsTorsionFree
       g.range.subtype (fun _ _ => rfl)
-    letI : Module.Flat (ULift.{u+1} ℤ) g.range :=
+    letI : Module.Flat (ULift.{w} ℤ) g.range :=
       Module.Flat.ulift_left_iff.mpr inferInstance
     have hf : Function.Injective f := (AddCommGrpCat.mono_iff_injective _).mp (inferInstanceAs (Mono (F.map Q.f)))
     have he : Function.Exact f g.rangeRestrict := by
@@ -251,7 +232,7 @@ theorem induced_mono_of_torsionFree_quotient
       rw [← Subtype.val_injective.eq_iff]
       exact (ShortComplex.ab_exact_iff_function_exact _).mp hExact x
     let R := S.obj.obj U
-    letI : Module (ULift.{u+1} ℤ) R :=
+    letI : Module (ULift.{w} ℤ) R :=
       Module.compHom R ((Int.castRingHom R).comp ULift.ringEquiv.toRingHom)
     have h := LinearMap.lTensor_injective_of_exact_of_flat g.rangeRestrict
       (LinearMap.range_eq_top.mp (LinearMap.range_rangeRestrict g)) f hf he R
@@ -262,30 +243,15 @@ theorem induced_mono_of_torsionFree_quotient
     (PreservesFiniteLimits (PresheafOfModules.sheafification (𝟙 (asRingSheaf S).obj)))
   exact @Functor.map_mono _ _ _ _ (moduleSheafify (asRingSheaf S)) _ _ _ _ hm
 
-/-- Modules on this ringed site form a Grothendieck abelian category. -/
-instance ringedSiteModuleGrothendieck :
-    IsGrothendieckAbelian.{u+1} (SheafOfModules.{u+1} (asRingSheaf S)) := by
-  let R := asRingSheaf S
-  letI : IsGrothendieckAbelian.{u+1} (PresheafOfModules.{u+1} R.obj) :=
-    IsGrothendieckAbelian.of_equivalence (highModuleEquivalence S.obj).symm
-  exact {
-    hasFilteredColimitsOfSize := ⟨fun _ => ⟨fun _ => inferInstance⟩⟩
-    ab5OfSize := ⟨fun K _ _ => (moduleSheafifyAdj R).hasExactColimitsOfShape K⟩
-    hasSeparator := .of_adjunction (moduleSheafifyAdj R) }
+variable [EnoughInjectives (Sheaf J Ab.{w})]
 
-
-/-- Abelian sheaves on the underlying site form a Grothendieck abelian category. -/
-instance ringedSiteAbGrothendieck :
-    IsGrothendieckAbelian.{u+1} (Sheaf J Ab.{u+1}) := by
-  exact { hasSeparator := inferInstance }
-
-variable [HasExt.{a} (Sheaf J Ab.{u+1})]
+variable [HasExt.{a} (Sheaf J Ab.{w})]
 
 /-- Forgetting an injective module gives an acyclic target for Ext from any
 torsion-free abelian sheaf. -/
 theorem ext_forget_injective_vanishes
-    (I : SheafOfModules.{u+1} (asRingSheaf S)) [Injective I]
-    (n : ℕ) {A : Sheaf J Ab.{u+1}} (hA : IsTorsionFreeSheaf A)
+    (I : SheafOfModules.{w} (asRingSheaf S)) [Injective I]
+    (n : ℕ) {A : Sheaf J Ab.{w}} (hA : IsTorsionFreeSheaf A)
     (x : Ext.{a} A ((SheafOfModules.toSheaf (asRingSheaf S)).obj I) (n+1)) : x = 0 := by
   let G := SheafOfModules.toSheaf (asRingSheaf S)
   induction n generalizing A with

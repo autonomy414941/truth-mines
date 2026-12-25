@@ -13,9 +13,8 @@ public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 /-!
 # Integer scalar extension on a ringed site
 
-The native diagram extension is a left adjoint. A hom-universe lift
-allows using that existing construction on the large pro-étale site
-without changing its objects.
+The native diagram extension is a left adjoint, for independent
+site and coefficient universes.
 -/
 
 @[expose] public section
@@ -95,12 +94,6 @@ instance : (integerModuleFunctor.{u,v,w} D).IsLeftAdjoint :=
 instance : (integerModuleFunctor.{u,v,w} D).Additive :=
   (integerModuleAdjunction D).left_adjoint_additive
 
-instance : PreservesFiniteLimits (integerModuleFunctor.{u,v,w} D) := by
-  let G := PresheafOfModules.toPresheaf.{w} (integerRingDiagram.{u,v,w} D)
-  have : PreservesFiniteLimits (integerModuleFunctor D ⋙ G) :=
-    inferInstanceAs (PreservesFiniteLimits (𝟭 (Dᵒᵖ ⥤ Ab.{w})))
-  exact preservesFiniteLimits_of_reflects_of_preserves _ G
-
 variable (R : Dᵒᵖ ⥤ CommRingCat.{w})
 
 def integerToDiagram : integerDiagram D ⟶ R where
@@ -111,57 +104,18 @@ def integerToDiagram : integerDiagram D ⟶ R where
     change (x.down : R.obj V) = R.map f (x.down : R.obj U)
     exact (map_intCast _ _).symm
 
-section UniverseBridge
-variable {C : Type (u+1)} [Category.{u} C] (S : Cᵒᵖ ⥤ CommRingCat.{u+1})
+section IntegerExtension
+variable {C : Type u} [Category.{v} C] (S : Cᵒᵖ ⥤ CommRingCat.{w})
 
-abbrev highHomSite (D : Type (u+1)) := ULiftHom.{u+1} D
-abbrev highHomDown : highHomSite C ⥤ C := ULiftHom.down
-abbrev highHomUp : C ⥤ highHomSite C := ULiftHom.up
-abbrev highRing := (highHomDown (C := C)).op ⋙ S
-
-abbrev highAb :
-    (Cᵒᵖ ⥤ Ab.{u+1}) ⥤ ((highHomSite C)ᵒᵖ ⥤ Ab.{u+1}) :=
-  (whiskeringLeft _ _ _).obj (highHomDown (C := C)).op
-
-abbrev highModule :
-    PresheafOfModulesOfCommRing.{u+1} S ⥤ PresheafOfModulesOfCommRing.{u+1} (highRing S) :=
-  PresheafOfModules.pushforward₀OfCommRingCat (highHomDown (C := C)) S
-
-abbrev lowModule :
-    PresheafOfModulesOfCommRing.{u+1} (highRing S) ⥤ PresheafOfModulesOfCommRing.{u+1} S :=
-  PresheafOfModules.pushforward₀OfCommRingCat (highHomUp (C := C)) (highRing S)
-
-def highModuleFF : (highModule S).FullyFaithful where
-  preimage f := (lowModule S).map f
-  map_preimage f := by ext U : 1; rfl
-  preimage_map f := by ext U : 1; rfl
-
-def highAbFF : (highAb (C := C)).FullyFaithful where
-  preimage f := whiskerLeft (highHomUp (C := C)).op f
-  map_preimage f := by ext U x; rfl
-  preimage_map f := by ext U x; rfl
-
-abbrev highExtension := integerModuleFunctor (highHomSite C) ⋙
-  diagramExtension (integerToDiagram (highHomSite C) (highRing S))
-
-abbrev lowExtension : (Cᵒᵖ ⥤ Ab.{u+1}) ⥤ PresheafOfModulesOfCommRing.{u+1} S :=
-  highAb (C := C) ⋙ highExtension S ⋙ lowModule S
+abbrev lowExtension : (Cᵒᵖ ⥤ Ab.{w}) ⥤ PresheafOfModulesOfCommRing.{w} S :=
+  integerModuleFunctor C ⋙ diagramExtension (integerToDiagram C S)
 
 def lowExtensionAdj : lowExtension S ⊣ PresheafOfModules.toPresheaf (S ⋙ forget₂ CommRingCat RingCat) :=
-  ((integerModuleAdjunction (highHomSite C)).comp
-    (diagramExtensionAdjunction (integerToDiagram (highHomSite C) (highRing S)))).restrictFullyFaithful
-      (highAbFF (C := C)) (highModuleFF S) (Iso.refl _) (Iso.refl _)
+  (integerModuleAdjunction C).comp (diagramExtensionAdjunction (integerToDiagram C S))
 
 instance : (lowExtension S).IsLeftAdjoint := (lowExtensionAdj S).isLeftAdjoint
 instance : (lowExtension S).Additive := (lowExtensionAdj S).left_adjoint_additive
 
-def highModuleEquivalence :
-    PresheafOfModulesOfCommRing.{u+1} S ≌ PresheafOfModulesOfCommRing.{u+1} (highRing S) :=
-  CategoryTheory.Equivalence.mk (highModule S) (lowModule S) (Iso.refl _) (Iso.refl _)
-
-instance : (lowModule S).IsEquivalence :=
-  (highModuleEquivalence S).symm.isEquivalence_functor
-
-end UniverseBridge
+end IntegerExtension
 
 end TruthMines.Core.Geometry.EtaleMotives

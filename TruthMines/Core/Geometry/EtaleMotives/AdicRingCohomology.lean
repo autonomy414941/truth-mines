@@ -58,13 +58,10 @@ def adicUnitAbIso :
       adicCoeff R X :=
   (fullyFaithfulSheafToPresheaf _ _).preimageIso (adicCommRingPresheafIso R X)
 
-instance : HasExt.{u+2} (SheafOfModules.{u+1} (asRingSheaf (adicCommRingSheaf R X))) :=
-  HasExt.standard _
-
 
 /-- All-degree comparison for genuine pro-étale coefficient cohomology. -/
 def adicRingCohomologyEquiv (n : ℕ) :
-    Ext.{u+2} (adicRingUnit R X) (adicRingUnit R X) n ≃+ CoeffCohomology R X n :=
+    Ext.{u+1} (adicRingUnit R X) (adicRingUnit R X) n ≃+ CoeffCohomology R X n :=
   (moduleCohomologyEquiv (adicCommRingSheaf R X) (adicRingUnit R X) n).trans
     { toFun := Sheaf.H.map (adicUnitAbIso R X).hom n
       invFun := Sheaf.H.map (adicUnitAbIso R X).inv n
