@@ -190,4 +190,49 @@ theorem map_coordUnit_restrict_subset (e : V ≃L[k] A) {r : ℝ} (h : SmallUnit
         Measure.restrict_map (measurable_coordUnit e) hD,
         Measure.restrict_restrict ((measurable_coordUnit e) hD),hpre]
 
+theorem coordUnit_image_closedBall (e : V≃L[k] A) {r : ℝ} (h : SmallUnitBallData e r) :
+    coordUnit e '' closedBall 0 r = (coordinateUnitBall e h : Set Aˣ) := by
+  ext g
+  constructor
+  · rintro ⟨x,hx,rfl⟩
+    change unitCoord e (coordUnit e x)∈closedBall 0 r
+    rw [unitCoord_coordUnit e h hx]; exact hx
+  · intro hg
+    exact ⟨unitCoord e g,hg,unitCoord_injective e (unitCoord_coordUnit e h hg)⟩
+
+theorem smallUnitDensity_eq (e : V≃L[k] A) {r R : ℝ} (h : SmallUnitBallData e r)
+    (hR : SmallUnitBallData e R) (hrR : r≤R)
+    (μ : Measure Aˣ) [μ.IsHaarMeasure] (ν : Measure V) [ν.IsAddHaarMeasure] :
+    μ (coordinateUnitBall e h : Set Aˣ) / ν (closedBall 0 r) =
+      μ (coordinateUnitBall e hR : Set Aˣ) / ν (closedBall 0 R) := by
+  have hm := map_coordUnit_restrict_subset e hR μ ν
+    (S:=closedBall 0 r) isClosed_closedBall.measurableSet (closedBall_subset_closedBall hrR)
+  rw [coordUnit_image_closedBall e h] at hm
+  have he := congrArg (fun m : Measure Aˣ => m univ) hm
+  simp only [Measure.restrict_apply_univ,Measure.smul_apply,smul_eq_mul,
+    Measure.map_apply (measurable_coordUnit e) MeasurableSet.univ,Set.preimage_univ] at he
+  rw [he,mul_div_assoc,ENNReal.div_self
+    ((IsUltrametricDist.isOpen_closedBall (0:V) h.pos.ne').measure_ne_zero ν
+      ⟨0,mem_closedBall_self h.pos.le⟩) (isCompact_closedBall _ _).measure_ne_top,mul_one]
+
+/-- An analytic coordinate change on a smaller source ball has exactly
+its linear Jacobian, multiplied by the actual target unit-chart density. -/
+theorem map_unitJacobian (e : V≃L[k] A) {r R : ℝ}
+    (hR : SmallUnitBallData e R) (μ : Measure Aˣ) [μ.IsHaarMeasure]
+    (ν : Measure V) [ν.IsAddHaarMeasure] {f : V→V} {J : ℝ≥0∞}
+    (hJ : J≠0) (hJ' : J≠∞) (hf : ContinuousOn f (closedBall 0 r))
+    (hS : IsOpen (f '' closedBall 0 r)) (hsub : f '' closedBall 0 r⊆closedBall 0 R)
+    (hjac : (ν.restrict (closedBall 0 r)).map f = J⁻¹ • ν.restrict (f '' closedBall 0 r)) :
+    μ.restrict (coordUnit e '' (f '' closedBall 0 r)) =
+      (μ (coordinateUnitBall e hR : Set Aˣ) / ν (closedBall 0 R) * J) •
+        ((ν.restrict (closedBall 0 r)).map (coordUnit e ∘ f)) := by
+  have hm := map_coordUnit_restrict_subset e hR μ ν hS.measurableSet hsub
+  have hmf := congrArg (Measure.map (coordUnit e)) hjac
+  rw [AEMeasurable.map_map_of_aemeasurable (measurable_coordUnit e).aemeasurable
+    (hf.aemeasurable isClosed_closedBall.measurableSet),
+    Measure.map_smul _ (measurable_coordUnit e).aemeasurable] at hmf
+  rw [hm,hmf,smul_smul]
+  congr 1
+  rw [mul_assoc,ENNReal.mul_inv_cancel hJ hJ',mul_one]
+
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration

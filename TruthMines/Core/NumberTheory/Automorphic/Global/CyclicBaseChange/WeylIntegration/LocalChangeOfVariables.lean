@@ -227,7 +227,9 @@ determinant Jacobian can be applied without changing Haar normalization. -/
 theorem eventually_map_restrict_of_strict_equiv (μ : Measure X) [μ.IsAddHaarMeasure]
     {f : X → X} {a : X} (e : X ≃L[k] X) (hf : HasStrictFDerivAt f e.toContinuousLinearMap a)
     (c : ℝ≥0∞) (hlinear : μ.map e = c • μ) :
-    ∃ R>0, ∀ r, 0 < r → r ≤ R → (μ.restrict (closedBall a r)).map f =
+    ∃ R>0, ∀ r, 0 < r → r ≤ R → IsOpen (f '' closedBall a r) ∧
+      Set.InjOn f (closedBall a r) ∧ ContinuousOn f (closedBall a r) ∧
+      (μ.restrict (closedBall a r)).map f =
       c • μ.restrict (f '' closedBall a r) := by
   let g := e.symm ∘ f
   have hg : HasStrictFDerivAt g (ContinuousLinearMap.id k X) a := by
@@ -260,6 +262,14 @@ theorem eventually_map_restrict_of_strict_equiv (μ : Measure X) [μ.IsAddHaarMe
     · rintro ⟨z,hz,rfl⟩
       obtain ⟨x,hx,hgx⟩ := hs hz
       exact ⟨x,hx,by simpa [g] using congrArg e hgx⟩
+  have hinj : Set.InjOn f (closedBall a r) := by
+    intro x hx y hy he
+    have he' : g x=g y := congrArg e.symm he
+    exact dist_eq_zero.mp (by rw [← hi x hx y hy,he',dist_self])
+  refine ⟨hImage ▸ e.toHomeomorph.isOpenMap _ (IsUltrametricDist.isOpen_closedBall _ hr.ne'),
+    hinj,?_,?_⟩
+  · rw [← hcomp]
+    exact e.continuous.comp_continuousOn hcont
   rw [hImage,← hcomp,← AEMeasurable.map_map_of_aemeasurable e.continuous.measurable.aemeasurable hm,hmap]
   have hrestrict := e.toHomeomorph.toMeasurableEquiv.measurableEmbedding.restrict_map μ
     (e '' closedBall (g a) r)
@@ -313,7 +323,9 @@ ball, for an arbitrary additive Haar normalization in the chosen norm. -/
 theorem local_vectorHaar_jacobian [IsUltrametricDist X] [ProperSpace X] [SecondCountableTopology X]
     (μ : Measure X) [μ.IsAddHaarMeasure] {f : X → X} {a : X} (e : X ≃L[F] X)
     (hf : HasStrictFDerivAt f e.toContinuousLinearMap a) :
-    ∃ R>0, ∀ r, 0 < r → r ≤ R → (μ.restrict (closedBall a r)).map f =
+    ∃ R>0, ∀ r, 0 < r → r ≤ R → IsOpen (f '' closedBall a r) ∧
+      Set.InjOn f (closedBall a r) ∧ ContinuousOn f (closedBall a r) ∧
+      (μ.restrict (closedBall a r)).map f =
       ENNReal.ofReal ((v.place.moduleCharacter (LinearMap.det e.toLinearEquiv.toLinearMap))⁻¹) •
         μ.restrict (f '' closedBall a r) :=
   eventually_map_restrict_of_strict_equiv μ e hf _ (map_localHaar_linear v μ e)
