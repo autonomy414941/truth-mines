@@ -17,7 +17,7 @@ locally constant orbits, the coinduced representation does as well
   case): `continuousShapiroEquiv` and `continuousShapiroEquiv_apply`.
   See also Poonen, *Rational Points on Varieties*, Lemma 1.4.5.
 * Milne, *Class Field Theory*, Chapter II, Proposition 1.11
-  (Shapiro's lemma) and Propositions 1.29–1.30 (corestriction
+  (Shapiro's lemma), Example 1.29 and Proposition 1.30 (corestriction
   and the index identity): continuous version
   `continuousCorestriction` and
   `continuousCorestriction_restriction`.
