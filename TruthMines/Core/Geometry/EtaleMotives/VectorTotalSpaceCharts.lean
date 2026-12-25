@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 public import TruthMines.Core.Geometry.EtaleMotives.AffineBundleChowSurjectivity
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
 
 /-! # Affine-space charts on the actual vector-bundle total space
 
@@ -47,15 +48,21 @@ theorem charts : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ HasAffineSpaceChart (UL
     (isBasis_framedAffines E d he) (TopologicalSpace.Opens.mem_top x)
   exact ⟨U.val.val,hx,hasAffineChart E d he U⟩
 
+/-- A genuine chart identifies the restricted total-space projection with
+the ordinary affine-space projection on the open subscheme. -/
+def restrictionSpaceIso (U : X.Opens) (h : HasAffineSpaceChart (ULift.{u} (Fin d)) (projection E d he) U) :
+    ((projection E d he) ⁻¹ᵁ U).toScheme ≅ 𝔸((ULift.{u} (Fin d)); U.toScheme) :=
+  (pullbackRestrictIsoRestrict (projection E d he) U).symm ≪≫ h.choose_spec.isoPullback.symm
+
+theorem restrictionSpaceIso_over (U : X.Opens) (h : HasAffineSpaceChart (ULift.{u} (Fin d)) (projection E d he) U) :
+    (restrictionSpaceIso E d he U h).hom ≫ (𝔸((ULift.{u} (Fin d)); U.toScheme) ↘ U.toScheme) = projection E d he ∣_ U := by
+  change (pullbackRestrictIsoRestrict (projection E d he) U).inv ≫ h.choose_spec.isoPullback.inv ≫ _ = _
+  exact congrArg (fun f ↦ (pullbackRestrictIsoRestrict (projection E d he) U).inv ≫ f) h.choose_spec.isoPullback_inv_snd
+
 private theorem restrict_properties (U : X.Opens) (hU : HasAffineSpaceChart (ULift.{u} (Fin d)) (projection E d he) U) :
     IsAffineHom (projection E d he ∣_ U) ∧ Flat (projection E d he ∣_ U) ∧
       LocallyOfFiniteType (projection E d he ∣_ U) := by
-  let f := projection E d he
-  obtain ⟨l,h⟩ := hU
-  have hf : f ∣_ U = (pullbackRestrictIsoRestrict f U).inv ≫ h.isoPullback.inv ≫
-      (𝔸((ULift.{u} (Fin d)); U.toScheme) ↘ U.toScheme) := by
-    rw [h.isoPullback_inv_snd]; rfl
-  rw [hf]
+  rw [← restrictionSpaceIso_over E d he U hU]
   exact ⟨inferInstance,inferInstance,inferInstance⟩
 
 instance : IsAffineHom (projection E d he) := by
@@ -78,6 +85,16 @@ instance : LocallyOfFiniteType (projection E d he) := by
 
 theorem pureFibers : FibersOfPureDimension (projection E d he) d := by
   simpa using pureDimension_affineBundle (ULift.{u} (Fin d)) (projection E d he) (charts E d he)
+
+/-- Even on a nonaffine and nonreduced base, a rank-zero bundle has
+the identity geometry, as verified Zariski-locally on its actual projection. -/
+instance zero_rank_isIso (h : HasLocalFrames E 0) : IsIso (projection E 0 h) := by
+  apply IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict (P := .isomorphisms _) fun x ↦ ?_
+  obtain ⟨U,hx,hU⟩ := charts E 0 h x
+  refine ⟨U,hx,?_⟩
+  change IsIso (projection E 0 h ∣_ U)
+  rw [← restrictionSpaceIso_over E 0 h U hU]
+  infer_instance
 
 variable {k : Type u} [Field k] (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s]
 
