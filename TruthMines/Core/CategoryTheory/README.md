@@ -31,3 +31,13 @@ This is the dual (coalgebra) form of the comparison theorem. The theorem
 is categorical; invertibility of the mates in specific geometric
 situations, such as extension of scalars or sheaf pushforward, is a
 separate hypothesis to check in those applications.
+
+## Chosen adjunctions
+
+[AdjointLift](AdjointLift.lean) lifts any pseudofunctor with chosen
+adjunctions on its image 1-morphisms to Mathlib's bicategory `Adj` by
+taking mates on 2-morphisms. `liftAdjoints_forget` recovers the original
+pseudofunctor strictly, including its coherence data. This is used by
+[faithfully flat module descent](../Algebra/ModuleDescent.lean), which
+proves Stacks Project Proposition 35.3.9 (tag 023N) for the actual
+extension-of-scalars pseudofunctor.
