@@ -135,6 +135,23 @@ theorem cartierProperRestriction_eq (f : Y ⟶ X) (D : cartierDivisors X)
     (cartierProperRestriction f D hD).val y = principalCartierGerm Y y (restrictRationalUnit f q) :=
   (existsUnique_cartierProperRestriction f D hD).exists.choose_spec y q h
 
+theorem cartierProperRestriction_mul (f : Y ⟶ X) (D E : cartierDivisors X)
+    (hD : D.val (f (genericPoint Y)) = 1) (hE : E.val (f (genericPoint Y)) = 1) :
+    cartierProperRestriction f (D*E) (by change D.val _ * E.val _ = 1; rw [hD,hE]; exact one_mul (1 : X.functionFieldˣ ⧸ stalkRationalUnits X (f (genericPoint Y)))) =
+      cartierProperRestriction f D hD * cartierProperRestriction f E hE := by
+  apply Subtype.ext
+  funext y
+  obtain ⟨U,hy,q,hq⟩ := regularCartierEquationNear f D hD y
+  obtain ⟨V,hz,r,hr⟩ := regularCartierEquationNear f E hE y
+  have hqr : (D*E).val (f y) = principalCartierGerm X (f y) (q*r).val := by
+    change D.val _ * E.val _ = principalCartierGerm X _ (q.val*r.val)
+    rw [hq _ hy,hr _ hz,map_mul]
+  change (cartierProperRestriction f (D*E) _).val y =
+    (cartierProperRestriction f D hD).val y * (cartierProperRestriction f E hE).val y
+  rw [cartierProperRestriction_eq f (D*E) _ y (q*r) hqr,
+    cartierProperRestriction_eq f D hD y q (hq _ hy),cartierProperRestriction_eq f E hE y r (hr _ hz),
+    map_mul,map_mul]
+
 theorem cartierProperRestriction_principal (f : Y ⟶ X) (q : stalkRationalUnits X (f (genericPoint Y))) :
     cartierProperRestriction f (principalCartier X q.val) ((QuotientGroup.eq_one_iff _).mpr q.prop) =
       principalCartier Y (restrictRationalUnit f q) := by
