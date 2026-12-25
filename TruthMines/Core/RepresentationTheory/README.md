@@ -1,0 +1,20 @@
+# Representation theory
+
+## Compact integrated actions and discrete unitary spectrum
+
+`CompactBicommutant` proves the compact-operator criterion for a discrete
+unitary Hilbert spectrum. Actual closed invariant subspaces and unitary
+intertwiners carry the statement; the conclusion is Mathlib's
+`IsHilbertSum` of nonzero irreducible closed subspaces with finite
+multiplicity of each unitary equivalence class. The unitary equivalence
+predicate includes invariance of both closed subspaces, and in the
+adelic application it agrees exactly with the restricted-action
+unitary intertwiner formulation.
+
+The key argument is finite-dimensional nonzero eigenspaces of compact
+positive operators, followed by a minimal invariant subspace and a
+maximal orthogonal family. The direct arithmetic application is the
+actual fixed-character adelic cuspidal spectrum in
+[Global/CuspidalSpectrum](../NumberTheory/Automorphic/Global/CuspidalSpectrum/README.md),
+corresponding to Goldfeld–Jacquet §8, the spectral conclusion after
+Theorem 8.3.

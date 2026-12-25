@@ -99,11 +99,8 @@ abbrev centerTorus := pullback (I.subschemeι ≫ s) (torusBase k)
 def centerAtTorus : centerTorus I s ⟶ globalCenterFamily I :=
   (centerProductCartesian I s).lift (pullback.fst _ _) (pullback.snd _ _ ≫ torusInclusion k) (by
     rw [Category.assoc]
-    have eq : torusInclusion k ≫ polynomialProjection k = torusBase k := by
-      rw [torusInclusion,polynomialProjection,torusBase,← Spec.map_comp]
-      apply congrArg Spec.map
-      exact CommRingCat.hom_ext (RingHom.ext fun a ↦ Polynomial.toLaurent_C a)
-    rw [eq]; exact pullback.condition)
+    rw [show torusInclusion k ≫ polynomialProjection k = torusBase k from torusInclusion_over k]
+    exact pullback.condition)
 
 def centerTorusInclusion : centerTorus I s ⟶ globalPunctured s I :=
   pullback.lift (centerAtTorus I s ≫ globalCenterInclusion I) (pullback.snd _ _) (by

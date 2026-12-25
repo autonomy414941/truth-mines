@@ -24,6 +24,13 @@ def torusInclusion (k : Type u) [CommRing k] :
 def torusBase (k : Type u) [CommRing k] : torus k ⟶ Spec (CommRingCat.of k) :=
   Spec.map (CommRingCat.ofHom (LaurentPolynomial.C (R := k)))
 
+/-- The inclusion of the parameter torus in the affine line is a morphism over the base. -/
+@[reassoc] theorem torusInclusion_over (k : Type u) [CommRing k] :
+    torusInclusion k ≫ Spec.map (CommRingCat.ofHom (Polynomial.C (R := k))) = torusBase k := by
+  rw [torusInclusion,torusBase,← Spec.map_comp]
+  apply congrArg Spec.map
+  exact CommRingCat.hom_ext (RingHom.ext fun a ↦ Polynomial.toLaurent_C a)
+
 def torusScalar (k R : Type u) [CommRing k] [CommRing R] [Algebra k R] :
     LaurentPolynomial k →+* LaurentPolynomial R :=
   (LaurentPolynomial.invert (R := R)).toRingEquiv.toRingHom.comp
