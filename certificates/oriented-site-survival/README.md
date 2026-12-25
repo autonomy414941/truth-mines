@@ -24,8 +24,8 @@ Successive diagonals of the first quadrant are finite rows. Start with
 one wet site. The slots of the next row correspond to adjacent bits
 after adjoining one dry bit at either end. A slot with **either** parent
 wet becomes wet with probability $p$, independently across slots.
-This includes the case of two wet parents. See `Evolution.lean` for the
-precise recursive expectation and `Certified.lean` for the conclusion.
+This includes the case of two wet parents. See [`Statement.lean`](../../TruthMines/Results/OrientedSiteSurvival/Statement.lean) for the
+precise recursive expectation and [`Solution.lean`](../../TruthMines/Results/OrientedSiteSurvival/Solution.lean) for the conclusion.
 
 Lean uses the infimum of all finite-horizon reaching probabilities for
 survival. The identification with the infinite-path event uses the usual
@@ -75,7 +75,7 @@ of reaching probabilities gives the stated result for every horizon.
 
 ## The finite replay
 
-`TruthMines.OrientedSiteSurvival.oriented_site_survival` proves the
+[`TruthMines.Results.OrientedSiteSurvival.oriented_site_survival`](../../TruthMines/Results/OrientedSiteSurvival/Solution.lean) (statement in [`Statement.lean`](../../TruthMines/Results/OrientedSiteSurvival/Statement.lean)) proves the
 implication from `Table.Tests`. The independent integer replay
 `verify.py` discharges exactly those finite hypotheses using
 `tables.json`. The table search used floating point optimization with

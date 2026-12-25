@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Algebra.FiniteAbelianTwoTorsion
+public import TruthMines.Core.GroupTheory.FiniteAbelianTwoTorsion
 public import TruthMines.RyserLatinSquareTransversal.UniversalAbelianQuotient
 
 /-!
@@ -33,7 +33,7 @@ namespace TruthMines.RyserLatinSquareTransversal
 
 open scoped BigOperators
 
-open TruthMines.Core.FiniteAbelianTwoTorsion
+open TruthMines.Core.GroupTheory.FiniteAbelianTwoTorsion
 
 /-! ## Group sum, `2`-weights, odd-order `1`-weights, and Pula §5 Question (ii) -/
 

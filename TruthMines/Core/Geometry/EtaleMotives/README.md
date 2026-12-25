@@ -104,8 +104,9 @@ discrete continuous integral representations of its Krull Galois group.
 It identifies the stalk with the actual native geometric point, shows the
 Galois action by precomposition of geometric lifts, and naturally
 identifies degree-zero cohomology with the invariant submodule of the
-native representation. General positive-degree cohomology comparison with
-the continuous cochain complex is a separate goal.
+native representation. [FieldEtaleContinuousCohomology.md](FieldEtaleContinuousCohomology.md)
+identifies actual field étale cohomology naturally with native continuous
+Galois cohomology in every degree, without a finite-coefficient restriction.
 
 ## Continuous absolute Galois comparison for Kummer coefficients
 
@@ -248,6 +249,34 @@ two points. These checks use actual scheme points and local rings. Internal
 intersections (diagonal Gysin), numerical equivalence and motives are not
 asserted by this construction.
 
+### Descent for Chow envelopes
+
+Import [ChowEnvelopeDescent.lean](ChowEnvelopeDescent.lean) in the `ChowPush`
+namespace. Let `f : Y ⟶ X` be proper between finite-type schemes over any
+field. It is a Chow envelope if every point of `X` has a lift whose induced
+residue-field map is an isomorphism; surjectivity alone is not the hypothesis.
+In every integer dimension, `chow_envelope_exact` identifies the kernel of
+`properChowPush f s k` with the image of the difference of the two proper
+pushes from the ordinary scheme fiber square, and proves surjectivity.
+`cycle_envelope_exact` gives the companion statement before quotienting.
+Both statements have integral coefficients, including in positive characteristic.
+
+The proof chooses split residue-field points on the base and on the fiber
+square. Those choices act on cycles, not on Chow classes. Instead,
+`IsChowEnvelope.exists_birational_lift` provides a closed integral
+birational lift of every closed integral subscheme; its principal functions
+have norm equal to the original downstairs function. Thus
+`envelope_lifts_relations` lifts rational equivalences without division.
+This is the field-base case of the [Stacks Project, Tag 0GU8](https://stacks.math.columbia.edu/tag/0GU8);
+no claim is made for non-quasi-compact schemes or arbitrary dimension-function bases.
+
+### Rational descent for any proper surjection
+
+The [ordinary rational Chow descent theorem](RationalChowDescent.md) proves that
+proper pushforward is onto and identifies its kernel with differences of the
+two proper Čech projections, for Noetherian schemes locally of finite type
+over any field and in every dimension.
+
 ### Proper pushforward and degree
 
 Import [ProperChowPush.lean](ProperChowPush.lean) and open
@@ -284,6 +313,42 @@ References: Fulton, *Intersection Theory*, §§1.4, 1.7; Stacks Project
 [02RS](https://stacks.math.columbia.edu/tag/02RS),
 [02S2](https://stacks.math.columbia.edu/tag/02S2), and
 [0AZ1](https://stacks.math.columbia.edu/tag/0AZ1).
+
+### Cartier projection formulas and mixed intersection numbers
+
+For finite-type schemes over any field, `ChowPush.proper_lineBundleCapCycles`
+and `ChowPush.flat_lineBundleCapCycles` prove the two projection formulas
+of [Stacks, §42.26](https://stacks.math.columbia.edu/tag/0AYA). The input
+is any integral-coefficient cycle, not necessarily the fundamental cycle;
+the equality takes place in the ordinary integral Chow group. The flat
+map has pure relative dimension, but its source and fibres need not be
+reduced or irreducible. The proper map may contract components;
+inseparable degrees are included.
+
+For a proper scheme, `ChowPush.curveIntersectionNumber` evaluates the
+zero-dimensional cap by the structural degree. Under finite flat pullback
+of both the curve and line bundle, this integer scales by the full
+constant rank. Under arbitrary proper surjective pullback, a line bundle
+is numerically trivial exactly when its pullback is, and
+`ChowPush.isNefLineBundle_properSurjective_iff` gives the corresponding
+nefness test (Lazarsfeld, *Positivity in Algebraic Geometry I*, Definition
+1.4.1 and Example 1.4.4). These curve tests require neither generic
+finiteness of the surjection nor an algebraically closed field.
+
+On schemes in which every finite set of points lies in an affine open
+(in particular all quasi-projective schemes), the formulas are equalities
+of maps between Chow groups, not just evaluations on cycles:
+`ChowPush.proper_affineNeighborhoodChowCap` and
+`ChowPush.flat_affineNeighborhoodChowCap`. The line bundle is the actual
+rank-one module sheaf; the ground field, dimension shift (flat case),
+and residue-field factors are not specialized. For an ordered tuple of
+line bundles on an integral class, `ChowPush.mixedChowIntersection` caps
+successively and then takes the structural degree.
+`ChowPush.mixedIntersectionNumber_genericDegree` shows that a dominant
+proper map of integral schemes of the same dimension scales the resulting
+number by the full degree of its function field extension. This does not
+require the map to be finite, flat, or separable. No
+higher-codimension numerical-equivalence quotient is asserted here.
 
 ### Proper-flat base change and exterior products
 
@@ -331,3 +396,36 @@ internal intersection product.
 References: Fulton, *Intersection Theory*, §1.7; Stacks Project,
 [flat pullback](https://stacks.math.columbia.edu/tag/02S0) and
 [affine bundles](https://stacks.math.columbia.edu/tag/02TS).
+
+## First Chern operators without a projective embedding
+
+[SeparatedChowCap](SeparatedChowCap.lean) and
+[SeparatedChernCommutation](SeparatedChernCommutation.lean) give, for an
+arbitrary separated finite-type scheme over a field, the integral first
+Chern operator of an invertible scheme module in every degree. The
+scheme can be reducible or nonreduced. There is no common-affine
+neighborhood hypothesis. The operators of two sheaves commute on
+arbitrary integral Chow classes, not only on fundamental classes or
+after taking degrees.
+
+- `separatedChowCap s k hM` maps `ChowGroup (.ofField s) (k+1)` to
+  `ChowGroup (.ofField s) k`; `separatedChowCap_mk` computes on any
+  cycle representative, and `separatedChowCap_eq_affineNeighborhood`
+  identifies the earlier construction on its domain.
+- `ChowPush.separatedChowCap_comm` is the full two-operator identity.
+  `ChowPush.proper_separatedChowCap` and
+  `ChowPush.flat_separatedChowCap` express compatibility with proper
+  direct image and flat inverse image of a fixed pure fiber dimension.
+- [ChowBirationalModel](ChowBirationalModel.lean) constructs
+  `ChowPush.exists_proper_birational_AF_model`: an integral separated
+  variety has an integral proper birational modification with common
+  affine neighborhoods for finite sets of points. This is the particular
+  consequence of Chow's lemma needed here. It is not a claim that all
+  finite sets downstairs have affine neighborhoods or that a projective
+  embedding of the modified scheme is constructed.
+
+See [Stacks 42.28.2](https://stacks.math.columbia.edu/tag/02TI) and
+[42.28.3](https://stacks.math.columbia.edu/tag/02TG) for the first
+Chern assertions and [30.18.1](https://stacks.math.columbia.edu/tag/02O2)
+for the proper graph construction. General bases and nonseparated
+schemes are outside these statements.

@@ -62,24 +62,33 @@ private theorem componentSum_prime (a : R) (q : PrimeSpectrum R) :
     have hne : q ≠ componentPrime p := fun h ↦ hq (h ▸ p.2)
     simp [localComponentLength_primeQuot (componentPrime p) q p.2,hne]
 
-private theorem index_eq_componentSum [Ring.KrullDimLE 1 R] (a : R) (ha : a ∈ nonZeroDivisors R)
+private theorem index_eq_componentSum [Ring.KrullDimLE 1 R] (a : R) (ha : ∀ p ∈ minimalPrimes R, a ∉ p)
     (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     localEquationIndex a M = componentSum a M := by
   induction ‹Module.Finite R M› using
       IsNoetherianRing.induction_on_isQuotientEquivQuotientPrime R with
   | subsingleton N => simp [localEquationIndex,componentSum,localComponentLength]
   | quotient N q e =>
-    rw [localEquationIndex_equiv ha e,componentSum_equiv a e,componentSum_prime]
+    rw [localParameterIndex_equiv (finiteLength_principal_of_avoids_minimal ha) e,componentSum_equiv a e,componentSum_prime]
     by_cases hq : q.asIdeal ∈ minimalPrimes R
     · have hz : Ideal.Quotient.mk q.asIdeal a ≠ 0 := by
         intro h
-        exact notMem_nonZeroDivisors_of_mem_mem_minimalPrimes
-          ((Ideal.Quotient.eq_zero_iff_mem).mp h) hq ha
+        exact ha q.asIdeal hq ((Ideal.Quotient.eq_zero_iff_mem).mp h)
       simp only [hq,ite_true]
       exact localEquationIndex_quotient_ord _ (mem_nonZeroDivisors_iff_ne_zero.mpr hz)
     · simpa [hq] using (localEquationIndex_prime_not_minimal (a := a) q hq)
   | exact A B C f g hf hg he hA hC =>
-    rw [localEquationIndex_exact ha f g hf hg he,componentSum_exact a f g hf hg he,hA,hC]
+    rw [localParameterIndex_exact (finiteLength_principal_of_avoids_minimal ha) f g hf hg he,componentSum_exact a f g hf hg he,hA,hC]
+
+/-- The one-dimensional associativity formula for a parameter and any finite
+module. The local multiplicities are lengths at the actual minimal primes of
+the ring. Zero-dimensional factors cancel on the left. -/
+theorem localParameterIndex_associativity [Ring.KrullDimLE 1 R] (a : R) (ha : ∀ p ∈ minimalPrimes R, a ∉ p)
+    (M : Type v) [AddCommGroup M] [Module R M] [Module.Finite R M] :
+    localEquationIndex a M =
+      ∑ p : minimalPrimes R, ((localComponentLength ⟨p.1,p.2.isPrime⟩ M).toNat : ℤ) *
+        ((Ring.ord (R ⧸ p.1) (Ideal.Quotient.mk p.1 a)).toNat : ℤ) :=
+  index_eq_componentSum a ha M
 
 /-- The one-dimensional associativity formula for a parameter and any finite
 module. The local multiplicities are lengths at the actual minimal primes of
@@ -89,7 +98,7 @@ theorem localEquationIndex_associativity [Ring.KrullDimLE 1 R] (a : R) (ha : a �
     localEquationIndex a M =
       ∑ p : minimalPrimes R, ((localComponentLength ⟨p.1,p.2.isPrime⟩ M).toNat : ℤ) *
         ((Ring.ord (R ⧸ p.1) (Ideal.Quotient.mk p.1 a)).toNat : ℤ) :=
-  index_eq_componentSum a ha M
+  localParameterIndex_associativity a (fun _ hp hx ↦ notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hx hp ha) M
 
 /-- Associativity of the ordinary equation order on an arbitrary Noetherian
 ring of dimension at most one, explicitly weighted by the lengths of its
