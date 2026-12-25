@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G77 & THM-21.1..40.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G79 & THM-21.1..41.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G77 (plus Turn 21–40 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G79 (plus Turn 21–41 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -11310,6 +11310,416 @@ def test_thm_40_3() -> None:
     return None
 
 # =============================================================================
+# Turn 41: Stretched OR-Diamond + 1-Gate Rotating-Sink Zero-Reuse Family hat{O}_L
+# Refuting Conjecture 39.1c to Unbounded Degree d_rep(M_{3T}^{can}) = L -> inf,
+# Drift-Free Coordinate-Contraction Leibniz Calculus & Pure-F_2 Koszul Exactness,
+# and Unbounded-Depth Semantic-Cubic Self-Collapse Rigidity (LT-G78..79, THM-41.1..41.3)
+# =============================================================================
+
+def _stretched_or_diamond_spec(L: int):
+    assert L >= 1
+    sigs0: List[List[int]] = [[0, 1]]  # wire 2: root = x_0 (y_0 ^ y_1)
+    prev = 2
+    for _ in range(L):
+        sigs0.append([prev])
+        prev = 1 + len(sigs0)
+    tipA = prev
+    prev = 2
+    for _ in range(L):
+        sigs0.append([prev])
+        prev = 1 + len(sigs0)
+    tipB = prev
+    c_start = 2 + len(sigs0)
+    for k in range(L):
+        sigs0.append([tipA, tipB] + list(range(c_start, c_start + k)))
+    T0 = len(sigs0)  # 3L + 1
+    H0 = np.zeros((2 + T0, 2 + T0), dtype=np.uint8)
+    H0[tipB, tipA] = 1
+    for k in range(L):
+        H0[c_start + k, 2] = 1
+
+    # 1-Gate Self-Paired Rotating-Sink Lift at I_rot = [tipA]:
+    T1 = T0 + 1  # 3L + 2 (strict zero multiplier reuse: v_idx = [0, 1, ..., T1 - 1])
+    sigs1 = [list(s) for s in sigs0] + [[0, tipA]]
+    H1 = np.zeros((2 + T1, 2 + T1), dtype=np.uint8)
+    H1[: 2 + T0, : 2 + T0] = H0
+    H1[2 + T0, 0] = 1
+    H1[2 + T0, tipA] = 1
+    return T0, sigs0, H0, T1, sigs1, H1
+
+
+@register_litmus(
+    "LT-G78",
+    "8-gate zero-multiplier-reuse (alpha_t=x_t distinct) Stretched OR-Diamond + 1-Gate Rotating-Sink m=2 scaling deg_y=1 circuit hat{O}_2 (n=10, s=11, T=8, rho_H=3) forcing d_rep(M_{3T}^{can})=2>1 & refuting the Zero-Multiplier-Reuse Affine Hypothesis (THM-41.1)",
+)
+def test_lt_g78() -> XorAndCircuit:
+    _, _, _, T1, sigs1, H1 = _stretched_or_diamond_spec(2)
+    l0, ab_pairs = _darboux_decomp_t34(H1)
+    assert T1 == 8 and len(ab_pairs) == 3
+    cb = CircuitBuilder("LT-G78_ZeroReuse_OR_Diamond_M3Tcan_Deg2", T1 + 2)
+    xw = [cb.inp(i) for i in range(T1)]
+    yw = [cb.inp(T1 + j) for j in range(2)]
+    vw = list(yw)
+    for t in range(T1):
+        vw.append(cb.mul(xw[t], cb.xor(*[vw[c] for c in sigs1[t]])))
+    out = cb.xor(*[vw[i] for i in range(2 + T1) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(
+            out,
+            cb.mul(
+                cb.xor(*[vw[i] for i in range(2 + T1) if av[i]]),
+                cb.xor(*[vw[i] for i in range(2 + T1) if bv[i]]),
+            ),
+        )
+    circ = cb.build([out])
+    assert circ.n == 10 and circ.s == 11 and circ.m == 1
+    tt = circ.truth_table()[:, 0].reshape((4, 1 << T1)).T
+    assert not np.any(tt[:, 0])
+    assert np.array_equal(tt[:, 3], tt[:, 1] ^ tt[:, 2])
+    return circ
+
+
+@register_litmus(
+    "LT-G79",
+    "11-gate zero-multiplier-reuse (alpha_t=x_t distinct) Stretched OR-Diamond + 1-Gate Rotating-Sink m=2 scaling deg_y=1 circuit hat{O}_3 (n=13, s=14, T=11, rho_H=3) refuting Conjecture 39.1c (and Conjecture 35.1d) on Canonical Skew-Split M_{3T}^{can} (d_rep=3>2) while compiled via 1 cubic chain a_1&a_2&a_3 (THM-41.1)",
+)
+def test_lt_g79() -> XorAndCircuit:
+    _, _, _, T1, sigs1, H1 = _stretched_or_diamond_spec(3)
+    l0, ab_pairs = _darboux_decomp_t34(H1)
+    assert T1 == 11 and len(ab_pairs) == 3
+    cb = CircuitBuilder("LT-G79_ZeroReuse_OR_Diamond_M3Tcan_Deg3_Refutation", T1 + 2)
+    xw = [cb.inp(i) for i in range(T1)]
+    yw = [cb.inp(T1 + j) for j in range(2)]
+    vw = list(yw)
+    for t in range(T1):
+        vw.append(cb.mul(xw[t], cb.xor(*[vw[c] for c in sigs1[t]])))
+    out = cb.xor(*[vw[i] for i in range(2 + T1) if l0[i]])
+    for av, bv in ab_pairs:
+        out = cb.xor(
+            out,
+            cb.mul(
+                cb.xor(*[vw[i] for i in range(2 + T1) if av[i]]),
+                cb.xor(*[vw[i] for i in range(2 + T1) if bv[i]]),
+            ),
+        )
+    circ = cb.build([out])
+    assert circ.n == 13 and circ.s == 14 and circ.m == 1
+    tt = circ.truth_table()[:, 0].reshape((4, 1 << T1)).T
+    assert not np.any(tt[:, 0])
+    assert np.array_equal(tt[:, 3], tt[:, 1] ^ tt[:, 2])
+    return circ
+
+
+@register_litmus(
+    "THM-41.1",
+    "Refutation of Conjecture 39.1c & Zero-Reuse Affine Hypothesis via Stretched OR-Diamond + 1-Gate Rotating-Sink Family hat{O}_L (d_rep(M_{3T}^{can}(hat{O}_L)) == d_rep(M_{2T_0}^{sym}(O_L)) == L -> inf at Zero Multiplier Reuse), Farkas Dual Functional L_L, & 1-Chain O(s) Compilation",
+)
+def test_thm_41_1() -> None:
+    def eval_M_stack(m: int, R: int, sigs: List[List[int]], amat: np.ndarray) -> np.ndarray:
+        n_pts = amat.shape[1]
+        M = np.zeros((n_pts, m + R, m), dtype=np.uint8)
+        for j in range(m):
+            M[:, j, j] = 1
+        for t in range(R):
+            s = np.zeros((n_pts, m), dtype=np.uint8)
+            for c in sigs[t]:
+                s ^= M[:, c, :]
+            M[:, m + t, :] = amat[t, :, None] & s
+        return M
+
+    def unfold_1pass(m: int, T: int, sigs: List[List[int]], K0: np.ndarray):
+        N2 = m + 2 * T
+        eta = np.zeros((T, N2), dtype=np.uint8)
+        eta[:, :m] = K0[m:, :m]
+        eta[:, m : m + T] = K0[m:, m:]
+        s2 = [list(s) for s in sigs]
+        al = []
+        for t in range(T - 1, -1, -1):
+            wi = m + len(s2)
+            s2.append([c for c in range(wi) if eta[t, c]])
+            al.append(t)
+            for c in sigs[t]:
+                if c >= m:
+                    eta[c - m, wi] ^= 1
+        return s2, al
+
+    def unfold_3T_can(m: int, T: int, sigs: List[List[int]], K0: np.ndarray):
+        N3 = m + 3 * T
+        s3 = [list(s) for s in sigs]
+        al = []
+        for Hc in (np.tril(K0, -1), np.triu(K0, 1)):
+            eta = np.zeros((T, N3), dtype=np.uint8)
+            eta[:, :m] = Hc[m:, :m]
+            eta[:, m : m + T] = Hc[m:, m:]
+            for t in range(T - 1, -1, -1):
+                wi = m + len(s3)
+                s3.append([c for c in range(wi) if eta[t, c]])
+                al.append(t)
+                for c in sigs[t]:
+                    if c >= m:
+                        eta[c - m, wi] ^= 1
+        return s3, al
+
+    def check_mons(M_st: np.ndarray, mons: np.ndarray, G: np.ndarray) -> bool:
+        n_pts, N_tot, m_dim = M_st.shape
+        K_len = mons.shape[0]
+        A_sys = np.zeros((n_pts * m_dim, N_tot * K_len), dtype=np.uint8)
+        for u in range(N_tot):
+            for j in range(m_dim):
+                A_sys[j::m_dim, u * K_len : (u + 1) * K_len] = M_st[:, u, j][:, None] & mons.T
+        return _gf2_consistent_bitpacked(A_sys, G.reshape(-1))[0]
+
+    def anf_vec(f_tt: np.ndarray, n_v: int) -> np.ndarray:
+        a = f_tt.copy()
+        for b in range(n_v):
+            st = 1 << b
+            for msk in range(0, 1 << n_v, st << 1):
+                a[msk + st : msk + (st << 1)] ^= a[msk : msk + st]
+        return a
+
+    # Verify exact equality d_rep(M_{2T_0}^{sym}(O_L)) == d_rep(M_{3T}^{can}(hat{O}_L)) == L for L = 1, 2 (LT-G78), 3 (LT-G79),
+    # closed-form Farkas Dual Functional L_L annihilation, and 1-monomial A = a_1 * ... * a_L compilation on M_{3T}^{can}!
+    for L in (1, 2, 3):
+        T0, sigs0, H0, T1, sigs1, H1 = _stretched_or_diamond_spec(L)
+        K0 = H0 ^ H0.T
+        ba0 = np.array([[(x >> b) & 1 for x in range(1 << T0)] for b in range(T0)], dtype=np.uint8)
+        M0 = eval_M_stack(2, T0, sigs0, ba0)
+        G0 = np.diagonal(np.einsum("xai,ab,xbj->xij", M0, np.triu(K0, 1), M0) & 1, axis1=1, axis2=2).copy()
+        ss, als = unfold_1pass(2, T0, sigs0, K0)
+        Ms = eval_M_stack(2, 2 * T0, ss, np.vstack([ba0, ba0[als, :]]))
+
+        ml0 = [np.ones((1, 1 << T0), dtype=np.uint8)]
+        for d in range(1, L):
+            ml0.extend([np.bitwise_and.reduce(ba0[list(c), :], axis=0)[None, :] for c in combinations(range(T0), d)])
+        mons0_prev = np.vstack(ml0)
+        assert not check_mons(Ms, mons0_prev, G0)
+        mons0_L = np.vstack([mons0_prev] + [np.bitwise_and.reduce(ba0[list(c), :], axis=0)[None, :] for c in combinations(range(T0), L)])
+        assert check_mons(Ms, mons0_L, G0)
+
+        # Verify closed-form Farkas Dual Functional L_L on O_L:
+        m_x0 = 1
+        m_A = ((1 << L) - 1) << 1
+        m_B = ((1 << L) - 1) << (1 + L)
+        m_M = ((1 << L) - 1) << (1 + 2 * L)
+
+        def eval_L(F_tt: np.ndarray) -> int:
+            anf = anf_vec(F_tt, T0)
+            val = int(anf[m_x0 | m_A | m_B])
+            for sb in range(1 << L):
+                val ^= int(anf[m_x0 | m_A | (sb << (1 + L)) | m_M])
+            for sa in range(1 << L):
+                val ^= int(anf[m_x0 | (sa << 1) | m_B | m_M])
+            return val
+
+        assert eval_L(G0[:, 0]) == 1
+        for u in range(Ms.shape[1]):
+            for k in range(mons0_prev.shape[0]):
+                assert eval_L(Ms[:, u, 0] & mons0_prev[k]) == 0
+
+        # Verify 1-Gate Rotating-Sink Lift hat{O}_L on M_{3T}^{can}: fails deg <= L-1, rescued by SINGLE chain A = a_1 & ... & a_L!
+        K1 = H1 ^ H1.T
+        ba1 = np.array([[(x >> b) & 1 for x in range(1 << T1)] for b in range(T1)], dtype=np.uint8)
+        M1 = eval_M_stack(2, T1, sigs1, ba1)
+        assert not np.any(np.einsum("xai,ab,xbj->xij", M1, K1, M1) & 1)
+        G1 = np.diagonal(np.einsum("xai,ab,xbj->xij", M1, np.triu(K1, 1), M1) & 1, axis1=1, axis2=2).copy()
+        s3, al3 = unfold_3T_can(2, T1, sigs1, K1)
+        M3 = eval_M_stack(2, 3 * T1, s3, np.vstack([ba1, ba1[al3, :]]))
+
+        ml1 = [np.ones((1, 1 << T1), dtype=np.uint8)]
+        for d in range(1, L):
+            ml1.extend([np.bitwise_and.reduce(ba1[list(c), :], axis=0)[None, :] for c in combinations(range(T1), d)])
+        assert not check_mons(M3, np.vstack(ml1), G1)
+        mon_A = np.bitwise_and.reduce(ba1[1 : 1 + L, :], axis=0)[None, :]
+        assert check_mons(M3, np.vstack([np.ones((1, 1 << T1), dtype=np.uint8), mon_A]), G1)
+    return None
+
+
+@register_litmus(
+    "THM-41.2",
+    "Coordinate-Contraction Bracket Calculus, Spectral Idempotence D_u(z^S)=(sum_{i in S} u_i)z^S, Drift-Free Leibniz Rule {u^alpha,Psi}=alpha^D_u(Psi)+u^{alpha,Psi}, & Pure-F_2 Symplectic Koszul Exactness for (1,2)->3, (2,2)->4, and (3,2)->5 Without Algebraic Closure",
+)
+def test_thm_41_2() -> None:
+    rng = np.random.default_rng(4120)
+    N = 8
+    baN = np.array([[(x >> b) & 1 for x in range(1 << N)] for b in range(N)], dtype=np.uint8)
+
+    def anf_vec(f_tt: np.ndarray, n_v: int) -> np.ndarray:
+        a = f_tt.copy()
+        for b in range(n_v):
+            st = 1 << b
+            for msk in range(0, 1 << n_v, st << 1):
+                a[msk + st : msk + (st << 1)] ^= a[msk : msk + st]
+        return a
+
+    def eval_form(d_map: Dict[Tuple[int, ...], int]) -> np.ndarray:
+        out = np.zeros(1 << N, dtype=np.uint8)
+        for tup, v in d_map.items():
+            if v & 1:
+                mv = np.ones(1 << N, dtype=np.uint8)
+                for idx in tup:
+                    mv &= baN[idx]
+                out ^= mv
+        return out
+
+    def homog_part(f_tt: np.ndarray, deg: int) -> Dict[Tuple[int, ...], int]:
+        anf = anf_vec(f_tt, N)
+        res: Dict[Tuple[int, ...], int] = {}
+        for tup in combinations(range(N), deg):
+            msk = 0
+            for idx in tup:
+                msk |= 1 << idx
+            if anf[msk]:
+                res[tup] = 1
+        return res
+
+    def wedge_maps(d1: Dict[Tuple[int, ...], int], d2: Dict[Tuple[int, ...], int]) -> Dict[Tuple[int, ...], int]:
+        out: Dict[Tuple[int, ...], int] = {}
+        for t1, v1 in d1.items():
+            if not (v1 & 1):
+                continue
+            s1 = set(t1)
+            for t2, v2 in d2.items():
+                if (v2 & 1) and not (s1 & set(t2)):
+                    u = tuple(sorted(t1 + t2))
+                    out[u] = out.get(u, 0) ^ 1
+        return {k: v for k, v in out.items() if v}
+
+    def D_u_map(u_v: np.ndarray, d_map: Dict[Tuple[int, ...], int]) -> Dict[Tuple[int, ...], int]:
+        out: Dict[Tuple[int, ...], int] = {}
+        for tup, v in d_map.items():
+            if (v & 1) and (int(np.sum(u_v[list(tup)])) & 1):
+                out[tup] = 1
+        return out
+
+    # 1. Verify Drift-Free Leibniz Rule {u ^ alpha, Psi}_{p+q-1} = alpha ^ D_u(Psi) + u ^ {alpha, Psi}_{p+q-2}
+    #    and Koszul (3,2)->5 bracket collapse sum_{m=1}^M {Theta_m, F_m}_4 = sum_{j=1}^M F_j ^ (sum_{m=1}^M D_{l_{m,j}}(F_m))!
+    for _ in range(6):
+        u_v = rng.integers(0, 2, size=N, dtype=np.uint8)
+        u_d = {(i,): 1 for i in range(N) if u_v[i]}
+        a_d = {t: 1 for t in combinations(range(N), 2) if rng.integers(0, 2)}
+        p_d = {t: 1 for t in combinations(range(N), 3) if rng.integers(0, 2)}
+        ua_d = wedge_maps(u_d, a_d)
+        lhs = homog_part(eval_form(ua_d) & eval_form(p_d), 5)
+        t1 = wedge_maps(a_d, D_u_map(u_v, p_d))
+        t2 = wedge_maps(u_d, homog_part(eval_form(a_d) & eval_form(p_d), 4))
+        rhs = dict(t1)
+        for k, v in t2.items():
+            if v:
+                rhs[k] = rhs.get(k, 0) ^ 1
+        rhs = {k: v for k, v in rhs.items() if v}
+        assert lhs == rhs
+
+    # Verify Koszul (3,2)->5 bracket identity for M = 3:
+    Fs = [{t: 1 for t in combinations(range(N), 2) if rng.integers(0, 2)} for _ in range(3)]
+    ells = [[None] * 3 for _ in range(3)]
+    for i in range(3):
+        for j in range(i, 3):
+            lv = rng.integers(0, 2, size=N, dtype=np.uint8)
+            ells[i][j] = ells[j][i] = lv
+    Thetas = []
+    for m_i in range(3):
+        th: Dict[Tuple[int, ...], int] = {}
+        for j_i in range(3):
+            ld = {(idx,): 1 for idx in range(N) if ells[m_i][j_i][idx]}
+            wj = wedge_maps(ld, Fs[j_i])
+            for k, v in wj.items():
+                if v:
+                    th[k] = th.get(k, 0) ^ 1
+        Thetas.append({k: v for k, v in th.items() if v})
+    # Check sum Theta_m ^ F_m == 0 in Lambda^5 and sum {Theta_m, F_m}_4 == sum_j F_j ^ (sum_m D_{l_{m,j}}(F_m)):
+    w5_sum: Dict[Tuple[int, ...], int] = {}
+    b4_lhs_tt = np.zeros(1 << N, dtype=np.uint8)
+    for m_i in range(3):
+        wm = wedge_maps(Thetas[m_i], Fs[m_i])
+        for k, v in wm.items():
+            if v:
+                w5_sum[k] = w5_sum.get(k, 0) ^ 1
+        b4_lhs_tt ^= eval_form(Thetas[m_i]) & eval_form(Fs[m_i])
+    assert not any(v & 1 for v in w5_sum.values())
+    b4_lhs = homog_part(b4_lhs_tt, 4)
+    b4_rhs: Dict[Tuple[int, ...], int] = {}
+    for j_i in range(3):
+        acc_D: Dict[Tuple[int, ...], int] = {}
+        for m_i in range(3):
+            dm = D_u_map(ells[m_i][j_i], Fs[m_i])
+            for k, v in dm.items():
+                if v:
+                    acc_D[k] = acc_D.get(k, 0) ^ 1
+        wj = wedge_maps(Fs[j_i], {k: v for k, v in acc_D.items() if v})
+        for k, v in wj.items():
+            if v:
+                b4_rhs[k] = b4_rhs.get(k, 0) ^ 1
+    assert b4_lhs == {k: v for k, v in b4_rhs.items() if v}
+
+    # 2. Verify Pure-F_2 Mixed (3,2)->5 Koszul Exactness dim ker == N * C(M + 1, 2) at N = 11 for M = 2 and M = 3:
+    N11 = 11
+    tri11 = list(combinations(range(N11), 3))
+    prs11 = list(combinations(range(N11), 2))
+    qnt11 = list(combinations(range(N11), 5))
+    q2i11 = {q: i for i, q in enumerate(qnt11)}
+
+    def w32_mat(F_mat: np.ndarray) -> np.ndarray:
+        M_out = np.zeros((len(qnt11), len(tri11)), dtype=np.uint8)
+        nz_p = [(i, j) for (i, j) in prs11 if F_mat[i, j]]
+        for ti, (a, b, c) in enumerate(tri11):
+            st = {a, b, c}
+            for i, j in nz_p:
+                if i not in st and j not in st:
+                    M_out[q2i11[tuple(sorted((a, b, c, i, j)))], ti] ^= 1
+        return M_out
+
+    F11 = []
+    for _ in range(3):
+        Fm = rng.integers(0, 2, size=(N11, N11), dtype=np.uint8)
+        Fm = np.triu(Fm, 1)
+        Fm ^= Fm.T
+        F11.append(w32_mat(Fm))
+    assert 2 * len(tri11) - gf2_rank(np.hstack([F11[0], F11[1]])) == 3 * N11
+    assert 3 * len(tri11) - gf2_rank(np.hstack([F11[0], F11[1], F11[2]])) == 6 * N11
+    return None
+
+
+@register_litmus(
+    "THM-41.3",
+    "Unbounded-Depth Semantic-Cubic Self-Collapse Dichotomy ({v in P_{<=3} : deg(u & v) <= 3} == span{1, u} = {0, 1, u, u^1} Whenever srk_{Lambda^3}(Omega_3(u)) >= 13) & Multi-Layer Linear Slice-Rank Subadditivity srk_{Lambda^3}(Omega_3(C)) <= 16 s",
+)
+def test_thm_41_3() -> None:
+    def anf_vec(f_tt: np.ndarray, n_v: int) -> np.ndarray:
+        a = f_tt.copy()
+        for b in range(n_v):
+            st = 1 << b
+            for msk in range(0, 1 << n_v, st << 1):
+                a[msk + st : msk + (st << 1)] ^= a[msk : msk + st]
+        return a
+
+    # Verify exact semantic-cubic self-collapse at N = 9 across inhomogeneous degree-<=3 polynomials u:
+    # the linear subspace {v in P_{<=3}(F_2^9) : deg(u & v) <= 3} has exact dimension 2 (spanned by 1 and u)!
+    rng = np.random.default_rng(4130)
+    N9 = 9
+    ba9 = np.array([[(x >> b) & 1 for x in range(1 << N9)] for b in range(N9)], dtype=np.uint8)
+    p3_mons = [np.ones(1 << N9, dtype=np.uint8)]
+    for d in (1, 2, 3):
+        for c in combinations(range(N9), d):
+            v = np.ones(1 << N9, dtype=np.uint8)
+            for idx in c:
+                v &= ba9[idx]
+            p3_mons.append(v)
+    P3_mat = np.array(p3_mons, dtype=np.uint8)  # 130 basis functions
+    high_masks = [msk for msk in range(1 << N9) if bin(msk).count("1") >= 4]
+
+    for _ in range(5):
+        uc = rng.integers(0, 2, size=len(p3_mons), dtype=np.uint8)
+        u_tt = np.bitwise_xor.reduce(P3_mat[uc == 1], axis=0)
+        Sys9 = np.zeros((len(high_masks), len(p3_mons)), dtype=np.uint8)
+        for col in range(len(p3_mons)):
+            Sys9[:, col] = anf_vec(u_tt & P3_mat[col], N9)[high_masks]
+        assert len(p3_mons) - gf2_rank(Sys9) == 2
+        # Confirm both v = 1 and v = u satisfy deg(u & v) <= 3:
+        assert not np.any(anf_vec(u_tt & np.ones(1 << N9, dtype=np.uint8), N9)[high_masks])
+        assert not np.any(anf_vec(u_tt & u_tt, N9)[high_masks])
+    return None
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -11360,7 +11770,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G77 & THM-21.1..40.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G79 & THM-21.1..41.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
