@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ProperPointClosureMap
-public import TruthMines.Core.Geometry.EtaleMotives.FundamentalChowCap
+public import TruthMines.Core.Geometry.EtaleMotives.ClosedCapProjection
 
 /-! # The projection formula for an invertible sheaf and a proper morphism
 Stacks Project, Lemma 42.26.4. The cap on cycles is taken with values
@@ -131,23 +131,6 @@ private theorem proper_cap_point (f : X ⟶ Y) [IsProper f] (s : Y ⟶ Spec (.of
     component_iso (.ofField t) p e _ (isRankOneSchemeModule_pullback g hN),
     push_component_over g (j ≫ s) t _ p dx' hN,map_nsmul,residueDegree_pointClosure_map g H]
   exact dx
-
-/-- An additive map out of the dimension-graded cycle group is determined by its integral point cycles. -/
-theorem degreeHom_ext_on_points {G : Type*} [AddCommGroup G] (δ : CycleDimensionFunction X)
-    (p : ℤ) (a b : degreeCycles δ p →+ G)
-    (h : ∀ x : X, ∀ hx : δ.dim x = p,
-      a ⟨pointBasisOne X x,pointBasisOne_mem_degree δ p x hx⟩ =
-      b ⟨pointBasisOne X x,pointBasisOne_mem_degree δ p x hx⟩) : a = b := by
-  ext c
-  let H := (a-b).ker.map (degreeCycles δ p).subtype
-  have hc : c.val ∈ H := cycle_mem_of_pointBasisOne H c.val (by
-    intro x hx
-    have hd := (mem_degreeCycles _ _ _).mp c.property x hx
-    refine ⟨⟨pointBasisOne X x,pointBasisOne_mem_degree δ p x hd⟩,?_,rfl⟩
-    exact sub_eq_zero.mpr (h x hd))
-  obtain ⟨v,hv,he⟩ := hc
-  have e : v = c := Subtype.ext he
-  exact sub_eq_zero.mp (show a c - b c = 0 from e ▸ hv)
 
 /-- Direct image of the fundamental cycle of a reduced point closure. -/
 theorem push_pointBasisOne (f : X ⟶ Y) [IsProper f] (δ : CycleDimensionFunction X)
