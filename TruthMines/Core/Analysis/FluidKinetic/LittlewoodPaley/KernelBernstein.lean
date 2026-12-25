@@ -1971,13 +1971,10 @@ def dyadicKernel (d : ℕ) (j : ℤ) : C(UnitAddTorus (Fin d), ℂ) :=
 def lowKernel (d : ℕ) (j : ℤ) : C(UnitAddTorus (Fin d), ℂ) :=
   if j ≤ -1 then 0 else torusKernel (3 / 2) (fun ξ => (lpCutoff d ξ : ℂ)) j.toNat
 
-/-- Thickened periodic kernel equal to `1` on the support of `S_j` (for `j ≥ 0`). -/
+/-- Thickened periodic kernel whose Fourier multiplier equals `1` on the support of `S_j`
+(for `j ≥ 0`). -/
 def thickLowKernel (d : ℕ) (j : ℕ) : C(UnitAddTorus (Fin d), ℂ) :=
   torusKernel 2 (fun ξ => (thickLowCutoff d ξ : ℂ)) j
-
-/-- Thickened periodic kernel equal to `1` on the support of `Δ_j` (for `j ≥ 0`). -/
-def thickShellKernel (d : ℕ) (j : ℕ) : C(UnitAddTorus (Fin d), ℂ) :=
-  torusKernel 4 (fun ξ => (thickShellCutoff d ξ : ℂ)) j
 
 private theorem continuousMap_eq_of_mFourierCoeff_eq {d : ℕ}
     {f g : C(UnitAddTorus (Fin d), ℂ)}

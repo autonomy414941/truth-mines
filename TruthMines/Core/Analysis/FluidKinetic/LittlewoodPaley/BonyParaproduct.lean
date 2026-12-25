@@ -27,7 +27,8 @@ Bony paraproduct calculus on `UnitAddTorus (Fin d)`:
 3. **Exact Bony decomposition**:
    `mFourierCoeff_mul_eq_bony` for `u, v ∈ L²(𝕋^d)` (lifting to `B^s_{p,q}` and `H^s`):
    `u v = T_u v + T_v u + R(u, v)` identically on every Fourier mode.
-4. **Paraproduct and remainder continuity (Bahouri–Chemin–Danchin Thms. 2.82 & 2.85)**:
+4. **Paraproduct and remainder continuity (Bahouri–Chemin–Danchin Thms. 2.82 & 2.85,
+   special case with first factor in `L^∞` or `B^t_{∞,∞}`)**:
    * `bonyParaproductLinfCLM : L^∞(𝕋^d) →L[ℂ] B^s_{p,q}(𝕋^d) →L[ℂ] B^s_{p,q}(𝕋^d)` (all `s : ℝ`).
    * `bonyParaproductNegCLM : B^t_{∞,∞}(𝕋^d) →L[ℂ] B^s_{p,q}(𝕋^d) →L[ℂ] B^{s+t}_{p,q}(𝕋^d)`
      (all `t < 0`, `s : ℝ`).
@@ -338,7 +339,7 @@ private theorem blockPoly_bonyParaproductCoeff {d : ℕ} (n : ℕ) (u v : (Fin d
         Finset.sum_congr rfl fun ξ _ => Finset.sum_mul _ _ _
     _ = _ := Finset.sum_comm
 
-private theorem mFourierCoeff_remainderSlice {d : ℕ} (n : ℕ) (u v : (Fin d → ℤ) → ℂ)
+theorem mFourierCoeff_remainderSlice {d : ℕ} (n : ℕ) (u v : (Fin d → ℤ) → ℂ)
     (ξ : Fin d → ℤ) :
     UnitAddTorus.mFourierCoeff (⇑(remainderSlice d n u v)) ξ =
       ∑ δ ∈ remainderOffsets,
@@ -1206,38 +1207,6 @@ private theorem discrete_tail_memℓp_le {s : ℝ} (hs : 0 < s) (K : ℕ)
 
 /-! ## Paraproduct and Remainder Continuity Theorems (BCD Thms. 2.82 & 2.85) -/
 
-private theorem eLpNorm_mul_le_top_mul {d : ℕ} {f g : UnitAddTorus (Fin d) → ℂ}
-    (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume)
-    (p : ℝ≥0∞) :
-    eLpNorm (fun x => f x * g x) p volume ≤ eLpNorm f ⊤ volume * eLpNorm g p volume := by
-  have hle : ∀ᵐ x ∂volume, ‖f x * g x‖ₑ ≤ eLpNorm f ⊤ volume * ‖g x‖ₑ := by
-    filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := volume)] with x hx
-    rw [enorm_mul, eLpNorm_exponent_top hf]
-    exact mul_le_mul_of_nonneg_right hx bot_le
-  change eLpNorm (f * g) p volume ≤ eLpNorm f ⊤ volume * eLpNorm g p volume
-  by_cases hpt : p = ⊤
-  · subst hpt
-    rw [eLpNorm_exponent_top (hf.mul hg), eLpNorm_exponent_top hg]
-    refine eLpNormEssSup_le_of_ae_enorm_bound ?_
-    filter_upwards [hle, ae_le_eLpNormEssSup (f := g) (μ := volume)] with x h1 h2
-    exact h1.trans (mul_le_mul_of_nonneg_left h2 bot_le)
-  · by_cases hp0 : p = 0
-    · subst hp0; rw [eLpNorm_exponent_zero (hf.mul hg)]; exact bot_le
-    · have hp_pos : 0 < p.toReal := ENNReal.toReal_pos hp0 hpt
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt (hf.mul hg),
-          eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpt hg]
-      simp_rw [one_div, Pi.mul_apply]
-      calc (∫⁻ x, ‖f x * g x‖ₑ ^ p.toReal) ^ p.toReal⁻¹
-          ≤ (∫⁻ x, (eLpNorm f ⊤ volume * ‖g x‖ₑ) ^ p.toReal) ^ p.toReal⁻¹ :=
-            ENNReal.rpow_le_rpow (lintegral_mono_ae (hle.mono fun _ h =>
-              ENNReal.rpow_le_rpow h hp_pos.le)) (by positivity)
-        _ = (eLpNorm f ⊤ volume ^ p.toReal * ∫⁻ x, ‖g x‖ₑ ^ p.toReal) ^ p.toReal⁻¹ := by
-            congr 1; simp_rw [ENNReal.mul_rpow_of_nonneg _ _ hp_pos.le]
-            exact lintegral_const_mul'' _ (hg.enorm.pow_const _)
-        _ = eLpNorm f ⊤ volume * (∫⁻ x, ‖g x‖ₑ ^ p.toReal) ^ p.toReal⁻¹ := by
-            rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), ← ENNReal.rpow_mul,
-                mul_inv_cancel₀ hp_pos.ne', ENNReal.rpow_one]
-
 private theorem sum_besovSeq_idx_le_offsets {d : ℕ} (s : ℝ) (p : ℝ≥0∞)
     (v : (Fin d → ℤ) → ℂ) (n : ℕ) :
     let ℓ : ℤ := (n : ℤ) - 1
@@ -1377,9 +1346,9 @@ def bonyParaproductLinfCLM (d : ℕ) (s : ℝ) (p q : ℝ≥0∞) [Fact (1 ≤ p
           ‖paraproductTerm d ((r : ℤ) + 1) (UnitAddTorus.mFourierCoeff (⇑u)) v.coeff‖
           (ae_of_all _ fun x => ContinuousMap.norm_coe_le_norm _ x)
       have h1 := eLpNorm_blockPoly_mFourierCoeff_le ℓ Fact.out hm_para
-      have h2 := eLpNorm_mul_le_top_mul
+      have h2 := eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm (μ := volume) p
+        (f := ⇑(blockPoly d ((r : ℤ) + 1) v.coeff))
         (lowPoly d (((r : ℤ) + 1) - 1) (UnitAddTorus.mFourierCoeff (⇑u))).continuous.aestronglyMeasurable
-        (blockPoly d ((r : ℤ) + 1) v.coeff).continuous.aestronglyMeasurable p
       have h3 := eLpNorm_lowPoly_mFourierCoeff_le (((r : ℤ) + 1) - 1) le_top (Lp.memLp u)
       have hcomb := h1.trans (mul_le_mul_of_nonneg_left
         (h2.trans (mul_le_mul_of_nonneg_right h3 bot_le)) bot_le)
@@ -1723,9 +1692,9 @@ def bonyParaproductNegCLM (d : ℕ) {t : ℝ} (ht : t < 0) (s : ℝ) (p q : ℝ�
           ‖paraproductTerm d ((r : ℤ) + 1) u.coeff v.coeff‖
           (ae_of_all _ fun x => ContinuousMap.norm_coe_le_norm _ x)
       have h1 := eLpNorm_blockPoly_mFourierCoeff_le ℓ Fact.out hm_para
-      have h2 := eLpNorm_mul_le_top_mul
+      have h2 := eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm (μ := volume) p
+        (f := ⇑(blockPoly d ((r : ℤ) + 1) v.coeff))
         (lowPoly d (((r : ℤ) + 1) - 1) u.coeff).continuous.aestronglyMeasurable
-        (blockPoly d ((r : ℤ) + 1) v.coeff).continuous.aestronglyMeasurable p
       have hcomb := h1.trans (mul_le_mul_of_nonneg_left h2 bot_le)
       have hfin_u := eLpNorm_continuous_ne_top (lowPoly d (((r : ℤ) + 1) - 1) u.coeff) ⊤
       have hfin_v := eLpNorm_continuous_ne_top (blockPoly d ((r : ℤ) + 1) v.coeff) p
@@ -1945,9 +1914,9 @@ private theorem bonyRemainder_slice_bound {d : ℕ} {s₁ s₂ : ℝ} (p q : ℝ
         split_ifs with hge
         · let k : ℕ := (((m : ℤ) - 1) + δ + 1).toNat
           have hk_eq : ((k : ℤ) - 1) = ((m : ℤ) - 1) + δ := by omega
-          have hmul := eLpNorm_mul_le_top_mul
+          have hmul := eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm (μ := volume) p
+            (f := ⇑(blockPoly d ((m : ℤ) - 1) v.coeff))
             (blockPoly d (((m : ℤ) - 1) + δ) u.coeff).continuous.aestronglyMeasurable
-            (blockPoly d ((m : ℤ) - 1) v.coeff).continuous.aestronglyMeasurable p
           have hcomm : (⇑(remainderTerm d ((m : ℤ) - 1) (((m : ℤ) - 1) + δ) v.coeff u.coeff)) =
               fun x => blockPoly d (((m : ℤ) - 1) + δ) u.coeff x *
                 blockPoly d ((m : ℤ) - 1) v.coeff x := funext fun x => by
@@ -1987,7 +1956,7 @@ private theorem bonyRemainder_slice_bound {d : ℕ} {s₁ s₂ : ℝ} (p q : ℝ
           calc (eLpNorm (fun x => blockPoly d (((m : ℤ) - 1) + δ) u.coeff x *
                   blockPoly d ((m : ℤ) - 1) v.coeff x) p volume).toReal
               ≤ blockLpNorm d ⊤ u.coeff k * blockLpNorm d p v.coeff m := by
-                simpa [blockLpNorm, hk_eq] using hto
+                simpa [blockLpNorm, hk_eq, Pi.mul_def] using hto
             _ ≤ ((2 : ℝ) ^ (-(((k : ℝ) - 1) * s₁)) * ‖u‖) *
                   ((2 : ℝ) ^ (-(((m : ℝ) - 1) * s₂)) * besovSeq d s₂ p v.coeff m) :=
                 mul_le_mul hu_b hv_b.le (blockLpNorm_nonneg _ _ _ _)
@@ -2044,9 +2013,9 @@ private theorem bonyRemainderCoeff_eq_tsum_symm {d : ℕ} {s₁ s₂ : ℝ} (hs 
     dsimp [g]; split_ifs with hge
     · let k : ℕ := (((m : ℤ) - 1) + δ + 1).toNat
       have hk_eq : ((k : ℤ) - 1) = ((m : ℤ) - 1) + δ := by omega
-      have hmul := eLpNorm_mul_le_top_mul
+      have hmul := eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm (μ := volume) p
+        (f := ⇑(blockPoly d ((m : ℤ) - 1) v.coeff))
         (blockPoly d (((m : ℤ) - 1) + δ) u.coeff).continuous.aestronglyMeasurable
-        (blockPoly d ((m : ℤ) - 1) v.coeff).continuous.aestronglyMeasurable p
       have hcomm : (⇑(remainderTerm d ((m : ℤ) - 1) (((m : ℤ) - 1) + δ) v.coeff u.coeff)) =
           fun x => blockPoly d (((m : ℤ) - 1) + δ) u.coeff x *
             blockPoly d ((m : ℤ) - 1) v.coeff x := funext fun x => by
@@ -2090,7 +2059,7 @@ private theorem bonyRemainderCoeff_eq_tsum_symm {d : ℕ} {s₁ s₂ : ℝ} (hs 
           ≤ (eLpNorm (⇑(remainderTerm d ((m : ℤ) - 1) (((m : ℤ) - 1) + δ) v.coeff u.coeff)) p volume).toReal :=
             hcoeff_le_lp _
         _ ≤ blockLpNorm d ⊤ u.coeff k * blockLpNorm d p v.coeff m := by
-            rw [hcomm]; simpa [blockLpNorm, hk_eq] using hto
+            rw [hcomm]; simpa [blockLpNorm, hk_eq, Pi.mul_def] using hto
         _ ≤ ((2 : ℝ) ^ (-(((k : ℝ) - 1) * s₁)) * ‖u‖) * ((2 : ℝ) ^ (-(((m : ℝ) - 1) * s₂)) * ‖v‖) :=
             mul_le_mul hu_b hv_b (blockLpNorm_nonneg _ _ _ _)
               (mul_nonneg (Real.rpow_nonneg (by norm_num) _) (norm_nonneg u))

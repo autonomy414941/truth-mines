@@ -379,31 +379,6 @@ theorem bony_decomposition_nonzero_witness (d : ℕ) [NeZero d] :
     lowSymbol_eq_one_of_norm_le (by norm_num) (by rw [norm_intVec_single]; norm_num)
   have hlow_k1 : lowSymbol d 2 (intVec k₁) = 0 :=
     lowSymbol_eq_zero_of_norm_ge (by rw [norm_intVec_single]; norm_num)
-  have hslice_eq : ∀ (n : ℕ) (a b : (Fin d → ℤ) → ℂ) (ξ : Fin d → ℤ),
-      UnitAddTorus.mFourierCoeff (⇑(remainderSlice d n a b)) ξ =
-        ∑ δ ∈ remainderOffsets,
-          if -1 ≤ ((n : ℤ) - 1) + δ then
-            UnitAddTorus.mFourierCoeff (⇑(remainderTerm d ((n : ℤ) - 1) (((n : ℤ) - 1) + δ) a b)) ξ
-          else 0 := fun n a b ξ => by
-    unfold remainderSlice
-    have hcoe : (⇑(∑ δ ∈ remainderOffsets,
-        if -1 ≤ ((n : ℤ) - 1) + δ then
-          remainderTerm d ((n : ℤ) - 1) (((n : ℤ) - 1) + δ) a b else 0) :
-        UnitAddTorus (Fin d) → ℂ) =
-      ∑ δ ∈ remainderOffsets, ⇑(if -1 ≤ ((n : ℤ) - 1) + δ then
-        remainderTerm d ((n : ℤ) - 1) (((n : ℤ) - 1) + δ) a b else 0) := by
-      ext x; simp
-    rw [hcoe]
-    unfold UnitAddTorus.mFourierCoeff
-    simp_rw [Finset.sum_apply, smul_eq_mul, Finset.mul_sum]
-    rw [MeasureTheory.integral_finsetSum _ fun δ _ => by
-      by_cases h : -1 ≤ ((n : ℤ) - 1) + δ
-      · rw [ite_eq_left h]
-        exact ((UnitAddTorus.mFourier (-ξ)).continuous.mul
-          (remainderTerm d ((n : ℤ) - 1) (((n : ℤ) - 1) + δ) a b).continuous).integrable_of_hasCompactSupport
-          (HasCompactSupport.of_compactSpace _)
-      · rw [ite_eq_right h]; simp]
-    refine Finset.sum_congr rfl fun δ _ => by split_ifs <;> simp
   have hpara : bonyParaproductCoeff d cu cv (e₀ + k₁) = 1 := by
     unfold bonyParaproductCoeff
     rw [tsum_eq_single 2]
@@ -432,7 +407,7 @@ theorem bony_decomposition_nonzero_witness (d : ℕ) [NeZero d] :
   have hrem : bonyRemainderCoeff d cu cv (k₁ + k₁) = 1 := by
     unfold bonyRemainderCoeff
     rw [tsum_eq_single 4]
-    · rw [hslice_eq]
+    · rw [mFourierCoeff_remainderSlice]
       rw [Finset.sum_eq_single 0]
       · rw [ite_eq_left (by norm_num), mFourierCoeff_remainderTerm]
         rw [Finset.sum_eq_single k₁]
@@ -460,7 +435,7 @@ theorem bony_decomposition_nonzero_witness (d : ℕ) [NeZero d] :
         · rfl
       · intro hnot; simp [remainderOffsets] at hnot
     · intro n hn
-      rw [hslice_eq]
+      rw [mFourierCoeff_remainderSlice]
       refine Finset.sum_eq_zero fun δ _ => ?_
       split_ifs with hge
       · rw [mFourierCoeff_remainderTerm]
