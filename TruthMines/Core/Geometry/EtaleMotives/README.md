@@ -312,3 +312,34 @@ internal intersection product.
 References: Fulton, *Intersection Theory*, §1.7; Stacks Project,
 [flat pullback](https://stacks.math.columbia.edu/tag/02S0) and
 [affine bundles](https://stacks.math.columbia.edu/tag/02TS).
+
+### Native adic cup products
+
+On the actual pro-étale site of any scheme, continuous functions into a
+torsion-free topological commutative coefficient ring form a ring
+sheaf with the existing coefficient abelian sheaf as its underlying
+sheaf. The exact integer-induction adjunction gives the canonical
+module Ext comparison `moduleCohomologyEquiv` (the sections are
+torsion-free over the integers). It uses the native sheafification
+adjunction and the existing diagram scalar-extension construction of
+the HKR modules, not an alternative cohomology theory.
+
+For every pair of cohomological degrees, `adicCupAt` transports the
+Yoneda product from Ext of the actual unit module to the existing
+cohomology groups. Its unit, associativity, addition and the bilinear
+map `adicCupLinear` are proved; `cohomZeroEquiv_cup` identifies its
+degree-zero product with ordinary multiplication of continuous global
+functions. `cohomPullback_adicCup` compares actual cohomological pullback
+under scheme isomorphisms with this product. In particular
+`twistedGeometricCohomology_cup` and `geometricTateCupLinear` respect
+the existing geometric Galois action and add arbitrary integer Tate
+weights. These use the native rational adic cohomology and invariant
+submodules, including negative twists.
+
+References: Stacks Project, Cohomology on Sites, [Lemma 21.12.4](https://stacks.math.columbia.edu/tag/03FD)
+(the torsion-free coefficient comparison) and [Section 21.33](https://stacks.math.columbia.edu/tag/0FPJ)
+(the unit-coefficient cup product and its associative law in the
+Yoneda formulation). We do not claim the general derived tensor
+comparison, graded commutativity, finite-torsion coefficients,
+multiplicativity under arbitrary scheme morphisms, or a cycle-class/duality
+theorem in this section.
