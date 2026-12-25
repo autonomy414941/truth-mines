@@ -50,13 +50,4 @@ theorem overPureDimension {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) :
     FibersOfPureDimension (overProjection ι k s) (Fintype.card ι - 1) :=
   ChowPush.pureDimension_of_cartesian (IsPullback.of_hasPullback (projection ι k) s) (pureDimension ι k)
 
-/-- Flat pullback along the genuine free projective bundle, in every integral Chow degree. -/
-def overChowPull {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] (p : ℤ) :
-    letI := noetherianOverField s
-    letI := noetherianOverField (overProjection ι k s ≫ s)
-    ChowGroup (.ofField s) p →+ ChowGroup (.ofField (overProjection ι k s ≫ s)) (p+(Fintype.card ι-1 : ℕ)) :=
-  letI := noetherianOverField s
-  letI := noetherianOverField (overProjection ι k s ≫ s)
-  chowFlatPull (overProjection ι k s) s (overPureDimension ι k s) p
-
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace

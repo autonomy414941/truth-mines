@@ -9,7 +9,10 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 Stacks Project, Lemmas 42.36.1 and 42.36.2.  For any polarized projective
 space bundle over a separated finite-type scheme over a field, in every
 integer dimension the standard powers of the actual quotient line give
-a direct-sum decomposition. The geometric chart hypothesis includes no
+a direct-sum decomposition. This is the field-base case for a given polarized
+projective-space bundle, not a construction of relative Proj from arbitrary
+locally free sheaves. With rank r=n+1 and output degree p, the Stacks indices
+are k=p−n and i=n−j. The geometric chart hypothesis includes no
 properness, flatness, fibre-dimension formula, or Chow decomposition.
 -/
 
@@ -18,10 +21,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Function
 namespace TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace
 universe u
 variable (n : ℕ) (k : Type u) [Field k] {T X : Scheme.{u}} (π : T ⟶ X) (s : X ⟶ Spec (.of k)) (M : T.Modules)
-
-/-- The positive line admits local Cartesian identifications with true
-projective space and its true degree-one sheaf. -/
-def IsPolarizedBundle : Prop := ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ HasPolarizedChart n k π s M U.ι
 
 set_option backward.isDefEq.respectTransparency false in
 theorem IsPolarizedBundle.proper_flat (h : IsPolarizedBundle n k π s M) : IsProper π ∧ Flat π := by
@@ -36,11 +35,40 @@ theorem IsPolarizedBundle.proper_flat (h : IsPolarizedBundle n k π s M) : IsPro
   · apply IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict (P := (@AlgebraicGeometry.Flat : MorphismProperty Scheme.{u}))
     intro x; obtain ⟨U,hx,e⟩ := h x; exact ⟨U,hx,(H U e).2⟩
 
-variable [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian T]
-  [LocallyOfFiniteType s] [IsSeparated s] (hM : IsRankOneSchemeModule M)
+private def openImmersionImageFrame {V : Scheme.{u}} (i : V ⟶ T) [IsOpenImmersion i]
+    (U : V.Opens) (b : OpenModuleFrame ((Scheme.Modules.pullback i).obj M) U) :
+    OpenModuleFrame M (i ''ᵁ U) := by
+  let g := (i.isoImage U).inv
+  let W := i ''ᵁ U
+  let α (N : T.Modules) : (Scheme.Modules.pullback W.ι).obj N ≅
+      (Scheme.Modules.pullback g).obj ((Scheme.Modules.pullback U.ι).obj ((Scheme.Modules.pullback i).obj N)) :=
+    (Scheme.Modules.pullbackCongr (i.isoImage_inv_ι U).symm).app N ≪≫
+      ((Scheme.Modules.pullbackComp g (U.ι ≫ i)).app N).symm ≪≫
+      (Scheme.Modules.pullback g).mapIso ((Scheme.Modules.pullbackComp U.ι i).app N).symm
+  exact (openModuleFrameEquiv W M).symm (α (SheafOfModules.unit T.ringCatSheaf) ≪≫
+    (Scheme.Modules.pullback g).mapIso ((Scheme.Modules.pullback U.ι).mapIso (schemeUnitPullback i) ≪≫
+      openModuleFrameEquiv U _ b) ≪≫ (α M).symm)
+
+/-- Frames of the actual positive twist descend along the open charts, so the
+given module is invertible; no separate rank-one premise is needed. -/
+theorem IsPolarizedBundle.rankOne (h : IsPolarizedBundle n k π s M) : IsRankOneSchemeModule M := by
+  intro y
+  obtain ⟨U,hy,c⟩ := h (π y)
+  obtain ⟨E,_,⟨L⟩⟩ := c.restriction n k π s M U.ι
+  let i := pullback.fst π U.ι
+  have hr := isRankOneSchemeModule_iso L (isRankOneSchemeModule_pullback E.hom
+    (relativeTwist_rankOne (StandardFlag.Index n) k (U.ι ≫ s)))
+  have hi : y ∈ Set.range i := by
+    change y ∈ Set.range (pullback.fst π U.ι)
+    rw [Scheme.Pullback.range_fst,U.range_ι]; exact hy
+  obtain ⟨z,hz⟩ := hi
+  obtain ⟨V,hV,⟨b⟩⟩ := hr z
+  exact ⟨i ''ᵁ V,⟨z,hV,hz⟩,⟨openImmersionImageFrame M i V b⟩⟩
+
+variable [AlgebraicGeometry.IsNoetherian X] [LocallyOfFiniteType s] [IsSeparated s]
 
 section
-variable [IsProper π] [Flat π] (hr : FibersOfPureDimension π n)
+variable [AlgebraicGeometry.IsNoetherian T] (hM : IsRankOneSchemeModule M) [IsProper π] [Flat π] (hr : FibersOfPureDimension π n)
 
 /-- The qth intrinsic Chow class on the base contributes to precisely one
 output degree in each column of the decomposition. -/
@@ -106,10 +134,12 @@ projective-space bundle. Charts can vary arbitrarily across the base:
 the exhibited map has columns c₁(M)^(n-j) π* on CH_(p-j)(X). -/
 def projectiveBundleChowEquiv (h : IsPolarizedBundle n k π s M) (p : ℤ) :
     letI : IsProper π := (h.proper_flat n k π s M).1
+    letI : AlgebraicGeometry.IsNoetherian T := noetherianOverField (π ≫ s)
     BundleCoefficients n k s p ≃+ ChowGroup (.ofField (π ≫ s)) p := by
   letI : IsProper π := (h.proper_flat n k π s M).1
   letI : Flat π := (h.proper_flat n k π s M).2
+  letI : AlgebraicGeometry.IsNoetherian T := noetherianOverField (π ≫ s)
   let hr := polarized_pureDimension n k π s M h
-  exact AddEquiv.ofBijective _ (bundleHom_bijective n k π s M hM hr h p)
+  exact AddEquiv.ofBijective _ (bundleHom_bijective n k π s M (h.rankOne n k π s M) hr h p)
 
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace

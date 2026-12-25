@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Geometry.EtaleMotives.GradedProjectiveOperations
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveFlagPush
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveFlagMoments
 
@@ -42,21 +43,24 @@ local instance noethStandardFlag (I : Type u) [Fintype I] :
 abbrev Base (p : ℤ) := ChowGroup (.ofField s) p
 abbrev Group (n : ℕ) (p : ℤ) := ChowGroup (.ofField (baseStructure (Index n) k s)) p
 
+omit [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X] in
+theorem pure (n : ℕ) : FibersOfPureDimension (overProjection (Index n) k s) n := by
+  simpa only [card_index,Nat.add_sub_cancel] using overPureDimension (Index n) k s
+
 /-- The flat pull with independently specified indices. -/
 def flatAt (n : ℕ) (q p : ℤ) (h : p = q+n) : Base k s q →+ Group k s n p :=
   fieldFlatChowPull (overProjection (Index n) k s) s _ rfl (overPureDimension (Index n) k s)
     q p (by simpa only [card_index,Nat.add_sub_cancel] using h)
 
 /-- Degree coordinates of the flat pull on a family of homogeneous classes. -/
-def flat (n : ℕ) : (∀ p, Base k s p) →+ (∀ p, Group k s n p) where
-  toFun a p := flatAt k s n (p-n) p (by omega) (a (p-n))
-  map_zero' := by funext p; exact map_zero _
-  map_add' a b := by funext p; exact map_add _ _ _
+abbrev flat (n : ℕ) := Graded.pull (overProjection (Index n) k s) s
+  (baseStructure (Index n) k s) rfl (pure k s n)
 
 theorem flat_apply (n : ℕ) (a : ∀ p, Base k s p) (p q : ℤ) (e : p = q+n) :
     flat k s n a p = flatAt k s n q p e (a q) := by
-  have e' : q = p-n := by omega
-  subst q; rfl
+  rw [Graded.pull_apply _ _ _ _ _ p q e]
+  obtain ⟨b,hb⟩ := QuotientAddGroup.mk'_surjective _ (a q)
+  rw [← hb]; rfl
 
 /-- The closed hyperplane push, grade by grade. -/
 def closed (n : ℕ) : (∀ p, Group k s n p) →+ (∀ p, Group k s (n+1) p) where
@@ -65,16 +69,12 @@ def closed (n : ℕ) : (∀ p, Group k s n p) →+ (∀ p, Group k s (n+1) p) wh
   map_add' a b := by funext p; exact map_add _ _ _
 
 /-- Positive hyperplane operator; degree decreases by one. -/
-def cap [IsSeparated s] (n : ℕ) : (∀ p, Group k s n p) →+ (∀ p, Group k s n p) where
-  toFun a p := separatedChowCap (baseStructure (Index n) k s) p (relativeTwist_rankOne (Index n) k s) (a (p+1))
-  map_zero' := by funext p; exact map_zero _
-  map_add' a b := by funext p; exact map_add _ _ _
+abbrev cap [IsSeparated s] (n : ℕ) :=
+  Graded.cap (baseStructure (Index n) k s) (relativeTwist_rankOne (Index n) k s)
 
-/-- The structural proper push, grade by grade. -/
-def push (n : ℕ) : (∀ p, Group k s n p) →+ (∀ p, Base k s p) where
-  toFun a p := ChowPush.properChowPush (overProjection (Index n) k s) s p (a p)
-  map_zero' := by funext p; exact map_zero _
-  map_add' a b := by funext p; exact map_add _ _ _
+/-- The structural proper push is the ordinary graded proper direct image. -/
+abbrev push (n : ℕ) :=
+  Graded.push (overProjection (Index n) k s) s (baseStructure (Index n) k s) rfl
 
 theorem push_closed (n : ℕ) (x) : push k s (n+1) (closed k s n x) = push k s n x := by
   funext p; exact push_hyperplanePush (Index n) k s p _

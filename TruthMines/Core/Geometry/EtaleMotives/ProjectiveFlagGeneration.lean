@@ -75,11 +75,9 @@ theorem flag_generation (n : ℕ) (z : ∀ p, Group k s (n+1) p) :
   rw [flat_apply k s (n+1) A p (p-(n+1 : ℕ)) (by omega),h]
   rw [show A (p-(n+1 : ℕ)) = a p from Equiv.piCongrLeft_apply_apply (Base k s) e a p]
 
-/-- Simultaneously in all degrees the actual closed flag and flat pull
-give every Chow class in a unique way. -/
-theorem familyExpansion_bijective [IsSeparated s] (n : ℕ) :
-    Function.Bijective (Flag.expansion (flat k s) (closed k s) n) :=
-  Flag.expansion_bijective _ _ (cap k s) (push k s) (push_flat_zero k s) (push_flat_succ k s)
-    (cap_flat k s) (push_closed k s) (cap_closed k s) (flat_zero_surjective k s) (flag_generation k s) n
+/-- The standard flag and the flat pullback generate in all dimensions. -/
+theorem familyExpansion_surjective (n : ℕ) :
+    Function.Surjective (Flag.expansion (flat k s) (closed k s) n) :=
+  Flag.expansion_surjective _ _ (flat_zero_surjective k s) (flag_generation k s) n
 
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace.StandardFlag

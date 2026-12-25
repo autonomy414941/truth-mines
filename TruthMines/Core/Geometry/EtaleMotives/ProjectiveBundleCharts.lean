@@ -23,6 +23,10 @@ def HasPolarizedChart (j : U ⟶ X) : Prop :=
     IsPullback l q π j ∧ IsPullback v q (projection (StandardFlag.Index n) k) (j ≫ s) ∧
       Nonempty ((Scheme.Modules.pullback l).obj M ≅ (Scheme.Modules.pullback v).obj (twistOne (StandardFlag.Index n) k))
 
+/-- The positive line admits local Cartesian identifications with true
+projective space and its true degree-one sheaf. -/
+def IsPolarizedBundle : Prop := ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ HasPolarizedChart n k π s M U.ι
+
 /-- A polarized chart stays a chart after arbitrary change of base, including
 closed, nonreduced and nonflat bases; the map between the chart bases need
 only commute with the prescribed structure maps. -/
@@ -59,10 +63,17 @@ theorem standard_hasPolarizedChart (j : U ⟶ X) :
   exact (Scheme.Modules.pullbackComp l (pullback.fst p s)).app _ ≪≫
     (Scheme.Modules.pullbackCongr (productBaseChange_fst p s j)).app _
 
+/-- Free projective bundles satisfy the geometric hypothesis for the positive
+tautological line, over every base. -/
+theorem standard_isPolarizedBundle :
+    IsPolarizedBundle n k (overProjection (StandardFlag.Index n) k s) s
+      (relativeTwist (StandardFlag.Index n) k s) :=
+  fun _ ↦ ⟨⊤,trivial,standard_hasPolarizedChart n k s (⊤ : X.Opens).ι⟩
+
 /-- The local geometric trivializations force the true relative dimension
 on all components over all residue fields. -/
 theorem polarized_pureDimension [LocallyOfFiniteType π]
-    (charts : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ HasPolarizedChart n k π s M U.ι) :
+    (charts : IsPolarizedBundle n k π s M) :
     FibersOfPureDimension π n := by
   intro x w
   obtain ⟨U,hx,V,l,q,v,H,S,_⟩ := charts x

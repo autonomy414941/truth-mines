@@ -38,7 +38,7 @@ private theorem proper_single_point {Z : Scheme.{u}} [AlgebraicGeometry.IsNoethe
 variable (n : ℕ) (k : Type u) [Field k] (π : T ⟶ X) [IsProper π] [Flat π]
   (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [IsSeparated s] {M : T.Modules}
   (hM : IsRankOneSchemeModule M) (hr : FibersOfPureDimension π n)
-  (charts : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ HasPolarizedChart n k π s M U.ι)
+  (charts : IsPolarizedBundle n k π s M)
 
 include charts in
 /-- Stacks 42.36.1: proper push of c₁(O(1))^j after flat pull is zero
@@ -88,7 +88,7 @@ theorem projective_moment_normalization (j : ℕ) (hj : j≤n) (a : Graded.Famil
     let v := σ ≫ y
     have el : l ≫ π ≫ s = v := by dsimp only [v,y]; rw [← Category.assoc,pullback.condition,Category.assoc]
     have H := Graded.integrate_push sq s y rfl (π ≫ s) rfl v el rfl hr hσ hM j w
-    obtain ⟨O,hO,hchart⟩ := polarizedCharts_baseChange n k π s M charts i (genericPoint W.carrier)
+    obtain ⟨O,hO,hchart⟩ := charts.baseChange n k π s M i (genericPoint W.carrier)
     have hp : (CycleDimensionFunction.ofField y).dim (genericPoint W.carrier) ≤ p := by rw [hg]; dsimp only [q]; omega
     have J := integrate_over_integral_top n k σ y _ hσ (isRankOneSchemeModule_pullback l hM) O hO hchart j hj w p hp
     change F (Graded.single s q (QuotientAddGroup.mk' _ b)) p = G (Graded.single s q (QuotientAddGroup.mk' _ b)) p

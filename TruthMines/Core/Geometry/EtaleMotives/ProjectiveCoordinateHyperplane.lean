@@ -83,32 +83,9 @@ theorem hyperplane_range_compl :
   rw [mem_range_projMap (cutCoordinate ι R) (cutCoordinate_surjective ι R) x,cutCoordinate_ker,Ideal.span_singleton_le_iff_mem]
   rfl
 
-private theorem cutCoordinate_scalar (s : MvPolynomial (Option ι) R) (r : R) :
-    Away.map (cutCoordinate ι R) s
-      (fromZeroRingHom (homogeneous R (Option ι)) _ (scalarZero (Option ι) R r)) =
-    fromZeroRingHom (homogeneous R ι) _ (scalarZero ι R r) := by
-  apply HomogeneousLocalization.val_injective
-  change Localization.mk ((killCompl (Option.some_injective ι)) (C r)) _ = Localization.mk (C r) _
-  rw [killCompl_C]
-  congr 1
-  exact Subtype.ext (map_one _)
-
-set_option backward.isDefEq.respectTransparency false in
 /-- The coordinate hyperplane is a morphism over the coefficient ring. -/
 theorem hyperplane_projection : hyperplane ι R ≫ projection (Option ι) R = projection ι R := by
-  let f := cutCoordinate ι R
-  let h := quotient_irrelevant f (cutCoordinate_surjective ι R)
-  apply (Proj.mapAffineOpenCover f h).openCover.hom_ext
-  intro s
-  let a : MvPolynomial (Option ι) R := s.2.val
-  change Proj.awayι _ (f a) (f.2 s.2.property) s.1.property ≫
-    Proj.map f h ≫ projection (Option ι) R =
-    Proj.awayι _ (f a) (f.2 s.2.property) s.1.property ≫ projection ι R
-  rw [Proj.awayι_comp_map_assoc f h s.1.property a s.2.property]
-  unfold projection
-  rw [Proj.awayι_toSpecZero_assoc,Proj.awayι_toSpecZero_assoc]
-  simp only [← Spec.map_comp,← CommRingCat.ofHom_comp]
-  apply congrArg (fun φ ↦ Spec.map (CommRingCat.ofHom φ))
-  exact RingHom.ext fun r ↦ cutCoordinate_scalar ι R a r
+  apply projMap_over_scalars
+  intro r; exact MvPolynomial.killCompl_C _ _
 
 end TruthMines.Core.Geometry.EtaleMotives.ProjectiveSpace

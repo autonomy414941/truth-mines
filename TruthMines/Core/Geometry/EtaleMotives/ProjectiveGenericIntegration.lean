@@ -13,9 +13,10 @@ variable (n : ℕ) (k : Type u) [Field k] {T X Y : Scheme.{u}} (π : T ⟶ X) (s
 
 /-- The restriction of a locally polarized bundle to an arbitrary base
 again has actual polarized charts around all points, including nilpotents. -/
-theorem polarizedCharts_baseChange (h : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ HasPolarizedChart n k π s M U.ι)
-    (i : Y ⟶ X) (y : Y) : ∃ V : Y.Opens, y ∈ V ∧ HasPolarizedChart n k (pullback.snd π i) (i ≫ s)
-      ((Scheme.Modules.pullback (pullback.fst π i)).obj M) V.ι := by
+theorem IsPolarizedBundle.baseChange (h : IsPolarizedBundle n k π s M)
+    (i : Y ⟶ X) : IsPolarizedBundle n k (pullback.snd π i) (i ≫ s)
+      ((Scheme.Modules.pullback (pullback.fst π i)).obj M) := by
+  intro y
   obtain ⟨U,hy,HU⟩ := h (i y)
   exact ⟨i ⁻¹ᵁ U,hy,HU.baseChange n k π s M U.ι i _ (i ∣_ U) (morphismRestrict_ι i U)⟩
 
