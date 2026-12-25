@@ -630,7 +630,8 @@ theorem affineCartier_lift_unique {S : Type u} [CommRing S] (f : R →+* S) (a :
 
 open scoped nonZeroDivisors
 
-private theorem flat_regular {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
+/-- A flat ring map preserves a regular element, including over rings with zero divisors. -/
+theorem flat_regular {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
     (hf : f.Flat) {r : A} (hr : r ∈ A⁰) : f r ∈ B⁰ := by
   let := f.toAlgebra
   let : Module.Flat A B := hf
