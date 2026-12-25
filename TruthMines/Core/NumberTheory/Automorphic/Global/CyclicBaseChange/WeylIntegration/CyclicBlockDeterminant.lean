@@ -31,6 +31,28 @@ def cyclicBlock {d : ℕ} (A : Fin (d+1) → Matrix ι ι R) :
     (if j.1=0 then A (Fin.last d) i.2 j.2 else 0)
     (fun k => if j.1=k.succ then A k.castSucc i.2 j.2 else 0) i.1
 
+omit [DecidableEq ι] in
+/-- The concrete row action of the cyclic block matrix. -/
+theorem cyclicBlock_mulVec {d : ℕ} (A : Fin (d+1) → Matrix ι ι R)
+    (x : Fin (d+1) × ι → R) (i : Fin (d+1)) (j : ι) :
+    (cyclicBlock A).mulVec x (i,j) =
+      (A i).mulVec (fun k => x (Fin.lastCases 0 Fin.succ i,k)) j := by
+  unfold Matrix.mulVec dotProduct
+  rw [Fintype.sum_prod_type]
+  refine Fin.lastCases ?_ (fun l => ?_) i
+  · simp only [cyclicBlock,Fin.lastCases_last]
+    rw [Finset.sum_eq_single 0]
+    · simp
+    · intro k hk h
+      simp [h]
+    · simp
+  · simp only [cyclicBlock,Fin.lastCases_castSucc]
+    rw [Finset.sum_eq_single l.succ]
+    · simp
+    · intro k hk h
+      simp [h]
+    · simp
+
 private def splitLast (d : ℕ) : (Fin (d+1) × ι ⊕ ι) ≃ Fin (d+2) × ι where
   toFun := Sum.elim (fun x => (x.1.castSucc,x.2)) (fun a => (Fin.last (d+1),a))
   invFun x := Fin.lastCases (Sum.inr x.2) (fun i => Sum.inl (i,x.2)) x.1
@@ -56,6 +78,7 @@ private def blockC {d : ℕ} (A : Fin (d+2) → Matrix ι ι R) :
     Matrix ι (Fin (d+1) × ι) R :=
   fun i j => if j.1=0 then -A (Fin.last (d+1)) i j.2 else 0
 
+omit [Fintype ι] in
 private theorem reindex_cyclicBlock_sub {d : ℕ} (A : Fin (d+2) → Matrix ι ι R) :
     ((1 - cyclicBlock A).submatrix (splitLast d) (splitLast d)) =
       fromBlocks (1-cyclicBlock (truncateLast A)) (blockB A) (blockC A) 1 := by
