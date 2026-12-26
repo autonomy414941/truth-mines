@@ -1,6 +1,6 @@
 # An affine completeness criterion allowing large inverse-time deformation in the wave zone
 
-**Paper theorem for scrutiny.** This addresses two distinctions in weak cosmic censorship. Outgoing radiation can contribute order $1/t$ to the normal deformation, so even its logarithmic mean need not be small. And existence for a long affine interval need not mean that the geodesic generates a boundary on that interval. We give separate conclusions for transverse existence and the full initial-sphere test. The estimates for the latter use a single curvature derivative order on a sequence of annuli. The order can be chosen arbitrarily high.
+**Paper theorem for scrutiny.** This addresses two distinctions in weak cosmic censorship. Outgoing radiation can contribute order $1/t$ to the normal deformation, so even its logarithmic mean need not be small. And existence for a long affine interval need not mean that the geodesic generates a boundary on that interval. We give separate conclusions for transverse existence and the full initial-sphere test. The estimates for the latter use a single curvature derivative order on a sequence of annuli. The order can be chosen arbitrarily high. NarrowBands.md gives a stronger localization and includes the polynomial endpoint. It also gives a shorter, direct comparison of competing arrivals.
 
 ## 1. The two conclusions
 
@@ -23,7 +23,7 @@ Thus the deformation in (2) is the square root of $|k|^2+|\mathcal D\log n|^2$ f
 
 **Theorem.** Under (1)–(2) the following hold.
 
-1. There is a large initial coordinate ball $B_0$ whose outgoing boundary $C_0$ is complete. For any smooth future transverse null field on its initial rim, parallel transported up the outgoing generators, the maximal future affine length in that transverse direction tends to infinity **uniformly** along the cone. This is the transverse test in [Shlapentokh-Rothman, Definition 1.2](https://doi.org/10.5802/crmeca.284) on the exterior stability cone. The same long existence holds for the inward normal rays of all sufficiently large initial coordinate balls, measured from their crossings of $C_0$, with unit initial energy.
+1. There is a large initial coordinate ball $B_0$ whose outgoing boundary $C_0$ is complete. For any smooth future transverse null field on its initial rim, parallel transported up the outgoing generators, the maximal future affine length in that transverse direction tends to infinity **uniformly** along the cone. This is the transverse affine-length clause of [Shlapentokh-Rothman, Definition 1.2](https://doi.org/10.5802/crmeca.284), used here also with weaker asymptotic data. For the geometry of the reference cone we use precisely Shen's complete foliation and estimates in §2. In particular we do not assert convergence of its optical lapse to $1/2$ at fixed retarded time, or the strongly asymptotically flat hypothesis in that definition for all (1). The same long existence holds for the inward normal rays of all sufficiently large initial coordinate balls, measured from their crossings of $C_0$, with unit initial energy.
 2. Fix any $\sigma>0$ and integer $m\ge2$. Suppose
 $$
  \liminf_{s\to\infty}
@@ -32,6 +32,8 @@ $$
  \mathcal A_s=\{s^{1-\sigma}\le |x|\le s^{1+\sigma}\}. \tag{3}
 $$
 Then the development has complete future null infinity in the sense of [Christodoulou, A26](https://www.math.tecnico.ulisboa.pt/~jnatar/nonarxivpapers/Christodoulou.pdf). For every $A>0$ there is a larger initial coordinate ball $B$ such that **every** incoming generator on the positive-time boundary of dependence of $B$ crosses $C_0$ and remains a generator for at least $A$ further affine length, normalized at $\partial B$ by $T-N$, with $N$ outward unit normal. In fact on a subsequence witnessing a fixed strict gap in (3) the guaranteed length grows as a positive power of $s$.
+
+In assertion 2 choose a witness to (3), including the strict gap and the order, before fixing the sufficiently far-out reference sphere from assertion 1. That one sphere is then fixed for the entire affine-length test, independently of $A$ and of the sequence index. No simultaneous choice for all possible witnesses is required.
 
 In particular if (1)–(2) hold and the full affine test fails, then on **every** such annulus for **every** $m\ge2$ and every $\delta>0$ one has
 $$
@@ -60,7 +62,7 @@ These are the bounds from the Ricci formulas and the first angular Sobolev estim
 $$
  C\int_{-v}^{-w_0} v^{-1}(v/|u|)^{2\xi}\,du\le C .
 $$
-No bound by that constant along outgoing generators is used. The closed side $\mathcal S=\{u\le-w_b\}$ for $w_b>w_0$ is past saturated down to the initial slice. Its sheet $C_0=\{u=-w_b\}$ has complete outgoing generators and is the future boundary from the initial ball with rim $w=w_b$. Its sections on compact time strips are compact. All statements are in the original development.
+No bound by that constant along outgoing generators is used. The closed side $\mathcal S=\{u\le-w_b\}$ for $w_b>w_0$ is past saturated down to the initial slice. Its sheet $C_0=\{u=-w_b\}$ has complete outgoing generators and is the future boundary from the initial ball with rim $w=w_b$. Its sections on compact time strips are compact. All statements are in the original development. The Cauchy property applies to every inextendible timelike integral curve of the normal, giving full finite-strip transport by smooth dependence. For the sheet, escaping $v$ gives escaping initial feet of the incoming generators, impossible in the compact initial causal shadow of a point just to the future of an alleged endpoint. The inextendible generators thus cross all Cauchy levels. Parametrization by time and compact initial angles proves the stated compactness. The moving tube on any initial compact strip has compact closure in these transported coordinates and compact initial causal shadow, so sufficiently far-out sheets avoid it. See also NarrowBands.md §2 for the precise radial initialization, size norm and coefficient check in Shen (2.1)–(2.7), (2.13)–(2.14), §3.1.4, (3.3), Lemma 4.2 and Proposition 4.11.
 
 The notation $v^{O(\xi)}$ in upper bounds allows a constant depending on the data and $\xi$ times $v^{C_*\xi}$, with exponent coefficient independent of $\xi$ and $w_b$. Lower bounds use the reciprocal convention. The coefficient may depend on $b_0,K$. Constants outside exponents below can be chosen independently of $w_b$ after $w_0$ is fixed, for the first contact argument.
 
@@ -161,7 +163,7 @@ For $1\le j<m$ and $2/p=1/q+1/r$ in the finite range of exponents used below, we
 $$
  A_{j,p}\le C\left((A_{j-1,q}A_{j+1,r})^{1/2}+A_{j-1,p}\right). \tag{12}
 $$
-For the outermost spatial derivative of $\nabla^{j-1}W$, $W=\mathbf{Rm}$, integrate its squared norm on slices against $\phi^{p(j+1)} F_j^{p-2}$. Differentiate the weight and spectator contractions as well. Covariant integration by parts in the projected slots costs $C|k|$, and the scalar derivative of $F_j$ costs $C(F_{j+1}+H_*F_j)$, with regularization at zero. Thus the integral in spacetime is bounded by
+For the outermost spatial derivative of $\nabla^{j-1}W$, $W=\mathbf{Rm}$, integrate its squared norm on slices against $\phi^{p(j+1)} F_j^{p-2}$. Differentiate the weight and spectator contractions as well. Covariant integration by parts in the projected slots costs $C|k|$, and the scalar derivative of $F_j$ costs $C(F_{j+1}+H_*F_j)$, with regularization at zero. For $2<p<4$ use $(F_j^2+\epsilon^2)^{(p-2)/2}$ and $F_j^2(F_j^2+\epsilon^2)^{(p-4)/2}\le(F_j^2+\epsilon^2)^{(p-2)/2}$ before passing to the limit. Thus the integral in spacetime is bounded by
 $$
  C A_{j,p}^{p-2}\left(A_{j-1,q}A_{j+1,r}+A_{j-1,p}A_{j,p}\right).
 $$
@@ -171,7 +173,7 @@ The time slot needs a different argument, to avoid boundary terms or commutation
 $$
  |Z''|\le C(F_{j+1}+H_* F_j)
 $$
-by the acceleration term. At a point with $\phi=\phi_0>0$ use either a forward or a backward segment of length $0<h\le c\phi_0$, within the time interval, with a single choice of direction for all such $h$. This is possible by $l\ge1$, the lapse bounds on the support and $|\nabla\phi|\le1$ in observer norm. The cutoff stays comparable to $\phi_0$ up to that length. The elementary one-dimensional estimate for a twice differentiable vector function is
+by the acceleration term. At a point with $\phi=\phi_0>0$ use either a forward or a backward segment of length $0<h\le c\phi_0$, within the time interval, with a single choice of direction for all such $h$. This is possible by $l\ge1$, the lapse bounds on the support and $|\nabla\phi|\le1$ in observer norm. The cutoff stays comparable to $\phi_0$ up to that length. Indeed take $c<\min(1/2,b_0/2)$ and the direction with at least half the coordinate interval available. The segment cannot leave $\phi\ge\phi_0/2$ by the derivative bound. Positivity on the normal line is a single interval by monotonicity. The elementary one-dimensional estimate for a twice differentiable vector function is
 $$
  |Z'(0)|\le C h^{-1}\fint_{\rm seg}|Z|+C h\fint_{\rm seg}|Z''|.
 $$
@@ -287,7 +289,7 @@ Choose $0<\theta<\min(1/40,\gamma/20)$ and take $\xi$ small compared with all re
 
 ### 7.1. A competitor with no initial upper bound on its length
 
-Suppose a short ray from $p'\in S_R$ reaches $q$ with increment at most $s^\theta$ and another generating label arrives there. The second ray has also passed its crossing $p\in S_R$ since a point strictly after the first crossing is off the known side, by transversality and past saturation. At a crossing itself the known exterior gives uniqueness. On the second arc from $p$ to $q$, the cutoff $\phi$ is identically one. Indeed $\phi(q)=1$ and $\phi$ is nonincreasing on all future causal paths in this time range. In particular (2) holds along that entire arc, even if its length is initially unknown. The ratio of endpoint times is at most $s^{O(\xi)}$.
+Suppose a short ray from $p'\in S_R$ reaches $q$ with increment at most $s^\theta$ and another generating label arrives there. The second ray has also passed its crossing $p\in S_R$ since a point strictly after the first crossing is off the known side, by transversality and past saturation. At a crossing itself the known exterior gives uniqueness. On the second arc from $p$ to $q$, the cutoff $\phi$ is identically one. Indeed $\phi(q)=1$ and $\phi$ is nonincreasing on all future causal paths in this time range. In particular (2) holds along that entire arc, even if its length is initially unknown. In fact $s\le t(p)\le t\le t(q)\le s^{1+6\xi}$ on the arc by the box margins and temporality, so the ratio of endpoint times is at most $s^{O(\xi)}$.
 
 Parametrize the competitor by $t$ and shift it to the past along $T$ for proper time
 $$
@@ -348,7 +350,7 @@ $$
 $$
 The positive Newton integral formula is a contraction on the support for $1\le u\le 2$ and gives a smooth positive global solution by elliptic regularity, $u=1+c/r+O_\infty(r^{-2})$, $c>0$ of order $\epsilon^2$. Here $r$ in §8 is Euclidean radius. Put $g=u^4 I$, $k=\epsilon u^{-2}p$. The scalar conformal curvature formula gives $R_g=|k|_g^2$, and the trace and divergence vanish by the trace-free conformal transformation. These are smooth complete data satisfying (1).
 
-Apply [Lindblad–Rodnianski, arXiv:math/0411109v2, Theorem 1.1](https://arxiv.org/abs/math/0411109v2) with zero scalar field and [Lindblad, arXiv:1606.01591v4, Propositions 2–4, 11 and 12](https://arxiv.org/abs/1606.01591v4). We use the mass parameter $M$ of their metric expansion, here $M=4c$. The weighted initial norms after subtracting the mass term are small to every fixed required order for a fixed decay exponent strictly between zero and one. Indeed the remainders and their derivatives are $O(\epsilon^2 r^{-2-j})$ at infinity, and the second form is compactly supported. Choose the finite differentiability index large, for instance $N\ge16$, and then $\epsilon$ sufficiently small, enlarging the smallness parameter by a fixed factor if needed for the mass condition. The global future solution in wave coordinates $(\tau,x)$ is the full future in the maximal development. The wave times are Cauchy by the uniform cone comparison. Any additional future point in a larger Cauchy development would be reached by a timelike normal from the initial surface by maximization. This is precluded by future timelike geodesic completeness of the solution.
+Apply [Lindblad–Rodnianski, arXiv:math/0411109v2, Theorem 1.1](https://arxiv.org/abs/math/0411109v2) with zero scalar field and [Lindblad, arXiv:1606.01591v4, Propositions 2–4, 11 and 12](https://arxiv.org/abs/1606.01591v4). We use the mass parameter $M$ of their metric expansion, here $M=4c$ by $u^4=1+4c/r+O(r^{-2})$ and Lindblad (1.3). Proposition 11 explicitly uses the coefficient $M$ of (1.3). The weighted initial norms after subtracting the mass term are small to every fixed required order for a fixed decay exponent strictly between zero and one. Indeed the remainders and their derivatives are $O(\epsilon^2 r^{-2-j})$ at infinity, and the second form is compactly supported. Choose the finite differentiability index large, for instance $N\ge16$, and then $\epsilon$ sufficiently small, enlarging the smallness parameter by a fixed factor if needed for the mass condition. The global future solution in wave coordinates $(\tau,x)$ is the full future in the maximal development. The wave times are Cauchy by the uniform cone comparison. Any additional future point in a larger Cauchy development would be reached by a timelike normal from the initial surface by maximization. This is precluded by future timelike geodesic completeness of the solution.
 
 Write $\mathbf g=\eta+h$ with $\eta$ Minkowski. Use $\omega=x/r$, $L=\partial_\tau+\partial_r$ in this section only. By Propositions 4 and 11 of Lindblad and (1.29) there, the angular radiation profile $H_{AB}^{\infty}(q^*,\omega)$ has
 $$
@@ -370,7 +372,7 @@ $$
  |\partial h_{TU}|&\le C/\tau \quad(T=L,A,B,\quad U=L,\underline L,A,B).
  \end{split} \tag{22}
 $$
-In the last line $\underline L=\partial_\tau-\partial_r$. In the first line use translations, rotations, boosts and scaling as in the wave coordinate estimates. The middle line follows by expressing $D_i$ as a combination of the outgoing direction and angular derivatives, using $L=(\tau\partial_\tau+r\partial_r+\omega^i(x_i\partial_\tau+\tau\partial_i))/(\tau+r)$ and rotations divided by $r$. Differentiating a coefficient costs one extra power on this region. For the last line use the translation case of Proposition 2, the change from $r^*$ to $r$ with bounded derivatives, and the mass term. Changing angular frame costs only $O(|h|/r)$. Outside a fixed neighborhood of the wave front, $|r-\tau|\ge c_0(\tau+r)$, one has $|\partial h|\le C(1+\tau+r)^{-2+\nu}$, by (2.1) of Lindblad. All estimates involving fixed angular frames are local on a finite cover.
+In the last line $\underline L=\partial_\tau-\partial_r$. In the first line use translations, rotations, boosts and scaling as in the wave coordinate estimates. The middle line follows by expressing $D_i$ as a combination of the outgoing direction and angular derivatives, using $L=(\tau\partial_\tau+r\partial_r+\omega^i(x_i\partial_\tau+\tau\partial_i))/(\tau+r)$ and rotations divided by $r$. Differentiating a coefficient costs one extra power on this region. For the last line use the translation case of Proposition 2 (1.22), which explicitly allows the second slot $U=\underline L$, the change from $r^*$ to $r$ with bounded derivatives, and the mass term. Changing angular frame costs only $O(|h|/r)$. Outside a fixed neighborhood of the wave front, $|r-\tau|\ge c_0(\tau+r)$, one has $|\partial h|\le C(1+\tau+r)^{-2+\nu}$, by (2.1) of Lindblad. All estimates involving fixed angular frames are local on a finite cover.
 
 For $\tau$ large and $r/\tau$ near one consider
 $$
@@ -392,7 +394,7 @@ $$
  -\omega_j\partial_s D_i h_{00}-(\partial_i\omega_j)\partial_s h_{00}
  +\omega_i\omega_j\partial_s^2 h_{00}.
 $$
-The first term integrates to $O(\tau^{-2+\nu})$ and the next three are endpoint differences of that size. All differentiated lower-end contributions have the required decay by the away-from-front estimate. The mixed and pure time derivatives follow directly. On the late transition region the second derivatives are $O(\tau^{-2+\nu})$ by the cutoff derivatives and the same calculation.
+The first term integrates to $O(\tau^{-2+\nu})$ and the next three are endpoint differences of that size. The first spatial derivative of $f$ includes $+\omega_i h_{00}(r/2,x)/4$. The next derivative of this term gives $(\partial_j\omega_i)h_{00}/4+\omega_i(\partial_j+\omega_j\partial_s/2)h_{00}/4$ there. Differentiation of the remaining integral has another boundary term $\omega_j\partial_i h_{00}(r/2,x)/4$. All have the required decay by the away-from-front estimate and (22). The mixed and pure time derivatives follow directly. On the late transition region the second derivatives are $O(\tau^{-2+\nu})$ by the cutoff derivatives and the same calculation.
 
 In this frame the component not covered by the last line of (22) is the double incoming one. Equivalently for each derivative index $\beta$,
 $$
