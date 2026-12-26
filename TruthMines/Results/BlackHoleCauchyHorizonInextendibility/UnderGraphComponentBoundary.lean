@@ -7,12 +7,12 @@ import Mathlib.Topology.Connected.PathConnected
 /-!
 # Globally Hyperbolic Under-Graph Localization & Component-Confined Cauchy-Horizon Boundary Emptiness
 
-Proves `sphericalComponentFutureBoundary4_eq_empty_of_exitSet_zero`: whenever `(M, g, T)` is
+Proves `opticalComponentFutureBoundary4_eq_empty_of_exitSet_zero`: whenever `(M, g, T)` is
 globally hyperbolic (`IsGloballyHyperbolicSpacetime4 g T`) and
-`volume (sphericalHorizonExitSet4 B H) = 0` holds for every adapted Lipschitz under-graph future
+`volume (opticalHorizonExitSet4 B H) = 0` holds for every adapted Lipschitz under-graph future
 boundary chart `B : UnderGraphBoundaryChart4 g T g_ext ι` of a proper `C⁰` Lorentzian extension
 `(M_ext, g_ext, ι)`, the component-confined Cauchy-horizon future boundary
-`sphericalComponentFutureBoundary4 g T H g_ext ι` is empty (`= ∅`).
+`opticalComponentFutureBoundary4 g T H g_ext ι` is empty (`= ∅`).
 -/
 
 @[expose] public noncomputable section
@@ -187,7 +187,7 @@ private lemma hasCompactCausalDiamonds4_of_globallyHyperbolic
 /-! ## Section 2: Component-Confined First-Exit `UnderGraphBoundaryChart4` Construction -/
 
 set_option maxHeartbeats 800000 in
-/-- At any `p_ext ∈ sphericalComponentFutureBoundary4 g T H g_ext ι` of a globally hyperbolic
+/-- At any `p_ext ∈ opticalComponentFutureBoundary4 g T H g_ext ι` of a globally hyperbolic
 spacetime `(M, g, T)`, there exists an adapted `UnderGraphBoundaryChart4 g T g_ext ι` whose open
 under-graph region maps under `B.c.symm` into `ι '' {q ∈ H.collarSet | H.u_coord q ≤ u₂}` for some
 `u₂ < H.u_f`. -/
@@ -199,12 +199,12 @@ lemma exists_component_underGraphBoundaryChart4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
+    (H : SphericalOpticalCollar4 g T h_S2)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
     {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
     (hc0 : IsProperC0Extension4 g g_ext ι)
-    {p_ext : M_ext} (hp_ext : p_ext ∈ sphericalComponentFutureBoundary4 g T H g_ext ι) :
+    {p_ext : M_ext} (hp_ext : p_ext ∈ opticalComponentFutureBoundary4 g T H g_ext ι) :
     ∃ (B : UnderGraphBoundaryChart4 g T g_ext ι) (u₂ : ℝ),
       u₂ < H.u_f ∧
       ∀ x ∈ Metric.ball (0 : Vec3) B.r, ∀ t ∈ Set.Ioo (-B.ε₀) (B.f x),
@@ -946,7 +946,7 @@ private lemma form_du_and_L_causal
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) :
     g.form q (AtlasChart.field (collarChart4 H i) (basisVec4 0) q)
       (AtlasChart.field (collarChart4 H i) (basisVec4 0) q) = 0 ∧
@@ -970,15 +970,15 @@ private lemma form_du_and_L_causal
 set_option maxHeartbeats 800000 in
 /-- Whenever an adapted `UnderGraphBoundaryChart4` maps its open under-graph region into
 `ι '' {q ∈ H.collarSet | H.u_coord q ≤ u₂}` with `u₂ < H.u_f`, every `x ∈ Metric.ball 0 B.r`
-belongs to `sphericalHorizonExitSet4 B H`. -/
-lemma ball_subset_sphericalHorizonExitSet4
+belongs to `opticalHorizonExitSet4 B H`. -/
+lemma ball_subset_opticalHorizonExitSet4
     {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
     {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
+    (H : SphericalOpticalCollar4 g T h_S2)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
     {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
@@ -986,7 +986,7 @@ lemma ball_subset_sphericalHorizonExitSet4
     (B : UnderGraphBoundaryChart4 g T g_ext ι) {u₂ : ℝ} (hu₂_lt : u₂ < H.u_f)
     (hsub : ∀ x ∈ Metric.ball (0 : Vec3) B.r, ∀ t ∈ Set.Ioo (-B.ε₀) (B.f x),
       B.c.symm (joinTimeSpatial4 t x) ∈ ι '' {q ∈ H.collarSet | H.u_coord q ≤ u₂}) :
-    Metric.ball (0 : Vec3) B.r ⊆ sphericalHorizonExitSet4 B H := by
+    Metric.ball (0 : Vec3) B.r ⊆ opticalHorizonExitSet4 B H := by
   intro x hx
   have hx_cl : x ∈ Metric.closedBall (0 : Vec3) B.r := Metric.ball_subset_closedBall hx
   have hf_bds := B.hf_bounds x hx_cl
@@ -1658,10 +1658,10 @@ lemma ball_subset_sphericalHorizonExitSet4
   exact ⟨hprops.1, hprops.2.2⟩
 
 /-- **Component-Confined Cauchy-Horizon Future Boundary Emptiness**: if `(M, g, T)` is globally
-hyperbolic and `volume (sphericalHorizonExitSet4 B H) = 0` holds for every adapted Lipschitz
+hyperbolic and `volume (opticalHorizonExitSet4 B H) = 0` holds for every adapted Lipschitz
 under-graph future boundary chart `B : UnderGraphBoundaryChart4 g T g_ext ι` of a proper `C⁰`
-extension `(M_ext, g_ext, ι)`, then `sphericalComponentFutureBoundary4 g T H g_ext ι = ∅`. -/
-public theorem sphericalComponentFutureBoundary4_eq_empty_of_exitSet_zero
+extension `(M_ext, g_ext, ι)`, then `opticalComponentFutureBoundary4 g T H g_ext ι = ∅`. -/
+public theorem opticalComponentFutureBoundary4_eq_empty_of_exitSet_zero
     {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
     (h_gh : IsGloballyHyperbolicSpacetime4 g T)
@@ -1669,22 +1669,22 @@ public theorem sphericalComponentFutureBoundary4_eq_empty_of_exitSet_zero
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
+    (H : SphericalOpticalCollar4 g T h_S2)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
     {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
     (hc0 : IsProperC0Extension4 g g_ext ι)
     (hzero : ∀ B : UnderGraphBoundaryChart4 g T g_ext ι,
-      volume (sphericalHorizonExitSet4 B H) = 0) :
-    sphericalComponentFutureBoundary4 g T H g_ext ι = ∅ := by
+      volume (opticalHorizonExitSet4 B H) = 0) :
+    opticalComponentFutureBoundary4 g T H g_ext ι = ∅ := by
   rw [Set.eq_empty_iff_forall_notMem]
   intro p_ext hp_ext
   obtain ⟨B, u₂, hu₂_lt, hsub⟩ :=
     exists_component_underGraphBoundaryChart4 h_gh H hc0 hp_ext
-  have hball_sub := ball_subset_sphericalHorizonExitSet4 H hc0 B hu₂_lt hsub
+  have hball_sub := ball_subset_opticalHorizonExitSet4 H hc0 B hu₂_lt hsub
   have hvol_pos : (0 : ℝ≥0∞) < volume (Metric.ball (0 : Vec3) B.r) :=
     Metric.measure_ball_pos volume (0 : Vec3) B.hr_pos
-  have hvol_le : volume (Metric.ball (0 : Vec3) B.r) ≤ volume (sphericalHorizonExitSet4 B H) :=
+  have hvol_le : volume (Metric.ball (0 : Vec3) B.r) ≤ volume (opticalHorizonExitSet4 B H) :=
     measure_mono hball_sub
   rw [hzero B] at hvol_le
   exact lt_irrefl _ (hvol_pos.trans_le hvol_le)

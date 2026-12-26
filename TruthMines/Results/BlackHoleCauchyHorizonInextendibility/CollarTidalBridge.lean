@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 Connects the smooth double-null chart frame `(E₄_field, E₁_field, E₂_field)` of
 `SphericalCollarChart.lean` to the intrinsic second fundamental form `H.χ_incoming` and the
-Riemann tidal scalar `psi_tf` in `SphericalSpin2CauchyHorizon4`:
+Riemann tidal scalar `psi_tf` in `SphericalOpticalCollar4`:
 
 1. Coordinate-free 4D unpolarized null tidal shear propagation (`unpolarized_tidal_shear_propagation4`
    and linear-reparameterization `unpolarized_tidal_shear_propagation4_scaled`), proved directly from
@@ -614,7 +614,7 @@ lemma psiAlphaTf4_collar_eq_neg_psi_tf
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hϑ : ϑ ∈ (H.e_chart i).source) :
@@ -747,7 +747,7 @@ variable {h_S2 : PseudoRiemannianMetric I₂ S2}
 
 /-- Koszul coordinate expression for `2 Ω² g(∇_{∂_A} E₄_field, ∂_B)` on `(collarChart4 H i).source`. -/
 lemma two_mul_Ω_mul_coord_chi_eq
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) (A B : Fin 2) :
     let c := collarChart4 H i
     let z := c q
@@ -878,7 +878,7 @@ lemma two_mul_Ω_mul_coord_chi_eq
 /-- Exact agreement between the coordinate-basis second fundamental form
 `g(∇_{∂_A} E₄_field, ∂_B)` and `H.χ_incoming u v ϑ w_A w_B` at every point of `collarChart4 H i`. -/
 theorem coord_chi_eq_χ_incoming
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {y : Vec2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hy : y ∈ (H.e_chart i).target) (A B : Fin 2) :
@@ -1230,7 +1230,7 @@ theorem coord_chi_eq_χ_incoming
   have hkosz := two_mul_Ω_mul_coord_chi_eq H i hq A B
   dsimp only [c] at hkosz
   rw [hcq, hΩ_eq] at hkosz
-  unfold SphericalSpin2CauchyHorizon4.χ_incoming
+  unfold SphericalOpticalCollar4.χ_incoming
   dsimp only [wA, wB] at hderiv_eq
   rw [hderiv_eq]
   have hne : 2 * H.Ω_sq u v ϑ ≠ 0 := by positivity
@@ -1241,7 +1241,7 @@ theorem coord_chi_eq_χ_incoming
 /-- Screen-component expansion of `chiScreen4` on `(E₁_field, E₂_field)` in terms of the coordinate
 components `g(∇_{∂_A} E₄_field, ∂_B)`. -/
 lemma chiScreen4_collar_expand
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (_hq : q ∈ (collarChart4 H i).source) :
     let c := collarChart4 H i
     let z := c q
@@ -1275,7 +1275,7 @@ lemma chiScreen4_collar_expand
 /-- Expansion of `Ω_chart z * omegaSpin4` on `(collarChart4 H i).source` without any `Ω_chart` or
 `gsCoeff10` derivatives (using `g(∂_2, E₂_field) = 0`). -/
 lemma Ω_mul_omegaSpin4_collar_expand
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) :
     let c := collarChart4 H i
     let z := c q
@@ -1469,7 +1469,7 @@ lemma gsCoeff_bounds_of_quad_bounds
 
 /-- Angular directional derivative bridge `|pderiv4 (angIdx4 K) (bv_chart H i · C) z| ≤ ‖fderiv_y bv_c y‖`. -/
 lemma abs_pderiv4_ang_bv_chart_le
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {y : Vec2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hy : y ∈ (H.e_chart i).target) (K C : Fin 2) :

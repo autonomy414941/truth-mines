@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.Rademacher
 /-!
 # Optical Screen-Current Energy Transfer for Spherical Spin-`2` Cauchy Horizons (`1 < s ≤ ∞`)
 
-Proves `volume (sphericalHorizonExitSet4 B H) = 0` for every Sobolev exponent `(1 : ℝ≥0∞) < s`
+Proves `volume (opticalHorizonExitSet4 B H) = 0` for every Sobolev exponent `(1 : ℝ≥0∞) < s`
 and every adapted Lipschitz under-graph future boundary chart `B : UnderGraphBoundaryChart4 g T g_ext ι`
 of a proper `C⁰ ∩ W^{1,s}_loc` Lorentzian extension `(M_ext, g_ext, ι)`.
 -/

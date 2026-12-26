@@ -6,11 +6,11 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.UnderGrap
 /-!
 # Optical Screen-Current Flux Contradiction & Null Horizon Exit Measure (`1 < s ≤ ∞`)
 
-Proves `volume_sphericalHorizonExitSet4_eq_zero`: for any `(1 : ℝ≥0∞) < s`, any proper
+Proves `volume_opticalHorizonExitSet4_eq_zero`: for any `(1 : ℝ≥0∞) < s`, any proper
 `C⁰ ∩ W^{1,s}_loc` Lorentzian extension `(M_ext, g_ext, ι)` of `(M, g)`, any adapted Lipschitz
 under-graph future boundary chart `B : UnderGraphBoundaryChart4 g T g_ext ι`, and any spherical
-spin-`2` Cauchy-horizon collar `H : SphericalSpin2CauchyHorizon4 g T h_S2`,
-`volume (sphericalHorizonExitSet4 B H) = 0`.
+spin-`2` Cauchy-horizon collar `H : SphericalOpticalCollar4 g T h_S2`,
+`volume (opticalHorizonExitSet4 B H) = 0`.
 -/
 
 @[expose] public noncomputable section
@@ -233,7 +233,7 @@ lemma χ_incoming_le_sum_χ_chart
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u : ℝ} (hu : u ∈ Set.Ioo H.u_min H.u_f)
     {θ : ℝ × ℝ} (hθ : prodToVec2 θ ∈ (H.e_chart i).target)
     (w₁ w₂ : TangentSpace I₂ ((H.e_chart i).symm (prodToVec2 θ))) :
@@ -509,7 +509,7 @@ lemma χ_incoming_le_sum_χ_chart
             (mfderiv I₂ I₂ (H.e_chart i).symm y' (EuclideanSpace.single D (1 : ℝ)))) hang
       exact h.trans hrhs
     simp_rw [hentry]
-    unfold SphericalSpin2CauchyHorizon4.χ_incoming
+    unfold SphericalOpticalCollar4.χ_incoming
     rw [hbilin_fn, hsum_hd.deriv, Finset.mul_sum]
     refine Finset.sum_congr rfl fun A _ => ?_
     rw [Finset.mul_sum]
@@ -547,9 +547,15 @@ lemma ae_plane_chi_chart_Lp_blowup
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u_0 : ℝ} (hu_0 : u_0 ∈ Set.Ioo H.u_min H.u_f)
-    {p : ℝ} (hp1 : 1 < p) :
+    {p : ℝ} (hp1 : 1 < p)
+    (hdiv :
+      ∀ᵐ ϑ ∂(ManifoldDivergence.metricVolumeMeasure h_S2),
+        ∃ (v₁ : ℝ) (w₁ w₂ : TangentSpace I₂ ϑ),
+          -H.δ₀ < v₁ ∧ v₁ < 0 ∧
+          ∫⁻ v in Set.Ico v₁ 0,
+            ENNReal.ofReal (Real.rpow |H.χ_incoming u_0 v ϑ w₁ w₂| p) = ⊤) :
     ∀ᵐ θ ∂(volume : Measure (ℝ × ℝ)),
       prodToVec2 θ ∈ (H.e_chart i).target →
         ∀ v_late ∈ Set.Ioo (-H.δ₀) 0,
@@ -557,15 +563,12 @@ lemma ae_plane_chi_chart_Lp_blowup
             ENNReal.ofReal
               ((∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u_0 v θ) A D|) ^ p) = ⊤ := by
   have hp_pos : 0 < p := lt_trans zero_lt_one hp1
-  obtain ⟨_, _, hae⟩ := ae_pointwise_weyl_and_chi_Lp_blowup H
   let P_S2 : S2 → Prop := fun ϑ =>
     ∃ (v₁ : ℝ) (w₁ w₂ : TangentSpace I₂ ϑ),
       -H.δ₀ < v₁ ∧ v₁ < 0 ∧
       ∫⁻ v in Set.Ico v₁ 0,
         ENNReal.ofReal (Real.rpow |H.χ_incoming u_0 v ϑ w₁ w₂| p) = ⊤
-  have hae_P : ∀ᵐ ϑ ∂(ManifoldDivergence.metricVolumeMeasure h_S2), P_S2 ϑ := by
-    filter_upwards [hae u_0 hu_0] with ϑ hϑ
-    exact hϑ.2 p hp1
+  have hae_P : ∀ᵐ ϑ ∂(ManifoldDivergence.metricVolumeMeasure h_S2), P_S2 ϑ := hdiv
   have hnull_S2 : ManifoldDivergence.metricVolumeMeasure h_S2 {ϑ : S2 | ¬P_S2 ϑ} = 0 :=
     ae_iff.mp hae_P
   have hnull_plane := metricVolumeMeasure_null_to_chart_plane_null h_S2
@@ -716,7 +719,7 @@ lemma ae_spatial_ray_extMetricDerivSum_integrable
     exact ⟨hs_eq.symm ▸ hx_ball, h0_eq.symm ▸ ht.1, by rw [h0_eq, hs_eq]; exact ht.2⟩
   exact Set.indicator_of_mem hw_mem (extMetricDerivSum4 g_ext B.c)
 
-/-- Along any `L¹`-good exit ray `x ∈ sphericalHorizonExitSet4 B H`, integrating Bound 1 of
+/-- Along any `L¹`-good exit ray `x ∈ opticalHorizonExitSet4 B H`, integrating Bound 1 of
 `sph_four_koszul_bounds4` (`∂_t log b_T`) and `sph_ray_covW_koszul_bound4` (`∂_t log (1 + w_A^2)`)
 yields uniform positive/upper bounds on `sphLapseBT4` and `sphVel4` on `[B.f x - τ_ray, B.f x)`. -/
 lemma vertical_ray_ode_bounds4
@@ -731,8 +734,8 @@ lemma vertical_ray_ode_bounds4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
-    {x : Vec3} (hx_exit : x ∈ sphericalHorizonExitSet4 B H)
+    (H : SphericalOpticalCollar4 g T h_S2)
+    {x : Vec3} (hx_exit : x ∈ opticalHorizonExitSet4 B H)
     (hray_l1 : IntegrableOn (fun t : ℝ => extMetricDerivSum4 g_ext B.c (joinTimeSpatial4 t x))
       (Set.Ioo (-B.ε₀) (B.f x)) volume) :
     ∃ (i : Fin H.k_charts) (u_lim : ℝ) (θ_lim : ℝ × ℝ),
@@ -1601,7 +1604,7 @@ lemma slab_tonelli_splitSliceVEquiv4_local
 
 set_option maxHeartbeats 800000 in
 open scoped Classical in
-/-- If `volume (sphericalHorizonExitSet4 B H) ≠ 0`, countable rational tube pigeonhole plus a
+/-- If `volume (opticalHorizonExitSet4 B H) ≠ 0`, countable rational tube pigeonhole plus a
 bottom-anchored connected collar neighborhood `U_i_conn ⊆ collarUnderGraphOpen4 B H i` yields a
 compact positive-measure base `E₃ ⊆ Vec3`, a smooth cutoff `χ_ug`, single-pass integrability of
 `∂_0 Φ^0` on `U_i_conn`, and compact slice support inside `O_v_conn` for every slice
@@ -1619,8 +1622,8 @@ lemma exists_compact_localized_tube_and_conn_domain4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
-    (hpos_exit : volume (sphericalHorizonExitSet4 B H) ≠ 0) :
+    (H : SphericalOpticalCollar4 g T h_S2)
+    (hpos_exit : volume (opticalHorizonExitSet4 B H) ≠ 0) :
     ∃ (i : Fin H.k_charts) (u_0 δ_u : ℝ) (θ_0 : ℝ × ℝ) (δ_y τ_small : ℝ) (k_bound : ℕ)
       (x_c : Vec3) (r_sub C_χy : ℝ) (E₃ : Set Vec3) (χ_ug : Vec4 → ℝ) (U_i_conn : Set Vec4),
       let K_k : ℝ := (k_bound : ℝ) + 1
@@ -1672,18 +1675,18 @@ lemma exists_compact_localized_tube_and_conn_domain4
     refine MeasureTheory.measure_mono_null ?_ hae_l1
     intro x hx himp
     exact hx.2 (himp hx.1)
-  let E_good : Set Vec3 := {x ∈ sphericalHorizonExitSet4 B H |
+  let E_good : Set Vec3 := {x ∈ opticalHorizonExitSet4 B H |
     IntegrableOn (fun t : ℝ => extMetricDerivSum4 g_ext B.c (joinTimeSpatial4 t x))
       (Set.Ioo (-B.ε₀) (B.f x)) volume}
   have hEgood_pos : 0 < volume E_good := by
-    have hsub : sphericalHorizonExitSet4 B H ⊆ E_good ∪ N_bad := by
+    have hsub : opticalHorizonExitSet4 B H ⊆ E_good ∪ N_bad := by
       intro x hx
       by_cases hl1 : IntegrableOn
           (fun t : ℝ => extMetricDerivSum4 g_ext B.c (joinTimeSpatial4 t x))
           (Set.Ioo (-B.ε₀) (B.f x)) volume
       · exact Or.inl ⟨hx, hl1⟩
       · exact Or.inr ⟨hx.1, hl1⟩
-    have hle : volume (sphericalHorizonExitSet4 B H) ≤ volume E_good + volume N_bad :=
+    have hle : volume (opticalHorizonExitSet4 B H) ≤ volume E_good + volume N_bad :=
       (measure_mono hsub).trans (measure_union_le _ _)
     rw [hN_zero, add_zero] at hle
     exact lt_of_lt_of_le (pos_iff_ne_zero.mpr hpos_exit) hle

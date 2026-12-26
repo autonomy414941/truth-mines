@@ -5,8 +5,8 @@ public import TruthMines.Results.BlackHoleCauchyHorizonInextendibility.OpticalSc
 /-!
 # Null Measure of the Spherical Cauchy-Horizon Exit Set (`1 < s ≤ ∞`)
 
-Completes Part 2 of `BlackHoleCauchyHorizonInextendibility` (`volume_sphericalHorizonExitSet4_eq_zero`
-and `sphericalComponentFutureBoundary4_eq_empty`) by combining:
+Completes Part 2 of `BlackHoleCauchyHorizonInextendibility` (`volume_opticalHorizonExitSet4_eq_zero`
+and `opticalComponentFutureBoundary4_eq_empty`) by combining:
 1. Terminal angular pushforward `Y_inf` on the localized exit tube `E₃` and 4D slab Jacobian
    domination `ν ≤ C_ν • volume` (`exists_limiting_ang_measure_and_density_spot4`);
 2. Clamped base-generator incoming shear `F₀(v, y)` and smooth `u`-Gronwall transport along
@@ -149,7 +149,7 @@ lemma exists_limiting_ang_measure_and_density_spot4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u_0 δ_u : ℝ} {θ_0 : ℝ × ℝ} {δ_y τ_small K_k c_jac : ℝ} {E₃ : Set Vec3}
     (hδ_u_pos : 0 < δ_u) (_hδ_y_pos : 0 < δ_y) (hτ_pos : 0 < τ_small)
     (hKk_ge1 : 1 ≤ K_k) (hc_jac_pos : 0 < c_jac)
@@ -524,6 +524,150 @@ private lemma one_add_four_sq_le_sq_abs (a b c d : ℝ) :
       (1 + ((|a| + |b|) + (|c| + |d|))) ^ 2 := by nlinarith
   rwa [sq_abs, sq_abs, sq_abs, sq_abs] at h
 
+/-- Longitudinal comparison on any compact interval in the collar. -/
+lemma longitudinal_comparison
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
+    [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
+    [MeasurableSpace S2] [BorelSpace S2]
+    {h_S2 : PseudoRiemannianMetric I₂ S2}
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
+    {u_0 u v lo hi δ_u C_H : ℝ} {y : ℝ × ℝ}
+    (hCH_pos : 0 < C_H) (hu0_3 : u_0 ∈ Set.Icc lo hi) (hu : u ∈ Set.Icc lo hi)
+    (hdu_abs : |u_0 - u| ≤ 3 * δ_u)
+    (htar : ∀ t ∈ Set.Icc lo hi, mkNullVec4 t v y ∈ (collarChart4 H i).target)
+    (hbound : ∀ t ∈ Set.Icc lo hi, ∀ A D : Fin 2,
+      |pderiv4 0 (fun r => χ_chart H i r A D) (mkNullVec4 t v y)| ≤
+        C_H * (1 + ∑ E : Fin 2, ∑ F : Fin 2, |χ_chart H i (mkNullVec4 t v y) E F|)) :
+    (∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u_0 v y) A D|) ≤
+      3 * Real.exp (15 * C_H * δ_u) *
+        (1 + ∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u v y) A D|) := by
+    let I_u3 := Set.Icc lo hi
+    let K_exp := 3 * Real.exp (15 * C_H * δ_u)
+    let F₀ := fun w z => ∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u_0 w z) A D|
+    have hle1 : (1 : WithTop ℕ∞) ≤ (⊤ : ℕ∞) := WithTop.coe_le_coe.mpr le_top
+    let S_sq : ℝ → ℝ := fun u' =>
+      1 + ∑ A : Fin 2, ∑ D : Fin 2, (χ_chart H i (mkNullVec4 u' v y) A D) ^ 2
+    have hS_ge1 : ∀ u' : ℝ, 1 ≤ S_sq u' := fun u' => by
+      dsimp [S_sq]
+      linarith [Finset.sum_nonneg fun A (_ : A ∈ Finset.univ) =>
+        Finset.sum_nonneg fun D (_ : D ∈ Finset.univ) =>
+          sq_nonneg (χ_chart H i (mkNullVec4 u' v y) A D)]
+    let S_sq' : ℝ → ℝ := fun u' =>
+      ∑ A : Fin 2, ∑ D : Fin 2,
+        2 * χ_chart H i (mkNullVec4 u' v y) A D *
+          pderiv4 0 (fun r => χ_chart H i r A D) (mkNullVec4 u' v y)
+    let g_log : ℝ → ℝ := fun u' => Real.log (S_sq u')
+    let g_log' : ℝ → ℝ := fun u' => S_sq' u' / S_sq u'
+    have hg_hd : ∀ u' ∈ I_u3, HasDerivAt g_log (g_log' u') u' := by
+      intro u' hu'
+      have hγ_eq : (fun t : ℝ => mkNullVec4 t v y) =
+          fun t : ℝ => mkNullVec4 0 v y + t • basisVec4 0 := by
+        ext t μ; fin_cases μ <;> simp [mkNullVec4_0, mkNullVec4_1, mkNullVec4_2, mkNullVec4_3,
+          basisVec4_apply]
+      have hγ_hd : HasDerivAt (fun t : ℝ => mkNullVec4 t v y) (basisVec4 0) u' := by
+        rw [hγ_eq]
+        simpa using ((hasDerivAt_id u').smul_const (basisVec4 0)).const_add (mkNullVec4 0 v y)
+      have hAD_hd : ∀ A D : Fin 2,
+          HasDerivAt (fun t : ℝ => (χ_chart H i (mkNullVec4 t v y) A D) ^ 2)
+            (2 * χ_chart H i (mkNullVec4 u' v y) A D *
+              pderiv4 0 (fun r => χ_chart H i r A D) (mkNullVec4 u' v y)) u' := by
+        intro A D
+        have hd_z : DifferentiableAt ℝ (fun r => χ_chart H i r A D) (mkNullVec4 u' v y) :=
+          ((contDiffAt_χ_chart H i (htar u' hu') A D).of_le hle1).differentiableAt
+            one_ne_zero
+        have hc : HasDerivAt (fun t : ℝ => χ_chart H i (mkNullVec4 t v y) A D)
+            (pderiv4 0 (fun r => χ_chart H i r A D) (mkNullVec4 u' v y)) u' := by
+          have hcomp := hd_z.hasFDerivAt.comp_hasDerivAt u' hγ_hd
+          exact hcomp
+        have hmul := hc.mul hc
+        refine (hmul.congr_of_eventuallyEq (Eventually.of_forall fun t => ?_)).congr_deriv (by ring)
+        dsimp; ring
+      have hsum_hd : HasDerivAt S_sq (S_sq' u') u' := by
+        have h4 := ((hAD_hd 0 0).add (hAD_hd 0 1)).add ((hAD_hd 1 0).add (hAD_hd 1 1))
+        have h5 := (hasDerivAt_const u' (1 : ℝ)).add h4
+        refine (h5.congr_of_eventuallyEq (Eventually.of_forall fun t => ?_)).congr_deriv ?_
+        · dsimp [S_sq]; simp only [Fin.sum_univ_two]
+        · dsimp [S_sq']; simp only [Fin.sum_univ_two]; ring
+      exact hsum_hd.log (by linarith only [hS_ge1 u'])
+    have hg_bound : ∀ u' ∈ I_u3, |g_log' u'| ≤ 10 * C_H := by
+      intro u' hu'
+      let z := mkNullVec4 u' v y
+      let F_u : ℝ := ∑ E : Fin 2, ∑ F : Fin 2, |χ_chart H i z E F|
+      have hdu_bd : ∀ A D : Fin 2,
+          |pderiv4 0 (fun r => χ_chart H i r A D) z| ≤ C_H * (1 + F_u) := fun A D =>
+        hbound u' hu' A D
+      have hcs5 : (1 + F_u) ^ 2 ≤ 5 * S_sq u' := by
+        dsimp [F_u, S_sq, z]
+        simp only [Fin.sum_univ_two]
+        exact sq_one_add_four_abs_le_five _ _ _ _
+      have hS'_le : |S_sq' u'| ≤ 10 * C_H * S_sq u' := by
+        have h1 : |S_sq' u'| ≤
+            ∑ A : Fin 2, ∑ D : Fin 2, 2 * |χ_chart H i z A D| * (C_H * (1 + F_u)) := by
+          dsimp [S_sq', z]
+          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun A _ => ?_)
+          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun D _ => ?_)
+          rw [abs_mul, abs_mul, abs_of_pos zero_lt_two]
+          exact mul_le_mul_of_nonneg_left (hdu_bd A D) (mul_nonneg zero_le_two (abs_nonneg _))
+        have h2 : (∑ A : Fin 2, ∑ D : Fin 2, 2 * |χ_chart H i z A D| * (C_H * (1 + F_u))) =
+            2 * C_H * F_u * (1 + F_u) := by
+          dsimp [F_u]; simp only [Fin.sum_univ_two]; ring
+        have hFu_nn : 0 ≤ F_u :=
+          Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
+        have h3 : 2 * C_H * F_u * (1 + F_u) ≤ 2 * C_H * (1 + F_u) ^ 2 := by
+          nlinarith only [hCH_pos, hFu_nn]
+        nlinarith only [h1, h2, h3, hcs5, hCH_pos]
+      dsimp [g_log']
+      rw [abs_div, abs_of_pos (lt_of_lt_of_le zero_lt_one (hS_ge1 u')),
+        div_le_iff₀ (lt_of_lt_of_le zero_lt_one (hS_ge1 u'))]
+      exact hS'_le
+    have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun u' hu' => (hg_hd u' hu').hasDerivWithinAt)
+      (fun u' hu' => by rw [Real.norm_eq_abs]; exact hg_bound u' hu')
+      (convex_Icc _ _) hu hu0_3
+    rw [Real.norm_eq_abs, Real.norm_eq_abs] at hmvt
+    have hlog_diff : Real.log (S_sq u_0) ≤ Real.log (S_sq u) + 30 * C_H * δ_u := by
+      have h1 : g_log u_0 - g_log u ≤ |g_log u_0 - g_log u| := le_abs_self _
+      have h2 : 10 * C_H * |u_0 - u| ≤ 30 * C_H * δ_u := by nlinarith only [hCH_pos, hdu_abs]
+      dsimp [g_log] at h1 hmvt
+      linarith only [h1, hmvt, h2]
+    have hS_exp : S_sq u_0 ≤ Real.exp (30 * C_H * δ_u) * S_sq u := by
+      have hexp := Real.exp_le_exp.mpr hlog_diff
+      rw [Real.exp_log (lt_of_lt_of_le zero_lt_one (hS_ge1 u_0)),
+        Real.exp_add, Real.exp_log (lt_of_lt_of_le zero_lt_one (hS_ge1 u)), mul_comm] at hexp
+      exact hexp
+    have hF0_sq : (F₀ v y) ^ 2 ≤ 5 * S_sq u_0 := by
+      dsimp [F₀]
+      dsimp [S_sq]; simp only [Fin.sum_univ_two]
+      exact sq_four_abs_le_five_one_add_sq _ _ _ _
+    let R_u : ℝ := 1 + ∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u v y) A D|
+    have hRu_pos : 0 < R_u := by
+      dsimp [R_u]
+      linarith [Finset.sum_nonneg fun A (_ : A ∈ Finset.univ) =>
+        Finset.sum_nonneg fun D (_ : D ∈ Finset.univ) =>
+          abs_nonneg (χ_chart H i (mkNullVec4 u v y) A D)]
+    have hSu_le_Ru : S_sq u ≤ R_u ^ 2 := by
+      dsimp [S_sq, R_u]; simp only [Fin.sum_univ_two]
+      exact one_add_four_sq_le_sq_abs _ _ _ _
+    have hK_sq : K_exp ^ 2 = 9 * Real.exp (30 * C_H * δ_u) := by
+      dsimp [K_exp]
+      have hexp2 : Real.exp (15 * C_H * δ_u) * Real.exp (15 * C_H * δ_u) =
+          Real.exp (30 * C_H * δ_u) := by
+        rw [← Real.exp_add]; congr 1; ring
+      nlinarith only [hexp2]
+    have hsq_all : (F₀ v y) ^ 2 ≤ (K_exp * R_u) ^ 2 := by
+      have hexp_pos : 0 < Real.exp (30 * C_H * δ_u) := Real.exp_pos _
+      calc (F₀ v y) ^ 2 ≤ 5 * S_sq u_0 := hF0_sq
+        _ ≤ 5 * (Real.exp (30 * C_H * δ_u) * S_sq u) :=
+            mul_le_mul_of_nonneg_left hS_exp (by norm_num)
+        _ ≤ 9 * (Real.exp (30 * C_H * δ_u) * R_u ^ 2) := by
+            nlinarith only [hexp_pos, hSu_le_Ru, hS_ge1 u]
+        _ = (K_exp * R_u) ^ 2 := by nlinarith only [hK_sq]
+    have hF0_nn_pt : 0 ≤ F₀ v y := by dsimp [F₀]; positivity
+    have hKR_pos : 0 < K_exp * R_u := mul_pos (by dsimp [K_exp]; positivity) hRu_pos
+    nlinarith only [hsq_all, hF0_nn_pt, hKR_pos]
+
 set_option maxHeartbeats 400000 in
 /-- Clamped base-generator incoming shear `F₀(v, y)` on `(-H.δ₀ / 2, 0) × ℝ²` together with the
 smooth `u`-Gronwall comparison `F₀(v, y) ≤ K_exp * (1 + ∑ |χ_chart(u, v, y)|)` along `e_3 = ∂_u`
@@ -535,7 +679,7 @@ lemma clampedBaseShearF0_and_u_gronwall4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u_0 δ_u : ℝ} {θ_0 : ℝ × ℝ} {δ_y C_H : ℝ} {h_env : ℝ → ℝ}
     (hδ_u_pos : 0 < δ_u) (hδ_y_pos : 0 < δ_y) (hCH_pos : 0 < C_H)
     (hu_box : Set.Icc (u_0 - 4 * δ_u) (u_0 + 4 * δ_u) ⊆ Set.Ioo H.u_min H.u_f)
@@ -784,136 +928,18 @@ lemma clampedBaseShearF0_and_u_gronwall4
       Metric.closedBall_subset_closedBall (by linarith only [hδ_y_pos]) hy
     let I_u3 : Set ℝ := Set.Icc (u_0 - 3 * δ_u) (u_0 + 3 * δ_u)
     have hu0_3 : u_0 ∈ I_u3 := ⟨by linarith only [hδ_u_pos], by linarith only [hδ_u_pos]⟩
-    let S_sq : ℝ → ℝ := fun u' =>
-      1 + ∑ A : Fin 2, ∑ D : Fin 2, (χ_chart H i (mkNullVec4 u' v y) A D) ^ 2
-    have hS_ge1 : ∀ u' : ℝ, 1 ≤ S_sq u' := fun u' => by
-      dsimp [S_sq]
-      linarith [Finset.sum_nonneg fun A (_ : A ∈ Finset.univ) =>
-        Finset.sum_nonneg fun D (_ : D ∈ Finset.univ) =>
-          sq_nonneg (χ_chart H i (mkNullVec4 u' v y) A D)]
-    let S_sq' : ℝ → ℝ := fun u' =>
-      ∑ A : Fin 2, ∑ D : Fin 2,
-        2 * χ_chart H i (mkNullVec4 u' v y) A D *
-          pderiv4 0 (fun r => χ_chart H i r A D) (mkNullVec4 u' v y)
-    let g_log : ℝ → ℝ := fun u' => Real.log (S_sq u')
-    let g_log' : ℝ → ℝ := fun u' => S_sq' u' / S_sq u'
-    have hg_hd : ∀ u' ∈ I_u3, HasDerivAt g_log (g_log' u') u' := by
-      intro u' hu'
-      have hu'4 : u' ∈ Set.Icc (u_0 - 4 * δ_u) (u_0 + 4 * δ_u) :=
-        ⟨by linarith only [hu'.1, hδ_u_pos], by linarith only [hu'.2, hδ_u_pos]⟩
-      have hγ_eq : (fun t : ℝ => mkNullVec4 t v y) =
-          fun t : ℝ => mkNullVec4 0 v y + t • basisVec4 0 := by
-        ext t μ; fin_cases μ <;> simp [mkNullVec4_0, mkNullVec4_1, mkNullVec4_2, mkNullVec4_3,
-          basisVec4_apply]
-      have hγ_hd : HasDerivAt (fun t : ℝ => mkNullVec4 t v y) (basisVec4 0) u' := by
-        rw [hγ_eq]
-        simpa using ((hasDerivAt_id u').smul_const (basisVec4 0)).const_add (mkNullVec4 0 v y)
-      have hAD_hd : ∀ A D : Fin 2,
-          HasDerivAt (fun t : ℝ => (χ_chart H i (mkNullVec4 t v y) A D) ^ 2)
-            (2 * χ_chart H i (mkNullVec4 u' v y) A D *
-              pderiv4 0 (fun r => χ_chart H i r A D) (mkNullVec4 u' v y)) u' := by
-        intro A D
-        have hd_z : DifferentiableAt ℝ (fun r => χ_chart H i r A D) (mkNullVec4 u' v y) :=
-          ((contDiffAt_χ_chart H i (hmk_targ u' hu'4 v hv y hy4) A D).of_le hle1).differentiableAt
-            one_ne_zero
-        have hc : HasDerivAt (fun t : ℝ => χ_chart H i (mkNullVec4 t v y) A D)
-            (pderiv4 0 (fun r => χ_chart H i r A D) (mkNullVec4 u' v y)) u' := by
-          have hcomp := hd_z.hasFDerivAt.comp_hasDerivAt u' hγ_hd
-          exact hcomp
-        have hmul := hc.mul hc
-        refine (hmul.congr_of_eventuallyEq (Eventually.of_forall fun t => ?_)).congr_deriv (by ring)
-        dsimp; ring
-      have hsum_hd : HasDerivAt S_sq (S_sq' u') u' := by
-        have h4 := ((hAD_hd 0 0).add (hAD_hd 0 1)).add ((hAD_hd 1 0).add (hAD_hd 1 1))
-        have h5 := (hasDerivAt_const u' (1 : ℝ)).add h4
-        refine (h5.congr_of_eventuallyEq (Eventually.of_forall fun t => ?_)).congr_deriv ?_
-        · dsimp [S_sq]; simp only [Fin.sum_univ_two]
-        · dsimp [S_sq']; simp only [Fin.sum_univ_two]; ring
-      exact hsum_hd.log (by linarith only [hS_ge1 u'])
-    have hg_bound : ∀ u' ∈ I_u3, |g_log' u'| ≤ 10 * C_H := by
-      intro u' hu'
-      have hu'4 : u' ∈ Set.Icc (u_0 - 4 * δ_u) (u_0 + 4 * δ_u) :=
-        ⟨by linarith only [hu'.1, hδ_u_pos], by linarith only [hu'.2, hδ_u_pos]⟩
-      let z := mkNullVec4 u' v y
-      obtain ⟨m0, m1, m2, m3⟩ := mkNullVec4_apply u' v y
-      let F_u : ℝ := ∑ E : Fin 2, ∑ F : Fin 2, |χ_chart H i z E F|
-      have hdu_bd : ∀ A D : Fin 2,
-          |pderiv4 0 (fun r => χ_chart H i r A D) z| ≤ C_H * (1 + F_u) := fun A D =>
-        (hχ_strip z (by dsimp [z]; rwa [m0]) (by dsimp [z]; rwa [m1])
-          (by dsimp [z]; rw [m2, m3, Prod.mk.eta]; exact hy4) A D).2.2
-      have hcs5 : (1 + F_u) ^ 2 ≤ 5 * S_sq u' := by
-        dsimp [F_u, S_sq, z]
-        simp only [Fin.sum_univ_two]
-        exact sq_one_add_four_abs_le_five _ _ _ _
-      have hS'_le : |S_sq' u'| ≤ 10 * C_H * S_sq u' := by
-        have h1 : |S_sq' u'| ≤
-            ∑ A : Fin 2, ∑ D : Fin 2, 2 * |χ_chart H i z A D| * (C_H * (1 + F_u)) := by
-          dsimp [S_sq', z]
-          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun A _ => ?_)
-          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun D _ => ?_)
-          rw [abs_mul, abs_mul, abs_of_pos zero_lt_two]
-          exact mul_le_mul_of_nonneg_left (hdu_bd A D) (mul_nonneg zero_le_two (abs_nonneg _))
-        have h2 : (∑ A : Fin 2, ∑ D : Fin 2, 2 * |χ_chart H i z A D| * (C_H * (1 + F_u))) =
-            2 * C_H * F_u * (1 + F_u) := by
-          dsimp [F_u]; simp only [Fin.sum_univ_two]; ring
-        have hFu_nn : 0 ≤ F_u :=
-          Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
-        have h3 : 2 * C_H * F_u * (1 + F_u) ≤ 2 * C_H * (1 + F_u) ^ 2 := by
-          nlinarith only [hCH_pos, hFu_nn]
-        nlinarith only [h1, h2, h3, hcs5, hCH_pos]
-      dsimp [g_log']
-      rw [abs_div, abs_of_pos (lt_of_lt_of_le zero_lt_one (hS_ge1 u')),
-        div_le_iff₀ (lt_of_lt_of_le zero_lt_one (hS_ge1 u'))]
-      exact hS'_le
-    have hmvt := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-      (fun u' hu' => (hg_hd u' hu').hasDerivWithinAt)
-      (fun u' hu' => by rw [Real.norm_eq_abs]; exact hg_bound u' hu')
-      (convex_Icc _ _) hu hu0_3
-    rw [Real.norm_eq_abs, Real.norm_eq_abs] at hmvt
     have hdu_abs : |u_0 - u| ≤ 3 * δ_u :=
       abs_le.mpr ⟨by linarith only [hu.2], by linarith only [hu.1]⟩
-    have hlog_diff : Real.log (S_sq u_0) ≤ Real.log (S_sq u) + 30 * C_H * δ_u := by
-      have h1 : g_log u_0 - g_log u ≤ |g_log u_0 - g_log u| := le_abs_self _
-      have h2 : 10 * C_H * |u_0 - u| ≤ 30 * C_H * δ_u := by nlinarith only [hCH_pos, hdu_abs]
-      dsimp [g_log] at h1 hmvt
-      linarith only [h1, hmvt, h2]
-    have hS_exp : S_sq u_0 ≤ Real.exp (30 * C_H * δ_u) * S_sq u := by
-      have hexp := Real.exp_le_exp.mpr hlog_diff
-      rw [Real.exp_log (lt_of_lt_of_le zero_lt_one (hS_ge1 u_0)),
-        Real.exp_add, Real.exp_log (lt_of_lt_of_le zero_lt_one (hS_ge1 u)), mul_comm] at hexp
-      exact hexp
-    have hF0_eq_u0 : F₀ v y = ∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u_0 v y) A D| := by
-      dsimp [F₀]; rw [hcl2_id y hy3]
-    have hF0_sq : (F₀ v y) ^ 2 ≤ 5 * S_sq u_0 := by
-      rw [hF0_eq_u0]
-      dsimp [S_sq]; simp only [Fin.sum_univ_two]
-      exact sq_four_abs_le_five_one_add_sq _ _ _ _
-    let R_u : ℝ := 1 + ∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u v y) A D|
-    have hRu_pos : 0 < R_u := by
-      dsimp [R_u]
-      linarith [Finset.sum_nonneg fun A (_ : A ∈ Finset.univ) =>
-        Finset.sum_nonneg fun D (_ : D ∈ Finset.univ) =>
-          abs_nonneg (χ_chart H i (mkNullVec4 u v y) A D)]
-    have hSu_le_Ru : S_sq u ≤ R_u ^ 2 := by
-      dsimp [S_sq, R_u]; simp only [Fin.sum_univ_two]
-      exact one_add_four_sq_le_sq_abs _ _ _ _
-    have hK_sq : K_exp ^ 2 = 9 * Real.exp (30 * C_H * δ_u) := by
-      dsimp [K_exp]
-      have hexp2 : Real.exp (15 * C_H * δ_u) * Real.exp (15 * C_H * δ_u) =
-          Real.exp (30 * C_H * δ_u) := by
-        rw [← Real.exp_add]; congr 1; ring
-      nlinarith only [hexp2]
-    have hsq_all : (F₀ v y) ^ 2 ≤ (K_exp * R_u) ^ 2 := by
-      have hexp_pos : 0 < Real.exp (30 * C_H * δ_u) := Real.exp_pos _
-      calc (F₀ v y) ^ 2 ≤ 5 * S_sq u_0 := hF0_sq
-        _ ≤ 5 * (Real.exp (30 * C_H * δ_u) * S_sq u) :=
-            mul_le_mul_of_nonneg_left hS_exp (by norm_num)
-        _ ≤ 9 * (Real.exp (30 * C_H * δ_u) * R_u ^ 2) := by
-            nlinarith only [hexp_pos, hSu_le_Ru, hS_ge1 u]
-        _ = (K_exp * R_u) ^ 2 := by nlinarith only [hK_sq]
-    have hF0_nn_pt : 0 ≤ F₀ v y := hF_nn v hv y
-    have hKR_pos : 0 < K_exp * R_u := mul_pos (by dsimp [K_exp]; positivity) hRu_pos
-    nlinarith only [hsq_all, hF0_nn_pt, hKR_pos]
+    dsimp [F₀]
+    rw [hcl2_id y hy3]
+    refine longitudinal_comparison H i hCH_pos hu0_3 hu hdu_abs ?_ ?_
+    · intro t ht
+      exact hmk_targ t ⟨by linarith [ht.1], by linarith [ht.2]⟩ v hv y hy4
+    · intro t ht A D
+      obtain ⟨m0, m1, m2, m3⟩ := mkNullVec4_apply t v y
+      exact (hχ_strip (mkNullVec4 t v y)
+        (by rw [m0]; exact ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+        (by rwa [m1]) (by rw [m2, m3, Prod.mk.eta]; exact hy4) A D).2.2
   exact ⟨F₀, by positivity, by dsimp [K_exp]; positivity, hF_cont, hF_meas, hF_nn, hF_bdd, hF_lip,
     fun v _ y hy => by dsimp [F₀]; rw [hcl2_id y hy], hu_gron⟩
 
@@ -933,7 +959,7 @@ lemma integrable_sph_collar_error_Lp4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {U_i_conn : Set Vec4} (hUi_open : IsOpen U_i_conn)
     (hUi_sub : U_i_conn ⊆ collarUnderGraphOpen4 B H i)
     (hint_pd0 : IntegrableOn (fun w => pderiv4 0 (fun r => collarTransitionPhi4 B H i r 0) w)
@@ -1119,7 +1145,7 @@ def sphCoercZ4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (Wb : Vec4 → ℝ) (p : ℝ) (φ : ℝ → (ℝ × ℝ) → ℝ) (z : Vec4) : ℝ :=
   (Wb z *
     (Real.sqrt (1 + max (mat2NormSq (γ_mat2 H i z) (sphShearC4 H i z)) 0) - 1) /
@@ -1137,7 +1163,7 @@ lemma sphCoercZ4_nonneg
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {Wb : Vec4 → ℝ} (p : ℝ) (φ : ℝ → (ℝ × ℝ) → ℝ) {z : Vec4} (hW : 0 ≤ Wb z) :
     0 ≤ sphCoercZ4 B H i Wb p φ z := by
   unfold sphCoercZ4
@@ -1160,7 +1186,7 @@ lemma sphCoercZ4_eq_raw
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (Wb : Vec4 → ℝ) (p : ℝ) (φ : ℝ → (ℝ × ℝ) → ℝ) {z : Vec4}
     (h : Wb z = 0 ∨
       (0 ≤ sphBoostQ4 B H i z ∧ 0 ≤ mat2NormSq (γ_mat2 H i z) (sphShearC4 H i z))) :
@@ -1186,7 +1212,7 @@ lemma continuousOn_sphCoercZ4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {χ_ug : Vec4 → ℝ} (hχ_cd : ContDiff ℝ (⊤ : ℕ∞) χ_ug)
     {u_0 : ℝ} {θ_0 : ℝ × ℝ} {δ_u δ_y bT_lo bT_hi p : ℝ}
     (hδ_u : 0 < δ_u) (hδ_y : 0 < δ_y) (hp1 : 1 < p) (hp2 : p ≤ 2)
@@ -1283,7 +1309,7 @@ lemma sph_slab_ibp_young_upper_bound4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {U_i_conn : Set Vec4} (hUi_open : IsOpen U_i_conn)
     (hUi_sub : U_i_conn ⊆ collarUnderGraphOpen4 B H i)
     (hΦUi_open : IsOpen (collarTransitionPhi4 B H i '' U_i_conn))
@@ -2065,7 +2091,7 @@ lemma sph_ray_tube_vitali_lower_bound4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {U_i_conn : Set Vec4} (hUi_open : IsOpen U_i_conn)
     (hUi_sub : U_i_conn ⊆ collarUnderGraphOpen4 B H i)
     (hΦUi_open : IsOpen (collarTransitionPhi4 B H i '' U_i_conn))
@@ -3025,12 +3051,8 @@ lemma sph_ray_tube_vitali_lower_bound4
 
 set_option maxHeartbeats 800000 in
 open scoped Classical in
-/-- **Part 2A — Null Horizon Exit Set for All `1 < s ≤ ∞`**:
-For every `s : ℝ≥0∞` with `1 < s`, every proper `C⁰ ∩ W^{1,s}_loc` Lorentzian extension
-`(M_ext, g_ext, ι)` of `(M, g)`, every adapted Lipschitz under-graph future boundary chart
-`B : UnderGraphBoundaryChart4 g T g_ext ι`, and every spherical spin-`2` Cauchy-horizon collar
-`H : SphericalSpin2CauchyHorizon4 g T h_S2`, `volume (sphericalHorizonExitSet4 B H) = 0`. -/
-public theorem volume_sphericalHorizonExitSet4_eq_zero
+/-- Optical transfer for the exponent tested by the extension. -/
+public theorem volume_opticalHorizonExitSet4_eq_zero_of_divergence
     {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
     {s : ℝ≥0∞} (hs : (1 : ℝ≥0∞) < s)
@@ -3043,8 +3065,14 @@ public theorem volume_sphericalHorizonExitSet4_eq_zero
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) :
-    volume (sphericalHorizonExitSet4 B H) = 0 := by
+    (H : SphericalOpticalCollar4 g T h_S2)
+    (hdiv : ∀ i : Fin H.k_charts, ∀ u ∈ Set.Ioo H.u_min H.u_f,
+      ∀ᵐ y ∂(volume : Measure (ℝ × ℝ)), prodToVec2 y ∈ (H.e_chart i).target →
+        ∀ a ∈ Set.Ioo (-H.δ₀) 0,
+          ∫⁻ v in Set.Ico a 0, ENNReal.ofReal
+            ((∑ A : Fin 2, ∑ D : Fin 2, |χ_chart H i (mkNullVec4 u v y) A D|) ^
+              (min s 2).toReal) = ⊤) :
+    volume (opticalHorizonExitSet4 B H) = 0 := by
   by_contra hpos_exit
   have hc0 : IsProperC0Extension4 g g_ext ι := h_ext.toProperC0
   let p : ℝ := (min s 2).toReal
@@ -3724,7 +3752,7 @@ public theorem volume_sphericalHorizonExitSet4_eq_zero
   have hae_fin : ∀ᵐ y ∂(volume.restrict J),
       (∫⁻ v in Set.Ioo (-V_late) 0, ENNReal.ofReal ((F₀ v y) ^ p)) < ⊤ :=
     ae_lt_top hF0_y_m hF0_J_fin.ne
-  have hae_blow_vol := ae_plane_chi_chart_Lp_blowup H i hu0_ioo hp1
+  have hae_blow_vol := hdiv i u_0 hu0_ioo
   have hae_blow_J : ∀ᵐ y ∂(volume.restrict J),
       prodToVec2 y ∈ (H.e_chart i).target →
         ∀ v_late ∈ Set.Ioo (-H.δ₀) 0,
@@ -3763,6 +3791,34 @@ public theorem volume_sphericalHorizonExitSet4_eq_zero
     exact hy_blow hy_tgt (-V_late) hV_in_δ
   exact hy_fin.ne htop_eq
 
+/-- **Part 2A — Null Horizon Exit Set for All `1 < s ≤ ∞`**:
+For every `s : ℝ≥0∞` with `1 < s`, every proper `C⁰ ∩ W^{1,s}_loc` Lorentzian extension
+`(M_ext, g_ext, ι)` of `(M, g)`, every adapted Lipschitz under-graph future boundary chart
+`B : UnderGraphBoundaryChart4 g T g_ext ι`, and every spherical spin-`2` Cauchy-horizon collar
+`H : SphericalSpin2CauchyHorizon4 g T h_S2`, `volume (sphericalHorizonExitSet4 B H) = 0`. -/
+public theorem volume_sphericalHorizonExitSet4_eq_zero
+    {M : Type*} [TopologicalSpace M] [T2Space M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
+    {s : ℝ≥0∞} (hs : (1 : ℝ≥0∞) < s)
+    {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    (h_ext : IsProperC0W1pLocExtension4 s g g_ext ι)
+    (B : UnderGraphBoundaryChart4 g T g_ext ι)
+    {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
+    [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
+    [MeasurableSpace S2] [BorelSpace S2]
+    {h_S2 : PseudoRiemannianMetric I₂ S2}
+    (H : SphericalSpin2CauchyHorizon4 g T h_S2) :
+    volume (sphericalHorizonExitSet4 B H) = 0 := by
+  apply volume_sphericalHorizonExitSet4_eq_zero_of_divergence hs h_ext B H.toSphericalOpticalCollar4
+  obtain ⟨_, _, hae⟩ := ae_pointwise_weyl_and_chi_Lp_blowup H
+  obtain ⟨hp, _, _, _⟩ := integrableOn_extMetricDerivSum_rpow hs h_ext B
+  intro i u hu
+  apply ae_plane_chi_chart_Lp_blowup H.toSphericalOpticalCollar4 i hu hp
+  filter_upwards [hae u hu] with ϑ hϑ
+  exact hϑ.2 _ hp
+
 /-- **Part 2B — Component-Confined Spherical Cauchy-Horizon Future Boundary Emptiness (`1 < s ≤ ∞`)**:
 When `(M, g, T)` is globally hyperbolic, every proper `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) Lorentzian
 extension `(M_ext, g_ext, ι)` has `sphericalComponentFutureBoundary4 g T H g_ext ι = ∅`. -/
@@ -3781,7 +3837,7 @@ public theorem sphericalComponentFutureBoundary4_eq_empty
     {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
     (h_ext : IsProperC0W1pLocExtension4 s g g_ext ι) :
     sphericalComponentFutureBoundary4 g T H g_ext ι = ∅ :=
-  sphericalComponentFutureBoundary4_eq_empty_of_exitSet_zero h_gh H h_ext.toProperC0
+  opticalComponentFutureBoundary4_eq_empty_of_exitSet_zero h_gh H.toSphericalOpticalCollar4 h_ext.toProperC0
     fun B => volume_sphericalHorizonExitSet4_eq_zero hs h_ext B H
 
 end TruthMines.Results.BlackHoleCauchyHorizonInextendibility

@@ -12,7 +12,7 @@ public import TruthMines.StrongCosmicCensorship.CauchyHorizonScreenCurrentFlux
 
 Establishes the coordinate-transition diffeomorphism, Koszul log-lapse inequalities (avoiding
 `∂_v Ω_sq` and `∂_v b_v`), `b_v dv` screen-current divergence coercivity, and zero-shift slice
-Rademacher integration by parts on `SphericalSpin2CauchyHorizon4`.
+Rademacher integration by parts on `SphericalOpticalCollar4`.
 -/
 
 @[expose] public noncomputable section
@@ -41,7 +41,7 @@ def γ_mat2
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of (γ_chart H i z)
 
@@ -71,7 +71,7 @@ def χ_chart
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A B : Fin 2) : ℝ :=
   (2 * Ω_chart H i z)⁻¹ *
     (pderiv4 1 (fun w => γ_chart H i w A B) z +
@@ -89,7 +89,7 @@ lemma χ_chart_symm
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A B : Fin 2) :
     χ_chart H i z A B = χ_chart H i z B A := by
   have hsym : ∀ w : Vec4, γ_chart H i w A B = γ_chart H i w B A :=
@@ -114,7 +114,7 @@ lemma contDiffAt_χ_chart
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) (A B : Fin 2) :
     ContDiffAt ℝ (⊤ : ℕ∞) (fun w => χ_chart H i w A B) z := by
   have hΩ_ne : 2 * Ω_chart H i z ≠ 0 := by linarith [Ω_chart_pos H i hz]
@@ -142,7 +142,7 @@ lemma χ_chart_eq_χ_incoming
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) (A B : Fin 2) :
     let y := angProj4 z
     let ϑ := (H.e_chart i).symm y
@@ -182,7 +182,7 @@ def collarUnderGraphOpen4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) : Set Vec4 :=
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) : Set Vec4 :=
   {w ∈ underGraphOpen4 B | B.c.symm w ∈ ι '' (collarChart4 H i).source}
 
 /-- Explicit inverse transition map `Φ_inv(z) = B.c (ι ((collarChart4 H i).symm z))`. -/
@@ -196,7 +196,7 @@ def collarTransitionPhiInv4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : Vec4 :=
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : Vec4 :=
   B.c (ι ((collarChart4 H i).symm z))
 
 open scoped Classical in
@@ -212,7 +212,7 @@ def collarTransitionPhi4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (w : Vec4) : Vec4 :=
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (w : Vec4) : Vec4 :=
   if hw : w ∈ collarUnderGraphOpen4 B H i then
     collarChart4 H i (Classical.choose hw.2)
   else 0
@@ -232,7 +232,7 @@ lemma collarTransitionPhi4_properties
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     let U_i := collarUnderGraphOpen4 B H i
     let Φ := collarTransitionPhi4 B H i
     let Φ_inv := collarTransitionPhiInv4 B H i
@@ -625,7 +625,7 @@ lemma collar_strip_pderiv_bounds4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {v₁ u₁' u₂' : ℝ} {K_ang : Set Vec2}
     (hv₁_lo : -H.δ₀ < v₁) (hv₁_hi : v₁ < 0)
     (hu₁_lo : H.u_min < u₁') (hu_le : u₁' ≤ u₂') (hu₂_hi : u₂' < H.u_f)
@@ -880,7 +880,7 @@ def sphVel4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (α : Fin 4) : ℝ :=
   pderiv4 0 (fun r => collarTransitionPhi4 B H i r α) (collarTransitionPhiInv4 B H i z)
 
@@ -895,7 +895,7 @@ def sphLapseBT4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
   2 * Ω_chart H i z * sphVel4 B H i z 1
 
 /-- Shift-compensated angular velocity `tilde_v^A(z) = v_vel^{2+A}(z) - b_v^A(z) v_vel^1(z)`. -/
@@ -909,7 +909,7 @@ def sphTildeVel4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A : Fin 2) : ℝ :=
   sphVel4 B H i z (angIdx4 A) - bv_chart H i z A * sphVel4 B H i z 1
 
@@ -924,7 +924,7 @@ def sphCovW4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A : Fin 2) : ℝ :=
   ∑ D : Fin 2, γ_chart H i z A D * sphTildeVel4 B H i z D
 
@@ -939,7 +939,7 @@ def sphBoostZ4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A : Fin 2) : ℝ :=
   sphCovW4 B H i z A / sphLapseBT4 B H i z
 
@@ -954,7 +954,7 @@ def sphBoostQ4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
   ∑ C : Fin 2, ∑ D : Fin 2,
     TruthMines.StrongCosmicCensorship.mat2Inv (γ_mat2 H i z) C D *
       sphBoostZ4 B H i z C * sphBoostZ4 B H i z D
@@ -970,7 +970,7 @@ def sphScreenLift4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A : Fin 2) : Fin 4 → ℝ :=
   ![sphBoostZ4 B H i z A, 0, if A = 0 then 1 else 0, if A = 1 then 1 else 0]
 
@@ -982,7 +982,7 @@ def sphShearC4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of (fun A B => (1 / 2 : ℝ) * χ_chart H i z A B)
 
@@ -994,7 +994,7 @@ def sphEndoQ04
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A C : Fin 2) : ℝ :=
   -(∑ B : Fin 2,
       TruthMines.StrongCosmicCensorship.mat2Inv (γ_mat2 H i z) A B *
@@ -1012,7 +1012,7 @@ def sphBoostR4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (C : Fin 2) : ℝ :=
   (∑ D : Fin 2,
       TruthMines.StrongCosmicCensorship.mat2Inv (γ_mat2 H i z) C D *
@@ -1030,7 +1030,7 @@ def sphCoeffXi4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A : Fin 2) : ℝ :=
   ∑ C : Fin 2, sphEndoQ04 H i z A C * sphBoostR4 B H i z C
 
@@ -1045,7 +1045,7 @@ def sphCurrentU4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (α : Fin 4) : ℝ :=
   ∑ A : Fin 2, sphCoeffXi4 B H i z A * sphScreenLift4 B H i z A α
 
@@ -1059,7 +1059,7 @@ lemma sphCurrentU4_one_eq_zero
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) :
     sphCurrentU4 B H i z 1 = 0 := by
   simp [sphCurrentU4, sphScreenLift4]
 
@@ -1071,7 +1071,7 @@ def sphDensity4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
   2 * Ω_chart H i z * Real.sqrt (γ_mat2 H i z).det
 
 /-- Box-localized smooth screen-current weight
@@ -1086,7 +1086,7 @@ def sphBoxedWeightW4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (χ_ug : Vec4 → ℝ) (u_0 : ℝ) (θ_0 : ℝ × ℝ) (δ_u δ_y b_min b_max : ℝ) (z : Vec4) : ℝ :=
   TruthMines.StrongCosmicCensorship.dnBoxCutoffUTheta4 u_0 θ_0 δ_u δ_y z *
     χ_ug (collarTransitionPhiInv4 B H i z) *
@@ -1108,7 +1108,7 @@ lemma sph_observer_and_jacobian_bounds4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {c_0 c_γ C_H : ℝ}
     (hc0_pos : 0 < c_0) (hc0_le : c_0 ≤ C_H) (hcγ_pos : 0 < c_γ) (hcγ_le : c_γ ≤ C_H) :
     ∃ (c_g00 C_g00 c_jac C_jac C_obs : ℝ),
@@ -1606,7 +1606,7 @@ def sphDoubleNullDerivMat4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (σ : Fin 4) (z : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
   let du : Fin 4 → ℝ := ![1, 0, 0, 0]
   let dv : Fin 4 → ℝ := ![0, 1, 0, 0]
@@ -1629,7 +1629,7 @@ lemma pderiv4_sphericalDoubleNullMat4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) (σ α β : Fin 4) :
     pderiv4 σ (fun w =>
       sphericalDoubleNullMat4 (Ω_chart H i w) (γ_chart H i w) (bv_chart H i w) α β) z =
@@ -1727,7 +1727,7 @@ lemma pderiv4_one_γ_chart_eq_χ_chart
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) (A D : Fin 2) :
     pderiv4 1 (fun w => γ_chart H i w A D) z =
       2 * Ω_chart H i z * χ_chart H i z A D -
@@ -1765,7 +1765,7 @@ lemma koszul_master_dirDeriv4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {w : Vec4} (hw : w ∈ collarUnderGraphOpen4 B H i)
     (u : Fin 4 → ℝ) (W_field : Vec4 → Fin 4 → ℝ)
     (hW_diff : ∀ γ : Fin 4, DifferentiableAt ℝ (fun z' => W_field z' γ)
@@ -2118,7 +2118,7 @@ lemma sph_mat2Inv_pos_semidef
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz_t : z ∈ (collarChart4 H i).target) :
     0 < (γ_mat2 H i z).det ∧
     (∀ v : Fin 2 → ℝ,
@@ -2181,7 +2181,7 @@ lemma contDiffAt_sphCurrent_fields4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz_img : z ∈ collarTransitionPhi4 B H i '' collarUnderGraphOpen4 B H i) :
     (∀ α : Fin 4, ContDiffAt ℝ (⊤ : ℕ∞) (fun r => sphVel4 B H i r α) z) ∧
     ContDiffAt ℝ (⊤ : ℕ∞) (sphLapseBT4 B H i) z ∧
@@ -2323,7 +2323,7 @@ private lemma sph_koszul5_poly_id
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz_t : z ∈ (collarChart4 H i).target)
     (hv1_ne : sphVel4 B H i z 1 ≠ 0) (A D : Fin 2) :
     let G : Vec4 → Matrix (Fin 4) (Fin 4) ℝ := fun z' =>
@@ -2425,7 +2425,7 @@ lemma sph_four_koszul_bounds4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {c_0 c_γ C_H : ℝ}
     (hc0_pos : 0 < c_0) (hc0_le : c_0 ≤ C_H) (hcγ_pos : 0 < c_γ) (hcγ_le : c_γ ≤ C_H) :
     ∃ C_kosz : ℝ, 0 < C_kosz ∧

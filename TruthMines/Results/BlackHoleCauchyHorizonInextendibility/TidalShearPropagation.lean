@@ -526,7 +526,7 @@ variable {h_S2 : PseudoRiemannianMetric I₂ S2}
 
 /-- Smoothness of `s ↦ H.flow_bv u v_ref s ϑ` on `Set.Ioo (-H.δ₀) 0`. -/
 lemma contMDiffAt_flow_bv_time
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
+    (H : SphericalOpticalCollar4 g T h_S2)
     {u v_ref s : ℝ} (hu : u ∈ Set.Ioo H.u_min H.u_f)
     (hv_ref : v_ref ∈ Set.Ioo (-H.δ₀) 0) (hs : s ∈ Set.Ioo (-H.δ₀) 0) (ϑ : S2) :
     ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞ (fun τ => H.flow_bv u v_ref τ ϑ) s := by
@@ -550,7 +550,7 @@ lemma contMDiffAt_flow_bv_time
 
 /-- Smoothness of `z ↦ H.flow_bv u v_ref s z` on `S2`. -/
 lemma contMDiff_flow_bv_space
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
+    (H : SphericalOpticalCollar4 g T h_S2)
     {u v_ref s : ℝ} (hu : u ∈ Set.Ioo H.u_min H.u_f)
     (hv_ref : v_ref ∈ Set.Ioo (-H.δ₀) 0) (hs : s ∈ Set.Ioo (-H.δ₀) 0) :
     ContMDiff I₂ I₂ ∞ (fun z : S2 => H.flow_bv u v_ref s z) := by
@@ -574,7 +574,7 @@ lemma contMDiff_flow_bv_space
 /-- Chart-coordinate velocity of `τ ↦ H.e_chart i (H.flow_bv u v_ref τ ϑ)` whenever the trajectory
 passes through `(H.e_chart i).source`. -/
 lemma hasDerivAt_e_chart_flow_bv
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v_ref s : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f)
     (hv_ref : v_ref ∈ Set.Ioo (-H.δ₀) 0) (hs : s ∈ Set.Ioo (-H.δ₀) 0)
@@ -617,7 +617,7 @@ and uniform bounds `‖bv_c u s y‖ ≤ C_H` and `‖fderiv_y (bv_c u s) y‖ �
 `(H.e_chart i).source` for all `s ∈ Set.Ico v₁ 0`, `H.e_chart i (ϑ_gen s) ∈ closedBall y_lim (r₀ / 4)`,
 and `‖H.e_chart i (ϑ_gen s) - y_lim‖ ≤ C_H * |s|`. -/
 lemma exists_incoming_generator_to_horizon
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v₁ r₀ C_H : ℝ} {ϑ_lim : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f)
     (hv₁ : v₁ ∈ Set.Ioo (-H.δ₀) 0)
@@ -1082,54 +1082,44 @@ lemma exists_incoming_generator_to_horizon
   dsimp only
   exact ⟨hϑ_s_src, by rwa [he_ϑ_s], hbound_s⟩
 
-/-- Smoothness and curve velocity of the `u̲`-reparameterized incoming null generator
-`σ_u(s) = H.Φ u (vOfUBar H.κ_minus s) (H.flow_bv u v₁ (vOfUBar H.κ_minus s) ϑ_init)`:
-`curveVelocity σ_u s = (e^{-2 κ_- s} * H.Ω_sq u (v s) (ϑ_gen (v s))) • E₄_field H i (σ_u s)`. -/
-lemma contMDiffAt_and_velocity_incoming_generator_uBar
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
-    {u u₁ s : ℝ} {ϑ_init : S2}
+/-- Incoming generator velocity in any smooth parametrization. -/
+lemma incoming_generator_velocity
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
+    {u v₁ s speed : ℝ} {ϑ_init : S2} {V : ℝ → ℝ}
     (hu : u ∈ Set.Ioo H.u_min H.u_f)
-    (hu₁_ge : H.u_bar0 ≤ u₁) (hs_ge : u₁ ≤ s)
-    (hsrc : H.flow_bv u (vOfUBar H.κ_minus u₁) (vOfUBar H.κ_minus s) ϑ_init ∈ (H.e_chart i).source) :
-    let v₁ := vOfUBar H.κ_minus u₁
+    (hV : ContDiff ℝ (⊤ : ℕ∞) V) (hder : HasDerivAt V speed s)
+    (hv₁_col : v₁ ∈ Set.Ioo (-H.δ₀) 0) (hvs_col : V s ∈ Set.Ioo (-H.δ₀) 0)
+    (hsrc : H.flow_bv u v₁ (V s) ϑ_init ∈ (H.e_chart i).source) :
     let σ_u : ℝ → M := fun τ =>
-      H.Φ u (vOfUBar H.κ_minus τ) (H.flow_bv u v₁ (vOfUBar H.κ_minus τ) ϑ_init)
-    let v_s := vOfUBar H.κ_minus s
+      H.Φ u (V τ) (H.flow_bv u v₁ (V τ) ϑ_init)
+    let v_s := V s
     let ϑ_s := H.flow_bv u v₁ v_s ϑ_init
     ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ σ_u s ∧
     curveVelocity (I := I₄) σ_u s =
-      (Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s ϑ_s) • E₄_field H i (σ_u s) := by
-  intro v₁ σ_u v_s ϑ_s
-  have hv₀_gt : -H.δ₀ < vOfUBar H.κ_minus H.u_bar0 := by
-    unfold vOfUBar; linarith [H.hv_in_collar]
-  have hv₁_col : v₁ ∈ Set.Ioo (-H.δ₀) 0 :=
-    ⟨lt_of_lt_of_le hv₀_gt ((strictMono_vOfUBar H.hκ_pos).monotone hu₁_ge),
-     vOfUBar_neg H.hκ_pos u₁⟩
-  have hvs_col : v_s ∈ Set.Ioo (-H.δ₀) 0 :=
-    ⟨lt_of_lt_of_le hv₁_col.1 ((strictMono_vOfUBar H.hκ_pos).monotone hs_ge),
-     vOfUBar_neg H.hκ_pos s⟩
+      (speed * H.Ω_sq u v_s ϑ_s) • E₄_field H i (σ_u s) := by
+  intro σ_u v_s ϑ_s
   let U_uv : Set Vec2 := {uv : Vec2 | uv 0 ∈ Set.Ioo H.u_min H.u_f ∧ uv 1 ∈ Set.Ioo (-H.δ₀) 0}
   have hU_open : IsOpen U_uv :=
     (isOpen_Ioo.preimage (EuclideanSpace.proj (0 : Fin 2) : _ →L[ℝ] ℝ).continuous).inter
       (isOpen_Ioo.preimage (EuclideanSpace.proj (1 : Fin 2) : _ →L[ℝ] ℝ).continuous)
   -- Smoothness of `σ_u` at `s`
   have hfl_cm : ContMDiffAt 𝓘(ℝ, ℝ) I₂ ∞
-      (fun τ => H.flow_bv u v₁ (vOfUBar H.κ_minus τ) ϑ_init) s :=
+      (fun τ => H.flow_bv u v₁ (V τ) ϑ_init) s :=
     (contMDiffAt_flow_bv_time H hu hv₁_col hvs_col ϑ_init).comp s
-      (contDiff_vOfUBar H.κ_minus).contMDiff.contMDiffAt
+      hV.contMDiff.contMDiffAt
   let p_Φ : ℝ → Vec2 × S2 := fun τ =>
     (u • EuclideanSpace.single (0 : Fin 2) (1 : ℝ) +
-     (vOfUBar H.κ_minus τ) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ),
-     H.flow_bv u v₁ (vOfUBar H.κ_minus τ) ϑ_init)
+     (V τ) • EuclideanSpace.single (1 : Fin 2) (1 : ℝ),
+     H.flow_bv u v₁ (V τ) ϑ_init)
   have hp_Φ_cm : ContMDiffAt 𝓘(ℝ, ℝ) (ModelWithCorners.prod I₂ I₂) ∞ p_Φ s :=
-    ((contDiff_const.add (((contDiff_vOfUBar H.κ_minus).smul contDiff_const))).contMDiff.contMDiffAt).prodMk
+    ((contDiff_const.add ((hV.smul contDiff_const))).contMDiff.contMDiffAt).prodMk
       hfl_cm
   have hp_Φ_mem : p_Φ s ∈ U_uv ×ˢ Set.univ :=
     ⟨⟨by simp [p_Φ, hu], by simp [p_Φ]; exact hvs_col⟩, trivial⟩
   have hΦ_at := H.hΦ_smooth.contMDiffAt ((hU_open.prod isOpen_univ).mem_nhds hp_Φ_mem)
   have hσ_cm : ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ σ_u s :=
     (hΦ_at.comp s hp_Φ_cm).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun τ => by simp [σ_u, p_Φ, v₁])
+      (Filter.Eventually.of_forall fun τ => by simp [σ_u, p_Φ])
   refine ⟨hσ_cm, ?_⟩
   -- Velocity via `collarChart4 H i` pushforward
   let c := collarChart4 H i
@@ -1143,18 +1133,18 @@ lemma contMDiffAt_and_velocity_incoming_generator_uBar
     collarChart4_apply_Φ H i hu hvs_col
   -- Chart curve `c ∘ σ_u` agrees eventually near `s` with `τ ↦ mkCollarVec4 u (vOfUBar τ) (e_chart i (flow_bv ...))`
   have hev_chart : (c ∘ σ_u) =ᶠ[𝓝 s] fun τ =>
-      mkCollarVec4 u (vOfUBar H.κ_minus τ)
-        (H.e_chart i (H.flow_bv u v₁ (vOfUBar H.κ_minus τ) ϑ_init)) := by
-    have hv_nhds : ∀ᶠ τ in 𝓝 s, vOfUBar H.κ_minus τ ∈ Set.Ioo (-H.δ₀) 0 :=
-      (contDiff_vOfUBar H.κ_minus).continuous.continuousAt.eventually (isOpen_Ioo.mem_nhds hvs_col)
+      mkCollarVec4 u (V τ)
+        (H.e_chart i (H.flow_bv u v₁ (V τ) ϑ_init)) := by
+    have hv_nhds : ∀ᶠ τ in 𝓝 s, V τ ∈ Set.Ioo (-H.δ₀) 0 :=
+      hV.continuous.continuousAt.eventually (isOpen_Ioo.mem_nhds hvs_col)
     filter_upwards [hv_nhds] with τ hτ
     exact collarChart4_apply_Φ H i hu hτ
-  let y_u : ℝ → Vec2 := fun τ => H.e_chart i (H.flow_bv u v₁ (vOfUBar H.κ_minus τ) ϑ_init)
+  let y_u : ℝ → Vec2 := fun τ => H.e_chart i (H.flow_bv u v₁ (V τ) ϑ_init)
   have hy_u_hd : HasDerivAt y_u
-      (Real.exp (-2 * H.κ_minus * s) • bv_chart H i z_s) s := by
+      (speed • bv_chart H i z_s) s := by
     have h1 := hasDerivAt_e_chart_flow_bv H i hu hv₁_col hvs_col hsrc
     dsimp only at h1
-    have h2 := hasDerivAt_vOfUBar H.κ_minus H.hκ_pos s
+    have h2 := hder
     have hcomp := HasDerivAt.scomp (𝕜 := ℝ) s h1 h2
     refine hcomp.congr_deriv ?_
     congr 1
@@ -1172,21 +1162,21 @@ lemma contMDiffAt_and_velocity_incoming_generator_uBar
     ((EuclideanSpace.proj (1 : Fin 2) : Vec2 →L[ℝ] ℝ).comp
       (ContinuousLinearMap.snd ℝ ℝ Vec2)).smulRight (basisVec4 3)
   let L_pair : ℝ →L[ℝ] ℝ × Vec2 :=
-    (ContinuousLinearMap.toSpanSingleton ℝ (Real.exp (-2 * H.κ_minus * s))).prod
+    (ContinuousLinearMap.toSpanSingleton ℝ (speed)).prod
       (ContinuousLinearMap.toSpanSingleton ℝ
-        (Real.exp (-2 * H.κ_minus * s) • bv_chart H i z_s))
-  have hpair_fd : HasFDerivAt (fun τ : ℝ => (vOfUBar H.κ_minus τ, y_u τ)) L_pair s :=
-    (hasDerivAt_vOfUBar H.κ_minus H.hκ_pos s).hasFDerivAt.prodMk hy_u_hd.hasFDerivAt
+        (speed • bv_chart H i z_s))
+  have hpair_fd : HasFDerivAt (fun τ : ℝ => (V τ, y_u τ)) L_pair s :=
+    (hder).hasFDerivAt.prodMk hy_u_hd.hasFDerivAt
   have hlin_fd : HasFDerivAt (fun p : ℝ × Vec2 => mkCollarVec4 u 0 0 + L_σ p)
-      L_σ (vOfUBar H.κ_minus s, y_u s) :=
-    (L_σ.hasFDerivAt (x := (vOfUBar H.κ_minus s, y_u s))).const_add (mkCollarVec4 u 0 0)
+      L_σ (V s, y_u s) :=
+    (L_σ.hasFDerivAt (x := (V s, y_u s))).const_add (mkCollarVec4 u 0 0)
   have hchart_fd : HasFDerivAt (c ∘ σ_u) (L_σ.comp L_pair) s := by
     refine (hlin_fd.comp s hpair_fd).congr_of_eventuallyEq ?_
     filter_upwards [hev_chart] with τ hτ
     rw [hτ]
     ext μ; fin_cases μ <;> simp [L_σ, y_u, mkCollarVec4, mkVec4, basisVec4_apply]
   have hpush_vel : mfderiv I₄ I₄ c (σ_u s) (curveVelocity (I := I₄) σ_u s) =
-      Real.exp (-2 * H.κ_minus * s) •
+      speed •
         (basisVec4 1 + bv_chart H i z_s 0 • basisVec4 2 + bv_chart H i z_s 1 • basisVec4 3) := by
     unfold curveVelocity
     let one_s : TangentSpace 𝓘(ℝ, ℝ) s := (1 : ℝ)
@@ -1198,8 +1188,8 @@ lemma contMDiffAt_and_velocity_incoming_generator_uBar
     rw [hchart_fd.fderiv]
     ext μ; fin_cases μ <;> simp [L_σ, L_pair, basisVec4_apply, mul_comm]
   have hpush_E4 : mfderiv I₄ I₄ c (σ_u s)
-      ((Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s ϑ_s) • E₄_field H i (σ_u s)) =
-      Real.exp (-2 * H.κ_minus * s) •
+      ((speed * H.Ω_sq u v_s ϑ_s) • E₄_field H i (σ_u s)) =
+      speed •
         (basisVec4 1 + bv_chart H i z_s 0 • basisVec4 2 + bv_chart H i z_s 1 • basisVec4 3) := by
     have hΩ_eq : Ω_chart H i z_s = H.Ω_sq u v_s ϑ_s := by
       unfold Ω_chart
@@ -1208,10 +1198,10 @@ lemma contMDiffAt_and_velocity_incoming_generator_uBar
       rw [angProj4_mkCollarVec4]
       exact (H.e_chart i).left_inv hsrc
     have hΩ_ne : H.Ω_sq u v_s ϑ_s ≠ 0 := (H.hΩ_pos u hu v_s hvs_col ϑ_s).ne'
-    have hE4_L : (Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s ϑ_s) • E₄_field H i (σ_u s) =
-        Real.exp (-2 * H.κ_minus * s) • L_field H i (σ_u s) := by
+    have hE4_L : (speed * H.Ω_sq u v_s ϑ_s) • E₄_field H i (σ_u s) =
+        speed • L_field H i (σ_u s) := by
       unfold E₄_field
-      change (Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s ϑ_s) •
+      change (speed * H.Ω_sq u v_s ϑ_s) •
           ((Ω_chart H i z_s)⁻¹ • L_field H i (σ_u s)) = _
       rw [hΩ_eq, smul_smul, mul_assoc, mul_inv_cancel₀ hΩ_ne, mul_one]
     rw [hE4_L, map_smul]
@@ -1227,6 +1217,35 @@ lemma contMDiffAt_and_velocity_incoming_generator_uBar
         AtlasChart.push_field c hc (basisVec4 3) hq]
   exact (AtlasChart.deriv_invertible c hc hq).injective (hpush_vel.trans hpush_E4.symm)
 
+
+/-- Smoothness and curve velocity of the `u̲`-reparameterized incoming null generator
+`σ_u(s) = H.Φ u (vOfUBar H.κ_minus s) (H.flow_bv u v₁ (vOfUBar H.κ_minus s) ϑ_init)`:
+`curveVelocity σ_u s = (e^{-2 κ_- s} * H.Ω_sq u (v s) (ϑ_gen (v s))) • E₄_field H i (σ_u s)`. -/
+lemma contMDiffAt_and_velocity_incoming_generator_uBar
+    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    {u u₁ s : ℝ} {ϑ_init : S2}
+    (hu : u ∈ Set.Ioo H.u_min H.u_f)
+    (hu₁_ge : H.u_bar0 ≤ u₁) (hs_ge : u₁ ≤ s)
+    (hsrc : H.flow_bv u (vOfUBar H.κ_minus u₁) (vOfUBar H.κ_minus s) ϑ_init ∈ (H.e_chart i).source) :
+    let v₁ := vOfUBar H.κ_minus u₁
+    let σ_u : ℝ → M := fun τ =>
+      H.Φ u (vOfUBar H.κ_minus τ) (H.flow_bv u v₁ (vOfUBar H.κ_minus τ) ϑ_init)
+    let v_s := vOfUBar H.κ_minus s
+    let ϑ_s := H.flow_bv u v₁ v_s ϑ_init
+    ContMDiffAt 𝓘(ℝ, ℝ) I₄ ∞ σ_u s ∧
+    curveVelocity (I := I₄) σ_u s =
+      (Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s ϑ_s) • E₄_field H.toSphericalOpticalCollar4 i (σ_u s) := by
+  intro v₁ σ_u v_s ϑ_s
+  have hv₀_gt : -H.δ₀ < vOfUBar H.κ_minus H.u_bar0 := by
+    unfold vOfUBar; linarith [H.hv_in_collar]
+  have hv₁_col : v₁ ∈ Set.Ioo (-H.δ₀) 0 :=
+    ⟨lt_of_lt_of_le hv₀_gt ((strictMono_vOfUBar H.hκ_pos).monotone hu₁_ge),
+     vOfUBar_neg H.hκ_pos u₁⟩
+  have hvs_col : v_s ∈ Set.Ioo (-H.δ₀) 0 :=
+    ⟨lt_of_lt_of_le hv₁_col.1 ((strictMono_vOfUBar H.hκ_pos).monotone hs_ge),
+     vOfUBar_neg H.hκ_pos s⟩
+  exact incoming_generator_velocity H.toSphericalOpticalCollar4 i hu
+    (contDiff_vOfUBar H.κ_minus) (hasDerivAt_vOfUBar H.κ_minus H.hκ_pos s) hv₁_col hvs_col hsrc
 end BackwardHorizonShooting
 
 /-! ## Section 3: Integrating-Factor & Weighted Young-Inequality 1D ODE Blow-Up Lemma -/
@@ -1862,7 +1881,7 @@ variable {h_S2 : PseudoRiemannianMetric I₂ S2}
 
 /-- Pure chart-coordinate Koszul expression for `g(∇_{∂_A} E₄_field, ∂_B)` on `(collarChart4 H i).target`. -/
 private def coord_chi_chart
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (A B : Fin 2) (z : Vec4) : ℝ :=
   (2 * Ω_chart H i z)⁻¹ *
     (pderiv4 1 (fun w => γ_chart H i w A B) z +
@@ -1874,7 +1893,7 @@ private def coord_chi_chart
       pderiv4 (angIdx4 B) (fun w => bv_chart H i w 1) z * γ_chart H i z A 1))
 
 private lemma coord_chi_eq_coord_chi_chart
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) (A B : Fin 2) :
     let c := collarChart4 H i
     g.form q (along H.C_LC (AtlasChart.field c (basisVec4 (angIdx4 A))) (E₄_field H i) q)
@@ -1899,7 +1918,7 @@ private lemma contDiffAt_pderiv4_of_target
   exact hfd.clm_apply contDiffAt_const
 
 private lemma contDiffAt_coord_chi_chart
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (A B : Fin 2) {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     ContDiffAt ℝ (⊤ : ℕ∞) (coord_chi_chart H i A B) z := by
   have hU : IsOpen (collarChart4 H i).target := (collarChart4 H i).open_target
@@ -1922,7 +1941,7 @@ private lemma contDiffAt_coord_chi_chart
 /-- Smoothness of `q ↦ chiScreen4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) A B q`
 on `(collarChart4 H i).source`. -/
 lemma contMDiffOn_chiScreen4_collar
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (A B : Fin 2) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (A B : Fin 2) :
     ContMDiffOn I₄ 𝓘(ℝ, ℝ) ∞
       (chiScreen4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) A B)
       (collarChart4 H i).source := by
@@ -1990,7 +2009,7 @@ lemma contMDiffOn_chiScreen4_collar
 /-- Smoothness of `q ↦ omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) q`
 on `(collarChart4 H i).source`. -/
 lemma contMDiffOn_omegaSpin4_collar
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     ContMDiffOn I₄ 𝓘(ℝ, ℝ) ∞
       (omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i))
       (collarChart4 H i).source := by
@@ -2038,7 +2057,7 @@ lemma contMDiffOn_omegaSpin4_collar
 /-- Pointwise collar bounds on `Ω_sq * |trChi4|`, `|Ω_sq * omegaSpin4|`, and `‖psiChi4‖` at
 `q = H.Φ u v ((H.e_chart i).symm y)` in terms of `h_env v` and `∑_{A,B} |χ_c u v y A B|`. -/
 lemma collar_damping_and_psiChi_bounds
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v c_γ C_H h_val : ℝ} {y : Vec2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hy : y ∈ (H.e_chart i).target)
@@ -2307,7 +2326,7 @@ lemma collar_damping_and_psiChi_bounds
 /-- Joint `C^∞` regularity of `(v, y) ↦ H.χ_incoming u v ((e_chart i).symm y) (dsymm e_A) (dsymm e_B)`
 on `Set.Ioo (-H.δ₀) 0 ×ˢ (H.e_chart i).target`. -/
 lemma contDiffAt_chi_incoming_chart
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {y : Vec2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hy : y ∈ (H.e_chart i).target) (A B : Fin 2) :
@@ -2350,11 +2369,9 @@ lemma contDiffAt_chi_incoming_chart
   rw [← h1]
   exact (coord_chi_eq_χ_incoming H i hu hp_v hp_y A B).symm
 
-/-- Deterministic pointwise transfer at `(u, ϑ_lim)`: if `ϑ_lim ∈ (H.e_chart i).source` has
-divergent `u̲^{q_tilde}`-weighted Weyl `L²(du̲)` energy (`0 < q_tilde`), then for every `p > 1` there
-exist `v₁ ∈ (-H.δ₀, 0)` and `w₁, w₂ ∈ T_{ϑ_lim} S2` such that
-`∫⁻ v in Set.Ico v₁ 0, ENNReal.ofReal (|H.χ_incoming u v ϑ_lim w₁ w₂|^p) = ⊤`. -/
-theorem pointwise_chi_Lp_blowup_of_weyl_blowup
+/-- Before freezing the angle, the trace-free optical scalar already diverges
+along an actual incoming generator approaching the prescribed label. -/
+theorem exists_divergent_generator_of_weyl_blowup
     (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
     {q_tilde u : ℝ} {ϑ_lim : S2}
     (hq_pos : 0 < q_tilde)
@@ -2363,18 +2380,20 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
     (hweyl_top : ∫⁻ u_bar in Set.Ici H.u_bar0,
       ENNReal.ofReal (Real.rpow u_bar q_tilde) *
         (‖H.f_CH i u u_bar ϑ_lim‖₊ : ℝ≥0∞) ^ 2 = ⊤) :
-    ∀ p : ℝ, 1 < p →
-      ∃ (v₁ : ℝ) (w₁ w₂ : TangentSpace I₂ ϑ_lim),
-        -H.δ₀ < v₁ ∧ v₁ < 0 ∧
-        ∫⁻ v in Set.Ico v₁ 0,
-          ENNReal.ofReal (Real.rpow |H.χ_incoming u v ϑ_lim w₁ w₂| p) = ⊤ := by
-  -- First establish the blow-up for all `p₀ ∈ Set.Ioc (1 : ℝ) 2`, then promote `p > 2` from `p₀ = 2`
-  have hcase_le_two : ∀ p₀ : ℝ, 1 < p₀ → p₀ ≤ 2 →
-      ∃ (v₁ : ℝ) (w₁ w₂ : TangentSpace I₂ ϑ_lim),
-        -H.δ₀ < v₁ ∧ v₁ < 0 ∧
-        ∫⁻ v in Set.Ico v₁ 0,
-          ENNReal.ofReal (Real.rpow |H.χ_incoming u v ϑ_lim w₁ w₂| p₀) = ⊤ := by
+    ∀ p₀ : ℝ, 1 < p₀ → p₀ ≤ 2 →
+      ∃ (v₁ r₀ C : ℝ) (ϑ_init : S2),
+        v₁ ∈ Set.Ioo (-H.δ₀) 0 ∧ 0 < r₀ ∧ 0 < C ∧
+        Metric.closedBall (H.e_chart i ϑ_lim) r₀ ⊆ (H.e_chart i).target ∧
+        (∀ v ∈ Set.Ico v₁ 0,
+          let θ := H.flow_bv u v₁ v ϑ_init
+          θ ∈ (H.e_chart i).source ∧
+          H.e_chart i θ ∈ Metric.closedBall (H.e_chart i ϑ_lim) r₀ ∧
+          ‖H.e_chart i θ - H.e_chart i ϑ_lim‖ ≤ C * |v|) ∧
+        ∫⁻ v in Set.Ico v₁ 0, ENNReal.ofReal (Real.rpow
+          ‖psiChi4 g H.C_LC (E₄_field H.toSphericalOpticalCollar4 i) (E₁_field H.toSphericalOpticalCollar4 i) (E₂_field H.toSphericalOpticalCollar4 i)
+            (H.Φ u v (H.flow_bv u v₁ v ϑ_init))‖ p₀) = ⊤ := by
     intro p₀ hp₀_gt1 hp₀_le2
+    let G := H.toSphericalOpticalCollar4
     have hp₀_pos : 0 < p₀ := by linarith
     let y_lim : Vec2 := H.e_chart i ϑ_lim
     have hy_lim_tgt : y_lim ∈ (H.e_chart i).target := (H.e_chart i).map_source hϑ_lim
@@ -2436,7 +2455,7 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
             (H.b_v u s ((H.e_chart i).symm y')))) y‖ ≤ C_H :=
       fun s hs y hy =>
         (hreg_pt s ⟨le_trans hv₀_le_v₁ hs.1, hs.2⟩ u ⟨le_rfl, le_rfl⟩ y hy).2.2.2.2.2.1
-    obtain ⟨ϑ_init, _, hgen_spec⟩ := exists_incoming_generator_to_horizon H i
+    obtain ⟨ϑ_init, _, hgen_spec⟩ := exists_incoming_generator_to_horizon G i
       hu hv₁_col hr₀_pos hC_H hϑ_lim hK_sub hbv_norm hbv_fd
       (le_trans hv₁_small (min_le_left _ _)) (le_trans hv₁_small (min_le_right _ _))
     let ϑ_gen : ℝ → S2 := fun v => H.flow_bv u v₁ v ϑ_init
@@ -2455,64 +2474,64 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
     let σ_u : ℝ → M := fun s => σ_v (vOfUBar H.κ_minus s)
     have hvs_Ico : ∀ s ≥ u₁, vOfUBar H.κ_minus s ∈ Set.Ico v₁ 0 :=
       fun s hs => ⟨(strictMono_vOfUBar H.hκ_pos).monotone hs, vOfUBar_neg H.hκ_pos s⟩
-    have hσ_u_src : ∀ s ≥ u₁, σ_u s ∈ (collarChart4 H i).source := by
+    have hσ_u_src : ∀ s ≥ u₁, σ_u s ∈ (collarChart4 G i).source := by
       intro s hs
       have hv_s := hvs_Ico s hs
-      exact collarChart4_mem_source_of_Φ H i hu
+      exact collarChart4_mem_source_of_Φ G i hu
         ⟨lt_of_lt_of_le hv₁_col.1 hv_s.1, hv_s.2⟩ (hgen_in _ hv_s).1
     let ψ_chi : ℝ → ℂ := fun s =>
-      psiChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)
+      psiChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)
     let g_damp : ℝ → ℂ := fun s =>
       let v_s := vOfUBar H.κ_minus s
       ((Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s (ϑ_gen v_s) : ℝ) : ℂ) *
-        ((trChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s) : ℂ) +
+        ((trChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s) : ℂ) +
           2 * Complex.I *
-            (omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s) : ℂ))
+            (omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s) : ℂ))
     let F_rhs : ℝ → ℂ := fun s =>
       let v_s := vOfUBar H.κ_minus s
       ((Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s (ϑ_gen v_s) : ℝ) : ℂ) *
         psiAlphaTf4 g H.C_LC H.hreg_LC H.htorsion_LC
-          (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)
+          (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)
     -- Verify `HasDerivAt ψ_chi (F_rhs s - g_damp s * ψ_chi s) s` for all `s ≥ u₁`
     have hψ_ode_all : ∀ s ≥ u₁, HasDerivAt ψ_chi (F_rhs s - g_damp s * ψ_chi s) s := by
       intro s hs
       obtain ⟨hσ_cm, hσ_vel⟩ := contMDiffAt_and_velocity_incoming_generator_uBar H i
         hu hu₁_ge_ub0 hs (hgen_in _ (hvs_Ico s hs)).1
-      let U_c := (collarChart4 H i).source
-      have hU_c : IsOpen U_c := (collarChart4 H i).open_source
+      let U_c := (collarChart4 G i).source
+      have hU_c : IsOpen U_c := (collarChart4 G i).open_source
       have hq_s : σ_u s ∈ U_c := hσ_u_src s hs
       exact hasDerivAt_psiChi4_along_scaled_null g H.C_LC H.hreg_LC H.hcompat_LC H.htorsion_LC
         hU_c hσ_cm hq_s hσ_vel
-        (smooth_E₄_field H i) (smooth_E₁_field H i) (smooth_E₂_field H i)
-        (frame_orthonormal_and_null H i hq_s).1
-        (fun q hq => (frame_orthonormal_and_null H i hq).2.1)
-        (fun q hq => (frame_orthonormal_and_null H i hq).2.2.1)
-        (fun q hq => (frame_orthonormal_and_null H i hq).2.2.2.1)
-        (fun q hq => (frame_orthonormal_and_null H i hq).2.2.2.2.1)
-        (fun q hq => (frame_orthonormal_and_null H i hq).2.2.2.2.2.1)
-        (fun q hq => (frame_orthonormal_and_null H i hq).2.2.2.2.2.2)
-        (fun q hq => along_E₄_field_self_zero H i hq)
-        (form_E₄_mlieBracket_screen_zero H i hq_s)
+        (smooth_E₄_field G i) (smooth_E₁_field G i) (smooth_E₂_field G i)
+        (frame_orthonormal_and_null G i hq_s).1
+        (fun q hq => (frame_orthonormal_and_null G i hq).2.1)
+        (fun q hq => (frame_orthonormal_and_null G i hq).2.2.1)
+        (fun q hq => (frame_orthonormal_and_null G i hq).2.2.2.1)
+        (fun q hq => (frame_orthonormal_and_null G i hq).2.2.2.2.1)
+        (fun q hq => (frame_orthonormal_and_null G i hq).2.2.2.2.2.1)
+        (fun q hq => (frame_orthonormal_and_null G i hq).2.2.2.2.2.2)
+        (fun q hq => along_E₄_field_self_zero G i hq)
+        (form_E₄_mlieBracket_screen_zero G i hq_s)
     -- Smoothness/continuity of `ψ_chi`, `g_damp`, and `F_rhs = deriv ψ_chi + g_damp * ψ_chi` on `Set.Ici u₁`
     have hψ_c1_at : ∀ s ≥ u₁, ContDiffAt ℝ (⊤ : ℕ∞) ψ_chi s := by
       intro s hs
       obtain ⟨hσ_cm, _⟩ := contMDiffAt_and_velocity_incoming_generator_uBar H i
         hu hu₁_ge_ub0 hs (hgen_in _ (hvs_Ico s hs)).1
-      have hq_s : σ_u s ∈ (collarChart4 H i).source := hσ_u_src s hs
+      have hq_s : σ_u s ∈ (collarChart4 G i).source := hσ_u_src s hs
       have hcs_cd : ∀ A B : Fin 2, ContDiffAt ℝ (⊤ : ℕ∞)
-          (fun τ => chiScreen4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) A B (σ_u τ)) s :=
+          (fun τ => chiScreen4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) A B (σ_u τ)) s :=
         fun A B => contMDiffAt_iff_contDiffAt.mp
-          (((contMDiffOn_chiScreen4_collar H i A B).contMDiffAt
-            ((collarChart4 H i).open_source.mem_nhds hq_s)).comp s hσ_cm)
+          (((contMDiffOn_chiScreen4_collar G i A B).contMDiffAt
+            ((collarChart4 G i).open_source.mem_nhds hq_s)).comp s hσ_cm)
       have h11_cd : ContDiffAt ℝ (⊤ : ℕ∞)
-          (fun τ => chiHat11_4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u τ)) s :=
+          (fun τ => chiHat11_4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u τ)) s :=
         contDiffAt_const.mul ((hcs_cd 0 0).sub (hcs_cd 1 1))
       have h12_cd : ContDiffAt ℝ (⊤ : ℕ∞)
-          (fun τ => chiHat12_4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u τ)) s :=
+          (fun τ => chiHat12_4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u τ)) s :=
         contDiffAt_const.mul ((hcs_cd 0 1).add (hcs_cd 1 0))
       have heq : ψ_chi = fun τ =>
-          ((chiHat11_4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u τ) : ℝ) : ℂ) +
-          ((chiHat12_4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u τ) : ℝ) : ℂ) *
+          ((chiHat11_4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u τ) : ℝ) : ℂ) +
+          ((chiHat12_4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u τ) : ℝ) : ℂ) *
             Complex.I := by
         funext τ; apply Complex.ext <;> simp [ψ_chi, psiChi4]
       rw [heq]
@@ -2524,32 +2543,32 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
       intro s hs
       obtain ⟨hσ_cm, _⟩ := contMDiffAt_and_velocity_incoming_generator_uBar H i
         hu hu₁_ge_ub0 hs (hgen_in _ (hvs_Ico s hs)).1
-      have hq_s : σ_u s ∈ (collarChart4 H i).source := hσ_u_src s hs
-      have hnhds_src := (collarChart4 H i).open_source.mem_nhds hq_s
+      have hq_s : σ_u s ∈ (collarChart4 G i).source := hσ_u_src s hs
+      have hnhds_src := (collarChart4 G i).open_source.mem_nhds hq_s
       have hcs00_c : ContinuousAt
-          (fun τ => chiScreen4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) 0 0 (σ_u τ)) s :=
-        (((contMDiffOn_chiScreen4_collar H i 0 0).contMDiffAt hnhds_src).comp s hσ_cm).continuousAt
+          (fun τ => chiScreen4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) 0 0 (σ_u τ)) s :=
+        (((contMDiffOn_chiScreen4_collar G i 0 0).contMDiffAt hnhds_src).comp s hσ_cm).continuousAt
       have hcs11_c : ContinuousAt
-          (fun τ => chiScreen4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) 1 1 (σ_u τ)) s :=
-        (((contMDiffOn_chiScreen4_collar H i 1 1).contMDiffAt hnhds_src).comp s hσ_cm).continuousAt
+          (fun τ => chiScreen4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) 1 1 (σ_u τ)) s :=
+        (((contMDiffOn_chiScreen4_collar G i 1 1).contMDiffAt hnhds_src).comp s hσ_cm).continuousAt
       have hom_c : ContinuousAt
-          (fun τ => omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u τ)) s :=
-        (((contMDiffOn_omegaSpin4_collar H i).contMDiffAt hnhds_src).comp s hσ_cm).continuousAt
+          (fun τ => omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u τ)) s :=
+        (((contMDiffOn_omegaSpin4_collar G i).contMDiffAt hnhds_src).comp s hσ_cm).continuousAt
       have hv_s := hvs_Ico s hs
       have hvs_col : vOfUBar H.κ_minus s ∈ Set.Ioo (-H.δ₀) 0 :=
         ⟨lt_of_lt_of_le hv₁_col.1 hv_s.1, hv_s.2⟩
       have hΩ_c : ContinuousAt (fun τ => H.Ω_sq u (vOfUBar H.κ_minus τ) (ϑ_gen (vOfUBar H.κ_minus τ))) s := by
-        let c := collarChart4 H i
-        have hc := collarChart4_mem_maximalAtlas H i
+        let c := collarChart4 G i
+        have hc := collarChart4_mem_maximalAtlas G i
         have hz_s : c (σ_u s) ∈ c.target := c.map_source hq_s
         have hcσ_cont : ContinuousAt (fun τ => c (σ_u τ)) s :=
           ((contMDiffAt_of_mem_maximalAtlas hc hq_s).comp s hσ_cm).continuousAt
-        have h1 : ContinuousAt (fun τ => Ω_chart H i (c (σ_u τ))) s :=
-          ContinuousAt.comp (g := Ω_chart H i) (f := fun τ => c (σ_u τ))
-            (contDiffAt_Ω_chart H i hz_s).continuousAt hcσ_cont
+        have h1 : ContinuousAt (fun τ => Ω_chart G i (c (σ_u τ))) s :=
+          ContinuousAt.comp (g := Ω_chart G i) (f := fun τ => c (σ_u τ))
+            (contDiffAt_Ω_chart G i hz_s).continuousAt hcσ_cont
         refine h1.congr ?_
         have hfl_cont : ContinuousAt (fun τ => ϑ_gen (vOfUBar H.κ_minus τ)) s :=
-          ((contMDiffAt_flow_bv_time H hu hv₁_col hvs_col ϑ_init).comp s
+          ((contMDiffAt_flow_bv_time G hu hv₁_col hvs_col ϑ_init).comp s
             (contDiff_vOfUBar H.κ_minus).contMDiff.contMDiffAt).continuousAt
         have hv_ev : ∀ᶠ τ in 𝓝 s, vOfUBar H.κ_minus τ ∈ Set.Ioo (-H.δ₀) 0 :=
           (contDiff_vOfUBar H.κ_minus).continuous.continuousAt.eventually (isOpen_Ioo.mem_nhds hvs_col)
@@ -2557,7 +2576,7 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
           hfl_cont.eventually ((H.e_chart i).open_source.mem_nhds (hgen_in _ hv_s).1)
         filter_upwards [hv_ev, hsrc_ev] with τ hτ_v hτ_src
         dsimp [c, σ_u, σ_v]
-        rw [collarChart4_apply_Φ H i hu hτ_v]
+        rw [collarChart4_apply_Φ G i hu hτ_v]
         unfold Ω_chart
         rw [mkCollarVec4_zero, mkCollarVec4_one]
         refine congrArg (H.Ω_sq u (vOfUBar H.κ_minus τ)) ?_
@@ -2606,7 +2625,7 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
         have hsymm_ys : (H.e_chart i).symm (y_gen v_s) = ϑ_gen v_s :=
           (H.e_chart i).left_inv hsrc_s
         have hreg_s := hreg_pt v_s hv_s0 u ⟨le_rfl, le_rfl⟩ (y_gen v_s) hy_K_s
-        obtain ⟨htr_b, hom_b, _⟩ := collar_damping_and_psiChi_bounds H i hu hvs_col hy_tgt_s
+        obtain ⟨htr_b, hom_b, _⟩ := collar_damping_and_psiChi_bounds G i hu hvs_col hy_tgt_s
           hc_γ hC_H (hhenv_ge1 v_s hv_s0)
           hreg_s.2.1 hreg_s.2.2.1 hreg_s.2.2.2.2.2.1
           (fun A B => (hreg_s.2.2.2.2.2.2.2.2 A B).2.2.1)
@@ -2616,35 +2635,35 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
           dsimp [g_damp]
           rw [norm_mul, Complex.norm_real,
               Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le hΩ_pos_s.le)]
-          have hsum_le : ‖(trChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s) : ℂ) +
+          have hsum_le : ‖(trChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s) : ℂ) +
               2 * Complex.I *
-                (omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s) : ℂ)‖ ≤
-              |trChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)| +
-              2 * |omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)| := by
+                (omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s) : ℂ)‖ ≤
+              |trChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)| +
+              2 * |omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)| := by
             refine le_trans (norm_add_le _ _) ?_
             rw [Complex.norm_real, Real.norm_eq_abs, norm_mul, norm_mul,
                 Complex.norm_ofNat, Complex.norm_I, mul_one,
                 Complex.norm_real, Real.norm_eq_abs]
           have hmul_Ω : H.Ω_sq u v_s (ϑ_gen v_s) *
-              (|trChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)| +
-               2 * |omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)|) ≤
+              (|trChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)| +
+               2 * |omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)|) ≤
               C_damp * h_env v_s := by
             rw [mul_add, ← abs_of_pos hΩ_pos_s, ← abs_mul,
-                show |H.Ω_sq u v_s (ϑ_gen v_s)| * (2 * |omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)|) =
-                  2 * |H.Ω_sq u v_s (ϑ_gen v_s) * omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)| by
+                show |H.Ω_sq u v_s (ϑ_gen v_s)| * (2 * |omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)|) =
+                  2 * |H.Ω_sq u v_s (ϑ_gen v_s) * omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)| by
                   rw [abs_mul]; ring]
             dsimp [C_damp, σ_u, σ_v, v_s] at htr_b hom_b ⊢
             have hh_nn := hhenv_nn v_s hv_s0
             linarith [htr_b, hom_b, hh_nn]
           calc (Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s (ϑ_gen v_s)) * _
               ≤ (Real.exp (-2 * H.κ_minus * s) * H.Ω_sq u v_s (ϑ_gen v_s)) *
-                  (|trChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)| +
-                   2 * |omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)|) :=
+                  (|trChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)| +
+                   2 * |omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)|) :=
                 mul_le_mul_of_nonneg_left hsum_le (mul_nonneg (Real.exp_pos _).le hΩ_pos_s.le)
             _ = Real.exp (-2 * H.κ_minus * s) *
                   (H.Ω_sq u v_s (ϑ_gen v_s) *
-                    (|trChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)| +
-                     2 * |omegaSpin4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)|)) := by ring
+                    (|trChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)| +
+                     2 * |omegaSpin4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)|)) := by ring
             _ ≤ Real.exp (-2 * H.κ_minus * s) * (C_damp * h_env v_s) :=
                 mul_le_mul_of_nonneg_left hmul_Ω (Real.exp_pos _).le
             _ = C_damp * (Real.exp (-2 * H.κ_minus * s) * h_env v_s) := by ring
@@ -2798,10 +2817,10 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
       obtain ⟨hg_nn, hR_nn, ha_lo, ha_hi, _, _, _, _, _, hpsi_diff⟩ :=
         hriem_pt s hs_ub0 (y_gen v_s) hy_K_s
       -- Sign bridge `psiAlphaTf4 = -psi_tf` at `σ_u s = H.Φ u v_s (ϑ_gen v_s)`
-      have hsign := psiAlphaTf4_collar_eq_neg_psi_tf H i hu hvs_col hsrc_s
+      have hsign := psiAlphaTf4_collar_eq_neg_psi_tf G i hu hvs_col hsrc_s
       -- Rewrite `hpsi_diff` from `(e_chart i).symm (y_gen v_s)` to `ϑ_gen v_s` via non-dependent `congrArg`
       let psi_tf_val : ℂ := -psiAlphaTf4 g H.C_LC H.hreg_LC H.htorsion_LC
-        (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_u s)
+        (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_u s)
       have hpsi_tf_eq : psi_tf_val =
           let ϑ' := (H.e_chart i).symm (y_gen v_s)
           let q := H.Φ u v_s ϑ'
@@ -3144,12 +3163,12 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
     -- Change variables back to `v ∈ Set.Ico v₁ 0`
     have hψ_v_blowup : ∫⁻ v in Set.Ico v₁ 0,
         ENNReal.ofReal (Real.rpow
-          ‖psiChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i) (σ_v v)‖ p₀) = ⊤ := by
+          ‖psiChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i) (σ_v v)‖ p₀) = ⊤ := by
       rw [lintegral_Ico_vOfUBar_eq H.hκ_pos u₁]
       have hcongr : ∫⁻ s in Set.Ici u₁,
           ENNReal.ofReal (Real.exp (-2 * H.κ_minus * s)) *
             ENNReal.ofReal (Real.rpow
-              ‖psiChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i)
+              ‖psiChi4 g H.C_LC (E₄_field G i) (E₁_field G i) (E₂_field G i)
                 (σ_v (vOfUBar H.κ_minus s))‖ p₀) =
           ∫⁻ s in Set.Ici u₁,
             ENNReal.ofReal (Real.exp (-2 * H.κ_minus * s) * Real.rpow ‖ψ_chi s‖ p₀) := by
@@ -3157,6 +3176,46 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
         rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
       rw [hcongr]
       exact hψ_u_blowup
+    exact ⟨v₁, r₀, C_H, ϑ_init, hv₁_col, hr₀_pos, hC_H, hK_sub, hgen_in, hψ_v_blowup⟩
+
+/-- Transfer trace-free divergence from a drifting null generator to a fixed label. -/
+lemma fixed_label_of_divergent_generator
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
+    {u p₀ v₁ r₀ C : ℝ} {ϑ_lim ϑ_init : S2}
+    (hu : u ∈ Set.Ioo H.u_min H.u_f)
+    (hϑ_lim : ϑ_lim ∈ (H.e_chart i).source)
+    (hp₀_gt1 : 1 < p₀) (hp₀_le2 : p₀ ≤ 2)
+    (hv₁_col : v₁ ∈ Set.Ioo (-H.δ₀) 0) (hr₀_pos : 0 < r₀) (hC : 0 < C)
+    (hK_sub : Metric.closedBall (H.e_chart i ϑ_lim) r₀ ⊆ (H.e_chart i).target)
+    (hgen_in : ∀ v ∈ Set.Ico v₁ 0,
+      let θ := H.flow_bv u v₁ v ϑ_init
+      θ ∈ (H.e_chart i).source ∧
+      H.e_chart i θ ∈ Metric.closedBall (H.e_chart i ϑ_lim) r₀ ∧
+      ‖H.e_chart i θ - H.e_chart i ϑ_lim‖ ≤ C * |v|)
+    (hψ_v_blowup : ∫⁻ v in Set.Ico v₁ 0, ENNReal.ofReal (Real.rpow
+      ‖psiChi4 g H.C_LC (E₄_field H i) (E₁_field H i) (E₂_field H i)
+        (H.Φ u v (H.flow_bv u v₁ v ϑ_init))‖ p₀) = ⊤) :
+      ∃ (v₁ : ℝ) (w₁ w₂ : TangentSpace I₂ ϑ_lim),
+        -H.δ₀ < v₁ ∧ v₁ < 0 ∧
+        ∫⁻ v in Set.Ico v₁ 0,
+          ENNReal.ofReal (Real.rpow |H.χ_incoming u v ϑ_lim w₁ w₂| p₀) = ⊤ := by
+    have hp₀_pos : 0 < p₀ := by linarith
+    let y_lim : Vec2 := H.e_chart i ϑ_lim
+    have hy_lim_tgt : y_lim ∈ (H.e_chart i).target := (H.e_chart i).map_source hϑ_lim
+    have hsymm_ylim : (H.e_chart i).symm y_lim = ϑ_lim := (H.e_chart i).left_inv hϑ_lim
+    let K_ang : Set Vec2 := Metric.closedBall y_lim r₀
+    have hK_compact : IsCompact K_ang := isCompact_closedBall y_lim r₀
+    let v₀ := v₁
+    have hv₀_le_v₁ : v₀ ≤ v₁ := le_rfl
+    obtain ⟨c_0, c_γ, C_H, h_env, hc_0, hc_γ, hC_H, hhenv_cont, hhenv_int, hvh2_int,
+      hhenv_ge1, hreg_pt⟩ :=
+      H.hchart_regularity i v₀ u u K_ang hv₁_col.1 hv₁_col.2 hu.1 le_rfl hu.2 hK_compact hK_sub
+    let K_gs : ℝ := (Real.sqrt c_γ)⁻¹ * (1 + C_H / c_γ)
+    have hhenv_nn : ∀ v ∈ Set.Ico v₀ 0, 0 ≤ h_env v :=
+      fun v hv => le_trans zero_le_one (hhenv_ge1 v hv)
+    let ϑ_gen : ℝ → S2 := fun v => H.flow_bv u v₁ v ϑ_init
+    let y_gen : ℝ → Vec2 := fun v => H.e_chart i (ϑ_gen v)
+    let σ_v : ℝ → M := fun v => H.Φ u v (ϑ_gen v)
     -- Extract coordinate pair `(A, B) : Fin 2 × Fin 2` with `L^{p₀}([v₁, 0))` blow-up along `y_gen(v)`
     let χ_c_fn : ℝ → Vec2 → Fin 2 → Fin 2 → ℝ := fun v y A B =>
       let dsymm := mfderiv I₂ I₂ (H.e_chart i).symm y
@@ -3278,10 +3337,10 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
       have hcd := contDiffAt_chi_incoming_chart H i hu hv_col hy_lim_tgt A B
       exact (hcd.continuousAt.comp (f := fun τ : ℝ => (τ, y_lim))
         (continuousAt_id.prodMk continuousAt_const)).continuousWithinAt
-    -- Difference `|χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| ≤ C_H * |v| * h_env v` is in `L^{p₀}([v₁, 0))`
+    -- Difference `|χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| ≤ C * |v| * h_env v` is in `L^{p₀}([v₁, 0))`
     have hdiff_Lp_fin : ∫⁻ v in Set.Ico v₁ 0,
         ENNReal.ofReal (Real.rpow |χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| p₀) < ⊤ := by
-      let c_diff : ℝ := C_H ^ 2 * |v₁|
+      let c_diff : ℝ := C ^ 2 * |v₁|
       have hc_diff_nn : 0 ≤ c_diff := by dsimp [c_diff]; positivity
       have hpt_diff : ∀ᵐ v ∂(volume.restrict (Set.Ico v₁ 0)),
           ENNReal.ofReal (Real.rpow |χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| p₀) ≤
@@ -3301,27 +3360,27 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
         have hmvt := norm_sub_le_of_norm_fderiv_le_closedBall hdiff_y hfd_y
           (Metric.mem_closedBall_self hr₀_pos.le) hy_K_v
         rw [Real.norm_eq_abs] at hmvt
-        have h1 : |χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| ≤ C_H * |v| * h_env v := by
+        have h1 : |χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| ≤ C * |v| * h_env v := by
           calc |χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B|
               ≤ h_env v * ‖y_gen v - y_lim‖ := hmvt
-            _ ≤ h_env v * (C_H * |v|) := mul_le_mul_of_nonneg_left hy_dist_v (hhenv_nn v hv0)
-            _ = C_H * |v| * h_env v := by ring
+            _ ≤ h_env v * (C * |v|) := mul_le_mul_of_nonneg_left hy_dist_v (hhenv_nn v hv0)
+            _ = C * |v| * h_env v := by ring
         have hrp_le : Real.rpow |χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| p₀ ≤
             1 + c_diff * (|v| * (h_env v) ^ 2) := by
           have h2 := rpow_le_one_add_sq_of_le_two
-            (mul_nonneg (mul_nonneg hC_H.le (abs_nonneg v)) (hhenv_nn v hv0)) hp₀_pos hp₀_le2
+            (mul_nonneg (mul_nonneg hC.le (abs_nonneg v)) (hhenv_nn v hv0)) hp₀_pos hp₀_le2
           have h3 : Real.rpow |χ_c_fn v (y_gen v) A B - χ_c_fn v y_lim A B| p₀ ≤
-              Real.rpow (C_H * |v| * h_env v) p₀ :=
+              Real.rpow (C * |v| * h_env v) p₀ :=
             Real.rpow_le_rpow (abs_nonneg _) h1 hp₀_pos.le
           have hv_le_v1 : |v| ≤ |v₁| := by
             rw [abs_of_neg hv.2, abs_of_neg hv₁_col.2]; linarith [hv.1]
-          have hsq : (C_H * |v| * h_env v) ^ 2 ≤ c_diff * (|v| * (h_env v) ^ 2) := by
+          have hsq : (C * |v| * h_env v) ^ 2 ≤ c_diff * (|v| * (h_env v) ^ 2) := by
             dsimp [c_diff]
-            calc (C_H * |v| * h_env v) ^ 2
-                = |v| * (C_H ^ 2 * (|v| * (h_env v) ^ 2)) := by ring
-              _ ≤ |v₁| * (C_H ^ 2 * (|v| * (h_env v) ^ 2)) :=
+            calc (C * |v| * h_env v) ^ 2
+                = |v| * (C ^ 2 * (|v| * (h_env v) ^ 2)) := by ring
+              _ ≤ |v₁| * (C ^ 2 * (|v| * (h_env v) ^ 2)) :=
                   mul_le_mul_of_nonneg_right hv_le_v1 (by positivity)
-              _ = C_H ^ 2 * |v₁| * (|v| * (h_env v) ^ 2) := by ring
+              _ = C ^ 2 * |v₁| * (|v| * (h_env v) ^ 2) := by ring
           linarith
         refine le_trans (ENNReal.ofReal_le_ofReal hrp_le) ?_
         rw [ENNReal.ofReal_add zero_le_one (mul_nonneg hc_diff_nn (by positivity)),
@@ -3383,6 +3442,35 @@ theorem pointwise_chi_Lp_blowup_of_weyl_blowup
       rw [lintegral_add_left' hm_lim, hlim_eq_int]
       exact ENNReal.add_lt_top.mpr ⟨hlim_lt, hdiff_Lp_fin⟩
     exact hgen_lt.ne hAB_top
+/-- Deterministic pointwise transfer at `(u, ϑ_lim)`: if `ϑ_lim ∈ (H.e_chart i).source` has
+divergent `u̲^{q_tilde}`-weighted Weyl `L²(du̲)` energy (`0 < q_tilde`), then for every `p > 1` there
+exist `v₁ ∈ (-H.δ₀, 0)` and `w₁, w₂ ∈ T_{ϑ_lim} S2` such that
+`∫⁻ v in Set.Ico v₁ 0, ENNReal.ofReal (|H.χ_incoming u v ϑ_lim w₁ w₂|^p) = ⊤`. -/
+theorem pointwise_chi_Lp_blowup_of_weyl_blowup
+    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    {q_tilde u : ℝ} {ϑ_lim : S2}
+    (hq_pos : 0 < q_tilde)
+    (hu : u ∈ Set.Ioo H.u_min H.u_f)
+    (hϑ_lim : ϑ_lim ∈ (H.e_chart i).source)
+    (hweyl_top : ∫⁻ u_bar in Set.Ici H.u_bar0,
+      ENNReal.ofReal (Real.rpow u_bar q_tilde) *
+        (‖H.f_CH i u u_bar ϑ_lim‖₊ : ℝ≥0∞) ^ 2 = ⊤) :
+    ∀ p : ℝ, 1 < p →
+      ∃ (v₁ : ℝ) (w₁ w₂ : TangentSpace I₂ ϑ_lim),
+        -H.δ₀ < v₁ ∧ v₁ < 0 ∧
+        ∫⁻ v in Set.Ico v₁ 0,
+          ENNReal.ofReal (Real.rpow |H.χ_incoming u v ϑ_lim w₁ w₂| p) = ⊤ := by
+  -- First establish the blow-up for all `p₀ ∈ Set.Ioc (1 : ℝ) 2`, then promote `p > 2` from `p₀ = 2`
+  have hcase_le_two : ∀ p₀ : ℝ, 1 < p₀ → p₀ ≤ 2 →
+      ∃ (v₁ : ℝ) (w₁ w₂ : TangentSpace I₂ ϑ_lim),
+        -H.δ₀ < v₁ ∧ v₁ < 0 ∧
+        ∫⁻ v in Set.Ico v₁ 0,
+          ENNReal.ofReal (Real.rpow |H.χ_incoming u v ϑ_lim w₁ w₂| p₀) = ⊤ := by
+    intro p₀ hp₀_gt1 hp₀_le2
+    obtain ⟨v₁, r₀, C, ϑ_init, hv, hr, hc, hK, hg, hψ⟩ :=
+      exists_divergent_generator_of_weyl_blowup H i hq_pos hu hϑ_lim hweyl_top p₀ hp₀_gt1 hp₀_le2
+    exact fixed_label_of_divergent_generator H.toSphericalOpticalCollar4 i
+      (ϑ_init := ϑ_init) hu hϑ_lim hp₀_gt1 hp₀_le2 hv hr hc hK hg hψ
   -- Promote from `p₀ ∈ (1, 2]` to arbitrary `p > 1`
   intro p hp
   by_cases hp_le2 : p ≤ 2

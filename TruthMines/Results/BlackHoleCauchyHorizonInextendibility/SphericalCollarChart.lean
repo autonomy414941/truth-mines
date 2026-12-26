@@ -15,7 +15,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Chartwise Double-Null Geometry, Koszul Connection Identities, and Gram–Schmidt Screen Frame on `SphericalSpin2CauchyHorizon4`
+# Chartwise Double-Null Geometry, Koszul Connection Identities, and Gram–Schmidt Screen Frame on `SphericalOpticalCollar4`
 
 Shared chart-level geometric infrastructure for Parts 1b and 2 of
 `Claim.spherical_spin2_cauchy_horizon_w1s_inextendibility`:
@@ -210,7 +210,7 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄
 
 /-- Local 4D coordinate chart `(u, v, y⁰, y¹)` on `H.collarSet ∩ H.ϑ_coord ⁻¹' (H.e_chart i).source`
 induced by the `i`-th sphere chart `H.e_chart i` on `S2`. -/
-def collarChart4 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+def collarChart4 (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     OpenPartialHomeomorph M Vec4 where
   toFun q := mkCollarVec4 (H.u_coord q) (H.v_coord q) (H.e_chart i (H.ϑ_coord q))
   invFun z := H.Φ (z 0) (z 1) ((H.e_chart i).symm (angProj4 z))
@@ -286,7 +286,7 @@ def collarChart4 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts
     exact hcomp.continuousWithinAt
 
 lemma collarChart4_mem_maximalAtlas
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     collarChart4 H i ∈ IsManifold.maximalAtlas I₄ ∞ M := by
   let c := collarChart4 H i
   refine OpenPartialHomeomorph.mem_maximalAtlas_of_contMDiffOn c ?_ ?_
@@ -342,7 +342,7 @@ lemma collarChart4_mem_maximalAtlas
 /-! ## Section 2: Identification of Coordinate Basis Fields and Metric Matrix -/
 
 lemma collarChart4_mem_source_of_Φ
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hϑ : ϑ ∈ (H.e_chart i).source) :
@@ -352,7 +352,7 @@ lemma collarChart4_mem_source_of_Φ
   exact hϑ
 
 lemma collarChart4_apply_Φ
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0) :
     collarChart4 H i (H.Φ u v ϑ) = mkCollarVec4 u v (H.e_chart i ϑ) := by
@@ -360,7 +360,7 @@ lemma collarChart4_apply_Φ
   simp [collarChart4, h1, h2, h3]
 
 lemma e_chart_mdifferentiable
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     (H.e_chart i).MDifferentiable I₂ I₂ :=
   ⟨fun q hq => (contMDiffAt_of_mem_maximalAtlas (H.he_chart_atlas i) hq).mdifferentiableAt
       (by simp) |>.mdifferentiableWithinAt,
@@ -368,14 +368,14 @@ lemma e_chart_mdifferentiable
       (by simp) |>.mdifferentiableWithinAt⟩
 
 lemma mfderiv_e_chart_symm_apply
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {ϑ : S2} (hϑ : ϑ ∈ (H.e_chart i).source) (v : TangentSpace I₂ ϑ) :
     mfderiv I₂ I₂ (H.e_chart i).symm (H.e_chart i ϑ) (mfderiv I₂ I₂ (H.e_chart i) ϑ v) = v := by
   have h := congrArg (fun L => L v) ((e_chart_mdifferentiable H i).symm_comp_deriv hϑ)
   exact h
 
 lemma mfderiv_e_chart_apply_symm
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {y : Vec2} (hy : y ∈ (H.e_chart i).target) (w : TangentSpace I₂ y) :
     mfderiv I₂ I₂ (H.e_chart i) ((H.e_chart i).symm y) (mfderiv I₂ I₂ (H.e_chart i).symm y w) = w := by
   have h := congrArg (fun L => L w) ((e_chart_mdifferentiable H i).comp_symm_deriv hy)
@@ -411,7 +411,7 @@ private lemma curveVelocity_eq_atlasField_of_chart_ray
   exact (AtlasChart.deriv_invertible c hc hσ_mem).injective (hpush_vel.trans hpush_fld.symm)
 
 lemma collarChart4_field_zero
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hϑ : ϑ ∈ (H.e_chart i).source) :
@@ -444,7 +444,7 @@ lemma collarChart4_field_zero
   ext μ; fin_cases μ <;> simp [mkCollarVec4, mkVec4, basisVec4_apply]
 
 lemma collarChart4_field_one
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hϑ : ϑ ∈ (H.e_chart i).source) :
@@ -477,7 +477,7 @@ lemma collarChart4_field_one
   ext μ; fin_cases μ <;> simp [mkCollarVec4, mkVec4, basisVec4_apply]
 
 lemma collarChart4_field_ang
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hϑ : ϑ ∈ (H.e_chart i).source) (A : Fin 2) :
@@ -575,14 +575,14 @@ lemma collarChart4_field_ang
   exact congrArg (fun L : Vec2 →L[ℝ] Vec4 => L (mfderiv I₂ I₂ (H.e_chart i).symm y eA)) hmf_congr
 
 /-- Chart-level scalar & screen coefficients on `Vec4` for the `i`-th sphere chart of `H`. -/
-def Ω_chart (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
+def Ω_chart (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
   H.Ω_sq (z 0) (z 1) ((H.e_chart i).symm (angProj4 z))
 
-def bv_chart (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : Vec2 :=
+def bv_chart (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : Vec2 :=
   mfderiv I₂ I₂ (H.e_chart i) ((H.e_chart i).symm (angProj4 z))
     (H.b_v (z 0) (z 1) ((H.e_chart i).symm (angProj4 z)))
 
-def γ_chart (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+def γ_chart (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A B : Fin 2) : ℝ :=
   let dsymm := mfderiv I₂ I₂ (H.e_chart i).symm (angProj4 z)
   H.γ_screen (z 0) (z 1) ((H.e_chart i).symm (angProj4 z))
@@ -648,7 +648,7 @@ lemma sphericalDoubleNullMat4_one_one (Ω_sq : ℝ) (γ : Fin 2 → Fin 2 → �
       ∑ A : Fin 2, ∑ B : Fin 2, γ A B * b A * b B := by
   simp [sphericalDoubleNullMat4, Fin.sum_univ_two]
 
-lemma γ_chart_symm (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma γ_chart_symm (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (z : Vec4) (A B : Fin 2) :
     γ_chart H i z A B = γ_chart H i z B A :=
   H.hγ_symm _ _ _ _ _
@@ -656,7 +656,7 @@ lemma γ_chart_symm (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_cha
 /-- Exact coordinate metric formula in `collarChart4 H i`:
 `metricInChart4 g (collarChart4 H i) z = sphericalDoubleNullMat4 (Ω_chart z) (γ_chart z) (bv_chart z)`. -/
 theorem metricInChart4_collarChart4
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) (μ ν : Fin 4) :
     metricInChart4 g.toPseudoRiemannianMetric (collarChart4 H i) z μ ν =
       sphericalDoubleNullMat4 (Ω_chart H i z) (γ_chart H i z) (bv_chart H i z) μ ν := by
@@ -779,12 +779,12 @@ theorem metricInChart4_collarChart4
 
 /-! ## Section 3: Positivity, Cramer Inversion, and Smoothness of `Ω_chart`, `γ_chart`, `bv_chart` -/
 
-lemma Ω_chart_pos (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma Ω_chart_pos (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     0 < Ω_chart H i z :=
   H.hΩ_pos (z 0) hz.1 (z 1) hz.2.1 _
 
-lemma γ_chart_zero_zero_pos (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma γ_chart_zero_zero_pos (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     0 < γ_chart H i z 0 0 := by
   rcases hz with ⟨hz0, hz1, hzy⟩
@@ -799,7 +799,7 @@ lemma γ_chart_zero_zero_pos (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fi
     simpa using congrArg (fun v : Vec2 => v 0) happ'
   norm_num at h1
 
-lemma γ_chart_det_pos (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma γ_chart_det_pos (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     0 < γ_chart H i z 0 0 * γ_chart H i z 1 1 - (γ_chart H i z 0 1) ^ 2 := by
   have h00 : 0 < γ_chart H i z 0 0 := γ_chart_zero_zero_pos H i hz
@@ -844,7 +844,7 @@ lemma γ_chart_det_pos (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_
   rw [hexpand] at hw_pos
   exact pos_of_mul_pos_right hw_pos h00.le
 
-lemma contDiffAt_Ω_chart (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma contDiffAt_Ω_chart (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     ContDiffAt ℝ (⊤ : ℕ∞) (Ω_chart H i) z := by
   let c := collarChart4 H i
@@ -857,7 +857,7 @@ lemma contDiffAt_Ω_chart (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H
   exact (contDiffAt_const.mul
     (metricInChart4_contDiffAt g.toPseudoRiemannianMetric c hc 0 1 hz)).congr_of_eventuallyEq hev
 
-lemma contDiffAt_γ_chart (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma contDiffAt_γ_chart (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (A B : Fin 2) {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     ContDiffAt ℝ (⊤ : ℕ∞) (fun w => γ_chart H i w A B) z := by
   let c := collarChart4 H i
@@ -868,7 +868,7 @@ lemma contDiffAt_γ_chart (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H
     rw [metricInChart4_collarChart4 H i hw (angIdx4 A) (angIdx4 B), sphericalDoubleNullMat4_ang]
   exact (metricInChart4_contDiffAt g.toPseudoRiemannianMetric c hc (angIdx4 A) (angIdx4 B) hz).congr_of_eventuallyEq hev
 
-lemma contDiffAt_bv_chart_coord (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma contDiffAt_bv_chart_coord (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (A : Fin 2) {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     ContDiffAt ℝ (⊤ : ℕ∞) (fun w => bv_chart H i w A) z := by
   let c := collarChart4 H i
@@ -937,7 +937,7 @@ lemma contDiffAt_bv_chart_coord (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i :
 /-! ## Section 4: Smooth Null/Screen Frame `(L_field, E₄_field, E₁_field, E₂_field)` -/
 
 /-- Incoming null generator `L = ∂_v + b_v^0 ∂_{y^0} + b_v^1 ∂_{y^1}` on `(collarChart4 H i).source`. -/
-def L_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+def L_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     PseudoRiemannianMetric.TangentField I₄ M :=
   let c := collarChart4 H i
   fun q =>
@@ -946,39 +946,39 @@ def L_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
     bv_chart H i (c q) 1 • AtlasChart.field c (basisVec4 3) q
 
 /-- Affine incoming null geodesic generator `E₄ = Ω_sq⁻¹ L` on `(collarChart4 H i).source`. -/
-def E₄_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+def E₄_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     PseudoRiemannianMetric.TangentField I₄ M :=
   let c := collarChart4 H i
   fun q => (Ω_chart H i (c q))⁻¹ • L_field H i q
 
 /-- Gram–Schmidt coefficient `c₁₀(z) = (γ₀₀(z))^{-1/2}`. -/
-def gsCoeff10 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
+def gsCoeff10 (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
   (Real.sqrt (γ_chart H i z 0 0))⁻¹
 
 /-- Gram–Schmidt coefficient `c₂₁(z) = (γ₁₁(z) - γ₁₀(z)² / γ₀₀(z))^{-1/2}`. -/
-def gsCoeff21 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
+def gsCoeff21 (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
   (Real.sqrt ((γ_chart H i z 0 0 * γ_chart H i z 1 1 - (γ_chart H i z 0 1) ^ 2) /
     γ_chart H i z 0 0))⁻¹
 
 /-- Gram–Schmidt coefficient `c₂₀(z) = -c₂₁(z) * (γ₁₀(z) / γ₀₀(z))`. -/
-def gsCoeff20 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
+def gsCoeff20 (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) (z : Vec4) : ℝ :=
   -gsCoeff21 H i z * (γ_chart H i z 0 1 / γ_chart H i z 0 0)
 
 /-- First Gram–Schmidt orthonormal screen vector field `E₁` on `(collarChart4 H i).source`. -/
-def E₁_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+def E₁_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     PseudoRiemannianMetric.TangentField I₄ M :=
   let c := collarChart4 H i
   fun q => gsCoeff10 H i (c q) • AtlasChart.field c (basisVec4 2) q
 
 /-- Second Gram–Schmidt orthonormal screen vector field `E₂` on `(collarChart4 H i).source`. -/
-def E₂_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+def E₂_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     PseudoRiemannianMetric.TangentField I₄ M :=
   let c := collarChart4 H i
   fun q =>
     gsCoeff20 H i (c q) • AtlasChart.field c (basisVec4 2) q +
     gsCoeff21 H i (c q) • AtlasChart.field c (basisVec4 3) q
 
-lemma contDiffAt_gsCoeff10 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma contDiffAt_gsCoeff10 (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     ContDiffAt ℝ (⊤ : ℕ∞) (gsCoeff10 H i) z := by
   have h00 := γ_chart_zero_zero_pos H i hz
@@ -986,7 +986,7 @@ lemma contDiffAt_gsCoeff10 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin 
     (Real.contDiffAt_sqrt h00.ne').of_le le_top |>.comp z (contDiffAt_γ_chart H i 0 0 hz)
   exact hsqrt.inv (Real.sqrt_pos.mpr h00).ne'
 
-lemma contDiffAt_gsCoeff21 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma contDiffAt_gsCoeff21 (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     ContDiffAt ℝ (⊤ : ℕ∞) (gsCoeff21 H i) z := by
   have h00 := γ_chart_zero_zero_pos H i hz
@@ -1001,14 +1001,14 @@ lemma contDiffAt_gsCoeff21 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin 
   have hsqrt := (Real.contDiffAt_sqrt hquot_pos.ne').of_le le_top |>.comp z hquot_cd
   exact hsqrt.inv (Real.sqrt_pos.mpr hquot_pos).ne'
 
-lemma contDiffAt_gsCoeff20 (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+lemma contDiffAt_gsCoeff20 (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz : z ∈ (collarChart4 H i).target) :
     ContDiffAt ℝ (⊤ : ℕ∞) (gsCoeff20 H i) z := by
   have h00 := γ_chart_zero_zero_pos H i hz
   exact (contDiffAt_gsCoeff21 H i hz).neg.mul
     ((contDiffAt_γ_chart H i 0 1 hz).div (contDiffAt_γ_chart H i 0 0 hz) h00.ne')
 
-lemma smooth_L_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+lemma smooth_L_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     SmoothTangentFieldOn4 (collarChart4 H i).source (L_field H i) := by
   let c := collarChart4 H i
   have hc := collarChart4_mem_maximalAtlas H i
@@ -1024,7 +1024,7 @@ lemma smooth_L_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_ch
   have hf3 := AtlasChart.field_smooth c hc (basisVec4 3) hq
   exact ((hf1.add_section (hb0.smul_section hf2)).add_section (hb1.smul_section hf3)).contMDiffWithinAt
 
-lemma smooth_E₄_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+lemma smooth_E₄_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     SmoothTangentFieldOn4 (collarChart4 H i).source (E₄_field H i) := by
   let c := collarChart4 H i
   have hc := collarChart4_mem_maximalAtlas H i
@@ -1038,7 +1038,7 @@ lemma smooth_E₄_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k
     (smooth_L_field H i).contMDiffAt (c.open_source.mem_nhds hq)
   exact (hΩ_inv.smul_section hL).contMDiffWithinAt
 
-lemma smooth_E₁_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+lemma smooth_E₁_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     SmoothTangentFieldOn4 (collarChart4 H i).source (E₁_field H i) := by
   let c := collarChart4 H i
   have hc := collarChart4_mem_maximalAtlas H i
@@ -1049,7 +1049,7 @@ lemma smooth_E₁_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k
     (contDiffAt_gsCoeff10 H i hz).contMDiffAt.comp q hc_cm
   exact (hc10.smul_section (AtlasChart.field_smooth c hc (basisVec4 2) hq)).contMDiffWithinAt
 
-lemma smooth_E₂_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts) :
+lemma smooth_E₂_field (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts) :
     SmoothTangentFieldOn4 (collarChart4 H i).source (E₂_field H i) := by
   let c := collarChart4 H i
   have hc := collarChart4_mem_maximalAtlas H i
@@ -1066,7 +1066,7 @@ lemma smooth_E₂_field (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k
 /-- Pointwise agreement of `(E₄_field, E₁_field, E₂_field)` at `q = H.Φ u v ϑ` with `(E₄, E₁, E₂)`
 in `Statement.lean` (`gramSchmidtScreenBasis2`). -/
 lemma frame_eq_statement_at_Φ
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {u v : ℝ} {ϑ : S2}
     (hu : u ∈ Set.Ioo H.u_min H.u_f) (hv : v ∈ Set.Ioo (-H.δ₀) 0)
     (hϑ : ϑ ∈ (H.e_chart i).source) :
@@ -1175,7 +1175,7 @@ lemma frame_eq_statement_at_Φ
 /-! ## Section 5: Orthonormality, Null Geodesic `∇_{E₄} E₄ = 0`, and Screen Integrability -/
 
 lemma frame_orthonormal_and_null
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) :
     E₄_field H i q ≠ 0 ∧
     g.form q (E₄_field H i q) (E₄_field H i q) = 0 ∧
@@ -1284,7 +1284,7 @@ lemma frame_orthonormal_and_null
   exact ⟨hE4_ne, hnull, horth1, horth2, hnorm1, hnorm2, horth12⟩
 
 lemma form_L_field_basis
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) :
     let c := collarChart4 H i
     g.form q (L_field H i q) (AtlasChart.field c (basisVec4 0) q) = -2 * Ω_chart H i (c q) ∧
@@ -1324,7 +1324,7 @@ lemma form_L_field_basis
     ring
 
 lemma mlieBracket_basis_L_field
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) (k : Fin 4) :
     let c := collarChart4 H i
     let z := c q
@@ -1387,7 +1387,7 @@ lemma mlieBracket_basis_L_field
   rfl
 
 lemma form_E₄_mlieBracket_screen_zero
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) :
     g.form q (E₄_field H i q) (VectorField.mlieBracket I₄ (E₁_field H i) (E₂_field H i) q) = 0 := by
   let c := collarChart4 H i
@@ -1475,7 +1475,7 @@ lemma form_E₄_mlieBracket_screen_zero
 
 /-- Affine null geodesic identity `∇_{E₄_field} E₄_field = 0` everywhere on `(collarChart4 H i).source`. -/
 theorem along_E₄_field_self_zero
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {q : M} (hq : q ∈ (collarChart4 H i).source) :
     along H.C_LC (E₄_field H i) (E₄_field H i) q = 0 := by
   let c := collarChart4 H i

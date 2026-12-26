@@ -62,9 +62,9 @@ p. 20; see also `arXiv:1507.00601` and `arXiv:2007.12049`) and **Luk's** ICM 202
    For **every** `s : ℝ≥0∞` with `1 < s` (covering `1 < s < 2`, Christodoulou's `s = 2`,
    `2 < s < ∞`, and Lipschitz `s = ∞`) and **every** proper `C⁰ ∩ W^{1,s}_loc` Lorentzian extension
    `ι : (M, g) ↪ (M_ext, g_ext)` (with no symmetry, time-orientability, or field equation imposed
-   on `(M_ext, g_ext)`), `volume (sphericalHorizonExitSet4 B H) = 0` in every adapted Lipschitz
+   on `(M_ext, g_ext)`), `volume (opticalHorizonExitSet4 B H) = 0` in every adapted Lipschitz
    under-graph future boundary chart `B`, and when `(M, g, T)` is globally hyperbolic the
-   component-confined Cauchy-horizon future boundary `sphericalComponentFutureBoundary4 g T H g_ext ι`
+   component-confined Cauchy-horizon future boundary `opticalComponentFutureBoundary4 g T H g_ext ι`
    below `H_q = {u = u_f}` is empty.
 3. **Satisfiability and Sharp `s = 1` (`C⁰ ∩ W^{1,1}_loc`) Threshold Check:**
    There exist an explicit globally hyperbolic 4D smooth Lorentzian spacetime `(M, g, T)`
@@ -75,7 +75,7 @@ p. 20; see also `arXiv:1507.00601` and `arXiv:2007.12049`) and **Luk's** ICM 202
    `R₁₁ + R₂₂ = -Ric(E₄, E₄) ≡ 0`, and active `m = 0, ℓ = 2` logarithmic-tail spin-`2` blow-up),
    and an explicit proper `C⁰ ∩ W^{1,1}_loc` Lorentzian extension `(M_ext, g_ext, ι)` onto
    `(-1, 1) × (-δ0Wit, δ0Wit) × S²` with nonempty
-   `sphericalComponentFutureBoundary4 g T H g_ext ι`, certifying satisfiability / non-vacuity of
+   `opticalComponentFutureBoundary4 g T H g_ext ι`, certifying satisfiability / non-vacuity of
    every hypothesis field of `SphericalSpin2CauchyHorizon4` and sharpness of `s > 1` for the
    abstract collar criterion (pure-vacuum `S²` developments with exact extension spectrum `{1}` were
    previously constructed by **Y. Li**, `hexagon:2612.01346v1`, Propositions 5.3 & 6.3 and
@@ -157,7 +157,7 @@ Each hypothesis field corresponds to estimates in `arXiv:2604.04877v1` as follow
   Luk–Sbierski Theorem 1.2(3) excludes **unconfined** Lipschitz extensions reached by even a single
   timelike curve with `lim u < u_f` (cf. **Galloway–Ling–Sbierski**, `arXiv:1704.00353`, Theorem 3.3,
   and **Sbierski**, `arXiv:2007.12049`, Prop. 2.11), whereas Part 2's global boundary conclusion
-  `sphericalComponentFutureBoundary4 = ∅` is **more localized**, requiring the terminal connected
+  `opticalComponentFutureBoundary4 = ∅` is **more localized**, requiring the terminal connected
   component `connectedComponentIn (U_ext ∩ range ι) (γ s₀)` to stay in the collar with `u ≤ u₂ < u_f`.
 - **OpenAI (`doi:10.83295/42jj-ered`, Sept 2026), Cameron–Sbierski (`arXiv:2609.05167`), &
   Shen–Song–Wan (`arXiv:2611.15318`)**: OpenAI proves local Baire-meagre `C⁰ ∩ W^{1,2}_loc` (`s = 2`)
@@ -317,12 +317,9 @@ def gramSchmidtScreenBasis2 {S2 : Type*} [TopologicalSpace S2]
   let E₂ : TangentSpace 𝓘(ℝ, Vec2) ϑ := (Real.sqrt (γ ϑ b₂_orth b₂_orth))⁻¹ • b₂_orth
   (E₁, E₂)
 
-/-- Conditional geometric-analytic Cauchy-horizon collar `(u_min, u_f)_u × (-δ₀, 0)_v × S2` in
-`(M, g, T)` over a unit round 2-sphere `(S2, h_S2)` satisfying the double-null metric display
-following Theorem 4.35, first-order shift and cross-null connection bounds, and five-mode complex
-spin-`2`, `ℓ = 2` spherical-harmonic & Bianchi Grönwall estimates modeled on **Luk & Sbierski**
-(`arXiv:2604.04877v1`). -/
-structure SphericalSpin2CauchyHorizon4
+/-- Incoming-shift optical collar. This part of the geometry is independent of
+the mode decomposition, redshift coordinates and tidal lower bounds. -/
+structure SphericalOpticalCollar4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
     {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
@@ -334,19 +331,8 @@ structure SphericalSpin2CauchyHorizon4
   u_min : ℝ
   u_f : ℝ
   δ₀ : ℝ
-  κ_minus : ℝ
-  u_bar0 : ℝ
-  v1_plus : ℝ
-  q_exp : ℝ
-  δ_ang : ℝ
   hu_lt : u_min < u_f
   hδ₀_pos : 0 < δ₀
-  hκ_pos : 0 < κ_minus
-  hu_bar0_ge1 : 1 ≤ u_bar0
-  hv1_plus_ge1 : 1 ≤ v1_plus
-  hq_pos : 0 < q_exp
-  hδ_ang_pos : 0 < δ_ang
-  hv_in_collar : (2 * κ_minus)⁻¹ * Real.exp (-2 * κ_minus * u_bar0) < δ₀
   collarSet : Set M
   hcollar_open : IsOpen collarSet
   Φ : ℝ → ℝ → S2 → M
@@ -475,6 +461,35 @@ structure SphericalSpin2CauchyHorizon4
           ‖fderiv ℝ (fun y' : Vec2 => χ_c u v y' A B) y‖ ≤ h_env v ∧
           |deriv (fun s_u => χ_c s_u v y A B) u| ≤
             C_H * (1 + ∑ C : Fin 2, ∑ D : Fin 2, |χ_c u v y C D|)
+  C_LC : CovariantDerivative 𝓘(ℝ, Vec4) Vec4 (TangentSpace 𝓘(ℝ, Vec4) : M → Type _)
+  hreg_LC : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ C_LC.toFun U
+  htorsion_LC : C_LC.torsion = 0
+  hcompat_LC : g.toPseudoRiemannianMetric.Compatible C_LC
+
+/-- Conditional geometric-analytic Cauchy-horizon collar `(u_min, u_f)_u × (-δ₀, 0)_v × S2` in
+`(M, g, T)` over a unit round 2-sphere `(S2, h_S2)` satisfying the double-null metric display
+following Theorem 4.35, first-order shift and cross-null connection bounds, and five-mode complex
+spin-`2`, `ℓ = 2` spherical-harmonic & Bianchi Grönwall estimates modeled on **Luk & Sbierski**
+(`arXiv:2604.04877v1`). -/
+structure SphericalSpin2CauchyHorizon4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
+    {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
+    [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
+    [MeasurableSpace S2] [BorelSpace S2]
+    (h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2) extends
+    SphericalOpticalCollar4 g T h_S2 where
+  κ_minus : ℝ
+  u_bar0 : ℝ
+  v1_plus : ℝ
+  q_exp : ℝ
+  δ_ang : ℝ
+  hκ_pos : 0 < κ_minus
+  hu_bar0_ge1 : 1 ≤ u_bar0
+  hv1_plus_ge1 : 1 ≤ v1_plus
+  hq_pos : 0 < q_exp
+  hδ_ang_pos : 0 < δ_ang
+  hv_in_collar : (2 * κ_minus)⁻¹ * Real.exp (-2 * κ_minus * u_bar0) < δ₀
   /-- Section 8.2 five-mode complex spin-2, `ℓ = 2` spherical-harmonic data on `Γ`. -/
   f_mode : Fin 5 → ℝ → ℂ
   R_gamma : ℝ → S2 → ℂ
@@ -525,10 +540,6 @@ structure SphericalSpin2CauchyHorizon4
   `(8.46)`, Prop. 8.54 p. 126 mixed `L²` bounds, Lemma 8.55, & `(8.60)`–`(8.61)`), and
   `CurvatureOperator.loweredRiemann` bridge `(8.57)`–`(8.59)` with null Ricci-trace `L¹(dv)`
   integrability `|R₁₁ + R₂₂| ≤ R_sub`. -/
-  C_LC : CovariantDerivative 𝓘(ℝ, Vec4) Vec4 (TangentSpace 𝓘(ℝ, Vec4) : M → Type _)
-  hreg_LC : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ C_LC.toFun U
-  htorsion_LC : C_LC.torsion = 0
-  hcompat_LC : g.toPseudoRiemannianMetric.Compatible C_LC
   f_CH : Fin k_charts → ℝ → ℝ → S2 → ℂ
   hf_CH_bianchi : ∀ (i : Fin k_charts), ∀ u ∈ Set.Ioo u_min u_f,
     ∃ (c_tr : ℝ) (E_bianchi : ℝ → S2 → ℝ),
@@ -588,15 +599,15 @@ structure SphericalSpin2CauchyHorizon4
             f_CH i u u_bar ϑ‖ ≤ R_sub v
 
 /-- Intrinsic incoming null second fundamental form `χ = ½ Ω⁻² ℒ_L γ` along `L = ∂_v + b_v` on a
-`SphericalSpin2CauchyHorizon4`. -/
-def SphericalSpin2CauchyHorizon4.χ_incoming
+`SphericalOpticalCollar4`. -/
+def SphericalOpticalCollar4.χ_incoming
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     {g : LorentzianMetric 𝓘(ℝ, Vec4) M} {T : TimeOrientation g}
     {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (u v : ℝ) (ϑ : S2)
+    (H : SphericalOpticalCollar4 g T h_S2) (u v : ℝ) (ϑ : S2)
     (w₁ w₂ : TangentSpace 𝓘(ℝ, Vec2) ϑ) : ℝ :=
   (1 / 2 : ℝ) * (H.Ω_sq u v ϑ)⁻¹ * deriv (fun s =>
     let ϑ_s := H.flow_bv u v s ϑ
@@ -605,7 +616,7 @@ def SphericalSpin2CauchyHorizon4.χ_incoming
 
 /-- Boundary-chart spatial parameters `x ∈ B(0, r)` whose vertical exit curve `(t, x)` (`t ↑ f(x)`)
 approaches the spherical Cauchy horizon `CH⁺ = {v = 0, u ∈ (u_min, u_f)}` of `H`. -/
-def sphericalHorizonExitSet4
+def opticalHorizonExitSet4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     {g : LorentzianMetric 𝓘(ℝ, Vec4) M} {T : TimeOrientation g}
     {M_ext : Type*} [TopologicalSpace M_ext]
@@ -616,7 +627,7 @@ def sphericalHorizonExitSet4
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) : Set Vec3 :=
+    (H : SphericalOpticalCollar4 g T h_S2) : Set Vec3 :=
   {x ∈ Metric.ball (0 : Vec3) B.r |
     ∃ (t₀ u_lim : ℝ) (ϑ_lim : S2) (γ_exit : ℝ → M),
       -B.ε₀ < t₀ ∧ t₀ < B.f x ∧ u_lim ∈ Set.Ioo H.u_min H.u_f ∧
@@ -634,14 +645,14 @@ points reached by a smooth future-timelike curve `γ` whose terminal connected a
 `connectedComponentIn (U_ext ∩ Set.range ι) (γ s₀)` around `p_ext ∈ U_ext` lies inside
 `H.collarSet` strictly below the future null boundary `H_q = {u = u_f}` (`u ≤ u₂ < u_f`, imposing
 zero condition on disconnected ambient re-entry components above the boundary graph). -/
-def sphericalComponentFutureBoundary4
+def opticalComponentFutureBoundary4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
     {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
+    (H : SphericalOpticalCollar4 g T h_S2)
     {M_ext : Type*} [TopologicalSpace M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext]
     (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Set M_ext :=
@@ -663,6 +674,40 @@ def sphericalComponentFutureBoundary4
         ι '' {q ∈ H.collarSet | H.u_coord q ≤ u₂}}
 
 /-! ### 3. Main Theorem Specification -/
+
+/-- Boundary-chart spatial parameters `x ∈ B(0, r)` whose vertical exit curve `(t, x)` (`t ↑ f(x)`)
+approaches the spherical Cauchy horizon `CH⁺ = {v = 0, u ∈ (u_min, u_f)}` of `H`. -/
+def sphericalHorizonExitSet4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    {g : LorentzianMetric 𝓘(ℝ, Vec4) M} {T : TimeOrientation g}
+    {M_ext : Type*} [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext]
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
+    {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
+    [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
+    [MeasurableSpace S2] [BorelSpace S2]
+    {h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2}
+    (B : UnderGraphBoundaryChart4 g T g_ext ι)
+    (H : SphericalSpin2CauchyHorizon4 g T h_S2) : Set Vec3 :=
+  opticalHorizonExitSet4 B H.toSphericalOpticalCollar4
+
+/-- Component-confined Cauchy-horizon future boundary points `p_ext ∈ futureBoundary4 g T g_ext ι`:
+points reached by a smooth future-timelike curve `γ` whose terminal connected ambient component
+`connectedComponentIn (U_ext ∩ Set.range ι) (γ s₀)` around `p_ext ∈ U_ext` lies inside
+`H.collarSet` strictly below the future null boundary `H_q = {u = u_f}` (`u ≤ u₂ < u_f`, imposing
+zero condition on disconnected ambient re-entry components above the boundary graph). -/
+def sphericalComponentFutureBoundary4
+    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
+    (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T : TimeOrientation g)
+    {S2 : Type*} [TopologicalSpace S2] [T2Space S2] [SecondCountableTopology S2]
+    [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold 𝓘(ℝ, Vec2) ∞ S2]
+    [MeasurableSpace S2] [BorelSpace S2]
+    {h_S2 : PseudoRiemannianMetric 𝓘(ℝ, Vec2) S2}
+    (H : SphericalSpin2CauchyHorizon4 g T h_S2)
+    {M_ext : Type*} [TopologicalSpace M_ext]
+    [ChartedSpace Vec4 M_ext] [IsManifold 𝓘(ℝ, Vec4) ∞ M_ext]
+    (g_ext : ContinuousLorentzianMetric4 M_ext) (ι : M → M_ext) : Set M_ext :=
+  opticalComponentFutureBoundary4 g T H.toSphericalOpticalCollar4 g_ext ι
 
 /-- **Main Claim — Component-Confined Conditional Five-Mode Extraction Criterion for Spherical
 Spin-`2` Cauchy Horizons in `C⁰ ∩ W^{1,s}_loc` (`1 < s ≤ ∞`) and `W^{1,1}_loc`

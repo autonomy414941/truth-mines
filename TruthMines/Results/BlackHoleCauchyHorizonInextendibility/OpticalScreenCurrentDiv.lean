@@ -49,7 +49,7 @@ lemma sph_mat2Inv_and_density_dirDeriv4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {z : Vec4} (hz_t : z ∈ (collarChart4 H i).target)
     {c_0 c_γ C_H : ℝ}
     (hc0_pos : 0 < c_0) (hc0_le : c_0 ≤ C_H) (hcγ_pos : 0 < c_γ) (hcγ_le : c_γ ≤ C_H)
@@ -287,7 +287,7 @@ lemma sphEndoQ04_bounds_and_pderiv4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {c_0 c_γ C_H : ℝ}
     (hc0_pos : 0 < c_0) (hc0_le : c_0 ≤ C_H) (hcγ_pos : 0 < c_γ) (hcγ_le : c_γ ≤ C_H) :
     ∃ C_Q0 : ℝ, 0 < C_Q0 ∧
@@ -747,7 +747,7 @@ lemma sphBoostR4_principal_coercivity4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {c_0 c_γ C_H C_Q0 C_vel : ℝ}
     (hc0_pos : 0 < c_0) (hc0_le : c_0 ≤ C_H)
     (hcγ_pos : 0 < c_γ) (hcγ_le : c_γ ≤ C_H)
@@ -1170,7 +1170,7 @@ lemma contDiffAt_sphBoxedWeightW4_mul_sphCurrentU4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {χ_ug : Vec4 → ℝ} (hχ_cd : ContDiff ℝ (⊤ : ℕ∞) χ_ug)
     {u_0 : ℝ} {θ_0 : ℝ × ℝ} {δ_u δ_y bT_lo bT_hi : ℝ}
     (hδ_u : 0 < δ_u) (hδ_y : 0 < δ_y)
@@ -1237,7 +1237,7 @@ lemma sphCurrentU4_boxed_div_lower_bound4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {v₁ : ℝ} {u_0 : ℝ} {θ_0 : ℝ × ℝ} {δ_u δ_y c_0 c_γ C_H bT_lo bT_hi : ℝ}
     {h_env : ℝ → ℝ}
     (hδ_u : 0 < δ_u) (hδ_y : 0 < δ_y)
@@ -2185,7 +2185,7 @@ lemma sph_slice_rademacher_ibp3
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
     (B : UnderGraphBoundaryChart4 g T g_ext ι)
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     (W_fn : Vec4 → ℝ) (v : ℝ)
     {O_v K_supp : Set (ℝ × (ℝ × ℝ))}
     (hOv_open : IsOpen O_v) (hK_comp : IsCompact K_supp) (hK_sub : K_supp ⊆ O_v)
@@ -2452,7 +2452,7 @@ lemma sph_ray_covW_koszul_bound4
     [ConnectedSpace S2] [CompactSpace S2] [ChartedSpace Vec2 S2] [IsManifold I₂ ∞ S2]
     [MeasurableSpace S2] [BorelSpace S2]
     {h_S2 : PseudoRiemannianMetric I₂ S2}
-    (H : SphericalSpin2CauchyHorizon4 g T h_S2) (i : Fin H.k_charts)
+    (H : SphericalOpticalCollar4 g T h_S2) (i : Fin H.k_charts)
     {c_0 c_γ C_H : ℝ}
     (hc0_pos : 0 < c_0) (hc0_le : c_0 ≤ C_H) (hcγ_pos : 0 < c_γ) (hcγ_le : c_γ ≤ C_H) :
     ∃ C_covW : ℝ, 0 < C_covW ∧
