@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.Lorentzian.CoordinatePullback
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
 
 /-!
@@ -1033,24 +1034,17 @@ lemma pullbackSym2_4_symm_and_det_and_inv
     rw [Matrix.det_mul, Matrix.det_mul]
     exact mul_ne_zero (mul_ne_zero hJt_det hdet_g) hdet_J
   refine ⟨hisSymm, hdet_pb, ?_⟩
-  let R := J⁻¹ * G⁻¹ * (J⁻¹).transpose
-  have hJ_mul : J * J⁻¹ = 1 := Matrix.mul_nonsing_inv J (isUnit_iff_ne_zero.mpr hdet_J)
-  have hJt_mul : J.transpose * (J⁻¹).transpose = 1 := by
-    rw [← Matrix.transpose_mul, Matrix.nonsing_inv_mul J (isUnit_iff_ne_zero.mpr hdet_J),
-        Matrix.transpose_one]
-  have hG_mul : G * G⁻¹ = 1 := Matrix.mul_nonsing_inv G (isUnit_iff_ne_zero.mpr hdet_g)
-  have hmul : pullbackSym2_4 Ξ g z * R = 1 := by
-    change (J.transpose * G * J) * (J⁻¹ * G⁻¹ * (J⁻¹).transpose) = 1
-    calc J.transpose * G * J * (J⁻¹ * G⁻¹ * (J⁻¹).transpose)
-        = J.transpose * G * (J * J⁻¹) * G⁻¹ * (J⁻¹).transpose := by simp only [Matrix.mul_assoc]
-      _ = J.transpose * (G * G⁻¹) * (J⁻¹).transpose := by
-            rw [hJ_mul, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-      _ = J.transpose * (J⁻¹).transpose := by rw [hG_mul, Matrix.mul_one]
-      _ = 1 := hJt_mul
-  calc (pullbackSym2_4 Ξ g z)⁻¹
-      = (pullbackSym2_4 Ξ g z)⁻¹ * (pullbackSym2_4 Ξ g z * R) := by rw [hmul, Matrix.mul_one]
-    _ = ((pullbackSym2_4 Ξ g z)⁻¹ * pullbackSym2_4 Ξ g z) * R := by simp only [Matrix.mul_assoc]
-    _ = R := by rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdet_pb), Matrix.one_mul]
+  unfold pullbackSym2_4
+  rw [Matrix.mul_inv_rev, Matrix.mul_inv_rev, Matrix.transpose_nonsing_inv, Matrix.mul_assoc]
+
+/-- Work on the open set where the chart matrix is invertible. -/
+lemma isOpen_matrix4_regular {V : Set Vec4} (hOpenV : IsOpen V) {J : Sym2Field4}
+    (hJ_sm : ∀ i j, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => J w i j) V) :
+    IsOpen {w ∈ V | (J w).det ≠ 0} := by
+  rw [isOpen_iff_mem_nhds]
+  rintro w ⟨hwV, hwnz⟩
+  have hcAt := ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
+  exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
 
 /-- **Christoffel Transformation Law under Forward Smooth Map `Ξ` (`∇_a J^σ_b = 0`)**:
 For any smooth map `Ξ : Vec4 → Vec4` on open `V` mapping into open `U` with `det (jacobianMat4 Ξ z) ≠ 0`,
@@ -1083,151 +1077,32 @@ theorem christoffel4_pullbackSym2_4_eq
   have hpb_props := pullbackSym2_4_symm_and_det_and_inv (hSymm _ hxU) (hdet_g _ hxU) hdet_J
   have hJ_sm : ∀ μ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => J w μ a) V :=
     contDiffOn_jacobianMat4 hOpenV hΞ
-  have hg_comp_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => g (Ξ w) μ ν) V :=
-    fun μ ν => (hg μ ν).comp hΞ hMaps
   have hJd (μ a : Fin 4) := differentiableComponent4 hOpenV hz (hJ_sm μ a)
-  have hgd_U (μ ν : Fin 4) := differentiableComponent4 hOpenU hxU (hg μ ν)
-  have hgd_V (μ ν : Fin 4) := differentiableComponent4 hOpenV hz (hg_comp_sm μ ν)
-  -- Derivative of pullback metric entry g_pb w p q
-  have hdpb : ∀ c p q : Fin 4,
-      pderiv4 c (fun w => g_pb w p q) z =
-        ∑ μ : Fin 4, ∑ ν : Fin 4,
-          ((∑ α : Fin 4, J z α c * pderiv4 α (fun x => g x μ ν) (Ξ z)) * J z μ p * J z ν q +
-           g (Ξ z) μ ν * pderiv4 c (fun w => J w μ p) z * J z ν q +
-           g (Ξ z) μ ν * J z μ p * pderiv4 c (fun w => J w ν q) z) := by
-    intro c p q
-    have hfn : (fun w => g_pb w p q) =
-        fun w => ∑ μ : Fin 4, ∑ ν : Fin 4, (g (Ξ w) μ ν * J w μ p) * J w ν q := by
-      ext w
-      change ((J w).transpose * g (Ξ w) * J w) p q = _
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
-      rw [Finset.sum_comm]
-      refine contractCongr2 fun μ ν => by ring
-    rw [hfn, pderiv4_sum univ (f := fun μ w => ∑ ν : Fin 4, (g (Ξ w) μ ν * J w μ p) * J w ν q)
-      (fun μ _ => DifferentiableAt.fun_sum fun ν _ => ((hgd_V μ ν).fun_mul (hJd μ p)).fun_mul (hJd ν q)) c]
-    refine Finset.sum_congr rfl fun μ _ => ?_
-    rw [pderiv4_sum univ (f := fun ν w => (g (Ξ w) μ ν * J w μ p) * J w ν q)
-      (fun ν _ => ((hgd_V μ ν).fun_mul (hJd μ p)).fun_mul (hJd ν q)) c]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [pderiv4_mul ((hgd_V μ ν).fun_mul (hJd μ p)) (hJd ν q) c,
-        pderiv4_mul (hgd_V μ ν) (hJd μ p) c,
-        pderiv4_comp_vec4 hOpenV hΞ hz (hgd_U μ ν) c]
-    ring
-  have hgs_x : ∀ μ ν : Fin 4, g (Ξ z) μ ν = g (Ξ z) ν μ := fun μ ν => by
-    simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hSymm _ hxU) ν) μ
-  have hJcomm : ∀ μ a b : Fin 4,
-      pderiv4 a (fun w => J w μ b) z = pderiv4 b (fun w => J w μ a) z :=
-    fun μ a b => pderiv4_jacobianMat4_comm hOpenV hΞ hz μ a b
-  -- Lowered Christoffel identity: ∑ s, g_pb z d s * Γ_pb^s_{a b} = ...
-  have hlow_eq : ∀ d a b : Fin 4,
-      ∑ s : Fin 4, g_pb z d s * christoffel4 g_pb z s a b =
-        ∑ τ : Fin 4, ∑ σ : Fin 4, g (Ξ z) τ σ * J z τ d *
-          (pderiv4 a (fun w => J w σ b) z +
-           ∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) σ μ ν * J z μ a * J z ν b) := by
-    intro d a b
-    rw [sum_metric_mul_christoffel4 (U := {z}) (fun w hw => by rw [Set.mem_singleton_iff.mp hw]; exact hpb_props.2.1)
-          (Set.mem_singleton z) d a b,
-        hdpb a b d, hdpb b a d, hdpb d a b]
-    -- Replace ∑ σ, g (Ξ z) τ σ * christoffel4 g (Ξ z) σ μ ν on RHS via sum_metric_mul_christoffel4
-    have hrhs_gam : ∀ τ μ ν : Fin 4,
-        ∑ σ : Fin 4, g (Ξ z) τ σ * christoffel4 g (Ξ z) σ μ ν =
-          (1 / 2 : ℝ) * (pderiv4 μ (fun x => g x ν τ) (Ξ z) +
-            pderiv4 ν (fun x => g x μ τ) (Ξ z) -
-            pderiv4 τ (fun x => g x μ ν) (Ξ z)) :=
-      fun τ μ ν => sum_metric_mul_christoffel4 hdet_g hxU τ μ ν
-    have hrhs_rw :
-        (∑ τ : Fin 4, ∑ σ : Fin 4, g (Ξ z) τ σ * J z τ d *
-          (pderiv4 a (fun w => J w σ b) z +
-           ∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) σ μ ν * J z μ a * J z ν b)) =
-        (∑ τ : Fin 4, ∑ σ : Fin 4, g (Ξ z) τ σ * J z τ d * pderiv4 a (fun w => J w σ b) z) +
-        (∑ τ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-          J z τ d * J z μ a * J z ν b *
-            ((1 / 2 : ℝ) * (pderiv4 μ (fun x => g x ν τ) (Ξ z) +
-              pderiv4 ν (fun x => g x μ τ) (Ξ z) -
-              pderiv4 τ (fun x => g x μ ν) (Ξ z)))) := by
-      trans (∑ τ : Fin 4, ∑ σ : Fin 4, g (Ξ z) τ σ * J z τ d * pderiv4 a (fun w => J w σ b) z) +
-          (∑ τ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-            J z τ d * J z μ a * J z ν b *
-              (∑ σ : Fin 4, g (Ξ z) τ σ * christoffel4 g (Ξ z) σ μ ν))
-      · simp only [Fin.sum_univ_four]; ring
-      · congr 1
-        refine contractCongr3 fun τ μ ν => by rw [hrhs_gam τ μ ν]
-    rw [hrhs_rw]
-    have hdgs : ∀ c μ ν : Fin 4,
-        pderiv4 c (fun x => g x μ ν) (Ξ z) = pderiv4 c (fun x => g x ν μ) (Ξ z) :=
-      fun c μ ν => pderiv4_metric_symm hOpenU hSymm hxU c μ ν
-    simp only [Fin.sum_univ_four,
-      hgs_x 1 0, hgs_x 2 0, hgs_x 3 0, hgs_x 2 1, hgs_x 3 1, hgs_x 3 2,
-      hdgs _ 1 0, hdgs _ 2 0, hdgs _ 3 0, hdgs _ 2 1, hdgs _ 3 1, hdgs _ 3 2,
-      hJcomm _ b a, hJcomm _ d a, hJcomm _ d b]
-    ring
-  -- Part (1): Multiply hlow_eq by (g_pb z)⁻¹ s d and sum over d
+  have h2 : ∀ σ a b : Fin 4,
+      pderiv4 a (fun w => J w σ b) z =
+        (∑ d : Fin 4, J z σ d * christoffel4 g_pb z d a b) -
+        (∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) σ μ ν * J z μ a * J z ν b) := by
+    exact Coordinate.christoffel_pullback basisVec4 (EuclideanSpace.proj (𝕜 := ℝ))
+      vec4_eq_sum_basis hOpenV hOpenU hΞ hMaps hg hSymm (g := g_pb)
+      (fun _ _ => rfl) hz hpb_props.2.1 (hdet_g _ hxU)
   have h1 : ∀ s a b : Fin 4,
       christoffel4 g_pb z s a b =
         ∑ σ : Fin 4, (J z)⁻¹ s σ *
           (pderiv4 a (fun w => J w σ b) z +
            ∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) σ μ ν * J z μ a * J z ν b) := by
     intro s a b
-    let X_vec : Fin 4 → ℝ := fun σ =>
-      pderiv4 a (fun w => J w σ b) z +
-        ∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) σ μ ν * J z μ a * J z ν b
-    have hginv_g : (g_pb z)⁻¹ * g_pb z = 1 :=
-      Matrix.nonsing_inv_mul (g_pb z) (isUnit_iff_ne_zero.mpr hpb_props.2.1)
-    have hJinv_J : (J z)⁻¹ * J z = 1 :=
-      Matrix.nonsing_inv_mul (J z) (isUnit_iff_ne_zero.mpr hdet_J)
-    have hginv_G : (g (Ξ z))⁻¹ * g (Ξ z) = 1 :=
-      Matrix.nonsing_inv_mul (g (Ξ z)) (isUnit_iff_ne_zero.mpr (hdet_g _ hxU))
-    have hJT_inv : ((J z)⁻¹).transpose * (J z).transpose = 1 := by
-      rw [← Matrix.transpose_mul, Matrix.mul_nonsing_inv (J z) (isUnit_iff_ne_zero.mpr hdet_J),
-          Matrix.transpose_one]
-    have hmat_id : (g_pb z)⁻¹ * (J z).transpose * g (Ξ z) = (J z)⁻¹ := by
-      rw [hpb_props.2.2]
-      calc (J z)⁻¹ * (g (Ξ z))⁻¹ * ((J z)⁻¹).transpose * (J z).transpose * g (Ξ z)
-          = (J z)⁻¹ * (g (Ξ z))⁻¹ * (((J z)⁻¹).transpose * (J z).transpose) * g (Ξ z) := by
-              simp only [Matrix.mul_assoc]
-        _ = (J z)⁻¹ * ((g (Ξ z))⁻¹ * g (Ξ z)) := by
-              rw [hJT_inv, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        _ = (J z)⁻¹ := by rw [hginv_G, Matrix.mul_one]
-    calc christoffel4 g_pb z s a b
-        = ∑ d : Fin 4, ((g_pb z)⁻¹ * g_pb z) s d * christoffel4 g_pb z d a b := by
-            rw [hginv_g]; fin_cases s <;> simp [Matrix.one_apply]
-      _ = ∑ d : Fin 4, (g_pb z)⁻¹ s d * (∑ k : Fin 4, g_pb z d k * christoffel4 g_pb z k a b) := by
-            simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
-      _ = ∑ d : Fin 4, (g_pb z)⁻¹ s d *
-            (∑ τ : Fin 4, ∑ σ : Fin 4, g (Ξ z) τ σ * J z τ d * X_vec σ) := by
-            refine Finset.sum_congr rfl fun d _ => by rw [hlow_eq d a b]
-      _ = ∑ σ : Fin 4, ((g_pb z)⁻¹ * (J z).transpose * g (Ξ z)) s σ * X_vec σ := by
-            simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_four]; ring
-      _ = ∑ σ : Fin 4, (J z)⁻¹ s σ * X_vec σ := by rw [hmat_id]
-  -- Part (2): Multiply Part (1) on the left by J z σ s
-  have h2 : ∀ σ a b : Fin 4,
-      pderiv4 a (fun w => J w σ b) z =
-        (∑ d : Fin 4, J z σ d * christoffel4 g_pb z d a b) -
-        (∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) σ μ ν * J z μ a * J z ν b) := by
-    intro σ a b
-    have hJJinv : J z * (J z)⁻¹ = 1 :=
-      Matrix.mul_nonsing_inv (J z) (isUnit_iff_ne_zero.mpr hdet_J)
     let X_vec : Fin 4 → ℝ := fun τ =>
       pderiv4 a (fun w => J w τ b) z +
         ∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g (Ξ z) τ μ ν * J z μ a * J z ν b
-    have hsum : ∑ d : Fin 4, J z σ d * christoffel4 g_pb z d a b = X_vec σ := by
-      calc ∑ d : Fin 4, J z σ d * christoffel4 g_pb z d a b
-          = ∑ d : Fin 4, J z σ d * (∑ τ : Fin 4, (J z)⁻¹ d τ * X_vec τ) :=
-              Finset.sum_congr rfl fun d _ => by rw [h1 d a b]
-        _ = ∑ τ : Fin 4, (J z * (J z)⁻¹) σ τ * X_vec τ := by
-              simp only [Matrix.mul_apply, Fin.sum_univ_four]; ring
-        _ = X_vec σ := by rw [hJJinv]; fin_cases σ <;> simp [Matrix.one_apply]
-    dsimp [X_vec] at hsum
-    linarith
+    have hX : X_vec = (J z).mulVec (fun d => christoffel4 g_pb z d a b) :=
+      funext fun τ => eq_sub_iff_add_eq.mp (h2 τ a b)
+    change _ = ((J z)⁻¹.mulVec X_vec) s
+    rw [hX, Matrix.mulVec_mulVec,
+      Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdet_J), Matrix.one_mulVec]
   -- Part (3): Derivative of (J w)⁻¹ e σ from (J w)⁻¹ * J w = 1 on a neighborhood of z
   refine ⟨h1, h2, fun e c σ => ?_⟩
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   have hJinv_sm : ∀ p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => (J w)⁻¹ p q) V_nz :=
     fun p q => contDiffOn_matrix4_inv (fun i j => (hJ_sm i j).mono (fun _ hw => hw.1))
@@ -1308,12 +1183,7 @@ theorem covDerivVec10_pullbackSym2_4_eq
   have hJ_sm : ∀ μ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => J w μ a) V :=
     contDiffOn_jacobianMat4 hOpenV hΞ
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   have hJinv_d : ∀ p q : Fin 4, DifferentiableAt ℝ (fun w => (J w)⁻¹ p q) z := fun p q =>
     ((contDiffOn_matrix4_inv (fun i j => (hJ_sm i j).mono (fun _ hw => hw.1))
@@ -1359,12 +1229,7 @@ theorem covDeriv11_pullbackSym2_4_eq
   have hJ_sm : ∀ μ a : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => J w μ a) V :=
     contDiffOn_jacobianMat4 hOpenV hΞ
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   have hJd (μ a : Fin 4) := differentiableComponent4 hOpenV hz (hJ_sm μ a)
   have hJinv_d : ∀ p q : Fin 4, DifferentiableAt ℝ (fun w => (J w)⁻¹ p q) z := fun p q =>
@@ -1417,12 +1282,7 @@ theorem covDeriv2Vec10_pullbackSym2_4_eq
   intro J
   have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   have hX_coord := smoothComponent4 hX
   have hB_sm : ∀ σ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => covDerivVec10_4 g X x ν σ) U := by
@@ -1528,12 +1388,7 @@ theorem riemann4_pullbackSym2_4_eq
   -- Apply to X_ρ = const basisVec4 ρ on U and pullbackVec4 Ξ X_ρ on V_nz
   have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   have hg_pb_sm : ∀ p q : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => pullbackSym2_4 Ξ g w p q) V_nz := by
     intro p q
@@ -1655,12 +1510,7 @@ theorem covDeriv13_pullbackSym2_4_eq
   have hgam := christoffel4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
   have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   have hJd (μ p : Fin 4) := differentiableComponent4 hOpenV hz (hJ_sm μ p)
   have hJinv_d : ∀ p q : Fin 4, DifferentiableAt ℝ (fun w => (J w)⁻¹ p q) z := fun p q =>
@@ -1977,12 +1827,7 @@ theorem covDeriv14_pullbackSym2_4_eq
   have hgam := christoffel4_pullbackSym2_4_eq hOpenV hOpenU hΞ hMaps hg hSymm hdet_g hz hdet_J
   have hJ_sm := contDiffOn_jacobianMat4 hOpenV hΞ
   let V_nz : Set Vec4 := {w ∈ V | (J w).det ≠ 0}
-  have hOpen_Vnz : IsOpen V_nz := by
-    rw [isOpen_iff_mem_nhds]
-    rintro w ⟨hwV, hwnz⟩
-    have hcAt : ContinuousAt (fun u => (J u).det) w :=
-      ((contDiffOn_matrix4_det hJ_sm).contDiffAt (hOpenV.mem_nhds hwV)).continuousAt
-    exact Filter.inter_mem (hOpenV.mem_nhds hwV) (hcAt.eventually_ne hwnz)
+  have hOpen_Vnz : IsOpen V_nz := isOpen_matrix4_regular hOpenV hJ_sm
   have hz_Vnz : z ∈ V_nz := ⟨hz, hdet_J⟩
   let R_pb : Fin 4 → Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ := fun α w e' a' b' d' =>
     ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,

@@ -381,6 +381,70 @@ lemma abs_tensorFrame13_penroseQuadForm_le
     linarith
   linarith
 
+private lemma tensorFrame13_endomorphAct_sum2
+    (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
+    (M_fn : Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (R_fn : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (cM cR : Fin 4 → ℝ) (A₀ B₀ C₁ D₁ : Fin 4) :
+    (∑ β : Fin 4, ∑ α : Fin 4, cM β * cR α *
+      tensorFrame13 E Ei
+        (fun σ ρ μ ν => endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
+        A₀ B₀ C₁ D₁) =
+    tensorFrame13 E Ei
+      (endomorphAct13_4
+        (fun _ s l => ∑ β : Fin 4, cM β * M_fn β s l)
+        (fun _ s r m n => ∑ α : Fin 4, cR α * R_fn α s r m n) 0)
+      A₀ B₀ C₁ D₁ := by
+  have hpull_α : ∀ β : Fin 4,
+      (∑ α : Fin 4, cM β * cR α *
+        tensorFrame13 E Ei
+          (fun σ ρ μ ν => endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
+          A₀ B₀ C₁ D₁) =
+      cM β * tensorFrame13 E Ei
+        (endomorphAct13_4 (fun _ => M_fn β)
+          (fun _ s r m n => ∑ α : Fin 4, cR α * R_fn α s r m n) 0) A₀ B₀ C₁ D₁ := by
+    intro β
+    have h1 : (∑ α : Fin 4, cM β * cR α *
+        tensorFrame13 E Ei
+          (fun σ ρ μ ν => endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
+          A₀ B₀ C₁ D₁) =
+        cM β * tensorFrame13 E Ei
+          (fun σ ρ μ ν => ∑ α : Fin 4, cR α *
+            endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
+          A₀ B₀ C₁ D₁ := by
+      rw [tensorFrame13_sum_wc, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun α _ => ?_
+      rw [tensorFrame13_smul_tr]; ring
+    rw [h1]; congr 2; ext σ ρ μ ν
+    unfold endomorphAct13_4
+    simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
+    congr 1
+    · congr 1
+      · congr 1
+        · rw [Finset.sum_comm]
+          exact contractCongr2 fun lam α => by ring
+        · rw [Finset.sum_comm]
+          exact contractCongr2 fun lam α => by ring
+      · rw [Finset.sum_comm]
+        exact contractCongr2 fun lam α => by ring
+    · rw [Finset.sum_comm]
+      exact contractCongr2 fun lam α => by ring
+  simp_rw [hpull_α, ← tensorFrame13_smul_tr, ← tensorFrame13_sum_wc]
+  congr 1; ext σ ρ μ ν
+  unfold endomorphAct13_4
+  simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
+  congr 1
+  · congr 1
+    · congr 1
+      · rw [Finset.sum_comm]
+        exact contractCongr3 fun lam β α => by ring
+      · rw [Finset.sum_comm]
+        exact contractCongr3 fun lam β α => by ring
+    · rw [Finset.sum_comm]
+      exact contractCongr3 fun lam β α => by ring
+  · rw [Finset.sum_comm]
+    exact contractCongr3 fun lam β α => by ring
+
 /-- Frame contraction bound for `christoffelAct14_4 Γ0 S0`:
 `|∑ β, ∑ α, E β G' * E α F' * tensorFrame13 E Ei (christoffelAct14_4 Γ0 S0 0 β α) A B C D| ≤
   20 * K_Γ * K_S`. -/
@@ -401,36 +465,19 @@ lemma abs_tensorFrame13_christoffelAct14_le
   let ΓE := tensorFrame12 E Ei Γ0
   let SE : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ := fun F₀ P Q R' T' =>
     ∑ α : Fin 4, E α F₀ * tensorFrame13 E Ei (S0 α) P Q R' T'
-  have hslot1 :
-      (∑ β : Fin 4, ∑ α : Fin 4, E β G' * E α F' *
-        tensorFrame13 E Ei (fun σ ρ μ ν => ∑ lam : Fin 4, Γ0 σ β lam * S0 α lam ρ μ ν) A B C D) =
-      ∑ L : Fin 4, ΓE A G' L * SE F' L B C D := by
-    rw [sum2_tf13_sum_lam]
-    trans (∑ lam : Fin 4,
-      (∑ σ : Fin 4, ∑ β : Fin 4, Ei A σ * Γ0 σ β lam * E β G') *
-      (∑ α : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-        E α F' * S0 α lam ρ μ ν * E ρ B * E μ C * E ν D))
-    · refine Finset.sum_congr rfl fun lam _ => ?_
-      rw [factor_sum2_4]
-      refine reindexSix ![1, 2, 0, 3, 4, 5] ![2, 0, 1, 3, 4, 5]
-        (by intro k; fin_cases k <;> rfl) ?_
-      intro i j k l m n
-      dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.head_cons]
-      ring
-    · rw [frame_insert_one_tr hEmul]
-      refine Finset.sum_congr rfl fun L _ => ?_
-      have ha : (∑ lam : Fin 4,
-          (∑ σ : Fin 4, ∑ β : Fin 4, Ei A σ * Γ0 σ β lam * E β G') * E lam L) = ΓE A G' L := by
-        unfold ΓE tensorFrame12; simp_rw [Finset.sum_mul]
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-        rw [Finset.sum_comm]
-      have hb : (∑ lam : Fin 4, Ei L lam *
-          (∑ α : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-            E α F' * S0 α lam ρ μ ν * E ρ B * E μ C * E ν D)) = SE F' L B C D := by
-        unfold SE tensorFrame13; simp_rw [Finset.mul_sum]
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun α _ => ?_
-        exact contractCongr4 fun lam ρ μ ν => by ring
-      rw [ha, hb]
+  -- Separate the derivative slot from the ordinary (1,3) endomorphism action.
+  have hact (β α : Fin 4) :
+      tensorFrame13 E Ei
+        (fun σ ρ μ ν => christoffelAct14_4 (fun _ => Γ0) (fun _ => S0) 0 β α σ ρ μ ν)
+        A B C D =
+      tensorFrame13 E Ei
+        (endomorphAct13_4 (fun _ s l => Γ0 s β l) (fun _ => S0 α) 0) A B C D -
+      tensorFrame13 E Ei (fun σ ρ μ ν => ∑ l, Γ0 l β α * S0 l σ ρ μ ν) A B C D := by
+    rw [← tensorFrame13_sub_tr]
+    congr 1
+    funext σ ρ μ ν
+    unfold christoffelAct14_4 endomorphAct13_4
+    ring
   have hslot2 :
       (∑ β : Fin 4, ∑ α : Fin 4, E β G' * E α F' *
         tensorFrame13 E Ei (fun σ ρ μ ν => ∑ lam : Fin 4, Γ0 lam β α * S0 lam σ ρ μ ν) A B C D) =
@@ -455,102 +502,11 @@ lemma abs_tensorFrame13_christoffelAct14_le
         unfold ΓE tensorFrame12; simp_rw [Finset.mul_sum]
         exact contractCongr3 fun lam β α => by ring
       rw [ha, hb, mul_comm]
-  have hslot3 :
-      (∑ β : Fin 4, ∑ α : Fin 4, E β G' * E α F' *
-        tensorFrame13 E Ei (fun σ ρ μ ν => ∑ lam : Fin 4, Γ0 lam β ρ * S0 α σ lam μ ν) A B C D) =
-      ∑ L : Fin 4, ΓE L G' B * SE F' A L C D := by
-    rw [sum2_tf13_sum_lam]
-    trans (∑ lam : Fin 4,
-      (∑ α : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-        E α F' * Ei A σ * S0 α σ lam μ ν * E μ C * E ν D) *
-      (∑ β : Fin 4, ∑ ρ : Fin 4, Γ0 lam β ρ * E β G' * E ρ B))
-    · refine Finset.sum_congr rfl fun lam _ => ?_
-      rw [mul_comm, factor_sum2_4]
-      refine reindexSix ![0, 2, 3, 1, 4, 5] ![0, 3, 1, 2, 4, 5]
-        (by intro k; fin_cases k <;> rfl) ?_
-      intro i j k l m n
-      dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.head_cons]
-      ring
-    · rw [frame_insert_one_tr hEmul]
-      refine Finset.sum_congr rfl fun L _ => ?_
-      have ha : (∑ lam : Fin 4,
-          (∑ α : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-            E α F' * Ei A σ * S0 α σ lam μ ν * E μ C * E ν D) * E lam L) = SE F' A L C D := by
-        unfold SE tensorFrame13; simp_rw [Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun α _ => ?_
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-        exact contractCongr3 fun lam μ ν => by ring
-      have hb : (∑ lam : Fin 4, Ei L lam *
-          (∑ β : Fin 4, ∑ ρ : Fin 4, Γ0 lam β ρ * E β G' * E ρ B)) = ΓE L G' B := by
-        unfold ΓE tensorFrame12; simp_rw [Finset.mul_sum]
-        exact contractCongr3 fun lam β ρ => by ring
-      rw [ha, hb, mul_comm]
-  have hslot4 :
-      (∑ β : Fin 4, ∑ α : Fin 4, E β G' * E α F' *
-        tensorFrame13 E Ei (fun σ ρ μ ν => ∑ lam : Fin 4, Γ0 lam β μ * S0 α σ ρ lam ν) A B C D) =
-      ∑ L : Fin 4, ΓE L G' C * SE F' A B L D := by
-    rw [sum2_tf13_sum_lam]
-    trans (∑ lam : Fin 4,
-      (∑ α : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ ν : Fin 4,
-        E α F' * Ei A σ * S0 α σ ρ lam ν * E ρ B * E ν D) *
-      (∑ β : Fin 4, ∑ μ : Fin 4, Γ0 lam β μ * E β G' * E μ C))
-    · refine Finset.sum_congr rfl fun lam _ => ?_
-      rw [mul_comm, factor_sum2_4]
-      refine reindexSix ![0, 2, 3, 4, 1, 5] ![0, 4, 1, 2, 3, 5]
-        (by intro k; fin_cases k <;> rfl) ?_
-      intro i j k l m n
-      dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.head_cons]
-      ring
-    · rw [frame_insert_one_tr hEmul]
-      refine Finset.sum_congr rfl fun L _ => ?_
-      have ha : (∑ lam : Fin 4,
-          (∑ α : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ ν : Fin 4,
-            E α F' * Ei A σ * S0 α σ ρ lam ν * E ρ B * E ν D) * E lam L) = SE F' A B L D := by
-        unfold SE tensorFrame13; simp_rw [Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun α _ => ?_
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
-        exact contractCongr2 fun lam ν => by ring
-      have hb : (∑ lam : Fin 4, Ei L lam *
-          (∑ β : Fin 4, ∑ μ : Fin 4, Γ0 lam β μ * E β G' * E μ C)) = ΓE L G' C := by
-        unfold ΓE tensorFrame12; simp_rw [Finset.mul_sum]
-        exact contractCongr3 fun lam β μ => by ring
-      rw [ha, hb, mul_comm]
-  have hslot5 :
-      (∑ β : Fin 4, ∑ α : Fin 4, E β G' * E α F' *
-        tensorFrame13 E Ei (fun σ ρ μ ν => ∑ lam : Fin 4, Γ0 lam β ν * S0 α σ ρ μ lam) A B C D) =
-      ∑ L : Fin 4, ΓE L G' D * SE F' A B C L := by
-    rw [sum2_tf13_sum_lam]
-    trans (∑ lam : Fin 4,
-      (∑ α : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4,
-        E α F' * Ei A σ * S0 α σ ρ μ lam * E ρ B * E μ C) *
-      (∑ β : Fin 4, ∑ ν : Fin 4, Γ0 lam β ν * E β G' * E ν D))
-    · refine Finset.sum_congr rfl fun lam _ => ?_
-      rw [mul_comm, factor_sum2_4]
-      refine reindexSix ![0, 2, 3, 4, 5, 1] ![0, 5, 1, 2, 3, 4]
-        (by intro k; fin_cases k <;> rfl) ?_
-      intro i j k l m n
-      dsimp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Matrix.head_cons]
-      ring
-    · rw [frame_insert_one_tr hEmul]
-      refine Finset.sum_congr rfl fun L _ => ?_
-      have ha : (∑ lam : Fin 4,
-          (∑ α : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4,
-            E α F' * Ei A σ * S0 α σ ρ μ lam * E ρ B * E μ C) * E lam L) = SE F' A B C L := by
-        unfold SE tensorFrame13; simp_rw [Finset.sum_mul, Finset.mul_sum]
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun α _ => ?_
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun ρ _ => ?_
-        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun μ _ => ?_
-        exact Finset.sum_congr rfl fun lam _ => by ring
-      have hb : (∑ lam : Fin 4, Ei L lam *
-          (∑ β : Fin 4, ∑ ν : Fin 4, Γ0 lam β ν * E β G' * E ν D)) = ΓE L G' D := by
-        unfold ΓE tensorFrame12; simp_rw [Finset.mul_sum]
-        exact contractCongr3 fun lam β ν => by ring
-      rw [ha, hb, mul_comm]
-  unfold christoffelAct14_4
-  simp_rw [tensorFrame13_sub_tr, mul_sub, Finset.sum_sub_distrib]
-  rw [hslot1, hslot2, hslot3, hslot4, hslot5]
+  simp_rw [hact, mul_sub, Finset.sum_sub_distrib]
+  rw [hslot2, tensorFrame13_endomorphAct_sum2 E Ei (fun β s l => Γ0 s β l) S0
+    (fun β => E β G') (fun α => E α F'), tensorFrame13_endomorphAct_tr hEmul]
+  unfold endomorphAct13_4
+  simp_rw [tensorFrame11_sum_slot, tensorFrame13_sum_slot]
   have h4 : ∀ (a1 a2 : Fin 4 → ℝ),
       (∀ L : Fin 4, |a1 L| ≤ K_Γ) → (∀ L : Fin 4, |a2 L| ≤ K_S) →
       |∑ L : Fin 4, a1 L * a2 L| ≤ 4 * K_Γ * K_S := by
@@ -638,70 +594,6 @@ private lemma collarTransportSumAbs4_bounds_wc
       |collarTransportRaw4 g T Z L₀ A_aux Ω_rot Ψ₀
         (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Q, P, R', T')))))) r q ψ|) ≤ SU
     dsimp only [SU, collarTransportSumAbs4]; linarith
-
-private lemma tensorFrame13_endomorphAct_sum2
-    (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
-    (M_fn : Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (R_fn : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (cM cR : Fin 4 → ℝ) (A₀ B₀ C₁ D₁ : Fin 4) :
-    (∑ β : Fin 4, ∑ α : Fin 4, cM β * cR α *
-      tensorFrame13 E Ei
-        (fun σ ρ μ ν => endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
-        A₀ B₀ C₁ D₁) =
-    tensorFrame13 E Ei
-      (endomorphAct13_4
-        (fun _ s l => ∑ β : Fin 4, cM β * M_fn β s l)
-        (fun _ s r m n => ∑ α : Fin 4, cR α * R_fn α s r m n) 0)
-      A₀ B₀ C₁ D₁ := by
-  have hpull_α : ∀ β : Fin 4,
-      (∑ α : Fin 4, cM β * cR α *
-        tensorFrame13 E Ei
-          (fun σ ρ μ ν => endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
-          A₀ B₀ C₁ D₁) =
-      cM β * tensorFrame13 E Ei
-        (endomorphAct13_4 (fun _ => M_fn β)
-          (fun _ s r m n => ∑ α : Fin 4, cR α * R_fn α s r m n) 0) A₀ B₀ C₁ D₁ := by
-    intro β
-    have h1 : (∑ α : Fin 4, cM β * cR α *
-        tensorFrame13 E Ei
-          (fun σ ρ μ ν => endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
-          A₀ B₀ C₁ D₁) =
-        cM β * tensorFrame13 E Ei
-          (fun σ ρ μ ν => ∑ α : Fin 4, cR α *
-            endomorphAct13_4 (fun _ => M_fn β) (fun _ => R_fn α) 0 σ ρ μ ν)
-          A₀ B₀ C₁ D₁ := by
-      rw [tensorFrame13_sum_wc, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun α _ => ?_
-      rw [tensorFrame13_smul_tr]; ring
-    rw [h1]; congr 2; ext σ ρ μ ν
-    unfold endomorphAct13_4
-    simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
-    congr 1
-    · congr 1
-      · congr 1
-        · rw [Finset.sum_comm]
-          exact contractCongr2 fun lam α => by ring
-        · rw [Finset.sum_comm]
-          exact contractCongr2 fun lam α => by ring
-      · rw [Finset.sum_comm]
-        exact contractCongr2 fun lam α => by ring
-    · rw [Finset.sum_comm]
-      exact contractCongr2 fun lam α => by ring
-  simp_rw [hpull_α, ← tensorFrame13_smul_tr, ← tensorFrame13_sum_wc]
-  congr 1; ext σ ρ μ ν
-  unfold endomorphAct13_4
-  simp_rw [mul_sub, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
-  congr 1
-  · congr 1
-    · congr 1
-      · rw [Finset.sum_comm]
-        exact contractCongr3 fun lam β α => by ring
-      · rw [Finset.sum_comm]
-        exact contractCongr3 fun lam β α => by ring
-    · rw [Finset.sum_comm]
-      exact contractCongr3 fun lam β α => by ring
-  · rw [Finset.sum_comm]
-    exact contractCongr3 fun lam β α => by ring
 
 private lemma ikWaveRHS_S2_bound
     {E Ei Ginv : Matrix (Fin 4) (Fin 4) ℝ}

@@ -53,6 +53,12 @@ lemma pullbackSym2_4_congr_eventuallyEq {F₁ F₂ : Vec4 → Vec4} {g : Sym2Fie
   unfold pullbackSym2_4
   rw [jacobianMat4_congr_eventuallyEq hev, hev.self_of_nhds]
 
+private lemma affine_radius_bound {r₁ a₀ r_aff0 : ℝ}
+    (ha₀ : 0 < a₀) (hr₁ : 0 < r₁) (hr : r₁ ≤ r_aff0 / (3 * a₀ ^ 2)) :
+    2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
+  have h := (le_div_iff₀ (by positivity : 0 < 3 * a₀ ^ 2)).mp hr
+  nlinarith only [h, hr₁, sq_pos_of_pos ha₀]
+
 /-- On `modelNonpoleBox4 r₁`, the chart factorization `Ξ_shell ∘ modelNonpoleChart4 =
 Ξ_aff ∘ modelToAffineChart4 a₀ Ω_rot` implies:
 1. `pullbackSym2_4 modelNonpoleChart4 (pullbackSym2_4 Ξ_shell g) w =
@@ -90,17 +96,7 @@ lemma modelNonpole_pullback_factorization_and_reg
   have hOpenB := isOpen_modelNonpoleBox4 r₁
   have hOpenU := isOpen_modelShellCollar4 r₁
   have hOpenBox := isOpen_affineGncBox4 r_aff0
-  have hr₁_aff : 2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
-    have h1 : 2 * a₀ ^ 2 * r₁ ≤ 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) :=
-      mul_le_mul_of_nonneg_left hr₁_fn (by positivity)
-    have h2 : 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) = (2 / 3 : ℝ) * r_aff0 := by
-      field_simp [ha₀.ne']
-    have hr0_nn : 0 ≤ r_aff0 := by
-      have h3 : 0 < r_aff0 / (3 * a₀ ^ 2) * (3 * a₀ ^ 2) :=
-        mul_pos (lt_of_lt_of_le hr₁_pos hr₁_fn) (by positivity)
-      rw [div_mul_cancel₀ _ (by positivity)] at h3
-      exact h3.le
-    linarith
+  have hr₁_aff := affine_radius_bound ha₀ hr₁_pos hr₁_fn
   have hnp := modelNonpoleChart4_properties hr₁_pos hr₁_half
   have hτ := modelToAffineChart4_properties (Ω_rot := Ω_rot) ha₀ hr₁_aff
   have hz_U : modelNonpoleChart4 w ∈ modelShellCollar4 r₁ := hnp.2.1 hw
@@ -522,17 +518,7 @@ private lemma modelShell_K_geodesic_aux
   let χ := modelNonpoleChart4
   let B := modelNonpoleBox4 r₁
   have hOpenU := isOpen_modelShellCollar4 r₁
-  have hr₁_aff : 2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
-    have h1 : 2 * a₀ ^ 2 * r₁ ≤ 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) :=
-      mul_le_mul_of_nonneg_left hr₁_fn (by positivity)
-    have h2 : 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) = (2 / 3 : ℝ) * r_aff0 := by
-      field_simp [ha₀.ne']
-    have hr0_nn : 0 ≤ r_aff0 := by
-      have h3 : 0 < r_aff0 / (3 * a₀ ^ 2) * (3 * a₀ ^ 2) :=
-        mul_pos (lt_of_lt_of_le hr₁_pos hr₁_fn) (by positivity)
-      rw [div_mul_cancel₀ _ (by positivity)] at h3
-      exact h3.le
-    linarith
+  have hr₁_aff := affine_radius_bound ha₀ hr₁_pos hr₁_fn
   have hOpenB := isOpen_modelNonpoleBox4 r₁
   have hOpenBox := isOpen_affineGncBox4 r_aff0
   have hnp := modelNonpoleChart4_properties hr₁_pos hr₁_half
@@ -855,17 +841,7 @@ lemma modelShell_L0_and_K_properties
   have hOpenU := isOpen_modelShellCollar4 r₁
   have hOpenB := isOpen_modelNonpoleBox4 r₁
   have hOpenBox := isOpen_affineGncBox4 r_aff0
-  have hr₁_aff : 2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
-    have h1 : 2 * a₀ ^ 2 * r₁ ≤ 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) :=
-      mul_le_mul_of_nonneg_left hr₁_fn (by positivity)
-    have h2 : 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) = (2 / 3 : ℝ) * r_aff0 := by
-      field_simp [ha₀.ne']
-    have hr0_nn : 0 ≤ r_aff0 := by
-      have h3 : 0 < r_aff0 / (3 * a₀ ^ 2) * (3 * a₀ ^ 2) :=
-        mul_pos (lt_of_lt_of_le hr₁_pos hr₁_fn) (by positivity)
-      rw [div_mul_cancel₀ _ (by positivity)] at h3
-      exact h3.le
-    linarith
+  have hr₁_aff := affine_radius_bound ha₀ hr₁_pos hr₁_fn
   have hnp := modelNonpoleChart4_properties hr₁_pos hr₁_half
   have hcols := modelNonpoleChart4_surj_and_columns hr₁_pos hr₁_half ha₀
   have hτ := modelToAffineChart4_properties (Ω_rot := Ω_rot) ha₀ hr₁_aff
@@ -1555,18 +1531,6 @@ lemma modelNonpole_pullback_lieDerivZ
   rw [hfn_eq] at hlhs_d
   exact (hrhs_d.unique hlhs_d)
 
-private def iterPderiv1_mc : ℕ → (Vec4 → ℝ) → Vec4 → ℝ
-  | 0, h => h
-  | m + 1, h => pderiv4 1 (iterPderiv1_mc m h)
-
-private lemma iterPderiv1_mc_succ_right (m : ℕ) (h : Vec4 → ℝ) :
-    iterPderiv1_mc (m + 1) h = iterPderiv1_mc m (pderiv4 1 h) := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-      change pderiv4 1 (iterPderiv1_mc (m + 1) h) = pderiv4 1 (iterPderiv1_mc m (pderiv4 1 h))
-      rw [ih]
-
 /-- Radial gauge `(ℒ_{Z_W} g_W)(L₀_W, ·) = 0` on `modelShellCollar4 r₁` and all-order transverse
 jet vanishing `iterLieScalar4 m L₀_W (ℒ_{Z_W} g_W) = 0` on `modelShellHorizon4 r₁`. -/
 lemma modelShell_lieDerivZ_radial_and_jets
@@ -1613,17 +1577,7 @@ lemma modelShell_lieDerivZ_radial_and_jets
   have hOpenU := isOpen_modelShellCollar4 r₁
   have hOpenB := isOpen_modelNonpoleBox4 r₁
   have hOpenBox := isOpen_affineGncBox4 r_aff0
-  have hr₁_aff : 2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
-    have h1 : 2 * a₀ ^ 2 * r₁ ≤ 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) :=
-      mul_le_mul_of_nonneg_left hr₁_fn (by positivity)
-    have h2 : 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) = (2 / 3 : ℝ) * r_aff0 := by
-      field_simp [ha₀.ne']
-    have hr0_nn : 0 ≤ r_aff0 := by
-      have h3 : 0 < r_aff0 / (3 * a₀ ^ 2) * (3 * a₀ ^ 2) :=
-        mul_pos (lt_of_lt_of_le hr₁_pos hr₁_fn) (by positivity)
-      rw [div_mul_cancel₀ _ (by positivity)] at h3
-      exact h3.le
-    linarith
+  have hr₁_aff := affine_radius_bound ha₀ hr₁_pos hr₁_fn
   have hnp := modelNonpoleChart4_properties hr₁_pos hr₁_half
   have hcols := modelNonpoleChart4_surj_and_columns hr₁_pos hr₁_half ha₀
   have hτ := modelToAffineChart4_properties (Ω_rot := Ω_rot) ha₀ hr₁_aff
@@ -1740,24 +1694,18 @@ lemma modelShell_lieDerivZ_radial_and_jets
         exact ContDiffOn.sum fun μ _ =>
           (((EuclideanSpace.proj (𝕜 := ℝ) μ).contDiff.comp_contDiffOn hL₀_sm).mul
             (contDiffOn_pderiv4_of_isOpen hOpenU ihm μ))
-  have hiter1_sm : ∀ (m : ℕ) {h : Vec4 → ℝ},
-      ContDiffOn ℝ (⊤ : ℕ∞) h B → ContDiffOn ℝ (⊤ : ℕ∞) (iterPderiv1_mc m h) B := by
-    intro m
-    induction m with
-    | zero => intro h hh; exact hh
-    | succ m ih => intro h hh; exact contDiffOn_pderiv4_of_isOpen hOpenB (ih hh) 1
   have hiterLie_χ : ∀ (m : ℕ) {f : Vec4 → ℝ},
       ContDiffOn ℝ (⊤ : ℕ∞) f U →
       ∀ u ∈ B, iterLieScalar4 m L₀_W f (χ u) =
-        ((a₀ ^ 2 * (1 + (u 2) ^ 2))⁻¹) ^ m * iterPderiv1_mc m (f ∘ χ) u := by
+        ((a₀ ^ 2 * (1 + (u 2) ^ 2))⁻¹) ^ m * iterPderiv4 (List.replicate m 1) (f ∘ χ) u := by
     intro m
     induction m with
-    | zero => intro f _ u _; simp [iterLieScalar4, iterPderiv1_mc]
+    | zero => intro f _ u _; simp [iterLieScalar4]
     | succ m ih =>
         intro f hf u hu
         have hfm_sm := hiterLie_sm m hf
         have hfχ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (f ∘ χ) B := hf.comp hnp.1 hnp.2.1
-        have hit_sm := hiter1_sm m hfχ_sm
+        have hit_sm := contDiffOn_iterPderiv4 hOpenB hfχ_sm (List.replicate m 1)
         let Γfn : Vec4 → ℝ := fun v => a₀ ^ 2 * (1 + (v 2) ^ 2)
         have hΓ_pos : ∀ v : Vec4, 0 < Γfn v := fun v => by dsimp only [Γfn]; positivity
         have hL_col : ∀ μ : Fin 4, L₀_W (χ u) μ = (Γfn u)⁻¹ * jacobianMat4 χ u μ 1 := by
@@ -1777,7 +1725,7 @@ lemma modelShell_lieDerivZ_radial_and_jets
           simp_rw [hL_col]
           simp only [Fin.sum_univ_four]; ring
         have hev_ih : ((iterLieScalar4 m L₀_W f) ∘ χ) =ᶠ[𝓝 u]
-            fun v => ((Γfn v)⁻¹) ^ m * iterPderiv1_mc m (f ∘ χ) v := by
+            fun v => ((Γfn v)⁻¹) ^ m * iterPderiv4 (List.replicate m 1) (f ∘ χ) v := by
           filter_upwards [hOpenB.mem_nhds hu] with v hv using ih hf v hv
         have hc_sm : ContDiff ℝ (⊤ : ℕ∞) (fun v : Vec4 => ((Γfn v)⁻¹) ^ m) := by
           have p2 : ContDiff ℝ (⊤ : ℕ∞) (fun v : Vec4 => v 2) :=
@@ -1792,143 +1740,35 @@ lemma modelShell_lieDerivZ_radial_and_jets
               fun _ => ((Γfn u)⁻¹) ^ m := by
             ext t; dsimp only [Γfn]; rw [add_smul_basisVec4_coord]; simp
           rw [hfn]; exact hasDerivAt_const 0 _
-        have hd_it : DifferentiableAt ℝ (iterPderiv1_mc m (f ∘ χ)) u :=
+        have hd_it : DifferentiableAt ℝ (iterPderiv4 (List.replicate m 1) (f ∘ χ)) u :=
           (hit_sm.contDiffAt (hOpenB.mem_nhds hu)).differentiableAt (by simp)
         have hpd_rhs : pderiv4 1 ((iterLieScalar4 m L₀_W f) ∘ χ) u =
-            ((Γfn u)⁻¹) ^ m * iterPderiv1_mc (m + 1) (f ∘ χ) u := by
+            ((Γfn u)⁻¹) ^ m * iterPderiv4 (List.replicate (m + 1) 1) (f ∘ χ) u := by
           have h1 : pderiv4 1 ((iterLieScalar4 m L₀_W f) ∘ χ) u =
-              pderiv4 1 (fun v => ((Γfn v)⁻¹) ^ m * iterPderiv1_mc m (f ∘ χ) v) u := by
+              pderiv4 1 (fun v => ((Γfn v)⁻¹) ^ m * iterPderiv4 (List.replicate m 1) (f ∘ χ) v) u := by
             unfold pderiv4; rw [hev_ih.fderiv_eq]
           rw [h1, pderiv4_mul hd_c hd_it 1, hpd_c, zero_mul, zero_add]
           rfl
         rw [hstep1, hpd_rhs, pow_succ']
         ring
-  -- Flatness predicate and closure under sums and C^∞ multiplication on B
-  let IsFlat1B : ℕ → (Vec4 → ℝ) → Prop := fun m h =>
-    ContDiffOn ℝ (⊤ : ℕ∞) h B ∧
-    ∀ k ≤ m, ∀ w ∈ B, w 1 = 0 → iterPderiv1_mc k h w = 0
-  have hiter1_add : ∀ (k : ℕ) {h₁ h₂ : Vec4 → ℝ},
-      ContDiffOn ℝ (⊤ : ℕ∞) h₁ B → ContDiffOn ℝ (⊤ : ℕ∞) h₂ B →
-      ∀ u ∈ B, iterPderiv1_mc k (fun v => h₁ v + h₂ v) u =
-        iterPderiv1_mc k h₁ u + iterPderiv1_mc k h₂ u := by
-    intro k
-    induction k with
-    | zero => intro h₁ h₂ _ _ u _; rfl
-    | succ k ih =>
-        intro h₁ h₂ hh₁ hh₂ u hu
-        have hev : iterPderiv1_mc k (fun v => h₁ v + h₂ v) =ᶠ[𝓝 u]
-            fun v => iterPderiv1_mc k h₁ v + iterPderiv1_mc k h₂ v := by
-          filter_upwards [hOpenB.mem_nhds hu] with v hv using ih hh₁ hh₂ v hv
-        have hd₁ : DifferentiableAt ℝ (iterPderiv1_mc k h₁) u :=
-          ((hiter1_sm k hh₁).contDiffAt (hOpenB.mem_nhds hu)).differentiableAt (by simp)
-        have hd₂ : DifferentiableAt ℝ (iterPderiv1_mc k h₂) u :=
-          ((hiter1_sm k hh₂).contDiffAt (hOpenB.mem_nhds hu)).differentiableAt (by simp)
-        change pderiv4 1 (iterPderiv1_mc k (fun v => h₁ v + h₂ v)) u = _
-        have heq_p : pderiv4 1 (iterPderiv1_mc k (fun v => h₁ v + h₂ v)) u =
-            pderiv4 1 (fun v => iterPderiv1_mc k h₁ v + iterPderiv1_mc k h₂ v) u := by
-          unfold pderiv4; rw [hev.fderiv_eq]
-        rw [heq_p, pderiv4_add hd₁ hd₂ 1]
-        rfl
-  have hzero_it : ∀ (k : ℕ) (w : Vec4), iterPderiv1_mc k (fun _ => (0 : ℝ)) w = 0 := by
-    intro k
-    induction k with
-    | zero => intro _; rfl
-    | succ k ih =>
-        intro w
-        have hfn : iterPderiv1_mc k (fun _ : Vec4 => (0 : ℝ)) = fun _ => (0 : ℝ) := funext ih
-        change pderiv4 1 (iterPderiv1_mc k (fun _ => (0 : ℝ))) w = 0
-        rw [hfn]; unfold pderiv4; rw [fderiv_const_apply, zero_apply]
-  have hFlat_zero : ∀ m : ℕ, IsFlat1B m (fun _ => (0 : ℝ)) :=
-    fun _ => ⟨contDiffOn_const, fun k _ w _ _ => hzero_it k w⟩
-  have hFlat_add : ∀ {m : ℕ} {h₁ h₂ : Vec4 → ℝ},
-      IsFlat1B m h₁ → IsFlat1B m h₂ → IsFlat1B m (fun u => h₁ u + h₂ u) := by
-    intro m h₁ h₂ hh₁ hh₂
-    refine ⟨hh₁.1.add hh₂.1, fun k hk w hw hw1 => ?_⟩
-    rw [hiter1_add k hh₁.1 hh₂.1 w hw, hh₁.2 k hk w hw hw1, hh₂.2 k hk w hw hw1, add_zero]
-  have hFlat_sum : ∀ {ι : Type} [DecidableEq ι] (s : Finset ι) (m : ℕ) (F : ι → Vec4 → ℝ),
-      (∀ i ∈ s, IsFlat1B m (F i)) → IsFlat1B m (fun u => ∑ i ∈ s, F i u) := by
-    intro ι _ s m F
-    refine Finset.induction_on s ?_ ?_
-    · intro _; simpa using hFlat_zero m
-    · intro a s has ih hall
-      have h1 := hall a (Finset.mem_insert_self a s)
-      have h2 := ih fun i hi => hall i (Finset.mem_insert_of_mem hi)
-      have hsum := hFlat_add h1 h2
-      refine ⟨hsum.1.congr fun u _ => by simp [Finset.sum_insert has], fun k hk w hw hw1 => ?_⟩
-      have hev : (fun u => ∑ i ∈ insert a s, F i u) = fun u => F a u + ∑ i ∈ s, F i u := by
-        ext u; exact Finset.sum_insert has
-      rw [hev]
-      exact hsum.2 k hk w hw hw1
-  have hFlat_mul : ∀ (m : ℕ) {c h : Vec4 → ℝ},
-      ContDiffOn ℝ (⊤ : ℕ∞) c B → IsFlat1B m h → IsFlat1B m (fun u => c u * h u) := by
-    intro m
-    induction m with
-    | zero =>
-        intro c h hc hh
-        refine ⟨hc.mul hh.1, fun k hk w hw hw1 => ?_⟩
-        have hk0 : k = 0 := Nat.eq_zero_of_le_zero hk
-        subst hk0
-        have hh0 : h w = 0 := hh.2 0 le_rfl w hw hw1
-        change c w * h w = 0
-        rw [hh0, mul_zero]
-    | succ m ih =>
-        intro c h hc hh
-        refine ⟨hc.mul hh.1, fun k hk w hw hw1 => ?_⟩
-        cases k with
-        | zero =>
-            have hh0 : h w = 0 := hh.2 0 (Nat.zero_le _) w hw hw1
-            change c w * h w = 0
-            rw [hh0, mul_zero]
-        | succ j =>
-            have hj : j ≤ m := Nat.le_of_succ_le_succ hk
-            have hh_m : IsFlat1B m h :=
-              ⟨hh.1, fun l hl => hh.2 l (Nat.le_succ_of_le hl)⟩
-            have hp1_h : IsFlat1B m (pderiv4 1 h) := by
-              refine ⟨contDiffOn_pderiv4_of_isOpen hOpenB hh.1 1, fun l hl u hu hu1 => ?_⟩
-              rw [← iterPderiv1_mc_succ_right l h]
-              exact hh.2 (l + 1) (Nat.succ_le_succ hl) u hu hu1
-            have hterm1 := ih (contDiffOn_pderiv4_of_isOpen hOpenB hc 1) hh_m
-            have hterm2 := ih hc hp1_h
-            have hcomb := hFlat_add hterm1 hterm2
-            rw [iterPderiv1_mc_succ_right j (fun u => c u * h u)]
-            have hev_p1 : ∀ u ∈ B, pderiv4 1 (fun v => c v * h v) u =
-                pderiv4 1 c u * h u + c u * pderiv4 1 h u := fun u hu =>
-              pderiv4_mul ((hc.contDiffAt (hOpenB.mem_nhds hu)).differentiableAt (by simp))
-                ((hh.1.contDiffAt (hOpenB.mem_nhds hu)).differentiableAt (by simp)) 1
-            have hev_it : ∀ (l : ℕ), ∀ u ∈ B,
-                iterPderiv1_mc l (pderiv4 1 (fun v => c v * h v)) u =
-                  iterPderiv1_mc l (fun v => pderiv4 1 c v * h v + c v * pderiv4 1 h v) u := by
-              intro l
-              induction l with
-              | zero => intro u hu; exact hev_p1 u hu
-              | succ l ihl =>
-                  intro u hu
-                  have hev_loc : iterPderiv1_mc l (pderiv4 1 (fun v => c v * h v)) =ᶠ[𝓝 u]
-                      iterPderiv1_mc l (fun v => pderiv4 1 c v * h v + c v * pderiv4 1 h v) := by
-                    filter_upwards [hOpenB.mem_nhds hu] with v hv using ihl v hv
-                  change (fderiv ℝ (iterPderiv1_mc l (pderiv4 1 (fun v => c v * h v))) u) (basisVec4 1) =
-                      (fderiv ℝ (iterPderiv1_mc l (fun v => pderiv4 1 c v * h v + c v * pderiv4 1 h v)) u) (basisVec4 1)
-                  rw [hev_loc.fderiv_eq]
-            rw [hev_it j w hw]
-            exact hcomb.2 j hj w hw hw1
   -- Transverse flatness of pderiv4 3 (G_aff · α β) ∘ τ on B
   have hFlat_G3 : ∀ (m : ℕ) (α β : Fin 4),
-      IsFlat1B m (fun u => pderiv4 3 (fun z => G_aff z α β) (τ u)) := by
+      IsHorFlatUpTo B m (fun u => pderiv4 3 (fun z => G_aff z α β) (τ u)) := by
     intro m α β
     let F3 : Vec4 → ℝ := pderiv4 3 (fun z => G_aff z α β)
     have hF3_sm : ContDiffOn ℝ (⊤ : ℕ∞) F3 (affineGncBox4 r_aff0) :=
       contDiffOn_pderiv4_of_isOpen hOpenBox (hG_sm α β) 3
     have hcomp_sm : ContDiffOn ℝ (⊤ : ℕ∞) (F3 ∘ τ) B := hF3_sm.comp hτ.1.contDiffOn hτ.2.1
     have hchain_k : ∀ (k : ℕ), ∀ u ∈ B,
-        iterPderiv1_mc k (F3 ∘ τ) u =
+        iterPderiv4 (List.replicate k 1) (F3 ∘ τ) u =
           (a₀ ^ 2 * (1 + (u 2) ^ 2)) ^ k *
             iterPderiv4 (List.replicate k 1) F3 (τ u) := by
       intro k
       induction k with
-      | zero => intro u _; simp [iterPderiv1_mc]
+      | zero => intro u _; simp
       | succ k ih =>
           intro u hu
-          have hev_ih : iterPderiv1_mc k (F3 ∘ τ) =ᶠ[𝓝 u]
+          have hev_ih : iterPderiv4 (List.replicate k 1) (F3 ∘ τ) =ᶠ[𝓝 u]
               fun v => (a₀ ^ 2 * (1 + (v 2) ^ 2)) ^ k *
                 iterPderiv4 (List.replicate k 1) F3 (τ v) := by
             filter_upwards [hOpenB.mem_nhds hu] with v hv using ih v hv
@@ -1960,16 +1800,16 @@ lemma modelShell_lieDerivZ_radial_and_jets
               Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
               Matrix.cons_val_fin_one, Matrix.empty_val', zero_mul, zero_add]
             norm_num; dsimp only [Γfn, τ]
-          change pderiv4 1 (iterPderiv1_mc k (F3 ∘ τ)) u = _
-          have heq_p : pderiv4 1 (iterPderiv1_mc k (F3 ∘ τ)) u =
+          change pderiv4 1 (iterPderiv4 (List.replicate k 1) (F3 ∘ τ)) u = _
+          have heq_p : pderiv4 1 (iterPderiv4 (List.replicate k 1) (F3 ∘ τ)) u =
               pderiv4 1 (fun v => (Γfn v) ^ k * (Gk ∘ τ) v) u := by
             unfold pderiv4; rw [hev_ih.fderiv_eq]; rfl
           rw [heq_p, pderiv4_mul hd_Γ hd_Gk_τ 1, hpd_Γ, zero_mul, zero_add, hpd_Gk]
           dsimp only [Γfn, Gk]
           rw [List.replicate_succ, iterPderiv4_cons, pow_succ]
           ring
-    refine ⟨hcomp_sm, fun k hk w hw hw1 => ?_⟩
-    change iterPderiv1_mc k (F3 ∘ τ) w = 0
+    refine isHorFlatUpTo_of_replicate hOpenB hcomp_sm fun k hk w hw hw1 => ?_
+    change iterPderiv4 (List.replicate k 1) (F3 ∘ τ) w = 0
     rw [hchain_k k w hw]
     have hreg : τ w ∈ affineGncRegSet4 G_aff Ξ_aff r_aff0 := (hfac w hw).2.1
     have hza1 : (τ w) 1 = 0 := by simp [τ, modelToAffineChart4, hw1]
@@ -2066,20 +1906,20 @@ lemma modelShell_lieDerivZ_radial_and_jets
         pderiv4_mul (hJτ_p3 α a).1 (hG_p3 α β).1 3,
         (hJτ_p3 α a).2, (hJτ_p3 β b).2, (hG_p3 α β).2]
     ring
-  have hFlat_πχ : ∀ (m : ℕ) (μ ν : Fin 4), IsFlat1B m ((fun z => π_W z μ ν) ∘ χ) := by
+  have hFlat_πχ : ∀ (m : ℕ) (μ ν : Fin 4), IsHorFlatUpTo B m ((fun z => π_W z μ ν) ∘ χ) := by
     intro m μ ν
     let term : Fin 4 × Fin 4 × Fin 4 × Fin 4 → Vec4 → ℝ := fun idx u =>
       ((jacobianMat4 χ u)⁻¹ idx.1 μ *
-        modelToAffineJacMat4 a₀ Ω_rot u idx.2.1 idx.1 *
-        modelToAffineJacMat4 a₀ Ω_rot u idx.2.2.1 idx.2.2.2 *
-        (jacobianMat4 χ u)⁻¹ idx.2.2.2 ν) *
-        pderiv4 3 (fun z => G_aff z idx.2.1 idx.2.2.1) (τ u)
-    have hsum_flat : IsFlat1B m
+        modelToAffineJacMat4 a₀ Ω_rot u idx.2.2.1 idx.1 *
+        modelToAffineJacMat4 a₀ Ω_rot u idx.2.2.2 idx.2.1 *
+        (jacobianMat4 χ u)⁻¹ idx.2.1 ν) *
+        pderiv4 3 (fun z => G_aff z idx.2.2.1 idx.2.2.2) (τ u)
+    have hsum_flat : IsHorFlatUpTo B m
         (fun u => ∑ idx ∈ (Finset.univ : Finset (Fin 4 × Fin 4 × Fin 4 × Fin 4)), term idx u) := by
-      refine hFlat_sum Finset.univ m term fun idx _ => ?_
-      refine hFlat_mul m ?_ (hFlat_G3 m idx.2.1 idx.2.2.1)
-      exact (((hJχ_inv_sm idx.1 μ).mul (hJτ_mat_sm idx.2.1 idx.1)).mul
-        (hJτ_mat_sm idx.2.2.1 idx.2.2.2)).mul (hJχ_inv_sm idx.2.2.2 ν)
+      refine IsHorFlatUpTo.sum Finset.univ hOpenB (f := term) fun idx _ => ?_
+      refine IsHorFlatUpTo.mul_smooth_left hOpenB ?_ (hFlat_G3 m idx.2.2.1 idx.2.2.2)
+      exact (((hJχ_inv_sm idx.1 μ).mul (hJτ_mat_sm idx.2.2.1 idx.1)).mul
+        (hJτ_mat_sm idx.2.2.2 idx.2.1)).mul (hJχ_inv_sm idx.2.1 ν)
     have heq_B : ∀ u ∈ B, ((fun z => π_W z μ ν) ∘ χ) u =
         ∑ idx ∈ (Finset.univ : Finset (Fin 4 × Fin 4 × Fin 4 × Fin 4)), term idx u := by
       intro u hu
@@ -2108,24 +1948,11 @@ lemma modelShell_lieDerivZ_radial_and_jets
       rw [hinv_π]
       simp_rw [hpb_π_formula u hu]
       dsimp only [term]
-      simp only [Fintype.sum_prod_type, Fin.sum_univ_four]
+      simp only [Fintype.sum_prod_type, Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+        Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
       ring
-    refine ⟨(hπW_sm μ ν).comp hnp.1 hnp.2.1, fun k hk w hw hw1 => ?_⟩
-    have hev_it : ∀ (l : ℕ), ∀ u ∈ B,
-        iterPderiv1_mc l ((fun z => π_W z μ ν) ∘ χ) u =
-          iterPderiv1_mc l (fun v => ∑ idx ∈ Finset.univ, term idx v) u := by
-      intro l
-      induction l with
-      | zero => intro u hu; exact heq_B u hu
-      | succ l ihl =>
-          intro u hu
-          have hev_loc : iterPderiv1_mc l ((fun z => π_W z μ ν) ∘ χ) =ᶠ[𝓝 u]
-              iterPderiv1_mc l (fun v => ∑ idx ∈ Finset.univ, term idx v) := by
-            filter_upwards [hOpenB.mem_nhds hu] with v hv using ihl v hv
-          change pderiv4 1 (iterPderiv1_mc l ((fun z => π_W z μ ν) ∘ χ)) u = _
-          unfold pderiv4; rw [hev_loc.fderiv_eq]; rfl
-    rw [hev_it k w hw]
-    exact hsum_flat.2 k hk w hw hw1
+    exact hsum_flat.congr_on hOpenB fun _ hu => (heq_B _ hu).symm
   refine ⟨hrad_gauge, ?_⟩
   intro m x hx μ ν
   have hcont : ContinuousOn (iterLieScalar4 m L₀_W (fun z => π_W z μ ν)) H_W :=
@@ -2134,7 +1961,8 @@ lemma modelShell_lieDerivZ_radial_and_jets
   intro z hz hy
   rcases hcols.1 z hz.1 hy with ⟨w, hw, rfl⟩
   have hw1 : w 1 = 0 := by rw [← (hnp.2.2 w hw).1]; exact hz.2
-  rw [hiterLie_χ m (hπW_sm μ ν) w hw, (hFlat_πχ m μ ν).2 m le_rfl w hw hw1, mul_zero]
+  rw [hiterLie_χ m (hπW_sm μ ν) w hw,
+    (hFlat_πχ m μ ν).2 (List.replicate m 1) (by rw [List.count_replicate_self]) w hw hw1, mul_zero]
 
 /-! ### 4. Boosted Radial Gradient Norm Cubic Bound and Parametric Radial Auxiliary Tensor ODE -/
 
@@ -2874,17 +2702,7 @@ lemma modelShell_boosted_radial_norm_cubic_bound
   have hOpenU := isOpen_modelShellCollar4 r₁
   have hOpenB := isOpen_modelNonpoleBox4 r₁
   have hOpenBox := isOpen_affineGncBox4 r_aff0
-  have hr₁_aff : 2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
-    have h1 : 2 * a₀ ^ 2 * r₁ ≤ 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) :=
-      mul_le_mul_of_nonneg_left hr₁_fn (by positivity)
-    have h2 : 2 * a₀ ^ 2 * (r_aff0 / (3 * a₀ ^ 2)) = (2 / 3 : ℝ) * r_aff0 := by
-      field_simp [ha₀.ne']
-    have hr0_nn : 0 ≤ r_aff0 := by
-      have h3 : 0 < r_aff0 / (3 * a₀ ^ 2) * (3 * a₀ ^ 2) :=
-        mul_pos (lt_of_lt_of_le hr₁_pos hr₁_fn) (by positivity)
-      rw [div_mul_cancel₀ _ (by positivity)] at h3
-      exact h3.le
-    linarith
+  have hr₁_aff := affine_radius_bound ha₀ hr₁_pos hr₁_fn
   have hfac0 := modelNonpole_pullback_factorization_and_reg hVac ha₀ hr₁_pos hr₁_half hr₁_fn
     hΞs_sm hΞs_det hΞa_sm hΞa_maps hfact hG_symm hG_gauge
   have hfac : ∀ w ∈ B,
@@ -3886,10 +3704,7 @@ private lemma modelShell_KZ_radial_deriv_at_horizon
   have hfac := modelNonpole_pullback_factorization_and_reg hVac ha₀ hr₁_pos hr₁_half hr₁_fn
     hΞs_sm hΞs_det hΞa_sm hΞa_maps hfact hG_symm hG_gauge
   rw [hg_W_def, hG_def] at hfac
-  have hr₁_aff : 2 * a₀ ^ 2 * r₁ ≤ r_aff0 := by
-    have h3 : (0 : ℝ) < 3 * a₀ ^ 2 := by positivity
-    have h1 := (le_div_iff₀ h3).mp hr₁_fn
-    nlinarith only [h1, hr₁_pos, sq_pos_of_pos ha₀]
+  have hr₁_aff := affine_radius_bound ha₀ hr₁_pos hr₁_fn
   have hOpenBox := isOpen_affineGncBox4 r_aff0
   have h0_Ioo : (0 : ℝ) ∈ Ioo (-r₁) r₁ := ⟨by linarith, hr₁_pos⟩
   have hnp := modelNonpoleChart4_properties hr₁_pos hr₁_half
