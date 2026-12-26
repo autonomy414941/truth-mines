@@ -1174,7 +1174,134 @@ private lemma continuousOn_Ψ₃_radial_homotopy4
     ContinuousAt.comp hΨ_at hcomp1
   exact hcomp2.continuousWithinAt
 
-set_option maxHeartbeats 800000 in
+/-- Lift the radial homotopy through the continuation balls. The same initial shell
+works for the entire segment of nearby endpoints. -/
+private lemma radial_continuations_coherent
+    (S₀ : RotatingDegenerateVacuumExterior4) (G : GlobalErgoregionKillingExtension4 S₀)
+    {R_mid : ℝ} (hR_mid_gt1 : 1 < R_mid)
+    (hstart : ∀ u ∈ exteriorBall3 1, S₀.Ψ₃ (radialRay3 R_mid u 0) ∈ G.W_ext)
+    {r_adm : Vec3 → ℝ} (hr_adm_spec : ∀ q ∈ S₀.Q, AdmissibleBall3 S₀ G q (r_adm q))
+    (Z_loc : Vec3 → VecField4) :
+    let Γ_of := fun (q : Vec3) (s : ℝ) => S₀.Ψ₃ (radialRay3 R_mid (S₀.Ψ₃_inv q) s)
+    (∀ q ∈ S₀.Q, ContinuousOn (Γ_of q) (Icc (0 : ℝ) 1) ∧
+      MapsTo (Γ_of q) (Icc (0 : ℝ) 1) S₀.Q ∧ Γ_of q 0 ∈ G.W_ext ∧ Γ_of q 1 = q) →
+    (∀ q ∈ S₀.Q, IsUniformCurveContinuation4 S₀ G (Γ_of q) (Z_loc q) q (r_adm q)) →
+    ∀ q₁ ∈ S₀.Q, ∃ V₁ : Set Vec3, IsOpen V₁ ∧ q₁ ∈ V₁ ∧ V₁ ⊆ euclidBall3 q₁ (r_adm q₁) ∧
+      ∀ q₂ ∈ V₁, ∀ t : ℝ,
+        Z_loc q₂ (spacetimePoint4 t q₂) = Z_loc q₁ (spacetimePoint4 t q₂) := by
+  intro Γ_of hΓ_props hZ_loc_spec q₁ hq₁
+  have hadm₁ := hr_adm_spec q₁ hq₁
+  let u₁ : Vec3 := S₀.Ψ₃_inv q₁
+  have hu₁_ext1 : u₁ ∈ exteriorBall3 1 := Ψ₃_inv_mem_exteriorBall3_one S₀ hq₁
+  have hΨ_u₁ : S₀.Ψ₃ u₁ = q₁ := S₀.Ψ₃_right_inv q₁ (S₀.Q_sub_Ω₃ hq₁)
+  -- Open set `U_pre = {u ∈ exteriorBall3 1 | S₀.Ψ₃ u ∈ euclidBall3 q₁ (r_adm q₁)}` around `u₁`
+  let U_pre : Set Vec3 :=
+    {u ∈ exteriorBall3 1 | S₀.Ψ₃ u ∈ euclidBall3 q₁ (r_adm q₁)}
+  have hU_pre_open : IsOpen U_pre :=
+    (S₀.continuousOn_Ψ₃.mono S₀.exteriorBall3_one_sub_r_in).isOpen_inter_preimage
+      (isOpen_exteriorBall3 1) (isOpen_euclidBall3 q₁ (r_adm q₁))
+  have hu₁_Upre : u₁ ∈ U_pre :=
+    ⟨hu₁_ext1, by rw [hΨ_u₁]; exact mem_euclidBall3_self q₁ hadm₁.2.1⟩
+  obtain ⟨ε_u, hε_u_pos, hBε_Upre⟩ := exists_euclidBall3_subset_of_isOpen hU_pre_open hu₁_Upre
+  -- Open neighborhood `V₁ = {q ∈ euclidBall3 q₁ (r_adm q₁) | S₀.Ψ₃_inv q ∈ euclidBall3 u₁ ε_u}`
+  let V₁ : Set Vec3 :=
+    {q ∈ euclidBall3 q₁ (r_adm q₁) | S₀.Ψ₃_inv q ∈ euclidBall3 u₁ ε_u}
+  have hB₁_sub_Ω : euclidBall3 q₁ (r_adm q₁) ⊆ S₀.Ω₃ := hadm₁.2.2.1.trans S₀.Q_sub_Ω₃
+  have hV₁_open : IsOpen V₁ :=
+    ((continuousOn_Ψ₃_inv4 S₀).mono hB₁_sub_Ω).isOpen_inter_preimage
+      (isOpen_euclidBall3 q₁ (r_adm q₁)) (isOpen_euclidBall3 u₁ ε_u)
+  have hq₁_V₁ : q₁ ∈ V₁ :=
+    ⟨mem_euclidBall3_self q₁ hadm₁.2.1, mem_euclidBall3_self u₁ hε_u_pos⟩
+  refine ⟨V₁, hV₁_open, hq₁_V₁, Set.inter_subset_left, ?_⟩
+  intro q₂ ⟨hq₂_B₁, hu₂_Bε⟩ t
+  have hq₂_Q : q₂ ∈ S₀.Q := hadm₁.2.2.1 hq₂_B₁
+  have hadm₂ := hr_adm_spec q₂ hq₂_Q
+  let u₂ : Vec3 := S₀.Ψ₃_inv q₂
+  -- Straight-line homotopy `u_seg τ = (1 - τ) • u₁ + τ • u₂` in convex `euclidBall3 u₁ ε_u`
+  let u_seg : ℝ → Vec3 := fun τ => (1 - τ) • u₁ + τ • u₂
+  have hu_seg_Bε : ∀ τ ∈ Icc (0 : ℝ) 1, u_seg τ ∈ euclidBall3 u₁ ε_u := fun τ hτ =>
+    convex_euclidBall3 u₁ hε_u_pos (mem_euclidBall3_self u₁ hε_u_pos) hu₂_Bε
+      (sub_nonneg.mpr hτ.2) hτ.1 (by ring)
+  let H : ℝ × ℝ → Vec3 := fun p => S₀.Ψ₃ (radialRay3 R_mid (u_seg p.2) p.1)
+  have hray_H_ext1 : ∀ p ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1,
+      radialRay3 R_mid (u_seg p.2) p.1 ∈ exteriorBall3 1 :=
+    fun p hp => radialRay3_mem_exteriorBall3_one hR_mid_gt1
+      (hBε_Upre (hu_seg_Bε p.2 hp.2)).1 hp.1
+  have hH_cont : ContinuousOn H (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) :=
+    continuousOn_Ψ₃_radial_homotopy4 S₀ hR_mid_gt1
+      (fun τ hτ => (hBε_Upre (hu_seg_Bε τ hτ)).1)
+  have hH_maps : MapsTo H (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) S₀.Q := fun p hp => by
+    rw [S₀.Q_eq_image]; exact ⟨_, hray_H_ext1 p hp, rfl⟩
+  have hH0 : ∀ τ ∈ Icc (0 : ℝ) 1, H (0, τ) ∈ G.W_ext := by
+    exact fun τ hτ => hstart _ (hBε_Upre (hu_seg_Bε τ hτ)).1
+  have hH1 : ∀ τ ∈ Icc (0 : ℝ) 1, H (1, τ) ∈ euclidBall3 q₁ (r_adm q₁) := by
+    intro τ hτ
+    have huτ_Bε : u_seg τ ∈ euclidBall3 u₁ ε_u := hu_seg_Bε τ hτ
+    dsimp [H]
+    rw [radialRay3_one R_mid (hBε_Upre huτ_Bε).1]
+    exact (hBε_Upre huτ_Bε).2
+  have hH_τ0 : (fun s => H (s, 0)) = Γ_of q₁ := by
+    ext s; dsimp [H, Γ_of, u_seg, u₁]; simp
+  have hH_τ1 : (fun s => H (s, 1)) = Γ_of q₂ := by
+    ext s; dsimp [H, Γ_of, u_seg, u₂]; simp
+  -- Continue `Γ_of q₂` into `euclidBall3 q₁ (r_adm q₁)` and compare with `Z_loc q₁`
+  obtain ⟨hΓ2_c, hΓ2_m, hΓ2_0, hΓ2_1⟩ := hΓ_props q₂ hq₂_Q
+  obtain ⟨Z_end₁, hcont_end₁⟩ :=
+    exists_uniform_curve_continuation4 hΓ2_c hΓ2_m hΓ2_0 hadm₁ (by rw [hΓ2_1]; exact hq₂_B₁)
+  have hZ1_eq_end1 : ∀ x ∈ stationaryCylinder4 (euclidBall3 q₁ (r_adm q₁)),
+      Z_loc q₁ x = Z_end₁ x :=
+    uniform_curve_continuation_eq_of_homotopy4 hH_cont hH_maps hH0 hadm₁ hH1
+      (by rw [hH_τ0]; exact hZ_loc_spec q₁ hq₁)
+      (by rw [hH_τ1]; exact hcont_end₁)
+  -- Compare `Z_end₁` and `Z_loc q₂` on a small subball `euclidBall3 q₂ ρ₂ ⊆ B₁ ∩ B₂`
+  obtain ⟨ρ₂, hρ₂_pos, hBρ₂_sub⟩ := exists_euclidBall3_subset_of_isOpen
+    ((isOpen_euclidBall3 q₁ (r_adm q₁)).inter (isOpen_euclidBall3 q₂ (r_adm q₂)))
+    ⟨hq₂_B₁, mem_euclidBall3_self q₂ hadm₂.2.1⟩
+  have hBρ₂_1 : euclidBall3 q₂ ρ₂ ⊆ euclidBall3 q₁ (r_adm q₁) := fun q hq => (hBρ₂_sub hq).1
+  have hBρ₂_2 : euclidBall3 q₂ ρ₂ ⊆ euclidBall3 q₂ (r_adm q₂) := fun q hq => (hBρ₂_sub hq).2
+  have hadm_ρ₂ : AdmissibleBall3 S₀ G q₂ ρ₂ := admissibleBall3_of_subset hadm₂ hρ₂_pos hBρ₂_2
+  let H_const : ℝ × ℝ → Vec3 := fun p => Γ_of q₂ p.1
+  have hHc_cont : ContinuousOn H_const (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) :=
+    hΓ2_c.comp continuous_fst.continuousOn fun _ hp => hp.1
+  have hHc_maps : MapsTo H_const (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) S₀.Q :=
+    fun _ hp => hΓ2_m hp.1
+  have hEnd1_eq_Z2 : ∀ x ∈ stationaryCylinder4 (euclidBall3 q₂ ρ₂),
+      Z_end₁ x = Z_loc q₂ x :=
+    uniform_curve_continuation_eq_of_homotopy4 hHc_cont hHc_maps
+      (fun _ _ => hΓ2_0) hadm_ρ₂
+      (fun _ _ => by dsimp [H_const]; rw [hΓ2_1]; exact mem_euclidBall3_self q₂ hρ₂_pos)
+      (hcont_end₁.mono_end hBρ₂_1)
+      ((hZ_loc_spec q₂ hq₂_Q).mono_end hBρ₂_2)
+  have hpt_ρ₂ : spacetimePoint4 t q₂ ∈ stationaryCylinder4 (euclidBall3 q₂ ρ₂) :=
+    (mem_stationaryCylinder4_spacetimePoint4 _ t q₂).mpr (mem_euclidBall3_self q₂ hρ₂_pos)
+  have hpt_B₁ : spacetimePoint4 t q₂ ∈ stationaryCylinder4 (euclidBall3 q₁ (r_adm q₁)) :=
+    (mem_stationaryCylinder4_spacetimePoint4 _ t q₂).mpr hq₂_B₁
+  exact (hEnd1_eq_Z2 _ hpt_ρ₂).symm.trans (hZ1_eq_end1 _ hpt_B₁).symm
+
+/-- Stationary Killing fields glue from germs. The value and every first partial
+depend only on the representative in a neighbourhood. -/
+private lemma stationary_killing_of_germs
+    {Z : VecField4} {g : Sym2Field4} {U : Set Vec4}
+    (hloc : ∀ x ∈ U, ∃ (Y : VecField4) (V : Set Vec4), IsOpen V ∧ x ∈ V ∧
+      Z =ᶠ[𝓝 x] Y ∧ IsKillingField4 Y g V ∧ lieBracket4 stationaryVec4 Y x = 0) :
+    IsKillingField4 Z g U ∧ ∀ x ∈ U, lieBracket4 stationaryVec4 Z x = 0 := by
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · intro μ x hx
+    obtain ⟨Y, V, hV, hxV, he, hY, _⟩ := hloc x hx
+    exact (((hY.smooth μ).contDiffAt (hV.mem_nhds hxV)).congr_of_eventuallyEq
+      (he.mono fun _ h => congr_fun h μ)).contDiffWithinAt
+  · intro x hx u v
+    obtain ⟨Y, V, _, hxV, he, hY, _⟩ := hloc x hx
+    have hp : ∀ a ρ : Fin 4, pderiv4 a (fun y => Z y ρ) x = pderiv4 a (fun y => Y y ρ) x :=
+      fun a ρ => pderiv4_eq_of_eventuallyEq (he.mono fun _ h => congr_fun h ρ) a
+    simpa only [lieDerivMetric4, he.self_of_nhds, hp] using hY.killing x hxV u v
+  · intro x hx
+    obtain ⟨Y, _, _, _, he, _, hY⟩ := hloc x hx
+    ext μ
+    rw [lieBracket4_stationaryVec4_eq_pderiv4_zero,
+        pderiv4_eq_of_eventuallyEq (he.mono fun _ h => congr_fun h μ) 0,
+        ← lieBracket4_stationaryVec4_eq_pderiv4_zero, congr_fun hY μ]
+
 /-- **Global Smooth Exterior `[T, Z] = 0` Killing Continuation (`exists_global_exterior_killing_field4`)**:
 for any `S₀ : RotatingDegenerateVacuumExterior4` and `G : GlobalErgoregionKillingExtension4 S₀`,
 `G.Z` extends unconditionally to a global smooth `T`-commuting Killing vector field `Z_glob` on the
@@ -1196,6 +1323,12 @@ theorem exists_global_exterior_killing_field4
   have hR_mid_lt : R_mid < R_init := by dsimp [R_mid]; linarith
   have hR_mid_sq_gt1 : 1 < R_mid ^ 2 := by nlinarith
   have hR_mid_sq_lt : R_mid ^ 2 < R_init ^ 2 := by nlinarith
+  have hstart : ∀ u ∈ exteriorBall3 1, S₀.Ψ₃ (radialRay3 R_mid u 0) ∈ G.W_ext := by
+    intro u hu
+    apply G.collar_sub_ext
+    apply hShell_sub
+    · rw [radialRay3_euclidNormSq3_zero hu]; exact hR_mid_sq_gt1
+    · rw [radialRay3_euclidNormSq3_zero hu]; exact hR_mid_sq_lt
   -- Choose a canonical admissible radius `r_adm q` at every `q ∈ S₀.Q`
   let r_adm : Vec3 → ℝ := fun q =>
     if hq : q ∈ S₀.Q then Classical.choose (exists_admissibleBall3 S₀ G hq) else 1
@@ -1223,11 +1356,7 @@ theorem exists_global_exterior_killing_field4
         S₀.exteriorBall3_one_sub_r_in (hray_ext1 s hs)
     have hmaps : MapsTo (Γ_of q) (Icc (0 : ℝ) 1) S₀.Q := fun s hs => by
       rw [S₀.Q_eq_image]; exact ⟨_, hray_ext1 s hs, rfl⟩
-    have h0_W : Γ_of q 0 ∈ G.W_ext := by
-      apply G.collar_sub_ext
-      apply hShell_sub
-      · rw [radialRay3_euclidNormSq3_zero hu]; exact hR_mid_sq_gt1
-      · rw [radialRay3_euclidNormSq3_zero hu]; exact hR_mid_sq_lt
+    have h0_W : Γ_of q 0 ∈ G.W_ext := hstart _ hu
     have h1_eq : Γ_of q 1 = q := by
       dsimp [Γ_of]
       rw [radialRay3_one R_mid hu, S₀.Ψ₃_right_inv q (S₀.Q_sub_Ω₃ hq)]
@@ -1247,105 +1376,8 @@ theorem exists_global_exterior_killing_field4
       IsUniformCurveContinuation4 S₀ G (Γ_of q) (Z_loc q) q (r_adm q) := by
     intro q hq; simp only [Z_loc, hq, ↓reduceDIte]
     exact Classical.choose_spec (hZ_loc_ex q hq)
-  -- Local coherence: around every `q₁ ∈ S₀.Q`, there is an open neighborhood `V₁ ⊆ euclidBall3 q₁ (r_adm q₁)`
-  -- on which `Z_loc q₂ x = Z_loc q₁ x` for every `q₂ ∈ V₁` and `x ∈ stationaryCylinder4 (euclidBall3 q₂ ρ₂)`
-  have hloc_coherent : ∀ q₁ ∈ S₀.Q,
-      ∃ V₁ : Set Vec3, IsOpen V₁ ∧ q₁ ∈ V₁ ∧ V₁ ⊆ euclidBall3 q₁ (r_adm q₁) ∧
-        ∀ q₂ ∈ V₁, ∀ t : ℝ,
-          Z_loc q₂ (spacetimePoint4 t q₂) = Z_loc q₁ (spacetimePoint4 t q₂) := by
-    intro q₁ hq₁
-    have hadm₁ := hr_adm_spec q₁ hq₁
-    let u₁ : Vec3 := S₀.Ψ₃_inv q₁
-    have hu₁_ext1 : u₁ ∈ exteriorBall3 1 := Ψ₃_inv_mem_exteriorBall3_one S₀ hq₁
-    have hΨ_u₁ : S₀.Ψ₃ u₁ = q₁ := S₀.Ψ₃_right_inv q₁ (S₀.Q_sub_Ω₃ hq₁)
-    -- Open set `U_pre = {u ∈ exteriorBall3 1 | S₀.Ψ₃ u ∈ euclidBall3 q₁ (r_adm q₁)}` around `u₁`
-    let U_pre : Set Vec3 :=
-      {u ∈ exteriorBall3 1 | S₀.Ψ₃ u ∈ euclidBall3 q₁ (r_adm q₁)}
-    have hU_pre_open : IsOpen U_pre :=
-      (S₀.continuousOn_Ψ₃.mono S₀.exteriorBall3_one_sub_r_in).isOpen_inter_preimage
-        (isOpen_exteriorBall3 1) (isOpen_euclidBall3 q₁ (r_adm q₁))
-    have hu₁_Upre : u₁ ∈ U_pre :=
-      ⟨hu₁_ext1, by rw [hΨ_u₁]; exact mem_euclidBall3_self q₁ hadm₁.2.1⟩
-    obtain ⟨ε_u, hε_u_pos, hBε_Upre⟩ := exists_euclidBall3_subset_of_isOpen hU_pre_open hu₁_Upre
-    -- Open neighborhood `V₁ = {q ∈ euclidBall3 q₁ (r_adm q₁) | S₀.Ψ₃_inv q ∈ euclidBall3 u₁ ε_u}`
-    let V₁ : Set Vec3 :=
-      {q ∈ euclidBall3 q₁ (r_adm q₁) | S₀.Ψ₃_inv q ∈ euclidBall3 u₁ ε_u}
-    have hB₁_sub_Ω : euclidBall3 q₁ (r_adm q₁) ⊆ S₀.Ω₃ := hadm₁.2.2.1.trans S₀.Q_sub_Ω₃
-    have hV₁_open : IsOpen V₁ :=
-      ((continuousOn_Ψ₃_inv4 S₀).mono hB₁_sub_Ω).isOpen_inter_preimage
-        (isOpen_euclidBall3 q₁ (r_adm q₁)) (isOpen_euclidBall3 u₁ ε_u)
-    have hq₁_V₁ : q₁ ∈ V₁ :=
-      ⟨mem_euclidBall3_self q₁ hadm₁.2.1, mem_euclidBall3_self u₁ hε_u_pos⟩
-    refine ⟨V₁, hV₁_open, hq₁_V₁, Set.inter_subset_left, ?_⟩
-    intro q₂ ⟨hq₂_B₁, hu₂_Bε⟩ t
-    have hq₂_Q : q₂ ∈ S₀.Q := hadm₁.2.2.1 hq₂_B₁
-    have hadm₂ := hr_adm_spec q₂ hq₂_Q
-    let u₂ : Vec3 := S₀.Ψ₃_inv q₂
-    -- Straight-line homotopy `u_seg τ = (1 - τ) • u₁ + τ • u₂` in convex `euclidBall3 u₁ ε_u`
-    let u_seg : ℝ → Vec3 := fun τ => (1 - τ) • u₁ + τ • u₂
-    have hu_seg_Bε : ∀ τ ∈ Icc (0 : ℝ) 1, u_seg τ ∈ euclidBall3 u₁ ε_u := fun τ hτ =>
-      convex_euclidBall3 u₁ hε_u_pos (mem_euclidBall3_self u₁ hε_u_pos) hu₂_Bε
-        (sub_nonneg.mpr hτ.2) hτ.1 (by ring)
-    let H : ℝ × ℝ → Vec3 := fun p => S₀.Ψ₃ (radialRay3 R_mid (u_seg p.2) p.1)
-    have hray_H_ext1 : ∀ p ∈ Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1,
-        radialRay3 R_mid (u_seg p.2) p.1 ∈ exteriorBall3 1 :=
-      fun p hp => radialRay3_mem_exteriorBall3_one hR_mid_gt1
-        (hBε_Upre (hu_seg_Bε p.2 hp.2)).1 hp.1
-    have hH_cont : ContinuousOn H (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) :=
-      continuousOn_Ψ₃_radial_homotopy4 S₀ hR_mid_gt1
-        (fun τ hτ => (hBε_Upre (hu_seg_Bε τ hτ)).1)
-    have hH_maps : MapsTo H (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) S₀.Q := fun p hp => by
-      rw [S₀.Q_eq_image]; exact ⟨_, hray_H_ext1 p hp, rfl⟩
-    have hH0 : ∀ τ ∈ Icc (0 : ℝ) 1, H (0, τ) ∈ G.W_ext := by
-      intro τ hτ
-      have huτ : u_seg τ ∈ exteriorBall3 1 := (hBε_Upre (hu_seg_Bε τ hτ)).1
-      apply G.collar_sub_ext
-      apply hShell_sub
-      · rw [radialRay3_euclidNormSq3_zero huτ]; exact hR_mid_sq_gt1
-      · rw [radialRay3_euclidNormSq3_zero huτ]; exact hR_mid_sq_lt
-    have hH1 : ∀ τ ∈ Icc (0 : ℝ) 1, H (1, τ) ∈ euclidBall3 q₁ (r_adm q₁) := by
-      intro τ hτ
-      have huτ_Bε : u_seg τ ∈ euclidBall3 u₁ ε_u := hu_seg_Bε τ hτ
-      dsimp [H]
-      rw [radialRay3_one R_mid (hBε_Upre huτ_Bε).1]
-      exact (hBε_Upre huτ_Bε).2
-    have hH_τ0 : (fun s => H (s, 0)) = Γ_of q₁ := by
-      ext s; dsimp [H, Γ_of, u_seg, u₁]; simp
-    have hH_τ1 : (fun s => H (s, 1)) = Γ_of q₂ := by
-      ext s; dsimp [H, Γ_of, u_seg, u₂]; simp
-    -- Continue `Γ_of q₂` into `euclidBall3 q₁ (r_adm q₁)` and compare with `Z_loc q₁`
-    obtain ⟨hΓ2_c, hΓ2_m, hΓ2_0, hΓ2_1⟩ := hΓ_props q₂ hq₂_Q
-    obtain ⟨Z_end₁, hcont_end₁⟩ :=
-      exists_uniform_curve_continuation4 hΓ2_c hΓ2_m hΓ2_0 hadm₁ (by rw [hΓ2_1]; exact hq₂_B₁)
-    have hZ1_eq_end1 : ∀ x ∈ stationaryCylinder4 (euclidBall3 q₁ (r_adm q₁)),
-        Z_loc q₁ x = Z_end₁ x :=
-      uniform_curve_continuation_eq_of_homotopy4 hH_cont hH_maps hH0 hadm₁ hH1
-        (by rw [hH_τ0]; exact hZ_loc_spec q₁ hq₁)
-        (by rw [hH_τ1]; exact hcont_end₁)
-    -- Compare `Z_end₁` and `Z_loc q₂` on a small subball `euclidBall3 q₂ ρ₂ ⊆ B₁ ∩ B₂`
-    obtain ⟨ρ₂, hρ₂_pos, hBρ₂_sub⟩ := exists_euclidBall3_subset_of_isOpen
-      ((isOpen_euclidBall3 q₁ (r_adm q₁)).inter (isOpen_euclidBall3 q₂ (r_adm q₂)))
-      ⟨hq₂_B₁, mem_euclidBall3_self q₂ hadm₂.2.1⟩
-    have hBρ₂_1 : euclidBall3 q₂ ρ₂ ⊆ euclidBall3 q₁ (r_adm q₁) := fun q hq => (hBρ₂_sub hq).1
-    have hBρ₂_2 : euclidBall3 q₂ ρ₂ ⊆ euclidBall3 q₂ (r_adm q₂) := fun q hq => (hBρ₂_sub hq).2
-    have hadm_ρ₂ : AdmissibleBall3 S₀ G q₂ ρ₂ := admissibleBall3_of_subset hadm₂ hρ₂_pos hBρ₂_2
-    let H_const : ℝ × ℝ → Vec3 := fun p => Γ_of q₂ p.1
-    have hHc_cont : ContinuousOn H_const (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) :=
-      hΓ2_c.comp continuous_fst.continuousOn fun _ hp => hp.1
-    have hHc_maps : MapsTo H_const (Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1) S₀.Q :=
-      fun _ hp => hΓ2_m hp.1
-    have hEnd1_eq_Z2 : ∀ x ∈ stationaryCylinder4 (euclidBall3 q₂ ρ₂),
-        Z_end₁ x = Z_loc q₂ x :=
-      uniform_curve_continuation_eq_of_homotopy4 hHc_cont hHc_maps
-        (fun _ _ => hΓ2_0) hadm_ρ₂
-        (fun _ _ => by dsimp [H_const]; rw [hΓ2_1]; exact mem_euclidBall3_self q₂ hρ₂_pos)
-        (hcont_end₁.mono_end hBρ₂_1)
-        ((hZ_loc_spec q₂ hq₂_Q).mono_end hBρ₂_2)
-    have hpt_ρ₂ : spacetimePoint4 t q₂ ∈ stationaryCylinder4 (euclidBall3 q₂ ρ₂) :=
-      (mem_stationaryCylinder4_spacetimePoint4 _ t q₂).mpr (mem_euclidBall3_self q₂ hρ₂_pos)
-    have hpt_B₁ : spacetimePoint4 t q₂ ∈ stationaryCylinder4 (euclidBall3 q₁ (r_adm q₁)) :=
-      (mem_stationaryCylinder4_spacetimePoint4 _ t q₂).mpr hq₂_B₁
-    exact (hEnd1_eq_Z2 _ hpt_ρ₂).symm.trans (hZ1_eq_end1 _ hpt_B₁).symm
+  have hloc_coherent :=
+    radial_continuations_coherent S₀ G hR_mid_gt1 hstart hr_adm_spec Z_loc hΓ_props hZ_loc_spec
   -- Assemble the global vector field `Z_glob x := Z_loc (spatialProj4 x) x`
   let Z_glob : VecField4 := fun x => Z_loc (spatialProj4 x) x
   have hZ_glob_local_eq : ∀ q₁ ∈ S₀.Q,
@@ -1360,68 +1392,17 @@ theorem exists_global_exterior_killing_field4
     conv_lhs => rw [← spacetimePoint4_eta y]
     conv_rhs => rw [← spacetimePoint4_eta y]
     exact hcoh q₂ hq₂_V₁ (y 0)
-  have hZ_glob_cd : ∀ μ : Fin 4,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun x => Z_glob x μ) S₀.exteriorDomain := by
-    intro μ x hx
-    let q₁ := spatialProj4 x
-    have hq₁ : q₁ ∈ S₀.Q := hx
-    obtain ⟨V₁, hV₁_open, hq₁_V₁, hV₁_sub, heq_V₁⟩ := hZ_glob_local_eq q₁ hq₁
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, hZ₁_k, _, _⟩ := hZ_loc_spec q₁ hq₁
-    have hUV₁_open : IsOpen (stationaryCylinder4 V₁) := isOpen_stationaryCylinder4 hV₁_open
-    have hx_UV₁ : x ∈ stationaryCylinder4 V₁ := hq₁_V₁
-    have hx_B₁ : x ∈ stationaryCylinder4 (euclidBall3 q₁ (r_adm q₁)) := hV₁_sub hq₁_V₁
-    have hca : ContDiffAt ℝ (⊤ : ℕ∞) (fun y => Z_loc q₁ y μ) x :=
-      (hZ₁_k.smooth μ).contDiffAt
-        ((isOpen_stationaryCylinder4 (isOpen_euclidBall3 q₁ (r_adm q₁))).mem_nhds hx_B₁)
-    have hev : (fun y => Z_glob y μ) =ᶠ[𝓝 x] (fun y => Z_loc q₁ y μ) := by
-      filter_upwards [hUV₁_open.mem_nhds hx_UV₁] with y hy
-      exact congr_fun (heq_V₁ y hy) μ
-    exact (hca.congr_of_eventuallyEq hev).contDiffWithinAt
-  have hZ_glob_kill : IsKillingField4 Z_glob S₀.g S₀.exteriorDomain := by
-    refine ⟨hZ_glob_cd, fun x hx u v => ?_⟩
-    let q₁ := spatialProj4 x
-    have hq₁ : q₁ ∈ S₀.Q := hx
-    obtain ⟨V₁, hV₁_open, hq₁_V₁, hV₁_sub, heq_V₁⟩ := hZ_glob_local_eq q₁ hq₁
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, hZ₁_k, _, _⟩ := hZ_loc_spec q₁ hq₁
-    have hUV₁_open : IsOpen (stationaryCylinder4 V₁) := isOpen_stationaryCylinder4 hV₁_open
-    have hev : Z_glob =ᶠ[𝓝 x] Z_loc q₁ := by
-      filter_upwards [hUV₁_open.mem_nhds hq₁_V₁] with y hy
-      exact heq_V₁ y hy
-    have hlie_eq : lieDerivMetric4 Z_glob S₀.g x u v =
-        lieDerivMetric4 (Z_loc q₁) S₀.g x u v := by
-      unfold lieDerivMetric4
-      have hp : ∀ a ρ : Fin 4,
-          pderiv4 a (fun y => Z_glob y ρ) x = pderiv4 a (fun y => Z_loc q₁ y ρ) x :=
-        fun a ρ => pderiv4_eq_of_eventuallyEq (hev.mono fun y hy => congr_fun hy ρ) a
-      have hZ_e : ∀ ρ : Fin 4, Z_glob x ρ = Z_loc q₁ x ρ :=
-        fun ρ => congr_fun hev.self_of_nhds ρ
-      have h1 : (∑ ρ : Fin 4, Z_glob x ρ * pderiv4 ρ (fun w => S₀.g w u v) x) =
-          ∑ ρ : Fin 4, Z_loc q₁ x ρ * pderiv4 ρ (fun w => S₀.g w u v) x :=
-        Finset.sum_congr rfl fun ρ _ => by rw [hZ_e ρ]
-      have h2 : (∑ ρ : Fin 4, S₀.g x ρ v * pderiv4 u (fun y => Z_glob y ρ) x) =
-          ∑ ρ : Fin 4, S₀.g x ρ v * pderiv4 u (fun y => Z_loc q₁ y ρ) x :=
-        Finset.sum_congr rfl fun ρ _ => by rw [hp u ρ]
-      have h3 : (∑ ρ : Fin 4, S₀.g x u ρ * pderiv4 v (fun y => Z_glob y ρ) x) =
-          ∑ ρ : Fin 4, S₀.g x u ρ * pderiv4 v (fun y => Z_loc q₁ y ρ) x :=
-        Finset.sum_congr rfl fun ρ _ => by rw [hp v ρ]
-      rw [h1, h2, h3]
-    rw [hlie_eq]
-    exact hZ₁_k.killing x (hV₁_sub hq₁_V₁) u v
-  have hZ_glob_comm : ∀ x ∈ S₀.exteriorDomain, lieBracket4 stationaryVec4 Z_glob x = 0 := by
+  obtain ⟨hZ_glob_kill, hZ_glob_comm⟩ := stationary_killing_of_germs
+      (Z := Z_glob) (g := S₀.g) (U := S₀.exteriorDomain) (by
     intro x hx
-    let q₁ := spatialProj4 x
-    have hq₁ : q₁ ∈ S₀.Q := hx
-    obtain ⟨V₁, hV₁_open, hq₁_V₁, hV₁_sub, heq_V₁⟩ := hZ_glob_local_eq q₁ hq₁
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hZ₁_c, _⟩ := hZ_loc_spec q₁ hq₁
-    have hUV₁_open : IsOpen (stationaryCylinder4 V₁) := isOpen_stationaryCylinder4 hV₁_open
-    have hev : Z_glob =ᶠ[𝓝 x] Z_loc q₁ := by
-      filter_upwards [hUV₁_open.mem_nhds hq₁_V₁] with y hy
-      exact heq_V₁ y hy
-    ext μ
-    rw [lieBracket4_stationaryVec4_eq_pderiv4_zero,
-        pderiv4_eq_of_eventuallyEq (hev.mono fun y hy => congr_fun hy μ) 0,
-        ← lieBracket4_stationaryVec4_eq_pderiv4_zero,
-        congr_fun (hZ₁_c x (hV₁_sub hq₁_V₁)) μ]
+    obtain ⟨V, hV, hxV, hsub, heq⟩ := hZ_glob_local_eq (spatialProj4 x) hx
+    obtain ⟨_, _, _, _, _, _, _, _, _, _, hkill, hcomm, _⟩ := hZ_loc_spec (spatialProj4 x) hx
+    refine ⟨Z_loc (spatialProj4 x), stationaryCylinder4 (euclidBall3 (spatialProj4 x) (r_adm (spatialProj4 x))),
+      isOpen_stationaryCylinder4 (isOpen_euclidBall3 _ _), hsub hxV,
+      ?_, hkill, hcomm x (hsub hxV)⟩
+    have hxV' : x ∈ stationaryCylinder4 V := hxV
+    filter_upwards [(isOpen_stationaryCylinder4 hV).mem_nhds hxV'] with y hy
+    exact heq y hy)
   -- Agreement `Z_glob = G.Z` on connected `stationaryCylinder4 G.W_ext`
   let u₀ : Vec3 := ![R_mid, 0, 0]
   have hu₀_sq : euclidNormSq3 u₀ = R_mid ^ 2 := by
