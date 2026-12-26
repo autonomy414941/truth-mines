@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ReverseMagic.Statement
+public import Mathlib.Analysis.Matrix.Order
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith

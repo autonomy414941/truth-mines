@@ -296,4 +296,18 @@ def Claim.anchoredBound : Prop :=
         probability (band H (ε b * n)) ((onSystem a U * M) *ᵥ prepared V C g) ≤
           B b * Real.exp (-(c b * n))
 
+/-- Arbitrary prescribed full-width terminal depth, with unrestricted discard.
+Choose the family before b. Use b to bound initial depth and width ratio,
+or to bound initial block size without any restriction on the workspace.
+The energy, span and exponential constants can depend on b. See SwapPath.md. -/
+def Claim.sandwichBound : Prop :=
+  ∀ d : ℕ, ∃ (k Δ : ℕ) (ε β c B : ℕ → ℝ),
+    (∀ b, 0 < ε b ∧ 0 < β b ∧ 0 < c b ∧ 1 ≤ B b) ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ LocalFamily H k Δ ∧
+      ∀ (b a : ℕ) (V C M : Op (Full n a)) (g : List (Label (Full n a) × ℝ)),
+        ((Shallow b V ∧ n + a ≤ b * n) ∨ BlockLayer b V) →
+        Clifford C → (axisRank g : ℝ) ≤ β b * n → Shallow d M →
+        probability (band H (ε b * n)) (M *ᵥ prepared V C g) ≤
+          B b * Real.exp (-(c b * n))
+
 end TruthMines.Results.ReverseMagic
