@@ -99,6 +99,7 @@ theorem fullWhittakerKernel_separatedRowTests
       (determinantModulus (n+1) K g:ℂ)^s=_
   rw [hf,hw,star_sum]
   simp only [Finset.sum_mul,Finset.mul_sum]
+  rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl

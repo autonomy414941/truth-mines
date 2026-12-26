@@ -20,6 +20,21 @@ open scoped Classical ENNReal BoundedContinuousFunction Matrix Matrix.Norms.Oper
 open scoped ContDiff FourierTransform SchwartzMap
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
+private theorem exists_schwartzOrbitLift
+    {A E Y V : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+    [FiniteDimensional ℝ A] [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    [NormedAddCommGroup Y] [NormedSpace ℂ Y] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] (ρ : Aˣ→*(E→L[ℂ]E)) (τ : Aˣ→*(Y→L[ℂ]Y))
+    (P : E→L[ℂ]Y) (hP : ∀ a x,P (ρ a x)=τ a (P x))
+    (f : Y) (hf : ∃ x : E,P x=f ∧ SmoothUnitVector ρ x)
+    (φ : V→ℂ) (hφ : ContDiff ℝ ∞ φ) (hφc : HasCompactSupport φ)
+    {o : Set V} (ho : IsOpen o) (hφo : tsupport φ⊆o)
+    (b : V→Aˣ) (hb : ContDiffOn ℝ ∞ (fun y=>(b y:A)) o) :
+    ∃ Z : 𝓢(V,E),HasCompactSupport (Z : V→E) ∧ ∀ y,P (Z y)=φ y • τ (b y) f := by
+  obtain ⟨x,hx,hxs⟩ := hf
+  obtain ⟨w,hw,hval⟩ := exists_smoothCompactOrbitFamily ρ x hxs φ hφ hφc ho hφo b hb
+  exact ⟨w,hw.1,fun y=>by rw [hval,map_smul,hP,hx]⟩
+
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 local notation "R" => ArchMatrixAlgebra (n+1) K
 local notation "NormOneG" => normOneGL (n+1) K
@@ -52,12 +67,11 @@ theorem exists_weightedSchwartz_orbit_graph
     {o : Set V} (ho : IsOpen o) (hφo : tsupport φ⊆o)
     (b : V→Rˣ) (hb : ContDiffOn ℝ ∞ (fun y=>(b y:R)) o) :
     ∃ Z : 𝓢(V,W k), HasCompactSupport (Z : V→W k) ∧ ∀ y,
-      weightedCuspGraph_projection μ χ S k (Z y)=φ y • boundedArchAction μ χ S hS (b y) f := by
-  obtain ⟨x,hx,hxs⟩ := hf k
-  obtain ⟨w,hw,hval⟩ := exists_smoothCompactOrbitFamily
-    (weightedArchAction μ χ S hS k) x hxs φ hφ hφc ho hφo b hb
-  refine ⟨w,hw.1,fun y=>?_⟩
-  rw [hval,map_smul,weightedArchAction_intertwines,hx]
+      weightedCuspGraph_projection μ χ S k (Z y)=φ y • boundedArchAction μ χ S hS (b y) f :=
+  exists_schwartzOrbitLift (A:=R) (E:=↥(W k)) (Y:=↥B)
+    (weightedArchAction μ χ S hS k) (boundedArchAction μ χ S hS)
+    (weightedCuspGraph_projection μ χ S k) (weightedArchAction_intertwines μ χ S hS k)
+    f (hf k) φ hφ hφc ho hφo b hb
 
 set_option maxHeartbeats 800000 in
 /-- The compactly cut orbit of a single genuinely rapid smooth cusp
