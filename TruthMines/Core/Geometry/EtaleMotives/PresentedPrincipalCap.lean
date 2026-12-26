@@ -87,5 +87,30 @@ theorem presentedPrincipalCap_open {U E : Scheme.{u}}
     ext z
     exact congrArg (fun m : E ⟶ X ↦ (scalarCut t c.val) (m z)) hw
 
+/-- Closed push commutes with a presented principal cap, already in the actual
+support via the genuine closed Cartesian square. -/
+theorem presentedPrincipalCap_closed {Y E : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsNoetherian E]
+    (f : Y ⟶ X) [IsClosedImmersion f] (g : E ⟶ D) [IsClosedImmersion g]
+    (l : E ⟶ Y) [IsClosedImmersion l] (sq : CategoryTheory.IsPullback l g f i)
+    (e' : sectionZeroScheme scalarLineRankOne (scalarLineSection (f.appTop t)) ≅ E)
+    (he' : e'.hom ≫ l = sectionZeroImmersion scalarLineRankOne (scalarLineSection (f.appTop t)))
+    (δ : CycleDimensionFunction X) (n : ℤ) (x : ChowGroup (δ.onClosed f) (n+1)) :
+    presentedPrincipalCap s t i e he δ n (closedChowPush f δ (n+1) x) =
+    closedChowPushCompatible g ((δ.onClosed f).onClosed l) (δ.onClosed i) n
+      (fun z ↦ congrArg (fun m : E ⟶ X ↦ δ.dim (m z)) sq.w.symm)
+      (presentedPrincipalCap (f ≫ s) (f.appTop t) l e' he' (δ.onClosed f) n x) := by
+  induction x using QuotientAddGroup.induction_on with
+  | _ c =>
+    rw [presentedPrincipalCap_mk]
+    change presentedPrincipalCap _ _ _ _ _ _ _ (QuotientAddGroup.mk _) = QuotientAddGroup.mk _
+    rw [presentedPrincipalCap_mk]
+    apply congrArg (QuotientAddGroup.mk (s := rationalEquivalences (δ.onClosed i) n))
+    apply Subtype.ext
+    change cycleRestrict ⟨i,i.isClosedEmbedding.injective⟩ (scalarCut t (cycleExtend ⟨f,f.isClosedEmbedding.injective⟩ c.val)) =
+      cycleExtend ⟨g,g.isClosedEmbedding.injective⟩ (cycleRestrict ⟨l,l.isClosedEmbedding.injective⟩ (scalarCut (f.appTop t) c.val))
+    rw [scalarCut_closed]
+    exact cycleRestrict_extend_closed_square sq _
+
 end
 end TruthMines.Core.Geometry.EtaleMotives.SingularTame
