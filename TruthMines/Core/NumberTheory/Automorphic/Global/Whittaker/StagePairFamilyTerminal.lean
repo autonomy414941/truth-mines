@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.Whittaker.StagePairFamily
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.AllRankWhittakerUnfolding
 
 /-! # Genuine mirabolic to unipotent quotient for parameterized cusp forms -/
@@ -100,7 +99,8 @@ theorem whittakerFamilyPair_mirabolic_to_quotient (μ : Measure G) [μ.IsHaarMea
         whittakerPairStage 1 (φ (j g)) (ψ (j g)) w g ∂μ :=
       (whittakerFamilyPair_induction j φ ψ w hj hjI hφc hψc hφ (fun x=>(hψ x).left_invariant) hwc hw (le_refl (n+1)) μ hd₁ hd₂).symm
     _ = _ :=
-      whittakerFamilyPair_one_to_adelicQuotient j φ ψ w hj hjI hφc hψc hφ hψ hwc hw
+      whittakerFamilyPair_one_to_adelicQuotient j φ ψ w hj hjI hφc hψc
+        (fun x=>(hφ x).left_invariant) (fun x=>(hψ x).left_invariant) hwc hw
         (by omega : 1≤n+1) μ
 
 include hj hjI hφc hφ hwc hw in
@@ -116,9 +116,21 @@ theorem whittakerFamilyDiag_mirabolic_to_quotient (μ : Measure G) [μ.IsHaarMea
     _ = ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (by omega : 1≤n+1)),
         whittakerPairStageDiagonal 1 (φ (j g)) w g ∂μ :=
       (whittakerFamilyDiag_induction j φ w hj hjI hφc hφ hwc hw (le_refl (n+1)) μ).symm
-    _ = _ :=
-      whittakerFamilyDiag_one_to_adelicQuotient j φ w hj hjI hφc hφ hwc hw
+    _ = _ := by
+      have h := lintegral_whittakerFamilyPair_eq_stageOne j φ φ w hj hjI hφc hφc
+        (fun x=>(hφ x).left_invariant) (fun x=>(hφ x).left_invariant) hwc hw
         (by omega : 1≤n+1) μ
+      calc
+        _ = ∫⁻ q : G⧸adelicUnipotentNormOne (n+1) K,
+            ‖(globalWhittakerCoeff (φ (j q.out⁻¹)) q.out⁻¹.val*
+              starRingEnd ℂ (globalWhittakerCoeff (φ (j q.out⁻¹)) q.out⁻¹.val))*w q.out⁻¹‖ₑ
+              ∂unipotentQuotientMeasure μ := by
+                simpa only [whittakerPairStage_diag_enorm] using h.symm
+        _ = _ := by
+          apply lintegral_congr
+          intro q
+          rw [←ofReal_norm]
+          simp [pow_two,norm_mul]
 
 /-- Joint continuity of the genuine quotient integrand, including
 both the mirabolic-invariant row parameter and the external idelic
