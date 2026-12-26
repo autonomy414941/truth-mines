@@ -28,6 +28,19 @@ abbrev Vertex (R : Type) := Bool × Letter R
 /-- A twist selects the parallel or crossed matching over each base edge. -/
 abbrev Twist (R : Type) := Part R → Part R → Bool
 
+/-- A block for each vertex and a private block for each lifted edge. -/
+abbrev Site (R : Type) := Vertex R ⊕ (Bool × Part R × Part R)
+
+abbrev Layout (R X : Type) := Site R → X
+
+def parallel (R : Type) : Twist R := fun _ _ => false
+
+def crossed (R : Type) : Twist R := fun i j => (!i.1) && j.1
+
+/-- The product of a vector for each block. -/
+def tensor {A X : Type} [Fintype A] (u : A → X → ℂ) (w : A → X) : ℂ :=
+  ∏ a, u a (w a)
+
 variable {R X : Type} [Fintype R] [Fintype X]
 
 def left (s : Bool) (i : Part R) : Vertex R := (s,false,i)

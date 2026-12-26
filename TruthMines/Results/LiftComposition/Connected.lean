@@ -20,8 +20,6 @@ open scoped Classical InnerProductSpace
 
 variable {R : Type} [Fintype R]
 
-def crossed (R : Type) : Twist R := fun i j => (!i.1) && j.1
-
 private def locate (R : Type) : Sector × R ≃ Vertex R where
   toFun x := (x.1.1,x.1.2.1,x.1.2.2,x.2)
   invFun y := ((y.1,y.2.1,y.2.2.1),y.2.2.2)

@@ -13,11 +13,6 @@ namespace TruthMines.Results.LiftComposition
 open Finset TruthMines.Core TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
-/-- A block for each vertex and a private block for each lifted edge. -/
-abbrev Site (R : Type) := Vertex R ⊕ (Bool × Part R × Part R)
-
-abbrev Layout (R X : Type) := Site R → X
-
 variable {R X U T : Type} [Fintype R] [Fintype X] [Fintype U] [Fintype T]
 
 /-- The subspace of a register is its physical Hilbert space written

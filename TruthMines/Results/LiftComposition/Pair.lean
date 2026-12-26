@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LiftComposition.Statement
+public import TruthMines.Results.LiftComposition.Statement.Graphs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
@@ -34,6 +34,12 @@ theorem loss_symm (w : Vector V D) (a b : V) : loss w a b = loss w b a := by
   by_cases h : a = b
   · subst b; rfl
   rw [ite_eq_right h, ite_eq_right (Ne.symm h), Equiv.swap_comm a b]
+
+/-- Exchange a chosen coordinate and a separate copy of the alphabet. -/
+def toggle (a : V) : Equiv.Perm ((V → D) × D) :=
+  Function.Involutive.toPerm (fun p => (Function.update p.1 a p.2, p.1 a)) (by
+    intro p
+    simp [Function.update_idem, Function.update_eq_self])
 
 theorem relabel (σ : Equiv.Perm V) (f : (V → D) → ℝ) :
     ∑ x, f (x ∘ σ) = ∑ x, f x :=

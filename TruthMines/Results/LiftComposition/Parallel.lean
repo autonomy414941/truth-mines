@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LiftComposition.Statement
+public import TruthMines.Results.LiftComposition.Statement.Graphs
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -18,8 +18,6 @@ open Finset TruthMines.Core TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
 variable {R D : Type} [Fintype R] [Fintype D]
-
-def parallel (R : Type) : Twist R := fun _ _ => false
 
 private def slater [DecidableEq D] (x : D → D) : ℂ :=
   (Matrix.of fun i j => if x i = j then (1 : ℂ) else 0).det

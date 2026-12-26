@@ -74,11 +74,6 @@ private theorem gram (w : Vector V D) (hw : unit w) :
       rw [sum_comm]
       exact sum_congr rfl fun a _ => sum_comm
 
-private def toggle (a : V) : Equiv.Perm ((V → D) × D) :=
-  Function.Involutive.toPerm (fun p => (Function.update p.1 a p.2, p.1 a)) (by
-    intro p
-    simp [Function.update_idem, Function.update_eq_self])
-
 private theorem row_pair (w : Vector V D) (a b : V) :
     entry w a b = ∑ p : (V → D) × D,
       if p.2 = Function.update p.1 a p.2 b then
