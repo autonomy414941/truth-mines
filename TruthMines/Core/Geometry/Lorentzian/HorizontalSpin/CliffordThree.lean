@@ -59,12 +59,12 @@ theorem spinLift_comm (u v : Triple) :
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
 
 theorem symbol_skew (v : Triple) (a b : Spinor) :
-    ⟪symbol v * a,b⟫_ℝ = -⟪a,symbol v * b⟫_ℝ := by
+    ⟪symbol v * a,b⟫ = -⟪a,symbol v * b⟫ := by
   simp [Quaternion.inner_def, symbol, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
 
 theorem spinLift_skew (v : Triple) (a b : Spinor) :
-    ⟪spinLift v * a,b⟫_ℝ = -⟪a,spinLift v * b⟫_ℝ := by
+    ⟪spinLift v * a,b⟫ = -⟪a,spinLift v * b⟫ := by
   simp only [spinLift, smul_mul_assoc, real_inner_smul_left, real_inner_smul_right, symbol_skew]
   ring
 
@@ -80,6 +80,6 @@ theorem contract_spin_curvature (F : Fin 3 → Triple)
   have h₀₂ := hs 0 2
   have h₁₂ := hs 1 2
   ext <;> simp [spinLift, symbol, Quaternion.re_mul, Quaternion.imI_mul,
-    Quaternion.imJ_mul, Quaternion.imK_mul, h₀₁, h₀₂, h₁₂] <;> ring
+    Quaternion.imJ_mul, Quaternion.imK_mul, h₀₁, h₀₂, h₁₂] <;> ring <;> simp
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 end

@@ -1,0 +1,208 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.DirectionalCalculus
+import Mathlib.Tactic.NoncommRing
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Ring
+
+/-! The untwisted quaternion spin connection on the actual spatial
+orthonormal frame, its curvature, and the metric connection law. -/
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+open Bundle Set
+open scoped Manifold ContDiff Topology RealInnerProductSpace BigOperators
+namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+
+/-- The three Clifford generators in the oriented spin representation. -/
+def cliff (i : Fin 3) : Spinor := symbol (Pi.single i 1)
+
+theorem cliff_eq (i : Fin 3) : cliff i =
+    ![(⟨0,1,0,0⟩ : Spinor), (⟨0,0,1,0⟩ : Spinor), (⟨0,0,0,1⟩ : Spinor)] i := by
+  fin_cases i <;> ext <;> simp [cliff,symbol,Pi.single_apply]
+
+theorem spinLift_expand (v : Triple) :
+    spinLift v = (v 0 / 2) • cliff 0 + (v 1 / 2) • cliff 1 + (v 2 / 2) • cliff 2 := by
+  ext <;> simp [spinLift, symbol, cliff_eq] <;> ring
+
+theorem cliff_skew (i : Fin 3) (u v : Spinor) :
+    ⟪cliff i * u,v⟫ = -⟪u,cliff i * v⟫ :=
+  symbol_skew (Pi.single i 1) u v
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
+local notation "I₀" => 𝓘(ℝ,E)
+local notation "Field" => PseudoRiemannianMetric.TangentField I₀ M
+local notation "SmoothSpin" f => ContMDiff I₀ 𝓘(ℝ,Spinor) ∞ f
+local notation "SmoothReal" f => ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ f
+namespace FramedGeometry
+variable (A : FramedGeometry E M)
+
+theorem along_smooth (X : Field) (hX : CMDiff ∞ (T% X)) (j : Fin 3) :
+    CMDiff ∞ (T% (CurvatureOperator.along A.cov X (A.frame j))) := by
+  have h := (A.smooth Set.univ isOpen_univ).contMDiff (σ := A.frame j)
+    (A.frame_smooth j).contMDiffOn
+  exact (contMDiffOn_univ.mp h).clm_bundle_apply hX
+
+theorem gamma_smooth (X : Field) (hX : CMDiff ∞ (T% X)) (i j : Fin 3) :
+    SmoothReal (fun p => A.gamma p (X p) i j) := by
+  intro p
+  have h : ContMDiffAt I₀ (I₀.prod 𝓘(ℝ,ℝ)) ∞
+      (fun q => TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) q
+        (A.g.form q (CurvatureOperator.along A.cov X (A.frame j) q) (A.frame i q))) p :=
+    (A.g.smooth_form p).clm_bundle_apply₂ (A.along_smooth X hX j p) (A.frame_smooth i p)
+  exact (Bundle.contMDiffAt_section p).mp h
+
+def spinRate (X : Field) (p : M) : Spinor := spinLift (A.omega p (X p))
+
+theorem spinRate_smooth (X : Field) (hX : CMDiff ∞ (T% X)) : SmoothSpin (A.spinRate X) := by
+  have sm (i j : Fin 3) (c : Spinor) :
+      SmoothSpin (fun p => (A.gamma p (X p) i j / 2) • c) :=
+    ((A.gamma_smooth X hX i j).div_const 2).smul contMDiff_const
+  simpa only [spinRate,spinLift_expand,omega, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two] using ((sm 2 1 (cliff 0)).add (sm 0 2 (cliff 1))).add (sm 1 0 (cliff 2))
+
+/-- The connection is the lift of the actual axial Levi-Civita rotation
+form, plus ordinary differentiation in this spin trivialization. -/
+def spinAlong (X : Field) (ψ : M → Spinor) (p : M) : Spinor :=
+  dir X ψ p + A.spinRate X p * ψ p
+
+theorem spinAlong_smooth (X : Field) (hX : CMDiff ∞ (T% X))
+    (ψ : M → Spinor) (hψ : SmoothSpin ψ) : SmoothSpin (A.spinAlong X ψ) :=
+  (dir_smooth X hX ψ hψ).add ((A.spinRate_smooth X hX).mul hψ)
+
+def spinAt (p : M) (v : TangentSpace I₀ p) (ψ : M → Spinor) : Spinor :=
+  mvfderiv I₀ ψ p v + spinLift (A.omega p v) * ψ p
+
+theorem spinAlong_eq (X : Field) (ψ : M → Spinor) (p : M) :
+    A.spinAlong X ψ p = A.spinAt p (X p) ψ := rfl
+
+theorem spinAt_add (p : M) (v w : TangentSpace I₀ p) (ψ : M → Spinor) :
+    A.spinAt p (v+w) ψ = A.spinAt p v ψ + A.spinAt p w ψ := by
+  have g (i j : Fin 3) : A.gamma p (v+w) i j = A.gamma p v i j + A.gamma p w i j := by
+    simp [gamma,component,map_add,add_apply]
+  simp only [spinAt,map_add]
+  have h : spinLift (A.omega p (v+w)) = spinLift (A.omega p v) + spinLift (A.omega p w) := by
+    simp [spinLift_expand,omega,g,add_div,add_smul]
+    abel
+  rw [h,add_mul]
+  abel
+
+theorem spinAt_smul (p : M) (r : ℝ) (v : TangentSpace I₀ p) (ψ : M → Spinor) :
+    A.spinAt p (r • v) ψ = r • A.spinAt p v ψ := by
+  have g (i j : Fin 3) : A.gamma p (r • v) i j = r * A.gamma p v i j := by
+    simp [gamma,component,map_smul,smul_apply]
+  have h : spinLift (A.omega p (r • v)) = r • spinLift (A.omega p v) := by
+    simp [spinLift_expand,omega,g,mul_div_assoc,smul_smul,smul_add]
+  simp [spinAt,map_smul,h,smul_mul_assoc,smul_add]
+
+theorem spinAt_sub (p : M) (v w : TangentSpace I₀ p) (ψ : M → Spinor) :
+    A.spinAt p (v-w) ψ = A.spinAt p v ψ - A.spinAt p w ψ := by
+  rw [sub_eq_add_neg,A.spinAt_add,← neg_one_smul ℝ w,A.spinAt_smul]
+  simp [sub_eq_add_neg]
+
+theorem spinAt_frame_components (p : M) (v : TangentSpace I₀ p) (ψ : M → Spinor) :
+    A.spinAt p v ψ =
+      ∑ i, A.component p v i • A.spinAlong (A.frame i) ψ p := by
+  calc
+    _ = A.spinAt p (∑ i, A.component p v i • A.frame i p) ψ := by rw [A.sum_component]
+    _ = _ := by
+      rw [Fin.sum_univ_three,A.spinAt_add,A.spinAt_add]
+      simp [A.spinAt_smul,Fin.sum_univ_three,spinAlong_eq]
+
+theorem spinAlong_add (X : Field) (ψ φ : M → Spinor)
+    (hψ : SmoothSpin ψ) (hφ : SmoothSpin φ) (p : M) :
+    A.spinAlong X (fun q => ψ q + φ q) p = A.spinAlong X ψ p + A.spinAlong X φ p := by
+  rw [spinAlong,dir_add X ψ φ hψ hφ,spinAlong,spinAlong,mul_add]
+  abel
+
+theorem spinAlong_inner (X : Field) (ψ φ : M → Spinor)
+    (hψ : SmoothSpin ψ) (hφ : SmoothSpin φ) (p : M) :
+    dir X (fun q => ⟪ψ q,φ q⟫) p =
+      ⟪A.spinAlong X ψ p,φ p⟫ + ⟪ψ p,A.spinAlong X φ p⟫ := by
+  rw [dir_inner X ψ φ hψ hφ]
+  simp only [spinAlong,inner_add_left,inner_add_right,spinRate,spinLift_skew]
+  ring
+
+/-- Clifford compatibility in the moving frame, as the commutator
+of the actual spin generator with each constant Clifford generator. -/
+theorem spinRate_cliff (X : Field) (p : M) (j : Fin 3) :
+    A.spinRate X p * cliff j - cliff j * A.spinRate X p =
+      ∑ i, A.gamma p (X p) i j • cliff i := by
+  rw [spinRate,cliff,spinLift_symbol_comm]
+  have hv (i : Fin 3) : cross (A.omega p (X p)) (Pi.single j 1) i = A.gamma p (X p) i j := by
+    rw [← A.gamma_mulVec]
+    simp [Pi.single_apply]
+  ext <;> simp [symbol,hv,Fin.sum_univ_three,cliff_eq] <;> ring
+
+theorem spinAlong_cliff (X : Field) (j : Fin 3) (ψ : M → Spinor)
+    (hψ : SmoothSpin ψ) (p : M) :
+    A.spinAlong X (fun q => cliff j * ψ q) p =
+      cliff j * A.spinAlong X ψ p +
+      (∑ i, A.gamma p (X p) i j • cliff i) * ψ p := by
+  rw [spinAlong,dir_mul X (fun _ => cliff j) ψ contMDiff_const hψ,dir_const]
+  simp only [zero_mul,add_zero,spinAlong,← A.spinRate_cliff]
+  noncomm_ring
+
+/-- The derivative of the lifted connection is the lift of the component
+derivative. This is the linearity of the actual spin representation, with
+the one-half coefficient fixed by Clifford compatibility. -/
+private theorem dir_spinRate (X Y : Field) (hY : CMDiff ∞ (T% Y)) (p : M) :
+    dir X (A.spinRate Y) p =
+      spinLift (fun i => dir X (fun q => A.omega q (Y q) i) p) := by
+  have sm (i j : Fin 3) (c : Spinor) :
+      SmoothSpin (fun q => (A.gamma q (Y q) i j / 2) • c) :=
+    ((A.gamma_smooth Y hY i j).div_const 2).smul contMDiff_const
+  have hd (i j : Fin 3) (c : Spinor) :
+      dir X (fun q => (A.gamma q (Y q) i j / 2) • c) p =
+        (dir X (fun q => A.gamma q (Y q) i j) p / 2) • c := by
+    rw [dir_smul X _ _ ((A.gamma_smooth Y hY i j).div_const 2) contMDiff_const,dir_const]
+    have he : (fun q => A.gamma q (Y q) i j / 2) =
+        fun q => (1/2 : ℝ) • A.gamma q (Y q) i j := by funext q; simp [div_eq_mul_inv,mul_comm]
+    rw [he,dir_smul X _ _ contMDiff_const (A.gamma_smooth Y hY i j),dir_const]
+    simp [div_eq_mul_inv,mul_comm]
+  have he : A.spinRate Y =
+      fun q => (A.gamma q (Y q) 2 1 / 2) • cliff 0 +
+        (A.gamma q (Y q) 0 2 / 2) • cliff 1 + (A.gamma q (Y q) 1 0 / 2) • cliff 2 := by
+    funext q
+    simp [spinRate,spinLift_expand,omega]
+  rw [he, dir_add X _ _ ((sm 2 1 _).add (sm 0 2 _)) (sm 1 0 _),
+    dir_add X _ _ (sm 2 1 _) (sm 0 2 _),hd,hd,hd]
+  simp [spinLift_expand,omega]
+
+/-- The actual spin curvature is precisely the spin lift of the real
+Levi-Civita curvature. It is derived from the differential commutator
+and Cartan's structure equation, not postulated. -/
+theorem spin_curvature (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (T% Y))
+    (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
+    A.spinAlong X (A.spinAlong Y ψ) p - A.spinAlong Y (A.spinAlong X ψ) p -
+      A.spinAlong (VectorField.mlieBracket I₀ X Y) ψ p =
+      spinLift (A.axialCurvature p (X p) (Y p)) * ψ p := by
+  have exp (V W : Field) (hW : CMDiff ∞ (T% W)) :
+      A.spinAlong V (A.spinAlong W ψ) p =
+        dir V (dir W ψ) p + A.spinRate W p * dir V ψ p + dir V (A.spinRate W) p * ψ p +
+          A.spinRate V p * (dir W ψ p + A.spinRate W p * ψ p) := by
+    rw [spinAlong,spinAlong,dir_add V _ _ (dir_smooth W hW ψ hψ)
+      ((A.spinRate_smooth W hW).mul hψ),
+      dir_mul V _ _ (A.spinRate_smooth W hW) hψ]
+    abel
+  rw [exp X Y hY,exp Y X hX]
+  have comm := dir_commutator X Y hX hY ψ hψ p
+  have rot : dir X (A.spinRate Y) p - dir Y (A.spinRate X) p -
+      A.spinRate (VectorField.mlieBracket I₀ X Y) p +
+      (A.spinRate X p * A.spinRate Y p - A.spinRate Y p * A.spinRate X p) =
+        spinLift (A.axialCurvature p (X p) (Y p)) := by
+    rw [A.dir_spinRate X Y hY,A.dir_spinRate Y X hX,spinRate,spinRate,spinRate,spinLift_comm]
+    ext <;> simp [spinLift,symbol,A.axialCurvature_eq X Y hX hY,dir] <;> ring
+  rw [← rot,spinAlong]
+  -- Cancel the scalar directional commutator and collect the spin connection.
+  rw [sub_eq_iff_eq_add] at comm
+  rw [comm]
+  noncomm_ring
+
+end FramedGeometry
+end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end

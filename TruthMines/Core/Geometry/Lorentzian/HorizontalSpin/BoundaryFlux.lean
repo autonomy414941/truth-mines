@@ -1,0 +1,188 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.RegularizedFlux
+public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.GlobalTheorem
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
+
+/-! # The genuine normal spinor flux
+
+On the growing end the fourth-root multiplier gives the boundary scale
+Λ rather than Λ². The result gives a quantitative comparison of the
+actual spinor current with the scalar flux, not an assumed vanishing
+boundary term. In particular the Dirac error is controlled without
+dividing by |ψ| at a zero. -/
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+open Bundle Set Filter MeasureTheory
+open scoped Manifold ContDiff Topology BigOperators RealInnerProductSpace
+namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+
+theorem symbol_norm_square (v : Triple) : ‖symbol v‖^2 = ∑ i, (v i)^2 := by
+  have h := Quaternion.normSq_eq_norm_mul_self (symbol v)
+  simpa [Quaternion.normSq_def',symbol,Fin.sum_univ_three,pow_two] using h.symm
+
+theorem symbol_component_sum (v : Triple) : symbol v = ∑ i, v i • cliff i := by
+  ext <;> simp [Fin.sum_univ_three,cliff_eq,symbol]
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
+local notation "I₀" => 𝓘(ℝ,E)
+local notation "SmoothSpin" f => ContMDiff I₀ 𝓘(ℝ,Spinor) ∞ f
+local notation "SmoothReal" f => ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ f
+
+namespace FramedGeometry
+variable (A : FramedGeometry E M)
+
+/-- Matrix components of a unit spatial tangent vector have a unit
+Clifford symbol. -/
+theorem symbol_component_norm (p : M) (n : TangentSpace I₀ p)
+    (hn : A.g.form p n n = 1) : ‖symbol (A.component p n)‖ = 1 := by
+  have h := A.metric_components p n n
+  rw [hn] at h
+  have hs := symbol_norm_square (A.component p n)
+  simp only [pow_two] at hs
+  rw [← h] at hs
+  nlinarith [norm_nonneg (symbol (A.component p n))]
+
+/-- The actual normal pairing of the weighted tangent current, in terms
+of the directional derivatives and the Clifford symbol of its normal. -/
+theorem weightedCurrent_pair (ψ : M → Spinor) (τ : M → ℝ) (p : M) (n : TangentSpace I₀ p) :
+    A.g.form p (A.weightedCurrent ψ τ p) n =
+      multiplier ψ τ p * (mvfderiv I₀ (spinNormSq ψ) p n +
+        2 * ⟪symbol (A.component p n) * A.dirac ψ p,ψ p⟫) := by
+  rw [A.weightedCurrent_eq,A.metric_components]
+  simp only [component, map_smul, smul_apply,smul_eq_mul]
+  change (∑ i, (multiplier ψ τ p * A.component p (A.diracCurrent ψ p) i) *
+      A.component p n i) = _
+  simp only [diracCurrent,A.component_fieldOf,currentComponent]
+  have hd : (∑ i, dir (A.frame i) (spinNormSq ψ) p * A.component p n i) =
+      mvfderiv I₀ (spinNormSq ψ) p n := by
+    have h := congrArg (mvfderiv I₀ (spinNormSq ψ) p) (A.sum_component p n)
+    simpa [dir,map_sum,map_smul,smul_eq_mul,mul_comm] using h
+  have hb : (∑ i, ⟪cliff i * A.dirac ψ p,ψ p⟫ * A.component p n i) =
+      ⟪symbol (A.component p n) * A.dirac ψ p,ψ p⟫ := by
+    rw [symbol_component_sum,Finset.sum_mul,sum_inner]
+    simp [smul_mul_assoc,real_inner_smul_left,mul_comm]
+  rw [← hd,← hb]
+  simp only [Fin.sum_univ_three]
+  ring
+
+/-- Quantitative flux comparison on an end where the growing test has
+squared norm Λ². The hypothesis is a germ equality, so that its
+normal derivative is the genuine one, rather than prescribed data. -/
+theorem growing_flux_error (ψ : M → Spinor) (τ Λ : M → ℝ)
+    (p : M) (n : TangentSpace I₀ p) (hn : A.g.form p n n = 1)
+    (hΛ : SmoothReal Λ) (hL : 0 < Λ p)
+    (hU : spinNormSq ψ =ᶠ[𝓝 p] fun q => Λ q^2) :
+    |A.g.form p (A.weightedCurrent ψ τ p) n - 2 * mvfderiv I₀ Λ p n| ≤
+      (τ p)^2 / (Λ p)^2 * |mvfderiv I₀ Λ p n| + 2 * ‖A.dirac ψ p‖ := by
+  let L := Λ p
+  let f := regularizer ψ τ p
+  let s := f^2
+  let a := multiplier ψ τ p
+  let d := mvfderiv I₀ Λ p n
+  let χ := A.dirac ψ p
+  let b := ⟪symbol (A.component p n) * χ,ψ p⟫
+  have hU0 : spinNormSq ψ p = L^2 := hU.eq_of_nhds
+  have hs2 : s^2 = L^2 + τ p^2 := by
+    unfold s f
+    rw [← pow_mul, show 2*2=4 by decide,regularizer_fourth,hU0]
+  have hs0 : 0 ≤ s := sq_nonneg _
+  have hLs : L ≤ s := by nlinarith [sq_nonneg (τ p)]
+  have hs : 0 < s := lt_of_lt_of_le hL hLs
+  have ha : a = s⁻¹ := rfl
+  have ham : a * s = 1 := by rw [ha,inv_mul_cancel₀ hs.ne']
+  have ha0 : 0 ≤ a := by rw [ha]; positivity
+  have haL : a * L ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left hLs ha0]
+  have hd : mvfderiv I₀ (spinNormSq ψ) p n = 2*L*d := by
+    have hmf : mvfderiv I₀ (spinNormSq ψ) p = mvfderiv I₀ (fun q => Λ q^2) p := by
+      unfold mvfderiv
+      rw [hU.mfderiv_eq]
+    rw [hmf]
+    have eq : (fun q => Λ q^2) = fun q => Λ q * Λ q := funext fun _ => pow_two _
+    rw [eq,mvfderiv_fun_mul ((hΛ p).mdifferentiableAt (by simp)) ((hΛ p).mdifferentiableAt (by simp))]
+    simp [L,d,smul_eq_mul]
+    ring
+  have hb : |b| ≤ ‖χ‖ * L := by
+    have hnorm : ‖ψ p‖ = L := by
+      have h := real_inner_self_eq_norm_mul_norm (ψ p)
+      change spinNormSq ψ p = _ at h
+      rw [hU0] at h
+      nlinarith [norm_nonneg (ψ p)]
+    simpa [b,norm_mul,A.symbol_component_norm p n hn,hnorm] using
+      abs_real_inner_le_norm (symbol (A.component p n) * χ) (ψ p)
+  have hscalar : 2*(1-a*L) ≤ (τ p)^2/L^2 := by
+    rw [ha]
+    have hL2 : 0 < L^2 := sq_pos_of_pos hL
+    apply (le_div_iff₀ hL2).2
+    have hprod : 0 ≤ (s-L)*(s*(s+L)-2*L^2) := by
+      apply mul_nonneg (sub_nonneg.mpr hLs)
+      nlinarith [mul_nonneg (sub_nonneg.mpr hLs) (show 0 ≤ s+2*L by positivity)]
+    apply le_of_mul_le_mul_right _ hs
+    have hfrac : 1-s⁻¹*L = (s-L)/s := by field_simp
+    rw [hfrac]
+    have hc : 2 * ((s-L)/s) * L^2 * s = 2*(s-L)*L^2 := by field_simp
+    rw [hc]
+    nlinarith only [hprod,hs2,congrArg (fun x : ℝ => s*x) hs2]
+  have hb' : 2*a*|b| ≤ 2*‖χ‖ := by
+    have h' := mul_le_mul_of_nonneg_left hb (show 0 ≤ 2*a by positivity)
+    nlinarith [mul_le_mul_of_nonneg_right haL (norm_nonneg χ)]
+  rw [A.weightedCurrent_pair,hd]
+  change |a*(2*L*d+2*b)-2*d| ≤ _
+  have he : a*(2*L*d+2*b)-2*d = -(2*(1-a*L)*d)+2*a*b := by ring
+  rw [he]
+  calc
+    _ ≤ |-(2*(1-a*L)*d)| + |2*a*b| := abs_add_le _ _
+    _ = 2*(1-a*L)*|d| + 2*a*|b| := by
+      rw [abs_neg,abs_mul,abs_mul,abs_of_nonneg (show 0 ≤ 2*(1-a*L) by linarith),
+        abs_of_nonneg (show 0 ≤ 2*a by positivity)]
+    _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_right hscalar (abs_nonneg d)) hb'
+
+/-- Comparison with the scalar flux, when the latter has already been
+estimated against 2∂νΛ. Uniform convergence of the displayed three
+errors on bounded-area rims is enough for the integrated cancellation. -/
+theorem compare_scalar_flux (ψ : M → Spinor) (τ Λ : M → ℝ)
+    (p : M) (n : TangentSpace I₀ p) (hn : A.g.form p n n = 1)
+    (hΛ : SmoothReal Λ) (hL : 0 < Λ p)
+    (hU : spinNormSq ψ =ᶠ[𝓝 p] fun q => Λ q^2)
+    (scalar err : ℝ) (hscalar : |scalar - 2*mvfderiv I₀ Λ p n| ≤ err) :
+    |A.g.form p (A.weightedCurrent ψ τ p) n - scalar| ≤
+      (τ p)^2 / (Λ p)^2 * |mvfderiv I₀ Λ p n| + 2 * ‖A.dirac ψ p‖ + err := by
+  let d := 2*mvfderiv I₀ Λ p n
+  have he : A.g.form p (A.weightedCurrent ψ τ p) n - scalar =
+      (A.g.form p (A.weightedCurrent ψ τ p) n-d) + -(scalar-d) := by ring
+  rw [he]
+  exact (abs_add_le _ _).trans (add_le_add (A.growing_flux_error ψ τ Λ p n hn hΛ hL hU)
+    (by simpa only [abs_neg] using hscalar))
+
+/-- Actual flux integrals over a finite-area rim, with a single uniform
+error bound. The measure may be the induced boundary measure on the rim.
+This is the quantitative form used when exhausting a cylindrical end. -/
+theorem integrated_flux_comparison {α : Type*} [MeasurableSpace α] (μ : Measure α)
+    [IsFiniteMeasure μ] (r : α → M) (n : ∀ x, TangentSpace I₀ (r x))
+    (ψ : M → Spinor) (τ Λ : M → ℝ) (hΛ : SmoothReal Λ)
+    (scalar err : α → ℝ) (δ : ℝ)
+    (hspin : Integrable (fun x => A.g.form (r x) (A.weightedCurrent ψ τ (r x)) (n x)) μ)
+    (hscalar : Integrable scalar μ)
+    (hdata : ∀ᵐ x ∂μ, A.g.form (r x) (n x) (n x) = 1 ∧
+      0 < Λ (r x) ∧ (spinNormSq ψ =ᶠ[𝓝 (r x)] fun q => Λ q^2) ∧
+      |scalar x - 2*mvfderiv I₀ Λ (r x) (n x)| ≤ err x ∧
+      (τ (r x))^2 / (Λ (r x))^2 * |mvfderiv I₀ Λ (r x) (n x)| +
+        2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) :
+    |(∫ x, A.g.form (r x) (A.weightedCurrent ψ τ (r x)) (n x) ∂μ) -
+        ∫ x, scalar x ∂μ| ≤ δ * μ.real Set.univ := by
+  rw [← integral_sub hspin hscalar]
+  apply norm_integral_le_of_norm_le_const
+  filter_upwards [hdata] with x hx
+  exact (A.compare_scalar_flux ψ τ Λ (r x) (n x) hx.1 hΛ hx.2.1 hx.2.2.1
+    (scalar x) (err x) hx.2.2.2.1).trans hx.2.2.2.2
+
+end FramedGeometry
+end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end

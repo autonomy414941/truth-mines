@@ -99,9 +99,9 @@ theorem bracket_basic_derivative (A : E → E →L[ℝ] ℝ) (X Y : E → E)
 /-- On a real three-dimensional orbit chart take `A = x dy`. The curvature
 is one on the coordinate x,y directions, at every point. -/
 theorem nonintegrable_three_chart (p : ℝ × ℝ × ℝ) :
-    let eˣ := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
-    let eʸ := (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
-    let A := eˣ.smulRight eʸ
+    let ex := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
+    let ey := (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
+    let A := ex.smulRight ey
     twist (A : (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ) →L[ℝ] ℝ) p (1,0,0) (0,1,0) = 1 := by
   dsimp only
   unfold twist
