@@ -51,7 +51,11 @@ variable (hb : I.comap j = ⊥) (h : LocallyRegularSequence I 1)
   [_root_.AlgebraicGeometry.IsNoetherian T]
   (s : T ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
-private theorem cutDimension (p q : ℤ) (e : q = p) : q = p-1+((1:ℕ):ℤ) := by omega
+private theorem cap_compare {Y : Scheme.{u}} [_root_.AlgebraicGeometry.IsNoetherian Y]
+    (u : Y ⟶ Spec (.of k)) [LocallyOfFiniteType u] [QuasiCompact u] [IsSeparated u]
+    (p : ℤ) {L N : Y.Modules} (i : L ≅ N) (hN : IsRankOneSchemeModule N) :
+    separatedChowCap u p (isRankOneSchemeModule_iso i.symm hN) = separatedChowCap u p hN :=
+  separatedChowCap_iso u p i _ hN
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
@@ -60,12 +64,12 @@ include hb el in
 `g` need not be flat, and the conormal need not admit a global generator. -/
 theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q) :
     properChowPush (P).subschemeι s (p-1)
-      (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (cutDimension p q e) a) =
+      (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (e.trans (sub_add_cancel p 1).symm) a) =
     -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g hA)
       (cast (congrArg (ChowGroup (.ofField s)) (show q = (p-1)+1 by omega)) a) := by
   have E (q : ℤ) (eq : q = p+((0 : ℕ) : ℤ)) (a : ChowGroup (.ofField s) q) :
       properChowPush (P).subschemeι s (p-1)
-        (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (cutDimension p q (by simpa only [Nat.cast_zero,add_zero] using eq)) a) =
+        (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (eq.trans ((add_zero p).trans (sub_add_cancel p 1).symm)) a) =
       -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g hA)
         (cast (congrArg (ChowGroup (.ofField s)) (show q = (p-1)+1 by omega)) a) := by
     subst q
@@ -79,9 +83,7 @@ theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q)
     have H := excessIntersection_line g j (I) 0 hJ s h p a
     have Z := zeroTest_push g (J) hb hJ s p _ rfl a
     change properChowPush v s p z = _ at Z
-    have L := separatedChowCap_iso (v ≫ s) (p-1) el
-      ((hasLocalFrames_one _).mp (HasLocalFrames.pullback (centerMap g (J))
-        (excessFrames j (I) 0 1 h hJ))) (isRankOneSchemeModule_pullback v hM)
+    have L := cap_compare (v ≫ s) (p-1) el (isRankOneSchemeModule_pullback v hM)
     rw [H, map_neg, L]
     apply congrArg Neg.neg
     let w := cast (congrArg (ChowGroup (.ofField (v ≫ s))) (show p = (p-1)+1 by omega)) z

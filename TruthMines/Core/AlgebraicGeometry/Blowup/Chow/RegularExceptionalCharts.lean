@@ -100,14 +100,14 @@ structure sheaves or the graded rings used in the chart. -/
 def inverseChartLine {B C D : Scheme.{u}} (e : B ≅ C) (j : B ⟶ D)
     (L : D.Modules) (T : C.Modules) (S : B.Modules)
     (a : (Scheme.Modules.pullback j).obj L ≅ S)
-    (b : (Scheme.Modules.pullback e.hom).obj T ≅ S) :
+    (matchingTwist : (Scheme.Modules.pullback e.hom).obj T ≅ S) :
     (Scheme.Modules.pullback (e.inv ≫ j)).obj L ≅ T := by
   let A := Scheme.Modules.pullback e.inv
   calc
     _ ≅ A.obj ((Scheme.Modules.pullback j).obj L) :=
       ((Scheme.Modules.pullbackComp e.inv j).app _).symm
     _ ≅ A.obj S := A.mapIso a
-    _ ≅ A.obj ((Scheme.Modules.pullback e.hom).obj T) := A.mapIso b.symm
+    _ ≅ A.obj ((Scheme.Modules.pullback e.hom).obj T) := A.mapIso matchingTwist.symm
     _ ≅ (Scheme.Modules.pullback (e.inv ≫ e.hom)).obj T := (Scheme.Modules.pullbackComp _ _).app _
     _ ≅ T := by rw [e.inv_hom_id]; exact (Scheme.Modules.pullbackId _).app T
 
