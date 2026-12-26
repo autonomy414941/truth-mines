@@ -5,7 +5,7 @@ second edition, Chapter I §5, Proposition 1.5.1
 ([printed pp. 45–46](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=59));
 I §6, Proposition 1.6.10
 ([printed p. 70](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=84));
-III §3, Proposition 3.3.5 (inequality and case (i)) and Corollary 3.3.6
+III §3, Proposition 3.3.5 (ordinary dimension, both cases) and Corollary 3.3.6
 ([printed p. 174](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=188)).
 
 ## The classical scope
@@ -28,9 +28,10 @@ themselves bounded p-torsion.
 
 Finally every closed subgroup inherits the ordinary p-cohomological
 dimension bound. If its index is prime to p, the bound is equivalent
-to that of G; the same bound formulation applies also when the ordinary dimension is infinite. The explicit Sylow corollary will be attached after the independently verified group-theoretic theorem is canonical. There is no strict cohomological
-dimension claim or finite-index equality when the index is
-divisible by p.
+to that of G; the same bound formulation applies also when the ordinary dimension is infinite. The explicit Sylow corollary will be attached after the independently verified group-theoretic theorem is canonical. In addition, every open subgroup has the same ordinary dimension
+if the ambient group has finite ordinary p-cohomological dimension,
+even for indices divisible by p. There is no strict cohomological
+dimension claim.
 
 ## Proof mechanism and reuse
 
@@ -77,6 +78,18 @@ continuous Shapiro, corestriction, and p-cohomological dimension APIs.
    coinduced functions. No unproved comparison hypothesis remains:
    the actual normalized continuous retraction was constructed by
    the established closed Shapiro theorem.
+
+6. For arbitrary open index, the established open-coinduced trace is
+   surjective on coefficients: a preimage is supported on the identity
+   coset. Its actual kernel is a discrete continuous primary-torsion
+   subrepresentation. If the ambient bound is k+1 and the open subgroup
+   bound is k, the exact sequence of this kernel, the genuine coinduced
+   module and the original module shows vanishing in degree k+1, since
+   the coinduced term vanishes by Shapiro and the next kernel group
+   vanishes by the ambient bound. The existing prime-torsion dimension
+   criterion gives the improved bound k. Starting from any finite
+   ambient bound and iterating this argument proves the full ordinary
+   open-index equality of NSW III.3.3.5(ii), with no coprimality assumption.
 
 The final target is a classical complete section on arbitrary closed
 subgroups and prime-to-p index, not merely an auxiliary cochain lemma.

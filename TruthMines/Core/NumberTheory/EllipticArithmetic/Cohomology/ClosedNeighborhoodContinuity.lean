@@ -514,7 +514,7 @@ section Dimension
 
 /-- The reverse ordinary p-cohomological-dimension inequality at
 prime-to-p index, after supplying the certified subgroup tuple comparison. -/
-theorem hasPCohomologicalDimensionLE_of_primeToPIndex_aux
+private theorem hasPCohomologicalDimensionLE_of_primeToPIndex_aux
     {Γ : Type} [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ]
     [CompactSpace Γ] [ZeroDimensionalSpace Γ] [T2Space Γ]
     (H : Subgroup Γ) [LocallyCompactSpace H] (p n : ℕ) [Fact p.Prime]
@@ -636,5 +636,124 @@ theorem hasPCohomologicalDimensionLE_iff_closed_primeToPIndex (H : Subgroup Γ)
     (fun _ => rfl) hH
 
 end ClosedDimension
+
+section OpenFiniteDimension
+
+variable {Γ : Type} [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ]
+  [CompactSpace Γ] [ZeroDimensionalSpace Γ] [T2Space Γ]
+
+/-- The canonical coefficient trace from an actual open-coinduced
+representation is surjective; a preimage is supported on the identity
+coset. This does not require the index to be invertible. -/
+private theorem openTrace_surjective (S : OpenSubgroup Γ) (A : Rep.{0,0,0} ℤ Γ) :
+    Function.Surjective (openCoinducedTrace S A).hom := by
+  classical
+  intro a
+  let b : openCoinduced S (openSubgroupRestricted S A) := ⟨
+    fun x => if x ∈ S then A.ρ x a else 0, fun s x => by
+      change (if (s : Γ)*x ∈ S then A.ρ ((s:Γ)*x) a else 0) =
+        A.ρ (s:Γ) (if x ∈ S then A.ρ x a else 0)
+      have hsx : (s:Γ)*x ∈ S ↔ x ∈ S := S.toSubgroup.mul_mem_cancel_left s.prop
+      rw [hsx]
+      by_cases hx : x ∈ S
+      · simp only [if_pos hx,map_mul]; rfl
+      · simp [hx]⟩
+  refine ⟨b,?_⟩
+  letI := Fintype.ofFinite (Γ ⧸ S.toSubgroup)
+  change (∑ q : Γ ⧸ S.toSubgroup,
+    openCoinducedTraceTerm S A b (rightCosetSection S q)) = a
+  rw [Finset.sum_eq_single (rightCosetProjection S 1)]
+  · rw [rightCosetSection_one]
+    unfold openCoinducedTraceTerm b
+    simp
+  · intro q _ hq
+    have hn : rightCosetSection S q ∉ S := by
+      intro hx
+      apply hq
+      have hh := (rightCosetProjection_eq_iff S (rightCosetSection S q) 1).mpr
+        (by simpa using hx)
+      rwa [rightCosetProjection_section] at hh
+    unfold openCoinducedTraceTerm b
+    simp [hn]
+  · simp
+
+private theorem dimension_drop (p n : ℕ) [Fact p.Prime] (S : OpenSubgroup Γ)
+    (hG : HasPCohomologicalDimensionLE p Γ (n+1))
+    (hS : HasPCohomologicalDimensionLE p S n) :
+    HasPCohomologicalDimensionLE p Γ n := by
+  apply hasPCohomologicalDimensionLE_of_primeTorsion p n
+  intro A hA ht
+  let C := openCoinduced S (openSubgroupRestricted S A)
+  letI : Module ℤ (C : Type) := C.hV2
+  let f : C ⟶ A := openCoinducedTrace S A
+  let W := f.hom.ker.toSubmodule
+  let hW : ∀ g : Γ, W ≤ W.comap (C.ρ g) :=
+    fun g a ha => f.hom.ker.apply_mem_toSubmodule g ha
+  let B := C.subrepresentation W hW
+  letI : Module ℤ (B : Type) := B.hV2
+  let ι : B ⟶ C := Rep.ofHom ⟨W.subtype,fun g => by ext a; rfl⟩
+  let X : ShortComplex (Rep.{0,0,0} ℤ Γ) := ShortComplex.mk ι f (by
+    apply Rep.hom_ext
+    apply DFunLike.ext
+    intro a
+    exact a.prop)
+  have hX : X.ShortExact := by
+    refine ShortComplex.ShortExact.mk'
+      ((forget₂ (Rep ℤ Γ) (ModuleCat ℤ)).reflects_exact_of_faithful X ?_) ?_ ?_
+    · apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).2
+      intro c
+      change f.hom c = 0 ↔ ∃ b : B, b.val = c
+      constructor
+      · intro hc; exact ⟨⟨c,hc⟩,rfl⟩
+      · rintro ⟨b,rfl⟩; exact b.prop
+    · exact (Rep.mono_iff_injective _).2 Subtype.val_injective
+    · exact (Rep.epi_iff_surjective _).2 (openTrace_surjective S A)
+  have hAS (a : openSubgroupRestricted S A) :
+      IsLocallyConstant (fun g : S => (openSubgroupRestricted S A).ρ g a) :=
+    (hA a).comp_continuous continuous_subtype_val
+  have hC := openCoinduced_orbit_locallyConstant S _ hAS
+  have hB (b : B) : IsLocallyConstant (fun g : Γ => B.ρ g b) :=
+    IsLocallyConstant.desc _ Subtype.val (hC b.val) Subtype.val_injective
+  have htC (c : C) : p • c = 0 := by
+    apply Subtype.ext
+    funext g
+    exact ht (c.val g)
+  have htB (b : B) : ∃ r : ℕ, (p^r) • b = 0 := ⟨1,by
+    rw [pow_one]
+    exact Subtype.ext (htC b.val)⟩
+  have hzB := hG B hB htB ((n+1)+1) (Nat.lt_succ_self _)
+  have hzAS := hS (openSubgroupRestricted S A) hAS
+    (fun a => ⟨1,by simpa using ht a⟩) (n+1) (Nat.lt_succ_self _)
+  have hzC : Subsingleton (continuousCohomology (n+1) (discreteTopRep C)) := by
+    let e := continuousShapiroEquiv S (openSubgroupRestricted S A) (n+1)
+    exact ⟨fun a b => e.injective (hzAS.elim _ _)⟩
+  have he := (nativeContinuousLongExact hX hC (n+1)).2.1
+  have hz (x : continuousCohomology (n+1) (discreteTopRep A)) : x = 0 := by
+    obtain ⟨y,hy⟩ := (he x).1 (hzB.elim _ _)
+    rw [hzC.elim y 0,map_zero] at hy
+    exact hy.symm
+  exact ⟨fun a b => (hz a).trans (hz b).symm⟩
+
+/-- NSW III.3.3.5(ii), ordinary p-dimension: every open subgroup of a
+profinite group of finite p-cohomological dimension has the same
+p-cohomological dimension, even when index is divisible by p. -/
+theorem hasPCohomologicalDimensionLE_iff_open_of_finite (p n : ℕ) [Fact p.Prime]
+    (S : OpenSubgroup Γ) (hfin : ∃ d, HasPCohomologicalDimensionLE p Γ d) :
+    HasPCohomologicalDimensionLE p Γ n ↔ HasPCohomologicalDimensionLE p S n := by
+  refine ⟨fun h => hasPCohomologicalDimensionLE_closedSubgroup S.toSubgroup S.isClosed p n h, ?_⟩
+  intro hS
+  obtain ⟨d,hd⟩ := hfin
+  have hd' : HasPCohomologicalDimensionLE p Γ (n+d) :=
+    fun A hA ht q hq => hd A hA ht q (by omega)
+  clear hd
+  induction d with
+  | zero => simpa using hd'
+  | succ d ih =>
+    apply ih
+    apply dimension_drop p (n+d) S hd'
+    exact fun A hA ht q hq => hS A hA ht q (by omega)
+
+end OpenFiniteDimension
+
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ClosedNeighborhood
