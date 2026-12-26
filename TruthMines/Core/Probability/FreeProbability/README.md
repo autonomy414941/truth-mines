@@ -722,3 +722,49 @@ This is the classical finite-dimensional theorem for all positive
 integer ranks and every admissible real matrix-gamma shape. No
 asymptotic result, complex-valued shape density or physical mass gap
 is asserted.
+
+### Complex matrix beta-gamma independence and the Jacobi ensemble
+
+References: A. M. Mathai, S. B. Provost and H. J. Haubold,
+[*Multivariate Statistical Analysis in the Real and Complex Domains*
+(2022), Chapter 5](https://link.springer.com/chapter/10.1007/978-3-030-95864-0_5),
+§5.3a, equations (5.3a.1)–(5.3a.2); B. Collins,
+[*Product of random projections, Jacobi ensembles and universality
+problems arising from free probability*](https://arxiv.org/abs/math/0406560),
+Lemma 2.1 (independent Wishart sum and normalized ratio).
+
+* `hermitianVolume_map_congruence` proves the actual independent-entry
+  Hermitian volume Jacobian under H ↦ C H C for every positive-definite
+  C: the pushforward is det(C)^(-2N) times the original volume.
+  It uses the same coordinate triangle decomposition and positive
+  diagonal scales, followed by the adopted Weyl formula and Haar
+  invariance. `hermitianVolume_pair_shear` and
+  `hermitianVolume_sqrt_congruence_lintegral` give the changes of
+  variables in every nonnegative measurable integral.
+* `hermitianBeta_integral` evaluates the type-I complex matrix beta
+  weight det(Z)^(a−1) det(I−Z)^(b−1) on the actual matrix interval
+  0<Z<I, with zero weight outside it, for all real a,b>0. The
+  normalizer is G_N(a) G_N(b)/G_N(a+b+N−1), using the preceding
+  matrix-gamma normalizer G_N. The standard matrix shapes are
+  a+N−1 and b+N−1. This includes Bochner integrability, normalized
+  Borel probability, and almost-sure positive-definite interval
+  support.
+* `matrixBetaGamma_collect_probability` proves independence of
+  S=X+Y and Z=S^(-1/2) X S^(-1/2) for independent matrix-gamma
+  inputs of shapes a,b. The output law is precisely the product of
+  the combined matrix gamma and the type-I matrix beta.
+  `matrixBetaGamma_wishart` specializes this to the native independent
+  rectangular complex Gaussian Wishart probabilities, with the
+  combined column count for the sum. Both maps are actual matrix
+  maps; the proof does not impose commutativity.
+* `betaMatrixLaw_spectral_law` and `wishartRatio_jacobi_spectral_law`
+  identify the exact joint unordered eigenvalue law, in the existing
+  faithful characteristic-polynomial encoding, with the Jacobi
+  density (squared Vandermonde times ∏ xᵢ^(a−1)(1−xᵢ)^(b−1) on
+  (0,1)^N). `jacobiSelberg_integral` proves its explicit gamma-product
+  normalizer (the β=2 Selberg integral), together with probability,
+  strict interval support and simplicity of the spectrum.
+
+These are exact finite-dimensional type-I matrix beta and Jacobi
+results at every positive rank and admissible real shape, not
+asymptotic results or the distinct type-II beta integral.
