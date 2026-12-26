@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MultiSectorBlackHoleInextendibility.Statement
-import TruthMines.Results.AsymptoticallyKasnerInextendibility.DiagonalCollarGeometry
+public import TruthMines.Results.AsymptoticallyKasnerInextendibility.DiagonalCollarGeometry
 import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.GlobalMaximum
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -36,7 +36,7 @@ section PowerLawFLRWWitness
 
 /-- Smooth `(τ, θ)`-diagonal collar specification on `(0, 1) × ℝ³` for power-law spatially flat
 FLRW `g = -dτ² + τ^{2 p} (dx₁² + dx₂² + dx₃²)`. -/
-private def flrwDiagData (p : ℝ) : DiagCollarData4 where
+def flrwDiagData (p : ℝ) : DiagCollarData4 where
   T₀ := 1
   hT₀_pos := zero_lt_one
   f μ τ _ := if μ = 0 then 0 else p * Real.log τ
@@ -77,7 +77,7 @@ private def flrwDiagData (p : ℝ) : DiagCollarData4 where
   hd2f_θτ _ _ _ θ := hasDerivAt_const θ _
   hd2f_θθ _ _ _ θ := hasDerivAt_const θ 0
 
-private lemma exp_two_mul_log_eq_rpow_sq {τ : ℝ} (hτ : 0 < τ) (p : ℝ) :
+lemma exp_two_mul_log_eq_rpow_sq {τ : ℝ} (hτ : 0 < τ) (p : ℝ) :
     Real.exp (2 * (p * Real.log τ)) = (Real.rpow τ p) ^ 2 := by
   change Real.exp (2 * (p * Real.log τ)) = (τ ^ p) ^ 2
   rw [Real.rpow_def_of_pos hτ, ← Real.exp_nat_mul]
@@ -89,7 +89,7 @@ private lemma dsigmaCollar_one_le_one (s : ℝ) : dsigmaCollar 1 s ≤ 1 := by
   rw [div_le_one (sq_pos_of_pos (one_add_exp_pos s))]
   nlinarith [Real.exp_pos s, sq_nonneg (Real.exp s)]
 
-private lemma monotone_sigmaCollar_one : Monotone (sigmaCollar 1) := by
+lemma monotone_sigmaCollar_one : Monotone (sigmaCollar 1) := by
   refine monotone_of_deriv_nonneg ((contDiff_sigmaCollar 1).differentiable (by simp)) fun r => ?_
   rw [(hasDerivAt_sigmaCollar 1 r).deriv]
   exact (dsigmaCollar_pos zero_lt_one r).le
@@ -249,7 +249,7 @@ private lemma flrw_piece_trapping (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
   rw [abs_le]
   exact ⟨by linarith, by linarith⟩
 
-private lemma flrw_chain_trapping (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
+lemma flrw_chain_trapping (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
     {a b : Vec4} (P : (flrwDiagData p).timeOrient.CausalChainWithin Set.univ a b) :
     b 0 ≤ a 0 ∧
     ∀ y ∈ P.image,
@@ -294,7 +294,7 @@ private lemma flrw_chain_trapping (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
           add_le_add (hcoord μ) hq_up
         _ = (1 + (Real.rpow (sigmaCollar 1 (r 0)) p)⁻¹) * (a 0 - (c.curve t) 0) := by ring
 
-private lemma flrw_stronglyCausal (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+lemma flrw_stronglyCausal (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     (flrwDiagData p).timeOrient.StronglyCausal := by
   intro x W hW hxW
   rw [Metric.isOpen_iff] at hW
@@ -360,7 +360,7 @@ private lemma flrw_stronglyCausal (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     _ < 4 * K_x * δ + δ := add_lt_add_of_le_of_lt hya ha
     _ < ε := by nlinarith [hmul_ε, hKx_pos, hδ_pos]
 
-private lemma flrw_globallyHyperbolic (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+lemma flrw_globallyHyperbolic (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     IsGloballyHyperbolicSpacetime4 (flrwDiagData p).metric (flrwDiagData p).timeOrient where
   strongly_causal := flrw_stronglyCausal p hp
   compact_diamonds a b := by
@@ -499,7 +499,7 @@ private lemma flrw_globallyHyperbolic (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1)
       rw [hempty]
       exact isCompact_empty
 
-private lemma flrw_integrableOn_inv_rpow {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) {T_loc : ℝ}
+lemma flrw_integrableOn_inv_rpow {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ) 1) {T_loc : ℝ}
     (hT : 0 < T_loc) :
     IntegrableOn (fun τ : ℝ => (Real.rpow τ p)⁻¹) (Set.Ioo 0 T_loc) volume := by
   have hint : IntervalIntegrable (fun τ : ℝ => Real.rpow τ (-p)) volume 0 T_loc :=
@@ -511,7 +511,7 @@ private lemma flrw_integrableOn_inv_rpow {p : ℝ} (hp : p ∈ Set.Ioo (0 : ℝ)
   exact Real.rpow_neg hτ.1.le p
 
 /-- `SubBallisticContractingCollar4` realization of power-law flat FLRW on `(0, 1) × ℝ³`. -/
-private def flrwContractingCollar4 (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
+def flrwContractingCollar4 (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) 1) :
     SubBallisticContractingCollar4 (flrwDiagData p).metric (flrwDiagData p).timeOrient where
   chart := (flrwDiagData p).chart
   chart_mem := (flrwDiagData p).chart_mem
