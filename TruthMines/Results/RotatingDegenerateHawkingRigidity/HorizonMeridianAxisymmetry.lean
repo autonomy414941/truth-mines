@@ -1334,14 +1334,14 @@ lemma koszul_3d_pullback_pde
         christoffel3 G (F x) k c d *
           pderiv3 a (fun w => F w c) x * pderiv3 b (fun w => F w d) x) := by
   have _ := hD_symm
-  let π := EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3)
-  refine Coordinate.christoffel_pullback basisVec3 π vec3_eq_sum_basis hOpenD hOpenU hF_sm
+  let proj : Fin 3 → Vec3 →L[ℝ] ℝ := fun i => EuclideanSpace.proj i
+  refine Coordinate.christoffel_pullback basisVec3 proj vec3_eq_sum_basis hOpenD hOpenU hF_sm
     hMaps hG_sm hG_symm (g := G) ?_ hx (hD_det _ hx) (hG_det _ (hMaps hx)) k a b
   intro z hz
   have hFz := (hF_sm.contDiffAt (hOpenD.mem_nhds hz)).differentiableAt (by simp)
   have hJ (m i : Fin 3) : (fderiv ℝ F z (basisVec3 m)) i =
-      Coordinate.jacobian basisVec3 π F z i m :=
-    (congr_arg (fun L => L (basisVec3 m)) ((π i).hasFDerivAt.comp z hFz.hasFDerivAt).fderiv).symm
+      Coordinate.jacobian basisVec3 proj F z i m :=
+    (congr_arg (fun L => L (basisVec3 m)) ((proj i).hasFDerivAt.comp z hFz.hasFDerivAt).fderiv).symm
   ext i j
   have he : bilin3 (G z) (basisVec3 i) (basisVec3 j) = G z i j := by
     simp [bilin3, basisVec3, EuclideanSpace.single_apply]

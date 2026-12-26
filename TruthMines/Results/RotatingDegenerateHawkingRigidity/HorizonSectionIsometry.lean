@@ -5,6 +5,7 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonFoundation
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SectionRegularity
 
 /-!
 # Step 1B-1: Pure-Vacuum Horizon Raychaudhuri Zero-Shear, Intrinsic Shift Isometry Flow, and `2π`-Periodic Horizon Rotation
@@ -89,138 +90,6 @@ lemma isCompact_unitSphere2 : IsCompact unitSphere2 := by
     ext q; simp [unitSphere2]
   rw [heq]
   exact isCompact_sphere (0 : Vec3) 1
-
-private lemma contDiff_sphereTangentProj3_const (v : Vec3) :
-    ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => sphereTangentProj3 q v) := by
-  have h_in : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => @inner ℝ Vec3 _ q v) :=
-    contDiff_id.inner ℝ contDiff_const
-  exact contDiff_const.sub (h_in.smul contDiff_id)
-
-private lemma contDiffOn_sectionGramMat3_entry
-    {g : Sym2Field4} {Ω : Set Vec4} {ι : Vec3 → Vec4}
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι)
-    (i j : Fin 3) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => sectionGramMat3 g ι q i j) (ι ⁻¹' Ω) := by
-  have hqi : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => q i) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff
-  have hqj : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => q j) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) j).contDiff
-  have hdfι : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ ι) :=
-    hι_sm.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
-  have hVi : ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 i))) :=
-    hdfι.clm_apply (contDiff_sphereTangentProj3_const (basisVec3 i))
-  have hVj : ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j))) :=
-    hdfι.clm_apply (contDiff_sphereTangentProj3_const (basisVec3 j))
-  have hVi_c : ∀ μ : Fin 4, ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 i)) μ) :=
-    fun μ => (EuclideanSpace.proj (𝕜 := ℝ) μ).contDiff.comp hVi
-  have hVj_c : ∀ ν : Fin 4, ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)) ν) :=
-    fun ν => (EuclideanSpace.proj (𝕜 := ℝ) ν).contDiff.comp hVj
-  have hg_comp : ∀ μ ν : Fin 4,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => g (ι q) μ ν) (ι ⁻¹' Ω) :=
-    fun μ ν => (hg_sm μ ν).comp hι_sm.contDiffOn (mapsTo_preimage ι Ω)
-  have hbilin : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 =>
-        bilinForm4 (g (ι q))
-          (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 i)))
-          (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)))) (ι ⁻¹' Ω) := by
-    unfold bilinForm4
-    exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-      ((hg_comp μ ν).mul (hVi_c μ).contDiffOn).mul (hVj_c ν).contDiffOn
-  exact (hqi.mul hqj).contDiffOn.add hbilin
-
-private lemma contDiffOn_sectionGramMat3_det
-    {g : Sym2Field4} {Ω : Set Vec4} {ι : Vec3 → Vec4}
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (sectionGramMat3 g ι q).det) (ι ⁻¹' Ω) := by
-  have he := contDiffOn_sectionGramMat3_entry hg_sm hι_sm
-  have hfn : (fun q : Vec3 => (sectionGramMat3 g ι q).det) = fun q =>
-      sectionGramMat3 g ι q 0 0 * sectionGramMat3 g ι q 1 1 * sectionGramMat3 g ι q 2 2 -
-      sectionGramMat3 g ι q 0 0 * sectionGramMat3 g ι q 1 2 * sectionGramMat3 g ι q 2 1 -
-      sectionGramMat3 g ι q 0 1 * sectionGramMat3 g ι q 1 0 * sectionGramMat3 g ι q 2 2 +
-      sectionGramMat3 g ι q 0 1 * sectionGramMat3 g ι q 1 2 * sectionGramMat3 g ι q 2 0 +
-      sectionGramMat3 g ι q 0 2 * sectionGramMat3 g ι q 1 0 * sectionGramMat3 g ι q 2 1 -
-      sectionGramMat3 g ι q 0 2 * sectionGramMat3 g ι q 1 1 * sectionGramMat3 g ι q 2 0 := by
-    ext q; exact Matrix.det_fin_three (sectionGramMat3 g ι q)
-  rw [hfn]
-  exact ((((((he 0 0).mul (he 1 1)).mul (he 2 2)).sub
-    (((he 0 0).mul (he 1 2)).mul (he 2 1))).sub
-    (((he 0 1).mul (he 1 0)).mul (he 2 2)) |>.add
-    (((he 0 1).mul (he 1 2)).mul (he 2 0)) |>.add
-    (((he 0 2).mul (he 1 0)).mul (he 2 1))).sub
-    (((he 0 2).mul (he 1 1)).mul (he 2 0)))
-
-private lemma contDiffOn_sectionGramMat3_inv_entry
-    {g : Sym2Field4} {Ω : Set Vec4} {ι : Vec3 → Vec4} {U₃ : Set Vec3}
-    (hU_sub : U₃ ⊆ ι ⁻¹' Ω)
-    (hdet_ne : ∀ q ∈ U₃, (sectionGramMat3 g ι q).det ≠ 0)
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι)
-    (i j : Fin 3) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (sectionGramMat3 g ι q)⁻¹ i j) U₃ := by
-  have he : ∀ a b : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun q => sectionGramMat3 g ι q a b) U₃ :=
-    fun a b => (contDiffOn_sectionGramMat3_entry hg_sm hι_sm a b).mono hU_sub
-  have hdet_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun q => (sectionGramMat3 g ι q).det) U₃ :=
-    (contDiffOn_sectionGramMat3_det hg_sm hι_sm).mono hU_sub
-  have hadj : ContDiffOn ℝ (⊤ : ℕ∞) (fun q => (sectionGramMat3 g ι q).adjugate i j) U₃ := by
-    fin_cases i <;> fin_cases j
-    · refine (((he 1 1).mul (he 2 2)).sub ((he 1 2).mul (he 2 1))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 1).mul (he 2 2)).neg.add ((he 0 2).mul (he 2 1))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 1).mul (he 1 2)).sub ((he 0 2).mul (he 1 1))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 1 0).mul (he 2 2)).neg.add ((he 1 2).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 2 2)).sub ((he 0 2).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 1 2)).neg.add ((he 0 2).mul (he 1 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 1 0).mul (he 2 1)).sub ((he 1 1).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 2 1)).neg.add ((he 0 1).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 1 1)).sub ((he 0 1).mul (he 1 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-  refine (hadj.div hdet_sm hdet_ne).congr fun q _ => ?_
-  change (sectionGramMat3 g ι q)⁻¹ i j =
-    (sectionGramMat3 g ι q).adjugate i j / (sectionGramMat3 g ι q).det
-  rw [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul, div_eq_inv_mul]
-
-lemma contDiffOn_sectionShiftParam3
-    {g : Sym2Field4} {T : VecField4} {Ω : Set Vec4} {ι : Vec3 → Vec4} {U₃ : Set Vec3}
-    (hU_sub : U₃ ⊆ ι ⁻¹' Ω)
-    (hdet_ne : ∀ q ∈ U₃, (sectionGramMat3 g ι q).det ≠ 0)
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hT_sm : ContDiffOn ℝ (⊤ : ℕ∞) T Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (sectionShiftParam3 g T ι) U₃ := by
-  have hGinv := contDiffOn_sectionGramMat3_inv_entry hU_sub hdet_ne hg_sm hι_sm
-  have hdfι : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ ι) :=
-    hι_sm.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
-  have hT_comp : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => T (ι q)) U₃ :=
-    hT_sm.comp hι_sm.contDiffOn (mapsTo_preimage ι Ω |>.mono_left hU_sub)
-  have hb : ∀ j : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 =>
-        bilinForm4 (g (ι q)) (T (ι q)) (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)))) U₃ := by
-    intro j
-    have hVj : ContDiff ℝ (⊤ : ℕ∞)
-        (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j))) :=
-      hdfι.clm_apply (contDiff_sphereTangentProj3_const (basisVec3 j))
-    unfold bilinForm4
-    exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-      (((hg_sm μ ν).comp hι_sm.contDiffOn (mapsTo_preimage ι Ω |>.mono_left hU_sub)).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) μ).contDiff.comp_contDiffOn hT_comp)).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) ν).contDiff.comp hVj).contDiffOn
-  unfold sectionShiftParam3
-  exact ContDiffOn.sum fun i _ =>
-    (ContDiffOn.sum fun j _ => (hGinv i j).mul (hb j)).smul
-      (contDiff_sphereTangentProj3_const (basisVec3 i)).contDiffOn
 
 lemma contDiffOn_sectionShiftTan3
     {g : Sym2Field4} {T : VecField4} {Ω : Set Vec4} {ι : Vec3 → Vec4} {U₃ : Set Vec3}
@@ -2501,13 +2370,9 @@ private lemma hasDerivAt_shift_metric_at_zero
     hdet_cont.isOpen_inter_preimage hOpen_pre isOpen_compl_singleton
   have hq'_Wg : q' ∈ W_gram :=
     ⟨hp'_Ω, (sectionGramMat3_det_pos hq' hLor'.isSymm (hData.section_spacelike q' hq')).ne'⟩
-  have hngen_sm : ContDiffOn ℝ (⊤ : ℕ∞) (sectionGeneratorVec4 g T ι) W_gram := by
-    have hsp := contDiffOn_sectionShiftParam3 (U₃ := W_gram)
-      (fun _ hz => hz.1) (fun _ hz => hz.2)
+  have hngen_sm : ContDiffOn ℝ (⊤ : ℕ∞) (sectionGeneratorVec4 g T ι) W_gram :=
+    contDiffOn_sectionGeneratorVec4 (fun _ hz => hz.1) (fun _ hz => hz.2)
       hData.vacuum.smooth hData.smooth_T hData.smooth_section
-    have hT_comp := hData.smooth_T.comp hData.smooth_section.contDiffOn
-      (fun _ (hz : _ ∈ W_gram) => hz.1)
-    exact hT_comp.sub (hdfι.contDiffOn.clm_apply hsp)
   have hdS_formula : ∀ {u' : Vec3}, @inner ℝ Vec3 _ q' u' = 0 →
       ∃ c'_u : ℝ,
         fderiv ℝ S_ext q' u' =
@@ -3032,11 +2897,11 @@ lemma koszul_2d_pullback_pde
         christoffel2 G (F x) k c d *
           pderiv2 a (fun w => F w c) x * pderiv2 b (fun w => F w d) x) := by
   let e (i : Fin 2) : Fin 2 → ℝ := Pi.single i 1
-  let π : Fin 2 → (Fin 2 → ℝ) →L[ℝ] ℝ := fun i => ContinuousLinearMap.proj i
-  have hframe (u : Fin 2 → ℝ) : u = ∑ i, π i u • e i := by
+  let proj : Fin 2 → (Fin 2 → ℝ) →L[ℝ] ℝ := fun i => ContinuousLinearMap.proj i
+  have hframe (u : Fin 2 → ℝ) : u = ∑ i, proj i u • e i := by
     ext j
-    simp [π, e, Finset.sum_apply, Pi.single_apply]
-  refine Coordinate.christoffel_pullback e π hframe hOpenD hOpenU hF_sm hMaps hG_sm
+    simp [proj, e, Finset.sum_apply, Pi.single_apply]
+  refine Coordinate.christoffel_pullback e proj hframe hOpenD hOpenU hF_sm hMaps hG_sm
     hG_symm (g := G) ?_ hx (hD_det _ hx) (hG_det _ (hMaps hx)) k a b
   intro z hz
   ext i j

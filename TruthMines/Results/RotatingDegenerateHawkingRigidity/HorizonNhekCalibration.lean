@@ -1246,75 +1246,11 @@ private lemma differentiableAt_sectionGeneratorVec4_coord
     (hData_HI : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι_HI)
     {q : Vec3} (hq : q ∈ unitSphere2) (μ : Fin 4) :
     DifferentiableAt ℝ (fun w : Vec3 => sectionGeneratorVec4 g T ι_HI w μ) q := by
-  have hOpen_Ω : IsOpen Ω := hData_HI.vacuum.isOpen_domain
-  have hιq_Ω : ι_HI q ∈ Ω := hData_HI.section_mapsTo_domain hq
-  let W_ι : Set Vec3 := ι_HI ⁻¹' Ω
-  have hOpen_Wι : IsOpen W_ι := hOpen_Ω.preimage hData_HI.smooth_section.continuous
-  have hdfι : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ ι_HI) :=
-    hData_HI.smooth_section.fderiv_right (by simp)
-  have hproj : ∀ i : Fin 3, ContDiff ℝ (⊤ : ℕ∞)
-      (fun w : Vec3 => sphereTangentProj3 w (basisVec3 i)) := by
-    intro i; unfold sphereTangentProj3
-    exact contDiff_const.sub ((contDiff_id.inner ℝ contDiff_const).smul contDiff_id)
-  have hgram_sm : ∀ i j : Fin 3,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun w => sectionGramMat3 g ι_HI w i j) W_ι := by
-    intro i j; unfold sectionGramMat3 bilinForm4
-    have hwi : ContDiffOn ℝ (⊤ : ℕ∞) (fun w : Vec3 => w i) W_ι :=
-      (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.contDiffOn
-    have hwj : ContDiffOn ℝ (⊤ : ℕ∞) (fun w : Vec3 => w j) W_ι :=
-      (EuclideanSpace.proj (𝕜 := ℝ) j).contDiff.contDiffOn
-    refine (hwi.mul hwj).add (ContDiffOn.sum fun α _ => ContDiffOn.sum fun β _ => ?_)
-    have hg_c : ContDiffOn ℝ (⊤ : ℕ∞) (fun w : Vec3 => g (ι_HI w) α β) W_ι :=
-      (hData_HI.vacuum.smooth α β).comp hData_HI.smooth_section.contDiffOn fun _ hw => hw
-    have hvi : ContDiff ℝ (⊤ : ℕ∞)
-        (fun w : Vec3 => (fderiv ℝ ι_HI w (sphereTangentProj3 w (basisVec3 i))) α) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) α).contDiff.comp (hdfι.clm_apply (hproj i))
-    have hvj : ContDiff ℝ (⊤ : ℕ∞)
-        (fun w : Vec3 => (fderiv ℝ ι_HI w (sphereTangentProj3 w (basisVec3 j))) β) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) β).contDiff.comp (hdfι.clm_apply (hproj j))
-    exact (hg_c.mul hvi.contDiffOn).mul hvj.contDiffOn
-  have hdet_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun w => (sectionGramMat3 g ι_HI w).det) W_ι := by
-    have hfn : (fun w : Vec3 => (sectionGramMat3 g ι_HI w).det) = fun w =>
-        sectionGramMat3 g ι_HI w 0 0 * sectionGramMat3 g ι_HI w 1 1 *
-          sectionGramMat3 g ι_HI w 2 2 -
-        sectionGramMat3 g ι_HI w 0 0 * sectionGramMat3 g ι_HI w 1 2 *
-          sectionGramMat3 g ι_HI w 2 1 -
-        sectionGramMat3 g ι_HI w 0 1 * sectionGramMat3 g ι_HI w 1 0 *
-          sectionGramMat3 g ι_HI w 2 2 +
-        sectionGramMat3 g ι_HI w 0 1 * sectionGramMat3 g ι_HI w 1 2 *
-          sectionGramMat3 g ι_HI w 2 0 +
-        sectionGramMat3 g ι_HI w 0 2 * sectionGramMat3 g ι_HI w 1 0 *
-          sectionGramMat3 g ι_HI w 2 1 -
-        sectionGramMat3 g ι_HI w 0 2 * sectionGramMat3 g ι_HI w 1 1 *
-          sectionGramMat3 g ι_HI w 2 0 := by
-      ext w; exact Matrix.det_fin_three (sectionGramMat3 g ι_HI w)
-    rw [hfn]
-    exact ((((((hgram_sm 0 0).mul (hgram_sm 1 1)).mul (hgram_sm 2 2)).sub
-      (((hgram_sm 0 0).mul (hgram_sm 1 2)).mul (hgram_sm 2 1))).sub
-      (((hgram_sm 0 1).mul (hgram_sm 1 0)).mul (hgram_sm 2 2)) |>.add
-      (((hgram_sm 0 1).mul (hgram_sm 1 2)).mul (hgram_sm 2 0)) |>.add
-      (((hgram_sm 0 2).mul (hgram_sm 1 0)).mul (hgram_sm 2 1))).sub
-      (((hgram_sm 0 2).mul (hgram_sm 1 1)).mul (hgram_sm 2 0)))
-  have hLor_q := hData_HI.vacuum.lorentzian (ι_HI q) hιq_Ω
-  have hdet_q_pos : 0 < (sectionGramMat3 g ι_HI q).det :=
-    sectionGramMat3_det_pos hq hLor_q.isSymm (hData_HI.section_spacelike q hq)
-  have hdet_contAt : ContinuousAt (fun w => (sectionGramMat3 g ι_HI w).det) q :=
-    (hdet_sm.contDiffAt (hOpen_Wι.mem_nhds hιq_Ω)).continuousAt
-  let W_reg : Set Vec3 := {w ∈ W_ι | (sectionGramMat3 g ι_HI w).det ≠ 0}
-  have hMem_Wreg : W_reg ∈ 𝓝 q :=
-    Filter.inter_mem (hOpen_Wι.mem_nhds hιq_Ω) (hdet_contAt.eventually_ne hdet_q_pos.ne')
-  rcases _root_.mem_nhds_iff.mp hMem_Wreg with ⟨W₀, hW₀_sub, hOpen_W₀, hq_W₀⟩
-  have hus_sm : ContDiffOn ℝ (⊤ : ℕ∞) (sectionShiftParam3 g T ι_HI) W₀ :=
-    contDiffOn_sectionShiftParam3 (U₃ := W₀)
-      (fun _ hw => (hW₀_sub hw).1) (fun _ hw => (hW₀_sub hw).2)
-      hData_HI.vacuum.smooth hData_HI.smooth_T hData_HI.smooth_section
-  have hTι_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun w => T (ι_HI w)) W₀ :=
-    hData_HI.smooth_T.comp hData_HI.smooth_section.contDiffOn fun _ hw => (hW₀_sub hw).1
-  have hn_sm : ContDiffOn ℝ (⊤ : ℕ∞) (sectionGeneratorVec4 g T ι_HI) W₀ :=
-    hTι_sm.sub (hdfι.contDiffOn.clm_apply hus_sm)
-  have hn_μ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun w => sectionGeneratorVec4 g T ι_HI w μ) W₀ :=
-    (contDiffOn_const (c := EuclideanSpace.proj (𝕜 := ℝ) μ)).clm_apply hn_sm
-  exact (hn_μ_sm.contDiffAt (hOpen_W₀.mem_nhds hq_W₀)).differentiableAt (by simp)
+  have hqΩ := hData_HI.section_mapsTo_domain hq
+  have hdet := sectionGramMat3_det_pos hq (hData_HI.vacuum.lorentzian _ hqΩ).isSymm
+    (hData_HI.section_spacelike q hq)
+  exact differentiableAt_sectionGenerator_coord hData_HI.vacuum.isOpen_domain hqΩ hdet.ne'
+    hData_HI.vacuum.smooth hData_HI.smooth_T hData_HI.smooth_section μ
 
 private lemma hasDerivAt_pderiv4_flow_along_curve
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
