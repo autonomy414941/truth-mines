@@ -647,6 +647,46 @@ inductive PPrimalTree where
   | split (axis : Nat) (left right : PPrimalTree)
   deriving DecidableEq, Repr
 
+/-! ## Compact witnesses for the two primal strip certificates
+
+Only the arc subdivision and choice of minorant need to be stored. Every arc uses the
+same minorant for the shift and the minimum. The checker still validates both bounds,
+all square comparisons and the cover of the eight octants on the resulting ordinary
+trees. None of its soundness arguments rely on the encoding or the Newton iteration.
+-/
+
+namespace PArcTree
+
+/-- Five integer Newton steps from the unit radius. This only proposes a witness for
+the transverse coordinate on the dyadic grid of depth at most nine. -/
+def transverse (s : Int) : Nat :=
+  let q := Nat.sub (Nat.mul primalScaleNat primalScaleNat) (Nat.mul s.toNat s.toNat)
+  let step := fun x => Nat.div (Nat.add x (Nat.div q x)) 2
+  step (step (step (step (step primalScaleNat))))
+
+/-- Read a preorder code, low bit first. A zero denotes a split, a one is followed
+by six bits of minorant index. The second projection is the unread suffix. At the
+depth bound the node is always a leaf. Only the origin has exact upper endpoint
+on this grid, so round the other upper bounds up by one unit. -/
+def unpack : Nat → PVal → Nat → PArcTree × Nat
+  | 0, s, code =>
+    let i := Nat.div (Nat.mod code 128) 2
+    let hi := if intBle s.lo 0 then primalScaleNat else Nat.succ (transverse s.lo)
+    (.leaf i i (.ofNat (transverse s.hi)) (.ofNat hi), Nat.div code 128)
+  | d+1, s, code =>
+    if Nat.beq (Nat.mod code 2) 1 then unpack 0 s code
+    else
+      let l := unpack d s.leftHalf (Nat.div code 2)
+      let r := unpack d s.rightHalf l.2
+      (.split l.1 r.1, r.2)
+
+end PArcTree
+
+/-- A certified primal leaf with one compact arc code per octant, in checker order. -/
+def PPrimalTree.box (cx cy radius : Int) (a b c d e f g h : Nat) : PPrimalTree :=
+  let arc := fun code => (PArcTree.unpack 9 pArcRoot code).1
+  .leaf (.certified cx cy radius ⟨arc a, arc b, arc c, arc d, arc e, arc f, arc g, arc h⟩)
+
 def pBandRoot (rootHiNum rootHiDen : Int) : PVal × PVal × PVal :=
   let hiP := divCeil (fastMulInt rootHiNum primalScale) rootHiDen
   (⟨0, primalScale⟩, ⟨0, hiP⟩, ⟨0, hiP⟩)
