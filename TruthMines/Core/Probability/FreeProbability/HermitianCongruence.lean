@@ -223,4 +223,24 @@ theorem hermitianVolume_sqrt_congruence_lintegral [NeZero N] (S : Matrix (Fin N)
     hermitianVolume_map_sqrt_congruence S hS,lintegral_smul_measure,smul_eq_mul,
     ENNReal.ofReal_inv_of_pos hp,← mul_assoc,
     ENNReal.mul_inv_cancel (ENNReal.ofReal_ne_zero_iff.mpr hp) ENNReal.ofReal_ne_top,one_mul]
+/-- The ordinary nonsingular matrix inverse is Borel measurable on all square complex matrices. -/
+theorem matrix_inv_measurable (N : ℕ) : Measurable (Inv.inv : Matrix (Fin N) (Fin N) ℂ→Matrix (Fin N) (Fin N) ℂ) := by
+  have hAdj : Measurable (Matrix.adjugate : Matrix (Fin N) (Fin N) ℂ→Matrix (Fin N) (Fin N) ℂ) := by
+    refine Measurable.of_eval_matrix _ (fun i j=>?_ )
+    simp_rw [Matrix.adjugate_apply]
+    have hR : Measurable (fun M : Matrix (Fin N) (Fin N) ℂ=>M.updateRow j (Pi.single i 1)) := by
+      refine Measurable.of_eval_matrix _ (fun r k=>?_ )
+      by_cases hr : r=j
+      · subst r
+        simp only [Matrix.updateRow_self]
+        exact measurable_const
+      · simp only [Matrix.updateRow_ne hr]
+        fun_prop
+    exact (show Measurable (Matrix.det : Matrix (Fin N) (Fin N) ℂ→ℂ) by fun_prop).comp hR
+  have he : (Inv.inv : Matrix (Fin N) (Fin N) ℂ→Matrix (Fin N) (Fin N) ℂ) = fun M=>M.det⁻¹ • M.adjugate := by
+    funext M
+    rw [Matrix.inv_def,Ring.inverse_eq_inv]
+  rw [he]
+  fun_prop
+
 end TruthMines.Core.Probability.GaussianSpectral
