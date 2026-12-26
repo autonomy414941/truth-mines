@@ -633,3 +633,43 @@ The degree is the number of actual geometric lifts of each point, with
 native `Sheaf.H` and the existing Ext adjunction, not an auxiliary
 cohomology theory. No connectedness, algebraic closure of the base, or
 constant-coefficient assumption is imposed.
+
+### The étale structure sheaf and strict henselization
+
+[EtaleStructureSheaf.lean](EtaleStructureSheaf.lean) constructs the genuine
+ring-valued structure sheaf on the small étale site (Stacks, Section 35.8):
+its section ring is the actual global ring of the étale scheme, and its
+underlying presheaf is represented on the big site by the affine line.
+[EtaleStructureGerm.lean](EtaleStructureGerm.lean) defines the geometric
+stalk as the native point colimit, proves that evaluation has kernel the
+maximal ideal, and makes it a henselian local ring. A simple root on a
+pointed neighborhood is lifted by the actual derivative-localized
+standard étale pair. The finite polynomial coefficients in a germ lift
+on a single pointed neighborhood.
+
+[StrictHenselization.lean](StrictHenselization.lean) constructs the strict
+henselization of every local ring (R) with respect to Mathlib's canonical
+separable closure of its residue field, as in [Stacks, Algebra,
+Lemma 10.155.2 (04GP)](https://stacks.math.columbia.edu/tag/04GP) and the
+strict case of [Étale Cohomology, Theorem 59.32.8 (03QL)](https://stacks.math.columbia.edu/tag/03QL).
+Here `strictHenselization R` is the actual étale structure stalk at the
+canonical geometric closed point of the local spectrum. Theorems
+`strictResidueEquiv`, `strictResidueEquiv_base`,
+`baseMap_faithfullyFlat` and `baseMap_maximalIdeal` establish its
+strictly henselian residue field, compatible residue extension,
+faithfully flat local base map, and extended maximal ideal. The
+equational flatness criterion is applied after refining a finite
+relation to an affine étale neighborhood. The maximal-ideal formula
+uses the reduced Artinian algebra in the residual étale fiber.
+The `strictHenselization_universal` theorem gives the unique extension to
+a henselian local target with a specified compatible residue map.
+
+[StrictHenselizationColimit.lean](StrictHenselizationColimit.lean) shows
+that affine pointed étale neighborhoods are cofinal in the true
+point category, that each stage is an étale algebra over (R), and
+that `affineAlgebraCoconeIsColimit` is an actual filtered colimit in
+the category of commutative rings under (R). All definitions use
+Mathlib schemes, ring homomorphisms, the small étale site, and the
+native geometric point functor. No axiomatic strict henselization
+ring, abstract replacement site, or arbitrary-scheme stalk-comparison
+hypothesis is introduced.
