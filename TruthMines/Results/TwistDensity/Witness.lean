@@ -6,6 +6,8 @@ import all TruthMines.Core.NumberTheory.Analytic.LargeSieve.Farey
 /-!
 # Specializations of the spacing hypothesis
 
+This module checks the specification by applying the completed proof.
+It is separate from the dependency chain of the headline theorem.
 A common multiple (which may vary with the pair) controls the circle
 spacing. The unshifted specialization below has no selection or spacing
 hypotheses and allows all primitive conductors dividing one modulus.
@@ -13,7 +15,7 @@ hypotheses and allows all primitive conductors dividing one modulus.
 
 public section
 
-namespace TwistWitness
+namespace TruthMines.Results.TwistDensity.Witness
 
 open TruthMines.Results TruthMines.Results.HybridDensity TruthMines.Results.TwistDensity
 open TruthMines.Core.NumberTheory.Analytic.LargeSieve
@@ -83,4 +85,4 @@ theorem degreeTwo (F : Family 2) (hf : F.Admissible) {ε : ℝ} (he : 0 < ε) :
   · exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨z.1.pos,hs⟩,hd⟩
   nlinarith [mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg (α := ℝ) z.1.q)]
 
-end TwistWitness
+end TruthMines.Results.TwistDensity.Witness

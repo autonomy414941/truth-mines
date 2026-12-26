@@ -2,7 +2,7 @@
 
 [Statement](Statement.lean) · [Proof](Solution.lean) ·
 [Manuscript](../../../papers/twist-density/main.tex) ·
-[Specialization check](../../../papers/twist-density/Witness.lean)
+[Specialization check](Witness.lean)
 
 For a fixed entire degree-$d$ family, $d\ge2$, count zeros of
 completed primitive twists with multiplicity in
