@@ -500,21 +500,7 @@ lemma collarRegFrameMat4_rotZ3_equivariant
   -- Helper: jacobianMat4 (ΦZ θ) x mulVec v equals fderiv ℝ (ΦZ θ) x v
   have hJ_apply : ∀ (v : Vec4) (μ : Fin 4),
       ∑ ν : Fin 4, jacobianMat4 (ΦZ θ) (Ψ₀ r q) μ ν * v ν = (fderiv ℝ (ΦZ θ) (Ψ₀ r q) v) μ := by
-    intro v μ
-    let pμ : Vec4 →L[ℝ] ℝ := innerSL ℝ (basisVec4 μ)
-    have hpμ : ∀ w : Vec4, pμ w = w μ := fun w => by
-      change @inner ℝ Vec4 _ (basisVec4 μ) w = w μ
-      fin_cases μ <;> simp [basisVec4, PiLp.inner_apply, EuclideanSpace.single]
-    have hfn : (fun z : Vec4 => ΦZ θ z μ) = pμ ∘ ΦZ θ := by ext z; exact (hpμ (ΦZ θ z)).symm
-    have hlin : (fderiv ℝ (ΦZ θ) (Ψ₀ r q) v) μ = fderiv ℝ (fun z => ΦZ θ z μ) (Ψ₀ r q) v := by
-      rw [hfn, fderiv_comp (Ψ₀ r q) pμ.differentiableAt hΦZ_diff, pμ.fderiv,
-          ContinuousLinearMap.comp_apply, hpμ]
-    rw [hlin]
-    conv_rhs => rw [vec4_eq_sum_basis v, map_sum]
-    apply Finset.sum_congr rfl
-    intro ν _
-    rw [map_smul, smul_eq_mul, mul_comm]
-    rfl
+    exact fun v μ => (fderiv_apply_eq_jacobianMat4_mulVec hΦZ_diff v μ).symm
   -- Helper: fderiv ℝ (ΦZ θ) (Ψ₀ r q) (collarTanVec4 Ψ₀ i r q)
   have htan_push : ∀ i : Fin 3,
       fderiv ℝ (ΦZ θ) (Ψ₀ r q) (collarTanVec4 Ψ₀ i r q) =
@@ -639,42 +625,6 @@ lemma contDiffOn_prod_matrix4_inv {S : Set (ℝ × Vec3)}
   change (M p)⁻¹ σ ρ = (M p).adjugate σ ρ / (M p).det
   rw [Matrix.inv_def]
   simp [Ring.inverse_eq_inv', div_eq_inv_mul]
-
-lemma flow_jacobianMat4_mul_inv_on
-    {ΦT : ℝ → Vec4 → Vec4} {U : Set Vec4}
-    (hOpen : IsOpen U)
-    (hΦT_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦT) ((Set.univ : Set ℝ) ×ˢ U))
-    (hΦT_U : ∀ s : ℝ, MapsTo (ΦT s) U U)
-    (hΦT_zero : ∀ z ∈ U, ΦT 0 z = z)
-    (hΦT_add : ∀ s₁ s₂ : ℝ, ∀ z ∈ U, ΦT (s₁ + s₂) z = ΦT s₁ (ΦT s₂ z))
-    {x₀ : Vec4} (hx₀ : x₀ ∈ U) (s : ℝ) :
-    jacobianMat4 (ΦT s) x₀ * jacobianMat4 (ΦT (-s)) (ΦT s x₀) = 1 := by
-  have hOpenP : IsOpen ((Set.univ : Set ℝ) ×ˢ U) := isOpen_univ.prod hOpen
-  have hΦT_diff : ∀ (t : ℝ) {z : Vec4}, z ∈ U → DifferentiableAt ℝ (ΦT t) z := fun t {z} hz =>
-    ((hΦT_sm.contDiffAt (hOpenP.mem_nhds ⟨trivial, hz⟩)).differentiableAt (by simp)).comp z
-      (hasFDerivAt_prodMk_right (𝕜 := ℝ) t z).differentiableAt
-  have hxs : ΦT s x₀ ∈ U := hΦT_U s hx₀
-  have hcomp := jacobianMat4_comp (hΦT_diff s (hΦT_U (-s) hxs)) (hΦT_diff (-s) hxs)
-  have hpt : ΦT (-s) (ΦT s x₀) = x₀ := by
-    rw [← hΦT_add (-s) s x₀ hx₀, neg_add_cancel, hΦT_zero x₀ hx₀]
-  rw [hpt] at hcomp
-  have hid_ev : (ΦT s ∘ ΦT (-s)) =ᶠ[nhds (ΦT s x₀)] id := by
-    filter_upwards [hOpen.mem_nhds hxs] with z hz
-    simp [Function.comp, ← hΦT_add s (-s) z hz, hΦT_zero z hz]
-  have hJid : jacobianMat4 (ΦT s ∘ ΦT (-s)) (ΦT s x₀) = 1 := by
-    ext m a
-    change pderiv4 a (fun z => (ΦT s ∘ ΦT (-s)) z m) (ΦT s x₀) = (1 : Matrix (Fin 4) (Fin 4) ℝ) m a
-    have hev_m : (fun z => (ΦT s ∘ ΦT (-s)) z m) =ᶠ[nhds (ΦT s x₀)] fun z => z m :=
-      hid_ev.mono fun _ hz => congr_arg (fun v : Vec4 => v m) hz
-    let pm : Vec4 →L[ℝ] ℝ := innerSL ℝ (basisVec4 m)
-    have hpm : ∀ v : Vec4, pm v = v m := fun v => by
-      change @inner ℝ Vec4 _ (basisVec4 m) v = v m
-      fin_cases m <;> simp [basisVec4, PiLp.inner_apply, EuclideanSpace.single]
-    have hfn : (fun z : Vec4 => z m) = pm := by ext z; exact (hpm z).symm
-    unfold pderiv4
-    rw [hev_m.fderiv_eq, hfn, pm.fderiv, hpm (basisVec4 a)]
-    fin_cases m <;> fin_cases a <;> simp [basisVec4, EuclideanSpace.single]
-  rw [← hcomp, hJid]
 
 /-- Existence of an open `rotZ3`-invariant nonsingular collar shell `(-r_reg, r_reg) × O_reg` around
 `{0} × unitSphere2` on which `collarRegFrameMat4` is `C^∞` and invertible with `C^∞` inverse and
