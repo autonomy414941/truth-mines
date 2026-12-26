@@ -26,6 +26,8 @@ def B (w : Pair) : Pair := ⟨w.l-1/2,w.k+1/2⟩
 
 end Pair
 
+def Pair.central (w : Pair) := (w.k+w.l)/2 - 1/4
+
 inductive Word
   | start
   | A (w : Word)

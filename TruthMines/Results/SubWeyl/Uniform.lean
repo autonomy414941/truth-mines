@@ -19,8 +19,6 @@ namespace TruthMines.Results.SubWeyl
 open Filter Topology Set Real
 open scoped ContDiff
 
-def Pair.central (w : Pair) := (w.k+w.l)/2 - 1/4
-
 theorem Word.adapt (w : Word) (m t : ℝ) :
     ∃ v : Word, v.pair.cost m t ≤ m/2+w.pair.central*t := by
   by_cases h : (w.pair.l-w.pair.k-1/2)*(m-t/2) ≤ 0
