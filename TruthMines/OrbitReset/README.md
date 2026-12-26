@@ -40,7 +40,7 @@ conjecture and the general subcubic problem remain open.
   allows arbitrary other letters when $r=1$. With several orbits,
   equal mass need no longer force equal cardinality, even for
   exactly invariant weights.
-* [The bounded-cycle theorem](../BoundedCycleReset/README.md)
+* [The bounded-cycle theorem](../Results/BoundedCycleReset/README.md)
   applies if some letter has boundedly many cycles. Here **every**
   letter can have linearly many fixed points, and the defect can
   be linear even at $d=2$.
