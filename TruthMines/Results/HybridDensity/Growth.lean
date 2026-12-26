@@ -68,7 +68,7 @@ def growth (F : Family d) (ξ C : ℝ) : Prop :=
 theorem growth_bound (hf : F.Admissible) (hξ : 0 < ξ) (hξ' : ξ ≤ 1/4) :
     ∃ C : ℝ, 1 ≤ C ∧ growth F ξ C := by
   obtain ⟨A,hA,hr⟩ := right_bound hf hξ
-  obtain ⟨R,hR,hf'⟩ := hf.reflection_bound
+  obtain ⟨R,hR,hf'⟩ := hf.reflection_bound (by norm_num : (1:ℝ)/2 < 3/4) le_rfl
   have hA0 : 0 < A := by linarith
   have hR0 : 0 < R := by linarith
   have hRA := one_le_mul_of_one_le_of_one_le hR hA
