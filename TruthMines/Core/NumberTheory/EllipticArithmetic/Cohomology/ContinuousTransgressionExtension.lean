@@ -70,7 +70,7 @@ private theorem defect_locallyConstant (z : N → A)
   let t : G × N → N := fun p => conjGroupHom N p.1 p.2
   have ht : Continuous t := by
     apply continuous_induced_rng.2
-    simpa only [t,Function.comp_def,conjGroupHom_coe] using
+    simpa only [t,Function.comp_def,conjGroupHom_coe,Pi.mul_apply,Pi.inv_apply] using
       ((continuous_fst.inv.mul
         (continuous_subtype_val.comp continuous_snd)).mul continuous_fst)
   have hz' := hz.comp_continuous ht
@@ -80,6 +80,8 @@ private theorem defect_locallyConstant (z : N → A)
     have h₁ := hz'.eventually_eq p
     have h₂ := ((hA (z (t p))).comp_continuous continuous_fst).eventually_eq p
     filter_upwards [h₁,h₂] with q hq hr
+    change z (t q) = z (t p) at hq
+    change A.ρ q.1 (z (t p)) = A.ρ p.1 (z (t p)) at hr
     rw [hq,hr]
   exact hu.sub (hz.comp_continuous continuous_snd)
 
@@ -119,9 +121,9 @@ private theorem defect_witness_locallyConstant (z : N → A)
 variable (z : groupCohomology.cocycles₁ (Rep.res N.subtype A))
   (hz : IsLocallyConstant (z : N → A))
 
+include hz in
 /-- Shape of the extending cochain; the elliptic-control mixed
 identities are generalized to the actual continuous quotient section. -/
-include hz in
 theorem exists_mixed_extension
     (hfix : ∀ g : G, ∃ a : A, ∀ n : N,
       conjugationDefect N A z g n = A.ρ n.val a - a) :
@@ -133,12 +135,13 @@ theorem exists_mixed_extension
   obtain ⟨b,hb,hb1,hbdef⟩ := defect_witness_locallyConstant N A hA z hz hfix
   obtain ⟨s,hs,hs1⟩ := exists_closed_subgroup_quotient_section N hN
   let π : G → G ⧸ N := QuotientGroup.mk
+  have hπs (q : G ⧸ N) : π (s q) = q := hs q
   let t : G → N := fun g => ⟨g*(s (π g))⁻¹, by
     apply (QuotientGroup.eq_one_iff _).mp
     change (QuotientGroup.mk' N) (g*(s (π g))⁻¹) = 1
     rw [map_mul,map_inv]
     change π g * (π (s (π g)))⁻¹ = 1
-    rw [hs,mul_inv_cancel]⟩
+    rw [hπs,mul_inv_cancel]⟩
   have ht (g : G) : (t g).val * s (π g) = g := by
     dsimp [t]; group
   have hπn (n : N) : π n.val = 1 := (QuotientGroup.eq_one_iff _).mpr n.prop
@@ -149,10 +152,11 @@ theorem exists_mixed_extension
   have hts (q : G ⧸ N) : t (s q) = 1 := by
     apply Subtype.ext
     change s q*(s (π (s q)))⁻¹ = 1
-    rw [hs,mul_inv_cancel]
+    rw [hπs,mul_inv_cancel]
   have hπng (n : N) (g : G) : π (n.val*g) = π g := by
     change (QuotientGroup.mk' N) (n.val*g) = _
     rw [map_mul,show (QuotientGroup.mk' N) n.val = 1 from hπn n,one_mul]
+    rfl
   have htng (n : N) (g : G) : t (n.val*g) = n*t g := by
     apply Subtype.ext
     change (n.val*g)*(s (π (n.val*g)))⁻¹ = n.val*(g*(s (π g))⁻¹)
@@ -171,6 +175,7 @@ theorem exists_mixed_extension
       have h₂ := ((hA (b (s (π g₀)))).comp_continuous
         (continuous_subtype_val.comp htc)).eventually_eq g₀
       filter_upwards [h₁,h₂] with g h₁ h₂
+      change A.ρ (t g).val (b (s (π g₀))) = A.ρ (t g₀).val (b (s (π g₀))) at h₂
       rw [h₁,h₂]
     exact hr.add (hz.comp_continuous htc)
   have hyn (n : N) : y n.val = z n := by
@@ -178,7 +183,7 @@ theorem exists_mixed_extension
     rw [hπn,show s 1 = 1 from hs1,hb1,map_zero,htn,zero_add]
   have hys (q : G ⧸ N) : y (s q) = b (s q) := by
     dsimp [y]
-    rw [hs,hts,map_one,Module.End.one_apply,cocycles₁_map_one,add_zero]
+    rw [hπs,hts,map_one,Module.End.one_apply,cocycles₁_map_one,add_zero]
   have hyL (n : N) (g : G) : y (n.val*g) = A.ρ n.val (y g) + z n := by
     dsimp [y]
     rw [htng,hπng,(mem_cocycles₁_iff z).mp z.prop n (t g)]
@@ -243,6 +248,8 @@ theorem mixed_residual_native (y : G → A)
       have h₁ := (hy.comp_continuous continuous_snd).eventually_eq p
       have h₂ := ((hA (y p.2)).comp_continuous continuous_fst).eventually_eq p
       filter_upwards [h₁,h₂] with q h₁ h₂
+      change y q.2 = y p.2 at h₁
+      change A.ρ q.1 (y p.2) = A.ρ p.1 (y p.2) at h₂
       rw [h₁,h₂]
     exact (hρ.sub (hy.comp_continuous continuous_mul)).add
       (hy.comp_continuous continuous_fst)

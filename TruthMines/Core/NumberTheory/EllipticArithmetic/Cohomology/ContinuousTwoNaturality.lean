@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomolo
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits HomologicalComplex TopRep ContRepresentation
+open _root_.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
