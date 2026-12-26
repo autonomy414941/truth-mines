@@ -25,7 +25,7 @@ smoothness conditions.
 
 | Module | Contents |
 | --- | --- |
-| HorizontalLift | Genuine Lie bracket of horizontal lifts, vertical curvature defect, basic spinor directional differentiation, nonintegrable three-dimensional example |
+| HorizontalLift | Actual lapse and shift, genuine horizontal lift bracket and gauge invariance, basic spinor directional differentiation, nonintegrable three-dimensional example |
 | CliffordThree | Quaternion Clifford and spin Lie-algebra formulas and curvature contraction |
 | FramedConnection | Actual Levi-Civita frame rotation and Cartan curvature, genuine Ricci/scalar curvature contraction |
 | DirectionalCalculus | Actual manifold directional product rules and Lie-bracket commutator |
@@ -34,7 +34,7 @@ smoothness conditions.
 | ConformalSpin | Koszul conformal difference, lift of the connection change, 3D Dirac covariance |
 | DiracCurrent | True connection-trace divergence and real unweighted Dirac energy |
 | RegularizedFlux | Positive fourth-root regularization, variable-regularizer square completion and genuine weighted current |
-| BoundaryFlux | Actual normal current and quantitative scalar/Dirac flux comparison, finite-area rim integral |
+| BoundaryFlux | Actual normal current and quantitative scalar/Dirac flux comparison, finite-area rim integral, compact isometric truncation bridge to the genuine divergence theorem |
 
 No global spin structure, existence of Dirac solutions, stationarity of
 a given spacetime, black-hole exterior classification, or global rigidity

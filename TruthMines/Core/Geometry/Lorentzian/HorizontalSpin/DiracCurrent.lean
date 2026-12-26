@@ -19,6 +19,7 @@ set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped ContDiff Manifold Topology BigOperators RealInnerProductSpace
 namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]

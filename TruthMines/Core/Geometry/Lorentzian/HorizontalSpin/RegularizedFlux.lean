@@ -24,9 +24,9 @@ set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped Manifold ContDiff Topology BigOperators RealInnerProductSpace
 namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 
-/-- The real quadratic form of the spin representation. -/
-def spinSquare (z : Spinor) : ℝ := ⟪z,z⟫
+local notation "spinSquare" z => (⟪z,z⟫)
 
 /-- The correction in the conformal spinor square completion. -/
 def correction (θ : Triple) (i : Fin 3) (ψ : Spinor) : Spinor :=
@@ -36,7 +36,7 @@ def correction (θ : Triple) (i : Fin 3) (ψ : Spinor) : Spinor :=
 spatial Clifford generators of square −1. -/
 theorem correction_square (θ : Triple) (ψ : Spinor) :
     (∑ i, spinSquare (correction θ i ψ)) = 6 * spinSquare ψ * (∑ i, (θ i)^2) := by
-  simp [Fin.sum_univ_three,correction,spinSquare,Quaternion.inner_def,cliff_eq,symbol]
+  simp [Fin.sum_univ_three,correction,Quaternion.inner_def,cliff_eq,symbol]
   ring
 
 /-- The mixed energy term. The Clifford current involves the full Dirac
@@ -56,7 +56,6 @@ theorem corrected_square_expansion (θ : Triple) (ψ : Spinor) (S : Fin 3 → Sp
         2 * ⟪S i,correction θ i ψ⟫)) := by
       apply Finset.sum_congr rfl
       intro i _
-      unfold spinSquare
       rw [inner_sub_left,inner_sub_right,inner_sub_right,
         real_inner_comm (correction θ i ψ) (S i)]
       ring

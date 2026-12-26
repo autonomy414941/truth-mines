@@ -21,6 +21,7 @@ set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped Manifold ContDiff Topology BigOperators RealInnerProductSpace
 namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
@@ -59,8 +60,7 @@ private theorem conformal_metricRate (X Y Z : Field)
   have he : (fun q => 2 * u q) = fun q => (2:ℝ) • u q := rfl
   rw [he,dir_smul X _ _ contMDiff_const hu,dir_const]
   simp [smul_eq_mul,PseudoRiemannianMetric.metricRate,dir, mvfderiv,
-    PseudoRiemannianMetric.pairField]
-  ring
+    PseudoRiemannianMetric.pairField] <;> ring
 
 /-- The difference of the two genuine Levi-Civita connections, derived
 from Koszul's identity for each metric. -/
@@ -80,7 +80,7 @@ theorem conformal_covariant_pair (X Y Z : Field)
       A.conformal_metricRate B u hu hm Y Z X hZ hX,
       A.conformal_metricRate B u hu hm Z X Y hX hY] at hB
   simp only [hm] at hB
-  rw [A.g.symmetric p (Z p) (X p)] at hA hB
+  rw [A.g.symmetric p (Z p) (X p)] at hB
   have ht : Real.exp (2*u p) ≠ 0 := Real.exp_ne_zero _
   apply mul_left_cancel₀ ht
   linear_combination (1/2:ℝ) * hB - (Real.exp (2*u p) / 2) * hA
@@ -111,7 +111,7 @@ private theorem conformal_gamma (X : Field) (hX : CMDiff ∞ (T% X))
   unfold gamma component
   rw [hder,hframe i p,hm]
   simp only [map_add,add_apply,map_smul,smul_apply,smul_eq_mul]
-  rw [hd,hc,A.g.symmetric p (A.frame i p) (X p)]
+  rw [hd,hc]
   have hscale : Real.exp (2*u p) * (r p * r p) = 1 := by
     unfold r
     rw [← Real.exp_add,← Real.exp_add]
@@ -128,17 +128,17 @@ theorem conformal_spinRate (X : Field) (hX : CMDiff ∞ (T% X)) (p : M) :
     B.spinRate X p =
       A.spinRate X p - (1/2 : ℝ) •
         (symbol (A.component p (X p)) * symbol (A.conformalGradientComponents u p) +
-          (dot (A.component p (X p)) (A.conformalGradientComponents u p) : Spinor)) := by
+          (dotProduct (A.component p (X p)) (A.conformalGradientComponents u p) : Spinor)) := by
   rw [symbol_mul]
   ext <;> simp [spinRate,spinLift,omega,A.conformal_gamma B u hu hm hframe X hX,
-    symbol,cross,dot,conformalGradientComponents] <;> ring
+    symbol,cross_apply,dotProduct,Fin.sum_univ_three,conformalGradientComponents] <;> ring
 
 /-- The connection change, with the usual half-Clifford correction. -/
 theorem conformal_connection (X : Field) (hX : CMDiff ∞ (T% X))
     (ψ : M → Spinor) (p : M) :
     B.spinAlong X ψ p = A.spinAlong X ψ p -
       (1/2 : ℝ) • ((symbol (A.component p (X p)) * symbol (A.conformalGradientComponents u p) +
-          (dot (A.component p (X p)) (A.conformalGradientComponents u p) : Spinor)) * ψ p) := by
+          (dotProduct (A.component p (X p)) (A.conformalGradientComponents u p) : Spinor)) * ψ p) := by
   simp only [spinAlong,A.conformal_spinRate B u hu hm hframe X hX,sub_mul,smul_mul_assoc]
   abel
 
@@ -166,7 +166,7 @@ theorem conformal_dirac (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
       rw [spinAlong,dir_smul _ _ _ hr hψ,spinAlong,mul_smul_comm,smul_add]
       abel
     rw [he,hder i,A.conformal_connection B u hu hm hframe (A.frame i) (A.frame_smooth i),hcomp i]
-    have hdot : dot (Pi.single i 1) θ = θ i := by fin_cases i <;> simp [dot,Pi.single_apply]
+    have hdot : dotProduct (Pi.single i 1) θ = θ i := by fin_cases i <;> simp [dotProduct,Fin.sum_univ_three,Pi.single_apply]
     rw [hdot,← cliff]
     simp only [smul_sub,smul_add,smul_smul,neg_mul,neg_smul]
     module

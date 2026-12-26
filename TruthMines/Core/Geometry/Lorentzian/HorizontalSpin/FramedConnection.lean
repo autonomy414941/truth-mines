@@ -168,14 +168,14 @@ theorem curvatureCoeff_skew (p : M) (v w : TangentSpace I₀ p) (i j : Fin 3) :
 /-- The rotation form acts on the actual vector components by cross product,
 not by an arbitrary SO(3)-valued choice of coefficients. -/
 theorem gamma_mulVec (p : M) (v : TangentSpace I₀ p) (z : Triple) (i : Fin 3) :
-    (∑ j, A.gamma p v i j * z j) = cross (A.omega p v) z i := by
+    (∑ j, A.gamma p v i j * z j) = crossProduct (A.omega p v) z i := by
   have g01 := A.gamma_skew p v 0 1
   have g12 := A.gamma_skew p v 1 2
   have g20 := A.gamma_skew p v 2 0
   have g00 : A.gamma p v 0 0 = 0 := by linarith [A.gamma_skew p v 0 0]
   have g11 : A.gamma p v 1 1 = 0 := by linarith [A.gamma_skew p v 1 1]
   have g22 : A.gamma p v 2 2 = 0 := by linarith [A.gamma_skew p v 2 2]
-  fin_cases i <;> simp [Fin.sum_univ_three, omega, cross, g01, g12, g20, g00, g11, g22] <;> ring
+  fin_cases i <;> simp [Fin.sum_univ_three, omega, cross_apply, g01, g12, g20, g00, g11, g22] <;> ring
 
 /-- Cartan's equation in axial-vector form: dω + ω ∧ ω, with the
 actual manifold Lie bracket in its exterior derivative. -/
@@ -185,7 +185,7 @@ theorem axialCurvature_eq (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff �
       mvfderiv I₀ (fun q => A.omega q (Y q) i) p (X p) -
       mvfderiv I₀ (fun q => A.omega q (X q) i) p (Y p) -
       A.omega p (VectorField.mlieBracket I₀ X Y p) i +
-      cross (A.omega p (X p)) (A.omega p (Y p)) i := by
+      crossProduct (A.omega p (X p)) (A.omega p (Y p)) i := by
   have s (v : TangentSpace I₀ p) :
       A.gamma p v 0 1 = -A.gamma p v 1 0 ∧
       A.gamma p v 1 2 = -A.gamma p v 2 1 ∧
@@ -196,7 +196,7 @@ theorem axialCurvature_eq (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff �
       by linarith [A.gamma_skew p v 2 2]⟩
   obtain ⟨x01,x12,x20,x00,x11,x22⟩ := s (X p)
   obtain ⟨y01,y12,y20,y00,y11,y22⟩ := s (Y p)
-  fin_cases i <;> simp [axialCurvature, omega, cross, A.curvatureCoeff_eq X Y hX hY,
+  fin_cases i <;> simp [axialCurvature, omega, cross_apply, A.curvatureCoeff_eq X Y hX hY,
     Fin.sum_univ_three, x01,x12,x20,x00,x11,x22,y01,y12,y20,y00,y11,y22] <;> ring
 
 /-- Curvature in the oriented bivector basis. The index order on both

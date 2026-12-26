@@ -183,6 +183,65 @@ theorem integrated_flux_comparison {α : Type*} [MeasurableSpace α] (μ : Measu
   exact (A.compare_scalar_flux ψ τ Λ (r x) (n x) hx.1 hΛ hx.2.1 hx.2.2.1
     (scalar x) (err x) hx.2.2.2.1).trans hx.2.2.2.2
 
+section CompactTruncation
+open ManifoldDivergence
+variable {P : Type*} [TopologicalSpace P] [ChartedSpace (EuclideanHalfSpace 3) P]
+  [IsManifold (𝓡∂ 3) ∞ P] [MeasurableSpace P] [BorelSpace P] [CompactSpace P] [T2Space P]
+local notation "I∂" => 𝓡∂ 3
+local notation "E∂" => EuclideanSpace ℝ (Fin 3)
+
+/-- Transfer the actual ambient weighted current to a compact isometric
+truncation, and apply the existing geometric divergence theorem before
+comparing its boundary integral with the scalar flux. The tangent map
+carries the outward unit normal and the current to the ambient spatial
+metric; neither the boundary pairing nor the divergence is introduced
+as a new independent scalar datum. -/
+theorem compact_truncation_flux_comparison
+    (g : PseudoRiemannianMetric I∂ P) (hR : IsRiemannian g)
+    [IsFiniteMeasure (boundaryMeasure g)]
+    (cov : CovariantDerivative I∂ E∂ (TangentSpace I∂ : P → Type _))
+    (hc : g.Compatible cov) (ht : cov.torsion = 0)
+    (r : P → M)
+    (hr : ∀ x v w, g.form x v w =
+      A.g.form (r x) (mfderiv I∂ I₀ r x v) (mfderiv I∂ I₀ r x w))
+    (X : PseudoRiemannianMetric.TangentField I∂ P)
+    (hX : ContMDiff I∂ I∂.tangent 1 (T% X))
+    (ψ : M → Spinor) (τ Λ : M → ℝ) (hΛ : SmoothReal Λ)
+    (hpush : ∀ x, mfderiv I∂ I₀ r x (X x) = A.weightedCurrent ψ τ (r x))
+    (scalar err : P → ℝ) (δ : ℝ)
+    (hspin : Integrable (fun x => A.g.form (r x) (A.weightedCurrent ψ τ (r x))
+      (mfderiv I∂ I₀ r x (outwardUnitNormal g x))) (boundaryMeasure g))
+    (hscalar : Integrable scalar (boundaryMeasure g))
+    (hdata : ∀ᵐ x ∂(boundaryMeasure g),
+      0 < Λ (r x) ∧ (spinNormSq ψ =ᶠ[𝓝 (r x)] fun q => Λ q^2) ∧
+      |scalar x - 2*mvfderiv I₀ Λ (r x) (mfderiv I∂ I₀ r x (outwardUnitNormal g x))| ≤ err x ∧
+      (τ (r x))^2 / (Λ (r x))^2 *
+        |mvfderiv I₀ Λ (r x) (mfderiv I∂ I₀ r x (outwardUnitNormal g x))| +
+        2 * ‖A.dirac ψ (r x)‖ + err x ≤ δ) :
+    |(∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g)) -
+        ∫ x, scalar x ∂(boundaryMeasure g)| ≤ δ * (boundaryMeasure g).real Set.univ := by
+  let n (x : P) := mfderiv I∂ I₀ r x (outwardUnitNormal g x)
+  have hbd : ∀ᵐ x ∂(boundaryMeasure g), I∂.IsBoundaryPoint x := by
+    rw [ae_iff]
+    exact boundaryMeasure_compl_boundary g
+  have hsign (x : P) (hx : I∂.IsBoundaryPoint x) :
+      A.g.form (r x) (n x) (n x) = 1 := by
+    change A.g.form (r x) (mfderiv I∂ I₀ r x (outwardUnitNormal g x))
+      (mfderiv I∂ I₀ r x (outwardUnitNormal g x)) = 1
+    rw [← hr]
+    exact boundarySign_eq_one_of_isRiemannian g hR hx
+  have h := A.integrated_flux_comparison (boundaryMeasure g) r n ψ τ Λ hΛ scalar err δ hspin hscalar
+    (by filter_upwards [hbd,hdata] with x hx hd; exact ⟨hsign x hx,hd⟩)
+  rw [global_divergence_theorem_of_leviCivita g (hasNonNullBoundary_of_isRiemannian g hR) cov hc ht hX]
+  have he : (∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g)) =
+      ∫ x, A.g.form (r x) (A.weightedCurrent ψ τ (r x)) (n x) ∂(boundaryMeasure g) := by
+    apply integral_congr_ae
+    filter_upwards [hbd] with x hx
+    rw [boundarySign_eq_one_of_isRiemannian g hR hx,one_mul,hr,hpush]
+  rw [he]
+  exact h
+end CompactTruncation
+
 end FramedGeometry
 end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
 end

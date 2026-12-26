@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.DirectionalCalculus
+public import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FinCases
@@ -16,6 +17,17 @@ set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped Manifold ContDiff Topology RealInnerProductSpace BigOperators
 namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+
+/-- Quaternion multiplication is smooth in the real vector-space model.
+The instance is scoped to the spatial spin representation. -/
+scoped instance : ContMDiffMul 𝓘(ℝ,Spinor) ∞ Spinor where
+  toIsManifold := inferInstance
+  contMDiff_mul := by
+    rw [contMDiff_iff]
+    refine ⟨continuous_mul,fun x y => ?_⟩
+    simp only [mfld_simps]
+    rw [contDiffOn_univ]
+    exact contDiff_mul
 
 /-- The three Clifford generators in the oriented spin representation. -/
 def cliff (i : Fin 3) : Spinor := symbol (Pi.single i 1)
@@ -62,8 +74,7 @@ theorem spinRate_smooth (X : Field) (hX : CMDiff ∞ (T% X)) : SmoothSpin (A.spi
   have sm (i j : Fin 3) (c : Spinor) :
       SmoothSpin (fun p => (A.gamma p (X p) i j / 2) • c) :=
     ((A.gamma_smooth X hX i j).div_const 2).smul contMDiff_const
-  simpa only [spinRate,spinLift_expand,omega, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two] using ((sm 2 1 (cliff 0)).add (sm 0 2 (cliff 1))).add (sm 1 0 (cliff 2))
+  simpa [spinRate,spinLift_expand,omega] using ((sm 2 1 (cliff 0)).add (sm 0 2 (cliff 1))).add (sm 1 0 (cliff 2))
 
 /-- The connection is the lift of the actual axial Levi-Civita rotation
 form, plus ordinary differentiation in this spin trivialization. -/
@@ -133,7 +144,7 @@ theorem spinRate_cliff (X : Field) (p : M) (j : Fin 3) :
     A.spinRate X p * cliff j - cliff j * A.spinRate X p =
       ∑ i, A.gamma p (X p) i j • cliff i := by
   rw [spinRate,cliff,spinLift_symbol_comm]
-  have hv (i : Fin 3) : cross (A.omega p (X p)) (Pi.single j 1) i = A.gamma p (X p) i j := by
+  have hv (i : Fin 3) : crossProduct (A.omega p (X p)) (Pi.single j 1) i = A.gamma p (X p) i j := by
     rw [← A.gamma_mulVec]
     simp [Pi.single_apply]
   ext <;> simp [symbol,hv,Fin.sum_univ_three,cliff_eq] <;> ring

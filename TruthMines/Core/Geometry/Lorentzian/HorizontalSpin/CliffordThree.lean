@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import Mathlib.Analysis.Quaternion
+public import Mathlib.LinearAlgebra.CrossProduct
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import Mathlib.Data.Fin.VecNotation
@@ -22,40 +23,34 @@ abbrev Triple := Fin 3 → ℝ
 /-- Clifford symbol of the vector with these three frame components. -/
 def symbol (v : Triple) : Spinor := ⟨0, v 0, v 1, v 2⟩
 
-/-- The commutator uses this orientation of the spatial cross product. -/
-def cross (u v : Triple) : Triple :=
-  ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
-
-def dot (u v : Triple) : ℝ := u 0*v 0 + u 1*v 1 + u 2*v 2
-
 /-- The infinitesimal spin rotation corresponding to the axial vector ω. -/
 def spinLift (ω : Triple) : Spinor := (1/2 : ℝ) • symbol ω
 
 theorem symbol_mul (u v : Triple) :
-    symbol u * symbol v = (-(dot u v) : ℝ) + symbol (cross u v) := by
-  ext <;> simp [symbol, cross, dot, Quaternion.re_mul, Quaternion.imI_mul,
+    symbol u * symbol v = (-(dotProduct u v) : ℝ) + symbol (crossProduct u v) := by
+  ext <;> simp [symbol, cross_apply, dotProduct, Fin.sum_univ_three, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
 
 theorem symbol_anticomm (u v : Triple) :
-    symbol u * symbol v + symbol v * symbol u = ((-2 * dot u v : ℝ) : Spinor) := by
-  ext <;> simp [symbol, dot, Quaternion.re_mul, Quaternion.imI_mul,
+    symbol u * symbol v + symbol v * symbol u = ((-2 * dotProduct u v : ℝ) : Spinor) := by
+  ext <;> simp [symbol, dotProduct, Fin.sum_univ_three, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
 
 theorem symbol_square (u : Triple) :
-    symbol u * symbol u = ((-dot u u : ℝ) : Spinor) := by
-  ext <;> simp [symbol, dot, Quaternion.re_mul, Quaternion.imI_mul,
+    symbol u * symbol u = ((-dotProduct u u : ℝ) : Spinor) := by
+  ext <;> simp [symbol, dotProduct, Fin.sum_univ_three, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
 
 /-- The lift intertwines the vector and spin representations of so(3);
 in particular its coefficient is fixed by the Clifford connection law. -/
 theorem spinLift_symbol_comm (u v : Triple) :
-    spinLift u * symbol v - symbol v * spinLift u = symbol (cross u v) := by
-  ext <;> simp [spinLift, symbol, cross, Quaternion.re_mul, Quaternion.imI_mul,
+    spinLift u * symbol v - symbol v * spinLift u = symbol (crossProduct u v) := by
+  ext <;> simp [spinLift, symbol, cross_apply, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
 
 theorem spinLift_comm (u v : Triple) :
-    spinLift u * spinLift v - spinLift v * spinLift u = spinLift (cross u v) := by
-  ext <;> simp [spinLift, symbol, cross, Quaternion.re_mul, Quaternion.imI_mul,
+    spinLift u * spinLift v - spinLift v * spinLift u = spinLift (crossProduct u v) := by
+  ext <;> simp [spinLift, symbol, cross_apply, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul] <;> ring
 
 theorem symbol_skew (v : Triple) (a b : Spinor) :
