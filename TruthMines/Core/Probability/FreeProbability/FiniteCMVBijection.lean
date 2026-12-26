@@ -22,7 +22,7 @@ open Polynomial Finset Complex Real Matrix MeasureTheory
 open scoped Matrix ENNReal
 namespace TruthMines.Core.Probability.GaussianSpectral.FiniteOPUC
 
-private theorem chi_zero {n : ℕ} (d : CircleData (n+1)) (i : Fin (n+1)) :
+theorem chi_zero {n : ℕ} (d : CircleData (n+1)) (i : Fin (n+1)) :
     chi d 0 i=1 := by
   have h0 : (0 : Fin (n+1)).castSucc=0 := rfl
   have h : normPoly d 1=1 := by
@@ -95,14 +95,13 @@ private theorem atomicMeasure_apply_weight_sum {n : ℕ} (d : CircleData (n+1))
   rw [Measure.smul_apply,Measure.dirac_apply]
   by_cases h : d.z i∈A <;> simp [h]
 
-/-- The positive atomic measure is uniquely determined by the
-Verblunsky coefficients, not merely up to a unitary equivalence or a
-choice of ordering of the support. -/
-theorem atomicMeasure_eq_of_verblunsky_eq {n : ℕ} (d e : CircleData (n+1))
-    (h : verblunsky d=verblunsky e) : atomicMeasure d=atomicMeasure e := by
+/-- All analytic moments determine a finite atomic probability measure
+on the circle. Lagrange interpolation on the union of the supports
+separates the actual masses. -/
+theorem atomicMeasure_eq_of_moments_eq {n : ℕ} (d e : CircleData (n+1))
+    (hm : ∀ k : ℕ,(∑ i,(d.w i:ℂ)*d.z i^k)=∑ i,(e.w i:ℂ)*e.z i^k) :
+    atomicMeasure d=atomicMeasure e := by
   classical
-  have hm (k : ℕ) : (∑ i,(d.w i:ℂ)*d.z i^k)=∑ i,(e.w i:ℂ)*e.z i^k := by
-    rw [← cmv_endpoint_moment d,← cmv_endpoint_moment e,h]
   ext A hA
   let S := Finset.univ.image d.z ∪ Finset.univ.image e.z
   let r : ℂ→ℂ := fun z=>if z∈A then 1 else 0
@@ -128,6 +127,14 @@ theorem atomicMeasure_eq_of_verblunsky_eq {n : ℕ} (d e : CircleData (n+1))
     rw [hcast d,hcast e] at hval
     exact_mod_cast hval
   rw [atomicMeasure_apply_weight_sum d A hA,atomicMeasure_apply_weight_sum e A hA,hweights]
+
+/-- The positive atomic measure is uniquely determined by the
+Verblunsky coefficients, independently of atom ordering. -/
+theorem atomicMeasure_eq_of_verblunsky_eq {n : ℕ} (d e : CircleData (n+1))
+    (h : verblunsky d=verblunsky e) : atomicMeasure d=atomicMeasure e := by
+  apply atomicMeasure_eq_of_moments_eq
+  intro k
+  rw [← cmv_endpoint_moment d,← cmv_endpoint_moment e,h]
 
 /-- Conversely equal measures have equal Verblunsky parameters. -/
 theorem verblunsky_eq_of_atomicMeasure_eq {n : ℕ} (d e : CircleData (n+1))
