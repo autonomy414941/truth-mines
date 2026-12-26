@@ -64,14 +64,14 @@ private lemma lift_bound (z zt : F) (m : ℝ) :
 /-- The two residual estimates for a horizontal equation and a radial lift. -/
 def Residual (J : E →L[ℝ] E) (u ut uθ : E) (z zt : F) (a b C r : ℝ) : Prop :=
   ‖a • ut + b • uθ + J uθ‖ ^ 2 ≤ a * (C * r ^ 2 * (‖u‖ ^ 2 + ‖z‖ ^ 2)) ∧
-  ‖zt + z‖ ^ 2 ≤ C * r ^ 2 * ‖u‖ ^ 2
+  ‖zt + z‖ ^ 2 ≤ C * r ^ 2 * (‖u‖ ^ 2 + ‖z‖ ^ 2)
 
 private lemma coefficient_bounds {C r τ B a D : ℝ}
     (hC : 0 ≤ C) (hr : 0 ≤ r) (hr1 : r ≤ 1)
     (hτ : 2 * C ≤ τ) (hB : 2 * (C + 1) ≤ B)
     (hBr : B * r ≤ 1 / 2) (ha : 1 / 2 ≤ a) (hD : D ≤ C * r) :
     -τ * B * r * a + τ * (1 - B * r) * D + 2 * C * r ^ 2 ≤ 0 ∧
-    C * r ^ 2 ≤ 1 + 2 * (τ * (1 - B * r)) := by
+    2 * C * r ^ 2 ≤ 1 + 2 * (τ * (1 - B * r)) := by
   have hτ0 : 0 ≤ τ := by linarith
   have hB0 : 0 ≤ B := by linarith
   have hm : 0 ≤ τ * (1 - B * r) := mul_nonneg hτ0 (by linarith)
