@@ -31,7 +31,7 @@ def evalAtoms (v : I → V) (a : I →₀ ℝ) : V := a.sum (fun i r => r • v 
   by_cases hr : r=0
   · simp [hr]
   unfold evalAtoms Finsupp.sum
-  rw [Finsupp.support_smul_eq _ hr,Finset.smul_sum]
+  rw [Finsupp.support_smul_eq hr,Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro i _
   simp [smul_smul]

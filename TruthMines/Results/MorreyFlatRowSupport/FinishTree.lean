@@ -18,7 +18,7 @@ theorem rows_self (A : Mat₂) : rows (A 0) (A 1) = A := by
   ext i j
   fin_cases i <;> simp [rows]
 
-private def originalNode {P K : Set Row} (b : Row) (A : Mat₂)
+def originalNode {P K : Set Row} (b : Row) (A : Mat₂)
     (hA : A ∈ rowCylinder P K) (w : ℝ) (hw : 0 < w) : ForestNode P K b where
   w := w
   p := A 0
