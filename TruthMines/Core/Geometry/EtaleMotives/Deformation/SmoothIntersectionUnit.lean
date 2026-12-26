@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ExpectedPureCone
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SmoothFundamentalDimension
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.IntersectionPush
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.IntersectionSupportPushAt
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ZeroSectionBaseGysin
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.TripleExterior
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ExteriorGysinCovariance
@@ -67,36 +67,36 @@ local notation "iJ" => Scheme.IdealSheafData.subschemeι (J)
 variable [AlgebraicGeometry.IsNoetherian U]
 local instance smoothIntersectionUnitNoeth2 : AlgebraicGeometry.IsNoetherian (T) := noetherianOverField (tU)
 
-private abbrev graphModel := pairCenterIso s u (𝟙 X) ≪≫ asIso (pullback.fst u (𝟙 X))
+private def graphModel := pairCenterIso s u (𝟙 X) ≪≫ asIso (pullback.fst u (𝟙 X))
 local notation "E" => graphModel s u
 private theorem graph_over : (E).hom ≫ (sU) = (iJ) ≫ (tU) := by
   simpa [graphModel] using pairCenterIso_over s u (𝟙 X)
-private theorem pair_over : (g) ≫ (tX) = (tU) := by simp [pairTest,pullback.map]
-private instance graphProperPair : IsProper (g) :=
-  MorphismProperty.pullbackMap (P:=(@IsProper : MorphismProperty Scheme.{u}))
-    (inferInstanceAs (IsProper u)) (inferInstanceAs (IsProper (𝟙 X))) (rfl : (sU)=(sU)) (rfl : (sId)=(sId))
 local notation "R" => locallyRegularSequence_diagonal s d
+local notation "P" => pullback u (𝟙 X)
+local notation "iP" => pullback.fst u (𝟙 X)≫u
+local notation "sP" => pullback.fst u (𝟙 X)≫u≫s
+local notation "cP" => pairCenterIso s u (𝟙 X)
+local instance graphProductNoeth : AlgebraicGeometry.IsNoetherian (P) := noetherianOverField (sP)
+
 private def graphPull (p : ℤ) : ChowGroup (.ofField (tU)) (p+d) →+ ChowGroup (.ofField (sU)) p :=
   (properChowPushOver (E).hom (sU) _ (graph_over s u) p).comp
     (gysinOnAt (g) (I) (J) rfl d (R) (tU) p (p+d) rfl)
-private theorem graph_covariance (p : ℤ) (x : ChowGroup (.ofField (tU)) (p+d)) :
-    properChowPush u s p (graphPull s d u p x) =
-    diagonalPull s d p (p+d) rfl (properChowPushOver (g) (tX) (tU) (pair_over s u) (p+d) x) := by
-  let j := (E).hom ≫ u ≫ (D).toImage
-  have hj : j ≫ (I).subschemeι = (iJ) ≫ (g) := by
-    change ((E).hom ≫ u ≫ (D).toImage) ≫ (D).imageι = _
-    simpa only [Category.assoc,Scheme.Hom.toImage_imageι,graphModel,Iso.trans_hom,asIso_hom] using
-      pairCenter_diagonal s u (𝟙 X)
-  exact proper_gysinOnAt_models (g) (𝟙 _) (g) (Category.comp_id _) (I) (I) (J)
-    (Scheme.IdealSheafData.comap_id (I)).symm rfl d (R) (tX) (tU) (pair_over s u) (sU) s
-    (E) (asIso (D).toImage).symm (graph_over s u) (image_over s) u rfl j hj (by simp [j]) p (p+d) rfl x
+
+private theorem graphPushSquare (p : ℤ) (x : ChowGroup (.ofField ((iJ)≫(tU))) p) :
+    properChowPushOver (iP) s (sP) (Category.assoc ..) p
+        (properChowPushOver (cP).hom (sP) _ (pairCenterIso_over s u (𝟙 X)) p x) =
+    properChowPush u s p (properChowPushOver (E).hom (sU) _ (graph_over s u) p x) := by
+  have e : (cP).hom ≫ (iP) = (E).hom ≫ u := by simp only [graphModel,Iso.trans_hom,asIso_hom,Category.assoc]
+  have H := DFunLike.congr_fun (properSquare (cP).hom (iP) (E).hom u e
+    ((iJ)≫(tU)) (sP) (sU) s (pairCenterIso_over s u (𝟙 X)) (Category.assoc ..)
+    (graph_over s u) rfl p) x
+  exact H
 
 private theorem graph_exterior (p : ℤ) (a : ChowGroup (.ofField (sU)) p) (b : ChowGroup (.ofField (sId)) d) :
     intersectionAt s d p d p (p+d) rfl rfl (properChowPush u s p a) (properChowPush (𝟙 X) s d b) =
       properChowPush u s p (graphPull s d u p (chowExterior (sU) (sId) p d a b)) := by
-  have H := chowExterior_proper_push (sU) (sId) s s u (𝟙 X) rfl rfl p d a b
-  exact ((congrArg (diagonalPull s d p (p+d) rfl) H).symm).trans
-    (graph_covariance s d u p _).symm
+  have H := integralSupportPushAt s u (𝟙 X) d p d p rfl a b
+  exact H.symm.trans (graphPushSquare s u p _)
 
 private def idFundamental : degreeCycles (.ofField (sId)) (d:ℤ) := ⟨fundamentalCycle X, by
   simpa only [Category.id_comp] using smoothFundamental_degree s d⟩
@@ -108,7 +108,7 @@ private theorem push_idFundamental : properChowPush (𝟙 X) s d (QuotientAddGro
 private theorem graph_fundamental (p : ℤ) (a : degreeCycles (.ofField (sU)) p) (ha : a.val=fundamentalCycle U) :
     graphPull s d u p (chowExterior (sU) (sId) p d (QuotientAddGroup.mk a)
       (QuotientAddGroup.mk (idFundamental s d))) = QuotientAddGroup.mk a := by
-  rw [chowExterior_mk]
+  refine (congrArg (graphPull s d u p) (chowExterior_mk (sU) (sId) p d a (idFundamental s d))).trans ?_
   apply expected_fundamental_push (g) (I) d (R) (tU) (sU) (E).hom (graph_over s u) p (p+d) rfl
   · change exteriorCycle (sU) (sId) a.val (fundamentalCycle X) = _
     rw [ha,exterior_fundamental_integral_left]

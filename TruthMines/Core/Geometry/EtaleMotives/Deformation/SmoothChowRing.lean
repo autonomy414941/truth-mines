@@ -21,7 +21,9 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) (d : �
 
 /-- The integral Chow group in codimension i, indexed using fixed dimension d. -/
 def codimensionGroup (i : ℤ) := ChowGroup (.ofField s) ((d:ℤ)-i)
-deriving AddCommGroup
+
+instance (i : ℤ) : AddCommGroup (codimensionGroup s d i) :=
+  inferInstanceAs (AddCommGroup (ChowGroup (.ofField s) ((d:ℤ)-i)))
 
 variable [SmoothOfRelativeDimension d s] [IsSeparated s] [QuasiCompact s]
 local instance ringSquareNoeth : AlgebraicGeometry.IsNoetherian (pullback s s) :=
@@ -81,19 +83,19 @@ instance intersectionGradedRing : DirectSum.GCommRing (codimensionGroup s d) whe
       (by omega) (by omega) (by omega) (by omega) x y z
   zero_mul := by
     intro i j y
-    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) _ (by omega) rfl
+    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) ((d-(i+j))+d) (by omega) rfl
     exact (e 0 y).trans (DFunLike.congr_fun (map_zero F) y)
   mul_zero := by
     intro i j x
-    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) _ (by omega) rfl
+    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) ((d-(i+j))+d) (by omega) rfl
     exact (e x 0).trans (map_zero _)
   add_mul := by
     intro i j x y z
-    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) _ (by omega) rfl
+    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) ((d-(i+j))+d) (by omega) rfl
     exact ((e (x+y) z).trans (DFunLike.congr_fun (map_add F x y) z)).trans (congrArg₂ (·+·) (e x z).symm (e y z).symm)
   mul_add := by
     intro i j x y z
-    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) _ (by omega) rfl
+    obtain ⟨F,e⟩ := intersect_bilinear s d (d-i) (d-j) (d-(i+j)) ((d-(i+j))+d) (by omega) rfl
     exact ((e x (y+z)).trans (map_add (F x) y z)).trans (congrArg₂ (·+·) (e x y).symm (e x z).symm)
   natCast n := n • codimensionOne s d
   natCast_zero := zero_nsmul _
