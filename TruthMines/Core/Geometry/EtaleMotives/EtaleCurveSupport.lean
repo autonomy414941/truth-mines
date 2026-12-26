@@ -53,21 +53,27 @@ theorem closed_of_not_generic (hd : krullDim X ≤ 1) {x : X}
   let η := genericPoints.ofComponent C
   have hη : η.val ⤳ x :=
     (genericPoints.isGenericPoint_ofComponent C).specializes mem_irreducibleComponent
-  have hlt : x < η.val := lt_of_le_of_ne (Scheme.le_iff_specializes.mpr hη)
-    (by
-      intro h
-      apply hx
-      rw [h]
-      exact η.prop)
+  have hle : x ≤ η.val := Scheme.le_iff_specializes.mpr hη
+  have hne : x ≠ η.val := by
+    intro h
+    apply hx
+    rw [h]
+    exact η.prop
+  have hlt : x < η.val := lt_of_le_not_ge hle
+    (fun h => hne ((Scheme.le_iff_specializes.mp h).antisymm hη).eq)
   have h₁ : (1 : ℕ∞) ≤ coheight x :=
     (by simp : (1 : ℕ∞) ≤ coheight η.val + 1).trans (Order.coheight_add_one_le hlt)
   apply isClosed_of_closure_subset
   intro y hy
   have hxy : y ≤ x := Scheme.le_iff_specializes.mpr (specializes_iff_mem_closure.mpr hy)
   by_contra hne
-  have hlt' : y < x := lt_of_le_of_ne hxy (fun h => hne (Set.mem_singleton_iff.mpr h))
-  have h₂ : (2 : ℕ∞) ≤ coheight y := (by simpa using add_le_add_right h₁ 1).trans
-    (Order.coheight_add_one_le hlt')
+  have hlt' : y < x := lt_of_le_not_ge hxy (fun h => hne (Set.mem_singleton_iff.mpr
+    ((Scheme.le_iff_specializes.mp h).antisymm (Scheme.le_iff_specializes.mp hxy)).eq))
+  have h₂ : (2 : ℕ∞) ≤ coheight y :=
+    calc
+      2 = (1 : ℕ∞) + 1 := by norm_num
+      _ ≤ coheight x + 1 := add_le_add_right h₁ 1
+      _ ≤ coheight y := Order.coheight_add_one_le hlt'
   have h₃ : coheight y ≤ 1 := WithBot.coe_le_coe.mp ((Order.coheight_le_krullDim y).trans hd)
   exact (by norm_num : ¬(2 : ℕ∞) ≤ 1) (h₂.trans h₃)
 
@@ -234,8 +240,8 @@ private theorem affineSupportGerm_surj [IsAffine V.left]
     have h := congrArg (fun f : Spec (.of Ω) ⟶ X => f (closedPoint Ω))
       (show v' ≫ V.hom = s from Over.w v)
     rw [Scheme.Hom.comp_apply,show s (closedPoint Ω) = p.val from hs] at h
-    rw [h]
-    simp
+    intro hm
+    exact hm.2 (Set.mem_singleton_iff.mpr h)
   let t : Spec (.of Ω) ⟶ U.toScheme := IsOpenImmersion.lift U.ι v' hv
   have ht : t ≫ U.ι = v' := IsOpenImmersion.lift_fac _ _ _
   let w : (Φ s).fiber.obj W := Over.homMk t (by
@@ -334,7 +340,8 @@ private theorem supportSumGerm_decompose
         (sheafInj (closedPointFamily X F) p).hom V Q.val
         ((sheafProj (closedPointFamily X F) p).hom.app (op V) a')).symm
 
-private theorem supportedSumStalk_bijective (hd : krullDim X ≤ 1) (hF : GenericStalkZero F) :
+/-- The canonical closed-point coproduct comparison is bijective on every geometric stalk. -/
+theorem supportedSumStalk_bijective (hd : krullDim X ≤ 1) (hF : GenericStalkZero F) :
     Function.Bijective ((Φ s).sheafFiber.map (supportedSumToSheaf F)) := by
   classical
   constructor
@@ -361,9 +368,13 @@ private theorem supportedSumStalk_bijective (hd : krullDim X ≤ 1) (hF : Generi
         letI : PreservesLimitsOfShape WalkingCospan G :=
           (show PreservesFiniteLimits G from inferInstance).preservesFiniteLimits WalkingCospan
         letI : G.PreservesMonomorphisms := preservesMonomorphisms_of_preservesLimitsOfShape G
+        letI : IsClosedImmersion (i p) := pointClosedImmersion p
+        letI : Mono (pointSupportMap p F) := by
+          change Mono (kernel.ι (supportUnit (i p) F))
+          infer_instance
         have hmono : Mono ((Φ s).sheafFiber.map (pointSupportMap p F)) := by
           change Mono (G.map (pointSupportMap p F))
-          infer_instance
+          exact Functor.map_mono G (pointSupportMap p F)
         have hyy := (AddCommGrpCat.mono_iff_injective _).1 hmono
           (hzero.trans (map_zero _).symm)
         rw [hx',hyy,map_zero]
@@ -423,7 +434,7 @@ theorem genericZeroCohomology (hd : krullDim X ≤ 1)
       ((supportImageIso (i p)).app F)
     letI := subsingleton_etaleH_succ_of_isSepClosed (X.residueField p.val) q G
     letI : Subsingleton ((Sheaf.functorH X.smallEtaleTopology (q+1)).obj
-      ((etaleDirectImage (i p)).obj G)) :=
+      ((supportSheaf (i p) ⋙ etaleDirectImage (i p)).obj F)) :=
       (closedCohomologyEquiv (i p) G (q+1)).injective.subsingleton
     exact e.addCommGroupIsoToAddEquiv.injective.subsingleton
   letI : Subsingleton ((Sheaf.functorH X.smallEtaleTopology (n+1)).obj
