@@ -50,7 +50,7 @@ private theorem normalized_nativeTwoClass
     simpa only [one_mul,map_one,Module.End.one_apply,sub_self,zero_add,sub_eq_zero] using e
   have hR (g : G) : r g 1 = A.ρ g c := by
     have e := hc g 1 1
-    rw [mul_one,mul_one,sub_add_cancel] at e
+    simp only [mul_one,sub_add_cancel] at e
     exact (sub_eq_zero.mp e).symm
   let d : G → G → A := fun g _ => A.ρ g c
   have hd : IsLocallyConstant (fun p : G × G => d p.1 p.2) :=
@@ -90,7 +90,7 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 include hA hN
 
-private def representsNativeH1 (x : nativeRestrictionInvariants A N)
+private abbrev representsNativeH1 (x : nativeRestrictionInvariants A N)
     (z : cocycles₁ (Rep.res N.subtype A)) :=
   H1π _ z =
     (discreteH1Comparison _ (restricted_orbit_locallyConstant A N hA) x.val).val
@@ -226,7 +226,9 @@ private theorem residual_difference_primitive
       rw [hs,inv_mul_cancel]⟩
     change w (s (QuotientGroup.mk g)) = w g
     have e : s (QuotientGroup.mk g)*n.val = g := by dsimp [n]; group
-    rw [← e,hwR]
+    calc
+      w (s (QuotientGroup.mk g)) = w (s (QuotientGroup.mk g)*n.val) := (hwR _ _).symm
+      _ = w g := congrArg w e
   refine ⟨u,hu,?_⟩
   intro q r
   induction q using Quotient.inductionOn with
@@ -239,7 +241,9 @@ private theorem residual_difference_primitive
         (u (QuotientGroup.mk g)).val =
         (d (QuotientGroup.mk g,QuotientGroup.mk h)).val -
           (e (QuotientGroup.mk g,QuotientGroup.mk h)).val
-      rw [← map_mul (QuotientGroup.mk' N) g h]
+      have hπ : (QuotientGroup.mk (g*h) : G ⧸ N) =
+          QuotientGroup.mk g*QuotientGroup.mk h := map_mul (QuotientGroup.mk' N) g h
+      rw [← hπ]
       simp only [hLift,hd,he]
       dsimp [w]
       rw [map_sub,map_sub,map_sub,map_mul,Module.End.mul_apply]
