@@ -100,22 +100,34 @@ def metric (G : Stationary κ J) (hΩ : ∀ x, band x → J.Ω₀ x ≠ 0)
       simpa [jetGamma22, jetGamma23, jetGamma33, hx.1, projH4_eq_self hx.1] using hΔ x hx)
 
 def stage0 (G : Stationary κ J) : Stationary κ J.toStage0 :=
-  ⟨G.lapse, G.g22, G.g23, G.g33, Symbol.zero _ _ _, Symbol.zero _ _ _,
-    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
-    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
-    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _⟩
+  ⟨G.lapse, G.g22, G.g23, G.g33, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _⟩
 
 def stage1 (G : Stationary κ J) : Stationary κ J.toStage1 :=
-  { G.stage0 with b12 := G.b12, b13 := G.b13 }
+  ⟨G.lapse, G.g22, G.g23, G.g33, G.b12,
+    G.b13, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _⟩
 
 def stage2 (G : Stationary κ J) : Stationary κ J.toStage2 :=
-  { G.stage1 with k22 := G.k22, k23 := G.k23, k33 := G.k33 }
+  ⟨G.lapse, G.g22, G.g23, G.g33, G.b12,
+    G.b13, G.k22, G.k23, G.k33, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _⟩
 
 def stage3 (G : Stationary κ J) : Stationary κ J.toStage3 :=
-  { G.stage2 with w1 := G.w1 }
+  ⟨G.lapse, G.g22, G.g23, G.g33, G.b12,
+    G.b13, G.k22, G.k23, G.k33, G.w1,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _⟩
 
 def stage4 (G : Stationary κ J) : Stationary κ J.toStage4 :=
-  { G.stage3 with b22 := G.b22, b23 := G.b23 }
+  ⟨G.lapse, G.g22, G.g23, G.g33, G.b12,
+    G.b13, G.k22, G.k23, G.k33, G.w1,
+    G.b22, G.b23, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _,
+    Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _, Symbol.zero _ _ _⟩
 
 end Stationary
 end TruthMines.SubextremalKerrHorizonGluing.ModeJet
