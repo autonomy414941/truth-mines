@@ -154,7 +154,7 @@ theorem outerBlock_mulVec (A : Matrix ι ι (Outer S)) (x : ι → Outer S) :
       (outerBlock A *ᵥ outerVectorEquiv x) (Sum.inr i)
     rw [map_sum]
     simp only [Matrix.mulVec, dotProduct, Fintype.sum_sum_type, outerBlock, outerFirst,
-      outerSecond, Matrix.fromBlocks_apply_inr_inl, Matrix.fromBlocks_apply_inr_inr,
+      outerSecond, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
       outerVectorEquiv, Sum.elim_inl, Sum.elim_inr, Matrix.map_apply, sub_apply,
       smul_apply, smul_eq_mul, outerAug_eq, outerCoordinates_mul, Prod.snd_sum]
     exact Finset.sum_add_distrib

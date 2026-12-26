@@ -155,7 +155,7 @@ def kernelCard (A : Matrix ι ι R) : ℕ :=
 
 theorem card_cokernel_eq_kernel (f : (ι → R) →+ (ι → R)) :
     Nat.card ((ι → R) ⧸ f.range) = Nat.card f.ker := by
-  have h := AddMonoidHom.card_ker_mul_card_range f
+  have h := AddSubgroup.card_ker_mul_card_range f
   have h' := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup f.range
   have hp : 0 < Nat.card f.range := Nat.card_pos
   exact Nat.eq_of_mul_eq_mul_right hp (h'.symm.trans h.symm)
@@ -262,7 +262,7 @@ private theorem scalarMultiplication_range (n d : ℕ) :
 theorem scalar_kernel_card (n d : ℕ) :
     Nat.card {x : Coeff n // (2 : Coeff n) ^ d * x = 0} =
       2 ^ min (n + 1) d := by
-  have h := AddMonoidHom.card_ker_mul_card_range (scalarMultiplication n d)
+  have h := AddSubgroup.card_ker_mul_card_range (scalarMultiplication n d)
   rw [scalarMultiplication_range, Nat.card_zmultiples] at h
   have hg : Nat.gcd (2 ^ (n + 1)) (2 ^ d) = 2 ^ min (n + 1) d := by
     rcases le_total (n + 1) d with hd | hd
