@@ -118,7 +118,10 @@ theorem nativeConjMap_locallyConstant
   have hh := congrFun hg n
   change A.ρ g (z (conjGroupHom N g n))-z n =
     A.ρ g₀ (z (conjGroupHom N g₀ n))-z n at hh
-  exact sub_right_inj.mp hh
+  change A.ρ g (z (conjGroupHom N g n)) = A.ρ g₀ (z (conjGroupHom N g₀ n))
+  calc
+    _ = (A.ρ g (z (conjGroupHom N g n))-z n)+z n := (sub_add_cancel _ _).symm
+    _ = _ := by rw [hh,sub_add_cancel]
 
 /-- In particular, each orbit map descends to a locally constant
 function on the genuine quotient topology. -/
