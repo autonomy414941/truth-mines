@@ -32,8 +32,7 @@ def residue (n : ℕ) : Coeff n →+* F₂ :=
 
 theorem residue_characterEval (n : ℕ) [Fintype G] (χ : G →ₗ[F₂] F₂) (a : RingAt n G) :
     residue n (characterEval n χ a) = residualAugmentation n G a := by
-  conv_lhs => arg 1; arg 1; rw [ring_sum_coeff_single n a]
-  conv_rhs => arg 1; rw [ring_sum_coeff_single n a]
+  rw [ring_sum_coeff_single n a]
   simp only [map_sum, characterEval_single, map_mul, residualAug_single]
   apply Finset.sum_congr rfl
   intro v _
@@ -46,9 +45,11 @@ private theorem unit_coeff_of_residue (n : ℕ) (a : Coeff n) (ha : residue n a 
   have hval : ¬2 ∣ a.val := by
     intro h
     apply ha
-    simp [residue, ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff, h]
+    unfold residue
+    rw [ZMod.castHom_apply, ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]
+    exact h
   rw [← ZMod.natCast_zmod_val a, ZMod.isUnit_iff_coprime]
-  exact (Nat.coprime_pow_right_iff (Nat.succ_ne_zero n)).2
+  exact (Nat.coprime_pow_right_iff (Nat.succ_pos n) a.val 2).2
     ((Nat.prime_two.coprime_iff_not_dvd).2 hval).symm
 
 private theorem unit_coeff_matrix_of_residue (n : ℕ) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -95,7 +96,8 @@ theorem coeff_scaled_unit_kernelCard (n d : ℕ) {ι : Type*} [Fintype ι] [Deci
 
 theorem coeff_zero_kernelCard (n : ℕ) {ι : Type*} [Fintype ι] [DecidableEq ι] :
     kernelCard (0 : Matrix ι ι (Coeff n)) = 2 ^ (Fintype.card ι * (n+1)) := by
-  have he : (2 : Coeff n)^(n+1) = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+  have he : (2 : Coeff n)^(n+1) = 0 := by
+    simpa only [Nat.cast_pow, Nat.cast_ofNat] using (ZMod.natCast_self (2^(n+1)))
   have h := coeff_scaled_unit_kernelCard n (n+1) (1 : Matrix ι ι (Coeff n)) isUnit_one
   simpa [he] using h
 
@@ -111,8 +113,11 @@ def dualSplit (e : G ≃ₗ[F₂] F₂ × W) :
       rw [← map_add, Prod.mk_add_mk]; simp
     have he : e.symm ((e x).1,0) = (e x).1 • e.symm (1,0) := by
       rw [← map_smul]; simp
-    rw [← hx, map_add, he, map_smul]
-    simp [mul_comm]
+    change χ (e.symm (1,0)) * (e x).1 + χ (e.symm (0,(e x).2)) = χ x
+    calc
+      _ = χ ((e x).1 • e.symm (1,0)) + χ (e.symm (0,(e x).2)) := by
+        simp [smul_eq_mul, mul_comm]
+      _ = χ x := by rw [← he, ← map_add, hx]
   right_inv p := by
     rcases p with ⟨a,ψ⟩
     apply Prod.ext
@@ -128,8 +133,7 @@ theorem characterEval_zero_split (n : ℕ) [Fintype G] (e : G ≃ₗ[F₂] F₂ 
     (ψ : W →ₗ[F₂] F₂) (a : RingAt n G) :
     characterEval n ((dualSplit e).symm (0,ψ)) a =
       characterEval n ψ (projectedRing e a) := by
-  conv_lhs => arg 1; rw [ring_sum_coeff_single n a]
-  conv_rhs => arg 1; arg 1; rw [ring_sum_coeff_single n a]
+  rw [ring_sum_coeff_single n a]
   simp [map_sum, dualSplit]
 
 /-- When the distinguished character value is nonzero, strict weight
@@ -149,7 +153,7 @@ theorem weighted_character_first_nonzero (n : ℕ) [Fintype G] {m : ℕ}
   have heq : (weighted n v a C).map (characterEval n χ) =
       (2 : Coeff n)^(a 0+1) • E := by
     ext i j
-    simp only [weighted, E, Matrix.sum_apply, smul_apply, smul_eq_mul, map_sum,
+    simp only [weighted, E, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum,
       map_mul, map_pow, map_ofNat, characterEval_difference, Matrix.map_apply, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro l _
@@ -158,13 +162,17 @@ theorem weighted_character_first_nonzero (n : ℕ) [Fintype G] {m : ℕ}
         (2 : Coeff n)^(a l+1) := by rw [← pow_add]; congr 1; omega
     by_cases hh : χ (v l)=0
     · simp [b,hh]
-    · simp [b,hh, ← mul_assoc, hp,pow_succ]
+    · have hpow : (2 : Coeff n)^a 0*(2 : Coeff n)^(a l-a 0) =
+          (2 : Coeff n)^a l := by rw [← pow_add, Nat.add_sub_of_le he]
+      simp only [b, hh, if_false]
+      rw [← hpow, pow_succ]
       ring
   have hre : E.map (residue n) = (C 0).map (residualAugmentation n G) := by
     ext i j
-    simp only [E, Matrix.sum_apply, smul_apply, smul_eq_mul, map_sum, map_mul,
-      map_pow, map_ofNat, Matrix.map_apply, residue_characterEval, Fin.sum_univ_succ,
-      Nat.sub_self, pow_zero, one_mul]
+    simp only [E, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul,
+      map_pow, map_ofNat, Matrix.map_apply, residue_characterEval]
+    rw [Fin.sum_univ_succ]
+    simp only [Nat.sub_self, pow_zero, one_mul]
     have hh : residue n (b 0) = 1 := by
       simp [b,hχ, show (-1 : F₂) = 1 by decide]
     rw [hh, one_mul]

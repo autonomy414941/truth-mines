@@ -21,7 +21,7 @@ private def cayleyCoeffs (g m n : ℕ) (u : Fin m → ℕ) :
 private theorem cayleyCoeffs_residual (g m n : ℕ) (u : Fin m → ℕ) (j : Fin m) :
     ((cayleyCoeffs g m n u j).map (residualAugmentation n (Group g))).det ≠ 0 := by
   rw [Matrix.det_unique]
-  simp [cayleyCoeffs, Nat.cast_add, Nat.cast_mul]
+  simp [cayleyCoeffs, Nat.cast_add, Nat.cast_mul, show (residualAugmentation n (Group g)) 2 = 0 by simpa only [map_ofNat] using (show (2 : F₂) = 0 by decide)]
 
 private theorem cayley_action (g m n : ℕ) (v : Fin m → Group g) (a u : Fin m → ℕ)
     (x : Group g → Coeff n) (y : Group g) :
@@ -34,14 +34,16 @@ private theorem cayley_action (g m n : ℕ) (v : Fin m → Group g) (a u : Fin m
       ∑ j, w j * (x y-x (y+v j))
   simp only [sub_mul, Finset.sum_sub_distrib, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
-  simp [ite_mul, Finset.sum_ite_eq, mul_sub, Finset.sum_sub_distrib]
+  simp [ite_mul, Finset.sum_ite_eq, mul_sub, Finset.sum_sub_distrib, Finset.sum_mul]
 
 private theorem coeff_diff_mul (n : ℕ) {G : Type*} [AddCommGroup G] [Module F₂ G]
     (v y : G) (x : RingAt n G) :
     (difference n v * x).coeff y = x.coeff (y+v) - x.coeff y := by
   have hv : -v = v := by rw [neg_eq_iff_add_eq_zero]; exact add_self_zero v
-  rw [mul_comm, difference, mul_sub, mul_one, AddMonoidAlgebra.coeff_sub,
-    AddMonoidAlgebra.coeff_mul_single_apply, mul_one, sub_eq_add_neg, hv]
+  rw [mul_comm, difference, mul_sub, mul_one]
+  change (x * single v 1).coeff y - x.coeff y = _
+  rw [AddMonoidAlgebra.coeff_mul_single_apply, mul_one, sub_eq_add_neg, hv]
+  rw [sub_eq_add_neg]
 
 private theorem coeff_natCast_mul (n : ℕ) {G : Type*} [AddCommGroup G]
     (b : ℕ) (x : RingAt n G) (y : G) :
@@ -58,7 +60,7 @@ private theorem cayley_groupRing_action (g m n : ℕ) (v : Fin m → Group g)
         (x.coeff y-x.coeff (y+v j)) := by
   classical
   simp only [Matrix.mulVec, dotProduct, Finset.univ_unique, Finset.sum_singleton,
-    weighted, Matrix.sum_apply, smul_apply, smul_eq_mul, Finset.sum_mul, coeff_sum,
+    weighted, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, coeff_sum,
     Finsupp.finsetSum_apply, cayleyCoeffs]
   apply Finset.sum_congr rfl
   intro j _
@@ -67,7 +69,9 @@ private theorem cayley_groupRing_action (g m n : ℕ) (v : Fin m → Group g)
       -((↑(2^a j*(2*u j+1) : ℕ) : RingAt n (Group g)) * (difference n (v j) * x)) := by
     push_cast
     ring
-  rw [h, coeff_neg, coeff_natCast_mul, coeff_diff_mul]
+  rw [h]
+  change -(((↑(2^a j*(2*u j+1) : ℕ) : RingAt n (Group g)) * (difference n (v j) * x)).coeff y) = _
+  rw [coeff_natCast_mul, coeff_diff_mul]
   ring
 
 private theorem cayley_kernelCard_eq_weighted (g m n : ℕ)
@@ -91,16 +95,18 @@ private theorem cayley_kernelCard_eq_weighted (g m n : ℕ)
     funext i
     cases i
     ext y
+    change ((weighted n v a (cayleyCoeffs g m n u) *ᵥ (fun _ : Unit => (coeffEquivFun n).symm x)) ()).coeff y = 0
     rw [cayley_groupRing_action]
     have hy := congrFun hx y
     rw [cayley_action] at hy
-    simpa [e', ← coeffEquivFun_apply] using hy
+    simpa using hy
   · intro hx
     funext y
     rw [cayley_action]
     have hy := congrArg (fun z : Unit → RingAt n (Group g) => (z ()).coeff y) hx
-    rw [cayley_groupRing_action, Pi.zero_apply, coeff_zero] at hy
-    simpa [e', ← coeffEquivFun_apply] using hy
+    change ((weighted n v a (cayleyCoeffs g m n u) *ᵥ (fun _ : Unit => (coeffEquivFun n).symm x)) ()).coeff y = 0 at hy
+    rw [cayley_groupRing_action] at hy
+    simpa using hy
 
 theorem cayley_laplacian_profile (g m n : ℕ) (v : Fin m → Group g)
     (a u : Fin m → ℕ) (hs : Submodule.span F₂ (Set.range v) = ⊤)
