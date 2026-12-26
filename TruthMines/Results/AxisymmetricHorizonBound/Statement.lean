@@ -11,6 +11,21 @@ The electromagnetic potentials E, B have opposite endpoint values, with
 normal field squares (E'² + B'²)/a². The convention for angular momentum
 is that of Gabach Clément, Jaramillo and Reiris, arXiv:1207.6761 (15)–(20)
 with s = -cos θ. All differential conditions below are in area coordinates.
+
+The formal implication starts with a positive supersolution of the
+axisymmetric marginally outer trapped surface (MOTS) stability operator
+in this area gauge. It proves the bound for every real Λ. The passage
+from spacetime geometry to these coefficients and the supersolution
+is described in the README and is outside the formal statement.
+
+Gabach Clément–Jaramillo–Reiris, arXiv:1207.6761, Theorem 1.1, prove the
+Λ-independent bound for Λ ≥ 0. Bryden–Khuri, arXiv:1611.10287, Theorem 1.1,
+retain the Λ terms for Λ > 0. For Λ < 0, Hennig, arXiv:1402.5198, proves
+(24) for Kerr–Newman–AdS and the equality (29) for stationary axisymmetric
+degenerate horizons with an electrovacuum neighborhood. He conjectures
+a general inequality. Here the same bound follows for Λ < 0 directly
+from MOTS stability in area coordinates, without stationarity or degeneracy.
+The formal conclusion is the inequality alone.
 -/
 
 @[expose] public section
