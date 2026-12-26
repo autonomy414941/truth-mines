@@ -9,7 +9,6 @@ open Matrix TruthMines.Core
 namespace TruthMines.Results.ReverseMagic
 noncomputable section
 
-set_option maxHeartbeats 1000000 in
 theorem encoder_unitary : encoder ∈ Matrix.unitaryGroup Pair ℂ := by
   rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose]
   ext ⟨i,j⟩ ⟨k,l⟩
@@ -28,8 +27,6 @@ def intGate : Matrix Pair Pair ℤ :=
 def leakage (x z : Pair) : Matrix (Fin 2) (Fin 2) ℤ :=
   (intGateᵀ * signedShift x z * intGate).submatrix (fun i => (i,1)) (fun i => (i,0))
 
-set_option maxRecDepth 8000 in
-set_option maxHeartbeats 2000000 in
 theorem leakage_det (x z : Pair) (hne : x ≠ 0 ∨ z ≠ 0) :
     (leakage x z).det ≠ 0 := by
   rw [Matrix.det_fin_two]

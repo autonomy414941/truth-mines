@@ -48,7 +48,6 @@ def transmit (f g : ℝ) := 4*f*g
 
 variable (f g c b : ℝ)
 
-set_option maxHeartbeats 1800000 in
 theorem cell_square (h : f*g = c*b) (hu : f^2 + g^2 + c^2 + b^2 = 1) :
     cell f g c b * cell f g c b = 1 := by
   ext i j
@@ -57,7 +56,6 @@ theorem cell_square (h : f*g = c*b) (hu : f^2 + g^2 + c^2 + b^2 = 1) :
       Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
     linarith
 
-set_option maxHeartbeats 3600000 in
 theorem external_diagonal (x y z : ℝ) :
     toExternal (cell f g c b * external (traceless x y z) * cell f g c b) =
       traceless ((f^2+c^2-g^2-b^2)*x) ((f^2+b^2-g^2-c^2)*y) (retain f g c b*z) := by
@@ -67,7 +65,6 @@ theorem external_diagonal (x y z : ℝ) :
       Fin.sum_univ_succ, Matrix.cons_val, Matrix.cons_val_zero, Matrix.cons_val_succ] <;>
     ring
 
-set_option maxHeartbeats 3600000 in
 theorem system_transfer (h : f*g = c*b) (x y z : ℝ) :
     toSystem (cell f g c b * external (traceless x y z) * cell f g c b) =
       traceless 0 0 (transmit f g*z) := by

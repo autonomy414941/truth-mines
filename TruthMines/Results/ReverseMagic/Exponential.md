@@ -2,7 +2,11 @@
 
 Paper theorem, 2026-12-26. This strengthens the depth and tail bounds of README.md and ManyStages.md. It also applies to low-energy measurement probabilities when the protected subspace contains a whole low-energy band. Every constant is independent of the discarded width, which is arbitrary and finite.
 
-Let Q be the system projection in README.md on N=O(n) qubits, with at least two logical states. For every system Pauli P, either Q P Q acts as identity on the logical factor times an operator on the other factor, or its norm is at most exp(-gamma n), gamma>0 fixed. No weight cutoff needs to be specified in this theorem. Let psi be the output of
+Let Q be a protected projection on a register B0 of size N=O(n), with at least two logical states. Require the additive compression estimate for every Hermitian B0 Pauli P, in the identification of the range of Q with the logical factor tensored with the auxiliary factor,
+
+    Q P Q = I_log tensor M_P + E_P,     ||E_P|| <= exp(-gamma n),       gamma>0 fixed.
+
+The two operators M_P and E_P can be chosen Hermitian by taking Hermitian parts. No weight cutoff is required. For a pulled-back projection through a terminal circuit, B0 includes every terminal partner or scratch wire needed by the projection. They remain in B through the entire proof. They need not be in the physical output, and the only discard used in this proof is outside B0. Tensoring Q with the identity on additional B wires preserves the estimate since the additional Pauli has norm one. Let psi be the output of
 
     zeros -> depth D arbitrary two-qubit circuit V -> Clifford C -> R -> discard.
 
@@ -100,6 +104,8 @@ Indeed the twirl commutes with conjugation by R, so the color argument of README
 Write P=p_S. For P>0 use xi_0=Q xi/sqrt(P) and xi_1 its cyclic shift in an eigenbasis of the logical marginal, as in README.md. The expectations of the unique vacuum projection of Z on these vectors are exactly P and zero. In particular the second statement follows from orthogonality to xi_0 and membership in Q. The positive-product proof there gives
 
     |diff(Z^l)| <= (2/P) exp(-(gamma-delta)n) 4^(L l) E_tw Z^l.
+
+In detail, for a positive ordered product Y write Y=sum_P P tensor B_P across B and the remaining wires. The contribution of I_log tensor M_P cancels because the two vectors have the same joint nonlogical marginal. With eta=exp(-gamma n) we have -eta I<=E_P<=eta I and -B_I<=B_P<=B_I. Hence -eta I tensor B_I<=E_P tensor B_P<=eta I tensor B_I, by taking the two signed tensor products and averaging. The external marginal of either vector is dominated by the original external marginal sigma divided by P, as each is obtained from xi by a B contraction divided by sqrt(P). The letter P here denotes probability in the denominator. Thus the error from a label in the difference is at most 2 eta Tr(sigma B_I)/P, equal to (2 eta/P) E_tw Y. One must keep this ordered product's actual weight until summing all labels and tuples.
 
 Each ordered product of l input bit projections before R has at most 4^(L l) Pauli terms after V and C, and conjugation by R costs at most exp(delta n) further labels. This uses just the forward expansion of conjugation. For any positive operator Y on the full space both vector expectations are bounded by (4^b/P) E_tw Y, by expanding the B contraction in Paulis and applying Cauchy-Schwarz.
 
