@@ -31,6 +31,14 @@ pillars underlying `W8-200(a,b)` and `W8-201(a)` on the 4D `SU(2)` / `SU(N)` Wil
 4. **Multiscale Orthogonal Projection Telescope & $\chi^2$-Budget Conservation (`W8-201(a).3`)**:
    - `orthogonal_chain_inner_telescope` and `orthogonal_chain_norm_sq_conservation` for any nested
      chain of self-adjoint projections `P_0 = id ≥ P_1 ≥ ⋯ ≥ P_K` on a real inner product space.
+5. **Non-Abelian Walk-Invisible Blind Fiber Valley, Weighted/Forest Dobrushin Bounds, and Hurwitz `2T` Chiral Order (`W8-202`–`W8-204`)**:
+   - `walkTransportZ4_pairedWalkZ4_cubicBlindValley_eq_one`, `exists_weighted_row_sum_ge_subgraph_row_sum`,
+     `exists_globalForest_nonEven_chord_perpDeg_le_four`, `matrixPontryaginChirality_conj_invariant`,
+     and `hurwitzTetPlus2_exact_properties` / `hurwitzTetMinus2_exact_properties`.
+6. **UV Radial-Angular Lasso Peeling, Reverse-Markov Frustration Floor, and Cut-to-Midpoint Operator-Norm No-Gain Sandwich (`W8-205(a,b,c)`)**:
+   - `norm_sub_unit_sq_eq_radial_add_normalized`, `norm_normalized_sub_unit_sq_le_of_le_norm`,
+     `norm_conjLassoProd_sub_one_le`, `reverse_markov_frustration_toReal_ge`, and
+     `cut_operator_norm_sq_sum_ge_cut_proj_norm_sq`.
 -/
 
 @[expose] public section
@@ -1166,5 +1174,275 @@ theorem hurwitzTetMinus2_exact_properties :
   decide
 
 end HurwitzChiralFiberSymmetryBreaking
+
+/-! ## Section 9: UV Radial-Angular Lasso Peeling, Reverse-Markov Crossover Frustration Floor, and Universal Cut-to-Midpoint Operator-Norm No-Gain Sandwich (`W8-205(a,b,c)`) -/
+
+section FrustrationDichotomyAndOperatorNormNoGain
+
+/-- Exact global radial-angular Hilbert-space decomposition (`Theorem W8-205(a).1`):
+for every nonzero vector `z` and every unit vector `c` (`‖c‖ = 1`),
+`‖z - c‖^2 = (1 - ‖z‖)^2 + ‖z‖ * ‖(‖z‖⁻¹ • z) - c‖^2`.
+Applied to the `W8-195` centered 16-orthant pin average `z = Ψ_e(U^{(0)})` and the 2-step straight
+core `c = U_{e, core}^{(0)} ∈ SU(2) ≅ S³ ⊂ ℝ⁴`, this separates radial pin shrinkage `(1 - |Ψ_e|)^2`
+from vMF mean-direction deviation `|Ψ̂_e - U_{e, core}^{(0)}|^2` without Taylor approximation. -/
+theorem norm_sub_unit_sq_eq_radial_add_normalized
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (z c : E) (hz : z ≠ 0) (hc : ‖c‖ = 1) :
+    ‖z - c‖ ^ 2 = (1 - ‖z‖) ^ 2 + ‖z‖ * ‖(‖z‖⁻¹ • z) - c‖ ^ 2 := by
+  have hr_pos : 0 < ‖z‖ := norm_pos_iff.mpr hz
+  have hr_ne : ‖z‖ ≠ 0 := ne_of_gt hr_pos
+  have hnorm_hat : ‖‖z‖⁻¹ • z‖ = 1 := by
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hr_pos), inv_mul_cancel₀ hr_ne]
+  have h1 : ‖z - c‖ ^ 2 = ‖z‖ ^ 2 - 2 * ⟪z, c⟫ + ‖c‖ ^ 2 := norm_sub_sq_real z c
+  have h2 : ‖(‖z‖⁻¹ • z) - c‖ ^ 2 =
+      ‖‖z‖⁻¹ • z‖ ^ 2 - 2 * ⟪‖z‖⁻¹ • z, c⟫ + ‖c‖ ^ 2 :=
+    norm_sub_sq_real (‖z‖⁻¹ • z) c
+  rw [h1, h2, hc, hnorm_hat, real_inner_smul_left]
+  have hcancel : ‖z‖ * (‖z‖⁻¹ * ⟪z, c⟫) = ⟪z, c⟫ := by
+    rw [← mul_assoc, mul_inv_cancel₀ hr_ne, one_mul]
+  calc
+    ‖z‖ ^ 2 - 2 * ⟪z, c⟫ + 1 ^ 2
+        = (1 - ‖z‖) ^ 2 + (2 * ‖z‖ - 2 * ⟪z, c⟫) := by ring
+    _ = (1 - ‖z‖) ^ 2 + (2 * ‖z‖ - 2 * (‖z‖ * (‖z‖⁻¹ * ⟪z, c⟫))) := by rw [hcancel]
+    _ = (1 - ‖z‖) ^ 2 + ‖z‖ * (1 ^ 2 - 2 * (‖z‖⁻¹ * ⟪z, c⟫) + 1 ^ 2) := by ring
+
+/-- Non-perturbative vMF mean-direction stability bound (`Theorem W8-205(a).1`):
+whenever `0 < r₀ ≤ ‖z‖` and `‖c‖ = 1`, `‖(‖z‖⁻¹ • z) - c‖^2 ≤ r₀⁻¹ * ‖z - c‖^2`. -/
+theorem norm_normalized_sub_unit_sq_le_of_le_norm
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (z c : E) {r₀ : ℝ} (hr₀ : 0 < r₀) (hle : r₀ ≤ ‖z‖) (hc : ‖c‖ = 1) :
+    ‖(‖z‖⁻¹ • z) - c‖ ^ 2 ≤ r₀⁻¹ * ‖z - c‖ ^ 2 := by
+  have hz : z ≠ 0 := norm_pos_iff.mp (lt_of_lt_of_le hr₀ hle)
+  have hid := norm_sub_unit_sq_eq_radial_add_normalized z c hz hc
+  have hmul : r₀ * ‖(‖z‖⁻¹ • z) - c‖ ^ 2 ≤ ‖z - c‖ ^ 2 := by
+    calc
+      r₀ * ‖(‖z‖⁻¹ • z) - c‖ ^ 2
+          ≤ ‖z‖ * ‖(‖z‖⁻¹ • z) - c‖ ^ 2 :=
+            mul_le_mul_of_nonneg_right hle (sq_nonneg _)
+      _ ≤ (1 - ‖z‖) ^ 2 + ‖z‖ * ‖(‖z‖⁻¹ • z) - c‖ ^ 2 :=
+            le_add_of_nonneg_left (sq_nonneg _)
+      _ = ‖z - c‖ ^ 2 := hid.symm
+  calc
+    ‖(‖z‖⁻¹ • z) - c‖ ^ 2
+        = r₀⁻¹ * (r₀ * ‖(‖z‖⁻¹ • z) - c‖ ^ 2) := by
+            rw [← mul_assoc, inv_mul_cancel₀ (ne_of_gt hr₀), one_mul]
+    _ ≤ r₀⁻¹ * ‖z - c‖ ^ 2 :=
+            mul_le_mul_of_nonneg_left hmul (inv_nonneg.mpr (le_of_lt hr₀))
+
+/-- Ordered non-Abelian product `∏_s (g_s * u_s * g_inv_s)` of conjugated plaquette lassos in a
+normed ring `R`. -/
+def conjLassoProd {R : Type*} [NormedRing R] : List (R × R × R) → R
+  | [] => 1
+  | (g, g_inv, u) :: rest => (g * u * g_inv) * conjLassoProd rest
+
+/-- Exact non-Abelian conjugated-lasso chord subadditivity (`Theorem W8-205(a).1`):
+in any normed ring `R`, if every triple `(g, g_inv, u)` satisfies `g * g_inv = 1` and unit-ball
+bounds `‖g‖ ≤ 1`, `‖g_inv‖ ≤ 1`, `‖u‖ ≤ 1`, then
+`‖∏_s (g_s * u_s * g_inv_s) - 1‖ ≤ ∑_s ‖u_s - 1‖`. -/
+theorem norm_conjLassoProd_sub_one_le
+    {R : Type*} [NormedRing R] :
+    ∀ (lassos : List (R × R × R)),
+      (∀ t ∈ lassos, t.1 * t.2.1 = 1 ∧ ‖t.1‖ ≤ 1 ∧ ‖t.2.1‖ ≤ 1 ∧ ‖t.2.2‖ ≤ 1) →
+      ‖conjLassoProd lassos - 1‖ ≤ (lassos.map (fun t => ‖t.2.2 - 1‖)).sum
+  | [], _ => by simp [conjLassoProd]
+  | (g, g_inv, u) :: rest, h => by
+    obtain ⟨hginv, hg, hgi, hu⟩ := h (g, g_inv, u) (by simp)
+    have hrest : ∀ t ∈ rest, t.1 * t.2.1 = 1 ∧ ‖t.1‖ ≤ 1 ∧ ‖t.2.1‖ ≤ 1 ∧ ‖t.2.2‖ ≤ 1 :=
+      fun t ht => h t (List.mem_cons_of_mem _ ht)
+    have ih := norm_conjLassoProd_sub_one_le rest hrest
+    let a : R := g * u * g_inv
+    let P : R := conjLassoProd rest
+    have ha_norm : ‖a‖ ≤ 1 := by
+      have hgu : ‖g * u‖ ≤ 1 := by
+        have hm := norm_mul_le g u
+        nlinarith [norm_nonneg u]
+      have htot := norm_mul_le (g * u) g_inv
+      nlinarith [norm_nonneg g_inv]
+    have ha_sub : ‖a - 1‖ ≤ ‖u - 1‖ := by
+      have heq : a - 1 = g * (u - 1) * g_inv := by
+        dsimp [a]
+        rw [mul_sub, sub_mul, mul_one, hginv]
+      rw [heq]
+      calc
+        ‖g * (u - 1) * g_inv‖
+            ≤ ‖g * (u - 1)‖ * ‖g_inv‖ := norm_mul_le _ _
+        _ ≤ (‖g‖ * ‖u - 1‖) * ‖g_inv‖ :=
+            mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
+        _ ≤ (1 * ‖u - 1‖) * 1 := by
+            have h1 : ‖g‖ * ‖u - 1‖ ≤ 1 * ‖u - 1‖ :=
+              mul_le_mul_of_nonneg_right hg (norm_nonneg _)
+            exact mul_le_mul h1 hgi (norm_nonneg _) (by positivity)
+        _ = ‖u - 1‖ := by ring
+    have hsplit : a * P - 1 = (a - 1) + a * (P - 1) := by
+      rw [mul_sub, mul_one]
+      abel
+    simp only [conjLassoProd, List.map_cons, List.sum_cons]
+    change ‖a * P - 1‖ ≤ ‖u - 1‖ + (List.map (fun t => ‖t.2.2 - 1‖) rest).sum
+    rw [hsplit]
+    calc
+      ‖(a - 1) + a * (P - 1)‖
+          ≤ ‖a - 1‖ + ‖a * (P - 1)‖ := norm_add_le _ _
+      _ ≤ ‖a - 1‖ + ‖a‖ * ‖P - 1‖ :=
+          add_le_add le_rfl (norm_mul_le _ _)
+      _ ≤ ‖u - 1‖ + 1 * ‖P - 1‖ :=
+          add_le_add ha_sub (mul_le_mul_of_nonneg_right ha_norm (norm_nonneg _))
+      _ ≤ ‖u - 1‖ + (List.map (fun t => ‖t.2.2 - 1‖) rest).sum := by linarith
+
+/-- Sharp Reverse-Markov equilibrium frustration-density lower bound (`Theorem W8-205(a).2`):
+for any bounded plaquette observable `u : Ω → ℝ` valued in `[-1, 1]` on a probability space `(Ω, μ)`
+with `∫ u dμ ≤ m_max` (for instance `m_max = m(γ_j)^4` conditionally or `m_max ≤ 1/2` in the
+crossover/strong-coupling sink) and any defect threshold `δ < 2`,
+`((1 - m_max) - δ) / (2 - δ) ≤ (μ {ω | δ ≤ 1 - u ω}).toReal`. -/
+theorem reverse_markov_frustration_toReal_ge
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (u : Ω → ℝ) (hu_meas : Measurable u) (hu_int : Integrable u μ)
+    (hu_bd : ∀ ω : Ω, -1 ≤ u ω ∧ u ω ≤ 1)
+    (m_max δ : ℝ) (hm : ∫ ω, u ω ∂μ ≤ m_max) (hδ : δ < 2) :
+    ((1 - m_max) - δ) / (2 - δ) ≤ (μ {ω : Ω | δ ≤ 1 - u ω}).toReal := by
+  let S : Set Ω := {ω : Ω | δ ≤ 1 - u ω}
+  have hS_meas : MeasurableSet S :=
+    measurableSet_le measurable_const (measurable_const.sub hu_meas)
+  have hpw : ∀ ω : Ω,
+      1 - u ω ≤ δ + (2 - δ) * S.indicator (fun _ : Ω => (1 : ℝ)) ω := by
+    intro ω
+    by_cases hω : ω ∈ S
+    · simp only [Set.indicator_of_mem hω]
+      have hlow : -1 ≤ u ω := (hu_bd ω).1
+      linarith
+    · simp only [Set.indicator_of_notMem hω]
+      have hlt : 1 - u ω < δ := lt_of_not_ge hω
+      linarith
+  have hint_lhs : Integrable (fun ω : Ω => 1 - u ω) μ :=
+    (integrable_const (1 : ℝ)).sub hu_int
+  have hint_ind : Integrable (S.indicator (fun _ : Ω => (1 : ℝ))) μ :=
+    (integrable_const (1 : ℝ)).indicator hS_meas
+  have hint_rhs :
+      Integrable (fun ω : Ω => δ + (2 - δ) * S.indicator (fun _ : Ω => (1 : ℝ)) ω) μ :=
+    (integrable_const δ).add (hint_ind.const_mul (2 - δ))
+  have hint_le :
+      (∫ ω : Ω, (1 - u ω) ∂μ) ≤
+        ∫ ω : Ω, (δ + (2 - δ) * S.indicator (fun _ : Ω => (1 : ℝ)) ω) ∂μ :=
+    integral_mono hint_lhs hint_rhs hpw
+  have hlhs : (∫ ω : Ω, (1 - u ω) ∂μ) = 1 - ∫ ω : Ω, u ω ∂μ := by
+    rw [integral_sub (integrable_const (1 : ℝ)) hu_int, integral_const]
+    simp [Measure.real_def]
+  have hrhs :
+      (∫ ω : Ω, (δ + (2 - δ) * S.indicator (fun _ : Ω => (1 : ℝ)) ω) ∂μ) =
+        δ + (2 - δ) * (μ S).toReal := by
+    rw [integral_add (integrable_const δ) (hint_ind.const_mul (2 - δ)),
+      integral_const, integral_const_mul, integral_indicator hS_meas, setIntegral_const]
+    simp [Measure.real_def]
+  rw [hlhs, hrhs] at hint_le
+  have h2δ : 0 < 2 - δ := by linarith
+  rw [div_le_iff₀ h2δ]
+  linarith
+
+/-- Universal Hilbert-space No-Gain theorem for soft-DAG cut-to-midpoint operator norms
+(`Theorem W8-205(b).1`): for ANY self-adjoint idempotent boundary-cut projection `Q` and ANY nested
+chain of self-adjoint idempotent coarse projections `P 0 ≥ P 1 ≥ ⋯ ≥ P K` whose cut-augmented
+finest level dominates `Q` (`P 0 (Q z) = Q z`), any level-wise operator bounds `σ 0, …, σ K` valid
+across all cut observables `y = Q w ∈ Ran(Q)` satisfy
+`‖Q x‖ ^ 2 ≤ σ K ^ 2 + ∑_{j < K} σ j ^ 2`.
+Consequently, bounding the `W8-201(a)` soft-DAG derivative telescope via level-wise cut-to-midpoint
+`L²` operator norms can NEVER improve upon the unblocked one-shape-exit variance `G_{L_0}(L_0/2) = ‖Q x‖^2`. -/
+theorem cut_operator_norm_sq_sum_ge_cut_proj_norm_sq
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (P : ℕ → H →L[ℝ] H) (Q : H →L[ℝ] H)
+    (hsa : ∀ (j : ℕ) (u v : H), ⟪P j u, v⟫ = ⟪u, P j v⟫)
+    (htower : ∀ (j : ℕ) (z : H), P j (P (j + 1) z) = P (j + 1) z)
+    (hidem : ∀ (j : ℕ) (z : H), P j (P j z) = P j z)
+    (hQsa : ∀ u v : H, ⟪Q u, v⟫ = ⟪u, Q v⟫)
+    (hQidem : ∀ z : H, Q (Q z) = Q z)
+    (hP0Q : ∀ z : H, P 0 (Q z) = Q z)
+    (K : ℕ) (x : H) (σ : ℕ → ℝ)
+    (hK : ∀ w : H, |⟪P K x, P K (Q w)⟫| ≤ σ K * ‖P K (Q w)‖)
+    (hstep : ∀ j ∈ Finset.range K, ∀ w : H,
+      |⟪P j x - P (j + 1) x, P j (Q w) - P (j + 1) (Q w)⟫| ≤
+        σ j * ‖P j (Q w) - P (j + 1) (Q w)‖) :
+    ‖Q x‖ ^ 2 ≤ σ K ^ 2 + ∑ j ∈ Finset.range K, σ j ^ 2 := by
+  have hP0Pj : ∀ (j : ℕ) (z : H), P 0 (P j z) = P j z := by
+    intro j
+    induction j with
+    | zero => exact hidem 0
+    | succ m ih =>
+      intro z
+      calc
+        P 0 (P (m + 1) z) = P 0 (P m (P (m + 1) z)) := by rw [htower m z]
+        _ = P m (P (m + 1) z) := ih (P (m + 1) z)
+        _ = P (m + 1) z := htower m z
+  have hPjP0 : ∀ (j : ℕ) (z : H), P j (P 0 z) = P j z := by
+    intro j z
+    apply sub_eq_zero.mp
+    apply norm_eq_zero.mp
+    have hsq : ‖P j (P 0 z) - P j z‖ ^ 2 = 0 := by
+      rw [← real_inner_self_eq_norm_sq, inner_sub_left]
+      have h1 : ⟪P j (P 0 z), P j (P 0 z) - P j z⟫ = ⟪P j z, P j (P 0 z) - P j z⟫ := by
+        rw [hsa j (P 0 z), hsa 0 z, hP0Pj j, ← hsa j z]
+      linarith
+    exact sq_eq_zero_iff.mp hsq
+  let P' : ℕ → H →L[ℝ] H := fun j => if j = 0 then ContinuousLinearMap.id ℝ H else P j
+  have hP'0 : ∀ z : H, P' 0 z = z := fun _ => rfl
+  have hsa' : ∀ (j : ℕ) (u v : H), ⟪P' j u, v⟫ = ⟪u, P' j v⟫ := by
+    intro j u v
+    by_cases hj : j = 0
+    · subst hj; rfl
+    · dsimp [P']; simp only [hj, ↓reduceIte]; exact hsa j u v
+  have htower' : ∀ (j : ℕ) (z : H), P' j (P' (j + 1) z) = P' (j + 1) z := by
+    intro j z
+    by_cases hj : j = 0
+    · subst hj; rfl
+    · dsimp [P']; simp only [hj, ↓reduceIte]; exact htower j z
+  have hidem' : ∀ (j : ℕ) (z : H), P' j (P' j z) = P' j z := by
+    intro j z
+    by_cases hj : j = 0
+    · subst hj; rfl
+    · dsimp [P']; simp only [hj, ↓reduceIte]; exact hidem j z
+  have hK' : |⟪P' K (P 0 x), P' K (Q x)⟫| ≤ σ K * ‖P' K (Q x)‖ := by
+    by_cases hK0 : K = 0
+    · subst hK0
+      have h0 : P' 0 (P 0 x) = P 0 x := rfl
+      have hq : P' 0 (Q x) = P 0 (Q x) := (hP0Q x).symm
+      rw [h0, hq]
+      exact hK x
+    · dsimp [P']
+      simp only [hK0, ↓reduceIte, hPjP0 K x]
+      exact hK x
+  have hstep' : ∀ j ∈ Finset.range K,
+      |⟪P' j (P 0 x) - P' (j + 1) (P 0 x), P' j (Q x) - P' (j + 1) (Q x)⟫| ≤
+        σ j * ‖P' j (Q x) - P' (j + 1) (Q x)‖ := by
+    intro j hj
+    by_cases hj0 : j = 0
+    · subst hj0
+      have h1 : P' 0 (P 0 x) - P' 1 (P 0 x) = P 0 x - P 1 x := by
+        dsimp [P']; simp [hPjP0 1 x]
+      have h2 : P' 0 (Q x) - P' 1 (Q x) = P 0 (Q x) - P 1 (Q x) := by
+        dsimp [P']; simp [hP0Q x]
+      rw [h1, h2]
+      exact hstep 0 hj x
+    · dsimp [P']
+      simp only [hj0, ↓reduceIte, hPjP0 j x, hPjP0 (j + 1) x]
+      exact hstep j hj x
+  have hmain := orthogonal_chain_operator_bound_sq_le P' hP'0 hsa' htower' hidem'
+    K (P 0 x) (Q x) σ hK' hstep'
+  have hinner : ⟪P 0 x, Q x⟫ = ‖Q x‖ ^ 2 := by
+    calc
+      ⟪P 0 x, Q x⟫ = ⟪x, P 0 (Q x)⟫ := hsa 0 x (Q x)
+      _ = ⟪x, Q x⟫ := by rw [hP0Q x]
+      _ = ⟪x, Q (Q x)⟫ := by rw [hQidem x]
+      _ = ⟪Q x, Q x⟫ := (hQsa x (Q x)).symm
+      _ = ‖Q x‖ ^ 2 := real_inner_self_eq_norm_sq (Q x)
+  rw [hinner] at hmain
+  by_cases hQx : ‖Q x‖ = 0
+  · rw [hQx]
+    have hsum_nn : 0 ≤ ∑ j ∈ Finset.range K, σ j ^ 2 :=
+      Finset.sum_nonneg fun _ _ => sq_nonneg _
+    nlinarith [sq_nonneg (σ K)]
+  · have hpos : 0 < ‖Q x‖ ^ 2 := sq_pos_of_ne_zero hQx
+    have hmul : ‖Q x‖ ^ 2 * ‖Q x‖ ^ 2 ≤
+        (σ K ^ 2 + ∑ j ∈ Finset.range K, σ j ^ 2) * ‖Q x‖ ^ 2 := by
+      nlinarith [hmain]
+    exact le_of_mul_le_mul_right hmul hpos
+
+end FrustrationDichotomyAndOperatorNormNoGain
 
 end TruthMines.Core.MeasureTheory.GaugeTheory
