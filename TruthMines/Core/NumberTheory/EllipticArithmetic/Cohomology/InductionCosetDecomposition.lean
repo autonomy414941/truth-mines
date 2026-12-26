@@ -23,18 +23,6 @@ variable {k G : Type u} [CommRing k] [Group G] (N : Subgroup G)
 
 set_option backward.isDefEq.respectTransparency false
 
-/-- The genuine space of right cosets. -/
-abbrev InductionRightCosets := Quotient (QuotientGroup.rightRel N)
-
-/-- Choose one representative of each right coset. -/
-def inductionCosetRep (q : InductionRightCosets N) : G :=
-  Classical.choose (Quotient.mk_surjective (s := QuotientGroup.rightRel N) q)
-
-@[simp]
-theorem inductionCosetRep_mk (q : InductionRightCosets N) :
-    Quotient.mk (QuotientGroup.rightRel N) (inductionCosetRep N q) = q :=
-  Classical.choose_spec (Quotient.mk_surjective (s := QuotientGroup.rightRel N) q)
-
 theorem inductionCosetMk_mul (s : N) (g : G) :
     Quotient.mk (QuotientGroup.rightRel N) ((s : G)*g) = Quotient.mk (QuotientGroup.rightRel N) g :=
   Quotient.sound (QuotientGroup.rightRel_apply.2 (by simp))
@@ -42,13 +30,13 @@ theorem inductionCosetMk_mul (s : N) (g : G) :
 /-- The subgroup coordinate of a group element relative to the
 chosen representative of its right coset. -/
 def inductionCosetCoordinate (g : G) : N :=
-  ⟨g * (inductionCosetRep N (Quotient.mk (QuotientGroup.rightRel N) g))⁻¹,
+  ⟨g * (Quotient.out (Quotient.mk (QuotientGroup.rightRel N) g))⁻¹,
     QuotientGroup.rightRel_apply.1
-      (Quotient.exact (inductionCosetRep_mk N (Quotient.mk (QuotientGroup.rightRel N) g)))⟩
+      (Quotient.exact (Quotient.out_eq' (Quotient.mk (QuotientGroup.rightRel N) g)))⟩
 
 @[simp]
-theorem inductionCosetCoordinate_rep (q : InductionRightCosets N) :
-    inductionCosetCoordinate N (inductionCosetRep N q) = 1 := by
+theorem inductionCosetCoordinate_rep (q : Quotient (QuotientGroup.rightRel N)) :
+    inductionCosetCoordinate N (Quotient.out q) = 1 := by
   ext
   simp [inductionCosetCoordinate]
 
@@ -58,19 +46,19 @@ theorem inductionCosetCoordinate_mul (s : N) (g : G) :
   simp [inductionCosetCoordinate, inductionCosetMk_mul, mul_assoc]
 
 theorem inductionCosetCoordinate_mul_rep (g : G) :
-    (inductionCosetCoordinate N g : G) * inductionCosetRep N (Quotient.mk (QuotientGroup.rightRel N) g) = g := by
+    (inductionCosetCoordinate N g : G) * Quotient.out (Quotient.mk (QuotientGroup.rightRel N) g) = g := by
   simp [inductionCosetCoordinate]
 
 variable (A : Rep.{u} k N)
 
 /-- The linear map on a generator of the standard coinvariant
 model of subgroup induction. -/
-def inductionCosetGenerator (g : G) : A →ₗ[k] (InductionRightCosets N →₀ A) :=
+def inductionCosetGenerator (g : G) : A →ₗ[k] (Quotient (QuotientGroup.rightRel N) →₀ A) :=
   Finsupp.lsingle (Quotient.mk (QuotientGroup.rightRel N) g) ∘ₗ A.ρ (inductionCosetCoordinate N g)⁻¹
 
 /-- The linear map on the native tensor product, before imposing the
 native coinvariant relation. -/
-def inductionCosetTensorMap : k[G] ⊗[k] A →ₗ[k] (InductionRightCosets N →₀ A) :=
+def inductionCosetTensorMap : k[G] ⊗[k] A →ₗ[k] (Quotient (QuotientGroup.rightRel N) →₀ A) :=
   TensorProduct.lift ((Finsupp.lift _ k G (inductionCosetGenerator N A)) ∘ₗ
     (MonoidAlgebra.coeffLinearEquiv k).toLinearMap)
 
@@ -83,7 +71,7 @@ theorem inductionCosetTensorMap_generator (g : G) (a : A) :
 /-- Descend the actual tensor map through the native coinvariant
 relation and hence through the genuine induced representation. -/
 def inductionCosetMap :
-    Representation.IndV N.subtype A.ρ →ₗ[k] (InductionRightCosets N →₀ A) :=
+    Representation.IndV N.subtype A.ρ →ₗ[k] (Quotient (QuotientGroup.rightRel N) →₀ A) :=
   Representation.Coinvariants.lift _ (inductionCosetTensorMap N A) (by
     intro s
     apply TensorProduct.ext
@@ -115,13 +103,13 @@ theorem inductionCosetMap_mk (g : G) (a : A) :
 
 /-- The inverse map on the actual direct sum sends a retained coset
 generator to the corresponding class of the native coinvariants. -/
-def inductionCosetInverse : (InductionRightCosets N →₀ A) →ₗ[k] Representation.IndV N.subtype A.ρ :=
-  Finsupp.lsum k (fun q => Representation.IndV.mk N.subtype A.ρ (inductionCosetRep N q))
+def inductionCosetInverse : (Quotient (QuotientGroup.rightRel N) →₀ A) →ₗ[k] Representation.IndV N.subtype A.ρ :=
+  Finsupp.lsum k (fun q => Representation.IndV.mk N.subtype A.ρ (Quotient.out q))
 
 @[simp]
-theorem inductionCosetInverse_single (q : InductionRightCosets N) (a : A) :
+theorem inductionCosetInverse_single (q : Quotient (QuotientGroup.rightRel N)) (a : A) :
     inductionCosetInverse N A (Finsupp.single q a) =
-      Representation.IndV.mk N.subtype A.ρ (inductionCosetRep N q) a := by
+      Representation.IndV.mk N.subtype A.ρ (Quotient.out q) a := by
   simp [inductionCosetInverse]
 
 /-- Native coinvariants move a subgroup factor from the group
@@ -147,7 +135,7 @@ theorem inductionCosetMap_left_inv :
   rw [inductionCosetMap_mk, inductionCosetInverse_single]
   simpa only [inductionCosetCoordinate_mul_rep] using
     (inductionMk_mul N A (inductionCosetCoordinate N g)
-      (inductionCosetRep N (Quotient.mk (QuotientGroup.rightRel N) g)) a).symm
+      (Quotient.out (Quotient.mk (QuotientGroup.rightRel N) g)) a).symm
 
 theorem inductionCosetMap_right_inv :
     inductionCosetMap N A ∘ₗ inductionCosetInverse N A = LinearMap.id := by
@@ -163,7 +151,7 @@ theorem inductionCosetMap_right_inv :
 /-- The underlying linear equivalence between Mathlib subgroup
 induction and the direct sum over right cosets. -/
 def inductionCosetEquiv :
-    Representation.IndV N.subtype A.ρ ≃ₗ[k] (InductionRightCosets N →₀ A) :=
+    Representation.IndV N.subtype A.ρ ≃ₗ[k] (Quotient (QuotientGroup.rightRel N) →₀ A) :=
   LinearEquiv.ofLinearMap (inductionCosetMap N A) (inductionCosetInverse N A)
     (inductionCosetMap_right_inv N A) (inductionCosetMap_left_inv N A)
 
@@ -200,7 +188,7 @@ instance induction_subgroup_preservesMonos :
       exact hx.symm.trans ((congrArg (inductionCosetMap N B) h).trans hy)
     have hs : inductionCosetMap N A x = inductionCosetMap N A y := by
       ext q
-      have hh := congrArg (fun v : InductionRightCosets N →₀ B => v q) heq
+      have hh := congrArg (fun v : Quotient (QuotientGroup.rightRel N) →₀ B => v q) heq
       apply (Rep.mono_iff_injective f).1 hf
       change f.hom.toLinearMap ((inductionCosetMap N A x) q) =
         f.hom.toLinearMap ((inductionCosetMap N A y) q)

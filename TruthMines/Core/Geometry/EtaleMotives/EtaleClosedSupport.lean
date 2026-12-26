@@ -2,6 +2,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleClosedImmersionCohomology
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleOpenClosedLocalization
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
+public import TruthMines.Core.CategoryTheory.InjectiveResolutionTransport
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import TruthMines.Core.Geometry.EtaleMotives.SheafAcyclicResolutionAllDegrees
 /-!
@@ -184,8 +185,6 @@ theorem supportSectionsEquiv_apply (s : ((supportKernel i).obj F).obj.obj (op V)
     exact kernelComparison_comp_ι _ _
   exact congrArg (fun f => f s) h
 
-
-
 instance supportSheafRightAdjoint : (supportSheaf i).IsRightAdjoint :=
   (supportAdjunction i).isRightAdjoint
 
@@ -204,21 +203,6 @@ theorem supportedCohomologySheafInjective (n : ℕ) (I : Sheaf X.smallEtaleTopol
     IsZero ((supportedCohomologySheaf i (n+1)).obj I) :=
   (supportSheaf i).isZero_rightDerived_obj_injective_succ n I
 
-
-section Generic
-variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-variable (T : C ⥤ D) [T.Additive] [T.PreservesHomology] [T.PreservesInjectiveObjects]
-
-/-- An exact functor preserving injectives transports the actual injective resolution. -/
-def mapInjectiveResolution {M : C} (I : InjectiveResolution M) :
-    InjectiveResolution (T.obj M) where
-  cocomplex := (T.mapHomologicalComplex (.up ℕ)).obj I.cocomplex
-  injective n := T.injective_obj_of_injective (I.injective n)
-  ι := (HomologicalComplex.singleMapHomologicalComplex T (.up ℕ) 0).inv.app M ≫
-    (T.mapHomologicalComplex (.up ℕ)).map I.ι
-  quasiIso := inferInstance
-
-end Generic
 
 /-- Exact inverse image implies that the closed direct image preserves injectives. -/
 instance closedDirectImagePreservesInjectiveObjects :
@@ -321,35 +305,6 @@ def supportedGlobalClosedImageIso (G : Sheaf Z.smallEtaleTopology Ab.{u}) (n : �
     injectiveResolutionSectionsHIso I (isTerminalEtale Z) n
 
 end Global
-
-section Resolution
-open HomologicalComplex
-variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-variable (T : C ⥤ D) [T.Additive] [T.PreservesHomology] [T.PreservesInjectiveObjects]
-variable {M N : C} (I : InjectiveResolution M) (J : InjectiveResolution N)
-variable (f : M ⟶ N) (φ : I.cocomplex ⟶ J.cocomplex)
-variable (hφ : I.ι ≫ φ = (CochainComplex.single₀ C).map f ≫ J.ι)
-
-include hφ in
-theorem mapInjectiveResolution_commutes :
-    (mapInjectiveResolution T I).ι ≫ (T.mapHomologicalComplex (.up ℕ)).map φ =
-      (CochainComplex.single₀ D).map (T.map f) ≫ (mapInjectiveResolution T J).ι := by
-  simp only [mapInjectiveResolution, Category.assoc]
-  rw [← Functor.map_comp, hφ, Functor.map_comp, ← Category.assoc]
-  have h : (CochainComplex.single₀ D).map (T.map f) ≫
-        (singleMapHomologicalComplex T (.up ℕ) 0).inv.app N =
-      (singleMapHomologicalComplex T (.up ℕ) 0).inv.app M ≫
-        (T.mapHomologicalComplex (.up ℕ)).map ((CochainComplex.single₀ C).map f) :=
-    (singleMapHomologicalComplex T (.up ℕ) 0).inv.naturality f
-  rw [← h, Category.assoc]
-
-include hφ in
-theorem mapInjectiveResolution_commutes_zero :
-    (mapInjectiveResolution T I).ι.f 0 ≫ ((T.mapHomologicalComplex (.up ℕ)).map φ).f 0 =
-      T.map f ≫ (mapInjectiveResolution T J).ι.f 0 :=
-  congr($(mapInjectiveResolution_commutes T I J f φ hφ).f 0).trans (by simp)
-
-end Resolution
 
 section Terminal
 open HomologicalComplex

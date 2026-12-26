@@ -66,8 +66,16 @@ respectively. Enough injectives are transported from modules over the
 genuine group algebra using the existing representation equivalence.
 
 `DerivedExactPrecomposition` maps real injective resolutions along
-an exact, injective-preserving functor, checking their augmentation
-and naturality. Its ordinary derived comparison is combined with the
+an exact, injective-preserving functor, reusing the existing
+`mapInjectiveResolution` and `mapInjectiveResolution_commutes_zero`
+declarations originally in `EtaleClosedSupport`. These are extracted
+unchanged (including their original fully qualified names) into
+`InjectiveResolutionTransport` and re-imported by the existing
+étale module, avoiding a dependency from generic category theory on
+scheme-specific geometry. The bar comparison uses the existing
+`ChainComplex.linearYonedaObj`; evaluation at one uses
+`ModuleCat.homAddEquiv` and `LinearMap.ringLmapEquivSelf`. The right
+coset representative is Mathlib’s `Quotient.out`. Its ordinary derived comparison is combined with the
 existing exact-postcomposition comparison to establish the subgroup
 cohomology identification.
 

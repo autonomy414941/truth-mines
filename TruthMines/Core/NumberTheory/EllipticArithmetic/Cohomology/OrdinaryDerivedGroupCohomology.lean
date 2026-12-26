@@ -31,19 +31,6 @@ set_option backward.isDefEq.respectTransparency false
 instance nativeRepHasExt : HasExt.{0} (Rep.{0} ℤ G) :=
   hasExt_of_enoughProjectives _
 
-/-- Evaluation at one on an ordinary integer-linear morphism. -/
-def integerModuleEvalOne (V : ModuleCat.{0} ℤ) :
-    (ModuleCat.of ℤ ℤ ⟶ V) ≃+ V where
-  toFun f := f 1
-  invFun v := ModuleCat.ofHom (LinearMap.toSpanSingleton ℤ V v)
-  left_inv f := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext_ring
-    exact LinearMap.toSpanSingleton_apply_one ℤ V (f 1)
-  right_inv v := by
-    exact LinearMap.toSpanSingleton_apply_one ℤ V v
-  map_add' _ _ := rfl
-
 /-- The native trivial representation represents the underlying
 abelian group of the invariants functor, by the existing
 invariants adjunction and evaluation of a linear map at one. -/
@@ -51,7 +38,7 @@ def invariantsRepresentingEquiv (A : Rep.{0} ℤ G) :
     (Rep.trivial ℤ G ℤ ⟶ A) ≃+ ((Rep.invariantsFunctor ℤ G).obj A) := by
   letI := (Rep.invariantsAdjunction ℤ G).left_adjoint_additive
   exact ((Rep.invariantsAdjunction ℤ G).homAddEquiv (ModuleCat.of ℤ ℤ) A).trans
-    (integerModuleEvalOne _)
+    (ModuleCat.homAddEquiv.trans (LinearMap.ringLmapEquivSelf ℤ ℕ _).toAddEquiv)
 
 theorem invariantsRepresentingEquiv_natural {A B : Rep.{0} ℤ G} (f : A ⟶ B)
     (g : Rep.trivial ℤ G ℤ ⟶ A) :
