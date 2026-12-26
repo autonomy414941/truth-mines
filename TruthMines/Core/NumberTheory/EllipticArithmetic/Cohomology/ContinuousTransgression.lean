@@ -113,6 +113,32 @@ private theorem representative_has_defect (x : nativeRestrictionInvariants A N)
   refine ⟨a,fun n => ?_⟩
   exact (congrFun ha n).symm
 
+/-- Every locally constant representative of an invariant first-cohomology
+class extends to a locally constant cochain with descending coboundary.
+The mixed identities certify compatibility with both coset coordinates. -/
+theorem exists_nativeTransgression_extension
+    (x : nativeRestrictionInvariants A N)
+    (z : cocycles₁ (Rep.res N.subtype A)) (hz : IsLocallyConstant (z : N → A))
+    (hclass : H1π _ z =
+      (discreteH1Comparison _ (restricted_orbit_locallyConstant A N hA) x.val).val) :
+    ∃ (y : G → A) (d : (G ⧸ N) × (G ⧸ N) → A.quotientToInvariants N),
+      IsLocallyConstant y ∧ (∀ n : N, y n.val = z n) ∧
+      (∀ (n : N) g, y (n.val*g) = A.ρ n.val (y g) + z n) ∧
+      (∀ g (n : N), y (g*n.val) = A.ρ g (z n) + y g) ∧
+      IsLocallyConstant d ∧
+      (∀ g h, (d (QuotientGroup.mk g,QuotientGroup.mk h)).val =
+        A.ρ g (y h) - y (g*h) + y g) ∧
+      (∀ g h k, (A.quotientToInvariants N).ρ g (d (h,k)) -
+        d (g*h,k) + d (g,h*k) - d (g,h) = 0) := by
+  obtain ⟨y,hy,hNres,hL,hR⟩ := exists_mixed_extension N A hA z hz
+    (representative_has_defect N A hA x z hclass)
+  have hLzero (n : N) (g : G) : A.ρ n.val (y g) - y (n.val*g) + y n.val = 0 := by
+    rw [hL,hNres]; abel
+  have hRzero (g : G) (n : N) : A.ρ g (y n.val) - y (g*n.val) + y g = 0 := by
+    rw [hR,hNres]; abel
+  obtain ⟨d,hd,hfact,hcoc⟩ := mixed_residual_native N A hA y hy hLzero hRzero
+  exact ⟨y,d,hy,hNres,hL,hR,hd,hfact,hcoc⟩
+
 private theorem exists_transgression_data (x : nativeRestrictionInvariants A N) :
     ∃ (z : cocycles₁ (Rep.res N.subtype A)) (y : G → A)
       (d : (G ⧸ N) × (G ⧸ N) → A.quotientToInvariants N),
@@ -128,13 +154,8 @@ private theorem exists_transgression_data (x : nativeRestrictionInvariants A N) 
   let hAN := restricted_orbit_locallyConstant A N hA
   obtain ⟨z,hz,hclass⟩ := (mem_continuousClasses_iff _ _).mp
     (discreteH1Comparison _ hAN x.val).prop
-  obtain ⟨y,hy,hNres,hL,hR⟩ := exists_mixed_extension N A hA z hz
-    (representative_has_defect N A hA x z hclass)
-  have hLzero (n : N) (g : G) : A.ρ n.val (y g) - y (n.val*g) + y n.val = 0 := by
-    rw [hL,hNres]; abel
-  have hRzero (g : G) (n : N) : A.ρ g (y n.val) - y (g*n.val) + y g = 0 := by
-    rw [hR,hNres]; abel
-  obtain ⟨d,hd,hfact,hcoc⟩ := mixed_residual_native N A hA y hy hLzero hRzero
+  obtain ⟨y,d,hy,hNres,hL,hR,hd,hfact,hcoc⟩ :=
+    exists_nativeTransgression_extension N A hA x z hz hclass
   exact ⟨z,y,d,hz,hclass,hy,hNres,hL,hR,hd,hfact,hcoc⟩
 
 
@@ -389,8 +410,6 @@ theorem nativeTransgression_eq_residual
     (hclass : H1π _ z =
       (discreteH1Comparison _ (restricted_orbit_locallyConstant A N hA) x.val).val)
     (hy : IsLocallyConstant y) (hyN : ∀ n : N, y n.val = z n)
-    (hyL : ∀ (n : N) g, y (n.val*g) = A.ρ n.val (y g) + z n)
-    (hyR : ∀ g (n : N), y (g*n.val) = A.ρ g (z n) + y g)
     (hd : IsLocallyConstant d)
     (hfactor : ∀ g h, (d (QuotientGroup.mk g,QuotientGroup.mk h)).val =
       A.ρ g (y h)-y (g*h)+y g)
@@ -399,6 +418,28 @@ theorem nativeTransgression_eq_residual
     nativeTransgression N A hA x =
       nativeTwoClass (discreteTopRep (A.quotientToInvariants N))
         (fun g h => d (g,h)) hd (quotient_orbit_locallyConstant A N hA) hcoc := by
+
+  have hy1 : y 1 = 0 := (hyN (1 : N)).trans (cocycles₁_map_one z)
+  have hdL (g : G) : (d (1,QuotientGroup.mk g)).val = 0 := by
+    simpa [hy1] using hfactor 1 g
+  have hdR (g : G) : (d (QuotientGroup.mk g,1)).val = 0 := by
+    simpa [hy1] using hfactor g 1
+  have hπ (n : N) : (QuotientGroup.mk n.val : G ⧸ N) = 1 :=
+    (QuotientGroup.eq_one_iff N).mpr n.prop
+  have hyL (n : N) (g : G) : y (n.val*g) = A.ρ n.val (y g) + z n := by
+    have e := hfactor n.val g
+    rw [hπ,hdL,hyN] at e
+    apply sub_eq_zero.mp
+    calc
+      _ = -(A.ρ n.val (y g)-y (n.val*g)+z n) := by abel
+      _ = 0 := by rw [← e,neg_zero]
+  have hyR (g : G) (n : N) : y (g*n.val) = A.ρ g (z n) + y g := by
+    have e := hfactor g n.val
+    rw [hπ,hdR,hyN] at e
+    apply sub_eq_zero.mp
+    calc
+      _ = -(A.ρ g (z n)-y (g*n.val)+y g) := by abel
+      _ = 0 := by rw [← e,neg_zero]
   let w : TransgressionWitness N A hA x :=
     ⟨z,y,d,hz,hclass,hy,hyN,hyL,hyR,hd,hfactor,hcoc⟩
   exact transgressionValue_eq N A hA w
