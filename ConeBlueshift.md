@@ -41,9 +41,9 @@ $$
      E(s)\ge (\lambda_*/l)^c,\qquad
      \mathcal I(\lambda)\ge c\log(\lambda_*/l).                   \tag{3}
 $$
-3. Each of these labels is Tipler strong. For each earlier point and each pair of transverse Jacobi fields vanishing there, the absolute area of their screen parallelogram goes to zero, with an upper bound $C(l/\lambda_*)^c$ along the same sequence, where $C$ can depend on the two fields and the earlier point. This concerns point-based Jacobi fields, not merely the initially nonzero area of two neighboring generators of $\mathcal N$.
+3. Each of these labels is Tipler strong. For each earlier point and each pair of Jacobi fields orthogonal to the generator and vanishing there, the absolute area of their screen parallelogram goes to zero, with an upper bound $C(l/\lambda_*)^c$ along the same sequence, where $C$ can depend on the two fields and the earlier point. This concerns point-based Jacobi fields, not merely the initially nonzero area of two neighboring generators of $\mathcal N$.
 
-The result gives a necessary mechanism for this class of terminal cones. It does not prove their instability to perturbations or imply that their initial footprints are visible from infinity. Neither a full-measure set nor a uniform power law on every final subinterval is asserted. Section 6 gives an alternative to the cap hypothesis for cones without trapped cuts.
+The result gives a necessary mechanism for this class of terminal cones. It does not prove their instability to perturbations or imply that their initial footprints are visible from infinity. Neither a full-measure set nor a uniform power law on every final subinterval is asserted. Section 6 proves a version with compact fillings just at a set of times of positive upper density. It also allows trapped cuts.
 
 ## 2. Bounds in moving angular markings
 
@@ -116,7 +116,7 @@ Here is a bounded test proving the claim. Put $x=|Y|^2/2$, and choose a smooth n
 $$
  \left|x'-2x(1-x)\right|\le C |P_0|
 $$
-by (9), since $D$ and $Y$ there are bounded and $|\alpha-x|\le C|P_0|$. Young's inequality and the strictly positive minimum of $2x(1-x)$ on that support imply
+by (9), since $D$ is bounded by the bound on $\alpha$, $Y$ is bounded on this support, and $x-\alpha=\frac12\langle Y+D,P_0\rangle$. Young's inequality and the strictly positive minimum of $2x(1-x)$ on that support imply
 $$
                  (F(x))'\ge c_3 F'(x)-C_3 |P_0|^2.
 $$
@@ -163,7 +163,7 @@ $$
 $$
 The constants absorb the earlier finite segment. This estimate only needs nonsingularity after $u_0$, irrespective of previous zeros.
 
-On the achronal rays under consideration the Jacobi matrix from any interior vertex with independent initial screen derivatives is nonsingular after the vertex, since an interior point conjugate to the vertex gives a timelike shortcut farther on the generator. Dependent initial derivatives give identically zero area. If the vertex is taken on an earlier smooth extension of the same geodesic, either the matrix stays singular as a family with dependent initial screen derivatives, or it is nonsingular on a tail. To see the latter, in a nonsingular point fan $F$ from an interior vertex write $J=F(A+B(t)C)$ on a tail, with constant $A,C$ and $B'=(F^tF)^{-1}>0$ symmetric, by reduction of order. The Wronskian gives $A^t C=C^t A$, and the stacked matrix $(A,C)$ has full column rank. A zero occurs precisely when, on $\mathrm{ran}\,C$, the symmetric map $C v\mapsto \mathrm{proj}_{\mathrm{ran}\,C} A v$ plus the compression of $B$ has kernel. Indeed $A(\ker C)=(\mathrm{ran}\,C)^\perp$ by the rank and symmetry. The eigenvalues of that sum are strictly increasing, so only finitely many zeros are possible on this tail. Thus (12) applies, also with an earlier vertex. This proves assertion 3 and finishes the theorem.
+On the achronal rays under consideration the Jacobi matrix from any interior vertex with independent initial screen derivatives is nonsingular after the vertex, since an interior point conjugate to the vertex gives a timelike shortcut farther on the generator. Dependent initial derivatives give identically zero area. If the vertex is taken on an earlier smooth extension of the same geodesic, either the matrix stays singular as a family with dependent initial screen derivatives, or it is nonsingular on a tail. To see the latter, in a nonsingular point fan $F$ from an interior vertex write $J=F(A+B(t)C)$ on a tail, with constant $A,C$ and $B'=(F^tF)^{-1}>0$ symmetric, by reduction of order. The Wronskian gives $A^t C=C^t A$, and $\ker A\cap\ker C=\{0\}$ by uniqueness for the Jacobi equation and independence of the vertex derivatives. A zero occurs precisely when, on $\mathrm{ran}\,C$, the symmetric map $C v\mapsto \mathrm{proj}_{\mathrm{ran}\,C} A v$ plus the compression of $B$ has kernel. Indeed $A(\ker C)=(\mathrm{ran}\,C)^\perp$ by the rank and symmetry. The eigenvalues of that sum are strictly increasing, so only finitely many zeros are possible on this tail. Thus (12) applies, also with an earlier vertex. For one common $c$, take the minimum of the area fraction $\delta/2$, the blueshift exponent obtained in §4, and the lower coefficient in the second bound of (3) obtained there divided by $3+6n=15$. This proves assertion 3 and finishes the theorem.
 
 ### 5.1. The reverse implication for finite signed cost
 
@@ -183,10 +183,60 @@ $$
 $$
 The integral tends to a positive definite finite matrix. Thus the limiting volume is positive. Together with (12) this gives the exact finite versus infinite test for an achronal null segment. With possible accumulating conjugate points the divergent side gives at least vanishing lower limit of volume, since infinitely many zeros already suffice. Finite volume loss as tested here makes no assertion of spacetime extendibility.
 
-## 6. A version using only boundary geometry between selected caps
+## 6. A version with intermittent spacelike fillings
 
-The trapping alternative itself can replace the uniform interior compactness at every cut in the following setting. Suppose no strict trapped cut occurs, the generator and sheet hypotheses hold, and the rescaled cuts $q_s$ have uniformly bounded geometry in smooth markings with bounded intrinsic derivatives of $D$ through order three. It suffices here that the metrics, after separate markings, belong to a compact smooth positive class. Suppose a set of starting times of positive upper density has rescaled caps in a common compact class as in §1. Use a measurable subset of such times for the density statement. These caps are the only interior hypothesis.
+Suppose the sheet and inextendibility hypotheses hold. Suppose a measurable set $\mathcal T$ of times of positive upper density has rescaled caps in a common compact class as in §1. These are the only interior bounds. No hypothesis is made on trapped cuts. The following two boundary bounds suffice.
 
-Apply IncomingTrapping.md Theorem 1 at those times, in their own markings. Over the resulting fixed length $B$ the metric transfer argument of §2 and spatial interpolation show that $\int\!\int\alpha\,d\mu\,ds$ is uniformly bounded below on each selected block. Indeed a sequence with integral tending to zero would give (1) of that paper and contradict both noncompactness and absence of strict cuts. Only angular estimates through order three on $D$ are used here. The topological argument of §3 gives the intermediate-shear integral lower bound on each selected block. Integrate it over the set of starting times in $[0,S]$. Each time in $[0,S+B]$ is counted for a subset of starting times of measure at most $B$. Taking a sequence realizing positive upper density therefore gives a positive upper average for the left integrand of (2). The reverse Fatou and Jacobi arguments give the same positive-measure conclusions for the affine test and the fans. For the observer blueshift, (8) applies with any cut observers satisfying (4), for example the normal pair obtained by balancing $e^s L$ with its conjugate. No claim of comparability with arbitrary highly boosted observers is intended.
+* Uniformly in $s,x$ we have $\int_s^{s+1}\alpha(u,x)\,du\le H<\infty$.
+* For some $r>2$ and every fixed $B<\infty$, assume
+$$
+ \sup_{\tau\in\mathcal T}\int_\tau^{\tau+B}
+   \left(\sum_{j=0}^2\|(\nabla^{q_t})^j D(t)\|_{L^\infty(q_t)}\right)^r\,dt
+            \le H_B<\infty .                                     \tag{13}
+$$
+For example a global intrinsic bound on $D$ of orders zero through two suffices for both conditions. The cuts between cap times are allowed to change their angular geometry over long intervals, including in arbitrary smooth markings.
 
-The estimates are insensitive to constant changes of the affine scale and use full matrices before taking norms. Noncompact normalized fillings, boundary degeneration, and lack of a smooth achronal spherical sheet remain outside this theorem. In particular none of the results equate strong curvature along an incoming ray with failure of the completeness test at future null infinity.
+Then conclusions 2 and 3 hold for observers satisfying (4), with constants now allowed to depend also on the displayed bounds and an upper density lower bound. Moreover there are times tending to infinity **in** $\mathcal T$ such that the power law for $E$ holds along a subsequence on each of the indicated labels, using the actual cap normals there. The observers off $\mathcal T$ can for instance be defined by balancing $e^s L$ with its conjugate.
+
+### 6.1. Pairing separated caps
+
+There exists $L_0<\infty$ such that for every fixed $B\ge L_0$ the following implication holds with some $\epsilon_B>0$. If $\tau,\sigma\in\mathcal T$ with $L_0\le\sigma-\tau\le B$, then
+$$
+              \int_\tau^\sigma\int_S\alpha\,d\mu\,dt\ge\epsilon_B .
+                                                                    \tag{14}
+$$
+First, by the rigidity and one-sided stability of IncomingTrapping.md §§6–7 there is a uniform $\kappa>0$ such that at every selected cap
+$$
+        \|\omega\|_{C^0(q)}+\|z-K_q\|_{C^0}\ge\kappa .
+$$
+Otherwise compactness gives a smooth limiting cap satisfying both flat identities, forcing compact dependence domains on the converging sequence. The same strict separation holds on the closure of the set of these cap data.
+
+For a fixed $B$, assume the integral in (14) tends to zero on a sequence, with gaps tending to $L\in[L_0,B]$. Reset time to zero at each entrance, using its marking and the normalized units. Pass to a smooth entrance cap limit. By (13) and the argument of §2, the metrics on $[0,B]$ are uniformly equivalent and bounded in $C^2$ and the marked $C^2$ norm of $D$ is bounded in $L^r$ in time. In detail the connection difference is bounded by the integral of the first intrinsic derivative. Its entrance covariant derivative is then bounded using the time integral of the second plus the product of the connection difference and the first. These estimates give the two metric derivatives by metric compatibility. On the intervals up to the second caps, $D$ tends to zero in $L^2_t C^1_x$. Use the interpolation estimate
+$$
+   \|D\|_{C^1}\le\eta\|D\|_{C^2}+C_\eta\|D\|_{L^2(d\mu)}
+$$
+in the fixed atlas, which follows by compactness, with uniform norm equivalence. Thus $q$ tends to its limiting entrance value in $C^1$ uniformly on these intervals. Also $\alpha$ tends to zero in $L^1_t C^1_x$. In the one-form equation the forcing tends to zero in $L^1_t C^0_x$, so $\omega$ tends to $e^{2t}\omega(0)$ in $C^0$ uniformly there.
+
+In the scalar equation the curvature of $q$ and divergence of $\omega^\sharp$ converge uniformly in the dual of $C^1$ tests with a fixed smooth density. This follows by integrating one angular derivative by parts and using $C^1$ convergence of the metric. Multiplication by the scalar integrating factor is continuous in this calculation since $\int_0^t\alpha$ tends to zero in $C^1$. Thus at the second cap the limiting formula (7) still holds at time $L$ for $z$, in distributions. Its right side is smooth. It is bounded in absolute value by the common endpoint bound for $z$, by testing against nonnegative functions. Likewise $e^{2L}\omega(0)$ and its first covariant derivative in the limiting entrance metric have the common intrinsic endpoint bounds. For the derivative use the distributional limit of the covariant derivative and convergence of the connections. These final bounds are independent of $B$.
+
+In particular $\|\omega(0)\|_{C^1(q(0))}\le C e^{-2L}$. In (7) the terms involving the divergence and square at time $L$ are both bounded by constants independent of $B$. It follows that $\|z(0)-K\|_{C^0}\le C' e^{-L}$. Taking $L_0$ large relative to the separation $\kappa$ gives a contradiction, proving (14).
+
+### 6.2. Positive area and rates
+
+Let $d>0$ be less than the upper density and take $B>L_0$ large with $L_0/B<d/4$. Along times $S_k\to\infty$ with $|\mathcal T\cap[0,S_k]|\ge d S_k$, split $[0,S_k]$ into intervals of length $B$ and one remainder. In each full interval remove the selected times within $L_0$ of the supremum of its selected times. Every retained time has a partner in that interval as in (14). The retained set has length at least $d S_k/2$ for large $k$.
+
+On each block of length $B$ starting at a retained time, (14) and (13) force a positive measure of intermediate shear as in §3. Indeed the contribution of times with the sum in (13) above $R$ is at most $C R^{2-r}H_B$. Choose $R$ fixed so this is less than $\epsilon_B/2$. At the remaining times the integral lower bound and uniform upper bound give a positive length of times with $\max_S\alpha\ge\epsilon_B/(4B)$. There $|d\alpha|_{q_t}$ is bounded by $C R^2$ and the small-ball area bounds follow by metric comparison on the block. The zero of the trace-free form on each sphere then gives common $0<a<b<1$ and a positive lower bound on the integral in (2) on each such block.
+
+Integrating over retained starts counts each time with multiplicity at most $B$ in Lebesgue length. Discarding the final $B$ units changes the intermediate-shear integral by at most $B$. For actual selected times, take $\tau_k\in\mathcal T\cap[0,S_k]$ within one unit of the supremum of this intersection. The retained intervals used above end at most $B+1$ beyond $\tau_k$, because they start no later than the supremum. Thus
+$$
+          \int_S M(\tau_k,x)\,d\mu(x)\ge c_6 S_k
+$$
+for all large $k$ with $c_6>0$. In particular $\tau_k\to\infty$. The reverse Fatou argument of §4 now applies at these times.
+
+For clarity, under the first boundary bound one replaces the lower estimate for $l w$ in (8) by $e^{-1-H}$, by integrating over the next unit, and uses $A(s)\le H(s+1)$. Also in (9) write $Y'=2D-(1+\alpha)Y$. On the support of $F'$ the bound on $Y$ then gives
+$$
+     |x'-2x(1-x)|\le C\big(|P_0|+|P_0|^2\big)
+$$
+by $D=Y-P_0$. This is enough for exactly the same lower estimate for $(F(x))'$ by Young's inequality. When $\alpha\in[a,b]$, $D$ is itself bounded. The rest of §§4–5 applies unchanged. This proves the intermittent version.
+
+These conditions do not establish the existence of a singular vacuum cone with precompact rescaled smooth fillings. In particular a scale symmetry of an exterior does not supply bounded-side fillings or their regularity. Compare [Shlapentokh-Rothman, arXiv:2204.09891, Theorems 1.1 and 1.3](https://arxiv.org/abs/2204.09891) for shear and singularity strength in a different class of twisted constructions. Neither a strong ray nor a positive solid angle of such rays by itself proves failure of the completeness test at future null infinity.
