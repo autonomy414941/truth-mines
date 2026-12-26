@@ -26,12 +26,12 @@ def twist (x : Twist) (a : ℕ → ℂ) (n : ℕ) : ℂ := a n * x.χ n
 def energy (a : ℕ → ℂ) (δ : ℝ) (N : ℕ) : ℝ :=
   ∑ n ∈ Icc 1 N, ‖a n‖ ^ 2 / (n : ℝ) ^ (1 + δ)
 
-private def col (a : ℕ → ℂ) (r : ℝ) (n : ℕ) : ℂ := a n * (n : ℂ) ^ (-(r : ℂ))
+def col (a : ℕ → ℂ) (r : ℝ) (n : ℕ) : ℂ := a n * (n : ℂ) ^ (-(r : ℂ))
 
-private def row (x : Twist) (s : ℂ) (r : ℝ) (n : ℕ) : ℂ :=
+def row (x : Twist) (s : ℂ) (r : ℝ) (n : ℕ) : ℂ :=
   x.χ n * (n : ℂ) ^ ((r : ℂ) - s)
 
-private theorem eval_poly (x : Twist) (a : ℕ → ℂ) (s : ℂ) (N : ℕ) (w : ℕ → ℝ) (r : ℝ) :
+theorem eval_poly (x : Twist) (a : ℕ → ℂ) (s : ℂ) (N : ℕ) (w : ℕ → ℝ) (r : ℝ) :
     poly (twist x a) N w s =
       ∑ n ∈ Icc 1 N, col a r n * row x s r n * w n := by
   apply sum_congr rfl
@@ -53,7 +53,7 @@ private theorem eval_energy (a : ℕ → ℂ) (δ : ℝ) (N : ℕ) {w : ℕ → 
   rw [show -((1 + δ) / 2) * (↑(2:ℕ) : ℝ) = -(1 + δ) by push_cast; ring, Real.rpow_neg hn0.le]
   exact (div_eq_mul_inv _ _).symm
 
-private theorem pair_identity (x y : Twist) (s u : ℂ) (N : ℕ) (w : ℕ → ℝ) (r : ℝ) :
+theorem pair_identity (x y : Twist) (s u : ℂ) (N : ℕ) (w : ℕ → ℝ) (r : ℝ) :
     (∑ n ∈ Icc 1 N, row x s r n * conj (row y u r n) * w n) =
       poly (fun n => quotient x y n) N w (s + conj u - 2 * (r : ℂ)) := by
   apply sum_congr rfl
