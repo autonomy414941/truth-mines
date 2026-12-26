@@ -303,6 +303,7 @@ public scoped instance torusTotalDolbeaultIsScalarTower :
 end TorusHochschildShortcuts
 
 /-- Canonical bidegree `(p, q)` inclusion into `TorusTotalDolbeault L`. -/
+@[expose]
 public def torusTotalDolbeaultLof (p q : ℕ) :
     TorusDolbeaultCohomology L p q →ₗ[ℂ] TorusTotalDolbeault L :=
   DirectSum.lof ℂ (ℕ × ℕ) (fun pq => TorusDolbeaultCohomology L pq.1 pq.2) (p, q)
@@ -1756,6 +1757,7 @@ omit [NormedSpace ℝ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 /-- Coordinate `ℂ`-linear equivalence `Module.Dual ℂ (Fin d → ℂ) ≃ₗ[ℂ] E`, built from Mathlib's
 standard dual-basis coordinate equivalence `(Pi.basisFun ℂ (Fin d)).dualBasis.equivFun` and
 `B.equivFun.symm`. -/
+@[expose]
 public def coordTangentVecEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     Module.Dual ℂ (Fin d → ℂ) ≃ₗ[ℂ] E :=
   (Pi.basisFun ℂ (Fin d)).dualBasis.equivFun.trans B.equivFun.symm
@@ -1763,9 +1765,34 @@ public def coordTangentVecEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
 omit [NormedSpace ℝ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 /-- Tangent vector in `E` corresponding to a dual holomorphic functional
 `g : Module.Dual ℂ (Fin d → ℂ)` in a complex basis `B : Module.Basis (Fin d) ℂ E`. -/
+@[expose]
 public def coordTangentVec {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     Module.Dual ℂ (Fin d → ℂ) →ₗ[ℂ] E :=
   (coordTangentVecEquiv B).toLinearMap
+
+@[simp]
+public theorem coordHoloCovector_val {d : ℕ} (B : Module.Basis (Fin d) ℂ E) (f : Fin d → ℂ) :
+    (coordHoloCovector B f).val =
+      clmToOneCovector (∑ i : Fin d, f i • TorusLefschetz.holomorphicCoordinate B i) := by
+  rfl
+
+@[simp]
+public theorem coordAntiCovector_val {d : ℕ} (B : Module.Basis (Fin d) ℂ E) (h : Fin d → ℂ) :
+    (coordAntiCovector B h).val =
+      clmToOneCovector (∑ i : Fin d, h i • TorusLefschetz.conjugateCoordinate B i) := by
+  rfl
+
+@[simp]
+public theorem coordHoloCovectorEquiv_apply {d : ℕ} (B : Module.Basis (Fin d) ℂ E)
+    (f : Fin d → ℂ) :
+    coordHoloCovectorEquiv B f = coordHoloCovector B f := by
+  rfl
+
+@[simp]
+public theorem coordAntiCovectorEquiv_apply {d : ℕ} (B : Module.Basis (Fin d) ℂ E)
+    (h : Fin d → ℂ) :
+    coordAntiCovectorEquiv B h = coordAntiCovector B h := by
+  rfl
 
 public theorem oneCovectorToCLM_coordHolo_coordTangent {d : ℕ} (B : Module.Basis (Fin d) ℂ E)
     (f : Fin d → ℂ) (g : Module.Dual ℂ (Fin d → ℂ)) :
@@ -1788,31 +1815,37 @@ public theorem oneCovectorToCLM_coordHolo_coordTangent {d : ℕ} (B : Module.Bas
   rw [map_smul, Pi.basisFun_repr, Pi.basisFun_apply, smul_eq_mul]
 
 /-- Coordinate `(1, 0) × (0, 1)`-covector `ℂ`-linear equivalence onto `TorusInvOneForms E`. -/
+@[expose]
 public def coordPairToInvOneFormsEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     CoordCotangentSpace ℂ d ≃ₗ[ℂ] TorusInvOneForms E :=
   LinearEquiv.prodCongr (coordHoloCovectorEquiv B) (coordAntiCovectorEquiv B)
 
 /-- Coordinate `ExteriorAlgebra` isomorphism onto `ExteriorAlgebra ℂ (TorusInvOneForms E)`. -/
+@[expose]
 public def coordToInvExteriorEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     CoordDolbeaultCohomology ℂ d ≃ₐ[ℂ] ExteriorAlgebra ℂ (TorusInvOneForms E) :=
   exteriorAlgebraMapEquiv (coordPairToInvOneFormsEquiv B)
 
 /-- Coordinate `ExteriorAlgebra` embedding into `ExteriorAlgebra ℂ (TorusInvOneForms E)`. -/
+@[expose]
 public def coordToInvExterior {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     CoordDolbeaultCohomology ℂ d →ₐ[ℂ] ExteriorAlgebra ℂ (TorusInvOneForms E) :=
   (coordToInvExteriorEquiv B).toAlgHom
 
 /-- Coordinate degree-1 Hochschild generator `ℂ`-linear equivalence onto `TorusHochschildGen E`. -/
+@[expose]
 public def coordPairToTorusHochschildEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     CoordHochschildGen ℂ d ≃ₗ[ℂ] TorusHochschildGen E :=
   LinearEquiv.prodCongr (coordTangentVecEquiv B) (coordAntiCovectorEquiv B)
 
 /-- Coordinate polyvector `ExteriorAlgebra` isomorphism onto `TorusHochschildPolyvectors E`. -/
+@[expose]
 public def coordToTorusHochschildEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     CoordHochschildPolyvectors ℂ d ≃ₐ[ℂ] TorusHochschildPolyvectors E :=
   exteriorAlgebraMapEquiv (coordPairToTorusHochschildEquiv B)
 
 /-- Coordinate polyvector `ExteriorAlgebra` embedding into `TorusHochschildPolyvectors E`. -/
+@[expose]
 public def coordToTorusHochschild {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     CoordHochschildPolyvectors ℂ d →ₐ[ℂ] TorusHochschildPolyvectors E :=
   (coordToTorusHochschildEquiv B).toAlgHom
@@ -1948,6 +1981,7 @@ public theorem torusTotalKoszulCAR (z : E) (ζ : torusPureCovectors (E := E) 1 0
       ← map_add, torusDolbeaultInterior_holoWedge_succ, map_smul]
 
 /-- Left exterior multiplication by `(ζ, ξ) ∈ TorusInvOneForms E` on `TorusTotalDolbeault L`. -/
+@[expose]
 public def torusTotalOneWedge :
     TorusInvOneForms E →ₗ[ℂ] Module.End ℂ (TorusTotalDolbeault L) where
   toFun m := torusTotalHoloWedge L m.1 + torusTotalAntiWedge L m.2
@@ -1970,6 +2004,7 @@ public theorem torusTotalOneWedge_sq_zero (m : TorusInvOneForms E) :
 
 /-- Canonical `ℂ`-algebra action of `ExteriorAlgebra ℂ (TorusInvOneForms E)` on
 `TorusTotalDolbeault L`. -/
+@[expose]
 public def torusInvExteriorAction :
     ExteriorAlgebra ℂ (TorusInvOneForms E) →ₐ[ℂ] Module.End ℂ (TorusTotalDolbeault L) :=
   ExteriorAlgebra.lift ℂ ⟨torusTotalOneWedge L, torusTotalOneWedge_sq_zero L⟩
@@ -1983,11 +2018,13 @@ public theorem torusInvExteriorAction_ι (m : TorusInvOneForms E) :
 omit [FiniteDimensional ℝ E] in
 /-- Constant unit `(0, 0)` Dolbeault class `1 ∈ H^{0, 0}_{\bar\partial}(E ⧸ L)` inside
 `TorusTotalDolbeault L`. -/
+@[expose]
 public def torusTotalUnit : TorusTotalDolbeault L :=
   torusTotalDolbeaultLof L 0 0 (torusDolbeaultClass L 0 0 (torusPureUnitCovector (E := E)))
 
 /-- Canonical realization map `ExteriorAlgebra ℂ (TorusInvOneForms E) →ₗ[ℂ] TorusTotalDolbeault L`
 acting on the unit `(0, 0)` Dolbeault class. -/
+@[expose]
 public def torusExteriorToDolbeault :
     ExteriorAlgebra ℂ (TorusInvOneForms E) →ₗ[ℂ] TorusTotalDolbeault L where
   toFun x := torusInvExteriorAction L x (torusTotalUnit L)
@@ -2198,6 +2235,7 @@ public theorem torusHochschildAction_inl_eq_signed_exteriorContraction
 
 /-- Coordinate `ExteriorAlgebra` realization into `TorusTotalDolbeault L` attached to a complex
 basis `B : Module.Basis (Fin d) ℂ E`. -/
+@[expose]
 public def coordDolbeaultMap {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     ExteriorAlgebra ℂ ((Fin d → ℂ) × (Fin d → ℂ)) →ₗ[ℂ] TorusTotalDolbeault L :=
   (torusExteriorToDolbeault L).comp (coordToInvExterior B).toLinearMap
@@ -2717,6 +2755,7 @@ public theorem torusExteriorToDolbeaultEquiv_apply
 /-- **Coordinate `ExteriorAlgebra` Dolbeault equivalence**:
 for any complex basis `B : Module.Basis (Fin d) ℂ E`, `coordDolbeaultMap L B` is a `ℂ`-linear
 isomorphism `ExteriorAlgebra ℂ ((Fin d → ℂ) × (Fin d → ℂ)) ≃ₗ[ℂ] TorusTotalDolbeault L`. -/
+@[expose]
 public def coordDolbeaultEquiv {d : ℕ} (B : Module.Basis (Fin d) ℂ E) :
     ExteriorAlgebra ℂ ((Fin d → ℂ) × (Fin d → ℂ)) ≃ₗ[ℂ] TorusTotalDolbeault L :=
   (coordToInvExteriorEquiv B).toLinearEquiv.trans (torusExteriorToDolbeaultEquiv L)
