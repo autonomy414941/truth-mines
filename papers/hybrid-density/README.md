@@ -290,4 +290,3 @@ For the cuspidal theorem, the finite-order result is used in (6). Without that i
 * [C] C. H. Cossaboom, [Zero density estimates for $\mathrm{GL}_2$ automorphic $L$-functions](https://arxiv.org/abs/2609.27715), Theorem 1.1 and (15).
 * [CDV] B. Chen, G. Debruyne and J. Vindas, [On the density hypothesis for $L$-functions associated with holomorphic cusp forms](https://doi.org/10.4171/RMI/1481), Rev. Mat. Iberoam. 40 (2024), 2179–2202.
 * [LOT] R. J. Lemke Oliver and J. Thorner, [Effective log-free zero density estimates for automorphic $L$-functions and the Sato–Tate conjecture](https://arxiv.org/abs/1505.03122), Theorem 1.3 and Corollary 1.4.
-

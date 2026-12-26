@@ -124,4 +124,3 @@ if __name__ == "__main__":
     print("hook and Cauchy identities:", hook_tests())
     print("local ratios:", ratio_tests())
     print("edge and dyadic exponents:", exponent_tests())
-
