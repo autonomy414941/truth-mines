@@ -72,7 +72,8 @@ theorem closed_of_not_generic (hd : krullDim X ≤ 1) {x : X}
   have h₂ : (2 : ℕ∞) ≤ coheight y :=
     calc
       2 = (1 : ℕ∞) + 1 := by norm_num
-      _ ≤ coheight x + 1 := add_le_add_right h₁ 1
+      _ ≤ coheight x + 1 := by
+        simpa only [add_comm 1 (coheight x)] using add_le_add_right h₁ 1
       _ ≤ coheight y := Order.coheight_add_one_le hlt'
   have h₃ : coheight y ≤ 1 := WithBot.coe_le_coe.mp ((Order.coheight_le_krullDim y).trans hd)
   exact (by norm_num : ¬(2 : ℕ∞) ≤ 1) (h₂.trans h₃)
