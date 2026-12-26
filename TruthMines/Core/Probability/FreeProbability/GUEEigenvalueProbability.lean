@@ -154,26 +154,31 @@ theorem integral_gueEigenvalueLaw (N : ℕ) [NeZero N] (f : (Fin N→ℝ)→ℂ)
   · filter_upwards [] with x
     exact ENNReal.ofReal_lt_top
 
-/-- The native Lebesgue density of the unordered GUE eigenvalues,
-with the usual Gaussian factor and the exact normalization constant. -/
-theorem gueEigenvalueLaw_lebesgue (N : ℕ) [NeZero N] :
-    gueEigenvalueLaw N=(volume : Measure (Fin N→ℝ)).withDensity (fun x=>
-      ENNReal.ofReal (((Real.sqrt (2*Real.pi))⁻¹)^N *
-        Real.exp (-(∑ i, (x i)^2)/2) * (vandermondeWeight x/spectralNormalizer N))) := by
+/-- The independent standard Gaussian coordinates have the exact
+product density relative to native finite-dimensional Lebesgue measure. -/
+theorem standardSpectralBase_lebesgue (N : ℕ) :
+    standardSpectralBase N=(volume : Measure (Fin N→ℝ)).withDensity
+      (fun x=>∏ i : Fin N,gaussianPDF 0 1 (x i)) := by
   let f : Fin N→ℝ→ℝ≥0∞ := fun _=>gaussianPDF 0 1
   have hf (i : Fin N) : Measurable (f i) := measurable_gaussianPDF 0 1
   have hs (i : Fin N) : SigmaFinite ((volume : Measure ℝ).withDensity (f i)) := by
     change SigmaFinite ((volume : Measure ℝ).withDensity (gaussianPDF 0 1))
     rw [← gaussianReal_of_var_ne_zero 0 one_ne_zero]
     infer_instance
-  have hbase : standardSpectralBase N=(volume : Measure (Fin N→ℝ)).withDensity (fun x=>∏ i,f i (x i)) := by
-    simpa only [f,standardSpectralBase,standardNormal,gaussianReal_of_var_ne_zero 0 one_ne_zero,volume_pi]
-      using (@finite_pi_withDensity (Fin N) ℝ inferInstance inferInstance (volume : Measure ℝ) inferInstance f hf hs)
-  have hg : Measurable (fun x : Fin N→ℝ=>∏ i,f i (x i)) :=
-    Finset.measurable_prod _ (fun i _=>(hf i).comp (measurable_pi_apply i))
+  simpa only [f,standardSpectralBase,standardNormal,gaussianReal_of_var_ne_zero 0 one_ne_zero,volume_pi]
+    using (@finite_pi_withDensity (Fin N) ℝ inferInstance inferInstance (volume : Measure ℝ) inferInstance f hf hs)
+
+/-- The native Lebesgue density of the unordered GUE eigenvalues,
+with the usual Gaussian factor and the exact normalization constant. -/
+theorem gueEigenvalueLaw_lebesgue (N : ℕ) [NeZero N] :
+    gueEigenvalueLaw N=(volume : Measure (Fin N→ℝ)).withDensity (fun x=>
+      ENNReal.ofReal (((Real.sqrt (2*Real.pi))⁻¹)^N *
+        Real.exp (-(∑ i, (x i)^2)/2) * (vandermondeWeight x/spectralNormalizer N))) := by
+  have hg : Measurable (fun x : Fin N→ℝ=>∏ i : Fin N,gaussianPDF 0 1 (x i)) :=
+    Finset.measurable_prod _ (fun i _=>(measurable_gaussianPDF 0 1).comp (measurable_pi_apply i))
   have hw : Measurable (fun x : Fin N→ℝ=>ENNReal.ofReal (vandermondeWeight x/spectralNormalizer N)) :=
     ENNReal.measurable_ofReal.comp ((continuous_vandermondeWeight N).div_const _).measurable
-  rw [gueEigenvalueLaw,hbase,← withDensity_mul _ hg hw]
+  rw [gueEigenvalueLaw,standardSpectralBase_lebesgue,← withDensity_mul _ hg hw]
   congr 1
   funext x
   change (∏ i : Fin N,ENNReal.ofReal (gaussianPDFReal 0 1 (x i))) *
