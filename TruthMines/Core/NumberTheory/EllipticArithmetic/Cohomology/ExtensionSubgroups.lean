@@ -35,7 +35,10 @@ theorem exists_open_intersection (N : Subgroup G) (U : OpenSubgroup N) :
   · intro hx
     obtain ⟨a,ha,b,hb,hab⟩ := Subgroup.mem_sup_of_normal_right.mp hx
     obtain ⟨y,hy,rfl⟩ := ha
-    have he : b = (y:G)⁻¹*(x:G) := by rw [← hab,mul_assoc,inv_mul_cancel,one_mul]
+    have he : b = (y:G)⁻¹*(x:G) := by
+      rw [← hab]
+      change b = (y:G)⁻¹*((y:G)*b)
+      simp
     have hbN : b ∈ N := by
       rw [he]
       exact N.mul_mem (N.inv_mem y.prop) x.prop
@@ -45,7 +48,8 @@ theorem exists_open_intersection (N : Subgroup G) (U : OpenSubgroup N) :
     rw [← hx']
     exact U.toSubgroup.mul_mem hy hbU
   · intro hx
-    exact le_sup_left (⟨x,hx,rfl⟩ : (x:G) ∈ U.toSubgroup.map N.subtype)
+    have hm : U.toSubgroup.map N.subtype ≤ W := le_sup_left
+    exact hm ⟨x,hx,rfl⟩
 
 /-- Swap the two nested subgroups in a genuine intersection. -/
 def intersectionSwap (H S : Subgroup G) :
@@ -77,9 +81,26 @@ def restrictedProjectionQuotientEquiv (S : Subgroup G) (hS : IsClosed (S : Set G
   let f := restrictedProjection N S
   have hf : Continuous f := QuotientGroup.continuous_mk.comp continuous_subtype_val
   have e := ContinuousMulEquiv.quotientKerEquivRange (f := f) (hf.isClosedMap.isStrictMap hf)
-  change S ⧸ (restrictedProjection N S).ker ≃ₜ* (restrictedProjection N S).range at e
-  rw [restrictedProjection_ker N S] at e
-  exact e
+  let e0 : S ⧸ (N.subgroupOf S) ≃* S ⧸ f.ker :=
+    QuotientGroup.quotientMulEquivOfEq (restrictedProjection_ker N S).symm
+  have he0 (x : S) : e0 (QuotientGroup.mk x) = QuotientGroup.mk x :=
+    QuotientGroup.quotientMulEquivOfEq_mk _ _
+  have he0inv (x : S) : e0.symm (QuotientGroup.mk x) = QuotientGroup.mk x := by
+    apply e0.injective
+    rw [e0.apply_symm_apply,he0]
+  let E : S ⧸ (N.subgroupOf S) ≃ₜ* S ⧸ f.ker := {
+    toMulEquiv := e0
+    continuous_toFun := by
+      rw [← QuotientGroup.isOpenQuotientMap_mk.continuous_comp_iff]
+      change Continuous (fun x : S => e0 (QuotientGroup.mk x))
+      simp only [he0]
+      exact QuotientGroup.continuous_mk
+    continuous_invFun := by
+      rw [← QuotientGroup.isOpenQuotientMap_mk.continuous_comp_iff]
+      change Continuous (fun x : S => e0.symm (QuotientGroup.mk x))
+      simp only [he0inv]
+      exact QuotientGroup.continuous_mk }
+  exact E.trans e
 
 theorem restrictedProjection_open (S : OpenSubgroup G) :
     IsOpen ((restrictedProjection N S.toSubgroup).range : Set (G ⧸ N)) := by
