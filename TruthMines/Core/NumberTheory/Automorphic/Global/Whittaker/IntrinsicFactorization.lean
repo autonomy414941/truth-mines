@@ -236,6 +236,64 @@ theorem whittaker_factorization_of_local
   exact tendsto_nhds_unique hconst (hlim.congr fun T=>(habs T).symm)
 
 
+/-- Intrinsic factorization for any genuinely generic cofinite fixed cusp vector. -/
+theorem fixedCusp_intrinsicWhittakerFactorization
+    (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
+    (χ : Multiplicative ℝ→*Circle) (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
+    (S : ClosedSubmodule ℂ (cuspHilbert μ))
+    (hS : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) S)
+    (hmin : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) R → R≤S → R≠⊥ → R=S)
+    (hS₀ : S≠⊥)
+    (f : squareCuspWithCharacter χ μ) (hf : cuspidalPeterssonVector χ μ f∈S)
+    (hfixed : ∀ᶠ v : FinPlace K in Filter.cofinite,
+      ∀ k : finitePlaceIntegralSubgroup (n+1) v,
+        cuspHilbertAction μ (Nat.succ_pos n) χ (placeGLEmbed (n+1) (.fin v) k.val)
+          (cuspidalPeterssonVector χ μ f)=cuspidalPeterssonVector χ μ f)
+    (hnon : ∃ g,globalWhittakerCoeff f.val.val.val g≠0) :
+    ∃ good : Set (FinPlace K),good∈Filter.cofinite ∧
+      ∃ (α : (v : good)→Fin (n+1)→ℂˣ)
+        (U : (v : good)→FinitePlaceGL (n+1) v.val→ℂ),
+        (∀ v : good,
+          IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S)
+            (cuspidalSummandAction μ χ S hS) v.val (SatakeParameter.ofInducingValues (α v)) ∧
+          IsConductorZero v.val (StandardCharacter.standardGenericCharacter (n:=n+1) v.val) ∧
+          U v 1=1 ∧ IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (U v) ∧
+          HasMinusculeEigenvalues v.val (α v) (U v)) ∧
+        (∀ (v : good) (g : AdelicGL (n+1) K),
+          adelicGLEval (n+1) (.fin v.val) g=1 → ∀ x : FinitePlaceGL (n+1) v.val,
+          globalWhittakerCoeff f.val.val.val (g*placeGLEmbed (n+1) (.fin v.val) x)=
+            globalWhittakerCoeff f.val.val.val g*U v x) ∧
+        ∀ g : AdelicGL (n+1) K, globalWhittakerCoeff f.val.val.val g=
+          globalWhittakerCoeff f.val.val.val (clearFinitePlaces good g)*
+            ∏ᶠ v : good,U v (adelicGLEval (n+1) (.fin v.val) g) := by
+  classical
+  have hp := cuspConstituent_cofiniteReciprocalParameter μ χ hχ S hS hmin hS₀
+  unfold HasCofiniteReciprocalParameter at hp
+  have hcond := RankinSelberg.eventually_isConductorZero_standardGeneric (K:=K) (n:=n+1)
+  let good : Set (FinPlace K) := {v |
+    ∃ α : Fin (n+1)→ℂˣ,
+      IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) (cuspidalSummandAction μ χ S hS) v
+        (SatakeParameter.ofInducingValues α) ∧
+      IsConductorZero v (StandardCharacter.standardGenericCharacter (n:=n+1) v) ∧
+      ∀ k : Hyperspecial (n+1) v,
+        cuspHilbertAction μ (Nat.succ_pos n) χ (placeGLEmbed (n+1) (.fin v) k.val)
+          (cuspidalPeterssonVector χ μ f)=cuspidalPeterssonVector χ μ f}
+  have hg : good∈Filter.cofinite := by
+    filter_upwards [hp,hcond,hfixed] with v hv hψ hfix
+    obtain ⟨a,ha,_⟩ := hv
+    obtain ⟨α,rfl⟩ := exists_inducing_values (n+1) a
+    exact ⟨α,ha.1,hψ,hfix⟩
+  choose α hA hψ hK using fun v : good=>v.property
+  choose U hU1 hU hE hfac using fun v : good=>
+    FixedCusp.exists_normalized_local_factor μ χ S hS v.val (α v) (hA v) (hψ v) f hf (hK v) hnon
+  refine ⟨good,hg,α,U,fun v=>⟨hA v,hψ v,hU1 v,hU v,hE v⟩,hfac,?_⟩
+  intro g
+  exact whittaker_factorization_of_local good _ (continuous_globalWhittakerCoeff f.val.val.property.continuous)
+    U hU1 (fun v=>(hU v).right) hfac g
+
+
+set_option maxHeartbeats 900000 in
 /-- Every nonzero irreducible summand of the genuine cuspidal spectrum has
 a generic rapid Petersson representative with a genuine normalized
 spherical Whittaker factor at every place of a cofinite set. Its actual
@@ -270,32 +328,11 @@ theorem cuspConstituent_exists_intrinsicWhittakerFactorization
         ∀ g : AdelicGL (n+1) K, globalWhittakerCoeff f.val.val.val g=
           globalWhittakerCoeff f.val.val.val (clearFinitePlaces good g)*
             ∏ᶠ v : good,U v (adelicGLEval (n+1) (.fin v.val) g) := by
-  classical
   obtain ⟨f,hf,hne,hm,hfixed,hnon⟩ :=
     cuspConstituent_exists_cofiniteFixed_genericRapidVector μ (Nat.succ_pos n) χ hχ S hS hS₀
-  have hp := cuspConstituent_cofiniteReciprocalParameter μ χ hχ S hS hmin hS₀
-  unfold HasCofiniteReciprocalParameter at hp
-  have hcond := RankinSelberg.eventually_isConductorZero_standardGeneric (K:=K) (n:=n+1)
-  let good : Set (FinPlace K) := {v |
-    ∃ α : Fin (n+1)→ℂˣ,
-      IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S) (cuspidalSummandAction μ χ S hS) v
-        (SatakeParameter.ofInducingValues α) ∧
-      IsConductorZero v (StandardCharacter.standardGenericCharacter (n:=n+1) v) ∧
-      ∀ k : Hyperspecial (n+1) v,
-        cuspHilbertAction μ (Nat.succ_pos n) χ (placeGLEmbed (n+1) (.fin v) k.val)
-          (cuspidalPeterssonVector χ μ f)=cuspidalPeterssonVector χ μ f}
-  have hg : good∈Filter.cofinite := by
-    filter_upwards [hp,hcond,hfixed] with v hv hψ hfix
-    obtain ⟨a,ha,_⟩ := hv
-    obtain ⟨α,rfl⟩ := exists_inducing_values (n+1) a
-    exact ⟨α,ha.1,hψ,hfix⟩
-  choose α hA hψ hK using fun v : good=>v.property
-  choose U hU1 hU hE hfac using fun v : good=>
-    FixedCusp.exists_normalized_local_factor μ χ S hS v.val (α v) (hA v) (hψ v) f hf (hK v) hnon
-  refine ⟨f,good,hg,hf,hne,hm,hnon,α,U,fun v=>⟨hA v,hψ v,hU1 v,hU v,hE v⟩,hfac,?_⟩
-  intro g
-  exact whittaker_factorization_of_local good _ (continuous_globalWhittakerCoeff f.val.val.property.continuous)
-    U hU1 (fun v=>(hU v).right) hfac g
+  obtain ⟨good,hgood,hfac⟩ :=
+    fixedCusp_intrinsicWhittakerFactorization μ χ hχ S hS hmin hS₀ f hf hfixed hnon
+  exact ⟨f,good,hgood,hf,hne,hm,hnon,hfac⟩
 
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
