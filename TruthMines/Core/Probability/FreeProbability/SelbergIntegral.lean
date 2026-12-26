@@ -293,7 +293,7 @@ private theorem measurable_selbergJointIntegrand {n : ℕ} (a b g : ℝ) :
   simp_rw [Matrix.det_vandermonde]
   fun_prop
 
-private theorem measurable_selbergWeight {n : ℕ} (a b g : ℝ) :
+theorem measurable_selbergWeight {n : ℕ} (a b g : ℝ) :
     Measurable (selbergWeight (n:=n) a b g) := by
   unfold selbergWeight selbergBoundaryWeight dixonVandermonde
   simp_rw [Matrix.det_vandermonde]
