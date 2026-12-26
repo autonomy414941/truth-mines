@@ -1,0 +1,147 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathrsfs,mathtools,microtype,xcolor,titlesec}
+\usepackage[pdfusetitle,unicode]{hyperref}
+\definecolor{ink}{HTML}{112C40}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{colorlinks=true,urlcolor=accent,citecolor=accent,linkcolor=accent,
+pdftitle={Volume cost of a persistent outflow in vacuum},pdfauthor={Research note}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{accent}\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{accent}}{}{0em}{}
+\titlespacing{\section}{0pt}{2.5ex plus 0.6ex}{1.4ex}
+\titlespacing{\subsection}{0pt}{2.2ex plus 0.6ex}{0.85ex}
+\newtheoremstyle{tm}{7pt}{7pt}{\normalfont}{}{\sffamily\bfseries\color{accent}}{.}{0.6em}{}
+\theoremstyle{tm}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sph}{\mathbb S^2}
+\newcommand{\D}{\mathcal D}
+\newcommand{\J}{\mathcal J}
+\newcommand{\M}{\mathcal M}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\Dlog}{D}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\tf}{\mathrm{tf}}
+\newcommand{\sym}{\operatorname{sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diver}{\operatorname{div}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\T}{\mathcal T}
+\newcommand{\U}{\mathcal U}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bigO}{\mathrm O}
+\newcommand{\ddt}{\partial_t}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\osc}{osc}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{1.45pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=9000
+\allowdisplaybreaks
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{ink}\sffamily\small Volume cost of a persistent outflow}
+\fancyhead[R]{\color{accent}\sffamily\small Vacuum strong cosmic censorship}
+\fancyfoot[L]{\color{ink}\footnotesize\sffamily RESEARCH DRAFT\quad / \quad 26 DEC 2026}
+\fancyfoot[R]{\color{ink}\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{defn}[thm]{Definition}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\K}{\mathcal K}
+\newcommand{\B}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\W}{\mathcal W}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Loc}{\mathrm{loc}}
+\newcommand{\co}{\mathbin{\Subset}}
+\newcommand{\ddg}{\mathfrak d}
+\newcommand{\ssym}{\operatorname{Sym}}
+\newcommand{\Conf}{\operatorname{Conf}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Riem}{\operatorname{Riem}}
+\newcommand{\scrP}{\mathscr P}
+\newcommand{\Lie}{\mathcal L}
+\newcommand{\ts}{\textstyle}
+\newcommand{\dist}{\mathrm d}
+\newcommand{\dx}{\,\mathrm d}
+\newcommand{\vols}{\mathrm{vol}_S}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{accent}\sffamily\bfseries MATHEMATICAL RELATIVITY \hspace{1em} / \hspace{1em} RESEARCH DRAFT}\par
+\vspace{3mm}
+\noindent{\fontsize{24}{27}\selectfont\sffamily\bfseries\color{ink}
+Volume cost of a persistent outflow\\in vacuum gravity}\par
+\vspace{1.7mm}
+\noindent{\large\color{ink}An obstruction to transferring a proposed counterexample to strong cosmic censorship}\par
+\vspace{3mm}
+\noindent
+Some proposals for an open set of extendible developments use a region that remains regular for an infinite time, receives no late input, and feeds a black hole through a spacelike band. We show that the whole configuration is impossible in vacuum at zero cosmological constant. We give bounds that permit arbitrary time dependence. Even a lapse bound can be dropped. The proof counts the four-volume swept out on the way to the band. For asymptotically flat data the argument works with a noncompact set of initial points and requires control only of the volume of the maximizing geodesic segments. This leaves other mechanisms for extendibility open.
+
+\section{The obstruction}
+
+Use signature $(-,+,+,+)$ and let $\mu$ denote four-volume. Our comparison assumption is
+\begin{equation}\label{TC}
+   \Ric(X,X)\ge0\qquad\text{for timelike }X.
+\end{equation}
+It holds for every vacuum spacetime with $\Lambda=0$. All spacetimes in the argument are smooth and time oriented. Lorentzian distance $d$ is zero for pairs that cannot be joined by a future timelike curve. We use proper time along timelike curves.
+
+\begin{thm}[Outflow]\label{out}
+Let a four-dimensional spacetime satisfying \eqref{TC} contain a slab
+\[
+   [0,\infty)\times \mathring D,\qquad (t,x),
+\]
+where $D$ is a compact three-manifold with smooth boundary. Assume the metric extends smoothly and nondegenerately up to the sides on finite time intervals, $t$ is temporal, increasing to the future, and each side is spacelike with future cones pointing strictly out. Take a fixed band in an interior collar of one side, of positive coordinate thickness. On the band let $r$ increase towards that side, with $r_0<r<r_1$, and assume
+\begin{equation}\label{exit}
+  dr(X)\ge c>0\qquad\text{for all future unit timelike }X.
+\end{equation}
+Write $P_T=(0,T)\times\mathring D$ and $Q_T$ for its portion in the band. Then
+\begin{align}
+ \mu(Q_T)&\le C\big(1+\mu(P_T)^{3/4}\big).\label{lowex}
+\end{align}
+If in addition the lapse of $t$ is bounded below by a positive constant, then
+\begin{equation}\label{high}
+  T\,\mu(Q_T\setminus Q_{T/2})\le C'\mu(P_T).
+\end{equation}
+In particular a positive lower bound on the mean volume per unit time of the band, together with an upper bound on the mean volume per unit time of the slab, is impossible.
+\end{thm}
+
+Here and below it suffices to have a product collar on the indicated component, with full closed cross sections. Its two edges separate the interior and the corresponding end of the collar. The time origin can be any sufficiently late slice. Constants in \eqref{lowex} use only initial volume, the positive part of the initial expansion in $L^3$, and $(r_1-r_0)/c$. Constants in \eqref{high} use only the lapse lower bound and $(r_1-r_0)/c$.
+A useful consequence is that \emph{no} coefficient matrix on this slab can converge uniformly to a smooth nondegenerate stationary metric with spacelike temporal slices and strictly spacelike outflow sides while obeying \eqref{TC}. No field estimates or rate of convergence enter the argument.
+
+\begin{proof}[Proof assuming the volume bounds below]
+On a finite closed time interval, $dt$ bounds the auxiliary speed of causal curves up to a finite factor by compactness. A past causal curve from the interior, followed to the past within the slab, cannot hit a lateral side since in a neighborhood of the side its motion is strictly inwards. It can thus be continued to the initial slice. For any interior target, maximizing from that slice takes place in a compact set away from the sides. Indeed, on the finite interval a uniform collar of each side is strictly outgoing. Following any of the candidate curves backwards keeps it at least the smaller of the collar width and the final boundary distance from that side, in collar coordinates. Causal compactness and upper semicontinuity give a maximizer. A normal timelike curve backwards gives strictly positive length. First variation makes the maximizer a normal timelike geodesic. The same conclusion follows from the Cauchy-surface version of the comparison argument by extending the slab a short distance to the past with the same side signs. The open slab with this extension is strongly causal by temporality and its diamonds are compact by the preceding collar bound. The slice at zero can miss causal curves that leave through a side before reaching it. We use the initial slice as a future causally complete, acausal hypersurface for targets above it, as in Theorem~\ref{normal} below.
+
+Every future timelike curve spends at most $w=(r_1-r_0)/c$ in the band. It cannot enter backwards through the upper edge or leave backwards through the lower edge, by monotonicity in the band. Apply \eqref{L3} to the initial slice and these targets. For \eqref{high}, the integral curves of the future unit normal to the levels of $t$, followed backwards from the later half to $t=0$, have proper length at least $T/2$ times the lapse lower bound. Apply \eqref{weighted} to those targets.
+\end{proof}
+
+\subsection{Which strategy does this rule out?}
+
+A concrete motivation is the exterior region $N_1$ of the proposed Einstein--Maxwell counterexample with $\Lambda>0$ in \cite[Proposition 5.4 and Sections 8.2--8.3]{DA}. The exterior there occupies a compact radial interval, continuing beyond both future horizons. Its strictly outgoing spacelike ends prevent delayed incoming signals. The argument uses a late regular band inside the event horizon through which the exterior supplies the black hole. The sign of the cosmological term means one cannot assume \eqref{TC} in that problem. Our result takes no position on the proofs in \cite{DA}.
+
+At $\Lambda=0$ in vacuum, any attempt to obtain an open counterexample by the same isolated exterior fails even for a single datum, and even with convergence to a stationary metric replaced by the volume and causal inequalities above. The obstruction arises before comparing any exterior decay rate with an inner surface gravity. For the ordinary asymptotically flat Kerr exterior the outer boundary of a fixed compact truncation admits incoming signals. The theorem does not rule out such a region. It does not exclude compact Cauchy horizons generated in finite proper time without this supply mechanism. It gives no generic inextendibility conclusion by itself.
+
+\input{tex/bounds}
+\input{tex/escape}
+\input{tex/point}
+\input{tex/tests}
+\end{document}

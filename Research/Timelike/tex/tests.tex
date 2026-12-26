@@ -1,0 +1,29 @@
+\section{Sharpness, limits and verification}
+
+\paragraph{Initial area fixed.}
+Let $h$ be a metric of curvature $-1$ on a closed hyperbolic three-manifold. The Ricci-flat metric $-ds^2+(1+s)^2h$, $s>-1$, realizes equality in \eqref{sharp} with $S=\{s=0\}$ and $K=1$. Use $P=\{0<s<T\}$ and $Q=\{\max(0,T-w)<s<T\}$. The normal verticals maximize by the speed inequality, and $J=(1+s)^3$. With a flat torus and constant scale the same calculation gives the $K=0$ equality. Allowing unbounded time in the target instead, take $Q=P$ in that flat product. Then the left side of \eqref{lowex} grows linearly.
+
+\paragraph{Asymptotically flat.}
+In Minkowski space take $S=\{t=0\}$, $C=\{0\}$ on that slice, and $Q=\{T-1<t<T,\ |x|<T/2\}$ for $T>2$. Then $w=1$, $\mu(Q)$ has order $T^3$ and even its full past above $S$ has order $T^4$. This shows the exponent $3/4$ in \eqref{grow} cannot be reduced. Without the requirement $Q\subset J^+(C)$ for fixed $C$, use $0<t<1$, $|x|<R$ and let $R\to\infty$. Even the full past above $S$ then has the same order $R^3$ as $Q$.
+
+\paragraph{Sign.}
+On a flat spatial torus with scale $e^s$ the metric has $\Ric=3g$. For a last unit of normal time in $0<s<T$, the ratio $\mu(Q)/\mu(P)$ stays away from zero as $T\to\infty$. Thus \eqref{L3} really uses the sign. For the outflow conditions themselves, the de Sitter flat slicing written in physical spatial coordinates has metric
+\[
+  -dt^2+|dx-x\dx t|^2
+\]
+on $|x|<R$ for $R>1$. Its density and lapse are one and $dr$ is uniformly future increasing on $1+\epsilon<r<R$. This realizes the configuration excluded by Theorem~\ref{out} when the sign is removed.
+
+\paragraph{Checks and status.}
+The accompanying deterministic script tests \eqref{sharp} and the power estimate on mixtures of piecewise affine concave $f$ and exact model geometries. The finite tests check formulae and limiting cases. The arguments above are analytic. Exploratory Lean files on the fork address parts of the geometric proof. No formal verification of this note or resolution of the generic problem is claimed.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}
+\bibitem{CM} F. Cavalletti and A. Mondino, \emph{A sharp isoperimetric-type inequality for Lorentzian spaces satisfying timelike Ricci lower bounds}, \href{https://arxiv.org/abs/2401.03949}{arXiv:2401.03949}, Theorem 1.2.
+\bibitem{CBG} Y. Choquet-Bruhat and R. Geroch, \emph{Global aspects of the Cauchy problem in general relativity}, Commun. Math. Phys. \textbf{14} (1969), 329--335.
+\bibitem{DA} I. D'Ambrosio, \emph{Strong cosmic censorship fails for smooth Einstein--Maxwell data with a positive cosmological constant}, preprint hexagon:2612.08568v1, 26 December 2026.
+\bibitem{LR} H. Lindblad and I. Rodnianski, \emph{Global existence for the Einstein vacuum equations in wave coordinates}, \href{https://arxiv.org/abs/math/0312479}{arXiv:math/0312479}.
+\bibitem{TG} J.-H. Treude and J. D. E. Grant, \emph{Volume comparison for hypersurfaces in Lorentzian manifolds and singularity theorems}, \href{https://arxiv.org/abs/1201.4249}{arXiv:1201.4249}, Theorem 2.6.
+\end{thebibliography}
+\endgroup

@@ -1,0 +1,50 @@
+\section{Contraction from a point and a dichotomy at an exit}
+
+The next argument needs no initial hypersurface. We record the details since it tests the geometry used by the outflow mechanism independently of the normal comparison. We include the point proof to isolate which facts are needed from smooth global Lorentzian geometry.
+
+\begin{thm}[Point comparison]\label{point}
+Let $p$ be any point of a smooth globally hyperbolic four-dimensional spacetime satisfying \eqref{TC}. Let $Q\subset I^+(p)$ be compact, $d(p,x)\ge L>0$ on $Q$, and let $P$ contain the images of all maximizing segments from $p$ to $Q$, apart possibly from $p$. Suppose the length between any two visits to $Q$ on each such segment is at most $w$. Then
+\begin{equation}\label{pt}
+ \mu(Q)\le\left(1-\left(\frac{L}{L+w}\right)^4\right)\mu(P)
+ \le \frac{4w}{L}\,\mu(P).
+\end{equation}
+It suffices to have $d(x,y)\le w$ for $x,y\in Q$. The result for finite-volume $P$ also holds for Borel $Q$ by inner regularity.
+\end{thm}
+
+\begin{proof}
+Use future timelike vectors $v$ at $p$ with $F(v)=\exp_p(v)\in Q$ and $\sqrt{-g(v,v)}=d(p,F(v))$. This set $E$ is closed in the open domain where those timelike exponential maps exist and is $\sigma$-compact by continuity of the distance. Its image is $Q$ by existence of maximizing geodesics. Write $J(v)$ for the absolute volume Jacobian of $F$, using the constant metric at $p$ as source volume.
+
+For $v\in E$, $s\mapsto J(sv)$ is nonincreasing for $0\le s\le1$. In fact there is no conjugate point in the interior of a maximizing segment. In the three-dimensional spacelike orthogonal complement of $\dot\gamma$, take Jacobi fields with zero initial value and orthonormal initial derivatives. Their matrix $Y$ in a parallel frame has $Y(0)=0$, $Y'(0)=I$ and $Y''+\mathcal R Y=0$, where $\mathcal R$ is symmetric and $\tr\mathcal R=\Ric(\dot\gamma,\dot\gamma)$. The Wronskian vanishes since its derivative vanishes. Thus $B=Y'Y^{-1}$ is symmetric. The radial derivative is parallel transport in the radial direction, so
+\[
+  J(sv)=|\det Y(s)|/s^3,\quad
+  \theta=\tr B,\quad
+  \theta'\le-\theta^2/3.
+\]
+For $H=\theta-3/s$ this gives $(s^2 H)'\le-s^2 H^2/3$. Its primitive $s^2H$ tends to zero at the origin since $Y=sI+O(s^3)$. Hence $(\log J(sv))'=H\le0$. Continuity gives the endpoint.
+
+For $0<a<1$, $F$ is injective on $aE$. If two rays meet there, their prefixes both maximize from $p$. Appending the remainder of the second to the first gives another maximizer to the second endpoint. It has no corner, so the two unit tangent vectors agree, and uniqueness and the equal prefix lengths identify the initial vectors. The same reasoning at an intersection of $F(aE)$ and $F(bE)$ for $a<b\le1$ identifies the unit rays, using the continuation on the $a$ side. The later full endpoint is the endpoint of the $a$ ray, at distance $\ell\ge L$ from $p$, and the two endpoints are separated by proper time $(1-a/b)\ell$. Since the earlier endpoint has distance $(a/b)\ell\ge L$, the separation is at least $(b/a-1)L$.
+
+By change of variables, allowing multiplicity only at the final endpoints,
+\[
+   \mu(F(aE))=a^4\int_E J(av)\dx v
+    \ge a^4\int_E J(v)\dx v\ge a^4\mu(Q).
+\]
+For $0<\lambda<L/(L+w)$ the sets $F(\lambda^j E)$, $j=0,1,\ldots$, are pairwise disjoint by the separation bound. Sum and let $\lambda$ increase to $L/(L+w)$. The second bound in \eqref{pt} follows from $1-(1+x)^{-4}\le4x$ for $x\ge0$.
+\end{proof}
+
+\subsection{Finite and infinite time separation}
+
+\begin{cor}\label{dichotomy}
+For a future timelike curve in $I^+(S)$ in the asymptotically flat setting of Theorem~\ref{af}, the following are equivalent.
+\begin{enumerate}
+\item Its time separation from $S$ is bounded.
+\item Its total causal past above $S$ has finite four-volume.
+\end{enumerate}
+Either condition implies a relatively compact common initial past. If time separation is unbounded with relatively compact common initial past, a \emph{single fixed point} before $S$ has unbounded time separation to the curve.
+\end{cor}
+
+\begin{proof}
+Start at one point of the curve, since earlier pasts are nested inside its past. For the first implication \eqref{init} gives a compact initial bound. All its past above $S$ has bounded $\tau$, by the reverse triangle inequality. The normal Jacobian bound $J(y,s)\le(1+k(y)s)^3$ up to cut, integrated on this compact initial set up to the common time bound, gives finite volume. For the other implication \eqref{init} gives a compact initial bound again. If $x_j$ on the curve have $\tau(x_j)\to\infty$, maximizing initial points $y_j$ subconverge to $y\in S$. Choose a compact neighborhood $U$ of a point strictly before $y$ with $U\subset I^-(y)$ and positive volume. Eventually all its points chronologically precede $y_j$ and have distance to $x_j$ at least $\tau(x_j)$. This proves the last assertion as well. Apply Theorem~\ref{point} with time reversed, $p=x_j$, $Q=U$ and $w=\max_{U\times U}d<\infty$. The requisite volumes tend to infinity. But the part below $S$ is in the compact set $J^+(U)\cap J^-(S)$ by the Cauchy property and global hyperbolicity. The part above $S$ lies in the given past of finite volume, a contradiction.
+\end{proof}
+
+The proof also applies for compact Cauchy surfaces, omitting \eqref{init}. An extension chart may see only a small part of the total past. Local square integrability of its connection does not enter Corollary~\ref{dichotomy}.

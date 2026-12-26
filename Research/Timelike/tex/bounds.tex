@@ -1,0 +1,49 @@
+\section{How much volume can be visited briefly?}
+
+Let $S$ be a smooth acausal spacelike hypersurface in a globally hyperbolic spacetime. Assume future causal completeness, meaning $J^-(x)\cap S$ has compact closure in $S$ for each $x\in I^+(S)$. Put $\tau(x)=d(S,x)$. Take the mean curvature convention $H=\operatorname{div}_S n$ for the future unit normal $n$. Let $k=\max(H,0)/3$.
+For a Borel set $Q\subset I^+(S)$ use any measurable $P$ containing the interior of every normal segment maximizing from $S$ to $Q$. Write $V=\mu(P)<\infty$. We only need to cover the open segments to points off the cut locus. Let $A\subset S$ be a measurable set containing their initial points, and write $a=\vols(A)$.
+
+\begin{thm}[Normal flow]\label{normal}
+Suppose \eqref{TC} holds. Let $b\ge0$ be Borel, supported in $Q$, and suppose its proper time integral along each future normal ray before its first cut is at most $w$. Then
+\begin{align}
+  \int b\,\tau\dx\mu&\le4wV,\label{weighted}\\
+  \int b\dx\mu&\le w\left(a+4^{3/4}\left(\int_A k^3\dx\vols\right)^{1/4} V^{3/4}\right).
+  \label{L3}
+\end{align}
+For $b=\ind_Q$, $0<a<\infty$ and $k\le K$ on $A$, the following sharp finite-volume bound holds
+\begin{equation}\label{sharp}
+  \mu(Q)\le a\,\Phi_{K,w}(V/a),\qquad
+  \Phi_{K,w}(v)=
+  \begin{cases}
+   \min(v,w), & K=0,\\
+   \dfrac{1+4Kv-\max\{1,(1+4Kv)^{1/4}-Kw\}^4}{4K}, & K>0.
+  \end{cases}
+\end{equation}
+\end{thm}
+
+\begin{proof}
+We recall the smooth comparison ingredients, to specify exactly which sets and measures occur. The normal exponential map
+$F(y,s)=\exp_y(sn_y)$ with $0<s<\sigma(y)$, for first cut or end time $\sigma$, is a diffeomorphism onto $I^+(S)$ up to the future cut locus, which has measure zero \cite[Theorem 2.6]{TG}. Here $\tau(F(y,s))=s$. Write $F^*\mu=J(y,s)\dx s\dx\vols(y)$. Fix $y$ and suppress it for the moment. Then $J(0)=1$, $J>0$ before cut and $J'/J=\theta$ is the trace of the symmetric normal shape operator $B$. The Riccati equation and \eqref{TC} give
+\[
+ \theta'=-\tr(B^2)-\Ric(\partial_s,\partial_s)\le-\theta^2/3.
+\]
+Consequently $f=J^{1/3}$ is concave, $f(0)=1$, $f'(0)=H(y)/3$. For $0<s<\sigma(y)$ set $v(s)=\int_0^s J(u)\dx u$. Two useful estimates are
+\begin{equation}\label{oned}
+ sJ(s)\le4v(s),\qquad J(s)^{4/3}\le1+4k(y)v(s).
+\end{equation}
+Indeed $f(u)\ge(u/s)f(s)$ for $0<u<s$. Integrating its cube proves the first estimate. The other follows from $(f^4)'=4J f'\le4k(y)J$.
+
+Restore $y$ and let $V_y=\int_0^{\sigma(y)}\ind_P(F(y,s))J(y,s)\dx s$. For every visit to $Q$ before cut, $v(s)\le V_y$ by the segment assumption. Since $\int_A V_y\dx\vols\le V$, the first inequality in \eqref{oned} gives \eqref{weighted} by integration. The second bounds the contribution on each ray by
+$w (1+4k(y)V_y)^{3/4}\le w(1+(4k(y)V_y)^{3/4})$. H\"older gives \eqref{L3}.
+
+For \eqref{sharp}, in the increasing mass variable $v$ the part of the ray selected by $Q$ has ordinary length equal to its contribution $m$ to four-volume per unit initial volume. It lies in $[0,V_y]$. Its cost in proper time is at least the integral over it of $(1+4Kv)^{-3/4}$. This density is decreasing. Among sets of length $m$ the last interval has least cost, by moving the part below $V_y-m$ into the unoccupied part above. Thus
+\[
+   \int_{V_y-m}^{V_y} (1+4Kv)^{-3/4}\dx v\le w.
+\]
+Solving gives $m\le\Phi_{K,w}(V_y)$. This function is increasing and concave. When $K>0$ its derivative is $1$ until $(1+4Kv)^{1/4}=1+Kw$, then
+$1-(1-Kw/(1+4Kv)^{1/4})^3$, which decreases. Jensen proves \eqref{sharp}.
+\end{proof}
+
+The time bound allows disjoint visits and unbounded weights. For example, if $u$ is a nondecreasing smooth time coordinate with range of length $w$ and timelike gradient on $Q$, one can take $b=\ind_Q\sqrt{-g^{-1}(du,du)}$ by reverse Cauchy--Schwarz. It suffices that the total increase during the visits be bounded. A lower bound on the integral of $b$ is then enough for the obstruction.
+
+For comparison, \cite[Theorem 1.2]{CM} bounds the product of a hypersurface area and minimum separation by four times the volume of the cone of maximizing geodesics. The weighted first estimate uses the same one-dimensional comparison. Our finite-volume estimate counts measurable targets with a budget of proper time, retains the initial expansion and does not need positive minimum separation. We use only the classical smooth setting.

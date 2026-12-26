@@ -1,0 +1,36 @@
+\section{Removing the initial area from the estimate}
+
+Consider any smooth vacuum data $(h,K)$ on a connected three-manifold $S$ with finitely many asymptotically flat ends and compact remainder. Assume proper escape and the symbol bounds
+\[
+   D^j(h-\delta)=O(r^{-1-j}),\qquad D^j K=O(r^{-2-j})\qquad(j\ge0)
+\]
+in Euclidean end charts. Use the corresponding smooth maximal globally hyperbolic vacuum development. Extend $r$ to a positive continuous function on $S$.
+
+\begin{lem}[Time and volume cost of distant initial points]\label{r}
+Fix a compact $C\subset S$. If $x\in J^+(C)$ and $y\in S\cap J^-(x)$, then, with constants depending only on the data, charts and $C$,
+\begin{equation}\label{init}
+ r(y)\le C_1(1+\tau(x)),\qquad
+ r(y)^4\le C_2\big(1+\mu(J^+(S)\cap J^-(x))\big).
+\end{equation}
+\end{lem}
+
+\begin{proof}
+We give the scale and domain details. At a sufficiently large radius $R=r(y)$ take spatial coordinates $z=(x_{\rm end}-y)/R$ and a time coordinate $u=T/R$. Divide the metric by $R^2$. In $|z|<1/3$ the scaled data differ from Euclidean data with zero second form by $O(R^{-1})$ in every fixed smooth norm. The second form in these coordinates has components $R K_{ij}(y+Rz)$. Use wave data with initial unit lapse, zero shift and time derivatives set by the second form and the wave gauge. Cut off the perturbation smoothly outside $|z|<1/4$, using only the original data in $|z|<1/3$. The reduced quasilinear wave system on $\R^3$ now has compactly supported perturbations of size $O(R^{-1})$ in each fixed high Sobolev norm. Smooth local existence and continuous dependence at flat data give a uniform interval on which the scaled metric is uniformly close to Minkowski. The constrained part is vacuum by finite propagation for the wave gauge constraint \cite[Section 4]{LR}. We may use coordinate speed less than $2$ for all causal curves, all speeds at most $1/2$ are timelike, and the volume density and the length per unit $u$ of verticals are bounded below by a positive constant.
+
+In particular we have the region $|z|+3|u|<1/4$, $|u|<u_0$ with $u_0>0$ independent of $y$. Here is one justification that the whole region is present in the marked development. A short product development on $S$ can be taken in wave map gauge for a product background flat on the ends. Uniform short time follows by local well-posedness in a finite cover of the compact part and uniformly controlled exterior balls, taking the background lapse one and shift zero initially. On balls beyond the compact part the same reduced equations and initial chart agree after constant scaling, so uniqueness on the corresponding speed-two cones identifies the overlap. Glue the displayed region and this short product in the same product manifold. Toward time zero in the added region, $|z|+3|u|$ strictly decreases along causal curves. In the short product the speed is bounded relative to a complete auxiliary metric. Thus every inextendible causal curve meets time zero exactly once. The union embeds into the marked development by \cite{CBG}.
+
+Choose $0<\eta<\min(u_0/2,1/64)$. Follow a causal curve from $y$ to $x$. Before $u=\eta$ it stays within $|z|\le 2u$, hence strictly inside the region. If $x$ occurred there or at that level, all past causal curves from $x$ would hit the initial slice within $|z|\le4\eta$ by the same speed bound and compact continuation. Indeed a curve in the full development can be followed inside this chart up to time zero, and the slice is acausal. This contradicts $x\in J^+(C)$ for $R$ large. At the crossing $(\eta,z_*)$ the vertical from $(0,z_*)$ has length at least $cR$. The cone $0<u<\eta$, $|z-z_*|<(\eta-u)/2$ lies in the causal past and has volume at least $c'R^4$. This proves both inequalities for large $R$. Increase the constants on the remaining compact part.
+\end{proof}
+
+\begin{thm}[Asymptotically flat estimate]\label{af}
+With $Q\subset I^+(S)\cap J^+(C)$ and $P,b,w$ as in Theorem~\ref{normal}, one has
+\begin{equation}\label{grow}
+   \int b\dx\mu\le C_3\, w(1+V^{3/4}).
+\end{equation}
+In particular $P$ need only contain maximizing segments, even for targets with growing initial causal pasts.
+\end{thm}
+\begin{proof}
+Split $Q$ at $\tau=L\ge1$. The part with $\tau\ge L$ costs at most $4wV/L$ by \eqref{weighted}. For the remaining part all initial points lie in $r<C_1(1+L)$ by \eqref{init}. This set has volume $O(L^3)$, while $\int_S k^3\dx\vols<\infty$ since $k=O(r^{-2})$. Apply \eqref{L3} there and choose $L=\max(1,V^{1/4})$.
+\end{proof}
+
+In particular let $x_j$ run up any future timelike exit to a continuous extension, starting in $I^+(S)$. All these points are in the future of one point of $S$. If their joint initial past is noncompact in the sense of unbounded $r$, both $\tau(x_j)$ and the four-volume of their past above $S$ tend to infinity by monotonicity. A proper-time bound on the exit curve itself supplies neither bound. Keeping this distinction is essential for applying the estimate to a weak null boundary.
