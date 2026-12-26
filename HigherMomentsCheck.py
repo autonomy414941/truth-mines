@@ -4,7 +4,7 @@ No numerical Satake sampling, external data or third-party dependencies.
 """
 from collections import Counter
 from itertools import combinations_with_replacement
-from math import comb, gcd
+from math import comb, factorial, gcd
 
 
 def fundamental(coefficients, dual=False):
@@ -20,6 +20,19 @@ def fundamental(coefficients, dual=False):
 
 def dim(a, b):
     return (a + 1)*(b + 1)*(a + b + 2)//2
+
+
+def hook_sum(j):
+    """Schur-Weyl multiplicity by all three-row standard tableau counts."""
+    total = 0
+    for c in range(j//3+1):
+        for b in range(c, (j-c)//2+1):
+            a = j-b-c
+            numerator = factorial(j)*(a-b+1)*(a-c+2)*(b-c+1)
+            denominator = factorial(a+2)*factorial(b+1)*factorial(c)
+            assert numerator % denominator == 0
+            total += (numerator//denominator)**2
+    return total
 
 
 def first_collision(h, ell):
@@ -38,6 +51,7 @@ def check():
     for j in range(36):
         assert sum(c*dim(*p) for p, c in powers.items()) == 9**j
         constants.append(powers[0, 0])
+        assert constants[-1] == hook_sum(j)
         if j >= 3:
             m = 3*j//2-1
             boundary = set()
@@ -58,7 +72,7 @@ def check():
     for d in range(1, 40):
         for i in range(60):
             assert comb(i+d-1,i)**2 <= comb(i+d*d-1, i)
-    print("Verified the degree boundary to j=35, two Pieri formulas, dimension,")
+    print("Verified all hook sums and the degree boundary to j=35, two Pieri formulas, dimension,")
     print("the collision cutoff for h,l <= 26, and sample divisor inequalities.")
     print("c_0 through c_10:", *constants[:11])
 
