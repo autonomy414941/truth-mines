@@ -98,7 +98,7 @@ theorem whittakerFamilyPair_mirabolic_to_quotient (μ : Measure G) [μ.IsHaarMea
       (terminalFamilyPair_integral j φ ψ w hjI hφ hψ hw μ).symm
     _ = ∫ g in exactDomain (rationalWhittakerNormOne (K:=K) (by omega : 1≤n+1)),
         whittakerPairStage 1 (φ (j g)) (ψ (j g)) w g ∂μ :=
-      (whittakerFamilyPair_induction j φ ψ w hj hjI hφc hψc hφ hψ hwc hw (le_refl (n+1)) μ hd₁ hd₂).symm
+      (whittakerFamilyPair_induction j φ ψ w hj hjI hφc hψc hφ (fun x=>(hψ x).left_invariant) hwc hw (le_refl (n+1)) μ hd₁ hd₂).symm
     _ = _ :=
       whittakerFamilyPair_one_to_adelicQuotient j φ ψ w hj hjI hφc hψc hφ hψ hwc hw
         (by omega : 1≤n+1) μ
