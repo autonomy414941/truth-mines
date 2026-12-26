@@ -44,20 +44,20 @@ theorem refinedGysin_fundamental_universal_top {d : ℕ} (hp : PureFieldDimensio
     letI := noetherianOverField sZ
     letI : (J).subscheme.IsSeparated := ⟨by rw [←terminal.comp_from sZ]; infer_instance⟩
     letI := completionProper J
-    letI : IsProper π := (H.proper_flat _ _ _ _ _).1
+    letI : IsProper π := ((H).proper_flat _ _ _ _ _).1
     letI := noetherianOverField sP
     letI := noetherianOverField sD
     letI := completedRefinedCone_proper f I c h s
     let e := (Category.assoc ..).symm.trans (completedRefinedCone_toCenter f I c h =≫ sZ)
     refinedGysin f I c h s p (fieldFundamentalFamily s (p+c)) =
-      Graded.push π sZ sP rfl (((-1:ℤ)^c) • chowChernFamily S.X₁ sP c hK c
+      Graded.push π sZ sP rfl (((-1:ℤ)^c) • chowChernFamily (S).X₁ sP c hK c
         (Graded.push γ sP sD e (fieldFundamentalFamily sD))) p := by
   classical
   let := noetherianOverField s
   let := noetherianOverField sZ
   let : (J).subscheme.IsSeparated := ⟨by rw [←terminal.comp_from sZ]; infer_instance⟩
   let := completionProper J
-  let : IsProper π := (H.proper_flat _ _ _ _ _).1
+  let : IsProper π := ((H).proper_flat _ _ _ _ _).1
   let := noetherianOverField sP
   let := noetherianOverField sD
   let := completedRefinedCone_proper f I c h s

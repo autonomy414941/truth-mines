@@ -66,9 +66,9 @@ theorem completedRefinedCone_finite_cartesian :
   constructor
   · rintro ⟨v,hv⟩
     obtain ⟨a,rfl⟩ := (regularConeIso I c h).hom.surjective v
-    refine ⟨a,e.hom.injective ?_⟩
+    refine ⟨a,(e).hom.injective ?_⟩
     exact (square_apply (ConeSegre.regularConeInCompletion I c h) a).trans hv
   · rintro ⟨a,ha⟩
-    exact ⟨regularConeMap I c h a,(square_apply (ConeSegre.regularConeInCompletion I c h) a).symm.trans (congrArg e.hom ha)⟩
+    exact ⟨regularConeMap I c h a,(square_apply (ConeSegre.regularConeInCompletion I c h) a).symm.trans (congrArg (e).hom ha)⟩
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 end

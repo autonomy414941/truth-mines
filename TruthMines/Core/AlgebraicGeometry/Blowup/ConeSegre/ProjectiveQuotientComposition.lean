@@ -19,6 +19,7 @@ variable {X : Scheme.{u}} {E F G : X.Modules} {e f g : ℕ}
 variable (he : HasLocalFrames E e) (hf : HasLocalFrames F f) (hg : HasLocalFrames G g)
 variable (q : E ⟶ F) (t : F ⟶ G) [Epi q] [Epi t]
 
+omit [Epi q] [Epi t] in
 private theorem quotientGraded_comp (U : X.Opens) :
     (VectorTotalSpace.linearGraded (Quotient.sections t U)).comp
       (VectorTotalSpace.linearGraded (Quotient.sections q U)) =
@@ -34,7 +35,7 @@ private theorem quotientGraded_comp (U : X.Opens) :
 
 /-- The genuine projective quotient embedding is contravariantly functorial. -/
 theorem projectiveQuotient_comp :
-    Quotient.map hf hg t ≫ Quotient.map he hf q = Quotient.map he hg (q ≫ t) := by
+    Projectivization.Quotient.map hf hg t ≫ Projectivization.Quotient.map he hf q = Projectivization.Quotient.map he hg (q ≫ t) := by
   apply Scheme.hom_ext_of_forall
   intro z
   let x := projection G g hg z
@@ -53,9 +54,9 @@ theorem projectiveQuotient_comp :
   · rw [←j.isoOpensRange_inv_comp]
     simp only [Category.assoc]
     apply congrArg (j.isoOpensRange.inv ≫ ·)
-    rw [show j ≫ Quotient.map hf hg t ≫ _ = _ from Quotient.map_on_chart_assoc hf hg t B _,
-      show chartIn F f hf B.tgt ≫ Quotient.map he hf q = _ from Quotient.map_on_chart he hf q A,
-      show j ≫ Quotient.map he hg (q ≫ t) = _ from Quotient.map_on_chart he hg (q ≫ t) C,
+    rw [show j ≫ Projectivization.Quotient.map hf hg t ≫ _ = _ from Quotient.map_on_chart_assoc hf hg t B _,
+      show chartIn F f hf B.tgt ≫ Projectivization.Quotient.map he hf q = _ from Quotient.map_on_chart he hf q A,
+      show j ≫ Projectivization.Quotient.map he hg (q ≫ t) = _ from Quotient.map_on_chart he hg (q ≫ t) C,
       ←Category.assoc,hl]
 
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity

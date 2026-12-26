@@ -61,8 +61,8 @@ theorem affine_normal_cone_chern_moments :
   let := noetherianOverField sZ
   let : (J).subscheme.IsSeparated := ⟨by rw [←terminal.comp_from sZ]; infer_instance⟩
   let := completionProper J
-  let : IsProper π := (H.proper_flat _ _ _ _ _).1
-  let : Flat π := (H.proper_flat _ _ _ _ _).2
+  let : IsProper π := ((H).proper_flat _ _ _ _ _).1
+  let : Flat π := ((H).proper_flat _ _ _ _ _).2
   let := noetherianOverField sP
   let := noetherianOverField sD
   let := noetherianOverField sV

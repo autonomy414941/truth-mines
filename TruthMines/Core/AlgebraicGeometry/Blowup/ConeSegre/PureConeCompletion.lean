@@ -12,7 +12,7 @@ nilpotents. No flatness of the center and no reduction is assumed. -/
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 open TruthMines.Core.Geometry.EtaleMotives
 namespace TruthMines.Core.AlgebraicGeometry.Blowup
-open ChowPush SingularTame
+open ChowPush SingularTame ProjectiveSpace
 universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -30,7 +30,9 @@ theorem pureFieldDimension_effective [AlgebraicGeometry.IsNoetherian X]
   have hn : closedSubschemeCycle b.ker x ≠ 0 := by
     rw [closedSubschemeCycle_kernel]
     change cycleExtend ⟨b,b.isClosedEmbedding.injective⟩ (fundamentalCycle Z) (b η.val) ≠ 0
-    rw [cycleExtend_apply_image,fundamentalCycle_apply,if_pos η.prop]
+    have atη : cycleExtend (X := Z) (Y := X) ⟨b,b.isClosedEmbedding.injective⟩ (fundamentalCycle Z) (b η.val) =
+        fundamentalCycle Z η.val := cycleExtend_apply_image (X := Z) (Y := X) ⟨b,b.isClosedEmbedding.injective⟩ (fundamentalCycle Z) η.val
+    rw [atη,fundamentalCycle_apply,ite_eq_left η.prop]
     exact_mod_cast (genericMultiplicity_pos η.prop).ne'
   obtain ⟨V,hV⟩ := hb
   let i := V.idx x
@@ -65,6 +67,7 @@ variable (I : X.IdealSheafData) (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s]
 local notation "π" => exceptionalToOldCenter I
 local notation "B" => I.map (axisZero X)
 local notation "π₀" => affineTimeBase X
+omit [IsSeparated s] in
 /-- The projective completion P(C⊕1) of the intrinsic normal cone has
 the ambient dimension, for an arbitrary closed center. -/
 theorem completed_normal_pure {d : ℕ} (hp : PureFieldDimension s d) :
@@ -79,8 +82,10 @@ theorem completed_normal_pure {d : ℕ} (hp : PureFieldDimension s d) :
   let v := (affineExceptionalIso I).inv
   let sZ := π ≫ I.subschemeι ≫ s
   let sB := divisorInBlowup B ≫ projection B ≫ π₀ ≫ s
+  let := noetherianOverField sZ
+  let := noetherianOverField sB
   have hv : v ≫ sB = sZ := by
-    change (affineExceptionalIso I).inv ≫ _ = _
+    dsimp only [v,sB,sZ]
     rw [←affineExceptional_overField I s,Iso.inv_hom_id_assoc]
   have ha : PureFieldDimension (π₀ ≫ s) (d+1) := by
     simpa using pureFieldDimension_flat π₀ s hp (affineBundle_pureDimension PUnit.{u+1} X)

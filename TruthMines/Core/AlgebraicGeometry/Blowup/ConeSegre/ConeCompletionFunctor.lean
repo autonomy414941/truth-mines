@@ -77,7 +77,7 @@ theorem namedCompletionMap_comp (b : Z ⟶ Y) (K : Z.IdealSheafData) (eK : K=J.c
     apply (cancel_mono (divisorInBlowup (I.map (axisZero X)))).mp
     rw [Category.assoc,namedAffine_inBlowup,←Category.assoc,namedAffine_inBlowup,Category.assoc,ht,namedAffine_inBlowup]
   apply (cancel_epi (affineExceptionalIso K).hom).mp
-  rw [namedAffine_inCompletion_assoc,Category.assoc,namedAffine_inCompletion,←Category.assoc,ha,namedAffine_inCompletion]
+  rw [namedAffine_inCompletion_assoc,namedAffine_inCompletion I f J e,←Category.assoc,ha,namedAffine_inCompletion I g K eg]
 
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 end

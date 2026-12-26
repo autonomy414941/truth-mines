@@ -12,6 +12,7 @@ open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts
@@ -37,8 +38,8 @@ normal-bundle pullback of its signed Chern-weighted hyperplane moments. -/
 theorem signedCompletionMoments_pulled :
     letI : Y.IsSeparated := ⟨by rw [←terminal.comp_from s]; infer_instance⟩
     letI := noetherianOverField s
-    letI : IsProper π := (H.proper_flat _ _ _ _ _).1
-    letI : Flat π := (H.proper_flat _ _ _ _ _).2
+    letI : IsProper π := ((H).proper_flat _ _ _ _ _).1
+    letI : Flat π := ((H).proper_flat _ _ _ _ _).2
     letI := noetherianOverField (π ≫ s)
     letI := noetherianOverField (q ≫ s)
     let eu : u ≫ π ≫ s = q ≫ s := (Category.assoc ..).symm.trans (pulledFiniteOpen_base f E r he =≫ s)
@@ -48,8 +49,8 @@ theorem signedCompletionMoments_pulled :
   classical
   let : Y.IsSeparated := ⟨by rw [←terminal.comp_from s]; infer_instance⟩
   let := noetherianOverField s
-  let : IsProper π := (H.proper_flat _ _ _ _ _).1
-  let : Flat π := (H.proper_flat _ _ _ _ _).2
+  let : IsProper π := ((H).proper_flat _ _ _ _ _).1
+  let : Flat π := ((H).proper_flat _ _ _ _ _).2
   let := noetherianOverField (π ≫ s)
   let := noetherianOverField (q ≫ s)
   intro y

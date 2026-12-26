@@ -41,7 +41,7 @@ local notation "iF" => VectorTotalSpace.infinity F r hf
 theorem augmentedPullIso_fst :
     (augmentedPullIso f E).hom ≫ (biprod.fst : B ⟶ F) =
       (Scheme.Modules.pullback f).map (biprod.fst : A ⟶ E) := by
-  simp [augmentedPullIso,Functor.mapBiprod_hom]
+  simp [augmentedPullIso]
 
 /-- The missing hyperplane, not just its cohomology class, is natural. -/
 @[reassoc] theorem completionBaseMap_infinity :
@@ -54,10 +54,10 @@ theorem augmentedPullIso_fst :
     have : G.IsLeftAdjoint := (Scheme.Modules.pullbackPushforwardAdjunction f).isLeftAdjoint
     infer_instance
   rw [VectorTotalSpace.infinity_eq_quotient,VectorTotalSpace.infinity_eq_quotient]
-  change Quotient.map hB hf p ≫ Quotient.map hP hB α.hom ≫ ChangeBase.map f A (r+1) hA = _
-  rw [←Category.assoc,projectiveQuotient_comp hP hB hf α.hom p,
-    show α.hom ≫ p = G.map (biprod.fst : A ⟶ E) from augmentedPullIso_fst f E]
-  exact Quotient.changeBase_comm f hA he _
+  change Projectivization.Quotient.map hB hf p ≫ Projectivization.Quotient.map hP hB α.hom ≫ ChangeBase.map f A (r+1) hA = _
+  rw [←Category.assoc,projectiveQuotient_comp hP hB hf α.hom p]
+  simpa only [show α.hom ≫ p = G.map (biprod.fst : A ⟶ E) from augmentedPullIso_fst f E] using
+    (Quotient.changeBase_comm f hA he (biprod.fst : A ⟶ E))
 
 theorem completionBaseMap_infinity_cartesian :
     IsPullback iF (ChangeBase.map f E r he) m i := by

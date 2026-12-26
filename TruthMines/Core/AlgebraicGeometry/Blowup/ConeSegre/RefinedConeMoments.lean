@@ -52,7 +52,7 @@ theorem pushed_normal_cone_moment (i : ℕ) :
     letI := noetherianOverField sZ
     letI : (J).subscheme.IsSeparated := ⟨by rw [←terminal.comp_from sZ]; infer_instance⟩
     letI := completionProper J
-    letI : IsProper π := (H.proper_flat _ _ _ _ _).1
+    letI : IsProper π := ((H).proper_flat _ _ _ _ _).1
     letI := noetherianOverField sP
     letI := noetherianOverField sD
     letI := completedRefinedCone_proper f I c h s
@@ -62,7 +62,7 @@ theorem pushed_normal_cone_moment (i : ℕ) :
   let := noetherianOverField sZ
   let : (J).subscheme.IsSeparated := ⟨by rw [←terminal.comp_from sZ]; infer_instance⟩
   let := completionProper J
-  let : IsProper π := (H.proper_flat _ _ _ _ _).1
+  let : IsProper π := ((H).proper_flat _ _ _ _ _).1
   let := noetherianOverField sP
   let := noetherianOverField sD
   let := completedRefinedCone_proper f I c h s
@@ -78,7 +78,7 @@ theorem finite_restriction_pushed_cone :
     letI := noetherianOverField s
     letI := noetherianOverField sZ
     letI := completionProper J
-    letI : IsProper π := (H.proper_flat _ _ _ _ _).1
+    letI : IsProper π := ((H).proper_flat _ _ _ _ _).1
     letI := noetherianOverField sP
     letI := noetherianOverField sV
     letI := noetherianOverField sD
@@ -90,7 +90,7 @@ theorem finite_restriction_pushed_cone :
   let := noetherianOverField s
   let := noetherianOverField sZ
   let := completionProper J
-  let : IsProper π := (H.proper_flat _ _ _ _ _).1
+  let : IsProper π := ((H).proper_flat _ _ _ _ _).1
   let := noetherianOverField sP
   let := noetherianOverField sV
   let := noetherianOverField sD

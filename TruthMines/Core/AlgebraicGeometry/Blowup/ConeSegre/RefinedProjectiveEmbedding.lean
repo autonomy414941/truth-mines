@@ -36,7 +36,7 @@ private def namedCenter {B T : Scheme.{u}} (D : B.IdealSheafData) (a : T ⟶ B)
     (D' : T.IdealSheafData) (eq : D'=D.comap a) :
     namedCenter D a D' eq ≫ D.subschemeι = D'.subschemeι ≫ a := by
   subst D'
-  simpa [namedCenter] using (ChangeAmbient.centerCartesian a D).w.symm
+  simp [namedCenter]
 
 @[reassoc] private theorem namedCompletion_center {B T : Scheme.{u}} (D : B.IdealSheafData) (a : T ⟶ B)
     (D' : T.IdealSheafData) (eq : D'=D.comap a) :
@@ -67,11 +67,11 @@ theorem completedRefinedCone_closed_overField {k : Type u} [Field k] (s : Y ⟶ 
     rw [Category.assoc,←(ChangeAmbient.centerCartesian u I).w,←Category.assoc,namedCenter_base,Category.assoc,bu]
     exact (ChangeAmbient.centerCartesian f I).w
   let sq := segreCompletionMap_cartesian I u
-  have er : eR.inv ≫ exceptionalToOldCenter I=π := by
+  have er : (eR).inv ≫ exceptionalToOldCenter I=π := by
     rw [←ConeSegre.regularCompletedBundleIso_over I c h,Iso.inv_hom_id_assoc]
-  have ht : (m ≫ eR.inv) ≫ exceptionalToOldCenter I = (πF ≫ v) ≫ w := by
+  have ht : (m ≫ (eR).inv) ≫ exceptionalToOldCenter I = (πF ≫ v) ≫ w := by
     rw [Category.assoc,er,completionBaseMap_over,Category.assoc,vw]
-  let k₀ := sq.lift (m ≫ eR.inv) (πF ≫ v) ht
+  let k₀ := sq.lift (m ≫ (eR).inv) (πF ≫ v) ht
   have eq : γ ≫ k₀ = L := by
     apply sq.hom_ext
     · rw [Category.assoc,sq.lift_fst,←Category.assoc,completedRefinedCone_toOriginal,Category.assoc,
