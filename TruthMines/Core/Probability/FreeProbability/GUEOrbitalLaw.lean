@@ -109,13 +109,17 @@ theorem standardGUELaw_character (N : ℕ) (A : Matrix (Fin N) (Fin N) ℂ) :
   simp_rw [he]
   exact standardGUE_character _ (hermitianPart_isHermitian A)
 
-theorem gueOrbitalLaw_character (N : ℕ) [NeZero N] (A : Matrix (Fin N) (Fin N) ℂ) :
-    (∫ H,Complex.exp (((A*H).trace.re:ℂ)*Complex.I) ∂gueOrbitalLaw N)=
-      Complex.exp (-(hermitianPart A*hermitianPart A).trace/2) := by
-  haveI : IsProbabilityMeasure (gueEigenvalueLaw N) := gueEigenvalueLaw_probability N
+/-- The trace character of a Haar-conjugated random diagonal, for
+any actual real spectral probability. The test is reduced by the
+native Hermitian spectral theorem. -/
+theorem spectralOrbitalLaw_character (N : ℕ) [NeZero N] (P : Measure (Fin N→ℝ))
+    [IsProbabilityMeasure P] (A : Matrix (Fin N) (Fin N) ℂ) :
+    (∫ H,Complex.exp (((A*H).trace.re:ℂ)*Complex.I) ∂Measure.map
+      (fun p : (Fin N→ℝ)×UN N=>orbitalDiagonal p.1 p.2) (P.prod (unHaar N)))=
+      ∫ x,hcizUN Complex.I (realDiagonal (hermitianPart_isHermitian A).eigenvalues) (realDiagonal x) ∂P := by
   let B := hermitianPart A
   have hB : B.IsHermitian := hermitianPart_isHermitian A
-  rw [gueOrbitalLaw,integral_map (continuous_orbitalDiagonal N).measurable.aemeasurable (by fun_prop)]
+  rw [integral_map (continuous_orbitalDiagonal N).measurable.aemeasurable (by fun_prop)]
   have he (p : (Fin N→ℝ)×UN N) :
       Complex.exp (((A*orbitalDiagonal p.1 p.2).trace.re:ℂ)*Complex.I)=
         Complex.exp (Complex.I*(B*orbitalDiagonal p.1 p.2).trace) := by
@@ -126,17 +130,26 @@ theorem gueOrbitalLaw_character (N : ℕ) [NeZero N] (A : Matrix (Fin N) (Fin N)
   have hcont : Continuous (fun p : (Fin N→ℝ)×UN N=>Complex.exp (Complex.I*(B*orbitalDiagonal p.1 p.2).trace)) :=
     Complex.continuous_exp.comp (continuous_const.mul (continuous_const.mul (continuous_orbitalDiagonal N)).matrix_trace)
   have hi : Integrable (fun p : (Fin N→ℝ)×UN N=>Complex.exp (Complex.I*(B*orbitalDiagonal p.1 p.2).trace))
-      ((gueEigenvalueLaw N).prod (unHaar N)) :=
+      (P.prod (unHaar N)) :=
     Integrable.of_bound hcont.aestronglyMeasurable 1 (Filter.Eventually.of_forall (fun p=>
       le_of_eq (orbitalCharacter_norm B hB p.1 p.2)))
   rw [integral_prod _ hi]
   change (∫ x : Fin N→ℝ,∫ u : UN N,Complex.exp (Complex.I*(B*orbitalDiagonal x u).trace)
-    ∂unHaar N ∂gueEigenvalueLaw N)=_
+    ∂unHaar N ∂P)=_
   have hhciz (x : Fin N→ℝ) :
       (∫ u : UN N,Complex.exp (Complex.I*(B*orbitalDiagonal x u).trace) ∂unHaar N)=
         hcizUN Complex.I B (realDiagonal x) := by
     simp [hcizUN,orbitalDiagonal,Matrix.mul_assoc]
   simp_rw [hhciz,hcizUN_left_spectral Complex.I hB]
+  rfl
+
+theorem gueOrbitalLaw_character (N : ℕ) [NeZero N] (A : Matrix (Fin N) (Fin N) ℂ) :
+    (∫ H,Complex.exp (((A*H).trace.re:ℂ)*Complex.I) ∂gueOrbitalLaw N)=
+      Complex.exp (-(hermitianPart A*hermitianPart A).trace/2) := by
+  haveI : IsProbabilityMeasure (gueEigenvalueLaw N) := gueEigenvalueLaw_probability N
+  rw [gueOrbitalLaw,spectralOrbitalLaw_character N (gueEigenvalueLaw N) A]
+  let B := hermitianPart A
+  have hB : B.IsHermitian := hermitianPart_isHermitian A
   rw [integral_gueEigenvalueLaw]
   change (spectralNormalizer N:ℂ)⁻¹*orbitalSpectralIntegral N hB.eigenvalues=_
   rw [orbitalSpectralIntegral_eq,← mul_assoc,inv_mul_cancel₀ (by exact_mod_cast (spectralNormalizer_pos N).ne'),one_mul]
@@ -144,34 +157,45 @@ theorem gueOrbitalLaw_character (N : ℕ) [NeZero N] (A : Matrix (Fin N) (Fin N)
   rw [← GaussianWick.Wishart.trace_pow_eigenvalues N 2 B hB,pow_two]
 
 set_option maxHeartbeats 800000 in
-/-- Equality of the full actual matrix laws; hence the Gaussian
-Vandermonde-square law is the unordered eigenvalue distribution. -/
-theorem standardGUE_orbital_law (N : ℕ) [NeZero N] :
-    standardGUELaw N=gueOrbitalLaw N := by
+/-- Equality of all real trace characteristics determines the actual
+finite matrix probability measures. -/
+theorem matrixLaw_ext_character (N : ℕ) (P Q : Measure (Matrix (Fin N) (Fin N) ℂ))
+    [IsFiniteMeasure P] [IsFiniteMeasure Q]
+    (h : ∀ A : Matrix (Fin N) (Fin N) ℂ,
+      (∫ H,Complex.exp (((A*H).trace.re:ℂ)*Complex.I) ∂P)=
+        ∫ H,Complex.exp (((A*H).trace.re:ℂ)*Complex.I) ∂Q) : P=Q := by
   let V := Fin N→Fin N→ℂ
   let e := Matrix.ofMeasurableEquiv (Fin N) (Fin N) ℂ
-  let P : Measure V := Measure.map e.symm (standardGUELaw N)
-  let Q : Measure V := Measure.map e.symm (gueOrbitalLaw N)
-  haveI : IsProbabilityMeasure (standardGUELaw N) := standardGUELaw_probability N
-  haveI : IsProbabilityMeasure (gueOrbitalLaw N) := gueOrbitalLaw_probability N
-  haveI : IsProbabilityMeasure P := by dsimp [P]; infer_instance
-  haveI : IsProbabilityMeasure Q := by dsimp [Q]; infer_instance
+  let P' : Measure V := Measure.map e.symm P
+  let Q' : Measure V := Measure.map e.symm Q
+  haveI : IsFiniteMeasure P' := by dsimp [P']; infer_instance
+  haveI : IsFiniteMeasure Q' := by dsimp [Q']; infer_instance
   let L : (Fin N→Fin N→ℂ) →ₗ[ℝ] Matrix (Fin N) (Fin N) ℂ →ₗ[ℝ] ℝ := realTracePair N
   have hL : Continuous (fun p : (Fin N→Fin N→ℂ) × Matrix (Fin N) (Fin N) ℂ=>L p.1 p.2) :=
     continuous_realTracePair N
   have hn : ∀ v ≠ 0,L v ≠ 0 := realTracePair_ne_zero (N:=N)
-  have he : P=Q := by
+  have he : P'=Q' := by
     apply MeasureTheory.ext_of_integral_char_eq (L:=L) Real.continuous_probChar Real.probChar_ne_one hn hL
     intro w
-    dsimp only [P,Q]
+    dsimp only [P',Q']
     rw [integral_map_equiv,integral_map_equiv]
-    change (∫ H,Complex.exp (((w*H).trace.re:ℂ)*Complex.I) ∂standardGUELaw N)=
-      ∫ H,Complex.exp (((w*H).trace.re:ℂ)*Complex.I) ∂gueOrbitalLaw N
-    rw [standardGUELaw_character,gueOrbitalLaw_character]
+    change (∫ H,Complex.exp (((w*H).trace.re:ℂ)*Complex.I) ∂P)=
+      ∫ H,Complex.exp (((w*H).trace.re:ℂ)*Complex.I) ∂Q
+    exact h w
   have hm := congrArg (Measure.map e) he
-  simp only [P,Q,Measure.map_map e.measurable e.symm.measurable,MeasurableEquiv.self_comp_symm,
+  simp only [P',Q',Measure.map_map e.measurable e.symm.measurable,MeasurableEquiv.self_comp_symm,
     Measure.map_id] at hm
   exact hm
+
+/-- Equality of the full actual matrix laws; hence the Gaussian
+Vandermonde-square law is the unordered eigenvalue distribution. -/
+theorem standardGUE_orbital_law (N : ℕ) [NeZero N] :
+    standardGUELaw N=gueOrbitalLaw N := by
+  haveI := standardGUELaw_probability N
+  haveI := gueOrbitalLaw_probability N
+  apply matrixLaw_ext_character N
+  intro A
+  rw [standardGUELaw_character,gueOrbitalLaw_character]
 
 /-- The actual unordered spectrum of each native unitary orbit is the
 diagonal tuple, including repetitions and multiplicities. -/
