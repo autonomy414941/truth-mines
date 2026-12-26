@@ -14,7 +14,7 @@ over the algebraic closure. -/
 @[expose] public section
 namespace TruthMines.Results.SharpInseparableSlice.Lower
 
-open Finset Module Core.Algebra.SliceRank
+open Finset Module Core.Algebra.SliceRank TensorProduct Algebra.TensorProduct Filter Topology
 open Core.Algebra.TensorStrength (assemble layer layer_mul layer_zero past_top word)
 open PureBasis PureRoots Digits Volume TailCoupling
 open scoped TensorProduct Classical
@@ -44,7 +44,8 @@ private def fieldPair (D : L→ₗ[K]K) (c : L) : L→ₗ[K]Module.Dual K L wher
         intro a x
         simp only [Algebra.smul_def,smul_eq_mul]
         rw [show c * v * (algebraMap K L a*x) = algebraMap K L a*(c*v*x) by ring,
-          ← Algebra.smul_def,map_smul,smul_eq_mul] }
+          ← Algebra.smul_def,map_smul,smul_eq_mul]
+        simp }
   map_add' v w := by ext u; simp [mul_add,add_mul]
   map_smul' a v := by
     ext u
@@ -57,7 +58,8 @@ private theorem fieldPair_injective (D : L→ₗ[K]K) (hD : D 1=1) {c : L} (hc :
   rw [Submodule.eq_bot_iff]
   intro v hv
   by_contra hn
-  have h := congrFun (LinearMap.mem_ker.mp hv) ((c*v)⁻¹)
+  have hv' : fieldPair D c v = 0 := LinearMap.mem_ker.mp hv
+  have h := congrArg (fun f : Module.Dual K L => f ((c*v)⁻¹)) hv' 
   change D (c*v*(c*v)⁻¹)=0 at h
   rw [mul_inv_cancel₀ (mul_ne_zero hc hn),hD] at h
   exact one_ne_zero h
@@ -92,7 +94,8 @@ theorem ground_full (hd : 2≤ d) (D : L→ₗ[K]K) (hD : D 1=1) (b : Basis I K 
   have hc : c≠0 := prod_ne_zero_iff.mpr fun i _ => hw0 i
   have hLift (i : Fin d) {v : L} (hv : v∈V i) : b.equivFun v∈U i := by
     obtain ⟨y,hy,rfl⟩ := hv
-    simpa using hy
+    change b.equivFun (b.equivFun.symm y)∈U i
+    rwa [LinearEquiv.apply_symm_apply]
   have hzero (u v : L) (hu : u∈V j) (hv : v∈V k) : D (c*v*u)=0 := by
     let y (i : Fin d) := if i=j then u else if i=k then v else w i
     have hy (i : Fin d) : y i∈V i := by
@@ -243,11 +246,13 @@ private theorem extended_form (D : L→ₗ[K]K) (b : Basis I K L) (x : Fin d→ 
   have hp : ∏ i,x i (f i) •
       (Algebra.TensorProduct.includeRight : L→ₐ[K]E⊗[K]L) (b (f i)) =
       (∏ i,x i (f i)) • (Algebra.TensorProduct.includeRight : L→ₐ[K]E⊗[K]L)
-        (∏ i,b (f i)) := by simp [Algebra.smul_def,prod_mul_distrib]
+        (∏ i,b (f i)) := by
+    simp only [Algebra.smul_def,prod_mul_distrib,map_prod]
   simp only [Function.comp_apply,hp,map_smul]
   rw [show extended (E:=E) D ((Algebra.TensorProduct.includeRight : L→ₐ[K]E⊗[K]L)
       (∏ i,b (f i)))=algebraMap K E (D (∏ i,b (f i))) by
-    simp [extended_eval]]
+    change extended (E:=E) D ((1:E) ⊗ₜ[K] (∏ i,b (f i))) = _
+    rw [extended_eval,mul_one]]
   rw [smul_eq_mul,mul_comm]
 
 variable {p r : ℕ} [Fact p.Prime] [CharP K p] [CharP E p]
@@ -275,33 +280,33 @@ theorem witness [IsAlgClosed E] (hd : 3≤ d)
     apply rank_pos_of_eval (change E T) (fun i => Core.Algebra.TensorStrength.embed E (x i))
     rw [Common.map_form,hx,map_one]
     exact one_ne_zero
-  let A := E ⊗[K] R
-  let right : R→ₐ[K]A := Algebra.TensorProduct.includeRight
-  let shift (i : Fin r) : A := right (u i) - algebraMap E A (u i : E)
-  have hi : Function.Injective (algebraMap E A) := by
+  let right : R→ₐ[K](E ⊗[K] R) := Algebra.TensorProduct.includeRight
+  let shift (i : Fin r) : E ⊗[K] R := right (u i) - algebraMap E (E ⊗[K] R) (u i : E)
+  have hi : Function.Injective (algebraMap E (E ⊗[K] R)) := by
     intro x y he
     have hh := congrArg (extended (E:=E) D) he
-    simpa [A,Algebra.TensorProduct.algebraMap_apply,extended_eval,hD] using hh
-  letI : CharP A p := charP_of_injective_algebraMap hi p
+    simpa [Algebra.TensorProduct.algebraMap_apply,extended_eval,hD] using hh
+  letI : CharP (E ⊗[K] R) p := charP_of_injective_algebraMap hi p
   have hShift (i : Fin r) : shift i^q=0 := by
     have huR : u i^q=algebraMap K R (a i) := Subtype.ext (hu i)
-    change shift i^(p^e)=0
-    rw [← iterateFrobenius_def,shift,map_sub,iterateFrobenius_def,iterateFrobenius_def,
-      ← map_pow,← map_pow,huR,hu,AlgHom.commutes,← IsScalarTower.algebraMap_apply K E A,sub_self]
+    change (right (u i) - algebraMap E (E ⊗[K] R) (u i : E))^(p^e)=0
+    rw [sub_pow_char_pow, ← map_pow,← map_pow,huR,hu,AlgHom.commutes,← IsScalarTower.algebraMap_apply K E (E ⊗[K] R),sub_self]
   let f := assemble E (right ∘ b)
   let S := Algebra.adjoin E (Set.range shift)
   have huS (i : Fin r) : right (u i)∈S := by
     have hs : shift i∈S := Algebra.subset_adjoin ⟨i,rfl⟩
     exact sub_add_cancel _ _ ▸ S.add_mem hs (S.algebraMap_mem (u i : E))
   have hBmem (j : Fin (q^r)) : right (b j)∈S := by
-    rw [b,orderedBasis_apply,hB,monomial,map_prod]
+    change right (orderedBasis B j)∈S
+    rw [orderedBasis_apply,hB,monomial,map_prod]
     exact S.prod_mem fun i _ => by rw [map_pow]; exact S.pow_mem (huS i) _
   have hf (x : Fin (q^r)→ E) : f x∈S :=
     S.sum_mem fun j _ => S.smul_mem (hBmem j) (x j)
   obtain ⟨U,hU,hzero⟩ := high_space (d:=d) (NeZero.pos d) hq shift hShift f hf
   refine ⟨T,hground,hpos,sliceRank_le ⟨fun _ => U,?_ ,?_⟩⟩
   · intro x hx
-    rw [T,extended_form]
+    change form (change E (mult D b)) x=0
+    rw [extended_form]
     change extended D (∏ i,f (x i))=0
     rw [hzero x hx,map_zero]
   · simpa [cost,Leading.codim] using Nat.mul_le_mul_left d hU

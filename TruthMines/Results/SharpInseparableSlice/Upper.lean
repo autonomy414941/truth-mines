@@ -81,7 +81,7 @@ theorem upper [IsAlgClosed E] [Algebra.IsAlgebraic K E]
           funext j
           simp only [change]
           rw [← IsScalarTower.algebraMap_apply L R E,← IsScalarTower.algebraMap_apply K L E]
-        rw [he]
+        rw [show f (change L T)=change R (change L T) from rfl,he]
         exact hU _ (Submodule.subset_span ⟨T,hT,rfl⟩) _ (fun i => hVembed i _ (hx i))
       exact he hT
     have hRank : commonRank (changeSpace R (changeSpace L W))≤
