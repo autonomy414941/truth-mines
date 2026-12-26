@@ -45,6 +45,8 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff Real Topology
 
+open TruthMines.Core.Geometry.Lorentzian
+
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: General `2π`-Periodic `SO(2)` Cohomology Operator and Twisted Diffeomorphism Inversion -/
@@ -645,7 +647,7 @@ lemma contDiffOn_hajicekCov4
         fun x => pderiv4 μ (fun z => lorentzGrad4 g f_H z σ) x +
           ∑ ν : Fin 4, christoffel4 g x σ μ ν * lorentzGrad4 g f_H x ν := by
       ext x
-      unfold covDerivAlongVec4
+      unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
       simp [WithLp.equiv_symm_apply, basisVec4, EuclideanSpace.single]
     rw [hfn]
     refine ((contDiffOn_iterPderiv4 hOpen (hℓ_c σ) [μ]).mono hsub).add
@@ -666,7 +668,7 @@ lemma sum_hajicekCov4_mul_eq_bilinForm4
         (horizonTransverseGrad4 f_H x) := by
   have hbasis : ∀ μ ν : Fin 4, basisVec4 μ ν = if ν = μ then 1 else 0 := by
     intro μ ν; fin_cases μ <;> fin_cases ν <;> rfl
-  unfold hajicekCov4 bilinForm4 covDerivAlongVec4
+  unfold hajicekCov4 bilinForm4 covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
   simp only [WithLp.equiv_symm_apply, hbasis, Fin.sum_univ_four]
   norm_num
   ring
@@ -719,7 +721,7 @@ theorem covDerivAlongVec4_lorentzGrad_eq_hajicek_on_horizon
         a₃ • covDerivAlongVec4 g u₃ ℓ_H x₀ := by
     intro a₁ a₂ a₃ u₁ u₂ u₃
     ext σ
-    unfold covDerivAlongVec4
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, WithLp.equiv_symm_apply,
       Fin.sum_univ_four]
     ring
@@ -1258,7 +1260,7 @@ theorem sectionGeneratorAccel4_and_surfaceGravity_of_collinear
         ∑ μ : Fin 4, n0 μ * pderiv4 μ (fun z => ℓ_H z σ) p :=
       fderiv_apply_eq_sum_pderiv4_hia n0
     have hcov_σ := congr_arg (fun v : Vec4 => v σ) hcov_eq
-    unfold covDerivAlongVec4 at hcov_σ
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant at hcov_σ
     simp only [WithLp.equiv_symm_apply, PiLp.smul_apply, smul_eq_mul] at hcov_σ
     have hΓ_n0 :
         (∑ μ : Fin 4, ∑ ν : Fin 4, christoffel4 g p σ μ ν * n0 μ * n0 ν) =
@@ -1492,10 +1494,10 @@ private lemma covDerivVec4_comm_lorentzGrad_on_horizon_eq_curl
       rw [fderiv_apply_eq_sum_pderiv4_hia (A p₀)]
       ring
     have hcov_A_σ := congr_arg (fun v : Vec4 => v σ) hcov_A
-    unfold covDerivAlongVec4 at hcov_A_σ
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant at hcov_A_σ
     simp only [WithLp.equiv_symm_apply, PiLp.smul_apply, smul_eq_mul] at hcov_A_σ
     change covDerivAlongVec4 g (A p₀) (covDerivVec4 g B ℓ_H) p₀ σ = _
-    unfold covDerivAlongVec4
+    unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
     simp only [WithLp.equiv_symm_apply, PiLp.smul_apply, smul_eq_mul]
     have hsplit_sum :
         (∑ μ : Fin 4, A p₀ μ *
@@ -1751,7 +1753,7 @@ theorem pure_vacuum_hajicek_curl_zero
       convert Finset.sum_const_zero with ρ _
       convert Finset.sum_const_zero with ν _
       rw [hData.vacuum.ricci_zero p₀ hp₀_Ω ρ ν, zero_mul, zero_mul]
-    unfold ricci4 at hric0
+    unfold ricci4 Coordinate.ricci at hric0
     simp_rw [hR_inv, hinv_entry] at hric0
     -- Term 1 (E₁ * E₁) vanishes by skew-symmetry in last two indices (μ, ν)
     have hTerm1 :
@@ -5337,7 +5339,7 @@ theorem exists_hollands_ishibashi_resliced_section
           covDerivAlongVec4 g (c₁ • V₁ + V₂) ℓ_H (ι q) =
             c₁ • covDerivAlongVec4 g V₁ ℓ_H (ι q) + covDerivAlongVec4 g V₂ ℓ_H (ι q) := by
         intro c₁ V₁ V₂
-        unfold covDerivAlongVec4
+        unfold covDerivAlongVec4 covDerivVec10_4 Coordinate.covariant
         ext σ
         simp only [WithLp.equiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
           Finset.mul_sum, ← Finset.sum_add_distrib]
