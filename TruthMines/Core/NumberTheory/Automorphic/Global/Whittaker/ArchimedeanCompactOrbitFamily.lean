@@ -14,10 +14,8 @@ open Set Filter Topology MeasureTheory Function
 open scoped ContDiff SchwartzMap FourierTransform ComplexInnerProductSpace
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-variable {A V E : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
+variable {A E : Type*} [NormedRing A] [NormedAlgebra ℝ A] [CompleteSpace A]
   [FiniteDimensional ℝ A]
-  [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-  [MeasurableSpace V] [BorelSpace V]
   [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 variable (ρ : Aˣ→*(E→L[ℂ] E))
 local notation "Ω" => unitAlgebraDomain A
@@ -37,6 +35,9 @@ theorem unitOrbit_integral {Z : Type*} [MeasurableSpace Z] {μ : Measure Z}
   · simp only [unitOrbit,dite_eq_left ha]
     exact ((ρ ha.unit).integral_comp_comm hf).symm
   · simp only [unitOrbit,dite_eq_right ha,integral_zero]
+
+section NormedRow
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
 /-- Joint smoothness of compact orbit families in unit and row variables. -/
 def SmoothCompactOrbitFamily (w : 𝓢(V,E)) : Prop :=
@@ -124,6 +125,12 @@ theorem exists_schwartz_identityJet (w : 𝓢(V,E)) (hw : SmoothCompactOrbitFami
     | succ m => rw [iteratedFDeriv_const_of_ne (by simp)]; rfl
   exact ⟨hJc.toSchwartzMap hJd,fun _=>rfl⟩
 
+end NormedRow
+
+section FourierRow
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+  [MeasurableSpace V] [BorelSpace V]
+
 /-- Fourier transformation preserves smooth vectors and transforms every identity jet. -/
 theorem smoothUnitVector_fourier_identityJet
     (w : 𝓢(V,E)) (hw : SmoothCompactOrbitFamily ρ w)
@@ -190,6 +197,8 @@ theorem smoothUnitVector_fourier_identityJet
         (fun a ha=>⟨ha,mem_univ _⟩)).contDiffAt (Units.isOpen.mem_nhds isUnit_one)).of_le
         (by simp))
     rw [iteratedFDeriv_const_smul_apply' hfd]
+
+end FourierRow
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
