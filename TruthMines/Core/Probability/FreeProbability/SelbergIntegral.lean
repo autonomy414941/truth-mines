@@ -126,7 +126,7 @@ private theorem selberg_interlace_domains {n : ℕ} (x : Fin (n+1)→ℝ) (y : F
     exact ⟨by simpa [selbergEndNodes] using (hx j.castSucc).2,
       by simpa [selbergEndNodes,← Fin.succ_castSucc] using (hx j.succ).1⟩
 
-private theorem dixonPairPower_const {n : ℕ} {x : Fin n→ℝ} (hx : StrictMono x) (g : ℝ) :
+theorem dixonPairPower_const {n : ℕ} {x : Fin n→ℝ} (hx : StrictMono x) (g : ℝ) :
     dixonPairPower x (fun _=>g)=dixonVandermonde x^(2*g-1) := by
   rw [dixonVandermonde_pair_prod hx,← Real.finsetProd_rpow _ _
     (fun i _=>Finset.prod_nonneg fun j hj=>(sub_pos.mpr (hx (Finset.mem_Ioi.mp hj))).le) _]
@@ -293,7 +293,7 @@ private theorem measurable_selbergJointIntegrand {n : ℕ} (a b g : ℝ) :
   simp_rw [Matrix.det_vandermonde]
   fun_prop
 
-private theorem measurable_selbergWeight {n : ℕ} (a b g : ℝ) :
+theorem measurable_selbergWeight {n : ℕ} (a b g : ℝ) :
     Measurable (selbergWeight (n:=n) a b g) := by
   unfold selbergWeight selbergBoundaryWeight dixonVandermonde
   simp_rw [Matrix.det_vandermonde]
