@@ -12,7 +12,7 @@ public import TruthMines.Core.MeasureTheory.NormalizedLatticeWeilQuotient
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-open Matrix Set NumberField _root_.MeasureTheory _root_.MeasureTheory.Measure
+open Matrix Set NumberField _root_.MeasureTheory _root_.MeasureTheory.Measure Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker
@@ -406,91 +406,6 @@ theorem whittakerPairStageDiagonal_average_bessel (h : r+1<n)
   rw [ENNReal.tsum_mul_right,whittakerPairStageDiagonal_average_column h hφc hφ hwc hw]
   exact mul_le_mul_left (columnWhittakerPeriod_mirabolic_bessel_group h hφc hφ g.val) _
 
-/-- One exact nonnegative diagonal unfolding step. The identity supplies
-finite integrability at the smaller stage, not an assumed convergence
-condition on its Whittaker coefficients. -/
-theorem whittakerPairStageDiagonal_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
-    {φ : AdelicGL n K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
-    {w : G→ℂ} (hwc : Continuous w)
-    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
-    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
-        whittakerPairStageDiagonal (r+1) φ w g ∂μ)=
-      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
-        whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
-  let h₁:=Nat.le_of_lt h
-  let h₂:=Nat.succ_le_of_lt h
-  let F₁:=whittakerPairStageDiagonal (r+1) φ w
-  let F₂:=whittakerPairStageDiagonal (r+2) φ w
-  have hF₁ : Measurable F₁ :=
-    (continuous_whittakerPairStageDiagonalReal (r+1) hφ.continuous hwc).measurable.ennreal_ofReal
-  have hF₂ : Measurable F₂ :=
-    (continuous_whittakerPairStageDiagonalReal (r+2) hφ.continuous hwc).measurable.ennreal_ofReal
-  have hInv₁ (j : rationalWhittakerNormOne (K:=K) h₁) g : F₁ (j.val*g)=F₁ g := by
-    simp only [F₁,←whittakerPairStage_diag_enorm,
-      whittakerPairStage_rational_invariant h₁ hφ.left_invariant hφ.left_invariant hw]
-  have hInv₂ (j : tailLeviNormOneTop (K:=K) h₁) g : F₂ (j.val*g)=F₂ g := by
-    let j' : rationalWhittakerNormOne (K:=K) h₂ :=
-      ⟨j.val,(rationalWhittakerNormOne_step (K:=K) h).symm ▸ j.property⟩
-    change F₂ (j'.val*g)=F₂ g
-    simp only [F₂,←whittakerPairStage_diag_enorm,
-      whittakerPairStage_rational_invariant h₂ hφ.left_invariant hφ.left_invariant hw]
-  calc
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
-          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
-      stageRelative_lintegral h₁ μ F₁ hF₁ hInv₁
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∫⁻ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
-          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ := by
-      apply lintegral_congr
-      intro g
-      exact (whittakerPairStageDiagonal_average_split h hφ hwc hw g).symm
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
-      stageNormalizedAverage_lintegral h₁ μ F₂ hF₂ hInv₂
-    _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
-
-/-- A noncuspidal diagonal may have a zero Fourier mode; the
-nonnegative Bessel bound still propagates finite integrals. -/
-theorem whittakerPairStageDiagonal_step_le (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
-    {φ : AdelicGL n K→ℂ} (hφc : Continuous φ) (hφ : IsLeftRationalGLInvariant φ)
-    {w : G→ℂ} (hwc : Continuous w)
-    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
-    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
-        whittakerPairStageDiagonal (r+1) φ w g ∂μ)≤
-      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
-        whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
-  let h₁:=Nat.le_of_lt h
-  let h₂:=Nat.succ_le_of_lt h
-  let F₁:=whittakerPairStageDiagonal (r+1) φ w
-  let F₂:=whittakerPairStageDiagonal (r+2) φ w
-  have hF₁ : Measurable F₁ :=
-    (continuous_whittakerPairStageDiagonalReal (r+1) hφc hwc).measurable.ennreal_ofReal
-  have hF₂ : Measurable F₂ :=
-    (continuous_whittakerPairStageDiagonalReal (r+2) hφc hwc).measurable.ennreal_ofReal
-  have hInv₁ (j : rationalWhittakerNormOne (K:=K) h₁) g : F₁ (j.val*g)=F₁ g := by
-    simp only [F₁,←whittakerPairStage_diag_enorm,
-      whittakerPairStage_rational_invariant h₁ hφ hφ hw]
-  have hInv₂ (j : tailLeviNormOneTop (K:=K) h₁) g : F₂ (j.val*g)=F₂ g := by
-    let j' : rationalWhittakerNormOne (K:=K) h₂ :=
-      ⟨j.val,(rationalWhittakerNormOne_step (K:=K) h).symm ▸ j.property⟩
-    change F₂ (j'.val*g)=F₂ g
-    simp only [F₂,←whittakerPairStage_diag_enorm,
-      whittakerPairStage_rational_invariant h₂ hφ hφ hw]
-  calc
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
-          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
-      stageRelative_lintegral h₁ μ F₁ hF₁ hInv₁
-    _ ≤ ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
-        ∫⁻ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
-          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ := by
-      apply lintegral_mono
-      intro g
-      exact whittakerPairStageDiagonal_average_bessel h hφc hφ hwc hw g
-    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
-      stageNormalizedAverage_lintegral h₁ μ F₂ hF₂ hInv₂
-    _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
-
 /-- A mixed pair is controlled by the two genuine diagonal majorants. -/
 theorem whittakerPairStage_enorm_le_diagonal (r : ℕ) (φ ψ : AdelicGL n K→ℂ)
     (w : G→ℂ) (g : G) :
@@ -512,6 +427,281 @@ theorem whittakerPairStage_enorm_le_diagonal (r : ℕ) (φ ψ : AdelicGL n K→�
   rw [←add_mul]
   exact htot
 
+section ParameterFamily
+set_option maxHeartbeats 900000
+
+theorem continuous_columnWhittakerPeriod_family {X : Type*} [TopologicalSpace X]
+    (r : ℕ) {φ : X→AdelicGL n K→ℂ}
+    (hφ : Continuous (Function.uncurry φ)) :
+    Continuous (fun p : X×AdelicGL n K=>columnWhittakerPeriod r (φ p.1) p.2) := by
+  let p:=afterColumns n r
+  obtain ⟨C,hC,hDC⟩:=PatternUnipotent.fundamentalDomain_subset_compact (K:=K) p
+  have hD:=PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p
+    (PatternUnipotent.isFundamentalDomain_fundamentalDomain p K)
+  have hDreal : (PatternUnipotent.adelicHaar p K).real (PatternUnipotent.fundamentalDomain p K)=1 := by
+    rw [measureReal_def,hD,ENNReal.toReal_one]
+  exact continuous_setIntegral_of_compact_superset
+    (PatternUnipotent.measurableSet_fundamentalDomain p K)
+    (hD.trans_lt ENNReal.one_lt_top) hDreal hC hDC
+    ((hφ.comp ((continuous_fst.comp continuous_snd).prodMk
+      ((continuous_subtype_val.comp continuous_fst).mul (continuous_snd.comp continuous_snd)))).mul
+      ((Units.continuous_val.comp (continuous_radicalGenericCharacter p _).inv).comp continuous_fst))
+
+variable {X : Type*} [TopologicalSpace X]
+variable (j : normOneGL n K→X)
+variable (φ ψ : X→AdelicGL n K→ℂ)
+variable (w : normOneGL n K→ℂ)
+local notation "pair" => fun r g=>whittakerPairStage r (φ (j g)) (ψ (j g)) w g
+local notation "diag" => fun φ r g=>whittakerPairStageDiagonal r (φ (j g)) w g
+
+variable (hj : Continuous j)
+variable (hjI : ∀ u : normOneGL n K,u.val∈mirabolicSubgroup n (Adele K)→∀ g,j (u*g)=j g)
+variable (hφc : Continuous (Function.uncurry φ)) (hψc : Continuous (Function.uncurry ψ))
+variable (hφ : ∀ x,IsCuspidalAutomorphicFunction (φ x))
+variable (hφI : ∀ x,IsLeftRationalGLInvariant (φ x))
+variable (hψI : ∀ x,IsLeftRationalGLInvariant (ψ x))
+variable (hwc : Continuous w)
+variable (hw : ∀ u : normOneGL n K,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g)
+
+include hj hφc hψc hwc in
+theorem continuous_whittakerFamilyPair (r : ℕ) : Continuous (pair r) :=
+  ((((continuous_columnWhittakerPeriod_family r hφc).comp (hj.prodMk continuous_subtype_val)).mul
+    (continuous_star.comp ((continuous_columnWhittakerPeriod_family r hψc).comp
+      (hj.prodMk continuous_subtype_val)))).mul hwc)
+
+include hj hφc hwc in
+theorem measurable_whittakerFamilyDiag (r : ℕ) : Measurable (diag φ r) :=
+  ((((continuous_columnWhittakerPeriod_family r hφc).comp
+    (hj.prodMk continuous_subtype_val)).norm.pow 2).mul hwc.norm).measurable.ennreal_ofReal
+
+include hjI hφI hψI hw in
+private theorem familyPair_rational_invariant (h : r+1≤n)
+    (u : rationalWhittakerNormOne (K:=K) h) (g : G) :
+    pair (r+1) (u.val*g)=pair (r+1) g := by
+  dsimp only
+  rw [hjI _ (mem_mirabolic_rationalWhittakerNormOne h u) g]
+  exact whittakerPairStage_rational_invariant h (hφI (j g))
+    (hψI (j g)) hw u g
+
+include hjI hφI hw in
+private theorem familyDiag_rational_invariant (h : r+1≤n)
+    (u : rationalWhittakerNormOne (K:=K) h) (g : G) :
+    diag φ (r+1) (u.val*g)=diag φ (r+1) g := by
+  simp only [←whittakerPairStage_diag_enorm]
+  exact congrArg (fun z : ℂ=>‖z‖ₑ) (familyPair_rational_invariant j φ φ w hjI hφI hφI hw h u g)
+
+include hjI hφ hψc hψI hwc hw in
+private theorem familyPair_average_split (h : r+1<n) (g : G) :
+    (∫ u in radicalNormOneDomain (K:=K) (afterColumns n (r+1)),
+        pair (r+2) (u.val*g) ∂radicalNormOneHaar (afterColumns n (r+1))) =
+      ∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+        pair (r+1) (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g) := by
+  simpa only [hjI _ (mem_mirabolic_radicalNormOne (r+1) _) _,
+    hjI _ (rationalLeadingNormOne_mem_mirabolic h _) _] using
+    whittakerPairStage_average_split h (hφ (j g))
+      (hψc.comp (continuous_const.prodMk continuous_id)) (hψI (j g)) hwc hw g
+
+include hjI hφ hwc hw in
+private theorem familyDiag_average_split (h : r+1<n) (g : G) :
+    (∫⁻ u in radicalNormOneDomain (K:=K) (afterColumns n (r+1)),
+        diag φ (r+2) (u.val*g) ∂radicalNormOneHaar (afterColumns n (r+1))) =
+      ∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+        diag φ (r+1) (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g) := by
+  simpa only [hjI _ (mem_mirabolic_radicalNormOne (r+1) _) _,
+    hjI _ (rationalLeadingNormOne_mem_mirabolic h _) _] using
+    whittakerPairStageDiagonal_average_split h (hφ (j g)) hwc hw g
+
+include hj hjI hφc hφ hwc hw in
+private theorem familyDiag_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure] :
+    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
+        diag φ (r+1) g ∂μ)=
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        diag φ (r+2) g ∂μ := by
+  let h₁:=Nat.le_of_lt h
+  let h₂:=Nat.succ_le_of_lt h
+  let F₁:=diag φ (r+1)
+  let F₂:=diag φ (r+2)
+  have hF₁ : Measurable F₁ := measurable_whittakerFamilyDiag j φ w hj hφc hwc _
+  have hF₂ : Measurable F₂ := measurable_whittakerFamilyDiag j φ w hj hφc hwc _
+  have hInv₁ (u : rationalWhittakerNormOne (K:=K) h₁) g : F₁ (u.val*g)=F₁ g :=
+    familyDiag_rational_invariant j φ w hjI (fun x=>(hφ x).left_invariant) hw h₁ u g
+  have hInv₂ (u : tailLeviNormOneTop (K:=K) h₁) g : F₂ (u.val*g)=F₂ g := by
+    let u' : rationalWhittakerNormOne (K:=K) h₂ :=
+      ⟨u.val,(rationalWhittakerNormOne_step (K:=K) h).symm ▸ u.property⟩
+    exact familyDiag_rational_invariant j φ w hjI (fun x=>(hφ x).left_invariant) hw h₂ u' g
+  calc
+    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
+        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
+      stageRelative_lintegral h₁ μ F₁ hF₁ hInv₁
+    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
+        ∫⁻ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
+          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ := by
+      exact lintegral_congr fun g=>(familyDiag_average_split j φ w hjI hφ hwc hw h g).symm
+    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
+      stageNormalizedAverage_lintegral h₁ μ F₂ hF₂ hInv₂
+    _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
+
+include hjI hφc hφI hwc hw in
+private theorem familyDiag_average_bessel (h : r+1<n) (g : G) :
+    (∑' c : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+      diag φ (r+1) (rationalLeadingNormOne (Nat.le_of_lt h) c.out⁻¹*g)) ≤
+      ∫⁻ u in radicalNormOneDomain (K:=K) (afterColumns n (r+1)),
+        diag φ (r+2) (u.val*g) ∂radicalNormOneHaar (afterColumns n (r+1)) := by
+  simpa only [hjI _ (mem_mirabolic_radicalNormOne (r+1) _) _,
+    hjI _ (rationalLeadingNormOne_mem_mirabolic h _) _] using
+    whittakerPairStageDiagonal_average_bessel h
+      (hφc.comp (continuous_const.prodMk continuous_id)) (hφI (j g)) hwc hw g
+
+include hj hjI hφc hφI hwc hw in
+private theorem familyDiag_step_le (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure] :
+    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
+        diag φ (r+1) g ∂μ)≤
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        diag φ (r+2) g ∂μ := by
+  let h₁:=Nat.le_of_lt h
+  let h₂:=Nat.succ_le_of_lt h
+  let F₁:=diag φ (r+1)
+  let F₂:=diag φ (r+2)
+  have hF₁ : Measurable F₁ := measurable_whittakerFamilyDiag j φ w hj hφc hwc _
+  have hF₂ : Measurable F₂ := measurable_whittakerFamilyDiag j φ w hj hφc hwc _
+  have hInv₁ (u : rationalWhittakerNormOne (K:=K) h₁) g : F₁ (u.val*g)=F₁ g :=
+    familyDiag_rational_invariant j φ w hjI hφI hw h₁ u g
+  have hInv₂ (u : tailLeviNormOneTop (K:=K) h₁) g : F₂ (u.val*g)=F₂ g := by
+    let u' : rationalWhittakerNormOne (K:=K) h₂ :=
+      ⟨u.val,(rationalWhittakerNormOne_step (K:=K) h).symm ▸ u.property⟩
+    exact familyDiag_rational_invariant j φ w hjI hφI hw h₂ u' g
+  calc
+    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
+        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
+      stageRelative_lintegral h₁ μ F₁ hF₁ hInv₁
+    _ ≤ ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),
+        ∫⁻ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
+          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ := by
+      exact lintegral_mono fun g=>familyDiag_average_bessel j φ w hjI hφc hφI hwc hw h g
+    _ = ∫⁻ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
+      stageNormalizedAverage_lintegral h₁ μ F₂ hF₂ hInv₂
+    _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
+
+include hj hφc hψc hwc in
+private theorem familyPair_integrable_of_diags (r : ℕ) (μ : Measure G) (D : Set G)
+    (hD₁ : (∫⁻ g in D,diag φ r g ∂μ)<⊤)
+    (hD₂ : (∫⁻ g in D,diag ψ r g ∂μ)<⊤) :
+    IntegrableOn (pair r) D μ := by
+  refine ⟨(continuous_whittakerFamilyPair j φ ψ w hj hφc hψc hwc r).aestronglyMeasurable,?_⟩
+  rw [hasFiniteIntegral_iff_enorm]
+  calc
+    _ ≤ ∫⁻ g in D,diag φ r g+diag ψ r g ∂μ :=
+      lintegral_mono fun g=>whittakerPairStage_enorm_le_diagonal r (φ (j g)) (ψ (j g)) w g
+    _ = _ + _ := lintegral_add_left (measurable_whittakerFamilyDiag j φ w hj hφc hwc r) _
+    _ < ⊤ := ENNReal.add_lt_top.mpr ⟨hD₁,hD₂⟩
+
+include hj hjI hφc hψc hφ hψI hwc hw in
+private theorem familyPair_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
+    (hD₁ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        diag φ (r+2) g ∂μ)<⊤)
+    (hD₂ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        diag ψ (r+2) g ∂μ)<⊤) :
+    (∫ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
+        pair (r+1) g ∂μ)=
+      ∫ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        pair (r+2) g ∂μ := by
+  let h₁:=Nat.le_of_lt h
+  let h₂:=Nat.succ_le_of_lt h
+  let F₁:=pair (r+1)
+  let F₂:=pair (r+2)
+  have hI₁ : IntegrableOn F₁ (exactDomain (rationalWhittakerNormOne (K:=K) h₁)) μ := by
+    apply familyPair_integrable_of_diags j φ ψ w hj hφc hψc hwc _ μ
+    · rw [familyDiag_step j φ w hj hjI hφc hφ hwc hw h μ]; exact hD₁
+    · exact lt_of_le_of_lt (familyDiag_step_le j ψ w hj hjI hψc hψI hwc hw h μ) hD₂
+  have hI₂ : IntegrableOn F₂ (exactDomain (tailLeviNormOneTop (K:=K) h₁)) μ := by
+    rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
+    exact familyPair_integrable_of_diags j φ ψ w hj hφc hψc hwc _ μ _ hD₁ hD₂
+  have hInv₁ (u : rationalWhittakerNormOne (K:=K) h₁) g : F₁ (u.val*g)=F₁ g :=
+    familyPair_rational_invariant j φ ψ w hjI (fun x=>(hφ x).left_invariant) hψI hw h₁ u g
+  have hInv₂ (u : tailLeviNormOneTop (K:=K) h₁) g : F₂ (u.val*g)=F₂ g := by
+    let u' : rationalWhittakerNormOne (K:=K) h₂ :=
+      ⟨u.val,(rationalWhittakerNormOne_step (K:=K) h).symm ▸ u.property⟩
+    exact familyPair_rational_invariant j φ ψ w hjI (fun x=>(hφ x).left_invariant) hψI hw h₂ u' g
+  have hF₁ := (continuous_whittakerFamilyPair j φ ψ w hj hφc hψc hwc (r+1)).measurable
+  have hF₂ := (continuous_whittakerFamilyPair j φ ψ w hj hφc hψc hwc (r+2)).measurable
+  calc
+    _ = ∫ g in exactDomain (tailLeviNormOneTop h₁),
+        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
+          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
+      stageRelative_integral h₁ μ F₁ hF₁ hInv₁ hI₁
+    _ = ∫ g in exactDomain (tailLeviNormOneTop h₁),
+        ∫ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
+          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ :=
+      integral_congr_ae (.of_forall fun g=>
+        (familyPair_average_split j φ ψ w hjI hφ hψc hψI hwc hw h g).symm)
+    _ = ∫ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
+      stageNormalizedAverage_integral h₁ μ F₂ hF₂ hInv₂ hI₂
+    _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
+
+include hj hjI hφc hφ hwc hw in
+theorem whittakerFamilyDiag_induction (h : r+1≤n) (μ : Measure G) [μ.IsHaarMeasure] :
+    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (by omega : 1≤n)),
+        diag φ 1 g ∂μ)=
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) h),diag φ (r+1) g ∂μ := by
+  induction r with
+  | zero=>rfl
+  | succ m ih=>
+    have hm : m+1<n := by omega
+    exact (ih (Nat.le_of_lt hm)).trans (familyDiag_step j φ w hj hjI hφc hφ hwc hw hm μ)
+
+include hj hjI hφc hψc hφ hψI hwc hw in
+theorem whittakerFamilyPair_induction (h : r+1≤n) (μ : Measure G) [μ.IsHaarMeasure]
+    (hD₁ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) h),diag φ (r+1) g ∂μ)<⊤)
+    (hD₂ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) h),diag ψ (r+1) g ∂μ)<⊤) :
+    (∫ g in exactDomain (rationalWhittakerNormOne (K:=K) (by omega : 1≤n)),
+        pair 1 g ∂μ)=
+      ∫ g in exactDomain (rationalWhittakerNormOne (K:=K) h),pair (r+1) g ∂μ := by
+  induction r with
+  | zero=>rfl
+  | succ m ih=>
+    have hm : m+1<n := by omega
+    have h₁ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt hm)),
+        diag φ (m+1) g ∂μ)<⊤ := by
+      rw [familyDiag_step j φ w hj hjI hφc hφ hwc hw hm μ]; exact hD₁
+    have h₂ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt hm)),
+        diag ψ (m+1) g ∂μ)<⊤ := by
+      exact lt_of_le_of_lt (familyDiag_step_le j ψ w hj hjI hψc hψI hwc hw hm μ) hD₂
+    exact (ih (Nat.le_of_lt hm) h₁ h₂).trans
+      (familyPair_step j φ ψ w hj hjI hφc hψc hφ hψI hwc hw hm μ hD₁ hD₂)
+
+end ParameterFamily
+
+/-- One exact nonnegative diagonal unfolding step. The identity supplies
+finite integrability at the smaller stage, not an assumed convergence
+condition on its Whittaker coefficients. -/
+theorem whittakerPairStageDiagonal_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
+    {φ : AdelicGL n K→ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
+    {w : G→ℂ} (hwc : Continuous w)
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
+    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
+        whittakerPairStageDiagonal (r+1) φ w g ∂μ)=
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
+  exact familyDiag_step (fun _ : G=>(():Unit)) (fun _ : Unit=>φ) w continuous_const (fun _ _ _=>rfl)
+    (hφ.continuous.comp continuous_snd) (fun _=>hφ) hwc hw h μ
+
+
+/-- A noncuspidal diagonal may have a zero Fourier mode; the
+nonnegative Bessel bound still propagates finite integrals. -/
+theorem whittakerPairStageDiagonal_step_le (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
+    {φ : AdelicGL n K→ℂ} (hφc : Continuous φ) (hφ : IsLeftRationalGLInvariant φ)
+    {w : G→ℂ} (hwc : Continuous w)
+    (hw : ∀ u : G,u.val∈mirabolicSubgroup n (Adele K)→∀ g,w (u*g)=w g) :
+    (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt h)),
+        whittakerPairStageDiagonal (r+1) φ w g ∂μ)≤
+      ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
+        whittakerPairStageDiagonal (r+2) φ w g ∂μ := by
+  exact familyDiag_step_le (fun _ : G=>(():Unit)) (fun _ : Unit=>φ) w continuous_const (fun _ _ _=>rfl)
+    (hφc.comp continuous_snd) (fun _=>hφ) hwc hw h μ
+
+
 /-- Both diagonal integrals control integrability of the full mixed
 pair on an actual exact rational domain. -/
 theorem integrable_whittakerPairStage_of_diagonals (r : ℕ) (μ : Measure G)
@@ -520,15 +710,9 @@ theorem integrable_whittakerPairStage_of_diagonals (r : ℕ) (μ : Measure G)
     (hD₁ : (∫⁻ g in D,whittakerPairStageDiagonal r φ w g ∂μ)<⊤)
     (hD₂ : (∫⁻ g in D,whittakerPairStageDiagonal r ψ w g ∂μ)<⊤) :
     IntegrableOn (whittakerPairStage r φ ψ w) D μ := by
-  refine ⟨(continuous_whittakerPairStage r hφ hψ hwc).aestronglyMeasurable,?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
-  calc
-    _ ≤ ∫⁻ g in D,whittakerPairStageDiagonal r φ w g+
-      whittakerPairStageDiagonal r ψ w g ∂μ :=
-      lintegral_mono (whittakerPairStage_enorm_le_diagonal r φ ψ w)
-    _ = _ + _ := lintegral_add_left
-      (continuous_whittakerPairStageDiagonalReal r hφ hwc).measurable.ennreal_ofReal _
-    _ < ⊤ := ENNReal.add_lt_top.mpr ⟨hD₁,hD₂⟩
+  exact familyPair_integrable_of_diags (fun _ : G=>(():Unit)) (fun _ : Unit=>φ) (fun _ : Unit=>ψ) w continuous_const
+    (hφ.comp continuous_snd) (hψ.comp continuous_snd) hwc r μ D hD₁ hD₂
+
 
 /-- One exact mixed unfolding step, with convergence supplied by the
 two actual diagonal integrals. -/
@@ -545,40 +729,9 @@ theorem whittakerPairStage_step (h : r+1<n) (μ : Measure G) [μ.IsHaarMeasure]
         whittakerPairStage (r+1) φ ψ w g ∂μ)=
       ∫ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.succ_le_of_lt h)),
         whittakerPairStage (r+2) φ ψ w g ∂μ := by
-  let h₁:=Nat.le_of_lt h
-  let h₂:=Nat.succ_le_of_lt h
-  let F₁:=whittakerPairStage (r+1) φ ψ w
-  let F₂:=whittakerPairStage (r+2) φ ψ w
-  have hI₁ : IntegrableOn F₁ (exactDomain (rationalWhittakerNormOne (K:=K) h₁)) μ := by
-    apply integrable_whittakerPairStage_of_diagonals _ μ hφ.continuous hψc hwc
-    · rw [whittakerPairStageDiagonal_step h μ hφ hwc hw]; exact hD₁
-    · exact lt_of_le_of_lt (whittakerPairStageDiagonal_step_le h μ hψc hψ hwc hw) hD₂
-  have hI₂ : IntegrableOn F₂ (exactDomain (tailLeviNormOneTop (K:=K) h₁)) μ := by
-    rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
-    exact integrable_whittakerPairStage_of_diagonals _ μ hφ.continuous hψc hwc _ hD₁ hD₂
-  have hInv₁ (j : rationalWhittakerNormOne (K:=K) h₁) g : F₁ (j.val*g)=F₁ g :=
-    whittakerPairStage_rational_invariant h₁ hφ.left_invariant hψ hw j g
-  have hInv₂ (j : tailLeviNormOneTop (K:=K) h₁) g : F₂ (j.val*g)=F₂ g := by
-    let j' : rationalWhittakerNormOne (K:=K) h₂ :=
-      ⟨j.val,(rationalWhittakerNormOne_step (K:=K) h).symm ▸ j.property⟩
-    exact whittakerPairStage_rational_invariant h₂ hφ.left_invariant hψ hw j' g
-  have hF₁ := (continuous_whittakerPairStage (r+1) hφ.continuous hψc hwc).measurable
-  have hF₂ := (continuous_whittakerPairStage (r+2) hφ.continuous hψc hwc).measurable
-  calc
-    _ = ∫ g in exactDomain (tailLeviNormOneTop h₁),
-        ∑' q : Gn (r+1) K ⧸ mirabolicSubgroup (r+1) K,
-          F₁ (rationalLeadingNormOne h₁ q.out⁻¹*g) ∂μ :=
-      stageRelative_integral h₁ μ F₁ hF₁ hInv₁ hI₁
-    _ = ∫ g in exactDomain (tailLeviNormOneTop h₁),
-        ∫ u in radicalNormOneDomain (afterColumns n (r+1)),F₂ (u.val*g)
-          ∂radicalNormOneHaar (afterColumns n (r+1)) ∂μ := by
-      apply integral_congr_ae
-      filter_upwards [] with g
-      exact (whittakerPairStage_average_split h hφ hψc hψ hwc hw g).symm
-    _ = ∫ g in exactDomain (tailLeviNormOneTop h₁),F₂ g ∂μ :=
-      stageNormalizedAverage_integral h₁ μ F₂ hF₂ hInv₂ hI₂
-    _ = _ := by rw [←exactDomain_congr (rationalWhittakerNormOne_step (K:=K) h)]
-
+  exact familyPair_step (fun _ : G=>(():Unit)) (fun _ : Unit=>φ) (fun _ : Unit=>ψ) w continuous_const (fun _ _ _=>rfl)
+    (hφ.continuous.comp continuous_snd) (hψc.comp continuous_snd)
+    (fun _=>hφ) (fun _=>hψ) hwc hw h μ hD₁ hD₂
 
 
 /-- Iterate the true compact-column identities from the full mirabolic
@@ -591,11 +744,9 @@ theorem whittakerPairStageDiagonal_induction (h : r+1≤n) (μ : Measure G) [μ.
         whittakerPairStageDiagonal 1 φ w g ∂μ)=
       ∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) h),
         whittakerPairStageDiagonal (r+1) φ w g ∂μ := by
-  induction r with
-  | zero => rfl
-  | succ m ih =>
-    have hm : m+1<n := by omega
-    exact (ih (Nat.le_of_lt hm)).trans (whittakerPairStageDiagonal_step hm μ hφ hwc hw)
+  exact whittakerFamilyDiag_induction (fun _ : G=>(():Unit)) (fun _ : Unit=>φ) w continuous_const (fun _ _ _=>rfl)
+    (hφ.continuous.comp continuous_snd) (fun _=>hφ) hwc hw h μ
+
 
 theorem whittakerPairStage_induction (h : r+1≤n) (μ : Measure G) [μ.IsHaarMeasure]
     {φ ψ : AdelicGL n K→ℂ}
@@ -611,19 +762,10 @@ theorem whittakerPairStage_induction (h : r+1≤n) (μ : Measure G) [μ.IsHaarMe
         whittakerPairStage 1 φ ψ w g ∂μ)=
       ∫ g in exactDomain (rationalWhittakerNormOne (K:=K) h),
         whittakerPairStage (r+1) φ ψ w g ∂μ := by
-  induction r with
-  | zero => rfl
-  | succ m ih =>
-    have hm : m+1<n := by omega
-    have h₁ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt hm)),
-        whittakerPairStageDiagonal (m+1) φ w g ∂μ)<⊤ := by
-      rw [whittakerPairStageDiagonal_step hm μ hφ hwc hw]
-      exact hD₁
-    have h₂ : (∫⁻ g in exactDomain (rationalWhittakerNormOne (K:=K) (Nat.le_of_lt hm)),
-        whittakerPairStageDiagonal (m+1) ψ w g ∂μ)<⊤ := by
-      exact lt_of_le_of_lt (whittakerPairStageDiagonal_step_le hm μ hψc hψ hwc hw) hD₂
-    exact (ih (Nat.le_of_lt hm) h₁ h₂).trans
-      (whittakerPairStage_step hm μ hφ hψc hψ hwc hw hD₁ hD₂)
+  exact whittakerFamilyPair_induction (fun _ : G=>(():Unit)) (fun _ : Unit=>φ) (fun _ : Unit=>ψ) w continuous_const (fun _ _ _=>rfl)
+    (hφ.continuous.comp continuous_snd) (hψc.comp continuous_snd)
+    (fun _=>hφ) (fun _=>hψ) hwc hw h μ hD₁ hD₂
+
 
 theorem rationalWhittakerNormOne_one (hn : 1≤n) :
     rationalWhittakerNormOne (K:=K) hn =
