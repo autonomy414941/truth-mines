@@ -35,8 +35,12 @@ private theorem gamma_scale_integrable (a c : ℝ) (ha : 0<a) (hc : 0<c) :
     (by norm_num) (by linarith) hc
   simp only [Real.rpow_one,sub_add_cancel,div_one,one_div_one,mul_one] at h
   apply Integrable.of_integral_ne_zero
-  rw [neg_mul] at h
-  rw [h]
+  have he : (∫ t : ℝ in Ioi 0,t^(a-1)*Real.exp (-(c*t)))=
+      ∫ t : ℝ in Ioi 0,t^(a-1)*Real.exp (-c*t) := by
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro t _
+    congr 2 <;> ring
+  rw [he,h]
   exact mul_ne_zero (Real.rpow_pos_of_pos hc _).ne' (Real.Gamma_pos_of_pos ha).ne'
 
 private theorem gammaLaplace_norm (a c : ℂ) (t : ℝ) (ht : 0<t) :
@@ -225,7 +229,7 @@ private theorem fourier_reflect_conj (f : ℝ→ℂ) (ξ : ℝ) :
     simp only [Real.inner_apply,smul_eq_mul,map_mul,← Complex.exp_conj,
       map_mul,Complex.conj_ofReal,Complex.conj_I,neg_neg,Complex.ofReal_mul,Complex.ofReal_neg]
     congr 2
-    simp only [map_neg,map_ofNat]
+    simp only [map_neg,map_ofNat,map_natCast]
     ring)
 
 private def gammaCorr (a : ℂ) : ℝ→ℂ :=
@@ -350,8 +354,10 @@ private theorem gammaCorr_continuous_right (a : ℂ) (ha : (1/2:ℝ)<a.re) :
       unfold gammaCorrForm
       refine ContinuousAt.mul ?_ continuousAt_const
       refine ContinuousAt.mul ?_ (by fun_prop)
-      exact (continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr (by simpa using hy))).comp
-        (Complex.continuous_ofReal.comp (continuous_const.add continuous_id)).continuousAt
+      have hpow : ContinuousAt (fun z : ℂ=>z^(a-1)) ((y+0:ℝ):ℂ) :=
+        continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr (by simpa using hy))
+      have hbase : ContinuousAt (fun x : ℝ=>((y+x:ℝ):ℂ)) 0 := by fun_prop
+      exact hpow.comp hbase
     exact hc.tendsto.mono_left nhdsWithin_le_nhds
   have ht := tendsto_integral_filter_of_dominated_convergence (gammaCorrBound a) hMeas hBd hbound hLim
   change Tendsto (gammaCorr a) (𝓝[Ici (0:ℝ)] 0) (𝓝 (gammaCorr a 0))

@@ -72,6 +72,7 @@ theorem circleOP_reverse_last {n : ℕ} (d : CircleData n) :
   apply infinite_unitCircle.mono
   intro z hz
   change Complex.normSq z=1 at hz
+  change (starReverse (circleOP d (Fin.last n))).eval z=(∏ i,(1-C (star (d.z i))*X)).eval z
   rw [starReverse_eval _ _ hz,(circleOP_spec d (Fin.last n)).2.1,circleOP_last,supportPolynomial]
   simp only [Fin.val_last,Polynomial.eval_prod,Polynomial.eval_sub,Polynomial.eval_X,Polynomial.eval_C,
     Polynomial.eval_one,map_prod,star_sub]
@@ -99,7 +100,8 @@ private theorem monic_zero {m : ℕ} (d : CircleData m) (r : ℝ) : monicValue d
   simp [monicValue,circleOP_zero]
 
 private theorem reverse_zero {m : ℕ} (d : CircleData m) (r : ℝ) : reverseValue d 0 r=1 := by
-  simp [reverseValue,circleOP_zero,starReverse]
+  have h : Polynomial.reverse (1:ℂ[X])=1 := by simpa using (Polynomial.reverse_C (1:ℂ))
+  simp [reverseValue,circleOP_zero,starReverse,h]
 
 private theorem monic_step {m : ℕ} (d : CircleData m) (k : Fin m) (r : ℝ) :
     monicValue d k.succ r=
@@ -141,9 +143,10 @@ private theorem interior_reverse_good {n : ℕ} (d : CircleData (n+1)) (r : ℝ)
     let v := reverseValue d j.castSucc r
     have hineq : Complex.normSq u≤Complex.normSq v := ih.1
     have hv : v≠0 := ih.2
-    have ha : Complex.normSq a<1 := verblunsky_normSq_inner d j (by simp [j];omega)
+    have ha : Complex.normSq a<1 := verblunsky_normSq_inner d j (by simp [j])
     have hscaled := scaled_norm_le r hr u v hineq
-    change Complex.normSq (monicValue d j.succ r)≤Complex.normSq (reverseValue d j.succ r) ∧ _
+    change Complex.normSq (monicValue d j.succ r)≤Complex.normSq (reverseValue d j.succ r) ∧
+      reverseValue d j.succ r≠0
     rw [monic_step,reverse_step]
     change Complex.normSq ((r:ℂ)*u-star a*v)≤Complex.normSq (v-a*(r:ℂ)*u) ∧
       v-a*(r:ℂ)*u≠0
@@ -217,7 +220,7 @@ private theorem jacobiRadialFactor_rightHalf {n : ℕ} (d : CircleData (n+1)) (h
   · rw [mul_assoc a (r:ℂ) u,Complex.normSq_div,map_mul]
     have hh := scaled_norm_le r hr u v hu
     apply (div_le_iff₀ (Complex.normSq_pos.mpr hv)).2
-    exact (mul_le_mul_of_nonneg_left hh (Complex.normSq_nonneg a)).trans
+    simpa only [one_mul] using (mul_le_mul_of_nonneg_left hh (Complex.normSq_nonneg a)).trans
       (mul_le_of_le_one_left (Complex.normSq_nonneg v) ha)
   · intro he
     have hf : jacobiRadialFactor d k r=0 := by unfold jacobiRadialFactor;change 1-a*(r:ℂ)*u/v=0;rw [he,sub_self]
@@ -282,7 +285,6 @@ private theorem exp_one_on_segment (D : ℝ→ℂ) (hD : ContinuousOn D (Icc (0:
     unfold f
     rw [hk]
     simp [Complex.mul_im,Complex.mul_re]
-    field_simp [Real.pi_ne_zero]
   have hi := (isPreconnected_Icc (a:=(0:ℝ)) (b:=1)).image f hf
   have hord := hi.ordConnected
   have himage0 : (0:ℝ)∈f '' Icc (0:ℝ) 1 := ⟨0,by simp,hF0⟩
@@ -412,7 +414,7 @@ private theorem deformedVerblunsky_actual {n : ℕ} (d : CircleData (n+1)) (k : 
 private theorem jacobiRadialFactor_at_one {n : ℕ} (d : CircleData (n+1)) (k : Fin (n+1)) :
     jacobiRadialFactor d k 1=1-star (deformedVerblunskyParameters (verblunsky d) k) := by
   rw [jacobiRadialFactor,deformedVerblunsky_actual,reverse_at_one,Complex.ofReal_one,mul_one]
-  simp only [star_mul,star_div,star_star]
+  simp only [star_mul,star_div,star_star,star_inv₀]
   ring
 
 /-- Exact equality of the principal log sums of the actual deformed

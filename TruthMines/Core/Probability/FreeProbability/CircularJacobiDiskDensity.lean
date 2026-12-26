@@ -86,6 +86,7 @@ private theorem betaOne_lintegral_sqrt (k : ℝ) (hk : 0<k)
     (fun r _=>(hder r).hasDerivWithinAt) hi]
   apply setLIntegral_congr_fun measurableSet_Ioo
   intro r hr
+  change ENNReal.ofReal |2*r|*w (r^2)=ENNReal.ofReal (2*r)*ENNReal.ofReal (k*(1-r^2)^(k-1))*g (r^2)
   rw [abs_of_pos (mul_pos (by norm_num) hr.1)]
   simp only [w,mul_assoc]
 
@@ -125,7 +126,7 @@ private theorem disk_lintegral_radial (k : ℝ) (hk : 0<k) (f : ℂ→ℝ≥0∞
   have hrad : 0≤1-r^2 := by nlinarith [hr.2,mul_nonneg hr0 (sub_nonneg.mpr hr.2.le)]
   have hK : 0≤k*(1-r^2)^(k-1) := mul_nonneg hk.le (Real.rpow_nonneg hrad _)
   have h2r : 0≤2*r := by positivity
-  rw [← mul_assoc,← mul_assoc,← ENNReal.ofReal_mul h2r,
+  rw [← mul_assoc,← ENNReal.ofReal_mul h2r,
     ← ENNReal.ofReal_mul (mul_nonneg h2r hK)]
   congr 2
   field_simp [Real.pi_ne_zero]
@@ -157,7 +158,7 @@ theorem complexDiskLaw_density (k : ℝ) (hk : 0<k) :
     ← Complex.lintegral_comp_polarCoord_symm]
   rw [polarCoord_target,Measure.volume_eq_prod]
   have hpol (p : ℝ×ℝ) : Complex.polarCoord.symm p=(p.1:ℂ)*Complex.exp ((p.2:ℂ)*Complex.I) := by
-    rw [Complex.polarCoord_symm_apply,Complex.exp_mul_I]
+    rw [Complex.polarCoord_symm_apply,Complex.exp_mul_I,Complex.ofReal_cos,Complex.ofReal_sin]
   simp only [smul_eq_mul,hpol,Pi.mul_apply]
   rw [setLIntegral_prod _ (by fun_prop)]
   rw [← lintegral_indicator measurableSet_Ioo,← lintegral_indicator measurableSet_Ioi]
@@ -169,9 +170,15 @@ theorem complexDiskLaw_density (k : ℝ) (hk : 0<k) :
     · rw [Set.indicator_of_mem (show r∈Set.Ioo (0:ℝ) 1 from ⟨h0,h1⟩)]
       apply lintegral_congr
       intro θ
-      simp only [Pi.mul_apply,diskLebesgueDensity,normSq_polar_exp,Set.indicator_of_mem
-        (show r^2<1 by nlinarith [mul_pos h0 (sub_pos.mpr h1),h0,h1])]
-      rw [← mul_assoc,← ENNReal.ofReal_mul h0.le]
+      have hB : Complex.normSq ((r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))<1 := by
+        rw [normSq_polar_exp]
+        nlinarith [mul_pos h0 (sub_pos.mpr h1),h0,h1]
+      have hD : diskLebesgueDensity k ((r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I))=
+          ENNReal.ofReal (k/π*(1-r^2)^(k-1)) := by
+        unfold diskLebesgueDensity
+        rw [Set.indicator_of_mem (show (r:ℂ)*Complex.exp ((θ:ℂ)*Complex.I)∈{z : ℂ|Complex.normSq z<1} from hB),
+          normSq_polar_exp]
+      rw [hD,← ENNReal.ofReal_mul h0.le]
       congr 2
       ring
     · rw [Set.indicator_of_notMem (show r∉Set.Ioo (0:ℝ) 1 from fun h=>h1 h.2)]
