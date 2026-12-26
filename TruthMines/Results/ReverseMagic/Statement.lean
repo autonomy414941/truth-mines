@@ -172,9 +172,11 @@ def onSystem (a : ℕ) (U : Op (Fin n)) : Op (Full n a) :=
   Matrix.of fun x y =>
     if (x ∘ Sum.inr) = (y ∘ Sum.inr) then U (x ∘ Sum.inl) (y ∘ Sum.inl) else 0
 
-/-- Either one layer on all wires, or d layers on the output alone. -/
+/-- One full-width layer followed by up to d layers on the outputs.
+The output-only unitary commutes with discarding the external register. -/
 def FinalStage {a : ℕ} (d : ℕ) (W : Op (Full n a)) : Prop :=
-  Shallow 1 W ∨ ∃ U : Op (Fin n), Shallow d U ∧ W = onSystem a U
+  ∃ (M : Op (Full n a)) (U : Op (Fin n)),
+    Shallow 1 M ∧ Shallow d U ∧ W = onSystem a U * M
 
 /-- A real rational commuting-projector Hamiltonian with a common zero vector.
 The number of terms is comparable to the number of physical qubits. -/
@@ -187,9 +189,9 @@ def LocalFamily (H : Op (Fin n)) (k Δ : ℕ) : Prop :=
     (∀ q, (Finset.univ.filter fun i => q ∈ S i).card ≤ Δ) ∧
     (∃ v : Data n → ℂ, v ≠ 0 ∧ ∀ i, h i *ᵥ v = 0)
 
-/-- Existence statement for the two final-stage models. The family may depend
+/-- Existence statement for the combined final stage. The family may depend
 on d. The threshold and the resource budget are per physical output qubit.
-See OutputLayers.md and LastLayer.md. -/
+See Combined.md for the paper argument. -/
 def Claim.finalStageBound : Prop :=
   ∀ d : ℕ, ∃ (k Δ : ℕ) (ε β c B : ℝ),
     0 < ε ∧ 0 < β ∧ 0 < c ∧ 1 ≤ B ∧
