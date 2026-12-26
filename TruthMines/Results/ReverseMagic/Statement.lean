@@ -487,14 +487,14 @@ def Claim.phaseHamiltonian : Prop :=
         probability (band (H j) (ε * size j)) (W *ᵥ prepared V C g) ≤ Real.exp (-c * size j)
 
 /-- A unit-edge realization of an average. The same graph must witness
-expansion and the degree-six bound. Each edge crosses a common partition. -/
-def ExpandingSix (H : Op (Fin n)) (h : ℝ) : Prop :=
+expansion and the degree bound. Each edge crosses a common partition. -/
+def ExpandingDegree (Δ : ℕ) (H : Op (Fin n)) (h : ℝ) : Prop :=
   ∃ (m : ℕ) (side : Fin n → Bool) (i j : Fin m → Fin n)
       (x neg : Fin m → Bool),
     0 < m ∧ n ≤ m ∧ m ≤ 3 * n ∧
     (∀ r, side (i r) = false ∧ side (j r) = true) ∧
     Function.Injective (fun r => (i r, j r)) ∧
-    (∀ v, (Finset.univ.filter fun r => i r = v ∨ j r = v).card ≤ 6) ∧
+    (∀ v, (Finset.univ.filter fun r => i r = v ∨ j r = v).card ≤ Δ) ∧
     (∀ S : Finset (Fin n), 2 * S.card ≤ n →
       h * S.card ≤ ((Finset.univ.filter fun r =>
         (i r ∈ S ∧ j r ∉ S) ∨ (i r ∉ S ∧ j r ∈ S)).card : ℝ)) ∧
@@ -505,10 +505,10 @@ def ExpandingSix (H : Op (Fin n)) (h : ℝ) : Prop :=
 /-- The simultaneous paper target in OneFamily.md. The family and its
 expansion precede both depths. The first cut depends on both, the second
 only on the terminal depth. The completeness cut is common. -/
-def Claim.oneFamily : Prop :=
+def Claim.oneFamilyAt (Δ : ℕ) : Prop :=
   ∃ (h : ℝ) (n₀ : ℕ) (H : ∀ N : ℕ, Op (Fin N)),
     0 < h ∧
-    (∀ N ≥ n₀, ExpandingSix (H N) h ∧
+    (∀ N ≥ n₀, ExpandingDegree Δ (H N) h ∧
       (∃ v : Data N → ℂ, sq v = 1 ∧ cost (H N) v ≤ 1/8) ∧
       ∀ v : Data N → ℂ, sq v = 1 → 1/8 - 1/(N : ℝ) ≤ cost (H N) v) ∧
     (∀ D d : ℕ, ∃ (ε : ℚ) (b c : ℝ) (n₁ : ℕ), 0 < ε ∧ ε < 1/16 ∧ 0 < b ∧ 0 < c ∧
@@ -522,5 +522,11 @@ def Claim.oneFamily : Prop :=
         (axisRank g : ℝ) ≤ c * Real.exp (b * Real.log (Real.log N)) → Shallow d W →
         probability (band (H N) (1/8 + ε)) (W *ᵥ prepared V C g) ≤
           Real.exp (-c' * Real.exp (b * Real.log (Real.log N)))
+
+/-- The direct construction in UnitDegree.md and OneFamily.md. -/
+def Claim.oneFamily : Prop := Claim.oneFamilyAt 6
+
+/-- The second construction with a common fork in DegreeFive.md. -/
+def Claim.oneFamilyFive : Prop := Claim.oneFamilyAt 5
 
 end TruthMines.Results.ReverseMagic
