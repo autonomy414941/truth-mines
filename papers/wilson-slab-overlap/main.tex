@@ -1,0 +1,497 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,microtype,tikz,xurl}
+\definecolor{ink}{HTML}{17384C}
+\definecolor{teal}{HTML}{00665E}
+\definecolor{ember}{HTML}{A64618}
+\usepackage[colorlinks=true,citecolor=teal,urlcolor=teal,linkcolor=teal,
+pdftitle={Replica order in a Wilson slab at weak coupling}]{hyperref}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\dist}{\operatorname{dist}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\sffamily\small\color{teal} MATHEMATICAL DRAFT \quad / \quad DECEMBER 2026}\\[10pt]
+{\LARGE\bfseries\color{ink}Replica order in a Wilson slab at weak coupling}\\[5pt]
+{\large Four-dimensional $\SU(2)$ lattice gauge theory}
+\end{center}
+
+\begin{abstract}
+Sample the spatial links from the periodic Wilson measure. Draw two
+conditionally independent copies of the temporal links between two
+successive slices. We prove that the two-point function of their
+sitewise overlap approaches one as the bare coupling tends to zero,
+uniformly over all separations on large even tori. Equivalently, the
+conditional two-spin matrix has mean squared Hilbert--Schmidt norm
+approaching one, even for sites specified before sampling the disorder.
+The proof compares the logarithmic derivatives of the two Wilson
+weights along a column of spatial plaquettes. Their difference detects
+a relative adjoint rotation. A multiscale majority argument controls
+the remaining center signs. The result rules out absolute conditional
+two-point decay in the height-one area-law argument at sufficiently
+weak coupling. It leaves the unconditioned physical gap open.
+\end{abstract}
+
+\section{Statement and scope}
+On the periodic lattice $(\Z/L\Z)^4$, $L$ even, use one $\SU(2)$
+variable on each positive link. The reference law is product Haar
+probability. With $U_p$ denoting oriented plaquette holonomy, use the
+density proportional to
+\[
+ \exp\!\left(b\sum_p \tfrac12\re\Tr U_p\right),\qquad b=4/g_0^2 .
+\]
+Identify $\SU(2)$ with unit quaternions. Write $\re q$ for the scalar
+part, equal to the half trace, and $\im q\in\R^3$ for the imaginary
+part. We use Euclidean norms and $\Ad(q)v=qvq^{-1}$ on imaginary
+quaternions.
+
+Let $S=(A_e,B_e)_e$ be the spatial links at times 0 and 1. Write
+$s_x$ for the time link at spatial site $x$ going from 0 to 1. Given
+$S$ the slab has density
+\begin{equation}\label{cond}
+ \mu_S(ds)=\frac1{Z(S)} \exp\!\left(
+ b\sum_{e=(x,y)} \re(s_x^{-1}A_e s_y B_e^{-1})\right)\prod_x ds_x
+\end{equation}
+over positive spatial edges. Only these plaquettes involve $s$.
+In particular, conditioning on every other link gives the same kernel.
+Start with a full Wilson field and resample $s$ from \eqref{cond},
+holding all remaining links fixed. The second field also has the full
+Wilson law. Write $s'$ for the resampled time links, and set
+\[
+ q_x=\re(s_x (s'_x)^{-1})\in[-1,1],\qquad
+ C_{xy}(S)=\E_{\mu_S}[s_x\otimes s_y]\in\R^{4\times4}.
+\]
+These are covariance entries since the full-layer center flip kills
+the one-spin means. By conditional independence,
+$\E q_x q_y=\E\|C_{xy}(S)\|_{\HS}^2$.
+
+\begin{thm}\label{main}
+For every $\epsilon>0$ there exist $b_0<\infty$ and $L_0<\infty$
+such that for all $b\ge b_0$, even $L\ge L_0$, and spatial sites $x,y$,
+\[
+  1-\epsilon\ \le\ \E q_x q_y\ =\ \E\|C_{xy}(S)\|_{\HS}^2\ \le\ 1 .
+\]
+\end{thm}
+
+Averaging over both sites gives the same bounds on
+$\E (L^{-3}\sum_x q_x)^2$, the normalized second moment of the
+overlap studied numerically by Grady \cite[pp.~3--5]{Grady}.
+The theorem proves low-temperature order of that observable. It
+does not locate a transition or distinguish a spin glass from
+ferromagnetic order in a particular gauge.
+
+Durhuus and Fr\"ohlich \cite{DF}, as restated by Cao, Nissim and
+Sheffield \cite[Definition 2.1 and Theorem 2.3]{CNS}, obtain the
+area law from a uniform bound on charged slab covariances.
+In the notation of \cite{CNS}, $b=4\beta$ for $\SU(2)$, and one
+can use $Q_x=s_x^{-1}$. The real quaternion entries are linear
+combinations of entries of $Q_x$ and their conjugates. Bounds on
+all matrix entries in that criterion would bound $C_{xy}$.
+The zero-disorder ferromagnet already obstructs a uniform bound over
+all backgrounds by the infrared argument \cite{FSS}. Theorem~\ref{main}
+covers the actual Wilson marginal and sites fixed in advance.
+Since $0\le\|C_{xy}\|_{\HS}\le1$, it excludes even decay to zero
+in probability or in mean absolute norm as the sites move apart at
+sufficiently large fixed $b$. A bounded matrix product inside the
+unconditioned Wilson trace can have cancellations invisible to this
+norm. The theorem gives no lower bound on that trace, no estimate
+of the confinement scale and no claim about a specified finite $b$.
+
+The two fields in \eqref{cond} act on opposite sides of a quaternion,
+and their distribution is the interacting Wilson marginal. In
+particular the independent-edge hypotheses of group synchronization
+on grids \cite{AMM} and the disordered group models on the Nishimori
+line \cite[Definition 1.5]{GS} are absent. Our proof obtains joint
+bounds on selected tests from the original Wilson law. This treats a
+different observable from an approximation to the magnetization of a
+single spin field, as in the discussion of bath fluctuations in
+\cite{Koma}.
+
+\section{Three estimates in one copy}
+Call an oriented edge variable $u$. Each of the six faces through it
+gives a detour $D$ joining the same endpoints and going the same way.
+Put
+\[
+ S_u=\sum_D \im(Du^{-1}).
+\]
+The vector $b S_u$ is the derivative of the log weight under left
+rotation, in the imaginary quaternion basis. Reversing the edge
+reverses the detours as well. Given all other edges the conditional
+density is proportional to $\exp(b\re(Wu^{-1}))$ with $W=\sum_D D$,
+$|W|\le6$. When no two selected edges occur in a common plaquette these
+conditionals are independent given the complementary links.
+
+\begin{lem}\label{score}
+For $b\ge1$ the conditional mean of $S_u$ is zero and each directional
+second moment in a unit direction is at most $6/b$.
+\end{lem}
+\begin{proof}
+For unit imaginary $J$, replace $u$ in the integral by $e^{tJ}u$.
+The log weight has first derivative $b J\cdot S_u$ and second derivative
+$-b\re(Wu^{-1})$ at zero. Differentiate the unchanged integral twice.
+\end{proof}
+
+\begin{lem}\label{strip}
+For some numerical $a>0$, a unit quaternion $v$ of density proportional
+to $e^{w\cdot v}$ with $|w|\le6b$ satisfies
+\[
+ \Prob(|v\cdot v_0|\le a/\sqrt b)\le 1/16
+\]
+for every unit $v_0\in\R^4$ and $b\ge1$. This applies to the edge
+conditional after fixed left and right multiplication and inversion.
+\end{lem}
+\begin{proof}
+Take an integer $M>96\exp(3)$
+and $a=1/(20M)$. On the indicated strip, at least one of the three
+orthogonal coordinates perpendicular to the test direction has
+absolute value at least $1/2$. Partition the strip by such a choice.
+Rotate the chosen coordinate plane in both directions by
+$k/(M\sqrt b)$, $1\le k\le M$. For each $k$ the sum of densities
+at the two images is at least $\exp(-3)$ times the original, by
+the arithmetic--geometric mean inequality and $1-\cos t\le t^2/2$.
+For a fixed plane and sign the $M$ images are disjoint. Otherwise
+two points of the piece differ by a rotation through an angle $t$
+with $1/(M\sqrt b)\le |t|\le1$. The transverse component contributes
+at least $|t|/4>2a/\sqrt b$ to the resulting test coordinate.
+Haar on the unit sphere is rotation invariant. Integrating gives
+the upper bound $6\exp(3)/M$.
+\end{proof}
+
+\begin{lem}\label{tails}
+Put $\rho=b^{-1/3}$. For any specified $m$ distinct plaquettes the
+probability that $|1-U_p|>\rho$ for every one of them is at most
+$\alpha(b)^m$, where $\alpha(b)\to0$ independently of the volume.
+\end{lem}
+\begin{proof}
+Here is a transfer proof to give the precise joint scope. At least
+$m/6$ of the plaquettes have one common orientation. Use one of
+its axes as time and tilt just the selected plaquettes of this
+orientation by the factor $\exp((b/2)(1-\re U_p))$ each. We claim
+the expectation of the product of these $k$ factors is at most
+\[
+ \left(e^{b/2} Z(b/2)/Z(b)\right)^k,\qquad
+ Z(t)=\int e^{t\re u}\,du .
+\]
+The notation $Z(t)$ here concerns one edge only. The convolution
+kernel $e^{t\re(u v^{-1})}/Z(t)$ has multiplier
+$I_d(t)/I_1(t)$ in dimension $d$ by character orthogonality.
+Indeed the Weyl integral with character $\sin(d\theta)/\sin\theta$
+gives $I_{d-1}(t)-I_{d+1}(t)=2d I_d(t)/t$ before dividing by
+$d Z(t)$. The multipliers are nonnegative and increasing in $t>0$.
+For the latter assertion factor into successive Bessel ratios.
+Each $I_{j+1}/I_j$ is the mean of $x$ in density proportional to
+$e^{tx}(1-x^2)^{j-1/2}$ on $[-1,1]$, by the power series and
+differentiation. Its derivative is a variance.
+
+For clarity, after normalization the one-step operator is
+$T=M_0 P C P M_0$. Here $C$ is the tensor product of the link
+convolutions, $P$ averages spatial gauge changes at the sites,
+and $M_0$ multiplies by the square root of the spatial plaquette
+weight. Indeed the integration over one set of temporal links gives
+$P$ on one side of the convolution. Centrality makes each link
+kernel invariant under simultaneous left and simultaneous right
+translations, so $C$ commutes with $P$. The same argument applies
+to the tilted steps $T_j$ with the indicated parameters halved.
+The multipliers imply $0\le T_j\le T$. These operators have
+continuous kernels and are trace class by the factorial tail of
+$I_d(t)$ at fixed $t$. Schatten H\"older and eigenvalue monotonicity
+give
+\[
+ |\Tr\prod_{j=1}^L T_j|\le\prod_{j=1}^L\|T_j\|_L\le\Tr T^L .
+\]
+Restoring scalar factors proves the claim. The base is bounded for
+$b\ge1$, since $e^{-t}Z(t)$ is comparable to $(1+t)^{-3/2}$ by
+the integral with weight $\sqrt{1-x^2}$. Use $1-\re U_p=|1-U_p|^2/2$
+and Markov's inequality to finish.
+\end{proof}
+
+Only qualitative smallness is needed. On the even tori one can equally
+use the four-axis Wilson chessboard estimate with defect threshold
+$\rho^2/2$ and cap radius $\rho/32$. Its per-plaquette loss grows at
+most polynomially in $\rho^{-1}$ in front of the decay
+$\exp(-b\rho^2/4)$, before taking the sixth root.
+
+
+\section{Comparing the scores around a spatial plaquette}
+Fix a plane in two spatial directions and write $e_3$ for the remaining
+direction, relabeling the axes. For a planar site $z$ take $2N$ parallel
+spatial plaquettes based at $i_j=z+3j e_3$, $1\le j\le2N$. Assume
+$L>6N+10$. Let $P_j,Q_j$ be the straight paths from $z$ to $i_j$ at
+times 0 and 1, also denoting their ordered products by the same letters.
+
+On the $j$th plaquette denote the four oriented edges at the first time
+by $a_1,\ldots,a_4$ and those at the second by $u_1,\ldots,u_4$.
+Write $A=a_1\cdots a_4$, $B=u_1\cdots u_4$, and use indices $x_l$
+for their successive spatial corners, starting at $i_j$. Define
+\[
+ X_j=\Ad(P_j)\im A,\quad
+ Y_{j,l}=\Ad(Q_j u_1\cdots u_{l-1}) S_{u_l},\qquad
+ Y_j=\sum_{l=1}^4 Y_{j,l}.
+\]
+The $X_j$ are common to the copies. Prime the $Y$ variables in the
+second one.
+
+\begin{center}
+\begin{tikzpicture}[x=.94cm,y=.78cm,font=\small,>=stealth]
+\foreach \y/\col/\name in {0/teal/A,3/ink/B}{
+\draw[very thick,\col,->] (-3,\y)--(0,\y);
+\draw[very thick,\col,->] (0,\y)--(2.7,\y);
+\draw[very thick,\col,->] (2.7,\y)--(3.55,\y+1.12);
+\draw[very thick,\col,->] (3.55,\y+1.12)--(.85,\y+1.12);
+\draw[very thick,\col,->] (.85,\y+1.12)--(0,\y);
+\node[\col] at (1.8,\y+.55) {$\name$};
+\fill[\col] (-3,\y) circle(2pt);
+\fill[\col] (0,\y) circle(2pt);}
+\foreach \x/\y in {-3/0,0/0,2.7/0,3.55/1.12,.85/1.12}
+\draw[ember,densely dashed,->] (\x,\y)--(\x,\y+3);
+\node[teal,below] at (-1.55,0) {$P_j$};
+\node[ink,above] at (-1.55,3) {$Q_j$};
+\node[ember,left] at (-3,1.5) {$s_z$};
+\node[ember,left] at (0,1.5) {$s_{i_j}$};
+\node[teal,below] at (1.4,0) {$a_1$};
+\node[ink,below] at (1.4,3) {$u_1$};
+\end{tikzpicture}
+
+{\small\itshape One test in the column. Only the dashed links are
+resampled.}
+\end{center}
+
+\begin{lem}\label{diff}
+Suppose $|1-U_p|\le\rho\le1$ for the lower test plaquette and for
+the temporal plaquettes along its edges and along $P_j$ in both
+copies. Write $R=\Ad(s_z^{-1})$ and $R'=\Ad((s'_z)^{-1})$. Then
+\[
+ |Y_j-Y'_j-(R-R')X_j|\le (32+24N)\rho^2.
+\]
+\end{lem}
+\begin{proof}
+Only the temporal detour $D_l=s_{x_l}^{-1}a_l s_{x_{l+1}}$ can
+differ in each score. With $U_l=u_1\cdots u_{l-1}$ the ordered
+product of $U_l (D_l u_l^{-1})U_l^{-1}$ is
+$s_{i_j}^{-1} A s_{i_j} B^{-1}$. Each factor is within $\rho$ of
+identity. Expanding their product around the identity shows that its
+imaginary part differs from the sum of theirs by at most
+$(6+4+1)\rho^2$. Apply this in both copies. Since $|1-B|\le5\rho$
+by the same product identity, removing $B^{-1}$ after subtracting
+costs at most $10\rho^2$. Indeed the difference of the two conjugates
+of $A$ has size at most $2\rho$. The temporal plaquettes on the
+straight paths give
+\[
+ |Q_j s_{i_j}^{-1}-s_z^{-1}P_j|\le3j\rho
+\]
+by telescoping. Replacing each of these conjugators costs at most
+$6j\rho|\im A|\le6j\rho^2$ per copy. This proves the inequality.
+\end{proof}
+
+\section{Detecting the relative adjoint rotation}
+In the chosen plane we use periodic maximum distance. Sites at distance
+at least 5 have disjoint columns including the neighboring links in
+all tests below. The selected edges for any one position $l$ in any
+number of these columns have no two in a common face. View each family
+of $2N$ vectors such as $X$ as a $2N$ by 3 matrix. Let $\Pi$ be the
+orthogonal projection in $\R^{2N}$ onto the space spanned by the
+three coordinate columns of $X$. This is a measurable function of
+$X$, for instance by regularization $X(X^\mathsf{T}X+tI)^{-1}
+X^\mathsf{T}$ as $t\downarrow0$.
+
+\begin{prop}\label{col}
+Given $0<\delta<1/2$ and $0<p<1$, one can choose $N$ and then
+$b_0,L_0$ and declare sites in the plane good or bad so that for all
+$b\ge b_0$ and even $L\ge L_0$ the following properties hold.
+\begin{enumerate}
+\item At any specified set of $m$ sites at mutual distances at least
+5 the probability that all are bad is at most $p^m$.
+\item At good sites $q_z^2\ge1-\delta$. Adjacent good sites have
+overlaps of the same sign.
+\end{enumerate}
+\end{prop}
+\begin{proof}
+We impose three tests. For each we give a joint failure bound on
+any $m$ specified separated columns.
+
+\paragraph{The score test.}
+Require in each copy for each $l$ that
+\[
+ \|\Pi Y_{\bullet,l}\|_{\HS}\le H/\sqrt b .
+\]
+For one copy condition on the complement of precisely the upper
+edges in position $l$ in the tested columns. The $X$'s and the
+conjugating prefixes for that position are fixed. The selected edges
+are conditionally independent. Thus the columns are conditionally
+independent for this test. In any one column the expected squared
+norm is at most $3\cdot3\cdot6/b$ by Lemma~\ref{score} and the
+projection rank. In fact each tested coordinate vector has diagonal
+conditional covariance bounded by $(6/b)I$. This gives
+$(54/H^2)^m$ for simultaneous failure at a given position in a given
+copy. The two scores are dependent under the joint law. Only the
+correct marginal law is used here.
+
+\paragraph{The direction test.}
+Pair successive $X$'s. Require at least $N/2$ pairs $U,V$ with
+\begin{equation}\label{success}
+ \dist(U,\R V)\ge a/\sqrt b,\qquad \dist(V,\R U)\ge a/\sqrt b.
+\end{equation}
+Condition on everything except the first bottom edge in each tested
+plaquette. Again $P_j$ is fixed. Conditional on the partner value,
+test in a perpendicular unit direction in $\R^3$. Lemma~\ref{strip}
+bounds failure of each inequality by $1/16$. The pairs are
+conditionally independent, so the simultaneous failure bound is
+$(2^N(1/8)^{N/2})^m$.
+For every unit vector $v$ a pair satisfying \eqref{success} has
+\begin{equation}\label{pair}
+ |\operatorname{proj}_{v^\perp}U|^2+
+ |\operatorname{proj}_{v^\perp}V|^2\ge a^2/(2b).
+\end{equation}
+Indeed the left side dominates the smaller squared singular value
+of the two-column matrix. This in turn dominates
+$|U\times V|^2/(|U|^2+|V|^2)$, which suffices by \eqref{success}.
+
+\paragraph{The plaquette test.}
+In each copy require the hypotheses of Lemma~\ref{diff} throughout
+the column and the same small-defect condition for the four temporal
+plaquettes over links to planar neighbors of $z$. Failure has joint
+bound $(C N\alpha(b))^m$ for each copy by Lemma~\ref{tails}, after
+selecting one offending plaquette per column.
+
+\paragraph{Combining the tests.}
+A site is bad if any test fails. There are eleven failure types,
+counting the two copies and four score positions separately.
+For any assignment of types to $m$ sites keep the most frequent
+type, then sum over at most $11^m$ assignments. It suffices to make
+each per-site bound at most $(p/11)^{11}$. First choose $H$ large,
+next $N$ large, then $b$ large. Take $L>6N+10$.
+
+On a good site apply $\Pi$ to the matrix of differences in
+Lemma~\ref{diff}. It fixes the three coordinate columns of
+$((R-R')X_j)_j$. Therefore
+\[
+ \left(\sum_j |(R-R')X_j|^2\right)^{1/2}
+ \le 8H/\sqrt b+\sqrt{2N}(32+24N)\rho^2 .
+\]
+If $q_z^2<1$ the two nonzero singular values of $R-R'$ are
+$2\sqrt{1-q_z^2}$. Indeed the relative rotation has half-angle
+cosine of absolute value $|q_z|$. Use \eqref{pair} perpendicular to
+its axis to get
+\[
+ a\sqrt{N(1-q_z^2)}
+ \le 8H+\sqrt{2N}(32+24N)b^{-1/6}.
+\]
+In choosing $N$ and then $b$ we can make the right side smaller than
+$a\sqrt{N\delta}$. Finally for adjacent good sites $z,w$, the two
+temporal face bounds give $|q_z-q_w|\le 2\rho$ by transporting both
+spins on the same pair of spatial edges. For sufficiently large $b$
+this forces equal signs.
+\end{proof}
+
+
+\section{From local information to sign order}
+Here we only need the conclusions of Proposition~\ref{col}, including
+its bounds for prescribed separated sets. No independence assumption
+about the bad sites is needed.
+
+Let $r_k=64^k$ and $T_0(z)=\operatorname{sgn}q_z$, taking sign $+$
+at zero. In plane coordinates let $T_{k+1}(z)$ be the majority of
+\[
+ T_k(z+16i r_k(1,1)),\quad i=0,1,2 .
+\]
+Call $(z,a)$ a level $k$ disagreement if $T_k(z)$ differs from
+$T_k(z+r_k e_a)$, where $a$ is one of the two plane directions.
+\begin{lem}\label{majority}
+For $L\ge8r_k$, the probability of a specified level $k$ disagreement
+is at most $C^{2^k-1}(2p)^{2^k}$ with $C=10^7$.
+\end{lem}
+\begin{proof}
+A level $k+1$ disagreement forces two separated level $k$
+disagreements. Use units of $r_k$ and take the coarse step horizontal.
+On either side select two samples supporting the majority. Join the
+lower-index sample on the left to that on the right by going down
+to row $-16$, across, and back up. Join the higher-index samples via
+row 48. Every vertex of one path has maximum distance at least 16
+from every vertex of the other. The vertical legs on each side have
+different columns spaced by at least 16, and columns on opposite
+sides are spaced by at least 32. The lower endpoints are at heights
+at most 16, the upper ones at heights at least 16. The same construction
+applies with axes interchanged.
+
+\begin{center}
+\begin{tikzpicture}[x=.086cm,y=.057cm,font=\small,>=stealth]
+\draw[step=16,ink!20,very thin] (0,-16) grid (96,48);
+\draw[ink!65,thick,->] (0,-27)--(64,-27);
+\node[ink,below] at (32,-27) {Coarse step of length 64};
+\draw[teal,very thick] (16,16)--(16,-16)--(64,-16)--(64,0);
+\draw[ember,very thick] (32,32)--(32,48)--(80,48)--(80,16);
+\foreach \x/\y in {0/0,16/16,32/32,64/0,80/16,96/32}
+\fill[ink!35] (\x,\y) circle(2.2pt);
+\foreach \x/\y in {16/16,32/32}
+\node[ink,fill=white,draw=ink,inner sep=1pt,circle] at (\x,\y) {$+$};
+\foreach \x/\y in {64/0,80/16}
+\node[ink,fill=white,draw=ink,inner sep=1pt,circle] at (\x,\y) {$-$};
+\node[teal,right] at (97,-16) {Lower path};
+\node[ember,right] at (97,48) {Upper path};
+\end{tikzpicture}
+\end{center}
+
+Both paths contain a disagreement. There are fewer than $C$ ordered
+choices of the resulting edges since there are nine supporting pairs
+of pairs and at most 160 steps per path. Orient each selected edge
+positively. Its base is within $96r_k$ of the parent base.
+Iterating gives a binary tree with $2^k$ bottom edges starting from
+level $k$. For each bottom disagreement at least one endpoint is bad.
+Every descendant bad endpoint lies within $2r_j$ of the base of its
+level $j$ ancestor by induction, using $96+2\le2\cdot64$.
+Leaves in the two subtrees of any split are separated by at least
+$(16-4)r_j$, where $j$ is the child level. The lifts fit inside the
+periodic grid since $L\ge8r_k$. Thus all $2^k$ nominated sites are
+distinct and mutually separated by at least 5. Count the choices at
+the internal nodes and allow two choices at each leaf, then apply
+Proposition~\ref{col}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+At any site, disagreement between $T_k$ and $T_{k+1}$ requires a
+level $k$ disagreement on a fixed path of length 64 in units of $r_k$,
+visiting the two other diagonal samples successively. Let $J$ be
+maximal with $8r_J\le L$. For any displacement along one spatial axis
+of length at most $L/2$, take its base-64 digits, allowing up to 256
+steps at the top scale. Travel along the axis from finer to coarser
+steps, changing the sign level at the intervening endpoints, then
+return to level zero at the destination. Each scale costs at most
+256 steps and two level changes, so by Lemma~\ref{majority} the
+probability of different signs is at most
+\[
+ 384 \sum_{k\ge0} (2Cp)^{2^k} .
+\]
+This tends to zero with $p$. Use at most three such segments in the
+three spatial directions, choosing an appropriate plane for each.
+At the original endpoints also require the good-site bounds, at
+additional error probability at most $2p$. On success $q_xq_y\ge
+1-\delta$ and it is always at least $-1$. Choosing $\delta$ and $p$
+small proves the claimed lower bound. The upper bound follows from
+$|q_x|\le1$.
+\end{proof}
+
+\paragraph{Role of the tests.}
+The accompanying rational checks use noncommuting holonomies, test
+the effect of omitting the parallel transports in the score, verify
+finite projection and commutator estimates, and enumerate all pairs of
+majority choices. The large-volume and weak-coupling estimates above
+are analytic. Their constants have not been optimized.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
