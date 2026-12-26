@@ -31,7 +31,9 @@ private def headTail (r q : ℕ) :
   toFun z := Fin.cons z.1 z.2
   invFun x := (x 0,Fin.tail x)
   left_inv z := by cases z; simp
-  right_inv x := by ext i; exact Fin.cases (by simp) (fun _ => by simp) i
+  right_inv x := by
+    funext i
+    exact Fin.cases (by simp) (fun _ => by simp [Fin.tail]) i
 
 /-- Every extension of exponent one and degree `p^r` has a genuine
 restricted monomial basis over its ground field. -/
@@ -90,9 +92,10 @@ theorem exists_monomial_basis (p r : ℕ) [Fact p.Prime] [CharP K p]
     let A : Fin (r+1)→K := Fin.cons x a
     let B := (b₀.smulTower b).reindex (headTail r p)
     refine ⟨A,B,fun m => ?_⟩
-    rw [B,Basis.reindex_apply,Basis.smulTower_apply,Algebra.smul_def,hb₀,hb,monomial,monomial]
+    change (b₀.smulTower b).reindex (headTail r p) m=monomial A m
+    rw [Basis.reindex_apply,Basis.smulTower_apply,Algebra.smul_def,hb₀,hb,monomial,monomial]
     rw [Fin.prod_univ_succ]
-    simp [A,headTail]
+    simp [A,headTail,Fin.tail]
 
 /-- Frobenius sends the ground field bijectively onto its actual power
 subfield, with no perfectness assumption. -/
@@ -130,8 +133,8 @@ theorem imperfection_degree_extension (L : Type) [Field L] [Algebra K L]
     exact (congrArg Subtype.val (eK.apply_symm_apply x)).symm)
   have hd : finrank K L=finrank F P := Algebra.finrank_eq_of_equiv_equiv eK eL (by
     ext x
-    change eL (algebraMap K L (eK.symm (eK x)))=eL (algebraMap K L x)
-    rw [RingEquiv.symm_apply_apply])
+    simp only [RingHom.comp_apply,RingHom.algebraMap_toAlgebra]
+    simp [f])
   letI : FiniteDimensional F K := Module.finite_of_finrank_pos (by
     change 0<finrank (powerSubfield K p) K
     rw [h]
@@ -165,7 +168,13 @@ theorem exists_p_expansion (p r : ℕ) [Fact p.Prime] [CharP K p]
   have he : expansion (q:=p) a =
       fun c => b.equivFun.symm (fun m => e (c m)) := by
     funext c
-    simp [Basis.equivFun_symm_apply,expansion,hb,Algebra.smul_def]
+    rw [Basis.equivFun_symm_apply]
+    unfold expansion
+    apply sum_congr rfl
+    intro m _
+    rw [Algebra.smul_def,hb]
+    change c m ^ p * monomial a m = (↑(frobEquiv K p (c m)):K)*monomial a m
+    rw [frobEquiv_apply_coe]
   rw [he]
   exact b.equivFun.symm.bijective.comp (Equiv.piCongrRight fun _ => e.toEquiv).bijective
 
@@ -177,7 +186,9 @@ def digitEquiv (r p q : ℕ) :
   invFun m := (fun i => (finProdFinEquiv.symm (m i)).2,
     fun i => (finProdFinEquiv.symm (m i)).1)
   left_inv z := by cases z; simp
-  right_inv m := by funext i; simp
+  right_inv m := by
+    funext i
+    exact finProdFinEquiv.apply_symm_apply (m i)
 
 theorem digitEquiv_val {r p q : ℕ} (m : Fin r→Fin p) (n : Fin r→Fin q) (i : Fin r) :
     ((digitEquiv r p q (m,n)) i).val = (n i).val*p+(m i).val := by
@@ -212,12 +223,13 @@ theorem expansion_pow {r p : ℕ} [Fact p.Prime] [CharP K p]
     Function.Bijective (expansion (q:=p^e) a) := by
   induction e with
   | zero =>
-    simp only [pow_zero]
+    change Function.Bijective (expansion (q:=1) a)
     letI : Unique (Fin r→Fin 1) := inferInstance
     have he (c : (Fin r→Fin 1)→K) : expansion a c=c default := by
       simp [expansion,monomial,Fin.eq_zero]
     refine ⟨fun c c' hh => funext fun m => ?_,fun y => ⟨fun _ => y,he _⟩⟩
-    simpa [he,Subsingleton.elim m default] using hh
+    rw [he c,he c'] at hh
+    simpa [Subsingleton.elim m default] using hh
   | succ e ih =>
     rw [pow_succ]
     let E := digitEquiv r p (p^e)

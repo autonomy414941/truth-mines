@@ -53,8 +53,8 @@ theorem weight_sum {r d : ℕ} (q : ℕ) (f : Fin d→Fin r→ℕ) :
     weight q (fun j => ∑ i,f i j) = ∑ i, weight q (f i) := by
   simp only [weight,sum_mul,sum_comm (s := (univ : Finset (Fin r))) (t:=univ)]
 
-theorem weight_mono {r q : ℕ} {f g : Fin r→ℕ} (h : ∀ j,f j≤g j) :
-    weight q f≤weight q g :=
+theorem weight_mono {r q : ℕ} {f g : Fin r→ℕ} (h : ∀ j,f j≤ g j) :
+    weight q f≤ weight q g :=
   sum_le_sum (fun j _ => Nat.mul_le_mul_right _ (h j))
 
 def digits {r q : ℕ} (j : Fin (q^r)) : Fin r→Fin q :=
@@ -110,7 +110,7 @@ theorem product_leading (hq : 0<q) (a : Fin r→K) (u : Fin r→L)
     (hu : ∀ j,u j^q=algebraMap K L (a j))
     (B : Basis (Fin r→Fin q) K L) (hB : ∀ m,B m=monomial u m)
     (k : Fin d→Fin (q^r)) (hk : ∀ j,exponentSum k j<q) :
-    ∃ top : Fin (q^r), ∀ t : Fin d→Fin (q^r), (∀ i,t i≤k i) →
+    ∃ top : Fin (q^r), ∀ t : Fin d→Fin (q^r), (∀ i,t i≤ k i) →
       (orderedBasis B).equivFun (∏ i,orderedBasis B (t i)) top =
         if t=k then 1 else 0 := by
   classical

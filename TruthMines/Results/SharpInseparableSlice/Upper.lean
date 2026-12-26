@@ -35,7 +35,7 @@ theorem mesh_limit (hd : 0<d) :
   omega
 
 theorem upper [IsAlgClosed E] [Algebra.IsAlgebraic K E]
-    (hd : 3≤d) (hr : finrank (powerSubfield K p) K=p^r)
+    (hd : 3≤ d) (hr : finrank (powerSubfield K p) K=p^r)
     (I : Type) [Fintype I] (W : Submodule K ((Fin d→I)→K)) :
     (commonRank W : ℝ)≤((d:ℝ)/tailVolume d r)*(commonRank (changeSpace E W):ℝ) := by
   classical
@@ -52,7 +52,7 @@ theorem upper [IsAlgClosed E] [Algebra.IsAlgebraic K E]
     imperfection_degree_extension L p r hr
   obtain ⟨a,ha⟩ := exists_p_expansion p r hrL
   have hdesc : commonRank W ≤ d*commonRank (changeSpace L W) := simple_descent pb W
-  have hfinite (n : ℕ) (hn : e≤n) :
+  have hfinite (n : ℕ) (hn : e≤ n) :
       (commonRank (changeSpace L W):ℝ)*fraction d r (p^n-1) ≤
         (commonRank (changeSpace E W):ℝ) := by
     let R := rootField L E p n

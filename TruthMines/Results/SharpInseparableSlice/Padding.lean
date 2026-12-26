@@ -95,7 +95,7 @@ private theorem codim_comap {A B : Type} [AddCommGroup A] [Module K A]
 private theorem codim_map {A B : Type} [AddCommGroup A] [Module K A]
     [AddCommGroup B] [Module K B] [FiniteDimensional K A] [FiniteDimensional K B]
     (f : A→ₗ[K]B) (hf : Function.Surjective f) (U : Submodule K A) :
-    finrank K B-finrank K (U.map f)≤finrank K A-finrank K U := by
+    finrank K B-finrank K (U.map f)≤ finrank K A-finrank K U := by
   rw [← codim_comap f hf]
   have h : U≤(U.map f).comap f := fun x hx => ⟨x,hx,rfl⟩
   exact Nat.sub_le_sub_left (Submodule.finrank_mono h) _

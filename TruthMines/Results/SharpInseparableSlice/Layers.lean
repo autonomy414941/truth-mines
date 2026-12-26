@@ -56,7 +56,7 @@ theorem pairTotal_le (x : Row r M s) (j k : Fin r) : pairTotal x j k ≤ 2*M := 
   have := val_le x k
   omega
 
-private theorem sum_two {f : Fin r → ℕ} {j k : Fin r} (hjk : j ≠ k) :
+theorem sum_two {f : Fin r → ℕ} {j k : Fin r} (hjk : j ≠ k) :
     (∑ a, f a) = (∑ a ∈ (univ.erase j).erase k, f a) + f j + f k := by
   classical
   have h₁ := sum_erase_add univ f (mem_univ j)
@@ -89,11 +89,11 @@ def redistribute (x : Row r M s) {j k : Fin r} (hjk : j ≠ k)
     intro i hi
     have hik := (mem_erase.mp hi).1
     have hij := (mem_erase.mp (mem_erase.mp hi).2).1
-    simp [y,hik,hij,val]
-  rw [hother]
-  simp [y,hjk,Ne.symm hjk]
+    simp only [y,if_neg hik,if_neg hij,val]
+  have hyj : (y j).val=v := by simp only [y,if_pos rfl]
+  have hyk : (y k).val=w := by simp only [y,if_neg (Ne.symm hjk),if_pos rfl]
+  rw [hother,hyj,hyk]
   have hbw : v+w=b := by dsimp [v,w]; omega
-  change _ + v+w = _ + val x j + val x k
   dsimp [b,pairTotal] at hbw
   omega
 
@@ -245,7 +245,7 @@ private theorem pair_pos_kernel {x y : Row r M s} {j k : Fin r} (hjk : j ≠ k)
   · exact hp.trans_le (single_le_sum (f := fun a : Fin r × Fin r => rowPair a.1 a.2 x y)
       (fun a _ => (rowPair_mass a.1 a.2 x).1 y) (mem_univ (j,k)))
   · have hr : 0 < r := Nat.zero_lt_of_lt j.isLt
-    simp [Fintype.card_prod,Nat.mul_pos hr hr]
+    simp [Fintype.card_prod,Nat.mul_pos hr hr,Nat.ne_of_gt hr]
 
 private theorem deficits {x y : Row r M s} (hne : x ≠ y) :
     (∃ j, val x j < val y j) ∧ ∃ k, val y k < val x k := by

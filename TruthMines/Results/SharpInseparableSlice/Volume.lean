@@ -105,13 +105,13 @@ private theorem grid_finite (d r M : ℕ) : volume (grid d r M) ≠∞ := by
   rw [measure_iUnion cell_disjoint cell_measurable,tsum_fintype]
   simp [cell_volume]
 
-private theorem scale_volume {d r : ℕ} {c : ℝ} (hc : 0≤c) :
+private theorem scale_volume {d r : ℕ} {c : ℝ} (hc : 0≤ c) :
     (volume (c • tail d r)).toReal = c^r * tailVolume d r := by
   rw [Measure.addHaar_smul_of_nonneg volume hc,ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (pow_nonneg hc _),finrank_pi,Fintype.card_fin]
   rfl
 
-private theorem scale_finite {d r : ℕ} {c : ℝ} (hc : 0≤c) :
+private theorem scale_finite {d r : ℕ} {c : ℝ} (hc : 0≤ c) :
     volume (c • tail d r) ≠ ∞ := by
   rw [Measure.addHaar_smul_of_nonneg volume hc]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (tail_finite _ _)
@@ -123,17 +123,17 @@ theorem inner_subset {d r M : ℕ} (hd : 0<d) :
   let lam := (M:ℝ)/(M+1:ℝ)
   let y : Fin r→ℝ := lam • x
   have hq : (0:ℝ)<M+1 := by positivity
-  have hlam : 0≤lam := by positivity
+  have hlam : 0≤ lam := by positivity
   have hlam' : lam<1 := (div_lt_iff₀ hq).mpr (by linarith)
-  have hy (j : Fin r) : 0≤y j ∧ y j<1 := by
-    change 0≤lam*x j ∧ lam*x j<1
+  have hy (j : Fin r) : 0≤ y j ∧ y j<1 := by
+    change 0≤ lam*x j ∧ lam*x j<1
     exact ⟨mul_nonneg hlam (hx.1 j).1,
       (mul_le_of_le_one_right hlam (hx.1 j).2).trans_lt hlam'⟩
   let a (j : Fin r) := ⌊(M+1:ℝ)*y j⌋₊
   have ha (j : Fin r) : a j<M+1 := by
     apply (Nat.floor_lt (mul_nonneg hq.le (hy j).1)).2
     exact (mul_lt_of_lt_one_right hq (hy j).2)
-  have hs : d*(∑ j, a j)≤r*M := by
+  have hs : d*(∑ j, a j)≤ r*M := by
     have he : (∑ j,(a j:ℝ))≤(M+1:ℝ)*(∑ j,y j) := by
       rw [mul_sum]
       exact sum_le_sum fun j _ => Nat.floor_le (mul_nonneg hq.le (hy j).1)
@@ -153,7 +153,7 @@ theorem inner_subset {d r M : ℕ} (hd : 0<d) :
   let m : Low d r M := ⟨fun j => ⟨a j,ha j⟩,hs⟩
   apply mem_iUnion.mpr
   refine ⟨m,fun j _ => ?_⟩
-  change (a j:ℝ)/(M+1:ℝ)≤y j ∧ y j<((a j:ℝ)+1)/(M+1:ℝ)
+  change (a j:ℝ)/(M+1:ℝ)≤ y j ∧ y j<((a j:ℝ)+1)/(M+1:ℝ)
   constructor
   · rw [div_le_iff₀ hq,mul_comm]
     exact Nat.floor_le (mul_nonneg hq.le (hy j).1)
@@ -170,16 +170,16 @@ theorem outer_subset {d r M : ℕ} (hd : 0<d) :
   have hd' : 0<(d:ℝ) := by exact_mod_cast hd
   have hγ : 0<γ := div_pos (by positivity) hq
   have hγ' : 1≤γ := (le_div_iff₀ hq).mpr (by
-    have h : (1:ℝ)≤d := by exact_mod_cast hd
+    have h : (1:ℝ)≤ d := by exact_mod_cast hd
     linarith)
   let y : Fin r→ℝ := γ⁻¹ • x
-  have hx' (j : Fin r) : 0≤x j ∧ x j≤1 := by
+  have hx' (j : Fin r) : 0≤ x j ∧ x j≤1 := by
     have hh := hm j (mem_univ j)
-    change ((m.val j).val:ℝ)/(M+1:ℝ)≤x j ∧
+    change ((m.val j).val:ℝ)/(M+1:ℝ)≤ x j ∧
       x j<(((m.val j).val:ℝ)+1)/(M+1:ℝ) at hh
     refine ⟨(div_nonneg (Nat.cast_nonneg _) hq.le).trans hh.1,hh.2.le.trans ?_⟩
     rw [div_le_iff₀ hq]
-    have h : ((m.val j).val:ℝ)≤M := by exact_mod_cast Nat.lt_succ_iff.mp (m.val j).isLt
+    have h : ((m.val j).val:ℝ)≤ M := by exact_mod_cast Nat.lt_succ_iff.mp (m.val j).isLt
     linarith
   have hs : (∑ j,x j) ≤ γ * ((r:ℝ)/(d:ℝ)) := by
     have he : (∑ j,x j)*(M+1:ℝ) ≤ (∑ j,((m.val j).val:ℝ)) + r := by

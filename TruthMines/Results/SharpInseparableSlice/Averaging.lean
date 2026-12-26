@@ -44,7 +44,7 @@ private theorem lowIndex_exponents (hq : 0<q) (X : Good d r (q-1)) (j : Fin r) :
 
 /-- The finite loss inequality with the exact lower-tail cardinality.
 It holds for every coefficient space in every order at least three. -/
-theorem finite_bound (hd : 3≤d) (hq : 0<q)
+theorem finite_bound (hd : 3≤ d) (hq : 0<q)
     (a : Fin r→K) (u : Fin r→L) (hu : ∀ j,u j^q=algebraMap K L (a j))
     (B : Basis (Fin r→Fin q) K L) (hB : ∀ z,B z=PureBasis.monomial u z)
     (W : Submodule K ((Fin d→I)→K)) :

@@ -25,7 +25,7 @@ abbrev Blocks (K I : Type) (N : ℕ) := Fin N→I→K
 
 def blockLayer (H : Submodule K (Blocks K I N)) (j : ℕ) :
     Submodule K (Blocks K I N) where
-  carrier := {x | x∈H ∧ ∀ i : Fin N, j≤i.val → x i=0}
+  carrier := {x | x∈H ∧ ∀ i : Fin N, j≤ i.val → x i=0}
   zero_mem' := ⟨H.zero_mem,fun _ _ => rfl⟩
   add_mem' := by
     rintro a b ⟨ha,ha'⟩ ⟨hb,hb'⟩
@@ -62,7 +62,7 @@ private theorem rank_jump (H : Submodule K (Blocks K I N)) (j : Fin N) :
       by_cases he : i=j
       · subst i
         exact LinearMap.mem_ker.mp h
-      · exact hr i (by change j.val≤i.val at hi; omega)
+      · exact hr i (by change j.val≤ i.val at hi; omega)
     · intro hx
       let y : blockLayer H (j.val+1) := ⟨x,hx.1,fun i hi => hx.2 i (by omega)⟩
       have hy : y ∈ LinearMap.ker f := LinearMap.mem_ker.mpr (hx.2 j le_rfl)
@@ -82,13 +82,14 @@ theorem lead_rank_sum (H : Submodule K (Blocks K I N)) :
     intro x hx
     rw [Submodule.mem_bot]
     exact funext fun i => hx.2 i (Nat.zero_le _)
-  have ht (n : ℕ) (hn : n≤N) : (∑ j∈range n,h j)=finrank K (blockLayer H n) := by
+  have ht (n : ℕ) (hn : n≤ N) : (∑ j∈range n,h j)=finrank K (blockLayer H n) := by
     induction n with
-    | zero => simp [hbase]
+    | zero => rw [sum_range_zero,hbase,finrank_bot]
     | succ n ih =>
       rw [sum_range_succ,ih (by omega)]
       have hj : n<N := by omega
-      rw [h,dif_pos hj,← rank_jump H ⟨n,hj⟩]
+      simp only [h,dif_pos hj]
+      exact (rank_jump H ⟨n,hj⟩).symm
   have htop : blockLayer H N=H := by
     ext x
     refine ⟨fun hx => hx.1,fun hx => ⟨hx,fun i hi => ?_⟩⟩
@@ -98,13 +99,15 @@ theorem lead_rank_sum (H : Submodule K (Blocks K I N)) :
       rw [← Fin.sum_univ_eq_sum_range]
       exact sum_congr rfl fun j _ => by simp [h,j.isLt]
     _ = finrank K (blockLayer H N) := ht N le_rfl
-    _ = finrank K H := congrArg (fun U => finrank K U) htop
+    _ = finrank K H := by rw [htop]
 
 def blocksEquiv (b : Basis (Fin N) K L) : (I→L) ≃ₗ[K] Blocks K I N where
   toFun x j i := b.equivFun (x i) j
   invFun x i := b.equivFun.symm (fun j => x j i)
   left_inv x := by funext i; simp
-  right_inv x := by funext j i; simp
+  right_inv x := by
+    funext j i
+    exact congrFun (b.equivFun.apply_symm_apply (fun a => x a i)) j
   map_add' x y := by funext j i; simp
   map_smul' a x := by funext j i; simp
 
@@ -131,7 +134,9 @@ theorem codim_sum (b : Basis (Fin N) K L) (U : Submodule L (I→L)) :
   unfold codim
   rw [sum_tsub_distrib _ (fun j _ => by
     simpa [finrank_pi] using (leading b U j).finrank_le)]
-  simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,leading,lead_rank_sum,hU]
+  simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
+  rw [show (∑ j,finrank K (leading b U j)) = finrank K (allBlocks b U) from
+    lead_rank_sum (allBlocks b U),hU]
   exact (Nat.mul_sub_left_distrib _ _ _).symm
 
 /-- A ground-field leading vector has an actual lift, with zero
@@ -154,7 +159,7 @@ and all strictly lower products have zero coefficient there. -/
 theorem leading_vanishing (b : Basis (Fin N) K L)
     (T : (Fin d→I)→K) (U : Box (Fin d) I L)
     (hU : Vanishes (change L T) U) (k : Fin d→Fin N) (top : Fin N)
-    (hprod : ∀ t : Fin d→Fin N, (∀ i,t i≤k i) →
+    (hprod : ∀ t : Fin d→Fin N, (∀ i,t i≤ k i) →
       b.equivFun (∏ i,b (t i)) top=(if t=k then 1 else 0)) :
     Vanishes T (fun i => leading b (U i) (k i)) := by
   classical
@@ -178,12 +183,16 @@ theorem leading_vanishing (b : Basis (Fin N) K L)
           (T j * ∏ i,c i (j i) (t i)) * f (∏ i,b (t i)) := by
       simp only [Algebra.smul_def,prod_mul_distrib,← map_prod,← map_mul]
       rw [← Algebra.smul_def,map_smul,smul_eq_mul]
+      rw [← Algebra.smul_def,map_smul,smul_eq_mul]
+      ring
     simp only [hterm]
     rw [sum_eq_single k]
     · rw [show f (∏ i,b (k i))=1 from by simpa [f] using hprod k (fun _ => le_rfl)]
-      simp [c,hlead]
+      have hec : (∏ i,c i (j i) (k i))=∏ i,x i (j i) :=
+        prod_congr rfl (fun i _ => hlead i (j i))
+      rw [hec,mul_one]
     · intro t _ htk
-      by_cases ht : ∀ i,t i≤k i
+      by_cases ht : ∀ i,t i≤ k i
       · rw [show f (∏ i,b (t i))=0 from by simpa [f,htk] using hprod t ht,mul_zero]
       · push_neg at ht
         obtain ⟨i,hi⟩ := ht

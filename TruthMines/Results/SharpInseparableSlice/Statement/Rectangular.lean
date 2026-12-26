@@ -30,7 +30,7 @@ def Vanishes (T : (∀ i,I i)→K) (U : Box K I) : Prop :=
   ∀ x : (∀ i,I i→K), (∀ i,x i∈U i) → form T x=0
 
 def HasCover (W : Submodule K ((∀ i,I i)→K)) (n : ℕ) : Prop :=
-  ∃ U : Box K I,(∀ T∈W,Vanishes T U) ∧ cost U≤n
+  ∃ U : Box K I,(∀ T∈W,Vanishes T U) ∧ cost U≤ n
 
 theorem cover_exists (W : Submodule K ((∀ i,I i)→K)) : ∃ n,HasCover W n := by
   refine ⟨_,fun _ => ⊥,?_,le_rfl⟩

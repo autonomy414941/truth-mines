@@ -65,8 +65,8 @@ private theorem fieldPair_injective (D : L→ₗ[K]K) (hD : D 1=1) {c : L} (hc :
 /-- The multiplication tensor of a finite actual field extension has
 its full ground-field slice rank lower bound. Only nondegeneracy of
 the final two slots is needed. -/
-theorem ground_full (hd : 2≤d) (D : L→ₗ[K]K) (hD : D 1=1) (b : Basis I K L) :
-    Fintype.card I≤sliceRank (mult (d:=d) D b) := by
+theorem ground_full (hd : 2≤ d) (D : L→ₗ[K]K) (hD : D 1=1) (b : Basis I K L) :
+    Fintype.card I≤ sliceRank (mult (d:=d) D b) := by
   classical
   letI : FiniteDimensional K L := b.finiteDimensional_of_finite
   have hdim : finrank K L=Fintype.card I := finrank_eq_card_basis b
@@ -82,7 +82,7 @@ theorem ground_full (hd : 2≤d) (D : L→ₗ[K]K) (hD : D 1=1) (b : Basis I K L
     rw [h,finrank_bot] at he
     have hle := single_le_sum (f := fun i => Fintype.card I-finrank K (U i))
       (fun _ _ => Nat.zero_le _) (mem_univ i)
-    change Fintype.card I-finrank K (U i)≤cost U at hle
+    change Fintype.card I-finrank K (U i)≤ cost U at hle
     omega
   choose w hw hw0 using fun i => Submodule.exists_mem_ne_zero_of_ne_bot (hV i)
   let j : Fin d := ⟨0,by omega⟩
@@ -129,7 +129,7 @@ theorem ground_full (hd : 2≤d) (D : L→ₗ[K]K) (hD : D 1=1) (b : Basis I K L
   rw [hdim,hVdim j] at hAnn
   rw [hVdim k] at hrank
   have hsum : (Fintype.card I-finrank K (U j))+
-      (Fintype.card I-finrank K (U k))≤cost U := by
+      (Fintype.card I-finrank K (U k))≤ cost U := by
     have he := sum_le_sum_of_subset (f := fun i : Fin d => Fintype.card I-finrank K (U i))
       (subset_univ ({j,k}:Finset (Fin d)))
     simpa [hjk,cost] using he
@@ -145,7 +145,7 @@ theorem rank_pos_of_eval {F : Type} [Field F] (T : (Fin d→I)→F)
   have he (i : Fin d) : U i=⊤ := by
     have hd := single_le_sum (f := fun i => Fintype.card I-finrank F (U i))
       (fun _ _ => Nat.zero_le _) (mem_univ i)
-    change Fintype.card I-finrank F (U i)≤cost U at hd
+    change Fintype.card I-finrank F (U i)≤ cost U at hd
     apply Submodule.eq_of_le_of_finrank_le le_top
     rw [finrank_top,finrank_pi]
     exact Nat.sub_eq_zero_iff_le.mp (Nat.eq_zero_of_le_zero (hd.trans (hc.trans h)))
@@ -159,7 +159,7 @@ variable {A : Type} [CommRing A] [Algebra E A] {r q : ℕ}
 quotient is spanned by the genuine bounded low-tail monomials. -/
 theorem high_space (hd : 0<d) (hq : 0<q) (s : Fin r→A) (hs : ∀ i,s i^q=0)
     (f : (I→E)→ₗ[E]A) (hf : ∀ x,f x∈Algebra.adjoin E (Set.range s)) :
-    ∃ U : Submodule E (I→E), Leading.codim U≤Fintype.card (Low d r (q-1)) ∧
+    ∃ U : Submodule E (I→E), Leading.codim U≤ Fintype.card (Low d r (q-1)) ∧
       ∀ x : Fin d→I→E, (∀ i,x i∈U) → ∏ i,f (x i)=0 := by
   classical
   let t := r*(q-1)/d+1
@@ -167,7 +167,7 @@ theorem high_space (hd : 0<d) (hq : 0<q) (s : Fin r→A) (hs : ∀ i,s i^q=0)
   let g := H.mkQ.comp f
   let b : Low d r (q-1)→A ⧸ H := fun a => H.mkQ (word s fun i => (a.val i).val)
   let B := Submodule.span E (Set.range b)
-  have hr : LinearMap.range g≤B := by
+  have hr : LinearMap.range g≤ B := by
     rintro _ ⟨x,rfl⟩
     change H.mkQ (f x)∈B
     have hz := layer_zero (hf x)
@@ -179,15 +179,15 @@ theorem high_space (hd : 0<d) (hq : 0<q) (s : Fin r→A) (hs : ∀ i,s i^q=0)
       · have hh : word s a∈H := Submodule.subset_span ⟨a,ht,rfl⟩
         rw [show H.mkQ (word s a)=0 from (Submodule.Quotient.mk_eq_zero H).mpr hh]
         exact B.zero_mem
-      by_cases hh : ∃ i,q≤a i
+      by_cases hh : ∃ i,q≤ a i
       · obtain ⟨i,hi⟩ := hh
         rw [show word s a=0 from prod_eq_zero (mem_univ i) (pow_eq_zero_of_le hi (hs i)),map_zero]
         exact B.zero_mem
       push_neg at hh
       let v (i : Fin r) : Fin ((q-1)+1) := ⟨a i,by have := hh i; omega⟩
-      have he : d*(∑ i,(v i).val)≤r*(q-1) := by
-        change d*(∑ i,a i)≤r*(q-1)
-        have hle : (∑ i,a i)≤r*(q-1)/d := by dsimp [t] at ht; omega
+      have he : d*(∑ i,(v i).val)≤ r*(q-1) := by
+        change d*(∑ i,a i)≤ r*(q-1)
+        have hle : (∑ i,a i)≤ r*(q-1)/d := by dsimp [t] at ht; omega
         exact (Nat.mul_le_mul_left _ hle).trans (by
           rw [mul_comm]; exact Nat.div_mul_le_self _ _)
       exact Submodule.subset_span ⟨⟨v,he⟩,rfl⟩
@@ -254,11 +254,11 @@ variable {p r : ℕ} [Fact p.Prime] [CharP K p] [CharP E p]
 
 /-- The lower bound witnesses are genuine tensors on all q^r basis
 vectors, and retain positive rank after extension. -/
-theorem witness [IsAlgClosed E] (hd : 3≤d)
+theorem witness [IsAlgClosed E] (hd : 3≤ d)
     (hr : finrank (powerSubfield K p) K=p^r) (e : ℕ) :
     ∃ T : (Fin d→Fin ((p^e)^r))→K,
-      (p^e)^r≤sliceRank T ∧ 0<sliceRank (change E T) ∧
-      sliceRank (change E T)≤d*Fintype.card (Low d r (p^e-1)) := by
+      (p^e)^r≤ sliceRank T ∧ 0<sliceRank (change E T) ∧
+      sliceRank (change E T)≤ d*Fintype.card (Low d r (p^e-1)) := by
   classical
   let q := p^e
   have hq : 0<q := pow_pos (Fact.out : p.Prime).pos _
@@ -268,7 +268,7 @@ theorem witness [IsAlgClosed E] (hd : 3≤d)
   let b := orderedBasis B
   obtain ⟨D,hD⟩ := Projective.exists_dual_eq_one K (one_ne_zero : (1:R)≠0)
   let T := mult (d:=d) D b
-  have hground : q^r≤sliceRank T := by simpa using ground_full (by omega) D hD b
+  have hground : q^r≤ sliceRank T := by simpa using ground_full (by omega) D hD b
   have hpos : 0<sliceRank (change E T) := by
     let x (i : Fin d) := b.equivFun (1:R)
     have hx : form T x=1 := by simp [T,eval_mult,x,hD]
@@ -308,7 +308,7 @@ theorem witness [IsAlgClosed E] (hd : 3≤d)
 
 /-- Choose a sufficiently large Frobenius power to approach the
 matching-volume lower constant. -/
-theorem lower [IsAlgClosed E] (hd : 3≤d)
+theorem lower [IsAlgClosed E] (hd : 3≤ d)
     (hr : finrank (powerSubfield K p) K=p^r)
     (c : ℝ) (hc : c<1/((d:ℝ)*tailVolume d r)) :
     ∃ (N : ℕ) (T : (Fin d→Fin N)→K), 0<N ∧
@@ -325,7 +325,7 @@ theorem lower [IsAlgClosed E] (hd : 3≤d)
   have hN : 0<(p^e)^r := pow_pos hq _
   obtain ⟨T,hground,hpositive,hupper⟩ := witness (E:=E) hd hr e
   refine ⟨_,T,hN,hpositive,?_⟩
-  by_cases hcn : 0≤c
+  by_cases hcn : 0≤ c
   · have he' := he e le_rfl
     unfold fraction at he'
     have hqm : (p^e-1:ℕ)+1=p^e := by omega
