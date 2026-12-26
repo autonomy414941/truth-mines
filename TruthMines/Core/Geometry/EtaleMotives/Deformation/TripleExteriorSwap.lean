@@ -40,6 +40,9 @@ private abbrev pushCycle {A B : Scheme.{u}} [CompactSpace A] [CompactSpace B]
 private theorem pushCycle_comp {A B C : Scheme.{u}} [CompactSpace A] [CompactSpace B] [CompactSpace C]
     (i : A ⟶ B) [IsClosedImmersion i] (j : B ⟶ C) [IsClosedImmersion j] (a : AlgebraicCycle A ℤ) :
     pushCycle j (pushCycle i a) = pushCycle (i≫j) a := cycleExtend_comp _ _ a
+private theorem pushCycle_congr {A B : Scheme.{u}} [CompactSpace A] [CompactSpace B]
+    {i j : A ⟶ B} [IsClosedImmersion i] [IsClosedImmersion j] (h : i=j) (x : AlgebraicCycle A ℤ) :
+    pushCycle i x = pushCycle j x := by subst j; rfl
 private theorem pushCycle_inj {A B : Scheme.{u}} [CompactSpace A] [CompactSpace B]
     (i : A ⟶ B) [IsClosedImmersion i] : Function.Injective (pushCycle i) := by
   intro a a' h
@@ -60,7 +63,7 @@ theorem exteriorCycle_last_swap (a y z : AlgebraicCycle X ℤ) :
         exteriorCycle (t) s (exteriorCycle s s a z) y := by
   change pushCycle (tripleFlip s) _ = _
   apply pushCycle_inj (L).hom
-  rw [pushCycle_comp,shuffle,←pushCycle_comp]
+  refine (pushCycle_comp _ _ _).trans ((pushCycle_congr (shuffle s) _).trans ((pushCycle_comp _ _ _).symm.trans ?_))
   change pushCycle (b) (cycleExtend _ (exteriorCycle (t) s (exteriorCycle s s a y) z)) = cycleExtend _ _
   rw [exteriorCycle_assoc,exteriorCycle_assoc]
   have H := exteriorCycle_closedMorphisms s (t) s (t) (𝟙 X) (σ) (Category.id_comp s).symm (sigma_base s) a (exteriorCycle s s y z)

@@ -28,12 +28,14 @@ local notation "sW" => (f₁)≫s
 local notation "aW" => pullback.fst a t≫a
 local instance exteriorModelSourceNoeth : AlgebraicGeometry.IsNoetherian (pullback s t) := noetherianOverField (sW)
 local instance exteriorModelTargetNoeth : AlgebraicGeometry.IsNoetherian (pullback a t) := noetherianOverField (aW)
-variable (g : pullback s t ⟶ Z) (eg : g=(f₁)≫f)
+variable (g : pullback s t ⟶ Z) (eg : g=pullback.fst s t ≫f)
 local notation "K" => I.comap g
 local notation "iK" => (K).subschemeι
-variable (v : (K).subscheme ⟶ pullback a t) [IsProper v]
-    (v₁ : v≫pullback.fst a t=(iK)≫(f₁)≫h) (v₂ : v≫pullback.snd a t=(iK)≫(f₂))
-    (wv : v≫(aW)=(iK)≫(sW))
+variable (v : (I.comap g).subscheme ⟶ pullback a t) [IsProper v]
+    (v₁ : v≫pullback.fst a t=(I.comap g).subschemeι≫pullback.fst s t≫h)
+    (v₂ : v≫pullback.snd a t=(I.comap g).subschemeι≫pullback.snd s t)
+    (wv : v≫pullback.fst a t≫a=(I.comap g).subschemeι≫pullback.fst s t≫s)
+include eg hu v₁ v₂ in
 /-- The map on the genuine product of the centre and the right-hand support
 is determined by both projections. -/
 theorem exteriorGysin_in_models (p q : ℤ) (x : ChowGroup (.ofField s) (p+r))
