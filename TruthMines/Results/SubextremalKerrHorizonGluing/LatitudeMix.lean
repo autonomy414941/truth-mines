@@ -1,0 +1,72 @@
+module
+
+public import TruthMines.Results.SubextremalKerrHorizonGluing.LatitudeCoefficients
+
+/-!
+# The mixed curvature term and the nonvanishing subextremal residue
+-/
+
+@[expose] public section
+noncomputable section
+namespace TruthMines.SubextremalKerrHorizonGluing.Latitude
+open Filter Set Topology
+open scoped ContDiff RealInnerProductSpace
+
+
+
+private lemma mix_scalar (a z m : ℂ) (hr : 1-z*z ≠ 0) (hh : 1-a^2 ≠ 0)
+    (hT : 1+a*z ≠ 0) (hS : 1+ -a*z ≠ 0) :
+    let R := (1-z*z)⁻¹
+    let H := -(z+z)*R
+    let W := a*(1+a*z)⁻¹
+    let U := -a*(1+ -a*z)⁻¹
+    let q := (1+a^2)/2+a*m
+    let l := -a*q/(1-a^2)
+    let y := m*R-l+W
+    let dy := -m*H*R - W*W
+    let p := (1-a^2)*(1+ -a*z)*R*((1+a*z)⁻¹*(1+a*z)⁻¹)
+    (-2*R) - H*H - dy - dy + (H-U+2*W)*(H-y-y) - p =
+      (-6*q/(1-a^2))*(1+ -a*z)*R := by
+  dsimp only
+  simp only [← pow_two, neg_mul, ← sub_eq_add_neg] at hr hS ⊢
+  have hp : 1 + z*a ≠ 0 := by rwa [mul_comm]
+  have hm : 1 - z*a ≠ 0 := by rwa [mul_comm]
+  field_simp [hr, hh, hS, hT, hp, hm]
+  ring
+
+lemma mixed (b m : ℝ) :
+    D (x b m - y b m) + (drift - twist (-b) + 2*twist b)*(x b m - y b m) -
+      curvature b = residue b m := by
+  rw [x, D_sub, D_sub, D_drift, D_y]
+  apply ext
+  intro z
+  have hr := radial_ne z
+  have hT := T_ne b z
+  have hS := T_ne (-b) z
+  simp only [T, radial, spin_neg, map_add, map_sub, map_mul, map_one, ev_Z, ev_C] at hr hT hS
+  simp only [drift, y, twist, residue, curvature, invR, invT, ev_reciprocal, T,
+    radial, rate_eq, freq_eq, spin_neg, h, map_neg, map_add, map_sub, map_mul,
+    map_ofNat, map_one, ev_Z, ev_C]
+  exact mix_scalar (spin b) z.val m hr (h_ne b) hT hS
+
+theorem kerr_relations (b m : ℝ) :
+    Relations (x b m) (y b m) (x (-b) (-m)) (twist b) (curvature b) (residue b m) := by
+  have he : x (-b) (-m) + 3 * twist b - y b m = drift - twist (-b) + 2 * twist b := by
+    rw [← diff_xy b m]; ring
+  exact ⟨D_twist b, he.symm ▸ D_curvature b, by rw [he]; exact mixed b m,
+    by rw [diff_xy]; exact D_residue b m⟩
+
+lemma curvature_nonzero (b : ℝ) : Nonzero (curvature b) := by
+  intro z
+  simp [curvature, invR, invT, h_ne, T_ne b z, T_ne (-b) z, radial_ne z]
+
+lemma residue_nonzero {b : ℝ} (hb : |b| < 1) (m : ℝ) : Nonzero (residue b m) := by
+  have hc : frequency b m (halfGap b) ≠ 0 := by
+    intro he
+    have hr := congrArg Complex.re he
+    simp only [frequency, halfGap, Complex.zero_re] at hr
+    nlinarith [(abs_lt.mp hb).1, (abs_lt.mp hb).2]
+  intro z
+  simp [residue, invR, T_ne (-b) z, radial_ne z, hc, div_eq_mul_inv, h_ne]
+
+end TruthMines.SubextremalKerrHorizonGluing.Latitude
