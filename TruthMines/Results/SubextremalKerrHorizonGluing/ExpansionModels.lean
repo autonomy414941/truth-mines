@@ -50,43 +50,56 @@ lemma constant {s : Scalar} {c : ℂ} (h : s.val e = C c) :
 
 lemma normal (e : Data) : Models e Jet.normal (fun n _ => if n = 1 then 1 else 0) := by
   intro n z
-  by_cases h : n = 1 <;> simp [Jet.normal, h]
+  by_cases h : n = 1 <;> simp [Jet.normal, Jet.atOrder, Jet.entry, h]
 
 lemma project (ha : Models e a p) :
-    Models e a.project (ModeJet.base (p 0)) := cut (ha 0)
+    Models e a.project (ModeJet.base (p 0)) := by
+  rintro (_ | n) z
+  · exact ha 0 z
+  · exact (zero e (R := R)) 0 z
 
 lemma add (ha : Models e a p) (hb : Models e b q) : Models e (a+b) (p+q) := by
   intro n z
-  change ev z (get e (a.atOrder n + b.atOrder n)) = p n z + q n z
-  rw [add_val, map_add, ha, hb]
-
-lemma sub (ha : Models e a p) (hb : Models e b q) : Models e (a-b) (p-q) := by
-  intro n z
-  change ev z (get e (a.atOrder n - b.atOrder n)) = p n z - q n z
-  rw [sub_val, map_sub, ha, hb]
+  change ev z (get e (Jet.entry (Jet.plus (a.terms n) (b.terms n)))) = p n z + q n z
+  rw [Jet.get_plus, map_add]
+  exact congrArg₂ (· + ·) (ha n z) (hb n z)
 
 lemma neg (ha : Models e a p) : Models e (-a) (-p) := by
   intro n z
-  change ev z (get e (-a.atOrder n)) = -p n z
-  rw [neg_val, map_neg, ha]
+  change ev z (get e (Jet.entry (Jet.negate (a.terms n)))) = -p n z
+  rw [Jet.get_negate, map_neg]
+  exact congrArg Neg.neg (ha n z)
+
+lemma sub (ha : Models e a p) (hb : Models e b q) : Models e (a-b) (p-q) := by
+  rw [sub_eq_add_neg p]
+  exact ha.add hb.neg
+
+lemma eval_product [HMul R S U] [Compatible R S U] {b : Jet S}
+    (ha : Models e a p) (hb : Models e b q) (i j : ℕ) (z : inside) :
+    ev z (get e (Jet.entry (Jet.times (a.terms i) (b.terms j)))) = p i z * q j z := by
+  rw [Jet.get_times, map_mul]
+  exact congrArg₂ (· * ·) (ha i z) (hb j z)
+
+lemma eval_option_scale [HMul Scalar R R] [Compatible Scalar R R] (e : Data)
+    (z : inside) (n : ℕ) (x : Option R) :
+    ev z (get e (Jet.entry (x.map (Jet.timesNat n)))) = (n:ℂ) * ev z (get e (Jet.entry x)) := by
+  cases x with
+  | none => simp [Jet.entry, zero_val]
+  | some x => exact eval_scale e z n x
 
 lemma mul [HMul R S U] [Compatible R S U] [HMul Scalar U U] [Compatible Scalar U U]
     {b : Jet S} (ha : Models e a p) (hb : Models e b q) :
     Models e (a*b) (ModeJet.convolution p q) := by
   intro n z
+  change ev z (get e (Jet.entry (Jet.convolution a b n))) = _
   rcases n with _|_|n
-  · change ev z (get e (a.atOrder 0 * b.atOrder 0)) = _
-    rw [Compatible.product_val, map_mul, ha, hb]
+  · rw [Jet.convolution, eval_product ha hb]
     simp [ModeJet.convolution]
-  · change ev z (get e (a.atOrder 0 * b.atOrder 1 + a.atOrder 1 * b.atOrder 0)) = _
-    rw [add_val, Compatible.product_val, Compatible.product_val, map_add, map_mul, map_mul,
-      ha, ha, hb, hb]
+  · rw [Jet.convolution, Jet.get_plus, map_add, eval_product ha hb, eval_product ha hb]
     simp [ModeJet.convolution, sum_range_succ]
-  · change ev z (get e (total (fun j => Jet.timesNat ((n+2).choose j)
-      (a.atOrder j * b.atOrder (n+2-j))) (n+3))) = _
-    rw [eval_total, ModeJet.convolution]
+  · rw [Jet.convolution, Jet.get_accumulate, map_sum, ModeJet.convolution]
     refine sum_congr rfl fun j _ => ?_
-    rw [eval_scale, Compatible.product_val, map_mul, ha, hb, mul_assoc]
+    rw [eval_option_scale, eval_product ha hb, mul_assoc]
 
 lemma sum3 {a : Fin 3 → Jet R} {p : Fin 3 → ModeJet.Profile}
     (h : ∀ i, Models e (a i) (p i)) :
@@ -107,19 +120,23 @@ lemma diff [HMul Scalar R R] [Compatible Scalar R R] (ha : Models e a p)
   intro n z
   fin_cases i
   · exact ha (n+1) z
-  · change ev z (get e (Jet.rateAt κ α n * a.atOrder n)) =
+  · change ev z (get e (Jet.entry (Jet.times (some (Jet.rateAt κ α n)) (a.terms n)))) =
       ((r + n*k : ℝ) : ℂ) * p n z
-    rw [Compatible.product_val, get_scalar, map_mul, ha]
+    rw [Jet.get_times, map_mul]
+    change ev z ((Jet.rateAt κ α n).val e) * ev z (get e (a.atOrder n)) = _
+    rw [ha]
     cases n <;> simp [Jet.rateAt, hk, hr]
   · have hh : p n =ᶠ[𝓝 z.val] Latitude.extend (get e (a.atOrder n)) := by
       filter_upwards [isOpen_Ioo.mem_nhds z.property] with t ht
       rw [extend_eq ht]
       exact (ha n ⟨t,ht⟩).symm
-    change ev z (get e (derivZ (a.atOrder n))) = deriv (p n) z
-    rw [deriv_val]
+    change ev z (get e (Jet.entry ((a.terms n).map derivZ))) = deriv (p n) z
+    rw [Jet.get_derivZ]
     exact ((D_at (get e (a.atOrder n)) z).congr_of_eventuallyEq hh).deriv.symm
-  · change ev z (get e (ω * a.atOrder n)) = Complex.I * (m:ℂ) * p n z
-    rw [Compatible.product_val, get_scalar, map_mul, ha, hw, ev_C]
+  · change ev z (get e (Jet.entry (Jet.times (some ω) (a.terms n)))) = Complex.I * (m:ℂ) * p n z
+    rw [Jet.get_times, map_mul]
+    change ev z (ω.val e) * ev z (get e (a.atOrder n)) = _
+    rw [ha, hw, ev_C]
 
 end Models
 

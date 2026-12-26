@@ -50,8 +50,10 @@ instance : Compatible Scalar Scalar Scalar := ⟨Scalar.val_mul⟩
 instance : Compatible Scalar Linear Linear := ⟨Linear.val_left⟩
 instance : Compatible Linear Scalar Linear := ⟨Linear.val_right⟩
 
+/-- Missing normal coefficients represent literal zeroes. This matters
+for a null frame, where most contractions vanish before differentiation. -/
 structure Jet (R : Type) where
-  atOrder : ℕ → R
+  terms : ℕ → Option R
 
 abbrev SJ := Jet Scalar
 abbrev LJ := Jet Linear
@@ -59,23 +61,65 @@ abbrev LJ := Jet Linear
 namespace Jet
 variable {R S U : Type} [Values R] [Values S] [Values U]
 
-def cut (x : R) : Jet R := ⟨fun n => match n with | 0 => x | _+1 => 0⟩
-def project (a : Jet R) : Jet R := cut (a.atOrder 0)
+def entry (x : Option R) : R := x.getD 0
 
-instance : Zero (Jet R) := ⟨⟨fun _ => 0⟩⟩
-instance : Add (Jet R) := ⟨fun a b => ⟨fun n => a.atOrder n + b.atOrder n⟩⟩
-instance : Sub (Jet R) := ⟨fun a b => ⟨fun n => a.atOrder n - b.atOrder n⟩⟩
-instance : Neg (Jet R) := ⟨fun a => ⟨fun n => -a.atOrder n⟩⟩
+def atOrder (a : Jet R) (n : ℕ) : R := entry (a.terms n)
+
+def plus : Option R → Option R → Option R
+  | none, y => y
+  | x, none => x
+  | some x, some y => some (x+y)
+
+def negate (x : Option R) := x.map Neg.neg
+
+def times [HMul R S U] : Option R → Option S → Option U
+  | none, _ | _, none => none
+  | some x, some y => some (x*y)
+
+def accumulate (f : ℕ → Option R) : ℕ → Option R
+  | 0 => none
+  | n+1 => plus (accumulate f n) (f n)
+
+lemma get_plus (e : Data) (a b : Option R) :
+    get e (entry (plus a b)) = get e (entry a) + get e (entry b) := by
+  cases a <;> cases b <;> simp [entry, plus, zero_val, add_val]
+
+lemma get_negate (e : Data) (a : Option R) :
+    get e (entry (negate a)) = -get e (entry a) := by
+  cases a <;> simp [entry, negate, zero_val, neg_val]
+
+lemma get_times [HMul R S U] [Compatible R S U] (e : Data) (a : Option R) (b : Option S) :
+    get e (entry (times a b)) = get e (entry a) * get e (entry b) := by
+  cases a <;> cases b <;> simp [entry, times, zero_val, Compatible.product_val]
+
+lemma get_accumulate (e : Data) (f : ℕ → Option R) (k : ℕ) :
+    get e (entry (accumulate f k)) = ∑ i ∈ Finset.range k, get e (entry (f i)) := by
+  induction k with
+  | zero => simp [entry, accumulate, zero_val]
+  | succ k ih => rw [accumulate, get_plus, ih, Finset.sum_range_succ]
+
+lemma get_derivZ (e : Data) (a : Option R) :
+    get e (entry (a.map derivZ)) = D (get e (entry a)) := by
+  cases a <;> simp [entry, zero_val, deriv_val]
+
+def cut (x : R) : Jet R := ⟨fun n => match n with | 0 => some x | _+1 => none⟩
+def project (a : Jet R) : Jet R := ⟨fun n => match n with | 0 => a.terms 0 | _+1 => none⟩
+
+instance : Zero (Jet R) := ⟨⟨fun _ => none⟩⟩
+instance : Add (Jet R) := ⟨fun a b => ⟨fun n => plus (a.terms n) (b.terms n)⟩⟩
+instance : Neg (Jet R) := ⟨fun a => ⟨fun n => negate (a.terms n)⟩⟩
+instance : Sub (Jet R) := ⟨fun a b => a + -b⟩
 
 def timesNat [HMul Scalar R R] (k : ℕ) (x : R) : R :=
   if k = 1 then x else Scalar.nat k * x
 
-def convolution [HMul R S U] [HMul Scalar U U] (a : Jet R) (b : Jet S) (n : ℕ) : U :=
+def convolution [HMul R S U] [HMul Scalar U U] (a : Jet R) (b : Jet S) (n : ℕ) :
+    Option U :=
+  let p (i j : ℕ) := times (a.terms i) (b.terms j)
   match n with
-    | 0 => a.atOrder 0 * b.atOrder 0
-    | 1 => a.atOrder 0 * b.atOrder 1 + a.atOrder 1 * b.atOrder 0
-    | n+2 => total (fun j => timesNat ((n+2).choose j)
-        (a.atOrder j * b.atOrder (n+2-j))) (n+3)
+  | 0 => p 0 0
+  | 1 => plus (p 0 1) (p 1 0)
+  | n+2 => accumulate (fun j => (p j (n+2-j)).map (timesNat ((n+2).choose j))) (n+3)
 
 instance [HMul R S U] [HMul Scalar U U] : HMul (Jet R) (Jet S) (Jet U) :=
   ⟨fun a b => ⟨convolution a b⟩⟩
@@ -86,12 +130,12 @@ def rateAt (κ α : Scalar) : ℕ → Scalar
 
 def diff [HMul Scalar R R] (a : Jet R) (κ α ω : Scalar) (i : Fin 4) : Jet R :=
   ⟨match i.val with
-    | 0 => fun n => a.atOrder (n+1)
-    | 1 => fun n => rateAt κ α n * a.atOrder n
-    | 2 => fun n => derivZ (a.atOrder n)
-    | _ => fun n => ω * a.atOrder n⟩
+    | 0 => fun n => a.terms (n+1)
+    | 1 => fun n => times (some (rateAt κ α n)) (a.terms n)
+    | 2 => fun n => (a.terms n).map derivZ
+    | _ => fun n => times (some ω) (a.terms n)⟩
 
-def normal : SJ := ⟨fun n => if n = 1 then 1 else 0⟩
+def normal : SJ := ⟨fun n => if n = 1 then some 1 else none⟩
 
 def sum3 (f : Fin 3 → Jet R) := f 0 + (f 1 + f 2)
 def sum4 (f : Fin 4 → Jet R) := f 0 + (f 1 + (f 2 + f 3))

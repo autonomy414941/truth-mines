@@ -23,7 +23,7 @@ def invStep (a : SJ) (s : Scalar) : ℕ → ℕ → Scalar
   | d+1, n+1 => -total (fun i => timesNat ((n+1).choose i)
     (invStep a s d i * a.atOrder (n+1-i))) (n+1) * s
 
-def inverse (a : SJ) (s : Scalar) : SJ := ⟨fun n => invStep a s n n⟩
+def inverse (a : SJ) (s : Scalar) : SJ := ⟨fun n => some (invStep a s n n)⟩
 
 def expStep (a : SJ) : ℕ → ℕ → Scalar
   | _, 0 => 1
@@ -31,7 +31,7 @@ def expStep (a : SJ) : ℕ → ℕ → Scalar
   | d+1, n+1 => total (fun i => timesNat (n.choose i)
       (expStep a d i * a.atOrder (n-i+1))) (n+1)
 
-def exponential (a : SJ) : SJ := ⟨fun n => expStep a n n⟩
+def exponential (a : SJ) : SJ := ⟨fun n => some (expStep a n n)⟩
 
 end Jet
 
