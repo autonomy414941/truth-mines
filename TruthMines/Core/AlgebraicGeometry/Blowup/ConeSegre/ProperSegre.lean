@@ -5,6 +5,7 @@ public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.FlatSegre
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteFlatChowTrace
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PureExceptionalTransfer
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedConjugacy
+public import TruthMines.Core.Geometry.EtaleMotives.FundamentalChowCap
 
 /-! # Proper transfer of the polarized cone moments -/
 
@@ -181,41 +182,6 @@ private theorem affineExceptional_overField :
   rw [←Category.assoc,affineExceptional_overCenter]
   simpa only [affineTimeBase,Category.assoc,axisZero_over_assoc] using HH.symm
 
-/-- For a proper dominant morphism of integral ambient schemes, the Segre
-class of the inverse-image center pushes to the generic residue-field degree
-times the original class, in the Chow group of the center itself.
-The center is arbitrary; the map can be nonflat or inseparable. -/
-theorem segreClass_proper_integral [IsIntegral X] [IsIntegral Y] [IsProper f] [IsDominant f] (p : ℤ) :
-    letI := noetherianOverField s
-    letI := noetherianOverField (f ≫ s)
-    letI := noetherianOverField sZ
-    letI := noetherianOverField sT
-    let sq := ChangeAmbient.centerCartesian f I
-    letI : IsProper j := MorphismProperty.of_isPullback sq inferInstance
-    ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
-      (segreClass (I.comap f) (f ≫ s) p) =
-        f.residueDegree (genericPoint Y) • segreClass I s p := by
-  apply descent_of_cone_push I f s _ _ p
-  let := noetherianOverField s
-  let := noetherianOverField (f ≫ s)
-  let := noetherianOverField (affineTimeBase X ≫ s)
-  let := noetherianOverField (affineTimeBase Y ≫ f ≫ s)
-  let := noetherianProjectionProper L
-  let := noetherianProjectionProper T
-  let := noetherianOverField (projection L ≫ affineTimeBase X ≫ s)
-  let := noetherianOverField (projection T ≫ affineTimeBase Y ≫ f ≫ s)
-  let := affineTimeBlowupMap_proper I f
-  let sq := affineSegreMap_cartesianInBlowup I f
-  let : IsProper (affineSegreMap I f) := MorphismProperty.of_isPullback sq inferInstance
-  let := completionProper I
-  let := completionProper (I.comap f)
-  let := segreCompletionMap_proper I f
-  intro e
-  have sf : (affineExceptionalIso (I.comap f)).hom ≫ q = affineSegreMap I f ≫ (affineExceptionalIso I).hom := by
-    simp [segreCompletionMap]
-  exact Graded.pushFundamental_conjugate (affineExceptionalIso (I.comap f)) (affineExceptionalIso I)
-    (affineSegreMap I f) q sf (πX ≫ sZ) (πY ≫ sT) e _ (affineExceptional_overField I s)
-    _ (affine_exceptional_push_integral I f s)
 /-- Proper transformation of every integral Chow component of the Segre class.
 The ambient schemes may be reducible or nonreduced, and their pure dimensions
 may differ. The integer degree is the degree on actual fundamental cycles. -/
@@ -254,5 +220,79 @@ theorem segreClass_proper [IsProper f] {m n : ℕ} (hp : PureFieldDimension s m)
   exact Graded.pushFundamental_conjugate (affineExceptionalIso (I.comap f)) (affineExceptionalIso I)
     (affineSegreMap I f) q sf (πX ≫ sZ) (πY ≫ sT) e _ (affineExceptional_overField I s)
     _ (affine_exceptional_push_pure I f s hp hq d hd)
+open TopologicalSpace ChowPush
+open scoped Classical
+local instance {S₁ : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S₁] : Fintype (genericPoints S₁) :=
+  (genericPoints.finite NoetherianSpace.finite_irreducibleComponents).fintype
+
+/-- Generic length times the actual residue field degree, summed over
+the irreducible components (inseparability is not discarded). -/
+def componentPushDegree (f : Y ⟶ X) [AlgebraicGeometry.IsNoetherian Y] : ℕ :=
+  ∑ η : genericPoints Y, genericMultiplicity Y η.val * f.residueDegree η.val
+
+private theorem pure_integral (s : X ⟶ Spec (.of K)) [LocallyOfFiniteType s] [IsIntegral X] :
+    PureFieldDimension s (genericFieldDimension s) := by
+  intro η
+  let x : X := η.val
+  have hm : x ∈ genericPoints X := η.prop
+  rw [genericPoints_eq_singleton] at hm
+  have he : x = genericPoint X := hm
+  change (CycleDimensionFunction.ofField s).dim x = _
+  rw [he]
+  exact (Int.toNat_of_nonneg (show 0 ≤ (CycleDimensionFunction.ofField s).dim (genericPoint X) from Int.natCast_nonneg _)).symm
+
+theorem overPush_dominating_components (f : Y ⟶ X) [IsProper f] (s : X ⟶ Spec (.of K))
+    [LocallyOfFiniteType s] [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y]
+    [IsIntegral X] (h : ∀ η : genericPoints Y, f η.val = genericPoint X) :
+    ChowPush.overPush f s (fundamentalCycle Y) = componentPushDegree f • fundamentalCycle X := by
+  rw [fundamentalCycle_eq_sum_pointBasisOne (X:=Y),map_sum,fundamentalCycle_eq_pointBasisOne,componentPushDegree,Finset.sum_smul]
+  apply Finset.sum_congr rfl
+  intro η _
+  rw [map_zsmul]
+  change (_ : ℤ) • (nativePushHom f _ _ (pointBasisOne Y η.val)) = _
+  rw [ChowPush.push_pointBasisOne f (.ofField (f ≫ s)) (.ofField s),ChowPush.field_mapCoeff_eq_residueDegree f s,h η]
+  simp [mul_smul]
+
+
+/-- Fulton's proper formula with the degree computed from the generic
+points of a possibly reducible, nonreduced pure source. Each component
+dominates the integral target. Positive-dimensional generic fibers contribute zero. -/
+theorem segreClass_proper_components [IsIntegral X] [IsProper f] {n : ℕ}
+    (hq : PureFieldDimension (f ≫ s) n)
+    (h : ∀ η : genericPoints Y, f η.val = genericPoint X) (p : ℤ) :
+    letI := noetherianOverField s
+    letI := noetherianOverField (f ≫ s)
+    letI := noetherianOverField sZ
+    letI := noetherianOverField sT
+    let sq := ChangeAmbient.centerCartesian f I
+    letI : IsProper j := MorphismProperty.of_isPullback sq inferInstance
+    ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
+      (segreClass (I.comap f) (f ≫ s) p) =
+        componentPushDegree f • segreClass I s p := by
+  let := noetherianOverField s
+  let := noetherianOverField (f ≫ s)
+  exact segreClass_proper I f s (pure_integral s) hq _ (overPush_dominating_components f s h) p
+
+/-- For a proper dominant morphism of integral ambient schemes, the Segre
+class of the inverse-image center pushes to the generic residue-field degree
+times the original class, in the Chow group of the center itself.
+The center is arbitrary; the map can be nonflat or inseparable. -/
+theorem segreClass_proper_integral [IsIntegral X] [IsIntegral Y] [IsProper f] [IsDominant f] (p : ℤ) :
+    letI := noetherianOverField s
+    letI := noetherianOverField (f ≫ s)
+    letI := noetherianOverField sZ
+    letI := noetherianOverField sT
+    let sq := ChangeAmbient.centerCartesian f I
+    letI : IsProper j := MorphismProperty.of_isPullback sq inferInstance
+    ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
+      (segreClass (I.comap f) (f ≫ s) p) =
+        f.residueDegree (genericPoint Y) • segreClass I s p := by
+  apply segreClass_proper I f s (pure_integral s) (pure_integral (f ≫ s))
+  let := noetherianOverField s
+  let := noetherianOverField (f ≫ s)
+  rw [fundamentalCycle_eq_pointBasisOne,fundamentalCycle_eq_pointBasisOne]
+  change nativePushHom _ _ _ _ = _
+  rw [push_pointBasisOne,field_mapCoeff_eq_residueDegree,map_generic_of_dominant f]
+
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 end

@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.ProperBlowupDegree
-public import TruthMines.Core.Geometry.EtaleMotives.PureScalarFundamental
+public import TruthMines.Core.Geometry.EtaleMotives.ProperCycleParts
+public import TruthMines.Core.Geometry.EtaleMotives.CartierZeroFundamental
 /-! # Every component meets the complement of the effective exceptional divisor -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Order
@@ -244,9 +245,9 @@ local notation "L" => I.map (axisZero X)
 local notation "L'" => (I.comap f).map (axisZero Y)
 local notation "v" => affineTimeMap f
 local notation "F" => affineTimeBlowupMap I f
-abbrev birationalTimeBase (T : Scheme.{u}) := 𝔸(PUnit.{u+1}; T) ↘ T
-local notation "a" => birationalTimeBase X
-local notation "b" => birationalTimeBase Y
+abbrev affineTimeBase (T : Scheme.{u}) := 𝔸(PUnit.{u+1}; T) ↘ T
+local notation "a" => affineTimeBase X
+local notation "b" => affineTimeBase Y
 set_option maxHeartbeats 300000 in
 /-- A proper map which carries the fundamental cycle with multiplicity d
 induces the same equality on the genuinely blown-up time families. No

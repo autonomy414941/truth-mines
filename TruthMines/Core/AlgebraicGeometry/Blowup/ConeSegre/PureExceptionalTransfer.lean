@@ -2,7 +2,7 @@
 module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.PureCartierProjection
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.AffineSegreTransfer
-public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PureTimeTransfer
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveHyperplaneChern
 /-! # Proper degree on the completed normal cone with arbitrary generic lengths -/
 @[expose] public noncomputable section
 open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits

@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ConeFundamental
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ReesRegularStep
 public import TruthMines.Core.Geometry.EtaleMotives.PureScalarFundamental
-public import Mathlib.RingTheory.Flat.Localization
+public import TruthMines.Core.Geometry.EtaleMotives.CartierScalarRegularity
 
 /-! # The actual deformation parameter is regular in every local ring
 This holds before any reducedness, purity, or absolute field assumption:
@@ -19,34 +19,8 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 local notation "T" => globalDeformation I
 local notation "t" => timeSection I
 
-private theorem regular_of_injective {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
-    (hf : Function.Injective f) (x : R) (hr : f x ∈ nonZeroDivisors S) : x ∈ nonZeroDivisors R := by
-  constructor
-  · intro y hy
-    apply hf
-    rw [map_zero]
-    apply hr.1
-    rw [←map_mul,hy,map_zero]
-  · intro y hy
-    apply hf
-    rw [map_zero]
-    apply hr.2
-    rw [←map_mul,hy,map_zero]
-
-private theorem affine_germ_regular {Y : Scheme.{u}} [IsAffine Y] (a : Γ(Y,⊤))
-    (ha : a ∈ nonZeroDivisors Γ(Y,⊤)) (x : Y) :
-    Y.presheaf.germ ⊤ x trivial a ∈ nonZeroDivisors (Y.presheaf.stalk x) := by
-  let y : (⊤ : Y.Opens) := ⟨x,trivial⟩
-  let U := isAffineOpen_top Y
-  letI := TopCat.Presheaf.algebra_section_stalk Y.presheaf y
-  let p := (U.primeIdealOf y).asIdeal.primeCompl
-  letI : IsLocalization p (Y.presheaf.stalk x) := U.isLocalization_stalk y
-  have h : IsSMulRegular Γ(Y,⊤) a := (isRegular_iff_mem_nonZeroDivisors.mpr ha).left
-  have hh := h.of_isLocalization (Y.presheaf.stalk x) p
-  apply isRegular_iff_mem_nonZeroDivisors.mp
-  exact (Commute.isRegular_iff (Commute.all _)).mpr hh
-
 /-- Regularity in the stalk is stronger than avoiding generic points. -/
+open SingularTame in
 theorem timeSection_germ_regular (x : T) :
     (T).presheaf.germ ⊤ x trivial t ∈ nonZeroDivisors ((T).presheaf.stalk x) := by
   let U := (gluing I).cover.idx x

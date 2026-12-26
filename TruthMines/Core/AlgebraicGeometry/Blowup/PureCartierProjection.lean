@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.EtaleMotives.CartierScalarRegularity
 public import TruthMines.Core.Geometry.EtaleMotives.PureScalarFundamental
 public import TruthMines.Core.Geometry.EtaleMotives.SectionZeroFlatComparison
+public import TruthMines.Core.Geometry.EtaleMotives.AffineIdealSheafPullback
 public import TruthMines.Core.Geometry.EtaleMotives.ScalarCutProper
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PureTimeTransfer
 /-! # Proper covariance on the nonreduced effective exceptional schemes -/
