@@ -1,9 +1,11 @@
 module
 
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonFoundation
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SectionRegularity
 
 /-!
 # Step 1B-1: Pure-Vacuum Horizon Raychaudhuri Zero-Shear, Intrinsic Shift Isometry Flow, and `2π`-Periodic Horizon Rotation
@@ -88,138 +90,6 @@ lemma isCompact_unitSphere2 : IsCompact unitSphere2 := by
     ext q; simp [unitSphere2]
   rw [heq]
   exact isCompact_sphere (0 : Vec3) 1
-
-private lemma contDiff_sphereTangentProj3_const (v : Vec3) :
-    ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => sphereTangentProj3 q v) := by
-  have h_in : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => @inner ℝ Vec3 _ q v) :=
-    contDiff_id.inner ℝ contDiff_const
-  exact contDiff_const.sub (h_in.smul contDiff_id)
-
-private lemma contDiffOn_sectionGramMat3_entry
-    {g : Sym2Field4} {Ω : Set Vec4} {ι : Vec3 → Vec4}
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι)
-    (i j : Fin 3) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => sectionGramMat3 g ι q i j) (ι ⁻¹' Ω) := by
-  have hqi : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => q i) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) i).contDiff
-  have hqj : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => q j) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) j).contDiff
-  have hdfι : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ ι) :=
-    hι_sm.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
-  have hVi : ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 i))) :=
-    hdfι.clm_apply (contDiff_sphereTangentProj3_const (basisVec3 i))
-  have hVj : ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j))) :=
-    hdfι.clm_apply (contDiff_sphereTangentProj3_const (basisVec3 j))
-  have hVi_c : ∀ μ : Fin 4, ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 i)) μ) :=
-    fun μ => (EuclideanSpace.proj (𝕜 := ℝ) μ).contDiff.comp hVi
-  have hVj_c : ∀ ν : Fin 4, ContDiff ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)) ν) :=
-    fun ν => (EuclideanSpace.proj (𝕜 := ℝ) ν).contDiff.comp hVj
-  have hg_comp : ∀ μ ν : Fin 4,
-      ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => g (ι q) μ ν) (ι ⁻¹' Ω) :=
-    fun μ ν => (hg_sm μ ν).comp hι_sm.contDiffOn (mapsTo_preimage ι Ω)
-  have hbilin : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 =>
-        bilinForm4 (g (ι q))
-          (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 i)))
-          (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)))) (ι ⁻¹' Ω) := by
-    unfold bilinForm4
-    exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-      ((hg_comp μ ν).mul (hVi_c μ).contDiffOn).mul (hVj_c ν).contDiffOn
-  exact (hqi.mul hqj).contDiffOn.add hbilin
-
-private lemma contDiffOn_sectionGramMat3_det
-    {g : Sym2Field4} {Ω : Set Vec4} {ι : Vec3 → Vec4}
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (sectionGramMat3 g ι q).det) (ι ⁻¹' Ω) := by
-  have he := contDiffOn_sectionGramMat3_entry hg_sm hι_sm
-  have hfn : (fun q : Vec3 => (sectionGramMat3 g ι q).det) = fun q =>
-      sectionGramMat3 g ι q 0 0 * sectionGramMat3 g ι q 1 1 * sectionGramMat3 g ι q 2 2 -
-      sectionGramMat3 g ι q 0 0 * sectionGramMat3 g ι q 1 2 * sectionGramMat3 g ι q 2 1 -
-      sectionGramMat3 g ι q 0 1 * sectionGramMat3 g ι q 1 0 * sectionGramMat3 g ι q 2 2 +
-      sectionGramMat3 g ι q 0 1 * sectionGramMat3 g ι q 1 2 * sectionGramMat3 g ι q 2 0 +
-      sectionGramMat3 g ι q 0 2 * sectionGramMat3 g ι q 1 0 * sectionGramMat3 g ι q 2 1 -
-      sectionGramMat3 g ι q 0 2 * sectionGramMat3 g ι q 1 1 * sectionGramMat3 g ι q 2 0 := by
-    ext q; exact Matrix.det_fin_three (sectionGramMat3 g ι q)
-  rw [hfn]
-  exact ((((((he 0 0).mul (he 1 1)).mul (he 2 2)).sub
-    (((he 0 0).mul (he 1 2)).mul (he 2 1))).sub
-    (((he 0 1).mul (he 1 0)).mul (he 2 2)) |>.add
-    (((he 0 1).mul (he 1 2)).mul (he 2 0)) |>.add
-    (((he 0 2).mul (he 1 0)).mul (he 2 1))).sub
-    (((he 0 2).mul (he 1 1)).mul (he 2 0)))
-
-private lemma contDiffOn_sectionGramMat3_inv_entry
-    {g : Sym2Field4} {Ω : Set Vec4} {ι : Vec3 → Vec4} {U₃ : Set Vec3}
-    (hU_sub : U₃ ⊆ ι ⁻¹' Ω)
-    (hdet_ne : ∀ q ∈ U₃, (sectionGramMat3 g ι q).det ≠ 0)
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι)
-    (i j : Fin 3) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (sectionGramMat3 g ι q)⁻¹ i j) U₃ := by
-  have he : ∀ a b : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun q => sectionGramMat3 g ι q a b) U₃ :=
-    fun a b => (contDiffOn_sectionGramMat3_entry hg_sm hι_sm a b).mono hU_sub
-  have hdet_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun q => (sectionGramMat3 g ι q).det) U₃ :=
-    (contDiffOn_sectionGramMat3_det hg_sm hι_sm).mono hU_sub
-  have hadj : ContDiffOn ℝ (⊤ : ℕ∞) (fun q => (sectionGramMat3 g ι q).adjugate i j) U₃ := by
-    fin_cases i <;> fin_cases j
-    · refine (((he 1 1).mul (he 2 2)).sub ((he 1 2).mul (he 2 1))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 1).mul (he 2 2)).neg.add ((he 0 2).mul (he 2 1))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 1).mul (he 1 2)).sub ((he 0 2).mul (he 1 1))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 1 0).mul (he 2 2)).neg.add ((he 1 2).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 2 2)).sub ((he 0 2).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 1 2)).neg.add ((he 0 2).mul (he 1 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 1 0).mul (he 2 1)).sub ((he 1 1).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 2 1)).neg.add ((he 0 1).mul (he 2 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-    · refine (((he 0 0).mul (he 1 1)).sub ((he 0 1).mul (he 1 0))).congr fun q _ => ?_
-      rw [Matrix.adjugate_fin_three]; rfl
-  refine (hadj.div hdet_sm hdet_ne).congr fun q _ => ?_
-  change (sectionGramMat3 g ι q)⁻¹ i j =
-    (sectionGramMat3 g ι q).adjugate i j / (sectionGramMat3 g ι q).det
-  rw [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul, div_eq_inv_mul]
-
-lemma contDiffOn_sectionShiftParam3
-    {g : Sym2Field4} {T : VecField4} {Ω : Set Vec4} {ι : Vec3 → Vec4} {U₃ : Set Vec3}
-    (hU_sub : U₃ ⊆ ι ⁻¹' Ω)
-    (hdet_ne : ∀ q ∈ U₃, (sectionGramMat3 g ι q).det ≠ 0)
-    (hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) Ω)
-    (hT_sm : ContDiffOn ℝ (⊤ : ℕ∞) T Ω)
-    (hι_sm : ContDiff ℝ (⊤ : ℕ∞) ι) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (sectionShiftParam3 g T ι) U₃ := by
-  have hGinv := contDiffOn_sectionGramMat3_inv_entry hU_sub hdet_ne hg_sm hι_sm
-  have hdfι : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ ι) :=
-    hι_sm.fderiv_right (m := (⊤ : ℕ∞)) (by simp)
-  have hT_comp : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => T (ι q)) U₃ :=
-    hT_sm.comp hι_sm.contDiffOn (mapsTo_preimage ι Ω |>.mono_left hU_sub)
-  have hb : ∀ j : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun q : Vec3 =>
-        bilinForm4 (g (ι q)) (T (ι q)) (fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j)))) U₃ := by
-    intro j
-    have hVj : ContDiff ℝ (⊤ : ℕ∞)
-        (fun q : Vec3 => fderiv ℝ ι q (sphereTangentProj3 q (basisVec3 j))) :=
-      hdfι.clm_apply (contDiff_sphereTangentProj3_const (basisVec3 j))
-    unfold bilinForm4
-    exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
-      (((hg_sm μ ν).comp hι_sm.contDiffOn (mapsTo_preimage ι Ω |>.mono_left hU_sub)).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) μ).contDiff.comp_contDiffOn hT_comp)).mul
-        ((EuclideanSpace.proj (𝕜 := ℝ) ν).contDiff.comp hVj).contDiffOn
-  unfold sectionShiftParam3
-  exact ContDiffOn.sum fun i _ =>
-    (ContDiffOn.sum fun j _ => (hGinv i j).mul (hb j)).smul
-      (contDiff_sphereTangentProj3_const (basisVec3 i)).contDiffOn
 
 lemma contDiffOn_sectionShiftTan3
     {g : Sym2Field4} {T : VecField4} {Ω : Set Vec4} {ι : Vec3 → Vec4} {U₃ : Set Vec3}
@@ -925,6 +795,34 @@ theorem covDerivVec4_comm_eq_riemann4
   rw [hpW_comm 1 0, hpW_comm 2 0, hpW_comm 3 0, hpW_comm 2 1, hpW_comm 3 1, hpW_comm 3 2]
   ring
 
+/-- Euclidean-orthonormal frame `(q₀, u₁, u₂)` on `Vec3` for any `q₀ ∈ unitSphere2`. -/
+lemma exists_euclidean_orthonormal_frame_at_sphere
+    {q₀ : Vec3} (hq₀ : q₀ ∈ unitSphere2) :
+    ∃ u₁ u₂ : Vec3,
+      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧
+      @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
+      @inner ℝ Vec3 _ u₁ u₁ = 1 ∧
+      @inner ℝ Vec3 _ u₂ u₂ = 1 ∧
+      @inner ℝ Vec3 _ u₁ u₂ = 0 ∧
+      ∀ z : Vec3,
+        z = (@inner ℝ Vec3 _ u₁ z) • u₁ + (@inner ℝ Vec3 _ u₂ z) • u₂ +
+            (@inner ℝ Vec3 _ q₀ z) • q₀ := by
+  have hv : Orthonormal ℝ (({2} : Set (Fin 3)).domRestrict (fun _ => q₀)) := by
+    refine ⟨fun _ => show ‖q₀‖ = 1 from hq₀, ?_⟩
+    intro i j hij
+    have hi : i.val = 2 := i.property
+    have hj : j.val = 2 := j.property
+    exact (hij (Subtype.ext (hi.trans hj.symm))).elim
+  obtain ⟨b, hb⟩ := hv.exists_orthonormalBasis_extension_of_card_eq (by simp [Vec3])
+  have h₂ : b 2 = q₀ := hb 2 (by simp)
+  refine ⟨b 0, b 1, ?_, ?_, ?_, ?_, ?_, fun z => ?_⟩
+  · simp [← h₂, b.inner_eq_ite]
+  · simp [← h₂, b.inner_eq_ite]
+  · simp
+  · simp
+  · simp [b.inner_eq_ite]
+  · simpa [Fin.sum_univ_three, h₂] using (b.sum_repr' z).symm
+
 /-- Every point `q₀ ∈ unitSphere2` admits a `γ_ι`-orthonormal tangent basis `(e₁, e₂)` of
 `T_{q₀} S²` (`⟨q₀, e_a⟩ = 0`, `g(dι e_a, dι e_b) = δ_{ab}`). -/
 lemma exists_section_orthonormal_frame
@@ -939,35 +837,11 @@ lemma exists_section_orthonormal_frame
       quadForm4 (g (ι q₀)) (fderiv ℝ ι q₀ e₂) = 1 ∧
       bilinForm4 (g (ι q₀)) (fderiv ℝ ι q₀ e₁) (fderiv ℝ ι q₀ e₂) = 0 := by
   have hLor_q := hData.vacuum.lorentzian (ι q₀) (hData.section_mapsTo_domain hq₀)
-  have h1 : ∃ u₁ u₂ : Vec3,
-      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧ @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
-      u₁ ≠ 0 ∧ @inner ℝ Vec3 _ u₁ u₂ = 0 ∧ @inner ℝ Vec3 _ u₂ u₂ = 1 := by
-    by_cases h01 : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 = 0
-    · have hq0 : q₀ 0 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      have hq1 : q₀ 1 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      refine ⟨mkVec3 1 0 0, mkVec3 0 1 0, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1]
-      · intro h0; have hc := congr_arg (fun w : Vec3 => w 0) h0; simp at hc
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
-      · rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three]
-    · have h01_pos : 0 < (q₀ 0) ^ 2 + (q₀ 1) ^ 2 :=
-        lt_of_le_of_ne (by positivity) (Ne.symm h01)
-      let r := Real.sqrt ((q₀ 0) ^ 2 + (q₀ 1) ^ 2)
-      have hr_pos : 0 < r := Real.sqrt_pos.mpr h01_pos
-      have hr_sq : r ^ 2 = (q₀ 0) ^ 2 + (q₀ 1) ^ 2 := Real.sq_sqrt h01_pos.le
-      refine ⟨mkVec3 (-q₀ 2 * q₀ 0 / r) (-q₀ 2 * q₀ 1 / r) r,
-              mkVec3 (-q₀ 1 / r) (q₀ 0 / r) 0, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; linear_combination q₀ 2 * hr_sq
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-      · intro h0; have hc := congr_arg (fun w : Vec3 => w 2) h0; simp at hc; linarith
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; nlinarith [hr_sq]
-  rcases h1 with ⟨u₁, u₂, hqu₁, hqu₂, hu₁_ne, hu₁₂, hu₂_norm⟩
+  obtain ⟨u₁, u₂, hqu₁, hqu₂, hu₁, hu₂_norm, hu₁₂, _⟩ :=
+    exists_euclidean_orthonormal_frame_at_sphere hq₀
+  have hu₁_ne : u₁ ≠ 0 := by
+    intro h
+    simp [h] at hu₁
   let V₁ := fderiv ℝ ι q₀ u₁
   have hg11 : 0 < quadForm4 (g (ι q₀)) V₁ := hData.section_spacelike q₀ hq₀ u₁ hqu₁ hu₁_ne
   let g11 := quadForm4 (g (ι q₀)) V₁
@@ -2500,13 +2374,9 @@ private lemma hasDerivAt_shift_metric_at_zero
     hdet_cont.isOpen_inter_preimage hOpen_pre isOpen_compl_singleton
   have hq'_Wg : q' ∈ W_gram :=
     ⟨hp'_Ω, (sectionGramMat3_det_pos hq' hLor'.isSymm (hData.section_spacelike q' hq')).ne'⟩
-  have hngen_sm : ContDiffOn ℝ (⊤ : ℕ∞) (sectionGeneratorVec4 g T ι) W_gram := by
-    have hsp := contDiffOn_sectionShiftParam3 (U₃ := W_gram)
-      (fun _ hz => hz.1) (fun _ hz => hz.2)
+  have hngen_sm : ContDiffOn ℝ (⊤ : ℕ∞) (sectionGeneratorVec4 g T ι) W_gram :=
+    contDiffOn_sectionGeneratorVec4 (fun _ hz => hz.1) (fun _ hz => hz.2)
       hData.vacuum.smooth hData.smooth_T hData.smooth_section
-    have hT_comp := hData.smooth_T.comp hData.smooth_section.contDiffOn
-      (fun _ (hz : _ ∈ W_gram) => hz.1)
-    exact hT_comp.sub (hdfι.contDiffOn.clm_apply hsp)
   have hdS_formula : ∀ {u' : Vec3}, @inner ℝ Vec3 _ q' u' = 0 →
       ∃ c'_u : ℝ,
         fderiv ℝ S_ext q' u' =
@@ -2914,10 +2784,7 @@ def pderiv2 (a : Fin 2) (h : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) : ℝ 
 /-- 2D Levi-Civita Christoffel symbols `Γ^k_{ab}(x)` of a `2 × 2` metric matrix `G(x)`. -/
 def christoffel2 (G : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ)
     (x : Fin 2 → ℝ) (k a b : Fin 2) : ℝ :=
-  (1 / 2 : ℝ) * ∑ r : Fin 2, (G x)⁻¹ k r *
-    (pderiv2 a (fun z => G z b r) x +
-     pderiv2 b (fun z => G z a r) x -
-     pderiv2 r (fun z => G z a b) x)
+  Coordinate.christoffel pderiv2 G x k a b
 
 /-- Open unit disk `B₂(0, 1) = {x : Fin 2 → ℝ | x₀² + x₁² < 1}`. -/
 def unitDisk2 : Set (Fin 2 → ℝ) :=
@@ -2927,97 +2794,6 @@ lemma isOpen_unitDisk2 : IsOpen unitDisk2 := by
   have hc : Continuous (fun x : Fin 2 → ℝ => (x 0) ^ 2 + (x 1) ^ 2) :=
     ((continuous_apply 0).pow 2).add ((continuous_apply 1).pow 2)
   exact isOpen_lt hc continuous_const
-
-/-- Euclidean-orthonormal frame `(q₀, u₁, u₂)` on `Vec3` for any `q₀ ∈ unitSphere2`. -/
-lemma exists_euclidean_orthonormal_frame_at_sphere
-    {q₀ : Vec3} (hq₀ : q₀ ∈ unitSphere2) :
-    ∃ u₁ u₂ : Vec3,
-      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧
-      @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
-      @inner ℝ Vec3 _ u₁ u₁ = 1 ∧
-      @inner ℝ Vec3 _ u₂ u₂ = 1 ∧
-      @inner ℝ Vec3 _ u₁ u₂ = 0 ∧
-      ∀ z : Vec3,
-        z = (@inner ℝ Vec3 _ u₁ z) • u₁ + (@inner ℝ Vec3 _ u₂ z) • u₂ +
-            (@inner ℝ Vec3 _ q₀ z) • q₀ := by
-  have hq_sq : @inner ℝ Vec3 _ q₀ q₀ = 1 := by
-    have hn : ‖q₀‖ = 1 := hq₀
-    rw [real_inner_self_eq_norm_sq, hn]; norm_num
-  have hq_norm : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 + (q₀ 2) ^ 2 = 1 := by
-    have h1 := hq_sq; rw [vec3_inner_eq_sum] at h1; simp only [Fin.sum_univ_three] at h1; linarith
-  have hbasis : ∃ u₁ u₂ : Vec3,
-      @inner ℝ Vec3 _ q₀ u₁ = 0 ∧ @inner ℝ Vec3 _ q₀ u₂ = 0 ∧
-      @inner ℝ Vec3 _ u₁ u₁ = 1 ∧ @inner ℝ Vec3 _ u₂ u₂ = 1 ∧
-      @inner ℝ Vec3 _ u₁ u₂ = 0 := by
-    by_cases h01 : (q₀ 0) ^ 2 + (q₀ 1) ^ 2 = 0
-    · have hq0 : q₀ 0 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      have hq1 : q₀ 1 = 0 := by nlinarith [sq_nonneg (q₀ 0), sq_nonneg (q₀ 1)]
-      refine ⟨mkVec3 1 0 0, mkVec3 0 1 0, ?_, ?_, ?_, ?_, ?_⟩ <;>
-        (rw [vec3_inner_eq_sum]; simp [Fin.sum_univ_three, hq0, hq1])
-    · have h01_pos : 0 < (q₀ 0) ^ 2 + (q₀ 1) ^ 2 :=
-        lt_of_le_of_ne (by positivity) (Ne.symm h01)
-      let r := Real.sqrt ((q₀ 0) ^ 2 + (q₀ 1) ^ 2)
-      have hr_pos : 0 < r := Real.sqrt_pos.mpr h01_pos
-      have hr_sq : r ^ 2 = (q₀ 0) ^ 2 + (q₀ 1) ^ 2 := Real.sq_sqrt h01_pos.le
-      refine ⟨mkVec3 (-q₀ 2 * q₀ 0 / r) (-q₀ 2 * q₀ 1 / r) r,
-              mkVec3 (-q₀ 1 / r) (q₀ 0 / r) 0, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; linear_combination q₀ 2 * hr_sq
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']
-        linear_combination (r ^ 2 - (q₀ 2) ^ 2) * hr_sq + r ^ 2 * hq_norm
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; linarith [hr_sq]
-      · rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, mkVec3_zero, mkVec3_one, mkVec3_two]
-        field_simp [hr_pos.ne']; ring
-  rcases hbasis with ⟨u₁, u₂, hqu₁, hqu₂, hu₁, hu₂, hu₁₂⟩
-  refine ⟨u₁, u₂, hqu₁, hqu₂, hu₁, hu₂, hu₁₂, ?_⟩
-  intro z
-  let cols3 : Fin 3 → Vec3 := ![u₁, u₂, q₀]
-  let M₃ : Matrix (Fin 3) (Fin 3) ℝ := fun i j => cols3 j i
-  have hGram3 : M₃.transpose * M₃ = 1 := by
-    ext i j
-    have hent : (M₃.transpose * M₃) i j = @inner ℝ Vec3 _ (cols3 i) (cols3 j) := by
-      rw [vec3_inner_eq_sum]; rfl
-    rw [hent]
-    fin_cases i <;> fin_cases j <;> dsimp only [cols3]
-    · exact hu₁
-    · exact hu₁₂
-    · rw [real_inner_comm]; exact hqu₁
-    · rw [real_inner_comm]; exact hu₁₂
-    · exact hu₂
-    · rw [real_inner_comm]; exact hqu₂
-    · exact hqu₁
-    · exact hqu₂
-    · exact hq_sq
-  have hMt_det_ne : M₃.transpose.det ≠ 0 := by
-    intro h0
-    have hd := congr_arg Matrix.det hGram3
-    rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at hd
-    exact zero_ne_one hd
-  have hM_right : M₃ * M₃.transpose = 1 := by
-    calc M₃ * M₃.transpose
-        = ((M₃.transpose)⁻¹ * M₃.transpose) * (M₃ * M₃.transpose) := by
-          rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hMt_det_ne), Matrix.one_mul]
-      _ = (M₃.transpose)⁻¹ * ((M₃.transpose * M₃) * M₃.transpose) := by
-          simp only [Matrix.mul_assoc]
-      _ = 1 := by
-          rw [hGram3, Matrix.one_mul, Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hMt_det_ne)]
-  have hMM : ∀ i k : Fin 3,
-      (M₃ * M₃.transpose) i k = u₁ i * u₁ k + u₂ i * u₂ k + q₀ i * q₀ k := by
-    intro i k
-    change ∑ j : Fin 3, cols3 j i * cols3 j k = _
-    simp only [Fin.sum_univ_three, cols3]; rfl
-  ext i
-  have hz_id : z i = ∑ k : Fin 3, (M₃ * M₃.transpose) i k * z k := by
-    rw [hM_right]; simp [Matrix.one_apply]
-  conv_lhs => rw [hz_id]
-  simp_rw [hMM]
-  rw [vec3_inner_eq_sum u₁ z, vec3_inner_eq_sum u₂ z, vec3_inner_eq_sum q₀ z]
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_three]
-  ring
 
 /-- **2D Koszul Pullback Second-Order PDE**:
 If `G : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ` is `C^∞`, symmetric, and invertible on open `U₂`,
@@ -3045,225 +2821,17 @@ lemma koszul_2d_pullback_pde
       (∑ c : Fin 2, ∑ d : Fin 2,
         christoffel2 G (F x) k c d *
           pderiv2 a (fun w => F w c) x * pderiv2 b (fun w => F w d) x) := by
-  have hy : F x ∈ U₂ := hMaps hx
-  let J : (Fin 2 → ℝ) → Matrix (Fin 2) (Fin 2) ℝ :=
-    fun z c m => pderiv2 m (fun w => F w c) z
-  -- Symmetry of second partials ∂_a ∂_b F^c = ∂_b ∂_a F^c
-  have hFc_sm : ∀ c : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun w => F w c) D₂ :=
-    contDiffOn_pi.mp hF_sm
-  have hJ_sm : ∀ c m : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => J z c m) D₂ := by
-    intro c m
-    have hdf : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ (fun w => F w c)) D₂ :=
-      (hFc_sm c).fderiv_of_isOpen hOpenD (by simp)
-    exact hdf.clm_apply contDiffOn_const
-  have hJ_comm : ∀ c m n : Fin 2, pderiv2 m (fun z => J z c n) x = pderiv2 n (fun z => J z c m) x := by
-    intro c m n
-    have hc2 : ContDiffAt ℝ 2 (fun w => F w c) x :=
-      ((hFc_sm c).contDiffAt (hOpenD.mem_nhds hx)).of_le (by simp)
-    have hp : ∀ p q : Fin 2, pderiv2 p (fun z => J z c q) x =
-        fderiv ℝ (fderiv ℝ (fun w => F w c)) x (Pi.single p 1) (Pi.single q 1) := by
-      intro p q
-      unfold pderiv2
-      dsimp only [J, pderiv2]
-      have hd : DifferentiableAt ℝ (fderiv ℝ (fun w => F w c)) x :=
-        (hc2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-      have hc := (ContinuousLinearMap.apply ℝ ℝ (Pi.single q (1 : ℝ))).hasFDerivAt.comp x hd.hasFDerivAt
-      change fderiv ℝ ((ContinuousLinearMap.apply ℝ ℝ (Pi.single q (1 : ℝ))) ∘
-        fderiv ℝ (fun w => F w c)) x (Pi.single p 1) = _
-      rw [hc.fderiv]; rfl
-    rw [hp m n, hp n m]
-    exact hc2.isSymmSndFDerivAt (by norm_num) (Pi.single m 1) (Pi.single n 1)
-  -- Differentiate G z p q = ∑_{c,d} G (F z) c d * J z c p * J z d q at z = x
-  have hF_d : DifferentiableAt ℝ F x :=
-    (hF_sm.contDiffAt (hOpenD.mem_nhds hx)).differentiableAt (by simp)
-  have hvec2_sum : ∀ v : Fin 2 → ℝ, v = ∑ e : Fin 2, (v e) • Pi.single e (1 : ℝ) := by
-    intro v; ext i; fin_cases i <;> simp [Fin.sum_univ_two]
-  have hdfF_apply : ∀ m : Fin 2, fderiv ℝ F x (Pi.single m 1) = fun e => J x e m := by
-    intro m; ext e
-    have hc := (ContinuousLinearMap.proj (R := ℝ) (ι := Fin 2) (φ := fun _ => ℝ) e).hasFDerivAt.comp
-      x hF_d.hasFDerivAt
-    exact (congr_arg (fun L => L (Pi.single m 1)) hc.fderiv).symm
-  have hpG_comp : ∀ m c d : Fin 2,
-      pderiv2 m (fun z => G (F z) c d) x =
-        ∑ e : Fin 2, J x e m * pderiv2 e (fun y => G y c d) (F x) := by
-    intro m c d
-    have hG_d : DifferentiableAt ℝ (fun y => G y c d) (F x) :=
-      ((hG_sm c d).contDiffAt (hOpenU.mem_nhds hy)).differentiableAt (by simp)
-    unfold pderiv2
-    have hc := hG_d.hasFDerivAt.comp x hF_d.hasFDerivAt
-    change fderiv ℝ ((fun y => G y c d) ∘ F) x (Pi.single m 1) = _
-    rw [hc.fderiv, ContinuousLinearMap.comp_apply, hdfF_apply m]
-    conv_lhs => rw [hvec2_sum (fun e => J x e m)]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun e _ => ?_
-    rw [map_smul, smul_eq_mul]
-  have hp2_add : ∀ {f₁ f₂ : (Fin 2 → ℝ) → ℝ},
-      DifferentiableAt ℝ f₁ x → DifferentiableAt ℝ f₂ x → ∀ m : Fin 2,
-      pderiv2 m (fun z => f₁ z + f₂ z) x = pderiv2 m f₁ x + pderiv2 m f₂ x := by
-    intro f₁ f₂ hd₁ hd₂ m
-    unfold pderiv2
-    rw [(hd₁.hasFDerivAt.fun_add hd₂.hasFDerivAt).fderiv]; simp
-  have hp2_mul : ∀ {f₁ f₂ : (Fin 2 → ℝ) → ℝ},
-      DifferentiableAt ℝ f₁ x → DifferentiableAt ℝ f₂ x → ∀ m : Fin 2,
-      pderiv2 m (fun z => f₁ z * f₂ z) x = pderiv2 m f₁ x * f₂ x + f₁ x * pderiv2 m f₂ x := by
-    intro f₁ f₂ hd₁ hd₂ m
-    unfold pderiv2
-    rw [(hd₁.hasFDerivAt.fun_mul hd₂.hasFDerivAt).fderiv]; simp; ring
-  have hJd : ∀ c m : Fin 2, DifferentiableAt ℝ (fun z => J z c m) x := fun c m =>
-    ((hJ_sm c m).contDiffAt (hOpenD.mem_nhds hx)).differentiableAt (by simp)
-  have hGFd : ∀ c d : Fin 2, DifferentiableAt ℝ (fun z => G (F z) c d) x := fun c d =>
-    (((hG_sm c d).comp hF_sm hMaps).contDiffAt (hOpenD.mem_nhds hx)).differentiableAt (by simp)
-  have hterm_d : ∀ m p q c d : Fin 2,
-      DifferentiableAt ℝ (fun z => G (F z) c d * J z c p * J z d q) x ∧
-      pderiv2 m (fun z => G (F z) c d * J z c p * J z d q) x =
-        (∑ e : Fin 2, J x e m * pderiv2 e (fun y => G y c d) (F x)) * J x c p * J x d q +
-        G (F x) c d * pderiv2 m (fun z => J z c p) x * J x d q +
-        G (F x) c d * J x c p * pderiv2 m (fun z => J z d q) x := by
-    intro m p q c d
-    refine ⟨((hGFd c d).fun_mul (hJd c p)).fun_mul (hJd d q), ?_⟩
-    rw [hp2_mul ((hGFd c d).fun_mul (hJd c p)) (hJd d q) m,
-        hp2_mul (hGFd c d) (hJd c p) m, hpG_comp m c d]
-    ring
-  have hpG_D : ∀ m p q : Fin 2,
-      pderiv2 m (fun z => G z p q) x =
-        ∑ c : Fin 2, ∑ d : Fin 2,
-          ((∑ e : Fin 2, J x e m * pderiv2 e (fun y => G y c d) (F x)) * J x c p * J x d q +
-           G (F x) c d * pderiv2 m (fun z => J z c p) x * J x d q +
-           G (F x) c d * J x c p * pderiv2 m (fun z => J z d q) x) := by
-    intro m p q
-    have hev : (fun z => G z p q) =ᶠ[𝓝 x]
-        fun z => ((G (F z) 0 0 * J z 0 p * J z 0 q + G (F z) 0 1 * J z 0 p * J z 1 q) +
-                  (G (F z) 1 0 * J z 1 p * J z 0 q + G (F z) 1 1 * J z 1 p * J z 1 q)) := by
-      filter_upwards [hOpenD.mem_nhds hx] with z hz
-      rw [hIso z hz p q]
-      simp only [Fin.sum_univ_two]; rfl
-    have hcongr : pderiv2 m (fun z => G z p q) x =
-        pderiv2 m (fun z => ((G (F z) 0 0 * J z 0 p * J z 0 q + G (F z) 0 1 * J z 0 p * J z 1 q) +
-          (G (F z) 1 0 * J z 1 p * J z 0 q + G (F z) 1 1 * J z 1 p * J z 1 q))) x := by
-      unfold pderiv2; rw [hev.fderiv_eq]
-    rw [hcongr,
-        hp2_add ((hterm_d m p q 0 0).1.fun_add (hterm_d m p q 0 1).1)
-          ((hterm_d m p q 1 0).1.fun_add (hterm_d m p q 1 1).1) m,
-        hp2_add (hterm_d m p q 0 0).1 (hterm_d m p q 0 1).1 m,
-        hp2_add (hterm_d m p q 1 0).1 (hterm_d m p q 1 1).1 m,
-        (hterm_d m p q 0 0).2, (hterm_d m p q 0 1).2,
-        (hterm_d m p q 1 0).2, (hterm_d m p q 1 1).2]
-    simp only [Fin.sum_univ_two]
-  -- Koszul identity: ∑_r G x m r * Γ₂ x r a b = (1/2)(∂_a G_{bm} + ∂_b G_{am} - ∂_m G_{ab})
-  have hG_low_D : ∀ m : Fin 2,
-      ∑ r : Fin 2, G x m r * christoffel2 G x r a b =
-        (1 / 2 : ℝ) * (pderiv2 a (fun z => G z b m) x +
-          pderiv2 b (fun z => G z a m) x - pderiv2 m (fun z => G z a b) x) := by
-    intro m
-    unfold christoffel2
-    have hinv : G x * (G x)⁻¹ = 1 :=
-      Matrix.mul_nonsing_inv (G x) (isUnit_iff_ne_zero.mpr (hD_det x hx))
-    calc ∑ r : Fin 2, G x m r * ((1 / 2 : ℝ) * ∑ s : Fin 2, (G x)⁻¹ r s *
-            (pderiv2 a (fun z => G z b s) x + pderiv2 b (fun z => G z a s) x -
-              pderiv2 s (fun z => G z a b) x))
-        = (1 / 2 : ℝ) * ∑ s : Fin 2, (G x * (G x)⁻¹) m s *
-            (pderiv2 a (fun z => G z b s) x + pderiv2 b (fun z => G z a s) x -
-              pderiv2 s (fun z => G z a b) x) := by
-          simp only [Matrix.mul_apply, Fin.sum_univ_two]; ring
-      _ = (1 / 2 : ℝ) * (pderiv2 a (fun z => G z b m) x +
-            pderiv2 b (fun z => G z a m) x - pderiv2 m (fun z => G z a b) x) := by
-          rw [hinv]; simp [Matrix.one_apply]
-  have hG_low_U : ∀ e c d : Fin 2,
-      ∑ l : Fin 2, G (F x) e l * christoffel2 G (F x) l c d =
-        (1 / 2 : ℝ) * (pderiv2 c (fun y => G y d e) (F x) +
-          pderiv2 d (fun y => G y c e) (F x) - pderiv2 e (fun y => G y c d) (F x)) := by
-    intro e c d
-    unfold christoffel2
-    have hinv : G (F x) * (G (F x))⁻¹ = 1 :=
-      Matrix.mul_nonsing_inv (G (F x)) (isUnit_iff_ne_zero.mpr (hG_det (F x) hy))
-    calc ∑ l : Fin 2, G (F x) e l * ((1 / 2 : ℝ) * ∑ s : Fin 2, (G (F x))⁻¹ l s *
-            (pderiv2 c (fun y => G y d s) (F x) + pderiv2 d (fun y => G y c s) (F x) -
-              pderiv2 s (fun y => G y c d) (F x)))
-        = (1 / 2 : ℝ) * ∑ s : Fin 2, (G (F x) * (G (F x))⁻¹) e s *
-            (pderiv2 c (fun y => G y d s) (F x) + pderiv2 d (fun y => G y c s) (F x) -
-              pderiv2 s (fun y => G y c d) (F x)) := by
-          simp only [Matrix.mul_apply, Fin.sum_univ_two]; ring
-      _ = (1 / 2 : ℝ) * (pderiv2 c (fun y => G y d e) (F x) +
-            pderiv2 d (fun y => G y c e) (F x) - pderiv2 e (fun y => G y c d) (F x)) := by
-          rw [hinv]; simp [Matrix.one_apply]
-  have hGs_U : G (F x) 1 0 = G (F x) 0 1 := by
-    simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hG_symm (F x) hy) 0) 1
-  have hpGs_U : ∀ e : Fin 2, pderiv2 e (fun y => G y 1 0) (F x) = pderiv2 e (fun y => G y 0 1) (F x) := by
-    intro e
-    have hev : (fun y => G y 1 0) =ᶠ[𝓝 (F x)] fun y => G y 0 1 := by
-      filter_upwards [hOpenU.mem_nhds hy] with y hy'
-      simpa [Matrix.transpose_apply] using congr_fun (congr_fun (hG_symm y hy') 0) 1
-    unfold pderiv2; rw [hev.fderiv_eq]
-  -- Contract the Koszul difference with (J x)ᵀ * G (F x)
-  have hmat_eq : G x = (J x).transpose * G (F x) * J x := by
-    ext p q
-    rw [hIso x hx p q]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two]; ring
-  have hJtG_det : ((J x).transpose * G (F x)).det ≠ 0 := by
-    intro h0
-    have hd := congr_arg Matrix.det hmat_eq
-    rw [Matrix.det_mul, h0, zero_mul] at hd
-    exact hD_det x hx hd
-  let Δ_vec : Fin 2 → ℝ := fun l =>
-    pderiv2 a (fun z => J z l b) x -
-      ((∑ r : Fin 2, J x l r * christoffel2 G x r a b) -
-       (∑ c : Fin 2, ∑ d : Fin 2, christoffel2 G (F x) l c d * J x c a * J x d b))
-  have hmul_zero : ((J x).transpose * G (F x)).mulVec Δ_vec = 0 := by
-    ext m
-    change ∑ l : Fin 2, ((J x).transpose * G (F x)) m l * Δ_vec l = 0
-    have hkos : ∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) * Δ_vec l = 0 := by
-      dsimp only [Δ_vec]
-      have h1 :
-          (∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) *
-            (∑ r : Fin 2, J x l r * christoffel2 G x r a b)) =
-          ∑ r : Fin 2, G x m r * christoffel2 G x r a b := by
-        calc ∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) *
-                (∑ r : Fin 2, J x l r * christoffel2 G x r a b)
-            = ∑ r : Fin 2, (∑ e : Fin 2, ∑ l : Fin 2, G (F x) e l * J x e m * J x l r) *
-                christoffel2 G x r a b := by
-              simp only [Fin.sum_univ_two]; ring
-          _ = ∑ r : Fin 2, G x m r * christoffel2 G x r a b := by
-              refine Finset.sum_congr rfl fun r _ => ?_
-              rw [hIso x hx m r]
-      have h2 :
-          (∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) *
-            (∑ c : Fin 2, ∑ d : Fin 2, christoffel2 G (F x) l c d * J x c a * J x d b)) =
-          ∑ e : Fin 2, ∑ c : Fin 2, ∑ d : Fin 2,
-            J x e m * J x c a * J x d b *
-              (∑ l : Fin 2, G (F x) e l * christoffel2 G (F x) l c d) := by
-        simp only [Fin.sum_univ_two]; ring
-      have hmain :
-          (∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) * pderiv2 a (fun z => J z l b) x) -
-          (∑ r : Fin 2, G x m r * christoffel2 G x r a b) +
-          (∑ e : Fin 2, ∑ c : Fin 2, ∑ d : Fin 2,
-            J x e m * J x c a * J x d b *
-              (∑ l : Fin 2, G (F x) e l * christoffel2 G (F x) l c d)) = 0 := by
-        rw [hG_low_D m]
-        simp_rw [hG_low_U]
-        rw [hpG_D a b m, hpG_D b a m, hpG_D m a b]
-        simp only [Fin.sum_univ_two, hGs_U, hpGs_U 0, hpGs_U 1]
-        rw [hJ_comm 0 a b, hJ_comm 1 a b, hJ_comm 0 m a, hJ_comm 1 m a,
-            hJ_comm 0 m b, hJ_comm 1 m b]
-        ring
-      have hcomb :
-          (∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) *
-            (pderiv2 a (fun z => J z l b) x -
-              ((∑ r : Fin 2, J x l r * christoffel2 G x r a b) -
-               (∑ c : Fin 2, ∑ d : Fin 2, christoffel2 G (F x) l c d * J x c a * J x d b)))) =
-          (∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) * pderiv2 a (fun z => J z l b) x) -
-          (∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) *
-            (∑ r : Fin 2, J x l r * christoffel2 G x r a b)) +
-          (∑ l : Fin 2, (∑ e : Fin 2, J x e m * G (F x) e l) *
-            (∑ c : Fin 2, ∑ d : Fin 2, christoffel2 G (F x) l c d * J x c a * J x d b)) := by
-        simp only [Fin.sum_univ_two]; ring
-      rw [hcomb, h1, h2, hmain]
-    simpa [Matrix.mul_apply, Matrix.transpose_apply] using hkos
-  have hinv := congr_arg (fun v => (((J x).transpose * G (F x))⁻¹).mulVec v) hmul_zero
-  rw [Matrix.mulVec_mulVec,
-      Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hJtG_det),
-      Matrix.one_mulVec, Matrix.mulVec_zero] at hinv
-  have hΔk : Δ_vec k = 0 := congr_fun hinv k
-  exact sub_eq_zero.mp hΔk
+  let e (i : Fin 2) : Fin 2 → ℝ := Pi.single i 1
+  let proj : Fin 2 → (Fin 2 → ℝ) →L[ℝ] ℝ := fun i => ContinuousLinearMap.proj i
+  have hframe (u : Fin 2 → ℝ) : u = ∑ i, proj i u • e i := by
+    ext j
+    simp [proj, e, Finset.sum_apply, Pi.single_apply]
+  refine Coordinate.christoffel_pullback e proj hframe hOpenD hOpenU hF_sm hMaps hG_sm
+    hG_symm (g := G) ?_ hx (hD_det _ hx) (hG_det _ (hMaps hx)) k a b
+  intro z hz
+  ext i j
+  rw [Coordinate.pullback_entry]
+  exact hIso z hz i j
 
 private lemma contDiffOn_christoffel2
     {U₂ : Set (Fin 2 → ℝ)} (hOpenU : IsOpen U₂)
@@ -3271,61 +2839,17 @@ private lemma contDiffOn_christoffel2
     (hG_sm : ∀ a b : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => G y a b) U₂)
     (hG_det : ∀ y ∈ U₂, (G y).det ≠ 0) (k a b : Fin 2) :
     ContDiffOn ℝ (⊤ : ℕ∞) (fun y => christoffel2 G y k a b) U₂ := by
-  have hdet_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun y => (G y).det) U₂ := by
-    refine (((hG_sm 0 0).mul (hG_sm 1 1)).sub ((hG_sm 0 1).mul (hG_sm 1 0))).congr fun y _ => ?_
-    rw [Matrix.det_fin_two]
-  have hinv_sm : ∀ p q : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => (G y)⁻¹ p q) U₂ := by
-    intro p q
-    have hadj : ContDiffOn ℝ (⊤ : ℕ∞) (fun y => (G y).adjugate p q) U₂ := by
-      fin_cases p <;> fin_cases q
-      · refine (hG_sm 1 1).congr fun y _ => by rw [Matrix.adjugate_fin_two]; rfl
-      · refine (hG_sm 0 1).neg.congr fun y _ => by rw [Matrix.adjugate_fin_two]; rfl
-      · refine (hG_sm 1 0).neg.congr fun y _ => by rw [Matrix.adjugate_fin_two]; rfl
-      · refine (hG_sm 0 0).congr fun y _ => by rw [Matrix.adjugate_fin_two]; rfl
-    refine (hadj.div hdet_sm hG_det).congr fun y _ => ?_
-    change (G y)⁻¹ p q = (G y).adjugate p q / (G y).det
-    rw [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul, div_eq_inv_mul]
-  have hp_sm : ∀ m p q : Fin 2, ContDiffOn ℝ (⊤ : ℕ∞) (fun y => pderiv2 m (fun z => G z p q) y) U₂ := by
-    intro m p q
-    exact ((hG_sm p q).fderiv_of_isOpen hOpenU (by simp)).clm_apply contDiffOn_const
-  unfold christoffel2
-  exact contDiffOn_const.mul (ContDiffOn.sum fun r _ =>
-    (hinv_sm k r).mul (((hp_sm a b r).add (hp_sm b a r)).sub (hp_sm r a b)))
+  exact Coordinate.smooth_christoffel (fun i => Pi.single i (1 : ℝ)) hOpenU hG_sm hG_det k a b
 
 private lemma hasDerivAt_fin2 {f : ℝ → Fin 2 → ℝ} {f' : Fin 2 → ℝ} {t : ℝ}
     (h : ∀ i : Fin 2, HasDerivAt (fun s => f s i) (f' i) t) :
     HasDerivAt f f' t := by
-  let e0 : Fin 2 → ℝ := Pi.single 0 1
-  let e1 : Fin 2 → ℝ := Pi.single 1 1
-  have hs : HasDerivAt (fun s => f s 0 • e0 + f s 1 • e1) (f' 0 • e0 + f' 1 • e1) t :=
-    ((h 0).smul_const e0).add ((h 1).smul_const e1)
-  have hf : (fun s => f s 0 • e0 + f s 1 • e1) = f := by
-    ext s j; fin_cases j <;> simp [e0, e1]
-  have hf' : f' 0 • e0 + f' 1 • e1 = f' := by
-    ext j; fin_cases j <;> simp [e0, e1]
-  rwa [hf, hf'] at hs
+  exact hasDerivAt_pi.mpr h
 
 private lemma hasDerivAt_fin2_mat {f : ℝ → Fin 2 → Fin 2 → ℝ} {f' : Fin 2 → Fin 2 → ℝ} {t : ℝ}
     (h : ∀ i j : Fin 2, HasDerivAt (fun s => f s i j) (f' i j) t) :
     HasDerivAt f f' t := by
-  let E_ij : Fin 2 → Fin 2 → (Fin 2 → Fin 2 → ℝ) :=
-    fun i j k l => if k = i ∧ l = j then 1 else 0
-  have hs : HasDerivAt
-      (fun s => (f s 0 0 • E_ij 0 0 + f s 0 1 • E_ij 0 1) +
-                (f s 1 0 • E_ij 1 0 + f s 1 1 • E_ij 1 1))
-      ((f' 0 0 • E_ij 0 0 + f' 0 1 • E_ij 0 1) +
-       (f' 1 0 • E_ij 1 0 + f' 1 1 • E_ij 1 1)) t :=
-    (((h 0 0).smul_const (E_ij 0 0)).add ((h 0 1).smul_const (E_ij 0 1))).add
-      (((h 1 0).smul_const (E_ij 1 0)).add ((h 1 1).smul_const (E_ij 1 1)))
-  have hf :
-      (fun s => (f s 0 0 • E_ij 0 0 + f s 0 1 • E_ij 0 1) +
-                (f s 1 0 • E_ij 1 0 + f s 1 1 • E_ij 1 1)) = f := by
-    ext s k l; fin_cases k <;> fin_cases l <;> simp [E_ij]
-  have hf' :
-      (f' 0 0 • E_ij 0 0 + f' 0 1 • E_ij 0 1) +
-      (f' 1 0 • E_ij 1 0 + f' 1 1 • E_ij 1 1) = f' := by
-    ext k l; fin_cases k <;> fin_cases l <;> simp [E_ij]
-  rwa [hf, hf'] at hs
+  exact hasDerivAt_pi.mpr fun i => hasDerivAt_pi.mpr (h i)
 
 /-- Local 2D Koszul ODE uniqueness: a `C^∞` map `F : D₂ → U₂` preserving `G` with `F 0 = 0` and
 `DF 0 = I₂` equals the identity on an open ball `ball 0 δ ⊆ D₂`. -/

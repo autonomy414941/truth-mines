@@ -119,15 +119,14 @@ lemma tensorFrame13_smul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
 
 /-! ### Section 2: Reusable `Fin 4` Frame Contraction Identities & Bounds -/
 
-/-- Bounds `|tensorFrame13 E Ei (endomorphAct13_4 M R x) A B C D| ≤ 4 * K_R * ∑ P, Q, |M_E P Q|`. -/
-lemma abs_tensorFrame13_endomorphAct_le_tr
+/-- The endomorphism action commutes with passage to a frame. -/
+lemma tensorFrame13_endomorphAct_tr
     {E Ei : Matrix (Fin 4) (Fin 4) ℝ} (hEmul : E * Ei = 1)
-    {K_R : ℝ} (hKR : 0 ≤ K_R)
     (M : Fin 4 → Fin 4 → ℝ) (R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (hR : ∀ P Q R' T' : Fin 4, |tensorFrame13 E Ei R P Q R' T'| ≤ K_R)
     (A B C D : Fin 4) :
-    |tensorFrame13 E Ei (endomorphAct13_4 (fun _ => M) (fun _ => R) 0) A B C D| ≤
-      4 * K_R * (∑ P : Fin 4, ∑ Q : Fin 4, |tensorFrame11 E Ei M P Q|) := by
+    tensorFrame13 E Ei (endomorphAct13_4 (fun _ => M) (fun _ => R) 0) A B C D =
+      endomorphAct13_4 (fun _ a b => tensorFrame11 E Ei M a b)
+        (fun _ a b c d => tensorFrame13 E Ei R a b c d) 0 A B C D := by
   have hdetE : E.det ≠ 0 := by
     intro h0
     have hm := congr_arg Matrix.det hEmul
@@ -141,11 +140,18 @@ lemma abs_tensorFrame13_endomorphAct_le_tr
     (fun a b => by unfold tensorFrame11; rw [hEinv])
     (fun a b c d => by unfold tensorFrame13; rw [hEinv])
     A B C D
-  have htf : tensorFrame13 E Ei (endomorphAct13_4 (fun _ => M) (fun _ => R) 0) A B C D =
-      endomorphAct13_4 (fun _ a b => tensorFrame11 E Ei M a b)
-        (fun _ a b c d => tensorFrame13 E Ei R a b c d) 0 A B C D := by
-    rw [hpb]; unfold tensorFrame13; rw [hEinv]
-  rw [htf]
+  rw [hpb]; unfold tensorFrame13; rw [hEinv]
+
+/-- Bounds `|tensorFrame13 E Ei (endomorphAct13_4 M R x) A B C D| ≤ 4 * K_R * ∑ P, Q, |M_E P Q|`. -/
+lemma abs_tensorFrame13_endomorphAct_le_tr
+    {E Ei : Matrix (Fin 4) (Fin 4) ℝ} (hEmul : E * Ei = 1)
+    {K_R : ℝ} (hKR : 0 ≤ K_R)
+    (M : Fin 4 → Fin 4 → ℝ) (R : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
+    (hR : ∀ P Q R' T' : Fin 4, |tensorFrame13 E Ei R P Q R' T'| ≤ K_R)
+    (A B C D : Fin 4) :
+    |tensorFrame13 E Ei (endomorphAct13_4 (fun _ => M) (fun _ => R) 0) A B C D| ≤
+      4 * K_R * (∑ P : Fin 4, ∑ Q : Fin 4, |tensorFrame11 E Ei M P Q|) := by
+  rw [tensorFrame13_endomorphAct_tr hEmul]
   unfold endomorphAct13_4
   rcases (⟨_, rfl⟩ : ∃ SM, SM = ∑ P : Fin 4, ∑ Q : Fin 4, |tensorFrame11 E Ei M P Q|) with
     ⟨SM, hSM⟩
