@@ -28,8 +28,12 @@ themselves bounded p-torsion.
 
 Finally every closed subgroup inherits the ordinary p-cohomological
 dimension bound. If its index is prime to p, the bound is equivalent
-to that of G; the same bound formulation applies also when the ordinary dimension is infinite. The explicit Sylow corollary will be attached after the independently verified group-theoretic theorem is canonical. In addition, every open subgroup has the same ordinary dimension
-if the ambient group has finite ordinary p-cohomological dimension,
+to that of G; applying the genuine profinite Sylow theorem yields
+ordinary p-cohomological dimension equality with any actual Sylow
+p-subgroup, including the infinite-dimension case in the formulation
+as equivalent upper bounds. In addition, every open subgroup has the
+same ordinary dimension if the ambient group has finite ordinary
+p-cohomological dimension,
 even for indices divisible by p. There is no strict cohomological
 dimension claim.
 
@@ -91,5 +95,6 @@ continuous Shapiro, corestriction, and p-cohomological dimension APIs.
    ambient bound and iterating this argument proves the full ordinary
    open-index equality of NSW III.3.3.5(ii), with no coprimality assumption.
 
-The final target is a classical complete section on arbitrary closed
-subgroups and prime-to-p index, not merely an auxiliary cochain lemma.
+The final target is a classical complete ordinary-dimension section on
+arbitrary closed subgroups, prime-to-p index, finite-dimensional open
+index, and actual profinite Sylow subgroups.

@@ -10,6 +10,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.Continu
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.CohomologicalDimensionFinite
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.CohomologicalDimension
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ClosedContinuousShapiro
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ProfiniteSylow
 
 @[expose] public noncomputable section
 open CategoryTheory HomologicalComplex TopRep ContRepresentation
@@ -634,6 +635,14 @@ theorem hasPCohomologicalDimensionLE_iff_closed_primeToPIndex (H : Subgroup Γ)
   exact hasPCohomologicalDimensionLE_of_primeToPIndex_aux H p n hindex
     (fun A => closedSubgroupTupleHomotopyEquiv H (Rep.res H.subtype A) hc)
     (fun _ => rfl) hH
+
+/-- NSW III.3.3.6: ordinary p-cohomological dimension can be computed
+on any actual profinite Sylow p-subgroup. -/
+theorem hasPCohomologicalDimensionLE_iff_profiniteSylow (p n : ℕ) [Fact p.Prime]
+    (P : Subgroup Γ) (hP : ProfiniteSylow.IsProfiniteSylow p P) :
+    HasPCohomologicalDimensionLE p Γ n ↔ HasPCohomologicalDimensionLE p P n :=
+  hasPCohomologicalDimensionLE_iff_closed_primeToPIndex P hP.1 p n
+    ((ProfiniteSylow.isProfiniteSylow_iff_open_indices p).mp hP).2
 
 end ClosedDimension
 
