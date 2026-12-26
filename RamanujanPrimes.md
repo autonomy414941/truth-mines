@@ -226,7 +226,7 @@ $$
        \ll_{j,A} X(\log X)^{-A}.                                       \tag{14}
 $$
 Here $\tau_j$ counts ordered factorizations into $j$ ideals, $A>0$ is arbitrary, all data except the displayed variables are fixed, and
-$0<\theta<(7\cdot8^2(8+8[K:B_0]))^{-1}$.
+$0<\theta<2/(4+3\cdot8^2[K:B_0])$.
 The implied constants can be ineffective. This is the first quantitative assertion of Theorem 2, including the case $K=B_0=F$.
 
 ### 6.1. A uniform bound for the individual factor
@@ -272,22 +272,22 @@ $$
  \ll_J \Delta^{-J}\left(X^{1-\delta}\log(2X)
  +\sum_{\rho:\,\beta\ge1-3\delta/2}\frac{X^\beta}{(1+|\gamma|)^J}\right) \tag{17}
 $$
-where the sum now ranges over nontrivial zeros $\rho=\beta+i\gamma$ of the Rankin product in (3). Indeed move the line from 2 to a real part in $[1-3\delta/2,1-\delta]$, using $|\widehat W(s)|\ll_J\Delta^{-J}(1+|\Im s|)^{-J}$. The vertical integral can be bounded by averaging the absolute integrals over that fixed interval of real parts, since inverse distances in (15) are locally integrable in two dimensions and the zero counts per unit height are logarithmic. Choose horizontal sides at heights tending to infinity avoiding zero ordinates by a sufficiently small multiple of $1/\log(Q(3+|t|))$. The residue terms have been bounded absolutely including possible zeros of only the other factor. For the prime sum (5) costs $O(X^{1-\delta/2})$. Imprimitive deletion of primes dividing the modulus costs $O(X^{1-2\delta}\log^2(2X))$ by (4). Both remain admissible after summing over the moduli.
+where the sum now ranges over nontrivial zeros $\rho=\beta+i\gamma$ of the Rankin product in (3). Indeed move the line from 2 to a real part in $[1-3\delta/2,1-\delta]$, using $|\widehat W(s)|\ll_J\Delta^{-J}(1+|\Im s|)^{-J}$. The vertical integral can be bounded by averaging the absolute integrals over that fixed interval of real parts, since inverse distances in (15) are locally integrable in two dimensions and the zero counts per unit height are logarithmic. Choose horizontal sides at heights tending to infinity avoiding zero ordinates by a sufficiently small multiple of $1/\log(Q(3+|t|))$. The residue terms have been bounded absolutely including possible zeros of only the other factor. For the prime sum use (5) with $\delta'=9\delta/10$, costing $O(X^{1-9\delta/10})$. Here $9\delta/10>1/98$. Imprimitive deletion of primes dividing the modulus costs $O(X^{1-2\delta}\log^2(2X))$ by (4). Both remain admissible after summing over the moduli.
 
 For $N\mathfrak f_\chi\le(\log X)^D$, split the zero sum at height $(\log X)^U$. The tail, by the unit height count, is $O(X(\log X)^{-A'})$ including the smoothing loss for any fixed $A'$ on choosing $U$ large and $J>2$. Below that height use [Thorner, Theorem 1.2 and (1.8)] with $B$ fixed, $B\otimes\nu$ varying. The conductor bound is polynomial in $\log X$ with fixed exponent. Choose its epsilon small enough to give $\beta\le1-c(\log X)^{-1/2}$ throughout. This gives every desired log saving in (17) after summing small conductors with the weights below. This step uses a zero-free region for the ambient product, without separating a possible exceptional zero by hand.
 
-For $R<N\mathfrak f_\chi\le2R$ with $R\gg(\log X)^D$, [Humphries–Thorner, Theorem 1.1](https://arxiv.org/pdf/2103.05634v2) gives the bound (7) of the companion proof,
+For $R<N\mathfrak f_\chi\le2R$ with $R\gg(\log X)^D$, [Pascadi–Thorner, Theorem 1.3](https://arxiv.org/pdf/2508.14888v3) and the unit-height zero count give the bound (7) of the companion proof,
 $$
-             \ll_\epsilon R^{\alpha u+\epsilon} T^{C'},\qquad
- \alpha=7\cdot8^2(8+8[K:B_0]),
+             \ll_\epsilon R^{b(u)+\epsilon} T^{C'},\qquad
+ b(u)=\min\{2,\alpha u/(1+2u)\},\qquad \alpha=8+3\cdot8^2[K:B_0],
 $$
-for the total number of the zeros in (17) with $\beta\ge1-u,\ |\gamma|\le T$, $0\le u\le1,\ T\ge1$. There are $O(R^2)$ twists, with bounded multiplicity after passing to $B\otimes\nu$, and conductor $O(R^{8[K:B_0]})$ for that factor, as in Lemma 3 there. The families are normalized on positive scalars. Taking $J>C'+3$, integrating in $u$ and summing dyadic heights gives $O_\epsilon(XR^\epsilon)$ before the smoothing loss since $\alpha\theta<1$. Orthogonality of the ray characters gives each primitive character total weight
+for the total number of the zeros in (17) with $\beta\ge1-u,\ |\gamma|\le T$, $0\le u\le1,\ T\ge1$. There are $O(R^2)$ twists, with bounded multiplicity after passing to $B\otimes\nu$, and conductor $O(R^{8[K:B_0]})$ for that factor, as in Lemma 3 there. The families are normalized on positive scalars. Choose $\theta<\theta_1<2/(\alpha-4)$. As shown after (8) of the companion, $b(u)-u/\theta_1\le1-\xi_0$ for some fixed $0<\xi_0<1$. Taking $J>C'+3$, integrating in $u$ and summing dyadic heights gives $O_\epsilon(XR^{1-\xi_0+\epsilon})$ before the smoothing loss. Orthogonality of the ray characters gives each primitive character total weight
 $$
  \ll \tau_j(\mathfrak f_\chi)\phi(\mathfrak f_\chi)^{-1}
                            (\log(2X))^{O_j(1)}
 $$
 as in (6) of the companion proof, by submultiplicativity and the harmonic ideal estimate. Thus a large dyadic range costs
-$O((\log(2X))^{O_{j,J,L}(1)}(XR^{-1+2\epsilon}+X^{1-\delta}R^{1+\epsilon}))$
+$O((\log(2X))^{O_{j,J,L}(1)}(XR^{-\xi_0+2\epsilon}+X^{1-\delta}R^{1+\epsilon}))$
 apart from the already charged prime-power deletions. Choose $L$ large enough for the target log saving, then $D$ sufficiently large and $\epsilon$ sufficiently small. This proves the smoothed estimate.
 
 For $\xi=1$ positivity of $H$ sandwiches the sharp sum between the smoothed sums with parameters $Y/(1+\Delta),Y$. For a fixed twist use this untwisted estimate to majorize the transition interval. The cost from the main terms is $O(\Delta X/h(\mathfrak q))$ since the numerator of $C_H$ is bounded uniformly, and is admissible in aggregate by the same harmonic estimate. This proves (14).
