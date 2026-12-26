@@ -599,3 +599,37 @@ quotient rank, `projectiveQuotientPush_of_exact` calculates the entire
 projective direct image on every hyperplane column (Fulton, Example 3.2.17). Neither construction
 assumes the general excess-intersection formula or a bivariant theory over
 arbitrary bases.
+
+### Finite étale direct image and the trace method
+
+[FiniteEtaleLocalSplitting.lean](FiniteEtaleLocalSplitting.lean) realizes
+[Stacks, Lemma 41.18.3](https://stacks.math.columbia.edu/tag/04HN) on actual
+Mathlib schemes: every point has an étale neighborhood over which a finite
+étale map is a coproduct of finitely many identities. The construction uses
+Mathlib's finite-split algebra theorem after restricting to a neighborhood
+of constant rank.
+
+[EtaleSeparatedShriekDirect.lean](EtaleSeparatedShriekDirect.lean) builds
+the canonical graph-extension comparison of Stacks, Lemma 59.70.6 using
+the genuine slice presheaf, sheafification, and direct image. In
+[FiniteEtaleTrace.lean](FiniteEtaleTrace.lean),
+`extensionToDirectIso` proves [Stacks, Lemma 59.70.7 (03S7)](https://stacks.math.columbia.edu/tag/03S7)
+for arbitrary finite étale morphisms and abelian étale sheaves. Its
+`directImageGeometricStalkFormula` identifies the ordinary direct-image
+stalk with the finite product of actual upstairs stalks. The direct-image
+functor is exact. The natural trace `traceNatTrans` is the fold of the
+extension presheaf; `trace_split` computes its value on any split
+neighborhood, and `restrictionTrace_degree` gives the composition with the
+actual restriction unit as multiplication by the common geometric degree.
+
+[FiniteEtaleCohomologicalTrace.lean](FiniteEtaleCohomologicalTrace.lean) proves
+the all-degree direct-image cohomology comparison `finiteCohomologyIso`,
+the finite-étale case of [Stacks, Proposition 59.55.2 (03QP)](https://stacks.math.columbia.edu/tag/03QP)
+(`higherFiniteDirectImageZero`), and the trace method
+`cohomTrace_restriction` and `cohomRestriction_injective` from
+[SGA 4, Exposé IX, §5; Stacks, Section 59.66 (03SH)](https://stacks.math.columbia.edu/tag/03SH).
+The degree is the number of actual geometric lifts of each point, with
+`splitLiftCard` relating it to the local splitting. The construction uses
+native `Sheaf.H` and the existing Ext adjunction, not an auxiliary
+cohomology theory. No connectedness, algebraic closure of the base, or
+constant-coefficient assumption is imposed.
