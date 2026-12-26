@@ -53,7 +53,7 @@ theorem signedCompletionMoments_pulled :
   let : Flat π := ((H).proper_flat _ _ _ _ _).2
   let := noetherianOverField (π ≫ s)
   let := noetherianOverField (q ≫ s)
-  intro y
+  intro _ y
   have eo := VectorTotalSpace.affineEmbedding_over F r hf =≫ s
   have ea := finiteOpenReindex_base f E r he =≫ s
   have eu := pulledFiniteOpen_base f E r he =≫ s
@@ -61,7 +61,8 @@ theorem signedCompletionMoments_pulled :
   let R := Graded.restrict a (q ≫ s) (q ≫ s) ea
   have hop : R (Graded.restrict o (π ≫ s) (q ≫ s) eo y) = Graded.restrict u (π ≫ s) (q ≫ s) eu y := by
     dsimp only [R,Graded.restrict]
-    rw [Graded.pull_comp,finiteOpenReindex_embedding]
+    rw [Graded.pull_comp]
+    simp only [finiteOpenReindex_embedding]
   rw [←hop,signedCompletionMoments_affine F r hf s y]
   exact VectorTotalSpace.restrict_chow_bundle_pull a q q (finiteOpenReindex_base f E r he) s
     (VectorTotalSpace.pureFibers F r hf) (VectorTotalSpace.pureFibers F r hf) _

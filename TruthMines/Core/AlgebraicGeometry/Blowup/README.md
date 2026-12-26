@@ -158,6 +158,12 @@ not just its push to the ambient scheme. Nilpotent multiplicities are kept.
   tautological quotient, and pushes down to `Z`. This kernel is the
   dual-convention counterpart of Fulton’s universal quotient. The finite
   chart is the actual intrinsic cone map, not a flat-base-change model.
+  For a test over a field with separated ambient,
+  `AtInfinity.refinedGysin_embedded_universal_top` takes the fundamental
+  class of the actual **closed image scheme**, defined by the kernel
+  ideal, rather than asking the caller to identify its cycle. The intrinsic
+  push formulation only needs the original center to have affine diagonal,
+  which follows for a closed center in a separated ambient.
 
 These statements do not identify a nonflat inverse-image cone with
 an entire pulled-back normal bundle or assert that the inverse-image

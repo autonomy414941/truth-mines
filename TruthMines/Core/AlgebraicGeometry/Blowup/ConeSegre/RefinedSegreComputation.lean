@@ -14,6 +14,7 @@ open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts
@@ -114,7 +115,8 @@ theorem refinedGysin_fundamental_segre {d : ℕ} (hp : PureFieldDimension s d) (
   have hcp : fieldFundamentalFamily sC (p+c) = QuotientAddGroup.mk (⟨_,hc⟩ : degreeCycles (.ofField sC) (p+c)) :=
     congrArg QuotientAddGroup.mk (cycleDimensionPart_of_homogeneous _ _ ⟨_,hc⟩)
   rw [hyp]
-  change _ = ChowPush.properChowPushOver v sV sC _ (p+c) (specializationToNormalCone s J _ _)
+  change _ = ChowPush.properChowPushOver v sV sC (refinedConeEmbedding_over_field f I c h s) (p+c)
+    (specializationToNormalCone s J (p+c) (QuotientAddGroup.mk (⟨_,hy⟩ : degreeCycles (.ofField s) (p+c))))
   rw [hs,←hcp]
   have Hc := congrFun (affine_normal_cone_chern_moments f I c h s) (p+c)
   rw [Graded.pull_apply _ _ _ _ _ (p+c) p rfl] at Hc

@@ -12,6 +12,7 @@ open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open TruthMines.Core.Geometry.EtaleMotives ProjectiveSpace Projectivization Projectivization.Relative NormalDeformation
 namespace TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 universe u
+set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts
@@ -69,9 +70,11 @@ theorem pushed_normal_cone_moment (i : ℕ) :
   intro e
   rw [Columns.rep_apply,←pushCapIterate γ sP sD e hM (completionHyperplane_isLine J)
     (completedRefinedCone_hyperplane f I c h) (fieldFundamentalFamily sD) i,
-    Graded.push_comp,completedRefinedCone_toCenter]
+    Graded.push_comp]
+  simp only [completedRefinedCone_toCenter]
   rfl
 
+omit [IsAffineHom (pullback.diagonal (terminal.from I.subscheme))] in
 /-- Open/proper base change recovers exactly the pushed intrinsic cone
 on the normal bundle, not merely a cycle with the same image on the base. -/
 theorem finite_restriction_pushed_cone :
