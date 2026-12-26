@@ -1,26 +1,25 @@
+/- SPDX-License-Identifier: MIT -/
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.GlobalMaximization.TimeSeparation
 public import TruthMines.Results.StationaryKillingPrehorizonExclusion.QuasiHorizonExclusion
 
 /-!
-# Invariant Quasi-Horizon Exclusion and Periodic Ergoregion Orbit-Exit Bounds Without `NT`
+# Global Exclusion of Closed Stationary-Invariant Quasi-Horizons
 
-Formalizes:
-1. **Chruściel–Galloway Invariant Quasi-Horizon Exclusion** (`no_compact_invariant_quasi_horizon`,
-   cf. `arXiv:1004.0513v1`, Theorem 2.5):
-   rules out nonempty compact `T`-invariant null quasi-horizons `K₀ ⊆ S.Q` (`IsClosedInvariantQuasiHorizon3`)
-   in the globally hyperbolic `O₂(r⁻¹)` asymptotically flat domain of outer communications
-   `(E = ℝ × S.Q, S.g)` by compact flight-time minimization across `S²_R × S²_R × K₀`, local
-   transverse null-geodesic junction contradiction across `ℝ × {ψ = 0}`, and contradiction with
-   `no_sphere_flight_time_minimizing_null_geodesic`.
-2. **Periodic Ergoregion Orbit-Exit & Spatial-Velocity Supremum Lower Bound**
-   (`periodic_ergoregion_orbit_exit_and_sup_lower_bound`):
-   proves that around every open-ergoregion point `p ∈ S.Q` (`0 < X(0, p)`), there exists a
-   `(W, Z, Φ)`-independent radius `r_p > 0` such that every `2π`-periodic stationary Killing orbit
-   with `W[T, Z] > 0` exits `ball p (2 r_p)` and—when starting in `ball p r_p`—attains spatial
-   speed `‖spatialProj4 (Z(0, q))‖ > r_p / (2π)` along `[0, 2π]`, together with invariance of
-   `X` and `W[T, Z]` along `Φ` (`orbitArea_and_killingNorm_along_stationaryPeriodicFlow`).
+Formalizes global exclusion (`no_closed_invariant_quasi_horizon`, extending Chruściel–Galloway
+`arXiv:1004.0513v1`, Theorem 2.5, without assuming isolated leaves or empty interior) of nonempty
+relatively closed `T`-invariant null quasi-horizons `K₀ ⊆ S.Q` (`IsClosedInvariantQuasiHorizon3`)
+in any smooth globally hyperbolic `O₂(r⁻¹)` asymptotically flat stationary pure-vacuum domain of
+outer communications `(E = ℝ × S.Q, S.g)`:
+
+* Establishes spatial boundedness and compactness of `K₀ ⊆ S.Q` from `O₂(r⁻¹)` asymptotic
+  timelikeness of `T = ∂₀`.
+* Minimizes total coordinate flight time `t₂ - t₁` across `S²_R × S²_R × K₀` via causal-diamond
+  compactness and Avez–Seifert geodesic realization (`TruthMines.Core.Geometry.Lorentzian`),
+  extracts a smooth local transverse null hypersurface `{ψ = 0}` through the contact point without
+  requiring global leaf decomposition of `K₀`, and rules out transverse null-geodesic contact via
+  normal-coordinate radiality and `no_sphere_flight_time_minimizing_null_geodesic`.
 -/
 
 @[expose] public section

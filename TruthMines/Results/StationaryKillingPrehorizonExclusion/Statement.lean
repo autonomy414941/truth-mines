@@ -147,8 +147,11 @@ def causalDiamond4 (g : Sym2Field4) (ϑ : Vec4 → ℝ) (E : Set Vec4) (p q : Ve
 
 /-- Smooth (`C^∞`, without real analyticity) four-dimensional globally hyperbolic `O₂(r⁻¹)`
 asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) domain of outer communications
-`(E = ℝ × Q, g, T = ∂₀)` (Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5, &
-Chruściel–Galloway *Class. Quantum Grav.* **27** (2010), 152001, Definition 2.1 & Theorem 2.5):
+in the global stationary product setting `(E = ℝ × Q, g, T = ∂₀)` over an open spatial domain
+`Q ⊆ ℝ³` (matching the stationary product model of Chruściel–Galloway *Class. Quantum Grav.* **27**
+(2010), 152001, Definition 2.1 & Theorem 2.5; the external topological-censorship and product-
+splitting reduction from abstract `I⁺`-regularity to `ℝ × Σ` in Chruściel–Costa *Astérisque* **321**
+(2008), Theorem 4.5, is outside the formal claim):
 * **Arbitrary open spatial base `Q ⊆ ℝ³`**: imposes **no** restriction on the topology of `Q` or
   the number, rotation, or surface gravity of inner black hole horizon boundary components.
 * **Smooth pure-vacuum stationary metric**: `g` is a `C^∞` Lorentzian metric on `E = ℝ × Q` with

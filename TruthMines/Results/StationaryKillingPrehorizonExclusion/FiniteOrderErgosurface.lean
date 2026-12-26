@@ -1280,65 +1280,6 @@ lemma uniform_exp_bound_of_radial_flat {E : Type*} [NormedAddCommGroup E] [Norme
 
 end PolarRadialFlatness
 
-/-- Direct wrapper translating a `StationaryPrehorizonClosure.HorizontalDisk.Cylinder` into
-`StationaryKillingPrehorizonExclusion.HorizontalDisk.Cylinder`. -/
-def toSkpeCylinder {E F : Type*}
-    (c : TruthMines.Results.StationaryPrehorizonClosure.HorizontalDisk.Cylinder E F) :
-    HorizontalDisk.Cylinder E F where
-  u := c.u
-  ut := c.ut
-  uθ := c.uθ
-  utθ := c.utθ
-  z := c.z
-  zt := c.zt
-  a := c.a
-  ar := c.ar
-  b := c.b
-  bθ := c.bθ
-
-lemma toSkpeCylinder_regular {E F : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-    {c : TruthMines.Results.StationaryPrehorizonClosure.HorizontalDisk.Cylinder E F}
-    {P : ℝ}
-    (hr : c.Regular P) :
-    (toSkpeCylinder c).Regular P where
-  cu := hr.cu
-  cut := hr.cut
-  cuθ := hr.cuθ
-  cutθ := hr.cutθ
-  cz := hr.cz
-  czt := hr.czt
-  ca := hr.ca
-  car := hr.car
-  cb := hr.cb
-  cbθ := hr.cbθ
-  u_t := hr.u_t
-  u_a := hr.u_a
-  ut_a := hr.ut_a
-  ua_t := hr.ua_t
-  z_t := hr.z_t
-  a_t := hr.a_t
-  b_a := hr.b_a
-  pu := hr.pu
-  put := hr.put
-  pb := hr.pb
-
-lemma toSkpeCylinder_controls {E F : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F]
-    {c : TruthMines.Results.StationaryPrehorizonClosure.HorizontalDisk.Cylinder E F}
-    {J : E →L[ℝ] E} {P T C B : ℝ}
-    (hc : c.Controls J P T C B) :
-    (toSkpeCylinder c).Controls J P T C B where
-  coeff := hc.coeff
-  drift := hc.drift
-  eqns := hc.eqns
-  const := hc.const
-  convexity := hc.convexity
-  small := hc.small
-  radius := hc.radius
-
 lemma rot_isSkew_skpe :
     HorizontalDisk.IsSkew TruthMines.Results.StationaryPrehorizonClosure.rot :=
   fun x y => TruthMines.Results.StationaryPrehorizonClosure.rot_skew x y
@@ -1912,9 +1853,9 @@ public theorem stationary_killing_norm_finite_order_vanishing_thm :
     TruthMines.Results.StationaryPrehorizonClosure.Disk.terminal hδ_pos B_bud
   have hC_ge := (TruthMines.Results.StationaryPrehorizonClosure.Disk.budget_ge
     hM_pos.le K_test).1
-  let cyl := toSkpeCylinder (G.cylinder x₀)
+  let cyl := G.cylinder x₀
   have hreg : cyl.Regular (2 * Real.pi) :=
-    toSkpeCylinder_regular (hG_smooth.regular x₀)
+    hG_smooth.regular x₀
   have hctl : cyl.Controls TruthMines.Results.StationaryPrehorizonClosure.rot
       (2 * Real.pi) T C_bud B_bud := by
     have hsmall : ∀ t ≤ T, Real.exp t ≤ δ_good :=
@@ -1922,7 +1863,7 @@ public theorem stationary_killing_norm_finite_order_vanishing_thm :
     have hgood : ∀ t ≤ T, ∀ θ ∈ Icc 0 (2 * Real.pi),
         G.Good K_test M_good x₀ (Real.exp t) θ :=
       fun t ht θ hθ => hb_good (Real.exp t) ⟨(Real.exp_pos t).le, hsmall t ht⟩ θ hθ
-    exact toSkpeCylinder_controls
+    exact
       { coeff := fun t ht θ hθ => ⟨(hgood t ht θ hθ).lower, (hgood t ht θ hθ).upper.trans hC_ge⟩
         drift := fun t ht θ hθ => hG_smooth.drift hM_pos
           (fun s hs => hb_good s ⟨hs.1, hs.2.trans (hsmall t ht)⟩ θ hθ)
@@ -1931,8 +1872,8 @@ public theorem stationary_killing_norm_finite_order_vanishing_thm :
         convexity := le_rfl
         small := hB_T
         radius := hR_T }
-  have hflat_cyl : cyl.Flat TruthMines.Results.StationaryPrehorizonClosure.rot
-      (2 * Real.pi) T := by
+  have hflat_cyl : HorizontalDisk.Cylinder.Flat cyl
+      TruthMines.Results.StationaryPrehorizonClosure.rot (2 * Real.pi) T := by
     intro s hs_nn
     let N : ℕ := Nat.ceil s
     have hs_le : s ≤ (2 * (N + 1) : ℝ) := by
@@ -2024,7 +1965,7 @@ public theorem stationary_killing_norm_finite_order_vanishing_thm :
       change G.u (x₀, w) = 0 ∧ G.z (x₀, w) = 0
       have hpol_eq : G.polar x₀ (Real.exp (Real.log ‖G.inverse (x₀, w)‖)) θ = (x₀, w) := by
         rwa [Real.exp_log hr_pos]
-      dsimp [cyl, toSkpeCylinder,
+      dsimp [cyl,
         TruthMines.Results.StationaryPrehorizonClosure.Disk.cylinder,
         TruthMines.Results.StationaryPrehorizonClosure.Disk.mkCyl,
         TruthMines.Results.StationaryPrehorizonClosure.Disk.logPolar] at hz_pt
