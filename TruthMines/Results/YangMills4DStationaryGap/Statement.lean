@@ -8,25 +8,38 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.InfiniteLattice
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
-# Result Statement: Small-Curvature Action Gap and Dislocation Rigidity for 4D `SU(2)` Lattice Yang–Mills on `ℤ⁴`
+# Result Statement: Small-Curvature Stationary Isolation and Sharp `2 π²` Action Gap for 4D `SU(2)` Lattice Yang–Mills on `ℤ⁴`
 
-Formalizes the infinite-volume 4D `SU(2)` Wilson lattice gauge action functional
+Formalizes the infinite-volume 4D `SU(2)` Wilson lattice gauge defect action
 `wilsonDefectActionZ4` on `ℤ⁴` (`SiteZ4 := Fin 4 → ℤ`), its manifold-intrinsic compactly
-supported first-variation stationarity predicate `IsStationaryWilsonZ4`, and the quantitative
-small-curvature vacuum rigidity and action-gap theorem (`Claim.smallCurvatureStationaryActionGapSU2`)
-separating the pure-gauge vacuum both from Pugh–Teper's 1-loop asymptotic-freedom entropy
-threshold `12 * π^2 / 11 ≈ 10.76684` and from the sharp discrete center-flip dislocation saddle at
-action `12`.
+supported first-variation stationarity predicate `IsStationaryWilsonZ4`, and a quantitative
+infinite-volume discrete small-curvature stationary isolation and sharp `2 π²` action-gap theorem
+(`Claim.smallCurvatureStationaryActionGapSU2`) valid across all chiralities without topological-charge
+or self-duality hypotheses.
 
-## Background and Literature Context
-- **K. G. Wilson**, *Confinement of quarks*, Phys. Rev. D **10**, 2445–2459 (1974).
-- **M. Lüscher**, *Topology of lattice gauge fields*, Commun. Math. Phys. **85**, 39–48 (1982).
-- **D. J. R. Pugh and M. Teper**, *Topological dislocations in the continuum limit of SU(2) lattice
-  gauge theory*, Phys. Lett. B **224**, 159–165 (1989); **M. Göckeler et al.**, Phys. Lett. B
-  **233**, 192–196 (1989); **M. García Pérez, A. González-Arroyo, and J. Snippe**, Nucl. Phys. B
-  **413**, 535–552 (1994): compare the Wilson defect action `S_def(U) = ∑_p (1 - Re tr(U_p) / 2)`
-  of localized 4D `SU(2)` lattice saddles and dislocations against the 1-loop asymptotic-freedom
-  translational entropy threshold `(4 * 3 * π^2) / 11 = 12 * π^2 / 11 ≈ 10.76684` (`β ~ (11 / (3 π^2)) log(a⁻¹)`).
+## Mathematical Scope and Literature Context
+- **Discrete Wilson action and pure-gauge structure on `ℤ⁴`**:
+  **K. G. Wilson**, *Confinement of quarks*, Phys. Rev. D **10**, 2445–2459 (1974);
+  **M. Lüscher**, *Topology of lattice gauge fields*, Commun. Math. Phys. **85**, 39–48 (1982).
+- **Continuum 4D Yang–Mills small-curvature isolation and `2 π²` (`8 π²` in `|F|²/4` normalization)
+  Bochner–Weitzenböck gap**:
+  **J.-P. Bourguignon and H. B. Lawson**, *Stability and isolation phenomena for Yang–Mills fields*,
+  Commun. Math. Phys. **79**, 189–230 (1981); **C. L. Shen**, Ann. Inst. H. Poincaré Sect. A **36**,
+  1982; **K. K. Uhlenbeck**, Commun. Math. Phys. **83**, 11–29 (1982); **P. M. N. Feehan**,
+  Adv. Math. **312**, 547–587 (2017); **M. J. Gursky, C. Kelleher, and J. Streets**, *Apriori bounds
+  for four-dimensional Yang–Mills fields*, Calc. Var. PDE **57**, 141 (2018) (`arXiv:1708.01157`),
+  Theorem 1.1 and Corollary 1.2. Continuum Bochner–Kato and removable-singularity proofs do not
+  transfer directly to `ℤ⁴` lattice fields.
+- **Large-defect stationary center-flip fluxon vs. non-stationary lattice dislocations**:
+  **M. Kremer et al.**, *Topology on the lattice*, Nucl. Phys. B **285**, 1987 (§2, Table 2 and
+  Eq. 2.10), construct the action-`12` single-link `ℤ₂` center-flip fluxon (`plaquetteDefectZ4 = 2`
+  on 6 frustrated plaquettes), witnessing non-vacuity of `IsStationaryWilsonZ4 U ∧ ¬ IsPureGaugeZ4 U`
+  at `δ_max = 2` and showing that a small-defect condition `< 2` is necessary for any stationary
+  action floor above `12` (in particular for the sharp `2 π² ≈ 19.7392` small-curvature floor).
+  Unlike non-stationary `O(a)` cooling dislocations studied in **D. J. R. Pugh and M. Teper**,
+  Phys. Lett. B **224**, 159–165 (1989) and **T. DeGrand, A. Hasenfratz, and D. Zhu**, Nucl. Phys. B
+  **475**, 321–338 (1996) (`hep-lat/9603015`), Clauses 2–4 below apply specifically to stationary
+  configurations (`IsStationaryWilsonZ4 U`) in the small-plaquette-defect regime.
 -/
 
 @[expose] public section
@@ -79,33 +92,36 @@ def IsStationaryWilsonZ4 {N : ℕ} (U : LinkField (SUN N)) : Prop :=
       (∀ (e : LinkZ4) (i j : Fin N), DifferentiableAt ℝ (fun t : ℝ => (γ t e).1 i j) 0) →
       HasDerivAt (fun t : ℝ => wilsonDefectActionZ4 (γ t)) 0 0
 
-/-- **Small-Curvature Action Gap and Dislocation Rigidity for 4D `SU(2)` Lattice Yang–Mills on `ℤ⁴`**:
-1. *(Non-vacuity and sharp discrete dislocation witness at `S_def = 12`)*: There exists a
-   non-pure-gauge finite-action stationary `SU(2)` link configuration on `ℤ⁴` with exact Wilson
-   defect action `12`.
-2. *(Quantitative vacuum rigidity at the 1-loop asymptotic-freedom threshold `12 π² / 11`)*:
+/-- **Small-Curvature Stationary Isolation and Sharp `2 π²` Action Gap for 4D `SU(2)` Lattice
+Yang–Mills on `ℤ⁴`**:
+1. *(Large-defect non-vacuity witness at `S_def = 12`, `δ_max = 2`)*: There exists a
+   non-pure-gauge finite-action stationary `SU(2)` link configuration on `ℤ⁴` (the single-link
+   `ℤ₂` center-flip fluxon of Kremer et al.) with exact Wilson defect action `12`, demonstrating
+   non-vacuity of `IsStationaryWilsonZ4 U ∧ ¬ IsPureGaugeZ4 U` and showing that a small-defect
+   bound `< 2` is necessary for any stationary action floor above `12`.
+2. *(Quantitative small-curvature vacuum isolation below `12 π² / 11`)*:
    Every finite-action stationary `SU(2)` link configuration `U` on `ℤ⁴` with plaquette defect
-   `plaquetteDefectZ4 U p ≤ 1 / 320000` everywhere and `wilsonDefectActionZ4 U ≤ 12 * π^2 / 11`
+   `plaquetteDefectZ4 U p ≤ 1 / 180000` everywhere and `wilsonDefectActionZ4 U ≤ 12 * π^2 / 11`
    is globally pure gauge (`IsPureGaugeZ4 U`).
-3. *(Quantitative vacuum rigidity at the discrete dislocation ceiling `12`)*:
+3. *(Quantitative small-curvature vacuum isolation below the `ℤ₂` fluxon action `12`)*:
    Every finite-action stationary `SU(2)` link configuration `U` on `ℤ⁴` with plaquette defect
-   `plaquetteDefectZ4 U p ≤ 1 / 1280000` everywhere and `wilsonDefectActionZ4 U ≤ 12` is
+   `plaquetteDefectZ4 U p ≤ 1 / 500000` everywhere and `wilsonDefectActionZ4 U ≤ 12` is
    globally pure gauge (`IsPureGaugeZ4 U`).
-4. *(Unconditional all-chirality small-curvature action floor `128 π² / 81 > 12 > 12 π² / 11`)*:
+4. *(Sharp all-chirality small-curvature stationary action floor `2 π²`)*:
    For every `ε > 0`, there exists `δ > 0` such that every non-pure-gauge finite-action stationary
    `SU(2)` link configuration `U` on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ δ` everywhere satisfies
-   `128 * π^2 / 81 - ε ≤ wilsonDefectActionZ4 U`. -/
+   `2 * π^2 - ε ≤ wilsonDefectActionZ4 U`. -/
 def Claim.smallCurvatureStationaryActionGapSU2 : Prop :=
   (∃ U : LinkField (SUN 2),
       IsStationaryWilsonZ4 U ∧ ¬ IsPureGaugeZ4 U ∧ wilsonDefectActionZ4 U = 12) ∧
   (∀ U : LinkField (SUN 2),
       IsStationaryWilsonZ4 U →
-      (∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ 1 / 320000) →
+      (∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ 1 / 180000) →
       wilsonDefectActionZ4 U ≤ 12 * Real.pi ^ 2 / 11 →
       IsPureGaugeZ4 U) ∧
   (∀ U : LinkField (SUN 2),
       IsStationaryWilsonZ4 U →
-      (∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ 1 / 1280000) →
+      (∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ 1 / 500000) →
       wilsonDefectActionZ4 U ≤ 12 →
       IsPureGaugeZ4 U) ∧
   (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
@@ -113,6 +129,6 @@ def Claim.smallCurvatureStationaryActionGapSU2 : Prop :=
         IsStationaryWilsonZ4 U →
         ¬ IsPureGaugeZ4 U →
         (∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ δ) →
-        128 * Real.pi ^ 2 / 81 - ε ≤ wilsonDefectActionZ4 U)
+        2 * Real.pi ^ 2 - ε ≤ wilsonDefectActionZ4 U)
 
 end TruthMines.Results.YangMills4DStationaryGap

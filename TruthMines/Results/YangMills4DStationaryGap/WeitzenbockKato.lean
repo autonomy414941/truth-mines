@@ -4,26 +4,20 @@ module
 public import TruthMines.Results.YangMills4DStationaryGap.QuaternionBianchi
 
 /-!
-# Sharp `2/3` Discrete Kato Projection, Rodrigues Adjoint Twist, and Chiral Spin Decoupling
+# Sharp `(8 / √6)` Cubic Spin Envelope and Perturbed `2 / 3` Quaternion Kato Projection
 
-Formalizes in Lean 4 the algebraic and finite-dimensional Hodge–Weitzenböck theorems driving the
-error-free 16-corner lattice Weitzenböck identity and the sharp `2 π²` (`4 π²` at `Q = 0`)
-small-curvature stationary action floor:
+Formalizes the two finite-dimensional algebraic and Hodge-projection inequalities driving the
+exact-Jacobi fundamental shift Weitzenböck argument across all chiralities:
 
-1. **All-`SU(2)` Rodrigues Adjoint Twist Identity (`su2Ad_eq_rodrigues`, `su2Ad_sub_id_norm_sq_le`)**:
-   For every `P ∈ SUN 2` (`δ₀ ∈ [0, 2]`, no hemisphere restriction) and `w ∈ ℝ³`,
-   `‖w - su2Ad P w‖² = 4 (‖Im P‖² ‖w‖² - ⟨Im P, w⟩²) ≤ 4 ‖Im P‖² ‖w‖²`.
-2. **Sharp Cubic Spin Inequality & Bourguignon–Lawson Chiral Decoupling
-   (`cubicTriangleEnvelope_sq_le`, `cubicWeitzenbockSpin_eq_sd_add_asd`)**:
-   Proves `(12 ∑_{a<b<k} f_{ab} f_{ak} f_{bk})² ≤ (32 / 3) (∑_p f_p²)³` (`(8 / √6)² = 32 / 3`) and
-   exact chiral decoupling `cubicWeitzenbockSpin(F) = cubicWeitzenbockSpin(sdProj F) +
-   cubicWeitzenbockSpin(asdProj F)` under `Λ² = Λ²₊ ⊕ Λ²₋`.
-3. **4D Lagrange 2-Form Identity & Sharp `2/3` Discrete Kato Inequality
-   (`lagrange_twoForm_wedge_add_interior`, `sharp_two_thirds_kato_ker`,
-   `sharp_two_thirds_kato_inhomog`)**:
-   Proves `‖ι_b u‖² + ‖b ∧ u‖² = ‖b‖² ‖u‖²` for all `b ∈ ℝ⁴` and `u ∈ Λ²(ℝ⁴) ⊗ ℝ³` (all
-   chiralities), orthogonal projection onto `{divVec D = 0, biaVec D = 0}` (`C Cᵀ = 3 I₈`), and the
-   resulting sharp `2/3` Kato bound `∑_λ ⟨u, D_λ⟩² ≤ (2 / 3) ‖u‖² ‖D‖²`.
+1. **Sharp `(8 / √6)² = 32 / 3` 3-Cube Triangle Envelope (`cubicTriangleEnvelope_sq_le`)**:
+   `(12 ∑_{a<b<k} f_{ab} f_{ak} f_{bk})² ≤ (32 / 3) (∑_{q=0}^5 f_q²)³`.
+2. **Trace-Zero `4 × 4` Symmetric Matrix Off-Diagonal Quadratic Bound (`zeroDiagCrossSum_le`)**:
+   `∑_{k=0}^3 ∑_{i≠j} u_i u_j R_{ik} R_{jk} ≤ (∑_{i=0}^3 u_i²) (∑_{q=0}^5 r_q²)` via explicit
+   quaternionic `4 × 4` orthogonal conjugation (`Vᵀ V = ‖u‖² I₄`).
+3. **Perturbed `(2 + M) / 3` Discrete Kato Projection (`perturbed_two_thirds_kato_quat`)**:
+   Projects any 24-slot quaternion test array `(l, q) ↦ p_l Y_{l, q}` onto
+   `ker(divVecQuat) ∩ ker(biaVecQuat)`, proving
+   `∑_{l=0}^3 (∑_{q, m} X_{l,q,m} Y_{l,q,m})² ≤ ((2 + M) / 3) (∑_q r_q²) ‖X‖²`.
 -/
 
 @[expose] public section
@@ -32,108 +26,17 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Results.YangMills4DStationaryGap
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
-open scoped BigOperators Matrix
+open scoped BigOperators
 
-/-! ### 1. All-`SU(2)` Rodrigues Adjoint Twist Identity (`‖I₃ - Ad(P)‖_op = 2 |Im P|`) -/
+/-! ### 1. Sharp `(8 / √6)² = 32 / 3` Cubic Triangle Envelope -/
 
-/-- Matrix embedding `w ↦ ∑_{c=0}^2 w_c X_c ∈ 𝔰𝔲(2)` of `w : Fin 3 → ℝ`. -/
-noncomputable def su2LieMat (w : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
-  ∑ c : Fin 3, (w c : ℂ) • su2Gen c
-
-/-- Adjoint `SO(3)` action `(Ad(P) w)_c = -(1/2) Re tr(X_c P (∑_d w_d X_d) P⁻¹)` of `P ∈ SU(2)`. -/
-noncomputable def su2Ad (P : SUN 2) (w : Fin 3 → ℝ) (c : Fin 3) : ℝ :=
-  -((su2Gen c * (P.1 * su2LieMat w * (P⁻¹).1)).trace.re) / 2
-
-/-- Closed-form Rodrigues rotation formula for `su2Ad P w` on `SU(2)`. -/
-theorem su2Ad_eq_rodrigues (P : SUN 2) (w : Fin 3 → ℝ) :
-    let r := su2Re P
-    let s0 := su2Im 0 P
-    let s1 := su2Im 1 P
-    let s2 := su2Im 2 P
-    let sSq := s0 ^ 2 + s1 ^ 2 + s2 ^ 2
-    let dot := s0 * w 0 + s1 * w 1 + s2 * w 2
-    su2Ad P w 0 = (r ^ 2 - sSq) * w 0 + 2 * dot * s0 + 2 * r * (s1 * w 2 - s2 * w 1) ∧
-    su2Ad P w 1 = (r ^ 2 - sSq) * w 1 + 2 * dot * s1 + 2 * r * (s2 * w 0 - s0 * w 2) ∧
-    su2Ad P w 2 = (r ^ 2 - sSq) * w 2 + 2 * dot * s2 + 2 * r * (s0 * w 1 - s1 * w 0) := by
-  dsimp only
-  rw [su2Re_eq_entry, su2Im_zero_eq_entry, su2Im_one_eq_entry, su2Im_two_eq_entry]
-  have hinv : (P⁻¹).1 = (P.1)ᴴ := rfl
-  refine ⟨?_, ?_, ?_⟩ <;> {
-    unfold su2Ad su2LieMat su2Gen
-    rw [hinv, Fin.sum_univ_three, Matrix.trace_fin_two]
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.add_apply, Matrix.smul_apply,
-      Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-      Matrix.cons_val_one, su2_entry_one_one P, su2_entry_one_zero P, smul_eq_mul,
-      Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-      Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re, Complex.one_im,
-      Complex.zero_re, Complex.zero_im, Complex.star_def, Complex.conj_re, Complex.conj_im,
-      Complex.neg_re, Complex.neg_im]
-    ring
-  }
-
-/-- **Exact All-`SU(2)` Adjoint Twist Identity**: for every `P ∈ SU(2)` (including Southern
-Hemisphere `su2Re P < 0`) and every `w ∈ ℝ³`,
-`‖w - Ad(P) w‖² = 4 (‖Im P‖² ‖w‖² - ⟨Im P, w⟩²)`. -/
-theorem su2Ad_sub_id_norm_sq_eq (P : SUN 2) (w : Fin 3 → ℝ) :
-    ∑ c : Fin 3, (w c - su2Ad P w c) ^ 2 =
-      4 * ((∑ c : Fin 3, su2Im c P ^ 2) * (∑ c : Fin 3, w c ^ 2) -
-        (∑ c : Fin 3, su2Im c P * w c) ^ 2) := by
-  rcases su2Ad_eq_rodrigues P w with ⟨h0, h1, h2⟩
-  have hunit : su2Re P ^ 2 + (su2Im 0 P ^ 2 + su2Im 1 P ^ 2 + su2Im 2 P ^ 2) = 1 := by
-    have h := su2Re_sq_add_sum_su2Im_sq P
-    rw [Fin.sum_univ_three] at h
-    linarith
-  rw [Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_three, h0, h1, h2]
-  set r := su2Re P
-  set s0 := su2Im 0 P
-  set s1 := su2Im 1 P
-  set s2 := su2Im 2 P
-  have ha0 : w 0 - ((r ^ 2 - (s0 ^ 2 + s1 ^ 2 + s2 ^ 2)) * w 0 +
-      2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s0 + 2 * r * (s1 * w 2 - s2 * w 1)) =
-      2 * (s0 ^ 2 + s1 ^ 2 + s2 ^ 2) * w 0 -
-        2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s0 - 2 * r * (s1 * w 2 - s2 * w 1) := by
-    linear_combination (-w 0) * hunit
-  have ha1 : w 1 - ((r ^ 2 - (s0 ^ 2 + s1 ^ 2 + s2 ^ 2)) * w 1 +
-      2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s1 + 2 * r * (s2 * w 0 - s0 * w 2)) =
-      2 * (s0 ^ 2 + s1 ^ 2 + s2 ^ 2) * w 1 -
-        2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s1 - 2 * r * (s2 * w 0 - s0 * w 2) := by
-    linear_combination (-w 1) * hunit
-  have ha2 : w 2 - ((r ^ 2 - (s0 ^ 2 + s1 ^ 2 + s2 ^ 2)) * w 2 +
-      2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s2 + 2 * r * (s0 * w 1 - s1 * w 0)) =
-      2 * (s0 ^ 2 + s1 ^ 2 + s2 ^ 2) * w 2 -
-        2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s2 - 2 * r * (s0 * w 1 - s1 * w 0) := by
-    linear_combination (-w 2) * hunit
-  rw [ha0, ha1, ha2]
-  have hpoly :
-      (2 * (s0 ^ 2 + s1 ^ 2 + s2 ^ 2) * w 0 -
-          2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s0 - 2 * r * (s1 * w 2 - s2 * w 1)) ^ 2 +
-        (2 * (s0 ^ 2 + s1 ^ 2 + s2 ^ 2) * w 1 -
-          2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s1 - 2 * r * (s2 * w 0 - s0 * w 2)) ^ 2 +
-        (2 * (s0 ^ 2 + s1 ^ 2 + s2 ^ 2) * w 2 -
-          2 * (s0 * w 0 + s1 * w 1 + s2 * w 2) * s2 - 2 * r * (s0 * w 1 - s1 * w 0)) ^ 2 =
-      4 * (r ^ 2 + (s0 ^ 2 + s1 ^ 2 + s2 ^ 2)) *
-        ((s0 ^ 2 + s1 ^ 2 + s2 ^ 2) * (w 0 ^ 2 + w 1 ^ 2 + w 2 ^ 2) -
-          (s0 * w 0 + s1 * w 1 + s2 * w 2) ^ 2) := by ring
-  rw [hpoly, hunit]
-  ring
-
-/-- Operator-norm bound `‖(I₃ - Ad(P)) w‖² ≤ 4 ‖Im P‖² ‖w‖²` across all `P ∈ SU(2)`. -/
-theorem su2Ad_sub_id_norm_sq_le (P : SUN 2) (w : Fin 3 → ℝ) :
-    ∑ c : Fin 3, (w c - su2Ad P w c) ^ 2 ≤
-      4 * (∑ c : Fin 3, su2Im c P ^ 2) * (∑ c : Fin 3, w c ^ 2) := by
-  rw [su2Ad_sub_id_norm_sq_eq]
-  nlinarith [sq_nonneg (∑ c : Fin 3, su2Im c P * w c)]
-
-/-! ### 2. Sharp `(8 / √6)` Cubic Spin Envelope & Bourguignon–Lawson `F = F⁺ + F⁻` Decoupling -/
-
-/-- Canonical plane ordering `(01), (02), (03), (12), (13), (23)` on `Fin 6`:
+/-- Canonical plane ordering `(01)=0, (02)=1, (03)=2, (12)=3, (13)=4, (23)=5` on `Fin 6`:
 the four 3-cube triangle products are `(0,1,3)`, `(0,2,4)`, `(1,2,5)`, `(3,4,5)`. -/
 def cubicTriangleEnvelope (f : Fin 6 → ℝ) : ℝ :=
   12 * (f 0 * f 1 * f 3 + f 0 * f 2 * f 4 + f 1 * f 2 * f 5 + f 3 * f 4 * f 5)
 
-/-- **Sharp `(8 / √6)² = 32 / 3` Pointwise 3-Cube Holonomy Twist Envelope**:
-For every `f : Fin 6 → ℝ`, `(12 ∑_{a<b<k} f_{ab} f_{ak} f_{bk})² ≤ (32 / 3) (∑_{p=0}^5 f_p²)³`. -/
+/-- **Sharp `(8 / √6)² = 32 / 3` Pointwise Triangle Envelope**:
+For every `f : Fin 6 → ℝ`, `(12 ∑_{a<b<k} f_{ab} f_{ak} f_{bk})² ≤ (32 / 3) (∑_{q=0}^5 f_q²)³`. -/
 theorem cubicTriangleEnvelope_sq_le (f : Fin 6 → ℝ) :
     cubicTriangleEnvelope f ^ 2 ≤ (32 / 3 : ℝ) * (∑ p : Fin 6, f p ^ 2) ^ 3 := by
   unfold cubicTriangleEnvelope
@@ -176,259 +79,349 @@ theorem cubicTriangleEnvelope_sq_le (f : Fin 6 → ℝ) :
   rw [hrew, hsum]
   nlinarith
 
-/-- `3 × 3` determinant `det(u, v, w)` of three color vectors in `ℝ³`. -/
-def det3Color (u v w : Fin 3 → ℝ) : ℝ :=
-  u 0 * (v 1 * w 2 - v 2 * w 1) -
-  u 1 * (v 0 * w 2 - v 2 * w 0) +
-  u 2 * (v 0 * w 1 - v 1 * w 0)
+/-! ### 2. Trace-Zero `4 × 4` Symmetric Matrix Off-Diagonal Quadratic Bound -/
 
-/-- Continuum Weitzenböck cubic spin pairing `-12 ∑_{a<b<k} det(F_{ab}, F_{bk}, F_{ka})` on
-`F : Fin 6 → Fin 3 → ℝ` indexed as `(01), (02), (03), (12), (13), (23)`
-(`F_{ka} = -F_{ak}`). -/
-def cubicWeitzenbockSpin (F : Fin 6 → Fin 3 → ℝ) : ℝ :=
-  12 * (det3Color (F 0) (F 3) (F 1) +
-        det3Color (F 0) (F 4) (F 2) +
-        det3Color (F 1) (F 5) (F 2) +
-        det3Color (F 3) (F 5) (F 4))
+/-- Sum of the 12 unordered cross products `2 u_i u_j R_{ik} R_{jk}` (`i < j`, `k ≠ i, j`) for the
+`4 × 4` symmetric zero-diagonal matrix `R` with upper entries `r 0 .. r 5`. -/
+def zeroDiagCrossSum (u : Fin 4 → ℝ) (r : Fin 6 → ℝ) : ℝ :=
+  2 * (u 0 * u 1 * (r 1 * r 3 + r 2 * r 4) +
+       u 0 * u 2 * (r 0 * r 3 + r 2 * r 5) +
+       u 0 * u 3 * (r 0 * r 4 + r 1 * r 5) +
+       u 1 * u 2 * (r 0 * r 1 + r 4 * r 5) +
+       u 1 * u 3 * (r 0 * r 2 + r 3 * r 5) +
+       u 2 * u 3 * (r 1 * r 2 + r 3 * r 4))
 
-/-- Self-dual Hodge projection `F⁺ = (1/2)(F + *F)` on `(01),(02),(03),(12),(13),(23)`
-(`*(01) = +(23)`, `*(02) = -(13)`, `*(03) = +(12)`). -/
-noncomputable def sdProj (F : Fin 6 → Fin 3 → ℝ) : Fin 6 → Fin 3 → ℝ
-  | 0 => fun c => (F 0 c + F 5 c) / 2
-  | 1 => fun c => (F 1 c - F 4 c) / 2
-  | 2 => fun c => (F 2 c + F 3 c) / 2
-  | 3 => fun c => (F 3 c + F 2 c) / 2
-  | 4 => fun c => (F 4 c - F 1 c) / 2
-  | 5 => fun c => (F 5 c + F 0 c) / 2
+private theorem zeroDiagMatVec_normSq_le (u : Fin 4 → ℝ) (r : Fin 6 → ℝ) :
+    ((r 0 * u 1 + r 1 * u 2 + r 2 * u 3) ^ 2 +
+     (r 0 * u 0 + r 3 * u 2 + r 4 * u 3) ^ 2 +
+     (r 1 * u 0 + r 3 * u 1 + r 5 * u 3) ^ 2 +
+     (r 2 * u 0 + r 4 * u 1 + r 5 * u 2) ^ 2) ≤
+    (3 / 2 : ℝ) * (∑ i : Fin 4, u i ^ 2) * (∑ q : Fin 6, r q ^ 2) := by
+  rw [Fin.sum_univ_four, Fin.sum_univ_six]
+  let nu2 := u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2 + u 3 ^ 2
+  by_cases h0 : nu2 = 0
+  · have hu0 : u 0 = 0 := by nlinarith [sq_nonneg (u 0), sq_nonneg (u 1), sq_nonneg (u 2), sq_nonneg (u 3)]
+    have hu1 : u 1 = 0 := by nlinarith [sq_nonneg (u 0), sq_nonneg (u 1), sq_nonneg (u 2), sq_nonneg (u 3)]
+    have hu2 : u 2 = 0 := by nlinarith [sq_nonneg (u 0), sq_nonneg (u 1), sq_nonneg (u 2), sq_nonneg (u 3)]
+    have hu3 : u 3 = 0 := by nlinarith [sq_nonneg (u 0), sq_nonneg (u 1), sq_nonneg (u 2), sq_nonneg (u 3)]
+    simp [hu0, hu1, hu2, hu3]
+  · have hpos : 0 < nu2 := lt_of_le_of_ne (by dsimp [nu2]; positivity) (Ne.symm h0)
+    let w0 := r 0 * u 1 + r 1 * u 2 + r 2 * u 3
+    let w1 := r 0 * u 0 + r 3 * u 2 + r 4 * u 3
+    let w2 := r 1 * u 0 + r 3 * u 1 + r 5 * u 3
+    let w3 := r 2 * u 0 + r 4 * u 1 + r 5 * u 2
+    -- Quaternionic orthogonal basis columns of V (`Vᵀ V = nu2 • I₄`):
+    let Rv1_0 := r 0 * u 0 - r 1 * u 3 + r 2 * u 2
+    let Rv1_1 := -r 0 * u 1 - r 3 * u 3 + r 4 * u 2
+    let Rv1_2 := -r 1 * u 1 + r 3 * u 0 + r 5 * u 2
+    let Rv1_3 := -r 2 * u 1 + r 4 * u 0 - r 5 * u 3
+    let Rv2_0 := r 0 * u 3 + r 1 * u 0 - r 2 * u 1
+    let Rv2_1 := -r 0 * u 2 + r 3 * u 0 - r 4 * u 1
+    let Rv2_2 := -r 1 * u 2 + r 3 * u 3 - r 5 * u 1
+    let Rv2_3 := -r 2 * u 2 + r 4 * u 3 + r 5 * u 0
+    let Rv3_0 := -r 0 * u 2 + r 1 * u 1 + r 2 * u 0
+    let Rv3_1 := -r 0 * u 3 + r 3 * u 1 + r 4 * u 0
+    let Rv3_2 := -r 1 * u 3 - r 3 * u 2 + r 5 * u 0
+    let Rv3_3 := -r 2 * u 3 - r 4 * u 2 + r 5 * u 1
+    let M11 := -u 1 * Rv1_0 + u 0 * Rv1_1 - u 3 * Rv1_2 + u 2 * Rv1_3
+    let M22 := -u 2 * Rv2_0 + u 3 * Rv2_1 + u 0 * Rv2_2 - u 1 * Rv2_3
+    let M33 := -u 3 * Rv3_0 - u 2 * Rv3_1 + u 1 * Rv3_2 + u 0 * Rv3_3
+    let M01 := u 0 * Rv1_0 + u 1 * Rv1_1 + u 2 * Rv1_2 + u 3 * Rv1_3
+    let M02 := u 0 * Rv2_0 + u 1 * Rv2_1 + u 2 * Rv2_2 + u 3 * Rv2_3
+    let M03 := u 0 * Rv3_0 + u 1 * Rv3_1 + u 2 * Rv3_2 + u 3 * Rv3_3
+    let M12 := -u 1 * Rv2_0 + u 0 * Rv2_1 - u 3 * Rv2_2 + u 2 * Rv2_3
+    let M13 := -u 1 * Rv3_0 + u 0 * Rv3_1 - u 3 * Rv3_2 + u 2 * Rv3_3
+    let M23 := -u 2 * Rv3_0 + u 3 * Rv3_1 + u 0 * Rv3_2 - u 1 * Rv3_3
+    have hsos :
+        6 * nu2 ^ 2 * (r 0 ^ 2 + r 1 ^ 2 + r 2 ^ 2 + r 3 ^ 2 + r 4 ^ 2 + r 5 ^ 2) -
+          4 * nu2 * (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 + w3 ^ 2) =
+        (M11 - M22) ^ 2 + (M11 - M33) ^ 2 + (M22 - M33) ^ 2 +
+          2 * (M01 ^ 2 + M02 ^ 2 + M03 ^ 2) +
+          6 * (M12 ^ 2 + M13 ^ 2 + M23 ^ 2) := by
+      dsimp [nu2, w0, w1, w2, w3, M11, M22, M33, M01, M02, M03, M12, M13, M23,
+        Rv1_0, Rv1_1, Rv1_2, Rv1_3, Rv2_0, Rv2_1, Rv2_2, Rv2_3, Rv3_0, Rv3_1, Rv3_2, Rv3_3]
+      ring
+    have hnn : 0 ≤ 6 * nu2 ^ 2 * (r 0 ^ 2 + r 1 ^ 2 + r 2 ^ 2 + r 3 ^ 2 + r 4 ^ 2 + r 5 ^ 2) -
+        4 * nu2 * (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 + w3 ^ 2) := by
+      rw [hsos]; positivity
+    have hmul : (w0 ^ 2 + w1 ^ 2 + w2 ^ 2 + w3 ^ 2) * (4 * nu2) ≤
+        ((3 / 2 : ℝ) * nu2 * (r 0 ^ 2 + r 1 ^ 2 + r 2 ^ 2 + r 3 ^ 2 + r 4 ^ 2 + r 5 ^ 2)) *
+          (4 * nu2) := by linarith
+    exact le_of_mul_le_mul_right hmul (by positivity)
 
-/-- Anti-self-dual Hodge projection `F⁻ = (1/2)(F - *F)` on `(01),(02),(03),(12),(13),(23)`. -/
-noncomputable def asdProj (F : Fin 6 → Fin 3 → ℝ) : Fin 6 → Fin 3 → ℝ
-  | 0 => fun c => (F 0 c - F 5 c) / 2
-  | 1 => fun c => (F 1 c + F 4 c) / 2
-  | 2 => fun c => (F 2 c - F 3 c) / 2
-  | 3 => fun c => (F 3 c - F 2 c) / 2
-  | 4 => fun c => (F 4 c + F 1 c) / 2
-  | 5 => fun c => (F 5 c - F 0 c) / 2
-
-theorem sdProj_add_asdProj (F : Fin 6 → Fin 3 → ℝ) (p : Fin 6) (c : Fin 3) :
-    sdProj F p c + asdProj F p c = F p c := by
-  fin_cases p <;> dsimp [sdProj, asdProj] <;> ring
-
-theorem normSq_eq_sdProj_add_asdProj (F : Fin 6 → Fin 3 → ℝ) :
-    ∑ p : Fin 6, ∑ c : Fin 3, F p c ^ 2 =
-      (∑ p : Fin 6, ∑ c : Fin 3, sdProj F p c ^ 2) +
-        (∑ p : Fin 6, ∑ c : Fin 3, asdProj F p c ^ 2) := by
-  simp only [Fin.sum_univ_six, Fin.sum_univ_three]
-  dsimp [sdProj, asdProj]
-  ring
-
-/-- **Bourguignon–Lawson Chiral Cubic Spin Decoupling (`𝔰𝔬(4) ≅ 𝔰𝔲(2)₊ ⊕ 𝔰𝔲(2)₋`)**:
-Every cross-chirality cubic term between `sdProj F` and `asdProj F` vanishes identically. -/
-theorem cubicWeitzenbockSpin_eq_sd_add_asd (F : Fin 6 → Fin 3 → ℝ) :
-    cubicWeitzenbockSpin F =
-      cubicWeitzenbockSpin (sdProj F) + cubicWeitzenbockSpin (asdProj F) := by
-  unfold cubicWeitzenbockSpin det3Color sdProj asdProj
-  ring
-
-/-! ### 3. 4D Lagrange 2-Form Identity & Sharp `2/3` Discrete Kato Projection -/
-
-/-- Interior product `(ι_b u)_{μ, c} = ∑_{λ ≠ μ} b_λ u_{(μ,λ), c}` on `(01),(02),(03),(12),(13),(23)`. -/
-def twoFormInterior (b : Fin 4 → ℝ) (u : Fin 6 → Fin 3 → ℝ) : Fin 4 → Fin 3 → ℝ
-  | 0 => fun c => b 1 * u 0 c + b 2 * u 1 c + b 3 * u 2 c
-  | 1 => fun c => -b 0 * u 0 c + b 2 * u 3 c + b 3 * u 4 c
-  | 2 => fun c => -b 0 * u 1 c - b 1 * u 3 c + b 3 * u 5 c
-  | 3 => fun c => -b 0 * u 2 c - b 1 * u 4 c - b 2 * u 5 c
-
-/-- Exterior wedge product `(b ∧ u)_{triple, c}` on `(012), (013), (023), (123)`. -/
-def twoFormWedge (b : Fin 4 → ℝ) (u : Fin 6 → Fin 3 → ℝ) : Fin 4 → Fin 3 → ℝ
-  | 0 => fun c => b 2 * u 0 c - b 1 * u 1 c + b 0 * u 3 c
-  | 1 => fun c => b 3 * u 0 c - b 1 * u 2 c + b 0 * u 4 c
-  | 2 => fun c => b 3 * u 1 c - b 2 * u 2 c + b 0 * u 5 c
-  | 3 => fun c => b 3 * u 3 c - b 2 * u 4 c + b 1 * u 5 c
-
-/-- **4D Lagrange Hodge Identity (`‖ι_b u‖² + ‖b ∧ u‖² = ‖b‖² ‖u‖²`)**:
-Valid identically for every covector `b ∈ ℝ⁴` and every color 2-form `u ∈ Λ²(ℝ⁴) ⊗ ℝ³`
-without any self-duality restriction. -/
-theorem lagrange_twoForm_wedge_add_interior (b : Fin 4 → ℝ) (u : Fin 6 → Fin 3 → ℝ) :
-    (∑ μ : Fin 4, ∑ c : Fin 3, twoFormInterior b u μ c ^ 2) +
-      (∑ t : Fin 4, ∑ c : Fin 3, twoFormWedge b u t c ^ 2) =
-    (∑ l : Fin 4, b l ^ 2) * (∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2) := by
-  simp only [Fin.sum_univ_four, Fin.sum_univ_six, Fin.sum_univ_three]
-  dsimp [twoFormInterior, twoFormWedge]
-  ring
-
-/-- 4-component divergence constraint vector `(divVec D)_{μ, c} = ∑_{l ≠ μ} D_{l, (μ,l), c}` on a
-24-slot derivative tensor `D : Fin 4 → Fin 6 → Fin 3 → ℝ`. -/
-def divVec24 (D : Fin 4 → Fin 6 → Fin 3 → ℝ) : Fin 4 → Fin 3 → ℝ
-  | 0 => fun c => D 1 0 c + D 2 1 c + D 3 2 c
-  | 1 => fun c => -D 0 0 c + D 2 3 c + D 3 4 c
-  | 2 => fun c => -D 0 1 c - D 1 3 c + D 3 5 c
-  | 3 => fun c => -D 0 2 c - D 1 4 c - D 2 5 c
-
-/-- 4-component 3-cube Bianchi constraint vector `(biaVec D)_{triple, c}` on a 24-slot derivative
-tensor `D : Fin 4 → Fin 6 → Fin 3 → ℝ`. -/
-def biaVec24 (D : Fin 4 → Fin 6 → Fin 3 → ℝ) : Fin 4 → Fin 3 → ℝ
-  | 0 => fun c => D 2 0 c - D 1 1 c + D 0 3 c
-  | 1 => fun c => D 3 0 c - D 1 2 c + D 0 4 c
-  | 2 => fun c => D 3 1 c - D 2 2 c + D 0 5 c
-  | 3 => fun c => D 3 3 c - D 2 4 c + D 1 5 c
-
-/-- Adjoint `Cᵀ` mapping `(g_div, g_bia) : (Fin 4 → Fin 3 → ℝ) × (Fin 4 → Fin 3 → ℝ)` back into the
-24-slot tensor space `Fin 4 → Fin 6 → Fin 3 → ℝ`. -/
-def constraintAdj24 (gDiv gBia : Fin 4 → Fin 3 → ℝ) : Fin 4 → Fin 6 → Fin 3 → ℝ
-  | 0, 0 => fun c => -gDiv 1 c
-  | 0, 1 => fun c => -gDiv 2 c
-  | 0, 2 => fun c => -gDiv 3 c
-  | 0, 3 => fun c => gBia 0 c
-  | 0, 4 => fun c => gBia 1 c
-  | 0, 5 => fun c => gBia 2 c
-  | 1, 0 => fun c => gDiv 0 c
-  | 1, 1 => fun c => -gBia 0 c
-  | 1, 2 => fun c => -gBia 1 c
-  | 1, 3 => fun c => -gDiv 2 c
-  | 1, 4 => fun c => -gDiv 3 c
-  | 1, 5 => fun c => gBia 3 c
-  | 2, 0 => fun c => gBia 0 c
-  | 2, 1 => fun c => gDiv 0 c
-  | 2, 2 => fun c => -gBia 2 c
-  | 2, 3 => fun c => gDiv 1 c
-  | 2, 4 => fun c => -gBia 3 c
-  | 2, 5 => fun c => -gDiv 3 c
-  | 3, 0 => fun c => gBia 1 c
-  | 3, 1 => fun c => gBia 2 c
-  | 3, 2 => fun c => gDiv 0 c
-  | 3, 3 => fun c => gBia 3 c
-  | 3, 4 => fun c => gDiv 1 c
-  | 3, 5 => fun c => gDiv 2 c
-
-/-- Orthogonal decomposition `‖D‖² = ‖D - (1/3) Cᵀ(C D)‖² + (1/3)(‖divVec24 D‖² + ‖biaVec24 D‖²)`. -/
-theorem normSq_ker_decomp24 (D : Fin 4 → Fin 6 → Fin 3 → ℝ) :
-    (∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3,
-        (D l p c - constraintAdj24 (divVec24 D) (biaVec24 D) l p c / 3) ^ 2) +
-      ((∑ μ : Fin 4, ∑ c : Fin 3, divVec24 D μ c ^ 2) +
-        (∑ t : Fin 4, ∑ c : Fin 3, biaVec24 D t c ^ 2)) / 3 =
-    ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, D l p c ^ 2 := by
-  simp only [Fin.sum_univ_four, Fin.sum_univ_six, Fin.sum_univ_three]
-  dsimp [constraintAdj24, divVec24, biaVec24]
-  ring
-
-private theorem inner_tensor_constraintAdj24 (b : Fin 4 → ℝ) (u : Fin 6 → Fin 3 → ℝ)
-    (D : Fin 4 → Fin 6 → Fin 3 → ℝ) :
-    ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3,
-      (b l * u p c) * constraintAdj24 (divVec24 D) (biaVec24 D) l p c =
-    (∑ μ : Fin 4, ∑ c : Fin 3, twoFormInterior b u μ c * divVec24 D μ c) +
-      (∑ t : Fin 4, ∑ c : Fin 3, twoFormWedge b u t c * biaVec24 D t c) := by
-  simp only [Fin.sum_univ_four, Fin.sum_univ_six, Fin.sum_univ_three]
-  dsimp [constraintAdj24, twoFormInterior, twoFormWedge]
-  ring
-
-private theorem normSq_proj_ker_tensor (b : Fin 4 → ℝ) (u : Fin 6 → Fin 3 → ℝ) :
-    ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3,
-      (b l * u p c - constraintAdj24 (twoFormInterior b u) (twoFormWedge b u) l p c / 3) ^ 2 =
-    (2 / 3 : ℝ) * (∑ l : Fin 4, b l ^ 2) * (∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2) := by
-  let T : Fin 4 → Fin 6 → Fin 3 → ℝ := fun l p c => b l * u p c
-  have hdiv : divVec24 T = twoFormInterior b u := by
-    ext μ c
-    fin_cases μ
-    · rfl
-    · dsimp [T, divVec24, twoFormInterior]; ring
-    · dsimp [T, divVec24, twoFormInterior]; ring
-    · dsimp [T, divVec24, twoFormInterior]; ring
-  have hbia : biaVec24 T = twoFormWedge b u := by
-    ext t c; fin_cases t <;> dsimp [T, biaVec24, twoFormWedge]
-  have hdec := normSq_ker_decomp24 T
-  rw [hdiv, hbia, lagrange_twoForm_wedge_add_interior] at hdec
-  have hT : ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, T l p c ^ 2 =
-      (∑ l : Fin 4, b l ^ 2) * (∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2) := by
-    simp only [T, Fin.sum_univ_four, Fin.sum_univ_six, Fin.sum_univ_three]; ring
-  dsimp [T] at hdec hT
+/-- **Sharp Off-Diagonal Trace-Zero `4 × 4` Bound**:
+For all real vectors `u : Fin 4 → ℝ` and `r : Fin 6 → ℝ`,
+`zeroDiagCrossSum u r ≤ (∑_{i=0}^3 u_i²) (∑_{q=0}^5 r_q²)`. -/
+theorem zeroDiagCrossSum_le (u : Fin 4 → ℝ) (r : Fin 6 → ℝ) :
+    zeroDiagCrossSum u r ≤ (∑ i : Fin 4, u i ^ 2) * (∑ q : Fin 6, r q ^ 2) := by
+  have hrow : zeroDiagCrossSum u r ≤
+      (2 / 3 : ℝ) *
+        ((r 0 * u 1 + r 1 * u 2 + r 2 * u 3) ^ 2 +
+         (r 0 * u 0 + r 3 * u 2 + r 4 * u 3) ^ 2 +
+         (r 1 * u 0 + r 3 * u 1 + r 5 * u 3) ^ 2 +
+         (r 2 * u 0 + r 4 * u 1 + r 5 * u 2) ^ 2) := by
+    have hdiff :
+        (2 / 3 : ℝ) *
+          ((r 0 * u 1 + r 1 * u 2 + r 2 * u 3) ^ 2 +
+           (r 0 * u 0 + r 3 * u 2 + r 4 * u 3) ^ 2 +
+           (r 1 * u 0 + r 3 * u 1 + r 5 * u 3) ^ 2 +
+           (r 2 * u 0 + r 4 * u 1 + r 5 * u 2) ^ 2) - zeroDiagCrossSum u r =
+        ((r 0 * u 1 - r 1 * u 2) ^ 2 + (r 0 * u 1 - r 2 * u 3) ^ 2 + (r 1 * u 2 - r 2 * u 3) ^ 2 +
+         (r 0 * u 0 - r 3 * u 2) ^ 2 + (r 0 * u 0 - r 4 * u 3) ^ 2 + (r 3 * u 2 - r 4 * u 3) ^ 2 +
+         (r 1 * u 0 - r 3 * u 1) ^ 2 + (r 1 * u 0 - r 5 * u 3) ^ 2 + (r 3 * u 1 - r 5 * u 3) ^ 2 +
+         (r 2 * u 0 - r 4 * u 1) ^ 2 + (r 2 * u 0 - r 5 * u 2) ^ 2 + (r 4 * u 1 - r 5 * u 2) ^ 2) / 3 := by
+      unfold zeroDiagCrossSum
+      ring
+    have hnn : 0 ≤ (2 / 3 : ℝ) *
+        ((r 0 * u 1 + r 1 * u 2 + r 2 * u 3) ^ 2 +
+         (r 0 * u 0 + r 3 * u 2 + r 4 * u 3) ^ 2 +
+         (r 1 * u 0 + r 3 * u 1 + r 5 * u 3) ^ 2 +
+         (r 2 * u 0 + r 4 * u 1 + r 5 * u 2) ^ 2) - zeroDiagCrossSum u r := by
+      rw [hdiff]; positivity
+    linarith
+  have hmat := zeroDiagMatVec_normSq_le u r
   linarith
 
-/-- **Sharp `2/3` Discrete Kato Inequality on `ker(divVec24) ∩ ker(biaVec24)`**:
-For every 2-form `u : Fin 6 → Fin 3 → ℝ` (of arbitrary chirality) and every 24-slot derivative
-tensor `D` satisfying `divVec24 D = 0` and `biaVec24 D = 0`,
-`∑_{l=0}^3 (∑_{p,c} u_{p,c} D_{l,p,c})² ≤ (2 / 3) ‖u‖² ‖D‖²`. -/
-theorem sharp_two_thirds_kato_ker (u : Fin 6 → Fin 3 → ℝ)
-    (D : Fin 4 → Fin 6 → Fin 3 → ℝ)
-    (hdiv : divVec24 D = 0) (hbia : biaVec24 D = 0) :
-    ∑ l : Fin 4, (∑ p : Fin 6, ∑ c : Fin 3, u p c * D l p c) ^ 2 ≤
-      (2 / 3 : ℝ) * (∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2) *
-        (∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, D l p c ^ 2) := by
-  let b : Fin 4 → ℝ := fun l => ∑ p : Fin 6, ∑ c : Fin 3, u p c * D l p c
-  let P : Fin 4 → Fin 6 → Fin 3 → ℝ := fun l p c =>
-    b l * u p c - constraintAdj24 (twoFormInterior b u) (twoFormWedge b u) l p c / 3
-  have hinner : ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, P l p c * D l p c =
-      ∑ l : Fin 4, b l ^ 2 := by
-    have h0 : ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3,
-        constraintAdj24 (twoFormInterior b u) (twoFormWedge b u) l p c * D l p c = 0 := by
-      have hsym : ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3,
-          constraintAdj24 (twoFormInterior b u) (twoFormWedge b u) l p c * D l p c =
-        (∑ μ : Fin 4, ∑ c : Fin 3, twoFormInterior b u μ c * divVec24 D μ c) +
-          (∑ t : Fin 4, ∑ c : Fin 3, twoFormWedge b u t c * biaVec24 D t c) := by
-        simp only [Fin.sum_univ_four, Fin.sum_univ_six, Fin.sum_univ_three]
-        dsimp [constraintAdj24, divVec24, biaVec24]
+/-! ### 3. Perturbed `(2 + M) / 3` Quaternion Kato Projection -/
+
+/-- 4-component divergence constraint on a 24-slot quaternion derivative array `D : Fin 4 → Fin 6 → Fin 4 → ℝ`. -/
+def divVecQuat (D : Fin 4 → Fin 6 → Fin 4 → ℝ) : Fin 4 → Fin 4 → ℝ
+  | 0 => fun m => D 1 0 m + D 2 1 m + D 3 2 m
+  | 1 => fun m => -D 0 0 m + D 2 3 m + D 3 4 m
+  | 2 => fun m => -D 0 1 m - D 1 3 m + D 3 5 m
+  | 3 => fun m => -D 0 2 m - D 1 4 m - D 2 5 m
+
+/-- 4-component Jacobi/Bianchi constraint on a 24-slot quaternion derivative array `D : Fin 4 → Fin 6 → Fin 4 → ℝ`. -/
+def biaVecQuat (D : Fin 4 → Fin 6 → Fin 4 → ℝ) : Fin 4 → Fin 4 → ℝ
+  | 0 => fun m => D 2 0 m - D 1 1 m + D 0 3 m
+  | 1 => fun m => D 3 0 m - D 1 2 m + D 0 4 m
+  | 2 => fun m => D 3 1 m - D 2 2 m + D 0 5 m
+  | 3 => fun m => D 3 3 m - D 2 4 m + D 1 5 m
+
+/-- Adjoint `Cᵀ` mapping `(gDiv, gBia)` back into the 24-slot quaternion array `Fin 4 → Fin 6 → Fin 4 → ℝ`. -/
+def constraintAdjQuat (gDiv gBia : Fin 4 → Fin 4 → ℝ) : Fin 4 → Fin 6 → Fin 4 → ℝ
+  | 0, 0 => fun m => -gDiv 1 m
+  | 0, 1 => fun m => -gDiv 2 m
+  | 0, 2 => fun m => -gDiv 3 m
+  | 0, 3 => fun m => gBia 0 m
+  | 0, 4 => fun m => gBia 1 m
+  | 0, 5 => fun m => gBia 2 m
+  | 1, 0 => fun m => gDiv 0 m
+  | 1, 1 => fun m => -gBia 0 m
+  | 1, 2 => fun m => -gBia 1 m
+  | 1, 3 => fun m => -gDiv 2 m
+  | 1, 4 => fun m => -gDiv 3 m
+  | 1, 5 => fun m => gBia 3 m
+  | 2, 0 => fun m => gBia 0 m
+  | 2, 1 => fun m => gDiv 0 m
+  | 2, 2 => fun m => -gBia 2 m
+  | 2, 3 => fun m => gDiv 1 m
+  | 2, 4 => fun m => -gBia 3 m
+  | 2, 5 => fun m => -gDiv 3 m
+  | 3, 0 => fun m => gBia 1 m
+  | 3, 1 => fun m => gBia 2 m
+  | 3, 2 => fun m => gDiv 0 m
+  | 3, 3 => fun m => gBia 3 m
+  | 3, 4 => fun m => gDiv 1 m
+  | 3, 5 => fun m => gDiv 2 m
+
+/-- Orthogonal kernel decomposition `‖T - (1/3) Cᵀ(C T)‖² + (1/3)(‖divVecQuat T‖² + ‖biaVecQuat T‖²) = ‖T‖²`. -/
+theorem normSq_ker_decompQuat (T : Fin 4 → Fin 6 → Fin 4 → ℝ) :
+    (∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4,
+        (T l q m - constraintAdjQuat (divVecQuat T) (biaVecQuat T) l q m / 3) ^ 2) +
+      ((∑ μ : Fin 4, ∑ m : Fin 4, divVecQuat T μ m ^ 2) +
+        (∑ t : Fin 4, ∑ m : Fin 4, biaVecQuat T t m ^ 2)) / 3 =
+    ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, T l q m ^ 2 := by
+  simp only [Fin.sum_univ_four, Fin.sum_univ_six]
+  dsimp [constraintAdjQuat, divVecQuat, biaVecQuat]
+  ring
+
+/-- Inner product in `ℝ⁴` of slots `(l₁, q₁)` and `(l₂, q₂)` of `Y`. -/
+def slotDotQuat (Y : Fin 4 → Fin 6 → Fin 4 → ℝ) (l₁ : Fin 4) (q₁ : Fin 6)
+    (l₂ : Fin 4) (q₂ : Fin 6) : ℝ :=
+  ∑ m : Fin 4, Y l₁ q₁ m * Y l₂ q₂ m
+
+/-- The 12 cross-inner-product defect bounds `|⟨Y_{i, ik}, Y_{j, jk}⟩ - ⟨Y_{i, jk}, Y_{j, ik}⟩| ≤ M r_{ik} r_{jk}`. -/
+def HasBoundedCrossTwist (Y : Fin 4 → Fin 6 → Fin 4 → ℝ) (r : Fin 6 → ℝ) (M : ℝ) : Prop :=
+  |slotDotQuat Y 0 1 1 3 - slotDotQuat Y 0 3 1 1| ≤ M * (r 1 * r 3) ∧
+  |slotDotQuat Y 0 2 1 4 - slotDotQuat Y 0 4 1 2| ≤ M * (r 2 * r 4) ∧
+  |slotDotQuat Y 0 0 2 3 - slotDotQuat Y 0 3 2 0| ≤ M * (r 0 * r 3) ∧
+  |slotDotQuat Y 0 2 2 5 - slotDotQuat Y 0 5 2 2| ≤ M * (r 2 * r 5) ∧
+  |slotDotQuat Y 0 0 3 4 - slotDotQuat Y 0 4 3 0| ≤ M * (r 0 * r 4) ∧
+  |slotDotQuat Y 0 1 3 5 - slotDotQuat Y 0 5 3 1| ≤ M * (r 1 * r 5) ∧
+  |slotDotQuat Y 1 0 2 1 - slotDotQuat Y 1 1 2 0| ≤ M * (r 0 * r 1) ∧
+  |slotDotQuat Y 1 4 2 5 - slotDotQuat Y 1 5 2 4| ≤ M * (r 4 * r 5) ∧
+  |slotDotQuat Y 1 0 3 2 - slotDotQuat Y 1 2 3 0| ≤ M * (r 0 * r 2) ∧
+  |slotDotQuat Y 1 3 3 5 - slotDotQuat Y 1 5 3 3| ≤ M * (r 3 * r 5) ∧
+  |slotDotQuat Y 2 1 3 2 - slotDotQuat Y 2 2 3 1| ≤ M * (r 1 * r 2) ∧
+  |slotDotQuat Y 2 3 3 4 - slotDotQuat Y 2 4 3 3| ≤ M * (r 3 * r 4)
+
+private theorem div_add_bia_normSq_ge (p : Fin 4 → ℝ) (Y : Fin 4 → Fin 6 → Fin 4 → ℝ)
+    (r : Fin 6 → ℝ) (M : ℝ) (hM : 0 ≤ M)
+    (hnorm : ∀ (l : Fin 4) (q : Fin 6), ∑ m : Fin 4, Y l q m ^ 2 = r q ^ 2)
+    (htwist : HasBoundedCrossTwist Y r M) :
+    let T : Fin 4 → Fin 6 → Fin 4 → ℝ := fun l q m => p l * Y l q m
+    (1 - M) * (∑ l : Fin 4, p l ^ 2) * (∑ q : Fin 6, r q ^ 2) ≤
+      (∑ μ : Fin 4, ∑ m : Fin 4, divVecQuat T μ m ^ 2) +
+        (∑ t : Fin 4, ∑ m : Fin 4, biaVecQuat T t m ^ 2) := by
+  intro T
+  rcases htwist with ⟨h01, h02, h03, h04, h05, h06, h07, h08, h09, h10, h11, h12⟩
+  have hexp :
+      (∑ μ : Fin 4, ∑ m : Fin 4, divVecQuat T μ m ^ 2) +
+        (∑ t : Fin 4, ∑ m : Fin 4, biaVecQuat T t m ^ 2) =
+      (∑ l : Fin 4, ∑ q : Fin 6, p l ^ 2 * (∑ m : Fin 4, Y l q m ^ 2)) +
+      2 * (p 0 * p 1 * (slotDotQuat Y 0 1 1 3 - slotDotQuat Y 0 3 1 1) +
+           p 0 * p 1 * (slotDotQuat Y 0 2 1 4 - slotDotQuat Y 0 4 1 2) -
+           p 0 * p 2 * (slotDotQuat Y 0 0 2 3 - slotDotQuat Y 0 3 2 0) +
+           p 0 * p 2 * (slotDotQuat Y 0 2 2 5 - slotDotQuat Y 0 5 2 2) -
+           p 0 * p 3 * (slotDotQuat Y 0 0 3 4 - slotDotQuat Y 0 4 3 0) -
+           p 0 * p 3 * (slotDotQuat Y 0 1 3 5 - slotDotQuat Y 0 5 3 1) +
+           p 1 * p 2 * (slotDotQuat Y 1 0 2 1 - slotDotQuat Y 1 1 2 0) +
+           p 1 * p 2 * (slotDotQuat Y 1 4 2 5 - slotDotQuat Y 1 5 2 4) +
+           p 1 * p 3 * (slotDotQuat Y 1 0 3 2 - slotDotQuat Y 1 2 3 0) -
+           p 1 * p 3 * (slotDotQuat Y 1 3 3 5 - slotDotQuat Y 1 5 3 3) +
+           p 2 * p 3 * (slotDotQuat Y 2 1 3 2 - slotDotQuat Y 2 2 3 1) +
+           p 2 * p 3 * (slotDotQuat Y 2 3 3 4 - slotDotQuat Y 2 4 3 3)) := by
+    simp only [T, slotDotQuat, Fin.sum_univ_four, Fin.sum_univ_six]
+    dsimp [divVecQuat, biaVecQuat]
+    ring
+  have hdiag : ∑ l : Fin 4, ∑ q : Fin 6, p l ^ 2 * (∑ m : Fin 4, Y l q m ^ 2) =
+      (∑ l : Fin 4, p l ^ 2) * (∑ q : Fin 6, r q ^ 2) := by
+    simp_rw [hnorm, ← Finset.mul_sum, ← Finset.sum_mul]
+  let u : Fin 4 → ℝ := fun i => |p i|
+  have hu_sq : ∑ i : Fin 4, u i ^ 2 = ∑ i : Fin 4, p i ^ 2 :=
+    Finset.sum_congr rfl fun i _ => sq_abs (p i)
+  have hterm : ∀ (a b d bound : ℝ), |d| ≤ bound → -( |a| * |b| * bound ) ≤ a * b * d ∧
+      -( |a| * |b| * bound ) ≤ -(a * b * d) := by
+    intro a b d bound hb
+    have hab : |a * b * d| ≤ |a| * |b| * bound := by
+      rw [abs_mul, abs_mul]
+      exact mul_le_mul_of_nonneg_left hb (mul_nonneg (abs_nonneg a) (abs_nonneg b))
+    exact ⟨(abs_le.mp hab).1, by linarith [(abs_le.mp hab).2]⟩
+  have b1 := (hterm (p 0) (p 1) _ _ h01).1
+  have b2 := (hterm (p 0) (p 1) _ _ h02).1
+  have b3 := (hterm (p 0) (p 2) _ _ h03).2
+  have b4 := (hterm (p 0) (p 2) _ _ h04).1
+  have b5 := (hterm (p 0) (p 3) _ _ h05).2
+  have b6 := (hterm (p 0) (p 3) _ _ h06).2
+  have b7 := (hterm (p 1) (p 2) _ _ h07).1
+  have b8 := (hterm (p 1) (p 2) _ _ h08).1
+  have b9 := (hterm (p 1) (p 3) _ _ h09).1
+  have b10 := (hterm (p 1) (p 3) _ _ h10).2
+  have b11 := (hterm (p 2) (p 3) _ _ h11).1
+  have b12 := (hterm (p 2) (p 3) _ _ h12).1
+  have hcross_ge :
+      -(M * zeroDiagCrossSum u r) ≤
+      2 * (p 0 * p 1 * (slotDotQuat Y 0 1 1 3 - slotDotQuat Y 0 3 1 1) +
+           p 0 * p 1 * (slotDotQuat Y 0 2 1 4 - slotDotQuat Y 0 4 1 2) -
+           p 0 * p 2 * (slotDotQuat Y 0 0 2 3 - slotDotQuat Y 0 3 2 0) +
+           p 0 * p 2 * (slotDotQuat Y 0 2 2 5 - slotDotQuat Y 0 5 2 2) -
+           p 0 * p 3 * (slotDotQuat Y 0 0 3 4 - slotDotQuat Y 0 4 3 0) -
+           p 0 * p 3 * (slotDotQuat Y 0 1 3 5 - slotDotQuat Y 0 5 3 1) +
+           p 1 * p 2 * (slotDotQuat Y 1 0 2 1 - slotDotQuat Y 1 1 2 0) +
+           p 1 * p 2 * (slotDotQuat Y 1 4 2 5 - slotDotQuat Y 1 5 2 4) +
+           p 1 * p 3 * (slotDotQuat Y 1 0 3 2 - slotDotQuat Y 1 2 3 0) -
+           p 1 * p 3 * (slotDotQuat Y 1 3 3 5 - slotDotQuat Y 1 5 3 3) +
+           p 2 * p 3 * (slotDotQuat Y 2 1 3 2 - slotDotQuat Y 2 2 3 1) +
+           p 2 * p 3 * (slotDotQuat Y 2 3 3 4 - slotDotQuat Y 2 4 3 3)) := by
+    unfold zeroDiagCrossSum
+    dsimp [u]
+    linarith
+  have hzd := mul_le_mul_of_nonneg_left (zeroDiagCrossSum_le u r) hM
+  rw [hu_sq] at hzd
+  rw [hexp, hdiag]
+  linarith
+
+/-- **Perturbed `(2 + M) / 3` Quaternion Kato Projection on `ker(divVecQuat) ∩ ker(biaVecQuat)`**:
+For any `X, Y : Fin 4 → Fin 6 → Fin 4 → ℝ`, `r : Fin 6 → ℝ`, and `M ≥ 0` with `divVecQuat X = 0`,
+`biaVecQuat X = 0`, `‖Y_{l,q}‖² = r_q²`, and `HasBoundedCrossTwist Y r M`,
+`∑_{l=0}^3 (∑_{q, m} X_{l,q,m} Y_{l,q,m})² ≤ ((2 + M) / 3) (∑_q r_q²) ‖X‖²`. -/
+theorem perturbed_two_thirds_kato_quat (X Y : Fin 4 → Fin 6 → Fin 4 → ℝ)
+    (r : Fin 6 → ℝ) (M : ℝ) (hM : 0 ≤ M)
+    (hdiv : divVecQuat X = 0) (hbia : biaVecQuat X = 0)
+    (hnorm : ∀ (l : Fin 4) (q : Fin 6), ∑ m : Fin 4, Y l q m ^ 2 = r q ^ 2)
+    (htwist : HasBoundedCrossTwist Y r M) :
+    ∑ l : Fin 4, (∑ q : Fin 6, ∑ m : Fin 4, X l q m * Y l q m) ^ 2 ≤
+      ((2 + M) / 3 : ℝ) * (∑ q : Fin 6, r q ^ 2) *
+        (∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, X l q m ^ 2) := by
+  let p : Fin 4 → ℝ := fun l => ∑ q : Fin 6, ∑ m : Fin 4, X l q m * Y l q m
+  let T : Fin 4 → Fin 6 → Fin 4 → ℝ := fun l q m => p l * Y l q m
+  let P : Fin 4 → Fin 6 → Fin 4 → ℝ := fun l q m =>
+    T l q m - constraintAdjQuat (divVecQuat T) (biaVecQuat T) l q m / 3
+  have hinner : ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, P l q m * X l q m =
+      ∑ l : Fin 4, p l ^ 2 := by
+    have h0 : ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4,
+        constraintAdjQuat (divVecQuat T) (biaVecQuat T) l q m * X l q m = 0 := by
+      have hsym : ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4,
+          constraintAdjQuat (divVecQuat T) (biaVecQuat T) l q m * X l q m =
+        (∑ μ : Fin 4, ∑ m : Fin 4, divVecQuat T μ m * divVecQuat X μ m) +
+          (∑ t : Fin 4, ∑ m : Fin 4, biaVecQuat T t m * biaVecQuat X t m) := by
+        simp only [Fin.sum_univ_four, Fin.sum_univ_six]
+        dsimp [constraintAdjQuat, divVecQuat, biaVecQuat]
         ring
-      rw [hsym, hdiv, hbia]
-      simp
-    have h1 : ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, (b l * u p c) * D l p c =
-        ∑ l : Fin 4, b l ^ 2 := by
+      rw [hsym, hdiv, hbia]; simp
+    have h1 : ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, T l q m * X l q m =
+        ∑ l : Fin 4, p l ^ 2 := by
       refine Finset.sum_congr rfl fun l _ => ?_
-      have hb : ∑ p : Fin 6, ∑ c : Fin 3, (b l * u p c) * D l p c =
-          b l * (∑ p : Fin 6, ∑ c : Fin 3, u p c * D l p c) := by
-        simp only [Fin.sum_univ_six, Fin.sum_univ_three]; ring
-      rw [hb]; dsimp [b]; ring
-    have hexp : ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, P l p c * D l p c =
-        (∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, (b l * u p c) * D l p c) -
-          (∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3,
-            constraintAdj24 (twoFormInterior b u) (twoFormWedge b u) l p c * D l p c) / 3 := by
-      simp only [P, Fin.sum_univ_four, Fin.sum_univ_six, Fin.sum_univ_three]; ring
+      have hp : ∑ q : Fin 6, ∑ m : Fin 4, (p l * Y l q m) * X l q m =
+          p l * (∑ q : Fin 6, ∑ m : Fin 4, X l q m * Y l q m) := by
+        simp only [Fin.sum_univ_six, Fin.sum_univ_four]; ring
+      dsimp [T]; rw [hp]; dsimp [p]; ring
+    have hexp : ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, P l q m * X l q m =
+        (∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, T l q m * X l q m) -
+          (∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4,
+            constraintAdjQuat (divVecQuat T) (biaVecQuat T) l q m * X l q m) / 3 := by
+      simp only [P, Fin.sum_univ_four, Fin.sum_univ_six]; ring
     rw [hexp, h1, h0]; ring
-  let nP2 : ℝ := ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, P l p c ^ 2
-  let nD2 : ℝ := ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, D l p c ^ 2
-  let ip : ℝ := ∑ l : Fin 4, ∑ p : Fin 6, ∑ c : Fin 3, P l p c * D l p c
-  have hCS : ip ^ 2 ≤ nP2 * nD2 := by
-    let idx : Finset (Fin 4 × Fin 6 × Fin 3) := Finset.univ
-    have h1 : ip = ∑ q ∈ idx, P q.1 q.2.1 q.2.2 * D q.1 q.2.1 q.2.2 := by
-      dsimp [ip, idx]
-      rw [← Finset.sum_product', ← Finset.sum_product']
-      rfl
-    have h2 : nP2 = ∑ q ∈ idx, P q.1 q.2.1 q.2.2 ^ 2 := by
-      dsimp [nP2, idx]
-      rw [← Finset.sum_product', ← Finset.sum_product']
-      rfl
-    have h3 : nD2 = ∑ q ∈ idx, D q.1 q.2.1 q.2.2 ^ 2 := by
-      dsimp [nD2, idx]
-      rw [← Finset.sum_product', ← Finset.sum_product']
-      rfl
+  let nP2 : ℝ := ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, P l q m ^ 2
+  let nX2 : ℝ := ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, X l q m ^ 2
+  let ip : ℝ := ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, P l q m * X l q m
+  have hCS : ip ^ 2 ≤ nP2 * nX2 := by
+    let idx : Finset (Fin 4 × Fin 6 × Fin 4) := Finset.univ
+    have h1 : ip = ∑ z ∈ idx, P z.1 z.2.1 z.2.2 * X z.1 z.2.1 z.2.2 := by
+      dsimp [ip, idx]; rw [← Finset.sum_product', ← Finset.sum_product']; rfl
+    have h2 : nP2 = ∑ z ∈ idx, P z.1 z.2.1 z.2.2 ^ 2 := by
+      dsimp [nP2, idx]; rw [← Finset.sum_product', ← Finset.sum_product']; rfl
+    have h3 : nX2 = ∑ z ∈ idx, X z.1 z.2.1 z.2.2 ^ 2 := by
+      dsimp [nX2, idx]; rw [← Finset.sum_product', ← Finset.sum_product']; rfl
     rw [h1, h2, h3]
     exact Finset.sum_mul_sq_le_sq_mul_sq idx
-      (fun q => P q.1 q.2.1 q.2.2) (fun q => D q.1 q.2.1 q.2.2)
-  have hnP_eq := normSq_proj_ker_tensor b u
-  change ip = ∑ l : Fin 4, b l ^ 2 at hinner
+      (fun z => P z.1 z.2.1 z.2.2) (fun z => X z.1 z.2.1 z.2.2)
+  have hdec := normSq_ker_decompQuat T
+  have hTnorm : ∑ l : Fin 4, ∑ q : Fin 6, ∑ m : Fin 4, T l q m ^ 2 =
+      (∑ l : Fin 4, p l ^ 2) * (∑ q : Fin 6, r q ^ 2) := by
+    have h1 : ∀ (l : Fin 4) (q : Fin 6), ∑ m : Fin 4, T l q m ^ 2 = p l ^ 2 * r q ^ 2 := by
+      intro l q
+      dsimp [T]
+      have hmul : ∑ m : Fin 4, (p l * Y l q m) ^ 2 = p l ^ 2 * ∑ m : Fin 4, Y l q m ^ 2 := by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m _ => ?_; ring
+      rw [hmul, hnorm]
+    simp_rw [h1, ← Finset.mul_sum, ← Finset.sum_mul]
+  have hdb := div_add_bia_normSq_ge p Y r M hM hnorm htwist
+  have hnP_le : nP2 ≤ ((2 + M) / 3 : ℝ) * (∑ l : Fin 4, p l ^ 2) * (∑ q : Fin 6, r q ^ 2) := by
+    dsimp [nP2, P, T] at hdec hdb hTnorm ⊢
+    linarith
+  change ip = ∑ l : Fin 4, p l ^ 2 at hinner
   rw [hinner] at hCS
-  have hnb_nn : 0 ≤ ∑ l : Fin 4, b l ^ 2 := Finset.sum_nonneg fun l _ => sq_nonneg (b l)
-  by_cases hnb0 : ∑ l : Fin 4, b l ^ 2 = 0
-  · change ∑ l : Fin 4, b l ^ 2 ≤ _
-    rw [hnb0]
-    have hu_nn : 0 ≤ ∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2 :=
-      Finset.sum_nonneg fun p _ => Finset.sum_nonneg fun c _ => sq_nonneg _
-    have hD_nn : 0 ≤ nD2 :=
-      Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
-        Finset.sum_nonneg fun k _ => sq_nonneg _
-    dsimp [nD2] at hD_nn
+  have hnp_nn : 0 ≤ ∑ l : Fin 4, p l ^ 2 := Finset.sum_nonneg fun l _ => sq_nonneg (p l)
+  have hnX_nn : 0 ≤ nX2 :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+  by_cases hnp0 : ∑ l : Fin 4, p l ^ 2 = 0
+  · change ∑ l : Fin 4, p l ^ 2 ≤ _
+    rw [hnp0]
+    have hr_nn : 0 ≤ ∑ q : Fin 6, r q ^ 2 := Finset.sum_nonneg fun q _ => sq_nonneg (r q)
+    dsimp [nX2] at hnX_nn
     positivity
-  · have hnb_pos : 0 < ∑ l : Fin 4, b l ^ 2 := lt_of_le_of_ne hnb_nn (Ne.symm hnb0)
-    have h1 : nP2 = (2 / 3 : ℝ) * (∑ l : Fin 4, b l ^ 2) *
-        (∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2) := hnP_eq
-    have hCS' : (∑ l : Fin 4, b l ^ 2) * (∑ l : Fin 4, b l ^ 2) ≤
-        (∑ l : Fin 4, b l ^ 2) *
-          ((2 / 3 : ℝ) * (∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2) * nD2) := by
-      calc (∑ l : Fin 4, b l ^ 2) * (∑ l : Fin 4, b l ^ 2)
-          = (∑ l : Fin 4, b l ^ 2) ^ 2 := (sq _).symm
-        _ ≤ nP2 * nD2 := hCS
-        _ = (∑ l : Fin 4, b l ^ 2) *
-              ((2 / 3 : ℝ) * (∑ p : Fin 6, ∑ c : Fin 3, u p c ^ 2) * nD2) := by
-            rw [h1]; ring
-    exact le_of_mul_le_mul_left hCS' hnb_pos
+  · have hnp_pos : 0 < ∑ l : Fin 4, p l ^ 2 := lt_of_le_of_ne hnp_nn (Ne.symm hnp0)
+    have hCS' : (∑ l : Fin 4, p l ^ 2) * (∑ l : Fin 4, p l ^ 2) ≤
+        (∑ l : Fin 4, p l ^ 2) * (((2 + M) / 3 : ℝ) * (∑ q : Fin 6, r q ^ 2) * nX2) := by
+      calc (∑ l : Fin 4, p l ^ 2) * (∑ l : Fin 4, p l ^ 2)
+          = (∑ l : Fin 4, p l ^ 2) ^ 2 := (sq _).symm
+        _ ≤ nP2 * nX2 := hCS
+        _ ≤ (((2 + M) / 3 : ℝ) * (∑ l : Fin 4, p l ^ 2) * (∑ q : Fin 6, r q ^ 2)) * nX2 :=
+            mul_le_mul_of_nonneg_right hnP_le hnX_nn
+        _ = (∑ l : Fin 4, p l ^ 2) * (((2 + M) / 3 : ℝ) * (∑ q : Fin 6, r q ^ 2) * nX2) := by
+            ring
+    exact le_of_mul_le_mul_left hCS' hnp_pos
 
 end TruthMines.Results.YangMills4DStationaryGap
