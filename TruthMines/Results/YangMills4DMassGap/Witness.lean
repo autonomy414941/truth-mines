@@ -9,7 +9,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeReflectionAction
 public import TruthMines.Results.YangMills4DMassGap.Statement
 
 /-!
-# Witnesses, Subsequential Half-Torus Mass-Gap Bridges & Regression Lemmas for `YangMills4DMassGap`
+# Witnesses and Regression Lemmas for `YangMills4DMassGap`
 
 Machine-checked sanity, bridge, positive-regression, and exclusion theorems (`0 sorry`)
 accompanying `TruthMines.Results.YangMills4DMassGap.Statement`:
@@ -18,17 +18,11 @@ accompanying `TruthMines.Results.YangMills4DMassGap.Statement`:
   definitional agreement with `Core` on `SUN N`, intertwining of `siteReflectConfig` with
   `reflection` under `periodicLift`, exact `SU(2)` 1-loop slope `11 / (3 π²)`, and integral
   evaluation of `latticeSchwinger`.
-* `wilson4D_subseq_continuum_os_mass_gap`, `wilson4D_continuum_os_mass_gap`,
-  `wilson4D_continuum_os_mass_gap_of_wrapAround`, `reflectedTestPair_uniformlyNonCoincident`, and
-  `wilson4D_reflectedDouble_subseq_os_mass_gap`: bridges uniform half-torus (`2 * n ≤ L_{φ k}(0)`)
-  exponential decay of `latticePolyConnected` (or the physical reflected-double lattice pairing
-  `latticeReflectedPolyConnected`) along any strictly monotone subsequence `φ` across a dense
-  family of separated positive-time test polynomials directly to `HasOSTimeMassGap`, verifying that
-  every reflected pair of strictly positive-time non-coincident tests is automatically
-  `UniformlyNonCoincident` at all forward shifts `t ≥ 0`. Also includes the scalar periodic toy
-  model `periodicWrapAround_pos_and_halfTorus_decay` paired with
-  `periodic_eq_zero_of_all_nat_exp_decay` (showing why half-torus restriction `2 * n ≤ L₀` is
-  essential on periodic tori).
+* `reflectedTestPair_uniformlyNonCoincident` supplies the separated test used in
+  `GridBridge`. The latter derives density, fixed-time convergence and the spectral
+  implication for both clauses using bounds on a moving grid of compact single words.
+  The scalar examples `periodicWrapAround_pos_and_halfTorus_decay` and
+  `periodic_eq_zero_of_all_nat_exp_decay` illustrate finite-volume periodicity.
 * `hasReflectedDoubleOffDiagLimit_of_zeroShiftEq`,
   `hasReflectedDoubleOffDiagLimit_of_partnerDefectZero`,
   `hasReflectedDoubleOffDiagLimit_siteCenteredScalarUnit`,
@@ -97,132 +91,7 @@ theorem latticeSchwinger_apply {G Label : Type} [TopologicalSpace G] [CompactSpa
   filter_upwards [(latticeCorrelation_memLp μ O a w).coeFn_toLp] with x hx
   simp [hx, smul_eq_mul]
 
-/-! ## 1. Subsequential Half-Torus Exponential Clustering & Reflected-Double Bridge to `HasOSTimeMassGap` -/
-
-noncomputable def latticePolyConnected {G Label : Type} [TopologicalSpace G] [CompactSpace G]
-    [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
-    (O : Label → C(LinkField G, ℂ)) (a : ℝ) (p : Schwinger.TestPolynomial Label) (n : ℕ) : ℂ :=
-  let S := latticeSchwinger μ O a; let vac := Finsupp.single (Schwinger.vacuumWord Label) (1 : ℂ)
-  Schwinger.schwingerPair S p (Schwinger.advancePolynomial (Real.toNNReal (a * (n : ℝ))) p) -
-    star (Schwinger.schwingerPair S vac p) * Schwinger.schwingerPair S vac p
-
-/-- Subsequential bridge (`φ : ℕ → ℕ`, `Tendsto φ atTop atTop`, e.g. any `StrictMono φ`) from
-uniform half-torus (`2 * n ≤ L_{φ k}(0)`) exponential decay of `periodicWilsonLaw` connected
-correlators at physical rate `Δ > 0` across a dense test-polynomial family to `HasOSTimeMassGap`. -/
-theorem wilson4D_subseq_continuum_os_mass_gap {G Label' J : Type} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
-    {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
-    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
-    {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)
-    (O' : ℕ → Label' → C(LinkField G, ℂ)) {F' : Schwinger.Family Label'}
-    (hOS' : Schwinger.ScalarOSTimeData F')
-    (q : J → Schwinger.TestPolynomial Label')
-    (hq : DenseRange (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)))
-    {Δ : ℝ} (hΔ : 0 < Δ)
-    (hconv : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ (j : J) (t : ℝ≥0), Tendsto (fun k =>
-        latticePolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) (O' (φ k)) (a (φ k))
-          (q j) ⌊(t : ℝ) / a (φ k)⌋₊)
-        atTop (𝓝 (PhysicalScaleLimit.connected (Schwinger.intrinsicT hOS') (Schwinger.intrinsicVacuum hOS')
-          (FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)) t)))
-    (hdecay : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ j : J, ∃ C : ℝ, ∀ᶠ k in atTop, ∀ n : ℕ, 2 * n ≤ L (φ k) 0 →
-        ‖latticePolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) (O' (φ k)) (a (φ k)) (q j) n‖ ≤
-          C * Real.exp (-Δ * (a (φ k) * (n : ℝ)))) :
-    HasOSTimeMassGap hOS' Δ ∧
-      (∀ t : ℝ≥0, 0 < t → ‖vacuumRestriction (Schwinger.intrinsicT hOS' t) (Schwinger.intrinsicVacuum hOS')‖ < 1) := by
-  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-  obtain ⟨h₀, hAdd, hPos, _, hΩunit, hΩ⟩ := Schwinger.intrinsic_time_semigroup_quantization hOS'
-  have hmesh_pos : ∀ k, 0 < a (φ k) := fun k => hTr.mesh_pos (φ k)
-  have hmesh_zero : Tendsto (fun k => a (φ k)) atTop (𝓝 0) := hTr.mesh_zero.comp hφ
-  have hvol0 : Tendsto (fun k => a (φ k) * (L (φ k) 0 : ℝ)) atTop atTop := (hTr.phys_vol 0).comp hφ
-  have hGap : HasOSTimeMassGap hOS' Δ := fun u => by
-    apply (vacuum_spectrum_iff_connected_decay (Schwinger.intrinsicT hOS' u) (hPos u).1
-      (Schwinger.intrinsicVacuum hOS') (hΩ u) hΩunit
-      (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j))
-      hq (Real.exp_pos _)).mpr
-    intro j
-    obtain ⟨C, hC⟩ := hdecay j
-    refine ⟨C, fun m => ?_⟩
-    let s : ℝ≥0 := m • u
-    have hhalf : ∀ᶠ k in atTop, 2 * ⌊(s : ℝ) / a (φ k)⌋₊ ≤ L (φ k) 0 := by
-      filter_upwards [(tendsto_atTop.mp hvol0) (2 * (s : ℝ))] with k hk
-      have hle := (PhysicalScaleLimit.latticeElapsed_interval (hmesh_pos k) s.property).1
-      unfold PhysicalScaleLimit.latticeElapsed at hle
-      have hmul : a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ) ≤ a (φ k) * (L (φ k) 0 : ℝ) :=
-        calc a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ)
-            = 2 * (a (φ k) * (⌊(s : ℝ) / a (φ k)⌋₊ : ℝ)) := by push_cast; ring
-          _ ≤ 2 * (s : ℝ) := mul_le_mul_of_nonneg_left hle zero_le_two
-          _ ≤ a (φ k) * (L (φ k) 0 : ℝ) := hk
-      exact Nat.cast_le.mp (le_of_mul_le_mul_left hmul (hmesh_pos k))
-    have hbd : ∀ᶠ k in atTop,
-        ‖latticePolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) (O' (φ k)) (a (φ k))
-          (q j) ⌊(s : ℝ) / a (φ k)⌋₊‖ ≤
-          C * Real.exp (-Δ * PhysicalScaleLimit.latticeElapsed (a (φ k)) (s : ℝ)) :=
-      (hC.and hhalf).mono fun k ⟨hkC, hkH⟩ => hkC _ hkH
-    have hlim := PhysicalScaleLimit.uniform_decay_passes hmesh_pos s.property hmesh_zero (hconv j s) hbd
-    rw [PhysicalScaleLimit.connected, PhysicalScaleLimit.time_semigroup_nsmul _ h₀ hAdd u m] at hlim
-    have hexp : -Δ * (s : ℝ) = (m : ℝ) * (-Δ * (u : ℝ)) := by
-      dsimp [s]; simp [nsmul_eq_mul, mul_left_comm]
-    calc
-      _ ≤ C * Real.exp (-Δ * (s : ℝ)) := hlim
-      _ = _ := by rw [hexp, Real.exp_nat_mul]
-  exact ⟨hGap, fun t ht => ((real_spectrum_subset_iff_norm_le _ ((hPos t).1.orthogonalProjectionOnto_comp _)
-    (Real.exp_pos _).le).mp (hGap t)).trans_lt (Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_neg_of_pos hΔ) ht))⟩
-
-theorem wilson4D_continuum_os_mass_gap {G Label J : Type} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
-    {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
-    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
-    (O : ℕ → Label → C(LinkField G, ℂ)) {F : Schwinger.Family Label}
-    (hOSTime : Schwinger.ScalarOSTimeData F)
-    (q : J → Schwinger.TestPolynomial Label)
-    (hq : DenseRange (fun j => FormDomain.quantize (Schwinger.schwingerForm F hOSTime.reflected) (q j)))
-    {Δ : ℝ} (hΔ : 0 < Δ)
-    (hconv : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ (j : J) (t : ℝ≥0), Tendsto (fun k =>
-        latticePolyConnected (periodicWilsonLaw ρ (L k) (β k)) (O k) (a k) (q j) ⌊(t : ℝ) / a k⌋₊)
-        atTop (𝓝 (PhysicalScaleLimit.connected (Schwinger.intrinsicT hOSTime) (Schwinger.intrinsicVacuum hOSTime)
-          (FormDomain.quantize (Schwinger.schwingerForm F hOSTime.reflected) (q j)) t)))
-    (hdecay : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ j : J, ∃ C : ℝ, ∀ᶠ k in atTop, ∀ n : ℕ, 2 * n ≤ L k 0 →
-        ‖latticePolyConnected (periodicWilsonLaw ρ (L k) (β k)) (O k) (a k) (q j) n‖ ≤
-          C * Real.exp (-Δ * (a k * (n : ℝ)))) :
-    HasOSTimeMassGap hOSTime Δ ∧
-      (∀ t : ℝ≥0, 0 < t → ‖vacuumRestriction (Schwinger.intrinsicT hOSTime t) (Schwinger.intrinsicVacuum hOSTime)‖ < 1) :=
-  wilson4D_subseq_continuum_os_mass_gap ρ hρ hTr tendsto_id O hOSTime q hq hΔ hconv hdecay
-
-theorem wilson4D_continuum_os_mass_gap_of_wrapAround {G Label J : Type} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
-    {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
-    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
-    (O : ℕ → Label → C(LinkField G, ℂ)) {F : Schwinger.Family Label}
-    (hOSTime : Schwinger.ScalarOSTimeData F)
-    (q : J → Schwinger.TestPolynomial Label)
-    (hq : DenseRange (fun j => FormDomain.quantize (Schwinger.schwingerForm F hOSTime.reflected) (q j)))
-    {Δ : ℝ} (hΔ : 0 < Δ)
-    (hconv : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ (j : J) (t : ℝ≥0), Tendsto (fun k =>
-        latticePolyConnected (periodicWilsonLaw ρ (L k) (β k)) (O k) (a k) (q j) ⌊(t : ℝ) / a k⌋₊)
-        atTop (𝓝 (PhysicalScaleLimit.connected (Schwinger.intrinsicT hOSTime) (Schwinger.intrinsicVacuum hOSTime)
-          (FormDomain.quantize (Schwinger.schwingerForm F hOSTime.reflected) (q j)) t)))
-    (hwrap : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ j : J, ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ k in atTop, ∀ n : ℕ, n ≤ L k 0 →
-        ‖latticePolyConnected (periodicWilsonLaw ρ (L k) (β k)) (O k) (a k) (q j) n‖ ≤
-          C * (Real.exp (-Δ * (a k * (n : ℝ))) + Real.exp (-Δ * (a k * ((L k 0 - n : ℕ) : ℝ))))) :
-    HasOSTimeMassGap hOSTime Δ ∧
-      (∀ t : ℝ≥0, 0 < t → ‖vacuumRestriction (Schwinger.intrinsicT hOSTime t) (Schwinger.intrinsicVacuum hOSTime)‖ < 1) := by
-  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-  refine wilson4D_continuum_os_mass_gap ρ hρ hTr O hOSTime q hq hΔ hconv (fun j => ?_)
-  obtain ⟨C, hC0, hC⟩ := hwrap j
-  refine ⟨2 * C, hC.mono fun k hk n hn2 => ?_⟩
-  have hnL : n ≤ L k 0 := by omega
-  have hsub : (n : ℝ) ≤ ((L k 0 - n : ℕ) : ℝ) := by exact_mod_cast (by omega : n ≤ L k 0 - n)
-  have hexp_le : Real.exp (-Δ * (a k * ((L k 0 - n : ℕ) : ℝ))) ≤ Real.exp (-Δ * (a k * (n : ℝ))) :=
-    Real.exp_le_exp.mpr (by nlinarith [mul_pos hΔ (hTr.mesh_pos k), hsub])
-  calc ‖latticePolyConnected (periodicWilsonLaw ρ (L k) (β k)) (O k) (a k) (q j) n‖
-      ≤ C * (Real.exp (-Δ * (a k * (n : ℝ))) + Real.exp (-Δ * (a k * ((L k 0 - n : ℕ) : ℝ)))) := hk n hnL
-    _ ≤ 2 * C * Real.exp (-Δ * (a k * (n : ℝ))) := by nlinarith [hC0, hexp_le]
+/-! ## 1. Separated products and the finite periodic time direction -/
 
 /-- Every reflected product `reflectedTestPair timeFlip f (translationTest n (-timeVector t) g)` of
 strictly positive-time, internally non-coincident tests `f` and `g` is automatically
@@ -302,105 +171,6 @@ theorem reflectedTestPair_uniformlyNonCoincident {m n : ℕ} (f : Schwinger.Test
       have heq : L₂ X j₁ - L₂ X j₂ = X (Fin.natAdd m j₁) - X (Fin.natAdd m j₂) := by
         dsimp [L₂]; abel
       rwa [heq] at hsep
-
-/-- Lift a `PositiveWord Label'` to `PositiveWord (Label' ⊕ Label')` via `Sum.inl` (`O'`). -/
-def inlPositiveWord {Label' : Type*} (w : Schwinger.PositiveWord Label') :
-    Schwinger.PositiveWord (Label' ⊕ Label') :=
-  ⟨w.degree, Sum.inl ∘ w.labels, w.test, w.future⟩
-
-/-- Lift a `PositiveWord Label'` to `PositiveWord (Label' ⊕ Label')` via `Sum.inr`
-(`reflectedPartnerObs O'`). -/
-def inrPositiveWord {Label' : Type*} (w : Schwinger.PositiveWord Label') :
-    Schwinger.PositiveWord (Label' ⊕ Label') :=
-  ⟨w.degree, Sum.inr ∘ w.labels, w.test, w.future⟩
-
-/-- Lift a `TestPolynomial Label'` to `Sum.inl` (`O'`) or `Sum.inr` (`reflectedPartnerObs O'`). -/
-noncomputable def inlTestPolynomial {Label' : Type*} :
-    Schwinger.TestPolynomial Label' →ₗ[ℂ] Schwinger.TestPolynomial (Label' ⊕ Label') :=
-  Schwinger.realizePolynomial (fun w => Finsupp.single (inlPositiveWord w) 1)
-
-noncomputable def inrTestPolynomial {Label' : Type*} :
-    Schwinger.TestPolynomial Label' →ₗ[ℂ] Schwinger.TestPolynomial (Label' ⊕ Label') :=
-  Schwinger.realizePolynomial (fun w => Finsupp.single (inrPositiveWord w) 1)
-
-/-- Physical reflected-double lattice connected correlator pairing `inrTestPolynomial p`
-(`reflectedPartnerObs O'`) on the reflected half-space with `inlTestPolynomial p` (`O'`) advanced
-by `n` lattice steps on the forward half-space. -/
-noncomputable def latticeReflectedPolyConnected {G Label' : Type} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
-    (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
-    (O' : ℕ → Label' → C(LinkField G, ℂ)) (k : ℕ) (a : ℝ)
-    (p : Schwinger.TestPolynomial Label') (n : ℕ) : ℂ :=
-  let S₂ := latticeSchwinger μ (reflectedDoubleObs O' k) a
-  let vac₂ := Finsupp.single (Schwinger.vacuumWord (Label' ⊕ Label')) (1 : ℂ)
-  Schwinger.schwingerPair S₂ (inrTestPolynomial p)
-    (Schwinger.advancePolynomial (Real.toNNReal (a * (n : ℝ))) (inlTestPolynomial p)) -
-    star (Schwinger.schwingerPair S₂ vac₂ (inrTestPolynomial p)) *
-      Schwinger.schwingerPair S₂ vac₂ (inlTestPolynomial p)
-
-/-- Subsequential physical reflected-double mass-gap bridge: uniform half-torus exponential decay
-of `latticeReflectedPolyConnected` along `φ` (`StrictMono φ`) together with convergence to the
-continuum connected pairing across a dense family of positive-time polynomials yields
-`HasOSTimeMassGap hOS' Δ` (matching the universal clause of `HasYangMills4DMassGapWithSlope`). -/
-theorem wilson4D_reflectedDouble_subseq_os_mass_gap {G Label' J : Type} [Group G]
-    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
-    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
-    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
-    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
-    {φ : ℕ → ℕ} (hφ : StrictMono φ)
-    (O' : ℕ → Label' → C(LinkField G, ℂ)) {F' : Schwinger.Family Label'}
-    (hOS' : Schwinger.ScalarOSTimeData F')
-    (q : J → Schwinger.TestPolynomial Label')
-    (hq : DenseRange (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)))
-    {Δ : ℝ} (_hΔ : 0 < Δ)
-    (hconv : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ (j : J) (t : ℝ≥0), Tendsto (fun k =>
-        latticeReflectedPolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) O' (φ k) (a (φ k))
-          (q j) ⌊(t : ℝ) / a (φ k)⌋₊)
-        atTop (𝓝 (PhysicalScaleLimit.connected (Schwinger.intrinsicT hOS') (Schwinger.intrinsicVacuum hOS')
-          (FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)) t)))
-    (hdecay : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-      ∀ j : J, ∃ C : ℝ, ∀ᶠ k in atTop, ∀ n : ℕ, 2 * n ≤ L (φ k) 0 →
-        ‖latticeReflectedPolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) O' (φ k) (a (φ k))
-          (q j) n‖ ≤ C * Real.exp (-Δ * (a (φ k) * (n : ℝ)))) :
-    HasOSTimeMassGap hOS' Δ := by
-  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-  obtain ⟨h₀, hAdd, hPos, _, hΩunit, hΩ⟩ := Schwinger.intrinsic_time_semigroup_quantization hOS'
-  have hmesh_pos : ∀ k, 0 < a (φ k) := fun k => hTr.mesh_pos (φ k)
-  have hmesh_zero : Tendsto (fun k => a (φ k)) atTop (𝓝 0) := hTr.mesh_zero.comp hφ.tendsto_atTop
-  have hvol0 : Tendsto (fun k => a (φ k) * (L (φ k) 0 : ℝ)) atTop atTop :=
-    (hTr.phys_vol 0).comp hφ.tendsto_atTop
-  intro u
-  apply (vacuum_spectrum_iff_connected_decay (Schwinger.intrinsicT hOS' u) (hPos u).1
-    (Schwinger.intrinsicVacuum hOS') (hΩ u) hΩunit
-    (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j))
-    hq (Real.exp_pos _)).mpr
-  intro j
-  obtain ⟨C, hC⟩ := hdecay j
-  refine ⟨C, fun m => ?_⟩
-  let s : ℝ≥0 := m • u
-  have hhalf : ∀ᶠ k in atTop, 2 * ⌊(s : ℝ) / a (φ k)⌋₊ ≤ L (φ k) 0 := by
-    filter_upwards [(tendsto_atTop.mp hvol0) (2 * (s : ℝ))] with k hk
-    have hle := (PhysicalScaleLimit.latticeElapsed_interval (hmesh_pos k) s.property).1
-    unfold PhysicalScaleLimit.latticeElapsed at hle
-    have hmul : a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ) ≤ a (φ k) * (L (φ k) 0 : ℝ) :=
-      calc a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ)
-          = 2 * (a (φ k) * (⌊(s : ℝ) / a (φ k)⌋₊ : ℝ)) := by push_cast; ring
-        _ ≤ 2 * (s : ℝ) := mul_le_mul_of_nonneg_left hle zero_le_two
-        _ ≤ a (φ k) * (L (φ k) 0 : ℝ) := hk
-    exact Nat.cast_le.mp (le_of_mul_le_mul_left hmul (hmesh_pos k))
-  have hbd : ∀ᶠ k in atTop,
-      ‖latticeReflectedPolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) O' (φ k) (a (φ k))
-        (q j) ⌊(s : ℝ) / a (φ k)⌋₊‖ ≤
-        C * Real.exp (-Δ * PhysicalScaleLimit.latticeElapsed (a (φ k)) (s : ℝ)) :=
-    (hC.and hhalf).mono fun k ⟨hkC, hkH⟩ => hkC _ hkH
-  have hlim := PhysicalScaleLimit.uniform_decay_passes hmesh_pos s.property hmesh_zero (hconv j s) hbd
-  rw [PhysicalScaleLimit.connected, PhysicalScaleLimit.time_semigroup_nsmul _ h₀ hAdd u m] at hlim
-  have hexp : -Δ * (s : ℝ) = (m : ℝ) * (-Δ * (u : ℝ)) := by
-    dsimp [s]; simp [nsmul_eq_mul, mul_left_comm]
-  calc
-    _ ≤ C * Real.exp (-Δ * (s : ℝ)) := hlim
-    _ = _ := by rw [hexp, Real.exp_nat_mul]
 
 /-- Scalar `L₀`-periodic wrap-around sample demonstrating non-contradiction of the half-torus
 restriction `2 * n ≤ L₀` (paired with `periodic_eq_zero_of_all_nat_exp_decay` below). -/

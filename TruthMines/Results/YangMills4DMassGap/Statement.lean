@@ -44,7 +44,7 @@ and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills Theory*, Clay Mathe
    The specified continuum pairing uses all original labels. A mixed pairing need not have
    the same limit. Site reflection with floor sampling needs a one-cell translation of the
    temporal test, and convergence for running linear combinations requires justification.
-   The odd exclusion concerns the renormalized pairing, not coefficient growth alone.
+   The odd exclusion tests growth of the renormalized pairing.
    The plane clause fixes the available stencils but does not require six nonzero OS states.
 * **Relation to Jaffe–Witten §4**: Compared to Jaffe–Witten §4, this specification is stronger in
   requiring the continuum theory to arise as a scaling limit of 4D periodic-torus Wilson lattice
@@ -194,9 +194,9 @@ def reflectedPartnerObs {G Label' : Type} [Group G] [TopologicalSpace G] [IsTopo
   continuous_toFun := continuous_star.comp ((O' k l).continuous.comp continuous_reflection)
 
 /-- Combined `Label' ⊕ Label'` observable family pairing each label `Sum.inl l` (`O' k l`)
-with its site-reflected partner `Sum.inr l` (`reflectedPartnerObs O' k l`), so that physical
-reflection-positive lattice pairings of `O'` are off-diagonal correlations of
-`reflectedDoubleObs O'`. -/
+with its site-reflected partner `Sum.inr l` (`reflectedPartnerObs O' k l`). With floor
+sampling, the negative of a generic time lies in cell `-n-1` when the original lies
+in cell `n`. A site-reflected pairing must account for this shift. -/
 def reflectedDoubleObs {G Label' : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     (O' : ℕ → Label' → C(LinkField G, ℂ)) (k : ℕ) : Label' ⊕ Label' → C(LinkField G, ℂ) :=
   Sum.elim (O' k) (reflectedPartnerObs O' k)
