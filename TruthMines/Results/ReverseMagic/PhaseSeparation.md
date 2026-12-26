@@ -1,6 +1,6 @@
 # One parallel phase layer between two Cliffords versus a shallow circuit on either side of one Clifford
 
-Paper theorem, 26 December 2026. This note gives a state separation at the second level of the magic hierarchy. It also gives a bounded-degree low-energy version for each prescribed final depth. The construction changes both the code input and the local isometry in Anchors.md. It uses only binary codes.
+Paper theorem, 26 December 2026. This note gives a state separation at the second level of the magic hierarchy. It also gives a bounded-degree low-energy version for each prescribed final depth. The construction changes both the code input and the local isometry in Anchors.md. It uses only binary codes. For a complete fixed-depth proof take Sections 1-3 here, PhaseBound.md and Sections 5-6 here. Section 4 explains how to use the earlier quantitative estimates as well.
 
 ## 1. Result
 
