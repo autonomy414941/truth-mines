@@ -69,6 +69,66 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace
 local notation "I₀" => 𝓘(ℝ,E)
 local notation "Fld" => PseudoRiemannianMetric.TangentField I₀ M
 
+/-- The actual inverse-metric trace commutes with differentiation in a
+normal extension of a true tangent frame. This statement uses only the
+actual field regularity and the induced derivative on those extensions. -/
+theorem metricTrace_rate_normalFrame (g : PseudoRiemannianMetric I₀ M)
+    (D : CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _))
+    (hc : g.Compatible D) (K : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
+    {p : M} {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Module.Basis ι ℝ (TangentSpace I₀ p)) (F : ι → Fld)
+    (hb : ∀ i, F i p = b i) (hF : ∀ i, MDiffAt (T% (F i)) p)
+    (hz : ∀ i, D (F i) p = 0) (t : TangentSpace I₀ p)
+    (hK : ∀ i j, MDiffAt (fun q => K q (F i q) (F j q)) p)
+    (hRate : ∀ i j, mvfderiv I₀ (fun q => K q (F i q) (F j q)) p t =
+      SpacelikeMarking.covariantSecondFormAt D K p t (b i) (b j)) :
+    MDiffAt (fun q => g.metricTrace q (K q)) p ∧
+    mvfderiv I₀ (fun q => g.metricTrace q (K q)) p t =
+      ∑ i, ∑ j, (ChartMetricGram.gram g p b)⁻¹ i j *
+        SpacelikeMarking.covariantSecondFormAt D K p t (b i) (b j) := by
+  classical
+  let G : M → Matrix ι ι ℝ := fun q i j => g.form q (F i q) (F j q)
+  let P (i j : ι) (q : M) := K q (F i q) (F j q)
+  let A (i j : ι) : M → ℝ := fun q => (G q)⁻¹ i j
+  let C (i j : ι) : M → ℝ := fun _ => (ChartMetricGram.gram g p b)⁻¹ i j
+  have hGp : G p = ChartMetricGram.gram g p b := by
+    ext i j
+    simp [G,ChartMetricGram.gram,hb]
+  obtain ⟨hnear,hjet⟩ := NormalFrame.moving_frame_metric g D hc b F hb hF hz
+  have hP (i j : ι) : MDiffAt (P i j) p := hK i j
+  have hScal : (fun q => g.metricTrace q (K q)) =ᶠ[𝓝 p] (∑ i, ∑ j, A i j * P i j) := by
+    filter_upwards [hnear] with q hq
+    obtain ⟨B,hB⟩ := hq
+    have hGq : ChartMetricGram.gram g q B = G q := by
+      ext i j; simp [G,ChartMetricGram.gram,hB]
+    change g.metricTrace q (K q) = _
+    rw [g.metricTrace_eq_inverseGram_sum q B (K q),hGq]
+    simp only [hB,Finset.sum_apply,Pi.mul_apply,A,P]
+  have hsame (i j : ι) : ScalarFirstJet.Same I₀ p (A i j) (C i j) := by
+    have h := ScalarFirstJet.Same.const_of_zero (hjet i j)
+    change ScalarFirstJet.Same I₀ p (A i j) (fun _ => (G p)⁻¹ i j) at h
+    rw [hGp] at h
+    exact h
+  have hsum : ScalarFirstJet.Same I₀ p (∑ i, ∑ j, A i j * P i j)
+      (∑ i, ∑ j, C i j * P i j) :=
+    ScalarFirstJet.Same.sum fun i => ScalarFirstJet.Same.sum fun j =>
+      (hsame i j).mul (ScalarFirstJet.Same.self (hP i j))
+  have htotal := (ScalarFirstJet.Same.of_eventually hScal hsum.differentiable_left).trans hsum
+  refine ⟨htotal.differentiable_left, ?_⟩
+  have dP (i j : ι) : mvfderiv I₀ (P i j) p t = SpacelikeMarking.covariantSecondFormAt D K p t (b i) (b j) := by
+    exact hRate i j
+  rw [htotal.derivative t]
+  have dterm (i j : ι) : MDiffAt (C i j * P i j) p := mdifferentiableAt_const.mul (hP i j)
+  rw [ScalarFirstJet.rate_sum _ (fun i => MDifferentiableAt.sum fun j _ => dterm i j)]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [ScalarFirstJet.rate_sum _ (dterm i)]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [mvfderiv_mul (show MDiffAt (C i j) p from mdifferentiableAt_const) (hP i j)]
+  simp only [C,mvfderiv_const,ContinuousLinearMap.zero_apply,smul_zero,add_zero,zero_add,
+    ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,smul_eq_mul,dP]
+
 /-- Metric trace commutes with the actual covariant derivative of Ricci.
 A point-normal extension of a true frame supplies the varying inverse
 Gram matrix and its zero first jet. -/
@@ -83,50 +143,11 @@ theorem scalarCurvature_rate_normalFrame (g : PseudoRiemannianMetric I₀ M)
     (hz : ∀ i, D (F i) p = 0) (t : (TangentSpace I₀ p)) :
     MDiffAt (fun q => g.scalarCurvature q D hs ht) p ∧ mvfderiv I₀ (fun q => g.scalarCurvature q D hs ht) p t =
       ∑ i, ∑ j, (ChartMetricGram.gram g p b)⁻¹ i j * (SpacelikeMarking.covariantSecondFormAt D (ricciTensor D hs ht)) p t (b i) (b j) := by
-  classical
-  let G : M → Matrix ι ι ℝ := fun q i j => g.form q (F i q) (F j q)
-  let P (i j : ι) (q : M) := (ricciTensor D hs ht) q (F i q) (F j q)
-  let A (i j : ι) : M → ℝ := fun q => (G q)⁻¹ i j
-  let C (i j : ι) : M → ℝ := fun _ => (ChartMetricGram.gram g p b)⁻¹ i j
-  have hGp : G p = ChartMetricGram.gram g p b := by
-    ext i j
-    simp [G,ChartMetricGram.gram,hb]
-  obtain ⟨hnear,hjet⟩ := NormalFrame.moving_frame_metric g D hc b F hb hF hz
-  have hP (i j : ι) : MDiffAt (P i j) p :=
-    (ricciRate_trace D hs ht (F i) (F j) (hF i) (hF j) t).1
-  have hScal : (fun q => g.scalarCurvature q D hs ht) =ᶠ[𝓝 p] (∑ i, ∑ j, A i j * P i j) := by
-    filter_upwards [hnear] with q hq
-    obtain ⟨B,hB⟩ := hq
-    have hGq : ChartMetricGram.gram g q B = G q := by
-      ext i j; simp [G,ChartMetricGram.gram,hB]
-    change g.metricTrace q ((ricciTensor D hs ht) q) = _
-    rw [g.metricTrace_eq_inverseGram_sum q B ((ricciTensor D hs ht) q),hGq]
-    simp only [hB,Finset.sum_apply,Pi.mul_apply,A,P]
-  have hsame (i j : ι) : ScalarFirstJet.Same I₀ p (A i j) (C i j) := by
-    have h := ScalarFirstJet.Same.const_of_zero (hjet i j)
-    change ScalarFirstJet.Same I₀ p (A i j) (fun _ => (G p)⁻¹ i j) at h
-    rw [hGp] at h
-    exact h
-  have hsum : ScalarFirstJet.Same I₀ p (∑ i, ∑ j, A i j * P i j)
-      (∑ i, ∑ j, C i j * P i j) :=
-    ScalarFirstJet.Same.sum fun i => ScalarFirstJet.Same.sum fun j =>
-      (hsame i j).mul (ScalarFirstJet.Same.self (hP i j))
-  have htotal := (ScalarFirstJet.Same.of_eventually hScal hsum.differentiable_left).trans hsum
-  refine ⟨htotal.differentiable_left, ?_⟩
-  have dP (i j : ι) : mvfderiv I₀ (P i j) p t = (SpacelikeMarking.covariantSecondFormAt D (ricciTensor D hs ht)) p t (b i) (b j) := by
-    have h := ricciRate_eqAt D hs ht (F i) (F j) (hF i) (hF j) t
-    simpa only [ricciRate,P,hb,hz,ContinuousLinearMap.zero_apply,map_zero,zero_apply,sub_zero] using h.symm
-  rw [htotal.derivative t]
-  have dterm (i j : ι) : MDiffAt (C i j * P i j) p := mdifferentiableAt_const.mul (hP i j)
-  rw [ScalarFirstJet.rate_sum _ (fun i => MDifferentiableAt.sum fun j _ => dterm i j)]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [ScalarFirstJet.rate_sum _ (dterm i)]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [mvfderiv_mul (show MDiffAt (C i j) p from mdifferentiableAt_const) (hP i j)]
-  simp only [C,mvfderiv_const,ContinuousLinearMap.zero_apply,smul_zero,add_zero,zero_add,
-    ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,smul_eq_mul,dP]
+  refine metricTrace_rate_normalFrame g D hc (ricciTensor D hs ht) b F hb hF hz t
+    (fun i j => (ricciRate_trace D hs ht (F i) (F j) (hF i) (hF j) t).1) ?_
+  intro i j
+  have h := ricciRate_eqAt D hs ht (F i) (F j) (hF i) (hF j) t
+  simpa only [ricciRate,hb,hz,zero_apply,map_zero,sub_zero] using h.symm
 
 /-- The genuine twice-contracted Bianchi identity in any chosen tangent
 basis, evaluated on each of its vectors. The tensorial final slot is
