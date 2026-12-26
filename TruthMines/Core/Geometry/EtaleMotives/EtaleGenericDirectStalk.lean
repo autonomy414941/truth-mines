@@ -32,7 +32,7 @@ open TruthMines.Core.Geometry.EtaleMotives.CurveGeometricGerm
 open TruthMines.Core.Geometry.EtaleMotives.CurveGenericStalk
 
 set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEqAttrib.useBackward true
+set_option backward.defeqAttrib.useBackward true
 set_option maxHeartbeats 300000
 
 namespace TruthMines.Core.Geometry.EtaleMotives.EtaleGenericDirectStalk
@@ -96,6 +96,7 @@ private theorem affineGenericLift {W : Scheme.{u}} [IsAffine W]
   let L := limitRing s f
   letI : Field L := hL.toField
   letI : IsSepClosed (ResidueField L) := hres
+  letI : HenselianLocalRing L := Field.henselian L
   let k := (pointToLimit s f z).hom
   letI : IsLocalHom k := ⟨fun a ha => isUnit_iff_ne_zero.mpr (by
     intro hz
@@ -103,7 +104,7 @@ private theorem affineGenericLift {W : Scheme.{u}} [IsAffine W]
     exact not_isUnit_zero ha)⟩
   have hq : Spec.map (pointToLimit s f z) ≫ limitSchemeMap s f = z.left := by
     rw [specMap_affineMap,pointToLimit_Y,affineMap_affineRingMap]
-  obtain ⟨l,hl,hr⟩ := localPointLift (limitSchemeMap s f) k g w (hw.trans hq.symm)
+  obtain ⟨l,hl,hr⟩ := localPointLift (C:=L) (limitSchemeMap s f) k g w (hw.trans hq.symm)
   let b := affineRingMap l
   have hb : g.appTop ≫ b = limitBase s f := by
     rw [← affineRingMap_affineMap (Z:=Y) (limitBase s f),← hl]
@@ -133,8 +134,9 @@ theorem genericPointedBase_nonempty_hom
       Nonempty ((pointedBase (ChowPush.genericMap X) z).obj W ⟶ V) := by
   let j := ChowPush.genericMap X
   let x := genericPoint X
-  obtain ⟨U,hU,hx,-⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
+  obtain ⟨U',hU,hx,-⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
     (show x ∈ (⊤ : X.Opens) by trivial)
+  let U : X.Opens := U'
   letI : Nonempty U := ⟨⟨x,hx⟩⟩
   letI : IsAffine U.toScheme := hU
   letI : IsIntegral U.toScheme := isIntegral_of_isOpenImmersion U.ι
@@ -148,14 +150,14 @@ theorem genericPointedBase_nonempty_hom
     rw [← Scheme.Hom.comp_apply,Category.assoc,hf,Scheme.Hom.comp_apply]
     exact (congrArg j (Subsingleton.elim _ (genericPoint (ChowPush.genericSpec X)))).trans
       (ChowPush.genericMap_generic X)
-  let y := V.val.left
+  let y : Spec (.of Ω) ⟶ V.obj.left := V.val.left
   obtain ⟨R,a,ha,hy,-⟩ := Scheme.exists_affine_mem_range_and_range_subset
     (x := y default) (U := ⊤) (by simp)
   letI : IsOpenImmersion a := ha
   letI : Etale V.obj.hom := V.obj.prop
   have hy' : Set.range y ⊆ Set.range a := by
     rintro _ ⟨q,rfl⟩
-    rwa [Subsingleton.elim q default]
+    rwa [Subsingleton.elim q (default : Spec (.of Ω))]
   let w := IsOpenImmersion.lift a y hy'
   have hw : w ≫ (a ≫ V.obj.hom) = z := by
     rw [← Category.assoc,IsOpenImmersion.lift_fac]
@@ -223,7 +225,7 @@ theorem genericUnitStalk_isIso (F : Sheaf X.smallEtaleTopology Ab.{u}) :
   exact (isIso_comp_right_iff _ ((directStalkIso j Ab.{u} z).hom.app
       ((etaleInverseImage j Ab.{u}).obj F))).1 (he ▸ inferInstance)
 
-open HomologicalComplex TruthMines.Core.CategoryTheory in
+open HomologicalComplex TruthMines.Core.CategoryTheory.DerivedExactPostcomposition in
 /-- Positive higher direct images from the generic point have zero
 geometric stalk over that point, for arbitrary abelian coefficients. -/
 theorem higherGenericStalkZero

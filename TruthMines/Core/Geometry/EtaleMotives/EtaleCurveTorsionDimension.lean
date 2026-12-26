@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleTorsionFieldVanishing
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleCurveSupport
+public import TruthMines.Core.Geometry.EtaleMotives.EtaleCurveGmHigherVanishing
 public import TruthMines.Core.Geometry.EtaleMotives.PointClosureCycle
 public import Mathlib.Topology.KrullDimension
 
@@ -246,6 +247,7 @@ private theorem integralAlgebraicCurveHighCohomology [IsIntegral X]
       apply hs
       rw [Scheme.range_fromSpecResidueField,Set.mem_singleton_iff]
       exact hx _
+    letI := hunit
     letI := subsingleton_etaleH_succ_of_isSepClosed (X.residueField p.val) (n+2) G
     letI := (closedCohomologyEquiv I G (n+3)).injective.subsingleton
     exact ((Sheaf.functorH X.smallEtaleTopology (n+3)).mapIso
@@ -372,7 +374,7 @@ private theorem componentComparison_isIso_generic
     have h := genericPoint_not_mem_other_component X p q hne
     exact outsideStalkZero (componentInclusion X q) s
       (by simpa [p,underlyingPoint,Subsingleton.elim (default : Spec (.of Ω)) (closedPoint Ω)] using h) _
-  have hi : IsIso (G.map (componentUnit X F p)) := by
+  letI : IsIso (G.map (componentUnit X F p)) := by
     have hx : s default ∈ Set.range (componentInclusion X p) := by
       rw [pointClosure_range,Subsingleton.elim (default : Spec (.of Ω)) (closedPoint Ω)]
       exact subset_closure (Set.mem_singleton _)
@@ -385,7 +387,7 @@ private theorem componentComparison_isIso_generic
     change IsIso ((Scheme.pointSmallEtale s).sheafFiber.map (componentUnit X F p))
     rw [← hz]
     exact (isIso_comp_right_iff _ _).1 h'
-  have hj := stalkInjIsIso (componentFamily X F) s p hother
+  letI := stalkInjIsIso (componentFamily X F) s p hother
   have he : G.map (componentComparison X F) =
       G.map (componentUnit X F p) ≫ G.map (sheafInj (componentFamily X F) p) := by
     rw [componentComparison,Functor.map_sum,Finset.sum_eq_single p]

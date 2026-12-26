@@ -256,21 +256,21 @@ abbrev localLimitPoint (z : Lift s f) :
     limitRing v.left (localF (V:=V) f) ⟶ CommRingCat.of Ω :=
   @pointToLimit V.left Ω inferInstance inferInstance v.left (pullback V.hom f)
     (localF (V:=V) f) (show IsAffine V.left from inferInstance)
-    (localSourceAffine (V:=V) f) (localFinite (V:=V) f) inferInstance (locallyLift s f v z)
+    (localSourceAffine (V:=V) f) (locallyLift s f v z)
 
 theorem localLimitPoint_stageBase (z : Lift s f) :
     Spec.map (localLimitPoint s f v z) ≫ Spec.map (stageMapToLimit v.left (localF (V:=V) f) P) ≫
       stageToEtale v.left (localF (V:=V) f) P = stagePoint v.left P :=
   @pointToLimit_stageBase V.left Ω inferInstance inferInstance v.left (pullback V.hom f)
       (localF (V:=V) f) (show IsAffine V.left from inferInstance)
-      (localSourceAffine (V:=V) f) (localFinite (V:=V) f) inferInstance (locallyLift s f v z) P
+      (localSourceAffine (V:=V) f) (locallyLift s f v z) P
 
 theorem localLimitPoint_stage (z : Lift s f) :
     Spec.map (localLimitPoint s f v z) ≫ Spec.map (stageMapToLimit v.left (localF (V:=V) f) P) ≫
       stageSchemeMap v.left (localF (V:=V) f) P = (baseLift s f v z).left :=
   @pointToLimit_stage V.left Ω inferInstance inferInstance v.left (pullback V.hom f)
       (localF (V:=V) f) (show IsAffine V.left from inferInstance)
-      (localSourceAffine (V:=V) f) (localFinite (V:=V) f) inferInstance (locallyLift s f v z) P
+      (localSourceAffine (V:=V) f) (locallyLift s f v z) P
 
 theorem refinedPointToStage (z : Lift s f) :
     Spec.map (localLimitPoint s f v z) ≫

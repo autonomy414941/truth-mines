@@ -358,7 +358,7 @@ section AffineLifts
 set_option maxHeartbeats 50000
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
-variable [IsAffine X] [IsAffine Y] [IsFinite f] [IsAlgClosed Ω]
+variable [IsAffine X] [IsAffine Y]
 abbrev Lift := Over.mk s ⟶ Over.mk f
 
 abbrev pointMap (z : Lift s f) : Γ(Y,⊤) ⟶ CommRingCat.of Ω :=

@@ -245,7 +245,7 @@ private theorem boundedTorsionCohomology_succ_subsingleton
         apply Subtype.ext
         change r • b.val = 0
         change p • a = b.val at ha
-        rw [← ha,← mul_nsmul,Nat.mul_comm r p,← hr]
+        rw [← ha,← mul_nsmul,← hr]
         exact ht a
       have he := (nativeContinuousLongExact hS hA (n+1)).1
       have hz (x : continuousCohomology (n+1) (discreteTopRep A)) : x = 0 := by
@@ -267,8 +267,8 @@ private theorem commonTorsionAnnihilator {V : Type} [AddCommGroup V]
     refine ⟨m*r,Nat.mul_pos hm hr,?_⟩
     intro x hx
     rcases Finset.mem_insert.mp hx with rfl | hx
-    · rw [Nat.mul_comm,mul_nsmul,ha',nsmul_zero]
-    · rw [mul_nsmul,hr' _ hx,nsmul_zero]
+    · rw [mul_nsmul,ha',nsmul_zero]
+    · rw [Nat.mul_comm,mul_nsmul,hr' _ hx,nsmul_zero]
 
 
 /-- If every prime-primary coefficient module has vanishing positive

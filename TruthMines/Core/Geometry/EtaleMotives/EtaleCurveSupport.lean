@@ -1,7 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.EtaleCurveGmHigherVanishing
+public import TruthMines.Core.Geometry.EtaleMotives.EtaleCompactCechAcyclicity
+public import TruthMines.Core.Geometry.EtaleMotives.EtaleCurveDivisorSupport
+public import TruthMines.Core.Geometry.EtaleMotives.EtaleClosedImmersionCohomology
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleGenericDirectStalk
 
 /-!
@@ -378,6 +380,7 @@ def genericZeroSupportedSumIso (hd : krullDim X ≤ 1) (hF : GenericStalkZero F)
       ⟨p,CommRingCat.ofHom (algebraMap (X.residueField p) _)⟩
     change IsIso ((Scheme.pointSmallEtale s).sheafFiber.map f)
     exact (ConcreteCategory.isIso_iff_bijective _).2 (supportedSumStalk_bijective F s hd hF)
+  letI := hf
   exact asIso f
 
 
