@@ -1,0 +1,592 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,xurl}
+\usepackage{enumitem}
+\usepackage[hidelinks,
+  pdftitle={Global Smooth Uniqueness of Four-Dimensional Rotating Degenerate Vacuum Black Holes under Orthogonal Nontrapping and a Two-Sided Killing Collar},
+  pdfauthor={}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Ric}{\mathrm{Ric}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\ad}{\mathrm{ad}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1 \right\rvert}
+\newcommand{\lean}[1]{{\ttfamily\small\upshape\nolinkurl{#1}}}
+
+\title{Global Smooth ($C^\infty$, Non-Analytic) Uniqueness of Four-Dimensional Rotating Degenerate Vacuum Black Holes under Orthogonal Nontrapping and a Two-Sided Killing Collar}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+\begin{minipage}{\textwidth}
+\small\raggedright
+\textbf{Authorship and provenance disclosure.}
+No human author is claimed for this work (\lean{authorshipMode}: \lean{no-human-author-claimed}).
+Submitting contributor and sponsor: Toru Tanaka (ORCID \lean{0009-0000-1892-9641}).
+Human understanding of proof: \lean{none}.
+AI systems involved in theorem discovery, Lean~4 formalization, manuscript drafting, and independent automated auditing: OpenAI Codex, Google Gemini, Anthropic Claude, and Muse.
+License: CC BY~4.0.
+Machine-checked Lean~4 formalization (\lean{leanprover/lean4:v4.35.0}, Mathlib \lean{v4.35.0} rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}):
+\nolinkurl{https://github.com/tomato414941/truth-mines} at commit \lean{aacae9d751c36ab4036cec9af47d9da78b121b22},
+package \lean{TruthMines/Results/SmoothExtremalKerrUniqueness}
+(directory tree hash \lean{8bf3c8b54a790627a2d3e6eed358a1a70471acbd}; 24 Lean~4 modules, 71,848 lines).
+\end{minipage}
+
+\par\medskip\hrule\medskip\par
+
+\begin{abstract}
+We prove a global smooth ($C^\infty$, without real analyticity) black hole uniqueness theorem for four-dimensional asymptotically flat stationary pure-vacuum ($\Ric(g) = 0$, $\Lambda = 0$) rotating degenerate ($\kappa = 0$) black hole exteriors, addressing the degenerate non-analytic uniqueness question highlighted by Huang, Li, Li, and Zhu (2026).
+Consider a smooth stationary vacuum spacetime $(\Omega, g)$ in global product coordinates $\Omega = \R \times \Omega_3$ containing a single $S^2$-horizon exterior $E = \R \times Q$ ($Q = \Psi_3(\{u \in \R^3 : \norm{u} > 1\})$), carrying a stationary Killing field $T = \partial_0$ that is asymptotically timelike beyond some $R_{\mathrm{ergo}} > 1$, a global smooth temporal function $\vartheta$ on $E$ with $T(\vartheta) = 1$ and $g^{-1}(\dd\vartheta, \dd\vartheta) < 0$, a single stationary asymptotically flat outer end covering the far exterior, proper at infinity, and satisfying $O_2(r^{-1})$ metric decay and $g_{0i} = O_2(r^{-2})$ mixed decay, orthogonal nontrapping ($\mathrm{NT}$), and a connected two-sided smooth vacuum collar $\R \times W_{\mathrm{col}}$ around $\mathcal{H} = \R \times \partial Q$ supporting an effective $2\pi$-periodic rotational Killing flow $(Z_{\mathrm{col}}, \Phi_{\mathrm{col}}, \Omega_{\mathrm{rot}} \neq 0)$ preserving $\mathcal{H}$ whose horizon combination $K = T - \Omega_{\mathrm{rot}} Z_{\mathrm{col}}$ is nonvanishing, null, normal to $\mathcal{H}$, and degenerate ($\nabla_K K = 0$).
+Without assuming real analyticity, pre-existing global axisymmetry, nonvanishing Weyl-radius gradient ($\dd\rho \neq 0$), spacelike ergosurface gradient (Condition~(E)), absence of ergoregion islands, or any collar Mars--Simon condition, we prove that $Z_{\mathrm{col}}$ extends to a global smooth effective $2\pi$-periodic exterior Killing flow $(Z, \Phi)$ on $E$ satisfying Papapetrou--Carter circularity and off-axis orbit-area positivity, and that $(E, g)$ is globally smoothly, time- and rotation-equivariantly isometric to the four-dimensional Kerr--Schild extremal Kerr exterior at the uniquely determined parameters $M = 1/(2\abs{\Omega_{\mathrm{rot}}}) > 0$ and $a = 1/(2\Omega_{\mathrm{rot}})$ ($\abs{a} = M$).
+The proof avoids M\"uller zum Hagen real analyticity by combining pure-$C^\infty$ finite-dimensional $\ad_{K_p}$ companion-matrix coupled wave--transport Carleman continuation across $\{g(T, T) < 0\}$ and simply connected radial-fiber monodromy (Stage~I) with a critical-point-free covariant Weyl--Ernst--Mazur pullback across the degenerate $(0, 0)$ horizon corner, a clopen conformal-ratio determination recovering $\dd\rho \neq 0$ as a theorem, and Bochner normal-chart smooth extension across the symmetry axis (Stage~II).
+Non-vacuity across all four-dimensional Kerr--Schild extremal Kerr exteriors ($M > 0$, $\abs{a} = M$) is verified via an explicit logarithmic time-shifted outer end.
+The complete theorem and witness are formally verified in Lean~4 against standard foundational axioms only (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 83C57 (Primary), 83C20, 53C50, 35B60, 68V20.
+
+\section{Introduction, Prior Art, and Main Results}
+\label{sec:intro}
+
+\subsection{Background and Exact Mathematical Delta}
+
+The classification of four-dimensional asymptotically flat stationary vacuum ($\Ric(g) = 0$, $\Lambda = 0$) black holes into the Kerr family rests historically on two separate steps: extending a rotational symmetry from the event horizon to the entire domain of outer communication (Hawking's rigidity theorem), and proving that any stationary axisymmetric vacuum exterior is isometric to a Kerr exterior (the Carter--Robinson--Mazur uniqueness theorem~\cite{Carter1971,Robinson1975,Mazur1982}; see~\cite{ChruscielLopesCosta2008,ChruscielLopesCostaHeusler2012} for modern syntheses).
+Removing the classical real-analyticity assumption~\cite{MullerZumHagen1970,Chrusciel1997} has been a central open problem in mathematical general relativity since the Carleman-estimate breakthrough of Ionescu and Klainerman~\cite{IonescuKlainerman2009}.
+
+Major recent advances resolve the smooth ($C^\infty$, non-analytic) uniqueness problem in the \emph{non-degenerate} ($\kappa > 0$, bifurcate) regime, while leaving the \emph{degenerate} ($\kappa = 0$, extremal) rotating regime open:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=2pt]
+  \item \textbf{Huang, Li, Li, and Zhu~\cite{HuangLiLiZhu2026}} (Theorem~1.1 and Section~1.3, p.~5) establish smooth ($C^\infty$, non-analytic) uniqueness for a single regular \emph{non-degenerate} ($\kappa > 0$, bifurcate) rotating vacuum black hole admitting a suitable maximal hypersurface portion, by combining the Harrison transformation with Radu's small-ADM-angular-momentum rigidity~\cite{Radu2026SmallJ} and a marginally outer trapped surface (MOTS) area-charge barrier recovering the bifurcation-sphere identities of~\cite{IonescuKlainerman2009}.
+  In Section~1.3 (p.~5), they explicitly note that smooth non-analytic uniqueness for \emph{degenerate} ($\kappa = 0$) rotating black holes remains open.
+  At $\kappa = 0$, their mechanism does not apply structurally: no $T$-tangent bifurcation $2$-sphere exists ($T = K + \Omega_{\mathrm{rot}} Z \notin T S$ on every spacelike horizon cross-section $S \subset \mathcal{H}^+$), so neither the non-degenerate maximal-slice collar barrier nor the bifurcation-point positivity identity $2\operatorname{Re}((1 - \sigma(p))^{-1}) - 1 = 4\kappa / d_0 > 0$ (derived in~\cite[p.~29]{HuangLiLiZhu2026} at a bifurcation-sphere point where $T(p) = 0$) is available in the degenerate regime.
+  Moreover, our asymptotic flatness hypothesis imposes only $O_2(r^{-1})$ metric decay and $g_{0i} = O_2(r^{-2})$ mixed decay, which is strictly weaker than the six-derivative $O_6$ plus explicit $2M/r$ decay of~\cite[Definition~1.1(1)]{HuangLiLiZhu2026}.
+  \item \textbf{Radu~\cite{Radu2026NT}} (Theorem~1.1 and Proposition~5.2) and \textbf{Alexakis~\cite{Alexakis2026}} (Theorems~1.1--1.2, Corollary~1.1, and Observation~1) establish smooth symmetry extension and sub-extremal Kerr uniqueness for \emph{non-degenerate bifurcate} ($\kappa > 0$) horizons: under orthogonal nontrapping ($\mathrm{NT}$) in~\cite{Radu2026NT}, and under Condition~(E) (spacelike ergosurface gradient $g^{-1}(\dd X, \dd X) \neq 0$ for $X = g(T, T)$ on the exterior ergosurface) on each ergoregion (Theorem~1.1) together with absence of ergoregion islands (Theorem~1.2) in~\cite{Alexakis2026}.
+  Both proofs rely on M\"uller zum Hagen's harmonic-coordinate real-analyticity theorem~\cite{MullerZumHagen1970} in $\{g(T, T) < 0\}$ (coupled with Chru\'sciel's analytic rigidity~\cite{Chrusciel1997} in~\cite{Radu2026NT} and Nomizu's analytic Killing extension in~\cite{Alexakis2026}) and on the $\kappa > 0$ Carter--Robinson boundary theorem.
+  Our Theorem~\ref{thm:main} provides the degenerate ($\kappa = 0$) counterpart of Radu's $\mathrm{NT}$-conditional uniqueness theorem without invoking real analyticity anywhere (even in $\{g(T, T) < 0\}$), Condition~(E), or absence of ergoregion islands.
+  \item \textbf{Prior extremal Kerr uniqueness results:} Figueras and Lucietti~\cite{FiguerasLucietti2010} (Theorem~1 and Footnote~5) establish extremal Kerr uniqueness under pre-assumed \emph{global} $\R \times U(1)$ axisymmetry (together with standard global Weyl-chart reductions), while Amsel, Horowitz, Marolf, and Roberts~\cite{AmselHorowitzMarolfRoberts2010} (Theorem~1) and Chru\'sciel and Nguyen~\cite{ChruscielNguyen2010} (Theorem~1.1, for $I^+$-regular electrovacuum spacetimes) derive rotational symmetry from real analyticity via analytic Hawking-type rigidity before invoking the axisymmetric classification.
+  Recently, Han, Khuri, Weinstein, and Xiong~\cite{HanKhuriWeinsteinXiong2026} (Theorem~1.1 and Proposition~2.2(ii)) analyzed degenerate-puncture Ernst asymptotics and proved under pre-assumed global axisymmetry that multi-horizon ($\ge 2$) configurations with nonzero angular momenta $J_i \neq 0$ on degenerate components develop negative angular deficits on finite axis rods (obstructing regular multi-horizon axes).
+  In contrast, Theorem~\ref{thm:main} assumes neither global axisymmetry, real analyticity, nor nonvanishing of $\dd\rho$: global rotational symmetry is proved in $C^\infty$ (Stage~I), and $\dd\rho \neq 0$ off-axis is derived as a theorem via a critical-point-free covariant Mazur pullback and clopen conformal-ratio determination (Stage~II).
+  \item \textbf{Local versus global horizon rigidity in $\Lambda = 0$ vacuum:} Zhou~\cite{Zhou2026} establishes local two-sided finite-jet determination near degenerate Killing horizons under a spacelike-graph condition forcing $\Lambda > 0$ (which fails inside the extremal Kerr near-horizon ergoregion in pure vacuum $\Lambda = 0$).
+  Lucietti~\cite{Lucietti2026} posed the pure-vacuum ($\Lambda = 0$) $\kappa = 0$ local horizon uniqueness problem, which fails locally without global exterior boundary conditions~\cite{TruthMinesBHNonUniqueness2026}.
+  Thus the local extremal Kerr horizon data alone do not determine the surrounding vacuum geometry; our theorem supplies sufficient additional global exterior hypotheses.
+  On the collar side, the companion theorem~\cite{TruthMinesDegenerateHawking2026} derives a local two-sided smooth $2\pi$-periodic rotational Killing collar $(Z_{\mathrm{col}}, \Phi_{\mathrm{col}}, \Omega_{\mathrm{rot}} \neq 0)$ with degenerate generator $K = T - \Omega_{\mathrm{rot}} Z_{\mathrm{col}}$ from rotating mean-degenerate ($\langle\kappa\rangle = 0$) two-sided stationary horizon data (in an ambient domain $\Omega \subseteq \R^4$ with an invariant defining function and global cross-section slicing) without real analyticity or $\mathrm{NT}$; here we start from such a two-sided smooth Killing collar embedded in a global stationary product chart $\Omega = \R \times \Omega_3$ over a single $S^2$ exterior $Q = \Psi_3(\{\norm{u} > 1\})$.
+\end{enumerate}
+
+\subsection{Precise Definitions}
+
+Throughout, spacetime coordinates live in $\R^4$ with components $x = (x^0, x^1, x^2, x^3)$, spatial projection $\pi(x) = (x^1, x^2, x^3) \in \R^3$, stationary lift $(t, q) \mapsto (t, q^1, q^2, q^3)$, and Euclidean norm $\norm{q} = ((q^1)^2 + (q^2)^2 + (q^3)^2)^{1/2}$.
+For $R > 0$, denote the open exterior ball $B^c_3(R) := \{q \in \R^3 : \norm{q}^2 > R^2\}$, the unit sphere $S^2 := \{q \in \R^3 : \norm{q}^2 = 1\}$, and the stationary cylinder $\R \times W := \{x \in \R^4 : \pi(x) \in W\}$ over $W \subseteq \R^3$.
+Write $T := \partial_0 = (1, 0, 0, 0)$ for the canonical stationary vector field and $\Phi^T_s(x^0, q) := (x^0 + s, q)$ for its translation flow.
+For a smooth map $\Phi : \R^4 \to \R^4$ with Jacobian $(J_\Phi(x))^\mu{}_\nu = \partial_\nu \Phi^\mu(x)$ and a symmetric $(0, 2)$-tensor field $g$ on $\R^4$, the pullback is $(\Phi^* g)(x) := J_\Phi(x)^\top g(\Phi(x)) J_\Phi(x)$.
+
+\begin{definition}[Smooth Lorentzian Einstein vacuum metric, Killing fields, and circularity]
+\label{def:vacuum-circularity}
+A symmetric $4 \times 4$ matrix $M$ has Lorentzian signature $(-, +, +, +)$ if $\det M < 0$ and there exists $t \in \R^4$ with $M(t, t) = -1$ such that $M(u, u) > 0$ for every nonzero $u \in \R^4$ with $M(t, u) = 0$.
+A smooth ($C^\infty$) metric $g$ on an open set $\Omega \subseteq \R^4$ is a \emph{four-dimensional pure Einstein vacuum metric} if $g(x)$ is Lorentzian and its Levi-Civita Ricci tensor satisfies $\Ric_{\mu\nu}(g)(x) = 0$ for all $x \in \Omega$ and $\mu, \nu \in \{0, 1, 2, 3\}$.
+
+A smooth vector field $X$ on $\Omega$ is a \emph{Killing vector field} if $(\mathcal{L}_X g)_{\mu\nu} = 0$ on $\Omega$.
+For two vector fields $T, Z$, define the \emph{orbit-area (two-Killing Gram) invariant}
+\begin{equation}\label{eq:orbit-area}
+  W[T, Z](x) := g_x(T, Z)^2 - g_x(T, T)\, g_x(Z, Z).
+\end{equation}
+A commuting pair $(T, Z)$ satisfies \emph{Papapetrou--Carter circularity} on $U \subseteq \Omega$ if the top-degree $4$-forms $T^\flat \wedge Z^\flat \wedge \dd T^\flat$ and $T^\flat \wedge Z^\flat \wedge \dd Z^\flat$ vanish identically on $U$, where $(X^\flat)_\alpha = g_{\alpha\mu} X^\mu$.
+A pair $(Z, \Phi)$ on a stationary open set $U \subseteq \R^4$ is an \emph{effective $2\pi$-periodic Killing flow} commuting with $T$ if $Z$ is a smooth Killing field on $U$ with $[T, Z] = 0$, $\Phi : \R \times U \to U$ is smooth with $\Phi(0, x) = x$, $\Phi(\theta_1 + \theta_2, x) = \Phi(\theta_1, \Phi(\theta_2, x))$, $\Phi(\theta, \Phi^T_s(x)) = \Phi^T_s(\Phi(\theta, x))$, $\partial_\theta\Phi(0, x) = Z(x)$, $\Phi(2\pi, x) = x$, and for every $\theta \in (0, 2\pi)$ there exists $x \in U$ with $\Phi(\theta, x) \neq x$.
+\end{definition}
+
+\begin{definition}[Orthogonal nontrapping ($\mathrm{NT}$)]
+\label{def:nt}
+Let $g$ be a smooth Lorentzian metric on $E = \R \times Q$ ($Q \subseteq \R^3$ open).
+A $C^2$ nonconstant affinely parametrized geodesic $\gamma : I \to E$ on a nonempty open interval $I \subseteq \R$ is \emph{maximally extended} if no affine geodesic $\gamma' : I' \to E$ on a strictly larger open interval $I' \supsetneq I$ extends $\gamma$.
+It is a \emph{maximal $T$-orthogonal null geodesic} if $g(\dot\gamma, \dot\gamma) = 0$ and $g(T, \dot\gamma) = 0$ on $I$.
+We say that $(E, g)$ satisfies \emph{orthogonal nontrapping} ($\mathrm{NT}$, cf.~\cite[Assumption~NT, p.~5]{Radu2026NT}) if no maximal $T$-orthogonal null geodesic $\gamma : I \to E$ has its spatial projection $\pi(\gamma(I))$ contained in a compact subset $K \subseteq Q$.
+\end{definition}
+
+\begin{definition}[Asymptotically flat rotating degenerate vacuum exterior]
+\label{def:exterior}
+An \emph{asymptotically flat rotating degenerate vacuum exterior} $S$ consists of:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em,itemsep=2pt]
+  \item \emph{Single $S^2$-horizon ambient domain:} $r_{\mathrm{in}} \in (0, 1)$, open sets $Q \subseteq \Omega_3 \subseteq \R^3$, and a smooth diffeomorphism $\Psi_3 : B^c_3(r_{\mathrm{in}}) \xrightarrow{\sim} \Omega_3$ with $Q = \Psi_3(B^c_3(1))$, spatial horizon $\partial Q := \Psi_3(S^2)$ (the relative boundary of $Q$ in $\Omega_3$), and exterior domain $E := \R \times Q$.
+  \item \emph{Stationary pure-vacuum metric and exterior regularity:} a smooth pure-vacuum Lorentzian metric $g$ on $\Omega := \R \times \Omega_3$ for which $T = \partial_0$ is Killing on $\Omega$, asymptotically timelike on $E$ (there exists $R_{\mathrm{ergo}} > 1$ such that $g(T, T) < 0$ whenever $\norm{\Psi_3^{-1}(\pi(x))} > R_{\mathrm{ergo}}$), and admits a smooth temporal function $\vartheta : E \to \R$ satisfying $T(\vartheta) = 1$ and $g^{\mu\nu}\partial_\mu\vartheta\,\partial_\nu\vartheta < 0$ on $E$.
+  \item \emph{Two-sided smooth $2\pi$-periodic rotating degenerate Killing collar:} a connected open neighborhood $W_{\mathrm{col}} \subseteq \Omega_3$ of $\partial Q = \Psi_3(S^2)$, an effective $2\pi$-periodic Killing flow $(Z_{\mathrm{col}}, \Phi_{\mathrm{col}})$ on $\R \times W_{\mathrm{col}}$ commuting with $T$ and preserving $\mathcal{H} := \R \times \partial Q$, and a nonzero angular velocity $\Omega_{\mathrm{rot}} \neq 0$ such that along $\mathcal{H}$, the horizon combination $K := T - \Omega_{\mathrm{rot}} Z_{\mathrm{col}}$ is everywhere nonvanishing, null ($g(K, K) = 0$), normal to $\mathcal{H}$ ($g(K, v) = 0$ for every $v$ tangent to $\mathcal{H}$), and degenerate ($\nabla_K K = 0$, i.e., surface gravity $\kappa = 0$).
+  \item \emph{Single asymptotically flat outer end:} $R_{\mathrm{end}} > 0$, an open end $Q_{\mathrm{end}} \subseteq Q$, a smooth diffeomorphism $\Phi_{\mathrm{end}} : B^c_3(R_{\mathrm{end}}) \xrightarrow{\sim} Q_{\mathrm{end}}$ covering $\norm{\Psi_3^{-1}(q)} > R_{\mathrm{cov}}$ for some $R_{\mathrm{cov}} > 1$ and proper at infinity (bounded $\norm{\Phi_{\mathrm{end}}^{-1}(q)}$ implies bounded $\norm{\Psi_3^{-1}(q)}$), and a smooth time shift $\tau_{\mathrm{end}} : B^c_3(R_{\mathrm{end}}) \to \R$ such that the lifted stationary end map $\hat{\Phi}_{\mathrm{end}}(t, y) := (t + \tau_{\mathrm{end}}(y), \Phi_{\mathrm{end}}(y))$ pulls $g$ back to $g_{\mathrm{end}} := \hat{\Phi}_{\mathrm{end}}^* g$ satisfying, for some $C_{\mathrm{af}} > 0$ and all $x = (t, y) \in \R \times B^c_3(R_{\mathrm{end}})$ with $r := \norm{y}$,
+  \begin{equation}\label{eq:af-decay}
+  \begin{aligned}
+    \abs{(g_{\mathrm{end}})_{\mu\nu} - \eta_{\mu\nu}} &\le \frac{C_{\mathrm{af}}}{r}, &
+    \abs{(g_{\mathrm{end}})_{0i}} &\le \frac{C_{\mathrm{af}}}{r^2}, \\
+    \abs{\partial_k (g_{\mathrm{end}})_{\mu\nu}} &\le \frac{C_{\mathrm{af}}}{r^2}, &
+    \abs{\partial_k (g_{\mathrm{end}})_{0i}} &\le \frac{C_{\mathrm{af}}}{r^3}, \\
+    \abs{\partial_j \partial_k (g_{\mathrm{end}})_{\mu\nu}} &\le \frac{C_{\mathrm{af}}}{r^3}, &
+    \abs{\partial_j \partial_k (g_{\mathrm{end}})_{0i}} &\le \frac{C_{\mathrm{af}}}{r^4},
+  \end{aligned}
+  \end{equation}
+  for all $\mu, \nu \in \{0, 1, 2, 3\}$ and $i, j, k \in \{1, 2, 3\}$, where $\eta = \diag(-1, 1, 1, 1)$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Four-dimensional Kerr--Schild extremal Kerr target]
+\label{def:ek-target}
+For $M > 0$ and $a \in \R$ with $\abs{a} = M$, define on $\R^4$ the nonnegative oblate spheroidal radius $r_{\mathrm{KS}}(a, x) \ge 0$ via
+\[
+  r_{\mathrm{KS}}(a, x)^2 := \frac{1}{2}\Bigl(\varrho^2 + \sqrt{\varrho^4 + 4 a^2 (x^3)^2}\Bigr),
+  \qquad
+  \varrho^2 := (x^1)^2 + (x^2)^2 + (x^3)^2 - a^2.
+\]
+On the region $\{x \in \R^4 : r_{\mathrm{KS}}(a, x) > 0\}$ (the complement of the ring/disk $\{x^3 = 0,\; (x^1)^2 + (x^2)^2 \le a^2\}$), define the null covector $\ell_\mu(a, x) := \bigl(1,\, \frac{r x^1 - a x^2}{r^2 + a^2},\, \frac{r x^2 + a x^1}{r^2 + a^2},\, \frac{x^3}{r}\bigr)$ (with $r = r_{\mathrm{KS}}(a, x)$) and the Kerr--Schild metric
+\begin{equation}\label{eq:ks-metric}
+  (g_{\mathrm{KS}}^{M,a})_{\mu\nu}(x) := \eta_{\mu\nu} + H(M, a, x)\,\ell_\mu(a, x)\,\ell_\nu(a, x),
+  \qquad
+  H(M, a, x) := \frac{2 M r^3}{r^4 + a^2 (x^3)^2}.
+\end{equation}
+Its exterior domain is $\R \times Q_{\mathrm{EK}}(M)$ (on which $r_{\mathrm{KS}} > M > 0$ everywhere), where
+\[
+  Q_{\mathrm{EK}}(M) := \Bigl\{(q^1, q^2, q^3) \in \R^3 : \frac{(q^1)^2 + (q^2)^2}{2 M^2} + \frac{(q^3)^2}{M^2} > 1\Bigr\}
+  = \{q \in \R^3 : r_{\mathrm{KS}}(a, (0, q)) > M\},
+\]
+carrying the canonical axial rotation flow $\Phi^{\mathrm{ax}}_\theta(x^0, x^1, x^2, x^3) := (x^0, \cos\theta\, x^1 - \sin\theta\, x^2, \sin\theta\, x^1 + \cos\theta\, x^2, x^3)$ and degenerate horizon null generator $K = T - \Omega_H \partial_\phi$ at $\Omega_H = a / (2 M^2)$.
+\end{definition}
+
+\subsection{Statement of the Main Theorem}
+
+\begin{theorem}[Global smooth uniqueness of 4D rotating degenerate vacuum black holes]
+\label{thm:main}
+Let $S$ be an asymptotically flat rotating degenerate vacuum exterior (Definition~\ref{def:exterior}) whose exterior $(E = \R \times Q, g)$ satisfies orthogonal nontrapping ($\mathrm{NT}$, Definition~\ref{def:nt}).
+Then:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.4em,itemsep=3pt]
+  \item \textbf{Global smooth exterior axisymmetry:} there exist an open collar neighborhood $W'_{\mathrm{col}}$ with $\partial Q \subseteq W'_{\mathrm{col}} \subseteq W_{\mathrm{col}}$ and a global smooth effective $2\pi$-periodic Killing flow $(Z, \Phi)$ on $E$ commuting with $T$ such that $Z = Z_{\mathrm{col}}$ on $\R \times (W'_{\mathrm{col}} \cap Q)$, $(T, Z)$ satisfies global Papapetrou--Carter circularity on $E$, the symmetry axis $A := \{x \in E : Z(x) = 0\}$ is nonempty, and everywhere on $E$,
+  \[
+    Z(x) \neq 0 \;\Longleftrightarrow\; g_x(Z, Z) > 0 \;\Longleftrightarrow\; W[T, Z](x) > 0,
+  \]
+  with $Z(x) = 0 \iff g_x(Z, Z) = 0 \iff W[T, Z](x) = 0$.
+  \item \textbf{Global smooth extremal Kerr isometry:} there exist uniquely determined extremal parameters
+  \[
+    M = \frac{1}{2\abs{\Omega_{\mathrm{rot}}}} > 0,
+    \qquad
+    a = \frac{1}{2\Omega_{\mathrm{rot}}}
+    \qquad (\abs{a} = M,\; \Omega_{\mathrm{rot}} = \frac{a}{2 M^2})
+  \]
+  and a global smooth ($C^\infty$) diffeomorphism $\Upsilon : E \xrightarrow{\sim} \R \times Q_{\mathrm{EK}}(M)$ such that for all $x \in E$ and $s, \theta \in \R$,
+  \[
+    \Upsilon^* g_{\mathrm{KS}}^{M, a} = g,
+    \qquad
+    \Upsilon(\Phi^T_s(x)) = \Phi^T_s(\Upsilon(x)),
+    \qquad
+    \Upsilon(\Phi(\theta, x)) = \Phi^{\mathrm{ax}}_\theta(\Upsilon(x)).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Non-vacuity across all 4D Kerr--Schild extremal Kerr exteriors]
+\label{prop:nonvacuity}
+For every $M > 0$ and $a \in \R$ with $\abs{a} = M$, the four-dimensional Kerr--Schild extremal Kerr exterior $(\R \times Q_{\mathrm{EK}}(M), g_{\mathrm{KS}}^{M,a})$ with $\Omega_{\mathrm{rot}} = a / (2 M^2)$ and logarithmic time-shifted outer end $\hat{\Phi}_{\mathrm{end}}(t, y) = (t + M\log\norm{y}^2, y)$ on $\norm{y} > 2 M$ satisfies all hypotheses of Definition~\ref{def:exterior} and orthogonal nontrapping ($\mathrm{NT}$), and therefore inhabits Theorem~\ref{thm:main}.
+\end{proposition}
+
+\subsection{Overview of the Two-Stage Pure-\texorpdfstring{$C^\infty$}{C-infinity} Proof Architecture}
+
+The proof of Theorem~\ref{thm:main} avoids real analyticity and pre-assumed Weyl regularity by splitting into two stages:
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{Stage~I (Section~\ref{sec:stage1}): Pure-$C^\infty$ Global Exterior Rotational Symmetry.}
+  Starting from the degenerate-collar ergoregion Killing extension across a connected neighborhood $W_{\mathrm{ext}}$ of the closed ergoregion $\{g(T, T) \ge 0\}$, we establish arbitrary-subball local $[T, Z] = 0$ Killing continuation at every point of $Q$ without M\"uller zum Hagen analyticity: on $\{g(T, T) < 0\}$ via vacuous strict $T$-null convexity, and on $W_{\mathrm{ext}}$ via $K_p$-adapted flowbox charts ($K_p = T + c Z$) and a finite-dimensional $\ad_{K_p}$ companion-matrix coupled $4$D wave--transport Carleman estimate in the ambient $20$-dimensional first-jet space.
+  Radial-fiber homotopy monodromy on simply connected $Q \cong B^c_3(1)$ yields a global smooth $T$-commuting Killing field $Z$ with circularity; Kaluza--Klein quotient speed conservation and inner collar trapping produce global completeness and $2\pi$-periodicity; and the temporal function $\vartheta$ excludes closed causal orbits and confines $\{Z = 0\}$ to $\{g(T, T) < 0\}$.
+  \item \textbf{Stage~IIa (Section~\ref{sec:stage2a}): Asymptotic $\SO(3)$ Linearization, Twist Calibration, and Global Weyl Conjugate $z_{\mathrm{Weyl}}$.}
+  Radial Gr\"onwall integration in the $O_2(r^{-1})$ outer end yields an asymptotic $\SO(3)$ limit and an $S^1$-equivariant outer aligned Bochner chart $\Phi_{\mathrm{align}}$ of unit rotation frequency, identifying the asymptotic axis sign $\varepsilon_z \in \{-1, 1\}$.
+  Integrating the axial twist $1$-form produces $u_3$ with NHEK horizon parameter $U_{\mathrm{tot}} = 4 M^2$ and $a_W = \pm M$.
+  Unified stationary Bochner charts around every axis point and horizon pole together with Hadamard factorization construct a global smooth Weyl conjugate $z_{\mathrm{Weyl}}$ vanishing on $\partial Q$, with nonvanishing differential along the axis $A_3 = \Gamma_+ \sqcup \Gamma_-$ and bijecting $\Gamma_\pm$ onto $(0, \infty)$ and $(-\infty, 0)$.
+  \item \textbf{Stage~IIb (Section~\ref{sec:stage2b}): Critical-Point-Free Covariant Mazur Pullback and Ernst Uniqueness.}
+  Without assuming $\dd\rho \neq 0$, we pull back the closed-form $c = 0$ extremal Kerr Ernst potentials $(X_{\mathrm{EK}}, u_{\mathrm{EK}})$ directly along $(\rho, z_{\mathrm{Weyl}})$ onto $Q \setminus A_3$.
+  Using local circular block charts, we bound the Mazur deviation $\sigma$ uniformly across $Q \cup \partial Q$ (including both $\kappa = 0$ horizon--axis pole corners), prove $\sigma \to 0$ at infinity, and apply a logarithmic-barrier exhaustion maximum principle with $G_{\mathrm{bar}} = \sigma + \varepsilon\log(W_3 / B_R)$ to prove $(X, u_3) = (X_{\mathrm{EK}}, u_{\mathrm{EK}})(\rho, z_{\mathrm{Weyl}})$ everywhere off-axis.
+  \item \textbf{Stage~IIc (Section~\ref{sec:stage2c}): Conformal Ratio Determination, Global Extremal Kerr Isometry, and Non-Vacuity.}
+  Integrating the frame-dragging $1$-form fixes $\omega$ to equal $\omega_{\mathrm{EK}}(M, a_{\mathrm{KS}}; \rho, z_{\mathrm{Weyl}})$ with $a_{\mathrm{KS}} = \varepsilon_z a_W$ and $\Omega_{\mathrm{rot}} = a_{\mathrm{KS}}/(2 M^2)$.
+  The transverse conformal ratio $\Phi_{\mathrm{conf}} := F_{\mathrm{EK}}\,g^{-1}(\dd\rho, \dd\rho)$ is locally constant wherever positive and tends to $1$ at the symmetry axis; connectedness of $Q \setminus A_3$ forces $\Phi_{\mathrm{conf}} \equiv 1$, establishing $\dd\rho \neq 0$ and combining $(\rho, z_{\mathrm{Weyl}})$ on the orbit quotient with Weyl time and the $S^1$-angle via complete commuting horizontal flows to yield an off-axis diffeomorphism onto cylindrical-Weyl extremal Kerr that extends $C^\infty$-smoothly across $\{Z = 0\}$ via stationary Bochner charts to $\Upsilon : E \xrightarrow{\sim} \R \times Q_{\mathrm{EK}}(M)$.
+\end{itemize}
+
+\section{Stage I: Pure-\texorpdfstring{$C^\infty$}{C-infinity} Global Exterior Rotational Symmetry}
+\label{sec:stage1}
+
+\subsection{Ergoregion Extension and Local Timelike Killing Coverage}
+
+Let $S$ satisfy Definition~\ref{def:exterior} and $\mathrm{NT}$.
+The supporting package \lean{TruthMines.DegenerateErgoregionKillingExtension} (Theorem~\lean{degenerate_collar_ergoregion_killing_extension}) extends the collar rotational Killing field $Z_{\mathrm{col}}$ from a sub-collar $W'_{\mathrm{col}}$ ($\partial Q \subseteq W'_{\mathrm{col}} \subseteq W_{\mathrm{col}}$) to a smooth effective $2\pi$-periodic Killing flow $(Z_{\mathrm{ergo}}, \Phi_{\mathrm{ergo}})$ commuting with $T$ on $\R \times W_{\mathrm{ext}}$, where $W_{\mathrm{ext}} \subseteq Q$ is a connected open neighborhood of the spatial closed ergoregion $\{q \in Q : g_{(0, q)}(T, T) \ge 0\}$.
+Moreover, $W[T, Z_{\mathrm{ergo}}] > 0$ and $Z_{\mathrm{ergo}} \neq 0$ hold on the open ergoregion $\{g(T, T) > 0\}$, $(T, Z_{\mathrm{ergo}})$ is circular on $\R \times W_{\mathrm{ext}}$, and every point $q \in Q$ admits a locally timelike Killing vector field: either $T$ itself on the open outer timelike region $Q_{\mathrm{tl}} := \{q \in Q : g_{(0, q)}(T, T) < 0\}$, or a constant-coefficient linear combination $K_p = T + c Z_{\mathrm{ergo}}$ on $W_{\mathrm{ext}}$ whenever $g_{(0, q)}(T, T) \ge 0$.
+In particular, $Q = W_{\mathrm{ext}} \cup Q_{\mathrm{tl}}$.
+
+\subsection{Finite-Dimensional \texorpdfstring{$\ad_{K_p}$}{ad(K\_p)} Companion-Matrix Carleman Continuation}
+
+Classical smooth rigidity proofs~\cite{Radu2026NT,Alexakis2026} cross from $W_{\mathrm{ext}}$ into $Q_{\mathrm{tl}}$ by invoking M\"uller zum Hagen's harmonic-coordinate real-analyticity theorem~\cite{MullerZumHagen1970}.
+We replace analyticity entirely with a pure-$C^\infty$ local Killing continuation theorem valid at every point $q_* \in Q$:
+
+\begin{proposition}[Pure-$C^\infty$ arbitrary-subball local Killing continuation]
+\label{prop:local-ball-ext}
+For every $q_* \in Q$, there exists $r_* > 0$ with $B_3(q_*, r_*) \subseteq Q$ such that for any open Euclidean subball $B_3(q_1, r_1) \subseteq B_3(q_*, r_*)$ with $r_1 > 0$ and any smooth Killing field $Z_{\mathrm{in}}$ on $\R \times B_3(q_1, r_1)$ commuting with $T$, there exists a smooth Killing field $Z_{\mathrm{out}}$ on $\R \times B_3(q_*, r_*)$ commuting with $T$ and agreeing with $Z_{\mathrm{in}}$ on $\R \times B_3(q_1, r_1)$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+We split into two cases depending on the sign of $g_{(0, q_*)}(T, T)$.
+
+\emph{Case A ($q_* \in Q_{\mathrm{tl}}$, so $g_{(0, q_*)}(T, T) < 0$).}
+Choose $r_* > 0$ with $B_3(q_*, 3 r_*) \subseteq Q_{\mathrm{tl}}$.
+Wherever $T$ is strictly timelike, Lorentzian signature implies that no nonzero null vector can be $g$-orthogonal to $T$; consequently, every $T$-invariant smooth function $f$ with $\dd f \neq 0$ satisfies strict $T$-null convexity vacuously.
+Taking concentric Euclidean spheres around $q_1$ (whose radius function has nonvanishing spatial gradient away from $q_1$) and applying the Carleman unique-continuation and wave--transport extension mechanism yields a concentric-ball Killing extension from $B_3(q_1, r_1)$ to $B_3(q_1, 2 r_*) \supseteq B_3(q_*, r_*)$, preserving $[T, Z] = 0$ by connected-domain Killing jet uniqueness.
+
+\emph{Case B ($g_{(0, q_*)}(T, T) \ge 0$, so $q_* \in W_{\mathrm{ext}}$).}
+Pick $c \in \R$ such that $K_p := T + c Z_{\mathrm{ergo}}$ is strictly timelike at $(0, q_*)$.
+Since $[T, Z_{\mathrm{ergo}}] = 0$, the global $1$-parameter isometry group $\Phi^{K_p}_\tau(x) := \Phi^T_\tau(\Phi_{\mathrm{ergo}}(c\tau, x))$ is smooth on $\R \times (\R \times W_{\mathrm{ext}})$ and preserves $g$.
+Choosing a local hypersurface transverse to $K_p(0, q_*)$ yields a $K_p$-adapted flowbox chart in which $K_p = \partial_0$ is strictly timelike and the pulled-back metric $\tilde{g}$ is $\partial_0$-independent, so the $3 \times 3$ spatial inverse block $(\tilde{g}^{ij})$ is strictly positive definite (the inverse of the positive-definite Schur complement $h_{ij} = \tilde{g}_{ij} - \tilde{g}_{0i}\tilde{g}_{0j}/\tilde{g}_{00}$).
+
+A subtle obstruction arises here: the Killing field $Z_{\mathrm{in}}$ commutes with $T$, not necessarily with $K_p$.
+Because the Lie algebra of Killing fields on a connected open set in a $4$-manifold embeds injectively into the ambient $20$-dimensional first-jet space $(X(p), \nabla X^\flat(p)) \in \R^4 \times \R^{4 \times 4}$, iterating the commutator $\ad_{K_p}(X) = [K_p, X]$ on $Z_{\mathrm{in}}$ generates a finite-dimensional $\ad_{K_p}$-invariant Killing subspace spanned by $Z_0, \dots, Z_{m-1}$ ($1 \le m \le 20$) satisfying the constant-coefficient linear system
+\begin{equation}\label{eq:companion}
+  [K_p, Z_a] = \sum_{b=0}^{m-1} C_{ab}\, Z_b
+  \qquad (C \in \R^{m \times m}).
+\end{equation}
+In the $K_p$-adapted chart where $K_p = \partial_0$, the $m$-tuple $(Z_a)$ satisfies $\partial_0 Z_a = \sum_b C_{ab} Z_b$ (so $Z(\tau, y) = \exp(\tau C) Z(0, y)$).
+Geometrically, strict timelikeness of $K_p = \partial_0$ makes the spatial inverse block $(\tilde{g}^{ij})$ strictly positive definite so every spatial sphere is vacuously strictly $K_p$-null convex; in the formal proof (\lean{TimelikeKillingCarleman4.lean}, \lean{CarlemanTransportHelpers4.lean}), we retain the $4$-dimensional wave operator $\square_{\tilde{g}}$ and transport equations for the Killing deformation tensors of $(Z_a)$, control all $\partial_0$-derivatives uniformly through the finite-dimensional companion relation $\partial_0 Z_a = \sum_b C_{ab} Z_b$, and apply a coupled $4$D wave--transport Carleman estimate across concentric spatial spheres.
+Applying this coupled concentric-ball continuation and pushing back to $Q$ yields a smooth Killing extension $Z_{\mathrm{out}}$ across $B_3(q_*, r_*)$; since $[T, Z_{\mathrm{out}}]$ is itself a Killing field vanishing on the nonempty open subball $B_3(q_1, r_1)$, Killing jet uniqueness forces $[T, Z_{\mathrm{out}}] = 0$ on $\R \times B_3(q_*, r_*)$.
+\end{proof}
+
+\subsection{Monodromy, Kaluza--Klein Completeness, and Axis/Orbit Positivity}
+
+\begin{proposition}[Stage I: Global smooth exterior axisymmetry]
+\label{prop:stage1}
+Under the hypotheses of Theorem~\ref{thm:main}, there exist an open collar neighborhood $W'_{\mathrm{col}}$ ($\partial Q \subseteq W'_{\mathrm{col}} \subseteq W_{\mathrm{col}}$) and a global smooth effective $2\pi$-periodic Killing flow $(Z, \Phi)$ on $E = \R \times Q$ satisfying all assertions of Theorem~\ref{thm:main}(1), with symmetry axis $A = \{x \in E : Z(x) = 0\}$ strictly contained in $\{x \in E : g_x(T, T) < 0\}$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+The construction proceeds in three steps:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=2pt]
+  \item \emph{Simply connected radial-fiber monodromy:}
+  Since $Q = \Psi_3(B^c_3(1))$ is diffeomorphic to $(1, \infty) \times S^2$, it is simply connected (every closed loop in $B^c_3(1)$ contracts radially to a sphere inside the inner annulus $\Psi_3(\{1 < \norm{u} < r_{\mathrm{sh}}\}) \subseteq W'_{\mathrm{col}} \cap Q$).
+  Covering any compact homotopy image in $Q$ with finitely many continuation balls from Proposition~\ref{prop:local-ball-ext} gives a uniform Lebesgue radius $\delta > 0$ and well-defined chain continuations of $Z_{\mathrm{ergo}}$ along paths starting in the inner collar annulus.
+  Homotopy invariance of uniform curve continuation proves that the resulting Killing germs are path-independent, gluing into a single global smooth $T$-commuting Killing field $Z$ on $E$ agreeing with $Z_{\mathrm{ergo}}$ on $\R \times W_{\mathrm{ext}}$ (and hence with $Z_{\mathrm{col}}$ on $\R \times (W'_{\mathrm{col}} \cap Q)$).
+  Papapetrou--Carter circularity propagates from $\R \times W_{\mathrm{ext}}$ across connected $E$ via the standard vacuum constancy of the twist functions $T^\flat \wedge Z^\flat \wedge \dd T^\flat$ and $T^\flat \wedge Z^\flat \wedge \dd Z^\flat$ (or equivalently via connected vanishing of the circularity $4$-forms from the horizon collar).
+  \item \emph{Global completeness and $2\pi$-periodicity via Kaluza--Klein speed conservation:}
+  Along any integral curve $s \mapsto \gamma(s)$ of $Z$ in $E$, the Killing property and $[T, Z] = 0$ keep $g(Z, Z)$, $g(T, Z)$, and $g(T, T)$ constant.
+  In the stationary outer end chart $\hat{\Phi}_{\mathrm{end}}$ on $\norm{y} > R_{\mathrm{end}}$, completion of the square in the $0$-component gives the exact Kaluza--Klein Schur-complement identity for any $V \in \R^4$ whenever $(g_{\mathrm{end}})_{00} \neq 0$:
+  \begin{equation}\label{eq:kk-schur}
+    \sum_{i,j=1}^{3} \Bigl((g_{\mathrm{end}})_{ij} - \frac{(g_{\mathrm{end}})_{0i}(g_{\mathrm{end}})_{0j}}{(g_{\mathrm{end}})_{00}}\Bigr) V^i V^j
+    = g_{\mathrm{end}}(V, V) - \frac{g_{\mathrm{end}}(e_0, V)^2}{(g_{\mathrm{end}})_{00}}.
+  \end{equation}
+  For $\norm{y} \ge R_{\mathrm{spd}} := \max(R_{\mathrm{end}} + 1, 36 C_{\mathrm{af}} + 1)$, the decay~\eqref{eq:af-decay} implies $(g_{\mathrm{end}})_{00} \le -1/2$ and $\frac{1}{2}\norm{w}^2 \le h_{\mathrm{end}}(w, w)$ for the spatial Schur complement $h_{\mathrm{end}}$.
+  Thus the Euclidean spatial speed $\norm{y'(s)}$ of any $Z$-trajectory in the outer end is uniformly bounded by its conserved initial Killing invariants, preventing escape to infinity in finite parameter time.
+  Meanwhile, on an inner barrier sphere $\norm{\Psi_3^{-1}(q)} = r_{\mathrm{barrier}} \in (1, R_{\mathrm{init}})$ inside $W_{\mathrm{ext}}$, the known complete flow $\Phi_{\mathrm{ergo}}$ traps trajectories inside compact shells, yielding a global smooth complete Killing flow $\Phi : \R \times E \to E$ commuting with $\Phi^T$.
+  Because $\Phi(2\pi, \cdot)$ is an isometry of connected $E$ equal to the identity on the nonempty open set $\R \times W_{\mathrm{ext}}$, isometry rigidity forces $\Phi(2\pi, \cdot) = \Id_E$; effectiveness is inherited from the collar.
+  \item \emph{Axis confinement and off-axis orbit-area positivity:}
+  Suppose $x \in E$ had $Z(x) \neq 0$ with $g_x(Z, Z) \le 0$.
+  Since $\Phi$ is $2\pi$-periodic and preserves $g$, the closed curve $\theta \mapsto \Phi(\theta, x)$ would be a closed nonconstant causal curve in $E$; however, the global temporal function $\vartheta$ satisfies $T(\vartheta) = 1$ and $g^{-1}(\dd\vartheta, \dd\vartheta) < 0$, so $\dd\vartheta$ cannot vanish on a causal vector, contradicting periodicity of $\theta \mapsto \vartheta(\Phi(\theta, x))$.
+  Hence $Z(x) \neq 0 \implies g_x(Z, Z) > 0$.
+  On the closed ergoregion $\{g(T, T) \ge 0\} \subseteq W_{\mathrm{ext}}$, the ergoregion optical positivity lemma (\lean{admissible_ext_orbitArea_pos_and_axis_exclusion}, equivalent via the existence of a timelike combination $T + c Z_{\mathrm{ergo}}$ on $W_{\mathrm{ext}}$ to strict negativity of the $2 \times 2$ Gram determinant $\det\bigl(\begin{smallmatrix} g(T,T) & g(T,Z) \\ g(T,Z) & g(Z,Z)\end{smallmatrix}\bigr) = -W[T, Z] < 0$) directly yields $Z = Z_{\mathrm{ergo}} \neq 0$ and $W[T, Z] > 0$; in particular, $A = \{Z = 0\} \subset \{g(T, T) < 0\}$.
+  Finally, on $\{g(T, T) < 0\}$ we have $W[T, Z] = g(T, Z)^2 - g(T, T) g(Z, Z) \ge (-g(T, T)) g(Z, Z) > 0$ whenever $Z \neq 0$.
+  Nonemptiness of the interior axis $A$ follows directly from the inner collar's exterior axis witness (inherited from the horizon poles via \lean{AxisAndOrbitPositivity4.lean}). \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Stage IIa: Asymptotic \texorpdfstring{$\SO(3)$}{SO(3)} Linearization, Twist Calibration, and Global Weyl Conjugate}
+\label{sec:stage2a}
+
+\subsection{Asymptotic \texorpdfstring{$\SO(3)$}{SO(3)} Structure and Outer Aligned Bochner Chart}
+
+Pulling $Z$ back along the stationary outer end map $\hat{\Phi}_{\mathrm{end}}(t, y) = (t + \tau_{\mathrm{end}}(y), \Phi_{\mathrm{end}}(y))$ gives a smooth $T$-commuting Killing field $Z_{\mathrm{end}}$ of $g_{\mathrm{end}}$ on $\R \times B^c_3(R_{\mathrm{end}})$ (whose $2\pi$-periodic flow remains inside $Q_{\mathrm{end}}$ for all sufficiently large radii $\norm{y}$).
+For $r = \norm{y} \ge \max(R_{\mathrm{end}} + 1,\, 16 C_{\mathrm{af}} + 1)$, the differentiated coordinate Killing identity $\partial_j (\mathcal{L}_{Z_{\mathrm{end}}} g_{\mathrm{end}})_{k\gamma} + \partial_k (\mathcal{L}_{Z_{\mathrm{end}}} g_{\mathrm{end}})_{j\gamma} - \partial_\gamma (\mathcal{L}_{Z_{\mathrm{end}}} g_{\mathrm{end}})_{jk} = 0$ together with the $O_2(r^{-1})$ and $g_{0i} = O_2(r^{-2})$ decay~\eqref{eq:af-decay} yields $\sum_{\rho=0}^3 \abs{\partial_j \partial_k Z_{\mathrm{end}}^\rho} \le 24 C_{\mathrm{af}}(r^{-3}\sum_{m=1}^3 \abs{Z_{\mathrm{end}}^m} + r^{-2}\sum_{\ell=1}^3\sum_{\rho=0}^3 \abs{\partial_\ell Z_{\mathrm{end}}^\rho})$ (\lean{pderiv2_endKillingVec4_bound}).
+Radial Gr\"onwall integration then produces a unique constant skew-symmetric matrix $\Omega_\infty \in \mathfrak{so}(3)$ such that $\abs{Z_{\mathrm{end}}^i(y) - (\Omega_\infty y)^i} \le C_{\lim}(1 + \log r)$ and $\abs{\partial_k Z_{\mathrm{end}}^i(y) - \Omega_{\infty, ik}} \le C_{\lim} r^{-1}$ for the spatial components ($i, k \in \{1, 2, 3\}$), while $2\pi$-periodic orbit averaging controls the time component by $\abs{Z_{\mathrm{end}}^0(y)} \le C_{\lim} r^{-1}$ and $\abs{\partial_k Z_{\mathrm{end}}^0(y)} \le C_{\lim} r^{-2}$.
+Averaging the spatial flow over $[0, 2\pi]$ against the exact orthogonal group $\exp(-\theta \Omega_\infty)$ on a sufficiently far outer region $B^c_3(R_{\mathrm{out}})$ (whose entire $S^1$-orbits stay in $Q_{\mathrm{end}}$) produces a global outer Bochner linearization map that conjugates $\Phi$ to rigid planar rotation around the third coordinate axis with frequency $\omega_f := \sqrt{\Omega_{\infty, 12}^2 + \Omega_{\infty, 13}^2 + \Omega_{\infty, 23}^2}$; effectiveness and $2\pi$-periodicity fix $\omega_f = 1$.
+Orienting the third axis gives a smooth $S^1$-equivariant diffeomorphism
+\[
+  \Phi_{\mathrm{align}} : B^c_3(R_{\mathrm{out}}) \xrightarrow{\sim} Q_{\mathrm{out}} \subseteq Q_{\mathrm{end}} \subseteq Q
+\]
+with exact outer symmetry axis $\{w \in B^c_3(R_{\mathrm{out}}) : w^1 = w^2 = 0\}$, asymptotic orientation sign $\varepsilon_z \in \{-1, 1\}$, and uniform cylindrical-radius-factored ($\rho_w := \sqrt{(w^1)^2 + (w^2)^2}$, $r_w := \norm{w}$) bounds on the pulled-back metric, axial norm $X$, orbit area $W_3 := W[T, Z](0, \cdot)$, twist $1$-form, and Weyl conjugate $1$-form.
+
+\subsection{Extended Collar Axisymmetry and Global Axial Twist Calibration}
+
+Extending the global exterior Killing field $Z$ across an open two-sided horizon collar ball $W_{\mathrm{ball}} = \Psi_3(B^c_3(r_{\mathrm{ball}}))$ ($\max(r_{\mathrm{in}}, 1/2) < r_{\mathrm{ball}} < 1$, containing $Q \cup \partial Q$) yields a smooth Killing extension $Z_{\mathrm{ext}}$ agreeing with $Z$ on $Q$ and $Z_{\mathrm{col}}$ near $\partial Q$, together with an $S^1$-invariant two-sided collar neighborhood $W_{\mathrm{inv}} \subseteq W'_{\mathrm{col}}$ of $\partial Q$ satisfying $W_{\mathrm{ball}} \subseteq W_{\mathrm{inv}} \cup Q$ on which the extended $2\pi$-periodic flow $\Phi_{\mathrm{ext}}$ acts smoothly on $\R \times (W_{\mathrm{inv}} \cup Q)$ (\lean{WeylAxialTwist4.lean}).
+In the explicit coordinate convention of \lean{TwistPotentialAndCircularity4.lean} (with Levi-Civita symbol $\epsilon^{0123} = +1$), define the axial twist $1$-form by
+\[
+  (\omega_{\mathrm{tw}})_\sigma := -(-\det g)^{-1/2} \sum_{\alpha,\mu,\gamma,\delta=0}^{3} g_{\sigma\alpha}\,\epsilon^{\alpha\mu\gamma\delta}\,(Z_{\mathrm{ext}}^\flat)_\mu\, (\nabla_\gamma Z_{\mathrm{ext}}^\flat)_\delta.
+\]
+By the vacuum equations $\Ric(g) = 0$, $\omega_{\mathrm{tw}}$ is closed on the simply connected collar-plus-exterior domain $\R \times W_{\mathrm{ball}}$ and invariant under $T$ and $Z_{\mathrm{ext}}$, hence integrates to a global smooth axial Ernst twist potential $u_3 : W_{\mathrm{ball}} \to \R$ satisfying $\dd u_3 = \omega_{\mathrm{tw}}$ and vanishing differential along $\{Z_{\mathrm{ext}} = 0\}$.
+
+On the degenerate ($\kappa = 0$) rotating horizon $\partial Q = \Psi_3(S^2)$, near-horizon extremal Kerr (NHEK) geometry (inherited from \lean{TruthMines.DegenerateErgoregionKillingExtension}) yields a smooth horizon moment coordinate $y_S : S^2 \to [-1, 1]$ with $y_S(u_{\mathrm{south}}) = 1$, $y_S(u_{\mathrm{north}}) = -1$ at the two horizon fixed poles, total horizon orbit-area parameter $U_{\mathrm{tot}} > 0$, corotating frame orientation sign $\sigma_J \in \{-1, 1\}$, and twist orientation sign $k \in \{-1, 1\}$.
+Define the unique positive mass parameter $M > 0$ by
+\begin{equation}\label{eq:mass-utot}
+  U_{\mathrm{tot}} = 4 M^2,
+\end{equation}
+and the oriented Weyl spin parameter $a_W := -(\varepsilon_z \varepsilon_K k) M$ (so $\abs{a_W} = M$, where $\varepsilon_K \in \{-1, 1\}$ is the horizon null orientation sign) together with the aligned horizon latitude $y_W(w) := \sigma_{\mathrm{pole}} y_S(w) \in [-1, 1]$ for $w \in S^2$ ($\sigma_{\mathrm{pole}} = \varepsilon_z \sigma_J \varepsilon_K \in \{-1, 1\}$).
+After calibrating the additive constant of $u_3$, the axial twist potential evaluates explicitly on $\partial Q = \Psi_3(S^2)$ as
+\begin{equation}\label{eq:u3-horizon}
+  u_3(\Psi_3(w)) = \frac{8 M a_W\, y_W(w)}{1 + y_W(w)^2}
+  \qquad (w \in S^2).
+\end{equation}
+
+\subsection{Unified Stationary Bochner Charts, Hadamard Factorization, and Global Smooth Weyl Conjugate \texorpdfstring{$z_{\mathrm{Weyl}}$}{z\_Weyl}}
+
+Define the smooth extended orbit-area invariant $W_{3,\mathrm{ext}}(q) := W[T, Z_{\mathrm{ext}}](0, q)$ on $W_{\mathrm{ball}} \supseteq Q \cup \partial Q$, write $W_3 := W_{3,\mathrm{ext}}|_Q$ on $Q$, and define the Weyl radius $\rho(q) := \sqrt{W_3(q)}$ on $Q$, noting that $W_3 > 0$ on $Q \setminus A_3$ ($A_3 := \{q \in Q : Z(0, q) = 0\}$) while $W_{3,\mathrm{ext}} = 0$ on $A_3 \cup \partial Q$.
+Off the axis and horizon, the vacuum equations and Papapetrou--Carter circularity imply that the unscaled covariant conjugate $1$-form $\alpha_{\mathrm{Weyl}}$ (\lean{weylConjugateOneForm4}, matching $-\varepsilon_{\mathrm{jac}}\star_q \dd\rho$ under the standard $2$D orientation $\star_q \dd s^1 = \dd s^2$, $\star_q \dd s^2 = -\dd s^1$, where $\varepsilon_{\mathrm{jac}} \in \{-1, 1\}$ is the $4$D chart Jacobian sign) is closed on $Q \setminus A_3$.
+A critical difficulty in a pure-$C^\infty$ proof without assuming $\dd\rho \neq 0$ is showing that $\varepsilon_z \alpha_{\mathrm{Weyl}}$ extends smoothly across both the interior symmetry axis $A_3$ and the degenerate horizon $\partial Q$ (including the two null horizon--axis pole corners $w_\pm$).
+
+We achieve this via two geometric factorizations:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=2pt]
+  \item \emph{Unified stationary planar-rotation Bochner charts:} around any fixed point $q_0 \in W_{\mathrm{inv}} \cup Q$ with $Z_{\mathrm{ext}}(0, q_0) = 0$ (covering both interior axis points in $Q$ and the two null $\kappa = 0$ horizon--axis pole corners on $\partial Q$), $S^1$-averaging of $\Phi_{\mathrm{ext}}$, $3 \times 3$ Gram--Schmidt orthonormalization, and $\SO(3)$ alignment yield a smooth local chart in which $T = \partial_0$ and $Z_{\mathrm{ext}}$ generates rigid rotation in the $(z^2, z^3)$-plane.
+  Any $C^\infty$ rotation-invariant function $F$ vanishing on $\{z^2 = z^3 = 0\}$ admits an explicit Hadamard factorization $F(z) = ((z^2)^2 + (z^3)^2)\,\Omega_F(z)$ with $\Omega_F \in C^\infty$.
+  For $W_{3,\mathrm{ext}}$, evaluating the $2$D transverse Laplacian proves $\Omega_{W_3} > 0$ at interior axis points, canceling the singular $1/\rho$ denominator in $\alpha_{\mathrm{Weyl}}$ and proving smoothness across $A_3$.
+  \item \emph{Horizon tubular Hadamard factorization:} on a spherical tubular shell around $S^2$, any $C^\infty$ function vanishing to second order on $S^2$ factors cleanly by $\sigma_3(q)^2 := (\norm{\Psi_3^{-1}(q)} - 1)^2$.
+  Because $W_{3,\mathrm{ext}}$ vanishes to second order on the degenerate horizon $\partial Q$, we obtain $W_{3,\mathrm{ext}} = \sigma_3^2 \widetilde{W}$ with $\widetilde{W} > 0$ on regular horizon points and $\Delta_\perp \widetilde{W} > 0$ at both horizon poles $w_\pm$.
+  This cancels $\sigma_3^2$ covariantly across $\partial Q$ and its two pole corners, extending $\varepsilon_z \alpha_{\mathrm{Weyl}}$ to a smooth closed $1$-form $\beta_{\mathrm{Weyl}}$ on an entire open neighborhood $W'_{\mathrm{ball}} \supseteq Q \cup \partial Q$.
+\end{enumerate}
+
+Integrating $\beta_{\mathrm{Weyl}}$ on simply connected $W'_{\mathrm{ball}}$ and fixing the additive constant so that $z_{\mathrm{Weyl}} = 0$ on $\partial Q$ yields:
+
+\begin{proposition}[Global smooth Weyl conjugate and two-component axis decomposition]
+\label{prop:weyl-z}
+There exists a smooth function $z_{\mathrm{Weyl}} : W'_{\mathrm{ball}} \to \R$ ($Q \cup \partial Q \subseteq W'_{\mathrm{ball}}$), $S^1$-invariant on $Q \cup \partial Q$, satisfying:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em,itemsep=2pt]
+  \item $\dd z_{\mathrm{Weyl}} = \varepsilon_z \alpha_{\mathrm{Weyl}}$ on $Q \setminus A_3$ and $z_{\mathrm{Weyl}} \equiv 0$ on $\partial Q$;
+  \item along the normalized outward horizon null vector $L_{\mathrm{out}}(w)$ at every $w \in S^2$ (uniquely determined as the null vector orthogonal to the $S^1$-equivariant horizon cross-section $w \mapsto (\tau_3(\Psi_3(w)), \Psi_3(w))$ obtained by averaging the time cocycle, with $g(\varepsilon_K K, L_{\mathrm{out}}) = 1$), $\dd z_{\mathrm{Weyl}}(\pi(L_{\mathrm{out}}(w))) = 2 y_W(w)/(1 + y_W(w)^2)$;
+  \item $\dd z_{\mathrm{Weyl}}(q_0) \neq 0$ at every interior axis point $q_0 \in A_3$ and at both horizon poles $\Psi_3(w_\pm)$ (where $y_W(w_\pm) = \pm 1$);
+  \item in the outer aligned chart $\Phi_{\mathrm{align}}$, $\abs{\partial_a(z_{\mathrm{Weyl}} \circ \Phi_{\mathrm{align}})(w) - \delta_{a,3}} \le C_{\mathrm{out}}/\norm{w}$ for $a \in \{1, 2, 3\}$, so $z_{\mathrm{Weyl}}(\Phi_{\mathrm{align}}(0, 0, \pm t)) \to \pm\infty$ as $t \to +\infty$;
+  \item the interior symmetry axis splits into two disjoint connected components $A_3 = \Gamma_+ \sqcup \Gamma_-$ with $\Gamma_+ := \{q \in A_3 : z_{\mathrm{Weyl}}(q) > 0\}$ and $\Gamma_- := \{q \in A_3 : z_{\mathrm{Weyl}}(q) < 0\}$, such that $z_{\mathrm{Weyl}}$ bijects $\Gamma_+$ onto $(0, \infty)$ and $\Gamma_-$ onto $(-\infty, 0)$, and $u_3$ takes the exact constant values
+  \begin{equation}\label{eq:u3-axis}
+    u_3|_{\Gamma_+} \equiv 4 M a_W,
+    \qquad
+    u_3|_{\Gamma_-} \equiv -4 M a_W.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\section{Stage IIb: Critical-Point-Free Covariant Mazur Pullback and Ernst Uniqueness}
+\label{sec:stage2b}
+
+\subsection{Closed-Form \texorpdfstring{$c = 0$}{c=0} Extremal Kerr Weyl--Ernst Reference Potentials}
+
+On the open Weyl half-plane $\{(\rho, z) \in \R^2 : \rho > 0\}$, set the isotropic Weyl radius $r_0(\rho, z) := \sqrt{\rho^2 + z^2} > 0$, scaled denominator $\Sigma_2(M, r_0, z) := r_0^2(M + r_0)^2 + M^2 z^2 > 0$, and numerator $N_{\mathrm{EK}}(M, r_0, z) := ((M + r_0)^2 + M^2)^2 - M^2(r_0^2 - z^2) = ((M + r_0)^2 + M^2)^2 - M^2\rho^2 > 0$ (using $r_0^2 = \rho^2 + z^2$).
+The closed-form $c = 0$ extremal Kerr axial Killing norm, axial twist potential, and frame-dragging potential are
+\begin{align}
+  X_{\mathrm{EK}}(M; \rho, z) &:= \frac{\rho^2\, N_{\mathrm{EK}}(M, r_0, z)}{\Sigma_2(M, r_0, z)}, \label{eq:ek-X}\\
+  u_{\mathrm{EK}}(M, a_W; \rho, z) &:= \frac{2 M a_W z (3 r_0^2 - z^2)}{r_0^3} + \frac{2 M^3 a_W z \rho^4}{r_0^3\,\Sigma_2(M, r_0, z)}, \label{eq:ek-u}\\
+  \omega_{\mathrm{EK}}(M, a_W; \rho, z) &:= \frac{2 M a_W (M + r_0)}{N_{\mathrm{EK}}(M, r_0, z)}. \label{eq:ek-omega}
+\end{align}
+Direct differentiation confirms that $(X_{\mathrm{EK}}, u_{\mathrm{EK}})$ solves the flat-Weyl Ernst equations on $\{\rho > 0\}$ and matches the boundary values~\eqref{eq:u3-horizon} at the degenerate corner $(\rho, z) \to (0, 0)$ along $z/r_0 = y_W$ and~\eqref{eq:u3-axis} on the axis rays $\rho \downarrow 0$, $z \gtrless 0$.
+
+\subsection{Critical-Point-Free Local Circular Block Charts and Uniform Deviation Bounds}
+
+Crucially, we do \emph{not} assume that $(\rho, z_{\mathrm{Weyl}})$ is a local coordinate chart on $Q \setminus A_3$ (i.e., we do not assume $\dd\rho \neq 0$).
+Instead, we pull back $(X_{\mathrm{EK}}, u_{\mathrm{EK}})$ directly to $Q \setminus A_3$ via
+\[
+  X_{\mathrm{ref}}(q) := X_{\mathrm{EK}}(M; \rho(q), z_{\mathrm{Weyl}}(q)),
+  \qquad
+  u_{\mathrm{ref}}(q) := u_{\mathrm{EK}}(M, a_W; \rho(q), z_{\mathrm{Weyl}}(q)),
+\]
+and form the invariant Mazur deviation scalar~\cite{Mazur1982}
+\begin{equation}\label{eq:mazur-dev}
+  \sigma(q) := \operatorname{tr}\!\bigl(\Phi_{\mathrm{ref}}(q)\,\Phi(q)^{-1}\bigr) - 2
+  = \frac{(X_{\mathrm{ref}}(q) - X(q))^2 + (u_{\mathrm{ref}}(q) - u_3(q))^2}{X(q)\, X_{\mathrm{ref}}(q)} \ge 0,
+\end{equation}
+where $\Phi(X, u) = \frac{1}{X}\begin{pmatrix} 1 & u \\ u & X^2 + u^2 \end{pmatrix}$ is the unimodular symmetric Ernst matrix.
+
+Around any off-axis point $q_0 \in Q \setminus A_3$, Papapetrou--Carter circularity and $W_3(q_0) > 0$ yield a smooth \emph{local circular block chart} splitting $E$ locally into the $(T, Z)$ Killing orbits and a $2$-dimensional transverse slice $(s^1, s^2)$ with positive-definite $2 \times 2$ slice metric $q_{ab}$.
+In this chart---regardless of whether $\dd\rho$ vanishes---both $(X, u_3)$ and the pulled-back reference pair $(X_{\mathrm{ref}}, u_{\mathrm{ref}})$ satisfy the weighted covariant Ernst equations with weight $\rho$ on the $2$D slice (because $\rho$ is slice-harmonic, $\Delta_q \rho = 0$, and at any $q$-orthonormal point $\dd z_{\mathrm{Weyl}} = \varepsilon_z \varepsilon_{\mathrm{jac}} (\partial_2 \rho\,\dd s^1 - \partial_1 \rho\,\dd s^2) = -\varepsilon_z \varepsilon_{\mathrm{jac}} \star_q \dd\rho$ where $\varepsilon_{\mathrm{jac}} \in \{-1, 1\}$ is the $4$D chart Jacobian sign, the chain-rule pullback of any flat-Weyl Ernst solution automatically solves the slice Ernst system with the exact same metric $q_{ab}$).
+Applying the weighted Mazur divergence identity (\lean{TruthMines.Core.Geometry.Lorentzian.Ernst.MazurDivergence}) together with the $\rho$-weighted harmonicity $\operatorname{div}_q(\rho \nabla_q \log \rho) = \operatorname{div}_q(\nabla_q \rho) = \Delta_q \rho = 0$ yields, for every $\varepsilon > 0$ and $B > 0$,
+\[
+  \operatorname{div}_q\bigl(\rho \nabla_q (\sigma + \varepsilon\log(W_3/B))\bigr) \ge 0
+\]
+in every local circular block chart, whence the strong maximum principle (\lean{local_circular_max_constancy4}) implies that any local maximizer of $\sigma + \varepsilon\log(W_3/B)$ in $Q \setminus A_3$ must be locally constant on an open neighborhood.
+
+To control $\sigma$ up to the singular boundary $A_3 \cup \partial Q$ and at infinity, we establish two global a priori estimates:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=2pt]
+  \item \emph{Uniform global boundedness on $Q \setminus A_3$:} around every point of the closure $Q \cup \partial Q$---interior off-axis points, interior axis points on $\Gamma_\pm$ (via quadratic axial-norm bounds in planar-rotation Bochner charts and~\eqref{eq:u3-axis}), regular horizon points (via the $\sigma_3^2$ collar factorization and~\eqref{eq:u3-horizon}), and both degenerate $\kappa = 0$ horizon--axis pole corners $\Psi_3(w_\pm)$---$\sigma$ is locally bounded; combined with decay at infinity, there exists a global constant $C_\sigma > 0$ with $0 \le \sigma(q) \le C_\sigma$ on all of $Q \setminus A_3$.
+  \item \emph{Outer decay at spatial infinity:} in the outer aligned Bochner chart $\Phi_{\mathrm{align}}$, the $\rho_w$-factored asymptotic expansions give $X_{\mathrm{ref}}/X \to 1$ and $(u_{\mathrm{ref}} - u_3)/X \to 0$ uniformly as $\norm{w} \to \infty$, so for every $\eta > 0$ there exists $R_\eta > 1$ such that $\sigma(q) \le \eta$ whenever $q \in Q \setminus A_3$ and $\norm{\Psi_3^{-1}(q)} \ge R_\eta$.
+\end{enumerate}
+
+\subsection{Logarithmic-Barrier Global Exhaustion Maximum Principle}
+
+\begin{theorem}[Global off-axis extremal Kerr Ernst uniqueness]
+\label{thm:ernst-unique}
+Everywhere on the off-axis spatial exterior $Q \setminus A_3$,
+\[
+  X(q) = X_{\mathrm{EK}}\bigl(M; \rho(q), z_{\mathrm{Weyl}}(q)\bigr)
+  \qquad\text{and}\qquad
+  u_3(q) = u_{\mathrm{EK}}\bigl(M, a_W; \rho(q), z_{\mathrm{Weyl}}(q)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix any $q_* \in Q \setminus A_3$ and suppose for contradiction that $\sigma(q_*) > 0$.
+Set $\eta := \sigma(q_*)/3 > 0$, choose $R_\eta > 1$ from outer decay so that $\sigma(q) \le \eta$ for $\norm{\Psi_3^{-1}(q)} \ge R_\eta$, and put $R := \max(R_\eta, \norm{\Psi_3^{-1}(q_*)} + 1)$.
+Let $K_R := \Psi_3(\{u \in \R^3 : 1 \le \norm{u} \le R\}) \subseteq Q \cup \partial Q$, which is compact.
+Since $W_{3,\mathrm{ext}}$ is smooth on $W_{\mathrm{ball}} \supseteq K_R$ (agreeing with $W_3$ on $Q$ and vanishing on $\partial Q \cup A_3$), let $B_R := \max(1, \max_{K_R} W_{3,\mathrm{ext}}) + 1 > 1$, so $W_3(q) \le B_R$ on $K_R \cap Q$.
+Define
+\[
+  L_* := \abs{\log\bigl(W_3(q_*)/B_R\bigr)} + 1 > 0,
+  \qquad
+  \varepsilon := \frac{\eta}{L_*} > 0,
+  \qquad
+  \delta := \min\!\Bigl(\frac{W_3(q_*)}{2},\; B_R\, e^{-(C_\sigma + 1)/\varepsilon}\Bigr) > 0,
+\]
+and consider the compact off-axis domain $D_{R,\delta} := \{q \in K_R : W_{3,\mathrm{ext}}(q) \ge \delta\} \subset Q \setminus A_3$ (noting that $W_{3,\mathrm{ext}} \ge \delta > 0$ excludes both $\partial Q$ and $A_3$).
+On $D_{R,\delta}$, define the continuous logarithmic barrier function
+\begin{equation}\label{eq:log-barrier}
+  G_{\mathrm{bar}}(q) := \sigma(q) + \varepsilon \log\Bigl(\frac{W_3(q)}{B_R}\Bigr).
+\end{equation}
+We verify three boundary inequalities:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item At the interior point $q_* \in D_{R,\delta}$, since $\varepsilon\abs{\log(W_3(q_*)/B_R)} < \varepsilon L_* = \eta$, we have $G_{\mathrm{bar}}(q_*) > 3\eta - \eta = 2\eta$.
+  \item On the inner/axis boundary $\{q \in D_{R,\delta} : W_3(q) = \delta\}$, the global bound $\sigma \le C_\sigma$ and $\delta/B_R \le e^{-(C_\sigma + 1)/\varepsilon}$ yield $G_{\mathrm{bar}}(q) \le C_\sigma - (C_\sigma + 1) = -1 < \eta$.
+  \item On the outer sphere $\{q \in D_{R,\delta} : \norm{\Psi_3^{-1}(q)} = R\}$, since $R \ge R_\eta$ and $W_3(q) \le B_R$, we have $\log(W_3(q)/B_R) \le 0$ and hence $G_{\mathrm{bar}}(q) \le \sigma(q) \le \eta$.
+\end{itemize}
+Therefore the nonempty compact maximum set $K_{\max} := \arg\max_{D_{R,\delta}} G_{\mathrm{bar}}$ has maximum value $M_{\max} \ge G_{\mathrm{bar}}(q_*) > 2\eta$ and lies strictly in the interior of $D_{R,\delta}$ ($\norm{\Psi_3^{-1}(q)} \in (1, R)$ and $W_3(q) > \delta$).
+Select $q_0 \in K_{\max}$ maximizing the continuous radial coordinate $q \mapsto \norm{\Psi_3^{-1}(q)}$ over $K_{\max}$.
+Because $q_0$ is an interior local maximizer of $G_{\mathrm{bar}}$ in $Q \setminus A_3$, the local circular strong maximum principle forces $G_{\mathrm{bar}} \equiv M_{\max}$ on an open neighborhood $V \subseteq D_{R,\delta}$ of $q_0$.
+Moving slightly radially outward in $\Psi_3^{-1}$ inside $V$ produces $q_1 \in K_{\max}$ with $\norm{\Psi_3^{-1}(q_1)} > \norm{\Psi_3^{-1}(q_0)}$, contradicting the choice of $q_0$.
+Thus $\sigma(q_*) = 0$, and~\eqref{eq:mazur-dev} yields $X(q_*) = X_{\mathrm{ref}}(q_*)$ and $u_3(q_*) = u_{\mathrm{ref}}(q_*)$.
+\end{proof}
+
+\section{Stage IIc: Conformal Determination, Global Isometry, and Non-Vacuity}
+\label{sec:stage2c}
+
+\subsection{Frame-Dragging Recovery and Clopen Conformal Ratio Determination}
+
+Removing the $1$-dimensional smooth axis $A_3$ from connected $Q$ leaves the off-axis spatial exterior $Q \setminus A_3$ connected (verified locally via punctured planar-rotation Bochner balls around interior axis points).
+On $Q \setminus A_3$, define the frame-dragging potential $\omega(q) := g_{(0, q)}(T, Z)/X(q)$.
+By circularity and Theorem~\ref{thm:ernst-unique}, $\dd\omega$ coincides with $\dd(\omega_{\mathrm{EK}}(M, a_{\mathrm{KS}}; \rho, z_{\mathrm{Weyl}}))$ where $a_{\mathrm{KS}} := \varepsilon_z a_W$ ($\abs{a_{\mathrm{KS}}} = M$).
+Along the equatorial ray $w_R = (R, 0, 0)$ in the outer aligned Bochner chart $\Phi_{\mathrm{align}}$, the axial norm satisfies $X \ge R^2/2$ while $g_{0i} = O(r^{-2})$ forces $g(T, Z)/X \to 0$ as $R \to \infty$ (\lean{ExtremalWeylMetricDetermination4.lean}); fixing the additive constant along this ray and invoking connectedness of $Q \setminus A_3$ yields identically on $Q \setminus A_3$:
+\begin{equation}\label{eq:killing-block}
+  g(Z, Z) = X_{\mathrm{EK}}, \qquad
+  g(T, Z) = X_{\mathrm{EK}}\,\omega_{\mathrm{EK}}, \qquad
+  g(T, T) = -\frac{\rho^2}{X_{\mathrm{EK}}} + X_{\mathrm{EK}}\,\omega_{\mathrm{EK}}^2,
+\end{equation}
+evaluated at $(M, a_{\mathrm{KS}}; \rho, z_{\mathrm{Weyl}})$.
+Taking the horizon limit $(\rho, z_{\mathrm{Weyl}}) \to (0, 0)$ along an exterior ray approaching a regular horizon point where $g(T - \Omega_{\mathrm{rot}} Z, Z) = 0$ yields $\Omega_{\mathrm{rot}} = \lim \omega = a_{\mathrm{KS}}/(2 M^2)$, which uniquely fixes $M = 1/(2\abs{\Omega_{\mathrm{rot}}})$ and $a_{\mathrm{KS}} = 1/(2\Omega_{\mathrm{rot}})$.
+
+Next, define the closed-form $c = 0$ extremal Kerr transverse Weyl conformal factor
+\begin{equation}\label{eq:ek-conf}
+  F_{\mathrm{EK}}(M; \rho, z) := \frac{\Sigma_2(M, r_0, z)}{r_0^4}
+  = \frac{(M + r_0)^2}{r_0^2} + \frac{M^2 z^2}{r_0^4} > 0
+  \qquad (r_0 = \sqrt{\rho^2 + z^2}),
+\end{equation}
+and the smooth off-axis \emph{conformal ratio} on $Q \setminus A_3$:
+\begin{equation}\label{eq:conf-ratio}
+  \Phi_{\mathrm{conf}}(q) := F_{\mathrm{EK}}\bigl(M; \rho(q), z_{\mathrm{Weyl}}(q)\bigr)\, g^{-1}(\dd\rho, \dd\rho)(0, q).
+\end{equation}
+
+\begin{proposition}[Global conformal ratio determination and recovery of $\dd\rho \neq 0$]
+\label{prop:conf-ratio}
+Everywhere on $Q \setminus A_3$, $\Phi_{\mathrm{conf}}(q) = 1$.
+Consequently,
+\[
+  g^{-1}(\dd\rho, \dd\rho) = g^{-1}(\dd z_{\mathrm{Weyl}}, \dd z_{\mathrm{Weyl}}) = \frac{1}{F_{\mathrm{EK}}(M; \rho, z_{\mathrm{Weyl}})} > 0,
+  \qquad
+  g^{-1}(\dd\rho, \dd z_{\mathrm{Weyl}}) = 0
+\]
+everywhere on the off-axis exterior $E \setminus A$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+At any point $q \in Q \setminus A_3$ with $\Phi_{\mathrm{conf}}(q) > 0$, we have $\dd\rho(q) \neq 0$ and $\dd z_{\mathrm{Weyl}}(q) \neq 0$ orthogonally, so $(\rho, z_{\mathrm{Weyl}})$ forms a smooth local Weyl chart in which the metric takes the Weyl--Papapetrou form with known $(X_{\mathrm{EK}}, \omega_{\mathrm{EK}})$ from~\eqref{eq:killing-block} and transverse conformal factor $F = F_{\mathrm{EK}} / \Phi_{\mathrm{conf}}$.
+Comparing the vacuum Ricci equations $\Ric(g) = 0$ against the vacuum Ricci equations of the reference extremal Kerr Weyl metric (\lean{weylCustomF_ricci_diff4}) yields $\partial_\rho \log \Phi_{\mathrm{conf}} = \partial_z \log \Phi_{\mathrm{conf}} = 0$, so $\Phi_{\mathrm{conf}}$ is locally constant on the open set $\{q \in Q \setminus A_3 : \Phi_{\mathrm{conf}}(q) > 0\}$.
+On the other hand, approaching an interior axis point along a radial ray $q_{\mathrm{ray}}(s)$ ($s \downarrow 0$) in a stationary planar-rotation Bochner chart---where $2\pi$-periodicity without conical singularity forces the local axial norm/radius ratio to match the flat Euclidean limit---gives $\lim_{s \downarrow 0} \Phi_{\mathrm{conf}}(q_{\mathrm{ray}}(s)) = 1 > 0$.
+Fixing $s_*$ with $c_* := \Phi_{\mathrm{conf}}(q_{\mathrm{ray}}(s_*)) > 0$, the sets $U_1 := \{q \in Q \setminus A_3 : \Phi_{\mathrm{conf}}(q) = c_*\}$ and $U_2 := \{q \in Q \setminus A_3 : \Phi_{\mathrm{conf}}(q) \neq c_*\}$ are both open in the connected space $Q \setminus A_3$, with $q_{\mathrm{ray}}(s_*) \in U_1$.
+Hence $U_2 = \emptyset$, so $\Phi_{\mathrm{conf}} \equiv c_*$ on $Q \setminus A_3$, and taking $s \downarrow 0$ forces $c_* = 1$.
+\end{proof}
+
+\subsection{Global Weyl Horizontal Flows and Smooth Extension Across the Symmetry Axis}
+
+Proposition~\ref{prop:conf-ratio} promotes $(\rho, z_{\mathrm{Weyl}})$ to a submersion on $E \setminus A$ with commuting horizontal gradient vector fields $V_\rho := F_{\mathrm{EK}}\,\nabla_g \rho$ and $V_z := F_{\mathrm{EK}}\,\nabla_g z_{\mathrm{Weyl}}$ satisfying $\dd\rho(V_\rho) = 1$, $\dd z_{\mathrm{Weyl}}(V_z) = 1$, $\dd\rho(V_z) = \dd z_{\mathrm{Weyl}}(V_\rho) = 0$, and $[V_\rho, V_z] = [T, V_\rho] = [Z, V_\rho] = 0$.
+In addition, integrating the exact Weyl time $1$-form $\theta_W$ orthogonal to $(V_\rho, V_z, Z)$ with $\theta_W(T) = 1$ across simply connected $Q$ gives a global smooth time shift $\tau_{\mathrm{glob}} : Q \to \R$ such that $t_W(x) := x^0 + \tau_{\mathrm{glob}}(\pi(x))$ is $S^1$-invariant and everywhere orthogonal to $V_\rho, V_z$.
+
+The logarithmic radial flow of $\rho V_\rho$ and vertical flow of $V_z$ are complete on the off-axis exterior (controlled near $\partial Q$ by $r_0 \downarrow 0$, near $A_3$ by $\rho \downarrow 0$, and at infinity by the outer aligned chart), inducing a global smooth time- and rotation-equivariant diffeomorphism $\Psi_{\mathrm{cyl,off}}^{-1} : E \setminus A \xrightarrow{\sim} \R \times \{u \in \R^3 : (u^1)^2 + (u^2)^2 > 0\}$ onto cylindrical-Weyl extremal Kerr that pulls back the cylindrical-Weyl extremal Kerr metric exactly to $g$.
+Extending $\Psi_{\mathrm{cyl,off}}^{-1}$ across the symmetry axis $A = \{Z = 0\}$ by
+\[
+  \Psi_{\mathrm{cyl}}^{-1}(x) := \bigl(x^0 + \tau_{\mathrm{glob}}(\pi(x)),\; 0,\; 0,\; z_{\mathrm{Weyl}}(\pi(x))\bigr)
+  \qquad (x \in A)
+\]
+gives a bijection $E \xrightarrow{\sim} \R \times (\R^3 \setminus \{0\})$.
+Around every interior axis point $q_0 \in A_3$, the stationary planar-rotation Bochner chart linearizes both $\Phi$ and the target cylindrical-Weyl rotation simultaneously; constructing a smooth relative-angle $1$-form, proving its closedness and local integrability to a smooth relative rotation angle, and verifying nondegeneracy of the resulting Jacobian at $q_0$ (\lean{ExtremalMazurAndIsometry4.lean}) prove that $\Psi_{\mathrm{cyl}}^{-1}$ and its inverse are $C^\infty$ across $A$ (matching the metric identically on the dense open set $E \setminus A$, hence everywhere by continuity).
+Finally, composing $\Psi_{\mathrm{cyl}}^{-1}$ with the explicit global smooth time- and rotation-equivariant diffeomorphism from cylindrical-Weyl coordinates $\R \times (\R^3 \setminus \{0\})$ to Cartesian Kerr--Schild extremal Kerr $\R \times Q_{\mathrm{EK}}(M)$ completes the proof of Theorem~\ref{thm:main}.
+
+\subsection{Proof of Proposition~\ref{prop:nonvacuity}: Kerr--Schild Extremal Kerr Witness}
+
+Fix $M > 0$ and $\abs{a} = M$.
+In \lean{TruthMines.DegenerateErgoregionKillingExtension}, the Kerr--Schild extremal Kerr metric~\eqref{eq:ks-metric} on $\R \times Q_{\mathrm{EK}}(M)$ is verified to satisfy $\Ric(g_{\mathrm{KS}}^{M,a}) = 0$, orthogonal nontrapping ($\mathrm{NT}$, extending~\cite[Lemma~2.3]{Radu2026NT} from $\abs{a} < M$ to $\abs{a} = M$), global temporal function existence, and the two-sided smooth $2\pi$-periodic degenerate horizon collar hypotheses at $\Omega_{\mathrm{rot}} = a / (2 M^2)$.
+In raw Cartesian Kerr--Schild coordinates $(x^0, y)$, however, the mixed components $(g_{\mathrm{KS}}^{M,a})_{0i} = H\ell_i = 2 M y^i/\norm{y}^2 + O(\norm{y}^{-2})$ decay only at rate $O(\norm{y}^{-1})$ rather than $O(\norm{y}^{-2})$.
+Passing to the stationary logarithmic time-shifted outer end chart
+\[
+  \hat{\Phi}_{\mathrm{end}}(t, y) := \bigl(t + M \log\norm{y}^2,\; y\bigr)
+  \qquad (\norm{y} > 2 M),
+\]
+we have $\partial_i\tau_{\mathrm{end}}(y) = 2 M y^i / \norm{y}^2$.
+In the pulled-back metric $g_{\mathrm{end}} = \hat{\Phi}_{\mathrm{end}}^* g_{\mathrm{KS}}^{M,a}$, the term $(g_{\mathrm{KS}})_{00}\,\partial_i\tau_{\mathrm{end}} = (-1 + H)(2 M y^i/\norm{y}^2)$ cancels the leading $+2 M y^i/\norm{y}^2$ term in $H\ell_i$, leaving $g_{\mathrm{end}} = \eta + O_2(\norm{y}^{-1})$ and $(g_{\mathrm{end}})_{0i} = O_2(\norm{y}^{-2})$ on $\R \times B^c_3(2 M)$.
+This proves Proposition~\ref{prop:nonvacuity}.
+
+\section{Formal Verification, Artifact Map, and Trust Boundary}
+\label{sec:verification}
+
+\subsection{Machine-Checked Verification Record}
+
+Theorem~\ref{thm:main} and Proposition~\ref{prop:nonvacuity} are formally verified in Lean~4 (\lean{leanprover/lean4:v4.35.0}) against Mathlib (\lean{v4.35.0}, rev \lean{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the repository \nolinkurl{https://github.com/tomato414941/truth-mines} at commit \lean{aacae9d751c36ab4036cec9af47d9da78b121b22}.
+The package \lean{TruthMines/Results/SmoothExtremalKerrUniqueness} has Git directory tree hash \lean{8bf3c8b54a790627a2d3e6eed358a1a70471acbd} (reproducible via \texttt{\small git rev-parse} \lean{aacae9d751c36ab4036cec9af47d9da78b121b22:TruthMines/Results/SmoothExtremalKerrUniqueness}) and comprises 24 Lean~4 modules totaling 71,848 lines:
+\lean{Statement.lean} (645), \lean{Solution.lean} (325), \lean{Defs.lean} (260), \lean{AxisAndOrbitPositivity4.lean} (1,323), \lean{CarlemanTransportHelpers4.lean} (4,522), \lean{TimelikeKillingCarleman4.lean} (5,052), \lean{ChartKillingExtension4.lean} (2,111), \lean{GlobalExteriorSymmetry4.lean} (893), \lean{OuterPeriodicFlow4.lean} (2,016), \lean{ExteriorMonodromy4.lean} (1,538), \lean{AsymptoticKillingSO3_4.lean} (3,881), \lean{OuterAlignedBochnerChart4.lean} (2,507), \lean{OuterAlignedAsymptotics4.lean} (1,683), \lean{OuterAlignedBochnerPackage4.lean} (3,929), \lean{WeylAxialTwist4.lean} (3,104), \lean{WeylConjugateAndAxis4.lean} (3,089), \lean{WeylConjugatePotential4.lean} (1,756), \lean{WeylConjugateHorizonAxis4.lean} (3,762), \lean{WeylConjugateCalibration4.lean} (4,566), \lean{WeylGlobalChartAndCorner4.lean} (5,763), \lean{WeylMazurGlobalUniqueness4.lean} (4,519), \lean{ExtremalWeylMetricDetermination4.lean} (5,324), \lean{ExtremalMazurAndIsometry4.lean} (7,615), and \lean{AsymptoticEndWitness4.lean} (1,665).
+Table~\ref{tab:artifact-map} maps the main results of this manuscript to their Lean~4 declarations.
+
+Verification was executed on a clean detached Git worktree at commit \lean{aacae9d751c36ab4036cec9af47d9da78b121b22} using the following reproducible checks:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \emph{Clean build:} \texttt{\small lake build} \lean{TruthMines.Results.SmoothExtremalKerrUniqueness.Solution} completed with 2,943 build jobs and zero build errors (note: \lean{ExtremalWeylMetricDetermination4.lean} emits one non-fatal \lean{Linarith.normalizeDenominatorsLHS} info diagnostic at line~544 while compiling cleanly).
+  \item \emph{Prohibited-construct and compiled audit:} no custom \lean{axiom} declarations or prohibited proof constructs (\lean{sorry}, \lean{admit}, \lean{native_decide}, \lean{implemented_by}, \lean{extern}) occur in any of the 24 package modules or the 4 directly imported \lean{TruthMines} modules.
+  Running \texttt{\small python3 -E -B} \lean{tools/verify_lean.py} \lean{--compiled} \lean{--require-compiled} \lean{--json} \lean{TruthMines/Results/SmoothExtremalKerrUniqueness/*.lean} \lean{TruthMines/Core/Geometry/Lorentzian/Ernst/{ErnstEquations,MazurDivergence}.lean} \lean{TruthMines/DegenerateErgoregionKillingExtension/{Main,TwistAndErgosurface4}.lean} passed (\lean{lake-compiled}, zero verification-audit errors), auditing 840 non-private, non-internal \lean{.thmInfo} kernel declarations across the 24 package modules and 90 across the 4 directly imported modules (930 audited kernel entries in total; Lean~4's kernel \lean{.thmInfo} table includes compiler-generated auxiliary theorem entries such as equational and structure-projection theorems alongside explicit source declarations, whereas independent static source inspection of the 24 package files after comment stripping counts 513 non-private and 260 private \lean{theorem}/\lean{lemma} declarations).
+  \item \emph{Axiom check:} running \texttt{\small lake env lean} on a verification snippet importing \lean{TruthMines.Results.SmoothExtremalKerrUniqueness.Solution} and the main internal stage modules and executing \texttt{\small \#print axioms} on \lean{smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness}, \lean{Internal.exists_global_smooth_exterior_axisymmetry4}, \lean{Internal.exists_global_extremal_kerr_isometry4_of_axisymmetry}, \lean{Internal.exists_global_extremal_kerr_isometry4}, and \lean{Internal.asymptoticallyFlatExtremalKerr4Impl} confirmed that each depends solely on the standard Lean~4 axioms [\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}].
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\small
+\caption{One-to-one mapping between manuscript results and Lean~4 declarations in \lean{TruthMines.Results.SmoothExtremalKerrUniqueness}.}
+\label{tab:artifact-map}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+Manuscript Reference & Lean~4 Declaration & Module \\
+\midrule
+Theorem~\ref{thm:main} & \lean{smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness} & \lean{Solution.lean} \\
+Proposition~\ref{prop:nonvacuity} & \lean{kerrSchildExtremalKerr_nonvacuity_witness} (private), \lean{Internal.asymptoticallyFlatExtremalKerr4Impl} & \lean{Solution.lean}, \lean{AsymptoticEndWitness4.lean} \\
+Proposition~\ref{prop:local-ball-ext} & \lean{Internal.exterior_local_killing_ball_extension4} & \lean{ChartKillingExtension4.lean} \\
+Coupled Carleman & \lean{Internal.timelike_coupled_concentric_ball_killing_extension4} & \lean{TimelikeKillingCarleman4.lean} \\
+Proposition~\ref{prop:stage1} & \lean{Internal.exists_global_smooth_exterior_axisymmetry4} & \lean{ExteriorMonodromy4.lean} \\
+Outer Bochner chart & \lean{Internal.exists_outer_aligned_bochner_data4} & \lean{OuterAlignedBochnerPackage4.lean} \\
+Axial twist & \lean{Internal.exists_global_axial_twist_data4} & \lean{WeylAxialTwist4.lean} \\
+Proposition~\ref{prop:weyl-z} & \lean{Internal.exists_weyl_conjugate_potential_data4} & \lean{WeylConjugateCalibration4.lean} \\
+Theorem~\ref{thm:ernst-unique} & \lean{Internal.ernst_potentials_eq_ekErnst_off_axis4} & \lean{WeylMazurGlobalUniqueness4.lean} \\
+Proposition~\ref{prop:conf-ratio} & \lean{Internal.conformal_ratio_eq_one_off_axis4} & \lean{ExtremalWeylMetricDetermination4.lean} \\
+Stage~II isometry & \lean{Internal.exists_global_extremal_kerr_isometry4_of_axisymmetry} & \lean{ExtremalMazurAndIsometry4.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Trust Boundary}
+
+The Lean~4 kernel certifies that \lean{smooth_rotating_degenerate_vacuum_extremal_kerr_uniqueness} (in namespace \lean{TruthMines.Results.SmoothExtremalKerrUniqueness}) follows deductively from the definitions in \lean{Statement.lean}, Mathlib \lean{v4.35.0}, and 31 transitive \lean{TruthMines} dependencies (4 directly imported entry points: \lean{ErnstEquations} and \lean{MazurDivergence} under \lean{TruthMines/Core/Geometry/Lorentzian/Ernst/}, plus \lean{Main} and \lean{TwistAndErgosurface4} under \lean{TruthMines/DegenerateErgoregionKillingExtension/}; their transitive closure comprises 3 Ernst core modules and 28 modules of \lean{TruthMines/DegenerateErgoregionKillingExtension/}).
+The modeling correspondence between the coordinate-chart definitions in \lean{Statement.lean}---in particular \lean{SatisfiesEinsteinVacuum4}, \lean{SatisfiesOrthogonalNontrapping4}, \lean{RotatingDegenerateVacuumExterior4}, \lean{AsymptoticallyFlatRotatingDegenerateVacuumExterior4}, \lean{kerrSchildKerrMetric4}, and \lean{GlobalExtremalKerrIsometry4}---and the standard textbook definitions of four-dimensional Lorentzian general relativity constitutes a human-auditable modeling boundary.
+Note also that \lean{Statement.lean} models the spacetime in a single global stationary product coordinate domain $\Omega = \R \times \Omega_3$ with $Q = \Psi_3(B^c_3(1))$ and assumes the two-sided smooth $2\pi$-periodic degenerate Killing collar as part of the input structure (connecting conceptually, though not by direct Lean import, to the local two-sided horizon rigidity theorem~\cite{TruthMinesDegenerateHawking2026}).
+
+{\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
