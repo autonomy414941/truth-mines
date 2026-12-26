@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.ProjectiveEnvelope
 public import TruthMines.Core.AlgebraicGeometry.Blowup.Chow.RegularExceptionalCharts
 public import TruthMines.Core.Geometry.EtaleMotives.ChowEnvelopeDescent
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.ProperBlowupDegree
 
 /-! # Integral envelopes for blowups in positive-codimension regular centres
 
@@ -53,9 +54,14 @@ entirely inside the centre. No smoothness assumption or rational
 coefficients are used. -/
 theorem regularBlowup_push_surjective {k : Type u} [Field k] {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (h : LocallyRegularSequence I (n+1))
-    (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [IsSeparated s]
-    [IsNoetherian X] [IsProper (projection I)] [IsNoetherian (scheme I)] (p : ℤ) :
-    Function.Surjective (properChowPush (projection I) s p) :=
-  (chow_envelope_exact (projection I) s (regularBlowup_completelyDecomposed I n h s) p).2
+    (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] (p : ℤ) :
+    letI := noetherianOverField s
+    letI := AtInfinity.noetherianProjectionProper I
+    letI := noetherianOverField (projection I ≫ s)
+    Function.Surjective (properChowPush (projection I) s p) := by
+  letI := noetherianOverField s
+  letI := AtInfinity.noetherianProjectionProper I
+  letI := noetherianOverField (projection I ≫ s)
+  exact (chow_envelope_exact (projection I) s (regularBlowup_completelyDecomposed I n h s) p).2
 end TruthMines.Core.AlgebraicGeometry.Blowup.Chow
 end
