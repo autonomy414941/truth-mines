@@ -204,3 +204,13 @@ All CUE declarations are in the namespace
 ### Semicircle moments
 
 `SemicircleMoments.lean` uses the existing `semicircleHaar` weight and exact rank-one unitary Fourier orthogonality to evaluate every moment. The native real pushforward `semicircleLaw σ` is a probability measure supported in the interval of radius `2 * |σ|`, with all odd moments zero and even moments `catalan m * σ^(2*m)`, including variance `σ²`. This is the moment realization used in the scalar free central limit theorem (Nica–Speicher, Theorem 8.10, and Proposition 2.15).
+
+**Full orbital law.** [OrbitalLaw.lean](OrbitalLaw.lean) upgrades the
+continuous class-function Weyl formula to equality of probability measures
+on the actual group. In `unHaar_eq_cue_orbital`, the independent product
+of normalized Haar eigenvector frame and the existing unordered CUE
+eigenvalue law is pushed forward by `conjugationParam` to the actual
+normalized Haar measure on $U(N)$. The proof averages continuous test
+functions and applies uniqueness of regular finite Borel measures, so no
+regularity restriction on spectra or measurable diagonalization choice is
+required.
