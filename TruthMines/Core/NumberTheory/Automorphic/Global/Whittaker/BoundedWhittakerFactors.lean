@@ -75,11 +75,14 @@ theorem whittakerFactorClosed_translate (a : G)
 
 set_option maxHeartbeats 1000000 in
 /-- Normalize a genuine cofinite fixed Whittaker vector and its spherical factors at one. -/
-theorem exists_boundedConstituent_normalizedFactors
+theorem exists_boundedConstituent_normalizedFactors_of_seed
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (hmin : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
       IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) R → R≤S → R≠⊥ → R=S)
-    (hS₀ : S≠⊥) :
+    (hS₀ : S≠⊥) (seed : B)
+    (hfixed : ∀ᶠ v : FinPlace K in cofinite,∀ k : finitePlaceIntegralSubgroup (n+1) v,
+      ρ (placeGLEmbed (n+1) (.fin v) k.val) seed=seed)
+    (hnon : ∃ g,globalWhittakerCoeff seed.val.val g≠0) :
     ∃ (good : Set (FinPlace K)),good∈cofinite ∧
       ∃ (α : (v : good)→Fin (n+1)→ℂˣ)
         (U : (v : good)→FinitePlaceGL (n+1) v.val→ℂ),
@@ -89,9 +92,9 @@ theorem exists_boundedConstituent_normalizedFactors
           IsConductorZero v.val (StandardCharacter.standardGenericCharacter (n:=n+1) v.val) ∧
           U v 1=1 ∧ IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (U v) ∧
           HasMinusculeEigenvalues v.val (α v) (U v)) ∧
-        ∃ f : B,f∈whittakerFactorClosed μ χ S good U ∧ boundedWhittakerAt μ χ S 1 f=1 := by
-  obtain ⟨f,hfixed,hnon⟩ := exists_boundedConstituent_cofiniteFixed_seed μ
-    (Nat.succ_pos n) χ hχ S hS hS₀
+        ∃ f : B,f∈whittakerFactorClosed μ χ S good U ∧ boundedWhittakerAt μ χ S 1 f=1 ∧
+          ∃ (c : ℂ) (a : G),f=c•ρ a seed := by
+  let f := seed
   let F := boundedConstituentToActual χ μ S f
   have hF : cuspidalPeterssonVector χ μ F∈S := f.property.1.2
   have hfix : ∀ᶠ v : FinPlace K in cofinite,∀ k : finitePlaceIntegralSubgroup (n+1) v,
@@ -123,8 +126,31 @@ theorem exists_boundedConstituent_normalizedFactors
   have hy₀ : boundedWhittakerAt μ χ S 1 y=boundedWhittakerAt μ χ S a f := by
     rw [boundedWhittakerAt_translate,one_mul]
   refine ⟨good,hgood,α,U,hU,(boundedWhittakerAt μ χ S a f)⁻¹•y,
-    (whittakerFactorClosed μ χ S good U).smul_mem _ hy,?_⟩
+    (whittakerFactorClosed μ χ S good U).smul_mem _ hy,?_,⟨_,a,rfl⟩⟩
   rw [map_smul,hy₀,smul_eq_mul,inv_mul_cancel₀ h₀]
+
+set_option maxHeartbeats 500000 in
+/-- Normalize the ordinary bounded generic seed. -/
+theorem exists_boundedConstituent_normalizedFactors
+    (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
+    (hmin : ∀ R : ClosedSubmodule ℂ (cuspHilbert μ),
+      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) R → R≤S → R≠⊥ → R=S)
+    (hS₀ : S≠⊥) :
+    ∃ (good : Set (FinPlace K)),good∈cofinite ∧
+      ∃ (α : (v : good)→Fin (n+1)→ℂˣ)
+        (U : (v : good)→FinitePlaceGL (n+1) v.val→ℂ),
+        (∀ v : good,
+          IsAdelicSatakeParameter (K:=K) (n:=n) (E:=S)
+            (cuspidalSummandAction μ χ S hS) v.val (SatakeParameter.ofInducingValues (α v)) ∧
+          IsConductorZero v.val (StandardCharacter.standardGenericCharacter (n:=n+1) v.val) ∧
+          U v 1=1 ∧ IsSphericalWhittaker v.val (StandardCharacter.standardGenericCharacter v.val) (U v) ∧
+          HasMinusculeEigenvalues v.val (α v) (U v)) ∧
+        ∃ f : B,f∈whittakerFactorClosed μ χ S good U ∧ boundedWhittakerAt μ χ S 1 f=1 := by
+  obtain ⟨f,hfixed,hnon⟩ := exists_boundedConstituent_cofiniteFixed_seed μ
+    (Nat.succ_pos n) χ hχ S hS hS₀
+  obtain ⟨good,hgood,α,U,hU,y,hy,hy₁,_⟩ :=
+    exists_boundedConstituent_normalizedFactors_of_seed μ χ S hS hχ hmin hS₀ f hfixed hnon
+  exact ⟨good,hgood,α,U,hU,y,hy,hy₁⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end
