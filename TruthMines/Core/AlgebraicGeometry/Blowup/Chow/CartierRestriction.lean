@@ -21,15 +21,21 @@ variable {k : Type u} [Field k] {X D : Scheme.{u}} [_root_.AlgebraicGeometry.IsN
   (h : LocallyRegularSequence j.ker 1) (s : X ⟶ Spec (.of k))
   [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
-private theorem divisorIso_field : (ZeroSection.centerIso j j.ker rfl).inv ≫ j ≫ s = j.ker.subschemeι ≫ s := by
-  rw [← ZeroSection.centerIso_over j j.ker rfl]
-  simp
+/-- The inverse of the kernel-image comparison respects the structure morphisms. -/
+theorem divisorIso_field : (ZeroSection.centerIso j j.ker rfl).inv ≫ j ≫ s = j.ker.subschemeι ≫ s := by
+  let e := ZeroSection.centerIso j j.ker rfl
+  have w : e.hom ≫ j.ker.subschemeι = j := ZeroSection.centerIso_over j j.ker rfl
+  calc
+    _ = e.inv ≫ (e.hom ≫ j.ker.subschemeι) ≫ s :=
+      congrArg (fun f : D ⟶ X ↦ e.inv ≫ f ≫ s) w.symm
+    _ = _ := by rw [Category.assoc,e.inv_hom_id_assoc]
 
 /-- Restriction on Chow groups from the ambient scheme to the geometric Cartier divisor. -/
 def divisorRestriction (p : ℤ) : ChowGroup (.ofField s) (p+1) →+ ChowGroup (.ofField (j ≫ s)) p :=
   (properChowPushOver (ZeroSection.centerIso j j.ker rfl).inv (j ≫ s) _ (divisorIso_field j s) p).comp
     (gysinOnAt (𝟙 X) j.ker j.ker j.ker.comap_id.symm 1 h s p (p+1) (by norm_num))
 
+set_option maxHeartbeats 600000 in
 /-- Self-intersection on every integral Chow class, without choosing a
 trivialization of the conormal line. -/
 theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p+1)) :
@@ -41,7 +47,7 @@ theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p
   have eb : L = ⊥ := by
     change (j.ker.comap j).comap (𝟙 D) = ⊥
     rw [comap_kernel_self, Scheme.IdealSheafData.comap_bot]
-  letI : IsIso L.subschemeι := (Scheme.IdealSheafData.isIso_subschemeι_iff_eq_bot L).mpr eb
+  let : IsIso L.subschemeι := (Scheme.isIso_subschemeι_iff_eq_bot L).mpr eb
   let i := L.subschemeι ≫ e.hom
   have hv : j ≫ 𝟙 X = 𝟙 D ≫ j := by simp
   have wi : i ≫ I.subschemeι = L.subschemeι ≫ j := by simp [i,e]
@@ -59,9 +65,7 @@ theorem divisorRestriction_push (p : ℤ) (a : ChowGroup (.ofField (j ≫ s)) (p
       -separatedChowCap (j ≫ s) t (immersionConormal_rankOne j h)
         (cast (congrArg (ChowGroup (.ofField (j ≫ s))) et') a) := by
     subst t
-    have z := divisor_self_test j (𝟙 D) I (comap_kernel_self j) h
-      ((Scheme.Modules.pullback j).obj (ambientIdealModule I)) (immersionConormal_rankOne j h)
-      (selfExcessConormalIso j (𝟙 D)) (j ≫ s) (p+1) (p+1) rfl a
+    have z := divisor_self_test j (𝟙 D) h (j ≫ s) (p+1) (p+1) rfl a
     rw [separatedChowCap_iso (j ≫ s) ((p+1)-1) ((Scheme.Modules.pullbackId D).app _)
       (isRankOneSchemeModule_pullback (𝟙 D) (immersionConormal_rankOne j h))
       (immersionConormal_rankOne j h)] at z

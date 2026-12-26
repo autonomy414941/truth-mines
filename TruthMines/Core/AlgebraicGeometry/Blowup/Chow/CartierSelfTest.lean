@@ -41,13 +41,10 @@ private theorem push_degree_cast (v : X ⟶ T) [IsProper v]
   subst q; rfl
 
 variable (j : D ⟶ X) [IsClosedImmersion j] (g : T ⟶ D)
-variable (I : X.IdealSheafData)
-local notation "J" => I.comap j
-local notation "P" => (I.comap j).comap g
-variable (hb : I.comap j = ⊥) (h : LocallyRegularSequence I 1)
-  (A : D.Modules) (hA : IsRankOneSchemeModule A)
-  (el : (testExcessSequence g j I).X₁ ≅ (Scheme.Modules.pullback (P).subschemeι).obj
-    ((Scheme.Modules.pullback g).obj A))
+local notation "I" => j.ker
+local notation "J" => j.ker.comap j
+local notation "P" => (j.ker.comap j).comap g
+variable (h : LocallyRegularSequence j.ker 1)
   [_root_.AlgebraicGeometry.IsNoetherian T]
   (s : T ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
@@ -64,14 +61,17 @@ private theorem cap_pull_compare {Y T : Scheme.{u}} [_root_.AlgebraicGeometry.Is
 set_option maxHeartbeats 600000 in
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
-include hb el in
 /-- Excess one and excess zero, applied to a factored test. In particular
 `g` need not be flat, and the conormal need not admit a global generator. -/
 theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q) :
     properChowPush (P).subschemeι s (p-1)
       (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (e.trans (sub_add_cancel p 1).symm) a) =
-    -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g hA)
+    -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g (immersionConormal_rankOne j h))
       (cast (congrArg (ChowGroup (.ofField s)) (show q = (p-1)+1 by omega)) a) := by
+  let A := (Scheme.Modules.pullback j).obj (ambientIdealModule j.ker)
+  let hA : IsRankOneSchemeModule A := immersionConormal_rankOne j h
+  have hb := comap_kernel_self j
+  have el := selfExcessConormalIso j g
   have E (q : ℤ) (eq : q = p+((0 : ℕ) : ℤ)) (a : ChowGroup (.ofField s) q) :
       properChowPush (P).subschemeι s (p-1)
         (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (eq.trans ((add_zero p).trans (sub_add_cancel p 1).symm)) a) =
