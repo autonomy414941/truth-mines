@@ -4877,7 +4877,14 @@ private lemma klZero_two_two_unramified {n : ℕ} (hn : Odd n) :
     rw [hq] at hmod ⊢
     rw [kroneckerPos_two]
     unfold kroneckerTwo
-    have heven_q : ((y : ℤ) ^ 2 - 4 * (s : ℤ) - 1) % 2 = 0 := by omega
+    have heven_q : ((y : ℤ) ^ 2 - 4 * (s : ℤ) - 1) % 2 = 0 := by
+      rcases Nat.even_or_odd y with ⟨m, rfl⟩ | ⟨m, rfl⟩
+      · exfalso
+        have hsq : ((m + m : ℕ) : ℤ) ^ 2 = 4 * (m : ℤ) ^ 2 := by push_cast; ring
+        omega
+      · have hsq : ((2 * m + 1 : ℕ) : ℤ) ^ 2 = 4 * ((m : ℤ) ^ 2 + (m : ℤ)) + 1 := by
+          push_cast; ring
+        omega
     rw [ite_eq_left heven_q]
   · have hset : (Finset.range (4 * 2 * 2 ^ 2)).filter
         (klZeroPred 2 (2 * (2 * s + 1) + 1)) =
@@ -4963,7 +4970,7 @@ private lemma klZero_two_pow_unramified_ge_two {n : ℕ} (hn : Odd n) {u : ℕ} 
     rw [hu_eq, pow_add]
     exact ⟨2 * ((2 ^ (u - 2) : ℕ) : ℤ) ^ 2, by push_cast; ring⟩
   let S := (Finset.range (8 * d)).filter (klZeroPred (2 ^ u) n)
-  have hrange : 4 * 2 * (2 ^ u) ^ 2 = 8 * d := by dsimp [d]; norm_num
+  have hrange : 4 * 2 * (2 ^ u) ^ 2 = 8 * d := rfl
   change (∑ a ∈ (Finset.range (4 * 2 * (2 ^ u) ^ 2)).filter (klZeroPred (2 ^ u) n),
       kroneckerPos (((a : ℤ) ^ 2 - 4 * (n : ℤ)) / (((2 ^ u : ℕ) : ℤ) ^ 2)) 2) = 0
   rw [hrange]
@@ -4975,7 +4982,7 @@ private lemma klZero_two_pow_unramified_ge_two {n : ℕ} (hn : Odd n) {u : ℕ} 
           ((((x : ℤ) ^ 2 - 4 * (n : ℤ)) / (d : ℤ)) + 4) % 8) := by
     intro x hx
     simp only [S, klZeroPred, Finset.mem_filter, Finset.mem_range] at hx ⊢
-    have hd_cast : (((2 ^ u : ℕ) : ℤ) ^ 2) = (d : ℤ) := by dsimp [d]; norm_cast
+    have hd_cast : (((2 ^ u : ℕ) : ℤ) ^ 2) = (d : ℤ) := by norm_cast
     rw [hd_cast] at hx ⊢
     obtain ⟨y, rfl, hy_odd⟩ :=
       even_and_odd_half_of_eight_dvd_sq_sub hn (dvd_trans h8_dvd_d hx.2.1)
