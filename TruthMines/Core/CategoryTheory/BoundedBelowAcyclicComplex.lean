@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.CategoryTheory.BoundedAcyclicComplex
 public import TruthMines.Core.CategoryTheory.DerivedFunctorConnectivity
+import all Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 
 /-! The classical acyclic resolution criterion: an arbitrary actual
 bounded-below complex of right acyclic objects computes the native
@@ -103,7 +104,7 @@ theorem computesRightDerived_of_boundedBelow (K : CochainComplex.Plus C)
   have hlo : L.obj.IsStrictlyGE m := by dsimp [L,brutalLEPlus]; infer_instance
   have hhi : L.obj.IsStrictlyLE (m+(l : ℤ)-1) := by
     let _ : L.obj.IsStrictlyLE (n+1) := by dsimp [L,brutalLEPlus]; infer_instance
-    apply CochainComplex.isStrictlyLE_of_le L.obj (n+1) _ 
+    apply CochainComplex.isStrictlyLE_of_le L.obj (n+1) _
     dsimp [l]
     omega
   have hL := computesRightDerived_of_bounded F m l L hlo hhi
@@ -139,5 +140,27 @@ theorem computesRightDerived_of_mappedAcyclicTerms
       ((HomotopyCategory.Plus.quotient B).obj K)) :=
   computesRightDerived_of_iso F (G.quotientCompMapHomotopyCategoryPlusIso.app K).symm
     (computesRightDerived_of_boundedBelow F (G.mapCochainComplexPlus.obj K) h)
+
+/-- The native homotopy localization comparison and the native
+cochain localization comparison have equivalent isomorphism
+conditions. The formula is Mathlib's existing public unit-app
+comparison; importing its implementation keeps the proof-valued
+associator transports in that formula available to the kernel. -/
+theorem rightDerivedPlusUnit_isIso_iff_computes (K : CochainComplex.Plus C) :
+    IsIso (F.rightDerivedFunctorPlusUnit.app K) ↔
+      ComputesRightDerived F ((HomotopyCategory.Plus.quotient C).obj K) := by
+  rw [Functor.rightDerivedFunctorPlusUnit_app]
+  change _ ↔ IsIso (F.rightDerivedFunctorPlusUnith.app
+    ((HomotopyCategory.Plus.quotient C).obj K))
+  let a := (DerivedCategory.Plus.quotientCompQhIso D).inv.app (F.mapCochainComplexPlus.obj K)
+  let b := DerivedCategory.Plus.Qh.map (F.quotientCompMapHomotopyCategoryPlusIso.inv.app K)
+  let c := F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient C).obj K)
+  let d := F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.quotientCompQhIso C).hom.app K)
+  change IsIso (a ≫ b ≫ c ≫ d) ↔ IsIso c
+  let _ : IsIso a := by dsimp [a]; infer_instance
+  let _ : IsIso b := by dsimp [b]; infer_instance
+  let _ : IsIso d := by dsimp [d]; infer_instance
+  exact (isIso_comp_left_iff a _).trans ((isIso_comp_left_iff b _).trans
+    (isIso_comp_right_iff c d))
 
 end TruthMines.Core.CategoryTheory

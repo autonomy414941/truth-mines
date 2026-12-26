@@ -31,46 +31,32 @@ functor of G on the single complex. -/
 abbrev DerivedAcyclicImage : Prop :=
   ∀ X : C, Injective X → RightDerivedAcyclic G (F.obj X)
 
-/-- The native canonical comparison of total right derived
-functors, using their bounded-below homotopy localization units. -/
-def derivedCompHomotopyComparison :
-    (F ⋙ G).rightDerivedFunctorPlus ⟶ F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
-  Functor.natTransOfIsRightDerivedFunctorComp
-    (Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G)))
-    DerivedCategory.Plus.Qh DerivedCategory.Plus.Qh DerivedCategory.Plus.Qh
-    (HomotopyCategory.Plus.quasiIso C)
-    F.rightDerivedFunctorPlusUnith G.rightDerivedFunctorPlusUnith
-    (F ⋙ G).rightDerivedFunctorPlusUnith
-
-/-- The genuine canonical homotopy derived-composition comparison is an
+/-- The genuine canonical derived-composition comparison is an
 isomorphism for every bounded-below object under the general
 acyclic-image condition. -/
 theorem derivedCompComparison_isIso_of_acyclicImage (h : DerivedAcyclicImage F G)
     (K : DerivedCategory.Plus C) :
-    IsIso ((derivedCompHomotopyComparison F G).app K) := by
+    IsIso ((DerivedLocalization.derivedCompComparison F G).app K) := by
   obtain ⟨m,hm⟩ := K.property
   let _ : K.IsGE m := (DerivedCategory.Plus.isGE_ι_obj_iff K m).1 hm
   obtain ⟨I, _, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K m
   let L := (InjectiveObject.ι C).mapCochainComplexPlus.obj I
-  let J := (HomotopyCategory.Plus.quotient C).obj L
-  let _ : IsIso (F.rightDerivedFunctorPlusUnith.app J) := by dsimp [J,L]; infer_instance
-  let _ : IsIso ((F ⋙ G).rightDerivedFunctorPlusUnith.app J) := by dsimp [J,L]; infer_instance
-  let _ : IsIso (G.rightDerivedFunctorPlusUnith.app (F.mapHomotopyCategoryPlus.obj J)) :=
-    computesRightDerived_of_mappedAcyclicTerms G F L (fun j => h _ (I.obj.X j).property)
-  have hc : IsIso ((derivedCompHomotopyComparison F G).app (DerivedCategory.Plus.Qh.obj J)) :=
+  let P := F.mapCochainComplexPlus.obj L
+  let _ : IsIso (G.rightDerivedFunctorPlusUnit.app P) :=
+    (rightDerivedPlusUnit_isIso_iff_computes G P).2
+      (computesRightDerived_of_boundedBelow G P (fun j => h _ (I.obj.X j).property))
+  have hc : IsIso ((DerivedLocalization.derivedCompComparison F G).app
+      (DerivedCategory.Plus.Q.obj L)) :=
     Functor.isIso_natTransOfIsRightDerivedFunctorComp_app
-      (Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G)))
-      DerivedCategory.Plus.Qh DerivedCategory.Plus.Qh DerivedCategory.Plus.Qh
-      (HomotopyCategory.Plus.quasiIso C)
-      F.rightDerivedFunctorPlusUnith G.rightDerivedFunctorPlusUnith
-      (F ⋙ G).rightDerivedFunctorPlusUnith J
-  let e' := (DerivedCategory.Plus.quotientCompQhIso C).app L ≪≫ e
-  let τ := derivedCompHomotopyComparison F G
-  let _ : IsIso (τ.app (DerivedCategory.Plus.Qh.obj J)) := hc
-  have hcomp : IsIso (((F ⋙ G).rightDerivedFunctorPlus).map e'.hom ≫ τ.app K) := by
-    rw [τ.naturality e'.hom]
-    change IsIso (τ.app (DerivedCategory.Plus.Qh.obj J) ≫
-      (F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus).map e'.hom)
+      (DerivedLocalization.mapPlusCompIso F G)
+      DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
+      (CochainComplex.Plus.quasiIso C)
+      F.rightDerivedFunctorPlusUnit G.rightDerivedFunctorPlusUnit
+      (F ⋙ G).rightDerivedFunctorPlusUnit L
+  let τ := DerivedLocalization.derivedCompComparison F G
+  let _ : IsIso (τ.app (DerivedCategory.Plus.Q.obj L)) := hc
+  have hcomp : IsIso (((F ⋙ G).rightDerivedFunctorPlus).map e.hom ≫ τ.app K) := by
+    rw [τ.naturality e.hom]
     infer_instance
   exact (isIso_comp_left_iff _ _).1 hcomp
 
@@ -79,34 +65,36 @@ isomorphism on every bounded-below object only when every injective
 object is mapped to a right G-acyclic object. Use the actual
 degree-zero complex of the given injective object. -/
 theorem acyclicImage_of_derivedCompComparison_isIso
-    (h : ∀ K : DerivedCategory.Plus C, IsIso ((derivedCompHomotopyComparison F G).app K)) :
+    (h : ∀ K : DerivedCategory.Plus C, IsIso ((DerivedLocalization.derivedCompComparison F G).app K)) :
     DerivedAcyclicImage F G := by
   intro X hX
   let X' : InjectiveObject C := ⟨X,hX⟩
   let I : CochainComplex.Plus (InjectiveObject C) :=
     ⟨(CochainComplex.singleFunctor (InjectiveObject C) 0).obj X', 0, inferInstance⟩
   let L := (InjectiveObject.ι C).mapCochainComplexPlus.obj I
-  let J := (HomotopyCategory.Plus.quotient C).obj L
-  let τ := derivedCompHomotopyComparison F G
-  let _ : IsIso ((F ⋙ G).rightDerivedFunctorPlusUnith.app J) := by dsimp [L,J]; infer_instance
-  let _ : IsIso (F.rightDerivedFunctorPlusUnith.app J) := by dsimp [L,J]; infer_instance
-  let _ : IsIso (τ.app (DerivedCategory.Plus.Qh.obj J)) := h _
-  let e := Functor.mapHomotopyCategoryPlusCompIso (Iso.refl (F ⋙ G))
-  have hcomp : IsIso ((F ⋙ G).rightDerivedFunctorPlusUnith.app J ≫
-      τ.app (DerivedCategory.Plus.Qh.obj J)) := by infer_instance
+  let τ := DerivedLocalization.derivedCompComparison F G
+  let _ : IsIso ((F ⋙ G).rightDerivedFunctorPlusUnit.app L) := by dsimp [L]; infer_instance
+  let _ : IsIso (F.rightDerivedFunctorPlusUnit.app L) := by dsimp [L]; infer_instance
+  let _ : IsIso (τ.app (DerivedCategory.Plus.Q.obj L)) := h _
+  let e := DerivedLocalization.mapPlusCompIso F G
+  have hcomp : IsIso ((F ⋙ G).rightDerivedFunctorPlusUnit.app L ≫
+      τ.app (DerivedCategory.Plus.Q.obj L)) := by infer_instance
   have he := Functor.comp_natTransOfIsRightDerivedFunctorComp_app e
-    DerivedCategory.Plus.Qh DerivedCategory.Plus.Qh DerivedCategory.Plus.Qh
-    (HomotopyCategory.Plus.quasiIso C)
-    F.rightDerivedFunctorPlusUnith G.rightDerivedFunctorPlusUnith
-    (F ⋙ G).rightDerivedFunctorPlusUnith J
-  change (F ⋙ G).rightDerivedFunctorPlusUnith.app J ≫
-      τ.app (DerivedCategory.Plus.Qh.obj J) = _ at he
+    DerivedCategory.Plus.Q DerivedCategory.Plus.Q DerivedCategory.Plus.Q
+    (CochainComplex.Plus.quasiIso C)
+    F.rightDerivedFunctorPlusUnit G.rightDerivedFunctorPlusUnit
+    (F ⋙ G).rightDerivedFunctorPlusUnit L
+  change (F ⋙ G).rightDerivedFunctorPlusUnit.app L ≫
+      τ.app (DerivedCategory.Plus.Q.obj L) = _ at he
   rw [he] at hcomp
-  have hi : IsIso (G.rightDerivedFunctorPlusUnith.app (F.mapHomotopyCategoryPlus.obj J) ≫
-      G.rightDerivedFunctorPlus.map (F.rightDerivedFunctorPlusUnith.app J)) :=
+  have hi : IsIso (G.rightDerivedFunctorPlusUnit.app (F.mapCochainComplexPlus.obj L) ≫
+      G.rightDerivedFunctorPlus.map (F.rightDerivedFunctorPlusUnit.app L)) :=
     (isIso_comp_left_iff _ _).1 hcomp
-  have hJ : ComputesRightDerived G (F.mapHomotopyCategoryPlus.obj J) :=
+  have hPUnit : IsIso (G.rightDerivedFunctorPlusUnit.app (F.mapCochainComplexPlus.obj L)) :=
     (isIso_comp_right_iff _ _).1 hi
+  have hP : ComputesRightDerived G ((HomotopyCategory.Plus.quotient D).obj
+      (F.mapCochainComplexPlus.obj L)) :=
+    (rightDerivedPlusUnit_isIso_iff_computes G _).1 hPUnit
   let e₀ := (HomologicalComplex.singleMapHomologicalComplex (InjectiveObject.ι C)
     (.up ℤ) 0).app X'
   let e₁ := (HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).app X
@@ -116,14 +104,12 @@ theorem acyclicImage_of_derivedCompComparison_isIso
     (HomotopyCategory.quotient D (.up ℤ)).mapIso e₂ ≪≫
     eqToIso (HomotopyCategory.quotient_obj_singleFunctors_obj D 0 (F.obj X)) ≪≫
     ((HomotopyCategory.Plus.singleFunctorCompιIso D 0).app (F.obj X)).symm
-  let e₄ := (F.quotientCompMapHomotopyCategoryPlusIso.app L) ≪≫
-    (HomotopyCategory.Plus.ι D).preimageIso e₃
-  exact computesRightDerived_of_iso G e₄ hJ
+  exact computesRightDerived_of_iso G ((HomotopyCategory.Plus.ι D).preimageIso e₃) hP
 
 /-- The full equivalence in the acyclic-image composition criterion,
-for the native canonical homotopy localization comparison. -/
+for the existing native canonical localization comparison. -/
 theorem derivedCompComparison_isIso_iff_acyclicImage :
-    (∀ K : DerivedCategory.Plus C, IsIso ((derivedCompHomotopyComparison F G).app K)) ↔
+    (∀ K : DerivedCategory.Plus C, IsIso ((DerivedLocalization.derivedCompComparison F G).app K)) ↔
       DerivedAcyclicImage F G :=
   ⟨acyclicImage_of_derivedCompComparison_isIso F G,
     fun h => derivedCompComparison_isIso_of_acyclicImage F G h⟩
@@ -135,8 +121,8 @@ def derivedCompAcyclicIso (h : DerivedAcyclicImage F G) :
     (F ⋙ G).rightDerivedFunctorPlus ≅ F.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
   NatIso.ofComponents (fun K => by
     let _ := derivedCompComparison_isIso_of_acyclicImage F G h K
-    exact asIso ((derivedCompHomotopyComparison F G).app K))
-    (fun f => (derivedCompHomotopyComparison F G).naturality f)
+    exact asIso ((DerivedLocalization.derivedCompComparison F G).app K))
+    (fun f => (DerivedLocalization.derivedCompComparison F G).naturality f)
 
 /-- The identical native first-quadrant Grothendieck sequence of the
 inner total right derived object has the actual R^n(G ∘ F)(A) as
