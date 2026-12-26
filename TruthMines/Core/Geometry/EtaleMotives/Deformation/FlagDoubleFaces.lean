@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FlagDoubleFamily
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FlatSpecialFiber
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ProperProductSquares
 
 /-! # Punctured strips and scheme-theoretic boundary faces of the flag deformation
@@ -33,10 +34,7 @@ theorem flagNewTime_zeroCartesian :
 theorem flagOldTime_puncturedCartesian :
     IsPullback (ChangeAmbient.morphism (j) (K)) (globalToOriginal ((K).comap (j)) ≫ pullback.snd s (torusBase k))
       (flagOldTime s I i) (torusInclusion k) := by
-  have H : IsPullback (globalToOriginal ((K).comap (j))) (ChangeAmbient.morphism (j) (K)) (j) (globalToOriginal (K)) :=
-    IsPullback.of_iso_pullback ⟨(ChangeAmbient.morphism_over (j) (K)).symm⟩ (asIso (comparison (j) (K)))
-      (comparison_fst (j) (K)) (comparison_snd (j) (K))
-  exact H.flip.paste_vert (productTimeCartesian s I)
+  exact (morphismCartesian_of_flat (j) (K)).flip.paste_vert (productTimeCartesian s I)
 
 /-- The old zero fibre is obtained by pulling the *first* normal cone
 back to the second deformation. This does not assert that formation of
