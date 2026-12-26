@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.FlatSegre
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteFlatChowTrace
-public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.AffineSegreTransfer
+public import TruthMines.Core.AlgebraicGeometry.Blowup.ConeSegre.PureExceptionalTransfer
 public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedConjugacy
 
 /-! # Proper transfer of the polarized cone moments -/
@@ -216,5 +216,43 @@ theorem segreClass_proper_integral [IsIntegral X] [IsIntegral Y] [IsProper f] [I
   exact Graded.pushFundamental_conjugate (affineExceptionalIso (I.comap f)) (affineExceptionalIso I)
     (affineSegreMap I f) q sf (πX ≫ sZ) (πY ≫ sT) e _ (affineExceptional_overField I s)
     _ (affine_exceptional_push_integral I f s)
+/-- Proper transformation of every integral Chow component of the Segre class.
+The ambient schemes may be reducible or nonreduced, and their pure dimensions
+may differ. The integer degree is the degree on actual fundamental cycles. -/
+theorem segreClass_proper [IsProper f] {m n : ℕ} (hp : PureFieldDimension s m)
+    (hq : PureFieldDimension (f ≫ s) n) (d : ℕ)
+    (hd : letI := noetherianOverField s
+          letI := noetherianOverField (f ≫ s)
+          ChowPush.overPush f s (fundamentalCycle Y) = d • fundamentalCycle X) (p : ℤ) :
+    letI := noetherianOverField s
+    letI := noetherianOverField (f ≫ s)
+    letI := noetherianOverField sZ
+    letI := noetherianOverField sT
+    let sq := ChangeAmbient.centerCartesian f I
+    letI : IsProper j := MorphismProperty.of_isPullback sq inferInstance
+    ChowPush.properChowPushOver j sZ sT (sq.w_assoc s).symm p
+      (segreClass (I.comap f) (f ≫ s) p) =
+        d • segreClass I s p := by
+  apply descent_of_cone_push I f s _ _ p
+  let := noetherianOverField s
+  let := noetherianOverField (f ≫ s)
+  let := noetherianOverField (affineTimeBase X ≫ s)
+  let := noetherianOverField (affineTimeBase Y ≫ f ≫ s)
+  let := noetherianProjectionProper L
+  let := noetherianProjectionProper T
+  let := noetherianOverField (projection L ≫ affineTimeBase X ≫ s)
+  let := noetherianOverField (projection T ≫ affineTimeBase Y ≫ f ≫ s)
+  let := affineTimeBlowupMap_proper I f
+  let sq := affineSegreMap_cartesianInBlowup I f
+  let : IsProper (affineSegreMap I f) := MorphismProperty.of_isPullback sq inferInstance
+  let := completionProper I
+  let := completionProper (I.comap f)
+  let := segreCompletionMap_proper I f
+  intro e
+  have sf : (affineExceptionalIso (I.comap f)).hom ≫ q = affineSegreMap I f ≫ (affineExceptionalIso I).hom := by
+    simp [segreCompletionMap]
+  exact Graded.pushFundamental_conjugate (affineExceptionalIso (I.comap f)) (affineExceptionalIso I)
+    (affineSegreMap I f) q sf (πX ≫ sZ) (πY ≫ sT) e _ (affineExceptional_overField I s)
+    _ (affine_exceptional_push_pure I f s hp hq d hd)
 end TruthMines.Core.AlgebraicGeometry.Blowup.AtInfinity
 end
