@@ -55,7 +55,7 @@ theorem spectralTilt_perm {n : ℕ} (α a : ℝ) (x : Fin (n+1)→ℝ) (σ : Equ
   · rw [spectralTilt,spectralTilt,Set.indicator_of_mem (hp.mpr hx),Set.indicator_of_mem hx,hsum,hprod,hE]
   · rw [spectralTilt,spectralTilt,Set.indicator_of_notMem (fun h=>hx (hp.mp h)),Set.indicator_of_notMem hx]
 
-private theorem trace_square_eigenvalues {n : ℕ} {A : Matrix (Fin (n+1)) (Fin (n+1)) ℝ} (hA : A.IsHermitian) :
+theorem trace_square_eigenvalues {n : ℕ} {A : Matrix (Fin (n+1)) (Fin (n+1)) ℝ} (hA : A.IsHermitian) :
     (A^2).trace=∑ i,(hA.eigenvalues i)^2 := by
   have he := congrArg (fun B : Matrix (Fin (n+1)) (Fin (n+1)) ℝ=>B^2) hA.spectral_theorem
   change A^2=(conjStarAlgAut ℝ _ hA.eigenvectorUnitary (diagonal (RCLike.ofReal ∘ hA.eigenvalues)))^2 at he
@@ -63,7 +63,7 @@ private theorem trace_square_eigenvalues {n : ℕ} {A : Matrix (Fin (n+1)) (Fin 
   rw [he,conjStarAlgAut_apply,trace_mul_cycle,coe_star_mul_self,one_mul,trace_diagonal]
   rfl
 
-private theorem sameRange_perm {I X : Type*} {f g : I→X} (hf : Function.Injective f)
+theorem sameRange_perm {I X : Type*} {f g : I→X} (hf : Function.Injective f)
     (hg : Function.Injective g) (h : Set.range f=Set.range g) :
     ∃ σ : Equiv.Perm I,f=g∘σ := by
   let e : Set.range f ≃ Set.range g := Equiv.subtypeEquivRight (fun x=>by rw [h])
