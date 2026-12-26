@@ -1,6 +1,6 @@
 # Arbitrarily many stages after an unrestricted shallow circuit
 
-Argument. This strengthens the width-independent reverse-magic theorem in reverse-unlimited.md. Take the same family and energy normalization. Write L=2^D. A preparation from zeros may use
+Argument. This strengthens the width-independent reverse-magic theorem in README.md. Take the same family and energy normalization. Write L=2^D. A preparation from zeros may use
 
 1. any depth D of arbitrary two-qubit gates with unrestricted connectivity and any finite number of wires,
 2. any number of global Cliffords interleaved with arbitrary Pauli rotations, and
@@ -24,7 +24,7 @@ Implement exactly this projection coherently, keeping all purifying wires. In sy
 
 For each member s of a basis of S chosen from the high-expectation labels, the new pre-R expectation is unchanged. The remaining generators completing the Pauli basis of B can be taken as X on each retained copy and X,Z on each fresh Bell half in normal coordinates. Pulled back through C' V, each of these flips or phases only fresh zero wires (X on the CNOT target pulls back to itself). Hence each costs at most two input excitations. This particular implementation is important. Arbitrary purifications of a twirl need not provide this bound.
 
-Apply the excitation-count proof of reverse-unlimited.md to U0=C' V on register B. It uses only this basis property. The h=L^4 cone colors give mu(s)<=h log(1/tau^2)=O(h(1+r)) on the high labels. With O(n) basis members we obtain
+Apply the excitation-count proof of README.md to U0=C' V on register B. It uses only this basis property. The h=L^4 cone colors give mu(s)<=h log(1/tau^2)=O(h(1+r)) on the high labels. With O(n) basis members we obtain
 
     K=C0 n(1+r)L^7,   E_tw exp(s A)<=exp(2sK) for 0<=s<=1/h,
 

@@ -139,4 +139,19 @@ def Claim.depthSpan : Prop :=
           energy encoder H (prepared V C g) ≤ ε * n →
           c * n ≤ ((axisRank g : ℝ) + 1) * 2 ^ (9 * D)
 
+
+/-- A positive linear budget of independent transported axes still forces
+logarithmic bottom depth. See Exponential.md for the paper proof. -/
+def Claim.linearTail : Prop :=
+  encoder ∈ Matrix.unitaryGroup Pair ℂ ∧
+    ∀ (k Δ : ℕ) (δ σ : ℝ), 0 < δ → 0 < σ →
+    ∃ ε β c : ℝ, 0 < ε ∧ 0 < β ∧ 0 < c ∧
+      ∀ (n a D : ℕ) (K : Code n) (H : Op (Fin n)),
+        Input K H k Δ δ σ →
+        ∀ (V C : Op (Wire n a)) (g : List (Label (Wire n a) × ℝ)),
+          Shallow D V → Clifford C →
+          (axisRank g : ℝ) ≤ β * n →
+          energy encoder H (prepared V C g) ≤ ε * n →
+          c * n ≤ ((D : ℝ) + 1) * 2 ^ (7 * D)
+
 end TruthMines.Results.ReverseMagic

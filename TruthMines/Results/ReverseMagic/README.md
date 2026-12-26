@@ -1,6 +1,6 @@
 # Low-energy reverse magic with unrestricted discarded workspace
 
-Paper argument for early review. The full proof is not formalized. Statement.lean specifies the stronger multistage bound in ManyStages.md.
+Paper arguments for early review. The full proof is not formalized. Statement.lean specifies the multistage bound in ManyStages.md and the stronger linear-tail result in Exponential.md. The last argument gives exponential suppression at fixed depth even with unlimited discard. The reverse-only proof below is a self-contained starting point. Encoder.lean and Leakage.lean verify the local encoder and the strict compression defect for signed shifts.
 
 ## Result
 
