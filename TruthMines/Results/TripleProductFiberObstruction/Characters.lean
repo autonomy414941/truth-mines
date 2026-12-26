@@ -1,78 +1,93 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductFiberObstruction.Statement.Spectrum
+public import TruthMines.Results.TripleProductFiberObstruction.TatePhase
 
-/-! # Indistinguishability under determinant and character tests -/
+/-!
+# The Tate multipliers on a product fiber of the ordered inducing torus
+
+Even the wildest base character is trivial on the selected fifth root
+in the extension after pullback by the norm. Thus the ramified Tate
+calculation applies to every test. The powers from the two planes combine
+to a power of the product, in both orientations.
+-/
 
 noncomputable section
 
 namespace TruthMines.Results.TripleProductFiberObstruction
 
-open QuaternionGroup
-open TruthMines.Core.NumberTheory
+open TruthMines.Results.SelfDualConverseSharpness
 
-/-- An unramified twist which changes the square of Frobenius. -/
-@[expose] public def quarticTwist : Quartic := ⟨Complex.I, Complex.I_pow_four⟩
+public theorem ramified (D : InducingData) (dual : Bool) (χ : BaseChar) :
+    (twisted D dual χ).IsRamified := by
+  have hu : D.unit ∈ teichmullerSubgroup D.E := ⟨5,by decide,D.unit_fifth⟩
+  refine ⟨D.unit,norm_mem_teichmullerSubgroup D.E hu,?_⟩
+  let h : ground ≤ D.E := bot_le
+  change (if dual then D.θ⁻¹ else D.θ).toHom D.unit *
+    (χ.normPullback h).toHom D.unit ≠ 1
+  rw [SmoothChar.normPullback_toHom_apply, norm_unit, map_one, mul_one]
+  have hn : D.θ.toHom D.unit ≠ 1 := by
+    intro h1
+    exact D.primitive.ne_one (by decide) (congrArg Units.val h1)
+  cases dual with
+  | false => exact hn
+  | true => exact inv_ne_one.mpr hn
 
-private lemma radial_zero (z : Quartic) : radial z 0 = 1 := by
-  simp [radial]
+private lemma gamma_prod (D : InducingData) (dual : Bool) (χ : BaseChar) (s : ℂ) :
+    ∃ (n : ℕ) (C : ℂ), ∀ z : Twists, gamma D z dual χ s =
+      C * (↑((if dual then (z 0 * z 1)⁻¹ else z 0 * z 1)^2) : ℂ)^n := by
+  let h : ground ≤ D.E := bot_le
+  let ψ := traceAddChar h D.ψ
+  have hψ := isLevelOneChar_traceAddChar h (is_tame D) D.level
+  obtain ⟨n,hn⟩ := tate_phase D.E hψ (ramified D dual χ)
+  refine ⟨n,(tameLanglandsLambda h D.ψ * tateGamma D.E ψ s (twisted D dual χ))^2,?_⟩
+  intro z
+  unfold gamma planeGamma
+  dsimp only
+  rw [norm_twist D, norm_twist D, hn, hn]
+  unfold ψ
+  cases dual <;> simp only [Bool.false_eq_true, ↓reduceIte, Circle.coe_pow, Circle.coe_inv,
+    Circle.coe_mul, mul_pow, mul_inv_rev] <;> ring
 
-private lemma det_rotation (z : Quartic) (j : ZMod (2 * 5)) :
-    LinearMap.det (plane z (a j)) = 1 := by
-  change LinearMap.det
-    (LinearMap.prodMap (radial z j • (LinearMap.id : Module.End ℂ ℂ))
-      (radial z (-j) • (LinearMap.id : Module.End ℂ ℂ))) = 1
-  rw [LinearMap.det_prodMap, LinearMap.det_smul, LinearMap.det_smul,
-    Module.finrank_self, pow_one, pow_one, LinearMap.det_id, mul_one, mul_one,
-    ← radial_add, add_neg_cancel, radial_zero]
+public theorem gamma_fiber (D : InducingData) {z w : Twists}
+    (h : z 0 * z 1 = w 0 * w 1) (dual : Bool) (χ : BaseChar) (s : ℂ) :
+    gamma D z dual χ s = gamma D w dual χ s := by
+  obtain ⟨n,C,hγ⟩ := gamma_prod D dual χ s
+  rw [hγ, hγ, h]
 
-private lemma plane_frob (z : Quartic) :
-    plane z frob = z.val • plane untwisted frob := by
-  change planeAction z (xa 0) = z.val • planeAction untwisted (xa 0)
-  apply LinearMap.ext
-  intro v
-  simp [planeAction, radial_zero, untwisted]
+public theorem hankel_fiber (D : InducingData) {z w : Twists}
+    (h : z 0 * z 1 = w 0 * w 1) (ν₁ ν₂ ξ : BaseChar) :
+    hankelMultiplier D z ν₁ ν₂ ξ = hankelMultiplier D w ν₁ ν₂ ξ := by
+  unfold hankelMultiplier
+  rw [gamma_fiber D h, gamma_fiber D h, gamma_fiber D h]
 
-private lemma det_double (z : Quartic) (g : Tame) :
-    LinearMap.det ((first z).ρ g) = LinearMap.det (plane z g) ^ 2 := by
-  change LinearMap.det (LinearMap.prodMap (plane z g) (plane z g)) = _
-  rw [LinearMap.det_prodMap, sq]
-
-private lemma det_frob (z : Quartic) :
-    LinearMap.det (plane z frob) ^ 2 = LinearMap.det (plane untwisted frob) ^ 2 := by
-  have h : Module.finrank ℂ Plane = 2 := by
+private lemma det_plane (ζ : Fifth) (x : Circle) (g : Tame) :
+    LinearMap.det (plane ζ x g) =
+      ((x : ℂ) ^ degree g)^2 * LinearMap.det (dihedral ζ g.val.1) := by
+  change LinearMap.det ((x : ℂ) ^ degree g • dihedral ζ g.val.1) = _
+  have hd : Module.finrank ℂ Plane = 2 := by
     unfold Plane
     rw [Module.finrank_prod, Module.finrank_self]
-  rw [plane_frob z, LinearMap.det_smul, h, mul_pow, ← pow_mul,
-    show 2 * 2 = 4 by decide, z.property, one_mul]
+  rw [LinearMap.det_smul, hd]
 
-private lemma fixed_central (z : Quartic) : (data z).central = (data untwisted).central := by
+private lemma det_first (ζ : Fifth) (z : Twists) (g : Tame) :
+    LinearMap.det ((first ζ z).ρ g) =
+      (((z 0 * z 1 : Circle) : ℂ) ^ degree g)^2 *
+        LinearMap.det (dihedral ζ g.val.1)^2 := by
+  have h := LinearMap.det_pi (fun i : Fin 2 => plane ζ (z i) g)
+  rw [Fin.prod_univ_two, det_plane, det_plane] at h
+  rw [Circle.coe_mul, mul_zpow]
+  exact h.trans (by ring)
+
+public theorem determinant_fiber (ζ : Fifth) {z w : Twists}
+    (h : z 0 * z 1 = w 0 * w 1) :
+    (fun g => LinearMap.det ((first ζ z).ρ g)) =
+      fun g => LinearMap.det ((first ζ w).ρ g) := by
   funext g
-  change LinearMap.det ((first z).ρ g) = LinearMap.det ((first untwisted).ρ g)
-  rw [det_double, det_double]
-  rcases g with j | j
-  · rw [det_rotation, det_rotation]
-  · rw [show (xa j : Tame) = frob * a j by rw [frob, xa_mul_a, zero_add],
-      map_mul, map_mul, map_mul, map_mul, det_rotation, det_rotation, mul_one,
-      mul_one, det_frob z]
+  rw [det_first, det_first, h]
 
-/-- Uniform over all levels. No evaluation of the angular sum is necessary. -/
-private lemma forget_phase (x : ℂ) (hx : x ^ 4 = 1) :
-    characterFactor x = characterFactor 1 := by
-  funext t
-  unfold characterFactor
-  rw [mul_pow x, mul_pow, mul_pow, ← pow_mul, show 2 * (t.n + 1) * 2 = 4 * (t.n + 1) by omega,
-    pow_mul x, hx, one_pow, one_mul, one_mul, mul_pow]
-
-private lemma fixed_tests (z : Quartic) : data z = data untwisted := by
-  have h := fixed_central z
-  change FiberData.mk (data z).central (characterFactor z.val) (characterFactor z.val⁻¹) =
-    FiberData.mk (data untwisted).central (characterFactor 1) (characterFactor (1 : ℂ)⁻¹)
-  rw [h, forget_phase z.val z.property, forget_phase z.val⁻¹
-    (by rw [inv_pow, z.property, inv_one]), inv_one]
-
-public theorem equal_inputs : data quarticTwist = data untwisted :=
-  fixed_tests quarticTwist
+public theorem inducing_mul (x r : Circle) : inducing x r 0 * inducing x r 1 = r := by
+  change x * (r / x) = r
+  rw [mul_div_cancel]
 
 end TruthMines.Results.TripleProductFiberObstruction

@@ -1,10 +1,16 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.TripleProductFiberObstruction.Characters
+public import TruthMines.Results.TripleProductFiberObstruction.Statement.Spectrum
 import TruthMines.Core.NumberTheory.Arith.Artin.EulerPolynomial
 
-/-! # The opposite behavior of the intrinsic tensor factors at one -/
+/-!
+# Detecting Euler roots by eigenvectors
+
+Use the reverse characteristic polynomial on inertia invariants. On the dual
+side a nonzero eigenfunctional at Frobenius implies a reciprocal eigenvalue
+on the entire original space. This needs no finite-image hypothesis.
+-/
 
 noncomputable section
 
@@ -13,101 +19,79 @@ namespace TruthMines.Results.TripleProductFiberObstruction
 open TruthMines.Core.NumberTheory
 open Polynomial Module
 
-private abbrev action (A : Artin ℂ Tame) :=
-  A.onInvariants inertia frob frob_normalizes
-
-private theorem action_order (A : Artin ℂ Tame) : IsOfFinOrder (action A) := by
-  have h (n : ℕ) (v : A.invariants inertia) :
-      (((action A ^ n) v : A.invariants inertia) : A.V) = A.ρ (frob ^ n) v := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', pow_succ', map_mul, Module.End.mul_apply, Module.End.mul_apply]
-      exact congrArg (A.ρ frob) ih
-  apply isOfFinOrder_iff_pow_eq_one.mpr
-  refine ⟨4, by decide, LinearMap.ext fun v => Subtype.ext ?_⟩
-  simpa only [show frob ^ 4 = 1 from QuaternionGroup.xa_pow_four _, map_one, End.one_apply] using h 4 v
-
-private theorem euler_root_iff (A : Artin ℂ Tame) :
-    (euler A).eval 1 = 0 ↔
-      ∃ x : A.V, x ≠ 0 ∧ x ∈ A.invariants inertia ∧ A.ρ frob x = x := by
-  have h := action_order A
-  change ((action A).charpoly.reverse).IsRoot 1 ↔ _
-  rw [← rootMultiplicity_pos (Artin.Euler.good_reverse_charpoly _ h).ne,
-    Artin.Euler.mult_reverse_charpoly _ h _ one_ne_zero, inv_one, finrank_pos_iff]
+public theorem euler_root_iff (A : Artin ℂ Tame) {t : ℂ} (ht : t ≠ 0) :
+    (euler A).eval t = 0 ↔
+      ∃ x : A.V, x ≠ 0 ∧ x ∈ A.invariants inertia ∧ A.ρ frob x = t⁻¹ • x := by
+  let f := A.onInvariants inertia frob frob_normalizes
+  have hp := f.charpoly_monic.ne_zero
+  change f.charpoly.reverse.IsRoot t ↔ _
+  rw [← rootMultiplicity_pos (reverse_eq_zero.not.mpr hp),
+    Artin.Euler.rootMultiplicity_reverse _ hp _ ht, rootMultiplicity_pos hp,
+    ← End.hasEigenvalue_iff_isRoot_charpoly]
   constructor
-  · intro hV
-    obtain ⟨v,hv⟩ := exists_ne (0 : (action A).eigenspace 1)
-    have he := End.mem_eigenspace_iff.mp v.property
-    rw [one_smul] at he
-    exact ⟨v.val.val, fun e => hv (Subtype.ext (Subtype.ext e)), v.val.property,
-      congrArg Subtype.val he⟩
+  · intro h
+    obtain ⟨v,hv⟩ := h.exists_hasEigenvector
+    have he := End.mem_eigenspace_iff.mp hv.1
+    exact ⟨v.val, fun e => hv.2 (Subtype.ext e), v.property, congrArg Subtype.val he⟩
   · rintro ⟨x, hx, hxI, hxF⟩
     let v : A.invariants inertia := ⟨x, hxI⟩
-    have hv : v ∈ (action A).eigenspace 1 := by
-      rw [End.mem_eigenspace_iff, one_smul]
-      exact Subtype.ext hxF
-    exact ⟨⟨v,hv⟩, 0, fun e => hx (congrArg (fun a => a.val.val) e)⟩
+    refine End.hasEigenvalue_of_hasEigenvector (x := v) ⟨?_, ?_⟩
+    · exact End.mem_eigenspace_iff.mpr (Subtype.ext hxF)
+    · exact fun h => hx (congrArg Subtype.val h)
 
-public theorem reflected_ne (A : Artin ℂ Tame) :
-    (euler A.dual).eval ((1 : ℂ) / 19) ≠ 0 := by
-  intro h
-  have hu := ((Artin.Euler.good_reverse_charpoly _ (action_order A.dual)).finite _ h).norm_eq_one
-  norm_num [norm_div] at hu
+/-- If the inverse transpose has eigenvalue t⁻¹, then F - t acts
+nonsurjectively. Hence t is an eigenvalue of F. -/
+public theorem dual_root_eigenvalue (A : Artin ℂ Tame) {t : ℂ} (ht : t ≠ 0)
+    (h : (euler A.dual).eval t = 0) :
+    ∃ v : A.V, v ≠ 0 ∧ A.ρ frob v = t • v := by
+  obtain ⟨f,hf,_,he⟩ := (euler_root_iff A.dual ht).mp h
+  change Module.Dual ℂ A.V at f
+  change A.ρ.dual frob f = t⁻¹ • f at he
+  rw [Representation.dual_apply] at he
+  have ha (v : A.V) : f (A.ρ frob v) = t * f v := by
+    have hfv := LinearMap.congr_fun he (A.ρ frob v)
+    change f (A.ρ frob⁻¹ (A.ρ frob v)) = t⁻¹ * f (A.ρ frob v) at hfv
+    rw [← End.mul_apply, ← map_mul, inv_mul_cancel, map_one, End.one_apply] at hfv
+    rw [hfv, ← mul_assoc, mul_inv_cancel₀ ht, one_mul]
+  let T := A.ρ frob - t • (LinearMap.id : Module.End ℂ A.V)
+  have hn : ¬Function.Surjective T := by
+    intro hs
+    apply hf
+    apply LinearMap.ext
+    intro v
+    obtain ⟨u,rfl⟩ := hs v
+    change f (A.ρ frob u - t • u) = 0
+    rw [map_sub, map_smul, ha, smul_eq_mul, sub_self]
+  rw [← LinearMap.injective_iff_surjective] at hn
+  obtain ⟨v,w,hvw,hne⟩ := Function.not_injective_iff.mp hn
+  refine ⟨v-w, sub_ne_zero.mpr hne, ?_⟩
+  have hz : T (v-w) = 0 := by rw [map_sub, hvw, sub_self]
+  exact sub_eq_zero.mp hz
 
-private def ident : (pair untwisted).V := LinearMap.id
-
-private lemma fix_ident (g : Tame) : (pair untwisted).ρ g ident = ident := by
-  change (((first untwisted).ρ.linHom (first untwisted).ρ) g)
-    (LinearMap.id : Module.End ℂ (first untwisted).V) = LinearMap.id
-  rw [Representation.linHom_apply, LinearMap.id_comp]
-  change (first untwisted).ρ g * (first untwisted).ρ g⁻¹ = 1
-  rw [← map_mul, mul_inv_cancel, map_one]
-
-public theorem root_untwisted : (euler (triple untwisted)).eval 1 = 0 := by
-  rw [euler_root_iff]
-  let v : (triple untwisted).V := (ident, 0, 0)
-  have h (g : Tame) : (triple untwisted).ρ g v = v := by
-    change ((pair untwisted).ρ g ident, (pair untwisted).ρ g 0,
-      (pair untwisted).ρ g 0) = (ident, 0, 0)
-    rw [fix_ident, map_zero]
-  refine ⟨v, ?_, (Artin.mem_invariants _ _).mpr (fun g _ => h g), h frob⟩
-  intro hv
-  have hi : (LinearMap.id : Module.End ℂ (Plane × Plane)) = 0 :=
-    congrArg Prod.fst hv
-  have he := LinearMap.congr_fun hi ((1, 0), (0, 0))
-  simp at he
-
-private lemma central_square (z : Quartic) (v : (first z).V) :
-    (first z).ρ (frob ^ 2) v = z.val ^ 2 • v := by
-  change LinearMap.prodMap (planeAction z (frob ^ 2)) (planeAction z (frob ^ 2)) v = _
-  rw [show frob ^ 2 = QuaternionGroup.a 5 by decide]
-  have hn : -(5 : ZMod (2 * 5)) = 5 := by decide
-  simp only [planeAction, hn, radial_five]
+/-- A single Frobenius step on each block. -/
+public theorem block_apply {k : ℕ} {ζ : Fifth} {z w : Twists} {β : Fin k → Circle}
+    (g : Tame) (v : Fin k → PairSpace) (l : Fin k) (x : Four) (i : Fin 2) :
+    ((triple ζ z w β).ρ g v l) x i =
+      ((β l : ℂ) ^ degree g) • plane ζ (z i) g ((v l) ((first ζ w).ρ g⁻¹ x) i) := by
   rfl
 
-private lemma pair_square (v : (pair quarticTwist).V) :
-    (pair quarticTwist).ρ (frob ^ 2) v = -v := by
-  change (first untwisted).V →ₗ[ℂ] (first quarticTwist).V at v
-  change ((first untwisted).ρ.linHom (first quarticTwist).ρ) (frob ^ 2) v = -v
-  rw [Representation.linHom_apply, show (frob ^ 2)⁻¹ = frob ^ 2 by decide]
-  apply LinearMap.ext
-  intro x
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, central_square,
-    central_square, LinearMap.neg_apply]
-  rw [show quarticTwist.val = Complex.I from rfl, show untwisted.val = 1 from rfl,
-    Complex.I_sq, one_pow, one_smul, neg_one_smul]
+/-- Every unramified twist acts through the indicated scalar and the same
+dihedral representation. -/
+public lemma plane_apply (ζ : Fifth) (c : Circle) (g : Tame) (v : Plane) :
+    plane ζ c g v = (c : ℂ) ^ degree g • (dihedral ζ g.val.1 v) := rfl
 
-public theorem nonroot_twisted : (euler (triple quarticTwist)).eval 1 ≠ 0 := by
-  intro he
-  obtain ⟨x,hx,_,hf⟩ := (euler_root_iff _).mp he
-  have hn : (triple quarticTwist).ρ (frob ^ 2) x = -x := by
-    change ((pair quarticTwist).ρ (frob ^ 2) x.1, (pair quarticTwist).ρ (frob ^ 2) x.2.1,
-      (pair quarticTwist).ρ (frob ^ 2) x.2.2) = _
-    rw [pair_square, pair_square, pair_square]
-    rfl
-  rw [sq, map_mul, Module.End.mul_apply, hf, hf] at hn
-  have hzero : (2 : ℂ) • x = 0 := by rw [two_smul, ← neg_eq_iff_add_eq_zero, ← hn]
-  exact hx ((smul_eq_zero.mp hzero).resolve_left (by norm_num))
+public lemma first_apply (ζ : Fifth) (z : Twists) (g : Tame) (v : Four) (i : Fin 2) :
+    (first ζ z).ρ g v i = plane ζ (z i) g (v i) := rfl
+
+public lemma degree_frob : degree frob = 1 := rfl
+
+public lemma degree_inv (g : Tame) : degree g⁻¹ = -degree g := rfl
+
+public lemma degree_inertia (g : Tame) (hg : g ∈ inertia) : degree g = 0 := by
+  obtain ⟨n,rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
+  let p : Tame →* Multiplicative ℤ := (MonoidHom.snd _ _).comp tameGroup.subtype
+  change (p (tau ^ n)).toAdd = 0
+  rw [map_zpow, show p tau = 1 from rfl, one_zpow]
+  rfl
 
 end TruthMines.Results.TripleProductFiberObstruction

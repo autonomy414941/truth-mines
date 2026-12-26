@@ -2,62 +2,44 @@
 module
 
 public import TruthMines.Results.TripleProductFiberObstruction.Statement
-import TruthMines.Results.TripleProductFiberObstruction.Invariants
-import TruthMines.Results.TripleProductFiberObstruction.Corrections
+import TruthMines.Results.TripleProductFiberObstruction.Specialization
+import TruthMines.Results.TripleProductFiberObstruction.Recovery
+import TruthMines.Results.TripleProductFiberObstruction.Existence
 
 /-!
-# Obstruction to triple-product reciprocity
+# Finite recovery on circles and nullity in the Plancherel class
 
-First eliminate the unknown output of the rule. This is possible because both
-first-block parameters have identical character tests, including all ramified
-levels. Each side is now an exponential polynomial. Delete the 19-parts of
-the bases. Exceptional corrections stay put and the two Euler arguments
-become 1 and 1/19. Only one of the four Euler denominators vanishes.
+Use the actual ramified Tate factors to obtain an invariant closed
+subspace. Specialize its continuous observations at any two points on
+the same circle. The readout is common, so the comparison of the two
+Artin Euler ratios survives unrelated exceptional factors. Locate one
+of their common roots, then integrate the resulting fiber bound.
 -/
 
 noncomputable section
 
 namespace TruthMines.Results.TripleProductFiberObstruction
 
-open TruthMines.Core.NumberTheory Filter
+open MeasureTheory
 
-private def cross (d : ℕ) (A B : Artin ℂ Tame)
-    (k : ℤ) (b a' : ℕ → ℂ) (n : ℕ) : ℂ :=
-  ((19 : ℂ) ^ k) ^ n * b n * (euler A).eval (((19 : ℂ) ^ (d * n))⁻¹) *
-    a' n * (euler B.dual).eval ((19 : ℂ) ^ (d * n) / 19)
-
-private lemma remove_cross (d : ℕ) (A B : Artin ℂ Tame) (k : ℤ)
-    {b a' : ℕ → ℂ} (hb : Away b) (ha' : Away a') :
-    Removes (cross d A B k b a')
-      (fun n => 1 * b n * (euler A).eval 1 * a' n * (euler B.dual).eval (1 / 19)) :=
-  ((((Removes.conductor k).mul (Removes.away hb)).mul
-    (Removes.forward d (euler A))).mul (Removes.away ha')).mul
-      (Removes.reflected d (euler B.dual))
-
-private lemma incompatible (d : ℕ) (A B : Artin ℂ Tame) (response : ℕ → ℂ)
-    (hA : Realizes d A response) (hB : Realizes d B response)
-    (ha0 : (euler A).eval 1 = 0) (hb0 : (euler B).eval 1 ≠ 0) : False := by
-  obtain ⟨a, b, k, ha, hb, hf⟩ := hA
-  obtain ⟨a', b', k', ha', hb', hf'⟩ := hB
-  have he : ∀ᶠ n in atTop,
-      cross d A B k b a' n = cross d B A k' b' a n := by
-    filter_upwards [hf, hf'] with n hn hn'
-    unfold cross
-    rw [← hn.2.2, ← hn'.2.2]
-    ring
-  have h := (remove_cross d A B k hb ha').respects
-    (remove_cross d B A k' hb' ha) he
-  obtain ⟨n, hn, hn'⟩ := (hf.and hf').exists
-  have hc := congrFun h n
-  rw [ha0, mul_zero, zero_mul, zero_mul, one_mul] at hc
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero hn'.2.1 hb0) hn.1)
-    (reflected_ne A) hc.symm
-
-public theorem noFiberReciprocity : Claim.noFiberReciprocity := by
-  rintro d _ ⟨rule, h⟩
-  have h1 := h untwisted
-  have hi := h quarticTwist
-  rw [equal_inputs] at hi
-  exact incompatible d _ _ _ h1 hi root_untwisted nonroot_twisted
+public theorem fiberRecovery : Claim.fiberRecovery := by
+  refine ⟨inducing_exists, ?_⟩
+  intro D Y ι _ μ ν hμ h ho k w β rule S
+  have bound (x : Circle) (s : Side) (hx : (x,s) ∈ S) :
+      {y | (y,s) ∈ S} ⊆ (candidates x s.1 (w s) (β s) : Set Circle) := by
+    intro y hy
+    have he : (fun j => h j (y,s)) = fun j => h j (x,s) := by
+      funext j
+      obtain ⟨v,b,hv,hb,ht⟩ := ho j
+      exact coefficient_eq hμ (stable_orbit D hμ hv hb) ht x y s
+    simp only [S, successes, Set.mem_ofPred_eq, twists] at hx hy
+    rw [information_eq D x y s, he] at hy
+    exact recovered hx hy
+  refine ⟨fun x s hx => ⟨bound x s hx,candidates_card _ _ _ _⟩, null_of_finite_fibers hμ ?_⟩
+  intro s
+  rcases ({y | (y,s) ∈ S} : Set Circle).eq_empty_or_nonempty with he | ⟨x,hx⟩
+  · rw [he]
+    exact Set.finite_empty
+  · exact (Finset.finite_toSet _).subset (bound x s hx)
 
 end TruthMines.Results.TripleProductFiberObstruction

@@ -2,105 +2,124 @@
 module
 
 public import TruthMines.Core.NumberTheory.Arith.Artin.Euler
-public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
-# A tame Weil quotient and its two-dimensional monomial parameters
+# A tame Weil quotient with unrestricted unramified parameter
 
-At 19 the quotient with inertia of order five and Frobenius of order four has the
-dicyclic presentation with inertia generator a² and Frobenius x. The inertia eigenvalues
-on the induced plane are ζ and ζ⁻¹. Frobenius exchanges the two lines with scalar z.
-Here z ranges over all fourth roots and the inducing character has unramified value z².
+At 19 Frobenius acts on inertia of order five by inversion. Realize the
+semidirect product by retaining the Frobenius degree alongside the dihedral
+action. No finite-order restriction is made on unramified twists.
 -/
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TripleProductFiberObstruction
 
-open QuaternionGroup
+open DihedralGroup
 open TruthMines.Core.NumberTheory
 
-abbrev Tame := QuaternionGroup 5
+abbrev Ambient := DihedralGroup 5 × Multiplicative ℤ
 
-scoped instance : TopologicalSpace Tame := ⊥
-scoped instance : DiscreteTopology Tame := ⟨rfl⟩
+scoped instance : TopologicalSpace (DihedralGroup 5) := ⊥
+scoped instance : DiscreteTopology (DihedralGroup 5) := ⟨rfl⟩
 
-def inertia : Subgroup Tame := Subgroup.zpowers (a 2)
+def i₀ : Ambient := (r 1, 1)
+def f₀ : Ambient := (sr 0, Multiplicative.ofAdd 1)
 
-def frob : Tame := xa 0
+def tameGroup : Subgroup Ambient := Subgroup.closure {i₀, f₀}
+
+abbrev Tame := ↥tameGroup
+
+def tau : Tame := ⟨i₀, Subgroup.subset_closure (by simp)⟩
+def frob : Tame := ⟨f₀, Subgroup.subset_closure (by simp)⟩
+def inertia : Subgroup Tame := Subgroup.zpowers tau
 
 theorem frob_normalizes : frob ∈ Subgroup.normalizer (inertia : Set Tame) := by
   rw [Subgroup.mem_normalizer_iff]
   intro h
-  have step (g : Tame) (hg : MulAut.conj g (a 2) = (a 2)⁻¹)
+  have step (g : Tame) (hg : MulAut.conj g tau = tau⁻¹)
       (w : Tame) (hw : w ∈ inertia) : g * w * g⁻¹ ∈ inertia := by
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    change MulAut.conj g ((a 2 : Tame) ^ n) ∈ inertia
+    change MulAut.conj g (tau ^ n) ∈ inertia
     rw [map_zpow, hg, inv_zpow]
     exact inertia.inv_mem (inertia.zpow_mem (Subgroup.mem_zpowers _) n)
   constructor
-  · exact step frob (by decide) h
+  · exact step frob (Subtype.ext (show f₀ * i₀ * f₀⁻¹ = i₀⁻¹ by decide)) h
   · intro hh
-    simpa [mul_assoc] using step frob⁻¹ (by decide) _ hh
+    have hi : MulAut.conj frob⁻¹ tau = tau⁻¹ :=
+      Subtype.ext (show f₀⁻¹ * i₀ * (f₀⁻¹)⁻¹ = i₀⁻¹ by decide)
+    simpa [mul_assoc] using step frob⁻¹ hi _ hh
 
-abbrev Quartic := {z : ℂ // z ^ 4 = 1}
+abbrev Fifth := {ζ : ℂ // IsPrimitiveRoot ζ 5}
 
-def zeta : ℂ := Complex.exp (2 * Real.pi * Complex.I / 5)
+def phase (ζ : Fifth) (j : ZMod 5) : ℂ := ζ.val ^ j.val
 
-def radial (z : Quartic) (j : ZMod (2 * 5)) : ℂ :=
-  (z.val ^ 2 * zeta ^ 3) ^ j.val
-
-theorem zeta_five : zeta ^ 5 = 1 := by
-  simpa [zeta] using (Complex.isPrimitiveRoot_exp 5 (by decide)).pow_eq_one
-
-theorem radial_five (z : Quartic) : radial z 5 = z.val ^ 2 := by
-  unfold radial
-  rw [show (5 : ZMod (2 * 5)).val = 5 by decide, mul_pow, pow_right_comm zeta,
-    zeta_five, one_pow, mul_one, ← pow_mul]
-  rw [pow_eq_pow_mod _ z.property]
-
-theorem radial_add (z : Quartic) (j k : ZMod (2 * 5)) :
-    radial z (j + k) = radial z j * radial z k := by
-  have h : (z.val ^ 2 * zeta ^ 3) ^ (2 * 5) = 1 := by
-    rw [mul_pow, ← pow_mul, ← pow_mul, pow_eq_pow_mod _ z.property,
-      pow_eq_pow_mod _ zeta_five]
-    norm_num
-  unfold radial
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ h, pow_add]
+theorem phase_add (ζ : Fifth) (j k : ZMod 5) :
+    phase ζ (j+k) = phase ζ j * phase ζ k := by
+  unfold phase
+  rw [ZMod.val_add, ← pow_eq_pow_mod _ ζ.property.pow_eq_one, pow_add]
 
 abbrev Plane := ℂ × ℂ
 
-/-- Matrix of the two-dimensional parameter on the two inertia lines. -/
-def planeAction (z : Quartic) : Tame → Module.End ℂ Plane
-  | a j => LinearMap.prodMap (radial z j • LinearMap.id) (radial z (-j) • LinearMap.id)
-  | xa j => (LinearMap.prod ((z.val * radial z (-j)) • LinearMap.snd ℂ ℂ ℂ)
-      ((z.val * radial z j) • LinearMap.fst ℂ ℂ ℂ))
+/-- The inducing line and its Frobenius conjugate. -/
+def action (ζ : Fifth) : DihedralGroup 5 → Module.End ℂ Plane
+  | r j => LinearMap.prodMap (phase ζ j • LinearMap.id) (phase ζ (-j) • LinearMap.id)
+  | sr j => LinearMap.prod (phase ζ (-j) • LinearMap.snd ℂ ℂ ℂ)
+      (phase ζ j • LinearMap.fst ℂ ℂ ℂ)
 
-theorem plane_mul (z : Quartic) (g h : Tame) :
-    planeAction z (g * h) = planeAction z g * planeAction z h := by
-  have hneg : -(5 : ZMod (2 * 5)) = 5 := by decide
-  have hcast : (↑(5 : ℕ) : ZMod (2 * 5)) = 5 := by decide
-  rcases g with j | j <;> rcases h with k | k <;>
-    apply LinearMap.ext <;> intro v <;> apply Prod.ext <;>
-    simp only [a_mul_a, xa_mul_a, a_mul_xa, xa_mul_xa, planeAction, hcast, sub_eq_add_neg,
-      neg_add, neg_neg, hneg, radial_add, radial_five, Module.End.mul_apply,
-      LinearMap.prod_apply, Function.prod, LinearMap.prodMap_apply, LinearMap.smul_apply,
-      LinearMap.id_apply, LinearMap.fst_apply, LinearMap.snd_apply, smul_eq_mul] <;> ring
-
-def plane (z : Quartic) : Representation ℂ Tame Plane where
-  toFun := planeAction z
+def dihedral (ζ : Fifth) : Representation ℂ (DihedralGroup 5) Plane where
+  toFun := action ζ
   map_one' := by
-    change planeAction z (a 0) = 1
+    change action ζ (r 0) = 1
     apply LinearMap.ext
     intro v
-    simp [planeAction, radial, -QuaternionGroup.a_zero]
-  map_mul' := plane_mul z
+    simp [action, phase, -r_zero]
+  map_mul' := by
+    rintro (j|j) (k|k) <;> apply LinearMap.ext <;> intro v <;> apply Prod.ext <;>
+      simp only [r_mul_r, sr_mul_r, r_mul_sr, sr_mul_sr, action, sub_eq_add_neg,
+        neg_add, neg_neg, phase_add, Module.End.mul_apply, LinearMap.prod_apply, Function.prod,
+        LinearMap.prodMap_apply, LinearMap.smul_apply, LinearMap.id_apply, LinearMap.fst_apply,
+        LinearMap.snd_apply, smul_eq_mul] <;> ring
 
-/-- The first GL₄ input, two copies of the same induced parameter. -/
-def first (z : Quartic) : Artin ℂ Tame where
-  V := Plane × Plane
-  ρ := (plane z).prod (plane z)
+def degree (g : Tame) : ℤ := g.val.2.toAdd
+
+def unramified {V : Type} [AddCommGroup V] [Module ℂ V]
+    (ρ : Representation ℂ Tame V) (b : Circle) : Representation ℂ Tame V where
+  toFun g := (b : ℂ) ^ degree g • ρ g
+  map_one' := by rw [show degree 1 = 0 from rfl, zpow_zero, one_smul, map_one]
+  map_mul' g h := by
+    rw [show degree (g * h) = degree g + degree h from rfl,
+      zpow_add₀ b.coe_ne_zero, map_mul, smul_mul_assoc, mul_smul_comm, smul_smul]
+
+def plane (ζ : Fifth) (b : Circle) : Representation ℂ Tame Plane :=
+  unramified ((dihedral ζ).comp ((MonoidHom.fst _ _).comp tameGroup.subtype)) b
+
+/-- Direct sum in coordinates, with the same vector space for each summand. -/
+def blocks {V ι : Type} [AddCommGroup V] [Module ℂ V] (ρ : ι → Representation ℂ Tame V) :
+    Representation ℂ Tame (ι → V) where
+  toFun g := LinearMap.pi fun i => (ρ i g).comp (LinearMap.proj i)
+  map_one' := by
+    apply LinearMap.ext
+    intro v
+    funext i
+    change ρ i 1 (v i) = v i
+    rw [map_one, Module.End.one_apply]
+  map_mul' g h := by
+    apply LinearMap.ext
+    intro v
+    funext i
+    change ρ i (g * h) (v i) = ρ i g (ρ i h (v i))
+    rw [map_mul, Module.End.mul_apply]
+
+abbrev Twists := Fin 2 → Circle
+abbrev Four := Fin 2 → Plane
+
+def first (ζ : Fifth) (z : Twists) : Artin ℂ Tame where
+  V := Four
+  ρ := blocks fun i => plane ζ (z i)
   isOpen_ker := isOpen_discrete _
 
 end TruthMines.Results.TripleProductFiberObstruction
