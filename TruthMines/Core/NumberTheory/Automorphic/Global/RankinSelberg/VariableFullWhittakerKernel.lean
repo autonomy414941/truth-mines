@@ -105,7 +105,7 @@ theorem fullWhittakerKernel_separatedRowTests
   apply Finset.sum_congr rfl
   intro j _
   rw [hJ,star_mul]
-  simp <;> ring
+  simp <;> ring <;> simp
 
 /-- The exact variable full Whittaker kernel; only its finite row
 factors remain outside the actual compactly cut cusp representatives. -/
