@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..62.7) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G120 & THM-21.1..63.1) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G120 (plus Turn 21–62 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G120 (plus Turn 21–63 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity counterexample construction in one command.
 
@@ -28307,7 +28307,276 @@ def test_thm_62_7() -> Optional[XorAndCircuit]:
 
         sat_sp, n_surv_sp, _ = _poly_delay_trie_sharp_sat_55(c_sp)
         assert sat_sp == int(np.sum(c_sp.eval_batch(X11)[:, 0]))
-        assert n_surv_sp <= master_env + 1e-9 <= rate_env + 1e-9 < 150.0  # > 13x below 2^11 = 2,048 despite s = 50 >> 11!
+        assert n_surv_sp <= master_env + 1e-9 <= rate_env + 1e-9 < 150.0  # > 13x below 2^11 = 2,048 despite s = 34 >> 11!
+    return None
+
+
+@register_litmus(
+    "THM-63.1",
+    "[Theorem 3AM: Exact Moon-Moser 4^{s/3} Formula Survivor Classification P*(s) (Sharp 1.5N Worst-Case #SAT/CAPP), Cubic-Lyapunov gamma_*^s (gamma_*^3=gamma_*+3, 1.34895N) Output-Tapped AND-Forest Law & Active Sharing-Excess DAG Bound] Verifies exact attainment |Lambda_surv(C_s^*)| = P*(s) <= 4^{s/3} for all s=1..12 and 60 random unrestricted-XOR formulas, 6-gate tap separator (18 > 16), h=1..4 dyadic binary-tree sequence (1,4,25,1681), universal gamma_*^s bound across 50 random output-tapped AND-forests, and active sharing-excess sub-2^N #SAT on non-tree DAGs",
+)
+def test_thm_63_1() -> Optional[XorAndCircuit]:
+    def p_star(s_val: int) -> int:
+        if s_val <= 1:
+            return 1
+        if s_val == 2:
+            return 2
+        if s_val == 4:
+            return 6
+        if s_val % 3 == 0:
+            return 4 ** (s_val // 3)
+        if s_val % 3 == 1:
+            return 25 * (4 ** ((s_val - 7) // 3))
+        return 10 * (4 ** ((s_val - 5) // 3))
+
+    def build_extremal_formula(s_val: int) -> XorAndCircuit:
+        cb = CircuitBuilder(f"extremal_xor_formula_{s_val}", 2 * s_val)
+        nxt = [0]
+
+        def fresh() -> int:
+            idx = nxt[0]
+            nxt[0] += 1
+            return cb.inp(idx)
+
+        def leaf1() -> int:
+            return cb.mul(fresh(), fresh())
+
+        def twig2() -> int:
+            return cb.mul(cb.xor(leaf1(), fresh()), fresh())
+
+        def cherry3() -> int:
+            return cb.mul(cb.xor(leaf1(), fresh()), cb.xor(leaf1(), fresh()))
+
+        def tree4() -> int:
+            return cb.mul(cb.xor(twig2(), fresh()), cb.xor(leaf1(), fresh()))
+
+        def tree5() -> int:
+            return cb.mul(cb.xor(cherry3(), fresh()), cb.xor(leaf1(), fresh()))
+
+        def tree7() -> int:
+            return cb.mul(cb.xor(cherry3(), fresh()), cb.xor(cherry3(), fresh()))
+
+        if s_val == 1:
+            roots = [leaf1()]
+        elif s_val == 2:
+            roots = [twig2()]
+        elif s_val == 4:
+            roots = [tree4()]
+        elif s_val % 3 == 0:
+            roots = [cherry3() for _ in range(s_val // 3)]
+        elif s_val % 3 == 1:
+            roots = [tree7()] + [cherry3() for _ in range((s_val - 7) // 3)]
+        else:
+            roots = [tree5()] + [cherry3() for _ in range((s_val - 5) // 3)]
+        return cb.build([cb.xor(*roots)])
+
+    # 1. Exact extremal attainment |Lambda_surv(C_s^*)| == P*(s) <= 4^{s/3} for all s = 1..12
+    for s_val in range(1, 13):
+        c_ext = build_extremal_formula(s_val)
+        assert c_ext.s == s_val
+        PQ_ext = (c_ext.P | c_ext.Q) & 1
+        for t in range(s_val):
+            odeg = int(np.sum(PQ_ext[:, t]))
+            assert odeg <= 1
+            if odeg == 1:
+                assert c_ext.R[0, t] == 0
+        _, n_surv_ext, _ = _poly_delay_trie_sharp_sat_55(c_ext)
+        assert n_surv_ext == p_star(s_val) <= (4.0 ** (s_val / 3.0)) + 1e-9
+
+    # Verify across 60 random deep fan-out-1 unrestricted-XOR formulas + superlinear s=14 > N=11 exact #SAT
+    rng = np.random.default_rng(2026631)
+    for trial in range(60):
+        N_f = 6 + (trial % 4)
+        s_f = 3 + (trial % 10)  # s in 3..12
+        cb = CircuitBuilder(f"fanout1_xor_formula_{trial}", N_f)
+        avail: List[int] = []
+        for g_idx in range(s_f):
+            max_ch = min(3, len(avail))
+            n_ch = int(rng.integers(0, max_ch + 1)) if g_idx > 0 else 0
+            chosen = [avail.pop(int(rng.integers(0, len(avail)))) for _ in range(n_ch)]
+            # Partition chosen into disjoint left and right subsets (true fan-out-1 formula!)
+            left_ch, right_ch = [], []
+            for ch_w in chosen:
+                if int(rng.integers(0, 2)) == 0:
+                    left_ch.append(ch_w)
+                else:
+                    right_ch.append(ch_w)
+            xu = [cb.inp(int(i)) for i in rng.choice(N_f, size=int(rng.integers(1, N_f + 1)), replace=False)]
+            xv = [cb.inp(int(i)) for i in rng.choice(N_f, size=int(rng.integers(1, N_f + 1)), replace=False)]
+            wu = cb.xor(*left_ch, *xu, cb.const(int(rng.integers(0, 2))))
+            wv = cb.xor(*right_ch, *xv, cb.const(int(rng.integers(0, 2))))
+            avail.append(cb.mul(wu, wv))
+        out_x = [cb.inp(int(i)) for i in rng.choice(N_f, size=int(rng.integers(0, N_f)), replace=False)]
+        cf = cb.build([cb.xor(*avail, *out_x, cb.const(int(rng.integers(0, 2))))])
+        PQ_f = (cf.P | cf.Q) & 1
+        for t in range(cf.s):
+            if int(np.sum(PQ_f[:, t])) >= 1:
+                assert cf.R[0, t] == 0
+        sat_f, nsurv_f, _ = _poly_delay_trie_sharp_sat_55(cf)
+        Xf = np.array([[(xi >> b) & 1 for b in range(N_f)] for xi in range(1 << N_f)], dtype=np.uint8)
+        assert sat_f == int(np.sum(cf.eval_batch(Xf)[:, 0]))
+        assert nsurv_f <= p_star(cf.s) <= (4.0 ** (cf.s / 3.0)) + 1e-9
+
+    # Superlinear s = 14 > N = 11 unrestricted-XOR formula exact sub-2^N #SAT (P*(14) = 640 < 2^11 = 2,048)
+    N_sup, s_sup = 11, 14
+    cb_sup = CircuitBuilder("superlinear_14_on_11_formula", N_sup)
+    av_sup: List[int] = []
+    for g_idx in range(s_sup):
+        n_ch = min(2, len(av_sup)) if (g_idx % 3 == 2) else 0
+        ch_l = [av_sup.pop(0)] if n_ch >= 1 else []
+        ch_r = [av_sup.pop(0)] if n_ch >= 2 else []
+        xu = [cb_sup.inp(int(i)) for i in rng.choice(N_sup, size=4, replace=False)]
+        xv = [cb_sup.inp(int(i)) for i in rng.choice(N_sup, size=4, replace=False)]
+        av_sup.append(cb_sup.mul(cb_sup.xor(*ch_l, *xu, cb_sup.const(g_idx & 1)), cb_sup.xor(*ch_r, *xv)))
+    c_sup = cb_sup.build([cb_sup.xor(*av_sup, cb_sup.inp(0))])
+    X11 = np.array([[(xi >> b) & 1 for b in range(N_sup)] for xi in range(1 << N_sup)], dtype=np.uint8)
+    sat_sup, nsurv_sup, _ = _poly_delay_trie_sharp_sat_55(c_sup)
+    assert sat_sup == int(np.sum(c_sup.eval_batch(X11)[:, 0]))
+    assert nsurv_sup <= p_star(14) == 640 < (1 << N_sup)
+
+    # 2. Output-tapped AND-forests: 6-gate tap separator (18 > 16), h=1..4 dyadic sequence (1,4,25,1681), and gamma_*^s ceiling!
+    gamma_star = 1.671699881657161
+    for _ in range(15):
+        gamma_star -= (gamma_star**3 - gamma_star - 3.0) / (3.0 * gamma_star**2 - 1.0)
+    assert abs(gamma_star**3 - gamma_star - 3.0) < 1e-15
+
+    rho_star = 1.465571231876768
+    for _ in range(15):
+        rho_star -= (rho_star**3 - rho_star**2 - 1.0) / (3.0 * rho_star**2 - 2.0 * rho_star)
+    assert gamma_star < math.sqrt(2.0 * rho_star)
+
+    cb6 = CircuitBuilder("tap_separator_6", 12)
+    xs6 = [cb6.inp(i) for i in range(12)]
+    g1_6 = cb6.mul(xs6[0], xs6[1])
+    g2_6 = cb6.mul(xs6[2], xs6[3])
+    g3_6 = cb6.mul(cb6.xor(g1_6, xs6[4]), cb6.xor(g2_6, xs6[5]))
+    g4_6 = cb6.mul(cb6.xor(g3_6, xs6[6]), xs6[7])
+    g5_6 = cb6.mul(xs6[8], xs6[9])
+    g6_6 = cb6.mul(cb6.xor(g4_6, xs6[10]), cb6.xor(g5_6, xs6[11]))
+    c6_tap = cb6.build([cb6.xor(g3_6, g4_6, g6_6)])
+    _, nsurv6, _ = _poly_delay_trie_sharp_sat_55(c6_tap)
+    assert nsurv6 == 18 > p_star(6) == 16 and nsurv6 <= gamma_star**6
+
+    u_rec, v_rec = 1, 1
+    for h_lv, exp_uh in [(1, 1), (2, 4), (3, 25), (4, 1681)]:
+        assert u_rec == exp_uh
+        sh = (1 << h_lv) - 1
+        cbh = CircuitBuilder(f"dyadic_tapped_bintree_{h_lv}", 2 * sh)
+        ptr_in = [0]
+        all_gh: List[int] = []
+
+        def make_bt(lv: int) -> int:
+            ia, ib = cbh.inp(ptr_in[0]), cbh.inp(ptr_in[0] + 1)
+            ptr_in[0] += 2
+            if lv == 1:
+                gw = cbh.mul(ia, ib)
+            else:
+                gl, gr = make_bt(lv - 1), make_bt(lv - 1)
+                gw = cbh.mul(cbh.xor(gl, ia), cbbh_xor := cbh.xor(gr, ib))
+            all_gh.append(gw)
+            return gw
+
+        make_bt(h_lv)
+        ch_bt = cbh.build([cbh.xor(*all_gh)])
+        _, nsurvh, _ = _poly_delay_trie_sharp_sat_55(ch_bt)
+        assert nsurvh == exp_uh <= gamma_star**sh + 1e-9
+        u_rec, v_rec = (u_rec + v_rec) ** 2, u_rec**2
+
+    # 50 random output-tapped AND-forests with overlapping children (U_p \cap V_p != empty) and random R_0 taps!
+    for trial in range(50):
+        N_t = 6 + (trial % 4)
+        s_t = 4 + (trial % 8)  # s in 4..11
+        cb = CircuitBuilder(f"tapped_and_forest_{trial}", N_t)
+        avail_t: List[int] = []
+        all_gates_t: List[int] = []
+        for g_idx in range(s_t):
+            max_ch = min(3, len(avail_t))
+            n_ch = int(rng.integers(0, max_ch + 1)) if g_idx > 0 else 0
+            chosen = [avail_t.pop(int(rng.integers(0, len(avail_t)))) for _ in range(n_ch)]
+            left_ch, right_ch = [], []
+            for ch_w in chosen:
+                mode_ch = int(rng.integers(0, 3))  # 0: left only, 1: right only, 2: BOTH (overlap G_3!)
+                if mode_ch in (0, 2):
+                    left_ch.append(ch_w)
+                if mode_ch in (1, 2):
+                    right_ch.append(ch_w)
+            xu = [cb.inp(int(i)) for i in rng.choice(N_t, size=int(rng.integers(1, N_t + 1)), replace=False)]
+            xv = [cb.inp(int(i)) for i in rng.choice(N_t, size=int(rng.integers(1, N_t + 1)), replace=False)]
+            gw = cb.mul(cb.xor(*left_ch, *xu, cb.const(int(rng.integers(0, 2)))), cb.xor(*right_ch, *xv, cb.const(int(rng.integers(0, 2)))))
+            avail_t.append(gw)
+            all_gates_t.append(gw)
+        tapped = [gw for gw in all_gates_t if int(rng.integers(0, 2)) == 1] or [all_gates_t[-1]]
+        ct = cb.build([cb.xor(*tapped, cb.inp(0))])
+        PQ_t = (ct.P | ct.Q) & 1
+        assert all(int(np.sum(PQ_t[:, col])) <= 1 for col in range(ct.s))
+        sat_t, nsurv_t, _ = _poly_delay_trie_sharp_sat_55(ct)
+        Xt = np.array([[(xi >> b) & 1 for b in range(N_t)] for xi in range(1 << N_t)], dtype=np.uint8)
+        assert sat_t == int(np.sum(ct.eval_batch(Xt)[:, 0]))
+        assert nsurv_t <= (gamma_star ** ct.s) + 1e-9
+
+    # 3. Active sharing-excess law across 10 general non-tree DAGs (N=10, s=22 with k_0=12 Layer-1 sinks + s_act=10 shared active gates)
+    def lambda_star_cf(dbar: float) -> float:
+        if dbar <= 2.0 / 3.0:
+            return dbar
+        if dbar <= rho_star:
+            lr = math.log2(rho_star)
+            return (1.0 - lr) + 0.5 * (3.0 * lr - 1.0) * dbar
+        if dbar < 2.0:
+            return 1.0 - 0.5 * (dbar - dbar * math.log2(dbar) + (dbar - 1.0) * math.log2(dbar - 1.0))
+        return 1.0
+
+    N_d = 10
+    X10 = np.array([[(xi >> b) & 1 for b in range(N_d)] for xi in range(1 << N_d)], dtype=np.uint8)
+    for trial in range(10):
+        cb = CircuitBuilder(f"shared_excess_dag_{trial}", N_d)
+        xs = [cb.inp(i) for i in range(N_d)]
+        sinks0 = [
+            cb.mul(
+                cb.xor(*[xs[int(i)] for i in rng.choice(N_d, size=3, replace=False)]),
+                cb.xor(*[xs[int(i)] for i in rng.choice(N_d, size=3, replace=False)], cb.const(1)),
+            )
+            for _ in range(12)
+        ]
+        # 10 active gates with bounded sharing excess (2 shared Layer-1 hubs of fan-out 2 -> Phi_share <= 4)
+        hubs = [
+            cb.mul(cb.xor(xs[0], xs[1]), cb.xor(xs[2], xs[3])),
+            cb.mul(cb.xor(xs[4], xs[5]), cb.xor(xs[6], xs[7])),
+            cb.mul(cb.xor(xs[1], xs[6]), cb.xor(xs[3], xs[8])),
+            cb.mul(cb.xor(xs[2], xs[9]), cb.xor(xs[5], xs[0])),
+        ]
+        mid = [
+            cb.mul(cb.xor(hubs[0], xs[(trial + 1) % N_d]), cb.xor(hubs[1], xs[(trial + 3) % N_d])),
+            cb.mul(cb.xor(hubs[0], xs[(trial + 2) % N_d]), cb.xor(hubs[2], xs[(trial + 5) % N_d])),
+            cb.mul(cb.xor(hubs[1], xs[(trial + 4) % N_d]), cb.xor(hubs[3], xs[(trial + 7) % N_d])),
+            cb.mul(cb.xor(xs[0], xs[9]), cb.xor(hubs[3], cb.const(1))),
+        ]
+        top1 = cb.mul(cb.xor(mid[0], xs[2]), cb.xor(mid[1], xs[5]))
+        top2 = cb.mul(cb.xor(mid[2], xs[7]), cb.xor(mid[3], xs[8]))
+        cd = cb.build([cb.xor(*sinks0, top1, top2, xs[9])])
+        assert cd.s == 22
+        PQ_d = (cd.P | cd.Q) & 1
+        phi_share = 0
+        k0 = k1 = k2 = s0_i = s1_i = s2_i = 0
+        for t in range(cd.s):
+            dt_out = int(np.sum(PQ_d[t + 1 :, t])) if t + 1 < cd.s else 0
+            phi_share += max(0, dt_out - 1)
+            pnz, qnz = bool(np.any(cd.P[t, :t])), bool(np.any(cd.Q[t, :t]))
+            rk_t = 0 if (not pnz and not qnz) else (2 if (pnz and qnz and not np.array_equal(cd.P[t, :t], cd.Q[t, :t])) else 1)
+            if dt_out >= 1:
+                if rk_t == 0: s0_i += 1
+                elif rk_t == 1: s1_i += 1
+                else: s2_i += 1
+            elif bool(cd.R[0, t]):
+                if rk_t == 0: k0 += 1
+                elif rk_t == 1: k1 += 1
+                else: k2 += 1
+        s_act_d = s0_i + s1_i + s2_i + k1 + k2
+        dbar_act_d = ((s1_i + k1) + 2 * (s2_i + k2)) / float(s_act_d)
+        dbar_share_ub = min(2.0, 1.0 + (phi_share - (k1 + k2)) / float(s_act_d))
+        assert dbar_act_d <= dbar_share_ub + 1e-12
+        sat_d, nsurv_d, _ = _poly_delay_trie_sharp_sat_55(cd)
+        assert sat_d == int(np.sum(cd.eval_batch(X10)[:, 0]))
+        assert nsurv_d <= (2.0 ** (lambda_star_cf(dbar_share_ub) * s_act_d)) + 1e-9 < (1 << N_d)
     return None
 
 
