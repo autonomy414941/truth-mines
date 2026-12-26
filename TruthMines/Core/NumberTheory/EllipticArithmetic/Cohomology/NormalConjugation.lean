@@ -130,6 +130,25 @@ theorem nativeConjMap_mem_eq_self (A : Rep ℤ G)
     _ = (A.ρ n₀ (z n') + z m) - z n - z m := by rw [← heq]
     _ = A.ρ n₀ (z n') - z n := by abel
 
+/-- The conjugation map on the genuine subgroup cohomology only depends
+on the quotient coset, since conjugation by an element of the subgroup
+acts trivially. Thus fixed vectors of all representatives are precisely
+the fixed vectors under the quotient action. -/
+theorem nativeConjMap_eq_of_quotient_eq (A : Rep ℤ G)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (N : Subgroup G) [N.Normal] (g h : G)
+    (he : (QuotientGroup.mk g : G ⧸ N) = QuotientGroup.mk h)
+    (x : nativeH1 (Rep.res N.subtype A)) :
+    nativeConjMap A N g x = nativeConjMap A N h x := by
+  have hh : g⁻¹*h ∈ N := QuotientGroup.eq.mp he
+  calc
+    nativeConjMap A N g x =
+        nativeConjMap A N g (nativeConjMap A N (g⁻¹*h) x) := by
+      rw [nativeConjMap_mem_eq_self A hA N hh x]
+    _ = nativeConjMap A N (g*(g⁻¹*h)) x :=
+      nativeConjMap_mul A hA N g (g⁻¹*h) x
+    _ = nativeConjMap A N h x := by rw [mul_inv_cancel_left]
+
 theorem nativeConjMap_restriction (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (N : Subgroup G) [N.Normal] (g₀ : G) (y : nativeH1 A) :
