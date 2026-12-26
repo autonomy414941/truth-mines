@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.StationaryPrehorizonClosure.Statement
 
-/-! # Local openness of the stationary Ernst map at a critical point
+/-! # Local openness of the stationary Ernst map at a twist-stationary point
 
 A smooth stationary vacuum chart with T = ∂t. At a null point of T
 some spatial coordinate can be labeled and oriented so g₀₃ > 0.
@@ -19,8 +19,8 @@ open TruthMines.Results.StationaryPrehorizonClosure
 
 namespace TruthMines.Results.OpenErnstMap
 
-/-- At a simultaneous critical point on the stationary limit off local
-Killing prehorizons, the image of every sufficiently small spatial ball
+/-- At any point of the stationary limit with vanishing twist form
+and no local Killing prehorizon, the image of every sufficiently small spatial ball
 contains a ball about the central value with a polynomial radius.
 No regularity of the stationary limit or finite order is assumed. -/
 def Claim.critical_ernst_open : Prop :=
@@ -30,7 +30,7 @@ def Claim.critical_ernst_open : Prop :=
     (∀ p ∈ U, ∀ i, Real.sqrt (-(g p).det) * pderiv4 i ψ p =
       papapetrouFourForm4 timeField (fun _ => basisVec4 i) timeField g p) →
     ∀ p ∈ U, 0 < g p 0 3 → g p 0 0 = 0 →
-    (∀ i, pderiv4 i (fun x => g x 0 0) p = 0 ∧ pderiv4 i ψ p = 0) →
+    (∀ i, pderiv4 i ψ p = 0) →
     ¬ PrehorizonAt g U p →
     ∃ (N : ℕ) (c R : ℝ), 0 < N ∧ 0 < c ∧ 0 < R ∧
       ∀ r : ℝ, 0 < r → r < R → ∀ b a : ℝ, |b| + |a - ψ p| < c * r ^ N →

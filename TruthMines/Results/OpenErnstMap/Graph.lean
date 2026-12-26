@@ -27,15 +27,14 @@ namespace Lifted
 variable (h : Lifted g U ψ p Z)
 include h
 
-lemma choose_disk (hd : ∀ i, pderiv4 i (X g) p = 0 ∧ pderiv4 i ψ p = 0)
-    (hp : ¬ PrehorizonAt g U p) :
+lemma choose_disk (ha : EitherDisk (symb g p) (restriction g ψ p Z) (normal g p Z)) :
     ∃ u, SmallGraph u ∧ Growth (potential g ψ p ∘ displaced Z p (symb g p) u) := by
   have hr : ∀ᶠ q in 𝓝 p, q ∈ U := h.vacuum.open_domain.mem_nhds h.base.mem
   obtain ⟨C,hC,hq⟩ := quadratic (hr.mono fun _ hx =>
     smooth_potential h.toChart hx p) (basisVec4 3)
   let G := fun (z : ℂ) (t : ℝ) => potential g ψ p
     (diskMap Z p (inverse (symb g p) z) + t • basisVec4 3)
-  apply graph_of_alternatives (G := G) h.base.scale_pos (h.either_disk hd hp) hC
+  apply graph_of_alternatives (G := G) h.base.scale_pos ha hC
   · intro z
     simp [G, restriction]
   intro u hu

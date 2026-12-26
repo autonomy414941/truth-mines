@@ -5,7 +5,7 @@
 
 Let T be a nonzero Killing vector on a smooth four-dimensional vacuum
 chart, X its squared norm and ψ a local twist potential. At every point
-where X = 0 and dX = dψ = 0, except on local Killing prehorizons, each
+where X = 0 and dψ = 0, except on local Killing prehorizons, each
 sufficiently small spatial ball of radius r maps by (X,ψ) onto a set
 containing a ball of radius c r^N about the central value, for c > 0
 and a positive integer N. These constants may depend on the chart and
@@ -25,52 +25,90 @@ regularity of the stationary limit, finite type, or analyticity is assumed.
 
 ## Proof
 
-Write W = X + i(ψ−ψ(p)) using the sign in the formal statement. Take
-the smooth disk obtained by horizontally lifting radial segments in
-the first two spatial coordinates, with horizontal plane ker(T♭) on
-the section. The coordinate z transverse to this disk is vertical
-displacement from the graph, not the original coordinate. Use w for
-the planar coordinates, and put F(w) = W(w,0), V(w) = ∂z W(w,0).
+Write W = X + i(ψ−ψ(p)) in the twist convention of the statement.
+Horizontally lift radial segments in the first two spatial variables to
+the plane field ker(T♭) on the section. Write w = (x,y) for disk
+coordinates, z for vertical displacement from this graph, λ for the
+pullback of T♭ to the section, and c for the nonzero vertical component
+of λ. Set F(w) = W(w,0), V(w) = ∂z W(w,0).
 
-* The vector U = (X,dW) restricted to the disk vanishes to some finite
-  positive order k, where dW includes the ambient vertical component.
-  If it vanished to all orders,
-  [the flat-center theorem](../ErnstFiberRigidity/Continuation.lean)
-  would give a prehorizon. The differentiated horizontal system and
-  the radial error identity of
-  [StationaryPrehorizonClosure](../StationaryPrehorizonClosure)
-  give an error O(|w|^{k+1}) in the lifted horizontal fields and
-  (∂x + a(w) ∂y)U = O(|w|^k) with Im a(0) positive.
-* For any smooth complex function u with u and (∂x + a(w) ∂y)u of
-  order at least n > 0, its leading term through degree n is
-  b (y−a(0)x)^n, possibly zero. To justify differentiating order
-  bounds, use a sequence of disjoint short segments parallel to a
-  fixed direction. The mean value theorem gives a point of small
-  directional derivative between any two samples with controlled
-  values. Iteration gives samples for higher derivatives, and downward
-  induction moves each estimate back to the starting point. Freeze a
-  at 0, differentiate the frozen equation in y and integrate the
-  resulting estimate. This proves the monomial assertion by induction.
-* The scalar equation on the disk has the form
-  (∂x + a(w) ∂y)F = B(w) Re F + O(|w|^{k+1}) V. Hence if F has a
-  nonzero term through degree 2k its first term is such a monomial. If
-  F = O(|w|^{2k+1}), the normal derivative V has order exactly k,
-  since otherwise the two graph derivatives would force U to have
-  order at least k+1. The differentiated equation gives a nonzero
-  monomial for V itself.
-* In the linear coordinate ζ = y−a(0)x, use z = 0 in the first case
-  and the single continuous disk z = ε |ζ|^k in the second. In the
-  second case the uniform O(z²) transverse remainder can contribute at
-  order 2k. Choose ε positive and small first. On every small circle
-  |ζ| = r the resulting complex function stays within half the modulus
-  of b r^m ζ^n from that monomial, where b is nonzero, n > 0 and m ≥ 0.
-  The first case has m = 0. The second has m = n = k.
-* A missed target value of modulus less than |b| r^{m+n}/2 would give a
-  continuous logarithm of the difference divided by b r^{m+n} on the
-  disk of radius 2r. On the circle r the cosine of its imaginary part
-  minus n times the angle would be positive throughout, in contradiction
-  with the intermediate value theorem. Control of the disk displacement
-  gives the claimed spatial estimate.
+### A finite first jet
+
+At the center the horizontal twist identities give dW + Kλ = 0 for the
+fixed real K = −∂z X(p)/c(p). The vector U = (X,dW + Kλ) on the disk has
+some finite positive order k. Its covector includes the transverse
+derivative. Infinite order gives a prehorizon by the
+[flat-center theorem](../ErnstFiberRigidity/Continuation.lean).
+Use the disk system of
+[StationaryPrehorizonClosure](../StationaryPrehorizonClosure) with
+this same K. The height derivative minus the corresponding horizontal
+lift coefficient is a pair D = (D₁,D₂) of order at least k+1. In fact
+the radial derivative plus identity applied to D is O(|w| (|U|+|D|)),
+which raises the estimate successively to order k+1. For smooth
+coefficients a, B with Im a positive the equations are
+
+    (∂x + a ∂y)U = O(|w|^k),
+    (∂x + a ∂y)F = B Re F + (D₁ + a D₂) V.
+
+Set A = a(0) and ζ = y−Ax. If u and (∂x + a ∂y)u are smooth and both
+O(|w|^n) with n > 0, then u = b ζ^n + O(|w|^{n+1}).
+For explicit control of derivatives of remainders the proof uses
+successive samples on short intervals parallel to a fixed direction.
+The mean value theorem supplies a small derivative between any two
+well-separated samples with controlled values. Iterate, then move each
+bound back to the starting point by downward induction from the bounded
+higher derivative. Thus differentiation loses at most one order. Freeze
+a, differentiate the frozen equation in y, apply induction and integrate
+the resulting gradient estimate. This proves the monomial assertion.
+
+### The three alternatives
+
+1. If F has a first nonzero term through order k+1, it is such a
+   monomial, by the scalar equation. When ∂z X(p) = 0 one has K = 0
+   and V has order at least k, so this argument works through degree 2k.
+2. If ∂z X(p) = 0 and F has no term through degree 2k, V must
+   have order exactly k. Otherwise the two graph derivatives would
+   imply U has order at least k+1. The differentiated system gives
+   V = b ζ^k + O(|ζ|^{k+1}) with b nonzero. Take the continuous disk
+   z = ε |ζ|^k. The uniform O(z²) remainder in W can contribute at
+   degree 2k. Choose ε positive and small first to control it.
+3. If ∂z X(p) ≠ 0 and F = O(|w|^{k+2}), the first term of the
+   transverse component of dW + Kλ is again b ζ^k, b nonzero. In
+   this case V(0) ≠ 0. The error D in the scalar equation must be
+   retained. With ρ the metric volume density and C = ρ(p)/c(p)^3,
+   the coefficient of the commutator of the two horizontal lifts on
+   the disk is C Im(b ζ^k) + O(|w|^{k+1}). This follows from the
+   vertical twist formula since the horizontal derivatives of X are
+   O(|w|^{k+1}). The radial equation for D has leading right side
+   (y,−x) C Im(b ζ^k). Thus, putting l = C ∂z X(p),
+
+       (∂x + A ∂y)F = l ζ Im(b ζ^k)/(k+2) + O(|w|^{k+2}).
+
+   Subtract an explicit polynomial primitive and apply the monomial
+   assertion. For d = −l/(4 Im(A) (k+2)) ≠ 0, some complex e and
+   q = b ζ^k the result is
+
+       F = d |ζ|² (q − conjugate(q)/(k+1)) + e ζ^{k+2} + O(|ζ|^{k+3}).
+
+   The imaginary part of the homogeneous term has both signs. Add its
+   values at ζ and αζ for α = exp(iπ/(k+2)). The e terms cancel and
+   1+α^k ≠ 0, so the sum takes both signs. This gives two points at
+   scale r with opposite imaginary parts of magnitude at least δ r^{k+2}.
+   Use X as a coordinate by the inverse function theorem. Changing X to
+   any prescribed value of size at most r^{k+2} costs O(r^{k+2}) in
+   position and o(r^{k+2}) in ψ since dψ(p) = 0. Use the intermediate
+   value theorem on the intervening planar ball at this fixed X.
+   This also explains the occurrence of a biharmonic leading
+   polynomial without appealing to analytic or formal preparation.
+
+In alternatives 1 and 2 the selected disk gives a continuous function
+on every small circle |ζ| = r differing from b′ r^m ζ^n by at most half
+its modulus, where b′ is nonzero, n > 0 and m ≥ 0. A missed target of
+modulus less than |b′| r^{m+n}/2 would give a continuous logarithm of
+the difference divided by b′ r^{m+n} on the disk of radius 2r. The
+cosine of its imaginary part minus n times the angle would be positive
+on the circle of radius r, contradicting the intermediate value
+theorem. In all cases the selected spatial points are within O(r) of p.
 
 ## Context and tests
 
@@ -93,9 +131,11 @@ order on the central disk. For an arbitrary n ≥ 2 the vacuum metric
     g = 2 dt dz + dx² + dy² + Re((x+i y)^n) dt²
 
 has twist ±Im((x+i y)^n) up to translation. The smallest admissible
-exponent is n, so there is no universal exponent. In both examples the
-regular portions of the stationary limit are noncharacteristic and no
-local Killing prehorizon passes through the origin. Conversely a parallel
+exponent is n, so there is no universal exponent. In the first
+example, a prehorizon through zero would have zero surface gravity.
+The nonzero horizontal derivative of dW at zero rules this out by the
+vacuum zeroth law. In the second example the regular pieces of the
+stationary limit are timelike. Conversely a parallel
 null translation in flat spacetime gives a constant map everywhere and
 illustrates the need for the local exception. These local tests and the
 literature discussion are separate from the formal proof.
@@ -105,15 +145,20 @@ In the global setting the exception is related to the closedness theorem
 exclusion theorem of Chruściel and Galloway
 ([1004.0513](https://arxiv.org/abs/1004.0513)). A dimension bound on an
 Ernst fiber alone does not imply openness, as even the smooth map
-(x,y,z) ↦ (x²,y²) shows. The present theorem concerns the singular
-stationary limit, excluded by regularity hypotheses such as (E) of
+(x,y,z) ↦ (x²,y²) shows. The present theorem includes singular
+stationary limits, excluded by regularity hypotheses such as (E) of
 [Alexakis](https://arxiv.org/abs/2612.32747).
 
 ## Files
 
 [Sample](Sample.lean), [Bounds](Bounds.lean), [Leading](Leading.lean)
 prove the order estimates. [Frozen](Frozen.lean), [Scalar](Scalar.lean),
-[Capture](Capture.lean) give the two alternatives.
-[Normal](Normal.lean), [Growth](Growth.lean) and [Graph](Graph.lean)
-construct the continuous disk. [Winding](Winding.lean) and
-[Image](Image.lean) prove the image inclusion.
+[Capture](Capture.lean), [Pole](Pole.lean) handle the disk system.
+[Late](Late.lean) isolates the transverse term.
+[Curvature](Curvature.lean), [Radial](Radial.lean) and [Source](Source.lean)
+control the angular error. [Polynomial](Polynomial.lean), [Profile](Profile.lean)
+and [Signs](Signs.lean) compute the two frequencies. [Rectify](Rectify.lean),
+[Change](Change.lean) and [Transfer](Transfer.lean) treat nearby norm levels.
+[Normal](Normal.lean), [Growth](Growth.lean), [Graph](Graph.lean) and
+[Winding](Winding.lean) give the other two alternatives.
+[Image](Image.lean) assembles the result.

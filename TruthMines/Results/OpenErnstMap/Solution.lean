@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.OpenErnstMap.Statement
 import TruthMines.Results.OpenErnstMap.Image
 
-/-! # Openness at every simultaneous critical point off local prehorizons -/
+/-! # Openness at every null point with zero twist form off local prehorizons -/
 
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
@@ -16,6 +16,6 @@ public theorem critical_ernst_open : Claim.critical_ernst_open := by
   rw [h.sym hp 0 3] at ht
   have hr := h.regular_of_null hp hx ht
   obtain ⟨Z,hz⟩ := h.regular_lift hr
-  exact (show Lifted g U ψ p Z from ⟨h,hr,hz,hx⟩).image_radius hd hn
+  exact (show Pole g U ψ p Z from ⟨⟨h,hr,hz,hx⟩,hd⟩).radius hn
 
 end TruthMines.Results.OpenErnstMap

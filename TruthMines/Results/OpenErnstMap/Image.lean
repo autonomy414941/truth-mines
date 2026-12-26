@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.OpenErnstMap.Graph
 public import TruthMines.Results.OpenErnstMap.Winding
+public import TruthMines.Results.OpenErnstMap.Transfer
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 
@@ -21,12 +22,9 @@ namespace TruthMines.Results.OpenErnstMap
 variable {g : Sym2Field4} {U : Set Vec4} {ψ : Scalar} {p : Vec4} {Z : Height}
 
 theorem Lifted.image_radius (h : Lifted g U ψ p Z)
-    (hd : ∀ i, pderiv4 i (X g) p = 0 ∧ pderiv4 i ψ p = 0)
-    (hp : ¬ PrehorizonAt g U p) :
-    ∃ (N : ℕ) (c R : ℝ), 0 < N ∧ 0 < c ∧ 0 < R ∧
-      ∀ r : ℝ, 0 < r → r < R → ∀ b a : ℝ, |b| + |a - ψ p| < c * r ^ N →
-      ∃ q ∈ U, q 0 = p 0 ∧ dist q p < r ∧ X g q = b ∧ ψ q = a := by
-  obtain ⟨u,hu,hg⟩ := h.choose_disk hd hp
+    (ha : EitherDisk (symb g p) (restriction g ψ p Z) (normal g p Z)) :
+    Radius g U ψ p := by
+  obtain ⟨u,hu,hg⟩ := h.choose_disk ha
   obtain ⟨L,hL,hb⟩ := h.disk_bounds (a := symb g p) hu
   obtain ⟨δ,hδ,hs⟩ := Metric.mem_nhds_iff.mp hb
   obtain ⟨N,c,R,hN,hc,hR,hf⟩ := hg.fills (hb.mono fun _ hx => hx.2.2.2)
@@ -49,6 +47,26 @@ theorem Lifted.image_radius (h : Lifted g U ψ p Z)
   · have hv := congrArg Complex.im he
     change ψ _ - ψ p = a - ψ p at hv
     exact sub_left_inj.mp hv
+
+theorem Pole.radius (h : Pole g U ψ p Z) (hp : ¬ PrehorizonAt g U p) :
+    Radius g U ψ p := by
+  obtain ⟨k,hk,hl,hh⟩ := h.finite hp
+  by_cases he : Order (k+2) (restriction g ψ p Z)
+  · have late : Late g U ψ p Z k := ⟨h,hk,hl,hh,he⟩
+    by_cases ht : Xd g 3 p = 0
+    · apply h.image_radius
+      by_cases hf : Order (2*k+1) (restriction g ψ p Z)
+      · right
+        refine ⟨k,hk,hf,?_⟩
+        rw [Pole.no_normal ht]
+        exact late.vertical_term
+      · have hv : Order k (normal g p Z) := by
+          rw [Pole.no_normal ht]
+          exact mapped hl (Frozen.proj 3)
+        exact Or.inl (h.first_term hl hv (fun hb => hf (weaker hb (by omega))))
+    exact late.radius ht
+  exact h.image_radius (Or.inl (h.first_term hl
+    (order_zero h.normal_smooth.self_of_nhds.continuousAt) he))
 
 end TruthMines.Results.OpenErnstMap
 end
