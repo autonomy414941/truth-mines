@@ -201,4 +201,33 @@ def Claim.finalStageBound : Prop :=
         probability (band H (ε * n)) (W *ᵥ prepared V C g) ≤
           B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
 
+/-- Product measurement axes on external outputs, in the bra convention. -/
+def externalAmplitude {a : ℕ}
+    (u : Fin a → Matrix (Fin 2) (Fin 2) ℂ)
+    (v : Bits (Full n a) → ℂ) (z : Data a) (x : Data n) : ℂ :=
+  ∑ y : Data a, (∏ i, u i (z i) (y i)) * v (Sum.elim x y)
+
+/-- The joint spectral event on the system and Hamming ball on E.
+There is no condition on the measured values outside E. -/
+def jointProbability {a : ℕ} (K : Code n) (E : Finset (Fin a)) (θ : ℝ)
+    (u : Fin a → Matrix (Fin 2) (Fin 2) ℂ) (v : Bits (Full n a) → ℂ) : ℝ :=
+  ∑ z : Data a, if ((E.filter fun i => z i ≠ 0).card : ℝ) ≤ θ then
+    overlap K (externalAmplitude u v z) else 0
+
+/-- Arbitrary prescribed full terminal depth with an approximate return test.
+The external test set depends only on the terminal unitary and is fixed
+before the preparation and the choice of product bases. See CleanDepth.md. -/
+def Claim.cleanDepthBound : Prop :=
+  ∀ d : ℕ, ∃ (k Δ : ℕ) (ε β c B : ℝ),
+    0 < ε ∧ 0 < β ∧ 0 < c ∧ 1 ≤ B ∧
+    ∀ n₀ : ℕ, ∃ (n : ℕ) (H : Op (Fin n)), n₀ < n ∧ LocalFamily H k Δ ∧
+      ∀ (a : ℕ) (W : Op (Full n a)), Shallow d W →
+        ∃ E : Finset (Fin a), E.card ≤ 4 ^ (3 * d) * n ∧
+          ∀ (D : ℕ) (V C : Op (Full n a)) (g : List (Label (Full n a) × ℝ))
+              (u : Fin a → Matrix (Fin 2) (Fin 2) ℂ),
+            Shallow D V → Clifford C → (axisRank g : ℝ) ≤ β * n →
+            (∀ i, u i ∈ Matrix.unitaryGroup (Fin 2) ℂ) →
+            jointProbability (band H (ε * n)) E (ε * n) u (W *ᵥ prepared V C g) ≤
+              B * Real.exp (-(c * n) / (((D : ℝ) + 1) * 2 ^ (6 * D)))
+
 end TruthMines.Results.ReverseMagic
