@@ -1,2 +1,0 @@
-import TruthMines.TutteFiveFlowConjecture.CycSixSnarkOddness
-import TruthMines.TutteFiveFlowConjecture.WeakOddnessFourFiveFlow

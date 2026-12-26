@@ -19,8 +19,8 @@ theorem length_quotient_unit_zero {R : Type*} [CommRing R] (a : R) (hu : IsUnit 
   rw [Ideal.span_singleton_eq_top.mpr hu]
   apply Module.length_eq_zero
 
-theorem principal_finite_multiplicity_dimension {R : Type*} [CommRing R] [IsLocalRing R]
-    [IsDomain R] [IsNoetherianRing R] {a : R} (ha : a ≠ 0)
+theorem regular_finite_multiplicity_dimension {R : Type*} [CommRing R] [IsLocalRing R]
+    [IsNoetherianRing R] {a : R} (ha : a ∈ nonZeroDivisors R)
     (hn : (length R (R ⧸ Ideal.span {a})).toNat ≠ 0) : ringKrullDim R = 1 := by
   let I := Ideal.span {a}
   have hu : ¬ IsUnit a := by
@@ -36,8 +36,13 @@ theorem principal_finite_multiplicity_dimension {R : Type*} [CommRing R] [IsLoca
   have : Nontrivial (R ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hi
   have hz : ringKrullDim (R ⧸ I) = 0 := le_antisymm hd ringKrullDim_nonneg_of_nontrivial
   have h := ringKrullDim_quotient_span_singleton_succ_eq_ringKrullDim_of_mem_nonZeroDivisors
-    (mem_nonZeroDivisors_iff_ne_zero.mpr ha) (show a ∈ maximalIdeal R from hu)
+    ha (show a ∈ maximalIdeal R from hu)
   change ringKrullDim (R ⧸ I) + 1 = ringKrullDim R at h
   simpa only [hz,zero_add] using h.symm
+
+theorem principal_finite_multiplicity_dimension {R : Type*} [CommRing R] [IsLocalRing R]
+    [IsDomain R] [IsNoetherianRing R] {a : R} (ha : a ≠ 0)
+    (hn : (length R (R ⧸ Ideal.span {a})).toNat ≠ 0) : ringKrullDim R = 1 :=
+  regular_finite_multiplicity_dimension (mem_nonZeroDivisors_iff_ne_zero.mpr ha) hn
 
 end TruthMines.Core.Geometry.EtaleMotives

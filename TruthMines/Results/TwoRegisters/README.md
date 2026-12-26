@@ -14,7 +14,7 @@ The lower bound in Corollary 33 of *Revisionist Simulations* is
 $\lfloor (n-x)/(k+1-x) \rfloor+1$, which gives two here. The new result
 proved here is the upper bound of two for this instance. The construction
 uses process names. It leaves the anonymous and repeated variants aside.
-The [sharp lower bound for $x=1$](../../SetAgreement/README.md) is consistent
+The [sharp lower bound for $x=1$](../SetAgreement/README.md) is consistent
 with the example.
 
 Build with `lake build TruthMines.Results.TwoRegisters.Solution`.

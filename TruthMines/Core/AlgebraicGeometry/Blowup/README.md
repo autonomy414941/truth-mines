@@ -90,3 +90,27 @@ for a centre not of finite type. The boundary is the exceptional Cartier
 divisor **on X′**. No Cartier-divisor addition formula on W, extension
 of the cone vertex to a projective line, or Chow-theoretic Segre formula
 is claimed here.
+
+### Integral Segre classes
+
+For a closed subscheme Z of a separated finite-type X over a field, use
+`AtInfinity.segreClass` (Fulton, *Intersection Theory*, 2nd ed.,
+Proposition 4.1 and §4.2, pp. 73–74). This is an element of the direct sum of the
+integer-dimensional Chow groups of Z, not an unrestricted product.
+Its p-dimensional part is computed by `AtInfinity.segreClass_component`
+and `AtInfinity.geometricSegreClass_eq_sum`: cap the fundamental cycle
+of the exceptional projective completion with the positive hyperplane
+class and push to Z. This uses the generic lengths of all irreducible
+components; neither Z nor X has to be reduced or pure-dimensional.
+
+For a regular embedding of codimension c, `ConeSegre.regularSegrePolarization`
+identifies the genuine hyperplane line with the quotient twist on
+P(𝒪 ⊕ I/I²). The normalized time sections match, rather than just
+the underlying projective bundles. `ConeSegre.regularSegreMoment_le`
+gives zero below c and [Z] at c. Above c, `ConeSegre.regularSegreMoment_above`
+identifies the (c+j)-th moment with (−1)ʲ times the j-th coefficient of the
+inverse total Chern series of the **conormal** sheaf applied to [Z].
+This is Fulton's regular-embedding formula in the quotient convention:
+for a Cartier divisor D the first correction is c₁(𝒪_D(−D)) cap [D].
+`ConeSegre.regularSegreClass_components` gives the dimensionwise sum, and
+`ConeSegre.regularSegreClass_rankZero` gives [Z] in rank zero.

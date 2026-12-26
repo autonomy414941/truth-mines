@@ -143,4 +143,31 @@ theorem exceptionalIdealChartComponent_bijective (U : X.affineOpens) (W : (schem
     Function.Bijective ((exceptionalIdealChartComponent I U).app W) :=
   (exceptionalChartDatum I U).bijective W hw
 
+/-- On any coordinate open (not only the canonical affine cover), the
+kernel comparison carries the restriction of an ideal section to its
+actual restricted function. This also controls constant units in a
+comparison of two marked invertible sheaves. -/
+theorem idealCoordinateChart_exists {Y T C : Scheme.{u}} (A : Y.IdealSheafData)
+    (j : T ⟶ Y) [IsOpenImmersion j] (g : C ⟶ T) [QuasiCompact g]
+    (q : A.comap j = g.ker) {F : T.Modules}
+    (e : F ≅ kernel (idealRestriction g)) (v : F ⟶ SheafOfModules.unit T.ringCatSheaf)
+    (ev : e.hom ≫ kernel.ι (idealRestriction g) = v) :
+    ∃ z : (Scheme.Modules.pullback j).obj (ambientIdealModule A) ≅ F,
+      ∀ (x : Γ(ambientIdealModule A,⊤)), v.app ⊤ (z.hom.app ⊤
+        (((Scheme.Modules.pullbackPushforwardAdjunction j).unit.app _).app ⊤ x)) =
+        j.appTop (Scheme.Modules.Hom.app (X := Y) (kernel.ι (idealRestriction A.subschemeι)) ⊤ x) := by
+  let lc := localComparison A j g q e v ev
+  let D := openChartDatum j lc.iso (inc A) v lc.over
+  let adj := Scheme.Modules.pullbackPushforwardAdjunction j
+  let b := (adj.homEquiv _ _).symm D.comparison
+  have hb : IsIso b := (ChartDescent.isIso_chartAdjoint_iff j D.comparison).mpr
+    (fun W hw ↦ (ConcreteCategory.isIso_iff_bijective _).mpr (D.bijective W hw))
+  refine ⟨@asIso T.Modules _ _ _ b hb, ?_⟩
+  intro x
+  have hu : adj.unit.app _ ≫ (Scheme.Modules.pushforward j).map b = D.comparison :=
+    (adj.homEquiv_unit _ _ b).symm.trans ((adj.homEquiv _ _).apply_symm_apply D.comparison)
+  have tr := congrArg (fun m ↦ Scheme.Modules.Hom.app (X := Y) m ⊤) D.over
+  have p₀ := congrArg (fun m ↦ Scheme.Modules.Hom.app (X := Y) m ⊤) hu
+  exact (congrArg (v.app ⊤) (congr($(p₀) x))).trans (congr($(tr) x))
+
 end TruthMines.Core.AlgebraicGeometry.Blowup
