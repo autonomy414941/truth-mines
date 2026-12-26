@@ -29,35 +29,35 @@ local notation "V" => frameU I c U.val b
 local notation "F" => regularChartGraded I c h U.val b
 local notation "G" => inverseGraded I c h U.val b
 
-private theorem chartForwardOnto : Function.Surjective (F) := by
+theorem chartForwardOnto : Function.Surjective (F) := by
   intro y
   obtain ⟨x,hx⟩ := (framedBijective I c h U.val b).2 y
   exact ⟨x,hx⟩
 
-private theorem chartInverseOnto : Function.Surjective (G) := by
+theorem chartInverseOnto : Function.Surjective (G) := by
   intro x
   exact ⟨F x,(framedEquiv I c h U.val b).symm_apply_apply x⟩
 
-set_option maxHeartbeats 650000 in
+def gradedInverseProjIso {A B σ τ : Type u} [CommRing A] [CommRing B]
+    [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
+    {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
+    (f : 𝒜 →+*ᵍ ℬ) (g : ℬ →+*ᵍ 𝒜) (hf : Function.Surjective f) (hg : Function.Surjective g)
+    (fg : f.comp g = GradedRingHom.id _) (gf : g.comp f = GradedRingHom.id _) :
+    Proj ℬ ≅ Proj 𝒜 where
+  hom := Proj.map f (ProjectiveSpace.quotient_irrelevant f hf)
+  inv := Proj.map g (ProjectiveSpace.quotient_irrelevant g hg)
+  hom_inv_id := by rw [← Proj.map_comp]; simp only [fg,Proj.map_id]
+  inv_hom_id := by rw [← Proj.map_comp]; simp only [gf,Proj.map_id]
+
 /-- The affine-base isomorphism uses the actual sections of the conormal
 sheaf on the framed open, rather than an independently chosen free module. -/
 def regularExceptionalChartIso : projectivizedNormal K ≅
-    affineProjectivization (Relative.sectionRing E c V) (Relative.sectionModule E c V) where
-  hom := Proj.map (𝒜 := gradedPiece (Relative.sectionRing E c V) (Relative.sectionModule E c V))
-    (ℬ := normalHomogeneous K) F (ProjectiveSpace.quotient_irrelevant F (chartForwardOnto I c h U))
-  inv := Proj.map (𝒜 := normalHomogeneous K)
-    (ℬ := gradedPiece (Relative.sectionRing E c V) (Relative.sectionModule E c V))
-    G (ProjectiveSpace.quotient_irrelevant G (chartInverseOnto I c h U))
-  hom_inv_id := by
-    rw [← Proj.map_comp]
-    have l : (F).comp G = GradedRingHom.id _ := by
-      apply DFunLike.ext; intro x; exact (framedEquiv I c h U.val b).apply_symm_apply x
-    simp only [l,Proj.map_id]
-  inv_hom_id := by
-    rw [← Proj.map_comp]
-    have r : (G).comp F = GradedRingHom.id _ := by
-      apply DFunLike.ext; intro x; exact (framedEquiv I c h U.val b).symm_apply_apply x
-    simp only [r,Proj.map_id]
+    affineProjectivization (Relative.sectionRing E c V) (Relative.sectionModule E c V) := by
+  have fg : (F).comp G = GradedRingHom.id _ := by
+    apply DFunLike.ext; intro x; exact (framedEquiv I c h U.val b).apply_symm_apply x
+  have gf : (G).comp F = GradedRingHom.id _ := by
+    apply DFunLike.ext; intro x; exact (framedEquiv I c h U.val b).symm_apply_apply x
+  exact gradedInverseProjIso F G (chartForwardOnto I c h U) (chartInverseOnto I c h U) fg gf
 
 theorem regularExceptionalChart_overAffine :
     (regularExceptionalChartIso I c h U).hom ≫ affineProjection =
@@ -123,6 +123,7 @@ theorem regularExceptionalChart_cartesian :
   · change exceptionalProjection K ≫ Spec.map (baseRead I U.val).hom ≫ _ =
       e.hom ≫ affineProjection ≫ _
     rw [←Category.assoc,←regularExceptionalChart_overAffine I c h U,Category.assoc]
+    rfl
   · simp
   · simpa [d,exceptionalBaseChartIso] using (baseRead_overCenter I c U).symm
 

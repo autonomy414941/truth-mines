@@ -29,7 +29,7 @@ private theorem zeroTest_push (g : T ⟶ D) (B : D.IdealSheafData) (hb : B = ⊥
         cast (congrArg (ChowGroup (.ofField s)) (show q = p by simpa using e)) a := by
   subst B
   have hq : q = p := by simpa using e
-  subst q
+  cases hq
   exact DFunLike.congr_fun (bottom_refinedGysin_identity g s p) a
 
 private theorem push_degree_cast (v : X ⟶ T) [IsProper v]
@@ -47,16 +47,21 @@ local notation "P" => (j.ker.comap j).comap g
 variable (h : LocallyRegularSequence (I) 1) [_root_.AlgebraicGeometry.IsNoetherian T]
   (s : T ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s]
 
+private theorem cutDimension (p q : ℤ) (e : q = p) : q = p-1+((1:ℕ):ℤ) := by omega
+
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
+set_option maxHeartbeats 550000 in
 /-- Excess one and excess zero, applied to the self-square. In particular
 `g` need not be flat, and the conormal need not admit a global generator. -/
 theorem divisor_self_test (p q : ℤ) (e : q = p) (a : ChowGroup (.ofField s) q) :
     properChowPush (P).subschemeι s (p-1)
-      (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (by omega) a) =
+      (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (cutDimension p q e) a) =
     -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g (immersionConormal_rankOne j h))
       (cast (congrArg (ChowGroup (.ofField s)) (show q = (p-1)+1 by omega)) a) := by
   have E (q : ℤ) (eq : q = p+((0 : ℕ) : ℤ)) (a : ChowGroup (.ofField s) q) :
       properChowPush (P).subschemeι s (p-1)
-        (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (by omega) a) =
+        (gysinOnAt (g ≫ j) (I) (P) ((I).comap_comp g j).symm 1 h s (p-1) q (cutDimension p q (by simpa only [Nat.cast_zero,add_zero] using eq)) a) =
       -separatedChowCap s (p-1) (isRankOneSchemeModule_pullback g (immersionConormal_rankOne j h))
         (cast (congrArg (ChowGroup (.ofField s)) (show q = (p-1)+1 by omega)) a) := by
     subst q
