@@ -1,0 +1,524 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,lmodern,microtype,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{103E50}
+\definecolor{link}{HTML}{8F492A}
+\definecolor{slate}{HTML}{465868}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=ink,
+ pdftitle={Prescribing critical-line failures among all Dirichlet twists}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\color{ink}\small\sffamily\bfseries TRUTH MINES}
+\rhead{\color{slate}\small\sffamily ANALYTIC NUMBER THEORY}
+\lfoot{\color{slate}\small\sffamily Critical-line failures among Dirichlet twists}
+\rfoot{\color{ink}\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\clubpenalty=10000 \widowpenalty=10000
+\raggedbottom\linespread{1.01}
+\newcommand{\sect}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\X}{\mathcal X}
+\newcommand{\T}{\mathcal T}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\gC}{\Gamma_{\C}}
+\newcommand{\dw}{\frac{\mathrm dw}{2\pi\ii}}
+\newcommand{\bchi}{\bar\chi}
+\newcommand{\bnu}{\bar\nu}
+\newcommand{\hl}[1]{\textcolor{ink}{\textbf{#1}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+{\color{ink}\LARGE\bfseries Prescribing critical-line failures among\\[3pt]
+all Dirichlet twists\par}
+\medskip
+\emph{One may require every nontrivial primitive twist to satisfy the
+Riemann hypothesis and every twist to have the expected functional
+equation. In degree forty, even with distinct tempered parameters and
+level one, the untwisted completion can then have a simple real pair of
+zeros off the critical line. In fact one can select the exceptional
+twists independently.}
+
+\sect{The simultaneous prescription}
+
+Let $\X$ be the set of all primitive Dirichlet characters, including
+the trivial character of conductor one. Write $q_\chi$ for the
+conductor, extend characters by zero off the units and put
+\[
+ g_\chi=q_\chi^{-1/2}\sum_{u\bmod q_\chi}
+      \chi(u)e^{2\pi\ii u/q_\chi},\qquad
+ \gC(s)=2(2\pi)^{-s}\Gamma(s).
+\]
+For $m=16,24$ write $P_{m,t}(X)=1-tX-tX^{m-1}+X^m$.
+
+\begin{theorem}\label{thm}
+There are $0<c<1/2$ and an integer $L_0$ with the following
+property. For any integer $L\ge L_0$ choose any real numbers
+\[
+ 0\le a_\chi\le c q_\chi^{-4}\quad(\chi\in\X),\qquad
+ a_\chi=0\quad\text{if }\chi\ne\bchi.
+\]
+There are real $t_p,v_p$ at each prime such that
+$P_p=P_{16,t_p}P_{24,v_p}$ has forty distinct roots on the unit
+circle and, for every $\chi\in\X$, the function
+\begin{equation}\label{eq:total}
+ \Lambda_\chi(s)=q_\chi^{20s}
+   \prod_{j=1}^{20}\gC(s+L+j-1/2)
+   \prod_p P_p(\chi(p)p^{-s})^{-1}\qquad(\re s>2/3)
+\end{equation}
+extends to an entire function, bounded on closed vertical strips, with
+$|\Lambda_\chi(s)|\le\exp(C_\chi(1+|s|)\log(2+|s|))$ for some
+$C_\chi>0$. It satisfies
+\[
+  \Lambda_\chi(s)=g_\chi^{40}\Lambda_{\bchi}(1-s),\qquad
+  \Lambda_{\bchi}(\bar s)=\overline{\Lambda_\chi(s)},\qquad |g_\chi|=1 .
+\]
+The full list of zeros with $\re s\ne1/2$ is empty for $a_\chi=0$,
+and consists of the two simple zeros $1/2\pm a_\chi$ otherwise.
+For $\chi=\bchi$ the order at $1/2$ is two if $a_\chi=0$ and
+zero if $a_\chi>0$.
+\end{theorem}
+
+Given any set of real primitive characters, set $a_\chi=c q_\chi^{-4}$
+on it and zero elsewhere. The same $L_0$ works for every set,
+including infinite sets. Each choice gives one sequence $(P_p)_p$
+for the whole family. We make no assumption of automorphy.
+
+\newpage
+\sect{Why the character tests leave room}
+
+The converse conjecture recorded in \cite[p.~166]{cps} asks whether
+nice twists by characters suffice to recover automorphic data.
+Gu and Iskander \cite[Corollary 13.2]{gi} disprove that conjecture in
+high degree. Their counterexamples satisfy RH for every unitary
+character twist. This leaves open a different implication. Can the same
+analytic hypotheses force just the critical-line property, even if they
+do not force automorphy? Theorem~\ref{thm} gives a negative answer.
+
+The local interpretation uses the normalizations of \cite[\S10.3]{gi}.
+At a finite prime, take the unramified parameters to be the reciprocal
+roots of $P_p$. Their product is one and they are stable under
+inversion. At infinity use the twenty discrete series of weights
+$2(L+j)$, $1\le j\le20$. Their shifts are the positive numbers
+$L+j-1/2$ in \eqref{eq:total}, and twisting by the sign character
+fixes each block. These are self-dual tempered data with trivial central
+character and regular algebraic infinitesimal character. In the
+unramified local calculation the determinant removes the Satake
+parameters from the ramified epsilon factors. The Chinese remainder
+formula then gives $g_\chi^{40}$, while the archimedean factor is
+$(-1)^{\sum_{j=1}^{20}(L+j)}=1$. Norm twists simply translate $s$,
+with the opposite translation on the dual side. Thus the equations
+in the theorem test the actual phases and conductors at level one.
+
+In a different direction, Henriksson \cite[Theorem 1]{hen} prescribes
+orders at finitely many points for primitive Selberg-class functions.
+Other zeros there are unrestricted. The Selberg-class counterexamples to
+RH in \cite{gi} also do not supply the joint prescription in
+Theorem~\ref{thm}. Our construction controls the entire off-line divisor
+of every twist. We do not assert primitivity in the Selberg class.
+
+\hl{Mechanism.}
+Write $z=s-1/2$. Use two auxiliary reflection problems with negative
+central signs at every real character. The first will have an Euler
+product equal, after completion, to an auxiliary entire function times
+$(z-a_\chi)/z$. The second will give $(z+a_\chi)/z$ instead.
+The product of the rational factors is even, and a simple central zero
+of each auxiliary function removes its denominator. To realize the
+rational factors through the same primes for every twist, we change
+the \emph{linear} term of the Euler logarithm before solving the reflection
+problem. Its polar part is diagonal in the character index. Only the
+remaining holomorphic part enters the contraction.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Degree $16$ & Degree $24$ & Product\\
+\midrule
+Auxiliary sign at real $\chi$ & $-1$ & $-1$ & $+1$ \\
+Signed displacement & $a_\chi$ & $-a_\chi$ & $\,\pm a_\chi$ \\
+Central order for real $\chi$, $a_\chi>0$ & $0$ & $0$ & $0$ \\
+Central order for real $\chi$, $a_\chi=0$ & $1$ & $1$ & $2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In particular the allowed inputs in \cite[Proposition 10.1]{gi},
+which are $O(1/p)$, would be too small to implement this change.
+We give the modified argument below. Throughout, constants can be
+chosen independently of the entire sequence of displacements.
+
+\newpage
+\sect{Separating a signed displacement}
+
+Put $h=1/6$, $r=1/8$ and $b=5/24$. We work first with signed
+displacements $d_\nu$ supported on the real characters, with
+$|d_\nu|\le c q_\nu^{-4}$ and $0<c\le 1/24$. The kernel we use,
+as in \cite[Lemma 10.2]{gi}, is
+\begin{equation}\label{eq:H}
+ H_{\chi\nu}(u)=\sum_p
+   \frac{\chi(p)\bnu(p)\log p}{p^u}
+     -\frac{\ind_{\chi=\nu}}{u-1}\qquad(\re u>1).
+\end{equation}
+It is holomorphic on $\re u>1/2$, with
+\[
+ |H_{\chi\nu}(u)|+|H_{\chi\nu}'(u)|
+ \ll \log(q_\chi q_\nu(2+|\im u|))\qquad(\re u\ge 7/12).
+\]
+Indeed, use the product character $\xi=\chi\bnu$ at modulus
+$q_\chi q_\nu$. It is principal precisely for $\chi=\nu$ by
+primitivity. For $J(u)=(u-1)^{\ind_{\chi=\nu}}L(u,\xi)$, expression
+\eqref{eq:H} is $-J'/J$ minus the higher prime powers. The latter
+converge absolutely and uniformly on each $\re u\ge y>1/2$. The
+Dirichlet case of ERH \cite{erh} gives nonvanishing of $J$.
+The usual logarithmic derivative estimate for this pole-free function
+on $\re u\ge y$ is $O_y(\log(q_\chi q_\nu(2+|\im u|)))$.
+Lean uses the proved bound in the prime progression library of
+\texttt{TruthMines.Core}. Cauchy's estimate on fixed smaller discs
+gives the derivative bound. This handles ramified primes without
+discarding either conductor.
+
+\begin{lemma}\label{lem:shift}
+Set
+\[
+ u_p=p^{-1/2}\sum_{\nu\in\X}\bnu(p)(1-p^{d_\nu}),\qquad
+ J_\chi^*(z)=\sum_{\nu\in\X}\int_0^{-d_\nu} H_{\chi\nu}(1+z+x)\dd x .
+\]
+Then $u_p$ is real with $|u_p|\ll c(\log p)p^{-1/3}$.
+The second function is holomorphic for $\re z>-b$, with
+$|J_\chi^*(z)|+|(J_\chi^*)'(z)|
+ \ll c\log(q_\chi(2+|\im z|))$ for $\re z\ge-h$.
+On $\re z>h$ we have
+\begin{equation}\label{eq:shift}
+ \exp\left(\sum_p u_p\chi(p)p^{-1/2-z}-J_\chi^*(z)\right)
+       =\frac{z-d_\chi}{z}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The sum $\sum_\nu(1+\log q_\nu)q_\nu^{-4}$ is finite since at most
+$q$ characters have conductor $q$. Use
+$|1-p^d|\le |d|(\log p)p^h$ and the support condition for the
+first assertion. Every kernel argument has real part at least $3/4$
+when $\re z\ge-b$. This gives the bounds and normal convergence.
+On $\re z>h$ all prime terms can be integrated and summed absolutely.
+Integrating the prime series in \eqref{eq:H} from $0$ to $-d_\nu$
+supplies $p^{-1-z}(1-p^{d_\nu})$ times the two characters. The
+subtracted pole contributes only the integral
+$\int_0^{-d_\chi}(z+x)^{-1}\dd x=\log(z-d_\chi)-\log z$
+to the difference in \eqref{eq:shift}. Both logarithms use the right
+half-plane branch.
+\end{proof}
+
+\newpage
+\sect{The two reflection problems}
+
+Fix $(n,N)=(8,L)$ or $(12,L+8)$ and put $m=2n$. For this block use
+\[
+ G_\chi(s)=q_\chi^{ns}\prod_{j=1}^n\gC(s+N+j-1/2),
+ \qquad \omega_\chi=-g_\chi^{2n}.
+\]
+We have $\omega_{\bchi}=\overline{\omega_\chi}$ and
+$|\omega_\chi|=1$. At a real character $\omega_\chi=-1$, since
+$g_\chi^4=1$ and $n$ is even. These signs are auxiliary.
+
+\hl{Local coefficients.}
+For $|t|\le10^{-3}$ the roots of $P_{m,t}$ are unimodular.
+At a root $X$, use $1-tX=-X^{m-1}(X-t)$ and
+\[
+ |1-tX|^2-|X-t|^2=(1-t^2)(1-|X|^2).
+\]
+The two sides have opposite weak signs unless $|X|=1$.
+Simplicity follows since the derivative of $X^m$ has modulus $m$
+on that circle and the other terms contribute at most $m|t|$.
+A common root of the two blocks would have both
+$|X^{16}+1|\le 2/1000$ and $|X^{24}+1|\le 2/1000$.
+Cubing and squaring respectively put $X^{48}$ within $6/1000$ of
+$-1$ and within $4/1000$ of $1$, an impossibility.
+
+Write $s_k(t)$ for the $k$th power sum of the reciprocal roots.
+Then for $|X|<1$
+\[
+ P_{m,t}(X)^{-1}
+   =\exp\left(\sum_{k\ge1}s_k(t)X^k/k\right).
+\]
+The first three power sums are $t^k$ by comparison at the origin.
+All are real with modulus at most $m$. Their Lipschitz constants are
+$O_m(k)$ by implicit differentiation of the simple roots and the
+uniform derivative bound just given. A polynomial bound in $k$ also
+suffices, as used in the formal proof.
+
+\hl{Archimedean estimates.}
+For $t\in\R$ define
+$\ell_\chi(t)=\log(q_\chi(N+|t|))$ and $E_\chi(t)=e^{-5\ell_\chi(t)/2}$.
+For large $L$ and $|x|\le h$,
+\[
+ \re\frac{G_\chi'}{G_\chi}(1/2+x+\ii t)
+ \ \ge\ n\ell_\chi(t)-O_n(1)
+ \ \ge\ \tfrac{61}{8}\ell_\chi(t)
+\]
+by the digamma estimate on right half-planes. Integration across
+$[-h,h]$ gives, with $\ell=\ell_\chi(t)$,
+\begin{equation}\label{eq:slope}
+ e^{2hr\ell}|G_\chi(1/2-h+\ii t)|
+   \le E_\chi(t)|G_\chi(1/2+h+\ii t)|.
+\end{equation}
+Here $2h(61/8-r)=5/2$. Moreover
+\begin{equation}\label{eq:eta}
+ \eta=\sum_{\chi\in\X}\int_\R E_\chi(t)\ell_\chi(t)^2\dd t
+    \ll N^{-1/4}\sum_{\chi\in\X}q_\chi^{-9/4}=o(1).
+\end{equation}
+Indeed $(\log X)^2\le64X^{1/4}$ for $X\ge1$ and
+$(N+|t|)^{-9/4}\le N^{-1/4}(2+|t|)^{-2}$.
+
+\newpage
+\sect{Solving for the prime traces}
+
+Suppress the block index. We follow the reflection construction of
+\cite[\S10.2]{gi}, incorporating Lemma~\ref{lem:shift}. Write
+$\int_{(h)}$ for an upwards line integral. Use the closed ball in the
+space of holomorphic families on $|\re z|<h$ extending with first
+derivative continuously to the boundary, with
+$D_{\bchi}(\bar z)=\overline{D_\chi(z)}$ and norm
+\[
+  \|D\|=\sup_{\chi,|\re z|\le h}
+   \frac{\max(|D_\chi(z)|,|D_\chi'(z)|)}{\ell_\chi(\im z)}
+   \le r .
+\]
+This space is complete by locally uniform convergence of both functions
+and derivatives. Put
+\[
+ B_\chi(z)=G_\chi(1/2+z)e^{D_\chi(z)},\qquad
+ R_\chi(z)=\omega_\chi B_{\bchi}(-z)/B_\chi(z).
+\]
+For $0<\re z\le h$ let $f_\chi(z)=\log(1+R_\chi(z))$.
+The slope bound gives
+$\re (B_\chi'/B_\chi)(x+\ii t)\ge (15/2)\ell_\chi(t)$
+on the strip. The modulus of the numerator of $R_\chi(x+\ii t)$ is
+$|B_\chi(-x+\ii t)|$. Thus $|R_\chi(x+\ii t)|\le e^{-15x\ell_\chi(t)}$
+for $0\le x\le h$. In particular $|R_\chi(h+\ii t)|\le E_\chi(t)$. The logarithm uses its series at $1$.
+On $w=h+\ii t$ we obtain
+\[
+ |f_\chi(w)|\le 2E_\chi(t),\qquad
+ |\Delta f_\chi(w)|\le4E_\chi(t)\ell_\chi(t)\|\Delta D\|.
+\]
+Here and below $\Delta$ means the difference between two inputs.
+For the second bound integrate the derivative along their segment,
+using $|R/(1+R)|\le2E$.
+
+Set $\tau_p=(\log p)p^{-1/3}$. With $u_p$ as in Lemma~\ref{lem:shift}
+define a trace for every prime by
+\begin{equation}\label{eq:trace}
+ T_p=u_p+\frac{\log p}{\sqrt p}\sum_{\nu\in\X}\bnu(p)
+      \int_{(h)}\left(f_\nu(w)p^w-f_{\bnu}(w)p^{-w}\right)\dw .
+\end{equation}
+Conjugating the integral, replacing $t$ by $-t$ and reindexing gives
+$T_p\in\R$. By \eqref{eq:eta},
+\[
+ |T_p-u_p|\ll\eta\tau_p,\qquad
+ |\Delta T_p|\ll\eta\tau_p\|\Delta D\|.
+\]
+Since $\tau_p$ is bounded, choose $c$ small and then $L$ large so
+that $|T_p|\le \min(10^{-3},\tau_p)$ in both blocks.
+
+For $\re z>h$, expand the logarithm of the Euler product with traces
+$T_p$. The linear term from $u_p$ is given by Lemma~\ref{lem:shift}.
+For the rest of \eqref{eq:trace} use \eqref{eq:H} at $1+z\mp w$.
+All exchanges are absolute by the estimates above and convergence of
+$\sum_p(\log p)p^{-1-\re z+h}$. The two diagonal poles give
+\begin{equation}\label{eq:C}
+ C_{\chi,h}(z)=\int_{(h)}
+    \left(\frac{f_\chi(w)}{z-w}
+          -\frac{f_{\bchi}(w)}{z+w}\right)\dw .
+\end{equation}
+
+\newpage
+\hl{The regular map.}
+The remaining terms are
+\begin{align}
+ (\T D)_\chi(z)&=J_\chi^*(z)
+   +\sum_p\sum_{k\ge2}
+     \frac{s_k(T_p)\chi(p)^k}{k p^{k(1/2+z)}}\notag\\
+ &\quad+\sum_{\nu\in\X}\int_{(h)}\!
+     \bigl(f_\nu(w)H_{\chi\nu}(1+z-w)
+        - f_{\bnu}(w)H_{\chi\nu}(1+z+w)\bigr)\dw .
+ \label{eq:T}
+\end{align}
+In particular the pole removed in \eqref{eq:shift} does not enter
+$\T$. We obtain the exact product identity
+\begin{equation}\label{eq:master}
+ \prod_p P_{m,T_p}(\chi(p)p^{-1/2-z})^{-1}
+     =\frac{z-d_\chi}{z}\exp\big((\T D)_\chi(z)+C_{\chi,h}(z)\big)
+     \qquad(\re z>h).
+\end{equation}
+
+\hl{Contraction.}
+The map \eqref{eq:T} extends holomorphically to $\re z>-b$.
+For the terms of degree two and three the factors $T_p^k$ give
+a majorant $((\log p)p^{-1/3-1/2+b})^k$ there. For $k\ge4$
+the geometric tails begin at $p^{-4(1/2-b)}=p^{-7/6}$.
+These are summable even with the extra logarithm from differentiation.
+For differences use the bound on $\Delta T_p$ and, for $k=2,3$,
+$|\Delta(T_p^k)|\le k\tau_p^{k-1}|\Delta T_p|$.
+The higher powers cost at most a fixed polynomial in $k$ multiplying
+the geometric tails. The whole prime power contribution, including a
+first derivative, is $O(1)$ and has differences
+$O(\eta\|\Delta D\|)$.
+
+The kernel arguments have real part at least $1-b-h=5/8$.
+For $w=h+\ii t$, the kernels and derivatives cost at most a constant
+times $\ell_\chi(\im z)+\ell_\nu(t)$. Hence the integral terms
+and their derivatives are $O(\eta\ell_\chi(\im z))$ with differences
+$O(\eta\ell_\chi(\im z)\|\Delta D\|)$. In particular all series
+converge normally. Together with Lemma~\ref{lem:shift} these give
+\[
+ \|\T D\|\ll c+(\log N)^{-1}+\eta,\qquad
+ \|\Delta(\T D)\|\ll\eta\|\Delta D\|,
+\]
+even taking the output supremum on $\re z\ge-h$. The map preserves
+conjugation by \eqref{eq:H}, reality of the traces and the support
+condition on the displacements. Decrease $c$ and increase $L_0$ once
+so that both blocks map the ball into itself with Lipschitz constant
+at most $1/2$. The fixed point $D$ now extends by \eqref{eq:T}, with
+the stated bounds.
+
+The formal proof implements this contraction on the two continuous
+boundary traces $D_\chi(\pm h+\ii t)/\ell_\chi(t)$. It suffices there
+to impose conjugation and to bound the difference of these two
+normalized values by $2hr$. This suffices for the ratio estimate
+on the boundary by \eqref{eq:slope}. The derivative bound on the
+output recovers the difference condition by integration.
+
+\newpage
+\sect{Extending the completions}
+
+With the fixed point in hand let $C_{\chi,c'}$ denote
+\eqref{eq:C} integrated on $\re w=c'$ for $c'=h$ or $h/4$.
+On $h/4\le x\le h$ the estimate
+$|f_\nu(x+\ii t)|\le2(2+|t|)^{-x}$ follows from the slope
+bound for large $L$. Thus the integrals are holomorphic off their
+vertical lines of poles. Horizontal integrals in the shift from $h$
+to $h/4$ tend to zero. For $\re z>h$ the integrals agree. When
+$h/4<\re z<h$ the residue of the first summand at $w=z$ is
+$-f_\chi(z)$, giving
+\[
+ C_{\chi,h/4}(z)=C_{\chi,h}(z)+f_\chi(z).
+\]
+Consequently the two formulas
+\begin{equation}\label{eq:glue}
+ \Phi_\chi(1/2+z)=
+ \begin{cases}
+ B_\chi(z)\exp C_{\chi,h/4}(z),&\re z>h/4,\\[2pt]
+ (B_\chi(z)+\omega_\chi B_{\bchi}(-z))\exp C_{\chi,h}(z),
+      &|\re z|<h
+ \end{cases}
+\end{equation}
+agree in their overlap. Since
+$C_{\bchi,h}(-z)=C_{\chi,h}(z)$ and
+$\omega_\chi\omega_{\bchi}=1$, reflection
+$\Phi_\chi(s)=\omega_\chi\Phi_{\bchi}(1-s)$ supplies an entire
+continuation. Conjugation gives
+$\Phi_{\bchi}(\bar s)=\overline{\Phi_\chi(s)}$.
+
+The outer formula has no zeros. In the inner formula the two
+summands have different moduli when $\re z\ne0$ by strict horizontal
+increase. For $z=\ii t$ a zero has $R_\chi(z)=-1$ and
+\[
+ R_\chi'(\ii t)/R_\chi(\ii t)=-2\re(B_\chi'/B_\chi)(\ii t)<0,
+\]
+so every zero is simple. In particular, for $\chi=\bchi$ there is a
+simple central zero by the auxiliary sign.
+
+\hl{Growth.}
+Use the first line of \eqref{eq:glue} for $\re z\ge h/2$, the second
+for $|\re z|\le h/2$ and reflection elsewhere. In each range the
+applicable $C$ is bounded. Indeed its denominators stay horizontally
+separated by $h/4$ or more. Apply H\"older with exponent $2/c'$
+to $(2+|t|)^{-c'}$ and with the conjugate exponent to a translate
+of $(1+|t|)^{-1}$. The exponential of $D$ costs at most
+$e^{r\ell_\chi(\im z)}$.
+
+For $0<\re s\le1+M$ and $M\ge0$, two steps of the gamma recurrence
+and the gamma integral bound give
+\[
+ |G_\chi(s)|\le\frac{\exp(C(1+M)\log(2+M))}{1+|\im s|^2},
+\]
+where $C$ can depend on $\chi,n,N$. Indeed each shifted gamma has
+real part of its argument at least one. After shifting by two bound
+its numerator by the real gamma value, at most a factorial of
+index $O_{n,N}(1+M)$. The denominator has modulus at least
+$1+|\im s|^2$. This absorbs the preceding cost from $D$ for fixed
+$\chi,n,N$. Hence the exponential bound without the denominator
+holds for $\Phi_\chi$ on $|\re s|\le M$.
+
+\newpage
+\sect{Cancellation and the complete divisor}
+
+Write $\Phi_{16,\chi}$ and $\Phi_{24,\chi}$ for the auxiliary
+functions obtained with $d_\chi=a_\chi$ and $d_\chi=-a_\chi$,
+respectively. In a block $m$ put
+\[
+ \Psi_{m,\chi}(1/2+z)
+     = \Phi_{m,\chi}(1/2+z)\frac{z-d_\chi}{z}.
+\]
+When $d_\chi=0$, use $\Phi_{m,\chi}$ itself everywhere.
+Otherwise $\chi$ is real. The simple central zero cancels $z$,
+and the value at the center is
+$-d_\chi\Phi'_{m,\chi}(1/2)\ne0$. In both cases $\Psi_{m,\chi}$
+is entire. It satisfies the same growth bound with an enlarged
+constant, since the quotient is bounded off the unit disc and
+the extension is bounded on the closed disc.
+
+By \eqref{eq:master} and \eqref{eq:glue}, $\Psi_{m,\chi}$ is
+\emph{exactly} the completion of the block Euler product on
+$\re s>2/3$. Multiplying the blocks gives \eqref{eq:total} with
+$t_p,v_p$ the traces in \eqref{eq:trace}. Away from the center,
+\[
+ \Lambda_\chi(1/2+z)=
+ \left(1-\frac{a_\chi^2}{z^2}\right)
+       \Phi_{16,\chi}(1/2+z)\Phi_{24,\chi}(1/2+z).
+\]
+The rational factor is even, has real coefficients and is unchanged
+under $\chi\mapsto\bchi$. The product of the auxiliary signs is
+$g_\chi^{40}$. Thus reflection and conjugation hold everywhere by
+continuity. The strip bound follows by multiplication and the global
+growth bound follows by taking $M=|s|$.
+
+Neither auxiliary function vanishes off the critical line. For
+$a_\chi>0$ the two points $z=\pm a_\chi$ are distinct simple zeros
+of the rational factor. For an inactive real character the two simple
+central zeros survive. This proves Theorem~\ref{thm}. \hfill$\square$
+
+\hl{Scope.}
+Here $|t_p+v_p|\ll(\log p)p^{-1/3}$, so
+$\sum_p|t_p+v_p|^2/p$ converges. The higher powers in the logarithm of
+the self Rankin--Selberg product are absolutely summable at one by
+unimodularity. Thus these data lack the pole forced by cuspidality.
+This leaves approaches using further automorphic structure open.
+
+\hl{Formal verification.}
+In Lean, \texttt{TruthMines.Results.TwistPatterns.\allowbreak twistPatterns}
+proves the analytic statement of Theorem~\ref{thm}. The representation
+interpretation in Section~2 and the observation about the missing pole
+are explanatory. The formalization adapts the reflection and local
+polynomial arguments of \cite{gi}, with source notices in the files.
+It proves the character kernel bound from existing theorems, removes
+the signed polar terms before contraction and restores them when
+identifying the Euler products.
+
+\begingroup\small
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}
