@@ -141,3 +141,33 @@ does not cancel a possibly noninvertible integer in a group with torsion.
 No cancellation after pushing into the ambient Chow group is used.
 For a finite flat morphism, `segreClass_finiteFlat` computes the image
 of the Segre class of the inverse-image center using the locally free rank.
+
+### Computing a refined intersection on its support
+
+Fulton, *Intersection Theory*, second edition, Proposition 6.1(a,b),
+computes the refined pullback of a fundamental class for a regular
+embedding of codimension `c`. The test map need not be flat. For a pure
+`d`-dimensional test scheme `Y`, put `Z` equal to the scheme-theoretic
+inverse image and `p = d − c`. Both formulas give a class in `CH_p(Z)`,
+not just its push to the ambient scheme. Nilpotent multiplicities are kept.
+
+* [`AtInfinity.refinedGysin_fundamental_segre`](ConeSegre/RefinedSegreComputation.lean)
+  takes the `p`-dimensional part of the normal Chern class acting on
+  `s(Z,Y)`. In the quotient convention the input sheaf is the pulled
+  **conormal**, so its degree-`i` Chern operator carries the sign `(-1)^i`.
+* [`AtInfinity.refinedGysin_fundamental_universal_top`](ConeSegre/RefinedUniversalTop.lean)
+  pushes the compactified intrinsic cone into the ambient projective
+  bundle, caps with the signed top Chern class of the kernel of the
+  tautological quotient, and pushes down to `Z`. This kernel is the
+  dual-convention counterpart of Fulton’s universal quotient. The finite
+  chart is the actual intrinsic cone map, not a flat-base-change model.
+  For a test over a field with separated ambient,
+  `AtInfinity.refinedGysin_embedded_universal_top` takes the fundamental
+  class of the actual **closed image scheme**, defined by the kernel
+  ideal, rather than asking the caller to identify its cycle. The intrinsic
+  push formulation only needs the original center to have affine diagonal,
+  which follows for a closed center in a separated ambient.
+
+These statements do not identify a nonflat inverse-image cone with
+an entire pulled-back normal bundle or assert that the inverse-image
+center is a regular embedding.

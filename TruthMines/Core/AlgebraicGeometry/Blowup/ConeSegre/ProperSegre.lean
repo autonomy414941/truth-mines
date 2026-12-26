@@ -35,7 +35,7 @@ theorem segreCompletionMap_proper [IsLocallyNoetherian X] [IsLocallyNoetherian Y
   have H : IsProper (q ≫ πX) := by rw [segreCompletionMap_over]; infer_instance
   exact MorphismProperty.of_postcomp (W := @IsProper) (W' := @IsSeparated) q πX inferInstance H
 
-private theorem pushCapIterate {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
+theorem pushCapIterate {A B : Scheme.{u}} [AlgebraicGeometry.IsNoetherian A]
     [AlgebraicGeometry.IsNoetherian B] (v : A ⟶ B) [IsProper v]
     (s : B ⟶ Spec (.of K)) [LocallyOfFiniteType s] [IsSeparated s]
     (t : A ⟶ Spec (.of K)) [LocallyOfFiniteType t] [IsSeparated t] (e : v ≫ s = t)
@@ -173,7 +173,7 @@ private theorem descent_of_cone_push [IsProper f] (c d : ℕ)
 local notation "L" => I.map (axisZero X)
 local notation "T" => (I.comap f).map (axisZero Y)
 omit [LocallyOfFiniteType s] [QuasiCompact s] [IsSeparated s] in
-private theorem affineExceptional_overField :
+theorem affineExceptional_overField :
     (affineExceptionalIso I).hom ≫ πX ≫ sZ =
       divisorInBlowup L ≫ projection L ≫ affineTimeBase X ≫ s := by
   have HH := congrArg (fun m ↦ m ≫ affineTimeBase X ≫ s) (affineSegreProjection_over I)
